@@ -2,8 +2,11 @@
 #include "AEAudioEnvironment.h"
 #include "AEAudioHardware.h"
 #include "AEAudioUtility.h"
+#include "AEStreamingChannel.h"
 #include "AudioEngine.h"
+#include "AudioTracks.h"
 #include "audiozones.h"
+#include "PC/GameAudioEvents.h"
 #include "../Control/gamelogic.h"
 #include "../Core/Camera.h"
 #include "../Core/Game.h"
@@ -15,48 +18,79 @@
 #include "../Renderer/weather.h"
 #include "../Renderer/zonecull.h"
 
-enum AudioTracks
+// the audio zones' sounds (m_Sound of the spheres and boxes): from the DWARF, an anonymous enum (audiozones.h:100), as
+// Android's audiozones.h has it. Kept here: in audiozones.h it moves cHandlingDataMgr::LoadHandlingData (5bd830) in
+// Init_overlay.cpp, a count-fragile unit that includes it
+enum
 {
-    AUDIO_TRACK_AMBIENCE_7_11 = 0x87,
-    AUDIO_TRACK_AMBIENCE_ABATTOIR,
-    AUDIO_TRACK_AMBIENCE_AMMUNATION,
-    AUDIO_TRACK_AMBIENCE_AREA69,
-    AUDIO_TRACK_AMBIENCE_AWARDCEREMONY,
-    AUDIO_TRACK_AMBIENCE_BEACHPARTY,
-    AUDIO_TRACK_AMBIENCE_BEE,
-    AUDIO_TRACK_AMBIENCE_BIKE_AWARD,
-    AUDIO_TRACK_AMBIENCE_BISTRO,
-    AUDIO_TRACK_AMBIENCE_BISTRO2,
-    AUDIO_TRACK_AMBIENCE_BOAT_AWARD,
-    AUDIO_TRACK_AMBIENCE_CASINO,
-    AUDIO_TRACK_AMBIENCE_CLUB,
-    AUDIO_TRACK_AMBIENCE_DAMGENERATORSINTERIOR,
-    AUDIO_TRACK_AMBIENCE_DRIVING_AWARD,
-    AUDIO_TRACK_AMBIENCE_DUALITY,
-    AUDIO_TRACK_AMBIENCE_ELECTRICAL_STORE,
-    AUDIO_TRACK_AMBIENCE_FASTFOOD,
-    AUDIO_TRACK_AMBIENCE_GOGO,
-    AUDIO_TRACK_AMBIENCE_HOUSE,
-    AUDIO_TRACK_AMBIENCE_JETINT,
-    AUDIO_TRACK_AMBIENCE_JETINT_CARGO,
-    AUDIO_TRACK_AMBIENCE_LOUD,
-    AUDIO_TRACK_AMBIENCE_OFFICE,
-    AUDIO_TRACK_AMBIENCE_OFFTRACKBETTING,
-    AUDIO_TRACK_AMBIENCE_OTB_GAME,
-    AUDIO_TRACK_AMBIENCE_PLANE_AWARD,
-    AUDIO_TRACK_AMBIENCE_PLEASUREDOMES,
-    AUDIO_TRACK_AMBIENCE_POLICE_STATION,
-    AUDIO_TRACK_AMBIENCE_RADIOROOM,
-    AUDIO_TRACK_AMBIENCE_REFINERY,
-    AUDIO_TRACK_AMBIENCE_RIOT,
-    AUDIO_TRACK_AMBIENCE_SANDSTORM,
-    AUDIO_TRACK_AMBIENCE_SHIPDECK,
-    AUDIO_TRACK_AMBIENCE_STADIUM,
-    AUDIO_TRACK_AMBIENCE_STRIP_CLUB,
-    AUDIO_TRACK_AMBIENCE_STRIP_CLUB2,
-    AUDIO_TRACK_AMBIENCE_TEMPEST,
-    AUDIO_TRACK_AMBIENCE_WAREHOUSE,
-    AUDIO_TRACK_AMBIENCE_WATER,
+    AZ_DESERT,
+    AZ_GRASSLAND,
+    AZ_FORREST,
+    AZ_CITY,
+    AZ_BISTRO,
+    AZ_BEACHPARTY,
+    AZ_HOUSEPARTY,
+    AZ_SFHUB,
+    AZ_REFINERY,
+    AZ_AIRPORT,
+    AZ_AWARDCEREMONY,
+    AZ_MUSAK,
+    AZ_SHIPDECK,
+    AZ_LOUD,
+    AZ_ROOM,
+    AZ_RADIOROOM,
+    AZ_CRACKLAB,
+    AZ_CASINO,
+    AZ_HOSPITAL,
+    AZ_AREA69,
+    AZ_ABATTOIR,
+    AZ_SEVEN11,
+    AZ_AIRPORTINTERIOR,
+    AZ_DAMGENERATORSINTERIOR,
+    AZ_OFFTRACKBETTING,
+    AZ_OFFICE,
+    AZ_HOUSE,
+    AZ_GYM,
+    AZ_BAR,
+    AZ_CLUB,
+    AZ_RADIO,
+    AZ_HIFI,
+    AZ_MOTEL,
+    AZ_CELLBLOCK,
+    AZ_PLEASUREDOMES,
+    AZ_STORE,
+    AZ_JETINT,
+    AZ_COUNTRYBAR,
+    AZ_TRAILERINT,
+    AZ_POICESTATION,
+    AZ_BONDAGE,
+    AZ_STADIUM,
+    AZ_HIPHOPSTORE,
+    AZ_COOLSTORE,
+    AZ_FASTFOOD,
+    AZ_DINER,
+    AZ_RADIOSTORE,
+    AZ_SEXSHOP,
+    AZ_AMMUNATION,
+    AZ_GARAGE,
+    AZ_WAREHOUSE,
+    AZ_CARGOJETINT,
+    AZ_RADIO_CLASSIC_HIP_HOP,
+    AZ_RADIO_COUNTRY,
+    AZ_RADIO_CLASSIC_ROCK,
+    AZ_RADIO_DISCO_FUNK_SOUL,
+    AZ_RADIO_HOUSE_CLASSICS,
+    AZ_RADIO_MODERN_HIP_HOP,
+    AZ_RADIO_MODERN_ROCK,
+    AZ_RADIO_NEW_JACK_SWING,
+    AZ_RADIO_REGGAE,
+    AZ_RADIO_RARE_GROOVE,
+    AZ_RADIO_TALK,
+    AZ_RADIO_POLICE,
+    AZ_ELECTRICAL_STORE,
+    AZ_VIDEOGAME,
+    AZ_STRIP_CLUB,
+    AZ_STRIP_CLUB2,
 };
 
 enum eRadioStations
@@ -118,7 +152,7 @@ void CAEAmbienceTrackManager::Service(int TrackPlayTime)
         m_nAmbienceStatus = AMBIENCE_WAITING_TO_PLAY;
         break;
     case AMBIENCE_WAITING_TO_PLAY:
-        if (TrackPlayTime == -2)
+        if (TrackPlayTime == STREAM_STATUS_READY)
             m_nAmbienceStatus = AMBIENCE_READY_TO_PLAY;
         break;
     case AMBIENCE_READY_TO_PLAY:
@@ -153,9 +187,9 @@ void CAEAmbienceTrackManager::Service(int TrackPlayTime)
         m_nAmbienceStatus = AMBIENCE_WAITING_TO_STOP;
         break;
     case AMBIENCE_WAITING_TO_STOP:
-        if (TrackPlayTime == -6)
+        if (TrackPlayTime == STREAM_STATUS_STOPPED)
             m_nAmbienceStatus = AMBIENCE_STOPPED;
-        else if (TrackPlayTime == -7 || TrackPlayTime == -2)
+        else if (TrackPlayTime == STREAM_STATUS_PAUSED || TrackPlayTime == STREAM_STATUS_READY)
             AEAudioHardware.StopTrack();
         break;
     }
@@ -267,7 +301,7 @@ void CAEAmbienceTrackManager::UpdateAmbienceTrackAndVolume()
     }
     else if (CWeather::Sandstorm > 0.0f)
     {
-        if (CGame::currArea == 0 && !CCullZones::PlayerNoRain() && !CCullZones::CamNoRain())
+        if (CGame::currArea == AREA_MAIN_MAP && !CCullZones::PlayerNoRain() && !CCullZones::CamNoRain())
         {
             NewAmbienceTrackID = AUDIO_TRACK_AMBIENCE_SANDSTORM;
             fMaxAudioZoneVolume = fMaxAudioZoneVolume + (20.0f * CMaths::Log10(CWeather::Sandstorm));
@@ -291,141 +325,141 @@ void CAEAmbienceTrackManager::UpdateAmbienceTrackAndVolume()
         {
             switch (AudioZoneSound)
             {
-            case 20:
+            case AZ_ABATTOIR:
                 NewAmbienceTrackID = AUDIO_TRACK_AMBIENCE_ABATTOIR;
                 break;
-            case 36:
+            case AZ_JETINT:
                 NewAmbienceTrackID = AUDIO_TRACK_AMBIENCE_JETINT;
                 break;
-            case 41:
+            case AZ_STADIUM:
                 NewAmbienceTrackID = AUDIO_TRACK_AMBIENCE_STADIUM;
                 m_bOverrideRadio = true;
                 break;
-            case 28:
-            case 29:
+            case AZ_BAR:
+            case AZ_CLUB:
                 NewAmbienceTrackID = AUDIO_TRACK_AMBIENCE_CLUB;
                 break;
-            case 19:
+            case AZ_AREA69:
                 NewAmbienceTrackID = AUDIO_TRACK_AMBIENCE_AREA69;
                 break;
-            case 5:
+            case AZ_BEACHPARTY:
                 NewAmbienceTrackID = AUDIO_TRACK_AMBIENCE_BEACHPARTY;
                 CAEAudioEnvironment::GetPositionRelativeToCamera(&vRelativePosition, &vAudioZoneCentre);
                 fMaxAudioZoneVolume =
                     -6.0f + CAEAudioEnvironment::GetDistanceAttenuation(vRelativePosition.Magnitude() / 5.0f);
                 break;
-            case 13:
+            case AZ_LOUD:
                 NewAmbienceTrackID = AUDIO_TRACK_AMBIENCE_LOUD;
                 CAEAudioEnvironment::GetPositionRelativeToCamera(&vRelativePosition, &vAudioZoneCentre);
                 fMaxAudioZoneVolume =
                     -6.0f + CAEAudioEnvironment::GetDistanceAttenuation(vRelativePosition.Magnitude() / 5.0f);
                 m_bOverrideRadio = true;
                 break;
-            case 8:
+            case AZ_REFINERY:
                 NewAmbienceTrackID = AUDIO_TRACK_AMBIENCE_REFINERY;
                 break;
-            case 12:
+            case AZ_SHIPDECK:
                 NewAmbienceTrackID = AUDIO_TRACK_AMBIENCE_SHIPDECK;
                 break;
-            case 15:
+            case AZ_RADIOROOM:
                 NewAmbienceTrackID = AUDIO_TRACK_AMBIENCE_RADIOROOM;
                 break;
-            case 10:
+            case AZ_AWARDCEREMONY:
                 NewAmbienceTrackID = AUDIO_TRACK_AMBIENCE_AWARDCEREMONY;
                 CAEAudioEnvironment::GetPositionRelativeToCamera(&vRelativePosition, &vAudioZoneCentre);
                 fMaxAudioZoneVolume =
                     -6.0f + CAEAudioEnvironment::GetDistanceAttenuation(vRelativePosition.Magnitude() / 5.0f);
                 break;
-            case 4:
+            case AZ_BISTRO:
                 NewAmbienceTrackID = AUDIO_TRACK_AMBIENCE_BISTRO;
                 if (TheCamera.GetPosition().z > 1372.0f)
                     fMaxAudioZoneVolume = -6.0f;
                 else
                     fMaxAudioZoneVolume = -6.0f - ((1372.0f - TheCamera.GetPosition().z) * 9.0f);
                 break;
-            case 37:
+            case AZ_COUNTRYBAR:
                 NewAmbienceTrackID = AUDIO_TRACK_AMBIENCE_BISTRO2;
                 m_bStartAmbienceAtBeginning = true;
                 break;
-            case 17:
+            case AZ_CASINO:
                 NewAmbienceTrackID = AUDIO_TRACK_AMBIENCE_CASINO;
                 break;
-            case 23:
+            case AZ_DAMGENERATORSINTERIOR:
                 NewAmbienceTrackID = AUDIO_TRACK_AMBIENCE_DAMGENERATORSINTERIOR;
                 break;
-            case 44:
+            case AZ_FASTFOOD:
                 NewAmbienceTrackID = AUDIO_TRACK_AMBIENCE_FASTFOOD;
                 break;
-            case 26:
+            case AZ_HOUSE:
                 NewAmbienceTrackID = AUDIO_TRACK_AMBIENCE_HOUSE;
                 break;
-            case 51:
+            case AZ_CARGOJETINT:
                 NewAmbienceTrackID = AUDIO_TRACK_AMBIENCE_JETINT_CARGO;
                 break;
-            case 25:
+            case AZ_OFFICE:
                 NewAmbienceTrackID = AUDIO_TRACK_AMBIENCE_OFFICE;
                 break;
-            case 24:
+            case AZ_OFFTRACKBETTING:
                 NewAmbienceTrackID = AUDIO_TRACK_AMBIENCE_OFFTRACKBETTING;
                 break;
-            case 50:
+            case AZ_WAREHOUSE:
                 NewAmbienceTrackID = AUDIO_TRACK_AMBIENCE_WAREHOUSE;
                 break;
-            case 34:
+            case AZ_PLEASUREDOMES:
                 NewAmbienceTrackID = AUDIO_TRACK_AMBIENCE_PLEASUREDOMES;
                 break;
-            case 66:
+            case AZ_STRIP_CLUB:
                 NewAmbienceTrackID = AUDIO_TRACK_AMBIENCE_STRIP_CLUB;
                 break;
-            case 67:
+            case AZ_STRIP_CLUB2:
                 NewAmbienceTrackID = AUDIO_TRACK_AMBIENCE_STRIP_CLUB2;
                 break;
-            case 21:
+            case AZ_SEVEN11:
                 NewAmbienceTrackID = AUDIO_TRACK_AMBIENCE_7_11;
                 break;
-            case 48:
+            case AZ_AMMUNATION:
                 NewAmbienceTrackID = AUDIO_TRACK_AMBIENCE_AMMUNATION;
                 break;
-            case 64:
+            case AZ_ELECTRICAL_STORE:
                 NewAmbienceTrackID = AUDIO_TRACK_AMBIENCE_ELECTRICAL_STORE;
                 break;
-            case 39:
+            case AZ_POICESTATION:
                 NewAmbienceTrackID = AUDIO_TRACK_AMBIENCE_POLICE_STATION;
                 break;
-            case 52:
+            case AZ_RADIO_CLASSIC_HIP_HOP:
                 m_nAmbienceRadioStation = RS_CLASSIC_HIP_HOP;
                 break;
-            case 53:
+            case AZ_RADIO_COUNTRY:
                 m_nAmbienceRadioStation = RS_COUNTRY;
                 break;
-            case 54:
+            case AZ_RADIO_CLASSIC_ROCK:
                 m_nAmbienceRadioStation = RS_CLASSIC_ROCK;
                 break;
-            case 55:
+            case AZ_RADIO_DISCO_FUNK_SOUL:
                 m_nAmbienceRadioStation = RS_DISCO_FUNK_SOUL;
                 break;
-            case 56:
+            case AZ_RADIO_HOUSE_CLASSICS:
                 m_nAmbienceRadioStation = RS_HOUSE_CLASSICS;
                 break;
-            case 57:
+            case AZ_RADIO_MODERN_HIP_HOP:
                 m_nAmbienceRadioStation = RS_MODERN_HIP_HOP;
                 break;
-            case 58:
+            case AZ_RADIO_MODERN_ROCK:
                 m_nAmbienceRadioStation = RS_MODERN_ROCK;
                 break;
-            case 59:
+            case AZ_RADIO_NEW_JACK_SWING:
                 m_nAmbienceRadioStation = RS_NEW_JACK_SWING;
                 break;
-            case 60:
+            case AZ_RADIO_REGGAE:
                 m_nAmbienceRadioStation = RS_REGGAE;
                 break;
-            case 61:
+            case AZ_RADIO_RARE_GROOVE:
                 m_nAmbienceRadioStation = RS_RARE_GROOVE;
                 break;
-            case 62:
+            case AZ_RADIO_TALK:
                 m_nAmbienceRadioStation = RS_TALK;
                 break;
-            case 30:
+            case AZ_RADIO:
                 m_nAmbienceRadioStation = CStats::FindMostFavoriteRadioStation();
                 break;
             }
@@ -452,7 +486,7 @@ void CAEAmbienceTrackManager::UpdateAmbienceTrackAndVolume()
         if (m_bOverrideRadio)
         {
             AudioEngine.StopRadio(NULL, false);
-            AudioEngine.ReportFrontendAudioEvent(35, 0.0f, 1.0f);
+            AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_RADIO_RETUNE_STOP, 0.0f, 1.0f);
         }
         m_bLastAmbienceOverrodeRadio = m_bOverrideRadio;
         return;
@@ -550,7 +584,7 @@ void CAEAmbienceTrackManager::UpdateAmbienceTrackAndVolume()
                     MAX(m_fAmbienceFrequencyScalingFactor - 0.25f, fWaterAmbienceFrequencyScalingFactor);
             }
         }
-        else if (CGameLogic::LaRiotsActiveHere() && CGame::currArea == 0)
+        else if (CGameLogic::LaRiotsActiveHere() && CGame::currArea == AREA_MAIN_MAP)
         {
             if (!IsAmbienceTrackActive())
             {

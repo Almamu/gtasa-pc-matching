@@ -1,6 +1,7 @@
 #include "AECutsceneTrackManager.h"
 #include "AEAudioHardware.h"
 #include "AEStreamingChannel.h"
+#include "AudioTracks.h"
 #include "../Core/Timer.h"
 
 // from the DWARF (AECutsceneTrackManager.cpp:24): the cutscene track's one channel
@@ -9,8 +10,23 @@ enum eCutsceneStreams
     CUTSCENE_STREAM,
 };
 
-// PC's fifth entry is 177, where Android's is 178
-Int16 gBeatTrackLookup[14] = {180, 175, 178, 179, 177, 175, 175, 175, 175, 176, 184, 183, 182, 181};
+// PC's fifth entry is AUDIO_TRACK_BEATS_FPRESIDENT (177), where Android's is AUDIO_TRACK_BEATS_GTHANG (178)
+Int16 gBeatTrackLookup[14] = {
+    AUDIO_TRACK_BEATS_LOWRIDER_EASY,
+    AUDIO_TRACK_BEATS_BEACH_PARTY,
+    AUDIO_TRACK_BEATS_GTHANG,
+    AUDIO_TRACK_BEATS_HOLLYWOOD,
+    AUDIO_TRACK_BEATS_FPRESIDENT,
+    AUDIO_TRACK_BEATS_BEACH_PARTY,
+    AUDIO_TRACK_BEATS_BEACH_PARTY,
+    AUDIO_TRACK_BEATS_BEACH_PARTY,
+    AUDIO_TRACK_BEATS_BEACH_PARTY,
+    AUDIO_TRACK_BEATS_END_CREDITS,
+    AUDIO_TRACK_BEATS_PROLOG,
+    AUDIO_TRACK_BEATS_MISSION_COMPLETE_RESPECT,
+    AUDIO_TRACK_BEATS_MISSION_COMPLETE_MONEY,
+    AUDIO_TRACK_BEATS_LOWRIDER_HARD,
+};
 
 CAECutsceneTrackManager AECutsceneTrackManager;
 

@@ -8,6 +8,9 @@
 // Stop, AddRef, Release), with its volumes in hundredths of a decibel
 struct IDirectSoundBuffer;
 
+// real name unknown: named from its use in CAESmoothFadeThread (m_fadeRequests' size and the loops over it; was 64)
+#define MAX_SMOOTH_FADE_REQUESTS 64
+
 enum AE_FADE_STATE
 {
     AE_FADE_STATE_IDLE,
@@ -32,7 +35,7 @@ class CAESmoothFadeThread
 {
     HANDLE m_Thread;
     DWORD unk_4;  // the thread's id, from CreateThread; not in Android
-    FadeRequest m_fadeRequests[64];
+    FadeRequest m_fadeRequests[MAX_SMOOTH_FADE_REQUESTS];
     bool m_bInitialised;
     bool m_bActive;
     uint16 m_numRequests;

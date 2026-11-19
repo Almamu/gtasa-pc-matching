@@ -68,6 +68,15 @@ class CMessages { public: static void Display(uint8 bAfterFade); };
 class CMirrors
 {
 public:
+    // TypeOfMirror's values: the DWARF's anonymous enum (specialfx.h has it too)
+    enum
+    {
+        MIRTYPE_NONE,
+        MIRTYPE_WALL,
+        MIRTYPE_FLOOR,
+        MIRTYPE_SPHEREMAP,
+    };
+
     static int32 TypeOfMirror;
     static bool bRenderingReflection;
     static void BeforeMainRender();
@@ -209,7 +218,7 @@ void FlushObrsPrintfs();
 void RenderFontBuffer();
 void SecuromStateDisplay();
 void SetLightsWithTimeOfDayColour(RpWorld *pWorld);
-void sub_7113b0();
+void RenderStencilShadows();
 
 extern uint16 version_number;
 CRGBA gColourTop;
@@ -632,7 +641,7 @@ void RenderScene()
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
     RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)FALSE);
 
-    if (CMirrors::TypeOfMirror == 0)
+    if (CMirrors::TypeOfMirror == CMirrors::MIRTYPE_NONE)
     {
         CMovingThings::Render_BeforeClouds();
         CClouds::Render();
@@ -690,7 +699,7 @@ void RenderScene()
 
     RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLNONE);
 
-    if (CMirrors::TypeOfMirror == 0)
+    if (CMirrors::TypeOfMirror == CMirrors::MIRTYPE_NONE)
     {
         CClouds::RenderBottomFromHeight();
         CWeather::RenderRainStreaks();
@@ -704,7 +713,7 @@ void RenderScene()
         RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLBACK);
     }
 
-    sub_7113b0();
+    RenderStencilShadows();
 }
 
 void RenderDebugShit()
@@ -790,14 +799,16 @@ void Render2dStuff()
 
     Int16 mode = TheCamera.Cams[TheCamera.ActiveCam].Mode;
     bool bFirstPersonWeapon = false;
-    if (mode == 7 || mode == 39 || mode == 8 || mode == 40 || mode == 46 || mode == 45)
+    if (mode == CCam::MODE_SNIPER || mode == CCam::MODE_SNIPER_RUNABOUT || mode == CCam::MODE_ROCKETLAUNCHER ||
+        mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT || mode == CCam::MODE_CAMERA ||
+        mode == CCam::MODE_HELICANNON_1STPERSON)
         bFirstPersonWeapon = true;
 
-    if ((weaponType == 34 || weaponType == 19) && bFirstPersonWeapon)
+    if ((weaponType == WEAPONTYPE_SNIPERRIFLE || weaponType == WEAPONTYPE_ROCKET) && bFirstPersonWeapon)
     {
         CRGBA black(0, 0, 0, 255);
 
-        if (weaponType == 19)
+        if (weaponType == WEAPONTYPE_ROCKET)
         {
             CSprite2d::DrawRect(CRect(0.0f, 0.0f, RsGlobal.screenWidth,
                                       RsGlobal.screenHeight / 2 - HUD_Y(180.0f)),
@@ -987,7 +998,7 @@ void Idle(void *param)
     if (param == NULL)
         return;
 
-    if (!FrontEndMenuManager.m_field5c && TheCamera.GetScreenFadeStatus() != 2)
+    if (!FrontEndMenuManager.m_field5c && TheCamera.GetScreenFadeStatus() != DARK_SCREEN)
     {
         RwV2d pos;
         pos.x = RsGlobal.screenWidth * 0.5f;
@@ -1108,17 +1119,18 @@ RsEventStatus AppEventHandler(RsEvent event, void *param)
     }
 }
 
-// FAKEMATCH (#2912): sub_53D480, sub_53D5D0 and sub_53D5E0 are written as free functions with their placeholder names:
+// FAKEMATCH (#2912): EmptyMainFunction1, EmptyMainFunction2 and EmptyMainFunction3 are written as free functions with
+// invented names:
 // nothing in the exe refers to any of them, so their class, names and parameters are unknown, and only their addresses
 // put them here.
-void sub_53D480()
+void EmptyMainFunction1() // real name unknown: an empty function nothing calls (was sub_53D480)
 {
 }
 
-void sub_53D5D0()
+void EmptyMainFunction2() // real name unknown: an empty function nothing calls (was sub_53D5D0)
 {
 }
 
-void sub_53D5E0()
+void EmptyMainFunction3() // real name unknown: an empty function nothing calls (was sub_53D5E0)
 {
 }

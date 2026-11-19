@@ -15,8 +15,7 @@ class CVehicle;
 #define NUMPICKUPMESSAGES 16
 #define NUMCOLLECTEDPICKUPS 20
 
-// Pickup types (CPickup::Type) and states. Not in the DWARF: the names are descriptive, from how pickups.cpp uses
-// each value (unconfirmed)
+// Pickup types (CPickup::Type) and states (CPickup::State), the DWARF's names (Android has them inside CPickup)
 enum
 {
     PICKUP_NONE,
@@ -46,8 +45,8 @@ enum
 
 enum
 {
-    PICKUP_STATE_ON,
-    PICKUP_STATE_OFF
+    PUSTATE_ON,
+    PUSTATE_OFF
 };
 
 class CPickup

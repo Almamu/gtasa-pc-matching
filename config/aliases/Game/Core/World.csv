@@ -165,7 +165,7 @@ name,label
 ?ms_pVehiclePool@CPools@@2PAV?$CPool@VCVehicle@@VCHeli@@@@A,_ZN6CPools15ms_pVehiclePoolE
 ?ms_running@CCutsceneMgr@@0_NA,_ZN12CCutsceneMgr10ms_runningE
 ?pIgnoreEntity@CWorld@@2PAVCEntity@@A,_ZN6CWorld13pIgnoreEntityE
-?unk_8cdef0@@3FA,unk_8cdef0
+?TagAlphaIncrement@@3FA,unk_8cdef0
 __local_src_Game_Core_World_?VEHICLE_EXPLOSION_STD_MASS@?EH@??TriggerExplosionSectorList@CWorld@@SAXAAVCPtrList@@ABVCVector@@MMPAVCEntity@@2_NM@Z@4MA,unk_8cdf0c
 __local_src_Game_Core_World_?VEHICLE_EXPLOSION_THIS_EXPLODING_MULT@?EF@??TriggerExplosionSectorList@CWorld@@SAXAAVCPtrList@@ABVCVector@@MMPAVCEntity@@2_NM@Z@4MA,unk_8cdf10
 __local_src_Game_Core_World__$Ed[?Players@CWorld@@2PAVCPlayerInfo@@A],sub_856500

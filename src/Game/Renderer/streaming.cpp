@@ -66,6 +66,10 @@ extern char gCdImageNames[32][64];
 int32 CdStreamOpen(const char *pFilename, bool bLock);
 int32 CdStreamRead(int32 ch, void *pBuffer, uint32 posn, uint32 size);
 int32 CdStreamGetStatus(int32 ch);
+// CdStreamGetStatus's codes. Real names unknown: named from their use in CdStreamGetStatus, as eecdstream_osw.cpp and
+// Android's streaming.cpp name them (was 255 and 250)
+#define CDSTREAM_STATUS_READING 255
+#define CDSTREAM_STATUS_QUEUED 250
 int32 CdStreamSync(int32 ch);
 int32 CdStreamGetLastPosn();
 
@@ -357,7 +361,7 @@ void CStreaming::Update()
             if (CRenderer::ms_bRenderOutsideTunnels)
                 AddModelsToRequestList(TheCamera.GetPosition(), 0);
         }
-        else if (CGame::currArea == 0)
+        else if (CGame::currArea == AREA_MAIN_MAP)
             AddLodsToRequestList(TheCamera.GetPosition(), 0);
     }
 
@@ -368,8 +372,8 @@ void CStreaming::Update()
             m_bBoatsNeeded = ThePaths.IsWaterNodeNearby(TheCamera.GetPosition(), 80.0f);
     }
 
-    if (!ms_disableStreaming && !CCutsceneMgr::IsCutsceneProcessing() && CGame::currArea == 0 && !CReplay::IsPlayingBack() &&
-        height < 50.0f)
+    if (!ms_disableStreaming && !CCutsceneMgr::IsCutsceneProcessing() && CGame::currArea == AREA_MAIN_MAP &&
+        !CReplay::IsPlayingBack() && height < 50.0f)
     {
         StreamVehiclesAndPeds_Always(FindPlayerCoors(-1));
         if (!IsVeryBusy())
@@ -450,13 +454,13 @@ void CStreaming::RetryLoadFile(int32 ch)
         case STATUS_ERROR:
             ms_channel[ch].attempts++;
             cdStreamStatus = CdStreamGetStatus(ch);
-            if (cdStreamStatus == 255)
+            if (cdStreamStatus == CDSTREAM_STATUS_READING)
             {
                 cdStreamStatus = CdStreamGetStatus(ch);
-                if (cdStreamStatus == 255)
+                if (cdStreamStatus == CDSTREAM_STATUS_READING)
                     break;
             }
-            else if (cdStreamStatus == 250)
+            else if (cdStreamStatus == CDSTREAM_STATUS_QUEUED)
                 break;
         case STATUS_IDLE:
             CdStreamRead(ch, ms_pStreamingBuffer[ch], ms_channel[ch].loadStart, ms_channel[ch].loadSize);
@@ -992,7 +996,7 @@ bool CStreaming::ConvertBufferToObject(char *pBuffer, int32 index, int32 ch)
         if (parent == -1 || CTxdStore::GetTxd(parent))
         {
             if (!ms_aInfoForModel[index].IsFlagSet(STREAMING_GAME_REQUIRED | STREAMING_MISSION_REQUIRED | STREAMING_KEEP_IN_MEMORY) &&
-                !sub_409a90(txd))
+                !IsTxdUsedByRequestedModels(txd))
             {
                 RemoveModel(index);
                 RwStreamClose(pStream, &memInfo);
@@ -1396,7 +1400,7 @@ void CStreaming::ForceLayerToRead(int32 layer)
 // just before SetStatus and used for those three (SetStatus and one of the other two through it match too; reading
 // IsFlagSet or GetNextModelOnCd through it, or setting it at the loop's top, doesn't). Without it cl swaps ebx and ebp, and the fill's reload of i then
 // moves the breaks' block after the anim test (solo5's and free1's readings). The original stores loadSize before
-// loadStart. PC's code has checks Android's doesn't (the TXD's sub_409a90 in the first loop, the model's TXD status,
+// loadStart. PC's code has checks Android's doesn't (the TXD's IsTxdUsedByRequestedModels in the first loop, the model's TXD status,
 // the aIndex stores), and ms_streamingBufferSize is signed, as in Android
 void CStreaming::RequestModelStream(int32 ch)
 {
@@ -1418,7 +1422,7 @@ void CStreaming::RequestModelStream(int32 ch)
 
     while (!ms_aInfoForModel[index].IsFlagSet(STREAMING_GAME_REQUIRED | STREAMING_MISSION_REQUIRED |
                                               STREAMING_KEEP_IN_MEMORY) &&
-           (index >= RESOURCE_ID_TXD && index < RESOURCE_ID_COL && !sub_409a90(index - RESOURCE_ID_TXD) ||
+           (index >= RESOURCE_ID_TXD && index < RESOURCE_ID_COL && !IsTxdUsedByRequestedModels(index - RESOURCE_ID_TXD) ||
             index >= RESOURCE_ID_IFP && index < RESOURCE_ID_RRR &&
                 !AreAnimsUsedByRequestedModels(index - RESOURCE_ID_IFP)))
     {
@@ -1770,11 +1774,11 @@ void CStreaming::LoadScene(const CVector &posn)
     RequestBigBuildings(posn);
     CIplStore::LoadIpls(posn, true);
     LoadAllRequestedModels(false);
-    AddModelsToRequestList(posn, 0x20);
+    AddModelsToRequestList(posn, STRFLAG_LOADSCENE);
     CRadar::StreamRadarSections(posn);
     ThePaths.LoadSceneForPathNodes(posn);
 
-    if (CGame::currArea == 0)
+    if (CGame::currArea == AREA_MAIN_MAP)
     {
         if (bLoadVehiclesWhenLoadingScene &&
             CTheZones::GetZoneInfo(&posn, NULL) != CTheZones::GetZoneInfo(&playerCoors, NULL))
@@ -1787,7 +1791,7 @@ void CStreaming::LoadScene(const CVector &posn)
 
     LoadAllRequestedModels(false);
     InstanceLoadedModels(posn);
-    ClearFlagForAll(0x20);
+    ClearFlagForAll(STRFLAG_LOADSCENE);
     bLoadingScene = false;
 
     if (CWorld::Players[0].pPed)
@@ -2018,7 +2022,7 @@ void CStreaming::RemoveUnusedModelsInLoadedList()
 }
 
 // the only user of CStreamedScripts::GetNumUsersOfStreamedScript's inline copy (407060). PC tests for TXDs (with
-// sub_409a90) where Android doesn't, and steps the index down in place for each kind
+// IsTxdUsedByRequestedModels) where Android doesn't, and steps the index down in place for each kind
 bool CStreaming::RemoveLeastUsedModel(uint32 ignoreFlags)
 {
     CStreamingInfo *pToDelete;
@@ -2044,7 +2048,7 @@ bool CStreaming::RemoveLeastUsedModel(uint32 ignoreFlags)
         else if (index < RESOURCE_ID_COL)
         {
             index -= RESOURCE_ID_TXD;
-            if (CTxdStore::GetNumRefs(index) == 0 && !sub_409a90(index))
+            if (CTxdStore::GetNumRefs(index) == 0 && !IsTxdUsedByRequestedModels(index))
             {
                 RemoveModel(index + RESOURCE_ID_TXD);
                 return true;
@@ -2108,7 +2112,7 @@ void CStreaming::MakeSpaceFor(int32 bytes)
 
     while (ms_memoryUsed >= ms_memoryAvailable - bytes)
     {
-        if (!RemoveLeastUsedModel(0x20))
+        if (!RemoveLeastUsedModel(STRFLAG_LOADSCENE))
         {
             DeleteRwObjectsBehindCamera(ms_memoryAvailable - bytes);
             return;
@@ -2216,7 +2220,7 @@ bool CStreaming::DeleteLeastUsedEntityRwObject(bool bVisibleOnly, uint32 ignoreF
     return false;
 }
 
-// PC calls sub_40d2f0 before the last loop of the y branch, which Android doesn't. The second pass's bounds are nStart
+// PC calls RemoveLeastUsedTxds before the last loop of the y branch, which Android doesn't. The second pass's bounds are nStart
 // (the near end) and nEnd (the far end), walked from nEnd back, where Android swaps the two names: the original keeps
 // the second pass's start in the first pass's nEnd slot and its end in the slot nStart shares with dirX.
 void CStreaming::DeleteRwObjectsBehindCamera(int32 memory)
@@ -2379,7 +2383,7 @@ void CStreaming::DeleteRwObjectsBehindCamera(int32 memory)
             }
         }
 
-        if (sub_40d2f0(memory))
+        if (RemoveLeastUsedTxds(memory))
             return;
 
         for (j = nEnd; j != nStart; j -= direction)
@@ -2473,7 +2477,7 @@ bool CStreaming::DeleteRwObjectsNotInFrustumInSectorList(CPtrList &list, int32 m
 // Equivalent: written from the asm. The crack moved it, and try-func.py --equivalent finds its instructions are cl's but
 // for how the crack encoded them. The original tests the loop's counter, not the model, for a txd in the channels: it
 // compares i with both ends of the txd range, which its loop has turned into pointers
-bool CStreaming::sub_409a90(int32 txd)
+bool CStreaming::IsTxdUsedByRequestedModels(int32 txd)
 {
     CStreamingInfo *pRequest = ms_pStartRequestedList->GetNext();
     int32 index;
@@ -2529,11 +2533,11 @@ bool CStreaming::sub_409a90(int32 txd)
     return false;
 }
 
-bool CStreaming::sub_40D270(int32 memory)
+bool CStreaming::RemoveUnusedTxds(int32 memory)
 {
     for (int32 i = 0; i < 5000; i++)
     {
-        if (CTxdStore::IsValidSlot(i) && CTxdStore::GetTxd(i) && CTxdStore::GetNumRefs(i) == 0 && !sub_409a90(i))
+        if (CTxdStore::IsValidSlot(i) && CTxdStore::GetTxd(i) && CTxdStore::GetNumRefs(i) == 0 && !IsTxdUsedByRequestedModels(i))
         {
             RemoveModel(i + RESOURCE_ID_TXD);
             if (ms_memoryUsed < memory)
@@ -2544,7 +2548,7 @@ bool CStreaming::sub_40D270(int32 memory)
     return false;
 }
 
-bool CStreaming::sub_40d2f0(int32 memory)
+bool CStreaming::RemoveLeastUsedTxds(int32 memory)
 {
     CStreamingInfo *pToDelete;
     CStreamingInfo *pPrev;
@@ -2555,7 +2559,7 @@ bool CStreaming::sub_40d2f0(int32 memory)
     {
         index = pToDelete - ms_aInfoForModel;
         pPrev = pToDelete->GetPrev();
-        if (index >= RESOURCE_ID_TXD && index < RESOURCE_ID_COL && !pToDelete->IsFlagSet(0x20))
+        if (index >= RESOURCE_ID_TXD && index < RESOURCE_ID_COL && !pToDelete->IsFlagSet(STRFLAG_LOADSCENE))
         {
             index -= RESOURCE_ID_TXD;
             if (CTxdStore::GetNumRefs(index) == 0)
@@ -3109,7 +3113,7 @@ void CStreaming::StreamZoneModels(const CVector &posn)
             int32 mask = 1 << i;
             if (ms_loadedGangs & mask)
             {
-                Int32 NumPedsInGroup = CPopulation::GetNumPedsInGroup(i + 18, 0);
+                Int32 NumPedsInGroup = CPopulation::GetNumPedsInGroup(i + POPCYCLE_TYPEGROUPS, 0);
                 Int32 OldInMemory1 = OldGangMemberToLoad % NumPedsInGroup;
                 Int32 OldInMemory2 = (OldGangMemberToLoad + 1) % NumPedsInGroup;
                 Int32 NewInMemory1 = CurrentGangMemberToLoad % NumPedsInGroup;
@@ -3120,12 +3124,13 @@ void CStreaming::StreamZoneModels(const CVector &posn)
                     if ((Index == OldInMemory1 || Index == OldInMemory2) &&
                         !(Index == NewInMemory1 || Index == NewInMemory2))
                     {
-                        SetModelIsDeletable(CPopulation::GetPedGroupPed(i + 18, Index, 0));
-                        SetModelTxdIsDeletable(CPopulation::GetPedGroupPed(i + 18, Index, 0));
+                        SetModelIsDeletable(CPopulation::GetPedGroupPed(i + POPCYCLE_TYPEGROUPS, Index, 0));
+                        SetModelTxdIsDeletable(CPopulation::GetPedGroupPed(i + POPCYCLE_TYPEGROUPS, Index, 0));
                     }
                     else if ((Index == NewInMemory1 || Index == NewInMemory2) &&
                              !(Index == OldInMemory1 || Index == OldInMemory2))
-                        RequestModel(CPopulation::GetPedGroupPed(i + 18, Index, 0), STREAMING_GAME_REQUIRED);
+                        RequestModel(CPopulation::GetPedGroupPed(i + POPCYCLE_TYPEGROUPS, Index, 0),
+                                     STREAMING_GAME_REQUIRED);
                 }
             }
         }
@@ -3166,20 +3171,24 @@ void CStreaming::StreamZoneModels_Gangs(const CVector &posn)
 
             if ((requiredGangs & mask) && !(ms_loadedGangs & mask))
             {
-                RequestModel(CPopulation::GetPedGroupPed(
-                                 i + 18, CurrentGangMemberToLoad % CPopulation::GetNumPedsInGroup(i + 18, 0), 0),
+                RequestModel(CPopulation::GetPedGroupPed(i + POPCYCLE_TYPEGROUPS,
+                                                         CurrentGangMemberToLoad %
+                                                             CPopulation::GetNumPedsInGroup(i + POPCYCLE_TYPEGROUPS, 0),
+                                                         0),
                              STREAMING_KEEP_IN_MEMORY);
-                RequestModel(CPopulation::GetPedGroupPed(
-                                 i + 18, (CurrentGangMemberToLoad + 1) % CPopulation::GetNumPedsInGroup(i + 18, 0), 0),
+                RequestModel(CPopulation::GetPedGroupPed(i + POPCYCLE_TYPEGROUPS,
+                                                         (CurrentGangMemberToLoad + 1) %
+                                                             CPopulation::GetNumPedsInGroup(i + POPCYCLE_TYPEGROUPS, 0),
+                                                         0),
                              STREAMING_KEEP_IN_MEMORY);
                 ms_loadedGangs |= mask;
             }
             else if (!(requiredGangs & mask) && (ms_loadedGangs & mask))
             {
-                for (Int32 C = 0; C < CPopulation::GetNumPedsInGroup(i + 18, 0); C++)
+                for (Int32 C = 0; C < CPopulation::GetNumPedsInGroup(i + POPCYCLE_TYPEGROUPS, 0); C++)
                 {
-                    SetModelIsDeletable(CPopulation::GetPedGroupPed(i + 18, C, 0));
-                    SetModelTxdIsDeletable(CPopulation::GetPedGroupPed(i + 18, C, 0));
+                    SetModelIsDeletable(CPopulation::GetPedGroupPed(i + POPCYCLE_TYPEGROUPS, C, 0));
+                    SetModelTxdIsDeletable(CPopulation::GetPedGroupPed(i + POPCYCLE_TYPEGROUPS, C, 0));
                 }
                 ms_loadedGangs &= ~mask;
             }
@@ -3189,8 +3198,9 @@ void CStreaming::StreamZoneModels_Gangs(const CVector &posn)
 
             if ((requiredGangCars & mask) && !(ms_loadedGangCars & mask))
             {
-                Int32 RandomIndex = CGeneral::GetRandomNumber() % CPopulation::GetNumCarsInGroup(i + 18);
-                Int32 MI = CPopulation::GetCarGroupCar(i + 18, RandomIndex);
+                Int32 RandomIndex =
+                    CGeneral::GetRandomNumber() % CPopulation::GetNumCarsInGroup(i + POPCYCLE_TYPEGROUPS);
+                Int32 MI = CPopulation::GetCarGroupCar(i + POPCYCLE_TYPEGROUPS, RandomIndex);
                 if (!HasModelLoaded(MI))
                     RequestModel(MI, STREAMING_KEEP_IN_MEMORY);
             }
@@ -3327,10 +3337,12 @@ void CStreaming::RemoveCurrentZonesModels()
     {
         for (Int32 C = 0; C < 5; C++)
         {
-            if (!CPopulation::GetPedGroupPedIsEmpty(i + 18, C, 0))
+            if (!CPopulation::GetPedGroupPedIsEmpty(i + POPCYCLE_TYPEGROUPS, C, 0))
             {
-                SetModelIsDeletable(CPopulation::m_PedGroups[CPopulation::m_TranslationArray[i + 18][0]][C]);
-                SetModelTxdIsDeletable(CPopulation::m_PedGroups[CPopulation::m_TranslationArray[i + 18][0]][C]);
+                SetModelIsDeletable(
+                    CPopulation::m_PedGroups[CPopulation::m_TranslationArray[i + POPCYCLE_TYPEGROUPS][0]][C]);
+                SetModelTxdIsDeletable(
+                    CPopulation::m_PedGroups[CPopulation::m_TranslationArray[i + POPCYCLE_TYPEGROUPS][0]][C]);
             }
         }
     }
@@ -3911,21 +3923,21 @@ int32 CStreaming::GetGta3ImageIndex()
     return gGta3ImageIndex;
 }
 
-// FAKEMATCH (#2901): nullsub_212, sub_407140, sub_407340 and sub_407350 are written as free functions with their
-// placeholder names: nothing in the exe refers to any of them, so their class, names and parameters are unknown, and
+// FAKEMATCH (#2901): nullsub_212, EmptyStreamingFunction1, EmptyStreamingFunction2 and EmptyStreamingFunction3 are written as free functions with their
+// placeholder and invented names: nothing in the exe refers to any of them, so their class, names and parameters are unknown, and
 // only their addresses put them here.
 void nullsub_212()
 {
 }
 
-void sub_407140()
+void EmptyStreamingFunction1() // real name unknown: an empty function nothing calls (was sub_407140)
 {
 }
 
-void sub_407340()
+void EmptyStreamingFunction2() // real name unknown: an empty function nothing calls (was sub_407340)
 {
 }
 
-void sub_407350()
+void EmptyStreamingFunction3() // real name unknown: an empty function nothing calls (was sub_407350)
 {
 }

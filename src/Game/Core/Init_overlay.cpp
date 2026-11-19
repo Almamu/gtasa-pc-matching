@@ -128,14 +128,20 @@
 
 // PC names the distances CCamera::Init (still asm) sets Cams[0]'s ground zooms from, where Android has literals: it reads
 // the first (1.85f, m_fMinRealGroundDist) and works m_fTargetCloseInDist out from it. Two more distances measured from it
-// are worked out at startup (850440, 850460) and never read. The names are unknown, so they keep their addresses.
-static const float unk_86a468 = 1.85f;
-// CCamera::Init's m_fTargetCloseInDist is this less unk_86a468 (0.23378f, Android's literal)
-static const float unk_86a46c = 2.08378f;
-static const float unk_86ab80 = 3.35f;
-static const float unk_86ab84 = 5.85f;
-static const float unk_bd0130 = unk_86ab80 - unk_86a468;
-static const float unk_bd0134 = unk_86ab84 - unk_86a468;
+// are worked out at startup (850440, 850460) and never read. The names are unknown, so they're named from their use.
+// real name unknown: named from its use in CCamera::Init (m_fMinRealGroundDist) (was unk_86a468)
+static const float CAM_MIN_REAL_GROUND_DIST = 1.85f;
+// CCamera::Init's m_fTargetCloseInDist is this less CAM_MIN_REAL_GROUND_DIST (0.23378f, Android's literal)
+// real name unknown: named from its use in CCamera::Init (m_fTargetCloseInDist, less CAM_MIN_REAL_GROUND_DIST) (was unk_86a46c)
+static const float CAM_TARGET_CLOSE_IN_DIST = 2.08378f;
+// real name unknown: only worked out from at startup, never read (was unk_86ab80)
+static const float CAM_UNUSED_DIST_1 = 3.35f;
+// real name unknown: only worked out from at startup, never read (was unk_86ab84)
+static const float CAM_UNUSED_DIST_2 = 5.85f;
+// real name unknown: worked out at startup, never read (was unk_bd0130)
+static const float CAM_UNUSED_DIST_1_FROM_GROUND = CAM_UNUSED_DIST_1 - CAM_MIN_REAL_GROUND_DIST;
+// real name unknown: worked out at startup, never read (was unk_bd0134)
+static const float CAM_UNUSED_DIST_2_FROM_GROUND = CAM_UNUSED_DIST_2 - CAM_MIN_REAL_GROUND_DIST;
 
 // defined in Main.cpp
 extern char version_name[64];
@@ -145,7 +151,7 @@ void CameraDestroy(RwCamera *camera);
 void CameraSize(RwCamera *camera, RwRect *rect, RwReal viewWindow, RwReal aspectRatio);
 // defined in handy.cpp
 void CreateDebugFont();
-void sub_730830();  // PC only: called before CTxdStore::Initialise
+void D3DPoolsInitialise();  // PC only: called before CTxdStore::Initialise
 RwCamera *CameraCreate(RwInt32 width, RwInt32 height, RwBool zBuffer);
 RpWorld *LightsCreate(RpWorld *world);
 void InitModelIndices();
@@ -233,7 +239,7 @@ bool CGame::InitialiseRenderWare()
     RwBBox bbox;
 
     ValidateVersion();
-    sub_730830();
+    D3DPoolsInitialise();
 
     CTxdStore::Initialise();
     CVisibilityPlugins::Initialise();
@@ -675,14 +681,14 @@ void CFont::Initialise()
     SetSlantRefPoint(RsGlobal.screenWidth, 0.0f);
     SetSlant(0.0f);
     SetColor(CRGBA(255, 255, 255, 0));
-    SetOrientation(1);
+    SetOrientation(FO_LEFT);
     SetJustify(false);
     SetWrapx(RsGlobal.screenWidth);
     SetCentreSize(RsGlobal.screenWidth);
     SetBackground(false, false);
     SetBackgroundColor(CRGBA(128, 128, 128, 128));
     SetProportional(true);
-    SetFontStyle(0);
+    SetFontStyle(FO_FONT_STYLE_BANK);
     SetRightJustifyWrap(0.0f);
     SetAlphaFade(255.0f);
     SetDropShadowPosition(0);
@@ -873,8 +879,8 @@ void cHandlingDataMgr::Initialise()
     LoadHandlingData();
     m_fCoefficientOfRestitution = 0.1f;
     m_fWheelFriction = 0.9f;
-    m_aResistanceTable[0] = 1.0f;
-    m_aResistanceTable[1] = 0.8f;
+    m_aResistanceTable[RT_AIR] = 1.0f;
+    m_aResistanceTable[RT_WATER] = 0.8f;
     m_aResistanceTable[RT_ROLLING] = 0.98f;
 }
 
@@ -1130,9 +1136,9 @@ void cHandlingDataMgr::LoadHandlingData()
             int secondGroup;
             int flags;
             int specialFlags;
-            float criticalAnimTimes[5];
-            float processDoorStartTimes[4];
-            float processDoorStopTimes[4];
+            float criticalAnimTimes[CVehicleAnimGroup::MAX_INOUT];
+            float processDoorStartTimes[CVehicleAnimGroup::MAX_DOOR_TIMES];
+            float processDoorStopTimes[CVehicleAnimGroup::MAX_DOOR_TIMES];
 
             token = strtok(pLine, seps);
             flags = 0;
@@ -1223,43 +1229,43 @@ void cHandlingDataMgr::LoadHandlingData()
                         flags |= (int)CMaths::Pow(2.0f, 17.0f);
                     break;
                 case 22:
-                    criticalAnimTimes[0] = atof(token);
+                    criticalAnimTimes[CVehicleAnimGroup::GET_IN] = atof(token);
                     break;
                 case 23:
-                    criticalAnimTimes[1] = atof(token);
+                    criticalAnimTimes[CVehicleAnimGroup::JUMP_OUT] = atof(token);
                     break;
                 case 24:
-                    criticalAnimTimes[2] = atof(token);
+                    criticalAnimTimes[CVehicleAnimGroup::GET_OUT] = atof(token);
                     break;
                 case 25:
-                    criticalAnimTimes[3] = atof(token);
+                    criticalAnimTimes[CVehicleAnimGroup::JACKED_OUT] = atof(token);
                     break;
                 case 26:
-                    criticalAnimTimes[4] = atof(token);
+                    criticalAnimTimes[CVehicleAnimGroup::FALL_OUT] = atof(token);
                     break;
                 case 27:
-                    processDoorStartTimes[0] = atof(token);
+                    processDoorStartTimes[CVehicleAnimGroup::DOOR_TIME_OPEN_OUTSIDE] = atof(token);
                     break;
                 case 28:
-                    processDoorStopTimes[0] = atof(token);
+                    processDoorStopTimes[CVehicleAnimGroup::DOOR_TIME_OPEN_OUTSIDE] = atof(token);
                     break;
                 case 29:
-                    processDoorStartTimes[1] = atof(token);
+                    processDoorStartTimes[CVehicleAnimGroup::DOOR_TIME_CLOSE_INSIDE] = atof(token);
                     break;
                 case 30:
-                    processDoorStopTimes[1] = atof(token);
+                    processDoorStopTimes[CVehicleAnimGroup::DOOR_TIME_CLOSE_INSIDE] = atof(token);
                     break;
                 case 31:
-                    processDoorStartTimes[2] = atof(token);
+                    processDoorStartTimes[CVehicleAnimGroup::DOOR_TIME_OPEN_INSIDE] = atof(token);
                     break;
                 case 32:
-                    processDoorStopTimes[2] = atof(token);
+                    processDoorStopTimes[CVehicleAnimGroup::DOOR_TIME_OPEN_INSIDE] = atof(token);
                     break;
                 case 33:
-                    processDoorStartTimes[3] = atof(token);
+                    processDoorStartTimes[CVehicleAnimGroup::DOOR_TIME_CLOSE_OUTSIDE] = atof(token);
                     break;
                 case 34:
-                    processDoorStopTimes[3] = atof(token);
+                    processDoorStopTimes[CVehicleAnimGroup::DOOR_TIME_CLOSE_OUTSIDE] = atof(token);
                     break;
                 case 35:
                     specialFlags = atoi(token);
@@ -1475,7 +1481,7 @@ void CDecisionMakerTypes::LoadEventIndices(int *pMap, const char *pName)
 {
     int i;
 
-    for (i = 0; i < 96; i++)
+    for (i = 0; i < CEventTypes::MAX_NUM_EVENT_TYPES; i++)
     {
         pMap[i] = 0;
     }
@@ -1566,6 +1572,8 @@ void CTimeCycle::Initialise(bool bPalFile)
     float fCloudAlpha;
     float fDirLightMult;
     int32 fid;
+    // FAKEMATCH (#3324): libGTASA's DWARF declares i an int (line 3616); as an int the function is 906 bytes off (and the
+    // file's next two functions move)
     Int16 i;
     Int16 Weathers;
     char *pLine;
@@ -1777,8 +1785,8 @@ void CCamera::Init()
 
     m_bVehicleSuspenHigh = false;
 
-    Cams[0].m_fMinRealGroundDist = unk_86a468;
-    Cams[0].m_fTargetCloseInDist = unk_86a46c - unk_86a468;
+    Cams[0].m_fMinRealGroundDist = CAM_MIN_REAL_GROUND_DIST;
+    Cams[0].m_fTargetCloseInDist = CAM_TARGET_CLOSE_IN_DIST - CAM_MIN_REAL_GROUND_DIST;
     Cams[0].m_fTargetZoomGroundOne = -0.55f;
     Cams[0].m_fTargetZoomGroundTwo = 1.5f;
     Cams[0].m_fTargetZoomGroundThree = 3.6f;

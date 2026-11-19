@@ -17,21 +17,21 @@ float POP_OPEN_DOOR_ACCEL_LIMIT = 0.1f;
 
 // Each is read by one function and they sit together in .rdata, with 0.97 and 0.98 there twice and a mov for some, so
 // they aren't literals: the names are ours, from their addresses
-static const float flt_872304 = 0.001f;
-static const float flt_872308 = 0.002f;
-static const float flt_87230c = 0.97f;
-static const float flt_872310 = 0.98f;
-static const float flt_872314 = 0.92f;
-static const float flt_872318 = 0.97f;
-static const float flt_87231c = 0.98f;
-static const float flt_872320 = 0.95f;
-static const float flt_872324 = 0.06f;
-static const float flt_872328 = 0.025f;
-static const float flt_87232c = 0.0f;
-static const float flt_872330 = 0.02f;
-static const float flt_872334 = 0.05f;
-static const float flt_872338 = 0.01f;
-static const float flt_87233c = 0.1f;
+static const float DOOR_SPEED_MIN_LIMIT = 0.001f;
+static const float DOOR_SPEED_MIN_LIMIT_TRAIN = 0.002f;
+static const float DOOR_DAMP_RATE = 0.97f;
+static const float DOOR_DAMP_RATE_BOAT = 0.98f;
+static const float DOOR_DAMP_RATE_FIRETRUCK = 0.92f;
+static const float DOOR_DAMP_RATE_BONNET = 0.97f;
+static const float DOOR_DAMP_RATE_CHASSIS = 0.98f;
+static const float DOOR_DAMP_RATE_CHASSIS_CUTSCENE = 0.95f;
+static const float DOOR_SPRING_RATE_CHASSIS = 0.06f;
+static const float DOOR_APPLY_RATE_CHASSIS = 0.025f;
+static const float DOOR_APPLY_RATE_CHASSIS_CUTSCENE = 0.0f;
+static const float DOOR_SPEED_MAX_CAPPED_CHASSIS = 0.02f;
+static const float DOOR_SPEED_MAX_CAPPED_FIRETRUCK = 0.05f;
+static const float DOOR_SPRING_RATE_FIRETRUCK = 0.01f;
+static const float DOOR_SLAM_SHUT_SPEED = 0.1f;
 
 bool CDoor::Process(CVehicle *pVehicle, CVector &vecOldMoveSpeed, CVector &vecOldTurnSpeed, CVector &vecOffset)
 {
@@ -39,7 +39,7 @@ bool CDoor::Process(CVehicle *pVehicle, CVector &vecOldMoveSpeed, CVector &vecOl
     CVector vecOldVelocity = CrossProduct(vecOldTurnSpeed, vecOffset) + vecOldMoveSpeed;
 
     CVector vecAcceleration = vecVelocity - vecOldVelocity;
-    if (m_nDirn & 0x20)
+    if (m_nDirn & DOOR_FLAG_BONNET)
         vecAcceleration.z += CTimer::GetTimeStep() * (0.008f * 0.2f);
     else
         vecAcceleration.z += CTimer::GetTimeStep() * 0.008f;
@@ -48,25 +48,25 @@ bool CDoor::Process(CVehicle *pVehicle, CVector &vecOldMoveSpeed, CVector &vecOl
     vecAcceleration = Multiply3x3(vecAcceleration, mat);
 
     CVector vecDirn(0.0f, 0.0f, 0.0f);
-    uint8 nDirn = m_nDirn & 15;
+    uint8 nDirn = m_nDirn & DOOR_DIRN_MASK;
     switch (nDirn)
     {
-    case 0:
+    case DOOR_DIRN_POS_X:
         vecDirn.x = 1.0f;
         break;
-    case 3:
+    case DOOR_DIRN_NEG_X:
         vecDirn.x = -1.0f;
         break;
-    case 1:
+    case DOOR_DIRN_POS_Y:
         vecDirn.y = 1.0f;
         break;
-    case 4:
+    case DOOR_DIRN_NEG_Y:
         vecDirn.y = -1.0f;
         break;
-    case 2:
+    case DOOR_DIRN_POS_Z:
         vecDirn.z = 1.0f;
         break;
-    case 5:
+    case DOOR_DIRN_NEG_Z:
         vecDirn.z = -1.0f;
         break;
     }
@@ -77,62 +77,62 @@ bool CDoor::Process(CVehicle *pVehicle, CVector &vecOldMoveSpeed, CVector &vecOl
 
     switch (m_nAxis)
     {
-    case 2:
+    case DOOR_AXIS_Z:
         vecDirn = CVector(fCos * vecDirn.x - fSin * vecDirn.y, fSin * vecDirn.x + fCos * vecDirn.y, vecDirn.z);
         fAngVel = CrossProduct(vecAcceleration, vecDirn).z;
         break;
-    case 0:
+    case DOOR_AXIS_X:
         vecDirn = CVector(vecDirn.x, fCos * vecDirn.y - fSin * vecDirn.z, fSin * vecDirn.y + fCos * vecDirn.z);
         fAngVel = CrossProduct(vecAcceleration, vecDirn).x;
         break;
     }
 
-    if (m_nDirn & 0x40)
+    if (m_nDirn & DOOR_FLAG_SPRING)
     {
         // Android's test and arms, with each product bracketed (#586): the brackets renumber C2's temporary for
         // &m_fAngVel (tv596 -> tv597 in the commute log), so the angle's sum below loads m_fAngVel first, as the
         // original does; the second arm's alone renumbers it too but moves the arms' own code
         if (TheCamera.m_WideScreenOn ||
             (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR && ((CAutomobile *)pVehicle)->nNoOfContactWheels == 0))
-            m_fAngVel = (fAngVel * flt_87232c) + m_fAngVel;
+            m_fAngVel = (fAngVel * DOOR_APPLY_RATE_CHASSIS_CUTSCENE) + m_fAngVel;
         else
-            m_fAngVel = (fAngVel * flt_872328) + m_fAngVel;
+            m_fAngVel = (fAngVel * DOOR_APPLY_RATE_CHASSIS) + m_fAngVel;
     }
     else
     {
-        if (CMaths::Abs(fAngVel) > flt_872304 || CMaths::Abs(m_fAngVel) > flt_872304)
+        if (CMaths::Abs(fAngVel) > DOOR_SPEED_MIN_LIMIT || CMaths::Abs(m_fAngVel) > DOOR_SPEED_MIN_LIMIT)
             m_fAngVel += fAngVel;
     }
 
-    if (m_nDirn & 0x40)
+    if (m_nDirn & DOOR_FLAG_SPRING)
     {
-        float fRate = flt_87231c;
+        float fRate = DOOR_DAMP_RATE_CHASSIS;
         if (TheCamera.m_WideScreenOn ||
             (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR && ((CAutomobile *)pVehicle)->nNoOfContactWheels == 0))
-            fRate = flt_872320;
+            fRate = DOOR_DAMP_RATE_CHASSIS_CUTSCENE;
         m_fAngVel *= CMaths::Pow(fRate, CTimer::GetTimeStep());
-        m_fAngVel -= m_fAngle * flt_872324 * CTimer::GetTimeStep();
+        m_fAngVel -= m_fAngle * DOOR_SPRING_RATE_CHASSIS * CTimer::GetTimeStep();
     }
     else
     {
         if (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
-            m_fAngVel *= flt_872310;
+            m_fAngVel *= DOOR_DAMP_RATE_BOAT;
         else if (pVehicle->GetModelIndex() == 544)
         {
-            m_fAngVel *= flt_872314;
-            m_fAngVel -= m_fAngle * flt_872338 * CTimer::GetTimeStep();
+            m_fAngVel *= DOOR_DAMP_RATE_FIRETRUCK;
+            m_fAngVel -= m_fAngle * DOOR_SPRING_RATE_FIRETRUCK * CTimer::GetTimeStep();
         }
-        else if (m_nDirn & 0x20)
-            m_fAngVel *= flt_872318;
+        else if (m_nDirn & DOOR_FLAG_BONNET)
+            m_fAngVel *= DOOR_DAMP_RATE_BONNET;
         else
-            m_fAngVel *= flt_87230c;
+            m_fAngVel *= DOOR_DAMP_RATE;
     }
 
     float fCapSpeed = DOOR_SPEED_MAX_CAPPED;
-    if (m_nDirn & 0x40)
-        fCapSpeed = flt_872330;
-    else if (m_nDirn & 0x100)
-        fCapSpeed = flt_872334;
+    if (m_nDirn & DOOR_FLAG_SPRING)
+        fCapSpeed = DOOR_SPEED_MAX_CAPPED_CHASSIS;
+    else if (m_nDirn & DOOR_FLAG_SLOW)
+        fCapSpeed = DOOR_SPEED_MAX_CAPPED_FIRETRUCK;
 
     if (m_fAngVel > fCapSpeed)
         m_fAngVel = fCapSpeed;
@@ -144,8 +144,8 @@ bool CDoor::Process(CVehicle *pVehicle, CVector &vecOldMoveSpeed, CVector &vecOl
     float fAngle = m_fAngle + m_fAngVel;
     m_fAngle = fAngle;
 
-    if (!(m_nDirn & 0x80))
-        m_nDoorState = 0;
+    if (!(m_nDirn & DOOR_FLAG_KEEP_STATE))
+        m_nDoorState = DOOR_STATE_SWINGING;
 
     bool bPosOpenRotation = !(m_fOpenAngle < m_fClosedAngle);
 
@@ -153,26 +153,26 @@ bool CDoor::Process(CVehicle *pVehicle, CVector &vecOldMoveSpeed, CVector &vecOl
     {
         m_fAngle = m_fOpenAngle;
         m_fAngVel *= -0.8f;
-        if (!(m_nDirn & 0x80))
-            m_nDoorState = 1;
+        if (!(m_nDirn & DOOR_FLAG_KEEP_STATE))
+            m_nDoorState = DOOR_STATE_HIT_OPEN;
     }
     else if ((bPosOpenRotation && fAngle < m_fClosedAngle) || (!bPosOpenRotation && fAngle > m_fClosedAngle))
     {
         m_fAngle = m_fClosedAngle;
-        if ((m_nDirn & 0x10) && !(m_nDirn & 0x80) && CMaths::Abs(m_fAngVel) > flt_87233c)
+        if ((m_nDirn & DOOR_FLAG_LATCHES) && !(m_nDirn & DOOR_FLAG_KEEP_STATE) && CMaths::Abs(m_fAngVel) > DOOR_SLAM_SHUT_SPEED)
         {
             m_fAngVel = 0.0f;
-            m_nDoorState = 4;
+            m_nDoorState = DOOR_STATE_SLAMMED_SHUT;
             return true;
         }
         else
         {
-            if (m_nDirn & 0x20)
+            if (m_nDirn & DOOR_FLAG_BONNET)
                 m_fAngVel *= -0.9f;
             else
                 m_fAngVel *= -0.4f;
-            if (!(m_nDirn & 0x80))
-                m_nDoorState = 2;
+            if (!(m_nDirn & DOOR_FLAG_KEEP_STATE))
+                m_nDoorState = DOOR_STATE_HIT_CLOSED;
         }
     }
 
@@ -189,25 +189,25 @@ bool CDoor::ProcessImpact(CVehicle *pVehicle, CVector &vecOldMoveSpeed, CVector 
     CMatrix mat(pVehicle->GetMatrix());
 
     CVector vecDirection;
-    uint8 nDirn = m_nDirn & 15;
+    uint8 nDirn = m_nDirn & DOOR_DIRN_MASK;
     switch (nDirn)
     {
-    case 0:
+    case DOOR_DIRN_POS_X:
         vecDirection = pVehicle->GetMatrix().GetRight();
         break;
-    case 3:
+    case DOOR_DIRN_NEG_X:
         vecDirection = -pVehicle->GetMatrix().GetRight();
         break;
-    case 1:
+    case DOOR_DIRN_POS_Y:
         vecDirection = pVehicle->GetMatrix().GetForward();
         break;
-    case 4:
+    case DOOR_DIRN_NEG_Y:
         vecDirection = -pVehicle->GetMatrix().GetForward();
         break;
-    case 2:
+    case DOOR_DIRN_POS_Z:
         vecDirection = pVehicle->GetMatrix().GetUp();
         break;
-    case 5:
+    case DOOR_DIRN_NEG_Z:
         vecDirection = -pVehicle->GetMatrix().GetUp();
         break;
     }
@@ -215,10 +215,10 @@ bool CDoor::ProcessImpact(CVehicle *pVehicle, CVector &vecOldMoveSpeed, CVector 
     float fAngVel;
     switch (m_nAxis)
     {
-    case 2:
+    case DOOR_AXIS_Z:
         fAngVel = CrossProduct(vecAcceleration, vecDirection).z;
         break;
-    case 0:
+    case DOOR_AXIS_X:
         fAngVel = CrossProduct(vecAcceleration, vecDirection).x;
         break;
     }
@@ -248,8 +248,8 @@ void CDoor::Open(float fAngRatio)
     else
     {
         m_fAngle = m_fOpenAngle;
-        if (!(m_nDirn & 0x80))
-            m_nDoorState = 1;
+        if (!(m_nDirn & DOOR_FLAG_KEEP_STATE))
+            m_nDoorState = DOOR_STATE_HIT_OPEN;
     }
 }
 
@@ -295,7 +295,7 @@ bool CTrainDoor::IsFullyOpen() const
 
 bool CTrainDoor::IsInUse()
 {
-    if (CMaths::Abs(m_fPrevTrans - m_fTrans) > flt_872308)
+    if (CMaths::Abs(m_fPrevTrans - m_fTrans) > DOOR_SPEED_MIN_LIMIT_TRAIN)
     {
         m_fPrevTrans = m_fTrans;
         return true;
@@ -330,7 +330,7 @@ void CTrainDoor::Open(float fRatio)
         m_fTrans = fOpen * fRatio;
     else
     {
-        m_nDoorState = 1;
+        m_nDoorState = DOOR_STATE_HIT_OPEN;
         m_fTrans = fOpen;
     }
 }

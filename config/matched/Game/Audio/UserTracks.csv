@@ -13,11 +13,11 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4f3050,src/Game/Audio/UserTracks.cpp,?GetTrackPath@CUserTracksStuff@@QAEPADH@Z,matching,160,90,,,,
 4f30f0,src/Game/Audio/UserTracks.cpp,?RetrievePathFromShortcutFile@CUserTracksStuff@@QAEPADPBD@Z,matching,256,90,,,,
 4f31f0,src/Game/Audio/UserTracks.cpp,?getAudioFileTypeByName@CUserTracksStuff@@QAEHPBD@Z,matching,96,90,,,,
-4f3250,src/Game/Audio/UserTracks.cpp,?sub_4f3250@CUserTracksStuff@@QAEHXZ,matching,112,90,,,,
+4f3250,src/Game/Audio/UserTracks.cpp,?GetNextTrackID@CUserTracksStuff@@QAEHXZ,matching,112,90,,,,
 4f32c0,src/Game/Audio/UserTracks.cpp,?IsShortcutFile@CUserTracksStuff@@QAE_NPBD@Z,matching,48,90,,,,
 4f32f0,src/Game/Audio/UserTracks.cpp,?CancelScan@CUserTracksStuff@@QAEXXZ,matching,64,90,,,,
-4f3330,src/Game/Audio/UserTracks.cpp,?sub_4F3330@CUserTracksStuff@@QAECXZ,matching,16,90,,,,
-4f3340,src/Game/Audio/UserTracks.cpp,?sub_4F3340@CUserTracksStuff@@QAEXH@Z,matching,32,90,,,,
+4f3330,src/Game/Audio/UserTracks.cpp,?GetPlayMode@CUserTracksStuff@@QAECXZ,matching,16,90,,,,
+4f3340,src/Game/Audio/UserTracks.cpp,?SetLastTrackID@CUserTracksStuff@@QAEXH@Z,matching,32,90,,,,
 4f3360,src/Game/Audio/UserTracks.cpp,?size@?$vector@PAUtUserTrackInfo@@V?$allocator@PAUtUserTrackInfo@@@std@@@std@@QBEIXZ,matching,32,90,,,,
 4f3380,src/Game/Audio/UserTracks.cpp,?_Myptr@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@ABEPBDXZ,matching,16,90,,,,
 4f3390,src/Game/Audio/UserTracks.cpp,??0?$allocator@PAUtUserTrackInfo@@@std@@QAE@XZ,matching,16,90,,,,
@@ -48,7 +48,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4f3580,src/Game/Audio/UserTracks.cpp,?_Construct@std@@YAXPAPAUtUserTrackInfo@@ABQAU2@@Z,matching,32,90,,,,
 4f35a0,src/Game/Audio/UserTracks.cpp,?_Destroy_range@std@@YAXPAPAUtUserTrackInfo@@0AAV?$allocator@PAUtUserTrackInfo@@@1@@Z,matching,16,90,,,,
 4f35b0,src/Game/Audio/UserTracks.cpp,?InitializeUtrax@CUserTracksStuff@@QAE_NXZ,matching,64,90,,,,
-4f35f0,src/Game/Audio/UserTracks.cpp,?sub_4f35f0@CUserTracksStuff@@QAEPAVCAEStreamingDecoder@@H@Z,matching,496,90,83c190,80,cc,83c190
+4f35f0,src/Game/Audio/UserTracks.cpp,?CreateDecoder@CUserTracksStuff@@QAEPAVCAEStreamingDecoder@@H@Z,matching,496,90,83c190,80,cc,83c190
 4f37e0,src/Game/Audio/UserTracks.cpp,??0?$allocator@D@std@@QAE@ABV01@@Z,matching,16,90,,,,
 4f37f0,src/Game/Audio/UserTracks.cpp,?begin@?$vector@PAUtUserTrackInfo@@V?$allocator@PAUtUserTrackInfo@@@std@@@std@@QAE?AV?$_Ptrit@PAUtUserTrackInfo@@HPAPAU1@AAPAU1@PAPAU1@AAPAU1@@2@XZ,matching,16,90,,,,
 4f3800,src/Game/Audio/UserTracks.cpp,?end@?$vector@PAUtUserTrackInfo@@V?$allocator@PAUtUserTrackInfo@@@std@@@std@@QAE?AV?$_Ptrit@PAUtUserTrackInfo@@HPAPAU1@AAPAU1@PAPAU1@AAPAU1@@2@XZ,matching,16,90,,,,

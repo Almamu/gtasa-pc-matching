@@ -117,12 +117,15 @@ public:
     Bool8 IsStreamingFromDVD();
     char GetDVDDriveLetter();
     Bool8 CheckDVD();
-    // FAKEMATCH (#2977): the copy at 4d7880, which AEAudioChannel.cpp's two EAX checks call; a placeholder name, as
+    // FAKEMATCH (#2977): the copy at 4d7880, which AEAudioChannel.cpp's two EAX checks call; an invented name, as
     // it's PC only and nothing names it
-    UInt8 sub_4D7880() { return m_nDA8; }
+    // real name unknown: named from its use: m_nDA8 is 1 once InitialiseEAX has set the properties (was sub_4D7880)
+    UInt8 GetEAXState() { return m_nDA8; }
 private:
-    Bool8 sub_4d9640(UInt16 nChannels, UInt32 nSamplesPerSec, UInt32 wBitsPerSample);  // sets the primary buffer's format
-    void sub_4d8490();  // AEAudioEnvironment.cpp's: what sub_4d9640 calls once the listener is set up
+    // real name unknown: named from what it does: PC only, the primary buffer and the 3D listener (was sub_4d9640)
+    Bool8 InitialisePrimaryBuffer(UInt16 nChannels, UInt32 nSamplesPerSec, UInt32 wBitsPerSample);  // sets the primary buffer's format
+    // real name unknown: named from what it does: PC only, sets EAX's properties through a 3D buffer (was sub_4d8490)
+    void InitialiseEAX();  // AEAudioEnvironment.cpp's: what InitialisePrimaryBuffer calls once the listener is set up
     void RescaleChannelVolumes();
     void UpdateReverbEnvironment();
 };

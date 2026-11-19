@@ -781,7 +781,7 @@ void CRope::Update()
                             {
                                 if (!bPickUpRCTiger || pVehicle->GetModelIndex() == 564)
                                 {
-                                    if (pVehicle->WinchType == 0)
+                                    if (pVehicle->WinchType == WINCHTYPE_NONE)
                                     {
                                         RoofCoors = pVehicle->GetMatrix() *
                                                     CVector(0.0f, 0.0f, CRopes::FindPickUpHeight(pVehicle));

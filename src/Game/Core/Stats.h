@@ -411,7 +411,7 @@ public:
     static bool usingRespectCheat;
     static UInt32 DebugStatValue;
     static bool8 m_byteB794D4;  // Init clears it
-    static float StatTypesFloat[82];
+    static float StatTypesFloat[MAX_FLOAT_STATS];
     static Int32 StatTypesInt[223];
     static float StatReactionValue[59];
     static UInt32 PedsKilledOfThisType[32];

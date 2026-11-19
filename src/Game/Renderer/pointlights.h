@@ -20,6 +20,11 @@ struct CRegisteredPointLight
     bool bCastsShadowFromPlayerCarAndPed;
 };
 
+// real names unknown: named from their use in CPointLights::AddLight and ProcessVerticalLineUsingCache, as Android's
+// pointlights.h names them (was 32 and 32)
+#define NUM_POINTLIGHTS 32
+#define NUM_CACHED_MAP_READS 32  // ProcessVerticalLineUsingCache's ring of ground heights
+
 class CPointLights
 {
 public:
@@ -40,10 +45,10 @@ public:
         FOGEFF_ON,
         FOGEFF_ALWAYS,
     };
-    static CRegisteredPointLight aLights[32];
+    static CRegisteredPointLight aLights[NUM_POINTLIGHTS];
     static Int32 NumLights;
-    static CVector aCachedMapReads[32];
-    static float aCachedMapReadResults[32];
+    static CVector aCachedMapReads[NUM_CACHED_MAP_READS];
+    static float aCachedMapReadResults[NUM_CACHED_MAP_READS];
     static Int32 NextCachedValue;
     static void Init();
     static void InitForFrame() { NumLights = 0; }

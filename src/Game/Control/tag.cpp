@@ -1,4 +1,5 @@
 #include "tag.h"
+#include <float.h>
 #include "garages.h"
 #include "../Core/Camera.h"
 #include "../Core/Entity.h"
@@ -9,7 +10,7 @@
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (84b390-84b430, #383)
 #include "../Vehicles/handlingMgr.h"
 
-CTagManager::TagDesc CTagManager::ms_tagDesc[150];
+CTagManager::TagDesc CTagManager::ms_tagDesc[MAX_NUM_TAGS];
 uint32 CTagManager::ms_numTags;
 uint32 CTagManager::ms_numTagged;
 RxPipeline *CTagManager::ms_pPipeline_a9ad78;
@@ -85,7 +86,7 @@ void CTagManager::UpdateNumTagged()
     ms_numTagged = 0;
     for (int32 i = ms_numTags; i--;)
     {
-        if (ms_tagDesc[i].m_alpha > 228)
+        if (ms_tagDesc[i].m_alpha > TAG_SPRAYED_ALPHA)
             ms_numTagged++;
     }
 }
@@ -131,7 +132,7 @@ void CTagManager::SetAlpha(CEntity *pEntity, uint8 alpha)
 
     TagDesc *pTag = FindTagDesc(pEntity);
 
-    if (alpha > 228 && pTag->m_alpha <= 228)
+    if (alpha > TAG_SPRAYED_ALPHA && pTag->m_alpha <= TAG_SPRAYED_ALPHA)
         bJustSprayed = true;
 
     pTag->m_alpha = alpha;
@@ -179,7 +180,7 @@ int CTagManager::GetPercentageTaggedInArea(CRect &area)
         if (area.IsInside(ms_tagDesc[i].m_pEntity->GetPosition()))
         {
             numTagsInside++;
-            if (ms_tagDesc[i].m_alpha > 228)
+            if (ms_tagDesc[i].m_alpha > TAG_SPRAYED_ALPHA)
                 numTaggedInside++;
         }
     }
@@ -189,7 +190,7 @@ int CTagManager::GetPercentageTaggedInArea(CRect &area)
 
 CEntity *CTagManager::GetNearestTag(const CVector &posn)
 {
-    float nearestDist = 3.402823466e+38f;
+    float nearestDist = FLT_MAX;
     int32 nearestTag = -1;
     int32 i = ms_numTags;
 

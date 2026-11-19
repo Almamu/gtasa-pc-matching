@@ -32,8 +32,10 @@
 #include "../ModelInfo/TimeModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../ModelInfo/WeaponModelInfo.h"
+#include "../Objects/Object.h"
 #include "../Objects/ObjectData.h"
 #include "../Peds/PedType.h"
+#include "../Peds/PopCycle.h"
 #include "../Pipes/CarFXRenderer.h"
 #include "../Peds/population.h"
 #include "../Renderer/2DEffect.h"
@@ -2529,7 +2531,7 @@ void CStreaming::Init2()
         }
     }
 
-    for (i = 0; i < 5000; i++)
+    for (i = 0; i < TXDSTORE_SIZE; i++)
     {
         if (CTxdStore::IsValidSlot(i) && CTxdStore::GetTxd(i))
             ms_aInfoForModel[i + RESOURCE_ID_TXD].SetStatus(STREAMING_LOADED);
@@ -2541,7 +2543,7 @@ void CStreaming::Init2()
     for (i = 0; i < 8; i++)
         ms_pedsLoaded[i] = -1;
 
-    for (i = 0; i < 18; i++)
+    for (i = 0; i < POPCYCLE_TYPEGROUPS; i++)
         ms_NextPedToLoadFromGroup[i] = 0;
 
     ms_pExtraObjectsDir = new CDirectory(550);
@@ -2751,21 +2753,21 @@ void CObjectData::Initialise(char *pFilename, bool bReload)
     ms_aObjectInfo[0].m_fUprootLimit = 0.0f;
     ms_aObjectInfo[0].m_fCollisionDamageMultiplier = 1.0f;
     ms_aObjectInfo[0].m_nCollisionDamageEffect = 0;
-    ms_aObjectInfo[0].m_nCollisionSpecial = 0;
-    ms_aObjectInfo[0].m_CamAvoidThis = 2;
+    ms_aObjectInfo[0].m_nCollisionSpecial = OB_COL_DEFAULT;
+    ms_aObjectInfo[0].m_CamAvoidThis = CAMERA_ALLOW_COLLISION;
 
     ms_aObjectInfo[1] = ms_aObjectInfo[0];
-    ms_aObjectInfo[1].m_CamAvoidThis = 0;
+    ms_aObjectInfo[1].m_CamAvoidThis = CAMERA_DISALLOW_COLLISION;
 
     ms_aObjectInfo[2] = ms_aObjectInfo[0];
-    ms_aObjectInfo[2].m_nCollisionSpecial = 4;
+    ms_aObjectInfo[2].m_nCollisionSpecial = OB_COL_FENCE;
 
     ms_aObjectInfo[3] = ms_aObjectInfo[0];
-    ms_aObjectInfo[3].m_nCollisionSpecial = 4;
-    ms_aObjectInfo[3].m_CamAvoidThis = 0;
+    ms_aObjectInfo[3].m_nCollisionSpecial = OB_COL_FENCE;
+    ms_aObjectInfo[3].m_CamAvoidThis = CAMERA_DISALLOW_COLLISION;
 
     ms_aObjectInfo[4] = ms_aObjectInfo[0];
-    ms_aObjectInfo[4].m_nCollisionSpecial = 5;
+    ms_aObjectInfo[4].m_nCollisionSpecial = OB_COL_GRENADE;
 
     int32 fid;
     char *pLine;
@@ -2826,14 +2828,14 @@ void CObjectData::Initialise(char *pFilename, bool bReload)
             {
                 if (ms_aObjectInfo[nObjectIndex].m_nCollisionSpecial == ms_aObjectInfo[0].m_nCollisionSpecial)
                 {
-                    if (ms_aObjectInfo[nObjectIndex].m_CamAvoidThis == 0)
+                    if (ms_aObjectInfo[nObjectIndex].m_CamAvoidThis == CAMERA_DISALLOW_COLLISION)
                         pModelInfo->SetDynamicIndex(1);
                     else
                         pModelInfo->SetDynamicIndex(0);
                 }
                 else
                 {
-                    if (ms_aObjectInfo[nObjectIndex].m_CamAvoidThis == 0)
+                    if (ms_aObjectInfo[nObjectIndex].m_CamAvoidThis == CAMERA_DISALLOW_COLLISION)
                         pModelInfo->SetDynamicIndex(3);
                     else
                         pModelInfo->SetDynamicIndex(2);

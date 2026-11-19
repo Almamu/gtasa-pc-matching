@@ -32,6 +32,44 @@ enum
     MAX_CAR_NODES,
 };
 
+// The helicopters', trucks' and boats' frames: one anonymous enum with the car's in the original (Android's
+// HierarchyIds.h, the DWARF's values). Defines here, as another enum, or more enumerators in the car's, renumbers
+// Camera.cpp's and Stats.cpp's count-fragile functions.
+// the helicopters' frames, after the car's first 11
+#define HELI_NULL 11
+#define HELI_STATIC_ROTOR 12
+#define HELI_MOVING_ROTOR 13
+#define HELI_STATIC_ROTOR2 14
+#define HELI_MOVING_ROTOR2 15
+#define HELI_RUDDER 16
+#define HELI_ELEVATORS 17
+#define HELI_MISC_A 18
+#define HELI_MISC_B 19
+#define HELI_MISC_C 20
+#define HELI_MISC_D 21
+#define MAX_HELI_NODES 22
+// the trucks' extra frames, after the car's first 18
+#define TRUCK_NULL 18
+#define TRUCK_TRANSMISSION_F 19
+#define TRUCK_TRANSMISSION_R 20
+#define TRUCK_LOADBAY 21
+#define TRUCK_MISC_A 22
+#define MAX_TRUCK_NODES 23
+// the boats' frames
+#define BOAT_NULL 0
+#define BOAT_MOVING 1
+#define BOAT_WINDSCREEN 2
+#define BOAT_RUDDER 3
+#define BOAT_FLAP_LEFT 4
+#define BOAT_FLAP_RIGHT 5
+#define BOAT_REARFLAP_LEFT 6
+#define BOAT_REARFLAP_RIGHT 7
+#define BOAT_STATIC_PROP 8
+#define BOAT_MOVING_PROP 9
+#define BOAT_STATIC_PROP2 10
+#define BOAT_MOVING_PROP2 11
+#define MAX_BOAT_NODES 12
+
 // the planes' frames, after the car's first 11 (one enum with the car's in Android's HierarchyIds.h)
 enum
 {

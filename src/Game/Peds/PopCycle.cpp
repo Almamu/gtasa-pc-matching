@@ -196,7 +196,7 @@ bool CPopCycle::FindNewPedType(ePedType *pNewPedType, Int32 *pNewPedMI, bool bNo
     if (GangShortage < 2.0f)
         GangShortage *= CGeneral::GetRandomNumberInRange(0.0f, 1.0f);
 
-    if (CGame::currArea != 0)
+    if (CGame::currArea != AREA_MAIN_MAP)
         DealerShortage = -10.0f;
 
 TryAgain:
@@ -275,16 +275,16 @@ void CPopCycle::UpdatePercentages()
 
     switch (m_pCurrZoneInfo->ZonePopulationType)
     {
-    case 4:
-    case 14:
-    case 16:
+    case POPCYCLE_ZONE_RESIDENTIAL_RICH:
+    case POPCYCLE_ZONE_SHOPPING_POSH:
+    case POPCYCLE_ZONE_AIRPORT:
         m_fPercCops = CMaths::Max(m_fPercCops, 0.1f);
         break;
-    case 5:
+    case POPCYCLE_ZONE_RESIDENTIAL_AVERAGE:
         m_fPercCops = CMaths::Max(m_fPercCops, 0.05f);
         break;
-    case 8:
-    case 17:
+    case POPCYCLE_ZONE_BEACH:
+    case POPCYCLE_ZONE_GOLF_CLUB:
         m_fPercCops = 0.0f;
         break;
     }

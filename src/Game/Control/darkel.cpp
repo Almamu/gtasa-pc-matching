@@ -3,6 +3,7 @@
 #include "gamelogic.h"
 #include "gangwars.h"
 #include "../Audio/AudioEngine.h"
+#include "../Audio/PC/GameAudioEvents.h"
 #include "replay.h"
 #include "../Core/Debug.h"
 #include "../Core/Stats.h"
@@ -52,7 +53,7 @@ bool CDarkel::bProperKillFrenzy;
 
 void CDarkel::Init()
 {
-    Status = 0;
+    Status = DARKSTAT_INITIALLY;
 }
 
 void CDarkel::Update()
@@ -62,19 +63,19 @@ void CDarkel::Update()
 
     switch (Status)
     {
-    case 1:
-    case 4:
+    case DARKSTAT_FRENZYONGOING:
+    case DARKSTAT_2PFRENZYONGOING:
         TimeLeft = TimeLimit - (CTimer::GetTimeInMilliseconds() - TimeOfFrenzyStart);
 
-        if ((TimeLeft <= 0 && TimeLimit >= 0) || (Status == 4 && !CWorld::Players[1].pPed))
+        if ((TimeLeft <= 0 && TimeLimit >= 0) || (Status == DARKSTAT_2PFRENZYONGOING && !CWorld::Players[1].pPed))
         {
-            if (Status == 4)
+            if (Status == DARKSTAT_2PFRENZYONGOING)
             {
-                CGameLogic::GameState = 3;
+                CGameLogic::GameState = CGameLogic::GAMESTATE_FAILEDMISSION;
                 CGameLogic::TimeOfLastEvent = CTimer::GetTimeInMilliseconds();
             }
 
-            Status = 3;
+            Status = DARKSTAT_FRENZYFAILED;
             CPopulation::m_AllRandomPedsThisType = -1;
             TimeOfFrenzyStart = CTimer::GetTimeInMilliseconds();
 
@@ -88,7 +89,7 @@ void CDarkel::Update()
             {
                 if (PreviousTime < 12)
                 {
-                    AudioEngine.ReportFrontendAudioEvent(33, 0.0f, 1.0f);
+                    AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_TIMER_COUNT, 0.0f, 1.0f);
                 }
                 PreviousTime = NewTimeInSeconds;
             }
@@ -96,17 +97,17 @@ void CDarkel::Update()
 
         if (KillsNeeded <= 0)
         {
-            if (Status == 4)
+            if (Status == DARKSTAT_2PFRENZYONGOING)
             {
-                CGameLogic::GameState = 4;
+                CGameLogic::GameState = CGameLogic::GAMESTATE_PASSEDMISSION;
                 CGameLogic::TimeOfLastEvent = CTimer::GetTimeInMilliseconds();
             }
 
-            Status = 2;
+            Status = DARKSTAT_FRENZYPASSED;
             CPopulation::m_AllRandomPedsThisType = -1;
 
             if (bProperKillFrenzy)
-                CStats::IncrementStat(168, 1.0f);
+                CStats::IncrementStat(KILL_FRENZIES_PASSED, 1.0f);
             TimeOfFrenzyStart = CTimer::GetTimeInMilliseconds();
             FindPlayerPed(-1)->SetWantedLevel(0);
 
@@ -127,8 +128,8 @@ void CDarkel::DrawMessages()
 
     switch (Status)
     {
-    case 1:
-    case 4:
+    case DARKSTAT_FRENZYONGOING:
+    case DARKSTAT_2PFRENZYONGOING:
     {
         if (bStandardSoundAndMessages)
         {
@@ -136,7 +137,7 @@ void CDarkel::DrawMessages()
             if (TimeExpired >= 3000)
             {
                 if (TimeExpired < 11000 && pStartMessage)
-                    CMessages::AddBigMessage((char *)pStartMessage, 3000, 0);
+                    CMessages::AddBigMessage((char *)pStartMessage, 3000, BIG_MESSAGE_COMPLETE);
             }
         }
         else
@@ -145,20 +146,20 @@ void CDarkel::DrawMessages()
             if (TimeExpired < 8000)
             {
                 if (pStartMessage)
-                    CMessages::AddBigMessage((char *)pStartMessage, 3000, 0);
+                    CMessages::AddBigMessage((char *)pStartMessage, 3000, BIG_MESSAGE_COMPLETE);
             }
         }
 
         CFont::SetProportional(true);
         CFont::SetBackground(false, false);
         CFont::SetScale(HUD_X(0.5f), (RsGlobal.screenHeight / 448.0f));
-        CFont::SetOrientation(2);
+        CFont::SetOrientation(FO_RIGHT);
         CFont::SetRightJustifyWrap(0.0f);
-        CFont::SetFontStyle(2);
+        CFont::SetFontStyle(FO_FONT_STYLE_SPACEAGE);
         CFont::SetWrapx(HUD_X(640.0f));
         CFont::SetEdge(2);
         CFont::SetDropColor(CRGBA(0, 0, 0, 255));
-        CFont::SetColor(HudColour.GetRGBA(4));
+        CFont::SetColor(HudColour.GetRGBA(HUD_COLOUR_WHITE));
 
         float fTimeY = CHud::GetYPosBasedOnHealth(1, CHud::GetYPosBasedOnHealth(CWorld::PlayerInFocus, HUD_Y(148.0f), 12), 12);
         float fKillsY = CHud::GetYPosBasedOnHealth(
@@ -183,15 +184,15 @@ void CDarkel::DrawMessages()
         CFont::PrintString(RsGlobal.screenWidth - HUD_X(32.0f), fKillsY, gGxtString);
         break;
     }
-    case 2:
+    case DARKSTAT_FRENZYPASSED:
         if (bStandardSoundAndMessages)
         {
             TimeExpired = CTimer::GetTimeInMilliseconds() - TimeOfFrenzyStart;
             if (TimeExpired < 5000)
-                CMessages::AddBigMessage(TheText.Get("KILLPA"), 3000, 0);
+                CMessages::AddBigMessage(TheText.Get("KILLPA"), 3000, BIG_MESSAGE_COMPLETE);
         }
         break;
-    case 3:
+    case DARKSTAT_FRENZYFAILED:
         return;
     }
 }
@@ -206,16 +207,16 @@ uint16 CDarkel::ReadStatus()
 // functions, and a switch (that goes through movzx)
 bool CDarkel::FrenzyOnGoing()
 {
-    return Status == 1 || Status == 4;
+    return Status == DARKSTAT_FRENZYONGOING || Status == DARKSTAT_2PFRENZYONGOING;
 }
 
 void CDarkel::ResetOnPlayerDeath()
 {
     CHud::SetHelpMessage(NULL, true, false, false);
 
-    if (Status == 1 || Status == 4)
+    if (Status == DARKSTAT_FRENZYONGOING || Status == DARKSTAT_2PFRENZYONGOING)
     {
-        Status = 3;
+        Status = DARKSTAT_FRENZYFAILED;
         CPopulation::m_AllRandomPedsThisType = -1;
         TimeOfFrenzyStart = CTimer::GetTimeInMilliseconds();
 
@@ -225,9 +226,9 @@ void CDarkel::ResetOnPlayerDeath()
 
 void CDarkel::FailKillFrenzy()
 {
-    if (Status == 4)
+    if (Status == DARKSTAT_2PFRENZYONGOING)
     {
-        CGameLogic::GameState = 3;
+        CGameLogic::GameState = CGameLogic::GAMESTATE_FAILEDMISSION;
         CGameLogic::TimeOfLastEvent = CTimer::GetTimeInMilliseconds();
     }
 
@@ -242,7 +243,7 @@ void CDarkel::RegisterKillByPlayer(const CPed *pKilledPed, eWeaponType WeaponUse
     {
     case PEDTYPE_COP:
     case PEDTYPE_DEALER:
-        CStats::IncrementStat(68, 1.5f);
+        CStats::IncrementStat(RESPECT, 1.5f);
         break;
     case PEDTYPE_GANG1:
     case PEDTYPE_GANG3:
@@ -253,23 +254,23 @@ void CDarkel::RegisterKillByPlayer(const CPed *pKilledPed, eWeaponType WeaponUse
     case PEDTYPE_GANG8:
     case PEDTYPE_GANG9:
     case PEDTYPE_GANG10:
-        CStats::IncrementStat(68, 0.75f);
-        CStats::IncrementStat(239, 1.0f);
+        CStats::IncrementStat(RESPECT, 0.75f);
+        CStats::IncrementStat(NUMBER_ENEMY_GANG_MEMBERS_KILLED, 1.0f);
         break;
     case PEDTYPE_GANG2:
-        CStats::DecrementStat(68, 5.0f);
-        CStats::IncrementStat(240, 1.0f);
+        CStats::DecrementStat(RESPECT, 5.0f);
+        CStats::IncrementStat(NUMBER_FRIENDLY_GANG_MEMBERS_KILLED, 1.0f);
 
         if (CPedGroups::ms_groups[FindPlayerPed(-1)->GetPlayerData()->m_PlayerGroup].GetGroupMembership()->IsMember(
                 pKilledPed))
         {
-            CStats::IncrementStat(163, 1.0f);
-            CStats::DisplayScriptStatUpdateMessage(0, 336, 1.0f);
+            CStats::IncrementStat(RECRUITED_GANG_MEMBERS_KILLED, 1.0f);
+            CStats::DisplayScriptStatUpdateMessage(0, GANG_MEMBER_COUNT, 1.0f);
         }
         break;
     }
 
-    if (Status == 1 || Status == 4)
+    if (Status == DARKSTAT_FRENZYONGOING || Status == DARKSTAT_2PFRENZYONGOING)
     {
         if (((WeaponType == WEAPONTYPE_ANYMELEE || WeaponType == WEAPONTYPE_ANYWEAPON) &&
              CheckDamagedWeaponType(WeaponUsed, WeaponType)) ||
@@ -285,24 +286,24 @@ void CDarkel::RegisterKillByPlayer(const CPed *pKilledPed, eWeaponType WeaponUse
                 {
                     KillsNeeded--;
 
-                    AudioEngine.ReportFrontendAudioEvent(43, 0.0f, 1.0f);
+                    AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_PART_MISSION_COMPLETE, 0.0f, 1.0f);
                 }
             }
 
             if (pKilledPed->GetPedType() == PEDTYPE_COP)
             {
-                CStats::IncrementStat(206, 1.0f);
+                CStats::IncrementStat(HIGHEST_POLICE_KILLS_ON_SPREE, 1.0f);
             }
             else
             {
-                CStats::IncrementStat(205, 1.0f);
+                CStats::IncrementStat(HIGHEST_PED_KILLS_ON_SPREE, 1.0f);
             }
         }
     }
 
     RegisteredKills[pKilledPed->GetModelIndex()][PlayerNo]++;
 
-    CStats::IncrementStat(121, 1.0f);
+    CStats::IncrementStat(PEOPLE_KILLED_BY_PLAYER, 1.0f);
 
     if (pKilledPed->m_nPedFlags.bChrisCriminal)
         CStats::PedsKilledOfThisType[PEDTYPE_CRIMINAL]++;
@@ -310,8 +311,8 @@ void CDarkel::RegisterKillByPlayer(const CPed *pKilledPed, eWeaponType WeaponUse
         CStats::PedsKilledOfThisType[pKilledPed->GetPedType()]++;
 
     if (bHeadShot)
-        CStats::IncrementStat(130, 1.0f);
-    CStats::IncrementStat(176, 1.0f);
+        CStats::IncrementStat(HEADS_POPPED, 1.0f);
+    CStats::IncrementStat(KILLS_SINCE_LAST_CHECKPOINT, 1.0f);
 
     if (PlayerNo == 0 && !CWorld::Players[PlayerNo].pPed->m_nPedFlags.bInVehicle)
         CGangWars::AddKillToProvocation(pKilledPed->GetPedType());
@@ -464,7 +465,7 @@ bool CDarkel::CheckDamagedWeaponType(int32 DamagedBy, int32 GeneralWeaponType)
 // functions, and a switch (that goes through movzx)
 bool CDarkel::ThisPedShouldBeKilledForFrenzy(const CPed *pPed)
 {
-    if (Status == 1 || Status == 4)
+    if (Status == DARKSTAT_FRENZYONGOING || Status == DARKSTAT_2PFRENZYONGOING)
     {
         if (ModelToKill == -1 || pPed->GetModelIndex() == ModelToKill || pPed->GetModelIndex() == ModelToKill2 ||
             pPed->GetModelIndex() == ModelToKill3 || pPed->GetModelIndex() == ModelToKill4)
@@ -482,12 +483,12 @@ void CDarkel::RegisterKillNotByPlayer(const CPed *pKilledPed, eWeaponType Weapon
         CPedGroups::ms_groups[FindPlayerPed(-1)->GetPlayerData()->m_PlayerGroup].GetGroupMembership()->IsMember(
             pKilledPed))
     {
-        CStats::DecrementStat(68, 2.0f);
-        CStats::IncrementStat(163, 1.0f);
-        CStats::DisplayScriptStatUpdateMessage(0, 336, 1.0f);
+        CStats::DecrementStat(RESPECT, 2.0f);
+        CStats::IncrementStat(RECRUITED_GANG_MEMBERS_KILLED, 1.0f);
+        CStats::DisplayScriptStatUpdateMessage(0, GANG_MEMBER_COUNT, 1.0f);
     }
 
-    CStats::IncrementStat(120, 1.0f);
+    CStats::IncrementStat(PEOPLE_KILLED_BY_OTHERS, 1.0f);
 
     switch (pKilledPed->GetPedType())
     {
@@ -500,10 +501,10 @@ void CDarkel::RegisterKillNotByPlayer(const CPed *pKilledPed, eWeaponType Weapon
     case PEDTYPE_GANG8:
     case PEDTYPE_GANG9:
     case PEDTYPE_GANG10:
-        CStats::IncrementStat(239, 1.0f);
+        CStats::IncrementStat(NUMBER_ENEMY_GANG_MEMBERS_KILLED, 1.0f);
         break;
     case PEDTYPE_GANG2:
-        CStats::IncrementStat(240, 1.0f);
+        CStats::IncrementStat(NUMBER_FRIENDLY_GANG_MEMBERS_KILLED, 1.0f);
         break;
     }
 }
@@ -514,39 +515,39 @@ void CDarkel::RegisterCarBlownUpByPlayer(CVehicle *pDestroyedAuto, int32 Player)
     {
         KillsNeeded--;
 
-        AudioEngine.ReportFrontendAudioEvent(43, 0.0f, 1.0f);
+        AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_PART_MISSION_COMPLETE, 0.0f, 1.0f);
     }
 
     RegisteredKills[pDestroyedAuto->GetModelIndex()][Player]++;
 
     switch (pDestroyedAuto->GetVehicleAppearance())
     {
-    case 4:
-        CStats::IncrementStat(123, 1.0f);
+    case APR_BOAT:
+        CStats::IncrementStat(BOATS_DESTROYED, 1.0f);
         break;
-    case 1:
-    case 2:
-        CStats::IncrementStat(122, 1.0f);
+    case APR_CAR:
+    case APR_BIKE:
+        CStats::IncrementStat(CARS_DESTROYED, 1.0f);
         break;
-    case 3:
-    case 5:
-        CStats::IncrementStat(124, 1.0f);
+    case APR_HELI:
+    case APR_PLANE:
+        CStats::IncrementStat(HELICOPTORS_DESTROYED, 1.0f);
         break;
     }
 
-    if (Status == 1 || Status == 4)
+    if (Status == DARKSTAT_FRENZYONGOING || Status == DARKSTAT_2PFRENZYONGOING)
     {
         if (pDestroyedAuto->GetModelIndex() == 432)
         {
-            CStats::IncrementStat(209, 1.0f);
+            CStats::IncrementStat(HIGHEST_TANKS_DESTROYED_ON_SPREE, 1.0f);
         }
         else if (pDestroyedAuto->IsLawEnforcementVehicle())
         {
-            CStats::IncrementStat(208, 1.0f);
+            CStats::IncrementStat(HIGHEST_COP_VEHICLES_DESTROYED_ON_SPREE, 1.0f);
         }
         else
         {
-            CStats::IncrementStat(207, 1.0f);
+            CStats::IncrementStat(HIGHEST_CIV_VEHICLES_DESTROYED_ON_SPREE, 1.0f);
         }
     }
 }
@@ -556,11 +557,11 @@ void CDarkel::RegisterCarBlownUpByPlayer(CVehicle *pDestroyedAuto, int32 Player)
 // functions, and a switch (that goes through movzx)
 bool CDarkel::ThisVehicleShouldBeKilledForFrenzy(const CVehicle *pVeh)
 {
-    if (Status == 1 || Status == 4)
+    if (Status == DARKSTAT_FRENZYONGOING || Status == DARKSTAT_2PFRENZYONGOING)
     {
         if (ModelToKill == -2 || pVeh->GetModelIndex() == ModelToKill || pVeh->GetModelIndex() == ModelToKill2 ||
             pVeh->GetModelIndex() == ModelToKill3 || pVeh->GetModelIndex() == ModelToKill4 ||
-            (ModelToKill == -3 && pVeh->GetVehicleType() == 9))
+            (ModelToKill == -3 && pVeh->GetVehicleType() == VEHICLE_TYPE_BIKE))
             return true;
     }
     return false;
@@ -579,12 +580,12 @@ void CDarkel::StartFrenzy(eWeaponType ArgWeaponType, int32 ArgTimeLimit, uint16 
 
     if (CGameLogic::IsCoopGameGoingOn())
     {
-        Status = 4;
+        Status = DARKSTAT_2PFRENZYONGOING;
         CGameLogic::DoWeaponStuffAtStartOf2PlayerGame(false);
     }
     else
     {
-        Status = 1;
+        Status = DARKSTAT_FRENZYONGOING;
     }
 
     WeaponType = ArgWeaponType;
@@ -616,12 +617,12 @@ void CDarkel::StartFrenzy(eWeaponType ArgWeaponType, int32 ArgTimeLimit, uint16 
         InterruptedWeaponTypeSelected = FindPlayerPed(-1)->GetWeapon()->GetWeaponType();
         FindPlayerPed(-1)->RemoveWeaponAnims(InterruptedWeaponTypeSelected, -1000.0f);
         InterruptedWeaponType = FindPlayerPed(-1)
-                                    ->m_WeaponSlots[CWeaponInfo::GetWeaponInfo(RealWeaponType, 1)->m_nWeaponSlot]
+                                    ->m_WeaponSlots[CWeaponInfo::GetWeaponInfo(RealWeaponType, WEAPONSKILL_STD)->m_nWeaponSlot]
                                     .GetWeaponType();
         AmmoInterruptedWeapon =
-            FindPlayerPed(-1)->m_WeaponSlots[CWeaponInfo::GetWeaponInfo(RealWeaponType, 1)->m_nWeaponSlot].m_nAmmoTotal;
+            FindPlayerPed(-1)->m_WeaponSlots[CWeaponInfo::GetWeaponInfo(RealWeaponType, WEAPONSKILL_STD)->m_nWeaponSlot].m_nAmmoTotal;
         if (InterruptedWeaponType)
-            CModelInfo::GetModelInfo(CWeaponInfo::GetWeaponInfo(InterruptedWeaponType, 1)->GetModelId())->AddRef();
+            CModelInfo::GetModelInfo(CWeaponInfo::GetWeaponInfo(InterruptedWeaponType, WEAPONSKILL_STD)->GetModelId())->AddRef();
 
         for (Player = 0; Player < 2; Player++)
         {
@@ -638,7 +639,7 @@ void CDarkel::StartFrenzy(eWeaponType ArgWeaponType, int32 ArgTimeLimit, uint16 
             FindPlayerPed(-1)->SetCurrentWeapon(FindPlayerPed(-1)->GetPlayerData()->m_nChosenWeapon);
             FindPlayerPed(-1)->GetWeapon()->m_nAmmoInClip = MIN(
                 FindPlayerPed(-1)->GetWeapon()->m_nAmmoTotal,
-                CWeaponInfo::GetWeaponInfo(FindPlayerPed(-1)->GetWeapon()->GetWeaponType(), 1)->m_nAmmo);
+                CWeaponInfo::GetWeaponInfo(FindPlayerPed(-1)->GetWeapon()->GetWeaponType(), WEAPONSKILL_STD)->m_nAmmo);
             FindPlayerPed(-1)->ClearWeaponTarget();
         }
     }
@@ -691,39 +692,39 @@ void CDarkel::DealWithWeaponChangeAtEndOfFrenzy()
         RealWeaponType = WEAPONTYPE_MICRO_UZI;
 
     if (RealWeaponType < WEAPONTYPE_LAST_WEAPONTYPE && InterruptedWeaponType)
-        CModelInfo::GetModelInfo(CWeaponInfo::GetWeaponInfo(InterruptedWeaponType, 1)->GetModelId())->RemoveRef();
+        CModelInfo::GetModelInfo(CWeaponInfo::GetWeaponInfo(InterruptedWeaponType, WEAPONSKILL_STD)->GetModelId())->RemoveRef();
 
     if (RealWeaponType < WEAPONTYPE_LAST_WEAPONTYPE)
     {
-        uint8 Slot = CWeaponInfo::GetWeaponInfo(RealWeaponType, 1)->m_nWeaponSlot;
+        uint8 Slot = CWeaponInfo::GetWeaponInfo(RealWeaponType, WEAPONSKILL_STD)->m_nWeaponSlot;
         FindPlayerPed(-1)->RemoveWeaponModel(
-            CWeaponInfo::GetWeaponInfo(FindPlayerPed(-1)->m_WeaponSlots[Slot].m_eWeaponType, 1)->GetModelId());
+            CWeaponInfo::GetWeaponInfo(FindPlayerPed(-1)->m_WeaponSlots[Slot].m_eWeaponType, WEAPONSKILL_STD)->GetModelId());
         FindPlayerPed(-1)->m_WeaponSlots[Slot].m_eWeaponType = WEAPONTYPE_UNARMED;
         FindPlayerPed(-1)->m_WeaponSlots[Slot].m_nAmmoTotal = 0;
         FindPlayerPed(-1)->m_WeaponSlots[Slot].m_nAmmoInClip = 0;
         FindPlayerPed(-1)->m_WeaponSlots[Slot].m_eState = WEAPONSTATE_READY;
         FindPlayerPed(-1)->RemoveWeaponAnims(RealWeaponType, -1000.0f);
-        if (CModelInfo::GetModelInfo(CWeaponInfo::GetWeaponInfo(RealWeaponType, 1)->GetModelId())->GetNumRefs() > 0)
-            CModelInfo::GetModelInfo(CWeaponInfo::GetWeaponInfo(RealWeaponType, 1)->GetModelId())->RemoveRef();
+        if (CModelInfo::GetModelInfo(CWeaponInfo::GetWeaponInfo(RealWeaponType, WEAPONSKILL_STD)->GetModelId())->GetNumRefs() > 0)
+            CModelInfo::GetModelInfo(CWeaponInfo::GetWeaponInfo(RealWeaponType, WEAPONSKILL_STD)->GetModelId())->RemoveRef();
 
         FindPlayerPed(-1)->GetPlayerData()->m_nChosenWeapon =
-            CWeaponInfo::GetWeaponInfo(InterruptedWeaponTypeSelected, 1)->m_nWeaponSlot;
+            CWeaponInfo::GetWeaponInfo(InterruptedWeaponTypeSelected, WEAPONSKILL_STD)->m_nWeaponSlot;
         FindPlayerPed(-1)->GiveWeapon(InterruptedWeaponType, AmmoInterruptedWeapon, true);
     }
 
     if (FindPlayerVehicle(-1, false))
     {
         FindPlayerPed(-1)->RemoveWeaponModel(
-            CWeaponInfo::GetWeaponInfo(FindPlayerPed(-1)->GetWeapon()->GetWeaponType(), 1)->GetModelId());
+            CWeaponInfo::GetWeaponInfo(FindPlayerPed(-1)->GetWeapon()->GetWeaponType(), WEAPONSKILL_STD)->GetModelId());
 
-        if (FindPlayerPed(-1)->m_WeaponSlots[4].m_eWeaponType == WEAPONTYPE_UNARMED)
+        if (FindPlayerPed(-1)->m_WeaponSlots[WEAPONSLOT_TYPE_SMG].m_eWeaponType == WEAPONTYPE_UNARMED)
         {
-            FindPlayerPed(-1)->GetPlayerData()->m_nChosenWeapon = 0;
+            FindPlayerPed(-1)->GetPlayerData()->m_nChosenWeapon = WEAPONSLOT_TYPE_UNARMED;
             FindPlayerPed(-1)->SetCurrentWeapon(FindPlayerPed(-1)->GetPlayerData()->m_nChosenWeapon);
         }
         else
         {
-            FindPlayerPed(-1)->GetPlayerData()->m_nChosenWeapon = 4;
+            FindPlayerPed(-1)->GetPlayerData()->m_nChosenWeapon = WEAPONSLOT_TYPE_SMG;
             FindPlayerPed(-1)->SetCurrentWeapon(FindPlayerPed(-1)->GetPlayerData()->m_nChosenWeapon);
         }
         FindPlayerPed(-1)->MakeChangesForNewWeapon(FindPlayerPed(-1)->GetWeapon()->GetWeaponType());

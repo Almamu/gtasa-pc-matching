@@ -10,9 +10,9 @@ name,label
 ?SetBufferVolume@CAESmoothFadeThread@@QAEXPAUIDirectSoundBuffer@@M@Z,sub_4eec80
 ?SetFrequencyScalingFactor@CAEAudioChannel@@UAEXM@Z,_ZN15CAEAudioChannel25SetFrequencyScalingFactorEf
 ?g_numSoundChannelsUsed@@3HA,g_numSoundChannelsUsed
-?unk_85ef9c@@3U_GUID@@B,unk_85ef9c
-?unk_85efdc@@3U_GUID@@B,unk_85efdc
-?unk_8ac198@@3PAHA,unk_8ac198
+?EAXPROPERTYID_EAX40_Source@@3U_GUID@@B,unk_85ef9c
+?EAXPROPERTYID_EAX40_FXSlot0@@3U_GUID@@B,unk_85efdc
+?aReverbEnvironments@@3PAHA,unk_8ac198
 _IID_IKsPropertySet,unk_859340
 __real@00000000,fZero
 __real@42700000,unk_858b34

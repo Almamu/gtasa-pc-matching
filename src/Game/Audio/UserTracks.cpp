@@ -3,6 +3,10 @@
 // Written from the asm. The member names are what the labels and the other files' declarations already call them.
 #include <windows.h>
 #include <shlobj.h>
+// the Windows Media Format 9 SDK's: the original's file has wmsdkidl.h's 139 GUIDs (EXTERN_GUID's selectany
+// definitions) and drmexternals.h's g_wszWMDRM_* strings at 85f440, after its MAX_HORIZ_MOUSE_ACCEL, and the strings'
+// pointers start its .data (8cbab8)
+#include "../../../deps/wmfsdk9/sdk/include/wmsdk.h"
 #include <stdio.h>
 #include <string.h>
 #include <vector>
@@ -97,7 +101,11 @@ struct tUserTrackFileType
 };
 
 // 8cbb28: an mp3 is QuickTime's, or Windows Media's without it (InitializeUtrax)
-extern tUserTrackFileType audioFileTypes[8];
+tUserTrackFileType audioFileTypes[8] = {
+    {".ogg", USER_TRACK_OGG},       {".mp3", USER_TRACK_QUICKTIME}, {".wav", USER_TRACK_WAV},
+    {".wma", USER_TRACK_WMA},       {".wmv", USER_TRACK_WMA},       {".aac", USER_TRACK_QUICKTIME},
+    {".m4a", USER_TRACK_QUICKTIME}, {".mov", USER_TRACK_QUICKTIME},
+};
 
 class CUserTracksStuff
 {
@@ -119,13 +127,16 @@ public:
     char *GetTrackPath(Int32 TrackID);
     char *RetrievePathFromShortcutFile(const char *pShortcut);
     Int32 getAudioFileTypeByName(const char *pName);
-    Int32 sub_4f3250();
+    // real name unknown: named from what it does: the next track by the play mode (PC only) (was sub_4f3250)
+    Int32 GetNextTrackID();
     bool IsShortcutFile(const char *pName);
     void CancelScan();
-    Int8 sub_4F3330();
-    void sub_4F3340(Int32 TrackID);
+    // real name unknown: named from what it does: the front end's play mode (PC only) (was sub_4F3330)
+    Int8 GetPlayMode();
+    void SetLastTrackID(Int32 TrackID); // real name unknown: named from what it does (PC only) (was sub_4F3340)
     bool InitializeUtrax();
-    CAEStreamingDecoder *sub_4f35f0(Int32 TrackID);
+    // real name unknown: named from what it does: a decoder for one of the tracks (PC only) (was sub_4f35f0)
+    CAEStreamingDecoder *CreateDecoder(Int32 TrackID);
     Int32 writeSaUtraxDat(char *pPath, std::vector<tUserTrackInfo *> *pTracks, Int32 file, Int32 *pOffset,
                           Int32 depth);
     bool startUtraxThread();
@@ -249,7 +260,7 @@ Int32 CUserTracksStuff::getAudioFileTypeByName(const char *pName)
 }
 
 // the next track by the play mode, or -1
-Int32 CUserTracksStuff::sub_4f3250()
+Int32 CUserTracksStuff::GetNextTrackID()
 {
     if (m_nNumTracks == 0)
         return -1;
@@ -293,12 +304,12 @@ void CUserTracksStuff::CancelScan()
     m_nScanState = 0;
 }
 
-Int8 CUserTracksStuff::sub_4F3330()
+Int8 CUserTracksStuff::GetPlayMode()
 {
     return FrontEndMenuManager.m_PrefsPlayMode;
 }
 
-void CUserTracksStuff::sub_4F3340(Int32 TrackID)
+void CUserTracksStuff::SetLastTrackID(Int32 TrackID)
 {
     if (TrackID != -1)
         FrontEndMenuManager.m_PrefsLastUserTrackID = TrackID;
@@ -342,7 +353,7 @@ bool CUserTracksStuff::startUtraxThread()
 }
 
 // a decoder for one of the tracks, or NULL
-CAEStreamingDecoder *CUserTracksStuff::sub_4f35f0(Int32 TrackID)
+CAEStreamingDecoder *CUserTracksStuff::CreateDecoder(Int32 TrackID)
 {
     if (!m_bTracksLoaded)
         return NULL;

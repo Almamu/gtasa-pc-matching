@@ -133,13 +133,15 @@ public:
     bool m_bInitialised;  // 0x05
     UInt16 m_nNumTracks;  // 0x06
 
-    // FAKEMATCH (#2977): the copies at 4e7f60 and 4e7f70, the track count and whether there are any; placeholder
+    // FAKEMATCH (#2977): the copies at 4e7f60 and 4e7f70, the track count and whether there are any; invented
     // names, as they're PC only and nothing names them. The second calling the first is what emits both
-    Int32 sub_4E7F60() { return m_nNumTracks; }
-    bool sub_4E7F70() { return sub_4E7F60() > 0; }
-    Int32 sub_4f3250();
-    Int8 sub_4F3330();
-    void sub_4F3340(Int32 TrackID);
+    // real name unknown: named from what it does (CUserTracksStuff is PC only) (was sub_4E7F60)
+    Int32 GetNumTracks() { return m_nNumTracks; }
+    // real name unknown: named from what it does (CUserTracksStuff is PC only) (was sub_4E7F70)
+    bool HasTracks() { return GetNumTracks() > 0; }
+    Int32 GetNextTrackID();
+    Int8 GetPlayMode();
+    void SetLastTrackID(Int32 TrackID);
 };
 extern CUserTracksStuff userTracksStuff;
 
@@ -329,7 +331,7 @@ void CAERadioTrackManager::ResetStatistics()
 void CAERadioTrackManager::RetuneRadio(Int8 Station)
 {
     // PC only retunes to the MP3 player when it has user tracks
-    if (Station == RS_MP3 && !userTracksStuff.sub_4E7F70())
+    if (Station == RS_MP3 && !userTracksStuff.HasTracks())
         Station = RS_OFF;
 
     if (CTimer::m_UserPause || CTimer::m_CodePause)
@@ -1558,7 +1560,7 @@ Bool8 CAERadioTrackManager::QueueUpTracksForStation(Int8 Station, Int8 *pTrackIn
         // PC's MP3 player plays the user's tracks
         if (Station == RS_MP3)
         {
-            pSettings->TrackIDs[*pTrackIndex] = userTracksStuff.sub_4f3250();
+            pSettings->TrackIDs[*pTrackIndex] = userTracksStuff.GetNextTrackID();
             pSettings->TrackTypes[*pTrackIndex] = RADIO_TRACK_TYPE_USER;
             pSettings->MusicTrackIndices[*pTrackIndex] = pSettings->TrackIDs[*pTrackIndex];
             (*pTrackIndex)++;
@@ -1638,19 +1640,19 @@ void CAERadioTrackManager::CheckForTrackConcatenation()
     if (m_ActiveSettings.StationID == RS_MP3)
     {
         OldRadioMode = m_lastRadioMode;
-        if (OldRadioMode != userTracksStuff.sub_4F3330())
+        if (OldRadioMode != userTracksStuff.GetPlayMode())
         {
-            if ((OldRadioMode == AE_PLAY_MODE_SEQUENTIAL || userTracksStuff.sub_4F3330() == AE_PLAY_MODE_SEQUENTIAL) &&
+            if ((OldRadioMode == AE_PLAY_MODE_SEQUENTIAL || userTracksStuff.GetPlayMode() == AE_PLAY_MODE_SEQUENTIAL) &&
                 m_ActiveSettings.PlayTime != -4)
             {
-                userTracksStuff.sub_4F3340(m_ActiveSettings.TrackIDs[0]);
+                userTracksStuff.SetLastTrackID(m_ActiveSettings.TrackIDs[0]);
                 QueueUpTracksForStation(RS_MP3, &TrackIndex, RADIO_TRACK_TYPE_MUSIC, &m_ActiveSettings);
                 AEAudioHardware.PlayTrack(m_ActiveSettings.TrackIDs[0], m_ActiveSettings.TrackIDs[1], 0,
                                           m_ActiveSettings.TrackFlags,
                                           m_ActiveSettings.TrackTypes[0] == RADIO_TRACK_TYPE_USER,
                                           m_ActiveSettings.TrackTypes[1] == RADIO_TRACK_TYPE_USER);
             }
-            m_lastRadioMode = userTracksStuff.sub_4F3330();
+            m_lastRadioMode = userTracksStuff.GetPlayMode();
         }
     }
 
@@ -2100,7 +2102,7 @@ void CAERadioTrackManager::CheckForStationRetune()
             NewStationID -= RS_OFF;
 
         // PC turns the radio off on the MP3 player when there are no user tracks, where Android skips it
-        if (NewStationID == RS_OFF || (NewStationID == RS_MP3 && !userTracksStuff.sub_4E7F70()))
+        if (NewStationID == RS_OFF || (NewStationID == RS_MP3 && !userTracksStuff.HasTracks()))
         {
             StopRadio(NULL, false);
             AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_RADIO_CLICK_OFF, 0.0f, 1.0f);
@@ -2300,7 +2302,7 @@ void CAERadioTrackManager::Service(int TrackPlayTime)
         // PC: the user track skip button stops the MP3 player and starts it again on its next track
         if (m_ActiveSettings.StationID == RS_MP3 &&
             (m_ActiveSettings.TrackTypes[0] == RADIO_TRACK_TYPE_USER ||
-             userTracksStuff.sub_4F3330() == AE_PLAY_MODE_RADIO) &&
+             userTracksStuff.GetPlayMode() == AE_PLAY_MODE_RADIO) &&
             CPad::GetPad(0)->UserTrackSkipButtonJustPressed())
         {
             StopRadio(NULL, true);

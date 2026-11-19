@@ -101,7 +101,8 @@ enum BassEQMode
 };
 
 // The two DirectSound parametric EQ bands of each BassEQMode, in order of the effects SetFX adds. Not in Android
-DSFXParamEq unk_8cba70[3][2] = {
+// real name unknown: named from its use in CAEStreamingChannel::InitialiseEQ (was unk_8cba70)
+DSFXParamEq aBassEqParams[3][2] = {
     {{0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f}},
     {{80.0f, 30.0f, 4.0f}, {180.0f, 30.0f, 1.5f}},
     {{80.0f, 36.0f, -15.0f}, {80.0f, 36.0f, -15.0f}},
@@ -182,11 +183,11 @@ bool CAEStreamingChannel::InitialiseEQ()
     IDirectSoundFXParamEq *pParamEq;
     ((IDirectSoundBuffer8 *)m_pDirectSoundBuffer)
         ->GetObjectInPath(GUID_All_Objects, 0, IID_IDirectSoundFXParamEq, (void **)&pParamEq);
-    pParamEq->SetAllParameters(&unk_8cba70[BASS_EQ_NORMAL][0]);
+    pParamEq->SetAllParameters(&aBassEqParams[BASS_EQ_NORMAL][0]);
     pParamEq->Release();
     ((IDirectSoundBuffer8 *)m_pDirectSoundBuffer)
         ->GetObjectInPath(GUID_All_Objects, 1, IID_IDirectSoundFXParamEq, (void **)&pParamEq);
-    pParamEq->SetAllParameters(&unk_8cba70[BASS_EQ_NORMAL][1]);
+    pParamEq->SetAllParameters(&aBassEqParams[BASS_EQ_NORMAL][1]);
     pParamEq->Release();
 
     if (bWasPlaying)
@@ -328,7 +329,7 @@ void CAEStreamingChannel::SetBassEQ(Int8 bassSetting, float fScalingFactor)
         if (((IDirectSoundBuffer8 *)m_pDirectSoundBuffer)
                 ->GetObjectInPath(GUID_All_Objects, i, IID_IDirectSoundFXParamEq, (void **)&pParamEq) >= 0)
         {
-            DSFXParamEq params = unk_8cba70[bassSetting][i];
+            DSFXParamEq params = aBassEqParams[bassSetting][i];
             params.fGain *= fScalingFactor;
             pParamEq->SetAllParameters(&params);
             pParamEq->Release();

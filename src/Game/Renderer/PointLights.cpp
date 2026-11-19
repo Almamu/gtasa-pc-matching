@@ -17,9 +17,9 @@ void AddAnExtraDirectionalLight(RpWorld *world, float DirX, float DirY, float Di
 void RemoveExtraDirectionalLights(RpWorld *world);
 
 Int32 CPointLights::NumLights;
-CRegisteredPointLight CPointLights::aLights[32];
-CVector CPointLights::aCachedMapReads[32];
-float CPointLights::aCachedMapReadResults[32];
+CRegisteredPointLight CPointLights::aLights[NUM_POINTLIGHTS];
+CVector CPointLights::aCachedMapReads[NUM_CACHED_MAP_READS];
+float CPointLights::aCachedMapReadResults[NUM_CACHED_MAP_READS];
 Int32 CPointLights::NextCachedValue;
 
 void CPointLights::Init()
@@ -28,7 +28,7 @@ void CPointLights::Init()
 
     NextCachedValue = 0;
 
-    for (C = 0; C < 32; C++)
+    for (C = 0; C < NUM_CACHED_MAP_READS; C++)
     {
         aCachedMapReads[C] = CVector(0.0f, 0.0f, 0.0f);
         aCachedMapReadResults[C] = 0.0f;
@@ -46,7 +46,7 @@ void CPointLights::AddLight(UInt8 Type, CVector Coors, CVector Dir, float Range,
         DiffY = Coors.y - TheCamera.GetPosition().y;
         if (DiffY < Range + 15.0f && DiffY > -(Range + 15.0f))
         {
-            if (NumLights < 32)
+            if (NumLights < NUM_POINTLIGHTS)
             {
                 Distance = CMaths::Sqrt(DiffX * DiffX + DiffY * DiffY +
                                         (Coors.z - TheCamera.GetPosition().z) * (Coors.z - TheCamera.GetPosition().z));
@@ -109,7 +109,7 @@ float CPointLights::GenerateLightsAffectingObject(const CVector *pCoors, float *
                         Distance = CMaths::Sqrt(DeltaX * DeltaX + DeltaY * DeltaY + DeltaZ * DeltaZ);
                         if (Distance < Range)
                         {
-                            if (aLights[Light].Type == 2)
+                            if (aLights[Light].Type == PLTYPE_ANTILIGHT)
                             {
                                 // The division is in both arms, where Android works DistScaled out once ahead of the
                                 // test (#2164): the original's line table (libGTASA.so) has its one vdiv at line 0,
@@ -143,7 +143,8 @@ float CPointLights::GenerateLightsAffectingObject(const CVector *pCoors, float *
                                     DirY = DeltaY * RDistance;
                                     DirZ = DeltaZ * RDistance;
 
-                                    if (aLights[Light].Type == 1 && aLights[Light].pCastingEntity != pEntity)
+                                    if (aLights[Light].Type == PLTYPE_DIRECTIONAL &&
+                                        aLights[Light].pCastingEntity != pEntity)
                                     {
                                         DotPr = DirX * aLights[Light].Dir.x + DirY * aLights[Light].Dir.y +
                                                 DirZ * aLights[Light].Dir.z;
@@ -196,7 +197,7 @@ float CPointLights::GetLightMultiplier(const CVector *pCoors)
                         if (Distance < Range)
                         {
                             DistScaled = Distance / Range;
-                            if (aLights[Light].Type == 2)
+                            if (aLights[Light].Type == PLTYPE_ANTILIGHT)
                             {
                                 lightMult *= DistScaled;
                             }
@@ -433,7 +434,7 @@ void CPointLights::RenderFogEffect()
 
 bool CPointLights::ProcessVerticalLineUsingCache(CVector Coors, float *pResult)
 {
-    for (int32 C = 0; C < 32; C++)
+    for (int32 C = 0; C < NUM_CACHED_MAP_READS; C++)
     {
         if (aCachedMapReads[C] == Coors)
         {
@@ -450,7 +451,7 @@ bool CPointLights::ProcessVerticalLineUsingCache(CVector Coors, float *pResult)
     {
         aCachedMapReads[NextCachedValue] = Coors;
         aCachedMapReadResults[NextCachedValue] = TestColPoint.GetPosition().z;
-        NextCachedValue = (NextCachedValue + 1) % 32;
+        NextCachedValue = (NextCachedValue + 1) % NUM_CACHED_MAP_READS;
         *pResult = TestColPoint.GetPosition().z;
         return true;
     }

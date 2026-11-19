@@ -764,7 +764,7 @@ extern float OldTargetY[2][5];
 extern UInt32 OldTime[2][5];
 
 // which corona texture the crosshair is drawn with: Android draws gpCoronaTexture[8] (name unknown)
-Int32 unk_8cdf1c = 8;
+Int32 CrossHairCoronaIndex = 8; // real name unknown: named from its use in CPlayerCrossHair::Render (was unk_8cdf1c)
 
 // PC draws the sprites at a depth of 100, not 10
 void CPlayerCrossHair::Render(Int32 PlayerIndex)
@@ -778,7 +778,7 @@ void CPlayerCrossHair::Render(Int32 PlayerIndex)
         RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
         RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
         RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVDESTALPHA);
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(gpCoronaTexture[unk_8cdf1c]));
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(gpCoronaTexture[CrossHairCoronaIndex]));
 
         UInt32 R, G, B;
         if (PlayerIndex != 0)

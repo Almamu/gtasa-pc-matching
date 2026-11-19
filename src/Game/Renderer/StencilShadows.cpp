@@ -66,13 +66,15 @@ CStencilShadowObject aStencilShadowObjects[64];
 CStencilShadowObject *pFreeStencilShadowObjects;
 CStencilShadowObject *pStencilShadowObjects;
 
-void sub_70F8F0()
+// real name unknown: named from what it does (PC only): empties the temporary buffers (was sub_70F8F0)
+void ResetStencilShadowBuffers()
 {
     TempBufferIndicesStored = 0;
     TempBufferVerticesStored = 0;
 }
 
-RwImVertexIndex *sub_70F900(Int32 *pFirstIndex, Int32 numIndices)
+// real name unknown: named from what it does (PC only): takes indices from the temporary buffer (was sub_70F900)
+RwImVertexIndex *AllocStencilShadowIndices(Int32 *pFirstIndex, Int32 numIndices)
 {
     RwImVertexIndex *pIndices = &TempBufferRenderIndexList[TempBufferIndicesStored];
 
@@ -81,7 +83,8 @@ RwImVertexIndex *sub_70F900(Int32 *pFirstIndex, Int32 numIndices)
     return pIndices;
 }
 
-RwIm3DVertex *sub_70F930(Int32 numVertices)
+// real name unknown: named from what it does (PC only): takes vertices from the temporary buffer (was sub_70F930)
+RwIm3DVertex *AllocStencilShadowVertices(Int32 numVertices)
 {
     RwIm3DVertex *pVertices = &TempVertexBuffer.m_3d[TempBufferVerticesStored];
     TempBufferVerticesStored += numVertices;
@@ -90,7 +93,8 @@ RwIm3DVertex *sub_70F930(Int32 numVertices)
 
 /* True for an object that's invisible, has exploded or has been shattered. The three flags are read into bools first,
    as the original's shift-and-test of each shows; tested straight in the return, cl tests the bits in place (2026-11-18) */
-inline bool sub_70F950(CEntity *pEntity)
+// real name unknown: named from what it does (PC only) (was sub_70F950)
+inline bool IsStencilShadowCasterHidden(CEntity *pEntity)
 {
     if (pEntity->GetIsTypeObject())
     {
@@ -103,15 +107,17 @@ inline bool sub_70F950(CEntity *pEntity)
     return false;
 }
 
-// FAKEMATCH (#2925): sub_70F990 is the copy of a thiscall function of an unknown class that returns its object
-// (`mov eax, ecx`), which nothing in the exe calls. Without the class it's a free function with its placeholder name,
+// FAKEMATCH (#2925): StencilShadowsReturnThis is the copy of a thiscall function of an unknown class that returns its object
+// (`mov eax, ecx`), which nothing in the exe calls. Without the class it's a free function with an invented name,
 // and `__fastcall` passes its object in ecx as `this` would be.
-void *__fastcall sub_70F990(void *p)
+// real name unknown: named from what it does (PC only); nothing calls it (was sub_70F990)
+void *__fastcall StencilShadowsReturnThis(void *p)
 {
     return p;
 }
 
-inline bool sub_70f9b0()
+// real name unknown: named from what it does (PC only): medium effects quality or better and a 32-bit raster (was sub_70f9b0)
+inline bool AreStencilShadowsEnabled()
 {
     bool bEnabled = false;
 
@@ -149,7 +155,8 @@ bool InitUnknownRenderingSubsystem()
 
 RwV3d vecStencilShadowLightDirection = {1.0f, 1.0f, -2.0f};
 
-bool sub_710AF0(RpLight *pLight)
+// real name unknown: named from what it does (PC only) (was sub_710AF0)
+bool SetStencilShadowLightFromLight(RpLight *pLight)
 {
     if (!pLight)
         return false;
@@ -159,7 +166,8 @@ bool sub_710AF0(RpLight *pLight)
     return true;
 }
 
-bool sub_710b50(const CVector &vecDirection)
+// real name unknown: named from what it does (PC only) (was sub_710b50)
+bool SetStencilShadowLightDirection(const CVector &vecDirection)
 {
     CVector vecDir = vecDirection;
     vecDir.Normalise();
@@ -168,7 +176,7 @@ bool sub_710b50(const CVector &vecDirection)
 }
 
 /* The entity's shadow, if it has one. Everything but ListEntities' vehicle loop has this inlined, and that loop calls
-   sub_710ba0 */
+   FindStencilShadowObject */
 inline CStencilShadowObject *FindStencilShadow(CEntity *pEntity)
 {
     for (CStencilShadowObject *pObject = pStencilShadowObjects; pObject; pObject = pObject->m_pNext)
@@ -179,10 +187,12 @@ inline CStencilShadowObject *FindStencilShadow(CEntity *pEntity)
     return NULL;
 }
 
-CStencilShadowObject *sub_710ba0(CEntity *pEntity);
+// real name unknown: named from what it does (PC only): FindStencilShadow's out-of-line copy (was sub_710ba0)
+CStencilShadowObject *FindStencilShadowObject(CEntity *pEntity);
 
 /* Moves pObject from the list ppFrom heads to the head of ppTo's */
-inline void sub_710bc0(CStencilShadowObject **ppFrom, CStencilShadowObject **ppTo, CStencilShadowObject *pObject)
+// real name unknown: named from what it does (PC only): moves an object from one list to the head of another (was sub_710bc0)
+inline void MoveStencilShadowObject(CStencilShadowObject **ppFrom, CStencilShadowObject **ppTo, CStencilShadowObject *pObject)
 {
     if (!pObject->m_pPrev)
     {
@@ -207,7 +217,8 @@ inline void sub_710bc0(CStencilShadowObject **ppFrom, CStencilShadowObject **ppT
         pObject->m_pNext->m_pPrev = pObject;
 }
 
-void sub_710C20(bool bForce, Int32 numIndices, Int32 numVertices)
+// real name unknown: named from what it does (PC only) (was sub_710C20)
+void FlushStencilShadowBuffers(bool bForce, Int32 numIndices, Int32 numVertices)
 {
     if (TempBufferIndicesStored + numIndices >= TEMPBUFFERINDEXSIZE ||
         TempBufferVerticesStored + numVertices >= TEMPBUFFERVERTSIZE || bForce)
@@ -228,7 +239,8 @@ void sub_710C20(bool bForce, Int32 numIndices, Int32 numVertices)
     }
 }
 
-void sub_710cc0(Int32 numIndices, Int32 numVertices)
+// real name unknown: named from what it does (PC only) (was sub_710cc0)
+void FlushStencilShadowBuffersIfFull(Int32 numIndices, Int32 numVertices)
 {
     if (TempBufferIndicesStored + numIndices >= TEMPBUFFERINDEXSIZE ||
         TempBufferVerticesStored + numVertices >= TEMPBUFFERVERTSIZE)
@@ -250,12 +262,13 @@ void sub_710cc0(Int32 numIndices, Int32 numVertices)
 }
 
 /* Draws every shadow's volume in colour, two triangles at a time and then the odd one out */
-bool sub_710d50(const CRGBA &colourArg)
+// real name unknown: named from what it does (PC only) (was sub_710d50)
+bool RenderStencilShadowVolumes(const CRGBA &colourArg)
 {
     CRGBA colour = colourArg;
     CStencilShadowObject *pNext;
 
-    sub_70F8F0();
+    ResetStencilShadowBuffers();
     for (CStencilShadowObject *pObject = pStencilShadowObjects; pObject; pObject = pNext)
     {
         CVector *pShadowVertices;
@@ -278,8 +291,8 @@ bool sub_710d50(const CRGBA &colourArg)
             Int32 first;
 
             i += 6;
-            sub_710cc0(6, 6);
-            RwImVertexIndex *pIndices = sub_70F900(&first, 6);
+            FlushStencilShadowBuffersIfFull(6, 6);
+            RwImVertexIndex *pIndices = AllocStencilShadowIndices(&first, 6);
             pIndices[0] = first;
             pIndices[1] = first + 1;
             pIndices[2] = first + 2;
@@ -288,7 +301,7 @@ bool sub_710d50(const CRGBA &colourArg)
             pIndices[5] = first + 5;
             // FAKEMATCH (#2826): the vertex pointer set again for each vertex keeps each one's colour store next to its
             // position (cl's scheduler sinks them below all the positions with one pointer)
-            RwIm3DVertex *pBase = sub_70F930(6);
+            RwIm3DVertex *pBase = AllocStencilShadowVertices(6);
             RwIm3DVertex *pVertices = pBase;
             RwIm3DVertexSetPos(pVertices, v0.x, v0.y, v0.z);
             RwIm3DVertexSetRGBA(pVertices, colour.red, colour.green, colour.blue, colour.alpha);
@@ -315,14 +328,14 @@ bool sub_710d50(const CRGBA &colourArg)
             CVector v2 = pShadowVertices[i + 2];
             Int32 first;
 
-            sub_710cc0(3, 3);
-            RwImVertexIndex *pIndices = sub_70F900(&first, 3);
+            FlushStencilShadowBuffersIfFull(3, 3);
+            RwImVertexIndex *pIndices = AllocStencilShadowIndices(&first, 3);
             pIndices[0] = first;
             pIndices[1] = first + 1;
             pIndices[2] = first + 2;
             // FAKEMATCH (#2826): the vertex pointer set again for each vertex keeps each one's colour store next to its
             // position (cl's scheduler sinks them below all the positions with one pointer)
-            RwIm3DVertex *pBase = sub_70F930(3);
+            RwIm3DVertex *pBase = AllocStencilShadowVertices(3);
             RwIm3DVertex *pVertices = pBase;
             RwIm3DVertexSetPos(pVertices, v0.x, v0.y, v0.z);
             RwIm3DVertexSetRGBA(pVertices, colour.red, colour.green, colour.blue, colour.alpha);
@@ -352,7 +365,8 @@ bool sub_710d50(const CRGBA &colourArg)
 
 /* The signed square of an entity's distance from its bounding sphere: negative inside it. Two copies, one for each
    type of shadow */
-static float sub_711160(CEntity *pEntity, const CVector &vecCentre)
+// real name unknown: named from what it does (PC only): the first of two copies (was sub_711160)
+static float GetStencilShadowDistSq(CEntity *pEntity, const CVector &vecCentre)
 {
     CColModel &colModel = pEntity->GetColModel();
     CVector vecSphereCentre;
@@ -370,7 +384,8 @@ static float sub_711160(CEntity *pEntity, const CVector &vecCentre)
     return fSign;
 }
 
-static float sub_7111f0(CEntity *pEntity, const CVector &vecCentre)
+// real name unknown: named from what it does (PC only): the second of two copies, for vehicles (was sub_7111f0)
+static float GetStencilShadowDistSq2(CEntity *pEntity, const CVector &vecCentre)
 {
     CColModel &colModel = pEntity->GetColModel();
     CVector vecSphereCentre;
@@ -407,7 +422,7 @@ CStencilShadowObject *CStencilShadowObject::Init(CEntity *pEntity, UInt8 type)
             m_nNumVertices = 0;
             m_pVertices = (CVector *)CMemoryMgr::Malloc(m_nMaxVertices * sizeof(CVector), 0);
             m_pOwner->RegisterReference(&m_pOwner);
-            sub_710bc0(&pFreeStencilShadowObjects, &pStencilShadowObjects, this);
+            MoveStencilShadowObject(&pFreeStencilShadowObjects, &pStencilShadowObjects, this);
             return this;
         }
     }
@@ -427,10 +442,10 @@ void CStencilShadowObject::Shutdown()
         CMemoryMgr::Free(m_pVertices);
         m_pVertices = NULL;
     }
-    sub_710bc0(&pStencilShadowObjects, &pFreeStencilShadowObjects, this);
+    MoveStencilShadowObject(&pStencilShadowObjects, &pFreeStencilShadowObjects, this);
 }
 
-void sub_711390()
+void ShutdownStencilShadows() // real name unknown: named from what it does (PC only) (was sub_711390)
 {
     CStencilShadowObject *pObject = pStencilShadowObjects;
 
@@ -445,9 +460,9 @@ void sub_711390()
 
 /* Renders the shadows: the volumes into the stencil buffer, front faces counting up and back faces down, then a
    darkening rectangle over the screen wherever the count isn't zero */
-bool sub_7113b0()
+bool RenderStencilShadows() // real name unknown: named from what it does (PC only) (was sub_7113b0)
 {
-    if (!sub_70f9b0())
+    if (!AreStencilShadowsEnabled())
         return false;
 
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
@@ -468,10 +483,10 @@ bool sub_7113b0()
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
     RwRenderStateSet(rwRENDERSTATESTENCILZFAIL, (void *)rwSTENCILOPERATIONINCR);
     RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLFRONT);
-    sub_710d50(CRGBA(0, 0, 0, 255));
+    RenderStencilShadowVolumes(CRGBA(0, 0, 0, 255));
     RwRenderStateSet(rwRENDERSTATESTENCILZFAIL, (void *)rwSTENCILOPERATIONDECR);
     RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLBACK);
-    sub_710d50(CRGBA(0, 0, 0, 255));
+    RenderStencilShadowVolumes(CRGBA(0, 0, 0, 255));
     RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)FALSE);
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)TRUE);
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
@@ -509,7 +524,8 @@ bool sub_7113b0()
     return true;
 }
 
-CStencilShadowObject *sub_7116E0(CEntity *pEntity, UInt8 type, bool bFindExisting)
+// real name unknown: named from what it does (PC only) (was sub_7116E0)
+CStencilShadowObject *CreateStencilShadow(CEntity *pEntity, UInt8 type, bool bFindExisting)
 {
     if (bFindExisting)
     {
@@ -526,7 +542,7 @@ CStencilShadowObject *sub_7116E0(CEntity *pEntity, UInt8 type, bool bFindExistin
     return NULL;
 }
 
-void sub_711730(CEntity *pEntity)
+void RemoveStencilShadow(CEntity *pEntity) // real name unknown: named from what it does (PC only) (was sub_711730)
 {
     CStencilShadowObject *pObject = FindStencilShadow(pEntity);
 
@@ -546,7 +562,7 @@ __forceinline bool ListEntitiesInList(CPtrList &list, const CVector &vecCentre)
         CEntity *pEntity = (CEntity *)pNode->GetPtr();
         pNode = pNode->GetNextPtr();
 
-        if (pEntity->m_nFlags.bIsProcObject || sub_70F950(pEntity))
+        if (pEntity->m_nFlags.bIsProcObject || IsStencilShadowCasterHidden(pEntity))
             continue;
         CColModel *pColModel = &pEntity->GetColModel();
         if (!pColModel || !pColModel->GetCollisionData() || !pColModel->GetCollisionData()->m_hasShadowTris)
@@ -560,7 +576,7 @@ __forceinline bool ListEntitiesInList(CPtrList &list, const CVector &vecCentre)
             continue;
         if (FindStencilShadow(pEntity))
             continue;
-        if (sub_711160(pEntity, vecCentre) <= 2500.0f)
+        if (GetStencilShadowDistSq(pEntity, vecCentre) <= 2500.0f)
         {
             if (!pFreeStencilShadowObjects)
                 return false;
@@ -587,7 +603,7 @@ bool CStencilShadows__ListEntities(const CVector &vecCentre, bool bCleanUpOnly)
             CEntity *pEntity = pObject->m_pOwner;
 
             pNext = pObject->m_pNext;
-            if (!pEntity || sub_70F950(pEntity))
+            if (!pEntity || IsStencilShadowCasterHidden(pEntity))
                 pObject->Shutdown();
         }
     }
@@ -598,16 +614,16 @@ bool CStencilShadows__ListEntities(const CVector &vecCentre, bool bCleanUpOnly)
             CEntity *pEntity = pObject->m_pOwner;
 
             pNext = pObject->m_pNext;
-            if (pEntity && !sub_70F950(pEntity))
+            if (pEntity && !IsStencilShadowCasterHidden(pEntity))
             {
                 switch (pObject->m_nType)
                 {
                 case 1:
-                    if (sub_711160(pEntity, vecCentre) > 2500.0f || !pEntity->IsInCurrentArea())
+                    if (GetStencilShadowDistSq(pEntity, vecCentre) > 2500.0f || !pEntity->IsInCurrentArea())
                         pObject->Shutdown();
                     break;
                 case 2:
-                    if (sub_7111f0(pEntity, vecCentre) > 2500.0f)
+                    if (GetStencilShadowDistSq2(pEntity, vecCentre) > 2500.0f)
                         pObject->Shutdown();
                     break;
                 }
@@ -629,8 +645,8 @@ bool CStencilShadows__ListEntities(const CVector &vecCentre, bool bCleanUpOnly)
                     continue;
                 CColModel *pColModel = &pVehicle->GetColModel();
                 if (pColModel && pColModel->GetCollisionData() && pColModel->GetCollisionData()->m_hasShadowTris &&
-                    pVehicle->m_listEntryInfo.GetHeadPtr() && !sub_710ba0(pVehicle) &&
-                    sub_7111f0(pVehicle, vecCentre) <= 2500.0f)
+                    pVehicle->m_listEntryInfo.GetHeadPtr() && !FindStencilShadowObject(pVehicle) &&
+                    GetStencilShadowDistSq2(pVehicle, vecCentre) <= 2500.0f)
                 {
                     if (!pFreeStencilShadowObjects)
                         return false;
@@ -672,7 +688,7 @@ bool CStencilShadows__ListEntities(const CVector &vecCentre, bool bCleanUpOnly)
 // FAKEMATCH (#1525): the original calls this from ListEntities' vehicle loop, and only the pragma keeps cl from
 // inlining it there
 #pragma auto_inline(off)
-CStencilShadowObject *sub_710ba0(CEntity *pEntity)
+CStencilShadowObject *FindStencilShadowObject(CEntity *pEntity)
 {
     return FindStencilShadow(pEntity);
 }
@@ -701,7 +717,8 @@ inline void CVector::FromCross(const CVector &a, const CVector &b)
 
 /* Adds edge a-b to the silhouette, or takes it out if it's there already: an edge two triangles facing the light
    share isn't on it */
-static void sub_70fa70(CStencilShadowEdge *pEdges, UInt16 *pNumEdges, UInt16 a, UInt16 b)
+// real name unknown: named from what it does (PC only): adds or takes out a silhouette edge (was sub_70fa70)
+static void AddStencilShadowEdge(CStencilShadowEdge *pEdges, UInt16 *pNumEdges, UInt16 a, UInt16 b)
 {
     for (Int32 i = 0; i < *pNumEdges; i++)
     {
@@ -733,7 +750,8 @@ static void sub_70fa70(CStencilShadowEdge *pEdges, UInt16 *pNumEdges, UInt16 a, 
 // and the point pointers before numPoints (the order of their four stores), and the vertex count's `+= 3` in both
 // arms (the jump optimiser merges the tails, so the add isn't scheduled into the loop test).
 // FAKEMATCH (#2611): the 48-byte object is proven, its shape isn't: only vec[0] and vec[1] are used.
-bool sub_70fae0(CStencilShadowObject *pObject, const CVector &vecCentre)
+// real name unknown: named from what it does (PC only) (was sub_70fae0)
+bool BuildVehicleStencilShadowVolume(CStencilShadowObject *pObject, const CVector &vecCentre)
 {
     CEntity *pEntity = pObject->m_pOwner;
     float fExtrude;
@@ -811,9 +829,9 @@ bool sub_70fae0(CStencilShadowObject *pObject, const CVector &vecCentre)
 
         if (DotProduct(vecNormal, vecLocalLight) >= 0.0f)
         {
-            sub_70fa70(pEdges, &numEdges, a, b);
-            sub_70fa70(pEdges, &numEdges, b, c);
-            sub_70fa70(pEdges, &numEdges, c, a);
+            AddStencilShadowEdge(pEdges, &numEdges, a, b);
+            AddStencilShadowEdge(pEdges, &numEdges, b, c);
+            AddStencilShadowEdge(pEdges, &numEdges, c, a);
             if (pObject->m_nNumVertices + 3 >= pObject->m_nMaxVertices)
                 break;
             CVector *pVertices = &pObject->m_pVertices[pObject->m_nNumVertices];
@@ -932,9 +950,9 @@ bool someShittyCrash_afterCarBlownUp(CStencilShadowObject *pObject, const CVecto
 
         if (DotProduct(vecNormal, vecLocalLight) >= 0.0f)
         {
-            sub_70fa70(pEdges, &numEdges, a, b);
-            sub_70fa70(pEdges, &numEdges, b, c);
-            sub_70fa70(pEdges, &numEdges, c, a);
+            AddStencilShadowEdge(pEdges, &numEdges, a, b);
+            AddStencilShadowEdge(pEdges, &numEdges, b, c);
+            AddStencilShadowEdge(pEdges, &numEdges, c, a);
             if (pObject->m_nNumVertices + 3 >= pObject->m_nMaxVertices)
                 break;
             CVector *pVertices = &pObject->m_pVertices[pObject->m_nNumVertices];
@@ -993,7 +1011,7 @@ UInt8 nStencilShadowFrame;
 
 bool CStencilShadows__Process(const CVector &vecCentre)
 {
-    if (!sub_70f9b0())
+    if (!AreStencilShadowsEnabled())
         return false;
 
     nStencilShadowFrame++;
@@ -1021,7 +1039,7 @@ bool CStencilShadows__Process(const CVector &vecCentre)
             numType1++;
             break;
         case 2:
-            sub_70fae0(pObject, vecCentre);
+            BuildVehicleStencilShadowVolume(pObject, vecCentre);
             break;
         }
         pObject = pNext;

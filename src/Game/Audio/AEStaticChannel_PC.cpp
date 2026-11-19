@@ -156,7 +156,7 @@ Bool8 CAEStaticChannel::SetAudioData(void *buffer, UInt32 numBytes, UInt16 Sound
     m_pDirectSoundBuffer->QueryInterface(IID_IDirectSound3DBuffer, (void **)&m_pDirectSound3DBuffer);
 
     m_fVol = -100.0f;
-    m_pDirectSoundBuffer->SetVolume(-10000);
+    m_pDirectSoundBuffer->SetVolume(DSBVOLUME_MIN);
 
     return true;
 }
@@ -213,7 +213,7 @@ void CAEStaticChannel::SynchPlayback()
     {
         if (m_bNeedFade)
         {
-            m_pDirectSoundBuffer->SetVolume(-10000);
+            m_pDirectSoundBuffer->SetVolume(DSBVOLUME_MIN);
             if (!AESmoothFadeThread.RequestFade(m_pDirectSoundBuffer, m_fVol, -2, false))
                 m_pDirectSoundBuffer->SetVolume((LONG)(m_fVol * 100.0f));
         }

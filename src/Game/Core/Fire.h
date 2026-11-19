@@ -66,7 +66,8 @@ public:
     int32 GetNumFiresInArea(float MinX, float MinY, float MinZ, float MaxX, float MaxY, float MaxZ);
     bool PlentyFiresAvailable();
     void DestroyAllFxSystems();
-    void sub_539d50();
+    // real name unknown: named from what it does: a new effect for each burning fire that lost its own (was sub_539d50)
+    void RecreateFxSystems();
 };
 
 class CCreepingFire
@@ -89,7 +90,7 @@ public:
         CRFRSTAT_BURNT3,
     };
 
-    static UInt8 m_aFireStatus[32][32];
+    static UInt8 m_aFireStatus[CRFIRE_GRIDSIZE][CRFIRE_GRIDSIZE];
     static void SetReadyToBurn();
     static void Update();
     static bool TryToStartFireAtCoors(CVector NewFireCoors, Int8 NewNumGenerationsAllowed, bool bIgnoreMaterial,

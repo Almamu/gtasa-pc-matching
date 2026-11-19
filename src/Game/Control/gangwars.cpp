@@ -8,7 +8,9 @@
 #include "../Core/player.h"
 #include "../Core/zones.h"
 #include "../Maths/Maths.h"
+#include "../Audio/PC/GlobalSpeechContexts.h"
 #include "../Peds/PedType.h"
+#include "../Peds/PopCycle.h"
 #include "../Peds/population.h"
 #include "../Renderer/Streaming.h"
 #include "carctrl.h"
@@ -61,8 +63,8 @@ CAutomobile *pDriveByCar;
 void CGangWars::InitAtStartOfGame()
 {
     bGangWarsActive = false;
-    State = 0;
-    State2 = 0;
+    State = GW_INACTIVE;
+    State2 = GW2_INACTIVE;
     Provocation = 0.0f;
     NumSpecificZones = 0;
     bIsPlayerOnAMission = false;
@@ -183,7 +185,7 @@ void CGangWars::Update()
                              FindPlayerCoors(-1).y >= pZoneToFightOver->y1 - 50.0f &&
                              FindPlayerCoors(-1).y <= pZoneToFightOver->y2 + 50.0f;
 
-        if (CGame::currArea != 0)
+        if (CGame::currArea != AREA_MAIN_MAP)
             bPlayerInArea = true;
 
         if (bPlayerInArea)
@@ -265,7 +267,7 @@ void CGangWars::Update()
                 MakeEnemyGainInfluenceInZone(Gang1, 30);
                 CTheZones::FillZonesWithGangColours(false);
                 TimeTillNextAttack = CalculateTimeTillNextAttack();
-                CStats::DecrementStat(68, 30.0f);
+                CStats::DecrementStat(RESPECT, 30.0f);
             }
         }
         break;
@@ -292,7 +294,7 @@ void CGangWars::Update()
                 CMessages::AddToPreviousBriefArray(TheText.Get("GW_SLOW"), -1, -1, -1, -1, -1, -1, NULL);
                 MakeEnemyGainInfluenceInZone(Gang1, ReleasePedsInAttackWave(true, false) * 3);
                 CTheZones::FillZonesWithGangColours(false);
-                CStats::DecrementStat(68, 30.0f);
+                CStats::DecrementStat(RESPECT, 30.0f);
             }
         }
         break;
@@ -370,14 +372,14 @@ void CGangWars::AddKillToProvocation(Int32 PedType)
 
 bool CGangWars::DontCreateCivilians()
 {
-    return State != 0;
+    return State != GW_INACTIVE;
 }
 
 bool CGangWars::PedStreamedInForThisGang(Int32 Gang)
 {
-    for (Int32 C = 0; C < CPopulation::GetNumPedsInGroup(Gang + 18, 0); C++)
+    for (Int32 C = 0; C < CPopulation::GetNumPedsInGroup(Gang + POPCYCLE_TYPEGROUPS, 0); C++)
     {
-        if (CStreaming::HasModelLoaded(CPopulation::GetPedGroupPed(Gang + 18, C, 0)))
+        if (CStreaming::HasModelLoaded(CPopulation::GetPedGroupPed(Gang + POPCYCLE_TYPEGROUPS, C, 0)))
             return true;
     }
     return false;
@@ -387,10 +389,10 @@ bool CGangWars::PickStreamedInPedForThisGang(Int32 Gang, Int32 *pMI)
 {
     static Int32 ModelToTry;
 
-    for (Int32 C = 0; C < CPopulation::GetNumPedsInGroup(Gang + 18, 0); C++)
+    for (Int32 C = 0; C < CPopulation::GetNumPedsInGroup(Gang + POPCYCLE_TYPEGROUPS, 0); C++)
     {
-        ModelToTry = (ModelToTry + 1) % CPopulation::GetNumPedsInGroup(Gang + 18, 0);
-        *pMI = CPopulation::GetPedGroupPed(Gang + 18, ModelToTry, 0);
+        ModelToTry = (ModelToTry + 1) % CPopulation::GetNumPedsInGroup(Gang + POPCYCLE_TYPEGROUPS, 0);
+        *pMI = CPopulation::GetPedGroupPed(Gang + POPCYCLE_TYPEGROUPS, ModelToTry, 0);
         if (CStreaming::HasModelLoaded(*pMI))
             return true;
     }
@@ -399,12 +401,12 @@ bool CGangWars::PickStreamedInPedForThisGang(Int32 Gang, Int32 *pMI)
 
 bool CGangWars::GangWarGoingOn()
 {
-    return State != 0 || State2 != 0;
+    return State != GW_INACTIVE || State2 != GW2_INACTIVE;
 }
 
 bool CGangWars::GangWarFightingGoingOn()
 {
-    return State != 0 || State2 == 2;
+    return State != GW_INACTIVE || State2 == GW2_FIGHT;
 }
 
 bool CGangWars::DoesPlayerControlThisZone(CZoneInfo *pZoneInfo)
@@ -482,7 +484,7 @@ bool CGangWars::PickZoneToAttack()
 
 void CGangWars::TellStreamingWhichGangsAreNeeded(Int32 *pRequiredGangs)
 {
-    if (State2 != 0)
+    if (State2 != GW2_INACTIVE)
     {
         float DistToFight = (FindPlayerCoors(-1) - PointOfAttack).Magnitude2D();
 
@@ -536,7 +538,7 @@ void CGangWars::UpdateTerritoryUnderControlPercentage()
 
     // NUMBER_TERRITORIES_HELD and HIGHEST_NUMBER_TERRITORIES_HELD
     CStats::SetStatValue(NUMBER_TERRITORIES_HELD, PlayerControlledZones);
-    CStats::SetStatValue(237, MAX((float)PlayerControlledZones, CStats::GetStatValue(237)));
+    CStats::SetStatValue(HIGHEST_NUMBER_TERRITORIES_HELD, MAX((float)PlayerControlledZones, CStats::GetStatValue(HIGHEST_NUMBER_TERRITORIES_HELD)));
 
     if (Enemy1ControlledZones + Enemy2ControlledZones + PlayerControlledZones == 0)
     {
@@ -612,33 +614,32 @@ void CGangWars::CheerVictory()
 
     CPedGroups::ms_groups[FindPlayerPed(-1)->GetPlayerData()->m_PlayerGroup].FindDistanceToNearestMember(&pPed);
 
-    // CONTEXT_GLOBAL_TAKE_TURF_LAS_COLINAS (208) to CONTEXT_GLOBAL_TAKE_TURF_TEMPLE (219)
     if (pPed)
     {
         if (!strcasecmp((char *)&pZoneToFightOver->InfoLabel, "CHC"))
-            pPed->Say(208, 0, 1.0f, false, false, false);
+            pPed->Say(CONTEXT_GLOBAL_TAKE_TURF_LAS_COLINAS, 0, 1.0f, false, false, false);
         else if (!strcasecmp((char *)&pZoneToFightOver->InfoLabel, "LFL"))
-            pPed->Say(209, 0, 1.0f, false, false, false);
+            pPed->Say(CONTEXT_GLOBAL_TAKE_TURF_LOS_FLORES, 0, 1.0f, false, false, false);
         else if (!strcasecmp((char *)&pZoneToFightOver->InfoLabel, "EBE"))
-            pPed->Say(210, 0, 1.0f, false, false, false);
+            pPed->Say(CONTEXT_GLOBAL_TAKE_TURF_EAST_BEACH, 0, 1.0f, false, false, false);
         else if (!strcasecmp((char *)&pZoneToFightOver->InfoLabel, "ELS"))
-            pPed->Say(211, 0, 1.0f, false, false, false);
+            pPed->Say(CONTEXT_GLOBAL_TAKE_TURF_EAST_LS, 0, 1.0f, false, false, false);
         else if (!strcasecmp((char *)&pZoneToFightOver->InfoLabel, "JEF"))
-            pPed->Say(212, 0, 1.0f, false, false, false);
+            pPed->Say(CONTEXT_GLOBAL_TAKE_TURF_JEFFERSON, 0, 1.0f, false, false, false);
         else if (!strcasecmp((char *)&pZoneToFightOver->InfoLabel, "GLN"))
-            pPed->Say(213, 0, 1.0f, false, false, false);
+            pPed->Say(CONTEXT_GLOBAL_TAKE_TURF_GLEN_PARK, 0, 1.0f, false, false, false);
         else if (!strcasecmp((char *)&pZoneToFightOver->InfoLabel, "IWD"))
-            pPed->Say(214, 0, 1.0f, false, false, false);
+            pPed->Say(CONTEXT_GLOBAL_TAKE_TURF_IDLEWOOD, 0, 1.0f, false, false, false);
         else if (!strcasecmp((char *)&pZoneToFightOver->InfoLabel, "GAN"))
-            pPed->Say(215, 0, 1.0f, false, false, false);
+            pPed->Say(CONTEXT_GLOBAL_TAKE_TURF_GANTON, 0, 1.0f, false, false, false);
         else if (!strcasecmp((char *)&pZoneToFightOver->InfoLabel, "LMEX"))
-            pPed->Say(216, 0, 1.0f, false, false, false);
+            pPed->Say(CONTEXT_GLOBAL_TAKE_TURF_LITTLE_MEXICO, 0, 1.0f, false, false, false);
         else if (!strcasecmp((char *)&pZoneToFightOver->InfoLabel, "LIND"))
-            pPed->Say(217, 0, 1.0f, false, false, false);
+            pPed->Say(CONTEXT_GLOBAL_TAKE_TURF_WILLOWFIELD, 0, 1.0f, false, false, false);
         else if (!strcasecmp((char *)&pZoneToFightOver->InfoLabel, "PLS"))
-            pPed->Say(218, 0, 1.0f, false, false, false);
+            pPed->Say(CONTEXT_GLOBAL_TAKE_TURF_PLAYA_DEL_SEVILLE, 0, 1.0f, false, false, false);
         else if (!strcasecmp((char *)&pZoneToFightOver->InfoLabel, "SUN"))
-            pPed->Say(219, 0, 1.0f, false, false, false);
+            pPed->Say(CONTEXT_GLOBAL_TAKE_TURF_TEMPLE, 0, 1.0f, false, false, false);
     }
 }
 
@@ -736,7 +737,7 @@ void CGangWars::TellGangMembersTo(Int32 ToDoWhat)
                 {
                     CPed *pTargetPed = FindPlayerPed(-1);
                     CTaskComplexKillPedOnFoot *pTask = new CTaskComplexKillPedOnFoot(pTargetPed, -1, 0, 0, 0, 2);
-                    CEventScriptCommand event(3, pTask, false);
+                    CEventScriptCommand event(TASK_PRIMARY_PRIMARY, pTask, false);
                     pPed->GetPedIntelligence()->AddEvent(event, false);
                     break;
                 }
@@ -745,13 +746,13 @@ void CGangWars::TellGangMembersTo(Int32 ToDoWhat)
                     {
                         CTaskComplexCarDriveWander *pTask =
                             new CTaskComplexCarDriveWander(pPed->m_pMyVehicle, 0, 10.0f);
-                        CEventScriptCommand event(3, pTask, false);
+                        CEventScriptCommand event(TASK_PRIMARY_PRIMARY, pTask, false);
                         pPed->GetPedIntelligence()->AddEvent(event, false);
                     }
                     else if (pPed->m_nPedFlags.bInVehicle)
                     {
                         CTaskSimpleCarDrive *pTask = new CTaskSimpleCarDrive(pPed->m_pMyVehicle, NULL, false);
-                        CEventScriptCommand event(3, pTask, false);
+                        CEventScriptCommand event(TASK_PRIMARY_PRIMARY, pTask, false);
                         pPed->GetPedIntelligence()->AddEvent(event, false);
                     }
                     else
@@ -759,7 +760,7 @@ void CGangWars::TellGangMembersTo(Int32 ToDoWhat)
                         CTaskComplexWander *pTask =
                             new CTaskComplexWanderGang(PEDMOVE_WALK, CGeneral::GetRandomNumberInRange(0, 8), 5000, true,
                                                        CTaskComplexWander::ms_fTargetRadius);
-                        CEventScriptCommand event(3, pTask, false);
+                        CEventScriptCommand event(TASK_PRIMARY_PRIMARY, pTask, false);
                         pPed->GetPedIntelligence()->AddEvent(event, false);
                     }
                     break;
@@ -784,10 +785,10 @@ bool CGangWars::CreateAttackWave(Int32 Ferocity, Int32 Number)
         return false;
 
     if (!PedStreamedInForThisGang(Gang1))
-        CStreaming::RequestModel(CPopulation::GetPedGroupPed(Gang1 + 18, 0, 0), 8);  // STRFLAG_FORCE_LOAD
+        CStreaming::RequestModel(CPopulation::GetPedGroupPed(Gang1 + POPCYCLE_TYPEGROUPS, 0, 0), STRFLAG_FORCE_LOAD);
 
     if (Gang1 != Gang2 && !PedStreamedInForThisGang(Gang2))
-        CStreaming::RequestModel(CPopulation::GetPedGroupPed(Gang2 + 18, 0, 0), 8);
+        CStreaming::RequestModel(CPopulation::GetPedGroupPed(Gang2 + POPCYCLE_TYPEGROUPS, 0, 0), STRFLAG_FORCE_LOAD);
 
     // no default here, where Android's goes with case 0
     switch (Ferocity)
@@ -935,7 +936,7 @@ bool CGangWars::CreateAttackWave(Int32 Ferocity, Int32 Number)
                     pPed->SetCharCreatedBy(MISSION_CHAR);
                     CWorld::Add(pPed);
                     CTaskComplexKillPedOnFoot *pTask = new CTaskComplexKillPedOnFoot(pPlayerPed, -1, 0, 0, 0, 2);
-                    CEventScriptCommand event(3, pTask, false);
+                    CEventScriptCommand event(TASK_PRIMARY_PRIMARY, pTask, false);
                     pPed->GetPedIntelligence()->AddEvent(event, false);
 
                     if (CGeneral::GetRandomNumberInRange(-0.3f, 1.3f) > Difficulty)
@@ -1033,7 +1034,7 @@ bool CGangWars::CreateAttackWave(Int32 Ferocity, Int32 Number)
 
                         CTask *pTask =
                             new CTaskSimpleGangDriveBy(FindPlayerPed(-1), NULL, 100.0f, 50, 8, (Passenger & 1) == 0);
-                        CEventScriptCommand event(3, pTask, false);
+                        CEventScriptCommand event(TASK_PRIMARY_PRIMARY, pTask, false);
                         CEvent *pEvent = &event;
                         pDriveByCar->pPassengers[Passenger]->GetPedIntelligence()->AddEvent(*pEvent, false);
                     }
@@ -1062,7 +1063,7 @@ bool CGangWars::CreateDefendingGroup(Int32 Ferocity)
 
     if (!PedStreamedInForThisGang(Gang1))
     {
-        CStreaming::RequestModel(CPopulation::GetPedGroupPed(Gang1 + 18, 0, 0), 8);  // STRFLAG_FORCE_LOAD
+        CStreaming::RequestModel(CPopulation::GetPedGroupPed(Gang1 + POPCYCLE_TYPEGROUPS, 0, 0), STRFLAG_FORCE_LOAD);
         return false;
     }
 
@@ -1103,7 +1104,7 @@ bool CGangWars::CreateDefendingGroup(Int32 Ferocity)
                 pPed->SetCharCreatedBy(MISSION_CHAR);
                 CWorld::Add(pPed);
                 CTaskComplexKillPedOnFoot *pTask = new CTaskComplexKillPedOnFoot(FindPlayerPed(-1), -1, 0, 0, 0, 2);
-                CEventScriptCommand event(3, pTask, false);
+                CEventScriptCommand event(TASK_PRIMARY_PRIMARY, pTask, false);
                 pPed->GetPedIntelligence()->AddEvent(event, false);
                 pPed->SetShootingAccuracy(90.0f - Difficulty * 60.0f);
 
@@ -1281,7 +1282,7 @@ void CGangWars::StrengthenPlayerInfluenceInZone(Int32 Amount)
         pZoneInfoToFightOver->aGangStrengths[1] = MIN(pZoneInfoToFightOver->aGangStrengths[1] + Amount, 55);
 
     if (!bPlayerControlsZoneInitially && DoesPlayerControlThisZone(pZoneInfoToFightOver))
-        CStats::IncrementStat(234, 1.0f);
+        CStats::IncrementStat(TERRITORIES_TAKEN_OVER, 1.0f);
 }
 
 void CGangWars::MakeEnemyGainInfluenceInZone(Int32 Gang, Int32 Points)
@@ -1299,7 +1300,7 @@ void CGangWars::MakeEnemyGainInfluenceInZone(Int32 Gang, Int32 Points)
     pZoneInfoToFightOver->aGangStrengths[1] = MAX(0, pZoneInfoToFightOver->aGangStrengths[1]);
 
     if (bPlayerControlsZoneInitially && !DoesPlayerControlThisZone(pZoneInfoToFightOver))
-        CStats::IncrementStat(235, 1.0f);
+        CStats::IncrementStat(TERRITORIES_LOST, 1.0f);
 }
 
 bool CGangWars::MakePlayerGainInfluenceInZone(float Perc)
@@ -1322,7 +1323,7 @@ bool CGangWars::MakePlayerGainInfluenceInZone(float Perc)
     }
 
     if (!bPlayerControlsZoneInitially && DoesPlayerControlThisZone(pZoneInfoToFightOver))
-        CStats::IncrementStat(234, 1.0f);
+        CStats::IncrementStat(TERRITORIES_TAKEN_OVER, 1.0f);
 
     return TotalEnemyStrengthRemaining == 0;
 }
@@ -1370,7 +1371,7 @@ void CGangWars::StartOffensiveGangWar()
 
             WarFerocity = MIN(2, TotalEnemyGangStrength / 15);
 
-            if (CStats::GetStatValue(181) < 0.0f)  // CITIES_PASSED: never true, the stat counts up from 0
+            if (CStats::GetStatValue(CITIES_PASSED) < 0.0f)  // CITIES_PASSED: never true, the stat counts up from 0
             {
                 if (TerritoryUnderControlPercentage <= 0.4f)
                 {
@@ -1417,7 +1418,7 @@ void CGangWars::DoStuffWhenPlayerVictorious()
     CMessages::AddToPreviousBriefArray(TheText.Get("GW_YRS"), -1, -1, -1, -1, -1, -1, NULL);
     Provocation = 0.0f;
     TellGangMembersTo(1);  // back to wandering
-    CStats::IncrementStat(68, 45.0f);
+    CStats::IncrementStat(RESPECT, 45.0f);
     CTheZones::FillZonesWithGangColours(false);
 
     TimeTillNextAttack = CMaths::Max(TimeTillNextAttack - 240000.0f, 30000.0f);
@@ -1425,10 +1426,10 @@ void CGangWars::DoStuffWhenPlayerVictorious()
 
 void CGangWars::EndGangWar(const bool bMakePedsWanderAway)
 {
-    State = 0;
-    if (State2 != 0)
+    State = GW_INACTIVE;
+    if (State2 != GW2_INACTIVE)
     {
-        State2 = 0;
+        State2 = GW2_INACTIVE;
         TimeTillNextAttack = CalculateTimeTillNextAttack();
         MakeEnemyGainInfluenceInZone(Gang1, ReleasePedsInAttackWave(true, false) * 3);
     }

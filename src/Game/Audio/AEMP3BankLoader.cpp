@@ -37,9 +37,9 @@ void *CAEMP3BankLoader::GetSoundBuffer(UInt16 SoundID, Int16 BankSlotID, UInt32 
         (m_pBankSlotData[BankSlotID].NumSounds == -1 && field_66c[BankSlotID] != SoundID))
         return NULL;
 
-    if ((SoundID < 400 && m_pBankSlotData[BankSlotID].NumSounds == -1) ||
+    if ((SoundID < SFX_BANK_MAX_SOUNDS && m_pBankSlotData[BankSlotID].NumSounds == -1) ||
         SoundID < m_pBankSlotData[BankSlotID].NumSounds - 1)
-        *pNumBytes = m_pBankSlotData[BankSlotID].Sounds[(SoundID + 1) % 400].BankOffset -
+        *pNumBytes = m_pBankSlotData[BankSlotID].Sounds[(SoundID + 1) % SFX_BANK_MAX_SOUNDS].BankOffset -
                      m_pBankSlotData[BankSlotID].Sounds[SoundID].BankOffset;
     else
         *pNumBytes = m_pBankLookupData[m_pBankSlotData[BankSlotID].Bank].NumBytes -
@@ -110,7 +110,7 @@ void CAEMP3BankLoader::LoadSound(UInt16 BankID, UInt16 SoundID, Int16 BankSlotID
     if (!m_bInitialised)
         return;
 
-    if (SoundID >= 400 || BankID > m_nBankCount || BankSlotID < 0 || BankSlotID > m_nBankSlotCount)
+    if (SoundID >= SFX_BANK_MAX_SOUNDS || BankID > m_nBankCount || BankSlotID < 0 || BankSlotID > m_nBankSlotCount)
         return;
 
     if (IsSoundLoaded(BankID, SoundID, BankSlotID))
@@ -195,7 +195,7 @@ bool CAETrackLoader::LoadTrackLookupTable()
     return true;
 }
 
-tTrackHeader *CAETrackLoader::sub_4e0a70(unsigned int TrackID)
+tTrackHeader *CAETrackLoader::ReadTrackHeader(unsigned int TrackID)
 {
     char *fileName;
 
@@ -241,7 +241,7 @@ tTrackHeader *CAETrackLoader::sub_4e0a70(unsigned int TrackID)
 
 bool CAETrackLoader::isCurrentAudioStreamAvailable()
 {
-    char fileName[260];
+    char fileName[MAX_PATH];
 
     m_pDvdGamePath = getDvdGamePath();
 

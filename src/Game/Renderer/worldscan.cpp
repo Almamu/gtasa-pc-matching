@@ -4,9 +4,12 @@
 #include "../Core/General.h"
 #include "../Maths/Maths.h"
 
+// real name unknown: named from its use in CWorldScan::ScanWorld, as Android's worldscan.cpp names it (was 4)
+#define MAX_EXTRA_BLOCKS 4
+
 Int32 NumExtraBlocks;
-Int32 ExtraBlocksX[4];
-Int32 ExtraBlocksY[4];
+Int32 ExtraBlocksX[MAX_EXTRA_BLOCKS];
+Int32 ExtraBlocksY[MAX_EXTRA_BLOCKS];
 
 float CalcNewDeltaVal(RwV2d *pStartPoint, RwV2d *pEndPoint)
 {
@@ -270,7 +273,7 @@ void CWorldScan::ScanWorld(RwV2d *Points, Int32 NumPoints, void (*HitFunc)(Int32
                         ExtraBlocksY[R] = ExtraBlocksY[R + 1];
                     }
                     NumExtraBlocks--;
-                    Ex = 4;
+                    Ex = MAX_EXTRA_BLOCKS;
                 }
             }
         }

@@ -1,6 +1,6 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
 55f440,src/Game/Core/TimeCycle.cpp,??0CTimeCycleBox@@QAE@XZ,matching,16,90,,,,
-55f450,src/Game/Core/TimeCycle.cpp,?sub_55F450@@YAMM@Z,matching,16,90,,,,
+55f450,src/Game/Core/TimeCycle.cpp,?ReturnFloat@@YAMM@Z,matching,16,90,,,,
 55f460,src/Game/Core/TimeCycle.cpp,?GetGameClockSeconds@CClock@@SAEXZ,matching,16,90,,,,
 55f4b0,src/Game/Core/TimeCycle.cpp,??0CColourSet@@QAE@HH@Z,matching,832,90,,,,
 55f7f0,src/Game/Core/TimeCycle.cpp,?InterpColorFloat@@YAMMMMM@Z,matching,32,90,,,,
@@ -35,6 +35,6 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 84e770,src/Game/Core/TimeCycle.cpp,_$E[_G_fGravity],matching,32,90,,,,
 84e790,src/Game/Core/TimeCycle.cpp,_$E[_GAME_VELOCITY_CONST],matching,32,90,,,,
 84e7b0,src/Game/Core/TimeCycle.cpp,_$E[?m_BelowHorizonGrey@CTimeCycle@@2VCRGBA@@A],matching,48,90,,,,
-84e7e0,src/Game/Core/TimeCycle.cpp,_$E[?unk_b7cb20@@3FA],matching,16,90,,,,
-84e7f0,src/Game/Core/TimeCycle.cpp,_$E[?unk_b7cb24@@3FA],matching,16,90,,,,
+84e7e0,src/Game/Core/TimeCycle.cpp,_$E[?CurrentOldWeatherType@@3FA],matching,16,90,,,,
+84e7f0,src/Game/Core/TimeCycle.cpp,_$E[?CurrentNewWeatherType@@3FA],matching,16,90,,,,
 8564b0,src/Game/Core/TimeCycle.cpp,_$Ed[?m_BelowHorizonGrey@CTimeCycle@@2VCRGBA@@A],matching,16,90,,,,

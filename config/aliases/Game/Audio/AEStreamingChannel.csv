@@ -9,7 +9,7 @@ name,label
 ?Service@CAEStreamingChannel@@UAEXXZ,_ZN19CAEStreamingChannel7ServiceEv
 ?SetFrequencyScalingFactor@CAEStreamingChannel@@UAEXM@Z,_ZN19CAEStreamingChannel25SetFrequencyScalingFactorEf
 ?UpdatePlayTime@CAEStreamingChannel@@QAEJXZ,_ZN19CAEStreamingChannel14UpdatePlayTimeEv
-?unk_8cba70@@3PAY01U_DSFXParamEq@@A,unk_8cba70
+?aBassEqParams@@3PAY01U_DSFXParamEq@@A,unk_8cba70
 _GUID_All_Objects,GUID_All_Objects
 _GUID_DSFX_STANDARD_PARAMEQ,unk_8591e0
 _GUID_NULL,unk_859150

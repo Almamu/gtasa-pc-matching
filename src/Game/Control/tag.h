@@ -4,6 +4,9 @@
 #include <rpworld.h>
 #include "../Core/dma.h"
 
+#define MAX_NUM_TAGS 150
+#define TAG_SPRAYED_ALPHA 228
+
 class CEntity;
 class CRect;
 class CVector;
@@ -17,7 +20,7 @@ public:
         uint8 m_alpha;
     } TagDesc;
 private:
-    static CTagManager::TagDesc ms_tagDesc[150];
+    static CTagManager::TagDesc ms_tagDesc[MAX_NUM_TAGS];
     static uint32 ms_numTags;
     static uint32 ms_numTagged;
     static RxPipeline *ms_pPipeline_a9ad78;  // nothing sets it: only SetupAtomic refers to it

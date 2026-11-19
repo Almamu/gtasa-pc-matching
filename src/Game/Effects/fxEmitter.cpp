@@ -195,7 +195,7 @@ void *FxEmitterPrt_c::operator new[](size_t nSize)
 
 FxEmitterBP_c::FxEmitterBP_c()
 {
-    m_type = 0;
+    m_type = FX_PRIM_EMITTER;
 }
 
 FxEmitterBP_c::~FxEmitterBP_c()

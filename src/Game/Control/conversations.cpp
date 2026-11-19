@@ -113,7 +113,7 @@ void CConversations::Clear()
     }
 
     m_bSettingUpConversation = false;
-    m_AwkwardSayStatus = 0;
+    m_AwkwardSayStatus = AWKWARDSAY_INACTIVE;
 }
 
 void CConversations::AwkwardSay(Int32 WhatToSay, CPed *pSpeakingPed)
@@ -122,7 +122,7 @@ void CConversations::AwkwardSay(Int32 WhatToSay, CPed *pSpeakingPed)
 
     AudioEngine.AttachMissionAudioToPed(0, pSpeakingPed);
 
-    m_AwkwardSayStatus = 1;
+    m_AwkwardSayStatus = AWKWARDSAY_LOADING;
 }
 
 void CConversations::StartSettingUpConversation(CPed *pPed)
@@ -225,7 +225,7 @@ bool CConversations::IsConversationGoingOn()
 {
     for (Int32 C = 0; C < 14; C++)
     {
-        if (m_aConversations[C].m_Status != 0)
+        if (m_aConversations[C].m_Status != CConversationForPed::STATUS_INACTIVE)
             return true;
     }
     return false;
@@ -233,10 +233,10 @@ bool CConversations::IsConversationGoingOn()
 
 void CPedToPlayerConversations::Clear()
 {
-    if (m_State)
+    if (m_State != P2PSTATE_INACTIVE)
     {
         CAEPedSpeechAudioEntity::ReleasePlayerConversation();
-        m_State = 0;
+        m_State = P2PSTATE_INACTIVE;
     }
     m_pPed = NULL;
     m_TimeOfLastPlayerConversation = 0;
@@ -328,7 +328,7 @@ void CPedToPlayerConversations::Update()
                                 break;
                             case 1:
                             {
-                                Int32 RespectForClothes = CStats::GetStatValue(66) + (pPed->RandomSeed & 511) + -256.0f;
+                                Int32 RespectForClothes = CStats::GetStatValue(RESPECT_CLOTHES) + (pPed->RandomSeed & 511) + -256.0f;
                                 if (RespectForClothes > 500)
                                 {
                                     if (CAEPedSpeechAudioEntity::RequestPlayerConversation(pPed))
@@ -351,7 +351,7 @@ void CPedToPlayerConversations::Update()
                             }
                             case 2:
                             {
-                                Int32 RespectForHair = CStats::GetStatValue(66) + (pPed->RandomSeed & 511) + -256.0f;
+                                Int32 RespectForHair = CStats::GetStatValue(RESPECT_CLOTHES) + (pPed->RandomSeed & 511) + -256.0f;
                                 if (FindPlayerPed(-1)->GetPlayerData()->m_pClothes->HasVisibleNewHairCut(0))
                                 {
                                     if (RespectForHair > 500)
@@ -363,7 +363,7 @@ void CPedToPlayerConversations::Update()
                                             bConversationStarted = true;
                                         }
                                     }
-                                    else if (RespectForHair < 150 || CStats::GetStatValue(31) < 5.0f)
+                                    else if (RespectForHair < 150 || CStats::GetStatValue(HAIRDRESSING_BUDGET) < 5.0f)
                                     {
                                         if (CAEPedSpeechAudioEntity::RequestPlayerConversation(pPed))
                                         {
@@ -377,8 +377,8 @@ void CPedToPlayerConversations::Update()
                             }
                             case 3:
                             {
-                                Int32 Muscle = CStats::GetStatValue(23) + (pPed->RandomSeed & 255) + -128.0f;
-                                Int32 Weight = CStats::GetStatValue(21) + (pPed->RandomSeed & 255) + -128.0f;
+                                Int32 Muscle = CStats::GetStatValue(BODY_MUSCLE) + (pPed->RandomSeed & 255) + -128.0f;
+                                Int32 Weight = CStats::GetStatValue(FAT) + (pPed->RandomSeed & 255) + -128.0f;
                                 if (Muscle > 400 && Weight < 250)
                                 {
                                     if (CAEPedSpeechAudioEntity::RequestPlayerConversation(pPed))
@@ -401,7 +401,7 @@ void CPedToPlayerConversations::Update()
                             }
                             case 4:
                             {
-                                Int32 RespectForShoes = CStats::GetStatValue(66) + (pPed->RandomSeed & 1023) + -512.0f;
+                                Int32 RespectForShoes = CStats::GetStatValue(RESPECT_CLOTHES) + (pPed->RandomSeed & 1023) + -512.0f;
                                 if (RespectForShoes > 700)
                                 {
                                     if (CAEPedSpeechAudioEntity::RequestPlayerConversation(pPed))
@@ -424,7 +424,7 @@ void CPedToPlayerConversations::Update()
                             }
                             case 5:
                             {
-                                Int32 RespectForSmell = CStats::GetStatValue(25) + (pPed->RandomSeed & 511) + -256.0f;
+                                Int32 RespectForSmell = CStats::GetStatValue(SEX_APPEAL) + (pPed->RandomSeed & 511) + -256.0f;
                                 if (RespectForSmell > 700)
                                 {
                                     if (CAEPedSpeechAudioEntity::RequestPlayerConversation(pPed))
@@ -707,7 +707,7 @@ void CPedToPlayerConversations::EndConversation()
 {
     CPed *pPlayerPed = FindPlayerPed(-1);
 
-    m_State = 0;
+    m_State = P2PSTATE_INACTIVE;
     CAEPedSpeechAudioEntity::ReleasePlayerConversation();
     if (m_pPed)
         m_pPed->EnablePedSpeech();
@@ -743,8 +743,8 @@ Bool8 CPed::PedIsReadyForConversation(bool bRandomConversation)
 
     if (GetCharCreatedBy() != MISSION_CHAR)
     {
-        if (GetPedIntelligence()->FindTaskByType(1204) ||
-            GetPedIntelligence()->GetEventOfType(19))
+        if (GetPedIntelligence()->FindTaskByType(CTaskTypes::TASK_COMPLEX_PARTNER_CHAT) ||
+            GetPedIntelligence()->GetEventOfType(CEventTypes::EVENT_CHAT_PARTNER))
             return false;
     }
 
@@ -811,7 +811,7 @@ void CConversations::DoneSettingUpConversation(bool bSuppressSubtitles)
     pConv->m_LastTimeWeWereCloseEnough = 0;
     pConv->m_bEnabled = true;
     pConv->m_bSuppressSubtitles = bSuppressSubtitles;
-    pConv->m_Status = 0;
+    pConv->m_Status = CConversationForPed::STATUS_INACTIVE;
 
     m_SettingUpConversationNumNodes = 0;
     m_bSettingUpConversation = false;
@@ -825,7 +825,7 @@ bool CConversations::IsConversationAtNode(char *pName, CPed *pPed)
 
     if (pConv->m_CurrentNode < 0)
         return false;
-    if (pConv->m_Status == 1)
+    if (pConv->m_Status == CConversationForPed::STATUS_PLAYER_SPEAKING)
         return false;
 
     MakeUpperCase(pName);
@@ -979,19 +979,19 @@ void CConversations::Update()
     // a negative speech ID is mission audio (AwkwardSay): load it, play it, and hold the conversations till it's done
     switch (m_AwkwardSayStatus)
     {
-    case 0:
+    case AWKWARDSAY_INACTIVE:
         break;
-    case 1:
+    case AWKWARDSAY_LOADING:
         if (AudioEngine.GetMissionAudioLoadingStatus(0) == 1)
         {
             AudioEngine.PlayLoadedMissionAudio(0);
-            m_AwkwardSayStatus = 2;
+            m_AwkwardSayStatus = AWKWARDSAY_PLAYING;
         }
         return;
-    case 2:
+    case AWKWARDSAY_PLAYING:
         if (!AudioEngine.IsMissionAudioSampleFinished(0))
             return;
-        m_AwkwardSayStatus = 0;
+        m_AwkwardSayStatus = AWKWARDSAY_INACTIVE;
         break;
     }
 

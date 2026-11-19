@@ -239,18 +239,18 @@ void CSprite2d::DrawBarChart(float x, float y, uint16 w, uint8 h, float value, i
         CFont::SetRightJustifyWrap(x + w);
         CFont::SetColor(CRGBA(0, 0, 0, c.alpha));
         CFont::SetEdge(0);
-        CFont::SetFontStyle(1);
+        CFont::SetFontStyle(FO_FONT_STYLE_STANDARD);
         CFont::SetScale(h * 0.03f, h * 0.04f);
 
         uint16 text_pos = BAR_END;
         if (text_pos < x + 50.0f)
         {
-            CFont::SetOrientation(1);
+            CFont::SetOrientation(FO_LEFT);
             text_pos += 5;
         }
         else
         {
-            CFont::SetOrientation(2);
+            CFont::SetOrientation(FO_RIGHT);
         }
 
         CFont::PrintString(text_pos, y + 2.0f, bufGxt);

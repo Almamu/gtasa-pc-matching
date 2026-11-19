@@ -1222,7 +1222,7 @@ void CTaskSimplePlayerOnFoot::PlayerControlZeldaWeapon(CPlayerPed *pPlayerPed)
     {
         // Android leaves the stick at 0 here
         if (TheCamera.Using1stPersonWeaponMode())
-            vec2dStickVector = CVector2D(pPad->sub_540dc0(pPlayerPed), pPad->sub_540e20(pPlayerPed));
+            vec2dStickVector = CVector2D(pPad->SniperModeMoveLeftRight(pPlayerPed), pPad->SniperModeMoveUpDown(pPlayerPed));
     }
     else
         vec2dStickVector = CVector2D(pPad->GetPedWalkLeftRight(), pPad->GetPedWalkUpDown());

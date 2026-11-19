@@ -4,6 +4,7 @@
 #include <string.h>
 
 #include "script.h"
+#include "../Audio/PC/GameAudioEvents.h"
 #include "../Core/Camera.h"
 #include "../Core/Timer.h"
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (849ec0-849f60, #383)
@@ -46,16 +47,16 @@ void COnscreenCounterEntry::ProcessForDisplayCounter(UInt16 CounterDisplayMethod
     CounterValue1 = CounterValue1 < 0 ? 0 : CounterValue1;
 
     Int32 CounterValue2;
-    if (CounterDisplayMethod == 2)
+    if (CounterDisplayMethod == COUNTER_DISPLAY_NUMBER_NUMBER)
         CounterValue2 = *(Int32 *)&CTheScripts::ScriptSpace[CounterIndex2];
 
     switch (CounterDisplayMethod)
     {
-    case 0:
-    case 1:
+    case COUNTER_DISPLAY_NUMBER:
+    case COUNTER_DISPLAY_BAR:
         sprintf(CounterString, "%d", CounterValue1);
         break;
-    case 2:
+    case COUNTER_DISPLAY_NUMBER_NUMBER:
         sprintf(CounterString, "%d / %d", CounterValue1, CounterValue2);
         break;
     }
@@ -88,7 +89,7 @@ void COnscreenTimerEntry::Process()
         else if (OldTimeInSeconds < SecsToStartBeeping)
         {
             if (TheCamera.m_WideScreenOn == false)
-                AudioEngine.ReportFrontendAudioEvent(33, 0.0f, 1.0f);
+                AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_TIMER_COUNT, 0.0f, 1.0f);
         }
     }
     else
@@ -109,7 +110,7 @@ void COnscreenTimer::Init()
         CounterEntry[loop].CounterIndex2 = 0;
         for (loop2 = 0; loop2 < 10; loop2++)
             CounterEntry[loop].CounterTextKey[loop2] = 0;
-        CounterEntry[loop].CounterDisplayMethod = 0;
+        CounterEntry[loop].CounterDisplayMethod = COUNTER_DISPLAY_NUMBER;
         CounterEntry[loop].Counter = false;
         CounterEntry[loop].bFlashWhenFirstDisplayed = true;
     }
@@ -238,7 +239,7 @@ void COnscreenTimer::AddCounterCounter(UInt32 NewCounterIndex1, UInt32 NewCounte
             strncpy(pTempEntry->CounterTextKey, pTextKey, 10);
         else
             pTempEntry->CounterTextKey[0] = 0;
-        pTempEntry->CounterDisplayMethod = 2;
+        pTempEntry->CounterDisplayMethod = COUNTER_DISPLAY_NUMBER_NUMBER;
         pTempEntry->bFlashWhenFirstDisplayed = true;
     }
 }
@@ -270,7 +271,7 @@ void COnscreenTimer::ClearCounter(UInt32 CounterIndex)
             CounterEntry[loop].CounterIndex = 0;
             CounterEntry[loop].CounterIndex2 = 0;
             CounterEntry[loop].CounterTextKey[0] = 0;
-            CounterEntry[loop].CounterDisplayMethod = 0;
+            CounterEntry[loop].CounterDisplayMethod = COUNTER_DISPLAY_NUMBER;
             CounterEntry[loop].Counter = false;
         }
     }

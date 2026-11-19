@@ -322,17 +322,17 @@ void CShadows::StoreShadowToBeRendered(UInt8 Type, RwTexture *pTexture, CVector 
 }
 
 // at 70f9b0, filed under Sprite.cpp: true when the effects quality is at least 1 and the camera's raster has 32 bits
-// or more. Its name is unknown
-bool sub_70f9b0();
+// or more. Its name is invented
+bool AreStencilShadowsEnabled();
 
-// PC starts with sub_70f9b0, has no realtime shadows for cars, fades the shadow its own way and has a model -2 that
+// PC starts with AreStencilShadowsEnabled, has no realtime shadows for cars, fades the shadow its own way and has a model -2 that
 // Android doesn't. The model indices' names aren't in the headers. It only matches with StoreStaticShadow's body
 // earlier in the file
 // Also tried (nr2): both parentheses searches (call arguments and product terms too) and 1-3 levels of
 // parentheses at each site.
 void CShadows::StoreShadowForVehicle(CVehicle *pVehicle, VEH_SHD_TYPE VehicleShadowType)
 {
-    if (sub_70f9b0())
+    if (AreStencilShadowsEnabled())
         return;
 
     RwTexture *pShadowTexture = gpShadowCarTex;
@@ -623,7 +623,7 @@ void CShadows::StoreShadowForPedObject(CEntity *pPed, float ShadowDisplacementX,
                                        float ShadowFrontX, float ShadowFrontY, float ShadowSideX, float ShadowSideY)
 {
     CVector ShadowPos;
-    ((CPed *)pPed)->GetBonePosition(ShadowPos, 0, false);
+    ((CPed *)pPed)->GetBonePosition(ShadowPos, BONETAG_ROOT, false);
     float DistSqr = (ShadowPos.x - TheCamera.GetPosition().x) * (ShadowPos.x - TheCamera.GetPosition().x) +
                     (ShadowPos.y - TheCamera.GetPosition().y) * (ShadowPos.y - TheCamera.GetPosition().y);
     if (DistSqr < MAX_DISTANCE_PED_SHADOWS_SQR)
@@ -663,7 +663,7 @@ void CShadows::StoreRealTimeShadow(CPhysical *pPhysical, float ShadowDisplacemen
 
     CVector ShadowPos = pPhysical->GetPosition();
     if (pPhysical->GetIsTypePed())
-        ((CPed *)pPhysical)->GetBonePosition(ShadowPos, 0, false);
+        ((CPed *)pPhysical)->GetBonePosition(ShadowPos, BONETAG_ROOT, false);
 
     float DistSqr = (ShadowPos.x - TheCamera.GetPosition().x) * (ShadowPos.x - TheCamera.GetPosition().x) +
                     (ShadowPos.y - TheCamera.GetPosition().y) * (ShadowPos.y - TheCamera.GetPosition().y);
@@ -711,14 +711,14 @@ void CShadows::StoreShadowForTree(CEntity *pTree)
 {
 }
 
-// PC starts with sub_70f9b0, which Android doesn't have, and the displacements' bracket closes after the half length
+// PC starts with AreStencilShadowsEnabled, which Android doesn't have, and the displacements' bracket closes after the half length
 // (-(Length * 0.5f) * sun) where Android's goes round the whole product: with a bracket round the product cl has a
 // bracket pseudo-instruction between each fmul and its fchs, which holds the x87 chain back in the scheduler and lets
 // the intensity's division in ahead of it (45 bytes).
 void CShadows::StoreShadowForPole(CEntity *pPole, float OffsetX, float OffsetY, float ShiftUp, float Length,
                                   float Width, UInt32 Number)
 {
-    if (sub_70f9b0())
+    if (AreStencilShadowsEnabled())
         return;
 
     if (CTimeCycle::GetPoleShadowStrength() == 0)
@@ -818,7 +818,7 @@ void CShadows::RenderStoredShadows(bool renderAdditive)
     RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
     RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void *)rwTEXTUREADDRESSCLAMP);
     RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLNONE);
-    RwRenderStateSet((RwRenderState)30, (void *)0);
+    RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void *)0);
     RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERLINEAR);
 
     for (Int32 ShadowNum = 0; ShadowNum < ShadowsStoredToBeRendered; ShadowNum++)
@@ -979,7 +979,7 @@ void CShadows::RenderStaticShadows(bool renderAdditive)
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
     RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
     RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
-    RwRenderStateSet((RwRenderState)30, (void *)0);
+    RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void *)0);
     RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERLINEAR);
 
     for (Int32 C = 0; C < 48; C++)
