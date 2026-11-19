@@ -1,3 +1,5 @@
+// Camera.h first, for MIN_HORIZONTAL_ACCEL's place among the header constants (c3804c)
+#include "../Core/Camera.h"
 #include <new>
 #include "../Core/ModelIds.h"
 // AddNearbyPedAsRandomPassenger (6f8170) has a tie in its frame (k and pool, 4 bytes and 3 references each) that goes the
@@ -42,7 +44,6 @@
 #include "../Task/TaskSeekEntity.h"
 #include "../Peds/PedGroup.h"
 #include "../Peds/copped.h"
-#include "../Core/Camera.h"
 #include "../Renderer/weather.h"
 #include "../Renderer/zonecull.h"
 #include "../Audio/PC/GameAudioEvents.h"
@@ -61,6 +62,10 @@ CVector CTrain::aStationCoors[6] = {
     CVector(1434.0f, 2632.0f, 13.0f),  CVector(2783.0f, 1758.0f, 12.0f), CVector(2865.0f, 1281.0f, 12.0f),
 };
 
+// defined last to first of the original's .bss (c37fec-c3804c): the precompiled header lays out the last defined first
+float StationDist[6];
+CTrainNode *pTrackNodes[TTYPE_NUMBEROFTHEM];
+Int32 NumTrackNodes[TTYPE_NUMBEROFTHEM];
 bool CTrain::bDisableRandomTrains;
 Int32 CTrain::GenTrain_Status;
 Int32 CTrain::GenTrain_GenerationNode;
@@ -68,9 +73,6 @@ bool CTrain::GenTrain_Direction;
 UInt32 CTrain::GenTrain_TrainConfig;
 Int32 CTrain::GenTrain_Track;
 
-Int32 NumTrackNodes[TTYPE_NUMBEROFTHEM];
-CTrainNode *pTrackNodes[TTYPE_NUMBEROFTHEM];
-float StationDist[6];
 static float TotalLengthOfTrack[TTYPE_NUMBEROFTHEM];
 
 // the same constant as handlingMgr.cpp's, which has its own copy

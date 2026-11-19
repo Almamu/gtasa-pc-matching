@@ -8,3 +8,4 @@ address,source,symbol,size,fill
 8a1aa8,src/Game/Renderer/fluff.cpp,?Update@CEscalator@@QAEXXZ,44,00
 8a57a8,src/Game/Renderer/fluff.cpp,_$S2,28,00
 8d5b98,src/Game/Renderer/fluff.cpp,?TrailIndices@@3PAGA,64,00
+c6e988,src/Game/Renderer/fluff.cpp,?fluffUnreferencedWord@@3HA,11552,00

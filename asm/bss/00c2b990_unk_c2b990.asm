@@ -26,7 +26,6 @@ public unk_c2ba50
 public unk_c2baac
 public unk_c2bab4
 public unk_c3491c
-public fRailTrackOneLength
 _BSS segment para public use32 'BSS'
 unk_c2b990:
 db 4 dup (?)
@@ -74,7 +73,5 @@ unk_c2bab4:
 db 36456 dup (?)
 unk_c3491c:
 db 14032 dup (?)
-fRailTrackOneLength:
-db 4 dup (?)
 _BSS ends
 end

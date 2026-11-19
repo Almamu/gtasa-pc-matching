@@ -3,24 +3,6 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-public unk_b61384
-public unk_b6138c
-public unk_b61390
-public unk_b61394
-public unk_b61398
-public unk_b6139c
-public unk_b613a0
-public unk_b613a4
-public unk_b613a8
-public unk_b613ac
-public unk_b613b0
-public unk_b613b4
-public unk_b613b8
-public unk_b613bc
-public unk_b613c0
-public unk_b613c4
-public unk_b613c8
-public unk_b613cc
 public _ZN23CAEPedSpeechAudioEntity15s_nCJWellDressedE
 public _ZN23CAEPedSpeechAudioEntity7s_nCJFatE
 public _ZN23CAEPedSpeechAudioEntity15s_nCJGangBangingE
@@ -70,43 +52,7 @@ public unk_b61c4e
 public unk_b61c50
 public unk_b61c51
 public unk_b61c52
-_BSS segment byte public use32 'BSS'
-unk_b61384:
-db 8 dup (?)
-unk_b6138c:
-db 4 dup (?)
-unk_b61390:
-db 4 dup (?)
-unk_b61394:
-db 4 dup (?)
-unk_b61398:
-db 4 dup (?)
-unk_b6139c:
-db 4 dup (?)
-unk_b613a0:
-db 4 dup (?)
-unk_b613a4:
-db 4 dup (?)
-unk_b613a8:
-db 4 dup (?)
-unk_b613ac:
-db 4 dup (?)
-unk_b613b0:
-db 4 dup (?)
-unk_b613b4:
-db 4 dup (?)
-unk_b613b8:
-db 4 dup (?)
-unk_b613bc:
-db 4 dup (?)
-unk_b613c0:
-db 4 dup (?)
-unk_b613c4:
-db 4 dup (?)
-unk_b613c8:
-db 4 dup (?)
-unk_b613cc:
-db 4 dup (?)
+_BSS segment para public use32 'BSS'
 _ZN23CAEPedSpeechAudioEntity15s_nCJWellDressedE:
 db 4 dup (?)
 _ZN23CAEPedSpeechAudioEntity7s_nCJFatE:

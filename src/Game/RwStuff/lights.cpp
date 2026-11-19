@@ -12,11 +12,12 @@
 #include "../Core/Camera.h"
 #include "../Vehicles/handlingMgr.h"
 
-RwBool Lighting;
-RpLight *pAmbient;
-RpLight *pDirect;
-RpLight *pExtraDirectionals[6];
+// the other way round from the original's .bss (c886e4-c8870c): the precompiled header lays out the last defined first
 int32 NumExtraDirLightsInWorld;
+RpLight *pExtraDirectionals[6];
+RpLight *pDirect;
+RpLight *pAmbient;
+RwBool Lighting;
 RwRGBAReal AmbientLightColourForFrame;
 RwRGBAReal AmbientLightColourForFrame_PedsCarsAndObjects;
 RwRGBAReal DirectionalLightColourForFrame;

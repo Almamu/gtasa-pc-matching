@@ -1,3 +1,5 @@
+// Camera.h first, for MIN_HORIZONTAL_ACCEL's place among the header constants (b6138c)
+#include "../Core/Camera.h"
 #include "AEPedAudioEntity.h"
 #include "PC/SoundBankSlots.h"
 #include "PC/SoundBanks.h"
@@ -34,6 +36,9 @@ enum
 // range for each pair at startup (the file's static initializers, 84c780 to 84c820), where Android has only the thrust's;
 // those Android doesn't name are named after their neighbours in the DWARF's order.
 static float AE_JETPACK_MASTER_VOLUME = 0.0f;
+// real name unknown: nothing in the original refers to b61388-b6138b, between AE_JETPACK_MASTER_VOLUME and the header
+// constants: a static set to 0, as those come after the plain globals, in definition order (was unk_b61388)
+static int32 pedAudioUnreferencedWord = 0;
 static float AE_JETPACK_GAS_MIN_VOLUME = -100.0f;
 static float AE_JETPACK_GAS_MAX_VOLUME = -17.0f;
 // real name unknown: a gap in libGTASA's DWARF declaration order at this place, named by the pattern of its neighbours (was unk_b613a4)

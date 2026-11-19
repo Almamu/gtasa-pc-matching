@@ -27,38 +27,6 @@ public unk_c403d0
 public unk_c403d2
 public unk_c403d4
 public unk_c403d6
-public unk_c403d8
-public unk_c403dc
-public gpShadowCarTex
-public gpShadowPedTex
-public gpShadowHeliTex
-public gpShadowBikeTex
-public gpShadowBaronTex
-public gpShadowExplosionTex
-public gpShadowHeadLightsTex
-public gpShadowHeadLightsTex2
-public gpBloodPoolTex
-public gpHandManTex
-public gpCrackedGlassTex
-public gpPostShadowTex
-public _ZN12RenderBuffer17IndicesToBeStoredE
-public _ZN12RenderBuffer18VerticesToBeStoredE
-public unk_c40418
-public unk_c4041c
-public unk_c40420
-public unk_c40424
-public unk_c40428
-public unk_c4042c
-public unk_c40430
-public unk_c40454
-public unk_c4045c
-public unk_c4045f
-public unk_c40460
-public unk_c40461
-public unk_c40462
-public unk_c40df0
-public unk_c40e44
-public unk_c4a01c
 _BSS segment byte public use32 'BSS'
 unk_c403a8:
 db 2 dup (?)
@@ -108,69 +76,5 @@ unk_c403d4:
 db 2 dup (?)
 unk_c403d6:
 db 2 dup (?)
-unk_c403d8:
-db 4 dup (?)
-unk_c403dc:
-db 4 dup (?)
-gpShadowCarTex:
-db 4 dup (?)
-gpShadowPedTex:
-db 4 dup (?)
-gpShadowHeliTex:
-db 4 dup (?)
-gpShadowBikeTex:
-db 4 dup (?)
-gpShadowBaronTex:
-db 4 dup (?)
-gpShadowExplosionTex:
-db 4 dup (?)
-gpShadowHeadLightsTex:
-db 4 dup (?)
-gpShadowHeadLightsTex2:
-db 4 dup (?)
-gpBloodPoolTex:
-db 4 dup (?)
-gpHandManTex:
-db 4 dup (?)
-gpCrackedGlassTex:
-db 4 dup (?)
-gpPostShadowTex:
-db 4 dup (?)
-_ZN12RenderBuffer17IndicesToBeStoredE:
-db 4 dup (?)
-_ZN12RenderBuffer18VerticesToBeStoredE:
-db 4 dup (?)
-unk_c40418:
-db 4 dup (?)
-unk_c4041c:
-db 4 dup (?)
-unk_c40420:
-db 4 dup (?)
-unk_c40424:
-db 4 dup (?)
-unk_c40428:
-db 4 dup (?)
-unk_c4042c:
-db 4 dup (?)
-unk_c40430:
-db 36 dup (?)
-unk_c40454:
-db 8 dup (?)
-unk_c4045c:
-db 3 dup (?)
-unk_c4045f:
-db 1 dup (?)
-unk_c40460:
-db 1 dup (?)
-unk_c40461:
-db 1 dup (?)
-unk_c40462:
-db 2446 dup (?)
-unk_c40df0:
-db 84 dup (?)
-unk_c40e44:
-db 37336 dup (?)
-unk_c4a01c:
-db 20 dup (?)
 _BSS ends
 end

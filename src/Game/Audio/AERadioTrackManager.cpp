@@ -172,6 +172,41 @@ Int32 gnRadioStationSpecificNewsLookup[13][22] = {
 
 CAERadioTrackManager AERadioTrackManager;
 
+// Android's definitions, in its order: the original's .bss (b61d78-b62c74) has them reversed, as the precompiled
+// header lays them out
+Int8 CAERadioTrackManager::m_nSpecialDJBanterPending;
+Int8 CAERadioTrackManager::m_nSpecialDJBanterIndex;
+Int8 CAERadioTrackManager::m_nStatsCitiesPassed;
+Int8 CAERadioTrackManager::m_nStatsPassedCasino3;
+Int8 CAERadioTrackManager::m_nStatsPassedCasino6;
+Int8 CAERadioTrackManager::m_nStatsPassedCasino10;
+Int8 CAERadioTrackManager::m_nStatsPassedCat1;
+Int8 CAERadioTrackManager::m_nStatsPassedDesert1;
+Int8 CAERadioTrackManager::m_nStatsPassedDesert3;
+Int8 CAERadioTrackManager::m_nStatsPassedDesert5;
+Int8 CAERadioTrackManager::m_nStatsPassedDesert8;
+Int8 CAERadioTrackManager::m_nStatsPassedDesert10;
+Int8 CAERadioTrackManager::m_nStatsPassedFarlie3;
+Int8 CAERadioTrackManager::m_nStatsPassedLAFin2;
+Int8 CAERadioTrackManager::m_nStatsPassedMansion2;
+Int8 CAERadioTrackManager::m_nStatsPassedRyder2;
+Int8 CAERadioTrackManager::m_nStatsPassedRiot1;
+Int8 CAERadioTrackManager::m_nStatsPassedSCrash1;
+Int8 CAERadioTrackManager::m_nStatsPassedStrap4;
+Int8 CAERadioTrackManager::m_nStatsPassedSweet2;
+Int8 CAERadioTrackManager::m_nStatsPassedTruth2;
+Int8 CAERadioTrackManager::m_nStatsPassedVCrash2;
+Int8 CAERadioTrackManager::m_nStatsStartedBadlands;
+Int8 CAERadioTrackManager::m_nStatsStartedCat2;
+Int8 CAERadioTrackManager::m_nStatsStartedCrash1;
+Int8 CAERadioTrackManager::m_nStatsLastHitGameClockDays;
+Int8 CAERadioTrackManager::m_nStatsLastHitGameClockHours;
+UInt8 CAERadioTrackManager::m_nStatsLastHitTimeOutHours;
+Int8 CAERadioTrackManager::m_nMusicTrackIndexHistory[14][20];
+Int32 CAERadioTrackManager::m_nIdentIndexHistory[14][8];
+Int32 CAERadioTrackManager::m_nAdvertIndexHistory[14][40];
+Int32 CAERadioTrackManager::m_nDJBanterIndexHistory[14][15];
+
 void CAERadioTrackManager::Reset()
 {
     int i, i2;
