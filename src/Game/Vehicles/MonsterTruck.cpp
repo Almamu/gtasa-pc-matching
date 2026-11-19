@@ -8,6 +8,7 @@
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../RwStuff/MemoryMgr.h"
 #include "handlingMgr.h"
+#include "../Core/ModelIds.h"
 
 class CCollision
 {
@@ -72,7 +73,7 @@ void CMonsterTruck::PreRender()
     SetTransmissionRotation(m_aCarNodes[TRUCK_TRANSMISSION_R], m_aWheelSuspensionHeights[1],
                             m_aWheelSuspensionHeights[3], posn, false);
 
-    if (GetModelIndex() == 406 && m_aCarNodes[TRUCK_MISC_A])
+    if (GetModelIndex() == MODEL_DUMPER && m_aCarNodes[TRUCK_MISC_A])
     {
         SetComponentRotation(m_aCarNodes[TRUCK_MISC_A], ROT_AXIS_X, DUMPER_COL_ANGLEMULT * m_nSuspensionHydraulics,
                              true);

@@ -28,6 +28,7 @@
 #include <rwcore.h>
 #include <stdio.h>
 #include <string.h>
+#include "../Core/ModelIds.h"
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (853f30-853fd0, #383)
 #include "handlingMgr.h"
 
@@ -3161,7 +3162,7 @@ void CWaterLevel::RenderBoatWakes()
 
             fBoatWidth = pBoat->GetColModel().GetBoundBoxMax().x * 0.65f;
             // 460 is the Skimmer's model index
-            if (pBoat->GetModelIndex() == 460)
+            if (pBoat->GetModelIndex() == MODEL_SKIMMER)
             {
                 fBoatWidth *= 0.4f;
             }
