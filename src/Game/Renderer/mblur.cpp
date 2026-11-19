@@ -5,8 +5,11 @@
 #include "../Core/Timer.h"
 #include "../Maths/Maths.h"
 
-RwRaster *CMBlur::pFrontBuffer;
+// real name unknown: nothing in the original refers to c73c5c-c73c5f, between Drunkness and the header constants, so
+// it's defined first, as the precompiled header lays out the last defined first (was unk_c73c5c)
+int32 mblurUnreferencedWord;
 float CMBlur::Drunkness;
+RwRaster *CMBlur::pFrontBuffer;
 
 CMBlur::CMBlur()
 {

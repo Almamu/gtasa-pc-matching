@@ -21,6 +21,9 @@
 #include "../Vehicles/Automobile.h"
 #include "../Core/ModelIds.h"
 
+// real name unknown: nothing in the original refers to c80720-c80723, the start of the file's .bss, ahead of the
+// header constants (was unk_c80720)
+int32 watercannonUnreferencedWord;
 CWaterCannon CWaterCannons::aCannons[NUM_WATERCANNONS];
 
 // Android's statics; written at several offsets, so declared here and left in the asm (c80550 and c80700)

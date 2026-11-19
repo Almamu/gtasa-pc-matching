@@ -1,3 +1,5 @@
+// Camera.h first, for MIN_HORIZONTAL_ACCEL's place among the header constants (c1cae4)
+#include "../Core/Camera.h"
 #include <new>
 #include "Planes.h"
 #include "Heli.h"
@@ -6,7 +8,6 @@
 #include "../Collision/Collision.h"
 #include "../Control/carctrl.h"
 #include "../Control/darkel.h"
-#include "../Core/Camera.h"
 #include "../Core/Fire.h"
 #include "../Core/General.h"
 #include "../Core/Pad.h"
@@ -56,9 +57,10 @@ float CPlane::PLANE_STD_PROP_SPEED = 0.18f;
 float CPlane::PLANE_MAX_PROP_SPEED = 0.34f;
 float CPlane::PLANE_ROC_PROP_SPEED = 0.01f;
 
+// the other way round from the original's .bss (c1cad8-c1cae4): the precompiled header lays out the last defined first
+UInt32 CPlane::GenPlane_LastTimeGenerated;
 Int32 CPlane::GenPlane_Status;
 Int32 CPlane::GenPlane_ModelIndex;
-UInt32 CPlane::GenPlane_LastTimeGenerated;
 
 // this file's constants, in .rdata in the order they're read: literals in Android, and cl doesn't fold these
 static const float GAME_AIR_RESISTANCE_MASS = 1000.0f;
@@ -1581,11 +1583,12 @@ void CPlane::SetGearDown()
     Damage.m_Wheel[3] = DT_WHEEL_INTACT;
 }
 
-// nothing here writes it, as with CBmx's: the name is lost
-static bool bSlidingDoors; // real name unknown: named from its use in CPlane::OpenDoor (was unk_c1cafc)
-
 void CPlane::OpenDoor(CPed *pPed, int32 index, eDoors DoorID, float timeRatio, bool bPlaySoundSample)
 {
+    // nothing here writes it, as with CBmx's: the name is lost. It's OpenDoor's static: the original has it after the
+    // file's header constants, in a section of its own (c1cafc)
+    static bool bSlidingDoors; // real name unknown: named from its use in CPlane::OpenDoor (was unk_c1cafc)
+
     CAutomobile::OpenDoor(pPed, index, DoorID, timeRatio, bPlaySoundSample);
 
     if (GetModelIndex() == MODEL_STUNT && bSlidingDoors)

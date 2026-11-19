@@ -10,6 +10,9 @@
 #include "../Core/Camera.h"
 #include "../Vehicles/handlingMgr.h"
 
+// real name unknown: nothing in the original refers to c73c30-c73c33, between GridRefList and the header constants, so
+// it's defined first, as the precompiled header lays out the last defined first (was unk_c73c30)
+int32 gridrefUnreferencedWord;
 sGridRefList GridRefList[10];
 
 void CGridRef::Init()

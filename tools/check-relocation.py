@@ -44,8 +44,9 @@ REPORT = 40
 TABLE_REACH = 0x10000
 # how far before or after its symbol a pointer may be computed: an array indexed from one element before its start, a
 # loop's end past its last element. An indexed operand's index can have a constant taken off it (a key code's table
-# from its first key), so its base may be further from its array
-BASE_REACH = 0x100
+# from its first key), so its base may be further from its array. A loop's end is a field of the element past the last,
+# so it can be up to an element further: CRopes' loops compare with &aRopes[8].ID, 0x325 bytes past the array (555dd9)
+BASE_REACH = 0x400
 INDEXED_REACH = 0x1000
 ALIGNMENT = 16
 UNMOVED_REPORT = os.path.join(build.BUILD, "unmoved.txt")
