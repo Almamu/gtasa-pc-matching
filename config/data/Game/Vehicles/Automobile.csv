@@ -38,6 +38,7 @@ address,source,symbol,size,fill
 8a0e80,src/Game/Vehicles/Automobile.cpp,?DoHeliDustEffect@CAutomobile@@QAEXMM@Z,36,00
 8a0ea4,src/Game/Vehicles/Automobile.cpp,??0CAutomobile@@QAE@HEE@Z,52,00
 8a0ed8,src/Game/Vehicles/Automobile.cpp,?SetDoorDamage@CAutomobile@@QAEXW4eDoors@@_N@Z,36,00
+8d3138,src/Game/Vehicles/Automobile.cpp,?CAR_BALANCE_MULT@@3MA,120,00
 8d31b0,src/Game/Vehicles/Automobile.cpp,?TRIGGER_MOVEMENT_UP_SLOW@?IJ@??HydraulicControl@CAutomobile@@QAEXXZ@4MA,4,00
 8d31b4,src/Game/Vehicles/Automobile.cpp,?TRIGGER_MOVEMENT_UP@?IJ@??HydraulicControl@CAutomobile@@QAEXXZ@4MA,4,00
 8d31b8,src/Game/Vehicles/Automobile.cpp,?TRIGGER_MOVEMENT_DOWN@?IJ@??HydraulicControl@CAutomobile@@QAEXXZ@4MA,4,00
@@ -45,6 +46,7 @@ address,source,symbol,size,fill
 8d31c0,src/Game/Vehicles/Automobile.cpp,?TEST_FORKLIFT_VEL_MULT@?BK@??AddMovingCollisionSpeed@CAutomobile@@UAE?AVCVector@@AAV3@@Z@4MA,4,00
 8d31c4,src/Game/Vehicles/Automobile.cpp,?VEH_DAMAGE_TEMPACT_IMPLIM@?BH@??VehicleDamage@CAutomobile@@UAEXMGPAVCEntity@@PAVCVector@@1W4eWeaponType@@@Z@4MA,4,00
 8d31c8,src/Game/Vehicles/Automobile.cpp,?VEH_DAMAGE_TEMPACT_DOTLIM@?BH@??VehicleDamage@CAutomobile@@UAEXMGPAVCEntity@@PAVCVector@@1W4eWeaponType@@@Z@4MA,4,00
+8d31cc,src/Game/Vehicles/Automobile.cpp,?BONNET_DRAG_MULT@?1??ProcessSwingingDoor@CAutomobile@@QAEXHW4eDoors@@@Z@4MA,4,00
 8d31d0,src/Game/Vehicles/Automobile.cpp,?COMBINE_MIDDLE_WHEEL_POS@?DM@??UpdateWheelMatrix@CAutomobile@@QAEXHH@Z@4MA,4,00
 8d31d4,src/Game/Vehicles/Automobile.cpp,?COMBINE_MIDDLE_WHEEL_SIZE@?DM@??UpdateWheelMatrix@CAutomobile@@QAEXHH@Z@4MA,4,00
 8d31d8,src/Game/Vehicles/Automobile.cpp,?aBanditoSuspensionComponents@?NG@??PreRender@CAutomobile@@UAEXXZ@4PAIA,16,00
@@ -59,4 +61,4 @@ address,source,symbol,size,fill
 8d3210,src/Game/Vehicles/Automobile.cpp,?HYDRAULIC_Y_ROTATION_DAMPING@?BEL@??ProcessControl@CAutomobile@@UAEXXZ@4MA,4,00
 8d3214,src/Game/Vehicles/Automobile.cpp,?fDoSpeepSteerFrac@?PB@??ProcessControl@CAutomobile@@UAEXXZ@4MA,4,00
 c1c220,src/Game/Vehicles/Automobile.cpp,?matW2B@?1??RcbanditCheck1CarWheels@CAutomobile@@QBEGAAVCPtrList@@@Z@4VCMatrix@@A,72,00
-c1c268,src/Game/Vehicles/Automobile.cpp,?$S15@?1??RcbanditCheck1CarWheels@CAutomobile@@QBEGAAVCPtrList@@@Z@4IA,4,00
+c1c268,src/Game/Vehicles/Automobile.cpp,?$S17@?1??RcbanditCheck1CarWheels@CAutomobile@@QBEGAAVCPtrList@@@Z@4IA,4,00

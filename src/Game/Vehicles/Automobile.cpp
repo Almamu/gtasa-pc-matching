@@ -83,7 +83,25 @@ static const float GAME_AIR_RESISTANCE_MASS = 1000.0f;
 static const float BRAKE_TO_REVERSE_DURATION = 20.0f;
 static const float DAMAGED_DOOR_MAX_ANGLE = 0.15f;
 
+// The file's .data (8d3138-8d31b0), in the original's order: the scalars, Android's line order but for the tow truck's
+// rotation and wire length ahead of DEFAULT_COLLISION_EXTENDLIMIT, then the CVectors (PACKER_COL_PIVOT on), which cl
+// lays out after them wherever they're defined. Android's MOVE_UNDERWATER_*, nTestRotateAxis and DOZER_COL_PIVOT have
+// no reader on PC, but the original's .data has them.
+float CAR_BALANCE_MULT = 0.08f;
+uint16 TOWTRUCK_HOIST_DOWN_LIMIT = 20000;
+uint32 TOWTRUCK_HOIST_UP_LIMIT = 10000;
+float TOWTRUCK_ROT_ANGLE = 0.4f;
+float TOWTRUCK_WIRE_LENGTH = 1.0f;
 int16 DEFAULT_COLLISION_EXTENDLIMIT = 2500;
+float FRONT_DAMAGE_MAG_MIN_BONNET = 0.3f;
+float FRONT_DAMAGE_MAG_MIN_WSCREEN = 0.2f;
+float FRONT_DAMAGE_MAG_MIN_WING = 0.35f;
+float MOVE_UNDERWATER_CAR_COB = -0.3f;
+float MOVE_UNDERWATER_BUBBLE_MOVESPDSQR = 0.02f;
+int16 nTestRotateAxis = 1;
+float fBurstForceMult = 0.03f;
+uint32 TIGER_GUNFIRE_RATE = 60;
+float ROLL_ONTO_WHEELS_FORCE = 0.0025f;
 
 Bool8 CAutomobile::m_sAllTaxiLights;
 static RwTexture *pOldMatTexture;
@@ -1177,8 +1195,6 @@ bool8 CAutomobile::IsInAir()
     return true;
 }
 
-float fBurstForceMult = 0.03f;
-
 bool CAutomobile::BurstTyre(uint8 nWheelPieceType, bool bApplyForce)
 {
     if (GetModelIndex() == MODEL_RHINO)
@@ -1787,8 +1803,6 @@ void CAutomobile::NitrousControl(int8 nGiveBoosts)
         StopNitroEffect();
 }
 
-uint16 TOWTRUCK_HOIST_DOWN_LIMIT = 20000;
-uint32 TOWTRUCK_HOIST_UP_LIMIT = 10000;
 static const float CAR_TOWBAR_OFFSET_Y = -0.5f;
 static const float TOWTRUCK_OFFSET_Y = -1.05f;
 static const float TRACTOR_OFFSET_Y = -0.6f;
@@ -2123,6 +2137,8 @@ void CAutomobile::DoHoverSuspensionRatios()
 }
 
 CVector PACKER_COL_PIVOT(0.0f, 0.0f, 2.0f);
+// Android's, after PACKER_COL_PIVOT (8d3180): nothing on PC reads it
+CVector DOZER_COL_PIVOT(0.0f, 1.0f, -0.5f);
 static const float PACKER_COL_ANGLEMULT = -0.0001f;
 static const float DOZER_COL_ANGLEMULT = 0.0002f;
 static const float FORKLIFT_MOVE_MULT = 0.0006f;
@@ -2593,10 +2609,12 @@ void CAutomobile::DoBurstAndSoftGroundRatios()
     }
 }
 
-static float BONNET_DRAG_MULT = 0.05f;
-
 void CAutomobile::ProcessSwingingDoor(int32 index, eDoors DoorID)
 {
+    // this function's static: the original has it among the functions' statics (8d31cc, between VehicleDamage's and
+    // UpdateWheelMatrix's), not in the file's own .data
+    static float BONNET_DRAG_MULT = 0.05f;
+
     uint8 Status = Damage.GetDoorStatus(DoorID);
 
     if (m_aCarNodes[index] && (Status == DT_DOOR_SWINGING_FREE || Status == DT_DOOR_BASHED_AND_SWINGING_FREE ||
@@ -3201,10 +3219,6 @@ void CAutomobile::SetupSuspensionLines()
         }
     }
 }
-
-float FRONT_DAMAGE_MAG_MIN_BONNET = 0.3f;
-float FRONT_DAMAGE_MAG_MIN_WSCREEN = 0.2f;
-float FRONT_DAMAGE_MAG_MIN_WING = 0.35f;
 
 // PC's, inlined into VehicleDamage: no test of the strap3 script, and the damage halved once the game is all done
 // FAKEMATCH (#3053): a second body of Vehicle.cpp's inline (libGTASA's only one, Vehicle.cpp line 2034), so that
@@ -5380,7 +5394,6 @@ static const CVector vecTURRET_CENTRE(0.0f, -1.394f, 2.296f);
 static const CVector vecBARREL_END(0.0f, 2.95f, 2.97f);
 static const CVector vecTURBAR = vecBARREL_END - vecTURRET_CENTRE;
 CVector TIGER_GUN_POS(0.0f, 0.5f, 0.2f);
-uint32 TIGER_GUNFIRE_RATE = 60;
 static const float TANK_GUN_ELEVATION = 0.2617994f;
 static const float TANK_ROTATE_RATE = 0.015f;
 static const float TANK_ELEVATE_RATE = 0.005f;
@@ -5778,8 +5791,6 @@ void CAutomobile::UpdateWheelMatrix(int32 nWheelIndex, int32 nOptionFlags)
     matrix.UpdateRW();
 }
 
-float TOWTRUCK_ROT_ANGLE = 0.4f;
-float TOWTRUCK_WIRE_LENGTH = 1.0f;
 static const float CEMENT_TILT_ANGLE = -0.17453294f;
 static const float CEMENT_ROT_SPEED_MULT = 0.02f;
 
@@ -6736,8 +6747,6 @@ void CAutomobile::ProcessBuoyancy()
     }
 }
 
-float ROLL_ONTO_WHEELS_FORCE = 0.0025f;
-
 // FAKEMATCH (#1985): DotProduct without the parentheses round Vector.h's return, for the roll test below: with them
 // the rhino's wheel loop loads aWheelRatios[i] before m_fLineLength[i] in -aWheelRatios[i] * m_fLineLength[i], where
 // the original loads the member first (any one of the function's two dot products unbracketed gives it). The rest is
@@ -6919,7 +6928,6 @@ void CAutomobile::ProcessSuspension()
     }
 }
 
-float CAR_BALANCE_MULT = 0.08f;
 static const float CAR_INAIR_ROTF = 0.0007f;
 static const float MTRUCK_INAIR_ROTF = 0.0025f;
 static const float CAR_INAIR_ROTLIM = 0.02f;

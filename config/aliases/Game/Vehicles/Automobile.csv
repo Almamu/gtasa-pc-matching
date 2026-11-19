@@ -286,7 +286,7 @@ _RpClumpForAllAtomics,_Z20RpClumpForAllAtomicsP7RpClumpPFP8RpAtomicS2_PvES3_
 _RpMatFXMaterialSetEffects,_Z25RpMatFXMaterialSetEffectsP10RpMaterial20RpMatFXMaterialFlags
 _RwFrameForAllObjects,_Z20RwFrameForAllObjectsP7RwFramePFP8RwObjectS2_PvES3_
 _RwMatrixTranslate,_Z17RwMatrixTranslateP11RwMatrixTagPK5RwV3d15RwOpCombineType
-__local_src_Game_Vehicles_Automobile_?$S15@?1??RcbanditCheck1CarWheels@CAutomobile@@QBEGAAVCPtrList@@@Z@4IA,unk_c1c268
+__local_src_Game_Vehicles_Automobile_?$S17@?1??RcbanditCheck1CarWheels@CAutomobile@@QBEGAAVCPtrList@@@Z@4IA,unk_c1c268
 __local_src_Game_Vehicles_Automobile_?COMBINE_CHASSIS_ROLL_LIMIT@?MN@??PreRender@CAutomobile@@UAEXXZ@4MA,unk_8d31ec
 __local_src_Game_Vehicles_Automobile_?COMBINE_CHASSIS_ROLL_SPEED@?NC@??PreRender@CAutomobile@@UAEXXZ@4MA,unk_8d31e8
 __local_src_Game_Vehicles_Automobile_?COMBINE_MIDDLE_WHEEL_POS@?DM@??UpdateWheelMatrix@CAutomobile@@QAEXHH@Z@4MA,unk_8d31d0
@@ -310,7 +310,7 @@ __local_src_Game_Vehicles_Automobile_?fDoSpeepSteerFrac@?PB@??ProcessControl@CAu
 __local_src_Game_Vehicles_Automobile_?matW2B@?1??RcbanditCheck1CarWheels@CAutomobile@@QBEGAAVCPtrList@@@Z@4VCMatrix@@A,unk_c1c220
 __local_src_Game_Vehicles_Automobile__$Ed[?matW2B@?1??RcbanditCheck1CarWheels@CAutomobile@@QBEGAAVCPtrList@@@Z@4VCMatrix@@A],unknown_libname_204
 __local_src_Game_Vehicles_Automobile__BILLS_EXTENSION_LIMIT,unk_870fd0
-__local_src_Game_Vehicles_Automobile__BONNET_DRAG_MULT,unk_8d31cc
+__local_src_Game_Vehicles_Automobile_?BONNET_DRAG_MULT@?1??ProcessSwingingDoor@CAutomobile@@QAEXHW4eDoors@@@Z@4MA,unk_8d31cc
 __local_src_Game_Vehicles_Automobile__BRAKE_TO_REVERSE_DURATION,unk_870fd4
 __local_src_Game_Vehicles_Automobile__BURNOUT_STEER_MULT,unk_871024
 __local_src_Game_Vehicles_Automobile__CAR_DEBRIS_TOWARDCAM_MULT,unk_871020
