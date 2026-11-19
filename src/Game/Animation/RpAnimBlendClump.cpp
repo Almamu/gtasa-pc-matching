@@ -237,7 +237,7 @@ void RpAnimBlendClumpInit(RpClump *pClump)
 
 bool RpAnimBlendClumpIsInitialized(RpClump *pClump)
 {
-    return RPANIMBLENDCLUMPDATAPTR(pClump) && RPANIMBLENDCLUMPDATAPTR(pClump)->GetNumberOfFrames() != 0;
+    return RPANIMBLENDCLUMPDATAPTR(pClump) && RPANIMBLENDCLUMPDATAPTR(pClump)->GetNumberOfBones() != 0;
 }
 
 CAnimBlendAssociation *RpAnimBlendClumpAddAssociation(RpClump *pClump, CAnimBlendAssociation *pAssociation,
