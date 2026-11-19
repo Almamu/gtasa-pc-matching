@@ -22,16 +22,6 @@
 // conversion at one column, a macro's
 #define DEGTORAD(x) ((x) * PI / 180.0f)
 
-// the bike animations' AnimationIds (libGTASA's DWARF, AnimManagerData.h:204), as Bike.cpp declares them
-static const AnimationId ANIM_BIKE_LEANB = static_cast<AnimationId>(198);
-static const AnimationId ANIM_BIKE_LEANF = static_cast<AnimationId>(199);
-static const AnimationId ANIM_BIKE_DRIVEBY_LHS = static_cast<AnimationId>(202);
-static const AnimationId ANIM_BIKE_DRIVEBY_RHS = static_cast<AnimationId>(203);
-static const AnimationId ANIM_BIKE_DRIVEBY_FORWARD = static_cast<AnimationId>(204);
-// two more (same DWARF enum) as defines, which add no symbol
-#define ANIM_BIKE_LEFT 196
-#define ANIM_BIKE_RIGHT 197
-
 CBmx::CBmx(int nModelIndex, UInt8 CreatedBy)
     : CBike(nModelIndex, CreatedBy)
 {

@@ -59,16 +59,6 @@
 // Android's DEGTORAD: libGTASA has each conversion's operations at one column (Bike.cpp:180, 4232, 4706)
 #define DEGTORAD(x) ((x) * PI / 180.0f)
 
-static const AnimationId ANIM_BIKE_READY = static_cast<AnimationId>(195);
-static const AnimationId ANIM_BIKE_LEFT = static_cast<AnimationId>(196);
-static const AnimationId ANIM_BIKE_RIGHT = static_cast<AnimationId>(197);
-static const AnimationId ANIM_BIKE_LEANB = static_cast<AnimationId>(198);
-static const AnimationId ANIM_BIKE_LEANF = static_cast<AnimationId>(199);
-static const AnimationId ANIM_BIKE_WALKBACK = static_cast<AnimationId>(200);
-static const AnimationId ANIM_BIKE_DRIVEBY_LHS = static_cast<AnimationId>(202);
-static const AnimationId ANIM_BIKE_DRIVEBY_RHS = static_cast<AnimationId>(203);
-static const AnimationId ANIM_BIKE_DRIVEBY_FORWARD = static_cast<AnimationId>(204);
-
 
 // Android's tweak constants, in .rdata here in Android's order (from 871288), with this binary's values
 static const float BRAKE_TO_REVERSE_DURATION = 20.0f;
