@@ -1954,7 +1954,7 @@ void CTheScripts::Init()
         IntroRectangles[Counter].ScriptRectRotation = 0.0f;
         IntroRectangles[Counter].ScriptRectColour = CRGBA(255, 255, 255, 255);
         IntroRectangles[Counter].pTitle[0] = 0;
-        IntroRectangles[Counter].nSwirl = 3;
+        IntroRectangles[Counter].nSwirl = SWIRLS_BOTH;
     }
 
     NumberOfIntroRectanglesThisFrame = 0;

@@ -90,13 +90,12 @@ int32 CPed::nFarBlockedLosWaitTime = 3000;
 uint16 CPed::m_sGunFlashBlendStart = 10000;
 uint16 CPed::m_sGunFlashBlendOutRate = 10;
 
-// PC's own tweak values, after m_sGunFlashBlendOutRate in this file's .data (Android has the literals)
-// real name unknown: named from its use in CPed::PreRenderAfterTest (was unk_8d1378)
-static float fWindScaleNeck = 0.2f;
-// real name unknown: named from its use in CPed::PreRenderAfterTest (was unk_8d137c)
-static float fWindScaleClavicles = 0.1f;
-// real name unknown: named from its use in CPed::PreRenderAfterTest (was unk_8d1380)
-static float fWindScaleUpperArms = 0.2f;
+// PC's own tweak values, after m_sGunFlashBlendOutRate in this file's .data (Android has the literals). The names are
+// libGTASA's DWARF globals of Ped.cpp:7069-7071, declared just ahead of CPed::PreRenderAfterTest, in the order it
+// scales the bones: the neck, the body (clavicles and spine), the upper arms
+static float fBikeNeckWobble = 0.2f;
+static float fBikeBodyWobble = 0.1f;
+static float fBikeUpperArmWobble = 0.2f;
 
 float fTempBikeY = 0.7f;
 float fTempBikeZ = 0.65f;
@@ -4493,17 +4492,17 @@ void CPed::PreRenderAfterTest()
             fForwardSpeed = CMaths::Abs(fWindMod - 1.0f);
 
         RwV3d vecScale;
-        vecScale.x = CGeneral::GetRandomNumberInRange(1.0f - fForwardSpeed * fWindScaleNeck, 1.0f + fForwardSpeed * fWindScaleNeck);
-        vecScale.y = CGeneral::GetRandomNumberInRange(1.0f - fForwardSpeed * fWindScaleNeck, 1.0f + fForwardSpeed * fWindScaleNeck);
-        vecScale.z = CGeneral::GetRandomNumberInRange(1.0f - fForwardSpeed * fWindScaleNeck, 1.0f + fForwardSpeed * fWindScaleNeck);
+        vecScale.x = CGeneral::GetRandomNumberInRange(1.0f - fForwardSpeed * fBikeNeckWobble, 1.0f + fForwardSpeed * fBikeNeckWobble);
+        vecScale.y = CGeneral::GetRandomNumberInRange(1.0f - fForwardSpeed * fBikeNeckWobble, 1.0f + fForwardSpeed * fBikeNeckWobble);
+        vecScale.z = CGeneral::GetRandomNumberInRange(1.0f - fForwardSpeed * fBikeNeckWobble, 1.0f + fForwardSpeed * fBikeNeckWobble);
 
         nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_NECK);
         pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
         RwMatrixScale(pMatrix, &vecScale, rwCOMBINEPRECONCAT);
 
-        vecScale.x = CGeneral::GetRandomNumberInRange(1.0f - fForwardSpeed * fWindScaleClavicles, 1.0f + fForwardSpeed * fWindScaleClavicles);
-        vecScale.y = CGeneral::GetRandomNumberInRange(1.0f - fForwardSpeed * fWindScaleClavicles, 1.0f + fForwardSpeed * fWindScaleClavicles);
-        vecScale.z = CGeneral::GetRandomNumberInRange(1.0f - fForwardSpeed * fWindScaleClavicles, 1.0f + fForwardSpeed * fWindScaleClavicles);
+        vecScale.x = CGeneral::GetRandomNumberInRange(1.0f - fForwardSpeed * fBikeBodyWobble, 1.0f + fForwardSpeed * fBikeBodyWobble);
+        vecScale.y = CGeneral::GetRandomNumberInRange(1.0f - fForwardSpeed * fBikeBodyWobble, 1.0f + fForwardSpeed * fBikeBodyWobble);
+        vecScale.z = CGeneral::GetRandomNumberInRange(1.0f - fForwardSpeed * fBikeBodyWobble, 1.0f + fForwardSpeed * fBikeBodyWobble);
         nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_L_CLAVICLE);
         pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
         RwMatrixScale(pMatrix, &vecScale, rwCOMBINEPRECONCAT);
@@ -4519,9 +4518,9 @@ void CPed::PreRenderAfterTest()
             RwMatrixScale(pMatrix, &vecScale, rwCOMBINEPRECONCAT);
         }
 
-        vecScale.x = CGeneral::GetRandomNumberInRange(1.0f - fForwardSpeed * fWindScaleUpperArms, 1.0f + fForwardSpeed * fWindScaleUpperArms);
-        vecScale.y = CGeneral::GetRandomNumberInRange(1.0f - fForwardSpeed * fWindScaleUpperArms, 1.0f + fForwardSpeed * fWindScaleUpperArms);
-        vecScale.z = CGeneral::GetRandomNumberInRange(1.0f - fForwardSpeed * fWindScaleUpperArms, 1.0f + fForwardSpeed * fWindScaleUpperArms);
+        vecScale.x = CGeneral::GetRandomNumberInRange(1.0f - fForwardSpeed * fBikeUpperArmWobble, 1.0f + fForwardSpeed * fBikeUpperArmWobble);
+        vecScale.y = CGeneral::GetRandomNumberInRange(1.0f - fForwardSpeed * fBikeUpperArmWobble, 1.0f + fForwardSpeed * fBikeUpperArmWobble);
+        vecScale.z = CGeneral::GetRandomNumberInRange(1.0f - fForwardSpeed * fBikeUpperArmWobble, 1.0f + fForwardSpeed * fBikeUpperArmWobble);
         nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_L_UPPERARM);
         pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
         RwMatrixScale(pMatrix, &vecScale, rwCOMBINEPRECONCAT);

@@ -768,6 +768,13 @@ bool CCollision::Test2DLineAgainst2DLine(float Start1X, float Start1Y, float Del
     return true;
 }
 
+// libGTASA's DWARF const variables (Collision.cpp:2759-2760), in that order: the file's last two named constants
+// (858c0c, 858c10, after the headers' three), so both are defined ahead of their first use here.
+// DISK_MOVEMENT_HIT: ProcessColModels takes a disk's line hit when its ratio moved by more than this share of the radius
+static const float DISK_MOVEMENT_HIT = 0.35f;
+// DISK_NORM_DOTPROD_LIM: a disk hits as a wheel only where the normal is this far off its axis
+static const float DISK_NORM_DOTPROD_LIM = 0.77f;
+
 bool ProcessDiscCollision(CColPoint &tempTriCol, const CMatrix &matBA, const CColDisk &disk, CColPoint &colPoint,
                           bool &lineCollision, float &lineRatio, CColPoint &lineColPoint)
 {
@@ -778,7 +785,7 @@ bool ProcessDiscCollision(CColPoint &tempTriCol, const CMatrix &matBA, const CCo
     vecTempColPt = matBA * tempTriCol.GetPosition();
     vecTempColNorm = Multiply3x3(matBA, tempTriCol.GetNormal());
 
-    if (CMaths::Abs(DotProduct(vecTempColNorm, disk.m_vecThickness)) < 0.77f &&
+    if (CMaths::Abs(DotProduct(vecTempColNorm, disk.m_vecThickness)) < DISK_NORM_DOTPROD_LIM &&
         CMaths::Abs(DotProduct(disk.m_vecThickness, vecTempColPt - disk.m_vecCentre)) < disk.m_fThickness)
     {
         // the radius squared as a product (Android's CMaths::Sqr there): Sqr's argument temporaries are assigned ahead of
@@ -2380,7 +2387,6 @@ bool CCollision::ProcessVerticalLine(const CColLine &Line, const CMatrix &mat, C
 // ProcessColModels has no float arithmetic of its own there. Whole-right-hand-side brackets on the two Sqrt lines
 // give P 3359 (3 mod 4) but leave X on 3 mod 4 with T 3832, so the disk loops' [base + index] stay (4 bytes); two
 // of them open an early pool (X +32). So no backed bracket gives these conditions; both tags stay.
-static const float WHEEL_LIFT_LIMIT = 0.35f;
 
 int32 CCollision::ProcessColModels(const CMatrix &matA, CColModel &colModelA, const CMatrix &matB, CColModel &colModelB,
                                    CColPoint *aColPoints, CColPoint *aLineColPoints, float *aLineRatios,
@@ -2704,7 +2710,7 @@ int32 CCollision::ProcessColModels(const CMatrix &matA, CColModel &colModelA, co
                             if (fWheelOffsetCalc >= aLineRatios[i])
                             {
                                 if (fWheelOffsetCalc - aLineRatios[i] >
-                                    pColDataA->m_pDiskArray[i].m_fRadius * WHEEL_LIFT_LIMIT)
+                                    pColDataA->m_pDiskArray[i].m_fRadius * DISK_MOVEMENT_HIT)
                                 {
                                     fCollisionDistSqr = fDistanceSqr;
                                     bCollided = true;

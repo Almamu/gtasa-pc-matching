@@ -725,7 +725,7 @@ unk_858c00,__placed_d858c00,0
 unk_858c04,__placed_d858c00,4
 unk_858c08,__placed_d858c00,8
 unk_858c0c,__placed_d858c00,12
-unk_858c10,__placed_d858c10,0
+unk_858c10,__placed_d858c00,16
 unk_858c18,__placed_d858c18,0
 _eh_frames_4181b0,__placed_d88e2c8,0
 _eh_funcinfo_4181b0,__placed_d88e2c8,8
