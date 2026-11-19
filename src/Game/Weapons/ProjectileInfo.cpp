@@ -446,7 +446,7 @@ void CProjectileInfo::RemoveProjectile(CProjectileInfo *pProjInfo, CProjectile *
 
 // Updates every active projectile: the elasticity damping, the teargas, the rockets' smoke trail, the timeout and each
 // type's own movement and collision tests (an if chain where Android has a switch; PC's heat seeker is a projectile
-// type of its own with flare decoys). Matched with three invented parts (FAKEMATCH #2820):
+// type of its own with flare decoys). Matched with two invented parts (FAKEMATCH #2820):
 // - the active test is Android's `pProjInfo->m_bProjectileActive`, which gives the loop top's i * 9 scaled by 4 in
 //   both addresses, but pProjInfo only gets its home slot at [esp+30h] (stored before the je, reloaded in the heat
 //   seeker's part) when the water test's FX removal also goes through pProjInfo, not Android's gaProjectileInfo[i];
@@ -456,13 +456,14 @@ void CProjectileInfo::RemoveProjectile(CProjectileInfo *pProjInfo, CProjectile *
 //   operand matches; only the sum's arithmetic and the float values count (2026-11-17: Android's full form matches
 //   with 7 to 15 or 24 dead `int` probes ahead of it, the tagged form with 0, 19 or 28 to 31; const, chained, `+=` and
 //   one-line spellings are all 7 off);
-// - the teargas arm's body is in an `if (1)`: one more halving of the inline weight (56 -> 76 against 74), so
-//   CGeneral::GetRandomNumberInRange(0, 100) is called as in the original (tg738). Not given by an `&&` of the two
-//   tests, the time test in parentheses, a one-case switch, the random number in a local, an `if` in place of the
-//   loop's `continue` or round the replay test (all 10 off), nor by constant-first compares at any of the function's
-//   sites, which also leave the FX removal's 196 (2026-11-17).
-// The rest is backed: the super missiles' `Accel = A;` ahead of D's Pow call copies the static through edx as the
-// original does (wl10), the molotov's `!(... < 2.0f)` test, and bSuperMissiles set by an `if`.
+// The rest is backed. The teargas arm's body is in an `if (1)`: one more halving of the inline weight (56 -> 76 against
+// 74), so CGeneral::GetRandomNumberInRange(0, 100) is called as in the original (tg738). libGTASA's rows put that body
+// a tab deeper than Android's text with no code for the extra level (rr3, 2026-11-19); a bare block there makes the
+// function 3 bytes longer. Not given by an `&&` of the two tests, the time test in parentheses, a one-case switch, the
+// random number in a local, an `if` in place of the loop's `continue` or round the replay test (all 10 off), nor by
+// constant-first compares at any of the function's sites, which also leave the FX removal's 196 (2026-11-17). Also the
+// super missiles' `Accel = A;` ahead of D's Pow call copies the static through edx as the original does (wl10), the
+// molotov's `!(... < 2.0f)` test, and bSuperMissiles set by an `if`.
 void CProjectileInfo::Update()
 {
     if (CReplay::Mode == REPLAY_MODE_PLAYBACK)
@@ -496,7 +497,11 @@ void CProjectileInfo::Update()
 
             if (pProjInfo->m_eProjectileType == WEAPONTYPE_TEARGAS)
             {
-                if (1) // FAKEMATCH (#2820): one more inline-weight halving, so GetRandomNumberInRange is called
+                // a test with no code, one level deeper: libGTASA's 847:10, 849:11 and 850:8 are each a tab deeper than
+                // Android's text, with no row between the type test (839) and 847 (DWARF fx/fy/fz at 843-845). cl needs
+                // a test there (a bare block makes the function 3 bytes longer): one more inline-weight halving, so
+                // GetRandomNumberInRange is called (rr3, #2820)
+                if (1)
                 {
                     float fx, fy, fz;
 

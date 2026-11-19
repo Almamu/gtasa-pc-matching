@@ -39,18 +39,12 @@ GxtChar *CZone::GetTranslatedName()
     return TheText.Get((char *)&TextLabel);
 }
 
-// CZoneInfo's RadarMode: the DWARF's anonymous enum (zones.h:40). Here, not in zones.h, as ZonePopulationRace's below;
-// Radar.cpp has the same copy
-enum
-{
-    RADARMODE_OFF,
-    RADARMODE_ON,
-    RADARMODE_FLASHING,
-};
-
 // CZoneInfo's ZonePopulationRace: which races' peds the zone gets, one bit each: the DWARF's anonymous enum (zones.h:56).
-// Here, not in zones.h: moved there with streaming.cpp's POPRACE_B/W defines removed, it changes 2400 bytes, from
-// carctrl.cpp's sub_42f3c0 on (tried 2026-11-19, #3105)
+// Here, not in zones.h: moved there with streaming.cpp's POPRACE_B/W defines removed, its 17 symbols move
+// Init_overlay.cpp's count-fragile cHandlingDataMgr::LoadHandlingData (5bd830, 4 bytes at +1f1), with RadarMode's 4
+// there too; it would need 6 to 46 more in the headers Init_overlay.cpp reads, and the pending moves that reach it
+// (AE_SOUND_*, eFiringTasks) move Camera.cpp (m65, 2026-11-19, on 6557b10d2; #3105,
+// docs/symptoms/2026-11-19-1136-count-fragile-functions-follow-a-units-total-new-symbols-mod-64.md)
 enum
 {
     POPRACE_NONE,

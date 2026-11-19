@@ -104,9 +104,7 @@ void CTheScripts::RemoveFromWaitingForScriptBrainArray(CEntity *pEntity, Int16 S
             if (EntitiesWaitingForScriptBrain[loop].ScriptBrainIndex == ScriptBrainIndex)
             {
                 // PC tests and calls through the entry, where Android uses pEntity
-                if (EntitiesWaitingForScriptBrain[loop].pEntity)
-                    EntitiesWaitingForScriptBrain[loop].pEntity->CleanUpOldReference(
-                        &EntitiesWaitingForScriptBrain[loop].pEntity);
+                CLEAR_REFERENCE(EntitiesWaitingForScriptBrain[loop].pEntity);
                 EntitiesWaitingForScriptBrain[loop].pEntity = NULL;
                 EntitiesWaitingForScriptBrain[loop].ScriptBrainIndex = -1;
             }
