@@ -423,7 +423,7 @@ CTask *CTaskComplexEnterCar::CreateSubTask(const int iSubTaskType, CPed *pPed)
         else
             pSubTask = new CTaskComplexFallAndGetUp(ANIM_STD_HIGHIMPACT_LEFT, ANIM_STD_PED, 2000);
 
-        if (FindPlayerPed(-1) == pPed)
+        if (FindPlayerPed() == pPed)
             CWorld::Players[CWorld::PlayerInFocus].SetLastTargetVehicle(m_pTargetVehicle);
 
         if (pPed && !pPed->m_nPedFlags.bInVehicle)
@@ -899,7 +899,7 @@ CTask *CTaskComplexEnterCar::CreateNextSubTask(CPed *pPed)
             pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_CAR_SET_PED_IN_AS_DRIVER, pPed);
             break;
         case CTaskTypes::TASK_COMPLEX_FALL_AND_GET_UP:
-            if (FindPlayerPed(-1) == pPed)
+            if (FindPlayerPed() == pPed)
                 CWorld::Players[CWorld::PlayerInFocus].SetLastTargetVehicle(NULL);
             if (m_bCarryOnAfterFallingOff)
             {
@@ -3016,8 +3016,8 @@ bool CTaskSimpleCarDrive::ProcessPed(CPed *pPed)
     CPedGroup *pPedGroup = CPedGroups::GetPedsGroup(pPed);
     if (CTheScripts::UpsideDownCars.IsCarUpsideDown(m_pTargetVehicle))
     {
-        if (pPed != FindPlayerPed(-1) && FindPlayerPed(-1)->m_nPedFlags.bInVehicle &&
-            FindPlayerPed(-1)->m_pMyVehicle == m_pTargetVehicle)
+        if (pPed != FindPlayerPed() && FindPlayerPed()->m_nPedFlags.bInVehicle &&
+            FindPlayerPed()->m_pMyVehicle == m_pTargetVehicle)
             pPed->Say(CONTEXT_GLOBAL_CAR_FLIPPED, 0, 1.0f, false, false, false);
 
         if (!pPedGroup || pPedGroup->GetGroupMembership()->IsLeader(pPed))

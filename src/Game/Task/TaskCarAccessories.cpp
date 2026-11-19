@@ -543,7 +543,7 @@ CTaskSimpleCarOpenDoorFromOutside::~CTaskSimpleCarOpenDoorFromOutside()
     if (m_bHasSetCanPlayerExitCarFlag)
     {
         m_bHasSetCanPlayerExitCarFlag = false;
-        FindPlayerPed(-1)->m_nPedFlags.bCanExitCar = true;
+        FindPlayerPed()->m_nPedFlags.bCanExitCar = true;
     }
 }
 
@@ -563,7 +563,7 @@ bool CTaskSimpleCarOpenDoorFromOutside::MakeAbortable(CPed *pPed, const int iPri
         if (m_bHasSetCanPlayerExitCarFlag)
         {
             m_bHasSetCanPlayerExitCarFlag = false;
-            FindPlayerPed(-1)->m_nPedFlags.bCanExitCar = true;
+            FindPlayerPed()->m_nPedFlags.bCanExitCar = true;
         }
         return true;
     }
@@ -1514,7 +1514,7 @@ bool CTaskSimpleCarSetPedInAsPassenger::ProcessPed(CPed *pPed)
     if (pPed->IsPlayer() && !m_pTargetVehicle->m_nVehicleFlags.bHasBeenOwnedByPlayer)
     {
         m_pTargetVehicle->m_nVehicleFlags.bHasBeenOwnedByPlayer = true;
-        CCrime::ReportCrime(CRIME_STEAL_CAR, m_pTargetVehicle, FindPlayerPed(-1));
+        CCrime::ReportCrime(CRIME_STEAL_CAR, m_pTargetVehicle, FindPlayerPed());
     }
     int32 iSeat;
     if (m_pTargetVehicle->m_nVehicleFlags.bIsBus)
@@ -1633,7 +1633,7 @@ bool CTaskSimpleCarSetPedInAsDriver::ProcessPed(CPed *pPed)
     if (pPed->IsPlayer() && !m_pTargetVehicle->m_nVehicleFlags.bHasBeenOwnedByPlayer)
     {
         m_pTargetVehicle->m_nVehicleFlags.bHasBeenOwnedByPlayer = true;
-        CCrime::ReportCrime(CRIME_STEAL_CAR, m_pTargetVehicle, FindPlayerPed(-1));
+        CCrime::ReportCrime(CRIME_STEAL_CAR, m_pTargetVehicle, FindPlayerPed());
     }
     pPed->UpdateStatEnteringVehicle();
     pPed->SetMoveState(PEDMOVE_NONE);

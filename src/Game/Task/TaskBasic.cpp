@@ -510,7 +510,7 @@ bool CTaskSimpleDrown::ProcessPed(CPed *pPed)
     {
         pPed->SetPedState(PED_DIE);
         pPed->m_nPedFlags.bIsInTheAir = false;
-        if (pPed == FindPlayerPed(-1))
+        if (pPed == FindPlayerPed())
             CStats::IncrementStat(TIMES_DROWNED, 1.0f);
         m_bFirstTime = false;
     }
@@ -529,9 +529,9 @@ bool CTaskSimpleDrownInCar::ProcessPed(CPed *pPed)
 {
     pPed->SetPedState(PED_DIE);
     pPed->m_nPedFlags.bIsInTheAir = false;
-    if (pPed == FindPlayerPed(-1))
+    if (pPed == FindPlayerPed())
         CStats::IncrementStat(TIMES_DROWNED, 1.0f);
-    if (pPed == FindPlayerPed(-1))
+    if (pPed == FindPlayerPed())
         pPed->m_pMyVehicle->SetStatus(STATUS_PLAYER_DISABLED);
     CEventDeath event(true);
     pPed->GetPedIntelligence()->AddEvent(event, false);
@@ -845,7 +845,7 @@ void CTaskSimpleTired::StartAnim(CPed *pPed)
     pPed->SetMoveState(PEDMOVE_STILL);
     pPed->SetMoveAnim();
     m_timer.Set(CTimer::GetTimeInMilliseconds(), m_iDuration);
-    if (pPed == FindPlayerPed(-1) && CClothes::GetDefaultPlayerMotionGroup() == ANIM_PLAYER_FAT_PED)
+    if (pPed == FindPlayerPed() && CClothes::GetDefaultPlayerMotionGroup() == ANIM_PLAYER_FAT_PED)
         m_pAnim = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_PLAYER_FAT_TIRED_PED,
                                                ANIM_STD_IDLE_TIRED, 4.0f);
     else
@@ -1639,8 +1639,8 @@ CTask *CTaskComplexUseEffect::CreateFirstSubTask(CPed *pPed)
 
 CTask *CTaskComplexUseEffect::ControlSubTask(CPed *pPed)
 {
-    if (pPed->GetPedType() == PEDTYPE_COP && FindPlayerWanted(-1)->GetWantedLevel() &&
-        FindPlayerWanted(-1)->CanCopJoinPursuit((CCopPed *)pPed) &&
+    if (pPed->GetPedType() == PEDTYPE_COP && FindPlayerWanted()->GetWantedLevel() &&
+        FindPlayerWanted()->CanCopJoinPursuit((CCopPed *)pPed) &&
         m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
     {
         GetPedAttractorManager()->DeRegisterPed(pPed, m_pAttractor);
@@ -1780,7 +1780,7 @@ CTask *CTaskComplexWaitForBus::CreateNextSubTask(CPed *pPed)
         // on the bus: the ped rides off with it, paying the player if the player is on board
         pPed->m_nPedFlags.bDontDragMeOutCar = true;
         pPed->m_nFlags.bRemoveFromWorld = true;
-        CPlayerPed *pPlayerPed = FindPlayerPed(-1);
+        CPlayerPed *pPlayerPed = FindPlayerPed();
         if (pPlayerPed && m_pBus->IsPassenger(pPlayerPed) || m_pBus->IsDriver(pPlayerPed))
             pPlayerPed->CollectBusFare();
         // Android only breaks. The original returns this case's NULL with its own `xor eax, eax` (shared with the
@@ -3540,7 +3540,7 @@ CTask *CTaskComplexOnFire::CreateSubTask(const int iSubTaskType) const
     switch (iSubTaskType)
     {
     case CTaskTypes::TASK_COMPLEX_SMART_FLEE_ENTITY:
-        pSubTask = new CTaskComplexSmartFleeEntity(FindPlayerPed(-1), false, ms_fSafeDistance, ms_iMaxFleeTime,
+        pSubTask = new CTaskComplexSmartFleeEntity(FindPlayerPed(), false, ms_fSafeDistance, ms_iMaxFleeTime,
                                                    CTaskComplexSmartFleeEntity::ms_iEntityPosCheckPeriod,
                                                    CTaskComplexSmartFleeEntity::ms_fEntityPosChangeThreshold);
         break;

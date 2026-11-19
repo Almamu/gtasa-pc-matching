@@ -415,7 +415,7 @@ CTask *CTaskComplexSeekEntity<T>::ControlSubTask(CPed *pPed)
     }
 
     if (m_pEntity && m_pEntity->GetIsTypePed() && ((CPed *)m_pEntity)->IsPlayer() &&
-        CPedGroups::ms_groups[FindPlayerPed(-1)->GetPlayerData()->m_PlayerGroup].GetGroupMembership()->IsMember(pPed) &&
+        CPedGroups::ms_groups[FindPlayerPed()->GetPlayerData()->m_PlayerGroup].GetGroupMembership()->IsMember(pPed) &&
         (pPed->GetMoveState() == PEDMOVE_JOG || pPed->GetMoveState() == PEDMOVE_RUN ||
          pPed->GetMoveState() == PEDMOVE_SPRINT) &&
         ((CTimer::m_FrameCounter + pPed->RandomSeed) & 0x3FFF) == 0)
@@ -671,7 +671,7 @@ CTask *CTaskComplexGangLeader::ControlSubTask(CPed *pPed)
                 if (pAnimDrink || pAnimSmoke || pAnimDrinkF || pAnimSmokeF)
                 {
                     if (g_ikChainMan.IsLooking(pPed))
-                        g_ikChainMan.AbortLookAt(pPed, 250);
+                        g_ikChainMan.AbortLookAt(pPed);
                     pPed->m_nPedFlags.bDontAcceptIKLookAts = true;
                 }
                 if (pAnimSmoke || pAnimSmokeF)
@@ -784,7 +784,7 @@ void CTaskComplexGangLeader::ScanForStuff(CPed *pPed)
                         continue;
                     if (pOtherPed->m_nPedFlags.bInVehicle)
                         continue;
-                    if (CPedGroups::ms_groups[FindPlayerPed(-1)->GetPlayerData()->m_PlayerGroup]
+                    if (CPedGroups::ms_groups[FindPlayerPed()->GetPlayerData()->m_PlayerGroup]
                             .GetGroupMembership()
                             ->IsMember(pOtherPed))
                         continue;
@@ -1340,7 +1340,7 @@ CTask *CTaskComplexGangFollower::ControlSubTask(CPed *pPed)
                 if (pAnimDrink || pAnimSmoke || pAnimDrinkF || pAnimSmokeF)
                 {
                     if (g_ikChainMan.IsLooking(pPed))
-                        g_ikChainMan.AbortLookAt(pPed, 250);
+                        g_ikChainMan.AbortLookAt(pPed);
                     pPed->m_nPedFlags.bDontAcceptIKLookAts = true;
                 }
                 if (pAnimSmoke || pAnimSmokeF)
@@ -3149,7 +3149,7 @@ CTask *CTaskComplexGangJoinRespond::CreateFirstSubTask(CPed *pPed)
 CTask *CTaskComplexGangJoinRespond::ControlSubTask(CPed *pPed)
 {
     CVector vDir;
-    vDir.FromSubtract(FindPlayerPed(-1)->GetPosition(), pPed->GetPosition());
+    vDir.FromSubtract(FindPlayerPed()->GetPosition(), pPed->GetPosition());
     vDir.z = 0.0f;
     vDir.Normalise();
     float fDesiredHeading = CGeneral::GetRadianAngleBetweenPoints(vDir.x, vDir.y, 0.0f, 0.0f);
@@ -3226,7 +3226,7 @@ CTaskComplexProstituteSolicit::CTaskComplexProstituteSolicit(CPed *pPunterPed)
 
 CTaskComplexProstituteSolicit::~CTaskComplexProstituteSolicit()
 {
-    CPlayerPed *pPlayerPed = FindPlayerPed(-1);
+    CPlayerPed *pPlayerPed = FindPlayerPed();
 
     if (pPlayerPed)
     {
@@ -3255,7 +3255,7 @@ bool CTaskComplexProstituteSolicit::MakeAbortable(CPed *pPed, const int iPriorit
 
 bool CTaskComplexProstituteSolicit::IsTaskValid(CPed *pProzzyPed, CPed *pPunterPed)
 {
-    CPlayerPed *pPlayerPed = FindPlayerPed(-1);
+    CPlayerPed *pPlayerPed = FindPlayerPed();
     if (pPlayerPed != pPunterPed || !pPunterPed)
         return false;
 
@@ -3302,7 +3302,7 @@ bool CTaskComplexProstituteSolicit::IsTaskValid(CPed *pProzzyPed, CPed *pPunterP
 
 void CTaskComplexProstituteSolicit::GetRidOfPlayerProstitute()
 {
-    CPlayerPed *pPlayerPed = FindPlayerPed(-1);
+    CPlayerPed *pPlayerPed = FindPlayerPed();
     CPed *pProzzyPed = pPlayerPed->GetPlayerData()->m_pCurrentProstitutePed;
     if (pProzzyPed)
     {
@@ -3324,7 +3324,7 @@ CTask *CTaskComplexProstituteSolicit::CreateFirstSubTask(CPed *pPed)
     m_InitialVehiclePos = m_pPunterPed->m_pMyVehicle->GetPosition();
     m_pPunterPed->GetPlayerData()->m_pCurrentProstitutePed = pPed;
     {
-        CPlayerPed *pPlayerPed = FindPlayerPed(-1);
+        CPlayerPed *pPlayerPed = FindPlayerPed();
         CPlayerPedData *pPlayerData = pPlayerPed->GetPlayerData();
         pPlayerData->m_pCurrentProstitutePed->RegisterReference((CEntity **)&pPlayerData->m_pCurrentProstitutePed);
     }
@@ -3416,7 +3416,7 @@ CTask *CTaskComplexProstituteSolicit::CreateNextSubTask(CPed *pPed)
         if (m_bAgreedToSex)
         {
             if (!CCheat::IsCheatActive(PIMP_CHEAT) &&
-                FindPlayerPed(-1)->GetPlayerInfoForThisPlayerPed()->Score < 20)
+                FindPlayerPed()->GetPlayerInfoForThisPlayerPed()->Score < 20)
             {
                 CMessages::ClearMessages(false);
                 {
@@ -3537,7 +3537,7 @@ CTask *CTaskComplexProstituteSolicit::ControlSubTask(CPed *pPed)
             m_bWaitAfterEnteringCar = false;
         }
 
-        CWanted *pWanted = FindPlayerWanted(-1);
+        CWanted *pWanted = FindPlayerWanted();
 
         if (iTimeInMs > m_iNextTimeToScanForPeds)
         {
@@ -3615,7 +3615,7 @@ CTask *CTaskComplexProstituteSolicit::ControlSubTask(CPed *pPed)
 
             if (m_bCopNearby && pWanted && pWanted->GetWantedLevel() < 1)
             {
-                FindPlayerWanted(-1)->SetWantedLevel(1);
+                FindPlayerWanted()->SetWantedLevel(1);
                 bInterrupted = true;
             }
 

@@ -458,7 +458,7 @@ void CPlane::ProcessControlInputs(uint8 CtrlNum)
         SetIsHandbrakeOn(true);
         SetGasPedal(0.0f);
 
-        FindPlayerPed(-1)->KeepAreaAroundPlayerClear();
+        FindPlayerPed()->KeepAreaAroundPlayerClear();
 
         float Speed = m_vecMoveSpeed.Magnitude();
         if (Speed > 0.28f)
@@ -760,7 +760,7 @@ void CPlane::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDamageEn
         return;
 
     if (GetStatus() != STATUS_PLAYER && m_nPhysicalFlags.bOnlyDamagedByPlayer &&
-        GetDamageEntity() != FindPlayerPed(-1) && GetDamageEntity() != FindPlayerVehicle(-1, false))
+        GetDamageEntity() != FindPlayerPed() && GetDamageEntity() != FindPlayerVehicle())
         return;
 
     if (fImpulse == 0.0f)
@@ -804,7 +804,7 @@ void CPlane::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDamageEn
     float fOldHealth = m_nHealth;
     float fHealthImpulse = fImpulse * pHandling->fCollisionDamageMultiplier;
 
-    if (this == FindPlayerVehicle(-1, false))
+    if (this == FindPlayerVehicle())
     {
         if (!m_nVehicleFlags.bTakeLessDamage)
             m_nHealth -= fHealthImpulse / 2.0f;
@@ -813,7 +813,7 @@ void CPlane::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDamageEn
     }
     else if (!m_nVehicleFlags.bTakeLessDamage)
     {
-        if (GetDamageEntity() && GetDamageEntity() == FindPlayerVehicle(-1, false))
+        if (GetDamageEntity() && GetDamageEntity() == FindPlayerVehicle())
             m_nHealth -= fHealthImpulse / 1.5f;
         else
             m_nHealth -= fHealthImpulse / 4.0f;
@@ -1623,12 +1623,12 @@ void CPlane::FindPlaneCreationCoors(CVector *pCoors, CVector *pTargetCoors, floa
     {
         float RandomAngle;
         RandomAngle = DEGTORAD(CGeneral::GetRandomNumber() % 360);
-        *pCoors = FindPlayerCoors(-1);
+        *pCoors = FindPlayerCoors();
         *pFlightHeight = BaseHeight + (CGeneral::GetRandomNumber() & 15) + IncreasedHeight;
         pCoors->x += CreateDist * CMaths::Cos(RandomAngle);
         pCoors->y += CreateDist * CMaths::Sin(RandomAngle);
         pCoors->z = *pFlightHeight + pCoors->z;
-        *pTargetCoors = FindPlayerCoors(-1);
+        *pTargetCoors = FindPlayerCoors();
         *pTargetCoors += ((CGeneral::GetRandomNumber() & 31) + 20.0f) * TheCamera.m_cameraMatrix.GetForward();
         pTargetCoors->z += *pFlightHeight;
         *pPlaneOrientation = CGeneral::GetATanOfXY(pTargetCoors->x - pCoors->x, (pTargetCoors->y - pCoors->y));
@@ -1708,12 +1708,12 @@ void CPlane::DoPlaneGenerationAndRemoval()
             if (CGame::currArea == AREA_MAIN_MAP && NumPlanesAndHelis < 5 && !AreWeInNoPlaneZone() &&
                 !CCutsceneMgr::IsCutsceneProcessing())
             {
-                if (FindPlayerPed(-1)->GetWantedLevel() > 3 && FindPlayerVehicle(-1, false) &&
-                    (FindPlayerVehicle(-1, false)->GetVehicleType() == VEHICLE_TYPE_PLANE ||
-                     FindPlayerVehicle(-1, false)->GetVehicleType() == VEHICLE_TYPE_HELI))
+                if (FindPlayerPed()->GetWantedLevel() > 3 && FindPlayerVehicle() &&
+                    (FindPlayerVehicle()->GetVehicleType() == VEHICLE_TYPE_PLANE ||
+                     FindPlayerVehicle()->GetVehicleType() == VEHICLE_TYPE_HELI))
                 {
-                    if (FindPlayerVehicle(-1, false)->GetModelIndex() != MODEL_AT400 &&
-                        FindPlayerVehicle(-1, false)->GetModelIndex() != MODEL_ANDROM)
+                    if (FindPlayerVehicle()->GetModelIndex() != MODEL_AT400 &&
+                        FindPlayerVehicle()->GetModelIndex() != MODEL_ANDROM)
                     {
                         if (CTimer::GetTimeInMilliseconds() > GenPlane_LastTimeGenerated + 60000)
                         {
@@ -1731,7 +1731,7 @@ void CPlane::DoPlaneGenerationAndRemoval()
                                 }
                             }
 
-                            if (NumPolicePlanes < 1 || (NumPolicePlanes < 2 && FindPlayerPed(-1)->GetWantedLevel() > 4))
+                            if (NumPolicePlanes < 1 || (NumPolicePlanes < 2 && FindPlayerPed()->GetWantedLevel() > 4))
                             {
                                 GenPlane_ModelIndex = MODEL_HYDRA;
                                 GenPlane_Status = PGEN_PLANEPENDING;
@@ -1748,9 +1748,9 @@ void CPlane::DoPlaneGenerationAndRemoval()
                              CWeather::WeatherRegion == WEATHERREGION_DESERT) &&
                             CWeather::OldWeatherType != WEATHER_SANDSTORM_DESERT &&
                             CWeather::NewWeatherType != WEATHER_SANDSTORM_DESERT &&
-                            !(FindPlayerVehicle(-1, false) &&
-                              (FindPlayerVehicle(-1, false)->GetVehicleAppearance() == APR_HELI ||
-                               FindPlayerVehicle(-1, false)->GetVehicleAppearance() == APR_PLANE)) &&
+                            !(FindPlayerVehicle() &&
+                              (FindPlayerVehicle()->GetVehicleAppearance() == APR_HELI ||
+                               FindPlayerVehicle()->GetVehicleAppearance() == APR_PLANE)) &&
                             CTimer::GetTimeInMilliseconds() > GenPlane_LastTimeGenerated + 120000)
                         {
                             switch (CGeneral::GetRandomNumber() & 7)
@@ -1802,9 +1802,9 @@ void CPlane::DoPlaneGenerationAndRemoval()
                             CWeather::NewWeatherType != WEATHER_SANDSTORM_DESERT &&
                             CTimer::GetTimeInMilliseconds() > GenPlane_LastTimeGenerated + 200000 &&
                             !AreWeInNoBigPlaneZone() &&
-                            !(FindPlayerVehicle(-1, false) &&
-                              (FindPlayerVehicle(-1, false)->GetVehicleAppearance() == APR_HELI ||
-                               FindPlayerVehicle(-1, false)->GetVehicleAppearance() == APR_PLANE)))
+                            !(FindPlayerVehicle() &&
+                              (FindPlayerVehicle()->GetVehicleAppearance() == APR_HELI ||
+                               FindPlayerVehicle()->GetVehicleAppearance() == APR_PLANE)))
                         {
                             switch (CGeneral::GetRandomNumber() & 1)
                             {
@@ -1863,7 +1863,7 @@ void CPlane::DoPlaneGenerationAndRemoval()
                     case 0:
                     {
                         CVehicle *pVictimCar =
-                            CWorld::FindUnsuspectingTargetCar(pHeli->GetPosition(), FindPlayerCoors(-1));
+                            CWorld::FindUnsuspectingTargetCar(pHeli->GetPosition(), FindPlayerCoors());
                         if (pVictimCar)
                         {
                             pHeli->AutoPilot.Mission = CAutoPilot::MISSION_HELI_FOLLOW_ENTITY;
@@ -1877,7 +1877,7 @@ void CPlane::DoPlaneGenerationAndRemoval()
                     }
                     case 1:
                     {
-                        CPed *pVictimPed = CWorld::FindUnsuspectingTargetPed(pHeli->GetPosition(), FindPlayerCoors(-1));
+                        CPed *pVictimPed = CWorld::FindUnsuspectingTargetPed(pHeli->GetPosition(), FindPlayerCoors());
                         if (pVictimPed)
                         {
                             pHeli->AutoPilot.Mission = CAutoPilot::MISSION_HELI_FOLLOW_ENTITY;
@@ -2010,7 +2010,7 @@ void CPlane::BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene)
         }
     }
 
-    if (pCulprit == FindPlayerPed(-1) || pCulprit == FindPlayerVehicle(-1, false))
+    if (pCulprit == FindPlayerPed() || pCulprit == FindPlayerVehicle())
     {
         CWorld::Players[CWorld::PlayerInFocus].HavocCaused += 20;
         CWorld::Players[CWorld::PlayerInFocus].CurrentChaseValue += 10.0f;

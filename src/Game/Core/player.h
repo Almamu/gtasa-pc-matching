@@ -212,15 +212,18 @@ public:
     void GivePlayerParachute();
 };
 
-CVector FindPlayerCoors(Int32 Player);
-const CVector &FindPlayerSpeed(Int32 Player);
-CVehicle *FindPlayerVehicle(Int32 Player, bool bReturnRemoteVehicle);
-CEntity *FindPlayerEntity(Int32 Player);
-CTrain *FindPlayerTrain(Int32 Player);
+// Only FindPlayerPed's default is Android's (its player.h has no other): the others' are a convenience the maintainer
+// asked for (#3358, 2026-11-19), -1 being the local player and false what nearly every FindPlayerVehicle call passes.
+// A default argument changes nothing cl generates, as the caller still pushes the value.
+CVector FindPlayerCoors(Int32 Player = -1);
+const CVector &FindPlayerSpeed(Int32 Player = -1);
+CVehicle *FindPlayerVehicle(Int32 Player = -1, bool bReturnRemoteVehicle = false);
+CEntity *FindPlayerEntity(Int32 Player = -1);
+CTrain *FindPlayerTrain(Int32 Player = -1);
 CPlayerPed *FindPlayerPed(Int32 Player = -1);
-CWanted *FindPlayerWanted(Int32 Player);
-const CVector &FindPlayerCentreOfWorld(Int32 Player);
+CWanted *FindPlayerWanted(Int32 Player = -1);
+const CVector &FindPlayerCentreOfWorld(Int32 Player = -1);
 const CVector &FindPlayerCentreOfWorld_NoSniperShift(Int32 Player);
-CVector FindPlayerCentreOfWorldForMap(Int32 Player);
-float FindPlayerHeading(Int32 Player);
+CVector FindPlayerCentreOfWorldForMap(Int32 Player = -1);
+float FindPlayerHeading(Int32 Player = -1);
 float FindPlayerHeight();

@@ -114,7 +114,7 @@ void CCover::Update()
             {
                 if (pVeh->GetMoveSpeed().Magnitude() < 0.005f && pVeh->m_nVehicleFlags.bDoesProvideCover)
                 {
-                    if ((FindPlayerCoors(-1) - pVeh->GetPosition()).Magnitude2D() < 25.0f)
+                    if ((FindPlayerCoors() - pVeh->GetPosition()).Magnitude2D() < 25.0f)
                     {
                         AddCoverPoint(COVTYPE_VEHICLE, pVeh, NULL, 0, 255);
                     }
@@ -136,7 +136,7 @@ void CCover::Update()
                     bool bCanBeUsed = pObject->CanBeUsedToTakeCoverBehind();
                     if (bCanBeUsed)
                     {
-                        if ((FindPlayerCoors(-1) - pObject->GetPosition()).Magnitude2D() < 25.0f)
+                        if ((FindPlayerCoors() - pObject->GetPosition()).Magnitude2D() < 25.0f)
                         {
                             AddCoverPoint(COVTYPE_OBJECT, pObject, NULL, 0, 255);
                         }
@@ -162,13 +162,13 @@ void CCover::Update()
             pNode = pNextNode;
         }
 
-        if (FindPlayerVehicle(-1, false))
+        if (FindPlayerVehicle())
             return;
 
-        float MinX = FindPlayerCoors(-1).x - 30.0f;
-        float MinY = FindPlayerCoors(-1).y - 30.0f;
-        float MaxX = FindPlayerCoors(-1).x + 30.0f;
-        float MaxY = FindPlayerCoors(-1).y + 30.0f;
+        float MinX = FindPlayerCoors().x - 30.0f;
+        float MinY = FindPlayerCoors().y - 30.0f;
+        float MaxX = FindPlayerCoors().x + 30.0f;
+        float MaxY = FindPlayerCoors().y + 30.0f;
 
         Int32 MinSectorX = MAX((Int32)CMaths::Floor(MinX / 50.0f + 60.0f), 0);
         Int32 MinSectorY = MAX((Int32)CMaths::Floor(MinY / 50.0f + 60.0f), 0);
@@ -425,7 +425,7 @@ bool CCover::DoLineCheckWithinObject(CColTriangle *pTriangles, Int32 NumTriangle
 
 bool CCover::ShouldThisBuildingHaveItsCoverPointsCreated(CBuilding *pBuilding)
 {
-    float Dist = (pBuilding->GetBoundCentre() - FindPlayerCoors(-1)).Magnitude();
+    float Dist = (pBuilding->GetBoundCentre() - FindPlayerCoors()).Magnitude();
 
     if (Dist < CModelInfo::GetModelInfo(pBuilding->GetModelIndex())->GetColModel().GetBoundRadius() + 30.0f)
     {

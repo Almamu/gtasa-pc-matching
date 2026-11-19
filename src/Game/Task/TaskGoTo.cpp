@@ -108,7 +108,7 @@ void CTaskSimpleGoTo::SetUpIK(CPed *pPed)
     if (!pPed->GetIsOnScreen() || m_bDoingIK || g_ikChainMan.GetLookAtEntity(pPed) ||
         pPed->GetPedIntelligence()->GetTaskSecondaryIK())
         return;
-    if (pPed == FindPlayerPed(-1) && !pPad->DisablePlayerControls)
+    if (pPed == FindPlayerPed() && !pPad->DisablePlayerControls)
         return;
     if (m_pParent && (m_pParent->GetTaskType() == CTaskTypes::TASK_COMPLEX_AVOID_OTHER_PED_WHILE_WANDERING ||
                       m_pParent->GetTaskType() == CTaskTypes::TASK_COMPLEX_AVOID_ENTITY))
@@ -136,7 +136,7 @@ void CTaskSimpleGoTo::SetUpIK(CPed *pPed)
 void CTaskSimpleGoTo::QuitIK(CPed *pPed)
 {
     if (m_bDoingIK && g_ikChainMan.IsLooking(pPed))
-        g_ikChainMan.AbortLookAt(pPed, 250);
+        g_ikChainMan.AbortLookAt(pPed);
 }
 
 CTaskSimpleGoToPoint::CTaskSimpleGoToPoint(const int iMoveState, const CVector &vTarget, const float fTargetRadius,
@@ -315,7 +315,7 @@ CTaskSimpleAchieveHeading::~CTaskSimpleAchieveHeading()
 void CTaskSimpleAchieveHeading::QuitIK(CPed *pPed)
 {
     if (m_bDoingIK && g_ikChainMan.IsLooking(pPed))
-        g_ikChainMan.AbortLookAt(pPed, 250);
+        g_ikChainMan.AbortLookAt(pPed);
 }
 
 bool CTaskSimpleAchieveHeading::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
@@ -335,7 +335,7 @@ bool CTaskSimpleAchieveHeading::MakeAbortable(CPed *pPed, const int iPriority, c
 void CTaskSimpleAchieveHeading::SetUpIK(CPed *pPed)
 {
     CPad *pPad = CPad::GetPad(0);
-    if (pPed == FindPlayerPed(-1) && !pPad->DisablePlayerControls)
+    if (pPed == FindPlayerPed() && !pPad->DisablePlayerControls)
         return;
     if (!pPed->GetIsOnScreen() || m_bDoingIK || g_ikChainMan.GetLookAtEntity(pPed) ||
         pPed->GetPedIntelligence()->GetTaskSecondaryIK())
@@ -388,7 +388,7 @@ CTaskComplexGoToPointAndStandStill::CTaskComplexGoToPointAndStandStill(const int
     m_bStopExactly = bStopExactly;
     m_bTrackingEntity = false;
     m_bWasSuccessful = false;
-    SetTarget(vTarget, fTargetRadius, fSlowDownDistance, false);
+    SetTarget(vTarget, fTargetRadius, fSlowDownDistance);
     if (m_bStopExactly)
     {
         m_bMustOverShootTarget = false;
@@ -2482,7 +2482,7 @@ bool CTaskComplexAvoidOtherPedWhileWandering::ComputeDetourTarget(const CPed &pe
 void CTaskComplexAvoidOtherPedWhileWandering::SetUpIK(CPed *pPed)
 {
     CPad *pPad = CPad::GetPad(0);
-    if (pPed == FindPlayerPed(-1) && !pPad->DisablePlayerControls)
+    if (pPed == FindPlayerPed() && !pPad->DisablePlayerControls)
         return;
     if (!pPed->GetIsOnScreen() || m_bDoingIK || g_ikChainMan.GetLookAtEntity(pPed) ||
         pPed->GetPedIntelligence()->GetTaskSecondaryIK())
@@ -2633,7 +2633,7 @@ CTaskComplexAvoidEntity::~CTaskComplexAvoidEntity()
 void CTaskComplexAvoidEntity::SetUpIK(CPed *pPed)
 {
     CPad *pPad = CPad::GetPad(0);
-    if (pPed == FindPlayerPed(-1) && !pPad->DisablePlayerControls)
+    if (pPed == FindPlayerPed() && !pPad->DisablePlayerControls)
         return;
     if (!pPed->GetIsOnScreen() || m_bDoingIK || g_ikChainMan.GetLookAtEntity(pPed) ||
         pPed->GetPedIntelligence()->GetTaskSecondaryIK())
@@ -2980,9 +2980,9 @@ const int CTaskComplexWanderCop::ms_iHasslePedFreeTime = 30000;
 
 bool CTaskComplexWanderCop::ShouldPursuePlayer(CPed *pPed) const
 {
-    return FindPlayerWanted(-1)->m_WantedLevel > 0 &&
+    return FindPlayerWanted()->m_WantedLevel > 0 &&
            !(m_pSubTask && m_pSubTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_POLICE_PURSUIT) &&
-           FindPlayerWanted(-1)->CanCopJoinPursuit((CCopPed *)pPed);
+           FindPlayerWanted()->CanCopJoinPursuit((CCopPed *)pPed);
 }
 
 CTask *CTaskComplexWanderCop::CreateFirstSubTask(CPed *pPed)
@@ -3061,21 +3061,21 @@ void CTaskComplexWanderCop::ScanForStuff(CPed *pPed)
 
 void CTaskComplexWanderCop::LookForCarAlarms(CPed *pPed)
 {
-    if (FindPlayerVehicle(-1, false) && FindPlayerVehicle(-1, false)->GetBaseVehicleType() == VEHICLE_TYPE_CAR &&
-        FindPlayerVehicle(-1, false)->IsAlarmActivated())
+    if (FindPlayerVehicle() && FindPlayerVehicle()->GetBaseVehicleType() == VEHICLE_TYPE_CAR &&
+        FindPlayerVehicle()->IsAlarmActivated())
     {
         CVector vDiff;
-        vDiff.FromSubtract(FindPlayerVehicle(-1, false)->GetPosition(), pPed->GetPosition());
+        vDiff.FromSubtract(FindPlayerVehicle()->GetPosition(), pPed->GetPosition());
         if (vDiff.MagnitudeSqr() < ms_fCrimeDetectionRange * ms_fCrimeDetectionRange)
-            FindPlayerPed(-1)->SetWantedLevelNoDrop(1);
+            FindPlayerPed()->SetWantedLevelNoDrop(1);
     }
 }
 
 void CTaskComplexWanderCop::LookForStolenCopCars(CPed *pPed)
 {
-    if (FindPlayerPed(-1)->GetWantedLevel() == 0 && FindPlayerPed(-1)->m_pMyVehicle &&
-        FindPlayerPed(-1)->m_pMyVehicle->GetIsLawEnforcer())
-        FindPlayerPed(-1)->SetWantedLevelNoDrop(1);
+    if (FindPlayerPed()->GetWantedLevel() == 0 && FindPlayerPed()->m_pMyVehicle &&
+        FindPlayerPed()->m_pMyVehicle->GetIsLawEnforcer())
+        FindPlayerPed()->SetWantedLevelNoDrop(1);
 }
 
 bool CTaskComplexWanderCop::LookForCriminals(CPed *pPed)
@@ -4458,7 +4458,7 @@ CTask *CTaskComplexSeekEntity<T>::ControlSubTask(CPed *pPed)
     }
 
     if (m_pEntity && m_pEntity->GetIsTypePed() && ((CPed *)m_pEntity)->IsPlayer() &&
-        CPedGroups::ms_groups[FindPlayerPed(-1)->GetPlayerData()->m_PlayerGroup].GetGroupMembership()->IsMember(
+        CPedGroups::ms_groups[FindPlayerPed()->GetPlayerData()->m_PlayerGroup].GetGroupMembership()->IsMember(
             pPed) &&
         (pPed->GetMoveState() == PEDMOVE_JOG || pPed->GetMoveState() == PEDMOVE_RUN ||
          pPed->GetMoveState() == PEDMOVE_SPRINT) &&

@@ -294,7 +294,7 @@ CTask *CTaskComplexReactToGunAimedAt::CreateSubTask(const int iSubTaskType, CPed
     {
         UINT8 iDir = CGeneral::GetNodeHeadingFromVector(pPed->GetPosition().x - m_pAggressorPed->GetPosition().x,
                                                         pPed->GetPosition().y - m_pAggressorPed->GetPosition().y);
-        pSubTask = new CTaskComplexWanderStandard(PEDMOVE_WALK, iDir, true);
+        pSubTask = new CTaskComplexWanderStandard(PEDMOVE_WALK, iDir);
         m_timer.Set(CTimer::GetTimeInMilliseconds(), 10000);
         break;
     }

@@ -927,7 +927,7 @@ LOOK_AT:
 
     if (m_lastLookAtEntity && g_ikChainMan.IsLooking(pPlayerPed) &&
         g_ikChainMan.GetLookAtEntity(pPlayerPed) == m_lastLookAtEntity)
-        g_ikChainMan.AbortLookAt(pPlayerPed, 250);
+        g_ikChainMan.AbortLookAt(pPlayerPed);
 SET_LAST:
     m_lastLookAtEntity = currTarget;
 }
