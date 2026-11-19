@@ -56,6 +56,7 @@
 #include "../Weapons/explosion.h"
 #include "../Weapons/ProjectileInfo.h"
 #include "../Weapons/Weapon.h"
+#include "../Control/replay.h"
 
 CPlayerInfo CWorld::Players[2];
 bool8 CWorld::bDoingCarCollisions;
@@ -77,12 +78,6 @@ CPtrListDoubleLink CWorld::ms_listMovingEntityPtrs;
 CPtrListDoubleLink CWorld::ms_listObjectsWithControlCode;
 
 int FilledColPointIndex;
-
-class CReplay
-{
-public:
-    static uint8 Mode;
-};
 
 extern uint8 gCurCamColVars;
 
@@ -1231,7 +1226,7 @@ void CWorld::Process()
 
     g_LoadMonitor.StartTimer(eCollision);
 
-    if (CReplay::Mode != 1)
+    if (CReplay::Mode != REPLAY_MODE_PLAYBACK)
     {
         // Collision: a pass with torque, up to four more without for what isn't in a safe position yet, and a last
         // one that marks those as stuck
