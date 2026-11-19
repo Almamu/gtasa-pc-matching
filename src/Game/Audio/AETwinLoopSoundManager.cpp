@@ -3,13 +3,6 @@
 #include "AESoundManager.h"
 #include "../Core/Timer.h"
 
-// CAESound's environment flags, as AESoundManager.cpp declares them (unconfirmed names; Android's AESoundManager.h has
-// them too): only the two used here
-enum
-{
-    SOUND_REQUEST_UPDATES = 0x4,
-    SOUND_START_PERCENTAGE = 0x20,
-};
 
 void CAETwinLoopSoundEntity::Initialise(Int16 BankSlotID, Int16 FirstSoundID, Int16 SecondSoundID,
                                         CAEAudioEntity *pAudioEntity, UInt16 MinSwapTime, UInt16 MaxSwapTime,

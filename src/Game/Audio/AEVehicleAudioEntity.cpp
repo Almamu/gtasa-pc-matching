@@ -30,12 +30,6 @@
 #include "../Core/ModelIds.h"
 #include "../Control/replay.h"
 
-// CAESound::m_Environment's bits, as AESoundManager.cpp has them (unconfirmed names, from Android's AESoundManager.h;
-// AEFrontendAudioEntity.cpp keeps a copy too)
-#define SOUND_REQUEST_UPDATES 0x4
-#define SOUND_START_PERCENTAGE 0x20
-#define SOUND_LIFESPAN_TIED_TO_PHYSICAL_ENTITY 0x80
-
 enum
 {
     AE_DUMMY_CRZ,

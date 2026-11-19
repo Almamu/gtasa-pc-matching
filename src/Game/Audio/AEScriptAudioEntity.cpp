@@ -18,18 +18,6 @@
 #include "../Core/localisation.h"
 #include "../Peds/Ped.h"
 
-// CAESound::m_Environment's bits, as AESoundManager.cpp has them (unconfirmed names, from Android's AESoundManager.h;
-// AEFrontendAudioEntity.cpp keeps a copy too)
-#define SOUND_FRONT_END 0x1
-#define SOUND_UNCANCELLABLE 0x2
-#define SOUND_REQUEST_UPDATES 0x4
-#define SOUND_PLAY_PHYSICALLY 0x8
-#define SOUND_START_PERCENTAGE 0x20
-#define SOUND_LIFESPAN_TIED_TO_PHYSICAL_ENTITY 0x80
-#define SOUND_UNDUCKABLE 0x100
-#define SOUND_UNCOMPRESSABLE 0x200
-#define SOUND_SMOOTH_DUCKING 0x800
-
 class CAEAmbienceTrackManager
 {
 public:
