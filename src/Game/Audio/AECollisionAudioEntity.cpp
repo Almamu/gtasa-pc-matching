@@ -761,7 +761,7 @@ void CAECollisionAudioEntity::ReportBulletHit(CEntity *pHitEntity, UInt8 HitSurf
     {
         CVehicle *pVehicle = (CVehicle *)pHitEntity;
 
-        HitSurface = pVehicle->GetVehicleType() != 10 ? 63 : 188;
+        HitSurface = pVehicle->GetVehicleType() != VEHICLE_TYPE_BMX ? SURFACE_TYPE_CAR : AE_SURFACE_TYPE_BMX;
     }
 
     PlayBulletHitCollisionSound(HitSurface, vPosition, fAngleOfIncidence);

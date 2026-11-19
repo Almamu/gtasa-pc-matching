@@ -943,6 +943,10 @@ void CPlayerPedData::DeAllocateData()
 // put-down timer, and no bGetOject. The whole exit, pick-up and enter-vehicle block waits for the exit button (CPad's
 // with no arguments), which is read before m_bTryingToExitCar is cleared. Its stats differ too: a wheelie or stoppie
 // counts when either back (or front) wheel is down, and swimming when walk left/right or accelerate is held.
+// CTaskTypes::TASK_SIMPLE_PLAYER_IN_CAR (libGTASA's DWARF, TaskTypes.h:13; Android player.cpp:636), as a define:
+// TaskTypes.h doesn't have it yet, and adding it there changes
+// CEventHandler::ComputePotentialPedCollideResponse's registers
+#define TASK_SIMPLE_PLAYER_IN_CAR 1
 void CPlayerInfo::Process(Int32 PlayerNumber)
 {
     CPad *pPad;
@@ -1363,9 +1367,8 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
                                         pOtherGuyIsDriverInThis =
                                             ((CTaskComplexEnterBoatAsDriver *)pPrimaryTask)->GetTargetVehicle();
 
-                                    // 1 is TASK_SIMPLE_PLAYER_IN_CAR, which TaskTypes.h doesn't have yet: adding it
-                                    // there changes CEventHandler::ComputePotentialPedCollideResponse's registers
-                                    if (TaskType1 == 1 || TaskType2 == 1 ||
+                                    if (TaskType1 == TASK_SIMPLE_PLAYER_IN_CAR ||
+                                        TaskType2 == TASK_SIMPLE_PLAYER_IN_CAR ||
                                         TaskType1 == CTaskTypes::TASK_SIMPLE_CAR_DRIVE ||
                                         TaskType2 == CTaskTypes::TASK_SIMPLE_CAR_DRIVE)
                                     {

@@ -502,6 +502,14 @@ RwTexture *gpWhiteTexture;
 
 bool CVehicleModelInfo::ms_lightsOn[4];
 
+// ms_lightsOn's indices (libGTASA's DWARF: an anonymous enum in CVehicleModelInfo, VehicleModelInfo.h:274; Android's
+// VehicleModelInfo.h), as defines: more enumerators in VehicleModelInfo.h could move count-fragile units, a define
+// adds no symbol
+#define FRONT_LEFT_LIGHT 0
+#define FRONT_RIGHT_LIGHT 1
+#define REAR_LEFT_LIGHT 2
+#define REAR_RIGHT_LIGHT 3
+
 // the labels of these two, and of GetNumWheelUpgrades and GetWheelUpgrade, are the wrong way round: the 120 bytes are the wheels
 int16 CVehicleModelInfo::ms_numWheelUpgrades[4];
 int16 CVehicleModelInfo::ms_upgradeWheels[4][15];
@@ -1459,13 +1467,13 @@ RpMaterial *CVehicleModelInfo::SetEditableMaterialsCB(RpMaterial *pMat, void *pD
         index = -1;
 
         if (matCol == 0x00afff)
-            index = 0;
+            index = FRONT_LEFT_LIGHT;
         else if (matCol == 0xc8ff00)
-            index = 1;
+            index = FRONT_RIGHT_LIGHT;
         else if (matCol == 0x00ffb9)
-            index = 2;
+            index = REAR_LEFT_LIGHT;
         else if (matCol == 0x003cff)
-            index = 3;
+            index = REAR_RIGHT_LIGHT;
 
         *(*ppData)++ = (uint32)RpMaterialGetColor(pMat);
         *(*ppData)++ = *(uint32 *)RpMaterialGetColor(pMat);
@@ -1893,10 +1901,10 @@ void CVehicleModelInfo::ReduceMaterialsInVehicle()
 
 void CVehicleModelInfo::SetupLightFlags(CVehicle *pVehicle)
 {
-    ms_lightsOn[1] = pVehicle->m_bLightOnFR;
-    ms_lightsOn[0] = pVehicle->m_bLightOnFL;
-    ms_lightsOn[3] = pVehicle->m_bLightOnRR;
-    ms_lightsOn[2] = pVehicle->m_bLightOnRL;
+    ms_lightsOn[FRONT_RIGHT_LIGHT] = pVehicle->m_bLightOnFR;
+    ms_lightsOn[FRONT_LEFT_LIGHT] = pVehicle->m_bLightOnFL;
+    ms_lightsOn[REAR_RIGHT_LIGHT] = pVehicle->m_bLightOnRR;
+    ms_lightsOn[REAR_LEFT_LIGHT] = pVehicle->m_bLightOnRL;
 }
 
 RpAtomic *CVehicleModelInfo::SetEnvironmentMapAtomicCB(RpAtomic *pAtomic, void *pData)
