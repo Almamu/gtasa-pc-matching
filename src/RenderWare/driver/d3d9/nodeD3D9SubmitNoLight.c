@@ -240,7 +240,7 @@ RwBool _rwD3D9Im3DRenderOpen(void)
    by their indices (a few indices), with the index buffer (more), or in order (none), and drawn from the pool's own
    vertices with the UP calls if a lock or the draw fails.
 
-   Where it differs from the SDK's text (not available; its object is byte-identical to the exe): five parts are VC6
+   Where it differs from the SDK's text (not available; its object is byte-identical to the exe): four parts are VC6
    register and layout forms, tagged FAKEMATCH (#3002), each read off the object:
    - the large path's counter is an identical-arms `?:` on useTexCoords, which the next `if` tests again, so it costs
      no compare; VC6 doesn't forward the merged value as it does a plain copy (#2993), and the colouring is the
@@ -249,8 +249,6 @@ RwBool _rwD3D9Im3DRenderOpen(void)
      count first, and the object shares its slot between two sibling-scope variables (73 -> 31, fwd);
    - the indexed fallback inside `if (FAILED(hr))`: with `if (SUCCEEDED(hr)) return TRUE;` VC6 inverts the test and
      copies the epilogue in where the object jumps (31 -> 1, fwd);
-   - hr starts at E_FAIL, which the threaded jumps fold away (no E_FAIL in the object), for the paths that fail
-     before a draw;
    - a `return TRUE;` closing the indexed path (1 -> 0, r80g). Without it, when VC6 drops the twelve ranges that
      indices takes ebp from, vc6split_GroupBlocksAndMark27 (C2 10743bda) groups the final return's block with the
      indexed path's end (its first grouped pred), so the numVertices test's edge to it gets a kill marker (an
@@ -268,7 +266,10 @@ RwBool rxD3D9SubmitNode(RxPipelineNodeInstance *self, const RxPipelineNodeParam 
     D3DPRIMITIVETYPE primType;
     RwUInt32 numVertices;
     RwUInt32 primCount;
-    /* FAKEMATCH (#3002): initialised for the paths that fail before a draw; the threaded jumps fold it away */
+    /* A failure for the paths that never draw: the object jumps from a failed lock (80e48a, 80e5a3) and from the
+       unmet path tests (80e572, 80e57e) straight to the fallback, which only a hr known to have failed there gives
+       (without the initialiser 925 bytes differ, fm6); any failing HRESULT compiles the same, the threaded jumps
+       leave no constant */
     HRESULT hr = E_FAIL;
 
     if (stash->flags & rwIM3D_VERTEXUV)
