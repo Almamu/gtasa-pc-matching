@@ -192,39 +192,54 @@ typedef class CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset> 
 
 class CFollowLeaderOffSets
 {
-    CVector2D m_offsets[8];
-    CVector2D m_movingOffsets[8];
+public:
+    // Android's names: the DWARF's anonymous enum in CFollowLeaderOffSets (TaskSeekEntity.h:829)
+    enum
+    {
+        LEFT_FRONT,
+        CENTRE_FRONT,
+        RIGHT_FRONT,
+        LEFT_CENTRE,
+        RIGHT_CENTRE,
+        LEFT_REAR,
+        CENTRE_REAR,
+        RIGHT_REAR,
+        MAX_NUM_OFFSETS,
+    };
+private:
+    CVector2D m_offsets[MAX_NUM_OFFSETS];
+    CVector2D m_movingOffsets[MAX_NUM_OFFSETS];
     float m_fScale;
 public:
     // an if chain: the out-of-line copy (611f20, filed under Population.cpp) compares one value after another with the
     // index preset to 0, where Android has switches
     const CVector2D &GetOffSet(const int x, const int y) const
     {
-        int index = 0;
+        int index = LEFT_FRONT;
         if (x == -1)
         {
             if (y == -1)
-                index = 5;
+                index = LEFT_REAR;
             else if (y == 0)
-                index = 3;
+                index = LEFT_CENTRE;
             else if (y == 1)
-                index = 0;
+                index = LEFT_FRONT;
         }
         else if (x == 0)
         {
             if (y == -1)
-                index = 6;
+                index = CENTRE_REAR;
             else if (y == 1)
-                index = 1;
+                index = CENTRE_FRONT;
         }
         else if (x == 1)
         {
             if (y == -1)
-                index = 7;
+                index = RIGHT_REAR;
             else if (y == 0)
-                index = 4;
+                index = RIGHT_CENTRE;
             else if (y == 1)
-                index = 2;
+                index = RIGHT_FRONT;
         }
         return GetOffSet(index);
     }

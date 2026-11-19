@@ -53,6 +53,16 @@ enum
     RADARMODE_FLASHING,
 };
 
+// the radar's blip sprites used here: Android's Radar.h names, values from the DWARF's anonymous enum (Radar.h:47).
+// Declared here, as Radar.cpp declares the whole enum: in Radar.h it moves count-fragile code
+enum
+{
+    RADAR_SPRITE_ENEMYATTACK = 19,
+    RADAR_SPRITE_GANG_B = 58,
+    RADAR_SPRITE_GANG_P = 59,
+    RADAR_SPRITE_GANG_Y = 60,
+};
+
 extern UInt8 gaGangColoursR[10];
 extern UInt8 gaGangColoursG[10];
 extern UInt8 gaGangColoursB[10];
@@ -670,19 +680,19 @@ void CGangWars::StartDefensiveGangWar()
         switch (Gang1)
         {
         case 0:
-            CRadar::SetBlipSprite(RadarBlip, 59);  // RADAR_SPRITE_GANG_P
+            CRadar::SetBlipSprite(RadarBlip, RADAR_SPRITE_GANG_P);
             break;
         case 2:
-            CRadar::SetBlipSprite(RadarBlip, 60);  // RADAR_SPRITE_GANG_Y
+            CRadar::SetBlipSprite(RadarBlip, RADAR_SPRITE_GANG_Y);
             break;
         case 3:
-            CRadar::SetBlipSprite(RadarBlip, 58);  // RADAR_SPRITE_GANG_B
+            CRadar::SetBlipSprite(RadarBlip, RADAR_SPRITE_GANG_B);
             break;
         case 4:
-            CRadar::SetBlipSprite(RadarBlip, 60);  // RADAR_SPRITE_GANG_Y
+            CRadar::SetBlipSprite(RadarBlip, RADAR_SPRITE_GANG_Y);
             break;
         default:
-            CRadar::SetBlipSprite(RadarBlip, 19);  // RADAR_SPRITE_ENEMYATTACK
+            CRadar::SetBlipSprite(RadarBlip, RADAR_SPRITE_ENEMYATTACK);
             break;
         }
 

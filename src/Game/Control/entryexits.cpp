@@ -1055,7 +1055,7 @@ void CEntryExit::WarpGangWithPlayer(CPed *pPed)
     {
         CPed *pMember = pGroupMembership->GetMember(i);
 
-        if (pMember && pMember != pPed && iOffset < 8)
+        if (pMember && pMember != pPed && iOffset < CFollowLeaderOffSets::MAX_NUM_OFFSETS)
         {
             bool bCanWarp = false;
 
@@ -1066,7 +1066,7 @@ void CEntryExit::WarpGangWithPlayer(CPed *pPed)
             {
                 bCanWarp = true;
             }
-            else if (iOffset < 8)
+            else if (iOffset < CFollowLeaderOffSets::MAX_NUM_OFFSETS)
             {
                 vOffset = CTaskComplexFollowLeaderInFormation::ms_offsets.GetOffSet(iOffset);
                 posn = pPed->GetPosition() + CVector(vOffset.x, vOffset.y, 0.0f);
@@ -1075,7 +1075,7 @@ void CEntryExit::WarpGangWithPlayer(CPed *pPed)
                 {
                     bCanWarp = true;
                 }
-                else if (iOffset < 8)
+                else if (iOffset < CFollowLeaderOffSets::MAX_NUM_OFFSETS)
                 {
                     vOffset = CTaskComplexFollowLeaderInFormation::ms_offsets.GetOffSet(iOffset);
                     posn = pPed->GetPosition() + CVector(vOffset.x, vOffset.y, 0.0f);
