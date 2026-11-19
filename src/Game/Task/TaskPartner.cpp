@@ -1433,8 +1433,8 @@ int32 CTaskComplexBeInCouple::GetPartnerSide(CPed *pPed)
 {
     const float fEps = 0.0f;
     CVector vRight = m_pPed->GetMatrix().GetRight();
-    float fPlaneDist = -DotProduct(vRight, m_pPed->GetPosition());
-    float fDist = DotProduct(vRight, pPed->GetPosition()) + fPlaneDist;
+    float fPlaneDist = -DotProduct(m_pPed->GetPosition(), vRight);
+    float fDist = DotProduct(pPed->GetPosition(), vRight) + fPlaneDist;
 
     if (fDist >= fEps)
         return SIDE_RIGHT;

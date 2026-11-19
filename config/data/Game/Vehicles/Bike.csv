@@ -23,6 +23,7 @@ address,source,symbol,size,fill
 8a10b8,src/Game/Vehicles/Bike.cpp,?ProcessEntityCollision@CBike@@UAEHPAVCEntity@@PAVCColPoint@@@Z,44,00
 8a10e4,src/Game/Vehicles/Bike.cpp,?BurstTyre@CBike@@UAE_NE_N@Z,44,00
 8a1110,src/Game/Vehicles/Bike.cpp,??0CBike@@QAE@HE@Z,52,00
+8a54c8,src/Game/Vehicles/Bike.cpp,_$S2,24,00
 8d322c,src/Game/Vehicles/Bike.cpp,?fBikeBurstForceMult@@3MA,84,00
 8d3280,src/Game/Vehicles/Bike.cpp,?STOPPIE_RUDDER_EFFECT_MULT@?BNH@??ProcessControl@CBike@@UAEXXZ@4MA,4,00
 8d3284,src/Game/Vehicles/Bike.cpp,?WHEELIE_STEER_LEAN_ANGLE_MULT@?BMO@??ProcessControl@CBike@@UAEXXZ@4MA,4,00
@@ -31,3 +32,4 @@ c1c26c,src/Game/Vehicles/Bike.cpp,?WheelState@?1??ProcessControl@CBike@@UAEXXZ@4
 c1c27c,src/Game/Vehicles/Bike.cpp,?fThrust@?1??ProcessControl@CBike@@UAEXXZ@4MA,4,00
 c1c280,src/Game/Vehicles/Bike.cpp,?aPedColPoints@?9??ProcessEntityCollision@CBike@@UAEHPAVCEntity@@PAVCColPoint@@@Z@4PAV4@A,1408,00
 c1c800,src/Game/Vehicles/Bike.cpp,?$S15@?9??ProcessEntityCollision@CBike@@UAEHPAVCEntity@@PAVCColPoint@@@Z@4IA,4,00
+c1c804,src/Game/Vehicles/Bike.cpp,_fBikeSteerSquared,28,00

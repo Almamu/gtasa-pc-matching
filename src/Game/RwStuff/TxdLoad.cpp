@@ -35,13 +35,15 @@ struct _rwStreamTexDictionary
     RwUInt16 deviceId;  // 0x2
 };
 
-float texLoadTime;
-int32 texNumLoaded;
-float rasLoadTime;
-int32 rasNumLoaded;
+// Android's, defined the other way round: the original's .bss (c87fe8-c88000) has them in Android's order, and the
+// precompiled header lays out the last defined first
 // labelled anisotropySupported: PC's counterpart of Android's CheckAniso (isAnisotropySupported, 0x746940) sets it from
 // the D3D9 caps
 bool AnisoAvailable;
+int32 rasNumLoaded;
+float rasLoadTime;
+int32 texNumLoaded;
+float texLoadTime;
 
 static int32 numberTextures = -1;
 static int32 streamPosition;

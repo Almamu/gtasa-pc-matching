@@ -70,7 +70,7 @@ void CBirds::CreateNumberOfBirds(CVector CreationCoors, CVector TargetCoors, Int
 
             CVector FlightDir = TargetCoors - pBird->Coors;
             FlightDir.Normalise();
-            TargetCoors = FlightDir * Range * 2.4f + pBird->Coors;
+            TargetCoors = pBird->Coors + FlightDir * Range * 2.4f;
 
             // with bLineTest, a bird whose flight path is blocked isn't created
 

@@ -6,6 +6,9 @@
 
 #include "../../src/plcore/baerr.h"
 
+/* The file's RCS id, which the exe holds with these bytes */
+static const char rcsid[] = "@@@@(#)$Id: //RenderWare/RW36Active/rwsdk/driver/d3d9/d3d9dxttex.c#5 $";
+
 /* The D3D9 driver's DXT textures (the SDK's driver/d3d9/d3d9dxttex.obj in rwcore.lib, stamped 48 build 9044, which has
    the game's bytes but for RwD3D9RasterStreamReadDDS, which Rockstar changed). RwD3D9RasterStreamReadDDS matches with
    invented parts (FAKEMATCH #3039). Names are the SDK object's symbols. The decompressors are the usual DXT

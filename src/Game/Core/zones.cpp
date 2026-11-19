@@ -70,10 +70,7 @@ void CTheZones::ResetZonesRevealed()
 
 bool8 CTheZones::GetCurrentZoneLockedOrUnlocked(float x, float y)
 {
-    UInt8 i = (x + 3000.0f) / 600.0f;
-    UInt8 j = (y + 3000.0f) / 600.0f;
-
-    if (ZonesVisited[i][9 - j])
+    if (ZonesVisited[(UInt8)((x + 3000.0f) / 600.0f)][9 - (UInt8)((y + 3000.0f) / 600.0f)])
         return true;
     return false;
 }

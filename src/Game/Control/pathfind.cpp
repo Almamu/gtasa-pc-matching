@@ -2024,6 +2024,8 @@ CNodeAddress CPathFind::ReturnInteriorNodeIndex(UInt32 ID, Int32 Index)
     {
         if (InteriorID[Slot] == ID)
         {
+            // FAKEMATCH (#3489): libGTASA's DWARF has one Node, at function scope (Android's), not one here and one
+            // after the loop; Android's single Node is 77 bytes off
             CNodeAddress Node;
             Node.Set(NUM_PATH_MAP_AREAS + Slot, Index);
             return Node;

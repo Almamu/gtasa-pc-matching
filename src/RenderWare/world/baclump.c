@@ -7,6 +7,9 @@
 #include "baclump.h"
 #include "../src/pipe/p2/bapipe.h"
 
+/* The file's RCS id, which the exe holds with these bytes */
+static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/world/baclump.c#1 $";
+
 /* The file's .data (8d624c-8d628c: these two and the free lists' parameters below), the SDK's values (sizeof(RpAtomic)
  * and sizeof(RpClump) are the original's 0x70 and 0x2c). Declared in libGTASA's DWARF order: the plugin registries,
  * the extension offsets and the module (decl_lines 183-202) come ahead of the rights' statics (254-255) */

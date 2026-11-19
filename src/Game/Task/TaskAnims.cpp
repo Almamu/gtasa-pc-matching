@@ -644,17 +644,15 @@ CTask *CTaskComplexPlayHandSignalAnim::CreateSubTask(const int iSubTaskType)
 
 AnimationId CTaskComplexPlayHandSignalAnim::GetAnimIdForPed(CPed *pPed)
 {
-    int32 pedType = pPed->GetPedType();
-
-    if (pedType == PEDTYPE_GANG1)
+    if (pPed->GetPedType() == PEDTYPE_GANG1)
         return ANIM_HANDSIGNAL1;
-    if (pedType == PEDTYPE_GANG2)
+    if (pPed->GetPedType() == PEDTYPE_GANG2)
         return ANIM_HANDSIGNAL2;
-    if (pedType == PEDTYPE_GANG3)
+    if (pPed->GetPedType() == PEDTYPE_GANG3)
         return ANIM_HANDSIGNAL3;
-    if (pedType == PEDTYPE_GANG5)
+    if (pPed->GetPedType() == PEDTYPE_GANG5)
         return ANIM_HANDSIGNAL5;
-    if (pedType == PEDTYPE_GANG8)
+    if (pPed->GetPedType() == PEDTYPE_GANG8)
         return ANIM_HANDSIGNAL4;
 
     return (AnimationId)-1;

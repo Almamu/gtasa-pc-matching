@@ -383,6 +383,7 @@ void InteriorGroup_c::SetupPaths()
             }
         }
 
+        // FAKEMATCH (#3489): node isn't in libGTASA's DWARF; Android goes on with nodeOffset (3407 bytes differ)
         int32 node = nodeOffset;
         CNodeAddress nodeAddr;
         int32 numNodes = 0;

@@ -603,18 +603,19 @@ void CGlass::WindowRespondsToExplosion(CEntity *pEntity, CVector CoorsOfExplosio
         return;
     }
 
-    CVector Diff = pEntity->GetPosition() - CoorsOfExplosion;
-    // A second vector, where Android passes Diff * (0.3f / Dist): the original copies Diff ahead of the magnitude and
-    // the branch, and cl doesn't hoist code out of a branch (the copy written inside it stays there, 68 bytes off)
-    CVector Speed = Diff;
-    float Dist = Diff.Magnitude();
+    CVector DeltaVector = pEntity->GetPosition() - CoorsOfExplosion;
+    // FAKEMATCH (#3489): Speed isn't in libGTASA's DWARF (which names the other two DeltaVector and Distance). Android
+    // passes Diff * (0.3f / Dist); the original copies the difference ahead of the magnitude and the branch, and cl
+    // doesn't hoist code out of a branch (the copy written inside it stays there, 68 bytes off)
+    CVector Speed = DeltaVector;
+    float Distance = DeltaVector.Magnitude();
 
-    if (Dist < 10.0f)
+    if (Distance < 10.0f)
     {
-        Speed *= 0.3f / Dist;
+        Speed *= 0.3f / Distance;
         WindowRespondsToCollision(pEntity, 10000.0f, Speed, pEntity->GetPosition(), true);
     }
-    else if (Dist < 30.0f)
+    else if (Distance < 30.0f)
     {
         ((CObject *)pEntity)->m_nObjectFlags.bGlassShattered = true;
     }

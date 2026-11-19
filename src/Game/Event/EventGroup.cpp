@@ -144,16 +144,16 @@ bool CEventGroup::HasEventOfType(const CEvent *pEvent) const
 
 CEvent *CEventGroup::GetEventOfType(const int iEventType) const
 {
-    CEvent *pEvent = NULL;
+    CEvent *p = NULL;
     for (int i = 0; i < m_iNoOfEvents; i++)
     {
         if (iEventType == m_events[i]->GetEventType())
         {
-            pEvent = m_events[i];
+            p = m_events[i];
             break;
         }
     }
-    return pEvent;
+    return p;
 }
 
 bool CEventGroup::HasEvent(const CEvent *pEvent) const
@@ -244,20 +244,20 @@ CEvent *CEventGroup::GetHighestPriorityEvent() const
 
 bool CEventGroup::HasScriptCommandOfTaskType(const int iTaskType) const
 {
-    bool bHasScriptCommand = false;
+    bool b = false;
     for (int i = 0; i < m_iNoOfEvents; i++)
     {
         if (m_events[i] && m_events[i]->GetEventType() == CEventTypes::EVENT_SCRIPT_COMMAND)
         {
-            const CEventScriptCommand *pScriptCommand = (const CEventScriptCommand *)m_events[i];
-            if (pScriptCommand->GetTask() && pScriptCommand->GetTask()->GetTaskType() == iTaskType)
+            const CEventScriptCommand *p = (const CEventScriptCommand *)m_events[i];
+            if (p->GetTask() && p->GetTask()->GetTaskType() == iTaskType)
             {
-                bHasScriptCommand = true;
+                b = true;
                 break;
             }
         }
     }
-    return bHasScriptCommand;
+    return b;
 }
 
 CEventGlobalGroup *GetEventGlobalGroup()

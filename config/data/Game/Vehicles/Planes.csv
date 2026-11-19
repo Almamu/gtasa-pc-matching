@@ -8,6 +8,7 @@ address,source,symbol,size,fill
 8a1358,src/Game/Vehicles/Planes.cpp,?PreRender@CPlane@@UAEXXZ,68,00
 8a139c,src/Game/Vehicles/Planes.cpp,?OpenDoor@CPlane@@UAEXPAVCPed@@HW4eDoors@@M_N@Z,36,00
 8a13c0,src/Game/Vehicles/Planes.cpp,?DoPlaneGenerationAndRemoval@CPlane@@SAXXZ,60,00
+8a555c,src/Game/Vehicles/Planes.cpp,_$S2,24,00
 8d33bc,src/Game/Vehicles/Planes.cpp,?GenPlane_Active@CPlane@@2_NA,52,00
 8d33fc,src/Game/Vehicles/Planes.cpp,?PLANE_BOUNCE_PANEL_RETURN_MULT@?KH@??PreRender@CPlane@@UAEXXZ@4MA,4,00
 8d3400,src/Game/Vehicles/Planes.cpp,?PLANE_BOUNCE_PANEL_DAMP_MULT@?KH@??PreRender@CPlane@@UAEXXZ@4MA,4,00
@@ -30,3 +31,5 @@ address,source,symbol,size,fill
 8d3444,src/Game/Vehicles/Planes.cpp,?PLANE_THROTTLE_DAMAGE_MULT@?BL@??ProcessFlyingCarStuff@CPlane@@UAEXXZ@4MA,4,00
 8d3448,src/Game/Vehicles/Planes.cpp,?PLANE_THROTTLE_WAVE_PERIOD@?BL@??ProcessFlyingCarStuff@CPlane@@UAEXXZ@4IA,4,00
 8d344c,src/Game/Vehicles/Planes.cpp,?PLANE_THROTTLE_DAMAGE_VAR@?BL@??ProcessFlyingCarStuff@CPlane@@UAEXXZ@4MA,4,00
+c1cad8,src/Game/Vehicles/Planes.cpp,?GenPlane_ModelIndex@CPlane@@2HA,36,00
+c1cafc,src/Game/Vehicles/Planes.cpp,?bSlidingDoors@?1??OpenDoor@CPlane@@UAEXPAVCPed@@HW4eDoors@@M_N@Z@4_NA,4,00

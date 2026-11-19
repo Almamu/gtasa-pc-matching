@@ -404,6 +404,8 @@ void CEscalator::Update()
 
         if (bGoingDown)
         {
+            // FAKEMATCH (#3489): NewStepShift (both) isn't in libGTASA's DWARF; Android updates StepShift in place
+            // (1300 bytes differ)
             float NewStepShift = StepShift - StepShiftChange + 1.0f;
             StepShift = NewStepShift - (Int32)NewStepShift;
         }

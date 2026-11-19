@@ -191,8 +191,7 @@ void CAEScriptAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
                     fOldEmittedVolume = pSound->GetEmittedVolume();
                     if (fOldEmittedVolume < fEventVolume)
                     {
-                        float fNewVolume = fOldEmittedVolume + 0.1f;
-                        pSound->SetEmittedVolume(fNewVolume < fEventVolume ? fNewVolume : fEventVolume);
+                        pSound->SetEmittedVolume(MIN(fOldEmittedVolume + 0.1f, fEventVolume));
                     }
                 }
                 else if (m_fMissionSoundEnvelopePhase == 2.0f)
@@ -201,8 +200,7 @@ void CAEScriptAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
                     fOldEmittedVolume = pSound->GetEmittedVolume();
                     if (fOldEmittedVolume > fEventVolume)
                     {
-                        float fNewVolume = fOldEmittedVolume - 0.1f;
-                        pSound->SetEmittedVolume(fNewVolume > fEventVolume ? fNewVolume : fEventVolume);
+                        pSound->SetEmittedVolume(MAX(fOldEmittedVolume - 0.1f, fEventVolume));
                     }
                     else
                         pSound->StopSoundAndForget();
@@ -215,8 +213,7 @@ void CAEScriptAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
                     fOldEmittedVolume = pSound->GetEmittedVolume();
                     if (fOldEmittedVolume < fEventVolume)
                     {
-                        float fNewVolume = fOldEmittedVolume + 0.1f;
-                        pSound->SetEmittedVolume(fNewVolume < fEventVolume ? fNewVolume : fEventVolume);
+                        pSound->SetEmittedVolume(MIN(fOldEmittedVolume + 0.1f, fEventVolume));
                     }
                 }
                 else if (m_fMissionSoundEnvelopePhase == 2.0f)
@@ -225,8 +222,7 @@ void CAEScriptAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
                     fOldEmittedVolume = pSound->GetEmittedVolume();
                     if (fOldEmittedVolume > fEventVolume)
                     {
-                        float fNewVolume = fOldEmittedVolume - 0.1f;
-                        pSound->SetEmittedVolume(fNewVolume > fEventVolume ? fNewVolume : fEventVolume);
+                        pSound->SetEmittedVolume(MAX(fOldEmittedVolume - 0.1f, fEventVolume));
                     }
                     else
                         pSound->StopSoundAndForget();

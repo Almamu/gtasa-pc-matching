@@ -185,7 +185,7 @@ void CPedAttractorPedPlacer::PlacePedAtEffect(const C2dEffect &effect, CEntity *
     CVector vScaledForwardDir = vForwardDir;
     vScaledForwardDir *= dist;
     CVector vUsePos;
-    vUsePos.FromAdd(vScaledForwardDir, vAttractorPos);
+    vUsePos.FromAdd(vAttractorPos, vScaledForwardDir);
     CPedPlacement::FindZCoorForPed(&vUsePos);
     pPed->SetPosition(vUsePos);
 

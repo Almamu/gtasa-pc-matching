@@ -1,10 +1,10 @@
 // Camera.h ahead of handlingMgr.h (Automobile.h's): the original's .rdata has MAX_HORIZ_MOUSE_ACCEL ahead of 3.6f and
 // 50.0f (8722f8), and its initialisers have MIN_HORIZONTAL_ACCEL's first (854250)
+// (and .bss has MIN_HORIZONTAL_ACCEL in its place among the header constants, c2b990-c2b9a8)
 #include "../Core/Camera.h"
 #include "door.h"
 #include "Automobile.h"
 #include "Vehicle.h"
-#include "../Core/Camera.h"
 #include "../Core/General.h"
 #include "../Core/Timer.h"
 #include "../Maths/Maths.h"

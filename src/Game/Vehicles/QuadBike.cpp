@@ -1,11 +1,11 @@
 // Camera.h ahead of handlingMgr.h (QuadBike.h's): the original's .rdata has MAX_HORIZ_MOUSE_ACCEL ahead of 3.6f and 50.0f
 // (871ab0), and its initialisers have MIN_HORIZONTAL_ACCEL's first (853ae0)
+// (and .bss has MIN_HORIZONTAL_ACCEL in its place among the header constants, c1cb00-c1cb18)
 #include "../Core/Camera.h"
 #include "QuadBike.h"
 #include "handlingMgr.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
-#include "../Core/Camera.h"
 #include "../Core/Pad.h"
 #include "../Core/Timer.h"
 #include "../Maths/Maths.h"

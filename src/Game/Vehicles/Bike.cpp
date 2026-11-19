@@ -1,3 +1,5 @@
+// Camera.h first, for MIN_HORIZONTAL_ACCEL's place among the header constants (c1c808)
+#include "../Core/Camera.h"
 #include "Bike.h"
 #include "Automobile.h"
 #include "Floater.h"
@@ -22,7 +24,6 @@
 #include "../Control/replay.h"
 #include "../Control/darkel.h"
 #include "../Control/gamelogic.h"
-#include "../Core/Camera.h"
 #include "../Core/General.h"
 #include "../Core/Pad.h"
 #include "../Core/Stats.h"
@@ -2148,7 +2149,7 @@ void CBike::PreRender()
         }
 
         // the forward vector first: the original adds it to the position's y and z, and the position to its x
-        CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, GetMatrix().GetForward() + GetPosition() + GetMatrix().GetUp() * 0.5f,
+        CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, GetPosition() + GetMatrix().GetForward() + GetMatrix().GetUp() * 0.5f,
                                CVector(0.0f, 0.0f, 0.0f), 10.0f, Red / 1024.0f, 0.0f, Blue / 1024.0f, CPointLights::FOGEFF_OFF, true, NULL);
     }
 

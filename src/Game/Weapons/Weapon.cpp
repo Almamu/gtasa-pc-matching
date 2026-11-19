@@ -63,8 +63,8 @@
 #include "../Vehicles/Vehicle.h"
 #include "../Core/ModelIds.h"
 
-bool CWeapon::ms_bPhotographHasBeenTaken;
 bool CWeapon::ms_bTakePhoto;
+bool CWeapon::ms_bPhotographHasBeenTaken;
 CColModel CWeapon::ms_PelletTestCol;
 float fPlayerAimScale = 0.75f;
 float fPlayerAimScaleDist = 5.0f;

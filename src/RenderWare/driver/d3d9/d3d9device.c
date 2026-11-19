@@ -153,16 +153,16 @@ RwBool _rwD3D9Im2DRenderPrimitive(RwPrimitiveType primType, RwIm2DVertex *verts,
 RwBool _rwD3D9Im2DRenderIndexedPrimitive(RwPrimitiveType primType, RwIm2DVertex *verts, RwInt32 numVerts,
                                          RwImVertexIndex *indices, RwInt32 numIndices);
 
-/* Globals defined in the SDK's object. The ones with external linkage are only declared, as the asm's copies are the
-   ones linked (a C definition with the asm label's name would be a second one) */
+/* Globals defined in the SDK's object, declared here in the order the file had them (the ones with a value are defined
+   below, in the order of the file's .data) */
 
-extern D3DDEVTYPE _RwD3DAdapterType; /* = D3DDEVTYPE_HAL */
-extern RwUInt32 _rwD3D9LastFVFUsed; /* = 0xffffffff, and the four after it too */
+extern D3DDEVTYPE _RwD3DAdapterType;
+extern RwUInt32 _rwD3D9LastFVFUsed;
 extern void *_rwD3D9LastVertexDeclarationUsed;
 extern void *_rwD3D9LastVertexShaderUsed;
 extern void *_rwD3D9LastPixelShaderUsed;
 extern void *_rwD3D9LastIndexBufferUsed;
-extern D3DMATRIX _RwD3D9D3D9ProjTransform; /* = the identity */
+extern D3DMATRIX _RwD3D9D3D9ProjTransform;
 extern D3DMATRIX _RwD3D9D3D9ViewTransform;
 extern HWND WindowHandle;
 extern LPDIRECT3D9 _RwDirect3DObject;
@@ -177,12 +177,27 @@ extern RwBool _rwD3D9CPUSupports3DNow;
 extern D3DPRESENT_PARAMETERS Present;
 extern RwUInt32 _RwD3D9ZBufferDepth;
 
+/* The file's .data (8e2418-8e2510) is the SDK object's, in its order: AmbientSaturated (D3D9lights.c's extern),
+   the adapter type, the statics below, the last-used caches and the projection transform, then the functions' statics */
+RwRGBAReal AmbientSaturated = {0.0f, 0.0f, 0.0f, 1.0f};
+
+D3DDEVTYPE _RwD3DAdapterType = D3DDEVTYPE_HAL;
+
 /* Static, as in the SDK's object */
 static RwUInt32 MaxMultisamplingLevels = 1;
 static RwUInt32 SelectedMultisamplingLevels = 1;
 static RwUInt32 MaxMultisamplingLevelsNonMask = 1;
 static RwUInt32 SelectedMultisamplingLevelsNonMask = 1;
 static RwUInt32 FullScreenRefreshRateInHz = 0xffffffff;
+
+RwUInt32 _rwD3D9LastFVFUsed = 0xffffffff;
+void *_rwD3D9LastVertexDeclarationUsed = (void *)0xffffffff;
+void *_rwD3D9LastVertexShaderUsed = (void *)0xffffffff;
+void *_rwD3D9LastPixelShaderUsed = (void *)0xffffffff;
+void *_rwD3D9LastIndexBufferUsed = (void *)0xffffffff;
+
+D3DMATRIX _RwD3D9D3D9ProjTransform = {1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f,
+                                      0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f};
 
 static const D3DFORMAT BackBufferFormats[3] = {D3DFMT_R5G6B5, D3DFMT_X8R8G8B8, D3DFMT_A2R10G10B10};
 

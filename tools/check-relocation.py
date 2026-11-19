@@ -46,6 +46,10 @@ TABLE_REACH = 0x10000
 # loop's end past its last element. An indexed operand's index can have a constant taken off it (a key code's table
 # from its first key), so its base may be further from its array
 BASE_REACH = 0x100
+# arrays whose loops end on a field of the element one past the last, further past the array than BASE_REACH: the
+# symbol, the array's size and its element's. CRopes' loops compare with &aRopes[8].ID, 0x325 bytes past aRopes
+# (CRope is 0x328 bytes; 555dd9 and 20 more bytes like it), so such a pointer may be up to one element past the end
+LOOP_ENDS = {"_ZN6CRopes6aRopesE": (8 * 0x328, 0x328)}
 INDEXED_REACH = 0x1000
 ALIGNMENT = 16
 UNMOVED_REPORT = os.path.join(build.BUILD, "unmoved.txt")
@@ -122,6 +126,17 @@ def read_map(path):
     return symbols
 
 
+def map_addresses(path, names):
+    """Where the map puts these symbols, a placed section's alias (`name = (__placed_... + n)`) included."""
+    found = {}
+    with open(path, errors="replace") as f:
+        for line in f:
+            m = re.match(r"\s+0x([0-9a-f]{8,16})\s+(\S+)", line)
+            if m and m[2] in names:
+                found[m[2]] = int(m[1], 16)
+    return found
+
+
 class Mapping:
     """Moves an original address, going by the closest symbol at or before it, or in its file if it's before them all."""
 
@@ -173,6 +188,14 @@ def main():
     links = build.asm_files(build.sources(), placed)
     starts = [file_address(path) for path in links if not path.startswith("imports/")]
     moves = Mapping(symbols, moved_symbols, starts)
+    # the shift of each LOOP_ENDS array, for the pointers past its end
+    arrays = map_addresses(os.path.join(OBJ, "gta_sa.map"), LOOP_ENDS)
+    moved_arrays = map_addresses(OUTPUT[:-4] + ".map", LOOP_ENDS)
+    loop_ends = [
+        (arrays[name] + size, arrays[name] + size + element, moved_arrays[name] - arrays[name])
+        for name, (size, element) in LOOP_ENDS.items()
+        if name in arrays and name in moved_arrays
+    ]
     # SecuROM's functions are linked from src/ as cl's code, so the pass rewrites them where they moved to, as build.py
     # does where they were
     failed = securom.apply(moved_exe, OUTPUT[:-4] + ".map", rewritten, securom.function_sizes(), moves=moves)
@@ -233,6 +256,7 @@ def main():
                 # rather than with whatever is at the address it comes to
                 built = first <= value < last and (
                     got - value in moves.near(value)
+                    or any(a <= value < b and got - value == shift for a, b, shift in loop_ends)
                     or code
                     and got - value in moves.near(value, INDEXED_REACH)
                     and indexed_displacement(md, before, base, at)

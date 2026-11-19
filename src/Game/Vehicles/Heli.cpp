@@ -1,7 +1,7 @@
-#include <new>
-// Camera.h ahead of handlingMgr.h (Heli.h's): the original's .rdata has MAX_HORIZ_MOUSE_ACCEL ahead of 3.6f and 50.0f
-// (871668), and its initialisers have MIN_HORIZONTAL_ACCEL's first (8538a0)
+// Camera.h first, for MIN_HORIZONTAL_ACCEL's place among the header constants (c1c974); the original's .rdata has its
+// MAX_HORIZ_MOUSE_ACCEL ahead of handlingMgr.h's 3.6f and 50.0f (871668) too
 #include "../Core/Camera.h"
+#include <new>
 #include "Heli.h"
 #include "../Audio/AEVehicleAudioEntity.h"
 #include "../Audio/AudioEngine.h"
@@ -10,7 +10,6 @@
 #include "../Collision/Collision.h"
 #include "../Control/carctrl.h"
 #include "../Control/darkel.h"
-#include "../Core/Camera.h"
 #include "../Core/Fire.h"
 #include "../Core/Game.h"
 #include "../Core/Clock.h"
@@ -51,11 +50,12 @@
 // defined in Weapon.cpp (the DWARF declares it there)
 void FireOneInstantHitRound(CVector *pStart, CVector *pEnd, Int32 Damage);
 
-CHeli *CHeli::pHelis[2];
-HeliSearchLight CHeli::HeliSearchLights[4];
-UInt32 CHeli::NumberOfSearchLights;
-UInt32 CHeli::TestForNewRandomHelisTimer;
+// the other way round from the original's .bss (c1c960-c1c974): the precompiled header lays out the last defined first
 bool CHeli::bHeliControlsCheat;
+UInt32 CHeli::NumberOfSearchLights;
+CHeli *CHeli::pHelis[2];
+UInt32 CHeli::TestForNewRandomHelisTimer;
+HeliSearchLight CHeli::HeliSearchLights[4];
 bool CHeli::bPoliceHelisAllowed = true;
 
 CHeli::CHeli(int MI, UInt8 CreatedBy)
