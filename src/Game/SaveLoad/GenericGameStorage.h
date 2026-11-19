@@ -73,14 +73,17 @@ public:
     static char *GetNameOfSavedGame(int SlotNumber);
     // inline (GenericGameStorage.h:140): by value, as Android's; Frontend.cpp's out-of-line copy is 572eb0 (PCSave.cpp's
     // 619020 returns &ms_Slots[i] and is another accessor, not this one)
-    static int GetSlot(int32 i) { return ms_Slots[i]; }
+    // FAKEMATCH (#3382): the bodies of GetSlot, GetSlotPC, GetSlotFileNamePC and GetSlotSaveDatePC are in the files that
+    // read them, as an inline here touches the statics before GenericGameStorage.cpp's definitions, which puts them last
+    // of its .bss
+    static int GetSlot(int32 i);
     // inline (GenericGameStorage.h:202, int32 *); PCSave.cpp's out-of-line copy is 619020
-    static int32 *GetSlotPC(int slotNum) { return &ms_Slots[slotNum]; }
+    static int32 *GetSlotPC(int slotNum);
     // inline (GenericGameStorage.h:203)
-    static char *GetSlotFileNamePC(int slotNum) { return ms_SlotFileName[slotNum]; }
+    static char *GetSlotFileNamePC(int slotNum);
     // inline (GenericGameStorage.h:204): libGTASA's GetSavedGameDateAndTime inlines it (GenericGameStorage.cpp:109),
     // and GenericGameStorage.cpp's out-of-line copy is 618cf0
-    static char *GetSlotSaveDatePC(int slotNum) { return ms_SlotSaveDate[slotNum]; }
+    static char *GetSlotSaveDatePC(int slotNum);
     static bool RestoreForStartLoad();
     static void InitNewSettingsAfterLoad();
     static void DoGameSpecificStuffBeforeSave();
@@ -93,8 +96,9 @@ private:
     friend char *GetSavedGameDateAndTime(int SlotNumber);
     friend class C_PcSave;
     static UInt32 ms_CheckSum;
-    static char ms_LoadFileName[260];
-    static char ms_LoadFileNameWithPath[260];
+    // PC's are 100 bytes (c15fc8 and c15f60, 8-aligned, 0x68 apart), Android's 260
+    static char ms_LoadFileName[100];
+    static char ms_LoadFileNameWithPath[100];
     static char ms_ValidSaveName[260];
     static char ms_SaveFileNameJustSaved[260];
     static char ms_BlockTagName[6];

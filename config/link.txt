@@ -24261,6 +24261,7 @@ bss/009601f0_unk_9601f0.asm
 bss/00965524_CabDriverModelRandomizedIndex.asm
 bss/0096553c_unk_96553c.asm
 bss/00965554_unk_965554.asm
+bss/00965590_unk_965590.asm
 bss/00965960_m.asm
 bss/009689dc_plugin_253F2FA_TK.asm
 bss/009689fc_unk_9689fc.asm
@@ -24398,7 +24399,7 @@ bss/00b79f94.asm
 bss/00b7bd50_unk_b7bd50.asm
 bss/00b7cb8c_unk_b7cb8c.asm
 bss/00b7cba8_unk_b7cba8.asm
-bss/00b992c0_unk_b992c0.asm
+bss/00b9acd0_unk_b9acd0.asm
 bss/00b9b7d0_unk_b9b7d0.asm
 bss/00b9b7d4_unk_b9b7d4.asm
 bss/00b9b8f0_eaten.asm

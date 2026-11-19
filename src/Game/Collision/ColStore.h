@@ -36,7 +36,10 @@ public:
     static int32 GetSize() { return NUM_COL_SLOTS; }
     static int32 AddColSlot(const char *pName);
     static void RemoveColSlot(int32 index);
-    static bool IsValidSlot(int32 index) { return ms_pColPool->GetSlot(index) != NULL; }
+    // FAKEMATCH (#3382): the bodies of IsValidSlot, GetFirstModel and GetLastModel are in the files that read them, as
+    // an inline here touches ms_pColPool before ColStore.cpp's definitions, which puts it last of the file's .bss, after
+    // m_onlyBB, where the original has it before (Android has the bodies here)
+    static bool IsValidSlot(int32 index);
     static const char *GetColName(int32);
     static int32 FindColSlot(const char *pName);
     static void AddRef(int32 index);
@@ -45,16 +48,8 @@ public:
     static bool LoadCol(int32 index, uint8 *pBuffer, int32 size);
     static void RemoveCol(int32 index);
     static void IncludeModelIndex(int32 index, int32 modelIndex);
-    static int32 GetFirstModel(int32 index)
-    {
-        ColDef *pColDef = ms_pColPool->GetSlot(index);
-        return pColDef->firstModel;
-    }
-    static int32 GetLastModel(int32 index)
-    {
-        ColDef *pColDef = ms_pColPool->GetSlot(index);
-        return pColDef->lastModel;
-    }
+    static int32 GetFirstModel(int32 index);
+    static int32 GetLastModel(int32 index);
     static CRect &GetBoundingBox(int32 index);
     static void SetCollisionRequired(const CVector &posn, int32 areaCode);
     static void LoadCollision(CVector posn, bool bLoadScene);

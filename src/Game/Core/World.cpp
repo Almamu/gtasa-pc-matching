@@ -1,3 +1,7 @@
+// FAKEMATCH (#3382): defined ahead of the header, as the original's .bss has it after every CWorld static,
+// ms_nCurrentScanCode included, which World.h's inlines touch first (Android defines it after them)
+int FilledColPointIndex;
+
 #include "World.h"
 #include <stdio.h>
 #include "Debug.h"
@@ -59,6 +63,7 @@
 #include "../Control/replay.h"
 
 CPlayerInfo CWorld::Players[2];
+uint8 CWorld::PlayerInFocus;
 bool8 CWorld::bDoingCarCollisions;
 bool8 CWorld::bNoMoreCollisionTorque;
 bool8 CWorld::bIncludeDeadPeds;
@@ -77,7 +82,6 @@ CPtrListSingleLink CWorld::ms_aLodPtrLists[900];
 CPtrListDoubleLink CWorld::ms_listMovingEntityPtrs;
 CPtrListDoubleLink CWorld::ms_listObjectsWithControlCode;
 
-int FilledColPointIndex;
 
 extern uint8 gCurCamColVars;
 
