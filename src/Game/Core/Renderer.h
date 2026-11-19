@@ -58,14 +58,13 @@ public:
     static void RenderEverythingBarRoads();
     static void RenderFadingInEntities();
     static void RenderFadingInUnderwaterEntities();
-    // RenderVehiclesButNotBoats, RenderBoats and RenderOneFadingObject: libGTASA's DWARF declares them (Renderer.h:102,
-    // 103, 107) and no unit of libGTASA defines them; they pay for the count-fragile units' header moves (#3499)
+    // libGTASA's DWARF declares these two (Renderer.h:102, 103) and no unit of libGTASA defines them; they pay for the
+    // count-fragile units' header moves (#3499)
     static void RenderVehiclesButNotBoats();
     static void RenderBoats();
     static void RenderFirstPersonVehicle();
     static void RenderOneRoad(CEntity *pEntity);
     static void RenderOneNonRoad(CEntity *pEntity);
-    static void RenderOneFadingObject(Int32);
     static bool SetupVehiclePedLights(CPhysical *pEntity);
     static void RemoveVehiclePedLights(CPhysical *pEntity, bool ResetColours);
     static void RequestObjectsInDirection(const CVector &posn, float heading, int32 flags);

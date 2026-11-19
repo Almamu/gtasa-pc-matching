@@ -130,14 +130,6 @@ void AddVehicleRemapTxd(const char *pName, int32 txdIndex);
 class CVehicleModelInfo : public CClumpModelInfo
 {
 public:
-    // the DWARF's anonymous enum in CVehicleModelInfo (VehicleModelInfo.h:274): ms_lightsOn's indices
-    enum
-    {
-        FRONT_LEFT_LIGHT,
-        FRONT_RIGHT_LIGHT,
-        REAR_LEFT_LIGHT,
-        REAR_RIGHT_LIGHT,
-    };
     RpMaterial *pCustomPlateMaterial;  // 0x24
     char tabCustomPlateText[9];  // 0x28
     uint8 nCarplateDesign;  // 0x31

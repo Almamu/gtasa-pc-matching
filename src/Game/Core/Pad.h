@@ -237,15 +237,23 @@ public:
     static bool GetMapPadOneToPadTwo() { return m_bMapPadOneToPadTwo; }
     static void SetDebugCamPC(bool OnOrOff);
     bool RightStickJustMoved();
-    // declared out of line in Android, and unreferenced on PC
+    // declared out of line in Android, and unreferenced on PC. StartButtonJustDown to LeftShoulder1JustUp, and
+    // DPadLeftJustUp to ButtonTriangleJustUp below, are in libGTASA's DWARF (Pad.h:500-512, 525-543) and Android's
+    // Pad.h, and no unit of libGTASA defines them: they pay for the count-fragile units' header moves (#3499)
+    bool StartButtonJustDown();
+    bool StartButtonJustUp();
+    bool LeftStickXJustActivated();
+    bool LeftStickYJustActivated();
+    bool RightStickXJustActivated();
+    bool RightStickYJustActivated();
     bool LeftShoulder1Down();
+    bool RightShoulder1Down();
+    bool LeftShoulder1JustUp();
     bool LeftShoulder2JustDown();
     bool LeftShoulder2JustUp();
     bool RightShoulder2JustUp();
     bool DPadUpJustUp();
     bool DPadDownJustUp();
-    // DPadLeftJustUp to ButtonTriangleJustUp below: libGTASA's DWARF (Pad.h:525-543) and Android's Pad.h declare them,
-    // and no unit of libGTASA defines them; they pay for the count-fragile units' header moves (#3499)
     bool DPadLeftJustUp();
     bool DPadRightJustUp();
     bool DPadUpDown();
