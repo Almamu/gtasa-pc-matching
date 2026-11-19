@@ -203,4 +203,5 @@ public:
 };
 
 bool IsObjectPointerValid(CObject *pObject);
-bool IsObjectPointerValid_NotInWorld(CObject *pObject);
+// IsObjectPointerValid_NotInWorld isn't declared here: Android declares it in Object.cpp, ahead of
+// IsObjectPointerValid, and nothing outside Object.cpp calls it

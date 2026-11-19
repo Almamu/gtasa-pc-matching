@@ -132,7 +132,6 @@ class CShadows { public: static void Shutdown(); static void UpdatePermanentShad
 class CShopping { public: static void ShutdownForRestart(); };
 class CSkidmarks { public: static void Clear(); static void Shutdown(); static void Update(); };
 class CSpecialFX { public: static void Init(); static void Shutdown(); static void Update(); };
-class CStats { public: static void Init(); };
 class CStreaming
 {
 public:

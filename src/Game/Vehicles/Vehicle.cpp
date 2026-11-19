@@ -5842,16 +5842,6 @@ void CVehicle::ProcessDrivingAnims(CPed *pPed, bool8 playRadioAnim)
     }
 }
 
-// PC's, as in Automobile.cpp: no test of the strap3 script, and the damage halved once the game is all done
-inline void CVehicle::ReduceVehicleDamage(float &fDamage)
-{
-    if (GetStatus() != STATUS_PLAYER)
-        return;
-
-    if (CStats::GetPercentageProgress() >= 100.0f)
-        fDamage *= 0.5f;
-}
-
 void CVehicle::InflictDamage(CEntity *pInflictor, eWeaponType WeaponUsed, float damage, CVector Pos)
 {
     Bool8 bBeingShotAt = false;

@@ -155,6 +155,7 @@ public:
     }
     static char *GetNextSpace(char *pCharacters);
     static void FilterOutTokensFromString(char *String);
+    static CRGBA GetTokenColour(char *);  // libGTASA declares it here (font.h:294) with no body anywhere
     static uint8 FindSubFontCharacter(uint8 Character, uint8 subfont_type);
     static uint8 character_code(UInt8 a);
     static void SetProportional(bool8 prop);

@@ -573,8 +573,8 @@ public:
 // nothing else calls it
 bool IsPedPointerValid(CPed *pPed);
 bool IsPedPointerValid_NotInWorld(CPed *pPed);
-void RemoveAnimsFromAnimationBlock(RpClump *pClump, const char *pAnimBlock);
-void PlayRandomAnimationsFromAnimBlock(CPed *pPed, AssocGroupId grpId, uint32 animId, int32 numAnims);
+// RemoveAnimsFromAnimationBlock and PlayRandomAnimationsFromAnimBlock aren't declared here: Android's Ped.h has
+// neither (Ped.cpp defines them, as libGTASA's DWARF has it), and nothing outside Ped.cpp calls them
 
 #include "../Core/player.h"
 

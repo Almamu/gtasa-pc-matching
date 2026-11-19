@@ -606,3 +606,16 @@ public:
     void PickUpEntityWithWinch(CEntity *pToBePickedUp);
     bool BladeColSectorList(class CPtrList &list, CColModel &TestColModel, CMatrix &mat, int16 nAxis, float fImpactMult);
 };
+
+#include "../Core/Stats.h"
+
+// PC's: no test of the strap3 script, and the damage halved once the game is all done. libGTASA defines it inline in
+// Vehicle.cpp (line 2034); PC's Automobile.cpp inlines it into VehicleDamage too, so its body is here
+inline void CVehicle::ReduceVehicleDamage(float &fDamage)
+{
+    if (GetStatus() != STATUS_PLAYER)
+        return;
+
+    if (CStats::GetPercentageProgress() >= 100.0f)
+        fDamage *= 0.5f;
+}
