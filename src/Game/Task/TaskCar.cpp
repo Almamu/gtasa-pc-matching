@@ -2228,6 +2228,7 @@ CTask *CTaskComplexLeaveCar::CreateSubTask(const int iSubTaskType, CPed *pPed)
     case CTaskTypes::TASK_SIMPLE_PAUSE:
         pSubTask = new CTaskSimplePause(-1);
         break;
+    // FAKEMATCH (#3418): no default in libGTASA (one shared NULL, no row); it keeps cl's compare tree, not a sub chain
     default:
         pSubTask = NULL;
         break;

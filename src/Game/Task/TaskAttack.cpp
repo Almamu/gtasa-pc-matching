@@ -5141,6 +5141,7 @@ CTask *CTaskComplexKillPedOnFootMelee::CreateSubTask(int iSubTaskType, CPed *pPe
         m_pauseTimer = -1;
         pSubTask = NULL;
         break;
+    // FAKEMATCH (#3418): no default in libGTASA (one shared NULL, no row); it keeps cl's compare tree, not a sub chain
     default:
         pSubTask = NULL;
         break;
@@ -5223,6 +5224,7 @@ CTask *CTaskComplexDestroyCar::CreateSubTask(int iSubTaskType, CPed *pPed)
     case CTaskTypes::TASK_FINISHED:
         pSubTask = NULL;
         break;
+    // FAKEMATCH (#3418): no default in libGTASA (one shared NULL, no row); it keeps cl's compare tree, not a sub chain
     default:
         pSubTask = NULL;
         break;
@@ -5316,6 +5318,7 @@ CTask *CTaskComplexDestroyCarMelee::CreateSubTask(int iSubTaskType, CPed *pPed)
         m_pauseTimer = -1;
         pSubTask = NULL;
         break;
+    // FAKEMATCH (#3418): no default in libGTASA (one shared NULL, no row); it keeps cl's compare tree, not a sub chain
     default:
         pSubTask = NULL;
         break;
@@ -5365,6 +5368,7 @@ CTask *CTaskComplexDestroyCarArmed::CreateSubTask(int iSubTaskType, CPed *pPed)
                                                       TTaskComplexSeekEntityStandard::ms_fFollowNodeThresholdHeightChange,
                                                       true, true);
         break;
+    // FAKEMATCH (#3418): no default in libGTASA (one shared NULL, no row); it keeps cl's compare tree, not a sub chain
     default:
         pSubTask = NULL;
         break;
