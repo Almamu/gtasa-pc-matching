@@ -15,6 +15,14 @@ enum eZoneType
     ZONE_MAP,
 };
 
+// CZoneInfo's RadarMode (the DWARF's anonymous enum, zones.h:40)
+enum
+{
+    RADARMODE_OFF,
+    RADARMODE_ON,
+    RADARMODE_FLASHING,
+};
+
 // 0x11 bytes: CPopCycle::UpdateDealerStrengths walks ZoneInfoArray in that stride
 class CZoneInfo
 {

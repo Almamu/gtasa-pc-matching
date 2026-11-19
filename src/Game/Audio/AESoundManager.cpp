@@ -14,7 +14,9 @@ static float AE_SLOW_MO_FREQ_SCALING_FACTOR = 0.5f;
 // AESoundManager.h: its 4 symbols there move the count-fragile Stats.cpp ConstructStatLine (55a780), Init_overlay.cpp
 // LoadHandlingData (5bd830) or PedGroup.cpp AllocateDefaultTask (5f8180) with every set of the other header moves
 // tried (2026-11-19, #3105;
-// docs/symptoms/2026-11-19-1136-count-fragile-functions-follow-a-units-total-new-symbols-mod-64.md)
+// docs/symptoms/2026-11-19-1136-count-fragile-functions-follow-a-units-total-new-symbols-mod-64.md). (m65, on
+// 6557b10d2) Now Camera.cpp's ProcessArrestCamOne (518500): Camera.cpp's unit keeps it only at 0-3, 5, 50-52 and
+// 57-63 more symbols, and the other pending moves it reads (eFiringTasks 8, a Pad.h body 2) don't make up the rest
 enum
 {
     AE_SOUND_NOT_PLAYING,

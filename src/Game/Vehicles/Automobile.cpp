@@ -5133,10 +5133,13 @@ int32 CAutomobile::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoint
 static float fSteerSquared;
 
 static const float CAR_STEER_SMOOTH_RATE = 0.2f;
-// PC's mouse steering (names ours: Android has none of it)
-static const float fConst_87105c = -0.0035f;
-static const float fConst_871060 = 0.7f;
-static const float fConst_871064 = 0.975f;
+// PC's mouse steering (Android has none of it, so no names), as Bike.cpp's and QuadBike.cpp's
+// real name unknown: named from its use in the mouse steering of ProcessControlInputs (was fConst_87105c)
+static const float CAR_MOUSE_STEER_MULT = -0.0035f;
+// real name unknown: named from its use in the mouse steering of ProcessControlInputs (was fConst_871060)
+static const float CAR_MOUSE_STEER_RETURN_LIMIT = 0.7f;
+// real name unknown: named from its use in the mouse steering of ProcessControlInputs (was fConst_871064)
+static const float CAR_MOUSE_STEER_RETURN_RATE = 0.975f;
 
 // PC steers with the mouse where Android has GetNewSteeringAmt (written from the asm, below), compares the pedals against
 // 150.0f, squares the steering (keeping its sign) before scaling it by the lock, and clamps the steering with Min first
@@ -5169,13 +5172,13 @@ void CAutomobile::ProcessControlInputs(uint8 CtrlNum)
              CPad::GetPad(CtrlNum)->GetSteeringLeftRight() == 0))
         {
             if (!CPad::GetPad(CtrlNum)->NewState.m_bVehicleMouseLook)
-                fSteer += CPad::GetPad(CtrlNum)->GetAmountMouseMoved().x * fConst_87105c;
+                fSteer += CPad::GetPad(CtrlNum)->GetAmountMouseMoved().x * CAR_MOUSE_STEER_MULT;
 
             CVehicle::m_nLastControlInput = 2;
 
             // the steering comes back to the middle when the mouse is still, or looks around
-            if (CMaths::Abs(fSteer) < fConst_871060 || CPad::GetPad(CtrlNum)->NewState.m_bVehicleMouseLook)
-                fSteer *= CMaths::Pow(fConst_871064, CTimer::GetTimeStep());
+            if (CMaths::Abs(fSteer) < CAR_MOUSE_STEER_RETURN_LIMIT || CPad::GetPad(CtrlNum)->NewState.m_bVehicleMouseLook)
+                fSteer *= CMaths::Pow(CAR_MOUSE_STEER_RETURN_RATE, CTimer::GetTimeStep());
         }
         else if (CPad::GetPad(CtrlNum)->GetSteeringLeftRight() != 0 || CVehicle::m_nLastControlInput != 2)
         {
@@ -6064,6 +6067,9 @@ void CAutomobile::PreRender()
                     Green *= TimeVal / 100.0f;
                     Blue *= TimeVal / 100.0f;
                 }
+                // FAKEMATCH (#3437): the lone `else` on a line of its own is unbacked: libGTASA's rows can't tell it
+                // from a separate `if`, and this function's other else-ifs are `else if (` on one line. It's kept for
+                // cl's bytes only, as Android's separate `if` is 4828 bytes off
                 else
                 if (TimeVal > 412)
                 {

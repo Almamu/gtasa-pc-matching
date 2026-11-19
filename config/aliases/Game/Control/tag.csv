@@ -3,10 +3,10 @@ name,label
 ??_C@_07HDHIKFM@TAG_ALL?$AA@,aTag_all
 ?TheCamera@@3VCCamera@@A,TheCamera
 ?TriggerMessage@CGarages@@SAXPADFGF@Z,_ZN8CGarages14TriggerMessageEPcsts
+?gpTagMaterialPipe@@3PAURxPipeline@@A,unk_a9ad78
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
 ?ms_numTagged@CTagManager@@0IA,_ZN11CTagManager12ms_numTaggedE
 ?ms_numTags@CTagManager@@0IA,_ZN11CTagManager10ms_numTagsE
-?ms_pPipeline_a9ad78@CTagManager@@0PAURxPipeline@@A,unk_a9ad78
 ?ms_tagDesc@CTagManager@@0PAUTagDesc@1@A,_ZN11CTagManager10ms_tagDescE
 __local_src_Game_Control_tag__GAME_ACCELERATION_CONST,unk_a9ad88
 __local_src_Game_Control_tag__GAME_VELOCITY_CONST,unk_a9ad90
