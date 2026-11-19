@@ -1132,9 +1132,7 @@ void CVehicle::ResetAfterRender()
     }
 }
 
-// GetBodyDirtLevelUInt8's own & 0xF (Vehicle.h) is from its copy here (6d0a80), and libGTASA's inlined range in Render
-// ends after its `and`; Render masks it again, as Android's text does. The note isn't in Vehicle.h: two lines more there
-// move Camera.cpp's count windows (518500, 51a740)
+// Render masks GetBodyDirtLevelUInt8's value again, as Android's text does (Vehicle.h says why)
 void CVehicle::Render()
 {
     CCarFXRenderer::RemapDirt((CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex()),

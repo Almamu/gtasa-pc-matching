@@ -315,6 +315,10 @@ public:
     CCam() { Init(); }
     void SetPlayerVelocityFor1stPerson(float ThePlayersVel) { m_fPlayerVelocity = ThePlayersVel; }
     ~CCam() {}
+    // Android's, unused here, where Android's CCam declares it. It isn't dropped: without it PedGroup.cpp's
+    // AllocateDefaultTask (5f8180) and ControllerConfig.cpp's 52fe10 move (stl, 2026-11-19; EventHandler.cpp's 4c27d4,
+    // which it was first kept for, no longer does)
+    void AvoidWallsTopDownPed(const CVector &, const CVector &, float *, float *, float);
     void Init();
     void Process();
     void ClipBeta();
@@ -323,9 +327,6 @@ public:
     bool LookBehind();
     bool LookLeft();
     bool LookRight(bool bIsRight);
-    // Android's, unused here: declared for EventHandler.cpp, which without it moves 4c27d4
-    // (CEventHandler::ComputePotentialPedCollideResponse) with the declarations above
-    void AvoidWallsTopDownPed(const CVector &, const CVector &, float *, float *, float);
     // From the DWARF (Camera.h:297-306): declared in the original, with no PC function known to be them
     bool CollisionPointsVerticalLineCheck(const CVector &, const float &, const CVector &, const float, const float,
                                           float &, bool, const CVector &);
@@ -954,8 +955,6 @@ public:
     void SetCameraDirectlyBehindForFollowPed_ForAPed_CamOnAString(CPed *pPed);
     void SetCameraDirectlyInFrontForFollowPed_ForAPed_CamOnAString(CPed *pPed);
     void StoreValuesDuringInterPol(CVector &TheSource, CVector &TheTarget, CVector &TheUp, float &TheFOV);
-    // declared for EventHandler.cpp: without it, the three above move 4c27d4 (CEventHandler::ComputePotentialPedCollideResponse)
-    void UpdateSoundDistances();
     void CalculateFrustumPlanes(bool bMirrored);
     bool TryToStartNewCamMode(Int32 MovieCamMode);
     bool IsItTimeForNewcam(Int32 MovieCamMode, Int32 TimeWhenStarted);
@@ -986,6 +985,7 @@ public:
     float GetCutsceneBarHeight();
     bool IsTargetingActive();
     bool IsTargetingActive(class CPlayerPed *pPlayerPed);
+    void UpdateSoundDistances();
     void Process_Train_Camera_Control();
     void LoadTrainCamNodes(const char *);
     void NoTrainNodeFoundDefaults();

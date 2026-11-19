@@ -17,6 +17,11 @@
 #include "../Core/Camera.h"
 #include "../Vehicles/handlingMgr.h"
 
+// a time or key stored as 8.8 fixed point. libGTASA's rows put all of each `x / 256.0f` (the load, the conversion and
+// the multiply) at one column, where written out the division has its own: a macro (#2777). real name unknown: named
+// from what it does
+#define FX_DIV256(x) ((x) / 256.0f)
+
 RpHAnimHierarchy *GetAnimHierarchyFromSkinClump(RpClump *pClump);
 
 FxSphere_c::FxSphere_c()
@@ -388,7 +393,7 @@ bool8 FxSystem_c::Update(RwCamera *camPtr, float deltaTime)
         RwV3dSub(&fx2Cam, camPos, fxPos);
         m_distToCam = RwV3dLength(&fx2Cam);
 
-        float cullDist = m_bpPtr->m_cullDist_ui16 / 256.0f;
+        float cullDist = FX_DIV256(m_bpPtr->m_cullDist_ui16);
 
         bool8 culled = false;
 
@@ -408,7 +413,7 @@ bool8 FxSystem_c::Update(RwCamera *camPtr, float deltaTime)
             deltaTime = (m_timeMult_ui16 / 1000.0f) * deltaTime;
 
             if (m_useConstTime)
-                m_currTime = m_constTime_ui16 / 256.0f;
+                m_currTime = FX_DIV256(m_constTime_ui16);
             else
                 m_currTime += deltaTime;
 

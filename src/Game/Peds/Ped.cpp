@@ -2089,7 +2089,7 @@ void CPed::SetModelIndex(uint32 index)
     if (!CanUseTorsoWhenLooking())
         m_ik.SetFlag(PEDIK_TORSO_USED);
 
-    (*RPANIMBLENDCLUMPDATA(m_pRwObject))->SetVelocityPtr(&m_extractedVelocity.x);
+    RPANIMBLENDCLUMPDATAPTR(m_pRwObject)->SetVelocityPtr(&m_extractedVelocity.x);
 
     if (pModelInfo->GetHitColModel() == NULL)
         pModelInfo->CreateHitColModelSkinned((RpClump *)m_pRwObject);

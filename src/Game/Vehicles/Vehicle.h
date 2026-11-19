@@ -529,6 +529,8 @@ public:
     bool AddPassenger(CPed *pPed, uint8 nSeat);
     void SetDriver(CPed *pPed);
     bool UsesTandemSeating() const { return pHandling->bTandemSeating ? true : false; }
+    // its own & 0xF is from its copy in Vehicle.cpp (6d0a80), and libGTASA's inlined range in CVehicle::Render ends
+    // after its `and`
     uint8 GetBodyDirtLevelUInt8() { return (uint32)nBodyDirtLevel & 0xF; }
     float GetBodyDirtLevel() { return nBodyDirtLevel; }
     void SetBodyDirtLevel(float dirtLevel) { nBodyDirtLevel = dirtLevel; }

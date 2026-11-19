@@ -122,9 +122,17 @@ extern "C" RwRGBAReal AmbientSaturated;
 // name ours, not the original's (unconfirmed): the material's slot in the env map plugin
 #define ENVMAPPIPEDATAPTRPTR(_material) \
     ((CustomEnvMapPipeMaterialData **)((uint8 *)(_material) + CCustomCarEnvMapPipeline::ms_envMapPluginOffset))
+// the material's data itself. libGTASA's rows put all of a `*ENVMAPPIPEDATAPTRPTR(m)` read (the slot's address and its
+// load) at one column, the dereference's, where the two written out have a column each: a macro (#2777). real name
+// unknown: named after the slot's macro
+#define ENVMAPPIPEDATAPTR(_material) (*ENVMAPPIPEDATAPTRPTR(_material))
 // name ours, not the original's (unconfirmed): the geometry's day and night colour tables
 #define DNGEOMEXTENSION(_geometry) \
     ((CDNGeomExtension *)((uint8 *)(_geometry) + CCustomBuildingDNPipeline::ms_extraVertColourPluginOffset))
+// the geometry's night colour table. libGTASA's rows put all of GetExtraVertColourPtr's and
+// pluginExtraVertColourStreamWriteCB's read of it (the slot's address and the load) at one column, after an 8-character
+// cast: a macro (#2777). real name unknown: named from what it reads
+#define DNGEOMNIGHTCOLTABLE(_geometry) (DNGEOMEXTENSION(_geometry)->m_pNightColTable)
 
 int32 CCustomBuildingDNPipeline::ms_extraVertColourPluginOffset = -1;
 float CCustomBuildingDNPipeline::m_fDNBalanceParam = 1.0f;
@@ -510,7 +518,7 @@ void CCustomBuildingDNPipeline::CustomPipeRenderCB(RwResEntry *repEntry, void *o
     while (numMeshes-- > 0)
     {
         RpMaterial *material = instancedData->material;
-        CustomEnvMapPipeMaterialData *pData = *ENVMAPPIPEDATAPTRPTR(material);
+        CustomEnvMapPipeMaterialData *pData = ENVMAPPIPEDATAPTR(material);
         // Android's pass mask and bool (#800): the bool's test of bit 0 is cl's byte load and `and bl, 1`
         const uint32 matPassMask = CBMATFX_GET_PASS_CFG(material);
         const bool envMap = matPassMask & CBMATFX_ENVMAP_PASS_BIT;
@@ -695,7 +703,7 @@ RwStream *CCustomBuildingDNPipeline::pluginExtraVertColourStreamWriteCB(RwStream
                                                                         const void *pData, RwInt32 offset, RwInt32 size)
 {
     RpGeometry *pGeom = (RpGeometry *)pData;
-    uint8 **pInfo = *(uint8 ***)((uint8 *)pGeom + ms_extraVertColourPluginOffset);
+    uint8 **pInfo = (uint8 **)DNGEOMNIGHTCOLTABLE(pGeom);
 
     RwStreamWrite(pStream, pInfo, sizeof(uint32));
 
@@ -756,7 +764,7 @@ RwStream *CCustomBuildingDNPipeline::pluginExtraVertColourStreamReadCB(RwStream 
 
 uint8 *CCustomBuildingDNPipeline::GetExtraVertColourPtr(RpGeometry *pGeom)
 {
-    return *(uint8 **)((uint8 *)pGeom + ms_extraVertColourPluginOffset);
+    return (uint8 *)DNGEOMNIGHTCOLTABLE(pGeom);
 }
 
 // Android's returns the night table: PC's returns the address of what follows the tables. Nothing refers to it
@@ -802,7 +810,7 @@ void CCustomBuildingDNPipeline::SetFxEnvTexture(RpMaterial *pMaterial, RwTexture
 
 RwTexture *CCustomBuildingDNPipeline::GetFxEnvTexture(RpMaterial *pMaterial)
 {
-    CustomEnvMapPipeMaterialData *pData = *ENVMAPPIPEDATAPTRPTR(pMaterial);
+    CustomEnvMapPipeMaterialData *pData = ENVMAPPIPEDATAPTR(pMaterial);
     if (!pData)
         return NULL;
 
@@ -822,7 +830,7 @@ void CCustomBuildingDNPipeline::SetFxEnvScale(RpMaterial *pMaterial, float envSc
 
 float CCustomBuildingDNPipeline::GetFxEnvScaleX(RpMaterial *pMaterial)
 {
-    CustomEnvMapPipeMaterialData *pData = *ENVMAPPIPEDATAPTRPTR(pMaterial);
+    CustomEnvMapPipeMaterialData *pData = ENVMAPPIPEDATAPTR(pMaterial);
     if (!pData)
         return 0.0f;
 
@@ -831,7 +839,7 @@ float CCustomBuildingDNPipeline::GetFxEnvScaleX(RpMaterial *pMaterial)
 
 float CCustomBuildingDNPipeline::GetFxEnvScaleY(RpMaterial *pMaterial)
 {
-    CustomEnvMapPipeMaterialData *pData = *ENVMAPPIPEDATAPTRPTR(pMaterial);
+    CustomEnvMapPipeMaterialData *pData = ENVMAPPIPEDATAPTR(pMaterial);
     if (!pData)
         return 0.0f;
 
@@ -851,7 +859,7 @@ void CCustomBuildingDNPipeline::SetFxEnvTransScl(RpMaterial *pMaterial, float en
 
 float CCustomBuildingDNPipeline::GetFxEnvTransSclX(RpMaterial *pMaterial)
 {
-    CustomEnvMapPipeMaterialData *pData = *ENVMAPPIPEDATAPTRPTR(pMaterial);
+    CustomEnvMapPipeMaterialData *pData = ENVMAPPIPEDATAPTR(pMaterial);
     if (!pData)
         return 0.0f;
 
@@ -860,7 +868,7 @@ float CCustomBuildingDNPipeline::GetFxEnvTransSclX(RpMaterial *pMaterial)
 
 float CCustomBuildingDNPipeline::GetFxEnvTransSclY(RpMaterial *pMaterial)
 {
-    CustomEnvMapPipeMaterialData *pData = *ENVMAPPIPEDATAPTRPTR(pMaterial);
+    CustomEnvMapPipeMaterialData *pData = ENVMAPPIPEDATAPTR(pMaterial);
     if (!pData)
         return 0.0f;
 
@@ -877,7 +885,7 @@ void CCustomBuildingDNPipeline::SetFxEnvShininess(RpMaterial *pMaterial, float e
 
 float CCustomBuildingDNPipeline::GetFxEnvShininess(RpMaterial *pMaterial)
 {
-    CustomEnvMapPipeMaterialData *pData = *ENVMAPPIPEDATAPTRPTR(pMaterial);
+    CustomEnvMapPipeMaterialData *pData = ENVMAPPIPEDATAPTR(pMaterial);
     if (!pData)
         return 0.0f;
 

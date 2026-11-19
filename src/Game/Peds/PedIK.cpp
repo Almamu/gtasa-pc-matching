@@ -338,7 +338,7 @@ void CPedIK::PitchForSlope()
     static const float IK_APPLY_ROT_HIPS_MULT = 30.0f;
     static const float IK_APPLY_ROT_ANKLE_MULT = -30.0f;
 
-    CAnimBlendClumpData *pAnimBlendClump = *RPANIMBLENDCLUMPDATA((RpClump *)m_pPed->m_pRwObject);
+    CAnimBlendClumpData *pAnimBlendClump = RPANIMBLENDCLUMPDATAPTR((RpClump *)m_pPed->m_pRwObject);
     RpHAnimHierarchy *pHierarchy = GetAnimHierarchyFromSkinClump((RpClump *)m_pPed->m_pRwObject);
     bool bOnTheGround = false;
 

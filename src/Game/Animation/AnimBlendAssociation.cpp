@@ -42,7 +42,7 @@ void CAnimBlendStaticAssociation::Init(RpClump *pClump, CAnimBlendHierarchy *pAn
         return;
     }
 
-    CAnimBlendClumpData *pClumpData = *RPANIMBLENDCLUMPDATA(pClump);
+    CAnimBlendClumpData *pClumpData = RPANIMBLENDCLUMPDATAPTR(pClump);
 
     m_iNumAnimBlendNodes = pClumpData->GetNumberOfBones();
 
@@ -159,7 +159,7 @@ CAnimBlendAssociation::~CAnimBlendAssociation()
 
 void CAnimBlendAssociation::Init(RpClump *pClump, CAnimBlendHierarchy *pAnimBlendHierarchy)
 {
-    CAnimBlendClumpData *pClumpData = *RPANIMBLENDCLUMPDATA(pClump);
+    CAnimBlendClumpData *pClumpData = RPANIMBLENDCLUMPDATAPTR(pClump);
 
     m_iNumAnimBlendNodes = pClumpData->GetNumberOfBones();
 

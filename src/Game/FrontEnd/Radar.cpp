@@ -37,29 +37,8 @@
 #include <stdio.h>
 #include "../Core/ModelIds.h"
 
-// Android's Radar.h and zones.h enums, kept in this file: RadarMode in zones.h moves Init_overlay.cpp's count-fragile
-// CStreaming::ReadIniFile (5bccd0). The radar sprites went to Radar.h unchanged; these two are the DWARF's Radar.h:117
-// and :165, but the first in Radar.h, alone or with the second, moves ReadIniFile and PedGroup.cpp's sub_5f7800
-
-// ShowRadarTraceWithHeight's blip shapes: where the blip is against the player
-enum
-{
-    BLIP_HEIGHER_THAN_PLAYER,
-    BLIP_LOWER_THAN_PLAYER,
-    BLIP_LEVEL_TO_PLAYER,
-};
-
-// the airstrips planes get a runway blip for (airstrip_table)
-enum
-{
-    RADAR_AIRSTRIP_LA,
-    RADAR_AIRSTRIP_SF,
-    RADAR_AIRSTRIP_VEGAS,
-    RADAR_AIRSTRIP_DESERT,
-    RADAR_AIRSTRIP_MAX,
-};
-
-// CZoneInfo's RadarMode (Android's zones.h)
+// CZoneInfo's RadarMode (Android's zones.h:40), here and in zones.cpp and gangwars.cpp: in zones.h it moved
+// Init_overlay.cpp's count-fragile cHandlingDataMgr::LoadHandlingData (5bd830; tried for #3410)
 enum
 {
     RADARMODE_OFF,
