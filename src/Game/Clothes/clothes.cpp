@@ -344,12 +344,12 @@ void CClothes::RequestMotionGroupAnims()
 
     if (grpId == ANIM_PLAYER_FAT_PED)
     {
-        CStreaming::RequestAnimations(fatAnimBlockId, STREAMING_GAME_REQUIRED | STREAMING_PRIORITY_REQUEST);
+        CStreaming::RequestAnimations(fatAnimBlockId, STRFLAG_DONTDELETE | STRFLAG_PRIORITY_LOAD);
         CStreaming::SetAnimationsAreDeletable(muscleAnimBlockId);
     }
     else if (grpId == ANIM_PLAYER_MUSCLE_PED)
     {
-        CStreaming::RequestAnimations(muscleAnimBlockId, STREAMING_GAME_REQUIRED | STREAMING_PRIORITY_REQUEST);
+        CStreaming::RequestAnimations(muscleAnimBlockId, STRFLAG_DONTDELETE | STRFLAG_PRIORITY_LOAD);
         CStreaming::SetAnimationsAreDeletable(fatAnimBlockId);
     }
     else

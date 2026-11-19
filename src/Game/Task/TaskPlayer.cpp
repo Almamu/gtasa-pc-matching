@@ -990,7 +990,7 @@ void CTaskSimplePlayerOnFoot::PlayIdleAnimations(CPlayerPed *pPlayerPed)
                 pAnim = CAnimManager::BlendAnimation((RpClump *)pPlayerPed->GetRwObject(),
                                                      (AssocGroupId)aIdleAnims[anim][1],
                                                      (AnimationId)aIdleAnims[anim][0], 8.0f);
-                pAnim->SetFlag(ASSOC_IDLE);
+                pAnim->SetFlag(ABA_FLAG_USER2);
                 timeLastIdlePlayed = howLongAgo;
                 lastIdlePlayed = anim;
                 // PASSED_STRAP3, CONTEXT_GLOBAL_SINGING
@@ -1008,7 +1008,7 @@ void CTaskSimplePlayerOnFoot::PlayIdleAnimations(CPlayerPed *pPlayerPed)
             for (pAnim = RpAnimBlendClumpGetFirstAssociation((RpClump *)pPlayerPed->GetRwObject()); pAnim;
                  pAnim = RpAnimBlendGetNextAssociation(pAnim))
             {
-                if (pAnim->IsFlagSet(ASSOC_IDLE))
+                if (pAnim->IsFlagSet(ABA_FLAG_USER2))
                     pAnim->SetBlendDelta(-8.0f);
             }
         }
@@ -1307,7 +1307,7 @@ void CTaskSimplePlayerOnFoot::PlayerControlDucked(CPlayerPed *pPlayerPed)
             {
                 pAnim = CAnimManager::BlendAnimation((RpClump *)pPlayerPed->m_pRwObject, ANIM_STD_PED,
                                                      ANIM_STD_WEAPON_FWD, fStandUpBlendDelta);
-                pAnim->SetFlag(ASSOC_RUNNING);
+                pAnim->SetFlag(ABA_FLAG_ISPLAYING);
                 pPlayerPed->GetPlayerData()->m_moveBlendRatio = 1.0f;
                 CVector2D vecTempGunMove(1.0f, 0.0f);
                 pPlayerPed->GetPedIntelligence()->GetTaskUseGun()->ControlGunMove(&vecTempGunMove);
@@ -1319,7 +1319,7 @@ void CTaskSimplePlayerOnFoot::PlayerControlDucked(CPlayerPed *pPlayerPed)
             {
                 pAnim = CAnimManager::BlendAnimation((RpClump *)pPlayerPed->m_pRwObject, pPlayerPed->m_motionAnimGroup,
                                                      ANIM_STD_RUN, fStandUpBlendDelta);
-                pAnim->SetFlag(ASSOC_RUNNING);
+                pAnim->SetFlag(ABA_FLAG_ISPLAYING);
                 pPlayerPed->GetPlayerData()->m_moveBlendRatio = TEST_PLAYER_BLEND_RUN_FROM_DUCK_SPEED;
                 pPlayerPed->m_eMoveState = PEDMOVE_RUN;
                 pPlayerPed->m_eMoveStateAnim = PEDMOVE_RUN;
@@ -1328,7 +1328,7 @@ void CTaskSimplePlayerOnFoot::PlayerControlDucked(CPlayerPed *pPlayerPed)
             {
                 pAnim = CAnimManager::BlendAnimation((RpClump *)pPlayerPed->m_pRwObject, pPlayerPed->m_motionAnimGroup,
                                                      ANIM_STD_WALK, fStandUpBlendDelta);
-                pAnim->SetFlag(ASSOC_RUNNING);
+                pAnim->SetFlag(ABA_FLAG_ISPLAYING);
                 pPlayerPed->GetPlayerData()->m_moveBlendRatio = TEST_PLAYER_BLEND_RUN_FROM_DUCK_SPEED;
                 pPlayerPed->m_eMoveState = PEDMOVE_WALK;
                 pPlayerPed->m_eMoveStateAnim = PEDMOVE_WALK;
@@ -2267,7 +2267,7 @@ bool CTaskSimpleSwim::ProcessPed(CPed *pPed)
         if (pAnim)
         {
             if (pAnim->GetAnimId() == ANIM_STD_CLIMB_GRAB)
-                pAnim->SetFlag(ASSOC_FADEOUTWHENDONE);
+                pAnim->SetFlag(ABA_FLAG_ISFINISHAUTOREMOVE);
             else
                 pAnim->SetBlendDelta(-4.0f);
 

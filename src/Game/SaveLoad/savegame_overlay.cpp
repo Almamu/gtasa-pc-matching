@@ -298,7 +298,7 @@ bool CStreaming::Save()
     {
         flags = 0xff;
 
-        if (ms_aInfoForModel[i].GetStatus() == STREAMING_LOADED)
+        if (ms_aInfoForModel[i].GetStatus() == STRINFO_LOADED)
             flags = ms_aInfoForModel[i].GetFlags();
         CGenericGameStorage::SaveDataToWorkBuffer(&flags, sizeof(flags));
     }
@@ -313,7 +313,7 @@ bool CStreaming::Load()
     {
         CGenericGameStorage::LoadDataFromWorkBuffer(&flags, sizeof(flags));
 
-        if (ms_aInfoForModel[i].GetStatus() == STREAMING_LOADED && flags != 0xff)
+        if (ms_aInfoForModel[i].GetStatus() == STRINFO_LOADED && flags != 0xff)
             ms_aInfoForModel[i].SetFlag(flags);
     }
     return true;

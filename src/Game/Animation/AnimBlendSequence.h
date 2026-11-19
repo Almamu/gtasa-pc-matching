@@ -9,11 +9,13 @@
 #undef MoveMemory
 #endif
 
-#define SEQ_KEYFRAMES_HAVE_ROTATION 1
-#define SEQ_KEYFRAMES_HAVE_TRANSLATION 2
-#define SEQ_KEYFRAMES_COMPRESSED 4
-#define SEQ_KEYFRAMES_IN_BLOCK 8
-#define SEQ_HAS_BONETAG 0x10
+// m_bitsFlag bits: the DWARF's names, from an anonymous enum of AnimBlendSequence.h; defines here, as an enum constant
+// costs each including unit a symbol
+#define ABS_FLAG_HASROTATION 1
+#define ABS_FLAG_HASTRANSLATION 2
+#define ABS_FLAG_ISCOMPRESSED 4
+#define ABS_FLAG_DOESNT_OWN_KEYMEM 8  // the keyframes are in the animation block's memory
+#define ABS_FLAG_USE_BONE_TAG 0x10
 
 class CAnimBlendSequence
 {
@@ -53,7 +55,7 @@ public:
     void ClearFlag(uint32 flag) { m_bitsFlag &= ~flag; }
     bool IsFlagSet(uint32 flag) { return (m_bitsFlag & flag) ? true : false; }
     // FAKEMATCH (#3258): libGTASA's CAnimBlendSequence has no such member; the DWARF and Android's text test
-    // IsFlagSet(SEQ_KEYFRAMES_IN_BLOCK) in place, as every other caller now does. CAnimBlendHierarchy::MoveMemory
+    // IsFlagSet(ABS_FLAG_DOESNT_OWN_KEYMEM) in place, as every other caller now does. CAnimBlendHierarchy::MoveMemory
     // (4cf800) alone still needs it: IsFlagSet there (with or without `i` at the top, as libGTASA declares it) is
     // 57 bytes off and the bitfield read in place 40, both in the copy loop's registers. Its body is in
     // AnimBlendHierarchy.cpp, its one user: in the class it cost every unit 2 more symbols, which with the precompiled
@@ -63,7 +65,7 @@ public:
     void SetName(const char *pName);
     void SetNumFrames(int32 iNumKeyFrames, bool bHasTranslation, bool bCompressed, uint8 *pKeyMem);
     uint32 GetNameHashKey() { return m_nameHashKey; }
-    bool HasBoneTag() { return IsFlagSet(SEQ_HAS_BONETAG); }
+    bool HasBoneTag() { return IsFlagSet(ABS_FLAG_USE_BONE_TAG); }
     int32 GetBoneTag() { return m_boneTag; }
     void SetBoneTag(int32 tag);
     int32 GetNumKeyFrames() const { return m_iNumKeyFrames; }
@@ -79,7 +81,7 @@ public:
 
 inline CAnimBlendKeyFrame &CAnimBlendSequence::GetKeyFrame(int32 i)
 {
-    if (IsFlagSet(SEQ_KEYFRAMES_HAVE_TRANSLATION))
+    if (IsFlagSet(ABS_FLAG_HASTRANSLATION))
         return *(CAnimBlendKeyFrame *)(m_pKeyFrames + i * sizeof(CAnimBlendKeyFrame));
     else
         return *(CAnimBlendKeyFrame *)(m_pKeyFrames + i * sizeof(CAnimBlendKeyFrameNoTrans));
@@ -87,7 +89,7 @@ inline CAnimBlendKeyFrame &CAnimBlendSequence::GetKeyFrame(int32 i)
 
 inline CCompressedAnimBlendKeyFrame &CAnimBlendSequence::GetCompressedKeyFrame(int32 i)
 {
-    if (IsFlagSet(SEQ_KEYFRAMES_HAVE_TRANSLATION))
+    if (IsFlagSet(ABS_FLAG_HASTRANSLATION))
         return *(CCompressedAnimBlendKeyFrame *)(m_pKeyFrames + i * sizeof(CCompressedAnimBlendKeyFrame));
     else
         return *(CCompressedAnimBlendKeyFrame *)(m_pKeyFrames + i * sizeof(CCompressedAnimBlendKeyFrameNoTrans));

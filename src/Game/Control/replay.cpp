@@ -801,7 +801,7 @@ CPed *CReplay::DealWithNewPedPacket(CPacketNewPed *pPacket, bool bPlayer, CPacke
             CStreaming::RequestModel(pPacket->field_2, 0);
             CStreaming::LoadAllRequestedModels(false);
         }
-        if (CStreaming::ms_aInfoForModel[pPacket->field_2].GetStatus() == STREAMING_LOADED)
+        if (CStreaming::ms_aInfoForModel[pPacket->field_2].GetStatus() == STRINFO_LOADED)
         {
             if (pPacket->field_4 == 0)
             {

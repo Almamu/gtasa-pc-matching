@@ -232,7 +232,7 @@ void CGangWars::Update()
             {
                 if (State == GW_INACTIVE)
                 {
-                    if (CWeather::WeatherRegion == WEATHER_REGION_LA)
+                    if (CWeather::WeatherRegion == WEATHERREGION_LA)
                         TimeTillNextAttack -= CTimer::GetTimeElapsedInMilliseconds();
                     else
                         TimeTillNextAttack -= CTimer::GetTimeElapsedInMilliseconds() * 0.06f;

@@ -226,16 +226,16 @@ void CCheat::AddToCheatString(char NewChar)
 
 void CCheat::WeaponCheat1()
 {
-    CStreaming::RequestModel(331, STREAMING_GAME_REQUIRED);
-    CStreaming::RequestModel(336, STREAMING_GAME_REQUIRED);
-    CStreaming::RequestModel(344, STREAMING_GAME_REQUIRED);
-    CStreaming::RequestModel(346, STREAMING_GAME_REQUIRED);
-    CStreaming::RequestModel(349, STREAMING_GAME_REQUIRED);
-    CStreaming::RequestModel(352, STREAMING_GAME_REQUIRED);
-    CStreaming::RequestModel(355, STREAMING_GAME_REQUIRED);
-    CStreaming::RequestModel(357, STREAMING_GAME_REQUIRED);
-    CStreaming::RequestModel(359, STREAMING_GAME_REQUIRED);
-    CStreaming::RequestModel(365, STREAMING_GAME_REQUIRED);
+    CStreaming::RequestModel(331, STRFLAG_DONTDELETE);
+    CStreaming::RequestModel(336, STRFLAG_DONTDELETE);
+    CStreaming::RequestModel(344, STRFLAG_DONTDELETE);
+    CStreaming::RequestModel(346, STRFLAG_DONTDELETE);
+    CStreaming::RequestModel(349, STRFLAG_DONTDELETE);
+    CStreaming::RequestModel(352, STRFLAG_DONTDELETE);
+    CStreaming::RequestModel(355, STRFLAG_DONTDELETE);
+    CStreaming::RequestModel(357, STRFLAG_DONTDELETE);
+    CStreaming::RequestModel(359, STRFLAG_DONTDELETE);
+    CStreaming::RequestModel(365, STRFLAG_DONTDELETE);
 
     CStreaming::LoadAllRequestedModels(false);
 
@@ -277,15 +277,15 @@ void CCheat::WeaponCheat1()
 
 void CCheat::WeaponCheat2()
 {
-    CStreaming::RequestModel(335, STREAMING_GAME_REQUIRED);
-    CStreaming::RequestModel(342, STREAMING_GAME_REQUIRED);
-    CStreaming::RequestModel(348, STREAMING_GAME_REQUIRED);
-    CStreaming::RequestModel(350, STREAMING_GAME_REQUIRED);
-    CStreaming::RequestModel(372, STREAMING_GAME_REQUIRED);
-    CStreaming::RequestModel(356, STREAMING_GAME_REQUIRED);
-    CStreaming::RequestModel(358, STREAMING_GAME_REQUIRED);
-    CStreaming::RequestModel(361, STREAMING_GAME_REQUIRED);
-    CStreaming::RequestModel(366, STREAMING_GAME_REQUIRED);
+    CStreaming::RequestModel(335, STRFLAG_DONTDELETE);
+    CStreaming::RequestModel(342, STRFLAG_DONTDELETE);
+    CStreaming::RequestModel(348, STRFLAG_DONTDELETE);
+    CStreaming::RequestModel(350, STRFLAG_DONTDELETE);
+    CStreaming::RequestModel(372, STRFLAG_DONTDELETE);
+    CStreaming::RequestModel(356, STRFLAG_DONTDELETE);
+    CStreaming::RequestModel(358, STRFLAG_DONTDELETE);
+    CStreaming::RequestModel(361, STRFLAG_DONTDELETE);
+    CStreaming::RequestModel(366, STRFLAG_DONTDELETE);
 
     CStreaming::LoadAllRequestedModels(false);
 
@@ -325,14 +325,14 @@ void CCheat::WeaponCheat2()
 
 void CCheat::WeaponCheat3()
 {
-    CStreaming::RequestModel(341, STREAMING_GAME_REQUIRED);
-    CStreaming::RequestModel(347, STREAMING_GAME_REQUIRED);
-    CStreaming::RequestModel(351, STREAMING_GAME_REQUIRED);
-    CStreaming::RequestModel(353, STREAMING_GAME_REQUIRED);
-    CStreaming::RequestModel(356, STREAMING_GAME_REQUIRED);
-    CStreaming::RequestModel(360, STREAMING_GAME_REQUIRED);
-    CStreaming::RequestModel(363, STREAMING_GAME_REQUIRED);
-    CStreaming::RequestModel(364, STREAMING_GAME_REQUIRED);
+    CStreaming::RequestModel(341, STRFLAG_DONTDELETE);
+    CStreaming::RequestModel(347, STRFLAG_DONTDELETE);
+    CStreaming::RequestModel(351, STRFLAG_DONTDELETE);
+    CStreaming::RequestModel(353, STRFLAG_DONTDELETE);
+    CStreaming::RequestModel(356, STRFLAG_DONTDELETE);
+    CStreaming::RequestModel(360, STRFLAG_DONTDELETE);
+    CStreaming::RequestModel(363, STRFLAG_DONTDELETE);
+    CStreaming::RequestModel(364, STRFLAG_DONTDELETE);
 
     CStreaming::LoadAllRequestedModels(false);
 
@@ -463,12 +463,12 @@ CVehicle *CCheat::VehicleCheat(int32 modelId)
     }
 
     uint32 flags = CStreaming::GetModelFlags(modelId);
-    CStreaming::RequestModel(modelId, STREAMING_GAME_REQUIRED);
+    CStreaming::RequestModel(modelId, STRFLAG_DONTDELETE);
     CStreaming::LoadAllRequestedModels(false);
 
     if (CStreaming::HasModelLoaded(modelId))
     {
-        if (!(flags & STREAMING_GAME_REQUIRED))
+        if (!(flags & STRFLAG_DONTDELETE))
         {
             CStreaming::SetModelIsDeletable(modelId);
             CStreaming::SetModelTxdIsDeletable(modelId);
@@ -833,7 +833,7 @@ void CCheat::NinjaCheat()
             BlackCarsCheat();
         }
 
-        CStreaming::RequestModel(339, STREAMING_GAME_REQUIRED);
+        CStreaming::RequestModel(339, STRFLAG_DONTDELETE);
         CStreaming::LoadAllRequestedModels(false);
 
         FindPlayerPed(-1)->GiveWeapon(WEAPONTYPE_KATANA, 0, true);
@@ -940,7 +940,7 @@ void CCheat::PredatorCheat()
 
 void CCheat::ParachuteCheat()
 {
-    CStreaming::RequestModel(371, STREAMING_GAME_REQUIRED);
+    CStreaming::RequestModel(371, STRFLAG_DONTDELETE);
     CStreaming::LoadAllRequestedModels(false);
 
     FindPlayerPed(-1)->GiveWeapon(WEAPONTYPE_PARACHUTE, 0, true);

@@ -21,26 +21,6 @@ enum AnimBlendCallbackType
 
 typedef void (*CAnimBlendAssocationCallback)(CAnimBlendAssociation *, void *);
 
-// m_bitsFlag bits: not in the DWARF (macros); the names are descriptive
-#define ASSOC_RUNNING 0x1
-#define ASSOC_REPEAT 0x2
-#define ASSOC_DELETEFADEDOUT 0x4
-#define ASSOC_FADEOUTWHENDONE 0x8
-// a partial animation (RpAnimBlendClumpGetMainPartialAssociation picks among these); a partial one's blend amount
-// isn't scaled by the caller's partial scale (CAnimBlendNode)
-#define ASSOC_PARTIAL 0x10
-#define ASSOC_MOVEMENT 0x20
-// ASSOC_HAS_TRANSLATION, ASSOC_HAS_X_TRANSLATION, ASSOC_PARTIAL_NO_BLEND_WEIGHT and ASSOC_IGNORE_TRANSLATION are Android's
-// names (from the velocity extraction in AnimBlendUpdate.cpp)
-#define ASSOC_HAS_TRANSLATION 0x40
-#define ASSOC_HAS_X_TRANSLATION 0x80
-// a player idle animation (CTaskSimplePlayerOnFoot::PlayIdleAnimations); the name is ours
-#define ASSOC_IDLE 0x200
-#define ASSOC_PARTIAL_NO_BLEND_WEIGHT 0x400
-#define ASSOC_IGNORE_TRANSLATION 0x2000
-#define ASSOC_REFERENCED_ANIM_BLOCK 0x4000
-#define ASSOC_FACIAL 0x8000
-
 class CAnimBlendStaticAssociation
 {
     friend class CAnimBlendAssociation;
@@ -79,18 +59,23 @@ private:
     void SetAnimGrp(int32 grp) { m_animGrp = grp; }
 };
 
-// the flags as the DWARF names them: an anonymous enum (AnimBlendAssociation.h:49)
+// m_bitsFlag bits, as the DWARF names them: an anonymous enum (AnimBlendAssociation.h:49)
 enum
 {
     ABA_FLAG_ISPLAYING = 0x1,
     ABA_FLAG_ISLOOPED = 0x2,
     ABA_FLAG_ISBLENDAUTOREMOVE = 0x4,
     ABA_FLAG_ISFINISHAUTOREMOVE = 0x8,
+    // a partial animation (RpAnimBlendClumpGetMainPartialAssociation picks among these); a partial one's blend amount
+    // isn't scaled by the caller's partial scale (CAnimBlendNode)
     ABA_FLAG_ISPARTIAL = 0x10,
     ABA_FLAG_ISSYNCRONISED = 0x20,
     ABA_FLAG_CANEXTRACTVELOCITY = 0x40,
     ABA_FLAG_CANEXTRACTXVELOCITY = 0x80,
     ABA_FLAG_USER1 = 0x100,
+    // the game's own bits. CTaskSimplePlayerOnFoot::PlayIdleAnimations marks its idle animations with USER2 (Android's
+    // ASSOC_IDLE); AnimBlendUpdate.cpp tests USER3 on partial animations, and TaskSecondary.cpp sets it (Android's
+    // ASSOC_PARTIAL_NO_BLEND_WEIGHT)
     ABA_FLAG_USER2 = 0x200,
     ABA_FLAG_USER3 = 0x400,
     ABA_FLAG_USER4 = 0x800,

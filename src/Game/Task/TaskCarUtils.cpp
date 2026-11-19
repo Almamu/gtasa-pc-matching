@@ -705,7 +705,7 @@ void CCarEnterExit::RemoveCarSitAnim(const CPed &ped)
     CAnimBlendAssociation *pAnim = RpAnimBlendClumpGetFirstAssociation((RpClump *)ped.m_pRwObject, ABA_FLAG_USER5);
     while (pAnim)
     {
-        pAnim->SetFlag(ASSOC_DELETEFADEDOUT);
+        pAnim->SetFlag(ABA_FLAG_ISBLENDAUTOREMOVE);
         pAnim->SetBlendDelta(-1000.0f);
         pAnim = RpAnimBlendGetNextAssociation(pAnim, ABA_FLAG_USER5);
     }
@@ -715,12 +715,12 @@ void CCarEnterExit::RemoveCarSitAnim(const CPed &ped)
 
 void CCarEnterExit::RemoveGetInAnims(const CPed &ped)
 {
-    CAnimBlendAssociation *pAnim = RpAnimBlendClumpGetFirstAssociation((RpClump *)ped.m_pRwObject, ASSOC_PARTIAL);
+    CAnimBlendAssociation *pAnim = RpAnimBlendClumpGetFirstAssociation((RpClump *)ped.m_pRwObject, ABA_FLAG_ISPARTIAL);
     while (pAnim)
     {
-        pAnim->SetFlag(ASSOC_DELETEFADEDOUT);
+        pAnim->SetFlag(ABA_FLAG_ISBLENDAUTOREMOVE);
         pAnim->SetBlendDelta(-1000.0f);
-        pAnim = RpAnimBlendGetNextAssociation(pAnim, ASSOC_PARTIAL);
+        pAnim = RpAnimBlendGetNextAssociation(pAnim, ABA_FLAG_ISPARTIAL);
     }
 }
 

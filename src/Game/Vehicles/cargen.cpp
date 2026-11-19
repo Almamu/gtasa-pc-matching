@@ -34,6 +34,7 @@
 #include "../Peds/population.h"
 #include "../Renderer/Streaming.h"
 #include "../RwStuff/VisibilityPlugins.h"
+#include "../Core/ModelIds.h"
 
 // Partial: only the one member read here. Android has no replay, so 1 is just what this binary compares with
 class CReplay
@@ -204,19 +205,19 @@ void CCarGenerator::DoInternalProcessing()
         CStreaming::RequestModel(VisibleModel, STRFLAG_FORCE_LOAD);
         CarModelToUse = VisibleModel;
 
-        if (VisibleModel == 588)
+        if (VisibleModel == MODEL_HOTDOG)
         {
-            CStreaming::RequestModel(168, STRFLAG_FORCE_LOAD);
+            CStreaming::RequestModel(MODEL_BMOCHIL, STRFLAG_FORCE_LOAD);
         }
     }
 
     if (!CStreaming::HasModelLoaded(CarModelToUse))
         return;
 
-    if (CarModelToUse == 588 && VisibleModel == 588 && !CStreaming::HasModelLoaded(168))
+    if (CarModelToUse == MODEL_HOTDOG && VisibleModel == MODEL_HOTDOG && !CStreaming::HasModelLoaded(MODEL_BMOCHIL))
         return;
 
-    if (CModelInfo::IsBoatModel(CarModelToUse) || CarModelToUse == 460 || CarModelToUse == 447 || CarModelToUse == 417)
+    if (CModelInfo::IsBoatModel(CarModelToUse) || CarModelToUse == MODEL_SKIMMER || CarModelToUse == MODEL_SEASPAR || CarModelToUse == MODEL_LEVIATHN)
     {
         switch (((CVehicleModelInfo *)CModelInfo::GetModelInfo(CarModelToUse))->GetVehicleClass())
         {
@@ -321,7 +322,7 @@ void CCarGenerator::DoInternalProcessing()
     // The DWARF gives iSetDriver -1 and 4: the occupants' setting passed below, not a flag
     int32 iSetDriver = -1;
 
-    if (!bAtNight && (pNewVehicle->GetModelIndex() == 531 || pNewVehicle->GetModelIndex() == 532))
+    if (!bAtNight && (pNewVehicle->GetModelIndex() == MODEL_TRACTOR || pNewVehicle->GetModelIndex() == MODEL_COMBINE))
     {
         CNodeAddress NearestNode =
             ThePaths.FindNodeClosestToCoors(pNewVehicle->GetPosition(), 0, 20.0f, false, false, false, false, true);
@@ -356,7 +357,7 @@ void CCarGenerator::DoInternalProcessing()
         CCarCtrl::SetUpDriverAndPassengersForVehicle(pNewVehicle, iSetDriver, 0, false, false, 99);
     }
 
-    if (CarModelToUse == 588 && VisibleModel == 588 && CStreaming::HasModelLoaded(168))
+    if (CarModelToUse == MODEL_HOTDOG && VisibleModel == MODEL_HOTDOG && CStreaming::HasModelLoaded(MODEL_BMOCHIL))
     {
         CPed *pPed = CPopulation::AddPed(
             PEDTYPE_CIVMALE, 168, pNewVehicle->GetPosition() - 3.0f * pNewVehicle->GetMatrix().GetRight(), false);

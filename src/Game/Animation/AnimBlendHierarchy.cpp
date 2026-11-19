@@ -98,9 +98,9 @@ uint8 *CAnimBlendHierarchy::AllocSequenceBlock(bool bCompressed)
 
 uint8 *CAnimBlendHierarchy::GetSequenceBlock()
 {
-    if (m_pSequences[0].IsFlagSet(SEQ_KEYFRAMES_IN_BLOCK))
+    if (m_pSequences[0].IsFlagSet(ABS_FLAG_DOESNT_OWN_KEYMEM))
     {
-        if (m_pSequences[0].IsFlagSet(SEQ_KEYFRAMES_COMPRESSED))
+        if (m_pSequences[0].IsFlagSet(ABS_FLAG_ISCOMPRESSED))
             return (uint8 *)&m_pSequences[0].GetCompressedKeyFrame(0);
         else
             return (uint8 *)&m_pSequences[0].GetKeyFrame(0);
@@ -186,7 +186,7 @@ void CAnimBlendHierarchy::RemoveUncompressedData()
 // FAKEMATCH (#3258): libGTASA has no such member (AnimBlendSequence.h says why it's here)
 inline bool CAnimBlendSequence::KeyFramesInBlock()
 {
-    return IsFlagSet(SEQ_KEYFRAMES_IN_BLOCK);
+    return IsFlagSet(ABS_FLAG_DOESNT_OWN_KEYMEM);
 }
 
 bool CAnimBlendHierarchy::MoveMemory()
@@ -196,7 +196,7 @@ bool CAnimBlendHierarchy::MoveMemory()
     if (m_pSequences == NULL)
         return false;
 
-    // FAKEMATCH (#3258): libGTASA and Android test IsFlagSet(SEQ_KEYFRAMES_IN_BLOCK) here (inlined at 338); that
+    // FAKEMATCH (#3258): libGTASA and Android test IsFlagSet(ABS_FLAG_DOESNT_OWN_KEYMEM) here (inlined at 338); that
     // or the bitfield read keeps the block delta out of the copy loop's body
     if (m_pSequences[0].KeyFramesInBlock())
     {

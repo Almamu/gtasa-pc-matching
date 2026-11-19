@@ -88,8 +88,8 @@ bool CTaskSimpleShakeFist::ProcessPed(CPed *pPed)
 void CTaskSimpleShakeFist::StartAnim(CPed *pPed)
 {
     m_pAnim = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_PARTIAL_FUCKU, 4.0f);
-    m_pAnim->SetFlag(ASSOC_FADEOUTWHENDONE);
-    m_pAnim->SetFlag(ASSOC_DELETEFADEDOUT);
+    m_pAnim->SetFlag(ABA_FLAG_ISFINISHAUTOREMOVE);
+    m_pAnim->SetFlag(ABA_FLAG_ISBLENDAUTOREMOVE);
     m_pAnim->SetDeleteCallback(FinishAnimShakeFistCB, this);
 }
 
@@ -161,7 +161,7 @@ bool CTaskSimpleFacial::ProcessPed(CPed *pPed)
         if (pAnim)
         {
             pAnim->SetBlendDelta(-4.0f);
-            pAnim->SetFlag(ASSOC_DELETEFADEDOUT);
+            pAnim->SetFlag(ABA_FLAG_ISBLENDAUTOREMOVE);
         }
         return true;
     }
@@ -637,7 +637,7 @@ void CTaskSimpleHoldEntity::StartAnim(CPed *pPed)
 {
     if (m_pAnimHierarchy)
     {
-        m_nAnimFlags |= ASSOC_PARTIAL_NO_BLEND_WEIGHT | ASSOC_PARTIAL | ASSOC_DELETEFADEDOUT;
+        m_nAnimFlags |= ABA_FLAG_USER3 | ABA_FLAG_ISPARTIAL | ABA_FLAG_ISBLENDAUTOREMOVE;
         m_pAnim = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, m_pAnimHierarchy, m_nAnimFlags, 4.0f);
     }
     else
@@ -655,14 +655,14 @@ void CTaskSimpleHoldEntity::StartAnim(CPed *pPed)
             }
             else
             {
-                CStreaming::RequestAnimations(index, STREAMING_KEEP_IN_MEMORY);
+                CStreaming::RequestAnimations(index, STRFLAG_FORCE_LOAD);
                 return;
             }
         }
         m_pAnim = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, m_nAnimGroup, m_nAnimId, 4.0f);
-        m_pAnim->SetFlag(ASSOC_DELETEFADEDOUT);
+        m_pAnim->SetFlag(ABA_FLAG_ISBLENDAUTOREMOVE);
         if (GetTaskType() == CTaskTypes::TASK_SIMPLE_HOLD_ENTITY)
-            m_pAnim->SetFlag(ASSOC_PARTIAL_NO_BLEND_WEIGHT);
+            m_pAnim->SetFlag(ABA_FLAG_USER3);
     }
 
     if (GetTaskType() == CTaskTypes::TASK_SIMPLE_PICKUP_ENTITY)
@@ -1026,7 +1026,7 @@ CTask *CTaskComplexGoPickUpEntity::ControlSubTask(CPed *pPed)
             m_bAnimsReferenced = true;
         }
         else
-            CStreaming::RequestAnimations(index, STREAMING_KEEP_IN_MEMORY);
+            CStreaming::RequestAnimations(index, STRFLAG_FORCE_LOAD);
     }
 
     if (m_pSubTask)
@@ -1108,7 +1108,7 @@ CTaskSimpleDuck::~CTaskSimpleDuck()
     {
         m_pDuckAnim->SetFinishCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
         if (m_pDuckAnim->GetBlendAmount() > 0.0f && m_pDuckAnim->GetBlendDelta() >= 0.0f &&
-            m_pDuckAnim->IsFlagSet(ASSOC_PARTIAL))
+            m_pDuckAnim->IsFlagSet(ABA_FLAG_ISPARTIAL))
             m_pDuckAnim->SetBlendDelta(-8.0f);
     }
 
@@ -1126,7 +1126,7 @@ bool CTaskSimpleDuck::MakeAbortable(CPed *pPed, const int iPriority, const CEven
     {
         if (m_pDuckAnim)
         {
-            if (m_pDuckAnim->IsFlagSet(ASSOC_PARTIAL))
+            if (m_pDuckAnim->IsFlagSet(ABA_FLAG_ISPARTIAL))
                 m_pDuckAnim->SetBlendDelta(-1000.0f);
             else
                 CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_IDLE,
@@ -1169,7 +1169,7 @@ bool CTaskSimpleDuck::MakeAbortable(CPed *pPed, const int iPriority, const CEven
         {
             if (m_pDuckAnim->GetBlendAmount() > 0.0f && m_pDuckAnim->GetBlendDelta() >= 0.0f)
             {
-                if (m_pDuckAnim->IsFlagSet(ASSOC_PARTIAL))
+                if (m_pDuckAnim->IsFlagSet(ABA_FLAG_ISPARTIAL))
                     m_pDuckAnim->SetBlendDelta(fBlendDelta);
                 CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_IDLE,
                                              -fBlendDelta);
@@ -1189,7 +1189,7 @@ bool CTaskSimpleDuck::MakeAbortable(CPed *pPed, const int iPriority, const CEven
                  m_pMoveAnim->GetAnimId() == ANIM_STD_WEAPON_CROUCH_BACK))
             {
                 m_pMoveAnim->SetBlendDelta(fBlendDelta);
-                m_pMoveAnim->ClearFlag(ASSOC_RUNNING);
+                m_pMoveAnim->ClearFlag(ABA_FLAG_ISPLAYING);
             }
             if (iPriority == ABORT_PRIORITY_URGENT)
             {
@@ -1324,7 +1324,7 @@ bool CTaskSimpleDuck::ProcessPed(CPed *pPed)
         CAnimBlendAssociation *pCheckAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, nCheckForAnim);
         if (pCheckAnim && pCheckAnim->GetBlendAmount() > 0.0f && pCheckAnim->GetBlendDelta() >= 0.0f)
         {
-            if (pCheckAnim->IsFlagSet(ASSOC_PARTIAL))
+            if (pCheckAnim->IsFlagSet(ABA_FLAG_ISPARTIAL))
                 pCheckAnim->SetBlendDelta(-4.0f);
             else
                 CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_IDLE, 4.0f);
@@ -1418,7 +1418,7 @@ void CTaskSimpleDuck::SetMoveAnim(CPed *pPed)
     else if (m_pMoveAnim && (m_pMoveAnim->GetAnimId() == ANIM_STD_WEAPON_CROUCH_FWD ||
                              m_pMoveAnim->GetAnimId() == ANIM_STD_WEAPON_CROUCH_BACK))
     {
-        m_pMoveAnim->ClearFlag(ASSOC_RUNNING);
+        m_pMoveAnim->ClearFlag(ABA_FLAG_ISPLAYING);
         m_pMoveAnim->SetBlendDelta(-4.0f);
     }
 }

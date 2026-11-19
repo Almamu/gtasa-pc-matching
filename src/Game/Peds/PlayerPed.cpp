@@ -304,7 +304,7 @@ void CPlayerPed::ReApplyMoveAnims()
                 pNewAnim->SetBlendDelta(pAnim->GetBlendDelta());
                 pNewAnim->SetBlendAmount(pAnim->GetBlendAmount());
                 pAnim->SetBlendDelta(-1000.0f);
-                pAnim->SetFlag(ASSOC_DELETEFADEDOUT);
+                pAnim->SetFlag(ABA_FLAG_ISBLENDAUTOREMOVE);
             }
         }
     }
@@ -806,7 +806,7 @@ void CPlayerPed::ProcessAnimGroups()
 
                 int32 blockIndex = pAnimBlock - CAnimManager::ms_aAnimBlocks;
                 if (pAnimBlock->m_loaded != true)
-                    CStreaming::RequestAnimations(blockIndex, STREAMING_KEEP_IN_MEMORY);
+                    CStreaming::RequestAnimations(blockIndex, STRFLAG_FORCE_LOAD);
                 else if (GetPlayerData()->m_MeleeWeaponAnimReferenced == ANIM_STD_PED)
                 {
                     CAnimManager::AddAnimBlockRef(blockIndex);
@@ -831,7 +831,7 @@ void CPlayerPed::ProcessAnimGroups()
 
                 int32 blockIndex = pAnimBlock - CAnimManager::ms_aAnimBlocks;
                 if (pAnimBlock->m_loaded != true)
-                    CStreaming::RequestAnimations(blockIndex, STREAMING_KEEP_IN_MEMORY);
+                    CStreaming::RequestAnimations(blockIndex, STRFLAG_FORCE_LOAD);
                 else if (GetPlayerData()->m_MeleeWeaponAnimReferencedExtra == ANIM_STD_PED)
                 {
                     CAnimManager::AddAnimBlockRef(blockIndex);
@@ -968,8 +968,8 @@ void CPlayerPed::MakeChangesForNewWeapon(eWeaponType NewWeaponType)
     CAnimBlendAssociation *pAnim = RpAnimBlendClumpGetAssociation((RpClump *)m_pRwObject, ANIM_WEAPON_ATTACK);
     if (pAnim)
     {
-        pAnim->SetFlag(ASSOC_RUNNING);
-        pAnim->SetFlag(ASSOC_FADEOUTWHENDONE);
+        pAnim->SetFlag(ABA_FLAG_ISPLAYING);
+        pAnim->SetFlag(ABA_FLAG_ISFINISHAUTOREMOVE);
     }
 
     TheCamera.ClearPlayerWeaponMode();

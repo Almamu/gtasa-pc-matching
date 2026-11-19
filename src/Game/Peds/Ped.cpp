@@ -790,7 +790,7 @@ void CPed::Undress(char *ModelFilename)
     if (IsPlayer())
         modelId = 0;
 
-    CStreaming::RequestSpecialModel(modelId, ModelFilename, STREAMING_MISSION_REQUIRED | STREAMING_KEEP_IN_MEMORY);
+    CStreaming::RequestSpecialModel(modelId, ModelFilename, STRFLAG_MISSION_REQUIRED | STRFLAG_FORCE_LOAD);
 
     CWorld::Remove(this);
 }
@@ -3507,9 +3507,9 @@ void CPed::RequestDelayedWeapon()
     int32 id2 = CWeaponInfo::GetWeaponInfo(m_eDelayedWeapon, WEAPONSKILL_STD)->GetModelId2();
 
     if (id != -1)
-        CStreaming::RequestModel(id, STREAMING_KEEP_IN_MEMORY);
+        CStreaming::RequestModel(id, STRFLAG_FORCE_LOAD);
     if (id2 != -1)
-        CStreaming::RequestModel(id2, STREAMING_KEEP_IN_MEMORY);
+        CStreaming::RequestModel(id2, STRFLAG_FORCE_LOAD);
 
     if ((id == -1 || CStreaming::HasModelLoaded(id)) && (id2 == -1 || CStreaming::HasModelLoaded(id2)))
     {
