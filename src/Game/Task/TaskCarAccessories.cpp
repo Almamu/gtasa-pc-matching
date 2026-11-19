@@ -1512,8 +1512,7 @@ bool CTaskSimpleCarSetPedInAsPassenger::ProcessPed(CPed *pPed)
         if (GetParent())
             GetParent()->GetTaskType();
     }
-    if (pPed->m_pMyVehicle)
-        pPed->m_pMyVehicle->CleanUpOldReference((CEntity **)&pPed->m_pMyVehicle);
+    CLEAR_REFERENCE(pPed->m_pMyVehicle);
     pPed->m_pMyVehicle = m_pTargetVehicle;
     pPed->m_pMyVehicle->RegisterReference((CEntity **)&pPed->m_pMyVehicle);
     pPed->m_nPedFlags.bInVehicle = true;
@@ -1605,8 +1604,7 @@ CTaskSimpleCarSetPedInAsDriver::~CTaskSimpleCarSetPedInAsDriver()
 
 bool CTaskSimpleCarSetPedInAsDriver::ProcessPed(CPed *pPed)
 {
-    if (pPed->m_pMyVehicle)
-        pPed->m_pMyVehicle->CleanUpOldReference((CEntity **)&pPed->m_pMyVehicle);
+    CLEAR_REFERENCE(pPed->m_pMyVehicle);
     pPed->m_pMyVehicle = m_pTargetVehicle;
     pPed->m_pMyVehicle->RegisterReference((CEntity **)&pPed->m_pMyVehicle);
     if (m_pTargetVehicle->pDriver != pPed && m_pTargetVehicle->pDriver &&

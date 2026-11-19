@@ -814,8 +814,14 @@ bool ProcessDiscCollision(CColPoint &tempTriCol, const CMatrix &matBA, const CCo
     return bCollided;
 }
 
-// The parentheses round each vertex's quotient in the switch give the original's scheduling: without them cl copies
-// fInterA and fInterB after the third vertex's loads, where the original does it between the second and third
+// One component of a collision vertex, which is 1/128 of a unit here (Android's vertices are floats). libGTASA's rows put
+// all of each such read in TestLineTriangle and ProcessLineTriangle, the triangle's index load and the vertex's load,
+// at one column, where `aVectors[triangle.m_nIndex1].y` written out has a column for each: a macro (#2777). real name
+// unknown: named from what it does
+#define DECOMPRESS_COL_COORD(i) ((i) / 128.0f)
+
+// The macro's parentheses round each vertex's quotient in the switch give the original's scheduling: without them cl
+// copies fInterA and fInterB after the third vertex's loads, where the original does it between the second and third
 bool CCollision::TestLineTriangle(const CColLine &line, const CollisionVector *aVectors, const CColTriangle &triangle,
                                   const CColTrianglePlane &plane)
 {
@@ -843,62 +849,62 @@ bool CCollision::TestLineTriangle(const CColLine &line, const CollisionVector *a
         switch (plane.m_nPrincipalAxis)
         {
         case COLTRIANGLE_AXIS_POSX:
-            fVertex1A = (aVectors[triangle.m_nIndex1].y / 128.0f);
-            fVertex1B = (aVectors[triangle.m_nIndex1].z / 128.0f);
-            fVertex2A = (aVectors[triangle.m_nIndex2].y / 128.0f);
-            fVertex2B = (aVectors[triangle.m_nIndex2].z / 128.0f);
-            fVertex3A = (aVectors[triangle.m_nIndex3].y / 128.0f);
-            fVertex3B = (aVectors[triangle.m_nIndex3].z / 128.0f);
+            fVertex1A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex1].y);
+            fVertex1B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex1].z);
+            fVertex2A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex2].y);
+            fVertex2B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex2].z);
+            fVertex3A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex3].y);
+            fVertex3B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex3].z);
             fInterA = vecInter.y;
             fInterB = vecInter.z;
             break;
         case COLTRIANGLE_AXIS_NEGX:
-            fVertex1A = (aVectors[triangle.m_nIndex1].y / 128.0f);
-            fVertex1B = (aVectors[triangle.m_nIndex1].z / 128.0f);
-            fVertex3A = (aVectors[triangle.m_nIndex2].y / 128.0f);
-            fVertex3B = (aVectors[triangle.m_nIndex2].z / 128.0f);
-            fVertex2A = (aVectors[triangle.m_nIndex3].y / 128.0f);
-            fVertex2B = (aVectors[triangle.m_nIndex3].z / 128.0f);
+            fVertex1A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex1].y);
+            fVertex1B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex1].z);
+            fVertex3A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex2].y);
+            fVertex3B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex2].z);
+            fVertex2A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex3].y);
+            fVertex2B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex3].z);
             fInterA = vecInter.y;
             fInterB = vecInter.z;
             break;
         case COLTRIANGLE_AXIS_POSY:
-            fVertex1A = (aVectors[triangle.m_nIndex1].z / 128.0f);
-            fVertex1B = (aVectors[triangle.m_nIndex1].x / 128.0f);
-            fVertex2A = (aVectors[triangle.m_nIndex2].z / 128.0f);
-            fVertex2B = (aVectors[triangle.m_nIndex2].x / 128.0f);
-            fVertex3A = (aVectors[triangle.m_nIndex3].z / 128.0f);
-            fVertex3B = (aVectors[triangle.m_nIndex3].x / 128.0f);
+            fVertex1A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex1].z);
+            fVertex1B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex1].x);
+            fVertex2A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex2].z);
+            fVertex2B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex2].x);
+            fVertex3A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex3].z);
+            fVertex3B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex3].x);
             fInterA = vecInter.z;
             fInterB = vecInter.x;
             break;
         case COLTRIANGLE_AXIS_NEGY:
-            fVertex1A = (aVectors[triangle.m_nIndex1].z / 128.0f);
-            fVertex1B = (aVectors[triangle.m_nIndex1].x / 128.0f);
-            fVertex3A = (aVectors[triangle.m_nIndex2].z / 128.0f);
-            fVertex3B = (aVectors[triangle.m_nIndex2].x / 128.0f);
-            fVertex2A = (aVectors[triangle.m_nIndex3].z / 128.0f);
-            fVertex2B = (aVectors[triangle.m_nIndex3].x / 128.0f);
+            fVertex1A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex1].z);
+            fVertex1B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex1].x);
+            fVertex3A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex2].z);
+            fVertex3B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex2].x);
+            fVertex2A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex3].z);
+            fVertex2B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex3].x);
             fInterA = vecInter.z;
             fInterB = vecInter.x;
             break;
         case COLTRIANGLE_AXIS_POSZ:
-            fVertex1A = (aVectors[triangle.m_nIndex1].x / 128.0f);
-            fVertex1B = (aVectors[triangle.m_nIndex1].y / 128.0f);
-            fVertex2A = (aVectors[triangle.m_nIndex2].x / 128.0f);
-            fVertex2B = (aVectors[triangle.m_nIndex2].y / 128.0f);
-            fVertex3A = (aVectors[triangle.m_nIndex3].x / 128.0f);
-            fVertex3B = (aVectors[triangle.m_nIndex3].y / 128.0f);
+            fVertex1A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex1].x);
+            fVertex1B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex1].y);
+            fVertex2A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex2].x);
+            fVertex2B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex2].y);
+            fVertex3A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex3].x);
+            fVertex3B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex3].y);
             fInterA = vecInter.x;
             fInterB = vecInter.y;
             break;
         case COLTRIANGLE_AXIS_NEGZ:
-            fVertex1A = (aVectors[triangle.m_nIndex1].x / 128.0f);
-            fVertex1B = (aVectors[triangle.m_nIndex1].y / 128.0f);
-            fVertex3A = (aVectors[triangle.m_nIndex2].x / 128.0f);
-            fVertex3B = (aVectors[triangle.m_nIndex2].y / 128.0f);
-            fVertex2A = (aVectors[triangle.m_nIndex3].x / 128.0f);
-            fVertex2B = (aVectors[triangle.m_nIndex3].y / 128.0f);
+            fVertex1A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex1].x);
+            fVertex1B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex1].y);
+            fVertex3A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex2].x);
+            fVertex3B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex2].y);
+            fVertex2A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex3].x);
+            fVertex2B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex3].y);
             fInterA = vecInter.x;
             fInterB = vecInter.y;
             break;
@@ -917,7 +923,7 @@ bool CCollision::TestLineTriangle(const CColLine &line, const CollisionVector *a
 }
 
 // ProcessLineOfSight and ProcessVerticalLine only match with its body visible. As in TestLineTriangle, the
-// parentheses round the vertices' quotients set the scheduling of the switch's cases
+// parentheses DECOMPRESS_COL_COORD puts round the vertices' quotients set the scheduling of the switch's cases
 bool CCollision::ProcessLineTriangle(const CColLine &line, const CollisionVector *aVectors,
                                      const CColTriangle &triangle, const CColTrianglePlane &plane, CColPoint &colPoint,
                                      float &fCollisionRatio, CStoredCollPoly *pStoredPoly)
@@ -946,62 +952,62 @@ bool CCollision::ProcessLineTriangle(const CColLine &line, const CollisionVector
         switch (plane.m_nPrincipalAxis)
         {
         case COLTRIANGLE_AXIS_POSX:
-            fVertex1A = (aVectors[triangle.m_nIndex1].y / 128.0f);
-            fVertex1B = (aVectors[triangle.m_nIndex1].z / 128.0f);
-            fVertex2A = (aVectors[triangle.m_nIndex2].y / 128.0f);
-            fVertex2B = (aVectors[triangle.m_nIndex2].z / 128.0f);
-            fVertex3A = (aVectors[triangle.m_nIndex3].y / 128.0f);
-            fVertex3B = (aVectors[triangle.m_nIndex3].z / 128.0f);
+            fVertex1A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex1].y);
+            fVertex1B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex1].z);
+            fVertex2A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex2].y);
+            fVertex2B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex2].z);
+            fVertex3A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex3].y);
+            fVertex3B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex3].z);
             fInterA = vecInter.y;
             fInterB = vecInter.z;
             break;
         case COLTRIANGLE_AXIS_NEGX:
-            fVertex1A = (aVectors[triangle.m_nIndex1].y / 128.0f);
-            fVertex1B = (aVectors[triangle.m_nIndex1].z / 128.0f);
-            fVertex3A = (aVectors[triangle.m_nIndex2].y / 128.0f);
-            fVertex3B = (aVectors[triangle.m_nIndex2].z / 128.0f);
-            fVertex2A = (aVectors[triangle.m_nIndex3].y / 128.0f);
-            fVertex2B = (aVectors[triangle.m_nIndex3].z / 128.0f);
+            fVertex1A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex1].y);
+            fVertex1B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex1].z);
+            fVertex3A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex2].y);
+            fVertex3B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex2].z);
+            fVertex2A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex3].y);
+            fVertex2B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex3].z);
             fInterA = vecInter.y;
             fInterB = vecInter.z;
             break;
         case COLTRIANGLE_AXIS_POSY:
-            fVertex1A = (aVectors[triangle.m_nIndex1].z / 128.0f);
-            fVertex1B = (aVectors[triangle.m_nIndex1].x / 128.0f);
-            fVertex2A = (aVectors[triangle.m_nIndex2].z / 128.0f);
-            fVertex2B = (aVectors[triangle.m_nIndex2].x / 128.0f);
-            fVertex3A = (aVectors[triangle.m_nIndex3].z / 128.0f);
-            fVertex3B = (aVectors[triangle.m_nIndex3].x / 128.0f);
+            fVertex1A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex1].z);
+            fVertex1B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex1].x);
+            fVertex2A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex2].z);
+            fVertex2B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex2].x);
+            fVertex3A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex3].z);
+            fVertex3B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex3].x);
             fInterA = vecInter.z;
             fInterB = vecInter.x;
             break;
         case COLTRIANGLE_AXIS_NEGY:
-            fVertex1A = (aVectors[triangle.m_nIndex1].z / 128.0f);
-            fVertex1B = (aVectors[triangle.m_nIndex1].x / 128.0f);
-            fVertex3A = (aVectors[triangle.m_nIndex2].z / 128.0f);
-            fVertex3B = (aVectors[triangle.m_nIndex2].x / 128.0f);
-            fVertex2A = (aVectors[triangle.m_nIndex3].z / 128.0f);
-            fVertex2B = (aVectors[triangle.m_nIndex3].x / 128.0f);
+            fVertex1A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex1].z);
+            fVertex1B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex1].x);
+            fVertex3A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex2].z);
+            fVertex3B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex2].x);
+            fVertex2A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex3].z);
+            fVertex2B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex3].x);
             fInterA = vecInter.z;
             fInterB = vecInter.x;
             break;
         case COLTRIANGLE_AXIS_POSZ:
-            fVertex1A = (aVectors[triangle.m_nIndex1].x / 128.0f);
-            fVertex1B = (aVectors[triangle.m_nIndex1].y / 128.0f);
-            fVertex2A = (aVectors[triangle.m_nIndex2].x / 128.0f);
-            fVertex2B = (aVectors[triangle.m_nIndex2].y / 128.0f);
-            fVertex3A = (aVectors[triangle.m_nIndex3].x / 128.0f);
-            fVertex3B = (aVectors[triangle.m_nIndex3].y / 128.0f);
+            fVertex1A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex1].x);
+            fVertex1B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex1].y);
+            fVertex2A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex2].x);
+            fVertex2B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex2].y);
+            fVertex3A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex3].x);
+            fVertex3B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex3].y);
             fInterA = vecInter.x;
             fInterB = vecInter.y;
             break;
         case COLTRIANGLE_AXIS_NEGZ:
-            fVertex1A = (aVectors[triangle.m_nIndex1].x / 128.0f);
-            fVertex1B = (aVectors[triangle.m_nIndex1].y / 128.0f);
-            fVertex3A = (aVectors[triangle.m_nIndex2].x / 128.0f);
-            fVertex3B = (aVectors[triangle.m_nIndex2].y / 128.0f);
-            fVertex2A = (aVectors[triangle.m_nIndex3].x / 128.0f);
-            fVertex2B = (aVectors[triangle.m_nIndex3].y / 128.0f);
+            fVertex1A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex1].x);
+            fVertex1B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex1].y);
+            fVertex3A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex2].x);
+            fVertex3B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex2].y);
+            fVertex2A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex3].x);
+            fVertex2B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex3].y);
             fInterA = vecInter.x;
             fInterB = vecInter.y;
             break;
@@ -1519,8 +1525,7 @@ void ResetMadeInvisibleObjects()
         if (gpMadeInvisibleEntities[i])
         {
             gpMadeInvisibleEntities[i]->SetIsVisible(true);
-            if (gpMadeInvisibleEntities[i])
-                gpMadeInvisibleEntities[i]->CleanUpOldReference(&gpMadeInvisibleEntities[i]);
+            CLEAR_REFERENCE(gpMadeInvisibleEntities[i]);
             gpMadeInvisibleEntities[i] = NULL;
         }
     }

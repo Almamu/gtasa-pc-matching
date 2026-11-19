@@ -360,7 +360,7 @@ void CStreaming::Update()
 
     g_LoadMonitor.SetTimeForThisFrame(eNumStreamingRequests, ms_numModelsRequested);
 
-    if (CTimer::m_UserPause || CTimer::m_CodePause)
+    if (TIMER_PAUSED)
         return;
 
     height = TheCamera.CalculateGroundHeight(0);
