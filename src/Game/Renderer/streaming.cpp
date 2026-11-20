@@ -900,7 +900,7 @@ bool CStreaming::ConvertBufferToObject(char *pBuffer, int32 index, int32 ch)
     CStreamingInfo *pHasLoaded = &ms_aInfoForModel[index];
     RwMemory memInfo;
     int32 size;
-    bool rt;
+    bool fail = false, rt;  // fail is unused (libGTASA's DWARF: const 0)
 
     size = pHasLoaded->GetCdSize();
     memInfo.start = (RwUInt8 *)pBuffer;
@@ -1100,7 +1100,7 @@ bool CStreaming::ConvertBufferToObject(char *pBuffer, int32 index, int32 ch)
 bool CStreaming::FinishLoadingLargeFile(char *pBuffer, int32 index)
 {
     RwMemory memInfo;
-    bool rt;
+    bool fail = false, rt;  // fail is unused (libGTASA's DWARF: const 0)
     CBaseModelInfo *pModelInfo;
 
     if (ms_aInfoForModel[index].GetStatus() != STRINFO_LOADING_LARGEFILE)

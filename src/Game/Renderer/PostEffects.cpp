@@ -1346,6 +1346,7 @@ void CPostEffects::Fog()
     float cy = RsGlobal.screenHeight * 0.5f;
     float sx = RsGlobal.screenWidth / 1.5f;
     float sy = RsGlobal.screenHeight / 1.5f;
+    float fAlpha = 11.0f;  // unused (libGTASA's DWARF declares it, its location list 11.0f from here on)
     float fSpeed = FindPlayerSpeed().Magnitude();
     float fMaxMoveRadius = 160.0f;
 
