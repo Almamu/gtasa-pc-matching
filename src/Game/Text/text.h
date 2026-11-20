@@ -84,6 +84,9 @@ class CText
     CMissionTextOffsets MissionTextOffsets;
 
     char GetUpperCase(const char C);
+    // libGTASA's DWARF declares ChunkLoad, ReloadMissionText and IsJapanese (text.h:137, 148, 153), as Android's text.h
+    // does, and no unit of libGTASA defines them; they pay for the count-fragile units' header moves (#3499)
+    void ChunkLoad(char *, UInt32);
 
 public:
     CText();
@@ -92,9 +95,11 @@ public:
     bool8 ReadChunkHeader(ChunkHeader *pHead, int32 FileId, UInt32 *pNumCharsRead, bool8 LoadFromMemoryCard);
     void Load(bool8 bKeepMissionText);
     void LoadMissionPackText();
+    void ReloadMissionText(Int16);
     void LoadMissionText(char *pMissionTextStem);
     void Unload(bool8 bKeepMissionText);
     char *Get(const char *Ident);
+    Bool8 IsJapanese();
     bool8 IsBasicTextLoaded() { return bTextIsLoaded; }
     char *GetLoadedCDErrorText() { return LoadedCDErrorText; }
 };

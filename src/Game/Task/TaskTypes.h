@@ -407,4 +407,18 @@ private:
     static void IsKillPedTask(const CTask *pTask, bool &bIsKillPedTask, bool &bIsKillPlayerTask);
     static void IsFollowPedTask(const CTask *pTask, bool &bIsFollowPedTask, bool &bIsFollowPlayerTask);
     static void IsFleePedTask(const CTask *pTask, bool &bIsFleePedTask, bool &bIsFleePlayerTask);
+
+public:
+    // ComputeTaskCategory's results: the DWARF's anonymous enum in the class (TaskTypes.h:482); it pays for the count-fragile units' header moves (#3499)
+    enum
+    {
+        TASK_CATEGORY_NONE,
+        TASK_CATEGORY_AMBIENT,
+        TASK_CATEGORY_PED_FOLLOWER,
+        TASK_CATEGORY_PLAYER_FOLLOWER,
+        TASK_CATEGORY_PED_KILLER,
+        TASK_CATEGORY_PLAYER_KILLER,
+        TASK_CATEGORY_PED_FLEEER,
+        TASK_CATEGORY_PLAYER_FLEEER,
+    };
 };
