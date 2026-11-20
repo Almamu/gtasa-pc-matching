@@ -279,7 +279,8 @@ Bool8 CScriptResourceManager::RemoveFromResourceManager(Int32 Index, UInt32 Type
     Int32 found_index = -1;
     UInt32 number_of_other_scripts_using_this_resource = 0;
 
-    for (loop = 0; loop < 75; loop++)
+    loop = 0;
+    while (loop < 75)
     {
         if (ScriptResources[loop].ResourceIndex == Index && ScriptResources[loop].ResourceType == Type)
         {
@@ -292,6 +293,7 @@ Bool8 CScriptResourceManager::RemoveFromResourceManager(Int32 Index, UInt32 Type
                 number_of_other_scripts_using_this_resource++;
             }
         }
+        loop++;
     }
 
     if (found_index != -1)

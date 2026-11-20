@@ -200,10 +200,12 @@ void CTheScripts::RemoveFromSuppressedCarModelArray(Int32 CarModelToRemove)
 {
     UInt8 loop;
 
-    for (loop = 0; loop < 40; loop++)
+    loop = 0;
+    while (loop < 40)
     {
         if (SuppressedVehicleModels[loop] == CarModelToRemove)
             SuppressedVehicleModels[loop] = -1;
+        loop++;
     }
 }
 
@@ -211,10 +213,12 @@ Bool8 CTheScripts::HasCarModelBeenSuppressed(Int32 CarModel)
 {
     UInt8 loop;
 
-    for (loop = 0; loop < 40; loop++)
+    loop = 0;
+    while (loop < 40)
     {
         if (SuppressedVehicleModels[loop] == CarModel)
             return true;
+        loop++;
     }
     return false;
 }
@@ -382,11 +386,13 @@ void CScriptsForBrains::AddNewStreamedScriptBrainForCodeUse(Int16 StreamedScript
 Int16 CScriptsForBrains::GetIndexOfScriptBrainWithThisName(const Char *pScriptName, const Int8 BrainType)
 {
     UInt16 loop;
-    for (loop = 0; loop < 70; loop++)
+    loop = 0;
+    while (loop < 70)
     {
         if (ScriptBrainArray[loop].TypeOfBrain == BrainType &&
             strcasecmp(ScriptBrainArray[loop].ScriptName, pScriptName) == 0)
             return loop;
+        loop++;
     }
     return -1;
 }

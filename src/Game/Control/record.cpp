@@ -307,8 +307,8 @@ void CVehicleRecording::SetRecordingToPointClosestToCoors(Int32 C, CVector Coors
     Int32 IndexInRecording;
     float NearestDist = 999999.9f;
 
-    for (IndexInRecording = 0; IndexInRecording < PlaybackBufferSize[C];
-         IndexInRecording += sizeof(CVehicleStateEachFrame))
+    IndexInRecording = 0;
+    while (IndexInRecording < PlaybackBufferSize[C])
     {
         CVehicleStateEachFrame *pVehState = (CVehicleStateEachFrame *)&pPlaybackBuffer[C][IndexInRecording];
         float Distance = (Coors - CVector(pVehState->CoorsX, pVehState->CoorsY, pVehState->CoorsZ)).Magnitude();
@@ -317,6 +317,7 @@ void CVehicleRecording::SetRecordingToPointClosestToCoors(Int32 C, CVector Coors
             PlaybackIndex[C] = IndexInRecording;
             NearestDist = Distance;
         }
+        IndexInRecording += sizeof(CVehicleStateEachFrame);
     }
 }
 

@@ -71,12 +71,14 @@ void CControllerConfigManager::SaveSettings(int FileHandle)
 
         for (ControlNum = KEYBOARD; ControlNum < MAX_WAYS_OF_CONTROL; ControlNum++)
         {
-            for (ControllerAction = 0; ControllerAction < NUM_OF_CONTROLLER_ACTIONS; ControllerAction++)
+            ControllerAction = 0;
+            while (ControllerAction < NUM_OF_CONTROLLER_ACTIONS)
             {
                 CFileMgr::Write(FileHandle, (char *)&ControllerAction, sizeof(ControllerAction));
                 CFileMgr::Write(FileHandle,
                                 (char *)&ControlsManager.ConfigurationForAction[ControllerAction][ControlNum],
                                 sizeof(CControllerConfig));
+                ControllerAction++;
             }
         }
     }

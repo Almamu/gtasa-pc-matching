@@ -1079,7 +1079,8 @@ void CVehicleModelInfo::PreprocessHierarchy()
 
     m_numDoors = 0;
 
-    for (i = 0; pVehicle->pAssocArray[i].pName != NULL; i++)
+    i = 0;
+    while (pVehicle->pAssocArray[i].pName != NULL)
     {
         if (pVehicle->pAssocArray[i].flags & (VEHCOMP_POSITION | VEHCOMP_EXTRA | VEHCOMP_UPGRADE_POSN))
         {
@@ -1163,6 +1164,7 @@ void CVehicleModelInfo::PreprocessHierarchy()
                 pFrame = GetFirstChild(pFrame);
             }
         }
+        i++;
     }
 
     i = 0;

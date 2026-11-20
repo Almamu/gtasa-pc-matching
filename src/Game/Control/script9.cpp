@@ -638,7 +638,8 @@ Bool8 CTheScripts::IsEntityWithinAnySearchLight(CEntity *pEntityToCheck, Int32 *
 
     EntityPos = pEntityToCheck->GetPosition();
 
-    for (ArrayIndex = 0; ArrayIndex < 8; ArrayIndex++)
+    ArrayIndex = 0;
+    while (ArrayIndex < 8)
     {
         if (ScriptSearchLightArray[ArrayIndex].bUsed)
         {
@@ -648,6 +649,7 @@ Bool8 CTheScripts::IsEntityWithinAnySearchLight(CEntity *pEntityToCheck, Int32 *
                 return TRUE;
             }
         }
+        ArrayIndex++;
     }
 
     return FALSE;

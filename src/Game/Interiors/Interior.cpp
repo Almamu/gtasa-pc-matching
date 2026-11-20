@@ -618,7 +618,8 @@ CEntity *Interior_c::PlaceFurnitureOnWall(int32 interior, int32 subGroup, int32 
     if (pFurn)
     {
         int32 count;
-        for (count = 0; count < countLimit; count++)
+        count = 0;
+        while (count < countLimit)
         {
             CEntity *pEntity;
 
@@ -683,6 +684,7 @@ CEntity *Interior_c::PlaceFurnitureOnWall(int32 interior, int32 subGroup, int32 
 
                 return pEntity;
             }
+            count++;
         }
     }
 
@@ -704,7 +706,8 @@ CEntity *Interior_c::PlaceFurnitureInCorner(int32 interior, int32 subGroup, int3
     {
         int32 wRet, dRet;
         int32 count;
-        for (count = 0; count < countLimit; count++)
+        count = 0;
+        while (count < countLimit)
         {
             CEntity *pEntity;
 
@@ -754,6 +757,7 @@ CEntity *Interior_c::PlaceFurnitureInCorner(int32 interior, int32 subGroup, int3
 
                 return pEntity;
             }
+            count++;
         }
     }
 
