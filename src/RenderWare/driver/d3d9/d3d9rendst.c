@@ -580,7 +580,9 @@ _rwD3D9RenderStateOpen(void)
         _RwD3D9StateCache.stage[stage].maxAnisotropy = 1;
         RwD3D9SetSamplerState(stage, D3DSAMP_MAXANISOTROPY, 1);
 
-        /* FAKEMATCH (#2167): `!= 0` for the two units of inline budget it costs, one of several forms that do. A closing
+        /* Accepted as the original's: classes O and T, maintainer 2026-11-20 on #3296 (was FAKEMATCH #2167): a plain
+           part of the D3D9 driver read off the SDK object, with no SDK text or libGTASA rows for it. `!= 0` for the two
+           units of inline budget it costs, one of several forms that do (the bare test is 2 short). A closing
            RWRETURNVOID() (`return;`) is one unit, 761, which still calls the first sampler set. Reset's own test is
            bare: it keeps its 19 expansions at 865 (crH) */
         if (stage != 0)

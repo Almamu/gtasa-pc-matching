@@ -481,7 +481,7 @@ static rpMatFXMaterialData *MatFXMaterialGetData(RpMaterial *material)
 }
 
 /* Matches against rpmatfx.lib's rpmatfx.obj (the game's bytes) with the inline forms MatFXMaterialStreamRead's comment
-   gives (rw2, sdk, rwsdk2; the helpers' braces are FAKEMATCH #2316's) and RpMatFXMaterialGetUVTransformMatrices'
+   gives (rw2, sdk, rwsdk2; the helpers' braces are libGTASA's rows', see there) and RpMatFXMaterialGetUVTransformMatrices'
    pointer tests written `NULL != baseTransform`: VC6 keeps those tests of the caller's &baseTransform/&dualTransform
    after inlining (`lea edx, [esp+34h]; test edx, edx`), which leaves both locals in slots of their own, where
    `if (baseTransform)` folds them away and changes the frame and srcMaterial's register (rwline2). Not in
@@ -720,7 +720,10 @@ static RwStream *MatFXMaterialStreamWrite(RwStream *stream, RwInt32 binaryLength
     return stream;
 }
 
-/* FAKEMATCH (#2316): the five texture tests are written `!= NULL` (Android: `if (texture)`) for VC6's inline budget.
+/* Accepted as the original's: classes U and T, maintainer 2026-11-20 on #3296 (was FAKEMATCH #2316). libGTASA's rows
+   can't tell `if (texture)` from `texture != NULL` (rwnull, below), and VC6 rejects Android's bare form; any 3 to 8
+   explicit comparisons give the same bytes (idavc6, below), so which tests are spelled out is open.
+   The five texture tests are written `!= NULL` (Android: `if (texture)`) for VC6's inline budget.
    rpmatfx.lib's rpmatfx.obj (the same VC6, the original's code) inlines both MatFXGetData calls of the env map arm and
    calls RpMatFXMaterialSetDualBlendModes, which needs this function's inliner size to be 515 to 527 (sim.py over the
    logged inliner): Android's form is 488, with braces round every single-statement `if` body (here and in

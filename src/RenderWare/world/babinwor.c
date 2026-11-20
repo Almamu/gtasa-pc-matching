@@ -678,12 +678,12 @@ static RpPlaneSector *PlaneSectorStreamRead(RwStream *stream, RwUInt8 **memory, 
     RwUInt32 version;
     _rpPlaneSector ps;
     RpPlaneSector *planeSector;
-    /* FAKEMATCH (#2864): the subtree arms' version tests go through this flag. The SDK object needs each arm's
-       bad-version block walked ahead of the read, which VC6 does when the `||` is a value (this flag, or an inlined
-       helper, or `if ((... || ...) != FALSE)`) but not for a `||` tested in the arm (or `&&`, nested ifs, an else arm,
-       an else-if after the FindChunk test or a ?:). The function's first version check keeps the plain `||` (with the
-       flag there too it's 536 bytes off). */
-    RwBool badVersion;
+    /* Accepted as the original's: classes RW and T, maintainer 2026-11-20 on #3296 (was FAKEMATCH #2864's flag). The
+       subtree arms' version tests compare their `||` with FALSE. The SDK object (rpworld.lib, VC6's own output) needs
+       each arm's bad-version block walked ahead of the read, which VC6 does when the `||` is a value (this comparison,
+       or a flag local, or an inlined helper, all the same bytes) but not for a `||` tested in the arm (or `&&`, nested
+       ifs, an else arm, an else-if after the FindChunk test or a ?:). libGTASA's RW is another build, so its rows don't
+       speak to it. The function's first version check keeps the plain `||` (compared there too it's 536 bytes off). */
 
     if (!RwStreamFindChunk(stream, rwID_STRUCT, &size, &version))
     {
@@ -731,8 +731,7 @@ static RpPlaneSector *PlaneSectorStreamRead(RwStream *stream, RwUInt8 **memory, 
             goto fail;
         }
 
-        badVersion = (version < rwLIBRARYBASEVERSION) || (version > rwLIBRARYCURRENTVERSION);
-        if (badVersion)
+        if (((version < rwLIBRARYBASEVERSION) || (version > rwLIBRARYCURRENTVERSION)) != FALSE)
         {
             RWERROR((E_RW_BADVERSION));
             goto fail;
@@ -756,8 +755,7 @@ static RpPlaneSector *PlaneSectorStreamRead(RwStream *stream, RwUInt8 **memory, 
             return NULL;
         }
 
-        badVersion = (version < rwLIBRARYBASEVERSION) || (version > rwLIBRARYCURRENTVERSION);
-        if (badVersion)
+        if (((version < rwLIBRARYBASEVERSION) || (version > rwLIBRARYCURRENTVERSION)) != FALSE)
         {
             RWERROR((E_RW_BADVERSION));
             goto fail;
@@ -778,8 +776,7 @@ static RpPlaneSector *PlaneSectorStreamRead(RwStream *stream, RwUInt8 **memory, 
             goto fail;
         }
 
-        badVersion = (version < rwLIBRARYBASEVERSION) || (version > rwLIBRARYCURRENTVERSION);
-        if (badVersion)
+        if (((version < rwLIBRARYBASEVERSION) || (version > rwLIBRARYCURRENTVERSION)) != FALSE)
         {
             RWERROR((E_RW_BADVERSION));
             goto fail;
@@ -794,8 +791,7 @@ static RpPlaneSector *PlaneSectorStreamRead(RwStream *stream, RwUInt8 **memory, 
             goto fail;
         }
 
-        badVersion = (version < rwLIBRARYBASEVERSION) || (version > rwLIBRARYCURRENTVERSION);
-        if (badVersion)
+        if (((version < rwLIBRARYBASEVERSION) || (version > rwLIBRARYCURRENTVERSION)) != FALSE)
         {
             RWERROR((E_RW_BADVERSION));
             goto fail;

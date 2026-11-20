@@ -1163,9 +1163,13 @@ void CPickups::DoMoneyEffects(CEntity *pEntity)
     pEntity->GetMatrix().GetUp().z = 1.0f;
 }
 
-// FAKEMATCH (#2610): `volatile` keeps the original's dead WeaponType store (in the scale conversion's slot, the kind a
-// late-folded reader leaves: docs/symptoms/2026-11-15-0143-*). The NULL test on StringToPrint, where Android has
-// `else continue;`, is the original's: (ccv, 2026-11-18) Android's text compiled with r15c gives libGTASA's location
+// A stand-in for code the PC binary proves was there and neither binary's text recovers (was FAKEMATCH #2610),
+// accepted on class K's footing (#3296, 2026-11-20: the maintainer ruled the volatile be swapped for #2631's
+// late-folded reader). The original stores WeaponType (`mov ecx, [eax*4 + aMessages.WeaponType]; mov [esp + 0Ch],
+// ecx`, in the scale conversion's slot) and never reads it, and libGTASA has no rows for pickups.cpp 2560-2770, the
+// else arm, so code clang compiled out was there; bDebug and its reader are guesses standing in for it. The NULL test
+// on StringToPrint, where Android has `else continue;`, is the original's: (ccv, 2026-11-18) Android's text compiled
+// with r15c gives libGTASA's location
 // list for StringToPrint exactly only with the NULL test (cleared at the loop's top, or in a last else arm) and the
 // insert arm passing pGxtString itself with the plain copy in its else; Android's `else continue;` adds an r4 range at
 // the PrintString call (+0x128) and its pGxtString-first arm one at the load (+0x62), which libGTASA lacks. Jump
@@ -1178,14 +1182,15 @@ void CPickups::DoMoneyEffects(CEntity *pEntity)
 // matches with no volatile: `bool bDebug = false;` and, after the load, `if (WeaponType) s = aMessages[WeaponType].Amount;
 // else s = NumMessages; if (bDebug) printf("%d", s);` (docs/symptoms/2026-11-15-1112-*). A reader that uses it once
 // (`if (bDebug) printf("%d", WeaponType)`, before or after the loop, or a `?:` in the dead block) leaves nothing.
-// libGTASA has no rows for pickups.cpp 2560-2770, the else arm, so the original had ~210 lines there that clang
-// compiled to nothing; their text isn't known, and no extra local is in the DWARF, so volatile stays.
+// That reader is the one used below.
 void CPickups::RenderPickUpText()
 {
     Int16 Index;
     char *StringToPrint;
     CPickupMessage *pPickUpMsg;
-    volatile eWeaponType WeaponType;
+    eWeaponType WeaponType;
+    bool bDebug = false;
+    Int32 s;
 
     if (NumMessages >= 1)
     {
@@ -1213,7 +1218,15 @@ void CPickups::RenderPickUpText()
             if (!StringToPrint)
             {
                 if (!pPickUpMsg->MessageNumber)
+                {
                     WeaponType = aMessages[Index].WeaponType;
+                    if (WeaponType)
+                        s = aMessages[WeaponType].Amount;
+                    else
+                        s = NumMessages;
+                    if (bDebug)
+                        printf("%d", s);
+                }
                 continue;
             }
 

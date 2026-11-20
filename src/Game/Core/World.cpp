@@ -1,7 +1,3 @@
-// FAKEMATCH (#3382): defined ahead of the header, as the original's .bss has it after every CWorld static,
-// ms_nCurrentScanCode included, which World.h's inlines touch first (Android defines it after them)
-int FilledColPointIndex;
-
 #include "World.h"
 #include <stdio.h>
 #include "Debug.h"
@@ -81,6 +77,12 @@ CRepeatSector CWorld::ms_aRepeatSectors[256];
 CPtrListSingleLink CWorld::ms_aLodPtrLists[900];
 CPtrListDoubleLink CWorld::ms_listMovingEntityPtrs;
 CPtrListDoubleLink CWorld::ms_listObjectsWithControlCode;
+
+// Accepted as the original's: class K, maintainer 2026-11-20 on #3296, a zero initialiser the original's .bss layout
+// requires (was FAKEMATCH #3382, which had it defined ahead of World.h). Android defines it here with no
+// initialiser; World.h's inlines touch the CWorld statics first, and the original has this after every one of them,
+// ms_nCurrentScanCode included, as a global set to 0 comes after the plain ones
+int FilledColPointIndex = 0;
 
 
 extern uint8 gCurCamColVars;

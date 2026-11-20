@@ -1196,8 +1196,11 @@ _rwD3D9RasterRenderScaled(void *rasterIn, void *rectIn, RwInt32 flags __RWUNUSED
     return rwD3D9RasterRenderGeneric((RwRaster *)rasterIn, (const RwRect *)rectIn, TRUE, TRUE);
 }
 
-/* Matched with four invented parts, each tagged FAKEMATCH (#2726): no text, rows or DWARF exist for the PC D3D9
-   driver, so only 1.0's bytes stand behind them. The original keeps the target in ebp from the lock to the unlock and
+/* Matched with two invented parts, each tagged FAKEMATCH (#2726): no text, rows or DWARF exist for the PC D3D9
+   driver, so only 1.0's bytes stand behind them. Two plain statements that were tagged too, minDistance and index set
+   after the parent walk and raster read again after the palette search, are accepted as the original's under class
+   P1 (maintainer 2026-11-20 on #3296): PC-only plain C, and every other form measured differs (rtg, 2026-11-20:
+   both at their declarations or before the walk, 1105 bytes; without the re-read, 87 sequence lines). The original keeps the target in ebp from the lock to the unlock and
    reloads it from the global once, after the palette search; a local with its own range (weight 2 per reference) is
    coloured through the 32/16 loops where the global's own constant-like range (weight -4) is deferred and cut at the
    inner loops' pressure kills. */
@@ -1353,7 +1356,7 @@ D3D9RasterClearGeneric(const RwRect *rect, RwInt32 packedColor)
 
             palette = (const RwRGBA *)RASTEREXTFROMRASTER(topRaster)->palette->entries;
 
-            /* FAKEMATCH (#2726): set after the walk, where the original sets them */
+            /* Set after the walk, where the original sets them: class P1 (was FAKEMATCH #2726), see above */
             minDistance = 0xFFFFFFFF;
             index = 0;
 
@@ -1379,7 +1382,7 @@ D3D9RasterClearGeneric(const RwRect *rect, RwInt32 packedColor)
                 }
             }
 
-            /* FAKEMATCH (#2726): read again, so raster isn't kept across the palette search */
+            /* Read again, so raster isn't kept across the palette search: class P1 (was FAKEMATCH #2726) */
             raster = _RwD3D9CurrentRasterTarget;
 
             for (y = 0; y < rect->h; y++)
