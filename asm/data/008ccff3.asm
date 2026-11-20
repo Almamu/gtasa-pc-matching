@@ -29,8 +29,6 @@ extern aSelectVehicle:byte
 extern aSelected:byte
 extern aSetCameraTarget:byte
 extern aWait:byte
-public gfLaRiotsLightMult
-public gfTommyFatness
 _DATA segment byte public use32 'DATA'
 db 00h,00h,00h,00h,00h
 dd offset aDoNothing
@@ -59,9 +57,5 @@ dd offset aPlayMovie
 dd offset aEnd
 dd offset aAction
 dd offset aSelected
-gfLaRiotsLightMult:
-db 00h,00h,080h,03Fh
-gfTommyFatness:
-db 00h,00h,080h,03Fh
 _DATA ends
 end

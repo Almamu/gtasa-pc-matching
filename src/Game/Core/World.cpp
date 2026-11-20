@@ -1457,6 +1457,8 @@ bool CWorld::GetIsLineOfSightSectorListClear(CPtrList &list, const CColLine &lin
 
 bool CWorld::CameraToIgnoreThisObject(CEntity *pObject)
 {
+    CObject *ObTest;
+
     if (CGarages::IsModelIndexADoor(pObject->GetModelIndex()))
         return false;
 
@@ -2569,6 +2571,7 @@ void CWorld::CallOffChaseForAreaSectorListVehicles(CPtrList &list, float MinX, f
                                                    float BiggerMaxY)
 {
     CPtrNode *pNode = list.GetHeadPtr();
+    CEntity *pEntity;
     CVehicle *pVehicle;
     bool bTouching = false;
     Int32 ColSphere;
@@ -2939,6 +2942,7 @@ CVector CWorld::SnookerTableMin(2495.8525f, -1671.4099f, 12.9f);
 // painted, 2 if one finished this frame.
 int CWorld::SprayPaintWorld(CVector &vecPos, CVector &vecHitNormal, float fRadius, bool bFadeUp)
 {
+    CEntity *pFoundEntity;
     CEntity *ppResults[16];
     int16 nOldAlpha, nAlpha;
     int16 nNum, i;
@@ -3458,6 +3462,8 @@ void CWorld::ClearExcitingStuffFromArea(const CVector &Centre, float Radius, Boo
     CPedPool &pPedPool = CPools::GetPedPool();
     CVehicle *pVehicle;
     CVehiclePool &pVehPool = CPools::GetVehiclePool();
+    CDummyPool &pDummyPool = CPools::GetDummyPool();
+    CDummy *pDummy;
 
     nPoolSize = pPedPool.GetSize();
     for (loop = 0; loop < nPoolSize; loop++)

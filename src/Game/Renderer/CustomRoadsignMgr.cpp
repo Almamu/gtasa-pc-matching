@@ -944,6 +944,8 @@ RpAtomic *CCustomRoadsignMgr::CreateRoadsignAtomic(float rsWidth, float rsHeight
 {
     char dummyLine[16] = {' '};
 
+    RpAtomic *pClump;
+    RwFrame *clFrame;
     RpAtomic *pAtomic1;
 
     if (!text1)

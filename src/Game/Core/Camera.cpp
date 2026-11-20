@@ -82,7 +82,7 @@
 
 // the original declares these two at the top of its Camera.cpp (lines 153 and 155 in libGTASA's DWARF), ahead of its
 // every function: Process_DW_CamManCam (51b120) keeps its stack slots only while gHandShaker's symbol number mod 64 is
-// 21-63 (symptom 2026-11-12-1240), and here it's at 37; Process_DW_BirdyCam (51b850) fails a few further on
+// 21-63 (symptom 2026-11-12-1240), and here it's at 30; Process_DW_BirdyCam (51b850) fails a few further on
 extern bool gbFirstPersonRunThisFrame;
 extern CHandShaker gHandShaker[6];
 
@@ -894,6 +894,8 @@ void CCam::Process_AttachedCam()
     FOV = 70.0f;
     float tiltAngle = DEGTORAD(TheCamera.m_fAttachedCamAngle);
 
+    CVector debugSource, debugFront, debugUp;
+
     Source = Multiply3x3(TheCamera.pAttachedEntity->GetMatrix(), TheCamera.m_vecAttachedCamOffset);
 
     Source += TheCamera.pAttachedEntity->GetPosition();
@@ -1641,7 +1643,8 @@ void WellBufferMe(float TheTarget, float *TheValueToChange, float *ValueSpeedSoF
 // `else if ((bZoomIn = ...SniperZoomIn()) && ...)` give the same code (2 more numbers). They aren't needed with the
 // sensitivities, and the count is right without them. Four plain dummy locals instead fix the beta blend and the Vert
 // product but leave the Horz product (5 instructions): the sensitivities also move m_fCamBumpedHorz's temporary to 0
-// mod 4.
+// mod 4. (crJ, 2026-11-20) bZoomOut is declared as the DWARF has it (5967, a call row on its line): same code, and
+// it is one of the declarations that keep gHCM in its window (docs/symptoms/2026-11-20-1313-*).
 // (loc16, 2026-11-16) Android's `(FOV / 80.0f)` for the four `(FOV * 0.0125f)`: cl 13 makes the division the same
 // multiply, and either arm's pair alone keeps the bytes, but all four turn the bump's product round (13 bytes differ).
 void CCam::Process_M16_1stPerson(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar,
@@ -1722,7 +1725,9 @@ void CCam::Process_M16_1stPerson(const CVector &ThisCamsTarget, float TargetOrie
                 SniperJustMovedByMouseWheel = true;
             }
 
-            if (CPad::GetPad(0)->SniperZoomOut() && !SniperJustMovedByMouseWheel)
+            bool bZoomOut = CPad::GetPad(0)->SniperZoomOut();
+
+            if (bZoomOut && !SniperJustMovedByMouseWheel)
             {
                 FOV *= (10000.0f + 255.0f * CTimer::GetTimeStep()) / 10000.0f;
                 FOVSpeed = 0.0f;
@@ -3551,6 +3556,7 @@ bool CCam::IsTimeToExitThisDWCineyCamMode(int32 camId, CVector *pSrc, CVector *p
     bool bLenInDistLimits = len >= *pMin && len <= *pMax;
 
     CEntity *pEntity = CamTargetEntity;
+    CVehicle *pVehicle;
 
     bool bLineOfSightToVehicleIsClear = true;
 
@@ -3565,6 +3571,8 @@ bool CCam::IsTimeToExitThisDWCineyCamMode(int32 camId, CVector *pSrc, CVector *p
         CWorld::pIgnoreEntity = NULL;
     }
 
+    bool bTimeExpired = CTimer::GetTimeInMilliseconds() > gDWCineyCamEndTime;
+
     switch (camId + MOVIECAM20)
     {
     case MOVIECAM20:
@@ -3576,8 +3584,7 @@ bool CCam::IsTimeToExitThisDWCineyCamMode(int32 camId, CVector *pSrc, CVector *p
     case MOVIECAMPLANE1:
     case MOVIECAMPLANE2:
     case MOVIECAMPLANE3:
-        if (!bLenInDistLimits || !bLineOfSightToVehicleIsClear ||
-            CTimer::GetTimeInMilliseconds() > gDWCineyCamEndTime)
+        if (!bLenInDistLimits || !bLineOfSightToVehicleIsClear || bTimeExpired)
             return true;
         break;
     }
@@ -3728,7 +3735,8 @@ bool CCam::Process_DW_PlaneSpotterCam(bool bCheckValid)
 
 // where the original has them (its DWARF's Camera.cpp:17533 and 17637: after the DW cinema cameras' globals, ahead of
 // WaveFunc). Process_DW_HeliChaseCam (51a740) reloads `this` and curTime after its search in the original's order only
-// while gHCM's number is 0-2 or 7-19 mod 64 (1 here), so accepting a draft above this moves it. ProcessArrestCamOne
+// while gHCM's number is 0-2 or 7-19 mod 64 (7 here, with the DWARF's unused locals of Process_AttachedCam and
+// IsTimeToExitThisDWCineyCamMode above), so accepting a draft above this moves it. ProcessArrestCamOne
 // (518500) follows TheCamera's number (39), TheText's (26) and the "BUSTED" string's (47): with TheCamera at 61,
 // "BUSTED" had to be at 61, 62 or 0 (symptoms 2026-11-14-2140, 2026-11-17-0300, 2026-11-17-1009 and 2026-11-17-1220)
 // the DW heli chase camera's settings (gHCM); 0x9c bytes, as gHCM's vector constructor (84d770) has it
@@ -4486,7 +4494,9 @@ void CCamera::HandleCameraMotionForDucking(CPed *pPed, CVector *pSource, CVector
 
     if (ConsiderPedAsDucking(pPed))
     {
-        if (pPed->GetMoveSpeed().MagnitudeSqr() > 0.001f * 0.001f)
+        bool bPedIsMoving = pPed->GetMoveSpeed().MagnitudeSqr() > 0.001f * 0.001f;
+
+        if (bPedIsMoving)
             duckZModTo = gDuckBugFixMed - 0.5f;
         else
             duckZModTo = gDuckBugFixLo - 1.0f;
@@ -6119,6 +6129,8 @@ void CCamera::StartTransition(Int16 Mode)
         if (Cams[ActiveCam].Mode == CCam::MODE_CAM_ON_A_STRING)
         {
             m_bUseTransitionBeta = true;
+            bool MatrixWouldCauseCrash = false;
+            bool infront = false;
             float TargetOrientation = 0.0f;
             float TempBeta = 0.0f;
             TempBeta = CGeneral::GetATanOfXY(Cams[ActiveCam].Front.x, Cams[ActiveCam].Front.y);
@@ -6922,7 +6934,7 @@ void CCamera::CopyCameraMatrixToRWCam(bool bMirrorCam)
 // an Inter of 0.5 or 5
 void CCamera::UpdateSoundDistances()
 {
-    CVector ScanStart;
+    CVector ScanStart, TempVec;
     CColPoint TestColPoint;
     CEntity *TestEntity;
     Int16 Count;
@@ -8404,12 +8416,18 @@ bool CCam::LookBehind()
 
         static float gLookBackNearZModSource[3] = {0.6f, 0.0f, 0.0f};
         static float gLookBackNearZModTarget[3] = {0.6f, 0.6f, 0.6f};
+
+        static float gLookBackZModColModSource[3];
+        static float gLookBackZModColModTarget[3];
         static float gScaleWhenLookingBackSwimming[3] = {-1.0f, -1.0f, -1.0f};
         static float gExtraHeightWhenLookingBackSwimming[3] = {0.0f, 1.0f, 1.0f};
 
+        float scaleOfCollision;
         int idx = TheCamera.m_nPedZoom - 1;
         float zDeltaSrc = gLookBackNearZModSource[idx];
         float zDeltaDst = gLookBackNearZModTarget[idx];
+        float zColModSrc;
+        float zColModDst;
 
         if (((CPed *)CamTargetEntity)->GetPedIntelligence()->GetTaskSwim())
         {
@@ -8508,6 +8526,7 @@ bool CCam::LookRight(bool bIsRight)
         CVector TempSource;
         CVector TempTarget = TargetCoors;
         float fOriginalHeight = Source.z;
+        float VehicleWidth;
 
         CWorld::pIgnoreEntity = CamTargetEntity;
         TheCamera.CameraGenericModeSpecialCases(NULL);
@@ -9523,9 +9542,12 @@ static CVector vecHeadCamOffset(0.06f, 0.05f, 0.0f);
 // PC's input is Process_Rocket's: the mouse, or else the pad's look, squared and signed, read in one if/else and turned
 // into the offsets in a second one on bUsingMouse, with fStickX and fStickY given their zeros at the top of the ped block
 // (cam2). It clears four statics of its own on reset, clamps the sniper FOV to 15 and 70 with two ifs, and keeps Android's
-// dead copy of ThisCamsTarget into TargetCoors (one more symbol, which orders HeadDiff.Magnitude()'s squares) but none of
-// its other dead locals. The skin clump is the entity's m_pRwObject read directly, as Android's Camera.cpp has
-// it for pHandyCopPointer: through GetRwObject() the scratch registers of the head-bone and ResetStatics code are one turn behind (cam3).
+// dead copy of ThisCamsTarget into TargetCoors (one more symbol, which orders HeadDiff.Magnitude()'s squares). Its other
+// dead locals and statics are declared as libGTASA's DWARF lists them (5002-5031, 5102-5103): they don't change this
+// function's bytes, and with them Process_DW_BirdyCam's static persistantLampPostPosBirdy is at 32 mod 64, inside its
+// window of 30-62 (docs/symptoms/2026-11-20-1313-*). The skin clump is the entity's m_pRwObject read directly, as
+// Android's Camera.cpp has it for pHandyCopPointer: through GetRwObject() the scratch registers of the head-bone and
+// ResetStatics code are one turn behind (cam3).
 // After every other function with statics, for its guard ($S)
 void CCam::Process_1rstPersonPedOnPC(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar,
                                      float SpeedVarDesired)
@@ -9536,13 +9558,30 @@ void CCam::Process_1rstPersonPedOnPC(const CVector &ThisCamsTarget, float Target
     // where its decorated name keeps its scope
     {
         CVector TargetCoors;
+        float MaxHorizontalAngle = DEGTORAD(70.0f);
+        float MaxVerticalRotation = DEGTORAD(89.5f);
+        float MaxRotationUp = DEGTORAD(60.0f);
+        float MaxRotationDown = DEGTORAD(89.5f);
+        float DistBack = 0.13f;
+        const float CloseDistCamToWall = 0.75f;
+        float AlphaStep = 0.0f, AlphaMultiplier = 0.0f, BetaStep = 0.0f, BetaMultiplier = 0.0f, ReqSpeed = 0.0f,
+              DeltaAlpha = 0.0f, DeltaBeta = 0.0f;
+        static float DontLookThroughWorldFixer = 0.0f;
+        float HeadToWallDist = 0.0f;
+        CColPoint colPoint;
 
         TargetCoors = ThisCamsTarget;
         if (Mode != MODE_SNIPER_RUNABOUT)
             FOV = 70.0f;
+        AlphaStep = 0.015f;
+        AlphaMultiplier = 0.1f;
+        BetaStep = 0.015f;
+        BetaMultiplier = 0.1f;
         TheCamera.m_1rstPersonRunCloseToAWall = false;
         if (CamTargetEntity->GetRwObject() == NULL)
             return;
+
+        static bool FailedTestTwelveFramesAgo = false;
 
         if (CamTargetEntity->GetIsTypePed())
         {
@@ -9618,6 +9657,8 @@ void CCam::Process_1rstPersonPedOnPC(const CVector &ThisCamsTarget, float Target
             Source = posn;
             RwV3d TorsoPos;
             ((CPed *)CamTargetEntity)->GetBonePosition(TorsoPos, BONETAG_SPINE1, true);
+            CVector TempTorsoVec;
+            float TorsoLength;
 
             float StickBetaOffset;
             float StickAlphaOffset;
@@ -10053,6 +10094,7 @@ bool CCam::Process_DW_BirdyCam(bool bCheckValid)
             CEntity *ppResults2[128];
             CEntity *ppResultsLamp1[128];
             CEntity *ppResultsLamp2[128];
+            CEntity *pFoundEntity[2];
             int16 nNum1, nNum2;
 
             CVector vecTestLosTarget;
@@ -12968,7 +13010,7 @@ void CCamera::Process()
 {
     ResetMadeInvisibleObjects();
 
-    CVector FinalSource, FinalFront, FinalUp;
+    CVector FinalSource, FinalFront, FinalUp, DebugFinalSource, DebugFinalFront, DebugFinalUp, FudgedTargetCoors;
     CVector Right;
     CVector TestTempRight;
     CVector TempTargetWhenInterPol;
@@ -13086,6 +13128,7 @@ void CCamera::Process()
     {
         float InterFraction = 0.0f;
         float TargetInterFraction = 0.0f;
+        CVector TempDistanceVec;
 
         TimeInInterpolation = CTimer::GetTimeInMilliseconds() - m_uiTimeTransitionStart;
         if (TimeInInterpolation >= m_uiTransitionDuration)
@@ -13469,7 +13512,8 @@ void CCam::Process_FollowPed_SA(const CVector &ThisCamsTarget, float TargetOrien
 
     if (!pPed->GetIsStanding() && TheCamera.m_nPedZoom == ZOOM_THREE)
     {
-        if (pPed->GetPedIntelligence()->GetUsingParachute())
+        bool bIsParachuting = pPed->GetPedIntelligence()->GetUsingParachute();
+        if (bIsParachuting)
             distToPlayer *= 2.0f;
     }
 

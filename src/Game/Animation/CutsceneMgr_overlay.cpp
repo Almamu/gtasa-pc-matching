@@ -1106,6 +1106,7 @@ void CCutsceneMgr::SetupCutsceneToStart()
             {
                 CAnimBlendHierarchy *pAnim = pAssoc->GetAnimHierarchy();
                 CAnimBlendSequence *pSeq = pAnim->GetAnimSequence(0);
+                int32 numKeys;
                 CVector posn;
 
                 if (pAnim->IsUncompressed())

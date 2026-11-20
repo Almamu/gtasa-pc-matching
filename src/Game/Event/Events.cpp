@@ -2876,7 +2876,10 @@ bool CEventGunAimedAt::IsCriminalEvent() const
 void CEventGunAimedAt::ReportCriminalEvent(CPed *pPed) const
 {
     if (IsCriminalEvent())
-        CPedType::PoliceDontCareAboutCrimesAgainstPedType(pPed->GetPedType());
+    {
+        // the DWARF declares this unused local (5710, no location); libGTASA has the call on its line at column 26
+        bool bPoliceDontCare = CPedType::PoliceDontCareAboutCrimesAgainstPedType(pPed->GetPedType());
+    }
 }
 
 CEventScriptCommand::CEventScriptCommand(const int iTaskPriority, CTask *pTask, const bool bAcceptWhenDead)

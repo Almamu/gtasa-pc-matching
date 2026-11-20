@@ -194,6 +194,8 @@ void CTrain::SetModelIndex(uint32 index)
 {
     CVehicle::SetModelIndex(index);
 
+    CVehicleModelInfo *pModelInfo;
+
     for (int32 i = 0; i < 17; i++)
         m_aTrainNodes[i] = NULL;
     CClumpModelInfo::FillFrameArray((RpClump *)m_pRwObject, m_aTrainNodes);
@@ -2074,6 +2076,8 @@ void CTrain::ReadAndInterpretTrackFile(char *pFileName, CTrainNode **ppTrackNode
     float RunningLength, Length;
     Int32 C;
     int32 pos, fpos;
+    CVector TempVec, VectorToNext, VectorPerp, FirstVector;
+    CColPoint TestColPoint;
     bool bFreshFile, bProcessed;
     UInt8 *pFileBuffer;
 

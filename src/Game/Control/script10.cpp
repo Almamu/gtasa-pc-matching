@@ -1994,11 +1994,12 @@ Int8 CRunningScript::ProcessCommands1800To1899(Int32 CurrCommand)
 {
     Bool8 LatestCmpFlagResult;
     CPed *pPed, *pSecondPed;
-    CVehicle *pVehicle;
+    CVehicle *pVehicle, *pSecondVehicle;
     CEntity *pTargetEntity;
     CEntity *pEntityBeingHeld;
     CObject *pObj;
     CVector TempVec, CentreVec, VecDiff;
+    CPlayerInfo *pPlayer;
     float temp_float, fDirection, Radius;
     Int32 ActualIndex;
     float NewX, NewY, NewZ;

@@ -1626,12 +1626,13 @@ float CTaskComplexWalkRoundObject::ComputeRoute(CPed *pPed)
     CPedGeometryAnalyser::ComputeRouteRoundEntityBoundingBox(*pPed, *m_pObject, m_vTargetPos, *m_pPointRoute, 0);
     CPedGeometryAnalyser::ms_fPedNominalRadius = fPedNominalRadius;
 
+    float distToClosestSide;
     CVector normals[4];
     float dists[4];
     CPedGeometryAnalyser::ComputeEntityBoundingBoxPlanes(pPed->GetPosition().z, *m_pObject, normals, dists);
-    const int side = CPedGeometryAnalyser::ComputeEntityHitSide(pPed->GetPosition(), *m_pObject);
-    const float fDist = DotProduct(normals[side], pPed->GetPosition());
-    return fDist + dists[side];
+    int side = CPedGeometryAnalyser::ComputeEntityHitSide(pPed->GetPosition(), *m_pObject);
+    distToClosestSide = DotProduct(normals[side], pPed->GetPosition()) + dists[side];
+    return distToClosestSide;
 }
 
 CTask *CTaskComplexWalkRoundObject::ControlSubTask(CPed *pPed)

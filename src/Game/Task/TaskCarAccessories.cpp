@@ -1437,8 +1437,9 @@ void CTaskSimpleCarWaitForDoorNotToBeInUse::CheckDoorsFreeOfPeds(const CVehicle 
 }
 
 CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse::CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse(
-    CVehicle *pTargetVehicle, const int iTargetDoor, const CVector &vTarget, const int iMoveState)
-    : m_pTaskGoToPoint(new CTaskSimpleGoToPoint(iMoveState, vTarget, CTaskSimpleGoTo::ms_fTargetRadius, false, false)),
+    CVehicle *pTargetVehicle, const int iTargetDoor, const CVector &vTargetPos, const int iMoveState)
+    : m_pTaskGoToPoint(
+          new CTaskSimpleGoToPoint(iMoveState, vTargetPos, CTaskSimpleGoTo::ms_fTargetRadius, false, false)),
       m_pTaskWaitForDoor(new CTaskSimpleCarWaitForDoorNotToBeInUse(pTargetVehicle, iTargetDoor, 0))
 {
 }
@@ -2155,6 +2156,7 @@ void CTaskSimpleCarSetPedOut::PositionPedOutOfCollision(CPed *pPed, CVehicle *pV
 
 bool CTaskSimpleCarSetPedOut::ProcessPed(CPed *pPed)
 {
+    CVector vecNewPosition;
     pPed->SetUsesCollision(true);
     pPed->m_nPedFlags.bInVehicle = false;
     pPed->UpdateStatLeavingVehicle();
@@ -3083,8 +3085,8 @@ bool CTaskSimpleSetPedAsAutoDriver::ProcessPed(CPed *pPed)
     return true;
 }
 
-CTaskComplexGoToBoatSteeringWheel::CTaskComplexGoToBoatSteeringWheel(CVehicle *pTargetVehicle)
-    : m_pTargetVehicle(pTargetVehicle),
+CTaskComplexGoToBoatSteeringWheel::CTaskComplexGoToBoatSteeringWheel(CVehicle *pVehicle)
+    : m_pTargetVehicle(pVehicle),
       m_bAchievedPoint(false),
       m_iStartTime(0)
 {
@@ -3172,8 +3174,8 @@ void CTaskComplexGoToBoatSteeringWheel::ComputeTargetPos()
     m_vTargetPos = vecWheelPosition;
 }
 
-CTaskComplexGetOnBoatSeat::CTaskComplexGetOnBoatSeat(CVehicle *pTargetVehicle)
-    : m_pTargetVehicle(pTargetVehicle)
+CTaskComplexGetOnBoatSeat::CTaskComplexGetOnBoatSeat(CVehicle *pVehicle)
+    : m_pTargetVehicle(pVehicle)
 {
     if (m_pTargetVehicle)
         REGISTER_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);

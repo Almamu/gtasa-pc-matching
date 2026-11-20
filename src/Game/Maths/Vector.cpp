@@ -53,29 +53,26 @@ CVector operator*(const CMatrix &m, const CVector &v)
 
 void CVector::Normalise()
 {
-    float MagSqr = MagnitudeSqr();
+    float MagSqr;
+
+    MagSqr = MagnitudeSqr();
     if (MagSqr <= 0.0f)
         x = 1.0f;
     else
-    {
-        float invsqrt = CMaths::RecipSqrt(MagSqr);
-        x *= invsqrt;
-        y *= invsqrt;
-        z *= invsqrt;
-    }
+        *this *= CMaths::RecipSqrt(MagSqr);
 }
 
 float CVector::NormaliseAndMag()
 {
-    float MagSqr = MagnitudeSqr();
+    float MagSqr;
+
+    MagSqr = MagnitudeSqr();
     if (MagSqr <= 0.0f)
     {
         x = 1.0f;
         return 1.0f;
     }
     float rsqr = CMaths::RecipSqrt(MagSqr);
-    x *= rsqr;
-    y *= rsqr;
-    z *= rsqr;
+    *this *= rsqr;
     return 1.0f / rsqr;
 }

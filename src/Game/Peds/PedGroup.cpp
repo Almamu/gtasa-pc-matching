@@ -753,6 +753,7 @@ bool CPedGroupIntelligence::AddEvent(CEvent &rEvent)
         }
 
         CEvent *pBaseEvent = rEventGroupEvent.GetBaseEvent();
+        CPed *pReporter;
         if (pBaseEvent->HasEditableResponse())
         {
             CEventEditableResponse *pEventEditableResponse = (CEventEditableResponse *)pBaseEvent;

@@ -558,7 +558,7 @@ bool RpGeometryReplaceOldMaterialWithNewMaterial(RpGeometry *pGeometry, RpMateri
     {
         if (pMesh->material == pOldMaterial)
         {
-            const RwInt32 index = _rpMaterialListFindMaterialIndex(&pGeometry->matList, pMesh->material);
+            const int32 index = _rpMaterialListFindMaterialIndex(&pGeometry->matList, pMesh->material);
 
             RpMaterialDestroy(pMesh->material);
 

@@ -423,6 +423,8 @@ RwBool RsSetModelTexturePath(const RwChar *objectPathName)
 RwBool RsSetPresetView(RwCamera *camera, RwInt32 viewNum)
 {
     RwFrame *frame;
+    RwMatrix *matrix;
+    RwV3d *pos;
     PresetView *view;
     RwInt32 count;
 

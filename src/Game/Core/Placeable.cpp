@@ -131,8 +131,8 @@ RwV3d TransformPoint(const CSimpleTransform &t, const RwV3d &v)
     RwV3d result;
     float c = CMaths::Cos(t.GetHeading());
     float s = CMaths::Sin(t.GetHeading());
-    result.x = t.GetTranslate().x + (c * v.x - s * v.y);
-    result.y = t.GetTranslate().y + (s * v.x + c * v.y);
+    result.x = c * v.x - s * v.y + t.GetTranslate().x;
+    result.y = s * v.x + c * v.y + t.GetTranslate().y;
     result.z = v.z + t.GetTranslate().z;
     return result;
 }
@@ -141,8 +141,8 @@ void TransformPoint(RwV3d &result, const CSimpleTransform &t, const RwV3d &v)
 {
     float c = CMaths::Cos(t.GetHeading());
     float s = CMaths::Sin(t.GetHeading());
-    result.x = t.GetTranslate().x + (c * v.x - s * v.y);
-    result.y = t.GetTranslate().y + (s * v.x + c * v.y);
+    result.x = c * v.x - s * v.y + t.GetTranslate().x;
+    result.y = s * v.x + c * v.y + t.GetTranslate().y;
     result.z = v.z + t.GetTranslate().z;
 }
 
@@ -152,8 +152,8 @@ void TransformPoints(RwV3d *pResult, int32 num, const CSimpleTransform &t, const
     float s = CMaths::Sin(t.GetHeading());
     while (num--)
     {
-        pResult->x = t.GetTranslate().x + (c * pSource->x - s * pSource->y);
-        pResult->y = t.GetTranslate().y + (s * pSource->x + c * pSource->y);
+        pResult->x = c * pSource->x - s * pSource->y + t.GetTranslate().x;
+        pResult->y = s * pSource->x + c * pSource->y + t.GetTranslate().y;
         pResult->z = pSource->z + t.GetTranslate().z;
         pResult++;
         pSource++;

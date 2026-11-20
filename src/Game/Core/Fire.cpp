@@ -921,6 +921,8 @@ void CFire::ProcessFire()
 // colours, which the shadow uses too
 void CFireManager::Update()
 {
+    CVector vecLocation;
+
     if (CReplay::Mode == REPLAY_MODE_PLAYBACK)
         return;
 

@@ -220,6 +220,7 @@ void CMissionCleanup::CheckIfCollisionHasLoadedForMissionObjects()
     CVehicle *pVehicle;
     CPed *pPed;
     CObject *pObject;
+    CVector2D EntityPosition2d;
 
     Curr = cleanup_entities;
     for (loop = 0; loop < 75; loop++, Curr++)
@@ -1138,6 +1139,7 @@ void CRunningScript::ReadArrayInformation(Int32 bUpdatePC, UInt16 *pReturnArrayB
     UInt8 *TempPCPointer = PCPointer;
     UInt16 VarIndex;
     UInt16 ArrayInfo;
+    UInt16 TypeOfArrayElements, SizeOfThisArray;
     Int32 ArrayIndex;
     Int32 *pLocalVariable;
 

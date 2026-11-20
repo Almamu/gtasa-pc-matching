@@ -1540,6 +1540,7 @@ float CAEVehicleAudioEntity::GetVehicleDriveWheelSkidValue(CVehicle *pVehicle, i
                                                            float fSpeed)
 {
     float fRatio = 0.0f;
+    CVector vecTurnSpeed;
     float fAbsVel;
 
     if (!bDriveSkidOn)
@@ -1578,6 +1579,7 @@ float CAEVehicleAudioEntity::GetVehicleNonDriveWheelSkidValue(CVehicle *pVehicle
                                                               cTransmission *pTransmission, float fSpeed)
 {
     float fRatio = 0.0f;
+    CVector vecTurnSpeed;
     float fAbsVel;
 
     if (!bNonDriveSkidOn)
@@ -2410,6 +2412,7 @@ Int16 CAEVehicleAudioEntity::RequestNewPlayerCarEngineSound(Int16 SoundType, flo
     CAESound LocalSound;
     float ACStartPercent;
     float Volume;
+    float ACStopPercent;
     float ACRestartRatio;
 
     if (m_DummySlot == -1)
@@ -2835,6 +2838,7 @@ void CAEVehicleAudioEntity::ProcessVehicleRoadNoise(cVehicleParams &VehicleParam
     float fLinearVolume;
     float fMaxVolume;
     float fAbsVel;
+    float fRatio;
     UInt8 NumContactWheels;
     float Volume = -100.0f;
     float Frequency = 1.0f;
