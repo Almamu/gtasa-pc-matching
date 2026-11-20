@@ -199,22 +199,22 @@ void Interior_c::Lounge_AddTV(int32 wallId, int32 x, int32 y, int32 d)
 
     if (wallId == 0)
     {
-        posX = 0.5f;
-        posXVid = 1.5f;
-        posY = m_box->m_depth - 0.5f;
-        posYVid = posY;
         tileX = 1.0f;
         tileY = m_box->m_depth - 2.0f;
+        posX = 0.5f;
+        posY = m_box->m_depth - 0.5f;
+        posXVid = 1.5f;
+        posYVid = posY;
         AddInteriorInfo(0, tileX, tileY, -1, NULL);
     }
     else if (wallId == 2)
     {
+        tileX = m_box->m_width - 2.0f;
+        tileY = 1.0f;
         posX = m_box->m_width - 0.5f;
         posY = 0.5f;
         posXVid = posX - 1.0f;
         posYVid = 0.5f;
-        tileX = m_box->m_width - 2.0f;
-        tileY = 1.0f;
         AddInteriorInfo(0, tileX, tileY, -1, NULL);
     }
     else if (wallId == 1)
@@ -229,12 +229,12 @@ void Interior_c::Lounge_AddTV(int32 wallId, int32 x, int32 y, int32 d)
     }
     else if (wallId == 3)
     {
+        tileX = m_box->m_width - 2.0f;
+        tileY = m_box->m_depth - 2.0f;
         posX = m_box->m_width - 0.5f;
         posXVid = posX;
         posY = m_box->m_depth - 0.5f;
         posYVid = posY - 1.0f;
-        tileX = m_box->m_width - 2.0f;
-        tileY = m_box->m_depth - 2.0f;
         AddInteriorInfo(0, tileX, tileY, -1, NULL);
     }
 
