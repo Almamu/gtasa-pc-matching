@@ -38,6 +38,7 @@ address,source,symbol,size,fill
 8a0e80,src/Game/Vehicles/Automobile.cpp,?DoHeliDustEffect@CAutomobile@@QAEXMM@Z,36,00
 8a0ea4,src/Game/Vehicles/Automobile.cpp,??0CAutomobile@@QAE@HEE@Z,52,00
 8a0ed8,src/Game/Vehicles/Automobile.cpp,?SetDoorDamage@CAutomobile@@QAEXW4eDoors@@_N@Z,36,00
+8a54ac,src/Game/Vehicles/Automobile.cpp,_$S2,28,00
 8d3138,src/Game/Vehicles/Automobile.cpp,?CAR_BALANCE_MULT@@3MA,120,00
 8d31b0,src/Game/Vehicles/Automobile.cpp,?TRIGGER_MOVEMENT_UP_SLOW@?IJ@??HydraulicControl@CAutomobile@@QAEXXZ@4MA,4,00
 8d31b4,src/Game/Vehicles/Automobile.cpp,?TRIGGER_MOVEMENT_UP@?IJ@??HydraulicControl@CAutomobile@@QAEXXZ@4MA,4,00
@@ -60,5 +61,8 @@ address,source,symbol,size,fill
 8d320c,src/Game/Vehicles/Automobile.cpp,?HYDRAULIC_Y_ROTATION_SPEED_DAMPING@?BEL@??ProcessControl@CAutomobile@@UAEXXZ@4MA,4,00
 8d3210,src/Game/Vehicles/Automobile.cpp,?HYDRAULIC_Y_ROTATION_DAMPING@?BEL@??ProcessControl@CAutomobile@@UAEXXZ@4MA,4,00
 8d3214,src/Game/Vehicles/Automobile.cpp,?fDoSpeepSteerFrac@?PB@??ProcessControl@CAutomobile@@UAEXXZ@4MA,4,00
+c1bfd0,src/Game/Vehicles/Automobile.cpp,?m_sAllTaxiLights@CAutomobile@@2EA,580,00
+c1c214,src/Game/Vehicles/Automobile.cpp,?fLineColChangeOffset@?1??ProcessEntityCollision@CAutomobile@@UAEHPAVCEntity@@PAVCColPoint@@@Z@4MA,4,00
+c1c218,src/Game/Vehicles/Automobile.cpp,?fSteerSquared@?1??ProcessControlInputs@CAutomobile@@UAEXE@Z@4MA,8,00
 c1c220,src/Game/Vehicles/Automobile.cpp,?matW2B@?1??RcbanditCheck1CarWheels@CAutomobile@@QBEGAAVCPtrList@@@Z@4VCMatrix@@A,72,00
 c1c268,src/Game/Vehicles/Automobile.cpp,?$S17@?1??RcbanditCheck1CarWheels@CAutomobile@@QBEGAAVCPtrList@@@Z@4IA,4,00

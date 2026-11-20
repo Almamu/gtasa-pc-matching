@@ -148,12 +148,16 @@ void CPedGroupMembership::SetLeader(CPed *pLeader)
 
     AddMember(pLeader, LEADER);
 
-    if (m_pPedGroup->GetGroupCreatedBy() == CPedGroup::RANDOM_GROUP && pLeader->GetWeapon()->GetWeaponType() == WEAPONTYPE_UNARMED)
+    if (m_pPedGroup->GetGroupCreatedBy() == CPedGroup::RANDOM_GROUP)
     {
-        int32 objectModel = GetObjectForPedToHold();
-        if (objectModel != -1)
+        CWeapon *currWeapon = pLeader->GetWeapon();
+        if (currWeapon->GetWeaponType() == WEAPONTYPE_UNARMED)
         {
-            pLeader->GiveObjectToPedToHold(objectModel, true);
+            int32 modelIndex = GetObjectForPedToHold();
+            if (modelIndex != -1)
+            {
+                pLeader->GiveObjectToPedToHold(modelIndex, true);
+            }
         }
     }
 }

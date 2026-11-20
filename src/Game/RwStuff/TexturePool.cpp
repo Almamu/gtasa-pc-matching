@@ -183,8 +183,6 @@ RwInt32 gNumTexturePools;
 D3DTexturePool gTexturePools[17];
 D3DIndexBufferPool gIndexBufferPools[16];
 D3DIndexBufferPool gLargeIndexBufferPool;
-RwInt32 gTexturePoolToEmpty;
-RwInt32 gIndexBufferPoolToEmpty;
 RwUInt8 gbD3DPoolsEnabled = TRUE;
 
 IDirect3DTexture9 *D3DTexturePool::Find(D3DFORMAT format, RwUInt32 width, RwUInt32 height, RwInt32 levels)
@@ -408,6 +406,9 @@ extern "C" HRESULT gtaD3D9CreateTexture(RwInt32 width, RwInt32 height, RwInt32 l
 // real name unknown: named from what it does (PC only, the Direct3D resource pools) (was sub_7305e0)
 void D3DPoolsReleaseTextures(RwInt32 count)
 {
+    // only this function reads it, and the original has it after the file's dynamically initialised pools (c87fe0), where
+    // a function's static goes (docs/decompiling.md, "The order of a file's .bss")
+    static RwInt32 gTexturePoolToEmpty;
     RwInt32 numEmpty = 0;
 
     while (count != 0 && numEmpty < gNumTexturePools)
@@ -484,6 +485,9 @@ extern "C" HRESULT gtaD3D9IndexBufferCreate(RwUInt32 numIndices, D3DFORMAT forma
 // real name unknown: named from what it does (PC only, the Direct3D resource pools) (was sub_730740)
 void D3DPoolsReleaseIndexBuffers(RwInt32 count)
 {
+    // only this function reads it, and the original has it after the file's dynamically initialised pools (c87fe4), where
+    // a function's static goes (docs/decompiling.md, "The order of a file's .bss")
+    static RwInt32 gIndexBufferPoolToEmpty;
     RwInt32 numEmpty = 0;
 
     while (count != 0)

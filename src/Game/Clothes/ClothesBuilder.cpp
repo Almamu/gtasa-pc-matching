@@ -49,14 +49,16 @@ const char *fatFaceTex = "face_fat";
 const char *clothesTextureNames[CLOTHES_MAX_MODELS] = {"torso",    "head",  "torso",   "legs", "feet",
                                        "necklace", "watch", "glasses", "hat",  "extra1"};
 
+// The original's .bss (bbc8c8-bc12d4) is gBoneIndices, directoryBuffer and ms_pOldClothesState, the header constant,
+// then gOctTree and gPlayerImageDir (dynamically initialised, in the order they're met), then RequestTexture's slot
+// counter in a section of its own: the plain globals are defined last to first.
 static COctTreeBase gOctTree;
 static CDirectory gPlayerImageDir;
+const CPedClothesDesc *CClothesBuilder::ms_pOldClothesState;
 static char directoryBuffer[17600];
-static int32 n;
 
 int16 gBoneIndices[CLOTHES_MAX_MODELS][64];
 
-const CPedClothesDesc *CClothesBuilder::ms_pOldClothesState;
 bool CClothesBuilder::ms_ratiosHaveChanged = true;
 bool CClothesBuilder::ms_geometryHasChanged = true;
 bool CClothesBuilder::ms_textureHasChanged = true;
@@ -99,6 +101,9 @@ void CClothesBuilder::RequestGeometry(int32 index, uint32 key)
 // not in Android: requests a clothes texture into the next of the four special txd slots
 int32 CClothesBuilder::RequestTexture(uint32 key)
 {
+    // only this function reads it, and the original has it after the file's dynamically initialised globals (bc12d0),
+    // where a function's static goes (docs/decompiling.md, "The order of a file's .bss")
+    static int32 n;
     uint32 posn, size;
     int32 txd = CTxdStore::GetSpecialTxdSlot(n);
 

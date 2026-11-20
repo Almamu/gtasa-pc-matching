@@ -1,3 +1,4 @@
+#include "../Core/Camera.h"
 #include "Automobile.h"
 #include "Bike.h"
 #include "Floater.h"
@@ -48,7 +49,6 @@
 #include "../Control/darkel.h"
 #include "../Control/gamelogic.h"
 #include "../Control/garages.h"
-#include "../Core/Camera.h"
 #include "../Core/Fire.h"
 #include "../Core/Wanted.h"
 #include "../Core/localisation.h"
@@ -103,8 +103,12 @@ float fBurstForceMult = 0.03f;
 uint32 TIGER_GUNFIRE_RATE = 60;
 float ROLL_ONTO_WHEELS_FORCE = 0.0025f;
 
-Bool8 CAutomobile::m_sAllTaxiLights;
+// The file's plain .bss, defined last to first as the original has it (c1bfd0-c1bfdc). Android's fTestRotateAngle has
+// no reader on PC or Android; the original has an unread dword between the other two, which fits it. Android's
+// bHeliControl, a bool, has no reader either, so whether PC has it in the padding there isn't known.
 static RwTexture *pOldMatTexture;
+float fTestRotateAngle;
+Bool8 CAutomobile::m_sAllTaxiLights;
 
 float CAutomobile::GetRearHeightAboveRoad() const
 {
@@ -2204,6 +2208,7 @@ bool CAutomobile::UpdateMovingCollision(float fScriptControl)
             else
             {
                 float fMoveRate = DEFAULT_COLLISION_MOVERATE;
+                float fHydraulics;  // unused: the DWARF has it with no location
                 // PC's rates are negative, and it tests the other way round
                 if (GetModelIndex() == MODEL_FORKLIFT)
                     fMoveRate = pPad->GetCarGunUpDown() < 0.0f ? FORKLIFT_COLLISION_MOVERATE : FORKLIFT_COLLISION_RETURNRATE;
@@ -3086,6 +3091,7 @@ void CAutomobile::TowTruckControl()
             if (GetTowBarPos(vecTowBarPos, false, this))
             {
                 CEntity *ppResults[16];
+                CEntity *pFoundEntity;  // unused: the DWARF has it with no location
                 int16 nNum, i;
                 CWorld::FindObjectsInRange(vecTowBarPos, 10.0f, true, &nNum, 16, ppResults, false, true, false, false,
                                            false);
@@ -4075,6 +4081,7 @@ void CAutomobile::dmgDrawCarCollidingParticles(const CVector &DamagePosition, fl
 
         for (int32 i = 0; i < numParticles; i++)
         {
+            CVector pos2;  // unused: the DWARF has it with no location
             g_fx.m_fxSysSmokeHuge->AddParticle(&pos, &vel, 0.0f, &fxMults, -1.0f, 1.2f, 0.6f, 0);
         }
 
@@ -4091,6 +4098,8 @@ void CAutomobile::dmgDrawCarCollidingParticles(const CVector &DamagePosition, fl
 
 void CAutomobile::Render()
 {
+    CVehicleModelInfo *pModelInfo;  // unused: the DWARF has it with no location
+
     DontUseSmallerRemovalRange = CTimer::GetTimeInMilliseconds() + 3000;
 
     UInt32 alphaTestRef = 1;
@@ -4187,6 +4196,7 @@ void CAutomobile::PlaceOnRoadProperly()
     CVector Up;
     bool bHeightFound;
     float HeightFound;
+    CVehicleModelInfo *pModelInfo;  // unused: the DWARF has it with no location
     CColModel &colModel = GetColModel();
     CCollisionData *pColData = colModel.GetCollisionData();
 
@@ -4910,13 +4920,15 @@ CPhysical *CAutomobile::SpawnFlyingComponent(int32 index, uint32 type)
 }
 
 CColPoint aAutomobileColPoints[12];
-// a .bss float only ProcessEntityCollision reads (fLineColChangeOffset, after vecTURBAR): zero, as nothing writes it
-// real name unknown: named from its use in CAutomobile::ProcessEntityCollision (was unk_c1c214)
-static float fLineColChangeOffset;
 
 // PC tests STATUS_GHOST the other way round from Android's
 int32 CAutomobile::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
 {
+    // a .bss float only this function reads, after vecTURBAR, where a function's static goes (docs/decompiling.md,
+    // "The order of a file's .bss"): zero, as nothing writes it
+    // real name unknown: named from its use in CAutomobile::ProcessEntityCollision (was unk_c1c214)
+    static float fLineColChangeOffset;
+
     if (GetStatus() != STATUS_SIMPLE)
     {
         m_nVehicleFlags.bVehicleColProcessed = true;
@@ -5137,11 +5149,6 @@ int32 CAutomobile::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoint
     }
 }
 
-// the steering's square, kept with its sign: only ProcessControlInputs uses it (fSteerSquared, in this file's .bss
-// after fLineColChangeOffset), and nothing says what it was called, as Bike.cpp's fBikeSteerSquared
-// real name unknown: named from its use in CAutomobile::ProcessControlInputs (was unk_c1c218)
-static float fSteerSquared;
-
 static const float CAR_STEER_SMOOTH_RATE = 0.2f;
 // PC's mouse steering (Android has none of it, so no names), as Bike.cpp's and QuadBike.cpp's
 // real name unknown: named from its use in the mouse steering of ProcessControlInputs (was fConst_87105c)
@@ -5155,6 +5162,11 @@ static const float CAR_MOUSE_STEER_RETURN_RATE = 0.975f;
 // 150.0f, squares the steering (keeping its sign) before scaling it by the lock, and clamps the steering with Min first
 void CAutomobile::ProcessControlInputs(uint8 CtrlNum)
 {
+    // the steering's square, kept with its sign: only this function uses it (in this file's .bss after
+    // fLineColChangeOffset, where a function's static goes), and nothing says what it was called, as Bike.cpp's
+    // fBikeSteerSquared
+    // real name unknown: named from its use in CAutomobile::ProcessControlInputs (was unk_c1c218)
+    static float fSteerSquared;
     float Forwardness;
     float fSpeed = DotProduct(m_vecMoveSpeed, GetMatrix().GetForward());
     bool bForceBrake = false;
@@ -6602,6 +6614,8 @@ void CAutomobile::ProcessBuoyancy()
         m_nPhysicalFlags.bForceFullWaterCheck = true;
         ApplyMoveForce(BuoyancyForce);
         ApplyTurnForce(BuoyancyForce, CentreOfBuoyancy);
+
+        CVector vecOldMoveSpeed;  // unused: the DWARF has it with no location
 
         if ((GetModelIndex() == MODEL_SEASPAR || GetModelIndex() == MODEL_LEVIATHN) && fBuoyancyFraction < 3.0f &&
             (GetMatrix().GetUp().z > -0.5f || fBuoyancyFraction < 0.6f))

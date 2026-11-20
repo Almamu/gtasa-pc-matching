@@ -23837,6 +23837,8 @@ rdata/00871948_ZTV6CPlane.asm
 rdata/00871a78_unk_871a78.asm
 rdata/00871a88_unk_871a88.asm
 rdata/00871a90_unk_871a90.asm
+rdata/00871a98_unk_871a98.asm
+rdata/00871aa0_unk_871aa0.asm
 rdata/00871ab0_unk_871ab0.asm
 rdata/00871ae8_ZTV9CQuadBike.asm
 rdata/00871c04_unk_871c04.asm
@@ -24289,7 +24291,6 @@ bss/0096abd8_ZN8CGarages16aCarsInSafeHouseE.asm
 bss/0096ea78_unk_96ea78.asm
 bss/0096ea7c_unk_96ea7c.asm
 bss/0096ea98_unk_96ea98.asm
-bss/00972cd0_unk_972cd0.asm
 bss/00977b9c_unk_977b9c.asm
 bss/00977ba0_unk_977ba0.asm
 bss/00978618_unk_978618.asm
@@ -24378,6 +24379,7 @@ bss/00b71a60_ZN8CFileMgr10ms_dirNameE.asm
 bss/00b71b60_unk_b71b60.asm
 bss/00b71f68_unk_b71f68.asm
 bss/00b728e4_unk_b728e4.asm
+bss/00b72940.asm
 bss/00b72960_unk_b72960.asm
 bss/00b72c28_unk_b72c28.asm
 bss/00b72c88_unk_b72c88.asm
@@ -24438,7 +24440,6 @@ bss/00bb4a90_ZN11CObjectData14ms_aObjectInfoE.asm
 bss/00bb7c98_unk_bb7c98.asm
 bss/00bbc8c4_unk_bbc8c4.asm
 bss/00bbc8c8_unk_bbc8c8.asm
-bss/00bc1290_unk_bc1290.asm
 bss/00bc12d4_unk_bc12d4.asm
 bss/00bc12f8_ZN8CClothes17ms_clothesImageIdE.asm
 bss/00bc1cf0_unk_bc1cf0.asm
@@ -24460,6 +24461,8 @@ bss/00c02c68_ZN23CCustomBuildingPipeline11ObjPipelineE.asm
 bss/00c02c70_unk_c02c70.asm
 bss/00c02d18_ZN24CCustomCarEnvMapPipeline21fakeEnvMapPipeMatDataE.asm
 bss/00c02d38_matrix2.asm
+bss/00c02db8_ZN14CGrassRenderer13m_windBendingE.asm
+bss/00c03980_ZN9CPlantMgr10m_scanCodeE.asm
 bss/00c09168_unk_c09168.asm
 bss/00c09174_g_texture_gras07Si.asm
 bss/00c09178_unk_c09178.asm
@@ -24543,7 +24546,6 @@ bss/00c3efb8_unk_c3efb8.asm
 bss/00c3f03c_ZN11CPlayerSkin9m_txdSlotE.asm
 bss/00c3f050_unk_c3f050.asm
 bss/00c3f860_unk_c3f860.asm
-bss/00c400e0_unk_c400e0.asm
 bss/00c4031c_unk_c4031c.asm
 bss/00c40338_unk_c40338.asm
 bss/00c403a8_unk_c403a8.asm

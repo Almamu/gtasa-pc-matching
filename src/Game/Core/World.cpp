@@ -1571,6 +1571,9 @@ void CWorld::FindObjectsKindaCollidingSectorList(CPtrList &list, const CVector &
             else
                 Distance = Diff.Magnitude();
 
+            // unused: the DWARF has Temp with no location in this block, and its line holds an inlined GetBoundRadius
+            // record with no row of its own (the read is shared with the next line's)
+            float Temp = pEntity11->GetBoundRadius();
             if (Distance < pEntity11->GetBoundRadius() + Range)
             {
                 if (*pNum < MaxNum)

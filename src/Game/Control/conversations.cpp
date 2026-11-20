@@ -1168,11 +1168,10 @@ float CCurves::CalcCorrectedDist(float Current, float Total, float SpeedVariatio
         return 0.0f;
     }
 
-    // PC sets *pInterPol first (stored before the sine; Android's order is 83 bytes off), and the original
-    // multiplies Total by 1/2pi before SpeedVariation: cl moves a constant factor of an ungrouped product chain to
-    // the end, so Total / TWOPI was grouped in the source (#1594)
-    *pInterPol = 0.5f - 0.5f * CMaths::Cos(Current / Total * PI);
+    // the original multiplies Total by 1/2pi before SpeedVariation: cl moves a constant factor of an ungrouped
+    // product chain to the end, so Total / TWOPI was grouped in the source (#1594)
     CorrectedDist += (Total / TWOPI) * SpeedVariation * CMaths::Sin(Current * TWOPI / Total);
+    *pInterPol = 0.5f - 0.5f * CMaths::Cos(Current / Total * PI);
 
     return CorrectedDist;
 }

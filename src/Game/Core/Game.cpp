@@ -210,14 +210,26 @@ void ShutdownStencilShadows();
 void CStencilShadows__Process(const CVector &);
 bool SetStencilShadowLightDirection(const CVector &);
 
+class CAutomobile;
+class CBoat;
+
+// The file's .bss (b728e4-b72928), Android's definitions in Android's order. The original has the plain ones reversed
+// (gNumMemMoved to bMissionPackGame), then currArea to m_pWorkingMatrix2 in this order, the way cl lays out globals
+// with an initialiser after the others (docs/decompiling.md, "The order of a file's .bss"); without one, Entity.h's
+// IsInCurrentArea, which reads currArea, would put it last. Android has none on them; the `= 0`s stand for what the PC
+// binary shows and neither binary can spell out. Nothing on PC reads gpCar and gpBoat (b72918, b7291c).
+uint8 CGame::bMissionPackGame;
+eLevelName CGame::currLevel;
+int32 CGame::currArea = 0;
+char CGame::aDatFile[32];
+extern "C" CAutomobile *gpCar;
+CAutomobile *gpCar = NULL;
+extern "C" CBoat *gpBoat;
+CBoat *gpBoat = NULL;
 extern "C" int32 gameTxdSlot;
 int32 gameTxdSlot;
-
-int32 CGame::currArea;
-eLevelName CGame::currLevel;
-uint8 CGame::bMissionPackGame;
-RwMatrix *CGame::m_pWorkingMatrix1;
-RwMatrix *CGame::m_pWorkingMatrix2;
+RwMatrix *CGame::m_pWorkingMatrix1 = NULL;
+RwMatrix *CGame::m_pWorkingMatrix2 = NULL;
 
 static int32 gNumMemMoved;
 

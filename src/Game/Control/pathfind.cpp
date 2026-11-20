@@ -22,11 +22,63 @@
 #undef RADTODEG
 #define RADTODEG(x) ((x) * 180.0f / PI)
 
+// An interior's nodes and links as the script gives them, until CompleteNewInterior builds its region. Names
+// Android's, not the original's.
+#define MAX_NUM_INTERIOR_NODES 64
+#define MAX_NUM_INTERIOR_NODE_LINKS 6
+#define MAX_NUM_INTERIOR_EXTERIOR_LINKS 8
+
+class CTempExternalNode;
+
+// The file's globals, in Android's order. The original's .bss (96ea98-977b9c) is the plain ones reversed, then
+// bDontBuildPaths to NumTempExternalNodes, gNeedExtraPaths and bInteriorBeingBuilt in this order, the way cl lays out
+// globals with an initialiser after the others (docs/decompiling.md, "The order of a file's .bss"). Android has none
+// on them; the `= 0`s stand for what the PC binary shows and neither binary can spell out. Nothing on PC reads the
+// five dwords at 96f018-96f02b, Android's DetachedInfoForTileCars to NumDetachedCarNodeGroups, or DummyResult
+// (96f014).
 CPathFind ThePaths;
+
+extern "C" bool bDontBuildPaths;
+bool bDontBuildPaths = false;
+
+CPathInfoForObject *DetachedInfoForTileCars = NULL;
+CPathInfoForObject *DetachedInfoForTilePeds = NULL;
+CTempExternalNode *TempExternalNodes = NULL;
+
 // Android's. cl folds CNodeAddress's inline constructor into the file's .data (8a5f44), as the original has it
 CNodeAddress EmptyNodeAddress;
 
-Int32 NumTempExternalNodes;
+Int32 NumDetachedPedNodeGroups = 0;
+Int32 NumDetachedCarNodeGroups = 0;
+
+Int32 NumTempExternalNodes = 0;
+
+// static in Android, but a static array written at several offsets fails the data check
+CNodeAddress aNodesToBeCleared[CPathFind::PF_MAXNUMNODES_INSEARCH];
+
+Int16 DummyResult;
+Int16 DummyResult2;
+CNodeAddress NodeList[32];
+
+UInt8 ToBeStreamed[NUM_PATH_MAP_AREA_X][NUM_PATH_MAP_AREA_Y];
+UInt8 ToBeStreamedForScript[NUM_PATH_MAP_AREA_X][NUM_PATH_MAP_AREA_Y];
+
+static bool gNeedExtraPaths = false;
+static CVector gPathPosn;
+
+bool bInteriorBeingBuilt = false;
+UInt32 InteriorIDBeingBuilt;
+Int32 NewInteriorSlot;
+Int32 NumNodesGiven;
+float XCoorGiven[MAX_NUM_INTERIOR_NODES];
+float YCoorGiven[MAX_NUM_INTERIOR_NODES];
+float ZCoorGiven[MAX_NUM_INTERIOR_NODES];
+bool DontWanderGiven[MAX_NUM_INTERIOR_NODES];
+Int8 ConnectsToGiven[MAX_NUM_INTERIOR_NODES][MAX_NUM_INTERIOR_NODE_LINKS];  // -1: unused
+
+Int32 NumLinksToExteriorNodes;
+Int32 aInteriorNodeLinkedToExterior[MAX_NUM_INTERIOR_EXTERIOR_LINKS];
+CNodeAddress aExteriorNodeLinkedTo[MAX_NUM_INTERIOR_EXTERIOR_LINKS];
 
 void CPathFind::Init()
 {
@@ -455,8 +507,6 @@ bool CAutomobile::HasCarStoppedBecauseOfLight() const
     return false;
 }
 
-UInt8 ToBeStreamed[NUM_PATH_MAP_AREA_X][NUM_PATH_MAP_AREA_Y];
-
 void CPathFind::MarkRegionsForCoors(CVector Coors, float Range)
 {
     Int32 MinRegionX = MAX(0, FindXRegionForCoors(Coors.x - Range));
@@ -472,9 +522,6 @@ void CPathFind::MarkRegionsForCoors(CVector Coors, float Range)
         }
     }
 }
-
-static bool gNeedExtraPaths;
-static CVector gPathPosn;
 
 void CPathFind::SetPathsNeededAtPosition(const CVector &posn)
 {
@@ -533,26 +580,6 @@ void CPathFind::LoadSceneForPathNodes(CVector CenterCoors)
         }
     }
 }
-
-// An interior's nodes and links as the script gives them, until CompleteNewInterior builds its region. Names
-// Android's, not the original's.
-#define MAX_NUM_INTERIOR_NODES 64
-#define MAX_NUM_INTERIOR_NODE_LINKS 6
-#define MAX_NUM_INTERIOR_EXTERIOR_LINKS 8
-
-bool bInteriorBeingBuilt;
-UInt32 InteriorIDBeingBuilt;
-Int32 NewInteriorSlot;
-Int32 NumNodesGiven;
-float XCoorGiven[MAX_NUM_INTERIOR_NODES];
-float YCoorGiven[MAX_NUM_INTERIOR_NODES];
-float ZCoorGiven[MAX_NUM_INTERIOR_NODES];
-bool DontWanderGiven[MAX_NUM_INTERIOR_NODES];
-Int8 ConnectsToGiven[MAX_NUM_INTERIOR_NODES][MAX_NUM_INTERIOR_NODE_LINKS];  // -1: unused
-
-Int32 NumLinksToExteriorNodes;
-Int32 aInteriorNodeLinkedToExterior[MAX_NUM_INTERIOR_EXTERIOR_LINKS];
-CNodeAddress aExteriorNodeLinkedTo[MAX_NUM_INTERIOR_EXTERIOR_LINKS];
 
 void CPathFind::StartNewInterior(UInt32 ID)
 {
@@ -1851,8 +1878,6 @@ CVector CPathFind::TakeWidthIntoAccountForWandering(CNodeAddress Node, UInt16 Ra
     return Result;
 }
 
-UInt8 ToBeStreamedForScript[NUM_PATH_MAP_AREA_X][NUM_PATH_MAP_AREA_Y];
-
 void CPathFind::UpdateStreaming(bool bForceLoad)
 {
     if (bForceLoad || gNeedExtraPaths ||
@@ -2137,12 +2162,6 @@ CVector CPathFind::FindParkingNodeInArea(float MinX, float MaxX, float MinY, flo
         return FoundIndex;
     return Found0;
 }
-
-Int16 DummyResult2;
-CNodeAddress NodeList[32];
-
-// static in Android, but a static array written at several offsets fails the data check
-CNodeAddress aNodesToBeCleared[CPathFind::PF_MAXNUMNODES_INSEARCH];
 
 // Android's, but for the hash table's clearing loop, the neighbour's address, link and distance read straight from the
 // arrays each time (Android's iRegionIndex, pNodeAddress and iNeighbourIndex locals swap ebp and edi), the link through

@@ -3000,22 +3000,19 @@ CTask *CTaskComplexWanderCop::CreateNextSubTask(CPed *pPed)
 CTask *CTaskComplexWanderCop::ControlSubTask(CPed *pPed)
 {
     CTask *pReturnTask = m_pSubTask;
-    if (pPed->GetPedType() == PEDTYPE_COP)
+    if (pPed->GetPedType() != PEDTYPE_COP)
+        pReturnTask = CTaskComplexWander::ControlSubTask(pPed);
+    else if (ShouldPursuePlayer(pPed))
     {
-        if (ShouldPursuePlayer(pPed))
+        if (!m_pursuitWaitTimer.IsSet() || m_pursuitWaitTimer.IsOutOfTime())
         {
-            if (!m_pursuitWaitTimer.IsSet() || m_pursuitWaitTimer.IsOutOfTime())
-            {
-                if (m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
-                    pReturnTask = new CTaskComplexPolicePursuit;
-            }
+            if (m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
+                pReturnTask = new CTaskComplexPolicePursuit;
         }
-        else if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_POLICE_PURSUIT)
-            pReturnTask = m_pSubTask;
-        else if (!m_pTaskToPerform)
-            pReturnTask = CTaskComplexWander::ControlSubTask(pPed);
     }
-    else
+    else if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_POLICE_PURSUIT)
+        pReturnTask = m_pSubTask;
+    else if (!m_pTaskToPerform)
         pReturnTask = CTaskComplexWander::ControlSubTask(pPed);
     return pReturnTask;
 }

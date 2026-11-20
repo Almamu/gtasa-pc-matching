@@ -1353,7 +1353,8 @@ bool8 CMenuManager::CheckRedefineControlInput()
             if (MouseButtonJustClicked)
                 ControllerTypeJustUsed = MOUSE;
 
-            if (*pControlEdit != rsNULL)
+            // the bracket is libGTASA's: its row 2277 has a column for it
+            if ((*pControlEdit) != rsNULL)
                 ControllerTypeJustUsed = KEYBOARD;
 
             if (CanBeDefined)

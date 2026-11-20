@@ -63,8 +63,14 @@ CStencilShadowObject::~CStencilShadowObject()
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (854aa0-854b40, #383), and then
 // constructs these (854b60)
 CStencilShadowObject aStencilShadowObjects[64];
-CStencilShadowObject *pFreeStencilShadowObjects;
+
+// The file's plain globals, defined last to first as the original's .bss has them (c6a168-c6a17c)
+struct CStencilShadowEdge;
+CVector *pointOut;
+CVector *pointIn;
+CStencilShadowEdge *pStencilShadowEdges;
 CStencilShadowObject *pStencilShadowObjects;
+CStencilShadowObject *pFreeStencilShadowObjects;
 
 // real name unknown: named from what it does (PC only): empties the temporary buffers (was sub_70F8F0)
 void ResetStencilShadowBuffers()
@@ -720,9 +726,6 @@ struct CStencilShadowEdge
     UInt16 m_nVertex2;
 };
 
-CStencilShadowEdge *pStencilShadowEdges;
-CVector *pointIn;
-CVector *pointOut;
 
 /* Adds edge a-b to the silhouette, or takes it out if it's there already: an edge two triangles facing the light
    share isn't on it */
@@ -1016,12 +1019,13 @@ bool someShittyCrash_afterCarBlownUp(CStencilShadowObject *pObject, const CVecto
     return true;
 }
 
-
-UInt8 nStencilShadowSlot;
-UInt8 nStencilShadowFrame;
-
 bool CStencilShadows__Process(const CVector &vecCentre)
 {
+    // only this function reads them, and the original has them after the file's dynamically initialised array
+    // (c6a898, c6a899), where a function's statics go (docs/decompiling.md, "The order of a file's .bss")
+    static UInt8 nStencilShadowSlot;
+    static UInt8 nStencilShadowFrame;
+
     if (!AreStencilShadowsEnabled())
         return false;
 

@@ -373,7 +373,8 @@ void CClothes::ConstructPedModel(uint32 modelId, CPedClothesDesc &clothesDesc, c
 {
     CTimer::Suspend();
 
-    CClumpModelInfo *pBonesModelInfo = (CClumpModelInfo *)CModelInfo::GetModelInfo(modelId);
+    CPedModelInfo *pPedModelInfo = (CPedModelInfo *)CModelInfo::GetModelInfo(modelId);
+    CClumpModelInfo *pBonesModelInfo = pPedModelInfo;
     RpClump *pBonesClump = pBonesModelInfo->GetClump();
     RwTexDictionary *pTxd = CTxdStore::GetTxd(pBonesModelInfo->GetTexDictionary());
 

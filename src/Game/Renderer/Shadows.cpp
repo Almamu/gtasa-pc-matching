@@ -1009,8 +1009,8 @@ void CShadows::RenderStaticShadows(bool renderAdditive)
                                          aStaticShadows[RenderShadowNum].Red, aStaticShadows[RenderShadowNum].Green, aStaticShadows[RenderShadowNum].Blue, &colR,
                                          &colG, &colB);
 
-                RwImVertexIndex *pIndices;
                 RwIm3DVertex *pVertices;
+                RwImVertexIndex *pIndices;
                 RenderBuffer::StartStoring((pCurrentBunch->NumPoints - 2) * 3, pCurrentBunch->NumPoints, &pIndices, &pVertices);
                 Int32 QuickAlpha = aStaticShadows[RenderShadowNum].Brightness * (1.0f - CWeather::Foggyness * 0.5f);
 

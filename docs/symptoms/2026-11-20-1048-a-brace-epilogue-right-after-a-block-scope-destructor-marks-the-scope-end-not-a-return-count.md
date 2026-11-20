@@ -19,5 +19,7 @@ computed. It says nothing about how many returns the function has. `CTaskComplex
 ; Task/TaskBasic.cpp:6082:1       mov r0, r4; add sp, #0x30; ...; pop {r4, r5, r6, r7, pc}
 ```
 
-epi2 left that function alone, and epi4 (#3576) left `CTaskComplexKillAllThreats::GetNextThreatPed` alone too: its brace
-epilogue comes right after its scanner object goes out of scope, and ours already has Android's single return.
+epi2 left that function alone, and epi4 (#3576) left `CTaskComplexKillAllThreats::GetNextThreatPed` alone too: ours
+already has Android's single return. Its brace epilogue (9984:1) follows the return's load (9983:9) with no destructor
+call between them (the scanner's destructor is trivial), so this file's test doesn't explain that brace (aud6); an
+address-taken local's scope end might (untested).

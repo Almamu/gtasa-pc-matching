@@ -461,29 +461,27 @@ void CFormation::DistributeDestinations_CoverPoints(CPedList *pPedList, CVector 
 
 void CFormation::DistributeDestinations_PedsToAttack(CPedList *pPedList)
 {
-    Int32 i;
-    Int32 NumAttackersAllowedForThisTarget[30];
-
     m_Peds = *pPedList;
+    Int32 NumAttackersAllowedForThisTarget[30];
 
     if (m_Peds.m_nMembers == 0)
         return;
 
-    for (i = 0; i < 8; i++)
+    for (Int32 C = 0; C < 8; C++)
     {
-        m_aFinalPedLinkToDestinations[i] = -1;
+        m_aFinalPedLinkToDestinations[C] = -1;
     }
 
     Int32 MaxAttackersPerTarget = CMaths::Ceil((float)pPedList->m_nMembers / m_DestinationPeds.m_nMembers);
     if (MaxAttackersPerTarget < 2)
         MaxAttackersPerTarget = 2;
 
-    for (i = 0; i < m_DestinationPeds.m_nMembers; i++)
+    for (Int32 C = 0; C < m_DestinationPeds.m_nMembers; C++)
     {
-        NumAttackersAllowedForThisTarget[i] = MaxAttackersPerTarget;
+        NumAttackersAllowedForThisTarget[C] = MaxAttackersPerTarget;
     }
 
-    for (Int32 C = 0; C < pPedList->m_nMembers; C++)
+    for (Int32 i = 0; i < pPedList->m_nMembers; i++)
     {
         float ClosestDist = 999999.9f;
         Int32 ClosestAttacker, ClosestTarget;

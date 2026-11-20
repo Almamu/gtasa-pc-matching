@@ -84,12 +84,13 @@ void SetFrameNodeName(RwFrame *pFrame, const char *pName)
     }
 }
 
+// libGTASA reads gPluginOffset on the declaration's line at the initialiser's column (131:19), the one column of a
+// macro, and has the epilogue on the closing brace (two returns): an r15c splice of this form gives every row
 const char *GetFrameNodeName(RwFrame *pFrame)
 {
-    if (gPluginOffset > 0)
-    {
-        return (char *)pFrame + gPluginOffset;
-    }
+    char *pExtData = RWPLUGINOFFSET(char, pFrame, gPluginOffset);
 
+    if (gPluginOffset > 0)
+        return pExtData;
     return NULL;
 }

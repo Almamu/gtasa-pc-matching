@@ -1339,6 +1339,8 @@ Int32 CRunningScript::CollectNextParameterWithoutIncreasingPC()
     Int8 ArgType;
     UInt16 VarIndex;
     Int32 ArgValue = -1;
+    Int16 ArgValue16;
+    Int8 ArgValue8;
     UInt16 ArrayBaseAddress;
     Int32 ArrayIndex;
     Int32 *pLocalVariable;
@@ -1361,10 +1363,12 @@ Int32 CRunningScript::CollectNextParameterWithoutIncreasingPC()
         ArgValue = *pLocalVariable;
         break;
     case ARGLIST_VALUE8:
-        ArgValue = CTheScripts::ReadInt8FromScript(PCPointer);
+        ArgValue8 = CTheScripts::ReadInt8FromScript(PCPointer);
+        ArgValue = ArgValue8;
         break;
     case ARGLIST_VALUE16:
-        ArgValue = CTheScripts::ReadInt16FromScript(PCPointer);
+        ArgValue16 = CTheScripts::ReadInt16FromScript(PCPointer);
+        ArgValue = ArgValue16;
         break;
     case ARGLIST_GLOBAL_ARRAY:
         ReadArrayInformation(false, &ArrayBaseAddress, &ArrayIndex);

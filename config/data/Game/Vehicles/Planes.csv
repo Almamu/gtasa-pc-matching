@@ -3,6 +3,8 @@ address,source,symbol,size,fill
 871a64,src/Game/Vehicles/Planes.cpp,??_C@_09NKMJKIEE@jetthrust?$AA@,12,00
 871a70,src/Game/Vehicles/Planes.cpp,__real@3b008081,4,00
 871a74,src/Game/Vehicles/Planes.cpp,__real@3e4cccd0,4,00
+871a98,src/Game/Vehicles/Planes.cpp,__real@c428c000,4,00
+871a9c,src/Game/Vehicles/Planes.cpp,__real@c4862000,4,00
 8a1310,src/Game/Vehicles/Planes.cpp,??0CPlane@@QAE@HE@Z,36,00
 8a1334,src/Game/Vehicles/Planes.cpp,??1CPlane@@UAE@XZ,36,00
 8a1358,src/Game/Vehicles/Planes.cpp,?PreRender@CPlane@@UAEXXZ,68,00

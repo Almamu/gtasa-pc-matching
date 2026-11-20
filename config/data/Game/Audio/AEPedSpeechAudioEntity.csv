@@ -8,6 +8,7 @@ address,source,symbol,size,fill
 85f228,src/Game/Audio/AEPedSpeechAudioEntity.cpp,??_C@_0BA@LPBCOCKC@PED_TYPE_PLAYER?$AA@,16,00
 85f238,src/Game/Audio/AEPedSpeechAudioEntity.cpp,??_C@_0N@LHCLEEPP@PED_TYPE_EMG?$AA@,16,00
 85f248,src/Game/Audio/AEPedSpeechAudioEntity.cpp,??_C@_0N@MCPDGGIF@PED_TYPE_GEN?$AA@,16,00
+85f258,src/Game/Audio/AEPedSpeechAudioEntity.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
 85f264,src/Game/Audio/AEPedSpeechAudioEntity.cpp,??_C@_0L@DMNCCPNP@bandblack3?$AA@,12,00
 85f270,src/Game/Audio/AEPedSpeechAudioEntity.cpp,??_C@_09OLEOFFOG@bandgang3?$AA@,12,00
 85f27c,src/Game/Audio/AEPedSpeechAudioEntity.cpp,??_C@_09MHIPAEBE@bandblue3?$AA@,12,00
@@ -28,6 +29,8 @@ address,source,symbol,size,fill
 893308,src/Game/Audio/AEPedSpeechAudioEntity.cpp,?UpdateParameters@CAEPedSpeechAudioEntity@@UAEXPAVCAESound@@F@Z,36,00
 89332c,src/Game/Audio/AEPedSpeechAudioEntity.cpp,?UpdateParameters@CAEPedlessSpeechAudioEntity@@UAEXPAVCAESound@@F@Z,36,00
 893350,src/Game/Audio/AEPedSpeechAudioEntity.cpp,?PlayLoadedSound@CAEPedSpeechAudioEntity@@UAEXXZ,36,00
+8a4738,src/Game/Audio/AEPedSpeechAudioEntity.cpp,_$S2,28,00
 8ae6a8,src/Game/Audio/AEPedSpeechAudioEntity.cpp,?gGenSpeechVoiceLookup@@3PAY0BE@DA,105100,00
 8c8134,src/Game/Audio/AEPedSpeechAudioEntity.cpp,?fRollOffFactor@?1??PlayLoadedSound@CAEPedlessSpeechAudioEntity@@UAEXXZ@4MA,4,00
 8c8138,src/Game/Audio/AEPedSpeechAudioEntity.cpp,?fVolume@?1??PlayLoadedSound@CAEPedlessSpeechAudioEntity@@UAEXXZ@4MA,8,00
+b613d0,src/Game/Audio/AEPedSpeechAudioEntity.cpp,?s_nCJWellDressed@CAEPedSpeechAudioEntity@@2FA,2320,00
