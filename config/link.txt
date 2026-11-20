@@ -24629,8 +24629,14 @@ bss/00c9abe0_unk_c9abe0.asm
 bss/00c9abec_unk_c9abec.asm
 bss/00c9abfc_unk_c9abfc.asm
 bss/00c9b0a8.asm
+bss/00c9b8c0_unk_c9b8c0.asm
+bss/00c9b920_unk_c9b920.asm
+bss/00c9bc24.asm
+bss/00c9bc58_unk_c9bc58.asm
 bss/00c9bc60_unk_c9bc60.asm
 bss/00c9bc64.asm
+bss/00c9c078_unk_c9c078.asm
+bss/00c9c080_unk_c9c080.asm
 text_ha/00c9e000_unk_c9e000.asm
 rwdseg/00caf000_unk_caf000.asm
 rsrc/00cb0000.asm
