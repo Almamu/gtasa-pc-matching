@@ -1,4 +1,9 @@
 #include "carai.h"
+// here, not with the other ../Core headers: UpdateCarAI (41da30) pairs its Sqrt distances' GetPosition() copies by
+// FindPlayerCoors's symbol number, and under the real precompiled header it keeps its bytes with that number between
+// 967 and 3862 above the empty header's (docs/symptoms/2026-11-20-0833-*). Android's carai.cpp lists its includes
+// sorted by path, so its order says nothing of the original's
+#include "../Core/player.h"
 #include "carctrl.h"
 #include "record.h"
 #include "trafficlights.h"
@@ -6,7 +11,6 @@
 #include "../Core/Pools.h"
 #include "../Core/Timer.h"
 #include "../Core/Wanted.h"
-#include "../Core/player.h"
 #include "../Event/Events.h"
 #include "../Maths/Maths.h"
 #include "../ModelInfo/ModelInfo.h"
@@ -630,95 +634,25 @@ void CCarAI::MellowOutChaseSpeedBoat(CVehicle *pVehicle)
     }
 }
 
-// (asm2, 2026-11-15) Matches with c1num's probe measurement made real: KeepIt calls at APPROACHPLAYER_FARAWAY (+1),
-// DO_DRIVEBY_FARAWAY (+3) and ESCORT's close test (+1), tagged under #2674. The notes below are from before.
-// (idac1, 2026-11-15) What can hold those numbers (docs/symptoms/2026-11-15-0216-*, -0217-*): the front end's
-// temporaries (every FindPlayerCoors(-1) copy, the Join argument's) and the named locals are numbered before inlining,
-// at their first use, so they move all three sites alike; only the inline calls between the sites move one site. In
-// this order the original holds one more from SLOWLY_DRIVE_TOWARDS_PLAYER_2's tests to APPROACHPLAYER_FARAWAY, none by
-// DO_DRIVEBY_CLOSE and one more again by ESCORT's test, so it differs in the inline calls of three windows, not in a
-// declaration or a temporary. The inline calls in them that keep a number: each GetPosition()'s return temporary, its
-// `this` when that's pTargetEntity, each Sqrt's argument, GetMoveSpeed's `this` (a FindPlayerVehicle() result),
-// GetPedIntelligence()'s return temporary and GetTaskPrimary's GetTask; FindSwitchDistanceClose, GetModelIndex (it
-// widens an int16) and GetIsLawEnforcer keep none. Their natural other forms change the code: m_pPedIntelligence
-// (98 bytes), m_vecMoveSpeed (3380), FindSwitchDistanceClose for the 240 test (3315). A number held only during
-// APPROACHPLAYER_CLOSE's GetPosition() copies and given back before its Sqrt's argument (+1 there, 0 after) would need
-// the copies inside another inline callee's body, which libGTASA's DWARF rules out (Sqrt and the four GetPosition()
-// are inlined straight into lines 758-759). No natural form found.
-// (c1num, 2026-11-14) One held c1 number is NOT enough: measured with a probe that holds exactly one c1 number and
-// adds no code (`template <class T> inline T KeepIt(T x) { return x; }` round a call result or a member load; nested
-// copies don't stack, separate ones do, and four of them are the same as none), the three sites each want their own
-// shift mod 4. +1 anywhere from SLOWLY_DRIVE_TOWARDS_PLAYER_2's tests to APPROACHPLAYER_FARAWAY fixes 41f137 and
-// 41f788 but turns DO_DRIVEBY_CLOSE's y term round (41f63a, 19 bytes): DO_DRIVEBY_CLOSE only takes a net shift of 0
-// (1, 2 and 3 all break it). +1 between DO_DRIVEBY_CLOSE's Sqrt and ESCORT's alone fixes 41f788 (4 bytes left). The
-// probes match the whole function with +1 there (APPROACHPLAYER_FARAWAY), +3 (= -1) between APPROACHPLAYER_CLOSE's
-// Sqrt and DO_DRIVEBY_CLOSE's (its body, DO_DRIVEBY_FARAWAY) and +1 at ESCORT's `AISwitchToStraightLineDistance < 240`
-// test. So the original holds one c1 number more ahead of APPROACHPLAYER_CLOSE's x term, one fewer again by
-// DO_DRIVEBY_CLOSE, and one more ahead of ESCORT's: a held symbol that comes BEFORE the Sqrt's GetPosition()
-// temporaries in the two FindPlayerCoors close cases and after them here (both cases end in
-// JoinCarWithRoadSystemGotoCoors(pVehicle, FindPlayerCoors(-1), ...); its FindPlayerCoors temporary, like every
-// FindPlayerCoors temporary, is numbered in the front end's first pass at the function's start, not by the
-// inliner). Tried without effect: CWanted::GetWantedLevel() in MellowOutChaseSpeedBoat (called, not inlined, here),
-// CMaths::Max / Android's MAX order for BLOCKPLAYER_FORWARDANDBACK's Length (thousands of bytes), direct
-// m_pPedIntelligence / m_vecMoveSpeed reads in APPROACHPLAYER_CLOSE's body (code changes). A float result passed
-// through the probe keeps no number.
-// (top9, 2026-11-14) Since the GetPosition switch (#2520): 14 masked instructions, 8 bytes, every Sqrt pairing but
-// two is the original's. Left: MISSION_APPROACHPLAYER_CLOSE (41f137) and the ESCORT close cases (41f788), where the
-// first two GetPosition() pointers trade slots ([esp+1c]/[esp+14]): the x term's two `(sub ...)` trees are ranked
-// by their GetPosition() return temporaries' C2 numbers mod 4 (the top two bits of the commute rank; 80a.bb32 for
-// 3838, 80a.fb34 for 3839), so the higher number goes first unless the pair wraps (3 against 0, as 3607/3608 at line
-// 1028 already do here). Ours numbers those two 3838/3839 and 4198/4199 (c1 pools 3808 and 4192, ida/pool kit
-// hk.py log); the original needs the first one at 3 mod 4. ONE more kept c1 symbol anywhere in pool 3808 ahead of
-// APPROACHPLAYER_CLOSE (or three fewer) does both sites at once: it pushes the second pointer into the next c1 pool
-// and every later c1 number one place on, ESCORT's included (RAM/BLOCK close pairs don't care: 2652/2653 and
-// 2985/2986 keep their order shifted by one). What keeps a c1 number in this function: each GetPosition()'s return
-// temporary, CMaths::Sqrt's parameter, and GetPosition()'s `this` when it's a member load
-// (pVehicle->AutoPilot.pTargetEntity: 3810, 3813, ... in KILLPED_FARAWAY/CLOSE); pVehicle as an argument is freed
-// again (FindSwitchDistanceClose, GetPosition on pVehicle). A dead call (`CMaths::Sqrt(x);`, a dead store of it) is
-// turned down by the inliner and keeps nothing; Android's ternary fStaticTimeToGetOut gives 13 bytes, its `&` 4288;
-// a named local anywhere is numbered at the function's start and moves every site (248 bytes). Next: a KILLPED or
-// APPROACHPLAYER_FARAWAY form with one more (or three fewer) kept inline parameters.
+// Android's text, with no probes (carai, 2026-11-20, #2674). Its Sqrt distances pair their GetPosition() copies by
+// commute ranks whose low 16 bits add FindPlayerCoors's symbol number, so in the FindPlayerCoors cases (41ebc3,
+// 41f137, 41f788) the order depends on how many symbols the unit has ahead of player.h's declaration: this text keeps
+// its bytes with 967 to 3862 more than the empty precompiled header gave, except 1594 to 1660. Under the empty header
+// it took #2674's five KeepIt probes; under the real one it has 2254 more with player.h right after carai.h, and none
+// of them (docs/symptoms/2026-11-20-0833-*). Earlier notes, from the empty header:
+// (top9, 2026-11-14) The x term's two `(sub ...)` trees are ranked by their GetPosition() return temporaries' C2
+// numbers mod 4 (the top two bits of the commute rank), so the higher rank goes first unless the pair wraps.
 // (ddiff, 2026-11-13) Android declares the same locals (it only leaves StuckDur and DesiredMultiplier uninitialised,
-// the same code for scalars), and no same-file helper inlined here differs, so the 7-unused-locals hit (48 -> 22
-// normalised instructions) has no Android cause. `CVector TargetCoors; TargetCoors = ...;` gives 42 but more stack
-// offsets (95 -> 182).
-// A draft, compiled outside NONMATCHING as it is what emits this file's copies at 41bd20-41bf50 and 41cc30. Its asm is
-// still what's linked.
-// Same size and instructions as the original (0x2d70 bytes), 139 bytes off, all in the Sqrt distances of the
-// mission switch: which of the four inlined GetPosition() pointers pairs with which FindPlayerCoors/TargetCoors
-// term, and which spill slot ([esp+10/14/1c]) each pointer gets. The same source gives the original's pairing in
-// some cases (MISSION_GOTOCOORDINATES) and the other in others (MISSION_GOTOCOORDINATES_ACCURATE), and it moves
-// with the count of inlined expressions ahead of it (one dead pVehicle->GetPosition(); at the top cycles it with a
-// period of 8, 75 bytes at best), not with declarations ahead of the file or function: it depends on cl's
-// numbering of the function's temporaries. Next: find what the original had more or fewer temporaries in. Also tried
-// (2026-11-11): valued-int-locals counts 1-11 (87 bytes at best, with 7), each of Android's differing lines on its own,
-// each of the 27 Sqrt sums with parentheses round either product, both or the whole (none moved it), and leaving out
-// the file's other draft.
-// (free3, 2026-11-13) The commute log settles the pairing: each squared difference is a `mul` of two `paren (sub ...)`
-// trees whose only difference is the GetPosition() reference temporary ($T...$2651 vs $T...$2647 at line 700), so
-// which copy goes first is the 16-bit hash of those numbers. T1's initialised-dummy probe (1-8 `float fDummyN = 0.0f;`
-// after the declarations: 136/112/114/140/122/98/82/87 bytes, 168/153/115/118/283/150/88/84 sequence-diff
-// instructions against 101) flips the sites independently, with no period: 8 fixes the first two mission cases
-// (41dbe6, 41dd0f) and breaks others, and no count fixes every site. The original's temporaries differ BETWEEN the
-// sites (an inline call more or fewer somewhere in the switch), not ahead of them all. The spill-slot differences
-// (41e7bf, 41f4ef...) are the same pointers' slots and follow the pairing.
+// the same code for scalars). `CVector TargetCoors; TargetCoors = ...;` gives 42 but more stack offsets (95 -> 182).
+// A draft, compiled outside NONMATCHING as it is what emits this file's copies at 41bd20-41bf50 and 41cc30.
 // (clangcol, 2026-11-14) The original's columns show the Sqrt distances written out as here, one column per operator,
 // in our operand order: line 167 has FindPlayerCoors() at :32, its .x at :50, the `-` at :52, GetPosition().x at :78
-// and the `*` at :81 (the y terms on 168); the TargetCoors sum of GOTOCOORDINATES (or its _ACCURATE twin; the test
-// on AISwitchToStraightLineDistance is at 345) has TargetCoors.x at 342:64, `-` :66, GetPosition().x :92, `*` :95 and
-// the `+` at :161 (clang paired its x and y terms in d registers, so the y terms' rows merged into these). So the
-// pairing doesn't come from those lines' form.
-// (steamw, 2026-11-14) Steam's VC10 build (41ea40, certain) as a witness: fStaticTimeToGetOut is set to 2500 and then
-// to 20000 in an `if` (both exes store the default first; VC10 if-converts a ternary either way round, cl 13 doesn't
-// care). Everything else VC10 differs from Steam in is the same GetPosition() pairing in the Sqrt distances (which
-// pointer each factor of a square subtracts, and their slots), at the same kind of sites as cl 13: so VC10 numbers the
-// four inlined copies by the same count, and the original's count differs in both compilers.
-// (dead, 2026-11-18) Re-measured: without the probes 8 bytes (41f137's slots). Android's `?:` for fStaticTimeToGetOut
-// (libGTASA's columns at 786 are its text's, not this if) moves another site: 24 bytes with all the probes, 9 to 58
-// with every subset of them, so it isn't kept.
-// FAKEMATCH (#2674): an invented identity inline; each call holds one c1 number and adds no code, which gives the
-// original's GetPosition() pairings in three of UpdateCarAI's Sqrt distances
-template <class T> inline T KeepIt(T x) { return x; }
+// and the `*` at :81 (the y terms on 168).
+// (steamw, 2026-11-14) Steam's VC10 build (41ea40, certain): fStaticTimeToGetOut is set to 2500 and then to 20000 in
+// an `if` (both exes store the default first; VC10 if-converts a ternary either way round, cl 13 doesn't care).
+// (dead, 2026-11-18) Android's `?:` for fStaticTimeToGetOut (libGTASA's columns at 786 are its text's, not this if)
+// moves another site, so it isn't kept. Android's MAX(Sqrt(...), 0.001f) in BLOCKPLAYER_FORWARDANDBACK changes the
+// code (4483 bytes under the real header, carai).
 
 void CCarAI::UpdateCarAI(CVehicle *pVehicle)
 {
@@ -1172,8 +1106,7 @@ void CCarAI::UpdateCarAI(CVehicle *pVehicle)
             if (Distance < FindSwitchDistanceClose(pVehicle))
             {
                 pVehicle->AutoPilot.Mission = CAutoPilot::MISSION_APPROACHPLAYER_CLOSE;
-                // FAKEMATCH (#2674): one more held c1 number ahead of APPROACHPLAYER_CLOSE
-                if (KeepIt(pVehicle->UsesSiren()))
+                if (pVehicle->UsesSiren())
                     pVehicle->m_nVehicleFlags.bSirenOrAlarm = true;
             }
             BackToCruisingIfNoWantedLevel(pVehicle);
@@ -1250,9 +1183,7 @@ void CCarAI::UpdateCarAI(CVehicle *pVehicle)
             break;
         }
         case CAutoPilot::MISSION_DO_DRIVEBY_FARAWAY:
-            // FAKEMATCH (#2674): three more held c1 numbers (one fewer, mod 4) by DO_DRIVEBY_CLOSE
-            if (KeepIt(pVehicle->AutoPilot.pTargetEntity) && KeepIt(pVehicle->AutoPilot.pTargetEntity) &&
-                KeepIt(pVehicle->AutoPilot.pTargetEntity))
+            if (pVehicle->AutoPilot.pTargetEntity)
             {
                 Distance =
                     CMaths::Sqrt((pVehicle->AutoPilot.pTargetEntity->GetPosition().x - pVehicle->GetPosition().x) *
@@ -1305,8 +1236,7 @@ void CCarAI::UpdateCarAI(CVehicle *pVehicle)
         case CAutoPilot::MISSION_ESCORT_RIGHT:
         case CAutoPilot::MISSION_ESCORT_REAR:
         case CAutoPilot::MISSION_ESCORT_FRONT:
-            // FAKEMATCH (#2674): one more held c1 number ahead of ESCORT's close distance
-            if (KeepIt(pVehicle->AutoPilot.AISwitchToStraightLineDistance) < 240)
+            if (pVehicle->AutoPilot.AISwitchToStraightLineDistance < 240)
             {
                 Distance = CMaths::Sqrt((FindPlayerCoors().x - pVehicle->GetPosition().x) *
                                             (FindPlayerCoors().x - pVehicle->GetPosition().x) +

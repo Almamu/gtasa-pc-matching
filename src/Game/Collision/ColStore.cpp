@@ -46,12 +46,6 @@ static CVector gCollisionPosn;
 static bool gCheckCollisionPosn;
 static int32 entityAreaCode;
 
-// FAKEMATCH (#3382): ColStore.h's, out of it so that ColStore.cpp's .bss has the original's order
-inline bool CColStore::IsValidSlot(int32 index)
-{
-    return ms_pColPool->GetSlot(index) != NULL;
-}
-
 void CColStore::Initialise()
 {
     CRect worldBB(-3000.0f, -3000.0f, 3000.0f, 3000.0f);
