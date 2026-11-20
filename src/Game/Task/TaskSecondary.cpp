@@ -100,10 +100,10 @@ void CTaskSimpleShakeFist::FinishAnimShakeFistCB(CAnimBlendAssociation *pAnim, v
     p->m_bIsFinished = true;
 }
 
-CTaskSimpleFacial::CTaskSimpleFacial(int32 type, int32 duration)
+CTaskSimpleFacial::CTaskSimpleFacial(int32 type, int32 time)
     : CTaskSimple()
 {
-    m_duration = duration;
+    m_duration = time;
     m_type = type;
 }
 
@@ -356,13 +356,13 @@ bool CTaskSimpleAffectSecondaryBehaviour::ProcessPed(CPed *pPed)
 }
 
 
-CTaskSimpleHoldEntity::CTaskSimpleHoldEntity(CEntity *pEntity, const CVector *pAttachOffset, uint8 nBoneId,
+CTaskSimpleHoldEntity::CTaskSimpleHoldEntity(CEntity *pEntity, const CVector *pVecOffset, uint8 nBone,
                                              uint8 nOrientateFlags, AnimationId nAnimId, AssocGroupId nAnimGroup,
                                              bool bDontDropWhenAnimDone)
     : CTaskSimple(),
       m_pHoldEntity(pEntity),
       m_vecAttachOffset(0.0f, 0.0f, 0.0f),
-      m_nBoneId(nBoneId),
+      m_nBoneId(nBone),
       m_nOrientateFlags(nOrientateFlags),
       m_nAnimId(nAnimId),
       m_nAnimGroup(nAnimGroup),
@@ -373,8 +373,8 @@ CTaskSimpleHoldEntity::CTaskSimpleHoldEntity(CEntity *pEntity, const CVector *pA
       m_bDontDropWhenAnimDone(bDontDropWhenAnimDone),
       m_pAnim(NULL)
 {
-    if (pAttachOffset)
-        m_vecAttachOffset = *pAttachOffset;
+    if (pVecOffset)
+        m_vecAttachOffset = *pVecOffset;
 
     if (m_pHoldEntity)
     {
@@ -413,13 +413,13 @@ CTaskSimpleHoldEntity::CTaskSimpleHoldEntity(CEntity *pEntity, const CVector *pA
     CAnimManager::AddAnimBlockRef(m_pAnimBlock - CAnimManager::ms_aAnimBlocks);
 }
 
-CTaskSimpleHoldEntity::CTaskSimpleHoldEntity(CEntity *pEntity, const CVector *pAttachOffset, uint8 nBoneId,
+CTaskSimpleHoldEntity::CTaskSimpleHoldEntity(CEntity *pEntity, const CVector *pVecOffset, uint8 nBone,
                                              uint8 nOrientateFlags, CAnimBlock *pAnimBlock,
-                                             CAnimBlendHierarchy *pAnimHierarchy, int32 nAnimFlags)
+                                             CAnimBlendHierarchy *pAnimHierarchy, int32 nFlags)
     : CTaskSimple(),
       m_pHoldEntity(pEntity),
       m_vecAttachOffset(0.0f, 0.0f, 0.0f),
-      m_nBoneId(nBoneId),
+      m_nBoneId(nBone),
       m_nOrientateFlags(nOrientateFlags),
       m_fHeadingOffset(0.0f),
       m_nAnimId(ANIM_STD_NUM),
@@ -429,8 +429,8 @@ CTaskSimpleHoldEntity::CTaskSimpleHoldEntity(CEntity *pEntity, const CVector *pA
       m_bDontDropWhenAnimDone(false),
       m_pAnim(NULL)
 {
-    if (pAttachOffset)
-        m_vecAttachOffset = *pAttachOffset;
+    if (pVecOffset)
+        m_vecAttachOffset = *pVecOffset;
 
     if (m_pHoldEntity)
     {
@@ -438,7 +438,7 @@ CTaskSimpleHoldEntity::CTaskSimpleHoldEntity(CEntity *pEntity, const CVector *pA
         REGISTER_REFERENCE(m_pHoldEntity, &m_pHoldEntity);
     }
 
-    m_nAnimFlags = nAnimFlags;
+    m_nAnimFlags = nFlags;
     m_pAnimBlock = pAnimBlock;
     m_pAnimHierarchy = pAnimHierarchy;
     CAnimManager::AddAnimBlockRef(m_pAnimBlock - CAnimManager::ms_aAnimBlocks);
@@ -830,10 +830,10 @@ void CTaskSimpleHoldEntity::FinishAnimHoldEntityCB(CAnimBlendAssociation *pAnim,
     p->m_bIsFinished = true;
 }
 
-CTaskSimplePickUpEntity::CTaskSimplePickUpEntity(CEntity *pEntity, const CVector *pAttachOffset, uint8 nBoneId,
+CTaskSimplePickUpEntity::CTaskSimplePickUpEntity(CEntity *pEntity, const CVector *pVecOffset, uint8 nBone,
                                                  uint8 nOrientateFlags, AnimationId nAnimId, AssocGroupId nAnimGroup,
                                                  float fTimeToAttach)
-    : CTaskSimpleHoldEntity(pEntity, pAttachOffset, nBoneId, nOrientateFlags, nAnimId, nAnimGroup, false),
+    : CTaskSimpleHoldEntity(pEntity, pVecOffset, nBone, nOrientateFlags, nAnimId, nAnimGroup, false),
       m_fTimeToAttach(fTimeToAttach),
       m_vecTargetOffset(0.0f, 0.0f, 0.0f)
 {
@@ -848,20 +848,20 @@ CTaskSimplePickUpEntity::CTaskSimplePickUpEntity(CEntity *pEntity, const CVector
 {
 }
 
-CTaskSimplePickUpEntity::CTaskSimplePickUpEntity(CEntity *pEntity, const CVector *pAttachOffset, uint8 nBoneId,
+CTaskSimplePickUpEntity::CTaskSimplePickUpEntity(CEntity *pEntity, const CVector *pVecOffset, uint8 nBone,
                                                  uint8 nOrientateFlags, CAnimBlock *pAnimBlock,
-                                                 CAnimBlendHierarchy *pAnimHierarchy, int32 nAnimFlags,
+                                                 CAnimBlendHierarchy *pAnimHierarchy, int32 nFlags,
                                                  float fTimeToAttach)
-    : CTaskSimpleHoldEntity(pEntity, pAttachOffset, nBoneId, nOrientateFlags, pAnimBlock, pAnimHierarchy, nAnimFlags),
+    : CTaskSimpleHoldEntity(pEntity, pVecOffset, nBone, nOrientateFlags, pAnimBlock, pAnimHierarchy, nFlags),
       m_fTimeToAttach(fTimeToAttach),
       m_vecTargetOffset(0.0f, 0.0f, 0.0f)
 {
 }
 
-CTaskSimplePutDownEntity::CTaskSimplePutDownEntity(CEntity *pEntity, const CVector *pAttachOffset, uint8 nBoneId,
+CTaskSimplePutDownEntity::CTaskSimplePutDownEntity(CEntity *pEntity, const CVector *pVecOffset, uint8 nBone,
                                                    uint8 nOrientateFlags, AnimationId nAnimId, AssocGroupId nAnimGroup,
                                                    float fTimeToDrop)
-    : CTaskSimpleHoldEntity(pEntity, pAttachOffset, nBoneId, nOrientateFlags, nAnimId, nAnimGroup, false),
+    : CTaskSimpleHoldEntity(pEntity, pVecOffset, nBone, nOrientateFlags, nAnimId, nAnimGroup, false),
       m_fTimeToDrop(fTimeToDrop)
 {
 }
@@ -874,11 +874,11 @@ CTaskSimplePutDownEntity::CTaskSimplePutDownEntity(CEntity *pEntity, const CVect
 {
 }
 
-CTaskSimplePutDownEntity::CTaskSimplePutDownEntity(CEntity *pEntity, const CVector *pAttachOffset, uint8 nBoneId,
+CTaskSimplePutDownEntity::CTaskSimplePutDownEntity(CEntity *pEntity, const CVector *pVecOffset, uint8 nBone,
                                                    uint8 nOrientateFlags, CAnimBlock *pAnimBlock,
-                                                   CAnimBlendHierarchy *pAnimHierarchy, int32 nAnimFlags,
+                                                   CAnimBlendHierarchy *pAnimHierarchy, int32 nFlags,
                                                    float fTimeToDrop)
-    : CTaskSimpleHoldEntity(pEntity, pAttachOffset, nBoneId, nOrientateFlags, pAnimBlock, pAnimHierarchy, nAnimFlags),
+    : CTaskSimpleHoldEntity(pEntity, pVecOffset, nBone, nOrientateFlags, pAnimBlock, pAnimHierarchy, nFlags),
       m_fTimeToDrop(fTimeToDrop)
 {
 }
@@ -1095,7 +1095,7 @@ CTask *CTaskComplexGoPickUpEntity::ControlSubTask(CPed *pPed)
 
 const uint16 CTaskSimpleDuck::ms_nLengthOfDuck = 20000;
 
-CTaskSimpleDuck::CTaskSimpleDuck(uint8 nDuckControlType, uint16 nLengthOfDuck, int16 nShotWhizzingCounter)
+CTaskSimpleDuck::CTaskSimpleDuck(uint8 nDuckControl, uint16 nLengthOfDuck, int16 nUseShotsWhizzingEvents)
     : CTaskSimple()
 {
     m_bIsFinished = false;
@@ -1105,10 +1105,10 @@ CTaskSimpleDuck::CTaskSimpleDuck(uint8 nDuckControlType, uint16 nLengthOfDuck, i
     m_vecMoveCommand = CVector2D(0.0f, 0.0f);
 
     m_nCountDownFrames = 0xff;
-    m_nDuckControlType = nDuckControlType;
+    m_nDuckControlType = nDuckControl;
     m_nStartTime = CTimer::GetTimeInMilliseconds();
     m_nLengthOfDuck = nLengthOfDuck;
-    m_nShotWhizzingCounter = nShotWhizzingCounter;
+    m_nShotWhizzingCounter = nUseShotsWhizzingEvents;
     m_pDuckAnim = NULL;
     m_pMoveAnim = NULL;
 }

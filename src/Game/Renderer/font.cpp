@@ -369,7 +369,9 @@ void CFont::PrintChar(float x, float y, uint8 Character)
 
 void CFont::PrintStringFromBottom(float x, float Bottomy, char *pCharacters)
 {
-    Int16 NumberLines = GetNumberLines(x, Bottomy, pCharacters);
+    Int16 NumberLines;
+
+    NumberLines = GetNumberLines(x, Bottomy, pCharacters);
 
     Bottomy -= GetHeight() * NumberLines;
 

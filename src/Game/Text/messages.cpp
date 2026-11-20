@@ -442,8 +442,7 @@ void CMessages::InsertNumberInString(char *pOriginalString, Int32 NumberToInsert
 {
     char NumberAsAsciiString[10];
     char NumberAsGxtString[10];
-    UInt32 NumberStringLength, UpdatedStringLength;
-    Int32 OriginalStringLength;
+    UInt32 NumberStringLength, OriginalStringLength, UpdatedStringLength;
     UInt32 CharLoop, NewCharLoop, NumberCharLoop;
     char *pCurrChar;
     UInt8 NumberOfNumbersInserted;

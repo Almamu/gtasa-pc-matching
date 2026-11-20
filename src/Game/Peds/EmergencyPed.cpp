@@ -2,10 +2,10 @@
 #include "PedType.h"
 #include "../Vehicles/Vehicle.h"
 
-CEmergencyPed::CEmergencyPed(uint32 PedType, uint32 PedModelIndex)
-    : CPed(PedType)
+CEmergencyPed::CEmergencyPed(uint32 pedType, uint32 pedModelId)
+    : CPed(pedType)
 {
-    SetModelIndex(PedModelIndex);
+    SetModelIndex(pedModelId);
     m_PedSpeechAudioEntity.Initialise(this);
 }
 

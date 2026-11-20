@@ -2324,18 +2324,21 @@ CTaskAllocator *CGroupEventHandler::ComputeFleePedResponse(CPedGroup *pPedGroup,
     {
         return NULL;
     }
-
-    for (int i = 0; i < CPedGroupMembership::MAX_NUM_MEMBERS; i++)
+    else
     {
-        CPed *pMember = membership.GetMember(i);
-        if (pMember)
+        int i;
+        for (i = 0; i < CPedGroupMembership::MAX_NUM_MEMBERS; i++)
         {
-            // the result isn't used (the DWARF gives the range: 3000, 6000)
-            const int32 time = CGeneral::GetRandomNumberInRange(3000, 6000);
-            CTaskComplexSmartFleeEntity task(pThreatPed, false, 60.0f, 10000,
-                                             CTaskComplexSmartFleeEntity::ms_iEntityPosCheckPeriod,
-                                             CTaskComplexSmartFleeEntity::ms_fEntityPosChangeThreshold);
-            pIntelligence->SetEventResponseTask(pMember, true, task, false, CTaskSimpleNone(), -1);
+            CPed *pMember = membership.GetMember(i);
+            if (pMember)
+            {
+                // the result isn't used (the DWARF gives the range: 3000, 6000)
+                const int32 time = CGeneral::GetRandomNumberInRange(3000, 6000);
+                CTaskComplexSmartFleeEntity task(pThreatPed, false, 60.0f, 10000,
+                                                 CTaskComplexSmartFleeEntity::ms_iEntityPosCheckPeriod,
+                                                 CTaskComplexSmartFleeEntity::ms_fEntityPosChangeThreshold);
+                pIntelligence->SetEventResponseTask(pMember, true, task, false, CTaskSimpleNone(), -1);
+            }
         }
     }
     return NULL;
