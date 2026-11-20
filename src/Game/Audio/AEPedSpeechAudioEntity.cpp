@@ -1674,7 +1674,8 @@ Int16 CAEPedSpeechAudioEntity::GetNextMoodToUse(Int16 LastMood)
 
 Int16 CAEPedSpeechAudioEntity::GetVoiceForMood(Int16 Mood)
 {
-    Int16 nOffset = CAEAudioUtility::GetRandomNumberInRange(0, 1);
+    Int16 nOffset;
+    nOffset = CAEAudioUtility::GetRandomNumberInRange(0, 1);
 
     switch (Mood)
     {

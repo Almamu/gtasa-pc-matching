@@ -37,7 +37,8 @@ RwCamera *CShadowCamera::Create(RwInt32 res)
         RwCameraSetFrame(m_pShadowCamera, RwFrameCreate());
         if (RwCameraGetFrame(m_pShadowCamera))
         {
-            RwRaster *raster = RwRasterCreate(size, size, 0, rwRASTERTYPECAMERATEXTURE);
+            RwRaster *raster;
+            raster = RwRasterCreate(size, size, 0, rwRASTERTYPECAMERATEXTURE);
 
             if (raster)
             {
@@ -101,7 +102,8 @@ void CShadowCamera::ReInitRasters()
     RwCameraSetRaster(m_pShadowCamera, NULL);
     RwRasterDestroy(pRaster);
 
-    RwRaster *pNewRaster = RwRasterCreate(size, size, 0, rwRASTERTYPECAMERATEXTURE);
+    RwRaster *pNewRaster;
+    pNewRaster = RwRasterCreate(size, size, 0, rwRASTERTYPECAMERATEXTURE);
 
     RwCameraSetRaster(m_pShadowCamera, pNewRaster);
     RwTextureSetRaster(m_pShadowTexture, pNewRaster);

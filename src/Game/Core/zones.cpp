@@ -175,7 +175,8 @@ CZone *CTheZones::FindSmallestZoneForPosition(const CVector *pPoint, Bool8 bChec
 
 CZoneInfo *CTheZones::GetZoneInfo(const CVector *pPoint, CZone **ppZoneReturn)
 {
-    CZone *pZone = FindSmallestZoneForPosition(pPoint, false);
+    CZone *pZone;
+    pZone = FindSmallestZoneForPosition(pPoint, false);
 
     if (pZone)
     {

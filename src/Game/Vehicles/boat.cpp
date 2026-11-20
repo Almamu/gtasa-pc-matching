@@ -473,7 +473,8 @@ void CBoat::SetupModelNodes()
 
 void CBoat::GetComponentWorldPosition(int32 component, CVector &posn)
 {
-    RwMatrix *pMatrix = RwFrameGetLTM(m_aBoatNodes[component]);
+    RwMatrix *pMatrix;
+    pMatrix = RwFrameGetLTM(m_aBoatNodes[component]);
     posn = pMatrix->pos;
 }
 

@@ -701,7 +701,8 @@ void CCarEnterExit::MakeUndraggedDriverPedLeaveCar(const CVehicle &vehicle, cons
 
 void CCarEnterExit::RemoveCarSitAnim(const CPed &ped)
 {
-    CAnimBlendAssociation *pAnim = RpAnimBlendClumpGetFirstAssociation((RpClump *)ped.m_pRwObject, ABA_FLAG_USER5);
+    CAnimBlendAssociation *pAnim;
+    pAnim = RpAnimBlendClumpGetFirstAssociation((RpClump *)ped.m_pRwObject, ABA_FLAG_USER5);
     while (pAnim)
     {
         pAnim->SetFlag(ABA_FLAG_ISBLENDAUTOREMOVE);
@@ -714,7 +715,8 @@ void CCarEnterExit::RemoveCarSitAnim(const CPed &ped)
 
 void CCarEnterExit::RemoveGetInAnims(const CPed &ped)
 {
-    CAnimBlendAssociation *pAnim = RpAnimBlendClumpGetFirstAssociation((RpClump *)ped.m_pRwObject, ABA_FLAG_ISPARTIAL);
+    CAnimBlendAssociation *pAnim;
+    pAnim = RpAnimBlendClumpGetFirstAssociation((RpClump *)ped.m_pRwObject, ABA_FLAG_ISPARTIAL);
     while (pAnim)
     {
         pAnim->SetFlag(ABA_FLAG_ISBLENDAUTOREMOVE);

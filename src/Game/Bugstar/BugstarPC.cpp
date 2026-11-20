@@ -12,7 +12,8 @@ void CBugstarPC::ReadConfigData()
     char *buff = new char[100];
     const char *dir = "bugstar.cnf";
 
-    FILE *file = fopen(dir, "r");
+    FILE *file;
+    file = fopen(dir, "r");
     if (file)
     {
         char c;
