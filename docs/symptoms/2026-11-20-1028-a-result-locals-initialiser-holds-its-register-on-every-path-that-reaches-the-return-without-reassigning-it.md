@@ -21,8 +21,8 @@ cases' code, so their temporaries take other registers. Each assignment before t
 does not delete a store of the value the local already holds: `p = NULL;` where p is known to be NULL is a new
 definition that cuts the range there, and its 0 is materialised on that path (the shared `xor eax, eax`). When every
 path assigns, the initialiser is dead and deleted, and the function is the same, byte for byte, as `return X;` per path.
-In the toy cases: `default: p = 0;` gave exactly the per-case returns' bytes, and so did an uninitialised local with the
-default; a switch on a parameter kept the 0 in `eax`; a switch on a call kept it in `edi`; and inside a case,
+In the toy cases: `default: p = 0;` gave exactly the per-case returns' bytes, wherever the default was written (first,
+middle or last), and so did an uninitialised local with the default; a switch on a parameter kept the 0 in `eax`; a switch on a call kept it in `edi`; and inside a case,
 `if (n == 0) p = 0; else {...}` gave exactly `if (n == 0) return 0; else {...}`, while `if (n != 0) {...}` left the
 range in `eax` (in 670b00 so did `if (... == 0) break;`, an empty `{}` arm and `if (... == 0) ;`, all 11 bytes off).
 
