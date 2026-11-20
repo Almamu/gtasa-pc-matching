@@ -28,10 +28,12 @@ local's scope: assigned there or loaded from memory there. Measured on toys (crG
 | either | a global pointer, or `arr[i]` read in the block | yes |
 | block | assigned at the top of the loop body, `v` in an `if` arm below it | no |
 
-So cl treats a pointer whose value predates the local's scope as unable to point at it (sound enough: the local
-didn't exist yet), and 2026-11-18-1531's "a pointer declared in its scope or an inner one" is the declaration that
-usually goes with the assignment. In 493e30 pLightSource is assigned at the top of the loop body (the DWARF has it at
-function level, line 708, with no assignment in the arm), so the DWARF's block scope can't give the original's order:
-the arm would need a pointer defined inside it that neither libGTASA's rows nor its DWARF show. When a local's stores
-or loads ignore a pointer in the original, and the DWARF puts the local in a block, check whether the pointer's last
-definition before it is inside that block.
+The other direction follows the same rule: a store through the pointer (`p->m = gf;` after `f(&v)`) is a predecessor
+of the local's later loads only when `p` was assigned inside `v`'s block or `v` is at function scope, which is
+45d060's case in 2026-11-16-2024. So cl treats a pointer whose value predates the local's scope as unable to point at
+it (sound enough: the local didn't exist yet), and 2026-11-18-1531's "a pointer declared in its scope or an inner one"
+is the declaration that usually goes with the assignment. In 493e30 pLightSource is assigned at the top of the loop
+body (the DWARF has it at function level, line 708, with no assignment in the arm), so the DWARF's block scope can't
+give the original's order: the arm would need a pointer defined inside it that neither libGTASA's rows nor its DWARF
+show. When a local's stores or loads ignore a pointer in the original, and the DWARF puts the local in a block, check
+whether the pointer's last definition before it is inside that block.
