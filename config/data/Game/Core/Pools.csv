@@ -24,3 +24,4 @@ address,source,symbol,size,fill
 894028,src/Game/Core/Pools.cpp,?MakeSureSlotInObjectPoolIsEmpty@CPools@@SAXH@Z,36,00
 89404c,src/Game/Core/Pools.cpp,?Initialise@CPools@@SAXXZ,164,00
 8a4a88,src/Game/Core/Pools.cpp,_$S2,24,00
+b74484,src/Game/Core/Pools.cpp,?ms_pPtrNodeSingleLinkPool@CPools@@2PAV?$CPool@VCPtrNodeSingleLink@@V1@@@A,92,00

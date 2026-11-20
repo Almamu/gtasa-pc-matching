@@ -55,7 +55,7 @@ Int32 CPostEffects::m_RadiosityPixelsX = RsGlobal.screenWidth;
 Int32 CPostEffects::m_RadiosityPixelsY = RsGlobal.screenHeight;
 
 // The globals with values, Android's (PostEffects.cpp:75-183) in the original's .data order (8d5088-8d5208). The others
-// stay declared only: they're .bss
+// are .bss, defined further down
 bool CPostEffects::m_bSeamRemover = true;
 Int32 CPostEffects::m_SeamRemoverMode = 1;
 Int32 CPostEffects::m_SeamRemoverShiftBottomRight = 1;
@@ -116,6 +116,46 @@ float CPostEffects::m_colour2Multiplier = 1.0f;
 float CPostEffects::SCREEN_EXTRA_MULT_CHANGE_RATE = 0.0005f;
 float CPostEffects::SCREEN_EXTRA_MULT_BASE_CAP = 0.35f;
 float CPostEffects::SCREEN_EXTRA_MULT_BASE_MULT = 1.0f;
+
+// The file's .bss, from c3f860: the plain globals defined last to first (ms_imf to fDayNightBalanceParamOld),
+// then the ones with an initialiser in the order they're defined (m_bSeamRemoverSeamSearchMode to gfFogRadius), the way
+// cl lays out globals with an initialiser after the others (docs/decompiling.md, "The order of a file's .bss"), then
+// the header constants and the globals set at startup. The members are Android's, in Android's order, with PC's
+// ms_imf, m_pGrainRaster and pRasterFrontBuffer. Android has no initialisers on them; the `= 0`s stand for what the PC
+// binary shows and neither binary can spell out. Nothing on PC reads m_defScreenXPosn, m_defScreenYPosn, the seam
+// remover's three or m_pDmaPkt.
+CPostEffects::imf CPostEffects::ms_imf;
+bool CPostEffects::m_bSeamRemoverSeamSearchMode = false;
+bool CPostEffects::m_bSeamRemoverDebugMode = false;
+Int32 CPostEffects::m_SeamRemoverShiftTopLeft = 0;
+RwRaster *CPostEffects::m_pGrainRaster = NULL;
+bool CPostEffects::m_bGrainEnable = false;
+bool CPostEffects::m_bHilightEnable = false;
+bool CPostEffects::m_hilightMblur = false;
+bool CPostEffects::m_bInCutscene = false;
+bool CPostEffects::m_bNightVision = false;
+bool CPostEffects::m_bInfraredVision = false;
+bool CPostEffects::m_bHeatHazeFX = false;
+bool CPostEffects::m_bHeatHazeMaskModeTest = false;
+Int32 CPostEffects::m_HeatHazeFXType = 0;
+Int32 CPostEffects::m_HeatHazeFXRandomShift = 0;
+bool CPostEffects::m_bDarknessFilter = false;
+bool CPostEffects::m_bCCTV = false;
+bool CPostEffects::m_bFog = false;
+bool CPostEffects::m_bSpeedFXTestMode = false;
+float CPostEffects::m_fSpeedFXManualSpeedCurrentFrame = 0.0f;
+bool CPostEffects::m_bRadiosity = false;
+bool CPostEffects::m_bRadiosityDebug = false;
+bool CPostEffects::m_bRadiosityBypassTimeCycleIntensityLimit = false;
+bool CPostEffects::m_bDisableAllPostEffect = false;
+bool CPostEffects::m_bSavePhotoFromScript = false;
+bool CPostEffects::m_bRainEnable = false;
+bool CPostEffects::m_smokeyEnable = false;
+bool CPostEffects::m_waterEnable = false;
+RwUInt128 *CPostEffects::m_pDmaPkt = NULL;
+int32 CPostEffects::m_defScreenXPosn;
+int32 CPostEffects::m_defScreenYPosn;
+RwRaster *CPostEffects::pRasterFrontBuffer = NULL;
 
 static RwIm2DVertex pe_vertex[4];
 static RwImVertexIndex pe_index[6] = {0, 1, 2, 0, 2, 3};
@@ -1330,8 +1370,11 @@ void CPostEffects::SetupBackBufferVertex()
     }
 }
 
-static float gfFogRadius;
-static float gfFogAngle;
+// with an initialiser, after pRasterFrontBuffer (see the file's .bss above): the original has gfFogAngle first
+static float gfFogAngle = 0.0f;
+// real name unknown: an unread dword between the two (c402e0); only an external definition keeps it in the object
+int32 postEffectsUnreferencedWord = 0;
+static float gfFogRadius = 0.0f;
 
 #define DEGTORAD(x) ((x) * PI / 180.0f)
 

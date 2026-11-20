@@ -10,13 +10,15 @@
 // libGTASA's DWARF has it as this file's static m_currScanCode (uint16); the asm's copy is linked
 extern uint16 m_currScanCode;
 
-float CGrassRenderer::m_windBending;
+// The file's .bss, from c02db8: the plain globals defined last to first, then the header constants, then
+// m_vecCameraPos and PPTriPlantBuffer, dynamically initialised, in the order they're met
+CVector CGrassRenderer::m_vecCameraPos;
+static RwTexture *_pPlantTexture;
 float CGrassRenderer::m_closeDist;
+float CGrassRenderer::m_windBending;
 float CGrassRenderer::m_farDist = 10.0f;
 
 static CPPTriPlantBuffer PPTriPlantBuffer;
-
-static RwTexture *_pPlantTexture;
 
 CGrassRenderer::CGrassRenderer()
 {
