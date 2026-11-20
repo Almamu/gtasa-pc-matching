@@ -2710,9 +2710,11 @@ bool CWeapon::FireSniper(CPed *pEntity, CEntity *pTargetEnt, CVector *pTargetPos
     }
 
     vecShotVelocity.Normalise();
-    // FAKEMATCH (#2269): the same scale in both arms. The original keeps bFiredByPlayer in bl and nothing reads it, so
-    // a test of it was there until its arms were merged, after the registers were given out; that it's this statement
-    // is a guess (the player's bullet speed and everyone else's)
+    // A stand-in for code the PC binary proves was there and neither binary's text recovers (was FAKEMATCH #2269),
+    // accepted on class K's footing (#3296, 2026-11-20); libGTASA's 2431-2440 are code-less and its bFiredByPlayer is
+    // const 0, so mobile compiled the reader out: the same scale in both arms. The original keeps bFiredByPlayer in bl
+    // and nothing reads it, so a test of it was there until its arms were merged, after the registers were given out;
+    // that it's this statement is a guess (the player's bullet speed and everyone else's)
     if (bFiredByPlayer)
         vecShotVelocity *= 16.0f;
     else

@@ -2544,11 +2544,14 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed &ped, CEventGroup *pEve
                             {
                                 if (DotProduct(pVehicle->GetMatrix().GetRight(), ped.GetMatrix().GetForward()) < 0.0f)
                                 {
-                                    // FAKEMATCH (#2755): live code using the pointer twice for a block under the
-                                    // always-zero nForceStep (so cl folds it late) leaves its definition as the
-                                    // original's store, and keeps the tests ahead of it. libGTASA has no rows for
-                                    // 3354-3358, so mobile compiled the arm's code out; a block it removed takes its
-                                    // assignments' locations with it, so nForceStep's const 0 doesn't rule out one
+                                    // A stand-in for code the PC binary proves was there and neither binary's text
+                                    // recovers (was FAKEMATCH #2755), accepted on class K's footing (#3296,
+                                    // 2026-11-20); pDbgVec and s are guesses: live code using the pointer twice for a
+                                    // block under the always-zero nForceStep (so cl folds it late) leaves its
+                                    // definition as the original's store, and keeps the tests ahead of it. libGTASA has
+                                    // no rows for 3354-3358, so mobile compiled the arm's code out; a block it removed
+                                    // takes its assignments' locations with it, so nForceStep's const 0 doesn't rule
+                                    // out one
                                     const CVector *pDbgVec = &pVehicle->m_vecMoveSpeed;
                                     float s;
                                     if (pDbgVec->x > 0.0f)
