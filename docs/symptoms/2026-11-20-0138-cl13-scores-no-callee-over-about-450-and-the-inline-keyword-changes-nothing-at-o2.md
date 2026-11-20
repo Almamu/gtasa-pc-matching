@@ -28,6 +28,10 @@ definition move to change a verdict.
   two callers.
 - **The callee's cost is its code after its own inlining**: a callee calling a 3-statement helper twice costs 31 with
   the helper out of line and 59 with it expanded (`size68`, the front end's count, stays 33).
+- **Depth gives the same `early=-1`.** A chain of 20 small functions each calling the next: the expansions nest, and
+  one past the default depth is refused before scoring (`go=0 early=-1` at `cost78=22`). `#pragma inline_depth(16)`
+  removes every such line and `#pragma inline_depth(4)` adds ten, so a small callee logged `early=-1` is a depth
+  refusal, a big one the cap.
 - **Refused with no line at all**: a `try`/`catch` in the callee, varargs. Scored as usual: a static local, a taken
   address, a local with a destructor, `__asm`, a string literal, recursion, a struct or a class with a constructor by
   value, a goto loop, a switch.
