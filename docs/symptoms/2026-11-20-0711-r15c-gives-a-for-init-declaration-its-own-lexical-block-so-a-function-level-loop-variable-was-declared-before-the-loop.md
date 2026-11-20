@@ -10,7 +10,8 @@ own, with the variable's `decl_line` on the header line (lps2, #3561, splicing b
 variable libGTASA has at function level on an earlier line wasn't declared in the header. Of 1880 `for` loops with a
 mapped header, 128 had ours declaring in the header against an earlier libGTASA declaration and 8 the reverse
 (`fm/lps2/kit/scope.py`). The clean ones, declared on the line just before the header, all kept cl's bytes:
-EventGroup.cpp x9, PedTaskRecord.cpp x6, Directory.cpp's two `FindItem`s and RpAnimBlendClump.cpp x4:
+EventGroup.cpp x9, PedTaskRecord.cpp x6 and Directory.cpp's two `FindItem`s (lps2, #3561), and RpAnimBlendClump.cpp x4
+(rsw, #3558):
 
 ```cpp
 int i;

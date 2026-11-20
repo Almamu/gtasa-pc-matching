@@ -1320,7 +1320,10 @@ void CAERadioTrackManager::DisplayRadioStationName()
 void CAERadioTrackManager::UpdateRadioVolumes()
 {
     Bool8 bDialogueActive = FALSE, bInvertBass = TRUE;
-    float fRadioVolume = -4.0f, fBassVolume; // fBassVolume: libGTASA's DWARF declares it here (1391), with no location
+    // fBassVolume: libGTASA's DWARF declares it here (1391). Its location list's only entry is empty ([3a19ca,3a19ca) in
+    // D9, fRadioVolume's register), which r15c reproduces neither with Android's `fBassVolume = fRadioVolume;` nor
+    // without it, so leaving the store out is undetermined
+    float fRadioVolume = -4.0f, fBassVolume;
     CVector *pvMissionAudioPosition, vRelativeMissionAudioPosition;
 
     // paused with the radio playing on, it keeps the plain volume

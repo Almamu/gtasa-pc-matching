@@ -10,7 +10,8 @@ and you need to know which line the assignment was on, or whether several locals
 under the function). The rows on that line are usually empty, so their columns rarely confirm it, but where rows exist
 they sit exactly at the right-hand side of `\t*name = `, the tabs counting one each (dcl, #3560): gamelogic.cpp's
 `CGameLogic::PassTime` at columns 12, 10 and 9 for `Minutes = `, `Hours = `, `Days = `, and
-`CVehicle::FireFixedMachineGuns` at 39, 39 and 12. Several DWARF locals with the same `decl_line` and no row on it were
+`CVehicle::FireFixedMachineGuns` at 12 for `\t\tLength = ` (its 39s are the `.x`/`.y` of `GetMatrix().GetForward().x`, not
+where `name = ` ends). Several DWARF locals with the same `decl_line` and no row on it were
 one declaration with several declarators. FireFixedMachineGuns has `ForwardX`, `ForwardY` and `Length` all on 3897:
 
 ```cpp
