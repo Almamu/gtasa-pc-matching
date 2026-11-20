@@ -401,7 +401,7 @@ CWanted *FindPlayerWanted(Int32 Player)
 {
     if (Player < 0)
         Player = CWorld::PlayerInFocus;
-    return CWorld::Players[Player].PlayerPedData.m_pWanted;
+    return CWorld::Players[Player].PlayerPedData.m_Wanted;
 }
 
 const CVector &FindPlayerCentreOfWorld(Int32 Player)
@@ -584,7 +584,7 @@ void CPlayerInfo::MakePlayerSafe(bool bSafeState, float ExtinguishRange)
 
     if (bSafeState)
     {
-        PlayerPedData.m_pWanted->m_EverybodyBackOff = true;
+        PlayerPedData.m_Wanted->m_EverybodyBackOff = true;
         CWorld::StopAllLawEnforcersInTheirTracks();
         pPad->DisableControlsScript();
         CPad::StopPadsShaking();
@@ -613,7 +613,7 @@ void CPlayerInfo::MakePlayerSafe(bool bSafeState, float ExtinguishRange)
     }
     else
     {
-        PlayerPedData.m_pWanted->m_EverybodyBackOff = false;
+        PlayerPedData.m_Wanted->m_EverybodyBackOff = false;
         pPad->EnableControlsScript();
 
         pPed->m_nPhysicalFlags.bOnlyDamagedByPlayer = false;
@@ -837,7 +837,7 @@ void CPlayerCrossHair::Render(Int32 PlayerIndex)
 
 CPlayerPedData::CPlayerPedData()
 {
-    m_pWanted = NULL;
+    m_Wanted = NULL;
     m_pClothes = NULL;
     m_MeleeWeaponAnimReferenced = ANIM_STD_PED;
     m_MeleeWeaponAnimReferencedExtra = ANIM_STD_PED;
@@ -851,10 +851,10 @@ CPlayerPedData::CPlayerPedData()
 
 CPlayerPedData::~CPlayerPedData()
 {
-    if (m_pWanted)
+    if (m_Wanted)
     {
-        delete m_pWanted;
-        m_pWanted = NULL;
+        delete m_Wanted;
+        m_Wanted = NULL;
     }
     if (m_pClothes)
     {
@@ -918,9 +918,9 @@ void CPlayerPedData::SetInitialState()
 
 void CPlayerPedData::AllocateData()
 {
-    if (!m_pWanted)
-        m_pWanted = new CWanted();
-    m_pWanted->Initialise();
+    if (!m_Wanted)
+        m_Wanted = new CWanted();
+    m_Wanted->Initialise();
 
     if (!m_pClothes)
         m_pClothes = new CPedClothesDesc;
@@ -929,9 +929,9 @@ void CPlayerPedData::AllocateData()
 
 void CPlayerPedData::DeAllocateData()
 {
-    if (m_pWanted)
-        delete m_pWanted;
-    m_pWanted = NULL;
+    if (m_Wanted)
+        delete m_Wanted;
+    m_Wanted = NULL;
     if (m_pClothes)
         delete m_pClothes;
     m_pClothes = NULL;
