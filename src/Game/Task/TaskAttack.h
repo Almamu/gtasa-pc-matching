@@ -367,7 +367,8 @@ public:
     int8 GetCurrentCommand() const { return m_nLastCommand; }
     float GetStrikeDamage(CPed *pPed);
     bool BeHitWhileBlocking(CPed *pPed, CPed *pAttacker, int8 nAttackCombo, int8 nAttackMove);
-    static float GetBaseAttackRange();
+    // in the class, where libGTASA's DWARF declares it (TaskAttack.h:197); TaskAttack.cpp emits PC's copy (61c1e0)
+    static float GetBaseAttackRange() { return m_aComboData[MCOMBO_UNARMED_1 - MCOMBO_UNARMED_1].fGroupRange; }
     static eMeleeCombo GetComboType(char *pComboName);
     static void LoadMeleeData();
     static uint8 GetHitLevel(const char *pString);
