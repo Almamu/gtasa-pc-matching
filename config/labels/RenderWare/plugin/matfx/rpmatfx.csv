@@ -322,3 +322,6 @@ loc_812a88,__placed_f812a50,56
 loc_812a94,__placed_f812a50,68
 loc_812aa3,__placed_f812a50,83
 loc_812aa4,__placed_f812a50,84
+a@@@@IdRenderwareRw36activeRwsdkPluginMatfxRpmatfx_c,__placed_d8852a8,0
+__rpMatFXMaterialDataFreeListBlockSize,__placed_d8e29b8,0
+__rpMatFXMaterialDataFreeListPreallocBlocks,__placed_d8e29b8,4

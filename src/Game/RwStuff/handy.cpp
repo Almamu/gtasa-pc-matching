@@ -233,7 +233,8 @@ RpClump *RpClumpGetBoundingSphere(RpClump *pClump, RwSphere *pSphere, bool bUseL
     return pClump;
 }
 
-static RpAtomic *skinAtomicGetHAnimHierarchCB(RpAtomic *pAtomic, void *data)
+// libGTASA DWARF: handy.cpp:433 (was skinAtomicGetHAnimHierarchCB, the label's name)
+static RpAtomic *GetSkinHierarchy(RpAtomic *pAtomic, void *data)
 {
     *(RpHAnimHierarchy **)data = GETANIMHIERARCHYFROMATOMIC(pAtomic);
     return NULL;
@@ -243,17 +244,18 @@ RpHAnimHierarchy *GetAnimHierarchyFromSkinClump(RpClump *pClump)
 {
     RpHAnimHierarchy *pHierarchy = NULL;
 
-    RpClumpForAllAtomics(pClump, skinAtomicGetHAnimHierarchCB, &pHierarchy);
+    RpClumpForAllAtomics(pClump, GetSkinHierarchy, &pHierarchy);
     return pHierarchy;
 }
 
-static RwFrame *frameGetHAnimHierarchyCB(RwFrame *pFrame, void *data)
+// libGTASA DWARF: handy.cpp:462 (was frameGetHAnimHierarchyCB, the label's name)
+static RwFrame *GetChildFrameHierarchy(RwFrame *pFrame, void *data)
 {
     RpHAnimHierarchy *pHierarchy = RpHAnimFrameGetHierarchy(pFrame);
 
     if (pHierarchy == NULL)
     {
-        RwFrameForAllChildren(pFrame, frameGetHAnimHierarchyCB, data);
+        RwFrameForAllChildren(pFrame, GetChildFrameHierarchy, data);
     }
     else
     {
@@ -268,14 +270,14 @@ RpHAnimHierarchy *GetAnimHierarchyFromFrame(RwFrame *pFrame)
 {
     RpHAnimHierarchy *pHierarchy = NULL;
 
-    frameGetHAnimHierarchyCB(pFrame, &pHierarchy);
+    GetChildFrameHierarchy(pFrame, &pHierarchy);
 
     if (pHierarchy)
     {
         return pHierarchy;
     }
 
-    RwFrameForAllChildren(pFrame, frameGetHAnimHierarchyCB, &pHierarchy);
+    RwFrameForAllChildren(pFrame, GetChildFrameHierarchy, &pHierarchy);
 
     return pHierarchy;
 }

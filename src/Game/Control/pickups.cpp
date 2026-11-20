@@ -1,4 +1,6 @@
 #include "pickups.h"
+// ahead of what brings in handlingMgr.h, as the original's .bss has Camera.h's MIN_HORIZONTAL_ACCEL first
+#include "../Core/Camera.h"
 #include "gamelogic.h"
 #include "replay.h"
 #include "darkel.h"
@@ -15,7 +17,6 @@
 #include "../Core/localisation.h"
 #include "../Core/Pools.h"
 #include "../Core/Timer.h"
-#include "../Core/Camera.h"
 #include "../Core/Pad.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Task/TaskTypes.h"
@@ -60,6 +61,10 @@ typedef struct
     float scale;
 } WeaponPickupDisplay;
 
+// defined last to first of the original's .bss (978618-97d66f), as the precompiled header lays out the last defined first
+CVector CPickups::StaticCamCoors;
+Int32 CollectPickupBuffer;
+Int32 CPickups::PlayerOnWeaponPickup;
 CPickup CPickups::aPickUps[NUMPICKUPS];
 CPickupMessage CPickups::aMessages[NUMPICKUPMESSAGES];
 UInt16 CPickups::NumMessages;
@@ -67,11 +72,8 @@ Int32 CPickups::aPickUpsCollected[NUMCOLLECTEDPICKUPS];
 UInt16 CPickups::CollectedPickUpIndex;
 bool CPickups::bPickUpcamActivated;
 CEntity *CPickups::pPlayerVehicle;
-CVector CPickups::StaticCamCoors;
 UInt32 CPickups::StaticCamStartTime;
-Int32 CPickups::PlayerOnWeaponPickup;
 uint8 CPickups::DisplayHelpMessage = 10;
-Int32 CollectPickupBuffer;
 
 UInt16 AmmoForWeapon_OnStreet[47] = {0,  1,  1,  1, 1, 1,   1,   1,  1,  1,   1,   1,  1,  1,  1,  1,
                                      8,  8,  8,  8, 4, 4,   30,  10, 10, 15,  10,  10, 60, 60, 80, 80,

@@ -580,7 +580,9 @@ _rwD3D9RenderStateOpen(void)
         _RwD3D9StateCache.stage[stage].maxAnisotropy = 1;
         RwD3D9SetSamplerState(stage, D3DSAMP_MAXANISOTROPY, 1);
 
-        /* FAKEMATCH (#2167): `!= 0` for the two units of inline budget it costs, one of several forms that do */
+        /* FAKEMATCH (#2167): `!= 0` for the two units of inline budget it costs, one of several forms that do. A closing
+           RWRETURNVOID() (`return;`) is one unit, 761, which still calls the first sampler set. Reset's own test is
+           bare: it keeps its 19 expansions at 865 (crH) */
         if (stage != 0)
         {
             RwD3D9SetTextureStageState(stage, D3DTSS_COLOROP, D3DTOP_DISABLE);
@@ -715,8 +717,7 @@ _rwD3D9RenderStateReset(void)
         RwD3D9SetSamplerState(stage, D3DSAMP_BORDERCOLOR, _RwD3D9StateCache.stage[stage].borderColor);
         RwD3D9SetSamplerState(stage, D3DSAMP_MAXANISOTROPY, _RwD3D9StateCache.stage[stage].maxAnisotropy);
 
-        /* FAKEMATCH (#2167): as in _rwD3D9RenderStateOpen */
-        if (stage != 0)
+        if (stage)
         {
             RwD3D9SetTextureStageState(stage, D3DTSS_COLOROP, D3DTOP_DISABLE);
             RwD3D9SetTextureStageState(stage, D3DTSS_ALPHAOP, D3DTOP_DISABLE);

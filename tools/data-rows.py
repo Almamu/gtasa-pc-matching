@@ -13,7 +13,8 @@ data-coverage.py reads its map. A section is placed if:
   config/data/ from the start: build.data_sources), and a name finds it in that object every time the
   source is compiled: a COMDAT's (a string, a __real@, a vtable, throw info, a function's static) by its symbol, a
   function's EH table by the function's, which then has to be placed as matching, and a file's own section by its
-  first named symbol, only in a source with no draft (#ifdef NONMATCHING changes what that section has);
+  first named symbol, in a source with a draft only if compiling it with its drafts gives the same section (#ifdef
+  NONMATCHING can change what that section has);
 - what it refers to of its own object, statics of another data section, is placed too.
 
 Sections then make runs: from one to the next there may only be zeros, less than 16 bytes (or the section's
@@ -63,6 +64,30 @@ def alignment(section):
     return 1 << (n - 1) if n else PADDING
 
 
+def section_of(obj, name):
+    """The section a symbol is defined in: its name, flags, bytes and relocations by target name, or None."""
+    found = [s for s in obj.symbols.values() if s["name"] == name and s["section"] > 0]
+    if len(found) != 1:
+        return None
+    section = obj.sections[found[0]["section"] - 1]
+    return (section["name"], section["flags"], found[0]["value"], bytes(section["data"]),
+            [(offset, obj.symbols[index]["name"], kind) for offset, index, kind in section["relocations"]])
+
+
+_drafts = {}
+
+
+def same_with_drafts(source, obj, index, name):
+    """Whether a source with a draft gives the same section with its drafts compiled in (build.py --nonmatching), so
+    the row finds what it places in both builds (rpmatfx.c's, whose draft is code only)."""
+    if source not in _drafts:
+        _drafts[source] = build.compile_source(source, nonmatching=True)
+    path = _drafts[source]
+    if not path:
+        return False
+    return section_of(coff.Object(path), name) == section_of(obj, name) is not None
+
+
 def row_symbol(entry, key, matching):
     """The name that finds a section in its object however the source is compiled, or None."""
     obj, index = entry["obj"], entry["index"]
@@ -77,10 +102,11 @@ def row_symbol(entry, key, matching):
     if entry["kind"] in COMDAT_KINDS + ("eh",):
         named = [s for s in symbols if s["value"] == 0 and not s["name"].startswith("$")]
     else:
-        if DRAFT.search(open(os.path.join(ROOT, entry["source"]), errors="replace").read()):
-            return None
         named = sorted((s for s in symbols if not s["name"].startswith(("$", "."))),
                        key=lambda s: (s["value"], s["storage"] != coff.EXTERNAL))
+        if named and DRAFT.search(open(os.path.join(ROOT, entry["source"]), errors="replace").read()) \
+                and not same_with_drafts(entry["source"], obj, index, named[0]["name"]):
+            return None
     if not named:
         return None
     name = named[0]["name"]

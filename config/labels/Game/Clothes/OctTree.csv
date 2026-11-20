@@ -122,3 +122,13 @@ sub_84fe60,__placed_f84fe60,0
 sub_8566a0,__placed_f8566a0,0
 _ZTV8COctTree,__placed_d867170,0
 _ZTV12COctTreeBase,__placed_d867178,0
+unk_bc12d4,__placed_dbc12d4,0
+unk_bc12d8,__placed_dbc12d4,4
+unk_bc12dc,__placed_dbc12d4,8
+_ZN8COctTree8ms_levelE,__placed_dbc12d4,12
+octTreePool,__placed_dbc12d4,16
+unk_bc12e8,__placed_dbc12d4,20
+unk_bc12ec,__placed_dbc12d4,24
+unk_bc12f0,__placed_dbc12d4,28
+unk_bc12f4,__placed_dbc12d4,32
+unk_bc12f5,__placed_dbc12d4,33

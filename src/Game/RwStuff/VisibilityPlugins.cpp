@@ -312,7 +312,8 @@ void CVisibilityPlugins::SetAtomicFlag(RpAtomic *pAtomic, uint16 flag)
     ATOMICPLG(pAtomic, m_flags) |= flag;
 }
 
-static RpAtomic *setAtomicVisibilityFlagsCB(RpAtomic *pAtomic, void *data)
+// libGTASA DWARF: VisibilityPlugins.cpp:678 (was setAtomicVisibilityFlagsCB, the label's name)
+static RpAtomic *setClumpForAllAtomicsFlagCB(RpAtomic *pAtomic, void *data)
 {
     CVisibilityPlugins::SetAtomicFlag(pAtomic, (uint32)data);
     return pAtomic;
@@ -320,7 +321,7 @@ static RpAtomic *setAtomicVisibilityFlagsCB(RpAtomic *pAtomic, void *data)
 
 void CVisibilityPlugins::SetClumpForAllAtomicsFlag(RpClump *pClump, int32 id)
 {
-    RpClumpForAllAtomics(pClump, setAtomicVisibilityFlagsCB, (void *)id);
+    RpClumpForAllAtomics(pClump, setClumpForAllAtomicsFlagCB, (void *)id);
 }
 
 void CVisibilityPlugins::ClearAtomicFlag(RpAtomic *pAtomic, uint16 flag)
@@ -328,7 +329,8 @@ void CVisibilityPlugins::ClearAtomicFlag(RpAtomic *pAtomic, uint16 flag)
     ATOMICPLG(pAtomic, m_flags) &= ~flag;
 }
 
-static RpAtomic *clearAtomicVisibilityFlagsCB(RpAtomic *pAtomic, void *data)
+// libGTASA DWARF: VisibilityPlugins.cpp:702 (was clearAtomicVisibilityFlagsCB, the label's name)
+static RpAtomic *clearClumpForAllAtomicsFlagCB(RpAtomic *pAtomic, void *data)
 {
     CVisibilityPlugins::ClearAtomicFlag(pAtomic, (uint32)data);
     return pAtomic;
@@ -336,7 +338,7 @@ static RpAtomic *clearAtomicVisibilityFlagsCB(RpAtomic *pAtomic, void *data)
 
 void CVisibilityPlugins::ClearClumpForAllAtomicsFlag(RpClump *pClump, int32 id)
 {
-    RpClumpForAllAtomics(pClump, clearAtomicVisibilityFlagsCB, (void *)id);
+    RpClumpForAllAtomics(pClump, clearClumpForAllAtomicsFlagCB, (void *)id);
 }
 
 int32 CVisibilityPlugins::GetAtomicId(RpAtomic *pAtomic)

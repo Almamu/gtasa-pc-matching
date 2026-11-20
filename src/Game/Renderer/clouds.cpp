@@ -34,8 +34,26 @@ float CClouds::m_fVolumetricCloudDensity = 1.0f;
 bool CClouds::m_bVolumetricCloudHeightSwitch = true;
 float CClouds::m_fVolumetricCloudWindMoveFactor = 0.1f;
 
+// real name unknown: nothing in the original refers to c6aa80-c6aa83, between gpCloudTex and the header constants (the
+// recurring unread word of docs/journal/2026-11-19-2330-dat3-bss-modelinfo.md), so it's defined first, as the
+// precompiled header lays out the last defined first (was the end of texCloudmasked)
+int32 cloudsUnreferencedWord;
+
+// Android's definitions, in its order, but for m_fFrothIntensity: the original has one dword between
+// m_VolumetricCloudsUsedNum and ms_cameraRoll (c6aa60), where Android has ms_HorizonTilt and m_fFrothIntensity. Nothing
+// reads either, so which one PC has isn't known
+RwTexture *gpCloudTex[2];
+RwTexture *gpMoonMask;
+float CClouds::CloudRotation;
+UInt32 CClouds::IndividualRotation;
 CRGBA CClouds::ms_colourTop;
 CRGBA CClouds::ms_colourBottom;
+float CClouds::ms_horizonZ;
+float CClouds::ms_cameraRoll;
+float CClouds::ms_HorizonTilt;
+CVector CClouds::m_FrothCoors;
+Int32 CClouds::m_VolumetricCloudsUsedNum;
+float CClouds::m_fVolumetricCloudMaxDistance;
 // their implicit constructors' copies (712f80, 712f90) are this file's
 CClouds::volumeClouds CClouds::ms_vc;
 CClouds::movingFog CClouds::ms_mf;

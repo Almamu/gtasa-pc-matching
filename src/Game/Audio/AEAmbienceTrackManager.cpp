@@ -1,4 +1,6 @@
 #include "AEAmbienceTrackManager.h"
+// ahead of what brings in handlingMgr.h, as the original's .bss has Camera.h's MIN_HORIZONTAL_ACCEL first
+#include "../Core/Camera.h"
 #include "AEAudioEnvironment.h"
 #include "AEAudioHardware.h"
 #include "AEAudioUtility.h"
@@ -10,7 +12,6 @@
 #include "audiozones.h"
 #include "PC/GameAudioEvents.h"
 #include "../Control/gamelogic.h"
-#include "../Core/Camera.h"
 #include "../Core/Game.h"
 #include "../Core/Stats.h"
 #include "../Core/Timer.h"

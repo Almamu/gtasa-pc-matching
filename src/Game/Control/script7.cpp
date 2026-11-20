@@ -691,8 +691,9 @@ Int8 CRunningScript::ProcessCommands1200To1299(Int32 CurrCommand)
         return 0;
     case COMMAND_SORT_OUT_OBJECT_COLLISION_WITH_CAR:
         CollectParameters(2);
-        pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[1]);
+        // libGTASA's rows have the object's GetAt (2304) ahead of the vehicle's (2308), as Android has them; same bytes
         pObj = CPools::GetObjectPool().GetAt(ScriptParams[0]);
+        pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[1]);
         pObj->m_pNOCollisionVehicle = pVehicle;
         return 0;
     case COMMAND_GET_MAX_WANTED_LEVEL:

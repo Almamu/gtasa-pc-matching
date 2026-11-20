@@ -162,9 +162,11 @@ void CPed::RemoveWeaponAnims(int32 nWeaponType, float fBlendDelta)
 // the distance in fVehicleRear, where Android keeps them in fPedRelativeHeight and fVehicleFront: the original's stack
 // slots say so (docs/symptoms/2026-11-13-0726-a-local-*).
 // FAKEMATCH (#2518): one unused valued local (1 or 2 match); without it the run-over arm's distance loads its factors
-// the other way round. Android's bAffectsPed flag (the DWARF's) is one local too, but in its block it isn't enough
-// (tagm, 2026-11-16: 7 bytes off without the pad, 3 with both). The fScale statics are declared in the DWARF's order
-// (741-744, as Android has them); same bytes, and without the pad still 4 off.
+// the other way round. The knock-down arm's bAffectsPed is libGTASA's DWARF flag (declared in that arm's block, beside
+// event, with a location list of const 0 then const 1), as Android writes it; it doesn't pay for the pad (jnt2,
+// 2026-11-20: with it, 0 and 3-9 unused locals leave 4 bytes at +df8, 1 and 2 match; Android's `== true` test leaves 3
+// or 7 bytes at +bca whatever the count). The fScale statics are declared in the DWARF's order (741-744, as Android has
+// them); same bytes, and without the pad still 4 off.
 // (inlop, 2026-11-16) libGTASA inlines Android's overloads at both products: operator*(float, const CVector &) at 746
 // (`DotProduct(...) * vecTrainMove`) and operator*(const CVector &, float) at 552 (`vecImpact * (...)`). Here the
 // first is an out-of-line call, to operator*(const CVector &, float) (40fec0), so the asm shows this binary's
@@ -449,8 +451,10 @@ void CPed::KillPedWithCar(CVehicle *pVehicle, float fImpulse, bool bAddAnims)
                            dirOffset, false, m_nPedFlags.bInVehicle);
         nAnim = (AnimationId)(ANIM_STD_HIGHIMPACT_FRONT + dirOffset);
 
+        bool bAffectsPed = false;
         if (event.AffectsPed(this))
         {
+            bAffectsPed = true;
             damageResponseCalculator.ComputeDamageResponse(this, event.GetDamageResponseData(), true);
             event.SetAnimInfo(ANIM_STD_PED, nAnim, 8.0f, 1.0f);
             if (bAddAnims)

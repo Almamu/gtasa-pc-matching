@@ -1767,14 +1767,17 @@ void CTaskComplexTrackEntity::CalcTargetPos(CPed *pPed)
         m_targetPos.y += m_offsetPos.y;
     }
 
-    // FAKEMATCH (#3473): contradicted: libGTASA's DWARF has one CEntity::GetType inlined here (2215) and no
-    // GetIsTypeVehicle/GetIsTypePed, which fits Android's `switch (m_pEntity->GetType())`; that is 14 bytes off (+125)
-    if (m_pEntity->GetIsTypeVehicle())
+    // libGTASA's DWARF has one CEntity::GetType inlined here (2215) and no GetIsTypeVehicle/GetIsTypePed. Its row
+    // (2215:5) is an `if` condition at 2201's column, and pVehicle (2217) and pPed (2222) sit 2 and 7 lines below it,
+    // which an if/else-if gives and Android's switch (4 and 9) doesn't; clang merges the two tests into one range
+    // check, so the second GetType leaves no entry. An r15c splice of this form into Android's file gives libGTASA's
+    // code and DWARF. Under cl the switch is a sub chain (values 2 and 3); the original's byte compares are these.
+    if (m_pEntity->GetType() == ENTITY_TYPE_VEHICLE)
     {
         CVehicle *pVehicle = (CVehicle *)m_pEntity;
         m_targetPos += pVehicle->m_vecMoveSpeed * CTimer::GetTimeStep();
     }
-    else if (m_pEntity->GetIsTypePed())
+    else if (m_pEntity->GetType() == ENTITY_TYPE_PED)
     {
         CPed *pPed = (CPed *)m_pEntity;
         m_targetPos += pPed->m_vecMoveSpeed * CTimer::GetTimeStep();

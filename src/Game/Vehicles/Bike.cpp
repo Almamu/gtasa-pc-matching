@@ -1002,6 +1002,9 @@ void CBike::ProcessControl()
 
         float ratio;
         // a 16-bit count in a block of its own, as the original's loop isn't unrolled and the next ones count with an int
+        // FAKEMATCH (#3489): libGTASA's DWARF has no counter here: its only uint16 i is the one declared below (2318),
+        // ahead of the speeds loop, and ratio's loop counts with the function's i in Android's text. With that loop
+        // (or with this counter in the for, no block) cl's code differs from +3f or +91 at 0-16 unused ints (jnt2)
         {
             for (uint16 i = 0; i < 4; i++)
             {
