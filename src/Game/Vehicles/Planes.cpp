@@ -372,8 +372,11 @@ void CPlane::ProcessControlInputs(uint8 CtrlNum)
     // Android multiplies by the MAX in place. The original keeps it deep on the x87 stack (`fmul st(1)`, popped after
     // the store), which is what a named float local gives (PR #2084, a value left deep on the x87 stack is a named local)
     // No steer-multiplier local, as the DWARF has none (pads, 2026-11-18: the invented fSteerMult is no longer needed).
-    // FAKEMATCH (#2387): MAX's operands are the other way round from Android's MAX(1.0f - fSpeed, 0.1f) (they were in
-    // fSteerMult's initialiser); Android's order, with or without its `(fSteeringLock * -PI / 180.0f)` bracket, differs
+    // Accepted as the original's: class U, maintainer 2026-11-20 on #3296 (was FAKEMATCH #2387). MAX's operands are
+    // the other way round from Android's MAX(1.0f - fSpeed, 0.1f), and libGTASA can't tell them apart: its row 438 has
+    // the whole MAX at the macro's column, and Android's Planes.cpp compiled under r15c with either order gives the
+    // same code and rows (mac, #2387). Android's order, with or without its `(fSteeringLock * -PI / 180.0f)` bracket,
+    // differs under cl
     SetSteerAngle(m_fYawControl * -DEGTORAD(pHandling->fSteeringLock) * MAX(0.1f, 1.0f - fSpeed));
 
     if (GetModelIndex() == MODEL_VORTEX && CPad::GetPad(CtrlNum)->GetHandBrake())

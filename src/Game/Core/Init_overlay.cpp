@@ -1656,13 +1656,13 @@ void CTimeCycle::Initialise(bool bPalFile)
 
     CFileMgr::CloseFile(fid);
 
-    // FAKEMATCH (#3489): libGTASA's DWARF has no fAzimuth (nor any local here, not even a const_value: its direction
-    // folds to the constants Android writes). Written in place, cl folds `-3.0f * PI / 4.0f` in double precision and
-    // the double it passes to cos and sin differs in its low bits (86a6c8); a float local rounds it as the original's
-    // is. The elevation, PI / 4.0f, is exact either way, so it needs no local
-    float fAzimuth = -3.0f * PI / 4.0f;
-    m_vecDirnLightToSun.x = cos(fAzimuth) * cos(PI / 4.0f);
-    m_vecDirnLightToSun.y = sin(fAzimuth) * cos(PI / 4.0f);
+    // A stand-in for text neither binary can recover (was FAKEMATCH #3489's fAzimuth local), accepted as class K by
+    // the maintainer (#3296, 2026-11-20), as SpawnFlyingComponent's 0.10666668f (#1075) is. Android writes
+    // -3.0f * PI / 4.0f at both calls, and libGTASA's DWARF has no local here (the direction folds to constants).
+    // cl folds that product in double, so the double passed to cos and sin differs in its low bits (86a6c8); the
+    // original's is the product rounded to float, and -2.3561945f is that float
+    m_vecDirnLightToSun.x = cos(-2.3561945f) * cos(PI / 4.0f);
+    m_vecDirnLightToSun.y = sin(-2.3561945f) * cos(PI / 4.0f);
     m_vecDirnLightToSun.z = sin(PI / 4.0f);
     m_vecDirnLightToSun.Normalise();
 

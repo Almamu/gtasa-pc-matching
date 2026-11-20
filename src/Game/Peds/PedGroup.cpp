@@ -235,12 +235,14 @@ bool CPedGroupMembership::IsLeader(const CPed *pLeader) const
 
 bool CPedGroupMembership::IsFollower(const CPed *pFollower) const
 {
-    // FAKEMATCH (#3489): libGTASA's b has no location (declared, unused) and its i is at function scope: Android's
-    // early returns, which are 41 bytes off with cl (and move the three functions that inline this)
+    // FAKEMATCH (#3489): libGTASA's b has no location (declared, unused): Android's early returns, which are 41 bytes
+    // off with cl (and move the three functions that inline this). Its i is at function scope, as here (fmrn: same
+    // bytes). That mobile's text declares an unused b at all hints that an earlier revision used it as the result
     bool b = false;
+    int i;
     if (pFollower)
     {
-        for (int i = 0; i < LEADER; i++)
+        for (i = 0; i < LEADER; i++)
         {
             if (m_pMembers[i] == pFollower)
             {

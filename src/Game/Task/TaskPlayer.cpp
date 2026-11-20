@@ -1369,9 +1369,10 @@ void CTaskSimplePlayerOnFoot::PlayerControlZelda(CPlayerPed *pPlayerPed, const b
     float moveBlendRatio;
     float fStickX = pPad->GetPedWalkLeftRight();
     float fStickY = pPad->GetPedWalkUpDown();
-    // FAKEMATCH (#2933): the bare braces give vec2DStickVector libGTASA's block scope (DWARF 1450); there the block
-    // is the attach test's else arm (rows 1446-1451, two tabs in), but PC reads the stick and its magnitude before it
-    // tests the attachment, so no arm can hold it. At function level, as before, the bytes are the same.
+    // Accepted as the original's, one of equal forms: class T, maintainer 2026-11-20 on #3296 (was FAKEMATCH #2933).
+    // The bare braces give vec2DStickVector libGTASA's block scope (DWARF 1450); there the block is the attach test's
+    // else arm (rows 1446-1451, two tabs in), but PC reads the stick and its magnitude before it tests the
+    // attachment, so no arm can hold it. The alternative, vec2DStickVector at function level, gives the same bytes.
     {
         CVector2D vec2DStickVector(fStickX, fStickY);
         moveBlendRatio = vec2DStickVector.Magnitude() / 60.0f;

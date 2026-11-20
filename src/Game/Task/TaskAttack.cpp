@@ -5121,7 +5121,9 @@ CTask *CTaskComplexKillPedOnFootMelee::CreateSubTask(int iSubTaskType, CPed *pPe
         m_pauseTimer = -1;
         pSubTask = NULL;
         break;
-    // FAKEMATCH (#3418): no default in libGTASA (one shared NULL, no row); it keeps cl's compare tree, not a sub chain
+    // Accepted as the original's: class U, maintainer 2026-11-20 on #3296 (was FAKEMATCH #3418). Android has
+    // no default, but spliced into Android's file under r15c it gives libGTASA's code, location lists and rows (its
+    // store has no row of its own), so libGTASA can't tell; without it cl lowers the switch to a sub chain
     default:
         pSubTask = NULL;
         break;
@@ -5204,7 +5206,9 @@ CTask *CTaskComplexDestroyCar::CreateSubTask(int iSubTaskType, CPed *pPed)
     case CTaskTypes::TASK_FINISHED:
         pSubTask = NULL;
         break;
-    // FAKEMATCH (#3418): no default in libGTASA (one shared NULL, no row); it keeps cl's compare tree, not a sub chain
+    // Accepted as the original's: class U, maintainer 2026-11-20 on #3296 (was FAKEMATCH #3418). Android has
+    // no default, but spliced into Android's file under r15c it gives libGTASA's code, location lists and rows (its
+    // store has no row of its own), so libGTASA can't tell; without it cl lowers the switch to a sub chain
     default:
         pSubTask = NULL;
         break;
@@ -5298,7 +5302,9 @@ CTask *CTaskComplexDestroyCarMelee::CreateSubTask(int iSubTaskType, CPed *pPed)
         m_pauseTimer = -1;
         pSubTask = NULL;
         break;
-    // FAKEMATCH (#3418): no default in libGTASA (one shared NULL, no row); it keeps cl's compare tree, not a sub chain
+    // Accepted as the original's: class U, maintainer 2026-11-20 on #3296 (was FAKEMATCH #3418). Android has
+    // no default, but spliced into Android's file under r15c it gives libGTASA's code, location lists and rows (its
+    // store has no row of its own), so libGTASA can't tell; without it cl lowers the switch to a sub chain
     default:
         pSubTask = NULL;
         break;
@@ -5348,7 +5354,9 @@ CTask *CTaskComplexDestroyCarArmed::CreateSubTask(int iSubTaskType, CPed *pPed)
                                                       TTaskComplexSeekEntityStandard::ms_fFollowNodeThresholdHeightChange,
                                                       true, true);
         break;
-    // FAKEMATCH (#3418): no default in libGTASA (one shared NULL, no row); it keeps cl's compare tree, not a sub chain
+    // Accepted as the original's: class U, maintainer 2026-11-20 on #3296 (was FAKEMATCH #3418). Android has
+    // no default, but spliced into Android's file under r15c it gives libGTASA's code, location lists and rows (its
+    // store has no row of its own), so libGTASA can't tell; without it cl lowers the switch to a sub chain
     default:
         pSubTask = NULL;
         break;

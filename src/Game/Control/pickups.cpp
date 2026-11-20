@@ -1442,7 +1442,11 @@ bool CPickup::Update(CPlayerPed *pPlayerPed, CVehicle *pPlayerVehicle, Int32 Pla
                 {
                     if (pPlayerVehicle == NULL && pPlayerPed->IsAlive())
                     {
-                        // FAKEMATCH (#3090): Android has one `&&`; with it cl 13 colours the weapon part differently
+                        // Accepted as the original's: class U, maintainer 2026-11-20 on #3296 (was FAKEMATCH #3090).
+                        // Android has one `&&`, and libGTASA can't tell: the bribe and plain arms' tests are tail-merged
+                        // into one block at line 0, and Android's file under r15c gives that same block with the `&&`,
+                        // the plain arm nested, or both nested (r3, #3090). With the `&&` cl 13 colours the weapon part
+                        // differently, and about 1,700 other forms of the test don't match (hd4, hd6, hd8)
                         if (ABS(pPlayerPed->GetPosition().z - pObject->GetPosition().z) < 2.0f)
                             if ((pPlayerPed->GetPosition().x - pObject->GetPosition().x) *
                                         (pPlayerPed->GetPosition().x - pObject->GetPosition().x) +

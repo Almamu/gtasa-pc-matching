@@ -1,4 +1,5 @@
 address,source,symbol,size,fill
+872ed8,src/Game/win/osw.cpp,??_C@_0BN@FELNJMNH@Grand?5theft?5auto?5San?5Andreas?$AA@,32,00
 874748,src/Game/win/osw.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
 874754,src/Game/win/osw.cpp,??_C@_0BA@NNOAFGKF@GTA?3San?5Andreas?$AA@,16,00
 874764,src/Game/win/osw.cpp,??_C@_0BD@HHAEAOAN@Rockstar?5North?5Ltd?$AA@,20,00

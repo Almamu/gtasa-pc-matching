@@ -80,11 +80,17 @@
 #include "Renderer.h"
 #include "../Vehicles/train.h"
 
-// the original declares these two at the top of its Camera.cpp (lines 153 and 155 in libGTASA's DWARF), ahead of its
-// every function: Process_DW_CamManCam (51b120) keeps its stack slots only while gHandShaker's symbol number mod 64 is
-// 21-63 (symptom 2026-11-12-1240), and here it's at 30; Process_DW_BirdyCam (51b850) fails a few further on
-extern bool gbFirstPersonRunThisFrame;
-extern CHandShaker gHandShaker[6];
+// the original defines these two at the top of its Camera.cpp (lines 153 and 155 in libGTASA's DWARF, Android's 116 and
+// 118), ahead of its every function: Process_DW_CamManCam (51b120) keeps its stack slots only while gHandShaker's symbol
+// number mod 64 is 21-63 (symptom 2026-11-12-1240), and here it's at 30; Process_DW_BirdyCam (51b850) fails a few
+// further on.
+// The file's .bss (b6ec08-b6ff5c) is the original's: six plain globals in the reverse of their definitions (the CCamera
+// statics below, then DWCineyCamLastFov and DWCineyCamLastNearClip at the end of the file), then those with a zero
+// initialiser in definition order, gbFirstPersonRunThisFrame to gbExitCam (class K, #3296), then vecPedPosTrend and the
+// header constants, then the constructed ones in definition order: gHandShaker, gTargetCoordsForLookingBehind,
+// TheCamera, gIdleCam, StoreMatrixForMirror, gpCamColVars, the DWCineyCamLast vectors and gHCM
+bool gbFirstPersonRunThisFrame = false;
+CHandShaker gHandShaker[6];
 
 // Android's Camera.cpp macro: its parentheses keep `FOV * 0.5f` apart from PI / 180, as the original multiplies twice
 #define DEGTORAD(x) ((x) * PI / 180.0f)
@@ -572,16 +578,17 @@ bool gPlayerPedVisible = true;
 int8 gbCineyCamMessageDisplayed = 2;
 static int32 DirectionIsLooking = LOOKING_FORWARD;
 static int32 gLastCamMode = -1;
-static uint32 gLastTime2PlayerCameraWasOK;
-static uint32 gLastTime2PlayerCameraCollided;
+static uint32 gLastTime2PlayerCameraWasOK = 0;
+static uint32 gLastTime2PlayerCameraCollided = 0;
 // the original's top-of-file declarations (its DWARF's lines 169-377), in Android's order, the HELI_CAM_* constants
 // with them (Android's Camera.cpp:152-178). PLAYERFIGHT_TREND_SMOOTHING_CONST and the Tilt*
 // arrays are unused on PC, but its data has them with Android's values, between PLAYERFIGHT_LEVEL_SMOOTHING_CONST
 // (8cc39c) and ZOOM_ONE_DISTANCE (8cc3e0)
 CVector gTargetCoordsForLookingBehind;
 // the DWARF's Camera.cpp:171 (Android's 136)
-extern "C" bool gAllowScriptedFixedCameraCollision;
-static bool bDidWeProcessAnyCinemaCam;
+extern "C" bool gAllowScriptedFixedCameraCollision = false;
+static bool bDidWeProcessAnyCinemaCam = false;
+bool CCamera::m_bUseMouse3rdPerson = false;
 float fRangePlayerRadius = 0.5f;
 float fCloseNearClipLimit = 0.15f;
 float PLAYERPED_LEVEL_SMOOTHING_CONST_INV = 0.6f;
@@ -611,11 +618,22 @@ float ZOOM_THREE_DISTANCE[5] = {6.0f, 6.0f, 15.9f, 15.9f, 15.0f};
 float ZmOneAlphaOffset[5] = {0.08f, 0.08f, 0.15f, 0.08f, 0.08f};
 float ZmTwoAlphaOffset[5] = {0.07f, 0.08f, 0.3f, 0.08f, 0.08f};
 float ZmThreeAlphaOffset[5] = {0.055f, 0.05f, 0.15f, 0.06f, 0.08f};
-static float DrunkRotation;
+static float DrunkRotation = 0.0f;
+// Android's 234-237, with no initialiser: the .bss has them in the reverse of this order
+float CCamera::m_fMouseAccelHorzntl;
+float CCamera::m_fMouseAccelVertical;
+float CCamera::m_f3rdPersonCHairMultX;
+float CCamera::m_f3rdPersonCHairMultY;
 extern int8 gCinematicModeSwitchDir;
 extern int32 gDWLastModeForCineyCam;
-static float AvoidTheWallsFraction;
-static float AvoidTheWallsFractionSpeed;
+// Android's order (its 243-247); bObbeCinemaCamStarted is PC's, at b6ec34 between DrunkRotation and
+// AvoidTheWallsFraction. A file static: CamControl's store of it doesn't stop cl reusing &Cams[ActiveCam], as an
+// extern's does
+// real name unknown: named from its use: the cinema cameras set it, CCamera::CamControl reads it (was unk_b6ec34)
+static bool bObbeCinemaCamStarted = false;
+static float AvoidTheWallsFraction = 0.0f;
+static float AvoidTheWallsFractionSpeed = 0.0f;
+int32 gbCineyCamProcessedOnFrame = 0;
 
 // the DWARF's lines 1535-6741 (BOAT_1STPERSON_* to the wheel camera's offsets), in its order: the original has these
 // ahead of ProcessArrestCamOne (its 7004), as PC's data does (all before CARCAM_SET, 8cc600). With them here, "BUSTED"
@@ -643,10 +661,10 @@ float AIMWEAPON_SETTINGS[4][7] = {
     {2.5f, 0.7f, 1.0f, -0.12f, 0.15f, 0.7853982f, 0.79412484f},
 };
 
-static bool ACQUIRED_FREEAIM_DIRECTION;
-static int32 ACQUIRED_FREEAIM_INCAR_IDLE_COUNTER;
+static bool ACQUIRED_FREEAIM_DIRECTION = false;
+static int32 ACQUIRED_FREEAIM_INCAR_IDLE_COUNTER = 0;
 static float ACQUIRED_FREEAIM_PEDHEADING = -1001.0f;
-static uint32 FREEAIM_INCAR_TARGET_TAP_TIME;
+static uint32 FREEAIM_INCAR_TARGET_TAP_TIME = 0;
 int32 ACQUIRED_FREEAIM_STATIC_LIM_A = 5000;
 int32 ACQUIRED_FREEAIM_STATIC_LIM_B = 2000;
 
@@ -660,8 +678,8 @@ static TweakFloat AIMWEAPON_EXTRA_MELEE_FIGHTING_ALPHA = 0.0f;
 static TweakFloat AIMWEAPON_EXTRA_MELEE_FIGHTING_BETA = 70.0f;
 static TweakFloat AIMWEAPON_EXTRA_MELEE_ANGLE_RATE = 0.96f;
 
-float gLastCamDist;
-bool gForceCamBehindPlayer;
+float gLastCamDist = 0.0f;
+bool gForceCamBehindPlayer = false;
 
 static TweakFloat SWIM_CAM_ALPHA_FORCE = 0.5f;
 static TweakFloat SWIM_CAM_ALPHA_EXTRA = -0.2617994f;
@@ -1356,7 +1374,11 @@ void CCam::Process_Cam_TwoPlayer_InCarAndShooting()
     }
 }
 
-static float gTimeDWBustedCamStarted;
+// Android has the arrest camera's two ahead of gTimeDWBustedCamStarted (its 5574-5594), and the .bss has them in that
+// order; here ProcessDWBustedCam1 comes before the arrest cameras' enum
+int32 nUsingWhichCamera = 0;
+CPed *pStoredCopPed = NULL;
+static float gTimeDWBustedCamStarted = 0.0f;
 
 // PC tests the cop alone, has a literal for Android's bustedDWFOV2 (no such static is in its data), takes t times a
 // positive tScale off, and tests both lines of sight on the first shot only
@@ -2554,9 +2576,6 @@ enum eArrestCam
     ARRESTCAM_ALONGGROUND_LEFT_UP,
     ARRESTCAM_FROMLAMPPOST,
 };
-
-int32 nUsingWhichCamera;
-CPed *pStoredCopPed;
 
 float ARRESTCAM_ROTATION_SPEED = 0.1f;
 float ARRESTCAM_ROTATION_UP = 0.05f;
@@ -4590,6 +4609,11 @@ float CCamera::GetRoughDistanceToGround()
     return heightOfCam - heightOfGround;
 }
 
+// Android defines TheCamera and gIdleCam at its top (225 and 316). Their .bss is in definition order, between
+// gTargetCoordsForLookingBehind and StoreMatrixForMirror, and here they keep gHCM's number (above) in 51a740's window:
+// together they cost 10 numbers: gHCM is at 17 mod 64, and with them at the top it would be at 27, outside 0-2 and 7-19
+CCamera TheCamera;
+CIdleCam gIdleCam;
 CMatrix StoreMatrixForMirror;
 
 void CCamera::SetCameraUpForMirror()
@@ -6356,11 +6380,6 @@ int32 SequenceOfPlaneCams[7] = {MOVIECAMPLANE1, MOVIECAMPLANE2, MOVIECAM20, MOVI
 static const int NUM_CAMS_BOAT = 3;
 
 int32 SequenceOfBoatCams[4] = {MOVIECAM20, MOVIECAM3, MOVIECAM18, MOVIECAM0};
-
-// PC-only, with no name in Android: the cinema cameras set it when they start; CamControl reads it. A file static:
-// CamControl's store of it doesn't stop cl reusing &Cams[ActiveCam], as an extern's does
-// real name unknown: named from its use: the cinema cameras set it, CCamera::CamControl reads it (was unk_b6ec34)
-static bool bObbeCinemaCamStarted;
 
 // PC's cinema cameras also wrap the shot index round past the end (for gCinematicModeSwitchDir's +1), set bObbeCinemaCamStarted
 // and show "CINCAM" (Android's text key is "CINCAMT")
@@ -9222,7 +9241,9 @@ CamFollowPedData PEDCAM_SET[FOLLOW_PED_NUMSETTTINGS] = {
 
 float fAvoidProbTimerDamp = 0.9f;
 float fAvoidTweakFOV = 1.15f;
-bool bAvoidTest1;
+// bForceOldWaft is Android's (its 6024, after DEADCAM_WAFT_TILT_AMP), at b6ec64: PC doesn't read it
+bool bForceOldWaft = false;
+bool bAvoidTest1 = false;
 
 // PC has no else for TempAlpha (its 0 stays in memory), passes the camera's forward vector to GetATanOfXY rather than
 // storing it, reads the widescreen setting in an if whose arms are the same (as CDraw::CalculateAspectRatio does, #391),
@@ -13472,22 +13493,25 @@ void CCamera::Process()
         CWeather::UnderWaterness = 0.0f;
 }
 
-// defined last: its dynamic initialiser would renumber the guards ($S) of the function statics above
-CIdleCam gIdleCam;
-
 // Android defines it right after gIdleCam; its bare `ret` (509a20) follows ~CIdleCam's copy (509a10)
 void CheckValidCam()
 {
 }
 
-// defined last too, for the same reason
-CHeliCamSettings gHCM[1];
-CHandShaker gHandShaker[6];
-
-// defined last too, for the same reason: TheCamera is constructed at startup (84d700), its destructor handed to atexit
-// (856410), and gpCamColVars is set at startup (84d750)
-CCamera TheCamera;
+// defined last: their dynamic initialisers would renumber the guards ($S) of the function statics above. TheCamera is
+// constructed at startup (84d700), its destructor handed to atexit (856410), and gpCamColVars is set at startup (84d750).
+// In Android's order (its 12184-13346), with gHCM's settings and the plain and zero-initialised ones from its 12190-13087
 SCamColVars *gpCamColVars = &gCamColVars[gCurCamColVars];
+CVector DWCineyCamLastPos;
+CVector DWCineyCamLastUp;
+CVector DWCineyCamLastRight;
+CVector DWCineyCamLastFwd;
+CHeliCamSettings gHCM[1];
+float gPedClipDist = 0.0f;
+float gLastRadiusUsedInCollisionPreventionOfCamera = 0.0f;
+bool gbExitCam[9] = {false};
+float DWCineyCamLastFov;
+float DWCineyCamLastNearClip;
 
 // defined after the guarded statics too: their dynamic initialisers would renumber the guards above. Process_FollowPed_SA
 // shares them
