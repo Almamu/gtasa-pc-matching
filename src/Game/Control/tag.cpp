@@ -27,7 +27,8 @@ void CTagManager::Init()
 // Equivalent: rewritten after compiling, with three nops where cl pads with lea ecx, [ecx]. Nothing else differs
 void CTagManager::ShutdownForRestart()
 {
-    for (int32 i = ms_numTags; i--;)
+    int32 i = ms_numTags;
+    while (i--)
     {
         ms_tagDesc[i].m_alpha = 0;
     }
@@ -43,7 +44,8 @@ void CTagManager::AddTag(CEntity *pEntity)
 
 CTagManager::TagDesc *CTagManager::FindTagDesc(CEntity *pEntity)
 {
-    for (int32 i = ms_numTags; i--;)
+    int32 i = ms_numTags;
+    while (i--)
     {
         if (ms_tagDesc[i].m_pEntity == pEntity)
             return &ms_tagDesc[i];
@@ -87,7 +89,8 @@ int CTagManager::GetPercentageTagged()
 void CTagManager::UpdateNumTagged()
 {
     ms_numTagged = 0;
-    for (int32 i = ms_numTags; i--;)
+    int32 i = ms_numTags;
+    while (i--)
     {
         if (ms_tagDesc[i].m_alpha > TAG_SPRAYED_ALPHA)
             ms_numTagged++;
@@ -161,7 +164,8 @@ uint8 CTagManager::GetAlpha(CEntity *pEntity)
 
 void CTagManager::SetAlphaInArea(CRect &area, uint8 alpha)
 {
-    for (int32 i = ms_numTags; i--;)
+    int32 i = ms_numTags;
+    while (i--)
     {
         if (area.IsInside(ms_tagDesc[i].m_pEntity->GetPosition()))
         {
@@ -178,7 +182,8 @@ int CTagManager::GetPercentageTaggedInArea(CRect &area)
     int32 numTagsInside = 0;
     int32 numTaggedInside = 0;
 
-    for (int32 i = ms_numTags; i--;)
+    int32 i = ms_numTags;
+    while (i--)
     {
         if (area.IsInside(ms_tagDesc[i].m_pEntity->GetPosition()))
         {

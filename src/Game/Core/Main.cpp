@@ -197,9 +197,6 @@ bool DoRWStuffStartOfFrame_Horizon(Int16 TopRed, Int16 TopGreen, Int16 TopBlue, 
                                    Int16 BottomBlue, Int16 alpha);
 void Render2dStuff();
 
-static float smallestZUnit = 1.0f / 16777216.0f;
-static float gBufferFixAmount = 2.0f;
-
 void IdleThread(void *pData)
 {
     while (true)
@@ -326,10 +323,6 @@ void DoRWStuffEndOfFrame()
 
 RwCamera *NewTileRendererCB(RwCamera *camera, RwInt32 x, RwInt32 y, void *data)
 {
-    // PC's are statics, initialised as RenderScene's are (8cd4d4 and 8cd4d8)
-    static float smallestZUnit = 1.0f / 16777216.0f;
-    static float gBufferFixAmount = 2.0f;
-
     RwCamera *SaveCamera = Scene.camera;
     Scene.camera = camera;
     CDraw::CalculateAspectRatio();
@@ -443,8 +436,12 @@ gColourBottom.alpha = 255;
 
     CWaterLevel::RenderWater();
 
+    // the function's statics in libGTASA's DWARF: gDegreeShadowZBufferFix (1993; was gBufferFixAmount, which is
+    // RenderScene's) and smallestZUnit (1994), unused by mobile's code; PC reads them at 8cd4d8 and 8cd4d4
+    static float gDegreeShadowZBufferFix = 2.0f;
+    static float smallestZUnit = 1.0f / 16777216.0f;
     {
-        float zFix = smallestZUnit * gBufferFixAmount;
+        float zFix = smallestZUnit * gDegreeShadowZBufferFix;
         float clipNearOld = RwCameraGetNearClipPlane(Scene.camera);
         float clipFarOld = RwCameraGetFarClipPlane(Scene.camera);
         float lookDownAmount = TheCamera.Cams[TheCamera.ActiveCam].Front.z;
@@ -604,6 +601,10 @@ void TheGame()
 void RenderScene()
 {
     bool bUnderWater = CWeather::UnderWaterness > 0.0f;
+
+    // statics of the function in libGTASA's DWARF (3278, 3283), not of the file; mobile's code doesn't use them
+    static float gBufferFixAmount = 2.0f;
+    static float smallestZUnit = 1.0f / 16777216.0f;
 
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void *)NULL);
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)FALSE);

@@ -523,9 +523,9 @@ __local_src_Game_Core_Camera_?timeoutPlaneCam3@?N@??Process_DW_PlaneCam3@CCam@@Q
 __local_src_Game_Core_Camera_?timeoutPlaneSpotter@?BI@??Process_DW_PlaneSpotterCam@CCam@@QAE_N_N@Z@4HA,unk_b7009c
 __local_src_Game_Core_Camera_?tmMul@?CJ@??Process_DW_CamManCam@CCam@@QAE_N_N@Z@4MA,unk_8ccd30
 __local_src_Game_Core_Camera_?toOtherScale@?CH@??Process_DW_BirdyCam@CCam@@QAE_N_N@Z@4MA,unk_8ccd5c
-__local_src_Game_Core_Camera_?fTimeStepScale@?N@??Process_Cam_TwoPlayer_Separate_Cars@CCam@@QAEXXZ@4MA,unk_8cccb4
-__local_src_Game_Core_Camera_?fPlaneSpotterRangeXY@?6??Process_DW_PlaneSpotterCam@CCam@@QAE_N_N@Z@4MA,unk_8ccd8c
-__local_src_Game_Core_Camera_?fPlaneSpotterDropZ@?6??Process_DW_PlaneSpotterCam@CCam@@QAE_N_N@Z@4MA,unk_8ccd90
+__local_src_Game_Core_Camera_?TimeS@?N@??Process_Cam_TwoPlayer_Separate_Cars@CCam@@QAEXXZ@4MA,unk_8cccb4
+__local_src_Game_Core_Camera_?planeSpotterTrans@?3??Process_DW_PlaneSpotterCam@CCam@@QAE_N_N@Z@4MA,unk_8ccd8c
+__local_src_Game_Core_Camera_?gMaxHeightDiffForPlaneSpotter@?3??Process_DW_PlaneSpotterCam@CCam@@QAE_N_N@Z@4MA,unk_8ccd90
 __local_src_Game_Core_Camera_?theCameraRoughDistToGround@?BD@??Process_DW_PlaneCam1@CCam@@QAE_N_N@Z@4MA,unk_8ccdb8
 __local_src_Game_Core_Camera_?fTargetTapTime@?KM@??Process_AimWeapon@CCam@@QAEXABVCVector@@MMM@Z@4MA,unk_8cce54
 __local_src_Game_Core_Camera_?fPedAlphaSpeedMin@?MI@??Process_FollowPed_SA@CCam@@QAEXABVCVector@@MMM_N@Z@4MA,unk_8cce78
