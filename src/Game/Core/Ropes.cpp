@@ -35,7 +35,8 @@ RwImVertexIndex RopeIndices[64] = {
 
 void CRopes::Init()
 {
-    for (Int32 C = 0; C < 8; C++)
+    Int32 C;
+    for (C = 0; C < 8; C++)
         aRopes[C].RopeType = ROPETYPE_NONE;
     PlayerControlsCrane = CONTROL_NONE;
 }
@@ -106,7 +107,8 @@ bool CRope::DoControlsApply()
 
 Int32 CRopes::FindRope(UInt32 ID)
 {
-    for (Int32 C = 0; C < 8; C++)
+    Int32 C;
+    for (C = 0; C < 8; C++)
     {
         if (aRopes[C].RopeType != ROPETYPE_NONE && aRopes[C].ID == ID)
             return C;
@@ -337,7 +339,8 @@ void CRope::PickUpObject(CEntity *pToBePickedUp)
 
 void CRopes::Render()
 {
-    for (Int32 C = 0; C < 8; C++)
+    Int32 C;
+    for (C = 0; C < 8; C++)
     {
         if (aRopes[C].RopeType != ROPETYPE_NONE)
             aRopes[C].Render();
@@ -998,9 +1001,10 @@ int CRopes::CreateRopeForSwatPed(const CVector &Coors)
 
 void CRopes::Update()
 {
+    Int32 C;
     if (CReplay::Mode == REPLAY_MODE_PLAYBACK)
         return;
-    for (Int32 C = 0; C < 8; C++)
+    for (C = 0; C < 8; C++)
     {
         if (aRopes[C].RopeType != ROPETYPE_NONE)
             aRopes[C].Update();

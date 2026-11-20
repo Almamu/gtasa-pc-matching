@@ -88,7 +88,8 @@ void CRoadBlocks::Init()
 
 void CRoadBlocks::ClearScriptRoadBlocks()
 {
-    for (Int32 C = 0; C < MAXNUMSCRIPTROADBLOCKS; C++)
+    Int32 C;
+    for (C = 0; C < MAXNUMSCRIPTROADBLOCKS; C++)
     {
         aScriptRoadBlocks[C].bActive = false;
     }

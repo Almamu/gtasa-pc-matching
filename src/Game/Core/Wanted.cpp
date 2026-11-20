@@ -480,7 +480,8 @@ Int32 CWanted::WorkOutPolicePresence(CVector Coors, float Radius)
 
 void CWanted::ClearQdCrimes()
 {
-    for (Int32 C = 0; C < MAX_CRIMES_QD; C++)
+    Int32 C;
+    for (C = 0; C < MAX_CRIMES_QD; C++)
     {
         CrimesBeingQd[C].CrimeType = CRIME_NONE;
     }

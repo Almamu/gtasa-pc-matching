@@ -76,7 +76,8 @@ CPedGroupMembership::~CPedGroupMembership()
 
 void CPedGroupMembership::Flush()
 {
-    for (int i = 0; i < MAX_NUM_MEMBERS; i++)
+    int i;
+    for (i = 0; i < MAX_NUM_MEMBERS; i++)
     {
         if (m_pMembers[i])
             RemoveMember(i);
@@ -85,7 +86,8 @@ void CPedGroupMembership::Flush()
 
 void CPedGroupMembership::RemoveAllFollowers(bool bLeaveMissionPeds)
 {
-    for (int i = 0; i < MAX_NUM_MEMBERS; i++)
+    int i;
+    for (i = 0; i < MAX_NUM_MEMBERS; i++)
     {
         if (m_pMembers[i] && i != LEADER)
         {
@@ -98,7 +100,8 @@ void CPedGroupMembership::RemoveAllFollowers(bool bLeaveMissionPeds)
 
 void CPedGroupMembership::RemoveNFollowers(Int32 N)
 {
-    for (int i = 0; i < LEADER; i++)
+    int i;
+    for (i = 0; i < LEADER; i++)
     {
         if (m_pMembers[i] && N > 0 && m_pMembers[i]->GetCharCreatedBy() != MISSION_CHAR)
         {
@@ -110,7 +113,8 @@ void CPedGroupMembership::RemoveNFollowers(Int32 N)
 
 void CPedGroupMembership::From(const CPedGroupMembership &src)
 {
-    for (int i = 0; i < MAX_NUM_MEMBERS; i++)
+    int i;
+    for (i = 0; i < MAX_NUM_MEMBERS; i++)
     {
         AddMember(src.m_pMembers[i], i);
     }
@@ -206,7 +210,8 @@ void CPedGroupMembership::AddFollower(CPed *pFollower)
 void CPedGroupMembership::RemoveMember(CPed *pMember)
 {
     int iSlot = -1;
-    for (int i = 0; i < MAX_NUM_MEMBERS; i++)
+    int i;
+    for (i = 0; i < MAX_NUM_MEMBERS; i++)
     {
         if (pMember == m_pMembers[i])
         {
@@ -681,7 +686,8 @@ void CPedGroupIntelligence::SetGroupDecisionMakerType(const int iDecisionMaker)
 
 void CPedGroupIntelligence::Flush()
 {
-    for (int i = 0; i < CPedGroupMembership::MAX_NUM_MEMBERS; i++)
+    int i;
+    for (i = 0; i < CPedGroupMembership::MAX_NUM_MEMBERS; i++)
     {
         m_pedTaskPairs[i].Flush();
         m_secondaryPedTaskPairs[i].Flush();
@@ -822,7 +828,8 @@ void CPedGroupIntelligence::SetTask(Int32 Index, const CTask &Task, CPedTaskPair
 
 void CPedGroupIntelligence::SetTask(CPed *pPed, const CTask &Task, CPedTaskPair *p, const int iSlot, const bool bForce)
 {
-    for (int i = 0; i < 8; i++)
+    int i;
+    for (i = 0; i < 8; i++)
     {
         if (p[i].m_pPed == pPed)
         {
@@ -1255,7 +1262,8 @@ void CPedGroupIntelligence::ComputeDefaultTasks(CPed *pPed)
 
 void CPedGroupIntelligence::FlushTasks(CPedTaskPair *a, CPed *pPed)
 {
-    for (int i = 0; i < CPedGroupMembership::MAX_NUM_MEMBERS; i++)
+    int i;
+    for (i = 0; i < CPedGroupMembership::MAX_NUM_MEMBERS; i++)
     {
         if (pPed == NULL || a[i].m_pPed == pPed)
         {
@@ -2908,7 +2916,8 @@ void CPedGroups::RemoveAllFollowersFromGroup(const int iGroupID)
 
 void CPedGroups::Init()
 {
-    for (int i = 0; i < MAX_NUM_GROUPS; i++)
+    int i;
+    for (i = 0; i < MAX_NUM_GROUPS; i++)
     {
         RemoveGroup(i);
         ScriptReferenceIndex[i] = 1;
@@ -2917,7 +2926,8 @@ void CPedGroups::Init()
 
 void CPedGroups::CleanUpForShutDown()
 {
-    for (UInt32 i = 0; i < MAX_NUM_GROUPS; i++)
+    UInt32 i;
+    for (i = 0; i < MAX_NUM_GROUPS; i++)
     {
         ms_groups[i].Flush();
     }
@@ -2992,7 +3002,8 @@ void CPedGroups::RegisterKillByPlayer()
 
 bool CPedGroups::IsGroupLeader(CPed *pPed)
 {
-    for (int i = 0; i < MAX_NUM_GROUPS; i++)
+    int i;
+    for (i = 0; i < MAX_NUM_GROUPS; i++)
     {
         if (ms_activeGroups[i])
         {

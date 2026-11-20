@@ -145,8 +145,9 @@ float textBoxYOffset = 150.0f;
 void CHud::Shutdown()
 {
     int32 hudTxdId;
+    int32 i;
 
-    for (int32 i = 0; i < HUD_END; i++)
+    for (i = 0; i < HUD_END; i++)
         Sprites[i].Delete();
 
     hudTxdId = CTxdStore::FindTxdSlot("hud");

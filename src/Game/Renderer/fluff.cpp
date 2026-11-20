@@ -127,7 +127,8 @@ void CPlaneTrail::RegisterPoint(CVector Coors)
 
 void CPlaneTrails::Init()
 {
-    for (Int32 Trail = 0; Trail < 3; Trail++)
+    Int32 Trail;
+    for (Trail = 0; Trail < 3; Trail++)
         aArray[Trail].Init();
 }
 

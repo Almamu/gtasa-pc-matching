@@ -310,7 +310,8 @@ void CInformGroupEventQueue::Flush()
 
 void CInformGroupEventQueue::Process()
 {
-    for (int i = 0; i < MAX_QUEUE_SIZE; i++)
+    int i;
+    for (i = 0; i < MAX_QUEUE_SIZE; i++)
         ms_informGroupEvents[i].Process();
 }
 

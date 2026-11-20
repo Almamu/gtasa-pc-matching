@@ -467,9 +467,10 @@ Bool8 CAEPedSpeechAudioEntity::ReservePedConversationSpeechSlots()
 
 Bool8 CAEPedSpeechAudioEntity::ReservePlayerConversationSpeechSlot()
 {
+    int16 i;
     Int16 FreeSlot = -1;
 
-    for (int16 i = 0; i < 5; i++)
+    for (i = 0; i < 5; i++)
     {
         if (s_PedSpeechSlots[i].GetInUse() == SPEECH_SLOT_FREE)
         {

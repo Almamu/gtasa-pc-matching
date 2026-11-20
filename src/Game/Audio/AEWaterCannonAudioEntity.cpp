@@ -28,15 +28,17 @@ void CAEWaterCannonAudioEntity::Initialise(CWaterCannon *pWaterCannon)
 
 void CAEWaterCannonAudioEntity::Terminate()
 {
-    for (Int16 i = 0; i < AE_WATER_CANNON_MAX; i++)
+    Int16 i;
+    for (i = 0; i < AE_WATER_CANNON_MAX; i++)
         UpdateGenericWaterCannonSound(false, i, -1, -1, 1.0f, -100.0f, m_vSplashPosition, 1.0f);
 }
 
 void CAEWaterCannonAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
 {
+    Int16 i;
     if (PlayTime == -1)
     {
-        for (Int16 i = 0; i < AE_WATER_CANNON_MAX; i++)
+        for (i = 0; i < AE_WATER_CANNON_MAX; i++)
         {
             if (m_WaterCannonSounds[i].SoundPtr == pSound)
                 m_WaterCannonSounds[i].SoundPtr = NULL;

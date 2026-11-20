@@ -1100,7 +1100,8 @@ CRideAnimData::~CRideAnimData()
 
 void CVehicle::Shutdown()
 {
-    for (int32 i = 0; i < 4; i++)
+    int32 i;
+    for (i = 0; i < 4; i++)
     {
         if (m_aSpecialColModel[i].GetCollisionData())
             m_aSpecialColModel[i].RemoveCollisionVolumes();

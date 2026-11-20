@@ -86,7 +86,8 @@ int CPedGeometryAnalyser::ComputePedHitSide(const CPed &ped, const CVector &vHit
 
     float fBestDot = -1.0f;
     int iDir;
-    for (int i = 0; i < 4; i++)
+    int i;
+    for (i = 0; i < 4; i++)
     {
         const float fDot = DotProduct(vPhysicalDir, vPedDirs[i]);
         if (fDot >= fBestDot)
