@@ -152,11 +152,11 @@ public:
     virtual ~CEventEditableResponse();  // vtable 0
     virtual CEvent *Clone() const  // vtable 4
     {
-        CEventEditableResponse *pClone = (CEventEditableResponse *)CloneEditable();
-        pClone->m_iTaskType = m_iTaskType;
-        pClone->m_iFacialTaskType = m_iFacialTaskType;
-        pClone->m_bWitnessedFirstHand = m_bWitnessedFirstHand;
-        return pClone;
+        CEventEditableResponse *p = (CEventEditableResponse *)CloneEditable();
+        p->m_iTaskType = m_iTaskType;
+        p->m_iFacialTaskType = m_iFacialTaskType;
+        p->m_bWitnessedFirstHand = m_bWitnessedFirstHand;
+        return p;
     }
     virtual bool HasEditableResponse() const { return true; }  // vtable 9
     virtual CEvent *CloneEditable() const = 0;  // vtable 16
@@ -773,7 +773,7 @@ public:
     virtual bool AffectsPed(CPed *pPed) const { return pPed->IsAlive(); }  // vtable 5
     virtual bool IsCriminalEvent() const  // vtable 7
     {
-        if (m_pInflictor->pDriver && m_pInflictor->pDriver->IsPlayer())
+        if (GetInflictor()->pDriver && m_pInflictor->pDriver->IsPlayer())
             return true;
         return false;
     }
@@ -782,7 +782,7 @@ public:
         if (IsCriminalEvent())
         {
             if (m_pKnockedDownPed->GetPedType() == PEDTYPE_COP)
-                FindPlayerWanted(-1)->RegisterCrime(CRIME_RUNOVER_COP, m_pInflictor->GetPosition(),
+                FindPlayerWanted(-1)->RegisterCrime(CRIME_RUNOVER_COP, GetInflictor()->GetPosition(),
                                                     (uint32)m_pInflictor->pDriver, false);
             else
                 FindPlayerWanted(-1)->RegisterCrime(CRIME_RUNOVER_PED, m_pInflictor->GetPosition(),

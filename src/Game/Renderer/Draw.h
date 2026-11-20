@@ -27,4 +27,6 @@ public:
     static float GetFOV() { return ms_fFOV; }
     static float CalculateAspectRatio();
     static float GetAspectRatio() { return ms_fAspectRatio; }
+    // libGTASA's DWARF declares this (Draw.h:57); no libGTASA unit defines it: the precompiled header's payment (carai)
+    static void InitialiseFog();
 };

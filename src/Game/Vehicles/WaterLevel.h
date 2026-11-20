@@ -248,6 +248,9 @@ public:
     static void RenderShipsOnHorizon();
     static void HandleBeachToysStuff();
     static CObject *CreateBeachToy(const CVector &pos, eBeachToy beachToy);
+    // libGTASA's DWARF declares this (WaterLevel.h:358, Android's text); no libGTASA unit defines it: Camera.cpp's
+    // payment under the precompiled header (carai)
+    static CObject *CreateSeaLifeForms(const CVector &, UInt16, int32);
     static bool GetGroundLevel(const CVector &pos, float *groundZ, ColData *pColData, float H);
     static bool GetGroundLevel_WS(const CVector &pos, float *groundZ, ColData *pColData, float H);
     static bool IsLocationOutOfWorldBounds_WS(const CVector &pos, int32 nBorderValue);

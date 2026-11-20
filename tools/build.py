@@ -34,11 +34,12 @@ slot for what the pass writes.
 things around has to work: the import tables come from import libraries instead of asm/imports, the header is the linker's own, and there's nothing
 to compare against.
 
-The game's cl 13 files are compiled with an empty precompiled header (pch_flags), as the original was built with one
-(#2746): that's what gives a file's .bss the original's order. --no-pch (or GTASA_PCH=0 for any tool that compiles
-through build.py) compiles them without it, for comparison only: that build doesn't match. GTASA_PCH_FILE=<header>
-makes the precompiled header that file's text instead of the empty one, for experiments only (2026-11-20, pchbss): its
-`#include "..."` lines are found from src/, and what they reach of src/ is in the cache keys (pch_digest).
+The game's cl 13 files are compiled with a precompiled header (pch_flags), as the original was built with one (#2746):
+that's what gives a file's .bss the original's order. Its text is src/Game/precompiled.h's, the headers the original's
+.bss says were in it, which come ahead of each file's own includes in its symbol numbers too. --no-pch (or GTASA_PCH=0 for any tool that compiles through build.py) compiles them without it,
+for comparison only: that build doesn't match. GTASA_PCH_FILE=<header> makes the precompiled header that file's text
+instead, for experiments only (2026-11-20, pchbss): its `#include "..."` lines are found from src/, and what they reach
+of src/ is in the cache keys (pch_digest).
 """
 import atexit
 import bisect
@@ -130,11 +131,12 @@ RENDERWARE_FLAGS = ["/G5", "/Ob2"]
 # (docs/symptoms/2026-11-12-2252-*)
 GAME_FLAGS = ["/J"]
 RENDERWARE = "RenderWare"
-# the game's files are compiled with an empty precompiled header (pch_flags) unless it's 0, as build.py --no-pch sets it
-# for the tools it runs too
+# the game's files are compiled with src/Game/precompiled.h's text as a precompiled header (pch_flags) unless it's 0,
+# as build.py --no-pch sets it for the tools it runs too
 PCH_VARIABLE = "GTASA_PCH"
 PCH_FOLDER = os.path.join(BUILD, "pch")
-PCH_HEADER = "// empty: the precompiled header of build.py (pch_flags)\n"
+with open(os.path.join(ROOT, "src", "Game", "precompiled.h")) as f:
+    PCH_HEADER = f.read()
 # GTASA_PCH_FILE, for experiments only: a header to precompile instead (docs/decompiling.md#a-real-precompiled-header)
 if os.environ.get("GTASA_PCH_FILE"):
     with open(os.environ["GTASA_PCH_FILE"]) as f:
@@ -648,16 +650,16 @@ def pch_digest():
 
 def pch_flags(toolchain, flags, source):
     """Unless GTASA_PCH is 0 (build.py --no-pch), what the game's cl 13 files are compiled with on top of flags to use
-    an empty precompiled header, as the original was built with one (#2746: it's what gives a file's .bss the original's
-    order): /FI and /Yu of an empty header, made by /Yc with the same flags (cl ignores an /Od that the header wasn't
+    the precompiled header, as the original was built with one (#2746: it's what gives a file's .bss the original's
+    order): /FI and /Yu of PCH_HEADER's text, made by /Yc with the same flags (cl ignores an /Od that the header wasn't
     made with), once per set of flags and language (a C file can't use C++'s), into build/pch. They're in the cache key
     (compile_key). Nothing for RenderWare's VC6 files."""
     if not pch_enabled() or toolchain != vc7.VC7:
         return []
     language = ".c" if source.endswith(".c") else ".cpp"
     key = hashlib.sha256(" ".join(flags + [language, pch_digest()]).encode()).hexdigest()[:16]
-    # the default empty header's name is kept; an experiment's (GTASA_PCH_FILE) is named by what it is
-    name = "empty.h" if not os.environ.get("GTASA_PCH_FILE") else f"pch-{pch_digest()[:16]}.h"
+    # the build's header is precompiled.h; an experiment's (GTASA_PCH_FILE) is named by what it is
+    name = "precompiled.h" if not os.environ.get("GTASA_PCH_FILE") else f"pch-{pch_digest()[:16]}.h"
     with _pch_lock:
         if key not in _pch and os.path.exists(os.path.join(PCH_FOLDER, key + ".pch")):
             # made by an earlier run or another process: it only depends on its key, and replacing it while another

@@ -3669,10 +3669,11 @@ through it precompile that file's text instead of the empty one; for experiments
     shopping.h and Streaming.h fifteen. No other function changes (`try-func.py --all` with Streaming.h and
     AnimManager.h).
 
-So the precompiled header stays empty until those are paid for once, for one header list: #2968 resolved, the
-stand-ins replaced, and every fragile function's unit re-paid with backed declarations for the list's shift. Then each
-#3382 file's definitions go in the reverse of the original's order, `data-rows.py bss` places them, and the bodies go
-back in their headers.
+So the precompiled header stayed empty until those were paid for once, for one header list: #2968 resolved, the
+stand-ins replaced, and every fragile function's unit re-paid with backed declarations for the list's shift. Since
+2026-11-20 (carai) it's that list, `src/Game/precompiled.h`, which build.py precompiles. Next, each #3382 file's
+definitions go in the reverse of the original's order, `data-rows.py bss` places them, and the bodies go back in their
+headers (ColStore.h's are back).
 
 ## Inline copies and function order
 
