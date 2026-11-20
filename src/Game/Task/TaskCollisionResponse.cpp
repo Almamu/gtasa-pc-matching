@@ -193,7 +193,10 @@ CTaskComplexEvasiveStep::~CTaskComplexEvasiveStep()
 
 float CTaskComplexEvasiveStep::ComputeTargetHeading() const
 {
-    return CGeneral::GetRadianAngleBetweenPoints(-m_vMoveDir.x, -m_vMoveDir.y, 0.0f, 0.0f);
+    float fTargetHeading =
+        CGeneral::GetRadianAngleBetweenPoints(
+            -m_vMoveDir.x, -m_vMoveDir.y, 0.0f, 0.0f);
+    return fTargetHeading;
 }
 
 CTask *CTaskComplexEvasiveStep::CreateSubTask(const int iSubTaskType) const
@@ -342,7 +345,9 @@ bool CTaskComplexEvasiveDiveAndGetUp::MakeAbortable(CPed *pPed, const int iPrior
 
 float CTaskComplexEvasiveDiveAndGetUp::ComputeTargetHeading() const
 {
-    return CGeneral::GetRadianAngleBetweenPoints(m_vDiveDir.x, m_vDiveDir.y, 0.0f, 0.0f);
+    float fTargetHeading =
+        CGeneral::GetRadianAngleBetweenPoints(m_vDiveDir.x, m_vDiveDir.y, 0.0f, 0.0f);
+    return fTargetHeading;
 }
 
 CTask *CTaskComplexEvasiveDiveAndGetUp::CreateNextSubTask(CPed *pPed)
@@ -523,9 +528,8 @@ CTask *CTaskComplexHitPedWithCar::CreateFirstSubTask(CPed *pPed)
 bool CTaskComplexHitPedWithCar::HitKillsPed(CPed *pPed) const
 {
     const float fMinDieDamageImpulse = pPed->IsPlayer() ? ms_fMinPlayerDieImpulse : ms_fMinDieImpulse;
-    if (m_fImpulseMagnitude > fMinDieDamageImpulse)
-        return true;
-    return false;
+    const bool bReturnValue = m_fImpulseMagnitude > fMinDieDamageImpulse;
+    return bReturnValue;
 }
 
 // PC's tests the minimum first, as an if-else chain with a return in each arm
@@ -1750,7 +1754,10 @@ CTaskComplexEvasiveCower::~CTaskComplexEvasiveCower()
 
 float CTaskComplexEvasiveCower::ComputeTargetHeading() const
 {
-    return CGeneral::GetRadianAngleBetweenPoints(-m_vMoveDir.x, -m_vMoveDir.y, 0.0f, 0.0f);
+    float fTargetHeading =
+        CGeneral::GetRadianAngleBetweenPoints(
+            -m_vMoveDir.x, -m_vMoveDir.y, 0.0f, 0.0f);
+    return fTargetHeading;
 }
 
 CTask *CTaskComplexEvasiveCower::CreateSubTask(const int iSubTaskType) const
