@@ -1,4 +1,7 @@
 #include "carctrl.h"
+// player.h right after carctrl.h for FindPlayerCoors's symbol number (GetAIHeliToAttackPlayer, #1328); Android's
+// include list is sorted by path, so its order isn't evidence
+#include "../Core/player.h"
 #include "carai.h"
 #include "cheat.h"
 #include "gamelogic.h"
@@ -30,7 +33,6 @@
 #include "../Core/Wanted.h"
 #include "../Event/Events.h"
 #include "../Core/World.h"
-#include "../Core/player.h"
 #include "../Maths/Maths.h"
 #include "../ModelInfo/AtomicModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
@@ -2931,13 +2933,13 @@ void CCarCtrl::GetAIPlaneToDoDogFightAgainstPlayer(CAutomobile *pVeh)
     GetAIPlaneToDoDogFight(pVeh);
 }
 
-// FAKEMATCH (#1328): three unused valued locals. Android's text, whose locals are the DWARF's (pHeli, FlightDirection
-// and Distance), spills the distance's first two position pointers to each other's stack slots; 3 or 7 more valued
-// locals give the original's (docs/symptoms/2026-11-09-1505-*). FindPercDependingOnDistToLink needs none since
-// GetPosition() is the original's if/return after the class.
+// Android's text, whose locals are the DWARF's (pHeli, FlightDirection and Distance), with no pad (fmpch, 2026-11-20,
+// #1328). The distance's two position pointers take the original's stack slots by FindPlayerCoors's symbol number
+// (docs/symptoms/2026-11-20-0833-*): with player.h right after carctrl.h it's 15011, where three unused valued locals
+// were needed with it after World.h (22030). FindPercDependingOnDistToLink needs none since GetPosition() is the
+// original's if/return after the class.
 void CCarCtrl::GetAIHeliToAttackPlayer(CAutomobile *pVeh)
 {
-    Int32 nUnused0 = 0, nUnused1 = 0, nUnused2 = 0;
     CHeli *pHeli = (CHeli *)pVeh;
 
     float FlightDirection = CGeneral::GetATanOfXY(FindPlayerCoors().x - pVeh->GetPosition().x,
