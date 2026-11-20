@@ -86,7 +86,8 @@ char *GxtCharOvrStr(char *Base, char *Tail, int place)
     char *base = Base;
     char *tail = Tail;
     char *ptr = base;
-    for (int count = 0; count < place; count++)
+    int count;
+    for (count = 0; count < place; count++)
         ptr++;
     while (*tail)
         *ptr++ = *tail++;

@@ -45,9 +45,11 @@ void CAnimBlendHierarchy::SetName(const char *pName)
 
 void CAnimBlendHierarchy::CalcTotalTime()
 {
+    int32 i, j;
+
     m_fTotalTime = 0.0f;
 
-    for (int32 i = 0; i < m_NumSequences; i++)
+    for (i = 0; i < m_NumSequences; i++)
     {
         CAnimBlendSequence *pSequence = &m_pSequences[i];
 
@@ -55,7 +57,7 @@ void CAnimBlendHierarchy::CalcTotalTime()
         if (fTime > m_fTotalTime)
             m_fTotalTime = fTime;
 
-        for (int32 j = pSequence->GetNumKeyFrames() - 1; j >= 1; j--)
+        for (j = pSequence->GetNumKeyFrames() - 1; j >= 1; j--)
             pSequence->GetKeyFrame(j).m_fDeltaTime =
                 pSequence->GetKeyFrame(j).m_fDeltaTime - pSequence->GetKeyFrame(j - 1).m_fDeltaTime;
     }
@@ -63,9 +65,11 @@ void CAnimBlendHierarchy::CalcTotalTime()
 
 void CAnimBlendHierarchy::CalcTotalTimeCompressed()
 {
+    int32 i, j;
+
     m_fTotalTime = 0.0f;
 
-    for (int32 i = 0; i < m_NumSequences; i++)
+    for (i = 0; i < m_NumSequences; i++)
     {
         CAnimBlendSequence *pSequence = &m_pSequences[i];
 
@@ -74,7 +78,7 @@ void CAnimBlendHierarchy::CalcTotalTimeCompressed()
         if (fTime > m_fTotalTime)
             m_fTotalTime = fTime;
 
-        for (int32 j = pSequence->GetNumKeyFrames() - 1; j >= 1; j--)
+        for (j = pSequence->GetNumKeyFrames() - 1; j >= 1; j--)
             pSequence->GetCompressedKeyFrame(j).m_fDeltaTime =
                 pSequence->GetCompressedKeyFrame(j).m_fDeltaTime - pSequence->GetCompressedKeyFrame(j - 1).m_fDeltaTime;
     }
@@ -88,9 +92,8 @@ void CAnimBlendHierarchy::RemoveQuaternionFlips()
 
 uint8 *CAnimBlendHierarchy::AllocSequenceBlock(bool bCompressed)
 {
-    int32 i;
     int32 size = 0;
-    for (i = 0; i < m_NumSequences; i++)
+    for (int32 i = 0; i < m_NumSequences; i++)
         size += m_pSequences[i].GetDataSize(bCompressed);
 
     return (uint8 *)CMemoryMgr::Malloc(size, 0);
@@ -192,6 +195,7 @@ inline bool CAnimBlendSequence::KeyFramesInBlock()
 bool CAnimBlendHierarchy::MoveMemory()
 {
     bool bMoved = false;
+    int32 i;
 
     if (m_pSequences == NULL)
         return false;
@@ -206,7 +210,7 @@ bool CAnimBlendHierarchy::MoveMemory()
             uint8 *pNewBlock = (uint8 *)CMemoryMgr::MoveMemory(pBlock);
             if (pBlock != pNewBlock)
             {
-                for (int32 i = 0; i < GetNumSequences(); i++)
+                for (i = 0; i < GetNumSequences(); i++)
                     GetAnimSequence(i)->m_pKeyFrames += pNewBlock - pBlock;
                 bMoved = true;
             }
@@ -214,7 +218,7 @@ bool CAnimBlendHierarchy::MoveMemory()
     }
     else
     {
-        for (int32 i = 0; i < GetNumSequences(); i++)
+        for (i = 0; i < GetNumSequences(); i++)
         {
             if (GetAnimSequence(i)->MoveMemory())
                 bMoved = true;

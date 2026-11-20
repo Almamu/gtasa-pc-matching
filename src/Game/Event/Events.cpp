@@ -145,7 +145,8 @@ void CInformFriendsEventQueue::Init()
 bool CInformFriendsEventQueue::Add(CPed *pPedToInform, CEvent *pEvent)
 {
     int iEmptySlot = -1;
-    for (int i = 0; i < MAX_QUEUE_SIZE; i++)
+    int i;
+    for (i = 0; i < MAX_QUEUE_SIZE; i++)
     {
         if (ms_informFriendsEvents[i].m_pPedToInform == pPedToInform)
         {
@@ -166,7 +167,8 @@ bool CInformFriendsEventQueue::Add(CPed *pPedToInform, CEvent *pEvent)
 
 void CInformFriendsEventQueue::Flush()
 {
-    for (int i = 0; i < MAX_QUEUE_SIZE; i++)
+    int i;
+    for (i = 0; i < MAX_QUEUE_SIZE; i++)
         ms_informFriendsEvents[i].Flush();
 }
 
@@ -174,7 +176,8 @@ void CInformFriendsEventQueue::Flush()
 // two pointers and the -1 kept in ebx
 void CInformFriendsEventQueue::Process()
 {
-    for (int i = 0; i < MAX_QUEUE_SIZE; i++)
+    int i;
+    for (i = 0; i < MAX_QUEUE_SIZE; i++)
         ms_informFriendsEvents[i].Process();
 }
 
@@ -300,7 +303,8 @@ bool CInformGroupEventQueue::Add(CPed *pPedWhoInformed, CPedGroup *pPedGroup, CE
 
 void CInformGroupEventQueue::Flush()
 {
-    for (int i = 0; i < MAX_QUEUE_SIZE; i++)
+    int i;
+    for (i = 0; i < MAX_QUEUE_SIZE; i++)
         ms_informGroupEvents[i].Flush();
 }
 
@@ -506,7 +510,8 @@ bool CEventEditableResponse::InformVehicleOccupants(CPed *pPed) const
             pDriver->GetPedIntelligence()->AddEvent(*pCopy, false);
             delete pCopy;
         }
-        for (int i = 0; i < pVehicle->m_nMaxPassengers; i++)
+        int i;
+        for (i = 0; i < pVehicle->m_nMaxPassengers; i++)
         {
             CPed *pPassenger = pVehicle->pPassengers[i];
             if (pPassenger && pPassenger != pPed)
@@ -2303,7 +2308,8 @@ bool CEventAttractor::IsEffectActive(const CEntity *pEntity, const C2dEffect *pE
 {
     bool b = false;
     CBaseModelInfo *pBaseModel = CModelInfo::GetModelInfo(pEntity->GetModelIndex());
-    for (int k = 0; k < pBaseModel->GetNum2dEffects(); k++)
+    int k;
+    for (k = 0; k < pBaseModel->GetNum2dEffects(); k++)
     {
         C2dEffect *p = pBaseModel->Get2dEffect(k);
         if (pEffect->m_type == ET_PEDQUEUE && pEffect == p)

@@ -819,7 +819,7 @@ RpGeometry *CClothesBuilder::CopyGeometry(RpClump *pClump, const char *pName1, c
         mtBoneIndices[i] = (BoneIndices *)RpSkinGetVertexBoneIndices(pSkin);
         mtVertexWeights[i] = (RwMatrixWeights *)RpSkinGetVertexBoneWeights(pSkin);
     }
-    for (i = 0; i < RpGeometryGetNumVertices(morphTargets[0]); i++)
+    for (int32 i = 0; i < RpGeometryGetNumVertices(morphTargets[0]); i++)
     {
         mtVerts[0]++;
         mtVerts[1]++;

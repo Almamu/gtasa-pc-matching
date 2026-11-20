@@ -275,7 +275,9 @@ void CGlass::FindWindowSectorList(CPtrList &list, float *pClosestDist, CEntity *
 
 void CGlass::Update()
 {
-    for (Int32 C = 0; C < 45; C++)
+    Int32 C;
+
+    for (C = 0; C < 45; C++)
     {
         if (aGlassPanes[C].Active)
         {

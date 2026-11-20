@@ -171,6 +171,8 @@ public:
     };
     static CWaterLevel::waterFog ms_WaterFog;
     static void WaterLevelInitialise();
+    // libGTASA's DWARF declares this (WaterLevel.h:285); no libGTASA unit defines it: a payment (#3499)
+    static void FixBadVertexSeams();
     static void FixVertexOnToLine(CWaterVertex *pVertex, CWaterVertex *pLineVertex1, CWaterVertex *pLineVertex2,
                                   float *pTotalChange);
     static void FillQuadsAndTrianglesList();

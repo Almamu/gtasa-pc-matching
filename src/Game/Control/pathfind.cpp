@@ -30,11 +30,13 @@ Int32 NumTempExternalNodes;
 
 void CPathFind::Init()
 {
+    Int32 C;
+
     NumTempExternalNodes = 0;
     NumNodeSwitches = 0;
     bActiveRequestForRegions = false;
 
-    for (Int32 C = 0; C < NUM_PATH_MAP_AREAS + NUM_PATH_INTERIOR_AREAS; C++)
+    for (C = 0; C < NUM_PATH_MAP_AREAS + NUM_PATH_INTERIOR_AREAS; C++)
     {
         pNodes[C] = NULL;
         pLinks[C] = NULL;
@@ -45,7 +47,7 @@ void CPathFind::Init()
         pTNodes[C] = NULL;
     }
 
-    for (Int32 C = 0; C < NUM_PATH_INTERIOR_AREAS; C++)
+    for (C = 0; C < NUM_PATH_INTERIOR_AREAS; C++)
         InteriorID[C] = 0xffffffff;
 }
 
@@ -2426,8 +2428,9 @@ void CPathFind::ComputeRoute(const UInt8 GraphType, const CVector &StartCoors, c
     DoPathSearch(GraphType, StartCoors, StartNode, TargetCoors, pathNodes, &iPathSize, 8, NULL, 999999.9f, NULL,
                  999999.9f, false, EmptyNodeAddress, false, false);
 
+    int i;
     route.Clear();
-    for (int i = 0; i < iPathSize; i++)
+    for (i = 0; i < iPathSize; i++)
         route.Add(pathNodes[i]);
 }
 
@@ -2805,7 +2808,7 @@ void CPathFind::CompleteNewInterior(CNodeAddress *pNearestExteriorNode)
     NumCarPathLinks[NewInteriorSlot + NUM_PATH_MAP_AREAS] = 0;
     NumAdjNodesOnList[NewInteriorSlot + NUM_PATH_MAP_AREAS] = TotalAdjacentNodes;
 
-    for (C = 0; C < NumLinksToExteriorNodes; C++)
+    for (Int32 C = 0; C < NumLinksToExteriorNodes; C++)
     {
         CNodeAddress Temp;
         Temp.Set(NewInteriorSlot + NUM_PATH_MAP_AREAS, aInteriorNodeLinkedToExterior[C]);

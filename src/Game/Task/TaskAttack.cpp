@@ -5565,6 +5565,7 @@ CTask *CTaskComplexKillPedOnFoot::CreateNextSubTask(CPed *pPed)
         case CTaskTypes::TASK_COMPLEX_LEAVE_CAR:
         {
             CPlayerPed *pPlayerPed = NULL;
+            float fDistanceToTarget;
             if (m_pTargetPed->IsPlayer())
                 pPlayerPed = (CPlayerPed *)m_pTargetPed;
             if (pPed->m_nPedFlags.bInVehicle)
@@ -5572,7 +5573,7 @@ CTask *CTaskComplexKillPedOnFoot::CreateNextSubTask(CPed *pPed)
                 p = CreateSubTask(CTaskTypes::TASK_SIMPLE_CAR_DRIVE_TIMED, pPed);
                 break;
             }
-            float fDistanceToTarget = (m_pTargetPed->GetPosition() - pPed->GetPosition()).Magnitude();
+            fDistanceToTarget = (m_pTargetPed->GetPosition() - pPed->GetPosition()).Magnitude();
             if (m_pTargetPed &&
                 (CCullZones::NoPolice() || (m_pTargetPed->m_pGroundPhysical != NULL) &&
                                                m_pTargetPed->m_pGroundPhysical != pPed->m_pGroundPhysical &&

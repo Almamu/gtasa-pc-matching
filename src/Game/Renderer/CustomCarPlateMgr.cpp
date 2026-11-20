@@ -31,7 +31,8 @@ bool8 CCustomCarPlateMgr::Initialise()
     CTxdStore::SetCurrentTxd(particleTxdId);
 
     {
-        RwTexture *texture = RwTextureRead("platecharset", NULL);
+        RwTexture *texture;
+        texture = RwTextureRead("platecharset", NULL);
         RwTextureSetFilterMode(texture, rwFILTERNEAREST);
         RwTextureSetAddressing(texture, rwTEXTUREADDRESSCLAMP);
         pCharsetTex = texture;

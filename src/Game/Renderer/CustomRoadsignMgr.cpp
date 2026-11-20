@@ -23,7 +23,8 @@ bool8 CCustomRoadsignMgr::Initialise()
     CTxdStore::SetCurrentTxd(particleTxdId);
 
     {
-        RwTexture *texture = RwTextureRead("roadsignfont", NULL);
+        RwTexture *texture;
+        texture = RwTextureRead("roadsignfont", NULL);
         RwTextureSetFilterMode(texture, rwFILTERNEAREST);
         RwTextureSetAddressing(texture, rwTEXTUREADDRESSCLAMP);
         pCharsetTex = texture;

@@ -274,8 +274,9 @@ CPed *CPedAttractor::GetTailOfQueue() const
 
 bool CPedAttractorManager::RemoveEffect(const C2dEffect *pEffect, const std::vector<CPedAttractor *> &attractors) const
 {
+    int i;
     const int N = attractors.size();
-    for (int i = 0; i < N; i++)
+    for (i = 0; i < N; i++)
     {
         CPedAttractor *p = attractors[i];
         if (p->GetEffect() == pEffect)
@@ -328,8 +329,9 @@ CPedAttractor *CPedAttractorManager::FindAssociatedAttractor(const C2dEffect *pE
 CPed *CPedAttractorManager::GetPedUsingEffect(const C2dEffect *pEffect, const CEntity *pEntity,
                                               const std::vector<CPedAttractor *> &attractors)
 {
+    int i;
     const int N = attractors.size();
-    for (int i = 0; i < N; i++)
+    for (i = 0; i < N; i++)
     {
         CPedAttractor *p = attractors[i];
         if (p->GetEffect() == pEffect && p->GetEntity() == pEntity)
@@ -342,8 +344,9 @@ const CPedAttractor *CPedAttractorManager::GetRelevantAttractor(const CPed *pPed
                                                                 const CEntity *pEntity,
                                                                 const std::vector<CPedAttractor *> &attractors) const
 {
+    int i;
     const int N = attractors.size();
-    for (int i = 0; i < N; i++)
+    for (i = 0; i < N; i++)
     {
         const CPedAttractor *p = attractors[i];
         if (p->GetEffect() == pEffect && p->GetEntity() == pEntity && p->IsRegisteredWithPed(pPed))

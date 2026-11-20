@@ -316,7 +316,9 @@ bool COccluder::ProcessLineSegment(Int32 Pnt1, Int32 Pnt2, CActiveOccluder *pAct
 
 bool CActiveOccluder::IsPointWithinOcclusionArea(float PointX, float PointY, float Radius)
 {
-    for (Int32 Line = 0; Line < LinesUsed; Line++)
+    Int32 Line;
+
+    for (Line = 0; Line < LinesUsed; Line++)
     {
         if (!IsPointInsideLine(Lines[Line].BaseX, Lines[Line].BaseY, Lines[Line].DeltaX, Lines[Line].DeltaY, PointX,
                                PointY, Radius))
@@ -694,8 +696,9 @@ void COcclusion::ProcessBeforeRendering()
 
         if (ListWalkThroughFA != -1)
         {
+            Int32 Tries;
             // 16 far-away occluders a frame, moved to the nearby list when they're near the camera
-            for (Int32 Tries = 0; Tries < 16; Tries++)
+            for (Tries = 0; Tries < 16; Tries++)
             {
                 if (ListWalkThroughFA == -1)
                     break;

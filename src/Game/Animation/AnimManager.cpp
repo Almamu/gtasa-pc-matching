@@ -104,8 +104,7 @@ int32 CAnimManager::GetAnimationBlockIndex(const char *pName)
 
 AssocGroupId CAnimManager::GetFirstAssocGroup(const char *pName)
 {
-    int32 i;
-    for (i = 0; i < ANIM_NUM_ASSOCGROUPS; i++)
+    for (int32 i = 0; i < ANIM_NUM_ASSOCGROUPS; i++)
     {
         if (stricmp(ms_aAnimAssocDefinitions[i].pBlockName, pName) == 0)
             return (AssocGroupId)i;

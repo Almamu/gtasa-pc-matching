@@ -27,7 +27,8 @@ void CEventGroup::Flush(const bool bKeepJoinGroupScriptCommands)
     CEvent *pJoinGroupEvent = NULL;
     if (bKeepJoinGroupScriptCommands)
     {
-        for (int i = 0; i < m_iNoOfEvents; i++)
+        int i;
+        for (i = 0; i < m_iNoOfEvents; i++)
         {
             CEvent *pEvent = m_events[i];
             if (pEvent->GetEventType() == CEventTypes::EVENT_SCRIPT_COMMAND)
@@ -42,7 +43,8 @@ void CEventGroup::Flush(const bool bKeepJoinGroupScriptCommands)
             }
         }
     }
-    for (int i = 0; i < m_iNoOfEvents; i++)
+    int i;
+    for (i = 0; i < m_iNoOfEvents; i++)
     {
         if (m_events[i])
         {

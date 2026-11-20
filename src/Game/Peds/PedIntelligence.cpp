@@ -600,7 +600,8 @@ void CDecisionSimple::MakeDecision(const int iTaskTypeToSeek, int16 &iTaskType, 
 
     if (iTaskTypeToSeek != -1)
     {
-        for (int i = 0; i < m_iSize; i++)
+        int i;
+        for (i = 0; i < m_iSize; i++)
         {
             if (iTaskTypeToSeek == m_tasks[i])
             {
@@ -964,9 +965,9 @@ bool CPedIntelligence::GetUsingParachute() const
     if (m_pPed->GetWeapon()->GetWeaponType() == WEAPONTYPE_PARACHUTE && !m_pPed->GetIsStanding() &&
         !m_pPed->m_nPhysicalFlags.bIsInWater)
     {
-        for (CAnimBlendAssociation *pAnim =
-                 RpAnimBlendClumpGetFirstAssociation((RpClump *)m_pPed->m_pRwObject, ABA_FLAG_ISPARTIAL);
-             pAnim; pAnim = RpAnimBlendGetNextAssociation(pAnim))
+        CAnimBlendAssociation *pAnim;
+        for (pAnim = RpAnimBlendClumpGetFirstAssociation((RpClump *)m_pPed->m_pRwObject, ABA_FLAG_ISPARTIAL); pAnim;
+             pAnim = RpAnimBlendGetNextAssociation(pAnim))
         {
             if (!strcasecmp(CAnimManager::GetAnimationBlock(pAnim->GetAnimHierarchy()->GetAnimBlock())->m_name,
                             "parachute"))
@@ -2930,7 +2931,8 @@ void CInterestingEvents::ScanForNearbyEntities()
     int y;
     for (y = iBottom; y <= iTop; y++)
     {
-        for (int x = iLeft; x <= iRight; x++)
+        int x;
+        for (x = iLeft; x <= iRight; x++)
         {
             CRepeatSector &sector = CWorld::GetRepeatSector(x, y);
 

@@ -1157,7 +1157,9 @@ void CVisibilityPlugins::RenderEntity(void *pObj, float dist)
 
 void CVisibilityPlugins::RenderOrderedList(CLinkList<AlphaObjectInfo> &list)
 {
-    for (CLink<AlphaObjectInfo> *pLink = list.GetLast()->GetPrevious(); pLink != list.GetFirst();
+    CLink<AlphaObjectInfo> *pLink;
+
+    for (pLink = list.GetLast()->GetPrevious(); pLink != list.GetFirst();
          pLink = pLink->GetPrevious())
         pLink->item.RenderFn(pLink->item.pObj, pLink->item.dist);
 }

@@ -617,7 +617,8 @@ CEntity *Interior_c::PlaceFurnitureOnWall(int32 interior, int32 subGroup, int32 
 
     if (pFurn)
     {
-        for (int32 count = 0; count < countLimit; count++)
+        int32 count;
+        for (count = 0; count < countLimit; count++)
         {
             CEntity *pEntity;
 

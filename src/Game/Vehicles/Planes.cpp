@@ -156,7 +156,8 @@ CPlane::CPlane(int nModelIndex, UInt8 CreatedBy)
     {
         Damage.SetDoorStatus(FRONT_LEFT_DOOR, DT_DOOR_INTACT);
         Door[FRONT_LEFT_DOOR].Init(-PI * 0.75f, 0.0f, 2, 1, 16);
-        RwObject *pRwObject = GetFirstObject(m_aCarNodes[CAR_WHEEL_LF]);
+        RwObject *pRwObject;
+        pRwObject = GetFirstObject(m_aCarNodes[CAR_WHEEL_LF]);
         pRwObject->flags = 0;
     }
     else if (nModelIndex == MODEL_NEVADA)

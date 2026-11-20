@@ -69,8 +69,9 @@ void Interior_c::FurnishLounge()
                                  NULL, NULL);
     }
 
-    CEntity *pChairEntity = PlaceFurnitureOnWall(IT_LOUNGE, LOUNGE_CHAIRS, m_style, 0.0f, 1, -1, -1, 0, &wallId,
-                                                 &startPos, NULL, NULL, NULL, NULL);
+    CEntity *pChairEntity;
+    pChairEntity = PlaceFurnitureOnWall(IT_LOUNGE, LOUNGE_CHAIRS, m_style, 0.0f, 1, -1, -1, 0, &wallId, &startPos, NULL,
+                                        NULL, NULL, NULL);
     if (pChairEntity)
         Lounge_AddChairInfo(wallId, startPos, pChairEntity);
 

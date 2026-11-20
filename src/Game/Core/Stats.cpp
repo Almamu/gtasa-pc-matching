@@ -1426,9 +1426,10 @@ void CStats::LoadStatUpdateConditions()
     int32 num = 0;
     uint32 c;
     char *pLine;
+    int32 fid;
 
     CFileMgr::SetDir("");
-    int32 fid = CFileMgr::OpenFile("DATA\\STATDISP.DAT", "rb");
+    fid = CFileMgr::OpenFile("DATA\\STATDISP.DAT", "rb");
 
     TotalNumStatMessages = 0;
     c = 0;
@@ -1465,9 +1466,10 @@ void CStats::LoadActionReactionStats()
     float value = 0.0f;
     int32 num = 0;
     char *pLine;
+    int32 fid;
 
     CFileMgr::SetDir("");
-    int32 fid = CFileMgr::OpenFile("DATA\\AR_STATS.DAT", "rb");
+    fid = CFileMgr::OpenFile("DATA\\AR_STATS.DAT", "rb");
 
     while ((pLine = CFileLoader::LoadLine(fid)) != NULL)
     {

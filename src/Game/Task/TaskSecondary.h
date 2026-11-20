@@ -309,6 +309,9 @@ protected:
     static void DeleteDuckAnimCB(CAnimBlendAssociation *pAnim, void *pData);
 private:
     void SetMoveAnim(CPed *pPed);
+public:
+    // libGTASA's DWARF declares this (TaskSecondary.h:586); no libGTASA unit defines it: a payment (#3499)
+    float GetMoveFwdDirection();
 };
 
 class CTaskSimpleDuckWhileShotsWhizzing : public CTaskSimpleDuck

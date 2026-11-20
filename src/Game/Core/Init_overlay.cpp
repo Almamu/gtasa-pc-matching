@@ -353,7 +353,8 @@ bool CGame::Init1(const char *pDatFile)
     CTxdStore::Create(gameTxdSlot);
     CTxdStore::AddRef(gameTxdSlot);
 
-    int32 txdSlot = CTxdStore::AddTxdSlot("particle");
+    int32 txdSlot;
+    txdSlot = CTxdStore::AddTxdSlot("particle");
     CTxdStore::LoadTxd(txdSlot, "MODELS\\PARTICLE.TXD");
     CTxdStore::AddRef(txdSlot);
 
@@ -718,7 +719,8 @@ static sFilename WeaponFilenames[] = {
 
 void CHud::Initialise()
 {
-    int32 hudTxdId = CTxdStore::AddTxdSlot("hud");
+    int32 hudTxdId;
+    hudTxdId = CTxdStore::AddTxdSlot("hud");
     CTxdStore::LoadTxd(hudTxdId, "MODELS\\HUD.TXD");
     CTxdStore::AddRef(hudTxdId);
     CTxdStore::PushCurrentTxd();

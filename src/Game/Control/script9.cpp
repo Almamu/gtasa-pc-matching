@@ -632,10 +632,11 @@ Bool8 CTheScripts::IsEntityWithinSearchLight(int32 ScriptSearchLightIndex, CEnti
 Bool8 CTheScripts::IsEntityWithinAnySearchLight(CEntity *pEntityToCheck, Int32 *pSearchLightIndex)
 {
     Int32 ArrayIndex;
+    CVector EntityPos;
 
     *pSearchLightIndex = -1;
 
-    CVector EntityPos = pEntityToCheck->GetPosition();
+    EntityPos = pEntityToCheck->GetPosition();
 
     for (ArrayIndex = 0; ArrayIndex < 8; ArrayIndex++)
     {

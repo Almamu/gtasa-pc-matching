@@ -233,11 +233,13 @@ bool CPedIK::PointGunInDirection(float yaw, float pitch, bool bRollPitch, float 
     int32 nTestBone = 2;
     RwMatrix *pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy2)[nTestBone];
 
+    float fHipYaw;
+
     // Android passes -pMatrix->at.y and -pMatrix->at.x to ATan2 directly. cl evaluates an inline's arguments right to
     // left (x first, as a constructor's, PR #2090), but the original computes y first: they had statements of their own
     float fHipY = -pMatrix->at.y;
     float fHipX = -pMatrix->at.x;
-    float fHipYaw = CMaths::ATan2(fHipY, fHipX);
+    fHipYaw = CMaths::ATan2(fHipY, fHipX);
     fHipYaw = fHipYaw - m_pPed->GetCurrentHeading();
     fHipYaw = CGeneral::LimitRadianAngle(fHipYaw);
     fHipYaw = -fHipYaw;

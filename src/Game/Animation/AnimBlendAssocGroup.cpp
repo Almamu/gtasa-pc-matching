@@ -166,15 +166,13 @@ void CAnimBlendAssocGroup::CreateAssociations(const char *pAnimBlockName, const 
 
 void CAnimBlendAssocGroup::CreateAssociations(const char *pAnimBlockName, RpClump *pClump)
 {
-    int32 i;
-
     DestroyAssociations();
 
     m_pAnimBlock = CAnimManager::GetAnimationBlock(pAnimBlockName);
     m_aAssociationArray = new CAnimBlendStaticAssociation[m_pAnimBlock->m_numAnims];
     m_numAssociations = 0;
 
-    for (i = 0; i < m_pAnimBlock->m_numAnims; i++)
+    for (int32 i = 0; i < m_pAnimBlock->m_numAnims; i++)
     {
         m_aAssociationArray[i].Init(pClump, CAnimManager::GetAnimation(i + m_pAnimBlock->m_animIndex));
         m_aAssociationArray[i].SetAnimId(i + m_idOffset);

@@ -5469,7 +5469,8 @@ CPed *CVehicle::SetupPassenger(int32 seat_num, Int32 CarRating, bool bMustBeMale
             }
             else
             {
-                for (int k = 0; k < seat_num; k++)
+                int k;
+                for (k = 0; k < seat_num; k++)
                 {
                     CPed *pk = pPassengers[k];
                     if (pk && pNewPassenger && pk != pNewPassenger && pk->GetModelIndex() == iModelIndex)

@@ -875,9 +875,11 @@ void CGameLogic::StorePedsWeapons(CPed *pPed)
 // and junk after the ret
 void CGameLogic::RestorePedsWeapons(CPed *pPed)
 {
+    Int32 Slot;
+
     pPed->ClearWeapons();
 
-    for (Int32 Slot = 0; Slot < 13; Slot++)
+    for (Slot = 0; Slot < 13; Slot++)
     {
         int32 id = CWeaponInfo::GetWeaponInfo(SavedWeaponSlots[Slot].m_eWeaponType, WEAPONSKILL_STD)->GetModelId();
         int32 id2 = CWeaponInfo::GetWeaponInfo(SavedWeaponSlots[Slot].m_eWeaponType, WEAPONSKILL_STD)->GetModelId2();

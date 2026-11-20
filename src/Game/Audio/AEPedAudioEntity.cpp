@@ -21,15 +21,6 @@
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/Weapon.h"
 
-// CAESoundManager::AreSoundsPlayingInBankSlot's results, as Android's AESoundManager.h has them (AESoundManager.cpp says
-// why each unit keeps a copy)
-enum
-{
-    AE_SOUND_NOT_PLAYING,
-    AE_SOUND_VIRTUALLY_PLAYING,
-    AE_SOUND_PHYSICALLY_PLAYING,
-};
-
 // Not const: the DWARF types these file-scope tuning values as plain float (with `_ZL` linkage names), and here they're
 // loads from .data. PC's values aren't all Android's: the decrements are positive and subtracted, and the thrust's
 // frequencies are the other way round (1.0 at its minimum, 0.93 at its maximum), with the same range. PC also works out a

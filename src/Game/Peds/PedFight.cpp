@@ -60,7 +60,8 @@ RwFrame *RecurseFrameChildrenVisibilityCB(RwFrame *pFrame, void *pData)
 
 RwObject *CloneAtomicToFrameCB(RwObject *pObject, void *pData)
 {
-    RpAtomic *pCurrentAtomic = RpAtomicClone((RpAtomic *)pObject);
+    RpAtomic *pCurrentAtomic;
+    pCurrentAtomic = RpAtomicClone((RpAtomic *)pObject);
     RpAtomicSetFrame(pCurrentAtomic, (RwFrame *)pData);
     RpClumpAddAtomic(pNastyClump, pCurrentAtomic);
     CVisibilityPlugins::SetAtomicRenderCallback(pCurrentAtomic, NULL);

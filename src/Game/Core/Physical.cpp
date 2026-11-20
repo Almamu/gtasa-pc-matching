@@ -3735,7 +3735,8 @@ bool CPhysical::ProcessCollisionSectorList_SimpleCar(CRepeatSector *pSectorList)
             break;
         }
 
-        for (CPtrNode *pNode = pList->GetHeadPtr(); pNode;)
+        CPtrNode *pNode;
+        for (pNode = pList->GetHeadPtr(); pNode;)
         {
             CEntity *pEntity = (CEntity *)pNode->GetPtr();
             pNode = pNode->GetNextPtr();
@@ -4185,7 +4186,8 @@ bool CPhysical::CheckCollision_SimpleCar()
     SetCollisionProcessed(false);
     CWorld::AdvanceCurrentScanCode();
 
-    for (CEntryInfoNode *pInfoNode = m_listEntryInfo.GetHeadPtr(); pInfoNode; pInfoNode = pInfoNode->GetNextPtr())
+    CEntryInfoNode *pInfoNode;
+    for (pInfoNode = m_listEntryInfo.GetHeadPtr(); pInfoNode; pInfoNode = pInfoNode->GetNextPtr())
     {
         if (ProcessCollisionSectorList_SimpleCar(pInfoNode->GetRepeatSectorPtr()))
             return true;
