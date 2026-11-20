@@ -298,8 +298,8 @@ void InteriorGroup_c::Setup()
 
 bool8 InteriorGroup_c::ArePathsLoaded()
 {
-    CVector bbMinLcl = CModelInfo::GetModelInfo(m_pEntity->GetModelIndex())->GetColModel().GetBoundBoxMin();
-    CVector bbMaxLcl = CModelInfo::GetModelInfo(m_pEntity->GetModelIndex())->GetColModel().GetBoundBoxMax();
+    CVector bbMinLcl = CModelInfo::GetBoundingBox(m_pEntity->GetModelIndex()).GetBoundBoxMin();
+    CVector bbMaxLcl = CModelInfo::GetBoundingBox(m_pEntity->GetModelIndex()).GetBoundBoxMax();
 
     CVector corners[8];
     corners[0].x = corners[1].x = corners[4].x = corners[5].x = bbMinLcl.x;

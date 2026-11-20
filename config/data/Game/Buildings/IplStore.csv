@@ -30,3 +30,4 @@ address,source,symbol,size,fill
 858a4c,src/Game/Buildings/IplStore.cpp,__real@43af0000,4,00
 88e24c,src/Game/Buildings/IplStore.cpp,?Initialise@CIplStore@@SAXXZ,44,00
 8a4020,src/Game/Buildings/IplStore.cpp,_$S2,24,00
+8e3ef8,src/Game/Buildings/IplStore.cpp,_entityAreaCode,232,00

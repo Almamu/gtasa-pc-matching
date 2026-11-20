@@ -2817,7 +2817,7 @@ uint32 CTaskSimpleGunControl::DEFAULT_GUN_ATTACK_PERIOD = 2000;
 
 CTaskSimpleGunControl::CTaskSimpleGunControl(CEntity *pTargetEntity, const CVector *pTargetPos,
                                              const CVector *pMoveTarget, int8 nFiringTask, int16 nBurstLength,
-                                             int32 nDuration)
+                                             int32 nMaxDuration)
     : CTaskSimple(),
       m_pTargetEntity(NULL),
       m_vecTargetPos(0.0f, 0.0f, 0.0f),
@@ -2835,7 +2835,7 @@ CTaskSimpleGunControl::CTaskSimpleGunControl(CEntity *pTargetEntity, const CVect
     m_nBurstLength = nBurstLength;
     m_fAttackFreq = 1.0f;
     m_nNextAttackTime = 0;
-    m_nDuration = nDuration;
+    m_nDuration = nMaxDuration;
     m_bFirstTime = true;
     m_bBlockedLOS = false;
 }
@@ -4176,7 +4176,7 @@ float CTaskSimpleGangDriveBy::ANIM_LOOP_END = 0.4333f;
 float CTaskSimpleGangDriveBy::ANIM_LOOP_FIRE = 0.3f;
 
 CTaskSimpleGangDriveBy::CTaskSimpleGangDriveBy(CEntity *pTargetEntity, const CVector *pVecTarget, float fAbortRange,
-                                               int8 nFrequencyPercentage, int8 nDrivebyStyle, bool bSeatRHS)
+                                               int8 FrequencyPercentage, int8 nDrivebyStyle, bool bSeatRHS)
     : CTaskSimple(),
       m_bIsFinished(false),
       m_bAnimsReferenced(false),
@@ -4186,7 +4186,7 @@ CTaskSimpleGangDriveBy::CTaskSimpleGangDriveBy(CEntity *pTargetEntity, const CVe
       m_bReachedAbortRange(false),
       m_bFromScriptCommand(false),
       m_fAbortRange(fAbortRange),
-      m_nFrequencyPercentage(nFrequencyPercentage),
+      m_nFrequencyPercentage(FrequencyPercentage),
       m_nDrivebyStyle(nDrivebyStyle),
       m_pTargetEntity(pTargetEntity),
       m_vecCoords(0.0f, 0.0f, 0.0f)
@@ -4474,10 +4474,10 @@ CTask *CTaskComplexKillAllThreats::ControlSubTask(CPed *pPed)
     return m_pSubTask;
 }
 
-CTaskComplexKillPedGroupOnFoot::CTaskComplexKillPedGroupOnFoot(const int iGroupID, CPed *pCurrentPed)
+CTaskComplexKillPedGroupOnFoot::CTaskComplexKillPedGroupOnFoot(const int iGroupID, CPed *pStartPed)
     : CTaskComplex(),
       m_iGroupID(iGroupID),
-      m_pCurrentPed(pCurrentPed)
+      m_pCurrentPed(pStartPed)
 {
     if (m_pCurrentPed)
         REGISTER_REFERENCE(m_pCurrentPed, (CEntity **)&m_pCurrentPed);
@@ -4565,10 +4565,10 @@ CPed *CTaskComplexKillPedGroupOnFoot::ComputeNearestLivingGroupPed(const CPed &p
     return (CPed *)pLeaderTargetEntity;
 }
 
-CTaskSimpleStealthKill::CTaskSimpleStealthKill(bool bAttacker, CPed *pOtherPed, AssocGroupId nAnimGroup)
+CTaskSimpleStealthKill::CTaskSimpleStealthKill(bool bAttacker, CPed *pPed, AssocGroupId nAnimGroup)
     : CTaskSimple(),
       m_bAttacker(bAttacker),
-      m_pOtherPed(pOtherPed),
+      m_pOtherPed(pPed),
       m_nAnimGroup(nAnimGroup),
       m_bIsFinished(false),
       m_bAnimAdded(false),
@@ -6741,7 +6741,12 @@ void CTaskSimpleGangDriveBy::LookForTarget(CPed *pPed)
     switch (m_nDrivebyStyle)
     {
     // FAKEMATCH (#2686): FIXED_RHS written ahead of FIXED_LHS, and leaving by a goto to AI_SIDE's break, so its jump
-    // is first in the switch end's list and its copy is kept
+    // is first in the switch end's list and its copy is kept. Why Android's plain breaks don't do it: when every case
+    // leaves by `break`, cl keeps the LATEST identical `= 3` tail (AI_SIDE's); only a `return` somewhere in the switch
+    // makes it keep the EARLIEST `break` copy, FIXED_RHS's in Android's order
+    // (docs/symptoms/2026-11-20-1028-any-return-inside-a-switch-makes-the-earliest-identical-break-tail-the-kept-copy.md).
+    // Neither Android's text nor libGTASA's rows (8249-8321) have a return here, and the function goes on past the
+    // switch, so no backed form gives the original's copy
     case DRIVEBY_FIXED_RHS:
         nChosenFireDirection = 3;
         goto rhs_join;

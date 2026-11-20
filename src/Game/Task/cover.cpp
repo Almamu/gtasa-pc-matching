@@ -169,24 +169,27 @@ void CCover::Update()
                 for (Int32 X = nLeft; X <= nRight; X++)
                 {
                     CSector &Sector = CWorld::GetSector(X, Y);
-                    for (CPtrNodeSingleLink *pBNode = Sector.GetOverlapBuildingPtrList().GetHeadPtr(); pBNode;
-                         pBNode = (CPtrNodeSingleLink *)pBNode->GetNextPtr())
+                    CPtrList &List = Sector.GetOverlapBuildingPtrList();
+                    CPtrNode *pNode = List.GetHeadPtr();
+
+                    while (pNode)
                     {
-                        CBuilding *pBuilding = (CBuilding *)pBNode->GetPtr();
-                        if (pBuilding->GetScanCode() != CWorld::GetCurrentScanCode())
+                        CEntity *pEntity = (CEntity *)pNode->GetPtr();
+                        if (pEntity->GetScanCode() != CWorld::GetCurrentScanCode())
                         {
-                            pBuilding->SetScanCode(CWorld::GetCurrentScanCode());
-                            if (ShouldThisBuildingHaveItsCoverPointsCreated(pBuilding))
+                            pEntity->SetScanCode(CWorld::GetCurrentScanCode());
+                            if (ShouldThisBuildingHaveItsCoverPointsCreated((CBuilding *)pEntity))
                             {
-                                if (!m_ListOfProcessedBuildings.IsMemberOfList(pBuilding))
+                                if (!m_ListOfProcessedBuildings.IsMemberOfList(pEntity))
                                 {
-                                    FindCoverPointsForThisBuilding(pBuilding);
-                                    CPtrNodeDoubleLink *pNewNode = new CPtrNodeDoubleLink(pBuilding);
+                                    FindCoverPointsForThisBuilding((CBuilding *)pEntity);
+                                    CPtrNodeDoubleLink *pNewNode = new CPtrNodeDoubleLink(pEntity);
                                     pNewNode->Add(m_ListOfProcessedBuildings);
                                     return;
                                 }
                             }
                         }
+                        pNode = pNode->GetNextPtr();
                     }
                 }
             }

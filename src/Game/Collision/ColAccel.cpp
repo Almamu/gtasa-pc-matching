@@ -8,19 +8,23 @@
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (850140-8501e0, #383)
 #include "../Vehicles/handlingMgr.h"
 
-CColAccel::CacheState CColAccel::m_iCacheState;
+// Android's definitions in Android's order. The original's .bss (bc4090-bc40bc) is the plain ones reversed,
+// m_colBounds to m_iCachingColSize, then m_iCacheState to m_iNumColBounds in definition order. Their `= 0`s stand
+// for that: under /Yu, a zero-initialised global comes after the plain ones (docs/symptoms/2026-11-20-1342-*).
+// Android's have no initialisers (K, #3296).
+CColAccel::CacheState CColAccel::m_iCacheState = STATE_NONE;
 char *CColAccel::mp_cCacheName = "MODELS\\CINFO.BIN";
-CColAccelItem *CColAccel::mp_caccColItems;
-int32 CColAccel::m_iNumColItems;
+CColAccelItem *CColAccel::mp_caccColItems = NULL;
+int32 CColAccel::m_iNumColItems = 0;
 int32 CColAccel::m_iCachingColSize;
-CIplAccelItem *CColAccel::mp_caccIPLItems;
-int32 CColAccel::m_iNumIPLItems;
+CIplAccelItem *CColAccel::mp_caccIPLItems = NULL;
+int32 CColAccel::m_iNumIPLItems = 0;
 int32 CColAccel::m_iCachingIPLSize = 20000;
-int32 CColAccel::m_iNumSections;
+int32 CColAccel::m_iNumSections = 0;
 int32 *CColAccel::m_iSectionSize;
 IplDef *CColAccel::m_iplDefs;
 CColDefAccelItem *CColAccel::m_colBounds;
-int32 CColAccel::m_iNumColBounds;
+int32 CColAccel::m_iNumColBounds = 0;
 
 void CColAccel::startCache()
 {
@@ -29,12 +33,14 @@ void CColAccel::startCache()
     m_iSectionSize = new int32[MAX_IPL_SECTIONS];
     m_iplDefs = new IplDef[MAX_IPLDEFS];
     m_colBounds = new CColDefAccelItem[MAX_COL_DEFS];
-}
 
-// FAKEMATCH (#3017): an unused static, only so that cl emits CColAccelItem's implicit constructor (5b2ab0) without an
-// initialiser. Android's startCache constructs them with new[], but PC's has none of that, so the original's use is in
-// code PC compiled out.
-static CColAccelItem unusedColAccelItem;
+    // FAKEMATCH (#3017): a dead use, only so that cl emits CColAccelItem's implicit constructor (5b2ab0). It's
+    // Android's own `new CColAccelItem[...]` from the cache-file code PC's startCache doesn't have (libGTASA's DWARF
+    // inlines the constructor here, at line 63), but the `if (0)` is invented. Unlike an unused static, it puts no
+    // object in .bss, where the original has none.
+    if (0)
+        mp_caccColItems = new CColAccelItem[m_iCachingColSize];
+}
 
 bool CColAccel::isCacheLoading()
 {

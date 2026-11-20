@@ -146,15 +146,15 @@ public:
 
     void Construct(CPlayerPedData *pPlayerPedData)
     {
-        m_nWantedLevel = pPlayerPedData->m_pWanted->m_nWantedLevel;
-        m_WantedLevel = pPlayerPedData->m_pWanted->m_WantedLevel;
+        m_nWantedLevel = pPlayerPedData->m_Wanted->m_nWantedLevel;
+        m_WantedLevel = pPlayerPedData->m_Wanted->m_WantedLevel;
         m_Clothes = *pPlayerPedData->m_pClothes;
         m_nChosenWeapon = pPlayerPedData->m_nChosenWeapon;
     }
     void Extract(CPlayerPedData *pPlayerPedData)
     {
-        pPlayerPedData->m_pWanted->m_nWantedLevel = m_nWantedLevel;
-        pPlayerPedData->m_pWanted->m_WantedLevel = (eWantedLevel)m_WantedLevel;
+        pPlayerPedData->m_Wanted->m_nWantedLevel = m_nWantedLevel;
+        pPlayerPedData->m_Wanted->m_WantedLevel = (eWantedLevel)m_WantedLevel;
         *pPlayerPedData->m_pClothes = m_Clothes;
         pPlayerPedData->m_nChosenWeapon = m_nChosenWeapon;
     }

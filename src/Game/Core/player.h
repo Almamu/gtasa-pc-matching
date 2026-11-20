@@ -24,7 +24,7 @@ struct RwTexture;
 class CPlayerPedData
 {
 public:
-    CWanted *m_pWanted;  // 0x00
+    CWanted *m_Wanted;  // 0x00
     CPedClothesDesc *m_pClothes;  // 0x04
     CCopPed *m_ArrestingOfficer;  // 0x08
     CVector2D m_vecFightMovement;  // 0x0c
