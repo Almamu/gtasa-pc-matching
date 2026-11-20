@@ -22,6 +22,10 @@ cl 13 calls PC's out-of-line `CRGBA::CRGBA` (7170c0, color.cpp) and the function
 RwRGBA skidColor = {0, 0, 0, 255};
 ```
 
-Untried lead (a header change, so count-sensitive): if PC's color.h had the four-byte constructor inline and 7170c0
-is a COMDAT copy color.cpp emitted, all four could take the DWARF's form. decompiling.md's HeatHazeFX row has the
+p3c's lead, a constructor inline in PC's color.h with 7170c0 only a COMDAT copy, is ruled out (rgb,
+[#3489's comment](https://github.com/Almamu/gtasa-pc-matching/issues/3489#issuecomment-7028611298)): 7170c0 is a real
+out-of-line color.cpp function, called directly 257 times from 32 units and never address-taken, and an inline body
+would have made those calls in-place stores. libGTASA has it out of line too (color.cpp:8, no inlined copy), and its
+own four functions call it. On PC none of the four units calls it: PC stores the colour in place, so PC's own text
+differs from mobile's at these sites, most likely an `RwRGBA` as ours has it. decompiling.md's HeatHazeFX row has the
 `RwRGBA` match itself (#40); this file adds that the DWARF contradicts it at every site measured.
