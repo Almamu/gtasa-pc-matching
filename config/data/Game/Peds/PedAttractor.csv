@@ -1,4 +1,5 @@
 address,source,symbol,size,fill
+86c3dc,src/Game/Peds/PedAttractor.cpp,_MAX_HORIZ_MOUSE_ACCEL,348,00
 86c538,src/Game/Peds/PedAttractor.cpp,??_7CPedAttractor@@6B@,24,00
 86c550,src/Game/Peds/PedAttractor.cpp,??_7CPedAtmAttractor@@6B@,24,00
 86c568,src/Game/Peds/PedAttractor.cpp,??_7CPedSeatAttractor@@6B@,24,00

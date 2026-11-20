@@ -69,6 +69,10 @@ public:
     uint8 GetSurfaceTypeB() { return m_dataB.m_nSurfaceType; }
     uint8 GetLightingB() { return m_dataB.m_lighting; }
     uint8 GetPieceTypeA() { return m_dataA.m_nPieceType; }
+    // libGTASA's DWARF declares these two (ColPoint.h:89, 90), as Android's ColPoint.h does, and no unit of libGTASA
+    // defines them; they pay for the count-fragile units' header moves (#3499)
+    void SetLightingA(uint8);
+    uint8 GetLightingA();
     CColPoint &operator=(const CColPoint &p);
     ColData GetDataA() { return m_dataA; }
     ColData GetDataB() { return m_dataB; }

@@ -235,6 +235,12 @@ public:
     // out of line on PC, where Android's are inline: unreferenced copies between ~CPad and RightStickJustMoved
     static void SetMapPadOneToPadTwo(bool OnOrOff);
     static bool GetMapPadOneToPadTwo() { return m_bMapPadOneToPadTwo; }
+    // GetDebugCamPCOn and the fifteen other body-less declarations this change adds below (GetLeftArrowJustUp,
+    // GetRightArrowJustUp, RightShoulder1JustUp, ButtonCircleJustUp, ShockButtonL/RJustUp, ChatIndicatedJustUp/Down,
+    // PedWalkJustDown, GetRadioTrackSkip, RadioTrackSkipJustDown, VehicleMouseLookJustDown, GetButtonJustDown/Up,
+    // GetFirstXButtonMouseButtonOn) are in libGTASA's DWARF (Pad.h:276-277, 451, 516, 547-566, 588-599) and Android's
+    // Pad.h, and no unit of libGTASA defines them: they pay for the count-fragile units' header moves (#3499)
+    static bool GetDebugCamPCOn();
     static void SetDebugCamPC(bool OnOrOff);
     bool RightStickJustMoved();
     // declared out of line in Android, and unreferenced on PC. StartButtonJustDown to LeftShoulder1JustUp, and
@@ -267,8 +273,10 @@ public:
     bool ButtonTriangleJustUp();
     bool LeftShoulder1JustDown() { return NewState.LeftShoulder1 && !OldState.LeftShoulder1; }
     bool RightShoulder1JustDown() { return NewState.RightShoulder1 && !OldState.RightShoulder1; }
+    bool RightShoulder1JustUp();
     bool RightShoulder2JustDown() { return !!(NewState.RightShoulder2 && !OldState.RightShoulder2); }
     bool ShockButtonLJustDown() { return NewState.ShockButtonL && !OldState.ShockButtonL; }
+    bool ShockButtonLJustUp();
     void StartShake(Int16 Duration, UInt8 Frequency, UInt32 DelayAfterThisOne);
     // PC's take no arguments, where Android's take two to four
     Int16 GetCarGunLeftRight();
@@ -300,8 +308,14 @@ public:
     int16 GetPedWalkLeftRight();
     int16 GetPedWalkUpDown();
     bool GetPedWalk() { return NewState.m_bPedWalk ? true : false; }
+    bool PedWalkJustDown();
+    bool GetRadioTrackSkip();
+    bool RadioTrackSkipJustDown();
     // inline on PC (its copy is 509860, Camera.cpp's); libGTASA declares it here (Pad.h:565) with no body anywhere
     bool GetVehicleMouseLook() { return NewState.m_bVehicleMouseLook ? true : false; }
+    bool VehicleMouseLookJustDown();
+    UInt32 GetButtonJustDown();
+    UInt32 GetButtonJustUp();
     // PC's takes an argument (Android's takes none); what it does isn't known yet
     Int8 MeleeAttackJustDown(bool bAllAttacks = false);
     Int8 GetMeleeAttack(bool bAllAttacks = false);
@@ -335,6 +349,7 @@ public:
     bool WeaponJustDown(CPlayerPed *pPed);
     Int16 GetDisplayVitalStats(CPed *pPed);
     bool ButtonCircleJustDown() { return NewState.ButtonCircle && !OldState.ButtonCircle; }
+    bool ButtonCircleJustUp();
     bool IsDisabled() { return DisablePlayerControls != 0 ? true : false; }
     // Android's are inline: PC's are out of line (CPad__GetLastTouched and CPad__SetTouched, CTaskSimplePlayerOnFoot's
     // calls)
@@ -363,6 +378,9 @@ public:
     void DisableControlsScript() { DisablePlayerControls |= 0x20; }
     void EnableControlsScript() { DisablePlayerControls &= ~0x20; }
     bool ShockButtonRJustDown() { return NewState.ShockButtonR && !OldState.ShockButtonR; }
+    bool ShockButtonRJustUp();
+    bool ChatIndicatedJustUp();
+    bool ChatIndicatedJustDown();
     bool DPadUpJustDown() { return NewState.DPadUp && !OldState.DPadUp; }
     bool DPadDownJustDown() { return NewState.DPadDown && !OldState.DPadDown; }
     bool DPadLeftJustDown() { return NewState.DPadLeft && !OldState.DPadLeft; }
@@ -445,6 +463,7 @@ public:
     bool8 GetLeftMouseButtonOn() { return NewMouseControllerState.m_bLeftButton; }
     // replay.cpp's copies of these two (45af80, 45af90) sit before its functions, after GetLeftMouseButtonOn's (45af70)
     bool8 GetRightMouseButtonOn() { return NewMouseControllerState.m_bRightButton; }
+    bool8 GetFirstXButtonMouseButtonOn();
     // Android declares these with no body, and libGTASA has none: Frontend.cpp, their only user, defines them
     bool8 GetMsWheelForward();
     bool8 GetMsWheelBackward();
@@ -468,6 +487,8 @@ public:
     bool GetDownArrowJustDown() { return NewKeyState.kDOWN && !OldKeyState.kDOWN; }
     bool GetLeftArrowJustDown() { return NewKeyState.kLEFT && !OldKeyState.kLEFT; }
     bool GetRightArrowJustDown() { return NewKeyState.kRIGHT && !OldKeyState.kRIGHT; }
+    bool GetLeftArrowJustUp();
+    bool GetRightArrowJustUp();
     // Android declares this with no body, and libGTASA has none: Frontend_PC.cpp, its only user, defines it
     bool GetLeftArrow();
     bool DPadLeftDown() { return NewState.DPadLeft ? true : false; }

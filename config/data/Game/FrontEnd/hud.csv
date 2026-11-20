@@ -49,6 +49,7 @@ address,source,symbol,size,fill
 866cb0,src/Game/FrontEnd/hud.cpp,??_C@_06CKGCHCKB@SKIP_1?$AA@,8,00
 8a4c40,src/Game/FrontEnd/hud.cpp,_$S2,28,00
 8d0934,src/Game/FrontEnd/hud.cpp,?textBoxWidth@@3MA,8,00
+baa388,src/Game/FrontEnd/hud.cpp,?TimerFlashTimer@@3FA,3724,00
 bab214,src/Game/FrontEnd/hud.cpp,?AreWeInCutScene@?8??DrawSubtitles@CHud@@SAXXZ@4EA,4,00
 bab218,src/Game/FrontEnd/hud.cpp,?complete_y_position@?1??DrawSuccessFailedMessage@CHud@@SAXXZ@4MA,4,00
 bab21c,src/Game/FrontEnd/hud.cpp,?$S17@?1??DrawSuccessFailedMessage@CHud@@SAXXZ@4IA,4,00
