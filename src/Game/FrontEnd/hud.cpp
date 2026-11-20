@@ -69,7 +69,12 @@ extern "C" int32 gbCineyCamProcessedOnFrame;
 #define HUD_X(a) ((a) * (RsGlobal.screenWidth / 640.0f))
 #define HUD_Y(a) ((a) * (RsGlobal.screenHeight / 448.0f))
 
+// The file's .bss, defined last to first of the original's (baa388-bab213), as the precompiled header lays out the
+// last defined first
 CSprite2d CHud::Sprites[HUD_END];
+Int16 OddJob2On;
+bool8 CHud::bDrawingVitalStats;
+Int16 CHud::m_ItemToFlash;
 char *CHud::m_pZoneName;
 char *CHud::m_pLastZoneName;
 char *CHud::m_ZoneToPrint;
@@ -79,10 +84,22 @@ char LastBigMessage[7][128];
 Int32 CHud::m_ZoneNameTimer;
 Int32 CHud::m_ZoneFadeTimer;
 Int32 CHud::m_ZoneState;
+char CHud::m_HelpMessage[400];
+char CHud::m_LastHelpMessage[400];
+char CHud::m_HelpMessageToPrint[400];
+Int32 CHud::m_HelpMessageQuick;
+Int32 CHud::m_HelpMessageTimer;
+Int32 CHud::m_HelpMessageState;
+bool8 CHud__HelpMessageSound;
+UInt16 statid;
+UInt16 nStatMaxValue; // real name unknown: named from its use in CHud::SetHelpMessageStatUpdate (was unk_baa46c)
+float fStatValue; // real name unknown: named from its use in CHud::SetHelpMessageStatUpdate (was unk_baa468)
+bool8 CHud__HelpMessagePermanence;
+// PC only, with no names on Android: the labels' names, as are CHud__HelpMessageSound's and
+// CHud__HelpMessagePermanence's
+float CHud__HelpMessageDisplayTime;
 bool CHud::m_Wants_To_Draw_Hud;
 bool CHud::m_Wants_To_Draw_3dMarkers;
-bool8 CHud::bDrawingVitalStats;
-Int16 CHud::m_ItemToFlash;
 char *CHud::m_pVehicleName;
 char *CHud::m_pLastVehicleName;
 Int32 CHud::m_VehicleNameTimer;
@@ -111,33 +128,19 @@ bool8 CHud::bScriptDontDisplayRadar;
 bool8 CHud::bScriptForceDisplayWithCounters;
 bool8 CHud::bScriptDontDisplayVehicleName;
 bool8 CHud::bScriptDontDisplayAreaName;
-char CHud::m_HelpMessage[400];
-char CHud::m_LastHelpMessage[400];
-char CHud::m_HelpMessageToPrint[400];
-Int32 CHud::m_HelpMessageState;
-Int32 CHud::m_HelpMessageTimer;
-Int32 CHud::m_HelpMessageQuick;
 float BigMessageInUse[7];
 float BigMessageX[7];
 float BigMessageAlpha[7];
-Int16 OddJob2On;
 Int16 OddJob2Timer;
 float OddJob2XOffset;
 float OddJob2OffTimer;
-
-// PC only, with no names on Android: the labels' names
-float CHud__HelpMessageDisplayTime;
-bool8 CHud__HelpMessagePermanence;
-bool8 CHud__HelpMessageSound;
-UInt16 statid;
-UInt16 nStatMaxValue; // real name unknown: named from its use in CHud::SetHelpMessageStatUpdate (was unk_baa46c)
-float fStatValue; // real name unknown: named from its use in CHud::SetHelpMessageStatUpdate (was unk_baa468)
-float textBoxWidth = 200.0f;
-float textBoxYOffset = 150.0f;
-Int16 CounterFlashTimer[4];
 bool8 CounterOnLastFrame[4];
+Int16 CounterFlashTimer[4];
 bool8 TimerOnLastFrame;
 Int16 TimerFlashTimer;
+
+float textBoxWidth = 200.0f;
+float textBoxYOffset = 150.0f;
 
 void CHud::Shutdown()
 {

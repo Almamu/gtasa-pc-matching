@@ -1399,8 +1399,7 @@ void CEventDamage::ComputeDeathAnim(CPed *pPed, bool bAtGenerateEventStage)
             m_nAnimId = ANIM_STD_HIT_FLOOR;
         return;
     }
-    uint8 nHitDir = m_iPedHitDir;
-    if (nHitDir == 0 && pTaskFight && pTaskFight->GetHitFallFlagSet() &&
+    if (m_iPedHitDir == 0 && pTaskFight && pTaskFight->GetHitFallFlagSet() &&
         pTaskFight->GetCurrentCombo() >= MCOMBO_UNARMED_1 && pTaskFight->GetCurrentMove() <= MATTACK_3)
     {
         m_nAnimGroup = pTaskFight->GetAnimGroup();
@@ -1441,7 +1440,7 @@ void CEventDamage::ComputeDeathAnim(CPed *pPed, bool bAtGenerateEventStage)
             }
             else
             {
-                switch (nHitDir)
+                switch (m_iPedHitDir)
                 {
                 case 0:
                     m_nAnimId = ANIM_STD_HIGHIMPACT_FRONT;
@@ -1494,7 +1493,7 @@ void CEventDamage::ComputeDeathAnim(CPed *pPed, bool bAtGenerateEventStage)
             }
             else if (fKnockDownForce > 0.0f)
             {
-                switch (nHitDir)
+                switch (m_iPedHitDir)
                 {
                 case 0:
                     m_nAnimId = ANIM_STD_HIGHIMPACT_FRONT;
@@ -1525,7 +1524,7 @@ void CEventDamage::ComputeDeathAnim(CPed *pPed, bool bAtGenerateEventStage)
         case WEAPONTYPE_ROCKETLAUNCHER_HS:
         case WEAPONTYPE_REMOTE_SATCHEL_CHARGE:
         case WEAPONTYPE_EXPLOSION:
-            switch (nHitDir)
+            switch (m_iPedHitDir)
             {
             case 0:
                 m_nAnimId = ANIM_STD_HIGHIMPACT_FRONT;
@@ -1546,7 +1545,7 @@ void CEventDamage::ComputeDeathAnim(CPed *pPed, bool bAtGenerateEventStage)
             break;
         case WEAPONTYPE_RAMMEDBYCAR:
         case WEAPONTYPE_RUNOVERBYCAR:
-            switch (nHitDir)
+            switch (m_iPedHitDir)
             {
             case 2:
                 if (m_eHitZone == PED_SPHERE_UPPERARM_L)
