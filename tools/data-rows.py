@@ -88,12 +88,16 @@ def same_with_drafts(source, obj, index, name):
     return section_of(coff.Object(path), name) == section_of(obj, name) is not None
 
 
+# from here to the end of .bss the original's linker put the commons (data-map.py's COMMONS, dat5)
+COMMONS = 0xc9b0a8
+
+
 def row_symbol(entry, key, matching):
     """The name that finds a section in its object however the source is compiled, or None."""
     obj, index = entry["obj"], entry["index"]
     if entry["kind"] == "common":
-        # C's common has no section in its object: the linker gives it room where it likes
-        return None
+        # C's common has no section in its object: its row names the symbol, and the script gives it room there
+        return key[1]
     section = obj.sections[index]
     if entry["kind"] == "eh" and section["parent"] is not None:
         # a table's $T symbols are numbered through the file: it goes by its function, which has to be placed
@@ -302,6 +306,10 @@ def main():
                 break
         if not choice:
             why["no name finds it in every build"] += 1
+            continue
+        if choice[0]["kind"] == "common" and base < COMMONS:
+            # the original's file had it in its own .bss (an initialised global), where ours is a common
+            why["a common outside the linker's commons area"] += 1
             continue
         candidates[base] = {"key": key, "entry": choice[0], "symbol": choice[1], "size": size}
 

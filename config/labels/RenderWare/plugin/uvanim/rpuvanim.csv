@@ -102,3 +102,4 @@ __rpUVAnimCustomDataFreeListPreallocBlocks,__placed_d8ded48,4
 __rpUVAnimDictSchema,__placed_d8ded48,8
 __rpUVAnimLinearInterpolatorInfo,__placed_d8ded48,60
 __rpUVAnimParamInterpolatorInfo,__placed_d8ded48,108
+_RpUVAnimMaterialGlobals,__placed_dc9b8d0,0
