@@ -282,7 +282,7 @@ CTask *CTaskComplexFacial::ControlSubTask(CPed *pPed)
         }
         if (m_request != -1)
         {
-            bool createNewFacial = true;
+            bool8 createNewFacial = true;
             if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_FACIAL)
             {
                 if (((CTaskSimpleFacial *)m_pSubTask)->GetFacialType() == m_request)
@@ -291,7 +291,7 @@ CTask *CTaskComplexFacial::ControlSubTask(CPed *pPed)
                     createNewFacial = false;
                 }
             }
-            int requestId = m_request;
+            int32 requestId = m_request;
             m_request = -1;
             if (createNewFacial)
                 return new CTaskSimpleFacial(requestId, m_requestTime);

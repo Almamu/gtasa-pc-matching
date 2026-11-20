@@ -383,10 +383,10 @@ void CClothes::ConstructPedModel(uint32 modelId, CPedClothesDesc &clothesDesc, c
     if (pPedClump)
     {
         RequestMotionGroupAnims();
-        pBonesModelInfo->AddTexDictionaryRef();
-        pBonesModelInfo->DeleteRwObject();
-        pBonesModelInfo->SetClump(pPedClump);
-        pBonesModelInfo->RemoveTexDictionaryRef();
+        pPedModelInfo->AddTexDictionaryRef();
+        pPedModelInfo->DeleteRwObject();
+        pPedModelInfo->SetClump(pPedClump);
+        pPedModelInfo->RemoveTexDictionaryRef();
         CStreaming::LoadAllRequestedModels(true);
     }
 

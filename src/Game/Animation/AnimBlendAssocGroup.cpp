@@ -174,7 +174,8 @@ void CAnimBlendAssocGroup::CreateAssociations(const char *pAnimBlockName, RpClum
 
     for (int32 i = 0; i < m_pAnimBlock->m_numAnims; i++)
     {
-        m_aAssociationArray[i].Init(pClump, CAnimManager::GetAnimation(i + m_pAnimBlock->m_animIndex));
+        CAnimBlendHierarchy *pHierarchy = CAnimManager::GetAnimation(i + m_pAnimBlock->m_animIndex);
+        m_aAssociationArray[i].Init(pClump, pHierarchy);
         m_aAssociationArray[i].SetAnimId(i + m_idOffset);
         m_aAssociationArray[i].SetAnimGrp(m_grpId);
 

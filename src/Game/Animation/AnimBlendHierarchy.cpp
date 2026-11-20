@@ -49,17 +49,17 @@ void CAnimBlendHierarchy::CalcTotalTime()
 
     m_fTotalTime = 0.0f;
 
-    for (i = 0; i < m_NumSequences; i++)
+    for (j = 0; j < m_NumSequences; j++)
     {
-        CAnimBlendSequence *pAnimSeq = &m_pSequences[i];
+        CAnimBlendSequence *pAnimSeq = &m_pSequences[j];
 
         float time = pAnimSeq->GetKeyFrame(pAnimSeq->GetNumKeyFrames() - 1).m_fDeltaTime;
         if (time > m_fTotalTime)
             m_fTotalTime = time;
 
-        for (j = pAnimSeq->GetNumKeyFrames() - 1; j >= 1; j--)
-            pAnimSeq->GetKeyFrame(j).m_fDeltaTime =
-                pAnimSeq->GetKeyFrame(j).m_fDeltaTime - pAnimSeq->GetKeyFrame(j - 1).m_fDeltaTime;
+        for (i = pAnimSeq->GetNumKeyFrames() - 1; i >= 1; i--)
+            pAnimSeq->GetKeyFrame(i).m_fDeltaTime =
+                pAnimSeq->GetKeyFrame(i).m_fDeltaTime - pAnimSeq->GetKeyFrame(i - 1).m_fDeltaTime;
     }
 }
 
@@ -69,18 +69,18 @@ void CAnimBlendHierarchy::CalcTotalTimeCompressed()
 
     m_fTotalTime = 0.0f;
 
-    for (i = 0; i < m_NumSequences; i++)
+    for (j = 0; j < m_NumSequences; j++)
     {
-        CAnimBlendSequence *pAnimSeq = &m_pSequences[i];
+        CAnimBlendSequence *pAnimSeq = &m_pSequences[j];
 
         float time = DecompressKeyframeTimeFloat(
             pAnimSeq->GetCompressedKeyFrame(pAnimSeq->GetNumKeyFrames() - 1).m_fDeltaTime);
         if (time > m_fTotalTime)
             m_fTotalTime = time;
 
-        for (j = pAnimSeq->GetNumKeyFrames() - 1; j >= 1; j--)
-            pAnimSeq->GetCompressedKeyFrame(j).m_fDeltaTime =
-                pAnimSeq->GetCompressedKeyFrame(j).m_fDeltaTime - pAnimSeq->GetCompressedKeyFrame(j - 1).m_fDeltaTime;
+        for (i = pAnimSeq->GetNumKeyFrames() - 1; i >= 1; i--)
+            pAnimSeq->GetCompressedKeyFrame(i).m_fDeltaTime =
+                pAnimSeq->GetCompressedKeyFrame(i).m_fDeltaTime - pAnimSeq->GetCompressedKeyFrame(i - 1).m_fDeltaTime;
     }
 }
 
