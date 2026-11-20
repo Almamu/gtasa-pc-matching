@@ -1120,7 +1120,9 @@ void CHud::DrawCrossHairs()
 
     bool bOrig1stPersonMode = false;
     bool bExtraCrossHairMode = false;
-    // FAKEMATCH (#2197): Android declares the offsets in the sprite branch; up here (the initialisers are dead) they
+    // Accepted as the original's: ME, mobile edited the function here
+    // (maintainer, 2026-11-20, #3296; was FAKEMATCH #2197).
+    // Android declares the offsets in the sprite branch; up here (the initialisers are dead) they
     // are numbered ahead of the first two branches' locals, which is what orders the sums in the four sprite calls
     float fOffsetx = 0.0f, fOffsety = 0.0f;
 

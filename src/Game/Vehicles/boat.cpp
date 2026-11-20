@@ -983,7 +983,9 @@ void CBoat::PruneWakeTrail()
 
 bool CBoat::IsSectorAffectedByWake(CVector2D CentreCoords, float SemiSize, CBoat **apBoatList)
 {
-    // FAKEMATCH (#3324): libGTASA's DWARF declares nFoundBoats an int (line 1609); the original keeps it in bl, and an
+    // Accepted as the original's: RV, PC's own code excludes mobile's form
+    // (maintainer, 2026-11-20, #3296; was FAKEMATCH #3324).
+    // libGTASA's DWARF declares nFoundBoats an int (line 1609); the original keeps it in bl, and an
     // int is 11 bytes off
     UInt8 nFoundBoats = 0;
     CBoat *pBoat;
