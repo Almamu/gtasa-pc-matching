@@ -183,7 +183,9 @@ bool CVehicle::IsDriver(const CPed *pPed) const
 
 Bool8 CVehicle::IsUpsideDown() const
 {
-    CVector vCarUp = GetMatrix().GetUp();
+    CVector vCarUp;
+
+    vCarUp = GetMatrix().GetUp();
     if (vCarUp.z <= -0.9f)
         return true;
     return false;
@@ -191,7 +193,10 @@ Bool8 CVehicle::IsUpsideDown() const
 
 Bool8 CVehicle::IsOnItsSide() const
 {
-    CVector vCarRight = GetMatrix().GetRight();
+    CVector vCarUp;
+    CVector vCarRight;
+
+    vCarRight = GetMatrix().GetRight();
     if (vCarRight.z >= 0.8f || vCarRight.z <= -0.8f)
         return true;
     return false;

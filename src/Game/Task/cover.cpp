@@ -150,41 +150,41 @@ void CCover::Update()
             pNode = pNextNode;
         }
 
-        if (FindPlayerVehicle())
-            return;
-
-        float Left = FindPlayerCoors().x - 30.0f;
-        float Bottom = FindPlayerCoors().y - 30.0f;
-        float Right = FindPlayerCoors().x + 30.0f;
-        float Top = FindPlayerCoors().y + 30.0f;
-
-        Int32 nLeft = MAX((Int32)CMaths::Floor(Left / 50.0f + 60.0f), 0);
-        Int32 nBottom = MAX((Int32)CMaths::Floor(Bottom / 50.0f + 60.0f), 0);
-        Int32 nRight = MIN((Int32)CMaths::Floor(Right / 50.0f + 60.0f), 119);
-        Int32 nTop = MIN((Int32)CMaths::Floor(Top / 50.0f + 60.0f), 119);
-
-        CWorld::AdvanceCurrentScanCode();
-
-        for (Int32 Y = nBottom; Y <= nTop; Y++)
+        if (!FindPlayerVehicle())
         {
-            for (Int32 X = nLeft; X <= nRight; X++)
+            const float Left = FindPlayerCoors().x - 30.0f;
+            const float Bottom = FindPlayerCoors().y - 30.0f;
+            const float Right = FindPlayerCoors().x + 30.0f;
+            const float Top = FindPlayerCoors().y + 30.0f;
+
+            const Int32 nLeft = MAX((Int32)CMaths::Floor(Left / 50.0f + 60.0f), 0);
+            const Int32 nBottom = MAX((Int32)CMaths::Floor(Bottom / 50.0f + 60.0f), 0);
+            const Int32 nRight = MIN((Int32)CMaths::Floor(Right / 50.0f + 60.0f), 119);
+            const Int32 nTop = MIN((Int32)CMaths::Floor(Top / 50.0f + 60.0f), 119);
+
+            CWorld::AdvanceCurrentScanCode();
+
+            for (Int32 Y = nBottom; Y <= nTop; Y++)
             {
-                CSector &Sector = CWorld::GetSector(X, Y);
-                for (CPtrNodeSingleLink *pBNode = Sector.GetOverlapBuildingPtrList().GetHeadPtr(); pBNode;
-                     pBNode = (CPtrNodeSingleLink *)pBNode->GetNextPtr())
+                for (Int32 X = nLeft; X <= nRight; X++)
                 {
-                    CBuilding *pBuilding = (CBuilding *)pBNode->GetPtr();
-                    if (pBuilding->GetScanCode() != CWorld::GetCurrentScanCode())
+                    CSector &Sector = CWorld::GetSector(X, Y);
+                    for (CPtrNodeSingleLink *pBNode = Sector.GetOverlapBuildingPtrList().GetHeadPtr(); pBNode;
+                         pBNode = (CPtrNodeSingleLink *)pBNode->GetNextPtr())
                     {
-                        pBuilding->SetScanCode(CWorld::GetCurrentScanCode());
-                        if (ShouldThisBuildingHaveItsCoverPointsCreated(pBuilding))
+                        CBuilding *pBuilding = (CBuilding *)pBNode->GetPtr();
+                        if (pBuilding->GetScanCode() != CWorld::GetCurrentScanCode())
                         {
-                            if (!m_ListOfProcessedBuildings.IsMemberOfList(pBuilding))
+                            pBuilding->SetScanCode(CWorld::GetCurrentScanCode());
+                            if (ShouldThisBuildingHaveItsCoverPointsCreated(pBuilding))
                             {
-                                FindCoverPointsForThisBuilding(pBuilding);
-                                CPtrNodeDoubleLink *pNewNode = new CPtrNodeDoubleLink(pBuilding);
-                                pNewNode->Add(m_ListOfProcessedBuildings);
-                                return;
+                                if (!m_ListOfProcessedBuildings.IsMemberOfList(pBuilding))
+                                {
+                                    FindCoverPointsForThisBuilding(pBuilding);
+                                    CPtrNodeDoubleLink *pNewNode = new CPtrNodeDoubleLink(pBuilding);
+                                    pNewNode->Add(m_ListOfProcessedBuildings);
+                                    return;
+                                }
                             }
                         }
                     }
@@ -233,7 +233,9 @@ void CCover::AddCoverPoint(Int32 Type, CEntity *pEntity, CVector *pCoors, Int8 U
 
             if ((m_aPoints[C].m_Coors - Coors).Magnitude() < 2.0f)
             {
-                UInt8 Diff = m_aPoints[C].m_CoverDirection - CoverDir;
+                UInt8 Dir1 = m_aPoints[C].m_CoverDirection;
+                UInt8 Dir2 = CoverDir;
+                UInt8 Diff = Dir1 - Dir2;
                 if (Diff < 32 || Diff > 223)
                     return;
             }
@@ -510,17 +512,18 @@ bool CCover::FindCoordinatesCoverPoint(CCoverPoint *pCoverPoint, CPed *pPed, CVe
         {
         case COVTYPE_OBJECT:
         {
-            CEntity *pEntity = pCoverPoint->m_pEntity;
-            if (pEntity == NULL)
-                return false;
-
-            CColModel &ColModel = CModelInfo::GetModelInfo(pEntity->GetModelIndex())->GetColModel();
-            float Radius = MAX(ColModel.GetBoundBoxMax().x, ColModel.GetBoundBoxMax().y) + 0.4f;
-            CVector Diff = TargetCoors - pEntity->GetPosition();
-            Diff.z = 0.0f;
-            Diff.Normalise();
-            ResultCoors = pEntity->GetPosition() - Radius * Diff;
-            return true;
+            CObject *pObj = (CObject *)pCoverPoint->m_pEntity;
+            if (pObj)
+            {
+                float Radius = 0.4f + MAX(CModelInfo::GetColModel(pObj->GetModelIndex()).GetBoundBoxMax().x,
+                                          CModelInfo::GetColModel(pObj->GetModelIndex()).GetBoundBoxMax().y);
+                CVector Diff = TargetCoors - pObj->GetPosition();
+                Diff.z = 0.0f;
+                Diff.Normalise();
+                ResultCoors = pObj->GetPosition() - Radius * Diff;
+                return true;
+            }
+            return false;
         }
         case COVTYPE_VEHICLE:
         {

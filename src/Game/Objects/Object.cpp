@@ -473,18 +473,19 @@ void CObject::TryToFreeUpTempObjects(int32 num)
 
 void CObject::DeleteAllTempObjects()
 {
+    CObject *pObj;
     CObjectPool &pObjPool = CPools::GetObjectPool();
     int32 nPoolSize = pObjPool.GetSize();
 
     for (int32 i = 0; i < nPoolSize; i++)
     {
-        CObject *pObject = pObjPool.GetSlot(i);
-        if (pObject)
+        pObj = pObjPool.GetSlot(i);
+        if (pObj)
         {
-            if (pObject->ObjectCreatedBy == TEMP_OBJECT)
+            if (pObj->ObjectCreatedBy == TEMP_OBJECT)
             {
-                CWorld::Remove(pObject);
-                delete pObject;
+                CWorld::Remove(pObj);
+                delete pObj;
             }
         }
     }
@@ -492,18 +493,19 @@ void CObject::DeleteAllTempObjects()
 
 void CObject::DeleteAllMissionObjects()
 {
+    CObject *pObj;
     CObjectPool &pObjPool = CPools::GetObjectPool();
     int32 nPoolSize = pObjPool.GetSize();
 
     for (int32 i = 0; i < nPoolSize; i++)
     {
-        CObject *pObject = pObjPool.GetSlot(i);
-        if (pObject)
+        pObj = pObjPool.GetSlot(i);
+        if (pObj)
         {
-            if (pObject->ObjectCreatedBy == MISSION_OBJECT || pObject->ObjectCreatedBy == MISSION_BRAIN_OBJECT)
+            if (pObj->ObjectCreatedBy == MISSION_OBJECT || pObj->ObjectCreatedBy == MISSION_BRAIN_OBJECT)
             {
-                CWorld::Remove(pObject);
-                delete pObject;
+                CWorld::Remove(pObj);
+                delete pObj;
             }
         }
     }
@@ -511,23 +513,25 @@ void CObject::DeleteAllMissionObjects()
 
 void CObject::DeleteAllTempObjectsInArea(CVector Centre, float Radius)
 {
+    CObject *pObj;
     CObjectPool &pObjPool = CPools::GetObjectPool();
     int32 nPoolSize = pObjPool.GetSize();
+    float DistSqr;
 
     for (int32 i = 0; i < nPoolSize; i++)
     {
-        CObject *pObject = pObjPool.GetSlot(i);
-        if (pObject)
+        pObj = pObjPool.GetSlot(i);
+        if (pObj)
         {
-            if (pObject->ObjectCreatedBy == TEMP_OBJECT)
+            if (pObj->ObjectCreatedBy == TEMP_OBJECT)
             {
-                float DistSqr = (Centre.x - pObject->GetPosition().x) * (Centre.x - pObject->GetPosition().x) +
-                                (Centre.y - pObject->GetPosition().y) * (Centre.y - pObject->GetPosition().y) +
-                                (Centre.z - pObject->GetPosition().z) * (Centre.z - pObject->GetPosition().z);
+                DistSqr = (Centre.x - pObj->GetPosition().x) * (Centre.x - pObj->GetPosition().x) +
+                          (Centre.y - pObj->GetPosition().y) * (Centre.y - pObj->GetPosition().y) +
+                          (Centre.z - pObj->GetPosition().z) * (Centre.z - pObj->GetPosition().z);
                 if (DistSqr < Radius * Radius)
                 {
-                    CWorld::Remove(pObject);
-                    delete pObject;
+                    CWorld::Remove(pObj);
+                    delete pObj;
                 }
             }
         }
