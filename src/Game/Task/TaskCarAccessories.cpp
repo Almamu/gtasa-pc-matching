@@ -681,13 +681,13 @@ void CTaskSimpleCarOpenDoorFromOutside::StartAnim(const CPed *pPed)
 
 void CTaskSimpleCarOpenDoorFromOutside::FinishAnimCarOpenDoorFromOutsideCB(CAnimBlendAssociation *pAnim, void *pData)
 {
-    CTaskSimpleCarOpenDoorFromOutside *pTask = (CTaskSimpleCarOpenDoorFromOutside *)pData;
-    pTask->m_pAnim = NULL;
-    pTask->m_bIsFinished = true;
-    int animGroup;
-    int animID;
-    pTask->ComputeAnimID(animGroup, animID);
-    pTask->m_pTargetVehicle->ProcessOpenDoor(NULL, pTask->m_iTargetDoor, animGroup, animID, 1.0f);
+    CTaskSimpleCarOpenDoorFromOutside *p = (CTaskSimpleCarOpenDoorFromOutside *)pData;
+    p->m_pAnim = NULL;
+    p->m_bIsFinished = true;
+    int animGroupId;
+    int animId;
+    p->ComputeAnimID(animGroupId, animId);
+    p->m_pTargetVehicle->ProcessOpenDoor(NULL, p->m_iTargetDoor, animGroupId, animId, 1.0f);
 }
 
 CTaskSimpleCarOpenLockedDoorFromOutside::CTaskSimpleCarOpenLockedDoorFromOutside(CVehicle *pTargetVehicle,
@@ -755,9 +755,9 @@ void CTaskSimpleCarOpenLockedDoorFromOutside::StartAnim(const CPed *pPed)
 void CTaskSimpleCarOpenLockedDoorFromOutside::FinishAnimCarOpenLockedDoorFromOutsideCB(CAnimBlendAssociation *pAnim,
                                                                                        void *pData)
 {
-    CTaskSimpleCarOpenLockedDoorFromOutside *pTask = (CTaskSimpleCarOpenLockedDoorFromOutside *)pData;
-    pTask->m_pAnim = NULL;
-    pTask->m_bIsFinished = true;
+    CTaskSimpleCarOpenLockedDoorFromOutside *p = (CTaskSimpleCarOpenLockedDoorFromOutside *)pData;
+    p->m_pAnim = NULL;
+    p->m_bIsFinished = true;
 }
 
 CTaskSimplePickUpBike::CTaskSimplePickUpBike(CVehicle *pTargetVehicle, const int iTargetDoor,
@@ -843,9 +843,9 @@ void CTaskSimplePickUpBike::StartAnim(const CPed *pPed)
 
 void CTaskSimplePickUpBike::FinishAnimPickUpBikeCB(CAnimBlendAssociation *pAnim, void *pData)
 {
-    CTaskSimplePickUpBike *pTask = (CTaskSimplePickUpBike *)pData;
-    pTask->m_pAnim = NULL;
-    pTask->m_bIsFinished = true;
+    CTaskSimplePickUpBike *p = (CTaskSimplePickUpBike *)pData;
+    p->m_pAnim = NULL;
+    p->m_bIsFinished = true;
 }
 
 CTaskSimpleCarCloseDoorFromInside::CTaskSimpleCarCloseDoorFromInside(CVehicle *pTargetVehicle, const int iTargetDoor,
@@ -876,10 +876,10 @@ bool CTaskSimpleCarCloseDoorFromInside::MakeAbortable(CPed *pPed, const int iPri
             m_pAnim->SetBlendDelta(-1000.0f);
         if (m_pTargetVehicle)
         {
-            int animGroup;
+            int animGroupID;
             int animID;
-            ComputeAnimID(animGroup, animID);
-            m_pTargetVehicle->ProcessOpenDoor(pPed, m_iTargetDoor, animGroup, animID, 1.0f);
+            ComputeAnimID(animGroupID, animID);
+            m_pTargetVehicle->ProcessOpenDoor(pPed, m_iTargetDoor, animGroupID, animID, 1.0f);
         }
     }
     return false;
@@ -949,18 +949,18 @@ void CTaskSimpleCarCloseDoorFromInside::StartAnim(const CPed *pPed)
 
 void CTaskSimpleCarCloseDoorFromInside::FinishAnimCarCloseDoorFromInsideCB(CAnimBlendAssociation *pAnim, void *pData)
 {
-    CTaskSimpleCarCloseDoorFromInside *pTask = (CTaskSimpleCarCloseDoorFromInside *)pData;
-    pTask->m_bIsFinished = true;
-    if (pTask->m_pTargetVehicle)
+    CTaskSimpleCarCloseDoorFromInside *p = (CTaskSimpleCarCloseDoorFromInside *)pData;
+    p->m_bIsFinished = true;
+    if (p->m_pTargetVehicle)
     {
         int animGroup;
         int animID;
-        pTask->ComputeAnimID(animGroup, animID);
-        pTask->m_pTargetVehicle->ProcessOpenDoor(NULL, pTask->m_iTargetDoor, animGroup, animID, 1.0f);
+        p->ComputeAnimID(animGroup, animID);
+        p->m_pTargetVehicle->ProcessOpenDoor(NULL, p->m_iTargetDoor, animGroup, animID, 1.0f);
     }
-    if (pTask->m_pAnim)
-        pTask->m_pAnim->SetBlendDelta(-1000.0f);
-    pTask->m_pAnim = NULL;
+    if (p->m_pAnim)
+        p->m_pAnim->SetBlendDelta(-1000.0f);
+    p->m_pAnim = NULL;
 }
 
 CTaskSimpleCarCloseDoorFromOutside::CTaskSimpleCarCloseDoorFromOutside(CVehicle *pTargetVehicle, const int iTargetDoor,
@@ -991,10 +991,10 @@ bool CTaskSimpleCarCloseDoorFromOutside::MakeAbortable(CPed *pPed, const int iPr
             m_pAnim->SetBlendDelta(-1000.0f);
         if (m_pTargetVehicle)
         {
-            int animGroup;
-            int animID;
-            ComputeAnimID(animGroup, animID);
-            m_pTargetVehicle->ProcessOpenDoor(pPed, m_iTargetDoor, animGroup, animID, 1.0f);
+            int animGroupId;
+            int animId;
+            ComputeAnimID(animGroupId, animId);
+            m_pTargetVehicle->ProcessOpenDoor(pPed, m_iTargetDoor, animGroupId, animId, 1.0f);
         }
         return true;
     }
@@ -1107,9 +1107,9 @@ void CTaskSimpleCarCloseDoorFromOutside::ComputeAnimID(int &animGroupId, int &an
 
 void CTaskSimpleCarCloseDoorFromOutside::FinishAnimCarCloseDoorFromOutsideCB(CAnimBlendAssociation *pAnim, void *pData)
 {
-    CTaskSimpleCarCloseDoorFromOutside *pTask = (CTaskSimpleCarCloseDoorFromOutside *)pData;
-    pTask->m_pAnim = NULL;
-    pTask->m_bIsFinished = true;
+    CTaskSimpleCarCloseDoorFromOutside *p = (CTaskSimpleCarCloseDoorFromOutside *)pData;
+    p->m_pAnim = NULL;
+    p->m_bIsFinished = true;
 }
 
 CTaskSimpleCarGetIn::CTaskSimpleCarGetIn(CVehicle *pTargetVehicle, const int iTargetDoor,
@@ -1301,11 +1301,11 @@ void CTaskSimpleCarShuffle::StartAnim(const CPed *pPed)
 
 void CTaskSimpleCarShuffle::FinishAnimCarShuffleCB(CAnimBlendAssociation *pAnim, void *pData)
 {
-    CTaskSimpleCarShuffle *pTask = (CTaskSimpleCarShuffle *)pData;
-    if (pTask->m_pAnim)
-        pTask->m_pAnim->SetBlendDelta(-1000.0f);
-    pTask->m_pAnim = NULL;
-    pTask->m_bIsFinished = true;
+    CTaskSimpleCarShuffle *p = (CTaskSimpleCarShuffle *)pData;
+    if (p->m_pAnim)
+        p->m_pAnim->SetBlendDelta(-1000.0f);
+    p->m_pAnim = NULL;
+    p->m_bIsFinished = true;
 }
 
 CTaskSimpleCarWaitToSlowDown::CTaskSimpleCarWaitToSlowDown(CVehicle *pTargetVehicle, const int iSlowType)
@@ -1832,9 +1832,9 @@ void CTaskSimpleCarGetOut::ComputeAnimID(int &animGroupId, int &animId)
 
 void CTaskSimpleCarGetOut::FinishAnimCarGetOutCB(CAnimBlendAssociation *pAnim, void *pData)
 {
-    CTaskSimpleCarGetOut *pTask = (CTaskSimpleCarGetOut *)pData;
-    pTask->m_pAnim = NULL;
-    pTask->m_bIsFinished = true;
+    CTaskSimpleCarGetOut *p = (CTaskSimpleCarGetOut *)pData;
+    p->m_pAnim = NULL;
+    p->m_bIsFinished = true;
 }
 
 CTaskSimpleCarJumpOut::CTaskSimpleCarJumpOut(CVehicle *pTargetVehicle, const int iTargetDoor,
@@ -2014,9 +2014,9 @@ void CTaskSimpleCarJumpOut::StartAnim(const CPed *pPed)
 
 void CTaskSimpleCarJumpOut::FinishAnimCarJumpOutCB(CAnimBlendAssociation *pAnim, void *pData)
 {
-    CTaskSimpleCarJumpOut *pTask = (CTaskSimpleCarJumpOut *)pData;
-    pTask->m_pAnim = NULL;
-    pTask->m_bIsFinished = true;
+    CTaskSimpleCarJumpOut *p = (CTaskSimpleCarJumpOut *)pData;
+    p->m_pAnim = NULL;
+    p->m_bIsFinished = true;
 }
 
 CTaskSimpleCarForcePedOut::CTaskSimpleCarForcePedOut(CVehicle *pTargetVehicle, const int iTargetDoor)
@@ -2487,9 +2487,9 @@ void CTaskSimpleCarSlowBeDraggedOut::StartAnim(const CPed *pPed)
 
 void CTaskSimpleCarSlowBeDraggedOut::FinishAnimCarSlowBeDraggedOutCB(CAnimBlendAssociation *pAnim, void *pData)
 {
-    CTaskSimpleCarSlowBeDraggedOut *pTask = (CTaskSimpleCarSlowBeDraggedOut *)pData;
-    pTask->m_bIsFinished = true;
-    pTask->m_pAnim = NULL;
+    CTaskSimpleCarSlowBeDraggedOut *p = (CTaskSimpleCarSlowBeDraggedOut *)pData;
+    p->m_bIsFinished = true;
+    p->m_pAnim = NULL;
 }
 
 CTaskSimpleCarSetPedSlowDraggedOut::CTaskSimpleCarSetPedSlowDraggedOut(CVehicle *pTargetVehicle, const int iTargetDoor)
@@ -2940,13 +2940,13 @@ bool CTaskSimpleBikeJacked::SetPedPosition(CPed *pPed)
 
 void CTaskSimpleBikeJacked::FinishAnimBikeHitCB(CAnimBlendAssociation *pAnim, void *pData)
 {
-    CTaskSimpleBikeJacked *pTask = (CTaskSimpleBikeJacked *)pData;
-    pTask->m_pAnim = NULL;
-    pTask->m_bIsFinished = true;
-    if (pTask->m_iTargetDoor == CAR_DOOR_LF || pTask->m_iTargetDoor == CAR_DOOR_RF)
-        pTask->m_nFinishAnim = ANIM_STD_BIKE_FALLOFF;
+    CTaskSimpleBikeJacked *p = (CTaskSimpleBikeJacked *)pData;
+    p->m_pAnim = NULL;
+    p->m_bIsFinished = true;
+    if (p->m_iTargetDoor == CAR_DOOR_LF || p->m_iTargetDoor == CAR_DOOR_RF)
+        p->m_nFinishAnim = ANIM_STD_BIKE_FALLOFF;
     else
-        pTask->m_nFinishAnim = ANIM_STD_BIKE_FALLBACK;
+        p->m_nFinishAnim = ANIM_STD_BIKE_FALLBACK;
 }
 
 CTaskSimpleCarFallOut::CTaskSimpleCarFallOut(CVehicle *pTargetVehicle, const int iTargetDoor,

@@ -50,11 +50,11 @@ CTaskSimpleAnim::~CTaskSimpleAnim()
 
 bool CTaskSimpleAnim::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
 {
-    float fBlendDelta = -4.0f;
+    float fBlendOutDelta = -4.0f;
 
     if (iPriority == ABORT_PRIORITY_IMMEDIATE)
     {
-        fBlendDelta = -1000.0f;
+        fBlendOutDelta = -1000.0f;
         m_bHoldLastFrame = false;
     }
     else if (m_bDontInterrupt && pEvent && pEvent->GetEventType() != CEventTypes::EVENT_SCRIPT_COMMAND)
@@ -76,10 +76,10 @@ bool CTaskSimpleAnim::MakeAbortable(CPed *pPed, const int iPriority, const CEven
         if (!m_bHoldLastFrame)
         {
             if (m_pAnim->IsFlagSet(ABA_FLAG_ISPARTIAL))
-                m_pAnim->SetBlendDelta(fBlendDelta);
+                m_pAnim->SetBlendDelta(fBlendOutDelta);
             else
                 CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_IDLE,
-                                             -fBlendDelta);
+                                             -fBlendOutDelta);
         }
     }
 
@@ -99,10 +99,10 @@ bool CTaskSimpleAnim::MakeAbortable(CPed *pPed, const int iPriority, const CEven
 
 void CTaskSimpleAnim::FinishRunAnimCB(CAnimBlendAssociation *pAnim, void *pData)
 {
-    CTaskSimpleAnim *pTask = (CTaskSimpleAnim *)pData;
+    CTaskSimpleAnim *p = (CTaskSimpleAnim *)pData;
 
-    pTask->m_bIsFinished = true;
-    pTask->m_pAnim = NULL;
+    p->m_bIsFinished = true;
+    p->m_pAnim = NULL;
 }
 
 CTaskSimpleRunAnim::CTaskSimpleRunAnim(const AssocGroupId animGroup, const AnimationId animID, const float fBlendDelta,
@@ -248,22 +248,22 @@ void CTaskSimpleRunNamedAnim::StartAnim(CPed *pPed)
 
 void CTaskSimpleRunNamedAnim::FinishRunAnimMovePedCB(CAnimBlendAssociation *pAnim, void *pData)
 {
-    CTaskSimpleRunNamedAnim *pTask = (CTaskSimpleRunNamedAnim *)pData;
+    CTaskSimpleRunNamedAnim *p = (CTaskSimpleRunNamedAnim *)pData;
 
     CAnimBlendNode *pNode = pAnim->GetNode(0);
-    pNode->GetCurrentTranslation(pTask->m_offsetAtEnd, 0.0f);
-    pTask->m_bOffsetAvailable = true;
+    pNode->GetCurrentTranslation(p->m_offsetAtEnd, 0.0f);
+    p->m_bOffsetAvailable = true;
 
     pAnim->SetFlag(0x2000);
 
     if (pAnim->IsFlagSet(ABA_FLAG_ISFINISHAUTOREMOVE) || pAnim->GetCallbackType() == ABCB_DELETE)
     {
-        pTask->m_bIsFinished = true;
-        pTask->m_pAnim = NULL;
+        p->m_bIsFinished = true;
+        p->m_pAnim = NULL;
     }
     else
     {
-        pAnim->SetDeleteCallback(CTaskSimpleAnim::FinishRunAnimCB, pTask);
+        pAnim->SetDeleteCallback(CTaskSimpleAnim::FinishRunAnimCB, p);
     }
 }
 
@@ -636,10 +636,10 @@ CTask *CTaskComplexPlayHandSignalAnim::CreateSubTask(const int iSubTaskType)
         return new CTaskSimpleStandStill(0, true, false, 8.0f);
     case CTaskTypes::TASK_SIMPLE_HANDSIGNAL_ANIM:
     {
-        CTaskComplexSequence *pSequence = new CTaskComplexSequence();
-        pSequence->AddTask(new CTaskSimpleStandStill(CGeneral::GetRandomNumberInRange(0, 1500), false, false, 8.0f));
-        pSequence->AddTask(new CTaskSimplePlayHandSignalAnim(m_animId, m_fBlendDelta, m_useFatHands, false));
-        return pSequence;
+        CTaskComplexSequence *pTaskSeq = new CTaskComplexSequence();
+        pTaskSeq->AddTask(new CTaskSimpleStandStill(CGeneral::GetRandomNumberInRange(0, 1500), false, false, 8.0f));
+        pTaskSeq->AddTask(new CTaskSimplePlayHandSignalAnim(m_animId, m_fBlendDelta, m_useFatHands, false));
+        return pTaskSeq;
     }
     }
 

@@ -204,14 +204,14 @@ bool CAnimBlendHierarchy::MoveMemory()
     // or the bitfield read keeps the block delta out of the copy loop's body
     if (m_pSequences[0].KeyFramesInBlock())
     {
-        uint8 *pBlock = m_pSequences[0].m_pKeyFrames;
-        if (pBlock)
+        uint8 *pData = m_pSequences[0].m_pKeyFrames;
+        if (pData)
         {
-            uint8 *pNewBlock = (uint8 *)CMemoryMgr::MoveMemory(pBlock);
-            if (pBlock != pNewBlock)
+            uint8 *pNewData = (uint8 *)CMemoryMgr::MoveMemory(pData);
+            if (pData != pNewData)
             {
                 for (i = 0; i < GetNumSequences(); i++)
-                    GetAnimSequence(i)->m_pKeyFrames += pNewBlock - pBlock;
+                    GetAnimSequence(i)->m_pKeyFrames += pNewData - pData;
                 bMoved = true;
             }
         }

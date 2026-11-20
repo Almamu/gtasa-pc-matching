@@ -109,21 +109,21 @@ void CCover::Update()
     }
     else if ((CTimer::m_FrameCounter & 31) == 28)
     {
-        CObjectPool &Pool = CPools::GetObjectPool();
-        Int32 i = Pool.GetSize();
+        CObjectPool &ObjectPool = CPools::GetObjectPool();
+        Int32 i = ObjectPool.GetSize();
         while (i--)
         {
-            CObject *pObject = Pool.GetSlot(i);
-            if (pObject)
+            CObject *pObj = ObjectPool.GetSlot(i);
+            if (pObj)
             {
-                if (pObject->GetMatrix().GetUp().z > 0.95f)
+                if (pObj->GetMatrix().GetUp().z > 0.95f)
                 {
-                    bool bCanBeUsed = pObject->CanBeUsedToTakeCoverBehind();
+                    bool bCanBeUsed = pObj->CanBeUsedToTakeCoverBehind();
                     if (bCanBeUsed)
                     {
-                        if ((FindPlayerCoors() - pObject->GetPosition()).Magnitude2D() < 25.0f)
+                        if ((FindPlayerCoors() - pObj->GetPosition()).Magnitude2D() < 25.0f)
                         {
-                            AddCoverPoint(COVTYPE_OBJECT, pObject, NULL, 0, 255);
+                            AddCoverPoint(COVTYPE_OBJECT, pObj, NULL, 0, 255);
                         }
                     }
                 }
@@ -150,21 +150,21 @@ void CCover::Update()
         if (FindPlayerVehicle())
             return;
 
-        float MinX = FindPlayerCoors().x - 30.0f;
-        float MinY = FindPlayerCoors().y - 30.0f;
-        float MaxX = FindPlayerCoors().x + 30.0f;
-        float MaxY = FindPlayerCoors().y + 30.0f;
+        float Left = FindPlayerCoors().x - 30.0f;
+        float Bottom = FindPlayerCoors().y - 30.0f;
+        float Right = FindPlayerCoors().x + 30.0f;
+        float Top = FindPlayerCoors().y + 30.0f;
 
-        Int32 MinSectorX = MAX((Int32)CMaths::Floor(MinX / 50.0f + 60.0f), 0);
-        Int32 MinSectorY = MAX((Int32)CMaths::Floor(MinY / 50.0f + 60.0f), 0);
-        Int32 MaxSectorX = MIN((Int32)CMaths::Floor(MaxX / 50.0f + 60.0f), 119);
-        Int32 MaxSectorY = MIN((Int32)CMaths::Floor(MaxY / 50.0f + 60.0f), 119);
+        Int32 nLeft = MAX((Int32)CMaths::Floor(Left / 50.0f + 60.0f), 0);
+        Int32 nBottom = MAX((Int32)CMaths::Floor(Bottom / 50.0f + 60.0f), 0);
+        Int32 nRight = MIN((Int32)CMaths::Floor(Right / 50.0f + 60.0f), 119);
+        Int32 nTop = MIN((Int32)CMaths::Floor(Top / 50.0f + 60.0f), 119);
 
         CWorld::AdvanceCurrentScanCode();
 
-        for (Int32 Y = MinSectorY; Y <= MaxSectorY; Y++)
+        for (Int32 Y = nBottom; Y <= nTop; Y++)
         {
-            for (Int32 X = MinSectorX; X <= MaxSectorX; X++)
+            for (Int32 X = nLeft; X <= nRight; X++)
             {
                 CSector &Sector = CWorld::GetSector(X, Y);
                 for (CPtrNodeSingleLink *pBNode = Sector.GetOverlapBuildingPtrList().GetHeadPtr(); pBNode;
@@ -230,28 +230,28 @@ void CCover::AddCoverPoint(Int32 Type, CEntity *pEntity, CVector *pCoors, Int8 U
 
             if ((m_aPoints[C].m_Coors - Coors).Magnitude() < 2.0f)
             {
-                UInt8 DirDiff = m_aPoints[C].m_CoverDirection - CoverDir;
-                if (DirDiff < 32 || DirDiff > 223)
+                UInt8 Diff = m_aPoints[C].m_CoverDirection - CoverDir;
+                if (Diff < 32 || Diff > 223)
                     return;
             }
         }
     }
 
-    Int32 Slot = 0;
-    while (m_aPoints[Slot].m_Type != COVTYPE_NONE)
-        Slot++;
+    Int32 NewSlot = 0;
+    while (m_aPoints[NewSlot].m_Type != COVTYPE_NONE)
+        NewSlot++;
 
-    m_aPoints[Slot].m_Type = Type;
-    m_aPoints[Slot].m_CoverDirection = CoverDir;
-    m_aPoints[Slot].m_Usage = Usage;
+    m_aPoints[NewSlot].m_Type = Type;
+    m_aPoints[NewSlot].m_CoverDirection = CoverDir;
+    m_aPoints[NewSlot].m_Usage = Usage;
     m_NumPoints++;
 
     for (Int32 C = 0; C < 2; C++)
     {
-        m_aPoints[Slot].m_pPedsUsingThisCover[C] = NULL;
+        m_aPoints[NewSlot].m_pPedsUsingThisCover[C] = NULL;
     }
 
-    m_aPoints[Slot].m_pEntity = pEntity;
+    m_aPoints[NewSlot].m_pEntity = pEntity;
     if (pEntity)
     {
         if (pEntity->GetIsTypeBuilding() && pEntity->GetIplIndex() == 0)
@@ -259,13 +259,13 @@ void CCover::AddCoverPoint(Int32 Type, CEntity *pEntity, CVector *pCoors, Int8 U
         }
         else
         {
-            REGISTER_REFERENCE(pEntity, &m_aPoints[Slot].m_pEntity);
+            REGISTER_REFERENCE(pEntity, &m_aPoints[NewSlot].m_pEntity);
         }
     }
 
     if (pCoors)
     {
-        m_aPoints[Slot].m_Coors = *pCoors;
+        m_aPoints[NewSlot].m_Coors = *pCoors;
     }
 }
 
@@ -289,12 +289,12 @@ void CCover::RemoveCoverPointsForThisEntity(CEntity *pEntity)
 
 void CCover::FindCoverPointsForThisBuilding(CBuilding *pBuilding)
 {
-    CBaseModelInfo *pModelInfo = CModelInfo::GetModelInfo(pBuilding->GetModelIndex());
+    CBaseModelInfo *pBaseModel = CModelInfo::GetModelInfo(pBuilding->GetModelIndex());
 
-    Int32 NumEffects = pModelInfo->GetNum2dEffects();
-    for (int32 C = 0; C < NumEffects; C++)
+    Int32 numEffects = pBaseModel->GetNum2dEffects();
+    for (int32 C = 0; C < numEffects; C++)
     {
-        C2dEffect *pEffect = pModelInfo->Get2dEffect(C);
+        C2dEffect *pEffect = pBaseModel->Get2dEffect(C);
 
         if (pEffect->m_type == ET_COVERPOINT)
         {
@@ -410,9 +410,9 @@ bool CCover::DoLineCheckWithinObject(CColTriangle *pTriangles, Int32 NumTriangle
 
 bool CCover::ShouldThisBuildingHaveItsCoverPointsCreated(CBuilding *pBuilding)
 {
-    float Dist = (pBuilding->GetBoundCentre() - FindPlayerCoors()).Magnitude();
+    float Distance = (pBuilding->GetBoundCentre() - FindPlayerCoors()).Magnitude();
 
-    if (Dist < CModelInfo::GetModelInfo(pBuilding->GetModelIndex())->GetColModel().GetBoundRadius() + 30.0f)
+    if (Distance < CModelInfo::GetModelInfo(pBuilding->GetModelIndex())->GetColModel().GetBoundRadius() + 30.0f)
     {
         return true;
     }
@@ -494,14 +494,14 @@ CCoverPoint *CCover::FindAndReserveCoverPoint(CPed *pPed, CVector &TargetCoors, 
 
 bool CCover::FindCoordinatesCoverPoint(CCoverPoint *pCoverPoint, CPed *pPed, CVector &TargetCoors, CVector &ResultCoors)
 {
-    bool bPedFound = false;
+    bool bOK = false;
     for (Int32 C = 0; C < 2; C++)
     {
         if (pCoverPoint->m_pPedsUsingThisCover[C] == pPed)
-            bPedFound = true;
+            bOK = true;
     }
 
-    if (bPedFound)
+    if (bOK)
     {
         switch (pCoverPoint->m_Type)
         {
@@ -512,31 +512,31 @@ bool CCover::FindCoordinatesCoverPoint(CCoverPoint *pCoverPoint, CPed *pPed, CVe
                 return false;
 
             CColModel &ColModel = CModelInfo::GetModelInfo(pEntity->GetModelIndex())->GetColModel();
-            float Size = MAX(ColModel.GetBoundBoxMax().x, ColModel.GetBoundBoxMax().y) + 0.4f;
-            CVector Dir = TargetCoors - pEntity->GetPosition();
-            Dir.z = 0.0f;
-            Dir.Normalise();
-            ResultCoors = pEntity->GetPosition() - Size * Dir;
+            float Radius = MAX(ColModel.GetBoundBoxMax().x, ColModel.GetBoundBoxMax().y) + 0.4f;
+            CVector Diff = TargetCoors - pEntity->GetPosition();
+            Diff.z = 0.0f;
+            Diff.Normalise();
+            ResultCoors = pEntity->GetPosition() - Radius * Diff;
             return true;
         }
         case COVTYPE_VEHICLE:
         {
-            CVehicle *pVehicle = (CVehicle *)pCoverPoint->m_pEntity;
-            if (pVehicle == NULL)
+            CVehicle *pVeh = (CVehicle *)pCoverPoint->m_pEntity;
+            if (pVeh == NULL)
                 return false;
 
-            CPointList PointList;
-            CColModel &ColModel = CModelInfo::GetModelInfo(pVehicle->GetModelIndex())->GetColModel();
-            CFormation::FindCoverPointsBehindBox(&PointList, TargetCoors, &pVehicle->GetMatrix(),
+            CPointList Points;
+            CColModel &ColModel = CModelInfo::GetModelInfo(pVeh->GetModelIndex())->GetColModel();
+            CFormation::FindCoverPointsBehindBox(&Points, TargetCoors, &pVeh->GetMatrix(),
                                                  &ColModel.GetBoundOffset(), &ColModel.GetBoundBoxMin(),
                                                  &ColModel.GetBoundBoxMax(), 1000000.0f);
-            if (PointList.m_nPoints == 2)
+            if (Points.m_nPoints == 2)
             {
-                if ((PointList.m_aPoints[0] - pPed->GetPosition()).Magnitude2D() <
-                    (PointList.m_aPoints[1] - pPed->GetPosition()).Magnitude2D())
-                    ResultCoors = PointList.m_aPoints[0];
+                if ((Points.m_aPoints[0] - pPed->GetPosition()).Magnitude2D() <
+                    (Points.m_aPoints[1] - pPed->GetPosition()).Magnitude2D())
+                    ResultCoors = Points.m_aPoints[0];
                 else
-                    ResultCoors = PointList.m_aPoints[1];
+                    ResultCoors = Points.m_aPoints[1];
                 return true;
             }
             return false;
