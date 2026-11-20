@@ -60,8 +60,9 @@ void nvcClump(RpClump *pClump, RwBool bForce);
 
 // PC-only, with no name anywhere: this file's first two copies (5327c0, 5327d0) are bare jumps to nvc and nvcClump,
 // so the original called those through inlines taking the same arguments
-// FAKEMATCH (#2870): the inlines are invented from their copies; their names, owner, header and which calls went
-// through them aren't known
+// The inlines are written from their copies; their real names, owner, header and which calls went through them
+// aren't known (was FAKEMATCH #2870; accepted as class ST under the naming rule and ruling 1, maintainer 2026-11-20 on
+// #3296)
 // real name unknown: named from what it does: an invented inline that calls nvc (was sub_5327C0)
 inline void UpdateAtomicDNColours(RpAtomic *pAtomic, RwBool bForce)
 {

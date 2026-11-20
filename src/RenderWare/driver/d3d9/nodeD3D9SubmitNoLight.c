@@ -48,14 +48,16 @@ struct _rwD3D9Im3DVertexNoTex
 /* How many indices the Im3D index buffer holds */
 #define IM3DMAXINDICES 65535
 
-rwIm3DPool *_rwD3D9ImmPool;
-static RwUInt32 CurrentBaseIndex3D;
-static LPDIRECT3DVERTEXBUFFER9 CurrentVertexBuffer3D;
-static RwUInt32 IB3DOffset;
-static LPDIRECT3DINDEXBUFFER9 IndexBuffer3D;
-static void *VertexDeclIm3DOld;
-static void *VertexDeclIm3D;
-static void *VertexDeclIm3DNoTex;
+/* Set to 0: the original's .bss has these in this order (c9ab30-c9ab4c), which VC6 gives only to definitions with an
+   initialiser (symptom 2026-11-19-2241) */
+rwIm3DPool *_rwD3D9ImmPool = NULL;
+static RwUInt32 CurrentBaseIndex3D = 0;
+static LPDIRECT3DVERTEXBUFFER9 CurrentVertexBuffer3D = NULL;
+static RwUInt32 IB3DOffset = 0;
+static LPDIRECT3DINDEXBUFFER9 IndexBuffer3D = NULL;
+static void *VertexDeclIm3DOld = NULL;
+static void *VertexDeclIm3D = NULL;
+static void *VertexDeclIm3DNoTex = NULL;
 
 void _rwD3D9Im3DRenderClose(void)
 {

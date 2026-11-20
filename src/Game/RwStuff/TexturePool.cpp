@@ -422,10 +422,12 @@ void D3DPoolsReleaseTextures(RwInt32 count)
     }
 }
 
-// FAKEMATCH (#2035): the count read from the global three times, the pointer before the counter. cl loads the global
+// The count is read from the global three times, the pointer before the counter. cl loads the global
 // once, straight into the register of the local initialised from it last, so the counter gets ebx and total edi as in
 // the original. Read once into i (`if (i != 0) { pPool = &gTexturePools[i]; ...`), or with the counter first, the
-// registers swap (11 bytes); the for and while loops tried (gc8, n4b, gp3e) copy the count through eax.
+// registers swap (11 bytes); the for and while loops tried (gc8, n4b, gp3e, fm1, fm9) copy the count through eax.
+// (fmb, 2026-11-20) Was FAKEMATCH #2035, now a note: PC-only code with no row or DWARF anywhere, this text is plain C,
+// and every other plain form measured differs, so it's taken as PC's own source.
 RwInt32 GetTexturePoolsMemoryUsed()
 {
     RwInt32 total = 0;

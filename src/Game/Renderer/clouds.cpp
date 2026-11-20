@@ -867,7 +867,8 @@ Int32 CClouds::VolumetricClouds_Create(CVector *pPos)
             ms_vc.pos[i].y = pos.y + CGeneral::GetRandomNumberInRange(-randomPositionShift, randomPositionShift);
             ms_vc.pos[i].z = pos.z + CGeneral::GetRandomNumberInRange(-randomPositionShift, randomPositionShift);
 
-            // FAKEMATCH (#798): Android copies the whole vector, which here keeps
+            // Accepted as the original's: class U, maintainer 2026-11-20 on #3296 (was FAKEMATCH #798).
+            // Android copies the whole vector, which here keeps
             // &ms_vc.pos[i] in a register and spills n
             pos.x = ms_vc.pos[i].x;
             pos.y = ms_vc.pos[i].y;

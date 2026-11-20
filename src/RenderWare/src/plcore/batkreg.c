@@ -9,8 +9,10 @@ static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/src/plcore/
 
 static RwFreeList toolkitRegEntriesSpace;
 static RwFreeList *toolkitRegEntries;
-static RwUInt32 numRegToolkits;
-static RwPluginRegistry **toolkitNonFLRegList;
+/* In the order of Android's batkreg.h, and set to 0: the original's .bss has the two after the free list's, in this
+   order (c9a6e8, c9a6ec), which VC6 gives only to statics with an initialiser (symptom 2026-11-19-2241) */
+static RwPluginRegistry **toolkitNonFLRegList = NULL;
+static RwUInt32 numRegToolkits = 0;
 
 static RwInt32 _rwPluginRegFreeListBlockSize = 64;
 static RwInt32 _rwPluginRegListPreallocBlocks = 1;

@@ -1,4 +1,7 @@
 address,source,symbol,size,fill
+86c948,src/Game/Peds/PedIntelligence.cpp,??_C@_0M@PJBPGBOI@m_steal?4ped?$AA@,12,00
+86c954,src/Game/Peds/PedIntelligence.cpp,??_C@_0L@FOFPGGHD@m_weak?4ped?$AA@,12,00
+86c960,src/Game/Peds/PedIntelligence.cpp,??_C@_0M@LBKMOADK@m_tough?4ped?$AA@,16,00
 86c970,src/Game/Peds/PedIntelligence.cpp,??_7CEventPedCollisionWithPlayer@@6B@,64,00
 86c9b0,src/Game/Peds/PedIntelligence.cpp,??_7CEventPlayerCollisionWithPed@@6B@,64,00
 86c9f0,src/Game/Peds/PedIntelligence.cpp,??_7CEventScriptedAttractor@@6B@,72,00
@@ -60,6 +63,7 @@ address,source,symbol,size,fill
 8962c4,src/Game/Peds/PedIntelligence.cpp,??1CPedIntelligence@@QAE@XZ,68,00
 896308,src/Game/Peds/PedIntelligence.cpp,?ScanForEvents@CEventScanner@@QAEXAAVCPed@@@Z,76,00
 8a5094,src/Game/Peds/PedIntelligence.cpp,_$S2,28,00
+8d2358,src/Game/Peds/PedIntelligence.cpp,?ms_iAcquaintanceScanPeriod@CPedAcquaintanceScanner@@2HA,68,00
 8d239c,src/Game/Peds/PedIntelligence.cpp,?PLAYER_BUMP_SOUND_THRESHOLD_MED@?HB@??ScanForCollisionEvents@CCollisionEventScanner@@QAEXAAVCPed@@PAVCEventGroup@@@Z@4MA,4,00
 8d23a0,src/Game/Peds/PedIntelligence.cpp,?PLAYER_BUMP_SOUND_THRESHOLD_LOW@?HB@??ScanForCollisionEvents@CCollisionEventScanner@@QAEXAAVCPed@@PAVCEventGroup@@@Z@4MA,4,00
 8d23a4,src/Game/Peds/PedIntelligence.cpp,?PLAYER_DOOR_SOUND_THRESHOLD@?HB@??ScanForCollisionEvents@CCollisionEventScanner@@QAEXAAVCPed@@PAVCEventGroup@@@Z@4MA,4,00

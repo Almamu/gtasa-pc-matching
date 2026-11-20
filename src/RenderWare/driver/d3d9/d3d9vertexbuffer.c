@@ -59,14 +59,16 @@ static RwUInt32 DefaultVBSize = 128 * 1024;
 
 static _rwD3D9StrideEntry *StrideList;
 static RwFreeList *StrideFreeList;
-static RwFreeList *FreeVBFreeList;
-static RwFreeList *CreatedVBFreeList;
-static _rwD3D9DynamicVertexBuffer *DynamicVertexBufferList;
-static RwFreeList *DynamicVertexBufferFreeList;
-static RwUInt32 CurrentDynamicVertexBufferManager;
-static RwUInt32 OffSetDynamicVertexBufferManager[MAX_DYNAMIC_VERTEX_BUFFER_MANAGER];
-static RwUInt32 SizeDynamicVertexBufferManager[MAX_DYNAMIC_VERTEX_BUFFER_MANAGER];
-static LPDIRECT3DVERTEXBUFFER9 DynamicVertexBufferManager[MAX_DYNAMIC_VERTEX_BUFFER_MANAGER];
+/* Set to 0: the original's .bss has these after the stride list's, in this order (c97b84-c97bc4), which VC6 gives
+   only to statics with an initialiser (symptom 2026-11-19-2241) */
+static RwFreeList *FreeVBFreeList = NULL;
+static RwFreeList *CreatedVBFreeList = NULL;
+static _rwD3D9DynamicVertexBuffer *DynamicVertexBufferList = NULL;
+static RwFreeList *DynamicVertexBufferFreeList = NULL;
+static RwUInt32 CurrentDynamicVertexBufferManager = 0;
+static RwUInt32 OffSetDynamicVertexBufferManager[MAX_DYNAMIC_VERTEX_BUFFER_MANAGER] = {0};
+static RwUInt32 SizeDynamicVertexBufferManager[MAX_DYNAMIC_VERTEX_BUFFER_MANAGER] = {0};
+static LPDIRECT3DVERTEXBUFFER9 DynamicVertexBufferManager[MAX_DYNAMIC_VERTEX_BUFFER_MANAGER] = {0};
 
 RwBool
 RwD3D9CreateVertexBuffer(RwUInt32 stride, RwUInt32 size, void **vertexBuffer, RwUInt32 *offset)

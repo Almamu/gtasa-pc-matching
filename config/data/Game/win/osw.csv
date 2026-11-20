@@ -49,4 +49,4 @@ c92168,src/Game/win/osw.cpp,?gUserTracksDir@?1??InitUserDirectories@@YAPADXZ@4PA
 c92268,src/Game/win/osw.cpp,?gGalleryDir@?1??InitUserDirectories@@YAPADXZ@4PADA,256,00
 c92368,src/Game/win/osw.cpp,?gUserFilesDir@?1??InitUserDirectories@@YAPADXZ@4PADA,256,00
 c92468,src/Game/win/osw.cpp,?nPadsEnumerated@?1??diPadEnum@@YGHPBUDIDEVICEINSTANCEA@@PAX@Z@4HA,4,00
-c9246c,src/Game/win/osw.cpp,?bWindowResized@?1??MainWndProc@@YGJPAUHWND__@@IIJ@Z@4HA,8,00
+c9246c,src/Game/win/osw.cpp,?bWindowResized@?1??MainWndProc@@YGJPAUHWND__@@IIJ@Z@4HA,4,00

@@ -758,3 +758,14 @@ unk_c0fcc8,__placed_dc0fcc0,8
 unk_c0fccc,__placed_dc0fcc0,12
 unk_c0fcd0,__placed_dc0fcc0,16
 unk_c0fcd4,__placed_dc0fcc0,20
+_ZN11CPopulation20PedDensityMultiplierE,__placed_d8d2530,0
+_ZN11CPopulation23m_AllRandomPedsThisTypeE,__placed_d8d2530,4
+_ZN11CPopulation20MaxNumberOfPedsInUseE,__placed_d8d2530,8
+_ZN11CPopulation25NumberOfPedsInUseInteriorE,__placed_d8d2530,12
+CPopulation__m_TranslationArray,__placed_d8d2530,16
+GangPedsGrp,__placed_d8d2530,232
+unk_8d2690,__placed_d8d2530,352
+unk_8d269c,__placed_d8d2530,364
+unk_8d26a8,__placed_d8d2530,376
+unk_8d26b4,__placed_d8d2530,388
+unk_8d26c0,__placed_d8d2530,400

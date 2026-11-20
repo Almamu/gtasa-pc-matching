@@ -188,6 +188,10 @@ unk_c92554,__placed_dc92554,0
 unk_c92578,__placed_dc92554,36
 unk_c9259c,__placed_dc92554,72
 unk_c925a0,__placed_dc92554,76
+unk_c925a4,__placed_dc92554,80
+unk_c925a8,__placed_dc92554,84
+unk_c925ac,__placed_dc92554,88
+unk_c925b0,__placed_dc92554,92
 a@@IdRenderwareRw36activeRwsdkWorldBaworobj_c1,__placed_d874de8,0
 __rpTieFreeListBlockSize,__placed_d8d62e8,0
 __rpTieFreeListPreallocBlocks,__placed_d8d62e8,4

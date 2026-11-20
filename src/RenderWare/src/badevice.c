@@ -44,11 +44,13 @@ void *_rwIm3DClose(void *instance, RwInt32 offset, RwInt32 size);
 void *_rwResourcesOpen(void *instance, RwInt32 offset, RwInt32 size);
 void *_rwResourcesClose(void *instance, RwInt32 offset, RwInt32 size);
 
-static RwUInt32 engineInstancesOpened;
+/* Set to 0, as RwEngineInstance is: the original's .bss has the two after staticGlobals, in this order (c97b20,
+   c97b24), which VC6 gives only to definitions with an initialiser (symptom 2026-11-19-2241) */
+static RwUInt32 engineInstancesOpened = 0;
 
 static RwPluginRegistry engineTKList = {sizeof(RwGlobals), sizeof(RwGlobals), 0, 0, NULL, NULL};
 
-void *RwEngineInstance;
+void *RwEngineInstance = NULL;
 
 static RwGlobals staticGlobals;
 

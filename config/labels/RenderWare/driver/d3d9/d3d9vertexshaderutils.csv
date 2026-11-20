@@ -53,8 +53,9 @@ loc_764f42,__placed_f764e70,210
 loc_764fcb,__placed_f764f60,107
 loc_76501f,__placed_f764f60,191
 _D3D9IdentityMatrix,__placed_d875370,96
-unk_c94c70,__placed_dc94c70,0
-unk_c94c74,__placed_dc94c70,4
-unk_c94c78,__placed_dc94c70,8
-unk_c94c7c,__placed_dc94c70,12
 a@@@@IdRenderwareDevR,__placed_d875370,0
+unk_c94c30,__placed_dc94c30,0
+unk_c94c70,__placed_dc94c30,64
+unk_c94c74,__placed_dc94c30,68
+unk_c94c78,__placed_dc94c30,72
+unk_c94c7c,__placed_dc94c30,76

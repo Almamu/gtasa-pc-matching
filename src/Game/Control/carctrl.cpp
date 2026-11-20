@@ -1684,7 +1684,8 @@ void CCarCtrl::FlyAIPlaneInCertainDirection(CPlane *pPlane)
     }
     else
     {
-        // FAKEMATCH (#2429): the original's rows have Turn's multiply two lines after its declaration, with nothing on
+        // Accepted as the original's: class U, maintainer 2026-11-20 on #3296 (was FAKEMATCH #2429).
+        // The original's rows have Turn's multiply two lines after its declaration, with nothing on
         // the line between; what's there is picked by the count of IL nodes, which orders PredictedRoll's product
         float Turn = OrientationDiff;
         Turn = -Turn;

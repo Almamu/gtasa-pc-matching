@@ -1,5 +1,7 @@
 #include <string.h>
 #include "conversations.h"
+// ahead of what brings in handlingMgr.h, as the original's .bss has Camera.h's MIN_HORIZONTAL_ACCEL first (969a24)
+#include "../Core/Camera.h"
 #include "../Text/text.h"
 #include "../Text/messages.h"
 #include "../Core/Pad.h"
@@ -34,11 +36,13 @@
 #include "../Collision/Collision.h"
 #include "../Maths/Maths.h"
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (8499e0-849a80, #383)
-#include "../Core/Camera.h"
 #include "../Vehicles/handlingMgr.h"
 
 void MakeUpperCase(char *pString);
 
+// Android's definitions, with m_State first: the precompiled header lays out the last defined first, and the
+// original has it after the arrays (969a20)
+UInt32 CPedToPlayerConversations::m_State;
 CConversationNode CConversations::m_aNodes[50];
 CTempConversationNode CConversations::m_aTempNodes[12];
 CConversationForPed CConversations::m_aConversations[14];
@@ -46,7 +50,6 @@ bool CConversations::m_bSettingUpConversation;
 CPed *CConversations::m_pSettingUpConversationPed;
 Int32 CConversations::m_SettingUpConversationNumNodes;
 Int32 CConversations::m_AwkwardSayStatus;
-UInt32 CPedToPlayerConversations::m_State;
 CPed *CPedToPlayerConversations::m_pPed;
 UInt32 CPedToPlayerConversations::m_Topic;
 UInt32 CPedToPlayerConversations::m_StartTime;

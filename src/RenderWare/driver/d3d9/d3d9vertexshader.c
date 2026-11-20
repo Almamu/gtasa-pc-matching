@@ -31,14 +31,15 @@ struct _rpD3D9VertexShaderCacheEntry
     _rpD3D9VertexShaderDispatchDescriptor dispatch;
 };
 
-/* Declared, not defined, as a defined C global written at several offsets fails the build's data check, and a defined
-   C global would be allocated a second time. All are zero at start, in .bss */
-extern _rpD3D9VertexShaderCacheEntry VertexShaderCache[VERTEXSHADERCACHESIZE];
-extern RwUInt32 D3D9NumConstantsEffect[rwD3D9VERTEXSHADEREFFECT_MAX];
-extern RwInt32 NumShadersInCache;
-extern _rpD3D9VertexShaderCacheEntry *LastVertexShaderDesc;
-extern RwUInt32 D3D9UseVersion;
-extern RwUInt32 _rwD3D9VertexShaderMaxConstants;
+/* The file's .bss (c926f8-c94c08), with _rpD3D9GenerateVertexShader's TextArray between the cache and the constant
+   counts. The last three are set to 0: the original's .bss has them after the others, in this order, which VC6 gives
+   only to definitions with an initialiser (symptom 2026-11-19-2241) */
+static _rpD3D9VertexShaderCacheEntry VertexShaderCache[VERTEXSHADERCACHESIZE];
+static RwUInt32 D3D9NumConstantsEffect[rwD3D9VERTEXSHADEREFFECT_MAX];
+static RwInt32 NumShadersInCache;
+static _rpD3D9VertexShaderCacheEntry *LastVertexShaderDesc = NULL;
+static RwUInt32 D3D9UseVersion = 0;
+RwUInt32 _rwD3D9VertexShaderMaxConstants = 0;
 
 void *_rpD3D9GenerateVertexShader(const _rpD3D9VertexShaderDescriptor *desc,
                                   _rpD3D9VertexShaderDispatchDescriptor *dispatch);

@@ -7,13 +7,15 @@
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (855570-855610, #383)
 #include "../Vehicles/handlingMgr.h"
 
+// Android's definitions, with the two bools first: the precompiled header lays out the last defined first, and the
+// original has them after the counts (c87acc, c87acd)
+bool CCullZones::bMilitaryZonesDisabled;
+bool CCullZones::bRenderCullzones;
 Int32 CCullZones::NumAttributeZones;
 Int32 CCullZones::NumMirrorAttributeZones;
 Int32 CCullZones::NumTunnelAttributeZones;
 Int32 CCullZones::CurrentFlags_Camera;
 Int32 CCullZones::CurrentFlags_Player;
-bool CCullZones::bRenderCullzones;
-bool CCullZones::bMilitaryZonesDisabled;
 CAttributeZone CCullZones::aAttributeZones[1300];
 CAttributeZone CCullZones::aTunnelAttributeZones[40];
 CMirrorAttributeZone CCullZones::aMirrorAttributeZones[72];

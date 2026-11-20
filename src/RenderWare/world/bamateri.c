@@ -38,12 +38,15 @@ static RwPluginRegistry materialTKList = {sizeof(RpMaterial), sizeof(RpMaterial)
 static RwSurfaceProperties defaultSurfaceProperties = {1.0f, 1.0f, 1.0f};
 static RwInt32 _rpMaterialFreeListBlockSize = 256;
 static RwInt32 _rpMaterialFreeListPreallocBlocks = 1;
-extern RwFreeList _rpMaterialFreeList;
-extern RwModuleInfo materialModule;
+static RwFreeList _rpMaterialFreeList;
 
-/* The plugin ID and extra data _rpReadMaterialRights reads (names from the asm's labels; Android has no material rights) */
-extern RwUInt32 materialRightsPlugin;
-extern RwUInt32 materialRightsValue;
+/* The plugin ID and extra data _rpReadMaterialRights reads (names from the asm's labels; Android has no material
+   rights). The module (Android's static) comes after them, and it and the plugin ID are set to 0: the original's .bss
+   has the four as the value, the free list, the plugin ID and the module (c924e8-c92518), which VC6 gives only with
+   the last two initialised, in this order (symptom 2026-11-19-2241) */
+static RwUInt32 materialRightsPlugin = 0;
+static RwUInt32 materialRightsValue;
+static RwModuleInfo materialModule = {0, 0};
 
 void *_rpMaterialOpen(void *instance, RwInt32 offset, RwInt32 size)
 {

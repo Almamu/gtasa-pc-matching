@@ -75,10 +75,6 @@ void DoRWStuffEndOfFrame();
 
 #define strcasecmp _stricmp
 
-// eAudioOutputModes' stereo value (libGTASA's DWARF, Frontend.h:80), Android's spelling. A file-local #define rather
-// than the enum in Frontend.h, which count-fragile units include (#3400)
-#define AE_OUTPUT_MODE_STEREO 1
-
 // PC only, not in Android (the asm's userTracksStuff, b6b970): the user track player. The names are the labels'
 class CUserTracksStuff
 {
@@ -3255,7 +3251,8 @@ void CMenuManager::ProcessFileActions()
                 if (fid > 0)
                 {
                     CFileMgr::CloseFile(fid);
-                    // FAKEMATCH (#2113): found_pack is already true here. The second copy of the constant gives
+                    // Accepted as the original's: class U, maintainer 2026-11-20 on #3296 (was FAKEMATCH #2113).
+                    // found_pack is already true here. The second copy of the constant gives
                     // found_pack ebx ahead of SaveSucessFull, and the load case's two `true`s bl
                     // (docs/symptoms/2026-11-13-0337-*). Not an S1 copy (m1s1): found_pack assigned on every path
                     // with no initial value is 298 bytes off, and splitting either `found_pack ||` test, with or
@@ -3454,7 +3451,9 @@ void CMenuManager::ProcessUserInput(bool8 GoDownMenu, bool8 GoUpMenu, bool8 Ente
     }
 }
 
-// FAKEMATCH (#2915): EmptyFrontendFunction1 and EmptyFrontendFunction2 are written as free functions with
+// Was FAKEMATCH #2915; accepted as class ST under the naming rule and ruling 1, maintainer 2026-11-20 on #3296. Both
+// sit in Frontend.cpp's run of header inline copies (fm7), so each is most likely a header inline this file used.
+// EmptyFrontendFunction1 and EmptyFrontendFunction2 are written as free functions with
 // invented names: nothing in the exe refers to any of them, so their class, names and parameters are unknown, and only their addresses put them
 // here.
 void EmptyFrontendFunction1() // real name unknown: an empty function nothing calls (was sub_572D90)
