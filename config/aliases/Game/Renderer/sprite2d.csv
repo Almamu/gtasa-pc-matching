@@ -7,7 +7,7 @@ name,label
 ?Scene@@3UGlobalSceneTag@@A,Scene
 ?TempBufferRenderIndexList@@3PAGA,TempBufferRenderIndexList
 ?maVertices@CSprite2d@@2PAURwD3D9Vertex@@A,_ZN9CSprite2d10maVerticesE
-?ms_SinTable@CMaths@@0PAMA,unk_bb3e00
+?ms_SinTable@CMaths@@2PAMA,unk_bb3e00
 ?nextBufferIndex@CSprite2d@@2HA,_ZN9CSprite2d15nextBufferIndexE
 ?nextBufferVertex@CSprite2d@@2HA,_ZN9CSprite2d16nextBufferVertexE
 ?radiosityVertexBuffer@@3PAURwD3D9Vertex@@A,radiosityVertexBuffer

@@ -951,6 +951,14 @@ const float BigWavesMult = 2.0f;
 const float SmallWavesMult1 = 1.0f;
 const float SmallWavesMult2 = 0.5f;
 
+// FAKEMATCH (#2968): CMaths::CosTabel as this unit was built against it, taking radians as Android's does but without
+// the brackets round the product that libGTASA's columns (Maths.h:93) and fxEmitter.cpp's RotateVecAboutVec (4a1780)
+// have: CalculateWavesForCoordinate (6e6ef0) is Android's text against it, and 7 bytes off against the bracketed one
+// (#3322). Which header the original's WaterLevel.obj saw isn't known; real name unknown, named after the body
+static inline float CosTabelUnbracketed(float Arg)
+{
+    return CMaths::ms_SinTable[(Int32)(Arg * SIN_TABLE_SIZE / TWOPI + SIN_TABLE_SIZE / 4) & 0xff];
+}
 
 // (src9, 2026-11-13) Matches, and so does its caller RenderHighDetailWaterTriangle_OneLayer (6e8780) with this body in
 // the file. cl 13 notes what a function does with each pointer parameter and uses it in its callers: one that's only
@@ -981,20 +989,20 @@ void CWaterLevel::CalculateWavesForCoordinate(Int32 X, Int32 Y, float BigWavesAm
 
     ArgToSinus = ((CTimer::GetTimeInMilliseconds() - m_nWaterTimeOffset) % 5000) * (TWOPI / 5000.0f) +
                  X * (TWOPI / 64.0f) + Y * (TWOPI / 64.0f);
-    *pResultHeight += Mult * BigWavesMult * BigWavesAmpl * CMaths::SinTabel(ArgToSinus * (SIN_TABLE_SIZE / TWOPI));
-    CalculatedCos = Mult * BigWavesMult * BigWavesAmpl * (TWOPI / 64.0f) * CMaths::CosTabel(ArgToSinus * (SIN_TABLE_SIZE / TWOPI));
+    *pResultHeight += Mult * BigWavesMult * BigWavesAmpl * CMaths::SinTabel(ArgToSinus);
+    CalculatedCos = Mult * BigWavesMult * BigWavesAmpl * (TWOPI / 64.0f) * CosTabelUnbracketed(ArgToSinus);
     *pNormal = CVector(-CalculatedCos, -CalculatedCos, 1.0f);
 
     ArgToSinus = ((CTimer::GetTimeInMilliseconds() - m_nWaterTimeOffset) % 3500) * (TWOPI / 3500.0f) +
                  X * (TWOPI / 26.0f) + Y * (TWOPI / 52.0f);
-    *pResultHeight += Mult * SmallWavesMult1 * SmallWavesAmpl * CMaths::SinTabel(ArgToSinus * (SIN_TABLE_SIZE / TWOPI));
-    CalculatedCos = Mult * SmallWavesMult1 * SmallWavesAmpl * (TWOPI / 26.0f) * CMaths::CosTabel(ArgToSinus * (SIN_TABLE_SIZE / TWOPI));
+    *pResultHeight += Mult * SmallWavesMult1 * SmallWavesAmpl * CMaths::SinTabel(ArgToSinus);
+    CalculatedCos = Mult * SmallWavesMult1 * SmallWavesAmpl * (TWOPI / 26.0f) * CosTabelUnbracketed(ArgToSinus);
     *pNormal += CVector(CalculatedCos, CalculatedCos, 0.0f);
 
     ArgToSinus =
         ((CTimer::GetTimeInMilliseconds() - m_nWaterTimeOffset) % 3000) * (TWOPI / 3000.0f) + Y * (TWOPI / 20.0f);
-    *pResultHeight += Mult * SmallWavesMult2 * SmallWavesAmpl * CMaths::SinTabel(ArgToSinus * (SIN_TABLE_SIZE / TWOPI));
-    CalculatedCos = Mult * SmallWavesMult2 * SmallWavesAmpl * (TWOPI / 20.0f) * CMaths::CosTabel(ArgToSinus * (SIN_TABLE_SIZE / TWOPI));
+    *pResultHeight += Mult * SmallWavesMult2 * SmallWavesAmpl * CMaths::SinTabel(ArgToSinus);
+    CalculatedCos = Mult * SmallWavesMult2 * SmallWavesAmpl * (TWOPI / 20.0f) * CosTabelUnbracketed(ArgToSinus);
     *pNormal += CVector(CalculatedCos, 0.0f, 0.0f);
 
     pNormal->Normalise();
@@ -1031,15 +1039,15 @@ void CWaterLevel::CalculateWavesOnlyForCoordinate(Int32 X, Int32 Y, float BigWav
 
     ArgToSinus = ((CTimer::GetTimeInMilliseconds() - m_nWaterTimeOffset) % 5000) * (TWOPI / 5000.0f) +
                  X * (TWOPI / 64.0f) + Y * (TWOPI / 64.0f);
-    *pResultHeight += Mult * BigWavesMult * BigWavesAmpl * CMaths::SinTabel(ArgToSinus * (SIN_TABLE_SIZE / TWOPI));
+    *pResultHeight += Mult * BigWavesMult * BigWavesAmpl * CMaths::SinTabel(ArgToSinus);
 
     ArgToSinus = ((CTimer::GetTimeInMilliseconds() - m_nWaterTimeOffset) % 3500) * (TWOPI / 3500.0f) +
                  X * (TWOPI / 26.0f) + Y * (TWOPI / 52.0f);
-    *pResultHeight += Mult * SmallWavesMult1 * SmallWavesAmpl * CMaths::SinTabel(ArgToSinus * (SIN_TABLE_SIZE / TWOPI));
+    *pResultHeight += Mult * SmallWavesMult1 * SmallWavesAmpl * CMaths::SinTabel(ArgToSinus);
 
     ArgToSinus =
         ((CTimer::GetTimeInMilliseconds() - m_nWaterTimeOffset) % 3000) * (TWOPI / 3000.0f) + Y * (TWOPI / 20.0f);
-    *pResultHeight += Mult * SmallWavesMult2 * SmallWavesAmpl * CMaths::SinTabel(ArgToSinus * (SIN_TABLE_SIZE / TWOPI));
+    *pResultHeight += Mult * SmallWavesMult2 * SmallWavesAmpl * CMaths::SinTabel(ArgToSinus);
 }
 
 void CWaterLevel::SplitWaterRectangleAlongXLine(Int32 SplitX, Int32 MinX, Int32 MaxX, Int32 Y1, Int32 Y2, CRenPar P1,
