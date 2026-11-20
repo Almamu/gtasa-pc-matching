@@ -372,6 +372,28 @@ def main():
     demangled = demangle([it["label"] for it in items if it["label"]])
 
     @functools.lru_cache(None)
+    def inline_touched(key):
+        """The names of a compiled .bss section that a header's inline code reads: under the precompiled header
+        they come last of the plain globals whatever the definitions' order (#3382)."""
+        entry = sections[key][0]
+        obj = entry["obj"]
+        found_names = []
+        for symbol in obj.symbols.values():
+            if symbol["section"] != entry["index"] + 1:
+                continue
+            m = re.match(r"^\?(\w+)@(\w+)@@[012]", symbol["name"])
+            cls, ident = (m.group(2), m.group(1)) if m else (None, symbol["name"].lstrip("_"))
+            if cls:
+                home = headers.classes.get(cls)
+                if home and home in headers.inline_reads.get(ident, ()):
+                    found_names.append(f"{cls}::{ident} ({os.path.basename(home)})")
+            elif ident in headers.externs:
+                hit = sorted(h for h in headers.inline_reads.get(ident, ()) if h in headers.externs[ident])
+                if hit:
+                    found_names.append(f"{ident} ({os.path.basename(hit[0])})")
+        return found_names
+
+    @functools.lru_cache(None)
     def android_missing(unit):
         """(class, name) of the variables libGTASA's compile unit of the same file name defines and the unit's
         source doesn't mention, data a name could come from."""
@@ -410,19 +432,21 @@ def main():
             return verdict_cache[key]
         result = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "bss-order.py"), unit], cwd=ROOT,
                                 capture_output=True, text=True, errors="replace")
-        rows, unknown, last = [], 0, -1
+        groups, last = [], None
         for line in result.stdout.splitlines():
             parts = line.split()
             if not parts or not re.fullmatch(r"[0-9a-f]+", parts[0]):
                 continue
             offset = int(parts[0], 16)
-            if offset < last:
-                break  # a function's static: a section of its own
+            if last is None or offset <= last:
+                groups.append([])  # each section's offsets start again: a function's static has one of its own
             last = offset
-            if len(parts) >= 3 and re.fullmatch(r"[0-9a-f]{6,8}", parts[-2]):
-                rows.append(int(parts[-2], 16))
-            else:
-                unknown += 1
+            groups[-1].append(int(parts[-2], 16) if len(parts) >= 3 and re.fullmatch(r"[0-9a-f]{6,8}", parts[-2])
+                              else None)
+        # the file's own section is the one with the most symbols
+        own = max(groups, key=len) if groups else []
+        rows = [a for a in own if a is not None]
+        unknown = len(own) - len(rows)
         if not rows:
             verdict = "bss-order.py gave nothing"
         else:
@@ -484,7 +508,10 @@ def main():
 
         # status
         status, detail = "unknown", ""
-        if section and section[0] == "match":
+        if section and section[0] == "match" and section[2] == "common":
+            # C's uninitialised global: no section in its object, the linker gives it room where it likes
+            detail = "a C common found there: it has no section to place, the linker's commons area lays it out"
+        elif section and section[0] == "match":
             status = "placeable"
             source = section[1]
             why = []
@@ -501,6 +528,10 @@ def main():
             detail = f"{section[2]} section found, {section[0]}" + (f" ({extra})" if extra else "")
             if item["out"] == ".bss" and options.bss_order and section[1]:
                 detail += "; " + bss_verdict(section[1])
+            if item["out"] == ".bss":
+                touched = inline_touched(section[3])
+                if touched:
+                    detail += "; header inlines touch " + ", ".join(touched) + " first (#3382)"
         elif real and owner:
             short = item["name"].split("::")[-1].split("(")[0].split("[")[0]
             cls = item["name"].split("::")[-2] if "::" in item["name"] else None
@@ -586,9 +617,9 @@ def report(items, options):
         for it in group:
             c[it["status"]] += it["end"] - it["start"]
         hows = collections.Counter(it["how"] for it in group if it["how"])
-        verdicts = sorted({re.sub(r" \(.*", "", it["detail"].split(", ", 1)[1]) + (
-            "; " + it["detail"].split("; ")[-1] if "bss-order:" in it["detail"] else "")
-            for it in group if it["status"] == "order"})
+        verdicts = sorted({re.sub(r" \(\d+ of its symbols go elsewhere\)| \(\d+ bytes differ\)", "",
+                                  it["detail"].split(", ", 1)[1])
+                           for it in group if it["status"] == "order"})
         out(f"| {owner} | {sum(c.values()):#x} | " + " | ".join(f"{c[s]:#x}" if c[s] else "" for s in STATUSES)
             + " | " + ", ".join(h for h, _ in hows.most_common()) + " | " + "<br>".join(verdicts) + " |")
     out("")

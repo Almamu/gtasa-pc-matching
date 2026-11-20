@@ -1,4 +1,5 @@
 address,source,symbol,size,fill
+859d90,src/Game/Control/script10.cpp,_MAX_HORIZ_MOUSE_ACCEL,16,00
 859da0,src/Game/Control/script10.cpp,??_7CTaskSimpleSetCharDecisionMaker@@6B@,36,00
 859dc4,src/Game/Control/script10.cpp,??_7CEntitySeekPosCalculator@@6B@,4,00
 859dc8,src/Game/Control/script10.cpp,??_7CEntitySeekPosCalculatorStandard@@6B@,4,00
@@ -21,3 +22,5 @@ address,source,symbol,size,fill
 88f0e8,src/Game/Control/script10.cpp,?CreateSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@IBEPAVCTask@@HPAVCPed@@@Z,108,00
 88f154,src/Game/Control/script10.cpp,?Clone@CTaskSimpleCarDriveTimed@@UBEPAVCTask@@XZ,36,00
 88f178,src/Game/Control/script10.cpp,?ControlSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@UAEPAVCTask@@PAVCPed@@@Z,436,00
+8a4318,src/Game/Control/script10.cpp,_$S2,24,00
+a95148,src/Game/Control/script10.cpp,_MIN_HORIZONTAL_ACCEL,24,00

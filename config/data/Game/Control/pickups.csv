@@ -1,4 +1,5 @@
 address,source,symbol,size,fill
+859af8,src/Game/Control/pickups.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
 859b04,src/Game/Control/pickups.cpp,__real@c4cf4000,4,00
 859b08,src/Game/Control/pickups.cpp,__real@44b8e000,4,00
 859b0c,src/Game/Control/pickups.cpp,__real@3b4851ec,4,00
@@ -30,4 +31,6 @@ address,source,symbol,size,fill
 859bb8,src/Game/Control/pickups.cpp,__real@353a69dc,4,00
 859bbc,src/Game/Control/pickups.cpp,__real@3cc90fdb,4,00
 88ead8,src/Game/Control/pickups.cpp,?GivePlayerGoodiesWithPickUpMI@CPickups@@SA_NGH@Z,44,00
+8a4268,src/Game/Control/pickups.cpp,_$S2,24,00
 8a5f48,src/Game/Control/pickups.cpp,?DisplayHelpMessage@CPickups@@2EA,536,00
+978618,src/Game/Control/pickups.cpp,?StaticCamStartTime@CPickups@@2IA,20568,00

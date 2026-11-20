@@ -29,3 +29,12 @@ cam2 left two more `CleanUpOldReference` sites (Camera.cpp 11236 and 12909) as w
 enclosing block has just found NULL, so the call is dead, libGTASA has no row for it (8994:3 and 10840:6 are the
 REGISTER rows only), and nothing shows the form. A macro that opens a brace scope also renumbers the function's later
 statics (StartTransition's `?EF@` to `?EG@`), as in [11-16-2352](2026-11-16-2352-a-new-block-renumbers-a-functions-static-locals-and-only-the-full-link-sees-it.md).
+
+An unused local the DWARF declares works the same way: it costs a symbol from its function on (a plain `int d;` is one
+in C1's serial, [11-20-0044](2026-11-20-0044-what-a-pads-unused-local-costs-and-which-zero-code-constructs-cost-the-same.md)),
+so the function it goes in can keep its bytes while a later one in the file moves. dwt2 (#3522, on #1640) added the
+DWARF's second, unused `float orien[3];` to CAutomobile::ProcessSwingingDoor's outer block (6a9d70): that function still
+matched, but CAutomobile::PreRender (6aab50), further down Automobile.cpp, then differed, so it didn't land. Run
+try-func on the whole file, not the function, after adding one. dwt2's unused DWARF locals (`fTurnMass` x3 in
+Physical.cpp, `Temp`, `ppAtomicData`, `fSideForce` in Automobile.cpp) cost nothing in 9 of
+the 10 functions it tried them in.

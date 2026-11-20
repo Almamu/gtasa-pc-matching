@@ -51,7 +51,13 @@ float fShapeLength = 0.4f;
 float fShapeTime = 0.05f;
 float fRangeMult = 0.6f;
 
+// defined last to first of the original's .bss (c278f8-c279cf), as the precompiled header lays out the last defined first
+float fTimeMult = 1.2f / CBoat::WAKE_LIFETIME;
+static int16 nWakeSkipCounterVertex[4];
+static int16 nWakeSkipCounters[4];
 CBoat *CBoat::apFrameWakeGeneratingBoats[4];
+static RwImVertexIndex KeepWaterOutIndices[6];
+static RxObjSpace3DVertex KeepWaterOutVertices[4];
 
 RwObject *GetBoatAtomicObjectCB(RwObject *pObject, void *data)
 {
@@ -308,8 +314,6 @@ void CBoat::PreRender()
     DoBoatSplashes(m_fxBuoyancyForce.Magnitude());
 }
 
-static RxObjSpace3DVertex KeepWaterOutVertices[4];
-static RwImVertexIndex KeepWaterOutIndices[6];
 
 void CBoat::Render()
 {
@@ -1121,9 +1125,6 @@ float CVehicle::GetHeightAboveRoad() const
     return -1.0f * CModelInfo::GetModelInfo(GetModelIndex())->GetColModel().GetBoundBoxMin().z;
 }
 
-float fTimeMult = 1.2f / CBoat::WAKE_LIFETIME;
-static int16 nWakeSkipCounters[4];
-static int16 nWakeSkipCounterVertex[4];
 
 float CBoat::IsVertexAffectedByWake(CVector Coords, CBoat *pBoat, int16 nWakeQuadrant, bool bForceCheck)
 {

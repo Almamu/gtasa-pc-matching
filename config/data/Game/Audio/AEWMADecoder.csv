@@ -178,3 +178,4 @@ address,source,symbol,size,fill
 862dd0,src/Game/Audio/AEWMADecoder.cpp,??_C@_1BC@CGFFANJJ@?$AAD?$AAu?$AAr?$AAa?$AAt?$AAi?$AAo?$AAn?$AA?$AA@,20,00
 893a04,src/Game/Audio/AEWMADecoder.cpp,??1CAEWMADecoder@@UAE@XZ,36,00
 8cc208,src/Game/Audio/AEWMADecoder.cpp,_g_wszWMDRM_RIGHT_PLAYBACK,112,00
+b6bad4,src/Game/Audio/AEWMADecoder.cpp,?hWmvcore@@3PAUHINSTANCE__@@A,8,00

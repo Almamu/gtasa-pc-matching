@@ -2481,11 +2481,13 @@ void CWorld::RemoveStaticObjects()
 }
 
 // The comparison is compiled out: only the walk over the pairs is left
-// FAKEMATCH (#2631): the original stores each position (both into one 12-byte slot) and, once per outer entity in
-// the inner loop's preheader, its model index (zero-extended, into `list`'s slot), and never reads them. libGTASA has
-// no rows for World.cpp 4740-4749, between posn2 and GetNextPtr, so code that clang compiled out was there, but its
-// text is unknown. bDebug's reader stands in for it: cl only folds the flag after dead-store elimination, and the
-// live code feeding it uses each value twice, so the copies are left as stores (docs/symptoms/2026-11-15-1112-*).
+// A stand-in for code the PC binary proves was there and neither binary's text recovers (was FAKEMATCH #2631),
+// accepted on class K's footing (#3296, 2026-11-20); bDebug and the printf are guesses: the original stores each
+// position (both into one 12-byte slot) and, once per outer entity in the inner loop's preheader, its model index
+// (zero-extended, into `list`'s slot), and never reads them. libGTASA has no rows for World.cpp 4740-4749, between
+// posn2 and GetNextPtr, so code that clang compiled out was there, but its text is unknown. bDebug's reader stands in
+// for it: cl only folds the flag after dead-store elimination, and the live code feeding it uses each value twice, so
+// the copies are left as stores (docs/symptoms/2026-11-15-1112-*).
 void CWorld::TestForBuildingsOnTopOfEachOther(CPtrList &list)
 {
     CPtrNode *pNode = list.GetHeadPtr();
