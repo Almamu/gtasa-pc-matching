@@ -2155,6 +2155,7 @@ void CTaskSimpleCarSetPedOut::PositionPedOutOfCollision(CPed *pPed, CVehicle *pV
 
 bool CTaskSimpleCarSetPedOut::ProcessPed(CPed *pPed)
 {
+    CVector vecNewPosition;
     pPed->SetUsesCollision(true);
     pPed->m_nPedFlags.bInVehicle = false;
     pPed->UpdateStatLeavingVehicle();

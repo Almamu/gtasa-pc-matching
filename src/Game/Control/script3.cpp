@@ -62,6 +62,8 @@ Int8 CRunningScript::ProcessCommands500To599(Int32 CurrCommand)
     Char TextLabel[10];
     Char ModelFilename[15];
     CVector vCarUp;
+    CVector FirstPedCoors, SecondPedCoors;
+    CVector Diff;
     Int32 ActualIndex, PickupIndex;
     Int16 GarageIndex;
     Char GarageName[10];

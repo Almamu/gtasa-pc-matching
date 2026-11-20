@@ -158,6 +158,7 @@ void CBirds::Update()
     {
         Int32 NumBirdsToBeCreated, Random, Random2;
         float Range, HeightOffset, Angle;
+        CVector FlightDir;
 
         NumBirdsToBeCreated = CGeneral::GetRandomNumberInRange(1, MAX_NUM_BIRDS + 1 - NumberOfBirds);
 

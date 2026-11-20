@@ -1115,9 +1115,14 @@ Int8 CRunningScript::ProcessCommands1500To1599(Int32 CurrCommand)
     CPed *pPed, *pSecondPed;
     CVehicle *pVehicle, *pSecondVehicle;
     CVector TempCoors;
+    CVector TempVec;
+    CVector NewCoors;
+    CVector ObjRightVec, ObjUpVec, ObjForwardVec;
+    CVector rightVec, upVec, forwardVec;
     float MinX, MinY;
     float MaxX, MaxY;
     float temp_float;
+    CVector CurrentObjectSpeed;
     CRGBA tempRGBA;
     Char AnimName[24];
     CAnimBlendAssociation *pAnim;

@@ -1165,6 +1165,7 @@ bool CPhysical::ApplyCollisionAlt(CEntity *pEntity, CColPoint &colPoint, float &
     if (m_pAttachToEntity && m_pAttachToEntity->GetIsPhysical() && m_pAttachToEntity->GetType() != ENTITY_TYPE_PED)
     {
         float fTempImpulseMagnitude = 0.0f;
+        CColPoint tempAttachCol;
         ((CPhysical *)m_pAttachToEntity)->ApplySoftCollision(pEntity, colPoint, fTempImpulseMagnitude);
     }
 

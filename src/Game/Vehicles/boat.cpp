@@ -466,6 +466,8 @@ void CBoat::SetModelIndex(uint32 index)
 
 void CBoat::SetupModelNodes()
 {
+    CVehicleModelInfo *pModelInfo;
+
     for (int32 i = 0; i < MAX_BOAT_NODES; i++)
         m_aBoatNodes[i] = NULL;
     CClumpModelInfo::FillFrameArray((RpClump *)m_pRwObject, m_aBoatNodes);

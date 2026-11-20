@@ -435,6 +435,7 @@ bool CPed::DoGunFlash(int32 nDuration, bool bLHand)
     {
         float fAngle = CGeneral::GetRandomNumberInRange(-360.0f, 360.0f);
         RwMatrix *pFlashMatrix = RwFrameGetMatrix(m_pWeaponFlashFrame);
+        RwV3d vPos;
 
         RwMatrixRotate(pFlashMatrix, &CPedIK::XaxisIK, fAngle, rwCOMBINEPRECONCAT);
     }
@@ -4109,6 +4110,7 @@ void CPed::PlayFootSteps()
 
         if (bThisPedIsSkater)
         {
+            CVector vec;
             float fVolume;
             float leftFootDown;
             // unused: the DWARF lists them (lines 4880 and 4881, static locals at the function's scope, LLVM 5's

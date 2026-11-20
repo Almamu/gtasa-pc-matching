@@ -1096,6 +1096,7 @@ void CGameLogic::UpdateSkip()
         if (CTimer::GetTimeInMilliseconds() > SkipTimer)
         {
             float Distance;
+            CVector2D Temp;
 
             CTimer::Suspend();
             CStreaming::LoadSceneCollision(SkipDestination);

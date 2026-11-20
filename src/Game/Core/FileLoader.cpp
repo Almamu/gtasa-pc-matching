@@ -281,6 +281,7 @@ bool CFileLoader::LoadClumpFile(RwStream *pStream, uint32 index)
 
 bool CFileLoader::StartLoadClumpFile(RwStream *pStream, uint32 index)
 {
+    RpClump *pClump;
     bool rt;
     bool bIsVehicle = CModelInfo::GetModelInfo(index)->GetModelType() == MI_TYPE_VEHICLE;
 

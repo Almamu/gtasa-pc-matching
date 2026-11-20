@@ -192,6 +192,7 @@ CZoneInfo *CTheZones::GetZoneInfo(const CVector *pPoint, CZone **ppZoneReturn)
 
 void CTheZones::FillZonesWithGangColours(bool bSwitchOff)
 {
+    CZone *pSmallestZone;
     Int32 I;
 
     for (I = 0; I < TotalNumberOfZoneInfos; I++)

@@ -523,6 +523,7 @@ void CText::LoadMissionText(char *pMissionTextStem)
     Int16 MissionTextIndexToLoad;
     UInt16 IgnoreLoop;
     UInt32 NumOfCharactersRead;
+    Int32 SizeRead;
     Char CharacterFromFile;
     Char CheckName[10];
 

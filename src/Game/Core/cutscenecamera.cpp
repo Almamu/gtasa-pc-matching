@@ -211,6 +211,8 @@ void FindSplinePathPositionFloat(float *pResult, float *pPath, float Timer, UInt
     else if (TimerFraction < 0.0f)
         TimerFraction = 0.0f;
 
+    int NoOfPoints;
+
     if (Timer > TotalFinishTime)
         TimerFraction = 1.0f;
 
