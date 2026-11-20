@@ -16,8 +16,10 @@ static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/world/baclu
 RwPluginRegistry atomicTKList = {sizeof(RpAtomic), sizeof(RpAtomic), 0, 0, NULL, NULL};
 RwPluginRegistry clumpTKList = {sizeof(RpClump), sizeof(RpClump), 0, 0, NULL, NULL};
 
-static RwInt32 _rpClumpCameraExtOffset;
-static RwInt32 _rpClumpLightExtOffset;
+/* Set to 0: the original's .bss has the two after the file's other statics, in this order (c924d8, c924dc), which VC6
+   gives only to statics with an initialiser (see docs/decompiling.md's RenderWare .bss) */
+static RwInt32 _rpClumpCameraExtOffset = 0;
+static RwInt32 _rpClumpLightExtOffset = 0;
 
 /* The clump module's globals, as baworld.c defines them, and Android's baclump.h types */
 typedef struct rpClumpGlobals rpClumpGlobals;
@@ -28,7 +30,7 @@ struct rpClumpGlobals
     RwFreeList *clumpFreeList;
 };
 
-extern RwModuleInfo clumpModule;
+static RwModuleInfo clumpModule;
 
 #define RWCLUMPGLOBAL(var) (RWPLUGINOFFSET(rpClumpGlobals, RwEngineInstance, clumpModule.globalsOffset)->var)
 
@@ -39,11 +41,11 @@ extern RwModuleInfo clumpModule;
    set the order of its two reloads where its atomic loop's exits join (#2606) */
 RwInt32 _rpAtomicFreeListBlockSize = 128;
 RwInt32 _rpAtomicFreeListPreallocBlocks = 1;
-extern RwFreeList _rpAtomicFreeList;
+static RwFreeList _rpAtomicFreeList;
 
 RwInt32 _rpClumpFreeListBlockSize = 128;
 RwInt32 _rpClumpFreeListPreallocBlocks = 1;
-extern RwFreeList _rpClumpFreeList;
+static RwFreeList _rpClumpFreeList;
 
 /* The atomic's rights to render, as the SDK's world/baclump.c (rpworld.lib's baclump.obj has the game's bytes) and
    Android's baclump.cpp write them */

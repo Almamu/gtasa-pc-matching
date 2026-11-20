@@ -389,7 +389,9 @@ bool CCarEnterExit::IsCarQuickJackPossible(const CVehicle &vehicle, const int iD
 {
     if (iDoor == CAR_DOOR_LF && vehicle.GetBaseVehicleType() == VEHICLE_TYPE_CAR &&
         !vehicle.IsDoorMissing(CAR_DOOR_LF) && vehicle.IsDoorClosed(CAR_DOOR_LF) && vehicle.CanPedOpenLocks(&ped) &&
-        // FAKEMATCH (#1038): the original only loads the byte of m_nVehicleFlags at 0x429 here, the test of whichever
+        // A stand-in for text neither binary can recover (was FAKEMATCH #1038), accepted as class K by the
+        // maintainer (#3296, 2026-11-20).
+        // The original only loads the byte of m_nVehicleFlags at 0x429 here, the test of whichever
         // bit it was being optimised away with the branch; bIsVan is a guess that gives the same load
         vehicle.pDriver && vehicle.pDriver->GetCharCreatedBy() != MISSION_CHAR && !vehicle.m_nVehicleFlags.bIsVan)
         return false;
@@ -1979,7 +1981,8 @@ bool CTaskUtilityLineUpPedWithCar::ProcessPed(CPed *pPed, CVehicle *pVehicle, CA
             fXBlend = 1.0f;
             fZBlend = 0.0f;
             break;
-        // FAKEMATCH (#3284): two arms with the same body where Android has one; the cross-jumper merges them, but the
+        // Accepted as the original's: class U, maintainer 2026-11-20 on #3296 (was FAKEMATCH #3284).
+        // Two arms with the same body where Android has one; the cross-jumper merges them, but the
         // frame counts each arm's references first, which puts fXBlend's slot below vecOffset's (one arm: 71 off)
         case ANIM_VEH_PULLOUT_LHS:
         case ANIM_VEH_PULLOUT_RHS:

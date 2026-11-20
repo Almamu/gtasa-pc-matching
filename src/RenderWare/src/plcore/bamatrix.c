@@ -11,7 +11,9 @@ static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/src/plcore/
 
 #define RWMATRIXGLOBAL(var) (RWPLUGINOFFSET(rwMatrixGlobals, RwEngineInstance, matrixModule.globalsOffset)->var)
 
-static RwModuleInfo matrixModule;
+/* Set to 0: the original's .bss has it after _rwMatrixOpen's matrixFreeList (c979bc), which VC6 gives only to a static
+   with an initialiser (symptom 2026-11-19-2241) */
+static RwModuleInfo matrixModule = {0, 0};
 
 static RwInt32 _rwMatrixFreeListBlockSize = 256;
 static RwInt32 _rwMatrixFreeListPreallocBlocks = 1;

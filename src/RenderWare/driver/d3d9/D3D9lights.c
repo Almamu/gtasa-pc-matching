@@ -27,18 +27,20 @@ extern RwRGBAReal AmbientSaturated;
 
 static D3DLIGHT9 PointLight;
 static D3DLIGHT9 DirectionalLight;
-static RwInt32 D3D9LightOffset;
-static RwUInt32 VideoCardMaxActiveLights;
-static RwInt32 NumLightIndexFree;
-static RwInt32 MaxLightIndexFree;
-static RwInt32 MaxLightIndex;
-static RwInt32 *LightIndexFree;
-static RwInt32 *LightsToEnable;
-static RwUInt32 NumLightsToEnable;
-static RwUInt32 MaxLightsToEnable;
-static RwInt32 *LightsToDisable;
-static RwUInt32 NumLightsToDisable;
-static RwUInt32 MaxLightsToDisable;
+/* Set to 0: the original's .bss has these after the two lights, in this order (c926b0-c926dc), which VC6 gives only
+   to statics with an initialiser (symptom 2026-11-19-2241) */
+static RwInt32 D3D9LightOffset = 0;
+static RwUInt32 VideoCardMaxActiveLights = 0;
+static RwInt32 NumLightIndexFree = 0;
+static RwInt32 MaxLightIndexFree = 0;
+static RwInt32 MaxLightIndex = 0;
+static RwInt32 *LightIndexFree = NULL;
+static RwInt32 *LightsToEnable = NULL;
+static RwUInt32 NumLightsToEnable = 0;
+static RwUInt32 MaxLightsToEnable = 0;
+static RwInt32 *LightsToDisable = NULL;
+static RwUInt32 NumLightsToDisable = 0;
+static RwUInt32 MaxLightsToDisable = 0;
 
 /* Gives a light a D3D index if it has none, reusing a freed one first */
 #define D3D9LIGHTGETINDEX(lightData)                                                                                   \

@@ -27,6 +27,7 @@ address,source,symbol,size,fill
 896764,src/Game/Peds/Population.cpp,?AddPedAtAttractor@CPopulation@@SAEHPAVC2dEffect@@VCVector@@PAVCEntity@@H@Z,36,00
 896788,src/Game/Peds/Population.cpp,?AddToPopulation@CPopulation@@SA_NMMMM@Z,100,00
 8a512c,src/Game/Peds/Population.cpp,_$S2,24,00
+8d2530,src/Game/Peds/Population.cpp,?PedDensityMultiplier@CPopulation@@2MA,416,00
 c0fcc0,src/Game/Peds/Population.cpp,_MIN_HORIZONTAL_ACCEL,24,00
 c0fd00,src/Game/Peds/Population.cpp,?aTempColPoints@?1??TestSafeForRealObject@CPopulation@@SA_NPAVCDummyObject@@@Z@4PAVCColPoint@@A,1408,00
 c10280,src/Game/Peds/Population.cpp,?$S13@?1??TestSafeForRealObject@CPopulation@@SA_NPAVCDummyObject@@@Z@4IA,8,00

@@ -270,7 +270,9 @@ enum
 class SurfaceInfos_c
 {
     float m_adhesiveLimitTable[36];
-    SurfaceInfo_t m_surfaceInfos[209];
+    // NUM_SURFACE_TYPES (179) on PC, where Android has 209: the original has CTimeCycle's .bss from
+    // g_surfaceInfos + 0x8f8 (b79e30), and 0x90 + 179 * 12 is 0x8f4
+    SurfaceInfo_t m_surfaceInfos[NUM_SURFACE_TYPES];
 public:
     SurfaceInfos_c();
     ~SurfaceInfos_c();

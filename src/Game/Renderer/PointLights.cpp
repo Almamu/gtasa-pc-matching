@@ -22,6 +22,10 @@ CVector CPointLights::aCachedMapReads[NUM_CACHED_MAP_READS];
 float CPointLights::aCachedMapReadResults[NUM_CACHED_MAP_READS];
 Int32 CPointLights::NextCachedValue;
 
+// Android's is a static const. The original's is a global (?FogSizes@@3PAMA: not const) at the start of this file's
+// .data (8d5068)
+float FogSizes[8] = {1.3f, 2.0f, 1.7f, 2.0f, 1.4f, 2.1f, 1.5f, 2.3f};
+
 void CPointLights::Init()
 {
     Int32 C;
@@ -230,9 +234,6 @@ void CPointLights::RemoveLightsAffectingObject()
 {
     RemoveExtraDirectionalLights(Scene.world);
 }
-
-// in .data, between other files' data
-extern float FogSizes[8];
 
 // PC's is older than Android's: the coordinates are cut to 16 bits and rounded down with a %, the sprite's index comes
 // from the shifted coordinates with its low bit as the test, and the light type is tested with ifs. X, Y and Index

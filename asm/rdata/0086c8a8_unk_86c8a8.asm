@@ -26,9 +26,6 @@ public unk_86c930
 public unk_86c934
 public unk_86c938
 public unk_86c940
-public aM_steal_ped
-public aM_weak_ped
-public aM_tough_ped
 .rdata segment byte public use32 READONLY 'CONST'
 unk_86c8a8:
 db 0Ah,0D7h,0A3h,03Bh
@@ -77,11 +74,5 @@ unk_86c938:
 db 01Eh,00h,00h,00h,04h,00h,00h,00h
 unk_86c940:
 db 00h,00h,080h,03Dh,0F4h,01h,00h,00h
-aM_steal_ped:
-db 06Dh,05Fh,073h,074h,065h,061h,06Ch,02Eh,070h,065h,064h,00h
-aM_weak_ped:
-db 06Dh,05Fh,077h,065h,061h,06Bh,02Eh,070h,065h,064h,00h,00h
-aM_tough_ped:
-db 06Dh,05Fh,074h,06Fh,075h,067h,068h,02Eh,070h,065h,064h,00h,00h,00h,00h,00h
 .rdata ends
 end

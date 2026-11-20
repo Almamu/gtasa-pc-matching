@@ -12,7 +12,10 @@
 #include "../Core/Camera.h"
 #include "../Vehicles/handlingMgr.h"
 
+// Android's, in its order
 CText TheText;
+char gGxtString[550];
+char gGxtString2[550];
 char GxtErrorString[25];
 
 static unsigned char FrenchUpperCaseTable[128] = {

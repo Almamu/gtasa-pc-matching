@@ -289,14 +289,16 @@ bool CPlayerPed::IsHidden() const
 void CPlayerPed::ReApplyMoveAnims()
 {
     AnimationId moveAnims[] = {ANIM_STD_WALK, ANIM_STD_RUN, ANIM_STD_RUNFAST, ANIM_STD_IDLE, ANIM_STD_STARTWALK};
+    // at function scope, as libGTASA's DWARF has them
+    CAnimBlendAssociation *pAnim;
+    CAnimBlendStaticAssociation *pNeededAnim;
 
     for (int32 i = 0; i < 5; i++)
     {
-        CAnimBlendAssociation *pAnim = RpAnimBlendClumpGetAssociation((RpClump *)m_pRwObject, moveAnims[i]);
+        pAnim = RpAnimBlendClumpGetAssociation((RpClump *)m_pRwObject, moveAnims[i]);
         if (pAnim)
         {
-            CAnimBlendStaticAssociation *pNeededAnim =
-                CAnimManager::GetAnimAssociation(m_motionAnimGroup, moveAnims[i]);
+            pNeededAnim = CAnimManager::GetAnimAssociation(m_motionAnimGroup, moveAnims[i]);
             if (pAnim->GetAnimHashKey() != pNeededAnim->GetAnimHashKey())
             {
                 CAnimBlendAssociation *pNewAnim =
@@ -1037,7 +1039,8 @@ bool CPlayerPed::CanIKReachThisTarget(CVector Target, CWeapon *pWeapon, bool bTe
 
 CPlayerInfo *CPlayerPed::GetPlayerInfoForThisPlayerPed()
 {
-    for (Int32 Loop = 0; Loop < 2; Loop++)
+    Int32 Loop;  // at function scope in libGTASA's DWARF
+    for (Loop = 0; Loop < 2; Loop++)
     {
         if (CWorld::Players[Loop].pPed == this)
             return &CWorld::Players[Loop];
@@ -1382,6 +1385,8 @@ void nullsub_409()
 {
 }
 
+// bResult and the two tests on rows of their own are libGTASA's (DWARF local; rows 2440:17, 2442:6, 2445:6/17). Its
+// inlined CVector(0, 0, 0)s and pHitEntity's NULL (row 2438:11) are left out: PC's code has none of those stores
 bool LOSBlockedBetweenPeds(CEntity *pPed1, CEntity *pPed2)
 {
     CVector VecPos1;
@@ -1405,8 +1410,9 @@ bool LOSBlockedBetweenPeds(CEntity *pPed1, CEntity *pPed2)
 
     CColPoint colPoint;
     CEntity *pHitEntity;
-    if (!CWorld::ProcessLineOfSight(VecPos1, VecPos2, colPoint, pHitEntity, true, false, false, true, false, false,
-                                    false, true))
+    bool bResult = CWorld::ProcessLineOfSight(VecPos1, VecPos2, colPoint, pHitEntity, true, false, false, true, false,
+                                              false, false, true);
+    if (!bResult)
         return false;
     if (pHitEntity != pPed2)
         return true;
@@ -2015,8 +2021,8 @@ void CPlayerPed::MakeThisPedJoinOurGroup(CPed *pCandidate)
         return;
     }
 
-    CTask *pActiveTask =
-        pCandidate->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT);
+    CTask *pActiveTask = pCandidate->GetPedIntelligence()->GetTaskManager().FindActiveTaskByType(
+        CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT);
     if (pActiveTask)
         return;
 

@@ -66,3 +66,8 @@ unk_8d62c0,__placed_d8d62a4,28
 unk_8d62c4,__placed_d8d62a4,32
 __rpMaterialFreeListBlockSize,__placed_d8d62a4,36
 __rpMaterialFreeListPreallocBlocks,__placed_d8d62a4,40
+materialRightsValue,__placed_dc924e8,0
+unk_c924ec,__placed_dc924e8,4
+materialRightsPlugin,__placed_dc924e8,40
+unk_c92514,__placed_dc924e8,44
+unk_c92518,__placed_dc924e8,48

@@ -66,6 +66,19 @@
 
 #define strcasecmp _stricmp
 
+// the file's .data (8d2530), Android's
+float CPopulation::PedDensityMultiplier = 1.0f;
+Int32 CPopulation::m_AllRandomPedsThisType = -1;
+Int32 CPopulation::MaxNumberOfPedsInUse = 25;
+Int32 CPopulation::NumberOfPedsInUseInterior = 40;
+UInt32 CPopulation::m_TranslationArray[33][3] = {
+    {0, 1, 2},    {3, 4, 5},    {6, 7, 8},    {9, 9, 9},    {10, 10, 10}, {11, 12, 13}, {14, 15, 16},
+    {17, 18, 19}, {20, 21, 22}, {23, 24, 25}, {26, 27, 28}, {29, 29, 29}, {30, 31, 32}, {33, 34, 35},
+    {36, 37, 38}, {39, 39, 39}, {40, 40, 40}, {41, 41, 41}, {42, 42, 42}, {43, 43, 43}, {44, 44, 44},
+    {45, 45, 45}, {46, 46, 46}, {47, 47, 47}, {48, 48, 48}, {49, 49, 49}, {50, 50, 50}, {51, 51, 51},
+    {52, 52, 52}, {53, 53, 53}, {54, 54, 54}, {55, 55, 55}, {56, 56, 56},
+};
+
 void CPopulation::Initialise()
 {
     ms_nNumCivMale = 0;
@@ -1401,7 +1414,9 @@ Int32 CPopulation::ChooseCivilianOccupation(bool bMustBeMale, bool bMustBeFemale
 
     if (!bTestForUsedOccupations)
         return 7;
-    // FAKEMATCH (#2679): a stand-in condition; any side-effect-free compare that returns -1 both ways gives these bytes
+    // A stand-in for text neither binary can recover (was FAKEMATCH #2679), accepted as class K by the
+    // maintainer (#3296, 2026-11-20).
+    // A stand-in condition; any side-effect-free compare that returns -1 both ways gives these bytes
     if (bAtAttractor)
         return -1;
     return -1;
@@ -1547,9 +1562,10 @@ Int32 CPopulation::PickRiotRoadBlockCar()
     for (Int32 C = 0; C < 23; C++)
     {
         Int32 MI = m_AppropriateLoadedCars.GetMember(C);
-        // FAKEMATCH (#1082): the original tests the index's sign before the list. Two lines without rows sit between MI's
-        // and the test's in its line table, room for this (clang drops it, as C is never negative), but its text is
-        // a guess
+        // The original tests the index's sign before the list (`test edx, edx; jl` to the step), and cl 13 adds no
+        // test the source lacks (docs/decompiling.md, "Statements the asm shows"). Two lines without rows sit between
+        // MI's and the test's in libGTASA's line table, where clang drops it, as C is never negative. (fmb,
+        // 2026-11-20) Was FAKEMATCH #1082, now a note
         if (C < 0)
             continue;
         if (((CVehicleModelInfo *)CModelInfo::GetModelInfo(MI))->GetVehicleList() != 5 &&
@@ -1561,9 +1577,10 @@ Int32 CPopulation::PickRiotRoadBlockCar()
     for (Int32 C = 0; C < 23; C++)
     {
         Int32 MI = m_InAppropriateLoadedCars.GetMember(C);
-        // FAKEMATCH (#1082): the original tests the index's sign before the list. Two lines without rows sit between MI's
-        // and the test's in its line table, room for this (clang drops it, as C is never negative), but its text is
-        // a guess
+        // The original tests the index's sign before the list (`test edx, edx; jl` to the step), and cl 13 adds no
+        // test the source lacks (docs/decompiling.md, "Statements the asm shows"). Two lines without rows sit between
+        // MI's and the test's in libGTASA's line table, where clang drops it, as C is never negative. (fmb,
+        // 2026-11-20) Was FAKEMATCH #1082, now a note
         if (C < 0)
             continue;
         if (((CVehicleModelInfo *)CModelInfo::GetModelInfo(MI))->GetVehicleList() != 5 &&
@@ -2793,8 +2810,10 @@ bool CPopulation::AddToPopulation(float fMinRad, float fMaxRad, float fMinRadClo
                     pFirstPed = pThisPed;
 
                 CVisibilityPlugins::SetClumpAlpha((RpClump *)pThisPed->GetRwObject(), 0);
-                // FAKEMATCH (#2529): the original's latch tests these two (libGTASA's has NumPedsInGroup > 1, at line 0)
-                // before the loop condition; no line of the source is left for them
+                // The original's latch tests these two before the loop condition, and returns: cl 13 adds no test
+                // the source lacks (docs/decompiling.md, "Statements the asm shows"). libGTASA's latch has
+                // NumPedsInGroup > 1 at line 0, clang having dropped the other, and with no test there its code differs
+                // (spl3). (fmb, 2026-11-20) Was FAKEMATCH #2529, now a note
                 if (PedInGroup + 1 > NumPedsInGroup || NumPedsInGroup <= 1)
                     return bMorePedsNeeded;
             }

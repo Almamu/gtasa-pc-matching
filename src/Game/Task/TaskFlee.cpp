@@ -410,7 +410,8 @@ CTask *CTaskComplexSmartFleePoint::CreateFirstSubTask(CPed *pPed)
 // of line (420e30), which the IsSet() && gives (Android has IsOutOfTime alone, inlined), and both differences are
 // FromSubtract (Android has `CVector vDiff = a - b` and `vDiff = a - b`): with the second as an assignment the first
 // one's squares add z, x, y where the original has z, y, x.
-// FAKEMATCH (#2237): pReturnTask = m_pSubTask is in both arms of the direction test, where Android has it once after
+// Accepted as the original's: class U, maintainer 2026-11-20 on #3296 (was FAKEMATCH #2237).
+// pReturnTask = m_pSubTask is in both arms of the direction test, where Android has it once after
 // the if. With one the allocator's log has the wander block's pPed at 21 and pReturnTask at 16, so pPed takes edi and
 // its load is hoisted above the task type's test; the original has pReturnTask in edi, the wander block's pPed in ebx
 // and the other branch's in edi. Registers are allocated before cross-jumping, so the second copy is one more block

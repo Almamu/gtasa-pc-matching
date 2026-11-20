@@ -335,6 +335,7 @@ void CPhysical::ApplyTurnForce(CVector vecForce, CVector vecOffset)
         return;
 
     CVector vecCOM(0.0f, 0.0f, 0.0f);
+    float fTurnMass;  // unused: libGTASA's DWARF declares it
     if (!m_nPhysicalFlags.bHangingPhysics)
         vecCOM = Multiply3x3(GetMatrix(), m_vecCOM);
 
@@ -689,6 +690,7 @@ bool CPhysical::ApplySoftCollision(CEntity *pEntity, CColPoint &colPoint, float 
 
     float fSpeedAlongNormal = DotProduct(vecSpeed, vecCollisionNormal);
 
+    float fTurnMass;  // unused: libGTASA's DWARF declares it
     CVector vecCOM = Multiply3x3(GetMatrix(), m_vecCOM);
     if (m_nPhysicalFlags.bHangingPhysics)
         vecCOM = CVector(0.0f, 0.0f, 0.0f);
@@ -1210,6 +1212,7 @@ bool CPhysical::ApplyCollisionAlt(CEntity *pEntity, CColPoint &colPoint, float &
 
         if (fSpeedAlongNormal < 0.0f)
         {
+            float fTurnMass = m_fTurnMass;  // unused: libGTASA's DWARF declares it
             CVector vecCOM = Multiply3x3(GetMatrix(), m_vecCOM);
             if (m_nPhysicalFlags.bHangingPhysics)
                 vecCOM = CVector(0.0f, 0.0f, 0.0f);

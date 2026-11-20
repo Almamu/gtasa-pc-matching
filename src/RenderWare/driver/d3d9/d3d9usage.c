@@ -10,7 +10,9 @@ static const char rcsid[] = "@@@@(#)$Id: //RenderWare/dev/rwsdk/world/pipe/p2/d3
 
 static RwModuleInfo _RpUsageFlagsModule;
 static RwInt32 _rpD3D9GeometryUsageFlagOffset;
-static RwInt32 _rpD3D9WorldSectorUsageFlagOffset;
+/* Set to 0: the original's .bss has it after _rpD3D9GeometryUsageFlagOffset (c926ec), which VC6 gives only to a
+   static with an initialiser (symptom 2026-11-19-2241) */
+static RwInt32 _rpD3D9WorldSectorUsageFlagOffset = 0;
 
 #define D3D9USAGEFLAGS(object, offset) (*(RwUInt32 *)(((RwUInt8 *)(object)) + (offset)))
 
