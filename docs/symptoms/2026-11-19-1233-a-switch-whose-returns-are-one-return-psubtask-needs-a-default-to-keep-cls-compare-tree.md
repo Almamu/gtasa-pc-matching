@@ -32,3 +32,13 @@ The default stays tagged (FAKEMATCH #3418, #3419): libGTASA's code has one `movs
 row between the last case and the return. Its 7 to 11 lines there (Android's text has 3) leave room for a default but
 don't show one, and room isn't evidence (as with
 [11-14-1326](2026-11-14-1326-row-less-lines-between-two-rows-can-hold-a-test-clang-proves-false.md)).
+
+In five of the six functions the tree comes without the default (crD, 2026-11-20). What the default does there is make
+the `= NULL` initialiser dead. Without it, cl keeps the NULL live in `eax` across the dispatch (`xor eax, eax` first,
+the operand in `ecx`), and the default path reaches the epilogue with no `xor`. The original has the operand in `eax`
+and one `xor eax, eax` on the shared NULL exit (KillPedOnFootMelee 626ac0, DestroyCarMelee 628a70, DestroyCarArmed
+628da0, GoToCarDoorAndStandStill 64a5f0). In DestroyCar it's both: a case with a body of its own counts as a value at
+lowering, even when that body is the default's, so `case TASK_FINISHED:` plus the default makes 4 values (a tree),
+where `case TASK_FINISHED: default:` on one body makes 3 (a sub chain). Splice test (r15c, Android's files): with the
+default added, all six give libGTASA's code and pass dwcmp `--loclists --inlined --scopes`. Their rows differ only in
+that the later rows move down by the lines added, so libGTASA can't tell the default from Android's text (#3418).
