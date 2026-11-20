@@ -127,17 +127,6 @@ void CInformFriendsEvent::Process()
     }
 }
 
-// The inform queues' limits: libGTASA's DWARF has them as enumerators of anonymous enums inside
-// CInformFriendsEventQueue (all three, Events.h:138) and CInformGroupEventQueue (MAX_QUEUE_SIZE, Events.h:193), as
-// Android's Events.h does. Here a file-local enum, as a class enum in Events.h renumbers PedGroup.cpp and
-// Init_overlay.cpp (5f8180, LoadHandlingData).
-enum
-{
-    MAX_QUEUE_SIZE = 8,
-    MIN_INFORM_TIME = 300,  // a friend is informed 300 to 800 ms after the event
-    MAX_INFORM_TIME = 800,
-};
-
 CInformFriendsEvent CInformFriendsEventQueue::ms_informFriendsEvents[MAX_QUEUE_SIZE];
 
 CInformFriendsEventQueue::CInformFriendsEventQueue()
