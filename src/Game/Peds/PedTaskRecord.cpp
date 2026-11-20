@@ -96,7 +96,8 @@ int CPedScriptedTaskRecord::GetVacantSlot()
 {
     int iVacantSlot = -1;
 
-    for (int i = 0; i < MAX_NUM_SCRIPTED_TASKS; i++)
+    int i;
+    for (i = 0; i < MAX_NUM_SCRIPTED_TASKS; i++)
     {
         if (ms_scriptedTasks[i].IsVacant())
         {
@@ -112,7 +113,8 @@ CPedScriptedTaskRecordData *CPedScriptedTaskRecord::GetRecordAssociatedWithEvent
 {
     CPedScriptedTaskRecordData *pRecord = NULL;
 
-    for (int i = 0; i < MAX_NUM_SCRIPTED_TASKS; i++)
+    int i;
+    for (i = 0; i < MAX_NUM_SCRIPTED_TASKS; i++)
     {
         if (ms_scriptedTasks[i].m_pEvent == p)
         {
@@ -128,7 +130,8 @@ CPedScriptedTaskRecordData *CPedScriptedTaskRecord::GetRecordAssociatedWithTask(
 {
     CPedScriptedTaskRecordData *pRecord = NULL;
 
-    for (int i = 0; i < MAX_NUM_SCRIPTED_TASKS; i++)
+    int i;
+    for (i = 0; i < MAX_NUM_SCRIPTED_TASKS; i++)
     {
         if (ms_scriptedTasks[i].m_pTask == p)
         {
@@ -142,7 +145,8 @@ CPedScriptedTaskRecordData *CPedScriptedTaskRecord::GetRecordAssociatedWithTask(
 
 void CPedScriptedTaskRecord::Process()
 {
-    for (int i = 0; i < MAX_NUM_SCRIPTED_TASKS; i++)
+    int i;
+    for (i = 0; i < MAX_NUM_SCRIPTED_TASKS; i++)
     {
         CPedScriptedTaskRecordData &r = ms_scriptedTasks[i];
 
@@ -196,7 +200,8 @@ int CPedScriptedTaskRecord::GetStatus(const CPed *pPed, const int iCommandType)
 {
     int iStatus = -1;
 
-    for (int i = 0; i < MAX_NUM_SCRIPTED_TASKS; i++)
+    int i;
+    for (i = 0; i < MAX_NUM_SCRIPTED_TASKS; i++)
     {
         const CPedScriptedTaskRecordData &r = ms_scriptedTasks[i];
         if ((iCommandType == -1 || r.m_iCommandType == iCommandType) && r.m_pPed == pPed)
@@ -213,7 +218,8 @@ int CPedScriptedTaskRecord::GetStatus(const CPed *pPed)
 {
     bool bStatus = false;
 
-    for (int i = 0; i < MAX_NUM_SCRIPTED_TASKS; i++)
+    int i;
+    for (i = 0; i < MAX_NUM_SCRIPTED_TASKS; i++)
     {
         const CPedScriptedTaskRecordData &r = ms_scriptedTasks[i];
         if (r.m_pPed == pPed)
