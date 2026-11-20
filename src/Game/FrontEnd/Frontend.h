@@ -273,7 +273,8 @@ public:
     bool8 HasLanguageChanged();
     void ProcessStreaming(bool8 bLoadAllModels);
     void SmallMessageScreen(const char *pMsg);
-    void PrintRadioIcons();
+    // libGTASA DWARF: Frontend.cpp:1711 (was PrintRadioIcons, the label's name)
+    void PrintRadioStationList();
     void PrintStats();
     void PrintMap();
     void PrintBrief();
@@ -303,9 +304,13 @@ public:
     float StretchY(float y);
     void SwitchToNewScreen(int8 newCurrentScreen);
     void CheckSliderMovement(int8 LeftRight);
+    // libGTASA's DWARF declares this (Frontend.h:452); no libGTASA unit defines it: a payment (#3499)
+    void ProcessControllerInput();
     void InitialiseChangedLanguageSettings(bool ReInitControls);
     uint8 GetNumberOfMenuOptions();
     void SaveSettings();
+    // libGTASA's DWARF declares this (Frontend.h:458); no libGTASA unit defines it: a payment (#3499)
+    void DoGameResume();
     void LoadSettings();
     void SetDefaultPreferences(int8 ScreenToDefault);
     bool8 CheckFrontEndUpInput();

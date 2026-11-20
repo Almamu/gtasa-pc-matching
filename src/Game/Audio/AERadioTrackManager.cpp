@@ -2093,7 +2093,7 @@ void CAERadioTrackManager::CheckForStationRetune()
             m_bDisplayNewStationName = true;
             m_bRetuneStartedThisFrame = true;
         }
-        else if (CPad::GetPad(0)->ChangeStationUpJustUp())
+        else if (CPad::GetPad(0)->NextStationJustUp())
         {
             m_nPreviousRetunesPending = m_nRetunesPending;
             m_nRetunesPending++;
@@ -2101,7 +2101,7 @@ void CAERadioTrackManager::CheckForStationRetune()
             m_bDisplayNewStationName = true;
             m_bRetuneStartedThisFrame = true;
         }
-        else if (CPad::GetPad(0)->ChangeStationDownJustUp())
+        else if (CPad::GetPad(0)->LastStationJustUp())
         {
             m_nPreviousRetunesPending = m_nRetunesPending;
             m_nRetunesPending--;

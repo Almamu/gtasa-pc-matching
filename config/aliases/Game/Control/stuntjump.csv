@@ -15,7 +15,7 @@ name,label
 ?FindPlayerPed@@YAPAVCPlayerPed@@H@Z,_Z13FindPlayerPedi
 ?FindPlayerVehicle@@YAPAVCVehicle@@H_N@Z,_Z17FindPlayerVehicleib
 ?Get@CText@@QAEPAGPBD@Z,_ZN5CText3GetEPKc
-?GetRandomPassenger@CVehicle@@QAEPAVCPed@@XZ,CVehicle__GetRandomPassenger
+?PickRandomPassenger@CVehicle@@QAEPAVCPed@@XZ,CVehicle__GetRandomPassenger
 ?GetSlot@?$CPool@VCStuntJump@@V1@@@QAEPAVCStuntJump@@H@Z,_CPool_CStuntJump__atIndex
 ?GetVehicleAppearance@CVehicle@@QBE?AW4eVehicleAppearance@@XZ,_ZNK8CVehicle20GetVehicleAppearanceEv
 ?IncrementStat@CStats@@SAXGM@Z,_ZN6CStats13IncrementStatEtf

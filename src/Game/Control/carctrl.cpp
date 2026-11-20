@@ -9500,7 +9500,7 @@ void CCarCtrl::SteerAICarWithPhysics_OnlyMission(CVehicle *pVehicle, float *pSte
 
             if (pVehicle->GetIsLawEnforcer() && FindPlayerVehicle()->GetMoveSpeed().Magnitude2D() > 0.4f)
             {
-                CPed *pPassenger = FindPlayerVehicle()->GetRandomPassenger();
+                CPed *pPassenger = FindPlayerVehicle()->PickRandomPassenger();
                 if (pPassenger)
                 {
                     pPassenger->Say(CONTEXT_GLOBAL_CAR_POLICE_PURSUIT, 0, 1.0f, false, false, false);

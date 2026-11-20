@@ -33,7 +33,7 @@ name,label
 ?GetStatValue@CStats@@SAMG@Z,_ZN6CStats12GetStatValueEt
 ?LoadAllRequestedModels@CStreaming@@SAX_N@Z,_ZN10CStreaming22LoadAllRequestedModelsEb
 ?LoadLine@CFileLoader@@SAPADH@Z,_ZN11CFileLoader8LoadLineEi
-?PlayerClothes@@3VCPedClothesDesc@@A,_PlayerClothes
+?gOldClothesState@@3VCPedClothesDesc@@A,_PlayerClothes
 ?Players@CWorld@@2PAVCPlayerInfo@@A,_ZN6CWorld7PlayersE
 ?Remove@CWorld@@SAXPAVCEntity@@@Z,_ZN6CWorld6RemoveEP7CEntity
 ?RequestModel@CStreaming@@SAXHH@Z,_ZN10CStreaming12RequestModelEii

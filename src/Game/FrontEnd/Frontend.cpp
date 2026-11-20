@@ -827,8 +827,7 @@ void CMenuManager::UnloadTextures()
     TexturesLoaded = false;
 }
 
-// Android's PrintRadioStationList
-void CMenuManager::PrintRadioIcons()
+void CMenuManager::PrintRadioStationList()
 {
     for (uint8 c = 1; c < 13; c++)
     {
@@ -1625,7 +1624,7 @@ void CMenuManager::DrawStandardMenus(bool8 DrawingCurrentScreen)
         break;
     case SCR_AUDIO:
         if (DrawingCurrentScreen)
-            PrintRadioIcons();
+            PrintRadioStationList();
         break;
     }
 

@@ -149,7 +149,8 @@ static void WorkOutRatios(CPedClothesDesc &clothesDesc, float &normal, float &fa
     }
 }
 
-static RpAtomic *AtomicInstanceCB(RpAtomic *pAtomic, void *pData)
+// libGTASA DWARF: ClothesBuilder.cpp:292 (was AtomicInstanceCB, the label's name)
+static RpAtomic *InstanceAtomicCB(RpAtomic *pAtomic, void *pData)
 {
     RpAtomicInstance(pAtomic);
     return pAtomic;
@@ -165,7 +166,7 @@ RpClump *PreInstanceClump(RpClump *pClump)
     RwFrameScale(pFrame, &vec, rwCOMBINEREPLACE);
 
     RwCameraBeginUpdate(Scene.camera);
-    RpClumpForAllAtomics(pClump, AtomicInstanceCB, NULL);
+    RpClumpForAllAtomics(pClump, InstanceAtomicCB, NULL);
     RwCameraEndUpdate(Scene.camera);
 
     RwStream *pPreInstStream;
@@ -192,7 +193,8 @@ RpClump *PreInstanceClump(RpClump *pClump)
     return pClump;
 }
 
-RwTexture *gta_destroyTextureCB(RwTexture *pTexture, void *data)
+// libGTASA DWARF: ClothesBuilder.cpp:376 (was gta_destroyTextureCB, the label's name)
+RwTexture *RemoveTexturesCB(RwTexture *pTexture, void *data)
 {
     RwTexDictionaryRemoveTexture(pTexture);
     RwTextureDestroy(pTexture);
@@ -417,7 +419,7 @@ RpClump *CClothesBuilder::CreateSkinnedClump(RpClump *pBones, RwTexDictionary *p
 
     if ((ms_textureHasChanged || ms_ratiosHaveChanged) && !bCutsceneVersion)
     {
-        RwTexDictionaryForAllTextures(pTxd, gta_destroyTextureCB, NULL);
+        RwTexDictionaryForAllTextures(pTxd, RemoveTexturesCB, NULL);
         ConstructTextures(pTxd, clothesDescCopy.GetTextureKeyArray(), normal, fatness, strength);
     }
 

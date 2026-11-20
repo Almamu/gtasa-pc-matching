@@ -174,9 +174,14 @@ int32 CCopPed::AddCriminalToKill(CPed *pCriminal)
             m_aCriminalsImAfter[i] = NULL;
         }
     }
-    // FAKEMATCH (#492): the jnp only comes from <=, and the else's own -1 (no row of its own in the line table) is what
-    // sends the failure to the constant exit, as the original's does, rather than through index's reload
-    if (!(pCriminal->m_nHealth <= 0.0f))
+    // libGTASA's row 603 has the health load at column 31, 25 after the condition's start (6): `!pCriminal || ` ahead
+    // of the member, as here (Android's `> 0.0f` alone is at +11). The pointer test folds in both builds, the failure
+    // return has no row (as 590's), and the search loop sits in the else at two tabs (608). With the two-term test
+    // cl lays the else first and sends the -1 to the constant exit; `<=` gives PC's jnp (r15c gives libGTASA's code
+    // for this text too)
+    if (!pCriminal || pCriminal->m_nHealth <= 0.0f)
+        return -1;
+    else
     {
         for (i = 0; i < 5; i++)
         {
@@ -186,8 +191,6 @@ int32 CCopPed::AddCriminalToKill(CPed *pCriminal)
                 return i;
         }
     }
-    else
-        return -1;
     if (index != -1)
     {
         m_aCriminalsImAfter[index] = pCriminal;

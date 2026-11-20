@@ -167,6 +167,12 @@ inline CVector operator*(const CVector &v, float f)
 {
     return f * v;
 }
+// libGTASA's DWARF has this body in Vector.h (line 117), as Android's Vector.h does (Physical.cpp and Floater.cpp
+// use it)
+inline CVector operator*(const CVector &v1, const CVector &v2)
+{
+    return CVector(v1.x * v2.x, v1.y * v2.y, v1.z * v2.z);
+}
 inline CVector operator/(const CVector &v, float f)
 {
     return v * (1.0f / f);

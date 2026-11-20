@@ -160,7 +160,8 @@ public:
         return ms_aRepeatSectors[x + y * 16];
     }
     static CPtrListDoubleLink &GetMovingEntityPtrList();
-    static CPtrListDoubleLink &GetObjectsWithControlCodePtrList();
+    // in the class, where libGTASA's DWARF declares it (World.h:111); Object.cpp emits PC's copy (59f040)
+    static CPtrListDoubleLink &GetObjectsWithControlCodePtrList() { return ms_listObjectsWithControlCode; }
     // the increment first, as every copy in this binary has it (cmp 0xffff; jae to the clear)
     static void AdvanceCurrentScanCode()
     {
@@ -178,6 +179,11 @@ public:
     static void ClearForRestart();
     static void Process();
     static void ShutDown();
+    // libGTASA's DWARF declares these (World.h:127, 136, 192, 237); no libGTASA unit defines them: a payment (#3499)
+    static float GetLightingAtPoint(const CVector &, float);
+    static void Render();
+    static void CheckBuildingOrientations();
+    static void FindZoneRespawnPoint(eLevelName, eLevelName, CVector *);
     static void RemoveReferencesToDeletedObject(CEntity *pToBeDeletedEntity);
     static bool ProcessVerticalLine(const CVector &vecStart, float zEnd, CColPoint &colPoint, CEntity *&refEntityPtr,
                                     bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects,
