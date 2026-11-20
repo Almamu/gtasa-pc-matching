@@ -42,6 +42,13 @@ DWARF declares and the text lacks is the first thing to try. In `CRope::Update` 
 line 878, in the block with `PickUpCoors`) keeps every byte. It doesn't stand in for either of #2739's blocks, as each
 one alone still changes the code.
 
+A dead store of a constant can't stand in either, as it doesn't number anything. In `CPhysical::ApplyCollision(CPhysical
+*)`, libGTASA's location list for MassMultA starts at `=1.0f`, from the same address as MassMultB's initialiser. An r15c
+splice of `float MassMultA = 1.0f;` into Android's file reproduces both lists (dst's lead, #3535). Under cl 13 the
+initialiser and a `MassMultA = 1.0f;` store before the first test both give, without #2116's dead temporary, exactly the
+asm with nothing added, and with the temporary they give the matched one. So the initialiser is backed and free, and the
+temporary stays.
+
 The kit is in `~/.cache/gtasa-pc/research/crF/bin/`. `sw.py` runs the sweep with exact frame offsets. `mkvar.py` writes
 sibling variants (`--dead N` drops a `bool x = false; if (x) ...` block). `fnpad.sh` puts pads before the function,
 `batch.sh` and `exp1.sh` run the 16 cases, and `logdiff.py` compares two logs.

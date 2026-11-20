@@ -2070,7 +2070,7 @@ bool CPhysical::ApplyCollision(CPhysical *pPhysical, CColPoint &colPoint, float 
     float E;
     float Mb, Ma;
     float TurnMassA, TurnMassB;
-    float MassMultA;
+    float MassMultA = 1.0f; // libGTASA's location list starts at 1.0f, as the r15c splice of this initialiser gives (crF)
     float MassMultB = 1.0f;
     bool bThisStandingOnPhysical = false;
     bool bPhysicalStandingOnThis = false;
