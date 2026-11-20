@@ -49,16 +49,38 @@ extern UInt8 gaGangColoursR[10];
 extern UInt8 gaGangColoursG[10];
 extern UInt8 gaGangColoursB[10];
 
-bool CGangWars::bGangWarsActive;
-bool CGangWars::bTrainingMission;
+// Android's definitions, in Android's order. The original's .bss (96ab28-96abd4) is the plain ones reversed, then
+// bGangWarsActive, bTrainingMission, bPlayerIsCloseby, bCanTriggerGangWarWhenOnAMission, NumSpecificZones, RadarBlip,
+// TerritoryUnderControlPercentage and bIsPlayerOnAMission in this order, the way cl lays out globals with an
+// initialiser after the others (docs/symptoms/2026-11-20-1342-*), then the header constants and the two CVectors.
+// Android has none on them; the `= 0`s stand for what the PC binary shows and neither binary can spell out.
+bool CGangWars::bGangWarsActive = false;
+bool CGangWars::bTrainingMission = false;
 Int32 CGangWars::ZoneInfoForTraining = -1;
-bool CGangWars::bCanTriggerGangWarWhenOnAMission;
-Int32 CGangWars::NumSpecificZones;
+CZoneInfo *CGangWars::pZoneInfoToFightOver;
+CZone *CGangWars::pZoneToFightOver;
+Int32 CGangWars::Gang1;
+bool CGangWars::bPlayerIsCloseby = false;
+bool CGangWars::bCanTriggerGangWarWhenOnAMission = false;
+float CGangWars::Difficulty;
+Int32 CGangWars::NumSpecificZones = 0;
 Int32 CGangWars::aSpecificZones[6];
 Int32 CGangWars::State;
+UInt32 CGangWars::TimeStarted;
 float CGangWars::Provocation;
+CVector CGangWars::CoorsOfPlayerAtStartOfWar;
+Int32 CGangWars::WarFerocity;
+UInt32 CGangWars::LastTimeInArea;
+Int32 CGangWars::Gang2;
+Int32 CGangWars::State2;
 float CGangWars::TimeTillNextAttack;
-bool CGangWars::bIsPlayerOnAMission;
+CVector CGangWars::PointOfAttack;
+Int32 CGangWars::FightTimer;
+Int32 CGangWars::RadarBlip = 0;
+Int32 CGangWars::GangRatings[3];
+Int32 CGangWars::GangRatingStrength[3];
+float CGangWars::TerritoryUnderControlPercentage = 0.0f;
+bool CGangWars::bIsPlayerOnAMission = false;
 CAutomobile *pDriveByCar;
 
 void CGangWars::InitAtStartOfGame()
