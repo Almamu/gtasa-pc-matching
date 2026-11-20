@@ -6249,6 +6249,9 @@ void CCarCtrl::SetCoordsOfScriptCar(CVehicle *pVehicle, float NewX, float NewY, 
 //   order with the cut one node earlier, no other change).
 // - TotalCarsOnMap sums the counts in Android's order (Random + LawEnforcer + Mission + Ambulances + FireTrucks): cl
 //   loads them in reverse, which the masked diff hid (try-func's `data at 10 of .bss is at both` line).
+// - DirF is the 3D direction and Dir its 2D unit copy: libGTASA's DWARF gives DirF the vector's location (sp+0xd0)
+//   and Dir none. This text with these names, spliced into Android's file, gives libGTASA's code under r15c and the
+//   location lists of Dir, DirF, NewDirX and NewDirY (Android's NewDirX/NewDirY form doesn't).
 void CCarCtrl::GenerateOneRandomCar()
 {
     float Fraction, Length, Interp, Length2;
