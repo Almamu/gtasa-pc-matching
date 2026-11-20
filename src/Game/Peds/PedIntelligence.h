@@ -808,6 +808,10 @@ public:
     static const float ms_fFollowNodeThresholdDistance;
     static int ms_iDesiredMoveState;
     void FlushIntelligence();
+    // libGTASA's DWARF declares these two (PedIntelligence.h:1474, 1475), as Android's PedIntelligence.h does, and no
+    // unit of libGTASA defines them; they pay for the count-fragile units' header moves (#3499)
+    int CountTasks(SArray<CTask *> &) const;
+    int CountEvents() const;
     void SetFollowNodeThresholdDistance(const float f) { m_fFollowNodeThresholdDistance = f; }
     CEventScanner *GetEventScanner() { return &m_eventScanner; }
     int GetMaxNumRespectedFriendsToInform() const { return m_iMaxNumFriendsToInform; }

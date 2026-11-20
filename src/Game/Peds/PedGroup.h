@@ -12,6 +12,7 @@ class CPed;
 class CPedGroup;
 class CPedGroupDefaultTaskAllocator;
 class CTask;
+template <class T> class SArray;
 class CTaskAllocator;
 class CVector;
 class CVehicle;
@@ -215,6 +216,10 @@ public:
     bool ReportFinishedTask(const CPed *pPed, const CTask &finishedTask);
     void ReportAllTasksFinished();
     void ReportAllBarScriptTasksFinished();
+    // libGTASA's DWARF declares these two (PedGroup.h:303, 304) and no unit of libGTASA defines them; they pay for the
+    // count-fragile units' header moves (#3499)
+    int CountTasks(SArray<CTask *> &) const;
+    int CountEvents() const;
     void SetGroupDecisionMakerType(const int iDecisionMaker);
     int GetGroupDecisionMakerType() const { return m_iDecisionMaker; }
     void SetGroupSequenceTaskID(const int iSequenceID) { m_iSequenceTaskID = iSequenceID; }

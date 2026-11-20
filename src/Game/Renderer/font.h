@@ -144,6 +144,9 @@ public:
     static Int16 GetNumberLines(float x, float y, char *pCharacters);
     static void ProcessStringToDisplay(float x, float y, char *pCharacters);
     static Int16 ProcessCurrentString(bool8 PrintTheString, float x, float y, char *NewStringChars);
+    // libGTASA's DWARF declares it (font.h:278), as Android's font.h does, and no unit of libGTASA defines it; it pays
+    // for the count-fragile units' header moves (#3499), as GetDetails (font.h:296) below does
+    static Int16 GetMaximumWidth(float, float, char *);
     static void GetTextRect(CRect *pRect, float x, float y, char *pCharacters);
     static float GetRenderedCharacterWidth(uint8 Character);
     static float GetCharacterSizeFromScript(uint8 Character);
@@ -156,6 +159,7 @@ public:
     static char *GetNextSpace(char *pCharacters);
     static void FilterOutTokensFromString(char *String);
     static CRGBA GetTokenColour(char *);  // libGTASA declares it here (font.h:294) with no body anywhere
+    static const CFontDetails &GetDetails();
     static uint8 FindSubFontCharacter(uint8 Character, uint8 subfont_type);
     static uint8 character_code(UInt8 a);
     static void SetProportional(bool8 prop);
