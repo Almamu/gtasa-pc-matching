@@ -357,8 +357,7 @@ RpClump *CClothesBuilder::CreateSkinnedClump(RpClump *pBones, RwTexDictionary *p
     float normal, fatness, strength;
     CPedClothesDesc clothesDescCopy;
 
-    gPlayerImageDir.Init(550, directoryBuffer);
-    gPlayerImageDir.ReadDirFile("MODELS\\PLAYER.IMG");
+    LoadCdDirectory();
 
     if (clothesDesc.GetModel(CLOTHES_SHIRT) == 0)
         clothesDesc.SetModel(torsoDffName, CLOTHES_SHIRT);
@@ -427,6 +426,8 @@ RpClump *CClothesBuilder::CreateSkinnedClump(RpClump *pBones, RwTexDictionary *p
         RwTexture *pTexture = RwTexDictionaryFindNamedTexture(pTxd, clothesTextureNames[i]);
         if (pTexture)
         {
+            // FAKEMATCH (#3489): libGTASA's DWARF declares white as a CRGBA (685, as Android's `CRGBA white(...)`
+            // with `(RwRGBA *)&white`); with that form cl calls PC's out-of-line CRGBA::CRGBA and differs (442 bytes)
             RwRGBA white = {255, 255, 255, 255};
             materialArray[i] = RpMaterialCreate();
             RpMaterialSetColor(materialArray[i], &white);
@@ -438,7 +439,7 @@ RpClump *CClothesBuilder::CreateSkinnedClump(RpClump *pBones, RwTexDictionary *p
 
     ConstructGeometryArray(geomArray, clothesDescCopy.GetModelKeyArray(), normal, fatness, strength);
 
-    RpAtomic *pBoneAtomic = GetFirstAtomic(pBones);
+    RpAtomic *pBoneAtomic = GETATOMICFROMCLUMP(pBones);
     RpGeometry *pBoneGeometry = RpAtomicGetGeometry(pBoneAtomic);
     RpSkin *pBoneSkin = RpSkinGeometryGetSkin(pBoneGeometry);
     RpHAnimHierarchy *pBoneHier = RpSkinAtomicGetHAnimHierarchy(pBoneAtomic);

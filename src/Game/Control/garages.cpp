@@ -2102,6 +2102,9 @@ void CGarage::Update(Int32 MyIndex)
                                 }
                             }
 
+                            // FAKEMATCH (#3473): libGTASA's DWARF has no inlined SetBodyDirtLevel on this line (1112;
+                            // Android's text stores nBodyDirtLevel); with `nBodyDirtLevel = 0.0f` cl differs (48 bytes
+                            // from +e28, as with the rotary door's State)
                             pPlayerVehicle->SetBodyDirtLevel(0.0f);
 
                             pPlayerVehicle->m_nVehicleFlags.bDisableParticles = false;
