@@ -21,10 +21,10 @@ void CGridRef::Init()
     char NewGridX = 0;
     int32 NewGridY = 0;
     char *pLine;
+    int32 fid;
 
     CFileMgr::SetDir("");
-
-    int32 fid = CFileMgr::OpenFile("DATA\\GRIDREF.DAT", "rb");
+    fid = CFileMgr::OpenFile("DATA\\GRIDREF.DAT", "rb");
 
     while ((pLine = CFileLoader::LoadLine(fid)))
     {

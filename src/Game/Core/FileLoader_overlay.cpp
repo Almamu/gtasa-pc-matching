@@ -184,8 +184,10 @@ RpAtomic *CFileLoader::FindRelatedModelInfoCB(RpAtomic *pAtomic, void *data)
 
 void CFileLoader::LoadAtomicFile(const char *pFilename)
 {
-    RwStream *pStream = RwStreamOpen(rwSTREAMFILENAME, rwSTREAMREAD, pFilename);
+    RwStream *pStream;
     RpClump *pClump;
+
+    pStream = RwStreamOpen(rwSTREAMFILENAME, rwSTREAMREAD, pFilename);
 
     if (RwStreamFindChunk(pStream, rwID_CLUMP, NULL, NULL))
     {

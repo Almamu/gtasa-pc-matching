@@ -100,7 +100,9 @@ void CRunningScript::DoDeatharrestCheck()
 
 Int16 CRunningScript::GetPadState(UInt16 PadNumber, UInt16 ButtonNumber)
 {
-    CPad *pPad = CPad::GetPad(PadNumber);
+    CPad *pPad;
+
+    pPad = CPad::GetPad(PadNumber);
 
     switch (ButtonNumber)
     {
