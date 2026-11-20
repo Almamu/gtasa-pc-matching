@@ -1162,7 +1162,8 @@ int32 CTheScripts::AddScriptSphere(UInt32 SphereId, CVector CentreCoords, float 
 
 void CTheScripts::RemoveScriptSphere(int32 ScriptSphereIndex)
 {
-    int32 ActualIndex = GetActualScriptThingIndex(ScriptSphereIndex, SCRIPT_THING_SPHERE);
+    int32 ActualIndex;
+    ActualIndex = GetActualScriptThingIndex(ScriptSphereIndex, SCRIPT_THING_SPHERE);
     if (ActualIndex != -1)
     {
         ScriptSphereArray[ActualIndex].bUsed = FALSE;

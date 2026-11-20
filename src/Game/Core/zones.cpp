@@ -521,7 +521,8 @@ Int16 CTheZones::FindZoneByLabelAndReturnIndex(Char *FindLabel, eZoneType ZType)
 void CTheZones::SetZoneRadarColours(const int32 ZoneIndex, const UInt8 ArgRadarMode, const UInt8 ArgRadarRed,
                                     const UInt8 ArgRadarGreen, const UInt8 ArgRadarBlue)
 {
-    CZoneInfo *pZoneInfo = &ZoneInfoArray[GetNavigationZone(ZoneIndex)->ZoneInfoIndex];
+    CZoneInfo *pZoneInfo;
+    pZoneInfo = &ZoneInfoArray[GetNavigationZone(ZoneIndex)->ZoneInfoIndex];
     pZoneInfo->RadarMode = ArgRadarMode;
     pZoneInfo->RadarRed = ArgRadarRed;
     pZoneInfo->RadarGreen = ArgRadarGreen;

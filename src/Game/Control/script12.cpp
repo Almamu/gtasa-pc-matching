@@ -137,7 +137,8 @@ void CTheScripts::AddToListOfSpecialAnimGroupsAttachedToCharModels(Int32 modelId
 
 Bool8 CTheScripts::ScriptAttachAnimGroupToCharModel(Int32 PedModelIndex, Char *pAnimGroupName)
 {
-    CBaseModelInfo *pModelInfo = CModelInfo::GetModelInfo(PedModelIndex);
+    CBaseModelInfo *pModelInfo;
+    pModelInfo = CModelInfo::GetModelInfo(PedModelIndex);
     int32 index1 = pModelInfo->GetAnimFileIndex();
     int32 index2 = CAnimManager::GetAnimationBlockIndex(pAnimGroupName);
 
