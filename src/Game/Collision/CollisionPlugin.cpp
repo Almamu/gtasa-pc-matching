@@ -44,12 +44,11 @@ enum
     COLLTYPE3,
 };
 
-static RwStream *ClumpCollisionStreamRead(RwStream *stream, int32 binaryLength, void *object, int32 offsetInObject,
-                                          int32 sizeInObject)
+static RwStream *ClumpCollisionStreamRead(RwStream *pStream, int32 len, void *pData, int32 offset, int32 size)
 {
     CMemoryMgr::LockScratchPad();
 
-    RwStreamRead(stream, PC_Scratch, binaryLength);
+    RwStreamRead(pStream, PC_Scratch, len);
 
     CColModel *pColModel = new CColModel;
 
@@ -96,7 +95,7 @@ static RwStream *ClumpCollisionStreamRead(RwStream *stream, int32 binaryLength, 
 
     CMemoryMgr::ReleaseScratchPad();
 
-    return stream;
+    return pStream;
 }
 
 static RwStream *ClumpCollisionStreamWrite(RwStream *pStream, int32 len, const void *pData,
