@@ -36,7 +36,7 @@ function (C allows it), which costs 6 nodes and a call. Paste rpdbgerr.h's relea
   `if (stage)`. A closing `RWRETURNVOID()` is 1 (fm6 measured bytes and saw no change, which is right: 761 still fails);
   with one in the common part too it's 761 against 238, budget 1284, below the 1287 needed. So the SDK's macros don't
   reach the window without another code-free node, and Open's `!= 0` stays one of several forms. Reset never needed its
-  copy: with `if (stage)` it's 865 (budget 1730, 1495 after the common part, inside its 1444 to 1514), and the log
+  copy: with `if (stage)` it's 865 (budget 1730, 1493 after the common part, inside its 1444 to 1514), and the log
   still has its first 19 RwD3D9SetRenderState calls expanded and no sampler call, as the SDK object. So Reset's test is
   bare now and only Open's is tagged.
 - #2316 (MatFXMaterialStreamRead, 811410): 510 with braces, window 515 to 527. The function returns pointers, so
