@@ -21,15 +21,8 @@
 #include <rphanim.h>
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (8556e0-855780, #383)
 #include "../Vehicles/handlingMgr.h"
+#include "../Core/Renderer.h"
 
-class CRenderer
-{
-public:
-    static float ms_fFarClipPlane;
-    static float ms_lowLodDistScale;
-    static void RenderOneNonRoad(CEntity *pEntity);
-    static float GetLowLodDistanceScale() { return ms_lowLodDistScale; }
-};
 
 extern UInt16 MI_GRASSHOUSE;
 

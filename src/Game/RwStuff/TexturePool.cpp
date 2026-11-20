@@ -4,6 +4,10 @@
 #include "../../../deps/dx90bsdk/sdk/Include/d3d9.h"
 #include <rwcore.h>
 
+// rwcore.h declares the device only if d3d9.h came before it, which a precompiled rwcore.h hasn't seen; this is the
+// declaration RenderWare's own D3D9 driver has (d3d9rendst.h)
+extern "C" LPDIRECT3DDEVICE9 _RwD3DDevice;
+
 /* PC only: pools of the Direct3D textures and index buffers the game lets go of, which gtaD3D9CreateTexture and
    gtaD3D9IndexBufferCreate hand out again before they create new ones. Android's source has none of this, so it's written
    from the asm, and the names are made up. A texture pool holds square textures of one format, size and kind of mip

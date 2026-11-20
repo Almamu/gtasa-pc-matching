@@ -492,7 +492,9 @@ void CTaskAllocatorKillThreatsBasic::ComputeClosestPeds(CPedGroup &group, CPedGr
     }
 
     int k;
-    for (k = 0; k < 8; k++)
+    // a while, not Android's for: libGTASA has the step on its own line at the body's end (789:4), the test at 755:2
+    k = 0;
+    while (k < 8)
     {
         int iShortest = -1;
         int jShortest = -1;
@@ -520,6 +522,7 @@ void CTaskAllocatorKillThreatsBasic::ComputeClosestPeds(CPedGroup &group, CPedGr
             }
             ppClosestPeds[iShortest] = otherMembership.GetMember(jShortest);
         }
+        k++;
     }
 
     CPed *pPed2 = otherMembership.GetLeader();

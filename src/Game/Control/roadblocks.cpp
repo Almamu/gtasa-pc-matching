@@ -848,7 +848,8 @@ void CRoadBlocks::GenerateRoadBlocks()
     Int32 Batch;
     float Width, DiffX, DiffY, Width2, Distance;
     CMatrix OurMat, OurMat2;
-    Int16 NumCarsGenerated;
+    // unused; libGTASA's DWARF has it as a function-local static (its DIE before the located locals, no location)
+    static Int16 NumCarsGenerated;
     Int32 ListNode, ListNode2;
     CNodeAddress Node, Node2;
     CVector VecAlongRoadBlock, VecAlongRoadBlock2, v1, v2;

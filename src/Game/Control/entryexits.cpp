@@ -49,25 +49,13 @@
 #include "../Vehicles/WaterLevel.h"
 #include "../Vehicles/handlingMgr.h"
 #include "replay.h"
+#include "../Renderer/specialfx.h"
+#include "../Core/Renderer.h"
 
 // osw.cpp
 extern "C" int PC_Scratch[16384];
 
-class C3dMarkers
-{
-public:
-    static void PlaceMarkerCone(uint32 id, CVector &posn, float size, uint8 r, uint8 g, uint8 b, uint8 a,
-                                uint16 pulsePeriod, float pulseFraction, int16 rotateRate, bool bCheckZ);
-};
 
-class CRenderer
-{
-public:
-    static void RequestObjectsInDirection(const CVector &posn, float heading, int32 flags);
-    static int32 GetObjectsInFrustum(CEntity **pEntityList, float farPlane, RwMatrix *pMatrix);
-    static bool m_loadingPriority;
-    static void SetIsLoadingPriority(bool pri) { m_loadingPriority = pri; }
-};
 
 CEntryExit *CEntryExit::ms_spawnPoint;
 CEntity *CEntryExit::ms_pDoor;

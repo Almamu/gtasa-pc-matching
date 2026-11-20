@@ -1452,7 +1452,8 @@ bool CCollision::CheckCameraCollisionPeds(int32 X, int32 Y, CVector *pPos, CVect
     norm.Normalise();
     CVector planePos = *pPos;
     float normalOffset = DotProduct(planePos, norm);
-    float nomul = 1.0f;
+    // unused; libGTASA's DWARF has it as a function-local static (its DIE before the parameters, no location)
+    static float nomul = 1.0f;
 
     for (; pNode; pNode = pNode->GetNextPtr())
     {

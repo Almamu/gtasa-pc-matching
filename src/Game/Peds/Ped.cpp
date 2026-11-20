@@ -497,9 +497,10 @@ float CPed::GetBikeRidingSkill()
 void CPed::ShoulderBoneRotation(RpClump *pClump)
 {
     // PC only: halves the shoulders' x rotation while set. A static of this function: the original has it among the
-    // function statics after this file's .data, between SetGunFlashAlpha's and ProcessEntityCollision's
-    // real name unknown: named from its use in CPed::ShoulderBoneRotation (was unk_8d21e0)
-    static bool bHalveShoulderRotation = true;
+    // function statics after this file's .data, between SetGunFlashAlpha's and ProcessEntityCollision's. Its name is
+    // libGTASA's: the DWARF's one static of CPed::ShoulderBoneRotation is `bool bPlayerShoulderRotation` (7005, its DIE
+    // before the parameters, no location: clang folded it; Android :3411 has it as an unused plain local)
+    static bool bPlayerShoulderRotation = true;
 
     RpHAnimHierarchy *pHierarchy = GetAnimHierarchyFromSkinClump(pClump);
     RwMatrix *pMatrix;
@@ -524,7 +525,7 @@ void CPed::ShoulderBoneRotation(RpClump *pClump)
     mat = invPedMat * mat;
     mat.ConvertToEulerAngles(rx, ry, rz, rotationOrder);
 
-    if (bHalveShoulderRotation)
+    if (bPlayerShoulderRotation)
         rx *= 0.5f;
 
     mat.ConvertFromEulerAngles(rx, ry, rz, rotationOrder);
@@ -547,7 +548,7 @@ void CPed::ShoulderBoneRotation(RpClump *pClump)
     mat = invPedMat * mat;
     mat.ConvertToEulerAngles(rx, ry, rz, rotationOrder);
 
-    if (bHalveShoulderRotation)
+    if (bPlayerShoulderRotation)
         rx *= 0.5f;
 
     mat.ConvertFromEulerAngles(rx, ry, rz, rotationOrder);

@@ -18,9 +18,11 @@
 
 class CMaths
 {
+public:
+    // FAKEMATCH (#2968): public, where Android's is private, only so that sprite2d.cpp's and WaterLevel.cpp's own table
+    // lookups can read it (see SinTabel below)
     static float ms_SinTable[SIN_TABLE_SIZE];
 
-public:
     static void InitMathsTables();
 
     static float Sin(float f) { return sinf(f); }
@@ -52,20 +54,12 @@ public:
     static float MultNorm(float a, float b) { return (a * b); }
     static float NormalizeMultErr(float);
 
-    // FAKEMATCH (#2968): two bodies, and the switch is invented. The kept copies (4a1340/4a1360, fxEmitter.obj's) take
-    // radians, as Android's do, with the cosine's product bracketed (libGTASA's columns, Maths.h:93); sprite2d.cpp's
-    // DrawCircleAtNearClip and WaterLevel.cpp's CalculateWavesForCoordinate only match against the table-unit body, so
-    // only fxEmitter.cpp defines SINTABEL_RADIANS. 6e6ef0 does match Android's text (radians at the calls) against a
-    // radians cosine without the brackets, which 4a1780 needs, so that would be a third body (#2968)
-#ifdef SINTABEL_RADIANS
+    // a table lookup, with the angle (radians) turned into 256ths of a turn; the cosine is the sine a quarter turn on,
+    // its product bracketed as libGTASA's columns have it (Maths.h:93). The one body, Android's: the kept copies
+    // (4a1340/4a1360, fxEmitter.obj's) and fxEmitter.cpp's callers take radians. sprite2d.cpp and WaterLevel.cpp were
+    // built against other bodies (#2968), which they have as helpers of their own
     static float SinTabel(float Arg) { return ms_SinTable[(Int32)(Arg * SIN_TABLE_SIZE / TWOPI) & 0xff]; }
     static float CosTabel(float Arg) { return ms_SinTable[(Int32)((Arg * SIN_TABLE_SIZE / TWOPI) + SIN_TABLE_SIZE / 4) & 0xff]; }
-#else
-    // a table lookup, with the angle in 256ths of a turn on PC, where Android's takes radians; the cosine is the sine a
-    // quarter turn on
-    static float SinTabel(float Arg) { return ms_SinTable[(Int32)Arg & 0xff]; }
-    static float CosTabel(float Arg) { return ms_SinTable[(Int32)(Arg + SIN_TABLE_SIZE / 4) & 0xff]; }
-#endif
 };
 
 // Defined after the class, where the original's line table has their code: Sqrt's sqrtf at Maths.h:186, RecipSqrt's at

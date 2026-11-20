@@ -23,6 +23,12 @@
 #include "../skeleton/skeleton.h"
 #include "../Templates/LinkList.h"
 #include "../Control/replay.h"
+#include "../FrontEnd/loadingscreen.h"
+#include "../Renderer/specialfx.h"
+#include "../Pipes/PC_PlantsMgr.h"
+#include "Renderer.h"
+#include "../RwStuff/TxdStore.h"
+#include "../Renderer/weather.h"
 
 // a size on a 640x448 screen scaled to this one, as in hud.cpp: the names are ours
 #define HUD_X(a) ((a) * (RsGlobal.screenWidth / 640.0f))
@@ -59,52 +65,16 @@ public:
     static void RenderAllHeliSearchLights();
 };
 class CHud { public: static void Draw(); static void DrawAfterFade(); };
-class CLoadingScreen
-{
-public:
-    static void NewChunkLoaded();
-    static void SetLoadingBarMsg(const char *pMsg, const char *pMsg2);
-};
 class CMessages { public: static void Display(uint8 bAfterFade); };
-class CMirrors
-{
-public:
-    // TypeOfMirror's values: the DWARF's anonymous enum (specialfx.h has it too)
-    enum
-    {
-        MIRTYPE_NONE,
-        MIRTYPE_WALL,
-        MIRTYPE_FLOOR,
-        MIRTYPE_SPHEREMAP,
-    };
-
-    static int32 TypeOfMirror;
-    static bool bRenderingReflection;
-    static void BeforeMainRender();
-    static void RenderMirrorBuffer();
-};
 class CMovingThings { public: static void Render(); static void Render_BeforeClouds(); };
 class COnscreenTimer { public: void ProcessForDisplay(); };
 class CPickups { public: static void RenderPickUpText(); };
-class CPlantMgr { public: static void Render(); };
 class CPopCycle { public: static void Display(); };
 class CPostEffects { public: static void Render(); };
 class CRealTimeShadowManager { public: void Update(); };
-class CRenderer
-{
-public:
-    static void ConstructRenderList();
-    static void PreRender();
-    static void RenderEverythingBarRoads();
-    static void RenderFadingInEntities();
-    static void RenderFadingInUnderwaterEntities();
-    static void RenderFirstPersonVehicle();
-    static void RenderRoads();
-};
 class CRopes { public: static void Render(); };
 class CShadows { public: static void RenderStaticShadows(); static void RenderStoredShadows(); static void UpdateStaticShadows(); };
 class CSkidmarks { public: static void Render(); };
-class CSpecialFX { public: static void Render(); static void Render2DFXs(); };
 class CTheScripts
 {
 public:
@@ -124,7 +94,6 @@ public:
             RenderCredits();
     }
 };
-class CTxdStore { public: static bool PluginAttach(); };
 class CUserDisplay { public: static COnscreenTimer OnscnTimer; };
 class CVehicleRecording { public: static void Render(); };
 class CVisibilityPlugins
@@ -141,13 +110,6 @@ class CWaterCannons { public: static void Render(); };
 class CWaterLevel { public: static void RenderWater(); static void RenderWaterFog(); };
 class CWeapon_ { public: };
 class CWeaponEffects { public: static void Render(); };
-class CWeather
-{
-public:
-    static float UnderWaterness;
-    static bool LightningFlash;
-    static void RenderRainStreaks();
-};
 class CWorldPeds { public: };
 
 class BreakManager_c { public: void Render(uint8 bPartial); };

@@ -45,6 +45,7 @@
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/Weapon.h"
 #include "../Weapons/WeaponInfo.h"
+#include "../Core/Renderer.h"
 
 #define DEGTORAD(x) ((x) * PI / 180.0f)
 // Android's, as this file defines it (Maths.h's is a constant): libGTASA puts both of its operations at one column
@@ -52,11 +53,6 @@
 
 extern bool gbLARiots;
 
-class CRenderer
-{
-public:
-    static void RequestObjectsInDirection(const CVector &Pos, float Heading, Int32 Flags);
-};
 
 UInt8 CGameLogic::ActivePlayers;
 UInt8 CGameLogic::GameState;

@@ -1461,11 +1461,21 @@ void CEntity::ModifyMatrixForBannerInWind()
     }
 }
 
+// libGTASA's rows give two ifs and two returns: the type test on 2200, the special col model's test on 2202, the
+// first return on 2207 and the second on 2211, with both epilogues on the closing brace (2212:1, where one return
+// puts it at the return's column). An r15c splice of this text into Android's file reproduces that; Android's
+// ternary puts everything on one line, and one `&&` test puts both compares on one line
 CColModel &CEntity::GetColModel()
 {
-    return m_info.nType == ENTITY_TYPE_VEHICLE && ((CVehicle *)this)->m_nSpecialColModel > -1
-               ? CVehicle::m_aSpecialColModel[((CVehicle *)this)->m_nSpecialColModel]
-               : CModelInfo::GetColModel(m_nModelIndex);
+    if (m_info.nType == ENTITY_TYPE_VEHICLE)
+    {
+        if (((CVehicle *)this)->m_nSpecialColModel > -1)
+        {
+            return CVehicle::m_aSpecialColModel[((CVehicle *)this)->m_nSpecialColModel];
+        }
+    }
+
+    return CModelInfo::GetColModel(m_nModelIndex);
 }
 
 void CEntity::CalculateBBProjection(CVector *pPoint1, CVector *pPoint2, CVector *pPoint3, CVector *pPoint4)
