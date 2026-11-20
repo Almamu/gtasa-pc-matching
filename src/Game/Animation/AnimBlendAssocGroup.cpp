@@ -123,13 +123,16 @@ void CAnimBlendAssocGroup::CreateAssociations(const char *pAnimBlockName, const 
     m_aAssociationArray = new CAnimBlendStaticAssociation[m_pAnimBlock->m_numAnims];
     m_numAssociations = 0;
 
+    const char *pCurrModelName;
+    const char *pCurrAnimName;
+    int32 iCrossRefIndex;
+
     for (i = 0; i < m_pAnimBlock->m_numAnims; i++)
     {
         CAnimBlendHierarchy *pHierarchy = CAnimManager::GetAnimation(i + m_pAnimBlock->m_animIndex);
 
-        const char *pCurrModelName;
-        const char *pCurrAnimName = pAnimNames;
-        int32 iCrossRefIndex = -1;
+        pCurrAnimName = pAnimNames;
+        iCrossRefIndex = -1;
 
         for (j = 0; j < m_pAnimBlock->m_numAnims; j++)
         {

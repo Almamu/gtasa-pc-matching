@@ -1746,46 +1746,46 @@ void CWaterLevel::SetCameraRange()
 
 void CWaterLevel::PreRenderWater()
 {
-    if (CGame::CanSeeWaterFromCurrArea())
+    if (!CGame::CanSeeWaterFromCurrArea())
+        return;
+
+    ScanThroughBlocks();
+
+    if ((CTimer::m_FrameCounter & 31) == 29)
     {
-        ScanThroughBlocks();
-
-        if ((CTimer::m_FrameCounter & 31) == 29)
-        {
-            FindNearestWaterAndItsFlow();
-        }
-
-        float MaxChange = CTimer::GetTimeStep() * 0.001f;
-        float Diff = m_CurrentDesiredFlowX - m_CurrentFlowX;
-        if (ABS(Diff) < MaxChange)
-        {
-            m_CurrentFlowX = m_CurrentDesiredFlowX;
-        }
-        else if (Diff < 0.0f)
-        {
-            m_CurrentFlowX -= MaxChange;
-        }
-        else
-        {
-            m_CurrentFlowX += MaxChange;
-        }
-
-        Diff = m_CurrentDesiredFlowY - m_CurrentFlowY;
-        if (ABS(Diff) < MaxChange)
-        {
-            m_CurrentFlowY = m_CurrentDesiredFlowY;
-        }
-        else if (Diff < 0.0f)
-        {
-            m_CurrentFlowY -= MaxChange;
-        }
-        else
-        {
-            m_CurrentFlowY += MaxChange;
-        }
-
-        HandleBeachToysStuff();
+        FindNearestWaterAndItsFlow();
     }
+
+    float MaxChange = CTimer::GetTimeStep() * 0.001f;
+    float Diff = m_CurrentDesiredFlowX - m_CurrentFlowX;
+    if (ABS(Diff) < MaxChange)
+    {
+        m_CurrentFlowX = m_CurrentDesiredFlowX;
+    }
+    else if (Diff < 0.0f)
+    {
+        m_CurrentFlowX -= MaxChange;
+    }
+    else
+    {
+        m_CurrentFlowX += MaxChange;
+    }
+
+    Diff = m_CurrentDesiredFlowY - m_CurrentFlowY;
+    if (ABS(Diff) < MaxChange)
+    {
+        m_CurrentFlowY = m_CurrentDesiredFlowY;
+    }
+    else if (Diff < 0.0f)
+    {
+        m_CurrentFlowY -= MaxChange;
+    }
+    else
+    {
+        m_CurrentFlowY += MaxChange;
+    }
+
+    HandleBeachToysStuff();
 }
 
 // PC's differs from Android's in three orders the asm shows: the camera's two fields are cleared the other way

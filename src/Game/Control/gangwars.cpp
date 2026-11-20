@@ -567,35 +567,33 @@ void CGangWars::UpdateTerritoryUnderControlPercentage()
     if (Enemy1ControlledZones + Enemy2ControlledZones + PlayerControlledZones == 0)
     {
         TerritoryUnderControlPercentage = 0.0f;
+        return;
     }
-    else
+
+    TerritoryUnderControlPercentage = (float)PlayerControlledZones / (Enemy1ControlledZones + Enemy2ControlledZones + PlayerControlledZones);
+
+    GangRatings[0] = 1;
+    GangRatingStrength[0] = PlayerControlledZones;
+    GangRatings[1] = 0;
+    GangRatingStrength[1] = Enemy1ControlledZones;
+    GangRatings[2] = 2;
+    GangRatingStrength[2] = Enemy2ControlledZones;
+
+    bool bChangeMade = true;
+    while (bChangeMade)
     {
-        TerritoryUnderControlPercentage =
-            (float)PlayerControlledZones / (Enemy1ControlledZones + Enemy2ControlledZones + PlayerControlledZones);
-
-        GangRatings[0] = 1;
-        GangRatingStrength[0] = PlayerControlledZones;
-        GangRatings[1] = 0;
-        GangRatingStrength[1] = Enemy1ControlledZones;
-        GangRatings[2] = 2;
-        GangRatingStrength[2] = Enemy2ControlledZones;
-
-        bool bChangeMade = true;
-        while (bChangeMade)
+        bChangeMade = false;
+        for (Int32 C = 0; C < 2; C++)
         {
-            bChangeMade = false;
-            for (Int32 C = 0; C < 2; C++)
+            if (GangRatingStrength[C] < GangRatingStrength[C + 1])
             {
-                if (GangRatingStrength[C] < GangRatingStrength[C + 1])
-                {
-                    Int32 Temp = GangRatings[C];
-                    GangRatings[C] = GangRatings[C + 1];
-                    GangRatings[C + 1] = Temp;
-                    Temp = GangRatingStrength[C];
-                    GangRatingStrength[C] = GangRatingStrength[C + 1];
-                    GangRatingStrength[C + 1] = Temp;
-                    bChangeMade = true;
-                }
+                Int32 Temp = GangRatings[C];
+                GangRatings[C] = GangRatings[C + 1];
+                GangRatings[C + 1] = Temp;
+                Temp = GangRatingStrength[C];
+                GangRatingStrength[C] = GangRatingStrength[C + 1];
+                GangRatingStrength[C + 1] = Temp;
+                bChangeMade = true;
             }
         }
     }

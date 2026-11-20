@@ -632,10 +632,13 @@ static void CameraElAzPosFromLTM(RwCamera *camera, RwReal *elevation, RwReal *az
 
 RwChar *RsGetPresetViewDescription()
 {
+    PresetView *view;
+    RwInt32 count;
+
     if (NumPresetViews && CurrentPresetView != -1)
     {
-        PresetView *view = PresetViews;
-        RwInt32 count = NumPresetViews - CurrentPresetView;
+        view = PresetViews;
+        count = NumPresetViews - CurrentPresetView;
 
         while (--count > 0 && view)
             view = view->next;

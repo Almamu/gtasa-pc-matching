@@ -390,28 +390,28 @@ void CPostEffects::InfraredVisionSetLightsForHeatObjects()
 
 void CPostEffects::InfraredVisionStoreAndSetLightsForHeatObjects(CPed *pPed)
 {
-    if (m_bInfraredVision && !m_bInCutscene)
+    if (!m_bInfraredVision || m_bInCutscene)
+        return;
+
+    RwRGBAReal fOriginalColor = m_fInfraredVisionHeatObjectCol;
+
+    if (pPed->GetPedState() == PED_DEAD)
     {
-        RwRGBAReal fOriginalColor = m_fInfraredVisionHeatObjectCol;
-
-        if (pPed->GetPedState() == PED_DEAD)
-        {
-            Int32 deathTime = CTimer::GetTimeInMilliseconds() - pPed->m_nTimeOfDeath;
-            if (deathTime < 0)
-                deathTime = -deathTime;
-            float fColorChanger = deathTime / 10000.0f;
-            m_fInfraredVisionHeatObjectCol.red -= fColorChanger;
-            if (m_fInfraredVisionHeatObjectCol.red < 0.0f)
-                m_fInfraredVisionHeatObjectCol.red = 0.0f;
-            m_fInfraredVisionHeatObjectCol.green = 0.0f;
-            m_fInfraredVisionHeatObjectCol.blue += fColorChanger;
-            if (m_fInfraredVisionHeatObjectCol.blue > 1.0f)
-                m_fInfraredVisionHeatObjectCol.blue = 1.0f;
-        }
-
-        StoreAndSetLightsForInfraredVisionHeatObjects();
-        m_fInfraredVisionHeatObjectCol = fOriginalColor;
+        Int32 deathTime = CTimer::GetTimeInMilliseconds() - pPed->m_nTimeOfDeath;
+        if (deathTime < 0)
+            deathTime = -deathTime;
+        float fColorChanger = deathTime / 10000.0f;
+        m_fInfraredVisionHeatObjectCol.red -= fColorChanger;
+        if (m_fInfraredVisionHeatObjectCol.red < 0.0f)
+            m_fInfraredVisionHeatObjectCol.red = 0.0f;
+        m_fInfraredVisionHeatObjectCol.green = 0.0f;
+        m_fInfraredVisionHeatObjectCol.blue += fColorChanger;
+        if (m_fInfraredVisionHeatObjectCol.blue > 1.0f)
+            m_fInfraredVisionHeatObjectCol.blue = 1.0f;
     }
+
+    StoreAndSetLightsForInfraredVisionHeatObjects();
+    m_fInfraredVisionHeatObjectCol = fOriginalColor;
 }
 
 void CPostEffects::InfraredVisionRestoreLightsForHeatObjects()

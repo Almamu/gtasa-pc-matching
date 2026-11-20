@@ -1655,10 +1655,11 @@ Int32 CPlane::CountPlanesAndHelis()
 {
     Int32 Number = 0;
     CVehiclePool &VehPool = CPools::GetVehiclePool();
+    CVehicle *pVehicle;
     int32 i = VehPool.GetSize();
     while (i--)
     {
-        CVehicle *pVehicle = VehPool.GetSlot(i);
+        pVehicle = VehPool.GetSlot(i);
         if (pVehicle)
         {
             if (pVehicle->GetVehicleType() == VEHICLE_TYPE_HELI || pVehicle->GetVehicleType() == VEHICLE_TYPE_PLANE)

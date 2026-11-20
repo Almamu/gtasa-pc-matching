@@ -1905,22 +1905,27 @@ Int16 CAEPedSpeechAudioEntity::GetNumSlotsPlayingContext(Int16 GlobalSpeechConte
 
 UInt32 CAEPedSpeechAudioEntity::GetNextPlayTime(Int16 GlobalSpeechContext)
 {
+    Int16 PainContext;
+
     if (GlobalSpeechContext < 0 || GlobalSpeechContext >= CONTEXT_GLOBAL_END)
         return 0;
 
     if (IsGlobalContextPain(GlobalSpeechContext))
     {
-        Int16 PainContext = GlobalSpeechContext - CONTEXT_GLOBAL_PAIN_COUGH;
+        PainContext = GlobalSpeechContext - CONTEXT_GLOBAL_PAIN_COUGH;
         return m_NextTimeCanSayPain[PainContext];
     }
-
-    return gGlobalSpeechContextNextPlayTime[GlobalSpeechContext];
+    else
+    {
+        return gGlobalSpeechContextNextPlayTime[GlobalSpeechContext];
+    }
 }
 
 void CAEPedSpeechAudioEntity::SetNextPlayTime(Int16 GlobalSpeechContext)
 {
     Int16 i;
     Int16 TimeGap;
+    Int16 PainContext;
 
     if (GlobalSpeechContext < 0 || GlobalSpeechContext >= CONTEXT_GLOBAL_END)
         return;
@@ -1940,7 +1945,7 @@ void CAEPedSpeechAudioEntity::SetNextPlayTime(Int16 GlobalSpeechContext)
 
     if (IsGlobalContextPain(GlobalSpeechContext))
     {
-        Int16 PainContext = GlobalSpeechContext - CONTEXT_GLOBAL_PAIN_COUGH;
+        PainContext = GlobalSpeechContext - CONTEXT_GLOBAL_PAIN_COUGH;
         m_NextTimeCanSayPain[PainContext] = CTimer::GetTimeInMilliseconds() + TimeGap;
     }
     else

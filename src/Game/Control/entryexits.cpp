@@ -294,13 +294,13 @@ int32 CEntryExitManager::AddOne(float px, float py, float pz, float prot, float 
 // Equivalent: the original has this one read of the flags as [base + index] the other way round, in the SIB byte only
 void CEntryExitManager::DeleteOne(int32 index)
 {
-    if (!mp_poolEntryExits->GetIsFree(index))
-    {
-        CEntryExit *pEntryExit = mp_poolEntryExits->GetSlot(index);
+    if (mp_poolEntryExits->GetIsFree(index))
+        return;
 
-        mp_QuadTree->DeleteItem(pEntryExit);
-        mp_poolEntryExits->Delete(pEntryExit);
-    }
+    CEntryExit *pEntryExit = mp_poolEntryExits->GetSlot(index);
+
+    mp_QuadTree->DeleteItem(pEntryExit);
+    mp_poolEntryExits->Delete(pEntryExit);
 }
 
 int32 CEntryExitManager::GetEntryExitIndex(const char *pName, uint8 flagsSet, uint8 flagsClear)
@@ -321,10 +321,11 @@ int32 CEntryExitManager::GetEntryExitIndex(const char *pName, uint8 flagsSet, ui
 void CEntryExitManager::LinkEntryExit(CEntryExit *pEntryExit)
 {
     int32 index = GetEntryExitIndex(pEntryExit->cTitle, EEFLAG_ENABLED, EEFLAG_LINK_TO_PAIR);
+    CEntryExit *pOtherEE;
 
     if (index != -1)
     {
-        CEntryExit *pOtherEE = mp_poolEntryExits->GetSlot(index);
+        pOtherEE = mp_poolEntryExits->GetSlot(index);
         pEntryExit->pLink = pOtherEE;
 
         if (pOtherEE->pLink == NULL)

@@ -3376,12 +3376,16 @@ void CStreaming::LoadInitialVehicles()
 
 void CStreaming::LoadZoneVehicle(const CVector &posn)
 {
-    if (CPopCycle::m_pCurrZoneInfo)
+    if (CPopCycle::m_pCurrZoneInfo == NULL)
+        return;
+    CZoneInfo *pCurrZoneInfo;
+    int32 CarModel;
+
+    pCurrZoneInfo = CTheZones::GetZoneInfo(&posn, NULL);
+    CarModel = CCarCtrl::ChooseCarModelToLoad(CPopCycle::PickARandomGroupOfOtherPeds());
+    if (CarModel >= 0)
     {
-        CZoneInfo *pCurrZoneInfo = CTheZones::GetZoneInfo(&posn, NULL);
-        int32 CarModel = CCarCtrl::ChooseCarModelToLoad(CPopCycle::PickARandomGroupOfOtherPeds());
-        if (CarModel >= 0)
-            RequestModel(CarModel, STRFLAG_FORCE_LOAD);
+        RequestModel(CarModel, STRFLAG_FORCE_LOAD);
     }
 }
 

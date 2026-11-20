@@ -2988,20 +2988,20 @@ inline void CCam::ClipBeta()
 bool CCam::GetBoatLook_L_R_HeightOffset(float &HeightOffset)
 {
     int nModelIndex;
-    if (CamTargetEntity)
+    if (CamTargetEntity == NULL)
+        return false;
+
+    nModelIndex = CamTargetEntity->GetModelIndex();
+
+    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(nModelIndex);
+
+    int32 nHandlingIndex = pModelInfo->m_handlingId;
+
+    tBoatHandlingData *pBoatHandlingData = mod_HandlingManager.GetBoatPointer(nHandlingIndex);
+    if (pBoatHandlingData)
     {
-        nModelIndex = CamTargetEntity->GetModelIndex();
-
-        CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(nModelIndex);
-
-        int32 nHandlingIndex = pModelInfo->m_handlingId;
-
-        tBoatHandlingData *pBoatHandlingData = mod_HandlingManager.GetBoatPointer(nHandlingIndex);
-        if (pBoatHandlingData)
-        {
-            HeightOffset = pBoatHandlingData->Look_L_R_CamHeight;
-            return true;
-        }
+        HeightOffset = pBoatHandlingData->Look_L_R_CamHeight;
+        return true;
     }
     return false;
 }
@@ -4390,18 +4390,16 @@ void CCamera::CameraGenericModeSpecialCases(CPed *pPed)
 {
     m_numExtrasEntitysToIgnore = 0;
 
-    if (pPed)
-    {
-        CTaskSimpleHoldEntity *pTaskHold;
+    if (pPed == NULL)
+        return;
 
-        pTaskHold = pPed->GetPedIntelligence()->GetTaskHold(false);
-        if (pTaskHold)
+    CTaskSimpleHoldEntity *pTaskHold = pPed->GetPedIntelligence()->GetTaskHold(false);
+    if (pTaskHold)
+    {
+        CEntity *pEnt = pTaskHold->GetEntityBeingHeld();
+        if (pEnt)
         {
-            CEntity *pEnt = pTaskHold->GetEntityBeingHeld();
-            if (pEnt)
-            {
-                m_pExtrasEntitysToIgnore[m_numExtrasEntitysToIgnore++] = pEnt;
-            }
+            m_pExtrasEntitysToIgnore[m_numExtrasEntitysToIgnore++] = pEnt;
         }
     }
 }
@@ -5435,23 +5433,22 @@ void CCamera::SetZoomValueCamStringScript(Int16 ZoomVal)
     if (!Cams[0].CamTargetEntity->GetIsTypeVehicle())
     {
         SetZoomValueFollowPedScript(ZoomVal);
+        return;
     }
-    else
-    {
-        eVehicleAppearance VehicleApperance = ((CVehicle *)Cams[0].CamTargetEntity)->GetVehicleAppearance();
-        int PositionInArray = 0;
-        GetArrPosForVehicleType(VehicleApperance, PositionInArray);
 
-        // an if chain on PC, where Android has a switch
-        if (ZoomVal == SCRIPT_ZOOM_ONE)
-            m_fCarZoomValueScript = ZOOM_ONE_DISTANCE[PositionInArray];
-        else if (ZoomVal == SCRIPT_ZOOM_TWO)
-            m_fCarZoomValueScript = ZOOM_TWO_DISTANCE[PositionInArray];
-        else if (ZoomVal == SCRIPT_ZOOM_THREE)
-            m_fCarZoomValueScript = ZOOM_THREE_DISTANCE[PositionInArray];
+    eVehicleAppearance VehicleApperance = ((CVehicle *)Cams[0].CamTargetEntity)->GetVehicleAppearance();
+    int PositionInArray = 0;
+    GetArrPosForVehicleType(VehicleApperance, PositionInArray);
 
-        m_bUseScriptZoomValueCar = true;
-    }
+    // an if chain on PC, where Android has a switch
+    if (ZoomVal == SCRIPT_ZOOM_ONE)
+        m_fCarZoomValueScript = ZOOM_ONE_DISTANCE[PositionInArray];
+    else if (ZoomVal == SCRIPT_ZOOM_TWO)
+        m_fCarZoomValueScript = ZOOM_TWO_DISTANCE[PositionInArray];
+    else if (ZoomVal == SCRIPT_ZOOM_THREE)
+        m_fCarZoomValueScript = ZOOM_THREE_DISTANCE[PositionInArray];
+
+    m_bUseScriptZoomValueCar = true;
 }
 
 void CCamera::StoreValuesDuringInterPol(CVector &TheSource, CVector &TheTarget, CVector &TheUp, float &TheFOV)

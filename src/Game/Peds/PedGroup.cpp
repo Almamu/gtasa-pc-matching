@@ -2189,26 +2189,24 @@ CTaskAllocator *CGroupEventHandler::ComputeDrivebyResponse(CPedGroup *pPedGroup,
 CTaskAllocator *CGroupEventHandler::ComputeKillPlayerBasicResponse(CPedGroup *pPedGroup, CPed *pThreatPed,
                                                                    CPed *pOriginatorPed, bool8 bDamageOriginator)
 {
-    if (pThreatPed)
+    if (!pThreatPed)
+        return NULL;
+
+    if (!IsKillTaskAppropriate(pPedGroup, pThreatPed))
     {
-        if (!IsKillTaskAppropriate(pPedGroup, pThreatPed))
+        return ComputeFleePedResponse(pPedGroup, pThreatPed, pOriginatorPed, false);
+    }
+
+    const CPedGroupMembership &membership = *pPedGroup->GetGroupMembership();
+    CPedGroupIntelligence *pIntelligence = pPedGroup->GetGroupIntelligence();
+    int i;
+    for (i = 0; i < CPedGroupMembership::MAX_NUM_MEMBERS; i++)
+    {
+        CPed *pMember = membership.GetMember(i);
+        if (pMember)
         {
-            return ComputeFleePedResponse(pPedGroup, pThreatPed, pOriginatorPed, false);
-        }
-        else
-        {
-            const CPedGroupMembership &membership = *pPedGroup->GetGroupMembership();
-            CPedGroupIntelligence *pIntelligence = pPedGroup->GetGroupIntelligence();
-            int i;
-            for (i = 0; i < CPedGroupMembership::MAX_NUM_MEMBERS; i++)
-            {
-                CPed *pMember = membership.GetMember(i);
-                if (pMember)
-                {
-                    CTaskComplexKillPedOnFoot task(pThreatPed, -1, 0, 0, 0, 1);
-                    pIntelligence->SetEventResponseTask(pMember, true, task, false, CTaskSimpleNone(), -1);
-                }
-            }
+            CTaskComplexKillPedOnFoot task(pThreatPed, -1, 0, 0, 0, 1);
+            pIntelligence->SetEventResponseTask(pMember, true, task, false, CTaskSimpleNone(), -1);
         }
     }
     return NULL;

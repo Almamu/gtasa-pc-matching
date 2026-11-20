@@ -14,27 +14,26 @@ void CBugstarPC::ReadConfigData()
 
     FILE *file;
     file = fopen(dir, "r");
-    if (file)
+    if (!file)
+        return; // original bug: buff leaks when the file doesn't open
+
+    char c;
+
+    // one line for each of ParseParameterLine's four settings
+    for (int i = 0; i < 4; i++)
     {
-        char c;
+        int count = 0;
 
-        // one line for each of ParseParameterLine's four settings
-        for (int i = 0; i < 4; i++)
+        do
         {
-            int count = 0;
+            c = fgetc(file);
+            buff[count++] = c;
+        } while (c != '\n');
 
-            do
-            {
-                c = fgetc(file);
-                buff[count++] = c;
-            } while (c != '\n');
-
-            buff[count] = '\0';
-            ParseParameterLine(buff);
-        }
-
-        fclose(file);
-        delete[] buff;
+        buff[count] = '\0';
+        ParseParameterLine(buff);
     }
-    // original bug: buff leaks when the file doesn't open
+
+    fclose(file);
+    delete[] buff;
 }

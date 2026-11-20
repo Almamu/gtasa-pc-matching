@@ -3331,11 +3331,9 @@ CTask *CTaskComplexProstituteSolicit::CreateFirstSubTask(CPed *pPed)
     }
     m_InitialVehiclePos = m_pPunterPed->m_pMyVehicle->GetPosition();
     m_pPunterPed->GetPlayerData()->m_pCurrentProstitutePed = pPed;
-    {
-        CPlayerPed *pPlayerPed = FindPlayerPed();
-        CPlayerPedData *pPlayerData = pPlayerPed->GetPlayerData();
-        REGISTER_REFERENCE(pPlayerData->m_pCurrentProstitutePed, (CEntity **)&pPlayerData->m_pCurrentProstitutePed);
-    }
+    CPlayerPed *pPlayerPed = FindPlayerPed();
+    CPlayerPedData *pPlayerData = pPlayerPed->GetPlayerData();
+    REGISTER_REFERENCE(pPlayerData->m_pCurrentProstitutePed, (CEntity **)&pPlayerData->m_pCurrentProstitutePed);
     if (m_pPunterPed->GetPlayerData()->m_pLastProstituteShagged != pPed)
     {
         if (m_pPunterPed->GetPlayerData()->m_pLastProstituteShagged)

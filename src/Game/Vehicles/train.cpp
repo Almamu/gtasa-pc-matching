@@ -1175,17 +1175,17 @@ void CTrain::RemoveRandomPassenger()
         iCarRating = 25;
 
     CPed *pPed = CPopulation::AddPedInCar(this, iSide == 0, iCarRating, 0, false, false);
-    if (pPed)
-    {
-        pPed->m_nPedFlags.bJustGotOffTrain = true;
-        m_NumPassengersOnTrain--;
-        m_pRandomPedForTrain = pPed;
-        REGISTER_REFERENCE(pPed, (CEntity **)&m_pRandomPedForTrain);
+    if (pPed == NULL)
+        return;
 
-        CTaskComplexLeaveCarAndWander *pTaskLeaveCarAndWander = new CTaskComplexLeaveCarAndWander(this, 0, 0, true);
-        CPedIntelligence *pPedAI = pPed->GetPedIntelligence();
-        pPedAI->AddTaskPrimary(pTaskLeaveCarAndWander, false);
-    }
+    pPed->m_nPedFlags.bJustGotOffTrain = true;
+    m_NumPassengersOnTrain--;
+    m_pRandomPedForTrain = pPed;
+    REGISTER_REFERENCE(pPed, (CEntity **)&m_pRandomPedForTrain);
+
+    CTaskComplexLeaveCarAndWander *pTaskLeaveCarAndWander = new CTaskComplexLeaveCarAndWander(this, 0, 0, true);
+    CPedIntelligence *pPedAI = pPed->GetPedIntelligence();
+    pPedAI->AddTaskPrimary(pTaskLeaveCarAndWander, false);
 }
 
 

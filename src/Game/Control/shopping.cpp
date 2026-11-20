@@ -576,11 +576,10 @@ bool CShopping::FindSectionInSection(int32 fid, const char *pParentSectionName, 
 
 void CShopping::IncrementStat(int32 statIndex, int32 change)
 {
-    if (statIndex != -1)
-    {
-        int32 stat = GetStatFromChangingStatIndex(statIndex);
-        IncrementStat2(stat, change);
-    }
+    if (statIndex == -1)
+        return;
+    int32 stat = GetStatFromChangingStatIndex(statIndex);
+    IncrementStat2(stat, change);
 }
 
 void CShopping::IncrementStat2(int32 stat, int32 change)

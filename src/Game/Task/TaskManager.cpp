@@ -357,20 +357,21 @@ void CTaskManager::FlushImmediately()
 
 void CTaskManager::SetNextSubTask(CTask *pTask)
 {
-    if (pTask)
+    if (pTask == NULL)
+        return;
+
+    CTaskComplex *pComplexTask = (CTaskComplex *)pTask;
+    CTask *pSubTask = pComplexTask->CreateNextSubTask(m_pPed);
+
+    if (pSubTask)
     {
-        CTaskComplex *pComplexTask = (CTaskComplex *)pTask;
-        CTask *pSubTask = pComplexTask->CreateNextSubTask(m_pPed);
-        if (pSubTask)
-        {
-            pComplexTask->SetSubTask(pSubTask);
-            AddSubTasks(pSubTask);
-        }
-        else
-        {
-            pComplexTask->SetSubTask(NULL);
-            SetNextSubTask(pComplexTask->GetParent());
-        }
+        pComplexTask->SetSubTask(pSubTask);
+        AddSubTasks(pSubTask);
+    }
+    else
+    {
+        pComplexTask->SetSubTask(NULL);
+        SetNextSubTask(pComplexTask->GetParent());
     }
 }
 
@@ -387,21 +388,25 @@ CTask *CTaskManager::GetSimplestTask(CTask *pTask)
 
 void CTaskManager::ParentsControlChildren(CTask *pTask)
 {
-    if (pTask && !pTask->IsSimpleTask())
+    if (pTask == NULL)
+        return;
+
+    if (pTask->IsSimpleTask())
+        return;
+
+    CTaskComplex *pComplexTask = (CTaskComplex *)pTask;
+    CTask *pOldSubTask = pComplexTask->GetSubTask();
+    CTask *pNewSubTask = pComplexTask->ControlSubTask(m_pPed);
+
+    if (pOldSubTask != pNewSubTask)
     {
-        CTaskComplex *pComplexTask = (CTaskComplex *)pTask;
-        CTask *pOldSubTask = pComplexTask->GetSubTask();
-        CTask *pNewSubTask = pComplexTask->ControlSubTask(m_pPed);
-        if (pOldSubTask != pNewSubTask)
-        {
-            pOldSubTask->MakeAbortable(m_pPed, ABORT_PRIORITY_URGENT, NULL);
-            pComplexTask->SetSubTask(pNewSubTask);
-            AddSubTasks(pNewSubTask);
-        }
-        else
-        {
-            ParentsControlChildren(pComplexTask->GetSubTask());
-        }
+        pOldSubTask->MakeAbortable(m_pPed, ABORT_PRIORITY_URGENT, NULL);
+        pComplexTask->SetSubTask(pNewSubTask);
+        AddSubTasks(pNewSubTask);
+    }
+    else
+    {
+        ParentsControlChildren(pComplexTask->GetSubTask());
     }
 }
 

@@ -568,11 +568,13 @@ CEntity *IKChainManager_c::GetLookAtEntity(CPed *pPed)
 {
     CTaskSimpleIKManager *pIKManagerTask = (CTaskSimpleIKManager *)pPed->GetPedIntelligence()->GetTaskSecondaryIK();
 
-    if (pIKManagerTask)
+    if (pIKManagerTask == NULL)
+        return NULL;
+
+    CTaskSimpleIKLookAt *pTaskIKLookAt = (CTaskSimpleIKLookAt *)pIKManagerTask->GetTaskAtSlot(IK_SLOT_LOOK_AT);
+    if (pTaskIKLookAt)
     {
-        CTaskSimpleIKLookAt *pTaskIKLookAt = (CTaskSimpleIKLookAt *)pIKManagerTask->GetTaskAtSlot(IK_SLOT_LOOK_AT);
-        if (pTaskIKLookAt)
-            return pTaskIKLookAt->GetLookAtEntity();
+        return pTaskIKLookAt->GetLookAtEntity();
     }
 
     return NULL;
@@ -668,11 +670,13 @@ bool8 IKChainManager_c::IsFacingTarget(CPed *pPed, int32 slotId)
 {
     CTaskSimpleIKManager *pIKManagerTask = (CTaskSimpleIKManager *)pPed->GetPedIntelligence()->GetTaskSecondaryIK();
 
-    if (pIKManagerTask)
+    if (pIKManagerTask == NULL)
+        return false;
+
+    CTaskSimpleIKChain *pTaskIKChain = pIKManagerTask->GetTaskAtSlot(slotId);
+    if (pTaskIKChain)
     {
-        CTaskSimpleIKChain *pTaskIKChain = pIKManagerTask->GetTaskAtSlot(slotId);
-        if (pTaskIKChain)
-            return pTaskIKChain->GetIKChain()->IsFacingTarget();
+        return pTaskIKChain->GetIKChain()->IsFacingTarget();
     }
 
     return false;

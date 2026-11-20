@@ -796,9 +796,11 @@ void CPopulation::RemoveAllRandomPeds()
     CPedPool &pool = CPools::GetPedPool();
 
     int32 i = pool.GetSize();
+    CPed *pPed;
+
     while (i--)
     {
-        CPed *pPed = pool.GetSlot(i);
+        pPed = pool.GetSlot(i);
         if (pPed)
         {
             if (pPed->CanBeDeleted())

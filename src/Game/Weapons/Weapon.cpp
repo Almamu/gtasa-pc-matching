@@ -296,18 +296,22 @@ float CWeapon::TargetWeaponRangeMultiplier(CEntity *pTarget, CEntity *pOwner)
 
 void CVehicle::DoFixedMachineGuns()
 {
-    if (TheCamera.Cams[TheCamera.ActiveCam].DirectionWasLooking == LOOKING_FORWARD)
-    {
-        CPad *pPad = CPad::GetPad(0);
-        if (pDriver && pDriver->GetPedType() == PEDTYPE_PLAYER2)
-            pPad = CPad::GetPad(1);
+    if (TheCamera.Cams[TheCamera.ActiveCam].DirectionWasLooking != LOOKING_FORWARD)
+        return;
 
-        if (pPad->GetCarGunFired() && !m_nVehicleFlags.bGunSwitchedOff)
-            FireFixedMachineGuns();
-        else
+    CPad *pPad = CPad::GetPad(0);
+    if (pDriver && pDriver->GetPedType() == PEDTYPE_PLAYER2)
+        pPad = CPad::GetPad(1);
+
+    if (pPad->GetCarGunFired() && !m_nVehicleFlags.bGunSwitchedOff)
+    {
+        FireFixedMachineGuns();
+    }
+    else
+    {
+        if (CTimer::GetTimeInMilliseconds() > TimeOfLastShotFired + 1400)
         {
-            if (CTimer::GetTimeInMilliseconds() > TimeOfLastShotFired + 1400)
-                AmmoInClip = 20;
+            AmmoInClip = 20;
         }
     }
 }

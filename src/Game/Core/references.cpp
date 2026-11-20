@@ -55,54 +55,52 @@ void CEntity::RegisterReference(CEntity **ppAddress)
         pRef = pRef->pNext;
     }
 
-    if (!CReferences::pEmptyList)
+    CEntity *pEntity;
+
+    if (CReferences::pEmptyList == NULL)
     {
-        CEntity *pEntity;
-
+        CPedPool &pedPool = CPools::GetPedPool();
+        int32 i = pedPool.GetSize();
+        while (i--)
         {
-            CPedPool &pedPool = CPools::GetPedPool();
-            int32 i = pedPool.GetSize();
-            while (i--)
+            pEntity = pedPool.GetSlot(i);
+            if (pEntity)
             {
-                pEntity = pedPool.GetSlot(i);
-                if (pEntity)
-                {
-                    pEntity->PruneReferences();
-                    if (CReferences::pEmptyList)
-                        break;
-                }
+                pEntity->PruneReferences();
+                if (CReferences::pEmptyList)
+                    break;
             }
         }
+    }
 
-        if (!CReferences::pEmptyList)
+    if (CReferences::pEmptyList == NULL)
+    {
+        CVehiclePool &vehiclePool = CPools::GetVehiclePool();
+        int32 i = vehiclePool.GetSize();
+        while (i--)
         {
-            CVehiclePool &vehiclePool = CPools::GetVehiclePool();
-            int32 i = vehiclePool.GetSize();
-            while (i--)
+            pEntity = vehiclePool.GetSlot(i);
+            if (pEntity)
             {
-                pEntity = vehiclePool.GetSlot(i);
-                if (pEntity)
-                {
-                    pEntity->PruneReferences();
-                    if (CReferences::pEmptyList)
-                        break;
-                }
+                pEntity->PruneReferences();
+                if (CReferences::pEmptyList)
+                    break;
             }
         }
+    }
 
-        if (!CReferences::pEmptyList)
+    if (CReferences::pEmptyList == NULL)
+    {
+        CObjectPool &objectPool = CPools::GetObjectPool();
+        int32 i = objectPool.GetSize();
+        while (i--)
         {
-            CObjectPool &objectPool = CPools::GetObjectPool();
-            int32 i = objectPool.GetSize();
-            while (i--)
+            pEntity = objectPool.GetSlot(i);
+            if (pEntity)
             {
-                pEntity = objectPool.GetSlot(i);
-                if (pEntity)
-                {
-                    pEntity->PruneReferences();
-                    if (CReferences::pEmptyList)
-                        break;
-                }
+                pEntity->PruneReferences();
+                if (CReferences::pEmptyList)
+                    break;
             }
         }
     }

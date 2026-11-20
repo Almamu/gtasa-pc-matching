@@ -220,12 +220,14 @@ void CTrailer::ScanForTowLink()
     if (!GetTowHitchPos(vecTowHitchPos, false, this))
         return;
 
+    // pFoundEntity and the outer vecDiff are unused: libGTASA's DWARF declares both at function scope (648, 653)
     CEntity *ppResults[16];
+    CEntity *pFoundEntity;
     Int16 nNum, i;
-    CVehicle *pVehicle;
-
     CWorld::FindObjectsInRange(vecTowHitchPos, 10.0f, true, &nNum, 16, ppResults, false, true, false, false, false);
 
+    CVehicle *pVehicle;
+    CVector vecDiff;
     for (i = 0; i < nNum; i++)
     {
         pVehicle = (CVehicle *)ppResults[i];

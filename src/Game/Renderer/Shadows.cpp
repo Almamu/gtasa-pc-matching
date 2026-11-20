@@ -2139,11 +2139,13 @@ void CShadows::GunShotSetsOilOnFire(const CVector *pShotStart, const CVector *pS
 
 void CStaticShadow::Free()
 {
+    CPolyBunch *pCurrentBunch, *pOldEmptyBunchList;
+
     if (pFirstBunch)
     {
-        CPolyBunch *pOldEmptyBunchList = CShadows::pEmptyBunchList;
+        pOldEmptyBunchList = CShadows::pEmptyBunchList;
         CShadows::pEmptyBunchList = pFirstBunch;
-        CPolyBunch *pCurrentBunch = pFirstBunch;
+        pCurrentBunch = pFirstBunch;
         while (pCurrentBunch->pNext)
             pCurrentBunch = pCurrentBunch->pNext;
         pCurrentBunch->pNext = pOldEmptyBunchList;

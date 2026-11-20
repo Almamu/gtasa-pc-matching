@@ -435,16 +435,14 @@ void CPathFind::SetLinksBridgeLights(float MinX, float MaxX, float MinY, float M
 void CPathFind::TakeWidthIntoAccountForCoors(CNodeAddress Node1, CNodeAddress Node2, UInt16 RandomSeed, float *pX,
                                              float *pY)
 {
-    if (!Node1.IsEmpty() && IsRegionLoaded(Node1))
-    {
-        if (!Node2.IsEmpty() && IsRegionLoaded(Node2))
-        {
-            CPathNode *pNode1 = FindNodePointer(Node1);
-            CPathNode *pNode2 = FindNodePointer(Node2);
-            *pX += (((Int16)RandomSeed & 15) - 7) * MIN(pNode1->Width, pNode2->Width) * 0.00775f;
-            *pY += ((((Int16)RandomSeed >> 4) & 15) - 7) * MIN(pNode1->Width, pNode2->Width) * 0.00775f;
-        }
-    }
+    if (Node1.IsEmpty() || !IsRegionLoaded(Node1)) return;
+    if (Node2.IsEmpty() || !IsRegionLoaded(Node2)) return;
+
+    CPathNode *pNode1 = FindNodePointer(Node1);
+    CPathNode *pNode2 = FindNodePointer(Node2);
+
+    *pX += (((Int16)RandomSeed & 15) - 7) * MIN(pNode1->Width, pNode2->Width) * 0.00775f;
+    *pY += ((((Int16)RandomSeed >> 4) & 15) - 7) * MIN(pNode1->Width, pNode2->Width) * 0.00775f;
 }
 
 float CCarPathLink::OneWayLaneOffset()
