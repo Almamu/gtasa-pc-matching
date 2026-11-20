@@ -927,9 +927,13 @@ Int8 CRunningScript::ProcessCommands1100To1199(Int32 CurrCommand)
 
         bPickupFound = FALSE;
         LatestCmpFlagResult = FALSE;
-        // FAKEMATCH (#2448): Android's line table has a `for` here; as one, C2 takes the loop for an irreducible one and
-        // weighs operator- below at 200, a call, where the `while` gives 64 and inlines it as the original does. No
-        // `for` with an increment avoids that (docs/symptoms/2026-11-14-1150-*)
+        // A `while` with the step at the end of the body, not Android's `for`: libGTASA's rows put the index step
+        // (34fed2) on a line of its own, 4746:16, the `++` of `PickupIndex++;` at the body's depth, 12 lines below the
+        // test (4734). In r15c splices of Android's file the header's `PickupIndex++` keeps its `++` column on the
+        // header's line. The test's `<` is at 4734:25, too early for an init in a `for` header, and its compare at :80,
+        // past the index test, as an `&&` puts it (a lone test or a `break` gives the keyword's column). As a `for`
+        // with an increment cl would weigh operator- below at 200 (a call); the `while` gives 64 and inlines it, as
+        // the original does (docs/symptoms/2026-11-14-1150-*)
         PickupIndex = 0;
         while (PickupIndex < NUMPICKUPS && !bPickupFound)
         {

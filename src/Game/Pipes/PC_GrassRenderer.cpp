@@ -129,8 +129,11 @@ RwBool CGrassRenderer::DrawTriPlants(PPTriPlant *triPlants, RwInt32 numTriPlants
 {
     int32 TriIdx;
 
-    // FAKEMATCH (#3138): Android's `for`, with TriIdx stepped in the header, merges the three induction pointers into
-    // one and counts the trip down; stepped in two blocks (here and below) they stay apart, as the original's
+    // TriIdx is stepped in two places, the far test's arm and the end of the body, not in Android's `for` header:
+    // libGTASA has the loop's one step (2cd6b2) on the loop's line at the keyword's column (242:3). In r15c splices of
+    // Android's file the header's `TriIdx++` keeps its `++` column and a single step at the end of the body its own
+    // line; only two steps, merged into one, take the keyword's column (a step-less `for` gives the same rows). On PC
+    // the two steps keep the three induction pointers apart, as the original's; Android's `for` merges them
     TriIdx = 0;
     while (TriIdx < numTriPlants)
     {
@@ -157,7 +160,7 @@ RwBool CGrassRenderer::DrawTriPlants(PPTriPlant *triPlants, RwInt32 numTriPlants
 
         if (dist > farFadeLimit)
         {
-            TriIdx++; // FAKEMATCH (#3138)
+            TriIdx++;
             continue;
         }
 
@@ -234,7 +237,7 @@ RwBool CGrassRenderer::DrawTriPlants(PPTriPlant *triPlants, RwInt32 numTriPlants
 
             RpAtomicRender(pAtomic);
         }
-        TriIdx++; // FAKEMATCH (#3138)
+        TriIdx++;
     }
 
     return TRUE;
