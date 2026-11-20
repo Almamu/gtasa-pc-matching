@@ -347,14 +347,14 @@ CTask *CTaskComplexGetUpAndStandStill::ControlSubTask(CPed *pPed)
 const float CTaskSimpleFall::ms_fFallingLoopStart = 0.0f;
 const float CTaskSimpleFall::ms_fFallingLoopEnd = 0.667f;
 
-CTaskSimpleFall::CTaskSimpleFall(const AnimationId animID, const AssocGroupId animGroup, uint32 nPauseLength)
+CTaskSimpleFall::CTaskSimpleFall(const AnimationId animID, const AssocGroupId animGroup, uint32 nPauseTime)
     : CTaskSimple(),
       m_bIsFinished(false),
       m_animID(animID),
       m_animGroup(animGroup),
       m_pAnim(NULL),
-      m_nPauseLength(nPauseLength),
-      m_nPauseCountdown(nPauseLength)
+      m_nPauseLength(nPauseTime),
+      m_nPauseCountdown(nPauseTime)
 {
 }
 
@@ -745,10 +745,10 @@ CTask *CTaskComplexFallAndStayDown::CreateSubTask(const int iSubTaskType)
     return pSubTask;
 }
 
-CTaskComplexInAirAndLand::CTaskComplexInAirAndLand(bool bIsJumping, bool bIsFallingToDeath)
+CTaskComplexInAirAndLand::CTaskComplexInAirAndLand(bool bJump, bool bToDeath)
     : CTaskComplex(),
-      m_bIsJumping(bIsJumping),
-      m_bIsFallingToDeath(bIsFallingToDeath),
+      m_bIsJumping(bJump),
+      m_bIsFallingToDeath(bToDeath),
       m_bDisableClimb(false)
 {
 }
@@ -873,12 +873,12 @@ CTask *CTaskComplexInAirAndLand::ControlSubTask(CPed *pPed)
 int CTaskSimpleInAir::ms_iNumStuckFallingFramesBeforeQuitting = 10;
 float CTaskSimpleInAir::ms_fMaxStuckVelocity = -0.05f;
 
-CTaskSimpleInAir::CTaskSimpleInAir(bool bIsJumping, bool bIsFallingToDeath, bool bTumbleWhilstFalling)
+CTaskSimpleInAir::CTaskSimpleInAir(bool bJump, bool bFallingToDeath, bool bTumbleWhilstFalling)
     : CTaskSimple(),
       m_pAnim(NULL),
       m_fFallVel(0.0f),
-      m_bIsJumping(bIsJumping),
-      m_bIsFallingToDeath(bIsFallingToDeath),
+      m_bIsJumping(bJump),
+      m_bIsFallingToDeath(bFallingToDeath),
       m_bTumbleWhilstFalling(bTumbleWhilstFalling),
       m_iNumStuckFrames(0),
       m_pClimbEnt(NULL)
@@ -1101,14 +1101,14 @@ void CTaskSimpleInAir::ApplyRollAndPitch(CPed *pPed)
 {
 }
 
-CTaskSimpleLand::CTaskSimpleLand(const AnimationId animID)
+CTaskSimpleLand::CTaskSimpleLand(const AnimationId anim)
     : CTaskSimple(),
       m_pAnim(NULL),
-      m_animID(animID),
+      m_animID(anim),
       m_bIsFinished(false),
       m_bFirstTime(true)
 {
-    m_bDontPlayAnim = (animID == -1);
+    m_bDontPlayAnim = (anim == -1);
 }
 
 CTaskSimpleLand::~CTaskSimpleLand()
@@ -1231,18 +1231,18 @@ float CTaskComplexFallToDeath::ms_NoRailingVerticalForce = 4.5f;
 float CTaskComplexFallToDeath::ms_OverRailingVerticalForce = 9.0f;
 float CTaskComplexFallToDeath::ms_LateralForceMagnitude = 6.0f;
 
-CTaskComplexFallToDeath::CTaskComplexFallToDeath(const int iNudgeDir, const CVector &vecNudge, bool bFallingOverRailing,
-                                                 bool bTumbleWhilstFalling)
+CTaskComplexFallToDeath::CTaskComplexFallToDeath(const int iNudgeDir, const CVector &vNudgeVec, bool over_railing,
+                                                 bool tumble)
     : CTaskComplex(),
-      m_NudgeVec(vecNudge),
+      m_NudgeVec(vNudgeVec),
       m_KnockedBackAnimID((AnimationId)-1),
       m_DeathAnimID((AnimationId)-1),
       m_NudgeDir(iNudgeDir),
       m_bReadyToDie(false),
       m_bDying(false),
       m_bLandedWithImpact(false),
-      m_bFallingOverRailing(bFallingOverRailing),
-      m_bTumbleWhilstFalling(bTumbleWhilstFalling)
+      m_bFallingOverRailing(over_railing),
+      m_bTumbleWhilstFalling(tumble)
 {
 }
 

@@ -150,21 +150,21 @@ public:
     static void DozerCheat();
     static void StuntPlaneCheat();
     static void MonsterTruckCheat();
-    static void ClearVehiclePopulationCheats(eCheat exception)
+    static void ClearVehiclePopulationCheats(eCheat thisCheat)
     {
-        if (m_aCheatsActive[BEACHPARTY_CHEAT] && exception != BEACHPARTY_CHEAT)
+        if (m_aCheatsActive[BEACHPARTY_CHEAT] && thisCheat != BEACHPARTY_CHEAT)
             BeachPartyCheat();
 
-        if (m_aCheatsActive[ALLCARSARESHIT_CHEAT] && exception != ALLCARSARESHIT_CHEAT)
+        if (m_aCheatsActive[ALLCARSARESHIT_CHEAT] && thisCheat != ALLCARSARESHIT_CHEAT)
             AllCarsAreShitCheat();
 
-        if (m_aCheatsActive[ALLCARSAREGREAT_CHEAT] && exception != ALLCARSAREGREAT_CHEAT)
+        if (m_aCheatsActive[ALLCARSAREGREAT_CHEAT] && thisCheat != ALLCARSAREGREAT_CHEAT)
             AllCarsAreGreatCheat();
 
-        if (m_aCheatsActive[FUNHOUSE_CHEAT] && exception != FUNHOUSE_CHEAT)
+        if (m_aCheatsActive[FUNHOUSE_CHEAT] && thisCheat != FUNHOUSE_CHEAT)
             FunhouseCheat();
 
-        if (m_aCheatsActive[COUNTRYSIDEINVASION_CHEAT] && exception != COUNTRYSIDEINVASION_CHEAT)
+        if (m_aCheatsActive[COUNTRYSIDEINVASION_CHEAT] && thisCheat != COUNTRYSIDEINVASION_CHEAT)
             CountrysideInvasionCheat();
     }
 };

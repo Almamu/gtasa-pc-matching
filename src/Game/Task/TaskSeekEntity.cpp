@@ -452,9 +452,9 @@ CTask *CTaskComplexFollowLeaderAnyMeans::CreateSubTask(const int iSubTaskType, c
     return pSubTask;
 }
 
-CTaskComplexSeekEntityAiming::CTaskComplexSeekEntityAiming(CEntity *pTargetEntity, const float fSeekRadius,
+CTaskComplexSeekEntityAiming::CTaskComplexSeekEntityAiming(CEntity *pEntity, const float fSeekRadius,
                                                            const float fAimRadius)
-    : m_pTargetEntity(pTargetEntity),
+    : m_pTargetEntity(pEntity),
       m_fSeekRadius(fSeekRadius),
       m_fAimRadius(fAimRadius)
 {

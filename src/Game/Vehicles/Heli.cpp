@@ -58,8 +58,8 @@ UInt32 CHeli::TestForNewRandomHelisTimer;
 HeliSearchLight CHeli::HeliSearchLights[4];
 bool CHeli::bPoliceHelisAllowed = true;
 
-CHeli::CHeli(int MI, UInt8 CreatedBy)
-    : CAutomobile(MI, CreatedBy, true)
+CHeli::CHeli(int nModelIndex, UInt8 CreatedBy)
+    : CAutomobile(nModelIndex, CreatedBy, true)
 {
     m_vehicleType = VEHICLE_TYPE_HELI;
 
@@ -82,7 +82,7 @@ CHeli::CHeli(int MI, UInt8 CreatedBy)
 
     m_nPhysicalFlags.bFlyer = true;
 
-    if (MI == MODEL_HUNTER)
+    if (nModelIndex == MODEL_HUNTER)
     {
         Damage.SetDoorStatus(FRONT_LEFT_DOOR, DT_DOOR_INTACT);
         Door[FRONT_LEFT_DOOR].Init(PI * 0.3f, 0.0f, DOOR_DIRN_NEG_X, DOOR_AXIS_Y, DOOR_FLAG_LATCHES);
