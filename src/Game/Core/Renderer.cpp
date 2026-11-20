@@ -618,30 +618,30 @@ void CRenderer::RenderEverythingBarRoads()
 
 void CRenderer::RenderFirstPersonVehicle()
 {
-    if (m_pFirstPersonVehicle == NULL)
-        return;
-
-    bool bDontDrawWindows = false;
-    CPlayerPed *pPlayer = CWorld::Players[0].pPed;
-    if (pPlayer->GetWeapon()->GetWeaponType() == WEAPONTYPE_MICRO_UZI)
+    if (m_pFirstPersonVehicle)
     {
-        bDontDrawWindows = true;
-        RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void *)80);
+        bool bDontDrawWindows = false;
+        CPlayerPed *pPlayer = CWorld::Players[0].pPed;
+        if (pPlayer->GetWeapon()->GetWeaponType() == WEAPONTYPE_MICRO_UZI)
+        {
+            bDontDrawWindows = true;
+            RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void *)80);
+        }
+
+        RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)TRUE);
+        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)TRUE);
+        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
+        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
+        RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
+        RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
+
+        RenderOneNonRoad(m_pFirstPersonVehicle);
+
+        RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
+
+        if (bDontDrawWindows == true)
+            RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void *)0);
     }
-
-    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)TRUE);
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)TRUE);
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
-
-    RenderOneNonRoad(m_pFirstPersonVehicle);
-
-    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
-
-    if (bDontDrawWindows == true)
-        RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void *)0);
 }
 
 bool CEntity::SetupLighting()
