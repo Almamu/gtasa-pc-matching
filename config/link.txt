@@ -23837,6 +23837,8 @@ rdata/00871948_ZTV6CPlane.asm
 rdata/00871a78_unk_871a78.asm
 rdata/00871a88_unk_871a88.asm
 rdata/00871a90_unk_871a90.asm
+rdata/00871a98_unk_871a98.asm
+rdata/00871aa0_unk_871aa0.asm
 rdata/00871ab0_unk_871ab0.asm
 rdata/00871ae8_ZTV9CQuadBike.asm
 rdata/00871c04_unk_871c04.asm
@@ -24289,7 +24291,6 @@ bss/0096abd8_ZN8CGarages16aCarsInSafeHouseE.asm
 bss/0096ea78_unk_96ea78.asm
 bss/0096ea7c_unk_96ea7c.asm
 bss/0096ea98_unk_96ea98.asm
-bss/00972cd0_unk_972cd0.asm
 bss/00977b9c_unk_977b9c.asm
 bss/00977ba0_unk_977ba0.asm
 bss/00978618_unk_978618.asm
@@ -24438,7 +24439,6 @@ bss/00bb4a90_ZN11CObjectData14ms_aObjectInfoE.asm
 bss/00bb7c98_unk_bb7c98.asm
 bss/00bbc8c4_unk_bbc8c4.asm
 bss/00bbc8c8_unk_bbc8c8.asm
-bss/00bc1290_unk_bc1290.asm
 bss/00bc12d4_unk_bc12d4.asm
 bss/00bc12f8_ZN8CClothes17ms_clothesImageIdE.asm
 bss/00bc1cf0_unk_bc1cf0.asm

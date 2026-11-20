@@ -452,7 +452,6 @@ __real@42c80000,unk_858628
 __real@c002d97c80000000,unk_86a6c8
 __stricmp,strcasecmp
 _atoi,atoi
-_bDontBuildPaths,bDontBuildPaths
 _gameTxdSlot,gameTxdSlot
 _mod_HandlingManager,mod_HandlingManager
 _sscanf,sscanf

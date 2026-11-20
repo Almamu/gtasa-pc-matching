@@ -10,6 +10,7 @@ address,source,symbol,size,fill
 85a4b0,src/Game/Control/shopping.cpp,??_C@_0N@KNKAMNNL@CarPaintJobs?$AA@,16,00
 85a4c0,src/Game/Control/shopping.cpp,??_C@_07NOAODMGH@CarMods?$AA@,8,00
 85a4c8,src/Game/Control/shopping.cpp,??_C@_04OHJIHAFH@None?$AA@,8,00
+85a4d0,src/Game/Control/shopping.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
 85a4dc,src/Game/Control/shopping.cpp,??_C@_08FKNPEFND@calories?$AA@,12,00
 85a4e8,src/Game/Control/shopping.cpp,??_C@_07HKKOCJJL@stamina?$AA@,8,00
 85a4f0,src/Game/Control/shopping.cpp,??_C@_06KJINILIP@health?$AA@,8,00
@@ -24,5 +25,6 @@ address,source,symbol,size,fill
 85a548,src/Game/Control/shopping.cpp,??_C@_04GPMDFGEJ@type?$AA@,8,00
 85a550,src/Game/Control/shopping.cpp,??_C@_05FJGPLIIP@shops?$AA@,8,00
 85a558,src/Game/Control/shopping.cpp,??_C@_06BNEMEGKN@bought?$AA@,8,00
+8a4458,src/Game/Control/shopping.cpp,_$S2,28,00
 8a61d8,src/Game/Control/shopping.cpp,?ms_sectionNames@CShopping@@0PAPBDA,60,00
 a97258,src/Game/Control/shopping.cpp,_gComponentDamageState,13872,00

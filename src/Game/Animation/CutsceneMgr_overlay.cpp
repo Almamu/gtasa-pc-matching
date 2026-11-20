@@ -1,4 +1,5 @@
 #include "CutsceneMgr.h"
+#include "../Core/Camera.h"
 #include "AnimBlendAssocGroup.h"
 #include "AnimBlendAssociation.h"
 #include "AnimBlendClumpData.h"
@@ -14,7 +15,6 @@
 #include "../Collision/TempColModels.h"
 #include "../Control/carctrl.h"
 #include "../Control/script.h"
-#include "../Core/Camera.h"
 #include "../Core/Debug.h"
 #include "../Core/Directory.h"
 #include "../Core/FileMgr.h"
@@ -58,46 +58,50 @@ typedef struct
     int32 id;
 } AudioTrackNameIdAssoc;
 
+// The original's .bss (bc1cf8-bc4040) is the plain globals defined last to first, then the counters and flags with
+// an initialiser, in the order they're defined (docs/decompiling.md, "The order of a file's .bss"), then the header
+// constants and the two dynamically initialised members. Android has no initialisers on them; the `= 0`s stand for
+// what the PC binary shows and neither binary can spell out.
+CObject *CCutsceneMgr::ms_pCutsceneObjects[50];
 char CCutsceneMgr::ms_cutsceneName[8];
 CAnimBlendAssocGroup CCutsceneMgr::ms_cutsceneAssociations;
-int32 CCutsceneMgr::ms_cutscenePlayStatus;
+int32 CCutsceneMgr::ms_cutscenePlayStatus = 0;
 float CCutsceneMgr::ms_cutsceneTimer;
 CVector CCutsceneMgr::ms_cutsceneOffset;
-int32 CCutsceneMgr::ms_numCutsceneObjs;
-CObject *CCutsceneMgr::ms_pCutsceneObjects[50];
-int32 CCutsceneMgr::ms_numLoadObjectNames;
+int32 CCutsceneMgr::ms_numCutsceneObjs = 0;
+int32 CCutsceneMgr::ms_numLoadObjectNames = 0;
 char CCutsceneMgr::ms_cLoadObjectName[50][32];
 char CCutsceneMgr::ms_cLoadAnimName[50][32];
 int32 CCutsceneMgr::ms_iModelIndex[50];
-int32 CCutsceneMgr::ms_numTextOutput;
-int32 CCutsceneMgr::ms_currTextOutput;
+int32 CCutsceneMgr::ms_numTextOutput = 0;
+int32 CCutsceneMgr::ms_currTextOutput = 0;
 char CCutsceneMgr::ms_cTextOutput[64][8];
 int32 CCutsceneMgr::ms_iTextStartTime[64];
 int32 CCutsceneMgr::ms_iTextDuration[64];
 char CCutsceneMgr::ms_aUncompressedCutsceneAnims[8][32];
-int32 CCutsceneMgr::ms_numUncompressedCutsceneAnims;
+int32 CCutsceneMgr::ms_numUncompressedCutsceneAnims = 0;
 int32 CCutsceneMgr::ms_iAttachObjectToBone[50][3];
 bool CCutsceneMgr::ms_bRepeatObject[50];
 int32 CCutsceneMgr::ms_numAttachObjectToBones;
 CEntity *CCutsceneMgr::ms_pHiddenEntities[50];
-int32 CCutsceneMgr::ms_iNumHiddenEntities;
+int32 CCutsceneMgr::ms_iNumHiddenEntities = 0;
 CutsceneRemove CCutsceneMgr::ms_crToHideItems[50];
 CutscenePEffect CCutsceneMgr::ms_pParticleEffects[8];
-int32 CCutsceneMgr::ms_iNumParticleEffects;
-Int32 CCutsceneMgr::m_PrevExtraColour;
-bool CCutsceneMgr::m_PrevExtraColourOn;
+int32 CCutsceneMgr::ms_iNumParticleEffects = 0;
+Int32 CCutsceneMgr::m_PrevExtraColour = 0;
+bool CCutsceneMgr::m_PrevExtraColourOn = false;
 float CCutsceneMgr::m_fPrevPedDensity;
 float CCutsceneMgr::m_fPrevCarDensity;
 // CCutsceneMgr::ms_useCutsceneShadows (true at first) is CutsceneMgr.cpp's: its .data is far from this unit's
 
-static bool g_bCutSceneFinishing;
-static bool bCameraAvailable;
-// PC's unit has its own copies of these (CutsceneMgr.cpp has the ones its functions use): DeleteCutsceneData_overlay
-// restores the player's weapons from these, and nothing here sets them
-static bool bEverythingRemoved;
-static int32 gNumPlayerWeapons;
-static int32 gPlayerAmmo[13];
+// PC's unit has its own copies of bEverythingRemoved and the player's weapons (CutsceneMgr.cpp has the ones its
+// functions use): DeleteCutsceneData_overlay restores the player's weapons from these, and nothing here sets them
+static bool bEverythingRemoved = false;
 static eWeaponType gPlayerWeapons[13];
+static int32 gPlayerAmmo[13];
+static int32 gNumPlayerWeapons;
+static bool g_bCutSceneFinishing;
+static bool bCameraAvailable = false;
 
 // how long before the cutscene camera's spline ends Update_overlay starts the fade out (ms)
 const int32 g_iPreFadeOutTime = 1000;

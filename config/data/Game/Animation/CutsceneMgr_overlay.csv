@@ -159,6 +159,7 @@ address,source,symbol,size,fill
 868980,src/Game/Animation/CutsceneMgr_overlay.cpp,??_C@_07FBJABNKB@BCESA4W?$AA@,8,00
 868988,src/Game/Animation/CutsceneMgr_overlay.cpp,??_C@_07FDBKJCFH@BCESAR4?$AA@,8,00
 868990,src/Game/Animation/CutsceneMgr_overlay.cpp,??_C@_07FEADFNB@BCESAR2?$AA@,8,00
+868998,src/Game/Animation/CutsceneMgr_overlay.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
 8689a4,src/Game/Animation/CutsceneMgr_overlay.cpp,??_C@_06LHKIGIHN@?$CFs?4DAT?$AA@,8,00
 8689ac,src/Game/Animation/CutsceneMgr_overlay.cpp,??_C@_06CEOBGDCB@?$CFs?4IFP?$AA@,8,00
 8689b4,src/Game/Animation/CutsceneMgr_overlay.cpp,??_C@_06FJNBPDCA@finale?$AA@,8,00
@@ -181,4 +182,6 @@ address,source,symbol,size,fill
 868a4c,src/Game/Animation/CutsceneMgr_overlay.cpp,??_C@_03IGMLMDNA@?$CG?$CK?$CF?$AA@,4,00
 8948d8,src/Game/Animation/CutsceneMgr_overlay.cpp,?CreateCutsceneObject@CCutsceneMgr@@SAPAVCObject@@H@Z,36,00
 8948fc,src/Game/Animation/CutsceneMgr_overlay.cpp,?LoadCutsceneData_preload@CCutsceneMgr@@CAXXZ,36,00
+8a4e08,src/Game/Animation/CutsceneMgr_overlay.cpp,_$S2,28,00
 8d0aa8,src/Game/Animation/CutsceneMgr_overlay.cpp,_musicNameIdAssoc,1216,00
+bc1cf8,src/Game/Animation/CutsceneMgr_overlay.cpp,_g_bCutSceneFinishing,9032,00
