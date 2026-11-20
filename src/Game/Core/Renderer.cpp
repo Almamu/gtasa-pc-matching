@@ -1469,10 +1469,14 @@ void CRenderer::ConstructRenderList()
 
 void CRenderer::ScanSectorList_RequestModels(Int32 BlockX, Int32 BlockY)
 {
+    CSector *pSector;
+    CRepeatSector *pRSector;
+
     if (BlockX >= 0 && BlockY >= 0 && BlockX < 120 && BlockY < 120)
     {
-        CSector *pSector = &CWorld::GetSector(BlockX, BlockY);
-        CRepeatSector *pRSector = &CWorld::GetRepeatSector(BlockX, BlockY);
+        pRSector = &CWorld::GetRepeatSector(BlockX, BlockY);
+        pSector = &CWorld::GetSector(BlockX, BlockY);
+
         ScanPtrList_RequestModels(pSector->GetOverlapBuildingPtrList());
         ScanPtrList_RequestModels(pSector->GetOverlapDummyPtrList());
         ScanPtrList_RequestModels(pRSector->GetOverlapObjectPtrList());

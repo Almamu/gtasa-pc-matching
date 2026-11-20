@@ -91,7 +91,8 @@ RwBool CCarFXRenderer::InitialiseDirtTexture()
     CTxdStore::PushCurrentTxd();
     CTxdStore::SetCurrentTxd(vehicleTxdId);
 
-    RwTexture *pDirtTex = RwTextureRead("vehiclegrunge256", NULL);
+    RwTexture *pDirtTex;
+    pDirtTex = RwTextureRead("vehiclegrunge256", NULL);
     RwTextureSetFilterMode(pDirtTex, rwFILTERLINEAR);
 
     RwRaster *pOldDirtRaster = RwTextureGetRaster(pDirtTex);

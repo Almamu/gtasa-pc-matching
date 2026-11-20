@@ -741,12 +741,12 @@ bool CTaskSimpleCarOpenLockedDoorFromOutside::SetPedPosition(CPed *pPed)
 
 void CTaskSimpleCarOpenLockedDoorFromOutside::StartAnim(const CPed *pPed)
 {
-    int animID;
+    int animID, animGroup;
     if (m_iTargetDoor == CAR_DOOR_LF || m_iTargetDoor == CAR_DOOR_LR)
         animID = ANIM_VEH_OPEN_OUTSIDE_LOCKED_LHS;
     else
         animID = ANIM_VEH_OPEN_OUTSIDE_LOCKED_RHS;
-    int animGroup = CVehicleAnimGroupData::GetAnimGroup(m_pTargetVehicle->pHandling->AnimGroup, animID);
+    animGroup = CVehicleAnimGroupData::GetAnimGroup(m_pTargetVehicle->pHandling->AnimGroup, animID);
     m_pAnim =
         CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, (AssocGroupId)animGroup, (AnimationId)animID, 4.0f);
     m_pAnim->SetFinishCallback(FinishAnimCarOpenLockedDoorFromOutsideCB, this);
@@ -1186,6 +1186,7 @@ void CTaskSimpleCarGetIn::StartAnim(const CPed *pPed)
 {
     // Android starts from ANIM_VEH_GETIN_FRONT_LHS; PC has a case for the left front door instead and no default, so
     // the default path reads an unset stack slot (the case blocks are in this order)
+    int animGroup;
     int animID;
     switch (m_iTargetDoor)
     {
@@ -1205,7 +1206,7 @@ void CTaskSimpleCarGetIn::StartAnim(const CPed *pPed)
         animID = ANIM_VEH_GETIN_WINDOW;
         break;
     }
-    int animGroup = CVehicleAnimGroupData::GetAnimGroup(m_pTargetVehicle->pHandling->AnimGroup, animID);
+    animGroup = CVehicleAnimGroupData::GetAnimGroup(m_pTargetVehicle->pHandling->AnimGroup, animID);
     if (animGroup == ANIM_VEH_CONVERTIBLE && m_iTargetDoor == CAR_DOOR_LF &&
         (m_pTargetVehicle->IsDoorMissing((uint32)m_iTargetDoor) ||
          !m_pTargetVehicle->IsDoorClosed((uint32)m_iTargetDoor)))

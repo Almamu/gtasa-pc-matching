@@ -98,4 +98,9 @@ protected:
     static void AddToLodRenderList(CEntity *pEntity, float dist);
     static void AddToLodDontRenderList(CEntity *pEntity, float dist);
     static void ProcessLodRenderLists();
+public:
+    // libGTASA's DWARF declares this (Renderer.h:107); no libGTASA unit defines it: a payment (#3499)
+    static void RenderOneFadingObject(Int32);
+    // libGTASA's DWARF declares this (Renderer.h:119); no libGTASA unit defines it: a payment (#3499)
+    static float GetFadeDistance(CEntity *, CBaseModelInfo *);
 };

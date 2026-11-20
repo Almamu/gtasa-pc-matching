@@ -184,8 +184,10 @@ RpAtomic *CFileLoader::FindRelatedModelInfoCB(RpAtomic *pAtomic, void *data)
 
 void CFileLoader::LoadAtomicFile(const char *pFilename)
 {
-    RwStream *pStream = RwStreamOpen(rwSTREAMFILENAME, rwSTREAMREAD, pFilename);
+    RwStream *pStream;
     RpClump *pClump;
+
+    pStream = RwStreamOpen(rwSTREAMFILENAME, rwSTREAMREAD, pFilename);
 
     if (RwStreamFindChunk(pStream, rwID_CLUMP, NULL, NULL))
     {
@@ -1550,7 +1552,8 @@ void CFileLoader::ReloadPaths(const char *pFilename)
         LOADING_WATER_PATH,
     };
 
-    int32 id = CFileMgr::OpenFile(pFilename, "r");
+    int32 id;
+    id = CFileMgr::OpenFile(pFilename, "r");
 
     while ((pLine = LoadLine(id)) != NULL)
     {
@@ -1883,7 +1886,8 @@ void CFileLoader::LoadObjectTypes(const char *pFilename)
     int32 minIndex = 0x7ffffff;
     int32 index;
 
-    int32 id = CFileMgr::OpenFile(pFilename, "rb");
+    int32 id;
+    id = CFileMgr::OpenFile(pFilename, "rb");
 
     char strFilename[255];
     strcpy(strFilename, pFilename);

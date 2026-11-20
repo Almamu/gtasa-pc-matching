@@ -9,15 +9,6 @@
 #include "../Core/Timer.h"
 #include "../Maths/Vector.h"
 
-// CAESoundManager::AreSoundsPlayingInBankSlot's results, as Android's AESoundManager.h has them (AESoundManager.cpp says
-// why each unit keeps a copy)
-enum
-{
-    AE_SOUND_NOT_PLAYING,
-    AE_SOUND_VIRTUALLY_PLAYING,
-    AE_SOUND_PHYSICALLY_PLAYING,
-};
-
 void CAEFrontendAudioEntity::Terminate()
 {
     AESoundManager.CancelSoundsOwnedByAudioEntity(this, false);

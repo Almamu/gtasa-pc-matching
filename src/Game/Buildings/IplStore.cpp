@@ -137,9 +137,10 @@ void CIplStore::SetIsInterior(int32 index, bool bInterior)
 
 int32 CIplStore::FindIplSlot(const char *pName)
 {
+    IplDef *pIplDef;
     for (int32 i = 0; i < ms_pPool->GetSize(); i++)
     {
-        IplDef *pIplDef = ms_pPool->GetSlot(i);
+        pIplDef = ms_pPool->GetSlot(i);
         if (pIplDef && !_stricmp(pName, pIplDef->name))
             return i;
     }

@@ -44,8 +44,11 @@ void CDirectory::AddItem(const CDirectory::DirectoryInfo &dirInfo)
 // A .dir/.img directory: a 4-byte tag, the entry count, then the entries
 void CDirectory::ReadDirFile(const char *pFilename)
 {
-    int32 fid = CFileMgr::OpenFile(pFilename, "rb");
+    int32 fid;
     DirectoryInfo info;
+
+    fid = CFileMgr::OpenFile(pFilename, "rb");
+
     char tag[5] = "";
     int32 numEntries;
     CFileMgr::Read(fid, tag, 4);
@@ -60,7 +63,8 @@ void CDirectory::ReadDirFile(const char *pFilename)
 
 bool CDirectory::WriteDirFile(const char *pFilename)
 {
-    int32 fid = CFileMgr::OpenFileForWriting(pFilename);
+    int32 fid;
+    fid = CFileMgr::OpenFileForWriting(pFilename);
     int32 n = CFileMgr::Write(fid, (char *)m_pDirInfo, m_number * sizeof(DirectoryInfo));
     CFileMgr::CloseFile(fid);
     if (n == m_number * sizeof(DirectoryInfo))

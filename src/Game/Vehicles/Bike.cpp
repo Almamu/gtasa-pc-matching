@@ -536,9 +536,11 @@ CPed *CBike::KnockOffRider(eWeaponType nHitType, uint8 nLocalDirn, CPed *pPed, b
 
 void CBike::SetRemoveAnimFlags(CPed *pPed)
 {
+    CAnimBlendAssociation *pAnim;
+
     if (pPed->GetIsTypePed())
     {
-        CAnimBlendAssociation *pAnim = RpAnimBlendClumpGetFirstAssociation((RpClump *)pPed->m_pRwObject, ABA_FLAG_USER5);
+        pAnim = RpAnimBlendClumpGetFirstAssociation((RpClump *)pPed->m_pRwObject, ABA_FLAG_USER5);
         while (pAnim)
         {
             pAnim->SetFlag(ABA_FLAG_ISBLENDAUTOREMOVE);

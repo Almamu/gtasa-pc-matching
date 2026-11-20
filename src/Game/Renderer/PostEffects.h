@@ -80,6 +80,14 @@ public:
     static void ScriptHeatHazeFXSwitch(bool n);
     static void ScriptDarknessFilterSwitch(bool n, Int32 alpha);
     static void ScriptCCTVSwitch(bool n);
+    // libGTASA's DWARF declares this (PostEffects.h:385); no libGTASA unit defines it: a payment (#3499)
+    static bool ShouldSeamRemoverBeUsed();
+    // libGTASA's DWARF declares this (PostEffects.h:386); no libGTASA unit defines it: a payment (#3499)
+    static void SeamRemoverBegin();
+    // libGTASA's DWARF declares this (PostEffects.h:387); no libGTASA unit defines it: a payment (#3499)
+    static void SeamRemoverEnd();
+    // libGTASA's DWARF declares this (PostEffects.h:389); no libGTASA unit defines it: a payment (#3499)
+    static void ResetRwRenderState();
     static void Render();
     static void ColourFilter(RwRGBA col1, RwRGBA col2);
     static void NightVision(RwRGBA colour);
@@ -94,7 +102,11 @@ public:
     static void CCTV();
     static void Fog();
     static void SpeedFX(float speed);
+    // libGTASA's DWARF declares this (PostEffects.h:425); no libGTASA unit defines it: a payment (#3499)
+    static void SpeedFXUserFlag(bool);
     static void SetFilterMainColour(RwRaster *pRaster, RwRGBA colour);
+    // libGTASA's DWARF declares this (PostEffects.h:438); no libGTASA unit defines it: a payment (#3499)
+    static void FilterFX_SetConstantParametersForTimeCycle();
     static void Grain(int32 strengthMask, bool update);
     static void UnderWaterRipple(RwRGBA col, float xoffset, float yoffset, int32 strength, float speed, float freq);
     static void UnderWaterRippleFadeToFX();
@@ -192,12 +204,18 @@ public:
     static void MotionBlur(int32, float, RwTexture *, RwReal);
     static void OutofFocus(int32, RwTexture *, RwReal, RwInt32);
     static void SetGrayScaleCLUTRaster256(RwTexture *, int32, bool);
+    // libGTASA's DWARF declares this (PostEffects.h:452); no libGTASA unit defines it: a payment (#3499)
+    static void RainDropFilter();
     static uint32 GetRasterInfo(RwRaster *, int32 &, int32 &);
     static void DepthOfFieldWithZFog(RwRGBA);
     static void HeatHaze(bool);
     static void FlashBang(int32);
     static void SmokeyFilter(int32);
     static uint32 GetZBufferRasterInfo(int32 &);
+    // libGTASA's DWARF declares this (PostEffects.h:459); no libGTASA unit defines it: a payment (#3499)
+    static void InitDMAPkt();
+    // libGTASA's DWARF declares this (PostEffects.h:460); no libGTASA unit defines it: a payment (#3499)
+    static void SetUpVideoModeForEngine();
     static bool m_bSeamRemoverSeamSearchMode;
     static bool m_bSeamRemoverDebugMode;
     static Int32 m_SeamRemoverShiftTopLeft;

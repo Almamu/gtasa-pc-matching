@@ -154,6 +154,15 @@ public:
     void SetSoundReference(tSoundReference sr) { m_SoundReference = sr; }
 };
 
+// CAESoundManager::AreSoundsPlayingInBankSlot's result: libGTASA's DWARF has it as an anonymous enum (AESoundManager.h:50).
+// Its 4 symbols are paid by declarations libGTASA declares and no libGTASA unit defines (#3499)
+enum
+{
+    AE_SOUND_NOT_PLAYING,
+    AE_SOUND_VIRTUALLY_PLAYING,
+    AE_SOUND_PHYSICALLY_PLAYING,
+};
+
 #define MAX_VIRTUAL_SOUNDS 300
 
 class CAESoundManager
