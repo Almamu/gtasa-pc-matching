@@ -1349,6 +1349,7 @@ void CPostEffects::Fog()
     float sy = RsGlobal.screenHeight / 1.5f;
     float fAlpha = 11.0f;  // unused (libGTASA's DWARF declares it, its location list 11.0f from here on)
     float fSpeed = FindPlayerSpeed().Magnitude();
+    float fFadeSpeed;  // unused: the DWARF has it with no location (libGTASA inlines GetTimeStep at the += line)
     float fMaxMoveRadius = 160.0f;
 
     if (fSpeed > 0.06f)

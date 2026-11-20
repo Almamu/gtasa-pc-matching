@@ -5835,6 +5835,7 @@ CTask *CTaskComplexKillPedOnFootMelee::CreateNextSubTask(CPed *pPed)
 CTask *CTaskComplexKillPedOnFootMelee::CreateFirstSubTask(CPed *pPed)
 {
     CTask *pFirstSubTask;
+    CPlayerPed *pPlayerPed;  // unused: the DWARF has it with no location
     g_InterestingEvents.Add(CInterestingEvents::EFistFight, pPed);
     m_bNewTarget = false;
     CWeaponInfo *pWeaponInfo = CWeaponInfo::GetWeaponInfo(pPed->GetWeapon()->GetWeaponType(), WEAPONSKILL_STD);
@@ -5957,9 +5958,9 @@ CTask *CTaskComplexKillPedOnFootArmed::CreateNextSubTask(CPed *pPed)
                         if (pPed->m_pCoverPoint)
                         {
                             CVector CoverCoors;
-                            // unlike Android, the original doesn't test whether the cover point gave coordinates
-                            CCover::FindCoordinatesCoverPoint(pPed->m_pCoverPoint, pPed, m_pTargetPed->GetPosition(),
-                                                              CoverCoors);
+                            // unlike Android, the original doesn't test isCover
+                            bool isCover = CCover::FindCoordinatesCoverPoint(pPed->m_pCoverPoint, pPed,
+                                                                             m_pTargetPed->GetPosition(), CoverCoors);
                             CoverCoors.z += 1.0f;
                             if ((CoverCoors - m_pTargetPed->GetPosition()).Magnitude2D() < WeaponRange * 0.75f &&
                                 CWorld::GetIsLineOfSightClear(CoverCoors, pPed->GetPosition(), true, true, false, false,
@@ -6116,6 +6117,7 @@ CTask *CTaskComplexKillPedOnFootArmed::CreateFirstSubTask(CPed *pPed)
     CVector vecToTarget = m_pTargetPed->GetPosition() - pPed->GetPosition();
     float CurrentDist = vecToTarget.Magnitude();
     bool bPlayerHasRangeWeapon = !m_pTargetPed->GetWeapon()->IsTypeMelee();
+    float WeaponRange;  // unused: the DWARF has it with no location
     if (!pPed->m_nPedFlags.bStayInSamePlace && (CGeneral::GetRandomNumber() & 1) &&
         m_nCompetence > CTaskComplexKillPedOnFoot::COMPETENCE_CRAP &&
         (CurrentDist > 30.0f || (CurrentDist > 6.0f && bPlayerHasRangeWeapon)))
@@ -6124,9 +6126,10 @@ CTask *CTaskComplexKillPedOnFootArmed::CreateFirstSubTask(CPed *pPed)
         pPed->m_pCoverPoint = CCover::FindAndReserveCoverPoint(pPed, m_pTargetPed->GetPosition(), false);
         if (pPed->m_pCoverPoint)
         {
-            // unlike Android, the original doesn't test whether the cover point gave coordinates
+            // unlike Android, the original doesn't test isCover
             CVector CoverCoors;
-            CCover::FindCoordinatesCoverPoint(pPed->m_pCoverPoint, pPed, m_pTargetPed->GetPosition(), CoverCoors);
+            bool isCover =
+                CCover::FindCoordinatesCoverPoint(pPed->m_pCoverPoint, pPed, m_pTargetPed->GetPosition(), CoverCoors);
             CoverCoors.z += 1.0f;
             if (CWorld::GetIsLineOfSightClear(CoverCoors, pPed->GetPosition(), true, true, false, false, false, false,
                                               false))
@@ -7086,6 +7089,7 @@ CTask *CTaskComplexDestroyCar::CreateNextSubTask(CPed *pPed)
 CTask *CTaskComplexDestroyCar::CreateFirstSubTask(CPed *pPed)
 {
     CTask *pFirstSubTask;
+    float fDistanceToTarget;  // unused: the DWARF has it with no location
     m_bNewTarget = false;
     if (m_pTargetVehicle == NULL)
         return CreateSubTask(CTaskTypes::TASK_FINISHED, NULL);
@@ -7241,6 +7245,7 @@ CTask *CTaskComplexDestroyCarArmed::CreateNextSubTask(CPed *pPed)
 CTask *CTaskComplexDestroyCarArmed::CreateFirstSubTask(CPed *pPed)
 {
     CTask *pFirstSubTask;
+    CPlayerPed *pPlayerPed;  // unused: the DWARF has it with no location
     if (m_pTargetVehicle == NULL)
         return NULL;
     m_bNewTarget = false;

@@ -96,7 +96,8 @@ uint8 *CAnimBlendHierarchy::AllocSequenceBlock(bool bAsCompressed)
     for (int32 i = 0; i < m_NumSequences; i++)
         size += m_pSequences[i].GetDataSize(bAsCompressed);
 
-    return (uint8 *)CMemoryMgr::Malloc(size, 0);
+    uint8 *pData = (uint8 *)CMemoryMgr::Malloc(size, 0);
+    return pData;
 }
 
 uint8 *CAnimBlendHierarchy::GetSequenceBlock()

@@ -4100,8 +4100,9 @@ bool CEventPotentialWalkIntoObject::AffectsPed(CPed *pPed) const
 
 bool CEventAcquaintancePedHateBadlyLit::AffectsPed(CPed *pPed) const
 {
+    const bool b = CEventAcquaintancePed::AffectsPed(pPed);
     CEvent *pCurrentEvent;  // declared at function scope in the original's DWARF
-    if (CEventAcquaintancePed::AffectsPed(pPed))
+    if (b)
     {
         pCurrentEvent = pPed->GetPedIntelligence()->GetCurrentEvent();
         if (pCurrentEvent && pCurrentEvent->GetEventType() == CEventTypes::EVENT_ACQUAINTANCE_PED_HATE_BADLY_LIT &&
