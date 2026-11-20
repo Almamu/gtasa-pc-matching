@@ -226,7 +226,8 @@ public:
     void MoveToList1(CMatrixLink *pLink);
     void MoveToList2(CMatrixLink *pLink);
     CMatrixLink *GetFirstInList1();
-    CMatrixLink *GetLastInList1();
+    // in the class, where libGTASA's DWARF declares it (Placeable.h:319); Placeable.cpp emits PC's copy (54e8d0)
+    CMatrixLink *GetLastInList1() { return &m_lastLink1; }
     CMatrixLink *GetFirstInList2();
     CMatrixLink *GetLastInList2();
     int32 GetNumFree();

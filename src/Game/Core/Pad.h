@@ -318,6 +318,10 @@ public:
     UInt32 GetButtonJustUp();
     // PC's takes an argument (Android's takes none); what it does isn't known yet
     Int8 MeleeAttackJustDown(bool bAllAttacks = false);
+    // libGTASA's DWARF declares these (Pad.h:739-741); no libGTASA unit defines them: a payment (#3499)
+    Bool8 LaneCorrection();
+    Bool8 GetWheelie();
+    Bool8 GetStoppie();
     Int8 GetMeleeAttack(bool bAllAttacks = false);
     static void Initialise();
     static void UpdatePads();
@@ -364,6 +368,9 @@ public:
     // libGTASA inlines EnableControlsCamera from Pad.h:807, among the in-class one-liners of 805-823 (CamControl's calls)
     void DisableControlsCamera() { DisablePlayerControls |= 0x1; }
     void EnableControlsCamera() { DisablePlayerControls &= ~0x1; }
+    // libGTASA's DWARF declares these (Pad.h:808-809); no libGTASA unit defines them: a payment (#3499)
+    void DisableControlsCranes();
+    void EnableControlsCranes();
     void DisableControlsGarages() { DisablePlayerControls |= 0x4; }
     void EnableControlsGarages() { DisablePlayerControls &= ~0x4; }
     void DisableControlsPedCode() { DisablePlayerControls |= 0x8; }
@@ -450,6 +457,9 @@ public:
         return NewMouseControllerState.m_bWheelMovedDown && !OldMouseControllerState.m_bWheelMovedDown;
     }
     bool8 GetMouseWheelBackwardJustUp();
+    // libGTASA's DWARF declares these (Pad.h:662, 670); no libGTASA unit defines them: a payment (#3499)
+    bool8 GetFirstXButtonMouseButtonJustUp();
+    bool8 GetSecondXButtonMouseButtonJustUp();
     bool8 GetFirstXButtonMouseButtonJustDown()
     {
         return NewMouseControllerState.m_bMsFirstXButton && !OldMouseControllerState.m_bMsFirstXButton;
@@ -464,6 +474,8 @@ public:
     // replay.cpp's copies of these two (45af80, 45af90) sit before its functions, after GetLeftMouseButtonOn's (45af70)
     bool8 GetRightMouseButtonOn() { return NewMouseControllerState.m_bRightButton; }
     bool8 GetFirstXButtonMouseButtonOn();
+    // libGTASA's DWARF declares this (Pad.h:603); no libGTASA unit defines it: a payment (#3499)
+    bool8 GetSecondXButtonMouseButtonOn();
     // Android declares these with no body, and libGTASA has none: Frontend.cpp, their only user, defines them
     bool8 GetMsWheelForward();
     bool8 GetMsWheelBackward();

@@ -82,6 +82,9 @@ public:
               CVector *pAltPosn);
     eWeaponType GetWeaponType() const { return m_eWeaponType; }
     eWeaponState GetWeaponState() { return m_eState; }
+    // libGTASA's DWARF declares these (Weapon.h:95, 173); no libGTASA unit defines them: a payment (#3499)
+    void SetWeaponType(eWeaponType);
+    static bool WeaponGroupDontCreatePickUpsWithoutAmmo(Int32);
     void SetWeaponAmmoInClip(int32 nAmmoInClip) { m_nAmmoInClip = nAmmoInClip; }
     int32 GetWeaponAmmoInClip() { return m_nAmmoInClip; }
     void SetWeaponAmmoTotal(int32 nAmmoTotal) { m_nAmmoTotal = nAmmoTotal; }

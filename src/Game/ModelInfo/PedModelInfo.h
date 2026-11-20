@@ -61,6 +61,8 @@ public:
     virtual ~CPedModelInfo() { delete m_pHitColModel; }  // vtable 0
     virtual uint8 GetModelType() { return MI_TYPE_PED; }  // vtable 4
     virtual void SetClump(RpClump *pClump);  // vtable 16
+    // libGTASA's DWARF declares this (PedModelInfo.h:75); no libGTASA unit defines it: a payment (#3499)
+    void SetLowDetailClump(RpClump *);
     virtual void DeleteRwObject();  // vtable 8
     void SetMotionAnimGroup(AssocGroupId grp) { m_motionAnimGroup = grp; }
     void SetDefaultPedType(ePedType type) { m_defaultPedType = type; }
@@ -90,6 +92,8 @@ public:
     void SetNextVoice(Int16 nv) { m_NextVoice = nv; }
     Int16 GetNextVoice() { return m_NextVoice; }
     void AddXtraAtomics(RpClump *pClump);
+    // libGTASA's DWARF declares this (PedModelInfo.h:96); no libGTASA unit defines it: a payment (#3499)
+    static RwTexture *GetLastFaceTexture();
     void SetFaceTexture(RwTexture *pTexture);
     void CreateHitColModelSkinned(RpClump *pClump);
     CColModel *AnimatePedColModelSkinned(RpClump *pClump);

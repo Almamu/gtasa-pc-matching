@@ -384,4 +384,7 @@ public:
     static CPedGroup *GetPedsGroup(const CPed *pPed);
     static bool IsInPlayersGroup(const CPed *pPed);
     static void Process();
+    // libGTASA's DWARF declares these (PedGroup.h:491-492); no libGTASA unit defines them: a payment (#3499)
+    static int CountTasks(SArray<CTask *> &);
+    static int CountEvents();
 };
