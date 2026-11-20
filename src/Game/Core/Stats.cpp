@@ -246,14 +246,12 @@ void CStats::DecrementStat(UInt16 index, float amount)
     {
         if (index < MAX_FLOAT_STATS)
         {
-            // Where this is inlined with a constant index (ProcessReactionStatsOnIncrement, UpdateFatAndMuscleStats), the
-            // original keeps the clamped value on the x87 stack through the select and stores it once before the call.
-            // Measured in a scratch unit: only a named local gives that; the expression forms store in each arm.
-            // FAKEMATCH (#2387): fNew isn't in the original's DWARF, and libGTASA's row 378 has its `=` at column 26,
-            // which is `StatTypesFloat[index] = CMaths::Max(...)` (as the int arm below), not `float fNew = ...`
+            // libGTASA's form (fmrn, 2026-11-20): no local (its DWARF has none), and row 378's `=` at column 26 is
+            // `StatTypesFloat[index] = CMaths::Max(...)`, as the int arm below. It was once written through a named
+            // fNew for the copies inlined with a constant index (ProcessReactionStatsOnIncrement,
+            // UpdateFatAndMuscleStats), which no longer need it
             StatTypesFloat[index] -= amount;
-            float fNew = CMaths::Max(StatTypesFloat[index], 0.0f);
-            StatTypesFloat[index] = fNew;
+            StatTypesFloat[index] = CMaths::Max(StatTypesFloat[index], 0.0f);
         }
         else
         {

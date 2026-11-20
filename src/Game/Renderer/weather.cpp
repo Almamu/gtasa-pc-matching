@@ -602,9 +602,10 @@ void CWeather::AddSandStormParticles()
     RoughPos.x += TheCamera.GetMatrix().GetForward().x * 10.0f;
     RoughPos.y += TheCamera.GetMatrix().GetForward().y * 10.0f;
 
-    // FAKEMATCH (#2933): the bare braces give vel libGTASA's block scope (DWARF 1110); there the block is the arm of a
-    // mobile settings test (row 1102, the Pos statements two tabs in) that PC doesn't have. At function level, as
-    // before, the bytes are the same.
+    // Accepted as the original's, one of equal forms: class T, maintainer 2026-11-20 on #3296 (was FAKEMATCH #2933).
+    // The bare braces give vel libGTASA's block scope (DWARF 1110); there the block is the arm of a mobile settings
+    // test (row 1102, the Pos statements two tabs in) that PC doesn't have. The alternative, vel at function level,
+    // gives the same bytes.
     {
         Pos = RoughPos;
         Pos.x += CGeneral::GetRandomNumberInRange(-20.0f, 20.0f);
