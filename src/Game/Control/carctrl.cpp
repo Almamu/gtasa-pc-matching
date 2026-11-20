@@ -7743,13 +7743,12 @@ bool CCarCtrl::DealWithBend_Racing(CVehicle *pVehicle, CLinkAddress Link1, CLink
     return true;
 }
 
-// Android keeps the two squared speeds in locals (SqrSpeedUs, SqrSpeedPlayer); with them, the distance's x term loads
-// its two GetPosition() factors the other way round
+// SqrSpeedUs and SqrSpeedPlayer are libGTASA's DWARF locals; its rows put each on a line of its own (9324, 9325)
 void CCarCtrl::SteerAICarWithPhysicsTryingToBlockTarget_Stop(CVehicle *pVehicle, float TargetX, float TargetY,
                                                              float TargetVelX, float TargetVelY, float *pSteerAngle,
                                                              float *pGasPedal, float *pBrakePedal, bool *pHandBrake)
 {
-    float DistSqr;
+    float DistSqr, SqrSpeedUs, SqrSpeedPlayer;
 
     *pSteerAngle = 0.0f;
     *pGasPedal = 0.0f;
@@ -7776,11 +7775,12 @@ void CCarCtrl::SteerAICarWithPhysicsTryingToBlockTarget_Stop(CVehicle *pVehicle,
 
         if (!(pActiveTask && pActiveTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_KILL_CRIMINAL))
         {
-            if (pVehicle->GetMoveSpeed().x * pVehicle->GetMoveSpeed().x +
-                    pVehicle->GetMoveSpeed().y * pVehicle->GetMoveSpeed().y <
-                0.01f * 0.01f)
+            SqrSpeedUs = pVehicle->GetMoveSpeed().x * pVehicle->GetMoveSpeed().x +
+                         pVehicle->GetMoveSpeed().y * pVehicle->GetMoveSpeed().y;
+            if (SqrSpeedUs < 0.01f * 0.01f)
             {
-                if (TargetVelX * TargetVelX + TargetVelY * TargetVelY < 0.02f * 0.02f)
+                SqrSpeedPlayer = TargetVelX * TargetVelX + TargetVelY * TargetVelY;
+                if (SqrSpeedPlayer < 0.02f * 0.02f)
                 {
                     if (pVehicle->GetIsLawEnforcer())
                     {
