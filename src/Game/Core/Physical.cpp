@@ -1570,15 +1570,15 @@ bool CPhysical::ApplyFriction(CPhysical *pPhysical, float fAdhesiveLimit, CColPo
         float fSpeedAlongNormalA = DotProduct(vecSpeedA, colPoint.GetNormal());
         float fSpeedAlongNormalB = DotProduct(vecSpeedB, colPoint.GetNormal());
 
-        // static here, and the bound is worked out at run time from two of them, which Android folds into
-        // TEST_FRICTION_SIDE_LIMIT_DOTPROD (0.1414). MULT's value is Android's; the other two keep their labels, as
-        // which of them is DOTPROD isn't known
+        // static here, and the bound is worked out at run time from two of them, which libGTASA's clang folds into one
+        // literal (0.1414, Android's TEST_FRICTION_SIDE_LIMIT_DOTPROD). MULT's value is Android's. libGTASA's DWARF
+        // declares the three as function-local statics (their DIEs come before the parameters) in the order MULT 4139,
+        // DOTPROD 4140, SPEED 4141, none with a location; PC's .data has them in declaration order (8cd7c4, 8cd7c8,
+        // 8cd7cc, MULT first though it's read last), so the 0.707 at 8cd7c8 is DOTPROD and the 0.2 at 8cd7cc is SPEED
         static float TEST_FRICTION_SIDE_LIMIT_MULT = 0.05f;
-        // real name unknown: one of the two factors of Android's TEST_FRICTION_SIDE_LIMIT_DOTPROD (CPhysical::ApplyFriction) (was unk_8cd7c8)
-        static float TEST_FRICTION_SIDE_LIMIT_DOTPROD_A = 0.707f;
-        // real name unknown: one of the two factors of Android's TEST_FRICTION_SIDE_LIMIT_DOTPROD (CPhysical::ApplyFriction) (was unk_8cd7cc)
-        static float TEST_FRICTION_SIDE_LIMIT_DOTPROD_B = 0.2f;
-        if (CMaths::Abs(fSpeedAlongNormalA) < TEST_FRICTION_SIDE_LIMIT_DOTPROD_A * TEST_FRICTION_SIDE_LIMIT_DOTPROD_B)
+        static float TEST_FRICTION_SIDE_LIMIT_DOTPROD = 0.707f;
+        static float TEST_FRICTION_SIDE_LIMIT_SPEED = 0.2f;
+        if (CMaths::Abs(fSpeedAlongNormalA) < TEST_FRICTION_SIDE_LIMIT_DOTPROD * TEST_FRICTION_SIDE_LIMIT_SPEED)
             fAdhesiveLimit *= TEST_FRICTION_SIDE_LIMIT_MULT;
 
         CVector vecSpeedAlongSurfaceA = vecSpeedA - colPoint.GetNormal() * fSpeedAlongNormalA;

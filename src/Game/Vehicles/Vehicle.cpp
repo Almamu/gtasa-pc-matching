@@ -3694,11 +3694,10 @@ static const float SEAPLANE_H_FWD_MULT = -0.5f;
 static const float SEAPLANE_ENDO_TIME = 300.0f;
 static const float BOAT_COLLISION_TURFORCEMULT = 0.4f;
 
-// PC differs from Android in: bBoatInWater is set in each branch, not at its declaration; the cosine is of the negated
-// angle too; MIN(...) is an if; bDoRudderSteering starts false; the rudder's sign is flipped with *= -1.0f; the wave's
-// DotProduct takes the speed first, and the Skimmer's forward speed the forward (the second argument's terms load
-// first); m_nModelIndex is read directly. The handbrake drag's factors are in the original's order (speed, limit,
-// time step, volume, mass, -0.1).
+// PC differs from Android in: the cosine is of the negated angle; MIN(...) is an if; bDoRudderSteering starts false;
+// the rudder's sign is flipped with *= -1.0f; the wave's DotProduct takes the speed first, and the Skimmer's forward
+// speed the forward (the second argument's terms load first); m_nModelIndex is read directly. The handbrake drag's
+// factors are in the original's order (speed, limit, time step, volume, mass, -0.1).
 // One workaround, about counts and not changing what the code does: the turn resistance's brackets (the scheduler's
 // regions, #1766). C2's symbol count ahead of the Skimmer's forward speed (whose x term's order follows it mod 8) comes
 // from four unused locals the original's DWARF declares in the thrust block and Android's text dropped (dconst,

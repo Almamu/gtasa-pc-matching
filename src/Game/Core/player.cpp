@@ -770,7 +770,8 @@ Int32 CrossHairCoronaIndex = 8; // real name unknown: named from its use in CPla
 // PC draws the sprites at a depth of 100, not 10
 void CPlayerCrossHair::Render(Int32 PlayerIndex)
 {
-    Int32 Cor;  // unused, but in the DWARF
+    // unused; libGTASA's DWARF has it as a function-local static (its DIE before the parameters, no location)
+    static Int32 Cor;
 
     if (bActivated)
     {

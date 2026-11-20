@@ -7743,7 +7743,8 @@ bool CCarCtrl::DealWithBend_Racing(CVehicle *pVehicle, CLinkAddress Link1, CLink
     return true;
 }
 
-// SqrSpeedUs and SqrSpeedPlayer are libGTASA's DWARF locals; its rows put each on a line of its own (9324, 9325)
+// SqrSpeedUs and SqrSpeedPlayer are libGTASA's DWARF locals; its rows put each sum on a line of its own, ahead of its
+// test (SqrSpeedUs 9318 then 9321, SqrSpeedPlayer 9324 then 9325)
 void CCarCtrl::SteerAICarWithPhysicsTryingToBlockTarget_Stop(CVehicle *pVehicle, float TargetX, float TargetY,
                                                              float TargetVelX, float TargetVelY, float *pSteerAngle,
                                                              float *pGasPedal, float *pBrakePedal, bool *pHandBrake)

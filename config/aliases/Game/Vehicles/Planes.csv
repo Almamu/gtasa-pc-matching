@@ -271,4 +271,4 @@ __real@4f800000,unk_858c54
 __real@bf800000,fMinusOne
 __real@c47a0000,unk_859948
 _mod_HandlingManager,mod_HandlingManager
-__local_src_Game_Vehicles_Planes_?bSlidingDoors@?1??OpenDoor@CPlane@@UAEXPAVCPed@@HW4eDoors@@M_N@Z@4_NA,unk_c1cafc
+__local_src_Game_Vehicles_Planes_?TEST_SLIDE_DOOR_CODE@?1??OpenDoor@CPlane@@UAEXPAVCPed@@HW4eDoors@@M_N@Z@4_NA,unk_c1cafc
