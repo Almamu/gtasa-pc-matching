@@ -647,7 +647,7 @@ int32 CTrailer::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
         CColModel &colModel = GetColModel();
         CCollisionData *pColData = colModel.GetCollisionData();
 
-        int32 nNoOfCollisions;
+        int32 nNoOfCollisions = 0; // libGTASA's location list starts at 0
         int32 nNoOfWheelCollisions = 0;
 
         float aWheelRatios[6] = {m_aWheelRatios[0], m_aWheelRatios[1],   m_aWheelRatios[2],

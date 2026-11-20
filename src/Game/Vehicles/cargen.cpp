@@ -478,7 +478,8 @@ Bool8 CCarGenerator::CheckForBlockage(int32 CarModel)
 {
     float BoundingRadius;
     CEntity *collidingObjs[8];
-    CBaseModelInfo *pBaseModelInfo = CModelInfo::GetModelInfo(CarModel);
+    CBaseModelInfo *pBaseModelInfo;
+    pBaseModelInfo = CModelInfo::GetModelInfo(CarModel);
 
     if (pBaseModelInfo->HasColModel())
     {

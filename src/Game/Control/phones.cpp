@@ -402,7 +402,9 @@ bool CPhoneInfo::HasMessageBeenDisplayed(Int32 Index)
 
 bool8 CPhoneInfo::IsMessageBeingDisplayed(Int32 Index)
 {
-    return pPhoneDisplayingMessages == &ms_aPhone[Index];
+    if (pPhoneDisplayingMessages == &ms_aPhone[Index])
+        return true;
+    return false;
 }
 
 // PC-only stub with no name or use in any source (was FAKEMATCH #2903; closed as unimprovable, maintainer 2026-11-19)

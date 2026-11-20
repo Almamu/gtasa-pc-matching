@@ -855,7 +855,8 @@ void CPedIntelligence::AddTaskPrimaryMaybeInGroup(CTask *pTask, const bool bAcce
 // PC returns from each step, where Android's keeps going with if (!p)
 CTask *CPedIntelligence::FindTaskByType(Int32 iType) const
 {
-    CTask *p = FindTaskDefaultByType(iType);
+    CTask *p;
+    p = FindTaskDefaultByType(iType);
     if (p)
         return p;
     p = FindTaskPrimaryByType(iType);
@@ -1262,7 +1263,8 @@ bool CPedIntelligence::Respects(const CPed &otherPed) const
 
 CVehicle *CPedIntelligence::IsInACarOrEnteringOne()
 {
-    CTask *pTask = FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER);
+    CTask *pTask;
+    pTask = FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER);
     if (!pTask)
         pTask = FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER);
     if (pTask)
@@ -2934,7 +2936,8 @@ void CInterestingEvents::ScanForNearbyEntities()
 
             CPtrList *pPedPtrList = &sector.GetOverlapPedPtrList();
             CPtrList *pVehiclePtrList = &sector.GetOverlapVehiclePtrList();
-            CPtrNode *pNode = pPedPtrList->GetHeadPtr();
+            CPtrNode *pNode;
+            pNode = pPedPtrList->GetHeadPtr();
 
             while (pNode)
             {

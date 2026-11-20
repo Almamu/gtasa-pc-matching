@@ -134,7 +134,8 @@ bool CEventGroup::HasEventOfType(const CEvent *pEvent) const
 {
     if (!pEvent)
         return true;
-    for (int i = 0; i < m_iNoOfEvents; i++)
+    int i;
+    for (i = 0; i < m_iNoOfEvents; i++)
     {
         if (pEvent->GetEventType() == m_events[i]->GetEventType())
             return true;
@@ -145,7 +146,8 @@ bool CEventGroup::HasEventOfType(const CEvent *pEvent) const
 CEvent *CEventGroup::GetEventOfType(const int iEventType) const
 {
     CEvent *p = NULL;
-    for (int i = 0; i < m_iNoOfEvents; i++)
+    int i;
+    for (i = 0; i < m_iNoOfEvents; i++)
     {
         if (iEventType == m_events[i]->GetEventType())
         {
@@ -158,7 +160,8 @@ CEvent *CEventGroup::GetEventOfType(const int iEventType) const
 
 bool CEventGroup::HasEvent(const CEvent *pEvent) const
 {
-    for (int i = 0; i < m_iNoOfEvents; i++)
+    int i;
+    for (i = 0; i < m_iNoOfEvents; i++)
     {
         if (m_events[i] == pEvent)
             return true;
@@ -168,7 +171,8 @@ bool CEventGroup::HasEvent(const CEvent *pEvent) const
 
 void CEventGroup::TickEvents()
 {
-    for (int i = 0; i < m_iNoOfEvents; i++)
+    int i;
+    for (i = 0; i < m_iNoOfEvents; i++)
         m_events[i]->Tick();
 }
 
@@ -192,7 +196,8 @@ void CEventGroup::Reorganise()
 
 void CEventGroup::RemoveInvalidEvents(bool bEverythingButScriptEvents)
 {
-    for (int i = 0; i < m_iNoOfEvents; i++)
+    int i;
+    for (i = 0; i < m_iNoOfEvents; i++)
     {
         CEvent *pEvent = m_events[i];
         if (pEvent)
@@ -212,7 +217,8 @@ CEvent *CEventGroup::GetHighestPriorityEvent() const
 {
     CEvent *pHighestPriorityEvent = NULL;
     int iHighestPriority = -1;
-    for (int i = 0; i < m_iNoOfEvents; i++)
+    int i;
+    for (i = 0; i < m_iNoOfEvents; i++)
     {
         CEvent *pEvent = m_events[i];
         const int iPriority = pEvent->GetEventPriority();
@@ -245,7 +251,8 @@ CEvent *CEventGroup::GetHighestPriorityEvent() const
 bool CEventGroup::HasScriptCommandOfTaskType(const int iTaskType) const
 {
     bool b = false;
-    for (int i = 0; i < m_iNoOfEvents; i++)
+    int i;
+    for (i = 0; i < m_iNoOfEvents; i++)
     {
         if (m_events[i] && m_events[i]->GetEventType() == CEventTypes::EVENT_SCRIPT_COMMAND)
         {
@@ -280,7 +287,8 @@ CEventGlobalGroup::~CEventGlobalGroup()
 void CEventGlobalGroup::AddEventsToPed(CPed *pPed)
 {
     CPedIntelligence *pPedIntelligence = pPed->GetPedIntelligence();
-    for (int i = 0; i < m_iNoOfEvents; i++)
+    int i;
+    for (i = 0; i < m_iNoOfEvents; i++)
     {
         CEvent *pClone = m_events[i]->Clone();
         pPedIntelligence->AddEvent(*pClone, false);
@@ -291,7 +299,8 @@ void CEventGlobalGroup::AddEventsToPed(CPed *pPed)
 void CEventGlobalGroup::AddEventsToGroup(CPedGroup *pPedGroup)
 {
     CPedGroupIntelligence *pGroupIntelligence = pPedGroup->GetGroupIntelligence();
-    for (int i = 0; i < m_iNoOfEvents; i++)
+    int i;
+    for (i = 0; i < m_iNoOfEvents; i++)
     {
         CEvent *pClone = m_events[i]->Clone();
         pGroupIntelligence->AddEvent(*pClone);

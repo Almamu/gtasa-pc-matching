@@ -322,7 +322,7 @@ void CEscalator::AddThisOne(const CVector &ArgPoint1, const CVector &ArgPoint2, 
     Point3 = ArgPoint3;
     Point4 = ArgPoint4;
 
-    ZShift = CModelInfo::GetModelInfo(MI_ESCALATORSTEP)->GetColModel().GetBoundBoxMax().z;
+    ZShift = CModelInfo::GetColModel(MI_ESCALATORSTEP).GetBoundBoxMax().z;
     Point1.z -= ZShift;
     Point2.z -= ZShift;
     Point3.z -= ZShift;

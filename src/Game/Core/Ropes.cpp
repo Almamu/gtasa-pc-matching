@@ -986,9 +986,12 @@ int CRopes::CreateRopeForSwatPed(const CVector &Coors)
     if (RegisterRope(iRopeID, ROPETYPE_OTHER, Coors, true, 0, false, NULL, 4000) >= 0)
     {
         RopeNum = (RopeNum + 1) % 256;
-        return iRopeID;
     }
-    return -1;
+    else
+    {
+        iRopeID = -1;
+    }
+    return iRopeID;
 }
 
 void CRopes::Update()

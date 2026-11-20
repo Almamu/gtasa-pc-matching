@@ -482,7 +482,8 @@ void RpAnimBlendClumpPauseAllAnimations(RpClump *pClump)
 {
     CAnimBlendClumpData *pAnimBlendClump = RPANIMBLENDCLUMPDATAPTR(pClump);
 
-    for (ListLink *pList = pAnimBlendClump->m_list.pNext; pList; pList = pList->pNext)
+    ListLink *pList;
+    for (pList = pAnimBlendClump->m_list.pNext; pList; pList = pList->pNext)
         ANIMBLENDASSOC_FROM_LINK(pList)->ClearFlag(ABA_FLAG_ISPLAYING);
 }
 
@@ -490,7 +491,8 @@ void RpAnimBlendClumpUnPauseAllAnimations(RpClump *pClump)
 {
     CAnimBlendClumpData *pAnimBlendClump = RPANIMBLENDCLUMPDATAPTR(pClump);
 
-    for (ListLink *pList = pAnimBlendClump->m_list.pNext; pList; pList = pList->pNext)
+    ListLink *pList;
+    for (pList = pAnimBlendClump->m_list.pNext; pList; pList = pList->pNext)
         ANIMBLENDASSOC_FROM_LINK(pList)->SetFlag(ABA_FLAG_ISPLAYING);
 }
 
@@ -499,7 +501,8 @@ int32 RpAnimBlendClumpGetNumAssociations(RpClump *pClump)
     CAnimBlendClumpData *pAnimBlendClump = RPANIMBLENDCLUMPDATAPTR(pClump);
     int32 count = 0;
 
-    for (ListLink *pList = pAnimBlendClump->m_list.pNext; pList; pList = pList->pNext)
+    ListLink *pList;
+    for (pList = pAnimBlendClump->m_list.pNext; pList; pList = pList->pNext)
         count++;
 
     return count;
@@ -510,7 +513,8 @@ int32 RpAnimBlendClumpGetNumPartialAssociations(RpClump *pClump)
     CAnimBlendClumpData *pAnimBlendClump = RPANIMBLENDCLUMPDATAPTR(pClump);
     int32 count = 0;
 
-    for (ListLink *pList = pAnimBlendClump->m_list.pNext; pList; pList = pList->pNext)
+    ListLink *pList;
+    for (pList = pAnimBlendClump->m_list.pNext; pList; pList = pList->pNext)
     {
         if (ANIMBLENDASSOC_FROM_LINK(pList)->IsFlagSet(ABA_FLAG_ISPARTIAL))
             count++;
@@ -524,7 +528,8 @@ int32 RpAnimBlendClumpGetNumNonPartialAssociations(RpClump *pClump)
     CAnimBlendClumpData *pAnimBlendClump = RPANIMBLENDCLUMPDATAPTR(pClump);
     int32 count = 0;
 
-    for (ListLink *pList = pAnimBlendClump->m_list.pNext; pList; pList = pList->pNext)
+    ListLink *pList;
+    for (pList = pAnimBlendClump->m_list.pNext; pList; pList = pList->pNext)
     {
         if (!ANIMBLENDASSOC_FROM_LINK(pList)->IsFlagSet(ABA_FLAG_ISPARTIAL))
             count++;

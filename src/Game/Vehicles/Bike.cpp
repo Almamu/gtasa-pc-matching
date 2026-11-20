@@ -2331,7 +2331,8 @@ static float fBikeSteerSquared; // real name unknown: named from its use in CBik
 // NewMouseControllerState.m_AmountMoved directly loads the products' operands the other way round
 void CBike::ProcessControlInputs(uint8 CtrlNum)
 {
-    float Forwardness = DotProduct(m_vecMoveSpeed, GetMatrix().GetForward());
+    float Forwardness;
+    Forwardness = DotProduct(m_vecMoveSpeed, GetMatrix().GetForward());
 
     float fSpeed;
 
@@ -2561,7 +2562,8 @@ void CBike::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDamageEnt
             {
                 if (pDriver)
                 {
-                    CEntity *pEnt = GetDamageEntity();
+                    CEntity *pEnt;
+                    pEnt = GetDamageEntity();
                     if (pEnt)
                     {
                         if (pEnt->GetIsTypeVehicle())

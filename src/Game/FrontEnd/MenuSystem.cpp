@@ -37,7 +37,8 @@ void CMenuSystem::Initialise()
 uint8 CMenuSystem::CreateNewMenu(uint8 type, char *Header, float x, float y, float column_size, uint8 num_columns,
                                  bool8 input, bool8 border, uint8 orientation)
 {
-    uint8 this_menu_id = NumMenusInUse();
+    uint8 this_menu_id;
+    this_menu_id = NumMenusInUse();
     uint8 count;
 
     MenuNumber[this_menu_id] = new CSelectableMenu;

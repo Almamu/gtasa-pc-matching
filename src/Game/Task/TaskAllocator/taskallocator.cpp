@@ -215,7 +215,8 @@ bool CTaskAllocator::IsFinished(CPedGroupIntelligence *pGroupIntelligence)
 
 void CTaskAllocatorAttack::AllocateTasks(CPedGroupIntelligence *pGroupIntelligence)
 {
-    m_NextUpdateTimer.Set(CTimer::GetTimeInMilliseconds(), 3000);
+    static const int updatePause = 3000;
+    m_NextUpdateTimer.Set(CTimer::GetTimeInMilliseconds(), updatePause);
     CTaskAllocatorKillOnFoot TaskAllocatorKillOnFoot(m_pTarget, m_GroupTargetID);
     TaskAllocatorKillOnFoot.AllocateTasks(pGroupIntelligence);
 }
@@ -237,7 +238,7 @@ void CTaskAllocatorPlayerCommandAttack::AllocateTasks(CPedGroupIntelligence *pGr
 
     if (m_PedTypeToAttack >= 0)
     {
-        const int updatePause = 3000;
+        static const int updatePause = 3000;
         m_NextUpdateTimer.Set(CTimer::GetTimeInMilliseconds(), updatePause);
 
         PedsReadyToAttack.BuildListFromGroup_NoLeader(pGroupIntelligence->GetPedGroup()->GetGroupMembership());
