@@ -716,7 +716,8 @@ void CWeather::AddRain()
             FxPrtMult_c fxMults(0.9f, 0.9f, 1.0f, rainAlpha, 1.0f, 0.0f, 0.2f);
 
             CVector vel;
-            CVector RoughPos = TheCamera.GetPosition();
+            CVector RoughPos;
+            RoughPos = TheCamera.GetPosition();
             RoughPos.x += TheCamera.GetMatrix().GetForward().x * 10.0f;
             RoughPos.y += TheCamera.GetMatrix().GetForward().y * 10.0f;
 

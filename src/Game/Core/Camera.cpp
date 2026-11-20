@@ -3145,8 +3145,8 @@ bool CCam::RotCamIfInFrontCar(const CVector &TargetCoors, float TargetOrientatio
 
 // DistApart's Magnitude() needs no brackets round the call: Vector.h's bracketed sum inside Magnitude gives the
 // original's order of Source's and Front's address loads (the extra pair is 37 bytes off now). PC reads the focus rate,
-// 0.04, from .data (fTimeStepScale) where Android has a literal; the time step times that rate, taken into TimeS ahead of
-// the two arms, gives DotPr's terms in the original's order x, z, y
+// 0.04, from .data where Android has a literal: it's libGTASA's static TimeS (DWARF 8454, before the parameters and
+// with no location, so clang folded it; cl 13 doesn't fold a never-written static), read in each arm (rows 8457/8461)
 void CCam::Process_Cam_TwoPlayer_Separate_Cars()
 {
     CVector Front0, Front1, InterSide, Source0, Source1;
@@ -3222,16 +3222,14 @@ void CCam::Process_Cam_TwoPlayer_Separate_Cars()
         }
     }
 
-    // real name unknown: named from its use in CCam::Process_Cam_TwoPlayer_Separate_Cars (was unk_8cccb4)
-    static float fTimeStepScale = 0.04f;
-    float TimeS = CTimer::GetTimeStep() * fTimeStepScale;
+    static float TimeS = 0.04f;
     if (CarWeAreFocussingOn)
     {
-        CarWeAreFocussingOnI = MIN(CarWeAreFocussingOnI + TimeS, 1.0f);
+        CarWeAreFocussingOnI = MIN(CarWeAreFocussingOnI + CTimer::GetTimeStep() * TimeS, 1.0f);
     }
     else
     {
-        CarWeAreFocussingOnI = MAX(CarWeAreFocussingOnI - TimeS, 0.0f);
+        CarWeAreFocussingOnI = MAX(CarWeAreFocussingOnI - CTimer::GetTimeStep() * TimeS, 0.0f);
     }
 }
 
@@ -3589,9 +3587,11 @@ bool CCam::IsTimeToExitThisDWCineyCamMode(int32 camId, CVector *pSrc, CVector *p
 
 // gbFOVZoomPlaneSpotter is stored through al (setl al; mov) with General.h's GetRandomTrueFalse as an if and else
 // (cam1, #2103). The near clip's FOV / 70 is a local of its own: in one expression cl folds the two multiplies into one
-// PC drops the plane spotter from fPlaneSpotterDropZ and moves it out by fPlaneSpotterRangeXY (two tweaks of its own, both 100) where
-// Android's has literals, tests the line of sight the other way round, clamps both zoom fractions to 0 and 1 and eases
-// from the near FOV to the far one, works t out with an integer divisor and passes a near clip that shrinks with the FOV
+// PC drops the plane spotter by gMaxHeightDiffForPlaneSpotter and moves it out by planeSpotterTrans, both 100 and read
+// from .data, where libGTASA has them folded into its 100s (the DWARF's statics 18311/18312, no location, declared
+// between planeSpotterLocation and gbFOVZoomPlaneSpotter). PC tests the line of sight the other way round, clamps
+// both zoom fractions to 0 and 1 and eases from the near FOV to the far one, works t out with an integer divisor and
+// passes a near clip that shrinks with the FOV
 bool CCam::Process_DW_PlaneSpotterCam(bool bCheckValid)
 {
     TheCamera.m_bUseNearClipScript = false;
@@ -3611,6 +3611,8 @@ bool CCam::Process_DW_PlaneSpotterCam(bool bCheckValid)
 
     static int32 numAttemptsForPlaneSpotter = 8;
     static CVector planeSpotterLocation;
+    static float gMaxHeightDiffForPlaneSpotter = 100.0f;
+    static float planeSpotterTrans = 100.0f;
     static bool gbFOVZoomPlaneSpotter;
 
     if (gDWLastModeForCineyCam != MODE_DW_PLANE_SPOTTER || gLastFrameProcessedDWCineyCam < CTimer::m_FrameCounter - 1)
@@ -3620,18 +3622,13 @@ bool CCam::Process_DW_PlaneSpotterCam(bool bCheckValid)
         gDWCineyCamStartTime = curTime;
         gDWCineyCamEndTime = curTime + gDWCamMaxDurationMs[camId];
 
-        // real name unknown: named from its use in CCam::Process_DW_PlaneSpotterCam (was unk_8ccd90)
-        static float fPlaneSpotterDropZ = 100.0f;
-        // real name unknown: named from its use in CCam::Process_DW_PlaneSpotterCam (was unk_8ccd8c)
-        static float fPlaneSpotterRangeXY = 100.0f;
-
         bool bLineOfSightToVehicleIsClear = false;
         for (int32 i = 0; i < numAttemptsForPlaneSpotter; i++)
         {
             src = dst;
-            src.z -= fPlaneSpotterDropZ;
-            src.x += CGeneral::GetRandomNumberInRange(fPlaneSpotterRangeXY * 0.5f, fPlaneSpotterRangeXY);
-            src.y += CGeneral::GetRandomNumberInRange(fPlaneSpotterRangeXY * 0.5f, fPlaneSpotterRangeXY);
+            src.z -= gMaxHeightDiffForPlaneSpotter;
+            src.x += CGeneral::GetRandomNumberInRange(planeSpotterTrans * 0.5f, planeSpotterTrans);
+            src.y += CGeneral::GetRandomNumberInRange(planeSpotterTrans * 0.5f, planeSpotterTrans);
 
             CColPoint colPoint;
             CEntity *pHitEntity;

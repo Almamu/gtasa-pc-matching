@@ -418,7 +418,8 @@ void CStreamedScripts::ReadStreamedScriptData()
     SizeOfLargestStreamedScript = *(Int32 *)pCurrentProgramCounter;
     pCurrentProgramCounter += 4;
 
-    int32 num = CTheScripts::ReadInt16FromScript(pCurrentProgramCounter);
+    int32 num;
+    num = CTheScripts::ReadInt16FromScript(pCurrentProgramCounter);
     Pad16 = CTheScripts::ReadInt16FromScript(pCurrentProgramCounter);
 
     for (loop = 0; loop < NumberOfStreamedScripts; loop++)
@@ -472,7 +473,8 @@ bool CStreamedScripts::LoadStreamedScript(RwStream *pStream, int32 StreamedScrip
 CRunningScript *CStreamedScripts::StartNewStreamedScript(int32 StreamedScriptIndex)
 {
     CRunningScript *pNewOne = NULL;
-    UInt8 *pStartOfStreamedScript = GetPointerToStreamedScriptMemory(StreamedScriptIndex);
+    UInt8 *pStartOfStreamedScript;
+    pStartOfStreamedScript = GetPointerToStreamedScriptMemory(StreamedScriptIndex);
 
     if (pStartOfStreamedScript)
     {

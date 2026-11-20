@@ -1169,7 +1169,8 @@ bool CTaskSimpleCarGetIn::ProcessPed(CPed *pPed)
          m_pAnim->GetAnimId() == ANIM_VEH_GETIN_REAR_LHS || m_pAnim->GetAnimId() == ANIM_VEH_GETIN_REAR_RHS) &&
         m_pAnim->GetCurrentTime() > BMX_PUSHOFF_START_FRAME / 30.0f)
     {
-        float fPushForce = BMX_PUSHOFF_FORCE_MULT * m_pTargetVehicle->m_fMass * CTimer::GetTimeStep();
+        float fPushForce;
+        fPushForce = BMX_PUSHOFF_FORCE_MULT * m_pTargetVehicle->m_fMass * CTimer::GetTimeStep();
         m_pTargetVehicle->ApplyMoveForce(fPushForce * m_pTargetVehicle->GetMatrix().GetForward());
     }
     return false;
@@ -3161,7 +3162,8 @@ CTask *CTaskComplexGoToBoatSteeringWheel::CreateSubTask(const int iSubTaskType)
 void CTaskComplexGoToBoatSteeringWheel::ComputeTargetPos()
 {
     CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(m_pTargetVehicle->GetModelIndex());
-    CVector vecWheelPosition = pModelInfo->GetFrontSeatPosn();
+    CVector vecWheelPosition;
+    vecWheelPosition = pModelInfo->GetFrontSeatPosn();
     const CMatrix &Matrix = m_pTargetVehicle->GetMatrix();
     vecWheelPosition = Multiply3x3(Matrix, vecWheelPosition);
     vecWheelPosition += m_pTargetVehicle->GetPosition();

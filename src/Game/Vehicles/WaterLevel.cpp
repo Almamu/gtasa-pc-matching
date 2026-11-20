@@ -1007,9 +1007,11 @@ void CWaterLevel::CalculateWavesForCoordinate(Int32 X, Int32 Y, float BigWavesAm
 
     pNormal->Normalise();
 
-    // Android's DWARF has these two floats here, unused. They're read back from the results at the end: a dead
-    // read of *pResultShading is enough for the caller (see above), as FightHitPed's DWARF-only vecStrikePos is for
-    // FightStrike (#2321). What they held in the original isn't known.
+    // FAKEMATCH (#3489): libGTASA's DWARF lists Shad1/Shad2 (2614/2615) before the parameters with no location, so
+    // they're function-local statics there, not plain locals. Here they're plain locals read back from the results at
+    // the end: a dead read of *pResultShading is enough for the caller (see above), as FightHitPed's DWARF-only
+    // vecStrikePos is for FightStrike (#2321). As statics, the stores stay in this function (41 bytes off; cl 13 keeps
+    // a store to a static, and PC's function has none), and without the reads the caller loses its slot (5 failed).
     float Shad1;
     float Shad2;
 

@@ -95,7 +95,7 @@ address,source,symbol,size,fill
 8ccca8,src/Game/Core/Camera.cpp,?tScale@?BC@??ProcessDWBustedCam1@CCam@@QAE_NPAVCPed@@_N@Z@4MA,4,00
 8cccac,src/Game/Core/Camera.cpp,?headZOff@?BC@??ProcessDWBustedCam1@CCam@@QAE_NPAVCPed@@_N@Z@4MA,4,00
 8cccb0,src/Game/Core/Camera.cpp,?gTimeToApplyMotion@?8??ProcessDWBustedCam1@CCam@@QAE_NPAVCPed@@_N@Z@4MA,4,00
-8cccb4,src/Game/Core/Camera.cpp,?fTimeStepScale@?N@??Process_Cam_TwoPlayer_Separate_Cars@CCam@@QAEXXZ@4MA,4,00
+8cccb4,src/Game/Core/Camera.cpp,?TimeS@?N@??Process_Cam_TwoPlayer_Separate_Cars@CCam@@QAEXXZ@4MA,4,00
 8cccb8,src/Game/Core/Camera.cpp,?TOPDOWNANGLE@?BO@??Process_Cam_TwoPlayer_Separate_Cars_TopDown@CCam@@QAEXXZ@4MA,4,00
 8cccbc,src/Game/Core/Camera.cpp,?fTestSyphonPedDuration@?EG@??StartTransition@CCamera@@QAEXF@Z@4IA,4,00
 8cccc0,src/Game/Core/Camera.cpp,?fTestSyphonPedCatchUp@?EG@??StartTransition@CCamera@@QAEXF@Z@4MA,4,00
@@ -149,8 +149,8 @@ address,source,symbol,size,fill
 8ccd80,src/Game/Core/Camera.cpp,?nearFOVPlane@?BF@??Process_DW_PlaneSpotterCam@CCam@@QAE_N_N@Z@4MA,4,00
 8ccd84,src/Game/Core/Camera.cpp,?farFOVPlane@?BF@??Process_DW_PlaneSpotterCam@CCam@@QAE_N_N@Z@4MA,4,00
 8ccd88,src/Game/Core/Camera.cpp,?lenDivPlane@?BF@??Process_DW_PlaneSpotterCam@CCam@@QAE_N_N@Z@4MA,4,00
-8ccd8c,src/Game/Core/Camera.cpp,?fPlaneSpotterRangeXY@?6??Process_DW_PlaneSpotterCam@CCam@@QAE_N_N@Z@4MA,4,00
-8ccd90,src/Game/Core/Camera.cpp,?fPlaneSpotterDropZ@?6??Process_DW_PlaneSpotterCam@CCam@@QAE_N_N@Z@4MA,4,00
+8ccd8c,src/Game/Core/Camera.cpp,?planeSpotterTrans@?3??Process_DW_PlaneSpotterCam@CCam@@QAE_N_N@Z@4MA,4,00
+8ccd90,src/Game/Core/Camera.cpp,?gMaxHeightDiffForPlaneSpotter@?3??Process_DW_PlaneSpotterCam@CCam@@QAE_N_N@Z@4MA,4,00
 8ccd94,src/Game/Core/Camera.cpp,?numAttemptsForPlaneSpotter@?3??Process_DW_PlaneSpotterCam@CCam@@QAE_N_N@Z@4HA,4,00
 8ccd98,src/Game/Core/Camera.cpp,?gTimeOutDefaultPlaneCam1@?BG@??Process_DW_PlaneCam1@CCam@@QAE_N_N@Z@4HA,4,00
 8ccd9c,src/Game/Core/Camera.cpp,?planeAirWaveFloating@?BG@??Process_DW_PlaneCam1@CCam@@QAE_N_N@Z@4MA,4,00

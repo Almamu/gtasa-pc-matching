@@ -153,9 +153,11 @@ name,label
 _AudioEngine,AudioEngine
 _RpWorldPluginAttach,_Z19RpWorldPluginAttachv
 _RwImageDestroy,_Z14RwImageDestroyP7RwImage
-__local_src_Game_Core_Main_?gBufferFixAmount@?1??NewTileRendererCB@@YAPAURwCamera@@PAU2@HHPAX@Z@4MA,unk_8cd4d8
+__local_src_Game_Core_Main_?gBufferFixAmount@?1??RenderScene@@YAXXZ@4MA,unk_8cd4f0
+__local_src_Game_Core_Main_?gDegreeShadowZBufferFix@?BA@??NewTileRendererCB@@YAPAURwCamera@@PAU2@HHPAX@Z@4MA,unk_8cd4d8
 __local_src_Game_Core_Main_?lastTickTime@?1??Idle@@YAXPAX@Z@4IA,_?lastTickTime
-__local_src_Game_Core_Main_?smallestZUnit@?1??NewTileRendererCB@@YAPAURwCamera@@PAU2@HHPAX@Z@4MA,unk_8cd4d4
+__local_src_Game_Core_Main_?smallestZUnit@?1??RenderScene@@YAXXZ@4MA,unk_8cd4ec
+__local_src_Game_Core_Main_?smallestZUnit@?BA@??NewTileRendererCB@@YAPAURwCamera@@PAU2@HHPAX@Z@4MA,unk_8cd4d4
 __local_src_Game_Core_Main_?splashScreens@?1??GetLevelSplashScreen@@YAPADH@Z@4PAPADA,unk_8cd4dc
 __local_src_Game_Core_Main__$Ed[?gColourBottom@@3VCRGBA@@A],nullsub_126
 __local_src_Game_Core_Main__$Ed[?gColourTop@@3VCRGBA@@A],nullsub_125
@@ -168,8 +170,6 @@ __local_src_Game_Core_Main__HEADER_CONST_3_6,unk_863ae0
 __local_src_Game_Core_Main__HEADER_CONST_50,unk_863ae4
 __local_src_Game_Core_Main__MAX_HORIZ_MOUSE_ACCEL,unk_863adc
 __local_src_Game_Core_Main__MIN_HORIZONTAL_ACCEL,unk_b72c88
-__local_src_Game_Core_Main__gBufferFixAmount,unk_8cd4f0
-__local_src_Game_Core_Main__smallestZUnit,unk_8cd4ec
 __real@00000000,fZero
 __real@3acccccd,unk_859520
 __real@3b124925,unk_859524

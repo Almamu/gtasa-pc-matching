@@ -578,7 +578,8 @@ tBeatInfo *CAudioEngine::GetBeatInfo()
 // PC's tests the pointer, which Android's doesn't
 bool CAudioEngine::IsBeatInfoPresent()
 {
-    tBeatInfo *beatInfo = GetBeatInfo();
+    tBeatInfo *beatInfo;
+    beatInfo = GetBeatInfo();
     return beatInfo && beatInfo->bBeatInfoPresent;
 }
 
