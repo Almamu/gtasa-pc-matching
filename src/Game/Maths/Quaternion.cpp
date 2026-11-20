@@ -2,43 +2,46 @@
 
 void CQuaternion::Set(const RwMatrix &mat)
 {
-    float s;
-    float trace = mat.right.x + mat.up.y + mat.at.z;
-    if (trace >= 0.0f)
+    // libGTASA's DWARF: t (9) then rs (10), declared before the first test; each test assigns t on its row (12, 23, 34:
+    // the third's operators sit at -mat.right.x + mat.up.y's columns), as an r15c splice of this form shows
+    float t;
+    float rs;
+
+    if ((t = mat.right.x + mat.up.y + mat.at.z) >= 0.0f)
     {
-        s = CMaths::Sqrt(trace + 1.0f);
-        w = s * 0.5f;
-        s = 0.5f / s;
-        x = s * (mat.up.z - mat.at.y);
-        y = s * (mat.at.x - mat.right.z);
-        z = s * (mat.right.y - mat.up.x);
+        rs = CMaths::Sqrt(t + 1.0f);
+        w = rs * 0.5f;
+        rs = 0.5f / rs;
+        x = rs * (mat.up.z - mat.at.y);
+        y = rs * (mat.at.x - mat.right.z);
+        z = rs * (mat.right.y - mat.up.x);
     }
-    else if ((trace = mat.right.x - mat.up.y - mat.at.z) >= 0.0f)
+    else if ((t = mat.right.x - mat.up.y - mat.at.z) >= 0.0f)
     {
-        s = CMaths::Sqrt(trace + 1.0f);
-        x = s * 0.5f;
-        s = 0.5f / s;
-        y = s * (mat.up.x + mat.right.y);
-        z = s * (mat.at.x + mat.right.z);
-        w = s * (mat.up.z - mat.at.y);
+        rs = CMaths::Sqrt(t + 1.0f);
+        x = rs * 0.5f;
+        rs = 0.5f / rs;
+        y = rs * (mat.up.x + mat.right.y);
+        z = rs * (mat.at.x + mat.right.z);
+        w = rs * (mat.up.z - mat.at.y);
     }
-    else if ((trace = mat.up.y - mat.right.x - mat.at.z) >= 0.0f)
+    else if ((t = -mat.right.x + mat.up.y - mat.at.z) >= 0.0f)
     {
-        s = CMaths::Sqrt(trace + 1.0f);
-        y = s * 0.5f;
-        s = 0.5f / s;
-        w = s * (mat.at.x - mat.right.z);
-        x = s * (mat.up.x - mat.right.y);
-        z = s * (mat.at.y + mat.up.z);
+        rs = CMaths::Sqrt(t + 1.0f);
+        y = rs * 0.5f;
+        rs = 0.5f / rs;
+        w = rs * (mat.at.x - mat.right.z);
+        x = rs * (mat.up.x - mat.right.y);
+        z = rs * (mat.at.y + mat.up.z);
     }
     else
     {
-        s = CMaths::Sqrt(-mat.right.x - mat.up.y + mat.at.z + 1.0f);
-        z = s * 0.5f;
-        s = 0.5f / s;
-        w = s * (mat.right.y - mat.up.x);
-        x = s * (mat.at.x + mat.right.z);
-        y = s * (mat.at.y + mat.up.z);
+        rs = CMaths::Sqrt(-mat.right.x - mat.up.y + mat.at.z + 1.0f);
+        z = rs * 0.5f;
+        rs = 0.5f / rs;
+        w = rs * (mat.right.y - mat.up.x);
+        x = rs * (mat.at.x + mat.right.z);
+        y = rs * (mat.at.y + mat.up.z);
     }
 }
 

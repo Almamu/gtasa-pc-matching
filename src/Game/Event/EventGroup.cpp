@@ -118,16 +118,19 @@ CEvent *CEventGroup::Add(CEvent &rEvent, const bool bForcePersistence)
 // Leaves a NULL hole in m_events (m_iNoOfEvents is unchanged); Reorganise packs the list again
 void CEventGroup::Remove(CEvent *pEvent)
 {
-    if (pEvent)
+    if (pEvent == NULL)
     {
-        for (int i = 0; i < m_iNoOfEvents; i++)
+        return;
+    }
+
+    int i;
+    for (i = 0; i < m_iNoOfEvents; i++)
+    {
+        if (m_events[i] == pEvent)
         {
-            if (m_events[i] == pEvent)
-            {
-                m_events[i] = NULL;
-                delete pEvent;
-                return;
-            }
+            m_events[i] = NULL;
+            delete pEvent;
+            return;
         }
     }
 }

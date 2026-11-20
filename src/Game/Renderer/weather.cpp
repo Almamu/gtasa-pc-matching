@@ -496,16 +496,16 @@ void CWeather::Update()
     AddRain();
 
     // Android's is bPlayerInAir, its opposite: PC sets this one from false
-    bool bPlayerClimbing = false;
+    bool bPlayerInAir = false;
     if (FindPlayerPed()->GetPedIntelligence()->GetTaskActiveSimplest() &&
         FindPlayerPed()->GetPedIntelligence()->GetTaskActiveSimplest()->GetTaskType() ==
             CTaskTypes::TASK_SIMPLE_CLIMB)
-        bPlayerClimbing = true;
+        bPlayerInAir = true;
 
     if ((IsSunny(NewWeatherType) || IsExtraSunny(NewWeatherType)) && CGame::currArea == AREA_MAIN_MAP &&
         !CCutsceneMgr::IsCutsceneRunning())
     {
-        if (!(CTimer::m_FrameCounter & 7) && bPlayerClimbing)
+        if (!(CTimer::m_FrameCounter & 7) && bPlayerInAir)
             FindPlayerPed();
     }
 

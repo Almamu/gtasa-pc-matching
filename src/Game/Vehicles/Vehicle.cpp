@@ -183,16 +183,16 @@ bool CVehicle::IsDriver(const CPed *pPed) const
 
 Bool8 CVehicle::IsUpsideDown() const
 {
-    CVector vecUp = GetMatrix().GetUp();
-    if (vecUp.z <= -0.9f)
+    CVector vCarUp = GetMatrix().GetUp();
+    if (vCarUp.z <= -0.9f)
         return true;
     return false;
 }
 
 Bool8 CVehicle::IsOnItsSide() const
 {
-    CVector vecRight = GetMatrix().GetRight();
-    if (vecRight.z >= 0.8f || vecRight.z <= -0.8f)
+    CVector vCarRight = GetMatrix().GetRight();
+    if (vCarRight.z >= 0.8f || vCarRight.z <= -0.8f)
         return true;
     return false;
 }
@@ -226,18 +226,18 @@ bool8 CVehicle::CarHasRoof() const
     return true;
 }
 
-RpMaterial *SetCompAlphaCB(RpMaterial *pMaterial, void *data)
+RpMaterial *SetCompAlphaCB(RpMaterial *pMaterial, void *pData)
 {
-    pMaterial->color.alpha = (RwUInt8)(int32)data;
+    pMaterial->color.alpha = (RwUInt8)(int32)pData;
     return pMaterial;
 }
 
 void CVehicle::SetComponentAtomicAlpha(RpAtomic *pAtomic, int32 nAlpha)
 {
-    RpGeometry *pGeometry = RpAtomicGetGeometry(pAtomic);
-    uint32 flags = RpGeometryGetFlags(pGeometry);
-    RpGeometrySetFlags(pGeometry, flags | rpGEOMETRYMODULATEMATERIALCOLOR);
-    RpGeometryForAllMaterials(pGeometry, SetCompAlphaCB, (void *)nAlpha);
+    RpGeometry *pGeom = RpAtomicGetGeometry(pAtomic);
+    uint32 flags = RpGeometryGetFlags(pGeom);
+    RpGeometrySetFlags(pGeom, flags | rpGEOMETRYMODULATEMATERIALCOLOR);
+    RpGeometryForAllMaterials(pGeom, SetCompAlphaCB, (void *)nAlpha);
 }
 
 void CVehicle::UpdatePassengerList()
@@ -780,19 +780,19 @@ RwObject *CopyObjectsCB(RwObject *pObject, void *pData)
     return pObject;
 }
 
-RwObject *FindReplacementUpgradeCB(RwObject *pObject, void *pData)
+RwObject *FindReplacementUpgradeCB(RwObject *pObject, void *data)
 {
     if (RwObjectGetType(pObject) == rpATOMIC &&
         !(CVisibilityPlugins::GetAtomicId((RpAtomic *)pObject) & VEHICLE_ATOMIC_UPGRADE) &&
         CVisibilityPlugins::GetModelInfoIndex((RpAtomic *)pObject) != -1)
     {
-        ((RwObject **)pData)[1] = pObject;
+        ((RwObject **)data)[1] = pObject;
         return NULL;
     }
     return pObject;
 }
 
-RpAtomic *RemoveAllUpgradesCB(RpAtomic *pAtomic, void *data)
+RpAtomic *RemoveAllUpgradesCB(RpAtomic *pAtomic, void *pData)
 {
     CBaseModelInfo *pModel = CVisibilityPlugins::GetModelInfo(pAtomic);
     if (pModel)
@@ -1565,10 +1565,10 @@ Bool8 CVehicle::CanDoorsBeDamaged() const
 
 bool CVehicle::CanPedEnterCar() const
 {
-    CVector vecUp = GetMatrix().GetUp();
+    CVector vecCarUp = GetMatrix().GetUp();
     if (GetBaseVehicleType() != VEHICLE_TYPE_BIKE)
     {
-        if (vecUp.z <= 0.1f && vecUp.z >= -0.1f)
+        if (vecCarUp.z <= 0.1f && vecCarUp.z >= -0.1f)
             return false;
     }
     if (m_vecMoveSpeed.MagnitudeSqr() > 0.2f * 0.2f)
@@ -1580,8 +1580,8 @@ bool CVehicle::CanPedEnterCar() const
 
 bool CVehicle::CanPedStepOutCar(bool bIgnoreSpeedCheck) const
 {
-    CVector vecUp = GetMatrix().GetUp();
-    if (vecUp.z <= 0.1f && vecUp.z >= -0.1f)
+    CVector vecCarUp = GetMatrix().GetUp();
+    if (vecCarUp.z <= 0.1f && vecCarUp.z >= -0.1f)
     {
         if (CMaths::Abs(m_vecMoveSpeed.z) > 0.05f || m_vecMoveSpeed.Magnitude2D() > 0.01f ||
             m_vecTurnSpeed.MagnitudeSqr() > 0.02f * 0.02f)
@@ -1648,16 +1648,16 @@ void DestroyVehicleAndDriverAndPassengers(CVehicle *pVehicle)
 
 bool IsVehiclePointerValid_NotInWorld(CVehicle *pVehicle);
 
-bool IsVehiclePointerValid(CVehicle *pVehicle)
+bool IsVehiclePointerValid(CVehicle *pVeh)
 {
-    if (!IsVehiclePointerValid_NotInWorld(pVehicle))
+    if (!IsVehiclePointerValid_NotInWorld(pVeh))
         return false;
-    return pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_FAKE_PLANE || pVehicle->m_listEntryInfo.GetHeadPtr() != NULL;
+    return pVeh->GetBaseVehicleType() == VEHICLE_TYPE_FAKE_PLANE || pVeh->m_listEntryInfo.GetHeadPtr() != NULL;
 }
 
-bool IsVehiclePointerValid_NotInWorld(CVehicle *pVehicle)
+bool IsVehiclePointerValid_NotInWorld(CVehicle *pVeh)
 {
-    return CPools::GetVehiclePool().IsValidPtr(pVehicle);
+    return CPools::GetVehiclePool().IsValidPtr(pVeh);
 }
 
 bool CVehicle::CanPedLeanOut(CPed *pPed) const
@@ -2309,13 +2309,13 @@ CPed *CVehicle::PickRandomPassenger()
 
 int32 CVehicle::GetSpareHasslePosId()
 {
-    int32 max = 0;
+    int32 maxSlots = 0;
     if (GetVehicleType() == VEHICLE_TYPE_CAR)
-        max = 6;
+        maxSlots = 6;
     else if (GetVehicleType() == VEHICLE_TYPE_BIKE || GetVehicleType() == VEHICLE_TYPE_BMX ||
              GetVehicleType() == VEHICLE_TYPE_QUADBIKE)
-        max = 2;
-    for (int32 i = 0; i < max; i++)
+        maxSlots = 2;
+    for (int32 i = 0; i < maxSlots; i++)
     {
         if (!(m_hassleStatus & (uint8)(1 << i)))
             return i;
