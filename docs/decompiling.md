@@ -3631,6 +3631,49 @@ the original defined `Mode`, `Buffers`, `Record`, `pStoredCam`, `bPlayingBackFro
 placeholders (which nothing names: Android's replay.cpp compiles to nothing, and libGTASA has no CReplay), then
 `m_PedPoolConversion` and `m_VehiclePoolConversion`.
 
+#### A real precompiled header
+
+What one holding real headers does, measured with `GTASA_PCH_FILE=<header>` (build.py and every tool that compiles
+through it precompile that file's text instead of the empty one; for experiments only) on a2538e82d
+([2026-11-20-0421](symptoms/2026-11-20-0421-a-real-precompiled-header-frees-header-touched-bss-but-no-header-list-lands-as-the-tree-is.md)):
+
+- **It frees the statics a header's inlines read.** A header precompiled touches nothing in the unit: not its in-class
+  bodies (which are parsed at the class's end, called or not, in `/Yc` as in a unit), and not a call in the unit to one
+  of them. The unit's `.bss` is then its definitions reversed, every one of them movable: streaming.cpp's 55 symbols and
+  AnimManager.cpp's with Streaming.h and AnimManager.h precompiled, Clock.cpp's 20 of 20 in the original's order with
+  Clock.h, with no source change. So with the header precompiled, each #3382 file's order is a matter of its definitions,
+  and its bodies can go back in the header.
+- **A dynamically initialised constant of a precompiled header is in a unit's `.bss` only if the unit reads it.** The
+  original has Camera.h's and handlingMgr.h's six in all 285 units that include Camera.h, read or not (Clock.cpp's), so
+  neither header was in its precompiled header, nor BaseModelInfo.h, ModelInfo.h or VehicleModelInfo.h, which include
+  Camera.h.
+- **The headers the original's order says were precompiled** (their inlines' statics aren't at the end of the file's
+  plain globals): Streaming.h, AnimManager.h, PC_PlantsMgr.h, specialfx.h, shopping.h, Renderer.h, CutsceneMgr.h,
+  pointlights.h, tag.h, weather.h, loadingscreen.h, FileMgr.h, entryexits.h, CustomCarEnvMapPipeline.h, Timer.h,
+  Clock.h, stuntjump.h, TxdStore.h, Draw.h. VehicleModelInfo.h's statics aren't at the end either, so its inlines
+  weren't in the PC header.
+- **What stops any such list today:**
+  - Maths.h is reached by all of them but Streaming.h, Timer.h, Clock.h, Draw.h, shopping.h, tag.h, TxdStore.h and
+    FileMgr.h, and once it's precompiled fxEmitter.cpp's `SINTABEL_RADIANS` (#2968) can't switch its SinTabel body:
+    `__real@4222f983` leaves fxEmitter.obj and the build stops. One body for all three users comes first.
+  - Files with their own stand-in classes (Game.cpp, Main.cpp, gamelogic.cpp, entryexits.cpp, Frontend_PC.cpp,
+    PopCycle.cpp, VisibilityPlugins.cpp) redefine the precompiled ones. Including the real headers instead compiles to
+    the same code.
+  - GenericGameStorage.h brings windows.h in (Pools.cpp's `CPools::GetObject` becomes `GetObjectA`), FileMgr.h's
+    `GetCurrentDirectory` meets windows.h's macro in UserTracks.cpp, and rwcore.h precompiled ahead of TexturePool.cpp's
+    d3d9.h leaves it without `_RwD3DDevice`.
+  - The count-fragile functions move ([count-fragile functions](#count-fragile-functions)): Streaming.h alone breaks
+    Camera.cpp's 518500, 51a740 and 51b850 (all four of its fragile functions match together only at a shift of -13),
+    4e6f60 (+1 fixes it), 5f8180 (no shift of -16..+15 does), and two more, CCarAI::UpdateCarAI (41da30) and
+    CStreaming::RequestModel (4087e0). Streaming.h with AnimManager.h breaks four, and Timer.h, Clock.h, Draw.h,
+    shopping.h and Streaming.h fifteen. No other function changes (`try-func.py --all` with Streaming.h and
+    AnimManager.h).
+
+So the precompiled header stays empty until those are paid for once, for one header list: #2968 resolved, the
+stand-ins replaced, and every fragile function's unit re-paid with backed declarations for the list's shift. Then each
+#3382 file's definitions go in the reverse of the original's order, `data-rows.py bss` places them, and the bodies go
+back in their headers.
+
 ## Inline copies and function order
 
 The out-of-line copies cl emits of inline functions sit ahead of each file's own functions, so they say which file a

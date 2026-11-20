@@ -359,7 +359,7 @@ bool CPad::HornJustDown()
     return false;
 }
 
-Bool8 CPad::GetHydraulicsJump()
+Bool8 CPad::GetHydraulicJump()
 {
     if (DisablePlayerControls)
         return false;
@@ -597,7 +597,7 @@ bool CPad::CycleCameraModeJustDown()
     return CycleCameraModeUpJustDown() || CycleCameraModeDownJustDown();
 }
 
-bool CPad::ChangeStationUpJustUp()
+bool CPad::NextStationJustUp()
 {
     if (DisablePlayerControls)
         return false;
@@ -605,7 +605,7 @@ bool CPad::ChangeStationUpJustUp()
     return !NewState.DPadUp && OldState.DPadUp;
 }
 
-bool CPad::ChangeStationDownJustUp()
+bool CPad::LastStationJustUp()
 {
     if (DisablePlayerControls)
         return false;
@@ -861,7 +861,7 @@ bool CPad::CollectPickupJustDown()
     return false;
 }
 
-Bool8 CPad::ForceCameraBehindPlayer()
+Bool8 CPad::GetForceCameraBehindPlayer()
 {
     if (DisablePlayerControls)
         return false;

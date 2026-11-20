@@ -2602,7 +2602,7 @@ Int8 CRunningScript::ProcessCommands2400To2499(Int32 CurrCommand)
     case COMMAND_RANDOM_PASSENGER_SAY:
         CollectParameters(2);
         pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
-        pPed = pVehicle->GetRandomPassenger();
+        pPed = pVehicle->PickRandomPassenger();
         if (pPed)
         {
             pPed->Say(ScriptParams[1], 0, 1.0f, FALSE, FALSE, FALSE);

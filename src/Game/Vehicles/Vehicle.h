@@ -477,8 +477,8 @@ public:
     // PC's takes no DontAdd (CRemote::TakeRemoteControlledCarFromPlayer pushes one argument)
     void SetVehicleCreatedBy(Int32 NewVehicleCreatedBy);
     eVehicleAppearance GetVehicleAppearance() const;
-    // Android's PickRandomPassenger, which the label here calls this
-    CPed *GetRandomPassenger();
+    // libGTASA DWARF: Vehicle.cpp:5877 (was GetRandomPassenger, the label's name)
+    CPed *PickRandomPassenger();
     void ReactToVehicleDamage(CPed *pInflictor);
     void ProcessCarAlarm();
     void UpdateClumpAlpha();

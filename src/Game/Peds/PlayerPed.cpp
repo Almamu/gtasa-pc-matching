@@ -369,7 +369,7 @@ void CPlayerPed::SetRealMoveAnim()
     }
     else if (GetPlayerData()->m_moveBlendRatio == 0.0f && pSprint == NULL)
     {
-        if (GetPadFromPlayer()->ForceCameraBehindPlayer() && GetPadFromPlayer()->AimWeaponLeftRight(NULL) &&
+        if (GetPadFromPlayer()->GetForceCameraBehindPlayer() && GetPadFromPlayer()->AimWeaponLeftRight(NULL) &&
             TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_FOLLOWPED)
         {
             static float PLAYER_TURN_ON_SPOT_ANIM_SPEED_MULT = 1.0f;

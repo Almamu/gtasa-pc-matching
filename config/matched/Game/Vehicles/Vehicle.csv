@@ -73,7 +73,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6d2960,src/Game/Vehicles/Vehicle.cpp,?SetComponentAtomicAlpha@CVehicle@@SAXPAURpAtomic@@H@Z,matching,32,90,,,,
 6d2980,src/Game/Vehicles/Vehicle.cpp,?UpdateClumpAlpha@CVehicle@@QAEXXZ,matching,96,90,,,,
 6d29e0,src/Game/Vehicles/Vehicle.cpp,?UpdatePassengerList@CVehicle@@QAEXXZ,matching,48,90,,,,
-6d2a10,src/Game/Vehicles/Vehicle.cpp,?GetRandomPassenger@CVehicle@@QAEPAVCPed@@XZ,matching,112,90,,,,
+6d2a10,src/Game/Vehicles/Vehicle.cpp,?PickRandomPassenger@CVehicle@@QAEPAVCPed@@XZ,matching,112,90,,,,
 6d2a80,src/Game/Vehicles/Vehicle.cpp,?AddDamagedVehicleParticles@CVehicle@@QAEXXZ,matching,368,90,,,,
 6d2bf0,src/Game/Vehicles/Vehicle.cpp,?MakeDirty@CVehicle@@QAEXAAVCColPoint@@@Z,matching,352,90,,,,
 6d2d50,src/Game/Vehicles/Vehicle.cpp,?AddWheelDirtAndWater@CVehicle@@QAEIAAVCColPoint@@IEE@Z,matching,688,90,,,,

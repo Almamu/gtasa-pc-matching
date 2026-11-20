@@ -302,12 +302,12 @@ def compile_logged(options):
         if options.pch:
             # an empty header made into a precompiled header, and the file compiled using it
             with open(os.path.join(work, "pch.h"), "w") as f:
-                f.write("// empty\n")
+                f.write(build.PCH_HEADER)
             with open(os.path.join(work, "pch.cpp"), "w") as f:
                 f.write('#include "pch.h"\n')
             pch = ["/FIpch.h", "/Yupch.h", "/Fppch.pch"]
         command = [os.path.join(copy, "CL.EXE")] + flags + includes + pch + ["/Foorder.obj", vc7.winpath(os.path.abspath(options.source))]
-        first = [os.path.join(copy, "CL.EXE")] + flags + ["/Ycpch.h", "/Fppch.pch", "/Fopch.obj", "pch.cpp"]
+        first = [os.path.join(copy, "CL.EXE")] + flags + includes + ["/Ycpch.h", "/Fppch.pch", "/Fopch.obj", "pch.cpp"]
         if not vc7.WINDOWS:
             env["WINEPREFIX"] = os.path.join(OUTPUT, "wine")
             command.insert(0, "wine")
