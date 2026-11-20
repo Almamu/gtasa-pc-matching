@@ -827,7 +827,10 @@ void CRope::Update()
                                 !pPed->m_nPedFlags.bInVehicle)
                             {
                                 CVector PickUpCoors = pPed->GetPosition();
-                                if ((PickUpCoors - EndOfRopeCoors).Magnitude() < 2.5f)
+                                // libGTASA's DWARF declares Dist here (line 878, with a location, in the block with
+                                // PickUpCoors at 877), as in the car and object searches; same code either way
+                                float Dist = (PickUpCoors - EndOfRopeCoors).Magnitude();
+                                if (Dist < 2.5f)
                                 {
                                     m_pWinchCarriedObject = pPed;
                                     REGISTER_REFERENCE(m_pWinchCarriedObject, (CEntity **)&m_pWinchCarriedObject);
