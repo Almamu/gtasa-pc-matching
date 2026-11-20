@@ -3785,8 +3785,11 @@ void CAutomobile::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDam
 
                 if (Damage.GetPanelStatus(FRONT_BUMPER) >= DT_PANEL_BASHED &&
                     (fImpulse > FRONT_DAMAGE_MAG_MIN_BONNET * m_fMass ||
-                     // FAKEMATCH (#1689): constant-first, where Android has `(... & 3) == 0`: the other order folds the
-                     // mask into `test al, 3`, and the original masks the int and tests the byte (`and eax, 3; test al, al`)
+                     // Accepted as the original's: class U, maintainer 2026-11-20 on #3296 (was FAKEMATCH #1689).
+                     // Constant-first, where Android has `(... & 3) == 0`: libGTASA's compare has no column of its own
+                     // (the `tst r0, #3` is at 2943:9, the condition's start), so its rows can't tell the two orders
+                     // apart. Android's order folds the mask into `test al, 3` (1570 bytes off), and the original masks
+                     // the int and tests the byte (`and eax, 3; test al, al`); `!(0 != (...))` gives the same bytes
                      (weaponType < WEAPONTYPE_LAST_WEAPONTYPE && 0 == (CGeneral::GetRandomNumber() & 3))))
                     nDamageChoices |= 1;
                 if (Damage.GetPanelStatus(FRONT_BUMPER) >= DT_PANEL_BASHED2 &&

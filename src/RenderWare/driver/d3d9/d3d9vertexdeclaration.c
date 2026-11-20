@@ -1520,7 +1520,10 @@ _rpD3D9VertexDeclarationInstTangent(RwUInt32 type, RwUInt8 *mem, const RwV3d *po
         {
             RwUInt32 a, b, c;
             RwV3d edge1, edge2, cp;
-            /* FAKEMATCH (#3024): pointers to the three tangents, the SDK's text doesn't show them */
+            /* Accepted as the original's: class O, maintainer 2026-11-20 on #3296 (was FAKEMATCH #3024): pointers to
+               the three tangents, a plain part of the D3D9 driver read off the SDK object, which no text shows. Every
+               other form measured is off (crH, 2026-11-20: no pointers 283 lines, set c, b, a 245, re-pointed per
+               update 279, set after the x block's cross product 279); `tangents + a` gives the same bytes (T) */
             RwV3d *ta, *tb, *tc;
 
             if (meshHeader->primType == D3DPT_TRIANGLELIST)

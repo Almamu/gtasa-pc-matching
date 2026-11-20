@@ -1479,9 +1479,10 @@ void CReplay::RecordThisFrame()
     CPedPool &PedPool = CPools::GetPedPool();
     uint32 MemoryNeeded = 0x74;
     int32 i;
-    // FAKEMATCH (#1803): not in Android's source; any two of the three size loops as whiles (a for is the natural form)
-    // keep FillBmx and FillBike out of line in the second vehicle loop, as the original has them (weighted 93 against
-    // inlT 74; 52 with fors)
+    // Accepted as the original's: class P1, maintainer 2026-11-20 on #3296 (was FAKEMATCH #1803). PC-only code: Android's
+    // replay.cpp and libGTASA's DWARF have no RecordThisFrame, so there's no text, row or DWARF for it. Any two of the
+    // three size loops as whiles keep FillBmx and FillBike out of line in the second vehicle loop, as the original has
+    // them (weighted 93 against inlT 74); with three fors they weigh 52 and inline. Which two loops is open (T)
     i = 0;
     while (i < VehiclePool.GetSize())
     {

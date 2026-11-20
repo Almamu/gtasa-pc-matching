@@ -1455,9 +1455,12 @@ Int32 CPad::GetWeapon(CPlayerPed *pPed)
     if (bDisablePlayerFireWeapon)
         return 0;
 
-    // FAKEMATCH (#2194): an if chain where WeaponJustDown has one test. Both give this function's bytes, but
-    // ResetAverageWeapon inlines GetWeapon(NULL) only with the chain: each `||` of a test on the constant argument
-    // costs the inliner 4 (early 79 with the single test, 71 so, against inlT 74)
+    // Accepted as the original's: class P1, maintainer 2026-11-20 on #3296 (was FAKEMATCH #2194). This computation is
+    // PC-only: Android's and libGTASA's GetWeapon(CPed *, bool bShoulderPossible) is the touch revision, which takes
+    // the flag from its caller, and its DWARF has no local or inlined test for it (solo18). The if chain is plain C;
+    // WeaponJustDown's single test gives this function's bytes too, but ResetAverageWeapon inlines GetWeapon(NULL) only
+    // with the chain: each `||` of a test on the constant argument costs the inliner 4 (early 79 with the single test,
+    // 71 so, against inlT 74), and every other form measured (#2194) stays at 75 or more or changes GetWeapon
     bool bShoulderPossible = false;
     if (pPed)
     {

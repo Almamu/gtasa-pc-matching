@@ -2392,7 +2392,8 @@ void diPadInit()
     DIPROPDWORD property;
     DIDEVCAPS caps;
 
-    // FAKEMATCH (#1803): a for is the natural form; only the while keeps initPads out of line, as the original has it
+    // Accepted as the original's: class P1, maintainer 2026-11-20 on #3296 (was FAKEMATCH #1803). PC-only code (no
+    // Android text, rows or DWARF); the while is plain, and the for inlines initPads, where the original calls it
     int i = 0;
     while (i < 2)
     {

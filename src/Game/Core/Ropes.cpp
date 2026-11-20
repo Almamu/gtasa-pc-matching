@@ -460,7 +460,7 @@ Int32 CRopes::RegisterRope(UInt32 ID, UInt32 ArgRopeType, CVector Coors, bool bK
 
 // (rope557, 2026-11-15) MATCHES. The blend's lea: the scheduler cuts regions at 81 nodes, and the original's second
 // region starts at the Forward.z faddp, which needs 12 more nodes ahead of it: the #615 nodes of bracketed products,
-// which libGTASA's columns confirm. GapZ's slot: the ped path reads RoofCoors.z (FAKEMATCH #2739, see there).
+// which libGTASA's columns confirm. GapZ's slot: the ped path reads RoofCoors.z (RV, was FAKEMATCH #2739).
 // (wl12a, 2026-11-15) 10 -> 2 masked instructions with two dead flag blocks (invented: they would need a FAKEMATCH
 // tag). The first, after Diff.Normalise(), reads WeightSpeed.y, .x, Diff.y, WeightSpeed.z, Diff.z: split members are
 // numbered at their first read (#2643), so Diff.z/y and WeightSpeed.z/y now come below DotPr and Diff.x above it, which
@@ -845,9 +845,13 @@ void CRope::Update()
                                         CVector(0.0f, 0.0f, CRopes::FindPickUpHeight(pPed)));
                                     m_pWinchHookObject->SetUsesCollision(false);
                                     // original bug: GapZ reads a vector that nothing sets on this path.
-                                    // FAKEMATCH (#2739): RoofCoors in place of Android's CarriedObjectCoors, backed only by
-                                    // the frame: the read is at RoofCoors's slot (esp+2ch), which an unset CarriedObjectCoors
-                                    // can't reach, and libGTASA can't tell the two apart (both undefined on this path)
+                                    // Accepted as the original's: class RV, maintainer 2026-11-20 on #3296 (was FAKEMATCH
+                                    // #2739). RoofCoors in place of Android's CarriedObjectCoors: PC's frame excludes
+                                    // Android's form, as the read is at RoofCoors's slot (esp+2ch), and an unset
+                                    // CarriedObjectCoors (one reference, no live range) is packed into the newest slot of
+                                    // its size; reaching RoofCoors's would take 16+ references, which move the frame
+                                    // (frame-model.py whatif). libGTASA can't tell the two apart (both undefined on this
+                                    // path, and the DWARF gives neither a location)
                                     GapZ = EndOfRopeCoors.z - RoofCoors.z;
                                     if (GapZ > 0.0f)
                                     {

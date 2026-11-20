@@ -483,7 +483,11 @@ void CProjectileInfo::Update()
         if (pProjInfo->m_bProjectileActive)
         {
             if (pProj->m_nPhysicalFlags.bIsInWater)
-                pProjInfo->RemoveFXSystem(false); // FAKEMATCH (#2820): Android reads gaProjectileInfo[i]
+                // Accepted as the original's: class U, maintainer 2026-11-20 on #3296 (was FAKEMATCH #2820). Android
+                // reads gaProjectileInfo[i]; libGTASA works the element's address out again for this line (780:57) as it
+                // does for pProjInfo-> reads (785:19), so its rows can't tell the two spellings of one address apart,
+                // and Android's spelling leaves pProjInfo in ebx with no home slot (196 masked lines off)
+                pProjInfo->RemoveFXSystem(false);
 
             if (pProjInfo->m_pEntProjectileOwner && pProjInfo->m_pEntProjectileOwner->GetType() == ENTITY_TYPE_PED &&
                 !((CPed *)pProjInfo->m_pEntProjectileOwner)->IsPointerValid())
