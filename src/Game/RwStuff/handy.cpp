@@ -251,15 +251,15 @@ RpHAnimHierarchy *GetAnimHierarchyFromSkinClump(RpClump *pClump)
 // libGTASA DWARF: handy.cpp:462 (was frameGetHAnimHierarchyCB, the label's name)
 static RwFrame *GetChildFrameHierarchy(RwFrame *pFrame, void *data)
 {
-    RpHAnimHierarchy *pHierarchy = RpHAnimFrameGetHierarchy(pFrame);
+    RpHAnimHierarchy *hierarchy = RpHAnimFrameGetHierarchy(pFrame);
 
-    if (pHierarchy == NULL)
+    if (hierarchy == NULL)
     {
         RwFrameForAllChildren(pFrame, GetChildFrameHierarchy, data);
     }
     else
     {
-        *(RpHAnimHierarchy **)data = pHierarchy;
+        *(RpHAnimHierarchy **)data = hierarchy;
         pFrame = NULL;
     }
 
@@ -527,17 +527,17 @@ RpMaterial *forceLinearFilteringMatTexturesCB(RpMaterial *pMaterial, void *data)
 
 bool SetFilterModeOnAtomicsTextures(RpAtomic *pAtomic, RwTextureFilterMode filterMode)
 {
-    RpGeometry *pGeom = RpAtomicGetGeometry(pAtomic);
+    RpGeometry *pGeometry = RpAtomicGetGeometry(pAtomic);
 
-    RpGeometryForAllMaterials(pGeom, forceLinearFilteringMatTexturesCB, (void *)filterMode);
+    RpGeometryForAllMaterials(pGeometry, forceLinearFilteringMatTexturesCB, (void *)filterMode);
     return true;
 }
 
 RpAtomic *forceLinearFilteringAtomicsCB(RpAtomic *pAtomic, void *data)
 {
-    RpGeometry *pGeom = RpAtomicGetGeometry(pAtomic);
+    RpGeometry *pGeometry = RpAtomicGetGeometry(pAtomic);
 
-    RpGeometryForAllMaterials(pGeom, forceLinearFilteringMatTexturesCB, data);
+    RpGeometryForAllMaterials(pGeometry, forceLinearFilteringMatTexturesCB, data);
     return pAtomic;
 }
 

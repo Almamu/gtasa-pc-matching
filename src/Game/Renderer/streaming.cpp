@@ -872,15 +872,15 @@ void CStreaming::RequestVehicleUpgrade(int32 modelId, int32 flags)
 
 bool CStreaming::HasVehicleUpgradeLoaded(int32 modelId)
 {
-    bool bLoaded = HasModelLoaded(modelId);
+    bool hasLoaded = HasModelLoaded(modelId);
 
-    if (bLoaded)
+    if (hasLoaded)
     {
         int32 otherModelId = CVehicleModelInfo::GetLinkedUpgradeList().FindOtherUpgrade(modelId);
         if (otherModelId != -1)
-            bLoaded = HasModelLoaded(otherModelId);
+            hasLoaded = HasModelLoaded(otherModelId);
     }
-    return bLoaded;
+    return hasLoaded;
 }
 
 // Android's, with the PC's TXD arm and txd references written from the asm. size is the sector count and the byte

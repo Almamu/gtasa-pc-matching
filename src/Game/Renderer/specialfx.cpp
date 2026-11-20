@@ -450,8 +450,8 @@ void EndSnapShot()
 
 void CBulletTraces::Init()
 {
-    for (Int32 i = 0; i < 16; i++)
-        aTraces[i].bIsUsed = false;
+    for (Int32 C = 0; C < 16; C++)
+        aTraces[C].bIsUsed = false;
 }
 
 void CBulletTrace::Update()
@@ -1300,10 +1300,10 @@ void CSpecialFX::AddWeaponStreak(int32 nWeaponType)
 
 void CBulletTraces::Update()
 {
-    for (Int32 i = 0; i < 16; i++)
+    for (Int32 C = 0; C < 16; C++)
     {
-        if (aTraces[i].bIsUsed)
-            aTraces[i].Update();
+        if (aTraces[C].bIsUsed)
+            aTraces[C].Update();
     }
 }
 
@@ -1633,10 +1633,10 @@ void C3dMarkers::Init()
 
     m_angleDiamond = 0.0f;
 
-    int32 txdSlot = CTxdStore::FindTxdSlot("particle");
+    int32 particleTxdId = CTxdStore::FindTxdSlot("particle");
 
     CTxdStore::PushCurrentTxd();
-    CTxdStore::SetCurrentTxd(txdSlot);
+    CTxdStore::SetCurrentTxd(particleTxdId);
 
     CFileMgr::ChangeDir("\\");
 

@@ -45,13 +45,13 @@ void CPlayerSkin::RenderFrontendSkinEdit()
     static float rotation = 0.0f;
     static UInt32 LastFlash = 0;
 
-    RwMatrix *pMatrix = RwFrameGetMatrix(RwCameraGetFrame(Scene.camera));
+    RwMatrix *pCamMat = RwFrameGetMatrix(RwCameraGetFrame(Scene.camera));
 
-    RwV3d axis = {0.0f, 1.0f, 0.0f};
+    RwV3d yaxis = {0.0f, 1.0f, 0.0f};
 
-    RwV3d pos = {1.35f, 0.1f, 7.725f};
-    RwFrame *frame = RpClumpGetFrame(gpPlayerClump);
-    RwRGBAReal AmbientColour = {0.65f, 0.65f, 0.65f, 1.0f};
+    RwV3d offset = {1.35f, 0.1f, 7.725f};
+    RwFrame *pFrame = RpClumpGetFrame(gpPlayerClump);
+    RwRGBAReal ambColour = {0.65f, 0.65f, 0.65f, 1.0f};
 
     if (CTimer::GetCurrentTimeInPauseMode() - LastFlash > 7)
     {
@@ -62,12 +62,12 @@ void CPlayerSkin::RenderFrontendSkinEdit()
         LastFlash = CTimer::m_snTimeInMillisecondsPauseMode;
     }
 
-    RwFrameTransform(frame, pMatrix, rwCOMBINEREPLACE);
-    RwFrameTranslate(frame, &pos, rwCOMBINEPRECONCAT);
-    RwFrameRotate(frame, &axis, rotation, rwCOMBINEPRECONCAT);
-    RwFrameUpdateObjects(frame);
+    RwFrameTransform(pFrame, pCamMat, rwCOMBINEREPLACE);
+    RwFrameTranslate(pFrame, &offset, rwCOMBINEPRECONCAT);
+    RwFrameRotate(pFrame, &yaxis, rotation, rwCOMBINEPRECONCAT);
+    RwFrameUpdateObjects(pFrame);
 
-    SetAmbientColours(&AmbientColour);
+    SetAmbientColours(&ambColour);
 
     RpClumpRender(gpPlayerClump);
 }

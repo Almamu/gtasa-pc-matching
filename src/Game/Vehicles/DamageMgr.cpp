@@ -54,13 +54,13 @@ bool CDamageManager::GetComponentGroup(tComponent Component, tComponentGroup *pC
 
 void CDamageManager::ResetDamageStatus()
 {
-    int32 i;
+    int32 C;
 
     m_Engine = 0;
-    for (i = 0; i < MAX_WHEELS; i++)
-        m_Wheel[i] = DT_WHEEL_INTACT;
-    for (i = 0; i < MAX_DOORS; i++)
-        m_Door[i] = DT_DOOR_INTACT;
+    for (C = 0; C < MAX_WHEELS; C++)
+        m_Wheel[C] = DT_WHEEL_INTACT;
+    for (C = 0; C < MAX_DOORS; C++)
+        m_Door[C] = DT_DOOR_INTACT;
 
     m_Lights = 0;
     m_Panels = 0;

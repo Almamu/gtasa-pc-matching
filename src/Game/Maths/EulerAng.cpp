@@ -28,48 +28,48 @@
 
 void CMatrix::ConvertToEulerAngles(float &x, float &y, float &z, int32 order)
 {
-    float M[3][3];
-    M[0][0] = xx;
-    M[0][1] = yx;
-    M[0][2] = zx;
-    M[1][0] = xy;
-    M[1][1] = yy;
-    M[1][2] = zy;
-    M[2][0] = xz;
-    M[2][1] = yz;
-    M[2][2] = zz;
+    float m[3][3];
+    m[0][0] = xx;
+    m[0][1] = yx;
+    m[0][2] = zx;
+    m[1][0] = xy;
+    m[1][1] = yy;
+    m[1][2] = zy;
+    m[2][0] = xz;
+    m[2][1] = yz;
+    m[2][2] = zz;
 
     int i, j, k, h, n, s, f;
     EulGetOrd(order, i, j, k, h, n, s, f);
     if (s == EulRepYes)
     {
-        float sy = CMaths::Sqrt(M[i][j] * M[i][j] + M[i][k] * M[i][k]);
+        float sy = CMaths::Sqrt(m[i][j] * m[i][j] + m[i][k] * m[i][k]);
         if (sy > 16 * FLT_EPSILON)
         {
-            x = CMaths::ATan2(M[i][j], M[i][k]);
-            y = CMaths::ATan2(sy, M[i][i]);
-            z = CMaths::ATan2(M[j][i], -M[k][i]);
+            x = CMaths::ATan2(m[i][j], m[i][k]);
+            y = CMaths::ATan2(sy, m[i][i]);
+            z = CMaths::ATan2(m[j][i], -m[k][i]);
         }
         else
         {
-            x = CMaths::ATan2(-M[j][k], M[j][j]);
-            y = CMaths::ATan2(sy, M[i][i]);
+            x = CMaths::ATan2(-m[j][k], m[j][j]);
+            y = CMaths::ATan2(sy, m[i][i]);
             z = 0.0f;
         }
     }
     else
     {
-        float cy = CMaths::Sqrt(M[i][i] * M[i][i] + M[j][i] * M[j][i]);
+        float cy = CMaths::Sqrt(m[i][i] * m[i][i] + m[j][i] * m[j][i]);
         if (cy > 16 * FLT_EPSILON)
         {
-            x = CMaths::ATan2(M[k][j], M[k][k]);
-            y = CMaths::ATan2(-M[k][i], cy);
-            z = CMaths::ATan2(M[j][i], M[i][i]);
+            x = CMaths::ATan2(m[k][j], m[k][k]);
+            y = CMaths::ATan2(-m[k][i], cy);
+            z = CMaths::ATan2(m[j][i], m[i][i]);
         }
         else
         {
-            x = CMaths::ATan2(-M[j][k], M[j][j]);
-            y = CMaths::ATan2(-M[k][i], cy);
+            x = CMaths::ATan2(-m[j][k], m[j][j]);
+            y = CMaths::ATan2(-m[k][i], cy);
             z = 0.0f;
         }
     }

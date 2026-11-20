@@ -373,19 +373,19 @@ void CClothes::ConstructPedModel(uint32 modelId, CPedClothesDesc &clothesDesc, c
 {
     CTimer::Suspend();
 
-    CClumpModelInfo *pPedModelInfo = (CClumpModelInfo *)CModelInfo::GetModelInfo(modelId);
-    RpClump *pBonesClump = pPedModelInfo->GetClump();
-    RwTexDictionary *pTxd = CTxdStore::GetTxd(pPedModelInfo->GetTexDictionary());
+    CClumpModelInfo *pBonesModelInfo = (CClumpModelInfo *)CModelInfo::GetModelInfo(modelId);
+    RpClump *pBonesClump = pBonesModelInfo->GetClump();
+    RwTexDictionary *pTxd = CTxdStore::GetTxd(pBonesModelInfo->GetTexDictionary());
 
     RpClump *pPedClump =
         CClothesBuilder::CreateSkinnedClump(pBonesClump, pTxd, clothesDesc, pOldClothesDesc, bCutsceneVersion);
     if (pPedClump)
     {
         RequestMotionGroupAnims();
-        pPedModelInfo->AddTexDictionaryRef();
-        pPedModelInfo->DeleteRwObject();
-        pPedModelInfo->SetClump(pPedClump);
-        pPedModelInfo->RemoveTexDictionaryRef();
+        pBonesModelInfo->AddTexDictionaryRef();
+        pBonesModelInfo->DeleteRwObject();
+        pBonesModelInfo->SetClump(pPedClump);
+        pBonesModelInfo->RemoveTexDictionaryRef();
         CStreaming::LoadAllRequestedModels(true);
     }
 

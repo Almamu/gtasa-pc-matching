@@ -1256,9 +1256,9 @@ bool CEventDamage::TakesPriorityOver(const CEvent &otherEvent) const
         return CEvent::TakesPriorityOver(otherEvent);
 }
 
-bool CEventDamage::IsSameEventForAI(CEventDamage *pOther)
+bool CEventDamage::IsSameEventForAI(CEventDamage *pEvent)
 {
-    if (m_pInflictor == pOther->GetInflictor() && m_eWeaponUsed == pOther->GetWeaponUsed())
+    if (m_pInflictor == pEvent->GetInflictor() && m_eWeaponUsed == pEvent->GetWeaponUsed())
         return true;
     return false;
 }

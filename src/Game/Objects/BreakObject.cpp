@@ -813,11 +813,11 @@ void BreakManager_c::Render(bool8 renderAlphas)
 
 bool8 BreakManager_c::Add(CObject *pObject, RwV3d *vel, float error, int32 breakStyle)
 {
-    BreakObject_c *pBreakObject = GetFirstFreeSlot();
+    BreakObject_c *pBreakObj = GetFirstFreeSlot();
 
-    if (pBreakObject)
+    if (pBreakObj)
     {
-        if (pBreakObject->Init(pObject, vel, error, breakStyle))
+        if (pBreakObj->Init(pObject, vel, error, breakStyle))
         {
             return true;
         }

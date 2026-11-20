@@ -44,9 +44,9 @@ void CAnimBlendStaticAssociation::Init(RpClump *pClump, CAnimBlendHierarchy *pAn
         return;
     }
 
-    CAnimBlendClumpData *pClumpData = RPANIMBLENDCLUMPDATAPTR(pClump);
+    CAnimBlendClumpData *pAnimBlendClump = RPANIMBLENDCLUMPDATAPTR(pClump);
 
-    m_iNumAnimBlendNodes = pClumpData->GetNumberOfBones();
+    m_iNumAnimBlendNodes = pAnimBlendClump->GetNumberOfBones();
 
     AllocateSequenceArray(m_iNumAnimBlendNodes);
 
@@ -54,19 +54,19 @@ void CAnimBlendStaticAssociation::Init(RpClump *pClump, CAnimBlendHierarchy *pAn
 
     for (i = 0; i < pAnimBlendHierarchy->GetNumSequences(); i++)
     {
-        CAnimBlendSequence *pSequence = pAnimBlendHierarchy->GetAnimSequence(i);
+        CAnimBlendSequence *pSeq = pAnimBlendHierarchy->GetAnimSequence(i);
         AnimBlendFrameData *pFrameData;
 
-        if (pSequence->HasBoneTag())
-            pFrameData = RpAnimBlendClumpFindBone(pClump, pSequence->GetBoneTag());
+        if (pSeq->HasBoneTag())
+            pFrameData = RpAnimBlendClumpFindBone(pClump, pSeq->GetBoneTag());
         else
-            pFrameData = RpAnimBlendClumpFindFrameFromHashKey(pClump, pSequence->GetNameHashKey());
+            pFrameData = RpAnimBlendClumpFindFrameFromHashKey(pClump, pSeq->GetNameHashKey());
 
         if (pFrameData)
         {
-            int32 index = pFrameData - pClumpData->GetFrameDataArray();
-            if (pSequence->GetNumKeyFrames() > 0)
-                m_pAnimBlendSequences[index] = pSequence;
+            int32 index = pFrameData - pAnimBlendClump->GetFrameDataArray();
+            if (pSeq->GetNumKeyFrames() > 0)
+                m_pAnimBlendSequences[index] = pSeq;
         }
     }
 }
@@ -163,9 +163,9 @@ void CAnimBlendAssociation::Init(RpClump *pClump, CAnimBlendHierarchy *pAnimBlen
 {
     int32 i;
 
-    CAnimBlendClumpData *pClumpData = RPANIMBLENDCLUMPDATAPTR(pClump);
+    CAnimBlendClumpData *pAnimBlendClump = RPANIMBLENDCLUMPDATAPTR(pClump);
 
-    m_iNumAnimBlendNodes = pClumpData->GetNumberOfBones();
+    m_iNumAnimBlendNodes = pAnimBlendClump->GetNumberOfBones();
 
     AllocateAnimBlendNodeArray(m_iNumAnimBlendNodes);
 
@@ -176,19 +176,19 @@ void CAnimBlendAssociation::Init(RpClump *pClump, CAnimBlendHierarchy *pAnimBlen
 
     for (i = 0; i < pAnimBlendHierarchy->GetNumSequences(); i++)
     {
-        CAnimBlendSequence *pSequence = pAnimBlendHierarchy->GetAnimSequence(i);
+        CAnimBlendSequence *pSeq = pAnimBlendHierarchy->GetAnimSequence(i);
         AnimBlendFrameData *pFrameData;
 
-        if (pSequence->HasBoneTag())
-            pFrameData = RpAnimBlendClumpFindBone(pClump, pSequence->GetBoneTag());
+        if (pSeq->HasBoneTag())
+            pFrameData = RpAnimBlendClumpFindBone(pClump, pSeq->GetBoneTag());
         else
-            pFrameData = RpAnimBlendClumpFindFrameFromHashKey(pClump, pSequence->GetNameHashKey());
+            pFrameData = RpAnimBlendClumpFindFrameFromHashKey(pClump, pSeq->GetNameHashKey());
 
         if (pFrameData)
         {
-            int32 index = pFrameData - pClumpData->GetFrameDataArray();
-            if (pSequence->GetNumKeyFrames() > 0)
-                m_pAnimBlendNodes[index].SetSequence(pSequence);
+            int32 index = pFrameData - pAnimBlendClump->GetFrameDataArray();
+            if (pSeq->GetNumKeyFrames() > 0)
+                m_pAnimBlendNodes[index].SetSequence(pSeq);
         }
     }
 }
@@ -288,8 +288,8 @@ void CAnimBlendAssociation::SetCurrentTime(float fCurrentTime)
 
 void CAnimBlendAssociation::SyncAnimation(CAnimBlendAssociation *pAssociation)
 {
-    float fProgress = pAssociation->GetCurrentTime() / pAssociation->GetTotalTime();
-    SetCurrentTime(fProgress * GetTotalTime());
+    float timeRatio = pAssociation->GetCurrentTime() / pAssociation->GetTotalTime();
+    SetCurrentTime(timeRatio * GetTotalTime());
 }
 
 CAnimBlendNode *CAnimBlendAssociation::GetNode(int32 iNodeNum)

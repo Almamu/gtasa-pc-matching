@@ -514,8 +514,8 @@ void CMatrix::CheckIntegrity()
 
 CMatrix Invert(const CMatrix &m)
 {
-    CMatrix inv;
-    return Invert(m, inv);
+    CMatrix mat;
+    return Invert(m, mat);
 }
 
 RwMatrix *CMatrix::CopyToRwMatrix(RwMatrix *pMatrix) const
