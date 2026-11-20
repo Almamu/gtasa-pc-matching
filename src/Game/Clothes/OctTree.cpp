@@ -2,13 +2,13 @@
 #include "../Core/dma.h"
 #include "../Templates/Pool.h"
 
+// defined last to first of the original's .bss (bc12d4-bc12f7), as the precompiled header lays out the last defined first
+static CPool<COctTree, COctTree> octTreePool("OctTree");
+Int32 COctTree::ms_level;
+bool COctTree::ms_bFailed;
 static COctTree *octReducible;
 static Int32 octNumber;
 
-Int32 COctTree::ms_level;
-bool COctTree::ms_bFailed;
-
-static CPool<COctTree, COctTree> octTreePool("OctTree");
 
 COctTree::COctTree()
 {

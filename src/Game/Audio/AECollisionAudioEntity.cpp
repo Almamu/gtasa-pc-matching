@@ -1,4 +1,6 @@
 #include "AECollisionAudioEntity.h"
+// ahead of what brings in handlingMgr.h, as the original's .bss has Camera.h's MIN_HORIZONTAL_ACCEL first
+#include "../Core/Camera.h"
 #include "PC/GameAudioEvents.h"
 #include "PC/SoundBankSlots.h"
 #include "PC/SoundBanks.h"
@@ -23,7 +25,6 @@
 #include "../Vehicles/Vehicle.h"
 #include "../Core/ModelIds.h"
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (84c370-84c410, #383)
-#include "../Core/Camera.h"
 
 enum
 {

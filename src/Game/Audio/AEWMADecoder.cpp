@@ -13,9 +13,11 @@
 typedef HRESULT(STDMETHODCALLTYPE *WMCreateSyncReaderFunc)(IUnknown *pUnkCert, DWORD dwRights,
                                                            IWMSyncReader **ppSyncReader);
 
-HMODULE hWmvcore;
+// the two the other way round from before: the precompiled header lays out the last defined first, and the original
+// has hWmvcore first (b6bad4)
 // wmvcore.dll's WMCreateSyncReader, once it's loaded
 WMCreateSyncReaderFunc wmvcoreLoaded;
+HMODULE hWmvcore;
 
 // 0x20038 bytes
 class CAEWMADecoder : public CAEStreamingDecoder

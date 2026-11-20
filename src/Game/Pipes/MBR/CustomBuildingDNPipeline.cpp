@@ -45,10 +45,11 @@ extern "C" RwRGBAReal AmbientSaturated;
 
 int32 CCustomBuildingDNPipeline::ms_extraVertColourPluginOffset = -1;
 float CCustomBuildingDNPipeline::m_fDNBalanceParam = 1.0f;
+// defined last to first of the original's .bss (c02c14-c02c27), as the precompiled header lays out the last defined first
+RwBool CCustomBuildingDNPipeline::m_bDeviceSupportsVS11;
+RxPipeline *CCustomBuildingDNPipeline::ObjPipeline;
 uint32 CCustomBuildingDNPipeline::m_AtmDNWorkingIndex;
 RwBool CCustomBuildingDNPipeline::m_bCameraChange;
-RxPipeline *CCustomBuildingDNPipeline::ObjPipeline;
-RwBool CCustomBuildingDNPipeline::m_bDeviceSupportsVS11;
 
 // 0xC02C28: a texture transform for the environment map's stage, which CustomPipeRenderCB fills in and nothing reads
 // real name unknown: named from its use in CCustomBuildingDNPipeline::CustomPipeRenderCB, after the car pipeline's matrix (was unk_c02c28)
