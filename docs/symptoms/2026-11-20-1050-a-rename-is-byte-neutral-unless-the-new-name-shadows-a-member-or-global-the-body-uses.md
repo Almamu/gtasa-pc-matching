@@ -18,7 +18,7 @@ void CMatrix::SetTranslateOnly(float tx, float ty, float tz)
     tx = tx;    // the parameter, not the member: the store is gone
 ```
 
-In the original the parameter has that name, so the member must have been written another way. lnm2 (#3577, open)
+In the original the parameter has that name, so the member must have been written another way. lnm2 (#3577)
 takes `this->tx = tx;` there. For `SetRotate`, where the DWARF's products `xx ... wz` hide CMatrix's `xx/xy/...`, it
 writes through `GetRight().x = ...` instead. Its r15c splice puts that form at libGTASA's columns, which `this->xx =`
 doesn't. So a shadowing rename needs a change to the body as well, and the columns choose which change.

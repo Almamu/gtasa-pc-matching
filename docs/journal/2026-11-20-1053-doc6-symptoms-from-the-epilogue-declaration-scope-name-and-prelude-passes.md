@@ -1,7 +1,7 @@
 # 2026-11-20: symptoms from the epilogue, declaration, scope, name and prelude passes (doc6)
 
 **Done:** went through the rules written down by the passes after doc5 (#3565): epi2 #3563, lps3 #3566, pay5 #3567,
-dcl2 #3569, lnm #3570, epi3 #3571, lps4 #3572, p3d #3574, aud5 #3575, epi4 #3576 (still open while this was written),
+dcl2 #3569, lnm #3570, epi3 #3571, lps4 #3572, p3d #3574, aud5 #3575, epi4 #3576,
 and sta2 #3562 for whatever doc5 hadn't covered. I checked each against docs/decompiling.md and docs/symptoms, and wrote
 up the ones not covered from the passes' result tables, the diffs and libGTASA's rows:
 
@@ -10,10 +10,8 @@ up the ones not covered from the passes' result tables, the diffs and libGTASA's
 - [a bare block after an early-returning if was its else](../symptoms/2026-11-20-1048-a-bare-block-after-an-early-returning-if-was-the-ifs-else.md) (epi2);
 - [a tail call on line 0 is two calls merged](../symptoms/2026-11-20-1048-a-tail-call-on-line-0-is-two-calls-merged-and-x-equals-call-return-x-keeps-the-epilogue-on-the-return-row.md) (epi3);
 - [a merged select's row follows the test's orientation](../symptoms/2026-11-20-1048-a-merged-selects-row-follows-the-tests-orientation-and-cl-can-choose-the-orientation.md) (epi2, epi3, epi4);
-- [cl can need a dead store r15c drops without trace](../symptoms/2026-11-20-1048-cl-can-need-a-dead-store-that-r15c-drops-without-a-trace-and-such-a-store-is-unbacked.md) (epi3);
 - [a rowless declaration line isn't evidence alone; a `bl` row is](../symptoms/2026-11-20-1049-a-rowless-declaration-line-isnt-evidence-alone-a-calls-bl-row-on-a-later-line-is.md) (dcl2, aud5);
 - [an assignment inside a condition](../symptoms/2026-11-20-1049-an-assignment-inside-a-condition-shows-as-the-call-line-and-the-compare-row-on-one-line.md) (dcl2);
-- [cl ignores declaration places, except past ReadDirFile's `char tag[5]`](../symptoms/2026-11-20-1049-cl-ignores-where-a-declaration-goes-but-an-assignment-moved-past-a-char-array-initialiser-changed-bytes.md) (dcl2);
 - [the enclosing-block declaration rule, and 90 free scope moves](../symptoms/2026-11-20-1050-a-loop-variable-in-a-block-declared-before-the-header-was-declared-in-the-enclosing-block-and-scalar-scope-moves-are-free.md) (lps3, lps4);
 - [a rename is byte-neutral unless it shadows a member](../symptoms/2026-11-20-1050-a-rename-is-byte-neutral-unless-the-new-name-shadows-a-member-or-global-the-body-uses.md) (lnm);
 - [C1/D1 aliases of C2/D2 in clang's DWARF](../symptoms/2026-11-20-1050-clangs-dwarf-names-only-the-c2-d2-constructor-so-a-c1-d1-lookup-finds-no-subprogram.md) and
@@ -32,7 +30,7 @@ location entry, FireFixedMachineGuns' 39s, RpAnimBlendClump's attribution to rsw
 epilogue can mean a destructor rather than several returns, or be outweighed by a located local. An empty declaration
 line can be a shared load, and then a `bl` row or the DWARF block decides. A line-0 tail call is two calls. The address
 order of statics only reflects cl's references. Where the rows can't choose between two forms, cl's bytes did:
-a float test's sense, a select's orientation. Only the dead store stays unbacked.
+a float test's sense, a select's orientation.
 
 **Decided:** not written, as already covered:
 
@@ -41,6 +39,12 @@ a float test's sense, a select's orientation. Only the dead store stays unbacked
   [11-20-0717](../symptoms/2026-11-20-0717-a-same-bytes-build-doesnt-test-function-local-statics-order-and-the-originals-isnt-declaration-order.md);
 - the epilogue rule itself and the switch-at-keyword-column select:
   [11-19-1233](../symptoms/2026-11-19-1233-a-ret-row-at-the-closing-brace-is-a-return-per-path-a-return-var-has-a-row-of-its-own.md),
-  [11-14-0403](../symptoms/2026-11-14-0403-a-select-whose-row-is-at-a-keyword-column-is-a-switch.md) (cited from the new files).
+  [11-14-0403](../symptoms/2026-11-14-0403-a-select-whose-row-is-at-a-keyword-column-is-a-switch.md) (cited from the new files);
+- three candidates that crI's #3578, merged while this was being written, covers with cl's reasons: the dead
+  `p = NULL;` that FollowPatrolRoute needs and r15c drops (epi3), in
+  [11-20-1028's result-local ranges](../symptoms/2026-11-20-1028-a-result-locals-initialiser-holds-its-register-on-every-path-that-reaches-the-return-without-reassigning-it.md);
+  ReadDirFile's assignment that can't move past `char tag[5] = ""` (dcl2), in
+  [11-20-1028's address-taken initialisers](../symptoms/2026-11-20-1028-an-address-taken-locals-initialiser-stays-on-its-side-of-a-call.md);
+  and pluginSpecMatStreamGetSizeCB's orientation (epi2), which the select-row file cites rather than repeats.
 
 **Next:** the folder has passed ~20 unfolded files again, so a `foldsymptoms.py` run is due.

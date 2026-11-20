@@ -19,10 +19,9 @@ if (BestUsage <= MaxUsage)
 return -1;
 ```
 
-If the orientation that fits the rows gives cl other bytes, the other orientation can still fit when the second return
-is an `else` arm. `CCustomCarEnvMapPipeline::pluginSpecMatStreamGetSizeCB` (5d8dd0, epi2 #3563) has the select on
-1469:3, which is a return at depth 2. Android's `if (... == -1) return -1; return sizeof(...);` fits the rows, but cl
-gives `sete` for it (6 bytes off). `if (ms_specularMapPluginOffset != -1) return sizeof(...); else return -1;` also puts
-the select on a depth-2 return under r15c, and gives cl's bytes. Without the `else`, no form puts the select at depth 2.
-The rows don't decide between the two orientations there, so cl's bytes do, and aud5 (#3575) records that
-orientation as undetermined, not backed.
+Where the rows allow both orientations, cl's bytes choose. `CCustomCarEnvMapPipeline::pluginSpecMatStreamGetSizeCB`
+(5d8dd0) has its select on 1469:3, a depth-2 return, which fits either orientation with an `else` (epi2 #3563). There,
+Android's `== -1` order gives cl's `sete` form, 6 bytes off, and `if (ms_specularMapPluginOffset != -1) return
+sizeof(...); else return -1;` gives PC's bytes. Which constant ends up added last follows the order the two values are
+written in: crI's
+[11-20-1028](2026-11-20-1028-a-returned-selects-base-constant-is-the-value-written-second.md).
