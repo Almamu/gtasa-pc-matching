@@ -225,10 +225,10 @@ bool8 ProcSurfaceInfo_c::IsPtInTriangle2D(float x, float y, CVector v1, CVector 
 
     if (dot1 <= 0.0f && dot2 <= 0.0f && dot3 <= 0.0f)
     {
-        // FAKEMATCH (#3473): contradicted: libGTASA's DWARF has no DotProduct in this function (ours leaves one under
-        // r15c); open-coded as Android's `d = v1.x * normal.x + ...` with `+ d` it's 53 bytes off (+33), as
-        // `-(v1.x * normal.x + ...)` 2 (+b8, the z product's operands the other way round)
-        float d = -DotProduct(v1, normal);
+        // Open-coded, normal first: libGTASA's DWARF has no DotProduct here, and its rows 341-342 are
+        // `\t\tfloat d = -(normal.x*v1.x + normal.y*v1.y + normal.z*v1.z);` and `\t\t*z = (-normal.x*x - normal.y*y - d)
+        // / normal.z;` column for column (an r15c splice of those two lines into Android's file gives every column)
+        float d = -(normal.x * v1.x + normal.y * v1.y + normal.z * v1.z);
         *z = (-normal.x * x - normal.y * y - d) / normal.z;
         return true;
     }

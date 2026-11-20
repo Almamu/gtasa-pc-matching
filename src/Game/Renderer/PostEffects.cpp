@@ -468,7 +468,8 @@ void CPostEffects::HeatHazeFX(float fIntensity, bool bAlphaMaskMode)
 
     if (bAlphaMaskMode)
     {
-        // an RwRGBA: its bytes are set in place, where CRGBA's constructor is a call on PC
+        // FAKEMATCH (#3489): libGTASA's DWARF declares colDummy as a CRGBA (4252); an RwRGBA: its bytes are set in
+        // place, where CRGBA's constructor is a call on PC (with `CRGBA colDummy(...)` cl differs, 460 bytes)
         RwRGBA colDummy = {0, 0, 0, 0};
         RwCameraClear(Scene.camera, &colDummy, rwCAMERACLEARZ);
         ImmediateModeRenderStatesStore();

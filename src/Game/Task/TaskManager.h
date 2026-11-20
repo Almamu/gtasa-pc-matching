@@ -6,6 +6,7 @@
 class CEvent;
 class CPed;
 class CTask;
+template <class T> class SArray;
 
 // Task slots: the DWARF's anonymous enums of TaskManager.h (Android declares them inside CTaskManager).
 enum
@@ -52,6 +53,12 @@ public:
     void ManageTasks();
     void Flush();
     void FlushImmediately();
+    // libGTASA's DWARF declares CountTasks, CountEvents and DeleteTaskOnServerMachine here and the two static ones
+    // below (TaskManager.h:110-113, 136-137), as Android's TaskManager.h does, and no unit of libGTASA defines them;
+    // they pay for the count-fragile units' header moves (#3499)
+    int CountTasks(SArray<CTask *> &) const;
+    int CountEvents() const;
+    void DeleteTaskOnServerMachine(CTask *);
     static CTask *GetSimplestTask(CTask *pTask);
     void StopTimers(const CEvent *pEvent);
 
@@ -59,4 +66,6 @@ private:
     void AddSubTasks(CTask *pTask);
     void SetNextSubTask(CTask *pTask);
     void ParentsControlChildren(CTask *pTask);
+    static void CountTasks(CTask *, int &, SArray<CTask *> &);
+    static void CountEvents(CTask *, int &);
 };
