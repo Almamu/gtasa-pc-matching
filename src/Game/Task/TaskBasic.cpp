@@ -3820,7 +3820,9 @@ bool8 CTaskSimpleIKChain::CreateIKChain(CPed *pPed)
 {
     m_pIKChain = g_ikChainMan.AddIKChain("", 3, pPed, m_effectorBoneTag, m_effectorVec, m_pivotBoneTag, m_pEntity,
                                          m_offsetBoneTag, m_offsetPos, m_speed, 3);
-    return m_pIKChain != NULL;
+    if (m_pIKChain == NULL)
+        return false;
+    return true;
 }
 
 void CTaskSimpleIKChain::BlendOut(int32 blendOutTime)
@@ -4056,7 +4058,9 @@ bool8 CTaskSimpleIKPointArm::CreateIKChain(CPed *pPed)
         slotId = 2;
     m_pIKChain = g_ikChainMan.AddIKChain("", slotId, pPed, m_effectorBoneTag, m_effectorVec, m_pivotBoneTag, m_pEntity,
                                          m_offsetBoneTag, m_offsetPos, m_speed, 3);
-    return m_pIKChain != NULL;
+    if (m_pIKChain == NULL)
+        return false;
+    return true;
 }
 
 void CTaskSimpleIKPointArm::UpdatePointArmInfo(char *idString, CEntity *pEntity, int32 offsetBoneTag, RwV3d offsetPos,

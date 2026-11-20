@@ -182,13 +182,15 @@ float CLoadingScreen::GetClockTime(bool bRealTime)
 {
     // the parentheses load bRealTime after the fmul, as the original does. They're the original's: libGTASA's 1063 has
     // the call at 16 and the divide at 25, one character after `\tfloat time = ` and none before the `/`, and 1069's
-    // subtraction at 15 and the load at 17 are `\t\ttime = time - m_PauseTime;` (Android's `-=` puts them 3 apart)
+    // subtraction at 15 and the load at 17 are `\t\treturn time - m_PauseTime;` (Android's `-=` puts them 3 apart).
+    // Two returns: libGTASA's epilogue is on the closing brace (1070:1), the test on 1066 and the subtraction at depth 2
+    // on 1069, which this if/else gives under r15c line for line
     float time = (RsTimer() / 1000.0f);
 
-    if (!bRealTime)
-        time = time - m_PauseTime;
-
-    return time;
+    if (bRealTime)
+        return time;
+    else
+        return time - m_PauseTime;
 }
 
 void CLoadingScreen::Init(bool bLegalScreen, bool dont_reload)

@@ -438,7 +438,9 @@ void CEntryExitManager::GotoPreviousEntryExit()
 
 bool CEntryExitManager::WeAreInInteriorTransition()
 {
-    return ms_exitEnterState != EE_DOING_NOTHING ? true : false;
+    if (ms_exitEnterState != EE_DOING_NOTHING)
+        return true;
+    return false;
 }
 
 void CEntryExitManager::AddEntryExitToStack(CEntryExit *pEE)
