@@ -419,7 +419,7 @@ bool CTaskSimpleFightingControl::MakeAbortable(CPed *pPed, const int iPriority, 
 
 bool CTaskSimpleFightingControl::ProcessPed(CPed *pPed)
 {
-    if (m_pTargetEntity == NULL)
+    if (!m_pTargetEntity)
         return true;
     CTaskSimpleFight *pTaskFight;
     eMeleeCommand nCommand = MCOMMAND_IDLE;
@@ -4776,7 +4776,7 @@ CPed *CTaskComplexSeekCoverUntilTargetDead::GetCoverPed(CPed *pPed) const
 bool CTaskComplexKillPedOnFoot::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
 {
     AbortIK(pPed);
-    if (m_pSubTask == NULL)
+    if (!m_pSubTask)
         return true;
     else
         return m_pSubTask->MakeAbortable(pPed, iPriority, pEvent);

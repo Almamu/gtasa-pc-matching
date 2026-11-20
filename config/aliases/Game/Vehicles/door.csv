@@ -12,7 +12,7 @@ name,label
 ?GetSpeed@CPhysical@@QAE?AVCVector@@V2@@Z,_ZN9CPhysical8GetSpeedE7CVector
 ?Multiply3x3@@YA?AVCVector@@ABV1@ABVCMatrix@@@Z,_Z11Multiply3x3RK7CVectorRK7CMatrix
 ?Multiply3x3@@YA?AVCVector@@ABVCMatrix@@ABV1@@Z,_Z11Multiply3x3RK7CMatrixRK7CVector
-?POP_OPEN_DOOR_ACCEL_LIMIT@@3MA,unk_8d3968
+__local_src_Game_Vehicles_door_?POP_OPEN_DOOR_ACCEL_LIMIT@?5??ProcessImpact@CDoor@@QAE_NPAVCVehicle@@AAVCVector@@11@Z@4MA,unk_8d3968
 ?TheCamera@@3VCCamera@@A,TheCamera
 ?UpdateRW@CMatrix@@QBEXXZ,_ZNK7CMatrix8UpdateRWEv
 ?ms_fTimeStep@CTimer@@2MA,_ZN6CTimer12ms_fTimeStepE

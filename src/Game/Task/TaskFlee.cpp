@@ -565,6 +565,7 @@ CTask *CTaskComplexSmartFleeEntity::CreateNextSubTask(CPed *pPed)
 // two CreateSubTask calls, which cl merges: written once, the shared call sets ecx after the push, not before
 CTask *CTaskComplexSmartFleeEntity::CreateFirstSubTask(CPed *pPed)
 {
+    CTask *pTask; // unused: libGTASA's DWARF declares it here (L855) with no location
     if (m_pFleeEntity == NULL)
         return NULL;
     g_InterestingEvents.Add(CInterestingEvents::EPanickedPed, pPed);

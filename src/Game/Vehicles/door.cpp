@@ -17,7 +17,6 @@ float CBouncingPanel::BOUNCE_SPRING_RETURN_MULT = 0.1f;
 float CBouncingPanel::BOUNCE_VEL_CHANGE_LIMIT = 0.1f;
 float CBouncingPanel::BOUNCE_HANGING_DAMP_MULT = 0.98f;
 float CBouncingPanel::BOUNCE_HANGING_RETURN_MULT = 0.02f;
-float POP_OPEN_DOOR_ACCEL_LIMIT = 0.1f;
 
 // Each is read by one function and they sit together in .rdata, with 0.97 and 0.98 there twice and a mov for some, so
 // they aren't literals: the names are ours, from their addresses
@@ -227,6 +226,8 @@ bool CDoor::ProcessImpact(CVehicle *pVehicle, CVector &vecOldMoveSpeed, CVector 
         break;
     }
 
+    // libGTASA's DWARF lists it before `this`: a function-local static (L254)
+    static float POP_OPEN_DOOR_ACCEL_LIMIT = 0.1f;
     float fLimit = CGeneral::GetRandomNumberInRange(0.75f, 1.5f) * POP_OPEN_DOOR_ACCEL_LIMIT;
 
     bool bPosOpenRotation = !(m_fOpenAngle < m_fClosedAngle);

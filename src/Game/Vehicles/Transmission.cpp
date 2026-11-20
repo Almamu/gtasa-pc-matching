@@ -12,8 +12,6 @@ float TRANSMISSION_AI_CHEAT_MULT = 1.2f;
 float TRANSMISSION_NITROS_MULT = 2.0f;
 float TRANSMISSION_AI_CHEAT_INERTIA_MULT = 0.75f;
 float TRANSMISSION_NITROS_INERTIA_MULT = 0.5f;
-float FIRST_GEAR_EXTRA_VEL = 0.5f;
-float MAX_SPEED_LIMIT_RANGE = 0.05f;
 
 // In the file's read-only data, so they aren't folded into the expressions that use them
 extern "C" const float CHANGE_DOWN_RATIO;
@@ -32,6 +30,8 @@ void cTransmission::InitGearRatios()
 
     float fGearFraction = 1.0f / m_nNumberOfGears;
 
+    // libGTASA's DWARF lists it before `this`: a function-local static (L60)
+    static float FIRST_GEAR_EXTRA_VEL = 0.5f;
     float fVelocityLostToFirstGear = FIRST_GEAR_EXTRA_VEL * m_fMaxVelocity * fGearFraction;
     float fMaxVelocityForGears = m_fMaxVelocity - fVelocityLostToFirstGear;
 
@@ -218,6 +218,8 @@ float cTransmission::CalculateDriveAcceleration(const float &fThrottleSetting, u
         }
     }
 
+    // libGTASA's DWARF lists it before `this`: a function-local static (L322)
+    static float MAX_SPEED_LIMIT_RANGE = 0.05f;
     if (m_GearRatio[nCurrentGear].fMaxVelocity < 0.0f && fVelocity < fCheat * m_GearRatio[nCurrentGear].fMaxVelocity)
         fAcceleration *=
             1.0f - MIN(1.0f, (fCheat * m_GearRatio[nCurrentGear].fMaxVelocity - fVelocity) / MAX_SPEED_LIMIT_RANGE);

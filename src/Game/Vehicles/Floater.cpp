@@ -418,7 +418,6 @@ float fBoatVolumeDistributionSpeed[3][3] = {
 };
 
 float BOAT_BUOYANCY_DAMPING = 3.5f;
-static float MellowNormal = 2.0f;
 
 bool cBuoyancy::ProcessBuoyancyBoat(CVehicle *pVehicle, float fBouyConst, CVector *pCentreOfBuoyancy,
                                     CVector *pBuoyancyForce, bool bCollidingWithMap)
@@ -452,6 +451,8 @@ bool cBuoyancy::ProcessBuoyancyBoat(CVehicle *pVehicle, float fBouyConst, CVecto
 
                 FindWaterLevelNorm(ShipPos, &vecWaterLoc, &WaterLevelStatus, &vecWaterNorm);
 
+                // libGTASA's DWARF lists it before `this`: a function-local static (L665, used on 666)
+                static float MellowNormal = 2.0f;
                 vecWaterNorm = (vecWaterNorm + MellowNormal * CVector(0.0f, 0.0f, 1.0f)) / (MellowNormal + 1.0f);
 
                 switch (pVehicle->GetModelIndex())
@@ -507,9 +508,6 @@ bool cBuoyancy::ProcessBuoyancyBoat(CVehicle *pVehicle, float fBouyConst, CVecto
     return false;
 }
 
-// Android's velCap is a local; PC's is a global after MellowNormal (8d3388)
-static float velCap = 0.1f;
-
 // The water splash and wake particle systems, as PC's g_fx keeps them in globals (labels from the asm)
 extern FxSystem_c *pWatersplashFx;
 extern FxSystem_c *pWakeFx;
@@ -522,6 +520,8 @@ void cBuoyancy::AddSplashParticles(CPhysical *pPhysical, CVector pos1, CVector p
     CVector velocity = pPhysical->m_vecMoveSpeed;
     float velMag = velocity.Magnitude();
 
+    // libGTASA's DWARF lists it before `this`: a function-local static (L882), in .data after MellowNormal (8d3388)
+    static float velCap = 0.1f;
     if (velMag > velCap)
     {
         velocity = velocity / velMag * velCap;

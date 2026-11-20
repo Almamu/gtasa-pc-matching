@@ -19,9 +19,6 @@
 // Android calls it where the source has it, and it leaves nothing behind
 #define TestMatrix(m)
 
-// unconfirmed: Android has it as a local constant; here it's read from memory
-static bool testClampStuff = true;
-
 IKChain_c::IKChain_c()
 {
 }
@@ -181,6 +178,8 @@ void IKChain_c::MoveBonesToTarget()
 
             RtQuatRotate(&pCurrNode->m_keyFrameQuat, &relativeAxis, angle, rwCOMBINEPOSTCONCAT);
 
+            // libGTASA's DWARF lists it before `this`: a function-local static (L311, its use 312-313 in this block)
+            static bool testClampStuff = true;
             if (testClampStuff)
                 pCurrNode->Limit(m_blend);
 

@@ -1488,8 +1488,6 @@ bool CTaskSimplePlayerOnFoot::ProcessPed(CPed *pPed)
 // .rdata, by this file's vtables: Android's are TweakFloats
 static const float SWIM_AI_TARGET_RANGE = 1.0f;
 static const float SWIM_PLAYER_TARGET_RANGE = 0.5f;
-// Android's is a local of ProcessControlAI
-static float SWIM_AI_PED_MOVESPEED_MULT = 0.5f;
 
 void CTaskSimpleSwim::ProcessControlAI(CPed *pPed)
 {
@@ -1544,6 +1542,8 @@ void CTaskSimpleSwim::ProcessControlAI(CPed *pPed)
 
     m_fRollTorso = 0.0f;
     m_fPitchTorso = 0.0f;
+    // libGTASA's DWARF lists it before `this`: a function-local static (L2321)
+    static float SWIM_AI_PED_MOVESPEED_MULT = 0.5f;
     if (!bFollowingPlayer && !pPed->IsPlayer() && m_fControlSpeed < 0.0f)
         pPed->m_extractedVelocity *= SWIM_AI_PED_MOVESPEED_MULT;
 }

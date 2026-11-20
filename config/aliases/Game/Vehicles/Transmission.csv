@@ -1,7 +1,7 @@
 name,label
 ??_C@_0DD@NEGHBALO@?$CFd?0?5max?5v?5?$DN?5?$CF3?42f?0?5up?5at?5?$DN?5?$CF3?42f@,aDMaxV3_2fUpAt3_
-?FIRST_GEAR_EXTRA_VEL@@3MA,unk_8d3490
-?MAX_SPEED_LIMIT_RANGE@@3MA,unk_8d3494
+__local_src_Game_Vehicles_Transmission_?FIRST_GEAR_EXTRA_VEL@?1??InitGearRatios@cTransmission@@QAEXXZ@4MA,unk_8d3490
+__local_src_Game_Vehicles_Transmission_?MAX_SPEED_LIMIT_RANGE@?DN@??CalculateDriveAcceleration@cTransmission@@QAEMABMAAEAAM0PAM3EE@Z@4MA,unk_8d3494
 ?TRANSMISSION_AI_CHEAT_INERTIA_MULT@@3MA,unk_8d3488
 ?TRANSMISSION_AI_CHEAT_MULT@@3MA,unk_8d3480
 ?TRANSMISSION_FREE_ACCELERATION@@3MA,unk_8d3478

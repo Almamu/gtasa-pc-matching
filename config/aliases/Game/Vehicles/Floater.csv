@@ -33,8 +33,8 @@ __local_src_Game_Vehicles_Floater__HEADER_CONST_3_6,unk_87164c
 __local_src_Game_Vehicles_Floater__HEADER_CONST_50,unk_871650
 __local_src_Game_Vehicles_Floater__MAX_HORIZ_MOUSE_ACCEL,unk_871648
 __local_src_Game_Vehicles_Floater__MIN_HORIZONTAL_ACCEL,unk_c1c878
-__local_src_Game_Vehicles_Floater__MellowNormal,unk_8d3384
-__local_src_Game_Vehicles_Floater__velCap,unk_8d3388
+__local_src_Game_Vehicles_Floater_?MellowNormal@?8??ProcessBuoyancyBoat@cBuoyancy@@QAE_NPAVCVehicle@@MPAVCVector@@1_N@Z@4MA,unk_8d3384
+__local_src_Game_Vehicles_Floater_?velCap@?1??AddSplashParticles@cBuoyancy@@AAEXPAVCPhysical@@VCVector@@11E@Z@4MA,unk_8d3388
 __real@00000000,fZero
 __real@38000100,unk_858c7c
 __real@3d4ccccd,g_blendDistInv_

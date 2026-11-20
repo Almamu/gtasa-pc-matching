@@ -3898,7 +3898,7 @@ CTask *CTaskComplexGotoDoorAndOpen::CreateFirstSubTask(CPed *pPed)
 CTask *CTaskComplexGotoDoorAndOpen::CreateNextSubTask(CPed *pPed)
 {
     CTask *pTask = NULL;
-    if (CTaskTypes::TASK_SIMPLE_GO_TO_POINT == m_pSubTask->GetTaskType())
+    if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_GO_TO_POINT)
     {
         if (m_bOpenedDoor)
         {

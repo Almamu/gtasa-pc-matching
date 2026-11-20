@@ -97,11 +97,11 @@ address,source,symbol,size,fill
 8cccb0,src/Game/Core/Camera.cpp,?gTimeToApplyMotion@?8??ProcessDWBustedCam1@CCam@@QAE_NPAVCPed@@_N@Z@4MA,4,00
 8cccb4,src/Game/Core/Camera.cpp,?TimeS@?N@??Process_Cam_TwoPlayer_Separate_Cars@CCam@@QAEXXZ@4MA,4,00
 8cccb8,src/Game/Core/Camera.cpp,?TOPDOWNANGLE@?BO@??Process_Cam_TwoPlayer_Separate_Cars_TopDown@CCam@@QAEXXZ@4MA,4,00
-8cccbc,src/Game/Core/Camera.cpp,?fTestSyphonPedDuration@?EG@??StartTransition@CCamera@@QAEXF@Z@4IA,4,00
-8cccc0,src/Game/Core/Camera.cpp,?fTestSyphonPedCatchUp@?EG@??StartTransition@CCamera@@QAEXF@Z@4MA,4,00
-8cccc4,src/Game/Core/Camera.cpp,?fTestFixedSyphonPedDuration@?DG@??StartTransition@CCamera@@QAEXF@Z@4IA,4,00
-8cccc8,src/Game/Core/Camera.cpp,?fTestFixedSyphonPedCatchUp@?DG@??StartTransition@CCamera@@QAEXF@Z@4MA,4,00
-8ccccc,src/Game/Core/Camera.cpp,?fTestFixedSyphonPedMoving@?DG@??StartTransition@CCamera@@QAEXF@Z@4MA,4,00
+8cccbc,src/Game/Core/Camera.cpp,?fTestSyphonPedDuration@?EJ@??StartTransition@CCamera@@QAEXF@Z@4IA,4,00
+8cccc0,src/Game/Core/Camera.cpp,?fTestSyphonPedCatchUp@?EJ@??StartTransition@CCamera@@QAEXF@Z@4MA,4,00
+8cccc4,src/Game/Core/Camera.cpp,?fTestFixedSyphonPedDuration@?DJ@??StartTransition@CCamera@@QAEXF@Z@4IA,4,00
+8cccc8,src/Game/Core/Camera.cpp,?fTestFixedSyphonPedCatchUp@?DJ@??StartTransition@CCamera@@QAEXF@Z@4MA,4,00
+8ccccc,src/Game/Core/Camera.cpp,?fTestFixedSyphonPedMoving@?DJ@??StartTransition@CCamera@@QAEXF@Z@4MA,4,00
 8cccd0,src/Game/Core/Camera.cpp,?neverMoreThanThisClip@?DP@??ImproveNearClip@CCamera@@QAEXPAVCVehicle@@PAVCPed@@PAVCVector@@2@Z@4MA,4,00
 8cccd4,src/Game/Core/Camera.cpp,?nearestMinClipDist@?DK@??ImproveNearClip@CCamera@@QAEXPAVCVehicle@@PAVCPed@@PAVCVector@@2@Z@4MA,4,00
 8cccd8,src/Game/Core/Camera.cpp,?gAfroScaler@?DK@??ImproveNearClip@CCamera@@QAEXPAVCVehicle@@PAVCPed@@PAVCVector@@2@Z@4MA,4,00
@@ -279,7 +279,7 @@ b7002c,src/Game/Core/Camera.cpp,?fGroundHeightTop@?1??CalculateGroundHeight@CCam
 b70030,src/Game/Core/Camera.cpp,?fGroundHeight@?1??CalculateGroundHeight@CCamera@@QAEMI@Z@4MA,4,00
 b70034,src/Game/Core/Camera.cpp,?fLastPosnCalcuation@?1??CalculateGroundHeight@CCamera@@QAEMI@Z@4VCVector@@A,12,00
 b70040,src/Game/Core/Camera.cpp,?$S24@?1??CalculateGroundHeight@CCamera@@QAEMI@Z@4IA,4,00
-b70044,src/Game/Core/Camera.cpp,?fTestSyphonPedMoving@?EG@??StartTransition@CCamera@@QAEXF@Z@4MA,4,00
+b70044,src/Game/Core/Camera.cpp,?fTestSyphonPedMoving@?EJ@??StartTransition@CCamera@@QAEXF@Z@4MA,4,00
 b70048,src/Game/Core/Camera.cpp,?gInitShakeCams@?1??ProcessShake@CCamera@@QAEXM@Z@4_NA,4,00
 b7004c,src/Game/Core/Camera.cpp,?DontLookThroughWorldFixer@?1??Process_1stPerson@CCam@@QAEXABVCVector@@MMM@Z@4MA,4,00
 b70050,src/Game/Core/Camera.cpp,?cameraRot@?9??ProcessPedsDeadBaby@CCam@@QAEXXZ@4MA,4,00

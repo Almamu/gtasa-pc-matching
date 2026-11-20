@@ -6116,6 +6116,7 @@ void CCamera::StartTransition(Int16 Mode)
     case CCam::MODE_FOLLOWPED:
     {
         float CamOffsetForHack = 55.0f * PI / 180.0f;
+        float CamOffsetHackNormalDoorBlocked = 95.0f * PI / 180.0f; // unused: libGTASA's DWARF (14623, const 95 degrees)
 
         if (m_bJustCameOutOfGarage)
         {
@@ -6130,20 +6131,25 @@ void CCamera::StartTransition(Int16 Mode)
         {
             m_bUseTransitionBeta = true;
             bool MatrixWouldCauseCrash = false;
-            bool infront = false;
-            float TargetOrientation = 0.0f;
-            float TempBeta = 0.0f;
-            TempBeta = CGeneral::GetATanOfXY(Cams[ActiveCam].Front.x, Cams[ActiveCam].Front.y);
-            TargetOrientation = TempBeta;
-            float CamDiff = TempBeta - TargetOrientation;
-            while (CamDiff > PI)
-                CamDiff -= TWOPI;
-            while (CamDiff < -PI)
-                CamDiff += TWOPI;
-            if (CMaths::Abs(CamDiff) > HALFPI)
-                Cams[ActiveCam].m_fTransitionBeta = TempBeta + CamOffsetForHack;
-            else
-                Cams[ActiveCam].m_fTransitionBeta = TempBeta + (PI + CamOffsetForHack);
+            // libGTASA's DWARF has infront..CamDiff (14650-14657) in a block nested below MatrixWouldCauseCrash (14640);
+            // the block's header has no row: Android's text has this test
+            if (!MatrixWouldCauseCrash)
+            {
+                bool infront = false;
+                float TargetOrientation = 0.0f;
+                float TempBeta = 0.0f;
+                TempBeta = CGeneral::GetATanOfXY(Cams[ActiveCam].Front.x, Cams[ActiveCam].Front.y);
+                TargetOrientation = TempBeta;
+                float CamDiff = TempBeta - TargetOrientation;
+                while (CamDiff > PI)
+                    CamDiff -= TWOPI;
+                while (CamDiff < -PI)
+                    CamDiff += TWOPI;
+                if (CMaths::Abs(CamDiff) > HALFPI)
+                    Cams[ActiveCam].m_fTransitionBeta = TempBeta + CamOffsetForHack;
+                else
+                    Cams[ActiveCam].m_fTransitionBeta = TempBeta + (PI + CamOffsetForHack);
+            }
         }
         break;
     }
