@@ -218,6 +218,11 @@ public:
     void Terminate();
     void Service();
     Int16 GetVehicleTypeForAudio();
+    // libGTASA's DWARF declares these (AEVehicleAudioEntity.h:194, 195, 198); no libGTASA unit defines them:
+    // a payment (#3499)
+    UInt8 GetAudioGear();
+    Int16 GetPlayerEngineBank();
+    Int16 GetACPlayPositionWhenStopped();
     UInt32 GetTimeACStopped() { return m_TimeACStopped; }
     Int16 GetACPlayPercentWhenStopped() { return m_ACPlayPercentWhenStopped; }
     void PlayerAboutToExitVehicleAsDriver();

@@ -979,7 +979,8 @@ public:
     int GetMotionBlur();
     bool GetIsSurfaceTypeSteepHill(int);
     float FindCamOrientation();
-    const CMatrix &GetOldMatrix() const;
+    // in the class, where libGTASA's DWARF declares it (Camera.h:782); fxEmitter.cpp emits PC's copy (4a13a0)
+    const CMatrix &GetOldMatrix() const { return m_cameraMatrixOld; }
     const CVector *GetFrustumNormals() const;
     bool GetBetaAngleAmendmentForClearView(const CVector &, float, float, const float, float *, float, bool, bool, bool,
                                            bool, bool);

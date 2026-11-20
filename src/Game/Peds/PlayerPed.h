@@ -46,8 +46,13 @@ public:
     void DoStuffToGoOnFire();
     void AnnoyPlayerPed(bool bUsingVees);
     void ClearAdrenaline();
+    // libGTASA's DWARF declares this (PlayerPed.h:141); no libGTASA unit defines it: a payment (#3499)
+    void SetNearbyPedsToInteractWithPlayer();
     // the body is from its inlined copy (CTaskComplexWaitForBus::CreateNextSubTask)
     void CollectBusFare() { m_pPlayerData->m_busFaresCollected += 5; }
+    // libGTASA's DWARF declares these (PlayerPed.h:144-145); no libGTASA unit defines them: a payment (#3499)
+    UInt32 GetCollectedBusFare();
+    void ResetCollectedBusFare();
     void DisbandPlayerGroup();
     void ProcessGroupBehaviour(CPad *pPad);
     void MakeThisPedJoinOurGroup(CPed *pCandidate);
@@ -58,6 +63,8 @@ public:
     float GetButtonSprintResults(eSprintType nSprintType);
     void ResetPlayerBreath();
     void HandlePlayerBreath(bool bUnderwater, float fRate);
+    // libGTASA's DWARF declares this (PlayerPed.h:88); no libGTASA unit defines it: a payment (#3499)
+    void PlayerControlRocketLauncher(CPad *);
     void SetRealMoveAnim();
     void SetPlayerMoveBlendRatio(CVector *pvecTarget);
     void MakeGroupRespondToPlayerTakingDamage(const CEventDamage &eventDamage);
@@ -96,4 +103,6 @@ public:
     void SetWantedLevelNoDrop(Int32 NewLevel);
     void PickWeaponAllowedFor2Player();
     Int32 GetWantedLevel() { return GetPlayerWanted()->GetWantedLevel(); }
+    // libGTASA's DWARF declares this (PlayerPed.h:127); no libGTASA unit defines it: a payment (#3499)
+    void DebugMarkVisiblePeds();
 };

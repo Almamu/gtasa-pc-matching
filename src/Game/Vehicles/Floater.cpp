@@ -509,13 +509,6 @@ bool cBuoyancy::ProcessBuoyancyBoat(CVehicle *pVehicle, float fBouyConst, CVecto
     return false;
 }
 
-// Android's Vector.h has it; defined here as Physical.cpp does
-// FAKEMATCH (#3051): libGTASA has this body in Vector.h (line 117); Physical.cpp's copy says why it isn't there
-inline CVector operator*(const CVector &v1, const CVector &v2)
-{
-    return CVector(v1.x * v2.x, v1.y * v2.y, v1.z * v2.z);
-}
-
 // Android's velCap is a local; PC's is a global after MellowNormal (8d3388)
 static float velCap = 0.1f;
 

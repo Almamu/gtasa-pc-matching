@@ -428,6 +428,8 @@ public:
     void SetRopeHeightForHeli(float RopeHeight);
     int GetPlaneNumGuns();
     static void SetComponentAtomicAlpha(RpAtomic *pAtomic, int32 nAlpha);
+    // libGTASA's DWARF declares this (Vehicle.h:671); no libGTASA unit defines it: a payment (#3499)
+    static void HeliDustGenerate(CEntity *, float, float, int32);
     void ChangeLawEnforcerState(Bool8 NewState);
     Bool8 CanBeDeleted() const;
     bool8 CarHasRoof() const;

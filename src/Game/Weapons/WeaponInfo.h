@@ -240,6 +240,8 @@ public:
     // TaskJumpFall.cpp): that form tests the dword and doesn't match there, so those sites are FAKEMATCH (#2625)
     bool IsWeaponFlagSet(uint32 flag) { return (m_nFlags & flag) ? true : false; }
     AnimationId GetReloadAnim() { return IsWeaponFlagSet(WEAPONINFO_RELOAD) ? ANIM_WEAPON_RELOAD : ANIM_STD_WALK; }
+    // libGTASA's DWARF declares this (WeaponInfo.h:348); no libGTASA unit defines it: a payment (#3499)
+    AnimationId GetCrouchFireAnim();
     AnimationId GetCrouchReloadAnim()
     {
         return IsWeaponFlagSet(WEAPONINFO_CROUCHFIRE) && IsWeaponFlagSet(WEAPONINFO_RELOAD) ? ANIM_WEAPON_RELOAD_CROUCH
@@ -248,16 +250,25 @@ public:
     // libGTASA declares it (WeaponInfo.h:351) and defines it nowhere, and Android declares it with no body: script9.cpp,
     // its only user, defines it (copy 492c80)
     bool IsThrowWeapon();
+    // libGTASA's DWARF declares this (WeaponInfo.h:352); no libGTASA unit defines it: a payment (#3499)
+    static bool IsWeaponAGift(eWeaponType);
     AssocGroupId GetAnimGroup() { return m_animGroup; }
     CVector GetWeaponFireOffset() { return m_vecFireOffset; }
     float GetAnimLoopStart(bool bSet2) { return bSet2 ? m_anim2LoopStart : m_animLoopStart; }
     float GetAnimLoopEnd(bool bSet2) { return bSet2 ? m_anim2LoopEnd : m_animLoopEnd; }
     float GetAnimFireTime(bool bSet2) { return bSet2 ? m_anim2FireTime : m_animFireTime; }
+    // libGTASA's DWARF declares these (WeaponInfo.h:334-335); no libGTASA unit defines them: a payment (#3499)
+    float GetAnim2LoopStart();
+    float GetAnim2LoopEnd();
     float GetAnim2FireTime();
+    // libGTASA's DWARF declares this (WeaponInfo.h:338); no libGTASA unit defines it: a payment (#3499)
+    float GetAnimBreakoutTime();
     float GetWeaponSpeed() { return m_fSpeed; }
     float GetWeaponRadius() { return m_fRadius; }
     float GetWeaponLifeSpan() { return m_fLifeSpan; }
     float GetWeaponSpread() { return m_fSpread; }
     AssocGroupId GetStealthAnimGroup() { return m_animGroup; }
     int8 GetMeleeCombo() { return m_defaultCombo; }
+    // libGTASA's DWARF declares this (WeaponInfo.h:370); no libGTASA unit defines it: a payment (#3499)
+    int8 GetNumMeleeCombos();
 };
