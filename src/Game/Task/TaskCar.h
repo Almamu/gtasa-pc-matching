@@ -426,9 +426,10 @@ public:
                                             m_fTargetRadius, m_iDrivingStyle);
     }
     virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_CAR_DRIVE_TO_POINT; }  // vtable 4
-    void SetTarget(const CVector &vNewTarget) { m_vTarget = vNewTarget; }
-    // libGTASA's DWARF declares this (TaskCar.h:1708); no libGTASA unit defines it: a payment (#3499)
+    // libGTASA's DWARF declares this (TaskCar.h:1708, before SetTarget's 1710); no libGTASA unit defines it: a payment
+    // (#3499)
     bool HasAchievedTarget() const;
+    void SetTarget(const CVector &vNewTarget) { m_vTarget = vNewTarget; }
 private:
     virtual void SetUpCar() const;  // vtable 11
     virtual CTask *CreateSubTaskCannotGetInCar(CPed *pPed) const;  // vtable 12

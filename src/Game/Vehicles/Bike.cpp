@@ -2334,9 +2334,7 @@ static float fBikeSteerSquared; // real name unknown: named from its use in CBik
 void CBike::ProcessControlInputs(uint8 CtrlNum)
 {
     float Forwardness;
-    Forwardness = DotProduct(m_vecMoveSpeed, GetMatrix().GetForward());
-
-    float fSpeed;
+    float fSpeed = DotProduct(m_vecMoveSpeed, GetMatrix().GetForward());
 
     if (CPad::GetPad(CtrlNum)->GetExitVehicle())
         SetIsHandbrakeOn(true);
@@ -2387,9 +2385,9 @@ void CBike::ProcessControlInputs(uint8 CtrlNum)
     fSteer = CMaths::Min(CMaths::Max(fSteer, -1.0f), 1.0f);
     RideAnimData.m_fLeanFwd = CMaths::Min(CMaths::Max(RideAnimData.m_fLeanFwd, -1.0f), 1.0f);
 
-    fSpeed = (CPad::GetPad(CtrlNum)->GetAccelerate() - CPad::GetPad(CtrlNum)->GetBrake()) / 255.0f;
+    Forwardness = (CPad::GetPad(CtrlNum)->GetAccelerate() - CPad::GetPad(CtrlNum)->GetBrake()) / 255.0f;
 
-    if (ABS(Forwardness) < 0.01f)
+    if (ABS(fSpeed) < 0.01f)
     {
         if (CPad::GetPad(CtrlNum)->GetAccelerate() > 150.0f && CPad::GetPad(CtrlNum)->GetBrake() > 150.0f &&
             GetVehicleType() != VEHICLE_TYPE_BMX)
@@ -2400,33 +2398,33 @@ void CBike::ProcessControlInputs(uint8 CtrlNum)
         }
         else
         {
-            SetGasPedal(fSpeed);
+            SetGasPedal(Forwardness);
             SetBrakePedal(0.0f);
         }
     }
-    else if (Forwardness >= 0.0f)
+    else if (fSpeed >= 0.0f)
     {
-        if (fSpeed >= 0.0f)
+        if (Forwardness >= 0.0f)
         {
-            SetGasPedal(fSpeed);
+            SetGasPedal(Forwardness);
             SetBrakePedal(0.0f);
         }
         else
         {
             SetGasPedal(0.0f);
-            SetBrakePedal(-fSpeed);
+            SetBrakePedal(-Forwardness);
         }
     }
     else
     {
-        if (fSpeed >= 0.0f)
+        if (Forwardness >= 0.0f)
         {
             SetGasPedal(0.0f);
-            SetBrakePedal(fSpeed);
+            SetBrakePedal(Forwardness);
         }
         else
         {
-            SetGasPedal(fSpeed);
+            SetGasPedal(Forwardness);
             SetBrakePedal(0.0f);
         }
     }

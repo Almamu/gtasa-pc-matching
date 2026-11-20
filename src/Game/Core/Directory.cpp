@@ -64,10 +64,12 @@ void CDirectory::ReadDirFile(const char *pFilename)
 bool CDirectory::WriteDirFile(const char *pFilename)
 {
     int32 fid;
+    int32 size;
+
     fid = CFileMgr::OpenFileForWriting(pFilename);
-    int32 n = CFileMgr::Write(fid, (char *)m_pDirInfo, m_number * sizeof(DirectoryInfo));
+    size = CFileMgr::Write(fid, (char *)m_pDirInfo, m_number * sizeof(DirectoryInfo));
     CFileMgr::CloseFile(fid);
-    if (n == m_number * sizeof(DirectoryInfo))
+    if (size == m_number * sizeof(DirectoryInfo))
         return true;
     return false;
 }

@@ -1158,10 +1158,9 @@ void CCurves::CalcCurvePoint(const CVector &startCoors, const CVector &endCoors,
 
 float CCurves::CalcCorrectedDist(float Current, float Total, float SpeedVariation, float *pInterPol)
 {
-    float AverageSpeed;
-    float CorrectedDist;
+    float AverageSpeed = (1.0f - 2.0f * SpeedVariation + 1.0f) / 2.0f;
 
-    AverageSpeed = (1.0f - 2.0f * SpeedVariation + 1.0f) / 2.0f;
+    float CorrectedDist = AverageSpeed * Current;
 
     if (Total < 0.00001f)
     {
@@ -1173,7 +1172,6 @@ float CCurves::CalcCorrectedDist(float Current, float Total, float SpeedVariatio
     // multiplies Total by 1/2pi before SpeedVariation: cl moves a constant factor of an ungrouped product chain to
     // the end, so Total / TWOPI was grouped in the source (#1594)
     *pInterPol = 0.5f - 0.5f * CMaths::Cos(Current / Total * PI);
-    CorrectedDist = AverageSpeed * Current;
     CorrectedDist += (Total / TWOPI) * SpeedVariation * CMaths::Sin(Current * TWOPI / Total);
 
     return CorrectedDist;

@@ -1212,14 +1212,22 @@ Bool8 CVehicle::CanBeDeleted() const
 float CVehicle::ProcessWheelRotation(tWheelState WheelState, const CVector &vecForward, const CVector &WheelSpeed,
                                      float fRadius)
 {
+    float WheelPitchIncrement;
+
     switch (WheelState)
     {
     case WS_SPINNING:
-        return -1.1f;
+        WheelPitchIncrement = -1.1f;
+        break;
     case WS_LOCKED:
-        return 0.0f;
+        WheelPitchIncrement = 0.0f;
+        break;
+    default:
+        WheelPitchIncrement = -DotProduct(WheelSpeed, vecForward) / fRadius;
+        break;
     }
-    return -DotProduct(WheelSpeed, vecForward) / fRadius;
+
+    return WheelPitchIncrement;
 }
 
 // The file's .data (8d3498-8d3670) is in Android's line order (libGTASA's DWARF): CVehicle's tweak values, the wheels'
