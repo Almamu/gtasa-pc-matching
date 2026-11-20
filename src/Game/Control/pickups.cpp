@@ -94,8 +94,10 @@ static WeaponPickupDisplay aWeaponDisplay[54] = {
 
 void CPickups::Init()
 {
+    Int32 C;
+
     NumMessages = 0;
-    for (Int32 C = 0; C < NUMPICKUPS; C++)
+    for (C = 0; C < NUMPICKUPS; C++)
     {
         aPickUps[C].Type = PICKUP_NONE;
         aPickUps[C].ReferenceIndex = 1;
@@ -155,7 +157,9 @@ void CPickups::UpdateMoneyPerDay(Int32 PickUpNum, UInt16 NewVal)
 
 void CPickups::DetonateMinesHitByGunShot(CVector *pStart, CVector *pEnd)
 {
-    for (Int32 Index = 0; Index < NUMPICKUPS; Index++)
+    Int32 Index;
+
+    for (Index = 0; Index < NUMPICKUPS; Index++)
     {
         if (aPickUps[Index].Type == PICKUP_NAUTICAL_MINE_ARMED)
             aPickUps[Index].ProcessGunShot(pStart, pEnd);
@@ -176,7 +180,9 @@ void CPickup::GetRidOfObjects()
 // where cl's is four, so it's recorded as equivalent
 CPickup *CPickups::FindPickUpForThisObject(CObject *pObj)
 {
-    for (Int32 C = 0; C < NUMPICKUPS; C++)
+    Int32 C;
+
+    for (C = 0; C < NUMPICKUPS; C++)
     {
         if (aPickUps[C].Type != PICKUP_NONE && aPickUps[C].pObject == pObj)
             return &aPickUps[C];
@@ -186,7 +192,9 @@ CPickup *CPickups::FindPickUpForThisObject(CObject *pObj)
 
 void CPickups::RemoveUnnecessaryPickups(const CVector &Centre, float Radius)
 {
-    for (Int32 Pickup = 0; Pickup < NUMPICKUPS; Pickup++)
+    Int32 Pickup;
+
+    for (Pickup = 0; Pickup < NUMPICKUPS; Pickup++)
     {
         if (aPickUps[Pickup].Type == PICKUP_ONCE_TIMEOUT || aPickUps[Pickup].Type == PICKUP_MONEY)
         {
@@ -198,7 +206,9 @@ void CPickups::RemoveUnnecessaryPickups(const CVector &Centre, float Radius)
 
 bool CPickups::TestForPickupsInBubble(CVector TestCoors, float Radius)
 {
-    for (Int32 Pickup = 0; Pickup < NUMPICKUPS; Pickup++)
+    Int32 Pickup;
+
+    for (Pickup = 0; Pickup < NUMPICKUPS; Pickup++)
     {
         if ((aPickUps[Pickup].GetCoors() - TestCoors).Magnitude() < Radius)
             return true;
@@ -208,7 +218,9 @@ bool CPickups::TestForPickupsInBubble(CVector TestCoors, float Radius)
 
 void CPickups::PassTime(UInt32 MilliSeconds)
 {
-    for (Int32 PickUp = 0; PickUp < NUMPICKUPS; PickUp++)
+    Int32 PickUp;
+
+    for (PickUp = 0; PickUp < NUMPICKUPS; PickUp++)
     {
         if (aPickUps[PickUp].Type != PICKUP_NONE && aPickUps[PickUp].Type != PICKUP_ASSET_REVENUE)
         {
@@ -1810,7 +1822,9 @@ bool CPickups::TryToMerge_WeaponType(CVector Coors, eWeaponType WeaponType, UInt
 {
     Int32 MI = ModelForWeapon(WeaponType);
 
-    for (Int32 C = 0; C < NUMPICKUPS; C++)
+    Int32 C;
+
+    for (C = 0; C < NUMPICKUPS; C++)
     {
         if (aPickUps[C].Type == Type && aPickUps[C].MI == MI)
         {

@@ -2805,7 +2805,7 @@ void CPathFind::CompleteNewInterior(CNodeAddress *pNearestExteriorNode)
     NumCarPathLinks[NewInteriorSlot + NUM_PATH_MAP_AREAS] = 0;
     NumAdjNodesOnList[NewInteriorSlot + NUM_PATH_MAP_AREAS] = TotalAdjacentNodes;
 
-    for (C = 0; C < NumLinksToExteriorNodes; C++)
+    for (Int32 C = 0; C < NumLinksToExteriorNodes; C++)
     {
         CNodeAddress Temp;
         Temp.Set(NewInteriorSlot + NUM_PATH_MAP_AREAS, aInteriorNodeLinkedToExterior[C]);

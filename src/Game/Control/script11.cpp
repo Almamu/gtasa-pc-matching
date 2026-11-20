@@ -360,7 +360,9 @@ int32 CStreamedScripts::RegisterScript(const char *pName)
 
 int32 CStreamedScripts::FindStreamedScriptQuiet(const char *pName)
 {
-    for (int32 i = 0; i < NumberOfStreamedScripts; i++)
+    int32 i;
+
+    for (i = 0; i < NumberOfStreamedScripts; i++)
     {
         if (!strcasecmp(ScriptStructures[i].Filename, pName))
         {

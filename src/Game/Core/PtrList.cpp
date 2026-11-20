@@ -52,15 +52,19 @@ void CPtrListDoubleLink::Flush()
 
 Int32 CPtrList::CountElements()
 {
-    Int32 count = 0;
-    for (CPtrNode *pNode = GetHeadPtr(); pNode; pNode = pNode->GetNextPtr())
-        count++;
-    return count;
+    Int32 Result = 0;
+    CPtrNode *pNode;
+
+    for (pNode = GetHeadPtr(); pNode; pNode = pNode->GetNextPtr())
+        Result++;
+    return Result;
 }
 
 bool CPtrList::IsMemberOfList(void *pMember)
 {
-    for (CPtrNode *pNode = GetHeadPtr(); pNode; pNode = pNode->GetNextPtr())
+    CPtrNode *pNode;
+
+    for (pNode = GetHeadPtr(); pNode; pNode = pNode->GetNextPtr())
     {
         if (pMember == pNode->GetPtr())
             return true;

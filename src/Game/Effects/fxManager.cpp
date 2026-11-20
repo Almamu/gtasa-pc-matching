@@ -104,7 +104,9 @@ void FxManager_c::Update(RwCamera *camPtr, float deltaTime)
 {
     CalcFrustumInfo(camPtr);
 
-    for (FxSystemBP_c *fxSysBPPtr = (FxSystemBP_c *)m_fxSystemBPList.GetHead(); fxSysBPPtr;
+    FxSystemBP_c *fxSysBPPtr;
+
+    for (fxSysBPPtr = (FxSystemBP_c *)m_fxSystemBPList.GetHead(); fxSysBPPtr;
          fxSysBPPtr = (FxSystemBP_c *)m_fxSystemBPList.GetNext(fxSysBPPtr))
         fxSysBPPtr->Update(deltaTime);
 
@@ -134,7 +136,9 @@ void FxManager_c::Render(RwCamera *camPtr, bool8 doHeatHaze)
 
     RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void *)0);
 
-    for (FxSystemBP_c *fxSysBPPtr = (FxSystemBP_c *)m_fxSystemBPList.GetHead(); fxSysBPPtr;
+    FxSystemBP_c *fxSysBPPtr;
+
+    for (fxSysBPPtr = (FxSystemBP_c *)m_fxSystemBPList.GetHead(); fxSysBPPtr;
          fxSysBPPtr = (FxSystemBP_c *)m_fxSystemBPList.GetNext(fxSysBPPtr))
         fxSysBPPtr->Render(camPtr, brightness, doHeatHaze);
 

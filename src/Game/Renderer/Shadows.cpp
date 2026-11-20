@@ -79,27 +79,26 @@ void CShadows::Init()
 
     CTxdStore::PopCurrentTxd();
 
-    Int32 C;
     RwImVertexIndex *pIndex = ShadowIndexList;
-    for (C = 0; C < 8; C++)
+    for (Int32 C = 0; C < 8; C++)
     {
         *pIndex++ = 0;
         *pIndex++ = C + 2;
         *pIndex++ = C + 1;
     }
 
-    for (C = 0; C < 48; C++)
+    for (Int32 C = 0; C < 48; C++)
     {
         aStaticShadows[C].ID = 0;
         aStaticShadows[C].pFirstBunch = NULL;
     }
 
     pEmptyBunchList = &aPolyBunches[0];
-    for (C = 0; C < 359; C++)
+    for (Int32 C = 0; C < 359; C++)
         aPolyBunches[C].pNext = &aPolyBunches[C + 1];
     aPolyBunches[359].pNext = NULL;
 
-    for (C = 0; C < 48; C++)
+    for (Int32 C = 0; C < 48; C++)
         aPermanentShadows[C].Type = SHAD_TYPE_NONE;
 }
 

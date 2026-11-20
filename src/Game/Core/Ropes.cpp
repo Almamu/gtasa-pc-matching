@@ -346,7 +346,9 @@ void CRopes::Render()
 
 void CRopes::Shutdown()
 {
-    for (Int32 C = 0; C < 8; C++)
+    Int32 C;
+
+    for (C = 0; C < 8; C++)
     {
         if (aRopes[C].RopeType != ROPETYPE_NONE)
             aRopes[C].Remove();

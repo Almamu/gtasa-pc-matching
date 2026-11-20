@@ -1995,12 +1995,10 @@ void CStreaming::RequestAllModels()
 // The cracked exe jumps into .HOODLUM at this function's start, so the protection rewrote these bytes
 void CStreaming::RemoveAllUnusedModels()
 {
-    int32 i;
-
-    for (i = 0; i < 50; i++)
+    for (int32 i = 0; i < 50; i++)
         RemoveLoadedVehicle();
 
-    for (i = 1000; i < RESOURCE_ID_TXD; i++)
+    for (int32 i = 1000; i < RESOURCE_ID_TXD; i++)
     {
         if (ms_aInfoForModel[i].GetStatus() == STRINFO_LOADED && CModelInfo::GetModelInfo(i)->GetNumRefs() == 0)
         {
