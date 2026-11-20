@@ -247,7 +247,7 @@ void CPointLights::RemoveLightsAffectingObject()
 // The locals are libGTASA's DWARF's, at its scopes: EndPoint and ScreenCoors (line 367) and decreaseFogTexBanding (377,
 // const 0 throughout, so any use it had folded away; declared and never read here). EndPoint assigned rather than built
 // in its block costs cl one front-end temporary, which the unused local and the DWARF's lack of a float copy of
-// LoopX/LoopY balance (crG, docs/symptoms/2026-11-20-0330-*)
+// LoopX/LoopY balance (crG, docs/symptoms/2026-11-20-0248-address-taken-*)
 void CPointLights::RenderFogEffect()
 {
     CVector EndPoint, ScreenCoors;
