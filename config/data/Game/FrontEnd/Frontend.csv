@@ -27,6 +27,7 @@ address,source,symbol,size,fill
 865188,src/Game/FrontEnd/Frontend.cpp,??_C@_0P@LNFNLODH@radio_playback?$AA@,16,00
 865198,src/Game/FrontEnd/Frontend.cpp,??_C@_06FBDDJPHB@arrowA?$AA@,8,00
 8651a0,src/Game/FrontEnd/Frontend.cpp,??_C@_05OMEEDKDH@arrow?$AA@,8,00
+8651a8,src/Game/FrontEnd/Frontend.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
 8651b4,src/Game/FrontEnd/Frontend.cpp,??_C@_0BE@KJBFLPMP@MODELS?2FRONTEN2?4TXD?$AA@,20,00
 8651c8,src/Game/FrontEnd/Frontend.cpp,??_C@_09HEKNINBF@frontend2?$AA@,12,00
 8651d4,src/Game/FrontEnd/Frontend.cpp,??_C@_0BG@BAFIGMAO@MODELS?1FRONTEN_pc?4TXD?$AA@,24,00
@@ -187,6 +188,7 @@ address,source,symbol,size,fill
 86557c,src/Game/FrontEnd/Frontend.cpp,??_C@_07LCNKDHGH@FEC_ERI?$AA@,12,00
 894308,src/Game/FrontEnd/Frontend.cpp,??0CMenuManager@@QAE@XZ,36,00
 89432c,src/Game/FrontEnd/Frontend.cpp,??1CMenuManager@@QAE@XZ,36,00
+8a4bd4,src/Game/FrontEnd/Frontend.cpp,_$S2,28,00
 8cdf28,src/Game/FrontEnd/Frontend.cpp,?FrontEndFilenames@@3PAY01PADA,200,00
 8cdff0,src/Game/FrontEnd/Frontend.cpp,?oldCurrentScreen@?1??GetNumberOfMenuOptions@CMenuManager@@QAEEXZ@4HA,4,00
 8cdff4,src/Game/FrontEnd/Frontend.cpp,?StatScroll@?1??PrintStats@CMenuManager@@QAEXXZ@4MA,4,00
@@ -195,6 +197,7 @@ address,source,symbol,size,fill
 8cdffa,src/Game/FrontEnd/Frontend.cpp,?GetNewTime@?CB@??DrawBackground@CMenuManager@@QAEXXZ@4EA,2,00
 8cdffc,src/Game/FrontEnd/Frontend.cpp,?dir@?CB@??DrawBackground@CMenuManager@@QAEXXZ@4HA,4,00
 8ce000,src/Game/FrontEnd/Frontend.cpp,?anim_x@?CB@??DrawBackground@CMenuManager@@QAEXXZ@4HA,4,00
+ba6728,src/Game/FrontEnd/Frontend.cpp,?gbModelViewer@@3_NA,6976,00
 ba8268,src/Game/FrontEnd/Frontend.cpp,?TexturesSwapped@?1??SwapTexturesRound@CMenuManager@@QAEXE@Z@4EA,1,00
 ba8269,src/Game/FrontEnd/Frontend.cpp,?num_options@?1??GetNumberOfMenuOptions@CMenuManager@@QAEEXZ@4EA,3,00
 ba826c,src/Game/FrontEnd/Frontend.cpp,?LastScrollTime@?1??PrintStats@CMenuManager@@QAEXXZ@4IA,4,00
