@@ -2563,14 +2563,21 @@ float ARRESTCAM_LAMPPOST_TRANSLATE = 0.1f;
 // driving it
 bool CCam::ProcessArrestCamOne()
 {
+    // DoNotAssert, CopPosition, CopToPlayer, pHitEntity and colPoint are libGTASA's DWARF locals (7105-7117), unused
+    // (const 1 or no location), as Android's text has them
+    bool DoNotAssert = true;
     bool bGotCameraPos = false;
     CVector ArrestCamPos;
     CVector PlayerPosition;
+    CVector CopPosition;
+    CVector CopToPlayer;
 
     CPed *pHandyPedPointer;
     CVehicle *pHandyCarPointer;
     CPed *pHandyCopPointer = NULL;
 
+    CEntity *pHitEntity;
+    CColPoint colPoint;
     FOV = 45.0f;
     int32 aTryArrestCamList[6];
 
@@ -7118,6 +7125,7 @@ void CCamera::UpdateTargetEntity()
 {
     bool InObbeCamCanGoIntoUpdateLoop = false;
     bool PedInMidWayGettingIntoCarState = false;
+    CEntity *pTargetB4Update; // unused: libGTASA's DWARF declares it here (14992, no location)
 
     m_bPlayerWasOnBike = false;
     if (pTargetEntity)
