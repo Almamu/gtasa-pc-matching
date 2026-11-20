@@ -51,9 +51,9 @@ HRESULT DInput8_GetMouseState(DIMOUSESTATE2 *pState);
 void CapturePad(UInt32 nPad);
 extern IDirectInputDevice8A *pMouseDevice;
 
-void CPad::SetDrunkInputDelay(Int32 Delay)
+void CPad::SetDrunkInputDelay(Int32 FrameDelay)
 {
-    DrunkDrivingBufferUsed = Delay;
+    DrunkDrivingBufferUsed = FrameDelay;
 }
 
 void CPad::StartShake(Int16 Duration, UInt8 Frequency, UInt32 DelayAfterThisOne)
@@ -108,7 +108,7 @@ void CPad::StartShake_Distance(Int16 Duration, UInt8 Frequency, float X, float Y
     }
 }
 
-void CPad::StopShaking(Int16 Id)
+void CPad::StopShaking(Int16 PadNum)
 {
 }
 

@@ -1653,10 +1653,10 @@ void CVehicleModelInfo::DeleteVehicleColourTextures()
 
 void CVehicleModelInfo::LoadEnvironmentMaps()
 {
-    int32 slot = CTxdStore::FindTxdSlot("particle");
+    int32 particleTxdId = CTxdStore::FindTxdSlot("particle");
 
     CTxdStore::PushCurrentTxd();
-    CTxdStore::SetCurrentTxd(slot);
+    CTxdStore::SetCurrentTxd(particleTxdId);
 
     if (gpWhiteTexture == NULL)
     {

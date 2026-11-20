@@ -441,12 +441,12 @@ gColourBottom.alpha = 255;
     static float gDegreeShadowZBufferFix = 2.0f;
     static float smallestZUnit = 1.0f / 16777216.0f;
     {
-        float zFix = smallestZUnit * gDegreeShadowZBufferFix;
+        float shadowZ = smallestZUnit * gDegreeShadowZBufferFix;
         float clipNearOld = RwCameraGetNearClipPlane(Scene.camera);
         float clipFarOld = RwCameraGetFarClipPlane(Scene.camera);
-        float lookDownAmount = TheCamera.Cams[TheCamera.ActiveCam].Front.z;
-        lookDownAmount = lookDownAmount > 0.0f ? 0.0f : -lookDownAmount;
-        float n = (zFix + (zFix * 0.25f - zFix) * lookDownAmount) * (clipFarOld - clipNearOld);
+        float z = TheCamera.Cams[TheCamera.ActiveCam].Front.z;
+        z = z > 0.0f ? 0.0f : -z;
+        float n = (shadowZ + (shadowZ * 0.25f - shadowZ) * z) * (clipFarOld - clipNearOld);
 
         RwCameraSetNearClipPlane(Scene.camera, clipNearOld + n);
         RwCameraSetFarClipPlane(Scene.camera, clipFarOld + n);

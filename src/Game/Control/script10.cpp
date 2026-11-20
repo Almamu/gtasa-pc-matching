@@ -84,7 +84,7 @@ void CTheScripts::ClearAllSuppressedCarModels()
         SuppressedVehicleModels[loop] = -1;
 }
 
-void CTheScripts::RemoveFromWaitingForScriptBrainArray(CEntity *pEntity, Int16 ScriptBrainIndex)
+void CTheScripts::RemoveFromWaitingForScriptBrainArray(CEntity *pEntity, Int16 ScriptBrainToLoad)
 {
     Int16 loop;
 
@@ -93,7 +93,7 @@ void CTheScripts::RemoveFromWaitingForScriptBrainArray(CEntity *pEntity, Int16 S
         if (EntitiesWaitingForScriptBrain[loop].pEntity == pEntity)
         {
             // PC has no IsMissionLoad test here, as Android has
-            if (EntitiesWaitingForScriptBrain[loop].ScriptBrainIndex == ScriptBrainIndex)
+            if (EntitiesWaitingForScriptBrain[loop].ScriptBrainIndex == ScriptBrainToLoad)
             {
                 // PC tests and calls through the entry, where Android uses pEntity
                 CLEAR_REFERENCE(EntitiesWaitingForScriptBrain[loop].pEntity);

@@ -25,49 +25,49 @@ Int32 CFormation::m_aFinalPedLinkToDestinations[8];
 void CPedList::Empty()
 {
     m_nMembers = 0;
-    for (Int32 C = 0; C < 30; C++)
-        m_aMembers[C] = NULL;
+    for (Int32 i = 0; i < 30; i++)
+        m_aMembers[i] = NULL;
 }
 
 void CPedList::BuildListFromGroup_NoLeader(CPedGroupMembership *pGroupMemberShip)
 {
-    Int32 C;
+    Int32 i;
 
     m_nMembers = 0;
 
-    for (C = 0; C < 7; C++)
+    for (i = 0; i < 7; i++)
     {
-        if (pGroupMemberShip->GetMember(C))
+        if (pGroupMemberShip->GetMember(i))
         {
-            m_aMembers[m_nMembers] = pGroupMemberShip->GetMember(C);
+            m_aMembers[m_nMembers] = pGroupMemberShip->GetMember(i);
             m_nMembers++;
         }
     }
 
-    for (C = m_nMembers; C < 30; C++)
+    for (i = m_nMembers; i < 30; i++)
     {
-        m_aMembers[C] = NULL;
+        m_aMembers[i] = NULL;
     }
 }
 
 void CPedList::BuildListFromGroup_NotInCar_NoLeader(CPedGroupMembership *pGroupMemberShip)
 {
-    Int32 C;
+    Int32 i;
 
     m_nMembers = 0;
 
-    for (C = 0; C < 7; C++)
+    for (i = 0; i < 7; i++)
     {
-        CPed *pPed = pGroupMemberShip->GetMember(C);
-        if (pPed && !pPed->GetPedIntelligence()->IsInACarOrEnteringOne())
+        CPed *pMember = pGroupMemberShip->GetMember(i);
+        if (pMember && !pMember->GetPedIntelligence()->IsInACarOrEnteringOne())
         {
-            AddMember(pGroupMemberShip->GetMember(C));
+            AddMember(pGroupMemberShip->GetMember(i));
         }
     }
 
-    for (C = m_nMembers; C < 30; C++)
+    for (i = m_nMembers; i < 30; i++)
     {
-        m_aMembers[C] = NULL;
+        m_aMembers[i] = NULL;
     }
 }
 
@@ -131,12 +131,12 @@ void CPedList::RemovePedsAttackingPedType(Int32 PedType)
 
 void CPedList::ExtractPedsWithGuns(CPedList &SourcePedList)
 {
-    for (Int32 C = 0; C < SourcePedList.m_nMembers; C++)
+    for (Int32 i = 0; i < SourcePedList.m_nMembers; i++)
     {
-        if (!SourcePedList.m_aMembers[C]->GetWeapon()->IsTypeMelee())
+        if (!SourcePedList.m_aMembers[i]->GetWeapon()->IsTypeMelee())
         {
-            AddMember(SourcePedList.m_aMembers[C]);
-            SourcePedList.m_aMembers[C] = NULL;
+            AddMember(SourcePedList.m_aMembers[i]);
+            SourcePedList.m_aMembers[i] = NULL;
             SourcePedList.m_nMembers--;
         }
     }
@@ -146,20 +146,20 @@ void CPedList::ExtractPedsWithGuns(CPedList &SourcePedList)
 
 void CPedList::FillUpHoles()
 {
-    Int32 C, NewC = 0;
+    Int32 ReadPos, WritePos = 0;
 
-    for (C = 0; C < 30; C++)
+    for (ReadPos = 0; ReadPos < 30; ReadPos++)
     {
-        if (m_aMembers[C])
+        if (m_aMembers[ReadPos])
         {
-            m_aMembers[NewC] = m_aMembers[C];
-            NewC++;
+            m_aMembers[WritePos] = m_aMembers[ReadPos];
+            WritePos++;
         }
     }
 
-    for (C = NewC; C < 30; C++)
+    for (ReadPos = WritePos; ReadPos < 30; ReadPos++)
     {
-        m_aMembers[C] = NULL;
+        m_aMembers[ReadPos] = NULL;
     }
 }
 
@@ -191,28 +191,28 @@ void CPointList::AddPoint(CVector NewPoint)
 
 void CPointList::MergeListsRemovingDoubles(CPointList *pMainList, CPointList *pToBeMergedList)
 {
-    Int32 C = 0;
+    Int32 PointToBeMergedIn = 0;
 
-    while (C < pToBeMergedList->m_nPoints && pMainList->m_nPoints < 24)
+    while (PointToBeMergedIn < pToBeMergedList->m_nPoints && pMainList->m_nPoints < 24)
     {
-        CVector Point = pToBeMergedList->m_aPoints[C];
+        CVector Point = pToBeMergedList->m_aPoints[PointToBeMergedIn];
 
-        bool bAlreadyThere = false;
-        for (Int32 C2 = 0; C2 < pMainList->m_nPoints; C2++)
+        bool bFoundPoint = false;
+        for (Int32 C = 0; C < pMainList->m_nPoints; C++)
         {
-            if ((pMainList->m_aPoints[C2] - Point).Magnitude() < 1.5f)
+            if ((pMainList->m_aPoints[C] - Point).Magnitude() < 1.5f)
             {
-                bAlreadyThere = true;
+                bFoundPoint = true;
                 break;
             }
         }
 
-        if (!bAlreadyThere)
+        if (!bFoundPoint)
         {
             pMainList->m_aPoints[pMainList->m_nPoints++] = Point;
         }
 
-        C++;
+        PointToBeMergedIn++;
     }
 }
 
@@ -460,7 +460,7 @@ void CFormation::DistributeDestinations_CoverPoints(CPedList *pPedList, CVector 
 void CFormation::DistributeDestinations_PedsToAttack(CPedList *pPedList)
 {
     Int32 i;
-    Int32 NumAttackers[30];
+    Int32 NumAttackersAllowedForThisTarget[30];
 
     m_Peds = *pPedList;
 
@@ -472,44 +472,44 @@ void CFormation::DistributeDestinations_PedsToAttack(CPedList *pPedList)
         m_aFinalPedLinkToDestinations[i] = -1;
     }
 
-    Int32 MaxAttackers = CMaths::Ceil((float)pPedList->m_nMembers / m_DestinationPeds.m_nMembers);
-    if (MaxAttackers < 2)
-        MaxAttackers = 2;
+    Int32 MaxAttackersPerTarget = CMaths::Ceil((float)pPedList->m_nMembers / m_DestinationPeds.m_nMembers);
+    if (MaxAttackersPerTarget < 2)
+        MaxAttackersPerTarget = 2;
 
     for (i = 0; i < m_DestinationPeds.m_nMembers; i++)
     {
-        NumAttackers[i] = MaxAttackers;
+        NumAttackersAllowedForThisTarget[i] = MaxAttackersPerTarget;
     }
 
-    for (Int32 Count = 0; Count < pPedList->m_nMembers; Count++)
+    for (Int32 C = 0; C < pPedList->m_nMembers; C++)
     {
-        float NearestDistance = 999999.9f;
-        Int32 NearestPed, NearestDest;
+        float ClosestDist = 999999.9f;
+        Int32 ClosestAttacker, ClosestTarget;
 
-        for (Int32 Ped = 0; Ped < pPedList->m_nMembers; Ped++)
+        for (Int32 Attacker = 0; Attacker < pPedList->m_nMembers; Attacker++)
         {
-            if (m_aFinalPedLinkToDestinations[Ped] < 0)
+            if (m_aFinalPedLinkToDestinations[Attacker] < 0)
             {
-                for (Int32 Dest = 0; Dest < m_DestinationPeds.m_nMembers; Dest++)
+                for (Int32 Target = 0; Target < m_DestinationPeds.m_nMembers; Target++)
                 {
-                    if (NumAttackers[Dest] > 0)
+                    if (NumAttackersAllowedForThisTarget[Target] > 0)
                     {
-                        float Distance = (pPedList->m_aMembers[Ped]->GetPosition() -
-                                          m_DestinationPeds.m_aMembers[Dest]->GetPosition())
+                        float Dist = (pPedList->m_aMembers[Attacker]->GetPosition() -
+                                          m_DestinationPeds.m_aMembers[Target]->GetPosition())
                                              .Magnitude2D();
-                        if (Distance < NearestDistance)
+                        if (Dist < ClosestDist)
                         {
-                            NearestDistance = Distance;
-                            NearestPed = Ped;
-                            NearestDest = Dest;
+                            ClosestDist = Dist;
+                            ClosestAttacker = Attacker;
+                            ClosestTarget = Target;
                         }
                     }
                 }
             }
         }
 
-        m_aFinalPedLinkToDestinations[NearestPed] = NearestDest;
-        NumAttackers[NearestDest]--;
+        m_aFinalPedLinkToDestinations[ClosestAttacker] = ClosestTarget;
+        NumAttackersAllowedForThisTarget[ClosestTarget]--;
     }
 }
 

@@ -131,19 +131,19 @@ void CShadows::AddPermanentShadow(UInt8 Type, RwTexture *pTexture, CVector *pCoo
 
     if (C >= 48)
     {
-        UInt32 OldestTime = 0xffffffff;
-        for (Int32 C2 = 0; C2 < 48; C2++)
+        UInt32 TimeOldestFootStep = 0xffffffff;
+        for (Int32 TestC = 0; TestC < 48; TestC++)
         {
-            if (aPermanentShadows[C2].ForwardX * aPermanentShadows[C2].ForwardX +
-                        aPermanentShadows[C2].ForwardY * aPermanentShadows[C2].ForwardY <
+            if (aPermanentShadows[TestC].ForwardX * aPermanentShadows[TestC].ForwardX +
+                        aPermanentShadows[TestC].ForwardY * aPermanentShadows[TestC].ForwardY <
                     0.25f &&
-                aPermanentShadows[C2].SideX * aPermanentShadows[C2].SideX +
-                        aPermanentShadows[C2].SideY * aPermanentShadows[C2].SideY <
+                aPermanentShadows[TestC].SideX * aPermanentShadows[TestC].SideX +
+                        aPermanentShadows[TestC].SideY * aPermanentShadows[TestC].SideY <
                     0.25f &&
-                aPermanentShadows[C2].StartTime < OldestTime)
+                aPermanentShadows[TestC].StartTime < TimeOldestFootStep)
             {
-                C = C2;
-                OldestTime = aPermanentShadows[C2].StartTime;
+                C = TestC;
+                TimeOldestFootStep = aPermanentShadows[TestC].StartTime;
             }
         }
     }
@@ -985,49 +985,49 @@ void CShadows::RenderStaticShadows(bool renderAdditive)
     RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void *)0);
     RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERLINEAR);
 
-    for (Int32 C = 0; C < 48; C++)
-        aStaticShadows[C].bRendered = false;
+    for (Int32 ShadowNum = 0; ShadowNum < 48; ShadowNum++)
+        aStaticShadows[ShadowNum].bRendered = false;
 
-    for (Int32 C = 0; C < 48; C++)
+    for (Int32 ShadowNum = 0; ShadowNum < 48; ShadowNum++)
     {
-        if (!aStaticShadows[C].pFirstBunch || aStaticShadows[C].bRendered)
+        if (!aStaticShadows[ShadowNum].pFirstBunch || aStaticShadows[ShadowNum].bRendered)
             continue;
 
-        SetRenderModeForShadowType(aStaticShadows[C].Type);
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(aStaticShadows[C].pTex));
+        SetRenderModeForShadowType(aStaticShadows[ShadowNum].Type);
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(aStaticShadows[ShadowNum].pTex));
 
-        for (Int32 C2 = C; C2 < 48; C2++)
+        for (Int32 RenderShadowNum = ShadowNum; RenderShadowNum < 48; RenderShadowNum++)
         {
-            if (!aStaticShadows[C2].pFirstBunch || aStaticShadows[C].Type != aStaticShadows[C2].Type ||
-                aStaticShadows[C].pTex != aStaticShadows[C2].pTex)
+            if (!aStaticShadows[RenderShadowNum].pFirstBunch || aStaticShadows[ShadowNum].Type != aStaticShadows[RenderShadowNum].Type ||
+                aStaticShadows[ShadowNum].pTex != aStaticShadows[RenderShadowNum].pTex)
                 continue;
 
-            for (CPolyBunch *pBunch = aStaticShadows[C2].pFirstBunch; pBunch; pBunch = pBunch->pNext)
+            for (CPolyBunch *pCurrentBunch = aStaticShadows[RenderShadowNum].pFirstBunch; pCurrentBunch; pCurrentBunch = pCurrentBunch->pNext)
             {
-                UInt8 r, g, b;
-                AffectColourWithLighting(aStaticShadows[C2].Type, aStaticShadows[C2].lightingMult,
-                                         aStaticShadows[C2].Red, aStaticShadows[C2].Green, aStaticShadows[C2].Blue, &r,
-                                         &g, &b);
+                UInt8 colR, colG, colB;
+                AffectColourWithLighting(aStaticShadows[RenderShadowNum].Type, aStaticShadows[RenderShadowNum].lightingMult,
+                                         aStaticShadows[RenderShadowNum].Red, aStaticShadows[RenderShadowNum].Green, aStaticShadows[RenderShadowNum].Blue, &colR,
+                                         &colG, &colB);
 
-                RwImVertexIndex *pIndex;
-                RwIm3DVertex *pVertex;
-                RenderBuffer::StartStoring((pBunch->NumPoints - 2) * 3, pBunch->NumPoints, &pIndex, &pVertex);
-                Int32 QuickAlpha = aStaticShadows[C2].Brightness * (1.0f - CWeather::Foggyness * 0.5f);
+                RwImVertexIndex *pIndices;
+                RwIm3DVertex *pVertices;
+                RenderBuffer::StartStoring((pCurrentBunch->NumPoints - 2) * 3, pCurrentBunch->NumPoints, &pIndices, &pVertices);
+                Int32 QuickAlpha = aStaticShadows[RenderShadowNum].Brightness * (1.0f - CWeather::Foggyness * 0.5f);
 
-                for (Int32 i = 0; i < pBunch->NumPoints; i++)
+                for (Int32 C = 0; C < pCurrentBunch->NumPoints; C++)
                 {
-                    RwIm3DVertexSetRGBA(&pVertex[i], r, g, b, QuickAlpha);
-                    RwIm3DVertexSetU(&pVertex[i], pBunch->nTextureX[i] * 0.005f);
-                    RwIm3DVertexSetV(&pVertex[i], pBunch->nTextureY[i] * 0.005f);
-                    RwIm3DVertexSetPos(&pVertex[i], pBunch->Coors[i].x, pBunch->Coors[i].y,
-                                       pBunch->Coors[i].z + 0.06f);
+                    RwIm3DVertexSetRGBA(&pVertices[C], colR, colG, colB, QuickAlpha);
+                    RwIm3DVertexSetU(&pVertices[C], pCurrentBunch->nTextureX[C] * 0.005f);
+                    RwIm3DVertexSetV(&pVertices[C], pCurrentBunch->nTextureY[C] * 0.005f);
+                    RwIm3DVertexSetPos(&pVertices[C], pCurrentBunch->Coors[C].x, pCurrentBunch->Coors[C].y,
+                                       pCurrentBunch->Coors[C].z + 0.06f);
                 }
-                for (Int32 i = 0; i < (pBunch->NumPoints - 2) * 3; i++)
-                    pIndex[i] = ShadowIndexList[i];
+                for (Int32 C = 0; C < (pCurrentBunch->NumPoints - 2) * 3; C++)
+                    pIndices[C] = ShadowIndexList[C];
 
                 RenderBuffer::StopStoring();
             }
-            aStaticShadows[C2].bRendered = true;
+            aStaticShadows[RenderShadowNum].bRendered = true;
         }
         RenderBuffer::RenderStuffInBuffer();
     }
@@ -1091,8 +1091,8 @@ void CShadows::CastShadowSectorList(CPtrList &list, float XMin, float YMin, floa
             if (pEntity->GetUsesCollision() && !pEntity->m_nFlags.bDontCastShadowsOn && pEntity->IsInCurrentArea() &&
                 pEntity->GetMatrix().GetUp().z > 0.97f)
             {
-                CRect BoundRect = pEntity->GetBoundRect();
-                if (XMin < BoundRect.right && XMax > BoundRect.left && YMin < BoundRect.top && YMax > BoundRect.bottom)
+                CRect boundRect = pEntity->GetBoundRect();
+                if (XMin < boundRect.right && XMax > boundRect.left && YMin < boundRect.top && YMax > boundRect.bottom)
                 {
                     if (pShadowPos->z - ShadowDepth <
                             pEntity->GetPosition().z +
@@ -1128,8 +1128,8 @@ void CShadows::CastPlayerShadowSectorList(CPtrList &list, float XMin, float YMin
             pEntity->SetScanCode(CWorld::GetCurrentScanCode());
             if (pEntity->GetUsesCollision() && pEntity->IsInCurrentArea() && pEntity->GetMatrix().GetUp().z > 0.97f)
             {
-                CRect BoundRect = pEntity->GetBoundRect();
-                if (XMin < BoundRect.right && XMax > BoundRect.left && YMin < BoundRect.top && YMax > BoundRect.bottom)
+                CRect boundRect = pEntity->GetBoundRect();
+                if (XMin < boundRect.right && XMax > boundRect.left && YMin < boundRect.top && YMax > boundRect.bottom)
                 {
                     if (pShadowPos->z - ShadowDepth <
                             pEntity->GetPosition().z +
@@ -1165,8 +1165,8 @@ void CShadows::CastRealTimeShadowSectorList(CPtrList &list, float XMin, float YM
             pEntity->SetScanCode(CWorld::GetCurrentScanCode());
             if (pEntity->GetUsesCollision() && !pEntity->m_nFlags.bDontCastShadowsOn && pEntity->IsInCurrentArea())
             {
-                CRect BoundRect = pEntity->GetBoundRect();
-                if (XMin < BoundRect.right && XMax > BoundRect.left && YMin < BoundRect.top && YMax > BoundRect.bottom)
+                CRect boundRect = pEntity->GetBoundRect();
+                if (XMin < boundRect.right && XMax > boundRect.left && YMin < boundRect.top && YMax > boundRect.bottom)
                 {
                     if (pShadowPos->z - ShadowDepth <
                             pEntity->GetPosition().z +
@@ -2034,50 +2034,50 @@ void CShadows::UpdatePermanentShadows()
             aPermanentShadows[C].Duration = 2000;
 
             float ClosestDist = 3.0f;
-            Int32 Closest = -1;
-            for (Int32 C2 = 0; C2 < 48; C2++)
+            Int32 ClosestFire = -1;
+            for (Int32 OtherFires = 0; OtherFires < 48; OtherFires++)
             {
-                if (aPermanentShadows[C2].Type == SHAD_TYPE_OIL || aPermanentShadows[C2].Type == SHAD_TYPE_SCRIPT_OIL)
+                if (aPermanentShadows[OtherFires].Type == SHAD_TYPE_OIL || aPermanentShadows[OtherFires].Type == SHAD_TYPE_SCRIPT_OIL)
                 {
-                    float Dist = (aPermanentShadows[C].Coors - aPermanentShadows[C2].Coors).Magnitude();
+                    float Dist = (aPermanentShadows[C].Coors - aPermanentShadows[OtherFires].Coors).Magnitude();
                     if (Dist < ClosestDist)
                     {
                         ClosestDist = Dist;
-                        Closest = C2;
+                        ClosestFire = OtherFires;
                     }
                 }
             }
 
-            if (Closest >= 0)
+            if (ClosestFire >= 0)
             {
-                aPermanentShadows[Closest].Type = SHAD_TYPE_OIL_JUST_IGNITED;
-                gFireManager.StartFire(aPermanentShadows[Closest].Coors, 1.8f, false, NULL, 2000, 0, true);
+                aPermanentShadows[ClosestFire].Type = SHAD_TYPE_OIL_JUST_IGNITED;
+                gFireManager.StartFire(aPermanentShadows[ClosestFire].Coors, 1.8f, false, NULL, 2000, 0, true);
 
-                float DirX = aPermanentShadows[Closest].Coors.x - aPermanentShadows[C].Coors.x;
-                float DirY = aPermanentShadows[Closest].Coors.y - aPermanentShadows[C].Coors.y;
+                float DirX = aPermanentShadows[ClosestFire].Coors.x - aPermanentShadows[C].Coors.x;
+                float DirY = aPermanentShadows[ClosestFire].Coors.y - aPermanentShadows[C].Coors.y;
                 ClosestDist = 3.0f;
-                Closest = -1;
-                for (Int32 C2 = 0; C2 < 48; C2++)
+                ClosestFire = -1;
+                for (Int32 OtherFires = 0; OtherFires < 48; OtherFires++)
                 {
-                    if (aPermanentShadows[C2].Type == SHAD_TYPE_OIL ||
-                        aPermanentShadows[C2].Type == SHAD_TYPE_SCRIPT_OIL)
+                    if (aPermanentShadows[OtherFires].Type == SHAD_TYPE_OIL ||
+                        aPermanentShadows[OtherFires].Type == SHAD_TYPE_SCRIPT_OIL)
                     {
-                        float Dist = (aPermanentShadows[C].Coors - aPermanentShadows[C2].Coors).Magnitude();
+                        float Dist = (aPermanentShadows[C].Coors - aPermanentShadows[OtherFires].Coors).Magnitude();
                         if (Dist < ClosestDist &&
-                            (aPermanentShadows[C2].Coors.x - aPermanentShadows[C].Coors.x) * DirX +
-                                    (aPermanentShadows[C2].Coors.y - aPermanentShadows[C].Coors.y) * DirY <
+                            (aPermanentShadows[OtherFires].Coors.x - aPermanentShadows[C].Coors.x) * DirX +
+                                    (aPermanentShadows[OtherFires].Coors.y - aPermanentShadows[C].Coors.y) * DirY <
                                 0.0f)
                         {
                             ClosestDist = Dist;
-                            Closest = C2;
+                            ClosestFire = OtherFires;
                         }
                     }
                 }
 
-                if (Closest >= 0)
+                if (ClosestFire >= 0)
                 {
-                    aPermanentShadows[Closest].Type = SHAD_TYPE_OIL_JUST_IGNITED;
-                    gFireManager.StartFire(aPermanentShadows[Closest].Coors, 1.8f, false, NULL, 2000, 0, true);
+                    aPermanentShadows[ClosestFire].Type = SHAD_TYPE_OIL_JUST_IGNITED;
+                    gFireManager.StartFire(aPermanentShadows[ClosestFire].Coors, 1.8f, false, NULL, 2000, 0, true);
                 }
             }
         }

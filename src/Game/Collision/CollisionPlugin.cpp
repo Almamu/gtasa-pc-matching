@@ -19,19 +19,19 @@ extern int32 PC_Scratch[16384];
 static CClumpModelInfo *gpCollisionModelInfo;
 static int32 gPluginOffset;
 
-void *ClumpCollisionConstructor(void *object, int32 offsetInObject, int32 sizeInObject)
+void *ClumpCollisionConstructor(void *pClump, int32 offset, int32 size)
 {
-    return object;
+    return pClump;
 }
 
-void *ClumpCollisionCopyConstructor(void *dstObject, const void *srcObject, int32 offsetInObject, int32 sizeInObject)
+void *ClumpCollisionCopyConstructor(void *pDestClump, const void *pSrcClump, int32 offset, int32 size)
 {
-    return dstObject;
+    return pDestClump;
 }
 
-void *ClumpCollisionDestructor(void *object, int32 offsetInObject, int32 sizeInObject)
+void *ClumpCollisionDestructor(void *pClump, int32 offset, int32 size)
 {
-    return object;
+    return pClump;
 }
 
 // the record's version, as libGTASA's DWARF declares it here (CollisionPlugin.cpp:78, just ahead of
@@ -99,13 +99,13 @@ static RwStream *ClumpCollisionStreamRead(RwStream *stream, int32 binaryLength, 
     return stream;
 }
 
-static RwStream *ClumpCollisionStreamWrite(RwStream *stream, int32 binaryLength, const void *object,
-                                           int32 offsetInObject, int32 sizeInObject)
+static RwStream *ClumpCollisionStreamWrite(RwStream *pStream, int32 len, const void *pData,
+                                           int32 offset, int32 size)
 {
-    return stream;
+    return pStream;
 }
 
-static int32 ClumpCollisionStreamGetSize(const void *object, int32 offsetInObject, int32 sizeInObject)
+static int32 ClumpCollisionStreamGetSize(const void *pData, int32 offset, int32 size)
 {
     return -1;
 }

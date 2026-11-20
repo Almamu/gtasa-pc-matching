@@ -504,9 +504,9 @@ void CPopulation::RemoveSpecificDriverModelsForCar(Int32 CarMI)
     case MODEL_TAXI:
     case MODEL_CABBIE:
     {
-        Int32 MI = CStreaming::GetDefaultCabDriverModel();
-        CStreaming::SetModelIsDeletable(MI);
-        CStreaming::SetModelTxdIsDeletable(MI);
+        Int32 cabbie = CStreaming::GetDefaultCabDriverModel();
+        CStreaming::SetModelIsDeletable(cabbie);
+        CStreaming::SetModelTxdIsDeletable(cabbie);
         break;
     }
     case MODEL_FREEWAY:
@@ -1615,14 +1615,14 @@ bool CPopulation::TestSafeForRealObject(CDummyObject *pDummy)
             CPtrNode *pNode = rsector.GetOverlapVehiclePtrList().GetHeadPtr();
             while (pNode)
             {
-                CEntity *pEntity = (CEntity *)pNode->GetPtr();
+                CEntity *pEntity3 = (CEntity *)pNode->GetPtr();
                 pNode = pNode->GetNextPtr();
 
-                if (pEntity->GetScanCode() != CWorld::GetCurrentScanCode() && pEntity->GetIsTouching(centre, radius))
+                if (pEntity3->GetScanCode() != CWorld::GetCurrentScanCode() && pEntity3->GetIsTouching(centre, radius))
                 {
-                    pEntity->SetScanCode(CWorld::GetCurrentScanCode());
-                    if (CCollision::ProcessColModels(pDummy->GetMatrix(), cCol, pEntity->GetMatrix(),
-                                                     pEntity->GetColModel(), aTempColPoints, NULL, NULL, false) > 0)
+                    pEntity3->SetScanCode(CWorld::GetCurrentScanCode());
+                    if (CCollision::ProcessColModels(pDummy->GetMatrix(), cCol, pEntity3->GetMatrix(),
+                                                     pEntity3->GetColModel(), aTempColPoints, NULL, NULL, false) > 0)
                         return false;
                 }
             }

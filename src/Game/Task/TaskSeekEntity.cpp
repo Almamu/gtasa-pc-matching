@@ -525,13 +525,13 @@ CTask *CTaskComplexSeekEntityAiming::ControlSubTask(CPed *pPed)
     CVector vDiff;
     vDiff.FromSubtract(pPed->GetPosition(), m_pTargetEntity->GetPosition());
     vDiff.z = 0;
-    const float fDistSqr = vDiff.MagnitudeSqr();
+    const float f2 = vDiff.MagnitudeSqr();
 
     CTaskSimpleUseGun *pUseGun = (CTaskSimpleUseGun *)pPed->GetPedIntelligence()->GetTaskSecondaryAttack();
     switch (m_pSubTask->GetTaskType())
     {
     case CTaskTypes::TASK_COMPLEX_SEEK_ENTITY:
-        if (fDistSqr < m_fAimRadius * m_fAimRadius)
+        if (f2 < m_fAimRadius * m_fAimRadius)
         {
             if (pUseGun == NULL)
             {
@@ -556,7 +556,7 @@ CTask *CTaskComplexSeekEntityAiming::ControlSubTask(CPed *pPed)
         {
             pUseGun->ControlGun(pPed, m_pTargetEntity, GCOMMAND_AIM);
         }
-        if (fDistSqr >= m_fSeekRadius * m_fSeekRadius)
+        if (f2 >= m_fSeekRadius * m_fSeekRadius)
         {
             m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_LEISURE, NULL);
         }

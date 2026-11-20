@@ -115,9 +115,9 @@ bool CTaskSimpleOnEscalator::ProcessPed(CPed *pPed)
     {
         // face the way the step moves
         CPhysical *pPhysical = (CPhysical *)pPed->m_pEntityStandingOn;
-        float fAngle = CGeneral::GetRadianAngleBetweenPoints(pPhysical->m_vecMoveSpeed.x, pPhysical->m_vecMoveSpeed.y,
+        float fDesiredHeading = CGeneral::GetRadianAngleBetweenPoints(pPhysical->m_vecMoveSpeed.x, pPhysical->m_vecMoveSpeed.y,
                                                              0.0f, 0.0f);
-        pPed->SetDesiredHeading(CGeneral::LimitRadianAngle(fAngle));
+        pPed->SetDesiredHeading(CGeneral::LimitRadianAngle(fDesiredHeading));
         return false;
     }
     return true;

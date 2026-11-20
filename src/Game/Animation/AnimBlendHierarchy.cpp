@@ -29,10 +29,10 @@ CAnimBlendSequence *CAnimBlendHierarchy::FindSequence(char *pName)
 {
     uint32 key = CKeyGen::GetUppercaseKey(pName);
 
-    for (int32 i = 0; i < m_NumSequences; i++)
+    for (int32 j = 0; j < m_NumSequences; j++)
     {
-        if (m_pSequences[i].GetNameHashKey() == key)
-            return &m_pSequences[i];
+        if (m_pSequences[j].GetNameHashKey() == key)
+            return &m_pSequences[j];
     }
 
     return NULL;
@@ -51,15 +51,15 @@ void CAnimBlendHierarchy::CalcTotalTime()
 
     for (i = 0; i < m_NumSequences; i++)
     {
-        CAnimBlendSequence *pSequence = &m_pSequences[i];
+        CAnimBlendSequence *pAnimSeq = &m_pSequences[i];
 
-        float fTime = pSequence->GetKeyFrame(pSequence->GetNumKeyFrames() - 1).m_fDeltaTime;
-        if (fTime > m_fTotalTime)
-            m_fTotalTime = fTime;
+        float time = pAnimSeq->GetKeyFrame(pAnimSeq->GetNumKeyFrames() - 1).m_fDeltaTime;
+        if (time > m_fTotalTime)
+            m_fTotalTime = time;
 
-        for (j = pSequence->GetNumKeyFrames() - 1; j >= 1; j--)
-            pSequence->GetKeyFrame(j).m_fDeltaTime =
-                pSequence->GetKeyFrame(j).m_fDeltaTime - pSequence->GetKeyFrame(j - 1).m_fDeltaTime;
+        for (j = pAnimSeq->GetNumKeyFrames() - 1; j >= 1; j--)
+            pAnimSeq->GetKeyFrame(j).m_fDeltaTime =
+                pAnimSeq->GetKeyFrame(j).m_fDeltaTime - pAnimSeq->GetKeyFrame(j - 1).m_fDeltaTime;
     }
 }
 
@@ -71,16 +71,16 @@ void CAnimBlendHierarchy::CalcTotalTimeCompressed()
 
     for (i = 0; i < m_NumSequences; i++)
     {
-        CAnimBlendSequence *pSequence = &m_pSequences[i];
+        CAnimBlendSequence *pAnimSeq = &m_pSequences[i];
 
-        float fTime = DecompressKeyframeTimeFloat(
-            pSequence->GetCompressedKeyFrame(pSequence->GetNumKeyFrames() - 1).m_fDeltaTime);
-        if (fTime > m_fTotalTime)
-            m_fTotalTime = fTime;
+        float time = DecompressKeyframeTimeFloat(
+            pAnimSeq->GetCompressedKeyFrame(pAnimSeq->GetNumKeyFrames() - 1).m_fDeltaTime);
+        if (time > m_fTotalTime)
+            m_fTotalTime = time;
 
-        for (j = pSequence->GetNumKeyFrames() - 1; j >= 1; j--)
-            pSequence->GetCompressedKeyFrame(j).m_fDeltaTime =
-                pSequence->GetCompressedKeyFrame(j).m_fDeltaTime - pSequence->GetCompressedKeyFrame(j - 1).m_fDeltaTime;
+        for (j = pAnimSeq->GetNumKeyFrames() - 1; j >= 1; j--)
+            pAnimSeq->GetCompressedKeyFrame(j).m_fDeltaTime =
+                pAnimSeq->GetCompressedKeyFrame(j).m_fDeltaTime - pAnimSeq->GetCompressedKeyFrame(j - 1).m_fDeltaTime;
     }
 }
 
@@ -90,11 +90,11 @@ void CAnimBlendHierarchy::RemoveQuaternionFlips()
         m_pSequences[i].RemoveQuaternionFlips();
 }
 
-uint8 *CAnimBlendHierarchy::AllocSequenceBlock(bool bCompressed)
+uint8 *CAnimBlendHierarchy::AllocSequenceBlock(bool bAsCompressed)
 {
     int32 size = 0;
     for (int32 i = 0; i < m_NumSequences; i++)
-        size += m_pSequences[i].GetDataSize(bCompressed);
+        size += m_pSequences[i].GetDataSize(bAsCompressed);
 
     return (uint8 *)CMemoryMgr::Malloc(size, 0);
 }
@@ -114,9 +114,9 @@ uint8 *CAnimBlendHierarchy::GetSequenceBlock()
 
 void CAnimBlendHierarchy::RemoveAnimSequences()
 {
-    uint8 *pBlock = NULL;
+    uint8 *pHeader = NULL;
     if (m_pSequences)
-        pBlock = GetSequenceBlock();
+        pHeader = GetSequenceBlock();
 
     CAnimManager::RemoveFromUncompressedCache(this);
 
@@ -127,14 +127,14 @@ void CAnimBlendHierarchy::RemoveAnimSequences()
     m_NumSequences = 0;
     m_fTotalTime = 0.0f;
 
-    if (pBlock)
-        CMemoryMgr::Free(pBlock);
+    if (pHeader)
+        CMemoryMgr::Free(pHeader);
 }
 
 void CAnimBlendHierarchy::Uncompress()
 {
     uint8 *pNewBlock = AllocSequenceBlock(false);
-    uint8 *pOldBlock = GetSequenceBlock();
+    uint8 *pHeader = GetSequenceBlock();
 
     for (int32 i = 0; i < m_NumSequences; i++)
     {
@@ -142,8 +142,8 @@ void CAnimBlendHierarchy::Uncompress()
         pNewBlock += m_pSequences[i].GetDataSize(false);
     }
 
-    if (pOldBlock)
-        CMemoryMgr::Free(pOldBlock);
+    if (pHeader)
+        CMemoryMgr::Free(pHeader);
 
     m_bIsCompressed = false;
 
@@ -157,7 +157,7 @@ void CAnimBlendHierarchy::Uncompress()
 void CAnimBlendHierarchy::CompressKeyframes()
 {
     uint8 *pNewBlock = AllocSequenceBlock(true);
-    uint8 *pOldBlock = GetSequenceBlock();
+    uint8 *pHeader = GetSequenceBlock();
 
     for (int32 i = 0; i < m_NumSequences; i++)
     {
@@ -165,14 +165,14 @@ void CAnimBlendHierarchy::CompressKeyframes()
         pNewBlock += m_pSequences[i].GetDataSize(true);
     }
 
-    if (pOldBlock)
-        CMemoryMgr::Free(pOldBlock);
+    if (pHeader)
+        CMemoryMgr::Free(pHeader);
 }
 
 void CAnimBlendHierarchy::RemoveUncompressedData()
 {
     uint8 *pNewBlock = AllocSequenceBlock(true);
-    uint8 *pOldBlock = GetSequenceBlock();
+    uint8 *pHeader = GetSequenceBlock();
 
     for (int32 i = 0; i < m_NumSequences; i++)
     {
@@ -180,8 +180,8 @@ void CAnimBlendHierarchy::RemoveUncompressedData()
         pNewBlock += m_pSequences[i].GetDataSize(true);
     }
 
-    if (pOldBlock)
-        CMemoryMgr::Free(pOldBlock);
+    if (pHeader)
+        CMemoryMgr::Free(pHeader);
 
     m_bIsCompressed = true;
 }

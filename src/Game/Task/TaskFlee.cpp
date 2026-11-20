@@ -334,9 +334,9 @@ bool CTaskComplexSmartFleePoint::MakeAbortable(CPed *pPed, const int iPriority, 
 
 void CTaskComplexSmartFleePoint::SetDefaultTaskWanderDir(CPed *pPed) const
 {
-    CTask *pTask = pPed->GetPedIntelligence()->GetTaskDefault();
-    if (pTask && pTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_WANDER)
-        ((CTaskComplexWander *)pTask)->ContinueFrom(*(CTaskComplexWander *)m_pSubTask);
+    CTask *pTaskDefault = pPed->GetPedIntelligence()->GetTaskDefault();
+    if (pTaskDefault && pTaskDefault->GetTaskType() == CTaskTypes::TASK_COMPLEX_WANDER)
+        ((CTaskComplexWander *)pTaskDefault)->ContinueFrom(*(CTaskComplexWander *)m_pSubTask);
 }
 
 UINT8 CTaskComplexSmartFleePoint::ComputeFleeDir(CPed *pPed) const
@@ -727,34 +727,34 @@ CTaskComplexFleeAnyMeans::~CTaskComplexFleeAnyMeans()
 
 CTask *CTaskComplexFleeAnyMeans::CreateSubTask(const int iSubTaskType, CPed *pPed) const
 {
-    CTask *pSubTask = NULL;
+    CTask *p = NULL;
     switch (iSubTaskType)
     {
     case CTaskTypes::TASK_COMPLEX_FLEE_SHOOTING:
-        pSubTask =
+        p =
             new CTaskComplexFleeShooting(m_pFleeEntity, m_bScream, m_fSafeDistance, m_iFleeTime, m_iShootTime,
                                          m_iShootRecoverTime, m_iEntityPosCheckPeriod, m_fEntityPosChangeThreshold);
         break;
     case CTaskTypes::TASK_COMPLEX_WANDER:
-        pSubTask = new CTaskComplexWanderFlee(PEDMOVE_SPRINT, CGeneral::GetRandomNumberInRange(0, 8));
+        p = new CTaskComplexWanderFlee(PEDMOVE_SPRINT, CGeneral::GetRandomNumberInRange(0, 8));
         break;
     case CTaskTypes::TASK_COMPLEX_CAR_DRIVE_MISSION:
-        pSubTask = new CTaskComplexCarDriveMission(pPed->m_pMyVehicle, NULL, 1, 3, 40.0f);
+        p = new CTaskComplexCarDriveMission(pPed->m_pMyVehicle, NULL, 1, 3, 40.0f);
         break;
     case CTaskTypes::TASK_COMPLEX_STEAL_CAR:
-        pSubTask = new CTaskComplexStealCar(m_pStealVehicle);
+        p = new CTaskComplexStealCar(m_pStealVehicle);
         break;
     case CTaskTypes::TASK_COMPLEX_GO_TO_POINT_SHOOTING:
-        pSubTask = new CTaskComplexGoToPointShooting(
+        p = new CTaskComplexGoToPointShooting(
             PEDMOVE_RUN, m_pStealVehicle->GetPosition(), m_pStealVehicle, CVector(0.0f, 0.0f, 0.0f),
             CModelInfo::GetModelInfo(m_pStealVehicle->GetModelIndex())->GetColModel().GetBoundRadius() + 0.35f,
             CTaskComplexGoToPointAiming::ms_fSlowDownDistance);
         break;
     case CTaskTypes::TASK_FINISHED:
-        pSubTask = NULL;
+        p = NULL;
         break;
     }
-    return pSubTask;
+    return p;
 }
 
 CTask *CTaskComplexFleeAnyMeans::CreateNextSubTask(CPed *pPed)

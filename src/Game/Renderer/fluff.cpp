@@ -300,11 +300,11 @@ void CEscalators::Shutdown()
 void CEscalators::AddOne(const CVector &Point1, const CVector &Point2, const CVector &Point3, const CVector &Point4,
                          bool ArgGoingDown, CEntity *pOwner)
 {
-    for (Int32 C = 0; C < 32; C++)
+    for (Int32 Slot = 0; Slot < 32; Slot++)
     {
-        if (!aArray[C].bUsed)
+        if (!aArray[Slot].bUsed)
         {
-            aArray[C].AddThisOne(Point1, Point2, Point3, Point4, ArgGoingDown, pOwner);
+            aArray[Slot].AddThisOne(Point1, Point2, Point3, Point4, ArgGoingDown, pOwner);
             return;
         }
     }
