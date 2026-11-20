@@ -56,10 +56,10 @@ bool CColSphere::IntersectRay(const CVector &v, const CVector &w, CVector &v1, C
 
 bool CColSphere::IntersectPoint(const CVector &v) const
 {
-    CVector d;
-    d.FromSubtract(m_vecCentre, v);
+    CVector vDiff;
+    vDiff.FromSubtract(m_vecCentre, v);
 
-    return d.MagnitudeSqr() < m_fRadius * m_fRadius;
+    return vDiff.MagnitudeSqr() < m_fRadius * m_fRadius;
 }
 
 // the result is a flag that starts false: the original holds false in a register from the start, where returning the

@@ -237,11 +237,11 @@ CTask *CTaskComplexReactToGunAimedAt::ControlSubTask(CPed *pPed)
     if (m_pAggressorPed == NULL)
         return CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
 
-    CTask *pSubTask = m_pSubTask;
-    if (pSubTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_WANDER && m_timer.IsOutOfTime() &&
+    CTask *pReturnTask = m_pSubTask;
+    if (pReturnTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_WANDER && m_timer.IsOutOfTime() &&
         m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
-        pSubTask = NULL;
-    return pSubTask;
+        pReturnTask = NULL;
+    return pReturnTask;
 }
 
 CTask *CTaskComplexReactToGunAimedAt::CreateSubTask(const int iSubTaskType, CPed *pPed)
@@ -262,12 +262,12 @@ CTask *CTaskComplexReactToGunAimedAt::CreateSubTask(const int iSubTaskType, CPed
         break;
     case CTaskTypes::TASK_SIMPLE_ACHIEVE_HEADING:
     {
-        CVector vDiff;
-        vDiff.FromSubtract(m_pAggressorPed->GetPosition(), pPed->GetPosition());
-        float fHeading = CGeneral::GetRadianAngleBetweenPoints(vDiff.x, vDiff.y, 0.0f, 0.0f);
-        fHeading = CGeneral::LimitRadianAngle(fHeading);
-        pPed->SetDesiredHeading(fHeading);
-        pSubTask = new CTaskSimpleAchieveHeading(fHeading, CTaskSimpleAchieveHeading::ms_fHeadingChangeRateFrac,
+        CVector vDir;
+        vDir.FromSubtract(m_pAggressorPed->GetPosition(), pPed->GetPosition());
+        float fDesiredHeading = CGeneral::GetRadianAngleBetweenPoints(vDir.x, vDir.y, 0.0f, 0.0f);
+        fDesiredHeading = CGeneral::LimitRadianAngle(fDesiredHeading);
+        pPed->SetDesiredHeading(fDesiredHeading);
+        pSubTask = new CTaskSimpleAchieveHeading(fDesiredHeading, CTaskSimpleAchieveHeading::ms_fHeadingChangeRateFrac,
                                                  CTaskSimpleAchieveHeading::ms_fHeadingTolerance);
         break;
     }
@@ -400,12 +400,12 @@ CTask *CTaskComplexWaitForBackup::CreateSubTask(const int iSubTaskType, CPed *pP
         break;
     case CTaskTypes::TASK_SIMPLE_ACHIEVE_HEADING:
     {
-        CVector vDiff;
-        vDiff.FromSubtract(m_pAggressorPed->GetPosition(), pPed->GetPosition());
-        float fHeading = CGeneral::GetRadianAngleBetweenPoints(vDiff.x, vDiff.y, 0.0f, 0.0f);
-        fHeading = CGeneral::LimitRadianAngle(fHeading);
-        pPed->SetDesiredHeading(fHeading);
-        pSubTask = new CTaskSimpleAchieveHeading(fHeading, CTaskSimpleAchieveHeading::ms_fHeadingChangeRateFrac,
+        CVector vDir;
+        vDir.FromSubtract(m_pAggressorPed->GetPosition(), pPed->GetPosition());
+        float fDesiredHeading = CGeneral::GetRadianAngleBetweenPoints(vDir.x, vDir.y, 0.0f, 0.0f);
+        fDesiredHeading = CGeneral::LimitRadianAngle(fDesiredHeading);
+        pPed->SetDesiredHeading(fDesiredHeading);
+        pSubTask = new CTaskSimpleAchieveHeading(fDesiredHeading, CTaskSimpleAchieveHeading::ms_fHeadingChangeRateFrac,
                                                  CTaskSimpleAchieveHeading::ms_fHeadingTolerance);
         break;
     }

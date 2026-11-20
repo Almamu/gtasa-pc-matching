@@ -8,11 +8,11 @@
 #include "../Core/Camera.h"
 #include "../Vehicles/handlingMgr.h"
 
-void NotifyTrapFire(unsigned int nTrap)
+void NotifyTrapFire(unsigned int id)
 {
 }
 
-void NotifyTriggerFail(unsigned int nTrigger)
+void NotifyTriggerFail(unsigned int id)
 {
 }
 

@@ -420,9 +420,9 @@ bool8 Interior_c::IsVisible()
 
     if (m_box->m_door > 0)
     {
-        CVector diff = camPos - CVector(m_doorPos);
-        diff.z = 0.0f;
-        if (diff.MagnitudeSqr() < 100.0f)
+        CVector vec = camPos - CVector(m_doorPos);
+        vec.z = 0.0f;
+        if (vec.MagnitudeSqr() < 100.0f)
             return true;
     }
 

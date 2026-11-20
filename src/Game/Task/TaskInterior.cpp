@@ -494,9 +494,9 @@ CTask *CTaskInteriorUseInfo::CreateNextSubTask(CPed *pPed)
                 {
                     ((CTaskInteriorShopKeeper *)pShopKeeperTask)->m_startServeAnim = true;
                     pPed->Say(CONTEXT_GLOBAL_SHOP_BUY, 0, 1.0f, false, false, false);
-                    CTaskComplexSequence *pTaskSeq = new CTaskComplexSequence();
-                    pTaskSeq->AddTask(new CTaskSimpleRunAnim(ANIM_INT_SHOP_PED, ANIM_INT_SHOP_PAY, 4.0f, false));
-                    return pTaskSeq;
+                    CTaskComplexSequence *pSeqTask = new CTaskComplexSequence();
+                    pSeqTask->AddTask(new CTaskSimpleRunAnim(ANIM_INT_SHOP_PED, ANIM_INT_SHOP_PAY, 4.0f, false));
+                    return pSeqTask;
                 }
             }
         }

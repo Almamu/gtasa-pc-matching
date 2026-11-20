@@ -24,7 +24,7 @@ CEventGroup::~CEventGroup()
 // join a group (TASK_COMPLEX_BE_IN_GROUP), which ends up alone at slot 0
 void CEventGroup::Flush(const bool bKeepJoinGroupScriptCommands)
 {
-    CEvent *pJoinGroupEvent = NULL;
+    CEvent *pEventToKeep = NULL;
     if (bKeepJoinGroupScriptCommands)
     {
         int i;
@@ -36,7 +36,7 @@ void CEventGroup::Flush(const bool bKeepJoinGroupScriptCommands)
                 CTask *pTask = ((CEventScriptCommand *)pEvent)->GetTask();
                 if (pTask && pTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_BE_IN_GROUP)
                 {
-                    pJoinGroupEvent = m_events[i];
+                    pEventToKeep = m_events[i];
                     m_events[i] = NULL;
                     break;
                 }
@@ -53,9 +53,9 @@ void CEventGroup::Flush(const bool bKeepJoinGroupScriptCommands)
         }
     }
     m_iNoOfEvents = 0;
-    if (pJoinGroupEvent)
+    if (pEventToKeep)
     {
-        m_events[0] = pJoinGroupEvent;
+        m_events[0] = pEventToKeep;
         m_iNoOfEvents = 1;
     }
 }
@@ -69,34 +69,34 @@ CEvent *CEventGroup::Add(CEvent &rEvent, const bool bForcePersistence)
     {
         bool bInformGroup = false;
         bool bWillRespond = true;
-        bool bInformRespectedFriends = false;
-        bool bTriggerLookAt = false;
+        bool bInformFrnds = false;
+        bool bLookAt = false;
         if (rEvent.HasEditableResponse())
         {
-            CEventEditableResponse &rEditable = (CEventEditableResponse &)rEvent;
-            bInformGroup = rEditable.ComputeResponseTaskOfType(m_pPed, CTaskTypes::TASK_SIMPLE_INFORM_GROUP);
-            bInformRespectedFriends =
-                rEditable.ComputeResponseTaskOfType(m_pPed, CTaskTypes::TASK_SIMPLE_INFORM_RESPECTED_FRIENDS);
-            bTriggerLookAt =
-                rEditable.ComputeResponseTaskOfType(m_pPed, CTaskTypes::TASK_SIMPLE_LOOK_AT_ENTITY_OR_COORD);
-            rEditable.ComputeResponseTaskType(m_pPed, false);
-            if (!rEditable.WillRespond() &&
-                !(rEvent.GetEventType() == CEventTypes::EVENT_DAMAGE && rEditable.m_bWitnessedFirstHand))
+            CEventEditableResponse &rEventEditableResponse = (CEventEditableResponse &)rEvent;
+            bInformGroup = rEventEditableResponse.ComputeResponseTaskOfType(m_pPed, CTaskTypes::TASK_SIMPLE_INFORM_GROUP);
+            bInformFrnds =
+                rEventEditableResponse.ComputeResponseTaskOfType(m_pPed, CTaskTypes::TASK_SIMPLE_INFORM_RESPECTED_FRIENDS);
+            bLookAt =
+                rEventEditableResponse.ComputeResponseTaskOfType(m_pPed, CTaskTypes::TASK_SIMPLE_LOOK_AT_ENTITY_OR_COORD);
+            rEventEditableResponse.ComputeResponseTaskType(m_pPed, false);
+            if (!rEventEditableResponse.WillRespond() &&
+                !(rEvent.GetEventType() == CEventTypes::EVENT_DAMAGE && rEventEditableResponse.m_bWitnessedFirstHand))
                 bWillRespond = false;
         }
         if (!rEvent.AffectsPed(m_pPed))
             return NULL;
         if (rEvent.HasEditableResponse())
         {
-            CEventEditableResponse &rEditable = (CEventEditableResponse &)rEvent;
+            CEventEditableResponse &rEventEditableResponse = (CEventEditableResponse &)rEvent;
             if (bInformGroup)
-                rEditable.InformGroup(m_pPed);
-            if (bInformRespectedFriends && !(rEvent.GetEventType() == CEventTypes::EVENT_DAMAGE &&
+                rEventEditableResponse.InformGroup(m_pPed);
+            if (bInformFrnds && !(rEvent.GetEventType() == CEventTypes::EVENT_DAMAGE &&
                                              ((CEventDamage &)rEvent).GetIsStealthMode()))
-                rEditable.InformRespectedFriends(m_pPed);
-            if (bTriggerLookAt)
-                rEditable.TriggerLookAt(m_pPed);
-            rEditable.InformVehicleOccupants(m_pPed);
+                rEventEditableResponse.InformRespectedFriends(m_pPed);
+            if (bLookAt)
+                rEventEditableResponse.TriggerLookAt(m_pPed);
+            rEventEditableResponse.InformVehicleOccupants(m_pPed);
         }
         m_pPed->GetPedIntelligence()->RecordEventForScript(rEvent.GetEventType(), rEvent.GetEventPriority());
         if (!bWillRespond)

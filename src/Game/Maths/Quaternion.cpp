@@ -114,10 +114,10 @@ void CQuaternion::Get(float *pax, float *pay, float *paz) const
 void CQuaternion::Get(RwV3d *pVec, float *fRotation) const
 {
     *fRotation = CMaths::ACos(w * 2.0f);
-    float invs = 1.0f / CMaths::Sin(*fRotation);
-    pVec->x = x * invs;
-    pVec->y = y * invs;
-    pVec->z = z * invs;
+    float fOOSinRotation = 1.0f / CMaths::Sin(*fRotation);
+    pVec->x = x * fOOSinRotation;
+    pVec->y = y * fOOSinRotation;
+    pVec->z = z * fOOSinRotation;
 }
 
 void CQuaternion::Multiply(const CQuaternion &quat1, const CQuaternion &quat2)

@@ -495,20 +495,20 @@ void CSprite2d::DrawTxRect(const CRect &Rectangle, const CRGBA &rgba)
     RwIm2DRenderPrimitive_BUGFIX(rwPRIMTYPETRIFAN, maVertices, 4);
 }
 
-void CSprite2d::DrawRect(const CRect &Rectangle, const CRGBA &TopLeftrgba, const CRGBA &TopRightrgba,
-                         const CRGBA &BottomLeftrgba, const CRGBA &BottomRightrgba)
+void CSprite2d::DrawRect(const CRect &Rectangle, const CRGBA &topleftrgba, const CRGBA &toprightrgba,
+                         const CRGBA &bottomleftrgba, const CRGBA &bottomrightrgba)
 {
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void *)NULL);
 
-    SetVertices(Rectangle, TopLeftrgba, TopRightrgba, BottomLeftrgba, BottomRightrgba);
+    SetVertices(Rectangle, topleftrgba, toprightrgba, bottomleftrgba, bottomrightrgba);
 
     RwIm2DRenderPrimitive_BUGFIX(rwPRIMTYPETRIFAN, maVertices, 4);
 }
 
-void CSprite2d::DrawRectXLU(const CRect &Rectangle, const CRGBA &TopLeftrgba, const CRGBA &TopRightrgba,
-                            const CRGBA &BottomLeftrgba, const CRGBA &BottomRightrgba)
+void CSprite2d::DrawRectXLU(const CRect &Rectangle, const CRGBA &topleftrgba, const CRGBA &toprightrgba,
+                            const CRGBA &bottomleftrgba, const CRGBA &bottomrightrgba)
 {
-    SetVertices(Rectangle, TopLeftrgba, TopRightrgba, BottomLeftrgba, BottomRightrgba);
+    SetVertices(Rectangle, topleftrgba, toprightrgba, bottomleftrgba, bottomrightrgba);
 
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void *)NULL);
     RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);

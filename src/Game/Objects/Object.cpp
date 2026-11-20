@@ -473,12 +473,12 @@ void CObject::TryToFreeUpTempObjects(int32 num)
 
 void CObject::DeleteAllTempObjects()
 {
-    CObjectPool &pool = CPools::GetObjectPool();
-    int32 size = pool.GetSize();
+    CObjectPool &pObjPool = CPools::GetObjectPool();
+    int32 nPoolSize = pObjPool.GetSize();
 
-    for (int32 i = 0; i < size; i++)
+    for (int32 i = 0; i < nPoolSize; i++)
     {
-        CObject *pObject = pool.GetSlot(i);
+        CObject *pObject = pObjPool.GetSlot(i);
         if (pObject)
         {
             if (pObject->ObjectCreatedBy == TEMP_OBJECT)
@@ -492,12 +492,12 @@ void CObject::DeleteAllTempObjects()
 
 void CObject::DeleteAllMissionObjects()
 {
-    CObjectPool &pool = CPools::GetObjectPool();
-    int32 size = pool.GetSize();
+    CObjectPool &pObjPool = CPools::GetObjectPool();
+    int32 nPoolSize = pObjPool.GetSize();
 
-    for (int32 i = 0; i < size; i++)
+    for (int32 i = 0; i < nPoolSize; i++)
     {
-        CObject *pObject = pool.GetSlot(i);
+        CObject *pObject = pObjPool.GetSlot(i);
         if (pObject)
         {
             if (pObject->ObjectCreatedBy == MISSION_OBJECT || pObject->ObjectCreatedBy == MISSION_BRAIN_OBJECT)
@@ -511,12 +511,12 @@ void CObject::DeleteAllMissionObjects()
 
 void CObject::DeleteAllTempObjectsInArea(CVector Centre, float Radius)
 {
-    CObjectPool &pool = CPools::GetObjectPool();
-    int32 size = pool.GetSize();
+    CObjectPool &pObjPool = CPools::GetObjectPool();
+    int32 nPoolSize = pObjPool.GetSize();
 
-    for (int32 i = 0; i < size; i++)
+    for (int32 i = 0; i < nPoolSize; i++)
     {
-        CObject *pObject = pool.GetSlot(i);
+        CObject *pObject = pObjPool.GetSlot(i);
         if (pObject)
         {
             if (pObject->ObjectCreatedBy == TEMP_OBJECT)
@@ -604,10 +604,10 @@ bool CObject::CanBeUsedToTakeCoverBehind()
     if (pModelInfo->AsAtomicModelInfoPtr() && pModelInfo->AsAtomicModelInfoPtr()->GetDoesNotProvideCover())
         return false;
 
-    float fHeight = CModelInfo::GetColModel(GetModelIndex()).GetBoundBoxMax().z -
+    float BoundingBoxHeight = CModelInfo::GetColModel(GetModelIndex()).GetBoundBoxMax().z -
                     CModelInfo::GetColModel(GetModelIndex()).GetBoundBoxMin().z;
 
-    if (fHeight < 1.25f && fHeight > 0.75f && GetMatrix().zz > 0.9f)
+    if (BoundingBoxHeight < 1.25f && BoundingBoxHeight > 0.75f && GetMatrix().zz > 0.9f)
         return true;
 
     return false;

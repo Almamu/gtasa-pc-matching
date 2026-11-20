@@ -212,20 +212,20 @@ CTask *CTaskComplexPartner::CreateFirstSubTask(CPed *pPed)
 {
     if (m_isLeader && m_taskType == CTaskTypes::TASK_COMPLEX_PARTNER_CHAT)
     {
-        CTaskComplexPartnerChat *pTaskChat = (CTaskComplexPartnerChat *)this;
-        if (pTaskChat->m_useAudio)
+        CTaskComplexPartnerChat *pChatTask = (CTaskComplexPartnerChat *)this;
+        if (pChatTask->m_useAudio)
         {
             if (CAEPedSpeechAudioEntity::RequestPedConversation(pPed, m_pPartner) == false)
             {
-                if (!pTaskChat->m_defaultToNonAudio)
+                if (!pChatTask->m_defaultToNonAudio)
                 {
                     return NULL;
                 }
-                pTaskChat->m_useAudio = false;
+                pChatTask->m_useAudio = false;
             }
             else
             {
-                pTaskChat->m_chatStarted = true;
+                pChatTask->m_chatStarted = true;
             }
         }
     }
@@ -392,8 +392,8 @@ void CTaskComplexPartner::RemoveStreamedAnims()
             m_animsReferenced = false;
             return;
         }
-        int32 animBlockIndex = CAnimManager::GetAnimationBlockIndex(m_animString);
-        CAnimManager::RemoveAnimBlockRef(animBlockIndex);
+        int32 blockIndex = CAnimManager::GetAnimationBlockIndex(m_animString);
+        CAnimManager::RemoveAnimBlockRef(blockIndex);
         m_animsReferenced = false;
     }
 }
@@ -715,9 +715,9 @@ CTaskComplexChat::~CTaskComplexChat()
 
 CTask *CTaskComplexChat::Clone() const
 {
-    CTaskComplexChat *pClone = new CTaskComplexChat(m_isChatter, m_pPartner, m_stage, m_GlobalSpeechContext);
-    pClone->m_taskFinished = m_taskFinished;
-    return pClone;
+    CTaskComplexChat *pTask = new CTaskComplexChat(m_isChatter, m_pPartner, m_stage, m_GlobalSpeechContext);
+    pTask->m_taskFinished = m_taskFinished;
+    return pTask;
 }
 
 CTask *CTaskComplexChat::CreateNextSubTask(CPed *pPed)
@@ -907,21 +907,21 @@ CTask *CTaskComplexWalkAlongsidePed::CreateNextSubTask(CPed *pPed)
         return NULL;
     }
 
-    CTask *pSubTask = NULL;
+    CTask *pNewSubTask = NULL;
     switch (m_pSubTask->GetTaskType())
     {
     case CTaskTypes::TASK_SIMPLE_STAND_STILL:
-        pSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_SEEK_ENTITY, pPed);
+        pNewSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_SEEK_ENTITY, pPed);
         break;
     case CTaskTypes::TASK_COMPLEX_LEAVE_CAR:
-        pSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_SEEK_ENTITY, pPed);
+        pNewSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_SEEK_ENTITY, pPed);
         break;
     case CTaskTypes::TASK_COMPLEX_SEEK_ENTITY:
-        pSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_STAND_STILL, pPed);
+        pNewSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_STAND_STILL, pPed);
         break;
     }
 
-    return pSubTask;
+    return pNewSubTask;
 }
 
 CTask *CTaskComplexWalkAlongsidePed::CreateSubTask(const int iSubTaskType, CPed *pPed) const

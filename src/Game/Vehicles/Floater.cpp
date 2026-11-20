@@ -71,12 +71,12 @@ bool cBuoyancy::ProcessBuoyancy(CPhysical *pPhysical, float fBouyConst, CVector 
             SimpleCalcBuoyancy(pPhysical);
         }
 
-        float fResult = CalcBuoyancyForce(pPhysical, pCentreOfBuoyancy, pBuoyancyForce);
+        float fForce = CalcBuoyancyForce(pPhysical, pCentreOfBuoyancy, pBuoyancyForce);
 
         if (bIsBoat)
             return true;
 
-        if (fResult != 0.0f)
+        if (fForce != 0.0f)
             return true;
     }
 

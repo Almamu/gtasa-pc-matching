@@ -64,11 +64,11 @@ int32 FxFrustumInfo_c::IsCollision(FxSphere_c *sphere)
 
     for (int32 i = 0; i < 4; i++)
     {
-        int32 planeId = (sphere->m_lastPlaneRejected + i) & 3;
+        int32 index = (sphere->m_lastPlaneRejected + i) & 3;
 
-        if (sphere->GetDistToPlane(&m_planes[planeId]) > sphere->m_radius)
+        if (sphere->GetDistToPlane(&m_planes[index]) > sphere->m_radius)
         {
-            sphere->m_lastPlaneRejected = planeId;
+            sphere->m_lastPlaneRejected = index;
             return false;
         }
     }

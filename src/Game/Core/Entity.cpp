@@ -194,14 +194,14 @@ bool CEntity::DoesNotCollideWithFlyers()
     return false;
 }
 
-RpMaterial *MaterialUpdateUVAnimCB(RpMaterial *pMaterial, void *pData)
+RpMaterial *MaterialUpdateUVAnimCB(RpMaterial *material, void *data)
 {
-    if (RpMaterialUVAnimExists(pMaterial))
+    if (RpMaterialUVAnimExists(material))
     {
-        RpMaterialUVAnimAddAnimTime(pMaterial, CTimer::GetTimeStepInSeconds());
-        RpMaterialUVAnimApplyUpdate(pMaterial);
+        RpMaterialUVAnimAddAnimTime(material, CTimer::GetTimeStepInSeconds());
+        RpMaterialUVAnimApplyUpdate(material);
     }
-    return pMaterial;
+    return material;
 }
 
 void CEntity::BuildWindSockMatrix()
@@ -288,9 +288,9 @@ void CEntity::PreRenderForGlassWindow()
     }
 }
 
-static RpMaterial *SetCompAlphaCB(RpMaterial *pMaterial, void *data)
+static RpMaterial *SetCompAlphaCB(RpMaterial *pMaterial, void *pData)
 {
-    pMaterial->color.alpha = (RwUInt8)(int32)data;
+    pMaterial->color.alpha = (RwUInt8)(int32)pData;
     return pMaterial;
 }
 
