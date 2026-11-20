@@ -924,7 +924,7 @@ CAESound *CAESoundManager::RequestNewSound(CAESound *pRequestedSound)
 Int16 CAESoundManager::AreSoundsPlayingInBankSlot(Int16 BankSlotID)
 {
     Int16 i;
-    Bool8 bSoundsInBankSlot = FALSE;
+    Bool8 VirtuallyPlaying = FALSE;
 
     for (i = 0; i < MAX_VIRTUAL_SOUNDS; i++)
     {
@@ -934,12 +934,12 @@ Int16 CAESoundManager::AreSoundsPlayingInBankSlot(Int16 BankSlotID)
             {
                 if (m_VirtuallyPlayingSoundList[i].GetPhysicallyPlaying())
                     return AE_SOUND_PHYSICALLY_PLAYING;
-                bSoundsInBankSlot = TRUE;
+                VirtuallyPlaying = TRUE;
             }
         }
     }
 
-    if (bSoundsInBankSlot)
+    if (VirtuallyPlaying)
         return AE_SOUND_VIRTUALLY_PLAYING;
 
     return AE_SOUND_NOT_PLAYING;
@@ -948,7 +948,7 @@ Int16 CAESoundManager::AreSoundsPlayingInBankSlot(Int16 BankSlotID)
 Int16 CAESoundManager::AreSoundsOfThisEventPlayingForThisEntity(Int16 nAudioEvent, CAEAudioEntity *pAudioEntity)
 {
     Int16 i;
-    Bool8 bSoundsOfThisEvent = FALSE;
+    Bool8 VirtuallyPlaying = FALSE;
 
     for (i = 0; i < MAX_VIRTUAL_SOUNDS; i++)
     {
@@ -959,12 +959,12 @@ Int16 CAESoundManager::AreSoundsOfThisEventPlayingForThisEntity(Int16 nAudioEven
             {
                 if (m_VirtuallyPlayingSoundList[i].GetPhysicallyPlaying())
                     return AE_SOUND_PHYSICALLY_PLAYING;
-                bSoundsOfThisEvent = TRUE;
+                VirtuallyPlaying = TRUE;
             }
         }
     }
 
-    if (bSoundsOfThisEvent)
+    if (VirtuallyPlaying)
         return AE_SOUND_VIRTUALLY_PLAYING;
 
     return AE_SOUND_NOT_PLAYING;
@@ -975,7 +975,7 @@ Int16 CAESoundManager::AreSoundsOfThisEventPlayingForThisEntityAndPhysical(Int16
                                                                            CPhysical *pPhysical)
 {
     Int16 i;
-    Bool8 bSoundsOfThisEvent = FALSE;
+    Bool8 VirtuallyPlaying = FALSE;
 
     for (i = 0; i < MAX_VIRTUAL_SOUNDS; i++)
     {
@@ -987,12 +987,12 @@ Int16 CAESoundManager::AreSoundsOfThisEventPlayingForThisEntityAndPhysical(Int16
             {
                 if (m_VirtuallyPlayingSoundList[i].GetPhysicallyPlaying())
                     return AE_SOUND_PHYSICALLY_PLAYING;
-                bSoundsOfThisEvent = TRUE;
+                VirtuallyPlaying = TRUE;
             }
         }
     }
 
-    if (bSoundsOfThisEvent)
+    if (VirtuallyPlaying)
         return AE_SOUND_VIRTUALLY_PLAYING;
 
     return AE_SOUND_NOT_PLAYING;

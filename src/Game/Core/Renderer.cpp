@@ -1191,18 +1191,18 @@ int32 CRenderer::GetObjectsInFrustum(CEntity **pEntityList, float farPlane, RwMa
 
     CWorld::AdvanceCurrentScanCode();
 
-    RwMatrix *pCamMatrix = pMatrix == NULL ? RwFrameGetMatrix(RwCameraGetFrame(TheCamera.m_pRwCamera)) : pMatrix;
+    RwMatrix *pMatrix2 = pMatrix == NULL ? RwFrameGetMatrix(RwCameraGetFrame(TheCamera.m_pRwCamera)) : pMatrix;
 
     ms_vecCameraPosition = TheCamera.GetPosition();
     ms_fFarClipPlane = 300.0f;
 
-    if (pCamMatrix->at.z > 0.0f)
+    if (pMatrix2->at.z > 0.0f)
     {
         frustumPoints[1] = frustumPoints[4];
         frustumPoints[2] = frustumPoints[3];
     }
 
-    RwV3dTransformPoints(frustumPoints, frustumPoints, 13, pCamMatrix);
+    RwV3dTransformPoints(frustumPoints, frustumPoints, 13, pMatrix2);
 
     frustumTri[0].x = WORLD_TO_SECTOR(frustumPoints[0].x);
     frustumTri[0].y = WORLD_TO_SECTOR(frustumPoints[0].y);

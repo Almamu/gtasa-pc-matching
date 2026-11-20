@@ -174,17 +174,31 @@ void CMatrix::SetScale(float sx, float sy, float sz)
     tz = 0.0f;
 }
 
-void CMatrix::SetTranslate(float x, float y, float z)
+// libGTASA's DWARF names the parameters tx, ty and tz, after the members they set, so the members are reached through
+// this->. SetTranslate has no inlined ResetOrientation or SetTranslateOnly: its stores are on its own lines, three
+// to a line (`xx = 1.0f; yx = 0.0f; zx = 0.0f;`), then `this->tx = tx; ...` (the stm at 250:11, the column of `=`
+// after `this->tx`). An r15c splice of this text into Android's file gives libGTASA's rows exactly.
+void CMatrix::SetTranslate(float tx, float ty, float tz)
 {
-    ResetOrientation();
-    SetTranslateOnly(x, y, z);
+    xx = 1.0f;
+    yx = 0.0f;
+    zx = 0.0f;
+    xy = 0.0f;
+    yy = 1.0f;
+    zy = 0.0f;
+    xz = 0.0f;
+    yz = 0.0f;
+    zz = 1.0f;
+    this->tx = tx;
+    this->ty = ty;
+    this->tz = tz;
 }
 
-void CMatrix::SetTranslateOnly(float x, float y, float z)
+void CMatrix::SetTranslateOnly(float tx, float ty, float tz)
 {
-    tx = x;
-    ty = y;
-    tz = z;
+    this->tx = tx;
+    this->ty = ty;
+    this->tz = tz;
 }
 
 void CMatrix::SetRotateXOnly(float a)
@@ -289,20 +303,41 @@ void CMatrix::SetRotate(const CQuaternion &q)
     // Android reads q's members in each product. The original copies q.z and q.w to stack slots with integer moves
     // before any arithmetic, which is how cl initialises float locals from memory: local copies of the members, as
     // docs/symptoms/2026-11-12-1732's operand kinds expect where Android's text can't give the code
-    float x = q.x, y = q.y, z = q.z, w = q.w;
-    float x2 = x + x, y2 = y + y, z2 = z + z;
-    float xx2 = x * x2, xy2 = x * y2, xz2 = x * z2;
-    float yy2 = y * y2, yz2 = y * z2, zz2 = z * z2;
-    float wx2 = w * x2, wy2 = w * y2, wz2 = w * z2;
-    xx = 1.0f - (yy2 + zz2);
-    yx = xy2 + wz2;
-    zx = xz2 - wy2;
-    xy = xy2 - wz2;
-    yy = 1.0f - (xx2 + zz2);
-    zy = yz2 + wx2;
-    xz = xz2 + wy2;
-    yz = yz2 - wx2;
-    zz = 1.0f - (xx2 + yy2);
+    // libGTASA's DWARF declares each local on a line of its own and names the products xx ... wz, which shadow the
+    // members, so the stores go through GetRight(), GetForward() and GetUp(): an r15c splice of this form gives
+    // libGTASA's rows and columns exactly (`this->xx = ...` puts every store at another column)
+    float x = q.x;
+    float y = q.y;
+    float z = q.z;
+    float w = q.w;
+
+    float x2 = x + x;
+    float y2 = y + y;
+    float z2 = z + z;
+
+    float xx = x * x2;
+    float xy = x * y2;
+    float xz = x * z2;
+
+    float yy = y * y2;
+    float yz = y * z2;
+    float zz = z * z2;
+
+    float wx = w * x2;
+    float wy = w * y2;
+    float wz = w * z2;
+
+    GetRight().x = 1.0f - (yy + zz);
+    GetRight().y = xy + wz;
+    GetRight().z = xz - wy;
+
+    GetForward().x = xy - wz;
+    GetForward().y = 1.0f - (xx + zz);
+    GetForward().z = yz + wx;
+
+    GetUp().x = xz + wy;
+    GetUp().y = yz - wx;
+    GetUp().z = 1.0f - (xx + yy);
 }
 
 void CMatrix::RotateX(float a)
