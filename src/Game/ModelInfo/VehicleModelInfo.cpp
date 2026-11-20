@@ -29,6 +29,14 @@ extern "C" RwInt32 _rpMaterialListAppendMaterial(RpMaterialList *matList, RpMate
 
 int8 CVehicleModelInfo::ms_compsToUse[2] = {-2, -2};
 
+// The original's .bss (b4dbe8-b4e6d8) is the plain definitions reversed, gStoredMaterials to ms_numWheelUpgrades, then
+// the statics VehicleModelInfo.h's bodies touch first, in the reverse of that order (ms_compsUsed, ms_pRemapTexture,
+// ms_vehicleColourTable, m_pInfoPool), then the run from gbUseCarColTex (b4e684) to initialised (b4e6bc) in definition
+// order, then the header constants and ms_linkedUpgrades. That run's zero initialisers stand for that: under /Yu, a
+// zero-initialised global comes after the plain ones, in definition order (docs/symptoms/2026-11-20-1342-*). Android's
+// have none (K, #3296).
+bool gbUseCarColTex = false;
+
 CPool<CVehicleModelInfo::CVehicleStructure, CVehicleModelInfo::CVehicleStructure>
     *CVehicleModelInfo::CVehicleStructure::m_pInfoPool;
 
@@ -490,9 +498,15 @@ VehicleDesc CVehicleModelInfo::ms_vehicleDescs[] = {
     {trainIds}, {fakeHeliIds}, {fakePlaneIds}, {bikeIds}, {bmxIds},   {trailerIds},
 };
 
+// holds the common vehicle textures: FileLoader's SetupCommonData sets it (PC's, after gbUseCarColTex: b4e688)
+RwTexDictionary *vehicleTxd = NULL;
+
 RwRGBA CVehicleModelInfo::ms_vehicleColourTable[128];
-RwTexture *CVehicleModelInfo::ms_pLightsTexture;
-RwTexture *CVehicleModelInfo::ms_pLightsOnTexture;
+RwTexture *CVehicleModelInfo::ms_pLightsTexture = NULL;
+RwTexture *CVehicleModelInfo::ms_pLightsOnTexture = NULL;
+// the labels of these two, and of GetNumWheelUpgrades and GetWheelUpgrade, are the wrong way round: the 120 bytes are the wheels
+int16 CVehicleModelInfo::ms_numWheelUpgrades[4];
+int16 CVehicleModelInfo::ms_upgradeWheels[4][15];
 int8 CVehicleModelInfo::ms_compsUsed[2];
 uint8 CVehicleModelInfo::ms_currentCol[4];
 RwTexture *CVehicleModelInfo::ms_pRemapTexture;
@@ -502,12 +516,11 @@ RwTexture *gpWhiteTexture;
 
 bool CVehicleModelInfo::ms_lightsOn[4];
 
-// the labels of these two, and of GetNumWheelUpgrades and GetWheelUpgrade, are the wrong way round: the 120 bytes are the wheels
-int16 CVehicleModelInfo::ms_numWheelUpgrades[4];
-int16 CVehicleModelInfo::ms_upgradeWheels[4][15];
-
-// holds the common vehicle textures: FileLoader's SetupCommonData sets it
-RwTexDictionary *vehicleTxd;
+// real name unknown: three unread dwords of PC's (b4e694-b4e6a0) between ms_pLightsOnTexture and gDefaultFindCB in the
+// zero-initialised run, which libGTASA's unit doesn't have (cl keeps an unread static with an initialiser)
+static int32 vehicleModelInfoUnreferencedWord1 = 0;
+static int32 vehicleModelInfoUnreferencedWord2 = 0;
+static int32 vehicleModelInfoUnreferencedWord3 = 0;
 
 CVehicleModelInfo::CVehicleStructure::CVehicleStructure()
 {
@@ -573,7 +586,7 @@ int16 CVehicleModelInfo::CLinkedUpgradeList::FindOtherUpgrade(int16 modelId) con
     return -1;
 }
 
-static RwTextureCallBackFind gDefaultFindCB;
+static RwTextureCallBackFind gDefaultFindCB = NULL;
 
 RwTexture *CVehicleModelInfo::FindTextureCB(const char *pTexname)
 {
@@ -1552,6 +1565,15 @@ void CVehicleModelInfo::ResetEditableMaterials(RpClump *pClump)
     }
 }
 
+// Android's, which its FindEditableMaterialList keeps the most of; PC's doesn't, so nothing reads them, but the original
+// has their five dwords (b4e6a4-b4e6b8) in the zero-initialised run, between gDefaultFindCB and pMatFxIdentityFrame as
+// Android's definitions are. cl drops an unread static without an initialiser, and keeps one with.
+static int32 maxNumMat1 = 0;
+static int32 maxNumMat2 = 0;
+static int32 maxNumMat3 = 0;
+static int32 maxNumMat4 = 0;
+static int32 maxNumDirt = 0;
+
 void CVehicleModelInfo::FindEditableMaterialList()
 {
     m_lastCol[0] = 255;
@@ -1668,9 +1690,9 @@ void CVehicleModelInfo::LoadEnvironmentMaps()
     CTxdStore::PopCurrentTxd();
 }
 
-static RwFrame *pMatFxIdentityFrame;
+static RwFrame *pMatFxIdentityFrame = NULL;
 static float fEnvMapCoefficient = 0.25f;
-static bool initialised;
+static bool initialised = false;
 
 void CVehicleModelInfo::ShutdownEnvironmentMaps()
 {

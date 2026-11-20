@@ -189,7 +189,6 @@ public:
     static int16 ms_upgradeWheels[4][15];
     static uint8 ms_currentCol[4];
     static RwTexture *ms_pRemapTexture;
-    static void SetRemapTexture(RwTexture *pRemap) { ms_pRemapTexture = pRemap; }
     static int8 ms_compsUsed[2];
     static int8 ms_compsToUse[2];
     // ms_lightsOn's indices: the DWARF's anonymous enum in the class (VehicleModelInfo.h:274)
@@ -266,13 +265,16 @@ public:
     int32 ChooseComponent();
     int32 ChooseSecondComponent();
     static int32 GetMaximumNumberOfPassengersFromNumberOfDoors(int32 model_index);
+    static void DeleteVehicleColourTextures();
+    static RwRGBA &GetVehicleColour(int32 col) { return ms_vehicleColourTable[col]; }
+    // the three bodies in Android's order (VehicleModelInfo.h's GetVehicleColour, SetRemapTexture, GetComponentsUsed):
+    // they touch the statics first, and VehicleModelInfo.cpp's .bss has those statics in the reverse of that order
+    static void SetRemapTexture(RwTexture *pRemap) { ms_pRemapTexture = pRemap; }
     static void GetComponentsUsed(int8 &comp1, int8 &comp2)
     {
         comp1 = ms_compsUsed[0];
         comp2 = ms_compsUsed[1];
     }
-    static void DeleteVehicleColourTextures();
-    static RwRGBA &GetVehicleColour(int32 col) { return ms_vehicleColourTable[col]; }
     void FindEditableMaterialList();
     void SetVehicleColour(uint8 col1, uint8 col2, uint8 col3, uint8 col4);
     uint8 GetNumPossibleColours() { return m_numPossibleColours; }

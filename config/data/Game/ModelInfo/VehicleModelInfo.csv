@@ -149,3 +149,4 @@ address,source,symbol,size,fill
 8a45c4,src/Game/ModelInfo/VehicleModelInfo.cpp,_$S2,24,00
 8a6458,src/Game/ModelInfo/VehicleModelInfo.cpp,?ms_compsToUse@CVehicleModelInfo@@2PACA,4908,00
 8a7784,src/Game/ModelInfo/VehicleModelInfo.cpp,?DOUBLE_WHEEL_POS_MULT@?EG@??PreprocessHierarchy@CVehicleModelInfo@@QAEXXZ@4MA,4,00
+b4dbe8,src/Game/ModelInfo/VehicleModelInfo.cpp,_gStoredMaterials,2924,00
