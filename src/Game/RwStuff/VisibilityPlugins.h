@@ -44,8 +44,13 @@ public:
     static Bool8 InsertAtomicIntoReallyDrawLastList(RpAtomic *pAtomic, float dist);
     static Bool8 InsertEntityIntoReallyDrawLastList(CEntity *pEntity, float dist);
     static Bool8 InsertObjectIntoSortedList(void *pObj, float dist, CVisibilityPlugins::RenderFunction fn);
-    static CLinkList<CVisibilityPlugins::AlphaObjectInfo> &GetAlphaList();
-    static CLinkList<CVisibilityPlugins::AlphaObjectInfo> &GetAlphaUnderwaterList();
+    // libGTASA's DWARF declares both here (VisibilityPlugins.h:82-83), as Android's header does, with no body in any
+    // unit; PC inlines them, and Renderer.cpp emits the copies (5531a0, 5531b0)
+    static CLinkList<CVisibilityPlugins::AlphaObjectInfo> &GetAlphaList() { return m_alphaEntityList; }
+    static CLinkList<CVisibilityPlugins::AlphaObjectInfo> &GetAlphaUnderwaterList()
+    {
+        return m_alphaUnderwaterEntityList;
+    }
     static void SetModelInfoIndex(RpAtomic *pAtomic, int32 index);
     static int32 GetModelInfoIndex(RpAtomic *pAtomic);
     static CBaseModelInfo *GetModelInfo(RpAtomic *pAtomic);
