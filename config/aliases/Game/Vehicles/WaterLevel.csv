@@ -82,7 +82,7 @@ name,label
 ?miLoungeTowelUp@@3GA,_miLoungeTowelUp
 ?miLoungeWoodDn@@3GA,_miLoungeWoodDn
 ?miLoungeWoodUp@@3GA,_miLoungeWoodUp
-?ms_SinTable@CMaths@@0PAMA,unk_bb3e00
+?ms_SinTable@CMaths@@2PAMA,unk_bb3e00
 ?ms_WaterFog@CWaterLevel@@2UwaterFog@1@A,unk_c21188
 ?ms_fTimeStep@CTimer@@2MA,_ZN6CTimer12ms_fTimeStepE
 ?nNoTempObjects@CObject@@2GA,_ZN7CObject14nNoTempObjectsE

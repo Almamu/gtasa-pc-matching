@@ -1036,10 +1036,10 @@ void CAutomobile::ScanForCrimes()
     {
         if (FindPlayerVehicle()->IsAlarmActivated())
         {
-            // FAKEMATCH (#3473): contradicted: libGTASA's DWARF has operator- inlined here (9559), no FromSubtract;
-            // `CVector Dist = FindPlayerVehicle()->GetPosition() - GetPosition();` is 4 bytes off (+9c)
+            // declared, then assigned: libGTASA's DWARF declares Dist on 9558 and inlines operator- on 9559, whose row
+            // starts at column 11, `Dist = FindPlayerVehicle()` three tabs in
             CVector Dist;
-            Dist.FromSubtract(FindPlayerVehicle()->GetPosition(), GetPosition());
+            Dist = FindPlayerVehicle()->GetPosition() - GetPosition();
             if (Dist.MagnitudeSqr() < 20.0f * 20.0f)
             {
                 CWorld::Players[CWorld::PlayerInFocus].pPed->SetWantedLevelNoDrop(WANTED_LEVEL1);

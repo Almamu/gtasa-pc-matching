@@ -27,6 +27,7 @@ const int32 SETTINGS_FILE_VERSION = 6;
 #include "../Vehicles/Vehicle.h"
 #include "../skeleton/skeleton.h"
 #include "../win/win.h"
+#include "../Core/Renderer.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -52,11 +53,6 @@ extern "C" char **GetVideoModeStringArray_();
 RwInt32 j__RwEngineGetNumVideoModes();
 extern "C" void CSettings__SetCurrentVideoMode(RwInt32 Mode);
 
-class CRenderer
-{
-public:
-    static float ms_lodDistScale;
-};
 
 
 // the actions the redefine screens list, in order (CONT_*: rows of the controls list)

@@ -27,6 +27,20 @@
 #include "../RwStuff/setup.h"
 #include "../Text/text.h"
 #include "../Control/replay.h"
+#include "../Task/cover.h"
+#include "../Control/entryexits.h"
+#include "../SaveLoad/GenericGameStorage.h"
+#include "../FrontEnd/loadingscreen.h"
+#include "../Pipes/PC_PlantsMgr.h"
+#include "Pools.h"
+#include "Renderer.h"
+#include "../Control/shopping.h"
+#include "../Renderer/specialfx.h"
+#include "../Renderer/Streaming.h"
+#include "../Control/stuntjump.h"
+#include "../Control/tag.h"
+#include "../RwStuff/TxdStore.h"
+#include "../Renderer/weather.h"
 
 // What Game.cpp only calls, for classes whose own headers don't have these yet
 class CAudioZones { public: static void Update(bool bForceUpdate, CVector TestCoors); };
@@ -48,14 +62,6 @@ class CColAccel { public: static void startCache(); static void endCache(); };
 class CCollision { public: static void Shutdown(); static void Update(); static void SortOutCollisionAfterLoad(); };
 class CConversations { public: static void Clear(); static void Update(); };
 class CCoronas { public: static void DoSunAndMoon(); static void Shutdown(); static void Update(); };
-class CCover
-{
-public:
-    static CPtrListDoubleLink m_ListOfProcessedBuildings;
-    static void Init();
-    static void Update();
-    static void CleanUpForShutdown() { m_ListOfProcessedBuildings.Flush(); }
-};
 class CCranes { public: static void InitCranes(); static void UpdateCranes(); };
 class CCullZones { public: static void Update(); };
 class CCustomBuildingRenderer { public: static void Shutdown(); static void Update(); };
@@ -63,7 +69,6 @@ class CCustomCarPlateMgr { public: static void Shutdown(); };
 class CCustomRoadsignMgr { public: static void Shutdown(); };
 class CDarkel { public: static void Init(); static void Update(); };
 class CDecisionMakerTypesFileLoader { public: static void ReStart(); };
-class CEntryExitManager { public: static void Shutdown(); static void ShutdownForRestart(); static void Update(); };
 class CEventScanner { public: static uint32 m_sDeadPedWalkingTimer; };
 class CFileLoader { public: static void LoadLevel(const char *pDatFile); };
 class CFont { public: static void InitPerFrame(); static void Shutdown(); };
@@ -77,13 +82,6 @@ public:
 class CGangWars { public: static void InitAtStartOfGame(); static void Update(); };
 class CGangs { public: static void Initialise(); };
 class CGarages { public: static void Init_AfterRestart(); static void Shutdown(); static void Update(); };
-class CGenericGameStorage
-{
-public:
-    static void InitRadioStationPositionList();
-    static bool RestoreForStartLoad();
-    static bool GenericLoad(bool &bWrongVersion);
-};
 class CGlass { public: static void Init(); static void Update(); };
 class CGrassRenderer { public: static void Shutdown(); };
 class CHeli { public: static void InitHelis(); static void UpdateHelis(); };
@@ -98,7 +96,6 @@ public:
     void ScanForNearbyEntities();
     bool IsActive() { return m_bIsActive; }
 };
-class CLoadingScreen { public: static void Shutdown(bool bFadeOut); };
 class CMBlur { public: static RwBool MotionBlurClose(); };
 class CMenuSystem { public: static void Initialise(); };
 class CMessages { public: static void Init(); };
@@ -115,35 +112,18 @@ class CPedGroups { public: static void CleanUpForShutDown(); };
 class CPedToPlayerConversations { public: static void Clear(); static void Update(); };
 class CPickups { public: static void Update(); };
 class CPlane { public: static void InitPlaneGenerationAndRemoval(); };
-class CPlantMgr { public: static void Shutdown(); static void Update(const CVector &CamPos); };
 class CPlayerSkin { public: static void Shutdown(); };
-class CPools { public: static void ShutDown(); };
 class CPopCycle { public: static void Initialise(); static void Update(); };
 class CPopulation { public: static void Initialise(); static void Update(bool bGeneratePeds); };
 class CPostEffects { public: static void Close(); static void ScriptResetForEffects(); static void Update(); };
 class CRadar { public: static void Initialise(); static void RemoveRadarSections(); static void Shutdown(); };
 class CRealTimeShadowManager { public: void Exit(); void Init(); };
-class CRenderer { public: static void Shutdown(); };
 class CRestart { public: static void Initialise(); };
 class CRoadBlocks { public: static void GenerateRoadBlocks(); static void Init(); };
 class CRopes { public: static void Init(); static void Shutdown(); static void Update(); };
 class CSetPieces { public: static void Init(); static void Update(); };
 class CShadows { public: static void Shutdown(); static void UpdatePermanentShadows(); };
-class CShopping { public: static void ShutdownForRestart(); };
 class CSkidmarks { public: static void Clear(); static void Shutdown(); static void Update(); };
-class CSpecialFX { public: static void Init(); static void Shutdown(); static void Update(); };
-class CStreaming
-{
-public:
-    static void DisableCopBikes(bool bDisable);
-    static void ReInit();
-    static void RemoveBigBuildings();
-    static void RemoveInappropriatePedModels();
-    static void Shutdown();
-    static void Update();
-};
-class CStuntJumpManager { public: static void Shutdown(); static void ShutdownForRestart(); static void Update(); };
-class CTagManager { public: static void ShutdownForRestart(); };
 class CTaskSimpleFight
 {
 public:
@@ -178,21 +158,12 @@ public:
     static void Update();
 };
 class CTrain { public: static void InitTrains(); static void Shutdown(); static void UpdateTrains(); };
-class CTxdStore
-{
-public:
-    static int32 FindTxdSlot(const char *pName);
-    static void GameShutdown();
-    static void RemoveTxdSlot(int32 nSlot);
-    static void Shutdown();
-};
 class CUserDisplay { public: static void Init(); static void Process(); };
 class CVehicleRecording { public: static void Init(); static void ShutDown(); };
 class CVisibilityPlugins { public: static void Shutdown(); };
 class CWaterCannons { public: static void Init(); static void Update(); };
 class CWaterLevel { public: static void PreRenderWater(); static void Shutdown(); };
 class CWeaponEffects { public: static void Init(); static void Shutdown(); };
-class CWeather { public: static void Init(); static void Update(); };
 class CWindModifiers
 {
 public:

@@ -34,7 +34,7 @@ name,label
 ?g_pRaster@@3PAURwRaster@@A,unk_a9ae64
 ?g_pVertex3d@@3PAURxObjSpace3DVertex@@A,unk_a9ae6c
 ?g_rwFlags@@3IA,flags
-?ms_SinTable@CMaths@@0PAMA,unk_bb3e00
+?ms_SinTable@CMaths@@2PAMA,unk_bb3e00
 ?ms_fTimeStep@CTimer@@2MA,_ZN6CTimer12ms_fTimeStepE
 __local_src_Game_Effects_fxEmitter__MAX_HORIZ_MOUSE_ACCEL,unk_85a774
 __local_src_Game_Effects_fxEmitter__MIN_HORIZONTAL_ACCEL,unk_a9ae70
