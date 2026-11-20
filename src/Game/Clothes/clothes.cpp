@@ -28,8 +28,8 @@
 uint32 CClothes::ms_clothesRules[600];
 uint32 CClothes::ms_numRuleTags;
 int32 CClothes::ms_clothesImageId;
-// Android's gOldClothesState; this binary's label is PlayerClothes
-CPedClothesDesc PlayerClothes;
+// libGTASA DWARF: clothes.cpp:35, a file static there (was PlayerClothes, the label's name)
+CPedClothesDesc gOldClothesState;
 
 void CPedClothesDesc::Initialise()
 {
@@ -330,7 +330,7 @@ void CPedClothesDesc::SetTextureAndModel(const char *pTex, const char *pModel, i
 void CClothes::Init()
 {
     for (int32 i = 0; i < CLOTHES_MAX_TEXTURES; i++)
-        PlayerClothes.SetTextureAndModel(0xffffffff, 0xffffffff, i);
+        gOldClothesState.SetTextureAndModel(0xffffffff, 0xffffffff, i);
     ms_numRuleTags = 0;
     ms_clothesImageId = CStreaming::AddImageToList("MODELS\\PLAYER.IMG", false);
     LoadClothesFile();
@@ -416,10 +416,10 @@ void CClothes::RebuildPlayer(CPlayerPed *pPlayer, bool bForReplay)
         pPlayer->GetPlayerData()->m_pClothes->SetStrengthStat(CStats::GetStatValue(STAT_MUSCLE));
     }
 
-    ConstructPedModel(pPlayer->GetModelIndex(), *pPlayer->GetPlayerData()->m_pClothes, &PlayerClothes, false);
+    ConstructPedModel(pPlayer->GetModelIndex(), *pPlayer->GetPlayerData()->m_pClothes, &gOldClothesState, false);
     pPlayer->Dress();
     RpAnimBlendClumpGiveAssociations((RpClump *)pPlayer->GetRwObject(), pAnims);
-    PlayerClothes = *pPlayer->GetPlayerData()->m_pClothes;
+    gOldClothesState = *pPlayer->GetPlayerData()->m_pClothes;
 }
 
 void CClothes::RebuildPlayerIfNeeded(CPlayerPed *pPlayer)

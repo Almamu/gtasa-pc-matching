@@ -51,7 +51,7 @@ name,label
 ?GetRwModelType@CClumpModelInfo@@UAEHXZ,_ZN15CClumpModelInfo14GetRwModelTypeEv
 ?GetTimeInfo@CLodTimeModelInfo@@UAEPAVCTimeInfo@@XZ,_ZN17CLodTimeModelInfo11GetTimeInfoEv
 ?GetTimeInfo@CTimeModelInfo@@UAEPAVCTimeInfo@@XZ,_ZN14CTimeModelInfo11GetTimeInfoEv
-?d2fxModels@@3V?$CStore@VC2dEffect@@$0GE@@@A,_d2fxModels
+?ms_2dEffectStore@@3V?$CStore@VC2dEffect@@$0GE@@@A,_d2fxModels
 ?ms_colModelBodyPart1@CTempColModels@@2VCColModel@@A,unk_968f70
 ?ms_colModelBodyPart2@CTempColModels@@2VCColModel@@A,unk_968fa0
 ?ms_colModelBonnet1@CTempColModels@@2VCColModel@@A,unk_968ee0

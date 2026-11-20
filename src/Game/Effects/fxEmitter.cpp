@@ -21,14 +21,6 @@
 // multiply) at one column: a macro (#2777). real name unknown: named from what it does
 #define FX_DIV64(x) ((x) / 64.0f)
 
-// FAKEMATCH (#2103): Android declares it in Camera.h without a body, and this file emits PC's
-// copy (4a13a0, with CMatrix::GetTranslate const's at 4a1390 through it); a body in Camera.h costs two header symbols
-// in every count-fragile file, Camera.cpp's among them, so it's here (copies13)
-inline const CMatrix &CCamera::GetOldMatrix() const
-{
-    return m_cameraMatrixOld;
-}
-
 // in the reverse of the original's .bss order, as the precompiled header lays out the last defined first
 RwIm3DVertex *g_pVertex3d;
 RwMatrix *g_pMatrix;
