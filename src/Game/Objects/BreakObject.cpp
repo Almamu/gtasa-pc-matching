@@ -66,19 +66,19 @@ RwStream *BreakableStreamWrite(RwStream *pStream, RwInt32 len, const void *pData
 
     BreakInfo_t *pInfo = *ppInfo;
 
-    if (pInfo)
-    {
-        RwStreamWrite(pStream, pInfo, sizeof(BreakInfo_t));
+    if (!pInfo)
+        return pStream;
 
-        RwStreamWrite(pStream, pInfo->verts, pInfo->numVerts * 3 * sizeof(float));
-        RwStreamWrite(pStream, pInfo->texCoords, pInfo->numVerts * 2 * sizeof(float));
-        RwStreamWrite(pStream, pInfo->preLitCols, pInfo->numVerts * 4 * sizeof(uint8));
-        RwStreamWrite(pStream, pInfo->vtxIndices, pInfo->numTris * 3 * sizeof(uint16));
-        RwStreamWrite(pStream, pInfo->groupId, pInfo->numTris * sizeof(uint16));
-        RwStreamWrite(pStream, pInfo->texNames, pInfo->numGroups * sizeof(Name32_t));
-        RwStreamWrite(pStream, pInfo->texMaskNames, pInfo->numGroups * sizeof(Name32_t));
-        RwStreamWrite(pStream, pInfo->matCols, pInfo->numGroups * 3 * sizeof(float));
-    }
+    RwStreamWrite(pStream, pInfo, sizeof(BreakInfo_t));
+
+    RwStreamWrite(pStream, pInfo->verts, pInfo->numVerts * 3 * sizeof(float));
+    RwStreamWrite(pStream, pInfo->texCoords, pInfo->numVerts * 2 * sizeof(float));
+    RwStreamWrite(pStream, pInfo->preLitCols, pInfo->numVerts * 4 * sizeof(uint8));
+    RwStreamWrite(pStream, pInfo->vtxIndices, pInfo->numTris * 3 * sizeof(uint16));
+    RwStreamWrite(pStream, pInfo->groupId, pInfo->numTris * sizeof(uint16));
+    RwStreamWrite(pStream, pInfo->texNames, pInfo->numGroups * sizeof(Name32_t));
+    RwStreamWrite(pStream, pInfo->texMaskNames, pInfo->numGroups * sizeof(Name32_t));
+    RwStreamWrite(pStream, pInfo->matCols, pInfo->numGroups * 3 * sizeof(float));
 
     return pStream;
 }

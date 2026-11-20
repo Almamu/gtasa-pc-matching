@@ -913,12 +913,16 @@ Bool8 CAEVehicleAudioEntity::IsAccInhibitedBackwards(cVehicleParams &vp)
 
 Bool8 CAEVehicleAudioEntity::IsAccInhibitedForLowSpeed(cVehicleParams &vp)
 {
-    return !m_bSingleGear && vp.fSpeed < AE_MIN_ACC_SPEED;
+    if (m_bSingleGear)
+        return false;
+    return vp.fSpeed < AE_MIN_ACC_SPEED;
 }
 
 Bool8 CAEVehicleAudioEntity::IsAccInhibitedForTime()
 {
-    return m_TimeBeforeAllowAccelerate < CTimer::GetTimeInMilliseconds();
+    if (m_TimeBeforeAllowAccelerate < CTimer::GetTimeInMilliseconds())
+        return true;
+    return false;
 }
 
 void CAEVehicleAudioEntity::InhibitAccForTime(UInt32 Time)
@@ -928,7 +932,9 @@ void CAEVehicleAudioEntity::InhibitAccForTime(UInt32 Time)
 
 Bool8 CAEVehicleAudioEntity::IsCrzInhibitedForTime()
 {
-    return m_TimeBeforeAllowCruise < CTimer::GetTimeInMilliseconds();
+    if (m_TimeBeforeAllowCruise < CTimer::GetTimeInMilliseconds())
+        return true;
+    return false;
 }
 
 void CAEVehicleAudioEntity::InhibitCrzForTime(UInt32 Time)
@@ -1632,7 +1638,7 @@ float CAEVehicleAudioEntity::GetFlyingMetalVolume(CPhysical *pPhysical)
     fTurnSpeedSqr = fTurnSpeedSqr / (0.75f * 0.75f);
 
     if (fTurnSpeedSqr < 0.00001f * 0.00001f)
-        Volume = -100.0f;
+        return -100.0f;
     else
         Volume = 10.0f * CAEAudioUtility::AudioLog10(fTurnSpeedSqr);
 

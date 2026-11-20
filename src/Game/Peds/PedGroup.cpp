@@ -1659,23 +1659,23 @@ CTaskAllocator *CGroupEventHandler::ComputeResponseLeaderEnterExit(const CEvent 
     const CEventLeaderEntryExit &rEventAreaCode = (const CEventLeaderEntryExit &)rEvent;
 
     CPed *pLeader = membership.GetLeader();
-    if (pLeader)
+    if (!pLeader)
+        return pAllocator;
+
+    int i;
+    for (i = 0; i < CPedGroupMembership::LEADER; i++)
     {
-        int i;
-        for (i = 0; i < CPedGroupMembership::LEADER; i++)
+        CPed *pFollower = membership.GetMember(i);
+        if (pFollower && !pFollower->m_nPedFlags.bInVehicle)
         {
-            CPed *pFollower = membership.GetMember(i);
-            if (pFollower && !pFollower->m_nPedFlags.bInVehicle)
+            CTaskSimpleWaitUntilLeaderAreaCodesMatch task(pLeader);
+            if (task.ProcessPed(pFollower))
             {
-                CTaskSimpleWaitUntilLeaderAreaCodesMatch task(pLeader);
-                if (task.ProcessPed(pFollower))
-                {
-                    pFollower->SetUsesCollision(true);
-                }
-                else
-                {
-                    pIntelligence->SetEventResponseTask(pFollower, true, task, false, CTaskSimpleNone(), -1);
-                }
+                pFollower->SetUsesCollision(true);
+            }
+            else
+            {
+                pIntelligence->SetEventResponseTask(pFollower, true, task, false, CTaskSimpleNone(), -1);
             }
         }
     }
@@ -2283,22 +2283,22 @@ CTaskAllocator *CGroupEventHandler::ComputeHassleThreatResponse(CPedGroup *pPedG
 CTaskAllocator *CGroupEventHandler::ComputeHassleSexyPedResponse(CPedGroup *pPedGroup, CPed *pSexyPed,
                                                                  CPed *pOriginatorPed)
 {
-    if (pSexyPed)
-    {
-        const CPedGroupMembership &membership = *pPedGroup->GetGroupMembership();
-        CPedGroupIntelligence *pIntelligence = pPedGroup->GetGroupIntelligence();
+    if (!pSexyPed)
+        return NULL;
 
-        int i;
-        for (i = 0; i < CPedGroupMembership::LEADER; i++)
+    const CPedGroupMembership &membership = *pPedGroup->GetGroupMembership();
+    CPedGroupIntelligence *pIntelligence = pPedGroup->GetGroupIntelligence();
+
+    int i;
+    for (i = 0; i < CPedGroupMembership::LEADER; i++)
+    {
+        if (CGeneral::GetRandomNumberInRange(0, 100) > 75)
         {
-            if (CGeneral::GetRandomNumberInRange(0, 100) > 75)
+            CPed *pMember = membership.GetMember(i);
+            if (pMember)
             {
-                CPed *pMember = membership.GetMember(i);
-                if (pMember)
-                {
-                    CTaskGangHasslePed task(pSexyPed, 0, 8000, 12000);
-                    pIntelligence->SetEventResponseTask(pMember, true, task, false, CTaskSimpleNone(), -1);
-                }
+                CTaskGangHasslePed task(pSexyPed, 0, 8000, 12000);
+                pIntelligence->SetEventResponseTask(pMember, true, task, false, CTaskSimpleNone(), -1);
             }
         }
     }
@@ -2498,20 +2498,20 @@ CTaskAllocator *CGroupEventHandler::ComputeGreetResponse(CPedGroup *pPedGroup, C
 CTaskAllocator *CGroupEventHandler::ComputeHandSignalResponse(CPedGroup *pPedGroup, CPed *pThreatPed,
                                                               CPed *pOriginatorPed)
 {
-    if (pThreatPed)
-    {
-        const CPedGroupMembership &membership = *pPedGroup->GetGroupMembership();
-        CPedGroupIntelligence *pIntelligence = pPedGroup->GetGroupIntelligence();
+    if (!pThreatPed)
+        return NULL;
 
-        int i;
-        for (i = 0; i < CPedGroupMembership::MAX_NUM_MEMBERS; i++)
+    const CPedGroupMembership &membership = *pPedGroup->GetGroupMembership();
+    CPedGroupIntelligence *pIntelligence = pPedGroup->GetGroupIntelligence();
+
+    int i;
+    for (i = 0; i < CPedGroupMembership::MAX_NUM_MEMBERS; i++)
+    {
+        CPed *pMember = membership.GetMember(i);
+        if (pMember && !pMember->IsPlayer())
         {
-            CPed *pMember = membership.GetMember(i);
-            if (pMember && !pMember->IsPlayer())
-            {
-                CTaskComplexSignalAtPed task(pThreatPed, -1, false);
-                pIntelligence->SetEventResponseTask(pMember, true, task, false, CTaskSimpleNone(), -1);
-            }
+            CTaskComplexSignalAtPed task(pThreatPed, -1, false);
+            pIntelligence->SetEventResponseTask(pMember, true, task, false, CTaskSimpleNone(), -1);
         }
     }
     return NULL;

@@ -1263,6 +1263,7 @@ void *CCustomCarEnvMapPipeline::pluginEnvMatDestructorCB(void *object, RwInt32 o
     {
         m_gEnvMapPipeMatDataPool->Delete(pData);
         *ppData = NULL;
+        return object;
     }
 
     return object;
@@ -1589,7 +1590,10 @@ RwStream *CCustomCarEnvMapPipeline::pluginSpecMatStreamWriteCB(RwStream *pStream
 
 RwInt32 CCustomCarEnvMapPipeline::pluginSpecMatStreamGetSizeCB(const void *pData, RwInt32 offset, RwInt32 size)
 {
-    return ms_specularMapPluginOffset != -1 ? sizeof(CustomSpecMapPipeMaterialDiskData) : -1;
+    if (ms_specularMapPluginOffset != -1)
+        return sizeof(CustomSpecMapPipeMaterialDiskData);
+    else
+        return -1;
 }
 
 // Materials with the default settings share fakeEnvMapPipeMatData: one about to change gets its own copy from the pool

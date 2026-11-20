@@ -1700,8 +1700,10 @@ RpMaterial *CVehicleModelInfo::SetEnvironmentMapCB(RpMaterial *pMaterial, void *
     if ((uint32)pData == 0xffff)
     {
         RpMatFXMaterialSetEffects(pMaterial, rpMATFXEFFECTNULL);
+        return pMaterial;
     }
-    else if (RpMatFXMaterialGetEffects(pMaterial) == rpMATFXEFFECTENVMAP)
+
+    if (RpMatFXMaterialGetEffects(pMaterial) == rpMATFXEFFECTENVMAP)
     {
         RpMatFXMaterialSetEnvMapFrame(pMaterial, pMatFxIdentityFrame);
 

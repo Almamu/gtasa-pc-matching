@@ -29,31 +29,31 @@ void CAnimBlendAssociation::UpdateTimeStep(float fTimeStep, float oneOverTotalTi
 
 bool CAnimBlendAssociation::UpdateTime(float fTimeStep, float oneOverTotalTime)
 {
-    if (IsFlagSet(ABA_FLAG_ISPLAYING))
+    if (!IsFlagSet(ABA_FLAG_ISPLAYING))
+        return true;
+
+    if (m_fCurrentTime >= m_pAnimBlendHierarchy->GetTotalTime())
+        ClearFlag(ABA_FLAG_ISPLAYING);
+    else
     {
+        m_fCurrentTime += m_fTimeStep;
         if (m_fCurrentTime >= m_pAnimBlendHierarchy->GetTotalTime())
-            ClearFlag(ABA_FLAG_ISPLAYING);
-        else
         {
-            m_fCurrentTime += m_fTimeStep;
-            if (m_fCurrentTime >= m_pAnimBlendHierarchy->GetTotalTime())
+            if (IsFlagSet(ABA_FLAG_ISLOOPED))
+                m_fCurrentTime -= m_pAnimBlendHierarchy->GetTotalTime();
+            else
             {
-                if (IsFlagSet(ABA_FLAG_ISLOOPED))
-                    m_fCurrentTime -= m_pAnimBlendHierarchy->GetTotalTime();
-                else
+                m_fCurrentTime = m_pAnimBlendHierarchy->GetTotalTime();
+                if (IsFlagSet(ABA_FLAG_ISFINISHAUTOREMOVE))
                 {
-                    m_fCurrentTime = m_pAnimBlendHierarchy->GetTotalTime();
-                    if (IsFlagSet(ABA_FLAG_ISFINISHAUTOREMOVE))
-                    {
-                        SetFlag(ABA_FLAG_ISBLENDAUTOREMOVE);
-                        m_fBlendDelta = -4.0f;
-                    }
-                    if (m_cbType == ABCB_FINISH)
-                    {
-                        m_cbType = ABCB_NONE;
-                        m_cb(this, m_pCBData);
-                        SetFinishCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
-                    }
+                    SetFlag(ABA_FLAG_ISBLENDAUTOREMOVE);
+                    m_fBlendDelta = -4.0f;
+                }
+                if (m_cbType == ABCB_FINISH)
+                {
+                    m_cbType = ABCB_NONE;
+                    m_cb(this, m_pCBData);
+                    SetFinishCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
                 }
             }
         }
