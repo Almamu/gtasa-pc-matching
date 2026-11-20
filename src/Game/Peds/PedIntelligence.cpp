@@ -1198,7 +1198,7 @@ void CPedIntelligence::ProcessAfterPreRender()
     }
 
     if (GetTaskUseGun())
-        ((CTaskSimple *)GetTaskUseGun())->SetPedPosition(m_pPed);
+        GetTaskUseGun()->SetPedPosition(m_pPed);
 
     CWeapon *pWeapon = m_pPed->GetWeapon();
     if (pWeapon->GetWeaponType() == WEAPONTYPE_MOLOTOV)
