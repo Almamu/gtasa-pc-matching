@@ -44,7 +44,9 @@ public:
     virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_UNINTERRUPTABLE; }
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
     {
-        return iPriority == ABORT_PRIORITY_IMMEDIATE ? true : false;
+        if (ABORT_PRIORITY_IMMEDIATE == iPriority)
+            return true;
+        return false;
     }
     virtual bool ProcessPed(CPed *pPed) { return false; }
 };

@@ -785,7 +785,7 @@ public:
                 FindPlayerWanted(-1)->RegisterCrime(CRIME_RUNOVER_COP, GetInflictor()->GetPosition(),
                                                     (uint32)m_pInflictor->pDriver, false);
             else
-                FindPlayerWanted(-1)->RegisterCrime(CRIME_RUNOVER_PED, m_pInflictor->GetPosition(),
+                FindPlayerWanted(-1)->RegisterCrime(CRIME_RUNOVER_PED, GetInflictor()->GetPosition(),
                                                     (uint32)m_pInflictor->pDriver, false);
         }
     }
@@ -1867,7 +1867,7 @@ public:
     virtual int GetLifeTime() const { return 0; }  // vtable 3
     virtual bool AffectsPed(CPed *pPed) const { return false; }  // vtable 5
     virtual bool AffectsPedGroup(CPedGroup *pPedGroup) const;  // vtable 6
-    virtual CEntity *GetSourceEntity() const { return (CEntity *)m_pPed; }  // vtable 10
+    virtual CEntity *GetSourceEntity() const { return m_pPed; }  // vtable 10
     virtual bool TakesPriorityOver(const CEvent &otherEvent) const;  // vtable 11
     int GetCommandType() const { return m_iType; }
     CPed *GetSourcePed() const { return m_pPed; }
