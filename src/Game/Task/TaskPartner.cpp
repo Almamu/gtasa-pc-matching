@@ -293,8 +293,11 @@ void CTaskComplexPartner::CalcTargetPositions(CPed *pPed, CVector *target1, CVec
 
             bool errorFound = false;
 
-            CVector distVec = target - pos1;
-            float dist = distVec.Magnitude2D();
+            CVector distVec;
+            float dist;
+
+            distVec = target - pos1;
+            dist = distVec.Magnitude2D();
             if (dist < 0.7f)
             {
                 target += vec * (0.75f - dist);

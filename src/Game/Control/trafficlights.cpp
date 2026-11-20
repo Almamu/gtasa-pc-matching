@@ -214,7 +214,8 @@ UInt8 CTrafficLights::LightForCars2_Visual()
 
 UInt8 CTrafficLights::LightForPeds()
 {
-    UInt32 Time = (CTimer::GetTimeInMilliseconds() / CYCLE_TIMER_DIVISOR) & (CYCLE_LENGTH - 1);
+    UInt32 Time;
+    Time = (CTimer::GetTimeInMilliseconds() / CYCLE_TIMER_DIVISOR) & (CYCLE_LENGTH - 1);
 
     if (Time < CARS2_YELLOW_END)
         return LIGHT_RED;
@@ -246,7 +247,8 @@ void CTrafficLights::DisplayActualLight(CEntity *pEntity)
     else
         LightState = LightForCars2_Visual();
 
-    CBaseModelInfo *pBaseModel = CModelInfo::GetModelInfo(pEntity->GetModelIndex());
+    CBaseModelInfo *pBaseModel;
+    pBaseModel = CModelInfo::GetModelInfo(pEntity->GetModelIndex());
     UInt32 ThisLight;
     bool bObjectOrientationToCam =
         DotProduct(TheCamera.GetMatrix().GetForward(), pEntity->GetMatrix().GetForward()) > 0.0f;

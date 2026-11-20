@@ -1511,7 +1511,8 @@ void CWeapon::DoBulletImpact(CEntity *pEntity, CEntity *pHitEntity, CVector *pSh
                 if (pEntity->GetIsTypePed())
                 {
                     CPed *pPed = (CPed *)pEntity;
-                    CEntity *pTestEntityHealth = pPed->GetWeaponLockOnTarget();
+                    CEntity *pTestEntityHealth;
+                    pTestEntityHealth = pPed->GetWeaponLockOnTarget();
                     if (pTestEntityHealth == NULL)
                         pTestEntityHealth = pHitEntity;
 
@@ -2188,9 +2189,11 @@ void CVehicle::FireFixedMachineGuns()
 
     if (CTimer::GetTimeInMilliseconds() > TimeOfLastShotFired + 150)
     {
-        float ForwardX = GetMatrix().GetForward().x;
-        float ForwardY = GetMatrix().GetForward().y;
-        float Length = MAX(0.1f, CMaths::Sqrt(ForwardX * ForwardX + ForwardY * ForwardY));
+        float ForwardX, ForwardY, Length;
+
+        ForwardX = GetMatrix().GetForward().x;
+        ForwardY = GetMatrix().GetForward().y;
+        Length = MAX(0.1f, CMaths::Sqrt(ForwardX * ForwardX + ForwardY * ForwardY));
         ForwardX /= Length;
         ForwardY /= Length;
 

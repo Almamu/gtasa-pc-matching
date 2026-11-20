@@ -895,7 +895,8 @@ int CPedGroupIntelligence::GetTaskSlot(CPed *pPed, const CPedTaskPair *p) const
 
 bool CPedGroupIntelligence::ReportFinishedTask(const CPed *pPed, const CTask &finishedTask)
 {
-    bool b = ReportFinishedTask(pPed, finishedTask, m_scriptCommandPedTaskPairs);
+    bool b;
+    b = ReportFinishedTask(pPed, finishedTask, m_scriptCommandPedTaskPairs);
     if (!b)
     {
         b = ReportFinishedTask(pPed, finishedTask, m_pedTaskPairs);

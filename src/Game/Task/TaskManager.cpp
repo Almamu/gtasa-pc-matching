@@ -83,7 +83,8 @@ CTask *CTaskManager::GetSimplestTask(const int iPriority) const
 CTask *CTaskManager::FindActiveTaskByType(const int iTaskType) const
 {
     CTask *pTaskOfType = NULL;
-    CTask *pTask = GetActiveTask();
+    CTask *pTask;
+    pTask = GetActiveTask();
 
     while (pTask && !pTaskOfType)
     {
