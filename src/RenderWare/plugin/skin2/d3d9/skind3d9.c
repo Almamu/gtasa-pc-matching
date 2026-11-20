@@ -35,7 +35,10 @@ while (0)
 /* weights are compared by their bits: positive floats order as their bits do */
 #define WEIGHTBITS(_w) (*(const RwInt32 *)&(_w))
 
-SkinGlobals _rpSkinGlobals;
+/* Set to 0: the original's .bss has it after _rpD3D9SkinVertexShaderConstants (c978a0), as the SDK's skind3d9.obj
+   does, which VC6 gives only to a definition with an initialiser; without one, it's a common
+   (symptom 2026-11-19-2241) */
+SkinGlobals _rpSkinGlobals = {0};
 
 /* (solo98, 2026-11-15) 76 lines off to 5 (355 bytes to 33) with the no-matrices loop's `RwFrame *node` and
    `RwMatrix *ltm` locals, as libGTASA's sibling has them (below; since the bone-row helper, node alone gives the same):

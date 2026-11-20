@@ -737,7 +737,8 @@ void CAEFrontendAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, float fVolume
                 AESoundManager.RequestNewSound(&newSound);
             }
         }
-        // FAKEMATCH (#2830): Android has `break;`. With it the zero loses ebx to this case's constant (32h) and is
+        // Accepted as the original's: class U, maintainer 2026-11-20 on #3296 (was FAKEMATCH #2830).
+        // Android has `break;`. With it the zero loses ebx to this case's constant (32h) and is
         // pushed as immediates everywhere; with the return, its piece cut away from the 10h/21h/32h cases keeps ebx.
         return;
     case AUDIO_EVENT_FRONTEND_LOADING_TUNE_STOP:

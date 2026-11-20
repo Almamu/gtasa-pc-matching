@@ -157,13 +157,15 @@ static _rwD3D9TextureStageStateChange
     TextureStageStateChanges[RWD3D9_MAX_TEXTURE_STAGES * MAX_TEXTURESTAGESTATE_CACHED];
 static _rwD3D9RenderStateCache _RwD3D9StateCache;
 static RwRGBAReal LastMaterialAmbientSaturated;
-static RwInt32 D3D9AnisotTextureOffset;
-static RwUInt32 NumRenderStateChanges;
-static RwUInt32 NumTextureStageStateChanges;
-static RwUInt32 LastMaterialFlags;
-static RwUInt32 LastMaterialColor;
-static RwReal LastMaterialDiffuse;
-static RwReal LastMaterialAmbient;
+/* Set to 0: the original's .bss has these after the caches above, in this order (c9a5e8-c9a600), which VC6 gives
+   only to statics with an initialiser (symptom 2026-11-19-2241) */
+static RwInt32 D3D9AnisotTextureOffset = 0;
+static RwUInt32 NumRenderStateChanges = 0;
+static RwUInt32 NumTextureStageStateChanges = 0;
+static RwUInt32 LastMaterialFlags = 0;
+static RwUInt32 LastMaterialColor = 0;
+static RwReal LastMaterialDiffuse = 0;
+static RwReal LastMaterialAmbient = 0;
 
 void
 _rwD3D9RenderStateFlushCache(void)

@@ -960,7 +960,8 @@ bool CStreaming::ConvertBufferToObject(char *pBuffer, int32 index, int32 ch)
             if (!rt)
             {
                 RemoveModel(index);
-                // FAKEMATCH (#2832): ms_aInfoForModel[index] for Android's pHasLoaded, which then takes a stack slot
+                // Accepted as the original's: class U, maintainer 2026-11-20 on #3296 (was FAKEMATCH #2832).
+                // ms_aInfoForModel[index] for Android's pHasLoaded, which then takes a stack slot
                 RequestModel(index, ms_aInfoForModel[index].GetFlags());
                 RwStreamClose(pStream, &memInfo);
                 return false;
@@ -969,7 +970,8 @@ bool CStreaming::ConvertBufferToObject(char *pBuffer, int32 index, int32 ch)
         else
         {
             RemoveModel(index);
-            // FAKEMATCH (#2832): ms_aInfoForModel[index] for Android's pHasLoaded, which then takes a stack slot
+            // Accepted as the original's: class U, maintainer 2026-11-20 on #3296 (was FAKEMATCH #2832).
+            // ms_aInfoForModel[index] for Android's pHasLoaded, which then takes a stack slot
             RequestModel(index, ms_aInfoForModel[index].GetFlags());
             RwStreamClose(pStream, &memInfo);
             return false;
@@ -1020,7 +1022,8 @@ bool CStreaming::ConvertBufferToObject(char *pBuffer, int32 index, int32 ch)
         if (!CColStore::LoadCol(index - RESOURCE_ID_COL, (uint8 *)pBuffer, size * 2048))
         {
             RemoveModel(index);
-            // FAKEMATCH (#2832): ms_aInfoForModel[index] for Android's pHasLoaded, which then takes a stack slot
+            // Accepted as the original's: class U, maintainer 2026-11-20 on #3296 (was FAKEMATCH #2832).
+            // ms_aInfoForModel[index] for Android's pHasLoaded, which then takes a stack slot
             RequestModel(index, ms_aInfoForModel[index].GetFlags());
             RwStreamClose(pStream, &memInfo);
             return false;
@@ -1031,7 +1034,8 @@ bool CStreaming::ConvertBufferToObject(char *pBuffer, int32 index, int32 ch)
         if (!CIplStore::LoadIpl(index - RESOURCE_ID_IPL, (uint8 *)pBuffer, size * 2048))
         {
             RemoveModel(index);
-            // FAKEMATCH (#2832): ms_aInfoForModel[index] for Android's pHasLoaded, which then takes a stack slot
+            // Accepted as the original's: class U, maintainer 2026-11-20 on #3296 (was FAKEMATCH #2832).
+            // ms_aInfoForModel[index] for Android's pHasLoaded, which then takes a stack slot
             RequestModel(index, ms_aInfoForModel[index].GetFlags());
             RwStreamClose(pStream, &memInfo);
             return false;
@@ -1085,7 +1089,8 @@ bool CStreaming::ConvertBufferToObject(char *pBuffer, int32 index, int32 ch)
     if (pHasLoaded->GetStatus() != STRINFO_LOADING_LARGEFILE)
     {
         pHasLoaded->SetStatus(STRINFO_LOADED);
-        // FAKEMATCH (#2832): ms_aInfoForModel[index] for Android's pHasLoaded, which then takes a stack slot
+        // Accepted as the original's: class U, maintainer 2026-11-20 on #3296 (was FAKEMATCH #2832).
+        // ms_aInfoForModel[index] for Android's pHasLoaded, which then takes a stack slot
         ms_memoryUsed += ms_aInfoForModel[index].GetCdSize() * 2048;
     }
 

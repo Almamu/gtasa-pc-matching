@@ -473,7 +473,9 @@ static RwBool D3D9GetTransScaleVector(CustomEnvMapPipeMaterialData *pEnvMatData,
 // vecMove's fields are first read in the late pool, after DotProduct reads vecForward's, which turns the dot product's
 // x term (near3's requirement below). `vecMove.MagnitudeSqr()` matches too; the written-out sum is 2 bytes off. The
 // function is PC only and Steam's copy is changed code, so its forms rest on 1.0's asm alone: the choices made only
-// for the bytes are tagged FAKEMATCH (#2659).
+// for the bytes were tagged FAKEMATCH (#2659). (fmb, 2026-11-20) The maintainer accepted them as one of equal forms
+// (class T on #3296): `vecMove.MagnitudeSqr()` gives the same bytes as the Magnitude2DSqr test, and no witness can
+// choose.
 // (steamdr, 2026-11-15) Steam's VC10 copy is 5f40a0 (by hand). It's 632 bytes (230 masked instructions) off VC10's code
 // for this text, and not by form: Steam divides each sector difference by the sector size in each arm (`fsub; fdiv`),
 // where 1.0's asm and this text multiply by a reciprocal computed once, and its frame is 0x38 against 0x3c. So the
@@ -581,8 +583,12 @@ static bool CalculateEnvMapTransScale(RpAtomic *pAtomic, CustomEnvMapPipeMateria
                                 : 1.0f - CMaths::Abs((nPrevSectorY * DEPTH_OF_SECTOR - fPrevY) * (1.0f / DEPTH_OF_SECTOR));
         float fPrevDist = fV + fU;
 
-        // FAKEMATCH (#2659): vecMove by its constructor and the test through Magnitude2DSqr, so its fields are numbered
-        // after vecForward's (the dot product's x term); the written-out sum is 2 bytes off
+        // One of equal forms (was FAKEMATCH #2659), accepted as the original's: class T, maintainer 2026-11-20
+
+        // on #3296.
+        // vecMove by its constructor and the test through Magnitude2DSqr, so its fields are numbered
+        // after vecForward's (the dot product's x term); the written-out sum is 2 bytes off, and vecMove.MagnitudeSqr()
+        // gives the same bytes
         CVector vecMove(MapPos.x - fPrevX, MapPos.y - fPrevY, 0.0f);
 
         bool bBackwards = false;

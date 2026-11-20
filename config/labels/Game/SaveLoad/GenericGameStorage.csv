@@ -58,3 +58,6 @@ unk_c16f08,__placed_dc15f60,4008
 unk_c16f0c,__placed_dc15f60,4012
 unk_c16f10,__placed_dc15f60,4016
 unk_c16f14,__placed_dc15f60,4020
+unk_8d2bd4,__placed_d8d2bd4,0
+_ZN19CGenericGameStorage15ms_BlockTagNameE,__placed_d8d2bd4,4
+_ZN19CGenericGameStorage17ms_WorkBufferSizeE,__placed_d8d2bd4,12

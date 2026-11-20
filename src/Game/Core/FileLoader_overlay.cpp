@@ -901,8 +901,10 @@ bool CFileLoader::LoadCollisionFileFirstTime(uint8 *pBuffer, uint32 size, uint8 
     return true;
 }
 
-static int32 gNumLoadedBuildings;
+// the other way round from Android's: the precompiled header lays out the last defined first, and the original has
+// the count first (bcc0d8)
 static CEntity *gpLoadedBuildings[4096];
+static int32 gNumLoadedBuildings;
 
 static void AddBuildingInstancesToWorld(uint32 extra)
 {

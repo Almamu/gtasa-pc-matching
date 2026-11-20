@@ -1341,9 +1341,10 @@ void CAEPedAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, float fVolumeOffse
     }
 }
 
-// FAKEMATCH (#2678): the four clamps after the bike's are spelled so that cl 13 threads them as the original does,
-// and nothing backs that spelling. libGTASA's rows put each clamp at one column, so the original used a macro that
-// isn't known. The original tests 1.0 < x, jumps straight to the store of 1.0 when that's true, and otherwise tests
+// The four clamps after the bike's go through CLAMP_TO_UNIT, a one-column macro (maintainer, ruling 9 on #3296 covers
+// its body too, 2026-11-20; was FAKEMATCH #2678). libGTASA's rows put each clamp at one column, so the original used a
+// macro; its name isn't known, and its body is spelled so that cl 13 threads it as the original does. The
+// original tests 1.0 < x, jumps straight to the store of 1.0 when that's true, and otherwise tests
 // 0.0 > x and then 1.0 < x again. C2 threads a jump from one float test into a later one only when both jumps have
 // the same IL condition (107043ad; an inverse condition is refused for floats). A bare `!` in a `?:` condition
 // swaps the arms, which turns the retest's condition round, so `!(1.0f < x) ? x : 1.0f` in the retest leaves the
@@ -1357,6 +1358,9 @@ void CAEPedAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, float fVolumeOffse
 // Android has `MIN(fForwardSpeed, 1.0f)`, and its clamps are MAX(MIN(x, 1.0f), 0.0f).
 // PC loads its tuning values from .data, its bike clamp has a lower bound, and the skydive and parachute clamps are
 // inside their `if`s.
+// real name unknown: named from what it does, clamping a ratio to [0, 1]. Its argument isn't bracketed, so each use
+// expands to the tokens the bytes need (a bracket is a scheduler node of its own)
+#define CLAMP_TO_UNIT(x) 0.0f > (!(1.0f < x) ? x : 1.0f) ? 0.0f : (!(1.0f < x) == 0 ? 1.0f : x)
 void CAEPedAudioEntity::Service()
 {
     float fRatio = 0.0f;
@@ -1419,7 +1423,7 @@ void CAEPedAudioEntity::Service()
             else
             {
                 fRatio = (fRatio - MIN_AUDIO_FLAP_SPEED_ON_FOOT) / AUDIO_FLAP_SPEED_RANGE_ON_FOOT;
-                fRatio = 0.0f > (!(1.0f < fRatio) ? fRatio : 1.0f) ? 0.0f : (!(1.0f < fRatio) == 0 ? 1.0f : fRatio);
+                fRatio = CLAMP_TO_UNIT(fRatio);
             }
         }
         else
@@ -1431,17 +1435,17 @@ void CAEPedAudioEntity::Service()
             if (pAnim)
             {
                 fSkydiveRatio = pAnim->GetBlendAmount();
-                fSkydiveRatio = 0.0f > (!(1.0f < fSkydiveRatio) ? fSkydiveRatio : 1.0f) ? 0.0f : (!(1.0f < fSkydiveRatio) == 0 ? 1.0f : fSkydiveRatio);
+                fSkydiveRatio = CLAMP_TO_UNIT(fSkydiveRatio);
             }
 
             pAnim = RpAnimBlendClumpGetAssociation((RpClump *)m_pParentPed->m_pRwObject, "Para_decel");
             if (pAnim)
             {
                 fParaDecelRatio = pAnim->GetBlendAmount();
-                fParaDecelRatio = 0.0f > (!(1.0f < fParaDecelRatio) ? fParaDecelRatio : 1.0f) ? 0.0f : (!(1.0f < fParaDecelRatio) == 0 ? 1.0f : fParaDecelRatio);
+                fParaDecelRatio = CLAMP_TO_UNIT(fParaDecelRatio);
             }
 
-            fRatio = 0.0f > (!(1.0f < fRatio) ? fRatio : 1.0f) ? 0.0f : (!(1.0f < fRatio) == 0 ? 1.0f : fRatio);
+            fRatio = CLAMP_TO_UNIT(fRatio);
         }
 
         fLogRatio = CAEAudioUtility::AudioLog10(fRatio);

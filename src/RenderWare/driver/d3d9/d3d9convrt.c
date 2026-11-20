@@ -935,7 +935,8 @@ D3D9Image32GetFromD3D9Raster(RwImage *image, RwRaster *raster)
    file scope (the count that moves the same swap in _rwD3D9RasterSetFromImage), the helper's image const or passed as a
    void *, depth read inside the helper, the outer function's unused height dropped */
 /* (rwtag, 2026-11-15) MATCHES (0 against rwcore.lib's d3d9convrt.obj) with `(void)height;` at the top and height
-   passed into the helper (FAKEMATCH #2667): height's first reference now comes before the true-colour arm's locals,
+   passed into the helper (then FAKEMATCH #2667): height's first reference now comes before the true-colour arm's
+   locals,
    so its range number is below the image's and its reload comes first. (rwnat, 2026-11-15) Tag removed: the
    true-colour arm reading height first into the outer variable (its loop bound) gives the same numbering with code
    only, 0 against the SDK object. (tagaudit, 2026-11-16) Tagged again: that order is chosen for the numbering too,
@@ -1027,7 +1028,8 @@ _rwD3D9ImageFindFormat(RwImage *image)
         RwUInt32 alphaBits;
         RwUInt8 *pixels;
 
-        /* FAKEMATCH (#2667): this order (height read first, alphaBits zeroed after the reads) only sets VC6's
+        /* Accepted as the original's (class O, #3296, maintainer 2026-11-20; was FAKEMATCH #2667). */
+        /* This order (height read first, alphaBits zeroed after the reads) only sets VC6's
            numbering; nothing but the bytes backs it. (rwnat, 2026-11-15) height read first, so it is the third
            symbol VC6 numbers (after image and depth), its range number is below the image's and the pixel row
            loop's exit reloads height first (#2606); alphaBits initialised where declared, or width read first,

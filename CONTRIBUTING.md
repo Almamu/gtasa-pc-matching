@@ -29,6 +29,19 @@ has how it's done, [docs/workflow.md](docs/workflow.md) how the work is organise
   only in how its lines are laid out needs no FAKEMATCH tag (maintainer, #3296, #3437).
 - **Live code over dead pads.** Live code that does a pad's job is preferred to a dead pad, as long as it adds no noise
   (maintainer, #2726).
+- **Accepted as the original's.** These forms get a plain note, not a FAKEMATCH tag (maintainer, 2026-11-20, #3296):
+  - a plain form libGTASA can't tell from Android's (identical splice, or the row-less room it needs) where cl rejects
+    every other plain form tried (U);
+  - one of two or more plain forms that give identical bytes, with the alternatives named (T);
+  - a stand-in for text neither binary can recover, like #533's `throw()` (K);
+  - a placeholder stub with some evidence, named under the naming rule (ST);
+  - a one-column macro whose body is shaped for the bytes (ruling 9 covers the body too, M9);
+  - the plain parts of RW D3D9 code read off the SDK object;
+  - brackets in PC-only code, where no column can exist.
+
+  PC-only code where the tagged form is plain and every other plain form measured differs (P1, #3513), and a statement
+  the asm executes exactly (S1, #3514), are the same. Pads, dead blocks, volatiles, invented helpers and forms the
+  evidence contradicts stay tagged.
 
 ## Claiming work
 

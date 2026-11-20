@@ -1414,7 +1414,9 @@ Int32 CPopulation::ChooseCivilianOccupation(bool bMustBeMale, bool bMustBeFemale
 
     if (!bTestForUsedOccupations)
         return 7;
-    // FAKEMATCH (#2679): a stand-in condition; any side-effect-free compare that returns -1 both ways gives these bytes
+    // A stand-in for text neither binary can recover (was FAKEMATCH #2679), accepted as class K by the
+    // maintainer (#3296, 2026-11-20).
+    // A stand-in condition; any side-effect-free compare that returns -1 both ways gives these bytes
     if (bAtAttractor)
         return -1;
     return -1;
@@ -1560,9 +1562,10 @@ Int32 CPopulation::PickRiotRoadBlockCar()
     for (Int32 C = 0; C < 23; C++)
     {
         Int32 MI = m_AppropriateLoadedCars.GetMember(C);
-        // FAKEMATCH (#1082): the original tests the index's sign before the list. Two lines without rows sit between MI's
-        // and the test's in its line table, room for this (clang drops it, as C is never negative), but its text is
-        // a guess
+        // The original tests the index's sign before the list (`test edx, edx; jl` to the step), and cl 13 adds no
+        // test the source lacks (docs/decompiling.md, "Statements the asm shows"). Two lines without rows sit between
+        // MI's and the test's in libGTASA's line table, where clang drops it, as C is never negative. (fmb,
+        // 2026-11-20) Was FAKEMATCH #1082, now a note
         if (C < 0)
             continue;
         if (((CVehicleModelInfo *)CModelInfo::GetModelInfo(MI))->GetVehicleList() != 5 &&
@@ -1574,9 +1577,10 @@ Int32 CPopulation::PickRiotRoadBlockCar()
     for (Int32 C = 0; C < 23; C++)
     {
         Int32 MI = m_InAppropriateLoadedCars.GetMember(C);
-        // FAKEMATCH (#1082): the original tests the index's sign before the list. Two lines without rows sit between MI's
-        // and the test's in its line table, room for this (clang drops it, as C is never negative), but its text is
-        // a guess
+        // The original tests the index's sign before the list (`test edx, edx; jl` to the step), and cl 13 adds no
+        // test the source lacks (docs/decompiling.md, "Statements the asm shows"). Two lines without rows sit between
+        // MI's and the test's in libGTASA's line table, where clang drops it, as C is never negative. (fmb,
+        // 2026-11-20) Was FAKEMATCH #1082, now a note
         if (C < 0)
             continue;
         if (((CVehicleModelInfo *)CModelInfo::GetModelInfo(MI))->GetVehicleList() != 5 &&
@@ -2806,8 +2810,10 @@ bool CPopulation::AddToPopulation(float fMinRad, float fMaxRad, float fMinRadClo
                     pFirstPed = pThisPed;
 
                 CVisibilityPlugins::SetClumpAlpha((RpClump *)pThisPed->GetRwObject(), 0);
-                // FAKEMATCH (#2529): the original's latch tests these two (libGTASA's has NumPedsInGroup > 1, at line 0)
-                // before the loop condition; no line of the source is left for them
+                // The original's latch tests these two before the loop condition, and returns: cl 13 adds no test
+                // the source lacks (docs/decompiling.md, "Statements the asm shows"). libGTASA's latch has
+                // NumPedsInGroup > 1 at line 0, clang having dropped the other, and with no test there its code differs
+                // (spl3). (fmb, 2026-11-20) Was FAKEMATCH #2529, now a note
                 if (PedInGroup + 1 > NumPedsInGroup || NumPedsInGroup <= 1)
                     return bMorePedsNeeded;
             }

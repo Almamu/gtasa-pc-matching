@@ -877,7 +877,7 @@ uint32 CReplay::FindSizeOfPacket(uint8 Type)
 // (lines, 2026-11-14) No line table to read: Android's replay.cpp has no code in libGTASA.so (DWARF only).
 // Sets the camera for TriggerPlayback's camera modes: 1 looks down on the point at PlaybackCamTargetX, 2 looks at it from
 // TriggerPlayback's coordinates. Not moved in the cracked exe, so it's the source.
-// Matched (a45, 2026-11-16) with Forward, Up and Right declared at the function's top (FAKEMATCH #2895). Mode 2's
+// Matched (a45, 2026-11-16) with Forward, Up and Right declared at the function's top. Mode 2's
 // copy into the RwMatrix needs Right.z's load ahead of m_cameraMatrix.tx's (45d1d8), and both are the first loads of
 // the block's second scheduler region. A function-scope local's loads depend on every later store through a pointer
 // (pMatrix), a block-scope one's don't (even with its address stored in a static pointer), so Right.z's load gets the
@@ -888,10 +888,12 @@ uint32 CReplay::FindSizeOfPacket(uint8 Type)
 // matches; Right in a block round the switch only, in the switch body (case 2 without braces) or in case 2's block
 // beside a block-local copy of pMatrix (propagated away) is the same 5 bytes off. ProcessLookAroundCam's CamPos fits
 // it: declared in pMatrix's block, its loads wait for the stores. pMatrix is used after the switch, so with this
-// switch Right can't go into case 2's block, and its function-scope declaration stays unbacked.
+// switch Right can't go into case 2's block. (fmb, 2026-11-20) Was FAKEMATCH #2895, now a note: this is PC-only code
+// with no row or DWARF anywhere, the declaration at the top is plain C, and every other placement measured differs,
+// so it's taken as PC's own source.
 void SetUpReplayCamera() // real name unknown: named from what it does (PC only) (was sub_45d060)
 {
-    CVector Forward, Up, Right; // FAKEMATCH (#2895): in pMatrix's scope for Right.z's load order; not backed
+    CVector Forward, Up, Right; // in pMatrix's scope, for Right.z's load order (see above)
     RwFrame *pFrame = RwCameraGetFrame(TheCamera.m_pRwCamera);
     RwMatrix *pMatrix = RwFrameGetMatrix(pFrame);
     switch (PlaybackCamMode)

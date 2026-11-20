@@ -31,6 +31,9 @@ CFontDetails CFont::Details;
 CFontRenderState CFont::RenderState;
 CSprite2d CFont::Sprite[2];
 CSprite2d CFont::PS2Sprite[FO_MAX_PS2_SYMBOLS];
+// Android's (font.cpp), after the sprites; the original's .bss has it between fontBuffer and PS2Symbol (c718b0), as
+// the precompiled header lays the plain ones out last defined first
+CFontSize CFont::Size[2];
 
 extern "C" UInt16 foreign_table[128];
 

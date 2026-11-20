@@ -4,7 +4,7 @@ global's name value and its bucket in the front end's file scope table, which th
 (docs/decompiling.md#the-order-of-a-files-bss).
 
 usage: bss-order.py SOURCE [--nonmatching] [--flags '...'] [--no-pch] [--all] [--explain] [--candidate TEXT ...]
-       bss-order.py --hash TEXT ...
+       bss-order.py --hash TEXT ... [--vc6]
 
 C1XX keeps the symbols of the file scope in a chained hash table of 1,024 buckets. A symbol goes in at the head of the
 bucket of its name's value & 0x3ff, where the name is the identifier for a global (in C or C++) and the decorated name
@@ -38,8 +38,19 @@ bucket fits. --hash prints the value and bucket of each TEXT, with no compile. -
 give them are the buckets', so they apply only with --no-pch: with the precompiled header its "ours" column is only the
 order /Yu gives.
 
-deps/ isn't touched, and the build doesn't use any of it. It's for cl 13's C1XX.DLL (13.00.9466) only: RenderWare's
-VC6 C1.DLL isn't covered.
+deps/ isn't touched, and the build doesn't use any of it.
+
+RenderWare's files (VC6's C1.DLL, 12.00.8943) are compiled as the build does, with no logging copy, as C1's value of a
+name is worked out here (vc6_value, 2026-11-19, dat5): its name table hashes the text as h = h * 4 + (h >> 4) + c over
+the unsigned bytes from 0 (C1 10609d24, the lexer's 1061cc3a), keeps (h >> 16 ^ h) & 0xffff with the name (and takes
+h & 0x7ff as the name table's own bucket), and the file scope's table has 1,024 buckets of that value & 0x3ff. The
+name is a C global's or static's identifier, and a function's static's decorated name (?fs@?1??f@@9@9). The walk is
+cl 13's: bucket by bucket from 0, each from its head (the one defined last first), the plain zero globals written as
+it goes and those with an initialiser (= 0 too) after it, in definition order. So a RenderWare file's .bss is its
+statics with no initialiser in bucket order, then those with one in the order they're defined; a global with none is a
+common, in no section. It gave the order of 1,100 test names of 1 to 31 characters and of every RenderWare .bss
+section placed by 2026-11-19, and it's the layout the SDK's own objects in deps/rw36's libraries have. --explain's runs
+apply as they are (there's no precompiled header).
 """
 import argparse
 import hashlib
@@ -85,6 +96,16 @@ def name_value(text):
         h = (h + (c - 256 if c >= 128 else c)) * 0x401 & 0xffffffff
         h ^= h >> 6
     h = (h * 0x19660d + 0x3c6ef35f) & 0xffffffff
+    return (h ^ h >> 16) & 0xffff
+
+
+def vc6_value(text):
+    """The 16 bits VC6's C1 keeps a name's text under (10609d24)."""
+    if isinstance(text, str):
+        text = text.encode("latin-1")
+    h = 0
+    for c in text:
+        h = (h * 4 + (h >> 4) + c) & 0xffffffff
     return (h ^ h >> 16) & 0xffff
 
 
@@ -268,7 +289,7 @@ def compile_logged(options):
     """The object's .bss symbols in order as (offset, size, name, value or None), and the file scope's inserts."""
     toolchain, flags = build.compiler(options.source)
     if toolchain != vc7.VC7:
-        sys.exit("only cl 13's sources: RenderWare's VC6 C1.DLL isn't covered")
+        return compile_vc6(options, toolchain, flags), []
     copy = make_copy()
     work = tempfile.mkdtemp(prefix="bss-order.", dir=OUTPUT)
     try:
@@ -328,7 +349,32 @@ def compile_logged(options):
         shutil.rmtree(work, ignore_errors=True)
 
 
-def explain(source, rows, candidates):
+def compile_vc6(options, toolchain, flags):
+    """A RenderWare file's .bss symbols in order as (offset, size, name, value), the values worked out (vc6_value)."""
+    os.makedirs(OUTPUT, exist_ok=True)
+    work = tempfile.mkdtemp(prefix="bss-order.", dir=OUTPUT)
+    try:
+        flags = flags + (["/DNONMATCHING"] if options.nonmatching else []) + build.resolve_flags(options.flags.split())
+        includes = [f"/I{vc7.winpath(path)}" for path in build.INCLUDES]
+        result = vc7.run("CL.EXE", flags + includes + ["/Foorder.obj", vc7.winpath(os.path.abspath(options.source))],
+                         work, toolchain)
+        if result.returncode:
+            sys.exit(result.stdout[-3000:] + result.stderr[-1000:])
+        obj = coff.Object(os.path.join(work, "order.obj"))
+        rows = []
+        for i, section in enumerate(obj.sections):
+            if section["name"] != ".bss":
+                continue
+            symbols = sorted((s["value"], s["name"]) for s in obj.symbols.values()
+                             if s["section"] == i + 1 and not s["name"].startswith("."))
+            for at, name in symbols:
+                rows.append((at, obj.extent(i, at) - at, name, vc6_value(table_text(name))))
+        return rows
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+
+def explain(source, rows, candidates, value_of=name_value):
     """The original's .bss of the file, its runs and what would give it."""
     original = original_addresses(source)
     known = [(original[name], size, name, value) for at, size, name, value in rows if name in original]
@@ -384,12 +430,12 @@ def explain(source, rows, candidates):
         lo = buckets[prev] if prev is not None else 0
         hi = buckets[nxt] if nxt is not None else MASK
         if (prev is not None and runs[prev] != runs[i]) or (nxt is not None and runs[nxt] != runs[i]):
-            fits = {why: text for why, text in variants(name).items() if lo <= name_value(text) & MASK <= hi}
+            fits = {why: text for why, text in variants(name).items() if lo <= value_of(text) & MASK <= hi}
             for why, text in fits.items():
-                print(f"  {name} {why} ({text}) would have bucket {name_value(text) & MASK:x}, between {lo:x} and {hi:x}")
+                print(f"  {name} {why} ({text}) would have bucket {value_of(text) & MASK:x}, between {lo:x} and {hi:x}")
     windows_index = {label: i for i, (_, label, _, _, _) in enumerate(windows)}
     for text in candidates:
-        bucket = name_value(text) & MASK
+        bucket = value_of(text) & MASK
         fit = [label for a, label, lo, hi, wraps in windows if (lo <= bucket <= hi) or (wraps and (bucket >= lo or bucket <= hi))]
         spans = []
         for label in fit:
@@ -410,20 +456,23 @@ def main():
     parser.add_argument("--explain", action="store_true")
     parser.add_argument("--candidate", action="append", default=[])
     parser.add_argument("--hash", nargs="+")
+    parser.add_argument("--vc6", action="store_true", help="--hash with VC6's C1 (RenderWare's)")
     parser.add_argument("--pch", action="store_true")
     parser.add_argument("--no-pch", action="store_true")
     options = parser.parse_args()
     # the precompiled header as the build has it, unless --no-pch
     options.pch = not options.no_pch and (options.pch or build.pch_enabled())
     if options.hash:
+        value = vc6_value if options.vc6 else name_value
         for text in options.hash:
-            print(f"{name_value(text) & MASK:4x} {name_value(text):6x} {text}")
+            print(f"{value(text) & MASK:4x} {value(text):6x} {text}")
         return
     if not options.source:
         parser.error("a source, or --hash")
     rows, inserts = compile_logged(options)
     if options.explain:
-        explain(options.source, rows, options.candidate)
+        vc6 = build.compiler(options.source)[0] != vc7.VC7
+        explain(options.source, rows, options.candidate, vc6_value if vc6 else name_value)
         return
     original = original_addresses(options.source)
     print(f"{'offset':>8}  {'bucket':>6}  {'value':>6}  {'original':>8}  name")

@@ -37,8 +37,8 @@ extern __declspec(align(16)) D3DXMATRIX D3D9InverseTransform;
 extern __declspec(align(16)) D3DXMATRIX D3D9InverseNormalizedTransform;
 extern __declspec(align(16)) D3DXMATRIX D3D9NormalizedTransform;
 
-/* zero at start, in .bss */
-extern __declspec(align(16)) D3DXMATRIX D3D9ViewProjTransform;
+/* Static, at the start of the file's .bss (c94c30), as in the SDK's d3d9vertexshaderutils.obj */
+static __declspec(align(16)) D3DXMATRIX D3D9ViewProjTransform;
 
 /* The active world matrix (NULL for the identity), and its inverse, normalized inverse and normalized forms, each NULL
    until it's needed */

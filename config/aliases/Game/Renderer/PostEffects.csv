@@ -33,7 +33,7 @@ name,label
 ?g_fx@@3VFx_c@@A,g_fx
 ?g_fxMan@@3VFxManager_c@@A,g_fxMan
 ?gfLaRiotsLightMult@@3MA,gfLaRiotsLightMult
-?m_CCTVcol@CPostEffects@@2VCRGBA@@A,_ZN12CPostEffects9m_CCTVcolE
+?m_CCTVcol@CPostEffects@@2URwRGBA@@A,_ZN12CPostEffects9m_CCTVcolE
 ?m_CurrentColours@CTimeCycle@@2VCColourSet@@A,_ZN10CTimeCycle16m_CurrentColoursE
 ?m_DarknessFilterAlpha@CPostEffects@@2HA,_ZN12CPostEffects21m_DarknessFilterAlphaE
 ?m_DarknessFilterAlphaDefault@CPostEffects@@2HA,_ZN12CPostEffects28m_DarknessFilterAlphaDefaultE

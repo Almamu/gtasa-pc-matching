@@ -25,8 +25,10 @@ extern void _rwD3D9SetTextureAnisotropyOffset(RwInt32 anisotOffset);
 static const RwInt8 anisotDefault = 1;
 
 static RwModuleInfo anisotModule;
-static RwInt32 anisotTextureOffset;
-static RwInt32 anisotTextureStreamOffset;
+/* Set to 0: the original's .bss has the two after anisotModule, in this order (c92478, c9247c), which VC6 gives only
+   to statics with an initialiser (symptom 2026-11-19-2241) */
+static RwInt32 anisotTextureOffset = 0;
+static RwInt32 anisotTextureStreamOffset = 0;
 
 RwInt8 RpAnisotGetMaxSupportedMaxAnisotropy(void)
 {

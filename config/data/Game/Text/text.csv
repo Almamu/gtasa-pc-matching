@@ -11,5 +11,6 @@ address,source,symbol,size,fill
 870fb0,src/Game/Text/text.cpp,??_C@_04OEPMCOLO@TEXT?$AA@,8,00
 870fb8,src/Game/Text/text.cpp,??_C@_04PIDEAHBG@TABL?$AA@,8,00
 8a5490,src/Game/Text/text.cpp,_$S2,28,00
+c1aeb8,src/Game/Text/text.cpp,_GxtErrorString,3864,00
 c1bdd0,src/Game/Text/text.cpp,?aStr@?1??GxtCharToAscii@@YAPADPADE@Z@4PADA,256,00
 c1bed0,src/Game/Text/text.cpp,?aStr@?1??GxtCharToAsciiForSaveLoad@@YAPADPAD@Z@4PADA,256,00

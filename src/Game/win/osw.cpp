@@ -425,7 +425,10 @@ RwBool psAlwaysOnTop(RwBool alwaysOnTop)
 // straight on (221), a while loop (220). A style hint, not a row: Android's RW-derived pipeline code tests a flag mask
 // constant-first too (`0 == (flags & rxGEOMETRY_PRELIT)`, CustomBuildingPipeline.cpp, CustomBuildingDNPipeline.cpp,
 // CustomCarEnvMapPipeline.cpp), as does rpworld.h's own comment (`0 == (flags&rpMESHHEADERPRIMMASK)`); PC's matched
-// pipeline code writes `!(flags & rxGEOMETRY_PRELIT)` where its source differs.
+// pipeline code writes `!(flags & rxGEOMETRY_PRELIT)` where its source differs. (fmb, 2026-11-20) Was FAKEMATCH
+// #2978, now a note: PC-only code with no row anywhere, constant-first is a plain spelling the game's authors use,
+// and every other plain spelling measured differs, so it's taken as PC's own source. The same file's five plain
+// tests of this flag (fm9) are in other statements, so they don't decide this one.
 static void Resolutions(HWND wnd)
 {
     RwInt32 numModes = RwEngineGetNumVideoModes();
@@ -438,7 +441,7 @@ static void Resolutions(HWND wnd)
 
         RwEngineGetVideoModeInfo(&vm, i);
 
-        // FAKEMATCH (#2978): constant-first; nothing backs the order, but the other order narrows the test
+        // constant-first: the other order narrows the test (see above)
         if (0 != (vm.flags & rwVIDEOMODEEXCLUSIVE) && vm.width >= 640 && vm.height >= 480)
         {
             aspect = (float)vm.height / vm.width;
@@ -1049,7 +1052,9 @@ extern int nCodeCheckEnabled; // real name unknown: named from its use in CheckC
 // the sum
 void CheckCodeSum() // real name unknown: named from what it does (PC only) (was sub_746800)
 {
-    // FAKEMATCH (#2869): the frame says the two addresses are one 8-byte object below the sum; an array is a guess
+    // Accepted as the original's, one of equal forms: class T, maintainer 2026-11-20 on #3296 (was FAKEMATCH #2869).
+    // The frame says the two addresses are one 8-byte object below the sum: an array, where a struct of two members
+    // gives the same frame and code
     UInt32 *range[2];
     UInt32 sum;
 
@@ -3413,9 +3418,12 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
                     gGameState = GS_LOGO_MPEG;
                     break;
 
-                // FAKEMATCH (#2252): one copy of the skip test per state, which cross-jumping merges into the one block
-                // both table entries point at. With one body under both labels cl puts `add esp, 4` ahead of `mov ecx,
-                // eax` after the first GetPad(0) (5 bytes)
+                // One copy of the skip test per state, which cross-jumping merges into the one block both table
+                // entries point at. With one body under both labels cl puts `add esp, 4` ahead of `mov ecx, eax` after
+                // the first GetPad(0) (5 bytes), and splitting the || chain leaves the same 5. (fmb, 2026-11-20) Was
+                // FAKEMATCH #2252, now a note: PC-only code with no row anywhere, two copies are plain C (a macro
+                // shared by both states would be the same text), and every other plain form measured differs, so it's
+                // taken as PC's own source
                 case GS_LOGO_MPEG:
                     CPad::UpdatePads();
 
@@ -3623,7 +3631,8 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
     return message.wParam;
 }
 
-// PC-only function with no name or use in any source (was FAKEMATCH #2929; closed as unimprovable, maintainer 2026-11-19)
+// PC-only function with no name or use in any source (was FAKEMATCH #2929; closed as unimprovable, maintainer
+// 2026-11-19)
 // ClearKeyContextBit is written as a free function with an invented name: nothing in the exe
 // refers to it, so its class, name and parameter are unknown, and only its address puts it here. It clears bit 29 of a
 // dword, a WM_KEY lParam's context code, read through a pointer whose type nobody names.
@@ -3633,7 +3642,8 @@ UInt32 ClearKeyContextBit(const UInt32 *p)
     return *p & ~0x20000000;
 }
 
-// PC-only function with no name or use in any source (was FAKEMATCH #2929; closed as unimprovable, maintainer 2026-11-19)
+// PC-only function with no name or use in any source (was FAKEMATCH #2929; closed as unimprovable, maintainer
+// 2026-11-19)
 // IsExtendedKey is written as a free function with an invented name, as ClearKeyContextBit is: nothing in
 // the exe refers to it. It tests bit 24 of a dword, a WM_KEY lParam's extended-key flag. Only the ternary gives the
 // original's `and al, 1`: `(n >> 24) & 1` and `(n & 0x1000000) != 0` give `and eax, 1`.
@@ -3642,7 +3652,8 @@ bool IsExtendedKey(UInt32 n) // real name unknown: named from what it does (PC o
     return n & 0x1000000 ? true : false;
 }
 
-// PC-only function with no name or use in any source (was FAKEMATCH #2929; closed as unimprovable, maintainer 2026-11-19)
+// PC-only function with no name or use in any source (was FAKEMATCH #2929; closed as unimprovable, maintainer
+// 2026-11-19)
 // GetKeyScanCode is written as a free function with an invented name, as ClearKeyContextBit is: nothing in
 // the exe refers to it. It reads byte 2 of what its argument points to, a WM_KEY lParam's scan code, as
 // a signed char (char is unsigned here, /J), and the AND unsigned, as only that keeps the original's `movsx` before
@@ -3653,7 +3664,8 @@ UInt32 GetKeyScanCode(const Int8 *p)
     return (UInt32)p[2] & 0xFF;
 }
 
-// PC-only function with no name or use in any source (was FAKEMATCH #2950; closed as unimprovable, maintainer 2026-11-19)
+// PC-only function with no name or use in any source (was FAKEMATCH #2950; closed as unimprovable, maintainer
+// 2026-11-19)
 // GetFirstByte is the copy of a thiscall getter of an unknown class's first byte (`mov al, [ecx]`),
 // among osw.cpp's header inline copies, which nothing in the exe calls. Without the class it's a free function with its
 // invented name, and `__fastcall` passes its object in ecx as `this` would be. Not one of Android's first-byte getters:

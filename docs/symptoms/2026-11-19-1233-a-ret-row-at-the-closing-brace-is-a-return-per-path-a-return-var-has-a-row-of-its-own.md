@@ -38,4 +38,18 @@ of the function's closing `}`, and one shared `return var;` a row on its own lin
   return 1;
   ```
 
+- `CTaskComplexDriveFireTruck::ControlSubTask` (65b1e0, spl, #3461): the guard assigns where Android returns early.
+  Spliced into Android's file, every form (our assignment, `return CreateFirstSubTask(pPed);` with the else-if chain,
+  Android's early return with an `if`) gives the same 224 bytes and DWARF, so only the epilogue's row (`mov r0, r4;
+  pop`) decides. r15c puts it on the final `return pReturnTask;` only when the function has that one return; any early
+  return moves it to the closing brace, column 1. libGTASA has it at 1343:2, the return's column at one tab, so ours
+  stays, with a comment:
+
+  ```cpp
+  CTask *pReturnTask = m_pSubTask;
+  if (!pPed->m_nPedFlags.bInVehicle || !pPed->m_pMyVehicle)
+  {
+      pReturnTask = CreateFirstSubTask(pPed);
+  ```
+
 The phi's copies on line 0 that per-path returns leave aren't proof of merged arms by themselves (c4c).

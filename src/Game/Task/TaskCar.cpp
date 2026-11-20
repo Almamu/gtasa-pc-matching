@@ -503,7 +503,8 @@ CTask *CTaskComplexEnterCar::CreateSubTask(const int iSubTaskType, CPed *pPed)
 
 // SecuROM patched one instruction here, `push 516h` at 63f8a8 (a `jmp` to its stub in the cracked exe,
 // config/rewritten.csv 63f8a8-63f8ad); this gives our base's restored bytes for it, and the rest is cl's (#2526).
-// (dC, 2026-11-16) Matched with two invented parts (FAKEMATCH #2862; one since (cols) below untagged the if/else, so
+// (dC, 2026-11-16) Matched with two invented parts (was FAKEMATCH #2862, accepted as class U by the maintainer on
+// #3296, 2026-11-20; one since (cols) below untagged the if/else, so
 // only the eight cases' tag is left, at the switch), both scratch-register (round-robin) turns whose
 // code the cross-jumper deletes afterwards: the !HasAchievedDoor FINISHED as the else of an if round the rest of the
 // GO_TO_CAR_DOOR case (its pick then comes after the door-not-ready FINISHED arm's, so the ALIGN case's vtable load at
@@ -896,7 +897,8 @@ CTask *CTaskComplexEnterCar::CreateNextSubTask(CPed *pPed)
             else
                 pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
             break;
-        // FAKEMATCH (#2862): Android has these eight in one label list; written apart, in Android's order but with
+        // Accepted as the original's: class U, maintainer 2026-11-20 on #3296 (was FAKEMATCH #2862).
+        // Android has these eight in one label list; written apart, in Android's order but with
         // WAIT_UNTIL_PED_OUT_CAR ahead of SET_PED_IN_AS_DRIVER, for the FINISHED stub each one reaches. libGTASA's rows
         // CONTRADICT this layout here: FALL_AND_GET_UP's CreateFirstSubTask is at TaskCar.cpp:2926 and the
         // function's closing brace at 2949, where these 24 lines need it at 2958 or later; Android's list fits (5
