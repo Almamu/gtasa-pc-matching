@@ -115,10 +115,12 @@ static RwModuleInfo worldObjModule;
 /* The drafts below outside #ifdef NONMATCHING stay compiled in the matching build, as a function that matches
  * refers to them or inlines them; they aren't accepted, so the asm's copies are the ones linked. */
 
-RwInt32 cameraExtOffset;
-RwInt32 atomicExtOffset;
-RwInt32 clumpExtOffset;
-RwInt32 lightExtOffset;
+/* Set to 0: the original's .bss has the four at the end of the file's (c925a4-c925b0), in this order, which VC6 gives
+   only to definitions with an initialiser; without one, each is a common (symptom 2026-11-19-2241) */
+RwInt32 cameraExtOffset = 0;
+RwInt32 atomicExtOffset = 0;
+RwInt32 clumpExtOffset = 0;
+RwInt32 lightExtOffset = 0;
 
 static RwInt32 _rpTieFreeListBlockSize = 256;
 static RwInt32 _rpTieFreeListPreallocBlocks = 1;

@@ -1326,3 +1326,16 @@ unk_c0b060,__placed_dc0b030,48
 unk_c0b184,__placed_dc0b030,340
 unk_c0b1b0,__placed_dc0b1b0,0
 unk_c0b1b4,__placed_dc0b1b4,0
+unk_8d2358,__placed_d8d2358,0
+unk_8d235c,__placed_d8d2358,4
+unk_8d2360,__placed_d8d2358,8
+_ZN29CDecisionMakerTypesFileLoader15ms_ped_DM_NamesE,__placed_d8d2358,12
+unk_8d2378,__placed_d8d2358,32
+_ZN16CPedIntelligence20ms_iDesiredMoveStateE,__placed_d8d2358,36
+unk_8d2380,__placed_d8d2358,40
+unk_8d2384,__placed_d8d2358,44
+unk_8d2388,__placed_d8d2358,48
+unk_8d2398,__placed_d8d2358,64
+aM_steal_ped,__placed_d86c948,0
+aM_weak_ped,__placed_d86c954,0
+aM_tough_ped,__placed_d86c960,0

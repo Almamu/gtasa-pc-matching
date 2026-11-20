@@ -73,6 +73,15 @@ enum
     NO_SELECTION,
 };
 
+// libGTASA's DWARF, Frontend.h:80, as Android's Frontend.h has it (Frontend.cpp's AE_OUTPUT_MODE_STEREO)
+enum eAudioOutputModes
+{
+    AE_OUTPUT_MODE_MONO,
+    AE_OUTPUT_MODE_STEREO,
+    AE_OUTPUT_MODE_PRO_LOGIC_II,
+    AE_NUM_OUTPUT_MODES,
+};
+
 // DisplayWarningScreenForUnboundControls (Android's)
 enum
 {
@@ -82,12 +91,14 @@ enum
     REDEFINE_ERROR_UNBOUND_GENERAL,
 };
 
-// DrawWindow's swirls (Android's anonymous enum, libGTASA's DWARF Frontend.h:154); #defines here, as an enum in this
-// header renumbers Camera.cpp
-#define SWIRLS_NONE 0
-#define SWIRLS_LEFT 1
-#define SWIRLS_RIGHT 2
-#define SWIRLS_BOTH 3
+// DrawWindow's swirls (Android's anonymous enum, libGTASA's DWARF Frontend.h:154)
+enum
+{
+    SWIRLS_NONE,
+    SWIRLS_LEFT,
+    SWIRLS_RIGHT,
+    SWIRLS_BOTH,
+};
 
 // FrontEndSprites's indices (Android's): PC loads them from four TXDs, frontend1 (to SPRITEI_MENU_BACKGROUND2),
 // frontend2 (to SPRITEI_MENU_BACKGROUND8_A), frontend3 (to SPRITEI_MOUSE_POINTER) and frontend_pc

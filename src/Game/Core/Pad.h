@@ -237,15 +237,34 @@ public:
     static bool GetMapPadOneToPadTwo() { return m_bMapPadOneToPadTwo; }
     static void SetDebugCamPC(bool OnOrOff);
     bool RightStickJustMoved();
-    // declared out of line in Android, and unreferenced on PC
+    // declared out of line in Android, and unreferenced on PC. StartButtonJustDown to LeftShoulder1JustUp, and
+    // DPadLeftJustUp to ButtonTriangleJustUp below, are in libGTASA's DWARF (Pad.h:500-512, 525-543) and Android's
+    // Pad.h, and no unit of libGTASA defines them: they pay for the count-fragile units' header moves (#3499)
+    bool StartButtonJustDown();
+    bool StartButtonJustUp();
+    bool LeftStickXJustActivated();
+    bool LeftStickYJustActivated();
+    bool RightStickXJustActivated();
+    bool RightStickYJustActivated();
     bool LeftShoulder1Down();
+    bool RightShoulder1Down();
+    bool LeftShoulder1JustUp();
     bool LeftShoulder2JustDown();
     bool LeftShoulder2JustUp();
     bool RightShoulder2JustUp();
     bool DPadUpJustUp();
     bool DPadDownJustUp();
+    bool DPadLeftJustUp();
+    bool DPadRightJustUp();
+    bool DPadUpDown();
+    bool DPadDownDown();
+    bool StartJustDown();
+    bool StartJustUp();
     bool SelectJustDown();
+    bool SelectJustUp();
     bool ButtonSquareJustDown();
+    bool ButtonSquareJustUp();
+    bool ButtonTriangleJustUp();
     bool LeftShoulder1JustDown() { return NewState.LeftShoulder1 && !OldState.LeftShoulder1; }
     bool RightShoulder1JustDown() { return NewState.RightShoulder1 && !OldState.RightShoulder1; }
     bool RightShoulder2JustDown() { return !!(NewState.RightShoulder2 && !OldState.RightShoulder2); }

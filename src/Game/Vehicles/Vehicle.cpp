@@ -4317,7 +4317,8 @@ bool8 CVehicle::DoHeadLightEffect(int32 lightId, CMatrix &matVehicle, bool8 isRi
 
         if (dotProd > dotProdTest && lightToCamDist < 40.0f)
         {
-            // FAKEMATCH (#3027): chained like the colours below, where Android has two statements in each arm; written
+            // Accepted as the original's: class U, maintainer 2026-11-20 on #3296 (was FAKEMATCH #3027).
+            // Chained like the colours below, where Android has two statements in each arm; written
             // as Android's, 6e0a50 is 2 bytes off and 6e1a60 4 (the RegisterCorona's colour pushes)
             if (pHandling->hFlags & HF_HALOGEN_LIGHTS)
             {
@@ -4345,7 +4346,8 @@ bool8 CVehicle::DoHeadLightEffect(int32 lightId, CMatrix &matVehicle, bool8 isRi
             lightIntensity = MIN(1.0f, lightIntensity * 2.0f);
             lightSize *= 4.0f;
         }
-        // FAKEMATCH (#3027): Android has colR and colG as two statements in each arm. Chained, they're one range
+        // Accepted as the original's: class U, maintainer 2026-11-20 on #3296 (was FAKEMATCH #3027).
+        // Android has colR and colG as two statements in each arm. Chained, they're one range
         // that takes ebp in DoVehicleLights's inlined copies before colG's piece can hand dotProd back, which matches
         // 6e1a60. libGTASA's rows give each colour block's arms 10 lines (halogen test 10409, RegisterCorona 10420;
         // above, 10375 and lightSize's declaration at 10386). That rules out Android's statements only with `else` on

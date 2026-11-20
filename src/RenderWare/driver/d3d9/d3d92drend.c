@@ -28,11 +28,13 @@ static const D3DPRIMITIVETYPE _RwD3D9PrimConvTable[] = {
 };
 
 static RwBool UseOwnVertexBuffer;
-static RwUInt32 CurrentBaseIndex;
-static LPDIRECT3DVERTEXBUFFER9 CurrentVertexBuffer;
-static RwUInt32 IB2DOffset;
-static LPDIRECT3DINDEXBUFFER9 IndexBuffer2D;
-static void *VertexDeclIm2D;
+/* Set to 0: the original's .bss has these after UseOwnVertexBuffer, in this order (c980e4-c980f4), which VC6 gives only
+   to statics with an initialiser (symptom 2026-11-19-2241) */
+static RwUInt32 CurrentBaseIndex = 0;
+static LPDIRECT3DVERTEXBUFFER9 CurrentVertexBuffer = NULL;
+static RwUInt32 IB2DOffset = 0;
+static LPDIRECT3DINDEXBUFFER9 IndexBuffer2D = NULL;
+static void *VertexDeclIm2D = NULL;
 
 void _rwD3D9Im2DRenderClose(void);
 

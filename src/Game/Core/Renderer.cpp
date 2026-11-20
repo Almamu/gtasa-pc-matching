@@ -100,6 +100,7 @@ bool CRenderer::ms_bRenderOutsideTunnels;
 bool CRenderer::ms_bRenderTunnels;
 static int32 gStreamingFlags;
 static CEntity **gpEntityList;
+float CRenderer::ms_lodDistScale = 1.2f;
 float CRenderer::ms_lowLodDistScale = 1.0f;
 // Set when the camera hardly moved since the last ScanWorld, and read by nothing here (the name is ours)
 static bool gbCameraStill;

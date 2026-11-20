@@ -7,6 +7,7 @@ address,source,symbol,size,fill
 87265c,src/Game/Renderer/PostEffects.cpp,__real@3d2aaaab,4,00
 872660,src/Game/Renderer/PostEffects.cpp,__real@43380000,4,00
 8a56f8,src/Game/Renderer/PostEffects.cpp,_$S2,52,00
+8d5088,src/Game/Renderer/PostEffects.cpp,?m_bSeamRemover@CPostEffects@@2_NA,384,00
 c4031c,src/Game/Renderer/PostEffects.cpp,?grainSeed@?1??Grain@CPostEffects@@SAXH_N@Z@4HA,4,00
 c40320,src/Game/Renderer/PostEffects.cpp,?m_SavePhotoInGallery@?HK@??Render@CPostEffects@@SAXXZ@4EA,1,00
 c40321,src/Game/Renderer/PostEffects.cpp,?done_wait_one_frame@?HK@??Render@CPostEffects@@SAXXZ@4EA,3,00

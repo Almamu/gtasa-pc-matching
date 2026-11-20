@@ -1118,12 +1118,6 @@ RwRaster *CMirrors::pBuffer;
 RwRaster *CMirrors::pZBuffer;
 Int32 CMirrors::TypeOfMirror;
 UInt32 CMirrors::MirrorFlags;
-
-// Two of MirrorFlags' values (libGTASA's DWARF: an anonymous enum, zonecull.h:77; Android's specialfx.cpp:2316/2403),
-// as defines: our zonecull.h has no copy (an enum added to a header can move count-fragile units), and a define adds
-// no symbol
-#define MIRROR_FLAGS_NONE 0
-#define MIRROR_FLAGS_SCREENS_1 2
 bool CMirrors::bRenderingReflection;
 bool CMirrors::d3dRestored;
 float CMirrors::MirrorV;

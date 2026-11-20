@@ -35,14 +35,17 @@ public:
     char *pShortMessage;
 };
 
-// the rows CHud draws big messages in (CMessages's Row), the first four of Android's (libGTASA's DWARF, messages.h:67): PC
-// has seven rows where Android has eight; hud.cpp keeps the next ones and says why they aren't here
+// the rows CHud draws big messages in (CMessages's Row), the first seven of Android's (libGTASA's DWARF, messages.h:67): PC
+// has seven rows where Android has eight (hud.cpp says why BIG_MESSAGE_8 and NUM_BIG_MESSAGE_ROWS aren't here)
 enum
 {
     BIG_MESSAGE_COMPLETE,
     BIG_MESSAGE_TITLE,
     BIG_MESSAGE_WASTED,
     BIG_MESSAGE_4,
+    BIG_MESSAGE_5,
+    BIG_MESSAGE_6,
+    BIG_MESSAGE_7,
 };
 
 class CMessages

@@ -209,26 +209,41 @@ static const __declspec(align(16)) D3DMATRIX IdentityMatrix = {1.0f, 0.0f, 0.0f,
 static D3DDISPLAYMODE DesktopDisplayMode;
 static RxD3D9VertexStream LastVertexStreamUsed[MAX_VERTEX_STREAMS];
 static RwInt32 _RwD3D9CurrentModeIndex;
-static RwBool NeedToCopyFromBackBuffer;
-static RwBool SystemStarted;
-static RwBool _RwHasStencilBuffer;
-static RwInt32 NumDisplayModes;
-static RwUInt32 StencilClearValue;
-static _rwD3D9DisplayMode *DisplayModes;
-static RwBool EnableMultithreadSafe;
-static RwBool EnableSoftwareVertexProcessing;
-static RwBool InsideScene;
-static RwUInt32 NumVertexDeclarations;
-static RwUInt32 MaxVertexDeclarations;
-static _rwD3D9VertexDeclarationItem *VertexDeclarations;
-static RwBool LastWorldMatrixUsedIdentity;
-static D3DMATRIX *LastMatrixUsed[MAX_TRANSFORMS];
-static RwFreeList *MatrixFreeList;
-static RwInt32 MaxNumLights;
-static _rwD3D9LightCacheEntry *LightsCache;
-static LPDIRECT3DSURFACE9 CurrentDepthStencilSurface;
-static LPDIRECT3DSURFACE9 CurrentRenderSurface[MAX_RENDER_TARGETS];
-static rwD3D9DeviceRestoreCallBack D3D9RestoreDeviceCallback;
+
+/* The rest of the file's .bss (c97c1c-c980b4), with the globals declared above defined among the statics: set to 0,
+   as the original's .bss has them in this order after the three above, which VC6 gives only to definitions with an
+   initialiser (symptom 2026-11-19-2241) */
+HWND WindowHandle = NULL;
+LPDIRECT3D9 _RwDirect3DObject = NULL;
+RwUInt32 _RwD3DAdapterIndex = 0;
+LPDIRECT3DDEVICE9 _RwD3DDevice = NULL;
+LPDIRECT3DSURFACE9 _RwD3D9DepthStencilSurface = NULL;
+LPDIRECT3DSURFACE9 _RwD3D9RenderSurface = NULL;
+static RwBool NeedToCopyFromBackBuffer = FALSE;
+static RwBool SystemStarted = FALSE;
+static RwBool _RwHasStencilBuffer = FALSE;
+static RwInt32 NumDisplayModes = 0;
+static RwUInt32 StencilClearValue = 0;
+static _rwD3D9DisplayMode *DisplayModes = NULL;
+static RwBool EnableMultithreadSafe = FALSE;
+static RwBool EnableSoftwareVertexProcessing = FALSE;
+static RwBool InsideScene = FALSE;
+static RwUInt32 NumVertexDeclarations = 0;
+static RwUInt32 MaxVertexDeclarations = 0;
+static _rwD3D9VertexDeclarationItem *VertexDeclarations = NULL;
+const D3DMATRIX *_RwD3D9ActiveViewProjTransform = NULL;
+static RwBool LastWorldMatrixUsedIdentity = FALSE;
+static D3DMATRIX *LastMatrixUsed[MAX_TRANSFORMS] = {0};
+static RwFreeList *MatrixFreeList = NULL;
+static RwInt32 MaxNumLights = 0;
+static _rwD3D9LightCacheEntry *LightsCache = NULL;
+static LPDIRECT3DSURFACE9 CurrentDepthStencilSurface = NULL;
+static LPDIRECT3DSURFACE9 CurrentRenderSurface[MAX_RENDER_TARGETS] = {0};
+RwBool _rwD3D9CPUSupportsMMX = FALSE;
+RwBool _rwD3D9CPUSupportsSSE = FALSE;
+RwBool _rwD3D9CPUSupportsSSE2 = FALSE;
+RwBool _rwD3D9CPUSupports3DNow = FALSE;
+static rwD3D9DeviceRestoreCallBack D3D9RestoreDeviceCallback = NULL;
 
 void
 _rwD3D9SetDepthStencilSurface(void *surface)

@@ -17,19 +17,26 @@ typedef enum
     MB_FX_MAXNUM,
 } FxType;
 
-// Android's BlurOn, ms_bJustInitialised and pBufVertCount have no storage in this build, and neither do its
-// Initialise, AddRenderFx, CheckWithinHudArea or PosInside: they're left out
+// BlurOn, ms_bJustInitialised, pBufVertCount, Initialise, AddRenderFx, CheckWithinHudArea and PosInside are declared as
+// libGTASA's DWARF and Android's mblur.h have them (mblur.h:92, 94, 95, 84, 88, 101, 102). No unit of libGTASA defines
+// the four functions, and this build has no storage or code for any of them; they pay for the count-fragile units'
+// header moves (#3499)
 class CMBlur
 {
 public:
+    static bool BlurOn;
     static float Drunkness;
+    static bool ms_bJustInitialised;
+    static int32 pBufVertCount;
     static RwRaster *pFrontBuffer;
     CMBlur();
     ~CMBlur();
+    static void Initialise();
     static void MotionBlurRender(RwCamera *camera, RwUInt32 m_BlurRed, RwUInt32 m_BlurGreen, RwUInt32 m_BlurBlue,
                                  RwUInt32 alpha, int BlurType, RwUInt32 AddAlpha);
     static RwBool MotionBlurOpen(RwCamera *camera);
     static RwBool MotionBlurClose();
+    static RwBool AddRenderFx(RwCamera *camera, RwRect *rect, float z, FxType type);
     static void OverlayRenderFx(RwCamera *camera, RwRaster *ras);
     static void SetDrunkBlur(float value);
     static void ClearDrunkBlur();
@@ -38,4 +45,6 @@ private:
     static void CreateImmediateModeData(RwCamera *camera, RwRect *rect);
     static void CreateImmediateModeData(RwCamera *camera, RwRect *rect, RwIm2DVertex *vertex, RwRGBA col, float du,
                                         float dv, float dU, float dV, float ZValue, RwBool Mask);
+    static RwBool CheckWithinHudArea(RwRect *rect);
+    static RwBool PosInside(RwRect *rect, float x1, float y1, float x2, float y2);
 };

@@ -11,8 +11,10 @@ static RwBool FreeListsEnabled = TRUE;
 
 static RwLinkList _freeListList;
 static RwFreeList _masterFreeList;
-static RwBool _freeListModuleOpen;
-static RwFreeList *_masterFreeListPtr;
+/* Set to 0: the original's .bss has the two after the lists, in this order (c9a630, c9a634), which VC6 gives only to
+   statics with an initialiser (symptom 2026-11-19-2241) */
+static RwBool _freeListModuleOpen = FALSE;
+static RwFreeList *_masterFreeListPtr = NULL;
 
 void _rwFreeListEnable(RwBool enabled)
 {
