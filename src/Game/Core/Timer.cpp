@@ -4,6 +4,14 @@
 #include "../Maths/Maths.h"
 #include "../skeleton/skeleton.h"
 
+struct TimerDefinition
+{
+    uint64 (*GetTime)();
+    uint32 millisecondRatio;
+};
+
+bool8 CTimer::bSkipProcessThisFrame;
+bool8 CTimer::bSlowMotionActive;
 uint32 CTimer::m_snTimeInMilliseconds;
 uint32 CTimer::m_snTimeInMillisecondsNonClipped;
 uint32 CTimer::m_snTimeInMillisecondsPauseMode;
@@ -21,20 +29,11 @@ float CTimer::game_FPS;
 UInt32 CTimer::m_FrameCounter;
 bool CTimer::m_UserPause;
 bool CTimer::m_CodePause;
-bool8 CTimer::bSlowMotionActive;
-bool8 CTimer::bSkipProcessThisFrame;
-
-struct TimerDefinition
-{
-    uint64 (*GetTime)();
-    uint32 millisecondRatio;
-};
-
-TimerDefinition timerDef;
 static uint32 gSuspendDepth;
 static bool gTimerRunning;
 static uint64 oldTimerValue;
 static uint64 suspendTimerValue;
+TimerDefinition timerDef;
 
 uint64 GetPerformanceTime()
 {

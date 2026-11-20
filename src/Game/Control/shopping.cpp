@@ -1,4 +1,6 @@
 #include "shopping.h"
+// ahead of what brings in handlingMgr.h, as the original's .bss has Camera.h's MIN_HORIZONTAL_ACCEL first (a9a7f4)
+#include "../Core/Camera.h"
 #include "../Animation/AnimManager.h"
 #include "../Audio/AERadioTrackManager.h"
 #include "../Clothes/clothes.h"
@@ -22,25 +24,27 @@
 #include <string.h>
 #include <stdlib.h>
 
-int32 CShopping::ms_priceSectionLoaded;
-int32 CShopping::ms_numPrices;
+static CPedClothesDesc gStoredClothesState;
+int32 CShopping::ms_numItemsInShop;
+char CShopping::ms_shopLoaded[24];
+int32 CShopping::ms_shopType;
 int32 CShopping::ms_numPriceModifiers;
+int32 CShopping::ms_numPrices;
+int32 CShopping::ms_priceSectionLoaded;
+uint32 CShopping::ms_shopContents[300];
 uint32 CShopping::ms_numBuyableItems;
 CShopping::ItemPrice CShopping::ms_prices[300];
 CShopping::PriceModifier CShopping::ms_priceModifiers[20];
 uint32 CShopping::ms_keys[560];
 CShopping::StatModifier CShopping::ms_statModifiers[560];
 bool CShopping::ms_bHasBought[560];
-int32 CShopping::ms_shopType;
-char CShopping::ms_shopLoaded[24];
-int32 CShopping::ms_numItemsInShop;
-uint32 CShopping::ms_shopContents[300];
+static bool gClothesHaveBeenStored;
+static CMultiBuilding *gpCurrentProperty;
+static int16 gStoredVehicleMods[15];
+static int8 gComponentDamageState[MAX_CAR_NODES];
 const char *CShopping::ms_sectionNames[] = {"None",    "CarMods", "CarPaintJobs", "Furniture", "Clothes", "Haircuts",
                                             "Tattoos", "Gifts",   "Food",         "Weapons",   "Property"};
 
-static CPedClothesDesc gStoredClothesState;
-static bool gClothesHaveBeenStored;
-static CMultiBuilding *gpCurrentProperty;
 static float gPriceMultipliers[4] = {1.0f, 1.0f, 1.0f, 1.2f};
 
 int32 CShopping::GetPriceSectionFromName(const char *pSectionName)
@@ -787,9 +791,6 @@ void CShopping::RestoreClothesState()
     *pPlayer->GetPlayerData()->m_pClothes = gStoredClothesState;
     gClothesHaveBeenStored = false;
 }
-
-static int16 gStoredVehicleMods[15];
-static int8 gComponentDamageState[MAX_CAR_NODES];
 
 void CShopping::StoreVehicleMods()
 {

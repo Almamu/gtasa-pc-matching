@@ -16,11 +16,11 @@
 void AddAnExtraDirectionalLight(RpWorld *world, float DirX, float DirY, float DirZ, float R, float G, float B);
 void RemoveExtraDirectionalLights(RpWorld *world);
 
-Int32 CPointLights::NumLights;
 CRegisteredPointLight CPointLights::aLights[NUM_POINTLIGHTS];
 CVector CPointLights::aCachedMapReads[NUM_CACHED_MAP_READS];
-float CPointLights::aCachedMapReadResults[NUM_CACHED_MAP_READS];
 Int32 CPointLights::NextCachedValue;
+Int32 CPointLights::NumLights;
+float CPointLights::aCachedMapReadResults[NUM_CACHED_MAP_READS];
 
 // Android's is a static const. The original's is a global (?FogSizes@@3PAMA: not const) at the start of this file's
 // .data (8d5068)

@@ -41,18 +41,10 @@
 
 CBulletTrace CBulletTraces::aTraces[16];
 CRegisteredMotionBlurStreak CMotionBlurStreaks::aStreaks[4];
-Int32 CBrightLights::NumBrightLights;
 CBrightLight CBrightLights::aBrightLights[MAX_NUM_BRIGHTLIGHTS];
-Int32 CShinyTexts::NumShinyTexts;
 CShinyText CShinyTexts::aShinyTexts[MAX_NUM_SHINYTEXTS];
-RpClump *C3dMarkers::m_pRpClumpArray[MARKER3D_NUM];
 C3dMarker C3dMarkers::m_aMarkerArray[32];
-int32 C3dMarkers::NumActiveMarkers;
-// C3dMarkers::m_colDiamond(255, 255, 255, 255) isn't defined here either: CRGBA's constructor isn't inline
-float C3dMarkers::m_angleDiamond;
-bool8 C3dMarkers::IgnoreRenderLimit;
 CCheckpoint CCheckpoints::m_aCheckPtArray[32];
-int32 CCheckpoints::NumActiveCPts;
 
 // Android's CLightFxs (specialfx.h:335-372; libGTASA's specialfx.cpp defines m_aLightFxArray here, after
 // NumActiveCPts). PC has none of its functions, but its .bss keeps the array: the 0xa00 bytes (32 * 80) at
@@ -84,18 +76,44 @@ class CLightFxs
 {
 public:
     static CLightFx m_aLightFxArray[32];
+    // Android's other two members (specialfx.h:363-364). Nothing on PC reads them, but the original's .bss has a
+    // dword for each, at c7c6d0 (after StreakIndexList) and c7c708 (after IgnoreRenderLimit); which is which isn't
+    // known, as both are zero and unread
+    static int32 NumActiveLightFxs;
+    static RwRaster *backBufferRas;
 };
 
 CLightFx CLightFxs::m_aLightFxArray[32];
 
-static RwIm3DVertex StreakVertices[4];
-
+// This file's plain .bss, defined in the reverse of the original's order (c7c5a8-c7c72b): with specialfx.h
+// precompiled, the last one defined comes first
+bool bFudgeNow;
+bool CMirrors::d3dRestored;
+bool CMirrors::bRenderingReflection;
+Int32 CMirrors::TypeOfMirror;
+RwRaster *CMirrors::pZBuffer;
+RwRaster *CMirrors::pBuffer;
 RwTexture *gpFinishFlagTex;
-
-bool CSpecialFX::bVideoCam;
-bool CSpecialFX::bLiftCam;
-UInt32 CSpecialFX::SnapShotFrames;
 bool CSpecialFX::bSnapShotActive;
+UInt32 CSpecialFX::SnapShotFrames;
+bool CSpecialFX::bLiftCam;
+bool CSpecialFX::bVideoCam;
+RwRaster *CLightFxs::backBufferRas;
+bool8 C3dMarkers::IgnoreRenderLimit;
+// C3dMarkers::m_colDiamond(255, 255, 255, 255) isn't defined here either: CRGBA's constructor isn't inline
+float C3dMarkers::m_angleDiamond;
+Int32 CBrightLights::NumBrightLights;
+Int32 CShinyTexts::NumShinyTexts;
+RpClump *C3dMarkers::m_pRpClumpArray[MARKER3D_NUM];
+int32 C3dMarkers::NumActiveMarkers;
+int32 CCheckpoints::NumActiveCPts;
+int32 CLightFxs::NumActiveLightFxs;
+static RwImVertexIndex StreakIndexList[12];
+static RwIm3DVertex StreakVertices[4];
+RwRGBA C3dMarkers::m_user3dMarkerColor;
+float CMirrors::MirrorV;
+UInt32 CMirrors::MirrorFlags;
+static RwIm2DVertex MirrorVertex[4];
 
 // defined in Pad.cpp
 void LittleTest();
@@ -107,7 +125,6 @@ void RenderScene();
 bool AreStencilShadowsEnabled();
 
 C3dMarkers::user3dMarkers C3dMarkers::ms_user3dMarkers[5];
-RwRGBA C3dMarkers::m_user3dMarkerColor;
 
 Int32 C3dMarkers::User3dMarkerFindFirstFreeSlot()
 {
@@ -321,8 +338,6 @@ void C3dMarkers::DirectionArrowsDraw()
         RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)CPostEffects::ms_imf.bVertexAlpha);
     }
 }
-
-static RwImVertexIndex StreakIndexList[12];
 
 void CSpecialFX::Render2DFXs()
 {
@@ -1115,15 +1130,7 @@ CScreenDefinition Screens8Track[2] = {{-1333.453f, -221.898f, 1079.141f, -1333.4
                                       {-1477.845f, -189.969f, 1079.141f, -1477.845f, -221.969f, 1079.141f, -1477.845f,
                                        -221.969f, 1067.141f, -1477.845f, -189.969f, 1067.141f}};
 
-RwRaster *CMirrors::pBuffer;
-RwRaster *CMirrors::pZBuffer;
-Int32 CMirrors::TypeOfMirror;
-UInt32 CMirrors::MirrorFlags;
-bool CMirrors::bRenderingReflection;
-bool CMirrors::d3dRestored;
-float CMirrors::MirrorV;
 CVector CMirrors::MirrorNormal;
-bool bFudgeNow;
 
 // PC's also destroys the buffers, by calling ShutDown: its out-of-line copy (723050) comes after ShutDown's, and
 // CSpecialFX::Init has the same code inlined where Android calls it
@@ -2693,7 +2700,6 @@ C3dMarker *C3dMarkers::PlaceMarker(uint32 nIdentifier, uint16 nType, CVector &ve
 
 
 static RwImVertexIndex MirrorIndex[6] = {0, 1, 2, 0, 2, 3};
-static RwIm2DVertex MirrorVertex[4];
 
 void CMirrors::RenderMirrorBuffer()
 {

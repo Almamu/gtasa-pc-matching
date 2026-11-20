@@ -3,17 +3,17 @@
 #include "../Core/Camera.h"
 #include "../FrontEnd/Frontend.h"
 
+int32 CDraw::Drawn;
+int32 CDraw::NotDrawn;
+UInt8 CDraw::FadeValue;
+UInt8 CDraw::FadeBlue;
+UInt8 CDraw::FadeGreen;
+UInt8 CDraw::FadeRed;
+float CDraw::ms_fAspectRatio;
 float CDraw::ms_fNearClipZ;
 float CDraw::ms_fFarClipZ;
 float CDraw::ms_fLODDistance;
 float CDraw::ms_fFOV = 45.0f;
-float CDraw::ms_fAspectRatio;
-int32 CDraw::Drawn;
-int32 CDraw::NotDrawn;
-UInt8 CDraw::FadeRed;
-UInt8 CDraw::FadeGreen;
-UInt8 CDraw::FadeBlue;
-UInt8 CDraw::FadeValue;
 
 void CDraw::SetFOV(float fFOV)
 {

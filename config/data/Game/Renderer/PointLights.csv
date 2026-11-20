@@ -7,3 +7,4 @@ address,source,symbol,size,fill
 872618,src/Game/Renderer/PointLights.cpp,__real@41f0000000000000,8,00
 8a56f4,src/Game/Renderer/PointLights.cpp,_$S2,4,00
 8d5068,src/Game/Renderer/PointLights.cpp,?FogSizes@@3PAMA,32,00
+c3f050,src/Game/Renderer/PointLights.cpp,?aCachedMapReadResults@CPointLights@@2PAMA,2064,00
