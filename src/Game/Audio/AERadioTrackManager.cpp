@@ -1320,7 +1320,7 @@ void CAERadioTrackManager::DisplayRadioStationName()
 void CAERadioTrackManager::UpdateRadioVolumes()
 {
     Bool8 bDialogueActive = FALSE, bInvertBass = TRUE;
-    float fRadioVolume = -4.0f;
+    float fRadioVolume = -4.0f, fBassVolume; // fBassVolume: libGTASA's DWARF declares it here (1391), with no location
     CVector *pvMissionAudioPosition, vRelativeMissionAudioPosition;
 
     // paused with the radio playing on, it keeps the plain volume

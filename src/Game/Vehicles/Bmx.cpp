@@ -604,7 +604,7 @@ void CBmx::PreRender()
 
     CMatrix matrix;
     CVector posn;
-    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex());
+    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(m_nModelIndex);
     CVector vecWheelSpeed;
     CVector vecWheelOffset;
     float fSin = CMaths::Sin(m_fSteerAngle);

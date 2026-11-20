@@ -1538,6 +1538,7 @@ void CFileLoader::ReloadPaths(const char *pFilename)
     };
 
     char *pLine;
+    int32 lineNum = 0; // libGTASA's DWARF declares it here (858), a constant 0
     IDELoadingStatus status = LOADING_NOTHING;
     int32 currentMlo = 0;
     int32 pathNode = -1, pathId;

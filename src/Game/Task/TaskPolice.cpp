@@ -1053,9 +1053,9 @@ CTask *CTaskComplexKillCriminal::CreateFirstSubTask(CPed *pPed)
             }
             if (m_pCopPed->GetPartner())
             {
-                CEventAcquaintancePedHate event(m_pCriminal);
-                event.SetResponseTaskType(CTaskTypes::TASK_COMPLEX_KILL_CRIMINAL);
-                m_pCopPed->GetPartner()->GetPedIntelligence()->AddEvent(event, false);
+                CEventAcquaintancePedHate eventHate(m_pCriminal);
+                eventHate.SetResponseTaskType(CTaskTypes::TASK_COMPLEX_KILL_CRIMINAL);
+                m_pCopPed->GetPartner()->GetPedIntelligence()->AddEvent(eventHate, false);
             }
         }
         else
