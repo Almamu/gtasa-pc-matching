@@ -168,22 +168,20 @@ int32 Interior_c::Shop_GetRandomUnitType()
 
     if (unitId > 50)
     {
-        unitId = SHOP_UNIT1_L;
+        return SHOP_UNIT1_L;
     }
     else if (unitId > 25)
     {
-        unitId = SHOP_UNIT2_L;
+        return SHOP_UNIT2_L;
     }
     else if (unitId > 10)
     {
-        unitId = SHOP_UNIT3_L;
+        return SHOP_UNIT3_L;
     }
     else
     {
-        unitId = SHOP_UNIT4_L;
+        return SHOP_UNIT4_L;
     }
-
-    return unitId;
 }
 
 void Interior_c::Shop_FurnishCeiling()

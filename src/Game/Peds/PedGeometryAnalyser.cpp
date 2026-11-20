@@ -195,9 +195,8 @@ bool CPedGeometryAnalyser::ComputeEntityBoundingBoxCornersUncached(const float f
     {
         for (i = 0; i < 4; i++)
             corners[i].z = fHeight;
-        return true;
     }
-
+    else
     {
         const CMatrix &mat = entity.GetMatrix();
         CColModel &colModel = CModelInfo::GetColModel(entity.GetModelIndex());
