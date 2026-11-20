@@ -2242,26 +2242,26 @@ bool8 CTaskComplexWanderGang::CanJoinGang()
     return false;
 }
 
-// FromSubtract where Android has operator-: with the difference, MagnitudeSqr() sums the first block's squares z, x, y
-// where the original sums z, y, x in both (docs/symptoms/2026-11-11-1511)
+// libGTASA's DWARF declares vecNext and vecLast at the function's top (3468, with distSqNext/distSqLast on 3469) and
+// inlines GetCoors, GetPosition and operator- on one line in each block (3473, 3483), MagnitudeSqr on the next. As
+// named locals, cl numbers the two vectors ahead of the difference's temporaries, and both MagnitudeSqr() sums come
+// out z, y, x as in the original (a vDiff in each block summed the last one z, x, y: docs/symptoms/2026-11-11-1511).
 float CTaskComplexWanderGang::GetDistanceSqToNode(CPed *pPed)
 {
+    CVector vecNext, vecLast;
     float distSqNext, distSqLast;
+
     if (!m_NextNode.IsEmpty() && ThePaths.IsRegionLoaded(m_NextNode))
     {
-        CVector vDiff = ThePaths.pNodes[m_NextNode.GetRegion()][m_NextNode.GetIndex()].GetCoors() - pPed->GetPosition();
-        distSqNext = vDiff.MagnitudeSqr();
+        vecNext = ThePaths.pNodes[m_NextNode.GetRegion()][m_NextNode.GetIndex()].GetCoors() - pPed->GetPosition();
+        distSqNext = vecNext.MagnitudeSqr();
     }
     else
         distSqNext = 999999.0f;
     if (!m_LastNode.IsEmpty() && ThePaths.IsRegionLoaded(m_LastNode))
     {
-        // FAKEMATCH (#3473): contradicted: libGTASA's DWARF has operator- inlined here (3483), as for the next node
-        // above (3473); written that way here too, the function is 4 bytes off (+61)
-        CVector vDiff;
-        vDiff.FromSubtract(ThePaths.pNodes[m_LastNode.GetRegion()][m_LastNode.GetIndex()].GetCoors(),
-                           pPed->GetPosition());
-        distSqLast = vDiff.MagnitudeSqr();
+        vecLast = ThePaths.pNodes[m_LastNode.GetRegion()][m_LastNode.GetIndex()].GetCoors() - pPed->GetPosition();
+        distSqLast = vecLast.MagnitudeSqr();
     }
     else
         distSqLast = 999999.0f;

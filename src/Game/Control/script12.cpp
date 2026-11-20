@@ -1,6 +1,8 @@
 #include <string.h>
 #include <utility>
 #include "script.h"
+// ahead of what brings in handlingMgr.h, as the original's .bss has Camera.h's MIN_HORIZONTAL_ACCEL first
+#include "../Core/Camera.h"
 #include "commands.h"
 #include "conversations.h"
 #include "darkel.h"
@@ -18,7 +20,6 @@
 #include "../Audio/AudioEngine.h"
 #include "../Audio/audiozones.h"
 #include "../Clothes/clothes.h"
-#include "../Core/Camera.h"
 #include "../Core/Fire.h"
 #include "../Core/General.h"
 #include "../Core/ModelIndices.h"

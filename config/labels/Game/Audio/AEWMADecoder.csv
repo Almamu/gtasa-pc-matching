@@ -96,3 +96,5 @@ aTransfer_nonsdmi,__placed_d8600b0,0
 aTransfer_sdmi,__placed_d8600d4,0
 aPrint_redbook,__placed_d8600f0,0
 aPlay,__placed_d86010c,0
+hWmvcore,__placed_db6bad4,0
+_wmvcoreLoaded,__placed_db6bad4,4

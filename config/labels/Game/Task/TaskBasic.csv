@@ -1977,3 +1977,14 @@ unk_86db2c,__placed_d86db18,20
 unk_86db3c,__placed_d86db18,36
 unk_86db40,__placed_d86db18,40
 _ZN14CTaskSequences18ms_iActiveSequenceE,__placed_d8d2e98,0
+unk_c178d8,__placed_dc178d8,0
+unk_c178dc,__placed_dc178d8,4
+unk_c178e0,__placed_dc178d8,8
+unk_c178e4,__placed_dc178d8,12
+unk_c178e8,__placed_dc178d8,16
+unk_c178ec,__placed_dc178d8,20
+_ZN14CTaskSequences15ms_taskSequenceE,__placed_dc178d8,24
+unk_c17900,__placed_dc178d8,40
+unk_c17920,__placed_dc178d8,72
+unk_c188f0,__placed_dc178d8,4120
+unk_c188fc,__placed_dc178d8,4132

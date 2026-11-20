@@ -45,13 +45,15 @@ void CSetPieces::AddOne(UInt8 Type, CVector2D ActivationAreaMin, CVector2D Activ
 
 CCopPed *CSetPiece::TryToGenerateCopPed(CVector2D Coors)
 {
-    // FAKEMATCH (#3473): libGTASA's DWARF has no inlined CVector constructor in this function, as with Android's
-    // `CVector PlaceCoors;` and `PlaceCoors = CVector(...);`, but that form is 17 bytes longer under cl
-    CVector PlaceCoors(Coors.x, Coors.y, 1000.0f);
+    CVector PlaceCoors;
     CColPoint TestColPoint;
     CEntity *TestEntity;
     CCopPed *pCopPed;
 
+    // libGTASA's row 554 stores x and y at column 15 and z (1000.0f) at 63: the `=` columns of these three
+    // statements on one line (an r15c splice gives the same rows). Android's `PlaceCoors = CVector(...);` gives one
+    // column (16); TryToGenerateCopCar's line 503 has the same 15 and 63.
+    PlaceCoors.x = Coors.x; PlaceCoors.y = Coors.y; PlaceCoors.z = 1000.0f;
     if (CWorld::ProcessVerticalLine(PlaceCoors, -1000.0f, TestColPoint, TestEntity, true, false, false, false, true,
                                     false, NULL))
     {
@@ -75,25 +77,27 @@ CCopPed *CSetPiece::TryToGenerateCopPed(CVector2D Coors)
 
 CAutomobile *CSetPiece::TryToGenerateCopCar(CVector2D Coors, CVector2D DirectionPoint)
 {
+    CVector PlaceCoors, Front;
+    CColPoint TestColPoint;
+    CEntity *TestEntity;
+    CAutomobile *pCar;
+
+    // The declarations are libGTASA's (PlaceCoors and Front on 490, pCar on 493): 501's `new` at column 9 is
+    // `pCar = new`, and 503 is TryToGenerateCopPed's 554 again (columns 15 and 63)
     Int32 MI = CStreaming::GetDefaultCopCarModel(true);
 
     if (MI < 0)
         return NULL;
 
-    CAutomobile *pCar = new CAutomobile(MI, RANDOM_VEHICLE, true);
+    pCar = new CAutomobile(MI, RANDOM_VEHICLE, true);
 
-    // FAKEMATCH (#3473): libGTASA's DWARF has no inlined CVector constructor in this function, as with Android's
-    // `CVector PlaceCoors;` and `PlaceCoors = CVector(...);`, but that form is 19 bytes longer under cl
-    CVector PlaceCoors(Coors.x, Coors.y, 1000.0f);
-    CColPoint TestColPoint;
-    CEntity *TestEntity;
+    PlaceCoors.x = Coors.x; PlaceCoors.y = Coors.y; PlaceCoors.z = 1000.0f;
     if (CWorld::ProcessVerticalLine(PlaceCoors, -1000.0f, TestColPoint, TestEntity, true, false, false, false, true,
                                     false, NULL))
     {
         PlaceCoors.z = TestColPoint.GetPosition().z + pCar->GetHeightAboveRoad();
     }
 
-    CVector Front;
     Front = CVector(DirectionPoint.x - Coors.x, DirectionPoint.y - Coors.y, 0.0f);
     Front.Normalise();
 

@@ -2611,6 +2611,9 @@ bool CTaskSimpleWaitUntilLeaderAreaCodesMatch::ProcessPed(CPed *pPed)
     return b;
 }
 
+// ahead of ms_entries, as the original has it first (c178f0); its constructor makes it a dynamically initialised
+// one, which come in the order they were first met
+CTaskComplexSequence CTaskSequences::ms_taskSequence[MAX_NUM_SEQUENCE_TASKS];
 CScriptedBrainTaskStoreEntry CScriptedBrainTaskStore::ms_entries[MAX_SCRIPTED_BRAIN_STORE_SIZE];
 
 CTask *CScriptedBrainTaskStore::SetTask(CPed *pPed, CTask *pTask)
@@ -2923,7 +2926,6 @@ void CTaskComplexSequence::AddTask(const int index, CTask *pTask)
 }
 
 int CTaskSequences::ms_iActiveSequence = -1;
-CTaskComplexSequence CTaskSequences::ms_taskSequence[MAX_NUM_SEQUENCE_TASKS];
 
 void CTaskSequences::Init()
 {

@@ -210,4 +210,6 @@ address,source,symbol,size,fill
 898f1c,src/Game/Task/TaskBasic.cpp,?CreateFirstSubTask@CTaskComplexUseClosestFreeScriptedAttractor@@UAEPAVCTask@@PAVCPed@@@Z,60,00
 898f58,src/Game/Task/TaskBasic.cpp,??1CTaskComplexUseSequence@@UAE@XZ,36,00
 898f7c,src/Game/Task/TaskBasic.cpp,?ProcessPed@CTaskSimpleDie@@UAE_NPAVCPed@@@Z,36,00
+8a5214,src/Game/Task/TaskBasic.cpp,_$S2,32,00
 8d2e98,src/Game/Task/TaskBasic.cpp,?ms_iActiveSequence@CTaskSequences@@2HA,4,00
+c178d8,src/Game/Task/TaskBasic.cpp,_MIN_HORIZONTAL_ACCEL,4888,00

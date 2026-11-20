@@ -41,24 +41,7 @@ extern "C"
     int32 DETAILEDWATERDIST = 48;
 }
 
-Int32 CWaterLevel::m_nNumOfWaterTriangles;
-Int32 CWaterLevel::m_nNumOfWaterQuads;
-CWaterTriangle CWaterLevel::m_aTriangles[6];
-CWaterQuad CWaterLevel::m_aQuads[301];
-Int32 CWaterLevel::m_nNumOfWaterVertices;
 CWaterVertex CWaterLevel::m_aVertices[1021];
-UInt16 CWaterLevel::m_QuadsAndTrianglesInEachBlock[12][12];
-UInt16 CWaterLevel::m_QuadsAndTrianglesList[700];
-Int32 CWaterLevel::m_ElementsOnQuadsAndTrianglesList;
-Int32 CWaterLevel::m_NumBlocksOutsideWorldToBeRendered;
-Int16 CWaterLevel::m_BlocksToBeRenderedOutsideWorldX[70];
-Int16 CWaterLevel::m_BlocksToBeRenderedOutsideWorldY[70];
-float CWaterLevel::m_CurrentFlowX;
-float CWaterLevel::m_CurrentFlowY;
-float CWaterLevel::m_CurrentDesiredFlowX;
-float CWaterLevel::m_CurrentDesiredFlowY;
-Int32 CWaterLevel::m_nWaterConfiguration;
-UInt32 CWaterLevel::m_nWaterTimeOffset;
 bool CWaterLevel::m_bWaterFog = true;
 bool CWaterLevel::m_bWaterFogScript = true;
 Int32 CWaterLevel::m_WaterFogHourOfDayStart = 4;
@@ -68,7 +51,6 @@ float CWaterLevel::m_fWaterFogHeight = 12.0f;
 RwRGBA CWaterLevel::m_WaterFogCol = {255, 255, 255, 5};
 RwRGBA CWaterLevel::m_WaterFogInsideCol = {255, 255, 255, 40};
 float CWaterLevel::m_fWaterFogInsideFadeSpeed = 0.04f;
-CWaterLevel::waterFog CWaterLevel::ms_WaterFog;
 
 // The file's initialised globals are all here, as the original's .data has them in this order (8d37d0-8d3938): the
 // DWARF's line order (bSplitBigPolys 185, fWave2InvLength 1714, AlphaMain 1734, nWakeAlpha 1739, TEXTURE_SCALE_HIGHLIGHT
@@ -141,12 +123,6 @@ extern "C"
     float fDetailedSeaBedDist = 600.0f;
 }
 
-extern "C"
-{
-    RwTexture *gpWaterTex;
-    RwTexture *gpSeaBedTex;
-    RwTexture *gpWaterWakeTex;
-}
 
 bool IsOnScreen(const CVector &In, float Radius, bool ClipFarPlane);
 
@@ -154,14 +130,77 @@ bool IsOnScreen(const CVector &In, float Radius, bool ClipFarPlane);
 void DefinedState();
 void LittleTest();
 
+
+// The file's .bss, defined last to first of the original's (c1f950-c228f3), as the precompiled header lays out the
+// last defined first. The extern "C" names are PC's own.
+static float fWaterFogVolumeLeaveFadeWaitTimer;
+static float fWaterFogInsideFader;
+static bool gbPlayerIsInsideWaterFog;
+static Int32 gWaterFogIndex;
+// real name unknown: nothing in the original refers to c228e0-c228e3, between bViewPolys and gWaterFogIndex
+int32 waterLevelUnreferencedWord;
+// PC's debug flag that colours each quad by its index. libGTASA's DWARF has a file-static bool bViewPolys
+// (WaterLevel.cpp:1752, no storage there, as nothing on Android reads it); the name rests on position and type only:
+// it is the one bool the DWARF declares between TEXTURE_ADDWAKEU/V (c228d4/d8) and gWaterFogIndex (c228e4) not
+// placed elsewhere (was bColourQuadsByIndex, unk_c228dc)
+static bool bViewPolys;
+extern "C"
+{
+    // the wake texture's shifts (Android adds 0.0f there); nothing in this file writes them, names unknown
+    float TEXTURE_ADDWAKEV;
+    float TEXTURE_ADDWAKEU;
+}
+// real name unknown: nothing in the original refers to c228c0-c228d3, between gpWaterWakeTex and TEXTURE_ADDWAKEU
+// (was the end of texWaterwake)
+int32 waterLevelUnreferencedWords[5];
 // PC keeps each texture's raster too (names unknown; Android reads them from the textures)
 extern "C"
 {
-    // real name unknown: named from its use in CWaterLevel::WaterLevelInitialise, gpWaterTex's raster (was unk_c228a8)
-    RwRaster *gpWaterRaster;
+    RwTexture *gpWaterWakeTex;
+    RwRaster *texWaterwakeRaster;
+    RwTexture *gpSeaBedTex;
     // real name unknown: named from its use in CWaterLevel::WaterLevelInitialise, gpSeaBedTex's raster (was unk_c228b0)
     RwRaster *gpSeaBedRaster;
-    RwRaster *texWaterwakeRaster;
+    RwTexture *gpWaterTex;
+    // real name unknown: named from its use in CWaterLevel::WaterLevelInitialise, gpWaterTex's raster (was unk_c228a8)
+    RwRaster *gpWaterRaster;
+}
+UInt32 CWaterLevel::m_nWaterTimeOffset;
+Int32 CWaterLevel::m_nWaterConfiguration;
+float CWaterLevel::m_CurrentDesiredFlowY;
+float CWaterLevel::m_CurrentDesiredFlowX;
+float CWaterLevel::m_CurrentFlowY;
+float CWaterLevel::m_CurrentFlowX;
+Int32 CWaterLevel::m_nNumOfWaterVertices;
+Int32 CWaterLevel::m_nNumOfWaterQuads;
+Int32 CWaterLevel::m_nNumOfWaterTriangles;
+CWaterTriangle CWaterLevel::m_aTriangles[6];
+CWaterQuad CWaterLevel::m_aQuads[301];
+UInt16 CWaterLevel::m_QuadsAndTrianglesInEachBlock[12][12];
+UInt16 CWaterLevel::m_QuadsAndTrianglesList[700];
+Int32 CWaterLevel::m_ElementsOnQuadsAndTrianglesList;
+Int32 CWaterLevel::m_NumBlocksOutsideWorldToBeRendered;
+Int16 CWaterLevel::m_BlocksToBeRenderedOutsideWorldX[70];
+Int16 CWaterLevel::m_BlocksToBeRenderedOutsideWorldY[70];
+CWaterLevel::waterFog CWaterLevel::ms_WaterFog;
+extern "C"
+{
+    float TextureShiftU;
+    float TextureShiftV;
+    float TextureShiftSecondU;
+    float TextureShiftSecondV;
+    float TextureShiftHighLightU;
+    float TextureShiftHighLightV;
+    RwRGBA WaterColor;
+    RwRGBA WaterColorDebug;
+    UInt8 TempColourBufferR[TEMPBUFFERVERTSIZE];
+    UInt8 TempColourBufferG[TEMPBUFFERVERTSIZE];
+    UInt8 TempColourBufferB[TEMPBUFFERVERTSIZE];
+    Int32 TempColourBufferIndex;
+    Int32 CameraRangeMinX;
+    Int32 CameraRangeMaxX;
+    Int32 CameraRangeMinY;
+    Int32 CameraRangeMaxY;
 }
 
 // unlike Android's, PC's retries opening the file until it succeeds, and keeps each texture's raster
@@ -1467,10 +1506,6 @@ bool CWaterLevel::GetWaterDepth(const CVector &pos, float *pWaterDepth, float *p
     return false;
 }
 
-static Int32 gWaterFogIndex;
-static bool gbPlayerIsInsideWaterFog;
-static float fWaterFogInsideFader;
-static float fWaterFogVolumeLeaveFadeWaitTimer;
 
 void CWaterLevel::SetUpWaterFog(Int32 minX, Int32 minY, Int32 maxX, Int32 maxY)
 {
@@ -1690,13 +1725,6 @@ void CWaterLevel::RenderTransparentWater()
 
 }
 
-extern "C"
-{
-    Int32 CameraRangeMinX;
-    Int32 CameraRangeMaxX;
-    Int32 CameraRangeMinY;
-    Int32 CameraRangeMaxY;
-}
 
 void CWaterLevel::SetCameraRange()
 {
@@ -1982,23 +2010,7 @@ CObject *CWaterLevel::CreateBeachToy(const CVector &pos, eBeachToy beachToy)
 }
 
 // PC's texture shifts and water colour
-extern "C"
-{
-    float TextureShiftU;
-    float TextureShiftV;
-    float TextureShiftSecondU;
-    float TextureShiftSecondV;
-    float TextureShiftHighLightU;
-    float TextureShiftHighLightV;
-    RwRGBA WaterColor;
-    RwRGBA WaterColorDebug;
-}
 
-// PC's debug flag that colours each quad by its index. libGTASA's DWARF has a file-static bool bViewPolys
-// (WaterLevel.cpp:1752, no storage there, as nothing on Android reads it); the name rests on position and type only:
-// it is the one bool the DWARF declares between TEXTURE_ADDWAKEU/V (c228d4/d8) and gWaterFogIndex (c228e4) not
-// placed elsewhere (was bColourQuadsByIndex, unk_c228dc)
-static bool bViewPolys;
 
 void CWaterLevel::RenderWater()
 {
@@ -2334,10 +2346,6 @@ void CWaterLevel::RenderFlatWaterTriangle_OneLayer(Int32 X1, Int32 Y1, CRenPar P
 extern "C"
 {
     CVector VecForWaterNormalCalculation;
-    UInt8 TempColourBufferR[TEMPBUFFERVERTSIZE];
-    UInt8 TempColourBufferG[TEMPBUFFERVERTSIZE];
-    UInt8 TempColourBufferB[TEMPBUFFERVERTSIZE];
-    Int32 TempColourBufferIndex;
     // a flag PC tests before storing each vertex of the detailed rectangles; nothing writes it, name unknown
     // real name unknown: named from its use in CWaterLevel::RenderHighDetailWaterRectangle_OneLayer (was unk_c278e0)
     extern bool bSkipDetailedIndices;
@@ -3023,9 +3031,6 @@ void CWaterLevel::SplitWaterRectangleAlongYLine(Int32 SplitY, Int32 MinX, Int32 
                          P4);
 }
 
-// the wake texture's shifts (Android adds 0.0f there); nothing in this file writes them, names unknown
-extern "C" float TEXTURE_ADDWAKEU;
-extern "C" float TEXTURE_ADDWAKEV;
 
 // RenderBoatWakes (6ed9a0) only matches with this body in the file, since cl then knows it never reads fWidthA, so the
 // caller's unset fTimeWidthMult needs no stores (#2173).

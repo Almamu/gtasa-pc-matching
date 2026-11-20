@@ -1,11 +1,12 @@
 #include "Frontend.h"
+// ahead of what brings in handlingMgr.h, as the original's .bss has Camera.h's MIN_HORIZONTAL_ACCEL first
+#include "../Core/Camera.h"
 #include "Menus.h"
 #include "../Audio/AEAudioUtility.h"
 #include "../Audio/AudioEngine.h"
 #include "../Audio/PC/GameAudioEvents.h"
 #include "../Audio/RadioStations.h"
 #include "../Control/cheat.h"
-#include "../Core/Camera.h"
 #include "../Core/Debug.h"
 #include "../Core/FileMgr.h"
 #include "../Core/Game.h"
@@ -88,6 +89,8 @@ extern CUserTracksStuff userTracksStuff;
 
 // Android defines MousePointerStateHelper here, ahead of FrontEndMenuManager (the original's .bss has them in that order).
 // Its empty constructor's copy is 574330.
+// Android's: Camera.cpp and train.cpp read it, and the original has it first in the file's .bss (ba6728)
+bool gbModelViewer;
 CMousePointerStateHelper MousePointerStateHelper;
 CMenuManager FrontEndMenuManager;
 

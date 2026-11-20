@@ -10,6 +10,10 @@ file, or the full build loses a copy other files call.
   rows (Android: `mp_poolEntryExits->GetSlot(index)`). With `GetSlot` there, `GetEntryExit`'s out-of-line copy (43ef00,
   called from script11.cpp) is no longer emitted in entryexits.cpp (ld3).
 - `CColStore::Shutdown` (4114d0): `NUM_COL_SLOTS` for `GetSize()` drops `CColStore::GetSize`'s copy (ld3).
+- `CCarEnterExit::SetAnimOffsetForEnterOrExitVehicle` (64f860): libGTASA's form, `GetAnimSequence(0)`
+  for each of our five `GetAnimSequences()`, keeps the function's bytes, but `try-func.py` then says
+  `CAnimBlendHierarchy::GetAnimSequences` isn't in the file. Its copy (4d1350) is in TaskCarUtils.cpp's range of the
+  exe, so PC's text used `GetAnimSequences` there, whatever libGTASA inlines, and dwt2 (#3522) left it.
 
 **Try:** keep the use (#3424 kept `GetEntryExit(index)`, the file's only one, with a comment saying why). cl 13 emits
 an inline member's out-of-line COMDAT in a unit that uses it even where it inlines that use, and that copy can be the
