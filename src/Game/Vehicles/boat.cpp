@@ -1036,11 +1036,14 @@ void CBoat::AddWakePoint(CVector pos)
         else
             i = MIN(m_nNumWakeCoords, 15);
 
-        for (; i > 0; i--)
+        // a while, not Android's for: libGTASA has the step on its own line at the body's end (1521:5), the test
+        // at 1516:3
+        while (i > 0)
         {
             m_vecWakeCoords[i] = m_vecWakeCoords[i - 1];
             m_fWakePtCounters[i] = m_fWakePtCounters[i - 1];
             m_fWakeBoatSpeed[i] = m_fWakeBoatSpeed[i - 1];
+            i--;
         }
 
         m_vecWakeCoords[0].x = pos.x;

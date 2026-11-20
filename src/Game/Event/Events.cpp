@@ -363,8 +363,14 @@ void CEventEditableResponse::ComputeResponseTaskType(CPedGroup *pPedGroup)
         CPed *pPed = pMembership->GetLeader();
         if (pPed && pPed->IsPlayer())
             pPed = NULL;
-        for (int i = 0; !pPed && i < CPedGroupMembership::LEADER; i++)
+        // a while, not a for: libGTASA has the step on its own line at the body's end (602:5), the test at 599:3, and
+        // declares i at 598, outside any loop scope
+        int i = 0;
+        while (!pPed && i < CPedGroupMembership::LEADER)
+        {
             pPed = pMembership->GetMember(i);
+            i++;
+        }
         if (pPed)
         {
             int iEventSourceType = CEventSource::ComputeEventSourceType(*this, *pPed);
