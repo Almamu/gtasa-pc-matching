@@ -97,6 +97,7 @@ void CRoadBlocks::ClearScriptRoadBlocks()
 
 bool CRoadBlocks::GetRoadBlockNodeInfo(CNodeAddress Node, float &Width, CVector &VecAlongRoadBlock)
 {
+    CVector VecAlongRoad;
     CPathNode *pNode = ThePaths.FindNodePointer(Node);
 
     CLinkAddress Link1 = ThePaths.pAdjacentLinks[Node.GetRegion()][pNode->IndexAdjacentNodes];
@@ -113,8 +114,8 @@ bool CRoadBlocks::GetRoadBlockNodeInfo(CNodeAddress Node, float &Width, CVector 
 
         Width = MAX(pLink1->LanesTo + pLink1->LanesFro, pLink2->LanesTo + pLink2->LanesFro) * 5.0f + 5.0f;
 
-        CVector VecAlongRoad(pLink2->GetCoorsX() - pLink1->GetCoorsX(), pLink2->GetCoorsY() - pLink1->GetCoorsY(),
-                             0.0f);
+        VecAlongRoad.x = pLink2->GetCoorsX() - pLink1->GetCoorsX();
+        VecAlongRoad.y = pLink2->GetCoorsY() - pLink1->GetCoorsY();
         VecAlongRoadBlock.x = VecAlongRoad.y;
         VecAlongRoadBlock.y = -VecAlongRoad.x;
         VecAlongRoadBlock.z = 0.0f;
