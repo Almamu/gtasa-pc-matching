@@ -262,7 +262,7 @@ bool CProjectileInfo::AddProjectile(CEntity *pEntProjOwner, eWeaponType ProjType
             ms_apProjectile[i] = new CProjectile(CWeaponInfo::GetWeaponInfo(ProjType, WEAPONSKILL_STD)->GetModelId());
             if (ms_apProjectile[i])
             {
-                CColModel &colModel = CModelInfo::GetModelInfo(ms_apProjectile[i]->GetModelIndex())->GetColModel();
+                CColModel &colModel = CModelInfo::GetColModel(ms_apProjectile[i]->GetModelIndex());
                 CCollisionData *pColData = colModel.GetCollisionData();
                 // a thrown weapon collides as one sphere, three quarters of its model's bounding sphere
                 if (!pColData)

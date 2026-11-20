@@ -236,7 +236,7 @@ RpClump *RpClumpGetBoundingSphere(RpClump *pClump, RwSphere *pSphere, bool bUseL
 // libGTASA DWARF: handy.cpp:433 (was skinAtomicGetHAnimHierarchCB, the label's name)
 static RpAtomic *GetSkinHierarchy(RpAtomic *pAtomic, void *data)
 {
-    *(RpHAnimHierarchy **)data = GETANIMHIERARCHYFROMATOMIC(pAtomic);
+    *(RpHAnimHierarchy **)data = RpSkinAtomicGetHAnimHierarchy(pAtomic);
     return NULL;
 }
 

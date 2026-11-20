@@ -1138,7 +1138,9 @@ void CClouds::VolumetricCloudsRender()
                 alpha[a] = CMaths::Abs(dot) * alphaCloud;
             }
 
-            // an aggregate here: the asm stores the bytes, where Android calls CRGBA(r, g, b, a)
+            // FAKEMATCH (#3489): libGTASA's DWARF declares color as a CRGBA[3] (2096, as Android's
+            // CRGBA color[3] = {CRGBA(r, g, b, alpha[0]), ...}); with that form cl calls PC's out-of-line CRGBA::CRGBA and
+            // differs (1013 bytes, and MovingFogRender with it), where the asm stores the bytes
             RwRGBA color[3] = {{r, g, b, alpha[0]}, {r, g, b, alpha[1]}, {r, g, b, alpha[2]}};
 
             for (Int32 i = 0; i < NUM_VOLUMETRIC_CLOUD_VERTICES; i++)

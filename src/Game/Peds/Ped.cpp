@@ -3105,7 +3105,7 @@ int32 CPed::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
                     m_nPedFlags.bHitSteepSlope = true;
             }
 
-            float fHitGround, fHurtSpdHorz = FALL_HURT_SPEED_H, fHurtSpdVert = FALL_HURT_SPEED_V;
+            float fHitGround = 0.0f, fHurtSpdHorz = FALL_HURT_SPEED_H, fHurtSpdVert = FALL_HURT_SPEED_V;
             if (GetPedState() == PED_IDLE)
             {
                 fHurtSpdHorz = FALL_HURT_SPEED_H * 2.0f;
@@ -3247,10 +3247,10 @@ int32 CPed::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
         for (int32 i = 0; i < nNoOfCollisions; i++)
         {
             CVector vecNormal = aColPoints[i].GetNormal();
-            float mag2d;
+            float mag2d = 0.0f;
             if (vecNormal.z < -0.99f && aColPoints[i].GetPieceTypeA() == PED_COL_SPHERE_HEAD && IsPlayer())
             {
-                mag2d = m_vecMoveSpeed.Magnitude2D();
+                mag2d = CMaths::Sqrt(m_vecMoveSpeed.x * m_vecMoveSpeed.x + m_vecMoveSpeed.y * m_vecMoveSpeed.y);
                 if (mag2d < 0.001f)
                     mag2d = 0.001f;
                 vecNormal.x = -m_vecMoveSpeed.x / mag2d;
