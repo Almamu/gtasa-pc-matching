@@ -9,3 +9,5 @@ address,source,symbol,size,fill
 8a4f14,src/Game/Pipes/MBR/CustomCarEnvMapPipeline.cpp,_$S2,4,00
 8d12c4,src/Game/Pipes/MBR/CustomCarEnvMapPipeline.cpp,?ms_envMapPluginOffset@CCustomCarEnvMapPipeline@@2HA,20,00
 c02d18,src/Game/Pipes/MBR/CustomCarEnvMapPipeline.cpp,?fakeEnvMapPipeMatData@CCustomCarEnvMapPipeline@@2UCustomEnvMapPipeMaterialData@@A,32,00
+c02d38,src/Game/Pipes/MBR/CustomCarEnvMapPipeline.cpp,?matrix2@?BN@??CustomPipeRenderCB@CCustomCarEnvMapPipeline@@CAXPAURwResEntry@@PAXEI@Z@4PAY03MA,64,00
+c02d78,src/Game/Pipes/MBR/CustomCarEnvMapPipeline.cpp,?matrix@?BI@??CustomPipeRenderCB@CCustomCarEnvMapPipeline@@CAXPAURwResEntry@@PAXEI@Z@4PAY03MA,64,00

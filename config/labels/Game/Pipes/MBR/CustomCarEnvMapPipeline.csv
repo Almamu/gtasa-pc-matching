@@ -305,3 +305,15 @@ _ZN24CCustomCarEnvMapPipeline24m_gEnvMapPipeMatDataPoolE,__placed_dc02d18,16
 _ZN24CCustomCarEnvMapPipeline24m_gEnvMapPipeAtmDataPoolE,__placed_dc02d18,20
 _ZN24CCustomCarEnvMapPipeline25m_gSpecMapPipeMatDataPoolE,__placed_dc02d18,24
 unk_c02d34,__placed_dc02d18,28
+matrix2,__placed_dc02d38,0
+unk_c02d4c,__placed_dc02d38,20
+unk_c02d58,__placed_dc02d38,32
+unk_c02d5c,__placed_dc02d38,36
+unk_c02d60,__placed_dc02d38,40
+unk_c02d74,__placed_dc02d38,60
+matrix,__placed_dc02d78,0
+unk_c02d8c,__placed_dc02d78,20
+unk_c02d98,__placed_dc02d78,32
+unk_c02d9c,__placed_dc02d78,36
+unk_c02da0,__placed_dc02d78,40
+unk_c02db4,__placed_dc02d78,60

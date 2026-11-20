@@ -23,8 +23,6 @@ name,label
 ?m_gEnvMapPipeMatDataPool@CCustomCarEnvMapPipeline@@2PAV?$CPool@UCustomEnvMapPipeMaterialData@@U1@@@A,_ZN24CCustomCarEnvMapPipeline24m_gEnvMapPipeMatDataPoolE
 ?m_gSpecMapPipeMatDataPool@CCustomCarEnvMapPipeline@@2PAV?$CPool@UCustomSpecMapPipeMaterialData@@U1@@@A,_ZN24CCustomCarEnvMapPipeline25m_gSpecMapPipeMatDataPoolE
 ?material@@3U_D3DMATERIAL9@@A,material
-?matrix2@@3PAY03MA,matrix2
-?matrix@@3PAY03MA,matrix
 ?ms_envMapAtmPluginOffset@CCustomCarEnvMapPipeline@@2HA,_ZN24CCustomCarEnvMapPipeline24ms_envMapAtmPluginOffsetE
 ?ms_envMapPluginOffset@CCustomCarEnvMapPipeline@@2HA,_ZN24CCustomCarEnvMapPipeline21ms_envMapPluginOffsetE
 ?ms_specularMapPluginOffset@CCustomCarEnvMapPipeline@@2HA,_ZN24CCustomCarEnvMapPipeline26ms_specularMapPluginOffsetE
@@ -48,6 +46,8 @@ __local_src_Game_Pipes_MBR_CustomCarEnvMapPipeline__MAX_HORIZ_MOUSE_ACCEL,unk_86
 __local_src_Game_Pipes_MBR_CustomCarEnvMapPipeline__MIN_HORIZONTAL_ACCEL,unk_c02d34
 __real@00000000,fZero
 __real@3b808081,unk_859a3c
+__local_src_Game_Pipes_MBR_CustomCarEnvMapPipeline_?matrix2@?BN@??CustomPipeRenderCB@CCustomCarEnvMapPipeline@@CAXPAURwResEntry@@PAXEI@Z@4PAY03MA,matrix2
+__local_src_Game_Pipes_MBR_CustomCarEnvMapPipeline_?matrix@?BI@??CustomPipeRenderCB@CCustomCarEnvMapPipeline@@CAXPAURwResEntry@@PAXEI@Z@4PAY03MA,matrix
 __real@3d800000,unk_858620
 __real@3dcccccd,unk_858b1c
 __real@3e000000,unk_858c48

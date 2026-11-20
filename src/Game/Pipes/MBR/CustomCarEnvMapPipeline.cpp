@@ -134,12 +134,10 @@ public:
 // in clouds.cpp's chunk
 RwBool IsEnvirinmentMappingSupprted();
 
-// 0xC02CB0, 0xC02D38, 0xC02D78: the zeroed light the specular pass sets, and the texture transforms of the two environment
-// map stages
+// 0xC02CB0: the zeroed light the specular pass sets. The texture transforms of the two environment map stages (c02d38,
+// c02d78) are CustomPipeRenderCB's statics: they come after this file's .bss, matrix2 first
 // real name unknown: named from its use: the light the specular pass sets (was unk_c02cb0)
 extern uint8 specularLight[0x68];
-extern RwReal matrix2[4][4];
-extern RwReal matrix[4][4];
 
 // names ours, not the original's (unconfirmed): a material's or atomic's slot in the plugins
 #define ENVMAPPIPEDATAPTRPTR(_material) \
@@ -816,6 +814,7 @@ void CCustomCarEnvMapPipeline::CustomPipeRenderCB(RwResEntry *repEntry, void *ob
 
         if (bEnvMap1)
         {
+            static RwReal matrix[4][4];
             RwV2d transScale;
 
             RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void *)rwTEXTUREADDRESSWRAP);
@@ -855,6 +854,7 @@ void CCustomCarEnvMapPipeline::CustomPipeRenderCB(RwResEntry *repEntry, void *ob
 
         if (bEnvMap2)
         {
+            static RwReal matrix2[4][4];
             RwV2d transScale;
 
             RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void *)rwTEXTUREADDRESSWRAP);
