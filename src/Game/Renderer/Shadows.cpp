@@ -1878,10 +1878,13 @@ void CShadows::CastShadowEntityXYZ(CEntity *pEntity, CVector *pShadowPos, float 
 
     RwMatrix shadowMatrix = *RwFrameGetMatrix(RwCameraGetFrame(shadowCamera->GetRwCamera()));
 
-    // FAKEMATCH (#2933): libGTASA's DWARF lists Xaxis at function level (Shadows.cpp:3481, [no location], with a Yaxis
-    // and Zaxis PC doesn't use); declared there the frame changes (792 bytes, 6 masked instructions). The block gives
-    // PC's frame: a local whose address goes to a call is live with everything in its scope (the frame log's `live:`
-    // lists every variable without the block), and PC's Xaxis shares the slot center and collNormal use later
+    // FAKEMATCH (#2933): libGTASA's DWARF lists Xaxis (Shadows.cpp:3481, [no location], with a Yaxis and Zaxis PC
+    // doesn't use) BEFORE the formal parameters, which makes the three function-local statics (#3549's rule; clang
+    // r15c hoists a block's static to the function DIE, so the DWARF can't show its scope). As a static cl passes its
+    // .rdata address, where PC builds it on the stack (try-func 70a040 differs), so PC's is a plain local and the DWARF
+    // backs neither its scope nor its storage. At function level the frame changes (792 bytes, 6 masked instructions).
+    // The block gives PC's frame: a local whose address goes to a call is live with everything in its scope (the frame
+    // log's `live:` lists every variable without the block), and PC's Xaxis shares the slot center and collNormal use
     {
         const RwV3d Xaxis = {1.0f, 0.0f, 0.0f};
         RwMatrixRotate(&shadowMatrix, &Xaxis, -45.0f, rwCOMBINEPRECONCAT);

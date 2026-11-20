@@ -32,4 +32,4 @@ address,source,symbol,size,fill
 8d3448,src/Game/Vehicles/Planes.cpp,?PLANE_THROTTLE_WAVE_PERIOD@?BL@??ProcessFlyingCarStuff@CPlane@@UAEXXZ@4IA,4,00
 8d344c,src/Game/Vehicles/Planes.cpp,?PLANE_THROTTLE_DAMAGE_VAR@?BL@??ProcessFlyingCarStuff@CPlane@@UAEXXZ@4MA,4,00
 c1cad8,src/Game/Vehicles/Planes.cpp,?GenPlane_ModelIndex@CPlane@@2HA,36,00
-c1cafc,src/Game/Vehicles/Planes.cpp,?bSlidingDoors@?1??OpenDoor@CPlane@@UAEXPAVCPed@@HW4eDoors@@M_N@Z@4_NA,4,00
+c1cafc,src/Game/Vehicles/Planes.cpp,?TEST_SLIDE_DOOR_CODE@?1??OpenDoor@CPlane@@UAEXPAVCPed@@HW4eDoors@@M_N@Z@4_NA,4,00

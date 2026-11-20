@@ -2468,8 +2468,9 @@ bool CPopulation::AddToPopulation(float fMinRad, float fMaxRad, float fMinRadClo
     bool FoundGround;
     // libGTASA's rows put the PlayerInFocus load at pPlayer's line (1227:42, the index), so the original reads it there
     // and PlayerForGeneration (no location) has no initialiser: Android's `= CWorld::PlayerInFocus` and its index
-    // would put the load on 1223, and the index makes cl copy the address in from eax
-    Int32 PlayerForGeneration;
+    // would put the load on 1223, and the index makes cl copy the address in from eax. Its DIE comes before the
+    // parameters, so it's a function-local static, unused
+    static Int32 PlayerForGeneration;
     bool bIsSecurityGuard = false;
     UInt8 MaxCopsInPursuit;
     CPlayerInfo *pPlayer = &CWorld::Players[CWorld::PlayerInFocus];

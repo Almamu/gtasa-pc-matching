@@ -3561,7 +3561,8 @@ void CStreaming::StreamVehiclesAndPeds_Always(const CVector &posn)
 void CStreaming::StreamVehiclesAndPeds()
 {
     static int32 timeBeforeNextLoad;
-    int32 modelQualityClass;
+    // unused; libGTASA's DWARF lists it with the statics (its DIE before the located locals, no location)
+    static int32 modelQualityClass;
     int32 time;
 
     // models (unnamed): 427 enforcer, 285 swat, 490 fbi rancher, 286 fbi, 432 rhino, 433 barracks, 287 army,

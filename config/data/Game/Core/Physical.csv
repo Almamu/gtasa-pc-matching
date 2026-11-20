@@ -26,8 +26,8 @@ address,source,symbol,size,fill
 8a4a68,src/Game/Core/Physical.cpp,_$S2,24,00
 8cd784,src/Game/Core/Physical.cpp,?HIGHSPEED_ELASTICITY_MULT_COPCAR@@3MA,64,00
 8cd7c4,src/Game/Core/Physical.cpp,?TEST_FRICTION_SIDE_LIMIT_MULT@?CM@??ApplyFriction@CPhysical@@QAE_NPAV2@MAAVCColPoint@@@Z@4MA,4,00
-8cd7c8,src/Game/Core/Physical.cpp,?TEST_FRICTION_SIDE_LIMIT_DOTPROD_A@?CM@??ApplyFriction@CPhysical@@QAE_NPAV2@MAAVCColPoint@@@Z@4MA,4,00
-8cd7cc,src/Game/Core/Physical.cpp,?TEST_FRICTION_SIDE_LIMIT_DOTPROD_B@?CM@??ApplyFriction@CPhysical@@QAE_NPAV2@MAAVCColPoint@@@Z@4MA,4,00
+8cd7c8,src/Game/Core/Physical.cpp,?TEST_FRICTION_SIDE_LIMIT_DOTPROD@?CM@??ApplyFriction@CPhysical@@QAE_NPAV2@MAAVCColPoint@@@Z@4MA,4,00
+8cd7cc,src/Game/Core/Physical.cpp,?TEST_FRICTION_SIDE_LIMIT_SPEED@?CM@??ApplyFriction@CPhysical@@QAE_NPAV2@MAAVCColPoint@@@Z@4MA,4,00
 8cd7d0,src/Game/Core/Physical.cpp,?PHYSICAL_SHIFT_SPEED_DAMP@?1??ProcessShiftSectorList@CPhysical@@QAE_NHH@Z@4MA,4,00
 8cd7d4,src/Game/Core/Physical.cpp,?SHIFT_DEPTH_MULT@?DK@??ProcessShiftSectorList@CPhysical@@QAE_NHH@Z@4MA,4,00
 8cd7d8,src/Game/Core/Physical.cpp,?SHIFT_DOWN_DEPTH_MULT@?DK@??ProcessShiftSectorList@CPhysical@@QAE_NHH@Z@4MA,4,00
