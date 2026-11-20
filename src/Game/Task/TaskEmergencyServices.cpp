@@ -1042,7 +1042,7 @@ CFire *CTaskComplexExtinguishFireOnFoot::FindNearestFire(CPed *pPed)
         return NULL;
 
     CVector vDiff;
-    vDiff = pPed->GetPosition() - pFire->m_vLocation;
+    vDiff.FromSubtract(pPed->GetPosition(), pFire->m_vLocation);
     const float f2 = vDiff.MagnitudeSqr();
     if (f2 < 10.0f * 10.0f)
         return pFire;

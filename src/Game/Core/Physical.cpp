@@ -1573,8 +1573,10 @@ bool CPhysical::ApplyFriction(CPhysical *pPhysical, float fAdhesiveLimit, CColPo
         // static here, and the bound is worked out at run time from two of them, which libGTASA's clang folds into one
         // literal (0.1414, Android's TEST_FRICTION_SIDE_LIMIT_DOTPROD). MULT's value is Android's. libGTASA's DWARF
         // declares the three as function-local statics (their DIEs come before the parameters) in the order MULT 4139,
-        // DOTPROD 4140, SPEED 4141, none with a location; PC's .data has them in declaration order (8cd7c4, 8cd7c8,
-        // 8cd7cc, MULT first though it's read last), so the 0.707 at 8cd7c8 is DOTPROD and the 0.2 at 8cd7cc is SPEED
+        // DOTPROD 4140, SPEED 4141, none with a location. Which of DOTPROD and SPEED holds 0.707 and which 0.2 rests on
+        // meaning only (0.707 is cos 45 degrees, a dot-product bound; libGTASA's folded bound is 0.707f * 0.2f, so SPEED
+        // is a real factor): PC's .data doesn't keep declaration order (in Main.cpp's statics, the first declared sits
+        // higher), so 8cd7c4/8cd7c8/8cd7cc don't tell them apart
         static float TEST_FRICTION_SIDE_LIMIT_MULT = 0.05f;
         static float TEST_FRICTION_SIDE_LIMIT_DOTPROD = 0.707f;
         static float TEST_FRICTION_SIDE_LIMIT_SPEED = 0.2f;

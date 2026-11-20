@@ -7122,7 +7122,8 @@ void CCamera::UpdateTargetEntity()
 {
     bool InObbeCamCanGoIntoUpdateLoop = false;
     bool PedInMidWayGettingIntoCarState = false;
-    CEntity *pTargetB4Update; // unused: libGTASA's DWARF declares it here (14992, no location)
+    // unused: libGTASA's DWARF declares it here (14992, no location); its row 14992:28 is the initialiser's
+    CEntity *pTargetB4Update = pTargetEntity;
 
     m_bPlayerWasOnBike = false;
     if (pTargetEntity)

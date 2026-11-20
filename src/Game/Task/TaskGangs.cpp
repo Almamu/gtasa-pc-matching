@@ -1705,7 +1705,14 @@ bool CTaskComplexTrackEntity::MakeAbortable(CPed *pPed, const int iPriority, con
 CTask *CTaskComplexTrackEntity::Clone() const
 {
     int32 time;
-    time = m_timer.IsSet() ? m_timer.GetTimeLeft() : m_giveUpTime;
+    if (m_timer.IsSet())
+    {
+        time = m_timer.GetTimeLeft();
+    }
+    else
+    {
+        time = m_giveUpTime;
+    }
     CTaskComplexTrackEntity *pTask = new CTaskComplexTrackEntity(m_pEntity, m_offsetPos, m_useSprint, time,
                                                                  m_nodeRouteDist, m_giveUpDist, m_localOffset);
     pTask->m_moveBlendRatio = m_moveBlendRatio;
@@ -2396,7 +2403,14 @@ CTaskComplexStareAtPed::~CTaskComplexStareAtPed()
 CTask *CTaskComplexStareAtPed::Clone() const
 {
     int32 time;
-    time = m_timer.IsSet() ? m_timer.GetTimeLeft() : m_timeout;
+    if (m_timer.IsSet())
+    {
+        time = m_timer.GetTimeLeft();
+    }
+    else
+    {
+        time = m_timeout;
+    }
     return new CTaskComplexStareAtPed(m_pPedGroup, m_pPed, time);
 }
 

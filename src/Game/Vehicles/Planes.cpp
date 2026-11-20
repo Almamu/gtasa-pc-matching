@@ -1582,9 +1582,10 @@ void CPlane::OpenDoor(CPed *pPed, int32 index, eDoors DoorID, float timeRatio, b
     // nothing here writes it, as with CBmx's. It's OpenDoor's static: the original has it after the file's header
     // constants, in a section of its own (c1cafc). Its name is libGTASA's: the DWARF's one static of CPlane::OpenDoor
     // is `bool TEST_SLIDE_DOOR_CODE` (1803, its DIE before the parameters, no location: clang folded it; Android :1502)
-    static bool TEST_SLIDE_DOOR_CODE;
-
     CAutomobile::OpenDoor(pPed, index, DoorID, timeRatio, bPlaySoundSample);
+
+    // declared after the call: libGTASA's DWARF has it on 1803, the call's row is 1801:15
+    static bool TEST_SLIDE_DOOR_CODE;
 
     if (GetModelIndex() == MODEL_STUNT && TEST_SLIDE_DOOR_CODE)
     {

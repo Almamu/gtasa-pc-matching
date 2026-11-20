@@ -496,16 +496,16 @@ float CPed::GetBikeRidingSkill()
 
 void CPed::ShoulderBoneRotation(RpClump *pClump)
 {
-    // PC only: halves the shoulders' x rotation while set. A static of this function: the original has it among the
-    // function statics after this file's .data, between SetGunFlashAlpha's and ProcessEntityCollision's. Its name is
-    // libGTASA's: the DWARF's one static of CPed::ShoulderBoneRotation is `bool bPlayerShoulderRotation` (7005, its DIE
-    // before the parameters, no location: clang folded it; Android :3411 has it as an unused plain local)
-    static bool bPlayerShoulderRotation = true;
-
     RpHAnimHierarchy *pHierarchy = GetAnimHierarchyFromSkinClump(pClump);
     RwMatrix *pMatrix;
     int32 nBone;
     const int32 rotationOrder = 21;
+    // halves the shoulders' x rotation while set (libGTASA halves rx unconditionally: clang folded the static, true).
+    // A static of this function: the original has it among the function statics after this file's .data, between
+    // SetGunFlashAlpha's and ProcessEntityCollision's. Its name and place are libGTASA's: the DWARF's one static of
+    // CPed::ShoulderBoneRotation is `bool bPlayerShoulderRotation` (7005, its DIE before the parameters, no location),
+    // after rotationOrder (7004) and before rx/ry/rz (7006); Android :3411 has it there as an unused plain local
+    static bool bPlayerShoulderRotation = true;
     float rx, ry, rz;
     RwMatrix *pMatrix2;
 
