@@ -1263,7 +1263,8 @@ void CPedAttractorManager::RestoreStuffFromMem()
 
     CPedAttractorPool &PedAttractorPool = CPools::GetPedAttractorPool();
     CPedAttractor *pPedAttractor;
-    int i = PedAttractorPool.GetSize();
+    int i;
+    i = PedAttractorPool.GetSize();
     while (i--)
     {
         pPedAttractor = PedAttractorPool.GetSlot(i);
