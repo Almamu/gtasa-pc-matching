@@ -1643,7 +1643,8 @@ void WellBufferMe(float TheTarget, float *TheValueToChange, float *ValueSpeedSoF
 // `else if ((bZoomIn = ...SniperZoomIn()) && ...)` give the same code (2 more numbers). They aren't needed with the
 // sensitivities, and the count is right without them. Four plain dummy locals instead fix the beta blend and the Vert
 // product but leave the Horz product (5 instructions): the sensitivities also move m_fCamBumpedHorz's temporary to 0
-// mod 4.
+// mod 4. (crJ, 2026-11-20) bZoomOut is declared as the DWARF has it (5967, a call row on its line): same code, and
+// it is one of the declarations that keep gHCM in its window (docs/symptoms/2026-11-20-1313-*).
 // (loc16, 2026-11-16) Android's `(FOV / 80.0f)` for the four `(FOV * 0.0125f)`: cl 13 makes the division the same
 // multiply, and either arm's pair alone keeps the bytes, but all four turn the bump's product round (13 bytes differ).
 void CCam::Process_M16_1stPerson(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar,
@@ -1724,7 +1725,9 @@ void CCam::Process_M16_1stPerson(const CVector &ThisCamsTarget, float TargetOrie
                 SniperJustMovedByMouseWheel = true;
             }
 
-            if (CPad::GetPad(0)->SniperZoomOut() && !SniperJustMovedByMouseWheel)
+            bool bZoomOut = CPad::GetPad(0)->SniperZoomOut();
+
+            if (bZoomOut && !SniperJustMovedByMouseWheel)
             {
                 FOV *= (10000.0f + 255.0f * CTimer::GetTimeStep()) / 10000.0f;
                 FOVSpeed = 0.0f;

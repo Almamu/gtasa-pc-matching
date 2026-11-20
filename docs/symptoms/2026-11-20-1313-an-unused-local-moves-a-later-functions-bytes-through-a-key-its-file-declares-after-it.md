@@ -31,14 +31,16 @@ gives 687 bytes different in 51b850.
 
 **Try:** count what you add ahead of each key: a for "BUSTED" (above line 2564), g for gHCM (above its extern), t for
 BirdyCam's static. Read the numbers with `il-dump.py src/Game/Core/Camera.cpp`, or with the `constant ... refs=0` lines
-of a logging compile. Then pick a DWARF-backed set whose sums land in every window. On main gHCM is 2 and the static 58,
-so the constraints are:
-- g mod 64 in {62, 63, 0} or 5-17;
-- t mod 64 in 36-68 or -28 to 4;
+of a logging compile. Then pick a DWARF-backed set whose sums land in every window. On main 0b438ac86 gHCM is 1 and the
+static 57, so the constraints are:
+- g mod 64 in {63, 0, 1} or 6-18;
+- t mod 64 in 37-69 or -27 to 5;
 - a at most 11.
 
 The four leads alone (a = 3, g = 4) fail at gHCM. With libGTASA's other unused declarations of the file, they all fit:
-- bTimeExpired before IsTimeToExit's switch (DWARF 18858, a row at column 54 on its line) gives g = 5, so gHCM is 7.
+- bTimeExpired before IsTimeToExit's switch (DWARF 18858, a row at column 54 on its line) and Process_M16_1stPerson's
+  `bool bZoomOut = CPad::GetPad(0)->SniperZoomOut();` (5967) give g = 6. That puts gHCM at 7: #3593's PostEffects.h
+  took one symbol ahead of every Camera key.
 - Process_1rstPersonPedOnPC's DWARF block (MaxHorizontalAngle to colPoint, 5002-5016, with the location lists'
   `AlphaStep = 0.015f` stores; the statics DontLookThroughWorldFixer and FailedTestTwelveFramesAgo; TempTorsoVec and
   TorsoLength) counts 21.
@@ -47,7 +49,7 @@ The four leads alone (a = 3, g = 4) fail at gHCM. With libGTASA's other unused d
 - HandleCameraMotionForDucking's `bool bPedIsMoving = ...;` (16708, a row at column 60 on its line) counts 1.
 - Process_FollowPed_SA's `bool bIsParachuting` (3295:40) comes after BirdyCam, so it moves no key.
 
-With nol's 5 (#3587, re-measured here and moved into this change) that makes t = 38, so the static is at 32, and every
+With nol's 5 (#3587, re-measured here and moved into this change) that makes t = 39, so the static is at 32, and every
 function of Camera.cpp matches. A top-of-file shift then keeps all four fragile functions from 0 to +10.
 RotCamIfInFrontCar's bLookLeft/bLookRight (column 43) don't land: as locals ahead of the test, they call GetLookLeft and
 GetLookRight before the GetLookBehind tests, and the function differs. Main's range is -2 to 0, and nol's locals alone
