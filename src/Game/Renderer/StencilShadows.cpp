@@ -304,25 +304,27 @@ bool RenderStencilShadowVolumes(const CRGBA &colourArg)
             pIndices[3] = first + 3;
             pIndices[4] = first + 4;
             pIndices[5] = first + 5;
-            // FAKEMATCH (#2826): the vertex pointer set again for each vertex keeps each one's colour store next to its
-            // position (cl's scheduler sinks them below all the positions with one pointer)
+            // Accepted as the original's: PC-only code, class P1, maintainer 2026-11-20 on #3296 (was FAKEMATCH #2826;
+            // mobile has no stencil shadows, so there's no Android text, row or DWARF). The vertex pointer set again
+            // for each vertex keeps each one's colour store next to its position: with one pointer cl's scheduler sinks
+            // them below all the positions, and a CVector array with the setters in a loop is 804 bytes off
             RwIm3DVertex *pBase = AllocStencilShadowVertices(6);
             RwIm3DVertex *pVertices = pBase;
             RwIm3DVertexSetPos(pVertices, v0.x, v0.y, v0.z);
             RwIm3DVertexSetRGBA(pVertices, colour.red, colour.green, colour.blue, colour.alpha);
-            pVertices = &pBase[1]; // FAKEMATCH (#2826)
+            pVertices = &pBase[1];
             RwIm3DVertexSetPos(pVertices, v1.x, v1.y, v1.z);
             RwIm3DVertexSetRGBA(pVertices, colour.red, colour.green, colour.blue, colour.alpha);
-            pVertices = &pBase[2]; // FAKEMATCH (#2826)
+            pVertices = &pBase[2];
             RwIm3DVertexSetPos(pVertices, v2.x, v2.y, v2.z);
             RwIm3DVertexSetRGBA(pVertices, colour.red, colour.green, colour.blue, colour.alpha);
-            pVertices = &pBase[3]; // FAKEMATCH (#2826)
+            pVertices = &pBase[3];
             RwIm3DVertexSetPos(pVertices, v3.x, v3.y, v3.z);
             RwIm3DVertexSetRGBA(pVertices, colour.red, colour.green, colour.blue, colour.alpha);
-            pVertices = &pBase[4]; // FAKEMATCH (#2826)
+            pVertices = &pBase[4];
             RwIm3DVertexSetPos(pVertices, v4.x, v4.y, v4.z);
             RwIm3DVertexSetRGBA(pVertices, colour.red, colour.green, colour.blue, colour.alpha);
-            pVertices = &pBase[5]; // FAKEMATCH (#2826)
+            pVertices = &pBase[5];
             RwIm3DVertexSetPos(pVertices, v5.x, v5.y, v5.z);
             RwIm3DVertexSetRGBA(pVertices, colour.red, colour.green, colour.blue, colour.alpha);
         }
@@ -338,16 +340,18 @@ bool RenderStencilShadowVolumes(const CRGBA &colourArg)
             pIndices[0] = first;
             pIndices[1] = first + 1;
             pIndices[2] = first + 2;
-            // FAKEMATCH (#2826): the vertex pointer set again for each vertex keeps each one's colour store next to its
-            // position (cl's scheduler sinks them below all the positions with one pointer)
+            // Accepted as the original's: PC-only code, class P1, maintainer 2026-11-20 on #3296 (was FAKEMATCH #2826;
+            // mobile has no stencil shadows, so there's no Android text, row or DWARF). The vertex pointer set again
+            // for each vertex keeps each one's colour store next to its position: with one pointer cl's scheduler sinks
+            // them below all the positions, and a CVector array with the setters in a loop is 804 bytes off
             RwIm3DVertex *pBase = AllocStencilShadowVertices(3);
             RwIm3DVertex *pVertices = pBase;
             RwIm3DVertexSetPos(pVertices, v0.x, v0.y, v0.z);
             RwIm3DVertexSetRGBA(pVertices, colour.red, colour.green, colour.blue, colour.alpha);
-            pVertices = &pBase[1]; // FAKEMATCH (#2826)
+            pVertices = &pBase[1];
             RwIm3DVertexSetPos(pVertices, v1.x, v1.y, v1.z);
             RwIm3DVertexSetRGBA(pVertices, colour.red, colour.green, colour.blue, colour.alpha);
-            pVertices = &pBase[2]; // FAKEMATCH (#2826)
+            pVertices = &pBase[2];
             RwIm3DVertexSetPos(pVertices, v2.x, v2.y, v2.z);
             RwIm3DVertexSetRGBA(pVertices, colour.red, colour.green, colour.blue, colour.alpha);
         }

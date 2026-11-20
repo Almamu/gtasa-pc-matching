@@ -779,13 +779,14 @@ bool8 CPlantMgr::SetPlantFriendlyFlagInAtomicMI(CAtomicModelInfo *pModelInfo)
     if (!pColData)
         return false;
 
-    // FAKEMATCH (#3489): numTris (and its zero test) isn't in libGTASA's DWARF; Android sets count from
-    // m_nNoOfTriangles (72 bytes differ)
-    int16 numTris = pColData->m_nNoOfTriangles;
-    if (numTris == 0)
+    // libGTASA's count, with no local of ours (fmrn, 2026-11-20; was FAKEMATCH #3489's numTris). The zero test is a
+    // statement the asm executes (class S1, maintainer 2026-11-20 on #3296; docs/decompiling.md, "Statements the asm
+    // shows"): PC tests the count before the loop, and without the test it's 72 bytes off. Mobile's revision has none
+    // (libGTASA's row for the for, 1853, is the one Android's text gives without it)
+    if (pColData->m_nNoOfTriangles == 0)
         return false;
 
-    const int32 count = numTris;
+    const int32 count = pColData->m_nNoOfTriangles;
     for (int32 i = 0; i < count; i++)
     {
         CColTriangle *pColTri = &pColData->m_pTriangleArray[i];
