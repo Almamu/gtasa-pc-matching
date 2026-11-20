@@ -13624,7 +13624,7 @@ void CCam::Process_FollowPed_SA(const CVector &ThisCamsTarget, float TargetOrien
     else if (fHeadingBeta - fTargetBeta < -PI)
         fHeadingBeta += TWOPI;
 
-    if (pPad->ForceCameraBehindPlayer())
+    if (pPad->GetForceCameraBehindPlayer())
         gForceCamBehindPlayer = true;
     else if (gForceCamBehindPlayer)
     {
@@ -13903,7 +13903,7 @@ void CCam::Process_FollowPed_SA(const CVector &ThisCamsTarget, float TargetOrien
                                                                       -CMaths::Sin(Beta) * CMaths::Cos(fTargetAlpha),
                                                                       CMaths::Sin(fTargetAlpha));
 
-    if (pPad->ForceCameraBehindPlayer() && pPad->AimWeaponLeftRight(NULL))
+    if (pPad->GetForceCameraBehindPlayer() && pPad->AimWeaponLeftRight(NULL))
     {
         float fHeadingDiff = Beta - (pPed->GetCurrentHeading() - HALFPI);
 

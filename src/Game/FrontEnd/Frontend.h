@@ -273,7 +273,8 @@ public:
     bool8 HasLanguageChanged();
     void ProcessStreaming(bool8 bLoadAllModels);
     void SmallMessageScreen(const char *pMsg);
-    void PrintRadioIcons();
+    // libGTASA DWARF: Frontend.cpp:1711 (was PrintRadioIcons, the label's name)
+    void PrintRadioStationList();
     void PrintStats();
     void PrintMap();
     void PrintBrief();

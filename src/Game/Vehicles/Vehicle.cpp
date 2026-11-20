@@ -2295,7 +2295,7 @@ void CVehicle::UpdateClumpAlpha()
     CVisibilityPlugins::SetClumpAlpha((RpClump *)GetRwObject(), alpha);
 }
 
-CPed *CVehicle::GetRandomPassenger()
+CPed *CVehicle::PickRandomPassenger()
 {
     Int32 Random = CGeneral::GetRandomNumberInRange(0, 8);
     for (Int32 C = 0; C < 8; C++)

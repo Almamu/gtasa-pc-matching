@@ -3446,7 +3446,7 @@ void CAutomobile::HydraulicControl()
             fControlArray[2] = m_aSpecialHydraulicData[m_nSpecialColModel].aScriptControl[2];
             fControlArray[3] = m_aSpecialHydraulicData[m_nSpecialColModel].aScriptControl[3];
         }
-        else if (pPlayerPed && !pPlayerPed->GetPadFromPlayer()->GetHydraulicsJump())
+        else if (pPlayerPed && !pPlayerPed->GetPadFromPlayer()->GetHydraulicJump())
         {
             float fGunLR = pPlayerPed->GetPadFromPlayer()->GetCarGunLeftRight();
             float fGunUD = pPlayerPed->GetPadFromPlayer()->GetCarGunUpDown();
@@ -3954,7 +3954,7 @@ void CAutomobile::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDam
 
                 if (this == FindPlayerVehicle() && pEnt)
                 {
-                    CPed *pPassenger = GetRandomPassenger();
+                    CPed *pPassenger = PickRandomPassenger();
                     if (pPassenger)
                     {
                         if (pEnt->GetIsTypePed())
@@ -4028,7 +4028,7 @@ void CAutomobile::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDam
             if (pEntityThatSetUsOnFire)
                 pEntityThatSetUsOnFire->RegisterReference(&pEntityThatSetUsOnFire);
 
-            CPed *pPassenger = GetRandomPassenger();
+            CPed *pPassenger = PickRandomPassenger();
             if (pPassenger)
                 pPassenger->Say(CONTEXT_GLOBAL_CAR_FIRE, 1500, 1.0f, false, false, false);
         }

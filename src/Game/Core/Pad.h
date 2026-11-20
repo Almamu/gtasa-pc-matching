@@ -226,7 +226,8 @@ public:
     Bool8 GetLookBehindForPed();
     Bool8 GetHorn();
     bool HornJustDown();
-    Bool8 GetHydraulicsJump();
+    // libGTASA DWARF: Pad.cpp:2633 (was GetHydraulicsJump, the label's name)
+    Bool8 GetHydraulicJump();
     bool UseBomb();
     Int16 GetHandBrake();
     Int16 GetBrake();
@@ -399,8 +400,10 @@ public:
     bool CycleCameraModeUpJustDown();
     bool CycleCameraModeDownJustDown();
     bool CycleCameraModeJustDown();
-    bool ChangeStationUpJustUp();
-    bool ChangeStationDownJustUp();
+    // libGTASA DWARF: Pad.cpp:3180 (was ChangeStationUpJustUp, the label's name)
+    bool NextStationJustUp();
+    // libGTASA DWARF: Pad.cpp:3191 (was ChangeStationDownJustUp, the label's name)
+    bool LastStationJustUp();
     // PC only (4e7f20), not in Android: the name is the asm label's
     bool UserTrackSkipButtonJustPressed();
     bool CycleWeaponLeftJustDown();
@@ -418,7 +421,8 @@ public:
     bool GetAnaloguePadLeftJustUp();
     bool GetAnaloguePadRightJustUp();
     bool CollectPickupJustDown();
-    Bool8 ForceCameraBehindPlayer();
+    // libGTASA DWARF: Pad.cpp:3854 (was ForceCameraBehindPlayer, the label's name)
+    Bool8 GetForceCameraBehindPlayer();
     Bool8 SniperZoomIn();
     Bool8 SniperZoomOut();
     Int16 SniperModeLookLeftRight(CPed *pPed);

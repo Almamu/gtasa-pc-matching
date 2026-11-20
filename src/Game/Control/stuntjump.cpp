@@ -197,7 +197,7 @@ void CStuntJumpManager::Update()
 
         if (m_iTimer > 1000 && OldTimer <= 1000 && FindPlayerVehicle())
         {
-            CPed *pPassenger = FindPlayerVehicle()->GetRandomPassenger();
+            CPed *pPassenger = FindPlayerVehicle()->PickRandomPassenger();
             if (pPassenger)
                 pPassenger->Say(CONTEXT_GLOBAL_CAR_JUMP, 0, 1.0f, false, false, false);
         }
