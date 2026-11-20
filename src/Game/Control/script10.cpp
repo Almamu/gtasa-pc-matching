@@ -86,7 +86,9 @@ void CTheScripts::ClearAllSuppressedCarModels()
 
 void CTheScripts::RemoveFromWaitingForScriptBrainArray(CEntity *pEntity, Int16 ScriptBrainIndex)
 {
-    for (Int16 loop = 0; loop < 150; loop++)
+    Int16 loop;
+
+    for (loop = 0; loop < 150; loop++)
     {
         if (EntitiesWaitingForScriptBrain[loop].pEntity == pEntity)
         {
@@ -195,7 +197,9 @@ void CTheScripts::AddToSuppressedCarModelArray(Int32 NewCarModel)
 
 void CTheScripts::RemoveFromSuppressedCarModelArray(Int32 CarModelToRemove)
 {
-    for (UInt8 loop = 0; loop < 40; loop++)
+    UInt8 loop;
+
+    for (loop = 0; loop < 40; loop++)
     {
         if (SuppressedVehicleModels[loop] == CarModelToRemove)
             SuppressedVehicleModels[loop] = -1;
@@ -204,7 +208,9 @@ void CTheScripts::RemoveFromSuppressedCarModelArray(Int32 CarModelToRemove)
 
 Bool8 CTheScripts::HasCarModelBeenSuppressed(Int32 CarModel)
 {
-    for (UInt8 loop = 0; loop < 40; loop++)
+    UInt8 loop;
+
+    for (loop = 0; loop < 40; loop++)
     {
         if (SuppressedVehicleModels[loop] == CarModel)
             return true;
@@ -292,10 +298,12 @@ void CScriptsForBrains::Init()
 
 void CScriptsForBrains::SwitchAllObjectBrainsWithThisID(Int8 object_grouping_id, bool bBrainOn)
 {
+    UInt8 loop;
+
     if (object_grouping_id < 0)
         return;
 
-    for (UInt8 loop = 0; loop < 70; loop++)
+    for (loop = 0; loop < 70; loop++)
     {
         if (ScriptBrainArray[loop].ObjectGroupingID == object_grouping_id)
             ScriptBrainArray[loop].bBrainActive = bBrainOn;

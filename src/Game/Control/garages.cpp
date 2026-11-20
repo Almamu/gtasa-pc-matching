@@ -270,7 +270,9 @@ void CGarage::InitDoorsAtStart()
 // `or ax, -1` is 66 83 C8 FF here, where cl gives 66 0D FF FF: nothing else differs
 Int16 CGarages::FindGarageIndex(char *pName)
 {
-    for (Int16 C = 0; C < NumGarages; C++)
+    Int16 C;
+
+    for (C = 0; C < NumGarages; C++)
     {
         if (!_stricmp(pName, aGarages[C].Name))
             return C;

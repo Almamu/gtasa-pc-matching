@@ -276,9 +276,11 @@ void CEntity::RemoveEscalatorsForEntity()
 
 void CEscalators::Update()
 {
+    Int32 C;
+
     if (CReplay::Mode != REPLAY_MODE_PLAYBACK)
     {
-        for (Int32 C = 0; C < 32; C++)
+        for (C = 0; C < 32; C++)
         {
             if (aArray[C].bUsed)
                 aArray[C].Update();

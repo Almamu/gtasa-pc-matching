@@ -1664,14 +1664,15 @@ void CWorld::FindObjectsIntersectingAngledCollisionBox(const CBox &Box, const CM
     int32 nBottom = SECTOR_FROM_COORD(MinY);
     int32 nRight = SECTOR_FROM_COORD(MaxX);
     int32 nTop = SECTOR_FROM_COORD(MaxY);
+    int32 x, y;
 
     AdvanceCurrentScanCode();
 
     *pNum = 0;
 
-    for (int32 y = nBottom; y <= nTop; y++)
+    for (y = nBottom; y <= nTop; y++)
     {
-        for (int32 x = nLeft; x <= nRight; x++)
+        for (x = nLeft; x <= nRight; x++)
         {
             CSector &sector = GetSector(x, y);
             CRepeatSector &rsector = GetRepeatSector(x, y);

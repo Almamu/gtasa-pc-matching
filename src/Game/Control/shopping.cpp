@@ -794,15 +794,16 @@ static int8 gComponentDamageState[MAX_CAR_NODES];
 void CShopping::StoreVehicleMods()
 {
     CVehicle *pVehicle = FindPlayerVehicle();
+    int32 i;
 
-    for (int32 i = 0; i < 15; i++)
+    for (i = 0; i < 15; i++)
         gStoredVehicleMods[i] = pVehicle->m_upgrades[i];
 
     if (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
     {
         CAutomobile *pCar = (CAutomobile *)pVehicle;
 
-        for (int32 i = 0; i < MAX_CAR_NODES; i++)
+        for (i = 0; i < MAX_CAR_NODES; i++)
         {
             switch (i)
             {
@@ -841,8 +842,9 @@ void CShopping::StoreVehicleMods()
 void CShopping::RestoreVehicleMods()
 {
     CVehicle *pVehicle = FindPlayerVehicle();
+    int32 i;
 
-    for (int32 i = 0; i < 15; i++)
+    for (i = 0; i < 15; i++)
     {
         if (pVehicle->m_upgrades[i] != -1)
             pVehicle->RemoveVehicleUpgrade(pVehicle->m_upgrades[i]);

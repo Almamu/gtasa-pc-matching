@@ -410,8 +410,9 @@ void CSetPiece::Update()
 void CSetPieces::Update()
 {
     Int32 Batch = CTimer::m_FrameCounter % 8;
+    Int32 C;
 
-    for (Int32 C = Batch * NumSetPieces / 8; C < (Batch + 1) * NumSetPieces / 8; C++)
+    for (C = Batch * NumSetPieces / 8; C < (Batch + 1) * NumSetPieces / 8; C++)
     {
         aSetPieces[C].Update();
     }

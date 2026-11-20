@@ -4185,7 +4185,8 @@ bool CPhysical::CheckCollision_SimpleCar()
     SetCollisionProcessed(false);
     CWorld::AdvanceCurrentScanCode();
 
-    for (CEntryInfoNode *pInfoNode = m_listEntryInfo.GetHeadPtr(); pInfoNode; pInfoNode = pInfoNode->GetNextPtr())
+    CEntryInfoNode *pInfoNode;
+    for (pInfoNode = m_listEntryInfo.GetHeadPtr(); pInfoNode; pInfoNode = pInfoNode->GetNextPtr())
     {
         if (ProcessCollisionSectorList_SimpleCar(pInfoNode->GetRepeatSectorPtr()))
             return true;

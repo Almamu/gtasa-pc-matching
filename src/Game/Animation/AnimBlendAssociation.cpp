@@ -36,6 +36,8 @@ CAnimBlendStaticAssociation::~CAnimBlendStaticAssociation()
 
 void CAnimBlendStaticAssociation::Init(RpClump *pClump, CAnimBlendHierarchy *pAnimBlendHierarchy)
 {
+    int32 i;
+
     if (pClump == NULL)
     {
         m_pAnimBlendHierarchy = pAnimBlendHierarchy;
@@ -50,7 +52,7 @@ void CAnimBlendStaticAssociation::Init(RpClump *pClump, CAnimBlendHierarchy *pAn
 
     m_pAnimBlendHierarchy = pAnimBlendHierarchy;
 
-    for (int32 i = 0; i < pAnimBlendHierarchy->GetNumSequences(); i++)
+    for (i = 0; i < pAnimBlendHierarchy->GetNumSequences(); i++)
     {
         CAnimBlendSequence *pSequence = pAnimBlendHierarchy->GetAnimSequence(i);
         AnimBlendFrameData *pFrameData;
@@ -159,18 +161,20 @@ CAnimBlendAssociation::~CAnimBlendAssociation()
 
 void CAnimBlendAssociation::Init(RpClump *pClump, CAnimBlendHierarchy *pAnimBlendHierarchy)
 {
+    int32 i;
+
     CAnimBlendClumpData *pClumpData = RPANIMBLENDCLUMPDATAPTR(pClump);
 
     m_iNumAnimBlendNodes = pClumpData->GetNumberOfBones();
 
     AllocateAnimBlendNodeArray(m_iNumAnimBlendNodes);
 
-    for (int32 i = 0; i < m_iNumAnimBlendNodes; i++)
+    for (i = 0; i < m_iNumAnimBlendNodes; i++)
         m_pAnimBlendNodes[i].SetAssociation(this);
 
     m_pAnimBlendHierarchy = pAnimBlendHierarchy;
 
-    for (int32 i = 0; i < pAnimBlendHierarchy->GetNumSequences(); i++)
+    for (i = 0; i < pAnimBlendHierarchy->GetNumSequences(); i++)
     {
         CAnimBlendSequence *pSequence = pAnimBlendHierarchy->GetAnimSequence(i);
         AnimBlendFrameData *pFrameData;
