@@ -2858,8 +2858,9 @@ void CAutomobile::BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene)
         SpawnFlyingComponent(CAR_WHEEL_LF, CG_WHEEL);
 
         RpAtomic *pCurrentAtomic = NULL;
+        RpAtomic **ppAtomicData = &pCurrentAtomic;  // libGTASA's DWARF has it in the call's argument register
 
-        RwFrameForAllObjects(m_aCarNodes[CAR_WHEEL_LF], GetCurrentAtomicObjectCB, &pCurrentAtomic);
+        RwFrameForAllObjects(m_aCarNodes[CAR_WHEEL_LF], GetCurrentAtomicObjectCB, ppAtomicData);
         if (pCurrentAtomic)
         {
             RpAtomicSetFlags(pCurrentAtomic, 0);
@@ -2871,6 +2872,8 @@ void CAutomobile::BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene)
     BombOnBoard = 0;
 
     TheCamera.CamShake(0.4f, GetPosition().x, GetPosition().y, GetPosition().z);
+
+    CVector Temp;  // unused: libGTASA's DWARF declares it here
 
     KillPedsInVehicle();
     KillPedsGettingInVehicle();
@@ -2988,6 +2991,7 @@ void CAutomobile::BlowUpCarCutSceneNoExtras(bool bDontShakeCam, bool bDontSpawnS
         }
 
         RpAtomic *pCurrentAtomic = NULL;
+        RpAtomic **ppAtomicData;  // unused: libGTASA's DWARF declares it here
 
         if (!bNoExplosion)
         {
@@ -3007,6 +3011,8 @@ void CAutomobile::BlowUpCarCutSceneNoExtras(bool bDontShakeCam, bool bDontSpawnS
     {
         TheCamera.CamShake(0.4f, GetPosition().x, GetPosition().y, GetPosition().z);
     }
+
+    CVector Temp = GetPosition();  // unused: libGTASA's DWARF declares it and inlines its GetPosition here
 
     KillPedsInVehicle();
 
@@ -3819,6 +3825,9 @@ void CAutomobile::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDam
             case COLPOINT_PIECETYPE_REARBUMPER:
                 Damage.ApplyDamage(this, CT_PANEL_REAR_BUMPER, fImpulse * fPanelDamageMultiplier,
                                    pHandling->fCollisionDamageMultiplier);
+                // fSideForce isn't read here: libGTASA's DWARF has this DotProduct inlined (line 3002), as in the front
+                // bumper's case
+                fSideForce = DotProduct(*pVecDamageNormal, GetMatrix().GetRight());
                 fSideOffset = DotProduct(*pVecDamagePos - GetPosition(), GetMatrix().GetRight());
                 fSideOffset /= GetColModel().GetBoundBox().m_vecMax.x;
 

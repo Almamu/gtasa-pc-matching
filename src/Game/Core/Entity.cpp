@@ -1261,11 +1261,13 @@ void CEntity::Add(const CRect &unclippedRect)
             for (int32 x = nLeft; x <= nRight; x++)
             {
                 CPtrListDoubleLink *pList;
+                CPtrListSingleLink *pList2;  // libGTASA's DWARF has the building list in a local of its own
 
                 switch (m_info.nType)
                 {
                 case ENTITY_TYPE_BUILDING:
-                    CWorld::GetSector(x, y).GetOverlapBuildingPtrList().Add(this);
+                    pList2 = &CWorld::GetSector(x, y).GetOverlapBuildingPtrList();
+                    pList2->Add(this);
                     continue;
                 case ENTITY_TYPE_VEHICLE:
                     pList = &CWorld::GetRepeatSector(x, y).GetOverlapVehiclePtrList();
@@ -1329,11 +1331,13 @@ void CEntity::Remove()
             for (int32 x = nLeft; x <= nRight; x++)
             {
                 CPtrListDoubleLink *pList;
+                CPtrListSingleLink *pList2;  // libGTASA's DWARF has the building list in a local of its own
 
                 switch (m_info.nType)
                 {
                 case ENTITY_TYPE_BUILDING:
-                    CWorld::GetSector(x, y).GetOverlapBuildingPtrList().Remove(this);
+                    pList2 = &CWorld::GetSector(x, y).GetOverlapBuildingPtrList();
+                    pList2->Remove(this);
                     continue;
                 case ENTITY_TYPE_VEHICLE:
                     pList = &CWorld::GetRepeatSector(x, y).GetOverlapVehiclePtrList();
