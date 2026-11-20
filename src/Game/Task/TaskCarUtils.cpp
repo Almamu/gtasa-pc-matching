@@ -2402,19 +2402,7 @@ bool CCarEnterExit::GetNearestCarPassengerDoor(const CPed &ped, const CVehicle &
         return false;
     }
 
-    if (vehicle.GetBaseVehicleType() != VEHICLE_TYPE_BIKE && !vehicle.UsesTandemSeating())
-    {
-        if ((!bRequireSeatNotBeingUsed || !vehicle.pPassengers[0]) &&
-            (!bRequireDoorNotBeingUsed || !(vehicle.m_nGettingInFlags & 4)) &&
-            (!bRequireDoorNotBlocked || IsRoomForPedToLeaveCar(vehicle, CAR_DOOR_RF, NULL)))
-        {
-            vDoorPositionFrontRight = GetPositionToOpenCarDoor(vehicle, CAR_DOOR_RF);
-            v2DToFrontRight.x = vDoorPositionFrontRight.x - ped.GetPosition().x;
-            v2DToFrontRight.y = vDoorPositionFrontRight.y - ped.GetPosition().y;
-            bFreeDoor = true;
-        }
-    }
-    else
+    if (vehicle.GetBaseVehicleType() == VEHICLE_TYPE_BIKE || vehicle.UsesTandemSeating())
     {
         if (((bRequireSeatNotBeingUsed && !vehicle.pPassengers[0]) || !bRequireSeatNotBeingUsed) &&
             (!bRequireDoorNotBeingUsed || !(vehicle.m_nGettingInFlags & 2)) &&
@@ -2434,6 +2422,18 @@ bool CCarEnterExit::GetNearestCarPassengerDoor(const CPed &ped, const CVehicle &
             vDoorPositionBackRight = GetPositionToOpenCarDoor(vehicle, CAR_DOOR_RR);
             v2DToBackRight.x = vDoorPositionBackRight.x - ped.GetPosition().x;
             v2DToBackRight.y = vDoorPositionBackRight.y - ped.GetPosition().y;
+            bFreeDoor = true;
+        }
+    }
+    else
+    {
+        if ((!bRequireSeatNotBeingUsed || !vehicle.pPassengers[0]) &&
+            (!bRequireDoorNotBeingUsed || !(vehicle.m_nGettingInFlags & 4)) &&
+            (!bRequireDoorNotBlocked || IsRoomForPedToLeaveCar(vehicle, CAR_DOOR_RF, NULL)))
+        {
+            vDoorPositionFrontRight = GetPositionToOpenCarDoor(vehicle, CAR_DOOR_RF);
+            v2DToFrontRight.x = vDoorPositionFrontRight.x - ped.GetPosition().x;
+            v2DToFrontRight.y = vDoorPositionFrontRight.y - ped.GetPosition().y;
             bFreeDoor = true;
         }
     }

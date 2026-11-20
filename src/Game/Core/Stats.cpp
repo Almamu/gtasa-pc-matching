@@ -1605,6 +1605,9 @@ void CStats::UpdateSexAppealStat()
         case 3:
         case 9:
             break;
+        default:
+            Added_Car *= 0.5f;
+            break;
         case 4:
         case 6:
         case 10:
@@ -1615,9 +1618,6 @@ void CStats::UpdateSexAppealStat()
         case 7:
         case 11:
             Added_Car *= 0.1f;
-            break;
-        default:
-            Added_Car *= 0.5f;
             break;
         }
     }
