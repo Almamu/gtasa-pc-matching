@@ -13,7 +13,10 @@ order one way:
 
 - CPhysical::ApplyFriction (sta, #3557) runs forwards: the DWARF declares `TEST_FRICTION_SIDE_LIMIT_MULT` (4139),
   `_DOTPROD` (4140), `_SPEED` (4141), and PC has them at 8cd7c4, 8cd7c8, 8cd7cc, MULT first though it's read last. That
-  is what the names of 8cd7c8 and 8cd7cc were taken from.
+  is what the names of 8cd7c8 and 8cd7cc were taken from. Correction (aud5, #3575): that order is no evidence. In all
+  four functions here the addresses run in reverse order of first reference in PC's code
+  ([11-20-1051](2026-11-20-1051-function-local-statics-addresses-run-in-reverse-order-of-their-first-reference-in-pcs-code.md)),
+  and in ApplyFriction that reverse order happens to give the declaration order. The DOTPROD/SPEED pairing rests on meaning alone.
 - Main.cpp's two pairs (sta2) put the second-declared at the lower address: NewTileRendererCB declares
   `gDegreeShadowZBufferFix` (1993) then `smallestZUnit` (1994), and PC has 1/2^24 at 8cd4d4 and 2.0 at 8cd4d8;
   RenderScene's `gBufferFixAmount` (3278) and `smallestZUnit` (3283) are at 8cd4f0 and 8cd4ec. The values decide there:

@@ -689,12 +689,12 @@ CTask *CTaskComplexPartnerChat::GetPartnerSequence()
     return pTaskSeq;
 }
 
-CTaskComplexChat::CTaskComplexChat(bool8 isChatter, CPed *pPartner, int32 stage, Int16 globalSpeechContext)
+CTaskComplexChat::CTaskComplexChat(bool8 isChatter, CPed *pPartner, int32 stage, Int16 GlobalSpeechContext)
 {
     m_isChatter = isChatter;
     m_pPartner = pPartner;
     m_stage = stage;
-    m_GlobalSpeechContext = globalSpeechContext;
+    m_GlobalSpeechContext = GlobalSpeechContext;
 
     if (m_pPartner)
     {
@@ -862,8 +862,8 @@ CTask *CTaskComplexPartnerShove::GetPartnerSequence()
 
 const float CTaskComplexWalkAlongsidePed::ms_fTargetSlowDownDist = 5.0f;
 
-CTaskComplexWalkAlongsidePed::CTaskComplexWalkAlongsidePed(CPed *pTargetPed, float giveUpDist)
-    : m_pTargetPed(pTargetPed),
+CTaskComplexWalkAlongsidePed::CTaskComplexWalkAlongsidePed(CPed *pPed, float giveUpDist)
+    : m_pTargetPed(pPed),
       m_giveUpDist(giveUpDist),
       m_Offset(0.0f, 0.0f, 0.0f)
 {

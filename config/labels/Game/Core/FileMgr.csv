@@ -43,3 +43,5 @@ loc_5388ae,__placed_f538890,30
 loc_5388b6,__placed_f538890,38
 loc_5388ea,__placed_f538890,90
 aA,__placed_d863a2c,0
+_ZN8CFileMgr10ms_dirNameE,__placed_db71a60,0
+_ZN8CFileMgr14ms_rootDirNameE,__placed_db71a60,128

@@ -770,9 +770,6 @@ Int32 CrossHairCoronaIndex = 8; // real name unknown: named from its use in CPla
 // PC draws the sprites at a depth of 100, not 10
 void CPlayerCrossHair::Render(Int32 PlayerIndex)
 {
-    // unused; libGTASA's DWARF has it as a function-local static (its DIE before the parameters, no location)
-    static Int32 Cor;
-
     if (bActivated)
     {
         RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
@@ -780,6 +777,11 @@ void CPlayerCrossHair::Render(Int32 PlayerIndex)
         RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
         RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
         RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVDESTALPHA);
+
+        // unused; libGTASA's DWARF has it as a function-local static (its DIE before the parameters, no location),
+        // declared here in the bActivated block (2269, between the render states on 2263-2267 and 2270)
+        static Int32 Cor;
+
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(gpCoronaTexture[CrossHairCoronaIndex]));
 
         UInt32 R, G, B;

@@ -836,11 +836,11 @@ void CCarEnterExit::SetAnimOffsetForEnterOrExitVehicle()
 }
 
 CTaskUtilityLineUpPedWithCar::CTaskUtilityLineUpPedWithCar(const CVector &vInitialBlendVector, const int iBlendTime,
-                                                           const int nZFlag, const int iTargetDoor)
+                                                           const int nZflag, const int iTargetDoor)
     : m_vInitialBlendVector(vInitialBlendVector),
       m_fGroundZCoord(-999.99f),
       m_iBlendTime(CTimer::GetTimeInMilliseconds() + iBlendTime),
-      m_nZFlag(nZFlag),
+      m_nZFlag(nZflag),
       m_iTargetDoor(iTargetDoor)
 {
 }

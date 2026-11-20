@@ -9,11 +9,11 @@
 #define BYTES_PER_FRAME (BYTES_PER_SAMPLE * SUPPORTED_CHANNELS)
 #define MIN_STREAM_LENGTH_MS 7000
 
-CAEWaveDecoder::CAEWaveDecoder(CAEDataStream *dataStream)
-    : CAEStreamingDecoder(dataStream)
+CAEWaveDecoder::CAEWaveDecoder(CAEDataStream *stream)
+    : CAEStreamingDecoder(stream)
 {
     m_bInitialised = false;
-    m_pStream = dataStream;
+    m_pStream = stream;
 }
 
 CAEWaveDecoder::~CAEWaveDecoder()

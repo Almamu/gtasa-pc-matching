@@ -1265,15 +1265,21 @@ bool CPedIntelligence::Respects(const CPed &otherPed) const
 CVehicle *CPedIntelligence::IsInACarOrEnteringOne()
 {
     CTask *pTask;
-    pTask = FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER);
-    if (!pTask)
-        pTask = FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER);
-    if (pTask)
-        return ((CTaskComplexEnterCar *)pTask)->GetTargetVehicle();
 
-    pTask = FindTaskActiveByType(CTaskTypes::TASK_SIMPLE_CAR_DRIVE);
-    if (pTask)
+    if ((pTask = FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER)) != NULL)
+    {
+        return ((CTaskComplexEnterCar *)pTask)->GetTargetVehicle();
+    }
+
+    if ((pTask = FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER)) != NULL)
+    {
+        return ((CTaskComplexEnterCar *)pTask)->GetTargetVehicle();
+    }
+
+    if ((pTask = FindTaskActiveByType(CTaskTypes::TASK_SIMPLE_CAR_DRIVE)) != NULL)
+    {
         return ((CTaskSimpleCarDrive *)pTask)->m_pTargetVehicle;
+    }
 
     return NULL;
 }
