@@ -615,14 +615,19 @@ void CAECollisionAudioEntity::ReportCollision(CEntity *pEntityA, CEntity *pEntit
             CVehicle *pVehicle = (CVehicle *)pEntity;
 
             // The bBottomedOut stores are dead, but the original has them: libGTASA's location list gives it 0 from
-            // the test on (119) and 1 inside it, which an r15c splice of these two stores into Android's file
-            // reproduces. DotProduct's arguments are in the DWARF's order (v1 = the normal, in r8, inlined at 120);
+            // the test on (119) and 1 later, whose values an r15c splice of these two stores into Android's file
+            // reproduces (the FALSE store's range start too). DotProduct's arguments are in the DWARF's order (v1 = the
+            // normal, in r8, inlined at 120);
             // cl 13 needs the stores too, as the bBottomedOut symbol puts GetUp()'s reference temporary one number on
             bBottomedOut = FALSE;
             if (pOtherEntity && pOtherEntity->GetIsTypeBuilding() && pvNormal &&
                 DotProduct(*pvNormal, pVehicle->GetMatrix().GetUp()) > 0.6f &&
                 pVehicle->GetVehicleType() != VEHICLE_TYPE_BMX)
             {
+                // FAKEMATCH (#3547): the original has a dead TRUE store (location list =1), but not here: libGTASA's
+                // rows leave no line between the block's brace (122) and the inner if (123), and its =1 starts at
+                // 0x3938f0 (row 135, after the inner tests), where this place starts it at the block's top under r15c.
+                // Where the original has it is unknown (after the block starts it 6 bytes late); the place is ours
                 bBottomedOut = TRUE;
                 if ((i == 0) && (g_surfaceInfos.GetFrictionEffect(SurfaceB) != FRICTION_FX_SPARKS))
                 {

@@ -1211,7 +1211,7 @@ void CMenuManager::SaveStatsToFile()
 void CMenuManager::DisplayHelperText(char *passedHelper)
 {
     char *pHelperString;
-    bool ColourSwitch; // unused: libGTASA's DWARF declares it here, with no location
+    static bool ColourSwitch = false; // unused: libGTASA's DWARF lists it with the statics (line 1727)
     static UInt32 LastFlash = 0;
     int fade_value = 255;
 
