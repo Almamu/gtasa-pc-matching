@@ -116,8 +116,9 @@ void CFallingGlassPane::Update()
 
             if (!bWindScreen)
             {
-                // Android's CRGBA(255, 255, 255, 32): this binary stores the four bytes here, and its CRGBA
-                // constructor is out of line (color.cpp, 7170c0)
+                // FAKEMATCH (#3489): libGTASA's DWARF declares colGlass as a CRGBA (232; Android's CRGBA(255, 255, 255,
+                // 32)): this binary stores the four bytes here, and its CRGBA constructor is out of line (color.cpp,
+                // 7170c0); with `CRGBA colGlass(...)` cl differs (157 bytes)
                 RwRGBA colGlass = {255, 255, 255, 32};
                 float size;
 
