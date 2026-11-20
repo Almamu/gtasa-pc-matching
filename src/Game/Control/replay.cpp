@@ -1427,7 +1427,7 @@ bool CReplay::IsThisVehicleUsedInRecording(int32 Index)
 void CReplay::RestorePlayerInfoVariables()
 {
     CWorld::Players[0] = PlayerInfo;
-    PlayerInfo.PlayerPedData.m_pWanted = NULL;
+    PlayerInfo.PlayerPedData.m_Wanted = NULL;
     PlayerInfo.PlayerPedData.m_pClothes = NULL;
     PlayerInfo.PlayerPedData.m_ArrestingOfficer = NULL;
     PlayerInfo.m_pSkinTexture = NULL;
@@ -1835,7 +1835,7 @@ void CReplay::InitialiseVehiclePoolConversionTable()
 void CReplay::StorePlayerInfoVariables()
 {
     PlayerInfo = CWorld::Players[0];
-    CWorld::Players[0].PlayerPedData.m_pWanted = NULL;
+    CWorld::Players[0].PlayerPedData.m_Wanted = NULL;
     CWorld::Players[0].PlayerPedData.m_pClothes = NULL;
     CWorld::Players[0].PlayerPedData.m_ArrestingOfficer = NULL;
     CWorld::Players[0].m_pSkinTexture = NULL;

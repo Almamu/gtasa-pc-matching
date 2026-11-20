@@ -331,7 +331,7 @@ void CGameLogic::Update()
             if (!IsCoopGameGoingOn())
             {
                 Int32 Bribe;
-                switch (pPlayerInfo->PlayerPedData.m_pWanted->m_WantedLevel)
+                switch (pPlayerInfo->PlayerPedData.m_Wanted->m_WantedLevel)
                 {
                 case WANTED_LEVEL2:
                     Bribe = 200;

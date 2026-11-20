@@ -580,7 +580,7 @@ bool IsPedPointerValid_NotInWorld(CPed *pPed);
 
 inline CWanted *CPed::GetPlayerWanted() const
 {
-    return m_pPlayerData ? m_pPlayerData->m_pWanted : NULL;
+    return m_pPlayerData ? m_pPlayerData->m_Wanted : NULL;
 }
 
 // an out-of-line copy lands where its address is taken (NetMessages.cpp's CBArray)
