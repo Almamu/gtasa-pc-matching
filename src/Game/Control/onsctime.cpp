@@ -205,7 +205,7 @@ void COnscreenTimer::AddClock(UInt32 NewClockIndex, Char *pTextKey, bool bCountd
 // original's push 10 is the 5-byte form. See docs/symptoms/2026-11-06-2358-some-of-the-original-isnt-what-cl-emits.md
 void COnscreenTimer::AddCounter(UInt32 NewCounterIndex, UInt16 DisplayMethod, Char *pTextKey, UInt16 CounterSlot)
 {
-    UInt16 loop;
+    UInt16 loop = 0;  // unused (libGTASA's DWARF: const 0)
     COnscreenCounterEntry *pTempEntry = &CounterEntry[CounterSlot];
 
     if (pTempEntry->CounterIndex == 0)
@@ -225,7 +225,7 @@ void COnscreenTimer::AddCounter(UInt32 NewCounterIndex, UInt16 DisplayMethod, Ch
 void COnscreenTimer::AddCounterCounter(UInt32 NewCounterIndex1, UInt32 NewCounterIndex2, Char *pTextKey,
                                        UInt16 CounterSlot)
 {
-    UInt16 loop;
+    UInt16 loop = 0;  // unused (libGTASA's DWARF: const 0)
     COnscreenCounterEntry *pTempEntry = &CounterEntry[CounterSlot];
 
     if (pTempEntry->CounterIndex == 0)

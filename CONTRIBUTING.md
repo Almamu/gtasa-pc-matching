@@ -33,14 +33,15 @@ has how it's done, [docs/workflow.md](docs/workflow.md) how the work is organise
   - a plain form libGTASA can't tell from Android's (identical splice, or the row-less room it needs) where cl rejects
     every other plain form tried (U);
   - one of two or more plain forms that give identical bytes, with the alternatives named (T);
-  - a stand-in for text neither binary can recover, like #533's `throw()` (K);
+  - a stand-in for text neither binary can recover, like #533's `throw()`, including dead code or a dead store the PC
+    binary proves was there, where mobile compiled it out or the code is PC-only (K; extended 2026-11-20, #3523);
   - a placeholder stub with some evidence, named under the naming rule (ST);
   - a one-column macro whose body is shaped for the bytes (ruling 9 covers the body too, M9);
   - the plain parts of RW D3D9 code read off the SDK object;
   - brackets in PC-only code, where no column can exist.
 
   PC-only code where the tagged form is plain and every other plain form measured differs (P1, #3513), and a statement
-  the asm executes exactly (S1, #3514), are the same. Pads, dead blocks, volatiles, invented helpers and forms the
+  the asm executes exactly (S1, #3514), are the same. Pads, dead blocks kept only for C1/C2 numbering, volatiles, invented helpers and forms the
   evidence contradicts stay tagged.
 
 ## Claiming work

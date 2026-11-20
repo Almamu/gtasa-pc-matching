@@ -191,7 +191,7 @@ void Interior_c::Shop_FurnishCeiling()
     // the original's body left no code, only these locals in the DWARF
     Furniture_c *pFurn;
 
-    int32 left;
+    int32 left = 0;  // unused (libGTASA's DWARF: const 0)
     int32 right;
 
     int32 bottom = 0;  // unused

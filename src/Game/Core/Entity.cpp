@@ -185,11 +185,13 @@ bool CEntity::HasPreRenderEffects()
 
 bool CEntity::DoesNotCollideWithFlyers()
 {
-    // FAKEMATCH (#3437): one return statement, against libGTASA's ret row at the closing brace (1007:1, 11 lines after
-    // the test's 995/996), which r15c gives only to more than one return; the `? true :` arm and the (bool) cast have
-    // no column of their own and are there for cl's bytes (`||` and the if/return forms change them)
-    return ((CAtomicModelInfo *)CModelInfo::GetModelInfo(m_nModelIndex))->GetIsAnyTree() ? true
-           : (bool)((CAtomicModelInfo *)CModelInfo::GetModelInfo(m_nModelIndex))->GetDontCollideWithFlyer();
+    // libGTASA: two one-line `if (...) return true;` tests (rows 995:7 and 996:7, an `if (`'s column as in
+    // HasPreRenderEffects' 945:7); the ret's row is the closing brace (more than one return); r15c gives its code
+    if (((CAtomicModelInfo *)CModelInfo::GetModelInfo(m_nModelIndex))->GetIsAnyTree())
+        return true;
+    if (((CAtomicModelInfo *)CModelInfo::GetModelInfo(m_nModelIndex))->GetDontCollideWithFlyer())
+        return true;
+    return false;
 }
 
 RpMaterial *MaterialUpdateUVAnimCB(RpMaterial *pMaterial, void *pData)

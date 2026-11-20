@@ -918,6 +918,12 @@ void CMenuManager::DrawContollerScreenExtraText(int StartingYPos)
 
 void CMenuManager::CheckCodesForControls(int WhereInputHasCameFrom)
 {
+    // unused: libGTASA's DWARF declares the three counts (const 0) and EnterSettingPart (const 1: set, never cleared or
+    // read, so no initialiser). Where it's set is Android's reading; the DWARF shows only its value
+    int NumOfKeyBoardSettingsAlreadyFound = 0;
+    int NumOfMouseSettingsAlreadyFound = 0;
+    int NumOfJoySettingsAlreadyFound = 0;
+    bool EnterSettingPart;
     bool EscapeKeyPressed = false;
     bool RestrictedKeyPressed = false;
 
@@ -944,6 +950,7 @@ void CMenuManager::CheckCodesForControls(int WhereInputHasCameFrom)
         else
         {
             AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_SELECT, 0.0f, 1.0f);
+            EnterSettingPart = true;
             ArrayToEnter = KEYBOARD;
 
             if (ControlsManager.GetControllerKeyAssociatedWithAction((e_ControllerAction)Action, KEYBOARD) != rsNULL)
@@ -957,11 +964,13 @@ void CMenuManager::CheckCodesForControls(int WhereInputHasCameFrom)
     else if (WhereInputHasCameFrom == MOUSE)
     {
         AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_SELECT, 0.0f, 1.0f);
+        EnterSettingPart = true;
         ArrayToEnter = MOUSE;
     }
     else if (WhereInputHasCameFrom == JOY_STICK)
     {
         AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_SELECT, 0.0f, 1.0f);
+        EnterSettingPart = true;
         ArrayToEnter = JOY_STICK;
 
         if (ControlsManager.GetIsActionAButtonCombo((e_ControllerAction)Action))
@@ -1202,6 +1211,7 @@ void CMenuManager::SaveStatsToFile()
 void CMenuManager::DisplayHelperText(char *passedHelper)
 {
     char *pHelperString;
+    bool ColourSwitch; // unused: libGTASA's DWARF declares it here, with no location
     static UInt32 LastFlash = 0;
     int fade_value = 255;
 
@@ -1355,6 +1365,9 @@ bool8 CMenuManager::CheckRedefineControlInput()
                 if (m_DeleteAllBoundControls)
                 {
                     AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_SELECT, 0.0f, 1.0f);
+
+                    int ArraytoClear = 0; // libGTASA's DWARF (const 0, in this block): its use isn't in the code
+
                     CanBeDefined = false;
                     m_DeleteAllNextDefine = true;
                     m_DeleteAllBoundControls = false;

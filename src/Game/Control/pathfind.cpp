@@ -23,6 +23,8 @@
 #define RADTODEG(x) ((x) * 180.0f / PI)
 
 CPathFind ThePaths;
+// Android's. cl folds CNodeAddress's inline constructor into the file's .data (8a5f44), as the original has it
+CNodeAddress EmptyNodeAddress;
 
 Int32 NumTempExternalNodes;
 

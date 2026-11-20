@@ -1134,7 +1134,6 @@ void CPedShelterAttractor::ComputeAttractPos(const int iSlot, CVector &vAttractP
     }
 }
 
-const int CPedShelterAttractor::ms_iMaxSlots = 5;
 
 const int CPedAtmAttractor::ms_iMaxSlots = 5;
 const float CPedAtmAttractor::ms_fSpacing = 1.0f;
@@ -1173,6 +1172,8 @@ const float CPedPizzaAttractor::ms_fDeltaPos = 0.1f;
 const float CPedPizzaAttractor::ms_fDeltaHeading = 0.1f;
 const float CPedPizzaAttractor::ms_fPizzaOrderTime = 2000.0f;
 
+// with the shelter's floats, where the original's .rdata has it
+const int CPedShelterAttractor::ms_iMaxSlots = 5;
 const float CPedShelterAttractor::ms_fSpacing = 1.0f;
 const float CPedShelterAttractor::ms_fAchieveQueueTime = 30000.0f;
 const float CPedShelterAttractor::ms_fAchieveQueueShuffleTime = 3000.0f;

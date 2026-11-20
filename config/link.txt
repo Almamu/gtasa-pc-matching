@@ -24139,7 +24139,6 @@ data/008cdecc_timeCycleStartHours.asm
 data/008cded8_timeCycleStartMinutes.asm
 data/008cdee0_unk_8cdee0.asm
 data/008cdee4_ZN7CWanted18MaximumWantedLevelE.asm
-data/008cdef4_ZN6CWorld15SnookerTableMaxE.asm
 data/008cdf0c_unk_8cdf0c.asm
 data/008cdf28_FrontEndFilenames.asm
 data/008cdff0_unk_8cdff0.asm
