@@ -617,8 +617,10 @@ RwStream *CCustomBuildingDNPipeline::pluginExtraVertColourStreamWriteCB(RwStream
 
     RwStreamWrite(pStream, pInfo, sizeof(uint32));
 
-    if (*pInfo)
-        RwStreamWrite(pStream, *pInfo, pGeom->numVertices * sizeof(RwRGBA));
+    if (!*pInfo)
+        return pStream;
+
+    RwStreamWrite(pStream, *pInfo, pGeom->numVertices * sizeof(RwRGBA));
 
     return pStream;
 }

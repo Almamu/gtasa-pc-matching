@@ -720,7 +720,9 @@ void CPedToPlayerConversations::EndConversation()
 
 Bool8 CPed::PedIsInvolvedInConversation()
 {
-    return this == CPedToPlayerConversations::m_pPed;
+    if (this == CPedToPlayerConversations::m_pPed)
+        return true;
+    return false;
 }
 
 // a near jne after GetTaskFighting, where a short one reaches: the rest is right. Bool8, like PedIsInvolvedInConversation,
@@ -1024,26 +1026,23 @@ float CCurves::CalcSpeedVariationInBend(const CVector &startCoors, const CVector
                                         float StartDirY, float EndDirX, float EndDirY)
 {
     float DotProduct;
-    float ReturnVal;
+    float ReturnVal; // unused: libGTASA's DWARF declares it (curves.cpp:245) with no location; the arms return
 
     DotProduct = StartDirX * EndDirX + StartDirY * EndDirY;
 
     if (DotProduct <= 0.0f)
-        ReturnVal = 0.3333333f;
-    else if (DotProduct > 0.7f)
+        return 0.3333333f;
+
+    if (DotProduct > 0.7f)
     {
         float SideDist =
             CCollision::DistToMathematicalLine2D(endCoors.x, endCoors.y, EndDirX, EndDirY, startCoors.x, startCoors.y);
         float LengthDist = (startCoors - endCoors).Magnitude2D();
         float Fraction = SideDist / LengthDist;
-        ReturnVal = Fraction * 0.3333333f;
-    }
-    else
-    {
-        ReturnVal = (1.0f - DotProduct / 0.7f) * 0.3333333f;
+        return Fraction * 0.3333333f;
     }
 
-    return ReturnVal;
+    return (1.0f - DotProduct / 0.7f) * 0.3333333f;
 }
 
 float CCurves::CalcSpeedScaleFactor(const CVector &startCoors, const CVector &endCoors, float StartDirX,
@@ -1167,17 +1166,15 @@ float CCurves::CalcCorrectedDist(float Current, float Total, float SpeedVariatio
     if (Total < 0.00001f)
     {
         *pInterPol = 0.5f;
-        CorrectedDist = 0.0f;
+        return 0.0f;
     }
-    else
-    {
-        // PC sets *pInterPol first (stored before the sine; Android's order is 83 bytes off), and the original
-        // multiplies Total by 1/2pi before SpeedVariation: cl moves a constant factor of an ungrouped product chain to
-        // the end, so Total / TWOPI was grouped in the source (#1594)
-        *pInterPol = 0.5f - 0.5f * CMaths::Cos(Current / Total * PI);
-        CorrectedDist = AverageSpeed * Current;
-        CorrectedDist += (Total / TWOPI) * SpeedVariation * CMaths::Sin(Current * TWOPI / Total);
-    }
+
+    // PC sets *pInterPol first (stored before the sine; Android's order is 83 bytes off), and the original
+    // multiplies Total by 1/2pi before SpeedVariation: cl moves a constant factor of an ungrouped product chain to
+    // the end, so Total / TWOPI was grouped in the source (#1594)
+    *pInterPol = 0.5f - 0.5f * CMaths::Cos(Current / Total * PI);
+    CorrectedDist = AverageSpeed * Current;
+    CorrectedDist += (Total / TWOPI) * SpeedVariation * CMaths::Sin(Current * TWOPI / Total);
 
     return CorrectedDist;
 }
