@@ -12,9 +12,12 @@ under cl.
 and the `else` gives the rows' depth without changing it. nst (#3602) landed three depth-only blocks, and each matched
 only in this form:
 
-- `CTaskSimpleInAir::MakeAbortable` (678dc0): 1055:6 at depth 2, 1058-1060 at depth 3, brace epilogue (1067:1).
-  `if (bAbort) {...; return true;} return false;` is 68 bytes off at +11, and Android's `return bAbort` form differs
-  too:
+- `CTaskSimpleInAir::MakeAbortable` (678dc0): brace epilogue (1067:1), but only 1058:4 is at depth 3. 1060:11 is
+  `m_pAnim = NULL`'s `=` at depth 2, and 1055:6 fits `if(` at depth 2 or `if (` at depth 1, so the block's whitespace
+  is mixed ([11-19-2311](2026-11-19-2311-a-column-that-stays-put-whatever-the-blocks-depth-is-the-lines-own-mixed-whitespace.md))
+  and the rows don't show the `else`; by line count, the weakest evidence, `if (bAbort) {...; return true;} return
+  false;` fits 1053-1067 better. That form is 68 bytes off at +11, and Android's `return bAbort` form differs too, so
+  this one stays as cl's choice:
 
   ```cpp
   if (!bAbort)
@@ -33,13 +36,17 @@ only in this form:
 - `CTaskSimpleClimb::TestForClimb` (6803a0): `if (!ScanToGrab(...)) return pGrabEnt; else { fGrabHeading = -9999.9f;
   return NULL; }`, fGrabHeading at depth 3 (3070:17). Android's `if (ScanToGrab(...)) {...}` is 21 bytes off at +114.
 - `CTaskComplexGotoDoorAndOpen::CreateFirstSubTask` (66bd40): `else if (m_bDoor) return NULL; else { m_bOpenedDoor =
-  true; ... return p; }` (6650:17/6651:12 at depth 2). Android's `else if (!m_bDoor) {...} return NULL;` fits the rows
-  too, but is 132 bytes off at +84.
+  true; ... return p; }` (6650:17/6651:12 at depth 2). The second `p` (6651) has a location and its own DWARF lexical
+  block, which starts at the 6650 store, so the store and `p` share one block. Android's `else if (!m_bDoor) {...}
+  return NULL;` gives the same depths but is 132 bytes off at +84, and the test's load and branch share 6644:10, with no
+  `!`.
 
-`CTaskComplexKillPedOnFoot::MakeAbortable` (625e40) is the same with two returns: `if (m_pSubTask == NULL) return
-true; else return m_pSubTask->MakeAbortable(...);` puts the call's return at depth 2 (5161:22) and gives the same bytes
-as ours, `if (m_pSubTask == NULL) return true; return ...;`, where Android's `if (m_pSubTask) return ...; return
-true;` is 24 bytes off at +14. With a float test the sense also picks `jp` or `je`
+`CTaskComplexKillPedOnFoot::MakeAbortable` (625e40) takes the same form with two returns, `if (m_pSubTask == NULL)
+return true; else return m_pSubTask->MakeAbortable(...);`, which gives the same bytes as `if (m_pSubTask == NULL)
+return true; return ...;`, where Android's `if (m_pSubTask) return ...; return true;` is 24 bytes off at +14. The rows
+don't decide between the first two: the call's return is at depth 2 (5161:22), but so is the test (5158:7 branch,
+5158:8 load, `!m_pSubTask` at depth 2 or deeper), so nothing shows an else arm. With a float test the sense also
+picks `jp` or `je`
 ([11-20-1052](2026-11-20-1052-cl-picks-between-row-fitting-forms-by-a-float-tests-sense-jp-or-je-after-test-ah-41h.md),
 `CHeli::SearchLightCone` 6c58e0 here too). A bare block after the early return is the same `else`
 ([11-20-1048](2026-11-20-1048-a-bare-block-after-an-early-returning-if-was-the-ifs-else.md)).
