@@ -43,7 +43,9 @@ function (C allows it), which costs 6 nodes and a call. Paste rpdbgerr.h's relea
   RWRETURN adds nothing, and no release macro adds 5 to 17 nodes without code. Explicit comparisons (or 3 to 8 of them
   anywhere) stay the only way, so the tag stays.
 - #2864 (PlaneSectorStreamRead, 763310): its empty then-arm is 4 nodes, but there it's the layout, not the size, that
-  needs it.
+  needs it. Its badVersion flag is needed in every subtree arm: of the 16 ways to test the `||` in the arm's own `if`
+  in some arms and through the flag in the others, only all four through the flag is 0 (one plain arm: 39 to 85
+  instructions off; all four plain: 76).
 
 **Try:** before tagging a code-free node lever in a RenderWare file, count the SDK text first: a closing RWRETURNVOID()
 in each void function and RWRETURN's float bracket are the only free nodes the SDK's own macros give. Test file:
