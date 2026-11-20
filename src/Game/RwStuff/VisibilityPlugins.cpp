@@ -547,15 +547,15 @@ RpAtomic *CVisibilityPlugins::RenderVehicleHiDetailCB(RpAtomic *pAtomic)
         RenderVehicleCB_ControlRenderMultiPassLOD(pAtomic, gVehicleDistanceFromCamera);
 
         RwFrame *pCarFrame = RpClumpGetFrame(RpAtomicGetClump(pAtomic));
-        uint32 flags = GetAtomicId(pAtomic);
+        int32 atomicId = GetAtomicId(pAtomic);
 
-        if (gVehicleDistanceFromCamera > ms_cullCompsDist && !(flags & VEHICLE_ATOMIC_DONTCULL) &&
+        if (gVehicleDistanceFromCamera > ms_cullCompsDist && !(atomicId & VEHICLE_ATOMIC_DONTCULL) &&
             gAngleWithHorizontal < 0.2f)
         {
             RwMatrix *pMatrix = RwFrameGetLTM(RpAtomicGetFrame(pAtomic));
-            float dotProduct = GetDotProductWithCameraVector(pMatrix, RwFrameGetLTM(pCarFrame), flags);
+            float dotProduct = GetDotProductWithCameraVector(pMatrix, RwFrameGetLTM(pCarFrame), atomicId);
 
-            if (dotProduct > 0.0f && ((flags & VEHICLE_ATOMIC_FLAT) || dotProduct * dotProduct > gVehicleDistanceFromCamera * 0.1f))
+            if (dotProduct > 0.0f && ((atomicId & VEHICLE_ATOMIC_FLAT) || dotProduct * dotProduct > gVehicleDistanceFromCamera * 0.1f))
                 return pAtomic;
         }
 
@@ -576,17 +576,17 @@ RpAtomic *CVisibilityPlugins::RenderVehicleHiDetailAlphaCB(RpAtomic *pAtomic)
         RwFrame *pFrame = RpAtomicGetFrame(pAtomic);
 
         RwMatrix *pMatrix = RwFrameGetLTM(pFrame);
-        uint32 flags = GetAtomicId(pAtomic);
-        float dotProduct = GetDotProductWithCameraVector(pMatrix, RwFrameGetLTM(pCarFrame), flags);
+        int32 atomicId = GetAtomicId(pAtomic);
+        float dotProduct = GetDotProductWithCameraVector(pMatrix, RwFrameGetLTM(pCarFrame), atomicId);
 
-        if (gVehicleDistanceFromCamera > ms_cullCompsDist && !(flags & VEHICLE_ATOMIC_DONTCULL) &&
+        if (gVehicleDistanceFromCamera > ms_cullCompsDist && !(atomicId & VEHICLE_ATOMIC_DONTCULL) &&
             gAngleWithHorizontal < 0.2f && dotProduct > 0.0f)
         {
-            if ((flags & VEHICLE_ATOMIC_FLAT) || dotProduct * dotProduct > gVehicleDistanceFromCamera * 0.1f)
+            if ((atomicId & VEHICLE_ATOMIC_FLAT) || dotProduct * dotProduct > gVehicleDistanceFromCamera * 0.1f)
                 return pAtomic;
         }
 
-        if (flags & VEHICLE_ATOMIC_ALPHA)
+        if (atomicId & VEHICLE_ATOMIC_ALPHA)
         {
             if (!InsertAtomicIntoSortedList(pAtomic, gVehicleDistanceFromCamera - 0.0001f))
                 AtomicDefaultRenderCallBack(pAtomic);
@@ -653,15 +653,15 @@ RpAtomic *CVisibilityPlugins::RenderTrainHiDetailCB(RpAtomic *pAtomic)
         RenderVehicleCB_ControlRenderMultiPassLOD(pAtomic, gVehicleDistanceFromCamera);
 
         RwFrame *pCarFrame = RpClumpGetFrame(RpAtomicGetClump(pAtomic));
-        uint32 flags = GetAtomicId(pAtomic);
+        int32 atomicId = GetAtomicId(pAtomic);
 
-        if (gVehicleDistanceFromCamera > ms_cullCompsDist && !(flags & VEHICLE_ATOMIC_DONTCULL) &&
+        if (gVehicleDistanceFromCamera > ms_cullCompsDist && !(atomicId & VEHICLE_ATOMIC_DONTCULL) &&
             gAngleWithHorizontal < 0.2f)
         {
             RwMatrix *pMatrix = RwFrameGetLTM(RpAtomicGetFrame(pAtomic));
-            float dotProduct = GetDotProductWithCameraVector(pMatrix, RwFrameGetLTM(pCarFrame), flags);
+            float dotProduct = GetDotProductWithCameraVector(pMatrix, RwFrameGetLTM(pCarFrame), atomicId);
 
-            if (dotProduct > 0.0f && ((flags & VEHICLE_ATOMIC_FLAT) || dotProduct * dotProduct > gVehicleDistanceFromCamera * 0.1f))
+            if (dotProduct > 0.0f && ((atomicId & VEHICLE_ATOMIC_FLAT) || dotProduct * dotProduct > gVehicleDistanceFromCamera * 0.1f))
                 return pAtomic;
         }
 
@@ -682,17 +682,17 @@ RpAtomic *CVisibilityPlugins::RenderTrainHiDetailAlphaCB(RpAtomic *pAtomic)
         RwFrame *pFrame = RpAtomicGetFrame(pAtomic);
 
         RwMatrix *pMatrix = RwFrameGetLTM(pFrame);
-        uint32 flags = GetAtomicId(pAtomic);
-        float dotProduct = GetDotProductWithCameraVector(pMatrix, RwFrameGetLTM(pCarFrame), flags);
+        int32 atomicId = GetAtomicId(pAtomic);
+        float dotProduct = GetDotProductWithCameraVector(pMatrix, RwFrameGetLTM(pCarFrame), atomicId);
 
-        if (gVehicleDistanceFromCamera > ms_cullCompsDist && !(flags & VEHICLE_ATOMIC_DONTCULL) &&
+        if (gVehicleDistanceFromCamera > ms_cullCompsDist && !(atomicId & VEHICLE_ATOMIC_DONTCULL) &&
             gAngleWithHorizontal < 0.2f && dotProduct > 0.0f)
         {
-            if ((flags & VEHICLE_ATOMIC_FLAT) || dotProduct * dotProduct > gVehicleDistanceFromCamera * 0.1f)
+            if ((atomicId & VEHICLE_ATOMIC_FLAT) || dotProduct * dotProduct > gVehicleDistanceFromCamera * 0.1f)
                 return pAtomic;
         }
 
-        if (flags & VEHICLE_ATOMIC_ALPHA)
+        if (atomicId & VEHICLE_ATOMIC_ALPHA)
         {
             if (!InsertAtomicIntoSortedList(pAtomic, gVehicleDistanceFromCamera))
                 AtomicDefaultRenderCallBack(pAtomic);
@@ -750,17 +750,17 @@ RpAtomic *CVisibilityPlugins::RenderVehicleHiDetailAlphaCB_BigVehicle(RpAtomic *
         RwFrame *pFrame = RpAtomicGetFrame(pAtomic);
 
         RwMatrix *pMatrix = RwFrameGetLTM(pFrame);
-        uint32 flags = GetAtomicId(pAtomic);
-        float dotProduct = GetDotProductWithCameraVector(pMatrix, RwFrameGetLTM(pCarFrame), flags);
+        int32 atomicId = GetAtomicId(pAtomic);
+        float dotProduct = GetDotProductWithCameraVector(pMatrix, RwFrameGetLTM(pCarFrame), atomicId);
 
-        if (gVehicleDistanceFromCamera > ms_cullBigCompsDist && !(flags & VEHICLE_ATOMIC_DONTCULL) &&
+        if (gVehicleDistanceFromCamera > ms_cullBigCompsDist && !(atomicId & VEHICLE_ATOMIC_DONTCULL) &&
             gAngleWithHorizontal < 0.2f && dotProduct > 0.0f)
         {
-            if ((flags & VEHICLE_ATOMIC_FLAT) || dotProduct * dotProduct > gVehicleDistanceFromCamera * 0.1f)
+            if ((atomicId & VEHICLE_ATOMIC_FLAT) || dotProduct * dotProduct > gVehicleDistanceFromCamera * 0.1f)
                 return pAtomic;
         }
 
-        if (flags & VEHICLE_ATOMIC_ALPHA)
+        if (atomicId & VEHICLE_ATOMIC_ALPHA)
         {
             if (!InsertAtomicIntoSortedList(pAtomic, gVehicleDistanceFromCamera - 0.0001f))
                 AtomicDefaultRenderCallBack(pAtomic);

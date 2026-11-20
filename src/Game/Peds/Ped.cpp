@@ -2356,7 +2356,9 @@ void CPed::SetCurrentWeapon(int weaponSlot)
 
 void CPed::SetCurrentWeapon(eWeaponType weaponType)
 {
-    int weaponSlot = GetWeaponSlot(weaponType);
+    int weaponSlot;
+
+    weaponSlot = GetWeaponSlot(weaponType);
     SetCurrentWeapon(weaponSlot);
 }
 

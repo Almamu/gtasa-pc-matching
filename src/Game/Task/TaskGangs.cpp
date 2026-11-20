@@ -1455,7 +1455,7 @@ void CTaskComplexGangFollower::SetFollowLeader(bool8 val)
 // CTaskSimpleGoToPointFine
 
 CTaskSimpleGoToPointFine::CTaskSimpleGoToPointFine(float moveBlendRatio, CVector targetPos, float targetRadius,
-                                                   CEntity *pEntity)
+                                                   CEntity *pEntityWhichMayObscureWaypoint)
     : CTaskSimpleGoTo(PEDMOVE_WALK, targetPos, targetRadius)
 {
     m_moveBlendRatio = moveBlendRatio;
@@ -2261,13 +2261,13 @@ CTask *CTaskGangHassleVehicle::ControlSubTask(CPed *pPed)
 
 // hassleType: 0 eyes the ped up, 1 and 2 abuse it. When the hassle time runs out, type 0 ends, type 1 carries on and
 // type 2 attacks the ped.
-CTaskGangHasslePed::CTaskGangHasslePed(CPed *pPed, int32 hassleType, int32 hassleTimeMin, int32 hassleTimeMax)
+CTaskGangHasslePed::CTaskGangHasslePed(CPed *pPed, int32 hassleType, int32 minTime, int32 maxTime)
     : CTaskComplex()
 {
     m_pPed = pPed;
     m_hassleType = hassleType;
-    m_hassleTimeMin = hassleTimeMin;
-    m_hassleTimeMax = hassleTimeMax;
+    m_hassleTimeMin = minTime;
+    m_hassleTimeMax = maxTime;
     m_animsReferenced = false;
     if (m_pPed)
         REGISTER_REFERENCE(m_pPed, (CEntity **)&m_pPed);

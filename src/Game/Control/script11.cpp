@@ -578,8 +578,10 @@ void CTheScripts::AddToListOfConnectedLodObjects(CObject *pObject1, CObject *pOb
 // PC tests neither object and returns nothing, where Android returns whether both exist
 void CTheScripts::ScriptConnectLodsFunction(Int32 ObjectId1, Int32 ObjectId2)
 {
-    CObject *pObj = CPools::GetObjectPool().GetAt(ObjectId1);
-    CObject *pSecondObj = CPools::GetObjectPool().GetAt(ObjectId2);
+    CObject *pObj, *pSecondObj;
+
+    pObj = CPools::GetObjectPool().GetAt(ObjectId1);
+    pSecondObj = CPools::GetObjectPool().GetAt(ObjectId2);
 
     pObj->SetLod(pSecondObj);
     pSecondObj->AddLodChild();
