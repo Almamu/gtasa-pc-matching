@@ -1867,8 +1867,8 @@ static RpAtomic *UseReducedMaterialListCB(RpAtomic *pAtomic, void *pData)
 
 void CVehicleModelInfo::ReduceMaterialsInVehicle()
 {
-    RpClump *pClump = GetClump();
     RpMaterialList matList;
+    RpClump *pClump = GetClump();
 
     CMemoryMgr::LockScratchPad();
     CMemoryMgr::InitScratchPad();
@@ -1877,14 +1877,16 @@ void CVehicleModelInfo::ReduceMaterialsInVehicle()
     matList.materials = (RpMaterial **)CMemoryMgr::Malloc(20 * sizeof(RpMaterial *), 0);
     matList.numMaterials = 0;
 
-    uint32 startTime = CTimer::GetCurrentTimeInCycles();
+    uint32 time = CTimer::GetCurrentTimeInCycles();
 
     RpClumpForAllAtomics(pClump, UseReducedMaterialListCB, &matList);
     for (int32 i = 0; i < m_pStructure->m_numXtraAtomics; i++)
         UseReducedMaterialListCB(m_pStructure->m_pXtraAtomic[i], &matList);
 
-    uint32 endTime = CTimer::GetCurrentTimeInCycles();
-    uint32 cyclesPerMs = CTimer::GetCyclesPerMillisecond();
+    // timing left over from development: nothing reads it
+    time = CTimer::GetCurrentTimeInCycles() - time;
+
+    float timef = (float)time / CTimer::GetCyclesPerMillisecond();
 
     _rpMaterialListDeinitialize(&matList);
 
