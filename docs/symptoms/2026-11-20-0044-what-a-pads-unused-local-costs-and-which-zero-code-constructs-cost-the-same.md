@@ -28,7 +28,9 @@ C2's number is the "locals count" the pads tune; it's given at a symbol's first 
 before every front-end `$T` wherever they're declared (PreRender's `fAveWheelZ`, declared 400 lines after line 1053, is
 `$791`, that line's `$T` `$1302`). Inlined callees' symbols are numbered while inlining, after all of these, so they
 move later inline temporaries but never the caller's named locals. C1's serial only matters through the mod-64
-constant buckets (docs/decompiling.md#symbol-numbers). So the code-less forms that can stand in for a pad's locals,
+constant buckets (docs/decompiling.md#symbol-numbers; crB's #3525 measures that unit-level release order), which is
+a different mechanism: the function-level pads measured here move C2's numbers, seen in the commute ranks
+(PreRender); #1328's shows up only in the order of the frame's slot list, period 4, which wasn't traced further. So the code-less forms that can stand in for a pad's locals,
 one for one, are a block-scoped or dead-flag local, a local in an `if (0)` block, a `const` local and a statement
 temporary; a class local built by an inline constructor counts two; statics, typedefs, enums, labels and literals count
 nothing. Each of those is just as invented as the pad unless libGTASA's DWARF or Android's text shows it: for the
