@@ -1226,13 +1226,15 @@ void CHeli::SearchLightCone(Int32 UniqueID, CVector position, CVector targetPos,
 
                 if (distToCam > 25.0f)
                     return;
-
-                brightness *= 1.0f - distToCam * 0.04f;
-                brightness *= 0.5f;
-                CShadows::StoreShadowToBeRendered(SHAD_TYPE_ADDITIVE, gpShadowExplosionTex, &shadowPos, forward.x,
-                                                  forward.y, side.x, side.y, (Int16)(brightness * 128.0f),
-                                                  (UInt8)(brightness * 200.0f), (UInt8)(brightness * 200.0f),
-                                                  (UInt8)(brightness * 255.0f), 15.0f, true, 1.0f, NULL, false);
+                else
+                {
+                    brightness *= 1.0f - distToCam * 0.04f;
+                    brightness *= 0.5f;
+                    CShadows::StoreShadowToBeRendered(SHAD_TYPE_ADDITIVE, gpShadowExplosionTex, &shadowPos, forward.x,
+                                                      forward.y, side.x, side.y, (Int16)(brightness * 128.0f),
+                                                      (UInt8)(brightness * 200.0f), (UInt8)(brightness * 200.0f),
+                                                      (UInt8)(brightness * 255.0f), 15.0f, true, 1.0f, NULL, false);
+                }
             }
         }
     }

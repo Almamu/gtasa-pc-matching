@@ -3887,9 +3887,12 @@ CTask *CTaskComplexGotoDoorAndOpen::CreateFirstSubTask(CPed *pPed)
     }
     else if (m_bDoor)
         return NULL;
-    m_bOpenedDoor = true;
-    CTask *p = new CTaskSimpleGoToPoint(PEDMOVE_WALK, m_target2, 0.5f, false, false);
-    return p;
+    else
+    {
+        m_bOpenedDoor = true;
+        CTask *p = new CTaskSimpleGoToPoint(PEDMOVE_WALK, m_target2, 0.5f, false, false);
+        return p;
+    }
 }
 
 CTask *CTaskComplexGotoDoorAndOpen::CreateNextSubTask(CPed *pPed)
@@ -3903,11 +3906,14 @@ CTask *CTaskComplexGotoDoorAndOpen::CreateNextSubTask(CPed *pPed)
                 CPad::GetPad(0)->DisableControlsPedCode();
             return NULL;
         }
-        if (!pPed->GetPedIntelligence()->GetTaskSecondaryPartialAnim())
-            pPed->GetPedIntelligence()->AddTaskSecondaryPartialAnim(
-                new CTaskSimpleRunAnim(ANIM_STD_PED, ANIM_STD_OPENDOOR, 8.0f, false));
-        pTask = new CTaskSimpleGoToPoint(PEDMOVE_WALK, m_target2, 0.2f, false, false);
-        m_bOpenedDoor = true;
+        else
+        {
+            if (!pPed->GetPedIntelligence()->GetTaskSecondaryPartialAnim())
+                pPed->GetPedIntelligence()->AddTaskSecondaryPartialAnim(
+                    new CTaskSimpleRunAnim(ANIM_STD_PED, ANIM_STD_OPENDOOR, 8.0f, false));
+            pTask = new CTaskSimpleGoToPoint(PEDMOVE_WALK, m_target2, 0.2f, false, false);
+            m_bOpenedDoor = true;
+        }
     }
     return pTask;
 }

@@ -793,48 +793,7 @@ void CAEWeaponAudioEntity::PlayMiniGunFireSounds(CPhysical *pParentPhysical, tAu
 {
     float fFrequencyScalingFactor, fRolloffFactor, fEventVolume;
 
-    if (AudioEvent != AUDIO_EVENT_WEAPON_FIRE_MINIGUN_AMMO && AudioEvent != AUDIO_EVENT_WEAPON_FIRE)
-    {
-        if (AudioEvent == AUDIO_EVENT_WEAPON_FIRE_PLANE)
-        {
-            if (!m_bMiniGunFireActive)
-            {
-                PlayGunSounds(pParentPhysical, SND_GENRL_WEAPONS_MINIGUNHIGHS, SND_GENRL_WEAPONS_MINIGUNLOWS,
-                              SND_GENRL_WEAPONS_MINIGUN_SHOT_L, SND_GENRL_WEAPONS_MINIGUN_SHOT_R,
-                              SND_GENRL_WEAPONS_MINIGUN_TAIL, AUDIO_EVENT_WEAPON_FIRE_MINIGUN_PLANE, 0.0f, 1.0f, 1.0f);
-                m_bMiniGunFireActive = true;
-            }
-            m_nMiniGunState = AE_WEAPON_MINIGUN_STATE_FIRING;
-        }
-        else if (AudioEvent == AUDIO_EVENT_WEAPON_FIRE_MINIGUN_NO_AMMO)
-        {
-            if (!m_bMiniGunSpinActive)
-            {
-                if (!AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_WEAPONS, SND_BANK_SLOT_WEAPON_GEN))
-                {
-                    if (!AudioEngine.IsLoadingTuneActive())
-                        AEAudioHardware.LoadSoundBank(SND_BANK_GENRL_WEAPONS, SND_BANK_SLOT_WEAPON_GEN);
-                    return;
-                }
-
-                fEventVolume = m_pAudioEventVolumes[AUDIO_EVENT_WEAPON_FIRE_MINIGUN_NO_AMMO];
-                // The DWARF gives fRolloffFactor 1.0f; 0.66f * fRolloffFactor as in PlayGunSounds is a guess
-                fRolloffFactor = 1.0f;
-                fFrequencyScalingFactor = 1.0f;
-
-                ScratchSound.Initialise(SND_BANK_SLOT_WEAPON_GEN, SND_GENRL_WEAPONS_MINIGUNEMPTY, this,
-                                        pParentPhysical->GetPosition(), fEventVolume,
-                                        0.66f * fRolloffFactor, fFrequencyScalingFactor, 0.0f, 0, 0x84, 0.0f, 0);
-                ScratchSound.RegisterWithPhysicalEntity(pParentPhysical);
-                ScratchSound.SetAudioEvent(AE_WEAPON_SOUND_CAT_MINIGUN_SPIN);
-                AESoundManager.RequestNewSound(&ScratchSound);
-
-                m_bMiniGunSpinActive = true;
-            }
-            m_nMiniGunState = AE_WEAPON_MINIGUN_STATE_SPINNING;
-        }
-    }
-    else
+    if (AudioEvent == AUDIO_EVENT_WEAPON_FIRE_MINIGUN_AMMO || AudioEvent == AUDIO_EVENT_WEAPON_FIRE)
     {
         if (!m_bMiniGunFireActive)
         {
@@ -844,6 +803,44 @@ void CAEWeaponAudioEntity::PlayMiniGunFireSounds(CPhysical *pParentPhysical, tAu
             m_bMiniGunFireActive = true;
         }
         m_nMiniGunState = AE_WEAPON_MINIGUN_STATE_FIRING;
+    }
+    else if (AudioEvent == AUDIO_EVENT_WEAPON_FIRE_PLANE)
+    {
+        if (!m_bMiniGunFireActive)
+        {
+            PlayGunSounds(pParentPhysical, SND_GENRL_WEAPONS_MINIGUNHIGHS, SND_GENRL_WEAPONS_MINIGUNLOWS,
+                          SND_GENRL_WEAPONS_MINIGUN_SHOT_L, SND_GENRL_WEAPONS_MINIGUN_SHOT_R,
+                          SND_GENRL_WEAPONS_MINIGUN_TAIL, AUDIO_EVENT_WEAPON_FIRE_MINIGUN_PLANE, 0.0f, 1.0f, 1.0f);
+            m_bMiniGunFireActive = true;
+        }
+        m_nMiniGunState = AE_WEAPON_MINIGUN_STATE_FIRING;
+    }
+    else if (AudioEvent == AUDIO_EVENT_WEAPON_FIRE_MINIGUN_NO_AMMO)
+    {
+        if (!m_bMiniGunSpinActive)
+        {
+            if (!AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_WEAPONS, SND_BANK_SLOT_WEAPON_GEN))
+            {
+                if (!AudioEngine.IsLoadingTuneActive())
+                    AEAudioHardware.LoadSoundBank(SND_BANK_GENRL_WEAPONS, SND_BANK_SLOT_WEAPON_GEN);
+                return;
+            }
+
+            fEventVolume = m_pAudioEventVolumes[AUDIO_EVENT_WEAPON_FIRE_MINIGUN_NO_AMMO];
+            // The DWARF gives fRolloffFactor 1.0f; 0.66f * fRolloffFactor as in PlayGunSounds is a guess
+            fRolloffFactor = 1.0f;
+            fFrequencyScalingFactor = 1.0f;
+
+            ScratchSound.Initialise(SND_BANK_SLOT_WEAPON_GEN, SND_GENRL_WEAPONS_MINIGUNEMPTY, this,
+                                    pParentPhysical->GetPosition(), fEventVolume,
+                                    0.66f * fRolloffFactor, fFrequencyScalingFactor, 0.0f, 0, 0x84, 0.0f, 0);
+            ScratchSound.RegisterWithPhysicalEntity(pParentPhysical);
+            ScratchSound.SetAudioEvent(AE_WEAPON_SOUND_CAT_MINIGUN_SPIN);
+            AESoundManager.RequestNewSound(&ScratchSound);
+
+            m_bMiniGunSpinActive = true;
+        }
+        m_nMiniGunState = AE_WEAPON_MINIGUN_STATE_SPINNING;
     }
 
     m_nLastMiniGunFireTimeMs = CTimer::GetTimeInMilliseconds();

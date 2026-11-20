@@ -432,71 +432,69 @@ bool cBuoyancy::ProcessBuoyancyBoat(CVehicle *pVehicle, float fBouyConst, CVecto
 
         PreCalcSetup(pVehicle, fBouyConst);
 
+        tWaterLevel WaterLevelStatus;
+        CVector vecWaterLoc, vecWaterNorm;
+        float x, y;
+        int16 i, j;
+        float fCurrentVolume = 0.0f;
+        float fVolumeMult = 1.0f / ((MaxLimits.z - MinLimits.z) * 9.0f);
+
+        for (x = MinLimits.x, i = 0; i < 3; i++, x += xstep)
         {
-            tWaterLevel WaterLevelStatus;
-            CVector vecWaterLoc, vecWaterNorm;
-            float x, y;
-            int16 i, j;
-            float fCurrentVolume = 0.0f;
-            float fVolumeMult = 1.0f / ((MaxLimits.z - MinLimits.z) * 9.0f);
-
-            for (x = MinLimits.x, i = 0; i < 3; i++, x += xstep)
+            for (j = 0, y = MinLimits.y; j < 3; j++, y += ystep)
             {
-                for (j = 0, y = MinLimits.y; j < 3; j++, y += ystep)
+                vecWaterLoc.x = x;
+                vecWaterLoc.y = y;
+                vecWaterLoc.z = 0.0f;
+                vecWaterNorm.x = 0.0f;
+                vecWaterNorm.y = 0.0f;
+                vecWaterNorm.z = 1.0f;
+
+                FindWaterLevelNorm(ShipPos, &vecWaterLoc, &WaterLevelStatus, &vecWaterNorm);
+
+                vecWaterNorm = (vecWaterNorm + MellowNormal * CVector(0.0f, 0.0f, 1.0f)) / (MellowNormal + 1.0f);
+
+                switch (pVehicle->GetModelIndex())
                 {
-                    vecWaterLoc.x = x;
-                    vecWaterLoc.y = y;
-                    vecWaterLoc.z = 0.0f;
-                    vecWaterNorm.x = 0.0f;
-                    vecWaterNorm.y = 0.0f;
-                    vecWaterNorm.z = 1.0f;
+                case MODEL_MARQUIS:
+                    fVolMultiplier = fBoatVolumeDistributionSail[j][i];
+                    break;
+                case MODEL_COASTG:
+                case MODEL_DINGHY:
+                    fVolMultiplier = fBoatVolumeDistributionDinghy[j][i];
+                    break;
+                case MODEL_SQUALO:
+                case MODEL_SPEEDER:
+                case MODEL_JETMAX:
+                case MODEL_LAUNCH:
+                    fVolMultiplier = fBoatVolumeDistributionSpeed[j][i];
+                    break;
+                default:
+                    fVolMultiplier = fBoatVolumeDistribution[j][i];
+                    break;
+                }
 
-                    FindWaterLevelNorm(ShipPos, &vecWaterLoc, &WaterLevelStatus, &vecWaterNorm);
+                if (WaterLevelStatus != HIGH_N_DRY)
+                {
+                    fCurrentVolume = fVolumeMult * SimpleSumBuoyancyData(vecWaterLoc, WaterLevelStatus);
+                    fCurrentVolume = fCurrentVolume * BuoyancyConstant * CTimer::GetTimeStep();
 
-                    vecWaterNorm = (vecWaterNorm + MellowNormal * CVector(0.0f, 0.0f, 1.0f)) / (MellowNormal + 1.0f);
+                    CVector vecPointSpeed(x, y, 0.0f);
+                    vecPointSpeed = Multiply3x3(pVehicle->GetMatrix(), vecPointSpeed);
+                    vecPointSpeed = pVehicle->GetSpeed(vecPointSpeed);
 
-                    switch (pVehicle->GetModelIndex())
-                    {
-                    case MODEL_MARQUIS:
-                        fVolMultiplier = fBoatVolumeDistributionSail[j][i];
-                        break;
-                    case MODEL_COASTG:
-                    case MODEL_DINGHY:
-                        fVolMultiplier = fBoatVolumeDistributionDinghy[j][i];
-                        break;
-                    case MODEL_SQUALO:
-                    case MODEL_SPEEDER:
-                    case MODEL_JETMAX:
-                    case MODEL_LAUNCH:
-                        fVolMultiplier = fBoatVolumeDistributionSpeed[j][i];
-                        break;
-                    default:
-                        fVolMultiplier = fBoatVolumeDistribution[j][i];
-                        break;
-                    }
+                    float fNormalSpeed = DotProduct(vecPointSpeed, vecWaterNorm);
+                    fCurrentVolume *= MAX(0.0f, 1.0f - pVehicle->pHandling->fSuspensionDamping * fNormalSpeed);
 
-                    if (WaterLevelStatus != HIGH_N_DRY)
-                    {
-                        fCurrentVolume = fVolumeMult * SimpleSumBuoyancyData(vecWaterLoc, WaterLevelStatus);
-                        fCurrentVolume = fCurrentVolume * BuoyancyConstant * CTimer::GetTimeStep();
+                    pBuoyancyForce->z += fCurrentVolume;
 
-                        CVector vecPointSpeed(x, y, 0.0f);
-                        vecPointSpeed = Multiply3x3(pVehicle->GetMatrix(), vecPointSpeed);
-                        vecPointSpeed = pVehicle->GetSpeed(vecPointSpeed);
-
-                        float fNormalSpeed = DotProduct(vecPointSpeed, vecWaterNorm);
-                        fCurrentVolume *= MAX(0.0f, 1.0f - pVehicle->pHandling->fSuspensionDamping * fNormalSpeed);
-
-                        pBuoyancyForce->z += fCurrentVolume;
-
-                        if (!bCollidingWithMap)
-                            pVehicle->ApplyTurnForce(fCurrentVolume * vecWaterNorm, Multiply3x3(mat, vecWaterLoc));
-                    }
+                    if (!bCollidingWithMap)
+                        pVehicle->ApplyTurnForce(fCurrentVolume * vecWaterNorm, Multiply3x3(mat, vecWaterLoc));
                 }
             }
-
-            VolumeUnderWater = fVolumeMult * VolumeUnderWater;
         }
+
+        VolumeUnderWater = fVolumeMult * VolumeUnderWater;
 
         *pCentreOfBuoyancy = Multiply3x3(mat, CentreOfBuoyancy);
 

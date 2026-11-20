@@ -411,7 +411,8 @@ void CProjectileInfo::RemoveProjectile(CProjectileInfo *pProjInfo, CProjectile *
     {
         CExplosion::AddExplosion(NULL, pProjInfo->m_pEntProjectileOwner, EXP_TYPE_MOLOTOV, pProj->GetPosition(), 0,
                                  true, -1.0f, false);
-        AudioEngine.ReportObjectDestruction(pProj);
+        if (pProj)
+            AudioEngine.ReportObjectDestruction(pProj);
     }
     else if (pProjInfo->m_eProjectileType == WEAPONTYPE_ROCKET)
     {

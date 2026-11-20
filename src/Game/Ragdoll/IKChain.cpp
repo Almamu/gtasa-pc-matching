@@ -148,46 +148,46 @@ void IKChain_c::MoveBonesToTarget()
         RwV3dSub(&boneToEffector, &effectorPos, &bonePos);
         float len = RwV3dLength(&boneToEffector);
         if (len > 0.00001f)
-        {
             RwV3dNormalize(&boneToEffector, &boneToEffector);
+        else
+            continue;
 
-            RwV3d boneToTarget;
-            RwV3dSub(&boneToTarget, &m_targetPos, &bonePos);
-            len = RwV3dLength(&boneToTarget);
-            if (len > 0.00001f)
-            {
-                RwV3dNormalize(&boneToTarget, &boneToTarget);
+        RwV3d boneToTarget;
+        RwV3dSub(&boneToTarget, &m_targetPos, &bonePos);
+        len = RwV3dLength(&boneToTarget);
+        if (len > 0.00001f)
+            RwV3dNormalize(&boneToTarget, &boneToTarget);
+        else
+            continue;
 
-                float dot = RwV3dDotProduct(&boneToTarget, &boneToEffector);
-                if (dot < 0.997f)
-                {
-                    float angle = CMaths::ACos(dot) * (180.0f / PI) * m_speed * pCurrNode->GetSpeed();
+        float dot = RwV3dDotProduct(&boneToTarget, &boneToEffector);
+        if (dot < 0.997f)
+        {
+            float angle = CMaths::ACos(dot) * (180.0f / PI) * m_speed * pCurrNode->GetSpeed();
 
-                    RwV3d rotAxis;
-                    RwV3dCrossProduct(&rotAxis, &boneToEffector, &boneToTarget);
+            RwV3d rotAxis;
+            RwV3dCrossProduct(&rotAxis, &boneToEffector, &boneToTarget);
 
-                    RtQuat parentQuat, invParentQuat;
-                    if (pCurrNode->m_parent)
-                        RtQuatConvertFromMatrix(&parentQuat, &pCurrNode->m_parent->m_wldMat);
-                    else
-                        RtQuatConvertFromMatrix(&parentQuat, m_pPivotWldMat);
+            RtQuat parentQuat, invParentQuat;
+            if (pCurrNode->m_parent)
+                RtQuatConvertFromMatrix(&parentQuat, &pCurrNode->m_parent->m_wldMat);
+            else
+                RtQuatConvertFromMatrix(&parentQuat, m_pPivotWldMat);
 
-                    RtQuatReciprocal(&invParentQuat, &parentQuat);
+            RtQuatReciprocal(&invParentQuat, &parentQuat);
 
-                    RwV3d relativeAxis;
-                    RtQuatTransformVectors(&relativeAxis, &rotAxis, 1, &invParentQuat);
+            RwV3d relativeAxis;
+            RtQuatTransformVectors(&relativeAxis, &rotAxis, 1, &invParentQuat);
 
-                    RtQuatRotate(&pCurrNode->m_keyFrameQuat, &relativeAxis, angle, rwCOMBINEPOSTCONCAT);
+            RtQuatRotate(&pCurrNode->m_keyFrameQuat, &relativeAxis, angle, rwCOMBINEPOSTCONCAT);
 
-                    if (testClampStuff)
-                        pCurrNode->Limit(m_blend);
+            if (testClampStuff)
+                pCurrNode->Limit(m_blend);
 
-                    if (pCurrNode->m_parent)
-                        pCurrNode->CalcWldMat(&pCurrNode->m_parent->m_wldMat);
-                    else
-                        pCurrNode->CalcWldMat(m_pPivotWldMat);
-                }
-            }
+            if (pCurrNode->m_parent)
+                pCurrNode->CalcWldMat(&pCurrNode->m_parent->m_wldMat);
+            else
+                pCurrNode->CalcWldMat(m_pPivotWldMat);
         }
     }
 }
@@ -585,20 +585,19 @@ void IKChainManager_c::GetLookAtOffset(CPed *pPed, CVector *pOffset)
 
     if (!pIKManagerTask)
     {
-        pOffset->x = 0.0f;
-        pOffset->y = 0.0f;
-        pOffset->z = 0.0f;
-        return;
-    }
-
-    CTaskSimpleIKLookAt *pTaskIKLookAt = (CTaskSimpleIKLookAt *)pIKManagerTask->GetTaskAtSlot(IK_SLOT_LOOK_AT);
-    if (pTaskIKLookAt)
-    {
-        *pOffset = pTaskIKLookAt->GetLookAtOffset();
+        pOffset->x = pOffset->y = pOffset->z = 0.0f;
     }
     else
     {
-        pOffset->x = pOffset->y = pOffset->z = 0.0f;
+        CTaskSimpleIKLookAt *pTaskIKLookAt = (CTaskSimpleIKLookAt *)pIKManagerTask->GetTaskAtSlot(IK_SLOT_LOOK_AT);
+        if (pTaskIKLookAt)
+        {
+            *pOffset = pTaskIKLookAt->GetLookAtOffset();
+        }
+        else
+        {
+            pOffset->x = pOffset->y = pOffset->z = 0.0f;
+        }
     }
 }
 

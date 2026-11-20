@@ -2763,8 +2763,11 @@ CTask *CTaskComplexUseScriptedBrain::CreateFirstSubTask(CPed *pPed)
         m_pTaskBeingPerformed = NULL;
         return new CTaskSimplePause(2000);
     }
-    m_pTaskBeingPerformed = pTask;
-    return pTask->Clone();
+    else
+    {
+        m_pTaskBeingPerformed = pTask;
+        return pTask->Clone();
+    }
 }
 
 CTask *CTaskComplexUseScriptedBrain::ControlSubTask(CPed *pPed)

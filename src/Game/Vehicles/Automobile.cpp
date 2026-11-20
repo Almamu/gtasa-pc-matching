@@ -1872,52 +1872,54 @@ bool CAutomobile::SetTowLink(CVehicle *pTractor, bool bWarpPosition)
     if (pTractor == NULL || m_pTowingVehicle)
         return false;
 
-    if (GetStatus() != STATUS_PHYSICS && GetStatus() != STATUS_TRAILER && GetStatus() != STATUS_ABANDONED &&
-        GetStatus() != STATUS_SIMPLE)
-        return false;
-
-    if (GetStatus() == STATUS_SIMPLE)
-        CCarCtrl::SwitchVehicleToRealPhysics(this);
-
-    SetStatus(STATUS_TRAILER);
-    m_pTowingVehicle = pTractor;
-    REGISTER_REFERENCE(pTractor, (CEntity **)&m_pTowingVehicle);
-
-    pTractor->m_pVehicleBeingTowed = this;
-    RegisterReference((CEntity **)&pTractor->m_pVehicleBeingTowed);
-
-    RemoveFromMovingList();
-    m_pTowingVehicle->RemoveFromMovingList();
-
-    AddToMovingList();
-    m_pTowingVehicle->AddToMovingList();
-
-    if (bWarpPosition)
+    if (GetStatus() == STATUS_PHYSICS || GetStatus() == STATUS_TRAILER || GetStatus() == STATUS_ABANDONED ||
+        GetStatus() == STATUS_SIMPLE)
     {
-        CVector vecTowBarPos(0.0f, 0.0f, 0.0f), vecTowHitchPos(0.0f, 0.0f, 0.0f);
+        if (GetStatus() == STATUS_SIMPLE)
+            CCarCtrl::SwitchVehicleToRealPhysics(this);
 
-        if (pTractor->GetModelIndex() == MODEL_TOWTRUCK || pTractor->GetModelIndex() == MODEL_TRACTOR)
-            ((CAutomobile *)m_pTowingVehicle)->m_nSuspensionHydraulics = TOWTRUCK_HOIST_UP_LIMIT;
+        SetStatus(STATUS_TRAILER);
+        m_pTowingVehicle = pTractor;
+        REGISTER_REFERENCE(pTractor, (CEntity **)&m_pTowingVehicle);
 
-        SetHeading(pTractor->GetHeading());
+        pTractor->m_pVehicleBeingTowed = this;
+        RegisterReference((CEntity **)&pTractor->m_pVehicleBeingTowed);
 
-        if (!GetTowHitchPos(vecTowHitchPos, true, this))
-            return false;
+        RemoveFromMovingList();
+        m_pTowingVehicle->RemoveFromMovingList();
 
-        if (!pTractor->GetTowBarPos(vecTowBarPos, true, this))
-            return false;
+        AddToMovingList();
+        m_pTowingVehicle->AddToMovingList();
 
-        vecTowHitchPos -= GetPosition();
-        SetPosition(vecTowBarPos - vecTowHitchPos);
+        if (bWarpPosition)
+        {
+            CVector vecTowBarPos(0.0f, 0.0f, 0.0f), vecTowHitchPos(0.0f, 0.0f, 0.0f);
 
-        PlaceOnRoadProperly();
+            if (pTractor->GetModelIndex() == MODEL_TOWTRUCK || pTractor->GetModelIndex() == MODEL_TRACTOR)
+                ((CAutomobile *)m_pTowingVehicle)->m_nSuspensionHydraulics = TOWTRUCK_HOIST_UP_LIMIT;
+
+            SetHeading(pTractor->GetHeading());
+
+            if (!GetTowHitchPos(vecTowHitchPos, true, this))
+                return false;
+
+            if (!pTractor->GetTowBarPos(vecTowBarPos, true, this))
+                return false;
+
+            vecTowHitchPos -= GetPosition();
+            SetPosition(vecTowBarPos - vecTowHitchPos);
+
+            PlaceOnRoadProperly();
+        }
+        else
+        {
+            UpdateTrailerLink(true, false);
+        }
+
+        return true;
     }
-    else
-    {
-        UpdateTrailerLink(true, false);
-    }
 
-    return true;
+    return false;
 }
 
 bool CAutomobile::BreakTowLink()
@@ -2153,7 +2155,8 @@ static const float FORKLIFT_COLLISION_MOVERATE = -10.0f;
 static const float FORKLIFT_COLLISION_RETURNRATE = -20.0f;
 
 /* PC's, written from the asm (6a1460): Android caches the pad's up and down in fCarGunUpDown, and PC asks the pad each
-   time; PC's 524 and 544 code comes last, and its moves are int16s */
+   time, and its moves are int16s. The 524 and 544 code comes first and returns, as libGTASA's rows show (1255-1264,
+   then the rest one level out) */
 bool CAutomobile::UpdateMovingCollision(float fScriptControl)
 {
     CPad *pPad = NULL;
@@ -2183,191 +2186,191 @@ bool CAutomobile::UpdateMovingCollision(float fScriptControl)
         pPad = ((CPlayerPed *)pDriver)->GetPadFromPlayer();
     }
 
-    if (GetModelIndex() != MODEL_CEMENT && GetModelIndex() != MODEL_FIRELA)
+    if (GetModelIndex() == MODEL_CEMENT || GetModelIndex() == MODEL_FIRELA)
     {
-        CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex());
-        CColModel &colModelDefault = pModelInfo->GetColModel();
-        CCollisionData *pColDataDefault = colModelDefault.GetCollisionData();
-
-        if (!GetSpecialColModel())
-            return false;
-
-        CColModel &colModel = m_aSpecialColModel[m_nSpecialColModel];
-        CCollisionData *pColData = colModel.GetCollisionData();
-
-        int32 i;
-        bool bMovedStuff = false;
-
-        if (fScriptControl >= 0.0f || (pPad && CMaths::Abs(pPad->GetCarGunUpDown()) > 10.0f))
+        m_nOldSuspensionHydraulics = m_nSuspensionHydraulics;
+        if (fScriptControl >= 0.0f)
         {
-            m_nOldSuspensionHydraulics = m_nSuspensionHydraulics;
-            if (fScriptControl >= 0.0f)
+            m_nSuspensionHydraulics = DEFAULT_COLLISION_EXTENDLIMIT * fScriptControl;
+        }
+        else if (pPad)
+        {
+            if (pPad->GetCarGunUpDown() < -10.0f)
             {
-                m_nSuspensionHydraulics = DEFAULT_COLLISION_EXTENDLIMIT * fScriptControl;
+                m_nSuspensionHydraulics = CMaths::Min(
+                    (float)DEFAULT_COLLISION_EXTENDLIMIT,
+                    (float)(m_nSuspensionHydraulics - (int16)(CTimer::GetTimeStep() * (2 * pPad->GetCarGunUpDown()) *
+                                                              DEFAULT_COLLISION_MOVERATE / 128.0f)));
             }
-            else
+            else if (m_nSuspensionHydraulics > 0)
             {
-                float fMoveRate = DEFAULT_COLLISION_MOVERATE;
-                float fHydraulics;  // unused: the DWARF has it with no location
-                // PC's rates are negative, and it tests the other way round
-                if (GetModelIndex() == MODEL_FORKLIFT)
-                    fMoveRate = pPad->GetCarGunUpDown() < 0.0f ? FORKLIFT_COLLISION_MOVERATE : FORKLIFT_COLLISION_RETURNRATE;
+                m_nSuspensionHydraulics = CMaths::Max(
+                    0.0f, (float)(m_nSuspensionHydraulics - (int16)(CTimer::GetTimeStep() * (pPad->GetCarGunUpDown() + 100) *
+                                                                     DEFAULT_COLLISION_MOVERATE / 128.0f)));
+            }
+        }
+        return false;
+    }
 
-                m_nSuspensionHydraulics =
-                    MAX(0, m_nSuspensionHydraulics + (int16)(CTimer::GetTimeStep() * pPad->GetCarGunUpDown() * fMoveRate / 128.0f));
-                if (m_nSuspensionHydraulics > DEFAULT_COLLISION_EXTENDLIMIT)
-                    m_nSuspensionHydraulics = DEFAULT_COLLISION_EXTENDLIMIT;
-            }
+    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex());
+    CColModel &colModelDefault = pModelInfo->GetColModel();
+    CCollisionData *pColDataDefault = colModelDefault.GetCollisionData();
 
-            CMatrix matRot;
+    if (!GetSpecialColModel())
+        return false;
 
-            if (GetModelIndex() == MODEL_DOZER && m_aCarNodes[CAR_MISC_A])
-            {
-                matRot.SetRotateX(DOZER_COL_ANGLEMULT * m_nSuspensionHydraulics);
-                vecPivot = m_aCarNodes[CAR_MISC_A]->modelling.pos;
-            }
-            else if (GetModelIndex() == MODEL_DUMPER && GetVehicleType() == VEHICLE_TYPE_MONSTERTRUCK && m_aCarNodes[CAR_MISC_C])
-            {
-                matRot.SetRotateX(CMonsterTruck::DUMPER_COL_ANGLEMULT * m_nSuspensionHydraulics);
-                vecPivot = m_aCarNodes[CAR_MISC_C]->modelling.pos;
-            }
-            else if (GetModelIndex() == MODEL_ANDROM && m_aCarNodes[CAR_MISC_E])
-            {
-                matRot.SetRotateX(CPlane::ANDROM_COL_ANGLE_MULT * m_nSuspensionHydraulics);
-                vecPivot = m_aCarNodes[CAR_MISC_E]->modelling.pos;
-            }
-            else if (GetModelIndex() == MODEL_PACKER && m_aCarNodes[CAR_MISC_A])
-            {
-                matRot.SetRotateX(PACKER_COL_ANGLEMULT * m_nSuspensionHydraulics);
-                vecPivot = m_aCarNodes[CAR_MISC_A]->modelling.pos;
-            }
-            else if (GetModelIndex() == MODEL_FORKLIFT && m_aCarNodes[CAR_MISC_A])
-            {
-                matRot.SetTranslate(0.0f, 0.0f, FORKLIFT_MOVE_MULT * m_nSuspensionHydraulics);
-                vecPivot = CVector(0.0f, 0.0f, 0.0f);
-            }
+    CColModel &colModel = m_aSpecialColModel[m_nSpecialColModel];
+    CCollisionData *pColData = colModel.GetCollisionData();
 
-            float fMaxMovedColZ = -1000.0f;
-            float fMinMovedColZ = 1000.0f;
+    int32 i;
+    bool bMovedStuff = false;
 
-            for (i = 0; i < pColData->m_nNoOfTriangles; i++)
-            {
-                if (pColData->m_pTriangleArray[i].m_nSurfaceType == SURFACE_TYPE_CAR_MOVINGCOMPONENT)
-                {
-                    DecompressTranslationVector(
-                        vecTempVertex,
-                        pColDataDefault->m_pTriCompressedVectorArray[pColDataDefault->m_pTriangleArray[i].m_nIndex1]);
-                    vecTempVertex = matRot * (vecTempVertex - vecPivot) + vecPivot;
-                    CompressTranslationVector(
-                        pColData->m_pTriCompressedVectorArray[pColData->m_pTriangleArray[i].m_nIndex1], vecTempVertex);
-                    if (vecTempVertex.z > fMaxMovedColZ)
-                    {
-                        fMaxMovedColZ = vecTempVertex.z;
-                    }
-                    else if (vecTempVertex.z < fMinMovedColZ)
-                    {
-                        fMinMovedColZ = vecTempVertex.z;
-                    }
-
-                    DecompressTranslationVector(
-                        vecTempVertex,
-                        pColDataDefault->m_pTriCompressedVectorArray[pColDataDefault->m_pTriangleArray[i].m_nIndex2]);
-                    vecTempVertex = matRot * (vecTempVertex - vecPivot) + vecPivot;
-                    CompressTranslationVector(
-                        pColData->m_pTriCompressedVectorArray[pColData->m_pTriangleArray[i].m_nIndex2], vecTempVertex);
-                    if (vecTempVertex.z > fMaxMovedColZ)
-                    {
-                        fMaxMovedColZ = vecTempVertex.z;
-                    }
-                    else if (vecTempVertex.z < fMinMovedColZ)
-                    {
-                        fMinMovedColZ = vecTempVertex.z;
-                    }
-
-                    DecompressTranslationVector(
-                        vecTempVertex,
-                        pColDataDefault->m_pTriCompressedVectorArray[pColDataDefault->m_pTriangleArray[i].m_nIndex3]);
-                    vecTempVertex = matRot * (vecTempVertex - vecPivot) + vecPivot;
-                    CompressTranslationVector(
-                        pColData->m_pTriCompressedVectorArray[pColData->m_pTriangleArray[i].m_nIndex3], vecTempVertex);
-                    if (vecTempVertex.z > fMaxMovedColZ)
-                    {
-                        fMaxMovedColZ = vecTempVertex.z;
-                    }
-                    else if (vecTempVertex.z < fMinMovedColZ)
-                    {
-                        fMinMovedColZ = vecTempVertex.z;
-                    }
-                }
-            }
-
-            if (pColData->m_pTrianglePlaneArray)
-            {
-                for (i = 0; i < pColData->m_nNoOfTriangles; i++)
-                {
-                    pColData->m_pTrianglePlaneArray[i].Set(pColData->m_pTriCompressedVectorArray,
-                                                           pColData->m_pTriangleArray[i]);
-                }
-            }
-
-            for (i = 0; i < pColData->m_nNoOfSpheres; i++)
-            {
-                if (pColData->m_pSphereArray[i].m_data.m_nSurfaceType == SURFACE_TYPE_CAR_MOVINGCOMPONENT)
-                {
-                    pColData->m_pSphereArray[i].m_vecCentre =
-                        matRot * (pColDataDefault->m_pSphereArray[i].m_vecCentre - vecPivot) + vecPivot;
-                    if (pColData->m_pSphereArray[i].m_vecCentre.z + pColData->m_pSphereArray[i].m_fRadius > fMaxMovedColZ)
-                    {
-                        fMaxMovedColZ = pColData->m_pSphereArray[i].m_vecCentre.z + pColData->m_pSphereArray[i].m_fRadius;
-                    }
-                    else if (pColData->m_pSphereArray[i].m_vecCentre.z - pColData->m_pSphereArray[i].m_fRadius <
-                             fMinMovedColZ)
-                    {
-                        fMinMovedColZ = pColData->m_pSphereArray[i].m_vecCentre.z - pColData->m_pSphereArray[i].m_fRadius;
-                    }
-                }
-            }
-
-            if (fMaxMovedColZ > colModelDefault.GetBoundBoxMax().z)
-            {
-                colModel.SetBoundBoxMax(CVector(colModel.GetBoundBoxMax().x, colModel.GetBoundBoxMax().y, fMaxMovedColZ));
-            }
-            if (fMinMovedColZ < colModelDefault.GetBoundBoxMin().z)
-            {
-                colModel.SetBoundBoxMin(CVector(colModel.GetBoundBoxMin().x, colModel.GetBoundBoxMin().y, fMinMovedColZ));
-            }
-            bMovedStuff = true;
+    if (fScriptControl >= 0.0f || (pPad && CMaths::Abs(pPad->GetCarGunUpDown()) > 10.0f))
+    {
+        m_nOldSuspensionHydraulics = m_nSuspensionHydraulics;
+        if (fScriptControl >= 0.0f)
+        {
+            m_nSuspensionHydraulics = DEFAULT_COLLISION_EXTENDLIMIT * fScriptControl;
         }
         else
         {
-            m_nOldSuspensionHydraulics = m_nSuspensionHydraulics;
+            float fMoveRate = DEFAULT_COLLISION_MOVERATE;
+            float fHydraulics;  // unused: the DWARF has it with no location
+            // PC's rates are negative, and it tests the other way round
+            if (GetModelIndex() == MODEL_FORKLIFT)
+                fMoveRate = pPad->GetCarGunUpDown() < 0.0f ? FORKLIFT_COLLISION_MOVERATE : FORKLIFT_COLLISION_RETURNRATE;
+
+            m_nSuspensionHydraulics =
+                MAX(0, m_nSuspensionHydraulics + (int16)(CTimer::GetTimeStep() * pPad->GetCarGunUpDown() * fMoveRate / 128.0f));
+            if (m_nSuspensionHydraulics > DEFAULT_COLLISION_EXTENDLIMIT)
+                m_nSuspensionHydraulics = DEFAULT_COLLISION_EXTENDLIMIT;
         }
 
-        return bMovedStuff;
+        CMatrix matRot;
+
+        if (GetModelIndex() == MODEL_DOZER && m_aCarNodes[CAR_MISC_A])
+        {
+            matRot.SetRotateX(DOZER_COL_ANGLEMULT * m_nSuspensionHydraulics);
+            vecPivot = m_aCarNodes[CAR_MISC_A]->modelling.pos;
+        }
+        else if (GetModelIndex() == MODEL_DUMPER && GetVehicleType() == VEHICLE_TYPE_MONSTERTRUCK && m_aCarNodes[CAR_MISC_C])
+        {
+            matRot.SetRotateX(CMonsterTruck::DUMPER_COL_ANGLEMULT * m_nSuspensionHydraulics);
+            vecPivot = m_aCarNodes[CAR_MISC_C]->modelling.pos;
+        }
+        else if (GetModelIndex() == MODEL_ANDROM && m_aCarNodes[CAR_MISC_E])
+        {
+            matRot.SetRotateX(CPlane::ANDROM_COL_ANGLE_MULT * m_nSuspensionHydraulics);
+            vecPivot = m_aCarNodes[CAR_MISC_E]->modelling.pos;
+        }
+        else if (GetModelIndex() == MODEL_PACKER && m_aCarNodes[CAR_MISC_A])
+        {
+            matRot.SetRotateX(PACKER_COL_ANGLEMULT * m_nSuspensionHydraulics);
+            vecPivot = m_aCarNodes[CAR_MISC_A]->modelling.pos;
+        }
+        else if (GetModelIndex() == MODEL_FORKLIFT && m_aCarNodes[CAR_MISC_A])
+        {
+            matRot.SetTranslate(0.0f, 0.0f, FORKLIFT_MOVE_MULT * m_nSuspensionHydraulics);
+            vecPivot = CVector(0.0f, 0.0f, 0.0f);
+        }
+
+        float fMaxMovedColZ = -1000.0f;
+        float fMinMovedColZ = 1000.0f;
+
+        for (i = 0; i < pColData->m_nNoOfTriangles; i++)
+        {
+            if (pColData->m_pTriangleArray[i].m_nSurfaceType == SURFACE_TYPE_CAR_MOVINGCOMPONENT)
+            {
+                DecompressTranslationVector(
+                    vecTempVertex,
+                    pColDataDefault->m_pTriCompressedVectorArray[pColDataDefault->m_pTriangleArray[i].m_nIndex1]);
+                vecTempVertex = matRot * (vecTempVertex - vecPivot) + vecPivot;
+                CompressTranslationVector(
+                    pColData->m_pTriCompressedVectorArray[pColData->m_pTriangleArray[i].m_nIndex1], vecTempVertex);
+                if (vecTempVertex.z > fMaxMovedColZ)
+                {
+                    fMaxMovedColZ = vecTempVertex.z;
+                }
+                else if (vecTempVertex.z < fMinMovedColZ)
+                {
+                    fMinMovedColZ = vecTempVertex.z;
+                }
+
+                DecompressTranslationVector(
+                    vecTempVertex,
+                    pColDataDefault->m_pTriCompressedVectorArray[pColDataDefault->m_pTriangleArray[i].m_nIndex2]);
+                vecTempVertex = matRot * (vecTempVertex - vecPivot) + vecPivot;
+                CompressTranslationVector(
+                    pColData->m_pTriCompressedVectorArray[pColData->m_pTriangleArray[i].m_nIndex2], vecTempVertex);
+                if (vecTempVertex.z > fMaxMovedColZ)
+                {
+                    fMaxMovedColZ = vecTempVertex.z;
+                }
+                else if (vecTempVertex.z < fMinMovedColZ)
+                {
+                    fMinMovedColZ = vecTempVertex.z;
+                }
+
+                DecompressTranslationVector(
+                    vecTempVertex,
+                    pColDataDefault->m_pTriCompressedVectorArray[pColDataDefault->m_pTriangleArray[i].m_nIndex3]);
+                vecTempVertex = matRot * (vecTempVertex - vecPivot) + vecPivot;
+                CompressTranslationVector(
+                    pColData->m_pTriCompressedVectorArray[pColData->m_pTriangleArray[i].m_nIndex3], vecTempVertex);
+                if (vecTempVertex.z > fMaxMovedColZ)
+                {
+                    fMaxMovedColZ = vecTempVertex.z;
+                }
+                else if (vecTempVertex.z < fMinMovedColZ)
+                {
+                    fMinMovedColZ = vecTempVertex.z;
+                }
+            }
+        }
+
+        if (pColData->m_pTrianglePlaneArray)
+        {
+            for (i = 0; i < pColData->m_nNoOfTriangles; i++)
+            {
+                pColData->m_pTrianglePlaneArray[i].Set(pColData->m_pTriCompressedVectorArray,
+                                                       pColData->m_pTriangleArray[i]);
+            }
+        }
+
+        for (i = 0; i < pColData->m_nNoOfSpheres; i++)
+        {
+            if (pColData->m_pSphereArray[i].m_data.m_nSurfaceType == SURFACE_TYPE_CAR_MOVINGCOMPONENT)
+            {
+                pColData->m_pSphereArray[i].m_vecCentre =
+                    matRot * (pColDataDefault->m_pSphereArray[i].m_vecCentre - vecPivot) + vecPivot;
+                if (pColData->m_pSphereArray[i].m_vecCentre.z + pColData->m_pSphereArray[i].m_fRadius > fMaxMovedColZ)
+                {
+                    fMaxMovedColZ = pColData->m_pSphereArray[i].m_vecCentre.z + pColData->m_pSphereArray[i].m_fRadius;
+                }
+                else if (pColData->m_pSphereArray[i].m_vecCentre.z - pColData->m_pSphereArray[i].m_fRadius <
+                         fMinMovedColZ)
+                {
+                    fMinMovedColZ = pColData->m_pSphereArray[i].m_vecCentre.z - pColData->m_pSphereArray[i].m_fRadius;
+                }
+            }
+        }
+
+        if (fMaxMovedColZ > colModelDefault.GetBoundBoxMax().z)
+        {
+            colModel.SetBoundBoxMax(CVector(colModel.GetBoundBoxMax().x, colModel.GetBoundBoxMax().y, fMaxMovedColZ));
+        }
+        if (fMinMovedColZ < colModelDefault.GetBoundBoxMin().z)
+        {
+            colModel.SetBoundBoxMin(CVector(colModel.GetBoundBoxMin().x, colModel.GetBoundBoxMin().y, fMinMovedColZ));
+        }
+        bMovedStuff = true;
+    }
+    else
+    {
+        m_nOldSuspensionHydraulics = m_nSuspensionHydraulics;
     }
 
-    m_nOldSuspensionHydraulics = m_nSuspensionHydraulics;
-    if (fScriptControl >= 0.0f)
-    {
-        m_nSuspensionHydraulics = DEFAULT_COLLISION_EXTENDLIMIT * fScriptControl;
-    }
-    else if (pPad)
-    {
-        if (pPad->GetCarGunUpDown() < -10.0f)
-        {
-            m_nSuspensionHydraulics = CMaths::Min(
-                (float)DEFAULT_COLLISION_EXTENDLIMIT,
-                (float)(m_nSuspensionHydraulics - (int16)(CTimer::GetTimeStep() * (2 * pPad->GetCarGunUpDown()) *
-                                                          DEFAULT_COLLISION_MOVERATE / 128.0f)));
-        }
-        else if (m_nSuspensionHydraulics > 0)
-        {
-            m_nSuspensionHydraulics = CMaths::Max(
-                0.0f, (float)(m_nSuspensionHydraulics - (int16)(CTimer::GetTimeStep() * (pPad->GetCarGunUpDown() + 100) *
-                                                                 DEFAULT_COLLISION_MOVERATE / 128.0f)));
-        }
-    }
-    return false;
+    return bMovedStuff;
 }
 
 CVector CAutomobile::AddMovingCollisionSpeed(CVector &vecOffset)

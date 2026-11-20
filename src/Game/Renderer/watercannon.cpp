@@ -468,38 +468,41 @@ void CAutomobile::FireTruckControl(CFire *pFire)
         if (CPad::GetPad(0)->GetCarGunFired())
             bFireWaterCannon = true;
     }
-    else if (GetStatus() == STATUS_PHYSICS && pFire)
+    else
     {
+        if (GetStatus() == STATUS_PHYSICS && pFire)
+        {
 
-        float fHeadingToFire =
-            CMaths::ATan2(-(pFire->m_vLocation.x - GetPosition().x), pFire->m_vLocation.y - GetPosition().y);
-        float fHeadingOfTruck = GetHeading();
+            float fHeadingToFire =
+                CMaths::ATan2(-(pFire->m_vLocation.x - GetPosition().x), pFire->m_vLocation.y - GetPosition().y);
+            float fHeadingOfTruck = GetHeading();
 
-        if (fHeadingToFire > fHeadingOfTruck + PI)
-            fHeadingToFire -= TWOPI;
-        else if (fHeadingToFire < fHeadingOfTruck - PI)
-            fHeadingToFire += TWOPI;
+            if (fHeadingToFire > fHeadingOfTruck + PI)
+                fHeadingToFire -= TWOPI;
+            else if (fHeadingToFire < fHeadingOfTruck - PI)
+                fHeadingToFire += TWOPI;
 
-        float fDesiredOrientation = fHeadingToFire - fHeadingOfTruck;
+            float fDesiredOrientation = fHeadingToFire - fHeadingOfTruck;
 
-        if (fDesiredOrientation > GunOrientation + PI)
-            fDesiredOrientation -= TWOPI;
-        else if (fDesiredOrientation < GunOrientation - PI)
-            fDesiredOrientation += TWOPI;
+            if (fDesiredOrientation > GunOrientation + PI)
+                fDesiredOrientation -= TWOPI;
+            else if (fDesiredOrientation < GunOrientation - PI)
+                fDesiredOrientation += TWOPI;
 
-        float fDiff = fDesiredOrientation - GunOrientation;
-        float fMaxChange = CTimer::GetTimeStep() * 0.01f;
+            float fDiff = fDesiredOrientation - GunOrientation;
+            float fMaxChange = CTimer::GetTimeStep() * 0.01f;
 
-        if (CMaths::Abs(fDiff) < fMaxChange)
-            GunOrientation = fDesiredOrientation;
-        else if (fDiff > 0.0f)
-            GunOrientation += fMaxChange;
-        else
-            GunOrientation -= fMaxChange;
+            if (CMaths::Abs(fDiff) < fMaxChange)
+                GunOrientation = fDesiredOrientation;
+            else if (fDiff > 0.0f)
+                GunOrientation += fMaxChange;
+            else
+                GunOrientation -= fMaxChange;
 
-        GunElevation = CMaths::Sin((CTimer::GetTimeInMilliseconds() & 4095) * 6.28f / 4096.0f) * 0.15f + 0.0f;
+            GunElevation = CMaths::Sin((CTimer::GetTimeInMilliseconds() & 4095) * 6.28f / 4096.0f) * 0.15f + 0.0f;
 
-        bFireWaterCannon = true;
+            bFireWaterCannon = true;
+        }
     }
 
     if (bFireWaterCannon)

@@ -326,10 +326,13 @@ void FxManager_c::ReturnParticle(FxEmitterPrt_c *prtPtr)
 
 Particle_c *FxManager_c::GetParticle(int8 primType)
 {
-    if (primType != FX_PRIM_EMITTER)
-        return NULL;
+    switch (primType)
+    {
+    case FX_PRIM_EMITTER:
+        return (Particle_c *)m_emitterParticleList.RemoveHead();
+    }
 
-    return (Particle_c *)m_emitterParticleList.RemoveHead();
+    return NULL;
 }
 
 void FxManager_c::SetWindData(RwV3d *dir, float *strength)

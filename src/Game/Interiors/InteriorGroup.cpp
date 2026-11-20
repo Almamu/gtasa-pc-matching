@@ -756,19 +756,19 @@ void InteriorGroup_c::SetupHousePeds()
             if (CPopulation::ChooseGangOccupation(gangPedType - PEDTYPE_GANG1) > -1)
                 useGangGuys = true;
         }
+    }
 
-        if (useGangGuys)
-        {
-            if (CGeneral::GetRandomNumberInRange(0, 100) > 15)
-                useGangGuys = false;
-            // an if/else, not Android's `numPedsToCreate = 4 - CGeneral::GetRandomTrueFalse();` (which, like `? 3 : 4`,
-            // tests the inline's bool again): libGTASA inlines GetRandomTrueFalse at 1132 and has the `4 -` select
-            // three lines on, at 1135:4, a statement one depth in from the random-range test's 1126:7 (fm5)
-            else if (CGeneral::GetRandomTrueFalse())
-                numPedsToCreate = 3;
-            else
-                numPedsToCreate = 4;
-        }
+    if (useGangGuys)
+    {
+        if (CGeneral::GetRandomNumberInRange(0, 100) > 15)
+            useGangGuys = false;
+        // an if/else, not Android's `numPedsToCreate = 4 - CGeneral::GetRandomTrueFalse();` (which, like `? 3 : 4`,
+        // tests the inline's bool again): libGTASA inlines GetRandomTrueFalse at 1132 and has the `4 -` select
+        // three lines on, at 1135:4, a statement one depth in from the random-range test's 1126:7 (fm5)
+        else if (CGeneral::GetRandomTrueFalse())
+            numPedsToCreate = 3;
+        else
+            numPedsToCreate = 4;
     }
 
     for (int i = 0; i < numPedsToCreate; i++)
