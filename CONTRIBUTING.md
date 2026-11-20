@@ -38,7 +38,10 @@ has how it's done, [docs/workflow.md](docs/workflow.md) how the work is organise
   - a placeholder stub with some evidence, named under the naming rule (ST);
   - a one-column macro whose body is shaped for the bytes (ruling 9 covers the body too, M9);
   - the plain parts of RW D3D9 code read off the SDK object;
-  - brackets in PC-only code, where no column can exist.
+  - brackets in PC-only code, where no column can exist;
+  - a form where PC's own code excludes mobile's (RV), mobile edited the function there (ME), or libGTASA's RW build
+    isn't PC's SDK object (RW);
+  - a bracket libGTASA's columns can't see (UB), and a local Android declares and never uses, used as PC's (VL).
 
   PC-only code where the tagged form is plain and every other plain form measured differs (P1, #3513), and a statement
   the asm executes exactly (S1, #3514), are the same. Pads, dead blocks kept only for C1/C2 numbering, volatiles, invented helpers and forms the

@@ -585,7 +585,9 @@ void CAEWeaponAudioEntity::PlayGunSounds(CPhysical *pParentPhysical, Int16 DryFi
         fDistance = vRelativePosition.Magnitude();
         fNormalisedDistance = fDistance / (1.25f * fRolloffFactor);
 
-        // FAKEMATCH (#3489): fInverseRolloff, fNearDistance, fNearVolume and fFarDistance aren't in libGTASA's DWARF;
+        // Accepted as the original's: RV, PC's own code excludes mobile's form
+        // (maintainer, 2026-11-20, #3296; was FAKEMATCH #3489).
+        // fInverseRolloff, fNearDistance, fNearVolume and fFarDistance aren't in libGTASA's DWARF;
         // Android divides by fRolloffFactor in place (979 bytes differ with cl)
         float fInverseRolloff = 1.0f / fRolloffFactor;
         float fNearDistance = 5.0f * fInverseRolloff;

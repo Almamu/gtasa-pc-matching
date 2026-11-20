@@ -495,7 +495,9 @@ void CWeather::Update()
 
     AddRain();
 
-    // FAKEMATCH (#3489): libGTASA's DWARF local here is bPlayerInAir (856), which holds the NEGATION of this one (1
+    // Accepted as the original's: RV, PC's own code excludes mobile's form
+    // (maintainer, 2026-11-20, #3296; was FAKEMATCH #3489).
+    // libGTASA's DWARF local here is bPlayerInAir (856), which holds the NEGATION of this one (1
     // with no task or a task other than CLIMB, tested as `!bPlayerInAir`). PC's code sets this from 0 to 1 only for
     // CLIMB (xor bl, bl / mov bl, 1), and cl gives other bytes for the two forms with libGTASA's sense tried so far
     // (`= true; if (task && == CLIMB) = false;`, and Android's `== NULL || != CLIMB` initialiser, with `!bPlayerInAir`

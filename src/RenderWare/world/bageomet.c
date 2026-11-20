@@ -1072,7 +1072,9 @@ const RpGeometry *RpGeometryStreamWrite(const RpGeometry *geometry, RwStream *st
 /* bamateri.c's */
 void _rpMaterialSetDefaultSurfaceProperties(const RwSurfaceProperties *surfaceProps);
 
-/* FAKEMATCH (#3467): stream is copied to a local, which libGTASA's DWARF doesn't have (it lists the parameter stream
+/* Accepted as the original's: RW, libGTASA's RenderWare build isn't PC's SDK objects
+   (maintainer, 2026-11-20, #3296; was FAKEMATCH #3467).
+   Stream is copied to a local, which libGTASA's DWARF doesn't have (it lists the parameter stream
    and no copy): the original keeps version in stream's argument slot, and without the copy the function is 0x554 bytes against 0x540. Each
    failure's RpGeometryDestroy is expanded, and GeometryAnnihilate inside it at the first nine and called at the last
    three (the _rpMaterialListStreamRead, plugin and RpGeometryUnlock failures): VC6 looks at each copy's own calls with
