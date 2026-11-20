@@ -25,4 +25,5 @@ if (PlayTime > 0)
 
 aud5 (#3575) found the same shape in `CPedIntelligence::IsInACarOrEnteringOne`: each `FindTaskActiveByType` call
 shares a test row at column 6, a depth-1 `if (` condition. That fits `if (pTask = FindTaskActiveByType(X)) return
-...;` three times and then `return NULL;`, but it is unmeasured: a lead on #3403.
+...;` three times and then `return NULL;`. afx (#3582) landed it with the same bytes (the `!= NULL` and bare spellings
+both fit the rows).

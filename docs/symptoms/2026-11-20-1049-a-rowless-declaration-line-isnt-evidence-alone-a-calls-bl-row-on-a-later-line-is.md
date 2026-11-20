@@ -23,7 +23,7 @@ When the initialiser is a call that isn't inlined, the `bl` is the evidence, bec
 libGTASA's `bl` to the initialiser's callee is on a later line, at the right-hand column of `name = `, with nothing in
 between, the assignment was on that line. dcl2 split 26 locals in 26 functions that way and got the same bytes (CHud::Initialise
 `hudTxdId`, CGame::Init1 `txdSlot`, zones GetZoneInfo `pZone`, the stats and gridref `fid`s declared before
-`SetDir`, ...). In `CWeapon::LaserScopeDot` the `GetWeaponInfo` `bl` is at 2305:17:
+`SetDir`, ...). In `CWeapon::LaserScopeDot` (one of dcl's leads, which dcl2 placed by hand) the `GetWeaponInfo` `bl` is at 2305:17:
 
 ```cpp
 CWeaponInfo *pWeaponInfo;
@@ -33,6 +33,6 @@ pWeaponInfo = CWeaponInfo::GetWeaponInfo(m_eWeaponType, WEAPONSKILL_STD);
 fRange = pWeaponInfo->GetWeaponRange();
 ```
 
-The other 282 of the 308 call candidates had no `bl` row and no inlined record of the callee within 25 lines, so
-dcl2 left them. Where a column did fit, it was a coincidence each time it was checked: ChangeTarget's fit is the
+dcl2 left the other 282 of the 308 call candidates: most had no `bl` row and no inlined record of the callee within
+25 lines; the rest had a depth or column that contradicts ours, a mobile rewrite, or a const in the DWARF. Where a column did fit, it was a coincidence each time it was checked: ChangeTarget's fit is the
 `if`'s column, FindRespectedFriendInInformRange's the `for`'s.
