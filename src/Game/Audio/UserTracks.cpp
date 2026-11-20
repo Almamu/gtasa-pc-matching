@@ -3,6 +3,9 @@
 // Written from the asm. The member names are what the labels and the other files' declarations already call them.
 #include <windows.h>
 #include <shlobj.h>
+// windows.h's macro would make CFileMgr::GetCurrentDirectory GetCurrentDirectoryA here, where FileMgr.h's own #undef
+// has run before windows.h did (a precompiled FileMgr.h); this file calls the A functions by name
+#undef GetCurrentDirectory
 // the Windows Media Format 9 SDK's: the original's file has wmsdkidl.h's 139 GUIDs (EXTERN_GUID's selectany
 // definitions) and drmexternals.h's g_wszWMDRM_* strings at 85f440, after its MAX_HORIZ_MOUSE_ACCEL, and the strings'
 // pointers start its .data (8cbab8)
