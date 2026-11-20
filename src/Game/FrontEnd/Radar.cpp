@@ -865,7 +865,7 @@ void CRadar::DrawYouAreHereSprite(float fXPos, float fYPos)
         if (GETTIMEINMILLISECONDS() - LastFlash > 500)
         {
             LastFlash = GETTIMEINMILLISECONDS();
-            ToDisplayPlayer = false;
+            ToDisplayPlayer = !ToDisplayPlayer;
         }
     }
     else
