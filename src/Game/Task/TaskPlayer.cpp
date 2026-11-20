@@ -360,9 +360,6 @@ bool CTaskSimpleSwim::MakeAbortable(CPed *pPed, const int iPriority, const CEven
 // conversion at one column, a macro's
 #define DEGTORAD(x) ((x) * PI / 180.0f)
 
-// .data: Android's is a local of ProcessPlayerWeapon, set to true
-static bool FORCE_CROUCH_RELOAD_ANIMS = true;
-
 // Written from Android's source and the asm. PC has no crosshair test, no target vehicle and no magnetize target: the
 // melee code finds its target from the lock-on target, or the mouse's recruit ped. Android's GetEnterTargeting is
 // TargetJustDown() or TheCamera's byte at 0x20, its keyboard tests are CCamera::m_bUseMouse3rdPerson, and its
@@ -674,6 +671,8 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPlayerPed *pPlayerPed)
                 ->ControlGun(pPlayerPed, pPlayerPed->GetWeaponLockOnTarget(), GCOMMAND_RELOAD);
         else if (pPlayerPed->m_nPedFlags.bIsDucking)
         {
+            // libGTASA's DWARF lists it before `this`: a function-local static (L573)
+            static bool FORCE_CROUCH_RELOAD_ANIMS = true;
             if (pWeaponInfo->GetCrouchReloadAnim() && FORCE_CROUCH_RELOAD_ANIMS &&
                 pPlayerPed->GetPedIntelligence()->GetTaskDuck(true) &&
                 !pPlayerPed->GetPedIntelligence()->GetTaskDuck(true)->StopAimGun())
