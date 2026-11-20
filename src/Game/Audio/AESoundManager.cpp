@@ -9,23 +9,6 @@
 
 static float AE_SLOW_MO_FREQ_SCALING_FACTOR = 0.5f;
 
-// CAESoundManager::AreSoundsPlayingInBankSlot's results, as Android's AESoundManager.h has them (from the DWARF, an
-// anonymous enum, AESoundManager.h:50; AEFrontendAudioEntity.cpp and AEPedAudioEntity.cpp keep copies too). Not in
-// AESoundManager.h: its 4 symbols there move the count-fragile Stats.cpp ConstructStatLine (55a780), Init_overlay.cpp
-// LoadHandlingData (5bd830) or PedGroup.cpp AllocateDefaultTask (5f8180) with every set of the other header moves
-// tried (2026-11-19, #3105;
-// docs/symptoms/2026-11-19-1136-count-fragile-functions-follow-a-units-total-new-symbols-mod-64.md). (m65, on
-// 6557b10d2) Now Camera.cpp's ProcessArrestCamOne (518500): Camera.cpp's unit keeps it only at 0-3, 5, 50-52 and
-// 57-63 more symbols, and the other pending moves it reads (eFiringTasks 8, a Pad.h body 2) don't make up the rest.
-// (cam, on 6557b10d2 with #3444) With RadarMode in zones.h it moves Stats.cpp's 55a780 again, alone or with
-// eFiringTasks, whatever Camera.cpp's unit does
-enum
-{
-    AE_SOUND_NOT_PLAYING,
-    AE_SOUND_VIRTUALLY_PLAYING,
-    AE_SOUND_PHYSICALLY_PLAYING,
-};
-
 CAESoundManager AESoundManager;
 
 CAESound::CAESound(Int16 BankSlotID, Int16 SoundID, CAEAudioEntity *pAudioEntity, CVector Position, float Volume,

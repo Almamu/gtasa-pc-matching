@@ -158,6 +158,8 @@ public:
     static void FindNextStationPositionInDirection(bool bDir, float PosOnTrack, float *pResultPosOnTrack,
                                                    Int32 *pStation);
     void OpenTrainDoor(float timeRatio);
+    // libGTASA's DWARF declares this (train.h:171); no libGTASA unit defines it: a payment (#3499)
+    CVector GetNearestDoor(CVector);
     bool FindMaximumSpeedToStopAtStations(float *pMaxSpeed);
     Int32 FindNumCarriagesPulled();
     void FindPositionOnTrackFromCoors();
