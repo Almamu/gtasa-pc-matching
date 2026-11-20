@@ -233,11 +233,10 @@ void SetIfCollisionIsRequiredReducedBB(const CVector2D &posn, void *data)
 {
     ColDef *pColDef = (ColDef *)data;
 
-    if (pColDef->bb.DoesIntersect(posn, -80.0f))
-    {
-        if (entityAreaCode != 0 && pColDef->interior || entityAreaCode == 0 && !pColDef->interior)
-            pColDef->required = true;
-    }
+    if (pColDef->bb.DoesIntersect(posn, -80.0f) &&
+        (entityAreaCode != 0 && pColDef->interior ||
+         entityAreaCode == 0 && !pColDef->interior))
+        pColDef->required = true;
 }
 
 // the crack moved it: the original reaches the CVector2D at esp + 0 with no displacement, cl with a zero one, so it's

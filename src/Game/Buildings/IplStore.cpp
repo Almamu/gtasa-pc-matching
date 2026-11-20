@@ -616,12 +616,10 @@ void SetIfIplIsRequiredReducedBB(const CVector2D &posn, void *data)
 {
     IplDef *pIplDef = (IplDef *)data;
 
-    if (pIplDef->bb.DoesIntersect(posn, -160.0f))
-    {
-        if ((entityAreaCode != AREA_MAIN_MAP && pIplDef->interior) ||
-            (entityAreaCode == AREA_MAIN_MAP && !pIplDef->interior))
-            pIplDef->required = true;
-    }
+    if (pIplDef->bb.DoesIntersect(posn, -160.0f) &&
+        ((entityAreaCode != AREA_MAIN_MAP && pIplDef->interior) ||
+         (entityAreaCode == AREA_MAIN_MAP && !pIplDef->interior)))
+        pIplDef->required = true;
 }
 
 void CIplStore::SetIplsRequired(const CVector &posn, int32 areaCode)
