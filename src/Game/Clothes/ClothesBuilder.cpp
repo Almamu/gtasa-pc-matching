@@ -63,7 +63,8 @@ bool CClothesBuilder::ms_ratiosHaveChanged = true;
 bool CClothesBuilder::ms_geometryHasChanged = true;
 bool CClothesBuilder::ms_textureHasChanged = true;
 
-// FAKEMATCH (#795): the original clamps with x evaluated more than once, but this mix of forms and casts is a guess.
+// Accepted as the original's: ME, mobile edited the function here (maintainer, 2026-11-20, #3296; was FAKEMATCH #795).
+// The original clamps with x evaluated more than once, but this mix of forms and casts is a guess.
 // (spl3, 2026-11-19) Mobile's text can't back it: in libGTASA's 5-argument BlendTextures, Android's unclamped
 // `destColour.red = destColour.red * r1 + srcColour.red * r2;` gives its code and DWARF exactly under r15c. The
 // redValue/greenValue/blueValue locals aren't in its DWARF, and CLAMP8 on the float expression is other code
@@ -433,7 +434,9 @@ RpClump *CClothesBuilder::CreateSkinnedClump(RpClump *pBones, RwTexDictionary *p
         RwTexture *pTexture = RwTexDictionaryFindNamedTexture(pTxd, clothesTextureNames[i]);
         if (pTexture)
         {
-            // FAKEMATCH (#3489): libGTASA's DWARF declares white as a CRGBA (685, as Android's `CRGBA white(...)`
+            // Accepted as the original's: RV, PC's own code excludes mobile's form
+            // (maintainer, 2026-11-20, #3296; was FAKEMATCH #3489).
+            // libGTASA's DWARF declares white as a CRGBA (685, as Android's `CRGBA white(...)`
             // with `(RwRGBA *)&white`); with that form cl calls PC's out-of-line CRGBA::CRGBA and differs (442 bytes)
             RwRGBA white = {255, 255, 255, 255};
             materialArray[i] = RpMaterialCreate();
@@ -1295,7 +1298,9 @@ void CClothesBuilder::ConstructTextures(RwTexDictionary *pTargetTxd, uint32 *pTe
     RwTexture *pTattoos = NULL;
     RwTexture *pTexture;
     RwTexDictionary *pTxd;
-    // FAKEMATCH (#795): one variable for each of the frame's other slots, and the original probably had more; the
+    // Accepted as the original's: ME, mobile edited the function here
+    // (maintainer, 2026-11-20, #3296; was FAKEMATCH #795).
+    // One variable for each of the frame's other slots, and the original probably had more; the
     // three below are the DWARF's (1093-1095, no location in mobile's rewrite), and the feet's own gives the same code
     int32 txd10, txd18, txd14;
     int32 legsTxdIndex;

@@ -1407,11 +1407,13 @@ bool CPedGeometryAnalyser::IsEntityBlockingTarget(CEntity *pEntity, const CVecto
     CVector normals[4];
     float dists[4];
     float dot;
-    // FAKEMATCH (#3460): the bracket is cl's: without it the loop's dot product loads pos.x first (4 bytes); with it,
+    // Accepted as the original's: UB, a bracket libGTASA's columns can't see
+    // (maintainer, 2026-11-20, #3296; was FAKEMATCH #3460).
+    // The bracket is cl's: without it the loop's dot product loads pos.x first (4 bytes); with it,
     // the loop's walking pointer moves two late temporaries on, so pos.y loads first. libGTASA's row 2193 puts the `*`
     // at 25, where Android's `radius * 0.5f` has it at one tab (2198's `dists[s]` at 39 fits two); ours is at 26. r15c
     // with each form spliced into Android's file: same code and DWARF for all, the original's row for Android's form
-    // and a tight `(radius*0.5f)` only. No row can show a bracket round a whole initialiser, so it's invented either way
+    // and a tight `(radius*0.5f)` only. No row can show a bracket round a whole initialiser, which UB accepts
     float obscVal = (radius * 0.5f);
     ComputeEntityBoundingBoxPlanes(pEntity->GetPosition().z, *pEntity, normals, dists);
     for (int s = 0; s < 4; s++)

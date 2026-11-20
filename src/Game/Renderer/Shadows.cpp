@@ -1877,7 +1877,9 @@ void CShadows::CastShadowEntityXYZ(CEntity *pEntity, CVector *pShadowPos, float 
 
     RwMatrix shadowMatrix = *RwFrameGetMatrix(RwCameraGetFrame(shadowCamera->GetRwCamera()));
 
-    // FAKEMATCH (#2933): libGTASA's DWARF lists Xaxis (Shadows.cpp:3481, [no location], with a Yaxis and Zaxis PC
+    // Accepted as the original's: RV, PC's own code excludes mobile's form
+    // (maintainer, 2026-11-20, #3296; was FAKEMATCH #2933).
+    // libGTASA's DWARF lists Xaxis (Shadows.cpp:3481, [no location], with a Yaxis and Zaxis PC
     // doesn't use) BEFORE the formal parameters, which makes the three function-local statics (#3549's rule; clang
     // r15c hoists a block's static to the function DIE, so the DWARF can't show its scope). As a static cl passes its
     // .rdata address, where PC builds it on the stack (try-func 70a040 differs), so PC's is a plain local and the DWARF
