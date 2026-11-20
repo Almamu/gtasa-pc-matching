@@ -482,7 +482,8 @@ void CBulletTrace::Update()
 
 void CMotionBlurStreaks::Init()
 {
-    for (Int32 i = 0; i < 4; i++)
+    Int32 i;
+    for (i = 0; i < 4; i++)
         aStreaks[i].ID = 0;
 }
 

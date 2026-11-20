@@ -80,7 +80,8 @@ extern const float DAMAGE_THESHOLD;
 
 void CTheScripts::ClearAllSuppressedCarModels()
 {
-    for (UInt8 loop = 0; loop < 40; loop++)
+    UInt8 loop;
+    for (loop = 0; loop < 40; loop++)
         SuppressedVehicleModels[loop] = -1;
 }
 
@@ -220,7 +221,8 @@ Bool8 CTheScripts::HasCarModelBeenSuppressed(Int32 CarModel)
 
 void CTheScripts::ClearAllVehicleModelsBlockedByScript()
 {
-    for (UInt8 loop = 0; loop < 20; loop++)
+    UInt8 loop;
+    for (loop = 0; loop < 20; loop++)
         VehicleModelsBlockedByScript[loop] = -1;
 }
 
@@ -252,7 +254,8 @@ void CTheScripts::AddToVehicleModelsBlockedByScript(Int32 NewVehicleModel)
 
 void CTheScripts::RemoveFromVehicleModelsBlockedByScript(Int32 VehicleModelToRemove)
 {
-    for (UInt8 loop = 0; loop < 20; loop++)
+    UInt8 loop;
+    for (loop = 0; loop < 20; loop++)
     {
         if (VehicleModelsBlockedByScript[loop] == VehicleModelToRemove)
             VehicleModelsBlockedByScript[loop] = -1;
@@ -261,7 +264,8 @@ void CTheScripts::RemoveFromVehicleModelsBlockedByScript(Int32 VehicleModelToRem
 
 Bool8 CTheScripts::HasVehicleModelBeenBlockedByScript(Int32 VehicleModel)
 {
-    for (UInt8 loop = 0; loop < 20; loop++)
+    UInt8 loop;
+    for (loop = 0; loop < 20; loop++)
     {
         if (VehicleModelsBlockedByScript[loop] == VehicleModel)
             return true;

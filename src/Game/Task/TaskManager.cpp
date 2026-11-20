@@ -60,7 +60,8 @@ void CTaskManager::SetTask(CTask *pTask, const int iPriority, const bool bForceN
 
 CTask *CTaskManager::GetActiveTask() const
 {
-    for (int i = 0; i < TASK_PRIORITY_MAX; i++)
+    int i;
+    for (i = 0; i < TASK_PRIORITY_MAX; i++)
     {
         if (m_tasks[i])
         {
@@ -162,7 +163,8 @@ CTask *CTaskManager::GetTaskSecondary(const int iType) const
 bool CTaskManager::HasTaskSecondary(const CTask *pTaskSecondary) const
 {
     bool b = false;
-    for (int i = 0; i < TASK_SECONDARY_MAX; i++)
+    int i;
+    for (i = 0; i < TASK_SECONDARY_MAX; i++)
     {
         if (pTaskSecondary == m_tasksSecondary[i])
         {
@@ -405,7 +407,8 @@ void CTaskManager::ParentsControlChildren(CTask *pTask)
 
 void CTaskManager::StopTimers(const CEvent *pEvent)
 {
-    for (int i = 0; i < TASK_PRIORITY_MAX; i++)
+    int i;
+    for (i = 0; i < TASK_PRIORITY_MAX; i++)
     {
         CTask *pTask = m_tasks[i];
         if (pTask)

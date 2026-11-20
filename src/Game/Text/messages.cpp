@@ -324,7 +324,8 @@ void CMessages::ClearMessages(bool8 bIgnoreMissionTitle)
 
 void CMessages::ClearSmallMessagesOnly()
 {
-    for (Int16 C = 0; C < MAX_NUM_BRIEF_MESSAGES; C++)
+    Int16 C;
+    for (C = 0; C < MAX_NUM_BRIEF_MESSAGES; C++)
     {
         BriefMessages[C].pMessage = NULL;
         BriefMessages[C].pShortMessage = NULL;

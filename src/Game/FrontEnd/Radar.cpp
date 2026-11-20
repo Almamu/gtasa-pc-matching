@@ -488,7 +488,8 @@ void CRadar::ChangeBlipBrightness(int32 nIndex, int32 OnOrOff)
 
 void CRadar::ChangeBlipScale(int32 nIndex, int32 NewScale)
 {
-    int32 ActualIndex = GetActualBlipArrayIndex(nIndex);
+    int32 ActualIndex;
+    ActualIndex = GetActualBlipArrayIndex(nIndex);
     if (FrontEndMenuManager.DisplayingMap)
         NewScale = 1;
     if (ActualIndex != -1)

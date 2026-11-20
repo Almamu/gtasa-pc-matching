@@ -379,7 +379,8 @@ void CWaterCannons::UpdateOne(UInt32 ID, CVector *pCoors, CVector *pSpeed)
 
 void CWaterCannons::Update()
 {
-    for (Int16 i = 0; i < NUM_WATERCANNONS; i++)
+    Int16 i;
+    for (i = 0; i < NUM_WATERCANNONS; i++)
     {
         aCannons[i].m_AEWaterCannonAudioEntity.Service();
 
@@ -392,7 +393,8 @@ void CWaterCannons::Update()
 
 void CWaterCannons::Render()
 {
-    for (Int16 i = 0; i < NUM_WATERCANNONS; i++)
+    Int16 i;
+    for (i = 0; i < NUM_WATERCANNONS; i++)
     {
         if (aCannons[i].ID)
         {

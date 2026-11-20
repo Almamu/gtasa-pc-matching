@@ -126,7 +126,8 @@ Int32 CPickups::GenerateNewOne_WeaponType(CVector Coors, eWeaponType WeaponType,
 
 bool CPickups::IsPickUpPickedUp(Int32 PickUpNum)
 {
-    for (UInt32 loop = 0; loop < NUMCOLLECTEDPICKUPS; loop++)
+    UInt32 loop;
+    for (loop = 0; loop < NUMCOLLECTEDPICKUPS; loop++)
     {
         if (aPickUpsCollected[loop] == PickUpNum)
         {

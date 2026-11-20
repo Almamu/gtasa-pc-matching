@@ -205,7 +205,8 @@ CTaskAllocator *CTaskAllocatorAttack::ProcessGroup(CPedGroupIntelligence *pGroup
 
 bool CTaskAllocator::IsFinished(CPedGroupIntelligence *pGroupIntelligence)
 {
-    for (Int32 Index = 0; Index < 8; Index++)
+    Int32 Index;
+    for (Index = 0; Index < 8; Index++)
     {
         if (pGroupIntelligence->m_pedTaskPairs[Index].m_pTask)
             return false;

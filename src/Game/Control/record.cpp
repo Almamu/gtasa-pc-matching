@@ -381,7 +381,8 @@ bool CVehicleRecording::IsPlaybackGoingOnForCar(CVehicle *pCar)
 
 bool CVehicleRecording::IsPlaybackPausedForCar(CVehicle *pCar)
 {
-    for (Int32 C = 0; C < MAX_PLAYBACKS; C++)
+    Int32 C;
+    for (C = 0; C < MAX_PLAYBACKS; C++)
     {
         if (bPlaybackGoingOn[C] && pVehicleForPlayback[C] == pCar)
         {

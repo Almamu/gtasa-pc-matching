@@ -181,6 +181,7 @@ bool COctTree::InsertTree(UInt8 r, UInt8 g, UInt8 b)
 
 void COctTree::FillPalette(UInt8 *pPalette)
 {
+    Int32 i;
     if (leaf == true)
     {
         *(pPalette + ms_level * 4 + 0) = red / (float)cc;
@@ -192,7 +193,7 @@ void COctTree::FillPalette(UInt8 *pPalette)
     }
     else
     {
-        for (Int32 i = 0; i < OCTTREE_NUM_CHILDREN; i++)
+        for (i = 0; i < OCTTREE_NUM_CHILDREN; i++)
         {
             if (nextIndex[i] >= 0)
                 octTreePool.GetSlot(nextIndex[i])->FillPalette(pPalette);

@@ -29,7 +29,8 @@ CPlayerRelationshipRecorder::~CPlayerRelationshipRecorder()
 
 void CPlayerRelationshipRecorder::Flush()
 {
-    for (int i = 0; i < 16; i++)
+    int i;
+    for (i = 0; i < 16; i++)
     {
         m_records[i].m_pPed = NULL;
         m_records[i].m_iType = 0;
@@ -38,7 +39,8 @@ void CPlayerRelationshipRecorder::Flush()
 
 void CPlayerRelationshipRecorder::ClearRelationshipWithPlayer(const CPed *pPed)
 {
-    for (int i = 0; i < 16; i++)
+    int i;
+    for (i = 0; i < 16; i++)
     {
         if (m_records[i].m_pPed == pPed)
         {
@@ -51,7 +53,8 @@ void CPlayerRelationshipRecorder::ClearRelationshipWithPlayer(const CPed *pPed)
 
 void CPlayerRelationshipRecorder::AddRelationship(const CPed *pPed, const int iType)
 {
-    for (int i = 0; i < 16; i++)
+    int i;
+    for (i = 0; i < 16; i++)
     {
         if (m_records[i].m_pPed)
         {

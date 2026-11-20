@@ -92,9 +92,10 @@ void LoadingScreenLoadingFile(const char *pFilename)
 
 void PrintGapsInModelInfoArray()
 {
+    int32 i;
     int32 start = -1;
 
-    for (int32 i = 0; i < NUM_MODEL_INFOS; i++)
+    for (i = 0; i < NUM_MODEL_INFOS; i++)
     {
         if (start == -1)
         {

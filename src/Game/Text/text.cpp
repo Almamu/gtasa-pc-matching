@@ -639,6 +639,7 @@ void CText::LoadMissionText(char *pMissionTextStem)
 
 void CText::Unload(bool8 bKeepMissionText)
 {
+    UInt16 loop;
     CMessages::ClearAllMessagesDisplayedByGame(false);
 
     KeyArray.Unload();
@@ -652,7 +653,7 @@ void CText::Unload(bool8 bKeepMissionText)
         MissionTextData.Unload();
 
         bMissionTextIsLoaded = false;
-        for (UInt16 loop = 0; loop < 8; loop++)
+        for (loop = 0; loop < 8; loop++)
             LoadedMissionTextName[loop] = 0;
     }
 }
