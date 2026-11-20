@@ -1512,12 +1512,18 @@ void CTrain::RemoveAllTrains()
             bool bPartOfPlayerTrain = false;
             CTrain *pTrain;
 
-            for (pTrain = (CTrain *)pVeh; pTrain; pTrain = pTrain->pLinkedToForward)
-                if (pTrain == FindPlayerVehicle())
-                    bPartOfPlayerTrain = true;
-            for (pTrain = (CTrain *)pVeh; pTrain; pTrain = pTrain->pLinkedToBackward)
-                if (pTrain == FindPlayerVehicle())
-                    bPartOfPlayerTrain = true;
+            pTrain = (CTrain *)pVeh;
+            while (pTrain)
+            {
+                if (pTrain == FindPlayerVehicle()) bPartOfPlayerTrain = true;
+                pTrain = pTrain->pLinkedToForward;
+            }
+            pTrain = (CTrain *)pVeh;
+            while (pTrain)
+            {
+                if (pTrain == FindPlayerVehicle()) bPartOfPlayerTrain = true;
+                pTrain = pTrain->pLinkedToBackward;
+            }
 
             if (!bPartOfPlayerTrain)
             {
