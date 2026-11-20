@@ -1749,8 +1749,9 @@ void CAEPedSpeechAudioEntity::LoadAndPlaySpeech(UInt32 StartTimeDelay)
     }
 }
 
-// the failed request's branch returns, and so does the m_pGameEntity block after it: that loads -1 into edi after
-// RequestNewSound, as the original does
+// the failed request's branch returns: that loads -1 into edi after RequestNewSound, as the original does. libGTASA's
+// rows put Position's assignment one level in (2534:12) and the rest at the function's level (2542:6), so the entity
+// test only guards the assignment and its else returns
 void CAEPedSpeechAudioEntity::PlayLoadedSound()
 {
     CVector vFront(0.0f, 1.0f, 0.0f);
@@ -1760,49 +1761,52 @@ void CAEPedSpeechAudioEntity::PlayLoadedSound()
     if (m_pGameEntity)
     {
         Position = m_pGameEntity->GetPosition();
+    }
+    else
+    {
+        return;
+    }
 
-        if (m_bFrontEnd)
-        {
-            newSound.Initialise(m_PedSpeechSlotID + SND_BANK_SLOT_SPEECH1, m_SoundID, this, vFront, AE_FORCE_AUDIBLE_SPEECH_VOLUME, 1.0f,
-                                1.0f, 1.0f, 0, 0, 0.0f, 0);
-            newSound.SetEnvironment(SOUND_FRONT_END | SOUND_UNCANCELLABLE | SOUND_REQUEST_UPDATES | SOUND_UNDUCKABLE |
-                                    SOUND_UNCOMPRESSABLE);
-        }
+    if (m_bFrontEnd)
+    {
+        newSound.Initialise(m_PedSpeechSlotID + SND_BANK_SLOT_SPEECH1, m_SoundID, this, vFront, AE_FORCE_AUDIBLE_SPEECH_VOLUME, 1.0f,
+                            1.0f, 1.0f, 0, 0, 0.0f, 0);
+        newSound.SetEnvironment(SOUND_FRONT_END | SOUND_UNCANCELLABLE | SOUND_REQUEST_UPDATES | SOUND_UNDUCKABLE |
+                                SOUND_UNCOMPRESSABLE);
+    }
+    else
+    {
+        newSound.Initialise(m_PedSpeechSlotID + SND_BANK_SLOT_SPEECH1, m_SoundID, this, Position, m_fEventVolume,
+                            1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+        newSound.SetEnvironment(SOUND_UNCANCELLABLE | SOUND_REQUEST_UPDATES);
+        if (CAEVehicleAudioEntity::s_pPlayerAttachedForRadio)
+            newSound.SetRollOffFactor(AE_SPEECH_ROLL_OFF_IN_VEHICLE);
         else
-        {
-            newSound.Initialise(m_PedSpeechSlotID + SND_BANK_SLOT_SPEECH1, m_SoundID, this, Position, m_fEventVolume,
-                                1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
-            newSound.SetEnvironment(SOUND_UNCANCELLABLE | SOUND_REQUEST_UPDATES);
-            if (CAEVehicleAudioEntity::s_pPlayerAttachedForRadio)
-                newSound.SetRollOffFactor(AE_SPEECH_ROLL_OFF_IN_VEHICLE);
-            else
-                newSound.SetRollOffFactor(AE_SPEECH_ROLL_OFF_ON_FOOT);
-        }
+            newSound.SetRollOffFactor(AE_SPEECH_ROLL_OFF_ON_FOOT);
+    }
 
-        if (m_bForceAudible)
-            newSound.SetEmittedVolume(AE_FORCE_AUDIBLE_SPEECH_VOLUME);
+    if (m_bForceAudible)
+        newSound.SetEmittedVolume(AE_FORCE_AUDIBLE_SPEECH_VOLUME);
 
-        m_pSound = AESoundManager.RequestNewSound(&newSound);
+    m_pSound = AESoundManager.RequestNewSound(&newSound);
 
-        if (m_pSound)
-        {
-            s_PedSpeechSlots[m_PedSpeechSlotID].SetSound(m_pSound);
-            s_PedSpeechSlots[m_PedSpeechSlotID].SetInUse(SPEECH_SLOT_PLAYING);
+    if (m_pSound)
+    {
+        s_PedSpeechSlots[m_PedSpeechSlotID].SetSound(m_pSound);
+        s_PedSpeechSlots[m_PedSpeechSlotID].SetInUse(SPEECH_SLOT_PLAYING);
 
-            if (m_LastUsedGlobalSpeechContext != CONTEXT_GLOBAL_BREATHING &&
-                m_LastUsedGlobalSpeechContext != CONTEXT_GLOBAL_STOMACH_RUMBLE)
-                ((CTaskComplexFacial *)((CPed *)m_pGameEntity)->GetPedIntelligence()->GetTaskSecondaryFacialComplex())
-                    ->SetRequest(CTaskSimpleFacial::FACIAL_TALKING, 2800, -1, 0);
-        }
-        else
-        {
-            s_PedSpeechSlots[m_PedSpeechSlotID].Initialise();
-            m_bPlayingSpeech = false;
-            if (m_PedType == PED_TYPE_PLAYER)
-                s_bAPlayerSpeaking = false;
-            m_PedSpeechSlotID = -1;
-            return;
-        }
+        if (m_LastUsedGlobalSpeechContext != CONTEXT_GLOBAL_BREATHING &&
+            m_LastUsedGlobalSpeechContext != CONTEXT_GLOBAL_STOMACH_RUMBLE)
+            ((CTaskComplexFacial *)((CPed *)m_pGameEntity)->GetPedIntelligence()->GetTaskSecondaryFacialComplex())
+                ->SetRequest(CTaskSimpleFacial::FACIAL_TALKING, 2800, -1, 0);
+    }
+    else
+    {
+        s_PedSpeechSlots[m_PedSpeechSlotID].Initialise();
+        m_bPlayingSpeech = false;
+        if (m_PedType == PED_TYPE_PLAYER)
+            s_bAPlayerSpeaking = false;
+        m_PedSpeechSlotID = -1;
         return;
     }
 }
@@ -2161,53 +2165,54 @@ void CAEPedlessSpeechAudioEntity::PlayLoadedSound()
     if (m_pEntityAttachedTo)
     {
         Position = m_pEntityAttachedTo->GetPosition();
-
-        if (m_bFrontEnd)
-        {
-            ScratchSound.Initialise(m_PedSpeechSlotID + SND_BANK_SLOT_SPEECH1, m_SoundID, this, vFront,
-                                    AE_FORCE_AUDIBLE_SPEECH_VOLUME, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
-            ScratchSound.SetEnvironment(SOUND_FRONT_END | SOUND_UNCANCELLABLE | SOUND_REQUEST_UPDATES |
-                                        SOUND_LIFESPAN_TIED_TO_PHYSICAL_ENTITY | SOUND_UNDUCKABLE |
-                                        SOUND_UNCOMPRESSABLE);
-        }
-        else
-        {
-            ScratchSound.Initialise(m_PedSpeechSlotID + SND_BANK_SLOT_SPEECH1, m_SoundID, this, Position, fVolume,
-                                    1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
-            ScratchSound.SetEnvironment(SOUND_UNCANCELLABLE | SOUND_REQUEST_UPDATES |
-                                        SOUND_LIFESPAN_TIED_TO_PHYSICAL_ENTITY);
-            ScratchSound.SetRollOffFactor(fRollOffFactor);
-        }
-
-        if (m_bForceAudible)
-            ScratchSound.SetEmittedVolume(AE_FORCE_AUDIBLE_SPEECH_VOLUME);
-
-        if (m_pEntityAttachedTo)
-        {
-            ScratchSound.RegisterWithPhysicalEntity(m_pEntityAttachedTo);
-            m_pEntityAttachedTo->CleanUpOldReference(&m_pEntityAttachedTo);
-            m_pEntityAttachedTo = NULL;
-        }
-
-        m_pSound = AESoundManager.RequestNewSound(&ScratchSound);
-
-        if (m_pSound)
-        {
-            s_PedSpeechSlots[m_PedSpeechSlotID].SetSound(m_pSound);
-            s_PedSpeechSlots[m_PedSpeechSlotID].SetInUse(SPEECH_SLOT_PLAYING);
-        }
-        else
-        {
-            s_PedSpeechSlots[m_PedSpeechSlotID].Initialise();
-            m_bPlayingSpeech = false;
-            if (m_PedType == PED_TYPE_PLAYER)
-                s_bAPlayerSpeaking = false;
-            m_PedSpeechSlotID = -1;
-        }
     }
     else
     {
         StopCurrentSpeech();
+        return;
+    }
+
+    if (m_bFrontEnd)
+    {
+        ScratchSound.Initialise(m_PedSpeechSlotID + SND_BANK_SLOT_SPEECH1, m_SoundID, this, vFront,
+                                AE_FORCE_AUDIBLE_SPEECH_VOLUME, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+        ScratchSound.SetEnvironment(SOUND_FRONT_END | SOUND_UNCANCELLABLE | SOUND_REQUEST_UPDATES |
+                                    SOUND_LIFESPAN_TIED_TO_PHYSICAL_ENTITY | SOUND_UNDUCKABLE |
+                                    SOUND_UNCOMPRESSABLE);
+    }
+    else
+    {
+        ScratchSound.Initialise(m_PedSpeechSlotID + SND_BANK_SLOT_SPEECH1, m_SoundID, this, Position, fVolume,
+                                1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+        ScratchSound.SetEnvironment(SOUND_UNCANCELLABLE | SOUND_REQUEST_UPDATES |
+                                    SOUND_LIFESPAN_TIED_TO_PHYSICAL_ENTITY);
+        ScratchSound.SetRollOffFactor(fRollOffFactor);
+    }
+
+    if (m_bForceAudible)
+        ScratchSound.SetEmittedVolume(AE_FORCE_AUDIBLE_SPEECH_VOLUME);
+
+    if (m_pEntityAttachedTo)
+    {
+        ScratchSound.RegisterWithPhysicalEntity(m_pEntityAttachedTo);
+        m_pEntityAttachedTo->CleanUpOldReference(&m_pEntityAttachedTo);
+        m_pEntityAttachedTo = NULL;
+    }
+
+    m_pSound = AESoundManager.RequestNewSound(&ScratchSound);
+
+    if (m_pSound)
+    {
+        s_PedSpeechSlots[m_PedSpeechSlotID].SetSound(m_pSound);
+        s_PedSpeechSlots[m_PedSpeechSlotID].SetInUse(SPEECH_SLOT_PLAYING);
+    }
+    else
+    {
+        s_PedSpeechSlots[m_PedSpeechSlotID].Initialise();
+        m_bPlayingSpeech = false;
+        if (m_PedType == PED_TYPE_PLAYER)
+            s_bAPlayerSpeaking = false;
+        m_PedSpeechSlotID = -1;
     }
 }
 

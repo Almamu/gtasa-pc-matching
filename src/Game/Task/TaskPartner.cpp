@@ -117,21 +117,23 @@ CTask *CTaskComplexPartner::CreateNextSubTask(CPed *pPed)
                 m_state = PS_DOING_PARTNER_SEQ;
                 return new CTaskSimpleStandStill(50, false, false, 8.0f);
             }
-
-            vec.Normalise();
-            CVector2D target = partnerPos + vec;
-            vec = target - ourPos;
-            if (vec.Magnitude() > 0.02f)
+            else
             {
                 vec.Normalise();
-                vec *= 0.02f;
-            }
+                CVector2D target = partnerPos + vec;
+                vec = target - ourPos;
+                if (vec.Magnitude() > 0.02f)
+                {
+                    vec.Normalise();
+                    vec *= 0.02f;
+                }
 
-            CVector pedRight = pPed->m_pMat->GetRight();
-            CVector pedForward = pPed->m_pMat->GetForward();
-            pPed->m_extractedVelocity.x = DotProduct(vec, pedRight);
-            pPed->m_extractedVelocity.y = DotProduct(vec, pedForward);
-            return new CTaskSimpleStandStill(50, false, false, 8.0f);
+                CVector pedRight = pPed->m_pMat->GetRight();
+                CVector pedForward = pPed->m_pMat->GetForward();
+                pPed->m_extractedVelocity.x = DotProduct(vec, pedRight);
+                pPed->m_extractedVelocity.y = DotProduct(vec, pedForward);
+                return new CTaskSimpleStandStill(50, false, false, 8.0f);
+            }
         }
     }
     else if (m_state == PS_AT_TARGET)

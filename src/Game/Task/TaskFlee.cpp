@@ -568,13 +568,16 @@ CTask *CTaskComplexSmartFleeEntity::CreateFirstSubTask(CPed *pPed)
     if (m_pFleeEntity == NULL)
         return NULL;
     g_InterestingEvents.Add(CInterestingEvents::EPanickedPed, pPed);
-    if (!pPed->m_nPedFlags.bInVehicle && !g_ikChainMan.IsLooking(pPed))
+    if (!pPed->m_nPedFlags.bInVehicle)
     {
-        if (m_pFleeEntity->GetIsTypePed())
-            g_ikChainMan.LookAt("TaskSmartFleeEntity", pPed, m_pFleeEntity, 3000, BONETAG_HEAD, NULL, true, 0.25f, 500, 3, false);
-        else
-            g_ikChainMan.LookAt("TaskSmartFleeEntity", pPed, m_pFleeEntity, 3000, -1, NULL, true, 0.25f, 500, 3, false);
-        return CreateSubTask(CTaskTypes::TASK_COMPLEX_SMART_FLEE_POINT);
+        if (!g_ikChainMan.IsLooking(pPed))
+        {
+            if (m_pFleeEntity->GetIsTypePed())
+                g_ikChainMan.LookAt("TaskSmartFleeEntity", pPed, m_pFleeEntity, 3000, BONETAG_HEAD, NULL, true, 0.25f, 500, 3, false);
+            else
+                g_ikChainMan.LookAt("TaskSmartFleeEntity", pPed, m_pFleeEntity, 3000, -1, NULL, true, 0.25f, 500, 3, false);
+            return CreateSubTask(CTaskTypes::TASK_COMPLEX_SMART_FLEE_POINT);
+        }
     }
     return CreateSubTask(CTaskTypes::TASK_COMPLEX_SMART_FLEE_POINT);
 }

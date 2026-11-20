@@ -420,63 +420,63 @@ void CEventHandler::ComputeCopCarBeingStolenResponse(CEvent *pEvent, CTask *pTas
 void CEventHandler::ComputeGotKnockedOverByCarResponse(CEvent *pEvent, CTask *pTaskActive, CTask *pTaskActiveSimplest)
 {
     CEventGotKnockedOverByCar *pEventKnockedOver = (CEventGotKnockedOverByCar *)pEvent;
-    if (pEventKnockedOver->GetVehicle())
+    if (pEventKnockedOver->GetVehicle() == NULL)
+        return;
+
+    CVehicle *pVehicle = pEventKnockedOver->GetVehicle();
+    CPed *pDriver = pVehicle->pDriver;
+    const int iTaskType = pEventKnockedOver->GetResponseTaskType();
+    switch (iTaskType)
     {
-        CVehicle *pVehicle = pEventKnockedOver->GetVehicle();
-        CPed *pDriver = pVehicle->pDriver;
-        const int iTaskType = pEventKnockedOver->GetResponseTaskType();
-        switch (iTaskType)
+    case CTaskTypes::TASK_NONE:
+        m_pTaskEventResponse = NULL;
+        break;
+    case CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT:
+        if (pDriver)
         {
-        case CTaskTypes::TASK_NONE:
-            m_pTaskEventResponse = NULL;
-            break;
-        case CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT:
-            if (pDriver)
+            if (IsKillTaskAppropriate(m_pPed, pDriver, *pEvent))
             {
-                if (IsKillTaskAppropriate(m_pPed, pDriver, *pEvent))
-                {
-                    m_pTaskEventResponse = new CTaskComplexKillPedOnFoot(pDriver, -1, 0, 0, 0, true);
-                }
-                else
-                {
-                    m_pTaskEventResponse =
-                        new CTaskComplexSmartFleeEntity(pDriver, false, CTaskComplexSmartFleeEntity::ms_fSafeDistance,
-                                                        CTaskComplexSmartFleeEntity::ms_iFleeTime,
-                                                        CTaskComplexSmartFleeEntity::ms_iEntityPosCheckPeriod,
-                                                        CTaskComplexSmartFleeEntity::ms_fEntityPosChangeThreshold);
-                }
-            }
-            break;
-        case CTaskTypes::TASK_COMPLEX_KILL_CRIMINAL:
-            if (pDriver)
-            {
-                if (pDriver->IsPlayer())
-                {
-                    m_pTaskEventResponse = NULL;
-                }
-                else
-                {
-                    m_pTaskEventResponse = new CTaskComplexKillCriminal(pDriver, false);
-                }
-            }
-            break;
-        case CTaskTypes::TASK_COMPLEX_SMART_FLEE_ENTITY:
-            if (pDriver)
-            {
-                m_pTaskEventResponse = new CTaskComplexSmartFleeEntity(
-                    pDriver, false, CTaskComplexSmartFleeEntity::ms_fSafeDistance,
-                    CTaskComplexSmartFleeEntity::ms_iFleeTime, CTaskComplexSmartFleeEntity::ms_iEntityPosCheckPeriod,
-                    CTaskComplexSmartFleeEntity::ms_fEntityPosChangeThreshold);
+                m_pTaskEventResponse = new CTaskComplexKillPedOnFoot(pDriver, -1, 0, 0, 0, true);
             }
             else
             {
-                m_pTaskEventResponse = new CTaskComplexSmartFleeEntity(
-                    pVehicle, false, CTaskComplexSmartFleeEntity::ms_fSafeDistance,
-                    CTaskComplexSmartFleeEntity::ms_iFleeTime, CTaskComplexSmartFleeEntity::ms_iEntityPosCheckPeriod,
-                    CTaskComplexSmartFleeEntity::ms_fEntityPosChangeThreshold);
+                m_pTaskEventResponse =
+                    new CTaskComplexSmartFleeEntity(pDriver, false, CTaskComplexSmartFleeEntity::ms_fSafeDistance,
+                                                    CTaskComplexSmartFleeEntity::ms_iFleeTime,
+                                                    CTaskComplexSmartFleeEntity::ms_iEntityPosCheckPeriod,
+                                                    CTaskComplexSmartFleeEntity::ms_fEntityPosChangeThreshold);
             }
-            break;
         }
+        break;
+    case CTaskTypes::TASK_COMPLEX_KILL_CRIMINAL:
+        if (pDriver)
+        {
+            if (pDriver->IsPlayer())
+            {
+                m_pTaskEventResponse = NULL;
+            }
+            else
+            {
+                m_pTaskEventResponse = new CTaskComplexKillCriminal(pDriver, false);
+            }
+        }
+        break;
+    case CTaskTypes::TASK_COMPLEX_SMART_FLEE_ENTITY:
+        if (pDriver)
+        {
+            m_pTaskEventResponse = new CTaskComplexSmartFleeEntity(
+                pDriver, false, CTaskComplexSmartFleeEntity::ms_fSafeDistance,
+                CTaskComplexSmartFleeEntity::ms_iFleeTime, CTaskComplexSmartFleeEntity::ms_iEntityPosCheckPeriod,
+                CTaskComplexSmartFleeEntity::ms_fEntityPosChangeThreshold);
+        }
+        else
+        {
+            m_pTaskEventResponse = new CTaskComplexSmartFleeEntity(
+                pVehicle, false, CTaskComplexSmartFleeEntity::ms_fSafeDistance,
+                CTaskComplexSmartFleeEntity::ms_iFleeTime, CTaskComplexSmartFleeEntity::ms_iEntityPosCheckPeriod,
+                CTaskComplexSmartFleeEntity::ms_fEntityPosChangeThreshold);
+        }
+        break;
     }
 }
 

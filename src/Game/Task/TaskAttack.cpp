@@ -472,13 +472,16 @@ bool CTaskSimpleFightingControl::ProcessPed(CPed *pPed)
         m_nNextAttackTime *= fAttackTimeMult;
         m_nNextAttackTime += CTimer::GetTimeInMilliseconds();
     }
-    if (pTaskFight->GetCurrentCombo() <= MCOMBO_MOVE)
+    // libGTASA tests pTaskFight on the combo test's line (2052:16, the combo's compare at 2052:5) and its NULL path
+    // skips ControlFight, which is one level in (2063:28). cl drops both tests: the NULL case returned above
+    if (pTaskFight && pTaskFight->GetCurrentCombo() <= MCOMBO_MOVE)
     {
         int16 nMoveCommand = CalcMoveCommand(pPed);
         if (nMoveCommand > -1)
             nCommand = (eMeleeCommand)nMoveCommand;
     }
-    pTaskFight->ControlFight(m_pTargetEntity, nCommand);
+    if (pTaskFight)
+        pTaskFight->ControlFight(m_pTargetEntity, nCommand);
     return false;
 }
 
@@ -4775,7 +4778,8 @@ bool CTaskComplexKillPedOnFoot::MakeAbortable(CPed *pPed, const int iPriority, c
     AbortIK(pPed);
     if (m_pSubTask == NULL)
         return true;
-    return m_pSubTask->MakeAbortable(pPed, iPriority, pEvent);
+    else
+        return m_pSubTask->MakeAbortable(pPed, iPriority, pEvent);
 }
 
 const uint32 CTaskComplexKillPedOnFoot::ms_iCheckRoomToLeaveCarFreq = 2000;
@@ -5660,18 +5664,19 @@ CTask *CTaskComplexKillPedOnFoot::CreateFirstSubTask(CPed *pPed)
         if (pPlayerPed &&
             (CCullZones::NoPolice() || (m_pTargetPed->m_pGroundPhysical != NULL) &&
                                            m_pTargetPed->m_pGroundPhysical != pPed->m_pGroundPhysical &&
-                                           fDistanceToTarget < 5.0f) &&
-            // the second pPlayerPed test is the original's (Android tests it once): in libGTASA.so's line table this
-            // line (TaskAttack.cpp:5354) starts at column 7, the m_bStoppedMoving read spans 21-65 and the `&&` after
-            // it is at 67, which leaves exactly `pPlayerPed && ` ahead of the read. cl folds it away, but it keeps
-            // CPedType::IsGangType a call (weighted 71 without it, inlT 74)
-            pPlayerPed && pPlayerPed->GetPlayerData()->m_bStoppedMoving &&
-            (CPedType::IsGangType(pPed->GetPedType()) || pPed->GetPedType() == PEDTYPE_COP) &&
-            pPed->GetCharCreatedBy() != MISSION_CHAR)
+                                           fDistanceToTarget < 5.0f))
         {
-            pPed->GiveWeapon(WEAPONTYPE_PISTOL, 1000, true);
-            pPed->SetCurrentWeapon(WEAPONTYPE_PISTOL);
-            pPed->SetMoveState(PEDMOVE_STILL);
+            // an inner if: libGTASA.so's line table puts this condition's last branch at TaskAttack.cpp:5354:7 (an
+            // if one level in, testing pPlayerPed again: the m_bStoppedMoving read spans 21-65, the `&&` after it is
+            // at 67) and GiveWeapon one level deeper (5358:11)
+            if (pPlayerPed && pPlayerPed->GetPlayerData()->m_bStoppedMoving &&
+                (CPedType::IsGangType(pPed->GetPedType()) || pPed->GetPedType() == PEDTYPE_COP) &&
+                pPed->GetCharCreatedBy() != MISSION_CHAR)
+            {
+                pPed->GiveWeapon(WEAPONTYPE_PISTOL, 1000, true);
+                pPed->SetCurrentWeapon(WEAPONTYPE_PISTOL);
+                pPed->SetMoveState(PEDMOVE_STILL);
+            }
         }
         if (m_pTargetPed->m_nPedFlags.bInVehicle && m_pTargetPed->m_pMyVehicle &&
             (m_pTargetPed->m_pMyVehicle->IsDriver(m_pTargetPed) ||

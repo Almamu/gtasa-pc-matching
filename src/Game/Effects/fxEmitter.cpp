@@ -208,11 +208,11 @@ FxPrim_c *FxEmitterBP_c::CreateInstance()
 
 int32 FxEmitterBP_c::Update(float deltaTime)
 {
-    int32 numParticles = m_particleList.GetNumItems();
+    int32 numParticles;
 
-    if (numParticles == 0)
+    if ((numParticles = m_particleList.GetNumItems()) == 0)
     {
-        return 0;
+        return numParticles;
     }
 
     FxEmitterPrt_c *prtPtr = (FxEmitterPrt_c *)m_particleList.GetHead();
@@ -225,19 +225,22 @@ int32 FxEmitterBP_c::Update(float deltaTime)
         {
             prtPtr = (FxEmitterPrt_c *)m_particleList.GetNext(prtPtr);
         }
-        else if (UpdateParticle(deltaTime, prtPtr))
-        {
-            FxEmitterPrt_c *nextPrtPtr = (FxEmitterPrt_c *)m_particleList.GetNext(prtPtr);
-
-            m_particleList.RemoveItem(prtPtr);
-
-            g_fxMan.ReturnParticle(prtPtr);
-
-            prtPtr = nextPrtPtr;
-        }
         else
         {
-            prtPtr = (FxEmitterPrt_c *)m_particleList.GetNext(prtPtr);
+            if (UpdateParticle(deltaTime, prtPtr))
+            {
+                FxEmitterPrt_c *nextPrtPtr = (FxEmitterPrt_c *)m_particleList.GetNext(prtPtr);
+
+                m_particleList.RemoveItem(prtPtr);
+
+                g_fxMan.ReturnParticle(prtPtr);
+
+                prtPtr = nextPrtPtr;
+            }
+            else
+            {
+                prtPtr = (FxEmitterPrt_c *)m_particleList.GetNext(prtPtr);
+            }
         }
     }
 

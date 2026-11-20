@@ -912,16 +912,18 @@ bool CTaskSimpleInAir::MakeAbortable(CPed *pPed, const int iPriority, const CEve
 
     if (!bAbort)
         return false;
-
-    if (m_pAnim)
+    else
     {
-        m_pAnim->SetBlendDelta(-8.0f);
-        m_pAnim->SetFlag(ABA_FLAG_ISBLENDAUTOREMOVE);
-        m_pAnim->SetFinishCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
-        m_pAnim = NULL;
+        if (m_pAnim)
+        {
+            m_pAnim->SetBlendDelta(-8.0f);
+            m_pAnim->SetFlag(ABA_FLAG_ISBLENDAUTOREMOVE);
+            m_pAnim->SetFinishCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
+            m_pAnim = NULL;
+        }
+        pPed->m_nPedFlags.bIsInTheAir = false;
+        return true;
     }
-    pPed->m_nPedFlags.bIsInTheAir = false;
-    return true;
 }
 
 static TweakFloat IN_AIR_PUSH_FRAC = 0.5f;
@@ -2484,10 +2486,12 @@ CEntity *CTaskSimpleClimb::TestForClimb(CPed *pPed, CVector &vecTargetPos, float
 
         if (!ScanToGrab(pPed, vecTemp, fTemp, nTemp, false, true, false, &vecTempHoldPos))
             return pGrabEnt;
-
-        // no room to stand up at the edge: a heading below -1000 tells CTaskSimpleInAir to stop trying to climb
-        fGrabHeading = -9999.9f;
-        return NULL;
+        else
+        {
+            // no room to stand up at the edge: a heading below -1000 tells CTaskSimpleInAir to stop trying to climb
+            fGrabHeading = -9999.9f;
+            return NULL;
+        }
     }
     return pGrabEnt;
 }

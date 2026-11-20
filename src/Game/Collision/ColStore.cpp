@@ -233,11 +233,10 @@ void SetIfCollisionIsRequiredReducedBB(const CVector2D &posn, void *data)
 {
     ColDef *pColDef = (ColDef *)data;
 
-    if (pColDef->bb.DoesIntersect(posn, -80.0f))
-    {
-        if (entityAreaCode != 0 && pColDef->interior || entityAreaCode == 0 && !pColDef->interior)
-            pColDef->required = true;
-    }
+    if (pColDef->bb.DoesIntersect(posn, -80.0f) &&
+        (entityAreaCode != 0 && pColDef->interior ||
+         entityAreaCode == 0 && !pColDef->interior))
+        pColDef->required = true;
 }
 
 // the crack moved it: the original reaches the CVector2D at esp + 0 with no displacement, cl with a zero one, so it's
@@ -291,17 +290,17 @@ void CColStore::LoadCollision(CVector posn, bool bLoadScene)
 
     for (int32 j = 0; j < 75; j++)
     {
+        cleanup_entity_struct *pMissionEntity = &pMissionEntities[j];
         CPhysical *pEntity = NULL;
-
-        if (pMissionEntities[j].Type == CLEANUP_CAR)
+        if (pMissionEntity->Type == CLEANUP_CAR)
         {
-            pEntity = CPools::GetVehiclePool().GetAt(pMissionEntities[j].Id);
+            pEntity = CPools::GetVehiclePool().GetAt(pMissionEntity->Id);
             if (pEntity && pEntity->GetStatus() == STATUS_WRECKED)
                 continue;
         }
-        else if (pMissionEntities[j].Type == CLEANUP_CHAR)
+        else if (pMissionEntity->Type == CLEANUP_CHAR)
         {
-            CPed *pPed = CPools::GetPedPool().GetAt(pMissionEntities[j].Id);
+            CPed *pPed = CPools::GetPedPool().GetAt(pMissionEntity->Id);
             if (pPed && (pPed->GetPedState() == PED_DIE || pPed->GetPedState() == PED_DEAD))
                 continue;
             pEntity = pPed;
