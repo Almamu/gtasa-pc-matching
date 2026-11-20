@@ -1765,7 +1765,7 @@ bool CGarage::IsStaticPlayerCarEntirelyInside()
         FindPlayerVehicle()->GetBaseVehicleType() != VEHICLE_TYPE_BIKE)
         return false;
 
-    if (FindPlayerPed()->GetPedIntelligence()->GetTaskManager().FindActiveTaskByType(CTaskTypes::TASK_COMPLEX_LEAVE_CAR))
+    if (FindPlayerPed()->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_LEAVE_CAR))
         return false;
 
     pCar = (CAutomobile *)FindPlayerVehicle();
@@ -1902,6 +1902,8 @@ void CGarage::Update(Int32 MyIndex)
 
     if (Flags.bRotatyDoor)
     {
+        // FAKEMATCH (#3473): libGTASA's DWARF has no inlined GetState() on this line (867; Android's text reads State);
+        // with `State == GSTATE_OPENING` cl differs (48 bytes from +e28)
         if ((GetState() == GSTATE_OPENING && Openness > 0.4f) || State == GSTATE_OPEN)
         {
             Flags.bShouldDoorsHaveCollision = false;
