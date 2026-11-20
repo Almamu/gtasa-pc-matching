@@ -43,7 +43,7 @@ address,source,symbol,size,fill
 874bec,src/Game/win/osw.cpp,??_C@_0BF@PEIADCBM@movies?2GTAtitles?4mpg?$AA@,24,00
 874c04,src/Game/win/osw.cpp,??_C@_0BA@JFAFDKAI@movies?2Logo?4mpg?$AA@,20,00
 8a59f0,src/Game/win/osw.cpp,_$S2,32,00
-8d6220,src/Game/win/osw.cpp,_GcurSelVM,4,00
+8d6214,src/Game/win/osw.cpp,?nCodeCheckEnabled@@3HA,56,00
 c8cf68,src/Game/win/osw.cpp,?windowsVersion@@3HA,20992,00
 c92168,src/Game/win/osw.cpp,?gUserTracksDir@?1??InitUserDirectories@@YAPADXZ@4PADA,256,00
 c92268,src/Game/win/osw.cpp,?gGalleryDir@?1??InitUserDirectories@@YAPADXZ@4PADA,256,00

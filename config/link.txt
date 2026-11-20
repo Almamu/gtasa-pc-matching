@@ -24226,8 +24226,6 @@ data/008d6110_unk_8d6110.asm
 data/008d612c.asm
 data/008d6140_unk_8d6140.asm
 data/008d6214_unk_8d6214.asm
-data/008d6220_GcurSelVM.asm
-data/008d6224_AppClassName.asm
 data/008d624c_atomicTKList.asm
 data/008d62e8_rpTieFreeListBlockSize.asm
 data/008d62f8_lightTKList.asm
@@ -24300,7 +24298,6 @@ bss/0097f668_unk_97f668.asm
 bss/00a43240_unk_a43240.asm
 bss/00a43248_ZN8CRestart35bOverrideRespawnBasePointForMissionE.asm
 bss/00a43438_ZN11CRoadBlocks7InOrOutE.asm
-bss/00a43588_unk_a43588.asm
 bss/00a43c78_ScriptParams.asm
 bss/00a95148_unk_a95148.asm
 bss/00a95160_unk_a95160.asm
@@ -24473,7 +24470,6 @@ bss/00c09844_unk_c09844.asm
 bss/00c09894_pNastyClump.asm
 bss/00c098b8_unk_c098b8.asm
 bss/00c098d0_ZN10CPedGroups20ScriptReferenceIndexE.asm
-bss/00c098f0_unk_c098f0.asm
 bss/00c0afe0_ZN19CDecisionMakerTypes7m_typesE.asm
 bss/00c0b030_ZN19CDecisionMakerTypes19m_pPedDecisionTypesE.asm
 bss/00c0b1b8_unk_c0b1b8.asm
