@@ -27,11 +27,24 @@ float MAX_CUTJUMP_TIME = 32.0f;
 
 void CCamera::LoadPathSplines(int32 fid)
 {
+    // libGTASA's DWARF declares these, unused (constant values or no location, lines 31-41), as Android's text has them
+    bool isLoading = true;
+    int32 filePosn = 0;
+    int32 fileSize = 0;
+    int32 PathPosn = 0;
+    char FloatHolder[15];
+    char ExponentialHolder[15];
+    float ExponentialAsFloat = 0.0f;
+    int ExponentialPosition = 0;
+    int FloatPosition = 0;
+    int SplineType = 0;
+
     DeleteCutSceneCamDataMemory();
 
     int32 loading = -1;
     bool finished = true;
     int32 num = 0;
+    int32 numTokens; // unused (DWARF line 49, no location)
     float *pData;
     char *pLine;
     char *pToken;

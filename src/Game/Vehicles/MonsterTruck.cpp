@@ -329,7 +329,7 @@ int32 CMonsterTruck::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoi
         int32 i;
         CColModel &colModel = GetColModel();
         CCollisionData *pColData = colModel.GetCollisionData();
-        int32 nNoOfCollisions;
+        int32 nNoOfCollisions = 0; // libGTASA's location list starts at 0
         int32 nNoOfWheelCollisions = 0;
         float aTempWheelRatios[4];
 
@@ -354,7 +354,7 @@ int32 CMonsterTruck::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoi
             for (i = 0; i < 4; i++)
             {
                 if (aTempWheelRatios[i] > m_aWheelSuspensionHeights[i] &&
-                    (m_nFlags.bUsesCollision || nNoOfCollisions == 0))
+                    (GetUsesCollision() || nNoOfCollisions == 0))
                 {
                     nNoOfWheelCollisions++;
 

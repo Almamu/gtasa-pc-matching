@@ -306,6 +306,9 @@ CFire *CFireManager::StartFire(CEntity *pBurningEntity, CEntity *pStartedFireEnt
                                                  : gFireManager.m_nMaxGenerationsAllowed;
 
         pNewFire->CreateFxSysForStrength(&pNewFire->m_vLocation, NULL);
+
+        // libGTASA's DWARF declares posFire here (716, no location), with no code after it
+        CVector posFire;
     }
 
     return pNewFire;

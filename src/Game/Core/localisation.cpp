@@ -36,17 +36,23 @@ void CLocalisation::SetGermanGame()
 // The getters return their flags as 0 or 1 (the bool8 is compared with 0)
 bool8 CLocalisation::GermanGame()
 {
-    return germanGame != false;
+    if (germanGame)
+        return true;
+    return false;
 }
 
 bool8 CLocalisation::FrenchGame()
 {
-    return frenchGame != false;
+    if (frenchGame)
+        return true;
+    return false;
 }
 
 bool8 CLocalisation::Metric()
 {
-    return FrontEndMenuManager.m_PrefsLanguage != LANGUAGE_ENGLISH;
+    if (FrontEndMenuManager.m_PrefsLanguage == LANGUAGE_ENGLISH)
+        return false;
+    return true;
 }
 
 bool8 CLocalisation::Blood()
@@ -61,7 +67,9 @@ bool8 CLocalisation::Porn()
 
 bool8 CLocalisation::ScreamsFromKills()
 {
-    return !germanGame;
+    if (germanGame)
+        return false;
+    return true;
 }
 
 bool8 CLocalisation::Prostitutes()
@@ -77,30 +85,42 @@ bool8 CLocalisation::KickingWhenDown()
 
 bool8 CLocalisation::ShootLimbs()
 {
-    return nastyGame != false;
+    if (!nastyGame)
+        return false;
+    return true;
 }
 
 bool8 CLocalisation::KnockDownPeds()
 {
-    return nastyGame != false;
+    if (!nastyGame)
+        return false;
+    return true;
 }
 
 bool8 CLocalisation::KillFrenzy()
 {
-    return nastyGame != false;
+    if (!nastyGame)
+        return false;
+    return true;
 }
 
 bool8 CLocalisation::StealFromDeadPed()
 {
-    return nastyGame != false;
+    if (!nastyGame)
+        return false;
+    return true;
 }
 
 bool8 CLocalisation::KillPeds()
 {
-    return nastyGame != false;
+    if (!nastyGame)
+        return false;
+    return true;
 }
 
 bool8 CLocalisation::PedsOnFire()
 {
-    return nastyGame != false;
+    if (!nastyGame)
+        return false;
+    return true;
 }

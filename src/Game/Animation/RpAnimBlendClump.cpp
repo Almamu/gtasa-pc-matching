@@ -501,7 +501,8 @@ int32 RpAnimBlendClumpGetNumAssociations(RpClump *pClump)
     CAnimBlendClumpData *pAnimBlendClump = RPANIMBLENDCLUMPDATAPTR(pClump);
     int32 count = 0;
 
-    for (ListLink *pList = pAnimBlendClump->m_list.pNext; pList; pList = pList->pNext)
+    ListLink *pList;
+    for (pList = pAnimBlendClump->m_list.pNext; pList; pList = pList->pNext)
         count++;
 
     return count;

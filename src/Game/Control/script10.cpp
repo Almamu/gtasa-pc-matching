@@ -438,12 +438,15 @@ void CTheScripts::AddToWaitingForScriptBrainArray(CEntity *pEntity, Int16 Script
 {
     Int16 loop, free_index = -1;
 
-    for (loop = 0; loop < 150; loop++)
+    // a while, not Android's for: libGTASA has the step on its own line at the body's end (859:7), the test at 841:2
+    loop = 0;
+    while (loop < 150)
     {
         if (EntitiesWaitingForScriptBrain[loop].pEntity == NULL)
             free_index = loop;
         else if (EntitiesWaitingForScriptBrain[loop].pEntity == pEntity)
             return;
+        loop++;
     }
 
     if (free_index >= 0)
@@ -1929,7 +1932,9 @@ void CTheScripts::ProcessWaitingForScriptBrainArray()
 
     const CVector PlayerPos = FindPlayerCentreOfWorld(CWorld::PlayerInFocus);
 
-    for (loop = 0; loop < 150; loop++)
+    // a while, not Android's for: libGTASA has the step on its own line at the body's end (983:7), the test at 920:2
+    loop = 0;
+    while (loop < 150)
     {
         // PC tests the entry before copying it out, where Android copies it first
         if (EntitiesWaitingForScriptBrain[loop].pEntity)
@@ -1964,6 +1969,7 @@ void CTheScripts::ProcessWaitingForScriptBrainArray()
                 break;
             }
         }
+        loop++;
     }
 }
 
