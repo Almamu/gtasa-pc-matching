@@ -275,7 +275,7 @@ void FxEmitterBP_c::Render(RwCamera *camPtr, uint32 txdHashKey, float brightness
         return;
     }
 
-    RwImVertexIndex axisVertexIndices[4];
+    static RwImVertexIndex axisVertexIndices[4];
     RwV3d prtUp, prtRight, prtAt;
     RwRaster *pRaster = RwTextureGetRaster(m_texturePtr);
     RwRaster *pNewRaster;
@@ -472,9 +472,10 @@ void FxEmitterBP_c::Render(RwCamera *camPtr, uint32 txdHashKey, float brightness
         renderInfo.size.x = renderInfo.size.x + (prtPtr->m_randR / 255.0f - 0.5f) * renderInfo.sizeBias.x;
         renderInfo.size.y = renderInfo.size.y + (prtPtr->m_randG / 255.0f - 0.5f) * renderInfo.sizeBias.y;
 
-        // Android's fade constants: PC has no fade, but they count among the function's valued locals
-        const float fadeAreaStart = 2.0f;
-        const float fadeAreaEnd = 4.0f;
+        // statics in libGTASA's DWARF (849/850, plain floats, before the parameters), which mobile's fade folds
+        // in. PC has no fade and doesn't read them (unused, they cost nothing under cl, nor as plain consts now)
+        static float fadeAreaStart = 2.0f;
+        static float fadeAreaEnd = 4.0f;
 
         if (prtPtr->m_multSize < 255)
         {
@@ -653,7 +654,7 @@ void FxEmitterBP_c::RenderHeatHaze(RwCamera *camPtr, uint32 txdHashKey, float br
         return;
     }
 
-    RwImVertexIndex axisVertexIndices[4];
+    static RwImVertexIndex axisVertexIndices[4];
     RwV3d prtUp, prtRight, prtAt;
     RwRaster *pRaster = RwTextureGetRaster(m_texturePtr);
     RwRaster *pNewRaster;

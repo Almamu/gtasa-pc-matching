@@ -3604,7 +3604,7 @@ void CAutomobile::HydraulicControl()
    loss is Android's if/else, with the player's arm an if/else too (`?:` there gives it its own subtraction), which
    matches the original's shared `fsubr [m_nHealth]`.
    Everything else is PC's: it tests fImpulse == 0.0f first, inlines a ReduceVehicleDamage with no strap3 test, swaps the
-   arguments of its MIN and MAX, has no fSideForce for the rear bumper and doesn't make the rc vehicles' test an else */
+   arguments of its MIN and MAX and doesn't make the rc vehicles' test an else */
 void CAutomobile::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDamageEntity, CVector *pVecDamagePos,
                                 CVector *pVecDamageNormal, eWeaponType weaponType)
 {
