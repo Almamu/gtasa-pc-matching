@@ -1811,8 +1811,8 @@ void CPad::Initialise()
         Pads[C].Mode = 0;
     }
 
-    m_bMapPadOneToPadTwo = false;
-    m_bDebugCamPCOn = false;
+    SetMapPadOneToPadTwo(false);
+    SetDebugCamPC(false);
 }
 
 // PC's: the mouse's buttons and wheel from DirectInput's capabilities

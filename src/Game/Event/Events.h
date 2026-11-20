@@ -81,9 +81,20 @@ public:
     void Flush();
 };
 
+// The queues' limits are the DWARF's anonymous enums in the two classes (Events.h:138, 193), as Android's Events.h has
+// them. ms_iQueueSize (Events.h:158, 211), CountEvents and CountTasks (Events.h:153-154, 206-207) and
+// SetFacialResponseTaskType (Events.h:239) are libGTASA's DWARF declarations that no unit of libGTASA defines (Android's
+// Events.h has them too); they pay for the count-fragile units' header moves (#3499)
 class CInformFriendsEventQueue
 {
-    static CInformFriendsEvent ms_informFriendsEvents[8];
+    enum
+    {
+        MAX_QUEUE_SIZE = 8,
+        MIN_INFORM_TIME = 300,  // a friend is informed 300 to 800 ms after the event
+        MAX_INFORM_TIME = 800,
+    };
+    static int ms_iQueueSize;
+    static CInformFriendsEvent ms_informFriendsEvents[MAX_QUEUE_SIZE];
 public:
     CInformFriendsEventQueue();
     ~CInformFriendsEventQueue();
@@ -91,6 +102,8 @@ public:
     static bool Add(CPed *pPedToInform, CEvent *pEvent);
     static void Process();
     static void Flush();
+    static int CountEvents();
+    static int CountTasks(SArray<CTask *> &);
 };
 
 class CInformGroupEvent
@@ -110,7 +123,12 @@ public:
 
 class CInformGroupEventQueue
 {
-    static CInformGroupEvent ms_informGroupEvents[8];
+    enum
+    {
+        MAX_QUEUE_SIZE = 8,
+    };
+    static int ms_iQueueSize;
+    static CInformGroupEvent ms_informGroupEvents[MAX_QUEUE_SIZE];
 public:
     CInformGroupEventQueue();
     ~CInformGroupEventQueue();
@@ -118,6 +136,8 @@ public:
     static bool Add(CPed *pPedWhoInformed, CPedGroup *pPedGroup, CEvent *pEvent);
     static void Process();
     static void Flush();
+    static int CountEvents();
+    static int CountTasks(SArray<CTask *> &);
 };
 
 class CEventEditableResponse : public CEvent
@@ -141,6 +161,7 @@ public:
     virtual bool HasEditableResponse() const { return true; }  // vtable 9
     virtual CEvent *CloneEditable() const = 0;  // vtable 16
     void SetResponseTaskType(const int iTaskType) { m_iTaskType = iTaskType; }
+    void SetFacialResponseTaskType(const int);
     void ComputeResponseTaskType(CPed *pPed, const bool bUseInGroupDecisionMaker);
     void ComputeResponseTaskType(CPedGroup *pPedGroup);
     int GetResponseTaskType() const { return m_iTaskType; }
@@ -1850,13 +1871,20 @@ public:
     virtual bool TakesPriorityOver(const CEvent &otherEvent) const;  // vtable 11
     int GetCommandType() const { return m_iType; }
     CPed *GetSourcePed() const { return m_pPed; }
+    // m_iType's commands: the DWARF's anonymous enum in the class (Events.h:3275), as Android's Events.h has it
+    enum
+    {
+        GROUP_COMMAND_ATTACK,
+        GROUP_COMMAND_RETREAT,
+        GROUP_COMMAND_GATHER,
+    };
 };
 
 class CEventPlayerCommandToGroupAttack : public CEventPlayerCommandToGroup
 {
 public:
     CEventPlayerCommandToGroupAttack(CPed *pPed)
-        : CEventPlayerCommandToGroup(0, pPed)
+        : CEventPlayerCommandToGroup(GROUP_COMMAND_ATTACK, pPed)
     {
     }
     virtual ~CEventPlayerCommandToGroupAttack() {}  // vtable 0
@@ -1870,7 +1898,7 @@ class CEventPlayerCommandToGroupGather : public CEventPlayerCommandToGroup
 {
 public:
     CEventPlayerCommandToGroupGather(CPed *pPed)
-        : CEventPlayerCommandToGroup(2, pPed)
+        : CEventPlayerCommandToGroup(GROUP_COMMAND_GATHER, pPed)
     {
     }
     virtual ~CEventPlayerCommandToGroupGather() {}  // vtable 0

@@ -818,6 +818,7 @@ void CWeather::RenderRainStreaks()
         TempBufferRenderIndexList[TempBufferIndicesStored + 1] = TempBufferVerticesStored + 1;
 
         CVector ShiftRandom;
+        float fDropRandom = 0.2f;  // unused (libGTASA's DWARF declares it, its location list 0.2f from here on)
         ShiftRandom.x = CGeneral::GetRandomNumberInRange(-0.2f, 0.2f);
         ShiftRandom.y = CGeneral::GetRandomNumberInRange(-0.2f, 0.2f);
         ShiftRandom.z = CGeneral::GetRandomNumberInRange(-0.1f, 0.1f);

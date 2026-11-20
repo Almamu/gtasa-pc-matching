@@ -675,13 +675,12 @@ void Fx_c::AddWheelSand(CVehicle *pVeh, CVector pos, bool8 bWheelsSpinning, floa
         fxMults.m_size = 0.1f + ratio * 0.9f;
 
         float particlesPerMeter = 1.5f;
-        int32 vehicleType = pVeh->GetVehicleType();
-        if (vehicleType == VEHICLE_TYPE_BMX)
+        if (pVeh->GetVehicleType() == VEHICLE_TYPE_BMX)
         {
             particlesPerMeter = 2.0f;
             fxMults.m_size *= 0.25f;
         }
-        else if (vehicleType == VEHICLE_TYPE_BIKE || vehicleType == VEHICLE_TYPE_QUADBIKE)
+        else if (pVeh->GetVehicleType() == VEHICLE_TYPE_BIKE || pVeh->GetVehicleType() == VEHICLE_TYPE_QUADBIKE)
         {
             particlesPerMeter = 2.0f;
             fxMults.m_size *= 0.5f;
@@ -767,13 +766,12 @@ void Fx_c::AddWheelDust(CVehicle *pVeh, CVector pos, bool8 bWheelsSpinning, floa
         fxMults.m_size = 0.1f + ratio * 0.9f;
 
         float particlesPerMeter = 1.5f;
-        int32 vehicleType = pVeh->GetVehicleType();
-        if (vehicleType == VEHICLE_TYPE_BMX)
+        if (pVeh->GetVehicleType() == VEHICLE_TYPE_BMX)
         {
             particlesPerMeter = 2.0f;
             fxMults.m_size *= 0.25f;
         }
-        else if (vehicleType == VEHICLE_TYPE_BIKE || vehicleType == VEHICLE_TYPE_QUADBIKE)
+        else if (pVeh->GetVehicleType() == VEHICLE_TYPE_BIKE || pVeh->GetVehicleType() == VEHICLE_TYPE_QUADBIKE)
         {
             particlesPerMeter = 2.0f;
             fxMults.m_size *= 0.5f;
