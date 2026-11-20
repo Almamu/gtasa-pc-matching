@@ -33,8 +33,15 @@
 #include "../Weapons/WeaponInfo.h"
 #include "../Core/ModelIds.h"
 
+// Android's definitions in Android's order. The original's .bss is InOrOut (a43438), then NumRoadBlocks and
+// bGenerateDynamicRoadBlocks in definition order, then the header constants and the constructed arrays. Their zero
+// initialisers stand for that: under /Yu, a zero-initialised global comes after the plain ones, in definition
+// order (docs/symptoms/2026-11-20-1342-*). Android's have none (K, #3296).
+int32 CRoadBlocks::NumRoadBlocks = 0;
 CNodeAddress CRoadBlocks::RoadBlockNodes[MAXNUMROADBLOCKS];
+bool8 CRoadBlocks::InOrOut[MAXNUMROADBLOCKS];
 CScriptRoadBlock CRoadBlocks::aScriptRoadBlocks[MAXNUMSCRIPTROADBLOCKS];
+bool CRoadBlocks::bGenerateDynamicRoadBlocks = false;
 
 // Equivalent: The same instructions, but for the unrolled loop's first test: the original has the long form of je (0f 84) for a target
 // that's in reach of the short one, 4 bytes more. A for with a break and an early return for C == 16 give the same je

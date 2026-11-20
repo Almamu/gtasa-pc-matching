@@ -567,7 +567,6 @@ aFailedToPauseT,__placed_d874bb8,0
 aMoviesGtatit_0,__placed_d874bd4,0
 aMoviesGtatitle,__placed_d874bec,0
 MultiByteStr,__placed_d874c04,0
-GcurSelVM,__placed_d8d6220,0
 _windowsVersion,__placed_dc8cf68,0
 _DXVersion,__placed_dc8cf68,4
 dwTotalPhysMemory,__placed_dc8cf68,8
@@ -646,3 +645,13 @@ unk_c9246c,__placed_dc9246c,0
 unk_874748,__placed_d874748,0
 unk_87474c,__placed_d874748,4
 unk_874750,__placed_d874748,8
+unk_8d6214,__placed_d8d6214,0
+_videoModeNotSelected,__placed_d8d6214,4
+_ForegroundApp,__placed_d8d6214,8
+GcurSelVM,__placed_d8d6214,12
+AppClassName,__placed_d8d6214,16
+_memFuncs,__placed_d8d6214,20
+aUnknownvendr_0,__placed_d8d6214,36
+unk_8d623c,__placed_d8d6214,40
+unk_8d6240,__placed_d8d6214,44
+unk_8d6248,__placed_d8d6214,52

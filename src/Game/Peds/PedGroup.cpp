@@ -2867,7 +2867,15 @@ float CPedGroup::FindDistanceToNearestMember(CPed **ppNearestPed)
     return SmallestDistance;
 }
 
+// Android's definitions in Android's order. The original's .bss is the plain ones reversed (ScriptReferenceIndex at
+// c098d0, ms_activeGroups), then ms_bIsPlayerOnAMission and ms_iNoOfPlayerKills in definition order, then the header
+// constants and ms_groups. Those two's zero initialisers stand for that: under /Yu, a zero-initialised global comes
+// after the plain ones (docs/symptoms/2026-11-20-1342-*). Android's have none (K, #3296).
 CPedGroup CPedGroups::ms_groups[MAX_NUM_GROUPS];
+bool CPedGroups::ms_activeGroups[MAX_NUM_GROUPS];
+UInt16 CPedGroups::ScriptReferenceIndex[MAX_NUM_GROUPS];
+bool CPedGroups::ms_bIsPlayerOnAMission = false;
+int CPedGroups::ms_iNoOfPlayerKills = 0;
 
 int32 CPedGroups::AddGroup()
 {

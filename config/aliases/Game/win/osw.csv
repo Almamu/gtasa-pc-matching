@@ -28,6 +28,7 @@ name,label
 ??_C@_0BJ@DCPLFKPH@Failed?5to?5pause?5the?5MPEG?$AA@,aFailedToPauseT
 ??_C@_0BL@ICENPBML@About?5to?5check?5CD?5drive?4?4?4?$AA@,aAboutToCheckCd
 ??_C@_0BM@ENEGEKGO@?2GTA?5San?5Andreas?5User?5Files?$AA@,aGtaSanAndreasU
+??_C@_0BN@FELNJMNH@Grand?5theft?5auto?5San?5Andreas?$AA@,aGrandTheftAuto
 ??_C@_0CA@BJCJHFDL@GTA?5Audio?5DVD?5has?5been?5inserted?$AA@,aGtaAudioDvdHas
 ??_C@_0CC@HHDMEDOE@Cannot?5find?5800x600x32?5video?5mod@,Text
 ??_C@_0CK@IELEKLMC@Exiting?5game?5as?5Audio?5CD?5was?5not@,aExitingGameAsA
@@ -163,5 +164,5 @@ __real@42c80000,unk_858628
 __real@43000000,unk_858bf4
 __real@447a0000,unk_858c4c
 __real@4f800000,unk_858c54
-_aUnknownvendr_0,aUnknownvendr_0
+_cpuVendor,aUnknownvendr_0
 _arrayOfVideomode,arrayOfVideomode

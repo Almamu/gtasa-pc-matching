@@ -10,4 +10,4 @@ address,source,symbol,size,fill
 88ed10,src/Game/Control/roadblocks.cpp,?CreateRoadBlockBetween2Points@CRoadBlocks@@SAXVCVector@@0I@Z,60,00
 88ed4c,src/Game/Control/roadblocks.cpp,?GenerateRoadBlocks@CRoadBlocks@@SAXXZ,44,00
 8a42d0,src/Game/Control/roadblocks.cpp,_$S2,28,00
-a43588,src/Game/Control/roadblocks.cpp,_MIN_HORIZONTAL_ACCEL,1776,00
+a43438,src/Game/Control/roadblocks.cpp,?InOrOut@CRoadBlocks@@2PAEA,2112,00

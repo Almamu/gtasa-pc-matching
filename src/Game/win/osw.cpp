@@ -271,11 +271,16 @@ extern "C" IDirect3D9 *__stdcall Direct3DCreate9(UINT SDKVersion);
 #define D3DFMT_X8R8G8B8 22
 #define D3DFMT_R5G6B5 23
 
+// osw.cpp's .data (8d6214-8d624c), in the original's order
+int nCodeCheckEnabled = 32; // real name unknown: named from its use in CheckCodeSum (was unk_8d6214)
+RwBool videoModeNotSelected = TRUE;
+RwBool ForegroundApp = TRUE;
 static RwInt32 GcurSelVM = -1;
-
-extern RwBool ForegroundApp;
-extern RwBool videoModeNotSelected;
-extern RwInt32 nVideoModeListSubSystem; // real name unknown: named from its use in FreeVideoModeList (was unk_8d6248)
+extern "C" char *AppClassName = "Grand theft auto San Andreas";
+RwMemoryFunctions memFuncs = {CMemoryMgr::Malloc, CMemoryMgr::Free, CMemoryMgr::Realloc, CMemoryMgr::Calloc};
+// real name unknown: named from GetCPUVendor, which cpuid fills (was cpuVendor)
+extern "C" char cpuVendor[16] = "UnknownVendr";
+RwInt32 nVideoModeListSubSystem = -1; // real name unknown: named from its use in FreeVideoModeList (was unk_8d6248)
 
 HRESULT ddrawGetAvailableVidMem(LPDWORD total, LPDWORD available)
 {
@@ -741,20 +746,18 @@ RwSubSystemInfo *GetCurrentSubSystemInfo() // real name unknown: named from what
     return &subsystemInfo[uiAdapter];
 }
 
-extern "C" char aUnknownvendr_0[];
-
 char *GetCPUVendor() // real name unknown: named from what it does (PC only) (was sub_745780)
 {
     __asm
     {
         xor eax, eax
         cpuid
-        mov dword ptr aUnknownvendr_0, ebx
-        mov dword ptr aUnknownvendr_0 + 4, edx
-        mov dword ptr aUnknownvendr_0 + 8, ecx
+        mov dword ptr cpuVendor, ebx
+        mov dword ptr cpuVendor + 4, edx
+        mov dword ptr cpuVendor + 8, ecx
     }
 
-    return aUnknownvendr_0;
+    return cpuVendor;
 }
 
 // the CPU's feature flags
@@ -819,9 +822,9 @@ void ReadCPUInfo() // real name unknown: named from what it does (PC only) (was 
     done:
         xor eax, eax
         cpuid
-        mov dword ptr aUnknownvendr_0, ebx
-        mov dword ptr aUnknownvendr_0 + 4, edx
-        mov dword ptr aUnknownvendr_0 + 8, ecx
+        mov dword ptr cpuVendor, ebx
+        mov dword ptr cpuVendor + 4, edx
+        mov dword ptr cpuVendor + 8, ecx
     }
 }
 
@@ -900,8 +903,6 @@ char *InitUserDirectories()
 
     return gUserFilesDir;
 }
-
-extern "C" char *AppClassName;
 
 HWND InitInstance(HANDLE instance)
 {
@@ -1043,9 +1044,6 @@ UInt32 SumCodeDwords(UInt32 *start, UInt32 *end)
 
     return sum;
 }
-
-// osw.cpp's .data, 32 at start, read nowhere else
-extern int nCodeCheckEnabled; // real name unknown: named from its use in CheckCodeSum (was unk_8d6214)
 
 // PC-only, SecuROM's: takes the addresses of two points in its own code, calls SecuROM's API by way of GetCurrentThread
 // (the magic numbers in eax and ecx) while nCodeCheckEnabled is set, and sums the code between the two points; nothing uses
@@ -2199,9 +2197,9 @@ RwBool psInitialize()
     done:
         xor eax, eax
         cpuid
-        mov dword ptr aUnknownvendr_0, ebx
-        mov dword ptr aUnknownvendr_0 + 4, edx
-        mov dword ptr aUnknownvendr_0 + 8, ecx
+        mov dword ptr cpuVendor, ebx
+        mov dword ptr cpuVendor + 4, edx
+        mov dword ptr cpuVendor + 8, ecx
     }
 
     version.dwOSVersionInfoSize = sizeof(version);
