@@ -730,10 +730,9 @@ Int32 CLoadedCarGroup::PickLeastUsedModel(Int32 MaxUsage)
         }
     }
 
-    if (BestUsage > MaxUsage)
-        MI = -1;
-
-    return MI;
+    if (BestUsage <= MaxUsage)
+        return MI;
+    return -1;
 }
 
 Int32 CPopulation::FindNumberOfPedsWeCanPlaceOnBenches()

@@ -2813,22 +2813,26 @@ CTask *CTaskComplexScreamInCarThenLeave::ControlSubTask(CPed *pPed)
     if (m_timer.IsOutOfTime() && m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_CAR_DRIVE && m_pTargetVehicle)
     {
         // Android tests all three in one ||; the original has two copies of the call, which cl never makes itself
-        // (the block log copies only call-free tails, here the 5-unit epilogue)
+        // (the block log copies only call-free tails, here the 5-unit epilogue). libGTASA's tail call to
+        // CreateSubTask is on line 0 (two calls merged) and its one epilogue is on the return's row
         if (m_pTargetVehicle->pDriver == NULL)
-            return CreateSubTask(CTaskTypes::TASK_COMPLEX_LEAVE_CAR_AND_FLEE, pPed);
-        if (m_pTargetVehicle->CanPedStepOutCar(false) || m_pTargetVehicle->CanPedJumpOutCar(pPed))
-            return CreateSubTask(CTaskTypes::TASK_COMPLEX_LEAVE_CAR_AND_FLEE, pPed);
-        pReturnTask = m_pSubTask;
-        pPed->Say(CONTEXT_GLOBAL_PAIN_PANIC, 0, 1.0f, false, false, false);
-        return pReturnTask;
+            pReturnTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_LEAVE_CAR_AND_FLEE, pPed);
+        else if (m_pTargetVehicle->CanPedStepOutCar(false) || m_pTargetVehicle->CanPedJumpOutCar(pPed))
+            pReturnTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_LEAVE_CAR_AND_FLEE, pPed);
+        else
+        {
+            pReturnTask = m_pSubTask;
+            pPed->Say(CONTEXT_GLOBAL_PAIN_PANIC, 0, 1.0f, false, false, false);
+        }
     }
-    if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_CAR_DRIVE)
+    else if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_CAR_DRIVE)
     {
         pReturnTask = m_pSubTask;
         pPed->Say(CONTEXT_GLOBAL_TRAPPED, 0, 1.0f, false, false, false);
-        return pReturnTask;
     }
-    return m_pSubTask;
+    else
+        pReturnTask = m_pSubTask;
+    return pReturnTask;
 }
 
 CTask *CTaskComplexScreamInCarThenLeave::CreateSubTask(const int iSubTaskType, CPed *pPed)

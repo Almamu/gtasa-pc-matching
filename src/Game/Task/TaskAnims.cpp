@@ -700,7 +700,7 @@ CTask *CTaskComplexPlayHandSignalAnim::CreateNextSubTask(CPed *pPed)
 
 CTask *CTaskComplexPlayHandSignalAnim::ControlSubTask(CPed *pPed)
 {
-    CTask *pSubTask = m_pSubTask;
+    CTask *pReturnTask = m_pSubTask;
 
     if (m_useFatHands)
     {
@@ -768,8 +768,11 @@ CTask *CTaskComplexPlayHandSignalAnim::ControlSubTask(CPed *pPed)
             CStreaming::RequestAnimations(ms_animBlock, STRFLAG_FORCE_LOAD);
     }
 
-    if (m_referencedAnims && m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_STAND_STILL)
-        return CreateSubTask(CTaskTypes::TASK_SIMPLE_HANDSIGNAL_ANIM);
+    if (m_referencedAnims)
+    {
+        if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_STAND_STILL)
+            pReturnTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_HANDSIGNAL_ANIM);
+    }
 
-    return pSubTask;
+    return pReturnTask;
 }
