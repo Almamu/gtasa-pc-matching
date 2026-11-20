@@ -88,6 +88,9 @@ public:
     static Int32 StreamAfterRainTimer;
     static float TrafficLightsBrightness;
 private:
+    // Android's: PC defines them (c813ec, c8133c) but nothing reads them
+    static CVector TwisterPos[3];
+    static Int32 TwisterIndex;
     static CAEWeatherAudioEntity m_WeatherAudioEntity;
 public:
     static void Init();

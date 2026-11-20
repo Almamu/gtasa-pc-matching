@@ -41,6 +41,11 @@
 float Windyness[23] = {0.0f, 0.25f, 0.0f, 0.2f, 0.7f, 0.25f, 0.0f, 0.7f, 1.0f, 0.0f, 0.2f, 0.0f,
                        0.4f, 0.0f,  0.3f, 0.7f, 1.0f, 0.0f,  0.3f, 1.5f, 0.0f, 0.0f, 0.0f};
 
+// Android's definitions (its 42-84), in the order the original's .bss (c812a8-c81410) needs. Under the precompiled
+// header the plain ones come out last defined first (TrafficLightsBrightness at c812a8 to OldWeatherType at c81320),
+// then those with a zero initialiser in definition order (Rain at c81324 to Earthquake at c81340: class K, #3296),
+// then the header constants and the constructed ones (m_WeatherAudioEntity, WindDir, TwisterPos). Rain and AddRain's
+// pPrevRain lead the zero-initialised run, where Android has Rain after InTunnelness and pPrevRain at AddRain
 CAEWeatherAudioEntity CWeather::m_WeatherAudioEntity;
 Int16 CWeather::OldWeatherType;
 Int16 CWeather::NewWeatherType;
@@ -53,9 +58,11 @@ float CWeather::CloudCoverage;
 float CWeather::Foggyness;
 float CWeather::Foggyness_SF;
 float CWeather::ExtraSunnyness;
-float CWeather::UnderWaterness;
-float CWeather::InTunnelness;
-float CWeather::Rain;
+float CWeather::Rain = 0.0f;
+static bool32 pPrevRain = FALSE;
+float CWeather::UnderWaterness = 0.0f;
+float CWeather::WaterDepth = 0.0f;
+float CWeather::InTunnelness = 0.0f;
 float CWeather::Sandstorm;
 float CWeather::Wind;
 CVector CWeather::WindDir;
@@ -65,7 +72,8 @@ float CWeather::Rainbow;
 float CWeather::SunGlare;
 float CWeather::HeatHaze;
 float CWeather::HeatHazeFXControl;
-float CWeather::WaterFogFXControl;
+float CWeather::WaterFog;
+float CWeather::WaterFogFXControl = 0.0f;
 float CWeather::HeadLightsSpectrum;
 bool CWeather::LightningBurst;
 bool CWeather::LightningFlash;
@@ -76,6 +84,10 @@ UInt32 CWeather::LightningFlashLastChange;
 Int32 CWeather::LightningStartX;
 Int32 CWeather::LightningStartY;
 Int32 CWeather::CurrentRainParticleStrength;
+// unread on PC, but the original has them: TwisterIndex at c8133c, TwisterPos at c813ec (libGTASA's weather.cpp:79-80)
+CVector CWeather::TwisterPos[3];
+Int32 CWeather::TwisterIndex = 0;
+float CWeather::Earthquake = 0.0f;
 Int32 CWeather::StreamAfterRainTimer = 800;
 bool CWeather::bScriptsForceRain;
 float CWeather::TrafficLightsBrightness;
@@ -621,7 +633,6 @@ void CWeather::AddSandStormParticles()
     }
 }
 
-static bool32 pPrevRain;
 
 void CWeather::AddRain()
 {

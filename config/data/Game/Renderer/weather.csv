@@ -14,6 +14,7 @@ address,source,symbol,size,fill
 8d5ff8,src/Game/Renderer/weather.cpp,?DyingDown@?KA@??Update@CWeather@@SAXXZ@4PAMA,64,00
 8d6038,src/Game/Renderer/weather.cpp,?WindVariation@?KA@??Update@CWeather@@SAXXZ@4PAMA,64,00
 8d6078,src/Game/Renderer/weather.cpp,?mLast@?HG@??Update@CWeather@@SAXXZ@4HA,4,00
+c812a8,src/Game/Renderer/weather.cpp,?TrafficLightsBrightness@CWeather@@2MA,360,00
 c81410,src/Game/Renderer/weather.cpp,?rainAlpha@?BJ@??AddRain@CWeather@@SAXXZ@4MA,4,00
 c81414,src/Game/Renderer/weather.cpp,?rainAlpha@?M@??RenderRainStreaks@CWeather@@SAXXZ@4PAEA,4,00
 c81418,src/Game/Renderer/weather.cpp,?zCoor@?M@??RenderRainStreaks@CWeather@@SAXXZ@4PAHA,4,00
@@ -21,7 +22,7 @@ c8141c,src/Game/Renderer/weather.cpp,?yCoor@?M@??RenderRainStreaks@CWeather@@SAX
 c81420,src/Game/Renderer/weather.cpp,?xCoor@?M@??RenderRainStreaks@CWeather@@SAXXZ@4PAHA,4,00
 c81424,src/Game/Renderer/weather.cpp,?TunnelEnd2@?4??UpdateInTunnelness@CWeather@@SAXXZ@4VCVector@@A,12,00
 c81430,src/Game/Renderer/weather.cpp,?TunnelEnd1@?4??UpdateInTunnelness@CWeather@@SAXXZ@4VCVector@@A,12,00
-c8143c,src/Game/Renderer/weather.cpp,?$S18@?4??UpdateInTunnelness@CWeather@@SAXXZ@4IA,4,00
+c8143c,src/Game/Renderer/weather.cpp,?$S20@?4??UpdateInTunnelness@CWeather@@SAXXZ@4IA,4,00
 c81440,src/Game/Renderer/weather.cpp,?bMaximumWaterFogIntensityReached@?IN@??Update@CWeather@@SAXXZ@4_NA,4,00
 c81444,src/Game/Renderer/weather.cpp,?fWaterFogProcessed@?IN@??Update@CWeather@@SAXXZ@4MA,4,00
 c81448,src/Game/Renderer/weather.cpp,?fHeatHaze@?HG@??Update@CWeather@@SAXXZ@4MA,8,00
