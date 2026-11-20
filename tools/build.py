@@ -36,7 +36,9 @@ to compare against.
 
 The game's cl 13 files are compiled with an empty precompiled header (pch_flags), as the original was built with one
 (#2746): that's what gives a file's .bss the original's order. --no-pch (or GTASA_PCH=0 for any tool that compiles
-through build.py) compiles them without it, for comparison only: that build doesn't match.
+through build.py) compiles them without it, for comparison only: that build doesn't match. GTASA_PCH_FILE=<header>
+makes the precompiled header that file's text instead of the empty one, for experiments only (2026-11-20, pchbss): its
+`#include "..."` lines are found from src/, and what they reach of src/ is in the cache keys (pch_digest).
 """
 import atexit
 import bisect
@@ -133,6 +135,10 @@ RENDERWARE = "RenderWare"
 PCH_VARIABLE = "GTASA_PCH"
 PCH_FOLDER = os.path.join(BUILD, "pch")
 PCH_HEADER = "// empty: the precompiled header of build.py (pch_flags)\n"
+# GTASA_PCH_FILE, for experiments only: a header to precompile instead (docs/decompiling.md#a-real-precompiled-header)
+if os.environ.get("GTASA_PCH_FILE"):
+    with open(os.environ["GTASA_PCH_FILE"]) as f:
+        PCH_HEADER = f.read()
 _pch = {}
 _pch_lock = threading.Lock()
 # hand-written asm in src/, for the few functions that were assembly in the original, assembled as asm/ is
@@ -605,7 +611,7 @@ def compile_key(source, nonmatching=False, extra=()):
     flags = flags + (["/DNONMATCHING"] if nonmatching else []) + extra
     pch = pch_flags(toolchain, flags, source)
     # the precompiled header by what it is, not where it is, so that a shared cache serves every checkout
-    keyed = flags + ([f"/Yu:{hashlib.sha256(PCH_HEADER.encode()).hexdigest()[:16]}"] if pch else [])
+    keyed = flags + ([f"/Yu:{pch_digest()[:16]}"] if pch else [])
     key = b"\0".join([os.path.basename(toolchain).encode(), " ".join(keyed).encode(), stem.encode(), inputs_digest(source, extra)])
     return toolchain, flags + pch, stem, cached_path(hashlib.sha256(key).hexdigest())
 
@@ -627,6 +633,19 @@ def pch_enabled():
     return os.environ.get(PCH_VARIABLE, "1") != "0"
 
 
+_pch_digest = []
+
+
+def pch_digest():
+    """The precompiled header by what it is: its text and everything of src/ its includes reach."""
+    if not _pch_digest:
+        digest = hashlib.sha256(PCH_HEADER.encode())
+        for name in re.findall(r'^\s*#\s*include\s+"([^"]+)"', PCH_HEADER, re.M):
+            digest.update(inputs_digest(os.path.join(INCLUDES[0], name)))
+        _pch_digest.append(digest.hexdigest())
+    return _pch_digest[0]
+
+
 def pch_flags(toolchain, flags, source):
     """Unless GTASA_PCH is 0 (build.py --no-pch), what the game's cl 13 files are compiled with on top of flags to use
     an empty precompiled header, as the original was built with one (#2746: it's what gives a file's .bss the original's
@@ -636,30 +655,33 @@ def pch_flags(toolchain, flags, source):
     if not pch_enabled() or toolchain != vc7.VC7:
         return []
     language = ".c" if source.endswith(".c") else ".cpp"
-    key = hashlib.sha256(" ".join(flags + [language, PCH_HEADER]).encode()).hexdigest()[:16]
+    key = hashlib.sha256(" ".join(flags + [language, pch_digest()]).encode()).hexdigest()[:16]
+    # the default empty header's name is kept; an experiment's (GTASA_PCH_FILE) is named by what it is
+    name = "empty.h" if not os.environ.get("GTASA_PCH_FILE") else f"pch-{pch_digest()[:16]}.h"
     with _pch_lock:
         if key not in _pch and os.path.exists(os.path.join(PCH_FOLDER, key + ".pch")):
             # made by an earlier run or another process: it only depends on its key, and replacing it while another
             # process's cl reads it fails on Windows
-            header = os.path.join(PCH_FOLDER, "empty.h")
+            header = os.path.join(PCH_FOLDER, name)
             pch = os.path.join(PCH_FOLDER, key + ".pch")
             if os.path.exists(header) and open(header).read() == PCH_HEADER:
                 _pch[key] = [f"/FI{vc7.winpath(header)}", f"/Yu{vc7.winpath(header)}", f"/Fp{vc7.winpath(pch)}"]
         if key not in _pch:
             os.makedirs(PCH_FOLDER, exist_ok=True)
-            header = os.path.join(PCH_FOLDER, "empty.h")
+            header = os.path.join(PCH_FOLDER, name)
             pch = os.path.join(PCH_FOLDER, key + ".pch")
             work = tempfile.mkdtemp(prefix="pch.", dir=PCH_FOLDER)
             try:
                 if not os.path.exists(header) or open(header).read() != PCH_HEADER:
-                    with open(os.path.join(work, "empty.h"), "w") as f:
+                    with open(os.path.join(work, name), "w") as f:
                         f.write(PCH_HEADER)
-                    os.replace(os.path.join(work, "empty.h"), header)
+                    os.replace(os.path.join(work, name), header)
                 with open(os.path.join(work, "empty" + language), "w") as f:
-                    f.write('#include "empty.h"\n')
+                    f.write(f'#include "{name}"\n')
                 made = os.path.join(work, "empty.pch")
                 for _ in range(LAUNCH_ATTEMPTS):
-                    result = vc7.run("CL.EXE", list(flags) + [f"/I{vc7.winpath(PCH_FOLDER)}", "/Ycempty.h",
+                    result = vc7.run("CL.EXE", list(flags) + [f"/I{vc7.winpath(PCH_FOLDER)}"] + [f"/I{vc7.winpath(path)}" for path in INCLUDES]
+                                     + [f"/Yc{name}",
                                      f"/Fp{vc7.winpath(made)}", "/Foempty.obj", "empty" + language], work)
                     if LAUNCH_FAILURE not in result.stdout + result.stderr:
                         break
