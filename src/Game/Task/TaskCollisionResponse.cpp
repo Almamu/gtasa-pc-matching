@@ -1025,7 +1025,8 @@ float CTaskComplexWalkRoundCar::ComputeRouteRoundBigCar(const CPed *pPed)
         CPointRoute route(*m_pPointRoute);
         m_pPointRoute->Clear();
         m_pPointRoute->Add(v0);
-        for (int i = 0; i < route.GetSize(); i++)
+        int i;
+        for (i = 0; i < route.GetSize(); i++)
             m_pPointRoute->Add(route.Get(i));
 
         f = CPedGeometryAnalyser::ms_fPedNominalRadius;

@@ -1774,7 +1774,8 @@ Int8 CRunningScript::ProcessCommands1500To1599(Int32 CurrCommand)
                 if (pVeh)
                 {
                     bool bHasSpareSeat = false;
-                    for (int i = 0; i < pVeh->m_nMaxPassengers; i++)
+                    int i;
+                    for (i = 0; i < pVeh->m_nMaxPassengers; i++)
                     {
                         if (pVeh->pPassengers[i] == NULL)
                         {

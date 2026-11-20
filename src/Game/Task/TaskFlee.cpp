@@ -848,7 +848,8 @@ CTask *CTaskComplexFleeAnyMeans::ControlSubTask(CPed *pPed)
                             event.SetResponseTaskType(CTaskTypes::TASK_COMPLEX_LEAVE_CAR_AND_FLEE);
                             m_pStealVehicle->pDriver->GetPedIntelligence()->AddEvent(event, false);
                         }
-                        for (int i = 0; i < m_pStealVehicle->m_nMaxPassengers; i++)
+                        int i;
+                        for (i = 0; i < m_pStealVehicle->m_nMaxPassengers; i++)
                         {
                             if (m_pStealVehicle->pPassengers[i] && !m_pStealVehicle->pPassengers[i]->IsPlayer())
                             {

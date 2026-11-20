@@ -696,8 +696,9 @@ void COcclusion::ProcessBeforeRendering()
 
         if (ListWalkThroughFA != -1)
         {
+            Int32 Tries;
             // 16 far-away occluders a frame, moved to the nearby list when they're near the camera
-            for (Int32 Tries = 0; Tries < 16; Tries++)
+            for (Tries = 0; Tries < 16; Tries++)
             {
                 if (ListWalkThroughFA == -1)
                     break;

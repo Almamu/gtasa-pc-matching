@@ -510,7 +510,8 @@ bool CEventEditableResponse::InformVehicleOccupants(CPed *pPed) const
             pDriver->GetPedIntelligence()->AddEvent(*pCopy, false);
             delete pCopy;
         }
-        for (int i = 0; i < pVehicle->m_nMaxPassengers; i++)
+        int i;
+        for (i = 0; i < pVehicle->m_nMaxPassengers; i++)
         {
             CPed *pPassenger = pVehicle->pPassengers[i];
             if (pPassenger && pPassenger != pPed)
