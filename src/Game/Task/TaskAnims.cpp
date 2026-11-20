@@ -116,7 +116,7 @@ CTaskSimpleRunAnim::CTaskSimpleRunAnim(const AssocGroupId animGroup, const Anima
 }
 
 CTaskSimpleRunAnim::CTaskSimpleRunAnim(const AssocGroupId animGroup, const AnimationId animID, const float fBlendDelta,
-                                       const int iTaskType, const char *pName, const bool bHoldLastFrame)
+                                       const int iTaskType, const char *pTaskName, const bool bHoldLastFrame)
     : CTaskSimpleAnim(bHoldLastFrame),
       m_animGroup(animGroup),
       m_animID(animID),
@@ -144,7 +144,7 @@ void CTaskSimpleRunAnim::StartAnim(CPed *pPed)
 
 CTaskSimpleRunNamedAnim::CTaskSimpleRunNamedAnim(const char *pAnimName, const char *pAnimGroupName, const int32 flags,
                                                  const float fBlendDelta, const int iTime, const bool bDontInterrupt,
-                                                 const bool bRunInSequence, const bool bOffsetAtEnd,
+                                                 const bool bRunInSequence, const bool bOffsetPed,
                                                  const bool bHoldLastFrame)
     : CTaskSimpleAnim(bHoldLastFrame),
       m_fBlendDelta(fBlendDelta),
@@ -154,7 +154,7 @@ CTaskSimpleRunNamedAnim::CTaskSimpleRunNamedAnim(const char *pAnimName, const ch
 {
     m_bDontInterrupt = bDontInterrupt;
     m_bRunInSequence = bRunInSequence;
-    m_bOffsetAtEnd = bOffsetAtEnd;
+    m_bOffsetAtEnd = bOffsetPed;
     m_bOffsetAvailable = false;
 
     strcpy(m_animName, pAnimName);
@@ -291,7 +291,7 @@ CTaskSimpleRunTimedAnim::CTaskSimpleRunTimedAnim(const AssocGroupId animGroup, c
 
 CTaskSimpleRunTimedAnim::CTaskSimpleRunTimedAnim(const AssocGroupId animGroup, const AnimationId animID,
                                                  const float fBlendDelta, const float fBlendOutDelta,
-                                                 const int iDuration, const int iTaskType, const char *pName,
+                                                 const int iDuration, const int iTaskType, const char *pTaskName,
                                                  const bool bHoldLastFrame)
     : CTaskSimpleAnim(bHoldLastFrame),
       m_animGroup(animGroup),
@@ -404,12 +404,12 @@ void CTaskSimpleRunAnimLoopedMiddle::StartAnim(CPed *pPed)
 }
 
 CTaskSimplePlayHandSignalAnim::CTaskSimplePlayHandSignalAnim(const AnimationId animId, const float fBlendDelta,
-                                                             bool8 bUseFatHands, const bool bHoldLastFrame)
+                                                             bool8 useFatHands, const bool bHoldLastFrame)
     : CTaskSimpleAnim(bHoldLastFrame)
 {
     m_animId = animId;
     m_fBlendDelta = fBlendDelta;
-    m_useFatHands = bUseFatHands;
+    m_useFatHands = useFatHands;
     m_pLeftHand = NULL;
     m_pRightHand = NULL;
 }

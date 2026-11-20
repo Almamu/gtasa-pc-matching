@@ -6256,7 +6256,7 @@ void CCarCtrl::GenerateOneRandomCar()
     CNodeAddress FromNode, ToNode;
     int32 CarRating, CarModel;
     CVehicle *pNewVehicle;
-    CVector Result, Dir, SetCoors, ResultSpeed, DirF, Diff;
+    CVector Result, DirF, SetCoors, ResultSpeed, Dir, Diff;
     CVector RelSpeed, RelCoors;
     Int16 Link, RandomLinkIndex;
     Int16 TempLanesOurWay, TempLanesOtherWay;
@@ -6680,24 +6680,25 @@ void CCarCtrl::GenerateOneRandomCar()
                         pNewVehicle->AutoPilot.InvertDirOldLink = 1;
                     }
 
-                    Dir = ThePaths.FindNodePointer(ToNode)->GetCoors() - ThePaths.FindNodePointer(FromNode)->GetCoors();
-                    DirF = Dir;
-                    Length2 = CMaths::Sqrt(DirF.x * DirF.x + DirF.y * DirF.y);
+                    DirF =
+                        ThePaths.FindNodePointer(ToNode)->GetCoors() - ThePaths.FindNodePointer(FromNode)->GetCoors();
+                    Dir = DirF;
+                    Length2 = CMaths::Sqrt(Dir.x * Dir.x + Dir.y * Dir.y);
                     if (Length2 == 0.0f)
                     {
-                        DirF.x = 1.0f;
+                        Dir.x = 1.0f;
                     }
                     else
                     {
-                        DirF.x /= Length2;
-                        DirF.y /= Length2;
+                        Dir.x /= Length2;
+                        Dir.y /= Length2;
                     }
-                    Dir.Normalise();
-                    pNewVehicle->GetMatrix().GetForward().x = Dir.x;
-                    pNewVehicle->GetMatrix().GetForward().y = Dir.y;
-                    pNewVehicle->GetMatrix().GetForward().z = Dir.z;
-                    pNewVehicle->GetMatrix().GetRight().x = DirF.y;
-                    pNewVehicle->GetMatrix().GetRight().y = -DirF.x;
+                    DirF.Normalise();
+                    pNewVehicle->GetMatrix().GetForward().x = DirF.x;
+                    pNewVehicle->GetMatrix().GetForward().y = DirF.y;
+                    pNewVehicle->GetMatrix().GetForward().z = DirF.z;
+                    pNewVehicle->GetMatrix().GetRight().x = Dir.y;
+                    pNewVehicle->GetMatrix().GetRight().y = -Dir.x;
                     pNewVehicle->GetMatrix().GetRight().z = 0.0f;
                     pNewVehicle->GetMatrix().GetUp().x = 0.0f;
                     pNewVehicle->GetMatrix().GetUp().y = 0.0f;

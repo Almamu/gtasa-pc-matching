@@ -562,8 +562,8 @@ CTask *CTaskComplexMedicTreatInjuredPed::CreateSubTask(const int iSubTaskType)
 }
 
 
-CTaskComplexPresentIDToCop::CTaskComplexPresentIDToCop(CPed *pHassleCop)
-    : m_pHassleCop(pHassleCop)
+CTaskComplexPresentIDToCop::CTaskComplexPresentIDToCop(CPed *pCop)
+    : m_pHassleCop(pCop)
 {
     REGISTER_REFERENCE(m_pHassleCop, (CEntity **)&m_pHassleCop);
 }

@@ -61,9 +61,9 @@ public:
 
 typedef class CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard> TTaskComplexSeekEntityStandard;
 
-CTaskSimpleArrestPed::CTaskSimpleArrestPed(CPed *pPed)
+CTaskSimpleArrestPed::CTaskSimpleArrestPed(CPed *pArrestedPed)
     : CTaskSimple(),
-      m_pArrestedPed(pPed),
+      m_pArrestedPed(pArrestedPed),
       m_bIsFinished(false),
       m_pAnim(NULL)
 {
@@ -1771,32 +1771,32 @@ CTask *CTaskComplexCopInCar::CreateSubTask(const int iSubTaskType, CPed *pPed) c
     }
     case CTaskTypes::TASK_COMPLEX_CAR_DRIVE_MISSION:
     {
-        int32 mission;
-        float speed;
+        int32 iMissionType;
+        float fDriveSpeed;
         if (m_pTargetPed->IsPlayer())
         {
             if (m_pTargetPed->m_nPedFlags.bInVehicle)
             {
-                mission = CCarAI::FindPoliceCarMissionForWantedLevel();
-                speed = CCarAI::FindPoliceCarSpeedForWantedLevel(m_pCopVehicle);
+                iMissionType = CCarAI::FindPoliceCarMissionForWantedLevel();
+                fDriveSpeed = CCarAI::FindPoliceCarSpeedForWantedLevel(m_pCopVehicle);
             }
             else
             {
-                mission = 43;
-                speed = CCarAI::FindPoliceCarSpeedForWantedLevel(m_pCopVehicle);
+                iMissionType = 43;
+                fDriveSpeed = CCarAI::FindPoliceCarSpeedForWantedLevel(m_pCopVehicle);
             }
         }
         else
         {
-            speed = m_pCopVehicle->pHandling->Transmission.m_fMaxFlatVelocity * 60.0f * 0.9f;
+            fDriveSpeed = m_pCopVehicle->pHandling->Transmission.m_fMaxFlatVelocity * 60.0f * 0.9f;
             if (m_pTargetPed->m_nPedFlags.bInVehicle)
-                mission = (rand() & 3) < 2 ? 4 : 2;
+                iMissionType = (rand() & 3) < 2 ? 4 : 2;
             else
-                mission = 55;
+                iMissionType = 55;
         }
         CTaskComplexCarDriveMission *task = new CTaskComplexCarDriveMission(
             m_pCopVehicle, m_pTargetPed->m_nPedFlags.bInVehicle ? (CEntity *)m_pTargetPed->m_pMyVehicle : m_pTargetPed,
-            mission, (int32)speed, 10.0f);
+            iMissionType, (int32)fDriveSpeed, 10.0f);
         return task;
     }
     case CTaskTypes::TASK_COMPLEX_WANDER:

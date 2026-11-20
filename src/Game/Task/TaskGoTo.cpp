@@ -372,12 +372,12 @@ const float CTaskComplexGoToPointAndStandStill::ms_fSlowDownDistance = 2.0f;
 CTaskComplexGoToPointAndStandStill::CTaskComplexGoToPointAndStandStill(const int iMoveState, const CVector &vTarget,
                                                                        const float fTargetRadius,
                                                                        const float fSlowDownDistance,
-                                                                       const bool bMustOverShootTarget,
+                                                                       const bool bMustOvershootTarget,
                                                                        const bool bStopExactly)
     : CTaskComplex(),
       m_iMoveState(iMoveState)
 {
-    m_bMustOverShootTarget = bMustOverShootTarget;
+    m_bMustOverShootTarget = bMustOvershootTarget;
     m_bStopExactly = bStopExactly;
     m_bTrackingEntity = false;
     m_bWasSuccessful = false;
@@ -581,7 +581,7 @@ bool CTaskComplexGoToPointUntilCollisionAndStandStill::MakeAbortable(CPed *pPed,
 const float CTaskComplexGoToPointAiming::ms_fTargetRadius = 0.5f;
 const float CTaskComplexGoToPointAiming::ms_fSlowDownDistance = 4.0f;
 
-CTaskComplexGoToPointAiming::CTaskComplexGoToPointAiming(const int iMoveState, const CVector &vMovePos,
+CTaskComplexGoToPointAiming::CTaskComplexGoToPointAiming(const int iMoveState, const CVector &vecMovePos,
                                                          CEntity *pAimEntity, CVector vecAimPos,
                                                          const float fTargetRadius, const float fSlowDownDistance)
     : CTaskComplex(),
@@ -591,7 +591,7 @@ CTaskComplexGoToPointAiming::CTaskComplexGoToPointAiming(const int iMoveState, c
 {
     if (m_pAimEntity)
         REGISTER_REFERENCE(m_pAimEntity, &m_pAimEntity);
-    SetTarget(vMovePos, fTargetRadius, fSlowDownDistance, false);
+    SetTarget(vecMovePos, fTargetRadius, fSlowDownDistance, false);
 }
 
 CTaskComplexGoToPointAiming::~CTaskComplexGoToPointAiming()
@@ -1923,11 +1923,11 @@ CTaskComplexWander *CTaskComplexWander::GetWanderTaskByPedType(const int32 pedTy
 }
 
 CTaskComplexWander::CTaskComplexWander(const int iMoveState, const UINT8 iDir, const bool bWanderSensibly,
-                                       float fTargetRadius)
+                                       float targetRadius)
     : CTaskComplex(),
       m_iMoveState(iMoveState),
       m_iDir(iDir),
-      m_targetRadius(fTargetRadius),
+      m_targetRadius(targetRadius),
       m_lastUpdateDirFrameCount(0)
 {
     m_bWanderSensibly = bWanderSensibly;
@@ -2228,8 +2228,8 @@ void CTaskComplexWander::ComputeTargetPos(const CPed *pPed, CVector &vTargetPos,
 }
 
 CTaskComplexWanderGang::CTaskComplexWanderGang(const int iMoveState, const UINT8 iDir, int32 minWanderTime,
-                                               const bool bWanderSensibly, float fTargetRadius)
-    : CTaskComplexWander(iMoveState, iDir, bWanderSensibly, fTargetRadius),
+                                               const bool bWanderSensibly, float targetRadius)
+    : CTaskComplexWander(iMoveState, iDir, bWanderSensibly, targetRadius),
       m_minWanderTime(minWanderTime)
 {
     m_timer.Set(CTimer::GetTimeInMilliseconds(), m_minWanderTime);
