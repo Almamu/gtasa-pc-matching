@@ -804,12 +804,15 @@ short CAECollisionAudioEntity::ChooseCollisionSoundID(UInt8 Surface)
 
     if (gCollisionLookup[Surface][AE_COLLISION_SURFACE_FIRST_SOUND_ID] ==
         gCollisionLookup[Surface][AE_COLLISION_SURFACE_LAST_SOUND_ID])
-        return gCollisionLookup[Surface][AE_COLLISION_SURFACE_FIRST_SOUND_ID];
-
-    do
-        SoundID = CAEAudioUtility::GetRandomNumberInRange(gCollisionLookup[Surface][AE_COLLISION_SURFACE_FIRST_SOUND_ID],
-                                                          gCollisionLookup[Surface][AE_COLLISION_SURFACE_LAST_SOUND_ID]);
-    while (SoundID == m_CollisionSoundIDHistory[Surface]);
+        SoundID = gCollisionLookup[Surface][AE_COLLISION_SURFACE_FIRST_SOUND_ID];
+    else
+    {
+        do
+            SoundID =
+                CAEAudioUtility::GetRandomNumberInRange(gCollisionLookup[Surface][AE_COLLISION_SURFACE_FIRST_SOUND_ID],
+                                                        gCollisionLookup[Surface][AE_COLLISION_SURFACE_LAST_SOUND_ID]);
+        while (SoundID == m_CollisionSoundIDHistory[Surface]);
+    }
 
     return SoundID;
 }

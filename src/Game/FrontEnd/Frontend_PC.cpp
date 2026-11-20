@@ -1386,7 +1386,9 @@ bool8 CMenuManager::CheckRedefineControlInput()
         }
     }
 
-    return m_fieldec || pControlEdit;
+    if (m_fieldec || pControlEdit)
+        return true;
+    return false;
 }
 
 void CMenuManager::DrawControllerBound(uint16 StartingYPos, bool bOppositeScreen)

@@ -140,17 +140,21 @@ UInt16 RandomWindowVals[64] = {
 
 float GetDayNightBalance()
 {
+    float fBDN;
     const float minutes = CClock::GetMinutesSinceMidnight();
 
     if (minutes < 360.0f)
-        return 1.0f;
+        fBDN = 1.0f;
     else if (minutes < 420.0f)
-        return (420.0f - minutes) / 60.0f;
+        fBDN = (420.0f - minutes) / 60.0f;
     else if (minutes < 1200.0f)
-        return 0.0f;
+        fBDN = 0.0f;
     else if (minutes < 1260.0f)
-        return 1.0f - (1260.0f - minutes) / 60.0f;
-    return 1.0f;
+        fBDN = 1.0f - (1260.0f - minutes) / 60.0f;
+    else
+        fBDN = 1.0f;
+
+    return fBDN;
 }
 
 void CRegisteredCorona::Update()

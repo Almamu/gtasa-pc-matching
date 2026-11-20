@@ -70,7 +70,9 @@ RpAtomic *CCarFXRenderer::SetCustomFXAtomicRenderPipelinesVMICB(RpAtomic *pAtomi
 RwBool CCarFXRenderer::IsCCPCPipelineAttached(RpAtomic *pAtomic)
 {
     uint32 pipeID = GetPipelineID(pAtomic);
-    return pipeID == CUSTOM_CAR_ENVMAP_PIPE_ID;
+    if (pipeID == CUSTOM_CAR_ENVMAP_PIPE_ID)
+        return TRUE;
+    return FALSE;
 }
 
 void CCarFXRenderer::SetFxEnvMapLightMult(float m)
