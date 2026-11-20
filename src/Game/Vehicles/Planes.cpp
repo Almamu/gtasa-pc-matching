@@ -102,10 +102,6 @@ static const float NO_PLANE_ZONE1_MIN_Y = 1300.0f;
 static const float NO_PLANE_ZONE1_MAX_X = -2626.0f;
 // real name unknown: named from its use in CPlane::AreWeInNoPlaneZone (was unk_871a94)
 static const float NO_PLANE_ZONE1_MIN_X = -2743.0f;
-// real name unknown: named from its use in CPlane::AreWeInNoPlaneZone (was unk_871a98)
-static const float NO_PLANE_SPHERE_Y = -675.0f;
-// real name unknown: named from its use in CPlane::AreWeInNoPlaneZone (was unk_871a9c)
-static const float NO_PLANE_SPHERE_X = -1073.0f;
 // real name unknown: named from its use in CPlane::AreWeInNoBigPlaneZone (was unk_871aa0)
 static const float NO_BIG_PLANE_ZONE2_Y = 659.0f;
 // real name unknown: named from its use in CPlane::AreWeInNoBigPlaneZone (was unk_871aa4)
@@ -1670,9 +1666,8 @@ bool CPlane::AreWeInNoPlaneZone()
 {
     CVector TestCoors = TheCamera.GetPosition();
 
-    // FAKEMATCH (#3473): contradicted: libGTASA's DWARF has operator- inlined here (1916); Android's
-    // `(TestCoors - CVector(X, Y, 50.0f)).Magnitude()` differs
-    if (CVector(TestCoors.x - NO_PLANE_SPHERE_X, TestCoors.y - NO_PLANE_SPHERE_Y, TestCoors.z - 50.0f).Magnitude() < 200.0f)
+    // libGTASA's DWARF inlines operator- here (1916), and the row's `<` at column 66 is where Android's literals put it
+    if ((TestCoors - CVector(-1073.0f, -675.0f, 50.0f)).Magnitude() < 200.0f)
         return true;
 
     if (TestCoors.x > NO_PLANE_ZONE1_MIN_X && TestCoors.x < NO_PLANE_ZONE1_MAX_X && TestCoors.y > NO_PLANE_ZONE1_MIN_Y && TestCoors.y < NO_PLANE_ZONE1_MAX_Y)
