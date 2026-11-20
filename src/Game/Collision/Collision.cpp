@@ -25,10 +25,6 @@
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/BaseModelInfo.h"
 
-CLinkList<CCollisionData *> CCollision::ms_colModelCache;
-eLevelName CCollision::ms_collisionInMemory;
-uint32 CCollision::ms_iProcessLineNumCrossings;
-
 // libGTASA's DWARF has this class (Collision.cpp:51, size 0x32c) and an unused file static of it (Collision.cpp:85,
 // _ZL9loopTimer, no location); Android's text leaves both out. Nothing reads loopTimer, but its constructor's copy is
 // what the original emits at 411e10, the last of this file's inline copies. UpdateAverage's body isn't known (nothing
@@ -48,6 +44,26 @@ public:
 };
 
 static CLoopTimer loopTimer;
+
+// The file's .bss, defined last to first of the original's (965590-9655ff), as the precompiled header lays out the
+// last defined first; after loopTimer, whose constructor makes it one of the dynamically initialised ones, which come
+// in the order they're met, and the original has it ahead of ms_colModelCache (965600)
+CLinkList<CCollisionData *> CCollision::ms_colModelCache;
+static bool gbTryDoubleSidedCollision;
+// real name unknown: nothing in the original refers to 9655e0-9655e3, between gNumEntitiesSetInvisible and
+// gbTryDoubleSidedCollision (was the end of unk_9655dc)
+int32 collisionUnreferencedWord;
+int32 gNumEntitiesSetInvisible;
+int32 gNumColCacheEntries;
+eLevelName CCollision::ms_collisionInMemory;
+uint32 CCollision::ms_iProcessLineNumCrossings;
+CColCacheEntry *gpColCache;
+CColCacheEntry *gpColCache2;
+CEntity *gpMadeInvisibleEntities[10];
+int32 gnLeft;
+int32 gnBottom;
+int32 gnRight;
+int32 gnTop;
 
 void CCollision::Init()
 {
@@ -1344,21 +1360,12 @@ bool CCollision::IsStoredPolyStillValidVerticalLine(const CVector &vecStart, flo
     return false;
 }
 
-CColCacheEntry *gpColCache;
-CColCacheEntry *gpColCache2;
-int32 gNumColCacheEntries;
 float gLimitPrecisionOfBinarySearch = 0.001f;
 bool CCollision::bCamCollideWithVehicles = true;
 bool CCollision::bCamCollideWithObjects = true;
 bool CCollision::bCamCollideWithBuildings = true;
 bool CCollision::bCamCollideWithPeds = true;
 float CCollision::relVelCamCollisionVehiclesSqr = 0.1f * 0.1f;
-int32 gNumEntitiesSetInvisible;
-CEntity *gpMadeInvisibleEntities[10];
-int32 gnLeft;
-int32 gnBottom;
-int32 gnRight;
-int32 gnTop;
 
 void CCollision::GetBoundingBoxFromTwoSpheres(CColBox *pBox, CColSphere *pA, CColSphere *pB)
 {
@@ -3165,7 +3172,6 @@ bool CCollision::SphereCastVsCaches(CColSphere *pA, CVector *pVel, int32 numTest
     return *pNumWrite > 0;
 }
 
-static bool gbTryDoubleSidedCollision;
 
 bool CCollision::SphereCastVsEntity(CColSphere *pA, CColSphere *pB, CEntity *pEntity)
 {

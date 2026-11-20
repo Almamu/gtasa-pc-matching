@@ -1,10 +1,11 @@
 #include "script.h"
+// ahead of what brings in handlingMgr.h, as the original's .bss has Camera.h's MIN_HORIZONTAL_ACCEL first
+#include "../Core/Camera.h"
 #include "commands.h"
 #include "carctrl.h"
 #include "restart.h"
 #include "../Animation/CutsceneMgr.h"
 #include "../Audio/AudioEngine.h"
-#include "../Core/Camera.h"
 #include "../Core/Pad.h"
 #include "../Core/Pools.h"
 #include "../Core/Timer.h"

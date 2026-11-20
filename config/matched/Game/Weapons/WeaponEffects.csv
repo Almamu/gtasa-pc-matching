@@ -9,7 +9,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 742c60,src/Game/Weapons/WeaponEffects.cpp,?ClearCrossHair@CWeaponEffects@@SAXH@Z,matching,32,90,,,,
 742c80,src/Game/Weapons/WeaponEffects.cpp,?ClearCrossHairs@CWeaponEffects@@SAXXZ,matching,32,90,,,,
 742ca0,src/Game/Weapons/WeaponEffects.cpp,?ClearCrossHairImmediately@CWeaponEffects@@SAXH@Z,matching,32,90,,,,
-742cc0,src/Game/Weapons/WeaponEffects.cpp,?ClearCrossHairsImmediately@CWeaponEffects@@SAXXZ,matching,48,90,,,,
+742cc0,src/Game/Weapons/WeaponEffects.cpp,?ClearAllCrosshairs@CWeaponEffects@@SAXXZ,matching,48,90,,,,
 742cf0,src/Game/Weapons/WeaponEffects.cpp,?Render@CWeaponEffects@@SAXXZ,matching,3888,90,,,,
 743c20,src/Game/Weapons/WeaponEffects.cpp,?DrawCrossHair@CWeaponEffects@@SAXIM@Z,matching,16,90,,,,
 855c60,src/Game/Weapons/WeaponEffects.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,

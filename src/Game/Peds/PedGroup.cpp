@@ -1335,12 +1335,12 @@ CTaskAllocator *CGroupEventHandler::ComputeEventResponseTasks(const CEventGroupE
     return pAllocator;
 }
 
-// (cfirst, 2026-11-17) Matches with the first loop's bound written constant-first (FAKEMATCH #2707, below), which
+// (cfirst, 2026-11-17) Matches with the first loop's bound written constant-first (was FAKEMATCH #2707, below), which
 // numbers the inlined SetTask's temporaries so its compare calls Task.GetTaskType() first, as the original does, where
 // the out-of-line copy (5f7540) calls m_pTask's first; the dead debug-flag block wl12b had there is gone.
 // (wl12b, 2026-11-15) Matched with a dead debug-flag block ahead of the followers' SetDefaultTask. KeepIt round either
 // call or m_pTask, the `!=` written the other way round, a task pointer local and 1-48 unused locals didn't; the other
-// notes are in #2707.
+// notes are in #2707 (closed).
 // (frm, 2026-11-13) Both bForceFront locals are set to true in an `if`, not as `a && b` (whose false-path store of
 // 0 counts a fifth frame reference), which gives the original's stack slots.
 // The matching build also compiles it for CPedGroupIntelligence::GetGroupSequenceTaskID's out-of-line copy (5f6580),
@@ -1375,10 +1375,13 @@ CTaskAllocator *CGroupEventHandler::ComputeResponseLeaderEnteredCar(const CEvent
     CPed *orderedMembership[CPedGroupMembership::LEADER];
     int i;
     int iNumPeds = 0;
-    // FAKEMATCH (#2707): the bound constant-first, where Android has `i < CPedGroupMembership::LEADER` (libGTASA unrolls
-    // the loop, so no row decides): no code of its own, it numbers the inlined SetTask's temporaries so its compare
-    // calls Task.GetTaskType() first, as the original does. One or two of the three loops written so match; all three
-    // or none don't (an invented dead debug-flag block stood in for it before)
+    // Accepted as the original's under class U (#3296, 2026-11-20; was FAKEMATCH #2707): libGTASA's rows have nothing
+    // for any of the three loop headers (each loop is unrolled: 1765's stores, 1770/1772's tests), so the bound's
+    // spelling can't be seen, and cl rejects Android's in all three. The bound constant-first, where Android has `i <
+    // CPedGroupMembership::LEADER` (libGTASA unrolls the loop, so no row decides): no code of its own, it numbers the
+    // inlined SetTask's temporaries so its compare calls Task.GetTaskType() first, as the original does. One or two of
+    // the three loops written so match; all three or none don't (an invented dead debug-flag block stood in for it
+    // before)
     for (i = 0; CPedGroupMembership::LEADER > i; i++)
     {
         orderedMembership[i] = NULL;

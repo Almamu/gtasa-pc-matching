@@ -55,3 +55,4 @@ address,source,symbol,size,fill
 86be80,src/Game/Pipes/MBR/CustomBuildingDNPipeline.cpp,_IID_ID3DXMatrixStack,16,00
 8a4f10,src/Game/Pipes/MBR/CustomBuildingDNPipeline.cpp,_$S2,4,00
 8d12bc,src/Game/Pipes/MBR/CustomBuildingDNPipeline.cpp,?ms_extraVertColourPluginOffset@CCustomBuildingDNPipeline@@2HA,8,00
+c02c14,src/Game/Pipes/MBR/CustomBuildingDNPipeline.cpp,?m_bCameraChange@CCustomBuildingDNPipeline@@0HA,20,00

@@ -24294,7 +24294,6 @@ bss/00972cd0_unk_972cd0.asm
 bss/00977b9c_unk_977b9c.asm
 bss/00977ba0_unk_977ba0.asm
 bss/00978618_unk_978618.asm
-bss/0097d640_unk_97d640.asm
 bss/0097d670_unk_97d670.asm
 bss/0097f64c_unk_97f64c.asm
 bss/0097f668_unk_97f668.asm
@@ -24440,6 +24439,7 @@ bss/00bb7c98_unk_bb7c98.asm
 bss/00bbc8c4_unk_bbc8c4.asm
 bss/00bbc8c8_unk_bbc8c8.asm
 bss/00bc1290_unk_bc1290.asm
+bss/00bc12d4_unk_bc12d4.asm
 bss/00bc12f8_ZN8CClothes17ms_clothesImageIdE.asm
 bss/00bc1cf0_unk_bc1cf0.asm
 bss/00bc1cf8_unk_bc1cf8.asm
@@ -24455,6 +24455,7 @@ bss/00bd0160_pDst.asm
 bss/00c02b9c_unk_c02b9c.asm
 bss/00c02bd0_ZN14CCarFXRenderer16ms_aDirtTexturesE.asm
 bss/00c02c14_ZN25CCustomBuildingDNPipeline15m_bCameraChangeE.asm
+bss/00c02c28_unk_c02c28.asm
 bss/00c02c68_ZN23CCustomBuildingPipeline11ObjPipelineE.asm
 bss/00c02c70_unk_c02c70.asm
 bss/00c09168_unk_c09168.asm
@@ -24488,6 +24489,7 @@ bss/00c17040_RsGlobal.asm
 bss/00c17088_unk_c17088.asm
 bss/00c170d0_ZN16CTaskSimpleFight12m_aComboDataE.asm
 bss/00c17898_unk_c17898.asm
+bss/00c178d8_unk_c178d8.asm
 bss/00c18bf0_unk_c18bf0.asm
 bss/00c18c20_unk_c18c20.asm
 bss/00c18c84_unk_c18c84.asm

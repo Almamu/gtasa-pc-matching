@@ -18,8 +18,8 @@ static CStore<CClumpModelInfo, 92> ms_clumpModelStore;
 static CStore<CVehicleModelInfo, 212> ms_vehicleModelStore;
 static CStore<CPedModelInfo, 278> ms_pedModelStore;
 
-// Android's ms_2dEffectStore; this binary's label is d2fxModels
-CStore<C2dEffect, 100> d2fxModels;
+// libGTASA DWARF: ModelInfo.cpp:58, a file static there (was d2fxModels, the label's name)
+CStore<C2dEffect, 100> ms_2dEffectStore;
 
 CBaseModelInfo *CModelInfo::ms_modelInfoPtrs[NUM_MODEL_INFOS];
 // FAKEMATCH (#3382): Android defines it with no initialiser. ModelInfo.h's GetModelInfo and ResetModelInfoSearch touch
@@ -44,7 +44,7 @@ void CModelInfo::Initialise()
     ms_clumpModelStore.Init();
     ms_vehicleModelStore.Init();
     ms_pedModelStore.Init();
-    d2fxModels.Init();
+    ms_2dEffectStore.Init();
 
     CAtomicModelInfo *pModelInfo1 = AddAtomicModel(MODELID_CAR_DOOR);
     pModelInfo1->SetColModel(&CTempColModels::ms_colModelDoor1, false);
@@ -93,7 +93,7 @@ void CModelInfo::PrintModelInfoStoreUsage()
 
 void CModelInfo::ReInit2dEffects()
 {
-    d2fxModels.Init();
+    ms_2dEffectStore.Init();
 
     for (int32 i = 0; i < NUM_MODEL_INFOS; i++)
     {
@@ -113,7 +113,7 @@ void CModelInfo::ShutDown()
     ms_clumpModelStore.ForAllItemsUsed(&CClumpModelInfo::Shutdown);
     ms_vehicleModelStore.ForAllItemsUsed(&CVehicleModelInfo::Shutdown);
     ms_pedModelStore.ForAllItemsUsed(&CPedModelInfo::Shutdown);
-    d2fxModels.ForAllItemsUsed(&C2dEffect::Shutdown);
+    ms_2dEffectStore.ForAllItemsUsed(&C2dEffect::Shutdown);
 
     ms_atomicModelStore.SetItemsUsed(0);
     ms_damageAtomicModelStore.SetItemsUsed(0);
@@ -124,7 +124,7 @@ void CModelInfo::ShutDown()
     ms_clumpModelStore.SetItemsUsed(0);
     ms_vehicleModelStore.SetItemsUsed(0);
     ms_pedModelStore.SetItemsUsed(0);
-    d2fxModels.SetItemsUsed(0);
+    ms_2dEffectStore.SetItemsUsed(0);
 }
 
 CBaseModelInfo *CModelInfo::GetModelInfo(const char *pName, int32 *pIndex)
@@ -213,7 +213,7 @@ CBaseModelInfo *CModelInfo::GetModelInfo(const char *pName, int32 start, int32 e
 
 CStore<C2dEffect, 100> &CModelInfo::Get2dEffectStore()
 {
-    return d2fxModels;
+    return ms_2dEffectStore;
 }
 
 Bool8 CModelInfo::IsBoatModel(int32 index)

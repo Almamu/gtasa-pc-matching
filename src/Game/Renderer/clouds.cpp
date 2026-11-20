@@ -34,8 +34,26 @@ float CClouds::m_fVolumetricCloudDensity = 1.0f;
 bool CClouds::m_bVolumetricCloudHeightSwitch = true;
 float CClouds::m_fVolumetricCloudWindMoveFactor = 0.1f;
 
+// real name unknown: nothing in the original refers to c6aa80-c6aa83, between gpCloudTex and the header constants (the
+// recurring unread word of docs/journal/2026-11-19-2330-dat3-bss-modelinfo.md), so it's defined first, as the
+// precompiled header lays out the last defined first (was the end of texCloudmasked)
+int32 cloudsUnreferencedWord;
+
+// Android's definitions, in its order, but for m_fFrothIntensity: the original has one dword between
+// m_VolumetricCloudsUsedNum and ms_cameraRoll (c6aa60), where Android has ms_HorizonTilt and m_fFrothIntensity. Nothing
+// reads either, so which one PC has isn't known
+RwTexture *gpCloudTex[2];
+RwTexture *gpMoonMask;
+float CClouds::CloudRotation;
+UInt32 CClouds::IndividualRotation;
 CRGBA CClouds::ms_colourTop;
 CRGBA CClouds::ms_colourBottom;
+float CClouds::ms_horizonZ;
+float CClouds::ms_cameraRoll;
+float CClouds::ms_HorizonTilt;
+CVector CClouds::m_FrothCoors;
+Int32 CClouds::m_VolumetricCloudsUsedNum;
+float CClouds::m_fVolumetricCloudMaxDistance;
 // their implicit constructors' copies (712f80, 712f90) are this file's
 CClouds::volumeClouds CClouds::ms_vc;
 CClouds::movingFog CClouds::ms_mf;
@@ -1522,12 +1540,12 @@ void CClouds::RenderHorizon()
 // straight to the count test's `return FALSE` (`retarget known`), laid out in place as in the original; with the last
 // return in an `else`, cross-jumping keeps that copy and the other two jump back to it. Every other layout tried (84
 // shapes, see the git history of this comment) keeps a different copy.
-// FAKEMATCH (#2637): the original returns the shade bit as `movzx eax, al; and eax, 1`. C2's demanded-bits pass
-// (1072C8AB, #2636) folds a byte widening whose one narrow use is in the same block or an earlier one, so the
-// original's mask sat in a later block or the value had two uses. Android has no such function (it's PC only, no
-// libGTASA rows), so nothing says what that was. bDebug's dead second def stands in: the join it makes keeps the mask
-// in a later block until the flag folds, after that pass. Every byte-level spelling of the last line folds the movzx
-// (about 30 tried).
+// A stand-in for text neither binary can recover (was FAKEMATCH #2637), accepted on class K's footing (#3296,
+// 2026-11-20): the original returns the shade bit as `movzx eax, al; and eax, 1`. C2's demanded-bits pass (1072C8AB,
+// #2636) folds a byte widening whose one narrow use is in the same block or an earlier one, so the original's mask sat
+// in a later block or the value had two uses. Android has no such function (it's PC only, no libGTASA rows), so nothing
+// says what that was. bDebug's dead second def stands in: the join it makes keeps the mask in a later block until the
+// flag folds, after that pass. Every byte-level spelling of the last line folds the movzx (about 30 tried).
 RwBool IsEnvirinmentMappingSupprted()
 {
     const D3DCAPS9 *pCaps = (const D3DCAPS9 *)RwD3D9GetCaps();

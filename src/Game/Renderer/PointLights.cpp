@@ -244,18 +244,20 @@ void CPointLights::RemoveLightsAffectingObject()
 // accessor among the function's inlined calls (a reference getter can leave none, so it doesn't prove it). Through
 // GetPosition() the point light's squared camera distance loads its x term's factors the other way round, as one
 // local-class symbol more (the getter's `this`) moves its C2 numbers (getpos3, 2026-11-14)
+// The locals are libGTASA's DWARF's, at its scopes: EndPoint and ScreenCoors (line 367) and decreaseFogTexBanding (377,
+// const 0 throughout, so any use it had folded away; declared and never read here). EndPoint assigned rather than built
+// in its block costs cl one front-end temporary, which the unused local and the DWARF's lack of a float copy of
+// LoopX/LoopY balance (crG, docs/symptoms/2026-11-20-0248-address-taken-*)
 void CPointLights::RenderFogEffect()
 {
-    // FAKEMATCH (#3489): libGTASA's DWARF declares `CVector EndPoint, ScreenCoors;` here (line 367). As a CVector,
-    // ScreenCoors swaps two registers in the second branch's CamDist (2 bytes); EndPoint up here, not in the
-    // directional branch, changes the frame (1315 bytes)
-    RwV3d ScreenCoors;
+    CVector EndPoint, ScreenCoors;
     float MinX, MaxX, MinY, MaxY;
     float RelX, RelY, RelZ, Dot, LengthRelSqr, LengthSideSqr, Dist, CamDist;
     float I, LengthRel;
     float OurFoggyness;
     CColPoint TestColPoint;
     CEntity *TestEntity;
+    UInt32 decreaseFogTexBanding = 0;
     float EFFECTSIZERADIUS;
 
     if (CCutsceneMgr::IsCutsceneRunning())
@@ -290,7 +292,7 @@ void CPointLights::RenderFogEffect()
             {
                 if (aLights[Light].Type == PLTYPE_DIRECTIONAL)
                 {
-                    CVector EndPoint = aLights[Light].Coors + aLights[Light].Dir * 12.0f;
+                    EndPoint = aLights[Light].Coors + aLights[Light].Dir * 12.0f;
 
                     if (EndPoint.x < aLights[Light].Coors.x)
                     {
@@ -327,11 +329,8 @@ void CPointLights::RenderFogEffect()
                             {
                                 RandomKey >>= 1;
 
-                                // FAKEMATCH (#3489): fX and fY aren't in libGTASA's DWARF; cl keeps LoopY's float
-                                // in its slot only with them (RelX = LoopX - ... here differs from +0x260 on)
-                                float fX = LoopX, fY = LoopY;
-                                RelX = fX - aLights[Light].Coors.x;
-                                RelY = fY - aLights[Light].Coors.y;
+                                RelX = LoopX - aLights[Light].Coors.x;
+                                RelY = LoopY - aLights[Light].Coors.y;
                                 Dot = RelX * aLights[Light].Dir.x + RelY * aLights[Light].Dir.y;
                                 if (Dot > 0.0f && Dot < 12.0f &&
                                     RelX * RelX + RelY * RelY - Dot * Dot < 25.0f)
