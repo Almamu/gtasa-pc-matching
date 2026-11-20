@@ -316,13 +316,12 @@ CTaskAllocator *CTaskAllocatorKillThreatsBasic::ProcessGroup(CPedGroupIntelligen
         m_timer.Set(CTimer::GetTimeInMilliseconds(), 0);
     }
 
-    if (!m_timer.IsOutOfTime())
+    if (m_timer.IsOutOfTime())
     {
-        return this;
+        m_timer.Set(CTimer::GetTimeInMilliseconds(), 5000);
+        AllocateTasks(pGroupIntelligence);
     }
 
-    m_timer.Set(CTimer::GetTimeInMilliseconds(), 5000);
-    AllocateTasks(pGroupIntelligence);
     return this;
 }
 
@@ -582,13 +581,12 @@ CTaskAllocator *CTaskAllocatorKillThreatsDriveby::ProcessGroup(CPedGroupIntellig
         m_timer.Set(CTimer::GetTimeInMilliseconds(), 0);
     }
 
-    if (!m_timer.IsOutOfTime())
+    if (m_timer.IsOutOfTime())
     {
-        return this;
+        m_timer.Set(CTimer::GetTimeInMilliseconds(), 5000);
+        AllocateTasks(pGroupIntelligence);
     }
 
-    m_timer.Set(CTimer::GetTimeInMilliseconds(), 5000);
-    AllocateTasks(pGroupIntelligence);
     return this;
 }
 
