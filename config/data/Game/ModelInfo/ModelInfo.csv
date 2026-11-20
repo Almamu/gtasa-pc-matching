@@ -1,4 +1,5 @@
 address,source,symbol,size,fill
+85bbe8,src/Game/ModelInfo/ModelInfo.cpp,_MAX_HORIZ_MOUSE_ACCEL,8,00
 85bbf0,src/Game/ModelInfo/ModelInfo.cpp,??_7CAtomicModelInfo@@6B@,64,00
 85bc30,src/Game/ModelInfo/ModelInfo.cpp,??_7CDamageAtomicModelInfo@@6B@,64,00
 85bc70,src/Game/ModelInfo/ModelInfo.cpp,??_7CLodAtomicModelInfo@@6B@,64,00

@@ -2924,6 +2924,10 @@ void CWorld::SetWorldOnFire(float CenterX, float CenterY, float CenterZ, float R
 // What SprayPaintWorld adds to a tag's alpha each time (Android has the 8 inline): in .data just before SnookerTableMax.
 // The name is libGTASA's DWARF global of World.cpp:3870, the line before CWorld::SprayPaintWorld (a static there)
 int16 SPRAY_ALPHA_CHANGE = 8;
+// Android's, with its values: cl folds CVector's inline constructor into .data (8cdef4), after SPRAY_ALPHA_CHANGE, as
+// the original has them
+CVector CWorld::SnookerTableMax(2497.7925f, -1670.3999f, 13.19f);
+CVector CWorld::SnookerTableMin(2495.8525f, -1671.4099f, 12.9f);
 
 // Paints the tags in reach, handing back the last one's facing in vecHitNormal: 0 if there was none, 1 if one was
 // painted, 2 if one finished this frame.

@@ -177,8 +177,9 @@ bool SetStencilShadowLightDirection(const CVector &vecDirection)
 }
 
 /* The entity's shadow, if it has one. Everything but ListEntities' vehicle loop has this inlined, and that loop calls
-   FindStencilShadowObject */
-inline CStencilShadowObject *FindStencilShadow(CEntity *pEntity)
+   it */
+// real name unknown: named from what it does (PC only) (was sub_710ba0)
+CStencilShadowObject *FindStencilShadowObject(CEntity *pEntity)
 {
     for (CStencilShadowObject *pObject = pStencilShadowObjects; pObject; pObject = pObject->m_pNext)
     {
@@ -187,9 +188,6 @@ inline CStencilShadowObject *FindStencilShadow(CEntity *pEntity)
     }
     return NULL;
 }
-
-// real name unknown: named from what it does (PC only): FindStencilShadow's out-of-line copy (was sub_710ba0)
-CStencilShadowObject *FindStencilShadowObject(CEntity *pEntity);
 
 /* Moves pObject from the list ppFrom heads to the head of ppTo's */
 // real name unknown: named from what it does (PC only): moves an object from one list to the head of another (was sub_710bc0)
@@ -530,7 +528,7 @@ CStencilShadowObject *CreateStencilShadow(CEntity *pEntity, UInt8 type, bool bFi
 {
     if (bFindExisting)
     {
-        CStencilShadowObject *pObject = FindStencilShadow(pEntity);
+        CStencilShadowObject *pObject = FindStencilShadowObject(pEntity);
 
         if (pObject)
             return pObject;
@@ -545,53 +543,19 @@ CStencilShadowObject *CreateStencilShadow(CEntity *pEntity, UInt8 type, bool bFi
 
 void RemoveStencilShadow(CEntity *pEntity) // real name unknown: named from what it does (PC only) (was sub_711730)
 {
-    CStencilShadowObject *pObject = FindStencilShadow(pEntity);
+    CStencilShadowObject *pObject = FindStencilShadowObject(pEntity);
 
     if (pObject)
         pObject->Shutdown();
 }
 
-/* Gives the list's entities near vecCentre a shadow; false once there are no free shadows left */
-// FAKEMATCH (#1525): a plain inline isn't inlined into ListEntities, so the original may have had this written out
-// twice, or as a macro
-__forceinline bool ListEntitiesInList(CPtrList &list, const CVector &vecCentre)
-{
-    CPtrNode *pNode = list.GetHeadPtr();
-
-    while (pNode)
-    {
-        CEntity *pEntity = (CEntity *)pNode->GetPtr();
-        pNode = pNode->GetNextPtr();
-
-        if (pEntity->m_nFlags.bIsProcObject || IsStencilShadowCasterHidden(pEntity))
-            continue;
-        CColModel *pColModel = &pEntity->GetColModel();
-        if (!pColModel || !pColModel->GetCollisionData() || !pColModel->GetCollisionData()->m_hasShadowTris)
-            continue;
-        if (pEntity->GetScanCode() == CWorld::GetCurrentScanCode())
-            continue;
-        pEntity->SetScanCode(CWorld::GetCurrentScanCode());
-        if (!pEntity->IsInCurrentArea())
-            continue;
-        if (CModelInfo::GetModelInfo(pEntity->m_nModelIndex)->GetModelType() != MI_TYPE_ATOMIC)
-            continue;
-        if (FindStencilShadow(pEntity))
-            continue;
-        if (GetStencilShadowDistSq(pEntity, vecCentre) <= 2500.0f)
-        {
-            if (!pFreeStencilShadowObjects)
-                return false;
-            pFreeStencilShadowObjects->Init(pEntity, 1);
-            if (!pFreeStencilShadowObjects)
-                return false;
-        }
-    }
-    return true;
-}
-
 /* Drops the shadows that are no longer wanted and, unless bCleanUpOnly, gives the vehicles, buildings and objects within
    50 of vecCentre theirs. False when it ran out of free shadows. The if/else and the nested ifs keep one epilogue for
-   every return true, as the original has */
+   every return true, as the original has. PC only, so no text or rows show its loops. The object walks are `while`s,
+   reading the next object first as the sector walks do; as `for (...; pObject = pNext)` the else arm's walk would leak
+   its loop frequency onto the vehicle loop (docs/decompiling.md#cl-13s-inliner-weights) and cl would inline
+   FindStencilShadowObject there, where the original calls it. The sector walks are written out twice: as a helper cl
+   expands them only if it's __forceinline (cost78 253, too big to inline by weight at any frequency) */
 bool CStencilShadows__ListEntities(const CVector &vecCentre, bool bCleanUpOnly)
 {
     CStencilShadowObject *pObject;
@@ -599,18 +563,21 @@ bool CStencilShadows__ListEntities(const CVector &vecCentre, bool bCleanUpOnly)
 
     if (bCleanUpOnly)
     {
-        for (pObject = pStencilShadowObjects; pObject; pObject = pNext)
+        pObject = pStencilShadowObjects;
+        while (pObject)
         {
             CEntity *pEntity = pObject->m_pOwner;
 
             pNext = pObject->m_pNext;
             if (!pEntity || IsStencilShadowCasterHidden(pEntity))
                 pObject->Shutdown();
+            pObject = pNext;
         }
     }
     else
     {
-        for (pObject = pStencilShadowObjects; pObject; pObject = pNext)
+        pObject = pStencilShadowObjects;
+        while (pObject)
         {
             CEntity *pEntity = pObject->m_pOwner;
 
@@ -631,6 +598,7 @@ bool CStencilShadows__ListEntities(const CVector &vecCentre, bool bCleanUpOnly)
             }
             else
                 pObject->Shutdown();
+            pObject = pNext;
         }
 
         if (pFreeStencilShadowObjects)
@@ -674,10 +642,69 @@ bool CStencilShadows__ListEntities(const CVector &vecCentre, bool bCleanUpOnly)
                 {
                     for (Int32 x = nLeft; x <= nRight; x++)
                     {
-                        if (!ListEntitiesInList(CWorld::GetSector(x, y).GetOverlapBuildingPtrList(), vecCentre))
-                            return false;
-                        if (!ListEntitiesInList(CWorld::GetRepeatSector(x, y).GetOverlapObjectPtrList(), vecCentre))
-                            return false;
+                        CPtrNode *pNode = CWorld::GetSector(x, y).GetOverlapBuildingPtrList().GetHeadPtr();
+
+                        while (pNode)
+                        {
+                            CEntity *pEntity = (CEntity *)pNode->GetPtr();
+                            pNode = pNode->GetNextPtr();
+
+                            if (pEntity->m_nFlags.bIsProcObject || IsStencilShadowCasterHidden(pEntity))
+                                continue;
+                            CColModel *pColModel = &pEntity->GetColModel();
+                            if (!pColModel || !pColModel->GetCollisionData() ||
+                                !pColModel->GetCollisionData()->m_hasShadowTris)
+                                continue;
+                            if (pEntity->GetScanCode() == CWorld::GetCurrentScanCode())
+                                continue;
+                            pEntity->SetScanCode(CWorld::GetCurrentScanCode());
+                            if (!pEntity->IsInCurrentArea())
+                                continue;
+                            if (CModelInfo::GetModelInfo(pEntity->m_nModelIndex)->GetModelType() != MI_TYPE_ATOMIC)
+                                continue;
+                            if (FindStencilShadowObject(pEntity))
+                                continue;
+                            if (GetStencilShadowDistSq(pEntity, vecCentre) <= 2500.0f)
+                            {
+                                if (!pFreeStencilShadowObjects)
+                                    return false;
+                                pFreeStencilShadowObjects->Init(pEntity, 1);
+                                if (!pFreeStencilShadowObjects)
+                                    return false;
+                            }
+                        }
+
+                        pNode = CWorld::GetRepeatSector(x, y).GetOverlapObjectPtrList().GetHeadPtr();
+
+                        while (pNode)
+                        {
+                            CEntity *pEntity = (CEntity *)pNode->GetPtr();
+                            pNode = pNode->GetNextPtr();
+
+                            if (pEntity->m_nFlags.bIsProcObject || IsStencilShadowCasterHidden(pEntity))
+                                continue;
+                            CColModel *pColModel = &pEntity->GetColModel();
+                            if (!pColModel || !pColModel->GetCollisionData() ||
+                                !pColModel->GetCollisionData()->m_hasShadowTris)
+                                continue;
+                            if (pEntity->GetScanCode() == CWorld::GetCurrentScanCode())
+                                continue;
+                            pEntity->SetScanCode(CWorld::GetCurrentScanCode());
+                            if (!pEntity->IsInCurrentArea())
+                                continue;
+                            if (CModelInfo::GetModelInfo(pEntity->m_nModelIndex)->GetModelType() != MI_TYPE_ATOMIC)
+                                continue;
+                            if (FindStencilShadowObject(pEntity))
+                                continue;
+                            if (GetStencilShadowDistSq(pEntity, vecCentre) <= 2500.0f)
+                            {
+                                if (!pFreeStencilShadowObjects)
+                                    return false;
+                                pFreeStencilShadowObjects->Init(pEntity, 1);
+                                if (!pFreeStencilShadowObjects)
+                                    return false;
+                            }
+                        }
                     }
                 }
             }
@@ -685,15 +712,6 @@ bool CStencilShadows__ListEntities(const CVector &vecCentre, bool bCleanUpOnly)
     }
     return true;
 }
-
-// FAKEMATCH (#1525): the original calls this from ListEntities' vehicle loop, and only the pragma keeps cl from
-// inlining it there
-#pragma auto_inline(off)
-CStencilShadowObject *FindStencilShadowObject(CEntity *pEntity)
-{
-    return FindStencilShadow(pEntity);
-}
-#pragma auto_inline(on)
 
 /* A shadow's silhouette edges, while it's built: pairs of indices into pointOut */
 struct CStencilShadowEdge

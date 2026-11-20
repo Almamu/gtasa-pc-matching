@@ -850,15 +850,18 @@ void CMessages::AddMessageJumpQWithString(char *pText, UInt32 Duration, UInt16 C
     }
 }
 
-// PC's own form of Android's: a do-while, and the else arm shifts the briefs with CopyIndex copied from Index (the
-// original's `mov edx, edi`), which leaves Index free of the rep movsd and keeps it in edi
+// PC's own form of Android's: the else arm shifts the briefs with CopyIndex copied from Index (the original's
+// `mov edx, edi`), which leaves Index free of the rep movsd and keeps it in edi. The loop tests the flag at its top
+// (libGTASA's row 1190 at each pass), so it is a while on a flag set first, not a do-while; same bytes
 void CMessages::ClearThisPrint(char *pText)
 {
-    Bool8 bAStringHasBeenCleared, bStringsMatch;
     Int16 CopyIndex, Index;
+    Bool8 bAStringHasBeenCleared, bStringsMatch;
     char *HandyBriefPointer, *HandyTextToClearPointer;
 
-    do
+    bAStringHasBeenCleared = true;
+
+    while (bAStringHasBeenCleared)
     {
         bAStringHasBeenCleared = false;
         bStringsMatch = false;
@@ -871,8 +874,8 @@ void CMessages::ClearThisPrint(char *pText)
 
             while (*HandyBriefPointer == *HandyTextToClearPointer && !bStringsMatch)
             {
-                HandyTextToClearPointer++;
                 HandyBriefPointer++;
+                HandyTextToClearPointer++;
 
                 if (*HandyTextToClearPointer == 0 && *HandyBriefPointer == 0)
                 {
@@ -925,18 +928,22 @@ void CMessages::ClearThisPrint(char *pText)
                 BriefMessages[CopyIndex].pMessage = NULL;
             }
         }
-    } while (bAStringHasBeenCleared);
+    }
 }
 
-// PC's own form of Android's: a do-while, and the else arm shifts the row with CopyIndex copied from Index (the
-// original's `mov edx, edi`), which leaves Index free of the rep movsd and keeps RowIndex in edx
+// PC's own form of Android's: the else arm shifts the row with CopyIndex copied from Index (the original's
+// `mov edx, edi`), which leaves Index free of the rep movsd and keeps RowIndex in edx. The loop tests the flag at its
+// top (libGTASA's row 1280 at each pass) and the DWARF's flags are const 1, as a while on a flag set first gives; same
+// bytes as the do-while
 void CMessages::ClearThisBigPrint(char *pText)
 {
-    Bool8 bAStringHasBeenCleared, bStringsMatch;
     Int16 CopyIndex, Index, RowIndex;
+    Bool8 bAStringHasBeenCleared, bStringsMatch;
     char *HandyTextToClearPointer, *HandyBIGPointer;
 
-    do
+    bAStringHasBeenCleared = true;
+
+    while (bAStringHasBeenCleared)
     {
         bAStringHasBeenCleared = false;
         bStringsMatch = false;
@@ -952,8 +959,8 @@ void CMessages::ClearThisBigPrint(char *pText)
 
                 while (*HandyBIGPointer == *HandyTextToClearPointer && !bStringsMatch)
                 {
-                    HandyTextToClearPointer++;
                     HandyBIGPointer++;
+                    HandyTextToClearPointer++;
 
                     if (*HandyTextToClearPointer == 0 && *HandyBIGPointer == 0)
                     {
@@ -1005,7 +1012,7 @@ void CMessages::ClearThisBigPrint(char *pText)
                 BIGMessages[RowIndex][CopyIndex].pMessage = NULL;
             }
         }
-    } while (bAStringHasBeenCleared);
+    }
 }
 
 void CMessages::ClearThisBigPrintNow(UInt32 Row)

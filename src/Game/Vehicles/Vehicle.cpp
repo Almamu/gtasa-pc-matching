@@ -1,4 +1,7 @@
 #include <new>
+// ahead of Vehicle.h, which brings in handlingMgr.h, as the original's .bss has Camera.h's MIN_HORIZONTAL_ACCEL first
+// (c1cc5c)
+#include "../Core/Camera.h"
 #include "Vehicle.h"
 #include "Automobile.h"
 #include "Heli.h"
@@ -60,7 +63,6 @@
 #include "../Weapons/WeaponEffects.h"
 #include "../Effects/fx.h"
 #include "../Effects/fxUtils.h"
-#include "../Core/Camera.h"
 #include "../Renderer/pointlights.h"
 #include "../Maths/Vector2D.h"
 #include "../Weapons/Weapon.h"
@@ -84,6 +86,30 @@
 #include "../Core/ModelIds.h"
 
 CColModel CVehicle::m_aSpecialColModel[4];
+// The file's .bss, defined last to first of the original's (c1cb58-c1cc5b), as the precompiled header lays out the
+// last defined first; the CVectors are Android's zero ones, which cl puts in .bss after the plain globals and in
+// definition order
+static const CVector s_TornadoGunPos(0.0f, 0.0f, 0.0f);
+static const CVector s_SeaSparrowOrdnancePos(0.0f, 0.0f, 0.0f);
+static const CVector s_TornadoOrdnancePos(0.0f, 0.0f, 0.0f);
+static const CVector s_RCBaronOrdnancePos(0.0f, 0.0f, 0.0f);
+// real name unknown: nothing in the original refers to c1cc20-c1cc2b, between ROTOR_LAST_COL_TIME and s_TornadoGunPos
+// (was the end of unk_c1cc1c)
+int32 vehicleUnreferencedWords[3];
+static uint32 ROTOR_LAST_COL_TIME;
+bool CVehicle::s_bPlaneGunsEjectShellCasings;
+bool8 CVehicle::ms_forceVehicleLightsOff;
+CVehicle *CVehicle::m_aSpecialColVehicle[4];
+int CVehicle::m_nLastControlInput;
+bool CVehicle::m_bEnableMouseFlying;
+bool CVehicle::m_bEnableMouseSteering;
+bool CVehicle::bDisableRemoteDetonationOnContact;
+bool CVehicle::bDisableRemoteDetonation;
+tHydraulicData CVehicle::m_aSpecialHydraulicData[4];
+// real name unknown: nothing in the original refers to c1cb5c-c1cb5f, between gpClumpToAddTo and
+// m_aSpecialHydraulicData (was the end of unk_c1cb58)
+int32 vehicleUnreferencedWord;
+static RpClump *gpClumpToAddTo;
 
 void *CVehicle::operator new(size_t nSize)
 {
@@ -579,7 +605,6 @@ void CVehicle::SetComponentVisibility(RwFrame *pFrame, uint32 flag)
     RwFrameForAllChildren(pFrame, SetVehicleAtomicVisibilityCB, (void *)flag);
 }
 
-static RpClump *gpClumpToAddTo;
 
 void CVehicle::SetWindowOpenFlag(uint8 nDoor)
 {
@@ -3122,7 +3147,6 @@ static const CVector s_CargoBobGunPos(0.0f, 6.87f, -1.65f);
 static const CVector s_MustangGunPos1(2.19f, 1.5f, -0.58f);
 static const CVector s_MustangGunOffset(0.2f, 0.0f, 0.0f);
 static const CVector s_HarrierGunPos(1.48f, 0.44f, -0.52f);
-static const CVector s_TornadoGunPos(0.0f, 0.0f, 0.0f);
 static const CVector s_RCBaronGunPos(0.0f, 0.45f, 0.0f);
 
 CVector CVehicle::GetPlaneGunsPosition(int num)
@@ -3172,12 +3196,9 @@ CVector CVehicle::GetPlaneGunsPosition(int num)
 }
 
 static const CVector s_HunterOrdnancePos(2.17f, 1.0f, -0.8f);
-static const CVector s_SeaSparrowOrdnancePos(0.0f, 0.0f, 0.0f);
 static const CVector s_MustangOrdnancePos(2.19f, 1.5f, -0.58f);
 static const CVector s_HarrierOrdnancePos1(3.7f, 0.98f, -1.02f);
 static const CVector s_HarrierOrdnancePos2(3.92f, 0.98f, -1.02f);
-static const CVector s_TornadoOrdnancePos(0.0f, 0.0f, 0.0f);
-static const CVector s_RCBaronOrdnancePos(0.0f, 0.0f, 0.0f);
 
 CVector CVehicle::GetPlaneOrdnancePosition(eOrdnanceType iType)
 {
@@ -6138,7 +6159,6 @@ static const float ROTOR_DEFAULT_DAMAGE = 100.0f;
 static const float ROTOR_AUDIO_IMPACT_MAG = 0.15f;
 static const float ROTOR_AUDIO_IMPACT_MAG_REMOTE = 0.15f;
 static const float ROTOR_AUDIO_IMPACT_PLAYER_POS_OFFSET = 4.0f;
-static uint32 ROTOR_LAST_COL_TIME;
 
 // PC differs from Android in: bPlayCollisionSound is set as soon as a collision passes the offset test; the wheel's
 // angular velocity is negated with *= -1.0f.

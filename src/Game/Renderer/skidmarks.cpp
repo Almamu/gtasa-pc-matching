@@ -142,6 +142,8 @@ void CSkidmarks::Render()
 
         if (pSkidmark->Status != CActiveSkidmark::EMPTY && pSkidmark->NumPoints >= 1)
         {
+            // FAKEMATCH (#3489): libGTASA's DWARF declares skidColor as a CRGBA (451, as Android's
+            // CRGBA skidColor(0, 0, 0, 255)); with that form cl calls PC's out-of-line CRGBA::CRGBA and differs (475 bytes)
             RwRGBA skidColor = {0, 0, 0, 255};
 
             switch (aSkidmarks[C].Type)
