@@ -2209,7 +2209,6 @@ void CPlayerPed::ProcessWeaponSwitch(CPad *pPad)
 bool CPlayerPed::FindWeaponLockOnTarget()
 {
     float fWeaponRange;
-    float fTargetValue;
     CEntity* pTargetEntity = NULL;
     float   OrientationOfPed;
     CWeaponInfo *pWeaponInfo = CWeaponInfo::GetWeaponInfo(GetWeapon()->GetWeaponType(), GetWeaponSkill());
@@ -2234,7 +2233,7 @@ bool CPlayerPed::FindWeaponLockOnTarget()
     }
 
     pTargetEntity = 0;
-    fTargetValue = -10000.0f;
+    float fTargetValue = -10000.0f;
     OrientationOfPed = CGeneral::GetATanOfXY(GetMatrix().GetForward().x, GetMatrix().GetForward().y);
 
     CPad *pPad = GetPadFromPlayer();

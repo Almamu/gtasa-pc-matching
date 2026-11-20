@@ -31,10 +31,7 @@ size_t CAEDataStream::FillBuffer(void *dest, size_t destSize)
 {
     DWORD dwBytes;
 
-    DWORD toRead = m_cur - m_size - m_start;
-
-    if (destSize < toRead)
-        toRead = destSize;
+    DWORD toRead = MIN((DWORD)destSize, m_cur - m_size - m_start);
 
     if (!ReadFile(m_File, dest, toRead, &dwBytes, NULL))
         GetLastError();
@@ -60,7 +57,7 @@ int CAEDataStream::Seek(long pos, int whence)
         pos += m_start;
         break;
     case FILE_END:
-        pos = m_start + m_size - pos;
+        pos = m_size + m_start - pos;
         whence = FILE_BEGIN;
         break;
     }

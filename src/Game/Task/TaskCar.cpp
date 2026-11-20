@@ -3637,10 +3637,13 @@ CTask *CTaskComplexCarDrive::CreateNextSubTask(CPed *pPed)
             else
                 pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
         }
-        else if (m_bAsDriver)
-            pNextSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER, pPed);
         else
-            pNextSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER, pPed);
+        {
+            if (m_bAsDriver)
+                pNextSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER, pPed);
+            else
+                pNextSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER, pPed);
+        }
         break;
     case CTaskTypes::TASK_COMPLEX_ENTER_ANY_CAR_AS_DRIVER:
         if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle)

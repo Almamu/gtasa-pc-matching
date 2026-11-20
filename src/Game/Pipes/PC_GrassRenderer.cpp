@@ -320,5 +320,6 @@ RpAtomic **CPPTriPlantBuffer::GetPlantModelsTab(uint32 index)
     if (index >= 4)
         return NULL;
 
-    return m_pPlantModelsTab[index];
+    RpAtomic **plantModels = m_pPlantModelsTab[index];
+    return plantModels;
 }

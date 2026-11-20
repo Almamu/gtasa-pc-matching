@@ -342,21 +342,21 @@ void CEscalator::AddThisOne(const CVector &ArgPoint1, const CVector &ArgPoint2, 
     Forward.z = 0.0f;
     Forward.Normalise();
 
-    StepMatrix.yx = -Forward.x;
     StepMatrix.xz = 0.0f;
-    StepMatrix.xy = Forward.x;
-    StepMatrix.yy = Forward.y;
-    StepMatrix.xx = Forward.y;
-
-    bGoingDown = ArgGoingDown;
-
     StepMatrix.yz = 0.0f;
     StepMatrix.zz = 1.0f;
+
+    StepMatrix.xy = Forward.x;
+    StepMatrix.yy = Forward.y;
     StepMatrix.zy = 0.0f;
+
+    StepMatrix.xx = Forward.y;
+    StepMatrix.yx = -Forward.x;
     StepMatrix.zx = 0.0f;
-    StepMatrix.tz = 0.0f;
-    StepMatrix.ty = 0.0f;
-    StepMatrix.tx = 0.0f;
+
+    StepMatrix.tx = StepMatrix.ty = StepMatrix.tz = 0.0f;
+
+    bGoingDown = ArgGoingDown;
 
     SpriteCenter = (Point1 + Point4) * 0.5f;
     SpriteSize = (Point1 - SpriteCenter).Magnitude();

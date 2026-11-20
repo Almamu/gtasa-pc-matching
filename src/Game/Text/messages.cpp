@@ -459,8 +459,12 @@ void CMessages::InsertNumberInString(char *pOriginalString, Int32 NumberToInsert
     AsciiToGxtChar(NumberAsAsciiString, NumberAsGxtString);
 
     OriginalStringLength = 0;
-    for (pCurrChar = pOriginalString; *pCurrChar != 0; pCurrChar++)
+    pCurrChar = pOriginalString;
+    while (*pCurrChar != 0)
+    {
         OriginalStringLength++;
+        pCurrChar++;
+    }
 
     UpdatedStringLength = OriginalStringLength;
 
