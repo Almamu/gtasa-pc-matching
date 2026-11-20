@@ -2009,6 +2009,11 @@ void CAttractorScanner::ScanForAttractorsInPtrList(CPtrList &ptrList, const CPed
 }
 
 // PC also sets bIsPermitted true in each else, and goes on to its return after FindRespectedFriendInInformRange
+// One return, as libGTASA's rows have it (rr5, 2026-11-20): both its epilogues are on 2160:2, a statement at one tab
+// (`return bIsPermitted;`), where several returns put them on the closing brace's column 1 (a splice of Android's
+// multi-return text does, and CanJoinLARiot's is 2198:1). The mission test is the IsAlive test's `else if(` (2100:10)
+// and the tail is one if/else-if chain at three tabs (2142:7, 2147 [12~ 25], 2152:39), so each failure clears
+// bIsPermitted. r15c gives libGTASA's code and DWARF for this text, and cl the original's bytes.
 bool CPedAcquaintanceScanner::IsScanPermitted(const CPed &ped) const
 {
     // libGTASA's DWARF declares bIsPermitted at 2094, ahead of the IsAlive test (2096), and its rows nest the two
@@ -2017,9 +2022,8 @@ bool CPedAcquaintanceScanner::IsScanPermitted(const CPed &ped) const
     bool bIsPermitted = true;
 
     if (!ped.IsAlive())
-        return false;
-
-    if (ped.GetCharCreatedBy() == MISSION_CHAR)
+        bIsPermitted = false;
+    else if (ped.GetCharCreatedBy() == MISSION_CHAR)
     {
         if (!m_bActivatedEverywhere)
         {
@@ -2043,20 +2047,13 @@ bool CPedAcquaintanceScanner::IsScanPermitted(const CPed &ped) const
         if (pEvent && pEvent->GetEventType() == CEventTypes::EVENT_ACQUAINTANCE_PED_HATE)
         {
             CEventAcquaintancePedHate *pEventHate = (CEventAcquaintancePedHate *)pEvent;
-            // FAKEMATCH (#2515): libGTASA's rows are one if/else-if chain at three tabs in a file that writes `if(`:
-            // 2142:7 is `if(` round the GetMax test, 2147 [12~ 25] is `else if(!pEventHate->ComputeResponseTaskOfType`
-            // (the `!` at 12, the method at 25) and 2152:39 is `else if(!ped.GetPedIntelligence()->Find...` (the
-            // method at 39), which clang folds into a tail call to Find. Both ret rows are at the closing brace (2160)
-            // with no `return bIsPermitted;` row. PC returns bIsPermitted's bl when a friend is found, where
-            // `return ...FindRespectedFriendInInformRange();` is 47 bytes off. The three tests must share one
-            // `return false` laid out after the third: that chain with `return false;` arms is 34 bytes off (the first
-            // arm's return is laid out right after its test, as with three ifs), with `bIsPermitted = false;` arms 14
-            // (`xor bl, bl` into the shared return), and mixed arms 20-53. `if (A != 0) { if (B) { if (!C) return
-            // false; } else return false; } else return false;` matches, but the rows put B at `else if(` (rr2)
-            if (ped.GetPedIntelligence()->GetMaxNumRespectedFriendsToInform() == 0 ||
-                !pEventHate->ComputeResponseTaskOfType((CPed *)&ped, CTaskTypes::TASK_SIMPLE_INFORM_RESPECTED_FRIENDS) ||
-                !ped.GetPedIntelligence()->FindRespectedFriendInInformRange())
-                return false;
+            if (ped.GetPedIntelligence()->GetMaxNumRespectedFriendsToInform() == 0)
+                bIsPermitted = false;
+            else if (!pEventHate->ComputeResponseTaskOfType((CPed *)&ped,
+                                                            CTaskTypes::TASK_SIMPLE_INFORM_RESPECTED_FRIENDS))
+                bIsPermitted = false;
+            else if (!ped.GetPedIntelligence()->FindRespectedFriendInInformRange())
+                bIsPermitted = false;
         }
     }
 
