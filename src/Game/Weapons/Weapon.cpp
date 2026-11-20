@@ -1514,6 +1514,13 @@ void CWeapon::DoBulletImpact(CEntity *pEntity, CEntity *pHitEntity, CVector *pSh
                 if (pEntity->GetIsTypePed())
                 {
                     CPed *pPed = (CPed *)pEntity;
+                    // FAKEMATCH (#3473): libGTASA's rows contradict this order: its only row before the health tests is
+                    // 1579:9, an `if (` condition at depth 4 holding both the GetWeaponLockOnTarget call and the select
+                    // of pHitEntity (the declaration's 1578 is rowless, a plain copy), which is Android's form
+                    // (1150-1152): `CEntity *pTestEntityHealth = pHitEntity; if (pPed->GetWeaponLockOnTarget())
+                    // pTestEntityHealth = pPed->GetWeaponLockOnTarget();`. cl gives other bytes for that form
+                    // (DoBulletImpact differs from +0x345 on); this lock-on-first order is the Steam exe's (#1983),
+                    // weak evidence
                     CEntity *pTestEntityHealth;
                     pTestEntityHealth = pPed->GetWeaponLockOnTarget();
                     if (pTestEntityHealth == NULL)

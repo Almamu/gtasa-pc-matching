@@ -1852,7 +1852,8 @@ void CGarage::Update(Int32 MyIndex)
             {
                 if (!Flags.bLeaveCameraAlone)
                 {
-                    CVehicle *PlayerVehicle = FindPlayerVehicle();
+                    CVehicle *PlayerVehicle;
+                    PlayerVehicle = FindPlayerVehicle();
 
                     CEntity *pEntityToTest = FindPlayerPed();
 

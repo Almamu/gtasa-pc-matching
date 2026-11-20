@@ -14,11 +14,10 @@ RwTexDictionary *RwTexDictionaryGtaStreamRead(RwStream *pStream);
 RwTexDictionary *RwTexDictionaryGtaStreamRead1(RwStream *pStream);
 RwTexDictionary *RwTexDictionaryGtaStreamRead2(RwStream *pStream, RwTexDictionary *texDict);
 
-CPool<TxdDef, TxdDef> *CTxdStore::ms_pTxdPool;
-RwTexDictionary *CTxdStore::ms_pStoredTxd;
-int32 CTxdStore::ms_lastSlotFound;
-
 static RwInt32 ms_txdPluginOffset;
+int32 CTxdStore::ms_lastSlotFound;
+RwTexDictionary *CTxdStore::ms_pStoredTxd;
+CPool<TxdDef, TxdDef> *CTxdStore::ms_pTxdPool;
 static int16 gSpecialSlots[4];
 
 void *TxdParentConstructor(void *pTxd, RwInt32 offset, RwInt32 size)

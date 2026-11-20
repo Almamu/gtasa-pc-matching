@@ -57,22 +57,21 @@ extern "C" int PC_Scratch[16384];
 
 
 
+static CEntryExit *gpEntryExitCycle;
+int32 CEntryExitManager::ms_numVisibleEntities;
+CEntryExitPool *CEntryExitManager::mp_poolEntryExits;
+CEntryExit *CEntryExitManager::mp_Active;
+CQuadTreeNode *CEntryExitManager::mp_QuadTree;
+int32 CEntryExitManager::ms_exitEnterState;
+bool CEntryExitManager::ms_bDisabled;
+int32 CEntryExitManager::ms_entryExitStackPosn;
 CEntryExit *CEntryExit::ms_spawnPoint;
 CEntity *CEntryExit::ms_pDoor;
 bool CEntryExit::ms_bWarping;
-CQuadTreeNode *CEntryExitManager::mp_QuadTree;
-CEntryExit *CEntryExitManager::mp_Active;
-CEntryExitPool *CEntryExitManager::mp_poolEntryExits;
 CEntity *CEntryExitManager::ms_visibleEntityList[32];
-int32 CEntryExitManager::ms_numVisibleEntities;
 int32 CEntryExitManager::ms_oldAreaCode;
-int32 CEntryExitManager::ms_exitEnterState;
-bool CEntryExitManager::ms_bDisabled;
 bool CEntryExitManager::ms_bBurglaryHousesEnabled;
 CEntryExit *CEntryExitManager::ms_entryExitStack[4];
-int32 CEntryExitManager::ms_entryExitStackPosn;
-
-static CEntryExit *gpEntryExitCycle;
 
 void CEntryExitManager::Init()
 {

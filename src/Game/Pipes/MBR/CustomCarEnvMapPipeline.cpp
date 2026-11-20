@@ -157,10 +157,10 @@ int32 CCustomCarEnvMapPipeline::ms_envMapPluginOffset = -1;
 int32 CCustomCarEnvMapPipeline::ms_envMapAtmPluginOffset = -1;
 int32 CCustomCarEnvMapPipeline::ms_specularMapPluginOffset = -1;
 float CCustomCarEnvMapPipeline::m_EnvMapLightingMult = 1.0f;
-RxPipeline *CCustomCarEnvMapPipeline::ObjPipeline;
-CustomEnvMapPipeMaterialDataPool *CCustomCarEnvMapPipeline::m_gEnvMapPipeMatDataPool;
-CustomEnvMapPipeAtomicDataPool *CCustomCarEnvMapPipeline::m_gEnvMapPipeAtmDataPool;
 CustomSpecMapPipeMaterialDataPool *CCustomCarEnvMapPipeline::m_gSpecMapPipeMatDataPool;
+CustomEnvMapPipeAtomicDataPool *CCustomCarEnvMapPipeline::m_gEnvMapPipeAtmDataPool;
+CustomEnvMapPipeMaterialDataPool *CCustomCarEnvMapPipeline::m_gEnvMapPipeMatDataPool;
+RxPipeline *CCustomCarEnvMapPipeline::ObjPipeline;
 CustomEnvMapPipeMaterialData CCustomCarEnvMapPipeline::fakeEnvMapPipeMatData;
 
 CCustomCarEnvMapPipeline::CCustomCarEnvMapPipeline()

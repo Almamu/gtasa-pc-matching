@@ -86,3 +86,17 @@ aUsj,__placed_d85a57c,0
 aStuntJumps,__placed_d85a580,0
 _eh_frames_49ca50,__placed_d88ffa0,0
 _eh_funcinfo_49ca50,__placed_d88ffa0,8
+_ZN17CStuntJumpManager17mp_poolStuntJumpsE,__placed_da9a888,0
+_ZN17CStuntJumpManager9mp_ActiveE,__placed_da9a888,4
+_ZN17CStuntJumpManager9m_bActiveE,__placed_da9a888,8
+_ZN17CStuntJumpManager12m_bHitRewardE,__placed_da9a888,9
+_ZN17CStuntJumpManager8m_iTimerE,__placed_da9a888,12
+_ZN17CStuntJumpManager11m_jumpStateE,__placed_da9a888,16
+_ZN17CStuntJumpManager11m_iNumJumpsE,__placed_da9a888,20
+_ZN17CStuntJumpManager15m_iNumCompletedE,__placed_da9a888,24
+unk_a9a8a4,__placed_da9a888,28
+unk_a9a8a8,__placed_da9a888,32
+unk_a9a8ac,__placed_da9a888,36
+unk_a9a8b0,__placed_da9a888,40
+unk_a9a8b4,__placed_da9a888,44
+unk_a9a8b8,__placed_da9a888,48

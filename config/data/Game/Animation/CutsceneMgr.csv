@@ -4,3 +4,4 @@ address,source,symbol,size,fill
 8930b0,src/Game/Animation/CutsceneMgr.cpp,?Initialise@CCutsceneMgr@@SAXXZ,36,00
 8a461c,src/Game/Animation/CutsceneMgr.cpp,_$S2,24,00
 8ac158,src/Game/Animation/CutsceneMgr.cpp,?ms_useCutsceneShadows@CCutsceneMgr@@0_NA,4,00
+b5eb58,src/Game/Animation/CutsceneMgr.cpp,_gNumPlayerWeapons,3360,00

@@ -15,33 +15,33 @@
 #include <stdlib.h>
 #include <windows.h>
 
+CSprite2d CLoadingScreen::m_aSplashes[7];
+float CLoadingScreen::m_timeSinceLastScreen;
+bool CLoadingScreen::m_bReadyToDelete;
+volatile bool CLoadingScreen::m_bSignalDelete;
+float CLoadingScreen::m_TimeBarAppeared;
+float CLoadingScreen::m_TimeStartedLoading;
+float CLoadingScreen::m_PercentLoaded;
+float CLoadingScreen::m_PauseTime;
+float CLoadingScreen::m_ClockTimeOnPause;
+float CLoadingScreen::m_StartFadeTime;
+uint8 CLoadingScreen::m_FadeAlpha;
+bool CLoadingScreen::m_bFadeOutCurrSplashToBlack;
+bool CLoadingScreen::m_bFadeInNextSplashFromBlack;
+bool CLoadingScreen::m_bLegalScreen;
+bool CLoadingScreen::m_bFading;
+volatile bool CLoadingScreen::m_bForceShutdown;
 // The labels have m_bPaused and m_bWantToPause the other way round. Android's declaration order and what Continue does
 // with the two say it's these.
-volatile bool CLoadingScreen::m_bActive;
-volatile bool CLoadingScreen::m_bWantToPause;
 volatile bool CLoadingScreen::m_bPaused;
-volatile bool CLoadingScreen::m_bForceShutdown;
-CSprite2d CLoadingScreen::m_aSplashes[7];
-int32 CLoadingScreen::m_currDisplayedSplash = -1;
-bool CLoadingScreen::m_bFading;
-bool CLoadingScreen::m_bLegalScreen;
-bool CLoadingScreen::m_bFadeInNextSplashFromBlack;
-bool CLoadingScreen::m_bFadeOutCurrSplashToBlack;
-uint8 CLoadingScreen::m_FadeAlpha;
-float CLoadingScreen::m_StartFadeTime;
-float CLoadingScreen::m_ClockTimeOnPause;
-float CLoadingScreen::m_PauseTime;
-float CLoadingScreen::m_PercentLoaded;
-float CLoadingScreen::m_TimeStartedLoading;
-float CLoadingScreen::m_TimeBarAppeared;
+volatile bool CLoadingScreen::m_bWantToPause;
+volatile bool CLoadingScreen::m_bActive;
 char CLoadingScreen::m_LoadingGxtMsg1[80];
 char CLoadingScreen::m_LoadingGxtMsg2[80];
 char CLoadingScreen::m_PopUpMessage[16];
-volatile bool CLoadingScreen::m_bSignalDelete;
-bool CLoadingScreen::m_bReadyToDelete;
+int32 CLoadingScreen::m_currDisplayedSplash = -1;
 int CLoadingScreen::m_numChunksLoaded = -1;
 int CLoadingScreen::m_chunkBarAppeared = -1;
-float CLoadingScreen::m_timeSinceLastScreen;
 
 void CLoadingScreen::Shutdown(bool bForce)
 {

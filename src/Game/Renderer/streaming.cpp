@@ -94,9 +94,25 @@ public:
 inline void RequestTxd(int32 index, int32 flags) { CStreaming::RequestModel(index + RESOURCE_ID_TXD, flags); }
 
 
+Int32 CurrentGangMemberToLoad;
+Int32 timeBeforeNextGangLoad;
+Int32 timeBeforeNextLoad;
+static int32 gForcedLayer;  // not in Android's
+static bool gbForceLayerRead;
+static int32 gTimeBeforeChangeVehicles;
+static bool gDisableCopsOnBikes;
+static bool gGenerateCopsOnBikes;
+bool bLoadingScene;
+bool CStreaming::m_bBoatsNeeded;
+int32 CStreaming::ms_bIsInitialised;
 CStreamingInfo *CStreamingInfo::ms_pArrayBase;
 bool CStreaming::ms_disableStreaming;
 CStreamingInfo CStreaming::ms_aInfoForModel[26316];
+int32 CStreaming::ms_numModelsRequested;
+int32 CStreaming::ms_memoryUsed;
+char *CStreaming::ms_pStreamingBuffer[2];
+int32 CStreaming::ms_streamingBufferSize;
+bool CStreaming::ms_bEnableRequestListPurge;
 uint32 CStreaming::ms_imageOffsets[6];
 uint32 CStreaming::ms_imageSizes[6];
 uint32 CStreaming::ms_interiorImageOffsets[2];
@@ -106,12 +122,7 @@ CStreamingInfo *CStreaming::ms_pStartLoadedList;
 CStreamingInfo *CStreaming::ms_pEndLoadedList;
 CStreamingInfo *CStreaming::ms_pStartRequestedList;
 CStreamingInfo *CStreaming::ms_pEndRequestedList;
-int32 CStreaming::ms_numModelsRequested;
-int32 CStreaming::ms_memoryUsed;
-uint32 CStreaming::ms_memoryAvailable = 25600000;
-bool CStreaming::ms_bEnableRequestListPurge;
 CLoadedCarGroup CStreaming::ms_vehiclesLoaded;
-int32 CStreaming::desiredNumVehiclesLoaded = 12;
 Int32 CStreaming::ms_currentZoneType;
 Int32 CStreaming::ms_pedsLoaded[8];
 Int32 CStreaming::ms_NextPedToLoadFromGroup[18];
@@ -125,28 +136,19 @@ bool CStreaming::m_bHarvesterModelsRequested;
 int32 CStreaming::ms_oldSectorX;
 int32 CStreaming::ms_oldSectorY;
 int32 CStreaming::ms_channelError;
-int32 CStreaming::ms_bIsInitialised;
 CStreaming::StreamChannel CStreaming::ms_channel[2];
-int32 CStreaming::ms_streamingBufferSize;
-char *CStreaming::ms_pStreamingBuffer[2];
 bool CStreaming::ms_bLoadingBigModel;
 CStreamingFile CStreaming::ms_files[8];
-bool CStreaming::m_bBoatsNeeded;
 CDirectory *CStreaming::ms_pExtraObjectsDir;
 CLinkList<CEntity *> CStreaming::ms_rwObjectInstances;
-
-bool bLoadingScene;
-
-static bool bLoadVehiclesWhenLoadingScene = true;
 static RwStream gStreamingStream;
 static int32 gGta3ImageIndex;
 static int32 gGtaIntImageIndex;  // not in Android's
-static bool gGenerateCopsOnBikes;
-static bool gDisableCopsOnBikes;
-static int32 gTimeBeforeChangeVehicles;
-static bool gbForceLayerRead;
-static int32 gForcedLayer;  // not in Android's
 static CLink<CEntity *> *pCurrentRenderLink;
+uint32 CStreaming::ms_memoryAvailable = 25600000;
+int32 CStreaming::desiredNumVehiclesLoaded = 12;
+
+static bool bLoadVehiclesWhenLoadingScene = true;
 static int32 gCopCarList[5] = {599, 596, 597, 598, 523};
 static int32 gCopList[5] = {283, 280, 281, 282, 284};
 static int32 gAmbulanceList[4] = {-1, 416, 416, 416};
@@ -1559,72 +1561,9 @@ void CStreaming::LoadRequestedModels()
         currentChannel = 1 - currentChannel;
 }
 
-CStreamingInfo **sorted;
-int numberOfEntries;
-bool hasSortError;
-
-int CompareRequest(const void *a, const void *b)
-{
-    CStreamingInfo *A = (CStreamingInfo *)a;
-    CStreamingInfo *B = (CStreamingInfo *)b;
-
-    if ((CStreamingInfo **)a < sorted || (CStreamingInfo **)b > sorted + numberOfEntries ||
-        (CStreamingInfo **)b < sorted || (CStreamingInfo **)a > sorted + numberOfEntries)
-    {
-        hasSortError = true;
-        return 0;
-    }
-
-    return A->GetCdPosn() < B->GetCdPosn() ? -1 : 1;
-}
-
-void SortRequests(CStreamingInfo **start, CStreamingInfo **end)
-{
-    static bool inSort;
-
-    if (inSort)
-        return;
-    inSort = true;
-
-    int count = 0;
-    CStreamingInfo *cur;
-
-    for (cur = *start; cur != *end; cur = cur->GetNext())
-        count++;
-
-    numberOfEntries = count;
-
-    if (count > 2)
-    {
-        sorted = (CStreamingInfo **)malloc((count + 2) * sizeof(CStreamingInfo *));
-        memset(sorted, 0, (count + 2) * sizeof(CStreamingInfo *));
-        cur = *start;
-        for (int i = 0; i < count; i++)
-        {
-            sorted[i] = cur;
-            cur = cur->GetNext();
-        }
-        sorted[count] = cur;
-
-        qsort(sorted + 1, count - 1, sizeof(CStreamingInfo *), CompareRequest);
-
-        if (!hasSortError)
-        {
-            for (int i = 0; i < count; i++)
-            {
-                sorted[i + 1]->SetPrev(sorted[i]);
-                sorted[i]->SetNext(sorted[i + 1]);
-            }
-            *end = sorted[count];
-            (*end)->SetNext(NULL);
-        }
-        hasSortError = false;
-        free(sorted);
-        sorted = NULL;
-    }
-
-    inSort = false;
-}
+// Android's sorted, numberOfEntries, hasSortError, CompareRequest and SortRequests (a qsort of a request list by CD
+// position, which nothing in libGTASA calls) aren't here: the PC binary has no such function, and this file's .bss
+// (8e48a0-965524) is the definitions above with only alignment between them, so the three globals have no room
 
 void CStreaming::LoadAllRequestedModels(bool bPriorityRequestsOnly)
 {
@@ -3008,10 +2947,6 @@ bool CStreaming::StreamFireEngineAndFireman(bool bInMemory)
         return true;
     return false;
 }
-
-Int32 timeBeforeNextLoad;
-Int32 timeBeforeNextGangLoad;
-Int32 CurrentGangMemberToLoad;
 
 void CStreaming::StreamZoneModels(const CVector &posn)
 {

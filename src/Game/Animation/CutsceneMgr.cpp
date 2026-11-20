@@ -16,25 +16,24 @@
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (84c020-84c0c0, #383)
 #include "../Vehicles/handlingMgr.h"
 
-int32 CCutsceneMgr::ms_cutsceneLoadStatus;
-bool CCutsceneMgr::ms_animLoaded;
-bool CCutsceneMgr::ms_running;
-bool CCutsceneMgr::ms_cutsceneProcessing;
-bool CCutsceneMgr::ms_useLodMultiplier;
-bool CCutsceneMgr::ms_wasCutsceneSkipped;
+static bool bEverythingRemoved;
+int32 CCutsceneMgr::ms_numAppendObjectNames;
 bool CCutsceneMgr::ms_hasFileInfo;
 // this file's only .data (8ac158), where Android has it
 bool CCutsceneMgr::ms_useCutsceneShadows = true;
+bool CCutsceneMgr::ms_wasCutsceneSkipped;
+bool CCutsceneMgr::ms_useLodMultiplier;
+bool CCutsceneMgr::ms_cutsceneProcessing;
+bool CCutsceneMgr::ms_running;
+bool CCutsceneMgr::ms_animLoaded;
+int32 CCutsceneMgr::ms_cutsceneLoadStatus;
 CDirectory *CCutsceneMgr::ms_pCutsceneDir;
-int32 CCutsceneMgr::ms_numAppendObjectNames;
 char CCutsceneMgr::ms_cAppendObjectName[50][32];
 char CCutsceneMgr::ms_cAppendAnimName[50][32];
-
-static bool bEverythingRemoved;
-static int32 gNumPlayerWeapons;
 // the player's weapons and ammo, one per weapon slot, kept while a cutscene runs
 static eWeaponType gPlayerWeapons[13];
 static int32 gPlayerAmmo[13];
+static int32 gNumPlayerWeapons;
 
 void CCutsceneMgr::Initialise()
 {
