@@ -30,7 +30,10 @@ small C files, the asm listing and the logged inliner sizes; `*v&x` below is `*(
   against the exe): `cp.y * (((RwReal)1) / cp.x)` and the other casts of 1 the SDK's macros write, brackets round either
   operand, `(1.0f / cp.x) * cp.y`, and RwFabs or a cast on the test all give the plain bytes (37 lines off);
   `cp.y / cp.x` and brackets round the whole product are worse (42 and 48). Only the volatile read is 0. Volatile
-  doesn't stop VC6 factoring a sum (`f1 * *v&f2 + f3 * f1` still comes out `(f2 + f3) * f1`).
+  doesn't stop VC6 factoring a sum (`f1 * *v&f2 + f3 * f1` still comes out `(f2 + f3) * f1`). The other #3024 part, the
+  tangent pointers, has no plainer form either: `tangents[a].x -= t` with no pointers is 283 lines off, the pointers set
+  c, b, a 245, one pointer re-pointed before each update 279, set after the x block's cross product 279; `tangents + a`
+  is the same as `&tangents[a]`.
 - **The SDK's own volatile.** rwplcore.h has exactly one:
   `union RwSplitBits { RwReal nReal; volatile RwInt32 nInt; volatile RwUInt32 nUInt; }`, "NB volatile keyword required
   for VC5.0 to ensure a reload - AMB", used by the rwMat02Inv/rwMat03Inv/rwMat04Inv macros (`determinant.nInt != 0`) and
@@ -44,5 +47,5 @@ small C files, the asm listing and the logged inliner sizes; `*v&x` below is `*(
 volatile with a cast, a pointer, a copy, a union or brackets is the same code or worse. A volatile read stands for
 something else in the original's text: another statement order, another variable, a value read after a store the
 original made. Find that instead, as with lockedSinceLastInst's `|=` (2026-11-16-0731). Test files are in
-`~/.cache/gtasa-pc/research/crH/keep/` (e1.c copies, e2.c/e5.c ordering and CSE, e4.c byte chains, v2.json the
-InstTangent forms for `run.sh`).
+`~/.cache/gtasa-pc/research/crH/keep/` (e1.c copies, e2.c/e5.c/e6.c ordering, CSE and store forwarding, e4.c byte
+chains, v2.json and v3.json the InstTangent forms for `run.sh`).

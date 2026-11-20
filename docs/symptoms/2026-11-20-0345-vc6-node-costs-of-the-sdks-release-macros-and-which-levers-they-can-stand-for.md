@@ -48,5 +48,6 @@ function (C allows it), which costs 6 nodes and a call. Paste rpdbgerr.h's relea
   instructions off; all four plain: 76).
 
 **Try:** before tagging a code-free node lever in a RenderWare file, count the SDK text first: a closing RWRETURNVOID()
-in each void function and RWRETURN's float bracket are the only free nodes the SDK's own macros give. Test file:
-`~/.cache/gtasa-pc/research/crH/keep/m2.c`.
+in each void function and RWRETURN's float bracket are the only free nodes the SDK's own macros give. Test files:
+`~/.cache/gtasa-pc/research/crH/keep/m2.c` (macros) and `m3.c` (casts, the empty arm); bare.c and ret.c are
+d3d9rendst.c with Reset bare and with a closing return in Open, for the logging VC6.
