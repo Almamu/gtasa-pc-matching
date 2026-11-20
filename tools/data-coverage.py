@@ -137,8 +137,12 @@ def read_exe(path):
                 return piece + bytes(size - len(piece))
         return None
 
+    # a section's zeros at the end of its raw data aren't initialised: Microsoft's linker puts .bss in .data, and the
+    # file has .bss's first bytes up to its file alignment (IplStore.cpp's and eecdstream_osw.cpp's, below 8e4000)
+    ends = [(start, start + len(raw.rstrip(b"\0"))) for start, _, raw in sections]
+
     def initialised(address):
-        return any(start <= address < start + len(raw) for start, _, raw in sections)
+        return any(start <= address < end for start, end in ends)
 
     return read, initialised
 

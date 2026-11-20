@@ -29,13 +29,13 @@ declared above them, so their locals were neutral. On current main, nol's own Ca
 three LookBehind floats, VehicleWidth) put the BirdyCam static at 63, and merged with origin/main 7e6d864f5, build.py
 gives 687 bytes different in 51b850.
 
-**Try:** count what you add ahead of each key: a for "BUSTED" (above line 2564), g for gHCM (above its extern), t for
+**Try:** count what you add ahead of each key: a for "BUSTED" (above ProcessArrestCamOne, line 2569), g for gHCM (above its extern), t for
 BirdyCam's static. Read the numbers with `il-dump.py src/Game/Core/Camera.cpp`, or with the `constant ... refs=0` lines
 of a logging compile. Then pick a DWARF-backed set whose sums land in every window. On main 0b438ac86 gHCM is 1 and the
 static 57, so the constraints are:
 - g mod 64 in {63, 0, 1} or 6-18;
 - t mod 64 in 37-69 or -27 to 5;
-- a at most 11.
+- a at most 12.
 
 The four leads alone (a = 3, g = 4) fail at gHCM. With libGTASA's other unused declarations of the file, they all fit:
 - bTimeExpired before IsTimeToExit's switch (DWARF 18858, a row at column 54 on its line) and Process_M16_1stPerson's

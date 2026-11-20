@@ -16,7 +16,7 @@ libGTASA has the four stores at 10:12, 11:14, 12:13 and 13:14. Spliced into Andr
 | `this->red = red;` | 12/14/13/14, libGTASA's |
 | `CRGBA::red = red;` | 13/15/14/15 |
 | `(*this).red = red;` | 14/16/15/16 |
-| Android's `red = r;` | 9/11/10/11 |
+| Android's `red = r;` (its own four-space indent) | 9/11/10/11 |
 
 All four give the same code under r15c, and `this->` gives cl's same bytes, so it landed:
 

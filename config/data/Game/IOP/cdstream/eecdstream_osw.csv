@@ -6,3 +6,4 @@ address,source,symbol,size,fill
 858ad4,src/Game/IOP/cdstream/eecdstream_osw.cpp,??_C@_08DOGKMGEM@CdStream?$AA@,12,00
 858ae0,src/Game/IOP/cdstream/eecdstream_osw.cpp,??_C@_0BD@ICABBAJI@Signal?5Sema?5Error?6?$AA@,20,00
 858af4,src/Game/IOP/cdstream/eecdstream_osw.cpp,??_C@_0BA@HBDDBMJG@MODELS?2GTA3?4IMG?$AA@,16,00
+8e3fe0,src/Game/IOP/cdstream/eecdstream_osw.cpp,?streamCreateFlags@@3KA,2240,00

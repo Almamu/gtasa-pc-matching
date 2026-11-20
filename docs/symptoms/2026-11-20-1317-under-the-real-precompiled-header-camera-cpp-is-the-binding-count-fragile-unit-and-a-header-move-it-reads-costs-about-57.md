@@ -40,8 +40,12 @@ Swept with pads at World.h's place and at TaskAttack.h's (after TheText), all fo
 ([11-20-0306](2026-11-20-0306-a-count-fragile-unit-with-no-room-is-paid-by-going-round-to-64-and-camera-follows-the-sum-after-camera-h.md)).
 So any header move that Camera.cpp reads ahead of its keys costs about 57 symbols of payment
 ([11-19-2311](2026-11-19-2311-a-count-payment-is-a-declaration-libgtasas-dwarf-has-and-no-libgtasa-unit-defines.md)).
-Outside the precompiled header only about 25 DWARF-only declarations are left that Camera reads (TaskAttack.h 7,
+Outside the precompiled header only about 28 DWARF-only declarations were left that Camera reads (TaskAttack.h 7,
 World.h's IsPointInWorld 3, Frontend.h 3, ModelInfo.h 3, and ones and twos in Weapon.h, Pad.h, PostEffects.h, Entity.h,
 TaskPlayer.h, ColModel.h, Game.h and WeaponInfo.h). A uniform +57 inside the precompiled header would fit every unit's
 window, but those headers are pchplace's (#3382). Before paying, measure again on current main
 ([11-20-1052](2026-11-20-1052-re-measure-a-blocked-payments-cost-on-current-main-before-paying-it.md)).
+Since crJ (#3596), Camera.cpp's DWARF-backed unused locals have moved its keys, and a top-of-file shift keeps all four
+fragile functions from 0 to +10
+([11-20-1313](2026-11-20-1313-an-unused-local-moves-a-later-functions-bytes-through-a-key-its-file-declares-after-it.md));
+this file's Camera window and the 57 are from before that, and #3593 has since changed PostEffects.h's count.

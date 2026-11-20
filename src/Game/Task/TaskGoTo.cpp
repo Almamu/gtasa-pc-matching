@@ -3012,7 +3012,7 @@ CTask *CTaskComplexWanderCop::ControlSubTask(CPed *pPed)
     }
     else if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_POLICE_PURSUIT)
         pReturnTask = m_pSubTask;
-    else if (!m_pTaskToPerform)
+    else if (0 == m_pTaskToPerform)
         pReturnTask = CTaskComplexWander::ControlSubTask(pPed);
     return pReturnTask;
 }

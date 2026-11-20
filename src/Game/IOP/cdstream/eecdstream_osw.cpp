@@ -42,21 +42,23 @@ typedef struct
     int size;
 } Queue;
 
-// PC's own, named after the asm's labels
-DWORD streamCreateFlags = 0;  // CreateFileA's flags for the images, besides FILE_FLAG_RANDOM_ACCESS and read-only
-BOOL streamingInitialized = FALSE;  // the reader thread runs the reads
-BOOL overlappedIO = FALSE;  // without the thread, reads are overlapped
-DWORD streamingThreadId;
+// Android's definitions in Android's order, with PC's own (named after the asm's labels) among them. The original's
+// .bss is the plain ones reversed, from streamCreateFlags (8e3fe0) to gCdImageNames (8e4098), then lastPosnRead
+// (8e4898). lastPosnRead's `= 0` stands for that: under /Yu, a zero-initialised global comes after the plain ones
+// (docs/symptoms/2026-11-20-1342-*). Android's has no initialiser (K, #3296).
+char gCdImageNames[MAX_CDIMAGES][64];
 int openStreamCount;
-
-static Queue gChannelRequestQ;
-static CdStreamReadInfo *gpReadInfo;
+static int gNumChannels;
+static HANDLE gImgHandleArray[MAX_CDIMAGES];
 static HANDLE cdThread;
 HANDLE cdSemaphore;
-static HANDLE gImgHandleArray[MAX_CDIMAGES];
-static int gNumChannels;
-char gCdImageNames[MAX_CDIMAGES][64];
-static int lastPosnRead;
+DWORD streamingThreadId;
+static CdStreamReadInfo *gpReadInfo;
+static Queue gChannelRequestQ;
+BOOL overlappedIO;  // without the thread, reads are overlapped
+BOOL streamingInitialized;  // the reader thread runs the reads
+DWORD streamCreateFlags;  // CreateFileA's flags for the images, besides FILE_FLAG_RANDOM_ACCESS and read-only
+static int lastPosnRead = 0;
 
 int CdStreamSync(int cid);
 int CdStreamOpen(const char *pFilename, bool bUseHardDrive);

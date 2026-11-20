@@ -4,7 +4,7 @@ Family: floats
 
 **Symptom:** you add an unused DWARF local. Three unused floats leave the function's bytes alone, but one or two
 CVectors turn a product's operands. In CCam::LookBehind (520690), the DWARF's `CVector TestTarget;` and `CVector
-TempSource;` (1466/1468, after the ped arm's Normalise) make line 8400's `Source.z -= DotProduct(((CPed
+TempSource;` (1466/1468, after the ped arm's Normalise) make line 8412's `Source.z -= DotProduct(((CPed
 *)CamTargetEntity)->m_vecGroundNormal, Source);` load its x term the other way round, `fld [esi]; fmul [eax]` for `fld
 [eax]; fmul [esi]` (+541, 2 bytes). That line comes BEFORE the declarations. scaleOfCollision, zColModSrc and zColModDst
 from the same arm are neutral.
