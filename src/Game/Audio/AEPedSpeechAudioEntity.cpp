@@ -1,5 +1,6 @@
 #include <string.h>
 #include "AEPedSpeechAudioEntity.h"
+#include "../Core/Camera.h"
 #include "AEAudioHardware.h"
 #include "AEAudioUtility.h"
 #include "AESoundManager.h"
@@ -18,7 +19,6 @@
 #include "../Clothes/clothes.h"
 #include "../Control/gamelogic.h"
 #include "../Control/script.h"
-#include "../Core/Camera.h"
 #include "../Core/Game.h"
 #include "../Core/KeyGen.h"
 #include "../Core/Stats.h"
@@ -38,6 +38,13 @@
 
 // ModelToVoice's tables, from the original's data
 #include "AEPedSpeechAudioEntityData.inl"
+
+// The file's .bss, defined last to first, as the original has it (b613d0-b61c50).
+// the CJ strains' loud ends, which nothing writes, so they're 0 as on Android
+float PAIN_CJ_STRAIN_EXHALE_VOLUME_OFFSET_FAT;
+float PAIN_CJ_STRAIN_VOLUME_OFFSET_FAT;
+
+Int32 tempTimeOffset;
 
 UInt32 gGlobalSpeechContextNextPlayTime[CONTEXT_GLOBAL_END];
 
@@ -61,8 +68,6 @@ Int16 CAEPedSpeechAudioEntity::s_nCJBasicMood;
 Int16 CAEPedSpeechAudioEntity::s_nCJGangBanging;
 Int16 CAEPedSpeechAudioEntity::s_nCJFat;
 Int16 CAEPedSpeechAudioEntity::s_nCJWellDressed;
-
-Int32 tempTimeOffset;
 
 // PC reads these from data where Android has constants (their names aren't known), defined here as the original's
 // .data has them, between the speech tables and the ped type names:
@@ -1937,10 +1942,6 @@ void CAEPedSpeechAudioEntity::SetNextPlayTime(Int16 GlobalSpeechContext)
         gGlobalSpeechContextNextPlayTime[GlobalSpeechContext] = CTimer::GetTimeInMilliseconds() + TimeGap;
     }
 }
-
-// the CJ strains' loud ends, which nothing writes, so they're 0 as on Android
-extern float PAIN_CJ_STRAIN_VOLUME_OFFSET_FAT;
-extern float PAIN_CJ_STRAIN_EXHALE_VOLUME_OFFSET_FAT;
 
 float CAEPedSpeechAudioEntity::GetSpeechContextVolumeOffset(Int16 GlobalSpeechContext)
 {

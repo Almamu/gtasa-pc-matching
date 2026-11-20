@@ -18,8 +18,8 @@ name,label
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
 ?ms_nCurrentScanCode@CWorld@@2GA,_ZN6CWorld19ms_nCurrentScanCodeE
 ?ms_pVehiclePool@CPools@@2PAV?$CPool@VCVehicle@@VCHeli@@@@A,_ZN6CPools15ms_pVehiclePoolE
-?nStencilShadowFrame@@3EA,unk_c6a899
-?nStencilShadowSlot@@3EA,unk_c6a898
+__local_src_Game_Renderer_StencilShadows_?nStencilShadowFrame@?1??CStencilShadows__Process@@YA_NABVCVector@@@Z@4EA,unk_c6a899
+__local_src_Game_Renderer_StencilShadows_?nStencilShadowSlot@?1??CStencilShadows__Process@@YA_NABVCVector@@@Z@4EA,unk_c6a898
 ?pFreeStencilShadowObjects@@3PAVCStencilShadowObject@@A,unk_c6a168
 ?pStencilShadowObjects@@3PAVCStencilShadowObject@@A,unk_c6a16c
 ?pStencilShadowEdges@@3PAUCStencilShadowEdge@@A,unk_c6a170

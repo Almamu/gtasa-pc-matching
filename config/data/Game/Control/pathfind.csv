@@ -10,5 +10,7 @@ address,source,symbol,size,fill
 859aa8,src/Game/Control/pathfind.cpp,__real@402ccccd,4,00
 859ab0,src/Game/Control/pathfind.cpp,__real@3f490fdb,4,00
 859ab4,src/Game/Control/pathfind.cpp,??_C@_0BH@IHIPDCBG@data?2paths?2nodes?$CFd?4dat?$AA@,24,00
+8a4210,src/Game/Control/pathfind.cpp,_$S2,36,00
 8a5f44,src/Game/Control/pathfind.cpp,?EmptyNodeAddress@@3VCNodeAddress@@A,4,00
+96ea98,src/Game/Control/pathfind.cpp,?aInteriorNodeLinkedToExterior@@3PAHA,37124,00
 977b9c,src/Game/Control/pathfind.cpp,?LookingForIndex@?1??FindParkingNodeInArea@CPathFind@@QAE?AVCVector@@MMMMMM@Z@4HA,4,00

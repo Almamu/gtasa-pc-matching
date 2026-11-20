@@ -4,3 +4,6 @@ address,source,symbol,size,fill
 8a1a60,src/Game/Renderer/StencilShadows.cpp,?someShittyCrash_afterCarBlownUp@@YA_NPAVCStencilShadowObject@@ABVCVector@@@Z,36,00
 8a5768,src/Game/Renderer/StencilShadows.cpp,_$S2,28,00
 8d5244,src/Game/Renderer/StencilShadows.cpp,?vecStencilShadowLightDirection@@3URwV3d@@A,12,00
+c6a168,src/Game/Renderer/StencilShadows.cpp,?pFreeStencilShadowObjects@@3PAVCStencilShadowObject@@A,1840,00
+c6a898,src/Game/Renderer/StencilShadows.cpp,?nStencilShadowSlot@?1??CStencilShadows__Process@@YA_NABVCVector@@@Z@4EA,1,00
+c6a899,src/Game/Renderer/StencilShadows.cpp,?nStencilShadowFrame@?1??CStencilShadows__Process@@YA_NABVCVector@@@Z@4EA,7,00

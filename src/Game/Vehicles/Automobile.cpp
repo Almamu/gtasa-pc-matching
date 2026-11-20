@@ -1,3 +1,4 @@
+#include "../Core/Camera.h"
 #include "Automobile.h"
 #include "Bike.h"
 #include "Floater.h"
@@ -48,7 +49,6 @@
 #include "../Control/darkel.h"
 #include "../Control/gamelogic.h"
 #include "../Control/garages.h"
-#include "../Core/Camera.h"
 #include "../Core/Fire.h"
 #include "../Core/Wanted.h"
 #include "../Core/localisation.h"
@@ -103,8 +103,12 @@ float fBurstForceMult = 0.03f;
 uint32 TIGER_GUNFIRE_RATE = 60;
 float ROLL_ONTO_WHEELS_FORCE = 0.0025f;
 
-Bool8 CAutomobile::m_sAllTaxiLights;
+// The file's plain .bss, defined last to first as the original has it (c1bfd0-c1bfdc). Android's fTestRotateAngle has
+// no reader on PC or Android; the original has an unread dword between the other two, which fits it. Android's
+// bHeliControl, a bool, has no reader either, so whether PC has it in the padding there isn't known.
 static RwTexture *pOldMatTexture;
+float fTestRotateAngle;
+Bool8 CAutomobile::m_sAllTaxiLights;
 
 float CAutomobile::GetRearHeightAboveRoad() const
 {
@@ -4910,13 +4914,15 @@ CPhysical *CAutomobile::SpawnFlyingComponent(int32 index, uint32 type)
 }
 
 CColPoint aAutomobileColPoints[12];
-// a .bss float only ProcessEntityCollision reads (fLineColChangeOffset, after vecTURBAR): zero, as nothing writes it
-// real name unknown: named from its use in CAutomobile::ProcessEntityCollision (was unk_c1c214)
-static float fLineColChangeOffset;
 
 // PC tests STATUS_GHOST the other way round from Android's
 int32 CAutomobile::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
 {
+    // a .bss float only this function reads, after vecTURBAR, where a function's static goes (docs/decompiling.md,
+    // "The order of a file's .bss"): zero, as nothing writes it
+    // real name unknown: named from its use in CAutomobile::ProcessEntityCollision (was unk_c1c214)
+    static float fLineColChangeOffset;
+
     if (GetStatus() != STATUS_SIMPLE)
     {
         m_nVehicleFlags.bVehicleColProcessed = true;
@@ -5137,11 +5143,6 @@ int32 CAutomobile::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoint
     }
 }
 
-// the steering's square, kept with its sign: only ProcessControlInputs uses it (fSteerSquared, in this file's .bss
-// after fLineColChangeOffset), and nothing says what it was called, as Bike.cpp's fBikeSteerSquared
-// real name unknown: named from its use in CAutomobile::ProcessControlInputs (was unk_c1c218)
-static float fSteerSquared;
-
 static const float CAR_STEER_SMOOTH_RATE = 0.2f;
 // PC's mouse steering (Android has none of it, so no names), as Bike.cpp's and QuadBike.cpp's
 // real name unknown: named from its use in the mouse steering of ProcessControlInputs (was fConst_87105c)
@@ -5155,6 +5156,11 @@ static const float CAR_MOUSE_STEER_RETURN_RATE = 0.975f;
 // 150.0f, squares the steering (keeping its sign) before scaling it by the lock, and clamps the steering with Min first
 void CAutomobile::ProcessControlInputs(uint8 CtrlNum)
 {
+    // the steering's square, kept with its sign: only this function uses it (in this file's .bss after
+    // fLineColChangeOffset, where a function's static goes), and nothing says what it was called, as Bike.cpp's
+    // fBikeSteerSquared
+    // real name unknown: named from its use in CAutomobile::ProcessControlInputs (was unk_c1c218)
+    static float fSteerSquared;
     float Forwardness;
     float fSpeed = DotProduct(m_vecMoveSpeed, GetMatrix().GetForward());
     bool bForceBrake = false;
