@@ -9543,9 +9543,12 @@ static CVector vecHeadCamOffset(0.06f, 0.05f, 0.0f);
 // into the offsets in a second one on bUsingMouse, with fStickX and fStickY given their zeros at the top of the ped block
 // (cam2). It clears four statics of its own on reset, clamps the sniper FOV to 15 and 70 with two ifs, and keeps Android's
 // dead copy of ThisCamsTarget into TargetCoors (one more symbol, which orders HeadDiff.Magnitude()'s squares). Its other
-// dead locals and statics are declared as libGTASA's DWARF lists them (5002-5031, 5102-5103): they don't change this
-// function's bytes, and with them Process_DW_BirdyCam's static persistantLampPostPosBirdy is at 32 mod 64, inside its
-// window of 30-62 (docs/symptoms/2026-11-20-1313-*). The skin clump is the entity's m_pRwObject read directly, as
+// dead locals and statics are declared in libGTASA's DWARF lines and scopes (5002-5031, 5102-5103), except that the
+// DWARF has fStickX, fStickY, StickBetaOffset and StickAlphaOffset (5006-5009) in the outer block, which ours keep in
+// the ped block (cam2). The four Alpha/Beta stores go before the Mode test, where their location lists' second
+// ranges start (5024:6), and FailedTestTwelveFramesAgo (5031) is the ped block's first line, after the IsTypePed
+// test's row (5029:8) (aud7). They don't change this function's bytes, and with them Process_DW_BirdyCam's static
+// persistantLampPostPosBirdy is at 32 mod 64, inside its window of 30-62 (docs/symptoms/2026-11-20-1313-*). The skin clump is the entity's m_pRwObject read directly, as
 // Android's Camera.cpp has it for pHandyCopPointer: through GetRwObject() the scratch registers of the head-bone and
 // ResetStatics code are one turn behind (cam3).
 // After every other function with statics, for its guard ($S)
@@ -9571,20 +9574,20 @@ void CCam::Process_1rstPersonPedOnPC(const CVector &ThisCamsTarget, float Target
         CColPoint colPoint;
 
         TargetCoors = ThisCamsTarget;
-        if (Mode != MODE_SNIPER_RUNABOUT)
-            FOV = 70.0f;
         AlphaStep = 0.015f;
         AlphaMultiplier = 0.1f;
         BetaStep = 0.015f;
         BetaMultiplier = 0.1f;
+        if (Mode != MODE_SNIPER_RUNABOUT)
+            FOV = 70.0f;
         TheCamera.m_1rstPersonRunCloseToAWall = false;
         if (CamTargetEntity->GetRwObject() == NULL)
             return;
 
-        static bool FailedTestTwelveFramesAgo = false;
-
         if (CamTargetEntity->GetIsTypePed())
         {
+            static bool FailedTestTwelveFramesAgo = false;
+
             float fStickX = 0.0f;
             float fStickY = 0.0f;
             CVector posn = vecHeadCamOffset;

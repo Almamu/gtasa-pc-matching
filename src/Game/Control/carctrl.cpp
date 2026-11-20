@@ -6688,15 +6688,15 @@ void CCarCtrl::GenerateOneRandomCar()
                     DirF =
                         ThePaths.FindNodePointer(ToNode)->GetCoors() - ThePaths.FindNodePointer(FromNode)->GetCoors();
                     Dir = DirF;
-                    Length2 = CMaths::Sqrt(Dir.x * Dir.x + Dir.y * Dir.y);
-                    if (Length2 == 0.0f)
+                    Length = CMaths::Sqrt(Dir.x * Dir.x + Dir.y * Dir.y);
+                    if (Length == 0.0f)
                     {
                         Dir.x = 1.0f;
                     }
                     else
                     {
-                        Dir.x /= Length2;
-                        Dir.y /= Length2;
+                        Dir.x /= Length;
+                        Dir.y /= Length;
                     }
                     DirF.Normalise();
                     pNewVehicle->GetMatrix().GetForward().x = DirF.x;

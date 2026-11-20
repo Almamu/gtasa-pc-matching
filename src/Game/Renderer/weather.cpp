@@ -497,8 +497,10 @@ void CWeather::Update()
 
     // FAKEMATCH (#3489): libGTASA's DWARF local here is bPlayerInAir (856), which holds the NEGATION of this one (1
     // with no task or a task other than CLIMB, tested as `!bPlayerInAir`). PC's code sets this from 0 to 1 only for
-    // CLIMB (xor bl, bl / mov bl, 1), and cl gives other bytes for libGTASA's sense (`= true; ... = false;`, or
-    // Android's `== NULL || != CLIMB` expression, with `!bPlayerInAir` in the test)
+    // CLIMB (xor bl, bl / mov bl, 1), and cl gives other bytes for the two forms with libGTASA's sense tried so far
+    // (`= true; if (task && == CLIMB) = false;`, and Android's `== NULL || != CLIMB` initialiser, with `!bPlayerInAir`
+    // in the test). Neither is libGTASA's own form: its location list is =0 then =1, the declaration is alone on 856
+    // and the test spans 857-858; no r15c splice so far reproduces that (aud7)
     // real name unknown: named from its use (was bPlayerInAir, the name of libGTASA's negated local)
     bool bPlayerClimbing = false;
     if (FindPlayerPed()->GetPedIntelligence()->GetTaskActiveSimplest() &&

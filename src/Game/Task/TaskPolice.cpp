@@ -1771,7 +1771,7 @@ CTask *CTaskComplexCopInCar::CreateSubTask(const int iSubTaskType, CPed *pPed) c
     }
     case CTaskTypes::TASK_COMPLEX_CAR_DRIVE_MISSION:
     {
-        int32 iMissionType;
+        int iMissionType;
         int iAvoidCarsStyle = 2;
         float fDriveSpeed;
         if (m_pTargetPed->IsPlayer())
