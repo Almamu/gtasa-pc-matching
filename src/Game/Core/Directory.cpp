@@ -67,9 +67,9 @@ bool CDirectory::WriteDirFile(const char *pFilename)
     int32 size;
 
     fid = CFileMgr::OpenFileForWriting(pFilename);
-    size = CFileMgr::Write(fid, (char *)m_pDirInfo, m_number * sizeof(DirectoryInfo));
+    size = CFileMgr::Write(fid, (char *)m_pDirInfo, sizeof(DirectoryInfo) * m_number);
     CFileMgr::CloseFile(fid);
-    if (size == m_number * sizeof(DirectoryInfo))
+    if (size == sizeof(DirectoryInfo) * m_number)
         return true;
     return false;
 }

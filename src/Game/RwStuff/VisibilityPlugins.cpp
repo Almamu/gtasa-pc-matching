@@ -352,10 +352,10 @@ void CVisibilityPlugins::SetupVehicleVariables(RpClump *pClump)
         return;
 
     RwFrame *pCarFrame = RpClumpGetFrame(pClump);
+    RwV3d result;
 
     gVehicleDistanceFromCamera = GetDistanceSquaredFromCamera(pCarFrame);
 
-    RwV3d result;
     RwV3dSub(&result, ms_pCameraPosn, RwMatrixGetPos(RwFrameGetMatrix(pCarFrame)));
 
     gAngleWithHorizontal = CMaths::ATan2(result.z, CMaths::Sqrt(result.x * result.x + result.y * result.y));

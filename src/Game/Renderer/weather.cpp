@@ -495,17 +495,21 @@ void CWeather::Update()
 
     AddRain();
 
-    // Android's is bPlayerInAir, its opposite: PC sets this one from false
-    bool bPlayerInAir = false;
+    // FAKEMATCH (#3489): libGTASA's DWARF local here is bPlayerInAir (856), which holds the NEGATION of this one (1
+    // with no task or a task other than CLIMB, tested as `!bPlayerInAir`). PC's code sets this from 0 to 1 only for
+    // CLIMB (xor bl, bl / mov bl, 1), and cl gives other bytes for libGTASA's sense (`= true; ... = false;`, or
+    // Android's `== NULL || != CLIMB` expression, with `!bPlayerInAir` in the test)
+    // real name unknown: named from its use (was bPlayerInAir, the name of libGTASA's negated local)
+    bool bPlayerClimbing = false;
     if (FindPlayerPed()->GetPedIntelligence()->GetTaskActiveSimplest() &&
         FindPlayerPed()->GetPedIntelligence()->GetTaskActiveSimplest()->GetTaskType() ==
             CTaskTypes::TASK_SIMPLE_CLIMB)
-        bPlayerInAir = true;
+        bPlayerClimbing = true;
 
     if ((IsSunny(NewWeatherType) || IsExtraSunny(NewWeatherType)) && CGame::currArea == AREA_MAIN_MAP &&
         !CCutsceneMgr::IsCutsceneRunning())
     {
-        if (!(CTimer::m_FrameCounter & 7) && bPlayerInAir)
+        if (!(CTimer::m_FrameCounter & 7) && bPlayerClimbing)
             FindPlayerPed();
     }
 

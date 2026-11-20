@@ -23,9 +23,11 @@ lps3 and lps4 moved loop variables in 90 untagged functions this way (66 and 24)
 enclosing block, and every scalar or pointer move gave the same bytes under cl, including in the eleven count-fragile
 units. aud5 (#3575) found all 12 enclosing-block cases backed. That extends the 6-of-6 scalar result in
 [11-19-2311](2026-11-19-2311-invented-locals-against-the-dwarf-half-go-renames-are-free-and-a-scalars-scope-is-free-where-a-cvectors-isnt.md),
-whose CVector exception still stands. A block declaration that sits more than one line before the header, with no
-construct in ours or Android's text to explain the gap, was left alone: CColStore::Shutdown, 4 lines;
-CEntity::GetIsBoundingBoxOnScreen, 11; CVehicleModelInfo::ReduceMaterialsInVehicle, 5. Likewise a loop that libGTASA
+whose CVector exception still stands. lps3/lps4 left three loops alone as a block declaration sitting lines before
+the header, but two of those readings were wrong (aud6): in CColStore::Shutdown (`i` L59, header rows 59:2/18/42) and
+CVehicleModelInfo::ReduceMaterialsInVehicle (`i` L3041, header rows on 3041) the header is on the declaration's own
+line, so their `for (int32 i = 0; ...)` is backed as written; in CEntity::GetIsBoundingBoxOnScreen `i` has a
+const_value (the loop is unrolled), so its header has no row and the gap can't be read. Likewise a loop that libGTASA
 has one level deeper than ours needs the surrounding `if` structure first. ComputeFleePedResponse's loop became an
 `else` arm in epi4 (#3576):
 

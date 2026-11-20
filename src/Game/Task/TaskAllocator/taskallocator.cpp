@@ -29,9 +29,9 @@ void CTaskAllocator::operator delete(void *pVoid)
     CPools::GetTaskAllocatorPool().Delete((CTaskAllocator *)pVoid);
 }
 
-CTaskAllocatorKillOnFoot::CTaskAllocatorKillOnFoot(CPed *pTarget, int groupTargetID)
-    : m_pTarget(pTarget),
-      m_GroupTargetID(groupTargetID)
+CTaskAllocatorKillOnFoot::CTaskAllocatorKillOnFoot(CPed *pAttacked, int groupID)
+    : m_pTarget(pAttacked),
+      m_GroupTargetID(groupID)
 {
     if (m_pTarget)
     {
@@ -148,9 +148,9 @@ void CTaskAllocatorKillOnFoot::AllocateTasks(CPedGroupIntelligence *pGroupIntell
     }
 }
 
-CTaskAllocatorAttack::CTaskAllocatorAttack(CPed *pTarget, int groupTargetID, CPed *pOriginator)
-    : m_pTarget(pTarget),
-      m_GroupTargetID(groupTargetID),
+CTaskAllocatorAttack::CTaskAllocatorAttack(CPed *pAttacked, int groupID, CPed *pOriginator)
+    : m_pTarget(pAttacked),
+      m_GroupTargetID(groupID),
       m_pOriginator(pOriginator)
 {
     if (m_pTarget)
@@ -225,11 +225,11 @@ void CTaskAllocatorRetreat::AllocateTasks(CPedGroupIntelligence *pGroupIntellige
 {
 }
 
-CTaskAllocatorPlayerCommandAttack::CTaskAllocatorPlayerCommandAttack(CPed *pTarget, Int32 groupTargetID,
-                                                                     Int32 pedTypeToAttack)
-    : CTaskAllocatorAttack(pTarget, groupTargetID, FindPlayerPed())
+CTaskAllocatorPlayerCommandAttack::CTaskAllocatorPlayerCommandAttack(CPed *pAttacked, Int32 GroupID,
+                                                                     Int32 PedTypeToAttack)
+    : CTaskAllocatorAttack(pAttacked, GroupID, FindPlayerPed())
 {
-    m_PedTypeToAttack = pedTypeToAttack;
+    m_PedTypeToAttack = PedTypeToAttack;
 }
 
 void CTaskAllocatorPlayerCommandAttack::AllocateTasks(CPedGroupIntelligence *pGroupIntelligence)

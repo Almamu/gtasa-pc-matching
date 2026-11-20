@@ -2208,6 +2208,7 @@ bool CAutomobile::UpdateMovingCollision(float fScriptControl)
             else
             {
                 float fMoveRate = DEFAULT_COLLISION_MOVERATE;
+                float fHydraulics;  // unused: the DWARF has it with no location
                 // PC's rates are negative, and it tests the other way round
                 if (GetModelIndex() == MODEL_FORKLIFT)
                     fMoveRate = pPad->GetCarGunUpDown() < 0.0f ? FORKLIFT_COLLISION_MOVERATE : FORKLIFT_COLLISION_RETURNRATE;
@@ -3090,6 +3091,7 @@ void CAutomobile::TowTruckControl()
             if (GetTowBarPos(vecTowBarPos, false, this))
             {
                 CEntity *ppResults[16];
+                CEntity *pFoundEntity;  // unused: the DWARF has it with no location
                 int16 nNum, i;
                 CWorld::FindObjectsInRange(vecTowBarPos, 10.0f, true, &nNum, 16, ppResults, false, true, false, false,
                                            false);
@@ -4079,6 +4081,7 @@ void CAutomobile::dmgDrawCarCollidingParticles(const CVector &DamagePosition, fl
 
         for (int32 i = 0; i < numParticles; i++)
         {
+            CVector pos2;  // unused: the DWARF has it with no location
             g_fx.m_fxSysSmokeHuge->AddParticle(&pos, &vel, 0.0f, &fxMults, -1.0f, 1.2f, 0.6f, 0);
         }
 
@@ -4095,6 +4098,8 @@ void CAutomobile::dmgDrawCarCollidingParticles(const CVector &DamagePosition, fl
 
 void CAutomobile::Render()
 {
+    CVehicleModelInfo *pModelInfo;  // unused: the DWARF has it with no location
+
     DontUseSmallerRemovalRange = CTimer::GetTimeInMilliseconds() + 3000;
 
     UInt32 alphaTestRef = 1;
@@ -4191,6 +4196,7 @@ void CAutomobile::PlaceOnRoadProperly()
     CVector Up;
     bool bHeightFound;
     float HeightFound;
+    CVehicleModelInfo *pModelInfo;  // unused: the DWARF has it with no location
     CColModel &colModel = GetColModel();
     CCollisionData *pColData = colModel.GetCollisionData();
 
@@ -6608,6 +6614,8 @@ void CAutomobile::ProcessBuoyancy()
         m_nPhysicalFlags.bForceFullWaterCheck = true;
         ApplyMoveForce(BuoyancyForce);
         ApplyTurnForce(BuoyancyForce, CentreOfBuoyancy);
+
+        CVector vecOldMoveSpeed;  // unused: the DWARF has it with no location
 
         if ((GetModelIndex() == MODEL_SEASPAR || GetModelIndex() == MODEL_LEVIATHN) && fBuoyancyFraction < 3.0f &&
             (GetMatrix().GetUp().z > -0.5f || fBuoyancyFraction < 0.6f))

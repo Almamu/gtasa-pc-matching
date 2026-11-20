@@ -34,6 +34,15 @@ void *ClumpCollisionDestructor(void *pClump, int32 offset, int32 size)
     return pClump;
 }
 
+// the record's header: a four-character tag, the size of what follows and the model's name and ID, as libGTASA's DWARF
+// declares it here (CollisionPlugin.cpp:66-70)
+typedef struct
+{
+    char tag[4];
+    int32 size;
+    char name[24];
+} ColTag;
+
 // the record's version, as libGTASA's DWARF declares it here (CollisionPlugin.cpp:78, just ahead of
 // ClumpCollisionStreamRead at 93; its own numbering, one up from FileLoader.cpp's COLLTYPE1-4)
 enum
@@ -48,7 +57,8 @@ static RwStream *ClumpCollisionStreamRead(RwStream *pStream, int32 len, void *pD
 {
     CMemoryMgr::LockScratchPad();
 
-    RwStreamRead(pStream, PC_Scratch, len);
+    uint8 *pBuffer = (uint8 *)PC_Scratch;
+    RwStreamRead(pStream, pBuffer, len);
 
     CColModel *pColModel = new CColModel;
 
@@ -56,6 +66,7 @@ static RwStream *ClumpCollisionStreamRead(RwStream *pStream, int32 len, void *pD
     // (22 bytes) and ID (2), then the model from PC_Scratch[8] on. The tag gives the record's version first, 0 for
     // none, as LoadCollisionFile's iCollType does, and without one the whole buffer goes to the first version's loader
     int32 iCollType;
+    ColTag *pColTag = (ColTag *)pBuffer;
     switch (PC_Scratch[0])
     {
     case 0x4C4C4F43:  // "COLL"
@@ -72,16 +83,19 @@ static RwStream *ClumpCollisionStreamRead(RwStream *pStream, int32 len, void *pD
         break;
     }
 
+    // libGTASA passes the second and third versions `pBuffer, pColTag->size - 24` (the `size` and `-` columns 57 and
+    // 62 of 148 and 156), so pBuffer is past the header by then; the line of this step has no row of its own
+    pBuffer += sizeof(ColTag);
     switch (iCollType)
     {
     case COLLTYPE1:
         CFileLoader::LoadCollisionModel((uint8 *)&PC_Scratch[8], *pColModel, NULL);
         break;
     case COLLTYPE2:
-        CFileLoader::LoadCollisionModelVer2((uint8 *)&PC_Scratch[8], PC_Scratch[1] - 24, *pColModel, NULL);
+        CFileLoader::LoadCollisionModelVer2(pBuffer, pColTag->size - 24, *pColModel, NULL);
         break;
     case COLLTYPE3:
-        CFileLoader::LoadCollisionModelVer3((uint8 *)&PC_Scratch[8], PC_Scratch[1] - 24, *pColModel, NULL);
+        CFileLoader::LoadCollisionModelVer3(pBuffer, pColTag->size - 24, *pColModel, NULL);
         break;
     default:
         CFileLoader::LoadCollisionModel((uint8 *)PC_Scratch, *pColModel, NULL);

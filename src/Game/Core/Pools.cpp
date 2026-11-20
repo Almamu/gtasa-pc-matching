@@ -30,23 +30,27 @@ public:
     static bool RemoveIfThisIsAProjectile(CObject *pObject);
 };
 
-CPtrNodeSingleLinkPool *CPools::ms_pPtrNodeSingleLinkPool;
-CPtrNodeDoubleLinkPool *CPools::ms_pPtrNodeDoubleLinkPool;
-CEntryInfoNodePool *CPools::ms_pEntryInfoNodePool;
-CPedPool *CPools::ms_pPedPool;
-CVehiclePool *CPools::ms_pVehiclePool;
-CBuildingPool *CPools::ms_pBuildingPool;
-CObjectPool *CPools::ms_pObjectPool;
-CDummyPool *CPools::ms_pDummyPool;
-CColModelPool *CPools::ms_pColModelPool;
-CTaskPool *CPools::ms_pTaskPool;
-CEventPool *CPools::ms_pEventPool;
-CPointRoutePool *CPools::ms_pPointRoutePool;
-CPatrolRoutePool *CPools::ms_pPatrolRoutePool;
-CNodeRoutePool *CPools::ms_pNodeRoutePool;
-CTaskAllocatorPool *CPools::ms_pTaskAllocatorPool;
-CPedIntelligencePool *CPools::ms_pPedIntelligencePool;
-CPedAttractorPool *CPools::ms_pPedAttractorPool;
+// The original's .bss (b74484-b744c8) has these in this order, Android's: cl lays out globals with an initialiser
+// after the others, in definition order (docs/decompiling.md, "The order of a file's .bss"), where without one
+// Pools.h's inlines, which read them all, would decide it. Android has none on them; the `= NULL`s stand for what the
+// PC binary shows and neither binary can spell out.
+CPtrNodeSingleLinkPool *CPools::ms_pPtrNodeSingleLinkPool = NULL;
+CPtrNodeDoubleLinkPool *CPools::ms_pPtrNodeDoubleLinkPool = NULL;
+CEntryInfoNodePool *CPools::ms_pEntryInfoNodePool = NULL;
+CPedPool *CPools::ms_pPedPool = NULL;
+CVehiclePool *CPools::ms_pVehiclePool = NULL;
+CBuildingPool *CPools::ms_pBuildingPool = NULL;
+CObjectPool *CPools::ms_pObjectPool = NULL;
+CDummyPool *CPools::ms_pDummyPool = NULL;
+CColModelPool *CPools::ms_pColModelPool = NULL;
+CTaskPool *CPools::ms_pTaskPool = NULL;
+CEventPool *CPools::ms_pEventPool = NULL;
+CPointRoutePool *CPools::ms_pPointRoutePool = NULL;
+CPatrolRoutePool *CPools::ms_pPatrolRoutePool = NULL;
+CNodeRoutePool *CPools::ms_pNodeRoutePool = NULL;
+CTaskAllocatorPool *CPools::ms_pTaskAllocatorPool = NULL;
+CPedIntelligencePool *CPools::ms_pPedIntelligencePool = NULL;
+CPedAttractorPool *CPools::ms_pPedAttractorPool = NULL;
 
 // In Android's order: with Initialise first, cl writes the CPool copies class by class in Initialise's order, as the
 // original's object has them (54f6d0-54ff10, 550180-550ef0)

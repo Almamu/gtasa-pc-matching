@@ -24379,6 +24379,7 @@ bss/00b71a60_ZN8CFileMgr10ms_dirNameE.asm
 bss/00b71b60_unk_b71b60.asm
 bss/00b71f68_unk_b71f68.asm
 bss/00b728e4_unk_b728e4.asm
+bss/00b72940.asm
 bss/00b72960_unk_b72960.asm
 bss/00b72c28_unk_b72c28.asm
 bss/00b72c88_unk_b72c88.asm
@@ -24460,6 +24461,8 @@ bss/00c02c68_ZN23CCustomBuildingPipeline11ObjPipelineE.asm
 bss/00c02c70_unk_c02c70.asm
 bss/00c02d18_ZN24CCustomCarEnvMapPipeline21fakeEnvMapPipeMatDataE.asm
 bss/00c02d38_matrix2.asm
+bss/00c02db8_ZN14CGrassRenderer13m_windBendingE.asm
+bss/00c03980_ZN9CPlantMgr10m_scanCodeE.asm
 bss/00c09168_unk_c09168.asm
 bss/00c09174_g_texture_gras07Si.asm
 bss/00c09178_unk_c09178.asm
@@ -24543,7 +24546,6 @@ bss/00c3efb8_unk_c3efb8.asm
 bss/00c3f03c_ZN11CPlayerSkin9m_txdSlotE.asm
 bss/00c3f050_unk_c3f050.asm
 bss/00c3f860_unk_c3f860.asm
-bss/00c400e0_unk_c400e0.asm
 bss/00c4031c_unk_c4031c.asm
 bss/00c40338_unk_c40338.asm
 bss/00c403a8_unk_c403a8.asm
