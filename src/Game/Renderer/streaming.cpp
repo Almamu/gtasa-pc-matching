@@ -88,6 +88,11 @@ public:
     static bool IsPlayingBack() { return Mode == REPLAY_MODE_PLAYBACK; }
 };
 
+// FAKEMATCH (#3258): Streaming.h's placeholder (see RemoveTxd there), here rather than in Streaming.h: with Streaming.h
+// precompiled, cl inlines a body of the header in RequestModel, where the original calls the copy (407100), and it
+// doesn't inline this one
+inline void RequestTxd(int32 index, int32 flags) { CStreaming::RequestModel(index + RESOURCE_ID_TXD, flags); }
+
 
 CStreamingInfo *CStreamingInfo::ms_pArrayBase;
 bool CStreaming::ms_disableStreaming;

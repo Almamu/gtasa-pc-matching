@@ -329,6 +329,6 @@ public:
 // FAKEMATCH (#3258): placeholder names, as free functions: libGTASA's CStreaming declares neither (mobile streams
 // no txds), but the exe has both, RequestModel calling RequestTxd's copy (407100) and ProcessLoadingChannel and
 // CRadar::RemoveMapSection calling RemoveTxd's (40c180). RemoveTxd's body written in place is 14 bytes off in
-// RemoveMapSection and 211 in ProcessLoadingChannel; RequestTxd's matched in place in its other callers
-inline void RequestTxd(int32 index, int32 flags) { CStreaming::RequestModel(index + RESOURCE_ID_TXD, flags); }
+// RemoveMapSection and 211 in ProcessLoadingChannel. RequestTxd, whose only callers are in streaming.cpp, is
+// defined there
 inline void RemoveTxd(int32 index) { CStreaming::RemoveModel(index + RESOURCE_ID_TXD); }

@@ -32,6 +32,9 @@ public:
     static bool PluginAttach();
     static int32 AddTxdSlot(const char *pName);
     static void RemoveTxdSlot(int32 index);
+    // libGTASA's DWARF declares this (TxdStore.h:45); no libGTASA unit defines it: the precompiled header's payment
+    // (carai)
+    static int32 GetSize();
     static bool IsValidSlot(int32 index) { return ms_pTxdPool->GetSlot(index) != NULL; }
     static RwTexDictionary *GetTxd(int32 index) { return ms_pTxdPool->GetSlot(index)->pTxd; }
     static void SetParentTxdSlot(int32 index, int32 parent) { ms_pTxdPool->GetSlot(index)->parentId = parent; }

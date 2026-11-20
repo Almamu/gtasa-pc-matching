@@ -4,9 +4,10 @@
 // pGroupIntelligence first) iNoOfPeds takes the live-range id of the first unused constant let go, so the constructor
 // has to go before the constants 5, 6 and 7, which the unrolled first loop always has. That's six numbers wide and no
 // source can widen it. The includes are Android's PedGroup.cpp's, in its order, ModelIndices.h too since Vehicle.h
-// includes VehicleModelInfo.h as Android's does; with population.h's and VisibilityPlugins.h's Android members they
-// put the constructor at 3 with the precompiled header (docs/journal/2026-11-19-2330-dat3-*): a header change ahead of
-// TaskBasic.h in this unit has -3..+2 of room (docs/symptoms/2026-11-17-0148). Ours names Android's MI_GANG_DRINK and
+// includes VehicleModelInfo.h as Android's does, but for TaskGoTo.h, ahead of TaskBasic.h: under the real precompiled
+// header (carai, 2026-11-20) Android's order puts the constructor at 40, and TaskGoTo.h's move puts it at 1 (moving
+// population.h after TaskBasic.h gives 4, and every other single move misses), so a header change ahead of TaskBasic.h
+// in this unit has -1..+4 of room (docs/symptoms/2026-11-17-0148). Ours names Android's MI_GANG_DRINK and
 // MI_GANG_SMOKE otherwise: the two externs below stand in
 #include "../Event/Events.h"
 #include "PedGroup.h"
@@ -32,6 +33,7 @@
 #include "../Weapons/Weapon.h"
 #include "../Task/TaskAllocator/formation.h"
 #include "../Task/TaskAllocator/taskallocator.h"
+#include "../Task/TaskGoTo.h"
 #include "../Task/TaskBasic.h"
 #include "../Task/TaskCarAccessories.h"
 #include "../Task/TaskCar.h"
@@ -39,7 +41,6 @@
 #include "../Task/TaskAttack.h"
 #include "../Task/TaskFlee.h"
 #include "../Task/TaskGangs.h"
-#include "../Task/TaskGoTo.h"
 #include "../Task/TaskPartner.h"
 #include "../Task/TaskSeekEntity.h"
 #include "../Vehicles/Vehicle.h"
