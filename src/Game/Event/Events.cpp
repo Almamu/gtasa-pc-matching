@@ -1348,6 +1348,8 @@ bool CEventDamage::AffectsPedGroup(CPedGroup *pPedGroup) const
             {
                 CVector vDiff;
                 vDiff.FromSubtract(((CEntity *)m_pInflictor)->GetPosition(), pPed->GetPosition());
+                // the DWARF lists fDist here (line 2513, const, no location), as in AffectsPed; its initialiser is unconfirmed
+                const float fDist = vDiff.Magnitude();
                 vDiff.Normalise();
                 float fLightLevel = pPed->GetPedIntelligence()->CanSeeEntityWithLights(m_pInflictor, false);
                 if (fLightLevel > 0.0f && DotProduct(pPed->GetMatrix().GetForward(), vDiff) >
@@ -2876,7 +2878,10 @@ bool CEventGunAimedAt::IsCriminalEvent() const
 void CEventGunAimedAt::ReportCriminalEvent(CPed *pPed) const
 {
     if (IsCriminalEvent())
-        CPedType::PoliceDontCareAboutCrimesAgainstPedType(pPed->GetPedType());
+    {
+        // the DWARF declares this unused local (5710, no location); libGTASA has the call on its line at column 26
+        bool bPoliceDontCare = CPedType::PoliceDontCareAboutCrimesAgainstPedType(pPed->GetPedType());
+    }
 }
 
 CEventScriptCommand::CEventScriptCommand(const int iTaskPriority, CTask *pTask, const bool bAcceptWhenDead)

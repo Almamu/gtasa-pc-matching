@@ -6922,7 +6922,7 @@ void CCamera::CopyCameraMatrixToRWCam(bool bMirrorCam)
 // an Inter of 0.5 or 5
 void CCamera::UpdateSoundDistances()
 {
-    CVector ScanStart;
+    CVector ScanStart, TempVec;
     CColPoint TestColPoint;
     CEntity *TestEntity;
     Int16 Count;
@@ -8407,9 +8407,12 @@ bool CCam::LookBehind()
         static float gScaleWhenLookingBackSwimming[3] = {-1.0f, -1.0f, -1.0f};
         static float gExtraHeightWhenLookingBackSwimming[3] = {0.0f, 1.0f, 1.0f};
 
+        float scaleOfCollision;
         int idx = TheCamera.m_nPedZoom - 1;
         float zDeltaSrc = gLookBackNearZModSource[idx];
         float zDeltaDst = gLookBackNearZModTarget[idx];
+        float zColModSrc;
+        float zColModDst;
 
         if (((CPed *)CamTargetEntity)->GetPedIntelligence()->GetTaskSwim())
         {
@@ -8508,6 +8511,7 @@ bool CCam::LookRight(bool bIsRight)
         CVector TempSource;
         CVector TempTarget = TargetCoors;
         float fOriginalHeight = Source.z;
+        float VehicleWidth;
 
         CWorld::pIgnoreEntity = CamTargetEntity;
         TheCamera.CameraGenericModeSpecialCases(NULL);
@@ -10053,6 +10057,7 @@ bool CCam::Process_DW_BirdyCam(bool bCheckValid)
             CEntity *ppResults2[128];
             CEntity *ppResultsLamp1[128];
             CEntity *ppResultsLamp2[128];
+            CEntity *pFoundEntity[2];
             int16 nNum1, nNum2;
 
             CVector vecTestLosTarget;
@@ -12968,7 +12973,7 @@ void CCamera::Process()
 {
     ResetMadeInvisibleObjects();
 
-    CVector FinalSource, FinalFront, FinalUp;
+    CVector FinalSource, FinalFront, FinalUp, DebugFinalSource, DebugFinalFront, DebugFinalUp, FudgedTargetCoors;
     CVector Right;
     CVector TestTempRight;
     CVector TempTargetWhenInterPol;
@@ -13086,6 +13091,7 @@ void CCamera::Process()
     {
         float InterFraction = 0.0f;
         float TargetInterFraction = 0.0f;
+        CVector TempDistanceVec;
 
         TimeInInterpolation = CTimer::GetTimeInMilliseconds() - m_uiTimeTransitionStart;
         if (TimeInInterpolation >= m_uiTransitionDuration)

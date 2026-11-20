@@ -249,12 +249,13 @@ void CAEWeatherAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
     static float fCityNoiseVolumeBoostResidueLeft = 0.0f;
     static float fCityNoiseVolumeBoostResidueRight = 0.0f;
     CVector vLeft65(-0.906f, 0.423f, 0.0f);
+    CVector vRight65;
     CVector vPlayerMoveSpeed(0.0f, 0.0f, 0.0f);
     CVector vEntityMoveSpeed(0.0f, 0.0f, 0.0f);
     CVector vRelativeMoveSpeed;
     static CEntity *pLastEntityLeft = NULL;
     static CEntity *pLastEntityRight = NULL;
-    float fHeightRatio, fWindRatioLower, fWindRatioUpper, fWind, fWindRatio;
+    float fHeightRatio, fWindRatioLower, fWindRatioUpper, fWind, fWindRatio, fWindFreq;
 
     if (PlayTime <= 0)
         return;

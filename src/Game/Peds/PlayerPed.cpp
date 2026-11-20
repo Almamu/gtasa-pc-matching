@@ -2412,6 +2412,7 @@ bool CPlayerPed::FindNextWeaponLockOnTarget(CEntity *pOldTarget, bool bDirection
     float fWeaponRange;
     float TargetValue;
     CEntity *pTargetEntity;
+    CVector2D vec2DPedDistance;
     float OrientationOfPed;
     float OrientationToTarget;
 

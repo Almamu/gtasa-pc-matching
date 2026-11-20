@@ -327,7 +327,7 @@ RwCamera *NewTileRendererCB(RwCamera *camera, RwInt32 x, RwInt32 y, void *data)
     Scene.camera = camera;
     CDraw::CalculateAspectRatio();
 
-    RpWorldAddCamera(Scene.world, Scene.camera);
+    RpWorld *CamTileWorld = RpWorldAddCamera(Scene.world, Scene.camera);
 
     UInt8 alpha;
     CVisibilityPlugins::SetRenderWareCamera(Scene.camera);

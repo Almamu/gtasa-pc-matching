@@ -1022,6 +1022,7 @@ void CClothesBuilder::PlaceTextureOnTopOfTexture(RwTexture *pDest, RwTexture *pS
 void CClothesBuilder::ReducePaletteSize(RwTexture *pTex, int32 size)
 {
     RwRaster *pRaster = RwTextureGetRaster(pTex);
+    uint32 format;
     int32 i;
 
     CTimer::Suspend();
@@ -1060,6 +1061,7 @@ void CClothesBuilder::BlendTextures(RwTexture *pDest, RwTexture *pSrc, float r1,
 {
     RwRaster *pSrcRaster = RwTextureGetRaster(pSrc);
     RwRaster *pDestRaster = RwTextureGetRaster(pDest);
+    uint32 format;
     int32 i;
     RwRGBA destColour;
     RwRGBA srcColour;
@@ -1105,6 +1107,7 @@ void CClothesBuilder::BlendTextures(RwTexture *pDest, RwTexture *pSrc, RwTexture
     RwRaster *pSrcRaster = RwTextureGetRaster(pSrc);
     RwRaster *pSrc2Raster = RwTextureGetRaster(pSrc2);
     RwRaster *pDestRaster = RwTextureGetRaster(pDest);
+    uint32 format;
     int32 i;
     RwRGBA destColour;
     RwRGBA srcColour;
@@ -1156,6 +1159,7 @@ void CClothesBuilder::BlendTextures(RwTexture *pDest, RwTexture *pSrc, RwTexture
     RwRaster *pSrc2Raster = RwTextureGetRaster(pSrc2);
     RwRaster *pDestRaster = RwTextureGetRaster(pDest);
     RwRaster *pTattooRaster = RwTextureGetRaster(pTattoos);
+    uint32 format;
     int32 i;
     RwRGBA destColour;
     RwRGBA srcColour;

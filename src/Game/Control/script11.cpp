@@ -393,6 +393,8 @@ int32 CStreamedScripts::FindStreamedScript(const char *pName)
 void CStreamedScripts::ReadStreamedScriptData()
 {
     UInt8 *pCurrentProgramCounter;
+    Int16 CurrentCommand;
+    Int8 CurrentInt8;
     Int16 Pad16;
     Int32 Pad32;
     Int32 JumpTo;
@@ -603,6 +605,7 @@ Int8 CRunningScript::ProcessCommands2100To2199(Int32 CurrCommand)
     Bool8 LatestCmpFlagResult;
     CVector TempVec, vCarUp, vecTarget;
     Int32 *pGlobalVar;
+    Int32 *pLocalVar;
     CZone *pZone;
     CTask *pTask;
     float FloatDamage;

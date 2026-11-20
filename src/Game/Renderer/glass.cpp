@@ -522,6 +522,7 @@ void CGlass::WindowRespondsToCollision(CEntity *pEntity, float ImpulsMagnitude, 
                                        CVector CollisionCoors, bool bExplosion)
 {
     CVector aVec[4];
+    CVector Coors1, Coors2, Coors3, Coors4;
     float MinZ, MaxZ;
     CObject *pObject = (CObject *)pEntity;
 
@@ -878,6 +879,7 @@ void CGlass::BreakGlassPhysically(CVector Coors, float Radius)
 
                     if (pObject->m_nObjectFlags.bGlassShattered)
                     {
+                        CVector Coors1, Coors2, Coors3, Coors4;
                         float MinZ, MaxZ;
                         CVector aVec[4];
 
