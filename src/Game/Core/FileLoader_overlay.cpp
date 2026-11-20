@@ -1614,6 +1614,9 @@ void CFileLoader::LoadEntryExit(const char *pLine)
     int32 numRandomPeds = 2;
     int32 openTime = 0;
     int32 shutTime = 24;
+    // dead stores, but the original has them: libGTASA's location lists give all six 0 from here on (an r15c
+    // splice of this line into Android's file gives the same lists and the line-0 row)
+    posX = posY = posZ = normX = normY = normZ = 0.0f;
 
     int32 iNumVals = sscanf(pLine, "%f %f %f %f %f %f %f %f %f %f %f %d %d %s %d %d %d %d", &px, &py, &pz, &prot, &wx,
                             &wy, &wz, &spawnx, &spawny, &spawnz, &spawnrot, &areacode, &flags, cTemp, &extracol,

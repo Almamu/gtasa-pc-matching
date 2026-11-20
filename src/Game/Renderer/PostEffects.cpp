@@ -468,7 +468,8 @@ void CPostEffects::HeatHazeFX(float fIntensity, bool bAlphaMaskMode)
 
     if (bAlphaMaskMode)
     {
-        // an RwRGBA: its bytes are set in place, where CRGBA's constructor is a call on PC
+        // FAKEMATCH (#3489): libGTASA's DWARF declares colDummy as a CRGBA (4252); an RwRGBA: its bytes are set in
+        // place, where CRGBA's constructor is a call on PC (with `CRGBA colDummy(...)` cl differs, 460 bytes)
         RwRGBA colDummy = {0, 0, 0, 0};
         RwCameraClear(Scene.camera, &colDummy, rwCAMERACLEARZ);
         ImmediateModeRenderStatesStore();
@@ -1346,6 +1347,7 @@ void CPostEffects::Fog()
     float cy = RsGlobal.screenHeight * 0.5f;
     float sx = RsGlobal.screenWidth / 1.5f;
     float sy = RsGlobal.screenHeight / 1.5f;
+    float fAlpha = 11.0f;  // unused (libGTASA's DWARF declares it, its location list 11.0f from here on)
     float fSpeed = FindPlayerSpeed().Magnitude();
     float fMaxMoveRadius = 160.0f;
 

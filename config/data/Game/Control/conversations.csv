@@ -1,4 +1,5 @@
 address,source,symbol,size,fill
+8594a0,src/Game/Control/conversations.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
 8594ac,src/Game/Control/conversations.cpp,??_C@_0BF@EFMMNBBF@Ped2Pl_ConversationP?$AA@,24,00
 8594c4,src/Game/Control/conversations.cpp,??_C@_0BE@HIOGDBNJ@Ped2Pl_Conversation?$AA@,20,00
 8594d8,src/Game/Control/conversations.cpp,__real@44000000,4,00
@@ -9,6 +10,7 @@ address,source,symbol,size,fill
 8594ec,src/Game/Control/conversations.cpp,__real@3eaaaaaa,4,00
 8594f0,src/Game/Control/conversations.cpp,__real@3e22f983,4,00
 88e76c,src/Game/Control/conversations.cpp,?Update@CPedToPlayerConversations@@SAXXZ,124,00
+8a4160,src/Game/Control/conversations.cpp,_$S2,24,00
 9691b0,src/Game/Control/conversations.cpp,?m_bPositiveReply@CPedToPlayerConversations@@2_NA,2188,00
 969a3c,src/Game/Control/conversations.cpp,?RandomPed@?1??Update@CPedToPlayerConversations@@SAXXZ@4HA,4,00
 969a40,src/Game/Control/conversations.cpp,?pLastVehicle@?1??Update@CPedToPlayerConversations@@SAXXZ@4PAVCVehicle@@A,8,00
