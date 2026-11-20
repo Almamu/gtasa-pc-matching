@@ -599,22 +599,23 @@ void CGlass::WasGlassHitByBullet(CEntity *pEntity, CVector CoorsOfImpact)
 
 void CGlass::WindowRespondsToExplosion(CEntity *pEntity, CVector CoorsOfExplosion)
 {
+    // declared ahead of the collision test and assigned after it, as libGTASA's DWARF has them (1634-1635; operator-
+    // on 1640, Magnitude on 1641), and the difference scaled in place (operator*= on 1644)
+    CVector DeltaVector;
+    float Distance;
+
     if (!pEntity->GetUsesCollision())
     {
         return;
     }
 
-    CVector DeltaVector = pEntity->GetPosition() - CoorsOfExplosion;
-    // FAKEMATCH (#3489): Speed isn't in libGTASA's DWARF (which names the other two DeltaVector and Distance). Android
-    // passes Diff * (0.3f / Dist); the original copies the difference ahead of the magnitude and the branch, and cl
-    // doesn't hoist code out of a branch (the copy written inside it stays there, 68 bytes off)
-    CVector Speed = DeltaVector;
-    float Distance = DeltaVector.Magnitude();
+    DeltaVector = pEntity->GetPosition() - CoorsOfExplosion;
+    Distance = DeltaVector.Magnitude();
 
     if (Distance < 10.0f)
     {
-        Speed *= 0.3f / Distance;
-        WindowRespondsToCollision(pEntity, 10000.0f, Speed, pEntity->GetPosition(), true);
+        DeltaVector *= 0.3f / Distance;
+        WindowRespondsToCollision(pEntity, 10000.0f, DeltaVector, pEntity->GetPosition(), true);
     }
     else if (Distance < 30.0f)
     {

@@ -15,6 +15,7 @@
 #include "../ModelInfo/PedModelInfo.h"
 #include "../Renderer/Streaming.h"
 #include "../Vehicles/Vehicle.h"
+#include "../Renderer/weather.h"
 
 class CDarkel
 {
@@ -22,11 +23,6 @@ public:
     static bool FrenzyOnGoing();
 };
 
-class CWeather
-{
-public:
-    static float Rain;
-};
 
 class CCustomBuildingDNPipeline
 {
