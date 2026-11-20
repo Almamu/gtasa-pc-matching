@@ -496,9 +496,9 @@ void CTaskAllocatorKillThreatsBasic::ComputeClosestPeds(CPedGroup &group, CPedGr
         }
     }
 
-    int k;
-    // a while, not Android's for: libGTASA has the step on its own line at the body's end (789:4), the test at 755:2
-    k = 0;
+    // a while, not Android's for: libGTASA has the step on its own line at the body's end (789:4), the test at 755:2,
+    // the line right after k's declaration (754)
+    int k = 0;
     while (k < 8)
     {
         int iShortest = -1;

@@ -474,8 +474,8 @@ bool CStreamedScripts::LoadStreamedScript(RwStream *pStream, int32 StreamedScrip
 // PC has no IsMissionSave path, which Android's requests and loads the script by
 CRunningScript *CStreamedScripts::StartNewStreamedScript(int32 StreamedScriptIndex)
 {
-    CRunningScript *pNewOne = NULL;
     UInt8 *pStartOfStreamedScript;
+    CRunningScript *pNewOne = NULL;
     pStartOfStreamedScript = GetPointerToStreamedScriptMemory(StreamedScriptIndex);
 
     if (pStartOfStreamedScript)

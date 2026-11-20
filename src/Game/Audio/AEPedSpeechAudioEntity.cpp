@@ -1316,8 +1316,7 @@ Bool8 CAEPedSpeechAudioEntity::IsCJDressedInForGangSpeech()
 
     uint32 nShirtTexture = pPlayerPed->GetPlayerData()->m_pClothes->GetTexture(CLOTHES_TEX_SHIRT);
     uint32 nTrouserTexture = pPlayerPed->GetPlayerData()->m_pClothes->GetTexture(CLOTHES_TEX_TROUSERS);
-    uint32 nHatTexture;
-    nHatTexture = pPlayerPed->GetPlayerData()->m_pClothes->GetTexture(CLOTHES_TEX_HAT);
+    uint32 nHatTexture = pPlayerPed->GetPlayerData()->m_pClothes->GetTexture(CLOTHES_TEX_HAT);
     uint32 nGlassesTexture = pPlayerPed->GetPlayerData()->m_pClothes->GetTexture(CLOTHES_TEX_GLASSES);
     int32 city = CGameLogic::FindCityClosestToPoint(pPlayerPed->GetPosition());
 

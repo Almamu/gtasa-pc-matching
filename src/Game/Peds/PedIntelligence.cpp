@@ -965,9 +965,9 @@ bool CPedIntelligence::GetUsingParachute() const
     if (m_pPed->GetWeapon()->GetWeaponType() == WEAPONTYPE_PARACHUTE && !m_pPed->GetIsStanding() &&
         !m_pPed->m_nPhysicalFlags.bIsInWater)
     {
-        CAnimBlendAssociation *pAnim;
-        for (pAnim = RpAnimBlendClumpGetFirstAssociation((RpClump *)m_pPed->m_pRwObject, ABA_FLAG_ISPARTIAL); pAnim;
-             pAnim = RpAnimBlendGetNextAssociation(pAnim))
+        CAnimBlendAssociation *pAnim =
+            RpAnimBlendClumpGetFirstAssociation((RpClump *)m_pPed->m_pRwObject, ABA_FLAG_ISPARTIAL);
+        for (; pAnim; pAnim = RpAnimBlendGetNextAssociation(pAnim))
         {
             if (!strcasecmp(CAnimManager::GetAnimationBlock(pAnim->GetAnimHierarchy()->GetAnimBlock())->m_name,
                             "parachute"))

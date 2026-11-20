@@ -523,7 +523,8 @@ void CTheZones::SetZoneRadarColours(const int32 ZoneIndex, const UInt8 ArgRadarM
                                     const UInt8 ArgRadarGreen, const UInt8 ArgRadarBlue)
 {
     CZoneInfo *pZoneInfo;
-    pZoneInfo = &ZoneInfoArray[GetNavigationZone(ZoneIndex)->ZoneInfoIndex];
+    CZone *pZone = GetNavigationZone(ZoneIndex);
+    pZoneInfo = &ZoneInfoArray[pZone->ZoneInfoIndex];
     pZoneInfo->RadarMode = ArgRadarMode;
     pZoneInfo->RadarRed = ArgRadarRed;
     pZoneInfo->RadarGreen = ArgRadarGreen;

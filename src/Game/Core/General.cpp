@@ -8,9 +8,8 @@ float CGeneral::GetAngleBetweenPoints(float fX1, float fY1, float fX2, float fY2
 
 float CGeneral::GetRadianAngleBetweenPoints(float fX1, float fY1, float fX2, float fY2)
 {
-    float fYdiff;
-    float fXdiff;
     float fReturnAngle;
+    float fYdiff, fXdiff;
 
     fXdiff = fX2 - fX1;
     fYdiff = fY2 - fY1;

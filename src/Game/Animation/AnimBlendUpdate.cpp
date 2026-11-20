@@ -29,13 +29,14 @@ void CAnimBlendAssociation::UpdateTimeStep(float fTimeStep, float oneOverTotalTi
 
 bool CAnimBlendAssociation::UpdateTime(float fTimeStep, float oneOverTotalTime)
 {
-    if (!IsFlagSet(ABA_FLAG_ISPLAYING))
-        return true;
-
-    if (m_fCurrentTime >= m_pAnimBlendHierarchy->GetTotalTime())
-        ClearFlag(ABA_FLAG_ISPLAYING);
-    else
+    if (IsFlagSet(ABA_FLAG_ISPLAYING))
     {
+        if (m_fCurrentTime >= m_pAnimBlendHierarchy->GetTotalTime())
+        {
+            ClearFlag(ABA_FLAG_ISPLAYING);
+            return true;
+        }
+
         m_fCurrentTime += m_fTimeStep;
         if (m_fCurrentTime >= m_pAnimBlendHierarchy->GetTotalTime())
         {

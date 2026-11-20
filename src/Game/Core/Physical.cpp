@@ -3735,8 +3735,8 @@ bool CPhysical::ProcessCollisionSectorList_SimpleCar(CRepeatSector *pSectorList)
             break;
         }
 
-        CPtrNode *pNode;
-        for (pNode = pList->GetHeadPtr(); pNode;)
+        CPtrNode *pNode = pList->GetHeadPtr();
+        for (; pNode;)
         {
             CEntity *pEntity = (CEntity *)pNode->GetPtr();
             pNode = pNode->GetNextPtr();

@@ -861,8 +861,7 @@ AnimationId CTaskComplexGangLeader::GetRandomGangAmbientAnim(CPed *pPed, CEntity
                 return GetDrinkAnim(pPed);
             else
             {
-                int32 randNum;
-                randNum = CGeneral::GetRandomNumberInRange(0, 4);
+                int32 randNum = CGeneral::GetRandomNumberInRange(0, 4);
                 return (AnimationId)(ANIM_GANG_TALK_A + randNum);
             }
         }

@@ -140,7 +140,7 @@ UInt16 RandomWindowVals[64] = {
 
 float GetDayNightBalance()
 {
-    float fBDN;
+    float fBDN = 0.0f;
     const float minutes = CClock::GetMinutesSinceMidnight();
 
     if (minutes < 360.0f)
