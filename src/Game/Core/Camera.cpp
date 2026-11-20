@@ -6160,6 +6160,11 @@ void CCamera::StartTransition(Int16 Mode)
         Cams[ActiveCam].BetaSpeed = 0.0f;
         break;
     case CCam::MODE_CAM_ON_A_STRING:
+    {
+        // unused: libGTASA's DWARF has both in this arm's block (14694, 14695, const 57 degrees)
+        float CamOffsetForCarHack = 57.0f * PI / 180.0f;
+        float CamOffsetHackCarNormalDoorBlocked = 57.0f * PI / 180.0f;
+
         if (m_bLookingAtPlayer == true && !m_bJustCameOutOfGarage)
         {
             m_bUseTransitionBeta = true;
@@ -6173,6 +6178,7 @@ void CCamera::StartTransition(Int16 Mode)
                 Cams[ActiveCam].m_fTransitionBeta = CurrentCamBeta;
         }
         break;
+    }
     case CCam::MODE_PED_DEAD_BABY:
         Cams[ActiveCam].Alpha = 15.0f * PI / 180.0f;
         break;
