@@ -233,7 +233,9 @@ RwBool RwGrabScreen(RwCamera *camera, RwChar *filename)
 // Android returns ms_bTakePhoto as it is; the original normalises it (test al, al / setne al), as this form does
 bool TakeJPegPhoto(RwCamera *pCamera)
 {
-    return CWeapon::ms_bTakePhoto ? true : false;
+    if (CWeapon::ms_bTakePhoto)
+        return true;
+    return false;
 }
 
 bool DoRWStuffStartOfFrame(Int16 TopRed, Int16 TopGreen, Int16 TopBlue, Int16 BottomRed, Int16 BottomGreen,

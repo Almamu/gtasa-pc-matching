@@ -159,10 +159,7 @@ RwBool CVisibilityPlugins::PluginAttach()
     ms_clumpPluginOffset = RpClumpRegisterPlugin(sizeof(ClumpVisibilityPlugin), rwID_VISIBILITYCLUMP, ClumpConstructor,
                                                  ClumpDestructor, ClumpCopyConstructor);
 
-    if (ms_atomicPluginOffset != -1 && ms_clumpPluginOffset != -1)
-        return TRUE;
-
-    return FALSE;
+    return (ms_atomicPluginOffset != -1 && ms_clumpPluginOffset != -1);
 }
 
 void CVisibilityPlugins::Initialise()
@@ -466,9 +463,10 @@ void CVisibilityPlugins::RenderFadingAtomic(CBaseModelInfo *pModelInfo, RpAtomic
 
 RpAtomic *CVisibilityPlugins::RenderAtomicWithAlphaCB(RpAtomic *pAtomic, void *pAlpha)
 {
-    if (RpAtomicGetFlags(pAtomic) & rpATOMICRENDER)
-        RenderAtomicWithAlpha(pAtomic, *(int32 *)pAlpha);
+    if (!(RpAtomicGetFlags(pAtomic) & rpATOMICRENDER))
+        return pAtomic;
 
+    RenderAtomicWithAlpha(pAtomic, *(int32 *)pAlpha);
     return pAtomic;
 }
 
