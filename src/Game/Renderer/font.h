@@ -135,6 +135,14 @@ public:
     static void LoadFontValues();
     static void Shutdown();
     static void InitPerFrame();
+    // Android's (its font.h:142-145), with no body here, as nothing on PC calls them. With MakeLowerCase's declaration
+    // taken out (Android's font.h has none), they pay for weather.h's TwisterPos and TwisterIndex in the units that read
+    // this header: ControllerConfig.cpp's 52fe10 and Stats.cpp's 55a780 match with these four, and not with Android's
+    // fifth, AddStandardTexture, as well (dat9)
+    static void ClearSpecialLanguages();
+    static void AddEFIGSFont();
+    static void AddJapaneseTexture();
+    static void AddRussianTexture();
     static void RenderFontBuffer();
     static void PrintChar(float x, float y, uint8 Character);
     static void RenderString(float x, float y, char *pStart, char *pEnd, float PixelsToAdd);
@@ -195,6 +203,5 @@ char *GxtCharStrcat(char *Base, char *Tail);
 uint32 GxtCharStrlen(const char *str);
 char *GxtCharStrcpy(char *Dest, const char *Src);
 void MakeUpperCase(char *pString);
-void MakeLowerCase(char *pString);
 // GxtCharOvrStr and GxtCharMakeUpperCase aren't declared here: Android's font.h has neither (font.cpp defines them,
 // as libGTASA's DWARF has it), and nothing outside font.cpp calls them

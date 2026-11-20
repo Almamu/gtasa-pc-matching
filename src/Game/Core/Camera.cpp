@@ -584,7 +584,6 @@ static uint32 gLastTime2PlayerCameraCollided = 0;
 // with them (Android's Camera.cpp:152-178). PLAYERFIGHT_TREND_SMOOTHING_CONST and the Tilt*
 // arrays are unused on PC, but its data has them with Android's values, between PLAYERFIGHT_LEVEL_SMOOTHING_CONST
 // (8cc39c) and ZOOM_ONE_DISTANCE (8cc3e0)
-CVector gTargetCoordsForLookingBehind;
 // the DWARF's Camera.cpp:171 (Android's 136)
 extern "C" bool gAllowScriptedFixedCameraCollision = false;
 static bool bDidWeProcessAnyCinemaCam = false;
@@ -4609,9 +4608,12 @@ float CCamera::GetRoughDistanceToGround()
     return heightOfCam - heightOfGround;
 }
 
-// Android defines TheCamera and gIdleCam at its top (225 and 316). Their .bss is in definition order, between
-// gTargetCoordsForLookingBehind and StoreMatrixForMirror, and here they keep gHCM's number (above) in 51a740's window:
-// together they cost 10 numbers: gHCM is at 17 mod 64, and with them at the top it would be at 27, outside 0-2 and 7-19
+// Android defines gTargetCoordsForLookingBehind, TheCamera and gIdleCam at its top (134, 225 and 316). Their .bss is in
+// definition order, after gHandShaker and before StoreMatrixForMirror, and here they keep gHCM's number (above) in
+// 51a740's window and the "BUSTED" literal's in 518500's: gHCM is at 17 mod 64 (0-2 and 7-19 match) and "BUSTED" at 0.
+// TheCamera and gIdleCam cost 10 numbers together, and gTargetCoordsForLookingBehind here rather than at the top takes 4
+// off both, which pays for weather.h's TwisterPos and TwisterIndex
+CVector gTargetCoordsForLookingBehind;
 CCamera TheCamera;
 CIdleCam gIdleCam;
 CMatrix StoreMatrixForMirror;
