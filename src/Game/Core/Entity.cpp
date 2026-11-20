@@ -87,7 +87,7 @@ inline CPtrListDoubleLink &CWorld::GetMovingEntityPtrList()
 CEntity::CEntity()
 {
     SetType(ENTITY_TYPE_NOTHING);
-    SetStatus(STATUS_ABANDONED);
+    m_info.nStatus = STATUS_ABANDONED;
     m_nFlags.bUsesCollision = false;
     m_nFlags.bCollisionProcessed = false;
     m_nFlags.bIsStatic = false;

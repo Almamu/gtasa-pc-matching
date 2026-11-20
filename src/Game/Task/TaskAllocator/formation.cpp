@@ -96,13 +96,13 @@ void CPedList::BuildListOfPedsOfPedType(Int32 PedType)
 
 void CPedList::RemovePedsThatDontListenToPlayer()
 {
-    Int32 NumMembers = m_nMembers;
+    Int32 i, Num = m_nMembers;
 
-    for (Int32 C = 0; C < NumMembers; C++)
+    for (i = 0; i < Num; i++)
     {
-        if (m_aMembers[C]->m_nPedFlags.bDoesntListenToPlayerGroupCommands)
+        if (m_aMembers[i]->m_nPedFlags.bDoesntListenToPlayerGroupCommands)
         {
-            m_aMembers[C] = NULL;
+            m_aMembers[i] = NULL;
             m_nMembers--;
         }
     }
@@ -112,16 +112,17 @@ void CPedList::RemovePedsThatDontListenToPlayer()
 
 void CPedList::RemovePedsAttackingPedType(Int32 PedType)
 {
-    Int32 NumMembers = m_nMembers;
+    Int32 i, Num = m_nMembers;
 
-    for (Int32 C = 0; C < NumMembers; C++)
+    for (i = 0; i < Num; i++)
     {
-        CTaskComplexKillPedOnFoot *pTask =
-            (CTaskComplexKillPedOnFoot *)m_aMembers[C]->GetPedIntelligence()->FindTaskByType(
+        CTaskComplexKillPedOnFoot *pCurrentTask =
+            (CTaskComplexKillPedOnFoot *)m_aMembers[i]->GetPedIntelligence()->FindTaskByType(
                 CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT);
-        if (pTask == NULL || pTask->GetTargetPed() == NULL || pTask->GetTargetPed()->GetPedType() != PedType)
+        if (pCurrentTask == NULL || pCurrentTask->GetTargetPed() == NULL ||
+            pCurrentTask->GetTargetPed()->GetPedType() != PedType)
         {
-            m_aMembers[C] = NULL;
+            m_aMembers[i] = NULL;
             m_nMembers--;
         }
     }
@@ -192,15 +193,16 @@ void CPointList::AddPoint(CVector NewPoint)
 void CPointList::MergeListsRemovingDoubles(CPointList *pMainList, CPointList *pToBeMergedList)
 {
     Int32 PointToBeMergedIn = 0;
+    CVector TestPoint;
 
     while (PointToBeMergedIn < pToBeMergedList->m_nPoints && pMainList->m_nPoints < 24)
     {
-        CVector Point = pToBeMergedList->m_aPoints[PointToBeMergedIn];
+        TestPoint = pToBeMergedList->m_aPoints[PointToBeMergedIn];
 
         bool bFoundPoint = false;
         for (Int32 C = 0; C < pMainList->m_nPoints; C++)
         {
-            if ((pMainList->m_aPoints[C] - Point).Magnitude() < 1.5f)
+            if ((pMainList->m_aPoints[C] - TestPoint).Magnitude() < 1.5f)
             {
                 bFoundPoint = true;
                 break;
@@ -209,7 +211,7 @@ void CPointList::MergeListsRemovingDoubles(CPointList *pMainList, CPointList *pT
 
         if (!bFoundPoint)
         {
-            pMainList->m_aPoints[pMainList->m_nPoints++] = Point;
+            pMainList->m_aPoints[pMainList->m_nPoints++] = TestPoint;
         }
 
         PointToBeMergedIn++;

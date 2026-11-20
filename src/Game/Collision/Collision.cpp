@@ -74,12 +74,12 @@ void CCollision::Init()
 
 void CCollision::Shutdown()
 {
-    CLink<CCollisionData *> *pLink = ms_colModelCache.GetLast()->GetPrevious();
-    while (pLink != ms_colModelCache.GetFirst())
+    CLink<CCollisionData *> *pNextLink = ms_colModelCache.GetLast()->GetPrevious();
+    while (pNextLink != ms_colModelCache.GetFirst())
     {
-        if (pLink->item)
-            pLink->item->RemoveTrianglePlanes();
-        pLink = pLink->GetPrevious();
+        if (pNextLink->item)
+            pNextLink->item->RemoveTrianglePlanes();
+        pNextLink = pNextLink->GetPrevious();
     }
     ms_colModelCache.Shutdown();
     CColStore::Shutdown();
@@ -398,21 +398,21 @@ bool CCollision::PointInTriangle(const CVector &testPoint, const CVector *triPts
 
 float CCollision::DistToLineSqr(const CVector *pVecStart, const CVector *pVecEnd, const CVector *pPoint)
 {
-    CVector vecLine = *pVecEnd - *pVecStart;
-    CVector vecPoint = *pPoint - *pVecStart;
-    float fDot = DotProduct(vecLine, vecPoint);
-    if (fDot <= 0.0f)
-        return vecPoint.MagnitudeSqr();
+    CVector vecDirection = *pVecEnd - *pVecStart;
+    CVector vec = *pPoint - *pVecStart;
+    float fDistanceAlongLine = DotProduct(vecDirection, vec);
+    if (fDistanceAlongLine <= 0.0f)
+        return vec.MagnitudeSqr();
 
-    float fLineLengthSqr = vecLine.MagnitudeSqr();
-    if (fDot >= fLineLengthSqr)
+    float fMagnitudeSqr = vecDirection.MagnitudeSqr();
+    if (fDistanceAlongLine >= fMagnitudeSqr)
         return (*pPoint - *pVecEnd).MagnitudeSqr();
 
     // the product in brackets, or cl divides first (docs/decompiling.md, floats)
-    float fDistSqr = vecPoint.MagnitudeSqr() - (fDot * fDot) / fLineLengthSqr;
-    if (fDistSqr <= 0.0f)
-        fDistSqr = 0.0f;
-    return fDistSqr;
+    float Val = vec.MagnitudeSqr() - (fDistanceAlongLine * fDistanceAlongLine) / fMagnitudeSqr;
+    if (Val <= 0.0f)
+        Val = 0.0f;
+    return Val;
 }
 
 float CCollision::DistToMathematicalLine(const CVector *pVecStart, const CVector *pVecEnd, const CVector *pPoint)
@@ -1772,9 +1772,9 @@ void CCollision::CalculateTrianglePlanes(CCollisionData *pColData)
         CLink<CCollisionData *> *pLink = ms_colModelCache.Insert(pColData);
         if (pLink == NULL)
         {
-            CLink<CCollisionData *> *pTail = ms_colModelCache.GetLast()->GetPrevious();
-            pTail->item->RemoveTrianglePlanes();
-            ms_colModelCache.Remove(pTail);
+            CLink<CCollisionData *> *pOldLink = ms_colModelCache.GetLast()->GetPrevious();
+            pOldLink->item->RemoveTrianglePlanes();
+            ms_colModelCache.Remove(pOldLink);
             pLink = ms_colModelCache.Insert(pColData);
         }
         pColData->CalculateTrianglePlanes();
@@ -2034,21 +2034,21 @@ bool CCollision::TestLineSphere(const CColLine &line, const CColSphere &sphere)
 
 float CCollision::DistToLine(const CVector *pVecStart, const CVector *pVecEnd, const CVector *pPoint)
 {
-    CVector vecLine = *pVecEnd - *pVecStart;
-    CVector vecPoint = *pPoint - *pVecStart;
-    float fDot = DotProduct(vecLine, vecPoint);
-    if (fDot <= 0.0f)
-        return vecPoint.Magnitude();
+    CVector vecDirection = *pVecEnd - *pVecStart;
+    CVector vec = *pPoint - *pVecStart;
+    float fDistanceAlongLine = DotProduct(vecDirection, vec);
+    if (fDistanceAlongLine <= 0.0f)
+        return vec.Magnitude();
 
-    float fLineLengthSqr = vecLine.MagnitudeSqr();
-    if (fDot >= fLineLengthSqr)
+    float fMagnitudeSqr = vecDirection.MagnitudeSqr();
+    if (fDistanceAlongLine >= fMagnitudeSqr)
         return (*pPoint - *pVecEnd).Magnitude();
 
     // the product in brackets, or cl divides first (docs/decompiling.md, floats)
-    float fDistSqr = vecPoint.MagnitudeSqr() - (fDot * fDot) / fLineLengthSqr;
-    if (fDistSqr <= 0.0f)
+    float Val = vec.MagnitudeSqr() - (fDistanceAlongLine * fDistanceAlongLine) / fMagnitudeSqr;
+    if (Val <= 0.0f)
         return 0.0f;
-    return CMaths::Sqrt(fDistSqr);
+    return CMaths::Sqrt(Val);
 }
 // Android's, without its default case (the original's switch goes straight to the test after it when no case is
 // taken). Each edge and corner case works out fFinalDistance BEFORE it copies vecFinalPoint (the original's calls to

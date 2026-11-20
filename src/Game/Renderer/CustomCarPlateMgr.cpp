@@ -503,8 +503,8 @@ static RpMaterial *SetCarPlateMatAfterUpgradeCB(RpMaterial *pMaterial, void *pDa
 
 static RpAtomic *SetCustomCarPlateAfterUpgradeCB(RpAtomic *pAtomic, void *pData)
 {
-    RpGeometry *pGeometry = RpAtomicGetGeometry(pAtomic);
-    RpGeometryForAllMaterials(pGeometry, SetCarPlateMatAfterUpgradeCB, pGeometry);
+    RpGeometry *pGeom = RpAtomicGetGeometry(pAtomic);
+    RpGeometryForAllMaterials(pGeom, SetCarPlateMatAfterUpgradeCB, pGeom);
 
     return pAtomic;
 }
@@ -528,12 +528,12 @@ RpMaterial *CCustomCarPlateMgr::SetupMaterialPlateTexture(RpMaterial *pMaterial,
     if (!pMaterial)
         return NULL;
 
-    RwTexture *pTexture = CreatePlateTexture(PlateText, plateDesign);
-    if (!pTexture)
+    RwTexture *newPlateTex = CreatePlateTexture(PlateText, plateDesign);
+    if (!newPlateTex)
         return NULL;
 
-    RpMaterialSetTexture(pMaterial, pTexture);
-    RwTextureDestroy(pTexture);
+    RpMaterialSetTexture(pMaterial, newPlateTex);
+    RwTextureDestroy(newPlateTex);
 
     return pMaterial;
 }
@@ -561,8 +561,8 @@ static RpMaterial *SetCarPlateMatCB(RpMaterial *pMaterial, void *pData)
 
 static RpAtomic *SetCustomCarPlateCB(RpAtomic *pAtomic, void *pData)
 {
-    RpGeometry *pGeometry = RpAtomicGetGeometry(pAtomic);
-    RpGeometryForAllMaterials(pGeometry, SetCarPlateMatCB, pData);
+    RpGeometry *pGeom = RpAtomicGetGeometry(pAtomic);
+    RpGeometryForAllMaterials(pGeom, SetCarPlateMatCB, pData);
 
     return pAtomic;
 }

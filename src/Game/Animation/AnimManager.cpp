@@ -16,9 +16,9 @@
 
 CAnimBlendHierarchy CAnimManager::ms_aAnimations[2500];
 CAnimBlock CAnimManager::ms_aAnimBlocks[180];
-int32 CAnimManager::ms_numAnimations;
-int32 CAnimManager::ms_numAnimBlocks;
 CAnimBlendAssocGroup *CAnimManager::ms_aAnimAssocGroups;
+int32 CAnimManager::ms_numAnimBlocks;
+int32 CAnimManager::ms_numAnimations;
 CLinkList<CAnimBlendHierarchy *> CAnimManager::ms_animCache;
 int32 CAnimManager::ms_numAnimAssocDefinitions;
 

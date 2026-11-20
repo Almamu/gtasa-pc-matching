@@ -3,14 +3,14 @@
 
 CAEStreamTransformer AEStreamTransformer;
 
-CAEDataStream::CAEDataStream(int ID, char *pFileName, int start, int size, bool bEncrypted)
-    : m_pFileName(pFileName),
+CAEDataStream::CAEDataStream(int ID, char *file, int start, int size, bool encrypted)
+    : m_pFileName(file),
       m_bInitialised(false),
       m_cur(0),
       m_start(start),
       m_size(size),
       m_ID(ID),
-      m_bEncrypted(bEncrypted),
+      m_bEncrypted(encrypted),
       m_cRefs(1)
 {
 }

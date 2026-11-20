@@ -23,8 +23,8 @@ public:
 float CMonsterTruck::DUMPER_COL_ANGLEMULT = 0.0002f;
 float fWheelExtensionRate = 0.1f;
 
-CMonsterTruck::CMonsterTruck(int MI, UInt8 CreatedBy)
-    : CAutomobile(MI, CreatedBy, false)
+CMonsterTruck::CMonsterTruck(int nModelIndex, UInt8 CreatedBy)
+    : CAutomobile(nModelIndex, CreatedBy, false)
 {
     for (int32 i = 0; i < 4; i++)
     {
