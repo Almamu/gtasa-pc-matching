@@ -10,7 +10,6 @@ public aA@333?L_2
 public unk_8d2fb8
 public unk_8d2fc0
 public unk_8d2fc4
-public unk_8d2fe8
 _DATA segment byte public use32 'DATA'
 aLL:
 db 0CDh,0CCh,04Ch,0BDh,0CDh,0CCh,04Ch,03Dh,00h,00h
@@ -29,7 +28,5 @@ unk_8d2fc4:
 db 00h,00h,0Ch,0C2h,00h,00h,0A0h,040h,00h,00h,080h,040h,033h,033h,033h,03Fh
 db 0CDh,0CCh,04Ch,03Eh,00h,00h,080h,03Fh,00h,00h,080h,040h,00h,00h,00h,03Fh
 db 00h,00h,00h,03Fh
-unk_8d2fe8:
-db 01h,00h,00h,00h
 _DATA ends
 end

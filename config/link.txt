@@ -24177,6 +24177,7 @@ data/008d2e9c_unk_8d2e9c.asm
 data/008d2ed8_unk_8d2ed8.asm
 data/008d2edc_unk_8d2edc.asm
 data/008d2f94_aLL.asm
+data/008d2fe8_unk_8d2fe8.asm
 data/008d2fec_unk_8d2fec.asm
 data/008d2ff0_unk_8d2ff0.asm
 data/008d2ff8_unk_8d2ff8.asm
@@ -24216,7 +24217,6 @@ data/008d5d50.asm
 data/008d5d68_unk_8d5d68.asm
 data/008d5d88.asm
 data/008d5e44_unk_8d5e44.asm
-data/008d5ff4_unk_8d5ff4.asm
 data/008d5ff8_unk_8d5ff8.asm
 data/008d6085.asm
 data/008d6088_unk_8d6088.asm
@@ -24374,8 +24374,7 @@ bss/00b717ec_unk_b717ec.asm
 bss/00b71804_gBuildings.asm
 bss/00b71824_unk_b71824.asm
 bss/00b71a60_ZN8CFileMgr10ms_dirNameE.asm
-bss/00b71b60_unk_b71b60.asm
-bss/00b71f68_unk_b71f68.asm
+bss/00b71b68_unk_b71b68.asm
 bss/00b728e4_unk_b728e4.asm
 bss/00b72940.asm
 bss/00b72960_unk_b72960.asm
@@ -24409,8 +24408,6 @@ bss/00b9b970_unk_b9b970.asm
 bss/00b9b994_unk_b9b994.asm
 bss/00b9b9a8_ZN11CReferences5aRefsE.asm
 bss/00ba1788_ZN12CUserDisplay10OnscnTimerE.asm
-bss/00ba18dc_unk_ba18dc.asm
-bss/00ba18f4_ZN12CUserDisplay9PlaceNameE.asm
 bss/00ba1900_ZN9CTheZones21TotalNumberOfMapZonesE.asm
 bss/00ba6720_CTheZones__UpdateTimer.asm
 bss/00ba6728_unk_ba6728.asm

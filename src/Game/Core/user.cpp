@@ -13,6 +13,12 @@
 #include "../FrontEnd/hud.h"
 #include "../Text/text.h"
 
+// Android's definitions. CPlaceName's and CCurrentVehicle's constructors, defined below, only store zeros, and cl gives
+// them no dynamic initialiser: the .CRT$XCU has only the six header constants', as the original's does (8a4bb8)
+CPlaceName CUserDisplay::PlaceName;
+COnscreenTimer CUserDisplay::OnscnTimer;
+CCurrentVehicle CUserDisplay::CurrentVehicle;
+
 CPlaceName::CPlaceName()
 {
     pNavZone = NULL;

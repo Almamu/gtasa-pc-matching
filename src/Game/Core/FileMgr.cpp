@@ -7,6 +7,10 @@
 // the PC's own, which isn't on Android; the label has no decoration, so it's C
 extern "C" char *InitUserDirectories();
 
+// Android defines ms_dualLayer and ms_layerStart after the two names: the .bss has them after the names, which with the
+// precompiled header means defined ahead of them (b71b60, b71b64)
+uint32 CFileMgr::ms_layerStart;
+int32 CFileMgr::ms_dualLayer;
 char CFileMgr::ms_rootDirName[128];
 char CFileMgr::ms_dirName[128];
 

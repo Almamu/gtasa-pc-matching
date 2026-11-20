@@ -521,6 +521,8 @@ int32 CFireManager::GetNumFiresInRange(CVector *pos, float range)
     return numFiresInRange;
 }
 
+UInt8 CCreepingFire::m_aFireStatus[CRFIRE_GRIDSIZE][CRFIRE_GRIDSIZE];
+
 void CCreepingFire::SetReadyToBurn()
 {
     for (Int32 i = 0; i < CRFIRE_GRIDSIZE; i++)
