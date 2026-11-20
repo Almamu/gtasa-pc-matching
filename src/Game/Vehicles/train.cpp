@@ -1510,9 +1510,8 @@ void CTrain::RemoveAllTrains()
         if (pVeh && pVeh->GetBaseVehicleType() == VEHICLE_TYPE_TRAIN)
         {
             bool bPartOfPlayerTrain = false;
-            CTrain *pTrain;
 
-            pTrain = (CTrain *)pVeh;
+            CTrain *pTrain = (CTrain *)pVeh;
             while (pTrain)
             {
                 if (pTrain == FindPlayerVehicle()) bPartOfPlayerTrain = true;

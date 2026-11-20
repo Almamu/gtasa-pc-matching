@@ -305,9 +305,8 @@ void CVehicleRecording::SkipForwardInRecording(CVehicle *pCar, float Dist)
 void CVehicleRecording::SetRecordingToPointClosestToCoors(Int32 C, CVector Coors)
 {
     Int32 IndexInRecording;
-    float NearestDist = 999999.9f;
-
     IndexInRecording = 0;
+    float NearestDist = 999999.9f;
     while (IndexInRecording < PlaybackBufferSize[C])
     {
         CVehicleStateEachFrame *pVehState = (CVehicleStateEachFrame *)&pPlaybackBuffer[C][IndexInRecording];

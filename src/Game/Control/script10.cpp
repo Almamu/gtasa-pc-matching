@@ -389,10 +389,14 @@ Int16 CScriptsForBrains::GetIndexOfScriptBrainWithThisName(const Char *pScriptNa
     loop = 0;
     while (loop < 70)
     {
-        if (ScriptBrainArray[loop].TypeOfBrain == BrainType &&
-            strcasecmp(ScriptBrainArray[loop].ScriptName, pScriptName) == 0)
+        if ((ScriptBrainArray[loop].TypeOfBrain == BrainType) && (strcasecmp(ScriptBrainArray[loop].ScriptName, pScriptName) == 0))
+        {
             return loop;
-        loop++;
+        }
+        else
+        {
+            loop++;
+        }
     }
     return -1;
 }

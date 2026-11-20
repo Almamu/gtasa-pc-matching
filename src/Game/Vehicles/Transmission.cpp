@@ -23,7 +23,7 @@ cTransmission::cTransmission()
 
 void cTransmission::InitGearRatios()
 {
-    float fIntermediate;
+    float fIntermediate = 0.0f;
     static tGearRatio *pGearRatio1 = NULL;
     static tGearRatio *pGearRatio0 = NULL;
 
