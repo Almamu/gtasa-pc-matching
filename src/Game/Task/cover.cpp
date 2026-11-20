@@ -157,16 +157,16 @@ void CCover::Update()
             const float Right = FindPlayerCoors().x + 30.0f;
             const float Top = FindPlayerCoors().y + 30.0f;
 
-            const Int32 nLeft = MAX((Int32)CMaths::Floor(Left / 50.0f + 60.0f), 0);
-            const Int32 nBottom = MAX((Int32)CMaths::Floor(Bottom / 50.0f + 60.0f), 0);
-            const Int32 nRight = MIN((Int32)CMaths::Floor(Right / 50.0f + 60.0f), 119);
-            const Int32 nTop = MIN((Int32)CMaths::Floor(Top / 50.0f + 60.0f), 119);
+            const int32 nLeft = MAX((Int32)CMaths::Floor(Left / 50.0f + 60.0f), 0);
+            const int32 nBottom = MAX((Int32)CMaths::Floor(Bottom / 50.0f + 60.0f), 0);
+            const int32 nRight = MIN((Int32)CMaths::Floor(Right / 50.0f + 60.0f), 119);
+            const int32 nTop = MIN((Int32)CMaths::Floor(Top / 50.0f + 60.0f), 119);
 
             CWorld::AdvanceCurrentScanCode();
 
-            for (Int32 Y = nBottom; Y <= nTop; Y++)
+            for (int32 Y = nBottom; Y <= nTop; Y++)
             {
-                for (Int32 X = nLeft; X <= nRight; X++)
+                for (int32 X = nLeft; X <= nRight; X++)
                 {
                     CSector &Sector = CWorld::GetSector(X, Y);
                     CPtrList &List = Sector.GetOverlapBuildingPtrList();

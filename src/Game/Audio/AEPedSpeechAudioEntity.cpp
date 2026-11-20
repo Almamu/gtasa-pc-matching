@@ -1749,9 +1749,10 @@ void CAEPedSpeechAudioEntity::LoadAndPlaySpeech(UInt32 StartTimeDelay)
     }
 }
 
-// the failed request's branch returns: that loads -1 into edi after RequestNewSound, as the original does. libGTASA's
-// rows put Position's assignment one level in (2534:12) and the rest at the function's level (2542:6), so the entity
-// test only guards the assignment and its else returns
+// libGTASA's rows put Position's assignment one level in (2534:12) and the rest at the function's level (2542:6), so the
+// entity test only guards the assignment and its else returns. The facial request's rows (2586, 2587) come after the
+// failed request's arm (2577-2581), so that arm returns before it (it also loads -1 into edi after RequestNewSound, as
+// the original does)
 void CAEPedSpeechAudioEntity::PlayLoadedSound()
 {
     CVector vFront(0.0f, 1.0f, 0.0f);
@@ -1794,11 +1795,6 @@ void CAEPedSpeechAudioEntity::PlayLoadedSound()
     {
         s_PedSpeechSlots[m_PedSpeechSlotID].SetSound(m_pSound);
         s_PedSpeechSlots[m_PedSpeechSlotID].SetInUse(SPEECH_SLOT_PLAYING);
-
-        if (m_LastUsedGlobalSpeechContext != CONTEXT_GLOBAL_BREATHING &&
-            m_LastUsedGlobalSpeechContext != CONTEXT_GLOBAL_STOMACH_RUMBLE)
-            ((CTaskComplexFacial *)((CPed *)m_pGameEntity)->GetPedIntelligence()->GetTaskSecondaryFacialComplex())
-                ->SetRequest(CTaskSimpleFacial::FACIAL_TALKING, 2800, -1, 0);
     }
     else
     {
@@ -1809,6 +1805,11 @@ void CAEPedSpeechAudioEntity::PlayLoadedSound()
         m_PedSpeechSlotID = -1;
         return;
     }
+
+    if (m_LastUsedGlobalSpeechContext != CONTEXT_GLOBAL_BREATHING &&
+        m_LastUsedGlobalSpeechContext != CONTEXT_GLOBAL_STOMACH_RUMBLE)
+        ((CTaskComplexFacial *)((CPed *)m_pGameEntity)->GetPedIntelligence()->GetTaskSecondaryFacialComplex())
+            ->SetRequest(CTaskSimpleFacial::FACIAL_TALKING, 2800, -1, 0);
 }
 
 Int16 CAEPedSpeechAudioEntity::CanWePlayGlobalSpeechContext(Int16 GlobalSpeechContext)

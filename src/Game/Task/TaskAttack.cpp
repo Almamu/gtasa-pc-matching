@@ -5839,10 +5839,10 @@ CTask *CTaskComplexKillPedOnFootMelee::CreateNextSubTask(CPed *pPed)
 
 CTask *CTaskComplexKillPedOnFootMelee::CreateFirstSubTask(CPed *pPed)
 {
-    CTask *pFirstSubTask;
-    CPlayerPed *pPlayerPed;  // unused: the DWARF has it with no location
     g_InterestingEvents.Add(CInterestingEvents::EFistFight, pPed);
     m_bNewTarget = false;
+    CTask *pFirstSubTask;
+    CPlayerPed *pPlayerPed;  // unused: the DWARF has it with no location
     CWeaponInfo *pWeaponInfo = CWeaponInfo::GetWeaponInfo(pPed->GetWeapon()->GetWeaponType(), WEAPONSKILL_STD);
     if (m_pTargetPed == NULL)
         return NULL;
@@ -6114,8 +6114,8 @@ CTask *CTaskComplexKillPedOnFootArmed::CreateNextSubTask(CPed *pPed)
 
 CTask *CTaskComplexKillPedOnFootArmed::CreateFirstSubTask(CPed *pPed)
 {
-    CTask *pFirstSubTask = NULL;
     m_bNewTarget = false;
+    CTask *pFirstSubTask = NULL;
     CWeaponInfo *pWeaponInfo = CWeaponInfo::GetWeaponInfo(pPed->GetWeapon()->GetWeaponType(), pPed->GetWeaponSkill());
     if (m_pTargetPed == NULL)
         return pFirstSubTask;
@@ -7098,9 +7098,9 @@ CTask *CTaskComplexDestroyCar::CreateNextSubTask(CPed *pPed)
 
 CTask *CTaskComplexDestroyCar::CreateFirstSubTask(CPed *pPed)
 {
+    m_bNewTarget = false;
     CTask *pFirstSubTask;
     float fDistanceToTarget;  // unused: the DWARF has it with no location
-    m_bNewTarget = false;
     if (m_pTargetVehicle == NULL)
         return CreateSubTask(CTaskTypes::TASK_FINISHED, NULL);
     if (pPed->m_pMyVehicle && pPed->m_nPedFlags.bInVehicle)
@@ -7254,11 +7254,11 @@ CTask *CTaskComplexDestroyCarArmed::CreateNextSubTask(CPed *pPed)
 
 CTask *CTaskComplexDestroyCarArmed::CreateFirstSubTask(CPed *pPed)
 {
-    CTask *pFirstSubTask;
-    CPlayerPed *pPlayerPed;  // unused: the DWARF has it with no location
     if (m_pTargetVehicle == NULL)
         return NULL;
     m_bNewTarget = false;
+    CTask *pFirstSubTask;
+    CPlayerPed *pPlayerPed;  // unused: the DWARF has it with no location
     CWeaponInfo *pWeaponInfo = CWeaponInfo::GetWeaponInfo(pPed->GetWeapon()->GetWeaponType(), pPed->GetWeaponSkill());
     CalculateSearchPositionAndRanges(pPed);
     if (m_fDistanceToTarget > m_fArriveRange)

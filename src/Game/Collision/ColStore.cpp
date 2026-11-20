@@ -234,8 +234,8 @@ void SetIfCollisionIsRequiredReducedBB(const CVector2D &posn, void *data)
     ColDef *pColDef = (ColDef *)data;
 
     if (pColDef->bb.DoesIntersect(posn, -80.0f) &&
-        (entityAreaCode != 0 && pColDef->interior ||
-         entityAreaCode == 0 && !pColDef->interior))
+        ((entityAreaCode != AREA_MAIN_MAP && pColDef->interior) ||
+         (entityAreaCode == AREA_MAIN_MAP && !pColDef->interior)))
         pColDef->required = true;
 }
 

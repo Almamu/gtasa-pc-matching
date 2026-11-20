@@ -221,11 +221,7 @@ int32 FxEmitterBP_c::Update(float deltaTime)
         if (prtPtr->m_fxSysPtr->m_killStatus == FX_KILLED)
             prtPtr->m_fxSysPtr->m_killStatus = FX_KILL;
 
-        if (prtPtr->m_fxSysPtr->m_playStatus == FX_PAUSED)
-        {
-            prtPtr = (FxEmitterPrt_c *)m_particleList.GetNext(prtPtr);
-        }
-        else
+        if (prtPtr->m_fxSysPtr->m_playStatus != FX_PAUSED)
         {
             if (UpdateParticle(deltaTime, prtPtr))
             {
@@ -241,6 +237,10 @@ int32 FxEmitterBP_c::Update(float deltaTime)
             {
                 prtPtr = (FxEmitterPrt_c *)m_particleList.GetNext(prtPtr);
             }
+        }
+        else
+        {
+            prtPtr = (FxEmitterPrt_c *)m_particleList.GetNext(prtPtr);
         }
     }
 
