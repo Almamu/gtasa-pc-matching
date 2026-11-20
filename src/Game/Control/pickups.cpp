@@ -137,7 +137,8 @@ bool CPickups::IsPickUpPickedUp(Int32 PickUpNum)
 
 void CPickups::RemovePickUp(Int32 PickUpNum)
 {
-    Int32 ActualIndex = GetActualPickupIndex(PickUpNum);
+    Int32 ActualIndex;
+    ActualIndex = GetActualPickupIndex(PickUpNum);
     if (ActualIndex == -1)
         return;
     aPickUps[ActualIndex].Remove();
@@ -145,7 +146,8 @@ void CPickups::RemovePickUp(Int32 PickUpNum)
 
 void CPickups::UpdateMoneyPerDay(Int32 PickUpNum, UInt16 NewVal)
 {
-    Int32 ActualIndex = GetActualPickupIndex(PickUpNum);
+    Int32 ActualIndex;
+    ActualIndex = GetActualPickupIndex(PickUpNum);
     if (ActualIndex == -1)
         return;
     aPickUps[ActualIndex].MoneyPerDay = NewVal;

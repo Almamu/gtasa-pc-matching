@@ -3088,7 +3088,8 @@ void CTaskComplexBeInGroup::MonitorSecondaryGroupTask(CPed *pPed)
     const int iSecondarySlot = pGroupIntelligence->GetTaskSecondarySlot(pPed);
 
     // PC has no `iSecondarySlot >= 0` test here
-    CTask *pTaskSecondaryPerformed = pPed->GetPedIntelligence()->GetTaskSecondary(iSecondarySlot);
+    CTask *pTaskSecondaryPerformed;
+    pTaskSecondaryPerformed = pPed->GetPedIntelligence()->GetTaskSecondary(iSecondarySlot);
 
     if (m_pTaskSecondaryGroup && m_pTaskSecondaryGroup == pTaskSecondaryGroup && 0 == pTaskSecondaryPerformed)
     {

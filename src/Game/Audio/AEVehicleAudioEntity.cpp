@@ -1372,7 +1372,8 @@ tVehicleAudioSettings CAEVehicleAudioEntity::GetVehicleAudioSettings(Int16 Model
 
 Bool8 CAEVehicleAudioEntity::CopHeli()
 {
-    Int16 ModelID = m_pGameEntity->GetModelIndex();
+    Int16 ModelID;
+    ModelID = m_pGameEntity->GetModelIndex();
 
     return ModelID == 487 || ModelID == 488;
 }

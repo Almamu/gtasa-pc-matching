@@ -626,9 +626,13 @@ void CGameLogic::SortOutStreamingAndMemory(const CVector &posn, float heading)
 
 void CGameLogic::PassTime(UInt32 GameMinutes)
 {
-    Int32 Minutes = CClock::GetGameClockMinutes() + GameMinutes;
-    Int32 Hours = CClock::GetGameClockHours();
-    Int32 Days = CClock::CurrentDay;
+    Int32 Minutes;
+    Int32 Hours;
+    Int32 Days;
+
+    Minutes = CClock::GetGameClockMinutes() + GameMinutes;
+    Hours = CClock::GetGameClockHours();
+    Days = CClock::CurrentDay;
 
     while (Minutes >= 60)
     {

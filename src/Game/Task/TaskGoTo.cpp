@@ -3860,7 +3860,8 @@ CTask *CTaskComplexGotoDoorAndOpen::CreateFirstSubTask(CPed *pPed)
         CVector posn = m_pDoor->GetPosition();
         CVector right = m_pDoor->GetMatrix().GetRight();
         CVector forward = m_pDoor->GetMatrix().GetForward();
-        bool bGoingIn = DotProduct(forward, posn - pPed->GetPosition()) > 0.0f;
+        bool bGoingIn;
+        bGoingIn = DotProduct(forward, posn - pPed->GetPosition()) > 0.0f;
         posn += right * offsetFromDoorHinge;
         if (bGoingIn)
         {

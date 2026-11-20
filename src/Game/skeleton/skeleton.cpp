@@ -381,12 +381,13 @@ RwBool RsInitialize()
 
 RwBool RsSetModelTexturePath(const RwChar *objectPathName)
 {
-    RwChar separator = RsPathGetSeparator();
+    RwChar separator;
     RwChar imagePath[1024];
     RwChar texturesPath[1024];
     RwChar temp[16];
     RwInt32 i;
 
+    separator = RsPathGetSeparator();
     rwstrcpy(imagePath, objectPathName);
     for (i = rwstrlen(imagePath) - 1; i >= 0; i--)
     {

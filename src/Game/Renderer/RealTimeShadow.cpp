@@ -514,7 +514,8 @@ RwRaster *CShadowCamera::RasterBlur(RwRaster *pSourceRaster, int numPass)
 
 RwRaster *CShadowCamera::RasterGradient(RwRaster *pSourceRaster)
 {
-    RwRaster *shadowRaster = GetRwRenderRaster();
+    RwRaster *shadowRaster;
+    shadowRaster = GetRwRenderRaster();
     RwRaster *gradientRaster = pSourceRaster;
 
     float size = (float)RwRasterGetWidth(pSourceRaster);

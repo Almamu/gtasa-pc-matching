@@ -356,7 +356,8 @@ int32 CRadar::SetEntityBlip(eBlipType BlpType, Int32 IndexInPool, UInt32 nColour
 
 void CRadar::ChangeBlipColour(int32 nIndex, UInt32 nNewColour)
 {
-    int32 ActualIndex = GetActualBlipArrayIndex(nIndex);
+    int32 ActualIndex;
+    ActualIndex = GetActualBlipArrayIndex(nIndex);
     if (ActualIndex != -1)
         ms_RadarTrace[ActualIndex].nColour = nNewColour;
 }
@@ -474,7 +475,8 @@ bool8 CRadar::DisplayThisBlip(int32 nIndex, int8 force)
 
 void CRadar::ChangeBlipBrightness(int32 nIndex, int32 OnOrOff)
 {
-    int32 ActualIndex = GetActualBlipArrayIndex(nIndex);
+    int32 ActualIndex;
+    ActualIndex = GetActualBlipArrayIndex(nIndex);
     if (ActualIndex != -1)
     {
         if (OnOrOff == 1)
@@ -495,35 +497,40 @@ void CRadar::ChangeBlipScale(int32 nIndex, int32 NewScale)
 
 void CRadar::ChangeBlipDisplay(int32 nIndex, eBlipDisplay DispFlag)
 {
-    int32 ActualIndex = GetActualBlipArrayIndex(nIndex);
+    int32 ActualIndex;
+    ActualIndex = GetActualBlipArrayIndex(nIndex);
     if (ActualIndex != -1)
         ms_RadarTrace[ActualIndex].nBlipDisplayFlag = DispFlag;
 }
 
 void CRadar::SetBlipSprite(int32 nIndex, int32 BlipSprite)
 {
-    int32 ActualIndex = GetActualBlipArrayIndex(nIndex);
+    int32 ActualIndex;
+    ActualIndex = GetActualBlipArrayIndex(nIndex);
     if (ActualIndex != -1)
         ms_RadarTrace[ActualIndex].nBlipSprite = BlipSprite;
 }
 
 void CRadar::SetBlipAlwaysDisplayInZoom(int32 nIndex, Bool8 bAlwaysDisplay)
 {
-    int32 ActualIndex = GetActualBlipArrayIndex(nIndex);
+    int32 ActualIndex;
+    ActualIndex = GetActualBlipArrayIndex(nIndex);
     if (ActualIndex != -1)
         ms_RadarTrace[ActualIndex].bBlipRemain = bAlwaysDisplay;
 }
 
 void CRadar::SetBlipFade(int32 nIndex, Bool8 bFade)
 {
-    int32 ActualIndex = GetActualBlipArrayIndex(nIndex);
+    int32 ActualIndex;
+    ActualIndex = GetActualBlipArrayIndex(nIndex);
     if (ActualIndex != -1)
         ms_RadarTrace[ActualIndex].bBlipFade = bFade;
 }
 
 void CRadar::SetCoordBlipAppearance(int32 nIndex, UInt8 Appearance)
 {
-    int32 ActualIndex = GetActualBlipArrayIndex(nIndex);
+    int32 ActualIndex;
+    ActualIndex = GetActualBlipArrayIndex(nIndex);
     if (ActualIndex != -1)
     {
         if (ms_RadarTrace[ActualIndex].BlipType == BLIPTYPE_COORDS && Appearance <= COORD_BLIP_APPEARANCE_ENEMY)
@@ -535,14 +542,16 @@ void CRadar::SetCoordBlipAppearance(int32 nIndex, UInt8 Appearance)
 
 void CRadar::SetBlipFriendly(int32 nIndex, Bool8 bBlipIsFriendly)
 {
-    int32 ActualIndex = GetActualBlipArrayIndex(nIndex);
+    int32 ActualIndex;
+    ActualIndex = GetActualBlipArrayIndex(nIndex);
     if (ActualIndex != -1)
         ms_RadarTrace[ActualIndex].bFriendly = bBlipIsFriendly;
 }
 
 void CRadar::SetBlipEntryExit(int32 nIndex, CEntryExit *pEntryExit)
 {
-    int32 ActualIndex = GetActualBlipArrayIndex(nIndex);
+    int32 ActualIndex;
+    ActualIndex = GetActualBlipArrayIndex(nIndex);
     if (ActualIndex != -1)
         ms_RadarTrace[ActualIndex].pEntryExit = pEntryExit;
 }
@@ -750,7 +759,8 @@ void CRadar::ClearBlipForEntity(eBlipType BlpType, Int32 IndexInPool)
 
 void CRadar::ClearBlip(int32 nIndex)
 {
-    int32 ActualIndex = GetActualBlipArrayIndex(nIndex);
+    int32 ActualIndex;
+    ActualIndex = GetActualBlipArrayIndex(nIndex);
     if (ActualIndex != -1)
         ClearActualBlip(ActualIndex);
 }
