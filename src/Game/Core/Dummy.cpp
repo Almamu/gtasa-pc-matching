@@ -25,9 +25,12 @@ void CDummy::operator delete(void *pVoid)
 
 bool IsDummyPointerValid_NotInWorld(CDummy *pDummy)
 {
+    int32 Index;
+
     if (!pDummy)
         return false;
-    int32 Index = CPools::GetDummyPool().GetJustIndex(pDummy);
+
+    Index = CPools::GetDummyPool().GetJustIndex(pDummy);
     return Index >= 0 && Index <= CPools::GetDummyPool().GetSize();
 }
 

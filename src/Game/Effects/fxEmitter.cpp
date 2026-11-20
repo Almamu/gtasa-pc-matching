@@ -218,6 +218,8 @@ int32 FxEmitterBP_c::Update(float deltaTime)
     FxEmitterPrt_c *prtPtr = (FxEmitterPrt_c *)m_particleList.GetHead();
     while (prtPtr)
     {
+        FxEmitterPrt_c *nextPrtPtr;
+
         if (prtPtr->m_fxSysPtr->m_killStatus == FX_KILLED)
             prtPtr->m_fxSysPtr->m_killStatus = FX_KILL;
 
@@ -227,7 +229,7 @@ int32 FxEmitterBP_c::Update(float deltaTime)
         }
         else if (UpdateParticle(deltaTime, prtPtr))
         {
-            FxEmitterPrt_c *nextPrtPtr = (FxEmitterPrt_c *)m_particleList.GetNext(prtPtr);
+            nextPrtPtr = (FxEmitterPrt_c *)m_particleList.GetNext(prtPtr);
 
             m_particleList.RemoveItem(prtPtr);
 

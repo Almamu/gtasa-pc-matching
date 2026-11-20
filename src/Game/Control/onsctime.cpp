@@ -66,11 +66,15 @@ void COnscreenCounterEntry::SetColourID(uint8 iCol_id)
 
 void COnscreenTimerEntry::Process()
 {
+    Int32 TimeStep;
+    Int32 OldTimeInSeconds;
+
     if (ClockIndex <= 0)
         return;
 
-    Int32 TimeStep = CTimer::GetTimeElapsedInMilliseconds();
-    Int32 OldTimeInSeconds = *(Int32 *)&CTheScripts::ScriptSpace[ClockIndex] / 1000;
+    TimeStep = CTimer::GetTimeElapsedInMilliseconds();
+
+    OldTimeInSeconds = *(Int32 *)&CTheScripts::ScriptSpace[ClockIndex] / 1000;
 
     if (bCountDown)
     {

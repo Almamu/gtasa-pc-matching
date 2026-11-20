@@ -1120,10 +1120,11 @@ CVector CTaskUtilityLineUpPedWithCar::GetPositionToOpenCarDoor(CVehicle *pVehicl
                                                                CAnimBlendAssociation *pAnim)
 {
     CVector vecPositionToRunAnim;
+    CVector vecPositionOfCar;
     CMatrix Matrix(pVehicle->GetMatrix());
     vecPositionToRunAnim = GetLocalPositionToOpenCarDoor(pVehicle, XBlend, pAnim);
     vecPositionToRunAnim = Multiply3x3(Matrix, vecPositionToRunAnim);
-    CVector vecPositionOfCar = pVehicle->GetPosition();
+    vecPositionOfCar = pVehicle->GetPosition();
     vecPositionToRunAnim += vecPositionOfCar;
     return vecPositionToRunAnim;
 }

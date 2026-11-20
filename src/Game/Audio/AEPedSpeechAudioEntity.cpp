@@ -1130,11 +1130,14 @@ Int16 CAEPedSpeechAudioEntity::GetAllocatedVoice()
 
 Bool8 CAEPedSpeechAudioEntity::CanPedSayGlobalContext(Int16 GlobalContext)
 {
+    Int16 BankID;  // unused, as in the original
+    Int16 PedTypeSpecificSpeechContext;
+
     if (!b_Initialised)
         return false;
 
-    Int16 BankID;  // unused, as in the original
-    Int16 PedTypeSpecificSpeechContext = GetSpecificSpeechContext(GlobalContext, m_PedType);
+    PedTypeSpecificSpeechContext = GetSpecificSpeechContext(GlobalContext, m_PedType);
+
     if (PedTypeSpecificSpeechContext < 0)
         return false;
 

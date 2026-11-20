@@ -90,10 +90,11 @@ void CCover::Update()
     if ((CTimer::m_FrameCounter & 31) == 26)
     {
         CVehiclePool &VehiclePool = CPools::GetVehiclePool();
+        CVehicle *pVeh;
         Int32 i = VehiclePool.GetSize();
         while (i--)
         {
-            CVehicle *pVeh = VehiclePool.GetSlot(i);
+            pVeh = VehiclePool.GetSlot(i);
             if (pVeh && pVeh->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
             {
                 if (pVeh->GetMoveSpeed().Magnitude() < 0.005f && pVeh->m_nVehicleFlags.bDoesProvideCover)

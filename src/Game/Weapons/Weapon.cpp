@@ -1347,8 +1347,11 @@ bool CWeapon::LaserScopeDot(CVector *ScreenCoords, float *fScale)
     CVector vecShotVector, vecShotOrigin, vecPos;
     CColPoint colPoint;
     CEntity *pHitEntity = NULL;
-    CWeaponInfo *pWeaponInfo = CWeaponInfo::GetWeaponInfo(m_eWeaponType, WEAPONSKILL_STD);
-    float fRange = pWeaponInfo->GetWeaponRange();
+    CWeaponInfo *pWeaponInfo;
+    float fRange;
+
+    pWeaponInfo = CWeaponInfo::GetWeaponInfo(m_eWeaponType, WEAPONSKILL_STD);
+    fRange = pWeaponInfo->GetWeaponRange();
 
     vecShotOrigin = TheCamera.Cams[TheCamera.ActiveCam].Front * 0.5f + TheCamera.Cams[TheCamera.ActiveCam].Source;
     vecShotVector = TheCamera.Cams[TheCamera.ActiveCam].Front;
