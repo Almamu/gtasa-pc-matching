@@ -1162,6 +1162,7 @@ bool CStreaming::ProcessLoadingChannel(int32 ch)
     int32 index;
     int32 i;
     int32 size;
+    int32 txd;
 
     if (status == 0)
     {
@@ -1187,7 +1188,7 @@ bool CStreaming::ProcessLoadingChannel(int32 ch)
                     ms_vehiclesLoaded.CountMembers() >= desiredNumVehiclesLoaded && !RemoveLoadedVehicle() &&
                     !ms_aInfoForModel[index].IsFlagSet(STRFLAG_DONTDELETE | STRFLAG_MISSION_REQUIRED))
                 {
-                    int32 txd = CModelInfo::GetModelInfo(index)->GetTexDictionary();
+                    txd = CModelInfo::GetModelInfo(index)->GetTexDictionary();
                     RemoveModel(index);
                     if (ms_aInfoForModel[index].IsFlagSet(STRFLAG_DONTDELETE | STRFLAG_MISSION_REQUIRED))
                         RequestModel(index, ms_aInfoForModel[index].GetFlags());

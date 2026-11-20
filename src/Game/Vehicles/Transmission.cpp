@@ -23,6 +23,7 @@ cTransmission::cTransmission()
 
 void cTransmission::InitGearRatios()
 {
+    float fIntermediate;
     static tGearRatio *pGearRatio1 = NULL;
     static tGearRatio *pGearRatio0 = NULL;
 
@@ -42,7 +43,7 @@ void cTransmission::InitGearRatios()
 
         pGearRatio1->fMaxVelocity = i * fMaxVelocityForGears * fGearFraction + fVelocityLostToFirstGear;
 
-        float fIntermediate = pGearRatio1->fMaxVelocity - pGearRatio0->fMaxVelocity;
+        fIntermediate = pGearRatio1->fMaxVelocity - pGearRatio0->fMaxVelocity;
 
         if (i < m_nNumberOfGears)
         {

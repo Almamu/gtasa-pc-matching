@@ -104,7 +104,7 @@ void CPickups::Init()
         aPickUps[C].pObject = NULL;
     }
 
-    for (Int32 C = 0; C < NUMCOLLECTEDPICKUPS; C++)
+    for (C = 0; C < NUMCOLLECTEDPICKUPS; C++)
     {
         aPickUpsCollected[C] = 0;
     }

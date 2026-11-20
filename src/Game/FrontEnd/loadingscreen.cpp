@@ -295,6 +295,8 @@ void CLoadingScreen::DisplayPCScreen()
 
 void CLoadingScreen::Update()
 {
+    float fLoadingTuneFadeVolume;
+
     if (m_TimeBarAppeared > 0.0f)
     {
         float clockTime = GetClockTime(false);
@@ -361,8 +363,6 @@ void CLoadingScreen::Update()
 
     if (!m_bLegalScreen)
     {
-        float fLoadingTuneFadeVolume;
-
         if (m_bFadeInNextSplashFromBlack)
             fLoadingTuneFadeVolume = m_FadeAlpha / 255.0f;
         else if (m_bFadeOutCurrSplashToBlack)
