@@ -1262,11 +1262,13 @@ void CEntity::Add(const CRect &unclippedRect)
             for (int32 x = nLeft; x <= nRight; x++)
             {
                 CPtrListDoubleLink *pList;
+                CPtrListSingleLink *pList2;  // libGTASA's DWARF has the building list in a local of its own
 
-                switch (GetType())
+                switch (m_info.nType)
                 {
                 case ENTITY_TYPE_BUILDING:
-                    CWorld::GetSector(x, y).GetOverlapBuildingPtrList().Add(this);
+                    pList2 = &CWorld::GetSector(x, y).GetOverlapBuildingPtrList();
+                    pList2->Add(this);
                     continue;
                 case ENTITY_TYPE_VEHICLE:
                     pList = &CWorld::GetRepeatSector(x, y).GetOverlapVehiclePtrList();
@@ -1330,11 +1332,13 @@ void CEntity::Remove()
             for (int32 x = nLeft; x <= nRight; x++)
             {
                 CPtrListDoubleLink *pList;
+                CPtrListSingleLink *pList2;  // libGTASA's DWARF has the building list in a local of its own
 
-                switch (GetType())
+                switch (m_info.nType)
                 {
                 case ENTITY_TYPE_BUILDING:
-                    CWorld::GetSector(x, y).GetOverlapBuildingPtrList().Remove(this);
+                    pList2 = &CWorld::GetSector(x, y).GetOverlapBuildingPtrList();
+                    pList2->Remove(this);
                     continue;
                 case ENTITY_TYPE_VEHICLE:
                     pList = &CWorld::GetRepeatSector(x, y).GetOverlapVehiclePtrList();
@@ -1457,7 +1461,7 @@ void CEntity::ModifyMatrixForBannerInWind()
 
 CColModel &CEntity::GetColModel()
 {
-    return GetIsTypeVehicle() && ((CVehicle *)this)->m_nSpecialColModel > -1
+    return m_info.nType == ENTITY_TYPE_VEHICLE && ((CVehicle *)this)->m_nSpecialColModel > -1
                ? CVehicle::m_aSpecialColModel[((CVehicle *)this)->m_nSpecialColModel]
                : CModelInfo::GetColModel(m_nModelIndex);
 }

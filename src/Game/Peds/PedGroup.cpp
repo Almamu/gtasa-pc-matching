@@ -51,13 +51,6 @@
 extern UInt16 MI_GANG_DRINK;
 extern UInt16 MI_GANG_SMOKE;
 
-// CEventPlayerCommandToGroup's command types (libGTASA's DWARF: the class's anonymous enum, Events.h:3275), as Android's
-// PedGroup.cpp spells them. File-local #defines: the enum in Events.h moved CTrain::AddNearbyPedAsRandomPassenger's
-// frame, and this unit's 5f8180 has -3..+2 of room for declarations (above); a #define adds no symbol (#3400). The attack
-// orders' speech contexts come from GlobalSpeechContexts.h, whose include leaves the unit's bytes as they are
-#define GROUP_COMMAND_ATTACK 0
-#define GROUP_COMMAND_GATHER 2
-
 const float CPedGroupMembership::ms_fMaxSeparation = 60.0f;
 const float CPedGroupMembership::ms_fPlayerGroupMaxSeparation = 120.0f;
 
@@ -2054,7 +2047,7 @@ CTaskAllocator *CGroupEventHandler::ComputeResponsePlayerCommand(const CEvent &r
     CTaskAllocator *p = NULL;
     switch (iCommandType)
     {
-    case GROUP_COMMAND_ATTACK:
+    case CEventPlayerCommandToGroup::GROUP_COMMAND_ATTACK:
         if (pSourcePed)
         {
             int iOtherGroupID = -1;
@@ -2066,7 +2059,7 @@ CTaskAllocator *CGroupEventHandler::ComputeResponsePlayerCommand(const CEvent &r
             p = new CTaskAllocatorPlayerCommandAttack(pSourcePed, iOtherGroupID, pSourcePed->GetPedType());
         }
         break;
-    case GROUP_COMMAND_GATHER:
+    case CEventPlayerCommandToGroup::GROUP_COMMAND_GATHER:
         p = ComputeResponseGather(rEvent, pPedGroup, pOriginatorPed);
         break;
     default:

@@ -563,8 +563,8 @@ Int8 CRunningScript::ProcessCommands800To899(Int32 CurrCommand)
                 TempCoors = pObj->GetPosition();
                 temp_mat.SetRotateZ(DEGTORAD(fHeading));
                 temp_mat.Translate(TempCoors);
-                BBoxVMin = CModelInfo::GetModelInfo(pObj->GetModelIndex())->GetColModel().GetBoundBox().m_vecMin;
-                BBoxVMax = CModelInfo::GetModelInfo(pObj->GetModelIndex())->GetColModel().GetBoundBox().m_vecMax;
+                BBoxVMin = CModelInfo::GetColModel(pObj->GetModelIndex()).GetBoundBox().m_vecMin;
+                BBoxVMax = CModelInfo::GetColModel(pObj->GetModelIndex()).GetBoundBox().m_vecMax;
                 Point1 = CVector(BBoxVMin.x, BBoxVMin.y, BBoxVMin.z);
                 Point2 = CVector(BBoxVMax.x, BBoxVMin.y, BBoxVMax.z);
                 Point3 = CVector(BBoxVMax.x, BBoxVMax.y, BBoxVMin.z);
@@ -578,7 +578,7 @@ Int8 CRunningScript::ProcessCommands800To899(Int32 CurrCommand)
                 MinY = MIN(Point4.y, MIN(Point3.y, MIN(Point2.y, Point1.y)));
                 MaxY = MAX(Point4.y, MAX(Point3.y, MAX(Point2.y, Point1.y)));
                 CWorld::FindObjectsIntersectingAngledCollisionBox(
-                    CModelInfo::GetModelInfo(pObj->GetModelIndex())->GetColModel().GetBoundBox(), temp_mat, TempCoors, MinX, MinY, MaxX,
+                    CModelInfo::GetColModel(pObj->GetModelIndex()).GetBoundBox(), temp_mat, TempCoors, MinX, MinY, MaxX,
                     MaxY, &NumberOfEnts, 2, NULL, false, true, true, false, false);
                 if (NumberOfEnts > 0)
                     ObjectHasCollided = TRUE;
@@ -669,8 +669,8 @@ Int8 CRunningScript::ProcessCommands800To899(Int32 CurrCommand)
                 temp_mat.tx = TempCoors.x;
                 temp_mat.ty = TempCoors.y;
                 temp_mat.tz = TempCoors.z;
-                BBoxVMin = CModelInfo::GetModelInfo(pObj->GetModelIndex())->GetColModel().GetBoundBox().m_vecMin;
-                BBoxVMax = CModelInfo::GetModelInfo(pObj->GetModelIndex())->GetColModel().GetBoundBox().m_vecMax;
+                BBoxVMin = CModelInfo::GetColModel(pObj->GetModelIndex()).GetBoundBox().m_vecMin;
+                BBoxVMax = CModelInfo::GetColModel(pObj->GetModelIndex()).GetBoundBox().m_vecMax;
                 Point1 = CVector(BBoxVMin.x, BBoxVMin.y, BBoxVMin.z);
                 Point2 = CVector(BBoxVMax.x, BBoxVMin.y, BBoxVMax.z);
                 Point3 = CVector(BBoxVMax.x, BBoxVMax.y, BBoxVMin.z);
@@ -684,7 +684,7 @@ Int8 CRunningScript::ProcessCommands800To899(Int32 CurrCommand)
                 MinY = MIN(Point4.y, MIN(Point3.y, MIN(Point2.y, Point1.y)));
                 MaxY = MAX(Point4.y, MAX(Point3.y, MAX(Point2.y, Point1.y)));
                 CWorld::FindObjectsIntersectingAngledCollisionBox(
-                    CModelInfo::GetModelInfo(pObj->GetModelIndex())->GetColModel().GetBoundBox(), temp_mat, TempCoors, MinX, MinY, MaxX,
+                    CModelInfo::GetColModel(pObj->GetModelIndex()).GetBoundBox(), temp_mat, TempCoors, MinX, MinY, MaxX,
                     MaxY, &NumberOfEnts, 2, NULL, false, true, true, false, false);
                 if (NumberOfEnts > 0)
                     ObjectHasCollided = TRUE;

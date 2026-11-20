@@ -1050,23 +1050,25 @@ void CAutomobile::ScanForCrimes()
 
 void CAutomobile::BlowUpCarsInPath()
 {
+    Int32 Collision;
+
     if (m_vecMoveSpeed.Magnitude() > 0.1f && m_nAutomobileFlags.bTankExplodesCars)
     {
-        for (int32 i = 0; i < m_nNoOfCollisionRecords; i++)
+        for (Collision = 0; Collision < m_nNoOfCollisionRecords; Collision++)
         {
-            if (m_aCollisionRecordPtrs[i])
+            if (m_aCollisionRecordPtrs[Collision])
             {
-                if (m_aCollisionRecordPtrs[i]->GetIsTypeVehicle())
+                if (m_aCollisionRecordPtrs[Collision]->GetIsTypeVehicle())
                 {
-                    if (m_aCollisionRecordPtrs[i]->GetModelIndex() != MODEL_RHINO)
+                    if (m_aCollisionRecordPtrs[Collision]->GetModelIndex() != MODEL_RHINO)
                     {
-                        if (!((CVehicle *)m_aCollisionRecordPtrs[i])->m_nPhysicalFlags.bRenderScorched)
+                        if (!((CVehicle *)m_aCollisionRecordPtrs[Collision])->m_nPhysicalFlags.bRenderScorched)
                         {
                             if (this == FindPlayerVehicle())
-                                CCrime::ReportCrime(CRIME_CAUSE_EXPLOSION, m_aCollisionRecordPtrs[i],
+                                CCrime::ReportCrime(CRIME_CAUSE_EXPLOSION, m_aCollisionRecordPtrs[Collision],
                                                     FindPlayerPed());
 
-                            ((CVehicle *)m_aCollisionRecordPtrs[i])->BlowUpCar(this, false);
+                            ((CVehicle *)m_aCollisionRecordPtrs[Collision])->BlowUpCar(this, false);
                         }
                     }
                 }
@@ -1137,49 +1139,49 @@ float CAutomobile::GetCarRoll()
 
 float CAutomobile::GetCarPitch()
 {
-    float fMag = GetMatrix().GetForward().Magnitude2D();
+    float fPitch = GetMatrix().GetForward().Magnitude2D();
 
     if (GetMatrix().GetUp().z < 0.0f)
-        fMag *= -1.0f;
+        fPitch *= -1.0f;
 
-    return CMaths::ATan2(GetMatrix().GetForward().z, fMag);
+    return CMaths::ATan2(GetMatrix().GetForward().z, fPitch);
 }
 
 static const float KART_WHEEL_SKID_MULT = 1.5f;
 
 float CAutomobile::FindWheelWidth(bool bRear)
 {
-    float fWheelWidth =
+    float fWidth =
         ((CVehicleModelInfo *)CModelInfo::GetModelInfo(m_nModelIndex))->GetWheelScale(!bRear) / 0.7f * 0.25f;
 
     if (bRear && (hFlagsLocal & (HF_WHEEL_R_NARROW_X2 | HF_WHEEL_R_NARROW | HF_WHEEL_R_WIDE | HF_WHEEL_R_WIDE_X2)))
     {
         if (hFlagsLocal & HF_WHEEL_R_NARROW_X2)
-            fWheelWidth *= 0.65f;
+            fWidth *= 0.65f;
         else if (hFlagsLocal & HF_WHEEL_R_NARROW)
-            fWheelWidth *= 0.8f;
+            fWidth *= 0.8f;
         else if (hFlagsLocal & HF_WHEEL_R_WIDE)
-            fWheelWidth *= 1.1f;
+            fWidth *= 1.1f;
         else if (hFlagsLocal & HF_WHEEL_R_WIDE_X2)
-            fWheelWidth *= 1.25f;
+            fWidth *= 1.25f;
     }
     else if (!bRear &&
              (hFlagsLocal & (HF_WHEEL_F_NARROW_X2 | HF_WHEEL_F_NARROW | HF_WHEEL_F_WIDE | HF_WHEEL_F_WIDE_X2)))
     {
         if (hFlagsLocal & HF_WHEEL_F_NARROW_X2)
-            fWheelWidth *= 0.65f;
+            fWidth *= 0.65f;
         else if (hFlagsLocal & HF_WHEEL_F_NARROW)
-            fWheelWidth *= 0.8f;
+            fWidth *= 0.8f;
         else if (hFlagsLocal & HF_WHEEL_F_WIDE)
-            fWheelWidth *= 1.1f;
+            fWidth *= 1.1f;
         else if (hFlagsLocal & HF_WHEEL_F_WIDE_X2)
-            fWheelWidth *= 1.25f;
+            fWidth *= 1.25f;
     }
 
     if (m_nModelIndex == MODEL_KART)
-        fWheelWidth *= KART_WHEEL_SKID_MULT;
+        fWidth *= KART_WHEEL_SKID_MULT;
 
-    return fWheelWidth;
+    return fWidth;
 }
 
 bool8 CAutomobile::IsInAir()
@@ -2856,8 +2858,9 @@ void CAutomobile::BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene)
         SpawnFlyingComponent(CAR_WHEEL_LF, CG_WHEEL);
 
         RpAtomic *pCurrentAtomic = NULL;
+        RpAtomic **ppAtomicData = &pCurrentAtomic;  // libGTASA's DWARF has it in the call's argument register
 
-        RwFrameForAllObjects(m_aCarNodes[CAR_WHEEL_LF], GetCurrentAtomicObjectCB, &pCurrentAtomic);
+        RwFrameForAllObjects(m_aCarNodes[CAR_WHEEL_LF], GetCurrentAtomicObjectCB, ppAtomicData);
         if (pCurrentAtomic)
         {
             RpAtomicSetFlags(pCurrentAtomic, 0);
@@ -2869,6 +2872,8 @@ void CAutomobile::BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene)
     BombOnBoard = 0;
 
     TheCamera.CamShake(0.4f, GetPosition().x, GetPosition().y, GetPosition().z);
+
+    CVector Temp;  // unused: libGTASA's DWARF declares it here
 
     KillPedsInVehicle();
     KillPedsGettingInVehicle();
@@ -2986,6 +2991,7 @@ void CAutomobile::BlowUpCarCutSceneNoExtras(bool bDontShakeCam, bool bDontSpawnS
         }
 
         RpAtomic *pCurrentAtomic = NULL;
+        RpAtomic **ppAtomicData;  // unused: libGTASA's DWARF declares it here
 
         if (!bNoExplosion)
         {
@@ -3005,6 +3011,8 @@ void CAutomobile::BlowUpCarCutSceneNoExtras(bool bDontShakeCam, bool bDontSpawnS
     {
         TheCamera.CamShake(0.4f, GetPosition().x, GetPosition().y, GetPosition().z);
     }
+
+    CVector Temp = GetPosition();  // unused: libGTASA's DWARF declares it and inlines its GetPosition here
 
     KillPedsInVehicle();
 
@@ -3817,6 +3825,9 @@ void CAutomobile::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDam
             case COLPOINT_PIECETYPE_REARBUMPER:
                 Damage.ApplyDamage(this, CT_PANEL_REAR_BUMPER, fImpulse * fPanelDamageMultiplier,
                                    pHandling->fCollisionDamageMultiplier);
+                // fSideForce isn't read here: libGTASA's DWARF has this DotProduct inlined (line 3002), as in the front
+                // bumper's case
+                fSideForce = DotProduct(*pVecDamageNormal, GetMatrix().GetRight());
                 fSideOffset = DotProduct(*pVecDamagePos - GetPosition(), GetMatrix().GetRight());
                 fSideOffset /= GetColModel().GetBoundBox().m_vecMax.x;
 

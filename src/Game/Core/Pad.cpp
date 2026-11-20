@@ -1024,10 +1024,12 @@ bool8 CControllerState::CheckForInput()
 
 void CKeyboardState::Clear()
 {
-    for (Int32 C = 0; C < 12; C++)
-        kFunc[C] = 0;
-    for (Int32 C = 0; C < 256; C++)
-        kAscii[C] = 0;
+    int16 i;
+
+    for (i = 0; i < 12; i++)
+        kFunc[i] = 0;
+    for (i = 0; i < 256; i++)
+        kAscii[i] = 0;
     kPGDN = 0;
     kPGUP = 0;
     kEND = 0;

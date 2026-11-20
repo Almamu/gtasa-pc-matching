@@ -535,7 +535,8 @@ _rpD3D9SkinGeometryReinstance(RpAtomic *atomic, RxD3D9ResEntryHeader *resEntryHe
 
         D3D9FINDELEMENT(declarationIndex, D3DDECLUSAGE_COLOR, 0);
 
-        /* FAKEMATCH (#2854): this order of the five assignments, and the colour pointer as a local, are only what VC6
+        /* Accepted as the original's (class O, #3296, maintainer 2026-11-20; was FAKEMATCH #2854). */
+        /* This order of the five assignments, and the colour pointer as a local, are only what VC6
            needs (the SDK object works the colour argument out ahead of the vertex count) */
         offset = declaration[declarationIndex].Offset;
         stride = resEntryHeader->vertexStream[declaration[declarationIndex].Stream].stride;

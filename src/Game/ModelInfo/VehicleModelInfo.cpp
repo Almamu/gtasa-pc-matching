@@ -502,14 +502,6 @@ RwTexture *gpWhiteTexture;
 
 bool CVehicleModelInfo::ms_lightsOn[4];
 
-// ms_lightsOn's indices (libGTASA's DWARF: an anonymous enum in CVehicleModelInfo, VehicleModelInfo.h:274; Android's
-// VehicleModelInfo.h), as defines: more enumerators in VehicleModelInfo.h could move count-fragile units, a define
-// adds no symbol
-#define FRONT_LEFT_LIGHT 0
-#define FRONT_RIGHT_LIGHT 1
-#define REAR_LEFT_LIGHT 2
-#define REAR_RIGHT_LIGHT 3
-
 // the labels of these two, and of GetNumWheelUpgrades and GetWheelUpgrade, are the wrong way round: the 120 bytes are the wheels
 int16 CVehicleModelInfo::ms_numWheelUpgrades[4];
 int16 CVehicleModelInfo::ms_upgradeWheels[4][15];

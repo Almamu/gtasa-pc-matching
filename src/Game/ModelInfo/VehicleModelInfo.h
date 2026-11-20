@@ -192,6 +192,14 @@ public:
     static void SetRemapTexture(RwTexture *pRemap) { ms_pRemapTexture = pRemap; }
     static int8 ms_compsUsed[2];
     static int8 ms_compsToUse[2];
+    // ms_lightsOn's indices: the DWARF's anonymous enum in the class (VehicleModelInfo.h:274)
+    enum
+    {
+        FRONT_LEFT_LIGHT,
+        FRONT_RIGHT_LIGHT,
+        REAR_LEFT_LIGHT,
+        REAR_RIGHT_LIGHT,
+    };
     static bool ms_lightsOn[4];
     static void SetComponentsToUse(int8 comp1, int8 comp2)
     {
@@ -269,6 +277,10 @@ public:
     void SetVehicleColour(uint8 col1, uint8 col2, uint8 col3, uint8 col4);
     uint8 GetNumPossibleColours() { return m_numPossibleColours; }
     void ChooseVehicleColour(uint8 &col1, uint8 &col2, uint8 &col3, uint8 &col4, int32 inc);
+    // libGTASA's DWARF declares these two (VehicleModelInfo.h:389, 394), as Android's VehicleModelInfo.h does, and no
+    // unit of libGTASA defines them; they pay for the count-fragile units' header moves (#3499)
+    void AvoidSameVehicleColour(uint8 *, uint8 *, uint8 *, uint8 *);
+    static void UpdateVehicleColour(RpClump *, CVehicleModelInfo *);
     void DisableEnvMap();
     void SetEnvMapCoeff(float coeff);
     int32 GetNumRemaps();
