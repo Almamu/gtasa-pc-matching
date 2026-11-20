@@ -1,6 +1,3 @@
-// FAKEMATCH (#2968): this unit was built against CMaths::SinTabel/CosTabel taking radians, unlike sprite2d.cpp and
-// WaterLevel.cpp
-#define SINTABEL_RADIANS
 #include "fxEmitter.h"
 #include "fx.h"
 #include "fxManager.h"

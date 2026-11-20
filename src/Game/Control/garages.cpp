@@ -1897,6 +1897,10 @@ void CGarage::Update(Int32 MyIndex)
         }
     }
 
+    // FAKEMATCH (#3473): libGTASA's DWARF has no inlined GetState() on this line either (858: a plain State load at
+    // column 40); its only GetState is the respray switch's (885), which reads State here. What cl's bytes follow is
+    // the count of these inlined `this` temporaries, not where they are: the DWARF's forms at 858, 867, 885 and 1112
+    // are two fewer and differ (48 bytes from +1096; three fewer, 12 from +1839)
     if (Flags.bDeActivated && GetState() == GSTATE_CLOSED)
         return;
 
@@ -1919,6 +1923,8 @@ void CGarage::Update(Int32 MyIndex)
     case GARAGE_RESPRAY:
         if (FindPlayerCoors().z < 950.0f)
         {
+            // FAKEMATCH (#3473): libGTASA's DWARF has GetState() inlined on this switch (885); see the
+            // bDeActivated test above
             switch (State)
             {
             case GSTATE_OPEN:

@@ -2589,7 +2589,9 @@ void CControllerConfigManager::ResetSettingOrder(e_ControllerAction Action)
     bool FoundMatch;
     bool FoundLower;
 
-    for (OrderToSet = FIRST; OrderToSet < NUM_OR_ORDER_STATES; OrderToSet++)
+    // a while, not Android's for: libGTASA has the step on its own line at the body's end (4465:13), the test at 4419:2
+    OrderToSet = FIRST;
+    while (OrderToSet < NUM_OR_ORDER_STATES)
     {
         FoundMatch = false;
         for (ArrayIn = KEYBOARD; ArrayIn < MAX_WAYS_OF_CONTROL; ArrayIn++)
@@ -2621,5 +2623,6 @@ void CControllerConfigManager::ResetSettingOrder(e_ControllerAction Action)
             if (FoundLower)
                 ConfigurationForAction[Action][ArrayOfLowestOrderSoFar].m_uiSetOrder = (eContSetOrder)OrderToSet;
         }
+        OrderToSet++;
     }
 }

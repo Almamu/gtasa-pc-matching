@@ -1060,7 +1060,8 @@ bool CPathFind::GeneratePedCreationCoors_Interior(float CentreX, float CentreY, 
     Tries = 0;
     Region = FindRegionForCoors(CentreX, CentreY);
 
-    for (; Tries < 200; Tries++)
+    // a while, not Android's for: libGTASA has the step on its own line at the body's end (2859:8), the test at 2805:2
+    while (Tries < 200)
     {
         if (pNodes[Region] && NumNodesPedNodes[Region])
         {
@@ -1108,6 +1109,7 @@ bool CPathFind::GeneratePedCreationCoors_Interior(float CentreX, float CentreY, 
                 }
             }
         }
+        Tries++;
     }
     return false;
 }
