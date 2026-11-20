@@ -3286,6 +3286,17 @@ It's only an enum, so including it adds no symbols, and an enumerator compiles a
 only in the files that use it, as with any new declaration, and run the gates. It's for IDs the IDEs fix, the vehicles,
 the peds and the weapons, not for the `MI_*` globals of ModelIndices.h, which the game looks up by name at run time.
 
+### Cheat keys
+
+`CCheat::m_aCheatHashKeys` is written with names from `src/Game/Control/CheatKeys.h`, a `#define CHEAT_KEY_<NAME>` for
+each cheat with its text in a comment. A key is `CKeyGen::GetKey` of the cheat's text reversed (a CRC-32 that isn't
+inverted at the end), as AddToCheatString hashes the typed keys newest first. `tools/cheat-keys.py` writes the header
+from the texts it holds, Android's `m_aCheatStrings` with Android's eCheat names; PC's exe has no strings array, so the
+texts stay in the tool and out of the game's source. Android's strings have THEGAMBLER, which PC's table and enum don't
+(the cheats after it are a slot earlier in PC), and its empty strings are the table's 0s. As with model-ids.py, the
+header is committed and the build never runs the tool; `cheat-keys.py --check` writes nothing and fails if the header
+isn't what it would write. The tool needs nothing but Python.
+
 ## Exception handling
 
 A function with a `try`, or a local with a destructor, comes with funclets in `.text$x` and a table in `.xdata$x`, which
