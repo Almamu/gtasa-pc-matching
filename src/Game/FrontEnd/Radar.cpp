@@ -750,7 +750,9 @@ void CRadar::ClearActualBlip(int32 ActualIndex)
 
 void CRadar::ClearBlipForEntity(eBlipType BlpType, Int32 IndexInPool)
 {
-    for (UInt32 ActualIndex = 0; ActualIndex < NUM_RADAR_TRACES; ActualIndex++)
+    UInt32 ActualIndex;
+
+    for (ActualIndex = 0; ActualIndex < NUM_RADAR_TRACES; ActualIndex++)
     {
         if (ms_RadarTrace[ActualIndex].BlipType == BlpType && ms_RadarTrace[ActualIndex].PoolIndex == IndexInPool)
             ClearActualBlip(ActualIndex);

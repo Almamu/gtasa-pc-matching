@@ -2051,7 +2051,8 @@ bool CTaskSimpleCarForcePedOut::ProcessPed(CPed *pPed)
         else
         {
             const int N = CCarEnterExit::ComputePassengerIndexFromCarDoor(*m_pTargetVehicle, m_iTargetDoor);
-            for (int i = 0; i < N; i++)
+            int i;
+            for (i = 0; i < N; i++)
             {
                 if (m_pTargetVehicle->pPassengers[i])
                 {

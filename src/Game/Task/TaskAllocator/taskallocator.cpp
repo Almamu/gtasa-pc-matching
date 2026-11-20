@@ -351,7 +351,8 @@ void CTaskAllocatorKillThreatsBasic::AllocateTasks(CPedGroupIntelligence *pGroup
         CPed *pClosestPeds[8];
         ComputeClosestPeds(*pGroup, *pOtherGroup, pClosestPeds);
 
-        for (int i = 0; i < 8; i++)
+        int i;
+        for (i = 0; i < 8; i++)
         {
             CPed *pMember = membership.GetMember(i);
             if (pMember && !pMember->IsPlayer())
@@ -365,7 +366,8 @@ void CTaskAllocatorKillThreatsBasic::AllocateTasks(CPedGroupIntelligence *pGroup
     }
     else
     {
-        for (int i = 0; i < 8; i++)
+        int i;
+        for (i = 0; i < 8; i++)
         {
             CPed *pMember = membership.GetMember(i);
             if (pMember && !pMember->IsPlayer())
@@ -407,7 +409,8 @@ void CTaskAllocatorKillThreatsBasicRandomGroup::AllocateTasks(CPedGroupIntellige
         CPed *pClosestPeds[8];
         ComputeClosestPeds(*pGroup, *pOtherGroup, pClosestPeds);
 
-        for (int i = 0; i < 8; i++)
+        int i;
+        for (i = 0; i < 8; i++)
         {
             CPed *pMember = membership.GetMember(i);
             if (pMember && !pMember->IsPlayer())
@@ -429,7 +432,8 @@ void CTaskAllocatorKillThreatsBasicRandomGroup::AllocateTasks(CPedGroupIntellige
     }
     else
     {
-        for (int i = 0; i < 8; i++)
+        int i;
+        for (i = 0; i < 8; i++)
         {
             CPed *pMember = membership.GetMember(i);
             if (pMember && !pMember->IsPlayer())

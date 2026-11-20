@@ -681,7 +681,8 @@ bool CCarEnterExit::IsPlayerToQuitCarEnter(const CPed &ped, const CVehicle &vehi
 void CCarEnterExit::MakeUndraggedPassengerPedsLeaveCar(const CVehicle &vehicle, const CPed *pDraggedPed,
                                                        const CPed *pDraggingPed)
 {
-    for (int i = 0; i < vehicle.m_nMaxPassengers; i++)
+    int i;
+    for (i = 0; i < vehicle.m_nMaxPassengers; i++)
     {
         CPed *pPassenger = vehicle.pPassengers[i];
         if (pPassenger && pPassenger != pDraggedPed && !pPassenger->m_nPedFlags.bStayInCarOnJack)
@@ -1083,7 +1084,8 @@ bool CCarEnterExit::SetPedInCarDirect(CPed *pPed, CVehicle *pVehicle, const int 
             pVehicle->pDriver->m_acquaintances.SetAsAcquaintance(ACQUAINTANCE_TYPE_PED_RESPECT,
                                                                  CPedType::GetPedFlag(pPed->GetPedType()));
 
-        for (int i = 0; i < passengerIndex; i++)
+        int i;
+        for (i = 0; i < passengerIndex; i++)
         {
             CPed *pPassenger = pVehicle->pPassengers[i];
             if (pPassenger)

@@ -4755,7 +4755,8 @@ CPed *CTaskComplexSeekCoverUntilTargetDead::GetCoverPed(CPed *pPed) const
     CPedGroup *pPedGroup = CPedGroups::GetPedsGroup(pPed);
     if (pPedGroup)
     {
-        for (int i = 0; i < CPedGroupMembership::MAX_NUM_MEMBERS; i++)
+        int i;
+        for (i = 0; i < CPedGroupMembership::MAX_NUM_MEMBERS; i++)
         {
             CPed *pMember = pPedGroup->GetGroupMembership()->GetMember(i);
             if (pMember && pMember != pPed && !pMember->GetWeapon()->IsTypeMelee() && pMember->IsAlive())

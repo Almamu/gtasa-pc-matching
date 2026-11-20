@@ -379,9 +379,10 @@ void CAEPedSpeechAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
 
 void CAEPedSpeechAudioEntity::Service()
 {
+    Int16 i;
     Bool8 bForceAudible = false;
 
-    for (Int16 i = 0; i < 6; i++)
+    for (i = 0; i < 6; i++)
     {
         if (s_PedSpeechSlots[i].GetInUse() == SPEECH_SLOT_LOADING)
         {
@@ -417,7 +418,9 @@ void CAEPedSpeechAudioEntity::Service()
 
 void CAEPedSpeechAudioEntity::Reset()
 {
-    for (Int16 i = 0; i < CONTEXT_GLOBAL_END; i++)
+    Int16 i;
+
+    for (i = 0; i < CONTEXT_GLOBAL_END; i++)
     {
         gGlobalSpeechContextNextPlayTime[i] =
             CTimer::GetTimeInMilliseconds() + CAEAudioUtility::GetRandomNumberInRange(3000, 7000);
@@ -2096,13 +2099,15 @@ void CAEPedlessSpeechAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayT
 
 void CAEPedlessSpeechAudioEntity::Initialise()
 {
+    Int16 i;
+
     m_pGameEntity = NULL;
     m_pEntityAttachedTo = NULL;
     m_pSound = NULL;
     m_fEventVolume = -100.0f;
     m_LastUsedGlobalSpeechContext = -1;
 
-    for (Int16 i = 0; i < 19; i++)
+    for (i = 0; i < 19; i++)
         m_NextTimeCanSayPain[i] = 0;
 
     m_bPlayingSpeech = false;

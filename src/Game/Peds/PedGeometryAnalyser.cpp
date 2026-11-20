@@ -1286,7 +1286,8 @@ void CPedGeometryAnalyser::ComputeClearTarget(const CPed &ped, const CVector &vT
     {
         CEntity **ppVehicles = ped.GetPedIntelligence()->GetNearbyVehicles();
         const int N = ped.GetPedIntelligence()->GetMaxNumVehiclesInRange();
-        for (int i = 0; i < N; i++)
+        int i;
+        for (i = 0; i < N; i++)
         {
             CEntity *p = ppVehicles[i];
             if (p)
@@ -1315,7 +1316,8 @@ void CPedGeometryAnalyser::ComputeClearTarget(const CPed &ped, const CVector &vT
     {
         CEntity **ppPeds = ped.GetPedIntelligence()->GetNearbyPeds();
         const int N = 16;
-        for (int i = 0; i < N; i++)
+        int i;
+        for (i = 0; i < N; i++)
         {
             CEntity *p = ppPeds[i];
             if (p)

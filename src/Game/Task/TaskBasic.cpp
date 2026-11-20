@@ -2161,9 +2161,10 @@ CTask *CTaskComplexUseClosestFreeScriptedAttractor::CreateNextSubTask(CPed *pPed
 
 C2dEffect *CTaskComplexUseClosestFreeScriptedAttractor::ComputeClosestFreeScriptedEffect(const CPed &ped) const
 {
+    int i;
     C2dEffect *pClosest = NULL;
     float fMin2 = FLT_MAX;
-    for (int i = 0; i < CScripted2dEffects::MAX_NUM_SCRIPTED_EFFECTS; i++)
+    for (i = 0; i < CScripted2dEffects::MAX_NUM_SCRIPTED_EFFECTS; i++)
     {
         if (CScripted2dEffects::ms_activated[i] &&
             (CScripted2dEffects::ms_userLists[i].IsUserModel(ped.GetModelIndex()) ||

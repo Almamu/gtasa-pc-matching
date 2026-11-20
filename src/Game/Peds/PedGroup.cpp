@@ -276,7 +276,8 @@ int CPedGroupMembership::CountMembersExcludingLeader() const
 
 void CPedGroupMembership::Process()
 {
-    for (int i = 0; i < MAX_NUM_MEMBERS; i++)
+    int i;
+    for (i = 0; i < MAX_NUM_MEMBERS; i++)
     {
         if (m_pMembers[i] && !m_pMembers[i]->IsAlive())
         {
@@ -297,7 +298,7 @@ void CPedGroupMembership::Process()
 
     if (GetLeader())
     {
-        for (int i = 0; i < LEADER; i++)
+        for (i = 0; i < LEADER; i++)
         {
             CPed *pMember = m_pMembers[i];
             if (pMember && !pMember->m_nPedFlags.bNeverLeavesGroup)
@@ -912,7 +913,8 @@ bool CPedGroupIntelligence::ReportFinishedTask(const CPed *pPed, const CTask &fi
 bool CPedGroupIntelligence::ReportFinishedTask(const CPed *pPed, const CTask &finishedTask, CPedTaskPair *pPedTaskPairs)
 {
     bool bFoundTask = false;
-    for (int i = 0; i < CPedGroupMembership::MAX_NUM_MEMBERS; i++)
+    int i;
+    for (i = 0; i < CPedGroupMembership::MAX_NUM_MEMBERS; i++)
     {
         if (pPedTaskPairs[i].m_pPed == pPed && pPedTaskPairs[i].m_pTask &&
             finishedTask.GetTaskType() == pPedTaskPairs[i].m_pTask->GetTaskType())
@@ -2668,7 +2670,8 @@ void CPedGroup::Teleport(const CVector &vNewPos)
 
     if (pLeader && !pLeader->m_nPedFlags.bInVehicle)
     {
-        for (int i = 0; i < CPedGroupMembership::LEADER; i++)
+        int i;
+        for (i = 0; i < CPedGroupMembership::LEADER; i++)
         {
             CPed *pFollower = m_membership.GetMember(i);
             if (pFollower && pFollower->m_nPedFlags.bInVehicle && pFollower->GetCharCreatedBy() != MISSION_CHAR)
@@ -2782,7 +2785,8 @@ CPed *CPedGroup::GetClosestGroupPed(CPed *pPed, float *retDistSqr)
 
 bool CPedGroup::IsAnyoneUsingCar(const CVehicle &vehicle) const
 {
-    for (int i = 0; i < CPedGroupMembership::MAX_NUM_MEMBERS; i++)
+    int i;
+    for (i = 0; i < CPedGroupMembership::MAX_NUM_MEMBERS; i++)
     {
         CPed *pMember = m_membership.GetMember(i);
         if (pMember)

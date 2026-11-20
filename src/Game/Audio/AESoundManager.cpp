@@ -923,9 +923,10 @@ CAESound *CAESoundManager::RequestNewSound(CAESound *pRequestedSound)
 
 Int16 CAESoundManager::AreSoundsPlayingInBankSlot(Int16 BankSlotID)
 {
+    Int16 i;
     Bool8 bSoundsInBankSlot = FALSE;
 
-    for (Int16 i = 0; i < MAX_VIRTUAL_SOUNDS; i++)
+    for (i = 0; i < MAX_VIRTUAL_SOUNDS; i++)
     {
         if (m_VirtuallyPlayingSoundList[i].GetCurrentlyInUse())
         {
@@ -946,9 +947,10 @@ Int16 CAESoundManager::AreSoundsPlayingInBankSlot(Int16 BankSlotID)
 
 Int16 CAESoundManager::AreSoundsOfThisEventPlayingForThisEntity(Int16 nAudioEvent, CAEAudioEntity *pAudioEntity)
 {
+    Int16 i;
     Bool8 bSoundsOfThisEvent = FALSE;
 
-    for (Int16 i = 0; i < MAX_VIRTUAL_SOUNDS; i++)
+    for (i = 0; i < MAX_VIRTUAL_SOUNDS; i++)
     {
         if (m_VirtuallyPlayingSoundList[i].GetCurrentlyInUse())
         {
@@ -972,9 +974,10 @@ Int16 CAESoundManager::AreSoundsOfThisEventPlayingForThisEntityAndPhysical(Int16
                                                                            CAEAudioEntity *pAudioEntity,
                                                                            CPhysical *pPhysical)
 {
+    Int16 i;
     Bool8 bSoundsOfThisEvent = FALSE;
 
-    for (Int16 i = 0; i < MAX_VIRTUAL_SOUNDS; i++)
+    for (i = 0; i < MAX_VIRTUAL_SOUNDS; i++)
     {
         if (m_VirtuallyPlayingSoundList[i].GetCurrentlyInUse())
         {
@@ -997,7 +1000,9 @@ Int16 CAESoundManager::AreSoundsOfThisEventPlayingForThisEntityAndPhysical(Int16
 
 void CAESoundManager::CancelSoundsOfThisEventPlayingForThisEntity(Int16 nAudioEvent, CAEAudioEntity *pAudioEntity)
 {
-    for (Int16 i = 0; i < MAX_VIRTUAL_SOUNDS; i++)
+    Int16 i;
+
+    for (i = 0; i < MAX_VIRTUAL_SOUNDS; i++)
     {
         if (m_VirtuallyPlayingSoundList[i].GetCurrentlyInUse())
         {
@@ -1014,7 +1019,9 @@ void CAESoundManager::CancelSoundsOfThisEventPlayingForThisEntityAndPhysical(Int
                                                                              CAEAudioEntity *pAudioEntity,
                                                                              CPhysical *pPhysical)
 {
-    for (Int16 i = 0; i < MAX_VIRTUAL_SOUNDS; i++)
+    Int16 i;
+
+    for (i = 0; i < MAX_VIRTUAL_SOUNDS; i++)
     {
         if (m_VirtuallyPlayingSoundList[i].GetCurrentlyInUse())
         {
@@ -1030,7 +1037,9 @@ void CAESoundManager::CancelSoundsOfThisEventPlayingForThisEntityAndPhysical(Int
 
 void CAESoundManager::CancelSoundsInBankSlot(Int16 BankSlotID, Bool8 Forget)
 {
-    for (Int16 i = 0; i < MAX_VIRTUAL_SOUNDS; i++)
+    Int16 i;
+
+    for (i = 0; i < MAX_VIRTUAL_SOUNDS; i++)
     {
         if (m_VirtuallyPlayingSoundList[i].GetCurrentlyInUse())
         {
@@ -1047,7 +1056,9 @@ void CAESoundManager::CancelSoundsInBankSlot(Int16 BankSlotID, Bool8 Forget)
 
 void CAESoundManager::CancelSoundsOwnedByAudioEntity(CAEAudioEntity *pAudioEntity, Bool8 Forget)
 {
-    for (Int16 i = 0; i < MAX_VIRTUAL_SOUNDS; i++)
+    Int16 i;
+
+    for (i = 0; i < MAX_VIRTUAL_SOUNDS; i++)
     {
         if (m_VirtuallyPlayingSoundList[i].GetCurrentlyInUse())
         {
