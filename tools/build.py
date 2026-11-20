@@ -158,7 +158,10 @@ SECTIONS = [
     ("_rwcseg", 0x857000, ["rwcseg/"], ["_rwcseg"]),
     (".rdata", 0x858000, ["imports/", "rdata/"], [".rdata"]),
     (".data", 0x8a4000, ["data/"], [".data"]),
-    (".bss", 0, ["bss/"], [".bss"]),
+    # Microsoft's linker puts .bss at the end of .data, from delayimp's data's end, and the file has its first bytes up
+    # to .data's file alignment (IplStore.cpp's, eecdstream_osw.cpp's): the matching build starts it there, unaligned,
+    # which only the headers fix-pe-header.py replaces see
+    (".bss", 0x8e3ee0, ["bss/"], [".bss"]),
     ("_TEXT_HA", 0xc9e000, ["text_ha/"], ["_TEXT_HA"]),
     ("_rwdseg", 0xcaf000, ["rwdseg/"], ["_rwdseg"]),
     (".rsrc", 0xcb0000, ["rsrc/"], [".rsrc$01", ".rsrc$02"]),

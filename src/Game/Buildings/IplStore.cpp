@@ -35,15 +35,19 @@
 // real name unknown: named from what it tests
 #define LINE_IS_EMPTY_OR_COMMENT(pLine) (*(pLine) == '\0' || *(pLine) == '#')
 
+// Android's definitions, with ppEntityIndexArray ahead of numEntityIndexArrays: the original's .bss (8e3ef8-8e3fdc) is
+// the plain ones reversed, entityAreaCode to ms_pPool, then m_onlyBB (8e3fb4), the header constants and gIplPosn.
+// m_onlyBB's `= false` stands for that: under /Yu, a zero-initialised global comes after the plain ones
+// (docs/symptoms/2026-11-20-1342-*). Android's has no initialiser (K, #3296).
 CPool<IplDef, IplDef> *CIplStore::ms_pPool;
-bool CIplStore::m_onlyBB;
+bool CIplStore::m_onlyBB = false;
 CQuadTreeNode *CIplStore::ms_pQuadTree;
 
 static CVector gIplPosn;
 static bool gCheckIplPosn;
+static CEntity **ppEntityIndexArray[40];
 static int32 numEntityIndexArrays;
 static CEntity **ppEntityArrayToUpdate;
-static CEntity **ppEntityIndexArray[40];
 static int32 entityAreaCode;
 
 void CIplStore::Initialise()

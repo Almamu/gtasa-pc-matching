@@ -24261,8 +24261,7 @@ data/008e2b24_a_dds.asm
 data/008e2b2c_R0_AVout_of_range_std___8.asm
 data/008e2b68_unk_8e2b68.asm
 data/008e3ebc_imp_DirectDrawCreateEx.asm
-data/008e3ee0_unk_8e3ee0.asm
-bss/008e4000_streamingThreadId.asm
+bss/008e3ee0_unk_8e3ee0.asm
 bss/008e48a0_unk_8e48a0.asm
 bss/00965524_CabDriverModelRandomizedIndex.asm
 bss/0096553c_unk_96553c.asm
