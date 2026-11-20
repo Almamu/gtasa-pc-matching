@@ -261,7 +261,7 @@ bool CEventGroup::HasScriptCommandOfTaskType(const int iTaskType) const
     {
         if (m_events[i] && m_events[i]->GetEventType() == CEventTypes::EVENT_SCRIPT_COMMAND)
         {
-            const CEventScriptCommand *p = (const CEventScriptCommand *)m_events[i];
+            CEventScriptCommand *p = (CEventScriptCommand *)m_events[i];
             if (p->GetTask() && p->GetTask()->GetTaskType() == iTaskType)
             {
                 b = true;
