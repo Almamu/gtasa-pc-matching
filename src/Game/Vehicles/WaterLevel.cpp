@@ -2503,13 +2503,13 @@ void CWaterLevel::RenderHighDetailWaterTriangle_OneLayer(Int32 X1, Int32 Y1, CRe
 }
 
 
-// (w12c, 2026-11-15) Matches with one invented part, the dead block ahead of CamPos (FAKEMATCH #2712). The original
-// keeps its four Start*Waves copies in slots of their own (integer moves) and reads those in the loop, while P1.m_Z and
-// P4.m_Z are read from the parameters: by cl 13's copy propagation (#2623) the four locals must escape and P1/P4 must
-// not. `volatile` on them is 97 bytes off and every natural form propagates them (nslot, frame2, copyprop). With the
-// escape, the last 59 bytes were one scheduling window in the P4 block: the bracket ours had round `1.0f /
-// XSizeInPolys` (not Android's) made a #615 node that ended the first 81-instruction region one node early.
-// Steam's VC10 copy (7237b0) is evidence AGAINST the escape: VC10 gives Steam's frame without it (steamdr).
+// (w12c, 2026-11-15) Matches with one invented part, the dead block ahead of CamPos (was FAKEMATCH #2712, accepted on
+// class K's footing). The original keeps its four Start*Waves copies in slots of their own (integer moves) and reads
+// those in the loop, while P1.m_Z and P4.m_Z are read from the parameters: by cl 13's copy propagation (#2623) the four
+// locals must escape and P1/P4 must not. `volatile` on them is 97 bytes off and every natural form propagates them
+// (nslot, frame2, copyprop). With the escape, the last 59 bytes were one scheduling window in the P4 block: the bracket
+// ours had round `1.0f / XSizeInPolys` (not Android's) made a #615 node that ended the first 81-instruction region one
+// node early. Steam's VC10 copy (7237b0) is evidence AGAINST the escape: VC10 gives Steam's frame without it (steamdr).
 void CWaterLevel::RenderHighDetailWaterRectangle_OneLayer(Int32 MinX, Int32 MaxX, Int32 Y1, Int32 Y2, CRenPar P1,
                                                           CRenPar P2, CRenPar P3, CRenPar P4, Int32 WaterLayer,
                                                           Int32 PolysNeeded, Int32 VerticesNeeded, Int32 XSizeInPolys,
@@ -2575,8 +2575,9 @@ void CWaterLevel::RenderHighDetailWaterRectangle_OneLayer(Int32 MinX, Int32 MaxX
         break;
     }
 
-    // FAKEMATCH (#2712): a stand-in for dead code that took the four Start*Waves locals' addresses, so that they escape
-    // and cl 13 keeps their copies (libGTASA's rows jump from 3495 to 3573 here, with no local declared in between).
+    // Was FAKEMATCH #2712, accepted on class K's footing (#3296, 2026-11-20); EscapeWaveLocals is a guess: a stand-in
+    // for dead code that took the four Start*Waves locals' addresses, so that they escape and cl 13 keeps their copies
+    // (libGTASA's rows jump from 3495 to 3573 here, with no local declared in between).
     if (0)
     {
         extern void EscapeWaveLocals(const float *, const float *, const float *, const float *);

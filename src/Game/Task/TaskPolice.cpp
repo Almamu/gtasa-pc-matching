@@ -973,7 +973,7 @@ CTask *CTaskComplexKillCriminal::CreateSubTask(const int iSubTaskType, CPed *pPe
 // The not-mad-driver arm keeps a dead store of the criminal's model index (`xor edx, edx; mov dx, [eax + 22h];
 // mov [esp + 58h], edx`, pPed's slot), as Steam's VC10 build does too (6bafe6); libGTASA has no rows for TaskPolice.cpp
 // 1531-1534 and 1539-1556, so the source had something there that clang compiled to nothing. Its stand-in is tagged
-// (#2787). CreateSubTask has to be defined first, to inline here.
+// (was #2787). CreateSubTask has to be defined first, to inline here.
 // 2026-11-18: the else arm setting bProbabilityOfChase and one test after the if/else (Android's single return) lay the
 // store block out after the partner loop with no goto; the stand-in went from a false flag's block to a uint16 local
 // tested to pick between equal values (symptom 2026-11-17-2337).
@@ -1015,8 +1015,11 @@ CTask *CTaskComplexKillCriminal::CreateFirstSubTask(CPed *pPed)
             bProbabilityOfChase = CGeneral::GetRandomNumberInRange(0, 3);
         else
         {
-            // FAKEMATCH (#2787): a uint16 local of the model index tested to pick between equal values keeps the
-            // original's dead store of it (zero-extended, into pPed's slot); what the original had here is unknown
+            // A stand-in for code the PC binary proves was there and neither binary's text recovers (was FAKEMATCH
+            // #2787), accepted on class K's footing (#3296, 2026-11-20); libGTASA's rows leave 1531-1534 and 1539-1556
+            // code-less (see above), and mi is a guess: a uint16 local of the model index tested to pick between equal
+            // values keeps the original's dead store of it (zero-extended, into pPed's slot); what the original had
+            // here is unknown
             uint16 mi = m_pCriminal->m_nModelIndex;
             bProbabilityOfChase = 1;
             if (mi == 0)

@@ -6739,8 +6739,9 @@ void CAutomobile::ProcessBuoyancy()
                 vecWheelSpeed = GetSpeed(vecWheelPos);
                 // the rest of the loop body (splash particles, using fTemp and radius) left no code
                 {
-                    // FAKEMATCH (#2552): a block of its own with an address-taken local is needed (see above); the
-                    // local's name and initialiser are guesses
+                    // A stand-in for code the PC binary proves was there and neither binary's text recovers (was
+                    // FAKEMATCH #2552), accepted on class K's footing (#3296, 2026-11-20): a block of its own with an
+                    // address-taken local is needed (see above); the local's name and initialiser are guesses
                     CVector vecSplash(0.0f, 0.0f, 0.0f);
                 }
             }

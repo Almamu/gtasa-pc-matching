@@ -420,15 +420,16 @@ void CFont::ProcessStringToDisplay(float x, float y, char *pCharacters)
     ProcessCurrentString(true, x, y, pCharacters);
 }
 
-// FAKEMATCH (#2647): the loop's second term, `&& *pNewStringChars`, rests on the original's asm, not on any source.
-// It's redundant, and it gives the original's second `cmp byte ptr [esi], 0; je` on the way into the loop, with its
-// own load. libGTASA's loop line (1561) has rows [9 41~]: the load at column 9 and the compare and branch at 41. r15c
-// puts that branch on an `&&` column only when the `&&`'s right-hand term is one LLVM folds away (an always-true flag,
-// a repeated test); with one test it's on the keyword. So the original's condition has a folded second term, but its
-// text isn't known: this text's `&&` is at column 34, so the original's first term is 7 characters longer, and a
-// folded term leaves no rows. cl 13 folds a constant flag (`bool isAscii = true;`, which the DWARF lists at 1553 as
-// const 1) before it makes any code, so on PC the term is a real second read. An `if` round the loop shares one load
-// with the loop's test instead.
+// A stand-in for text neither binary can recover (was FAKEMATCH #2647), accepted on class K's footing (#3296,
+// 2026-11-20): the loop's second term, `&& *pNewStringChars`, rests on the original's asm, not on any source. It's
+// redundant, and it gives the original's second `cmp byte ptr [esi], 0; je` on the way into the loop, with its own
+// load. libGTASA's loop line (1561) has rows [9 41~]: the load at column 9 and the compare and branch at 41. r15c puts
+// that branch on an `&&` column only when the `&&`'s right-hand term is one LLVM folds away (an always-true flag, a
+// repeated test); with one test it's on the keyword. So the original's condition has a folded second term, but its text
+// isn't known: this text's `&&` is at column 34, so the original's first term is 7 characters longer, and a folded term
+// leaves no rows. cl 13 folds a constant flag (`bool isAscii = true;`, which the DWARF lists at 1553 as const 1) before
+// it makes any code, so on PC the term is a real second read. An `if` round the loop shares one load with the loop's
+// test instead.
 // colour2's (#2632) store placement is the original's: the newline arm's LineCharStart/NumberSpaces/LastWordEndx/
 // FirstWord resets after the fCurrentX if/else; TempCoorx = x in else arms; FirstWord, PreviousColourTokenUsed and
 // LastWordEndx set ahead of the fCurrentX test; and fCurrentX zeroed at its declaration and again in the else arm.

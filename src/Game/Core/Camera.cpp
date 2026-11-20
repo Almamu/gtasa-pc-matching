@@ -9408,8 +9408,10 @@ bool CCam::Process_DW_CamManCam(bool bCheckValid)
 
                         vecTestLosTarget = vecTestLosStart - dst;
                         vecTestLosTarget.Normalise();
-                        // FAKEMATCH (#1223): the original adds a zero to z (which turns that add round) and tests a
-                        // double 0 against the tolerance; one zero offset explains both, but it is a guess
+                        // A stand-in for text neither binary can recover (was FAKEMATCH #1223), accepted on class K's
+                        // footing (#3296, 2026-11-20); heightOffset is a guess, libGTASA has no such local: the
+                        // original adds a zero to z (which turns that add round) and tests a double 0 against the
+                        // tolerance; one zero offset explains both, but it is a guess
                         float heightOffset = 0.0f;
                         vecTestLosTarget += dst;
                         vecTestLosTarget.z += heightOffset;
@@ -10091,7 +10093,7 @@ bool CCam::Process_DW_BirdyCam(bool bCheckValid)
                                         ppResultsLamp1[i]->GetColModel().GetBoundBoxMin().z * 0.5f;
                     vecTestLosStart1.z -= CGeneral::GetRandomNumberInRange(1.0f, heightScope);
 
-                    // FAKEMATCH (#1223): as in Process_DW_CamManCam
+                    // as in Process_DW_CamManCam (was FAKEMATCH #1223, accepted on class K's footing)
                     float heightOffset = 0.0f;
                     vecTestLosTarget = vecTestLosStart1 - dst;
                     vecTestLosTarget.Normalise();
