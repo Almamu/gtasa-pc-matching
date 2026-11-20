@@ -243,7 +243,8 @@ RwBool _rwD3D9Im3DRenderOpen(void)
    vertices with the UP calls if a lock or the draw fails.
 
    Where it differs from the SDK's text (not available; its object is byte-identical to the exe): four parts are VC6
-   register and layout forms, tagged FAKEMATCH (#3002), each read off the object:
+   register and layout forms, each read off the object. The maintainer accepted the plain three as the original's
+   (class O on #3296, 2026-11-20); the identical-arms counter stays tagged FAKEMATCH (#3002):
    - the large path's counter is an identical-arms `?:` on useTexCoords, which the next `if` tests again, so it costs
      no compare; VC6 doesn't forward the merged value as it does a plain copy (#2993), and the colouring is the
      object's (223 -> 73, fwd);
@@ -345,7 +346,7 @@ RwBool rxD3D9SubmitNode(RxPipelineNodeInstance *self, const RxPipelineNodeParam 
             if (numIndices <= numVertices && numIndices <= IM3DMAXINDEXEXPAND)
             {
                 /* A few indices: their vertices are copied out in order and drawn unindexed */
-                /* FAKEMATCH (#3002): one lockedVertices per path, for the object's frame slots */
+                /* One lockedVertices per path, for the object's frame slots (class O, #3296) */
                 void *lockedVertices;
 
                 if (RwD3D9DynamicVertexBufferLock(vertexSize, numIndices, (void **)&CurrentVertexBuffer3D,
@@ -397,7 +398,7 @@ RwBool rxD3D9SubmitNode(RxPipelineNodeInstance *self, const RxPipelineNodeParam 
             }
             else if (IndexBuffer3D != NULL && numIndices <= IM3DMAXINDICES)
             {
-                /* FAKEMATCH (#3002): one lockedVertices per path */
+                /* One lockedVertices per path (class O, #3296) */
                 void *lockedVertices;
 
                 if (RwD3D9DynamicVertexBufferLock(vertexSize, numVertices, (void **)&CurrentVertexBuffer3D,
@@ -474,7 +475,7 @@ RwBool rxD3D9SubmitNode(RxPipelineNodeInstance *self, const RxPipelineNodeParam 
                 }
             }
 
-            /* FAKEMATCH (#3002): the fallback inside the test, for the object's jumps (not its own epilogue) */
+            /* The fallback inside the test, for the object's jumps (not its own epilogue; class O, #3296) */
             if (FAILED(hr))
             {
                 /* Anything else is drawn from the pool's own vertices */
@@ -490,7 +491,7 @@ RwBool rxD3D9SubmitNode(RxPipelineNodeInstance *self, const RxPipelineNodeParam 
                                                         D3DFMT_INDEX16, vertices, sizeof(RwIm3DVertex));
             }
 
-            /* FAKEMATCH (#3002): the indexed path's own return, so that no kill marker cuts the zero's register at
+            /* The indexed path's own return (class O, #3296), so that no kill marker cuts the zero's register at
                the numVertices test (see above) */
             return TRUE;
         }

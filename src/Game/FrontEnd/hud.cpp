@@ -1471,7 +1471,8 @@ void CHud::DrawPlayerInfo()
             DrawWeaponIcon(CWorld::Players[1].pPed, RsGlobal.screenWidth - (HUD_X(32.0f) + 111.0f),
                            GetYPosBasedOnHealth(CWorld::PlayerInFocus, HUD_Y(138.0f), 12), alpha);
 
-        // FAKEMATCH (#1622): only the doubled parentheses give the original's order of the sum
+        // Accepted as the original's (PC-only brackets, class B, #3296, maintainer 2026-11-20; was FAKEMATCH #1622).
+        // Only the doubled parentheses give the original's order of the sum
         DrawWeaponAmmo(pPlayerPed,
                        RsGlobal.screenWidth - (((RsGlobal.screenWidth * 0.17343046f)) + HUD_X(32.0f)) + (HUD_X(47.0f) * 0.5f),
                        HUD_Y(20.0f) + HUD_Y(43.0f), alpha);
@@ -1711,7 +1712,8 @@ void CHud::DrawVitalStats()
     CFont::PrintString(HUD_X(160.0f) + 40.0f, nY, TheText.Get(gString));
 }
 
-// (f58, 2026-11-16) Matches with three invented forms, tagged below (#2776): the disc's brackets (region cuts), the
+// (f58, 2026-11-16) Matches with three invented forms, accepted below (#2776, #3296): the disc's brackets (region
+// cuts), the
 // roll angle split (wl13b: a float local with one use is folded into it past the vector constructor, so the matrix
 // reads are stored ahead of `??_H` and the fpatan comes after it) and the altimeter thumb's y written out twice
 // (wl13b: cl then shares the one CMaths::Min call and works out the inlined CRect's left first). libGTASA's DWARF
@@ -1747,7 +1749,8 @@ void CHud::DrawRadar()
         if (FindPlayerVehicle() && FindPlayerVehicle()->GetVehicleType() == VEHICLE_TYPE_PLANE &&
             FindPlayerVehicle()->GetModelIndex() != MODEL_VORTEX)
         {
-            // FAKEMATCH (#2776): the original's angle is one expression; split so its only use is after the
+            // Accepted as the original's (PC-only, class B and P1, #3296, maintainer 2026-11-20; was FAKEMATCH #2776).
+            // The original's angle is one expression; split so its only use is after the
             // constructor
             float angle = -CMaths::ATan2(-FindPlayerVehicle()->GetMatrix().GetRight().z,
                                          FindPlayerVehicle()->GetMatrix().GetUp().z);
@@ -1791,7 +1794,8 @@ void CHud::DrawRadar()
 
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
 
-            // FAKEMATCH (#2776): the thumb's y written out twice (cl shares the one Min call), no local
+            // Accepted as the original's (PC-only, class B and P1, #3296, maintainer 2026-11-20; was FAKEMATCH #2776).
+            // The thumb's y written out twice (cl shares the one Min call), no local
             CSprite2d::DrawRect(
                 CRect(HUD_X(40.0f) - HUD_X(25.0f),
                       RsGlobal.screenHeight - HUD_Y(104.0f) + HUD_Y(76.0f) - CMaths::Min(HUD_Y(76.0f), fBar),
@@ -1801,7 +1805,8 @@ void CHud::DrawRadar()
         }
 
         // the disc round the radar, a quarter at a time
-        // FAKEMATCH (#2776): the brackets round the half sizes and the first and third quarters' lefts are invented.
+        // Accepted as the original's (PC-only, class B and P1, #3296, maintainer 2026-11-20; was FAKEMATCH #2776).
+        // The brackets round the half sizes and the first and third quarters' lefts are invented.
         // They are #615 nodes that cut the block's scheduler regions where the original's are: three more nodes ahead
         // of the second quarter's `fmul 0.5` and exactly five more in the next region (four, six or seven fail) put
         // the second and fourth quarters' CRGBA pushes where the original has them

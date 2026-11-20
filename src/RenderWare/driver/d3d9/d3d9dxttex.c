@@ -637,7 +637,9 @@ void _rwD3D9DecompressDXT5(RwInt32 width, RwInt32 height, RwUInt32 *destPixels, 
    A2B10G10R10 and A16B16G16R16 and picks the converted raster's format itself. What it shares with the SDK's is the
    same code, hunk by hunk (#2897).
 
-   Matches (r81b, 2026-11-17) with seven invented parts, each tagged FAKEMATCH (#3039). From #3023 (rlab): the DXT1
+   Matches (r81b, 2026-11-17) with seven invented parts. The maintainer accepted the plain ones (the Unlock in both
+   loops, ext, the w copy, src before dst) as class O on #3296 (2026-11-20); the copied tests reached through labels,
+   the goto to the join and w's dead initialiser stay tagged FAKEMATCH (#3039). From #3023 (rlab): the DXT1
    scan's `raster->height < 4` test copied into the arm before it, with its bodies reached through labels (#3012's
    label form); RwRasterUnlock written at the end of both block loops, which VC6 cross-jumps back into one; an `ext`
    pointer for the skip path; and the 24-bit loop's src declared before dst. Added here: the RGB cube map's R8G8B8
@@ -1243,7 +1245,7 @@ RwD3D9RasterStreamReadDDS(RwStream *stream)
                     /* Levels the raster doesn't have are skipped */
                     RwUInt32 levelHeight, levelWidth;
                     RwUInt32 w = 0; /* FAKEMATCH (#3039): a dead store, so w is referenced first */
-                    _rwD3D9RasterExt *ext = RASTEREXTFROMRASTER(raster); /* FAKEMATCH (#3039): a pointer of its own */
+                    _rwD3D9RasterExt *ext = RASTEREXTFROMRASTER(raster); /* a pointer of its own (class O, #3296) */
 
                     levelWidth = raster->width >> (RwUInt8)i;
                     levelHeight = raster->height >> (RwUInt8)i;
@@ -1266,7 +1268,7 @@ RwD3D9RasterStreamReadDDS(RwStream *stream)
                     }
 
                 heightDone:
-                    w = levelWidth; /* FAKEMATCH (#3039): a copy for the block sizes */
+                    w = levelWidth; /* a copy for the block sizes (class O, #3296) */
 
                     if (!ext->compressed)
                     {
@@ -1413,7 +1415,7 @@ RwD3D9RasterStreamReadDDS(RwStream *stream)
                             block++;
                         }
                         while (--numBlocks);
-                        RwRasterUnlock(raster); /* FAKEMATCH (#3039): in both loops, cross-jumped into one */
+                        RwRasterUnlock(raster); /* in both loops, cross-jumped into one (class O, #3296) */
                     }
                     else
                     {
@@ -1691,7 +1693,7 @@ RwD3D9RasterStreamReadDDS(RwStream *stream)
 
             for (y = 0; y < ddsh.dwHeight; y++)
             {
-                const RwUInt8 *src = pixels + stride * y; /* FAKEMATCH (#3039): src before dst */
+                const RwUInt8 *src = pixels + stride * y; /* src before dst (class O, #3296) */
                 RwUInt8 *dst = image->cpPixels + image->stride * y;
 
                 for (x = 0; x < ddsh.dwWidth; x++)
