@@ -42,15 +42,6 @@
 #include "General.h"
 #include "ModelIds.h"
 
-// Android's, from Vector.h.
-// FAKEMATCH (#3051): libGTASA has this body in Vector.h (line 117). There it's 7 more symbols ahead of AudioEngine in
-// AEPoliceScannerAudioEntity.cpp's unit, whose FinishedPlayingScannerDialogue (4e6c30) keeps its two loads' registers
-// only with -3 to +5 or +34 to +45 there (2026-11-19, inl), and FromCross's in-class body already takes 2 of them
-inline CVector operator*(const CVector &v1, const CVector &v2)
-{
-    return CVector(v1.x * v2.x, v1.y * v2.y, v1.z * v2.z);
-}
-
 float HIGHSPEED_ELASTICITY_MULT_COPCAR = 2.0f;
 
 float PHYSICAL_SHIFT_SPEED_DAMP = 0.707f;

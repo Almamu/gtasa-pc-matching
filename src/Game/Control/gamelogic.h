@@ -64,6 +64,8 @@ public:
     static void StopPlayerMovingFromDirection(Int32 Player, CVector VecToOther);
     static bool IsPlayerAllowedToGoInThisDirection(CPlayerPed *pPlayerPed, CVector Dir, float fExtraDist);
     static Bool8 IsPlayerUse2PlayerControls(CPlayerPed *pPlayerPed);
+    // libGTASA's DWARF declares this (gamelogic.h:104); no libGTASA unit defines it: a payment (#3499)
+    static float FindNearestLegalDirection(CPlayerPed *, float);
     static bool IsCoopGameGoingOn();
     static bool IsScriptCoopGameGoingOn();
     static void Remove2ndPlayerIfPresent();

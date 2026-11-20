@@ -111,6 +111,8 @@ public:
     static void SlowCarDownForPedsSectorList(CPtrList &list, CVehicle *pVehicle, float MinX, float MinY, float MaxX,
                                              float MaxY, float *pMaxSpeed, float OriginalMaxSpeed);
     static int32 ChooseBoatModel();
+    // libGTASA's DWARF declares this (carctrl.h:364); no libGTASA unit defines it: a payment (#3499)
+    static int32 ChooseBoatGroup();
     static int32 ChoosePoliceCarModel(Bool bNoBikes);
     static int32 ChooseGangCarModel(int32 gang);
     static void RegisterVehicleOfInterest(CVehicle *pVeh);
@@ -197,6 +199,9 @@ public:
     static void SteerAICarTowardsPointInEscort(CVehicle *pCar, CVehicle *pTargetCar, float OffsetX, float OffsetY,
                                                float *pSteerAngle, float *pGasPedal, float *pBrakePedal,
                                                bool *pHandBrake);
+    // libGTASA's DWARF declares this (carctrl.h:280); no libGTASA unit defines it: a payment (#3499)
+    static void SteerAICarTowardsPointInEscort_HoldOffPlayer(CVehicle *, CVehicle *, float, bool, float *, float *,
+                                                             float *, bool *);
     static void SteerAICarParkParallel(CVehicle *pCar, float *pSteerAngle, float *pGasPedal, float *pBrakePedal,
                                        bool *pHandBrake);
     static void SteerAICarParkPerpendicular(CVehicle *pCar, float *pSteerAngle, float *pGasPedal, float *pBrakePedal,

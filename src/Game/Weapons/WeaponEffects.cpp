@@ -88,7 +88,8 @@ void CWeaponEffects::ClearCrossHairImmediately(int32 Index)
     gCrossHair[Index].m_bRender = false;
 }
 
-void CWeaponEffects::ClearCrossHairsImmediately()
+// libGTASA DWARF: WeaponEffects.cpp:226 (was ClearCrossHairsImmediately, the label's name)
+void CWeaponEffects::ClearAllCrosshairs()
 {
     for (int32 C = 0; C < 2; C++)
         ClearCrossHairImmediately(C);

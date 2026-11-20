@@ -3,15 +3,6 @@
 #include "Game.h"
 #include <rwcore.h>
 
-// FAKEMATCH (#2103): this file emits PC's copy (54e8d0; GetNext's, 54e8c0, comes from Android's body in Placeable.h).
-// Android declares GetLastInList1 in Placeable.h without a body; the body is here, behind that declaration, because an
-// in-class body costs more header symbols than a declaration, and every file that reads Placeable.h ahead of a
-// count-fragile function (PedGroup.cpp, Camera.cpp, Init_overlay.cpp) would move (copies13)
-inline CMatrixLink *CMatrixLinkList::GetLastInList1()
-{
-    return &m_lastLink1;
-}
-
 CMatrix gDummyMatrix(1.0f);
 
 void CMatrixLink::Insert(CMatrixLink *pLink)

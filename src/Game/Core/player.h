@@ -202,9 +202,14 @@ public:
     void CancelPlayerEnteringCars(CVehicle *pSpecificCar);
     void MakePlayerSafe(bool bSafeState, float ExtinguishRange);
     void BlowUpRCBuggy(bool bCauseExplosion);
+    // libGTASA's DWARF declares this (player.h:355); no libGTASA unit defines it: a payment (#3499)
+    void AwardMoneyForExplosion(CVehicle *);
     void SetPlayerSkin(const char *pSkinName);
     void LoadPlayerSkin();
     void DeletePlayerSkin();
+    // libGTASA's DWARF declares these (player.h:360-361); no libGTASA unit defines them: a payment (#3499)
+    void ResetHavocCaused();
+    Int32 ReturnHavocCaused();
     void AddHealth(Int32 Amount);
     void SetLastTargetVehicle(CVehicle *pTargetVehicle);
     CVehicle *GetLastTargetVehicle() const { return pLastTargetVehicle; }
