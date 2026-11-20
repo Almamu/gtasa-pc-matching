@@ -128,11 +128,14 @@ public:
                                           Int32 AvoidThisOccupation, Int32 compatibleWithThisPedStat, bool bOnlyOnFoots,
                                           bool bTestForUsedOccupations, bool bAtAttractor, char *pAttractorScriptName);
     static Int32 GetPedGroupPed(Int32 PedGroup, Int32 PedWithinGroup, Int32 WorldZone);
-    static Int32 GetCarGroupCar(Int32 CarGroup, Int32 CarWithinGroup) { return m_CarGroups[CarGroup][CarWithinGroup]; }
+    // ahead of GetCarGroupCar: the first body that reads m_PedGroups has to come before the first that reads m_CarGroups
+    // for Population.cpp's .bss to be the original's (the inlines here touch them before its definitions do,
+    // docs/decompiling.md, "The order of a file's .bss")
     static void SetPedGroupPed(Int32 TotalPedGroup, Int32 PedWithinGroup, Int32 MI)
     {
         m_PedGroups[TotalPedGroup][PedWithinGroup] = MI;
     }
+    static Int32 GetCarGroupCar(Int32 CarGroup, Int32 CarWithinGroup) { return m_CarGroups[CarGroup][CarWithinGroup]; }
     static void SetPedGroupPedIsEmpty(Int32 TotalPedGroup, Int32 PedWithinGroup)
     {
         m_PedGroups[TotalPedGroup][PedWithinGroup] = 2000;

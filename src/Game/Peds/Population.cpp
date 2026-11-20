@@ -66,6 +66,44 @@
 
 #define strcasecmp _stricmp
 
+// The file's .bss (c0e998-c0fd00): the plain globals defined last to first, from m_LoadedBoats to m_PedGroups, then
+// the flags and counts with an initialiser in the order they're defined (m_bDontCreateRandomGangMembers to
+// CurrentWorldZone, c0fcb2-c0fcc0), the way cl lays out globals with an initialiser after the others
+// (docs/symptoms/2026-11-20-1342-*), then the header constants and the three CVectors. These are Android's, with the
+// groups' arrays first. Android has no initialisers on them; the `= 0`s stand for what the PC binary shows and neither
+// binary can spell out. Android's bZoneChangeHasHappened has no place in it.
+UInt16 CPopulation::m_PedGroups[57][21];
+UInt16 CPopulation::m_CarGroups[34][23];
+Int16 CPopulation::m_nNumPedsInGroup[57];
+Int16 CPopulation::m_nNumCarsInGroup[34];
+Int32 CPopulation::ms_nNumCivMale;
+Int32 CPopulation::ms_nNumCivFemale;
+Int32 CPopulation::ms_nNumCop;
+Int32 CPopulation::ms_nNumEmergency;
+Int32 CPopulation::ms_nNumGang[10];
+Int32 CPopulation::ms_nNumDealers;
+Int32 CPopulation::ms_nTotalCarPassengerPeds;
+Int32 CPopulation::ms_nTotalCivPeds;
+Int32 CPopulation::ms_nTotalGangPeds;
+Int32 CPopulation::ms_nTotalPeds;
+Int32 CPopulation::ms_nTotalMissionPeds;
+UInt8 CPopulation::m_CountDownToPedsAtStart;
+bool CPopulation::m_bIsHospital;
+CLoadedCarGroup CPopulation::m_LoadedGangCars[11];
+CLoadedCarGroup CPopulation::m_AppropriateLoadedCars;
+CLoadedCarGroup CPopulation::m_InAppropriateLoadedCars;
+CLoadedCarGroup CPopulation::m_LoadedBoats;
+bool CPopulation::m_bDontCreateRandomGangMembers = false;
+bool CPopulation::m_bOnlyCreateRandomGangMembers = false;
+bool CPopulation::m_bDontCreateRandomCops = false;
+bool CPopulation::m_bMoreCarsAndFewerPeds = false;
+bool CPopulation::bInPoliceStation = false;
+Int32 CPopulation::NumMiamiViceCops = 0;
+Int32 CPopulation::CurrentWorldZone = 0;
+CVector CPopulation::RegenerationPoint_a;
+CVector CPopulation::RegenerationPoint_b;
+CVector CPopulation::RegenerationFront;
+
 // the file's .data (8d2530), Android's
 float CPopulation::PedDensityMultiplier = 1.0f;
 Int32 CPopulation::m_AllRandomPedsThisType = -1;

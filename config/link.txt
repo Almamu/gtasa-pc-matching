@@ -24482,8 +24482,6 @@ bss/00c0b1b8_unk_c0b1b8.asm
 bss/00c0bc08_unk_c0bc08.asm
 bss/00c0bc30_unk_c0bc30.asm
 bss/00c0e998_ZN11CPopulation13m_LoadedBoatsE.asm
-bss/00c0fcc0_unk_c0fcc0.asm
-bss/00c0fcd8.asm
 bss/00c0fd00_unk_c0fd00.asm
 bss/00c10288_unk_c10288.asm
 bss/00c10820_g_boneNodeMan.asm
