@@ -43,7 +43,8 @@ Measured with realpch's scratch tools, on 6ee9c8519 plus #3556:
   - Removing 88-208, 208-328, 148-208, 208-268, 178-238 or less doesn't.
 
   Our Streaming.h already has every one of Android's CStreaming members. So nothing backed can be removed, and
-  nothing can be added that helps. Removing #2674's KeepIt probes, in any of the 31 subsets, doesn't help either.
+  nothing can be added that helps. Removing #2674's KeepIt probes, in any of the 31 subsets, doesn't help either, and neither does adding one more
+  around any one of the 51 other `pVehicle->AutoPilot.pTargetEntity` loads in the function.
   UpdateCarAI's two GetPosition() pointers are ranked by their C2 temporaries' numbers mod 4 (#2674's notes), and
   under the real header those numbers follow what's precompiled, not the unit's count.
 - **The other seven are windows.** These are the shifts ahead of the unit that keep every function of each unit, out
