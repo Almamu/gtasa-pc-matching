@@ -24465,7 +24465,6 @@ bss/00c02db8_ZN14CGrassRenderer13m_windBendingE.asm
 bss/00c03980_ZN9CPlantMgr10m_scanCodeE.asm
 bss/00c09168_unk_c09168.asm
 bss/00c09174_g_texture_gras07Si.asm
-bss/00c09178_unk_c09178.asm
 bss/00c0917c_unk_c0917c.asm
 bss/00c091e0_ZN6CGangs18GangAttackWithCopsE.asm
 bss/00c09290_unk_c09290.asm
