@@ -516,9 +516,8 @@ RwRaster *CShadowCamera::RasterBlur(RwRaster *pSourceRaster, int numPass)
 
 RwRaster *CShadowCamera::RasterGradient(RwRaster *pSourceRaster)
 {
-    RwRaster *shadowRaster;
-    shadowRaster = GetRwRenderRaster();
-    RwRaster *gradientRaster = pSourceRaster;
+    RwRaster *shadowRaster = pSourceRaster;
+    RwRaster *gradientRaster = GetRwRenderRaster();
 
     float size = (float)RwRasterGetWidth(pSourceRaster);
     float recipCamZ = 1.0f / RwCameraGetNearClipPlane(m_pShadowCamera);
@@ -531,7 +530,7 @@ RwRaster *CShadowCamera::RasterGradient(RwRaster *pSourceRaster)
         RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDSRCCOLOR);
         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)FALSE);
         RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERLINEAR);
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void *)shadowRaster);
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void *)gradientRaster);
 
         Im2DRenderQuad(0.0f, 0.0f, size, size, RwIm2DGetNearScreenZ(), recipCamZ, 0.0f);
 
@@ -542,9 +541,9 @@ RwRaster *CShadowCamera::RasterGradient(RwRaster *pSourceRaster)
         RwCameraEndUpdate(m_pShadowCamera);
     }
 
-    RwCameraSetRaster(m_pShadowCamera, shadowRaster);
+    RwCameraSetRaster(m_pShadowCamera, gradientRaster);
 
-    return gradientRaster;
+    return shadowRaster;
 }
 
 // From the binary: Android's has another shape, four quads drawn with no camera update, which faults here as nothing's being rendered to.

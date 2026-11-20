@@ -289,6 +289,9 @@ public:
     bool GetIsFinished() const { return m_bIsFinished; }
     bool GetIsAborting() { return m_bIsAborting; }
     void ForceStopMove();
+    // libGTASA's DWARF declares this (TaskSecondary.h:586, between ForceStopMove's 585 and StopAimGun's 587); no
+    // libGTASA unit defines it: a payment (#3499)
+    float GetMoveFwdDirection();
     // StopAimGun and StopFireGun: bodies from their inlined copies (CTaskSimpleUseGun::StartAnim)
     bool StopAimGun()
     {
@@ -309,9 +312,6 @@ protected:
     static void DeleteDuckAnimCB(CAnimBlendAssociation *pAnim, void *pData);
 private:
     void SetMoveAnim(CPed *pPed);
-public:
-    // libGTASA's DWARF declares this (TaskSecondary.h:586); no libGTASA unit defines it: a payment (#3499)
-    float GetMoveFwdDirection();
 };
 
 class CTaskSimpleDuckWhileShotsWhizzing : public CTaskSimpleDuck

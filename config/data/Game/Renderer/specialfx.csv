@@ -21,6 +21,7 @@ address,source,symbol,size,fill
 8a585c,src/Game/Renderer/specialfx.cpp,_$S2,28,00
 8d5e44,src/Game/Renderer/specialfx.cpp,?nLastMarkerAlpha@?1??Render@C3dMarker@@QAEXXZ@4EA,4,00
 8d5e48,src/Game/Renderer/specialfx.cpp,?Size@?BH@??Render@CBrightLights@@SAXXZ@4MA,8,00
+c7c5a8,src/Game/Renderer/specialfx.cpp,_MirrorVertex,15936,00
 c803e8,src/Game/Renderer/specialfx.cpp,?MatLTM@?1??AddWeaponStreak@CSpecialFX@@SAXH@Z@4VCMatrix@@A,72,00
 c80430,src/Game/Renderer/specialfx.cpp,?$S34@?1??AddWeaponStreak@CSpecialFX@@SAXH@Z@4IA,4,00
 c80434,src/Game/Renderer/specialfx.cpp,?DirectL@?1??Render@C3dMarkers@@SAXXZ@4URwRGBAReal@@A,16,00

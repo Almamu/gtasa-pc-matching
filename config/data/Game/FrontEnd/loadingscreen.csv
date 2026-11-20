@@ -9,3 +9,4 @@ address,source,symbol,size,fill
 866cfc,src/Game/FrontEnd/loadingscreen.cpp,??_C@_0M@NJPGBGDD@MODELS?2TXD?2?$AA@,12,00
 8a4c60,src/Game/FrontEnd/loadingscreen.cpp,_$S2,28,00
 8d093c,src/Game/FrontEnd/loadingscreen.cpp,?m_currDisplayedSplash@CLoadingScreen@@0HA,12,00
+bab268,src/Game/FrontEnd/loadingscreen.cpp,?m_PopUpMessage@CLoadingScreen@@0PADA,272,00

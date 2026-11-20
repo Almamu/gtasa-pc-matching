@@ -385,7 +385,6 @@ name,label
 ?StreamedScripts@CTheScripts@@2VCStreamedScripts@@A,_ZN11CTheScripts15StreamedScriptsE
 ?TheCamera@@3VCCamera@@A,TheCamera
 ?ThePaths@@3VCPathFind@@A,ThePaths
-?animationStyleCount@@3HA,_animationStyleCount
 ?desiredNumVehiclesLoaded@CStreaming@@2HA,_ZN10CStreaming24desiredNumVehiclesLoadedE
 ?gString@@3PADA,gString
 ?g_fxMan@@3VFxManager_c@@A,g_fxMan

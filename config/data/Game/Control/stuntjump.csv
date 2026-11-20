@@ -6,3 +6,4 @@ address,source,symbol,size,fill
 85a580,src/Game/Control/stuntjump.cpp,??_C@_0M@OEAMAJAP@Stunt?5Jumps?$AA@,12,00
 88ffa0,src/Game/Control/stuntjump.cpp,?Init@CStuntJumpManager@@SAXXZ,36,00
 8a4474,src/Game/Control/stuntjump.cpp,_$S2,24,00
+a9a888,src/Game/Control/stuntjump.cpp,?mp_poolStuntJumps@CStuntJumpManager@@2PAV?$CPool@VCStuntJump@@V1@@@A,52,00

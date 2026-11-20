@@ -153,8 +153,8 @@ bool CTaskSimpleSetKindaStayInSamePlace::ProcessPed(CPed *pPed)
     return true;
 }
 
-CTaskSimpleDuckToggle::CTaskSimpleDuckToggle(int nToggleType)
-    : m_nToggleType(nToggleType)
+CTaskSimpleDuckToggle::CTaskSimpleDuckToggle(int nSwitchOn)
+    : m_nToggleType(nSwitchOn)
 {
 }
 
@@ -245,7 +245,7 @@ CTaskSimpleDie::CTaskSimpleDie(const AssocGroupId animGroup, const AnimationId a
 {
 }
 
-CTaskSimpleDie::CTaskSimpleDie(const char *pAnimName, const char *pAnimBlockName, const int32 flags,
+CTaskSimpleDie::CTaskSimpleDie(const char *pAnimName, const char *pAnimGroupName, const int32 flags,
                                const float fBlendDelta, const float fAnimSpeed)
     : m_animGroup(ANIM_STD_PED),
       m_animID(ANIM_STD_KO_FRONT),
@@ -257,7 +257,7 @@ CTaskSimpleDie::CTaskSimpleDie(const char *pAnimName, const char *pAnimBlockName
       m_bSentDeathEvent(false),
       m_pAnim(NULL)
 {
-    CAnimBlock *pAnimBlock = CAnimManager::GetAnimationBlock(pAnimBlockName);
+    CAnimBlock *pAnimBlock = CAnimManager::GetAnimationBlock(pAnimGroupName);
     m_pAnimHierarchy = CAnimManager::GetAnimation(pAnimName, pAnimBlock);
 }
 
@@ -350,8 +350,8 @@ void CTaskSimpleDie::FinishAnimDieCB(CAnimBlendAssociation *pAnim, void *pData)
     p->m_pAnim = NULL;
 }
 
-CTaskSimpleDieInCar::CTaskSimpleDieInCar(const AssocGroupId animGroup, const AnimationId animID)
-    : CTaskSimpleDie(animGroup, animID, 4.0f, 0.0f)
+CTaskSimpleDieInCar::CTaskSimpleDieInCar(const AssocGroupId group, const AnimationId anim)
+    : CTaskSimpleDie(group, anim, 4.0f, 0.0f)
 {
 }
 
@@ -2145,7 +2145,7 @@ CTask *CTaskComplexSequence::CreateFirstSubTask(CPed *pPed, int &iProgress, int 
     }
 }
 
-CTaskComplexUseClosestFreeScriptedAttractor::CTaskComplexUseClosestFreeScriptedAttractor(const bool b)
+CTaskComplexUseClosestFreeScriptedAttractor::CTaskComplexUseClosestFreeScriptedAttractor(const bool bUseCoverNodesOnly)
     : m_iMoveState(PEDMOVE_WALK)
 {
 }

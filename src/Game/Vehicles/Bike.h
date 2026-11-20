@@ -88,7 +88,7 @@ public:
     virtual void ProcessControlInputs(uint8 CtrlNum);  // vtable 24
     virtual void GetComponentWorldPosition(int32 component, CVector &posn);  // vtable 25
     virtual bool IsComponentPresent(int32 component) const;  // vtable 26
-    virtual void ProcessOpenDoor(CPed *pPed, uint32 nDoor, uint32 nAnimGroupId, uint32 nAnimId, float fCurrTime) {
+    virtual void ProcessOpenDoor(CPed *pPed, uint32 nDoor, uint32 nimGroupId, uint32 nAnimId, float fCurrTime) {
     }  // vtable 28
     virtual bool IsDoorReady(eDoors DoorID) const { return true; }  // vtable 32
     virtual bool IsDoorReady(uint32 iDoorID) const { return true; }  // vtable 31

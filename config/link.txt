@@ -24260,8 +24260,7 @@ data/008e2b68_unk_8e2b68.asm
 data/008e3ebc_imp_DirectDrawCreateEx.asm
 data/008e3ee0_unk_8e3ee0.asm
 bss/008e4000_streamingThreadId.asm
-bss/00946750_unk_946750.asm
-bss/009601f0_unk_9601f0.asm
+bss/008e48a0_unk_8e48a0.asm
 bss/00965524_CabDriverModelRandomizedIndex.asm
 bss/0096553c_unk_96553c.asm
 bss/00965554_unk_965554.asm
@@ -24337,7 +24336,7 @@ bss/00b4e770_RwD3D9QuadVerts.asm
 bss/00b4ea00_VideoMemoryRastersFreeList.asm
 bss/00b4ea0c_unk_b4ea0c.asm
 bss/00b4ea28_animationStyleCount.asm
-bss/00b5d4a0_ZN12CAnimManager14ms_aAnimBlocksE.asm
+bss/00b5eb58_unk_b5eb58.asm
 bss/00b5f878_ClumpOffset.asm
 bss/00b5f880_unk_b5f880.asm
 bss/00b5f898_g_numSoundChannelsUsed.asm
@@ -24376,6 +24375,7 @@ bss/00b717ec_unk_b717ec.asm
 bss/00b71804_gBuildings.asm
 bss/00b71824_unk_b71824.asm
 bss/00b71a60_ZN8CFileMgr10ms_dirNameE.asm
+bss/00b71b60_unk_b71b60.asm
 bss/00b71f68_unk_b71f68.asm
 bss/00b728e4_unk_b728e4.asm
 bss/00b72960_unk_b72960.asm
@@ -24458,6 +24458,8 @@ bss/00c02c14_ZN25CCustomBuildingDNPipeline15m_bCameraChangeE.asm
 bss/00c02c28_unk_c02c28.asm
 bss/00c02c68_ZN23CCustomBuildingPipeline11ObjPipelineE.asm
 bss/00c02c70_unk_c02c70.asm
+bss/00c02d18_ZN24CCustomCarEnvMapPipeline21fakeEnvMapPipeMatDataE.asm
+bss/00c02d38_matrix2.asm
 bss/00c09168_unk_c09168.asm
 bss/00c09174_g_texture_gras07Si.asm
 bss/00c09178_unk_c09178.asm
@@ -24540,6 +24542,7 @@ bss/00c3ef98_ZN5CDraw15ms_fLODDistanceE.asm
 bss/00c3efb8_unk_c3efb8.asm
 bss/00c3f03c_ZN11CPlayerSkin9m_txdSlotE.asm
 bss/00c3f050_unk_c3f050.asm
+bss/00c3f860_unk_c3f860.asm
 bss/00c400e0_unk_c400e0.asm
 bss/00c4031c_unk_c4031c.asm
 bss/00c40338_unk_c40338.asm
@@ -24564,7 +24567,6 @@ bss/00c73c64.asm
 bss/00c73ca0_unk_c73ca0.asm
 bss/00c799b0_unk_c799b0.asm
 bss/00c7c5a8_unk_c7c5a8.asm
-bss/00c7c5b0_unk_c7c5b0.asm
 bss/00c803e8_unk_c803e8.asm
 bss/00c80458_ZN9CSprite2d15nextBufferIndexE.asm
 bss/00c80550_unk_c80550.asm

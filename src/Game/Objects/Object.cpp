@@ -78,10 +78,10 @@ CObject::CObject()
     ObjectCreatedBy = UNUSED_OBJECT;
 }
 
-CObject::CObject(int32 nModelIndex, bool bCreateRW)
+CObject::CObject(int32 nModelIndex, bool CreateRWObject)
 {
     m_pRelatedDummy = NULL;
-    if (bCreateRW)
+    if (CreateRWObject)
         SetModelIndex(nModelIndex);
     else
         SetModelIndexNoCreate(nModelIndex);

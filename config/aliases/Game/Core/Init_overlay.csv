@@ -229,7 +229,6 @@ name,label
 ?aDatFile@CGame@@2PADA,_ZN5CGame8aDatFileE
 ?aStdAnimDescs@@3PAUAnimDescriptor@CAnimManager@@A,unk_8a7788
 ?aWeaponInfo@@3PAVCWeaponInfo@@A,aWeaponInfo
-?animationStyleCount@@3HA,_animationStyleCount
 ?bCreditsGoing@CCredits@@2_NA,_ZN8CCredits13bCreditsGoingE
 ?currArea@CGame@@2HA,_ZN5CGame8currAreaE
 ?currLevel@CGame@@2W4eLevelName@@A,_ZN5CGame9currLevelE
@@ -246,7 +245,6 @@ name,label
 ?g_realTimeShadowMan@@3VCRealTimeShadowManager@@A,g_realTimeShadowMan
 ?g_surfaceInfos@@3VSurfaceInfos_c@@A,g_surfaceInfos
 ?g_waterCreatureMan@@3VWaterCreatureManager_c@@A,g_waterCreatureMan
-?ifpFilesAllocated@@3HA,_ifpFilesAllocated
 ?m_CarGroups@CPopulation@@2PAY0BH@GA,unk_c0ed38
 ?m_FogReduction@CTimeCycle@@2HA,unk_b79e48
 ?m_PedGroups@CPopulation@@2PAY0BF@GA,unk_c0f358
@@ -412,7 +410,6 @@ name,label
 ?ms_fLODDistance@CDraw@@1MA,_ZN5CDraw15ms_fLODDistanceE
 ?ms_memoryAvailable@CStreaming@@2IA,_ZN10CStreaming18ms_memoryAvailableE
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
-?ms_numAnimAssocDefinitions@CAnimManager@@1HA,_animationStyleCount
 ?ms_numAnimations@CAnimManager@@1HA,_ZN12CAnimManager16ms_numAnimationsE
 ?pAmbient@@3PAURpLight@@A,pAmbient
 ?pDirect@@3PAURpLight@@A,pDirect

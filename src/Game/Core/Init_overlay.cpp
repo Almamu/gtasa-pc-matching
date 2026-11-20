@@ -156,10 +156,6 @@ RpWorld *LightsCreate(RpWorld *world);
 void InitModelIndices();
 int RsRwInitialize(void *param);
 void D3DPoolsSetEnabled(int);
-// CAnimManager's ms_numAnimBlocks and ms_numAnimAssocDefinitions: these are their labels, and try-func.py checks a reference to
-// another file by name
-extern int32 ifpFilesAllocated;
-extern int32 animationStyleCount;
 // defined in WeaponInfo.cpp
 extern CWeaponInfo aWeaponInfo[80];
 // defined in Camera.cpp
@@ -1955,8 +1951,8 @@ void CCamera::Init()
 void CAnimManager::Initialise()
 {
     ms_numAnimations = 0;
-    ifpFilesAllocated = 0;
-    animationStyleCount = 118;
+    ms_numAnimBlocks = 0;
+    ms_numAnimAssocDefinitions = 118;
     ms_animCache.Init(50);
     ReadAnimAssociationDefinitions();
     RegisterAnimBlock("ped");

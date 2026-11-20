@@ -187,6 +187,25 @@ class Headers:
                     self.inline_reads[name].add(path)
 
 
+def precompiled_headers(header_texts):
+    """The headers src/Game/precompiled.h reaches (its own lines are found from src/, the others' from their folder):
+    their inlines' reads don't touch a unit's statics (docs/decompiling.md#a-real-precompiled-header)."""
+    reached = set()
+
+    def walk(rel, base):
+        path = os.path.normpath(os.path.join(base, rel)).replace(os.sep, "/")
+        if path in reached or path not in header_texts:
+            return
+        reached.add(path)
+        for m in re.finditer(r'^\s*#\s*include\s+"([^"]+)"', header_texts[path], re.M):
+            walk(m.group(1), os.path.dirname(path))
+
+    pch = "src/Game/precompiled.h"
+    for m in re.finditer(r'^\s*#\s*include\s+"([^"]+)"', header_texts.get(pch, ""), re.M):
+        walk(m.group(1), "src")
+    return reached
+
+
 def unit_of_object(obj, stems):
     base = os.path.basename(obj).split(".")[0]
     return stems.get(base)
@@ -351,6 +370,7 @@ def main():
     cu_position = {name: i for i, name in enumerate(cu_order)}
     by_name, header_texts = source_index()
     headers = Headers(header_texts)
+    precompiled = precompiled_headers(header_texts)
 
     def ours(cu_path):
         base = os.path.basename(cu_path).lower()
@@ -374,7 +394,8 @@ def main():
     @functools.lru_cache(None)
     def inline_touched(key):
         """The names of a compiled .bss section that a header's inline code reads: under the precompiled header
-        they come last of the plain globals whatever the definitions' order (#3382)."""
+        they come last of the plain globals whatever the definitions' order (#3382). A header the precompiled header
+        reaches touches nothing in the unit, so its reads don't count."""
         entry = sections[key][0]
         obj = entry["obj"]
         found_names = []
@@ -385,10 +406,11 @@ def main():
             cls, ident = (m.group(2), m.group(1)) if m else (None, symbol["name"].lstrip("_"))
             if cls:
                 home = headers.classes.get(cls)
-                if home and home in headers.inline_reads.get(ident, ()):
+                if home and home not in precompiled and home in headers.inline_reads.get(ident, ()):
                     found_names.append(f"{cls}::{ident} ({os.path.basename(home)})")
             elif ident in headers.externs:
-                hit = sorted(h for h in headers.inline_reads.get(ident, ()) if h in headers.externs[ident])
+                hit = sorted(h for h in headers.inline_reads.get(ident, ())
+                             if h in headers.externs[ident] and h not in precompiled)
                 if hit:
                     found_names.append(f"{ident} ({os.path.basename(hit[0])})")
         return found_names

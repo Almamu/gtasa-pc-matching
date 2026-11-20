@@ -1111,14 +1111,14 @@ CTaskComplexWalkRoundBuildingAttempt::CTaskComplexWalkRoundBuildingAttempt(const
     m_pCrapRoute = new CPointRoute;
 }
 
-CTaskComplexWalkRoundBuildingAttempt::CTaskComplexWalkRoundBuildingAttempt(const int iMoveState, CEntity *pTargetEntity,
-                                                                           const CVector &vOffset, const CVector &vPos,
+CTaskComplexWalkRoundBuildingAttempt::CTaskComplexWalkRoundBuildingAttempt(const int iMoveState, CEntity *target_entity,
+                                                                           const CVector &offset_vector, const CVector &vPos,
                                                                            const CVector &vNormal,
                                                                            const bool bIsHeadOnCollision)
     : m_vPos(vPos),
       m_vNormal(vNormal),
-      m_TargetEntity(pTargetEntity),
-      m_OffsetVector(vOffset),
+      m_TargetEntity(target_entity),
+      m_OffsetVector(offset_vector),
       m_iMoveState(iMoveState),
       m_bIsHeadOnCollision(bIsHeadOnCollision),
       m_bRouteComplete(false),

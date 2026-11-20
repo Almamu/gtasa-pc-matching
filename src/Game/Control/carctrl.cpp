@@ -1,4 +1,7 @@
 #include "carctrl.h"
+// player.h right after carctrl.h for FindPlayerCoors's symbol number (GetAIHeliToAttackPlayer, #1328); Android's
+// include list is sorted by path, so its order isn't evidence
+#include "../Core/player.h"
 #include "carai.h"
 #include "cheat.h"
 #include "gamelogic.h"
@@ -30,7 +33,6 @@
 #include "../Core/Wanted.h"
 #include "../Event/Events.h"
 #include "../Core/World.h"
-#include "../Core/player.h"
 #include "../Maths/Maths.h"
 #include "../ModelInfo/AtomicModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
@@ -2931,13 +2933,13 @@ void CCarCtrl::GetAIPlaneToDoDogFightAgainstPlayer(CAutomobile *pVeh)
     GetAIPlaneToDoDogFight(pVeh);
 }
 
-// FAKEMATCH (#1328): three unused valued locals. Android's text, whose locals are the DWARF's (pHeli, FlightDirection
-// and Distance), spills the distance's first two position pointers to each other's stack slots; 3 or 7 more valued
-// locals give the original's (docs/symptoms/2026-11-09-1505-*). FindPercDependingOnDistToLink needs none since
-// GetPosition() is the original's if/return after the class.
+// Android's text, whose locals are the DWARF's (pHeli, FlightDirection and Distance), with no pad (fmpch, 2026-11-20,
+// #1328). The distance's two position pointers take the original's stack slots by FindPlayerCoors's symbol number
+// (docs/symptoms/2026-11-20-0833-*): with player.h right after carctrl.h it's 15011, where three unused valued locals
+// were needed with it after World.h (22030). FindPercDependingOnDistToLink needs none since GetPosition() is the
+// original's if/return after the class.
 void CCarCtrl::GetAIHeliToAttackPlayer(CAutomobile *pVeh)
 {
-    Int32 nUnused0 = 0, nUnused1 = 0, nUnused2 = 0;
     CHeli *pHeli = (CHeli *)pVeh;
 
     float FlightDirection = CGeneral::GetATanOfXY(FindPlayerCoors().x - pVeh->GetPosition().x,
@@ -6249,6 +6251,9 @@ void CCarCtrl::SetCoordsOfScriptCar(CVehicle *pVehicle, float NewX, float NewY, 
 //   order with the cut one node earlier, no other change).
 // - TotalCarsOnMap sums the counts in Android's order (Random + LawEnforcer + Mission + Ambulances + FireTrucks): cl
 //   loads them in reverse, which the masked diff hid (try-func's `data at 10 of .bss is at both` line).
+// - DirF is the 3D direction and Dir its 2D unit copy: libGTASA's DWARF gives DirF the vector's location (sp+0xd0)
+//   and Dir none. This text with these names, spliced into Android's file, gives libGTASA's code under r15c and the
+//   location lists of Dir, DirF, NewDirX and NewDirY (Android's NewDirX/NewDirY form doesn't).
 void CCarCtrl::GenerateOneRandomCar()
 {
     float Fraction, Length, Interp, Length2;
@@ -6256,7 +6261,7 @@ void CCarCtrl::GenerateOneRandomCar()
     CNodeAddress FromNode, ToNode;
     int32 CarRating, CarModel;
     CVehicle *pNewVehicle;
-    CVector Result, Dir, SetCoors, ResultSpeed, DirF, Diff;
+    CVector Result, DirF, SetCoors, ResultSpeed, Dir, Diff;
     CVector RelSpeed, RelCoors;
     Int16 Link, RandomLinkIndex;
     Int16 TempLanesOurWay, TempLanesOtherWay;
@@ -6680,24 +6685,25 @@ void CCarCtrl::GenerateOneRandomCar()
                         pNewVehicle->AutoPilot.InvertDirOldLink = 1;
                     }
 
-                    Dir = ThePaths.FindNodePointer(ToNode)->GetCoors() - ThePaths.FindNodePointer(FromNode)->GetCoors();
-                    DirF = Dir;
-                    Length2 = CMaths::Sqrt(DirF.x * DirF.x + DirF.y * DirF.y);
+                    DirF =
+                        ThePaths.FindNodePointer(ToNode)->GetCoors() - ThePaths.FindNodePointer(FromNode)->GetCoors();
+                    Dir = DirF;
+                    Length2 = CMaths::Sqrt(Dir.x * Dir.x + Dir.y * Dir.y);
                     if (Length2 == 0.0f)
                     {
-                        DirF.x = 1.0f;
+                        Dir.x = 1.0f;
                     }
                     else
                     {
-                        DirF.x /= Length2;
-                        DirF.y /= Length2;
+                        Dir.x /= Length2;
+                        Dir.y /= Length2;
                     }
-                    Dir.Normalise();
-                    pNewVehicle->GetMatrix().GetForward().x = Dir.x;
-                    pNewVehicle->GetMatrix().GetForward().y = Dir.y;
-                    pNewVehicle->GetMatrix().GetForward().z = Dir.z;
-                    pNewVehicle->GetMatrix().GetRight().x = DirF.y;
-                    pNewVehicle->GetMatrix().GetRight().y = -DirF.x;
+                    DirF.Normalise();
+                    pNewVehicle->GetMatrix().GetForward().x = DirF.x;
+                    pNewVehicle->GetMatrix().GetForward().y = DirF.y;
+                    pNewVehicle->GetMatrix().GetForward().z = DirF.z;
+                    pNewVehicle->GetMatrix().GetRight().x = Dir.y;
+                    pNewVehicle->GetMatrix().GetRight().y = -Dir.x;
                     pNewVehicle->GetMatrix().GetRight().z = 0.0f;
                     pNewVehicle->GetMatrix().GetUp().x = 0.0f;
                     pNewVehicle->GetMatrix().GetUp().y = 0.0f;

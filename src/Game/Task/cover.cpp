@@ -44,6 +44,8 @@ void CCover::Init()
 // every earlier probe of 26-57 extra symbols or 4-5 extra temporaries stood in for).
 void CCover::Update()
 {
+    Int32 i;
+
     if (CReplay::Mode == REPLAY_MODE_PLAYBACK)
         return;
 
@@ -91,7 +93,7 @@ void CCover::Update()
     {
         CVehiclePool &VehiclePool = CPools::GetVehiclePool();
         CVehicle *pVeh;
-        Int32 i = VehiclePool.GetSize();
+        i = VehiclePool.GetSize();
         while (i--)
         {
             pVeh = VehiclePool.GetSlot(i);
@@ -110,10 +112,11 @@ void CCover::Update()
     else if ((CTimer::m_FrameCounter & 31) == 28)
     {
         CObjectPool &ObjectPool = CPools::GetObjectPool();
-        Int32 i = ObjectPool.GetSize();
+        CObject *pObj;
+        i = ObjectPool.GetSize();
         while (i--)
         {
-            CObject *pObj = ObjectPool.GetSlot(i);
+            pObj = ObjectPool.GetSlot(i);
             if (pObj)
             {
                 if (pObj->GetMatrix().GetUp().z > 0.95f)

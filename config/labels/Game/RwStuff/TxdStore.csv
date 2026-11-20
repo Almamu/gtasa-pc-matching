@@ -125,3 +125,9 @@ unk_872aec,__placed_d872aec,0
 aTexdictionary,__placed_d872af0,0
 _eh_frames_731f20,__placed_d8a1c4c,0
 _eh_funcinfo_731f20,__placed_d8a1c4c,8
+_defaultTxds,__placed_dc88004,0
+_ZN9CTxdStore11ms_pTxdPoolE,__placed_dc88004,8
+_savedTexDictionary,__placed_dc88004,12
+_lastTxdIndex,__placed_dc88004,16
+_pl253F2F5_TK,__placed_dc88004,20
+unk_c8801c,__placed_dc88004,24

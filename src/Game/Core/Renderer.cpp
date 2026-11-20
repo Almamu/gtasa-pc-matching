@@ -68,6 +68,9 @@ class CHeli { public: static void SpecialHeliPreRender(); };
 #define RADTODEG(x) ((x) * 180.0f / PI)
 
 CVector CRenderer::ms_vecCameraPosition;
+static CEntity **gpEntityList;
+bool CRenderer::ms_bInTheSky;
+bool CRenderer::m_loadingPriority;
 float CRenderer::ms_fCameraHeading;
 float CRenderer::ms_fFarClipPlane;
 int32 CRenderer::ms_nNoOfVisibleEntities;
@@ -78,19 +81,16 @@ CEntity *CRenderer::ms_aVisibleEntityPtrs[1000];
 CEntity *CRenderer::ms_aVisibleLodPtrs[1000];
 CEntity *CRenderer::ms_aVisibleSuperLodPtrs[50];
 CEntity *CRenderer::ms_aInVisibleEntityPtrs[150];
-bool CRenderer::m_loadingPriority;
-bool CRenderer::ms_bInTheSky;
 CEntity *CRenderer::m_pFirstPersonVehicle;
 EntityInfo *CRenderer::ms_pLodRenderList;
 EntityInfo *CRenderer::ms_pLodDontRenderList;
-bool CRenderer::ms_bRenderOutsideTunnels;
-bool CRenderer::ms_bRenderTunnels;
-static int32 gStreamingFlags;
-static CEntity **gpEntityList;
-float CRenderer::ms_lodDistScale = 1.2f;
-float CRenderer::ms_lowLodDistScale = 1.0f;
 // Set when the camera hardly moved since the last ScanWorld, and read by nothing here (the name is ours)
 static bool gbCameraStill;
+static int32 gStreamingFlags;
+bool CRenderer::ms_bRenderOutsideTunnels;
+bool CRenderer::ms_bRenderTunnels;
+float CRenderer::ms_lodDistScale = 1.2f;
+float CRenderer::ms_lowLodDistScale = 1.0f;
 // the low LOD scale's range, as heights and a scale, which aren't folded so are variables
 static float gfLowLodScaleMinHeight = 80.0f;
 static float gfLowLodScaleMaxHeight = 250.0f;

@@ -65,17 +65,12 @@ CColSphere CTaskSimpleFight::m_sStrikeSpheres[1];
 // In .data here (8d2e3c), so not const as in Android
 static uint32 AE_DOUBLE_HIT_DELAYS_MS[3] = {300, 400, 500};
 
-// FAKEMATCH (#2103): this file emits PC's copies of both (61c170, 61c1e0). Android and the DWARF declare them in the
-// class with no body; the bodies are here, behind those declarations, because a header body costs more symbols in
-// every count-fragile unit that reads WeaponInfo.h or TaskAttack.h (hdrcopy)
+// FAKEMATCH (#2103): this file emits PC's copy (61c170). Android and the DWARF declare it in WeaponInfo.h's class
+// with no body (WeaponInfo.h:336); the body is here, behind that declaration, because in WeaponInfo.h it costs 2
+// symbols in every count-fragile unit, which Camera.cpp's 51a740 and ControllerConfig.cpp's 52fe10 don't take (pay6)
 inline float CWeaponInfo::GetAnim2FireTime()
 {
     return m_anim2FireTime;
-}
-
-inline float CTaskSimpleFight::GetBaseAttackRange()
-{
-    return m_aComboData[MCOMBO_UNARMED_1 - MCOMBO_UNARMED_1].fGroupRange;
 }
 
 CTaskSimpleFight::CTaskSimpleFight(CEntity *pTargetEntity, int nCommand, uint32 nIdlePeriod)

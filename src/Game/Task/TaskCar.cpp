@@ -1844,8 +1844,8 @@ void CTaskComplexLeaveCarAsPassengerWait::SetPedInZerothPassengerSeat(CPed *pPed
     task2.ProcessPed(pPed);
 }
 
-CTaskComplexEnterBoatAsDriver::CTaskComplexEnterBoatAsDriver(CVehicle *pTargetVehicle)
-    : m_pTargetVehicle(pTargetVehicle)
+CTaskComplexEnterBoatAsDriver::CTaskComplexEnterBoatAsDriver(CVehicle *pVehicle)
+    : m_pTargetVehicle(pVehicle)
 {
     if (m_pTargetVehicle)
         REGISTER_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
@@ -2673,13 +2673,13 @@ CTask *CTaskComplexLeaveCarAndWander::CreateSubTask(const int iSubTaskType) cons
 
 CTaskComplexLeaveCarAndFlee::CTaskComplexLeaveCarAndFlee(CVehicle *pTargetVehicle, const CVector &vFleePoint,
                                                          const int iTargetDoor, const int iDelayTime,
-                                                         bool bWaitUntilCarHasSlowedDown)
+                                                         bool bWaitUntilSlowedDown)
     : CTaskComplex(),
       m_pTargetVehicle(pTargetVehicle),
       m_iTargetDoor(iTargetDoor),
       m_vFleePoint(vFleePoint),
       m_iDelayTime(iDelayTime),
-      m_bWaitUntilCarHasSlowedDown(bWaitUntilCarHasSlowedDown)
+      m_bWaitUntilCarHasSlowedDown(bWaitUntilSlowedDown)
 {
     if (m_pTargetVehicle)
         REGISTER_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
@@ -4266,8 +4266,8 @@ void CTaskComplexShuffleSeats::CreateTaskUtilityLineUpPedWithCar(CPed *pPed)
     m_pTaskUtilityLineUpPedWithCar = new CTaskUtilityLineUpPedWithCar(vInitialBlendVector, iBlendTime, 0, m_iStartDoor);
 }
 
-CTaskSimpleCarSetTempAction::CTaskSimpleCarSetTempAction(CVehicle *pTargetVehicle, const int iAction, const int iTime)
-    : CTaskSimpleCarDrive(pTargetVehicle, NULL, false),
+CTaskSimpleCarSetTempAction::CTaskSimpleCarSetTempAction(CVehicle *pVehicle, const int iAction, const int iTime)
+    : CTaskSimpleCarDrive(pVehicle, NULL, false),
       m_iAction(iAction),
       m_iTime(iTime)
 {
