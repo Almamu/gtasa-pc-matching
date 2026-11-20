@@ -45,3 +45,4 @@ address,source,symbol,size,fill
 893060,src/Game/Animation/AnimManager.cpp,?LoadAnimFile@CAnimManager@@SAXPAURwStream@@_NPAY0CA@$$CBD@Z,44,00
 89308c,src/Game/Animation/AnimManager.cpp,?LoadAnimFiles@CAnimManager@@SAXXZ,36,00
 8a4610,src/Game/Animation/AnimManager.cpp,_$S2,12,00
+b4ea28,src/Game/Animation/AnimManager.cpp,?ms_numAnimAssocDefinitions@CAnimManager@@1HA,65840,00

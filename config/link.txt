@@ -24260,8 +24260,7 @@ data/008e2b68_unk_8e2b68.asm
 data/008e3ebc_imp_DirectDrawCreateEx.asm
 data/008e3ee0_unk_8e3ee0.asm
 bss/008e4000_streamingThreadId.asm
-bss/00946750_unk_946750.asm
-bss/009601f0_unk_9601f0.asm
+bss/008e48a0_unk_8e48a0.asm
 bss/00965524_CabDriverModelRandomizedIndex.asm
 bss/0096553c_unk_96553c.asm
 bss/00965554_unk_965554.asm
@@ -24337,7 +24336,7 @@ bss/00b4e770_RwD3D9QuadVerts.asm
 bss/00b4ea00_VideoMemoryRastersFreeList.asm
 bss/00b4ea0c_unk_b4ea0c.asm
 bss/00b4ea28_animationStyleCount.asm
-bss/00b5d4a0_ZN12CAnimManager14ms_aAnimBlocksE.asm
+bss/00b5eb58_unk_b5eb58.asm
 bss/00b5f878_ClumpOffset.asm
 bss/00b5f880_unk_b5f880.asm
 bss/00b5f898_g_numSoundChannelsUsed.asm
@@ -24376,6 +24375,7 @@ bss/00b717ec_unk_b717ec.asm
 bss/00b71804_gBuildings.asm
 bss/00b71824_unk_b71824.asm
 bss/00b71a60_ZN8CFileMgr10ms_dirNameE.asm
+bss/00b71b60_unk_b71b60.asm
 bss/00b71f68_unk_b71f68.asm
 bss/00b728e4_unk_b728e4.asm
 bss/00b72960_unk_b72960.asm

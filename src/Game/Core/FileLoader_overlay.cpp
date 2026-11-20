@@ -69,9 +69,6 @@ void GetNameAndDamage(const char *pName, char *pObjName, bool &bDamage);
 const char *GetFrameNodeName(RwFrame *pFrame);
 // defined in TxdLoad.cpp
 RwTexDictionary *RwTexDictionaryGtaStreamRead(RwStream *pStream);
-// CAnimManager::ms_numAnimAssocDefinitions: this is its label, and try-func.py checks a reference to another file by
-// name (as Init_overlay.cpp does)
-extern int32 animationStyleCount;
 // defined in eecdstream_osw.cpp
 int32 GetGTA3ImgSize();
 // defined in Loadingscreen.cpp
@@ -1808,7 +1805,7 @@ int32 CFileLoader::LoadPedObject(const char *pLine)
     char pedtype[24];
     char pedstats[24];
     CPedModelInfo *pModel;
-    AssocGroupId animGrp = (AssocGroupId)animationStyleCount;
+    AssocGroupId animGrp = (AssocGroupId)CAnimManager::GetNumAnimAssocDefinitions();
     uint32 bDrivesCars, Flags;
     int32 radio1, radio2;
     char audioPedType[20];
@@ -1828,7 +1825,7 @@ int32 CFileLoader::LoadPedObject(const char *pLine)
     pModel->SetDefaultPedType(CPedType::FindPedType(pedtype));
     pModel->SetDefaultPedStats(CPedStats::GetPedStatType(pedstats));
 
-    for (int32 i = 0; i < animationStyleCount; i++)
+    for (int32 i = 0; i < CAnimManager::GetNumAnimAssocDefinitions(); i++)
     {
         if (!strcmp(animtype, CAnimManager::GetAnimGroupName((AssocGroupId)i)))
         {

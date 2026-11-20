@@ -3,21 +3,6 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-public _ZN12CAnimManager14ms_aAnimBlocksE
-public unk_b5d4b0
-public unk_b5d4b2
-public unk_b5d4b4
-public unk_b5d4b8
-public unk_b5d4bc
-public unk_b5eb20
-public unk_b5eb28
-public unk_b5eb2c
-public unk_b5eb30
-public unk_b5eb38
-public unk_b5eb40
-public unk_b5eb44
-public unk_b5eb48
-public unk_b5eb50
 public unk_b5eb58
 public unk_b5eb5c
 public unk_b5eb90
@@ -39,37 +24,7 @@ public unk_b5f868
 public unk_b5f86c
 public unk_b5f870
 public unk_b5f874
-_BSS segment para public use32 'BSS'
-_ZN12CAnimManager14ms_aAnimBlocksE:
-db 16 dup (?)
-unk_b5d4b0:
-db 2 dup (?)
-unk_b5d4b2:
-db 2 dup (?)
-unk_b5d4b4:
-db 4 dup (?)
-unk_b5d4b8:
-db 4 dup (?)
-unk_b5d4bc:
-db 5732 dup (?)
-unk_b5eb20:
-db 8 dup (?)
-unk_b5eb28:
-db 4 dup (?)
-unk_b5eb2c:
-db 4 dup (?)
-unk_b5eb30:
-db 8 dup (?)
-unk_b5eb38:
-db 8 dup (?)
-unk_b5eb40:
-db 4 dup (?)
-unk_b5eb44:
-db 4 dup (?)
-unk_b5eb48:
-db 8 dup (?)
-unk_b5eb50:
-db 8 dup (?)
+_BSS segment byte public use32 'BSS'
 unk_b5eb58:
 db 4 dup (?)
 unk_b5eb5c:
