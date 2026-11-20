@@ -5647,7 +5647,7 @@ void CAEVehicleAudioEntity::ProcessDummyHovercraft(cVehicleParams &vp)
 void CAEVehicleAudioEntity::ProcessDummyVehicleEngine(cVehicleParams &VehicleParams)
 {
     float fRatio;
-    float fDriveSpin;
+    float fDriveSpin = 0.0f;  // unused (libGTASA's location list: 0 from the start)
     Int16 NewState;
 
     if (m_DummySlot == -1)
@@ -6255,7 +6255,7 @@ void CAEVehicleAudioEntity::ProcessPlayerJet(cVehicleParams &vp)
     CPlane *pPlane;
     float fSpinNorm;
     float fSpinNorm2;
-    float FreqAdd;
+    float FreqAdd = 0.0f;     // unused (libGTASA's location list: 0 from the start)
     Bool8 bEngineShagged = TRUE;
     float fStalledFreqFactor;
     float fStalledVolume;

@@ -1123,6 +1123,12 @@ _eh_frames_567750,__placed_d894220,0
 _eh_funcinfo_567750,__placed_d894220,40
 unk_8cdeec,__placed_d8cdeec,0
 unk_8cdef0,__placed_d8cdeec,4
+_ZN6CWorld15SnookerTableMaxE,__placed_d8cdeec,8
+unk_8cdef8,__placed_d8cdeec,12
+unk_8cdefc,__placed_d8cdeec,16
+_ZN6CWorld15SnookerTableMinE,__placed_d8cdeec,20
+unk_8cdf04,__placed_d8cdeec,24
+unk_8cdf08,__placed_d8cdeec,28
 unk_8cdf0c,__placed_d8cdf0c,0
 unk_8cdf10,__placed_d8cdf10,0
 unk_b7cba8,__placed_db7cba8,0

@@ -838,22 +838,29 @@ void CRadar::DrawRotatingRadarSprite(CSprite2d *pSprite, float fXPos, float fYPo
 
 void CRadar::DrawYouAreHereSprite(float fXPos, float fYPos)
 {
+    // unused: libGTASA's DWARF declares the four sizes (no location), each on its own line
+    uint32 SizeX;
+    uint32 SizeY;
+
+    uint32 HalfSizeX;
+    uint32 HalfSizeY;
+
     static UInt32 LastFlash;
     static bool8 ToDisplayPlayer = true;
 
     if (ToDisplayPlayer)
     {
-        if (CTimer::m_snTimeInMillisecondsPauseMode - LastFlash > 500)
+        if (GETTIMEINMILLISECONDS() - LastFlash > 500)
         {
-            LastFlash = CTimer::m_snTimeInMillisecondsPauseMode;
+            LastFlash = GETTIMEINMILLISECONDS();
             ToDisplayPlayer = false;
         }
     }
     else
     {
-        if (CTimer::m_snTimeInMillisecondsPauseMode - LastFlash > 200)
+        if (GETTIMEINMILLISECONDS() - LastFlash > 200)
         {
-            LastFlash = CTimer::m_snTimeInMillisecondsPauseMode;
+            LastFlash = GETTIMEINMILLISECONDS();
             ToDisplayPlayer = true;
         }
     }

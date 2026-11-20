@@ -871,6 +871,7 @@ void CPhysical::DettachEntityFromEntity(float height, float direction, float str
     CEntity *pTempEnt = m_pAttachToEntity;
     CVector vecTemp;
     CMatrix matTemp, matNew;
+    CVector vecTempFront, vecTempRight, vecTempUp;
 
     if (GetIsTypeVehicle() && pTempEnt && pTempEnt->GetIsTypeVehicle())
     {
