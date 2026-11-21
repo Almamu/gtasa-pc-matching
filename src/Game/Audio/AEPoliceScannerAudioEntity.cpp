@@ -149,7 +149,11 @@ void CAEPoliceScannerAudioEntity::Service()
         }
         if (CTimer::GetTimeInMilliseconds() >= s_nPlaybackStartTime)
         {
-            s_fVolumeOffset = CAEVehicleAudioEntity::s_pPlayerAttachedForRadio ? 0.0f : AE_PS_ON_FOOT_VOLUME;
+            // libGTASA's select row 1282:8 is an if's condition; `= AE_PS_ON_FOOT_VOLUME; if (...) = 0.0f;` fits it too
+            if (CAEVehicleAudioEntity::s_pPlayerAttachedForRadio)
+                s_fVolumeOffset = 0.0f;
+            else
+                s_fVolumeOffset = AE_PS_ON_FOOT_VOLUME;
             AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_SCANNER_CLICK, s_fVolumeOffset + AE_PS_CLICK_VOL,
                                                  1.0f);
             AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_SCANNER_NOISE_START,

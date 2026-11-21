@@ -95,11 +95,7 @@ void CAudioEngine::ServiceLoadingTune(float fVolume)
     float fCurrentEffectsFaderScalingFactor = AEAudioHardware.GetEffectsFaderScalingFactor();
 
     if (fVolume > fCurrentEffectsFaderScalingFactor)
-    {
-        fCurrentEffectsFaderScalingFactor += 0.005f;
-        if (fCurrentEffectsFaderScalingFactor < fVolume)
-            fVolume = fCurrentEffectsFaderScalingFactor;
-    }
+        fVolume = MIN(fCurrentEffectsFaderScalingFactor + 0.005f, fVolume);
     SetEffectsFaderScalingFactor(fVolume);
 
     AESoundManager.Service();

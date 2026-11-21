@@ -3748,29 +3748,35 @@ void CTaskSimpleBeHit::StartAnim(CPed *pPed)
             m_nAnimId = (AnimationId)(ANIM_MELEE_HIT_1 + pTaskFight->GetCurrentMove());
             m_nAnimGroup = MeleeData.nAnimGroup;
         }
-        else if (m_eHitZone != PED_SPHERE_CHEST)
+        else
         {
-            switch (m_nDirn)
+            switch (m_eHitZone)
             {
-            case 1:
-                m_nAnimId = ANIM_STD_HIT_LEFT;
-                break;
-            case 2:
-                m_nAnimId = ANIM_STD_HIT_BACK;
-                break;
-            case 3:
-                m_nAnimId = ANIM_STD_HIT_RIGHT;
+            case PED_SPHERE_CHEST:
+                m_nAnimId = ANIM_STD_HIT_FRONT;
                 break;
             default:
-                if (m_nHitPower > 5)
-                    m_nAnimId = ANIM_STD_HIT_WALK;
-                else
-                    m_nAnimId = ANIM_STD_HIT_FRONT;
+                switch (m_nDirn)
+                {
+                case 1:
+                    m_nAnimId = ANIM_STD_HIT_LEFT;
+                    break;
+                case 2:
+                    m_nAnimId = ANIM_STD_HIT_BACK;
+                    break;
+                case 3:
+                    m_nAnimId = ANIM_STD_HIT_RIGHT;
+                    break;
+                default:
+                    if (m_nHitPower > 5)
+                        m_nAnimId = ANIM_STD_HIT_WALK;
+                    else
+                        m_nAnimId = ANIM_STD_HIT_FRONT;
+                    break;
+                }
                 break;
             }
         }
-        else
-            m_nAnimId = ANIM_STD_HIT_FRONT;
     }
     if (!m_bAnimAdded)
     {
