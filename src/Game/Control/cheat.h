@@ -10,6 +10,8 @@ class CCheat
 {
 public:
     static bool8 m_bHasPlayerCheated;
+    // Android's (libGTASA's cheat.h:197); nothing on PC reads it, but cheat.cpp's .bss has its 4 bytes at 969190
+    static int32 m_nLastScriptBypasstime;
     static bool8 m_aCheatsActive[92];
     static char m_CheatString[30];
     static uint32 m_aCheatHashKeys[92];

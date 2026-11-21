@@ -40,6 +40,17 @@
 #include <string.h>
 #include "../Core/ModelIds.h"
 
+// Android's definitions (its cheat.cpp:52-55), in its order, for the original's .bss (969110-969194). Under the
+// precompiled header the plain ones come out last touched first: m_CheatString (969110), then m_aCheatsActive (969130),
+// which cheat.h's inlines touch first. The two with a zero initialiser follow in definition order, m_bHasPlayerCheated
+// (96918c) and m_nLastScriptBypasstime (969190), then the header constants (969194). Android defines both with no
+// initialiser; accepted as the original's: class K, maintainer 2026-11-20 on #3296, a zero initialiser the original's
+// .bss layout requires
+bool8 CCheat::m_aCheatsActive[NUM_CHEATS];
+bool8 CCheat::m_bHasPlayerCheated = false;
+int32 CCheat::m_nLastScriptBypasstime = 0;
+char CCheat::m_CheatString[30];
+
 CheatFunction CCheat::m_aCheatFunctions[NUM_CHEATS] = {
     CCheat::WeaponCheat1,
     CCheat::WeaponCheat2,
