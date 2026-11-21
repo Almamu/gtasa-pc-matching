@@ -627,11 +627,6 @@ Int32 CStats::FindLeastFavoriteRadioStation()
     return LeastFavouriteStation;
 }
 
-const float DRIVING_STD_STAT_SPEED = 0.2f;
-const float DRIVING_STD_STAT_RATE = 0.5f;
-const float DRIVING_FAST_STAT_SPEED = 0.8f;
-const float DRIVING_FAST_STAT_RATE = 1.5f;
-
 char *CStats::FindCriminalRatingString()
 {
     Int32 CriminalRating;
@@ -2047,6 +2042,11 @@ void CStats::UpdateStatsWhenDriving(CVehicle *pVehicle)
             m_DrivingCounter += DRIVING_STD_STAT_RATE * CTimer::GetTimeElapsedInMilliseconds();
     }
 }
+
+const float DRIVING_STD_STAT_SPEED = 0.2f;
+const float DRIVING_STD_STAT_RATE = 0.5f;
+const float DRIVING_FAST_STAT_SPEED = 0.8f;
+const float DRIVING_FAST_STAT_RATE = 1.5f;
 
 void CStats::UpdateStatsWhenFlying(CVehicle *pVehicle)
 {
