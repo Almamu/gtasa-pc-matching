@@ -24,3 +24,4 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4ce3b0,src/Game/Animation/AnimBlendAssocGroup.cpp,?CreateAssociations@CAnimBlendAssocGroup@@QAEXPBD00H@Z,matching,528,90,83bce0,32,cc,83bce0
 4ce5c0,src/Game/Animation/AnimBlendAssocGroup.cpp,?CreateAssociations@CAnimBlendAssocGroup@@QAEXPBDPAURpClump@@@Z,matching,288,90,83bd00,32,cc,83bd00
 4ce6e0,src/Game/Animation/AnimBlendAssocGroup.cpp,?CreateAssociations@CAnimBlendAssocGroup@@QAEXPBDPAURpClump@@PAPBDH@Z,matching,288,90,83bd20,32,cc,83bd20
+84bed0,src/Game/Animation/AnimBlendAssocGroup.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,
