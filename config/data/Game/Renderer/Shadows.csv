@@ -28,7 +28,7 @@ address,source,symbol,size,fill
 872748,src/Game/Renderer/Shadows.cpp,__real@44364000,4,00
 8a5748,src/Game/Renderer/Shadows.cpp,_$S2,28,00
 8d5220,src/Game/Renderer/Shadows.cpp,?Colours@@3PAIA,36,00
-c403a8,src/Game/Renderer/Shadows.cpp,_ShadowIndexList,45836,00
+c403a8,src/Game/Renderer/Shadows.cpp,_ShadowIndexList,45840,00
 c4b6b8,src/Game/Renderer/Shadows.cpp,?Texture@?1??CastShadowEntityXY@CShadows@@SAXPAVCEntity@@MMMMPAVCVector@@MMMMFEEEMMPAPAUCPolyBunch@@PAEH@Z@4PAY09V4@A,240,00
 c4b7a8,src/Game/Renderer/Shadows.cpp,?List@?1??CastShadowEntityXY@CShadows@@SAXPAVCEntity@@MMMMPAVCVector@@MMMMFEEEMMPAPAUCPolyBunch@@PAEH@Z@4PAY09V4@A,240,00
 c4b898,src/Game/Renderer/Shadows.cpp,?Points@?1??CastShadowEntityXY@CShadows@@SAXPAVCEntity@@MMMMPAVCVector@@MMMMFEEEMMPAPAUCPolyBunch@@PAEH@Z@4PAV4@A,48,00

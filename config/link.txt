@@ -23835,7 +23835,6 @@ rdata/00871274_unk_871274.asm
 rdata/00871360_ZTV5CBike.asm
 rdata/008714b0_unk_8714b0.asm
 rdata/00871528_ZTV4CBmx.asm
-rdata/00871644.asm
 rdata/00871648_unk_871648.asm
 rdata/00871668_unk_871668.asm
 rdata/00871680_ZTV5CHeli.asm
@@ -24206,8 +24205,6 @@ data/008d5890.asm
 data/008d5bd8.asm
 data/008d5cd8_unk_8d5cd8.asm
 data/008d5d50.asm
-data/008d5d5c.asm
-data/008d5d64.asm
 data/008d5d68_unk_8d5d68.asm
 data/008d5d88.asm
 data/008d5e44_unk_8d5e44.asm
@@ -24367,7 +24364,6 @@ bss/00b728e4_unk_b728e4.asm
 bss/00b72940.asm
 bss/00b72960_unk_b72960.asm
 bss/00b72c28_unk_b72c28.asm
-bss/00b72c88_unk_b72c88.asm
 bss/00b72ca8_lastTickTime.asm
 bss/00b72cb0_ZN4CPad12TempKeyStateE.asm
 bss/00b736c0_unk_b736c0.asm
@@ -24523,7 +24519,6 @@ bss/00c3f860_unk_c3f860.asm
 bss/00c4031c_unk_c4031c.asm
 bss/00c40338_unk_c40338.asm
 bss/00c403a8_unk_c403a8.asm
-bss/00c4b6b4_unk_c4b6b4.asm
 bss/00c4b6b8_unk_c4b6b8.asm
 bss/00c4b8d0_ZN7CSprite21m_fRecipNearClipPlaneE.asm
 bss/00c6a168_unk_c6a168.asm

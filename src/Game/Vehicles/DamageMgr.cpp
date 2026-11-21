@@ -7,6 +7,10 @@
 
 extern const float DAMAGE_THESHOLD;
 const float DAMAGE_THESHOLD = 150.0f;
+// Android's (DamageMgr.cpp:8, DWARF :19) has it static, which cl drops as nothing reads it; the original has it in the
+// file's .rdata after DAMAGE_THESHOLD (871644), so it has external linkage, as DAMAGE_THESHOLD has (K: nothing reads it)
+extern const float DAMAGE_ENGINE_THRESHOLD;
+const float DAMAGE_ENGINE_THRESHOLD = 220.0f;
 
 float G_aComponentDamage[7] = {2.5f, 1.25f, 3.2f, 1.4f, 2.5f, 2.8f, 0.5f};
 

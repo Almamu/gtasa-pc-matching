@@ -114,6 +114,31 @@ CVector aStdBonePosisions[303] = {
     CVector(0.1f, 0.0f, -0.9f),  CVector(0.0f, 0.0f, 0.2f),   CVector(0.1f, 0.0f, 0.5f),   CVector(-0.1f, 0.0f, 0.5f),
 };
 
+// The file's own .rdata (86c278-86c2a8), after the header constants: cl writes it in definition order, and the
+// original's is Android's order of these definitions (Ped.cpp:1185-1189 before CalculateNewVelocity, 1354 before
+// UpdatePosition, 1935-1939 before ProcessEntityCollision, 3393 before GetBikeRidingSkill), where this file keeps the
+// exe's function order, so they're one block here (docs/symptoms/2026-11-21-0118). Android's TweakFloats: PC keeps them
+// in this file's .rdata and reads them there.
+// the DWARF's tweak values, declared before CalculateNewVelocity. Which 0.9f and 0.1f spells which is unconfirmed
+static const float PED_SLOPE_PITCH_RATE = 0.75f;
+// K: nothing on PC reads it (both returning rates read PED_SLOPE_RETURN_RATE, 86c280), and cl drops an unread static
+// const float, where the original has it (86c27c), so it has external linkage
+extern const float PED_SLOPE_PITCH_RATE_SLOW;
+const float PED_SLOPE_PITCH_RATE_SLOW = 0.9f;
+static const float PED_SLOPE_RETURN_RATE = 0.9f;
+static const float PED_HEADING_RATE_ACCEL_MIN = 0.1f;
+static const float PED_HEADING_RATE_ACCEL_ADD = 0.1f;
+// the DWARF's tweak value, declared before UpdatePosition
+static const float PED_MAXFALLINGSPEEDCHANGE = 0.01f;
+// landing faster than these (horizontally, vertically) hurts, by the speed over the threshold times the multipliers;
+// below FALL_HURT_SPEED_DIE it kills
+static const float FALL_HURT_SPEED_H = 0.33f;
+static const float FALL_HURT_SPEED_V = -0.25f;
+static const float FALL_HURT_MULT_H = 100.0f;
+static const float FALL_HURT_MULT_V = 400.0f;
+static const float FALL_HURT_SPEED_DIE = -0.6f;
+const float BIKE_RIDING_SKILL_LIMIT = 1000.0f;
+
 extern "C" bool8 g_bUsingAnimViewer;  // Core/Main.cpp
 
 void CPed::Initialise()
@@ -483,7 +508,6 @@ void CPed::ResetGunFlashAlpha()
     }
 }
 
-const float BIKE_RIDING_SKILL_LIMIT = 1000.0f;
 
 float CPed::GetBikeRidingSkill()
 {
@@ -2481,8 +2505,6 @@ void CPed::RemoveWeaponWhenEnteringVehicle(int32 nVehicleType)
     }
 }
 
-// the DWARF's tweak value (Android's TweakFloat): PC keeps it in this file's .rdata and reads it there
-static const float PED_MAXFALLINGSPEEDCHANGE = 0.01f;
 
 // PC returns during a replay's playback, which Android doesn't
 void CPed::UpdatePosition()
@@ -2607,13 +2629,6 @@ void CPed::UpdatePosition()
     m_vecMoveSpeed.y += vecChange.y;
 }
 
-// the DWARF's tweak values, declared before CalculateNewVelocity (Android's TweakFloats): PC keeps them in this file's
-// .rdata and reads them there. Which 0.9f and 0.1f spells which is unconfirmed
-static const float PED_SLOPE_PITCH_RATE = 0.75f;
-static const float PED_SLOPE_PITCH_RATE_SLOW = 0.9f;
-static const float PED_SLOPE_RETURN_RATE = 0.9f;
-static const float PED_HEADING_RATE_ACCEL_MIN = 0.1f;
-static const float PED_HEADING_RATE_ACCEL_ADD = 0.1f;
 // PC's differs from Android's in its constants: the tweak values are read from memory, the pitch blends with
 // (1 - PED_SLOPE_PITCH_RATE), and both returning rates are one value. It reads the heading rate through
 // GetHeadingChangeRate(): the member read straight schedules the degree constant's multiply and the forward dot
@@ -2891,13 +2906,6 @@ void CPed::ProcessBuoyancy()
     }
 }
 
-// landing faster than these (horizontally, vertically) hurts, by the speed over the threshold times the multipliers;
-// below FALL_HURT_SPEED_DIE it kills (Android's TweakFloats: PC keeps them in this file's .rdata and reads them there)
-static const float FALL_HURT_SPEED_H = 0.33f;
-static const float FALL_HURT_SPEED_V = -0.25f;
-static const float FALL_HURT_MULT_H = 100.0f;
-static const float FALL_HURT_MULT_V = 400.0f;
-static const float FALL_HURT_SPEED_DIE = -0.6f;
 
 // PC: the ground line offset is negative and added, the idle ped's hurt speeds are the tweak values times 2 and 1.5,
 // the soft landing scales the vertical threshold by 1.5, the midriff test leaves out bUseBlockedPoints, and the
