@@ -45,5 +45,5 @@ spare payments are listed as measurements, not things to land.
 
 **Next:** leads these passes left. sel3: gangwars CreateAttackWave 898:10 (every splice gives line 0). aud19:
 `uint8 PC_Scratch[16384]` with Android's indices (CollisionPlugin needs another spelling), PopCycle reading through
-`cbrGetDayNightBalanceParam()`. rvn3: Stats GetFatAndMuscleModifier's braced cases, QuadTree FindSector(CRect)'s
-spare line 298.
+`cbrGetDayNightBalanceParam()`. rvn3's two leads (Stats GetFatAndMuscleModifier's braced cases, QuadTree
+FindSector(CRect)'s line 298) landed in stc #3762 while this was written.
