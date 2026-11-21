@@ -53,5 +53,10 @@ moved to the top gives exactly that order). That order is Android's order of the
 function order, where GetPlaneGunsAutoAimAngle comes before all the others, so the constants are one block at the top.
 Every function still matches. Vehicle.h doesn't change, so no other unit moves.
 
+**Also in carctrl.cpp: #2518's pad in SteerAIHeliTowardsTargetCoors (42a630) is gone.** crK's lead (#2518): libGTASA's
+member-load columns put every access through `pHeli->` (11349:13, 11351:78, 11356:78/103, 11357:64/89, 11358:43/68),
+one column further on than Android's `pVeh->`. Read through the cast local, the distance's x term comes out as the
+original's, so the unused `nUnused` goes. It adds no symbol, and 430050's group still matches.
+
 **Gates:** see the pull request. data-coverage.py on 1ce02db95 before and after: `.bss` 0x6e90 bytes in 28 files to
 0x6b34 in 26, `.rdata` 0x14ea in 63 to 0x1442 in 62, `.data` unchanged.
