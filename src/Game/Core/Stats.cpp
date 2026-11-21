@@ -1907,7 +1907,8 @@ void CStats::UpdateStatsAddToHealth(uint32 nAdd)
 // is bracketed so cl multiplies by the 0.001 before the tuning value. libGTASA's DWARF declares each case's tuning statics
 // inside that case (decl_lines 2885-3030, only the base levels and MAX_HEALTH_MULT up here), as Android's text does, but
 // cl 13 rejects that without braces (C2360: the initialisation is skipped by the next case label), so PC's source can't be
-// mobile's form here (class RV)
+// mobile's form here (class RV). Braced cases holding those statics give the same bytes (stw), and the DWARF lists
+// function statics at function level whatever the block, so the rows can't tell that form from ours (aud14)
 float CStats::GetFatAndMuscleModifier(eStatModAbilities nAbility)
 {
     static float BASE_FAT_LEVEL = 200.0f;

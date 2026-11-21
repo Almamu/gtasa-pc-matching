@@ -1285,6 +1285,7 @@ void CEntryExitManager::Update()
 
         if (!bInEntryExit)
         {
+            // the rows can't tell whether this if/else's arms were braced (sel)
             if (ms_exitEnterState == EE_JUST_ENTERED)
                 ms_exitEnterState = EE_JUST_ENTERED2;
             else
