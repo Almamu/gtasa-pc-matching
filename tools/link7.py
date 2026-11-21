@@ -49,9 +49,10 @@ absolute symbols (it fails if a name needs one), and no SecuROM pass, header or 
 build/link7/gta_sa_nonmatching.exe and its map. --check then compares it with build.py --nonmatching's
 build/gta_sa_nonmatching.exe, which links the same objects with ld (check_nonmatching): every input section of code
 and data has to have the same bytes in LINK's image but for pointers that moved with what they point to. It counts
-apart the pointers ld's link sends to asm/'s copy of a file's data, or to labels of data it doesn't place, and the
-library members LINK pulls itself, and fails on anything else in the game's, RenderWare's or asm/'s objects; what it
-can't explain goes to build/link7/unexplained.txt.
+apart the pointers ld's link sends to asm/'s copy of a file's data and the library members LINK pulls itself, and
+fails on anything else in the game's, RenderWare's or asm/'s objects, on pointers that disagree on where a section
+went and on pointers of ld's to where it put nothing; what it can't explain goes to build/link7/unexplained.txt. It's
+one of the checks before a pull request (#3757).
 
 --compare prints, against build/gta_sa_original.exe and the reference link's map: each section's share of equal
 bytes, how many objects' symbols are where the original has them relative to each other, the library members' order,
@@ -767,6 +768,26 @@ class Moves:
                 if start + size + reach > address}
 
 
+DIR32 = 6  # IMAGE_REL_I386_DIR32
+
+
+def ld_rooms(path):
+    """An ld map's rooms the script gives what has no section, a common (build.py's and libraries.py's): __placed_<x>
+    and its size, as (address, size)."""
+    found, previous = [], None
+    with open(path, errors="replace") as f:
+        for text in f:
+            m = re.match(r"\s+0x([0-9a-f]+)\s+(\S+) = (\S.*)$", text)
+            if not m:
+                previous = None
+                continue
+            room = re.match(r"\((\S+) \+ 0x([0-9a-f]+)\)$", m[3])
+            if m[2] == "." and previous and room and room[1] == previous[0] and int(room[2], 16):
+                found.append((previous[1], int(room[2], 16)))
+            previous = (m[2], int(m[1], 16)) if m[3] == "." else None
+    return found
+
+
 def check_nonmatching():
     """Whether LINK's non-matching exe is build.py --nonmatching's, moved: both link the same objects, so every input
     section ld placed has to be in LINK's image with the same bytes, but for pointers and relative branches to what
@@ -788,16 +809,19 @@ def check_nonmatching():
     starts = sorted(by_address)
     # where LINK put each input section: by the names its object defines in it, else by a name at its start, else by
     # the first name inside it both maps have
+    inputs = ld_inputs(ld_map) + [(".bss", None, address, size, None) for address, size in ld_rooms(ld_map)]
     placed, pending, anchors, seen = [], [], {}, collections.Counter()
-    for section, input_section, address, size, path in ld_inputs(ld_map):
-        occurrence = seen[path, input_section]
-        seen[path, input_section] += 1
-        if section not in CHECKED + (".bss",) or path in SKIPPED or "/imports/" in path or "_imp__" in path:
-            continue
-        if path not in anchors:
-            raw = given.get(input_key(path))
-            anchors[path] = section_anchors(os.path.join(ROOT, path), raw, link_names) if raw else {}
-        anchor = anchors[path].get((input_section, occurrence))
+    for section, input_section, address, size, path in inputs:
+        anchor = None
+        if path is not None:
+            occurrence = seen[path, input_section]
+            seen[path, input_section] += 1
+            if section not in CHECKED + (".bss",) or path in SKIPPED or "/imports/" in path or "_imp__" in path:
+                continue
+            if path not in anchors:
+                raw = given.get(input_key(path))
+                anchors[path] = section_anchors(os.path.join(ROOT, path), raw, link_names) if raw else {}
+            anchor = anchors[path].get((input_section, occurrence))
         for at in [] if anchor is not None else \
                 starts[bisect.bisect_left(starts, address):bisect.bisect_left(starts, address + size)]:
             name = next((n for n in by_address[at] if n in link_names), None)
@@ -810,37 +834,40 @@ def check_nonmatching():
             placed.append((address, size, anchor, section, path))
     # a section with no name LINK's map gives (a function's funclets, a file's static data) is where the pointers to it
     # say it is, if they all agree, and is then checked as the others are; again, for the sections only those reach
-    unexplained, compared, conflicting, copies, orphans = [], set(), 0, 0, 0
-    inside = sorted((address, address + size) for section, _, address, size, _ in ld_inputs(ld_map)
+    unexplained, compared, losing, copies, orphans = [], set(), [], 0, 0
+    inside = sorted((address, address + size) for section, _, address, size, _ in inputs
                     if section in CHECKED + (".bss",))
     inside_starts = [a for a, _ in inside]
-
-    # the labels of config/labels/ in a block of data build.py --nonmatching doesn't place, which all come to where
-    # the empty block is, and so wherever ld happened to put something else
-    empty, label_of, previous = set(), {}, None
-    with open(ld_map, errors="replace") as f:
-        for text in f:
-            m = re.match(r"\s+0x([0-9a-f]+)\s+(\S+) = (\S.*)$", text)
-            if not m:
+    asm_data = sorted((address, address + size) for section, _, address, size, path in inputs
+                      if section in (".rdata", ".data", ".bss") and path and re.match(r"build/obj/[0-9a-f]{8}", path))
+    # what each pointer of a section of src/ is to, by its relocation in the readied object ld linked: a name and an
+    # offset from it, which another copy of what it names, past its end too (a loop's end), is explained by
+    targets = {}
+    readied = collections.defaultdict(list)
+    for section, input_section, address, size, path in inputs:
+        if path and path.startswith(("build/src/", "build/src-nonmatching/")) and section in CHECKED:
+            readied[path].append((input_section, address))
+    for path, rows in readied.items():
+        obj, seen_names = coff.Object(os.path.join(ROOT, path)), collections.Counter()
+        by_name = collections.defaultdict(list)
+        for index, section in enumerate(obj.sections):
+            by_name[section["name"]].append(index)
+        for input_section, address in rows:
+            occurrence = seen_names[input_section]
+            seen_names[input_section] += 1
+            if occurrence >= len(by_name[input_section]):
                 continue
-            if m[2] == "." and previous and m[3] == f"({previous} + 0x0)":
-                empty.add(previous)
-            previous = m[2] if m[3] == "." else None
-            block = re.match(r"\((__placed_\S+) \+ 0x[0-9a-f]+\)$", m[3])
-            if block and m[2] != ".":
-                label_of.setdefault(int(m[1], 16), set()).add(block[1])
-    unplaced = sorted(address for address, blocks in label_of.items() if blocks & empty)
-    asm_data = sorted((address, address + size) for section, _, address, size, path in ld_inputs(ld_map)
-                      if section in (".rdata", ".data", ".bss") and re.match(r"build/obj/[0-9a-f]{8}", path))
+            for offset, index, kind in obj.sections[by_name[input_section][occurrence]]["relocations"]:
+                if kind == DIR32 and obj.symbols[index]["name"] in ld_names:
+                    targets[address + offset] = ld_names[obj.symbols[index]["name"]]
 
     def orphan(address):
-        i = bisect.bisect_right(unplaced, address) - 1
-        if i >= 0 and address - unplaced[i] < 0x100:
-            return True
         i = bisect.bisect_right(inside_starts, address) - 1
         return i < 0 or address >= inside[i][1]
 
     def in_asm_data(address):
+        if address is None:
+            return False
         i = bisect.bisect_right(asm_data, (address, 1 << 32)) - 1
         return i >= 0 and address < asm_data[i][1]
 
@@ -849,6 +876,21 @@ def check_nonmatching():
             return False
         old, new = read_at(before, before_sections, address, size), read_at(after, after_sections, moved, size)
         return old is not None and old == new
+
+    def placing(address, size, section, votes, moves):
+        """Where the pointers to a section say it went: of the shifts they give and those of the sections near it,
+        the one under which most of its bytes are LINK's, the most voted for of those (a .bss section has no bytes to
+        tell them apart). A pointer to just past the end of the section before or before the start of the one after
+        votes for its neighbour's shift."""
+        counts = collections.Counter(moved for _, moved in votes)
+        old = read_at(before, before_sections, address, size) if section != ".bss" else None
+
+        def score(shift):
+            new = read_at(after, after_sections, (address + shift) & 0xffffffff, size) if old is not None else None
+            return sum(a == b for a, b in zip(old, new)) if new is not None else 0
+        candidates = set(counts) | (moves.near(address, 0x10) if old is not None else set())
+        return max(candidates, key=lambda shift: (score(shift), counts[shift], -shift))
+
     while True:
         moves = Moves(ld_names, link_names, [(address, size, anchor) for address, size, anchor, *_ in placed])
         pending.sort()
@@ -858,7 +900,7 @@ def check_nonmatching():
             i = bisect.bisect_right(pending_starts, address) - 1
             return i if i >= 0 and address < pending[i][0] + pending[i][1] else None
 
-        votes = collections.defaultdict(collections.Counter)
+        votes = collections.defaultdict(list)
         for address, size, anchor, section, path in placed:
             if section == ".bss" or address in compared:
                 continue
@@ -872,7 +914,9 @@ def check_nonmatching():
                 if old[i] == new[i]:
                     i += 1
                     continue
-                for back in range(4):
+                # a pointer that moved with what it points to first, then the rest: the bytes of one instruction's
+                # pointer and the next's can read as a pointer to something else (HASP4's 402883)
+                for strong, back in [(True, back) for back in range(4)] + [(False, back) for back in range(4)]:
                     at = i - back
                     if at < 0 or at + 4 > size:
                         continue
@@ -883,19 +927,21 @@ def check_nonmatching():
                                                    or got in moves.names(value))) or (
                             first <= target < last and (moves(target) == moved_to or moved_to in moves.names(target))):
                         pass
+                    elif strong:
+                        continue
                     elif first <= value < last and waiting(value) is not None:
-                        votes[waiting(value)][(got - value) & 0xffffffff] += 1
+                        votes[waiting(value)].append((value, (got - value) & 0xffffffff))
                     elif first <= target < last and waiting(target) is not None:
-                        votes[waiting(target)][(moved_to - target) & 0xffffffff] += 1
+                        votes[waiting(target)].append((target, (moved_to - target) & 0xffffffff))
                     elif (first <= value < last and (got - value) & 0xffffffff in moves.near(value)) or (
                             first <= target < last and (moved_to - target) & 0xffffffff in moves.near(target)):
                         pass
                     elif (first <= value < last and orphan(value)) or (first <= target < last and orphan(target)):
-                        # ld's link points where it put nothing: a name of config/labels/ in a block of data the
-                        # non-matching link doesn't place (build.py's own, which LINK doesn't have)
+                        # ld's link points where it put nothing (build.py --nonmatching gave a common no room once,
+                        # and its labels of config/labels/ then fell on whatever ld put next: #3757)
                         orphans += 1
                     elif same_bytes(value, got) or same_bytes(target, moved_to) or (
-                            first <= value < last and in_asm_data(value)):
+                            first <= value < last and in_asm_data(value)) or in_asm_data(targets.get(address + at)):
                         # another copy of the data: ld links asm/'s copy of a file's data where asm/ still has it
                         # (docs/data-left.md), LINK the file's own definition
                         copies += 1
@@ -909,16 +955,19 @@ def check_nonmatching():
         if not votes:
             break
         for index in sorted(votes, reverse=True):
-            shift, count = votes[index].most_common(1)[0]
-            conflicting += sum(votes[index].values()) - count
             address, size, section, path = pending.pop(index)
+            shift = placing(address, size, section, votes[index], moves)
+            losing += [(value, moved) for value, moved in votes[index] if moved != shift]
             placed.append((address, size, (address + shift) & 0xffffffff, section, path))
+    # a pointer that voted for another place than its section got is one to a neighbour of it: an array indexed from
+    # before its start, a loop's end past it, both of which point into the section next to what they name
+    moves = Moves(ld_names, link_names, [(address, size, anchor) for address, size, anchor, *_ in placed])
+    conflicting = sum(1 for value, moved in losing if moved not in moves.near(value))
     print(f"{len(compared)} of ld's input sections of code and data found in LINK's image, by name or by what points "
           f"to them; {len(pending)} nothing points to")
     print(f"{copies} pointers go to another copy of the data (asm/'s in ld's link); {len(unexplained)} bytes differ with no pointer to "
           f"explain them, and {conflicting} pointers don't agree on where what they point to is")
-    print(f"{orphans} pointers of ld's go where it put nothing (build.py --nonmatching's labels of data it doesn't "
-          f"place), which LINK's go to the definitions of")
+    print(f"{orphans} pointers of ld's go where it put nothing")
     for path, count in collections.Counter(path for _, _, path, _ in unexplained).most_common(20):
         print(f"  {count} in {path}")
     ours = [row for row in unexplained if not row[2].startswith("build/obj/libraries/")]
@@ -928,7 +977,7 @@ def check_nonmatching():
         print(f"  {section} {address:x} {path}: {what}")
     with open(UNEXPLAINED, "w") as f:
         f.write("".join(f"{section} {address:x} {path}: {what}\n" for section, address, path, what in unexplained))
-    return not ours and not conflicting
+    return not ours and not conflicting and not orphans
 
 
 def main():

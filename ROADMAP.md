@@ -56,7 +56,8 @@ generated linker script, and several post-link passes. The goal is a build that 
   - The PE header and the IAT's values are the dump's, so they stay post-link passes whatever links. The SecuROM pass
     is a file rewrite that can run after LINK.
   - The non-matching configuration links with LINK: `tools/link7.py --nonmatching` (plain object order, nothing
-    placed, no SecuROM pass, no unresolved names), and `--check` compares it with ld's non-matching exe (#3749).
+    placed, no SecuROM pass, no unresolved names), and `--check` compares it with ld's non-matching exe (#3749): every
+    input section the same but for pointers that moved, which is a check before each pull request (#3757).
 - Reduce the post-link passes (the SecuROM step, the import table) to what an IDE can run as a post-build step.
 - Keep `tools/build.py` as the reference build and the checker until the new build matches on its own.
 - Separate the tools that are only for decompiling (try-func, data-rows, data-map, …) from the ones the build needs.
