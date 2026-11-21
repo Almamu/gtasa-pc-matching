@@ -1284,7 +1284,7 @@ void CStats::ProcessReactionStatsOnDecrement(UInt8 index)
 
 // PC doesn't show one while the pad's just out of the front end, another help message is up or one was shown since the
 // last call (m_byteB794D4), and clears m_byteB794D4 when it doesn't
-void CStats::DisplayScriptStatUpdateMessage(UInt8 IncOrDec, UInt32 StatIndex, float fValue)
+void CStats::DisplayScriptStatUpdateMessage(bool8 IncOrDec, UInt32 StatIndex, float fValue)
 {
     if (CPad::GetPad(0)->JustOutOfFrontEnd || !bShowUpdateStats || bHideStatUpdateMessages || CHud::HelpMessageShown() ||
         m_byteB794D4 || CMenuSystem::NumMenusInUse())

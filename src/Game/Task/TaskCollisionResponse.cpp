@@ -834,7 +834,7 @@ const float CTaskComplexWalkRoundCar::ms_fVehiclePosChangedThresholdSq = 0.0625f
 const float CTaskComplexWalkRoundCar::ms_fVehicleDotAngleChangedThreshold = 0.9f;
 
 CTaskComplexWalkRoundCar::CTaskComplexWalkRoundCar(const int iMoveState, const CVector &vTargetPos,
-                                                   const CVehicle *pVehicle, const bool bGoingForDoor,
+                                                   const CVehicle *pVehicle, bool bGoingForDoor,
                                                    const int iForceThisDirectionRoundCar)
     : m_iMoveState(iMoveState),
       m_bGoingForDoor(bGoingForDoor),

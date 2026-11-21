@@ -53,7 +53,7 @@ enum
     COLLTYPE3,
 };
 
-static RwStream *ClumpCollisionStreamRead(RwStream *pStream, int32 len, void *pData, int32 offset, int32 size)
+static RwStream *ClumpCollisionStreamRead(RwStream *pStream, RwInt32 len, void *pData, RwInt32 offset, RwInt32 size)
 {
     CMemoryMgr::LockScratchPad();
 
