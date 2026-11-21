@@ -40,4 +40,5 @@ last symbols are loadingscreen.h's (13461), so 8075 is a PCH key. That's why 51b
 for a pad ahead of the PCH, -19..+17 for one in Camera.cpp's own stream (crU's `cwprobe --own --full`). 518500, 51a740
 and 51b120 have only own-stream keys. The rooms above are from #3685's tree. After #3693's headers Camera's joint room
 is -9..+1 (pay9), and #3696's removal of the repeated mid-file `extern uint8 gCurCamColVars;` (Camera.cpp's old :975)
-kept it (tid1).
+kept it (tid1), as did #3698's Android include order for Camera.cpp (pay10, whose `cwprobe --own --full`
+puts 51b850 at -30..+6).
