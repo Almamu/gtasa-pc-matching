@@ -1571,6 +1571,8 @@ void CWorld::FindObjectsKindaCollidingSectorList(CPtrList &list, const CVector &
 
             Diff = Coors - pEntity11->GetBoundCentre();
 
+            // RV (#3296): libGTASA has no Magnitude2D here: a predicated store of 0.0 at 2909 and one Magnitude (2915),
+            // i.e. `if (Dist2D) Diff.z = 0.0f;` before Magnitude, which gives other bytes (mth, 2026-11-21)
             if (Dist2D)
                 Distance = Diff.Magnitude2D();
             else
@@ -1911,6 +1913,8 @@ void CWorld::FindNearestObjectOfTypeSectorList(Int32 ModelIndex, CPtrList &list,
                 // level (3313), and assigned here from there it's 65 bytes off (14 masked instructions)
                 CVector Diff = Coors - pEntity->GetPosition();
 
+                // RV (#3296): libGTASA has no Magnitude2D here: a predicated store of 0.0 at 3329 and one Magnitude
+                // (3335), i.e. `if (Dist2D) Diff.z = 0.0f;` before Magnitude, which gives other bytes (mth, 2026-11-21)
                 if (Dist2D)
                     Distance = Diff.Magnitude2D();
                 else

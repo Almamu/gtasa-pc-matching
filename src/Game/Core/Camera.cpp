@@ -11040,9 +11040,13 @@ void CCam::Process_FollowCar_SA(const CVector &ThisCamsTarget, float TargetOrien
 
         float fAltSpeed = DotProduct(Front, pVehicle->GetMoveSpeed());
         fAltSpeed = (pVehicle->GetMoveSpeed() - fAltSpeed * Front).Magnitude();
+        // RV (#3296): libGTASA inlines CMaths::Min here (4328, Android's text), but it gives other bytes (5245b0 is
+        // 0x11 bytes shorter: the DotProduct and Magnitude above are scheduled differently) (mth, 2026-11-21)
         fDiffMult = MIN(1.0f, fDiffMult * fAltSpeed);
     }
 
+    // RV (#3296): libGTASA inlines CMaths::Max(CMaths::Min(...)) for this cap (4330, Android's one-line
+    // form), but PC caps with these tests: that form gives other bytes (5245b0 differs) (mth, 2026-11-21)
     fTargetDiff = fDiffMult * (fHeadingBeta - fTargetBeta);
     if (fTargetDiff > fDiffCap)
         fTargetDiff = fDiffCap;
@@ -11119,6 +11123,8 @@ void CCam::Process_FollowCar_SA(const CVector &ThisCamsTarget, float TargetOrien
     fDiffCap = CTimer::GetTimeStep() * CARCAM_SET[nType].fDiffAlphaCap;
     fDiffMult = CMaths::Pow(CARCAM_SET[nType].fDiffAlphaRate, CTimer::GetTimeStep());
 
+    // RV (#3296): libGTASA inlines CMaths::Max(CMaths::Min(...)) for this cap (4409, Android's one-line
+    // form), but PC caps with these tests: that form gives other bytes (5245b0 differs) (mth, 2026-11-21)
     fTargetDiff = (1.0f - fDiffMult) * (fTargetAlpha - Alpha);
     if (fTargetDiff > fDiffCap)
         fTargetDiff = fDiffCap;
@@ -13889,9 +13895,13 @@ void CCam::Process_FollowPed_SA(const CVector &ThisCamsTarget, float TargetOrien
             if (pPed->m_pGroundPhysical)
                 fDiffMult = MIN(1.0f, fDiffMult * (pPed->GetMoveSpeed() - pPed->m_pGroundPhysical->GetMoveSpeed()).Magnitude());
             else
+                // RV (#3296): libGTASA inlines CMaths::Min here (3500, Android's text), but it gives other bytes
+                // (522d40 differs, and 5245b0, Process and CamControl with it) (mth, 2026-11-21)
                 fDiffMult = MIN(1.0f, fDiffMult * pPed->GetMoveSpeed().Magnitude());
         }
 
+        // RV (#3296): libGTASA inlines CMaths::Max(CMaths::Min(...)) for this cap (3503, Android's one-line
+        // form), but PC caps with these tests: that form gives other bytes (522d40 differs) (mth, 2026-11-21)
         fTargetDiff = (fHeadingBeta - fTargetBeta) * fDiffMult;
         if (fTargetDiff > fDiffCap)
             fTargetDiff = fDiffCap;
@@ -13906,6 +13916,8 @@ void CCam::Process_FollowPed_SA(const CVector &ThisCamsTarget, float TargetOrien
     else if (fTargetBeta < Beta - PI)
         fTargetBeta += TWOPI;
 
+    // RV (#3296): libGTASA inlines CMaths::Max here (3513, Android's text; FollowCar's line has it too), but it gives
+    // other bytes here (522d40 differs) (mth, 2026-11-21)
     float fCamControlBetaSpeed = (fTargetBeta - Beta) / MAX(1.0f, CTimer::GetTimeStep());
 
     float fTargetAlpha = CMaths::ASin(MAX(-1.0f, MIN(1.0f, Front.z)));
@@ -13952,6 +13964,8 @@ void CCam::Process_FollowPed_SA(const CVector &ThisCamsTarget, float TargetOrien
             fDiffCap *= fForceCamAlphaMult;
         }
 
+        // RV (#3296): libGTASA inlines CMaths::Max(CMaths::Min(...)) for this cap (3565, Android's one-line
+        // form), but PC caps with these tests: that form gives other bytes (522d40 differs) (mth, 2026-11-21)
         fTargetDiff = (fGroundAlpha - fTargetAlpha) * fDiffMult;
         if (fTargetDiff > fDiffCap)
             fTargetDiff = fDiffCap;
@@ -13970,6 +13984,8 @@ void CCam::Process_FollowPed_SA(const CVector &ThisCamsTarget, float TargetOrien
     fDiffMult = CMaths::Pow(PEDCAM_SET[nType].fDiffAlphaRate, CTimer::GetTimeStep());
     fDiffCap = CTimer::GetTimeStep() * PEDCAM_SET[nType].fDiffAlphaCap;
 
+    // RV (#3296): libGTASA inlines CMaths::Max(CMaths::Min(...)) for this cap (3579, Android's one-line
+    // form), but PC caps with these tests: that form gives other bytes (522d40 differs) (mth, 2026-11-21)
     fTargetDiff = (1.0f - fDiffMult) * (fTargetAlpha - Alpha);
     if (fTargetDiff > fDiffCap)
         fTargetDiff = fDiffCap;

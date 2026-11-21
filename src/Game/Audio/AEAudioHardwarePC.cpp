@@ -551,6 +551,8 @@ void CAEAudioHardware::GetBeatInfo(tBeatInfo *pComplexBeatInfo)
     {
         LastBeatIndex = gBeatInfo.BeatNumber;
         if (LastBeatIndex >= 0)
+            // RV (#3296): libGTASA inlines CMaths::Max here (1364, Android's float `CMaths::Max(0.0f, PlayTimeMs -
+            // 50)`), but PC clamps the int: CMaths::Max gives other bytes (4d8fa0 differs) (mth, 2026-11-21)
             PlayTimeMs = MAX(0, PlayTimeMs - 50);
 
         gBeatInfo.bBeatInfoPresent = true;
