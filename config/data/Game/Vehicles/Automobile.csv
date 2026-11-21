@@ -49,8 +49,8 @@ address,source,symbol,size,fill
 8d31c4,src/Game/Vehicles/Automobile.cpp,?VEH_DAMAGE_TEMPACT_IMPLIM@?BH@??VehicleDamage@CAutomobile@@UAEXMGPAVCEntity@@PAVCVector@@1W4eWeaponType@@@Z@4MA,4,00
 8d31c8,src/Game/Vehicles/Automobile.cpp,?VEH_DAMAGE_TEMPACT_DOTLIM@?BH@??VehicleDamage@CAutomobile@@UAEXMGPAVCEntity@@PAVCVector@@1W4eWeaponType@@@Z@4MA,4,00
 8d31cc,src/Game/Vehicles/Automobile.cpp,?BONNET_DRAG_MULT@?1??ProcessSwingingDoor@CAutomobile@@QAEXHW4eDoors@@@Z@4MA,4,00
-8d31d0,src/Game/Vehicles/Automobile.cpp,?COMBINE_MIDDLE_WHEEL_POS@?DM@??UpdateWheelMatrix@CAutomobile@@QAEXHH@Z@4MA,4,00
-8d31d4,src/Game/Vehicles/Automobile.cpp,?COMBINE_MIDDLE_WHEEL_SIZE@?DM@??UpdateWheelMatrix@CAutomobile@@QAEXHH@Z@4MA,4,00
+8d31d0,src/Game/Vehicles/Automobile.cpp,?COMBINE_MIDDLE_WHEEL_POS@?EA@??UpdateWheelMatrix@CAutomobile@@QAEXHH@Z@4MA,4,00
+8d31d4,src/Game/Vehicles/Automobile.cpp,?COMBINE_MIDDLE_WHEEL_SIZE@?EA@??UpdateWheelMatrix@CAutomobile@@QAEXHH@Z@4MA,4,00
 8d31d8,src/Game/Vehicles/Automobile.cpp,?aBanditoSuspensionComponents@?NG@??PreRender@CAutomobile@@UAEXXZ@4PAIA,16,00
 8d31e8,src/Game/Vehicles/Automobile.cpp,?COMBINE_CHASSIS_ROLL_SPEED@?NC@??PreRender@CAutomobile@@UAEXXZ@4MA,4,00
 8d31ec,src/Game/Vehicles/Automobile.cpp,?COMBINE_CHASSIS_ROLL_LIMIT@?MN@??PreRender@CAutomobile@@UAEXXZ@4MA,4,00
