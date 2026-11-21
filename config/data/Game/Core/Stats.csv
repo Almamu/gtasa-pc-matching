@@ -1,5 +1,6 @@
 address,source,symbol,size,fill
 85a700,src/Game/Core/Stats.cpp,__real@43c80000,4,00
+863e48,src/Game/Core/Stats.cpp,_MAX_HORIZ_MOUSE_ACCEL,84,00
 863e9c,src/Game/Core/Stats.cpp,??_C@_09GNKBPFJE@stat_i_?$CFd?$AA@,12,00
 863ea8,src/Game/Core/Stats.cpp,??_C@_09OPPBGCEF@stat_f_?$CFd?$AA@,12,00
 863eb4,src/Game/Core/Stats.cpp,??_C@_05NFGPCJDJ@?$CFd?3?$CFd?$AA@,8,00

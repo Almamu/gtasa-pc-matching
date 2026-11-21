@@ -21,34 +21,14 @@
 #include "../Vehicles/Automobile.h"
 #include "../Core/ModelIds.h"
 
-// real name unknown: nothing in the original refers to c80720-c80723, the start of the file's .bss, ahead of the
-// header constants (was unk_c80720)
-int32 watercannonUnreferencedWord;
+// Android's, as this file defines it (its watercannon.cpp:24; the original's macro name isn't in the DWARF)
+#define DEGTORAD(x) ((x) * PI / 180.0f)
+
 CWaterCannon CWaterCannons::aCannons[NUM_WATERCANNONS];
-
-// Android's statics; written at several offsets, so declared here and left in the asm (c80550 and c80700)
-extern RwIm3DVertex WaterCannonVertices[12];
-extern RwImVertexIndex WaterCannonIndexList[18];
-
-// In the file's read-only data, so they aren't folded into the expressions that use them; no names on Android
-// libGTASA's DWARF name (a TweakFloat of this file), matched by use in CWaterCannon::PushPeds (was unk_872a28)
-extern "C" const float WATER_CANNON_SPEED_FRACTION;  // 0.1f
-// libGTASA's DWARF name (a TweakFloat of this file), matched by use in CWaterCannon::PushPeds (was unk_872a2c)
-extern "C" const float WATER_CANNON_PUSH_FRACTION;  // 0.1f
-// The fire truck's and SWAT van's cannon constants (CAutomobile::FireTruckControl): libGTASA's DWARF names, twelve
-// constants of this file with the same values in the same order (the PC binary has them as data)
-extern "C" const float PLAYER_FIRETRUCK_ELEVATION_MAX;  // 20 degrees in radians (was unk_872a30)
-extern "C" const float PLAYER_FIRETRUCK_ELEVATION_MIN;  // -20 degrees (was unk_872a34)
-extern "C" const float PLAYER_FIRETRUCK_GUN_ELEVATION;  // 15 degrees (was unk_872a38)
-extern "C" const float PLAYER_SWATVAN_ELEVATION_MAX;  // 35 degrees (was unk_872a3c)
-extern "C" const float PLAYER_SWATVAN_ELEVATION_MIN;  // -10 degrees (was unk_872a40)
-extern "C" const float PLAYER_SWATVAN_GUN_ELEVATION;  // 22 degrees (was unk_872a44)
-extern "C" const float PLAYER_FIRETRUCK_ROTATE_RATE;  // 0.05f (was unk_872a48)
-extern "C" const float PLAYER_FIRETRUCK_ELEVATE_RATE;  // 0.02f (was unk_872a4c)
-extern "C" const float FIRETRUCK_NOZZLE_LENGTH;  // 1.2f (was unk_872a50)
-extern "C" const float SWATVAN_NOZZLE_LENGTH;  // 2.0f (was unk_872a54)
-extern "C" const float FIRETRUCK_JET_SPEED;  // 0.5f (was unk_872a58)
-extern "C" const float SWATVAN_JET_SPEED;  // 0.4f (was unk_872a5c)
+// Android's statics, in libGTASA's order (DWARF: WaterCannonIndexList 39, WaterCannonVertices 40; Android's text has them
+// reversed); the original's .bss has the vertices first (c80550) and the indices after them (c80700-c80723)
+static RwImVertexIndex WaterCannonIndexList[18];
+static RwIm3DVertex WaterCannonVertices[12];
 
 void CWaterCannon::Init()
 {
@@ -260,6 +240,10 @@ void CWaterCannon::Render()
     RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
 }
 
+// libGTASA's DWARF: two TweakFloats of this file (no DW_AT_external), declared at 326-327, right before PushPeds (330)
+static TweakFloat WATER_CANNON_SPEED_FRACTION = 0.1f;
+static TweakFloat WATER_CANNON_PUSH_FRACTION = 0.1f;
+
 // The hit block declares Android's vWaterSpeed and vWaterPos references (the DWARF's, 373/374, no location) and passes
 // them to the event, which keeps the squared distance's x term the original's: they replace #2518's unused local (tagm,
 // 2026-11-16). The pushes are written as libGTASA's columns order them (385/390: outer `*` 48, inner `*` 77, `.x` 92,
@@ -402,6 +386,26 @@ void CWaterCannons::Render()
         }
     }
 }
+
+// libGTASA's DWARF: twelve TweakFloats of this file, declared at 530-545 in groups of 3, 3, 2, 2, 2, right before
+// FireTruckControl (551), with these values. The angles are Android's DEGTORAD forms: libGTASA's values are clang's float
+// folding of them (35 and 22 degrees come out 1 ulp above PC's), PC's (872a30-872a44) cl's folding in double
+static TweakFloat PLAYER_FIRETRUCK_ELEVATION_MAX = DEGTORAD(20.0f);
+static TweakFloat PLAYER_FIRETRUCK_ELEVATION_MIN = DEGTORAD(-20.0f);
+static TweakFloat PLAYER_FIRETRUCK_GUN_ELEVATION = DEGTORAD(15.0f);
+
+static TweakFloat PLAYER_SWATVAN_ELEVATION_MAX = DEGTORAD(35.0f);
+static TweakFloat PLAYER_SWATVAN_ELEVATION_MIN = DEGTORAD(-10.0f);
+static TweakFloat PLAYER_SWATVAN_GUN_ELEVATION = DEGTORAD(22.0f);
+
+static TweakFloat PLAYER_FIRETRUCK_ROTATE_RATE = 0.05f;
+static TweakFloat PLAYER_FIRETRUCK_ELEVATE_RATE = 0.02f;
+
+static TweakFloat FIRETRUCK_NOZZLE_LENGTH = 1.2f;
+static TweakFloat SWATVAN_NOZZLE_LENGTH = 2.0f;
+
+static TweakFloat FIRETRUCK_JET_SPEED = 0.5f;
+static TweakFloat SWATVAN_JET_SPEED = 0.4f;
 
 void CAutomobile::FireTruckControl(CFire *pFire)
 {
@@ -547,3 +551,4 @@ void CAutomobile::FireTruckControl(CFire *pFire)
         CWaterCannons::UpdateOne((UInt32)this, &XFormed, &Speed);
     }
 }
+

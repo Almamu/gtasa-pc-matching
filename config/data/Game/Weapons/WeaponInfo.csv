@@ -1,5 +1,5 @@
 address,source,symbol,size,fill
-872cdc,src/Game/Weapons/WeaponInfo.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
+872cdc,src/Game/Weapons/WeaponInfo.cpp,_MAX_HORIZ_MOUSE_ACCEL,16,00
 872cec,src/Game/Weapons/WeaponInfo.cpp,??_C@_06EAEHPAKO@ARMOUR?$AA@,8,00
 872cf4,src/Game/Weapons/WeaponInfo.cpp,??_C@_09GCNACFAF@PARACHUTE?$AA@,12,00
 872d00,src/Game/Weapons/WeaponInfo.cpp,??_C@_08NHJOBEJH@INFRARED?$AA@,12,00

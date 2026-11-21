@@ -32,10 +32,6 @@
 #include <stdio.h>
 #include <string.h>
 
-// PC only: CheckForStatsMessage and DisplayScriptStatUpdateMessage show nothing while it's set (as in Draw.cpp)
-// real name unknown: named from its use in CStats::CheckForStatsMessage (was unk_b6f065)
-extern "C" bool bHideStatUpdateMessages;
-
 // The stats screen's lists, as Android's Stats.cpp defines them: PC's .data (8cd8a0) has the same entries
 sStatStruct StatsPlayerList[25] = {
     {FAT, NUMBER_IS_CHART, 1, 0},
@@ -299,8 +295,8 @@ sStatStruct StatsMiscList[13] = {
 UInt32 CStats::DebugStatValue;
 // The functions are defined in Android's order (its DWARF's decl_lines), the original's, with BuildStatLine after
 // ConstructStatLine, which inlines it. ConstructStatLine's registers follow several of its string literals' symbol numbers
-// mod 64 (docs/symptoms/2026-11-12-1349-*): in this order it matches with no pad, at 37 of 64 counts, with room for 1
-// more symbol ahead of it and 2 fewer.
+// mod 64 (docs/symptoms/2026-11-12-1349-*): in this order it matches with no pad, with room for 2 fewer symbols ahead of
+// it and none more (the TweakFloats below are the DWARF's file statics, defined at their users, so they cost nothing here).
 float CStats::StatTypesFloat[MAX_FLOAT_STATS];
 Int32 CStats::StatTypesInt[223];
 float CStats::StatReactionValue[59];
@@ -339,31 +335,6 @@ UInt32 CStats::m_DeathCounter = 0;
 UInt32 CStats::m_MaxHealthCounter = 0;
 UInt32 CStats::m_AddToHealthCounter = 0;
 int32 CStats::m_LastWeaponTypeFired = 0;
-
-// UpdateStatsWhenDriving's four constants, in a block of their own at 863e68 and not the copies every other function shares,
-// so they aren't literals. Their names are libGTASA's DWARF names (TweakFloats of Stats.cpp there, as Android's text has
-// them), which were placeholders here (fDrivingSpeedSlow, fDrivingRateSlow, fDrivingSpeedFast, fDrivingRateFast)
-extern const float DRIVING_STD_STAT_SPEED;
-extern const float DRIVING_STD_STAT_RATE;
-extern const float DRIVING_FAST_STAT_SPEED;
-extern const float DRIVING_FAST_STAT_RATE;
-// UpdateStatsWhenFlying's and UpdateStatsWhenOnMotorBike's, likewise in blocks of their own (863e78 and 863e88), with
-// Android's names (TweakFloats there)
-extern const float FLYING_STD_STAT_SPEED;
-extern const float FLYING_STD_STAT_RATE;
-extern const float FLYING_FAST_STAT_SPEED;
-extern const float FLYING_FAST_STAT_RATE;
-extern const float MOTORBIKE_STD_STAT_SPEED;
-extern const float MOTORBIKE_STD_STAT_RATE;
-extern const float MOTORBIKE_FAST_STAT_SPEED;
-extern const float MOTORBIKE_FAST_STAT_RATE;
-extern const float MOTORBIKE_STD_STAT_SPEED_MIN;
-// UpdateStatsWhenCycling's, at 863e54
-extern const float CYCLE_SKILL_SPEED_STD;
-extern const float CYCLE_SKILL_SPEED_INAIR;
-extern const float CYCLE_SKILL_INC_STD;
-extern const float CYCLE_SKILL_INC_SPRINT;
-extern const float CYCLE_SKILL_INC_SPECIAL;
 
 void CStats::Init()
 {
@@ -626,11 +597,6 @@ Int32 CStats::FindLeastFavoriteRadioStation()
 
     return LeastFavouriteStation;
 }
-
-const float DRIVING_STD_STAT_SPEED = 0.2f;
-const float DRIVING_STD_STAT_RATE = 0.5f;
-const float DRIVING_FAST_STAT_SPEED = 0.8f;
-const float DRIVING_FAST_STAT_RATE = 1.5f;
 
 char *CStats::FindCriminalRatingString()
 {
@@ -1558,6 +1524,12 @@ void CStats::ProcessReactionStatsOnDecrement(UInt8 index)
 #undef STAT_NUMBER_LINE
 #undef STAT_TWO_NUMBER_LINE
 
+// PC only: CheckForStatsMessage and DisplayScriptStatUpdateMessage show nothing while it's set (as in Draw.cpp). There's
+// no DWARF for it, so where the original declared it is unknown; it's declared here, ahead of its first user. At the top of
+// the file it would put ConstructStatLine one symbol out of its window (above)
+// real name unknown: named from its use in CStats::CheckForStatsMessage (was unk_b6f065)
+extern "C" bool bHideStatUpdateMessages;
+
 // PC doesn't show one while the pad's just out of the front end, another help message is up or one was shown since the
 // last call (m_byteB794D4), and clears m_byteB794D4 when it doesn't
 void CStats::DisplayScriptStatUpdateMessage(UInt8 IncOrDec, UInt32 StatIndex, float fValue)
@@ -1952,6 +1924,14 @@ void CStats::UpdateStatsWhenRunning()
         m_RunningCounter += CTimer::GetTimeElapsedInMilliseconds();
 }
 
+// libGTASA's DWARF: TweakFloats of this file (no DW_AT_external), declared at 2575-2579, right before UpdateStatsWhenCycling
+// (2581). cl writes them as the file's own .rdata (863e54) in definition order, not as the __real@ copies other functions share
+static TweakFloat CYCLE_SKILL_SPEED_STD = 0.2f;
+static TweakFloat CYCLE_SKILL_SPEED_INAIR = 0.05f;
+static TweakFloat CYCLE_SKILL_INC_STD = 1.0f;
+static TweakFloat CYCLE_SKILL_INC_SPRINT = 1.5f;
+static TweakFloat CYCLE_SKILL_INC_SPECIAL = 3.0f;
+
 void CStats::UpdateStatsWhenCycling(bool bSprinting, CBmx *pBmx)
 {
     // StatReactionValue: [27] and [26] STAT_EXERCISE_RATE_CYCLE_SPRINT and _CYCLE, [33] STAT_TIMELIMIT_CYCLE_STAMINA,
@@ -1992,12 +1972,6 @@ void CStats::UpdateStatsWhenCycling(bool bSprinting, CBmx *pBmx)
     }
 }
 
-const float CYCLE_SKILL_SPEED_STD = 0.2f;
-const float CYCLE_SKILL_SPEED_INAIR = 0.05f;
-const float CYCLE_SKILL_INC_STD = 1.0f;
-const float CYCLE_SKILL_INC_SPRINT = 1.5f;
-const float CYCLE_SKILL_INC_SPECIAL = 3.0f;
-
 void CStats::UpdateStatsWhenSwimming(bool bUnderWater, bool bSprinting)
 {
     // StatReactionValue[29] and [28]: STAT_EXERCISE_RATE_SWIM_SPRINT and STAT_EXERCISE_RATE_SWIM
@@ -2026,6 +2000,12 @@ void CStats::UpdateStatsWhenSwimming(bool bUnderWater, bool bSprinting)
     }
 }
 
+// libGTASA's DWARF: TweakFloats of this file, declared at 2668-2671, right before UpdateStatsWhenDriving (2673); 863e68
+static TweakFloat DRIVING_STD_STAT_SPEED = 0.2f;
+static TweakFloat DRIVING_STD_STAT_RATE = 0.5f;
+static TweakFloat DRIVING_FAST_STAT_SPEED = 0.8f;
+static TweakFloat DRIVING_FAST_STAT_RATE = 1.5f;
+
 void CStats::UpdateStatsWhenDriving(CVehicle *pVehicle)
 {
     CAutomobile *pCar = NULL;
@@ -2047,6 +2027,12 @@ void CStats::UpdateStatsWhenDriving(CVehicle *pVehicle)
             m_DrivingCounter += DRIVING_STD_STAT_RATE * CTimer::GetTimeElapsedInMilliseconds();
     }
 }
+
+// libGTASA's DWARF: TweakFloats of this file, declared at 2705-2708, right before UpdateStatsWhenFlying (2710); 863e78
+static TweakFloat FLYING_STD_STAT_SPEED = 0.5f;
+static TweakFloat FLYING_STD_STAT_RATE = 0.5f;
+static TweakFloat FLYING_FAST_STAT_SPEED = 1.3f;
+static TweakFloat FLYING_FAST_STAT_RATE = 1.5f;
 
 void CStats::UpdateStatsWhenFlying(CVehicle *pVehicle)
 {
@@ -2071,6 +2057,13 @@ void CStats::UpdateStatsWhenFlying(CVehicle *pVehicle)
     }
 }
 
+// libGTASA's DWARF: TweakFloats of this file, declared at 2773-2777, right before UpdateStatsWhenOnMotorBike (2779); 863e88
+static TweakFloat MOTORBIKE_STD_STAT_SPEED = 0.2f;
+static TweakFloat MOTORBIKE_STD_STAT_RATE = 0.5f;
+static TweakFloat MOTORBIKE_FAST_STAT_SPEED = 0.6f;
+static TweakFloat MOTORBIKE_FAST_STAT_RATE = 1.5f;
+static TweakFloat MOTORBIKE_STD_STAT_SPEED_MIN = 0.1f;
+
 void CStats::UpdateStatsWhenOnMotorBike(CBike *pBike)
 {
     if (m_BikeCounter > StatReactionValue[STAT_TIMELIMIT_MOTORBIKE_SKILL] * 1000.0f)
@@ -2090,16 +2083,6 @@ void CStats::UpdateStatsWhenOnMotorBike(CBike *pBike)
             m_BikeCounter += MOTORBIKE_STD_STAT_RATE * CTimer::GetTimeElapsedInMilliseconds();
     }
 }
-
-const float FLYING_STD_STAT_SPEED = 0.5f;
-const float FLYING_STD_STAT_RATE = 0.5f;
-const float FLYING_FAST_STAT_SPEED = 1.3f;
-const float FLYING_FAST_STAT_RATE = 1.5f;
-const float MOTORBIKE_STD_STAT_SPEED = 0.2f;
-const float MOTORBIKE_STD_STAT_RATE = 0.5f;
-const float MOTORBIKE_FAST_STAT_SPEED = 0.6f;
-const float MOTORBIKE_FAST_STAT_RATE = 1.5f;
-const float MOTORBIKE_STD_STAT_SPEED_MIN = 0.1f;
 
 void CStats::UpdateStatsWhenWeaponHit(int32 nWeaponType)
 {
@@ -2164,7 +2147,10 @@ void CStats::UpdateStatsAddToHealth(uint32 nAdd)
 // PC's tuning values differ from Android's (MAX_HEALTH_MULT is 176 here, and the fat multipliers are negative and added),
 // and it divides by 1000 less the base level where Android has the difference worked out (800 and 950). FIGHT_SPEED
 // returns where the others break, which leaves JUMP_SPEED the shared tail as in the original, and each `stat / 1000.0f`
-// is bracketed so cl multiplies by the 0.001 before the tuning value.
+// is bracketed so cl multiplies by the 0.001 before the tuning value. libGTASA's DWARF declares each case's tuning statics
+// inside that case (decl_lines 2885-3030, only the base levels and MAX_HEALTH_MULT up here), as Android's text does, but
+// cl 13 rejects that without braces (C2360: the initialisation is skipped by the next case label), so PC's source can't be
+// mobile's form here (class RV)
 float CStats::GetFatAndMuscleModifier(eStatModAbilities nAbility)
 {
     static float BASE_FAT_LEVEL = 200.0f;

@@ -82,9 +82,9 @@ eWeaponType CWeaponInfo::FindWeaponType(const char *pString)
     return WEAPONTYPE_UNARMED;
 }
 
-// 0x872CE8: 0.04f, a const global apart from the pool of literals, whose copy elsewhere is 0x858CEC (a literal here would
-// be folded into that one)
-extern const float HEAD_RANGE_MULT;
+// 0x872CE8: 0.04f, this file's own .rdata apart from the pool of literals, whose copy elsewhere is 0x858CEC. libGTASA's
+// DWARF has it as a TweakFloat (const float) of this file (no DW_AT_external) at 189, right before GetTargetHeadRange (191)
+static const float HEAD_RANGE_MULT = 0.04f;
 
 float CWeaponInfo::GetTargetHeadRange()
 {

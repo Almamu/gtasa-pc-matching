@@ -23861,13 +23861,11 @@ rdata/0087275c.asm
 rdata/0087281c_unk_87281c.asm
 rdata/008729b0_unk_8729b0.asm
 rdata/008729bc_aDone.asm
-rdata/00872a28_unk_872a28.asm
 rdata/00872a60_ZTV25CAEWaterCannonAudioEntity.asm
 rdata/00872b18_aLegr.asm
 rdata/00872b4c_unk_872b4c.asm
 rdata/00872bdc_unk_872bdc.asm
 rdata/00872be8_aCodeprj.asm
-rdata/00872ce8_unk_872ce8.asm
 rdata/00872cec_aArmour.asm
 rdata/00872ed8_aGrandTheftAuto.asm
 rdata/00872ef8_CODECAPI_CURRENTCHANGELIST.asm
@@ -24169,6 +24167,7 @@ data/008d2fec_unk_8d2fec.asm
 data/008d2ff0_unk_8d2ff0.asm
 data/008d2ff8_unk_8d2ff8.asm
 data/008d3000.asm
+data/008d3038_unk_8d3038.asm
 data/008d3138_unk_8d3138.asm
 data/008d31b0_unk_8d31b0.asm
 data/008d31cc_unk_8d31cc.asm
@@ -24542,7 +24541,6 @@ bss/00c7c5a8_unk_c7c5a8.asm
 bss/00c803e8_unk_c803e8.asm
 bss/00c80458_ZN9CSprite2d15nextBufferIndexE.asm
 bss/00c80550_unk_c80550.asm
-bss/00c80720_unk_c80720.asm
 bss/00c812a8_unk_c812a8.asm
 bss/00c81410_CWeather__m_fFogDensity.asm
 bss/00c81450_ZN14CWindModifiers6NumberE.asm
