@@ -3272,7 +3272,9 @@ void CPedPotentialCollisionScanner::ScanForPedPotentialCollisionEvents(const CPe
 
     // PC passes 0.01f as a literal (Android's fSmallVelAmountSqr is a static), and reads 0.25f from a constant of its
     // own, beside fTooCloseToQuitDistSqr: its name isn't known, so it's invented from its use. 0.923f is Android's
-    // literal: its __real@3f6c49ba (86cd98) comes after these statics and TaskGoTo.cpp's literal reads the same copy
+    // literal: its __real@3f6c49ba (86cd98) comes after these statics and TaskGoTo.cpp's literal reads the same copy.
+    // The 0.25f isn't Android's literal (:874): the exe's __real@3e800000 is 858c84 (264 readers), and 86cd94 is a copy
+    // only this function reads, so it's a static. The DWARF names only the two statics, ahead of the parameters
     static const float fTooCloseToQuitDistSqr = 1.0f;
     // real name unknown: named from its use in CPedPotentialCollisionScanner::ScanForPedPotentialCollisionEvents (was unk_86cd94)
     static const float fMinOtherPedVelSqr = 0.25f;

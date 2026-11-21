@@ -145,8 +145,9 @@ UInt16 miBomb = -1;
 UInt16 MI_WONG_DISH = -1;
 UInt16 miCjBearBottle = -1;
 UInt16 miCjCiggy = -1;
-// a model index nothing uses (Android has more of them, in another order)
-UInt16 miUnused = -1; // real name unknown: a model index nothing uses (was unk_8cd730)
+// libGTASA's MI_RHYMESBOOK: the DWARF (ModelIndices.cpp:195) and Android (:155) have it between MI_GANG_SMOKE (our
+// miCjCiggy) and MI_KMB_ROCK, where PC's is. Nothing on PC looks it up or reads it (was unk_8cd730)
+UInt16 MI_RHYMESBOOK = -1;
 UInt16 MI_KMB_ROCK = -1;
 UInt16 MI_KMB_PLANK = -1;
 UInt16 MI_KMB_BOMB = -1;

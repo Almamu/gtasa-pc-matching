@@ -11,7 +11,7 @@ name,label
 ?pAmbient@@3PAURpLight@@A,pAmbient
 ?pDirect@@3PAURpLight@@A,pDirect
 ?UpdateAtomicPrelitColours@@YAXPAURpAtomic@@M@Z,sub_5d6850
-?SHININESS_SCALE@@3MB,unk_86be90
+__real@437e0000,unk_86be90
 _MatFXMaterialDataOffset,unk_c9ab74
 _RpClumpForAllAtomics,_Z20RpClumpForAllAtomicsP7RpClumpPFP8RpAtomicS2_PvES3_
 _RpGeometryForAllMaterials,_Z25RpGeometryForAllMaterialsP10RpGeometryPFP10RpMaterialS2_PvES3_

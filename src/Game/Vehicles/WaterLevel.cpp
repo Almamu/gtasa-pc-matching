@@ -2372,9 +2372,6 @@ void CWaterLevel::RenderFlatWaterTriangle_OneLayer(Int32 X1, Int32 Y1, CRenPar P
 extern "C"
 {
     CVector VecForWaterNormalCalculation;
-    // a flag PC tests before storing each vertex of the detailed rectangles; nothing writes it, name unknown
-    // real name unknown: named from its use in CWaterLevel::RenderHighDetailWaterRectangle_OneLayer (was unk_c278e0)
-    extern bool bSkipDetailedIndices;
 }
 void CWaterLevel::RenderHighDetailWaterTriangle_OneLayer(Int32 X1, Int32 Y1, CRenPar P1, Int32 X2, Int32 Y2, CRenPar P2,
                                                          Int32 X3, Int32 Y3, CRenPar P3, Int32 WaterLayer,
@@ -2682,7 +2679,12 @@ void CWaterLevel::RenderHighDetailWaterRectangle_OneLayer(Int32 MinX, Int32 MaxX
                 break;
             }
 
-            if (!bSkipDetailedIndices)
+            // libGTASA's bSkipThis (WaterLevel.cpp:3677; Android's `bool bSkipThis;` at this spot): a static of this
+            // function, as its DIE comes ahead of the parameters (#3549), which clang folded, as nothing writes it. PC
+            // tests it (c278e0, ahead of HandleBeachToysStuff's statics)
+            static bool bSkipThis;
+
+            if (!bSkipThis)
             {
                 if (YLoop != 0 && XLoop != 0)
                 {
