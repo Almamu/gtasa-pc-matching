@@ -14,17 +14,6 @@ CAnimBlendHierarchy::CAnimBlendHierarchy()
     m_pLink = NULL;
 }
 
-CAnimBlendHierarchy::~CAnimBlendHierarchy()
-{
-    RemoveAnimSequences();
-}
-
-void CAnimBlendHierarchy::Shutdown()
-{
-    RemoveAnimSequences();
-    m_bIsCompressed = false;
-}
-
 CAnimBlendSequence *CAnimBlendHierarchy::FindSequence(char *pName)
 {
     uint32 key = CKeyGen::GetUppercaseKey(pName);
@@ -111,25 +100,6 @@ uint8 *CAnimBlendHierarchy::GetSequenceBlock()
     }
 
     return NULL;
-}
-
-void CAnimBlendHierarchy::RemoveAnimSequences()
-{
-    uint8 *pHeader = NULL;
-    if (m_pSequences)
-        pHeader = GetSequenceBlock();
-
-    CAnimManager::RemoveFromUncompressedCache(this);
-
-    if (m_pSequences)
-        delete[] m_pSequences;
-
-    m_pSequences = NULL;
-    m_NumSequences = 0;
-    m_fTotalTime = 0.0f;
-
-    if (pHeader)
-        CMemoryMgr::Free(pHeader);
 }
 
 void CAnimBlendHierarchy::Uncompress()
@@ -235,4 +205,34 @@ void CAnimBlendHierarchy::Print()
 
     for (int32 i = 0; i < m_NumSequences; i++)
         m_pSequences[i].Print();
+}
+
+void CAnimBlendHierarchy::RemoveAnimSequences()
+{
+    uint8 *pHeader = NULL;
+    if (m_pSequences)
+        pHeader = GetSequenceBlock();
+
+    CAnimManager::RemoveFromUncompressedCache(this);
+
+    if (m_pSequences)
+        delete[] m_pSequences;
+
+    m_pSequences = NULL;
+    m_NumSequences = 0;
+    m_fTotalTime = 0.0f;
+
+    if (pHeader)
+        CMemoryMgr::Free(pHeader);
+}
+
+CAnimBlendHierarchy::~CAnimBlendHierarchy()
+{
+    RemoveAnimSequences();
+}
+
+void CAnimBlendHierarchy::Shutdown()
+{
+    RemoveAnimSequences();
+    m_bIsCompressed = false;
 }

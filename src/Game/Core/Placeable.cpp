@@ -19,21 +19,6 @@ void CMatrixLink::Remove()
     m_pPrev->m_pNext = m_pNext;
 }
 
-void CMatrixLinkList::Init(int32 size)
-{
-    m_pStore = new CMatrixLink[size];
-
-    m_firstLink1.m_pNext = &m_lastLink1;
-    m_lastLink1.m_pPrev = &m_firstLink1;
-    m_firstLink2.m_pNext = &m_lastLink2;
-    m_lastLink2.m_pPrev = &m_firstLink2;
-    m_firstFreeLink.m_pNext = &m_lastFreeLink;
-    m_lastFreeLink.m_pPrev = &m_firstFreeLink;
-
-    while (size--)
-        m_firstFreeLink.Insert(&m_pStore[size]);
-}
-
 void CMatrixLinkList::Shutdown()
 {
     delete[] m_pStore;
@@ -118,14 +103,6 @@ int32 CMatrixLinkList::GetNumUsed2()
     return count;
 }
 
-CMatrixLinkList gMatrixList;
-
-void PrintNumMatrices(char *pChar)
-{
-    sprintf(pChar, "Free %d, Used %d, Used2 %d", gMatrixList.GetNumFree(), gMatrixList.GetNumUsed1(),
-            gMatrixList.GetNumUsed2());
-}
-
 RwV3d TransformPoint(const CSimpleTransform &t, const RwV3d &v)
 {
     RwV3d result;
@@ -135,6 +112,14 @@ RwV3d TransformPoint(const CSimpleTransform &t, const RwV3d &v)
     result.y = s * v.x + c * v.y + t.GetTranslate().y;
     result.z = v.z + t.GetTranslate().z;
     return result;
+}
+
+CMatrixLinkList gMatrixList;
+
+void PrintNumMatrices(char *pChar)
+{
+    sprintf(pChar, "Free %d, Used %d, Used2 %d", gMatrixList.GetNumFree(), gMatrixList.GetNumUsed1(),
+            gMatrixList.GetNumUsed2());
 }
 
 void TransformPoint(RwV3d &result, const CSimpleTransform &t, const RwV3d &v)
@@ -237,12 +222,6 @@ void CSimpleTransform::UpdateRwMatrix(RwMatrix *pMatrix) const
     RwMatrixUpdate(pMatrix);
 }
 
-void CSimpleTransform::UpdateMatrix(CMatrix *pMatrix) const
-{
-    pMatrix->SetTranslate(m_translate);
-    pMatrix->SetRotateZOnly(m_heading);
-}
-
 void CSimpleTransform::Invert(const CSimpleTransform &orig)
 {
     float c = CMaths::Cos(orig.m_heading);
@@ -253,35 +232,42 @@ void CSimpleTransform::Invert(const CSimpleTransform &orig)
     m_heading = -orig.m_heading;
 }
 
-CPlaceable::CPlaceable()
+void CPlaceable::ShutdownMatrixArray()
 {
-    m_pMat = NULL;
+    gMatrixList.Shutdown();
+}
+
+void CPlaceable::FreeStaticMatrix()
+{
+    gMatrixList.MoveToList1((CMatrixLink *)m_pMat);
+}
+
+void CMatrixLinkList::Init(int32 size)
+{
+    m_pStore = new CMatrixLink[size];
+
+    m_firstLink1.m_pNext = &m_lastLink1;
+    m_lastLink1.m_pPrev = &m_firstLink1;
+    m_firstLink2.m_pNext = &m_lastLink2;
+    m_lastLink2.m_pPrev = &m_firstLink2;
+    m_firstFreeLink.m_pNext = &m_lastFreeLink;
+    m_lastFreeLink.m_pPrev = &m_firstFreeLink;
+
+    while (size--)
+        m_firstFreeLink.Insert(&m_pStore[size]);
 }
 
 int32 numMatrices;
 
-CPlaceable::~CPlaceable()
+void CSimpleTransform::UpdateMatrix(CMatrix *pMatrix) const
 {
-    if (m_pMat)
-    {
-        RemoveMatrix();
-        numMatrices--;
-    }
-    m_pMat = &gDummyMatrix;
+    pMatrix->SetTranslate(m_translate);
+    pMatrix->SetRotateZOnly(m_heading);
 }
 
-void CPlaceable::SetMatrix(const CMatrix &mat)
+CPlaceable::CPlaceable()
 {
-    if (!m_pMat)
-    {
-        if (mat.zz == 1.0f)
-        {
-            m_transform = CSimpleTransform(mat);
-            return;
-        }
-        AllocateMatrix();
-    }
-    *m_pMat = mat;
+    m_pMat = NULL;
 }
 
 Bool8 CPlaceable::IsWithinArea(float x1, float y1, float x2, float y2) const
@@ -333,9 +319,23 @@ void CPlaceable::InitMatrixArray()
     gMatrixList.Init(900);
 }
 
-void CPlaceable::ShutdownMatrixArray()
+void CPlaceable::RemoveMatrix()
 {
-    gMatrixList.Shutdown();
+    CMatrixLink *pLink = (CMatrixLink *)m_pMat;
+    m_transform = CSimpleTransform(*m_pMat);
+    m_pMat = NULL;
+    pLink->pPlaceable = NULL;
+    gMatrixList.MoveToFreeList(pLink);
+}
+
+CPlaceable::~CPlaceable()
+{
+    if (m_pMat)
+    {
+        RemoveMatrix();
+        numMatrices--;
+    }
+    m_pMat = &gDummyMatrix;
 }
 
 void CPlaceable::AllocateStaticMatrix()
@@ -372,16 +372,16 @@ void CPlaceable::AllocateMatrix()
     }
 }
 
-void CPlaceable::FreeStaticMatrix()
+void CPlaceable::SetMatrix(const CMatrix &mat)
 {
-    gMatrixList.MoveToList1((CMatrixLink *)m_pMat);
-}
-
-void CPlaceable::RemoveMatrix()
-{
-    CMatrixLink *pLink = (CMatrixLink *)m_pMat;
-    m_transform = CSimpleTransform(*m_pMat);
-    m_pMat = NULL;
-    pLink->pPlaceable = NULL;
-    gMatrixList.MoveToFreeList(pLink);
+    if (!m_pMat)
+    {
+        if (mat.zz == 1.0f)
+        {
+            m_transform = CSimpleTransform(mat);
+            return;
+        }
+        AllocateMatrix();
+    }
+    *m_pMat = mat;
 }
