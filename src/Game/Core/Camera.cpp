@@ -972,8 +972,6 @@ void CCam::Process_AttachedCam()
     CWorld::pIgnoreEntity = NULL;
 }
 
-extern uint8 gCurCamColVars;
-
 bool CCam::Process_Cam_TwoPlayer_TestLOSs(CVector TempSource)
 {
     CColPoint colPoint;
