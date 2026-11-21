@@ -762,10 +762,10 @@ void CCam::Init()
     LookBehindCamWasInFront = false;
     field_30 = 0.0f;
     field_34 = 0.0f;
-    field_5c = 0.0f;
-    field_60 = 0.0f;
-    field_64 = 0.0f;
-    field_68 = 0.0f;
+    m_fCloseInPedHeightOffset = 0.0f;
+    m_fCloseInPedHeightOffsetSpeed = 0.0f;
+    m_fCloseInCarHeightOffset = 0.0f;
+    m_fCloseInCarHeightOffsetSpeed = 0.0f;
     field_7c = 0.0f;
     field_8c = 0.0f;
     field_48 = 0.0f;
@@ -11884,7 +11884,7 @@ void CCamera::CamControl()
                         }
                     }
 
-                    WellBufferMe(CarTargetCloseHeightOffset, &(Cams[ActiveCam].field_64), &(Cams[ActiveCam].field_68), 0.1f, 0.25f, false);
+                    WellBufferMe(CarTargetCloseHeightOffset, &(Cams[ActiveCam].m_fCloseInCarHeightOffset), &(Cams[ActiveCam].m_fCloseInCarHeightOffsetSpeed), 0.1f, 0.25f, false);
 
                 }
             }
@@ -11995,7 +11995,7 @@ void CCamera::CamControl()
                     }
                 }
 
-                WellBufferMe(PedTargetCloseHeightOffset, &(Cams[ActiveCam].field_5c), &(Cams[ActiveCam].field_60), 0.1f, 0.025, false);
+                WellBufferMe(PedTargetCloseHeightOffset, &(Cams[ActiveCam].m_fCloseInPedHeightOffset), &(Cams[ActiveCam].m_fCloseInPedHeightOffsetSpeed), 0.1f, 0.025, false);
 
                 CAttributeZone* pZoneLikeAGarage = NULL;
                 if(CCullZones::CamStairsForPlayer())
