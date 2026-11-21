@@ -242,12 +242,11 @@ RwBool _rwD3D9Im3DRenderOpen(void)
    by their indices (a few indices), with the index buffer (more), or in order (none), and drawn from the pool's own
    vertices with the UP calls if a lock or the draw fails.
 
-   Where it differs from the SDK's text (not available; its object is byte-identical to the exe): four parts are VC6
-   register and layout forms, each read off the object. The maintainer accepted the plain three as the original's
-   (class O on #3296, 2026-11-20); the identical-arms counter stays tagged FAKEMATCH (#3002):
-   - the large path's counter is an identical-arms `?:` on useTexCoords, which the next `if` tests again, so it costs
-     no compare; VC6 doesn't forward the merged value as it does a plain copy (#2993), and the colouring is the
-     object's (223 -> 73, fwd);
+   Where it differs from the SDK's text (not available; its object is byte-identical to the exe): three parts are VC6
+   register and layout forms, each read off the object. The maintainer accepted them as the original's (class O on
+   #3296, 2026-11-20). The large path's counter is a plain copy of numVertices, as in the unindexed path: fwd's
+   identical-arms `?:` on useTexCoords (#3002) isn't needed with the parts below, and VC6 gives the same code either
+   way (rwx; the `?:` only moved the jump tables' `$L` numbers up 2, where the object has 11 more than ours anyway):
    - one lockedVertices per path: VC6 gives the bottom frame slot to the 4-byte local that reaches the top reference
      count first, and the object shares its slot between two sibling-scope variables (73 -> 31, fwd);
    - the indexed fallback inside `if (FAILED(hr))`: with `if (SUCCEEDED(hr)) return TRUE;` VC6 inverts the test and
@@ -405,8 +404,7 @@ RwBool rxD3D9SubmitNode(RxPipelineNodeInstance *self, const RxPipelineNodeParam 
                                                   &lockedVertices, &CurrentBaseIndex3D))
                 {
                     const RwIm3DVertex *src = vertices;
-                    /* FAKEMATCH (#3002): identical arms, which the next if tests again, for the object's colouring */
-                    RwUInt32 i = useTexCoords ? numVertices : numVertices;
+                    RwUInt32 i = numVertices;
 
                     if (useTexCoords)
                     {
