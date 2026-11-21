@@ -1,7 +1,7 @@
 # 2026-11-21: symptoms from the leads, data, camera, payment, audit and tidy passes (doc16)
 
 **Done:** went through the rules found since doc15 (#3683): lds7 #3686, datH #3687, cam #3691, pay9 #3693, datI
-#3694, aud15 #3695 and tid1 #3696. crR (#3685), crT (#3689), crS (#3690) and crU (#3697, open) wrote their own files
+#3694, aud15 #3695 and tid1 #3696. crR (#3685), crT (#3689), crS (#3690) and crU (#3697, merged while this was written) wrote their own files
 (`2026-11-21-0720-*`, `0826-*`, `0831-*`, `1049-*`), so they aren't repeated here. Each claim was checked against
 main at dcbe32250 (source lines, data rows, the agents' splice and probe outputs).
 
@@ -35,6 +35,5 @@ RsSetPresetView's test with `viewNum < 0` first, and the rows picked the one `if
 cost something different from what a quick count says (C2 numbers for the first, 0 symbols for the second), so both
 were measured rather than predicted.
 
-**Next:** crU's #3697 is still open, and the 0720 correction cites it; if it changes before merging, re-check the
-51b850 row. Leads left by these passes: mblur.cpp's unnamed `0, 1, 2, 0, 2, 3` and `1` (8d5d50, 8d5d64), specialfx.h's
+**Next:** Leads left by these passes: mblur.cpp's unnamed `0, 1, 2, 0, 2, 3` and `1` (8d5d50, 8d5d64), specialfx.h's
 m_colDiamond (maintainer, PCH), #3622 (nothing backed fits 51a740's window).
