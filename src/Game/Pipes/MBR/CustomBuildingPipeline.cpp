@@ -473,8 +473,9 @@ void CCustomBuildingPipeline::CustomPipeRenderCB(RwResEntry *repEntry, void *obj
         if (envMap)
         {
             // 0xC02C70: a texture transform for the environment map's stage, which nothing else reads. A function
-            // static, as the car pipeline's matrix is in its CustomPipeRenderCB and the DN pipeline's envMatrixDN: the
-            // original has it after the file's .bss (c02c68-c02c70)
+            // static, as the car pipeline's matrices and the DN pipeline's envMatrixDN are, but here only by their
+            // analogy: libGTASA's MBR pipeline and Android's text have no such matrix, and a file-scope definition
+            // ahead of ObjPipeline gives the same layout (cl 8-aligns the 64-byte array in the file's .bss, c02c70)
             // real name unknown: named from its use in CCustomBuildingPipeline::CustomPipeRenderCB, after the car pipeline's matrix (was unk_c02c70)
             static RwReal envMatrixBuilding[4][4];
 

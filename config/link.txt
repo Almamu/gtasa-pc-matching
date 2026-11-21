@@ -24431,7 +24431,6 @@ bss/00c02c28_unk_c02c28.asm
 bss/00c02c68_ZN23CCustomBuildingPipeline11ObjPipelineE.asm
 bss/00c02c70_unk_c02c70.asm
 bss/00c02cb0_unk_c02cb0.asm
-bss/00c02d18_ZN24CCustomCarEnvMapPipeline21fakeEnvMapPipeMatDataE.asm
 bss/00c02d38_matrix2.asm
 bss/00c02db8_ZN14CGrassRenderer13m_windBendingE.asm
 bss/00c03980_ZN9CPlantMgr10m_scanCodeE.asm
