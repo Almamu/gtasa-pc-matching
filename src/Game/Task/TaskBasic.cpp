@@ -2867,12 +2867,18 @@ CTask *CTaskComplexSequence::CreateNextSubTask(CPed *pPed)
 
 CTask *CTaskComplexSequence::CreateNextSubTask(CPed *pPed, int &iProgress, int &iRepeatProgress)
 {
-    ++iProgress;
+    // libGTASA has one return (its epilogue on 3704's return row) and the local pNextSubTask (3652). Where its NULL
+    // is set, the evidence can't show: an r15c splice gives libGTASA's code and location lists with Android's
+    // `= NULL` initialiser and with these else arms alike (neither has a row). cl needs the arms, and the repeat
+    // count's test with its NULL arm first (class U, as #3418's default arms)
+    CTask *pNextSubTask;
+    iProgress++;
     if (m_iRepeatMode == REPEAT_NOT)
     {
         if (iProgress != MAX_SEQUENCE_SIZE && m_tasks[iProgress])
-            return m_tasks[iProgress]->Clone();
-        return NULL;
+            pNextSubTask = m_tasks[iProgress]->Clone();
+        else
+            pNextSubTask = NULL;
     }
     else
     {
@@ -2883,12 +2889,17 @@ CTask *CTaskComplexSequence::CreateNextSubTask(CPed *pPed, int &iProgress, int &
             iRepeatProgress++;
         }
         if (m_iRepeatMode == REPEAT_FOREVER)
-            return m_tasks[iProgress]->Clone();
-        // a repeat count: done once it has gone through that many times
-        if (iRepeatProgress == m_iRepeatMode)
-            return NULL;
-        return m_tasks[iProgress]->Clone();
+            pNextSubTask = m_tasks[iProgress]->Clone();
+        else
+        {
+            // a repeat count: done once it has gone through that many times
+            if (iRepeatProgress == m_iRepeatMode)
+                pNextSubTask = NULL;
+            else
+                pNextSubTask = m_tasks[iProgress]->Clone();
+        }
     }
+    return pNextSubTask;
 }
 
 CTask *CTaskComplexSequence::CreateFirstSubTask(CPed *pPed)

@@ -1,5 +1,5 @@
 address,source,symbol,size,fill
-86f0ec,src/Game/Task/TaskCarUtils.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
+86f0ec,src/Game/Task/TaskCarUtils.cpp,_MAX_HORIZ_MOUSE_ACCEL,32,00
 89b3e8,src/Game/Task/TaskCarUtils.cpp,?MakeUndraggedPassengerPedsLeaveCar@CCarEnterExit@@SAXABVCVehicle@@PBVCPed@@1@Z,36,00
 89b40c,src/Game/Task/TaskCarUtils.cpp,?MakeUndraggedDriverPedLeaveCar@CCarEnterExit@@SAXABVCVehicle@@ABVCPed@@@Z,36,00
 89b430,src/Game/Task/TaskCarUtils.cpp,?SetPedInCarDirect@CCarEnterExit@@SA_NPAVCPed@@PAVCVehicle@@H_N@Z,60,00

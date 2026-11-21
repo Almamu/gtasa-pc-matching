@@ -3653,8 +3653,11 @@ CTask *CTaskComplexFollowPatrolRoute::CreateSubTask(const int iTaskType)
         break;
     }
     case CTaskTypes::TASK_COMPLEX_FOLLOW_NODE_ROUTE:
+        // one return, as libGTASA's epilogue on 6357's row has it: the empty route's NULL store is the same value p
+        // already holds (class U, as #3418's arms: an r15c splice gives libGTASA's code and location lists with it
+        // and without it, and it has no row); cl needs it, where Android's `!= 0` block is 11 bytes off
         if (m_pRoute->GetSize() == 0)
-            return NULL;
+            p = NULL;
         else
         {
             if (m_iProgress == m_pRoute->GetSize())
@@ -4535,21 +4538,29 @@ bool CTaskComplexInvestigateDisturbance::MakeAbortable(CPed *pPed, const int iPr
 
 CTask *CTaskComplexInvestigateDisturbance::CreateNextSubTask(CPed *pPed)
 {
+    // libGTASA has one return (its epilogue on 7007's row) and p (6976), NULL before the switch. The scratch-head
+    // case and the default are #3418's form (class U): an r15c splice of Android's text with them gives libGTASA's
+    // code, location lists and scopes, and their stores have no row; cl needs both (without them the initialiser
+    // stays live in edi across GetTaskType)
+    CTask *p = NULL;
     switch (m_pSubTask->GetTaskType())
     {
     case CTaskTypes::TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL:
     case CTaskTypes::TASK_COMPLEX_SEEK_ENTITY:
-        return new CTaskSimpleRunAnim(pPed->m_motionAnimGroup, ANIM_STD_ROADCROSS, 4.0f, false);
+        p = new CTaskSimpleRunAnim(pPed->m_motionAnimGroup, ANIM_STD_ROADCROSS, 4.0f, false);
+        break;
     case CTaskTypes::TASK_SIMPLE_ANIM:
         pPed->Say(CONTEXT_GLOBAL_STEALTH_NOTHING_THERE, 0, 1.0f, false, false, false);
-        return new CTaskSimpleScratchHead();
+        p = new CTaskSimpleScratchHead();
+        break;
     // PC has a case for the scratch, which ends the task like the default
     case CTaskTypes::TASK_SIMPLE_SCRATCH_HEAD:
-        return NULL;
+        p = NULL;
+        break;
     case CTaskTypes::TASK_COMPLEX_TURN_TO_FACE_ENTITY:
         if (m_pSourceEntity)
         {
-            CTask *p = new CTaskComplexSeekEntity<CEntitySeekPosCalculatorFixedPos>(
+            p = new CTaskComplexSeekEntity<CEntitySeekPosCalculatorFixedPos>(
                 m_pSourceEntity, 50000, 1000, 0.5f,
                 CTaskComplexSeekEntity<CEntitySeekPosCalculatorFixedPos>::ms_fSlowDownDistance,
                 CTaskComplexSeekEntity<CEntitySeekPosCalculatorFixedPos>::ms_fFollowNodeThresholdHeightChange, true,
@@ -4557,17 +4568,20 @@ CTask *CTaskComplexInvestigateDisturbance::CreateNextSubTask(CPed *pPed)
             CEntitySeekPosCalculatorFixedPos seekPosCalculator(m_vTargetPos);
             ((CTaskComplexSeekEntity<CEntitySeekPosCalculatorFixedPos> *)p)
                 ->SetEntitySeekPosCalculator(seekPosCalculator);
-            return p;
         }
         else
         {
-            return new CTaskComplexGoToPointAndStandStill(PEDMOVE_WALK, m_vTargetPos,
-                                                          CTaskComplexGoToPointAndStandStill::ms_fTargetRadius,
-                                                          CTaskComplexGoToPointAndStandStill::ms_fSlowDownDistance,
-                                                          false, false);
+            p = new CTaskComplexGoToPointAndStandStill(PEDMOVE_WALK, m_vTargetPos,
+                                                       CTaskComplexGoToPointAndStandStill::ms_fTargetRadius,
+                                                       CTaskComplexGoToPointAndStandStill::ms_fSlowDownDistance,
+                                                       false, false);
         }
+        break;
+    default:
+        p = NULL;
+        break;
     }
-    return NULL;
+    return p;
 }
 
 CTask *CTaskComplexInvestigateDisturbance::CreateFirstSubTask(CPed *pPed)

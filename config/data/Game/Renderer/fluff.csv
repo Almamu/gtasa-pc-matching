@@ -7,5 +7,5 @@ address,source,symbol,size,fill
 872898,src/Game/Renderer/fluff.cpp,__real@bea00000,4,00
 8a1aa8,src/Game/Renderer/fluff.cpp,?Update@CEscalator@@QAEXXZ,44,00
 8a57a8,src/Game/Renderer/fluff.cpp,_$S2,28,00
-8d5b98,src/Game/Renderer/fluff.cpp,?TrailIndices@@3PAGA,64,00
+8d5890,src/Game/Renderer/fluff.cpp,?ScrollCharSet@@3PAEA,840,00
 c6e988,src/Game/Renderer/fluff.cpp,?fluffUnreferencedWord@@3HA,11552,00
