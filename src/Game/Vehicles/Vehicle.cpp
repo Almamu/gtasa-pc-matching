@@ -2211,6 +2211,8 @@ void CVehicle::ProcessSirenAndHorn(bool bHornAvailable)
 {
     if (UsesSiren())
     {
+        // ME (#3296): libGTASA's pWidgetHorn is mobile's horn widget, whose tap-hold time switches the siren (Android's
+        // text); PC reads pad 0's horn history (rvn2, 2026-11-21)
         if (!Pads[0].field_111[Pads[0].field_116])
         {
             if (Pads[0].field_111[(Pads[0].field_116 + 4) % 5] && !Pads[0].field_111[(Pads[0].field_116 + 1) % 5])

@@ -118,6 +118,8 @@ Int8 CRunningScript::ProcessCommands2600To2699(Int32 CurrCommand)
         ReadTextLabelFromScript(TextLabel, 8);
         Char *pString = TheText.Get(TextLabel);
 
+        // ME (#3296): libGTASA's pWidgetHelpText is mobile's help-widget queue test here (Android's text); PC compares
+        // the text with CHud's help message (rvn2, 2026-11-21)
         LatestCmpFlagResult = FALSE;
         if (CHud::HelpMessageShown())
         {
@@ -410,6 +412,9 @@ Int8 CRunningScript::ProcessCommands2600To2699(Int32 CurrCommand)
         static int32 nDebugInt32;
         nDebugInt32++;
         return 0;
+    // ME (#3296): libGTASA's ScriptDebugLog, currentMissionSlot, WidgetPos, TempString, MenuIndex, ItemIndex and the
+    // other locals of its later lines belong to mobile's own commands from IS_WIDGET_PRESSED on (widgets, logs, shops,
+    // checkpoints; Android's text), which PC's switch doesn't have (rvn2, 2026-11-21)
     }
     return -1;
 }

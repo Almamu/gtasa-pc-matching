@@ -678,6 +678,10 @@ unk_c1969c,__placed_dc19688,20
 unk_8d2fe8,__placed_d8d2fe8,0
 unk_8d2ff0,__placed_d8d2ff0,0
 unk_8d2ff4,__placed_d8d2ff4,0
-unk_8d2fb8,__placed_d8d2fb8,0
-unk_8d2fc0,__placed_d8d2fb8,8
-unk_8d2fc4,__placed_d8d2fb8,12
+unk_8d2fb8,__placed_d8d2f94,36
+unk_8d2fc0,__placed_d8d2f94,44
+unk_8d2fc4,__placed_d8d2f94,48
+aLL,__placed_d8d2f94,0
+aA@_2,__placed_d8d2f94,10
+a0a,__placed_d8d2f94,14
+aA@333?L_2,__placed_d8d2f94,18

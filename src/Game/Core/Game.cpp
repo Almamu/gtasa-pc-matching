@@ -512,6 +512,9 @@ void CGame::Process()
 
         CWorld::Process();
 
+        // ME (#3296): libGTASA's eOldMode, eMode, TotalCarsOnMap, bCpraceActive and bHeist4Active are mobile's traffic
+        // setting (MobileSettings MS_Traffic) and cprace/heist4 car density here (Android's text), which PC doesn't
+        // have (rvn2, 2026-11-21)
         g_LoadMonitor.EndFrame();
 
         if (!CTimer::bSkipProcessThisFrame)

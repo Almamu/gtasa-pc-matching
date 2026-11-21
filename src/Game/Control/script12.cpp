@@ -1055,7 +1055,8 @@ Int8 CRunningScript::ProcessCommands2300To2399(Int32 CurrCommand)
         CPostEffects::ScriptHeatHazeFXSwitch(ScriptParams[0]);
         return 0;
     case COMMAND_IS_HELP_MESSAGE_BEING_DISPLAYED:
-        // Android asks the touch interface's help widget
+        // ME (#3296): libGTASA's nNumQueuedMessages and pWidgetHelpText are mobile's help-widget query here (Android's
+        // text); PC asks CHud whether a help message is shown (rvn2, 2026-11-21)
         LatestCmpFlagResult = CHud::HelpMessageShown();
         UpdateCompareFlag(LatestCmpFlagResult);
         return 0;

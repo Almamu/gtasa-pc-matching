@@ -39,6 +39,15 @@
 #include "TaskBasic.h"
 #include "../Ragdoll/IKChain.h"
 
+// Android's (TaskPlayer.cpp:49-55), unread on PC as on mobile: the file's .data opens with them (8d2f94)
+float CTaskSimplePlayerOnFoot::FIGHTER_HEADING_CHANGE_RATE = -0.05f;
+float CTaskSimplePlayerOnFoot::DUCK_HEADING_CHANGE_RATE = 0.05f;
+float CTaskSimplePlayerOnFoot::SPRINT_THRESHOLD = 5.0f;
+float CTaskSimplePlayerOnFoot::SPRINT_MAX = 11.0f;
+float CTaskSimplePlayerOnFoot::SPRINT_TAPADD = 4.0f;
+float CTaskSimplePlayerOnFoot::SPRINT_HOLDSUB = 0.7f;
+float CTaskSimplePlayerOnFoot::SPRINT_RELEASESUB = 0.2f;
+
 CTaskSimplePlayerOnFoot::CTaskSimplePlayerOnFoot()
     : CTaskSimple(),
       m_nPlayerIdlesAnimBlock(CAnimManager::GetAnimationBlockIndex("playidles")),
@@ -112,8 +121,13 @@ bool CTaskSimplePlayerOnFoot::MakeAbortable(CPed *pPed, const int iPriority, con
     return bReturn;
 }
 
-// Android's, right before CTaskSimpleSwim's constructor (its TaskPlayer.cpp:1280-1291): the file's .data opens with
-// them (8d2fb8), in definition order
+// Android's, ahead of PlayerControlFighter (its TaskPlayer.cpp:810-811; libGTASA's DWARF :1015-1016), unread on PC as on
+// mobile: the exe's .data has them between the statics above and the swim ones (8d2fb0)
+float FIGHTER_STICK_BACKWARD_LIMIT = 0.75f;
+float FIGHTER_STICK_TURNONSPOT_LIMIT = 0.4f;
+
+// Android's, right before CTaskSimpleSwim's constructor (its TaskPlayer.cpp:1280-1291): they follow in the file's .data
+// (8d2fb8), in definition order
 float CTaskSimpleSwim::SWIM_BREAST_FORCE = 0.1f;
 float CTaskSimpleSwim::SWIM_CRAWL_FORCE = 0.3f;
 float CTaskSimpleSwim::SWIM_STOP_TIME = 15.0f;
@@ -388,6 +402,8 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPlayerPed *pPlayerPed)
     CPad *pPad = pPlayerPed->GetPadFromPlayer();
     CWeaponInfo *pWeaponInfo =
         CWeaponInfo::GetWeaponInfo(pPlayerPed->GetWeapon()->GetWeaponType(), pPlayerPed->GetWeaponSkill());
+    // RV (#3296): PC reads the weapon type again at each test, and libGTASA's WeaponType local (Android's, read once
+    // after pWeaponInfo) gives other bytes here (rvn2, 2026-11-21)
 
     if (pPlayerPed->GetPlayerData()->m_bHaveTargetSelected && !pPlayerPed->m_pEntLockOnTarget)
     {
@@ -515,6 +531,8 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPlayerPed *pPlayerPed)
         }
         else
         {
+            // ME (#3296): libGTASA's bCarryingItem is mobile's guard on this melee press (held entity, crane, first
+            // person; Android's text, with a HID choice of attack); PC takes the press alone (rvn2, 2026-11-21)
             if (pPad->MeleeAttackJustDown())
                 nAttackCombo = MCOMMAND_ATTACK_1;
             pStealthReadyAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPlayerPed->m_pRwObject, ANIM_STEALTH_READY);
@@ -1296,6 +1314,8 @@ void CTaskSimplePlayerOnFoot::PlayerControlDucked(CPlayerPed *pPlayerPed)
     {
         CAnimBlendAssociation *pAnim;
         pPlayerPed->GetPedIntelligence()->ClearTaskDuckSecondary();
+        // RV (#3296): libGTASA's TEST_PLAYER_BLEND_RUN_FROM_DUCK_SPEED is a function-local static (DIE order), but PC
+        // stores the 1.5f as an immediate, and `static float` gives other bytes (nol5, rvn2, 2026-11-21)
         float TEST_PLAYER_BLEND_RUN_FROM_DUCK_SPEED = 1.5f;
         if (pPlayerPed->GetPedIntelligence()->GetTaskUseGun() &&
             !pPlayerPed->GetPedIntelligence()->GetTaskUseGun()->GetWeaponInfo()->IsWeaponFlagSet(WEAPONINFO_AIMWITHARM))
@@ -2112,7 +2132,7 @@ static const float SWIM_BREAST_HEIGHT_BELOW_WATER = 0.4f;
 static const float SWIM_CRAWL_HEIGHT_BELOW_WATER = 0.2f;
 // Android's is 0.0075f
 static const float SWIM_UWATER_FLOAT_UP = 0.01f;
-// not in Android: the base of PC's water resistance
+// libGTASA's DWARF gap at :2607, where PC's own .rdata copy sits (not a __real@): a TweakFloat mobile doesn't read
 // real name unknown: named from its use in CTaskSimpleSwim::ProcessSwimmingResistance (was unk_8708d0)
 static const float SWIM_WATER_RESISTANCE_BASE = 0.9f;
 static const float SWIM_BUOYANCY_BOB_SPEED_LIMIT = 0.1f;

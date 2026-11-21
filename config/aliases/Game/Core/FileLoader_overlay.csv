@@ -388,7 +388,6 @@ name,label
 ?desiredNumVehiclesLoaded@CStreaming@@2HA,_ZN10CStreaming24desiredNumVehiclesLoadedE
 ?gString@@3PADA,gString
 ?g_fxMan@@3VFxManager_c@@A,g_fxMan
-?gravity@@3MA,gravity
 ?m_bHarvesterModelsRequested@CStreaming@@2_NA,unk_8e4b9c
 ?m_bStreamHarvesterModelsThisFrame@CStreaming@@2_NA,unk_8e4b9d
 ?m_pInfoPool@CVehicleStructure@CVehicleModelInfo@@2PAV?$CPool@VCVehicleStructure@CVehicleModelInfo@@V12@@@A,_ZN17CVehicleModelInfo17CVehicleStructure11m_pInfoPoolE
@@ -555,3 +554,4 @@ _sscanf,sscanf
 _strchr,strchr
 _strncmp,strncmp
 _strncpy,strncpy
+__real@3c03126f,gravity

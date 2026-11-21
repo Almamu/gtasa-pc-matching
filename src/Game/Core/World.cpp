@@ -2061,11 +2061,10 @@ void CWorld::TriggerExplosion(const CVector &vecPosition, float fEffectRadius, f
 extern UInt16 miBarBarrier10;
 extern UInt16 miBarBarrier12;
 extern UInt16 miKmbAtm3;
-extern float gravity;
 
 // Android's, with what PC's asm shows: the barrier and ATM models, (r - d) / r * 2 for LocalStrength, the damage as
 // LocalStrength * DamagePercentage * 1100, the vehicle's matrix read without allocating one, the vehicle's push as
-// Min(1, mass / std) * LocalStrength * impulse, and a ped's fall as time step * mass * gravity. Android's unused
+// Min(1, mass / std) * LocalStrength * impulse, and a ped's fall as time step * mass * 0.008. Android's unused
 // vecPhysicalPosition stays: without it cl keeps vecDistance.x in memory instead of on the FPU stack
 void CWorld::TriggerExplosionSectorList(CPtrList &list, const CVector &vecPosition, float fEffectRadius,
                                         float fImpulseMagnitude, CEntity *pExplodingEntity, CEntity *pExplosionOwner,
@@ -2273,7 +2272,7 @@ void CWorld::TriggerExplosionSectorList(CPtrList &list, const CVector &vecPositi
                                     }
                                     else
                                     {
-                                        vecForce.z += CTimer::GetTimeStep() * pPed->m_fMass * gravity;
+                                        vecForce.z += CTimer::GetTimeStep() * pPed->m_fMass * 0.008f;
                                     }
 
                                     pPed->ApplyMoveForce(vecForce);

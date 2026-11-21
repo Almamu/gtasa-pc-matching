@@ -2751,8 +2751,6 @@ void MatchAllModelStrings()
     CModelInfo::GetModelInfoUInt16("imy_bbox", &miImyBbox);
 }
 
-extern float gravity;
-
 // Android has it here too, between AddBuildingInstancesToWorld and MatchAllModelStrings, as the exe does (5b5360)
 void CObjectData::Initialise(char *pFilename, bool bReload)
 {
@@ -2824,7 +2822,7 @@ void CObjectData::Initialise(char *pFilename, bool bReload)
             ms_aObjectInfo[nObjectIndex].m_pFxSysBP = g_fxMan.FindFxSystemBP(fxName);
 
         ms_aObjectInfo[nObjectIndex].m_fBuoyancyConstant =
-            ms_aObjectInfo[nObjectIndex].m_fMass * (100.0f / fPercentSubmerged) * gravity;
+            ms_aObjectInfo[nObjectIndex].m_fMass * (100.0f / fPercentSubmerged) * 0.008f;
         ms_aObjectInfo[nObjectIndex].m_nCollisionDamageEffect = Num1;
         ms_aObjectInfo[nObjectIndex].m_nCollisionSpecial = Num2;
         ms_aObjectInfo[nObjectIndex].m_CamAvoidThis = CamAvoid;
