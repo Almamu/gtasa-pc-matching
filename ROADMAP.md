@@ -37,26 +37,25 @@ The code matches; this phase is about the source being the original's, readable 
 Today's build works on Linux (through wine) and Windows, but it needs Python, about 50 tools, binutils' GNU `ld` with a
 generated linker script, and several post-link passes. The goal is a build that needs far less.
 
-- Replace GNU `ld` and the linker script with the original's linker, VS.NET 2002's `LINK.EXE` 7.0, if its layout can be
-  reproduced (object order, `/ORDER`, section and COMDAT placement). The original was linked this way, so this is the
-  main research item.
+- Link with the original's linker, VS.NET 2002's `LINK.EXE` 7.0, in place of GNU `ld` and the generated linker script,
+  reproducing the original's layout (object order, `/ORDER`, section and COMDAT placement). The original was linked this
+  way, so it should be possible; it's the main research item, and the VS.NET 2002 solution (Phase 3) depends on it.
 - Reduce the post-link passes (the SecuROM step, the import table) to what an IDE can run as a post-build step.
 - Keep `tools/build.py` as the reference build and the checker until the new build matches on its own.
 - Separate the tools that are only for decompiling (try-func, data-rows, data-map, …) from the ones the build needs.
 
 ## Phase 3: IDE project files
 
-Anyone should be able to build a matching executable from their IDE. Options (decision open):
+Anyone should be able to build a matching executable from their IDE (decided 2026-11-21):
 
-| | VS.NET 2002 | VS2005 | VS2010 | VS2025 | Matches | Needs |
-|-|-|-|-|-|-|-|
-| A. Makefile (NMake) project calling the build | ✓ | ✓ | ✓ | ✓ | yes | Python, binutils |
-| B. Native VS2002 solution, linked by LINK 7.0 | ✓ | | | | yes | Phase 2's linker work |
-| C. MSBuild projects with a custom "v70" platform toolset driving cl 13 and VC6 | | | ✓ | ✓ | yes | Phase 2's linker work |
-| D. Non-matching build with the IDE's own compiler | | | ✓ | ✓ | no | nothing extra |
-
-Proposed order: A and D first (matching from any IDE now, plus a debuggable development build), then B once Phase 2's
-linker work succeeds, then C for VS2010 and VS2025. VS2005's project format can't swap compilers, so it stays on A.
+- **VS.NET 2002: a native solution.** The game, RenderWare (as a static library) and the libraries as projects, compiled
+  by cl 13 and linked by VS.NET 2002's own `LINK.EXE` 7.0, as the original was, with the SecuROM step as a post-build
+  step. It may assume VS.NET 2002 is installed on the machine. This depends on Phase 2's linker work.
+- **VS2005, VS2010 and VS2025: NMake (Makefile) projects.** Build, rebuild and clean call the matching build, and its
+  errors show in the IDE. They need no installed old compilers or complex setup: they use the portable copies of cl 13,
+  VC6, VC10 and ML 7 in `deps/`, as the build does today.
+- **A non-matching development build** with the IDE's own compiler may come later, for debugging and modding; it never
+  matches.
 
 The matching build will always need the original compilers: cl 13.00.9466 (game), VC6 SP5 with the Processor Pack
 (RenderWare), VC10 (the patched executable's `dual` functions) and ML 7 (the SecuROM slots). They're in `deps/`
