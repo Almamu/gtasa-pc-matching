@@ -164,7 +164,7 @@ _RwMatrixRotate,_Z14RwMatrixRotateP11RwMatrixTagPK5RwV3df15RwOpCombineType
 __local_src_Game_Peds_Ped_?FLASH_BLEND_MULT@?7??SetGunFlashAlpha@CPed@@QAEX_N@Z@4HA,unk_8d21dc
 __local_src_Game_Peds_Ped_?PLAYER_LIGHTING_CHANGE_RATE@?CP@??ProcessEntityCollision@CPed@@UAEHPAVCEntity@@PAVCColPoint@@@Z@4MA,unk_8d21e4
 __local_src_Game_Peds_Ped_?bPlayerShoulderRotation@?1??ShoulderBoneRotation@CPed@@SAXPAURpClump@@@Z@4_NA,unk_8d21e0
-__local_src_Game_Peds_Ped_?fWobbleAngleMult@?1??PreRenderAfterTest@CPed@@QAEXXZ@4MA,unk_8d21f0
+__local_src_Game_Peds_Ped_?wobbleDepth@?GE@??PreRenderAfterTest@CPed@@QAEXXZ@4MA,unk_8d21f0
 __local_src_Game_Peds_Ped_?yOffset@?CC@??DoFootLanded@CPed@@QAEX_NE@Z@4MA,unk_8d21e8
 __local_src_Game_Peds_Ped_?zOffset@?CC@??DoFootLanded@CPed@@QAEX_NE@Z@4MA,unk_8d21ec
 __local_src_Game_Peds_Ped__BIKE_RIDING_SKILL_LIMIT,unk_86c2a4

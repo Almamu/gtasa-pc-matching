@@ -4935,11 +4935,6 @@ CColPoint aAutomobileColPoints[12];
 // PC tests STATUS_GHOST the other way round from Android's
 int32 CAutomobile::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
 {
-    // a .bss float only this function reads, after vecTURBAR, where a function's static goes (docs/decompiling.md,
-    // "The order of a file's .bss"): zero, as nothing writes it
-    // real name unknown: named from its use in CAutomobile::ProcessEntityCollision (was unk_c1c214)
-    static float fLineColChangeOffset;
-
     if (GetStatus() != STATUS_SIMPLE)
     {
         m_nVehicleFlags.bVehicleColProcessed = true;
@@ -5109,9 +5104,14 @@ int32 CAutomobile::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoint
 
         if (nNoOfWheelCollisions > 0 && pEntity->GetIsTypeBuilding() && pHandling->fSuspensionHighSpdComDamp > 0.0f)
         {
-            // PC's statics are these two (at 8d3200 and 8d31fc: a function's statics are in reverse order); Android's
-            // TEST_CAR_LINE_COL_SUB_CHANGE (0.3f) and TEST_CAR_LINE_COL_DEPTH_MULT (1.0f) are constants here
+            // PC's .data statics are MIN and MAX (at 8d3200 and 8d31fc: a function's statics are in reverse order);
+            // Android's TEST_CAR_LINE_COL_DEPTH_MULT (1.0f) is a constant here. TEST_CAR_LINE_COL_SUB_CHANGE is the
+            // .bss float subtracted from the change (c1c214, after vecTURBAR, where a function's static goes): zero, as
+            // nothing writes it. libGTASA has all four as this function's statics with no location (DWARF 8339-8342,
+            // DIEs ahead of the parameters), and folds `- 0.0f` away; Android's 0.3f for it is inferred, not PC's (was
+            // fLineColChangeOffset)
             static float TEST_CAR_LINE_COL_MIN_CHANGE = 0.1f;
+            static float TEST_CAR_LINE_COL_SUB_CHANGE;
             static float TEST_CAR_LINE_COL_MAX_CHANGE = 0.2f;
 
             for (int32 i = 0; i < 4; i++)
@@ -5127,8 +5127,9 @@ int32 CAutomobile::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoint
                 {
                     aColPoints[nNoOfCollisions] = m_aWheelColPoints[i];
 
-                    float fChange = MIN(TEST_CAR_LINE_COL_MAX_CHANGE,
-                                        (oldRatio - m_aWheelRatios[i]) * m_fLineLength[i] - fLineColChangeOffset);
+                    float fChange =
+                        MIN(TEST_CAR_LINE_COL_MAX_CHANGE,
+                            (oldRatio - m_aWheelRatios[i]) * m_fLineLength[i] - TEST_CAR_LINE_COL_SUB_CHANGE);
                     fChange *= CMaths::Abs(DotProduct(aColPoints[nNoOfCollisions].GetNormal(), GetMatrix().GetUp())) *
                                MIN(0.3f, CMaths::Abs(DotProduct(m_vecMoveSpeed, GetMatrix().GetForward()))) /
                                0.3f;
@@ -5174,7 +5175,7 @@ static const float CAR_MOUSE_STEER_RETURN_RATE = 0.975f;
 void CAutomobile::ProcessControlInputs(uint8 CtrlNum)
 {
     // the steering's square, kept with its sign: only this function uses it (in this file's .bss after
-    // fLineColChangeOffset, where a function's static goes), and nothing says what it was called, as Bike.cpp's
+    // TEST_CAR_LINE_COL_SUB_CHANGE, where a function's static goes), and nothing says what it was called, as Bike.cpp's
     // fBikeSteerSquared
     // real name unknown: named from its use in CAutomobile::ProcessControlInputs (was unk_c1c218)
     static float fSteerSquared;

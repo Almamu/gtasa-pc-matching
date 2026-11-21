@@ -518,9 +518,9 @@ void CBmx::ProcessDrivingAnims(CPed *pPed, bool8 playRadioAnim)
 
 void CBmx::PreRender()
 {
-    // what Android has left of it is an unused local, bMoveWheels: nothing here writes it. It's this function's static:
-    // the original has it after the file's header constants, in a section of its own (c1c83c)
-    // real name unknown: named after Android's unused local bMoveWheels in this function (was unk_c1c83c)
+    // libGTASA's bMoveWheels (Bmx.cpp:1138): a static of this function, as its DIE comes ahead of `this` (#3549), where
+    // Android's text has a local. Nothing here writes it. PC has it after the file's header constants, in a section of
+    // its own (c1c83c)
     static bool bMoveWheels;
 
     CVehicle::PreRender();

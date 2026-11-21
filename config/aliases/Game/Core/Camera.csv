@@ -807,7 +807,7 @@ __real@c37f0000,unk_86327c
 __real@c47a0000,unk_859948
 _gaTempSphereColPoints,unk_b9b250
 _sprintf,sprintf
-__local_src_Game_Core_Camera__bObbeCinemaCamStarted,unk_b6ec34
+__local_src_Game_Core_Camera__JustGoneIntoObbeCamera,unk_b6ec34
 __local_src_Game_Core_Camera__nCarCamStartMode,unk_8cc824
 __local_src_Game_Core_Camera_?$S18@?BC@??ProcessDWBustedCam1@CCam@@QAE_NPAVCPed@@_N@Z@4IA,unk_b7001c
 __local_src_Game_Core_Camera_?$S19@?1??KeepTrackOfTheSpeed@CCam@@QAEXABVCVector@@00ABM11@Z@4IA,unk_b6ff8c

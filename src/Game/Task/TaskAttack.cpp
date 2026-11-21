@@ -6897,9 +6897,6 @@ bool CTaskSimpleGangDriveBy::ManageAnim(CPed *pPed)
     return false;
 }
 
-// real name unknown: named from its use in CTaskSimpleGangDriveBy::FireGun (was unk_8d2e90)
-extern uint16 nDriveByGunFlashDuration;  // 250: FireGun's gun flash duration, not in Android
-
 void CTaskSimpleGangDriveBy::FireGun(CPed *pPed)
 {
     CVector vec = m_pWeaponInfo->GetWeaponFireOffset();
@@ -6995,7 +6992,10 @@ void CTaskSimpleGangDriveBy::FireGun(CPed *pPed)
     }
     else
         pPed->GetWeapon()->Fire(pPed, &vec, &vec, m_pTargetEntity, NULL, &vecOffset);
-    pPed->DoGunFlash(nDriveByGunFlashDuration, false);
+    // libGTASA's nDuration (TaskAttack.cpp:8623; Android's `uint16 nDuration = 250;` at this spot) is a static of this
+    // function, as its DIE comes ahead of the parameters (#3549): clang folded it, PC reads it (8d2e90)
+    static uint16 nDuration = 250;
+    pPed->DoGunFlash(nDuration, false);
 }
 
 void CTaskSimpleGangDriveBy::AimGun(CPed *pPed)

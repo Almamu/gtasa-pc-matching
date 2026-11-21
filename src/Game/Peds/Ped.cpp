@@ -4315,11 +4315,6 @@ void CPed::PlayFootSteps()
 // (docs/symptoms/2026-11-13-0426-a-vector-copied-*)
 void CPed::PreRenderAfterTest()
 {
-    // PC's own tweak value. A static of this function: the original has it among the function statics after
-    // DoFootLanded's
-    // real name unknown: named from its use in CPed::PreRenderAfterTest (was unk_8d21f0)
-    static float fWobbleAngleMult = 5.0f;
-
     if (GetPedIntelligence()->GetTaskSwim())
     {
         GetPedIntelligence()->GetTaskSwim()->ApplyRollAndPitch(this);
@@ -4552,10 +4547,14 @@ void CPed::PreRenderAfterTest()
 
     RwV3d axis = {0.0f, 0.0f, 1.0f};
     float angleWobble;
+    // libGTASA's wobbleDepth (Ped.cpp:7433, after angleWobble): a static of this function, as its DIE comes ahead of
+    // `this` (#3549); clang folded it, as nothing writes it, to Android's -5.0f. PC reads it (8d21f0, among the
+    // function statics after DoFootLanded's)
+    static float wobbleDepth = 5.0f;
 
     if (m_wobble > 0.0f)
     {
-        angleWobble = CMaths::Sin(m_wobble) * -fWobbleAngleMult;
+        angleWobble = CMaths::Sin(m_wobble) * -wobbleDepth;
         m_wobble -= m_wobbleSpeed * CTimer::GetTimeStep();
 
         if (!IsPlayer())

@@ -648,11 +648,12 @@ float CCamera::m_f3rdPersonCHairMultX;
 float CCamera::m_f3rdPersonCHairMultY;
 bool PrintDebugCode = true;  // nothing on PC reads it either
 int32 gDWLastModeForCineyCam = -1;
-// Android's order (its 243-247); bObbeCinemaCamStarted is PC's, at b6ec34 between DrunkRotation and
-// AvoidTheWallsFraction. A file static: CamControl's store of it doesn't stop cl reusing &Cams[ActiveCam], as an
+// Android's order (its 243-247). JustGoneIntoObbeCamera is libGTASA's static bool (`_ZL22JustGoneIntoObbeCamera`,
+// Camera.cpp:273, right after DrunkRotation's 272; no location, as mobile doesn't use it): PC's b6ec34, between
+// DrunkRotation and AvoidTheWallsFraction, which the cinema cameras set and CamControl clears and reads (was
+// bObbeCinemaCamStarted). A file static: CamControl's store of it doesn't stop cl reusing &Cams[ActiveCam], as an
 // extern's does
-// real name unknown: named from its use: the cinema cameras set it, CCamera::CamControl reads it (was unk_b6ec34)
-static bool bObbeCinemaCamStarted = false;
+static bool JustGoneIntoObbeCamera = false;
 static float AvoidTheWallsFraction = 0.0f;
 static float AvoidTheWallsFractionSpeed = 0.0f;
 int32 gbCineyCamProcessedOnFrame = 0;
@@ -6511,8 +6512,8 @@ void CCamera::StartTransitionWhenNotFinishedInter(Int16 Mode)
     StartTransition(Mode);
 }
 
-// PC's cinema cameras also wrap the shot index round past the end (for gCinematicModeSwitchDir's +1), set bObbeCinemaCamStarted
-// and show "CINCAM" (Android's text key is "CINCAMT")
+// PC's cinema cameras also wrap the shot index round past the end (for gCinematicModeSwitchDir's +1), set
+// JustGoneIntoObbeCamera and show "CINCAM" (Android's text key is "CINCAMT")
 
 void CCamera::ProcessObbeCinemaCameraCar()
 {
@@ -6530,7 +6531,7 @@ void CCamera::ProcessObbeCinemaCameraCar()
             CHud::SetHelpMessage(TheText.Get("CINCAM"), true, false, false);
         }
 
-        bObbeCinemaCamStarted = true;
+        JustGoneIntoObbeCamera = true;
     }
 
     if (!bDidWeProcessAnyCinemaCam || IsItTimeForNewcam(SequenceOfCarCams[OldMode], TimeForNext))
@@ -6580,7 +6581,7 @@ void CCamera::ProcessObbeCinemaCameraTrain()
             CHud::SetHelpMessage(TheText.Get("CINCAM"), true, false, false);
         }
 
-        bObbeCinemaCamStarted = true;
+        JustGoneIntoObbeCamera = true;
     }
 
     if (!bDidWeProcessAnyCinemaCam || IsItTimeForNewcam(SequenceOfTrainCams[OldMode], TimeForNext))
@@ -6630,7 +6631,7 @@ void CCamera::ProcessObbeCinemaCameraHeli()
             CHud::SetHelpMessage(TheText.Get("CINCAM"), true, false, false);
         }
 
-        bObbeCinemaCamStarted = true;
+        JustGoneIntoObbeCamera = true;
     }
 
     if (!bDidWeProcessAnyCinemaCam || CameraObscuredByWaterLevel() || IsItTimeForNewcam(SequenceOfHeliCams[OldMode], TimeForNext))
@@ -6681,7 +6682,7 @@ void CCamera::ProcessObbeCinemaCameraPlane()
     {
         OldMode = -1;
         // set first here, where the other four set it after the message
-        bObbeCinemaCamStarted = true;
+        JustGoneIntoObbeCamera = true;
 
         if (gbCineyCamMessageDisplayed > 0 && !m_bForceCinemaCam)
         {
@@ -6744,7 +6745,7 @@ void CCamera::ProcessObbeCinemaCameraBoat()
             CHud::SetHelpMessage(TheText.Get("CINCAM"), true, false, false);
         }
 
-        bObbeCinemaCamStarted = true;
+        JustGoneIntoObbeCamera = true;
     }
 
     if (!bDidWeProcessAnyCinemaCam || IsItTimeForNewcam(SequenceOfBoatCams[OldMode], TimeForNext))
@@ -11425,7 +11426,7 @@ void CCamera::CamControl()
     m_bTargetJustCameOffTrain=false;
     m_bInATunnelAndABigVehicle=false;
     _pad1f[1] = false;
-    bObbeCinemaCamStarted=false;
+    JustGoneIntoObbeCamera=false;
 
     if ((Cams[ActiveCam].CamTargetEntity==NULL)&&(pTargetEntity==NULL))
     {
@@ -13152,7 +13153,7 @@ void CCamera::CamControl()
         {
             if (WhoIsInControlOfTheCamera==OBBE_CAM_CONTROL)
             {
-                if(bObbeCinemaCamStarted==true)
+                if(JustGoneIntoObbeCamera==true)
                 {
                     if (!CPad::GetPad(0)->IsDisabled())
                     {
