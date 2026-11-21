@@ -1,6 +1,4 @@
 address,source,symbol,size,fill
-872ea4,src/Game/win/protCheck.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
 872eb0,src/Game/win/protCheck.cpp,??_C@_0P@OFOKDLGN@This?5is?5a?5test?$AA@,16,00
 872ec0,src/Game/win/protCheck.cpp,??_C@_08IKGKACOH@Trap?3?5?$CFd?$AA@,12,00
 872ecc,src/Game/win/protCheck.cpp,??_C@_0M@DJBHDDJN@Trigger?3?5?$CFd?$AA@,12,00
-8a59d8,src/Game/win/protCheck.cpp,_$S2,24,00

@@ -26,3 +26,9 @@ of its own ahead of them (from c8cdc8 or c8cdc0), or the constants and the array
 `trapDisplay`, `triggerDisplay`, `g_protCheck_31`..`_00`, is libGTASA's definitions in exact reverse, which is the
 precompiled header's layout, so only the constants point to a build without it. Details are in
 [2026-11-21-0215](../journal/2026-11-21-0215-datE-native-id-custompipelinescommon-data.md).
+
+**Moved (crV):** the six (855e40-855ee0, 872ea4, c8cdcc-c8cde0) are now event.cpp's rows. event.cpp reads Camera.h
+for `TheCamera.Cams[...]`, so it must own a `MIN_HORIZONTAL_ACCEL` block, and the exe has no other slot for one between
+WeaponInfo.cpp's initialisers and these. protCheck.cpp now reads neither header, as in Android's. The `.bss` order (the
+no-PCH one) is still open
+([11-21-1223](2026-11-21-1223-header-constant-initialisers-follow-the-units-read-order-and-every-unit-that-reads-camera-h-has-one.md)).
