@@ -291,30 +291,11 @@ sStatStruct StatsMiscList[13] = {
     {-99, 0, 0, 0},
 };
 
-// The .bss definitions are in the reverse of the original's .bss order (b78200-b79530), which the precompiled header
-// gives (docs/decompiling.md#the-original-was-built-with-a-precompiled-header). It isn't Android's: PC has the counters
-// ahead of the rest, last first, with m_ThisStatIsABarChart and TotalNumStatMessages among them, and it has no
-// usingSexCheat or usingRespectCheat (nothing on PC reads them, and the section has no room for them), so they're
-// only declared.
-int32 CStats::m_LastWeaponTypeFired;
-UInt32 CStats::m_AddToHealthCounter;
-UInt32 CStats::m_MaxHealthCounter;
-UInt32 CStats::m_DeathCounter;
-UInt32 CStats::m_WeaponCounter;
-UInt32 CStats::m_RunningCounter;
-UInt32 CStats::m_FatCounter;
-UInt32 CStats::m_BikeCounter;
-UInt32 CStats::m_BoatCounter;
-UInt32 CStats::m_FlyingCounter;
-UInt32 CStats::m_DrivingCounter;
-UInt32 CStats::m_SwimUnderWaterCounter;
-UInt32 CStats::m_SwimStaminaCounter;
-UInt32 CStats::m_CycleSkillCounter;
-UInt32 CStats::m_CycleStaminaCounter;
-UInt32 CStats::m_SprintStaminaCounter;
-bool8 CStats::m_byteB794D4;
-uint32 CStats::TotalNumStatMessages;
-uint16 CStats::m_ThisStatIsABarChart;
+// Android's definitions, in its order. With the precompiled header the plain ones come out in .bss last defined
+// first, then the ones with `= 0` in definition order, which is the original's section (b78200-b79530): the
+// stats arrays from StatMessage back to DebugStatValue, then m_ThisStatIsABarChart, TotalNumStatMessages,
+// m_byteB794D4 and the counters. The zero initialisers are class K (#3296). PC has no usingSexCheat or
+// usingRespectCheat (nothing reads them, and m_byteB794D4 is where they'd be), so they're only declared.
 UInt32 CStats::DebugStatValue;
 // The functions are defined in Android's order (its DWARF's decl_lines), the original's, with BuildStatLine after
 // ConstructStatLine, which inlines it. ConstructStatLine's registers follow several of its string literals' symbol numbers
@@ -323,6 +304,7 @@ UInt32 CStats::DebugStatValue;
 float CStats::StatTypesFloat[MAX_FLOAT_STATS];
 Int32 CStats::StatTypesInt[223];
 float CStats::StatReactionValue[59];
+uint16 CStats::m_ThisStatIsABarChart = 0;
 UInt32 CStats::PedsKilledOfThisType[32];
 Int32 CStats::FavoriteRadioStationList[14];
 Int32 CStats::TimesMissionAttempted[100];
@@ -338,6 +320,25 @@ bool8 CStats::bShowUpdateStats = true;
 bool8 CStats::ShowChaseStatOnScreen;
 Char CStats::LastMissionPassedName[8];
 sStatMessageStruct CStats::StatMessage[128];
+uint32 CStats::TotalNumStatMessages = 0;
+// PC only: Init clears it
+bool8 CStats::m_byteB794D4 = 0;
+UInt32 CStats::m_SprintStaminaCounter = 0;
+UInt32 CStats::m_CycleStaminaCounter = 0;
+UInt32 CStats::m_CycleSkillCounter = 0;
+UInt32 CStats::m_SwimStaminaCounter = 0;
+UInt32 CStats::m_SwimUnderWaterCounter = 0;
+UInt32 CStats::m_DrivingCounter = 0;
+UInt32 CStats::m_FlyingCounter = 0;
+UInt32 CStats::m_BoatCounter = 0;
+UInt32 CStats::m_BikeCounter = 0;
+UInt32 CStats::m_FatCounter = 0;
+UInt32 CStats::m_RunningCounter = 0;
+UInt32 CStats::m_WeaponCounter = 0;
+UInt32 CStats::m_DeathCounter = 0;
+UInt32 CStats::m_MaxHealthCounter = 0;
+UInt32 CStats::m_AddToHealthCounter = 0;
+int32 CStats::m_LastWeaponTypeFired = 0;
 
 // UpdateStatsWhenDriving's four constants, in a block of their own at 863e68 and not the copies every other function shares,
 // so they aren't literals. Their names are libGTASA's DWARF names (TweakFloats of Stats.cpp there, as Android's text has

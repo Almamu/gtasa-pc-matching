@@ -11,17 +11,18 @@ StatsWeaponList's 36, which the next one's alignment pads): the gaps after Stats
 file's `.data`, as in Android's file, so `data-rows.py --grow` moved the row from 8cde56 to 8cd8a0, and
 asm/data/008cd8a0_StatsPlayerList.asm is gone. tools/data-map.py no longer leaves it out of its count.
 
-**The `.bss`** (b78200-b79530, 0x1330 bytes): with the precompiled header the section is the definitions reversed
-(bss-order.py), so they're defined in the reverse of the original's order. That isn't Android's: the original has
-the stats arrays first in Android's order reversed (`StatMessage` to `StatTypesFloat`, `DebugStatValue`), then
-`m_ThisStatIsABarChart`, `TotalNumStatMessages`, `m_byteB794D4` and the sixteen counters in Android's order, then the
-six header constants. Android's `usingSexCheat` and `usingRespectCheat` aren't defined: nothing on PC reads them and
-the section has no room for them (they stay declared in Stats.h, which the count-fragile units read). bss-order.py
-then gives the original's offset for every symbol, and `data-rows.py bss` placed it:
-asm/bss/00b78200_ZN6CStats11StatMessageE.asm is gone.
+**The `.bss`** (b78200-b79530, 0x1330 bytes): Android's definitions in its order give it under the precompiled header,
+as datA found for gamelogic.cpp: the plain ones last defined first (`StatMessage` at b78200 back to `DebugStatValue`
+at b794c8), then the ones with `= 0` in definition order (`m_ThisStatIsABarChart`, `TotalNumStatMessages`, PC's
+`m_byteB794D4`, the sixteen counters), then the six header constants. The zero initialisers are class K (#3296).
+Android's `usingSexCheat` and `usingRespectCheat` aren't defined: nothing on PC reads them, and `m_byteB794D4` (b794d4)
+is where they'd be, so it's defined there. They stay declared in Stats.h, which the count-fragile units read.
+bss-order.py then gives the original's offset for every symbol, and `data-rows.py bss` placed it:
+asm/bss/00b78200_ZN6CStats11StatMessageE.asm is gone. (A first try defined the plain ones in the reverse of the
+original's order instead, which gives the same section but moves the definitions away from Android's.)
 
 **Counts:** plain definitions cost no symbol numbers (symptom 2026-11-20-1814), and the eight list definitions in place
-of the eight externs left ConstructStatLine (55a780) matching: count-windows.py on Stats.cpp, under the precompiled
-header, gives `.##.#.##.` for -4..+4, a match at 0. No pad.
+of the eight externs and the `= 0`s left ConstructStatLine (55a780) matching: count-windows.py on Stats.cpp, under the precompiled
+header, gives `.#.##..##` for -4..+4 on the rebased tree, a match at 0 (-1..0). No pad.
 
 **Left in Stats.cpp's data:** nothing.
