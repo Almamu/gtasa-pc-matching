@@ -614,7 +614,7 @@ public:
     static Bool8 bUsingAMultiScriptFile;
     static Bool8 bPlayerHasMetDebbieHarry;
     static UInt8 RiotIntensity;
-    static Bool8 DbgFlag;
+    static const Bool8 DbgFlag;  // Android's const (its script.h:623)
     static Bool8 bPlayerIsOffTheMap;
     static UInt8 RadarZoomValue;
     static bool8 RadarShowBlipOnAllLevels;

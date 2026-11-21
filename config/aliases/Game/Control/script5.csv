@@ -2,7 +2,7 @@ name,label
 ?CanBeDeleted@CPed@@QAEEXZ,_ZN4CPed12CanBeDeletedEv
 ?CanBeDeleted@CVehicle@@QBEEXZ,_ZNK8CVehicle12CanBeDeletedEv
 ?CollectParameters@CRunningScript@@QAEXF@Z,_ZN14CRunningScript17CollectParametersEs
-?DbgFlag@CTheScripts@@2EA,_ZN11CTheScripts7DbgFlagE
+?DbgFlag@CTheScripts@@2EB,_ZN11CTheScripts7DbgFlagE
 ?FindGroundZForCoord@CWorld@@SAMMM@Z,_ZN6CWorld19FindGroundZForCoordEff
 ?FindObjectsKindaColliding@CWorld@@SAXABVCVector@@M_NPAFFPAPAVCEntity@@11111@Z,_ZN6CWorld25FindObjectsKindaCollidingERK7CVectorfbPssPP7CEntitybbbbb
 ?IsLawEnforcementVehicle@CVehicle@@QBEEXZ,_ZNK8CVehicle23IsLawEnforcementVehicleEv

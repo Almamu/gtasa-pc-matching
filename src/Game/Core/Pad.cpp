@@ -18,10 +18,29 @@
 // Android's (Pad.cpp:55)
 #define MAX_PADS 2
 
-CPad Pads[MAX_PADS];
+// The file's .bss (b72cb0-b73440). Under the precompiled header the plain ones come out last touched first:
+// TempKeyState (b72cb0), then OldKeyState and NewKeyState, which Pad.h's inlines touch first (NewKeyState first).
+// Those with a zero initialiser follow in definition order (m_bMapPadOneToPadTwo at b73400 to bSniperAllowMovement at
+// b73403), then the mouse states, whose constructor only stores zeros, in definition order (b73404-b73440), then the
+// header constants and Pads. Android defines the four bools with no initialiser (its Pad.cpp:72-74; bInvertLook4Pad,
+// like the keyboard states, it only declares); accepted as the original's: class K, maintainer 2026-11-20 on #3296, a
+// zero initialiser the original's .bss layout requires
+CKeyboardState CPad::NewKeyState;
+CKeyboardState CPad::OldKeyState;
+CKeyboardState CPad::TempKeyState;
+bool8 CPad::m_bMapPadOneToPadTwo = false;
+bool8 CPad::m_bDebugCamPCOn = false;
+bool8 CPad::bInvertLook4Pad = false;
+bool8 CPad::bSniperAllowMovement = false;
 
 // Android's (Pad.cpp:75), the file's .data (8cd782)
 bool8 CPad::bSniperAimWithRightStick = true;
+
+// Android's (Pad.cpp:78-81)
+CMouseControllerState CPad::PCTempMouseControllerState;
+CMouseControllerState CPad::NewMouseControllerState;
+CMouseControllerState CPad::OldMouseControllerState;
+CPad Pads[MAX_PADS];
 
 inline bool CMousePointerStateHelper::GetLeftAndRightInverted()
 {
