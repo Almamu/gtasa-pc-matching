@@ -7,7 +7,6 @@
 #include "../Maths/Rect.h"
 #include "../Maths/Vector2D.h"
 
-extern RwIm2DVertex radiosityVertexBuffer[];
 extern RwImVertexIndex TempBufferRenderIndexList[];
 
 class CSprite2d

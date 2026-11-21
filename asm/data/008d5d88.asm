@@ -3,6 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
+public ?m_colDiamond@C3dMarkers@@2VCRGBA@@A
 public unk_8d5d8b
 public unk_8d5d8c
 public unk_8d5d90
@@ -27,6 +28,7 @@ public unk_8d5e3e
 public unk_8d5e40
 public unk_8d5e42
 _DATA segment byte public use32 'DATA'
+?m_colDiamond@C3dMarkers@@2VCRGBA@@A:
 db 0FFh,0FFh,0FFh
 unk_8d5d8b:
 db 0FFh

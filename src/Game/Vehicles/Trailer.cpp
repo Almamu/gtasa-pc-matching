@@ -28,10 +28,6 @@ public:
                                   bool bReturnAllCollisions);
 };
 
-// 0.04f / 10.0f in Android
-// real name unknown: named from its use in CTrailer::ProcessSuspension (was unk_c1cb28)
-extern float fTrailerAdhesiveMult;
-
 // Android has literals, but these are constants of this file: other files' 0.002f, 1.0f and so on are elsewhere, and two of
 // these hold the same value
 // real name unknown: this file's own copy of BILLS_EXTENSION_LIMIT, read where Android does (was unk_871c10)
@@ -567,7 +563,9 @@ void CTrailer::ProcessSuspension()
             }
         }
 
-        float fAdhesiveScalar = fTrailerAdhesiveMult * pHandling->fTractionMultiplier * 0.25f;
+        // Android has (0.04f / 10.0f), which is handlingMgr.h's G_fGravity: PC reads this file's copy of it (c1cb28, its
+        // initialiser's), so it names it
+        float fAdhesiveScalar = G_fGravity * pHandling->fTractionMultiplier * 0.25f;
 
         ProcessCarWheelPair(0, 1, 0.0f, aSpeeds, aOffsets, fAdhesiveScalar, 0.0f, 1000.0f, true);
 
