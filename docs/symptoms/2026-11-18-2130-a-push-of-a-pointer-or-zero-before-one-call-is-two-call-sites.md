@@ -1,6 +1,6 @@
 # A `push eax; jmp; push 0` before one call is two call sites, not a ternary
 
-Family: control flow
+Family: flow
 
 **Symptom:** the original tests a pointer, then pushes either it or a literal 0 ahead of a single call, followed by one
 shared tail: `test eax, eax; ...; je L; push eax; jmp C; L: push 0; C: call ...`. Typing that as a ternary argument

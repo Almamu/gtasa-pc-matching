@@ -1,6 +1,6 @@
 # A byte test's register follows a store hoisted from both arms
 
-Family: registers
+Family: locals
 
 **Symptom:** a flag tested as `mov al, [esi+44h]; test al, al` where the original has `mov cl, ...; test cl, cl`, just
 after a pointer was compared and stored (`cmp eax, ecx; mov [esi+958h], eax; jne`). It looks like a round-robin turn,

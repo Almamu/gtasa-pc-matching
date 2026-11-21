@@ -1,6 +1,6 @@
 # VC6: a folded first use ahead of a temporary's lea dates its rematerialisation
 
-Family: registers
+Family: locals
 
 **Symptom:** under VC6 (RenderWare) a common-subexpression address is used twice, and the SDK object folds the FIRST
 use into an addressing mode (`fsub [ebx+8*eax+4]`) and only then builds the temporary (`lea ecx, [ebx+8*eax+4]`, stored

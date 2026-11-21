@@ -1,6 +1,6 @@
 # VC6: what the SDK's release macros cost the inliner, and which tagged levers they can stand for
 
-Family: inlining
+Family: calls
 
 **Symptom:** a RenderWare function needs a few more or fewer front-end nodes for VC6's inliner to make the SDK object's
 decisions (docs/decompiling.md#vc6s-inliner), and the tagged fix is a code-free spelling such as `!= 0`, `!= NULL` or

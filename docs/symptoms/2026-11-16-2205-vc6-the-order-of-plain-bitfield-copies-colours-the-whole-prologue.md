@@ -1,6 +1,6 @@
 # VC6: the order of plain bitfield copies colours the whole prologue
 
-Family: registers
+Family: locals
 
 **Symptom:** a RenderWare function copies several bitfields of one descriptor into locals at the top
 (`numWeights = desc->numWeights; ... effect = desc->effect;`), and the prologue's registers are all different from the

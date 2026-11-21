@@ -1,6 +1,6 @@
 # VC6: an explicit goto to the join decides which arm's copy cross-jumping keeps
 
-Family: blocks
+Family: flow
 
 **Symptom:** two arms of an if/else chain end in the same call and tail (`push edi; call X; add esp, 4; test eax,
 eax; je ...; mov esi, C`). The exe's first arm keeps its `push edi` and jumps into the second arm's call. Ours

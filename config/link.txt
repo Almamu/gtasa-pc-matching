@@ -24200,7 +24200,6 @@ data/008d5068_unk_8d5068.asm
 data/008d5208.asm
 data/008d5218_unk_8d5218.asm
 data/008d5220.asm
-data/008d5240_MAX_DISTANCE_PED_SHADOWS.asm
 data/008d5370_unk_8d5370.asm
 data/008d579c_unk_8d579c.asm
 data/008d5890.asm

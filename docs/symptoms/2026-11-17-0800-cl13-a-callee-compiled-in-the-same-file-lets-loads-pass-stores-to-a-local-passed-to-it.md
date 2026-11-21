@@ -1,6 +1,6 @@
 # cl 13: a callee compiled in the same file lets loads pass the stores into a local whose address it's given
 
-Family: scheduling
+Family: order
 
 **Symptom:** a member-by-member copy into a local struct (`color.red = p->color.red; ...`) whose address is then passed
 to a call. The original stores each byte before it loads the next (`mov al, [ecx+4]; mov [esp+14h], al; mov dl,

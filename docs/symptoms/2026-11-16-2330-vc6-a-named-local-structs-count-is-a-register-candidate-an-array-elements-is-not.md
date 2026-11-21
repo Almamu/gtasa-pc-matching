@@ -1,6 +1,6 @@
 # VC6: a named local struct's count is a register candidate, an array element's is not
 
-Family: allocation
+Family: locals
 
 **Symptom:** a RenderWare function (VC6) builds several fixed lists in its frame, each a count followed by an array
 (`{ RwUInt32 numLights; const RpLight *lights[15]; }`), and the original reloads every count from its slot at each use

@@ -1,6 +1,6 @@
 # A struct local is a colouring range only when it's read whole by an integer copy
 
-Family: registers
+Family: locals
 
 **Symptom:** a priority sum counts the ranges of every block a range lives through, and a struct local's pieces
 count in some blocks but not in others. In 6513a0, vecOffset's three pieces are ranges in the matNew block, while

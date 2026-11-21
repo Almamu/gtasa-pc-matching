@@ -33,6 +33,9 @@
 #include "../RwStuff/TxdStore.h"
 #include "../Core/ModelIds.h"
 
+// Android's (its Shadows.cpp:31; libGTASA's DWARF has it): nothing on PC reads it, the first of this file's .data (8d5220)
+UInt32 Colours[8] = {0xffffffff, 0xff0000ff, 0x00ff00ff, 0x0000ffff, 0xffff00ff, 0xff00ffff, 0x00ffffff, 0x000000ff};
+
 // defined last to first of the original's .bss (c403d8-c40418): the precompiled header lays out the last defined first
 Int32 RenderBuffer::VerticesToBeStored;
 Int32 RenderBuffer::IndicesToBeStored;

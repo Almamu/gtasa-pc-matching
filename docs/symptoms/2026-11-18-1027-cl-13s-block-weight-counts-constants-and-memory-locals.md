@@ -1,6 +1,6 @@
 # cl 13's block weight counts constants and memory locals as ranges
 
-Family: registers
+Family: locals
 
 **Symptom:** cl 13's priority pass (`10725dc4`, symptom 2026-11-18-0903) weighs a block by the number of class-0
 ranges it refers to, and a draft needs one more of them in a block without any more code. It isn't clear what can be

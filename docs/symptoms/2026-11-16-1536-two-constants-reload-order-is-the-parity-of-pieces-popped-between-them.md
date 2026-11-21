@@ -1,6 +1,6 @@
 # Two constants' reload order is the parity of the pieces popped between them
 
-Family: registers
+Family: locals
 
 **Symptom:** two constants reloaded together after a call come out in the other order (`mov ebx, 2; mov ebp, 12h`
 against the original's `mov ebp, 12h; mov ebx, 2`, CamControl 527fa0 at 528a64), with equal scheduler priority, and

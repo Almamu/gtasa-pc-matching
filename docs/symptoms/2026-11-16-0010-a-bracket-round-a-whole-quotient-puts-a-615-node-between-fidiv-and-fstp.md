@@ -1,6 +1,6 @@
 # A bracket round a whole quotient puts a #615 node between the fidiv and its fstp
 
-Family: scheduling
+Family: floats
 
 **Symptom:** the result's `fstp` of a long x87 division (`fidiv`, `fdiv`) issues one or more integer instructions
 later than in the original. A `movsx`/`mov` that was readied during the division goes first, and the store follows.

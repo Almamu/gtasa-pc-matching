@@ -1,6 +1,6 @@
 # A later part addressed through another base register was written through the other expression
 
-Family: registers
+Family: locals
 
 **Symptom:** the original keeps a pointer to an array inside a structure (`vertexStream = &header->vertexStream[0]`)
 in one register for the first part of the function, but its last loops address the same array through the
