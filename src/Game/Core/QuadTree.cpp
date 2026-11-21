@@ -156,6 +156,8 @@ Int32 CQuadTreeNode::FindSector(const CRect &bb)
     }
     else
         return -1;
+    // libGTASA's line 298, just before the brace, has no row: a blank line, a dead `return ChildIndex;`, an else-less
+    // `return -1;` or a braced else all splice to the same rows and DWARF, so the rows can't tell what it held (stc)
 }
 
 Int32 CQuadTreeNode::FindSector(const CVector2D &Position)
