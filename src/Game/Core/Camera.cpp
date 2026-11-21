@@ -4594,16 +4594,25 @@ void CCamera::ResetDuckingSystem(CPed *pPed)
     if (pPed && ConsiderPedAsDucking(pPed))
     {
         float speedSqr = pPed->GetMoveSpeed().MagnitudeSqr();
-        if (speedSqr > 0.001f * 0.001f)
-            m_duckZMod = gDuckBugFixMed - 0.5f;
-        else
-            m_duckZMod = gDuckBugFixLo - 1.0f;
-        // the original tests the speed a second time and throws the result away (fcomp, fnstsw): both arms store the
-        // same value, as Android's single -0.35f suggests
-        if (speedSqr > 0.001f * 0.001f)
-            m_duckZMod_Aim = -0.35f;
-        else
-            m_duckZMod_Aim = -0.35f;
+        // libGTASA's DWARF has two bPedIsMoving locals (16684 and 16690), each in a block of its own below the if's (an
+        // r15c splice of Android's file with these blocks gives both scopes). The original tests the speed a second time
+        // and throws the result away (fcomp, fnstsw): both arms store the same value, as Android's single -0.35f suggests
+        {
+            bool bPedIsMoving = speedSqr > 0.001f * 0.001f;
+
+            if (bPedIsMoving)
+                m_duckZMod = gDuckBugFixMed - 0.5f;
+            else
+                m_duckZMod = gDuckBugFixLo - 1.0f;
+        }
+        {
+            bool bPedIsMoving = speedSqr > 0.001f * 0.001f;
+
+            if (bPedIsMoving)
+                m_duckZMod_Aim = -0.35f;
+            else
+                m_duckZMod_Aim = -0.35f;
+        }
     }
 }
 
@@ -4658,8 +4667,11 @@ void CCamera::HandleCameraMotionForDuckingDuringAim(CPed *pPed, CVector *pSource
 
     if (ConsiderPedAsDucking(pPed))
     {
-        // Android's unused bPedIsMoving: the original's compare is kept with its result unused, as both arms are the same
-        if (pPed->GetMoveSpeed().MagnitudeSqr() > 0.001f * 0.001f)
+        // Android's and the DWARF's (16740) bPedIsMoving: the original keeps the compare with its result unused, as both
+        // arms are the same
+        bool bPedIsMoving = pPed->GetMoveSpeed().MagnitudeSqr() > 0.001f * 0.001f;
+
+        if (bPedIsMoving)
             duckZModTo = -0.35f;
         else
             duckZModTo = -0.35f;
@@ -8517,6 +8529,11 @@ bool CCam::LookBehind()
     {
         LookingBehind = true;
 
+        // libGTASA's DWARF has DistanceInFront (1418) holding 0.25 and 2.3: an r15c splice of Android's file with this form
+        // and the bike arm's `DistanceInFront = gDistanceInFront;` gives its location list and every byte. PC's bike arm
+        // multiplies by a 2.3 constant and reads no static (with Android's static gDistanceInFront this function
+        // differs), so it's PC's own form there (class RV, #3296)
+        float DistanceInFront = 0.25f;
         RwCameraSetNearClipPlane(Scene.camera, 0.05f);
 
         Front = CamTargetEntity->GetMatrix().GetForward();
@@ -8528,7 +8545,8 @@ bool CCam::LookBehind()
 
         if (((CVehicle *)CamTargetEntity)->GetVehicleAppearance() == APR_BIKE)
         {
-            Source += 2.3f * Front;
+            DistanceInFront = 2.3f;
+            Source += DistanceInFront * Front;
 
             Front = -Front;
 
@@ -8538,11 +8556,11 @@ bool CCam::LookBehind()
         {
             Front = -1.0f * CamTargetEntity->GetMatrix().GetUp();
             Up = CamTargetEntity->GetMatrix().GetForward();
-            Source += 0.25f * Front;
+            Source += DistanceInFront * Front;
         }
         else
         {
-            Source += 0.25f * Front;
+            Source += DistanceInFront * Front;
             Front = -Front;
         }
     }
@@ -8556,6 +8574,12 @@ bool CCam::LookBehind()
         Source.z += 0.3f;
         Source.Normalise();
         Source = Source * MAX(0.6f, TheCamera.m_fPedZoomSmoothed + extraPedLookBackDist) + TargetCoors;
+
+        // the DWARF's unused TestTarget and TempSource (1466, 1468). Each costs C2 two numbers, which on their own turn the
+        // ground normal's DotProduct above round; DistanceInFront's uses pay for them (docs/symptoms/2026-11-20-1313-*)
+        CVector TestTarget;
+
+        CVector TempSource;
 
         static float gLookBackNearZModSource[3] = {0.6f, 0.0f, 0.0f};
         static float gLookBackNearZModTarget[3] = {0.6f, 0.6f, 0.6f};
