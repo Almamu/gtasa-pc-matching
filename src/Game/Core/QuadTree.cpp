@@ -142,13 +142,13 @@ Int32 CQuadTreeNode::FindSector(const CRect &bb)
 
 Int32 CQuadTreeNode::FindSector(const CVector2D &Position)
 {
-    Int32 ChildIndex;
     float centreX = (m_rect.left + m_rect.right) * 0.5f;
     float centreY = (m_rect.bottom + m_rect.top) * 0.5f;
     bool bTop;
+    Int32 ChildIndex = -1;  // the DWARF's const -1 (QuadTree.cpp:311, after bTop)
 
     if (m_Depth == 0)
-        return -1;
+        return ChildIndex;
 
     if (Position.y < centreY)
         bTop = false;

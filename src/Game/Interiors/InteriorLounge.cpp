@@ -278,7 +278,7 @@ void Interior_c::Lounge_AddChairInfo(int32 wallId, int32 pos, CEntity *pChairEnt
     int32 dir = (wallId + 2) & 3;
     int32 tileX = -1;  // the DWARF's const -1; unused (each case declares its own)
     int32 tileY = -1;
-    float offset;
+    float offset = 1.0f;  // the DWARF's const 1.0f; unused
 
     if (wallId == 0)
     {

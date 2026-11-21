@@ -1819,7 +1819,7 @@ bool8 CPopulation::AddPedAtAttractor(int32 pedModelIndex, C2dEffect *pEffect, CV
 
 void CPopulation::PopulateInterior(Int32 NumPeds, CVector Coors)
 {
-    float PedMult;
+    float PedMult = 0.0f;  // unused; the DWARF's constant 0 location from the function's start
 
     if (Coors.z < 900.0f)
         return;

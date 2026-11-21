@@ -337,7 +337,7 @@ void CStreaming::UpdateMemoryUsed()
 
 void CStreaming::Update()
 {
-    bool bOnSubway;
+    bool bOnSubway = false;  // the DWARF's const 0 (unused)
     float height;
 
     g_LoadMonitor.SetTimeForThisFrame(eNumStreamingRequests, ms_numModelsRequested);
