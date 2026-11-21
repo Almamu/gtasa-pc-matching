@@ -50,13 +50,13 @@ generated linker script, and several post-link passes. The goal is a build that 
     - 191 files define their functions in another order than the original's: 1,660 of 11,819 functions have to move,
       and that's count-fragile in some files.
     - About 1,400 inline copies are emitted by other files than the original's.
-    - 66 names only `config/aliases/` joins. Weak externals do for 56; 10 point into the middle of another object's
-      data and need their sources fixed.
+    - 66 names only `config/aliases/` joins. Weak externals do for 56; the 10 that pointed into the middle of another
+      object's data are defined in source now (#3754, #3749).
     - RenderWare, libpng and zlib have to be libraries again, in the original's member order.
   - The PE header and the IAT's values are the dump's, so they stay post-link passes whatever links. The SecuROM pass
     is a file rewrite that can run after LINK.
-  - The non-matching configuration can link with LINK now: plain object order, nothing placed, no SecuROM pass, once
-    those 10 names are defined in source.
+  - The non-matching configuration links with LINK: `tools/link7.py --nonmatching` (plain object order, nothing
+    placed, no SecuROM pass, no unresolved names), and `--check` compares it with ld's non-matching exe (#3749).
 - Reduce the post-link passes (the SecuROM step, the import table) to what an IDE can run as a post-build step.
 - Keep `tools/build.py` as the reference build and the checker until the new build matches on its own.
 - Separate the tools that are only for decompiling (try-func, data-rows, data-map, …) from the ones the build needs.

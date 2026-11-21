@@ -37,6 +37,10 @@ public:
     static bool8 InOrOut[MAXNUMROADBLOCKS];
     static void RegisterScriptRoadBlock(CVector ArgCoors1, CVector ArgCoors2, bool bGangRoadBlock);
     static void Init();
+    // Android's (roadblocks.h:40) and libGTASA's DWARF's, after Init; no libGTASA unit defines it, and nothing on PC
+    // calls it. It pays carctrl.cpp's count window (GenerateOneRandomCar, 430050) for sprite2d.h's
+    // radiosityVertexBuffer, which went for TempVertexBuffer.m_2d (#3749)
+    static void GenerateFile();
     static void ClearScriptRoadBlocks();
     static void GenerateRoadBlocks();
     static bool GenerateRoadBlockPedsForCar(CVehicle *pVehicle, int nOrientationToCar, ePedType pedType);

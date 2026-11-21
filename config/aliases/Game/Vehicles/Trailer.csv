@@ -116,7 +116,6 @@ name,label
 ?m_fTrailerSuspensionForce@CTrailer@@2MA,unk_8d3464
 ?ms_fTimeStep@CTimer@@2MA,_ZN6CTimer12ms_fTimeStepE
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
-?fTrailerAdhesiveMult@@3MA,unk_c1cb28
 __real@00000000,fZero
 __real@0000000000000000,unk_859ef8
 __real@3d800000,unk_858620
