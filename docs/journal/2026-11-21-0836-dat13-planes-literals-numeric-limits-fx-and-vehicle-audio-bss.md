@@ -31,6 +31,27 @@
 Nine asm files are gone. data-coverage.py on a03c3a4b8 and after: `.rdata` 0xc9e bytes in 34 files to 0xaee in 29
 (0x1b0), `.data` 0x3d1 in 19 to 0x3ae in 16 (0x23), `.bss` 0x404 in 9 to 0x2d0 in 8 (0x134).
 
-**Not done:** item 3 of the brief (GAME_AIR_RESISTANCE_MASS into handlingMgr.h, Camera.cpp's `.rdata`): both are
-count-fragile and need sweeps across the eleven units that read handlingMgr.h; Automobile.cpp's own `.rdata` shows
-the original has the constant right after handlingMgr.h's 50.0f there too (870fcc), as in Planes.cpp.
+**Not done, and why** (measured on a03c3a4b8):
+- **GAME_AIR_RESISTANCE_MASS into handlingMgr.h** (Android's place, after GAME_VELOCITY_CONST, with the seven per-file
+  copies removed). It's right for the data: Bike.cpp's and handlingMgr.cpp's own `.rdata` then have 1000.0f after
+  handlingMgr.h's 50.0f, as the original does, and so does Automobile.cpp's (870fcc), whose order differs further on
+  too. But it costs the units that read handlingMgr.h 2 symbols, and two count-fragile functions flip. They are
+  ConstructStatLine (55a780: two loads of the stat arrays swap) and AllocateDefaultTasks (5f8180: its two reloads swap).
+  The same 12 bytes differ with the constant right after HEADER_CONST_50. `count-windows.py` with the change in has 55a780
+  matching at -6..-1, +1, +2, +4, +6, +7, and 5f8180 at -6..-1 only (of -8..+8). So it needs a backed payment of -1 to -6
+  ahead of both, which wasn't found: handlingMgr.h has nothing Android's header doesn't have. The other nine fragile
+  units kept their bytes at +2.
+- **specialfx.cpp's `.data`** (8d5d88-8d5e44): it's `m_colDiamond` (`ffffffff`) and the traffic lights' tables, then
+  4 bytes of padding, then Screens8Track (8-aligned) and MirrorIndex, in Android's definition order. It waits on
+  `C3dMarkers::m_colDiamond`, which PC has as plain `.data` but ours, as a CRGBA with an out-of-line constructor, can't
+  be (crT's 2026-11-21-0826 symptom). Without it the section starts 4 bytes later, and Screens8Track's alignment puts it
+  4 bytes off.
+- **Ped.cpp's `.rdata`** has a second 0.9f (86c27c) that nothing reads, after PED_SLOPE_PITCH_RATE's 0.75f.
+  BIKE_RIDING_SKILL_LIMIT's 1000.0f comes last (86c2a4). cl drops an unread `static const float`, so only a form neither
+  binary backs (an `extern`) would keep it.
+- **Main.cpp's `.bss`** (b72c28-b72c88): version_name, version_number, gHorZ and g_bUsingAnimViewer are Android's
+  names, defined last first, but the 0x14 bytes after g_bUsingAnimViewer are read by nothing, and Android has only
+  SkipAllMPEGs that could be there.
+- The movie tool's strings and pointer tables (862f98-8630dc, 8cc312, 8ccff3, 8cd468), RealTimeShadow's or Shadows'
+  colour table (8d5220), TaskSecondary/text's colour table (8d3000), the int tables at 8d21f8 and the `.bss` runs at
+  969018 and c73c64: nothing reads them and no unit's DWARF has them, so their owners are guesses.
