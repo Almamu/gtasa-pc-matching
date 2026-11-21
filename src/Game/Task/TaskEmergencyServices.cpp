@@ -378,7 +378,8 @@ void CTaskComplexMedicTreatInjuredPed::CalcTargetPosWithOffset(CPed *pMedicPed, 
 }
 
 // Both ambulance distance tests: libGTASA's DWARF has the vAmbulancePos reference (604, 701) and FromSubtract inlined
-// at 703, with vDiff and fDiffSqr two lines apart at both (605/607, 702/704), where Android has `vAmbulancePos - m_vTarget`
+// at 703, with vDiff and fDiffSqr two lines apart at both (605/607, 702/704), where Android has
+// `vAmbulancePos - m_vTarget`
 CTask *CTaskComplexMedicTreatInjuredPed::ControlSubTask(CPed *pPed)
 {
     CTask *pReturnTask = m_pSubTask;
