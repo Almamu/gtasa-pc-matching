@@ -33,6 +33,7 @@
 #include "../RwStuff/setup.h"
 #include "../Vehicles/handlingMgr.h"
 #include "../Vehicles/Bike.h"
+#include "../Vehicles/Boat.h"
 #include "../Renderer/Shadows.h"
 #include "../FrontEnd/hud.h"
 #include "../FrontEnd/Frontend.h"
@@ -62,7 +63,9 @@
 #include "../Ragdoll/IKChain.h"
 // the includes this file had where its code first needed them, at the top as Android has all of its own, with Android's
 // train.h: with them here, ProcessArrestCamOne (518500) matches at almost every TheText number with "BUSTED" at 61
-// (symptom 2026-11-17-1009). Android also includes Boat.h and Stats.h, which would put gHCM at 54 and 22
+// (symptom 2026-11-17-1009). Android also includes Stats.h, which this unit reads already. Boat.h (above, Android's
+// Camera.cpp:83) moves every key of this file by 103 symbols, which, with the declarations #2103's RetAxes move was
+// paid with, puts them at +57..+59 of the windows' +54..+63 (docs/symptoms/2026-11-21-0720-*)
 #include "../Vehicles/Heli.h"
 #include "controllerconfig.h"
 #include "Pools.h"
@@ -79,6 +82,10 @@
 #include "../Animation/CutsceneMgr.h"
 #include "Renderer.h"
 #include "../Vehicles/train.h"
+
+// Android's Camera.cpp declares these two here (106-107), ahead of gHandShaker
+extern uint8 gCurCamColVars;
+extern float gCurDistForCam;
 
 // the original defines these two at the top of its Camera.cpp (lines 153 and 155 in libGTASA's DWARF, Android's 116 and
 // 118), ahead of its every function: Process_DW_CamManCam (51b120) keeps its stack slots only while gHandShaker's symbol

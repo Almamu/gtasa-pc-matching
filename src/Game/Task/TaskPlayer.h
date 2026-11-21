@@ -38,6 +38,8 @@ public:
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);  // vtable 6
     virtual bool ProcessPed(CPed *pPed);  // vtable 7
     void ProcessPlayerWeapon(CPlayerPed *pPlayerPed);
+    // libGTASA's DWARF declares this (TaskPlayer.h:64); no libGTASA unit defines it: a payment (#2103)
+    static CTask *CreateTask();
     void PlayerControlZelda(CPlayerPed *pPlayerPed, const bool bMoveOnly);
 private:
     void PlayIdleAnimations(CPlayerPed *pPlayerPed);
