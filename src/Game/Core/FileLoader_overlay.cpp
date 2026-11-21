@@ -2725,7 +2725,7 @@ void MatchAllModelStrings()
     CModelInfo::GetModelInfoUInt16("kmb_deadhead", &MI_HARVESTERBODYPART3);
     CModelInfo::GetModelInfoUInt16("kmb_deadtorso", &MI_HARVESTERBODYPART4);
     CModelInfo::GetModelInfoUInt16("grasshouse", &MI_GRASSHOUSE);
-    CModelInfo::GetModelInfoUInt16("grassplant", &miGrassplant);
+    CModelInfo::GetModelInfoUInt16("grassplant", &MI_GRASSPLANT);
     CModelInfo::GetModelInfoUInt16("INDUS_MAGNET", &MI_CRANE_MAGNET);
     CModelInfo::GetModelInfoUInt16("CJ_PLAYER_HARNESS", &MI_CRANE_HARNESS);
     CModelInfo::GetModelInfoUInt16("dyn_quarryrock01", &MI_QUARY_ROCK1);

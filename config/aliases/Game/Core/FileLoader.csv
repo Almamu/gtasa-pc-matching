@@ -19,7 +19,6 @@ name,label
 ?IsObjectGlass@CGlass@@SA_NPAVCEntity@@@Z,_ZN6CGlass13IsObjectGlassEP7CEntity
 ?LoadObjectInstance@CFileLoader@@SAPAVCEntity@@PAVCFileObjectInstance@@PBD@Z,_ZN11CFileLoader18LoadObjectInstanceEP19CFileObjectInstancePKc
 ?MI_TRAINCROSSING@@3GA,MI_TRAINCROSSING
-?PC_Scratch@@3PAHA,PC_Scratch
 ?ProcessCollision@CAnimatedBuilding@@UAEXXZ,_ZN17CAnimatedBuilding16ProcessCollisionEv
 ?ProcessControl@CAnimatedBuilding@@UAEXXZ,_ZN17CAnimatedBuilding14ProcessControlEv
 ?SetAtomicRenderCallback@CVisibilityPlugins@@SAXPAURpAtomic@@P6APAU2@0@Z@Z,_ZN18CVisibilityPlugins23SetAtomicRenderCallbackEP8RpAtomicPFS1_S1_E

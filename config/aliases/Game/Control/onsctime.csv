@@ -2,7 +2,6 @@ name,label
 ??_C@_02DPKJAMEF@?$CFd?$AA@,aD
 ??_C@_07IPKKBMCH@?$CFd?5?1?5?$CFd?$AA@,aDD_0
 ??_C@_09FJLEEAHK@?$CF02d?3?$CF02d?$AA@,a02d02d
-?AudioEngine@@3VCAudioEngine@@A,AudioEngine
 ?Mode@CReplay@@2EA,_ZN7CReplay4ModeE
 ?ReportFrontendAudioEvent@CAudioEngine@@QAEXHMM@Z,_ZN12CAudioEngine24ReportFrontendAudioEventEiff
 ?ScriptSpace@CTheScripts@@2PAEA,_ZN11CTheScripts11ScriptSpaceE

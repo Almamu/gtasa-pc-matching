@@ -6,8 +6,8 @@
 // the original's file works out Camera.h's constants at startup (855650, #383)
 #include "../Core/Camera.h"
 
-// defined elsewhere in the game (no header of theirs is known)
-extern uint8 PC_Scratch[];
+// defined in osw.cpp (no header of theirs is known)
+extern int32 PC_Scratch[4096];
 
 // the largest block the small heap takes (Android's name, which its text marks as its own and not confirmed)
 #define SMALL_HEAP_MAX_ALLOC 2048

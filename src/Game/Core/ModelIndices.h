@@ -68,11 +68,11 @@ extern UInt16 miQuarryCranearm;
 extern UInt16 miRcbomb;
 // Android's MI_IMY_SHASH_WALL
 extern UInt16 miImySmashWall;
-// Android's MI_GRASSPLANT
-extern UInt16 miGrassplant;
 extern UInt16 MI_GRASSHOUSE;
 // Android's MI_GANG_SMOKE
 extern UInt16 miCjCiggy;
+// Android's (ModelIndices.h:158, after MI_GANG_SMOKE); ModelIndices.cpp defines it
+extern UInt16 MI_RHYMESBOOK;
 extern UInt16 MI_TRAFFICLIGHTS;
 extern UInt16 MI_ESCALATORSTEP;
 extern UInt16 MI_ESCALATORSTEP8;

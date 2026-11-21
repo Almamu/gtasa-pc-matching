@@ -18,7 +18,7 @@ public:
     void ReportFrontendAudioEvent(int AudioEvent, float fVolumeOffsetdB, float fFrequencyScaling);
 };
 
-extern CAudioEngine AudioEngine;
+extern "C" CAudioEngine AudioEngine;
 
 class CHud
 {

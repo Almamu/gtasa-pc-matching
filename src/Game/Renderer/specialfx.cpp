@@ -119,7 +119,7 @@ static RwIm2DVertex MirrorVertex[4];
 // defined in Pad.cpp
 void LittleTest();
 // defined in text.cpp; PC's text is 8-bit
-extern char gGxtString[];
+extern "C" char gGxtString[];
 // defined in Main.cpp
 void RenderScene();
 // PC only, with no name (in Sprite.cpp's range): whether the camera's raster can take a stencil
