@@ -332,7 +332,8 @@ Int32 CPhoneInfo::GrabPhone(float CoorX, float CoorY)
     for (i = nNumScriptPhones; i < nNumPhones; i++)
     {
         // libGTASA's rows: x and y on their own lines (549, 550) and a CMaths::Sqrt of the two (inlined at 551, with no
-        // Magnitude record and no line for z)
+        // Magnitude record and no line for z). Line 552, between the Sqrt and the test (553), has no row: the rows
+        // can't tell a blank line from a statement clang dropped there (mth, aud18)
         vecOffset.x = ms_aPhone[i].vecPosition.x - CoorX;
         vecOffset.y = ms_aPhone[i].vecPosition.y - CoorY;
         fDistance = CMaths::Sqrt(vecOffset.x * vecOffset.x + vecOffset.y * vecOffset.y);

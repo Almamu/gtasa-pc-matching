@@ -782,6 +782,9 @@ void CCarEnterExit::SetAnimOffsetForEnterOrExitVehicle()
     CAnimManager::AddAnimBlockRef(intHouseIndex);
 
     // each offset is how far the animation moves the ped: its last key frame's translation less its first's
+    // RV (#3296): libGTASA inlines GetAnimSequence(int) at all five reads (1796, 2006, 2022, 2038, 2054). PC calls
+    // GetAnimSequences(): with GetAnimSequence(0) this function's bytes stay the same, but the unit no longer emits
+    // its copy of GetAnimSequences (4d1350), which the exe places from it (set, rvn3, 2026-11-21)
     CAnimBlendStaticAssociation *pAnim = CAnimManager::GetAnimAssociation(ANIM_STD_PED, ANIM_STD_GET_UP);
     CAnimBlendHierarchy *pAnimBlendHierarchy = pAnim->GetAnimHierarchy();
     CAnimBlendSequence *pAnimBlendSequence = pAnimBlendHierarchy->GetAnimSequences();
