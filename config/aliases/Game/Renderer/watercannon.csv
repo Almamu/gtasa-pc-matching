@@ -27,8 +27,6 @@ name,label
 ?PushPeds@CWaterCannon@@QAEXXZ,_ZN12CWaterCannon8PushPedsEv
 ?Render@CWaterCannon@@QAEXXZ,_ZN12CWaterCannon6RenderEv
 ?TheCamera@@3VCCamera@@A,TheCamera
-?WaterCannonIndexList@@3PAGA,unk_c80700
-?WaterCannonVertices@@3PAURxObjSpace3DVertex@@A,unk_c80550
 ?aCannons@CWaterCannons@@2PAVCWaterCannon@@A,_ZN13CWaterCannons8aCannonsE
 ?gFireManager@@3VCFireManager@@A,gFireManager
 ?g_fx@@3VFx_c@@A,g_fx

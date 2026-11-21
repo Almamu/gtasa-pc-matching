@@ -21,14 +21,11 @@
 #include "../Vehicles/Automobile.h"
 #include "../Core/ModelIds.h"
 
-// real name unknown: nothing in the original refers to c80720-c80723, the start of the file's .bss, ahead of the
-// header constants (was unk_c80720)
-int32 watercannonUnreferencedWord;
 CWaterCannon CWaterCannons::aCannons[NUM_WATERCANNONS];
-
-// Android's statics; written at several offsets, so declared here and left in the asm (c80550 and c80700)
-extern RwIm3DVertex WaterCannonVertices[12];
-extern RwImVertexIndex WaterCannonIndexList[18];
+// Android's statics, defined the other way round from Android: the original's .bss has the vertices first (c80550) and
+// the indices after them (c80700-c80723, the last two right ahead of the header constants)
+static RwImVertexIndex WaterCannonIndexList[18];
+static RwIm3DVertex WaterCannonVertices[12];
 
 // In the file's read-only data, so they aren't folded into the expressions that use them; no names on Android
 // libGTASA's DWARF name (a TweakFloat of this file), matched by use in CWaterCannon::PushPeds (was unk_872a28)
@@ -547,3 +544,19 @@ void CAutomobile::FireTruckControl(CFire *pFire)
         CWaterCannons::UpdateOne((UInt32)this, &XFormed, &Speed);
     }
 }
+
+// The constants declared at the top, defined after their uses so the code reads them from the file's .rdata (872a28)
+extern "C" const float WATER_CANNON_SPEED_FRACTION = 0.1f;
+extern "C" const float WATER_CANNON_PUSH_FRACTION = 0.1f;
+extern "C" const float PLAYER_FIRETRUCK_ELEVATION_MAX = 0.34906587f;
+extern "C" const float PLAYER_FIRETRUCK_ELEVATION_MIN = -0.34906587f;
+extern "C" const float PLAYER_FIRETRUCK_GUN_ELEVATION = 0.2617994f;
+extern "C" const float PLAYER_SWATVAN_ELEVATION_MAX = 0.61086524f;
+extern "C" const float PLAYER_SWATVAN_ELEVATION_MIN = -0.17453294f;
+extern "C" const float PLAYER_SWATVAN_GUN_ELEVATION = 0.38397244f;
+extern "C" const float PLAYER_FIRETRUCK_ROTATE_RATE = 0.05f;
+extern "C" const float PLAYER_FIRETRUCK_ELEVATE_RATE = 0.02f;
+extern "C" const float FIRETRUCK_NOZZLE_LENGTH = 1.2f;
+extern "C" const float SWATVAN_NOZZLE_LENGTH = 2.0f;
+extern "C" const float FIRETRUCK_JET_SPEED = 0.5f;
+extern "C" const float SWATVAN_JET_SPEED = 0.4f;

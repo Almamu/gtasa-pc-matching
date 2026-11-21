@@ -47,7 +47,6 @@ extern "C" sStatStruct StatsMissionList[];
 extern "C" sStatStruct StatsMiscList[];
 
 UInt32 CStats::DebugStatValue;
-bool8 CStats::m_byteB794D4;
 // The functions are defined in Android's order (its DWARF's decl_lines), the original's, with BuildStatLine after
 // ConstructStatLine, which inlines it. ConstructStatLine's registers follow several of its string literals' symbol numbers
 // mod 64 (docs/symptoms/2026-11-12-1349-*): in this order it matches with no pad, at 37 of 64 counts, with room for 1
@@ -55,7 +54,7 @@ bool8 CStats::m_byteB794D4;
 float CStats::StatTypesFloat[MAX_FLOAT_STATS];
 Int32 CStats::StatTypesInt[223];
 float CStats::StatReactionValue[59];
-uint16 CStats::m_ThisStatIsABarChart;
+uint16 CStats::m_ThisStatIsABarChart = 0;
 UInt32 CStats::PedsKilledOfThisType[32];
 Int32 CStats::FavoriteRadioStationList[14];
 Int32 CStats::TimesMissionAttempted[100];
@@ -71,25 +70,26 @@ bool8 CStats::bShowUpdateStats = true;
 bool8 CStats::ShowChaseStatOnScreen;
 Char CStats::LastMissionPassedName[8];
 sStatMessageStruct CStats::StatMessage[128];
-uint32 CStats::TotalNumStatMessages;
-bool CStats::usingSexCheat;
-bool CStats::usingRespectCheat;
-UInt32 CStats::m_SprintStaminaCounter;
-UInt32 CStats::m_CycleStaminaCounter;
-UInt32 CStats::m_CycleSkillCounter;
-UInt32 CStats::m_SwimStaminaCounter;
-UInt32 CStats::m_SwimUnderWaterCounter;
-UInt32 CStats::m_DrivingCounter;
-UInt32 CStats::m_FlyingCounter;
-UInt32 CStats::m_BoatCounter;
-UInt32 CStats::m_BikeCounter;
-UInt32 CStats::m_FatCounter;
-UInt32 CStats::m_RunningCounter;
-UInt32 CStats::m_WeaponCounter;
-UInt32 CStats::m_DeathCounter;
-UInt32 CStats::m_MaxHealthCounter;
-UInt32 CStats::m_AddToHealthCounter;
-int32 CStats::m_LastWeaponTypeFired;
+uint32 CStats::TotalNumStatMessages = 0;
+bool8 CStats::m_byteB794D4 = false;
+bool CStats::usingSexCheat = false;
+bool CStats::usingRespectCheat = false;
+UInt32 CStats::m_SprintStaminaCounter = 0;
+UInt32 CStats::m_CycleStaminaCounter = 0;
+UInt32 CStats::m_CycleSkillCounter = 0;
+UInt32 CStats::m_SwimStaminaCounter = 0;
+UInt32 CStats::m_SwimUnderWaterCounter = 0;
+UInt32 CStats::m_DrivingCounter = 0;
+UInt32 CStats::m_FlyingCounter = 0;
+UInt32 CStats::m_BoatCounter = 0;
+UInt32 CStats::m_BikeCounter = 0;
+UInt32 CStats::m_FatCounter = 0;
+UInt32 CStats::m_RunningCounter = 0;
+UInt32 CStats::m_WeaponCounter = 0;
+UInt32 CStats::m_DeathCounter = 0;
+UInt32 CStats::m_MaxHealthCounter = 0;
+UInt32 CStats::m_AddToHealthCounter = 0;
+int32 CStats::m_LastWeaponTypeFired = 0;
 
 // UpdateStatsWhenDriving's four constants, in a block of their own at 863e68 and not the copies every other function shares,
 // so they aren't literals. Their names are libGTASA's DWARF names (TweakFloats of Stats.cpp there, as Android's text has
@@ -377,11 +377,6 @@ Int32 CStats::FindLeastFavoriteRadioStation()
 
     return LeastFavouriteStation;
 }
-
-const float DRIVING_STD_STAT_SPEED = 0.2f;
-const float DRIVING_STD_STAT_RATE = 0.5f;
-const float DRIVING_FAST_STAT_SPEED = 0.8f;
-const float DRIVING_FAST_STAT_RATE = 1.5f;
 
 char *CStats::FindCriminalRatingString()
 {
@@ -1798,6 +1793,11 @@ void CStats::UpdateStatsWhenDriving(CVehicle *pVehicle)
             m_DrivingCounter += DRIVING_STD_STAT_RATE * CTimer::GetTimeElapsedInMilliseconds();
     }
 }
+
+const float DRIVING_STD_STAT_SPEED = 0.2f;
+const float DRIVING_STD_STAT_RATE = 0.5f;
+const float DRIVING_FAST_STAT_SPEED = 0.8f;
+const float DRIVING_FAST_STAT_RATE = 1.5f;
 
 void CStats::UpdateStatsWhenFlying(CVehicle *pVehicle)
 {
