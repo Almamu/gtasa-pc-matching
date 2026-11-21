@@ -645,18 +645,20 @@ RwChar *RsGetPresetViewDescription()
     PresetView *view;
     RwInt32 count;
 
-    if (NumPresetViews && CurrentPresetView != -1)
+    if (!NumPresetViews || CurrentPresetView == -1)
     {
-        view = PresetViews;
-        count = NumPresetViews - CurrentPresetView;
-
-        while (--count > 0 && view)
-            view = view->next;
-
-        return view->description;
+        return NULL;
     }
 
-    return NULL;
+    view = PresetViews;
+    count = NumPresetViews - CurrentPresetView;
+
+    while (--count > 0 && view)
+    {
+        view = view->next;
+    }
+
+    return view->description;
 }
 
 RwBool RsSavePresetView(RwCamera *camera)
