@@ -1,4 +1,5 @@
 address,source,symbol,size,fill
+86fc68,src/Game/Task/TaskGoTo.cpp,_MAX_HORIZ_MOUSE_ACCEL,176,00
 86fd18,src/Game/Task/TaskGoTo.cpp,??_7CEntitySeekPosCalculatorFixedPos@@6B@,4,00
 86fd1c,src/Game/Task/TaskGoTo.cpp,??_7CTaskSimpleGoTo@@6B@,36,00
 86fd40,src/Game/Task/TaskGoTo.cpp,__real@3f1c28f6,4,00

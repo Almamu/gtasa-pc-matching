@@ -242,4 +242,4 @@ address,label,member,section,symbol,size,fill
 887b8c,,obj\i386\objidl_i.obj,84,_IID_IMarshal,16,00
 887b9c,,obj\i386\unknwn_i.obj,2,_IID_IClassFactory,16,00
 887bac,,obj\i386\unknwn_i.obj,3,_IID_AsyncIUnknown,16,00
-887bbc,IID_IUnknown,obj\i386\unknwn_i.obj,4,_IID_IUnknown,16,00
+887bbc,IID_IUnknown,obj\i386\unknwn_i.obj,4,_IID_IUnknown,20,00

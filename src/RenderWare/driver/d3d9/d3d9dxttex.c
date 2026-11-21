@@ -6,6 +6,33 @@
 
 #include "../../src/plcore/baerr.h"
 
+/* A DDS file's pixel format (DDPIXELFORMAT's layout, 0x20 bytes). The SDK object has the ten below ahead of rcsid in
+   its .rdata (887bd0), with these names and values, and nothing reads them; the type's and the fields' names are ours
+   (real names unknown) */
+typedef struct DDSPixelFormat DDSPixelFormat;
+struct DDSPixelFormat
+{
+    RwUInt32 size;
+    RwUInt32 flags; /* 0x4 a FourCC, 0x40 RGB, 0x1 alpha */
+    RwUInt32 fourCC;
+    RwUInt32 rgbBitCount;
+    RwUInt32 rBitMask;
+    RwUInt32 gBitMask;
+    RwUInt32 bBitMask;
+    RwUInt32 aBitMask;
+};
+
+const DDSPixelFormat DDSPF_DXT1 = {sizeof(DDSPixelFormat), 0x4, MAKEFOURCC('D', 'X', 'T', '1'), 0, 0, 0, 0, 0};
+const DDSPixelFormat DDSPF_DXT2 = {sizeof(DDSPixelFormat), 0x4, MAKEFOURCC('D', 'X', 'T', '2'), 0, 0, 0, 0, 0};
+const DDSPixelFormat DDSPF_DXT3 = {sizeof(DDSPixelFormat), 0x4, MAKEFOURCC('D', 'X', 'T', '3'), 0, 0, 0, 0, 0};
+const DDSPixelFormat DDSPF_DXT4 = {sizeof(DDSPixelFormat), 0x4, MAKEFOURCC('D', 'X', 'T', '4'), 0, 0, 0, 0, 0};
+const DDSPixelFormat DDSPF_DXT5 = {sizeof(DDSPixelFormat), 0x4, MAKEFOURCC('D', 'X', 'T', '5'), 0, 0, 0, 0, 0};
+const DDSPixelFormat DDSPF_A8R8G8B8 = {sizeof(DDSPixelFormat), 0x41, 0, 32, 0x00ff0000, 0x0000ff00, 0x000000ff, 0xff000000};
+const DDSPixelFormat DDSPF_A1R5G5B5 = {sizeof(DDSPixelFormat), 0x41, 0, 16, 0x00007c00, 0x000003e0, 0x0000001f, 0x00008000};
+const DDSPixelFormat DDSPF_A4R4G4B4 = {sizeof(DDSPixelFormat), 0x41, 0, 16, 0x0000f000, 0x000000f0, 0x0000000f, 0x0000f000};
+const DDSPixelFormat DDSPF_R8G8B8 = {sizeof(DDSPixelFormat), 0x40, 0, 24, 0x00ff0000, 0x0000ff00, 0x000000ff, 0x00000000};
+const DDSPixelFormat DDSPF_R5G6B5 = {sizeof(DDSPixelFormat), 0x40, 0, 16, 0x0000f800, 0x000007e0, 0x0000001f, 0x00000000};
+
 /* The file's RCS id, which the exe holds with these bytes */
 static const char rcsid[] = "@@@@(#)$Id: //RenderWare/RW36Active/rwsdk/driver/d3d9/d3d9dxttex.c#5 $";
 

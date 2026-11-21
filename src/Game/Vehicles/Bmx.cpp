@@ -94,6 +94,37 @@ float MTB_SPRINT_LEANMULT = 0.087f;
 float MTB_PEDAL_LEANMULT = 0.02f;
 float BMX_PEDAL_LEANSTART;
 
+// Android's TweakFloats, as this file's constants, which cl reads rather than folds: one block in Android's definition
+// order, which is the order of the original's .rdata (8714b0, after Automobile.h's BILLS_EXTENSION_LIMIT). PC's sprint
+// boost is 0.3 where Android's is 0.25
+static const float BMX_LEAN_TO_PITCH_SCALE = -0.05f;
+static const float BMX_INAIR_ROTF = 0.002f;
+static const float BMX_INAIR_ROTLIM = 0.04f;
+static const float BMX_SPRINT_BOOST = 0.3f;
+static const float BMX_SPRINT_TIRED_RELEASESUB = 0.4f;
+static const float BMX_SPRINT_START_THRESHHOLD = 1.2f;
+static const float BMX_SPRINT_AI_SPRINTINGSUB = 0.02f;
+static const float BMX_SPRINT_AI_RECOVERINGSUB = 0.01f;
+static const float BMX_PEDAL_BLENDOUTLIMIT = 0.4f;
+static const float BMX_PEDAL_BLENDOUTLIMIT_SPRINT = 0.7f;
+static const float BMX_PEDAL_BLENDOUTLEAN = 0.95f;
+static const float BMX_PEDAL_SPEEDLOWLIM = 0.01f;
+static const float BMX_PEDAL_ANIMSPEEDMULT = 3.0f;
+static const float BMX_PEDAL_SPRINTSPEEDLIMIT = 2.5f;
+static const float MTB_PEDAL_ANIMSPEEDMULT = 5.0f;
+static const float MTB_PEDAL_SPRINTSPEEDLIMIT = 2.0f;
+static const float BMX_CRANK_PEDALSTARTPOS = 0.0f;
+static const float BMX_CRANK_TURNLEFTPOS = PI;
+static const float BMX_CRANK_TURNRIGHTPOS = 0.0f;
+static const float BMX_CRANK_BUNNYHOPPOS = PI / 2.0f;
+static const float BMX_CRANK_RETURNRATE = 0.97f;
+// the same value as a literal in Android's ProcessBunnyHop
+static const float MAX_JUMP_CONTROL = 25.0f;
+static const float MAX_CROUCH_ANIM_POS = 0.2f;
+static const float BMX_BUNNYHOP_FORCE = 0.06f;
+static const float BMX_BUNNYHOP_TURNF = 0.01f;
+static const float BMX_BUNNYHOP_JUMPPLAYSPEED = 1.5f;
+
 void CBmx::ProcessControl()
 {
     CBike::ProcessControl();
@@ -131,13 +162,6 @@ void CBmx::ProcessControl()
         }
     }
 }
-
-// the same value as a literal in Android: this file's own constants, which cl reads rather than folds
-static const float MAX_JUMP_CONTROL = 25.0f;
-static const float MAX_CROUCH_ANIM_POS = 0.2f;
-static const float BMX_BUNNYHOP_FORCE = 0.06f;
-static const float BMX_BUNNYHOP_TURNF = 0.01f;
-static const float BMX_BUNNYHOP_JUMPPLAYSPEED = 1.5f;
 
 void CBmx::ProcessBunnyHop()
 {
@@ -251,21 +275,6 @@ void CBmx::GetFrameOffset(float &fZOffset, float &fAngleOffset)
     fZOffset = m_fMidWheelFracY * fMoveRear + fMoveFront * (1.0f - m_fMidWheelFracY);
     fAngleOffset = CMaths::ATan2(fMoveFront - fMoveRear, m_fMidWheelDistY);
 }
-
-// this file's other constants: see above
-static const float BMX_PEDAL_BLENDOUTLIMIT = 0.4f;
-static const float BMX_PEDAL_BLENDOUTLIMIT_SPRINT = 0.7f;
-static const float BMX_PEDAL_BLENDOUTLEAN = 0.95f;
-static const float BMX_PEDAL_SPEEDLOWLIM = 0.01f;
-static const float BMX_PEDAL_ANIMSPEEDMULT = 3.0f;
-static const float BMX_PEDAL_SPRINTSPEEDLIMIT = 2.5f;
-static const float MTB_PEDAL_ANIMSPEEDMULT = 5.0f;
-static const float MTB_PEDAL_SPRINTSPEEDLIMIT = 2.0f;
-static const float BMX_CRANK_PEDALSTARTPOS = 0.0f;
-static const float BMX_CRANK_TURNLEFTPOS = PI;
-static const float BMX_CRANK_TURNRIGHTPOS = 0.0f;
-static const float BMX_CRANK_BUNNYHOPPOS = PI / 2.0f;
-static const float BMX_CRANK_RETURNRATE = 0.97f;
 
 void CBmx::ProcessDrivingAnims(CPed *pPed, bool8 playRadioAnim)
 {
@@ -507,9 +516,6 @@ void CBmx::ProcessDrivingAnims(CPed *pPed, bool8 playRadioAnim)
     m_fPedalAngleR = -m_fCrankAngle;
 }
 
-// real name unknown: this file's own copy of Automobile.h's BILLS_EXTENSION_LIMIT, which Android reads here (was unk_8714bc)
-static const float BMX_BILLS_EXTENSION_LIMIT = 1.0f;
-static const float BMX_LEAN_TO_PITCH_SCALE = -0.05f;
 void CBmx::PreRender()
 {
     // what Android has left of it is an unused local, bMoveWheels: nothing here writes it. It's this function's static:
@@ -565,13 +571,13 @@ void CBmx::PreRender()
             if (i == 0)
             {
                 nUseWheelLine = 0;
-                if (m_aRatioHistory[0] >= BMX_BILLS_EXTENSION_LIMIT && m_aRatioHistory[1] < BMX_BILLS_EXTENSION_LIMIT)
+                if (m_aRatioHistory[0] >= BILLS_EXTENSION_LIMIT && m_aRatioHistory[1] < BILLS_EXTENSION_LIMIT)
                     nUseWheelLine = 1;
             }
             else
             {
                 nUseWheelLine = 3;
-                if (m_aRatioHistory[3] >= BMX_BILLS_EXTENSION_LIMIT && m_aRatioHistory[2] < BMX_BILLS_EXTENSION_LIMIT)
+                if (m_aRatioHistory[3] >= BILLS_EXTENSION_LIMIT && m_aRatioHistory[2] < BILLS_EXTENSION_LIMIT)
                     nUseWheelLine = 2;
             }
             nWheelParticleFlags = 0;
@@ -761,15 +767,6 @@ void CBmx::PreRender()
         matrix.UpdateRW();
     }
 }
-
-// Android's TweakFloats, this file's constants here; PC's sprint boost is 0.3 where Android's is 0.25
-static const float BMX_INAIR_ROTF = 0.002f;  // unk_8714c4
-static const float BMX_INAIR_ROTLIM = 0.04f;  // unk_8714c8
-static const float BMX_SPRINT_BOOST = 0.3f;  // unk_8714cc
-static const float BMX_SPRINT_TIRED_RELEASESUB = 0.4f;  // unk_8714d0
-static const float BMX_SPRINT_START_THRESHHOLD = 1.2f;  // unk_8714d4
-static const float BMX_SPRINT_AI_SPRINTINGSUB = 0.02f;  // unk_8714d8
-static const float BMX_SPRINT_AI_RECOVERINGSUB = 0.01f;  // unk_8714dc
 
 // PC's: the bunny hop has no timer, there's no sprint on the accelerator alone, the bomb goes off on the car gun button
 // with no bomb test, an AI on car cheats loses its pedalling at twice the recovering rate, and the lean and boost
@@ -1015,12 +1012,11 @@ bool CBmx::ProcessAI(uint32 &nProcContFlags)
         SetGasPedal(0.0f);
 
         if (!GetIsHandbrakeOn() &&
-            (m_aWheelRatios[0] < BILLS_EXTENSION_LIMIT || m_aWheelRatios[1] < BILLS_EXTENSION_LIMIT ||
-             m_aWheelRatios[2] < BILLS_EXTENSION_LIMIT || m_aWheelRatios[3] < BILLS_EXTENSION_LIMIT))
+            (m_aWheelRatios[0] < 1.0f || m_aWheelRatios[1] < 1.0f || m_aWheelRatios[2] < 1.0f ||
+             m_aWheelRatios[3] < 1.0f))
             m_bIsFreewheeling = true;
     }
-    else if (m_fControlPedaling > 5.0f &&
-             (m_aWheelRatios[2] < BILLS_EXTENSION_LIMIT || m_aWheelRatios[3] < BILLS_EXTENSION_LIMIT))
+    else if (m_fControlPedaling > 5.0f && (m_aWheelRatios[2] < 1.0f || m_aWheelRatios[3] < 1.0f))
     {
         float fBoostPercentage =
             2.4f - DotProduct(m_vecMoveSpeed, GetMatrix().GetForward()) / pHandling->Transmission.m_fMaxFlatVelocity * 1.5f;
