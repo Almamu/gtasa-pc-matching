@@ -159,7 +159,8 @@ public:
         y = y & 15;
         return ms_aRepeatSectors[x + y * 16];
     }
-    static CPtrListDoubleLink &GetMovingEntityPtrList();
+    // in the class, where libGTASA's DWARF declares it (World.h:110); Entity.cpp emits PC's copy (5329f0)
+    static CPtrListDoubleLink &GetMovingEntityPtrList() { return ms_listMovingEntityPtrs; }
     // in the class, where libGTASA's DWARF declares it (World.h:111); Object.cpp emits PC's copy (59f040)
     static CPtrListDoubleLink &GetObjectsWithControlCodePtrList() { return ms_listObjectsWithControlCode; }
     // the increment first, as every copy in this binary has it (cmp 0xffff; jae to the clear)

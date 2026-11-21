@@ -51,13 +51,6 @@
 #include "../Core/ModelIds.h"
 #include "replay.h"
 
-// FAKEMATCH (#2103): Vehicle.h:706 in the original's DWARF, declared without a body, and this
-// file emits PC's copy (447010); a body in Vehicle.h costs two header symbols in the count-fragile files (copies13)
-inline int16 *CVehicle::GetVehicleUpgradeArray()
-{
-    return m_upgrades;
-}
-
 extern "C" char gGxtString[550];
 
 void DestroyVehicleAndDriverAndPassengers(CVehicle *pVehicle);

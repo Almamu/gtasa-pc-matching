@@ -260,7 +260,8 @@ public:
     // libGTASA's DWARF declares these (WeaponInfo.h:334-335); no libGTASA unit defines them: a payment (#3499)
     float GetAnim2LoopStart();
     float GetAnim2LoopEnd();
-    float GetAnim2FireTime();
+    // in the class, where libGTASA's DWARF declares it (WeaponInfo.h:336); TaskAttack.cpp emits PC's copy (61c170)
+    float GetAnim2FireTime() { return m_anim2FireTime; }
     // libGTASA's DWARF declares this (WeaponInfo.h:338); no libGTASA unit defines it: a payment (#3499)
     float GetAnimBreakoutTime();
     float GetWeaponSpeed() { return m_fSpeed; }
