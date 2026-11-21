@@ -207,8 +207,9 @@ public:
     // libGTASA's DWARF declares this (PostEffects.h:452); no libGTASA unit defines it: a payment (#2103)
     static void RainDropFilter();
     static uint32 GetRasterInfo(RwRaster *, int32 &, int32 &);
-    // libGTASA's DWARF declares this (PostEffects.h:457); no libGTASA unit defines it: a payment (#2103)
-    static void GetZBufferRasterInfo(int32 &);
+    // libGTASA's DWARF declares this (PostEffects.h:457, returning uint32 as Android's :77 does); no libGTASA unit
+    // defines it: a payment (#2103)
+    static uint32 GetZBufferRasterInfo(int32 &);
     // libGTASA's DWARF declares this (PostEffects.h:459); no libGTASA unit defines it: a payment (#2103)
     static void InitDMAPkt();
     // libGTASA's DWARF declares this (PostEffects.h:460); no libGTASA unit defines it: a payment (#2103)
@@ -224,9 +225,10 @@ public:
     static bool m_hilightMblur;
     static bool m_smokeyEnable;
     static int32 m_defScreenXPosn;
-    // Android's, unread on PC: PostEffects.cpp defines them for the original's .bss. They took the place of four
-    // payments (#3499: RainDropFilter, InitDMAPkt and SetUpVideoModeForEngine, DWARF-only, and Android's
-    // GetZBufferRasterInfo), so that Camera.cpp's 51a740 keeps its numbers: two static data members cost it four
+    // Android's, unread on PC: PostEffects.cpp defines them for the original's .bss. When they came in (#3593) they
+    // took the place of four payments (#3499): RainDropFilter, GetZBufferRasterInfo, InitDMAPkt and
+    // SetUpVideoModeForEngine, as two static data members cost Camera.cpp's 51a740 four. #3685 declared those four
+    // again above, as #2103's payment
     static int32 m_defScreenYPosn;
     // libGTASA's DWARF declares this (PostEffects.h:689); no libGTASA unit defines it: a payment (#2103)
     static void SetDMAPkt(RwUInt128 *);
