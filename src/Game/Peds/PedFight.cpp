@@ -49,6 +49,13 @@ float gArse1 = 0.35f;
 float gOldArse = 300.0f;
 float gArse2 = 30.0f;
 
+// PC-only stub with no name or use in any source (was FAKEMATCH #2921; closed as unimprovable, maintainer 2026-11-19)
+// nullsub_388 is written as a free function with its placeholder name: nothing in the
+// exe refers to it, so its class, name and parameters are unknown, and only its address puts it here.
+void __stdcall nullsub_388(int)
+{
+}
+
 RwObject *SetPedAtomicVisibilityCB(RwObject *pObject, void *pData)
 {
     if (pData == NULL)
@@ -124,19 +131,6 @@ uint8 CPed::DoesLOSBulletHitPed(CColPoint &colPoint)
     return 1;
 }
 
-uint8 CPed::IsPedHeadAbovePos(float fTestHeight)
-{
-    CVector vec(0.0f, 0.0f, 0.0f);
-    RpHAnimHierarchy *pHierarchy = GetAnimHierarchyFromSkinClump((RpClump *)m_pRwObject);
-    int32 bone = RpHAnimIDGetIndex(pHierarchy, m_aPedFrames[PED_HEAD]->boneTag);
-    RwMatrix *pMatrix = RpHAnimHierarchyGetMatrixArray(pHierarchy) + bone;
-    RwV3dTransformPoints((RwV3d *)&vec, (RwV3d *)&vec, 1, pMatrix);
-
-    if (vec.z > GetPosition().z + fTestHeight)
-        return true;
-    return false;
-}
-
 void CPed::RemoveWeaponAnims(int32 nWeaponType, float fBlendDelta)
 {
     CAnimBlendAssociation *pAnim;
@@ -157,6 +151,19 @@ void CPed::RemoveWeaponAnims(int32 nWeaponType, float fBlendDelta)
 
     if (bFoundNonPartial)
         CAnimManager::BlendAnimation((RpClump *)m_pRwObject, m_motionAnimGroup, ANIM_STD_IDLE, -fBlendDelta);
+}
+
+uint8 CPed::IsPedHeadAbovePos(float fTestHeight)
+{
+    CVector vec(0.0f, 0.0f, 0.0f);
+    RpHAnimHierarchy *pHierarchy = GetAnimHierarchyFromSkinClump((RpClump *)m_pRwObject);
+    int32 bone = RpHAnimIDGetIndex(pHierarchy, m_aPedFrames[PED_HEAD]->boneTag);
+    RwMatrix *pMatrix = RpHAnimHierarchyGetMatrixArray(pHierarchy) + bone;
+    RwV3dTransformPoints((RwV3d *)&vec, (RwV3d *)&vec, 1, pMatrix);
+
+    if (vec.z > GetPosition().z + fTestHeight)
+        return true;
+    return false;
 }
 
 // Written from Android's, with what this binary does differently: the task type is read into a local first and tested
@@ -525,11 +532,4 @@ void CPed::KillPedWithCar(CVehicle *pVehicle, float fImpulse, bool bAddAnims)
                                  CMaths::Min(1.0f, pVehicle->m_fMass / fScaleMass) * vecImpact,
                              vecDelta * fScaleOffset, true);
     }
-}
-
-// PC-only stub with no name or use in any source (was FAKEMATCH #2921; closed as unimprovable, maintainer 2026-11-19)
-// nullsub_388 is written as a free function with its placeholder name: nothing in the
-// exe refers to it, so its class, name and parameters are unknown, and only its address puts it here.
-void __stdcall nullsub_388(int)
-{
 }

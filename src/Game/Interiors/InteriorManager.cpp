@@ -163,6 +163,32 @@ bool8 InteriorManager_c::HasInteriorHadStealDataSetup(Interior_c *pInterior)
     return false;
 }
 
+int32 InteriorManager_c::FindStealableObjectId(int32 interiorId, int32 modelIndex, CVector pos)
+{
+    for (int32 i = 0; i < m_numStealableObjects; i++)
+    {
+        if (m_stealableInfos[i].interiorId == interiorId && m_stealableInfos[i].modelIndex == modelIndex &&
+            m_stealableInfos[i].pos.x == pos.x && m_stealableInfos[i].pos.y == pos.y &&
+            m_stealableInfos[i].pos.z == pos.z)
+        {
+            return i;
+        }
+    }
+
+    return -1;
+}
+
+int32 InteriorManager_c::FindStealableObjectId(CEntity *pEntity)
+{
+    for (int32 i = 0; i < m_numStealableObjects; i++)
+    {
+        if (m_stealableInfos[i].pEntity == pEntity)
+            return i;
+    }
+
+    return -1;
+}
+
 void InteriorManager_c::SetStealableObjectStolen(CEntity *pEntity, bool8 isStolen)
 {
     for (int32 i = 0; i < m_numStealableObjects; i++)
@@ -196,61 +222,6 @@ Interior_c *InteriorManager_c::GetVectorsInterior(CVector *pVector)
     return NULL;
 }
 
-Interior_c *InteriorManager_c::GetPedsInterior(CPed *pPed)
-{
-    InteriorGroup_c *pInteriorGroup = GetPedsInteriorGroup(pPed);
-
-    if (pInteriorGroup)
-    {
-        for (int32 i = 0; i < 8; i++)
-        {
-            if (pInteriorGroup->m_pInteriors[i])
-            {
-                if (pInteriorGroup->m_pInteriors[i]->IsPtInside((RwV3d *)&pPed->GetPosition(), 0.0f, 0.0f, 0.0f))
-                    return pInteriorGroup->m_pInteriors[i];
-            }
-        }
-    }
-
-    return NULL;
-}
-
-int32 InteriorManager_c::FindStealableObjectId(int32 interiorId, int32 modelIndex, CVector pos)
-{
-    for (int32 i = 0; i < m_numStealableObjects; i++)
-    {
-        if (m_stealableInfos[i].interiorId == interiorId && m_stealableInfos[i].modelIndex == modelIndex &&
-            m_stealableInfos[i].pos.x == pos.x && m_stealableInfos[i].pos.y == pos.y &&
-            m_stealableInfos[i].pos.z == pos.z)
-        {
-            return i;
-        }
-    }
-
-    return -1;
-}
-
-int32 InteriorManager_c::FindStealableObjectId(CEntity *pEntity)
-{
-    for (int32 i = 0; i < m_numStealableObjects; i++)
-    {
-        if (m_stealableInfos[i].pEntity == pEntity)
-            return i;
-    }
-
-    return -1;
-}
-
-Interior_c *InteriorManager_c::GetInteriorFromPool()
-{
-    return (Interior_c *)m_interiorPool.RemoveHead();
-}
-
-void InteriorManager_c::ReturnInteriorToPool(Interior_c *pInterior)
-{
-    m_interiorPool.AddItem(pInterior);
-}
-
 void InteriorManager_c::AddSameGroupEffectInfos(InteriorEffectInfo_t *pInteriorEffectInfo, int32 maxSize)
 {
     uint32 modelIndex = pInteriorEffectInfo->pEntity->GetModelIndex();
@@ -278,60 +249,33 @@ void InteriorManager_c::AddSameGroupEffectInfos(InteriorEffectInfo_t *pInteriorE
     }
 }
 
-int32 InteriorManager_c::GetVisibleEffects(InteriorEffectInfo_t *pInteriorEffectInfos, int32 maxSize)
+Interior_c *InteriorManager_c::GetInteriorFromPool()
 {
-    int16 numNearEntities = -1;
-    CEntity *pNearEntities[2048];
-    int32 numInteriorEffects = 0;
+    return (Interior_c *)m_interiorPool.RemoveHead();
+}
 
-    CWorld::FindObjectsInRange(TheCamera.GetPosition(), 100.0f, false, &numNearEntities, 2048, pNearEntities, true,
-                               false, false, false, false);
+void InteriorManager_c::ReturnInteriorToPool(Interior_c *pInterior)
+{
+    m_interiorPool.AddItem(pInterior);
+}
 
-    for (int32 i = 0; i < numNearEntities; i++)
+Interior_c *InteriorManager_c::GetPedsInterior(CPed *pPed)
+{
+    InteriorGroup_c *pInteriorGroup = GetPedsInteriorGroup(pPed);
+
+    if (pInteriorGroup)
     {
-        uint32 modelIndex = pNearEntities[i]->GetModelIndex();
-        CBaseModelInfo *pBaseModel = CModelInfo::GetModelInfo(modelIndex);
-
-        if (pNearEntities[i]->GetRwObject() == NULL)
-            continue;
-
-        if (!pNearEntities[i]->IsInCurrentArea())
-            continue;
-
-        for (int32 j = 0; j < pBaseModel->GetNum2dEffects(); j++)
+        for (int32 i = 0; i < 8; i++)
         {
-            C2dEffect *pEffect = pBaseModel->Get2dEffect(j);
-
-            if (pEffect->m_type == ET_INTERIOR)
+            if (pInteriorGroup->m_pInteriors[i])
             {
-                if (IsInteriorEffectVisible(pEffect, pNearEntities[i]))
-                {
-                    bool8 infoFound = false;
-                    for (int32 k = 0; k < numInteriorEffects; k++)
-                    {
-                        if (pInteriorEffectInfos[k].pEntity == pNearEntities[i] &&
-                            pInteriorEffectInfos[k].pEffects[0]->attr.i.m_group == pEffect->attr.i.m_group)
-                            infoFound = true;
-                    }
-
-                    if (!infoFound && numInteriorEffects < maxSize)
-                    {
-                        pInteriorEffectInfos[numInteriorEffects].pEntity = pNearEntities[i];
-                        pInteriorEffectInfos[numInteriorEffects].pEffects[0] = pEffect;
-                        pInteriorEffectInfos[numInteriorEffects].effectIds[0] = j;
-                        pInteriorEffectInfos[numInteriorEffects].numEffects = 1;
-                        pInteriorEffectInfos[numInteriorEffects].culled = false;
-                        numInteriorEffects++;
-                    }
-                }
+                if (pInteriorGroup->m_pInteriors[i]->IsPtInside((RwV3d *)&pPed->GetPosition(), 0.0f, 0.0f, 0.0f))
+                    return pInteriorGroup->m_pInteriors[i];
             }
         }
     }
 
-    for (int32 i = 0; i < numInteriorEffects; i++)
-        AddSameGroupEffectInfos(&pInteriorEffectInfos[i], maxSize);
-
-    return numInteriorEffects;
+    return NULL;
 }
 
 bool8 InteriorManager_c::IsInteriorEffectVisible(C2dEffect *pEffect, CEntity *pEntity)
@@ -438,6 +382,62 @@ void InteriorManager_c::PruneVisibleEffects(InteriorEffectInfo_t *pInteriorEffec
                 pInteriorEffectInfos[i].culled = true;
         }
     }
+}
+
+int32 InteriorManager_c::GetVisibleEffects(InteriorEffectInfo_t *pInteriorEffectInfos, int32 maxSize)
+{
+    int16 numNearEntities = -1;
+    CEntity *pNearEntities[2048];
+    int32 numInteriorEffects = 0;
+
+    CWorld::FindObjectsInRange(TheCamera.GetPosition(), 100.0f, false, &numNearEntities, 2048, pNearEntities, true,
+                               false, false, false, false);
+
+    for (int32 i = 0; i < numNearEntities; i++)
+    {
+        uint32 modelIndex = pNearEntities[i]->GetModelIndex();
+        CBaseModelInfo *pBaseModel = CModelInfo::GetModelInfo(modelIndex);
+
+        if (pNearEntities[i]->GetRwObject() == NULL)
+            continue;
+
+        if (!pNearEntities[i]->IsInCurrentArea())
+            continue;
+
+        for (int32 j = 0; j < pBaseModel->GetNum2dEffects(); j++)
+        {
+            C2dEffect *pEffect = pBaseModel->Get2dEffect(j);
+
+            if (pEffect->m_type == ET_INTERIOR)
+            {
+                if (IsInteriorEffectVisible(pEffect, pNearEntities[i]))
+                {
+                    bool8 infoFound = false;
+                    for (int32 k = 0; k < numInteriorEffects; k++)
+                    {
+                        if (pInteriorEffectInfos[k].pEntity == pNearEntities[i] &&
+                            pInteriorEffectInfos[k].pEffects[0]->attr.i.m_group == pEffect->attr.i.m_group)
+                            infoFound = true;
+                    }
+
+                    if (!infoFound && numInteriorEffects < maxSize)
+                    {
+                        pInteriorEffectInfos[numInteriorEffects].pEntity = pNearEntities[i];
+                        pInteriorEffectInfos[numInteriorEffects].pEffects[0] = pEffect;
+                        pInteriorEffectInfos[numInteriorEffects].effectIds[0] = j;
+                        pInteriorEffectInfos[numInteriorEffects].numEffects = 1;
+                        pInteriorEffectInfos[numInteriorEffects].culled = false;
+                        numInteriorEffects++;
+                    }
+                }
+            }
+        }
+    }
+
+    for (int32 i = 0; i < numInteriorEffects; i++)
+        AddSameGroupEffectInfos(&pInteriorEffectInfos[i], maxSize);
+
+    return numInteriorEffects;
 }
 
 bool InteriorManager_c::Update()

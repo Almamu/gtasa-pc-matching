@@ -1017,91 +1017,6 @@ sub_7ffff0_inline(RwImage *image, RwInt32 depth, RwInt32 height)
     return rwRASTERFORMATPAL8 | rwRASTERFORMAT888;
 }
 
-RwInt32
-_rwD3D9ImageFindFormat(RwImage *image)
-{
-    RwInt32 depth = image->depth;
-    RwInt32 width, height, x, y;
-
-    if (depth != 4 && depth != 8)
-    {
-        RwUInt32 alphaBits;
-        RwUInt8 *pixels;
-
-        /* Accepted as the original's (class O, #3296, maintainer 2026-11-20; was FAKEMATCH #2667). */
-        /* This order (height read first, alphaBits zeroed after the reads) only sets VC6's
-           numbering; nothing but the bytes backs it. (rwnat, 2026-11-15) height read first, so it is the third
-           symbol VC6 numbers (after image and depth), its range number is below the image's and the pixel row
-           loop's exit reloads height first (#2606); alphaBits initialised where declared, or width read first,
-           leaves that swap */
-        height = image->height;
-        width = image->width;
-        pixels = image->cpPixels;
-        alphaBits = 0;
-
-        for (y = 0; y < height; y++)
-        {
-            RwRGBA *pixel = (RwRGBA *)pixels;
-
-            for (x = 0; x < width; x++)
-            {
-                if (pixel->alpha < 0xff)
-                {
-                    if (pixel->alpha > 0xf)
-                    {
-                        alphaBits = 8;
-                        break;
-                    }
-                    alphaBits = 1;
-                }
-                pixel++;
-            }
-
-            if (alphaBits >= 8)
-            {
-                break;
-            }
-
-            pixels += image->stride;
-        }
-
-        if (alphaBits >= 8)
-        {
-            if (_RwD3D9AdapterInformation.colorDepth > 16 && _rwD3D9CheckValidTextureFormat(D3DFMT_A8R8G8B8))
-            {
-                return rwRASTERFORMAT8888;
-            }
-
-            return _rwD3D9CheckValidTextureFormat(D3DFMT_A4R4G4B4) ? rwRASTERFORMAT4444 : rwRASTERFORMAT1555;
-        }
-        else if (alphaBits)
-        {
-            if (_RwD3D9AdapterInformation.colorDepth > 16)
-            {
-                return _rwD3D9CheckValidTextureFormat(D3DFMT_A8R8G8B8) ? rwRASTERFORMAT8888 : rwRASTERFORMAT1555;
-            }
-
-            return rwRASTERFORMAT1555;
-        }
-        else
-        {
-            if (_RwD3D9AdapterInformation.colorDepth > 16)
-            {
-                return _rwD3D9CheckValidTextureFormat(D3DFMT_X8R8G8B8) ? rwRASTERFORMAT888 : rwRASTERFORMAT565;
-            }
-
-            return rwRASTERFORMAT565;
-        }
-    }
-    else
-    {
-        /* height read here and passed in, as in the true-colour arm (the helper reading image->height itself: 105 lines
-           off) */
-        height = image->height;
-        return sub_7ffff0_inline(image, depth, height);
-    }
-}
-
 RwBool
 _rwD3D9ImageFindRasterFormat(void *rasterIn, void *imageIn, RwInt32 flags)
 {
@@ -1267,6 +1182,91 @@ D3D9Raster16LinearSetFromImage(RwRaster *raster, RwImage *image)
             break;
         }
         }
+    }
+}
+
+RwInt32
+_rwD3D9ImageFindFormat(RwImage *image)
+{
+    RwInt32 depth = image->depth;
+    RwInt32 width, height, x, y;
+
+    if (depth != 4 && depth != 8)
+    {
+        RwUInt32 alphaBits;
+        RwUInt8 *pixels;
+
+        /* Accepted as the original's (class O, #3296, maintainer 2026-11-20; was FAKEMATCH #2667). */
+        /* This order (height read first, alphaBits zeroed after the reads) only sets VC6's
+           numbering; nothing but the bytes backs it. (rwnat, 2026-11-15) height read first, so it is the third
+           symbol VC6 numbers (after image and depth), its range number is below the image's and the pixel row
+           loop's exit reloads height first (#2606); alphaBits initialised where declared, or width read first,
+           leaves that swap */
+        height = image->height;
+        width = image->width;
+        pixels = image->cpPixels;
+        alphaBits = 0;
+
+        for (y = 0; y < height; y++)
+        {
+            RwRGBA *pixel = (RwRGBA *)pixels;
+
+            for (x = 0; x < width; x++)
+            {
+                if (pixel->alpha < 0xff)
+                {
+                    if (pixel->alpha > 0xf)
+                    {
+                        alphaBits = 8;
+                        break;
+                    }
+                    alphaBits = 1;
+                }
+                pixel++;
+            }
+
+            if (alphaBits >= 8)
+            {
+                break;
+            }
+
+            pixels += image->stride;
+        }
+
+        if (alphaBits >= 8)
+        {
+            if (_RwD3D9AdapterInformation.colorDepth > 16 && _rwD3D9CheckValidTextureFormat(D3DFMT_A8R8G8B8))
+            {
+                return rwRASTERFORMAT8888;
+            }
+
+            return _rwD3D9CheckValidTextureFormat(D3DFMT_A4R4G4B4) ? rwRASTERFORMAT4444 : rwRASTERFORMAT1555;
+        }
+        else if (alphaBits)
+        {
+            if (_RwD3D9AdapterInformation.colorDepth > 16)
+            {
+                return _rwD3D9CheckValidTextureFormat(D3DFMT_A8R8G8B8) ? rwRASTERFORMAT8888 : rwRASTERFORMAT1555;
+            }
+
+            return rwRASTERFORMAT1555;
+        }
+        else
+        {
+            if (_RwD3D9AdapterInformation.colorDepth > 16)
+            {
+                return _rwD3D9CheckValidTextureFormat(D3DFMT_X8R8G8B8) ? rwRASTERFORMAT888 : rwRASTERFORMAT565;
+            }
+
+            return rwRASTERFORMAT565;
+        }
+    }
+    else
+    {
+        /* height read here and passed in, as in the true-colour arm (the helper reading image->height itself: 105 lines
+           off) */
+        height = image->height;
+        return sub_7ffff0_inline(image, depth, height);
     }
 }
 

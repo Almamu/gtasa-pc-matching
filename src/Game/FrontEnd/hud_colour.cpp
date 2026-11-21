@@ -2,6 +2,24 @@
 
 CHudColours HudColour;
 
+void CHudColours::SetRGBAValue(uint8 colour_id, uint8 r, uint8 g, uint8 b, uint8 a)
+{
+    value[colour_id].red = r;
+    value[colour_id].green = g;
+    value[colour_id].blue = b;
+    value[colour_id].alpha = a;
+}
+
+UInt32 CHudColours::GetIntColour(uint8 colour_id)
+{
+    return ((value[colour_id].red << 24) | 0xff) + ((value[colour_id].green << 16) | 0xff) +
+           ((value[colour_id].blue << 8) | 0xff);
+}
+
+CHudColours::~CHudColours()
+{
+}
+
 CHudColours::CHudColours()
 {
     SetRGBAValue(HUD_COLOUR_RED, 180, 25, 29, 255);
@@ -21,27 +39,9 @@ CHudColours::CHudColours()
     SetRGBAValue(HUD_COLOUR_ENTRYEXIT_YELLOW, 255, 255, 0, 255);
 }
 
-CHudColours::~CHudColours()
-{
-}
-
-void CHudColours::SetRGBAValue(uint8 colour_id, uint8 r, uint8 g, uint8 b, uint8 a)
-{
-    value[colour_id].red = r;
-    value[colour_id].green = g;
-    value[colour_id].blue = b;
-    value[colour_id].alpha = a;
-}
-
 CRGBA CHudColours::GetRGBA(uint8 colour_id)
 {
     return CRGBA(value[colour_id].red, value[colour_id].green, value[colour_id].blue, value[colour_id].alpha);
-}
-
-UInt32 CHudColours::GetIntColour(uint8 colour_id)
-{
-    return ((value[colour_id].red << 24) | 0xff) + ((value[colour_id].green << 16) | 0xff) +
-           ((value[colour_id].blue << 8) | 0xff);
 }
 
 CRGBA CHudColours::GetRGB(uint8 colour_id, uint8 alpha)
