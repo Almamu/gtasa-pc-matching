@@ -8,7 +8,8 @@ on this project. New findings go in [symptoms/](symptoms/), and don't add what y
 The executable is built from `asm/`, one file per function. A function that matches replaces its asm: `cl` compiles
 `src/`, and GNU `ld` puts the function at its place through a linker script generated from `config/link.txt`, so asm
 leaves one function at a time and the build is the proof. ML and `cl` are the original ones, so the code is what it always
-was, and only the linker isn't. It has to be `ld`: Microsoft's has no way to place one function or to give it another name.
+was, and only the linker isn't. It has to be `ld` while the sources don't emit what the original's did in its order: Microsoft's has no way to place
+one function or to give it another name ([linking with LINK 7.0](#linking-with-link-70) says what that takes).
 The resources aren't in `asm/` either: `src/Game/win/gta_sa.rc` (the device selection dialog and the icon, kept as text in
 `gta_sa.ico`) goes through `rc.exe` and `cvtres.exe` of `deps/vc7`, which give the original's `.rsrc` byte for byte
 once their sections are aligned to 16 bytes, as Microsoft's linker takes them to be.
@@ -3762,6 +3763,103 @@ function is in and which inlines its header has:
 VC6 emits an unreferenced static after its first caller, depth first in definition order, so compare the object's
 symbol order with the binary's, not the source's ([11-13-1535](symptoms/2026-11-13-1535-vc6-emits-a-static-after-its-first-caller-so-compare-the-objects-order.md)); and a same-file callee defined above its
 caller changes the caller's registers, so keep the definitions in the binary's order ([11-13-1511](symptoms/2026-11-13-1511-vc6-a-callee-defined-above-its-caller-moves-the-callers-registers.md)).
+
+## Linking with LINK 7.0
+
+What the original's layout says about how it was linked, and how far VS.NET 2002's `LINK.EXE` 7.0 (`deps/vc7`) gets
+with today's tree (`tools/link7.py`, measured 2026-11-21 on d26f3602c's objects against build/gta_sa_original.exe and the
+reference link's map; [symptom](symptoms/2026-11-21-1929-link-70-lays-out-the-original-but-the-sources-dont-emit-its-order.md)).
+The short answer: the original is LINK 7.0's own layout, with no `/ORDER`, so LINK can reproduce it, but only from
+sources that make cl emit what the original's did, in its order. Today's sources don't, as ld never needed them to.
+
+**The original is LINK 7.0's plain layout.**
+
+- *Code.* The header says linker 7.0. Each object's code is one run in command-line order, its COMDATs in its section
+  table's order: of the 457 units with functions of their own, 444 are one run, and the 13 that aren't have functions
+  misfiled (`AEBankLoader.cpp`, `savegame_overlay.cpp`, `boat.cpp`...). The 285 units' initialisers (`.text$yc`) come
+  in the same object order (6 neighbours swapped, all among those 13). Funclets (`.text$x`, 837170 to 848ed0), then
+  `.text$yc` and `.text$yd`, come after all of `.text`, which is how LINK groups `$` sections. The import thunks are
+  among the library code, where LINK puts an import library's member as it pulls it. The fill is `90`.
+- *Data.* `.rdata` is the IAT (`.idata$5`), the objects' `.rdata`, the EH tables (`.xdata$x`, all of them at 88e24c to
+  8a1db4), the delay-load tables and the import directory (8a2004), which is LINK's grouping (its map lists `.idata$5`,
+  `.rdata`, `.rdata$r`, `.rtc$*`, `.xdata$x`, `.didat$*`, `.idata$2-6`). `.data` is `.CRT$X*`, `.data` and `.bss`
+  merged at its end (8e3ee0), with C's commons at the end of `.bss` (RenderWare's from c9bc40; LINK puts them there too,
+  in another order).
+- *Sections.* LINK orders output sections by their first object, code first: .text, _rwcseg, .rdata, .data, _TEXT_HA,
+  _rwdseg, .rsrc comes out as the original's once HASP4's `_TEXT_HA` object is ahead of RenderWare's `baprocfp.asm`.
+- *`/OPT:NOREF`.* Game functions nothing calls are there (the unreferenced stubs), and LINK 7.0's `/OPT:REF` removes
+  them (tried). cl 13's `/O2` implies `/Gy` and has no `/Gy-` (D4002), so every function is a COMDAT either way. LINK
+  resolves every name of every member it pulls, even in a COMDAT `/OPT:REF` then drops (LNK2019, tried).
+- *No `/ORDER`.* `/ORDER` puts the COMDATs it names first, in its order, and everything else after; it won't take a
+  static function (LNK4037). The original has its 484 static functions among their files' and HASP4 (not COMDATs) at
+  401000, so it had none, and none gives its order: with all 16,823 functions placed from src/ named, 483 are refused and
+  no object lands where the original has it (`link7.py --order-file`).
+- *Libraries.* From 748f20, RenderWare's code is interleaved with D3DX's, libpng's and zlib's members (RenderWare,
+  D3DX9, RenderWare, libpng, zlib, libpng, zlib, DINPUT8, qtmlClient, DELAYIMP, LIBCMT, LIBCPMT, LIBCMT), which is
+  LINK's pull order: RenderWare, libpng and zlib were libraries on the command line. libjpeg's objects are among the
+  game's (5c26b0), so they were the project's own objects.
+
+**What LINK gives from today's objects** (`link7.py`: cl's and ML's objects unchanged, in the original's object order,
+the libraries as archives, LINK's own import tables):
+
+| | plain | `--emulate-order` |
+|-|-|-|
+| links | yes, with 56 weak externals and 10 absolute symbols | the same |
+| sections | the original's names and order; .text is 0x4560f0 bytes, more than the original's 0x456000 holds, so .rdata starts at 859000 | the same |
+| HASP4 (asm/'s 77 functions, ML objects with `byte` segments) | at 401000 to 403d60 as the original's; the 1,224 bytes that differ are operands pointing at data that moved | the same |
+| objects whose .text symbols are where the original has them relative to each other | 632 of 879 | 829 of 879 |
+| the same for .rdata / .data and .bss (public symbols only) | 251 of 346 / 240 of 351 | 298 of 346 / 240 of 351 |
+| LIBCMT members' code | 218 pulled (the original has 216), 179 in the original's order | the same |
+| D3DX9 members' code | 54 pulled (60), 46 in order | the same |
+
+`--emulate-order` reorders each object's section table to the original's order and gives a COMDAT the original's place
+in the first object that has it, which stands in for sources in the original's order: no bytes change. The equal bytes
+stay low (.text 4% either way, .data 96%, mostly zeros) as everything after the first drift has other addresses in its operands.
+
+**What stops LINK, by kind:**
+
+1. *Function order in an object.* cl emits a file's functions in an order of its own (inline copies ahead of their
+   first user), and a COMDAT keeps its object's order in LINK. ld places each function by address, so the order in a
+   file never mattered here ([what can't be checked yet](#what-cant-be-checked-yet)): 191 of 470 objects emit their own
+   functions (not inline copies) in another order than the original's, 1,660 of their 11,819 functions out of place
+   (the count less the longest run in order). Their definitions have to go in the original's order, which is
+   count-fragile in the files that have fragile functions.
+2. *Which object has an inline copy.* LINK keeps a COMDAT from the first object that has it. 1,379 of 16,174 .text
+   COMDATs would come from an object other than the one the original has them among: at 404330 the original has
+   `CMaths::Min` among IplStore.cpp's copies, which our IplStore.cpp doesn't emit, so ld takes Physical.cpp's; and the
+   other way round, an earlier object of ours emits a copy the original's didn't. Each needs its source to instantiate
+   what the original's did (the same calls of header inlines, the same unused locals).
+3. *Names only config/aliases/ joins.* 66 references name what nothing defines under that name: RenderWare's C
+   functions declared as C++ in the game (`?RpAnisotPluginAttach@@YAHXZ` for `_RpAnisotPluginAttach`), globals declared
+   with another type or name (`?PC_Scratch@@3PAHA` for the `?PC_Scratch@@3PAEA` defined), asm/'s labels (`aColor` for
+   D3DX's `??_C@_05DPNLPLKI@COLOR?$AA@`, HASP4's `GetProcAddress` for the thunk `_GetProcAddress@8`). LINK 7.0 has no
+   `/ALTERNATENAME`; 56 are joined by weak externals (what ML's `ALIAS` writes; link7.py writes the object itself, as ML
+   7 can't parse a name with `?$`). The other 10 point into another object's data (`?pWakeFx@@3PAVFxSystem_c@@A` at
+   a9ae34, `_PC_Scratch` at c8ddc8, `?m_colDiamond@C3dMarkers@@2VCRGBA@@A` at 8d5d88, `?aStdAnimDescs@...` at 8a7788,
+   `?fTrailerAdhesiveMult@@3MA`, `?gTopSphereCastTest@@3_NA`, `?pMouseDevice@...`, `?radiosityVertexBuffer@...`,
+   `?pWatersplashFx@...`, `_bHideStatUpdateMessages`): only an absolute symbol joins those, which a relocatable link
+   can't use, so each needs its source to define what's there.
+4. *Libraries.* RenderWare has to be libraries again, with the original's members and order, and so do libpng and zlib
+   (libsource.py compiles those two without `/MT`, so they ask for LIBC: link7.py passes `/NODEFAULTLIB:LIBC`). LIBCMT's
+   pull order follows from everything pulled before it, so it can only be judged once RenderWare is.
+5. *Data.* A file's own `.data`, `.rdata` and `.bss` are cl's, the original's where config/data/ places them; LINK puts
+   them in object order, so they follow the code's fixes. Strings, `__real@` constants and vtables are COMDATs: they
+   come from the first object that has them, as inline copies do. What's left of asm/'s data goes in as ML objects at
+   its place in the object order.
+6. *The image.* LINK writes a Rich header (PE header at 0x128), a zero checksum and the IAT's size with its last zero
+   (0x37c); the original's header is the dump's (PE header at 0x80, no Rich header, checksum dc5bea, IAT 0x378), so
+   fix-pe-header.py stays. Its IAT holds the dumping machine's addresses, which stay a patch (asm/imports' values) over
+   LINK's. The import directory (0xc8), the delay-load directory (0xa0) and the resources (0x520) are LINK's sizes,
+   and `/FIXED` gives no `.reloc`, as the original has none. ld's `.bss` in the file, which build.py truncates, LINK
+   doesn't write.
+7. *The SecuROM pass* only rewrites the linked exe's slots with ML's re-assembly and asm/securom/'s bytes: it needs
+   each rewritten function's address and the size of cl's code in it, which `securom.read_map` takes from ld's map today
+   and LINK's map with the objects' sections give as well. It can be a post-build step.
+
+**A non-matching link with LINK** is link7.py's plain mode without the absolute symbols: object order, no `/ORDER`, no
+placing, nothing of config/data/, the weak externals for asm/'s names (or the sources fixed), and no SecuROM pass,
+header or IAT patch, as its dual functions are cl's code as compiled. `/FIXED:NO` would give it a `.reloc`. The 10
+names of item 3 have to be source fixes before it can drop the absolute symbols.
 
 ## What can't be checked yet
 
