@@ -656,12 +656,16 @@ bool CWanted::CanCopJoinPursuit(CCopPed *pCopPed, const uint8 nMaxCopsInPursuit,
 
     if (nCopsInPursuit < nMaxCopsInPursuit)
         return true;
-
-    CCopPed *pCopToBeDisplaced = ComputePursuitCopToDisplace(pCopPed, ppCopsInPursuit);
-    if (pCopToBeDisplaced == NULL)
-        return false;
-    RemovePursuitCop(pCopToBeDisplaced, ppCopsInPursuit, nCopsInPursuit);
-    return CanCopJoinPursuit(pCopPed, nMaxCopsInPursuit, ppCopsInPursuit, nCopsInPursuit);
+    else
+    {
+        // libGTASA's DWARF has pCopToBeDisplaced in a block (1011); Android's `if (>=) {...} return true;` fits the
+        // rows as well, but only this order keeps cl's block order
+        CCopPed *pCopToBeDisplaced = ComputePursuitCopToDisplace(pCopPed, ppCopsInPursuit);
+        if (pCopToBeDisplaced == NULL)
+            return false;
+        RemovePursuitCop(pCopToBeDisplaced, ppCopsInPursuit, nCopsInPursuit);
+        return CanCopJoinPursuit(pCopPed, nMaxCopsInPursuit, ppCopsInPursuit, nCopsInPursuit);
+    }
 }
 
 bool CWanted::IsClosestCop(CPed *pPed, const int iClosest) const

@@ -16,10 +16,34 @@
 
 #define MAX_PIXEL_FORMATS 128 /* _rwD3D9PixelFormatInfo's entries, one per D3DFORMAT below the FOURCC ones */
 
-extern RwRaster *_RwD3D9CurrentRasterTarget;
+/* The file's .bss is the original's (b4e770-b4ea04) only as defined here: the SDK object (rwcore.lib's d3d9raster.obj)
+   has _rwD3D9PixelFormatInfo and _RwD3D9RasterExtOffset as commons, which the game's copy has in its own .bss after
+   _RwD3D9QuadVerts, so they have a value here, and so does every global after them (cl 13 puts zero-initialised ones
+   after the plain ones, in definition order). The zero initialisers are notes, not tags: class K, maintainer
+   2026-11-20 on #3296, a zero initialiser the original's .bss layout requires. _RwD3D9CurrentRasterTarget, a static in
+   the SDK object, isn't one in the game's copy: as a static, D3D9RasterClearGeneric's registers come out another way */
+_rwD3D9FormatInfo _rwD3D9PixelFormatInfo[MAX_PIXEL_FORMATS] = {0};
+RwInt32 _RwD3D9RasterExtOffset = 0;
+
+RwRaster *_RwD3D9CurrentRasterTarget = NULL;
 extern LPDIRECT3DSURFACE9 _RwD3D9RenderSurface;
 extern LPDIRECT3DSURFACE9 _RwD3D9DepthStencilSurface;
-extern RwIm2DVertex _RwD3D9QuadVerts[4];
+static RwIm2DVertex _RwD3D9QuadVerts[4];
+
+/* Per RenderWare pixel format (FMT2TBL), its D3D format, depth and whether it has alpha: the SDK object's values */
+const _rwRasterConvData _rwRasterConvTable[] = {
+    {D3DFMT_UNKNOWN, 0, 0},   /* rwRASTERFORMATDEFAULT */
+    {D3DFMT_A1R5G5B5, 16, 1}, /* rwRASTERFORMAT1555 */
+    {D3DFMT_R5G6B5, 16, 0},   /* rwRASTERFORMAT565 */
+    {D3DFMT_A4R4G4B4, 16, 1}, /* rwRASTERFORMAT4444 */
+    {D3DFMT_L8, 8, 0},        /* rwRASTERFORMATLUM8 */
+    {D3DFMT_A8R8G8B8, 32, 1}, /* rwRASTERFORMAT8888 */
+    {D3DFMT_X8R8G8B8, 32, 0}, /* rwRASTERFORMAT888 */
+    {D3DFMT_D16, 16, 0},      /* rwRASTERFORMAT16 */
+    {D3DFMT_D24X8, 32, 0},    /* rwRASTERFORMAT24 */
+    {D3DFMT_D32, 32, 0},      /* rwRASTERFORMAT32 */
+    {D3DFMT_X1R5G5B5, 16, 0}  /* rwRASTERFORMAT555 */
+};
 
 void _rwD3D9SetDepthStencilSurface(void *surface);
 RwBool _rwD3D9SetRenderTarget(RwUInt32 index, void *surface);
@@ -41,15 +65,15 @@ struct _rxD3D9VideoMemoryRaster
     _rxD3D9VideoMemoryRaster *next;
 };
 
-static _rxD3D9VideoMemoryRaster *VideoMemoryRasters;
-static RwFreeList *VideoMemoryRastersFreeList;
-
 /* The palette indexes D3D9 is given, and those given back for reuse */
-static RwUInt32 MaxPaletteIndex;
-static RwUInt16 *PaletteIndexFree;
-static RwUInt32 MaxPaletteIndexFree;
-static RwUInt32 NumPaletteIndexFree;
-static RwFreeList *PaletteFreeList;
+static RwUInt32 MaxPaletteIndexFree = 0;
+static RwUInt32 NumPaletteIndexFree = 0;
+static RwUInt32 MaxPaletteIndex = 0;
+static RwUInt16 *PaletteIndexFree = NULL;
+static RwFreeList *PaletteFreeList = NULL;
+
+static _rxD3D9VideoMemoryRaster *VideoMemoryRasters = NULL;
+static RwFreeList *VideoMemoryRastersFreeList = NULL;
 
 extern D3DDEVTYPE _RwD3DAdapterType;
 extern LPDIRECT3D9 _RwDirect3DObject;

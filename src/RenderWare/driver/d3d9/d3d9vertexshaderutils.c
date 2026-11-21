@@ -30,12 +30,27 @@ static const __declspec(align(16)) RwMatrix D3D9IdentityMatrix = {
     {0.0f, 0.0f, 1.0f}, 0,
     {0.0f, 0.0f, 0.0f}, 0x3f800000};
 
-/* Declared, not defined, as a defined C global written at several offsets fails the build's data check, and a defined
-   C global would be allocated a second time. All four start as the identity, in .data */
-extern __declspec(align(16)) D3DXMATRIX D3D9Transform; /* the active world matrix as a D3D one */
-extern __declspec(align(16)) D3DXMATRIX D3D9InverseTransform;
-extern __declspec(align(16)) D3DXMATRIX D3D9InverseNormalizedTransform;
-extern __declspec(align(16)) D3DXMATRIX D3D9NormalizedTransform;
+/* Statics that start as the identity, the file's .data (8d7390-8d7490) in the SDK object's order */
+static __declspec(align(16)) D3DXMATRIX D3D9Transform = { /* the active world matrix as a D3D one */
+    1.0f, 0.0f, 0.0f, 0.0f,
+    0.0f, 1.0f, 0.0f, 0.0f,
+    0.0f, 0.0f, 1.0f, 0.0f,
+    0.0f, 0.0f, 0.0f, 1.0f};
+static __declspec(align(16)) D3DXMATRIX D3D9InverseTransform = {
+    1.0f, 0.0f, 0.0f, 0.0f,
+    0.0f, 1.0f, 0.0f, 0.0f,
+    0.0f, 0.0f, 1.0f, 0.0f,
+    0.0f, 0.0f, 0.0f, 1.0f};
+static __declspec(align(16)) D3DXMATRIX D3D9InverseNormalizedTransform = {
+    1.0f, 0.0f, 0.0f, 0.0f,
+    0.0f, 1.0f, 0.0f, 0.0f,
+    0.0f, 0.0f, 1.0f, 0.0f,
+    0.0f, 0.0f, 0.0f, 1.0f};
+static __declspec(align(16)) D3DXMATRIX D3D9NormalizedTransform = {
+    1.0f, 0.0f, 0.0f, 0.0f,
+    0.0f, 1.0f, 0.0f, 0.0f,
+    0.0f, 0.0f, 1.0f, 0.0f,
+    0.0f, 0.0f, 0.0f, 1.0f};
 
 /* Static, at the start of the file's .bss (c94c30), as in the SDK's d3d9vertexshaderutils.obj */
 static __declspec(align(16)) D3DXMATRIX D3D9ViewProjTransform;

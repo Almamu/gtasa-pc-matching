@@ -43,6 +43,12 @@ public:
     static bool TestLineSphere(const CColLine &line, const CColSphere &sphere);
 };
 
+// Android's (TaskCarUtils.cpp:38-42), the original's at 86f0f8-86f10c in this order: PC's code reads the last two
+const float CCarEnterExit::ms_fSmallTurnAmount = 0.01f;
+const float CCarEnterExit::ms_fMinSpeedPlayerCanStepOutCar = 0.24f;
+const float CCarEnterExit::ms_fMinSpeedPlayerCanJumpOutCar = 0.4f;
+const float CCarEnterExit::ms_fMaxSpeed_CanDragPedOut = 0.1f;
+const float CCarEnterExit::ms_fMaxSpeed_PlayerCanDragPedOut = 0.2f;
 float CCarEnterExit::ms_fPlayerMinQuitTime = 500.0f;
 CVector CCarEnterExit::ms_vecPedGetUpAnimOffset;
 CVector CCarEnterExit::ms_vecPedQuickDraggedOutCarAnimOffset;

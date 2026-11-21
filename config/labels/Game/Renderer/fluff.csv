@@ -156,7 +156,7 @@ unk_872894,__placed_d872894,0
 unk_872898,__placed_d872898,0
 _eh_frames_717d30,__placed_d8a1aa8,0
 _eh_funcinfo_717d30,__placed_d8a1aa8,16
-unk_8d5b98,__placed_d8d5b98,0
+unk_8d5b98,__placed_d8d5890,776
 unk_c6e988,__placed_dc6e988,0
 unk_c6e98c,__placed_dc6e988,4
 unk_c6e990,__placed_dc6e988,8
@@ -172,3 +172,14 @@ unk_c71420,__placed_dc6e988,10904
 _ZN12CPlaneTrails6aArrayE,__placed_dc6e988,10976
 unk_c714a8,__placed_dc6e988,11040
 unk_c715a8,__placed_dc6e988,11296
+aMainEventTonightCarRacing___,__placed_d8d5890,296
+aForTicketsToTheHotRingEventCall5553764___,__placed_d8d5890,336
+aMainEventTonightDestructionDerby___,__placed_d8d5890,396
+aForTicketsToTheBloodRingEventCall5553765___,__placed_d8d5890,444
+aMainEventTonightBikeRacing___,__placed_d8d5890,504
+aForTicketsToTheDirtRingEventCall5553766___,__placed_d8d5890,548
+unk_8d5ad8,__placed_d8d5890,584
+aHymanMemorialStadium,__placed_d8d5890,608
+aTheTimeIs1234,__placed_d8d5890,736
+a1234,__placed_d8d5890,760
+a__3,__placed_d8d5890,768

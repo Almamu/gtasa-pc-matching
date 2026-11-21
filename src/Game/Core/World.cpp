@@ -1776,12 +1776,13 @@ void CWorld::FindMissionEntitiesIntersectingCube(const CVector &CoorsMin, const 
     }
 }
 
-// Android's unused CVector Diff isn't declared: with it, the first test loads the position's x before the bound radius
+// Diff is libGTASA's DWARF local (3183, no location), unused here as in Android's text
 void CWorld::FindMissionEntitiesIntersectingCubeSectorList(CPtrList &list, const CVector &CoorsMin,
                                                            const CVector &CoorsMax, Int16 *pNum, Int16 MaxNum,
                                                            CEntity **ppResults, bool EntitiesAreVehicles,
                                                            bool EntitiesArePeds, bool EntitiesAreObjects)
 {
+    CVector Diff;
     CEntity *pEntity;
     Bool8 IsAMissionEntity;
 
