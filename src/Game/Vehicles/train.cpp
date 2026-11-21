@@ -8,8 +8,8 @@
 // the PC-only headers. AddNearbyPedAsRandomPassenger (6f8170) has a tie in its frame (k and pool, 4 bytes and 3
 // references each) that goes the other way at one count in 64 of the symbols ahead of
 // CEntitySeekPosCalculatorXYOffset's vtable (docs/symptoms/2026-11-13-0710-a-frame-tie-*): in this order that's 18 more
-// (cwprobe: it keeps from 31 fewer to 17 more; 2 more with the earlier order); if a header change lands on the bad count,
-// forward declarations here move it off (#1204)
+// (cwprobe after #3698's include order: it keeps from 31 fewer to 17 more; 2 more with the earlier order); if a header
+// change lands on the bad count, forward declarations here move it off (#1204)
 #include "train.h"
 #include "handlingMgr.h"
 #include "Heli.h"
