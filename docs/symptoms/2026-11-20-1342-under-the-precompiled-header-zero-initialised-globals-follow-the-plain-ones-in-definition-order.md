@@ -28,3 +28,12 @@ function reads each of them, a `static` in that function gives it (StencilShadow
 `nStencilShadowFrame` at c6a898, TexturePool.cpp's two `ToEmpty` counters at c87fe0, Automobile.cpp's
 `fLineColChangeOffset` and `fSteerSquared`, ClothesBuilder.cpp's `n`). A global made a function's static needs its
 `config/aliases` row renamed to the `__local_<unit>_?name@?1??function...` form, or the link fails on it.
+
+**After a file static too (nmx, #3754):** a plain global defined after a file-scope `static` still lands ahead of
+it, and `= 0` puts it after. Collision.cpp defines `static bool gbTryDoubleSidedCollision;` and then libGTASA's
+`gTopSphereCastTest` (DWARF Collision.cpp:7620; Android's :2851 has no initialiser). Plain, it came out at offset 0
+of the file's `.bss`, or ahead of the static. `bool gTopSphereCastTest = false;` puts it at 9655e5, right after the
+static, where the original has it and Camera.cpp reads it (Collision.cpp:52-56). An initialiser that only the `.bss`
+layout backs gets a plain note (class K, #3296's 14:41Z ruling). try-func didn't show the move. Only build.py's
+section-size check and the kept object's symbol table did
+([11-21-2238](2026-11-21-2238-try-func-doesnt-check-a-data-sections-size-or-where-a-global-lands-in-it-so-read-the-kept-object.md)).
