@@ -48,6 +48,10 @@ private:
     void PreCalcSetup(CPhysical *pPhysical, float fBouyConst);
     bool CalcBuoyancyForce(CPhysical *pPhysical, CVector *pCentreOfBuoyancy, CVector *pBuoyancyForce);
     void FindWaterLevel(const CVector &ShipPos, CVector *pWaterLevelLocation, tWaterLevel *pWaterLevelStatus);
+    // UnderWaterLevel, GenerateWaves and IsSkipping are declared as libGTASA's DWARF has them (Floater.h, Android's
+    // Floater.h has the last two), without bodies: no unit of libGTASA defines them, and this build has no code for
+    // them
+    void UnderWaterLevel(const CVector &, CVector, tWaterLevel *);
     void SimpleCalcBuoyancy(CPhysical *pPhysical);
     float SimpleSumBuoyancyData(CVector &WaterLevelLocation, tWaterLevel WaterLevelStatus);
     void AddSplashParticles(CPhysical *pPhysical, CVector pos1, CVector pos2, CVector normal, bool8 isPed);
@@ -62,6 +66,8 @@ public:
     bool ProcessBuoyancyBoat(CVehicle *pVehicle, float fBouyConst, CVector *pCentreOfBuoyancy, CVector *pBuoyancyForce,
                              bool bCollidingWithMap);
     float GetWaterLevel() { return fWaterLevel; }
+    void GenerateWaves();
+    bool IsSkipping();
 };
 
 // defined in Floater.cpp

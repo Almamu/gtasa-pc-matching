@@ -1,4 +1,5 @@
 address,source,symbol,size,fill
+871274,src/Game/Vehicles/Bike.cpp,_MAX_HORIZ_MOUSE_ACCEL,236,00
 871360,src/Game/Vehicles/Bike.cpp,??_7CBike@@6B@,268,00
 87146c,src/Game/Vehicles/Bike.cpp,??_C@_0BJ@KLDBJCCA@BikeNode?5missing?3?5?$CFd?5?$CFd?6?$AA@,28,00
 871488,src/Game/Vehicles/Bike.cpp,__real@3f2ac083,4,00

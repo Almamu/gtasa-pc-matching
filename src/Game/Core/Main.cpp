@@ -184,10 +184,19 @@ void SecuromStateDisplay();
 void SetLightsWithTimeOfDayColour(RpWorld *pWorld);
 void RenderStencilShadows();
 
-extern uint16 version_number;
+// Android's order (Main.cpp:112-125); under the precompiled header cl writes them last defined first, which is where
+// the original has them (b72c28-b72c88)
+// real name unknown: nothing reads it, and Android has nothing there; named from its place ahead of SkipAllMPEGs (was
+// unk_b72c78)
+uint8 MainUnusedBss[16];
+RwBool SkipAllMPEGs;
+extern "C" bool8 g_bUsingAnimViewer;
+bool8 g_bUsingAnimViewer;
+float gHorZ;
 CRGBA gColourTop;
 CRGBA gColourBottom;
-extern float gHorZ;
+uint16 version_number;
+char version_name[64];
 extern uint32 TimeToStayFadedBeforeFadeOut;
 extern bool JustLoadedDontFadeInYet;
 extern bool StillToFadeOut;
