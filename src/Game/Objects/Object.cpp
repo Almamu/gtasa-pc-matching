@@ -1216,7 +1216,8 @@ uint8 CObject::SpecialEntityCalcCollisionSteps(bool &bDoPreCheckAtFullSpeed, boo
 }
 
 // Android's, with PC's tests: the smash wall returns early (its ped's vehicle tested twice, as in the original), there's
-// no nForceSwitch, hasExploded is a bool8 set by an if (xor bl, bl; mov bl, 1) and the speeds are zeroed member by member
+// no nForceSwitch, hasExploded is a bool8 set by an if (xor bl, bl; mov bl, 1) and the speeds are zeroed member by
+// member
 void CObject::ObjectDamage(float fImpulse, CVector *colPos, CVector *colNormal, CEntity *pEntityResponsible,
                            eWeaponType WeaponUsed)
 {
