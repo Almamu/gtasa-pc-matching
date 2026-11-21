@@ -1,4 +1,5 @@
 address,source,symbol,size,fill
+871d88,src/Game/Vehicles/Vehicle.cpp,_MAX_HORIZ_MOUSE_ACCEL,168,00
 871e30,src/Game/Vehicles/Vehicle.cpp,__real@3ea3d70b,4,00
 871e34,src/Game/Vehicles/Vehicle.cpp,__real@3e23d70b,4,00
 871e38,src/Game/Vehicles/Vehicle.cpp,__real@388637be,4,00
