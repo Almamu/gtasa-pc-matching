@@ -838,7 +838,7 @@ void C3dMarkers::Update()
 
 RpClump *C3dMarkers::LoadMarker(const char *name)
 {
-    int32 index;
+    int index;
 
     CBaseModelInfo *pModelInfo = CModelInfo::GetModelInfo(name, &index);
     CStreaming::RequestModel(index, STRFLAG_DONTDELETE);

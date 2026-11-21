@@ -159,7 +159,7 @@ bool CGenericGameStorage::GenericSave(int SlotNum)
     // PC pads a save to SAVE_FILE_SIZE, writing out whole work buffers until the rest fits in this one
     while (ms_FilePos + ms_WorkBufferPos < SAVE_FILE_SIZE - 4)
     {
-        int32 diff = SAVE_FILE_SIZE - 4 - (ms_FilePos + ms_WorkBufferPos);
+        int diff = SAVE_FILE_SIZE - 4 - (ms_FilePos + ms_WorkBufferPos);
         if (ms_WorkBufferPos + diff >= SAVE_WORK_BUFFER_SIZE)
         {
             ms_WorkBufferPos = SAVE_WORK_BUFFER_SIZE;

@@ -22,13 +22,13 @@ CQuadTreeNode::CQuadTreeNode(const CRect &bb, Int32 Depth)
     : m_rect(bb),
       m_Depth(Depth)
 {
-    for (int32 i = 0; i < NUM_CHILDREN; i++)
+    for (Int32 i = 0; i < NUM_CHILDREN; i++)
         mp_Children[i] = NULL;
 }
 
 CQuadTreeNode::~CQuadTreeNode()
 {
-    for (int32 i = 0; i < NUM_CHILDREN; i++)
+    for (Int32 i = 0; i < NUM_CHILDREN; i++)
     {
         if (mp_Children[i])
             delete mp_Children[i];

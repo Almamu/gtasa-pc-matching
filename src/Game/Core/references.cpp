@@ -171,7 +171,7 @@ void CEntity::ResolveReferences()
 
 void CEntity::PruneReferences()
 {
-    int32 count = 0;
+    int count = 0;
     CReference *pRef, **ppRef, *pNextRef;
 
     pRef = pReferences;

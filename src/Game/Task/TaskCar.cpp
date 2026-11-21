@@ -220,7 +220,7 @@ CVehicle *CTaskComplexEnterCar::GetCameraAvoidVehicle()
     bool bAvoid = false;
     if (m_pTargetVehicle && GetSubTask())
     {
-        const int nSubTaskType = GetSubTask()->GetTaskType();
+        int nSubTaskType = GetSubTask()->GetTaskType();
         if (nSubTaskType == CTaskTypes::TASK_COMPLEX_LEAVE_CAR ||
             nSubTaskType == CTaskTypes::TASK_SIMPLE_CAR_OPEN_DOOR_FROM_OUTSIDE ||
             nSubTaskType == CTaskTypes::TASK_SIMPLE_CAR_OPEN_LOCKED_DOOR_FROM_OUTSIDE ||

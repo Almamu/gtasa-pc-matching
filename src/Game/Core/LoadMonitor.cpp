@@ -18,7 +18,7 @@ CLoadMonitor::CLoadMonitor()
     m_NumFramesThisSec = 0;
     m_FPS = 0;
 
-    for (int32 t = 0; t < eNumLoadTypes; t++)
+    for (int t = 0; t < eNumLoadTypes; t++)
     {
         m_iMaxCycles[t] = 0;
         m_fAveragedCyclesThisSecond[t] = 0.0f;

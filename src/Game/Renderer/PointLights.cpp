@@ -258,7 +258,7 @@ void CPointLights::RenderFogEffect()
     float OurFoggyness;
     CColPoint TestColPoint;
     CEntity *TestEntity;
-    UInt32 decreaseFogTexBanding = 0;
+    uint32 decreaseFogTexBanding = 0;
     float EFFECTSIZERADIUS;
 
     if (CCutsceneMgr::IsCutsceneRunning())
@@ -274,7 +274,7 @@ void CPointLights::RenderFogEffect()
 
     CSprite::InitSpriteBuffer();
 
-    for (Int32 Light = 0; Light < NumLights; Light++)
+    for (int32 Light = 0; Light < NumLights; Light++)
     {
         if (aLights[Light].FogEffect == FOGEFF_ON || aLights[Light].FogEffect == FOGEFF_ALWAYS)
         {
@@ -321,9 +321,9 @@ void CPointLights::RenderFogEffect()
                     MinY -= 5.0f;
                     MaxY += 5.0f;
 
-                    for (Int32 LoopX = (Int16)MinX - (Int16)MinX % 4; LoopX <= (Int16)MaxX + 4; LoopX += 4)
+                    for (int32 LoopX = (Int16)MinX - (Int16)MinX % 4; LoopX <= (Int16)MaxX + 4; LoopX += 4)
                     {
-                        for (Int32 LoopY = (Int16)MinY - (Int16)MinY % 4; LoopY <= (Int16)MaxY + 4; LoopY += 4)
+                        for (int32 LoopY = (Int16)MinY - (Int16)MinY % 4; LoopY <= (Int16)MaxY + 4; LoopY += 4)
                         {
                             Int16 RandomKey = ((LoopX >> 2) ^ (LoopY >> 2)) & 15;
                             if (RandomKey & 1)
@@ -394,9 +394,9 @@ void CPointLights::RenderFogEffect()
                         MinY = aLights[Light].Coors.y - EFFECTSIZERADIUS;
                         MaxY = EFFECTSIZERADIUS + aLights[Light].Coors.y;
 
-                        for (Int32 LoopX = (Int16)MinX - (Int16)MinX % 2; LoopX <= (Int16)MaxX + 2; LoopX += 2)
+                        for (int32 LoopX = (Int16)MinX - (Int16)MinX % 2; LoopX <= (Int16)MaxX + 2; LoopX += 2)
                         {
-                            for (Int32 LoopY = (Int16)MinY - (Int16)MinY % 2; LoopY <= (Int16)MaxY + 2; LoopY += 2)
+                            for (int32 LoopY = (Int16)MinY - (Int16)MinY % 2; LoopY <= (Int16)MaxY + 2; LoopY += 2)
                             {
                                 Int16 RandomKey = ((LoopX / 2) ^ (LoopY / 2)) & 15;
                                 if (RandomKey & 1)

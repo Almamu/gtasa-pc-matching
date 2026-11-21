@@ -40,16 +40,16 @@ char VehicleNames[VT_MAX][MAX_KEYWORD_LENGTH] = {
 // The last test is `!bFound`: with `if (bFound) return nCount;` cl gives nWidth edx instead of ecx
 int cHandlingDataMgr::FindExactWord(char *szLine, char *szArray, int nWidth, int nMaxCount)
 {
-    char Temp[20];
+    char szKeyword[20];
     bool bFound = false;
     int nCount = 0;
 
     while (true)
     {
         int nLength = strlen(szArray);
-        strncpy(Temp, szArray, nLength);
+        strncpy(szKeyword, szArray, nLength);
 
-        if (!strncmp(szLine, Temp, nLength))
+        if (!strncmp(szLine, szKeyword, nLength))
             bFound = true;
         else
             nCount++;

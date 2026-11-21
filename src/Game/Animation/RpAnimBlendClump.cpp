@@ -167,7 +167,7 @@ static void RpAnimBlendClumpInitSkinned(RpClump *pClump)
 
     for (int32 i = 0; i < numBones; i++)
     {
-        int32 boneTag = pHierarchy->pNodeInfo[i].nodeID;
+        const int32 boneTag = pHierarchy->pNodeInfo[i].nodeID;
         {
             RpHAnimBlendInterpFrame *pStdKeyFrame =
                 (RpHAnimBlendInterpFrame *)((RwUInt8 *)&pHierarchy->currentAnim[1] +

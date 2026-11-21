@@ -398,11 +398,11 @@ static bool8 drawPlateTextEE(char *TheText, RwRaster *pCharsetRaster, uint16 *pP
     if (!pLockedCharsetRaster)
         return FALSE;
 
-    int32 srcStride = RwRasterGetStride(pCharsetRaster);
+    const int32 srcStride = RwRasterGetStride(pCharsetRaster);
     if (!srcStride)
         return FALSE;
 
-    int32 dstStride = RwRasterGetStride(pPlateRaster);
+    const int32 dstStride = RwRasterGetStride(pPlateRaster);
     if (!dstStride)
         return FALSE;
 
@@ -412,20 +412,20 @@ static bool8 drawPlateTextEE(char *TheText, RwRaster *pCharsetRaster, uint16 *pP
         int32 PX = 1, PY = 1;
         getCharPXPY(TheText[LETTER], &PX, &PY);
 
-        uint8 *pSrc = pLockedCharsetRaster + (PY * 64 + PX) * 32;
-        uint8 *pDst = &pDestRaster[LETTER * 32];
+        uint8 *Src = pLockedCharsetRaster + (PY * 64 + PX) * 32;
+        uint8 *Dst = &pDestRaster[LETTER * 32];
 
         for (int32 j = 0; j < 16; j++)
         {
             // a row through two cursors, where Android writes pDst[k] = pSrc[k]: with that, cl merges the two
             // addresses into one pointer and their difference, and spills the letter index, which the original doesn't
-            uint8 *pS = pSrc;
-            uint8 *pD = pDst;
+            uint8 *_src8 = Src;
+            uint8 *_dst8 = Dst;
             for (int32 k = 0; k < 32; k++)
-                *pD++ = *pS++;
+                *_dst8++ = *_src8++;
 
-            pSrc += srcStride;
-            pDst += dstStride;
+            Src += srcStride;
+            Dst += dstStride;
         }
     }
 
@@ -484,7 +484,7 @@ RwTexture *CCustomCarPlateMgr::CreatePlateTexture(char *PlateText, uint8 plateDe
 static RpMaterial *SetCarPlateMatAfterUpgradeCB(RpMaterial *pMaterial, void *pData)
 {
     RwTexture *pTexture = RpMaterialGetTexture(pMaterial);
-    const char *pName;
+    char *pName;
     if (pTexture && (pName = RwTextureGetName(pTexture)) != NULL)
     {
 
@@ -541,7 +541,7 @@ RpMaterial *CCustomCarPlateMgr::SetupMaterialPlateTexture(RpMaterial *pMaterial,
 static RpMaterial *SetCarPlateMatCB(RpMaterial *pMaterial, void *pData)
 {
     RwTexture *pTexture = RpMaterialGetTexture(pMaterial);
-    const char *pName;
+    char *pName;
     if (pTexture && (pName = RwTextureGetName(pTexture)) != NULL)
     {
 

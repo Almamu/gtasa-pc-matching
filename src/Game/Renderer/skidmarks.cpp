@@ -173,7 +173,7 @@ void CSkidmarks::Render()
             skidColor.green = skidColor.green * colMult;
             skidColor.blue = skidColor.blue * colMult;
 
-            Int16 OverAllI;
+            int16 OverAllI;
 
             if (pSkidmark->Status == CActiveSkidmark::ACTIVE ||
                 CTimer::GetTimeInMilliseconds() < pSkidmark->FadeOutTime)
@@ -186,11 +186,11 @@ void CSkidmarks::Render()
                            (pSkidmark->RemoveTime - aSkidmarks[C].FadeOutTime);
             }
 
-            int32 numPoints = pSkidmark->NumPoints;
+            const int32 numPoints = pSkidmark->NumPoints;
 
             for (int32 Point = 0; Point <= numPoints; Point++)
             {
-                Int16 Brightness = 128;
+                int16 Brightness = 128;
 
                 if (Point == 0 || (Point == numPoints && pSkidmark->Status == CActiveSkidmark::INACTIVE))
                     Brightness = 0;

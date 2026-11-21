@@ -2288,9 +2288,9 @@ char *CControllerConfigManager::GetControllerSettingTextKeyBoard(e_ControllerAct
                                                                     eControllerType ArrayToEnter)
 {
     static char ActionText[50];
-    UInt8 AsciiText[5];
+    unsigned char AsciiText[5];
 
-    Int32 i;
+    int i;
 
     ActionText[0] = 0;
 

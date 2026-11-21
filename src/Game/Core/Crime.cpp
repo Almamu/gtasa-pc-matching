@@ -42,7 +42,7 @@ void CCrime::ReportCrime(eCrimeType CrimeType, CEntity *pVictim, CPed *pCommited
         return;
     if (pVictim && pVictim->GetIsTypePed())
     {
-        int32 PedType = ((CPed *)pVictim)->GetPedType();
+        Int32 PedType = ((CPed *)pVictim)->GetPedType();
         bPoliceDontCare = CPedType::PoliceDontCareAboutCrimesAgainstPedType(PedType);
     }
     if (CrimeType == CRIME_HIT_PED && pVictim->GetIsTypePed() && IsPedPointerValid((CPed *)pVictim) &&
