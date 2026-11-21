@@ -23629,6 +23629,7 @@ rdata/00859cfc_ZTV15CTaskSimpleNone.asm
 rdata/00859d90_unk_859d90.asm
 rdata/00859da0_7CTaskSimpleSetCharDecisionMaker__6B.asm
 rdata/00859e30_unk_859e30.asm
+rdata/00859e34_unk_859e34.asm
 rdata/00859e38_aNone.asm
 rdata/00859eb0_unk_859eb0.asm
 rdata/00859ebc_7CTaskSimpleSetCharIgnoreWeaponRangeFlag__6B.asm
@@ -23653,6 +23654,8 @@ rdata/0085a334_7CTaskSimpleTogglePedThreatScanner__6B.asm
 rdata/0085a358_7CTaskComplexDiveFromAttachedEntityAndGetUp__6B.asm
 rdata/0085a384_7CEntitySeekPosCalculatorRadiusAngleOffset__6B.asm
 rdata/0085a40c_unk_85a40c.asm
+rdata/0085a410_unk_85a410.asm
+rdata/0085a414_unk_85a414.asm
 rdata/0085a418_unk_85a418.asm
 rdata/0085a4d0_unk_85a4d0.asm
 rdata/0085a4dc_aCalories.asm
@@ -23804,6 +23807,8 @@ rdata/0086f168_vt__CTaskSimpleHitFromBehind.asm
 rdata/0086f424_unk_86f424.asm
 rdata/0086f428_unk_86f428.asm
 rdata/0086fc28_unk_86fc28.asm
+rdata/0086fc2c_unk_86fc2c.asm
+rdata/0086fc30_unk_86fc30.asm
 rdata/0086fc34_aPros_04.asm
 rdata/0086fc68_unk_86fc68.asm
 rdata/0086fd18_unk_86fd18.asm
@@ -24202,6 +24207,8 @@ data/008d5890.asm
 data/008d5bd8.asm
 data/008d5cd8_unk_8d5cd8.asm
 data/008d5d50.asm
+data/008d5d5c.asm
+data/008d5d64.asm
 data/008d5d68_unk_8d5d68.asm
 data/008d5d88.asm
 data/008d5e44_unk_8d5e44.asm

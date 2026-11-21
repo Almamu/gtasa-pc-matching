@@ -20,6 +20,8 @@
 #include "../ModelInfo/PedModelInfo.h"
 #include "../Weapons/WeaponInfo.h"
 #include "EventTypes.h"
+// Android's Events.h includes it (Android Events.h:29, after EventTypes.h at :22)
+#include "../Task/TaskAttack.h"
 
 class C2dEffect;
 class CBuilding;

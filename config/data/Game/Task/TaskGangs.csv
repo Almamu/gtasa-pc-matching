@@ -34,6 +34,9 @@ address,source,symbol,size,fill
 86fc0c,src/Game/Task/TaskGangs.cpp,__real@43050000,4,00
 86fc10,src/Game/Task/TaskGangs.cpp,__real@43260000,4,00
 86fc14,src/Game/Task/TaskGangs.cpp,??_C@_0BC@JLGNOKML@TaskHassleVehicle?$AA@,20,00
+86fc28,src/Game/Task/TaskGangs.cpp,?ms_fSlowDownDistance@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorXYOffset@@@@2MB,4,00
+86fc2c,src/Game/Task/TaskGangs.cpp,?ms_fTargetRadius@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorXYOffset@@@@2MB,4,00
+86fc30,src/Game/Task/TaskGangs.cpp,?ms_fFollowNodeThresholdHeightChange@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorXYOffset@@@@2MB,4,00
 86fc34,src/Game/Task/TaskGangs.cpp,??_C@_07PGCDCPPP@PROS_04?$AA@,8,00
 86fc3c,src/Game/Task/TaskGangs.cpp,??_C@_07EDINFBLC@PROS_09?$AA@,8,00
 86fc44,src/Game/Task/TaskGangs.cpp,??_C@_07MEBFENHN@PROS_06?$AA@,8,00

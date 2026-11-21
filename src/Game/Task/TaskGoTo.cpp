@@ -4105,15 +4105,10 @@ bool CTaskSimpleSlideToCoord::ProcessPed(CPed *pPed)
     return false;
 }
 
-// CTaskComplexSeekEntity's members, from Android's TaskSeekEntity.h, as script9.cpp has them: this file's copies of
-// the CEntitySeekPosCalculatorFixedPos instance (CTaskComplexInvestigateDisturbance's seek task) are the original's
-// PC passes these two where Android has literals (2.0f): two constants of 2.0 that sit among this file's template
-// data in .rdata (870188, 87018c), which only the instance's own statics fit
-template <typename T>
-const float CTaskComplexSeekEntity<T>::ms_fSlowDownDistance = 2.0f;
-template <typename T>
-const float CTaskComplexSeekEntity<T>::ms_fFollowNodeThresholdHeightChange = 2.0f;
-
+// CTaskComplexSeekEntity's members, from Android's TaskSeekEntity.h: this file's copies of the
+// CEntitySeekPosCalculatorFixedPos instance (CTaskComplexInvestigateDisturbance's seek task) are the original's. PC
+// passes the instance's ms_fSlowDownDistance and ms_fFollowNodeThresholdHeightChange (TaskSeekEntity.h; 870188,
+// 87018c, among this file's template data) where Android has literals (2.0f)
 template <typename T>
 CTaskComplexSeekEntity<T>::CTaskComplexSeekEntity(CEntity *pEntity, const int iMaxSeekTime, const int iPeriod,
                                                   const float fTargetRadius, const float fSlowDownDistance,

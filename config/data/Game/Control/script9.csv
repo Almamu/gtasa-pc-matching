@@ -8,6 +8,9 @@ address,source,symbol,size,fill
 85a3b8,src/Game/Control/script9.cpp,??_C@_0BM@BLCIAJME@COMMAND_TASK_CHAT_WITH_CHAR?$AA@,28,00
 85a3d4,src/Game/Control/script9.cpp,??_C@_0BM@FEBJLAPE@COMMAND_TASK_LOOK_AT_OBJECT?$AA@,28,00
 85a3f0,src/Game/Control/script9.cpp,??_C@_0BL@EFEFJPNB@COMMAND_TASK_LOOK_AT_COORD?$AA@,28,00
+85a40c,src/Game/Control/script9.cpp,?ms_fTargetRadius@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@2MB,4,00
+85a410,src/Game/Control/script9.cpp,?ms_fSlowDownDistance@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@2MB,4,00
+85a414,src/Game/Control/script9.cpp,?ms_fFollowNodeThresholdHeightChange@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@2MB,4,00
 88fac0,src/Game/Control/script9.cpp,?Clone@CTaskSimpleTogglePedThreatScanner@@UBEPAVCTask@@XZ,36,00
 88fb08,src/Game/Control/script9.cpp,??0?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@QAE@PAVCEntity@@HHMMMEE@Z,44,00
 88fb34,src/Game/Control/script9.cpp,??1?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@UAE@XZ,44,00

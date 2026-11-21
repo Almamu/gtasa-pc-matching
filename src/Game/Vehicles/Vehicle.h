@@ -409,7 +409,8 @@ public:
     void AddReplacementUpgrade(int32 modelId, int32 component);
     void RemoveReplacementUpgrade(int32 component);
     int32 GetReplacementUpgrade(int32 component);
-    int16 *GetVehicleUpgradeArray();
+    // in the class, where libGTASA's DWARF declares it (Vehicle.h:706); garages.cpp emits PC's copy (447010)
+    int16 *GetVehicleUpgradeArray() { return m_upgrades; }
     void RemoveAllUpgrades();
     void SetWindowOpenFlag(uint8 nDoor);
     void ClearWindowOpenFlag(uint8 nDoor);

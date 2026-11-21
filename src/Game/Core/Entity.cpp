@@ -75,15 +75,6 @@ inline void UpdateClumpDNColours(RpClump *pClump, RwBool bForce)
     nvcClump(pClump, bForce);
 }
 
-// FAKEMATCH (#2103): this file emits PC's copy (5329f0). Android and the DWARF declare it in World.h with no body, and
-// Android's text reads ms_listMovingEntityPtrs directly; the body is here, behind World.h's declaration, because a
-// header body costs more symbols in the count-fragile units that read World.h, and which of this file's four uses go
-// through it isn't known (all four do here) (hdrcopy)
-inline CPtrListDoubleLink &CWorld::GetMovingEntityPtrList()
-{
-    return ms_listMovingEntityPtrs;
-}
-
 CEntity::CEntity()
 {
     SetType(ENTITY_TYPE_NOTHING);
