@@ -16,3 +16,10 @@ second, VC7's `<limits>` defines every specialisation's static constants and `_N
 `_Num_float_base`'s as COMDATs wherever it's included (98 sections, read or not), and the first file in link order to
 include it has them, after its own `.rdata` when it's included ahead of the game headers. The 1-byte ones can't be told
 apart by their bytes, so lay the object's sections out in order at their alignment and compare (dat13, 2026-11-21).
+
+The same holds for a literal that only a dynamic initialiser reads. Init_overlay.cpp's two never-read distances worked
+out at startup had invented named constants (`CAM_UNUSED_DIST_1/2`) for their 3.35f and 5.85f. The original has those
+two as `__real@40566666` and `__real@40bb3333` at 86ab80 and 86ab84, after the file's last string, not among its named
+constants at 86a45c-86a470, and libGTASA's DWARF names no float constants in the file but `MIN_REAL_GROUND_DIST` and
+`INIT_TARGET_ZM_CLOSE_IN`. Written as literals in the initialisers (`3.35f - MIN_REAL_GROUND_DIST`,
+Init_overlay.cpp:139-141) they land there, with rows of their own (datH, #3687).
