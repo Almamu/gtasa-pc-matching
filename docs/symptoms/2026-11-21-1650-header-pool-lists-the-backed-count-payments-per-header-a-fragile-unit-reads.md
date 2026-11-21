@@ -18,6 +18,9 @@ from Android's `tools/dwarf2h.py`) with one scanner, and lists:
   marked;
 - `drop`: a declaration of ours neither has. Those PC's code or data defines (any symbol in config/'s rows) are left
   out, as removing them can't be right; `--all` shows them, and placeholders (`field_*`, `_pad*`, `unk*`) are marked;
+  a name that is one of libGTASA's strings is left out too: dwarf2h's headers miss some DWARF names (an anonymous
+  enum's enumerators, such as ColTriangle.h's `COLTRIANGLE_AXIS_*`; a constructor isn't checked, as its class's name
+  always matches), and about 40 of the first list's 162 removals were such names;
 - a declaration ours has in another header is a move, not an add, and is left out (`--all` shows it). Enumerators are
   keyed by their enclosing scope, so an anonymous enum against a named one isn't a difference.
 

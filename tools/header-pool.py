@@ -402,6 +402,10 @@ def main():
     headers = sorted(p for p in readers if p.endswith((".h", ".hpp")) and "/renderware/" not in p
                      and (not wanted or any(p.endswith(w) for w in wanted)))
     pc = pc_symbols()
+    # every name libGTASA's DWARF has is one of its strings: dwarf2h's headers leave some out (an anonymous enum's
+    # enumerators, a class's implicit members), so a name found there isn't ours alone
+    with open(os.path.join(android, "lib", "armeabi-v7a", "libGTASA.so"), "rb") as f:
+        strings = f.read()
     try:
         sites = defined(android)
     except OSError:
@@ -477,6 +481,10 @@ def main():
                     continue
             elif kind != "f" and any(k[1] == name and k[2] == kind for k in list(a) + list(d)):
                 note = "another scope in A/D"
+                if not options.all:
+                    continue
+            elif name.lstrip("~") != last and b"\0" + name.encode() + b"\0" in strings:
+                note = "libGTASA's DWARF names it"
                 if not options.all:
                     continue
             elif PLACEHOLDER.search(name):
