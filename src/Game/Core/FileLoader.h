@@ -125,7 +125,7 @@ private:
     static int32 LoadTimeObject(const char *pLine);
     // libGTASA's DWARF declares this (FileLoader.h:174), after LoadTimeObject as Android's header has it (its :133); no
     // libGTASA unit defines it, nor does PC, whose LoadObjectTypes has no mlo section: a payment (#3499) for Stats.cpp's
-    // count window (ConstructStatLine, 55a780), with StatsDisplayList.h's include and bHideStatUpdateMessages at the top
+    // count window (ConstructStatLine, 55a780), with StatsDisplayList.h's include and TheCamera's reference
     static int32 LoadMLO(const char *pLine);
     static int32 LoadWeaponObject(const char *pLine);
     static int32 LoadAnimatedClumpObject(const char *pLine);

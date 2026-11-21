@@ -38,9 +38,6 @@
 // Android's Stats.cpp declares it here (Android Stats.cpp:50) as well as in Debug.h; it costs nothing
 extern char gString[];
 
-// PC only: CheckForStatsMessage and DisplayScriptStatUpdateMessage show nothing while it's set (as in Draw.cpp)
-// real name unknown: named from its use in CStats::CheckForStatsMessage (was unk_b6f065)
-extern "C" bool bHideStatUpdateMessages;
 
 // Android's definitions, in its order. With the precompiled header the plain ones come out in .bss last defined
 // first, then the ones with `= 0` in definition order, which is the original's section (b78200-b79530): the
@@ -52,8 +49,8 @@ UInt32 CStats::DebugStatValue;
 // ConstructStatLine, which inlines it. ConstructStatLine's registers follow several of its string literals' symbol
 // numbers mod 64 (docs/symptoms/2026-11-12-1349-*): in this order it matches with no pad. Its room moves with the
 // headers this file reads (0..0 after #3693's headers, so any symbol ahead of it needs a payment: measure it with crO's
-// cwprobe). StatsDisplayList.h's include and bHideStatUpdateMessages at the top are paid by FileLoader.h's LoadMLO and
-// LoadXtraCompsObject, libGTASA declarations no unit defines (#3667); the TweakFloats below are the DWARF's file
+// cwprobe). StatsDisplayList.h's include and TheCamera, which the stat messages' checks read, are paid by FileLoader.h's
+// LoadMLO and LoadXtraCompsObject, libGTASA declarations no unit defines (#3667); the TweakFloats below are the DWARF's file
 // statics, defined at their users, so they cost nothing here.
 float CStats::StatTypesFloat[MAX_FLOAT_STATS];
 Int32 CStats::StatTypesInt[223];
@@ -1282,11 +1279,12 @@ void CStats::ProcessReactionStatsOnDecrement(UInt8 index)
 #undef STAT_NUMBER_LINE
 #undef STAT_TWO_NUMBER_LINE
 
-// PC doesn't show one while the pad's just out of the front end, another help message is up or one was shown since the
-// last call (m_byteB794D4), and clears m_byteB794D4 when it doesn't
+// PC doesn't show one while the pad's just out of the front end, the widescreen borders are on (TheCamera's
+// m_WideScreenOn, b6f065), another help message is up or one was shown since the last call (m_byteB794D4), and clears
+// m_byteB794D4 when it doesn't
 void CStats::DisplayScriptStatUpdateMessage(UInt8 IncOrDec, UInt32 StatIndex, float fValue)
 {
-    if (CPad::GetPad(0)->JustOutOfFrontEnd || !bShowUpdateStats || bHideStatUpdateMessages || CHud::HelpMessageShown() ||
+    if (CPad::GetPad(0)->JustOutOfFrontEnd || !bShowUpdateStats || TheCamera.m_WideScreenOn || CHud::HelpMessageShown() ||
         m_byteB794D4 || CMenuSystem::NumMenusInUse())
     {
         m_byteB794D4 = false;
@@ -1357,7 +1355,7 @@ void CStats::DisplayScriptStatUpdateMessage(UInt8 IncOrDec, UInt32 StatIndex, fl
 // doesn't re-arm the messages with the opposite condition either
 void CStats::CheckForStatsMessage()
 {
-    if (CPad::GetPad(0)->JustOutOfFrontEnd || !bShowUpdateStats || bHideStatUpdateMessages || CCutsceneMgr::IsCutsceneProcessing() ||
+    if (CPad::GetPad(0)->JustOutOfFrontEnd || !bShowUpdateStats || TheCamera.m_WideScreenOn || CCutsceneMgr::IsCutsceneProcessing() ||
         CHud::HelpMessageShown() || CMenuSystem::NumMenusInUse())
         return;
 

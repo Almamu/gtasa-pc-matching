@@ -3804,7 +3804,7 @@ the libraries as archives, LINK's own import tables):
 
 | | plain | `--emulate-order` |
 |-|-|-|
-| links | yes, with 56 weak externals and 10 absolute symbols | the same |
+| links | yes, with 56 weak externals and 10 absolute symbols (now 44 and none, #3754, #3749) | the same |
 | sections | the original's names and order; .text is 0x4560f0 bytes, more than the original's 0x456000 holds, so .rdata starts at 859000 | the same |
 | HASP4 (asm/'s 77 functions, ML objects with `byte` segments) | at 401000 to 403d60 as the original's; the 1,224 bytes that differ are operands pointing at data that moved | the same |
 | objects whose .text symbols are where the original has them relative to each other | 632 of 879 | 829 of 879 |
@@ -3838,7 +3838,11 @@ stay low (.text 4% either way, .data 96%, mostly zeros) as everything after the 
    a9ae34, `_PC_Scratch` at c8ddc8, `?m_colDiamond@C3dMarkers@@2VCRGBA@@A` at 8d5d88, `?aStdAnimDescs@...` at 8a7788,
    `?fTrailerAdhesiveMult@@3MA`, `?gTopSphereCastTest@@3_NA`, `?pMouseDevice@...`, `?radiosityVertexBuffer@...`,
    `?pWatersplashFx@...`, `_bHideStatUpdateMessages`): only an absolute symbol joins those, which a relocatable link
-   can't use, so each needs its source to define what's there.
+   can't use, so each needs its source to define what's there. They're all defined now (#3754 and #3749): each was a
+   member or a file's own copy reached by a name of its own, as `g_fx.m_fxSysWake`, TheCamera's `m_WideScreenOn`,
+   Trailer.cpp's `G_fGravity`, `TempVertexBuffer.m_2d` and PsGlobal's mouse, or an array LINK couldn't see (the static
+   `aStdAnimDescs`), and `m_colDiamond` is named in asm/'s data file that still holds it. link7.py links with 0
+   absolute symbols.
 4. *Libraries.* RenderWare has to be libraries again, with the original's members and order, and so do libpng and zlib
    (libsource.py compiles those two without `/MT`, so they ask for LIBC: link7.py passes `/NODEFAULTLIB:LIBC`). LIBCMT's
    pull order follows from everything pulled before it, so it can only be judged once RenderWare is.
@@ -3856,10 +3860,17 @@ stay low (.text 4% either way, .data 96%, mostly zeros) as everything after the 
    each rewritten function's address and the size of cl's code in it, which `securom.read_map` takes from ld's map today
    and LINK's map with the objects' sections give as well. It can be a post-build step.
 
-**A non-matching link with LINK** is link7.py's plain mode without the absolute symbols: object order, no `/ORDER`, no
-placing, nothing of config/data/, the weak externals for asm/'s names (or the sources fixed), and no SecuROM pass,
-header or IAT patch, as its dual functions are cl's code as compiled. `/FIXED:NO` would give it a `.reloc`. The 10
-names of item 3 have to be source fixes before it can drop the absolute symbols.
+**A non-matching link with LINK** is `link7.py --nonmatching` (#3749): build.py --nonmatching's objects (NONMATCHING
+defined in every file with anything not matching) in the plain object order, no `/ORDER`, no placing, nothing of
+config/data/, the 44 weak externals left (after #3754) and no absolute symbols, and no SecuROM pass, header or IAT patch, as its dual
+functions are cl's code as compiled. It links with no unresolved name (build/link7/gta_sa_nonmatching.exe).
+`--check` compares it with ld's build/gta_sa_nonmatching.exe, made from the same objects: each of ld's input sections
+is found in LINK's image by a name its object defines there (or, for funclets and a file's static data, which LINK's
+map doesn't name, by where every pointer to it says it is), and its bytes have to be ld's but for pointers that moved
+with what they point to. What's left is counted apart: ld sends some pointers to asm/'s copy of a file's data where
+LINK takes the file's own, and to config/labels/ names of data blocks the non-matching ld link doesn't place (its
+labels then fall on whatever comes next: a bug of build.py --nonmatching's, see the symptom), and LINK pulls its own
+library members. `/FIXED:NO` would give it a `.reloc`.
 
 ## What can't be checked yet
 

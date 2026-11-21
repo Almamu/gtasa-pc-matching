@@ -84,7 +84,6 @@ name,label
 ?m_aCheckPtArray@CCheckpoints@@2PAVCCheckpoint@@A,_raceCheckpoints
 ?m_aMarkerArray@C3dMarkers@@2PAVC3dMarker@@A,_ZN10C3dMarkers14m_aMarkerArrayE
 ?m_angleDiamond@C3dMarkers@@2MA,_ZN10C3dMarkers14m_angleDiamondE
-?m_colDiamond@C3dMarkers@@2VCRGBA@@A,unk_8d5d84 + 4
 ?m_pRpClumpArray@C3dMarkers@@2PAPAURpClump@@A,_ZN10C3dMarkers15m_pRpClumpArrayE
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?m_user3dMarkerColor@C3dMarkers@@2URwRGBA@@A,unk_c7c620

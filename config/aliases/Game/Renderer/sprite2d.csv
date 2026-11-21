@@ -10,7 +10,6 @@ name,label
 ?ms_SinTable@CMaths@@2PAMA,unk_bb3e00
 ?nextBufferIndex@CSprite2d@@2HA,_ZN9CSprite2d15nextBufferIndexE
 ?nextBufferVertex@CSprite2d@@2HA,_ZN9CSprite2d16nextBufferVertexE
-?radiosityVertexBuffer@@3PAURwD3D9Vertex@@A,radiosityVertexBuffer
 _RwTextureDestroy,_Z16RwTextureDestroyP9RwTexture
 _RwTextureRead,_Z13RwTextureReadPKcS0_
 __real@00000000,fZero
