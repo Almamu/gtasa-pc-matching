@@ -29,3 +29,20 @@ CPad Pads[MAX_PADS];
 The file's `.CRT$XCU` stays seven, the header constants and `Pads`. A constructor that stores other values folds
 into `.data` instead, after the plain initialised globals
 ([11-20-2142](2026-11-20-2142-a-files-data-is-in-the-dwarfs-declaration-line-order-and-folded-constructors-come-last.md)).
+
+**An empty inline constructor (datU, #3646):** the same holds when the class's constructor is an empty inline,
+`CColPoint() {}` (ColPoint.h): a file-scope array of it gets no `.CRT$XCU` entry and is plain zeros in `.bss`. World.cpp
+defines Android's two arrays, and its initialisers stay the 12 it had:
+
+```cpp
+CPtrListDoubleLink CWorld::ms_listObjectsWithControlCode;
+CColPoint CWorld::m_aTempColPts[32];
+...
+CColPoint gaTempSphereColPoints[32];
+```
+
+They come right after the file's dynamically initialised statics (`ms_listObjectsWithControlCode` ends at b9acd0), in
+definition order: `m_aTempColPts` at b9acd0, `gaTempSphereColPoints` at b9b250, the original's layout
+([journal](../journal/2026-11-21-0115-datU-world-colpoints-and-the-unknown-owners.md)). Both are defined after those
+statics in World.cpp too, so this case doesn't show whether a folded array defined ahead of them would still come
+after them.

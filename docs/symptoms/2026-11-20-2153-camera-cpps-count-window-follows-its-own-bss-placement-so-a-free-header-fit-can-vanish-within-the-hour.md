@@ -21,3 +21,9 @@ until the next one lands
 ([11-20-1052](2026-11-20-1052-re-measure-a-blocked-payments-cost-on-current-main-before-paying-it.md)). pay7's table on
 4f0d39bad: Camera 56..63, 0; PedGroup 63, 0..4; Stats -5..0; ControllerConfig 0..+1; the rest wide
 (`enum/pay7/windows-main-4f0d39bad.txt`).
+
+**Again (lev, #3652):** door.h's `CDoor::RetAxes` in its class (its DWARF declaration, door.h:130) built `matches` on
+main 2abe17a76 with the tag's Automobile.cpp body gone. After the merge of 9785fd46f (datA's #3640 carctrl.cpp payment
+and dat11's #3643 Stats.cpp `.bss`), the same move was 12 bytes off at ProcessArrestCamOne (518500), Camera.cpp's
+window again, so the body stayed in Automobile.cpp with #2103's tag. Measure a header move on the exact merge base it
+will land on, after the data placements queued ahead of it.
