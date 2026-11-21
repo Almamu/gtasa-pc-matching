@@ -1,0 +1,63 @@
+# A function no sweep could splice is invisible to every re-sweep's new items, so list the never-compared ones and open them with a view-struct prelude
+
+Family: tools
+
+**Symptom:** a re-sweep against libGTASA reports no new items for a changed function, but that function has never
+been compared at all. The splice of our body into Android's file failed to compile every time, and each sweep's
+"NEW item" delta only counts what an earlier output already had. CTimeCycle::CalcColoursForPoint (5603d0) was like
+this until rsw4 (#3705). Its body uses PC's file statics `oldWeather`/`newWeather` and a PC member, so it never
+compiled in Android's TimeCycle.cpp. Its first comparison found three things, each the same bytes:
+
+- the DWARF's name `Inter` (995, 1048) for our two `InterOld` locals;
+- `TimeInt`/`TimeInt2` swapped to libGTASA's roles;
+- the tunnel test as Android's `!(a || b || c)`, from row 1055's columns.
+
+(TimeCycle.cpp:520-521, 590-591, 735, 771-778.)
+
+**Try:** list what was never compared, then give each blocked function a comparison-only prelude block.
+
+- **Coverage.** spl (`~/.cache/gtasa-pc/fm/spl/kit/cov.py`) joined rsw3's full-sweep outputs with p3d's libGTASA
+  symbols (qualified name plus parameter count). Of 17042 functions, 10179 had been compared by both the DWARF and
+  the line-diff sweeps. 664 that have a libGTASA counterpart had been compared by neither. Of those 664:
+  - 356 fail to compile: 108 PC platform code and 248 game code;
+  - 209 are implicit or compiler-generated on our side;
+  - Android has no definition for 64;
+  - Android's file doesn't compile for 18 (jpeg);
+  - 17 have no symbol.
+
+  `kit/pprobe.sh` prints every compile error of each one (`probe/errs.json`).
+- **Per-function prelude blocks.** Put `#if defined(PRELUDE_FN_<addr>)` blocks in the prelude and pop them in a
+  postlude, so nothing leaks into Android's later text. The narrow-scope rules are in
+  [11-20-0306](2026-11-20-0306-a-prelude-shim-can-reach-only-our-body-our-file-or-one-function-and-our-definition-header-can-be-rewritten.md).
+  Game.cpp's own `WantsToLoad` broke a sibling function until it was popped. The patterns that opened most of them:
+  - **PC-only static members of an Android class:** a view struct derived from it, swapped in by a macro. That gives
+    the PC-only statics without touching any member Android has (`fm/spl/blk-ae.h`):
+
+    ```cpp
+    struct PC_CHudView : CHud { static bool8 HelpMessageShown(); static char m_HelpMessageToPrint[400]; };
+    #pragma push_macro("CHud")
+    #define CHud PC_CHudView
+    ```
+
+    Declare its functions with parenthesised names (`static void (GxtStringCopy)(...)`) when the prelude already has
+    function-like dispatch macros with those names.
+  - **PC-only data members on an instance:** a view through the global
+    (`#define TheCamera (*(PC_CCameraView *)&TheCamera)`), or an Android member of the same shape. CCam's
+    `field_5c`..`68` are Android's `m_fCloseIn{Ped,Car}HeightOffset(Speed)`.
+  - **PC file statics:** declare them in the block. rsw4's `kit4/prelude-tc.h` opens CalcColoursForPoint with
+    `static short oldWeather, newWeather;` and `#define m_field3c m_PrefsLOD`.
+  - **Mobile signatures:** a dispatch macro per function (`GetHorn()` to `GetHorn(false)`, `AddMessage` with 4
+    arguments to 5). The generic v5 prelude's `PC_SetHelpMessage_4` passed PC's text as mobile's label argument. For
+    PC's 4-argument calls it has to be `SetHelpMessage(NULL, (GxtChar *)(a0), a1, a2, a3, 0)`.
+
+  spl opened 45 functions this way (174 KB, CamControl, CPlayerInfo::Process and five ProcessCommands blocks among
+  them). Its per-function table is `fm/spl/opened.txt`.
+- **Read the results as mobile first.** Most big functions that were never compared are mobile-edited: in CamControl,
+  CPlayerInfo::Process and ProcessPlayerWeapon, the DWARF locals we lack are touch, widget, co-op or zoom code. Look
+  first at a missing/extra pair where Android's text has the same statement shape as ours, and measure even those.
+  In CTaskSimpleFight::ChooseAttackAI (TaskAttack.cpp:1406-1408) the DWARF has no `pTargetPed` local, and rows
+  1666-1668 are Android's one wrapped condition. That form, put in our file, DIFFERS: cl reloads `m_pTargetEntity`
+  after the out-of-line `CPed::GetWantedLevel` call. So nothing landed in spl itself. lds8 (#3709) then landed the
+  leads that had DWARF or row backing, each the same bytes. Among them are RenderWater's statics,
+  ADD_TO_OBJECT_VELOCITY's `XComponent`/`YComponent`/`ZComponent`, CCam's `m_fCloseIn*` names and CMenuManager's
+  `bPauseWhenInWidescreen`. 619 functions are still unspliced, listed by cause in `fm/spl-result.txt`.

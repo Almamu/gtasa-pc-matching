@@ -23,3 +23,10 @@ two as `__real@40566666` and `__real@40bb3333` at 86ab80 and 86ab84, after the f
 constants at 86a45c-86a470, and libGTASA's DWARF names no float constants in the file but `MIN_REAL_GROUND_DIST` and
 `INIT_TARGET_ZM_CLOSE_IN`. Written as literals in the initialisers (`3.35f - MIN_REAL_GROUND_DIST`,
 Init_overlay.cpp:139-141) they land there, with rows of their own (datH, #3687).
+
+**A value two units read is a literal, not one unit's static (datJ, #3702).** PedIntelligence.cpp had an invented
+function static `fMinCollisionDot` for 0.923f at 86cd98, but TaskGoTo.cpp's code reads the same address. Only a
+COMDAT is shared that way, so it's the `__real@3f6c49ba` of Android's literal `fDot >= 0.923f`
+(PedIntelligence.cpp:3286, TaskGoTo.cpp:2533). Written as the literal, it got a row of its own
+(config/data/Game/Peds/PedIntelligence.csv:33). Object.cpp's 0.0225f at 866fc0 is the same case: PedFight.cpp reads
+that copy too, and Object.cpp's literal (Object.cpp:1169) only needed a row (`__real@3cb851ec`).
