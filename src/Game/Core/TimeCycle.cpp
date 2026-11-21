@@ -517,8 +517,8 @@ void CTimeCycle::CalcColoursForPoint(CVector Coors, CColourSet *pResult)
 
     nSample2 = (nSample1 + 1) % 8;
 
-    TimeInt = (TimeFloat - aTimeSamples[nSample1]) / (aTimeSamples[nSample1 + 1] - aTimeSamples[nSample1]);
-    TimeInt2 = 1.0f - TimeInt;
+    TimeInt2 = (TimeFloat - aTimeSamples[nSample1]) / (aTimeSamples[nSample1 + 1] - aTimeSamples[nSample1]);
+    TimeInt = 1.0f - TimeInt2;
 
     WInt = CWeather::InterpolationValue;
 
@@ -587,8 +587,8 @@ void CTimeCycle::CalcColoursForPoint(CVector Coors, CColourSet *pResult)
         }
     }
 
-    OldWeather.Interpolate(&OldWeatherOldTime, &OldWeatherNewTime, TimeInt2, TimeInt, false);
-    NewWeather.Interpolate(&NewWeatherOldTime, &NewWeatherNewTime, TimeInt2, TimeInt, false);
+    OldWeather.Interpolate(&OldWeatherOldTime, &OldWeatherNewTime, TimeInt, TimeInt2, false);
+    NewWeather.Interpolate(&NewWeatherOldTime, &NewWeatherNewTime, TimeInt, TimeInt2, false);
     pResult->Interpolate(&OldWeather, &NewWeather, WInt2, WInt, false);
 
     const float SkyLightsMult = (1.0f / CCoronas::LightsMult + 3.0f) * 0.25f;
@@ -732,9 +732,9 @@ void CTimeCycle::CalcColoursForPoint(CVector Coors, CColourSet *pResult)
 
     if (m_ExtraColourInter > 0.0f)
     {
-        const float InterOld = 1.0f - m_ExtraColourInter;
+        const float Inter = 1.0f - m_ExtraColourInter;
         CColourSet Temp(m_ExtraColour, m_ExtraColourWeatherType);
-        pResult->Interpolate(pResult, &Temp, InterOld, m_ExtraColourInter,
+        pResult->Interpolate(pResult, &Temp, Inter, m_ExtraColourInter,
                              !(m_nSkyTopRed[m_ExtraColour][m_ExtraColourWeatherType] ||
                                m_nSkyTopGreen[m_ExtraColour][m_ExtraColourWeatherType] ||
                                m_nSkyTopBlue[m_ExtraColour][m_ExtraColourWeatherType]));
@@ -745,7 +745,7 @@ void CTimeCycle::CalcColoursForPoint(CVector Coors, CColourSet *pResult)
         CColourSet UnderWater1(nSample1, WEATHER_UNDERWATER);
         CColourSet UnderWater2(nSample2, WEATHER_UNDERWATER);
         CColourSet UnderWater;
-        UnderWater.Interpolate(&UnderWater1, &UnderWater2, TimeInt2, TimeInt, false);
+        UnderWater.Interpolate(&UnderWater1, &UnderWater2, TimeInt, TimeInt2, false);
         const float DarknessMult = 1.0f;
         UnderWater.m_nSkyTopRed *= DarknessMult;
         UnderWater.m_nSkyTopGreen *= DarknessMult;
@@ -768,14 +768,14 @@ void CTimeCycle::CalcColoursForPoint(CVector Coors, CColourSet *pResult)
     static Int32 TUNNEL_EXTRA_COLOUR = 9;
     if (CWeather::InTunnelness > 0.0f)
     {
-        const float InterOld = 1.0f - CWeather::InTunnelness;
+        const float Inter = 1.0f - CWeather::InTunnelness;
         Int32 ExtraColour = TUNNEL_EXTRA_COLOUR % 8;
         Int32 ExtraColourWeather = TUNNEL_EXTRA_COLOUR / 8 + WEATHER_EXTRACOLOURS_1;
         CColourSet Temp(ExtraColour, ExtraColourWeather);
-        pResult->Interpolate(pResult, &Temp, InterOld, CWeather::InTunnelness,
-                             m_nSkyTopRed[ExtraColour][ExtraColourWeather] == 0 &&
-                                 m_nSkyTopGreen[ExtraColour][ExtraColourWeather] == 0 &&
-                                 m_nSkyTopBlue[ExtraColour][ExtraColourWeather] == 0);
+        pResult->Interpolate(pResult, &Temp, Inter, CWeather::InTunnelness,
+                             !(m_nSkyTopRed[ExtraColour][ExtraColourWeather] ||
+                               m_nSkyTopGreen[ExtraColour][ExtraColourWeather] ||
+                               m_nSkyTopBlue[ExtraColour][ExtraColourWeather]));
     }
 
     pResult->m_fAmbientRed = (Int32)pResult->m_fAmbientRed / 255.0f;
@@ -814,7 +814,7 @@ void CTimeCycle::CalcColoursForPoint(CVector Coors, CColourSet *pResult)
     }
 
     static uint8 GreyValuesDuringDay[8] = {30, 30, 30, 50, 60, 60, 50, 35};
-    const uint8 bhg = InterpValInt(GreyValuesDuringDay[nSample1], TimeInt2, GreyValuesDuringDay[nSample2], TimeInt);
+    const uint8 bhg = InterpValInt(GreyValuesDuringDay[nSample1], TimeInt, GreyValuesDuringDay[nSample2], TimeInt2);
     m_BelowHorizonGrey.red = InterpValInt(bhg, 1.0f - CWeather::UnderWaterness, GetFogRed(), CWeather::UnderWaterness);
     m_BelowHorizonGrey.green =
         InterpValInt(bhg, 1.0f - CWeather::UnderWaterness, GetFogGreen(), CWeather::UnderWaterness);

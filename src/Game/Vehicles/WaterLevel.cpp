@@ -1726,6 +1726,9 @@ void CWaterLevel::HandleBeachToysStuff()
 {
     CVector PlayerPos = FindPlayerPed()->GetPosition();
 
+    // unused: libGTASA's DWARF lists it (6022) with prevBeachBallCreatedPos ahead of PlayerPos, which is declared
+    // earlier, so both are statics (a static's DIE comes before the plain locals')
+    static bool bIsFirstBall;
     static CVector prevBeachBallCreatedPos = PlayerPos;
 }
 
