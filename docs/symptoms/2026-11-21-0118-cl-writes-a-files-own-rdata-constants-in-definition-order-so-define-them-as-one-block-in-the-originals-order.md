@@ -49,3 +49,23 @@ static TweakFloat PLAYER_FIRETRUCK_ELEVATION_MAX = DEGTORAD(20.0f);
 (`TweakFloat` is Entity.h's `typedef const float`.) Two blocks defined apart still form one run, as their readers come
 in that order. Stats.cpp's four blocks are a lead for the same change, but 55a780 is count-fragile, so it needs
 `try-func.py --all`.
+
+**Landed for four more files (stw, #3665):** Stats.cpp's four blocks (18 `extern` declarations at the top and
+definitions after their users) became `static TweakFloat`s right before each user, at the DWARF's decl_lines
+(2575-2579, 2668-2671, 2705-2708, 2773-2777), same bytes, and their 18 `?X@@3MB` alias rows went (55a780's count is in
+[11-21-0531](2026-11-21-0531-a-count-fragile-function-sees-only-the-symbols-ahead-of-it-so-pads-after-it-do-nothing-and-moving-a-declaration-past-it-is-a-lever.md)):
+
+```cpp
+// libGTASA's DWARF: TweakFloats of this file (no DW_AT_external), declared at 2575-2579, right before UpdateStatsWhenCycling
+static TweakFloat CYCLE_SKILL_SPEED_STD = 0.2f;
+static TweakFloat CYCLE_SKILL_SPEED_INAIR = 0.05f;
+```
+
+TaskCarAccessories.cpp's `PLANE_ROLLOUT_TIME` went the same way (DWARF 3601, before ProcessPed at 3603). WeaponInfo.cpp's
+`HEAD_RANGE_MULT`, an extern with its value in asm, became `static const float HEAD_RANGE_MULT = 0.04f;` before
+GetTargetHeadRange (DWARF 189/191), and a used-once `static const float` still came out as the file's own named
+`.rdata` (872ce8, after the header constants), so its asm piece went and the data row grew from 12 to 16 bytes.
+The same holds for `.data`: AEWaterCannonAudioEntity.cpp's nine `extern "C" float`s became plain `static float`s,
+one per line in three groups (DWARF 31-33, 35-37, 39-41, plain float, no `DW_AT_external`), and cl kept their
+definition order in `.data` (8cc278) as it does for `extern "C"` definitions; the aliases became
+`__local_src_..._NAME`.
