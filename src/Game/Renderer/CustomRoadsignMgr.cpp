@@ -972,10 +972,12 @@ RpAtomic *CCustomRoadsignMgr::RenderRoadsignAtomic(RpAtomic *pAtomic, const CVec
     const CVector vecDist(camPos.x - pAtmPos->x, camPos.y - pAtmPos->y, camPos.z - pAtmPos->z);
     const float distSqr = vecDist.MagnitudeSqr();
 
+    // libGTASA has one return (its epilogue on 1184's return row) and the far test's taken edge goes straight to it,
+    // with no code of its own, while the near test is that test's `else if(` (1164:10/18, against 1160:5/13)
     if (distSqr > 250000.0f)
-        return pAtomic;
-
-    if (distSqr >= 1600.0f)
+    {
+    }
+    else if (distSqr >= 1600.0f)
     {
         const float ratio = (250000.0f - distSqr) / 248400.0f;
         const uint8 alpha = ratio * 254.0f;

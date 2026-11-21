@@ -841,90 +841,102 @@ float CAutomobile::GetDooorAngleOpenRatio(uint32 iDoorIndex) const
 
 bool CAutomobile::IsDoorReady(uint32 iDoorIndex) const
 {
-    bool bResult = false;
+    // one return, as libGTASA's inline has it (its epilogue on Automobile.h 297's `return b;`, at the switch's depth):
+    // the door cases assign b and break, as in IsDoorFullyOpen and IsDoorClosed
+    bool b = false;
     switch (iDoorIndex)
     {
     case CAR_DOOR_LF:
-        return IsDoorReady(FRONT_LEFT_DOOR);
+        b = IsDoorReady(FRONT_LEFT_DOOR);
+        break;
     case CAR_DOOR_RF:
-        return IsDoorReady(FRONT_RIGHT_DOOR);
+        b = IsDoorReady(FRONT_RIGHT_DOOR);
+        break;
     case CAR_DOOR_LR:
-        return IsDoorReady(REAR_LEFT_DOOR);
+        b = IsDoorReady(REAR_LEFT_DOOR);
+        break;
     case CAR_DOOR_RR:
-        return IsDoorReady(REAR_RIGHT_DOOR);
+        b = IsDoorReady(REAR_RIGHT_DOOR);
+        break;
     case CAR_WINDSCREEN:
-        bResult = true;
+        b = true;
         break;
     }
-    return bResult;
+    return b;
 }
 
 bool CAutomobile::IsDoorFullyOpen(uint32 iDoorIndex) const
 {
-    bool bResult = false;
+    bool b = false;
     switch (iDoorIndex)
     {
     case CAR_DOOR_LF:
-        bResult = IsDoorFullyOpen(FRONT_LEFT_DOOR);
+        b = IsDoorFullyOpen(FRONT_LEFT_DOOR);
         break;
     case CAR_DOOR_RF:
-        bResult = IsDoorFullyOpen(FRONT_RIGHT_DOOR);
+        b = IsDoorFullyOpen(FRONT_RIGHT_DOOR);
         break;
     case CAR_DOOR_LR:
-        bResult = IsDoorFullyOpen(REAR_LEFT_DOOR);
+        b = IsDoorFullyOpen(REAR_LEFT_DOOR);
         break;
     case CAR_DOOR_RR:
-        bResult = IsDoorFullyOpen(REAR_RIGHT_DOOR);
+        b = IsDoorFullyOpen(REAR_RIGHT_DOOR);
         break;
     case CAR_WINDSCREEN:
-        bResult = false;
+        b = false;
         break;
     }
-    return bResult;
+    return b;
 }
 
 bool CAutomobile::IsDoorClosed(uint32 iDoorIndex) const
 {
-    bool bResult = false;
+    bool b = false;
     switch (iDoorIndex)
     {
     case CAR_DOOR_LF:
-        bResult = IsDoorClosed(FRONT_LEFT_DOOR);
+        b = IsDoorClosed(FRONT_LEFT_DOOR);
         break;
     case CAR_DOOR_RF:
-        bResult = IsDoorClosed(FRONT_RIGHT_DOOR);
+        b = IsDoorClosed(FRONT_RIGHT_DOOR);
         break;
     case CAR_DOOR_LR:
-        bResult = IsDoorClosed(REAR_LEFT_DOOR);
+        b = IsDoorClosed(REAR_LEFT_DOOR);
         break;
     case CAR_DOOR_RR:
-        bResult = IsDoorClosed(REAR_RIGHT_DOOR);
+        b = IsDoorClosed(REAR_RIGHT_DOOR);
         break;
     case CAR_WINDSCREEN:
-        bResult = false;
+        b = false;
         break;
     }
-    return bResult;
+    return b;
 }
 
 bool CAutomobile::IsDoorMissing(uint32 iDoorIndex) const
 {
-    bool bResult = false;
+    // one return, as libGTASA's inline has it (its epilogue on Automobile.h 378's `return b;`, at the switch's depth):
+    // the door cases assign b and break, as in IsDoorFullyOpen and IsDoorClosed
+    bool b = false;
     switch (iDoorIndex)
     {
     case CAR_DOOR_LF:
-        return IsDoorMissing(FRONT_LEFT_DOOR);
+        b = IsDoorMissing(FRONT_LEFT_DOOR);
+        break;
     case CAR_DOOR_RF:
-        return IsDoorMissing(FRONT_RIGHT_DOOR);
+        b = IsDoorMissing(FRONT_RIGHT_DOOR);
+        break;
     case CAR_DOOR_LR:
-        return IsDoorMissing(REAR_LEFT_DOOR);
+        b = IsDoorMissing(REAR_LEFT_DOOR);
+        break;
     case CAR_DOOR_RR:
-        return IsDoorMissing(REAR_RIGHT_DOOR);
+        b = IsDoorMissing(REAR_RIGHT_DOOR);
+        break;
     case CAR_WINDSCREEN:
-        bResult = true;
+        b = true;
         break;
     }
-    return bResult;
+    return b;
 }
 
 void CAutomobile::ProcessFlyingCarStuff()
