@@ -1426,6 +1426,8 @@ bool CPickup::Update(CPlayerPed *pPlayerPed, CVehicle *pPlayerVehicle, Int32 Pla
             {
                 bool bPickedUp = false;
 
+                // RV (#3296): libGTASA's ModelIndex local isn't PC's: PC reads the model index again at each test, and
+                // Android's `uint32 ModelIndex = pObject->GetModelIndex();` gives other bytes here (rvn, 2026-11-21)
                 if (pObject->GetModelIndex() == MI_PICKUP_BRIBE)
                 {
                     if (pPlayerVehicle)
@@ -1547,6 +1549,8 @@ bool CPickup::Update(CPlayerPed *pPlayerPed, CVehicle *pPlayerVehicle, Int32 Pla
                                         }
                                     }
 
+                                    // ME (#3296): libGTASA's vecOut is mobile's touch test here (Android's IsReleased
+                                    // of the swap-weapons widget); PC tests the button buffer alone (rvn, 2026-11-21)
                                     if (CollectPickupBuffer == 0)
                                         bPickedUp = false;
 
@@ -1729,6 +1733,8 @@ bool CPickup::Update(CPlayerPed *pPlayerPed, CVehicle *pPlayerVehicle, Int32 Pla
                             if (!CHud::HelpMessageShown())
                                 CHud::SetHelpMessage(gGxtString, false, false, false);
 
+                            // ME (#3296): libGTASA's vecOut is mobile's touch test here (Android's IsReleased of the
+                            // purchase widget); PC tests the button buffer alone (rvn, 2026-11-21)
                             if (CollectPickupBuffer)
                             {
                                 if (CTheScripts::IsPlayerOnAMission())

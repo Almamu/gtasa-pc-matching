@@ -113,6 +113,8 @@ void CAtomicModelInfo::SetupVehicleUpgradeFlags(const char *pName)
         int32 id;
     } UpgradePrefix;
 
+    // RV (#3296): libGTASA's two prefix tables are function-local statics (DW_OP_addr, 272/288), but PC builds them on
+    // the stack, and `static const` gives other bytes (sta, rvn, 2026-11-21)
     const UpgradePrefix pUpgradePrefixes[14] = {
         {"bnt_", VEH_UPGRADE_BONNET},        {"bntl_", VEH_UPGRADE_BONNET_LEFT},
         {"bntr_", VEH_UPGRADE_BONNET_RIGHT}, {"spl_", VEH_UPGRADE_SPOILER},

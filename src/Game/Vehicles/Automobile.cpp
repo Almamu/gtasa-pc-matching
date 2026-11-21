@@ -6753,8 +6753,8 @@ void CAutomobile::ProcessBuoyancy()
         // Android's rgbaSplashWaterColor (155, 155, 185, 196) and rgbaSplashWaterColor2 (white) left no code
         CVector vecWheelSpeed;
         CVector vecWheelPos;
-        float fTemp;
-        float radius;
+        float fTemp = 0.0f;  // fTemp and radius: the DWARF's constant 0 locations (4815/4816)
+        float radius = 0.0f;
 
         for (int32 i = 0; i < 4; i++)
         {

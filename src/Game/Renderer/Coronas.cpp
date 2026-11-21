@@ -1128,9 +1128,7 @@ void CEntity::ProcessLightsForEntity()
                 CVector Dir(pEffect->attr.l.m_lightDirX, pEffect->attr.l.m_lightDirY, pEffect->attr.l.m_lightDirZ);
                 CVector DirR = Multiply3x3(GetMatrix(), Dir);
 
-                CVector ToCam;
-                ToCam.FromSubtract(TheCamera.GetPosition(), Pos);
-                if (DotProduct(ToCam, DirR) < 0.0f)
+                if (DotProduct(TheCamera.GetPosition() - Pos, DirR) < 0.0f)
                 {
                     ApplyOnVersion = false;
                     UpdateCoors = true;
@@ -1150,7 +1148,10 @@ void CEntity::ProcessLightsForEntity()
 
                 if (pEffect->attr.l.m_flags & 0x1000)
                 {
-                    switch ((CTimer::m_FrameCounter + LocalRandomSeed) & 63)
+                    // the DWARF's block-local F (Coronas.cpp:2678, no location). PC's switch on it: Android's
+                    // `if (F) { if (F == 1) ... else ... }` is a byte longer here
+                    Int32 F = (CTimer::m_FrameCounter + LocalRandomSeed) & 63;
+                    switch (F)
                     {
                     case 0:
                         break;

@@ -1326,6 +1326,8 @@ void CCam::Process_Cam_TwoPlayer_InCarAndShooting()
     if (!pVehicle->CanPedLeanOut(p2ndPed))
         p2ndPed->GetWeapon()->Update(p2ndPed);
 
+    // ME (#3296): libGTASA's `flying` local only feeds mobile's GetCarGunFired(flying, flying); PC's GetCarGunFired
+    // takes no arguments (rvn, 2026-11-21)
     if (p2ndPad->GetCarGunFired())
     {
         static float gCam2PlayerGunFireShake = 0.03f;
@@ -3112,6 +3114,8 @@ bool CCam::RotCamIfInFrontCar(const CVector &TargetCoors, float TargetOrientatio
     if (CMaths::Abs(DeltaBeta) > 0.34906578f && GoingForward && TheCamera.m_uiTransitionState == 0)
         m_bFixingBeta = true;
 
+    // RV (#3296): PC reads the look buttons only after both look-behind tests, so libGTASA's bLookLeft/bLookRight
+    // locals (Android's, read ahead of the test) give other bytes (crJ, rvn, 2026-11-21)
     if (!CPad::GetPad(0)->GetLookBehindForCar() && !CPad::GetPad(0)->GetLookBehindForPed() &&
         !CPad::GetPad(0)->GetLookLeft() && !CPad::GetPad(0)->GetLookRight())
     {
@@ -9933,6 +9937,8 @@ void CCam::Process_1rstPersonPedOnPC(const CVector &ThisCamsTarget, float Target
 
             if (Mode == MODE_SNIPER_RUNABOUT)
             {
+                // RV (#3296): PC calls SniperZoomOut again inside the test, so libGTASA's bZoomOut/bZoomIn locals
+                // (Android's, each read once) give other bytes (rvn, 2026-11-21)
                 if (CPad::GetPad(0)->SniperZoomOut() || CPad::GetPad(0)->SniperZoomIn())
                 {
                     if (CPad::GetPad(0)->SniperZoomOut())
@@ -13661,6 +13667,8 @@ void CCam::Process_FollowPed_SA(const CVector &ThisCamsTarget, float TargetOrien
     CPed *pPed = (CPed *)CamTargetEntity;
     CPad *pPad = CPad::GetPad(0);
 
+    // RV (#3296): no pIntelligence local (libGTASA's, Android's): PC reads the ped's intelligence pointer again at each
+    // of its 16 uses, and the local gives other bytes (lds4, rvn, 2026-11-21)
     if (pPed->GetPedType() == PEDTYPE_PLAYER2)
         pPad = CPad::GetPad(1);
 

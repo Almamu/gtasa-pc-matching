@@ -744,6 +744,8 @@ void CHeli::Render()
 
     pModelInfo->SetVehicleColour(m_colour1, m_colour2, m_colour3, m_colour4);
 
+    // RV (#3296): libGTASA's ROTOR_MOVING_MAX_ALPHA is a function-local static (DIE order, 985), but PC uses the 255
+    // immediate, and a static gives other bytes: cl 13 loads it (sta, rvn, 2026-11-21)
     int ROTOR_MOVING_MAX_ALPHA = 255;
 
     {

@@ -37,10 +37,6 @@ RwV3d CPedIK::ZaxisIK = {0.0f, 0.0f, 1.0f};
 
 float fTempTestTorsoRoll = 1.0f;
 
-// unconfirmed: Android has both as local constants; here they are read from memory
-static bool bTestMoveNeck = true;
-static bool TEST_ABS_FOR_HIPS;
-
 CPedIK::CPedIK(CPed *pPed)
 {
     m_pPed = pPed;
@@ -312,6 +308,9 @@ void CPedIK::RotateTorsoForArm(const CVector &vecTarget)
 
     if (fTargetHeading != 0.0f)
     {
+        // libGTASA's DWARF has it as this function's static (its DIE, :393, ahead of the parameter), PC reads it from
+        // memory; Android has a local constant
+        static bool bTestMoveNeck = true;
         if (bTestMoveNeck)
         {
             fTargetHeading *= 0.5f;
@@ -415,6 +414,9 @@ void CPedIK::PitchForSlope()
 
                 float fHipAngle;
                 float fApplyAngle;
+                // the DWARF has it as this function's static (its DIE is the function's, its line, :504, in this
+                // block), PC reads it from memory; Android has a local constant
+                static bool TEST_ABS_FOR_HIPS;
 
                 RwMatrix *pMatrix =
                     &RpHAnimHierarchyGetMatrixArray(pHierarchy)[RpHAnimIDGetIndex(pHierarchy, BONETAG_R_THIGH)];

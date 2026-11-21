@@ -167,6 +167,8 @@ void CTimer::Resume()
 {
     if (gTimerRunning)
     {
+        // RV (#3296): libGTASA's `time` local gives other bytes here: `UInt32 time = timerDef.GetTime();` ahead of the
+        // sum makes cl order the subtraction otherwise (rvn, 2026-11-21)
         if (--gSuspendDepth == 0)
             oldTimerValue = timerDef.GetTime() - suspendTimerValue + oldTimerValue;
     }
