@@ -28,8 +28,8 @@
   from their place), and `AE_RC_AIRCRAFT_MAX_VOL` after `AE_TRAIN_ENGINE_MIN_VOLUME` (DWARF 9651 after 9190). The
   `= 0.0f` statics come out in definition order, as before.
 
-Nine asm files are gone. data-coverage.py: `.rdata` 0xcc2 bytes in 37 files to 0xb76 in 31 (0x14c), `.data` 0x3e1 in
-21 to 0x3c1 in 18 (0x20, and TexturePool's 3 by hand), `.bss` 0x46c in 10 to 0x338 in 9 (0x134).
+Nine asm files are gone. data-coverage.py on a03c3a4b8 and after: `.rdata` 0xc9e bytes in 34 files to 0xaee in 29
+(0x1b0), `.data` 0x3d1 in 19 to 0x3ae in 16 (0x23), `.bss` 0x404 in 9 to 0x2d0 in 8 (0x134).
 
 **Not done:** item 3 of the brief (GAME_AIR_RESISTANCE_MASS into handlingMgr.h, Camera.cpp's `.rdata`): both are
 count-fragile and need sweeps across the eleven units that read handlingMgr.h; Automobile.cpp's own `.rdata` shows
