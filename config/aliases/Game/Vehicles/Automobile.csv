@@ -289,8 +289,8 @@ _RwMatrixTranslate,_Z17RwMatrixTranslateP11RwMatrixTagPK5RwV3d15RwOpCombineType
 __local_src_Game_Vehicles_Automobile_?$S17@?1??RcbanditCheck1CarWheels@CAutomobile@@QBEGAAVCPtrList@@@Z@4IA,unk_c1c268
 __local_src_Game_Vehicles_Automobile_?COMBINE_CHASSIS_ROLL_LIMIT@?MN@??PreRender@CAutomobile@@UAEXXZ@4MA,unk_8d31ec
 __local_src_Game_Vehicles_Automobile_?COMBINE_CHASSIS_ROLL_SPEED@?NC@??PreRender@CAutomobile@@UAEXXZ@4MA,unk_8d31e8
-__local_src_Game_Vehicles_Automobile_?COMBINE_MIDDLE_WHEEL_POS@?DM@??UpdateWheelMatrix@CAutomobile@@QAEXHH@Z@4MA,unk_8d31d0
-__local_src_Game_Vehicles_Automobile_?COMBINE_MIDDLE_WHEEL_SIZE@?DM@??UpdateWheelMatrix@CAutomobile@@QAEXHH@Z@4MA,unk_8d31d4
+__local_src_Game_Vehicles_Automobile_?COMBINE_MIDDLE_WHEEL_POS@?EA@??UpdateWheelMatrix@CAutomobile@@QAEXHH@Z@4MA,unk_8d31d0
+__local_src_Game_Vehicles_Automobile_?COMBINE_MIDDLE_WHEEL_SIZE@?EA@??UpdateWheelMatrix@CAutomobile@@QAEXHH@Z@4MA,unk_8d31d4
 __local_src_Game_Vehicles_Automobile_?HB_REARSTEER_RETURN_FRAC@?EL@??ProcessControlInputs@CAutomobile@@UAEXE@Z@4MA,unk_8d3204
 __local_src_Game_Vehicles_Automobile_?HB_REARSTEER_TURN_FRAC@?EL@??ProcessControlInputs@CAutomobile@@UAEXE@Z@4MA,unk_8d3208
 __local_src_Game_Vehicles_Automobile_?HYDRAULIC_STICK_ROTATE_ANGLE@?FI@??HydraulicControl@CAutomobile@@QAEXXZ@4MA,unk_8d31bc

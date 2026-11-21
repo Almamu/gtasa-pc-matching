@@ -5674,7 +5674,12 @@ void CAutomobile::UpdateWheelMatrix(int32 nWheelIndex, int32 nOptionFlags)
         }
     }
     else
-        fAckermanSteer = (fRhsWheel < 0.0f) ? PI : 0.0f;
+    {
+        if (fRhsWheel < 0.0f)
+            fAckermanSteer = PI;
+        else
+            fAckermanSteer = 0.0f;
+    }
 
     matrix.Attach(RwFrameGetMatrix(m_aCarNodes[nWheelIndex]), false);
     posn = matrix.GetTranslate();
@@ -5758,7 +5763,8 @@ void CAutomobile::UpdateWheelMatrix(int32 nWheelIndex, int32 nOptionFlags)
          ((pHandling->mFlags & MF_AXLE_R_SOLID) && bRearWheel)))
     {
         int32 nOppositeWheel;
-        nOppositeWheel = nWheelNumber > 1 ? nWheelNumber - 2 : nWheelNumber + 2;
+        if (nWheelNumber > 1) nOppositeWheel = nWheelNumber - 2;
+        else nOppositeWheel = nWheelNumber + 2;
 
         // PC's: the tilt worked out here, with a -1.0f of its own (PLAYERCAR_WHEELTILT_MULT is for the other axles)
         float fTiltAngle = CMaths::ATan2(

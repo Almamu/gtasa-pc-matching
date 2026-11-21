@@ -3762,7 +3762,10 @@ void CTaskSimpleBeHit::StartAnim(CPed *pPed)
                 m_nAnimId = ANIM_STD_HIT_RIGHT;
                 break;
             default:
-                m_nAnimId = m_nHitPower > 5 ? ANIM_STD_HIT_WALK : ANIM_STD_HIT_FRONT;
+                if (m_nHitPower > 5)
+                    m_nAnimId = ANIM_STD_HIT_WALK;
+                else
+                    m_nAnimId = ANIM_STD_HIT_FRONT;
                 break;
             }
         }
