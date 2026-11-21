@@ -336,6 +336,8 @@ void CClothes::Init()
     LoadClothesFile();
 }
 
+// An if chain where libGTASA has a switch (505:5): PC compares 0x37 and then 0x38 with the first arm between them, where
+// any switch on the two groups is `sub eax, 0x37; je; dec eax; je` under cl 13 (docs/symptoms 2026-11-21-0448)
 void CClothes::RequestMotionGroupAnims()
 {
     AssocGroupId grpId = GetPlayerMotionGroupToLoad();

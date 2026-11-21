@@ -21,3 +21,8 @@ compare chain or a subtraction chain
   table of its own (`100..104` plus `399` with 6 targets: a tree, then a direct table).
 
 The order the cases are written in doesn't change any of this, only where the case blocks go.
+
+The operand's type or a cast of it, the default (absent, empty, first or last), returns or breaks in the cases,
+fallthrough and the function's size don't change any of this either, and every lowering tests the values in ascending
+order ahead of the case bodies
+([11-21-0448](2026-11-21-0448-a-switch-compares-in-ascending-order-before-any-case-body-so-an-interleaved-or-unsorted-chain-is-an-if-chain.md)).
