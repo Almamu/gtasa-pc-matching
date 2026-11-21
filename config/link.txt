@@ -23641,6 +23641,9 @@ rdata/00859f2c.asm
 rdata/00859f30_a_txd_0.asm
 rdata/00859f84_unk_859f84.asm
 rdata/00859f90.asm
+rdata/00859fec.asm
+rdata/0085a048.asm
+rdata/0085a04c.asm
 rdata/0085a0c4_unk_85a0c4.asm
 rdata/0085a198_vt__CEventLeaderEnteredCarAsDriver.asm
 rdata/0085a1dc_7CTaskSimpleSay__6B.asm
@@ -24203,7 +24206,6 @@ data/008d5d68_unk_8d5d68.asm
 data/008d5d88.asm
 data/008d5e44_unk_8d5e44.asm
 data/008d5ff8_unk_8d5ff8.asm
-data/008d6085.asm
 data/008d6088_unk_8d6088.asm
 data/008d60e8.asm
 data/008d6104_unk_8d6104.asm

@@ -1,6 +1,4 @@
 address,source,symbol,size,fill
-871a88,src/Game/Renderer/fluff.cpp,__real@45098000,4,00
-871a8c,src/Game/Renderer/fluff.cpp,__real@44a28000,4,00
 872884,src/Game/Renderer/fluff.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
 872890,src/Game/Renderer/fluff.cpp,__real@c5228000,4,00
 872894,src/Game/Renderer/fluff.cpp,__real@4521e000,4,00

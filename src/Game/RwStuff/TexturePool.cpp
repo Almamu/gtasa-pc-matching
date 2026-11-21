@@ -184,6 +184,8 @@ D3DTexturePool gTexturePools[17];
 D3DIndexBufferPool gIndexBufferPools[16];
 D3DIndexBufferPool gLargeIndexBufferPool;
 RwUInt8 gbD3DPoolsEnabled = TRUE;
+// real name unknown: nothing reads it; named from its place after gbD3DPoolsEnabled, whose value it has (was unk_8d6085)
+RwUInt8 gbD3DPoolsFlag2 = TRUE;
 
 IDirect3DTexture9 *D3DTexturePool::Find(D3DFORMAT format, RwUInt32 width, RwUInt32 height, RwInt32 levels)
 {

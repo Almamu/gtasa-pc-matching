@@ -26,6 +26,10 @@
 
 Fx_c g_fx;
 
+// Android's (fx.cpp:20-21), the file's .data (8a6220); nothing on PC reads them
+RwV3d g_windDir = {1.0f, 0.0f, 0.0f};
+float g_windStrength = 1.0f;
+
 Fx_c::Fx_c()
 {
 }

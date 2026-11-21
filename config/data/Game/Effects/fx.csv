@@ -32,5 +32,6 @@ address,source,symbol,size,fill
 85a764,src/Game/Effects/fx.cpp,??_C@_0BA@BAAGCGNM@water_splsh_sml?$AA@,16,00
 88ffc4,src/Game/Effects/fx.cpp,?CreateEntityFx@Fx_c@@QAEXPAVCEntity@@PADPAURwV3d@@PAURwMatrixTag@@@Z,36,00
 8a44c0,src/Game/Effects/fx.cpp,_$S2,28,00
+8a6220,src/Game/Effects/fx.cpp,?g_windDir@@3URwV3d@@A,16,00
 a9ade4,src/Game/Effects/fx.cpp,?debrisId@?4??AddDebris@Fx_c@@QAEXAAVCVector@@AAURwRGBA@@MH@Z@4HA,4,00
 a9ade8,src/Game/Effects/fx.cpp,_MIN_HORIZONTAL_ACCEL,112,00

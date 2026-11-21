@@ -86,30 +86,6 @@ static const float HARRIER_UNDERCARRIGE_ANGLE_F1 = -80.0f * PI / 180.0f;
 static const float HARRIER_UNDERCARRIGE_ANGLE_F2 = 130.0f * PI / 180.0f;
 static const float ANDROM_UNDERCARRIGE_ANGLE = 130.0f * PI / 180.0f;
 static const float NEVADA_UNDERCARRIGE_ANGLE = 75.0f * PI / 180.0f;
-// real name unknown: named from its use in CPlane::AreWeInNoPlaneZone (was unk_871a78)
-static const float NO_PLANE_ZONE2_MAX_Y = 1118.0f;
-// real name unknown: named from its use in CPlane::AreWeInNoPlaneZone (was unk_871a7c)
-static const float NO_PLANE_ZONE2_MIN_Y = 541.0f;
-// real name unknown: named from its use in CPlane::AreWeInNoPlaneZone (was unk_871a80)
-static const float NO_PLANE_ZONE2_MAX_X = -1122.0f;
-// real name unknown: named from its use in CPlane::AreWeInNoPlaneZone (was unk_871a84)
-static const float NO_PLANE_ZONE2_MIN_X = -1668.0f;
-// real name unknown: named from its use in CPlane::AreWeInNoPlaneZone (was unk_871a88)
-static const float NO_PLANE_ZONE1_MAX_Y = 2200.0f;
-// real name unknown: named from its use in CPlane::AreWeInNoPlaneZone (was unk_871a8c)
-static const float NO_PLANE_ZONE1_MIN_Y = 1300.0f;
-// real name unknown: named from its use in CPlane::AreWeInNoPlaneZone (was unk_871a90)
-static const float NO_PLANE_ZONE1_MAX_X = -2626.0f;
-// real name unknown: named from its use in CPlane::AreWeInNoPlaneZone (was unk_871a94)
-static const float NO_PLANE_ZONE1_MIN_X = -2743.0f;
-// real name unknown: named from its use in CPlane::AreWeInNoBigPlaneZone (was unk_871aa0)
-static const float NO_BIG_PLANE_ZONE2_Y = 659.0f;
-// real name unknown: named from its use in CPlane::AreWeInNoBigPlaneZone (was unk_871aa4)
-static const float NO_BIG_PLANE_ZONE2_X = -1836.0f;
-// real name unknown: named from its use in CPlane::AreWeInNoBigPlaneZone (was unk_871aa8)
-static const float NO_BIG_PLANE_ZONE1_Y = -1237.0f;
-// real name unknown: named from its use in CPlane::AreWeInNoBigPlaneZone (was unk_871aac)
-static const float NO_BIG_PLANE_ZONE1_X = 1522.0f;
 
 CPlane::CPlane(int nModelIndex, UInt8 CreatedBy)
     : CAutomobile(nModelIndex, CreatedBy, true)
@@ -1672,6 +1648,8 @@ Int32 CPlane::CountPlanesAndHelis()
     return Number;
 }
 
+// Android's literals: the original's file has them as __real@ constants among its own (871a78-871ab0), each
+// function's last used first, where named constants would be in the file's .rdata
 bool CPlane::AreWeInNoPlaneZone()
 {
     CVector TestCoors = TheCamera.GetPosition();
@@ -1680,10 +1658,10 @@ bool CPlane::AreWeInNoPlaneZone()
     if ((TestCoors - CVector(-1073.0f, -675.0f, 50.0f)).Magnitude() < 200.0f)
         return true;
 
-    if (TestCoors.x > NO_PLANE_ZONE1_MIN_X && TestCoors.x < NO_PLANE_ZONE1_MAX_X && TestCoors.y > NO_PLANE_ZONE1_MIN_Y && TestCoors.y < NO_PLANE_ZONE1_MAX_Y)
+    if (TestCoors.x > -2743.0f && TestCoors.x < -2626.0f && TestCoors.y > 1300.0f && TestCoors.y < 2200.0f)
         return true;
 
-    if (TestCoors.x > NO_PLANE_ZONE2_MIN_X && TestCoors.x < NO_PLANE_ZONE2_MAX_X && TestCoors.y > NO_PLANE_ZONE2_MIN_Y && TestCoors.y < NO_PLANE_ZONE2_MAX_Y)
+    if (TestCoors.x > -1668.0f && TestCoors.x < -1122.0f && TestCoors.y > 541.0f && TestCoors.y < 1118.0f)
         return true;
 
     return false;
@@ -1693,12 +1671,11 @@ bool CPlane::AreWeInNoBigPlaneZone()
 {
     CVector TestCoors = TheCamera.GetPosition();
 
-    // FAKEMATCH (#3464): both tests are contradicted: libGTASA's DWARF has CVector's operator- and Magnitude2D inlined
-    // at each (1941, 1944), Android's `(TestCoors - CVector(...)).Magnitude2D() < 800.0f`, which is 103 bytes off
-    if (CVector2D(TestCoors.x - NO_BIG_PLANE_ZONE1_X, TestCoors.y - NO_BIG_PLANE_ZONE1_Y).Magnitude() < 800.0f)
+    // Android's form, which matches with its literals (#3464 had it 103 bytes off with named constants)
+    if ((TestCoors - CVector(1522.0f, -1237.0f, 0.0f)).Magnitude2D() < 800.0f)
         return true;
 
-    if (CVector2D(TestCoors.x - NO_BIG_PLANE_ZONE2_X, TestCoors.y - NO_BIG_PLANE_ZONE2_Y).Magnitude() < 800.0f)
+    if ((TestCoors - CVector(-1836.0f, 659.0f, 0.0f)).Magnitude2D() < 800.0f)
         return true;
 
     return false;
