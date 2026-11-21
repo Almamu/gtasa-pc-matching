@@ -13,8 +13,6 @@ name,label
 ?radiosityVertexBuffer@@3PAURwD3D9Vertex@@A,radiosityVertexBuffer
 _RwTextureDestroy,_Z16RwTextureDestroyP9RwTexture
 _RwTextureRead,_Z13RwTextureReadPKcS0_
-__local_src_Game_Renderer_sprite2d__MAX_HORIZ_MOUSE_ACCEL,unk_872a10
-__local_src_Game_Renderer_sprite2d__MIN_HORIZONTAL_ACCEL,unk_c80548
 __real@00000000,fZero
 __real@358637bd,unk_858c18
 __real@38d1b717,unk_858fc4

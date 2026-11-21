@@ -15,5 +15,3 @@ name,label
 ?gBeatTrackLookup@@3PAFA,beatsStreamIDs
 ?m_CodePause@CTimer@@2_NA,_ZN6CTimer11m_CodePauseE
 ?m_UserPause@CTimer@@2_NA,_ZN6CTimer11m_UserPauseE
-__local_src_Game_Audio_AECutsceneTrackManager_?OldPlayTime@?1??Service@CAECutsceneTrackManager@@QAEXH@Z@4HA,unk_8ae588
-__local_src_Game_Audio_AECutsceneTrackManager__$Ed[?AECutsceneTrackManager@@3VCAECutsceneTrackManager@@A],nullsub_117

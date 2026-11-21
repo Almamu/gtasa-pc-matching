@@ -1,5 +1,3 @@
 name,label
 ?m_SurfPropPtrTab@CPlantSurfPropMgr@@0PAPAUCPlantSurfProp@@A,_ZN17CPlantSurfPropMgr16m_SurfPropPtrTabE
-__local_src_Game_VU_CustomGrassPipe_PlantSurfPropMgr__MAX_HORIZ_MOUSE_ACCEL,unk_872510
-__local_src_Game_VU_CustomGrassPipe_PlantSurfPropMgr__MIN_HORIZONTAL_ACCEL,unk_c39ed8
 __real@3d800000,unk_858620

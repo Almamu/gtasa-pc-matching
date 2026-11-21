@@ -1,4 +1,5 @@
 address,source,symbol,size,fill
+870fc0,src/Game/Vehicles/Automobile.cpp,_MAX_HORIZ_MOUSE_ACCEL,272,00
 8710d0,src/Game/Vehicles/Automobile.cpp,??_7CEventVehicleDamageCollision@@6B@,68,00
 871114,src/Game/Vehicles/Automobile.cpp,??_C@_05LJKMNJNH@nitro?$AA@,8,00
 87111c,src/Game/Vehicles/Automobile.cpp,__real@3eb6db6e,4,00

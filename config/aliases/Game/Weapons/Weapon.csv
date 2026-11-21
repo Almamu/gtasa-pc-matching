@@ -97,17 +97,6 @@ name,label
 ?ms_pVehiclePool@CPools@@2PAV?$CPool@VCVehicle@@VCHeli@@@@A,_ZN6CPools15ms_pVehiclePoolE
 ?pIgnoreEntity@CWorld@@2PAVCEntity@@A,_ZN6CWorld13pIgnoreEntityE
 _AudioEngine,AudioEngine
-__local_src_Game_Weapons_Weapon_?counter@?HL@??FireInstantHit@CWeapon@@QAE_NPAVCEntity@@PAVCVector@@1011_N2@Z@4EA,unk_c8a80c
-__local_src_Game_Weapons_Weapon__$Ed[?ms_PelletTestCol@CWeapon@@2VCColModel@@A],sub_856c30
-__local_src_Game_Weapons_Weapon__GAME_ACCELERATION_CONST,unk_c8a7d0
-__local_src_Game_Weapons_Weapon__GAME_VELOCITY_CONST,unk_c8a7d8
-__local_src_Game_Weapons_Weapon__G_fGravity,unk_c8a7d4
-__local_src_Game_Weapons_Weapon__HEADER_CONST_100_3_6,unk_c8a7cc
-__local_src_Game_Weapons_Weapon__HEADER_CONST_1_50,unk_c8a7c8
-__local_src_Game_Weapons_Weapon__HEADER_CONST_3_6,unk_872c14
-__local_src_Game_Weapons_Weapon__HEADER_CONST_50,unk_872c18
-__local_src_Game_Weapons_Weapon__MAX_HORIZ_MOUSE_ACCEL,unk_872c10
-__local_src_Game_Weapons_Weapon__MIN_HORIZONTAL_ACCEL,unk_c8a7c4
 __real@00000000,fZero
 __real@0000000000000000,unk_859ef8
 __real@38000100,unk_858c7c

@@ -14,8 +14,6 @@ name,label
 ?gpCloudTex@@3PAPAURwTexture@@A,gpCloudTex
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?ms_running@CCutsceneMgr@@0_NA,_ZN12CCutsceneMgr10ms_runningE
-__local_src_Game_Renderer_PointLights__MAX_HORIZ_MOUSE_ACCEL,unk_8725f8
-__local_src_Game_Renderer_PointLights__MIN_HORIZONTAL_ACCEL,unk_c3f0d8
 __real@00000000,fZero
 __real@3d800000,unk_858620
 __real@3daaaaab,unk_85f0fc

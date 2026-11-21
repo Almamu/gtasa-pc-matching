@@ -1,5 +1,3 @@
 name,label
 ?Init@CAtomicModelInfo@@UAEXXZ,_ZN16CAtomicModelInfo4InitEv
-__local_src_Game_ModelInfo_LodAtomicModelInfo__MAX_HORIZ_MOUSE_ACCEL,unk_85bbe4
-__local_src_Game_ModelInfo_LodAtomicModelInfo__MIN_HORIZONTAL_ACCEL,unk_a9b0c0
 __real@3d800000,unk_858620

@@ -52,7 +52,6 @@ name,label
 ?ControlsManager@@3VCControllerConfigManager@@A,ControlsManager
 ?ForegroundApp@@3HA,_ForegroundApp
 ?FrontEndMenuManager@@3VCMenuManager@@A,FrontEndMenuManager
-?GcurSelVM@@3HA,GcurSelVM
 ?GetPad@CPad@@SAPAV1@H@Z,_ZN4CPad6GetPadEi
 ?MainWndProc@@YGJPAUHWND__@@IIJ@Z,_MainWndProc
 ?Mode@CReplay@@2EA,_ZN7CReplay4ModeE
@@ -84,7 +83,6 @@ name,label
 ?memFuncs@@3URwMemoryFunctions@@A,_memFuncs
 ?monitorCount@@3HA,monitorCount
 ?ms_running@CCutsceneMgr@@0_NA,_ZN12CCutsceneMgr10ms_runningE
-?nullsub_58@@YAXXZ,nullsub_58
 ?padX1@@3MA,_padX1
 ?padX2@@3MA,_padX2
 ?padY1@@3MA,_padY1
@@ -105,10 +103,6 @@ name,label
 ?dwTimeStampHigh@@3IA,unk_c92104
 ?dwTimeStampLow@@3IA,unk_c92108
 ?bMultipleMonitors@@3HA,unk_c92118
-__local_src_Game_win_osw_?gUserTracksDir@?1??InitUserDirectories@@YAPADXZ@4PADA,unk_c92168
-__local_src_Game_win_osw_?gGalleryDir@?1??InitUserDirectories@@YAPADXZ@4PADA,unk_c92268
-__local_src_Game_win_osw_?gUserFilesDir@?1??InitUserDirectories@@YAPADXZ@4PADA,unk_c92368
-__local_src_Game_win_osw_?bWindowResized@?1??MainWndProc@@YGJPAUHWND__@@IIJ@Z@4HA,unk_c9246c
 ?videoModeNotSelected@@3HA,_videoModeNotSelected
 ?windowsVersion@@3HA,_windowsVersion
 _AppClassName,AppClassName
@@ -126,20 +120,6 @@ _IID_IVideoWindow,IID_IVideoWindow
 _RwEngineGetSubSystemInfo,_Z24RwEngineGetSubSystemInfoP15RwSubSystemInfoi
 _RwEngineGetVideoModeInfo,_Z24RwEngineGetVideoModeInfoP11RwVideoModei
 _RwImageAllocatePixels,_Z21RwImageAllocatePixelsP7RwImage
-__local_src_Game_win_osw_?Resolutions@@YAXPAUHWND__@@@Z,Resolutions
-__local_src_Game_win_osw__$Ed[?gamma@@3VCGamma@@A],nullsub_151
-__local_src_Game_win_osw__GAME_ACCELERATION_CONST,unk_c92128
-__local_src_Game_win_osw__GAME_VELOCITY_CONST,unk_c92130
-__local_src_Game_win_osw__G_fGravity,unk_c9212c
-__local_src_Game_win_osw__GcurSelVM,GcurSelVM
-__local_src_Game_win_osw__HEADER_CONST_100_3_6,unk_c92124
-__local_src_Game_win_osw__HEADER_CONST_1_50,unk_c92120
-__local_src_Game_win_osw__HEADER_CONST_3_6,unk_87474c
-__local_src_Game_win_osw__HEADER_CONST_50,unk_874750
-__local_src_Game_win_osw__MAX_HORIZ_MOUSE_ACCEL,unk_874748
-__local_src_Game_win_osw__MIN_HORIZONTAL_ACCEL,unk_c9211c
-__local_src_Game_win_osw__multiMonitor,multiMonitor_?
-__local_src_Game_win_osw_?nPadsEnumerated@?1??diPadEnum@@YGHPBUDIDEVICEINSTANCEA@@PAX@Z@4HA,unk_c92468
 __real@3a03126f,unk_859978
 __real@3b800000,unk_859aa0
 __real@3c23d70a,unk_858c58

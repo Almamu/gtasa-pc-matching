@@ -7,6 +7,5 @@ name,label
 ?GetGroup@CVehicleAnimGroup@@QAEHH@Z,_ZN17CVehicleAnimGroup8GetGroupEi
 ?UncompressAnimation@CAnimManager@@SAXPAVCAnimBlendHierarchy@@@Z,sub_4d41c0
 ?m_vehicleAnimGroups@CVehicleAnimGroupData@@2PAVCVehicleAnimGroup@@A,_ZN21CVehicleAnimGroupData19m_vehicleAnimGroupsE
-__local_src_Game_Vehicles_VehicleAnimGroupData__$Ed[?m_vehicleAnimGroups@CVehicleAnimGroupData@@2PAVCVehicleAnimGroup@@A],sub_856a60
 __real@00000000,fZero
 __real@4000000000000000,unk_86f990

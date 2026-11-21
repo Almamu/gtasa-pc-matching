@@ -39,7 +39,6 @@ name,label
 ??_ECTaskComplexWanderFlee@@UAEPAXI@Z,CTask_86F690__scalar_destructor
 ?Add@CInterestingEvents@@QAEXW4EType@1@PAVCEntity@@@Z,_ZN18CInterestingEvents3AddENS_5ETypeEP7CEntity
 ?AddTask@CTaskComplexSequence@@QAE_NPAVCTask@@@Z,_ZN20CTaskComplexSequence7AddTaskEP5CTask
-?AffectsPed@CEventVehicleDamage@@UBE_NPAVCPed@@@Z,_ZNK19CEventVehicleDamage10AffectsPedEv
 ?CleanUpOldReference@CEntity@@QAEXPAPAV1@@Z,_ZN7CEntity19CleanUpOldReferenceEPPS_
 ?Clone@CTaskComplexFleeAnyMeans@@UBEPAVCTask@@XZ,_ZNK24CTaskComplexFleeAnyMeans5CloneEv
 ?Clone@CTaskComplexFleeEntity@@UBEPAVCTask@@XZ,_ZNK22CTaskComplexFleeEntity5CloneEv
@@ -119,15 +118,6 @@ name,label
 ?ms_fTargetRadius@CTaskSimpleGoTo@@2MB,unk_86fc78
 ?ms_fThetaRange@CTaskComplexFleePoint@@2MB,unk_86f650
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
-__local_src_Game_Task_TaskFlee__GAME_ACCELERATION_CONST,unk_c18cd8
-__local_src_Game_Task_TaskFlee__GAME_VELOCITY_CONST,unk_c18ce0
-__local_src_Game_Task_TaskFlee__G_fGravity,unk_c18cdc
-__local_src_Game_Task_TaskFlee__HEADER_CONST_100_3_6,unk_c18cd4
-__local_src_Game_Task_TaskFlee__HEADER_CONST_1_50,unk_c18cd0
-__local_src_Game_Task_TaskFlee__HEADER_CONST_3_6,unk_86f640
-__local_src_Game_Task_TaskFlee__HEADER_CONST_50,unk_86f644
-__local_src_Game_Task_TaskFlee__MAX_HORIZ_MOUSE_ACCEL,unk_86f63c
-__local_src_Game_Task_TaskFlee__MIN_HORIZONTAL_ACCEL,unk_c18ccc
 __real@00000000,fZero
 __real@38000000,unk_858b14
 __real@38000100,unk_858c7c

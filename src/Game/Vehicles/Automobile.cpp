@@ -72,8 +72,87 @@
 #include "../Core/ModelIds.h"
 #include "../Control/replay.h"
 
+// The file's own .rdata (870fd4-8710d0), after the header constants: cl writes it in definition order, and the
+// original's is Android's order of these definitions (Automobile.cpp:87-88, 500-513, 861-868, 2418, 2815-2819,
+// 3645-3648, 4328-4330, 4587-4588, 5655, 6863-6869, 7167-7168, 7246-7249, 7308-7312, 7751-7757, 8315), with PC's
+// mouse steering after CAR_STEER_SMOOTH_RATE, where this file keeps the exe's function order, so they're one block
+// here (docs/symptoms/2026-11-21-0118). Android's TweakFloats: PC keeps them in this file's .rdata and reads them there
 static const float BRAKE_TO_REVERSE_DURATION = 20.0f;
 static const float DAMAGED_DOOR_MAX_ANGLE = 0.15f;
+static const float MAX_RESTING_SPEED = 0.02f;
+static const float MAX_LOWER_SPEED = 0.01f;
+static const int32 CRAWL_COUNTER = 20;
+static const int32 ACTIVE_COUNTER = 60;
+static const int32 JACKED_COUNTER = 500;
+static const float HYDRAULIC_CRAWL_LENGTH_MULT = 0.7f;
+static const float HYDRAULIC_MIN_OVERLAP = 0.1f;
+static const float HYDRAULIC_MIN_JACKED_OVERLAP = 0.0f;
+static const float HYDRAULIC_STICK_CONTROL_MULT = 1.5f;
+static const float HYDRAULIC_DAMPING = 0.1f;
+static const float HYDRAULIC_FORCE_MULT = 1.0f;
+static const float HYDRAULIC_JACKED_MOVE_DIFF = 0.2f;
+static const float LOWRIDER_HYDRAULIC_FORCE_MULT = 1.5f;
+static const float LOWRIDER_HYDRAULIC_JACKED_MOVE_DIFF = 0.4f;
+static const float DEFAULT_COLLISION_MOVERATE = 10.0f;
+static const float PACKER_COL_ANGLEMULT = -0.0001f;
+static const float DOZER_COL_ANGLEMULT = 0.0002f;
+static const float FORKLIFT_MOVE_MULT = 0.0006f;
+static const float FORKLIFT_COLLISION_MOVERATE = -10.0f;
+static const float FORKLIFT_COLLISION_RETURNRATE = -20.0f;
+static const float CAR_DEBRIS_TOWARDCAM_MULT = 5.0f;
+static const float BURNOUT_STEER_MULT = -0.002f;
+static const float GEARCHANGE_MULT = -0.008f;
+static const uint32 GEARCHANGE_INTERVAL = 1000;
+static const float SAND_WHEEL_MOVERES_MULT = 0.005f;
+static const float SAND_WHEEL_BOGDOWN_LIMIT = 0.3f;
+static const float CAR_INAIR_ROTF = 0.0007f;
+static const float MTRUCK_INAIR_ROTF = 0.0025f;
+static const float CAR_INAIR_ROTLIM = 0.02f;
+static const float CAR_INAIR_MOUSE_MULT = 0.02f;
+static const float PLAYERCAR_WHEELTILT_MULT = -1.0f;
+static const float PLAYERCAR_WHEELSTEER_MULT = 0.6f;
+static const float KART_WHEEL_WIDTH_MULT = 3.0f;
+static const float CEMENT_TILT_ANGLE = -0.17453294f;
+static const float CEMENT_ROT_SPEED_MULT = 0.02f;
+static const float CAR_STEER_SMOOTH_RATE = 0.2f;
+// PC's mouse steering (Android has none of it, so no names), as Bike.cpp's and QuadBike.cpp's
+// real name unknown: named from its use in the mouse steering of ProcessControlInputs (was fConst_87105c)
+static const float CAR_MOUSE_STEER_MULT = -0.0035f;
+// real name unknown: named from its use in the mouse steering of ProcessControlInputs (was fConst_871060)
+static const float CAR_MOUSE_STEER_RETURN_LIMIT = 0.7f;
+// real name unknown: named from its use in the mouse steering of ProcessControlInputs (was fConst_871064)
+static const float CAR_MOUSE_STEER_RETURN_RATE = 0.975f;
+static const float TANK_GUN_ELEVATION = 0.2617994f;
+static const float TANK_ROTATE_RATE = 0.015f;
+static const float TANK_ELEVATE_RATE = 0.005f;
+// DEGTORAD(35.0f) and DEGTORAD(-7.0f) written out, as the macro is defined further down: Android's literals
+// (Automobile.cpp:6866-6867, 0.6108653f and -0.122173056f) are one bit off in the last place
+static const float TANK_ELEVATE_MAX = 35.0f * PI / 180.0f;
+static const float TANK_ELEVATE_MIN = -7.0f * PI / 180.0f;
+static const float TANK_ELEVATE_MIN_REVERSE = -0.05235988f;
+static const float TANK_RECOIL_FORCE_MULT = -0.1f;
+static const float NOS_USE_RATE = 0.001f;
+static const float NOS_COOL_RATE = 0.001f;
+static const float TOWTRUCK_HOIST_SPEED_DOWN = 6.0f;
+static const float TOWTRUCK_HOIST_SPEED_UP = 2.0f;
+static const float TOWTRUCK_PICKUP_LIMIT_XY = 0.5f;
+static const float TOWTRUCK_PICKUP_LIMIT_Z = 1.0f;
+static const float CAR_TOWBAR_OFFSET_Y = -0.5f;
+static const float TOWTRUCK_OFFSET_Y = -1.05f;
+// Android's (Automobile.cpp:7310). K: nothing on PC reads it, and cl drops an unread static const float, where the
+// original has it (8710a4), so it has external linkage
+extern const float TOWTRUCK_OFFSET_Z;
+const float TOWTRUCK_OFFSET_Z = 1.0f;
+static const float TRACTOR_OFFSET_Y = -0.6f;
+static const float TRACTOR_OFFSET_Z = 0.5f;
+static const float WHEEL_RATIO_BURST_MULT = 0.25f;
+static const float WHEEL_RATIO_SINK_IN_SAND = 0.3f;
+static const float WHEEL_RATIO_SINK_IN_SAND_OA1 = 0.2f;
+static const float WHEEL_RATIO_SINK_IN_SAND_OA2 = 0.15f;
+static const float WHEEL_RATIO_RAILTRACK_BUMP_MULT = 0.3f;
+static const float WHEEL_RATIO_RAILTRACK_BUMP_DIST = 1.5f;
+static const float WHEEL_RATIO_RAILTRACK_BUMP_DIST_SPEED = 0.3f;
+static const float KART_WHEEL_SKID_MULT = 1.5f;
 
 // The file's .data (8d3138-8d31b0), in the original's order: the scalars, Android's line order but for the tow truck's
 // rotation and wire length ahead of DEFAULT_COLLISION_EXTENDLIMIT, then the CVectors (PACKER_COL_PIVOT on), which cl
@@ -1155,8 +1234,6 @@ float CAutomobile::GetCarPitch()
     return CMaths::ATan2(GetMatrix().GetForward().z, fPitch);
 }
 
-static const float KART_WHEEL_SKID_MULT = 1.5f;
-
 float CAutomobile::FindWheelWidth(bool bRear)
 {
     float fWidth =
@@ -1737,9 +1814,6 @@ void CAutomobile::DoNitroEffect(float keyframeTime)
     }
 }
 
-static const float NOS_USE_RATE = 0.001f;
-static const float NOS_COOL_RATE = 0.001f;
-
 void CAutomobile::NitrousControl(int8 nGiveBoosts)
 {
     CPad *pPad = NULL;
@@ -1812,11 +1886,6 @@ void CAutomobile::NitrousControl(int8 nGiveBoosts)
     if (killNitroEffect)
         StopNitroEffect();
 }
-
-static const float CAR_TOWBAR_OFFSET_Y = -0.5f;
-static const float TOWTRUCK_OFFSET_Y = -1.05f;
-static const float TRACTOR_OFFSET_Y = -0.6f;
-static const float TRACTOR_OFFSET_Z = 0.5f;
 
 bool CAutomobile::GetTowBarPos(CVector &vecResult, bool bGenericPosOk, CVehicle *pVeh)
 {
@@ -2151,12 +2220,6 @@ void CAutomobile::DoHoverSuspensionRatios()
 CVector PACKER_COL_PIVOT(0.0f, 0.0f, 2.0f);
 // Android's, after PACKER_COL_PIVOT (8d3180): nothing on PC reads it
 CVector DOZER_COL_PIVOT(0.0f, 1.0f, -0.5f);
-static const float PACKER_COL_ANGLEMULT = -0.0001f;
-static const float DOZER_COL_ANGLEMULT = 0.0002f;
-static const float FORKLIFT_MOVE_MULT = 0.0006f;
-static const float DEFAULT_COLLISION_MOVERATE = 10.0f;
-static const float FORKLIFT_COLLISION_MOVERATE = -10.0f;
-static const float FORKLIFT_COLLISION_RETURNRATE = -20.0f;
 
 /* PC's, written from the asm (6a1460): Android caches the pad's up and down in fCarGunUpDown, and PC asks the pad each
    time, and its moves are int16s. The 524 and 544 code comes first and returns, as libGTASA's rows show (1255-1264,
@@ -2464,9 +2527,6 @@ float CAutomobile::GetMovingCollisionOffset()
     return 0.0f;
 }
 
-static const float SAND_WHEEL_MOVERES_MULT = 0.005f;
-static const float SAND_WHEEL_BOGDOWN_LIMIT = 0.3f;
-
 void CAutomobile::DoSoftGroundResistance(uint32 &nProcContFlags)
 {
     if (((m_aWheelRatios[0] < BILLS_EXTENSION_LIMIT &&
@@ -2551,14 +2611,6 @@ bool16 CAutomobile::RcbanditCheckHitWheels() const
 
     return false;
 }
-
-static const float WHEEL_RATIO_BURST_MULT = 0.25f;
-static const float WHEEL_RATIO_SINK_IN_SAND = 0.3f;
-static const float WHEEL_RATIO_SINK_IN_SAND_OA1 = 0.2f;
-static const float WHEEL_RATIO_SINK_IN_SAND_OA2 = 0.15f;
-static const float WHEEL_RATIO_RAILTRACK_BUMP_MULT = 0.3f;
-static const float WHEEL_RATIO_RAILTRACK_BUMP_DIST = 1.5f;
-static const float WHEEL_RATIO_RAILTRACK_BUMP_DIST_SPEED = 0.3f;
 
 void CAutomobile::DoBurstAndSoftGroundRatios()
 {
@@ -3057,11 +3109,6 @@ void CAutomobile::BlowUpCarCutSceneNoExtras(bool bDontShakeCam, bool bDontSpawnS
     }
 }
 
-static const float TOWTRUCK_HOIST_SPEED_DOWN = 6.0f;
-static const float TOWTRUCK_HOIST_SPEED_UP = 2.0f;
-static const float TOWTRUCK_PICKUP_LIMIT_XY = 0.5f;
-static const float TOWTRUCK_PICKUP_LIMIT_Z = 1.0f;
-
 void CAutomobile::TowTruckControl()
 {
     if (GetStatus() != STATUS_PLAYER)
@@ -3240,21 +3287,6 @@ void CAutomobile::SetupSuspensionLines()
         }
     }
 }
-
-static const float MAX_RESTING_SPEED = 0.02f;
-static const float MAX_LOWER_SPEED = 0.01f;
-static const int32 CRAWL_COUNTER = 20;
-static const int32 ACTIVE_COUNTER = 60;
-static const int32 JACKED_COUNTER = 500;
-static const float HYDRAULIC_CRAWL_LENGTH_MULT = 0.7f;
-static const float HYDRAULIC_MIN_OVERLAP = 0.1f;
-static const float HYDRAULIC_MIN_JACKED_OVERLAP = 0.0f;
-static const float HYDRAULIC_STICK_CONTROL_MULT = 1.5f;
-static const float HYDRAULIC_DAMPING = 0.1f;
-static const float HYDRAULIC_FORCE_MULT = 1.0f;
-static const float HYDRAULIC_JACKED_MOVE_DIFF = 0.2f;
-static const float LOWRIDER_HYDRAULIC_FORCE_MULT = 1.5f;
-static const float LOWRIDER_HYDRAULIC_JACKED_MOVE_DIFF = 0.4f;
 
 /* PC's (done): the standard length is multiplied in each arm, (upper - lower) * mult (`*=` in each arm makes cl pick the
    constant and multiply once); the stopped limits are (1.0f - HYDRAULIC_CRAWL_LENGTH_MULT) * fStdLength * 0.5f from the
@@ -3607,7 +3639,6 @@ void CAutomobile::HydraulicControl()
     m_aSpecialHydraulicData[m_nSpecialColModel].aScriptControl[2] = 0.0f;
     m_aSpecialHydraulicData[m_nSpecialColModel].aScriptControl[3] = 0.0f;
 }
-
 
 /* fDamageFwd is DotProduct(*pVecDamageNormal, GetMatrix().GetForward()): the pointer (the same address as
    m_vecDamageNormal on this path) gives the original's operand order in all three products. The police test reads the
@@ -4057,7 +4088,6 @@ void CAutomobile::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDam
             Damage.SetEngineStatus(100);
     }
 }
-
 
 void CAutomobile::dmgDrawCarCollidingParticles(const CVector &DamagePosition, float fImpulse, eWeaponType weaponType)
 {
@@ -4763,9 +4793,6 @@ void CAutomobile::ProcessHarvester()
     }
 }
 
-
-static const float CAR_DEBRIS_TOWARDCAM_MULT = 5.0f;
-
 CPhysical *CAutomobile::SpawnFlyingComponent(int32 index, uint32 type)
 {
     if (CObject::nNoTempObjects >= 150)
@@ -5160,15 +5187,6 @@ int32 CAutomobile::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoint
     }
 }
 
-static const float CAR_STEER_SMOOTH_RATE = 0.2f;
-// PC's mouse steering (Android has none of it, so no names), as Bike.cpp's and QuadBike.cpp's
-// real name unknown: named from its use in the mouse steering of ProcessControlInputs (was fConst_87105c)
-static const float CAR_MOUSE_STEER_MULT = -0.0035f;
-// real name unknown: named from its use in the mouse steering of ProcessControlInputs (was fConst_871060)
-static const float CAR_MOUSE_STEER_RETURN_LIMIT = 0.7f;
-// real name unknown: named from its use in the mouse steering of ProcessControlInputs (was fConst_871064)
-static const float CAR_MOUSE_STEER_RETURN_RATE = 0.975f;
-
 // PC steers with the mouse where Android has GetNewSteeringAmt (written from the asm, below), compares the pedals against
 // 150.0f, squares the steering (keeping its sign) before scaling it by the lock, and clamps the steering with Min first
 void CAutomobile::ProcessControlInputs(uint8 CtrlNum)
@@ -5418,13 +5436,6 @@ static const CVector vecTURRET_CENTRE(0.0f, -1.394f, 2.296f);
 static const CVector vecBARREL_END(0.0f, 2.95f, 2.97f);
 static const CVector vecTURBAR = vecBARREL_END - vecTURRET_CENTRE;
 CVector TIGER_GUN_POS(0.0f, 0.5f, 0.2f);
-static const float TANK_GUN_ELEVATION = 0.2617994f;
-static const float TANK_ROTATE_RATE = 0.015f;
-static const float TANK_ELEVATE_RATE = 0.005f;
-static const float TANK_ELEVATE_MAX = DEGTORAD(35.0f);
-static const float TANK_ELEVATE_MIN = DEGTORAD(-7.0f);
-static const float TANK_ELEVATE_MIN_REVERSE = -0.05235988f;
-static const float TANK_RECOIL_FORCE_MULT = -0.1f;
 
 void CAutomobile::TankControl()
 {
@@ -5577,10 +5588,6 @@ void CAutomobile::TankControl()
         }
     }
 }
-
-static const float PLAYERCAR_WHEELTILT_MULT = -1.0f;
-static const float PLAYERCAR_WHEELSTEER_MULT = 0.6f;
-static const float KART_WHEEL_WIDTH_MULT = 3.0f;
 
 /* PC's (written from the asm): no splash colour, nWheelNumber and fRhsWheel set before the wheel's flag, fAckermanSteer
    tested before the option flag, the solid axles' tilt with a -1.0f of its own (PLAYERCAR_WHEELTILT_MULT is for the
@@ -5814,9 +5821,6 @@ void CAutomobile::UpdateWheelMatrix(int32 nWheelIndex, int32 nOptionFlags)
     matrix.Translate(posn);
     matrix.UpdateRW();
 }
-
-static const float CEMENT_TILT_ANGLE = -0.17453294f;
-static const float CEMENT_ROT_SPEED_MULT = 0.02f;
 
 /* PC's, where Android's text differs (read off this binary's bytes): no MobileSettings test on the taxi light, no dummy
    case (an arm64 workaround), the siren cases in PC's order (599, 596 to 598, 427, 416, 407) with only the non-zero
@@ -6955,11 +6959,6 @@ void CAutomobile::ProcessSuspension()
     }
 }
 
-static const float CAR_INAIR_ROTF = 0.0007f;
-static const float MTRUCK_INAIR_ROTF = 0.0025f;
-static const float CAR_INAIR_ROTLIM = 0.02f;
-static const float CAR_INAIR_MOUSE_MULT = 0.02f;
-
 /* PC's: the wanted level is > WANTED_LEVEL3, the four ram and block missions are tested one by one (2, 4, 3, 5), the
    mouse is used in the air when it's on for the camera (where Android asks CHID for a keyboard), and two tests of the
    driver's state and the models come in another order; the crime scan's status tests start with ABANDONED and
@@ -7350,8 +7349,6 @@ bool CAutomobile::ProcessAI(uint32 &nProcContFlags)
     return false;
 }
 
-static const float BURNOUT_STEER_MULT = -0.002f;
-
 // PC's is compiled without optimisation
 #pragma optimize("", off)
 void CAutomobile::ProcessCarWheelPair(int32 nWheel1, int32 nWheel2, float fSteerAngle, CVector *aWheelSpeeds,
@@ -7600,8 +7597,6 @@ void CAutomobile::ProcessCarWheelPair(int32 nWheel1, int32 nWheel2, float fSteer
 }
 #pragma optimize("", on)
 
-static const float GEARCHANGE_MULT = -0.008f;
-static const uint32 GEARCHANGE_INTERVAL = 1000;
 // in the original's DWARF (Android's handlingMgr.h)
 static const uint8 nNumWheels = 4;
 

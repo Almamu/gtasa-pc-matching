@@ -14,15 +14,6 @@ name,label
 ?SetSubTask@CTaskComplex@@UAEXPAVCTask@@@Z,_ZN12CTaskComplex10SetSubTaskEP5CTask
 ?StopTimer@CTask@@UAEXPBVCEvent@@@Z,_ZN5CTask9StopTimerEPK6CEvent
 ?ms_pTaskPool@CPools@@2PAV?$CPool@VCTask@@$$BY0IA@D@@A,_ZN6CPools12ms_pTaskPoolE
-__local_src_Game_Task_Task__GAME_ACCELERATION_CONST,unk_c170ac
-__local_src_Game_Task_Task__GAME_VELOCITY_CONST,unk_c170b4
-__local_src_Game_Task_Task__G_fGravity,unk_c170b0
-__local_src_Game_Task_Task__HEADER_CONST_100_3_6,unk_c170a8
-__local_src_Game_Task_Task__HEADER_CONST_1_50,unk_c170a4
-__local_src_Game_Task_Task__HEADER_CONST_3_6,unk_86d484
-__local_src_Game_Task_Task__HEADER_CONST_50,unk_86d488
-__local_src_Game_Task_Task__MAX_HORIZ_MOUSE_ACCEL,unk_86d480
-__local_src_Game_Task_Task__MIN_HORIZONTAL_ACCEL,unk_c170a0
 __real@3d800000,unk_858620
 __real@3e8e38eb,unk_858630
 __real@3f800000,fOne

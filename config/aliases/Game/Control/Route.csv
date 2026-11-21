@@ -7,15 +7,6 @@ name,label
 ?ms_pNodeRoutePool@CPools@@2PAV?$CPool@VCNodeRoute@@V1@@@A,_ZN6CPools17ms_pNodeRoutePoolE
 ?ms_pPatrolRoutePool@CPools@@2PAV?$CPool@VCPatrolRoute@@V1@@@A,_ZN6CPools19ms_pPatrolRoutePoolE
 ?ms_pPointRoutePool@CPools@@2PAV?$CPool@VCPointRoute@@V1@@@A,_ZN6CPools18ms_pPointRoutePoolE
-__local_src_Game_Control_Route__GAME_ACCELERATION_CONST,unk_96900c
-__local_src_Game_Control_Route__GAME_VELOCITY_CONST,unk_969014
-__local_src_Game_Control_Route__G_fGravity,unk_969010
-__local_src_Game_Control_Route__HEADER_CONST_100_3_6,unk_969008
-__local_src_Game_Control_Route__HEADER_CONST_1_50,unk_969004
-__local_src_Game_Control_Route__HEADER_CONST_3_6,unk_858c40
-__local_src_Game_Control_Route__HEADER_CONST_50,unk_858c44
-__local_src_Game_Control_Route__MAX_HORIZ_MOUSE_ACCEL,unk_858c3c
-__local_src_Game_Control_Route__MIN_HORIZONTAL_ACCEL,unk_969000
 __real@3c23d70a,unk_858c58
 __real@3d800000,unk_858620
 __real@3e000000,unk_858c48

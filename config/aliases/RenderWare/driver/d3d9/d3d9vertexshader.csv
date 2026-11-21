@@ -178,7 +178,6 @@ _NumShadersInCache,unk_c94bf8
 _RwMatrixInvert,_Z14RwMatrixInvertP11RwMatrixTagPKS_
 _VertexShaderCache,unk_c926f8
 __RwD3D9DeviceCaps,unk_c9bf00
-__local_src_RenderWare_driver_d3d9_d3d9vertexshader_?texMat@?1??_rpD3D9VertexShaderSetEnvMatrix@@9@9,?texMat@?1??_rpD3D9VertexShaderSetEnvMatrix@@9@9
 __real@00000000,fZero
 __real@3b808081,unk_859a3c
 __real@3f7fbe77,unk_863e2c
@@ -186,7 +185,3 @@ __real@3f800000,fOne
 __real@3fb8aa3b,unk_875294
 __real@4479ffff,unk_875290
 __rwD3D9VertexShaderMaxConstants,unk_c94c04
-__local_src_RenderWare_driver_d3d9_d3d9vertexshader_?TextArray@?1??_rpD3D9GenerateVertexShader@@9@9,unk_c93af8
-__local_src_RenderWare_driver_d3d9_d3d9vertexshader_?replicateelements@?1??_rpD3D9GenerateVertexShader@@9@9,unk_875240
-__local_src_RenderWare_driver_d3d9_d3d9vertexshader_?elements@?1??_rpD3D9GenerateVertexShader@@9@9,unk_87522c
-__local_src_RenderWare_driver_d3d9_d3d9vertexshader_?maskelements@?1??_rpD3D9GenerateVertexShader@@9@9,unk_87522c + 4

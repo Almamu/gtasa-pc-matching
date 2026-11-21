@@ -1,6 +1,5 @@
 name,label
 ?CurrentVehicle@CUserDisplay@@2VCCurrentVehicle@@A,_ZN12CUserDisplay14CurrentVehicleE
-?Get@CText@@QAEPAGPBD@Z,_ZN5CText3GetEPKc
 ?GetTranslatedName@CZone@@QAEPAGXZ,_ZN5CZone17GetTranslatedNameEv
 ?Init@COnscreenTimer@@QAEXXZ,_ZN14COnscreenTimer4InitEv
 ?OnscnTimer@CUserDisplay@@2VCOnscreenTimer@@A,_ZN12CUserDisplay10OnscnTimerE
@@ -17,16 +16,6 @@ name,label
 ?m_ZoneState@CHud@@2HA,_ZN4CHud11m_ZoneStateE
 ?m_pLastZoneName@CHud@@2PADA,_ZN4CHud15m_pLastZoneNameE
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
-?ms_modelInfoPtrs@CModelInfo@@2PAPAVCVehicleModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
-__local_src_Game_Core_user__GAME_ACCELERATION_CONST,unk_ba18e8
-__local_src_Game_Core_user__GAME_VELOCITY_CONST,unk_ba18f0
-__local_src_Game_Core_user__G_fGravity,unk_ba18ec
-__local_src_Game_Core_user__HEADER_CONST_100_3_6,unk_ba18e4
-__local_src_Game_Core_user__HEADER_CONST_1_50,unk_ba18e0
-__local_src_Game_Core_user__HEADER_CONST_3_6,unk_865054
-__local_src_Game_Core_user__HEADER_CONST_50,unk_865058
-__local_src_Game_Core_user__MAX_HORIZ_MOUSE_ACCEL,unk_865050
-__local_src_Game_Core_user__MIN_HORIZONTAL_ACCEL,unk_ba18dc
 __real@3d800000,unk_858620
 __real@3e8e38eb,unk_858630
 __real@3f800000,fOne
