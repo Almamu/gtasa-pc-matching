@@ -39,3 +39,30 @@ PedGroup.cpp's 5f8180 keeping, which is what the map said for +1, not for +2.
 `count-windows.py` sweeps all 19 known fragile functions now: StencilShadows.cpp's 710d50 (#3697's list), and carai's
 41da30, carctrl's 42f3c0 and streaming's 4087e0, which break by declaration order rather than by the count but are
 cheap to check with it.
+
+**A removal pays in place too (nmx #3754, lnk2 #3756, pay11).** Dropping one declaration from a header in the
+precompiled header's closure is -1 in every unit's stream, so it moves every fragile unit at once. A try that only
+compiles the edited file shows nothing. nmx made sprite2d.cpp read `TempVertexBuffer.m_2d` and dropped sprite2d.h's
+`extern ... radiosityVertexBuffer`. sprite2d.cpp alone matched, but the full build broke carctrl's 430050
+GenerateOneRandomCar (2396 bytes) and Stats' 55a780 ConstructStatLine (3 bytes), and it was reverted. #3756 landed it
+with a backed +1 for carctrl: Android's `static void GenerateFile();` in roadblocks.h (Android's :40, after Init; no
+libGTASA unit defines it, roadblocks.h:40-43). nmx paid its own header removal in place. Dropping ModelIndices.h's
+`miGrassplant` (the uses now read ModelIndices.cpp's `MI_GRASSPLANT`, the DWARF name) was paid by Android's
+`extern UInt16 MI_RHYMESBOOK;` at the same spot (Android's ModelIndices.h:158, right after `MI_GANG_SMOKE`, our
+`miCjCiggy`; ModelIndices.h:74-75). So:
+
+- pay a removal with an addition from the same header, or from one at the same point in the stream, in the same PR;
+- run `count-windows.py` or cwprobe and the full build. Whole-file try-func of the edited unit isn't enough.
+
+A use moved to a header the unit already reads costs 0. `bHideStatUpdateMessages` became `TheCamera.m_WideScreenOn`
+in #3756 with no payment, as Stats.cpp reads Camera.h through BaseModelInfo.h.
+
+Spare backed payments pay11 found and didn't use. Don't land them alone as filler; each needs its own measurement:
+- just after sprite2d.h in the precompiled header: `CLoadingScreen::IsPaused()` and `Paused()` (DWARF
+  loadingscreen.h:31 and :36, Android's :43 and :46; neither is a PC function), +1 each;
+- in Stats.cpp's own stream: `CCheat::DoDebugCheats()` (DWARF cheat.h:325, Android's :131), `ShowChaseStatCheat()`
+  (:240, Android's :85) and `FixCarCheat()` (:258, Android's :102), none of them in functions.csv, +1 each.
+
+pay11's cwprobe rooms after #3755 and #3756 were: Stats -1..0, carctrl 0..+32, Camera -8..+2, ControllerConfig -1..+1,
+PedGroup -3..+2, AEPoliceScanner 0..+12 and StencilShadows -12..+12. #3756's -1 in the precompiled header moved most
+windows up by one.
