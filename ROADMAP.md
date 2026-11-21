@@ -1,0 +1,73 @@
+# Roadmap
+
+Where the project is, and what's next, so everyone works towards the same goals. Update it when a phase moves.
+
+## Where we are (2026-11-21)
+
+- **Code: done.** Every game function (17,105) and every RenderWare function (1,540) is compiled from `src/` and
+  byte-matches the 1.0 compact executable. `asm/text/` holds only Aladdin's HASP4 API (77 hand-written functions, no
+  source exists).
+- **Libraries: done** (#2745). The C runtime, D3DX, DirectInput, libjpeg, libpng, zlib and QuickTime are linked from the
+  real libraries in `deps/` and `thirdparty/`, not their disassembly. The exceptions are in
+  [docs/third-party.md](docs/third-party.md).
+- **Data: almost done** (#2746). All but about 27 small files of `.data`, `.rdata` and `.bss` are placed from source;
+  [docs/data-left.md](docs/data-left.md) lists each remaining one and why it's left.
+- **Two executables from one tree.** The build makes the compact executable and the patched one. All their code is cl
+  13's: the 204 functions SecuROM re-encoded (`dual`) are linked from `src/` too, through the SecuROM step for the
+  compact exe. The Steam re-release (built with VC10) is only a reference: `try-func.py --dual` compiles those
+  functions with VC10 to check their logic against it ([docs/steam.md](docs/steam.md)); the build never uses VC10.
+- **Real precompiled header** (`src/Game/precompiled.h`), as the original was built.
+
+## Phase 1: finish the cleanup
+
+The code matches; this phase is about the source being the original's, readable and honest.
+
+1. **FAKEMATCH debt** (about 110 issues, label `cleanup`). Forms that give the bytes but that the evidence (Android's
+   text, libGTASA's DWARF and line rows) doesn't back. All have been graded; what's left needs new evidence or a
+   maintainer ruling. Rulings so far are in [CONTRIBUTING.md](CONTRIBUTING.md) and #3296.
+2. **The last data** (#2746): mostly blocked by count-fragile functions (below) or by bytes nothing reads.
+3. **Count-fragile functions.** About 19 functions follow their file's symbol count, so a header change can move them
+   ([docs/decompiling.md](docs/decompiling.md#count-fragile-functions)). Every header move is paid with real Android or
+   DWARF declarations (`tools/header-pool.py`, `tools/count-windows.py`); there are no pads.
+4. **Names and intent**: real names from Android, libGTASA's DWARF or the SDK; otherwise fitting names marked "real name
+   unknown" (#3299). Enums, defines and constants in place of numbers.
+5. **Line layout** is left to an autoformatter, to be added once the cleanup settles.
+
+## Phase 2: clean up the build
+
+Today's build works on Linux (through wine) and Windows, but it needs Python, about 50 tools, binutils' GNU `ld` with a
+generated linker script, and several post-link passes. The goal is a build that needs far less.
+
+- Link with the original's linker, VS.NET 2002's `LINK.EXE` 7.0, in place of GNU `ld` and the generated linker script,
+  reproducing the original's layout (object order, `/ORDER`, section and COMDAT placement). The original was linked this
+  way, so it should be possible; it's the main research item, and the VS.NET 2002 solution (Phase 3) depends on it.
+- Reduce the post-link passes (the SecuROM step, the import table) to what an IDE can run as a post-build step.
+- Keep `tools/build.py` as the reference build and the checker until the new build matches on its own.
+- Separate the tools that are only for decompiling (try-func, data-rows, data-map, …) from the ones the build needs.
+
+## Phase 3: IDE project files
+
+Anyone should be able to build a matching executable from their IDE (decided 2026-11-21):
+
+- **VS.NET 2002: a native solution.** The game, RenderWare (as a static library) and the libraries as projects, compiled
+  by cl 13 and linked by VS.NET 2002's own `LINK.EXE` 7.0, as the original was, with the SecuROM step as a post-build
+  step. It may assume VS.NET 2002 is installed on the machine. This depends on Phase 2's linker work.
+- **VS2005, VS2010 and VS2025: NMake (Makefile) projects.** Build, rebuild and clean call the matching build, and its
+  errors show in the IDE. They need no installed old compilers or complex setup: they use the portable copies of cl 13,
+  VC6 and ML 7 in `deps/`, as the build does today.
+- **A non-matching build in every IDE from the start**, so modders can use the code right away. Every project has a
+  `Matching` and a `NonMatching` configuration. `NonMatching` builds the same source without requiring the bytes to
+  match: the game is relocatable (`tools/check-relocation.py` proves it), so code can grow, shrink or change and the
+  rest still links and runs. Later, newer IDEs can also offer a non-matching build with their own modern compiler, for
+  native debugging.
+
+The matching build will always need the original compilers: cl 13.00.9466 (game), VC6 SP5 with the Processor Pack
+(RenderWare) and ML 7 (the SecuROM slots). VC10 is only for checking `dual` functions against the Steam exe, not for
+building. They're in `deps/`
+(`tools/package-deps.py`), never in the repository, and neither are the game's files.
+
+## Ground rules that don't change
+
+- Code and data come only from the Android decompilation and its IDA database, or from reversing this binary.
+- Every change keeps the build matching: `tools/build.py` ends in `matches` for both executables.
+- See [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/workflow.md](docs/workflow.md).
