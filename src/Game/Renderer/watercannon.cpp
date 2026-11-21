@@ -551,4 +551,3 @@ void CAutomobile::FireTruckControl(CFire *pFire)
         CWaterCannons::UpdateOne((UInt32)this, &XFormed, &Speed);
     }
 }
-

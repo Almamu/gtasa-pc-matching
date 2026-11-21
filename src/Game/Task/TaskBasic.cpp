@@ -2867,11 +2867,12 @@ CTask *CTaskComplexSequence::CreateNextSubTask(CPed *pPed)
 
 CTask *CTaskComplexSequence::CreateNextSubTask(CPed *pPed, int &iProgress, int &iRepeatProgress)
 {
-    // libGTASA has one return (its epilogue on 3704's return row) and the local pNextSubTask (3652). Where its NULL
-    // is set, the evidence can't show: an r15c splice gives libGTASA's code and location lists with Android's
-    // `= NULL` initialiser and with these else arms alike (neither has a row). cl needs the arms, and the repeat
-    // count's test with its NULL arm first (class U, as #3418's default arms)
-    CTask *pNextSubTask;
+    // libGTASA has one return (its epilogue on 3704's return row) and the local pNextSubTask (3652), with Android's
+    // `= NULL` initialiser. The two `else pNextSubTask = NULL;` arms have no row: an r15c splice gives libGTASA's code
+    // and location lists with them and without them, so libGTASA can't tell; cl needs them (class U, as the #3296
+    // ruling on #3418's arms). The repeat count's test with its NULL arm first is what cl needs too, where Android
+    // has `!=` with the Clone first (the splice is the same either way, so the evidence can't choose)
+    CTask *pNextSubTask = NULL;
     iProgress++;
     if (m_iRepeatMode == REPEAT_NOT)
     {

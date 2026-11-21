@@ -50,3 +50,23 @@ picks `jp` or `je`
 ([11-20-1052](2026-11-20-1052-cl-picks-between-row-fitting-forms-by-a-float-tests-sense-jp-or-je-after-test-ah-41h.md),
 `CHeli::SearchLightCone` 6c58e0 here too). A bare block after the early return is the same `else`
 ([11-20-1048](2026-11-20-1048-a-bare-block-after-an-early-returning-if-was-the-ifs-else.md)).
+
+**A DWARF block local (cnr, #3660):** the block can show in the DWARF instead of the rows. `CWanted::CanCopJoinPursuit`
+(562f60, static) has `pCopToBeDisplaced` in a lexical block (1011), so its statements were in braces after the early
+return. The `else` form landed, same bytes:
+
+```cpp
+    if (nCopsInPursuit < nMaxCopsInPursuit)
+        return true;
+    else
+    {
+        CCopPed *pCopToBeDisplaced = ComputePursuitCopToDisplace(pCopPed, ppCopsInPursuit);
+        ...
+        return CanCopJoinPursuit(pCopPed, nMaxCopsInPursuit, ppCopsInPursuit, nCopsInPursuit);
+    }
+```
+
+Android's `if (nCopsInPursuit >= nMaxCopsInPursuit) {...} return true;` fits the rows as well, and loses cl's block
+order. Without a block, no `else` is backed: `CPedGroupIntelligence::AddEvent` (5f7470) and
+`CConversationForPed::IsPlayerInPositionForConversation` (43ac40) are flat in libGTASA, and cl keeps the original's
+first return copy only with an `else`, which their rows don't show; cnr found no other form, and they're unchanged.

@@ -27,3 +27,25 @@ BladeColSectorList, ProcessBoatControl, ApplyBoatWaterResistance, DoBoatSplashes
 UpdateTractorLink, GetPlaneGunsAutoAimAngle, DoVehicleLights), with the PC-only `VEHICLE_BILLS_EXTENSION_LIMIT`
 (871d94) first, so where Android's functions are known the order can be read off them and checked against the
 addresses.
+
+**No `extern` needed (wcf, in #3645):** watercannon.cpp declared its 14 constants `extern "C" const float` with the
+asm holding the values, and Stats.cpp declares its TweakFloats `extern const float` at the top and defines them as
+external `const float`s, so that cl reads them from the file's data instead of folding them. Neither is needed for that.
+Defined as libGTASA's DWARF has them, file-level statics (parent the compile unit, no `DW_AT_external`) right before
+the functions that read them, cl 13 still writes them as the file's own named `.rdata` in definition order, not as
+`__real@` constants, and the reads stay loads. watercannon.cpp's 872a28-872a5c came out the same, with its 14 alias
+rows gone and no tag:
+
+```cpp
+// libGTASA's DWARF: two TweakFloats of this file (no DW_AT_external), declared at 326-327, right before PushPeds (330)
+static TweakFloat WATER_CANNON_SPEED_FRACTION = 0.1f;
+static TweakFloat WATER_CANNON_PUSH_FRACTION = 0.1f;
+...
+// libGTASA's DWARF: twelve TweakFloats of this file, declared at 530-545 in groups of 3, 3, 2, 2, 2, right before
+// FireTruckControl (551), ...
+static TweakFloat PLAYER_FIRETRUCK_ELEVATION_MAX = DEGTORAD(20.0f);
+```
+
+(`TweakFloat` is Entity.h's `typedef const float`.) Two blocks defined apart still form one run, as their readers come
+in that order. Stats.cpp's four blocks are a lead for the same change, but 55a780 is count-fragile, so it needs
+`try-func.py --all`.

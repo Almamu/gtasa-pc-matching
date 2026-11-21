@@ -16,7 +16,9 @@
   right after `_RwD3D9QuadVerts`. A C tentative definition is a common in cl 13 too, so they need a value. And
   zero-initialised globals come after the plain ones, in definition order, so every global after them needs `= 0` as
   well. Only `_RwD3D9QuadVerts` stays plain. These are class K notes (#3296, 2026-11-20 14:41Z). The order is the SDK
-  object's, with the two former commons after the quad's vertices.
+  object's, with the two former commons after the quad's vertices, except that the game's copy has
+  `MaxPaletteIndexFree` (b4e9e8) ahead of `NumPaletteIndexFree` (b4e9ec), where the SDK object has them the other way
+  round (+0x78/+0x74); the matched readers fix both addresses (aud13).
   `_RwD3D9CurrentRasterTarget` is a static in the SDK object. In the game's copy it isn't one: as a static, the code
   of D3D9RasterClearGeneric (4caea0) comes out with `ecx` where the original has `ebp` (4 bytes). So a static changes
   cl 13's register choice in a function that reads it.

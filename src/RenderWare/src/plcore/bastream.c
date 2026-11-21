@@ -439,10 +439,12 @@ RwStream *RwStreamOpen(RwStreamType type, RwStreamAccessType accessType, const v
     RwStream *stream = (RwStream *)RwFreeListAlloc(RWSTREAMGLOBAL(streamFreeList),
                                                    rwID_STREAMMODULE | rwMEMHINTDUR_EVENT);
 
+    /* one return, as libGTASA's has it (its epilogue on bastream.cpp 884's return row, and r4, the stream, set to NULL
+     * in the failure arm) */
     if (!_rwStreamInitialize(stream, TRUE, type, accessType, pData))
     {
         RwFreeListFree(RWSTREAMGLOBAL(streamFreeList), stream);
-        return NULL;
+        stream = NULL;
     }
 
     return stream;

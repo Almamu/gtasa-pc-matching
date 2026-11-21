@@ -21,7 +21,11 @@
    _RwD3D9QuadVerts, so they have a value here, and so does every global after them (cl 13 puts zero-initialised ones
    after the plain ones, in definition order). The zero initialisers are notes, not tags: class K, maintainer
    2026-11-20 on #3296, a zero initialiser the original's .bss layout requires. _RwD3D9CurrentRasterTarget, a static in
-   the SDK object, isn't one in the game's copy: as a static, D3D9RasterClearGeneric's registers come out another way */
+   the SDK object (right after _RwD3D9QuadVerts there), isn't one in the game's copy: as `static ... = NULL;`
+   D3D9RasterClearGeneric's list walk comes out with ecx where the original has ebp (4 bytes at 4cb129), and as the
+   SDK's plain static it also moves next to _RwD3D9QuadVerts, where the original has the former commons. The palette
+   counters are the SDK object's too, but in the game's copy MaxPaletteIndexFree comes first (b4e9e8; the SDK object
+   has NumPaletteIndexFree first) */
 _rwD3D9FormatInfo _rwD3D9PixelFormatInfo[MAX_PIXEL_FORMATS] = {0};
 RwInt32 _RwD3D9RasterExtOffset = 0;
 
