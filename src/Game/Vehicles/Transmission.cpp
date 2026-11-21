@@ -13,9 +13,10 @@ float TRANSMISSION_NITROS_MULT = 2.0f;
 float TRANSMISSION_AI_CHEAT_INERTIA_MULT = 0.75f;
 float TRANSMISSION_NITROS_INERTIA_MULT = 0.5f;
 
-// In the file's read-only data, so they aren't folded into the expressions that use them
-extern "C" const float CHANGE_DOWN_RATIO;
-extern "C" const float CHANGE_UP_RATIO;
+// where between two gears' top speeds the box changes down and up: the DWARF's file-scope constants (Android's
+// Transmission.cpp:21-22). The file's own .rdata, after the header constants (871d4c)
+const float CHANGE_DOWN_RATIO = 0.42f;
+const float CHANGE_UP_RATIO = 0.6667f;
 
 cTransmission::cTransmission()
 {

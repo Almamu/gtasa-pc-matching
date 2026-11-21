@@ -2612,6 +2612,9 @@ bool CTaskSimpleWaitUntilLeaderAreaCodesMatch::ProcessPed(CPed *pPed)
     return b;
 }
 
+// Android's, right before ms_taskSequence (its TaskBasic.cpp:2237): the file's one plain zero global, so it opens the
+// file's .bss (c17898), ahead of the header constants
+bool CTaskSequences::ms_bIsOpened[MAX_NUM_SEQUENCE_TASKS];
 // ahead of ms_entries, as the original has it first (c178f0); its constructor makes it a dynamically initialised
 // one, which come in the order they were first met
 CTaskComplexSequence CTaskSequences::ms_taskSequence[MAX_NUM_SEQUENCE_TASKS];

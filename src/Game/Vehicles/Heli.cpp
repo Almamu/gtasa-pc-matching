@@ -56,6 +56,9 @@ UInt32 CHeli::NumberOfSearchLights;
 CHeli *CHeli::pHelis[2];
 UInt32 CHeli::TestForNewRandomHelisTimer;
 HeliSearchLight CHeli::HeliSearchLights[4];
+// Android's, here (its Heli.cpp:59). cl folds its constructor into a value, and a file's folded objects come after
+// its plain .data: bPoliceHelisAllowed, fRotRamp, then this (8d3394)
+CVector CAutomobile::vecHunterGunPos(0.0f, 4.8f, -1.3f);
 bool CHeli::bPoliceHelisAllowed = true;
 
 CHeli::CHeli(int nModelIndex, UInt8 CreatedBy)
@@ -815,6 +818,9 @@ void CHeli::InitHelis()
     NumberOfSearchLights = 0;
     bPoliceHelisAllowed = true;
 }
+
+// Android's (its Heli.cpp:815); nothing reads it, but a global's definition is kept (8d3390)
+float fRotRamp = 1.03f;
 
 void CHeli::UpdateHelis()
 {

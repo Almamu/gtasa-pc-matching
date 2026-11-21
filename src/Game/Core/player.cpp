@@ -759,10 +759,11 @@ void CPlayerCrossHair::Update(Int32 PlayerIndex, CPad *pPad)
     }
 }
 
-// Android's statics: declared, not defined, as Render writes them at several offsets, which the data check can't place
-extern float OldTargetX[2][5];
-extern float OldTargetY[2][5];
-extern UInt32 OldTime[2][5];
+// Android's statics (its player.cpp:1502-1504); the precompiled header lays the file's zero statics out last defined
+// first, so OldTime (b9b8f8), OldTargetY (b9b920), OldTargetX (b9b948), then NullVec
+static float OldTargetX[2][5];
+static float OldTargetY[2][5];
+static UInt32 OldTime[2][5];
 
 // which corona texture the crosshair is drawn with: Android draws gpCoronaTexture[8] (name unknown)
 Int32 CrossHairCoronaIndex = 8; // real name unknown: named from its use in CPlayerCrossHair::Render (was unk_8cdf1c)

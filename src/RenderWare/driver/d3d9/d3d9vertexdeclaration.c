@@ -176,7 +176,14 @@ _rpD3D9VertexDeclarationInstWeights(RwUInt32 type, RwUInt8 *mem, const RwV4d *sr
                 dst[1] = (RwUInt8)RwFastRealToUInt32(src->y * 255.0f);
                 dst[0] = (RwUInt8)RwFastRealToUInt32(src->z * 255.0f);
                 dst[3] = (RwUInt8)RwFastRealToUInt32(src->w * 255.0f);
-                /* FAKEMATCH (#2668): volatile reads keep the SDK object's subtraction order */
+                /* FAKEMATCH (#2668): volatile reads keep the SDK object's subtraction order. VC6 sorts the remainder
+                   as one sum (255 + -dst[3] + -dst[1] + -dst[0]) by rank (its commute log): a volatile read is an
+                   op605 node ranked 1.001b, under the forwarded dst[3] (_res, 2.451b), so the order is dst[3], dst[1],
+                   dst[0]; plain reads rank 2.x022 by their temporaries' numbers mod 4 and go ahead of _res. The
+                   object's `mov al, [ecx]; sub bl, al` loads come from that order, not from the volatile: with
+                   plain reads put after dst[3] (rwsdk3's probe bracket) VC6 loads them into al too once dst[3]'s al
+                   is free (crQ, 2026-11-21: 4 lines off, dst[0] then dst[1]). A const or signed char pointer, a
+                   pointer copy, a u8 or u32 accumulator, a 16-bit read, ~(sum) and 255 - (sum) are 9 to 14 off */
                 dst[2] = 0xff - dst[3] - *(volatile RwUInt8 *)&dst[1] - *(volatile RwUInt8 *)&dst[0];
             }
 
@@ -1570,7 +1577,11 @@ _rpD3D9VertexDeclarationInstTangent(RwUInt32 type, RwUInt8 *mem, const RwV3d *po
             RwV3dCrossProduct(&cp, &edge1, &edge2);
             if ((RwReal)fabs(cp.x) > 1e-12f)
             {
-                /* FAKEMATCH (#3024): the SDK stores this block's cp.y and reads it back */
+                /* FAKEMATCH (#3024): the SDK stores this block's cp.y and reads it back: the object gives cp.y a
+                   frame slot ([esp+40h], stored after the cross product, then fmul's memory operand) and keeps cp.x
+                   on the x87 stack, where plain reads keep both on the stack. Reading it as
+                   ((const RwReal *)&cp)[1], *(RwReal *)&cp.y, through a pointer to cp or a union, a reciprocal local,
+                   and cp declared first, last or at the do loop's level all give the plain code (crQ, 2026-11-21) */
                 const RwReal tangent = *(volatile RwReal *)&cp.y * (1.0f / cp.x);
 
                 ta->x -= tangent;

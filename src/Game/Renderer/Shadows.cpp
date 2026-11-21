@@ -56,8 +56,9 @@ CPolyBunch CShadows::aPolyBunches[360];
 CStaticShadow CShadows::aStaticShadows[48];
 CPermanentShadow CShadows::aPermanentShadows[48];
 
-// static in Android; Init writes it at every offset, which a static can't be checked at
-extern RwImVertexIndex ShadowIndexList[24];
+// Android's static (its Shadows.cpp:53), defined last, so the precompiled header puts it first: c403a8, ahead of
+// pEmptyBunchList
+static RwImVertexIndex ShadowIndexList[24];
 
 void CShadows::Init()
 {

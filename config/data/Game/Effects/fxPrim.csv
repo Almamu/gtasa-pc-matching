@@ -4,3 +4,4 @@ address,source,symbol,size,fill
 86b2c0,src/Game/Effects/fxPrim.cpp,__real@46fffe00,4,00
 86b2c4,src/Game/Effects/fxPrim.cpp,??_C@_0CH@HPDFEJGO@?$CFs?5?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFf@,40,00
 890c00,src/Game/Effects/fxPrim.cpp,??1FxPrimBP_c@@MAE@XZ,36,00
+8a6230,src/Game/Effects/fxPrim.cpp,?g_blendFunctions@@3PAW4RwBlendFunction@@A,44,00

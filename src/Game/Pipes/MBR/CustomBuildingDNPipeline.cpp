@@ -51,10 +51,6 @@ RxPipeline *CCustomBuildingDNPipeline::ObjPipeline;
 uint32 CCustomBuildingDNPipeline::m_AtmDNWorkingIndex;
 RwBool CCustomBuildingDNPipeline::m_bCameraChange;
 
-// 0xC02C28: a texture transform for the environment map's stage, which CustomPipeRenderCB fills in and nothing reads
-// real name unknown: named from its use in CCustomBuildingDNPipeline::CustomPipeRenderCB, after the car pipeline's matrix (was unk_c02c28)
-extern RwReal envMatrixDN[4][4];
-
 CCustomBuildingDNPipeline::CCustomBuildingDNPipeline()
 {
 }
@@ -438,6 +434,12 @@ void CCustomBuildingDNPipeline::CustomPipeRenderCB(RwResEntry *repEntry, void *o
 
         if (envMap)
         {
+            // 0xC02C28: a texture transform for the environment map's stage, which nothing else reads. A function
+            // static, as the car pipeline's matrix is in its CustomPipeRenderCB: the original has it after the file's
+            // .bss, past the header constant at c02c24, where a file-scope zero global can't go
+            // real name unknown: named from its use in CCustomBuildingDNPipeline::CustomPipeRenderCB, after the car pipeline's matrix (was unk_c02c28)
+            static RwReal envMatrixDN[4][4];
+
             RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void *)rwTEXTUREADDRESSWRAP);
 
             envMatrixDN[0][0] = pData->GetfEnvScaleX();
