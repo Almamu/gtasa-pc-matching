@@ -15,3 +15,18 @@ ours anyway, so the labels couldn't tell the two apart. The tag went and #3002 c
 re-measured the same way (#3039, #2975, #2670) were still needed. Payments are the same
 ([11-20-1052](2026-11-20-1052-re-measure-a-blocked-payments-cost-on-current-main-before-paying-it.md)): a measurement
 holds only for the tree it was taken on.
+
+**The other way round (cnr, #3660):** an untagged omission can stop being needed too. World.cpp's
+`CWorld::FindMissionEntitiesIntersectingCubeSectorList` (565300) left out Android's unused `CVector Diff`, as with it
+the first test loaded the position's x before the bound radius. libGTASA's DWARF has it (3183, no location), and on
+081eff437 it gives the same bytes, so it's declared now:
+
+```cpp
+// Diff is libGTASA's DWARF local (3183, no location), unused here as in Android's text
+...
+{
+    CVector Diff;
+    CEntity *pEntity;
+```
+
+So a comment saying a DWARF local or form "differs" is a measurement of its tree: re-try it, as the tags are.
