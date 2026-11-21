@@ -23739,6 +23739,7 @@ rdata/00860a88_aSaUtrax_dat.asm
 rdata/00862e08_unk_862e08.asm
 rdata/00862e14_unk_862e14.asm
 rdata/00862f04_unk_862f04.asm
+rdata/00862f98_aSelected.asm
 rdata/008630dc_unk_8630dc.asm
 rdata/00863b4c_unk_863b4c.asm
 rdata/00863ba0_ZTV9CPhysical.asm
