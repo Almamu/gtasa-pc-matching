@@ -23924,11 +23924,9 @@ rdata/00884418_a__IdRenderwareRw36_1.asm
 rdata/008845f0_a__IdRenderwareRw36_8.asm
 rdata/00884634_unk_884634.asm
 rdata/00884638_a__IdRenderwareRw36_9.asm
-rdata/00884674_aCoreBuiltAtSep420030.asm
 rdata/0088469c_a__IdRenderwareRw3_10.asm
 rdata/008846f0_a____IdRenderwareDe_5.asm
 rdata/00884840_a____IdRenderwareRw36activeRwsdkDriverD3d9D3d92drend.asm
-rdata/008848a4.asm
 rdata/008848a8.asm
 rdata/008849e8_a____IdRenderwareRw36activeRwsdkDriverD3d9D3d9convrt.asm
 rdata/00884a30_a__IdRenderwareRw36activeRwsdkSrcPlcoreBamemory_c2.asm
@@ -24177,7 +24175,6 @@ data/008d31b0_unk_8d31b0.asm
 data/008d31cc_unk_8d31cc.asm
 data/008d31d0_unk_8d31d0.asm
 data/008d3218.asm
-data/008d322c_max.asm
 data/008d338d.asm
 data/008d33a0_unk_8d33a0.asm
 data/008d33f0.asm
@@ -24210,11 +24207,10 @@ data/008d5e44_unk_8d5e44.asm
 data/008d5ff8_unk_8d5ff8.asm
 data/008d6085.asm
 data/008d6088_unk_8d6088.asm
-data/008d60e7.asm
+data/008d60e8.asm
 data/008d6104_unk_8d6104.asm
 data/008d610c_unk_8d610c.asm
 data/008d6110_unk_8d6110.asm
-data/008d612c.asm
 data/008d6140_unk_8d6140.asm
 data/008d6214_unk_8d6214.asm
 data/008d624c_atomicTKList.asm
@@ -24591,7 +24587,6 @@ bss/00c94c80_unk_c94c80.asm
 bss/00c97054_unk_c97054.asm
 bss/00c970a0_unk_c970a0.asm
 bss/00c978f4_unk_c978f4.asm
-bss/00c978f8_unk_c978f8.asm
 bss/00c97900_unk_c97900.asm
 bss/00c97904_unk_c97904.asm
 bss/00c97908_unk_c97908.asm

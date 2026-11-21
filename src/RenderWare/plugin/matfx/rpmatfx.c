@@ -270,7 +270,9 @@ struct MatFXAtomicData
 static RwFreeList _rpMatFXMaterialDataFreeList;
 
 RwInt32 MatFXMaterialDataOffset = 0;
-RwMatFXInfo MatFXInfo;
+/* set to 0: the original has it in the file's .bss between the two offsets (c9ab78), not with the commons, which
+   VC6 gives only to a definition with an initialiser */
+RwMatFXInfo MatFXInfo = {{0, 0}, NULL};
 
 static RwInt32 MatFXAtomicDataOffset = 0;
 static RwInt32 MatFXWorldSectorDataOffset = 0;
