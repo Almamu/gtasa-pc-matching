@@ -1081,7 +1081,12 @@ bool CStreaming::ConvertBufferToObject(char *pBuffer, int32 index, int32 ch)
         {
             CAtomicModelInfo *pAtomicModelInfo = pModelInfo->AsAtomicModelInfoPtr();
             if (pAtomicModelInfo)
-                pAtomicModelInfo->SetAlpha(pHasLoaded->GetFlags() & (STRFLAG_LOADSCENE | STRFLAG_MISSION_REQUIRED) ? 255 : 0);
+            {
+                if (pHasLoaded->GetFlags() & (STRFLAG_LOADSCENE | STRFLAG_MISSION_REQUIRED))
+                    pAtomicModelInfo->SetAlpha(255);
+                else
+                    pAtomicModelInfo->SetAlpha(0);
+            }
             if (!pHasLoaded->IsFlagSet(STRFLAG_DONTDELETE | STRFLAG_MISSION_REQUIRED))
                 pHasLoaded->AddToList(ms_pStartLoadedList);
         }
@@ -2124,7 +2129,11 @@ bool CStreaming::DeleteLeastUsedEntityRwObject(bool bVisibleOnly, uint32 ignoreF
                 lodDist *= CRenderer::GetLowLodDistanceScale();
 
             CEntity *pLod = pEntity->GetLod();
-            CVector distV = pLod ? pLod->GetPosition() : pEntity->GetPosition();
+            CVector distV;
+            if (pLod)
+                distV = pLod->GetPosition();
+            else
+                distV = pEntity->GetPosition();
             distV -= TheCamera.GetPosition();
 
             float dist = distV.Magnitude();

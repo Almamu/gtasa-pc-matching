@@ -1193,8 +1193,15 @@ void CTaskSimplePlayerOnFoot::PlayerControlFighter(CPlayerPed *pPlayerPed)
         if (pPad->GetSprint() || pPad->GetDuck() || bForceEndFight || vec2dStickVector.y > 0.0f ||
             m_nFightIdleMoveCount >= FIGHTER_NOLOCK_BREAKFIGHT_COUNTER)
         {
-            pPad->GetSprint();  // result unused: the original calls it here too
-            nBreakOutCommand = moveBlendRatio > 0.5f ? MCOMMAND_END_RUNAWAY : MCOMMAND_END_QUICK;
+            // libGTASA's rows: an `if(` calls GetSprint (1210:13) and the select sits on the next if's condition (1212:7).
+            // A splice gives that only with a store in the first if (an empty one moves the select to the arm), which the
+            // second overwrites. The stored value is in neither binary: SPRINTAWAY, as in the lock-on block's sprint test
+            if (pPad->GetSprint())
+                nBreakOutCommand = MCOMMAND_END_SPRINTAWAY;
+            if (moveBlendRatio > 0.5f)
+                nBreakOutCommand = MCOMMAND_END_RUNAWAY;
+            else
+                nBreakOutCommand = MCOMMAND_END_QUICK;
             if (pPad->DuckJustDown() && CTaskSimpleDuck::CanPedDuck(pPlayerPed))
             {
                 pPlayerPed->m_pPedIntelligence->SetTaskDuckSecondary(0);

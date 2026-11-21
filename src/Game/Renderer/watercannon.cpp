@@ -422,7 +422,7 @@ void CAutomobile::FireTruckControl(CFire *pFire)
             float fDesGunOrientation = CMaths::ATan2(-vecForward.x, vecForward.y);
             float fDesGunElevation = CMaths::ATan2(vecForward.z, vecForward.Magnitude2D());
 
-            fDesGunElevation += (GetModelIndex() == MODEL_SWATVAN) ? PLAYER_SWATVAN_GUN_ELEVATION : PLAYER_FIRETRUCK_GUN_ELEVATION;
+            fDesGunElevation += (GetModelIndex() == MODEL_SWATVAN ? PLAYER_SWATVAN_GUN_ELEVATION : PLAYER_FIRETRUCK_GUN_ELEVATION);
 
             if (fDesGunOrientation > GunOrientation + PI)
                 fDesGunOrientation -= TWOPI;
@@ -543,7 +543,7 @@ void CAutomobile::FireTruckControl(CFire *pFire)
         }
 
         Speed.z += (CGeneral::GetRandomNumber() & 15) * 0.001f;
-        Speed *= (GetModelIndex() == MODEL_SWATVAN) ? SWATVAN_JET_SPEED : FIRETRUCK_JET_SPEED;
+        Speed *= (GetModelIndex() == MODEL_SWATVAN ? SWATVAN_JET_SPEED : FIRETRUCK_JET_SPEED);
 
         CVector vehSpeed = m_vecMoveSpeed;
         vehSpeed.z *= 0.3f;

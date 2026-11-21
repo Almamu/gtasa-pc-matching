@@ -1362,8 +1362,11 @@ void CRadar::Draw3dMarkers()
                     float fVehicleTop = pVehicle->GetColModel().GetBoundBoxMax().z;
                     CVector vecPos = pVehicle->GetPosition();
                     // the original multiplies in each arm and adds the result straight in, where Android scales
-                    // fVehicleTop first
-                    vecPos.z += (pVehicle->GetModelIndex() == MODEL_NEVADA ? fVehicleTop * 0.6f : fVehicleTop * 1.2f) + fArrowSize;
+                    // fVehicleTop first (libGTASA's select row 1646:12 is an if's condition; its braces are undetermined)
+                    if (pVehicle->GetModelIndex() == MODEL_NEVADA)
+                        vecPos.z += fVehicleTop * 0.6f + fArrowSize;
+                    else
+                        vecPos.z += fVehicleTop * 1.2f + fArrowSize;
                     C3dMarkers::PlaceMarkerCone(nTrace | (ms_RadarTrace[nTrace].ReferenceIndex << 16), vecPos,
                                                 fArrowSize, BlipColour >> 24, BlipColour >> 16, BlipColour >> 8, 255,
                                                 1024, 0.2f, 5, true);
