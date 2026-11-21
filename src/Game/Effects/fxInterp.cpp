@@ -67,10 +67,10 @@ void FxInterpInfoFloat_c::GetVal(float *values, float t)
 // with fxch st(1); fstp st(0) as the original does, where without them it stores val1 over it with fstp st(1)
 float FxInterpInfoFloat_c::GetVal(int32 attribId, float t, float dt)
 {
-    float count = 0.0f;
     float time1;
     float val1;
     int32 i;
+    float count = 0.0f;
 
     if (m_numKeys == 1)
         return m_keys[attribId][0] * dt;

@@ -1436,10 +1436,10 @@ void CTaskComplexBeInCouple::AbortArmIK(CPed *pPed)
 
 int32 CTaskComplexBeInCouple::GetPartnerSide(CPed *pPed)
 {
-    const float fEps = 0.0f;
     CVector vRight = m_pPed->GetMatrix().GetRight();
     float fPlaneDist = -DotProduct(m_pPed->GetPosition(), vRight);
     float fDist = DotProduct(pPed->GetPosition(), vRight) + fPlaneDist;
+    const float fEps = 0.0f;
 
     if (fDist >= fEps)
         return SIDE_RIGHT;

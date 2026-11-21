@@ -69,13 +69,14 @@ bool8 FxManager_c::LoadFxProject(char *filename)
 
 FxSystemBP_c *FxManager_c::LoadFxSystemBP(char *filename, int32 fileId)
 {
-    char lineBuff[256];
+    FxSystemBP_c *fxSysBPPtr;
     int32 version;
+    char lineBuff[256];
 
     ReadLine(fileId, lineBuff, 256);
     sscanf(lineBuff, "%d", &version);
 
-    FxSystemBP_c *fxSysBPPtr = new FxSystemBP_c;
+    fxSysBPPtr = new FxSystemBP_c;
     fxSysBPPtr->Load(filename, fileId, version);
 
     m_fxSystemBPList.AddItem(fxSysBPPtr);

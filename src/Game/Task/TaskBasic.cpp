@@ -387,6 +387,7 @@ void CTaskComplexDieInCar::PreparePedVehicleForPedDeath(CVehicle *pVehicle) cons
 CTask *CTaskComplexDieInCar::CreateFirstSubTask(CPed *pPed)
 {
     pPed->SetPedState(PED_DIE);
+    CTask *pFirstSubTask;
     CEvent *pCurrentEvent = pPed->GetPedIntelligence()->GetCurrentEvent();
     if (pCurrentEvent && pCurrentEvent->GetEventType() == CEventTypes::EVENT_DAMAGE)
     {
@@ -412,7 +413,6 @@ CTask *CTaskComplexDieInCar::CreateFirstSubTask(CPed *pPed)
         }
     }
 
-    CTask *pFirstSubTask;
     if (!pPed->m_nPedFlags.bForceDieInCar && m_eMeansOfDeath != WEAPONTYPE_EXPLOSION &&
         pPed->m_pMyVehicle->GetVehicleType() != VEHICLE_TYPE_PLANE &&
         pPed->m_pMyVehicle->GetVehicleType() != VEHICLE_TYPE_HELI)

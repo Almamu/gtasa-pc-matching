@@ -71,10 +71,12 @@ void CPlaceName::Display()
 
 void CPlaceName::Process()
 {
-    CPed *pPlayerPed = CWorld::Players[CWorld::PlayerInFocus].pPed;
+    CPed *pPlayerPed;
     CVector PlayerPos;
+    CZone *CurrNavZone;
     Bool8 bNewZone;  // only ever stored: libGTASA's DWARF declares it, its location list 0 then 1 (the stores below)
 
+    pPlayerPed = CWorld::Players[CWorld::PlayerInFocus].pPed;
     if (pPlayerPed->m_nPedFlags.bInVehicle)
         PlayerPos = pPlayerPed->m_pMyVehicle->GetPosition();
     else
@@ -83,7 +85,7 @@ void CPlaceName::Process()
         CEntryExitManager::GetPositionRelativeToOutsideWorld(PlayerPos);
     }
 
-    CZone *CurrNavZone = CTheZones::FindSmallestZoneForPosition(&PlayerPos, false);
+    CurrNavZone = CTheZones::FindSmallestZoneForPosition(&PlayerPos, false);
 
     if (!CurrNavZone)
         Init();

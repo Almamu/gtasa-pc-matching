@@ -262,11 +262,14 @@ int32 CPickups::GetUniquePickupIndex(int32 ArrayIndex)
 
 int32 CPickups::GetActualPickupIndex(int32 Index)
 {
+    UInt32 ReferenceIndexOfThisPickup;
+    int32 ArrayIndex;
+
     if (Index == -1)
         return -1;
 
-    int32 ArrayIndex = Index & 0xffff;
-    UInt32 ReferenceIndexOfThisPickup = (UInt32)Index >> 16;
+    ArrayIndex = Index & 0xffff;
+    ReferenceIndexOfThisPickup = (UInt32)Index >> 16;
 
     if (ReferenceIndexOfThisPickup != aPickUps[ArrayIndex].ReferenceIndex)
         return -1;
@@ -418,6 +421,8 @@ char *CPickup::FindStringForTextIndex(Int32 TextIndex)
 
 eWeaponType CPickups::WeaponForModel(Int32 MI)
 {
+    CBaseModelInfo *pModelInfo;
+
     if (MI == MI_PICKUP_BODYARMOUR)
         return WEAPONTYPE_ARMOUR;
     if (MI == MI_PICKUP_HEALTH)
@@ -429,7 +434,7 @@ eWeaponType CPickups::WeaponForModel(Int32 MI)
         return WEAPONTYPE_LAST_WEAPONTYPE;
     if (MI != -1)
     {
-        CBaseModelInfo *pModelInfo = CModelInfo::GetModelInfo(MI);
+        pModelInfo = CModelInfo::GetModelInfo(MI);
         if (pModelInfo->GetModelType() == MI_TYPE_WEAPON)
             return (eWeaponType)((CWeaponModelInfo *)pModelInfo)->GetWeaponInfo();
     }

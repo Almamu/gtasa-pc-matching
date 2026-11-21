@@ -828,10 +828,10 @@ Bool8 CAEVehicleAudioEntity::DoesBankSlotContainThisBank(Int16 AbsoluteBankSlotI
 
 Int16 CAEVehicleAudioEntity::DemandBankSlot(Int16 BankId)
 {
-    Int16 MinUsersSlot;
     Int16 i;
     Int16 FreeSlot;
     Int16 MinUsers;
+    Int16 MinUsersSlot;
 
     FreeSlot = RequestBankSlot(BankId);
     if (FreeSlot == -1)
@@ -985,9 +985,9 @@ float CAEVehicleAudioEntity::GetVolumeForDummyIdle(float fRatio, float fFadeRati
     static float fIdleVolumeChangeUp[5][2] = {
         {0.0f, 1.0f}, {0.3f, 1.0f}, {0.5f, 1.0f}, {0.7f, 0.707f}, {1.0001f, 0.0f}};
     float fVolume;
-    float fFadeVolume;
     float fRatioRanged;
     float fFadeLinearVolume;
+    float fFadeVolume;
 
     if (m_pGameEntity->GetModelIndex() == MODEL_CADDY)
     {
@@ -1029,8 +1029,8 @@ float CAEVehicleAudioEntity::GetFrequencyForDummyIdle(float fRatio, float fFadeR
     static float fIdleFrequencyChangeUp[5][2] = {
         {0.0f, 1.0f}, {0.3f, 1.0f}, {0.5f, 0.85f}, {0.7f, 0.85f}, {1.0001f, 0.85f}};
     float fFrequency;
-    float fFadeFreq;
     float fRatioRanged;
+    float fFadeFreq;
 
     if (m_pGameEntity->GetModelIndex() == MODEL_CADDY)
     {
@@ -1061,9 +1061,9 @@ float CAEVehicleAudioEntity::GetVolumeForDummyRev(float fRatio, float fFadeRatio
 {
     static float fRevVolumeChangeUp[5][2] = {{0.0f, 0.0f}, {0.3f, 0.0f}, {0.5f, 0.707f}, {0.7f, 1.0f}, {1.0001f, 1.0f}};
     float fVolume;
+    float fRatioRanged;
     float fFadeLinearVolume;
     float fFadeVolume;
-    float fRatioRanged;
 
     fRatioRanged = MAX(0.0f, MIN((fRatio - AE_ENGINE_LOWER_REV) / (1.0f - AE_ENGINE_LOWER_REV), 1.0f));
     fVolume = AE_DUMMY_REV_MIN_VOL + fRatioRanged * AE_DUMMY_REV_VOL_RANGE;
@@ -1103,8 +1103,8 @@ float CAEVehicleAudioEntity::GetFrequencyForDummyRev(float fRatio, float fFadeRa
     static float fRevFrequencyChangeUp[5][2] = {
         {0.0f, 1.0f}, {0.5f, 1.0f}, {0.7f, 1.2f}, {0.85f, 1.0f}, {1.0001f, 1.0f}};
     float fFrequency;
-    float fFadeFreq;
     float fRatioRanged;
+    float fFadeFreq;
 
     fRatioRanged = MAX(0.0f, MIN((fRatio - AE_ENGINE_LOWER_REV) / (1.0f - AE_ENGINE_LOWER_REV), 1.0f));
     fFrequency = AE_DUMMY_REV_MIN_FREQ + fRatioRanged * AE_DUMMY_REV_FREQ_RANGE;
@@ -1396,9 +1396,9 @@ Bool8 CAEVehicleAudioEntity::CopHeli()
 float CAEVehicleAudioEntity::GetFreqForIdle(float fRatio)
 {
     static float IdleFreqAdj[5][2] = {{0.0f, 0.0f}, {0.075f, 0.7f}, {0.15f, 1.1f}, {0.25f, 1.25f}, {1.0001f, 1.7f}};
-    Int16 i;
     float fLinearRatio;
     float fFreqShift;
+    Int16 i;
 
     for (i = 0; i < 5; i++)
     {
@@ -1620,8 +1620,8 @@ float CAEVehicleAudioEntity::GetVehicleNonDriveWheelSkidValue(CVehicle *pVehicle
 float CAEVehicleAudioEntity::GetBaseVolumeForBicycleTyre(float fRatio)
 {
     static float BicycleTyreVol[5][2] = {{0.0f, 0.0f}, {0.1f, 0.3f}, {0.2f, 0.45f}, {0.5f, 0.85f}, {1.0001f, 1.0f}};
-    Int16 i;
     float fLinearRatio;
+    Int16 i;
 
     for (i = 0; i < 5; i++)
     {
@@ -3668,8 +3668,8 @@ void CAEVehicleAudioEntity::ProcessTrainTrackSound(cVehicleParams &VehicleParams
 
 void CAEVehicleAudioEntity::PlayTrainBrakeSound(Int16 SurfaceSoundID, float Frequency, float VehicleRelativeVolume)
 {
-    float Volume;
     CAESound LocalSound;
+    float Volume;
 
     if (m_PlayerEngineBank == -1 ||
         !AEAudioHardware.IsSoundBankLoaded(m_PlayerEngineBank, SND_BANK_SLOT_PLAYER_ENGINE_P))
@@ -5937,9 +5937,9 @@ void CAEVehicleAudioEntity::ProcessPlayerTrainBrakes(cVehicleParams &VehiclePara
         return;
     }
 
+    float fNormalisedBrake = Brake / 255.0f;
     float fFrequency = AE_TRAIN_BRAKE_MIN_FREQUENCY + (fRatio * AE_TRAIN_BRAKE_FREQUENCY_RANGE);
     float fLinearVolume = CAEAudioUtility::GetPiecewiseLinear(fRatio, 4, fTrainBrakeVolume);
-    float fNormalisedBrake = Brake / 255.0f;
     fLinearVolume = fNormalisedBrake * fLinearVolume;
 
     if (fLinearVolume < -100.0f)

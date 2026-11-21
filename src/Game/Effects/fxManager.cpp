@@ -69,11 +69,12 @@ FxFrustumInfo_c *FxManager_c::GetFrustumInfo()
 
 void FxManager_c::CalcFrustumInfo(RwCamera *camPtr)
 {
-    const RwV2d *pVw = &camPtr->viewWindow;
     RwMatrix *camMatPtr = RwFrameGetMatrix(RwCameraGetFrame(camPtr));
 
-    float dy = CMaths::Sqrt(pVw->x * pVw->x + pVw->y * pVw->y);
+    const RwV2d *pVw = &camPtr->viewWindow;
     float farPlane = camPtr->farPlane;
+
+    float dy = CMaths::Sqrt(pVw->x * pVw->x + pVw->y * pVw->y);
     float dw = farPlane * CMaths::Sqrt(dy * dy + 1.0f);
 
     float beta = CMaths::ATan2(dy, 1.0f);
@@ -301,8 +302,6 @@ void FxManager_c::DestroyAllFxSystems()
 
 FxSystemBP_c *FxManager_c::FindFxSystemBP(char *name)
 {
-    char txt[128];
-
     uint32 hashKey = CKeyGen::GetUppercaseKey(name);
 
     FxSystemBP_c *fxSysBPPtr = (FxSystemBP_c *)m_fxSystemBPList.GetHead();
@@ -314,6 +313,7 @@ FxSystemBP_c *FxManager_c::FindFxSystemBP(char *name)
         fxSysBPPtr = (FxSystemBP_c *)m_fxSystemBPList.GetNext(fxSysBPPtr);
     }
 
+    char txt[128];
     sprintf(txt, "Cannot Find Fx System Blueprint - %s", name);
 
     return NULL;

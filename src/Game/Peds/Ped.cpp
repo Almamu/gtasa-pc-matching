@@ -1180,14 +1180,13 @@ bool CPed::PositionPedOutOfCollision(int nDoor, CVehicle *pVehicle, bool bUseNod
     if (m_nPedFlags.bDonePositionOutOfCollision)
         return true;
 
-    bool bUsesCollision;
     bool bDone = false;
     CColModel &ColModel = pTestVehicle->GetColModel();
     CVector vecCarPosition = pTestVehicle->GetPosition();
     CVector vecOrigPedPos = GetPosition();
     CVector vecTestPedPos = vecOrigPedPos;
     CVector vecZero(0.0f, 0.0f, 0.0f);
-    bUsesCollision = GetUsesCollision();
+    bool bUsesCollision = GetUsesCollision();
 
     CWorld::pIgnoreEntity = pTestVehicle;
     SetUsesCollision(false);

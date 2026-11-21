@@ -105,8 +105,8 @@ void CTheScripts::DrawScriptSpheres()
 // (docs/symptoms/*some-of-the-original-isnt-what-cl-emits*): the bytes look rewritten after compiling.
 void CTheScripts::AddToBuildingSwapArray(CBuilding *pBildng, Int32 OldModIndx, Int32 NewModIndx)
 {
-    Bool8 Found;
     UInt16 loop;
+    Bool8 Found;
 
     if (pBildng->GetIplIndex() != 0)
         return;
@@ -156,8 +156,8 @@ void CTheScripts::AddToBuildingSwapArray(CBuilding *pBildng, Int32 OldModIndx, I
 
 void CTheScripts::AddToInvisibilitySwapArray(CEntity *pEnt, bool bVisible)
 {
-    Bool8 Found;
     UInt16 loop;
+    Bool8 Found;
 
     // PC clears both before the IPL check: the original's xors come before its test
     loop = 0;
