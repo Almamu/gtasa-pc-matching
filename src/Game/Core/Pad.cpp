@@ -1275,23 +1275,23 @@ Int16 CPad::LookAroundLeftRight()
 
 Int16 CPad::LookAroundUpDown()
 {
-    Int16 nAxis = Pads[0].NewState.RightStickY;
+    Int16 StickY = Pads[0].NewState.RightStickY;
 
     if (bInvertLook4Pad)
-        nAxis = -nAxis;
+        StickY = -StickY;
 
-    if (ABS(nAxis) > 100 && !GetLookBehindForPed())
+    if (ABS(StickY) > 100 && !GetLookBehindForPed())
     {
-        if (nAxis > 0)
-            return nAxis - 50;
-        return nAxis + 50;
+        if (StickY > 0)
+            return StickY - 50;
+        return StickY + 50;
     }
 
-    if (TheCamera.Cams[0].Using3rdPersonMouseCam() && ABS(nAxis) > 50)
+    if (TheCamera.Cams[0].Using3rdPersonMouseCam() && ABS(StickY) > 50)
     {
-        if (nAxis > 0)
-            return (Int16)((nAxis - 50) * 0.5f);
-        return (Int16)((nAxis + 50) * 0.5f);
+        if (StickY > 0)
+            return (Int16)((StickY - 50) * 0.5f);
+        return (Int16)((StickY + 50) * 0.5f);
     }
 
     return 0;
