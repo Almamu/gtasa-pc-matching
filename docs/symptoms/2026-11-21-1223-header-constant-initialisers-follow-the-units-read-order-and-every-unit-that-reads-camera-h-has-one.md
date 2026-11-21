@@ -43,7 +43,8 @@ textual include walk, which agrees with every object):
   - Stats.cpp's 31 bytes in pay10 (#3698) were this.
   - 34 of our 46 already put Camera.h first with a comment that names the initialisers. The other 12 do it with no
     comment: AEPedSpeechAudioEntity, AEScriptAudioEntity, script4, script5, script9, script13, stuntjump, MenuSystem,
-    specialfx, savegame_overlay, Automobile and cargen.
+    specialfx, savegame_overlay, Automobile and cargen. datK (#3707) has since added the comment to those 12, with
+    the address of each file's `MIN_HORIZONTAL_ACCEL` initialiser (script5.cpp:16, 84ad20), same bytes.
   - If the original's AEVehicleAudioEntity.h had read Camera.h before handlingMgr.h, 44 of the 46 would fit. The two
     left over, AEPoliceScannerAudioEntity.cpp and AERadioTrackManager.cpp, read handlingMgr.h first in the exe. So
     neither header list is the original's.
@@ -56,6 +57,10 @@ textual include walk, which agrees with every object):
 - Before you change a unit's include order, check that Camera.h is still reached before handlingMgr.h exactly where
   the exe says so. `try-func` on the unit isn't enough. Its `_$E[...]` keys place the code by name, so only a full build
   catches the moved `.rdata`/`.bss` operands.
+  The count windows don't catch it either. In pay10 (#3698), Stats.cpp in Android's include order (Android
+  Stats.cpp:18-48) kept its window at 0..0 in crU's `cwprobe --full`, but the full build differed by 31 bytes in the
+  initialisers at 84e620-. Stats.cpp:1-2 records this. Android's orders for train.cpp (with Camera.h kept first),
+  Camera.cpp and ControllerConfig.cpp landed in the same PR, with the full build matching.
 - If a unit has a Camera.h or handlingMgr.h initialiser the exe lacks, its block belongs to the neighbour whose
   `.rdata`/`.bss` it fits. Move the rows (matched, data, labels, aliases), not the include. AnimBlendAssocGroup.cpp's
   84bed0 and event.cpp's 855e40-855ee0 were moved this way.

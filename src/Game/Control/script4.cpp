@@ -1204,6 +1204,7 @@ Int8 CRunningScript::ProcessCommands900To999(Int32 CurrCommand)
     float MaxX, MaxY, MaxZ;
     float temp_float;
     Int16 NumberOfEnts;
+    float XComponent, YComponent, ZComponent;
     Int32 ModelIndex, ArrayIndex;
     Int32 NewModelIndex, NewArrayIndex;
     Int32 SphereIndex, ActualIndex;
@@ -1270,12 +1271,12 @@ Int8 CRunningScript::ProcessCommands900To999(Int32 CurrCommand)
         CollectParameters(4);
         pObj = CPools::GetObjectPool().GetAt(ScriptParams[0]);
         CurrentObjectSpeed = pObj->GetMoveSpeed();
-        NewX = *(float *)&ScriptParams[1];
-        NewY = *(float *)&ScriptParams[2];
-        NewZ = *(float *)&ScriptParams[3];
-        CurrentObjectSpeed.x += (NewX / 50.0f);
-        CurrentObjectSpeed.y += (NewY / 50.0f);
-        CurrentObjectSpeed.z += (NewZ / 50.0f);
+        XComponent = *(float *)&ScriptParams[1];
+        YComponent = *(float *)&ScriptParams[2];
+        ZComponent = *(float *)&ScriptParams[3];
+        CurrentObjectSpeed.x += (XComponent / 50.0f);
+        CurrentObjectSpeed.y += (YComponent / 50.0f);
+        CurrentObjectSpeed.z += (ZComponent / 50.0f);
         pObj->SetMoveSpeed(CurrentObjectSpeed);
         return 0;
     case COMMAND_DRAW_SPRITE:

@@ -85,3 +85,12 @@ static TweakFloat HEAD_RANGE_MULT = 0.04f;
 
 Same bytes (whole-file try-func), and crO's cwpredict said ALL KEEP for the include. Before respelling a type to a
 typedef, check that the unit already sees the typedef. If not, the DWARF's decl_file names the header to include.
+
+**Class static const members, and the ints first (datJ, #3702):** PedIntelligence.cpp's `.rdata` 86c8a8-86c948 is
+the scanners' `static const` members in libGTASA's `.rodata` order, which is also their DIE order and Android's
+definition order (Android PedIntelligence.cpp:57-76, 1014-1019). That holds although our file's functions aren't in
+the original's order (the sexy ped and fire scanners come first here). datJ defined 13 missing members from Android,
+plus the DWARF's file-scope `g_HalfPedHeight` (DWARF line 1158) between the vehicle and building constants, where the
+exe has it (86c8e8). It put all of them in one block at PedIntelligence.cpp:69-101, and 32 alias rows in 11 units
+went. Same bytes. The block has to come ahead of every use of an `int` member: cl folds an int whose value it has
+already seen, and it reads a float from its storage either way.

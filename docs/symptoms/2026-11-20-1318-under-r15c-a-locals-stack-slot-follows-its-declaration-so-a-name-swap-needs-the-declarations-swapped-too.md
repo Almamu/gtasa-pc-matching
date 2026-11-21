@@ -30,3 +30,10 @@ So when a swap is tested in a splice, the declarator list is part of the swap. A
 declaration is byte-neutral under cl
 ([11-20-1050](2026-11-20-1050-a-rename-is-byte-neutral-unless-the-new-name-shadows-a-member-or-global-the-body-uses.md));
 this is about which variable sits in which declarator.
+
+**For register locals, compare where each location list starts with the defining instruction's row (rsw4, #3705).**
+CTimeCycle::CalcColoursForPoint (5603d0) had `TimeInt` as the time fraction and `TimeInt2` as one minus it, as
+Android's text has. In libGTASA, `TimeInt2`'s location is D10, starting at the address right after the `vdiv` on row
+746, the division's row, and `TimeInt` comes later, on the stack, as `1.0f - TimeInt2`. Row 746's columns 24/26/50/52
+fit `TimeInt2 = (` exactly. So the roles were swapped in the two assignments and the four calls (TimeCycle.cpp:520-521,
+590-591, 748, 817), with the same bytes.
