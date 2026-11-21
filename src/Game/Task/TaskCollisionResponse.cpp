@@ -443,6 +443,8 @@ CTask *CTaskComplexHitPedWithCar::CreateNextSubTask(CPed *pPed)
     // the shared return). Mobile compiles those cases to nothing, so its rows can't show them; the 20 lines it has
     // between the hurt case's brace (580) and the switch's (601) are what five three-line cases with a line between
     // each take
+    // FAKEMATCH (#3675): only that line count backs the five finishing cases being written out one statement each.
+    // PC's code has one CreateSubTask(TASK_FINISHED) call (657b1a) that they all reach; stacked, it's 58 bytes off
     CTask *pNextSubTask = NULL;
     switch (m_pSubTask->GetTaskType())
     {

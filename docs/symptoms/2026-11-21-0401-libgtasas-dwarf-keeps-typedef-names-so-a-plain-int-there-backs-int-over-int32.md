@@ -19,3 +19,17 @@ Android's text too (cheat.h:13, cheat.cpp:54), same bytes:
 
 The member's identity is a separate question: nothing on PC reads its 4 bytes (969190), and Android's `bool
 m_bShowMappings` (libGTASA's cheat.h:199) would fit the same place, so the comment says it's undetermined.
+
+**Tree-wide (typ, #3670):** an r15c splice of our text into Android's file for every matched function, with locals
+paired to the DWARF's by depth and underlying type and parameters by position, found 176 locals and parameters in 50
+files spelt differently from the DWARF with the same underlying type (`int32`/`Int32`/`int`/`RwInt32`/`RwBool`,
+`uint32`/`UInt32`/`unsigned int`, `uint8`/`UInt8`/`bool8`, `int16`/`Int16`, `float`/`RwReal`). All 176 took the
+DWARF's spelling with the same bytes (whole-file try-func, 0 failed, for every touched file), for example in
+CollisionPlugin.cpp's plugin callbacks, whose `offset` and `size` were `int32`:
+
+```cpp
+void *ClumpCollisionConstructor(void *pClump, RwInt32 offset, RwInt32 size)
+```
+
+Where the DWARF's type has another underlying type the bytes can move:
+[11-21-0532](2026-11-21-0532-a-dwarf-locals-type-of-another-underlying-type-must-be-compiled-bool8-for-bool-goes-either-way-and-int32-for-a-16-bit-compare-doesnt-fit.md).

@@ -36,3 +36,11 @@ one return gives it; in the small cases, JUMP_SPEED's clamp as `if (r < 0.8f) { 
 FIGHT_SPEED's as an if/else with a `break` arm, a ternary, braces round the case and `0.8f > r` all keep FIGHT_SPEED's
 copy or stop the merge. Our `return fModifier;` stays. libGTASA is a later revision of this function (other tuning
 values, `/ 800.0f` for `/ (1000.0f - BASE_FAT_LEVEL)`), so its single return is weak evidence for PC's case.
+
+**Class U arms don't reach it (stw, #3665):** with FIGHT_SPEED's `break;`, none of the same-value stores
+[11-20-1028](2026-11-20-1028-a-result-locals-initialiser-holds-its-register-on-every-path-that-reaches-the-return-without-reassigning-it.md)
+uses for single returns gives 559af0 back: a same-value `default:` at each of seven positions differs from +4 (the
+dispatch), dropping the initialiser also from +4, a same-value store in TAKE_DAMAGE from +10b, and the DWARF's in-case
+statics in braced cases from +10b (they match with the return:
+[11-21-0530](2026-11-21-0530-cl-13-rejects-an-initialised-static-in-a-brace-less-case-so-a-dwarf-with-statics-declared-inside-cases-is-mobiles-text-not-pcs.md)).
+The return stays.
