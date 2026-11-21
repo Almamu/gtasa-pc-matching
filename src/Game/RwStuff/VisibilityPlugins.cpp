@@ -200,7 +200,9 @@ void CVisibilityPlugins::Shutdown()
 void CVisibilityPlugins::RenderWeaponPedsForPC()
 {
     CLink<CPed *> *pLink = ms_weaponPedsForPC.GetLast()->GetPrevious();
+    int32 boneTag;
     CPed *pPed;
+    RwMatrix *pNodeMatrix;
     RwFrame *pWeaponFrame;
     RwMatrix *pWeaponMatrix;
     RpHAnimHierarchy *pHierarchy;
@@ -224,44 +226,45 @@ void CVisibilityPlugins::RenderWeaponPedsForPC()
         {
             pPed->SetupLighting();
 
-            int32 boneId = pPed->GetWeapon()->GetWeaponType() == WEAPONTYPE_PARACHUTE ? BONETAG_SPINE1 : BONETAG_R_HAND;
+            boneTag = pPed->GetWeapon()->GetWeaponType() == WEAPONTYPE_PARACHUTE ? BONETAG_SPINE1 : BONETAG_R_HAND;
 
             pHierarchy = GetAnimHierarchyFromSkinClump((RpClump *)pPed->m_pRwObject);
-            RwMatrix *pBoneMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[RpHAnimIDGetIndex(pHierarchy, boneId)];
+            pNodeMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[RpHAnimIDGetIndex(pHierarchy, boneTag)];
 
             // PC's: the bone can't be 0 here, as it's BONETAG_SPINE1 or BONETAG_R_HAND
-            if (boneId == 0)
-                pBoneMatrix = pPed->m_pRwObject ? RwFrameGetMatrix(RpClumpGetFrame((RpClump *)pPed->m_pRwObject)) : NULL;
+            if (boneTag == 0)
+                pNodeMatrix = pPed->m_pRwObject ? RwFrameGetMatrix(RpClumpGetFrame((RpClump *)pPed->m_pRwObject)) : NULL;
 
-            RwFrame *pFrame = RpClumpGetFrame(pPed->m_pWeaponClump);
-            RwMatrix *pMatrix = RwFrameGetMatrix(pFrame);
+            RwFrame *pWeaponFrame = RpClumpGetFrame(pPed->m_pWeaponClump);
+            RwMatrix *pWeaponMatrix = RwFrameGetMatrix(pWeaponFrame);
 
-            *pMatrix = *pBoneMatrix;
+            *pWeaponMatrix = *pNodeMatrix;
 
             if (pPed->GetWeapon()->GetWeaponType() == WEAPONTYPE_PARACHUTE)
             {
                 static RwV3d parachuteOffset = {0.1f, -0.15f, 0.0f};
-                RwMatrixTranslate(pMatrix, &parachuteOffset, rwCOMBINEPRECONCAT);
-                RwMatrixRotate(pMatrix, &CPedIK::YaxisIK, 90.0f, rwCOMBINEPRECONCAT);
+                RwMatrixTranslate(pWeaponMatrix, &parachuteOffset, rwCOMBINEPRECONCAT);
+                RwMatrixRotate(pWeaponMatrix, &CPedIK::YaxisIK, 90.0f, rwCOMBINEPRECONCAT);
             }
 
             pPed->SetGunFlashAlpha(false);
-            RwFrameUpdateObjects(pFrame);
+            RwFrameUpdateObjects(pWeaponFrame);
             RpClumpRender(pPed->m_pWeaponClump);
 
             if (CWeaponInfo::GetWeaponInfo(pPed->GetWeapon()->GetWeaponType(), pPed->GetWeaponSkill())
                     ->IsWeaponFlagSet(WEAPONINFO_TWIN_PISTOL))
             {
-                *pMatrix = RpHAnimHierarchyGetMatrixArray(pHierarchy)[RpHAnimIDGetIndex(pHierarchy, BONETAG_L_HAND)];
+                *pWeaponMatrix =
+                    RpHAnimHierarchyGetMatrixArray(pHierarchy)[RpHAnimIDGetIndex(pHierarchy, BONETAG_L_HAND)];
 
                 static RwV3d axis = {1.0f, 0.0f, 0.0f};
-                RwMatrixRotate(pMatrix, &axis, 180.0f, rwCOMBINEPRECONCAT);
+                RwMatrixRotate(pWeaponMatrix, &axis, 180.0f, rwCOMBINEPRECONCAT);
 
                 static RwV3d trans = {0.04f, -0.05f, 0.0f};
-                RwMatrixTranslate(pMatrix, &trans, rwCOMBINEPRECONCAT);
+                RwMatrixTranslate(pWeaponMatrix, &trans, rwCOMBINEPRECONCAT);
 
                 pPed->SetGunFlashAlpha(true);
-                RwFrameUpdateObjects(pFrame);
+                RwFrameUpdateObjects(pWeaponFrame);
                 RpClumpRender(pPed->m_pWeaponClump);
             }
 

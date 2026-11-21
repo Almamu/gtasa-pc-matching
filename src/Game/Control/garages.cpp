@@ -1479,7 +1479,9 @@ void CGarage::TidyUpGarageClose()
 void CGarages::PlayerArrestedOrDied()
 {
     Int32 Index;
-    UInt32 GarageToBeTidied;
+    // unused: libGTASA's DWARF lists it (4959, no location) before Index (4958, const 0), so it is a static (a plain
+    // local with no location would come after the ones with a value)
+    static UInt32 GarageToBeTidied;
 
     for (Index = 0; Index < 50; Index++)
     {
