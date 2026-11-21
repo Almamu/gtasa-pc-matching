@@ -1,6 +1,6 @@
 # VC6: a piece that runs over calls needs more uses than loads
 
-Family: registers
+Family: locals
 
 **Symptom:** the original keeps a pointer in a scratch register (eax) across a run of short `if (x) print(...)` blocks,
 reloading it right after each call (`call ...; add esi, eax; mov eax, [esp+4Ch]`), and tests the flags in between with

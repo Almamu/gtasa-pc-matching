@@ -1,6 +1,6 @@
 # VC6: split pieces start at uses, and one threaded failure edge can move them
 
-Family: registers
+Family: locals
 
 **Symptom:** a VC6 (RenderWare) function with several failure paths that all reach one fallback has the right
 registers almost everywhere when one failure path is left to run through the shared `if (SUCCEEDED(hr))` test, and

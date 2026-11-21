@@ -1,6 +1,6 @@
 # VC6: the SDK object's shared frame slots give each local's scope, and whether twins are one variable
 
-Family: frame
+Family: locals
 
 **Symptom:** a big RenderWare draft has the SDK object's instructions (registers and esp slots masked: almost no
 difference) but hundreds of lines off on stack offsets, and no reference-count change reproduces the SDK's slots.

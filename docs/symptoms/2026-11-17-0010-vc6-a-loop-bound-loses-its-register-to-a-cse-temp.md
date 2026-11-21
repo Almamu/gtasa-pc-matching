@@ -1,6 +1,6 @@
 # VC6: a loop bound loses its register to a common-subexpression temp
 
-Family: registers
+Family: locals
 
 **Symptom:** in a loop that prints offsets `base + 1 + i * 4`, `base + 2 + i * 4` and `base + 3 + i * 4`, the
 original keeps the loop bound (`i < n`) in ebx and works out the first two offsets from the third's counter at each

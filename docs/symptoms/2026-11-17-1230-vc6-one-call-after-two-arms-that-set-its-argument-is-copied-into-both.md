@@ -1,6 +1,6 @@
 # VC6: one call after two arms that set its argument is copied into both arms, coloured as one range
 
-Family: blocks
+Family: flow
 
 **Symptom:** each arm of an if/else ends in its own call with a computed argument, and the exe's code differs from
 ours in small temporaries around the pushes. In one arm the exe loads the reloaded stack argument into eax where we

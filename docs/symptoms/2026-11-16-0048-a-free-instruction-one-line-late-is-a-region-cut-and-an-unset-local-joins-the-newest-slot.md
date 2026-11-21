@@ -1,6 +1,6 @@
 # A free instruction one statement late is an 81-node region cut; an unset local can only join the newest slot
 
-Family: order, frame
+Family: order
 
 **Symptom 1:** an instruction with no inputs in the region (a destructor's `lea ecx, [esp + N]`) comes out a statement
 or two later than the original's, in a long straight run of x87 statements (557530's matrix blend).

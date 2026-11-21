@@ -1,6 +1,6 @@
 # A wrapped statement's continuation row pins its brackets, and a bracket round a bare value is no late temp
 
-Family: operand order
+Family: order
 
 **Symptom:** a FAKEMATCH keeps redundant brackets for C2's late-temp count (#2736: a float bracket in the function walk
 is one more late temporary), and `tools/line-diff.py` reports the bracketed statement only as `wrap`, because libGTASA's

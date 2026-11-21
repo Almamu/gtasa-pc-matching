@@ -1,6 +1,6 @@
 # VC6's zero weighs only where it's stored to memory
 
-Family: registers
+Family: locals
 
 **Symptom:** the original keeps the constant 0 in a register over a stretch of compares (`cmp esi, ecx`, `cmp [esi +
 18h], ecx`), and ours compares with `test r, r` there. Initialising more locals to 0 there seems a natural way to give

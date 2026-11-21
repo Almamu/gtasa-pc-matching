@@ -1,6 +1,6 @@
 # VC6: a busy local sharing a quiet local's frame slot was several block-scope locals
 
-Family: frame
+Family: locals
 
 **Symptom:** a draft has the original's instructions with registers and esp slots masked, the same number of frame
 slots, but different pairs of locals share them. In `_rpD3D9GenerateVertexShader` (75f0b0) the exe pairs base (12

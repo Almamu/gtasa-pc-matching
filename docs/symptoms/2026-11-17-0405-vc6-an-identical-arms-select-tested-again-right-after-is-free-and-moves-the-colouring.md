@@ -1,6 +1,6 @@
 # VC6: an identical-arms `?:` whose condition is tested again right after costs no code and can move the colouring
 
-Family: registers
+Family: locals
 
 **Symptom:** a VC6 draft whose remaining gap is register colouring across a path that copies a value and then tests
 a flag (`RwUInt32 i = numVertices;` followed by `if (useTexCoords) { do ... } else { do ... }`), where no statement

@@ -1,6 +1,6 @@
 # VC6: a dead initialiser numbers a variable first, which orders a product's operands without moving registers
 
-Family: commute
+Family: order
 
 **Symptom:** a product of two variables multiplies them in the wrong order (`imul ecx, eax; imul ecx, edx` against
 the exe's `imul ecx, edx; imul ecx, eax`), and the registers are right. Changing which variable is computed first

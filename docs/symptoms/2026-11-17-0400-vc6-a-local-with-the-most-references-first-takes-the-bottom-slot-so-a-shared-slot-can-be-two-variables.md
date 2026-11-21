@@ -1,6 +1,6 @@
 # VC6: a local reaching the top reference count first takes the bottom slot, so a shared slot can be two variables
 
-Family: locals, frame
+Family: locals
 
 **Symptom:** a VC6 (RenderWare) draft whose code is the SDK object's but for esp offsets, and the slots are a
 rotation: one local sits at the bottom of the frame (`[esp+10h]`) where the SDK object has it above four others,
