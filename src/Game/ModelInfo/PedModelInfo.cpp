@@ -82,8 +82,9 @@ RwFrame *FindPedFrameFromNameCB(RwFrame *pFrame, void *pData)
     }
 
     RwFrameForAllChildren(pFrame, FindPedFrameFromNameCB, pData);
-
-    return ((RwObjectNameAssoc *)pData)->pObject == NULL ? pFrame : NULL;
+    if (((RwObjectNameAssoc *)pData)->pObject != NULL)
+        return NULL;
+    return pFrame;
 }
 
 void CPedModelInfo::AddXtraAtomics(RpClump *pClump)

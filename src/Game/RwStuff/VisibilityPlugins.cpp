@@ -225,8 +225,10 @@ void CVisibilityPlugins::RenderWeaponPedsForPC()
         if (pPed && pPed->m_pWeaponClump)
         {
             pPed->SetupLighting();
-
-            boneTag = pPed->GetWeapon()->GetWeaponType() == WEAPONTYPE_PARACHUTE ? BONETAG_SPINE1 : BONETAG_R_HAND;
+            if (pPed->GetWeapon()->GetWeaponType() == WEAPONTYPE_PARACHUTE)
+                boneTag = BONETAG_SPINE1;
+            else
+                boneTag = BONETAG_R_HAND;
 
             pHierarchy = GetAnimHierarchyFromSkinClump((RpClump *)pPed->m_pRwObject);
             pNodeMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[RpHAnimIDGetIndex(pHierarchy, boneTag)];

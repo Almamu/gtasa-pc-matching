@@ -1390,8 +1390,10 @@ Int16 CAEPedSpeechAudioEntity::GetSoundAndBankIDs(Int16 GlobalSpeechContext, Int
     {
         if (m_PedType == PED_TYPE_PLAYER)
             PainVoice = VOICE_PAIN_CARL;
+        else if (m_bFemale)
+            PainVoice = VOICE_PAIN_FEMALE;
         else
-            PainVoice = !m_bFemale ? VOICE_PAIN_MALE : VOICE_PAIN_FEMALE;
+            PainVoice = VOICE_PAIN_MALE;
 
         m_BankID = gPainVoiceToBankLookup[PainVoice];
         FirstID = gPainLookup[PedTypeSpecificSpeechContext][PainVoice][0];

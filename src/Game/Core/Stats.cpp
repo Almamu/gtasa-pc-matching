@@ -1717,7 +1717,12 @@ void CStats::UpdateStatsWhenCycling(bool bSprinting, CBmx *pBmx)
             pBmx->m_vecMoveSpeed.MagnitudeSqr() > CYCLE_SKILL_SPEED_INAIR * CYCLE_SKILL_SPEED_INAIR)
             fIncMult = CYCLE_SKILL_INC_SPECIAL;
         else if (pBmx->m_vecMoveSpeed.MagnitudeSqr() > CYCLE_SKILL_SPEED_STD * CYCLE_SKILL_SPEED_STD)
-            fIncMult = bSprinting ? CYCLE_SKILL_INC_SPRINT : CYCLE_SKILL_INC_STD;
+        {
+            if (bSprinting)
+                fIncMult = CYCLE_SKILL_INC_SPRINT;
+            else
+                fIncMult = CYCLE_SKILL_INC_STD;
+        }
 
         if (fIncMult > 0.0f)
             m_CycleSkillCounter += (UInt32)CMaths::Ceil(fIncMult * CTimer::GetTimeElapsedInMilliseconds());

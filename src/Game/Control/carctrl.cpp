@@ -7355,7 +7355,10 @@ bool CCarCtrl::CreateConvoy(CVehicle *pLeader, Int32 CarRating)
     int32 rand = CGeneral::GetRandomNumberInRange(0, 100);
 
     // Two or three cars follow the leader
-    numVehiclesInConvoy = rand <= 50 ? 2 : 3;
+    if (rand <= 50)
+        numVehiclesInConvoy = 2;
+    else
+        numVehiclesInConvoy = 3;
 
     // Space the cars out by the leader's size
     float radiusOfLeader = CModelInfo::GetColModel(pLeader->GetModelIndex()).GetBoundRadius();

@@ -438,7 +438,7 @@ void Fx_c::AddWheelSpray(CVehicle *pVeh, CVector pos, bool8 bWheelsSpinning, boo
             }
             else
             {
-                ratio = pVeh->m_vecMoveSpeed.Magnitude() * 2.0f > 1.0f ? 1.0f : pVeh->m_vecMoveSpeed.Magnitude() * 2.0f;
+                ratio = MIN(1.0f, pVeh->m_vecMoveSpeed.Magnitude() * 2.0f);
             }
 
             if (bInWater)
@@ -672,7 +672,7 @@ void Fx_c::AddWheelSand(CVehicle *pVeh, CVector pos, bool8 bWheelsSpinning, floa
         }
         else
         {
-            ratio = pVeh->m_vecMoveSpeed.Magnitude() * 2.0f > 1.0f ? 1.0f : pVeh->m_vecMoveSpeed.Magnitude() * 2.0f;
+            ratio = MIN(1.0f, pVeh->m_vecMoveSpeed.Magnitude() * 2.0f);
         }
 
         fxMults.m_life = 0.1f + ratio * 0.1f;
@@ -763,7 +763,7 @@ void Fx_c::AddWheelDust(CVehicle *pVeh, CVector pos, bool8 bWheelsSpinning, floa
         }
         else
         {
-            ratio = pVeh->m_vecMoveSpeed.Magnitude() * 2.0f > 1.0f ? 1.0f : pVeh->m_vecMoveSpeed.Magnitude() * 2.0f;
+            ratio = MIN(1.0f, pVeh->m_vecMoveSpeed.Magnitude() * 2.0f);
         }
 
         fxMults.m_life = 0.1f + ratio * 0.05f;
