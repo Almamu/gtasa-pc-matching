@@ -51,4 +51,7 @@ void CProfile::ShowResults()
         ms_afMaxCumulativeTime[i] =
             ms_afCumulativeTime[i] > ms_afMaxCumulativeTime[i] ? ms_afCumulativeTime[i] : ms_afMaxCumulativeTime[i];
     }
+
+    float fTime;
+    int32 nYPos = 0;
 }

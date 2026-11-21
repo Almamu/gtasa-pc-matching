@@ -254,7 +254,8 @@ void CBirds::Update()
         }
     }
 
-    CVector DesiredSpeed;
+    CVector CamPos;
+    CVector CandidateCoors, DesiredSpeed;
     float SpeedChange;
 
     for (Bird = 0; Bird < MAX_NUM_BIRDS; Bird++)
@@ -295,6 +296,7 @@ void CBirds::Update()
 void CBirds::Render()
 {
     Int32 Bird;
+    CVector SpriteCoors;
     float ScaleX, ScaleY, Scale;
 
     if (NumberOfBirds == 0)

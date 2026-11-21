@@ -206,8 +206,12 @@ void CGenericGameStorage::DoGameSpecificStuffAfterSucessLoad()
     CStreaming::RemoveInappropriatePedModels();
     CGangWars::ClearSpecificZonesToTriggerGangWar();
     CGangWars::bTrainingMission = false;
-    // Android's passes bGangWarsActive != true
-    CTheZones::FillZonesWithGangColours(CGangWars::bGangWarsActive);
+
+    // libGTASA's DWARF has bSwitchOff here (no location: folded into the call), and its row 356:20 is the initialiser
+    // after `\tbool bSwitchOff = `, with the call on the next line. Android's is bGangWarsActive != true; PC passes
+    // bGangWarsActive itself
+    bool bSwitchOff = CGangWars::bGangWarsActive;
+    CTheZones::FillZonesWithGangColours(bSwitchOff);
 }
 
 void CGenericGameStorage::DoGameSpecificStuffBeforeSave()

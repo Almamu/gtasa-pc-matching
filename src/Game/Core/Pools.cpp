@@ -202,5 +202,10 @@ void CPools::MakeSureSlotInObjectPoolIsEmpty(Int32 Slot)
 
 Int32 CPools::CheckBuildingAtomics()
 {
+    CBuildingPool &pool = GetBuildingPool();
+    CEntity *pEntity;
+
+    UInt32 i;
+
     return -1;
 }

@@ -208,6 +208,7 @@ void CTheScripts::ScriptDebugLine3D(float x1, float y1, float z1, float x2, floa
 
 void CTheScripts::RenderTheScriptDebugLines()
 {
+    Int16 C;
 }
 
 void CTheScripts::HighlightImportantArea(UInt32 AreaID, float X1, float Y1, float X2, float Y2, float CentreZ)

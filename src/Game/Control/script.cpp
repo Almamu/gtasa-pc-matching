@@ -3869,6 +3869,7 @@ void CMissionCleanup::DoFadeScrewUpCheck()
 void CTheScripts::Process()
 {
     CRunningScript *pCurrent, *pNextOne;
+    UInt32 Timer;
     UInt32 TimeStep;
     UInt16 loop, loop2;
 

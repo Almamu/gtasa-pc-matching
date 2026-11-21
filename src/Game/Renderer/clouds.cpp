@@ -1264,6 +1264,7 @@ void CClouds::MovingFog_Update()
 
     CVector posCamera = TheCamera.GetPosition();
 
+    float fNearClip;
     float fDistanceMax = 60.0f;
 
     CVector wind = MovingFog_GetWind();
