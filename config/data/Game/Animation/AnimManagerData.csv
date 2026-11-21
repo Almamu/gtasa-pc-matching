@@ -681,4 +681,4 @@ address,source,symbol,size,fill
 85ed3c,src/Game/Animation/AnimManagerData.cpp,??_C@_0L@DGLIDLKM@BIKEs_Ride?$AA@,12,00
 85ed48,src/Game/Animation/AnimManagerData.cpp,??_C@_0O@HLHBGKHC@DOOR_RHinge_O?$AA@,16,00
 85ed58,src/Game/Animation/AnimManagerData.cpp,??_C@_0O@BPHDPDJB@DOOR_LHinge_O?$AA@,16,00
-8a7788,src/Game/Animation/AnimManagerData.cpp,_aStdAnimDescs,18896,00
+8a7788,src/Game/Animation/AnimManagerData.cpp,?aStdAnimDescs@@3PAUAnimDescriptor@CAnimManager@@A,18896,00

@@ -98,7 +98,6 @@ name,label
 ?ms_pDoor@CEntryExit@@2PAVCEntity@@A,unk_96a7bc
 ?ms_spawnPoint@CEntryExit@@2PAV1@A,_ZN10CEntryExit13ms_spawnPointE
 ?ms_visibleEntityList@CEntryExitManager@@2PAPAVCEntity@@A,_ZN17CEntryExitManager20ms_visibleEntityListE
-_PC_Scratch,unk_c8dcc8 + 256
 __real@00000000,fZero
 __real@3c8efa35,unk_8595ec
 __real@3d800000,unk_858620

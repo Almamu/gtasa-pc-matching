@@ -46,7 +46,7 @@ struct EntityInfo
 };
 
 // osw.cpp
-extern int32 PC_Scratch[16384];
+extern int32 PC_Scratch[4096];
 // the first person camera (camera code)
 extern bool gbFirstPersonRunThisFrame;
 class CHeli { public: static void SpecialHeliPreRender(); };

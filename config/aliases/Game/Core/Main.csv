@@ -42,7 +42,6 @@ name,label
 ?NodeNamePluginAttach@@YAHXZ,_Z20NodeNamePluginAttachv
 ?NumLights@CPointLights@@2HA,_ZN12CPointLights9NumLightsE
 ?NumberOfScriptSearchLights@CTheScripts@@2GA,_ZN11CTheScripts26NumberOfScriptSearchLightsE
-?NumberOfSearchLights@CHeli@@2HA,_ZN5CHeli20NumberOfSearchLightsE
 ?OnscnTimer@CUserDisplay@@2VCOnscreenTimer@@A,_ZN12CUserDisplay10OnscnTimerE
 ?PluginAttach@C2dEffect@@SA_NXZ,_ZN9C2dEffect12PluginAttachEv
 ?PluginAttach@CCustomBuildingRenderer@@SAHXZ,_ZN23CCustomBuildingRenderer12PluginAttachEv
@@ -138,7 +137,6 @@ name,label
 ?g_breakMan@@3VBreakManager_c@@A,g_breakMan
 ?g_fx@@3VFx_c@@A,g_fx
 ?g_realTimeShadowMan@@3VCRealTimeShadowManager@@A,g_realTimeShadowMan
-?gammaSet@@3_NA,unk_c920c8
 ?m_CodePause@CTimer@@2_NA,_ZN6CTimer11m_CodePauseE
 ?m_CurrentColours@CTimeCycle@@2VCColourSet@@A,_ZN10CTimeCycle16m_CurrentColoursE
 ?m_UserPause@CTimer@@2_NA,_ZN6CTimer11m_UserPauseE
@@ -146,7 +144,6 @@ name,label
 ?ms_bTakePhoto@CWeapon@@2_NA,_ZN7CWeapon13ms_bTakePhotoE
 ?ms_fAspectRatio@CDraw@@1MA,_ZN5CDraw15ms_fAspectRatioE
 ?ms_fFOV@CDraw@@1MA,_ZN5CDraw7ms_fFOVE
-?ms_weaponPedsForPC@CVisibilityPlugins@@2V?$CLinkList@PAVCPed@@@@A,_ZN18CVisibilityPlugins18ms_weaponPedsForPCE
 ?RenderStencilShadows@@YAXXZ,sub_7113b0
 ?version_number@@3GA,version_number
 _AudioEngine,AudioEngine

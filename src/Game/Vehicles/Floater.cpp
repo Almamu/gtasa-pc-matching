@@ -12,6 +12,7 @@
 #include "../Audio/PC/GameAudioEvents.h"
 #include "../Core/General.h"
 #include "../Core/player.h"
+#include "../Effects/fx.h"
 #include "../Effects/fxSystem.h"
 #include "../Effects/fxUtils.h"
 #include "../Peds/Ped.h"
@@ -508,10 +509,6 @@ bool cBuoyancy::ProcessBuoyancyBoat(CVehicle *pVehicle, float fBouyConst, CVecto
     return false;
 }
 
-// The water splash and wake particle systems, as PC's g_fx keeps them in globals (labels from the asm)
-extern FxSystem_c *pWatersplashFx;
-extern FxSystem_c *pWakeFx;
-
 void cBuoyancy::AddSplashParticles(CPhysical *pPhysical, CVector pos1, CVector pos2, CVector normal, bool8 isPed)
 {
     CVector vec = pos2 - pos1;
@@ -563,7 +560,7 @@ void cBuoyancy::AddSplashParticles(CPhysical *pPhysical, CVector pos1, CVector p
 
             pos += normal * CGeneral::GetRandomNumberInRange(0.0f, 0.5f);
 
-            pWatersplashFx->AddParticle(&pos, &vel, 0.0f, &fxMults, -1.0f, 1.2f, 0.6f, false);
+            g_fx.m_fxSysWaterSplash->AddParticle(&pos, &vel, 0.0f, &fxMults, -1.0f, 1.2f, 0.6f, false);
         }
 
         if (pPhysical->GetIsTypePed())
@@ -589,7 +586,7 @@ void cBuoyancy::AddSplashParticles(CPhysical *pPhysical, CVector pos1, CVector p
                     pos.z += 0.5f;
                 }
 
-                pWakeFx->AddParticle(&pos, &velWake, 0.0f, &fxMultsWake, angle, 1.2f, 0.6f, false);
+                g_fx.m_fxSysWake->AddParticle(&pos, &velWake, 0.0f, &fxMultsWake, angle, 1.2f, 0.6f, false);
 
                 pPed->m_PedAudioEntity.AddAudioEvent(AUDIO_EVENT_PED_SWIM_WAKE, 0.0f, 1.0f, NULL, 0, 0, 0);
             }

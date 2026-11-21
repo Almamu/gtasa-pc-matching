@@ -58,7 +58,7 @@ class CGlass { public: static void Render(); };
 class CHeli
 {
 public:
-    static int32 NumberOfSearchLights;
+    static UInt32 NumberOfSearchLights;
     static UInt32 GetNumberOfHeliSearchLights() { return NumberOfSearchLights; }
     static void Pre_SearchLightCone();
     static void Post_SearchLightCone();
@@ -98,8 +98,8 @@ class CUserDisplay { public: static COnscreenTimer OnscnTimer; };
 class CVehicleRecording { public: static void Render(); };
 class CVisibilityPlugins
 {
-public:
     static CLinkList<CPed *> ms_weaponPedsForPC;
+public:
     static RwBool PluginAttach();
     static void RenderReallyDrawLastObjects();
     static void RenderWeaponPedsForPC();
@@ -152,7 +152,8 @@ struct IDirect3DDevice9
 #define D3DSGR_CALIBRATE 0x00000001L  // SetGammaRamp's Flags, the D3D9 SDK's (d3d9.h)
 
 extern "C" D3DGAMMARAMP savedGamma;
-extern bool gammaSet;
+// defined in osw.cpp
+extern bool8 bGammaSaved;
 
 extern "C" void *RwD3D9GetCurrentD3DDevice();
 
@@ -564,12 +565,12 @@ void Terminate3D(void *param)
 {
     CGame::ShutdownRenderWare();
 
-    if (gammaSet)
+    if (bGammaSaved)
     {
         IDirect3DDevice9 *pDevice = (IDirect3DDevice9 *)RwD3D9GetCurrentD3DDevice();
         if (pDevice)
             pDevice->SetGammaRamp(0, D3DSGR_CALIBRATE, &savedGamma);
-        gammaSet = false;
+        bGammaSaved = false;
     }
 
     RsRwTerminate();

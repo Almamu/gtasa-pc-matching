@@ -92,7 +92,6 @@ name,label
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?miDoublestreetlight1@@3GA,_miDoublestreetlight1
 ?miFireHydrant@@3GA,_miFireHydrant
-?miGrassplant@@3GA,_miGrassplant
 ?miImySmashWall@@3GA,_miImySmashWall
 ?miLamppost1@@3GA,_miLamppost1
 ?miLamppost2@@3GA,_miLamppost2

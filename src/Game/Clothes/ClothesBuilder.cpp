@@ -18,7 +18,7 @@
 #include <stdio.h>
 #include <string.h>
 
-extern int32 PC_Scratch[16384];
+extern int32 PC_Scratch[4096];
 const char *GetFrameNodeName(RwFrame *pFrame);
 
 typedef struct

@@ -50,6 +50,10 @@ static CLoopTimer loopTimer;
 // in the order they're met, and the original has it ahead of ms_colModelCache (965600)
 CLinkList<CCollisionData *> CCollision::ms_colModelCache;
 static bool gbTryDoubleSidedCollision;
+// libGTASA's (Collision.cpp:7620; Android's :2851), which Camera.cpp's CCam::Process_FollowCar_SA sets. Its zero
+// initialiser puts it after the plain globals and gbTryDoubleSidedCollision, at 9655e5, where the original's .bss has
+// it (class K, #3296)
+bool gTopSphereCastTest = false;
 // real name unknown: nothing in the original refers to 9655e0-9655e3, between gNumEntitiesSetInvisible and
 // gbTryDoubleSidedCollision (was the end of unk_9655dc)
 int32 collisionUnreferencedWord;

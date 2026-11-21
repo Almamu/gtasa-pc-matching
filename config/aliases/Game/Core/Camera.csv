@@ -209,7 +209,6 @@ name,label
 ?gPlayerPedVisible@@3_NA,unk_8cc380
 ?gRadiusScalarForLengthToVehicle@@3MA,unk_8ccb90
 ?gTargetCoordsForLookingBehind@@3VCVector@@A,unk_b6f018
-?gTopSphereCastTest@@3_NA,unk_9655e5
 ?g_InterestingEvents@@3VCInterestingEvents@@A,g_InterestingEvents
 ?g_ikChainMan@@3VIKChainManager_c@@A,g_ikChainMan
 ?gbBigWhiteDebugLightSwitchedOn@@3_NA,gbBigWhiteDebugLightSwitchedOn
