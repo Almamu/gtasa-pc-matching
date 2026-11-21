@@ -58,6 +58,9 @@ try-func.py and logging-cl.py.
     payment `GenerateCheatHashKeys()` +6, KEEP: what each tree's build found (the merge's build differs by 3 bytes at
     55b00f, in 55a780). The logging compiles of the four trees measured the same deltas for all 17 functions. A static
     data member is 2, not 1.
+  - pay8's #3676 on 35ede40f5 (StatsDisplayList.h's include, `bHideStatUpdateMessages` at the top, FileLoader.h's
+    two DWARF declarations): cwpredict said ALL KEEP, with Stats at +6, and cwprobe on the branch measured the same
+    (Stats `..######.##` over -5..+5; Init_overlay and shopping keep). The merged build matched.
   - try-func on a tree whose build didn't match compares against that build: on the merge of #3640 and #3642 every
     fragile function "matches" at shift 0. cwprobe.py refuses such a worktree.
 

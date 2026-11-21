@@ -38,6 +38,8 @@ copies written once per label fall into the shared return:
 
 Mobile compiles the finishing cases to nothing, so its rows can't show the labels; the 20 lines libGTASA has between
 the hurt case's brace (580) and the switch's (601) fit five three-line cases with a blank line between each, which is
-a line count only, so the spelling landed untagged and flagged. Before calling a single-return form "cl needs ours",
+a line count only, so the spelling landed untagged and flagged. aud14 (#3678) then tagged it FAKEMATCH (#3675): PC
+has one shared `CreateSubTask(TASK_FINISHED)` call for all five, so the bytes don't back the copies
+([11-21-0714](2026-11-21-0714-one-shared-call-that-several-case-labels-reach-doesnt-back-writing-them-out-apart-so-a-form-cl-needs-that-way-is-a-lever.md)). Before calling a single-return form "cl needs ours",
 un-stack the case labels. The tail-copy rule this differs from, where a `return` inside the switch picks the kept copy,
 is [11-20-1028](2026-11-20-1028-any-return-inside-a-switch-makes-the-earliest-identical-break-tail-the-kept-copy.md).

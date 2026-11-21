@@ -22,3 +22,19 @@ Check the delta's sources too. rsw's `delta.py` read earlier dead stores only fr
 `*/dst.jsonl` (rsw, p3d, p3e) never counted as earlier, and the "new dead store" counts reported since were inflated.
 rsw2's `delta2.py` reads every `*/dst.jsonl`. rsw2 also found `rewrite5.txt` had drifted: nine functions' line numbers
 pointed at the wrong place after merges (443f80, 464fe0, 49ae70, ...), costing nine comparisons until re-pointed.
+
+**Saturated (rsw3, #3680, on 4820e358d):** the third full re-sweep, with dmp's dump passes, found almost nothing new.
+Line-diff had 11 hunks in 6 functions, argument order 3 items in 2 functions, locals and scopes 4 items in 3, and
+dmp's declaration splits 6, with no new inlined-call or dead-store items. Every new item sat in a function a merge since
+rsw2/dmp had changed, and none was newly comparable. Most were register-allocation or spacing residues of those
+merges' fixes (6 of the 7 DWARF items in functions ptr, lds5, lds6, typ or nst2 had edited). One landed:
+`RsGetPresetViewDescription`'s flat early return (skeleton.cpp, 64 of 64 bytes in an r15c splice). Between merge
+waves, the comparisons give back only what the last wave left, so re-sweep after a wave, not between them.
+
+The rewrite table had drifted again: `rewrite5.txt` pointed at the wrong line on 32 of its 91 rows. rsw3's
+`kit/remap.py BASE IN OUT` re-points each row's line number through the hunks of `git diff -U0 BASE HEAD`, and checks
+that the row's old text is on the mapped line (`rewrite6.txt`: 91 re-pointed, 0 unmapped). Header ranges need both ends
+mapped the same way
+([11-21-0714](2026-11-21-0714-a-one-line-inline-just-above-a-header-function-fools-a-brace-balance-end-search-so-map-both-ends-through-the-diff.md)).
+`ldelta2.py`'s halves must be run one at a time: with `HALVES="ae fw h"` the header half's error records overwrite
+the .cpp halves' (one record per address).
