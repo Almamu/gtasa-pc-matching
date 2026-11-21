@@ -24399,7 +24399,6 @@ bss/00b79e30_ZN10CTimeCycle30m_BrightnessAddedToAmbientBlueE.asm
 bss/00b7cb28_timerFunction.asm
 bss/00b7cb8c_unk_b7cb8c.asm
 bss/00b7cba8_unk_b7cba8.asm
-bss/00b9acd0_unk_b9acd0.asm
 bss/00b9b7d0_unk_b9b7d0.asm
 bss/00b9b7d4_unk_b9b7d4.asm
 bss/00b9b8f0_eaten.asm

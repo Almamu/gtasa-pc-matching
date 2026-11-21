@@ -77,6 +77,7 @@ CRepeatSector CWorld::ms_aRepeatSectors[256];
 CPtrListSingleLink CWorld::ms_aLodPtrLists[900];
 CPtrListDoubleLink CWorld::ms_listMovingEntityPtrs;
 CPtrListDoubleLink CWorld::ms_listObjectsWithControlCode;
+CColPoint CWorld::m_aTempColPts[32];
 
 // Accepted as the original's: class K, maintainer 2026-11-20 on #3296, a zero initialiser the original's .bss layout
 // requires (was FAKEMATCH #3382, which had it defined ahead of World.h). Android defines it here with no
@@ -3151,6 +3152,8 @@ CEntity *CWorld::TestSphereAgainstWorld(CVector Coors, float Radius, CEntity *pE
 
     return pColEnt;
 }
+
+CColPoint gaTempSphereColPoints[32];
 
 // One `if` for both returns of pEntity: the frame log (#2170) shows OurMat's references include a ~CMatrix call per
 // return, counted before cross-jumping merges them. With two `return pEntity` blocks OurMat has 7 references in 72 bytes
