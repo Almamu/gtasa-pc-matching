@@ -22,7 +22,7 @@
 
 int32 CTaskComplexPlayHandSignalAnim::ms_animBlock = -1;
 
-CTaskSimpleAnim::CTaskSimpleAnim(const bool bHoldLastFrame)
+CTaskSimpleAnim::CTaskSimpleAnim(bool bHoldLastFrame)
     : CTaskSimple(),
       m_pAnim(NULL),
       m_bIsFinished(false),

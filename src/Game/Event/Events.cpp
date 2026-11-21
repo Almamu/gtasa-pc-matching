@@ -363,8 +363,8 @@ void CEventEditableResponse::ComputeResponseTaskType(CPedGroup *pPedGroup)
 {
     if (m_iTaskType == CTaskTypes::TASK_NONE)
     {
-        int iEventType = GetEventType();
-        CPedGroupMembership *pMembership = pPedGroup->GetGroupMembership();
+        const int iEventType = GetEventType();
+        const CPedGroupMembership *pMembership = pPedGroup->GetGroupMembership();
         CPed *pPed = pMembership->GetLeader();
         if (pPed && pPed->IsPlayer())
             pPed = NULL;
@@ -378,8 +378,8 @@ void CEventEditableResponse::ComputeResponseTaskType(CPedGroup *pPedGroup)
         }
         if (pPed)
         {
-            int iEventSourceType = CEventSource::ComputeEventSourceType(*this, *pPed);
-            bool bInVehicle = pPed->m_nPedFlags.bInVehicle;
+            const int iEventSourceType = CEventSource::ComputeEventSourceType(*this, *pPed);
+            const bool bInVehicle = pPed->m_nPedFlags.bInVehicle;
             const int iTaskTypeToAvoid1 = CTaskTypes::TASK_SIMPLE_INFORM_GROUP;
             const int iTaskTypeToAvoid2 = CTaskTypes::TASK_SIMPLE_INFORM_RESPECTED_FRIENDS;
             const int iTaskTypeToAvoid3 = CTaskTypes::TASK_SIMPLE_LOOK_AT_ENTITY_OR_COORD;
@@ -393,8 +393,8 @@ void CEventEditableResponse::ComputeResponseTaskType(CPedGroup *pPedGroup)
         if (m_iTaskType == CTaskTypes::TASK_NONE && pMembership->GetLeader() && pMembership->GetLeader()->IsPlayer())
         {
             pPed = pMembership->GetLeader();
-            int iEventSourceType = CEventSource::ComputeEventSourceType(*this, *pPed);
-            bool bInVehicle = pPed->m_nPedFlags.bInVehicle;
+            const int iEventSourceType = CEventSource::ComputeEventSourceType(*this, *pPed);
+            const bool bInVehicle = pPed->m_nPedFlags.bInVehicle;
             const int iTaskTypeToAvoid1 = CTaskTypes::TASK_SIMPLE_INFORM_GROUP;
             const int iTaskTypeToAvoid2 = CTaskTypes::TASK_SIMPLE_INFORM_RESPECTED_FRIENDS;
             const int iTaskTypeToAvoid3 = CTaskTypes::TASK_SIMPLE_LOOK_AT_ENTITY_OR_COORD;
@@ -2312,7 +2312,7 @@ bool CEventAttractor::IsEffectActive(const CEntity *pEntity, const C2dEffect *pE
     int k;
     for (k = 0; k < pBaseModel->GetNum2dEffects(); k++)
     {
-        C2dEffect *p = pBaseModel->Get2dEffect(k);
+        const C2dEffect *p = pBaseModel->Get2dEffect(k);
         if (pEffect->m_type == ET_PEDQUEUE && pEffect == p)
         {
             b = true;

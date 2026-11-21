@@ -3907,7 +3907,7 @@ CTask *CTaskComplexReactToAttack::CreateFirstSubTask(CPed *pPed)
     return pFirstSubTask;
 }
 
-CTask *CTaskComplexReactToAttack::CreateSubTask(const int iSubTaskType)
+CTask *CTaskComplexReactToAttack::CreateSubTask(int iSubTaskType)
 {
     CTask *pSubTask;
     switch (iSubTaskType)
@@ -5399,7 +5399,7 @@ CTask *CTaskComplexDestroyCarArmed::ControlSubTask(CPed *pPed)
     return pNewSubtask;
 }
 
-CTask *CTaskComplexRoadRage::CreateSubTask(const int iSubTaskType, CPed *pPed) const
+CTask *CTaskComplexRoadRage::CreateSubTask(int iSubTaskType, CPed *pPed) const
 {
     if (m_pTargetPed == NULL)
         return NULL;

@@ -852,7 +852,7 @@ void CPedGroupIntelligence::SetTask(CPed *pPed, const CTask &Task, CPedTaskPair 
 
 const CTask *CPedGroupIntelligence::GetTaskMain(CPed *pPed) const
 {
-    const CTask *pTask = GetTask(pPed, m_scriptCommandPedTaskPairs);
+    CTask *pTask = GetTask(pPed, m_scriptCommandPedTaskPairs);
     if (pTask == NULL)
         pTask = GetTask(pPed, m_pedTaskPairs);
     if (pTask == NULL)

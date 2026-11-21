@@ -1111,7 +1111,7 @@ bool CCarEnterExit::SetPedInCarDirect(CPed *pPed, CVehicle *pVehicle, const int 
 // The factor's brackets give the original's scheduling (fld of vDir.y before the store of vDir.z).
 bool CCarEnterExit::IsClearToDriveAway(const CVehicle &vehicle)
 {
-    CColModel &colModel = CModelInfo::GetColModel(vehicle.GetModelIndex());
+    const CColModel &colModel = CModelInfo::GetColModel(vehicle.GetModelIndex());
     const float fLength = colModel.GetBoundBoxMax().y - colModel.GetBoundBoxMin().y;
     const CVector &vCentre = vehicle.GetPosition();
     CVector vDir = vehicle.GetMatrix().GetForward();

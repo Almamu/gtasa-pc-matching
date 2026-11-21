@@ -257,7 +257,7 @@ CTask *CTaskComplexFollowLeaderInFormation::ControlSubTask(CPed *pPed)
                     m_pLeader->m_pMyVehicle->GetBoundRadius() * m_pLeader->m_pMyVehicle->GetBoundRadius();
                 CVector vDiff;
                 vDiff.FromSubtract(pPed->GetPosition(), m_pLeader->GetPosition());
-                const float d2 = vDiff.MagnitudeSqr();
+                float d2 = vDiff.MagnitudeSqr();
                 if (d2 < diff2)
                 {
                     if (m_pLeader->m_pMyVehicle->m_nNumPassengers < m_pLeader->m_pMyVehicle->m_nMaxPassengers)
@@ -322,7 +322,7 @@ CTask *CTaskComplexFollowLeaderInFormation::CreateSubTask(const int iSubTaskType
             pMember = m_pPedGroup->GetGroupMembership()->GetLeader();
         if (pMember && CGeneral::GetRandomNumberInRange(0, 50) == 20)
         {
-            const CVector pos = pMember->GetPosition();
+            CVector pos = pMember->GetPosition();
             CVector dir = pos - pPed->GetPosition();
             dir.Normalise();
             float heading = CGeneral::GetRadianAngleBetweenPoints(dir.x, dir.y, 0.0f, 0.0f);
@@ -625,7 +625,7 @@ CTask *CTaskComplexFollowPedFootsteps::CreateSubTask(const int iTaskType, const 
         break;
     case CTaskTypes::TASK_COMPLEX_SEEK_ENTITY:
     {
-        const float seek_radius = m_pTargetPed->m_nPedFlags.bInVehicle
+        float seek_radius = m_pTargetPed->m_nPedFlags.bInVehicle
                                       ? TTaskComplexSeekEntityStandard::ms_fTargetRadius * 4.0f
                                       : TTaskComplexSeekEntityStandard::ms_fTargetRadius;
         p = new TTaskComplexSeekEntityStandard(m_pTargetPed, 50000, 1000, seek_radius,

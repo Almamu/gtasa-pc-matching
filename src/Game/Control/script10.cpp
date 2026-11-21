@@ -2196,7 +2196,7 @@ Int8 CRunningScript::ProcessCommands1800To1899(Int32 CurrCommand)
         NewZ = *(float *)&ScriptParams[2];
         if (NewZ <= -100.0f)
             NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
-        const float Radius = *(float *)&ScriptParams[3];
+        float Radius = *(float *)&ScriptParams[3];
         ModelIndex = ScriptParams[4];
         if (ModelIndex < 0)
             ModelIndex = CTheScripts::UsedObjectArray[-ModelIndex].Index;

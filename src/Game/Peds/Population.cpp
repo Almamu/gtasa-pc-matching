@@ -574,7 +574,7 @@ bool CPopulation::IsCorrectTimeOfDayForEffect(const C2dEffect *pEffect)
     if (pEffect->attr.q.m_type == 0 || pEffect->attr.q.m_type == 1 || pEffect->attr.q.m_type == 2 ||
         pEffect->attr.q.m_type == 8)
     {
-        Int32 iTime = CClock::GetGameClockHours();
+        const int iTime = CClock::GetGameClockHours();
         return (iTime > 8 && iTime < 20);
     }
     return true;

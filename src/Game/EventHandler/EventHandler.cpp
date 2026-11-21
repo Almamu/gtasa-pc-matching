@@ -329,7 +329,7 @@ void CEventHandler::ComputeVehicleHitAndRunResponse(CEvent *pEvent, CTask *pTask
 
 void CEventHandler::ComputePedToFleeResponse(CEvent *pEvent, CTask *pTaskActive, CTask *pTaskActiveSimplest)
 {
-    CEventPedToFlee *pEventPedToFlee = (CEventPedToFlee *)pEvent;
+    const CEventPedToFlee *pEventPedToFlee = (CEventPedToFlee *)pEvent;
     CPed *pPedToFlee = pEventPedToFlee->GetPedToFlee();
     if (pPedToFlee)
     {
@@ -344,7 +344,7 @@ void CEventHandler::ComputeVehicleToStealResponse(CEvent *pEvent, CTask *pTaskAc
 {
     if (!m_pPed->m_nPedFlags.bInVehicle)
     {
-        CEventVehicleToSteal *pEventVehicleToSteal = (CEventVehicleToSteal *)pEvent;
+        const CEventVehicleToSteal *pEventVehicleToSteal = (CEventVehicleToSteal *)pEvent;
         CVehicle *pVehicleToSteal = pEventVehicleToSteal->GetVehicle();
         if (pVehicleToSteal)
         {
@@ -523,8 +523,8 @@ bool CEventHandler::IsKillTaskAppropriate(CPed *pPed, CPed *pOtherPed, const CEv
     {
         return true;
     }
-    CWeapon *pWeapon = pPed->GetWeapon();
-    CWeapon *pWeaponOther = pOtherPed->GetWeapon();
+    const CWeapon *pWeapon = pPed->GetWeapon();
+    const CWeapon *pWeaponOther = pOtherPed->GetWeapon();
     if (pWeaponOther)
     {
         if (!pWeapon)

@@ -113,7 +113,7 @@ void CAtomicModelInfo::SetupVehicleUpgradeFlags(const char *pName)
         int32 id;
     } UpgradePrefix;
 
-    UpgradePrefix pUpgradePrefixes[14] = {
+    const UpgradePrefix pUpgradePrefixes[14] = {
         {"bnt_", VEH_UPGRADE_BONNET},        {"bntl_", VEH_UPGRADE_BONNET_LEFT},
         {"bntr_", VEH_UPGRADE_BONNET_RIGHT}, {"spl_", VEH_UPGRADE_SPOILER},
         {"wg_l_", VEH_UPGRADE_WING_LEFT},    {"wg_r_", VEH_UPGRADE_WING_RIGHT},
@@ -122,7 +122,7 @@ void CAtomicModelInfo::SetupVehicleUpgradeFlags(const char *pName)
         {"nto_", VEH_UPGRADE_NITRO},         {"hydralics", VEH_UPGRADE_HYDRAULICS},
         {"stereo", VEH_UPGRADE_STEREO},      {NULL},
     };
-    UpgradePrefix pReplacementPrefixes[9] = {
+    const UpgradePrefix pReplacementPrefixes[9] = {
         {"chss_", CAR_CHASSIS},   {"wheel_", CAR_WHEEL_RF}, {"exh_", CAR_EXHAUST},
         {"fbmp_", CAR_BUMPFRONT}, {"rbmp_", CAR_BUMPREAR},  {"misc_a_", CAR_MISC_A},
         {"misc_b_", CAR_MISC_B},  {"misc_c_", CAR_MISC_C},  {NULL},

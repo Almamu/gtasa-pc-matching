@@ -125,10 +125,8 @@ int CPedGeometryAnalyser::ComputeEntityHitSide(const CVector &vPos, const CVecto
     {
         const int i0 = (i + 4 - 1) % 4;
         const int i1 = (i + 4) % 4;
-        float f0 = DotProduct(vPos, segmentplane_normals[i0]);
-        f0 += segmentplane_ds[i0];
-        float f1 = DotProduct(vPos, segmentplane_normals[i1]);
-        f1 += segmentplane_ds[i1];
+        const float f0 = DotProduct(vPos, segmentplane_normals[i0]) + segmentplane_ds[i0];
+        const float f1 = DotProduct(vPos, segmentplane_normals[i1]) + segmentplane_ds[i1];
         if (f0 >= 0.0f && f1 < 0.0f)
         {
             iDir = i1;
@@ -856,8 +854,8 @@ bool CPedGeometryAnalyser::ComputeRouteRoundSphere(const CPed &ped, const CColSp
         return false;
     }
 
-    const CVector vVecToTarget = vNewTarget - v;
-    const CVector vVecToFirstIntersection = v1 - v;
+    CVector vVecToTarget = vNewTarget - v;
+    CVector vVecToFirstIntersection = v1 - v;
     if (vVecToTarget.MagnitudeSqr() < vVecToFirstIntersection.MagnitudeSqr())
     {
         vDetourTarget = vNewTarget;
@@ -1435,6 +1433,6 @@ int CPedGeometryAnalyser::ComputeBuildingHitPoints(const CVector &vStart, const 
     CEntity *pHitEntityTmp;
     CWorld::ProcessLineOfSight(vStart, vTarget, colPointTmp, pHitEntityTmp, true, false, false, false, true, false,
                                false, false);
-    const int iNoOfHitPoints = CWorld::ms_iProcessLineNumCrossings;
+    int iNoOfHitPoints = CWorld::ms_iProcessLineNumCrossings;
     return iNoOfHitPoints;
 }

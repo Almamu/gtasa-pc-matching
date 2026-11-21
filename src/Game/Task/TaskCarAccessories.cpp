@@ -231,8 +231,8 @@ void CTaskComplexGoToCarDoorAndStandStill::ComputeRouteToDoor(const CPed &ped)
     if (!m_RouteToDoor)
         m_RouteToDoor = new CPointRoute;
     m_RouteToDoor->Clear();
-    const int ped_side = CPedGeometryAnalyser::ComputeEntityHitSide(ped.GetPosition(), *m_pTargetVehicle);
-    const int door_side = CPedGeometryAnalyser::ComputeEntityHitSide(m_vTarget, *m_pTargetVehicle);
+    int ped_side = CPedGeometryAnalyser::ComputeEntityHitSide(ped.GetPosition(), *m_pTargetVehicle);
+    int door_side = CPedGeometryAnalyser::ComputeEntityHitSide(m_vTarget, *m_pTargetVehicle);
     CVector normals[4];
     float dists[4];
     float d;
@@ -1480,7 +1480,7 @@ bool CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse::ProcessPed(CPed *pPed)
 
 void CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse::ComputeTarget(CVector &vTarget) const
 {
-    const CVector vPosToOpenDoor = CCarEnterExit::GetPositionToOpenCarDoor(*m_pTaskWaitForDoor->GetTargetVehicle(),
+    CVector vPosToOpenDoor = CCarEnterExit::GetPositionToOpenCarDoor(*m_pTaskWaitForDoor->GetTargetVehicle(),
                                                                            m_pTaskWaitForDoor->m_iTargetDoor);
     const CVector vVehiclePos = m_pTaskWaitForDoor->GetTargetVehicle()->GetPosition();
     CVector vDir;

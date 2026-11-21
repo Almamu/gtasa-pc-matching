@@ -158,8 +158,8 @@ void CAnimBlendNode::CalcDeltas()
 {
     if (m_pSequence->IsFlagSet(ABS_FLAG_HASROTATION))
     {
-        CAnimBlendKeyFrame *pKeyFrame = &m_pSequence->GetKeyFrame(m_iPreviousFrame);
-        CAnimBlendKeyFrame *pKeyFrame2 = &m_pSequence->GetKeyFrame(m_iCurrentFrame);
+        const CAnimBlendKeyFrame *pKeyFrame = &m_pSequence->GetKeyFrame(m_iPreviousFrame);
+        const CAnimBlendKeyFrame *pKeyFrame2 = &m_pSequence->GetKeyFrame(m_iCurrentFrame);
 
         InitSlerp(CQuaternion(pKeyFrame->m_quatRotation), CQuaternion(pKeyFrame2->m_quatRotation), &m_fTheta,
                   &m_fOOSinTheta);

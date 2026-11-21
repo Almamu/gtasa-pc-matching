@@ -927,7 +927,7 @@ void CTaskSimplePlayerOnFoot::PlayIdleAnimations(CPlayerPed *pPlayerPed)
          pPlayerPed->m_motionAnimGroup != ANIM_PLAYER_MUSCLE_PED))
         pPad->SetInputOccured();
 
-    int32 aIdleAnims[4][2] = {{ANIM_PLAYER_IDLE1, ANIM_PLAYER_IDLES_PED},
+    const int32 aIdleAnims[4][2] = {{ANIM_PLAYER_IDLE1, ANIM_PLAYER_IDLES_PED},
                               {ANIM_PLAYER_IDLE2, ANIM_PLAYER_IDLES_PED},
                               {ANIM_PLAYER_IDLE3, ANIM_PLAYER_IDLES_PED},
                               {ANIM_PLAYER_IDLE4, ANIM_PLAYER_IDLES_PED}};

@@ -471,7 +471,7 @@ Int32 CPopCycle::GetCurrentPercOther_Peds()
         {
             if (pPlayer->m_nPedFlags.bInVehicle && pPlayer->m_pMyVehicle)
             {
-                Int32 iModelID = pPlayer->m_pMyVehicle->GetModelIndex();
+                const int iModelID = pPlayer->m_pMyVehicle->GetModelIndex();
                 if (iModelID == MI_TAXI || iModelID == MI_CABBIE)
                     fWeatherMultiplier = 1.0f;
             }
