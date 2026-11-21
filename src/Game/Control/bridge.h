@@ -8,7 +8,7 @@ class CEntity;
 class CBridge
 {
 public:
-    // Declared as Android has them. Not defined here: no label for them has been found in this binary's data yet.
+    // As Android has them; bridge.cpp defines them (969018-969040), though nothing on PC reads them.
     static UInt32 TimeOfBridgeBecomingOperational;
     static Int32 State;
     static Int32 OldState;
