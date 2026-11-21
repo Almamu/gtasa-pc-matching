@@ -72,8 +72,5 @@ _IID_IShellLinkA,IID_IShellLinkA
 __CT??_R0?AVexception@@@8??0exception@@QAE@ABV0@@Z12,__CT??_R0?AVexception@@@8_822DE5
 __CT??_R0?AVlength_error@std@@@8??0length_error@std@@QAE@ABV01@@Z40,__CT??_R0?AVlength_error@std@@@8_4F42A0
 __CT??_R0?AVlogic_error@std@@@8??0logic_error@std@@QAE@ABV01@@Z40,__CT??_R0?AVlogic_error@std@@@8_4F4230
-__local_src_Game_Audio_UserTracks__$Ed[?userTracksStuff@@3VCUserTracksStuff@@A],nullsub_121
-__local_src_Game_Audio_UserTracks__MAX_HORIZ_MOUSE_ACCEL,unk_85f43c
-__local_src_Game_Audio_UserTracks__MIN_HORIZONTAL_ACCEL,unk_b6b96c
 __real@3d800000,unk_858620
 __stricmp,strcasecmp

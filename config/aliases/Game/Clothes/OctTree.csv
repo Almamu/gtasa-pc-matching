@@ -8,8 +8,4 @@ name,label
 ?InsertTree@COctTreeBase@@UAE_NEEE@Z,_ZN12COctTreeBase10InsertTreeEhhh
 ?ms_bFailed@COctTree@@1_NA,unk_bc12dc
 ?ms_level@COctTree@@1HA,_ZN8COctTree8ms_levelE
-__local_src_Game_Clothes_OctTree__$Ed[_octTreePool],sub_8566a0
-__local_src_Game_Clothes_OctTree__octNumber,unk_bc12d4
-__local_src_Game_Clothes_OctTree__octReducible,unk_bc12d8
-__local_src_Game_Clothes_OctTree__octTreePool,octTreePool
 __real@4f800000,unk_858c54

@@ -21,20 +21,6 @@ name,label
 ?TheText@@3VCText@@A,TheText
 ?bMissionPackGame@CGame@@2EA,_ZN5CGame16bMissionPackGameE
 _GxtErrorString,GxtErrorString
-__local_src_Game_Text_text_?aStr@?1??GxtCharToAscii@@YAPADPADE@Z@4PADA,unk_c1bdd0
-__local_src_Game_Text_text_?aStr@?1??GxtCharToAsciiForSaveLoad@@YAPADPAD@Z@4PADA,unk_c1bed0
-__local_src_Game_Text_text__$Ed[?TheText@@3VCText@@A],unknown_libname_203
-__local_src_Game_Text_text__FrenchUpperCaseTable,unk_8d3038 + 128
-__local_src_Game_Text_text__GAME_ACCELERATION_CONST,unk_c1b334
-__local_src_Game_Text_text__GAME_VELOCITY_CONST,unk_c1b33c
-__local_src_Game_Text_text__G_fGravity,unk_c1b338
-__local_src_Game_Text_text__HEADER_CONST_100_3_6,unk_c1b330
-__local_src_Game_Text_text__HEADER_CONST_1_50,unk_c1b32c
-__local_src_Game_Text_text__HEADER_CONST_3_6,unk_870f50
-__local_src_Game_Text_text__HEADER_CONST_50,unk_870f54
-__local_src_Game_Text_text__MAX_HORIZ_MOUSE_ACCEL,unk_870f4c
-__local_src_Game_Text_text__MIN_HORIZONTAL_ACCEL,unk_c1b328
-__local_src_Game_Text_text__UpperCaseTable,unk_8d3038
 __real@3d800000,unk_858620
 __real@3e8e38eb,unk_858630
 __real@3f800000,fOne

@@ -48,17 +48,6 @@ name,label
 ?gpBloodPoolTex@@3PAURwTexture@@A,gpBloodPoolTex
 ?m_FrameCounter@CTimer@@2IA,_ZN6CTimer14m_FrameCounterE
 ?ms_fTimeStep@CTimer@@2MA,_ZN6CTimer12ms_fTimeStepE
-__local_src_Game_Effects_fx_?debrisId@?4??AddDebris@Fx_c@@QAEXAAVCVector@@AAURwRGBA@@MH@Z@4HA,unk_a9ade4
-__local_src_Game_Effects_fx__GAME_ACCELERATION_CONST,unk_a9adf4
-__local_src_Game_Effects_fx__GAME_VELOCITY_CONST,unk_a9adfc
-__local_src_Game_Effects_fx__G_fGravity,unk_a9adf8
-__local_src_Game_Effects_fx__HEADER_CONST_100_3_6,unk_a9adf0
-__local_src_Game_Effects_fx__HEADER_CONST_1_50,unk_a9adec
-__local_src_Game_Effects_fx__HEADER_CONST_3_6,unk_85a5d4
-__local_src_Game_Effects_fx__HEADER_CONST_50,unk_85a5d8
-__local_src_Game_Effects_fx__MAX_HORIZ_MOUSE_ACCEL,unk_85a5d0
-__local_src_Game_Effects_fx__MIN_HORIZONTAL_ACCEL,unk_a9ade8
-__local_src_Game_Effects_fx__$Ed[?g_fx@@3VFx_c@@A],unknown_libname_154
 __real@00000000,fZero
 __real@38000100,unk_858c7c
 __real@38d1b717,unk_858fc4

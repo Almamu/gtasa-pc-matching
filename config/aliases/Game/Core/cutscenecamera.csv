@@ -9,14 +9,6 @@ name,label
 ?MAX_CUTJUMP_TIME@@3MA,unk_8d0f80
 ?TheCamera@@3VCCamera@@A,TheCamera
 ?ms_fTimeStepNonClipped@CTimer@@2MA,_ZN6CTimer22ms_fTimeStepNonClippedE
-__local_src_Game_Core_cutscenecamera_?ArrayMarkerFOV@?1??Process_FlyBy@CCam@@QAEXABVCVector@@MMM@Z@4IA,unk_bc4084
-__local_src_Game_Core_cutscenecamera_?ArrayMarkerFront@?1??Process_FlyBy@CCam@@QAEXABVCVector@@MMM@Z@4IA,unk_bc407c
-__local_src_Game_Core_cutscenecamera_?ArrayMarkerSource@?1??Process_FlyBy@CCam@@QAEXABVCVector@@MMM@Z@4IA,unk_bc4080
-__local_src_Game_Core_cutscenecamera_?ArrayMarkerUp@?1??Process_FlyBy@CCam@@QAEXABVCVector@@MMM@Z@4IA,unk_bc4088
-__local_src_Game_Core_cutscenecamera_?FirstFOVValue@?1??Process_FlyBy@CCam@@QAEXABVCVector@@MMM@Z@4MA,unk_bc4078
-__local_src_Game_Core_cutscenecamera_?PsuedoFOV@?1??Process_FlyBy@CCam@@QAEXABVCVector@@MMM@Z@4MA,unk_bc4074
-__local_src_Game_Core_cutscenecamera__MAX_HORIZ_MOUSE_ACCEL,unk_868b0c
-__local_src_Game_Core_cutscenecamera__MIN_HORIZONTAL_ACCEL,unk_bc408c
 __real@00000000,fZero
 __real@3c8efa35,unk_8595ec
 __real@3ca3d70a,unk_858b38

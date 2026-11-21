@@ -20,10 +20,6 @@ name,label
 ?gaGangColoursR@@3PAEA,gaGangColoursR
 ?m_CurrLevel@CTheZones@@2W4eLevelName@@A,_ZN9CTheZones11m_CurrLevelE
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
-__local_src_Game_Core_zones_?$S3@?1??Update@CTheZones@@SAXXZ@4IA,CTheZones__TimerFlags
-__local_src_Game_Core_zones_?CountSeconds@?1??Update@CTheZones@@SAXXZ@4IA,CTheZones__UpdateTimer
-__local_src_Game_Core_zones__MAX_HORIZ_MOUSE_ACCEL,unk_86505c
-__local_src_Game_Core_zones__MIN_HORIZONTAL_ACCEL,unk_ba671c
 __real@00000000,fZero
 __real@3ada740e,unk_865060
 __real@3d800000,unk_858620

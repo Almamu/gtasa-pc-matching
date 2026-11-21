@@ -36,8 +36,6 @@ name,label
 ?g_rwFlags@@3IA,flags
 ?ms_SinTable@CMaths@@2PAMA,unk_bb3e00
 ?ms_fTimeStep@CTimer@@2MA,_ZN6CTimer12ms_fTimeStepE
-__local_src_Game_Effects_fxEmitter__MAX_HORIZ_MOUSE_ACCEL,unk_85a774
-__local_src_Game_Effects_fxEmitter__MIN_HORIZONTAL_ACCEL,unk_a9ae70
 __real@00000000,fZero
 __real@38000100,unk_858c7c
 __real@38d1b717,unk_858fc4
