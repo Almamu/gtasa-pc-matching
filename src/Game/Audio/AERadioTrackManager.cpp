@@ -1543,7 +1543,10 @@ void CAERadioTrackManager::CheckForPause()
     float fFrequencyScalingFactor;
     if (TIMER_PAUSED)
     {
-        fFrequencyScalingFactor = m_bPlayRadioDuringPause ? 1.0f : 0.0f;
+        if (m_bPlayRadioDuringPause)
+            fFrequencyScalingFactor = 1.0f;
+        else
+            fFrequencyScalingFactor = 0.0f;
         m_bPausedLastFrame = true;
     }
     else if (IsVehicleRadioActive() || AudioEngine.IsAmbienceRadioActive())
