@@ -24138,7 +24138,6 @@ data/008cd7ec_unk_8cd7ec.asm
 data/008cd7f8_unk_8cd7f8.asm
 data/008cd800_ZN9CRenderer15ms_lodDistScaleE.asm
 data/008cd8a0_StatsPlayerList.asm
-data/008cde56_ZN6CStats16bShowUpdateStatsE.asm
 data/008cdecc_timeCycleStartHours.asm
 data/008cded8_timeCycleStartMinutes.asm
 data/008cdee0_unk_8cdee0.asm
