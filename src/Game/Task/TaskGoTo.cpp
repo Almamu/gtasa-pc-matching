@@ -49,10 +49,11 @@
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/WeaponInfo.h"
 
-const float CTaskSimpleGoTo::ms_fTargetRadius = 0.5f;
-
-// the squared speed below which a vehicle counts as stopped
+// the squared speed below which a vehicle counts as stopped. Defined ahead of CTaskSimpleGoTo::ms_fTargetRadius: the
+// original's .rdata (86fc74) has it first, and cl writes a file's constants in definition order
 const float g_VehicleAtRestSqr = 0.015625f;
+
+const float CTaskSimpleGoTo::ms_fTargetRadius = 0.5f;
 
 // the cosine of 22.5 degrees, which cl works out at startup (the file's static initializer at 852840)
 const float g_PedIkDiffDot = CMaths::Cos(PI / 8.0f);
@@ -3280,7 +3281,9 @@ CTask *CTaskComplexGoToAttractor::CreateFirstSubTask(CPed *pPed)
     return pSeq;
 }
 
-const float CTaskComplexGoToPointAnyMeans::ms_fTargetRadius = 0.5f;
+// set from CTaskSimpleGoTo's by its own dynamic initialiser (852860), into this file's .bss (c18db4), where TaskCar.cpp
+// and script8.cpp read it: the original's .rdata has no 0.5f for it, Android's text has the constant
+const float CTaskComplexGoToPointAnyMeans::ms_fTargetRadius = CTaskSimpleGoTo::ms_fTargetRadius;
 const float CTaskComplexGoToPointAnyMeans::ms_fOnFootDistance = 50.0f;
 
 CTaskComplexGoToPointAnyMeans::CTaskComplexGoToPointAnyMeans(const int iMoveState, const CVector &vTarget,
@@ -3518,10 +3521,6 @@ float CTaskComplexTurnToFaceEntityOrCoord::ComputeTargetHeading(CPed *pPed) cons
 
 const float CTaskComplexFollowPatrolRoute::ms_fTargetRadius = 0.5f;
 const float CTaskComplexFollowPatrolRoute::ms_fSlowDownDistance = 5.0f;
-// A copy of CTaskSimpleGoTo::ms_fTargetRadius, set by its own dynamic initialiser (852860), that nothing else reads: its name
-// is unknown
-// real name unknown: a copy of CTaskSimpleGoTo::ms_fTargetRadius that nothing reads (was unk_c18db4)
-float fTargetRadiusCopy = CTaskSimpleGoTo::ms_fTargetRadius;
 CPatrolRoute CTaskComplexFollowPatrolRoute::ms_patrolRoute;
 
 CTaskComplexFollowPatrolRoute::CTaskComplexFollowPatrolRoute(const int iMoveState, const CPatrolRoute &route,

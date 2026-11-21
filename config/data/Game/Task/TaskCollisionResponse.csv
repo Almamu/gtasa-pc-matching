@@ -1,4 +1,5 @@
 address,source,symbol,size,fill
+86f10c,src/Game/Task/TaskCollisionResponse.cpp,_MAX_HORIZ_MOUSE_ACCEL,92,00
 86f168,src/Game/Task/TaskCollisionResponse.cpp,??_7CTaskSimpleHitFromBehind@@6B@,40,00
 86f190,src/Game/Task/TaskCollisionResponse.cpp,??_C@_0O@NBOCEOOB@HitFromBehind?$AA@,16,00
 86f1a0,src/Game/Task/TaskCollisionResponse.cpp,??_7CTaskSimpleHitWall@@6B@,40,00

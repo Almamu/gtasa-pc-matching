@@ -35,7 +35,18 @@ CSprite2d CFont::PS2Sprite[FO_MAX_PS2_SYMBOLS];
 // the precompiled header lays the plain ones out last defined first
 CFontSize CFont::Size[2];
 
-extern "C" UInt16 foreign_table[128];
+// Android's (font.cpp), defined here: PC's entry 0x30 is 0 where Android's is 0x5f. The original's .data has it at 8d5bd8,
+// this file's only .data
+extern "C" UInt16 foreign_table[128] = {
+    0,    0,    0,    0,    0,    0, 0,    0,    0,    0,    0,    0,    0,    0,    0,    0,
+    0,    0,    0,    0,    0,    0, 0,    0,    0,    0,    0,    0,    0,    0,    0,    0,
+    0,    0xb0, 0,    0,    0,    0, 0,    0,    0,    0,    0,    0,    0,    0,    0,    0,
+    0,    0,    0,    0,    0xb1, 0, 0,    0,    0,    0,    0x5f, 0,    0,    0,    0,    0xaf,
+    0x80, 0x81, 0x82, 0,    0x83, 0, 0x84, 0x85, 0x86, 0x87, 0x88, 0x89, 0x8a, 0x8b, 0x8c, 0x8d,
+    0,    0xad, 0x8e, 0x8f, 0x90, 0, 0x91, 0,    0,    0x92, 0x93, 0x94, 0x95, 0,    0,    0x96,
+    0x97, 0x98, 0x99, 0,    0x9a, 0, 0x9b, 0x9c, 0x9d, 0x9e, 0x9f, 0xa0, 0xa1, 0xa2, 0xa3, 0xa4,
+    0,    0xae, 0xa5, 0xa6, 0xa7, 0, 0xa8, 0,    0,    0xa9, 0xaa, 0xab, 0xac, 0,    0,    0,
+};
 
 static char fontBuffer[512];
 static char *pFontBufferPosn;
