@@ -135,7 +135,7 @@ void CClothes::LoadClothesFile()
     };
     ClothesLoadingState loadingState = LOADING_NOTHING;
     char *pLine;
-    char whitespace[] = " \t,";
+    const char whitespace[] = " \t,";
     int32 fd;
     char *pToken1;
     char *pToken2;
