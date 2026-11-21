@@ -35,7 +35,8 @@ public:
 // PlaceFurniture, PlaceObject and GetTileCentre write a tile's offset from the box's centre out as
 // `(-m_box->m_width * 0.5f) + x`, not as a macro: libGTASA has the neg, the member, the product and the sums on
 // columns of their own, and an r15c splice of this text gives GetTileCentre's columns exactly (1812-1814) and
-// PlaceObject's with its `*`s aligned (1124-1126). Without the bracket cl makes x - width * 0.5f of it (#759)
+// PlaceObject's and PlaceFurniture's with their `*`s aligned (1124-1126, 810-818: two spaces after m_width and
+// m_depth). Without the bracket cl makes x - width * 0.5f of it (#759)
 
 Interior_c::Interior_c()
 {
@@ -550,14 +551,15 @@ CEntity *Interior_c::PlaceFurniture(Furniture_c *pFurn, int32 x, int32 y, float 
 
             if (heightInfo == 1 || heightInfo == 2)
             {
-                objMat.Translate((-m_box->m_width * 0.5f) + x + xOff + 0.5f,
-                                 (-m_box->m_depth * 0.5f) + y + yOff + 0.5f,
+                objMat.Translate((-m_box->m_width  * 0.5f) + x + xOff + 0.5f,
+                                 (-m_box->m_depth  * 0.5f) + y + yOff + 0.5f,
                                  (-m_box->m_height * 0.5f) + z);
             }
             else if (heightInfo == 0)
             {
-                objMat.Translate((-m_box->m_width * 0.5f) + x + xOff + 0.5f,
-                                 (-m_box->m_depth * 0.5f) + y + yOff + 0.5f, m_box->m_height * 0.5f - z);
+                objMat.Translate((-m_box->m_width  * 0.5f) + x + xOff + 0.5f,
+                                 (-m_box->m_depth  * 0.5f) + y + yOff + 0.5f,
+                                 m_box->m_height * 0.5f - z);
             }
 
             finalMat = entityMat * objMat * rotMat;
@@ -769,8 +771,8 @@ CEntity *Interior_c::PlaceObject(bool8 isStealable, Furniture_c *pFurn, float x,
     CVector bbMax = colModel.GetBoundBox().m_vecMax;
 
     CVector pos;
-    pos.x = (-m_box->m_width * 0.5f) + x;
-    pos.y = (-m_box->m_depth * 0.5f) + y;
+    pos.x = (-m_box->m_width  * 0.5f) + x;
+    pos.y = (-m_box->m_depth  * 0.5f) + y;
     pos.z = (-m_box->m_height * 0.5f) + z - bbMin.z;
 
     if (g_furnitureMan.m_furnitureEntityPool.GetNumItems() > 0)

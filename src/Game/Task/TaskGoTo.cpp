@@ -3653,12 +3653,11 @@ CTask *CTaskComplexFollowPatrolRoute::CreateSubTask(const int iTaskType)
         break;
     }
     case CTaskTypes::TASK_COMPLEX_FOLLOW_NODE_ROUTE:
-        // one return, as libGTASA's epilogue on 6357's row has it: the empty route's NULL store is the same value p
-        // already holds (class U, as #3418's arms: an r15c splice gives libGTASA's code and location lists with it
-        // and without it, and it has no row); cl needs it, where Android's `!= 0` block is 11 bytes off
-        if (m_pRoute->GetSize() == 0)
-            p = NULL;
-        else
+        // one return, as libGTASA's epilogue on 6357's row has it: Android's `!= 0` block, with the empty route's
+        // NULL store, the same value p already holds, as its else (class U, as the #3296 ruling on #3418's arms: an
+        // r15c splice gives libGTASA's code and location lists with it and without it, and it has no row); cl needs
+        // it, without it the block is 11 bytes off
+        if (m_pRoute->GetSize() != 0)
         {
             if (m_iProgress == m_pRoute->GetSize())
                 m_iProgress--;
@@ -3668,6 +3667,8 @@ CTask *CTaskComplexFollowPatrolRoute::CreateSubTask(const int iTaskType)
                                                 CTaskComplexFollowNodeRoute::ms_fFollowNodeThresholdHeightChange,
                                                 false, -1, true);
         }
+        else
+            p = NULL;
         break;
     case CTaskTypes::TASK_NONE:
         p = new CTaskSimpleNone();
