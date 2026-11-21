@@ -152,6 +152,10 @@ public:
     static void DozerCheat();
     static void StuntPlaneCheat();
     static void MonsterTruckCheat();
+    // libGTASA's DWARF declares this (cheat.h:324), as Android's header does; no libGTASA unit defines it, nor does PC:
+    // a payment (#3499) for Stats.cpp's count window (55a780), after the members cheat.h, carctrl.h and gamelogic.h
+    // gained (#2746)
+    static void GenerateCheatHashKeys();
     static void ClearVehiclePopulationCheats(eCheat thisCheat)
     {
         if (m_aCheatsActive[BEACHPARTY_CHEAT] && thisCheat != BEACHPARTY_CHEAT)

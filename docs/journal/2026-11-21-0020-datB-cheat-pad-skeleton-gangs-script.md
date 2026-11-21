@@ -18,8 +18,13 @@ bytes `count`, but the unnamed labels there are elements of arrays and structs t
     `m_aCheatsActive` first, so it comes after `m_CheatString`.
   - `m_bHasPlayerCheated` and the 4 bytes come after the plain globals, so they take a zero initialiser (class K,
     #3296). The 4 bytes are Android's `int CCheat::m_nLastScriptBypasstime` (libGTASA's cheat.h:197), now declared in
-    cheat.h. That costs one symbol in carctrl.cpp, Init_overlay.cpp and Stats.cpp: `try-func.py` on all three and
-    `--all` stay at 0 failed.
+    cheat.h. That costs one symbol in carctrl.cpp, Init_overlay.cpp and Stats.cpp. Alone it keeps all three, but
+    together with datA's #3640 (carctrl.h +2, gamelogic.h) Stats.cpp's CStats::ConstructStatLine (55a780) differs by 3
+    bytes. Measured by top-of-file shifts on the merge, Stats' function matches at -8, -7, -5, -3, -2 and +1 to +3, and
+    differs at -6, -4, -1, 0 and +4. carctrl.cpp's 430050 and Init_overlay.cpp's 5bd830 match from -3 to +3. So one
+    more symbol in cheat.h pays it: libGTASA's `CCheat::GenerateCheatHashKeys()` (its cheat.h:324, also in Android's
+    header), which no libGTASA unit defines and PC doesn't have, declared as #3499's payments are. Android's
+    `m_bShowMappings` (cheat.h:199) would cost the same, but libGTASA defines it.
 - **Pad.cpp:** Pad.h's inlines touch `NewKeyState`, `OldKeyState`, `m_bMapPadOneToPadTwo` and the two mouse states, in
   that order.
   - The plain globals are `TempKeyState`, `OldKeyState` and `NewKeyState`.
