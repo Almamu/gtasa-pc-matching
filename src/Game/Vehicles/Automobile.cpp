@@ -3199,7 +3199,8 @@ void CAutomobile::SetupSuspensionLines()
 
         if (GetVehicleType() == VEHICLE_TYPE_QUADBIKE)
         {
-            posn.x = posn.x > 0.0f ? posn.x + 0.15f : posn.x - 0.15f;
+            if (posn.x > 0.0f) posn.x += 0.15f;
+            else posn.x -= 0.15f;
         }
 
         m_aWheelSuspensionHeights[i] = posn.z;
