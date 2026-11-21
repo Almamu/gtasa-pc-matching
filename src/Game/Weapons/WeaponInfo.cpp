@@ -99,6 +99,7 @@ int32 CWeaponInfo::GetWeaponReloadTime()
 {
     if (IsWeaponFlagSet(WEAPONINFO_RELOAD))
     {
+        // the rows can't tell this `else return 1000;` from an else-less `return 1000;` and a blank line (sel)
         if (IsWeaponFlagSet(WEAPONINFO_TWIN_PISTOL))
             return 2000;
         else

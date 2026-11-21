@@ -350,6 +350,8 @@ void CAEWeaponAudioEntity::WeaponReload(eWeaponType WeaponType, CPhysical *pPare
         return;
     }
 
+    // libGTASA's selects sit on each if/else's true arm (column 5); the rows can't tell how the else arms were laid
+    // out (sel2)
     switch (WeaponType)
     {
     case WEAPONTYPE_PISTOL:

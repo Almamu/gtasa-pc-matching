@@ -973,7 +973,8 @@ RpAtomic *CCustomRoadsignMgr::RenderRoadsignAtomic(RpAtomic *pAtomic, const CVec
     const float distSqr = vecDist.MagnitudeSqr();
 
     // libGTASA has one return (its epilogue on 1184's return row) and the far test's taken edge goes straight to it,
-    // with no code of its own, while the near test is that test's `else if(` (1164:10/18, against 1160:5/13)
+    // with no code of its own, while the near test is that test's `else if(` (1164:10/18, against 1160:5/13). Its
+    // three lines (1161-1163) have no rows, so what the far arm held (a comment, nothing) is left open (aud14)
     if (distSqr > 250000.0f)
     {
     }
