@@ -21,8 +21,8 @@ five runs this way, each with the same bytes:
   drop out and the exe keeps only the definition (script5.cpp:39-42). `FF FF` occurs all over the exe, so the
   `config/data` row was written by hand, not by data-rows.py.
 - **protCheck.cpp .bss c8cee8-c8cf68 (0x80):** Android's and libGTASA's `UInt32 g_protCheck_00` to `g_protCheck_31`
-  (protCheck.cpp:7-10 in both), after `trapDisplay` and `triggerDisplay`. They're defined first in the file
-  (protCheck.cpp:10-14) so that they come out last, as `/Yu`'s `.bss` is in reverse definition order
+  (Android's protCheck.cpp:8-12, libGTASA's DWARF :7-14), after `trapDisplay` and `triggerDisplay`. They're defined
+  first in the file (protCheck.cpp:10-14) so that they come out last, as `/Yu`'s `.bss` is in reverse definition order
   ([decompiling.md](../decompiling.md#the-original-was-built-with-a-precompiled-header)).
 - **bridge.cpp .bss 969018 (0x28):** the ten `CBridge` statics that bridge.h already declared (Android bridge.cpp:4-13),
   ahead of the file's header constants (ours at bridge.cpp:8-17). Nothing on PC reads them, so without definitions
