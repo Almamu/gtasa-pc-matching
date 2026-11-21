@@ -81,7 +81,10 @@ extern RwTexDictionary *vehicleTxd;
 const char *GetFilename(const char *pPath)
 {
     const char *pLastSlash = strrchr(pPath, '\\');
-    return pLastSlash ? pLastSlash + 1 : pPath;
+    if (pLastSlash)
+        return pLastSlash + 1;
+    else
+        return pPath;
 }
 
 void LoadingScreenLoadingFile(const char *pFilename)
