@@ -40,3 +40,25 @@ can overrule it: TaskCarUtils.obj has `GetAnimSequences` out of line (4d1350), c
 times. Where cl needs the form the record contradicts, the passes tagged it (#3464, #3473): `SetEntryExitFlagWithIndex`
 (GetSlot inlined, no GetEntryExit), `ReadStreamedScriptData` (ReadInt32FromScript at 516/530/544/564),
 `TestLineAgainstWater` (CMaths::Abs at 1583), `ProcessControlInputs` (CMaths::Clamp at 8424).
+
+**FromSubtract against `operator-`, and setters (hlp, #3718).** The records also decide between our
+`v.FromSubtract(a, b)` and Android's `a - b`, and Android's text is often the wrong one there. hlp listed every
+function where ours calls FromSubtract and Android writes `operator-` (`~/.cache/gtasa-pc/fm/hlp/bin/cmp.py`, direct
+inlined records per function from nol5's `dw.pickle`). In all 9 functions libGTASA has FromSubtract inlined, so ours
+stood as it was (ReactToGunAimedAt, the Flee tasks, IsVehicleInRange, FindNearestFire, WalkRoundObject,
+SeekEntityAiming, AddPedAtAttractor and CTaskComplexMedicTreatInjuredPed::ControlSubTask). The line count backs it
+too. A FromSubtract call is a statement of its own, so it takes a line between the vector's declaration and the next
+statement. In ControlSubTask (65abf0), `vDiff` and `fDiffSqr` are two lines apart at both sites (605/607, 702/704),
+which Android's one-line `CVector vDiff = vAmbulancePos - m_vTarget;` can't fit. hlp kept the FromSubtract and added
+the DWARF's `const CVector &vAmbulancePos` reference (604, 701; TaskEmergencyServices.cpp:410, 478 on #3718's branch).
+
+Inlined setters are a cheap lead the same way. Where libGTASA inlines `SetMoveSpeed` or `SetTurnSpeed` and ours
+stores the member directly, the call usually gives the same bytes. CTrain::ProcessControl's derailed arm took
+`SetTurnSpeed(-1.0f * m_vecTurnSpeed)` twice (inlined at 1331/1334; train.cpp:777, 780), and
+StopPlayerMovingFromDirection took `SetMoveSpeed(Speed)` (891; gamelogic.cpp:614), all the same bytes. hlp's `gen.py`
+lists every Set*/Get* inline the DWARF has and our body never calls (375 rows, mostly mobile code). Its function
+ranges come from nol5's `an2.jsonl`, which was built on 69da535f8 and has drifted a few lines in some files
+(pickups.cpp +6), so small functions give false hits: check each one by hand. A record can also contradict a form
+cl needs. CFireManager::Update (53af00) inlines DotProduct and `CPlaceable::GetForward` at 250 and has no `Forward`
+local, but Android's DotProduct in either operand order is 6 bytes off, so ours keeps its local and is tagged #3473
+now.

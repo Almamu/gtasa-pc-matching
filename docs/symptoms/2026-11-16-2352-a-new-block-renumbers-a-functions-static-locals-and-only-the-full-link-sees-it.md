@@ -18,3 +18,10 @@ a function's statics at function level whatever block they're declared in, so a 
 function level on a line inside a block can be a static (51c760's `theCameraRoughDistToGround` is the static 30.0f PC had as
 `unk_8ccdb8`), or a constant clang folded (621e00's `minSpeed`, 687f30's run-speed constant, 4a2c40's fade bounds,
 533790's three axes); neither is evidence of function scope.
+
+Moving a static's own declaration renumbers it the same way, as does making a file static a function static. Take
+the new decorated name from try-func's `__local_src_...` mapping lines before you edit the alias and data rows; don't
+work it out. inv (#3711) moved PreRenderAfterTest's static below `angleWobble` and named it `wobbleDepth`, and its
+`?1?` became `?GE@` (config/data/Game/Peds/Ped.csv:48, config/aliases/Game/Peds/Ped.csv:167). nol5's PedIK statics
+got `?CJ@` and `?BG@`
+([11-20-1706](2026-11-20-1706-a-file-scope-global-moved-into-its-function-as-a-static-keeps-cl-13s-bytes-but-needs-its-own-data-row.md)).

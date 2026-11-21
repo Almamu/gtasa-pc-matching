@@ -31,3 +31,21 @@ five runs this way, each with the same bytes:
 protCheck's run only became placeable after crV (#3704) moved the six header constants that had straddled it to
 event.cpp. So after any change that moves rows between owners, run data-map again: a block that was owned twice can
 now have one owner.
+
+**Search all of libGTASA's globals, not only the neighbours' (datL, #3715).** Slide each unread run's 8-byte windows
+over every initialised global in libGTASA's `.data`/`.rodata` (`~/.cache/gtasa-pc/fm/datL/bin/sweep.py`, over
+`lgvars.py`'s variables by unit) and name the DWARF variable each hit belongs to. datJ had listed these runs as "in no
+Android file", and the search found their owners, each placed with the same bytes:
+
+- **TaskPlayer.cpp 8d2f94:** CTaskSimplePlayerOnFoot's seven statics (`FIGHTER_HEADING_CHANGE_RATE` ..
+  `SPRINT_RELEASESUB`, Android's TaskPlayer.cpp:49-55, declared in the header), then `FIGHTER_STICK_BACKWARD_LIMIT` and
+  `FIGHTER_STICK_TURNONSPOT_LIMIT` (Android :810-811, DWARF :1015-1016), ahead of the swim statics (TaskPlayer.cpp:43-49,
+  124-127).
+- **PedFight.cpp 8d220c:** `gArse1`, `gOldArse` and `gArse2` (Android :34-36; PedFight.cpp:48-50).
+- **CopPed.cpp 8d1334:** `fShootingRange[4] = {30, 35, 40, 40}` (Android :13, DWARF :64; CopPed.cpp:16).
+- **PC_GrassRenderer.cpp 8d1330:** `static uint16 m_currScanCode = 0xFFFF`, the DWARF's file static (:87), right after
+  `m_farDist`, whose row grew from 4 to 8 bytes (PC_GrassRenderer.cpp:16-19).
+
+The runs datL left are in `fm/datL-result.txt`. Among them are 8d21f8's five floats and 8d2218's two `int[17]` next to
+PedFight's, which match no libGTASA variable, and 8a6161's `FF`
+([11-21-1701](2026-11-21-1701-a-one-byte-data-section-can-start-at-an-odd-address-so-a-byte-after-another-units-bool-can-be-the-next-units.md)).
