@@ -30,8 +30,7 @@ struct rpMaterialGlobals
 };
 
 /* RenderWare's (not in the DWARF) */
-#define RWMATERIALGLOBAL(var) \
-    (((rpMaterialGlobals *)(((RwUInt8 *)RwEngineInstance) + materialModule.globalsOffset))->var)
+#define RWMATERIALGLOBAL(var) (RWPLUGINOFFSET(rpMaterialGlobals, RwEngineInstance, materialModule.globalsOffset)->var)
 
 /* Android's, static there too, with its values, which are the original's: the file's .data (8d62a4-8d62d0) */
 static RwPluginRegistry materialTKList = {sizeof(RpMaterial), sizeof(RpMaterial), 0, 0, NULL, NULL};

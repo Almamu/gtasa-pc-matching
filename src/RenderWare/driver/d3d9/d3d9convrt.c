@@ -148,6 +148,8 @@ _rwD3D9RGBToPixel(void *pixelOut, void *colIn, RwInt32 format)
         pixel = (RwUInt32)D3D9LUMINANCE(col) * col->alpha / 255;
         break;
 
+    /* These two are RWRGBALONG's shifts written out: the macro's (RwUInt32) casts are two more front-end numbers ahead
+       of _rwD3D9RasterSetFromImage (8001e0), whose VC6 room is -31..+1 (one cast keeps, two break it) */
     case rwRASTERFORMAT8888:
         pixel = ((col->alpha << 24) | (col->red << 16) | (col->green << 8) | col->blue);
         break;
@@ -1511,25 +1513,25 @@ D3D9ConvR8G8B8A8ToL6V5U5(const RwRGBA *rgbIn)
 static RwUInt32
 D3D9ConvR8G8B8A8ToX8R8G8B8(const RwRGBA *rgbIn)
 {
-    return (0xff << 24) | (rgbIn->red << 16) | (rgbIn->green << 8) | rgbIn->blue;
+    return RWRGBALONG(rgbIn->red, rgbIn->green, rgbIn->blue, 0xff);
 }
 
 static RwUInt32
 D3D9ConvR8G8B8A8ToX8B8G8R8(const RwRGBA *rgbIn)
 {
-    return (0xff << 24) | (rgbIn->blue << 16) | (rgbIn->green << 8) | rgbIn->red;
+    return RWRGBALONG(rgbIn->blue, rgbIn->green, rgbIn->red, 0xff);
 }
 
 static RwUInt32
 D3D9ConvR8G8B8A8ToA8R8G8B8(const RwRGBA *rgbIn)
 {
-    return (rgbIn->alpha << 24) | (rgbIn->red << 16) | (rgbIn->green << 8) | rgbIn->blue;
+    return RWRGBALONG(rgbIn->red, rgbIn->green, rgbIn->blue, rgbIn->alpha);
 }
 
 static RwUInt32
 D3D9ConvR8G8B8A8ToA8B8G8R8(const RwRGBA *rgbIn)
 {
-    return (rgbIn->alpha << 24) | (rgbIn->blue << 16) | (rgbIn->green << 8) | rgbIn->red;
+    return RWRGBALONG(rgbIn->blue, rgbIn->green, rgbIn->red, rgbIn->alpha);
 }
 
 static RwUInt32
@@ -1863,7 +1865,7 @@ D3D9Raster24_32LinearSetFromImage(RwRaster *raster, RwImage *image)
             {
                 const RwRGBA *color = &image->palette[i];
 
-                palette[i] = (0xff << 24) | (color->red << 16) | (color->green << 8) | color->blue;
+                palette[i] = RWRGBALONG(color->red, color->green, color->blue, 0xff);
             }
         }
         else if ((RwRasterGetFormat(raster) & rwRASTERFORMATPIXELFORMATMASK) == rwRASTERFORMAT8888)
@@ -1873,7 +1875,7 @@ D3D9Raster24_32LinearSetFromImage(RwRaster *raster, RwImage *image)
             {
                 const RwRGBA *color = &image->palette[i];
 
-                palette[i] = (color->alpha << 24) | (color->red << 16) | (color->green << 8) | color->blue;
+                palette[i] = RWRGBALONG(color->red, color->green, color->blue, color->alpha);
             }
         }
         else

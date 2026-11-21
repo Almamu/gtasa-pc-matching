@@ -165,6 +165,8 @@ RwReal _rwMatrixIdentityError(const RwMatrix *matrix)
     error_z = (mz->z - ((RwReal)1));
     error_z = mz->x * mz->x + mz->y * mz->y + error_z * error_z;
 
+    /* Written out: RwV3dDotProduct(mw, mw) brackets each product, and VC6 schedules those differently from the
+       original */
     error_w = mw->x * mw->x + mw->y * mw->y + mw->z * mw->z;
 
     result = error_x + error_y + error_z + error_w;

@@ -19,8 +19,8 @@ typedef struct _D3DCAPS9
 extern void _rwD3D9SetTextureAnisotropyOffset(RwInt32 anisotOffset);
 
 /* the texture's maximum anisotropy, at the offset the plugin was registered with */
-#define ANISOTEXTFROMTEXTURE(texture) (*((RwUInt8 *)(texture) + anisotTextureOffset))
-#define ANISOTEXTFROMCONSTTEXTURE(texture) (*((const RwUInt8 *)(texture) + anisotTextureOffset))
+#define ANISOTEXTFROMTEXTURE(texture) (*RWPLUGINOFFSET(RwUInt8, texture, anisotTextureOffset))
+#define ANISOTEXTFROMCONSTTEXTURE(texture) (*RWPLUGINOFFSETCONST(RwUInt8, texture, anisotTextureOffset))
 
 static const RwInt8 anisotDefault = 1;
 

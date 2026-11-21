@@ -1,7 +1,5 @@
 #include <rwcore.h>
 
-#include "rwstring.h"
-
 #include <string.h>
 
 /* The SDK's rwgrp.obj (rwcore.lib, stamped 48 build 9044) has the same bytes as the game. Android has no rwgrp, so this
