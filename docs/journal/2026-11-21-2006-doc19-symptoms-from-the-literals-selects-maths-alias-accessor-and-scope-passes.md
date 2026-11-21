@@ -1,8 +1,8 @@
 # 2026-11-21: symptoms from the literals, selects, maths, alias-row, accessor and scope passes (doc19)
 
 **Done:** went through the rules found since doc18 that no symptoms file had yet: lit #3722, lds9 #3723, mth #3730,
-sel #3732, als #3733 and its follow-up #3743, set #3742, and scp #3746 (open while this was written; its lines are
-cited from its branch, merged here). Each claim was checked against main at 52b1adaea plus #3746: source lines and
+sel #3732, als #3733 and its follow-up #3743, set #3742, and scp #3746 (merged as 604ac6724 while this was written, with
+the same source as the branch cited). Each claim was checked against main at 604ac6724: source lines and
 comments, config/aliases, config/data and config/matched rows, build.py's `ready_object`, and lds9's saved libGTASA
 rows for FindSector (278:4 four lines after the test at 274).
 
