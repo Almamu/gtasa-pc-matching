@@ -42,3 +42,23 @@ Leads to skip: a lead's local that's assigned after its declaration (a loop coun
 written through a reference is a mispairing, not a qualifier. qul skipped five of these. The typedef spellings of the
 same pairing are in
 [11-21-0401](2026-11-21-0401-libgtasas-dwarf-keeps-typedef-names-so-a-plain-int-there-backs-int-over-int32.md).
+
+**The parameter sweep (prm, #3758).** prm compared every mapped cl 13 function's parameter list with its libGTASA
+formal-parameter DIEs directly, with no splice needed: 9,692 functions, including those whose splice never compiled.
+The earlier passes had compared names only (rsw3), or reached only functions whose splice compiled (typ, qul). 17
+signatures in 8 files were left, and all of them landed with the same bytes:
+- top-level `const` removed where the DWARF has none: six `CEvent*` constructors (CEventGunShot's `bSilent`,
+  CEventKnockOffBike's four, ...; Events.cpp:650, 2473) and `CTaskComplexWalkRoundCar`'s `bGoingForDoor`
+  (TaskCollisionResponse.cpp:836, where Android has `const` and the DWARF doesn't). The DWARF's `const` on the other
+  parameters of those constructors stays;
+- typedef respellings, which are free on parameters too, as they are on locals: `ClumpCollisionStreamRead`'s
+  `RwInt32` (CollisionPlugin.cpp:56), `DisplayScriptStatUpdateMessage`'s `bool8` for `UInt8`, `FightHitCar`'s
+  `UInt8`, the KillPedOnFoot constructors' `Int32`, and `SayJacked`/`SayJacking`'s `UInt32`;
+- a header declaration's parameter renamed: `CAEStreamingChannel::SetBassEQ(Int8 mode, ...)` in the .h and the .cpp
+  (AEStreamingChannel.h:68). cwprobe's rooms didn't move, as
+  [11-20-0038](2026-11-20-0038-parameter-names-cost-no-symbols-and-what-a-function-bodys-statements-cost.md) predicts.
+
+What's left differs by platform. 64 functions have another count (CPad's touch arguments, CMemoryMgr's extra one,
+CAE*Channel's `pDirectSound`), and about 145 parameters have another underlying type (`u_native` for 75 file ids,
+`GxtChar *` for `char *` 48 times, `SArray` for `std::vector`, `OALSource *`). Those change the decorated name, so
+they stay as PC has them.
