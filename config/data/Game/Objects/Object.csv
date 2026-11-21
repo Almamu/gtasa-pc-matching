@@ -2,6 +2,7 @@ address,source,symbol,size,fill
 866f3c,src/Game/Objects/Object.cpp,_MAX_HORIZ_MOUSE_ACCEL,36,00
 866f60,src/Game/Objects/Object.cpp,??_7CObject@@6B@,92,00
 866fbc,src/Game/Objects/Object.cpp,__real@40d55555,4,00
+866fc0,src/Game/Objects/Object.cpp,__real@3cb851ec,4,00
 866fc4,src/Game/Objects/Object.cpp,__real@45034000,4,00
 866fc8,src/Game/Objects/Object.cpp,__real@3face9cc,8,00
 866fd0,src/Game/Objects/Object.cpp,__real@3fef0a3d80000000,8,00

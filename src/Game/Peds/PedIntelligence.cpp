@@ -66,7 +66,39 @@ inline int CPedIntelligence::GetPedDecisionMakerTypeInGroup() const
 // Android's calls strcasecmp, which the PC build links as _stricmp
 #define strcasecmp _stricmp
 
+// The file's .rdata (86c8a8-86c948), after the headers' constants: the scanners' constants in the exe's order, which is
+// libGTASA's (its .rodata and DIE order) and Android's PedIntelligence.cpp:57-76 and 1014-1019. The original defined
+// each class's constants just before its functions (the DWARF's g_HalfPedHeight is at line 1158, after the vehicle
+// scanner's and right before ScanForVehiclePotentialCollisionEvents), but this file's functions aren't in the original's
+// order (the sexy ped and fire scanners come first here), so they're one block, ahead of every use of the ints.
 const int CEntityScanner::ms_iScanPeriod = 16;
+const int CAttractorScanner::ms_iScanPeriod = 1500;
+const int CAttractorScanner::ms_iScanLatency = 3000;
+const float CPedPotentialCollisionScanner::ms_fPedAvoidDistance = 2.5f;
+const float CVehiclePotentialCollisionScanner::ms_fVehiclePotentialRunOverDistance = 4.0f;
+const float CVehiclePotentialCollisionScanner::ms_fVehicleThreatMultiplier = 2.0f;
+const float CVehiclePotentialCollisionScanner::ms_fMinAvoidSpeed = 0.05f;
+const float CVehiclePotentialCollisionScanner::ms_fMinAvoidScaredSpeed = 0.3f;
+const float CVehiclePotentialCollisionScanner::ms_fSlowDiveDist = -0.5f;
+const float CVehiclePotentialCollisionScanner::ms_fFastDiveDist = 0.1f;
+const float CVehiclePotentialCollisionScanner::ms_fVehicleAvoidDistance = 5.0f;
+const float CVehiclePotentialCollisionScanner::ms_fMinIntersectionLength = 0.5f;
+const int CVehiclePotentialCollisionScanner::ms_iPeriod = 500;
+// the DWARF's file-scope constant (libGTASA folds it; PC reads it from memory, 86c8e8)
+const float g_HalfPedHeight = 0.5f;
+const float CBuildingPotentialCollisionScanner::ms_fLookAheadDistanceWalking = 4.0f;
+const float CBuildingPotentialCollisionScanner::ms_fLookAheadDistanceRunning = 8.0f;
+const float CBuildingPotentialCollisionScanner::ms_fNormalZThreshold = 0.707f;
+const int CBuildingPotentialCollisionScanner::ms_iPeriod = 500;
+const float CObjectPotentialCollisionScanner::ms_fObjectAvoidDistance = 7.5f;
+const float CObjectPotentialCollisionScanner::ms_fMinIntersectionLength = 0.5f;
+const int CObjectPotentialCollisionScanner::ms_iPeriod = 500;
+const int32 CSexyPedScanner::ms_iScanPeriod = 500;
+const int32 CSexyPedScanner::ms_iSexyPedLatencyPeriod = 3000;
+const int32 CSexyPedScanner::ms_fSexyPedRange = 100;
+const int CNearbyFireScanner::ms_iLatencyPeriod = 100;
+const float CNearbyFireScanner::ms_fNearbyFireRange = 20.0f;
+const float CNearbyFireScanner::ms_fPotentialWalkIntoFireRange = 4.0f;
 
 // The file's .data (8d2358-8d239c), Android's definitions in Android's order, which is the original's
 int CPedAcquaintanceScanner::ms_iAcquaintanceScanPeriod = 500;
@@ -2255,10 +2287,6 @@ void CDecisionMakerTypes::AddEventResponse(const int iDecisionMakerIndex, const 
     decisionMaker.AddEventResponse(index, iTaskType, pProbs, pBools);
 }
 
-const int32 CSexyPedScanner::ms_iScanPeriod = 500;
-const int32 CSexyPedScanner::ms_iSexyPedLatencyPeriod = 3000;
-const int32 CSexyPedScanner::ms_fSexyPedRange = 100;
-
 void CSexyPedScanner::ScanForSexyPedEvents(const CPed &ped, CEntity **ppNearbyPeds, const int iMaxNumPeds)
 {
     if (!m_timer.IsSet())
@@ -2326,8 +2354,6 @@ void CSexyPedScanner::ScanForSexyPedEvents(const CPed &ped, CEntity **ppNearbyPe
         }
     }
 }
-
-const int CNearbyFireScanner::ms_iLatencyPeriod = 100;
 
 void CNearbyFireScanner::ScanForNearbyFires(const CPed &ped)
 {
@@ -2411,10 +2437,6 @@ CPed *CAttractorScanner::GetNearestPedNotUsingAttractor(const C2dEffect &effect)
 
     return pNearestPed;
 }
-
-// The DWARF's file-scope constant (PedIntelligence.cpp:1158, right before this function); PC reads it from memory
-extern const float g_HalfPedHeight;
-const int CVehiclePotentialCollisionScanner::ms_iPeriod = 500;
 
 void CVehiclePotentialCollisionScanner::ScanForVehiclePotentialCollisionEvents(const CPed &ped,
                                                                                CEntity **ppNearbyVehicles,
@@ -2792,6 +2814,13 @@ void CEventScanner::ScanForEventsNow(const CPed &ped, const int iScanType)
     }
 }
 
+// ahead of ProcessStaticCounter's ms_iNumCollisionFramesTolerance, for the exe's .rdata order (Android's :2536-2541)
+const float CPedIntelligence::ms_fSenseRange = 15.0f;
+const float CPedIntelligence::ms_fSenseRangeOfMissionPeds = 30.0f;
+const float CPedIntelligence::ms_fSenseRangeOfGangPeds = 40.0f;
+const float CPedIntelligence::ms_fFollowNodeThresholdDistance = 30.0f;
+const int CPedIntelligence::ms_iStaticCounterStuckCount = 30;
+
 // PC reads the bound radius again for the second test, where Android's keeps it in a local
 bool CPedIntelligence::IsInSeeingRange(CEntity *entity) const
 {
@@ -3007,13 +3036,6 @@ void CInterestingEvents::ScanForNearbyEntities()
         }
     }
 }
-
-const int CAttractorScanner::ms_iScanPeriod = 1500;
-const int CAttractorScanner::ms_iScanLatency = 3000;
-const float CPedPotentialCollisionScanner::ms_fPedAvoidDistance = 2.5f;
-const float CObjectPotentialCollisionScanner::ms_fObjectAvoidDistance = 7.5f;
-const float CObjectPotentialCollisionScanner::ms_fMinIntersectionLength = 0.5f;
-const int CObjectPotentialCollisionScanner::ms_iPeriod = 500;
 
 // Android's PedIntelligence.h declares the scanners' GetTimer with no body and libGTASA has none anywhere, so their
 // only user defines them
@@ -3248,13 +3270,12 @@ void CPedPotentialCollisionScanner::ScanForPedPotentialCollisionEvents(const CPe
         }
     }
 
-    // PC passes 0.01f as a literal (Android's fSmallVelAmountSqr is a static), and reads 0.25f and 0.923f from
-    // constants of their own, beside fTooCloseToQuitDistSqr: their names aren't known, so they're invented from their use
+    // PC passes 0.01f as a literal (Android's fSmallVelAmountSqr is a static), and reads 0.25f from a constant of its
+    // own, beside fTooCloseToQuitDistSqr: its name isn't known, so it's invented from its use. 0.923f is Android's
+    // literal: its __real@3f6c49ba (86cd98) comes after these statics and TaskGoTo.cpp's literal reads the same copy
     static const float fTooCloseToQuitDistSqr = 1.0f;
     // real name unknown: named from its use in CPedPotentialCollisionScanner::ScanForPedPotentialCollisionEvents (was unk_86cd94)
     static const float fMinOtherPedVelSqr = 0.25f;
-    // real name unknown: named from its use in CPedPotentialCollisionScanner::ScanForPedPotentialCollisionEvents (was unk_86cd98)
-    static const float fMinCollisionDot = 0.923f;
 
     if (pClosestBlockingPed)
     {
@@ -3262,7 +3283,7 @@ void CPedPotentialCollisionScanner::ScanForPedPotentialCollisionEvents(const CPe
         if (pOtherPedTaskActiveSimplest && CTask::IsGoToTask(pOtherPedTaskActiveSimplest))
         {
             float fDot = DotProduct(ped.GetMatrix().GetForward(), pClosestBlockingPed->GetMatrix().GetForward());
-            if (fDot >= fMinCollisionDot)
+            if (fDot >= 0.923f)
             {
                 CVector vPedVel = ped.m_vecMoveSpeed * 50.0f;
                 CVector vOtherPedVel = pClosestBlockingPed->m_vecMoveSpeed * 50.0f;
@@ -3771,11 +3792,6 @@ int CDecisionMakerTypes::CopyDecisionMaker(const int index, const int iType, con
         return AddDecisionMaker(dm, iType, bDecisionMakerForMission);
     }
 }
-
-const float CPedIntelligence::ms_fSenseRange = 15.0f;
-const float CPedIntelligence::ms_fSenseRangeOfMissionPeds = 30.0f;
-const float CPedIntelligence::ms_fSenseRangeOfGangPeds = 40.0f;
-const float CPedIntelligence::ms_fFollowNodeThresholdDistance = 30.0f;
 
 // PC sets m_fMaxInformFriendDistance to a literal 15.0f (an immediate), where Android's uses ms_fSenseRange, and a gang
 // ped's seeing range before its hearing range

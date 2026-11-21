@@ -164,7 +164,6 @@ __real@40400000,unk_858b3c
 ?ms_fVehicleDotAngleChangedThreshold@CTaskComplexWalkRoundCar@@2MB,unk_86f144
 ?ms_fVehiclePosChangedThresholdSq@CTaskComplexWalkRoundCar@@2MB,unk_86f140
 ?ms_iDownTime@CTaskComplexHitPedWithCar@@2MB,unk_86f118
-?ms_iStaticCounterStuckCount@CPedIntelligence@@2HB,unk_86c938
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
 __local_src_Game_Task_TaskCollisionResponse_?min_dot@?BD@??CreateFirstSubTask@CTaskComplexWalkRoundCar@@UAEPAVCTask@@PAVCPed@@@Z@4MB,unk_86f424
 __local_src_Game_Task_TaskCollisionResponse_?min_dot@?9??CreateFirstSubTask@CTaskComplexWalkRoundObject@@UAEPAVCTask@@PAVCPed@@@Z@4MB,unk_86f420
