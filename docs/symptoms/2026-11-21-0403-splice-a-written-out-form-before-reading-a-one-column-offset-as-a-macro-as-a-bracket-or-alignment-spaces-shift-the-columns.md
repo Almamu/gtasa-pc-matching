@@ -23,3 +23,17 @@ same bytes:
 A shift that only starts partway along the line, as here, is a character there (a bracket, a space), where a uniform
 shift over a block is its indentation
 ([11-21-0240](2026-11-21-0240-a-uniform-plus-1-before-the-code-in-a-case-body-is-the-originals-deeper-case-indent.md)).
+
+**The aligning spaces (aud13, #3669):** in PlaceObject (1124-1126) and PlaceFurniture's two `Translate` calls (810-818)
+the `*` of the `m_width` and `m_depth` lines is one column further right than it would be with one space, and the
+`m_height` line's isn't, as `m_height` is two letters longer: the original lined the `*`s up. aud13 landed the spaces
+(byte-neutral) and the second `Translate`'s third argument on a line of its own (818):
+
+```cpp
+    pos.x = (-m_box->m_width  * 0.5f) + x;
+    pos.y = (-m_box->m_depth  * 0.5f) + y;
+    pos.z = (-m_box->m_height * 0.5f) + z - bbMin.z;
+```
+
+So a one-column offset that shows only on the sibling lines with the shorter member names is alignment spacing, not a
+token.

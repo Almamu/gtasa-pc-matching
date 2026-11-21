@@ -26,3 +26,14 @@ PC reads it nowhere, so no code tells what it was. Whether the original's file w
 constants also point at a build without the precompiled header,
 [11-21-0057](2026-11-21-0057-protchecks-header-constants-come-out-in-the-originals-order-only-without-the-precompiled-header.md))
 is open.
+
+**Six more forms (aud13, #3669):** measured from the one file's object with `try-func.py --keep`, each giving
+`gbInAnimCallback` at .bss+0 and `MIN_HORIZONTAL_ACCEL` at +4 (the original has them the other way round): Android's
+plain `bool gbInAnimCallback;`, the plain form defined at the end of the file, `= false` at the end of the file,
+Camera.h included first, the definition between MemoryMgr.h and Camera.h, and Camera.h included at the end of the
+file. So under `/Yu` cl orders a unit's plain zero globals, then its `= 0` ones, then the dynamically initialised
+ones, wherever each is defined and whatever the include order. Only a section of its own puts the zero global after:
+selectany (as landed), a function static (contradicted by the DWARF, which has a file-level external global) or
+another unit (contradicted by its decl_file, AnimBlendAssociation.cpp:25). The file's initialiser (84bed0, `fld
+[85c6c8]; fmul [858620]; fstp [b4ea04]; ret`) writes only b4ea04, so b4ea08 isn't a second dynamically initialised
+header constant. No natural form was found; the tag stays.
