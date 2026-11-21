@@ -285,6 +285,8 @@ int32 CVisibilityPlugins::GetModelInfoIndex(RpAtomic *pAtomic)
 
 CBaseModelInfo *CVisibilityPlugins::GetModelInfo(RpAtomic *pAtomic)
 {
+    // FAKEMATCH (#3324): libGTASA's DWARF declares index int32 (line 651); as an int32 the function is 13 bytes off
+    // (cl sign-extends the load, where PC reads and compares the 16-bit word)
     int16 index = ATOMICPLG(pAtomic, m_modelId);
     if (index == -1)
         return NULL;

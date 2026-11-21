@@ -551,6 +551,8 @@ bool RpGeometryReplaceOldMaterialWithNewMaterial(RpGeometry *pGeometry, RpMateri
                                                  RpMaterial *pNewMaterial)
 {
     RpMesh *pMesh = (RpMesh *)(pGeometry->mesh + 1);
+    // FAKEMATCH (#3324): libGTASA's DWARF declares retval bool8 (line 1008); as a bool8 the function is 19 bytes off
+    // (registers differ from the numMeshes load on)
     bool retval = false;
 
     const int32 numMeshes = pGeometry->mesh->numMeshes;

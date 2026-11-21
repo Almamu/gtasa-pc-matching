@@ -4394,7 +4394,7 @@ void CPed::PreRenderAfterTest()
 
             if (distSqr <= MAX_DISTANCE_PED_SHADOWS_SQR)
             {
-                bool shadowAllowed = true;
+                bool8 shadowAllowed = true;
 
                 if (!m_nPhysicalFlags.bIsInWater)
                 {
