@@ -31,6 +31,9 @@ struct _rpD3D9VertexShaderCacheEntry
     _rpD3D9VertexShaderDispatchDescriptor dispatch;
 };
 
+/* The file's common, a global with no value, which the linker lays out after every file's .bss (c9b0c0) */
+RwV4d _rxD3D9VertexShaderConstants[128];
+
 /* The file's .bss (c926f8-c94c08), with _rpD3D9GenerateVertexShader's TextArray between the cache and the constant
    counts. The last three are set to 0: the original's .bss has them after the others, in this order, which VC6 gives
    only to definitions with an initialiser (symptom 2026-11-19-2241) */

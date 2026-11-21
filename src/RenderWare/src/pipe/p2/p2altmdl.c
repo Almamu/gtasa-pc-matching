@@ -2,6 +2,9 @@
 
 extern RxHeap *_rxHeapGlobal; /* p2core.c */
 
+/* The file's common, a global with no value, which the linker lays out after every file's .bss (c9bc40) */
+RxExecutionContext _rxExecCtxGlobal;
+
 void _rxPacketDestroy(RxPacket *packet);
 
 /* Moves the clusters the next pipeline needs from the old packet into its own (Android's p2altmdl.cpp, with the cluster

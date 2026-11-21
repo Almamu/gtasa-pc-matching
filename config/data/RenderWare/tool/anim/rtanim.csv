@@ -4,4 +4,4 @@ address,source,symbol,size,fill
 c97900,src/RenderWare/tool/anim/rtanim.c,_RtAnimInterpolatorInfoBlockNumEntries,4,00
 c9b8e0,src/RenderWare/tool/anim/rtanim.c,_RtAnimAnimationFreeListSpace,64,00
 c9b920,src/RenderWare/tool/anim/rtanim.c,_RtAnimInterpolatorInfoBlock,768,00
-c9bc20,src/RenderWare/tool/anim/rtanim.c,_RtAnimAnimationFreeList,4,00
+c9bc20,src/RenderWare/tool/anim/rtanim.c,_RtAnimAnimationFreeList,32,00

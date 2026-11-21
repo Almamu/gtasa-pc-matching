@@ -175,3 +175,4 @@ address,source,symbol,size,fill
 8d735c,src/RenderWare/driver/d3d9/d3d9vertexshader.c,??_C@_07KKHL@vs_2_0?6?$AA@,8,00
 8d7364,src/RenderWare/driver/d3d9/d3d9vertexshader.c,??_C@_07LFIK@vs_2_x?6?$AA@,8,00
 c926f8,src/RenderWare/driver/d3d9/d3d9vertexshader.c,_VertexShaderCache,9488,00
+c9b0c0,src/RenderWare/driver/d3d9/d3d9vertexshader.c,__rxD3D9VertexShaderConstants,2048,00

@@ -163,7 +163,6 @@ extern void *_rwD3D9LastVertexShaderUsed;
 extern void *_rwD3D9LastPixelShaderUsed;
 extern void *_rwD3D9LastIndexBufferUsed;
 extern D3DMATRIX _RwD3D9D3D9ProjTransform;
-extern D3DMATRIX _RwD3D9D3D9ViewTransform;
 extern HWND WindowHandle;
 extern LPDIRECT3D9 _RwDirect3DObject;
 extern RwUInt32 _RwD3DAdapterIndex;
@@ -174,8 +173,16 @@ extern RwBool _rwD3D9CPUSupportsMMX;
 extern RwBool _rwD3D9CPUSupportsSSE;
 extern RwBool _rwD3D9CPUSupportsSSE2;
 extern RwBool _rwD3D9CPUSupports3DNow;
-extern D3DPRESENT_PARAMETERS Present;
-extern RwUInt32 _RwD3D9ZBufferDepth;
+
+/* The file's commons, its globals with no value, which the linker lays out after every file's .bss (c9bc80-c9c078),
+   in this order: the SDK object's symbol table has them in reverse, ahead of the .data's first, as it has the file's
+   other globals */
+D3DMATRIX _RwD3D9D3D9ViewTransform;
+RwRwDeviceGlobals dgGGlobals;
+_rwD3D9AdapterInformation _RwD3D9AdapterInformation;
+RwUInt32 _RwD3D9ZBufferDepth;
+D3DCAPS9 _RwD3D9DeviceCaps;
+D3DPRESENT_PARAMETERS Present;
 
 /* The file's .data (8e2418-8e2510) is the SDK object's, in its order: AmbientSaturated (D3D9lights.c's extern),
    the adapter type, the statics below, the last-used caches and the projection transform, then the functions' statics */
