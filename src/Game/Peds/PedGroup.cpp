@@ -2194,6 +2194,8 @@ CTaskAllocator *CGroupEventHandler::ComputeKillPlayerBasicResponse(CPedGroup *pP
 
     if (!IsKillTaskAppropriate(pPedGroup, pThreatPed))
     {
+        // Class RV (#3296, 2026-11-20): PC returns the flee response's allocator. The call at 5fb6b5 goes straight to the
+        // epilogue with its eax, while libGTASA (and Android's text) discards it and returns NULL.
         return ComputeFleePedResponse(pPedGroup, pThreatPed, pOriginatorPed, false);
     }
 
