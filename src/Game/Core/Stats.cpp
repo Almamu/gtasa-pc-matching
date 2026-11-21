@@ -1,37 +1,44 @@
+// Android's include order (Android Stats.cpp:18-48, gtasa-android's #595/#596), with the PC-only Game.h, Pad.h,
+// CutsceneMgr.h and menusystem.h (this file's PC code reads them) after hud.h. ConstructStatLine (55a780) has the same
+// window in this order as in the earlier one (pay10, measured with crO's cwprobe)
 #include "Stats.h"
 #include "StatsDisplayList.h"
 #include "Timer.h"
 #include "World.h"
 #include "player.h"
+#include "../Audio/AudioEngine.h"
+#include "../Audio/RadioStations.h"
 #include "../Maths/Maths.h"
 #include "../Peds/PlayerPed.h"
 #include "../Vehicles/Automobile.h"
 #include "../Vehicles/Bike.h"
 #include "../Vehicles/Bmx.h"
+#include "../Weapons/WeaponInfo.h"
+#include "../Control/gamelogic.h"
 #include "../Control/cheat.h"
 #include "../Control/gangwars.h"
 #include "../Control/tag.h"
 #include "../Control/stuntjump.h"
-#include "../Control/gamelogic.h"
-#include "FileLoader.h"
+#include "../Peds/PedType.h"
+#include "../FrontEnd/loadingscreen.h"
+#include "../ModelInfo/ModelInfo.h"
+#include "../ModelInfo/VehicleModelInfo.h"
 #include "FileMgr.h"
-#include "localisation.h"
-#include "../Weapons/WeaponInfo.h"
-#include "../Audio/RadioStations.h"
+#include "FileLoader.h"
 #include "../FrontEnd/hud.h"
 #include "Game.h"
-#include "../Audio/AudioEngine.h"
 #include "Pad.h"
 #include "../Animation/CutsceneMgr.h"
 #include "../FrontEnd/menusystem.h"
 #include "../Text/text.h"
 #include "../Renderer/font.h"
 #include "Debug.h"
-#include "../ModelInfo/ModelInfo.h"
-#include "../ModelInfo/VehicleModelInfo.h"
-#include "../Peds/PedType.h"
+#include "localisation.h"
 #include <stdio.h>
 #include <string.h>
+
+// Android's Stats.cpp declares it here (Android Stats.cpp:50) as well as in Debug.h; it costs nothing
+extern char gString[];
 
 // PC only: CheckForStatsMessage and DisplayScriptStatUpdateMessage show nothing while it's set (as in Draw.cpp)
 // real name unknown: named from its use in CStats::CheckForStatsMessage (was unk_b6f065)

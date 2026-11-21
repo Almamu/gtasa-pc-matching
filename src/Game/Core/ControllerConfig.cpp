@@ -15,11 +15,12 @@
 #include "../Peds/PlayerPed.h"
 // for handling.cfg's units: the original's file works them out at startup after MIN_HORIZONTAL_ACCEL (84d880)
 #include "../Vehicles/handlingMgr.h"
+#include <stdio.h>
 #include <string.h>
 
-extern CJoySticks AllValidWinJoys;
 // PCSave.cpp's
 extern char TopLineEmptyFile[27];
+extern CJoySticks AllValidWinJoys;
 
 extern "C" void gtaTranslateShiftKey(RsKeyCodes *ks, int);
 

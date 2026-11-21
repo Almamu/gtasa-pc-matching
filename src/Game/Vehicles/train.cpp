@@ -2,57 +2,63 @@
 #include "../Core/Camera.h"
 #include <new>
 #include "../Core/ModelIds.h"
-// AddNearbyPedAsRandomPassenger (6f8170) has a tie in its frame (k and pool, 4 bytes and 3 references each) that goes the
-// other way at one count in 64 of the symbols ahead of it: when CEntitySeekPosCalculatorXYOffset's vtable symbol number
-// is 4 mod 64 (docs/symptoms/2026-11-13-0710-a-frame-tie-*). It's 6 now, so 61 more symbols or 1 fewer are fine; if a
-// header change lands on the bad count, forward declarations here move it off (#1204)
 // Camera.h ahead of handlingMgr.h (train.h's): the original's .rdata has MAX_HORIZ_MOUSE_ACCEL ahead of 3.6f and 50.0f
-// (872358), and its initialisers have MIN_HORIZONTAL_ACCEL's first (854410)
-#include "../Core/Camera.h"
+// (872358), and its initialisers have MIN_HORIZONTAL_ACCEL's first (854410). The rest is Android's order (Android
+// train.cpp:6-52), Android's Planes.h, CustomBuildingDNPipeline.h, Ped.h, PedType.h and TaskTypes.h included, then
+// the PC-only headers. AddNearbyPedAsRandomPassenger (6f8170) has a tie in its frame (k and pool, 4 bytes and 3
+// references each) that goes the other way at one count in 64 of the symbols ahead of
+// CEntitySeekPosCalculatorXYOffset's vtable (docs/symptoms/2026-11-13-0710-a-frame-tie-*): in this order that's 18 more
+// (cwprobe: it keeps from 31 fewer to 17 more; 2 more with the earlier order); if a header change lands on the bad count,
+// forward declarations here move it off (#1204)
 #include "train.h"
+#include "handlingMgr.h"
 #include "Heli.h"
+#include "Planes.h"
+#include "../Audio/PC/GameAudioEvents.h"
+#include "../Renderer/HierarchyIds.h"
 #include "../Collision/ColPoint.h"
-#include "../Control/gamelogic.h"
-#include "../Core/Pools.h"
-#include "../Core/PtrList.h"
-#include "../Core/Stats.h"
+#include "../Collision/ColTriangle.h"
+#include "../Core/Debug.h"
+#include "../Core/General.h"
 #include "../Core/Timer.h"
 #include "../Core/World.h"
-#include "../Core/Debug.h"
 #include "../Core/FileMgr.h"
-#include "../Collision/ColTriangle.h"
-#include "../Collision/ColModel.h"
-#include "../ModelInfo/ModelInfo.h"
-#include "../ModelInfo/VehicleModelInfo.h"
-#include "handlingMgr.h"
-#include "../Core/General.h"
-#include <stdio.h>
-#include <string.h>
-#include "../Core/ModelIndices.h"
-#include "../Core/player.h"
-#include "../Core/zones.h"
 #include "../Maths/Maths.h"
 #include "../ModelInfo/ClumpModelInfo.h"
+#include "../ModelInfo/ModelInfo.h"
+#include "../ModelInfo/VehicleModelInfo.h"
+#include "../Core/ModelIndices.h"
+#include "../Core/Pools.h"
+#include "../Core/Stats.h"
+#include "../Core/player.h"
+#include "../Core/zones.h"
+#include "../Control/gamelogic.h"
+#include "../Pipes/MBR/CustomBuildingDNPipeline.h"
 #include "../Renderer/Streaming.h"
-#include "../Renderer/HierarchyIds.h"
+#include "../Renderer/weather.h"
+#include "../Renderer/zonecull.h"
+#include "../Core/Pad.h"
+#include "../Control/carctrl.h"
+#include "Floater.h"
 #include "../Event/EventGroup.h"
 #include "../Event/Events.h"
-#include "../Maths/matrix.h"
-#include "../Peds/PedIntelligence.h"
+#include "../Peds/Ped.h"
 #include "../Peds/PlayerPed.h"
+#include "../Peds/PedIntelligence.h"
 #include "../Peds/population.h"
 #include "../Task/TaskBasic.h"
 #include "../Task/TaskCar.h"
 #include "../Task/TaskCarUtils.h"
 #include "../Task/TaskSeekEntity.h"
 #include "../Peds/PedGroup.h"
+#include "../Peds/PedType.h"
 #include "../Peds/copped.h"
-#include "../Renderer/weather.h"
-#include "../Renderer/zonecull.h"
-#include "../Audio/PC/GameAudioEvents.h"
-#include "../Control/carctrl.h"
-#include "../Core/Pad.h"
-#include "Floater.h"
+#include "../Task/TaskTypes.h"
+#include <stdio.h>
+#include <string.h>
+#include "../Core/PtrList.h"
+#include "../Collision/ColModel.h"
+#include "../Maths/matrix.h"
 #include "../Control/replay.h"
 
 // Frontend.cpp's, which no header declares yet
