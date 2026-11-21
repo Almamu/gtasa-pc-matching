@@ -81,6 +81,7 @@ extern RwTexDictionary *vehicleTxd;
 const char *GetFilename(const char *pPath)
 {
     const char *pLastSlash = strrchr(pPath, '\\');
+    // the rows can't tell this `else return pPath;` from an else-less return after a blank line (sel2)
     if (pLastSlash)
         return pLastSlash + 1;
     else

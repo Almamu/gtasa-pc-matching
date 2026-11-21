@@ -52,3 +52,15 @@ own, a static in the original. Three outcomes:
 inv's per-marker table (`~/.cache/gtasa-pc/fm/inv-result.txt`) gives each invented name's copy and the most-read copy
 of its value. datL's `bin/realq.py` asks the converse question of the alias rows: a `__real@` name that resolves to
 two addresses in different units means one of them is a unit's own copy, so a static in the original.
+
+**A named constant is always its unit's own copy, so a sweep by address is complete (lit, #3722).** cl 13 reads a
+named `static const float` from the unit's own storage, and only a literal reads the shared `__real@` COMDAT:
+Collision.cpp's `DISK_MOVEMENT_HIT`/`DISK_NORM_DOTPROD_LIM` (Collision.cpp:796, 798) stay local to the placed
+858c00 section (config/data/Game/Collision/Collision.csv:2), and Vehicle.cpp's constant at 871d94 is inside its own
+placed 871d88 section (config/data/Game/Vehicles/Vehicle.csv:2). So an invented name on a shared copy needs an alias
+row, and checking every non-literal alias row that resolves into `.rdata` (1962 addresses) finds every case. lit found none left after gravity, fMinusOne and SHININESS_SCALE, and
+removed 9 stale rows on literal storage (Collision 858c0c/858c10, five in Placeable, one in Stats). The converse is a
+literal reading a single-reader copy: TaskAttack.csv:363 sends `__real@3cb851ec` to 86d9c0, a copy only
+`CTaskComplexDestroyCarMelee::MakeAbortable` reads (the shared one is Object.cpp's 866fc0), because PC folds
+`minSpeed * minSpeed` to 0.0225f there. libGTASA has a function-local static `minSpeed`, and Android's `static const
+float minSpeed = 0.15f` gives other bytes, so ours keeps the local constant with an RV note (TaskAttack.cpp:4366-4373).

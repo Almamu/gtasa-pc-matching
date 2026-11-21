@@ -22,3 +22,13 @@ continuation line (870 and 331). IplStore's text fits it at two tabs: `((` at 3-
 The structure (one `if`, the call line and the continuation adjacent) had already been read as the same in both by nst
 (#3602); only the columns showed the spelling. A sister function's `if (` column also settled the indentation in
 [11-20-0136](2026-11-20-0136-two-if-rows-at-one-column-and-a-ret-at-the-brace-are-returning-ifs.md).
+
+**A sister's plain assignment tells `x = ...` from `float x = ...` (scp, #3746).** A declaration with an initialiser
+puts the `=` and the value further right than a plain assignment by the type's width, so where the DWARF declares a
+local on an earlier line than the row that assigns it, compare that row's columns with a sister function's plain
+assignment. `CAEScriptAudioEntity::PlayResidentSoundEvent` (4ec550) has `fEventVolume` declared on 1392 and its
+assignment row at 1398:24/25, the same columns as `CAEDoorAudioEntity::PlayDoorSound`'s (4dc6d0) plain
+`fEventVolume = m_pAudioEventVolumes[...] + fVolumeOffsetdB;` at 206:24/25, whose DWARF declares it on 196. So both
+declare it at the top and assign it later (AEScriptAudioEntity.cpp:67, 73; AEDoorAudioEntity.cpp:28, 38), the same
+bytes as before
+([11-21-1958](2026-11-21-1958-reordering-plain-local-declarations-is-byte-neutral-under-cl-13-so-declare-where-the-dwarf-does-and-leave-the-assignment-in-place.md)).

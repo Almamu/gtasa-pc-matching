@@ -82,6 +82,7 @@ RwFrame *FindPedFrameFromNameCB(RwFrame *pFrame, void *pData)
     }
 
     RwFrameForAllChildren(pFrame, FindPedFrameFromNameCB, pData);
+    // the rows can't tell `!= NULL` from a bare pointer test here (sel2)
     if (((RwObjectNameAssoc *)pData)->pObject != NULL)
         return NULL;
     return pFrame;

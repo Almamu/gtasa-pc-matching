@@ -5771,6 +5771,7 @@ void CAutomobile::UpdateWheelMatrix(int32 nWheelIndex, int32 nOptionFlags)
          ((pHandling->mFlags & MF_AXLE_R_SOLID) && bRearWheel)))
     {
         int32 nOppositeWheel;
+        // the rows can't tell this from `nOppositeWheel = nWheelNumber;` then `-= 2` / `+= 2` arms (same code, sel2)
         if (nWheelNumber > 1) nOppositeWheel = nWheelNumber - 2;
         else nOppositeWheel = nWheelNumber + 2;
 
