@@ -2679,7 +2679,9 @@ void CCarCtrl::SteerAIHeliToKeepEntityInView(CAutomobile *pVeh)
     pHeli->AutoPilot.TargetCoors = pVeh->AutoPilot.pTargetEntity->GetPosition();
 
     pHeli->m_DesiredHeight = pHeli->m_LowestFlightHeight;
-    float PredictedHeight = pHeli->GetPosition().z + pHeli->m_vecMoveSpeed.z * 100.0f;
+    // libGTASA's columns (11595) and the later DotProduct's v1 location list (an r15c splice): the product is
+    // bracketed and reads through pVeh
+    float PredictedHeight = pHeli->GetPosition().z + (pVeh->m_vecMoveSpeed.z * 100.0f);
     float HeightDiff = pHeli->m_DesiredHeight - PredictedHeight;
 
     pHeli->m_fThrottleControl = 0.3f;
