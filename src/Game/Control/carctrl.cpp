@@ -249,6 +249,8 @@ void CCarCtrl::SetUpDriverAndPassengersForVehicle(CVehicle *pNewVehicle, Int32 C
     int nPassengers = MinPassengers;
     for (iRandom = MinPassengers; iRandom < nMaxPassengers; iRandom++)
     {
+        // RV (#3296): libGTASA's `const float f` and its if (DWARF 1930, Android's text) give other bytes here (rmt,
+        // rvn, 2026-11-21)
         nPassengers += CGeneral::GetRandomNumberInRange(0.0f, 1.0f) < 0.125f;
     }
     nPassengers = MIN(nPassengers, nMaxPassengers);
@@ -6294,6 +6296,8 @@ void CCarCtrl::GenerateOneRandomCar()
     CVehicle *pPlayerVehicle;
     Int32 FractionMadDrivers;
     bool bRequiredInside;
+    // RV (#3296): libGTASA's PlayerForGeneration is a function-local static (DIE order, 767), but PC keeps it as a
+    // plain local (no .bss load or store), and `static` gives other bytes (sta, rvn, 2026-11-21)
     Int32 PlayerForGeneration;
     bool bTopDown = false;
     bool bMadDriver = false;
@@ -7033,6 +7037,8 @@ void CCarCtrl::GenerateOneRandomCar()
                         pNewVehicle->AutoPilot.DrivingMode = CAutoPilot::DRIVINGMODE_AVOIDCARS_STOPFORPEDS_OBEYLIGHTS;
                     }
 
+                    // RV (#3296): libGTASA's bPoliceChaseCreated (Android's flag, tested before the mad-driver arms)
+                    // gives other bytes here; PC chains those arms onto the chase test (rvn, 2026-11-21)
                     if (!bIsBoat && CarRating != CARRATING_COPS &&
                         FindPlayerPed()->GetWantedLevel() == WANTED_CLEAN &&
                         (CCheat::IsCheatActive(CCheat::MADDRIVERS_CHEAT) || TimeNextMadDriverChaseCreated <= 0.0f) &&

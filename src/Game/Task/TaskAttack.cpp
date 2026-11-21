@@ -1403,6 +1403,8 @@ int16 CTaskSimpleFight::ChooseAttackAI(CPed *pPed)
         // an attack 3 that knocks down isn't used on a wanted player with health left
         if (nCurrentComboFlags & (MCOMBO_FLAG_HIT_FALL << MATTACK_3))
         {
+            // RV (#3296): libGTASA has no pTargetPed and one wrapped test (rows 1666-1668, Android's text), but that
+            // form gives other bytes: cl reloads m_pTargetEntity after the out-of-line GetWantedLevel (spl, 2026-11-21)
             CPed *pTargetPed = (CPed *)m_pTargetEntity;
             if (pTargetPed && pTargetPed->GetIsTypePed() && pTargetPed->GetPlayerData() &&
                 pTargetPed->GetWantedLevel() > 0 && pTargetPed->m_nHealth > 20.0f)
@@ -4349,6 +4351,8 @@ bool CTaskComplexDestroyCarMelee::MakeAbortable(CPed *pPed, const int iPriority,
             CEventVehicleCollision *pEventVehCol = (CEventVehicleCollision *)pEvent;
             if (m_pTargetVehicle && pEventVehCol->GetVehicle() == m_pTargetVehicle)
             {
+                // RV (#3296): libGTASA's minSpeed is a function-local static (DIE order, Android's text), but PC reads
+                // the folded 0.0225f literal, and `static const float` gives other bytes (rvn, 2026-11-21)
                 const float minSpeed = 0.15f;
                 CVector moveSpeed = m_pTargetVehicle->m_vecMoveSpeed;
                 float m2 = moveSpeed.MagnitudeSqr();

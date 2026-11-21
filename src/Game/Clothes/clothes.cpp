@@ -135,6 +135,8 @@ void CClothes::LoadClothesFile()
     };
     ClothesLoadingState loadingState = LOADING_NOTHING;
     char *pLine;
+    // RV (#3296): libGTASA's whitespace is a function-local static (DW_OP_addr, 259), but PC builds it on the stack,
+    // and `static const char[]` gives other bytes (sta, rvn, 2026-11-21)
     const char whitespace[] = " \t,";
     int32 fd;
     char *pToken1;

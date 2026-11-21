@@ -1758,6 +1758,8 @@ void CPad::Update(Int16 PadNum)
 
 void CPad::UpdatePads()
 {
+    // ME (#3296): libGTASA's bLoriderGame, bSteeringSelection and static bLastLock belong to mobile's touch-widget and
+    // pointer-lock code ahead of the pad updates (Android's text), which PC doesn't have (rvn, 2026-11-21)
     Pads[0].UpdateMouse();
     CapturePad(0);
 

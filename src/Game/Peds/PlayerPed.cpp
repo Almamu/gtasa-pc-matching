@@ -1941,6 +1941,8 @@ void CPlayerPed::ProcessGroupBehaviour(CPad *pPad)
     if (CCamera::m_bUseMouse3rdPerson && pTargetEnt == NULL)
         pTargetEnt = m_pMouseLockOnRecruitPed;
 
+    // ME (#3296): libGTASA's bIsMember, bHasGangMember, NumInGroup, nCurMember and pPed are mobile's group-member loop
+    // (Android's text), which PC's group controls, driven by the press time alone, don't have (spl, rvn, 2026-11-21)
     if (FindPlayerVehicle() == NULL)
     {
         if (pPad->GetGroupControlForward())

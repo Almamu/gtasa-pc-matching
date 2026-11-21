@@ -471,6 +471,8 @@ void CEntity::CreateEffects()
 
             RwFrameSetIdentity(rsFrame);
 
+            // RV (#3296): libGTASA's axisX/axisY/axisZ are function-local statics (DW_OP_addr, 313-315), but PC builds
+            // them on the stack, and `static const RwV3d` gives other bytes (sta, rvn, 2026-11-21)
             const RwV3d axisX = {1.0f, 0.0f, 0.0f};
             const RwV3d axisY = {0.0f, 1.0f, 0.0f};
             const RwV3d axisZ = {0.0f, 0.0f, 1.0f};

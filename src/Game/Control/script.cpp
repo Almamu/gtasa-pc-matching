@@ -3943,6 +3943,8 @@ void CTheScripts::Process()
             UseTextCommands = 0;
     }
 
+    // ME (#3296): libGTASA's statics TimeToWaitTill and RestoredHealth belong to mobile's mission-retry switch on
+    // AllowMissionReplay here (Android's text), which PC doesn't have (rvn, 2026-11-21)
     LocalVariablesForCurrentMission[32] += TimeStep;
     LocalVariablesForCurrentMission[33] += TimeStep;
 

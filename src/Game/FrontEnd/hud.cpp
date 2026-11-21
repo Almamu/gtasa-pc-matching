@@ -1127,6 +1127,8 @@ void CHud::DrawCrossHairs()
     // are numbered ahead of the first two branches' locals, which is what orders the sums in the four sprite calls
     float fOffsetx = 0.0f, fOffsety = 0.0f;
 
+    // RV (#3296): no CameraMode local (libGTASA's, Android's): PC reads the active camera's mode again at each test,
+    // and the local gives other bytes (rvn, 2026-11-21)
     if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_SNIPER ||
         TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_1STPERSON ||
         TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER ||

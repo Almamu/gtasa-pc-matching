@@ -942,6 +942,8 @@ void CTaskSimplePlayerOnFoot::PlayIdleAnimations(CPlayerPed *pPlayerPed)
          pPlayerPed->m_motionAnimGroup != ANIM_PLAYER_MUSCLE_PED))
         pPad->SetInputOccured();
 
+    // RV (#3296): libGTASA's aIdleAnims is a function-local static (DW_OP_addr, 933), but PC builds it on the stack,
+    // and `static const` gives other bytes (sta, rvn, 2026-11-21)
     const int32 aIdleAnims[4][2] = {{ANIM_PLAYER_IDLE1, ANIM_PLAYER_IDLES_PED},
                               {ANIM_PLAYER_IDLE2, ANIM_PLAYER_IDLES_PED},
                               {ANIM_PLAYER_IDLE3, ANIM_PLAYER_IDLES_PED},

@@ -704,6 +704,8 @@ void CObject::PreRender()
     if (m_burnTimer > CTimer::GetTimeInMilliseconds())
         DoBurnEffect();
 
+    // ME (#3296): libGTASA's function-local static `scale` (980) belongs to mobile's shadow block for models 1265 and
+    // 1230 here (Android's text), which PC's PreRender doesn't have (rvn, 2026-11-21)
     if (m_pAttachToEntity == NULL)
         m_lightingFromCollision = CColTriangle::CalculateLighting(m_storedCollisionLighting, 0.5f);
 
