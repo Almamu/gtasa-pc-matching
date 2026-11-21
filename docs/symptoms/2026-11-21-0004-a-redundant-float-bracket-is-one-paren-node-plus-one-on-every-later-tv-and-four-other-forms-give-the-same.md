@@ -1,4 +1,4 @@
-# A redundant float bracket is one paren node, plus one on every later tv number, and only a few forms give the same
+# A redundant float bracket is one paren node, plus one on every later tv number, and four other forms give the same
 
 Family: floats
 
