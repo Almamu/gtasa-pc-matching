@@ -123,11 +123,18 @@ private:
     static void LoadBoundingBox(uint8 *p, CBoundingBox &boundingBox);
     static int32 LoadObject(const char *pLine);
     static int32 LoadTimeObject(const char *pLine);
+    // libGTASA's DWARF declares this (FileLoader.h:174), after LoadTimeObject as Android's header has it (its :133); no
+    // libGTASA unit defines it, nor does PC, whose LoadObjectTypes has no mlo section: a payment (#3499) for Stats.cpp's
+    // count window (ConstructStatLine, 55a780), with StatsDisplayList.h's include and bHideStatUpdateMessages at the top
+    static int32 LoadMLO(const char *pLine);
     static int32 LoadWeaponObject(const char *pLine);
     static int32 LoadAnimatedClumpObject(const char *pLine);
     static int32 LoadClumpObject(const char *pLine);
     static int32 LoadVehicleObject(const char *pLine);
     static int32 LoadPedObject(const char *pLine);
+    // libGTASA's DWARF declares this (FileLoader.h:181), after LoadPedObject as Android's header has it (its :140); no
+    // libGTASA unit defines it, nor does PC, whose LoadObjectTypes has no xtra section: a payment (#3499), as LoadMLO's
+    static void LoadXtraCompsObject(const char *pLine);
     static int32 LoadPathHeader(const char *pLine, int32 &type);
     static void LoadPedPathNode(const char *pLine, int32 pathId, int32 nodeId);
     static void LoadCarPathNode(const char *pLine, int32 pathId, int32 nodeId, bool bOnWater);

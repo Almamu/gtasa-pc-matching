@@ -29,3 +29,14 @@ The same file's `g_PedIkDiffDot` (63) and `g_VehicleAtRestSqr` (65) are both fil
 other way round, a layout contradiction aud12 left for the file's next holder (unmeasured). See
 [11-20-2142](2026-11-20-2142-a-files-data-is-in-the-dwarfs-declaration-line-order-and-folded-constructors-come-last.md)
 for reading the lines.
+
+**Where the order shows in no section (lds6, #3671):** TaskGoTo.cpp's `g_PedIkDiffDot` (dynamically initialised, .bss
+c18d48) was defined after `g_VehicleAtRestSqr` and `CTaskSimpleGoTo::ms_fTargetRadius` (.rdata 86fc74, 86fc78);
+libGTASA's DWARF declares it at 63, before `g_VehicleAtRestSqr` at 65. Moved there, the `.rdata` order and the build
+are unchanged, as the two go to different sections, so the DWARF's line is the only evidence and it's free to follow:
+
+```cpp
+// the cosine of 22.5 degrees, which cl works out at startup (the file's static initializer at 852840). Defined ahead of
+// g_VehicleAtRestSqr, as libGTASA's DWARF declares them (TaskGoTo.cpp:63 and :65)
+const float g_PedIkDiffDot = CMaths::Cos(PI / 8.0f);
+```

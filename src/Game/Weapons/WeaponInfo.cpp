@@ -1,5 +1,6 @@
 #include <string.h>
 #include "WeaponInfo.h"
+#include "../Core/Entity.h"  // as Android's (TweakFloat's: libGTASA's DWARF has the typedef from Entity.h here)
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (855d50-855df0, #383)
 #include "../Core/Camera.h"
 #include "../Vehicles/handlingMgr.h"
@@ -85,8 +86,9 @@ eWeaponType CWeaponInfo::FindWeaponType(const char *pString)
 }
 
 // 0x872CE8: 0.04f, this file's own .rdata apart from the pool of literals, whose copy elsewhere is 0x858CEC. libGTASA's
-// DWARF has it as a TweakFloat (const float) of this file (no DW_AT_external) at 189, right before GetTargetHeadRange (191)
-static const float HEAD_RANGE_MULT = 0.04f;
+// DWARF has it as a TweakFloat of this file (no DW_AT_external) at 189, right before GetTargetHeadRange (191), as Android's
+// text spells it
+static TweakFloat HEAD_RANGE_MULT = 0.04f;
 
 float CWeaponInfo::GetTargetHeadRange()
 {
