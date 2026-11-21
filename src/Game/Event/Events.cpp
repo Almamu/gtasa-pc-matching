@@ -417,7 +417,7 @@ bool CEventEditableResponse::InformGroup(CPed *pPed) const
     if (pGroup)
     {
         CEventEditableResponse *pCopy = (CEventEditableResponse *)Clone();
-        pCopy->m_iTaskType = CTaskTypes::TASK_NONE;
+        pCopy->SetResponseTaskType(CTaskTypes::TASK_NONE);
         pCopy->m_bWitnessedFirstHand = false;
         if (!CInformGroupEventQueue::Add(pPed, pGroup, pCopy))
             delete pCopy;
@@ -687,7 +687,7 @@ bool CEventGunShot::TakesPriorityOver(const CEvent &otherEvent) const
 
 bool CEventGunShot::IsCriminalEvent() const
 {
-    if (m_pFiringEntity && m_pFiringEntity->GetIsTypePed() && ((CPed *)m_pFiringEntity)->IsPlayer())
+    if (m_pFiringEntity && m_pFiringEntity->GetType() == ENTITY_TYPE_PED && ((CPed *)m_pFiringEntity)->IsPlayer())
         return true;
     return false;
 }
@@ -1171,7 +1171,7 @@ void CEventDamage::From(const CEventDamage &src)
 
 CEntity *CEventDamage::GetSourceEntity() const
 {
-    if (m_pInflictor && m_pInflictor->GetIsTypeVehicle() && ((CVehicle *)m_pInflictor)->pDriver)
+    if (m_pInflictor && m_pInflictor->GetType() == ENTITY_TYPE_VEHICLE && ((CVehicle *)m_pInflictor)->pDriver)
         return ((CVehicle *)m_pInflictor)->pDriver;
     return m_pInflictor;
 }
@@ -1180,9 +1180,9 @@ bool CEventDamage::IsCriminalEvent() const
 {
     if (m_pInflictor)
     {
-        if (m_pInflictor->GetIsTypePed() && ((CPed *)m_pInflictor)->IsPlayer())
+        if (m_pInflictor->GetType() == ENTITY_TYPE_PED && ((CPed *)m_pInflictor)->IsPlayer())
             return true;
-        if (m_pInflictor->GetIsTypeVehicle() && ((CVehicle *)m_pInflictor)->pDriver == FindPlayerPed())
+        if (m_pInflictor->GetType() == ENTITY_TYPE_VEHICLE && ((CVehicle *)m_pInflictor)->pDriver == FindPlayerPed())
             return true;
     }
     return false;
@@ -3062,7 +3062,8 @@ bool CEventLeaderEnteredCarAsDriver::AffectsPedGroup(CPedGroup *pPedGroup) const
         {
             bool bFollowerUsingCar = false;
             if (!pFollower->m_nPedFlags.bInVehicle || pFollower->m_pMyVehicle != m_pVehicle ||
-                pFollower->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_LEAVE_CAR))
+                pFollower->GetPedIntelligence()->GetTaskManager().FindActiveTaskByType(
+                    CTaskTypes::TASK_COMPLEX_LEAVE_CAR))
                 return true;
         }
     }
@@ -3297,7 +3298,7 @@ CEventVehicleDamage::~CEventVehicleDamage()
 
 CEntity *CEventVehicleDamage::GetSourceEntity() const
 {
-    if (m_pInflictor && m_pInflictor->GetIsTypeVehicle() && ((CVehicle *)m_pInflictor)->pDriver)
+    if (m_pInflictor && m_pInflictor->GetType() == ENTITY_TYPE_VEHICLE && ((CVehicle *)m_pInflictor)->pDriver)
         return ((CVehicle *)m_pInflictor)->pDriver;
     return m_pInflictor;
 }
@@ -3306,9 +3307,9 @@ bool CEventVehicleDamage::IsCriminalEvent() const
 {
     if (m_pInflictor)
     {
-        if (m_pInflictor->GetIsTypePed() && ((CPed *)m_pInflictor)->IsPlayer())
+        if (m_pInflictor->GetType() == ENTITY_TYPE_PED && ((CPed *)m_pInflictor)->IsPlayer())
             return true;
-        if (m_pInflictor->GetIsTypeVehicle() && ((CVehicle *)m_pInflictor)->pDriver == FindPlayerPed())
+        if (m_pInflictor->GetType() == ENTITY_TYPE_VEHICLE && ((CVehicle *)m_pInflictor)->pDriver == FindPlayerPed())
             return true;
     }
     return false;

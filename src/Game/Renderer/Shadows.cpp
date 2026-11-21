@@ -1106,9 +1106,9 @@ void CShadows::CastShadowSectorList(CPtrList &list, float XMin, float YMin, floa
                 {
                     if (pShadowPos->z - ShadowDepth <
                             pEntity->GetPosition().z +
-                                CModelInfo::GetModelInfo(pEntity->GetModelIndex())->GetColModel().GetBoundBoxMax().z &&
+                                CModelInfo::GetColModel(pEntity->GetModelIndex()).GetBoundBoxMax().z &&
                         pEntity->GetPosition().z +
-                                CModelInfo::GetModelInfo(pEntity->GetModelIndex())->GetColModel().GetBoundBoxMin().z <
+                                CModelInfo::GetColModel(pEntity->GetModelIndex()).GetBoundBoxMin().z <
                             pShadowPos->z)
                     {
                         CastShadowEntityXY(pEntity, XMin, YMin, XMax, YMax, pShadowPos, ForwardX, ForwardY, SideX,
@@ -1143,9 +1143,9 @@ void CShadows::CastPlayerShadowSectorList(CPtrList &list, float XMin, float YMin
                 {
                     if (pShadowPos->z - ShadowDepth <
                             pEntity->GetPosition().z +
-                                CModelInfo::GetModelInfo(pEntity->GetModelIndex())->GetColModel().GetBoundBoxMax().z &&
+                                CModelInfo::GetColModel(pEntity->GetModelIndex()).GetBoundBoxMax().z &&
                         pEntity->GetPosition().z +
-                                CModelInfo::GetModelInfo(pEntity->GetModelIndex())->GetColModel().GetBoundBoxMin().z <
+                                CModelInfo::GetColModel(pEntity->GetModelIndex()).GetBoundBoxMin().z <
                             pShadowPos->z)
                     {
                         CastShadowEntityXY(pEntity, XMin, YMin, XMax, YMax, pShadowPos, ForwardX, ForwardY, SideX,
@@ -1180,9 +1180,9 @@ void CShadows::CastRealTimeShadowSectorList(CPtrList &list, float XMin, float YM
                 {
                     if (pShadowPos->z - ShadowDepth <
                             pEntity->GetPosition().z +
-                                CModelInfo::GetModelInfo(pEntity->GetModelIndex())->GetColModel().GetBoundBoxMax().z &&
+                                CModelInfo::GetColModel(pEntity->GetModelIndex()).GetBoundBoxMax().z &&
                         pEntity->GetPosition().z +
-                                CModelInfo::GetModelInfo(pEntity->GetModelIndex())->GetColModel().GetBoundBoxMin().z <
+                                CModelInfo::GetColModel(pEntity->GetModelIndex()).GetBoundBoxMin().z <
                             pShadowPos->z)
                     {
                         CastShadowEntityXYZ(pEntity, pShadowPos, ForwardX, ForwardY, SideX, SideY, Brightness, Red,

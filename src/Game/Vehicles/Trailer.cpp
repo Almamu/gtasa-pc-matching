@@ -288,7 +288,7 @@ bool CTrailer::GetTowBarPos(CVector &vecResult, bool bGenericPosOk, CVehicle *pV
     if (bGenericPosOk || GetModelIndex() == MODEL_BAGBOXA || GetModelIndex() == MODEL_BAGBOXB)
     {
         vecResult.x = 0.0f;
-        vecResult.y = CModelInfo::GetModelInfo(GetModelIndex())->GetColModel().GetBoundBoxMin().y - TRAILER_TOWBAR_OFFSET_Y;
+        vecResult.y = CModelInfo::GetColModel(GetModelIndex()).GetBoundBoxMin().y - TRAILER_TOWBAR_OFFSET_Y;
         vecResult.z = 0.5f - m_fHeightAboveRoad;
 
         vecResult = GetMatrix() * vecResult;

@@ -1153,14 +1153,14 @@ CTask *CTaskComplexKillCriminal::CreateFirstSubTask(CPed *pPed)
                     }
                 }
             }
-            else if (rand() & 1)
+            else if (CGeneral::GetRandomNumber() & 1)
             {
                 m_pCriminal->GiveWeapon(WEAPONTYPE_PISTOL, 1000, true);
                 m_pCriminal->SetCurrentWeapon(WEAPONTYPE_PISTOL);
             }
         }
     }
-    else if (rand() & 1)
+    else if (CGeneral::GetRandomNumber() & 1)
     {
         m_pCriminal->GiveWeapon(WEAPONTYPE_PISTOL, 1000, true);
         m_pCriminal->SetCurrentWeapon(WEAPONTYPE_PISTOL);
@@ -1807,7 +1807,7 @@ CTask *CTaskComplexCopInCar::CreateSubTask(const int iSubTaskType, CPed *pPed) c
         {
             fDriveSpeed = m_pCopVehicle->pHandling->Transmission.m_fMaxFlatVelocity * 60.0f * 0.9f;
             if (m_pTargetPed->m_nPedFlags.bInVehicle)
-                iMissionType = (rand() & 3) < 2 ? 4 : 2;
+                iMissionType = (CGeneral::GetRandomNumber() & 3) < 2 ? 4 : 2;
             else
                 iMissionType = 55;
         }

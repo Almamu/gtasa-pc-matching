@@ -642,7 +642,7 @@ CTaskComplexFleeShooting::~CTaskComplexFleeShooting()
 
 bool CTaskComplexFleeShooting::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
 {
-    CTask *p = pPed->GetPedIntelligence()->GetTaskManager().GetTaskSecondary(TASK_SECONDARY_ATTACK);
+    CTask *p = pPed->GetPedIntelligence()->GetTaskSecondaryAttack();
     if (p && p->GetTaskType() == CTaskTypes::TASK_SIMPLE_USE_GUN)
     {
         CTaskSimpleUseGun *pTaskUseGun = (CTaskSimpleUseGun *)p;
@@ -664,7 +664,7 @@ CTask *CTaskComplexFleeShooting::CreateFirstSubTask(CPed *pPed)
 
 CTask *CTaskComplexFleeShooting::ControlSubTask(CPed *pPed)
 {
-    CTask *p = pPed->GetPedIntelligence()->GetTaskManager().GetTaskSecondary(TASK_SECONDARY_ATTACK);
+    CTask *p = pPed->GetPedIntelligence()->GetTaskSecondaryAttack();
     if (p == NULL)
     {
         m_iMoveState = PEDMOVE_SPRINT;
@@ -751,7 +751,7 @@ CTask *CTaskComplexFleeAnyMeans::CreateSubTask(const int iSubTaskType, CPed *pPe
     case CTaskTypes::TASK_COMPLEX_GO_TO_POINT_SHOOTING:
         p = new CTaskComplexGoToPointShooting(
             PEDMOVE_RUN, m_pStealVehicle->GetPosition(), m_pStealVehicle, CVector(0.0f, 0.0f, 0.0f),
-            CModelInfo::GetModelInfo(m_pStealVehicle->GetModelIndex())->GetColModel().GetBoundRadius() + 0.35f,
+            CModelInfo::GetColModel(m_pStealVehicle->GetModelIndex()).GetBoundRadius() + 0.35f,
             CTaskComplexGoToPointAiming::ms_fSlowDownDistance);
         break;
     case CTaskTypes::TASK_FINISHED:

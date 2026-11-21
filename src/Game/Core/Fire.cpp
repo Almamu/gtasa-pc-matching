@@ -367,12 +367,12 @@ void CFire::Extinguish()
 
         if (m_pEntityOnFire)
         {
-            if (m_pEntityOnFire->GetIsTypePed())
+            if (m_pEntityOnFire->GetType() == ENTITY_TYPE_PED)
             {
                 CPed *pPed = (CPed *)m_pEntityOnFire;
                 pPed->m_pFire = NULL;
             }
-            else if (m_pEntityOnFire->GetIsTypeVehicle())
+            else if (m_pEntityOnFire->GetType() == ENTITY_TYPE_VEHICLE)
             {
                 CVehicle *pVehicle = (CVehicle *)m_pEntityOnFire;
                 pVehicle->m_pFire = NULL;
@@ -732,7 +732,7 @@ void CFire::ProcessFire()
     {
         m_vLocation = m_pEntityOnFire->GetPosition();
 
-        if (m_pEntityOnFire->GetIsTypePed())
+        if (m_pEntityOnFire->GetType() == ENTITY_TYPE_PED)
         {
             CPed *pPed = (CPed *)m_pEntityOnFire;
 
@@ -756,7 +756,7 @@ void CFire::ProcessFire()
                 pPed->m_nPhysicalFlags.bRenderScorched = true;
             }
         }
-        else if (m_pEntityOnFire->GetIsTypeVehicle())
+        else if (m_pEntityOnFire->GetType() == ENTITY_TYPE_VEHICLE)
         {
             // no local here: the DWARF's only pVehicle is the vehicle loop's below
             if (((CVehicle *)m_pEntityOnFire)->m_pFire != this)

@@ -1254,7 +1254,7 @@ Int16 CPad::AimWeaponUpDown(CPed *pPed)
 
 Int16 CPad::LookAroundLeftRight()
 {
-    float StickX = Pads[0].NewState.RightStickX;
+    float StickX = Pads[0].GetRightStickX();
 
     if (ABS(StickX) > 100.0f && !GetLookBehindForPed())
     {
@@ -1275,7 +1275,7 @@ Int16 CPad::LookAroundLeftRight()
 
 Int16 CPad::LookAroundUpDown()
 {
-    Int16 StickY = Pads[0].NewState.RightStickY;
+    Int16 StickY = Pads[0].GetRightStickY();
 
     if (bInvertLook4Pad)
         StickY = -StickY;
