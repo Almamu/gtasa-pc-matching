@@ -992,7 +992,13 @@ def script_lines(files, placed, readies, fixed, padded, aliases, library_objects
                     if slot in emitted:
                         continue
                     emitted.add(slot)
-                    _, _, _, size, fill, _ = slots[slot]
+                    _, _, section, size, fill, _ = slots[slot]
+                    if section == libraries.COMMON:
+                        # a library's common, which has no section: its room, which its label in the references is
+                        # put on (libraries.labels), in either build, as nothing else gives it any
+                        base = f"__placed_{libraries.section_name(slot)[1:]}"
+                        lines += [f"    {base} = .;", f"    . = {base} + {size};"]
+                        continue
                     obj = os.path.relpath(library_objects[slot], ROOT).replace(os.sep, "/")
                     lines += placement(obj, libraries.section_name(slot), size * padded, fill)
                 continue
