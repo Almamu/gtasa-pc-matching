@@ -151,8 +151,8 @@ CObject::~CObject()
 
     if (GetModelIndex() == miTraincross1)
     {
-        CVector Pos = m_pRelatedDummy->GetPosition();
-        ThePaths.SetLinksBridgeLights(Pos.x - 12.0f, Pos.x + 12.0f, Pos.y - 12.0f, Pos.y + 12.0f, false);
+        CVector posn = m_pRelatedDummy->GetPosition();
+        ThePaths.SetLinksBridgeLights(posn.x - 12.0f, posn.x + 12.0f, posn.y - 12.0f, posn.y + 12.0f, false);
     }
 
     if (m_pFire)
@@ -254,8 +254,8 @@ void CObject::Init()
             m_nObjectFlags.bReferencedCollision = true;
         }
 
-        CAtomicModelInfo *pAtomicModelInfo = CModelInfo::GetModelInfo(m_nModelIndex)->AsAtomicModelInfoPtr();
-        if (pAtomicModelInfo && pAtomicModelInfo->GetIsAnyTree() && !m_nPhysicalFlags.bInfiniteMass)
+        CAtomicModelInfo *pAtomicModel = CModelInfo::GetModelInfo(m_nModelIndex)->AsAtomicModelInfoPtr();
+        if (pAtomicModel && pAtomicModel->GetIsAnyTree() && !m_nPhysicalFlags.bInfiniteMass)
         {
             m_vecCOM.z =
                 colModel.GetBoundBoxMin().z + (colModel.GetBoundBoxMax().z - colModel.GetBoundBoxMin().z) * 0.2f;
