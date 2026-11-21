@@ -4,6 +4,7 @@ address,source,symbol,size,fill
 85a994,src/Game/Core/Camera.cpp,__real@43340000,4,00
 85b320,src/Game/Core/Camera.cpp,__real@c1000000,4,00
 85b328,src/Game/Core/Camera.cpp,__real@3c6a0ea1,8,00
+862f04,src/Game/Core/Camera.cpp,_MAX_HORIZ_MOUSE_ACCEL,148,00
 8630dc,src/Game/Core/Camera.cpp,__real@3d0efa35,4,00
 8630e0,src/Game/Core/Camera.cpp,__real@3eb2b8c0,4,00
 8630e4,src/Game/Core/Camera.cpp,__real@3b6bedfa,4,00
