@@ -729,7 +729,7 @@ CMenuManager::CMenuManager()
     DisplayTheMouse = false;
     MouseInBounds = NO_SELECTION;
     m_field2c = 0;
-    m_field34 = false;
+    bPauseWhenInWidescreen = false;
     SetDefaultPreferences(SCR_AUDIO);
     SetDefaultPreferences(SCR_DISPLAY);
     m_PrefsRadioStation = CAEAudioUtility::GetRandomNumberInRange(RS_CLASSIC_HIP_HOP, RS_OFF);
@@ -1458,7 +1458,7 @@ void CMenuManager::SwitchMenuOnAndOff()
     if (((!m_field5c || CurrentScreen == SCR_PAUSEMENU || CurrentScreen == SCR_SAVEGAMELIST ||
           CurrentScreen == SCR_SAVE_AND_CHEAT_SCR) &&
          CPad::GetPad(CurrentPadInUse)->GetEscapeJustDown() && CReplay::Mode != REPLAY_MODE_PLAYBACK &&
-         (!TheCamera.m_WideScreenOn || m_field34)) ||
+         (!TheCamera.m_WideScreenOn || bPauseWhenInWidescreen)) ||
         m_field32 || m_field33)
     {
         if (!AudioEngine.IsRadioRetuneInProgress())

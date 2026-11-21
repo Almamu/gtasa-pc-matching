@@ -151,7 +151,7 @@ public:
     bool8 m_field31;  // 0x31
     bool8 m_field32;  // 0x32: MENUOPT_RESUME sets it
     bool8 m_field33;  // 0x33: CGame::InitAfterLostFocus sets it
-    bool8 m_field34;  // 0x34: lets the pause menu open while the camera is in widescreen (SwitchMenuOnAndOff)
+    bool8 bPauseWhenInWidescreen;  // 0x34: lets the pause menu open while the camera is in widescreen (SwitchMenuOnAndOff)
     bool8 m_field35;  // 0x35: with m_field33, SwitchMenuOnAndOff opens the menu without its start sound
     RwInt32 m_KeyPressedCode;  // 0x38
     int32 m_field3c;  // 0x3c: the brightness, as CTimeCycle::CalcColoursForPoint reads it at ba6784; LoadSettings sets
