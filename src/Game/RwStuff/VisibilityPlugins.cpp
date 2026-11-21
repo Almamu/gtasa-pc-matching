@@ -1114,12 +1114,13 @@ void CVisibilityPlugins::RenderAtomic(void *pObj, float dist)
 
 void CVisibilityPlugins::RenderEntity(void *pObj, float dist)
 {
+    CBaseModelInfo *pModelInfo;
     CEntity *pEntity = (CEntity *)pObj;
 
     if (!pEntity->GetRwObject())
         return;
 
-    CBaseModelInfo *pModelInfo = CModelInfo::GetModelInfo(pEntity->GetModelIndex());
+    pModelInfo = CModelInfo::GetModelInfo(pEntity->GetModelIndex());
     if (pModelInfo->GetDontWriteZBuffer())
         RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
 

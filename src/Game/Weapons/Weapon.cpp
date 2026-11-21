@@ -724,6 +724,7 @@ void CWeapon::CheckForShootingVehicleOccupant(CEntity **ppHitEntity, CColPoint *
 {
     CColPoint TempColPoint;
 
+    bool bHitAPedInAVehicle;
     CVehicle *pHitVehicle;
 
     CColLine BulletLine;
@@ -740,7 +741,7 @@ void CWeapon::CheckForShootingVehicleOccupant(CEntity **ppHitEntity, CColPoint *
     TempColPoint = *pColPoint;
 
     CollisionRatio = 1.0f;
-    bool bHitAPedInAVehicle = false;
+    bHitAPedInAVehicle = false;
 
     BulletLine = CColLine(vecShotStart, vecShotEnd);
 

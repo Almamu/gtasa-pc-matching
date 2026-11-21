@@ -1017,8 +1017,8 @@ float CCurves::DistForLineToCrossOtherLine(float LineBaseX, float LineBaseY, flo
                                            float OtherLineBaseX, float OtherLineBaseY, float OtherLineDirX,
                                            float OtherLineDirY)
 {
-    float Dir;
     float Dist;
+    float Dir;
     float DistOfCrossing;
 
     Dist = (LineBaseX - OtherLineBaseX) * OtherLineDirY - (LineBaseY - OtherLineBaseY) * OtherLineDirX;

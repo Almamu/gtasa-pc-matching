@@ -1818,9 +1818,8 @@ bool CGarage::RightModTypeForThisGarage(CVehicle *pVeh)
 
 bool CGarage::IsGarageEmpty()
 {
-    Int16 Num;
+    Int16 Num, C;
     CEntity *apEnts[16];
-    Int16 C;
 
     CWorld::FindObjectsIntersectingCube(CVector(MinX, MinY, BaseZ), CVector(MaxX, MaxY, CeilingZ), &Num, 16, apEnts,
                                         false, true, true, false, false);
