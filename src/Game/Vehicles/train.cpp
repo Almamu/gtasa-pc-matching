@@ -84,8 +84,6 @@ Int32 CTrain::GenTrain_Track;
 
 static float TotalLengthOfTrack[TTYPE_NUMBEROFTHEM];
 
-// the same constant as handlingMgr.cpp's, which has its own copy
-static const float GAME_AIR_RESISTANCE_MASS = 1000.0f;
 
 void TrainHitStuff(CPtrList &list, CEntity *pException);
 

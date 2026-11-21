@@ -63,7 +63,6 @@ Int32 CPlane::GenPlane_Status;
 Int32 CPlane::GenPlane_ModelIndex;
 
 // this file's constants, in .rdata in the order they're read: literals in Android, and cl doesn't fold these
-static const float GAME_AIR_RESISTANCE_MASS = 1000.0f;
 static const float PLANE_RETRACT_GEAR_RATE = 0.02f;  // m_fLGearAngle's change per time step
 // PC's mouse flying: Android has none of it, so no names
 // real name unknown: named from its use in the mouse flying of CPlane::ProcessControlInputs (was unk_871908)

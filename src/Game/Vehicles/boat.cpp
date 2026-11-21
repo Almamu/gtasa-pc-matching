@@ -37,7 +37,6 @@
 // Android's DEGTORAD: libGTASA has each conversion's operations at one column (boat.cpp:782)
 #define DEGTORAD(x) ((x) * PI / 180.0f)
 
-static const float GAME_AIR_RESISTANCE_MASS = 1000.0f;
 
 extern "C" RwRaster *gpWaterRaster;  // the water's raster: Android gets it from gpWaterTex
 

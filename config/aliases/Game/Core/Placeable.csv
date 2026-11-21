@@ -15,9 +15,4 @@ name,label
 ?gMatrixList@@3VCMatrixLinkList@@A,gMatrixList
 ?m_pWorkingMatrix1@CGame@@2PAURwMatrixTag@@A,_ZN5CGame17m_pWorkingMatrix1E
 ?numMatrices@@3HA,numMatrices
-__real@3d800000,unk_858620
-__real@3e8e38eb,unk_858630
-__real@3f800000,fOne
-__real@41200000,unk_85862c
-__real@42c80000,unk_858628
 _sprintf,sprintf
