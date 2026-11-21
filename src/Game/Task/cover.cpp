@@ -98,17 +98,19 @@ void CCover::Update()
         CVehiclePool &VehiclePool = CPools::GetVehiclePool();
         CVehicle *pVeh;
         i = VehiclePool.GetSize();
+
         while (i--)
         {
             pVeh = VehiclePool.GetSlot(i);
-            if (pVeh && pVeh->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
+
+            // one condition: libGTASA has all four tests on line 140 (its && at columns 13, 63 and 110; the speed
+            // test is 2 columns longer than ours). Its distance test sits a level deeper still (144:10), after two
+            // code-free lines that don't show what that level was
+            if (pVeh && pVeh->GetBaseVehicleType() == VEHICLE_TYPE_CAR && pVeh->GetMoveSpeed().Magnitude() < 0.005f && pVeh->m_nVehicleFlags.bDoesProvideCover)
             {
-                if (pVeh->GetMoveSpeed().Magnitude() < 0.005f && pVeh->m_nVehicleFlags.bDoesProvideCover)
+                if ((FindPlayerCoors() - pVeh->GetPosition()).Magnitude2D() < 25.0f)
                 {
-                    if ((FindPlayerCoors() - pVeh->GetPosition()).Magnitude2D() < 25.0f)
-                    {
-                        AddCoverPoint(COVTYPE_VEHICLE, pVeh, NULL, 0, 255);
-                    }
+                    AddCoverPoint(COVTYPE_VEHICLE, pVeh, NULL, 0, 255);
                 }
             }
         }
@@ -118,9 +120,11 @@ void CCover::Update()
         CObjectPool &ObjectPool = CPools::GetObjectPool();
         CObject *pObj;
         i = ObjectPool.GetSize();
+
         while (i--)
         {
             pObj = ObjectPool.GetSlot(i);
+
             if (pObj && pObj->GetMatrix().GetUp().z > 0.95f)
             {
                 if (pObj->CanBeUsedToTakeCoverBehind())
@@ -518,8 +522,7 @@ bool CCover::FindCoordinatesCoverPoint(CCoverPoint *pCoverPoint, CPed *pPed, CVe
             CObject *pObj = (CObject *)pCoverPoint->m_pEntity;
             if (pObj)
             {
-                float Radius = 0.4f + MAX(CModelInfo::GetColModel(pObj->GetModelIndex()).GetBoundBoxMax().x,
-                                          CModelInfo::GetColModel(pObj->GetModelIndex()).GetBoundBoxMax().y);
+                float Radius = 0.4f + MAX(CModelInfo::GetColModel(pObj->GetModelIndex()).GetBoundBoxMax().x, CModelInfo::GetColModel(pObj->GetModelIndex()).GetBoundBoxMax().y);
                 CVector Diff = TargetCoors - pObj->GetPosition();
                 Diff.z = 0.0f;
                 Diff.Normalise();
@@ -534,11 +537,7 @@ bool CCover::FindCoordinatesCoverPoint(CCoverPoint *pCoverPoint, CPed *pPed, CVe
             if (pVeh)
             {
                 CPointList Points;
-                CFormation::FindCoverPointsBehindBox(
-                    &Points, TargetCoors, &pVeh->GetMatrix(),
-                    &CModelInfo::GetColModel(pVeh->GetModelIndex()).GetBoundOffset(),
-                    &CModelInfo::GetColModel(pVeh->GetModelIndex()).GetBoundBoxMin(),
-                    &CModelInfo::GetColModel(pVeh->GetModelIndex()).GetBoundBoxMax(), 1000000.0f);
+                CFormation::FindCoverPointsBehindBox(&Points, TargetCoors, &pVeh->GetMatrix(), &CModelInfo::GetColModel(pVeh->GetModelIndex()).GetBoundOffset(), &CModelInfo::GetColModel(pVeh->GetModelIndex()).GetBoundBoxMin(), &CModelInfo::GetColModel(pVeh->GetModelIndex()).GetBoundBoxMax(), 1000000.0f);
                 if (Points.m_nPoints == 2)
                 {
                     if ((Points.m_aPoints[0] - pPed->GetPosition()).Magnitude2D() <

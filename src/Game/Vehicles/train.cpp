@@ -1524,6 +1524,7 @@ void CTrain::RemoveAllTrains()
                 pTrain = pTrain->pLinkedToBackward;
             }
 
+
             if (!bPartOfPlayerTrain)
             {
                 CWorld::Remove(pVeh);

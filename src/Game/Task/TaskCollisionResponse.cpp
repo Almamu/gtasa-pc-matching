@@ -438,6 +438,11 @@ CTaskComplexHitPedWithCar::~CTaskComplexHitPedWithCar()
 
 CTask *CTaskComplexHitPedWithCar::CreateNextSubTask(CPed *pPed)
 {
+    // one return, as libGTASA has it (both epilogue copies on the return's row, 602:5). With it, cl gives the
+    // original's bytes only when each finishing case has its own statement (any stacked labels put that arm after
+    // the shared return). Mobile compiles those cases to nothing, so its rows can't show them; the 20 lines it has
+    // between the hurt case's brace (580) and the switch's (601) are what five three-line cases with a line between
+    // each take
     CTask *pNextSubTask = NULL;
     switch (m_pSubTask->GetTaskType())
     {
@@ -447,13 +452,25 @@ CTask *CTaskComplexHitPedWithCar::CreateNextSubTask(CPed *pPed)
         CTaskSimpleHurtPedWithCar *pTaskHurtPed = (CTaskSimpleHurtPedWithCar *)m_pSubTask;
         if (!pTaskHurtPed->WillKillPed())
             pNextSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_FALL_AND_GET_UP);
-        return pNextSubTask;
+        break;
     }
 
     case CTaskTypes::TASK_NONE:
+        pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED);
+        break;
+
     case CTaskTypes::TASK_COMPLEX_FALL_AND_GET_UP:
+        pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED);
+        break;
+
     case CTaskTypes::TASK_SIMPLE_HIT_BEHIND:
+        pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED);
+        break;
+
     case CTaskTypes::TASK_COMPLEX_EVASIVE_STEP:
+        pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED);
+        break;
+
     case CTaskTypes::TASK_SIMPLE_KILL_PED_WITH_CAR:
         pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED);
         break;
