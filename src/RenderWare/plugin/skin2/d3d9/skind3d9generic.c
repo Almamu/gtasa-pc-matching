@@ -65,7 +65,9 @@ _rwD3D9MatrixCopyTranspose(D3DMATRIX *dstMat, const RwMatrix *mat)
    these four macros. VC6 orders each sum's terms and each product's operands by its address temporaries' ranks, not by
    the source; these texts, one per line and the same at all five places the general blend uses them, were found by
    compiling every bracketing, operand order and term order (and, for the normals, which operands are read through a
-   volatile) against rpskin.lib's object */
+   volatile) against rpskin.lib's object. A volatile read is an op605 node that VC6's late commute pass ranks above
+   every plain read (2.x against 1.x), so it makes its operand the loaded one; no plain spelling of the read does (crQ,
+   2026-11-21: the one-bone blend's note) */
 /* unbracketed, as a bracket round it changes the order */
 #define D3D9SKINVOLATILE(_x) *(volatile const RwReal *)&(_x)
 
@@ -214,7 +216,15 @@ _rpD3D9SkinGenericMatrixBlend1Weight(RwInt32 numVertices, const RwUInt32 *matrix
         const RwUInt32 matrixIndices = *matrixIndexMap++;
         const D3DMATRIX *matrix = &matrixArray[matrixIndices & 0xff];
 
-        /* FAKEMATCH (#2715): every bracket in these six sums, and the volatile read in the normal's y */
+        /* FAKEMATCH (#2715): every bracket in these six sums, and the volatile read in the normal's y. Both move
+           VC6's ranks (its commute log; a product loads its higher-ranked operand and multiplies by the other). With
+           a plain read the normal's y product ties, matrix->_21's temporary (1.4007) against originalNormals->x
+           (1.4007), and a tie keeps the first pass's order, where the matrix read (level 102, an add) outranked
+           the bare pointer's (level 1). The volatile read is an op605 node ranked 2.401d, so it's loaded first.
+           The operands the other way round, originalNormals[0].x, (*originalNormals).x,
+           ((const RwReal *)originalNormals)[0], a cast, a unary plus or matrix->m[1][0] all give the plain code
+           (crQ, 2026-11-21). A (RwReal) cast or a unary plus round a product is the same paren node as a bracket
+           and gives the same bytes; a named single-use local is a paren node too but renumbers (33 off) */
         ((RwV3d *)vertices)->x = matrix->_11 * originalVertices->x + (matrix->_12 * originalVertices->y) +
                                  (matrix->_13 * originalVertices->z) + matrix->_14;
         ((RwV3d *)vertices)->y = ((matrix->_21 * originalVertices->x)) + (matrix->_22) * (originalVertices->y) +
@@ -299,7 +309,10 @@ _rpD3D9SkinGenericMatrixBlend2Weights(RwInt32 numVertices, const RwMatrixWeights
         const D3DMATRIX *matrix0 = &matrixArray[matrixIndices & 0xff];
         const D3DMATRIX *matrix1 = &matrixArray[(matrixIndices >> 8) & 0xff];
 
-        /* FAKEMATCH (#2799): every bracket that changes nothing in C in the sums below, and every D3D9SKINVOLATILE */
+        /* FAKEMATCH (#2799): every bracket that changes nothing in C in the sums below, and every D3D9SKINVOLATILE.
+           Both are VC6 rank levers (crQ, 2026-11-21): a bracket adds a paren node and renumbers the temporaries
+           (rank classes are their numbers mod 4), and a volatile read outranks every plain read, as in the one-bone
+           blend's note; a (RwReal) cast or unary plus is the same node as a bracket, so neither is a plainer form */
         if (WEIGHTBITS(matrixWeightsMap->w0) >= WEIGHTONEBITS)
         {
             ((RwV3d *)vertices)->x = ((matrix0->_11 * originalVertices->x) + matrix0->_12 * (originalVertices->y) +
