@@ -162,7 +162,6 @@ name,label
 ?bHidePlayerInReplay@@3EA,unk_b6ec20
 ?bReplayBlocked@@3EA,unk_c3efab
 _AudioEngine,AudioEngine
-__local_src_Game_Control_replay_?nReplayDisplayFrameCounter@?1??Display@CReplay@@SAXXZ@4IA,unk_a43240
 __real@00000000,fZero
 __real@3903126f,unk_859c48
 __real@3acccccd,unk_859520
