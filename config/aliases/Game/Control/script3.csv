@@ -3,7 +3,7 @@ name,label
 ?Add@CWorld@@SAXPAVCEntity@@@Z,_ZN6CWorld3AddEP7CEntity
 ?AddEntityToList@CMissionCleanup@@QAEXHE@Z,_ZN15CMissionCleanup15AddEntityToListEih
 ?ClearSpaceForMissionEntity@CTheScripts@@SAXABVCVector@@PAVCEntity@@@Z,_ZN11CTheScripts26ClearSpaceForMissionEntityERK7CVectorP7CEntity
-?DbgFlag@CTheScripts@@2EA,_ZN11CTheScripts7DbgFlagE
+?DbgFlag@CTheScripts@@2EB,_ZN11CTheScripts7DbgFlagE
 ?FindGarageIndex@CGarages@@SAFPAD@Z,_ZN8CGarages15FindGarageIndexEPc
 ?FindGroundZForCoord@CWorld@@SAMMM@Z,_ZN6CWorld19FindGroundZForCoordEff
 ?FindNodeCoorsForScript@CPathFind@@QAE?AVCVector@@VCNodeAddress@@PA_N@Z,_ZN9CPathFind22FindNodeCoorsForScriptE12CNodeAddressPb

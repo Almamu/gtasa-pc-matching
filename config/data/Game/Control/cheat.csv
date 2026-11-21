@@ -25,4 +25,4 @@ address,source,symbol,size,fill
 88e748,src/Game/Control/cheat.cpp,?TankerCheat@CCheat@@SAXXZ,36,00
 8a4148,src/Game/Control/cheat.cpp,_$S2,24,00
 8a5b58,src/Game/Control/cheat.cpp,?m_aCheatFunctions@CCheat@@2PAP6AXXZA,736,00
-969194,src/Game/Control/cheat.cpp,_MIN_HORIZONTAL_ACCEL,28,00
+969110,src/Game/Control/cheat.cpp,?m_CheatString@CCheat@@2PADA,160,00

@@ -123,6 +123,8 @@ anim_group_attached_to_char CTheScripts::ScriptAttachedAnimGroups[8];
 connect_lods_objects CTheScripts::ScriptConnectLodsObjects[10];
 Int16 CTheScripts::ScriptsUpdated;
 Int16 CTheScripts::CommandsExecuted;
+// Android's (its script.cpp:158), the file's .rdata after the header constants (859cf8)
+const Bool8 CTheScripts::DbgFlag = false;
 Bool8 CTheScripts::StoreVehicleWasRandom;
 Int32 CTheScripts::StoreVehicleIndex;
 Bool8 CTheScripts::bUsingAMultiScriptFile;
