@@ -580,9 +580,15 @@ void CGameLogic::ForceDeathRestart()
     TheCamera.Fade(4.0f, CCamera::FADE_OUT);
 }
 
+// libGTASA's DWARF declares pPlayerPhysical, DotPr and Speed at the top (gamelogic.cpp:865-867) and inlines
+// SetMoveSpeed (891). Its rows put the standing test 8 lines after the vehicle test (869, 877), not 4 as Android's
+// `else if` would, at column 6: an `if(` inside the else (881:16/18 show that spelling), as the code skips the test
+// for a vehicle
 void CGameLogic::StopPlayerMovingFromDirection(Int32 Player, CVector VecToOther)
 {
     CPhysical *pPlayerPhysical;
+    float DotPr;
+    CVector Speed;
 
     if (CWorld::Players[Player].pPed->m_nPedFlags.bInVehicle && CWorld::Players[Player].pPed->m_pMyVehicle)
     {
@@ -599,13 +605,13 @@ void CGameLogic::StopPlayerMovingFromDirection(Int32 Player, CVector VecToOther)
     if (VecToOther.z < 0.0f)
         VecToOther.z = 0.0f;
 
-    CVector Speed = pPlayerPhysical->GetMoveSpeed();
-    float DotPr = DotProduct(Speed, VecToOther);
+    Speed = pPlayerPhysical->GetMoveSpeed();
+    DotPr = DotProduct(Speed, VecToOther);
     if (DotPr < 0.0f)
     {
         Speed -= DotPr * VecToOther;
     }
-    pPlayerPhysical->GetMoveSpeed() = Speed;
+    pPlayerPhysical->SetMoveSpeed(Speed);
 }
 
 bool CGameLogic::IsCoopGameGoingOn()
