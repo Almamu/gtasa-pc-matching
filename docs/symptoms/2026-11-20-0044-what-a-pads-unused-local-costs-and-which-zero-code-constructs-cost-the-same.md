@@ -38,3 +38,11 @@ twelve pads above the DWARF declares no local our text lacks (PreRender's eight 
 location, no const_value, and the exe reads them from .data), so none was replaced. Periods: a value read through a
 pointer variable or a `$T` ranks `8 + 256 * (n * 32)` in 16 bits, so only `n mod 8` survives (toy: `fld [esi]` at
 every pad count 0-17 except 6 and 14, where q is `$8`/`$16`); through one of C2's temporaries `n * 64`, so `n mod 4`.
+
+A used local whose every value cl folds counts too. `CCam::LookBehind` (520690, cam #3691): libGTASA's DWARF has
+`DistanceInFront` (1418, holding 0.25 then 2.3) and the unused `TestTarget` and `TempSource` CVectors (1466, 1468).
+The two CVectors alone turn the ground normal's `DotProduct` operands round further down (crJ's commute, 2 bytes at
++541). With `float DistanceInFront = 0.25f;` and its uses in the three arms as well (Camera.cpp:8534-8561 on dcbe32250), cl folds
+every use to its constant, and the function matches. So the folded local's C2 numbers are
+what put the commute back, and it pays for the two CVectors. In the bike arm PC multiplies by a 2.3 constant where
+Android reads its static `gDistanceInFront` (an RV note there).

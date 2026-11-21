@@ -45,3 +45,8 @@ PedGroup-reaching declarations left. The fleet's pay (#3502) paid the other way,
 nor the DWARF has; either moves every unit, so whichever lands second re-chooses. Costs and windows are in
 [11-19-1947](2026-11-19-1947-the-count-is-c1xxs-symbol-serial-a-pch-keeps-it-and-androids-headers-cant-give-the-originals.md)
 and [11-19-1828](2026-11-19-1828-a-header-only-some-fragile-units-read-pays-them-apart-and-a-unit-can-follow-only-what-precedes-one-include.md).
+
+Copy the whole DWARF signature, return type (`DW_AT_type`) included, not only the name and parameters. #3685 declared
+`CPostEffects::GetZBufferRasterInfo` as `static void ...(int32 &)`; libGTASA's DWARF (PostEffects.h:457) and Android's
+PostEffects.h (:77) return `uint32`. aud15 (#3695) fixed it (PostEffects.h:212); cwpredict gave ALL KEEP with no key
+moving. The build was the same both ways, so a wrong return type shows up only against the DWARF.

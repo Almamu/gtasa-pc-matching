@@ -68,3 +68,9 @@ Use it before landing a header change: `cwpredict.py --repo WT --diff <WT's base
 DIFFERS with the keys that move and the room left round the new place; UNKNOWN (an order no shift made) still needs
 try-func. A change that lands on main moves the map's place: re-run cwbase.py and cwprobe.py on the new main (about 12
 minutes together), and predict a PR against the main it will merge with, other open PRs merged in.
+
+An UNKNOWN can go either way. For #3622's three Camera.cpp definitions at Android's place, cwpredict gave UNKNOWN for
+51a740, and measured it DIFFERS (cam, #3691): 51a740 keeps only with -8..-14 symbols taken out between
+`gHandShaker` and "BUSTED", or -6..-14 between "BUSTED" and `gHCM`, and nothing backed goes there, so the tag stays.
+Template static data members aren't modelled ("template not modelled"); datI's nine in TaskSeekEntity.h (#3694)
+measured 0 in every fragile unit with `cwprobe.py --full`.

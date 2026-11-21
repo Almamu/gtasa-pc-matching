@@ -32,3 +32,13 @@ keep at those values. cwprobe on the branch moves Camera's room from -10..0 to *
 (cwpredict), as TaskAnims.h's also reach PedGroup. The other three #2103 moves still break PedGroup (-5..0), and
 GetAnim2FireTime breaks ControllerConfig too. Camera has +6 for them now. Raw: `~/.cache/gtasa-pc/research/crR/order/`,
 `cwprobe-crR.txt` (zsrv's machine).
+
+**Correction (crU, #3697):** not all of them. `CCam::Process_DW_BirdyCam` (51b850) has one key in the precompiled
+header: its constant table (crU's logging compile of Camera.cpp on a03c3a4b8) has `CVector::CVector` at key 8075
+(bucket 11, `refs=0`), next to `gHandShaker` (116959) and its own `persistantLampPostPosBirdy` (122157). The PCH's
+last symbols are loadingscreen.h's (13461), so 8075 is a PCH key. That's why 51b850's window differs by mode: -11..+17
+for a pad ahead of the PCH, -19..+17 for one in Camera.cpp's own stream (crU's `cwprobe --own --full`). 518500, 51a740
+and 51b120 have only own-stream keys. The rooms above are from #3685's tree. After #3693's headers Camera's joint room
+is -9..+1 (pay9), and #3696's removal of the repeated mid-file `extern uint8 gCurCamColVars;` (Camera.cpp's old :975)
+kept it (tid1), as did #3698's Android include order for Camera.cpp (pay10, whose `cwprobe --own --full`
+puts 51b850 at -30..+6).

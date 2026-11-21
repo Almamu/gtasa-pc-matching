@@ -22,3 +22,8 @@ payment moves:
 Before using pay4's per-unit model (`model.py`), check that it still gives KEEP for every unit at base, and measure any
 cell it marks UNK. aud5 (#3575) verified all 35 declarations, but found four of them, and the enum's own position,
 placed against the DWARF's member order. Those are leads that need a full build and the fragile units.
+
+Rooms written in source comments go stale the same way, with every header change that reaches the unit. aud15
+(#3695) found Stats.cpp's note still giving #3676's room ("3 fewer ... 2 more") after #3685 and #3693 had brought it
+to 0..0. When a comment gives a window, say which PR it was measured after, as Stats.cpp:49 does on dcbe32250 ("0..0 after
+#3693's headers"), so a reader knows to re-measure on a later main.

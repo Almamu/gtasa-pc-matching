@@ -62,3 +62,8 @@ isn't enough, so #2103's four moves stay blocked. World.h, WeaponInfo.h and Vehi
 Moving the other way doesn't help either: #3622's three Camera.cpp definitions at Android's place (+14 after
 `gHandShaker`) leave 51a740 differing for every header payment of 0..57 (pay8's grid in
 `~/.cache/gtasa-pc/enum/pay8/cam3622-grid.txt`).
+
+**Corrected (crR, #3685):** `TheText` and `TheCamera` aren't declared in the precompiled header's stream. Camera.cpp
+reads them from its own includes (Camera.h, its first, and text.h, its line 54 on dcbe32250), and the four functions also keep at
++49 ([11-21-0720](2026-11-21-0720-camera-cpps-keys-are-all-in-its-own-include-stream-and-its-functions-keep-at-49-and-54-to-63-so-boat-h-pays-for-header-moves.md)).
+#2103's four moves have since landed (#3685, #3693).
