@@ -1524,9 +1524,9 @@ void CStats::ProcessReactionStatsOnDecrement(UInt8 index)
 #undef STAT_NUMBER_LINE
 #undef STAT_TWO_NUMBER_LINE
 
-// PC only: CheckForStatsMessage and DisplayScriptStatUpdateMessage show nothing while it's set (as in Draw.cpp)
-// FAKEMATCH (#3667): nothing backs this declaration's position (no DWARF, no Android text). It sits ahead of its first user
-// only because at the top of the file it puts ConstructStatLine one symbol out of its window (above)
+// PC only: CheckForStatsMessage and DisplayScriptStatUpdateMessage show nothing while it's set (as in Draw.cpp). There's
+// no DWARF for it, so where the original declared it is unknown; it's declared here, ahead of its first user. At the top of
+// the file it would put ConstructStatLine one symbol out of its window (above)
 // real name unknown: named from its use in CStats::CheckForStatsMessage (was unk_b6f065)
 extern "C" bool bHideStatUpdateMessages;
 
