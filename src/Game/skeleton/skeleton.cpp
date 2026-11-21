@@ -438,61 +438,71 @@ RwBool RsSetPresetView(RwCamera *camera, RwInt32 viewNum)
     PresetView *view;
     RwInt32 count;
 
-    if (camera && NumPresetViews)
+    if (!camera || !NumPresetViews || viewNum >= NumPresetViews
+        || viewNum < 0)
     {
-        if (viewNum >= NumPresetViews || viewNum < 0)
-            return FALSE;
-
-        CurrentPresetView = viewNum;
-
-        view = PresetViews;
-        count = NumPresetViews - viewNum;
-        frame = RwCameraGetFrame(camera);
-
-        while (--count > 0 && view)
-            view = view->next;
-
-        RwFrameSetIdentity(frame);
-        RwFrameRotate(frame, &Xaxis, -view->el, rwCOMBINEREPLACE);
-        RwFrameRotate(frame, &Yaxis, view->az, rwCOMBINEPOSTCONCAT);
-        RwFrameTranslate(frame, &view->pos, rwCOMBINEPOSTCONCAT);
-        RwFrameUpdateObjects(frame);
-
-        RwCameraSetNearClipPlane(camera, view->nearClip);
-        RwCameraSetFarClipPlane(camera, view->farClip);
-
-        return TRUE;
+        return FALSE;
     }
 
-    return FALSE;
+    CurrentPresetView = viewNum;
+
+    frame = RwCameraGetFrame(camera);
+
+    view = PresetViews;
+    count = NumPresetViews - viewNum;
+    while (--count > 0 && view)
+        view = view->next;
+
+    RwFrameSetIdentity(frame);
+    RwFrameRotate(frame, &Xaxis, -view->el, rwCOMBINEREPLACE);
+    RwFrameRotate(frame, &Yaxis, view->az, rwCOMBINEPOSTCONCAT);
+    RwFrameTranslate(frame, &view->pos, rwCOMBINEPOSTCONCAT);
+    RwFrameUpdateObjects(frame);
+
+    RwCameraSetNearClipPlane(camera, view->nearClip);
+    RwCameraSetFarClipPlane(camera, view->farClip);
+
+    return TRUE;
 }
 
 RwBool RsSetNextPresetView(RwCamera *camera)
 {
-    if (camera && NumPresetViews)
+    if (!camera || !NumPresetViews)
     {
-        CurrentPresetView++;
-        if (CurrentPresetView >= NumPresetViews)
-            CurrentPresetView = 0;
-
-        return RsSetPresetView(camera, CurrentPresetView) ? TRUE : FALSE;
+        return FALSE;
     }
 
-    return FALSE;
+    if (++CurrentPresetView >= NumPresetViews)
+    {
+        CurrentPresetView = 0;
+    }
+
+    if (!RsSetPresetView(camera, CurrentPresetView))
+    {
+        return FALSE;
+    }
+
+    return TRUE;
 }
 
 RwBool RsSetPreviousPresetView(RwCamera *camera)
 {
-    if (camera && NumPresetViews)
+    if (!camera || !NumPresetViews)
     {
-        CurrentPresetView--;
-        if (CurrentPresetView < 0)
-            CurrentPresetView = NumPresetViews - 1;
-
-        return RsSetPresetView(camera, CurrentPresetView) ? TRUE : FALSE;
+        return FALSE;
     }
 
-    return FALSE;
+    if (--CurrentPresetView < 0)
+    {
+        CurrentPresetView = NumPresetViews - 1;
+    }
+
+    if (!RsSetPresetView(camera, CurrentPresetView))
+    {
+        return FALSE;
+    }
+
+    return TRUE;
 }
 
 RwBool RsDestroyPresetViews()
