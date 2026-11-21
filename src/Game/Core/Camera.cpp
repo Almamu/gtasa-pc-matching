@@ -2155,14 +2155,15 @@ void CCam::Process_Rocket(const CVector &ThisCamsTarget, float TargetOrientation
     if (CamTargetEntity->GetIsTypePed())
     {
         FOV = 70.0f;
-        // PC-only: cleared with the other statics and not read here (Android declares an unused
-        // FailedTestTwelveFramesAgo in this function)
+        // PC-only: cleared with the other statics and not read here
         // real name unknown: PC only, cleared with the other statics of CCam::Process_Rocket and never read (was unk_b6fff8)
         static float fUnusedRocket1;
         // real name unknown: PC only, cleared with the other statics of CCam::Process_Rocket and never read (was unk_b6fffc)
         static float fUnusedRocket2;
-        // real name unknown: PC only, cleared with the other statics of CCam::Process_Rocket and never read (was unk_b70000)
-        static bool bUnusedRocket;
+        // libGTASA's static bool FailedTestTwelveFramesAgo of this function (Camera.cpp:6495, its DIE ahead of `this`;
+        // Android declares it here too), cleared with the two floats as Process_M16_1stPerson clears its own; nothing
+        // here reads it (was bUnusedRocket)
+        static bool FailedTestTwelveFramesAgo;
 
         if (ResetStatics)
         {
@@ -2179,7 +2180,7 @@ void CCam::Process_Rocket(const CVector &ThisCamsTarget, float TargetOrientation
             }
 
             ResetStatics = false;
-            bUnusedRocket = false;
+            FailedTestTwelveFramesAgo = false;
             fUnusedRocket2 = 0.0f;
             fUnusedRocket1 = 0.0f;
 
@@ -13191,6 +13192,9 @@ void CCamera::Process()
     float BetaAfter = 0.0f;
     float BetaDiff = 0.0f;
     static float MinDistCamAwayFromPlayWhenInter = 1.3f;
+    // libGTASA's CCamera::Process has two static bools with no location (DIEs ahead of `this`):
+    // InterpolatorNotInitialised (:12318) and WasPreviouslyInterSyhonFollowPed (:12335, Android's unused local at
+    // 9405); this could be either, so it keeps an invented name
     // real name unknown: PC only, cleared in CCamera::Process and never read (was unk_b70143)
     static bool bUnusedProcess;
     bool WasDoingACarLookThingy = false;

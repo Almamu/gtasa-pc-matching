@@ -541,7 +541,7 @@ __local_src_Game_Core_Camera_?fUnusedM16_1@?5??Process_M16_1stPerson@CCam@@QAEXA
 __local_src_Game_Core_Camera_?fUnusedM16_2@?5??Process_M16_1stPerson@CCam@@QAEXABVCVector@@MMM@Z@4MA,unk_b6fff0
 __local_src_Game_Core_Camera_?fUnusedRocket1@?4??Process_Rocket@CCam@@QAEXABVCVector@@MMM_N@Z@4MA,unk_b6fff8
 __local_src_Game_Core_Camera_?fUnusedRocket2@?4??Process_Rocket@CCam@@QAEXABVCVector@@MMM_N@Z@4MA,unk_b6fffc
-__local_src_Game_Core_Camera_?bUnusedRocket@?4??Process_Rocket@CCam@@QAEXABVCVector@@MMM_N@Z@4_NA,unk_b70000
+__local_src_Game_Core_Camera_?FailedTestTwelveFramesAgo@?4??Process_Rocket@CCam@@QAEXABVCVector@@MMM_N@Z@4_NA,unk_b70000
 __local_src_Game_Core_Camera_?fMouseLookTimer@?KC@??Process_FollowCar_SA@CCam@@QAEXABVCVector@@MMM_N@Z@4MA,unk_b70118
 __local_src_Game_Core_Camera_?up1@?N@??Process_DW_PlaneCam3@CCam@@QAE_N_N@Z@4MA,unk_8ccde4
 __local_src_Game_Core_Camera_?vecWeaponTargetPos@?1??Process_AimWeapon@CCam@@QAEXABVCVector@@MMM@Z@4V3@A,unk_b70104
