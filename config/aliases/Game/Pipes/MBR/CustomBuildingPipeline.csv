@@ -3,7 +3,7 @@ name,label
 ?D3D9RenderPreLit@@YAXPAURxD3D9ResEntryHeader@@PAURxD3D9InstanceData@@IPAURwTexture@@@Z,D3D9RenderPreLit
 ?ObjPipeline@CCustomBuildingPipeline@@0PAURxPipeline@@A,_ZN23CCustomBuildingPipeline11ObjPipelineE
 ?ms_envMapPluginOffset@CCustomCarEnvMapPipeline@@2HA,_ZN24CCustomCarEnvMapPipeline21ms_envMapPluginOffsetE
-?SHININESS_SCALE@@3MB,unk_86be90
+__real@437e0000,unk_86be90
 _MatFXMaterialDataOffset,unk_c9ab74
 _RpGeometryForAllMaterials,_Z25RpGeometryForAllMaterialsP10RpGeometryPFP10RpMaterialS2_PvES3_
 _RpMatFXMaterialGetEffects,_Z25RpMatFXMaterialGetEffectsPK10RpMaterial

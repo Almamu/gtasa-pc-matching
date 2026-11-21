@@ -351,10 +351,10 @@ name,label
 ?ms_iStandStillTime@CTaskSimpleStandStill@@2HB,_ZN21CTaskSimpleStandStill18ms_iStandStillTimeE
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
 ?pIgnoreEntity@CWorld@@2PAVCEntity@@A,_ZN6CWorld13pIgnoreEntityE
-?nDriveByGunFlashDuration@@3GA,unk_8d2e90
 _AudioEngine,AudioEngine
 __local_src_Game_Task_TaskAttack_?PLAYER_MELEE_SNAP_DISTANCE@?DN@??ChooseAttackPlayer@CTaskSimpleFight@@AAEFPAVCPed@@@Z@4MA,unk_8d2e8c
 __local_src_Game_Task_TaskAttack_?SHUFFLE_SIDE_END_TIME@?CO@??ProcessPed@CTaskSimpleFight@@UAE_NPAVCPed@@@Z@4MA,unk_8d2e94
+__local_src_Game_Task_TaskAttack_?nDuration@?DB@??FireGun@CTaskSimpleGangDriveBy@@QAEXPAVCPed@@@Z@4GA,unk_8d2e90
 __local_src_Game_Task_TaskAttack_?nDuration@?BP@??FireGun@CTaskSimpleUseGun@@AAEXPAVCPed@@_N@Z@4GA,unk_8d2e88
 __local_src_Game_Task_TaskAttack__$Ed[?m_sStrikeColModel@CTaskSimpleFight@@2VCColModel@@A],unknown_libname_195
 __local_src_Game_Task_TaskAttack__AE_DOUBLE_HIT_DELAYS_MS,unk_8d2e3c

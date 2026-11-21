@@ -215,4 +215,4 @@ _gpWaterRaster,unk_c228a8
 _gpSeaBedRaster,unk_c228b0
 _TEXTURE_ADDWAKEU,unk_c228d4
 _TEXTURE_ADDWAKEV,unk_c228d8
-_bSkipDetailedIndices,unk_c278e0
+__local_src_Game_Vehicles_WaterLevel_?bSkipThis@?BI@??RenderHighDetailWaterRectangle_OneLayer@CWaterLevel@@SAXHHHHVCRenPar@@000HHHHH@Z@4_NA,unk_c278e0

@@ -271,7 +271,7 @@ b6fff0,src/Game/Core/Camera.cpp,?fUnusedM16_2@?5??Process_M16_1stPerson@CCam@@QA
 b6fff4,src/Game/Core/Camera.cpp,?FailedTestTwelveFramesAgo@?5??Process_M16_1stPerson@CCam@@QAEXABVCVector@@MMM@Z@4_NA,4,00
 b6fff8,src/Game/Core/Camera.cpp,?fUnusedRocket1@?4??Process_Rocket@CCam@@QAEXABVCVector@@MMM_N@Z@4MA,4,00
 b6fffc,src/Game/Core/Camera.cpp,?fUnusedRocket2@?4??Process_Rocket@CCam@@QAEXABVCVector@@MMM_N@Z@4MA,4,00
-b70000,src/Game/Core/Camera.cpp,?bUnusedRocket@?4??Process_Rocket@CCam@@QAEXABVCVector@@MMM_N@Z@4_NA,4,00
+b70000,src/Game/Core/Camera.cpp,?FailedTestTwelveFramesAgo@?4??Process_Rocket@CCam@@QAEXABVCVector@@MMM_N@Z@4_NA,4,00
 b70004,src/Game/Core/Camera.cpp,?offsetPosAt2@?BC@??ProcessDWBustedCam1@CCam@@QAE_NPAVCPed@@_N@Z@4VCVector@@A,12,00
 b70010,src/Game/Core/Camera.cpp,?offsetLookAt2@?BC@??ProcessDWBustedCam1@CCam@@QAE_NPAVCPed@@_N@Z@4VCVector@@A,12,00
 b7001c,src/Game/Core/Camera.cpp,?$S16@?BC@??ProcessDWBustedCam1@CCam@@QAE_NPAVCPed@@_N@Z@4IA,4,00

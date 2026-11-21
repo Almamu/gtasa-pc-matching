@@ -765,9 +765,6 @@ static float OldTargetX[2][5];
 static float OldTargetY[2][5];
 static UInt32 OldTime[2][5];
 
-// which corona texture the crosshair is drawn with: Android draws gpCoronaTexture[8] (name unknown)
-Int32 CrossHairCoronaIndex = 8; // real name unknown: named from its use in CPlayerCrossHair::Render (was unk_8cdf1c)
-
 // PC draws the sprites at a depth of 100, not 10
 void CPlayerCrossHair::Render(Int32 PlayerIndex)
 {
@@ -779,11 +776,13 @@ void CPlayerCrossHair::Render(Int32 PlayerIndex)
         RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
         RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVDESTALPHA);
 
-        // unused; libGTASA's DWARF has it as a function-local static (its DIE before the parameters, no location),
-        // declared here in the bActivated block (2269, between the render states on 2263-2267 and 2270)
-        static Int32 Cor;
+        // libGTASA's DWARF has Cor as a function-local static (its DIE before the parameters, no location), declared
+        // here in the bActivated block (2269, between the render states on 2263-2267 and 2270): the corona texture's
+        // index, 8, which clang folded (Android's gpCoronaTexture[8]) as nothing writes it. PC reads it (8cdf1c, ahead
+        // of CPlayerInfo::Process's statics) (was the invented global CrossHairCoronaIndex)
+        static Int32 Cor = 8;
 
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(gpCoronaTexture[CrossHairCoronaIndex]));
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(gpCoronaTexture[Cor]));
 
         UInt32 R, G, B;
         if (PlayerIndex != 0)

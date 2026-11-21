@@ -100,10 +100,6 @@ struct IDirect3DVertexBuffer9
 #define D3DCOLOR_ARGB(a, r, g, b) \
     ((RwUInt32)((((a) & 0xff) << 24) | (((r) & 0xff) << 16) | (((g) & 0xff) << 8) | ((b) & 0xff)))
 
-// 0x86BE90: 254.0f, a const global apart from the pool of literals, which the env map pipelines' render callbacks read (a
-// literal would be folded into the shininess's 1/255)
-extern const float SHININESS_SCALE;
-
 // RenderWare's D3D9 driver; not in the SDK's headers
 extern "C" void _rwD3D9RenderStateVertexAlphaEnable(RwBool enable);
 
@@ -487,7 +483,10 @@ void CCustomBuildingPipeline::CustomPipeRenderCB(RwResEntry *repEntry, void *obj
 
             RwD3D9SetTexture(pData->pEnvTexture, 1);
 
-            int32 shininess = pData->GetfShininess() * SHININESS_SCALE;
+            // a literal: the exe's one 254.0f is __real@437e0000 (86be90), which CustomCarEnvMapPipeline.cpp's and
+            // CustomRoadsignMgr.cpp's literals read too, so it isn't a constant of this file (was the invented
+            // SHININESS_SCALE)
+            int32 shininess = pData->GetfShininess() * 254.0f;
             if (shininess > 255)
                 shininess = 255;
 

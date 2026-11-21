@@ -18,11 +18,6 @@
 #include <initguid.h>
 #include "../../../deps/dx90bsdk/sdk/Include/d3dx9.h"
 
-// 0x86BE90: 254.0f, a const global apart from the pool of literals, which the env map pipelines' render callbacks read (a
-// literal would be folded into the shininess's 1/255)
-// real name unknown: named from its use in the render callbacks (254.0f) (was unk_86be90)
-extern const float SHININESS_SCALE;
-
 // RenderWare's D3D9 driver; not in the SDK's headers
 extern "C" void _rwD3D9RenderStateVertexAlphaEnable(RwBool enable);
 extern "C" RwBool _rwD3D9LightDirectionalEnable(RpLight *light);
@@ -448,7 +443,10 @@ void CCustomBuildingDNPipeline::CustomPipeRenderCB(RwResEntry *repEntry, void *o
 
             RwD3D9SetTexture(pData->pEnvTexture, 1);
 
-            int32 shininess = pData->GetfShininess() * SHININESS_SCALE;
+            // a literal: the exe's one 254.0f is __real@437e0000 (86be90), which CustomCarEnvMapPipeline.cpp's and
+            // CustomRoadsignMgr.cpp's literals read too, so it isn't a constant of this file (was the invented
+            // SHININESS_SCALE)
+            int32 shininess = pData->GetfShininess() * 254.0f;
             if (shininess > 255)
                 shininess = 255;
 
