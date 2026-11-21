@@ -12,9 +12,10 @@ Where the project is, and what's next, so everyone works towards the same goals.
   [docs/third-party.md](docs/third-party.md).
 - **Data: almost done** (#2746). All but about 27 small files of `.data`, `.rdata` and `.bss` are placed from source;
   [docs/data-left.md](docs/data-left.md) lists each remaining one and why it's left.
-- **Two executables from one tree.** The build makes the compact executable, and the patched one matching the Steam
-  release, whose 204 rewritten functions are recompiled with VC10 (`dual`) and passed through the SecuROM step
-  ([docs/steam.md](docs/steam.md)).
+- **Two executables from one tree.** The build makes the compact executable and the patched one. All their code is cl
+  13's: the 204 functions SecuROM re-encoded (`dual`) are linked from `src/` too, through the SecuROM step for the
+  compact exe. The Steam re-release (built with VC10) is only a reference: `try-func.py --dual` compiles those
+  functions with VC10 to check their logic against it ([docs/steam.md](docs/steam.md)); the build never uses VC10.
 - **Real precompiled header** (`src/Game/precompiled.h`), as the original was built.
 
 ## Phase 1: finish the cleanup
@@ -53,12 +54,13 @@ Anyone should be able to build a matching executable from their IDE (decided 202
   step. It may assume VS.NET 2002 is installed on the machine. This depends on Phase 2's linker work.
 - **VS2005, VS2010 and VS2025: NMake (Makefile) projects.** Build, rebuild and clean call the matching build, and its
   errors show in the IDE. They need no installed old compilers or complex setup: they use the portable copies of cl 13,
-  VC6, VC10 and ML 7 in `deps/`, as the build does today.
+  VC6 and ML 7 in `deps/`, as the build does today.
 - **A non-matching development build** with the IDE's own compiler may come later, for debugging and modding; it never
   matches.
 
 The matching build will always need the original compilers: cl 13.00.9466 (game), VC6 SP5 with the Processor Pack
-(RenderWare), VC10 (the patched executable's `dual` functions) and ML 7 (the SecuROM slots). They're in `deps/`
+(RenderWare) and ML 7 (the SecuROM slots). VC10 is only for checking `dual` functions against the Steam exe, not for
+building. They're in `deps/`
 (`tools/package-deps.py`), never in the repository, and neither are the game's files.
 
 ## Ground rules that don't change
