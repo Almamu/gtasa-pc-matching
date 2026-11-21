@@ -206,7 +206,6 @@ name,label
 ?Update@CMovingThings@@SAXXZ,_ZN13CMovingThings6UpdateEv
 ?Update@CPedToPlayerConversations@@SAXXZ,_ZN25CPedToPlayerConversations6UpdateEv
 ?Update@CPickups@@SAXXZ,_ZN8CPickups6UpdateEv
-?Update@CPlantMgr@@SAXABVCVector@@@Z,_ZN9CPlantMgr6UpdateERK7CVector
 ?Update@CPopulation@@SAX_N@Z,_ZN11CPopulation6UpdateEb
 ?Update@CPostEffects@@SAXXZ,_ZN12CPostEffects6UpdateEv
 ?Update@CReplay@@SAXXZ,_ZN7CReplay6UpdateEv
@@ -263,7 +262,6 @@ name,label
 ?m_sStrikeColData@CTaskSimpleFight@@2VCCollisionData@@A,unk_c17854
 ?m_sStrikeColModel@CTaskSimpleFight@@2VCColModel@@A,unk_c17824
 ?ms_cutsceneProcessing@CCutsceneMgr@@0_NA,_ZN12CCutsceneMgr21ms_cutsceneProcessingE
-?ms_fLODDistance@CDraw@@2MA,_ZN5CDraw15ms_fLODDistanceE
 ?ms_fTimeStep@CTimer@@2MA,_ZN6CTimer12ms_fTimeStepE
 ?ms_forceVehicleLightsOff@CVehicle@@2EA,_ZN8CVehicle24ms_forceVehicleLightsOffE
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
@@ -279,16 +277,6 @@ name,label
 ?D3DPoolsClear@@YAXXZ,sub_730a00
 _AudioEngine,AudioEngine
 _RpWorldRemoveCamera,_Z19RpWorldRemoveCameraP7RpWorldP8RwCamera
-__local_src_Game_Core_Game__GAME_ACCELERATION_CONST,unk_b72934
-__local_src_Game_Core_Game__GAME_VELOCITY_CONST,unk_b7293c
-__local_src_Game_Core_Game__G_fGravity,unk_b72938
-__local_src_Game_Core_Game__HEADER_CONST_100_3_6,unk_b72930
-__local_src_Game_Core_Game__HEADER_CONST_1_50,unk_b7292c
-__local_src_Game_Core_Game__HEADER_CONST_3_6,unk_863a64
-__local_src_Game_Core_Game__HEADER_CONST_50,unk_863a68
-__local_src_Game_Core_Game__MAX_HORIZ_MOUSE_ACCEL,unk_863a60
-__local_src_Game_Core_Game__MIN_HORIZONTAL_ACCEL,unk_b72928
-__local_src_Game_Core_Game__gNumMemMoved,unk_b728e4
 __real@3ca3d70a,unk_858b38
 __real@3d800000,unk_858620
 __real@3e8e38eb,unk_858630

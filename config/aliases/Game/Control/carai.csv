@@ -20,15 +20,6 @@ name,label
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
 ?ms_pPedPool@CPools@@2PAV?$CPool@VCPed@@VCCopPed@@@@A,_ZN6CPools11ms_pPedPoolE
 ?ms_pVehiclePool@CPools@@2PAV?$CPool@VCVehicle@@VCHeli@@@@A,_ZN6CPools15ms_pVehiclePoolE
-__local_src_Game_Control_carai__GAME_ACCELERATION_CONST,unk_969064
-__local_src_Game_Control_carai__GAME_VELOCITY_CONST,unk_96906c
-__local_src_Game_Control_carai__G_fGravity,unk_969068
-__local_src_Game_Control_carai__HEADER_CONST_100_3_6,unk_969060
-__local_src_Game_Control_carai__HEADER_CONST_1_50,unk_96905c
-__local_src_Game_Control_carai__HEADER_CONST_3_6,unk_858c6c
-__local_src_Game_Control_carai__HEADER_CONST_50,unk_858c70
-__local_src_Game_Control_carai__MAX_HORIZ_MOUSE_ACCEL,unk_858c68
-__local_src_Game_Control_carai__MIN_HORIZONTAL_ACCEL,unk_969058
 __real@00000000,fZero
 __real@3916feb5,unk_858cd4
 __real@3a83126f,unk_858cdc

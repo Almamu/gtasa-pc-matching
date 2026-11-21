@@ -3,8 +3,6 @@ name,label
 ?ExtraBlocksY@@3PAHA,ExtraBlocksY
 ?GetATanOfXY@CGeneral@@SAMMM@Z,_ZN8CGeneral11GetATanOfXYEff
 ?NumExtraBlocks@@3HA,NumExtraBlocks
-__local_src_Game_Renderer_worldscan__MAX_HORIZ_MOUSE_ACCEL,unk_872a94
-__local_src_Game_Renderer_worldscan__MIN_HORIZONTAL_ACCEL,unk_c815bc
 __real@00000000,fZero
 __real@3d800000,unk_858620
 __real@40c90fdb,_twoPi

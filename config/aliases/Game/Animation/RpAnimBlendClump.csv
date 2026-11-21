@@ -9,6 +9,5 @@ name,label
 ?SkinGetBonePositionsToTable@@YAXPAURpClump@@PAURwV3d@@@Z,sub_735360
 _RpHAnimIDGetIndex,_Z17RpHAnimIDGetIndexP16RpHAnimHierarchyi
 _RwFrameForAllChildren,_Z21RwFrameForAllChildrenP7RwFramePFS0_S0_PvES1_
-__local_src_Game_Animation_RpAnimBlendClump__pFrameDataFound,unk_b5f87c
 __real@00000000,fZero
 __stricmp,strcasecmp

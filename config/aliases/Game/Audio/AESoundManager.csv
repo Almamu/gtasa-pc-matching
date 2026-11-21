@@ -12,7 +12,6 @@ name,label
 ?GetVirtualChannelSoundLengths@CAEAudioHardware@@QAEXPAF@Z,dummy_4D8E90
 ?GetVirtualChannelSoundLoopStartTimes@CAEAudioHardware@@QAEXPAF@Z,dummy_4D8EB0
 ?PlaySound@CAEAudioHardware@@QAEXFGGGFFM@Z,sub_4d86b0
-?PlaySoundA@CAEAudioHardware@@QAEXFGGGFFM@Z,sub_4d86b0
 ?RegisterReference@CEntity@@QAEXPAPAV1@@Z,_ZN7CEntity17RegisterReferenceEPPS_
 ?RequestVirtualChannelSoundInfo@CAEAudioHardware@@QAEXGGG@Z,_ZN16CAEAudioHardware30RequestVirtualChannelSoundInfoEttt
 ?SetChannelPosition@CAEAudioHardware@@QAEXFGPAVCVector@@E@Z,sub_4d8920
@@ -22,10 +21,6 @@ name,label
 ?m_UserPause@CTimer@@2_NA,_ZN6CTimer11m_UserPauseE
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?m_snTimeInMillisecondsPauseMode@CTimer@@2IA,_ZN6CTimer31m_snTimeInMillisecondsPauseModeE
-__local_src_Game_Audio_AESoundManager__$Ed[?AESoundManager@@3VCAESoundManager@@A],unknown_libname_167
-__local_src_Game_Audio_AESoundManager__AE_SLOW_MO_FREQ_SCALING_FACTOR,unk_8cba6c
-__local_src_Game_Audio_AESoundManager__MAX_HORIZ_MOUSE_ACCEL,unk_85f3c8
-__local_src_Game_Audio_AESoundManager__MIN_HORIZONTAL_ACCEL,unk_b62ca8
 __real@00000000,fZero
 __real@3c23d70a,unk_858c58
 __real@3d800000,unk_858620

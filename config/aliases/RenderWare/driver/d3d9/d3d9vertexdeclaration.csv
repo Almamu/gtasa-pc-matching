@@ -1,6 +1,5 @@
 name,label
 __RwD3D9DeviceCaps,unk_c9bf00
-__local_src_RenderWare_driver_d3d9_d3d9vertexdeclaration__D3D9VertexTypeSize,_D3D9VertexTypeSize
 __real@00000000,fZero
 __real@2b8cbccc,unk_874f44
 __real@37800080,unk_874f48
