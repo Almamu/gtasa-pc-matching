@@ -137,7 +137,7 @@ address,source,symbol,size,fill
 864310,src/Game/Core/Stats.cpp,__real@33d6bf95,4,00
 864314,src/Game/Core/Stats.cpp,__real@449c4000,4,00
 8a4ae8,src/Game/Core/Stats.cpp,_$S2,24,00
-8cde56,src/Game/Core/Stats.cpp,?bShowUpdateStats@CStats@@2EA,2,00
+8cd8a0,src/Game/Core/Stats.cpp,?StatsPlayerList@@3PAUsStatStruct@@A,1464,00
 8cde58,src/Game/Core/Stats.cpp,?TAKE_DAMAGE_MIN_MOD@?1??GetFatAndMuscleModifier@CStats@@SAMW4eStatModAbilities@@@Z@4MA,4,00
 8cde5c,src/Game/Core/Stats.cpp,?TAKE_DAMAGE_MUSCLE_MULT@?1??GetFatAndMuscleModifier@CStats@@SAMW4eStatModAbilities@@@Z@4MA,4,00
 8cde60,src/Game/Core/Stats.cpp,?TAKE_DAMAGE_FAT_MULT@?1??GetFatAndMuscleModifier@CStats@@SAMW4eStatModAbilities@@@Z@4MA,4,00
@@ -167,5 +167,6 @@ address,source,symbol,size,fill
 8cdec0,src/Game/Core/Stats.cpp,?BASE_FAT_LEVEL@?1??GetFatAndMuscleModifier@CStats@@SAMW4eStatModAbilities@@@Z@4MA,4,00
 8cdec4,src/Game/Core/Stats.cpp,?old_diff_value@?1??UpdateRespectStat@CStats@@SAXE@Z@4MA,4,00
 8cdec8,src/Game/Core/Stats.cpp,?oldRespect_Total@?1??UpdateRespectStat@CStats@@SAXE@Z@4MA,4,00
+b78200,src/Game/Core/Stats.cpp,?StatMessage@CStats@@2PAUsStatMessageStruct@@A,4912,00
 b79530,src/Game/Core/Stats.cpp,?pLastVehicle@?1??UpdateSexAppealStat@CStats@@SAXXZ@4PAVCVehicle@@A,4,00
 b79534,src/Game/Core/Stats.cpp,?dispMessage@?1??UpdateFatAndMuscleStats@CStats@@SAXI@Z@4EA,4,00

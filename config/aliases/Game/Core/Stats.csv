@@ -209,14 +209,6 @@ name,label
 ?ms_numTags@CTagManager@@0IA,_ZN11CTagManager10ms_numTagsE
 ?num_menus_in_use@CMenuSystem@@0EA,_ZN11CMenuSystem16num_menus_in_useE
 _AudioEngine,AudioEngine
-_StatsAchievementList,StatsAchievementList
-_StatsCriminalList,StatsCriminalList
-_StatsGangList,StatsGangList
-_StatsMiscList,StatsMiscList
-_StatsMissionList,StatsMissionList
-_StatsMoneyList,StatsMoneyList
-_StatsPlayerList,StatsPlayerList
-_StatsWeaponList,StatsWeaponList
 __local_src_Game_Core_Stats_?BASE_FAT_LEVEL@?1??GetFatAndMuscleModifier@CStats@@SAMW4eStatModAbilities@@@Z@4MA,unk_8cdec0
 __local_src_Game_Core_Stats_?BASE_MUSCLE_LEVEL@?1??GetFatAndMuscleModifier@CStats@@SAMW4eStatModAbilities@@@Z@4MA,unk_8cdeb8
 __local_src_Game_Core_Stats_?BIKE_BALANCE_DAMP_MULT@?1??GetFatAndMuscleModifier@CStats@@SAMW4eStatModAbilities@@@Z@4MA,unk_8cde6c
