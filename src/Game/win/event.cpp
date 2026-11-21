@@ -2,6 +2,10 @@
 #include "../Core/Pad.h"
 #include "../Core/controllerconfig.h"
 #include "../Core/Camera.h"
+// not in Android's: the original's file works out Camera.h's and then handlingMgr.h's constants at startup (855e40-855ee0,
+// #383). Reading Camera.h (for TheCamera) gives it MIN_HORIZONTAL_ACCEL, and the exe has no other slot for it between
+// WeaponInfo.cpp's initialisers and these; protCheck.cpp, next in link order, reads neither header, as in Android's
+#include "../Vehicles/handlingMgr.h"
 #include "../FrontEnd/Frontend.h"
 
 #ifndef TRUE
