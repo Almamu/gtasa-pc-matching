@@ -54,7 +54,7 @@ name,label
 ?aWeaponInfo@@3PAVCWeaponInfo@@A,aWeaponInfo
 ?ms_aWeaponAimOffsets@CWeaponInfo@@2PAUtAnimAimOffsets@@A,_ZN11CWeaponInfo20ms_aWeaponAimOffsetsE
 ?ms_aWeaponNames@CWeaponInfo@@2PAPADA,_ZN11CWeaponInfo15ms_aWeaponNamesE
-?HEAD_RANGE_MULT@@3MB,unk_872ce8
+__local_src_Game_Weapons_WeaponInfo__HEAD_RANGE_MULT,unk_872ce8
 __local_src_Game_Weapons_WeaponInfo__GAME_ACCELERATION_CONST,unk_c8aaac
 __local_src_Game_Weapons_WeaponInfo__GAME_VELOCITY_CONST,unk_c8aab4
 __local_src_Game_Weapons_WeaponInfo__G_fGravity,unk_c8aab0

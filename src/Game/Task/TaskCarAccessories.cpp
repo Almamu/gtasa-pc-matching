@@ -1888,8 +1888,9 @@ bool CTaskSimpleCarJumpOut::MakeAbortable(CPed *pPed, const int iPriority, const
 }
 
 // a constant of this file's own (86ec48, after ms_fMinHeightForJump) where Android has the literal 0.15f; everything
-// else shares 858fcc. Declared here and defined after its use, or cl folds it back into a literal
-extern const float PLANE_ROLLOUT_TIME;
+// else shares 858fcc. libGTASA's DWARF has it as a TweakFloat of this file (no DW_AT_external) at 3601, right before
+// ProcessPed (3603)
+static TweakFloat PLANE_ROLLOUT_TIME = 0.15f;
 
 bool CTaskSimpleCarJumpOut::ProcessPed(CPed *pPed)
 {
@@ -1960,8 +1961,6 @@ bool CTaskSimpleCarJumpOut::ProcessPed(CPed *pPed)
     }
     return false;
 }
-
-const float PLANE_ROLLOUT_TIME = 0.15f;
 
 bool CTaskSimpleCarJumpOut::SetPedPosition(CPed *pPed)
 {

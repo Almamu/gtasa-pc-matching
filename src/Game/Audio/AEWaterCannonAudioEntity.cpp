@@ -12,10 +12,19 @@
 // entities', while AEWaveDecoder.cpp's are the decoders', none of which has one.
 #include "../Core/Camera.h"
 
-// The sounds' settings: Android has them as constants, and this build as data
-extern "C" float AE_WATER_CANNON_SQUIRT_1_VOLUME = 6.0f, AE_WATER_CANNON_SQUIRT_1_FREQUENCY = 1.78f, AE_WATER_CANNON_SQUIRT_1_ROLL_OFF = 2.0f;
-extern "C" float AE_WATER_CANNON_SQUIRT_2_VOLUME = -9.0f, AE_WATER_CANNON_SQUIRT_2_FREQUENCY = 0.5f, AE_WATER_CANNON_SQUIRT_2_ROLL_OFF = 2.0f;
-extern "C" float AE_WATER_CANNON_SPLASH_VOLUME = -3.0f, AE_WATER_CANNON_SPLASH_FREQUENCY = 1.0f, AE_WATER_CANNON_SPLASH_ROLL_OFF = 2.0f;
+// The sounds' settings, as data (8cc278). libGTASA's DWARF has them as plain floats of this file (no DW_AT_external), one
+// per line at 31-33, 35-37 and 39-41
+static float AE_WATER_CANNON_SQUIRT_1_VOLUME = 6.0f;
+static float AE_WATER_CANNON_SQUIRT_1_FREQUENCY = 1.78f;
+static float AE_WATER_CANNON_SQUIRT_1_ROLL_OFF = 2.0f;
+
+static float AE_WATER_CANNON_SQUIRT_2_VOLUME = -9.0f;
+static float AE_WATER_CANNON_SQUIRT_2_FREQUENCY = 0.5f;
+static float AE_WATER_CANNON_SQUIRT_2_ROLL_OFF = 2.0f;
+
+static float AE_WATER_CANNON_SPLASH_VOLUME = -3.0f;
+static float AE_WATER_CANNON_SPLASH_FREQUENCY = 1.0f;
+static float AE_WATER_CANNON_SPLASH_ROLL_OFF = 2.0f;
 
 void CAEWaterCannonAudioEntity::Initialise(CWaterCannon *pWaterCannon)
 {

@@ -23867,7 +23867,6 @@ rdata/00872b18_aLegr.asm
 rdata/00872b4c_unk_872b4c.asm
 rdata/00872bdc_unk_872bdc.asm
 rdata/00872be8_aCodeprj.asm
-rdata/00872ce8_unk_872ce8.asm
 rdata/00872cec_aArmour.asm
 rdata/00872ed8_aGrandTheftAuto.asm
 rdata/00872ef8_CODECAPI_CURRENTCHANGELIST.asm

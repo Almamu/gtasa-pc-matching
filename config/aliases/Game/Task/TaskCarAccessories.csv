@@ -308,7 +308,6 @@ name,label
 ?ms_pVehiclePool@CPools@@2PAV?$CPool@VCVehicle@@VCHeli@@@@A,_ZN6CPools15ms_pVehiclePoolE
 ?ms_vecPedGetUpAnimOffset@CCarEnterExit@@2VCVector@@A,unk_c18c3c
 ?pIgnoreEntity@CWorld@@2PAVCEntity@@A,_ZN6CWorld13pIgnoreEntityE
-?PLANE_ROLLOUT_TIME@@3MB,unk_86ec48
 __local_src_Game_Task_TaskCarAccessories__GAME_ACCELERATION_CONST,unk_c18c14
 __local_src_Game_Task_TaskCarAccessories__GAME_VELOCITY_CONST,unk_c18c1c
 __local_src_Game_Task_TaskCarAccessories__G_fGravity,unk_c18c18
