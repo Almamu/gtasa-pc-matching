@@ -27,9 +27,6 @@ name,label
 ?IncrementStat@CStats@@SAXGM@Z,_ZN6CStats13IncrementStatEtf
 ?LiesInsideBoundingBox@CPedGeometryAnalyser@@SA_NABVCPed@@ABVCVector@@AAVCEntity@@@Z,_ZN20CPedGeometryAnalyser21LiesInsideBoundingBoxERK4CPedRK7CVectorR7CEntity
 ?Mode@CReplay@@2EA,_ZN7CReplay4ModeE
-?OldTargetX@@3PAY04MA,unk_b9b948
-?OldTargetY@@3PAY04MA,unk_b9b920
-?OldTime@@3PAY04IA,unk_b9b8f8
 ?PlayerInFocus@CWorld@@2EA,_ZN6CWorld13PlayerInFocusE
 ?Players@CWorld@@2PAVCPlayerInfo@@A,_ZN6CWorld7PlayersE
 ?RegisterReference@CEntity@@QAEXPAPAV1@@Z,_ZN7CEntity17RegisterReferenceEPPS_

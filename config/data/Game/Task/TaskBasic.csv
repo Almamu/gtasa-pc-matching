@@ -212,4 +212,4 @@ address,source,symbol,size,fill
 898f7c,src/Game/Task/TaskBasic.cpp,?ProcessPed@CTaskSimpleDie@@UAE_NPAVCPed@@@Z,36,00
 8a5214,src/Game/Task/TaskBasic.cpp,_$S2,32,00
 8d2e98,src/Game/Task/TaskBasic.cpp,?ms_iActiveSequence@CTaskSequences@@2HA,4,00
-c178d8,src/Game/Task/TaskBasic.cpp,_MIN_HORIZONTAL_ACCEL,4888,00
+c17898,src/Game/Task/TaskBasic.cpp,?ms_bIsOpened@CTaskSequences@@2PA_NA,4952,00

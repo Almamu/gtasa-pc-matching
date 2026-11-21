@@ -66,6 +66,7 @@
 bool CWeapon::ms_bTakePhoto;
 bool CWeapon::ms_bPhotographHasBeenTaken;
 CColModel CWeapon::ms_PelletTestCol;
+float CWeapon::ms_fExtinguisherAimAngle = -0.34906587f;
 float fPlayerAimScale = 0.75f;
 float fPlayerAimScaleDist = 5.0f;
 float fPlayerAimRotRate = 0.0062831854f;

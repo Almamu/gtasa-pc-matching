@@ -305,6 +305,9 @@ void CPlane::ProcessControl()
 }
 
 float HARRIER_NOZZLE_ROTATERATE = 25.0f;
+// Android's, after HARRIER_NOZZLE_ROTATERATE (its Planes.cpp:62); nothing here reads it. cl folds its constructor into a
+// value, and a file's folded objects come after its plain .data (8d33f0)
+CVector vecRCBaronGunPos(0.0f, 0.45f, 0.0f);
 
 void CPlane::ProcessControlInputs(uint8 CtrlNum)
 {

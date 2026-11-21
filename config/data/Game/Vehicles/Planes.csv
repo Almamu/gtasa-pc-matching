@@ -11,7 +11,7 @@ address,source,symbol,size,fill
 8a139c,src/Game/Vehicles/Planes.cpp,?OpenDoor@CPlane@@UAEXPAVCPed@@HW4eDoors@@M_N@Z,36,00
 8a13c0,src/Game/Vehicles/Planes.cpp,?DoPlaneGenerationAndRemoval@CPlane@@SAXXZ,60,00
 8a555c,src/Game/Vehicles/Planes.cpp,_$S2,24,00
-8d33bc,src/Game/Vehicles/Planes.cpp,?GenPlane_Active@CPlane@@2_NA,52,00
+8d33bc,src/Game/Vehicles/Planes.cpp,?GenPlane_Active@CPlane@@2_NA,64,00
 8d33fc,src/Game/Vehicles/Planes.cpp,?PLANE_BOUNCE_PANEL_RETURN_MULT@?KH@??PreRender@CPlane@@UAEXXZ@4MA,4,00
 8d3400,src/Game/Vehicles/Planes.cpp,?PLANE_BOUNCE_PANEL_DAMP_MULT@?KH@??PreRender@CPlane@@UAEXXZ@4MA,4,00
 8d3404,src/Game/Vehicles/Planes.cpp,?SKIRT_SCALE_Z_MAX_LIMIT@?KF@??PreRender@CPlane@@UAEXXZ@4MA,4,00
