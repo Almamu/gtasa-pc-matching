@@ -1,4 +1,5 @@
 address,source,symbol,size,fill
+86c8a8,src/Game/Peds/PedIntelligence.cpp,_MAX_HORIZ_MOUSE_ACCEL,160,00
 86c948,src/Game/Peds/PedIntelligence.cpp,??_C@_0M@PJBPGBOI@m_steal?4ped?$AA@,12,00
 86c954,src/Game/Peds/PedIntelligence.cpp,??_C@_0L@FOFPGGHD@m_weak?4ped?$AA@,12,00
 86c960,src/Game/Peds/PedIntelligence.cpp,??_C@_0M@LBKMOADK@m_tough?4ped?$AA@,16,00
@@ -29,6 +30,7 @@ address,source,symbol,size,fill
 86cd8c,src/Game/Peds/PedIntelligence.cpp,??_7CObjectScanner@@6B@,4,00
 86cd90,src/Game/Peds/PedIntelligence.cpp,?fTooCloseToQuitDistSqr@?BK@??ScanForPedPotentialCollisionEvents@CPedPotentialCollisionScanner@@QBEXABVCPed@@PAV3@@Z@4MB,4,00
 86cd94,src/Game/Peds/PedIntelligence.cpp,?fMinOtherPedVelSqr@?BK@??ScanForPedPotentialCollisionEvents@CPedPotentialCollisionScanner@@QBEXABVCPed@@PAV3@@Z@4MB,4,00
+86cd98,src/Game/Peds/PedIntelligence.cpp,__real@3f6c49ba,8,00
 86cda0,src/Game/Peds/PedIntelligence.cpp,??_C@_0BEB@CJEEANIN@?$CFd?0?5?$CFd?0?5?$CFd?0?5?$CFf?0?5?$CFf?0?5?$CFf?0?5?$CFf?0?5?$CFd?0?5@,324,00
 86cee4,src/Game/Peds/PedIntelligence.cpp,??_C@_0BH@NNPKJIOH@data?2decision?2allowed?2?$AA@,24,00
 895d30,src/Game/Peds/PedIntelligence.cpp,?Clone@CEventPedCollisionWithPlayer@@UBEPAVCEvent@@XZ,36,00

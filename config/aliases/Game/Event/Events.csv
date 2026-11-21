@@ -298,7 +298,6 @@ name,label
 ?ms_fGunShotSenseRangeForRiot2@CEventGunShot@@2MA,_ZN13CEventGunShot29ms_fGunShotSenseRangeForRiot2E
 ?ms_fMaxTreatBuildingAsObjectHeight@CEventBuildingCollision@@2MB,unk_85aaec
 ?ms_fMaxTreatBuildingAsObjectSize@CEventBuildingCollision@@2MB,unk_85aae8
-?ms_fNormalZThreshold@CBuildingPotentialCollisionScanner@@2MB,unk_86c8f4
 ?ms_fNoticeDeadPedRange@CEventDeadPed@@2MB,unk_85ab08
 ?ms_fNoticeStealthDeadPedRange@CEventDeadPed@@2MB,unk_85ab0c
 ?ms_fStealthKillDamage@CPedDamageResponseCalculator@@2MA,_ZN28CPedDamageResponseCalculator21ms_fStealthKillDamageE
@@ -307,7 +306,6 @@ name,label
 ?ms_fThresholdDist@CEventGunShotWhizzedBy@@2MA,unk_8a6264
 ?ms_fThresholdDotProduct@CPedAcquaintanceScanner@@2MA,unk_c0b034
 ?ms_groups@CPedGroups@@2PAVCPedGroup@@A,_ZN10CPedGroups9ms_groupsE
-?ms_iStaticCounterStuckCount@CPedIntelligence@@2HB,unk_86c938
 ?ms_informFriendsEvents@CInformFriendsEventQueue@@0PAVCInformFriendsEvent@@A,CInformFriendsEvent_obj
 ?ms_informGroupEvents@CInformGroupEventQueue@@0PAVCInformGroupEvent@@A,_ZN22CInformGroupEventQueue20ms_informGroupEventsE
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE

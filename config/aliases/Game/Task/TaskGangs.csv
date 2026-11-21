@@ -262,7 +262,6 @@ name,label
 ?ms_groups@CPedGroups@@2PAVCPedGroup@@A,_ZN10CPedGroups9ms_groupsE
 ?ms_iEntityPosCheckPeriod@CTaskComplexSmartFleeEntity@@2HB,unk_86f678
 ?ms_iFleeTime@CTaskComplexSmartFleeEntity@@2HB,unk_86f674
-?ms_iStaticCounterStuckCount@CPedIntelligence@@2HB,unk_86c938
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
 ?ms_offsets@CTaskComplexFollowLeaderInFormation@@2VCFollowLeaderOffSets@@B,unk_c196e8
 __local_src_Game_Task_TaskGangs_?$S13@?1??CalcMoveRatio@CTaskComplexTrackEntity@@AAEXPAVCPed@@@Z@4IA,unk_c18d08
