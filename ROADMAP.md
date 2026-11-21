@@ -55,8 +55,11 @@ Anyone should be able to build a matching executable from their IDE (decided 202
 - **VS2005, VS2010 and VS2025: NMake (Makefile) projects.** Build, rebuild and clean call the matching build, and its
   errors show in the IDE. They need no installed old compilers or complex setup: they use the portable copies of cl 13,
   VC6 and ML 7 in `deps/`, as the build does today.
-- **A non-matching development build** with the IDE's own compiler may come later, for debugging and modding; it never
-  matches.
+- **A non-matching build in every IDE from the start**, so modders can use the code right away. Every project has a
+  `Matching` and a `NonMatching` configuration. `NonMatching` builds the same source without requiring the bytes to
+  match: the game is relocatable (`tools/check-relocation.py` proves it), so code can grow, shrink or change and the
+  rest still links and runs. Later, newer IDEs can also offer a non-matching build with their own modern compiler, for
+  native debugging.
 
 The matching build will always need the original compilers: cl 13.00.9466 (game), VC6 SP5 with the Processor Pack
 (RenderWare) and ML 7 (the SecuROM slots). VC10 is only for checking `dual` functions against the Steam exe, not for
