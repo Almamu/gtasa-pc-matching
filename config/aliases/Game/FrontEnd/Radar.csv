@@ -136,7 +136,7 @@ name,label
 ?CalculateCachedSinCos@CRadar@@SAXXZ,_ZN6CRadar21CalculateCachedSinCosEv
 ?CanPlayerStartAGangWarHere@CGangWars@@SAEPAVCZoneInfo@@@Z,_ZN9CGangWars26CanPlayerStartAGangWarHereEP9CZoneInfo
 ?ClipRadarPoly@CRadar@@SAHPAVCVector2D@@PBV2@@Z,_ZN6CRadar13ClipRadarPolyEP9CVector2DPKS0_
-?DbgFlag@CTheScripts@@2EA,_ZN11CTheScripts7DbgFlagE
+?DbgFlag@CTheScripts@@2EB,_ZN11CTheScripts7DbgFlagE
 ?DisplayThisBlip@CRadar@@SAEHC@Z,_ZN6CRadar15DisplayThisBlipEia
 ?DrawAreaOnRadar@CRadar@@SAXABVCRect@@ABVCRGBA@@_N@Z,_ZN6CRadar15DrawAreaOnRadarERK5CRectRK5CRGBAb
 ?DrawRadarGangOverlay@CRadar@@SAX_N@Z,_ZN6CRadar20DrawRadarGangOverlayEb

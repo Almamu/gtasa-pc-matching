@@ -22,9 +22,10 @@
 // TempKeyState (b72cb0), then OldKeyState and NewKeyState, which Pad.h's inlines touch first (NewKeyState first).
 // Those with a zero initialiser follow in definition order (m_bMapPadOneToPadTwo at b73400 to bSniperAllowMovement at
 // b73403), then the mouse states, whose constructor only stores zeros, in definition order (b73404-b73440), then the
-// header constants and Pads. Android defines the four bools with no initialiser (its Pad.cpp:72-74; bInvertLook4Pad,
-// like the keyboard states, it only declares); accepted as the original's: class K, maintainer 2026-11-20 on #3296, a
-// zero initialiser the original's .bss layout requires
+// header constants and Pads. Android defines three of the bools with no initialiser (its Pad.cpp:72-74) and only
+// declares the keyboard states (its Pad.h:173-175); bInvertLook4Pad, which neither Android nor libGTASA has, keeps the
+// asm import's name (Pad.h, #911). The zero initialisers are accepted as the original's: class K, maintainer
+// 2026-11-20 on #3296, a zero initialiser the original's .bss layout requires
 CKeyboardState CPad::NewKeyState;
 CKeyboardState CPad::OldKeyState;
 CKeyboardState CPad::TempKeyState;

@@ -52,6 +52,7 @@ void CEventGroup::Flush(const bool bKeepJoinGroupScriptCommands)
         }
     }
     m_iNoOfEvents = 0;
+
     if (pEventToKeep)
     {
         m_events[0] = pEventToKeep;
