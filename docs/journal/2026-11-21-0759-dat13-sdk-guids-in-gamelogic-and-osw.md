@@ -13,7 +13,7 @@
   can change: an `#include <...>` that reached the SDK's folder would have failed to compile before. The compile
   cache's key doesn't cover INCLUDE, which is right here for the same reason.
 
-asm/rdata/00859704.asm and 00874738.asm are gone: `.rdata` 0xe7e bytes in 39 files to 0xd5e in 37 (data-coverage.py).
+asm/rdata/00859704.asm and 00874738.asm are gone: `.rdata` 0x120 bytes and 2 files fewer (data-coverage.py: 0xe7e in 39 to 0xd5e in 37 before lib12's #3682/#3684, 0xcc2 in 37 on the rebased tree).
 
 **Which file:** lib12 had it between entryexits.cpp and gamelogic.cpp. Our objects say gamelogic.cpp. cl writes a file's
 data ahead of its functions' COMDATs (strings, `__real@`, vtables), so entryexits.cpp's GUIDs couldn't come after its
