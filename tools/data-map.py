@@ -62,8 +62,6 @@ windows = importlib.import_module("count-windows")
 
 ROOT = build.ROOT
 FOLDERS = {".data": "data", ".rdata": "rdata", ".bss": "bss"}
-# what stays asm by the maintainer's ruling, and isn't counted: Stats.cpp's lists
-KEPT = {"asm/data/008cd8a0_StatsPlayerList.asm"}
 PLACEHOLDER = re.compile(r"^(unk|byte|word|dword|qword|xmmword|stru|flt|dbl|off|asc|L)_[0-9A-Fa-f]+$|^[0-9a-f]{8}$")
 DWARF_CACHE = os.path.join(build.BUILD, "data-map-dwarf.json")
 VERDICT_CACHE = os.path.join(build.BUILD, "data-map-bss-order.json")
@@ -227,7 +225,7 @@ def main():
     asm_ranges, labels, inputs = found["asm_ranges"], found["labels"], found["inputs"]
     read, initialised = found["read"], found["initialised"]
 
-    # what's asm: data, rdata, bss; the IAT (asm/imports) and Stats.cpp's lists stay, and aren't counted
+    # what's asm: data, rdata, bss; the IAT (asm/imports) stays, and isn't counted
     asm_files = {}
     for folder in FOLDERS.values():
         for path in glob.glob(os.path.join(ROOT, "asm", folder, "*.asm")):
@@ -235,7 +233,7 @@ def main():
     ranges = []
     for address, size, obj, out in asm_ranges:
         stem = os.path.basename(obj).split(".")[0]
-        if stem in asm_files and out in FOLDERS and asm_files[stem] not in KEPT:
+        if stem in asm_files and out in FOLDERS:
             ranges.append((address, size, asm_files[stem], out))
     ranges.sort()
 
@@ -612,7 +610,7 @@ def report(items, options):
         totals[it["out"]][it["status"]] += it["end"] - it["start"]
         files[it["out"]].add(it["file"])
     out("## Totals\n")
-    out("Bytes still in asm/, by output section and status (asm/imports and Stats.cpp's lists aren't counted).\n")
+    out("Bytes still in asm/, by output section and status (asm/imports isn't counted).\n")
     out("| section | files | " + " | ".join(STATUSES) + " | all |")
     out("|-|-|" + "-|" * len(STATUSES) + "-|")
     grand = collections.Counter()

@@ -662,7 +662,7 @@ aStat00D,__placed_d864300,0
 unk_86430c,__placed_d86430c,0
 unk_864310,__placed_d864310,0
 unk_864314,__placed_d864314,0
-_ZN6CStats16bShowUpdateStatsE,__placed_d8cde56,0
+_ZN6CStats16bShowUpdateStatsE,__placed_d8cd8a0,1462
 unk_8cde58,__placed_d8cde58,0
 unk_8cde5c,__placed_d8cde5c,0
 unk_8cde60,__placed_d8cde60,0
@@ -694,6 +694,14 @@ unk_8cdec4,__placed_d8cdec4,0
 unk_8cdec8,__placed_d8cdec8,0
 unk_b79530,__placed_db79530,0
 unk_b79534,__placed_db79534,0
+StatsPlayerList,__placed_d8cd8a0,0
+StatsMoneyList,__placed_d8cd8a0,152
+StatsWeaponList,__placed_d8cd8a0,272
+StatsCriminalList,__placed_d8cd8a0,312
+StatsGangList,__placed_d8cd8a0,464
+StatsAchievementList,__placed_d8cd8a0,552
+StatsMissionList,__placed_d8cd8a0,856
+StatsMiscList,__placed_d8cd8a0,1384
 _ZN6CStats11StatMessageE,__placed_db78200,0
 unk_b78202,__placed_db78200,2
 unk_b784f8,__placed_db78200,760
