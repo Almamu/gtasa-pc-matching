@@ -2008,58 +2008,6 @@ bool CCollision::TestSphereTriangle(const CColSphere &sphere, const CollisionVec
         return true;
     return false;
 }
-// c squares the centre and the start with MagnitudeSqr (libGTASA's DWARF inlines it twice on that line, 1968) and the
-// radius with CMaths::Sqr. fMagSqr gives the frame its extra float, and the negated test the original's test ah, 1
-bool CCollision::TestLineSphere(const CColLine &line, const CColSphere &sphere)
-{
-    CVector vecDirection = line.m_vecEnd - line.m_vecStart;
-    float fMagnitude = vecDirection.Magnitude();
-
-    CVector vec = sphere.m_vecCentre - line.m_vecStart;
-
-    if (fMagnitude < 0.000001f)
-    {
-        if (!(vec.MagnitudeSqr() <= sphere.m_fRadius * sphere.m_fRadius))
-            return false;
-        return true;
-    }
-
-    float fDistance = DotProduct(vecDirection, vec);
-
-    float b = -2.0f * fDistance;
-    // FAKEMATCH (#3489): fMagSqr isn't in libGTASA's DWARF; Android squares fMagnitude in d's expression (171 bytes
-    // differ)
-    float fMagSqr = CMaths::Sqr(fMagnitude);
-    float c = sphere.m_vecCentre.MagnitudeSqr() + line.m_vecStart.MagnitudeSqr() -
-              2.0f * DotProduct(sphere.m_vecCentre, line.m_vecStart) - CMaths::Sqr(sphere.m_fRadius);
-    float d = b * b - 4.0f * fMagSqr * c;
-    if (d < 0.0f)
-        return false;
-
-    float fRatio = (-b - CMaths::Sqrt(d)) / (2.0f * CMaths::Sqr(fMagnitude));
-    if (fRatio < 0.0f || fRatio > 1.0f)
-        return false;
-    return true;
-}
-
-float CCollision::DistToLine(const CVector *pVecStart, const CVector *pVecEnd, const CVector *pPoint)
-{
-    CVector vecDirection = *pVecEnd - *pVecStart;
-    CVector vec = *pPoint - *pVecStart;
-    float fDistanceAlongLine = DotProduct(vecDirection, vec);
-    if (fDistanceAlongLine <= 0.0f)
-        return vec.Magnitude();
-
-    float fMagnitudeSqr = vecDirection.MagnitudeSqr();
-    if (fDistanceAlongLine >= fMagnitudeSqr)
-        return (*pPoint - *pVecEnd).Magnitude();
-
-    // the product in brackets, or cl divides first (docs/decompiling.md, floats)
-    float Val = vec.MagnitudeSqr() - (fDistanceAlongLine * fDistanceAlongLine) / fMagnitudeSqr;
-    if (Val <= 0.0f)
-        return 0.0f;
-    return CMaths::Sqrt(Val);
-}
 // Android's, without its default case (the original's switch goes straight to the test after it when no case is
 // taken). Each edge and corner case works out fFinalDistance BEFORE it copies vecFinalPoint (the original's calls to
 // operator- and Magnitude come ahead of the vector's copy in every case, and case 3's fabs copy ahead of its vector),
@@ -2239,6 +2187,58 @@ bool CCollision::ProcessSphereTriangle(const CColSphere &sphere, const Collision
     }
 
     return false;
+}
+// c squares the centre and the start with MagnitudeSqr (libGTASA's DWARF inlines it twice on that line, 1968) and the
+// radius with CMaths::Sqr. fMagSqr gives the frame its extra float, and the negated test the original's test ah, 1
+bool CCollision::TestLineSphere(const CColLine &line, const CColSphere &sphere)
+{
+    CVector vecDirection = line.m_vecEnd - line.m_vecStart;
+    float fMagnitude = vecDirection.Magnitude();
+
+    CVector vec = sphere.m_vecCentre - line.m_vecStart;
+
+    if (fMagnitude < 0.000001f)
+    {
+        if (!(vec.MagnitudeSqr() <= sphere.m_fRadius * sphere.m_fRadius))
+            return false;
+        return true;
+    }
+
+    float fDistance = DotProduct(vecDirection, vec);
+
+    float b = -2.0f * fDistance;
+    // FAKEMATCH (#3489): fMagSqr isn't in libGTASA's DWARF; Android squares fMagnitude in d's expression (171 bytes
+    // differ)
+    float fMagSqr = CMaths::Sqr(fMagnitude);
+    float c = sphere.m_vecCentre.MagnitudeSqr() + line.m_vecStart.MagnitudeSqr() -
+              2.0f * DotProduct(sphere.m_vecCentre, line.m_vecStart) - CMaths::Sqr(sphere.m_fRadius);
+    float d = b * b - 4.0f * fMagSqr * c;
+    if (d < 0.0f)
+        return false;
+
+    float fRatio = (-b - CMaths::Sqrt(d)) / (2.0f * CMaths::Sqr(fMagnitude));
+    if (fRatio < 0.0f || fRatio > 1.0f)
+        return false;
+    return true;
+}
+
+float CCollision::DistToLine(const CVector *pVecStart, const CVector *pVecEnd, const CVector *pPoint)
+{
+    CVector vecDirection = *pVecEnd - *pVecStart;
+    CVector vec = *pPoint - *pVecStart;
+    float fDistanceAlongLine = DotProduct(vecDirection, vec);
+    if (fDistanceAlongLine <= 0.0f)
+        return vec.Magnitude();
+
+    float fMagnitudeSqr = vecDirection.MagnitudeSqr();
+    if (fDistanceAlongLine >= fMagnitudeSqr)
+        return (*pPoint - *pVecEnd).Magnitude();
+
+    // the product in brackets, or cl divides first (docs/decompiling.md, floats)
+    float Val = vec.MagnitudeSqr() - (fDistanceAlongLine * fDistanceAlongLine) / fMagnitudeSqr;
+    if (Val <= 0.0f)
+        return 0.0f;
+    return CMaths::Sqrt(Val);
 }
 
 

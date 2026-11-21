@@ -155,6 +155,11 @@ public:
     bool startUtraxThread();
 };
 
+void CUserTracksStuff::SetScanState(Int32 state)
+{
+    m_nScanState = state;
+}
+
 CUserTracksStuff::CUserTracksStuff()
 {
     m_pTrackInfo = NULL;
@@ -164,15 +169,10 @@ CUserTracksStuff::CUserTracksStuff()
     m_nScanState = USER_TRACKS_SCAN_IDLE;
 }
 
-CUserTracksStuff::~CUserTracksStuff()
-{
-}
-
 CUserTracksStuff userTracksStuff;
 
-void CUserTracksStuff::SetScanState(Int32 state)
+CUserTracksStuff::~CUserTracksStuff()
 {
-    m_nScanState = state;
 }
 
 // AudioEngine's Shutdown calls it
@@ -343,27 +343,6 @@ bool CUserTracksStuff::InitializeUtrax()
 }
 
 DWORD WINAPI writeUtraxThread(LPVOID pParam);
-
-// true when the scan has finished, either way; the first call starts it
-bool CUserTracksStuff::startUtraxThread()
-{
-    bool bFinished = false;
-
-    switch (m_nScanState)
-    {
-    case USER_TRACKS_SCAN_IDLE:
-        m_nScanState = USER_TRACKS_SCAN_RUNNING;
-        m_hThread = CreateThread(NULL, 0, writeUtraxThread, this, 0, &m_ThreadID);
-        return false;
-    case USER_TRACKS_SCAN_RUNNING:
-        return false;
-    case USER_TRACKS_SCAN_DONE:
-    case USER_TRACKS_SCAN_FAILED:
-        bFinished = true;
-        break;
-    }
-    return bFinished;
-}
 
 // a decoder for one of the tracks, or NULL
 CAEStreamingDecoder *CUserTracksStuff::CreateDecoder(Int32 TrackID)
@@ -550,4 +529,25 @@ DWORD WINAPI writeUtraxThread(LPVOID pParam)
     pUserTracks->m_nScanState = USER_TRACKS_SCAN_DONE;
     CoUninitialize();
     return 0;
+}
+
+// true when the scan has finished, either way; the first call starts it
+bool CUserTracksStuff::startUtraxThread()
+{
+    bool bFinished = false;
+
+    switch (m_nScanState)
+    {
+    case USER_TRACKS_SCAN_IDLE:
+        m_nScanState = USER_TRACKS_SCAN_RUNNING;
+        m_hThread = CreateThread(NULL, 0, writeUtraxThread, this, 0, &m_ThreadID);
+        return false;
+    case USER_TRACKS_SCAN_RUNNING:
+        return false;
+    case USER_TRACKS_SCAN_DONE:
+    case USER_TRACKS_SCAN_FAILED:
+        bFinished = true;
+        break;
+    }
+    return bFinished;
 }

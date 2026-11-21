@@ -242,17 +242,6 @@ uint32 CCheat::m_aCheatHashKeys[NUM_CHEATS] = {
     0,
 };
 
-void CCheat::DoCheats()
-{
-    for (int32 i = 0; i < 256; i++)
-    {
-        if (CPad::NewKeyState.kAscii[i] && !CPad::OldKeyState.kAscii[i])
-        {
-            AddToCheatString(i);
-        }
-    }
-}
-
 void CCheat::ResetCheats()
 {
     for (int32 i = 0; i < NUM_CHEATS; i++)
@@ -545,6 +534,501 @@ void CCheat::SlowTimeCheat()
     }
 }
 
+void CCheat::SuicideCheat()
+{
+    CPedDamageResponseCalculator damageResponseCalculator(NULL, 1000.0f, WEAPONTYPE_UNARMED, PED_SPHERE_CHEST, false);
+    CEventDamage event(NULL, CTimer::GetTimeInMilliseconds(), WEAPONTYPE_UNARMED, PED_SPHERE_CHEST, 0, false, false);
+
+    if (event.AffectsPed(FindPlayerPed()))
+    {
+        damageResponseCalculator.ComputeDamageResponse(FindPlayerPed(), event.GetDamageResponseData(), true);
+    }
+    else
+    {
+        event.GetDamageResponseData().SetDamageCalculated();
+    }
+
+    FindPlayerPed()->GetPedIntelligence()->AddEvent(event, false);
+}
+
+void CCheat::PinkCarsCheat()
+{
+    m_aCheatsActive[PINKCARS_CHEAT] = !m_aCheatsActive[PINKCARS_CHEAT];
+    if (m_aCheatsActive[PINKCARS_CHEAT])
+    {
+        m_aCheatsActive[BLACKCARS_CHEAT] = false;
+    }
+}
+
+void CCheat::BlackCarsCheat()
+{
+    m_aCheatsActive[BLACKCARS_CHEAT] = !m_aCheatsActive[BLACKCARS_CHEAT];
+    if (m_aCheatsActive[BLACKCARS_CHEAT])
+    {
+        m_aCheatsActive[PINKCARS_CHEAT] = false;
+    }
+}
+
+void CCheat::FatCheat()
+{
+    // the fat stat
+    CStats::SetStatValue(FAT, 1000.0f);
+    if (FindPlayerPed()->GetPedState() != PED_DRIVING)
+    {
+        CClothes::RebuildPlayer(FindPlayerPed(), false);
+    }
+}
+
+void CCheat::MuscleCheat()
+{
+    // the muscle stat
+    CStats::SetStatValue(BODY_MUSCLE, 1000.0f);
+    if (FindPlayerPed()->GetPedState() != PED_DRIVING)
+    {
+        CClothes::RebuildPlayer(FindPlayerPed(), false);
+    }
+}
+
+void CCheat::SkinnyCheat()
+{
+    CStats::SetStatValue(FAT, 0.0f);
+    CStats::SetStatValue(BODY_MUSCLE, 0.0f);
+
+    if (FindPlayerPed()->GetPedState() != PED_DRIVING)
+    {
+        CClothes::RebuildPlayer(FindPlayerPed(), false);
+    }
+}
+
+void CCheat::ElvisLivesCheat()
+{
+    m_aCheatsActive[ELVISLIVES_CHEAT] = !m_aCheatsActive[ELVISLIVES_CHEAT];
+
+    if (m_aCheatsActive[ELVISLIVES_CHEAT])
+    {
+        Int32 Array[8] = {82, 83, 84, -2, -2, -2, -2, -2};
+        CStreaming::StreamPedsIntoRandomSlots(Array);
+    }
+}
+
+void CCheat::BeachPartyCheat()
+{
+    m_aCheatsActive[BEACHPARTY_CHEAT] = !m_aCheatsActive[BEACHPARTY_CHEAT];
+
+    if (m_aCheatsActive[BEACHPARTY_CHEAT])
+    {
+        Int32 Array[8] = {18, 45, 138, 139, 140, -2, -2, -2};
+        CStreaming::StreamPedsIntoRandomSlots(Array);
+
+        FindPlayerPed()->GetPlayerData()->m_pClothes->SetTextureAndModel("torso", NULL, CLOTHES_TEX_SHIRT);
+        FindPlayerPed()->GetPlayerData()->m_pClothes->SetTextureAndModel("shortskhaki", "shorts", CLOTHES_TEX_TROUSERS);
+        FindPlayerPed()->GetPlayerData()->m_pClothes->SetTextureAndModel("flipflop", "flipflop", CLOTHES_TEX_SHOES);
+        FindPlayerPed()->GetPlayerData()->m_pClothes->SetTextureAndModel("glasses04dark", "glasses04", CLOTHES_TEX_GLASSES);
+
+        if (FindPlayerPed()->GetPedState() != PED_DRIVING)
+        {
+            CClothes::RebuildPlayer(FindPlayerPed(), false);
+        }
+
+        ExtraSunnyWeatherCheat();
+
+        ClearVehiclePopulationCheats(BEACHPARTY_CHEAT);
+
+        CStreaming::ReclassifyLoadedCars();
+    }
+}
+
+void CCheat::GangsCheat()
+{
+    m_aCheatsActive[GANGS_CHEAT] = !m_aCheatsActive[GANGS_CHEAT];
+
+    if (m_aCheatsActive[GANGS_CHEAT])
+    {
+        Int32 Array[8] = {102, 103, 104, 105, 106, 108, 109, 110};
+        CStreaming::StreamPedsIntoRandomSlots(Array);
+    }
+}
+
+void CCheat::GangLandCheat()
+{
+    m_aCheatsActive[GANGLAND_CHEAT] = !m_aCheatsActive[GANGLAND_CHEAT];
+    CPopulation::m_bOnlyCreateRandomGangMembers = m_aCheatsActive[GANGLAND_CHEAT];
+}
+
+void CCheat::LoveConquersAllCheat()
+{
+    m_aCheatsActive[LOVECONQUERSALL_CHEAT] = !m_aCheatsActive[LOVECONQUERSALL_CHEAT];
+
+    if (m_aCheatsActive[LOVECONQUERSALL_CHEAT])
+    {
+        Int32 Array[8] = {249, 63, 64, 75, 238, 85, 207, -2};
+        CStreaming::StreamPedsIntoRandomSlots(Array);
+
+        FindPlayerPed()->GetPlayerData()->m_pClothes->SetTextureAndModel("gimpleg", "gimpleg", CLOTHES_TEX_EXTRA1);
+
+        if (FindPlayerPed()->GetPedState() != PED_DRIVING)
+        {
+            CClothes::RebuildPlayer(FindPlayerPed(), false);
+        }
+    }
+}
+
+void CCheat::AllCarsAreShitCheat()
+{
+    m_aCheatsActive[ALLCARSARESHIT_CHEAT] = !m_aCheatsActive[ALLCARSARESHIT_CHEAT];
+
+    if (m_aCheatsActive[ALLCARSARESHIT_CHEAT])
+    {
+        ClearVehiclePopulationCheats(ALLCARSARESHIT_CHEAT);
+        CStreaming::ReclassifyLoadedCars();
+    }
+}
+
+void CCheat::AllCarsAreGreatCheat()
+{
+    m_aCheatsActive[ALLCARSAREGREAT_CHEAT] = !m_aCheatsActive[ALLCARSAREGREAT_CHEAT];
+
+    if (m_aCheatsActive[ALLCARSAREGREAT_CHEAT])
+    {
+        ClearVehiclePopulationCheats(ALLCARSAREGREAT_CHEAT);
+        CStreaming::ReclassifyLoadedCars();
+    }
+}
+
+void CCheat::MidnightCheat()
+{
+    m_aCheatsActive[MIDNIGHT_CHEAT] = !m_aCheatsActive[MIDNIGHT_CHEAT];
+
+    if (m_aCheatsActive[MIDNIGHT_CHEAT])
+    {
+        CClock::ms_nGameClockHours = 0;
+        CClock::ms_nGameClockMinutes = 0;
+        CClock::ms_nGameClockSeconds = 0;
+    }
+}
+
+void CCheat::DuskCheat()
+{
+    m_aCheatsActive[DUSK_CHEAT] = !m_aCheatsActive[DUSK_CHEAT];
+
+    if (m_aCheatsActive[DUSK_CHEAT])
+    {
+        CClock::ms_nGameClockHours = 21;
+        CClock::ms_nGameClockMinutes = 0;
+        CClock::ms_nGameClockSeconds = 0;
+    }
+}
+
+void CCheat::StormCheat()
+{
+    CWeather::ForceWeatherNow(WEATHER_RAINY_COUNTRYSIDE);
+    CWeather::Rain = 1.0f;
+    CWeather::Wind = 1.0f;
+}
+
+void CCheat::SandstormCheat()
+{
+    CWeather::ForceWeatherNow(WEATHER_SANDSTORM_DESERT);
+}
+
+void CCheat::PredatorCheat()
+{
+}
+
+void CCheat::ParachuteCheat()
+{
+    CStreaming::RequestModel(MODEL_GUN_PARA, STRFLAG_DONTDELETE);
+    CStreaming::LoadAllRequestedModels(false);
+
+    FindPlayerPed()->GiveWeapon(WEAPONTYPE_PARACHUTE, 0, true);
+    FindPlayerPed()->SetCurrentWeapon(WEAPONTYPE_PARACHUTE);
+}
+
+void CCheat::JetpackCheat()
+{
+    if (!FindPlayerPed()->GetPedIntelligence()->GetTaskJetPack())
+    {
+        CTask *pTask = new CTaskSimpleJetPack(NULL, 10.0f, 0, NULL);
+        CEventScriptCommand cEvent(TASK_PRIORITY_PRIMARY, pTask, false);
+        FindPlayerPed()->GetPedIntelligence()->AddEvent(cEvent, false);
+    }
+}
+
+void CCheat::NotWantedCheat()
+{
+    FindPlayerPed()->CheatWantedLevel(WANTED_CLEAN);
+    m_aCheatsActive[NOTWANTED_CHEAT] = !m_aCheatsActive[NOTWANTED_CHEAT];
+}
+
+void CCheat::WantedCheat()
+{
+    FindPlayerPed()->CheatWantedLevel(WANTED_LEVEL6);
+}
+
+void CCheat::RiotCheat()
+{
+    m_aCheatsActive[RIOT_CHEAT] = !m_aCheatsActive[RIOT_CHEAT];
+}
+
+void CCheat::FunhouseCheat()
+{
+    m_aCheatsActive[FUNHOUSE_CHEAT] = !m_aCheatsActive[FUNHOUSE_CHEAT];
+
+    if (m_aCheatsActive[FUNHOUSE_CHEAT])
+    {
+        Int32 Array[8] = {167, 205, 264, -2, -2, -2, -2, -2};
+        CStreaming::StreamPedsIntoRandomSlots(Array);
+
+        FindPlayerPed()->GetPlayerData()->m_pClothes->SetTextureAndModel("torso", "torso", CLOTHES_TEX_SHIRT);
+        FindPlayerPed()->GetPlayerData()->m_pClothes->SetTextureAndModel("legsheart", "legs", CLOTHES_TEX_TROUSERS);
+        FindPlayerPed()->GetPlayerData()->m_pClothes->SetTextureAndModel("timberhike", "bask1", CLOTHES_TEX_SHOES);
+        FindPlayerPed()->GetPlayerData()->m_pClothes->SetTextureAndModel("groucho", "grouchos", CLOTHES_TEX_GLASSES);
+        FindPlayerPed()->GetPlayerData()->m_pClothes->SetTextureAndModel("hairpink", "head", CLOTHES_TEX_HEAD);
+
+        if (FindPlayerPed()->GetPedState() != PED_DRIVING)
+        {
+            CClothes::RebuildPlayer(FindPlayerPed(), false);
+        }
+
+        ClearVehiclePopulationCheats(FUNHOUSE_CHEAT);
+
+        CStreaming::ReclassifyLoadedCars();
+
+        ExtraSunnyWeatherCheat();
+        CPostEffects::m_bHeatHazeFX = true;
+    }
+    else
+    {
+        CPostEffects::m_bHeatHazeFX = false;
+    }
+}
+
+void CCheat::AdrenalineCheat()
+{
+    m_aCheatsActive[ADRENALINE_CHEAT] = !m_aCheatsActive[ADRENALINE_CHEAT];
+
+    if (m_aCheatsActive[ADRENALINE_CHEAT])
+    {
+        CPickups::GivePlayerGoodiesWithPickUpMI(MI_PICKUP_ADRENALINE, 0);
+    }
+    else
+    {
+        FindPlayerPed()->GetPlayerData()->m_bAdrenaline = false;
+    }
+}
+
+void CCheat::DrivebyCheat()
+{
+    m_aCheatsActive[DRIVEBY_CHEAT] = !m_aCheatsActive[DRIVEBY_CHEAT];
+
+    if (m_aCheatsActive[DRIVEBY_CHEAT])
+    {
+        if (FindPlayerPed()->m_WeaponSlots[WEAPONSLOT_TYPE_SMG].m_eWeaponType == WEAPONTYPE_UNARMED)
+        {
+            FindPlayerPed()->GiveDelayedWeapon(WEAPONTYPE_MICRO_UZI, 150);
+            FindPlayerPed()->SetCurrentWeapon(WEAPONTYPE_MICRO_UZI);
+        }
+    }
+}
+
+void CCheat::StaminaCheat()
+{
+    CStats::SetStatValue(STAMINA, 1000.0f);
+}
+
+void CCheat::WeaponSkillsCheat()
+{
+    CStats::SetStatValue(WEAPONTYPE_PISTOL_SKILL, 1000.0f);
+    CStats::SetStatValue(WEAPONTYPE_PISTOL_SILENCED_SKILL, 1000.0f);
+    CStats::SetStatValue(WEAPONTYPE_DESERT_EAGLE_SKILL, 1000.0f);
+    CStats::SetStatValue(WEAPONTYPE_SHOTGUN_SKILL, 1000.0f);
+    CStats::SetStatValue(WEAPONTYPE_SAWNOFF_SHOTGUN_SKILL, 1000.0f);
+    CStats::SetStatValue(WEAPONTYPE_SPAS12_SHOTGUN_SKILL, 1000.0f);
+    CStats::SetStatValue(WEAPONTYPE_MICRO_UZI_SKILL, 1000.0f);
+    CStats::SetStatValue(WEAPONTYPE_MP5_SKILL, 1000.0f);
+    CStats::SetStatValue(WEAPONTYPE_AK47_SKILL, 1000.0f);
+    CStats::SetStatValue(WEAPONTYPE_M4_SKILL, 1000.0f);
+    CStats::SetStatValue(WEAPONTYPE_SNIPERRIFLE_SKILL, 1000.0f);
+}
+
+void CCheat::VehicleSkillsCheat()
+{
+    CStats::SetStatValue(DRIVING_SKILL, 1000.0f);
+    CStats::SetStatValue(FLYING_SKILL, 1000.0f);
+    CStats::SetStatValue(BIKE_SKILL, 1000.0f);
+    CStats::SetStatValue(CYCLE_SKILL, 1000.0f);
+}
+
+void CCheat::DoCheats()
+{
+    for (int32 i = 0; i < 256; i++)
+    {
+        if (CPad::NewKeyState.kAscii[i] && !CPad::OldKeyState.kAscii[i])
+        {
+            AddToCheatString(i);
+        }
+    }
+}
+
+void CCheat::MayhemCheat()
+{
+    m_aCheatsActive[MAYHEM_CHEAT] = !m_aCheatsActive[MAYHEM_CHEAT];
+
+    if (m_aCheatsActive[MAYHEM_CHEAT])
+    {
+        // one i for both loops, as in the original's DWARF: this compiler's for scope leaves the for's i in the block
+        for (int i = PEDTYPE_CIVMALE; i <= PEDTYPE_PROSTITUTE; i++)
+        {
+            CPedType::SetPedTypeAsAcquaintance(ACQUAINTANCE_TYPE_PED_HATE, i, 0xfffff);
+        }
+
+        CPedPool &pool = CPools::GetPedPool();
+        CPed *pPed;
+
+        i = pool.GetSize();
+        while (i--)
+        {
+            pPed = pool.GetSlot(i);
+            if (pPed && !pPed->IsPlayer())
+            {
+                for (int k = PEDTYPE_CIVMALE; k <= PEDTYPE_PROSTITUTE; k++)
+                {
+                    pPed->m_acquaintances.SetAsAcquaintance(ACQUAINTANCE_TYPE_PED_HATE, CPedType::GetPedFlag(k));
+                }
+
+                CPed *pClosest = pPed->GetPedIntelligence()->GetClosestPedInRange();
+                if (pClosest)
+                {
+                    CEventAcquaintancePedHate eventHate(pClosest);
+                    eventHate.SetResponseTaskType(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT);
+                    pPed->GetPedIntelligence()->AddEvent(eventHate, false);
+                }
+            }
+        }
+    }
+}
+
+void CCheat::EverybodyAttacksPlayerCheat()
+{
+    m_aCheatsActive[EVERYBODYATTACKSPLAYER_CHEAT] = !m_aCheatsActive[EVERYBODYATTACKSPLAYER_CHEAT];
+
+    if (m_aCheatsActive[EVERYBODYATTACKSPLAYER_CHEAT])
+    {
+        CPedPool &pool = CPools::GetPedPool();
+        CPed *pPed;
+
+        int i = pool.GetSize();
+        while (i--)
+        {
+            pPed = pool.GetSlot(i);
+            if (pPed && !pPed->IsPlayer())
+            {
+                pPed->m_acquaintances.SetAsAcquaintance(ACQUAINTANCE_TYPE_PED_HATE,
+                                                        CPedType::GetPedFlag(PEDTYPE_PLAYER1));
+
+                CEventAcquaintancePedHate event(FindPlayerPed());
+                event.SetResponseTaskType(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT);
+                pPed->GetPedIntelligence()->AddEvent(event, false);
+            }
+        }
+    }
+}
+
+void CCheat::BlowUpCarsCheat()
+{
+    Int32 i;
+
+    CVehiclePool &VehPool = CPools::GetVehiclePool();
+    CVehicle *pVehicle;
+
+    i = VehPool.GetSize();
+    while (i--)
+    {
+        pVehicle = VehPool.GetSlot(i);
+        if (pVehicle)
+        {
+            pVehicle->BlowUpCar(NULL, false);
+        }
+    }
+}
+
+void CCheat::VillagePeopleCheat()
+{
+    m_aCheatsActive[VILLAGEPEOPLE_CHEAT] = !m_aCheatsActive[VILLAGEPEOPLE_CHEAT];
+
+    if (m_aCheatsActive[VILLAGEPEOPLE_CHEAT])
+    {
+        Int32 Array[8] = {27, 161, 287, 284, 248, -2, -2, -2};
+        CStreaming::StreamPedsIntoRandomSlots(Array);
+
+        EverybodyAttacksPlayerCheat();
+
+        m_aCheatsActive[WEAPONSFORALL_CHEAT] = true;
+    }
+    else
+    {
+        m_aCheatsActive[WEAPONSFORALL_CHEAT] = false;
+        EverybodyAttacksPlayerCheat();
+    }
+}
+
+void CCheat::NinjaCheat()
+{
+    m_aCheatsActive[NINJA_CHEAT] = !m_aCheatsActive[NINJA_CHEAT];
+
+    if (m_aCheatsActive[NINJA_CHEAT])
+    {
+        Int32 Array[8] = {117, 118, 120, -2, -2, -2, -2, -2};
+        CStreaming::StreamPedsIntoRandomSlots(Array);
+
+        ClearVehiclePopulationCheats(NINJA_CHEAT);
+
+        CStreaming::ReclassifyLoadedCars();
+
+        if (!m_aCheatsActive[BLACKCARS_CHEAT])
+        {
+            BlackCarsCheat();
+        }
+
+        CStreaming::RequestModel(MODEL_KATANA, STRFLAG_DONTDELETE);
+        CStreaming::LoadAllRequestedModels(false);
+
+        FindPlayerPed()->GiveWeapon(WEAPONTYPE_KATANA, 0, true);
+        FindPlayerPed()->SetCurrentWeapon(WEAPONTYPE_KATANA);
+    }
+    else
+    {
+        if (m_aCheatsActive[BLACKCARS_CHEAT])
+        {
+            BlackCarsCheat();
+        }
+    }
+}
+
+void CCheat::CountrysideInvasionCheat()
+{
+    m_aCheatsActive[COUNTRYSIDEINVASION_CHEAT] = !m_aCheatsActive[COUNTRYSIDEINVASION_CHEAT];
+
+    if (m_aCheatsActive[COUNTRYSIDEINVASION_CHEAT])
+    {
+        Int32 Array[8] = {196, 197, 198, 157, 158, 159, 160, 161};
+        CStreaming::StreamPedsIntoRandomSlots(Array);
+
+        FindPlayerPed()->GetPlayerData()->m_pClothes->SetTextureAndModel("timberfawn", "bask1", CLOTHES_TEX_SHOES);
+        FindPlayerPed()->GetPlayerData()->m_pClothes->SetTextureAndModel("captruck", "captruck", CLOTHES_TEX_HAT);
+        FindPlayerPed()->GetPlayerData()->m_pClothes->SetTextureAndModel("countrytr", "countrytr", CLOTHES_TEX_EXTRA1);
+
+        if (FindPlayerPed()->GetPedState() != PED_DRIVING)
+        {
+            CClothes::RebuildPlayer(FindPlayerPed(), false);
+        }
+
+        ClearVehiclePopulationCheats(COUNTRYSIDEINVASION_CHEAT);
+
+        CStreaming::ReclassifyLoadedCars();
+    }
+}
+
 CVehicle *CCheat::VehicleCheat(int32 modelId)
 {
     CVehicle *pNewVehicle = NULL;
@@ -679,312 +1163,6 @@ void CCheat::GolfcartCheat()
     VehicleCheat(457);
 }
 
-void CCheat::BlowUpCarsCheat()
-{
-    Int32 i;
-
-    CVehiclePool &VehPool = CPools::GetVehiclePool();
-    CVehicle *pVehicle;
-
-    i = VehPool.GetSize();
-    while (i--)
-    {
-        pVehicle = VehPool.GetSlot(i);
-        if (pVehicle)
-        {
-            pVehicle->BlowUpCar(NULL, false);
-        }
-    }
-}
-
-void CCheat::MayhemCheat()
-{
-    m_aCheatsActive[MAYHEM_CHEAT] = !m_aCheatsActive[MAYHEM_CHEAT];
-
-    if (m_aCheatsActive[MAYHEM_CHEAT])
-    {
-        // one i for both loops, as in the original's DWARF: this compiler's for scope leaves the for's i in the block
-        for (int i = PEDTYPE_CIVMALE; i <= PEDTYPE_PROSTITUTE; i++)
-        {
-            CPedType::SetPedTypeAsAcquaintance(ACQUAINTANCE_TYPE_PED_HATE, i, 0xfffff);
-        }
-
-        CPedPool &pool = CPools::GetPedPool();
-        CPed *pPed;
-
-        i = pool.GetSize();
-        while (i--)
-        {
-            pPed = pool.GetSlot(i);
-            if (pPed && !pPed->IsPlayer())
-            {
-                for (int k = PEDTYPE_CIVMALE; k <= PEDTYPE_PROSTITUTE; k++)
-                {
-                    pPed->m_acquaintances.SetAsAcquaintance(ACQUAINTANCE_TYPE_PED_HATE, CPedType::GetPedFlag(k));
-                }
-
-                CPed *pClosest = pPed->GetPedIntelligence()->GetClosestPedInRange();
-                if (pClosest)
-                {
-                    CEventAcquaintancePedHate eventHate(pClosest);
-                    eventHate.SetResponseTaskType(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT);
-                    pPed->GetPedIntelligence()->AddEvent(eventHate, false);
-                }
-            }
-        }
-    }
-}
-
-void CCheat::EverybodyAttacksPlayerCheat()
-{
-    m_aCheatsActive[EVERYBODYATTACKSPLAYER_CHEAT] = !m_aCheatsActive[EVERYBODYATTACKSPLAYER_CHEAT];
-
-    if (m_aCheatsActive[EVERYBODYATTACKSPLAYER_CHEAT])
-    {
-        CPedPool &pool = CPools::GetPedPool();
-        CPed *pPed;
-
-        int i = pool.GetSize();
-        while (i--)
-        {
-            pPed = pool.GetSlot(i);
-            if (pPed && !pPed->IsPlayer())
-            {
-                pPed->m_acquaintances.SetAsAcquaintance(ACQUAINTANCE_TYPE_PED_HATE,
-                                                        CPedType::GetPedFlag(PEDTYPE_PLAYER1));
-
-                CEventAcquaintancePedHate event(FindPlayerPed());
-                event.SetResponseTaskType(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT);
-                pPed->GetPedIntelligence()->AddEvent(event, false);
-            }
-        }
-    }
-}
-
-void CCheat::SuicideCheat()
-{
-    CPedDamageResponseCalculator damageResponseCalculator(NULL, 1000.0f, WEAPONTYPE_UNARMED, PED_SPHERE_CHEST, false);
-    CEventDamage event(NULL, CTimer::GetTimeInMilliseconds(), WEAPONTYPE_UNARMED, PED_SPHERE_CHEST, 0, false, false);
-
-    if (event.AffectsPed(FindPlayerPed()))
-    {
-        damageResponseCalculator.ComputeDamageResponse(FindPlayerPed(), event.GetDamageResponseData(), true);
-    }
-    else
-    {
-        event.GetDamageResponseData().SetDamageCalculated();
-    }
-
-    FindPlayerPed()->GetPedIntelligence()->AddEvent(event, false);
-}
-
-void CCheat::JetpackCheat()
-{
-    if (!FindPlayerPed()->GetPedIntelligence()->GetTaskJetPack())
-    {
-        CTask *pTask = new CTaskSimpleJetPack(NULL, 10.0f, 0, NULL);
-        CEventScriptCommand cEvent(TASK_PRIORITY_PRIMARY, pTask, false);
-        FindPlayerPed()->GetPedIntelligence()->AddEvent(cEvent, false);
-    }
-}
-
-void CCheat::PinkCarsCheat()
-{
-    m_aCheatsActive[PINKCARS_CHEAT] = !m_aCheatsActive[PINKCARS_CHEAT];
-    if (m_aCheatsActive[PINKCARS_CHEAT])
-    {
-        m_aCheatsActive[BLACKCARS_CHEAT] = false;
-    }
-}
-
-void CCheat::BlackCarsCheat()
-{
-    m_aCheatsActive[BLACKCARS_CHEAT] = !m_aCheatsActive[BLACKCARS_CHEAT];
-    if (m_aCheatsActive[BLACKCARS_CHEAT])
-    {
-        m_aCheatsActive[PINKCARS_CHEAT] = false;
-    }
-}
-
-void CCheat::FatCheat()
-{
-    // the fat stat
-    CStats::SetStatValue(FAT, 1000.0f);
-    if (FindPlayerPed()->GetPedState() != PED_DRIVING)
-    {
-        CClothes::RebuildPlayer(FindPlayerPed(), false);
-    }
-}
-
-void CCheat::MuscleCheat()
-{
-    // the muscle stat
-    CStats::SetStatValue(BODY_MUSCLE, 1000.0f);
-    if (FindPlayerPed()->GetPedState() != PED_DRIVING)
-    {
-        CClothes::RebuildPlayer(FindPlayerPed(), false);
-    }
-}
-
-void CCheat::SkinnyCheat()
-{
-    CStats::SetStatValue(FAT, 0.0f);
-    CStats::SetStatValue(BODY_MUSCLE, 0.0f);
-
-    if (FindPlayerPed()->GetPedState() != PED_DRIVING)
-    {
-        CClothes::RebuildPlayer(FindPlayerPed(), false);
-    }
-}
-
-void CCheat::ElvisLivesCheat()
-{
-    m_aCheatsActive[ELVISLIVES_CHEAT] = !m_aCheatsActive[ELVISLIVES_CHEAT];
-
-    if (m_aCheatsActive[ELVISLIVES_CHEAT])
-    {
-        Int32 Array[8] = {82, 83, 84, -2, -2, -2, -2, -2};
-        CStreaming::StreamPedsIntoRandomSlots(Array);
-    }
-}
-
-void CCheat::VillagePeopleCheat()
-{
-    m_aCheatsActive[VILLAGEPEOPLE_CHEAT] = !m_aCheatsActive[VILLAGEPEOPLE_CHEAT];
-
-    if (m_aCheatsActive[VILLAGEPEOPLE_CHEAT])
-    {
-        Int32 Array[8] = {27, 161, 287, 284, 248, -2, -2, -2};
-        CStreaming::StreamPedsIntoRandomSlots(Array);
-
-        EverybodyAttacksPlayerCheat();
-
-        m_aCheatsActive[WEAPONSFORALL_CHEAT] = true;
-    }
-    else
-    {
-        m_aCheatsActive[WEAPONSFORALL_CHEAT] = false;
-        EverybodyAttacksPlayerCheat();
-    }
-}
-
-void CCheat::BeachPartyCheat()
-{
-    m_aCheatsActive[BEACHPARTY_CHEAT] = !m_aCheatsActive[BEACHPARTY_CHEAT];
-
-    if (m_aCheatsActive[BEACHPARTY_CHEAT])
-    {
-        Int32 Array[8] = {18, 45, 138, 139, 140, -2, -2, -2};
-        CStreaming::StreamPedsIntoRandomSlots(Array);
-
-        FindPlayerPed()->GetPlayerData()->m_pClothes->SetTextureAndModel("torso", NULL, CLOTHES_TEX_SHIRT);
-        FindPlayerPed()->GetPlayerData()->m_pClothes->SetTextureAndModel("shortskhaki", "shorts", CLOTHES_TEX_TROUSERS);
-        FindPlayerPed()->GetPlayerData()->m_pClothes->SetTextureAndModel("flipflop", "flipflop", CLOTHES_TEX_SHOES);
-        FindPlayerPed()->GetPlayerData()->m_pClothes->SetTextureAndModel("glasses04dark", "glasses04", CLOTHES_TEX_GLASSES);
-
-        if (FindPlayerPed()->GetPedState() != PED_DRIVING)
-        {
-            CClothes::RebuildPlayer(FindPlayerPed(), false);
-        }
-
-        ExtraSunnyWeatherCheat();
-
-        ClearVehiclePopulationCheats(BEACHPARTY_CHEAT);
-
-        CStreaming::ReclassifyLoadedCars();
-    }
-}
-
-void CCheat::GangsCheat()
-{
-    m_aCheatsActive[GANGS_CHEAT] = !m_aCheatsActive[GANGS_CHEAT];
-
-    if (m_aCheatsActive[GANGS_CHEAT])
-    {
-        Int32 Array[8] = {102, 103, 104, 105, 106, 108, 109, 110};
-        CStreaming::StreamPedsIntoRandomSlots(Array);
-    }
-}
-
-void CCheat::GangLandCheat()
-{
-    m_aCheatsActive[GANGLAND_CHEAT] = !m_aCheatsActive[GANGLAND_CHEAT];
-    CPopulation::m_bOnlyCreateRandomGangMembers = m_aCheatsActive[GANGLAND_CHEAT];
-}
-
-void CCheat::NinjaCheat()
-{
-    m_aCheatsActive[NINJA_CHEAT] = !m_aCheatsActive[NINJA_CHEAT];
-
-    if (m_aCheatsActive[NINJA_CHEAT])
-    {
-        Int32 Array[8] = {117, 118, 120, -2, -2, -2, -2, -2};
-        CStreaming::StreamPedsIntoRandomSlots(Array);
-
-        ClearVehiclePopulationCheats(NINJA_CHEAT);
-
-        CStreaming::ReclassifyLoadedCars();
-
-        if (!m_aCheatsActive[BLACKCARS_CHEAT])
-        {
-            BlackCarsCheat();
-        }
-
-        CStreaming::RequestModel(MODEL_KATANA, STRFLAG_DONTDELETE);
-        CStreaming::LoadAllRequestedModels(false);
-
-        FindPlayerPed()->GiveWeapon(WEAPONTYPE_KATANA, 0, true);
-        FindPlayerPed()->SetCurrentWeapon(WEAPONTYPE_KATANA);
-    }
-    else
-    {
-        if (m_aCheatsActive[BLACKCARS_CHEAT])
-        {
-            BlackCarsCheat();
-        }
-    }
-}
-
-void CCheat::LoveConquersAllCheat()
-{
-    m_aCheatsActive[LOVECONQUERSALL_CHEAT] = !m_aCheatsActive[LOVECONQUERSALL_CHEAT];
-
-    if (m_aCheatsActive[LOVECONQUERSALL_CHEAT])
-    {
-        Int32 Array[8] = {249, 63, 64, 75, 238, 85, 207, -2};
-        CStreaming::StreamPedsIntoRandomSlots(Array);
-
-        FindPlayerPed()->GetPlayerData()->m_pClothes->SetTextureAndModel("gimpleg", "gimpleg", CLOTHES_TEX_EXTRA1);
-
-        if (FindPlayerPed()->GetPedState() != PED_DRIVING)
-        {
-            CClothes::RebuildPlayer(FindPlayerPed(), false);
-        }
-    }
-}
-
-void CCheat::AllCarsAreShitCheat()
-{
-    m_aCheatsActive[ALLCARSARESHIT_CHEAT] = !m_aCheatsActive[ALLCARSARESHIT_CHEAT];
-
-    if (m_aCheatsActive[ALLCARSARESHIT_CHEAT])
-    {
-        ClearVehiclePopulationCheats(ALLCARSARESHIT_CHEAT);
-        CStreaming::ReclassifyLoadedCars();
-    }
-}
-
-void CCheat::AllCarsAreGreatCheat()
-{
-    m_aCheatsActive[ALLCARSAREGREAT_CHEAT] = !m_aCheatsActive[ALLCARSAREGREAT_CHEAT];
-
-    if (m_aCheatsActive[ALLCARSAREGREAT_CHEAT])
-    {
-        ClearVehiclePopulationCheats(ALLCARSAREGREAT_CHEAT);
-        CStreaming::ReclassifyLoadedCars();
-    }
-}
-
 void CCheat::FlyboyCheat()
 {
     VehicleCheat(520);
@@ -993,184 +1171,6 @@ void CCheat::FlyboyCheat()
 void CCheat::VortexCheat()
 {
     VehicleCheat(539);
-}
-
-void CCheat::MidnightCheat()
-{
-    m_aCheatsActive[MIDNIGHT_CHEAT] = !m_aCheatsActive[MIDNIGHT_CHEAT];
-
-    if (m_aCheatsActive[MIDNIGHT_CHEAT])
-    {
-        CClock::ms_nGameClockHours = 0;
-        CClock::ms_nGameClockMinutes = 0;
-        CClock::ms_nGameClockSeconds = 0;
-    }
-}
-
-void CCheat::DuskCheat()
-{
-    m_aCheatsActive[DUSK_CHEAT] = !m_aCheatsActive[DUSK_CHEAT];
-
-    if (m_aCheatsActive[DUSK_CHEAT])
-    {
-        CClock::ms_nGameClockHours = 21;
-        CClock::ms_nGameClockMinutes = 0;
-        CClock::ms_nGameClockSeconds = 0;
-    }
-}
-
-void CCheat::StormCheat()
-{
-    CWeather::ForceWeatherNow(WEATHER_RAINY_COUNTRYSIDE);
-    CWeather::Rain = 1.0f;
-    CWeather::Wind = 1.0f;
-}
-
-void CCheat::SandstormCheat()
-{
-    CWeather::ForceWeatherNow(WEATHER_SANDSTORM_DESERT);
-}
-
-void CCheat::PredatorCheat()
-{
-}
-
-void CCheat::ParachuteCheat()
-{
-    CStreaming::RequestModel(MODEL_GUN_PARA, STRFLAG_DONTDELETE);
-    CStreaming::LoadAllRequestedModels(false);
-
-    FindPlayerPed()->GiveWeapon(WEAPONTYPE_PARACHUTE, 0, true);
-    FindPlayerPed()->SetCurrentWeapon(WEAPONTYPE_PARACHUTE);
-}
-
-void CCheat::NotWantedCheat()
-{
-    FindPlayerPed()->CheatWantedLevel(WANTED_CLEAN);
-    m_aCheatsActive[NOTWANTED_CHEAT] = !m_aCheatsActive[NOTWANTED_CHEAT];
-}
-
-void CCheat::WantedCheat()
-{
-    FindPlayerPed()->CheatWantedLevel(WANTED_LEVEL6);
-}
-
-void CCheat::RiotCheat()
-{
-    m_aCheatsActive[RIOT_CHEAT] = !m_aCheatsActive[RIOT_CHEAT];
-}
-
-void CCheat::FunhouseCheat()
-{
-    m_aCheatsActive[FUNHOUSE_CHEAT] = !m_aCheatsActive[FUNHOUSE_CHEAT];
-
-    if (m_aCheatsActive[FUNHOUSE_CHEAT])
-    {
-        Int32 Array[8] = {167, 205, 264, -2, -2, -2, -2, -2};
-        CStreaming::StreamPedsIntoRandomSlots(Array);
-
-        FindPlayerPed()->GetPlayerData()->m_pClothes->SetTextureAndModel("torso", "torso", CLOTHES_TEX_SHIRT);
-        FindPlayerPed()->GetPlayerData()->m_pClothes->SetTextureAndModel("legsheart", "legs", CLOTHES_TEX_TROUSERS);
-        FindPlayerPed()->GetPlayerData()->m_pClothes->SetTextureAndModel("timberhike", "bask1", CLOTHES_TEX_SHOES);
-        FindPlayerPed()->GetPlayerData()->m_pClothes->SetTextureAndModel("groucho", "grouchos", CLOTHES_TEX_GLASSES);
-        FindPlayerPed()->GetPlayerData()->m_pClothes->SetTextureAndModel("hairpink", "head", CLOTHES_TEX_HEAD);
-
-        if (FindPlayerPed()->GetPedState() != PED_DRIVING)
-        {
-            CClothes::RebuildPlayer(FindPlayerPed(), false);
-        }
-
-        ClearVehiclePopulationCheats(FUNHOUSE_CHEAT);
-
-        CStreaming::ReclassifyLoadedCars();
-
-        ExtraSunnyWeatherCheat();
-        CPostEffects::m_bHeatHazeFX = true;
-    }
-    else
-    {
-        CPostEffects::m_bHeatHazeFX = false;
-    }
-}
-
-void CCheat::AdrenalineCheat()
-{
-    m_aCheatsActive[ADRENALINE_CHEAT] = !m_aCheatsActive[ADRENALINE_CHEAT];
-
-    if (m_aCheatsActive[ADRENALINE_CHEAT])
-    {
-        CPickups::GivePlayerGoodiesWithPickUpMI(MI_PICKUP_ADRENALINE, 0);
-    }
-    else
-    {
-        FindPlayerPed()->GetPlayerData()->m_bAdrenaline = false;
-    }
-}
-
-void CCheat::DrivebyCheat()
-{
-    m_aCheatsActive[DRIVEBY_CHEAT] = !m_aCheatsActive[DRIVEBY_CHEAT];
-
-    if (m_aCheatsActive[DRIVEBY_CHEAT])
-    {
-        if (FindPlayerPed()->m_WeaponSlots[WEAPONSLOT_TYPE_SMG].m_eWeaponType == WEAPONTYPE_UNARMED)
-        {
-            FindPlayerPed()->GiveDelayedWeapon(WEAPONTYPE_MICRO_UZI, 150);
-            FindPlayerPed()->SetCurrentWeapon(WEAPONTYPE_MICRO_UZI);
-        }
-    }
-}
-
-void CCheat::CountrysideInvasionCheat()
-{
-    m_aCheatsActive[COUNTRYSIDEINVASION_CHEAT] = !m_aCheatsActive[COUNTRYSIDEINVASION_CHEAT];
-
-    if (m_aCheatsActive[COUNTRYSIDEINVASION_CHEAT])
-    {
-        Int32 Array[8] = {196, 197, 198, 157, 158, 159, 160, 161};
-        CStreaming::StreamPedsIntoRandomSlots(Array);
-
-        FindPlayerPed()->GetPlayerData()->m_pClothes->SetTextureAndModel("timberfawn", "bask1", CLOTHES_TEX_SHOES);
-        FindPlayerPed()->GetPlayerData()->m_pClothes->SetTextureAndModel("captruck", "captruck", CLOTHES_TEX_HAT);
-        FindPlayerPed()->GetPlayerData()->m_pClothes->SetTextureAndModel("countrytr", "countrytr", CLOTHES_TEX_EXTRA1);
-
-        if (FindPlayerPed()->GetPedState() != PED_DRIVING)
-        {
-            CClothes::RebuildPlayer(FindPlayerPed(), false);
-        }
-
-        ClearVehiclePopulationCheats(COUNTRYSIDEINVASION_CHEAT);
-
-        CStreaming::ReclassifyLoadedCars();
-    }
-}
-
-void CCheat::StaminaCheat()
-{
-    CStats::SetStatValue(STAMINA, 1000.0f);
-}
-
-void CCheat::WeaponSkillsCheat()
-{
-    CStats::SetStatValue(WEAPONTYPE_PISTOL_SKILL, 1000.0f);
-    CStats::SetStatValue(WEAPONTYPE_PISTOL_SILENCED_SKILL, 1000.0f);
-    CStats::SetStatValue(WEAPONTYPE_DESERT_EAGLE_SKILL, 1000.0f);
-    CStats::SetStatValue(WEAPONTYPE_SHOTGUN_SKILL, 1000.0f);
-    CStats::SetStatValue(WEAPONTYPE_SAWNOFF_SHOTGUN_SKILL, 1000.0f);
-    CStats::SetStatValue(WEAPONTYPE_SPAS12_SHOTGUN_SKILL, 1000.0f);
-    CStats::SetStatValue(WEAPONTYPE_MICRO_UZI_SKILL, 1000.0f);
-    CStats::SetStatValue(WEAPONTYPE_MP5_SKILL, 1000.0f);
-    CStats::SetStatValue(WEAPONTYPE_AK47_SKILL, 1000.0f);
-    CStats::SetStatValue(WEAPONTYPE_M4_SKILL, 1000.0f);
-    CStats::SetStatValue(WEAPONTYPE_SNIPERRIFLE_SKILL, 1000.0f);
-}
-
-void CCheat::VehicleSkillsCheat()
-{
-    CStats::SetStatValue(DRIVING_SKILL, 1000.0f);
-    CStats::SetStatValue(FLYING_SKILL, 1000.0f);
-    CStats::SetStatValue(BIKE_SKILL, 1000.0f);
-    CStats::SetStatValue(CYCLE_SKILL, 1000.0f);
 }
 
 void CCheat::ApacheCheat()

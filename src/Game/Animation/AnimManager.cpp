@@ -22,6 +22,14 @@ int32 CAnimManager::ms_numAnimations;
 CLinkList<CAnimBlendHierarchy *> CAnimManager::ms_animCache;
 int32 CAnimManager::ms_numAnimAssocDefinitions;
 
+// PC-only stub with no name or use in any source (was FAKEMATCH #2908; closed as unimprovable, maintainer 2026-11-19)
+// AnimManagerReturnZero is written as a free function with an invented name: nothing
+// in the exe refers to it, so its class, name and parameters are unknown, and only its address puts it here.
+int AnimManagerReturnZero() // real name unknown: named from what it does; nothing calls it (was sub_4D38D0)
+{
+    return 0;
+}
+
 void CAnimManager::Shutdown()
 {
     int32 i;
@@ -482,6 +490,17 @@ void CAnimManager::CreateAnimAssocGroups()
     }
 }
 
+typedef struct
+{
+    char tag[4];
+    int32 size;
+} IFFBlockHeader;
+
+#define ROUNDSIZE(size) \
+    if ((size) & 3) \
+    (size) += 4 - ((size) & 3)
+
+
 int32 CAnimManager::RegisterAnimBlock(const char *pName)
 {
     CAnimBlock *pAnimBlock = GetAnimationBlock(pName);
@@ -494,17 +513,6 @@ int32 CAnimManager::RegisterAnimBlock(const char *pName)
     }
     return pAnimBlock - ms_aAnimBlocks;
 }
-
-typedef struct
-{
-    char tag[4];
-    int32 size;
-} IFFBlockHeader;
-
-#define ROUNDSIZE(size) \
-    if ((size) & 3) \
-    (size) += 4 - ((size) & 3)
-
 
 // The ANP2/ANP3 path comes first in the source (the two `new`s' EH states) and ends in its own copy of the tail and a
 // `return`; libGTASA's DWARF has its own pAnimBlock (line 1040) apart from the function-scope one (line 1263). The old
@@ -1103,12 +1111,4 @@ int32 ConvertPedNode2BoneTag(int32 nPedNode)
     }
 
     return nBoneTag;
-}
-
-// PC-only stub with no name or use in any source (was FAKEMATCH #2908; closed as unimprovable, maintainer 2026-11-19)
-// AnimManagerReturnZero is written as a free function with an invented name: nothing
-// in the exe refers to it, so its class, name and parameters are unknown, and only its address puts it here.
-int AnimManagerReturnZero() // real name unknown: named from what it does; nothing calls it (was sub_4D38D0)
-{
-    return 0;
 }

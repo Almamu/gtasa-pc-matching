@@ -1799,6 +1799,69 @@ static const float DUMPTRUCK_DETATCH_IMPULSE = 500.0f;
 static const float DUMPTRUCK_DETATCH_MAXSPEED = 0.3f;
 static const float FORKLIFT_DETACH_OBJECT_IMPULSE = 0.1f;
 
+
+int32 CPhysical::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
+{
+    int32 nNoOfCollisions =
+        CCollision::ProcessColModels(GetMatrix(), CModelInfo::GetColModel(m_nModelIndex), pEntity->GetMatrix(),
+                                     pEntity->GetColModel(), aColPoints, NULL, NULL, false);
+    if (nNoOfCollisions > 0)
+    {
+        AddCollisionRecord(pEntity);
+        if (!pEntity->GetIsTypeBuilding())
+            ((CPhysical *)pEntity)->AddCollisionRecord(this);
+        if (pEntity->GetIsTypeBuilding() || pEntity->GetIsStatic())
+            SetHasHitWall(true);
+    }
+
+    return nNoOfCollisions;
+}
+
+void CPhysical::PlacePhysicalRelativeToOtherPhysical(CPhysical *pBasePhysical, CPhysical *pToBePlacedPhysical,
+                                                     CVector Offset)
+{
+    CVector NewCoors;
+    NewCoors = pBasePhysical->GetMatrix() * Offset;
+    NewCoors += pBasePhysical->GetMoveSpeed() * (CTimer::GetTimeStep() * 0.9f);
+
+    CWorld::Remove(pToBePlacedPhysical);
+    pToBePlacedPhysical->GetMatrix() = pBasePhysical->GetMatrix();
+    pToBePlacedPhysical->SetPosition(NewCoors);
+    pToBePlacedPhysical->SetMoveSpeed(pBasePhysical->GetMoveSpeed());
+    pToBePlacedPhysical->UpdateRwMatrix();
+    pToBePlacedPhysical->UpdateRwFrame();
+    CWorld::Add(pToBePlacedPhysical);
+}
+
+float CPhysical::ApplyScriptCollision(CVector vecColNormal, float fElasticity, float fAdhesiveLimit,
+                                      CVector *pVecColPos)
+{
+    float fTempImpulseMag = 0.0f;
+    float fStoreElasticity = m_fElasticity;
+
+    CVector vecColPt;
+    CColPoint tempColPt;
+    tempColPt.SetNormal(vecColNormal);
+
+    // FAKEMATCH (#3473): libGTASA's DWARF inlines CColPoint::SetPosition once (5523), after the if, as Android writes
+    // it (`vecColPt = *pVecColPos;` in this arm); that form is 6 bytes off at +39
+    if (pVecColPos)
+        tempColPt.SetPosition(*pVecColPos);
+    else
+    {
+        vecColPt = GetPosition();
+        vecColPt -= vecColNormal * GetColModel().GetBoundRadius();
+        tempColPt.SetPosition(vecColPt);
+    }
+
+    m_fElasticity = fElasticity;
+    if (ApplyCollision(this, tempColPt, fTempImpulseMag) && fAdhesiveLimit > 0.0f)
+        ApplyFriction(fAdhesiveLimit, tempColPt);
+    m_fElasticity = fStoreElasticity;
+
+    return fTempImpulseMag;
+}
+
 void CPhysical::PositionAttachedEntity()
 {
     if (m_pAttachToEntity == NULL)
@@ -1978,66 +2041,258 @@ void CPhysical::PositionAttachedEntity()
 }
 
 
-int32 CPhysical::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
+void CPhysical::ApplySpeed()
 {
-    int32 nNoOfCollisions =
-        CCollision::ProcessColModels(GetMatrix(), CModelInfo::GetColModel(m_nModelIndex), pEntity->GetMatrix(),
-                                     pEntity->GetColModel(), aColPoints, NULL, NULL, false);
-    if (nNoOfCollisions > 0)
+    float fTimeStep = CTimer::GetTimeStep();
+
+    if (m_nPhysicalFlags.bPoolBallPhysics)
     {
-        AddCollisionRecord(pEntity);
-        if (!pEntity->GetIsTypeBuilding())
-            ((CPhysical *)pEntity)->AddCollisionRecord(this);
-        if (pEntity->GetIsTypeBuilding() || pEntity->GetIsStatic())
-            SetHasHitWall(true);
+        if (m_nPhysicalFlags.bDoGravity)
+        {
+            if (GetMatrix().tz + m_vecMoveSpeed.z * CTimer::GetTimeStep() < CWorld::SnookerTableMin.z)
+            {
+                GetMatrix().tz = CWorld::SnookerTableMin.z;
+                m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
+                m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
+            }
+        }
+        else
+        {
+            float fCrossTimeX = 1000.0f;
+            float fCrossTimeY = 1000.0f;
+
+            if (GetMatrix().tx + m_vecMoveSpeed.x * CTimer::GetTimeStep() > CWorld::SnookerTableMax.x &&
+                m_vecMoveSpeed.x > 0.0f)
+                fCrossTimeX = (CWorld::SnookerTableMax.x - GetMatrix().tx) / m_vecMoveSpeed.x;
+            else if (GetMatrix().tx + m_vecMoveSpeed.x * CTimer::GetTimeStep() < CWorld::SnookerTableMin.x &&
+                     m_vecMoveSpeed.x < 0.0f)
+                fCrossTimeX = (CWorld::SnookerTableMin.x - GetMatrix().tx) / m_vecMoveSpeed.x;
+
+            if (GetMatrix().ty + m_vecMoveSpeed.y * CTimer::GetTimeStep() > CWorld::SnookerTableMax.y &&
+                m_vecMoveSpeed.y > 0.0f)
+                fCrossTimeY = (CWorld::SnookerTableMax.y - GetMatrix().ty) / m_vecMoveSpeed.y;
+            else if (GetMatrix().ty + m_vecMoveSpeed.y * CTimer::GetTimeStep() < CWorld::SnookerTableMin.y &&
+                     m_vecMoveSpeed.y < 0.0f)
+                fCrossTimeY = (CWorld::SnookerTableMin.y - GetMatrix().ty) / m_vecMoveSpeed.y;
+
+            bool bXLongEdge = true;
+            if (CWorld::SnookerTableMax.y - CWorld::SnookerTableMin.y >
+                CWorld::SnookerTableMax.x - CWorld::SnookerTableMin.x)
+                bXLongEdge = false;
+
+            float fHitSpeed = 0.0f;
+            CVector vecHitNormal(0.0f, 0.0f, 0.0f);
+
+            if (fCrossTimeX < fCrossTimeY && fCrossTimeX < 1000.0f)
+            {
+                fHitSpeed = CMaths::Abs(m_vecMoveSpeed.x);
+                if (m_vecMoveSpeed.x > 0.0f)
+                    vecHitNormal.x = -1.0f;
+                else
+                    vecHitNormal.x = 1.0f;
+
+                CTimer::SetTimeStep(fCrossTimeX);
+                ApplyMoveSpeed();
+                ApplyTurnSpeed();
+
+                if (GetMatrix().ty > CWorld::SnookerTableMax.y - POOL_BALL_POCKET_WIDTH ||
+                    GetMatrix().ty < CWorld::SnookerTableMin.y + POOL_BALL_POCKET_WIDTH ||
+                    (!bXLongEdge &&
+                     GetMatrix().ty >
+                         0.5f * (CWorld::SnookerTableMax.y + CWorld::SnookerTableMin.y) - POOL_BALL_POCKET_WIDTH &&
+                     GetMatrix().ty <
+                         0.5f * (CWorld::SnookerTableMax.y + CWorld::SnookerTableMin.y) + POOL_BALL_POCKET_WIDTH))
+                {
+                    m_nPhysicalFlags.bDoGravity = true;
+                    if (m_vecMoveSpeed.x * fTimeStep > POOL_BALL_MAX_POT_SPEED)
+                        m_vecMoveSpeed.x = POOL_BALL_MAX_POT_SPEED / fTimeStep;
+                    else if (m_vecMoveSpeed.x * fTimeStep < -POOL_BALL_MAX_POT_SPEED)
+                        m_vecMoveSpeed.x = -POOL_BALL_MAX_POT_SPEED / fTimeStep;
+                }
+                else
+                    m_vecMoveSpeed.x *= -1.0f;
+
+                CTimer::SetTimeStep(fTimeStep - fCrossTimeX);
+            }
+            else if (fCrossTimeY < 1000.0f)
+            {
+                fHitSpeed = CMaths::Abs(m_vecMoveSpeed.y);
+                if (m_vecMoveSpeed.y > 0.0f)
+                    vecHitNormal.y = -1.0f;
+                else
+                    vecHitNormal.y = 1.0f;
+
+                CTimer::SetTimeStep(fCrossTimeY);
+                ApplyMoveSpeed();
+                ApplyTurnSpeed();
+
+                if (GetMatrix().tx > CWorld::SnookerTableMax.x - POOL_BALL_POCKET_WIDTH ||
+                    GetMatrix().tx < CWorld::SnookerTableMin.x + POOL_BALL_POCKET_WIDTH ||
+                    (bXLongEdge &&
+                     GetMatrix().tx >
+                         0.5f * (CWorld::SnookerTableMax.x + CWorld::SnookerTableMin.x) - POOL_BALL_POCKET_WIDTH &&
+                     GetMatrix().tx <
+                         0.5f * (CWorld::SnookerTableMax.x + CWorld::SnookerTableMin.x) + POOL_BALL_POCKET_WIDTH))
+                {
+                    m_nPhysicalFlags.bDoGravity = true;
+                    if (m_vecMoveSpeed.y * fTimeStep > POOL_BALL_MAX_POT_SPEED)
+                        m_vecMoveSpeed.y = POOL_BALL_MAX_POT_SPEED / fTimeStep;
+                    else if (m_vecMoveSpeed.y * fTimeStep < -POOL_BALL_MAX_POT_SPEED)
+                        m_vecMoveSpeed.y = -POOL_BALL_MAX_POT_SPEED / fTimeStep;
+                }
+                else
+                    m_vecMoveSpeed.y *= -1.0f;
+
+                CTimer::SetTimeStep(fTimeStep - fCrossTimeY);
+            }
+
+            if (fHitSpeed > 0.0f)
+            {
+                CColPoint colPoint;
+                colPoint.SetPosition(GetPosition() - GetBoundRadius() * vecHitNormal);
+                colPoint.SetNormal(vecHitNormal);
+                ApplyFriction(POOL_BALL_CUSHION_ADHESIVE_LIMIT * fHitSpeed, colPoint);
+
+                if (GetIsTypeObject())
+                {
+                    // the cushion as the ball's first touch for the pool script (see SetDamagedPieceRecord)
+                    AudioEngine.ReportMissionAudioEvent(SOUND_POOL_HIT_CUSHION, (CObject *)this);
+                    ((CObject *)this)->LastDamagedWeaponType =
+                        ((CObject *)this)->LastDamagedWeaponType == -1 ? WEAPONTYPE_FALL : WEAPONTYPE_RUNOVERBYCAR;
+                }
+            }
+        }
+    }
+    else if (m_nPhysicalFlags.bDoorPhysics && GetIsTypeObject() && ((CObject *)this)->m_fOriginalAngle > -1000.0f)
+    {
+        static float DOOR_LIMIT_ANGLE = 1.88495576f;
+        static float DOOR_LIMIT_BOUNCE_MULT = -0.2f;
+
+        float fOriginalHeading = ((CObject *)this)->m_fOriginalAngle;
+        float fAfterHeading;
+        float fCurrentHeading = GetHeading();
+
+        if (fCurrentHeading > fOriginalHeading + PI)
+            fCurrentHeading -= (2.0f * PI);
+        else if (fCurrentHeading < fOriginalHeading - PI)
+            fCurrentHeading += (2.0f * PI);
+
+        float fCrossTimeZ = -1000.0f;
+        if (m_vecTurnSpeed.z > 0.0f &&
+            fCurrentHeading + m_vecTurnSpeed.z * CTimer::GetTimeStep() > fOriginalHeading + DOOR_LIMIT_ANGLE)
+            fCrossTimeZ = (fOriginalHeading + DOOR_LIMIT_ANGLE - fCurrentHeading) / m_vecTurnSpeed.z;
+        else if (m_vecTurnSpeed.z < 0.0f &&
+                 fCurrentHeading + m_vecTurnSpeed.z * CTimer::GetTimeStep() < fOriginalHeading - DOOR_LIMIT_ANGLE)
+            fCrossTimeZ = (fOriginalHeading - DOOR_LIMIT_ANGLE - fCurrentHeading) / m_vecTurnSpeed.z;
+
+        // the original reads CTimer::ms_fTimeStep here, where Android has fTimeStep
+        if (fCrossTimeZ >= -CTimer::GetTimeStep())
+        {
+            CTimer::SetTimeStep(fCrossTimeZ);
+            ApplyTurnSpeed();
+            m_vecTurnSpeed.z *= DOOR_LIMIT_BOUNCE_MULT;
+            CTimer::SetTimeStep(fTimeStep - fCrossTimeZ);
+            m_nPhysicalFlags.bDoorHitEndStop = true;
+        }
+
+        ApplyMoveSpeed();
+        ApplyTurnSpeed();
+        CTimer::SetTimeStep(fTimeStep);
+
+        if (((CObject *)this)->m_nObjectFlags.bWasDoorLocked)
+        {
+            fAfterHeading = GetHeading();
+
+            if (fOriginalHeading > fAfterHeading + PI)
+                fAfterHeading += (2.0f * PI);
+            else if (fOriginalHeading < fAfterHeading - PI)
+                fAfterHeading -= (2.0f * PI);
+
+            fCurrentHeading -= fOriginalHeading;
+            fAfterHeading -= fOriginalHeading;
+
+            if (CMaths::Abs(fCurrentHeading) < 0.001f)
+                fCurrentHeading = 0.0f;
+            if (CMaths::Abs(fAfterHeading) < 0.001f)
+                fAfterHeading = 0.0f;
+
+            if (fCurrentHeading * fAfterHeading < 0.0f)
+                m_vecTurnSpeed.z = 0.0f;
+        }
+        return;
     }
 
-    return nNoOfCollisions;
+    ApplyMoveSpeed();
+    ApplyTurnSpeed();
+
+    CTimer::SetTimeStep(fTimeStep);
 }
 
-void CPhysical::PlacePhysicalRelativeToOtherPhysical(CPhysical *pBasePhysical, CPhysical *pToBePlacedPhysical,
-                                                     CVector Offset)
+void CPhysical::UnsetIsInSafePosition()
 {
-    CVector NewCoors;
-    NewCoors = pBasePhysical->GetMatrix() * Offset;
-    NewCoors += pBasePhysical->GetMoveSpeed() * (CTimer::GetTimeStep() * 0.9f);
-
-    CWorld::Remove(pToBePlacedPhysical);
-    pToBePlacedPhysical->GetMatrix() = pBasePhysical->GetMatrix();
-    pToBePlacedPhysical->SetPosition(NewCoors);
-    pToBePlacedPhysical->SetMoveSpeed(pBasePhysical->GetMoveSpeed());
-    pToBePlacedPhysical->UpdateRwMatrix();
-    pToBePlacedPhysical->UpdateRwFrame();
-    CWorld::Add(pToBePlacedPhysical);
+    m_vecMoveSpeed *= -1.0f;
+    m_vecTurnSpeed *= -1.0f;
+    ApplySpeed();
+    m_vecMoveSpeed *= -1.0f;
+    m_vecTurnSpeed *= -1.0f;
+    SetIsInSafePosition(false);
 }
 
-float CPhysical::ApplyScriptCollision(CVector vecColNormal, float fElasticity, float fAdhesiveLimit,
-                                      CVector *pVecColPos)
+void CPhysical::ApplyFriction()
 {
-    float fTempImpulseMag = 0.0f;
-    float fStoreElasticity = m_fElasticity;
+    // locals in Android's: here they're in .data, statics of this function, as the original has them among the
+    // function statics after ApplySpeed's
+    static float TEST_BIKE_FRICTION_SPEED_MULT = 0.5f;
+    static float TEST_BIKE_FRICTION_TURN_LIMIT = 0.01f;
+    static float TEST_BIKE_FRICTION_SPEED_LIMIT = 0.05f;
 
-    CVector vecColPt;
-    CColPoint tempColPt;
-    tempColPt.SetNormal(vecColNormal);
-
-    // FAKEMATCH (#3473): libGTASA's DWARF inlines CColPoint::SetPosition once (5523), after the if, as Android writes
-    // it (`vecColPt = *pVecColPos;` in this arm); that form is 6 bytes off at +39
-    if (pVecColPos)
-        tempColPt.SetPosition(*pVecColPos);
-    else
+    if (m_nPhysicalFlags.bPoolBallPhysics)
     {
-        vecColPt = GetPosition();
-        vecColPt -= vecColNormal * GetColModel().GetBoundRadius();
-        tempColPt.SetPosition(vecColPt);
+        CColPoint colPoint;
+        colPoint.SetPosition(GetPosition() - GetBoundRadius() * CVector(0.0f, 0.0f, 1.0f));
+        colPoint.SetNormal(0.0f, 0.0f, 1.0f);
+        ApplyFriction(CTimer::GetTimeStep() * POOL_BALL_TABLE_ADHESIVE_LIMIT, colPoint);
+        m_vecTurnSpeed.z *= CMaths::Pow(POOL_BALL_VERTICAL_SPIN_RES, CTimer::GetTimeStep());
     }
 
-    m_fElasticity = fElasticity;
-    if (ApplyCollision(this, tempColPt, fTempImpulseMag) && fAdhesiveLimit > 0.0f)
-        ApplyFriction(fAdhesiveLimit, tempColPt);
-    m_fElasticity = fStoreElasticity;
+    m_vecMoveSpeed += m_vecMoveFriction;
+    m_vecTurnSpeed += m_vecTurnFriction;
+    m_vecMoveFriction = CVector(0.0f, 0.0f, 0.0f);
+    m_vecTurnFriction = CVector(0.0f, 0.0f, 0.0f);
 
-    return fTempImpulseMag;
+    if (GetIsTypeVehicle() && ((CVehicle *)this)->GetBaseVehicleType() == VEHICLE_TYPE_BIKE &&
+        !m_nPhysicalFlags.bCarriedByRope && m_info.nStatus == STATUS_ABANDONED &&
+        CMaths::Abs(GetMatrix().zz) < 0.707f &&
+        m_vecMoveSpeed.MagnitudeSqr() < TEST_BIKE_FRICTION_SPEED_LIMIT * TEST_BIKE_FRICTION_SPEED_LIMIT &&
+        m_vecTurnSpeed.MagnitudeSqr() < TEST_BIKE_FRICTION_TURN_LIMIT * TEST_BIKE_FRICTION_TURN_LIMIT)
+    {
+        m_vecMoveSpeed *= CMaths::Pow(TEST_BIKE_FRICTION_SPEED_MULT, CTimer::GetTimeStep());
+    }
+}
+
+void CPhysical::ProcessControl()
+{
+    if (!GetIsTypePed())
+        m_nPhysicalFlags.bIsInWater = false;
+    SetHasContacted(false);
+    m_nFlags.bIsInSafePosition = false;
+    m_nFlags.bWasPostponed = false;
+    SetHasHitWall(false);
+
+    if (m_info.nStatus != STATUS_SIMPLE)
+    {
+        m_nPhysicalFlags.bCollidedThisFrame = false;
+        m_nPhysicalFlags.bDoorHitEndStop = false;
+        FlushCollisionRecords();
+        FlushDamagedPieceRecord();
+
+        ApplyFriction();
+        if (!m_pAttachToEntity || m_nPhysicalFlags.bHangingPhysics)
+        {
+            ApplyGravity();
+            ApplyAirResistance();
+        }
+    }
 }
 
 // Android's, with PC's names and cheat index and the PC forms the asm shows: MassMultB starts at 1.0f (the door arm
@@ -3880,229 +4135,6 @@ bool CPhysical::ProcessCollisionSectorList_SimpleCar(CRepeatSector *pSectorList)
     return false;
 }
 
-
-void CPhysical::ApplySpeed()
-{
-    float fTimeStep = CTimer::GetTimeStep();
-
-    if (m_nPhysicalFlags.bPoolBallPhysics)
-    {
-        if (m_nPhysicalFlags.bDoGravity)
-        {
-            if (GetMatrix().tz + m_vecMoveSpeed.z * CTimer::GetTimeStep() < CWorld::SnookerTableMin.z)
-            {
-                GetMatrix().tz = CWorld::SnookerTableMin.z;
-                m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
-                m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
-            }
-        }
-        else
-        {
-            float fCrossTimeX = 1000.0f;
-            float fCrossTimeY = 1000.0f;
-
-            if (GetMatrix().tx + m_vecMoveSpeed.x * CTimer::GetTimeStep() > CWorld::SnookerTableMax.x &&
-                m_vecMoveSpeed.x > 0.0f)
-                fCrossTimeX = (CWorld::SnookerTableMax.x - GetMatrix().tx) / m_vecMoveSpeed.x;
-            else if (GetMatrix().tx + m_vecMoveSpeed.x * CTimer::GetTimeStep() < CWorld::SnookerTableMin.x &&
-                     m_vecMoveSpeed.x < 0.0f)
-                fCrossTimeX = (CWorld::SnookerTableMin.x - GetMatrix().tx) / m_vecMoveSpeed.x;
-
-            if (GetMatrix().ty + m_vecMoveSpeed.y * CTimer::GetTimeStep() > CWorld::SnookerTableMax.y &&
-                m_vecMoveSpeed.y > 0.0f)
-                fCrossTimeY = (CWorld::SnookerTableMax.y - GetMatrix().ty) / m_vecMoveSpeed.y;
-            else if (GetMatrix().ty + m_vecMoveSpeed.y * CTimer::GetTimeStep() < CWorld::SnookerTableMin.y &&
-                     m_vecMoveSpeed.y < 0.0f)
-                fCrossTimeY = (CWorld::SnookerTableMin.y - GetMatrix().ty) / m_vecMoveSpeed.y;
-
-            bool bXLongEdge = true;
-            if (CWorld::SnookerTableMax.y - CWorld::SnookerTableMin.y >
-                CWorld::SnookerTableMax.x - CWorld::SnookerTableMin.x)
-                bXLongEdge = false;
-
-            float fHitSpeed = 0.0f;
-            CVector vecHitNormal(0.0f, 0.0f, 0.0f);
-
-            if (fCrossTimeX < fCrossTimeY && fCrossTimeX < 1000.0f)
-            {
-                fHitSpeed = CMaths::Abs(m_vecMoveSpeed.x);
-                if (m_vecMoveSpeed.x > 0.0f)
-                    vecHitNormal.x = -1.0f;
-                else
-                    vecHitNormal.x = 1.0f;
-
-                CTimer::SetTimeStep(fCrossTimeX);
-                ApplyMoveSpeed();
-                ApplyTurnSpeed();
-
-                if (GetMatrix().ty > CWorld::SnookerTableMax.y - POOL_BALL_POCKET_WIDTH ||
-                    GetMatrix().ty < CWorld::SnookerTableMin.y + POOL_BALL_POCKET_WIDTH ||
-                    (!bXLongEdge &&
-                     GetMatrix().ty >
-                         0.5f * (CWorld::SnookerTableMax.y + CWorld::SnookerTableMin.y) - POOL_BALL_POCKET_WIDTH &&
-                     GetMatrix().ty <
-                         0.5f * (CWorld::SnookerTableMax.y + CWorld::SnookerTableMin.y) + POOL_BALL_POCKET_WIDTH))
-                {
-                    m_nPhysicalFlags.bDoGravity = true;
-                    if (m_vecMoveSpeed.x * fTimeStep > POOL_BALL_MAX_POT_SPEED)
-                        m_vecMoveSpeed.x = POOL_BALL_MAX_POT_SPEED / fTimeStep;
-                    else if (m_vecMoveSpeed.x * fTimeStep < -POOL_BALL_MAX_POT_SPEED)
-                        m_vecMoveSpeed.x = -POOL_BALL_MAX_POT_SPEED / fTimeStep;
-                }
-                else
-                    m_vecMoveSpeed.x *= -1.0f;
-
-                CTimer::SetTimeStep(fTimeStep - fCrossTimeX);
-            }
-            else if (fCrossTimeY < 1000.0f)
-            {
-                fHitSpeed = CMaths::Abs(m_vecMoveSpeed.y);
-                if (m_vecMoveSpeed.y > 0.0f)
-                    vecHitNormal.y = -1.0f;
-                else
-                    vecHitNormal.y = 1.0f;
-
-                CTimer::SetTimeStep(fCrossTimeY);
-                ApplyMoveSpeed();
-                ApplyTurnSpeed();
-
-                if (GetMatrix().tx > CWorld::SnookerTableMax.x - POOL_BALL_POCKET_WIDTH ||
-                    GetMatrix().tx < CWorld::SnookerTableMin.x + POOL_BALL_POCKET_WIDTH ||
-                    (bXLongEdge &&
-                     GetMatrix().tx >
-                         0.5f * (CWorld::SnookerTableMax.x + CWorld::SnookerTableMin.x) - POOL_BALL_POCKET_WIDTH &&
-                     GetMatrix().tx <
-                         0.5f * (CWorld::SnookerTableMax.x + CWorld::SnookerTableMin.x) + POOL_BALL_POCKET_WIDTH))
-                {
-                    m_nPhysicalFlags.bDoGravity = true;
-                    if (m_vecMoveSpeed.y * fTimeStep > POOL_BALL_MAX_POT_SPEED)
-                        m_vecMoveSpeed.y = POOL_BALL_MAX_POT_SPEED / fTimeStep;
-                    else if (m_vecMoveSpeed.y * fTimeStep < -POOL_BALL_MAX_POT_SPEED)
-                        m_vecMoveSpeed.y = -POOL_BALL_MAX_POT_SPEED / fTimeStep;
-                }
-                else
-                    m_vecMoveSpeed.y *= -1.0f;
-
-                CTimer::SetTimeStep(fTimeStep - fCrossTimeY);
-            }
-
-            if (fHitSpeed > 0.0f)
-            {
-                CColPoint colPoint;
-                colPoint.SetPosition(GetPosition() - GetBoundRadius() * vecHitNormal);
-                colPoint.SetNormal(vecHitNormal);
-                ApplyFriction(POOL_BALL_CUSHION_ADHESIVE_LIMIT * fHitSpeed, colPoint);
-
-                if (GetIsTypeObject())
-                {
-                    // the cushion as the ball's first touch for the pool script (see SetDamagedPieceRecord)
-                    AudioEngine.ReportMissionAudioEvent(SOUND_POOL_HIT_CUSHION, (CObject *)this);
-                    ((CObject *)this)->LastDamagedWeaponType =
-                        ((CObject *)this)->LastDamagedWeaponType == -1 ? WEAPONTYPE_FALL : WEAPONTYPE_RUNOVERBYCAR;
-                }
-            }
-        }
-    }
-    else if (m_nPhysicalFlags.bDoorPhysics && GetIsTypeObject() && ((CObject *)this)->m_fOriginalAngle > -1000.0f)
-    {
-        static float DOOR_LIMIT_ANGLE = 1.88495576f;
-        static float DOOR_LIMIT_BOUNCE_MULT = -0.2f;
-
-        float fOriginalHeading = ((CObject *)this)->m_fOriginalAngle;
-        float fAfterHeading;
-        float fCurrentHeading = GetHeading();
-
-        if (fCurrentHeading > fOriginalHeading + PI)
-            fCurrentHeading -= (2.0f * PI);
-        else if (fCurrentHeading < fOriginalHeading - PI)
-            fCurrentHeading += (2.0f * PI);
-
-        float fCrossTimeZ = -1000.0f;
-        if (m_vecTurnSpeed.z > 0.0f &&
-            fCurrentHeading + m_vecTurnSpeed.z * CTimer::GetTimeStep() > fOriginalHeading + DOOR_LIMIT_ANGLE)
-            fCrossTimeZ = (fOriginalHeading + DOOR_LIMIT_ANGLE - fCurrentHeading) / m_vecTurnSpeed.z;
-        else if (m_vecTurnSpeed.z < 0.0f &&
-                 fCurrentHeading + m_vecTurnSpeed.z * CTimer::GetTimeStep() < fOriginalHeading - DOOR_LIMIT_ANGLE)
-            fCrossTimeZ = (fOriginalHeading - DOOR_LIMIT_ANGLE - fCurrentHeading) / m_vecTurnSpeed.z;
-
-        // the original reads CTimer::ms_fTimeStep here, where Android has fTimeStep
-        if (fCrossTimeZ >= -CTimer::GetTimeStep())
-        {
-            CTimer::SetTimeStep(fCrossTimeZ);
-            ApplyTurnSpeed();
-            m_vecTurnSpeed.z *= DOOR_LIMIT_BOUNCE_MULT;
-            CTimer::SetTimeStep(fTimeStep - fCrossTimeZ);
-            m_nPhysicalFlags.bDoorHitEndStop = true;
-        }
-
-        ApplyMoveSpeed();
-        ApplyTurnSpeed();
-        CTimer::SetTimeStep(fTimeStep);
-
-        if (((CObject *)this)->m_nObjectFlags.bWasDoorLocked)
-        {
-            fAfterHeading = GetHeading();
-
-            if (fOriginalHeading > fAfterHeading + PI)
-                fAfterHeading += (2.0f * PI);
-            else if (fOriginalHeading < fAfterHeading - PI)
-                fAfterHeading -= (2.0f * PI);
-
-            fCurrentHeading -= fOriginalHeading;
-            fAfterHeading -= fOriginalHeading;
-
-            if (CMaths::Abs(fCurrentHeading) < 0.001f)
-                fCurrentHeading = 0.0f;
-            if (CMaths::Abs(fAfterHeading) < 0.001f)
-                fAfterHeading = 0.0f;
-
-            if (fCurrentHeading * fAfterHeading < 0.0f)
-                m_vecTurnSpeed.z = 0.0f;
-        }
-        return;
-    }
-
-    ApplyMoveSpeed();
-    ApplyTurnSpeed();
-
-    CTimer::SetTimeStep(fTimeStep);
-}
-
-void CPhysical::UnsetIsInSafePosition()
-{
-    m_vecMoveSpeed *= -1.0f;
-    m_vecTurnSpeed *= -1.0f;
-    ApplySpeed();
-    m_vecMoveSpeed *= -1.0f;
-    m_vecTurnSpeed *= -1.0f;
-    SetIsInSafePosition(false);
-}
-
-void CPhysical::ProcessControl()
-{
-    if (!GetIsTypePed())
-        m_nPhysicalFlags.bIsInWater = false;
-    SetHasContacted(false);
-    m_nFlags.bIsInSafePosition = false;
-    m_nFlags.bWasPostponed = false;
-    SetHasHitWall(false);
-
-    if (m_info.nStatus != STATUS_SIMPLE)
-    {
-        m_nPhysicalFlags.bCollidedThisFrame = false;
-        m_nPhysicalFlags.bDoorHitEndStop = false;
-        FlushCollisionRecords();
-        FlushDamagedPieceRecord();
-
-        ApplyFriction();
-        if (!m_pAttachToEntity || m_nPhysicalFlags.bHangingPhysics)
-        {
-            ApplyGravity();
-            ApplyAirResistance();
-        }
-    }
-}
-
 CEntity *CPhysical::AttachEntityToEntity(CEntity *pEnt, CVector vecPos, CVector vecTilt)
 {
     if (!pEnt)
@@ -4182,6 +4214,45 @@ CEntity *CPhysical::AttachEntityToEntity(CEntity *pEnt, CVector *pVecPos, RtQuat
     m_pNOCollisionVehicle = m_pAttachToEntity;
     PositionAttachedEntity();
     return pEnt;
+}
+
+bool CPhysical::CheckCollision()
+{
+    SetCollisionProcessed(false);
+
+    if (GetIsTypePed() && !m_pAttachToEntity && !m_nPhysicalFlags.bSkipLineCol &&
+        !m_nPhysicalFlags.bHalfSpeedCollision && !m_nPhysicalFlags.bForceHitReturnFalse)
+    {
+        ((CPed *)this)->m_pGroundPhysical = NULL;
+        if (((CPed *)this)->GetIsStanding())
+        {
+            ((CPed *)this)->m_nPedFlags.bIsStanding = false;
+            ((CPed *)this)->SetWasStanding(true);
+        }
+    }
+
+    if (GetIsTypePed() && ((CPed *)this)->IsPlayer() && ((CPed *)this)->GetPedIntelligence()->GetTaskClimb() &&
+        ((CPed *)this)->GetPedIntelligence()->GetTaskClimb()->GetSkipLegCollision())
+        m_nPhysicalFlags.bSkipLineCol = true;
+
+    CWorld::AdvanceCurrentScanCode();
+
+    CRect rect = GetBoundRect();
+    int32 nLeft = SECTOR_FROM_COORD(rect.left);
+    int32 nBottom = SECTOR_FROM_COORD(rect.bottom);
+    int32 nRight = SECTOR_FROM_COORD(rect.right);
+    int32 nTop = SECTOR_FROM_COORD(rect.top);
+
+    for (int32 y = nBottom; y <= nTop; y++)
+    {
+        for (int32 x = nLeft; x <= nRight; x++)
+        {
+            if (ProcessCollisionSectorList(x, y))
+                return true;
+        }
+    }
+
+    return false;
 }
 
 bool CPhysical::CheckCollision_SimpleCar()
@@ -4289,6 +4360,37 @@ void CPhysical::ProcessShift()
     SetIsInSafePosition(true);
     m_fTrueDistanceTravelled = (GetMatrix().GetTranslate() - matOld.GetTranslate()).Magnitude();
     RemoveAndAdd();
+}
+
+bool CPhysical::TestCollision(bool bApplySpeed)
+{
+    CMatrix matOld(GetMatrix());
+    bool bUsesCollision = GetUsesCollision();
+    SetUsesCollision(false);
+    m_nPhysicalFlags.bSkipLineCol = true;
+    m_nPhysicalFlags.bForceHitReturnFalse = true;
+
+    bool bTestForBlockedPositions = false;
+    if (GetIsTypePed() && ((CPed *)this)->m_nPedFlags.bTestForBlockedPositions)
+    {
+        bTestForBlockedPositions = true;
+        ((CPed *)this)->m_nPedFlags.bTestForBlockedPositions = false;
+    }
+
+    if (bApplySpeed)
+        ApplySpeed();
+
+    bool bResult = CheckCollision();
+
+    SetUsesCollision(bUsesCollision);
+    m_nPhysicalFlags.bSkipLineCol = false;
+    m_nPhysicalFlags.bForceHitReturnFalse = false;
+    GetMatrix() = matOld;
+
+    if (bTestForBlockedPositions)
+        ((CPed *)this)->m_nPedFlags.bTestForBlockedPositions = true;
+
+    return bResult;
 }
 
 
@@ -4534,106 +4636,4 @@ ShiftDone:
     m_fElasticity = fOrigElasticity;
 
     RemoveAndAdd();
-}
-
-bool CPhysical::TestCollision(bool bApplySpeed)
-{
-    CMatrix matOld(GetMatrix());
-    bool bUsesCollision = GetUsesCollision();
-    SetUsesCollision(false);
-    m_nPhysicalFlags.bSkipLineCol = true;
-    m_nPhysicalFlags.bForceHitReturnFalse = true;
-
-    bool bTestForBlockedPositions = false;
-    if (GetIsTypePed() && ((CPed *)this)->m_nPedFlags.bTestForBlockedPositions)
-    {
-        bTestForBlockedPositions = true;
-        ((CPed *)this)->m_nPedFlags.bTestForBlockedPositions = false;
-    }
-
-    if (bApplySpeed)
-        ApplySpeed();
-
-    bool bResult = CheckCollision();
-
-    SetUsesCollision(bUsesCollision);
-    m_nPhysicalFlags.bSkipLineCol = false;
-    m_nPhysicalFlags.bForceHitReturnFalse = false;
-    GetMatrix() = matOld;
-
-    if (bTestForBlockedPositions)
-        ((CPed *)this)->m_nPedFlags.bTestForBlockedPositions = true;
-
-    return bResult;
-}
-
-bool CPhysical::CheckCollision()
-{
-    SetCollisionProcessed(false);
-
-    if (GetIsTypePed() && !m_pAttachToEntity && !m_nPhysicalFlags.bSkipLineCol &&
-        !m_nPhysicalFlags.bHalfSpeedCollision && !m_nPhysicalFlags.bForceHitReturnFalse)
-    {
-        ((CPed *)this)->m_pGroundPhysical = NULL;
-        if (((CPed *)this)->GetIsStanding())
-        {
-            ((CPed *)this)->m_nPedFlags.bIsStanding = false;
-            ((CPed *)this)->SetWasStanding(true);
-        }
-    }
-
-    if (GetIsTypePed() && ((CPed *)this)->IsPlayer() && ((CPed *)this)->GetPedIntelligence()->GetTaskClimb() &&
-        ((CPed *)this)->GetPedIntelligence()->GetTaskClimb()->GetSkipLegCollision())
-        m_nPhysicalFlags.bSkipLineCol = true;
-
-    CWorld::AdvanceCurrentScanCode();
-
-    CRect rect = GetBoundRect();
-    int32 nLeft = SECTOR_FROM_COORD(rect.left);
-    int32 nBottom = SECTOR_FROM_COORD(rect.bottom);
-    int32 nRight = SECTOR_FROM_COORD(rect.right);
-    int32 nTop = SECTOR_FROM_COORD(rect.top);
-
-    for (int32 y = nBottom; y <= nTop; y++)
-    {
-        for (int32 x = nLeft; x <= nRight; x++)
-        {
-            if (ProcessCollisionSectorList(x, y))
-                return true;
-        }
-    }
-
-    return false;
-}
-
-void CPhysical::ApplyFriction()
-{
-    // locals in Android's: here they're in .data, statics of this function, as the original has them among the
-    // function statics after ApplySpeed's
-    static float TEST_BIKE_FRICTION_SPEED_MULT = 0.5f;
-    static float TEST_BIKE_FRICTION_TURN_LIMIT = 0.01f;
-    static float TEST_BIKE_FRICTION_SPEED_LIMIT = 0.05f;
-
-    if (m_nPhysicalFlags.bPoolBallPhysics)
-    {
-        CColPoint colPoint;
-        colPoint.SetPosition(GetPosition() - GetBoundRadius() * CVector(0.0f, 0.0f, 1.0f));
-        colPoint.SetNormal(0.0f, 0.0f, 1.0f);
-        ApplyFriction(CTimer::GetTimeStep() * POOL_BALL_TABLE_ADHESIVE_LIMIT, colPoint);
-        m_vecTurnSpeed.z *= CMaths::Pow(POOL_BALL_VERTICAL_SPIN_RES, CTimer::GetTimeStep());
-    }
-
-    m_vecMoveSpeed += m_vecMoveFriction;
-    m_vecTurnSpeed += m_vecTurnFriction;
-    m_vecMoveFriction = CVector(0.0f, 0.0f, 0.0f);
-    m_vecTurnFriction = CVector(0.0f, 0.0f, 0.0f);
-
-    if (GetIsTypeVehicle() && ((CVehicle *)this)->GetBaseVehicleType() == VEHICLE_TYPE_BIKE &&
-        !m_nPhysicalFlags.bCarriedByRope && m_info.nStatus == STATUS_ABANDONED &&
-        CMaths::Abs(GetMatrix().zz) < 0.707f &&
-        m_vecMoveSpeed.MagnitudeSqr() < TEST_BIKE_FRICTION_SPEED_LIMIT * TEST_BIKE_FRICTION_SPEED_LIMIT &&
-        m_vecTurnSpeed.MagnitudeSqr() < TEST_BIKE_FRICTION_TURN_LIMIT * TEST_BIKE_FRICTION_TURN_LIMIT)
-    {
-        m_vecMoveSpeed *= CMaths::Pow(TEST_BIKE_FRICTION_SPEED_MULT, CTimer::GetTimeStep());
-    }
 }

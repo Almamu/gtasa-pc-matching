@@ -96,6 +96,14 @@ static Int16 oldWeather = CWeather::OldWeatherType, newWeather = CWeather::NewWe
 // In .data here, so not const as on Android
 static uint8 aTimeSamples[9] = {0, 5, 6, 7, 12, 19, 20, 22, 24};
 
+// PC-only stub with no name or use in any source (was FAKEMATCH #2914; closed as unimprovable, maintainer 2026-11-19)
+// ReturnFloat is written as a free function with an invented name: nothing in the
+// exe refers to it, so its class, name and parameters are unknown, and only its address puts it here.
+float ReturnFloat(float f) // real name unknown: named from what it does; nothing calls it (was sub_55F450)
+{
+    return f;
+}
+
 CColourSet::CColourSet(Int32 Time, Int32 Weather)
 {
     m_fAmbientRed = CTimeCycle::m_nAmbientRed[Time][Weather];
@@ -905,12 +913,4 @@ float CTimeCycle::FindFarClipForCoors(CVector Coors)
 void CTimeCycle::Update()
 {
     CalcColoursForPoint(TheCamera.GetPosition(), &m_CurrentColours);
-}
-
-// PC-only stub with no name or use in any source (was FAKEMATCH #2914; closed as unimprovable, maintainer 2026-11-19)
-// ReturnFloat is written as a free function with an invented name: nothing in the
-// exe refers to it, so its class, name and parameters are unknown, and only its address puts it here.
-float ReturnFloat(float f) // real name unknown: named from what it does; nothing calls it (was sub_55F450)
-{
-    return f;
 }

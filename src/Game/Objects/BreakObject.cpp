@@ -446,82 +446,6 @@ void BreakObject_c::SetBreakInfo(BreakInfo_t *pInfo, int32 breakStyle)
     }
 }
 
-bool8 BreakObject_c::Init(CObject *pObj, RwV3d *vel, float error, int32 breakStyle)
-{
-    if (pObj->m_pRwObject == NULL)
-        return false;
-
-    if (RwObjectGetType(pObj->m_pRwObject) == rpATOMIC)
-    {
-        RpAtomic *pAtomic = (RpAtomic *)pObj->m_pRwObject;
-        RpGeometry *pGeometry = RpAtomicGetGeometry(pAtomic);
-
-        BreakInfo_t **ppBreakInfo = RWPLUGINOFFSET(BreakInfo_t *, pGeometry, g_BreakablePlugin);
-
-        if (*ppBreakInfo == NULL)
-            return false;
-
-        SetBreakInfo(*ppBreakInfo, breakStyle);
-
-        RwMatrix *objMat = RwFrameGetLTM(RpAtomicGetFrame(pAtomic));
-        SetGroupData(objMat, vel, error);
-
-        m_smashed = breakStyle;
-        m_active = true;
-
-        m_age = 0;
-        m_produceSparks = pObj->m_pObjectInfo->m_produceSparks;
-        m_drawLast = pObj->m_nFlags.bDrawLast;
-
-        CColPoint testColPoint;
-        CEntity *testEntity;
-        RwV3d *origPos = &objMat->pos;
-
-        CVector objPos;
-
-        if ((*ppBreakInfo)->version == 0)
-        {
-            objPos = CVector(*origPos);
-            objPos.z += CModelInfo::GetColModel(pObj->GetModelIndex()).GetBoundBoxMin().z + 0.25f;
-        }
-        else
-        {
-            CVector bbMin = CModelInfo::GetColModel(pObj->GetModelIndex()).GetBoundBoxMin();
-            CVector bbMax = CModelInfo::GetModelInfo(pObj->GetModelIndex())->GetColModel().GetBoundBoxMax();
-            objPos.x = bbMin.x + (bbMax.x - bbMin.x) * 0.5f;
-            objPos.y = bbMin.y + (bbMax.y - bbMin.y) * 0.5f;
-            objPos.z = bbMin.z + (bbMax.z - bbMin.z) * 0.5f + 0.25f;
-            objPos = pObj->GetMatrix() * objPos;
-        }
-
-        if (CWorld::ProcessVerticalLine(objPos, -1000.0f, testColPoint, testEntity, true, false, false, false,
-                                        false, false, NULL))
-        {
-            m_groundZ = testColPoint.GetPosition().z;
-            m_groundNormal = testColPoint.GetNormal();
-
-            if (CMaths::Abs(m_groundNormal.x) < 0.01f && CMaths::Abs(m_groundNormal.y) < 0.01f &&
-                CMaths::Abs(m_groundNormal.z) < 0.01f)
-            {
-                m_groundNormal.x = 0.0f;
-                m_groundNormal.y = 0.0f;
-                m_groundNormal.z = 1.0f;
-            }
-        }
-        else
-        {
-            m_groundZ = -1000.0f;
-            m_groundNormal.x = 0.0f;
-            m_groundNormal.y = 0.0f;
-            m_groundNormal.z = 1.0f;
-        }
-
-        return true;
-    }
-
-    return false;
-}
-
 void BreakObject_c::Exit()
 {
     if (m_groups)
@@ -811,21 +735,6 @@ void BreakManager_c::Render(bool8 renderAlphas)
     }
 }
 
-bool8 BreakManager_c::Add(CObject *pObject, RwV3d *vel, float error, int32 breakStyle)
-{
-    BreakObject_c *pBreakObj = GetFirstFreeSlot();
-
-    if (pBreakObj)
-    {
-        if (pBreakObj->Init(pObject, vel, error, breakStyle))
-        {
-            return true;
-        }
-    }
-
-    return false;
-}
-
 BreakObject_c *BreakManager_c::GetFirstFreeSlot()
 {
     for (int32 i = 0; i < 64; i++)
@@ -846,4 +755,95 @@ void BreakManager_c::ResetAll()
             m_breakObjects[i].Exit();
         }
     }
+}
+
+bool8 BreakObject_c::Init(CObject *pObj, RwV3d *vel, float error, int32 breakStyle)
+{
+    if (pObj->m_pRwObject == NULL)
+        return false;
+
+    if (RwObjectGetType(pObj->m_pRwObject) == rpATOMIC)
+    {
+        RpAtomic *pAtomic = (RpAtomic *)pObj->m_pRwObject;
+        RpGeometry *pGeometry = RpAtomicGetGeometry(pAtomic);
+
+        BreakInfo_t **ppBreakInfo = RWPLUGINOFFSET(BreakInfo_t *, pGeometry, g_BreakablePlugin);
+
+        if (*ppBreakInfo == NULL)
+            return false;
+
+        SetBreakInfo(*ppBreakInfo, breakStyle);
+
+        RwMatrix *objMat = RwFrameGetLTM(RpAtomicGetFrame(pAtomic));
+        SetGroupData(objMat, vel, error);
+
+        m_smashed = breakStyle;
+        m_active = true;
+
+        m_age = 0;
+        m_produceSparks = pObj->m_pObjectInfo->m_produceSparks;
+        m_drawLast = pObj->m_nFlags.bDrawLast;
+
+        CColPoint testColPoint;
+        CEntity *testEntity;
+        RwV3d *origPos = &objMat->pos;
+
+        CVector objPos;
+
+        if ((*ppBreakInfo)->version == 0)
+        {
+            objPos = CVector(*origPos);
+            objPos.z += CModelInfo::GetColModel(pObj->GetModelIndex()).GetBoundBoxMin().z + 0.25f;
+        }
+        else
+        {
+            CVector bbMin = CModelInfo::GetColModel(pObj->GetModelIndex()).GetBoundBoxMin();
+            CVector bbMax = CModelInfo::GetModelInfo(pObj->GetModelIndex())->GetColModel().GetBoundBoxMax();
+            objPos.x = bbMin.x + (bbMax.x - bbMin.x) * 0.5f;
+            objPos.y = bbMin.y + (bbMax.y - bbMin.y) * 0.5f;
+            objPos.z = bbMin.z + (bbMax.z - bbMin.z) * 0.5f + 0.25f;
+            objPos = pObj->GetMatrix() * objPos;
+        }
+
+        if (CWorld::ProcessVerticalLine(objPos, -1000.0f, testColPoint, testEntity, true, false, false, false,
+                                        false, false, NULL))
+        {
+            m_groundZ = testColPoint.GetPosition().z;
+            m_groundNormal = testColPoint.GetNormal();
+
+            if (CMaths::Abs(m_groundNormal.x) < 0.01f && CMaths::Abs(m_groundNormal.y) < 0.01f &&
+                CMaths::Abs(m_groundNormal.z) < 0.01f)
+            {
+                m_groundNormal.x = 0.0f;
+                m_groundNormal.y = 0.0f;
+                m_groundNormal.z = 1.0f;
+            }
+        }
+        else
+        {
+            m_groundZ = -1000.0f;
+            m_groundNormal.x = 0.0f;
+            m_groundNormal.y = 0.0f;
+            m_groundNormal.z = 1.0f;
+        }
+
+        return true;
+    }
+
+    return false;
+}
+
+bool8 BreakManager_c::Add(CObject *pObject, RwV3d *vel, float error, int32 breakStyle)
+{
+    BreakObject_c *pBreakObj = GetFirstFreeSlot();
+
+    if (pBreakObj)
+    {
+        if (pBreakObj->Init(pObject, vel, error, breakStyle))
+        {
+            return true;
+        }
+    }
+
+    return false;
 }

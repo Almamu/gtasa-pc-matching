@@ -21,37 +21,6 @@ void CAEDoorAudioEntity::Reset()
     AESoundManager.CancelSoundsOwnedByAudioEntity(this, true);
 }
 
-void CAEDoorAudioEntity::PlayDoorSound(short SoundID, tAudioEvent AudioEvent, CVector &vPosition, float fVolumeOffsetdB,
-                                       float fFrequencyScaling)
-{
-    Bool8 bFrontend = false;
-    float fEventVolume;
-    CVector vSoundPosition;
-    CAESound LocalSound;
-
-    if (!AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_DOORS, SND_BANK_SLOT_DOORS))
-    {
-        AEAudioHardware.LoadSoundBank(SND_BANK_GENRL_DOORS, SND_BANK_SLOT_DOORS);
-        return;
-    }
-
-    fEventVolume = m_pAudioEventVolumes[AudioEvent] + fVolumeOffsetdB;
-
-    if (vPosition == CVector(-1000.0f, -1000.0f, -1000.0f) || vPosition == CVector(0.0f, 0.0f, 0.0f))
-    {
-        vSoundPosition = CVector(0.0f, 1.0f, 0.0f);
-        bFrontend = true;
-    }
-    else
-        vSoundPosition = vPosition;
-
-    LocalSound.Initialise(SND_BANK_SLOT_DOORS, SoundID, this,
-                          vSoundPosition, fEventVolume, 2.0f, fFrequencyScaling, 1.0f, 0, 4, 0.0f, 0);
-    LocalSound.SetIndividualEnvironment(1, bFrontend);
-    LocalSound.SetAudioEvent(AudioEvent);
-    AESoundManager.RequestNewSound(&LocalSound);
-}
-
 void CAEDoorAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, CVector &vPosition, float fVolumeOffsetdB,
                                        float fFrequencyScaling)
 {
@@ -104,6 +73,37 @@ void CAEDoorAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, CVector &vPositio
         m_nLastGarageDoorEventTimeMs = CurrentTimeMs;
         break;
     }
+}
+
+void CAEDoorAudioEntity::PlayDoorSound(short SoundID, tAudioEvent AudioEvent, CVector &vPosition, float fVolumeOffsetdB,
+                                       float fFrequencyScaling)
+{
+    Bool8 bFrontend = false;
+    float fEventVolume;
+    CVector vSoundPosition;
+    CAESound LocalSound;
+
+    if (!AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_DOORS, SND_BANK_SLOT_DOORS))
+    {
+        AEAudioHardware.LoadSoundBank(SND_BANK_GENRL_DOORS, SND_BANK_SLOT_DOORS);
+        return;
+    }
+
+    fEventVolume = m_pAudioEventVolumes[AudioEvent] + fVolumeOffsetdB;
+
+    if (vPosition == CVector(-1000.0f, -1000.0f, -1000.0f) || vPosition == CVector(0.0f, 0.0f, 0.0f))
+    {
+        vSoundPosition = CVector(0.0f, 1.0f, 0.0f);
+        bFrontend = true;
+    }
+    else
+        vSoundPosition = vPosition;
+
+    LocalSound.Initialise(SND_BANK_SLOT_DOORS, SoundID, this,
+                          vSoundPosition, fEventVolume, 2.0f, fFrequencyScaling, 1.0f, 0, 4, 0.0f, 0);
+    LocalSound.SetIndividualEnvironment(1, bFrontend);
+    LocalSound.SetAudioEvent(AudioEvent);
+    AESoundManager.RequestNewSound(&LocalSound);
 }
 
 void CAEDoorAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, CPhysical *pPhysical)

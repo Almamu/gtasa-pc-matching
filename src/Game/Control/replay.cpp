@@ -205,6 +205,16 @@ bool HasAnimGroupLoaded(AssocGroupId groupId)
     return pAnimBlock->m_loaded;
 }
 
+void CReplay::DisableReplays()
+{
+    bReplayEnabled = false;
+}
+
+void CReplay::EnableReplays()
+{
+    bReplayEnabled = true;
+}
+
 // the ped's animations as the ped update packet keeps them
 // real name unknown: named from what it does (PC only) (was sub_45b170)
 void StorePedAnimations(CPed *pPed, CStoredAnimationState *pState)
@@ -559,64 +569,6 @@ void CPacketHeliUpdate::Extract(CVehicle *pVehicle, float Interpolation)
     ((CHeli *)pVehicle)->m_aWheelAngularVelocity[1] = m_fWheelAngularVelocity;
 }
 
-// Equivalent: the only difference is base and index swapped in the first index's lea ([edx + eax + 1] where the
-// original has [eax + edx + 1], 45cd7b), in a function that's moved in the cracked exe: rewritten bytes. It also has
-// to be compiled for cl to emit the vehicle pool's GetJustIndex (45c900).
-void CPacketTrainUpdate::Fill(CVehicle *pVehicle, uint8 Index)
-{
-    field_0 = 18;
-    CPacketVehicleUpdate::Fill(pVehicle, Index);
-    CTrain *pTrain = (CTrain *)pVehicle;
-    m_fLinearSpeed = pTrain->LinearSpeed;
-    m_fPositionOnTrack = pTrain->PositionOnTrack;
-    m_fOffsetFromLeader = pTrain->OffsetFromLeader;
-    m_nTrainType = pTrain->TrainType;
-    m_nLinkedToForward = 0;
-    m_nLinkedToBackward = 0;
-    if (pTrain->pLinkedToForward)
-        m_nLinkedToForward = CPools::GetVehiclePool().GetJustIndex(pTrain->pLinkedToForward) + 1;
-    if (pTrain->pLinkedToBackward)
-        m_nLinkedToBackward = CPools::GetVehiclePool().GetJustIndex(pTrain->pLinkedToBackward) + 1;
-}
-
-void CPacketTrainUpdate::Extract(CVehicle *pVehicle, float Interpolation)
-{
-    CPacketVehicleUpdate::Extract(pVehicle, Interpolation);
-    CTrain *pTrain = (CTrain *)pVehicle;
-    pTrain->LinearSpeed = m_fLinearSpeed;
-    pTrain->PositionOnTrack = m_fPositionOnTrack;
-    pTrain->OffsetFromLeader = m_fOffsetFromLeader;
-    pTrain->TrainType = m_nTrainType;
-    if (m_nLinkedToForward)
-    {
-        if (pTrain->pLinkedToForward)
-            pTrain->pLinkedToForward->CleanUpOldReference((CEntity **)&pTrain->pLinkedToForward);
-        pTrain->pLinkedToForward =
-            (CTrain *)CPools::GetVehiclePool().GetSlot(CReplay::m_VehiclePoolConversion[m_nLinkedToForward - 1]);
-        if (pTrain->pLinkedToForward)
-            pTrain->pLinkedToForward->RegisterReference((CEntity **)&pTrain->pLinkedToForward);
-    }
-    if (m_nLinkedToBackward)
-    {
-        if (pTrain->pLinkedToBackward)
-            pTrain->pLinkedToBackward->CleanUpOldReference((CEntity **)&pTrain->pLinkedToBackward);
-        pTrain->pLinkedToBackward =
-            (CTrain *)CPools::GetVehiclePool().GetSlot(CReplay::m_VehiclePoolConversion[m_nLinkedToBackward - 1]);
-        if (pTrain->pLinkedToBackward)
-            pTrain->pLinkedToBackward->RegisterReference((CEntity **)&pTrain->pLinkedToBackward);
-    }
-}
-
-void CReplay::DisableReplays()
-{
-    bReplayEnabled = false;
-}
-
-void CReplay::EnableReplays()
-{
-    bReplayEnabled = true;
-}
-
 void CReplay::Display()
 {
     // real name unknown: named from its use (was unk_a43240). A function's static: its own section after the file's
@@ -783,6 +735,54 @@ void CReplay::ProcessPedUpdate(CPed *pPed, float Interpolation, CAddressInReplay
     pAddress->field_0 += 0x34;
 }
 
+// Equivalent: the only difference is base and index swapped in the first index's lea ([edx + eax + 1] where the
+// original has [eax + edx + 1], 45cd7b), in a function that's moved in the cracked exe: rewritten bytes. It also has
+// to be compiled for cl to emit the vehicle pool's GetJustIndex (45c900).
+void CPacketTrainUpdate::Fill(CVehicle *pVehicle, uint8 Index)
+{
+    field_0 = 18;
+    CPacketVehicleUpdate::Fill(pVehicle, Index);
+    CTrain *pTrain = (CTrain *)pVehicle;
+    m_fLinearSpeed = pTrain->LinearSpeed;
+    m_fPositionOnTrack = pTrain->PositionOnTrack;
+    m_fOffsetFromLeader = pTrain->OffsetFromLeader;
+    m_nTrainType = pTrain->TrainType;
+    m_nLinkedToForward = 0;
+    m_nLinkedToBackward = 0;
+    if (pTrain->pLinkedToForward)
+        m_nLinkedToForward = CPools::GetVehiclePool().GetJustIndex(pTrain->pLinkedToForward) + 1;
+    if (pTrain->pLinkedToBackward)
+        m_nLinkedToBackward = CPools::GetVehiclePool().GetJustIndex(pTrain->pLinkedToBackward) + 1;
+}
+
+void CPacketTrainUpdate::Extract(CVehicle *pVehicle, float Interpolation)
+{
+    CPacketVehicleUpdate::Extract(pVehicle, Interpolation);
+    CTrain *pTrain = (CTrain *)pVehicle;
+    pTrain->LinearSpeed = m_fLinearSpeed;
+    pTrain->PositionOnTrack = m_fPositionOnTrack;
+    pTrain->OffsetFromLeader = m_fOffsetFromLeader;
+    pTrain->TrainType = m_nTrainType;
+    if (m_nLinkedToForward)
+    {
+        if (pTrain->pLinkedToForward)
+            pTrain->pLinkedToForward->CleanUpOldReference((CEntity **)&pTrain->pLinkedToForward);
+        pTrain->pLinkedToForward =
+            (CTrain *)CPools::GetVehiclePool().GetSlot(CReplay::m_VehiclePoolConversion[m_nLinkedToForward - 1]);
+        if (pTrain->pLinkedToForward)
+            pTrain->pLinkedToForward->RegisterReference((CEntity **)&pTrain->pLinkedToForward);
+    }
+    if (m_nLinkedToBackward)
+    {
+        if (pTrain->pLinkedToBackward)
+            pTrain->pLinkedToBackward->CleanUpOldReference((CEntity **)&pTrain->pLinkedToBackward);
+        pTrain->pLinkedToBackward =
+            (CTrain *)CPools::GetVehiclePool().GetSlot(CReplay::m_VehiclePoolConversion[m_nLinkedToBackward - 1]);
+        if (pTrain->pLinkedToBackward)
+            pTrain->pLinkedToBackward->RegisterReference((CEntity **)&pTrain->pLinkedToBackward);
+    }
+}
+
 // Equivalent: moved in the cracked exe, and differs only in rewritten bytes (base and index swapped in GetSlot's flag
 // read at 45ced0, a 5-byte push 0 at 45cefd, a near jmp at 45cf8f). With the flag set after SetStatus, the ped flags'
 // or takes ecx as the original's does. Kept above CreatePlayerPed, which only matches with this compiled above it.
@@ -825,54 +825,6 @@ CPed *CReplay::DealWithNewPedPacket(CPacketNewPed *pPacket, bool bPlayer, CPacke
         CStreaming::RequestModel(pPacket->field_2, 0);
     }
     return NULL;
-}
-
-uint32 CReplay::FindSizeOfPacket(uint8 Type)
-{
-    switch (Type)
-    {
-    case 0:
-        return 0x4;
-    case 6:
-        return 0x4;
-    case 8:
-        return 0x4;
-    case 13:
-        return 0x4;
-    case 14:
-        return 0x4;
-    case 2:
-        return 0x38;
-    case 15:
-        return 0x38;
-    case 16:
-        return 0x38;
-    case 17:
-        return 0x3c;
-    case 18:
-        return 0x4c;
-    case 1:
-        return 0x34;
-    case 4:
-        return 0x34;
-    case 5:
-        return 0x58;
-    case 3:
-        return 0x8;
-    case 7:
-        return 0x8;
-    case 9:
-        return 0x8;
-    case 10:
-        return 0x1c;
-    case 12:
-        return 0x10;
-    case 11:
-        return 0x14;
-    case 19:
-        return 0x78;
-    }
-    return 0;
 }
 
 // (lines, 2026-11-14) No line table to read: Android's replay.cpp has no code in libGTASA.so (DWARF only).
@@ -1423,6 +1375,54 @@ bool CReplay::IsThisVehicleUsedInRecording(int32 Index)
         }
     }
     return false;
+}
+
+uint32 CReplay::FindSizeOfPacket(uint8 Type)
+{
+    switch (Type)
+    {
+    case 0:
+        return 0x4;
+    case 6:
+        return 0x4;
+    case 8:
+        return 0x4;
+    case 13:
+        return 0x4;
+    case 14:
+        return 0x4;
+    case 2:
+        return 0x38;
+    case 15:
+        return 0x38;
+    case 16:
+        return 0x38;
+    case 17:
+        return 0x3c;
+    case 18:
+        return 0x4c;
+    case 1:
+        return 0x34;
+    case 4:
+        return 0x34;
+    case 5:
+        return 0x58;
+    case 3:
+        return 0x8;
+    case 7:
+        return 0x8;
+    case 9:
+        return 0x8;
+    case 10:
+        return 0x1c;
+    case 12:
+        return 0x10;
+    case 11:
+        return 0x14;
+    case 19:
+        return 0x78;
+    }
+    return 0;
 }
 
 void CReplay::RestorePlayerInfoVariables()

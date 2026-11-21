@@ -142,6 +142,106 @@ void RpLightTieSetFreeListCreateParams(RwInt32 blockSize, RwInt32 numBlocksToPre
     _rpLightTieFreeListPreallocBlocks = numBlocksToPrealloc;
 }
 
+RwBool _rpLightTieDestroy(RpLightTie *tie)
+{
+    rwLinkListRemoveLLLink(&tie->WorldSectorInLight);
+    rwLinkListRemoveLLLink(&tie->lightInWorldSector);
+
+    RwFreeListFree(RWWORLDOBJGLOBAL(lightTieFreeList), tie);
+
+    return TRUE;
+}
+
+RwBool _rpTieDestroy(RpTie *tie)
+{
+    if (tie->apAtom && tie->worldSector)
+    {
+        rwLinkListRemoveLLLink(&tie->lWorldSectorInAtomic);
+        rwLinkListRemoveLLLink(&tie->lAtomicInWorldSector);
+
+        RwFreeListFree(RWWORLDOBJGLOBAL(tieFreeList), tie);
+    }
+
+    return TRUE;
+}
+
+static void AtomicDestroyTies(RpAtomic *atomic)
+{
+    RwLLLink *cur, *end;
+    RpTie *tie;
+
+    cur = rwLinkListGetFirstLLLink(&atomic->llWorldSectorsInAtomic);
+    end = rwLinkListGetTerminator(&atomic->llWorldSectorsInAtomic);
+    while (cur != end)
+    {
+        tie = rwLLLinkGetData(cur, RpTie, lWorldSectorInAtomic);
+        cur = rwLLLinkGetNext(cur);
+        _rpTieDestroy(tie);
+    }
+}
+
+/* Ties the atomic to every world sector its bounding sphere's box reaches (PC's sectors have only the one list of
+ * atomics) */
+static void WorldAttachAtomicSphere(RpWorld *world, RpAtomic *atomic)
+{
+    RpSector *spaStack[rpWORLDMAXBSPDEPTH];
+    RwInt32 nStack;
+    const RwSphere *worldSphere;
+    RpSector *spSect;
+    RwV3d inf, sup;
+
+    nStack = 0;
+
+    worldSphere = RpAtomicGetWorldBoundingSphere(atomic);
+    inf = worldSphere->center;
+    sup = worldSphere->center;
+    inf.x -= worldSphere->radius;
+    inf.y -= worldSphere->radius;
+    inf.z -= worldSphere->radius;
+    sup.x += worldSphere->radius;
+    sup.y += worldSphere->radius;
+    sup.z += worldSphere->radius;
+
+    spSect = world->rootSector;
+
+    do
+    {
+        if (spSect->type < 0)
+        {
+            RpTie *tie = (RpTie *)RwFreeListAlloc(RWWORLDOBJGLOBAL(tieFreeList), rwMEMHINTDUR_EVENT | rwID_WORLDMODULE);
+
+            tie->worldSector = (RpWorldSector *)spSect;
+            tie->apAtom = atomic;
+
+            rwLinkListAddLLLink(&((RpWorldSector *)spSect)->collAtomicsInWorldSector, &tie->lAtomicInWorldSector);
+            rwLinkListAddLLLink(&atomic->llWorldSectorsInAtomic, &tie->lWorldSectorInAtomic);
+
+            spSect = spaStack[nStack--];
+        }
+        else
+        {
+            RpPlaneSector *pspPlane = (RpPlaneSector *)spSect;
+
+            if (GETCOORD(inf, pspPlane->type) < pspPlane->leftValue)
+            {
+                spSect = pspPlane->leftSubTree;
+                if (pspPlane->rightValue < GETCOORD(sup, pspPlane->type))
+                {
+                    spaStack[++nStack] = pspPlane->rightSubTree;
+                }
+            }
+            else if (pspPlane->rightValue < GETCOORD(sup, pspPlane->type))
+            {
+                spSect = pspPlane->rightSubTree;
+            }
+            else
+            {
+                spSect = spaStack[nStack--];
+            }
+        }
+    } while (nStack >= 0);
+}
+
 static void *WorldObjectOpen(void *instance, RwInt32 offset, RwInt32 size)
 {
     worldObjModule.globalsOffset = offset;
@@ -392,21 +492,6 @@ static RwObjectHasFrame *WorldCameraSync(RwObjectHasFrame *object)
     return NULL;
 }
 
-RpWorld *RpWorldAddCamera(RpWorld *world, RwCamera *camera)
-{
-    RpWorldCameraExt *cameraExt = WORLDCAMERAEXTFROMCAMERA(camera);
-    RwFrame *frame = RwCameraGetFrame(camera);
-
-    if (frame)
-    {
-        RwFrameUpdateObjects(frame);
-    }
-
-    cameraExt->world = world;
-
-    return world;
-}
-
 static void *WorldInitCameraExt(void *object, RwInt32 offsetInObject, RwInt32 sizeInObject)
 {
     RpWorldCameraExt *cameraExt = WORLDCAMERAEXTFROMCAMERA(object);
@@ -458,106 +543,6 @@ static void *WorldDeInitCameraExt(void *object, RwInt32 offsetInObject, RwInt32 
     camera->object.sync = cameraExt->oldSync;
 
     return object;
-}
-
-RwBool _rpLightTieDestroy(RpLightTie *tie)
-{
-    rwLinkListRemoveLLLink(&tie->WorldSectorInLight);
-    rwLinkListRemoveLLLink(&tie->lightInWorldSector);
-
-    RwFreeListFree(RWWORLDOBJGLOBAL(lightTieFreeList), tie);
-
-    return TRUE;
-}
-
-RwBool _rpTieDestroy(RpTie *tie)
-{
-    if (tie->apAtom && tie->worldSector)
-    {
-        rwLinkListRemoveLLLink(&tie->lWorldSectorInAtomic);
-        rwLinkListRemoveLLLink(&tie->lAtomicInWorldSector);
-
-        RwFreeListFree(RWWORLDOBJGLOBAL(tieFreeList), tie);
-    }
-
-    return TRUE;
-}
-
-static void AtomicDestroyTies(RpAtomic *atomic)
-{
-    RwLLLink *cur, *end;
-    RpTie *tie;
-
-    cur = rwLinkListGetFirstLLLink(&atomic->llWorldSectorsInAtomic);
-    end = rwLinkListGetTerminator(&atomic->llWorldSectorsInAtomic);
-    while (cur != end)
-    {
-        tie = rwLLLinkGetData(cur, RpTie, lWorldSectorInAtomic);
-        cur = rwLLLinkGetNext(cur);
-        _rpTieDestroy(tie);
-    }
-}
-
-/* Ties the atomic to every world sector its bounding sphere's box reaches (PC's sectors have only the one list of
- * atomics) */
-static void WorldAttachAtomicSphere(RpWorld *world, RpAtomic *atomic)
-{
-    RpSector *spaStack[rpWORLDMAXBSPDEPTH];
-    RwInt32 nStack;
-    const RwSphere *worldSphere;
-    RpSector *spSect;
-    RwV3d inf, sup;
-
-    nStack = 0;
-
-    worldSphere = RpAtomicGetWorldBoundingSphere(atomic);
-    inf = worldSphere->center;
-    sup = worldSphere->center;
-    inf.x -= worldSphere->radius;
-    inf.y -= worldSphere->radius;
-    inf.z -= worldSphere->radius;
-    sup.x += worldSphere->radius;
-    sup.y += worldSphere->radius;
-    sup.z += worldSphere->radius;
-
-    spSect = world->rootSector;
-
-    do
-    {
-        if (spSect->type < 0)
-        {
-            RpTie *tie = (RpTie *)RwFreeListAlloc(RWWORLDOBJGLOBAL(tieFreeList), rwMEMHINTDUR_EVENT | rwID_WORLDMODULE);
-
-            tie->worldSector = (RpWorldSector *)spSect;
-            tie->apAtom = atomic;
-
-            rwLinkListAddLLLink(&((RpWorldSector *)spSect)->collAtomicsInWorldSector, &tie->lAtomicInWorldSector);
-            rwLinkListAddLLLink(&atomic->llWorldSectorsInAtomic, &tie->lWorldSectorInAtomic);
-
-            spSect = spaStack[nStack--];
-        }
-        else
-        {
-            RpPlaneSector *pspPlane = (RpPlaneSector *)spSect;
-
-            if (GETCOORD(inf, pspPlane->type) < pspPlane->leftValue)
-            {
-                spSect = pspPlane->leftSubTree;
-                if (pspPlane->rightValue < GETCOORD(sup, pspPlane->type))
-                {
-                    spaStack[++nStack] = pspPlane->rightSubTree;
-                }
-            }
-            else if (pspPlane->rightValue < GETCOORD(sup, pspPlane->type))
-            {
-                spSect = pspPlane->rightSubTree;
-            }
-            else
-            {
-                spSect = spaStack[nStack--];
-            }
-        }
-    } while (nStack >= 0);
 }
 
 static RwObjectHasFrame *WorldAtomicSync(RwObjectHasFrame *type)
@@ -740,31 +725,6 @@ static RwObjectHasFrame *WorldLightSync(RwObjectHasFrame *object)
 
     RWERROR((E_RW_NULLP));
     return object;
-}
-
-RpWorld *RpWorldAddLight(RpWorld *world, RpLight *light)
-{
-    RpWorldLightExt *lightExt = WORLDLIGHTEXTFROMLIGHT(light);
-
-    lightExt->world = world;
-
-    if (RpLightGetType(light) < rpLIGHTPOINT)
-    {
-        rwLinkListAddLLLink(&world->directionalLightList, &light->inWorld);
-    }
-    else
-    {
-        RwFrame *frame = RpLightGetFrame(light);
-
-        if (frame)
-        {
-            RwFrameUpdateObjects(frame);
-        }
-
-        rwLinkListAddLLLink(&world->lightList, &light->inWorld);
-    }
-
-    return world;
 }
 
 static void *WorldInitLightExt(void *object, RwInt32 offset, RwInt32 size)
@@ -977,6 +937,21 @@ RwBool _rpWorldObjRegisterExtensions(void)
     }
 
     return TRUE;
+}
+
+RpWorld *RpWorldAddCamera(RpWorld *world, RwCamera *camera)
+{
+    RpWorldCameraExt *cameraExt = WORLDCAMERAEXTFROMCAMERA(camera);
+    RwFrame *frame = RwCameraGetFrame(camera);
+
+    if (frame)
+    {
+        RwFrameUpdateObjects(frame);
+    }
+
+    cameraExt->world = world;
+
+    return world;
 }
 
 /* PC's doesn't free the camera's list of sectors, as Android's does */
@@ -1255,19 +1230,6 @@ static RpAtomic *WorldRemoveClumpAtomic(RpAtomic *atomic, void *data)
     return atomic;
 }
 
-RpWorld *RpWorldRemoveLight(RpWorld *world, RpLight *light)
-{
-    RpWorldLightExt *lightExt = WORLDLIGHTEXTFROMLIGHT(light);
-
-    lightExt->world = NULL;
-
-    LightDestroyTies(light);
-
-    rwLinkListRemoveLLLink(&light->inWorld);
-
-    return world;
-}
-
 static RpLight *WorldRemoveClumpLight(RpLight *light, void *data)
 {
     RpWorld *const world = (RpWorld *)data;
@@ -1473,6 +1435,44 @@ RwCamera *RwCameraForAllAtomicsInFrustum(RwCamera *camera, RpAtomicCallBack call
     }
 
     return camera;
+}
+
+RpWorld *RpWorldAddLight(RpWorld *world, RpLight *light)
+{
+    RpWorldLightExt *lightExt = WORLDLIGHTEXTFROMLIGHT(light);
+
+    lightExt->world = world;
+
+    if (RpLightGetType(light) < rpLIGHTPOINT)
+    {
+        rwLinkListAddLLLink(&world->directionalLightList, &light->inWorld);
+    }
+    else
+    {
+        RwFrame *frame = RpLightGetFrame(light);
+
+        if (frame)
+        {
+            RwFrameUpdateObjects(frame);
+        }
+
+        rwLinkListAddLLLink(&world->lightList, &light->inWorld);
+    }
+
+    return world;
+}
+
+RpWorld *RpWorldRemoveLight(RpWorld *world, RpLight *light)
+{
+    RpWorldLightExt *lightExt = WORLDLIGHTEXTFROMLIGHT(light);
+
+    lightExt->world = NULL;
+
+    LightDestroyTies(light);
+
+    rwLinkListRemoveLLLink(&light->inWorld);
+
+    return world;
 }
 
 RpWorld *RpLightGetWorld(const RpLight *light)

@@ -21,3 +21,14 @@ public:
 
 An access specifier adds no symbol and no count, so moving a declaration between sections is free; the DWARF says
 where it goes.
+
+**No attribute means the class's default (nmx #3754, aud19 #3761).** In a `DW_TAG_class_type`, a member with no
+`DW_AT_accessibility` is private. That's DWARF's default for a class. A `DW_TAG_structure_type`'s default is public.
+Only the members that differ from the default carry the attribute. libGTASA's `CCustomBuildingDNPipeline` has
+`m_fDNBalanceParam` with none, so it's private, and `GetDNBalanceParam` with `DW_ACCESS_public`. The same goes for
+`CVisibilityPlugins::ms_weaponPedsForPC` in Main.cpp's and Renderer.cpp's units. For a data member that something
+defines, access does change the decorated name (`@@2` public, `@@0` private), so a unit that declares the class
+locally with the wrong section refers to a symbol the owner doesn't define, and needs an alias row. nmx made Main.cpp's
+and PopCycle.cpp's local classes private, and PopCycle reads through `GetDNBalanceParam()`. Main.obj's
+`?ms_weaponPedsForPC@CVisibilityPlugins@@0V...` and PopCycle.obj's `?m_fDNBalanceParam@CCustomBuildingDNPipeline@@0MA`
+are now the names VisibilityPlugins.obj and CustomBuildingDNPipeline.obj define, and both alias rows went.

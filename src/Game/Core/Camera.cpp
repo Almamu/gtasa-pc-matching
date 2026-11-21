@@ -1083,6 +1083,20 @@ extern float fTestShiftHeliCamTarget;
 extern float CAR_FOV_START_SPEED;
 extern float CAR_FOV_FADE_MULT;
 
+// cl emits a unit's static const floats in definition order, and the exe's .rdata (862f44-862f94) has these seven ahead
+// of the TWOPLAYER_ ones, as libGTASA's DWARF (Camera.cpp:5890-5896 and :7705-7706, TWOPLAYER_ from :8053) and
+// Android's text (:4665-4673, :6130-6132, :6413) have their definitions. The TWOPLAYER_ ones are read from here on, so
+// the earlier ones are defined here, not by their functions; the two CAM_2PLAYER_ ones moved every key of this file
+// by +2 (cwprobe: rooms -10..+0 after it)
+static TweakFloat M16_1STPERSON_SOFTLIMIT_ANG = 0.75f;
+static TweakFloat M16_1STPERSON_SOFTLIMIT_MULT = 0.05f;
+static TweakFloat M16_1STPERSON_ROTATETHEHELI_SPEED = 0.1f;
+static TweakFloat M16_1STPERSON_MOUSEWHEEL_ZOOM_RATE = 7.0f;
+static TweakFloat fCameraNearClipMult = 0.15f;
+
+static TweakFloat CAM_2PLAYER_COLSWING_MULT = 0.2f;
+static TweakFloat CAM_2PLAYER_COLSWING_CAP = 0.1f;
+
 static TweakFloat TWOPLAYER_INCARANDSHOOTING_DIST = 0.5f;
 static TweakFloat TWOPLAYER_INCARANDSHOOTING_DIST_MAX_ADD = 2.0f;
 static TweakFloat TWOPLAYER_INCARANDSHOOTING_ALPHA_DEFAULT = -0.34906587f;
@@ -1575,12 +1589,7 @@ void CCam::Process_Editor(const CVector &ThisCamsTarget, float TargetOrientation
     }
 }
 
-static TweakFloat M16_1STPERSON_SOFTLIMIT_ANG = 0.75f;
-static TweakFloat M16_1STPERSON_SOFTLIMIT_MULT = 0.05f;
-static TweakFloat M16_1STPERSON_ROTATETHEHELI_SPEED = 0.1f;
-static TweakFloat M16_1STPERSON_MOUSEWHEEL_ZOOM_RATE = 7.0f;
-static TweakFloat fCameraNearClipMult = 0.15f;
-
+// the original defines M16_1STPERSON_SOFTLIMIT_ANG ... fCameraNearClipMult here: defined ahead of TWOPLAYER_ above
 extern float fDuckingRightOffset;
 extern float fDuckingBackOffset;
 
@@ -14689,8 +14698,7 @@ void CCam::Process_Cam_TwoPlayer_Separate_Cars_TopDown()
 static const uint32 gTimeBeforeEmergency2PlayerModeKicksIn = 500;
 static const uint32 CAM_2PLAYER_STOP_MOVEMENT_INPUT_TIME = 1000;
 static const uint32 CAM_2PLAYER_STOP_STICK_INPUT_TIME = 1000;
-static TweakFloat CAM_2PLAYER_COLSWING_MULT = 0.2f;
-static TweakFloat CAM_2PLAYER_COLSWING_CAP = 0.1f;
+// CAM_2PLAYER_COLSWING_MULT and CAM_2PLAYER_COLSWING_CAP follow these in the original: defined ahead of TWOPLAYER_ above
 
 // From Android's source, with PC's own code read off the asm: either pad's camera button cycles n2PlayerPedInFocus first
 // (pad 0 between itself and both, pad 1 likewise), the two sticks are read with the one-argument AimWeaponLeftRight and

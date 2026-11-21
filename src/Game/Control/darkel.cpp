@@ -59,66 +59,6 @@ void CDarkel::Init()
     Status = DARKSTAT_INITIALLY;
 }
 
-void CDarkel::Update()
-{
-    Int32 TimeLeft;
-    Int32 NewTimeInSeconds;
-
-    switch (Status)
-    {
-    case DARKSTAT_FRENZYONGOING:
-    case DARKSTAT_2PFRENZYONGOING:
-        TimeLeft = TimeLimit - (CTimer::GetTimeInMilliseconds() - TimeOfFrenzyStart);
-
-        if ((TimeLeft <= 0 && TimeLimit >= 0) || (Status == DARKSTAT_2PFRENZYONGOING && !CWorld::Players[1].pPed))
-        {
-            if (Status == DARKSTAT_2PFRENZYONGOING)
-            {
-                CGameLogic::GameState = CGameLogic::GAMESTATE_FAILEDMISSION;
-                CGameLogic::TimeOfLastEvent = CTimer::GetTimeInMilliseconds();
-            }
-
-            Status = DARKSTAT_FRENZYFAILED;
-            CPopulation::m_AllRandomPedsThisType = -1;
-            TimeOfFrenzyStart = CTimer::GetTimeInMilliseconds();
-
-            DealWithWeaponChangeAtEndOfFrenzy();
-        }
-        else
-        {
-            NewTimeInSeconds = TimeLeft / 1000;
-
-            if (NewTimeInSeconds != PreviousTime)
-            {
-                if (PreviousTime < 12)
-                {
-                    AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_TIMER_COUNT, 0.0f, 1.0f);
-                }
-                PreviousTime = NewTimeInSeconds;
-            }
-        }
-
-        if (KillsNeeded <= 0)
-        {
-            if (Status == DARKSTAT_2PFRENZYONGOING)
-            {
-                CGameLogic::GameState = CGameLogic::GAMESTATE_PASSEDMISSION;
-                CGameLogic::TimeOfLastEvent = CTimer::GetTimeInMilliseconds();
-            }
-
-            Status = DARKSTAT_FRENZYPASSED;
-            CPopulation::m_AllRandomPedsThisType = -1;
-
-            if (bProperKillFrenzy)
-                CStats::IncrementStat(KILL_FRENZIES_PASSED, 1.0f);
-            TimeOfFrenzyStart = CTimer::GetTimeInMilliseconds();
-            FindPlayerPed()->SetWantedLevel(0);
-
-            DealWithWeaponChangeAtEndOfFrenzy();
-        }
-    }
-}
-
 // The y scale is the bare ratio, not HUD_Y(1.0f): each bracketed float product is a pseudo-instruction that counts
 // towards cl's 80-instruction scheduling regions, and with HUD_Y's one more the region break before the kills line came
 // one instruction earlier, which put its `push ecx` ahead of the `faddp` (logging compiler, `sched region`).
@@ -213,273 +153,6 @@ bool CDarkel::FrenzyOnGoing()
     return Status == DARKSTAT_FRENZYONGOING || Status == DARKSTAT_2PFRENZYONGOING;
 }
 
-void CDarkel::ResetOnPlayerDeath()
-{
-    CHud::SetHelpMessage(NULL, true, false, false);
-
-    if (Status == DARKSTAT_FRENZYONGOING || Status == DARKSTAT_2PFRENZYONGOING)
-    {
-        Status = DARKSTAT_FRENZYFAILED;
-        CPopulation::m_AllRandomPedsThisType = -1;
-        TimeOfFrenzyStart = CTimer::GetTimeInMilliseconds();
-
-        DealWithWeaponChangeAtEndOfFrenzy();
-    }
-}
-
-void CDarkel::FailKillFrenzy()
-{
-    if (Status == DARKSTAT_2PFRENZYONGOING)
-    {
-        CGameLogic::GameState = CGameLogic::GAMESTATE_FAILEDMISSION;
-        CGameLogic::TimeOfLastEvent = CTimer::GetTimeInMilliseconds();
-    }
-
-    ResetOnPlayerDeath();
-}
-
-void CDarkel::RegisterKillByPlayer(const CPed *pKilledPed, eWeaponType WeaponUsed, bool bHeadShot, Int32 PlayerNo)
-{
-    Bool8 bMatchFound = false;
-
-    switch (pKilledPed->GetPedType())
-    {
-    case PEDTYPE_COP:
-    case PEDTYPE_DEALER:
-        CStats::IncrementStat(RESPECT, 1.5f);
-        break;
-    case PEDTYPE_GANG1:
-    case PEDTYPE_GANG3:
-    case PEDTYPE_GANG4:
-    case PEDTYPE_GANG5:
-    case PEDTYPE_GANG6:
-    case PEDTYPE_GANG7:
-    case PEDTYPE_GANG8:
-    case PEDTYPE_GANG9:
-    case PEDTYPE_GANG10:
-        CStats::IncrementStat(RESPECT, 0.75f);
-        CStats::IncrementStat(NUMBER_ENEMY_GANG_MEMBERS_KILLED, 1.0f);
-        break;
-    case PEDTYPE_GANG2:
-        CStats::DecrementStat(RESPECT, 5.0f);
-        CStats::IncrementStat(NUMBER_FRIENDLY_GANG_MEMBERS_KILLED, 1.0f);
-
-        if (CPedGroups::ms_groups[FindPlayerPed()->GetPlayerData()->m_PlayerGroup].GetGroupMembership()->IsMember(
-                pKilledPed))
-        {
-            CStats::IncrementStat(RECRUITED_GANG_MEMBERS_KILLED, 1.0f);
-            CStats::DisplayScriptStatUpdateMessage(0, GANG_MEMBER_COUNT, 1.0f);
-        }
-        break;
-    }
-
-    if (Status == DARKSTAT_FRENZYONGOING || Status == DARKSTAT_2PFRENZYONGOING)
-    {
-        if (((WeaponType == WEAPONTYPE_ANYMELEE || WeaponType == WEAPONTYPE_ANYWEAPON) &&
-             CheckDamagedWeaponType(WeaponUsed, WeaponType)) ||
-            WeaponUsed == WeaponType || WeaponUsed == WEAPONTYPE_EXPLOSION ||
-            (WeaponUsed == WEAPONTYPE_UZI_DRIVEBY && WeaponType == WEAPONTYPE_MICRO_UZI) ||
-            (WeaponUsed == WEAPONTYPE_RAMMEDBYCAR && WeaponType == WEAPONTYPE_RUNOVERBYCAR) ||
-            (WeaponUsed == WEAPONTYPE_RUNOVERBYCAR && WeaponType == WEAPONTYPE_RAMMEDBYCAR) ||
-            (WeaponUsed == WEAPONTYPE_FLAMETHROWER && WeaponType == WEAPONTYPE_MOLOTOV))
-        {
-            if (ThisPedShouldBeKilledForFrenzy(pKilledPed))
-            {
-                if (!bNeedHeadShot || bHeadShot)
-                {
-                    KillsNeeded--;
-
-                    AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_PART_MISSION_COMPLETE, 0.0f, 1.0f);
-                }
-            }
-
-            if (pKilledPed->GetPedType() == PEDTYPE_COP)
-            {
-                CStats::IncrementStat(HIGHEST_POLICE_KILLS_ON_SPREE, 1.0f);
-            }
-            else
-            {
-                CStats::IncrementStat(HIGHEST_PED_KILLS_ON_SPREE, 1.0f);
-            }
-        }
-    }
-
-    RegisteredKills[pKilledPed->GetModelIndex()][PlayerNo]++;
-
-    CStats::IncrementStat(PEOPLE_KILLED_BY_PLAYER, 1.0f);
-
-    if (pKilledPed->m_nPedFlags.bChrisCriminal)
-        CStats::PedsKilledOfThisType[PEDTYPE_CRIMINAL]++;
-    else
-        CStats::PedsKilledOfThisType[pKilledPed->GetPedType()]++;
-
-    if (bHeadShot)
-        CStats::IncrementStat(HEADS_POPPED, 1.0f);
-    CStats::IncrementStat(KILLS_SINCE_LAST_CHECKPOINT, 1.0f);
-
-    if (PlayerNo == 0 && !CWorld::Players[PlayerNo].pPed->m_nPedFlags.bInVehicle)
-        CGangWars::AddKillToProvocation(pKilledPed->GetPedType());
-
-    if (pKilledPed->m_nPedType >= PEDTYPE_DEALER)
-        CPopCycle::PlayerKilledADealer();
-}
-
-bool CDarkel::CheckDamagedWeaponType(Int32 DamagedBy, Int32 GeneralWeaponType)
-{
-    if (DamagedBy == -1)
-        return false;
-
-    if (GeneralWeaponType == WEAPONTYPE_ANYMELEE)
-    {
-        switch (DamagedBy)
-        {
-        case WEAPONTYPE_UNARMED:
-        case WEAPONTYPE_BRASSKNUCKLE:
-        case WEAPONTYPE_GOLFCLUB:
-        case WEAPONTYPE_NIGHTSTICK:
-        case WEAPONTYPE_KNIFE:
-        case WEAPONTYPE_BASEBALLBAT:
-        case WEAPONTYPE_SHOVEL:
-        case WEAPONTYPE_POOL_CUE:
-        case WEAPONTYPE_KATANA:
-        case WEAPONTYPE_CHAINSAW:
-        case WEAPONTYPE_DILDO1:
-        case WEAPONTYPE_DILDO2:
-        case WEAPONTYPE_VIBE1:
-        case WEAPONTYPE_VIBE2:
-        case WEAPONTYPE_FLOWERS:
-        case WEAPONTYPE_CANE:
-            return true;
-        case WEAPONTYPE_GRENADE:
-        case WEAPONTYPE_TEARGAS:
-        case WEAPONTYPE_MOLOTOV:
-        case WEAPONTYPE_ROCKET:
-        case WEAPONTYPE_ROCKET_HS:
-        case WEAPONTYPE_FREEFALL_BOMB:
-        case WEAPONTYPE_PISTOL:
-        case WEAPONTYPE_PISTOL_SILENCED:
-        case WEAPONTYPE_DESERT_EAGLE:
-        case WEAPONTYPE_SHOTGUN:
-        case WEAPONTYPE_SAWNOFF_SHOTGUN:
-        case WEAPONTYPE_SPAS12_SHOTGUN:
-        case WEAPONTYPE_MICRO_UZI:
-        case WEAPONTYPE_MP5:
-        case WEAPONTYPE_AK47:
-        case WEAPONTYPE_M4:
-        case WEAPONTYPE_TEC9:
-        case WEAPONTYPE_COUNTRYRIFLE:
-        case WEAPONTYPE_SNIPERRIFLE:
-        case WEAPONTYPE_ROCKETLAUNCHER:
-        case WEAPONTYPE_ROCKETLAUNCHER_HS:
-        case WEAPONTYPE_FLAMETHROWER:
-        case WEAPONTYPE_MINIGUN:
-        case WEAPONTYPE_REMOTE_SATCHEL_CHARGE:
-        case WEAPONTYPE_DETONATOR:
-        case WEAPONTYPE_SPRAYCAN:
-        case WEAPONTYPE_EXTINGUISHER:
-        case WEAPONTYPE_CAMERA:
-        case WEAPONTYPE_NIGHTVISION:
-        case WEAPONTYPE_INFRARED:
-        case WEAPONTYPE_PARACHUTE:
-        case WEAPONTYPE_LAST_WEAPONTYPE:
-        case WEAPONTYPE_ARMOUR:
-        case WEAPONTYPE_RAMMEDBYCAR:
-        case WEAPONTYPE_RUNOVERBYCAR:
-        case WEAPONTYPE_EXPLOSION:
-        case WEAPONTYPE_UZI_DRIVEBY:
-        case WEAPONTYPE_DROWNING:
-        case WEAPONTYPE_FALL:
-        case WEAPONTYPE_UNIDENTIFIED:
-        case WEAPONTYPE_FLARE:
-            return false;
-        }
-    }
-    else if (GeneralWeaponType == WEAPONTYPE_ANYWEAPON)
-    {
-        switch (DamagedBy)
-        {
-        case WEAPONTYPE_UNARMED:
-        case WEAPONTYPE_BRASSKNUCKLE:
-        case WEAPONTYPE_GOLFCLUB:
-        case WEAPONTYPE_NIGHTSTICK:
-        case WEAPONTYPE_KNIFE:
-        case WEAPONTYPE_BASEBALLBAT:
-        case WEAPONTYPE_SHOVEL:
-        case WEAPONTYPE_POOL_CUE:
-        case WEAPONTYPE_KATANA:
-        case WEAPONTYPE_CHAINSAW:
-        case WEAPONTYPE_DILDO1:
-        case WEAPONTYPE_DILDO2:
-        case WEAPONTYPE_VIBE1:
-        case WEAPONTYPE_VIBE2:
-        case WEAPONTYPE_FLOWERS:
-        case WEAPONTYPE_CANE:
-        case WEAPONTYPE_GRENADE:
-        case WEAPONTYPE_TEARGAS:
-        case WEAPONTYPE_MOLOTOV:
-        case WEAPONTYPE_ROCKET:
-        case WEAPONTYPE_ROCKET_HS:
-        case WEAPONTYPE_FREEFALL_BOMB:
-        case WEAPONTYPE_PISTOL:
-        case WEAPONTYPE_PISTOL_SILENCED:
-        case WEAPONTYPE_DESERT_EAGLE:
-        case WEAPONTYPE_SHOTGUN:
-        case WEAPONTYPE_SAWNOFF_SHOTGUN:
-        case WEAPONTYPE_SPAS12_SHOTGUN:
-        case WEAPONTYPE_MICRO_UZI:
-        case WEAPONTYPE_MP5:
-        case WEAPONTYPE_AK47:
-        case WEAPONTYPE_M4:
-        case WEAPONTYPE_TEC9:
-        case WEAPONTYPE_COUNTRYRIFLE:
-        case WEAPONTYPE_SNIPERRIFLE:
-        case WEAPONTYPE_ROCKETLAUNCHER:
-        case WEAPONTYPE_ROCKETLAUNCHER_HS:
-        case WEAPONTYPE_FLAMETHROWER:
-        case WEAPONTYPE_MINIGUN:
-        case WEAPONTYPE_REMOTE_SATCHEL_CHARGE:
-        case WEAPONTYPE_DETONATOR:
-        case WEAPONTYPE_SPRAYCAN:
-        case WEAPONTYPE_EXTINGUISHER:
-        case WEAPONTYPE_CAMERA:
-        case WEAPONTYPE_NIGHTVISION:
-        case WEAPONTYPE_INFRARED:
-        case WEAPONTYPE_EXPLOSION:
-        case WEAPONTYPE_UZI_DRIVEBY:
-            return true;
-        case WEAPONTYPE_PARACHUTE:
-        case WEAPONTYPE_LAST_WEAPONTYPE:
-        case WEAPONTYPE_ARMOUR:
-        case WEAPONTYPE_RAMMEDBYCAR:
-        case WEAPONTYPE_RUNOVERBYCAR:
-        case WEAPONTYPE_DROWNING:
-        case WEAPONTYPE_FALL:
-        case WEAPONTYPE_UNIDENTIFIED:
-        case WEAPONTYPE_FLARE:
-            return false;
-        }
-    }
-
-    return false;
-}
-
-// Equivalent: The same but for one encoding: the original's cmp ax, 1 and cmp ax, 4 are 66 83 F8 imm8, and cl here gives 66 3D imm16, as it
-// does in ResetOnPlayerDeath, which matches. Tried a local copy, casts on either side, enums, char constants, an if, inline
-// functions, and a switch (that goes through movzx)
-bool CDarkel::ThisPedShouldBeKilledForFrenzy(const CPed *pPed)
-{
-    if (Status == DARKSTAT_FRENZYONGOING || Status == DARKSTAT_2PFRENZYONGOING)
-    {
-        if (ModelToKill == -1 || pPed->GetModelIndex() == ModelToKill || pPed->GetModelIndex() == ModelToKill2 ||
-            pPed->GetModelIndex() == ModelToKill3 || pPed->GetModelIndex() == ModelToKill4)
-        {
-            if (pPed->GetPedType() != PEDTYPE_PLAYER1 && pPed->GetPedType() != PEDTYPE_PLAYER2)
-                return true;
-        }
-    }
-    return false;
-}
-
 void CDarkel::RegisterKillNotByPlayer(const CPed *pKilledPed, eWeaponType WeaponUsed)
 {
     if (pKilledPed != FindPlayerPed() &&
@@ -512,47 +185,21 @@ void CDarkel::RegisterKillNotByPlayer(const CPed *pKilledPed, eWeaponType Weapon
     }
 }
 
-void CDarkel::RegisterCarBlownUpByPlayer(CVehicle *pDestroyedAuto, Int32 Player)
+// Equivalent: The same but for one encoding: the original's cmp ax, 1 and cmp ax, 4 are 66 83 F8 imm8, and cl here gives 66 3D imm16, as it
+// does in ResetOnPlayerDeath, which matches. Tried a local copy, casts on either side, enums, char constants, an if, inline
+// functions, and a switch (that goes through movzx)
+bool CDarkel::ThisPedShouldBeKilledForFrenzy(const CPed *pPed)
 {
-    if (ThisVehicleShouldBeKilledForFrenzy(pDestroyedAuto))
-    {
-        KillsNeeded--;
-
-        AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_PART_MISSION_COMPLETE, 0.0f, 1.0f);
-    }
-
-    RegisteredKills[pDestroyedAuto->GetModelIndex()][Player]++;
-
-    switch (pDestroyedAuto->GetVehicleAppearance())
-    {
-    case APR_BOAT:
-        CStats::IncrementStat(BOATS_DESTROYED, 1.0f);
-        break;
-    case APR_CAR:
-    case APR_BIKE:
-        CStats::IncrementStat(CARS_DESTROYED, 1.0f);
-        break;
-    case APR_HELI:
-    case APR_PLANE:
-        CStats::IncrementStat(HELICOPTORS_DESTROYED, 1.0f);
-        break;
-    }
-
     if (Status == DARKSTAT_FRENZYONGOING || Status == DARKSTAT_2PFRENZYONGOING)
     {
-        if (pDestroyedAuto->GetModelIndex() == MODEL_RHINO)
+        if (ModelToKill == -1 || pPed->GetModelIndex() == ModelToKill || pPed->GetModelIndex() == ModelToKill2 ||
+            pPed->GetModelIndex() == ModelToKill3 || pPed->GetModelIndex() == ModelToKill4)
         {
-            CStats::IncrementStat(HIGHEST_TANKS_DESTROYED_ON_SPREE, 1.0f);
-        }
-        else if (pDestroyedAuto->IsLawEnforcementVehicle())
-        {
-            CStats::IncrementStat(HIGHEST_COP_VEHICLES_DESTROYED_ON_SPREE, 1.0f);
-        }
-        else
-        {
-            CStats::IncrementStat(HIGHEST_CIV_VEHICLES_DESTROYED_ON_SPREE, 1.0f);
+            if (pPed->GetPedType() != PEDTYPE_PLAYER1 && pPed->GetPedType() != PEDTYPE_PLAYER2)
+                return true;
         }
     }
+    return false;
 }
 
 // Equivalent: The same but for one encoding: the original's cmp ax, 1 and cmp ax, 4 are 66 83 F8 imm8, and cl here gives 66 3D imm16, as it
@@ -736,5 +383,358 @@ void CDarkel::DealWithWeaponChangeAtEndOfFrenzy()
             FindPlayerPed()->SetCurrentWeapon(FindPlayerPed()->GetPlayerData()->m_nChosenWeapon);
         }
         FindPlayerPed()->MakeChangesForNewWeapon(FindPlayerPed()->GetWeapon()->GetWeaponType());
+    }
+}
+
+bool CDarkel::CheckDamagedWeaponType(Int32 DamagedBy, Int32 GeneralWeaponType)
+{
+    if (DamagedBy == -1)
+        return false;
+
+    if (GeneralWeaponType == WEAPONTYPE_ANYMELEE)
+    {
+        switch (DamagedBy)
+        {
+        case WEAPONTYPE_UNARMED:
+        case WEAPONTYPE_BRASSKNUCKLE:
+        case WEAPONTYPE_GOLFCLUB:
+        case WEAPONTYPE_NIGHTSTICK:
+        case WEAPONTYPE_KNIFE:
+        case WEAPONTYPE_BASEBALLBAT:
+        case WEAPONTYPE_SHOVEL:
+        case WEAPONTYPE_POOL_CUE:
+        case WEAPONTYPE_KATANA:
+        case WEAPONTYPE_CHAINSAW:
+        case WEAPONTYPE_DILDO1:
+        case WEAPONTYPE_DILDO2:
+        case WEAPONTYPE_VIBE1:
+        case WEAPONTYPE_VIBE2:
+        case WEAPONTYPE_FLOWERS:
+        case WEAPONTYPE_CANE:
+            return true;
+        case WEAPONTYPE_GRENADE:
+        case WEAPONTYPE_TEARGAS:
+        case WEAPONTYPE_MOLOTOV:
+        case WEAPONTYPE_ROCKET:
+        case WEAPONTYPE_ROCKET_HS:
+        case WEAPONTYPE_FREEFALL_BOMB:
+        case WEAPONTYPE_PISTOL:
+        case WEAPONTYPE_PISTOL_SILENCED:
+        case WEAPONTYPE_DESERT_EAGLE:
+        case WEAPONTYPE_SHOTGUN:
+        case WEAPONTYPE_SAWNOFF_SHOTGUN:
+        case WEAPONTYPE_SPAS12_SHOTGUN:
+        case WEAPONTYPE_MICRO_UZI:
+        case WEAPONTYPE_MP5:
+        case WEAPONTYPE_AK47:
+        case WEAPONTYPE_M4:
+        case WEAPONTYPE_TEC9:
+        case WEAPONTYPE_COUNTRYRIFLE:
+        case WEAPONTYPE_SNIPERRIFLE:
+        case WEAPONTYPE_ROCKETLAUNCHER:
+        case WEAPONTYPE_ROCKETLAUNCHER_HS:
+        case WEAPONTYPE_FLAMETHROWER:
+        case WEAPONTYPE_MINIGUN:
+        case WEAPONTYPE_REMOTE_SATCHEL_CHARGE:
+        case WEAPONTYPE_DETONATOR:
+        case WEAPONTYPE_SPRAYCAN:
+        case WEAPONTYPE_EXTINGUISHER:
+        case WEAPONTYPE_CAMERA:
+        case WEAPONTYPE_NIGHTVISION:
+        case WEAPONTYPE_INFRARED:
+        case WEAPONTYPE_PARACHUTE:
+        case WEAPONTYPE_LAST_WEAPONTYPE:
+        case WEAPONTYPE_ARMOUR:
+        case WEAPONTYPE_RAMMEDBYCAR:
+        case WEAPONTYPE_RUNOVERBYCAR:
+        case WEAPONTYPE_EXPLOSION:
+        case WEAPONTYPE_UZI_DRIVEBY:
+        case WEAPONTYPE_DROWNING:
+        case WEAPONTYPE_FALL:
+        case WEAPONTYPE_UNIDENTIFIED:
+        case WEAPONTYPE_FLARE:
+            return false;
+        }
+    }
+    else if (GeneralWeaponType == WEAPONTYPE_ANYWEAPON)
+    {
+        switch (DamagedBy)
+        {
+        case WEAPONTYPE_UNARMED:
+        case WEAPONTYPE_BRASSKNUCKLE:
+        case WEAPONTYPE_GOLFCLUB:
+        case WEAPONTYPE_NIGHTSTICK:
+        case WEAPONTYPE_KNIFE:
+        case WEAPONTYPE_BASEBALLBAT:
+        case WEAPONTYPE_SHOVEL:
+        case WEAPONTYPE_POOL_CUE:
+        case WEAPONTYPE_KATANA:
+        case WEAPONTYPE_CHAINSAW:
+        case WEAPONTYPE_DILDO1:
+        case WEAPONTYPE_DILDO2:
+        case WEAPONTYPE_VIBE1:
+        case WEAPONTYPE_VIBE2:
+        case WEAPONTYPE_FLOWERS:
+        case WEAPONTYPE_CANE:
+        case WEAPONTYPE_GRENADE:
+        case WEAPONTYPE_TEARGAS:
+        case WEAPONTYPE_MOLOTOV:
+        case WEAPONTYPE_ROCKET:
+        case WEAPONTYPE_ROCKET_HS:
+        case WEAPONTYPE_FREEFALL_BOMB:
+        case WEAPONTYPE_PISTOL:
+        case WEAPONTYPE_PISTOL_SILENCED:
+        case WEAPONTYPE_DESERT_EAGLE:
+        case WEAPONTYPE_SHOTGUN:
+        case WEAPONTYPE_SAWNOFF_SHOTGUN:
+        case WEAPONTYPE_SPAS12_SHOTGUN:
+        case WEAPONTYPE_MICRO_UZI:
+        case WEAPONTYPE_MP5:
+        case WEAPONTYPE_AK47:
+        case WEAPONTYPE_M4:
+        case WEAPONTYPE_TEC9:
+        case WEAPONTYPE_COUNTRYRIFLE:
+        case WEAPONTYPE_SNIPERRIFLE:
+        case WEAPONTYPE_ROCKETLAUNCHER:
+        case WEAPONTYPE_ROCKETLAUNCHER_HS:
+        case WEAPONTYPE_FLAMETHROWER:
+        case WEAPONTYPE_MINIGUN:
+        case WEAPONTYPE_REMOTE_SATCHEL_CHARGE:
+        case WEAPONTYPE_DETONATOR:
+        case WEAPONTYPE_SPRAYCAN:
+        case WEAPONTYPE_EXTINGUISHER:
+        case WEAPONTYPE_CAMERA:
+        case WEAPONTYPE_NIGHTVISION:
+        case WEAPONTYPE_INFRARED:
+        case WEAPONTYPE_EXPLOSION:
+        case WEAPONTYPE_UZI_DRIVEBY:
+            return true;
+        case WEAPONTYPE_PARACHUTE:
+        case WEAPONTYPE_LAST_WEAPONTYPE:
+        case WEAPONTYPE_ARMOUR:
+        case WEAPONTYPE_RAMMEDBYCAR:
+        case WEAPONTYPE_RUNOVERBYCAR:
+        case WEAPONTYPE_DROWNING:
+        case WEAPONTYPE_FALL:
+        case WEAPONTYPE_UNIDENTIFIED:
+        case WEAPONTYPE_FLARE:
+            return false;
+        }
+    }
+
+    return false;
+}
+
+void CDarkel::Update()
+{
+    Int32 TimeLeft;
+    Int32 NewTimeInSeconds;
+
+    switch (Status)
+    {
+    case DARKSTAT_FRENZYONGOING:
+    case DARKSTAT_2PFRENZYONGOING:
+        TimeLeft = TimeLimit - (CTimer::GetTimeInMilliseconds() - TimeOfFrenzyStart);
+
+        if ((TimeLeft <= 0 && TimeLimit >= 0) || (Status == DARKSTAT_2PFRENZYONGOING && !CWorld::Players[1].pPed))
+        {
+            if (Status == DARKSTAT_2PFRENZYONGOING)
+            {
+                CGameLogic::GameState = CGameLogic::GAMESTATE_FAILEDMISSION;
+                CGameLogic::TimeOfLastEvent = CTimer::GetTimeInMilliseconds();
+            }
+
+            Status = DARKSTAT_FRENZYFAILED;
+            CPopulation::m_AllRandomPedsThisType = -1;
+            TimeOfFrenzyStart = CTimer::GetTimeInMilliseconds();
+
+            DealWithWeaponChangeAtEndOfFrenzy();
+        }
+        else
+        {
+            NewTimeInSeconds = TimeLeft / 1000;
+
+            if (NewTimeInSeconds != PreviousTime)
+            {
+                if (PreviousTime < 12)
+                {
+                    AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_TIMER_COUNT, 0.0f, 1.0f);
+                }
+                PreviousTime = NewTimeInSeconds;
+            }
+        }
+
+        if (KillsNeeded <= 0)
+        {
+            if (Status == DARKSTAT_2PFRENZYONGOING)
+            {
+                CGameLogic::GameState = CGameLogic::GAMESTATE_PASSEDMISSION;
+                CGameLogic::TimeOfLastEvent = CTimer::GetTimeInMilliseconds();
+            }
+
+            Status = DARKSTAT_FRENZYPASSED;
+            CPopulation::m_AllRandomPedsThisType = -1;
+
+            if (bProperKillFrenzy)
+                CStats::IncrementStat(KILL_FRENZIES_PASSED, 1.0f);
+            TimeOfFrenzyStart = CTimer::GetTimeInMilliseconds();
+            FindPlayerPed()->SetWantedLevel(0);
+
+            DealWithWeaponChangeAtEndOfFrenzy();
+        }
+    }
+}
+
+void CDarkel::ResetOnPlayerDeath()
+{
+    CHud::SetHelpMessage(NULL, true, false, false);
+
+    if (Status == DARKSTAT_FRENZYONGOING || Status == DARKSTAT_2PFRENZYONGOING)
+    {
+        Status = DARKSTAT_FRENZYFAILED;
+        CPopulation::m_AllRandomPedsThisType = -1;
+        TimeOfFrenzyStart = CTimer::GetTimeInMilliseconds();
+
+        DealWithWeaponChangeAtEndOfFrenzy();
+    }
+}
+
+void CDarkel::FailKillFrenzy()
+{
+    if (Status == DARKSTAT_2PFRENZYONGOING)
+    {
+        CGameLogic::GameState = CGameLogic::GAMESTATE_FAILEDMISSION;
+        CGameLogic::TimeOfLastEvent = CTimer::GetTimeInMilliseconds();
+    }
+
+    ResetOnPlayerDeath();
+}
+
+void CDarkel::RegisterKillByPlayer(const CPed *pKilledPed, eWeaponType WeaponUsed, bool bHeadShot, Int32 PlayerNo)
+{
+    Bool8 bMatchFound = false;
+
+    switch (pKilledPed->GetPedType())
+    {
+    case PEDTYPE_COP:
+    case PEDTYPE_DEALER:
+        CStats::IncrementStat(RESPECT, 1.5f);
+        break;
+    case PEDTYPE_GANG1:
+    case PEDTYPE_GANG3:
+    case PEDTYPE_GANG4:
+    case PEDTYPE_GANG5:
+    case PEDTYPE_GANG6:
+    case PEDTYPE_GANG7:
+    case PEDTYPE_GANG8:
+    case PEDTYPE_GANG9:
+    case PEDTYPE_GANG10:
+        CStats::IncrementStat(RESPECT, 0.75f);
+        CStats::IncrementStat(NUMBER_ENEMY_GANG_MEMBERS_KILLED, 1.0f);
+        break;
+    case PEDTYPE_GANG2:
+        CStats::DecrementStat(RESPECT, 5.0f);
+        CStats::IncrementStat(NUMBER_FRIENDLY_GANG_MEMBERS_KILLED, 1.0f);
+
+        if (CPedGroups::ms_groups[FindPlayerPed()->GetPlayerData()->m_PlayerGroup].GetGroupMembership()->IsMember(
+                pKilledPed))
+        {
+            CStats::IncrementStat(RECRUITED_GANG_MEMBERS_KILLED, 1.0f);
+            CStats::DisplayScriptStatUpdateMessage(0, GANG_MEMBER_COUNT, 1.0f);
+        }
+        break;
+    }
+
+    if (Status == DARKSTAT_FRENZYONGOING || Status == DARKSTAT_2PFRENZYONGOING)
+    {
+        if (((WeaponType == WEAPONTYPE_ANYMELEE || WeaponType == WEAPONTYPE_ANYWEAPON) &&
+             CheckDamagedWeaponType(WeaponUsed, WeaponType)) ||
+            WeaponUsed == WeaponType || WeaponUsed == WEAPONTYPE_EXPLOSION ||
+            (WeaponUsed == WEAPONTYPE_UZI_DRIVEBY && WeaponType == WEAPONTYPE_MICRO_UZI) ||
+            (WeaponUsed == WEAPONTYPE_RAMMEDBYCAR && WeaponType == WEAPONTYPE_RUNOVERBYCAR) ||
+            (WeaponUsed == WEAPONTYPE_RUNOVERBYCAR && WeaponType == WEAPONTYPE_RAMMEDBYCAR) ||
+            (WeaponUsed == WEAPONTYPE_FLAMETHROWER && WeaponType == WEAPONTYPE_MOLOTOV))
+        {
+            if (ThisPedShouldBeKilledForFrenzy(pKilledPed))
+            {
+                if (!bNeedHeadShot || bHeadShot)
+                {
+                    KillsNeeded--;
+
+                    AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_PART_MISSION_COMPLETE, 0.0f, 1.0f);
+                }
+            }
+
+            if (pKilledPed->GetPedType() == PEDTYPE_COP)
+            {
+                CStats::IncrementStat(HIGHEST_POLICE_KILLS_ON_SPREE, 1.0f);
+            }
+            else
+            {
+                CStats::IncrementStat(HIGHEST_PED_KILLS_ON_SPREE, 1.0f);
+            }
+        }
+    }
+
+    RegisteredKills[pKilledPed->GetModelIndex()][PlayerNo]++;
+
+    CStats::IncrementStat(PEOPLE_KILLED_BY_PLAYER, 1.0f);
+
+    if (pKilledPed->m_nPedFlags.bChrisCriminal)
+        CStats::PedsKilledOfThisType[PEDTYPE_CRIMINAL]++;
+    else
+        CStats::PedsKilledOfThisType[pKilledPed->GetPedType()]++;
+
+    if (bHeadShot)
+        CStats::IncrementStat(HEADS_POPPED, 1.0f);
+    CStats::IncrementStat(KILLS_SINCE_LAST_CHECKPOINT, 1.0f);
+
+    if (PlayerNo == 0 && !CWorld::Players[PlayerNo].pPed->m_nPedFlags.bInVehicle)
+        CGangWars::AddKillToProvocation(pKilledPed->GetPedType());
+
+    if (pKilledPed->m_nPedType >= PEDTYPE_DEALER)
+        CPopCycle::PlayerKilledADealer();
+}
+
+void CDarkel::RegisterCarBlownUpByPlayer(CVehicle *pDestroyedAuto, Int32 Player)
+{
+    if (ThisVehicleShouldBeKilledForFrenzy(pDestroyedAuto))
+    {
+        KillsNeeded--;
+
+        AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_PART_MISSION_COMPLETE, 0.0f, 1.0f);
+    }
+
+    RegisteredKills[pDestroyedAuto->GetModelIndex()][Player]++;
+
+    switch (pDestroyedAuto->GetVehicleAppearance())
+    {
+    case APR_BOAT:
+        CStats::IncrementStat(BOATS_DESTROYED, 1.0f);
+        break;
+    case APR_CAR:
+    case APR_BIKE:
+        CStats::IncrementStat(CARS_DESTROYED, 1.0f);
+        break;
+    case APR_HELI:
+    case APR_PLANE:
+        CStats::IncrementStat(HELICOPTORS_DESTROYED, 1.0f);
+        break;
+    }
+
+    if (Status == DARKSTAT_FRENZYONGOING || Status == DARKSTAT_2PFRENZYONGOING)
+    {
+        if (pDestroyedAuto->GetModelIndex() == MODEL_RHINO)
+        {
+            CStats::IncrementStat(HIGHEST_TANKS_DESTROYED_ON_SPREE, 1.0f);
+        }
+        else if (pDestroyedAuto->IsLawEnforcementVehicle())
+        {
+            CStats::IncrementStat(HIGHEST_COP_VEHICLES_DESTROYED_ON_SPREE, 1.0f);
+        }
+        else
+        {
+            CStats::IncrementStat(HIGHEST_CIV_VEHICLES_DESTROYED_ON_SPREE, 1.0f);
+        }
     }
 }
