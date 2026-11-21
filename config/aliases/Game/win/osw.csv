@@ -114,7 +114,6 @@ __local_src_Game_win_osw_?bWindowResized@?1??MainWndProc@@YGJPAUHWND__@@IIJ@Z@4H
 ?windowsVersion@@3HA,_windowsVersion
 _AppClassName,AppClassName
 _AudioEngine,AudioEngine
-_CLSID_FilgraphManager,CLSID_FilgraphManager
 _Direct3DCreate9@4,Direct3DCreate9
 _DirectDrawCreateEx@16,DirectDrawCreateEx
 _DirectInput8Create@20,DirectInput8Create
