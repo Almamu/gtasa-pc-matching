@@ -401,44 +401,60 @@ CTask *CTaskComplexArrestPed::CreateFirstSubTask(CPed *pPed)
 
 CTask *CTaskComplexArrestPed::CreateSubTask(const int iSubTaskType, CPed *pPed)
 {
+    // libGTASA has one return (its epilogue on 629's return row) and pSubTask (573), NULL from the switch's line.
+    // The FINISHED and default arms are #3418's form (class U): an r15c splice of Android's text with them gives
+    // libGTASA's code, location lists and scopes, and their stores have no row; cl needs both
+    CTask *pSubTask = NULL;
     switch (iSubTaskType)
     {
     case CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT:
-        return new CTaskComplexKillPedOnFoot(m_pTargetPed, -1, 0, 0, 0, 1);
+        pSubTask = new CTaskComplexKillPedOnFoot(m_pTargetPed, -1, 0, 0, 0, 1);
+        break;
     case CTaskTypes::TASK_COMPLEX_CAR_OPEN_DRIVER_DOOR:
-        return new CTaskComplexOpenDriverDoor(m_pTargetPed->m_pMyVehicle);
+        pSubTask = new CTaskComplexOpenDriverDoor(m_pTargetPed->m_pMyVehicle);
+        break;
     case CTaskTypes::TASK_COMPLEX_CAR_OPEN_PASSENGER_DOOR:
-        return new CTaskComplexOpenPassengerDoor(m_pTargetPed->m_pMyVehicle, 8);
+        pSubTask = new CTaskComplexOpenPassengerDoor(m_pTargetPed->m_pMyVehicle, 8);
+        break;
     case CTaskTypes::TASK_COMPLEX_DRAG_PED_FROM_CAR:
-        return new CTaskComplexDragPedFromCar(m_pTargetPed, 100000);
+        pSubTask = new CTaskComplexDragPedFromCar(m_pTargetPed, 100000);
+        break;
     case CTaskTypes::TASK_SIMPLE_ARREST_PED:
         if (m_pTargetPed->m_pMyVehicle && m_pTargetPed->m_pMyVehicle->IsDriver(m_pTargetPed))
         {
             m_pTargetPed->m_pMyVehicle->SetIsHandbrakeOn(true);
             m_pTargetPed->m_pMyVehicle->SetStatus(9);
         }
-        return new CTaskSimpleArrestPed(m_pTargetPed);
+        pSubTask = new CTaskSimpleArrestPed(m_pTargetPed);
+        break;
     case CTaskTypes::TASK_COMPLEX_SEEK_ENTITY:
     {
         float fTargetRadius = ms_fArrestRange;
         if (m_pTargetPed->m_nPedFlags.bIsBeingArrested)
             fTargetRadius = ms_fArrestAssistRange;
-        return new TTaskComplexSeekEntityStandard(m_pTargetPed, 50000, 1000, fTargetRadius,
-                                                  TTaskComplexSeekEntityStandard::ms_fSlowDownDistance,
-                                                  TTaskComplexSeekEntityStandard::ms_fFollowNodeThresholdHeightChange,
-                                                  true, true);
+        pSubTask = new TTaskComplexSeekEntityStandard(m_pTargetPed, 50000, 1000, fTargetRadius,
+                                                      TTaskComplexSeekEntityStandard::ms_fSlowDownDistance,
+                                                      TTaskComplexSeekEntityStandard::ms_fFollowNodeThresholdHeightChange,
+                                                      true, true);
+        break;
     }
     case CTaskTypes::TASK_COMPLEX_DESTROY_CAR:
-        return new CTaskComplexDestroyCar(m_pTargetPed->m_pMyVehicle, 0, 0, 0);
+        pSubTask = new CTaskComplexDestroyCar(m_pTargetPed->m_pMyVehicle, 0, 0, 0);
+        break;
     case CTaskTypes::TASK_SIMPLE_WAIT_UNTIL_PED_OUT_CAR:
     {
         CVector vDir = m_pTargetPed->GetPosition() - pPed->GetPosition();
-        return new CTaskSimpleWaitUntilPedIsOutCar(m_pTargetPed, vDir);
+        pSubTask = new CTaskSimpleWaitUntilPedIsOutCar(m_pTargetPed, vDir);
+        break;
     }
     case CTaskTypes::TASK_FINISHED:
-        return NULL;
+        pSubTask = NULL;
+        break;
+    default:
+        pSubTask = NULL;
+        break;
     }
-    return NULL;
+    return pSubTask;
 }
 
 CTask *CTaskComplexArrestPed::ControlSubTask(CPed *pPed)

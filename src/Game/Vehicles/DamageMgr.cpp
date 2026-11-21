@@ -145,18 +145,30 @@ uint32 CDamageManager::GetDoorStatus(eDoors DoorID) const
 
 uint32 CDamageManager::GetDoorStatus(int32 iDoorIndex) const
 {
+    // libGTASA's DWARF: `uint32 r` (234), =4 from the entry, and one inlined GetDoorStatus record (247), i.e. one
+    // return. The default's store is #3418's form (class U): an r15c splice gives libGTASA's code, r's location list
+    // and the single record with it and without it, and it has no row; cl needs it (without it, the initialiser's
+    // `mov eax, 4` goes ahead of the `ja`)
+    uint32 r = DT_DOOR_MISSING;
     switch (iDoorIndex)
     {
     case CAR_DOOR_LF:
-        return GetDoorStatus(FRONT_LEFT_DOOR);
+        r = GetDoorStatus(FRONT_LEFT_DOOR);
+        break;
     case CAR_DOOR_RF:
-        return GetDoorStatus(FRONT_RIGHT_DOOR);
+        r = GetDoorStatus(FRONT_RIGHT_DOOR);
+        break;
     case CAR_DOOR_LR:
-        return GetDoorStatus(REAR_LEFT_DOOR);
+        r = GetDoorStatus(REAR_LEFT_DOOR);
+        break;
     case CAR_DOOR_RR:
-        return GetDoorStatus(REAR_RIGHT_DOOR);
+        r = GetDoorStatus(REAR_RIGHT_DOOR);
+        break;
+    default:
+        r = DT_DOOR_MISSING;
+        break;
     }
-    return DT_DOOR_MISSING;
+    return r;
 }
 
 void CDamageManager::SetEngineStatus(uint32 Status)
