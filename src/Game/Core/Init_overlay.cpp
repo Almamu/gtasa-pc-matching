@@ -130,17 +130,15 @@
 // the first (1.85f, m_fMinRealGroundDist) and works m_fTargetCloseInDist out from it. Two more distances measured from it
 // are worked out at startup (850440, 850460) and never read. The first two names are libGTASA's DWARF names (two
 // constants of Init_overlay.cpp with the same values); the other names are unknown, so they're named from their use.
+// Their 3.35f and 5.85f are literals: the original has them after the file's last string with its other literal
+// constants (86ab80, 86ab84), not among its named constants (86a45c-86a470), and libGTASA names no other constant
 static const float MIN_REAL_GROUND_DIST = 1.85f;  // was CAM_MIN_REAL_GROUND_DIST (unk_86a468)
 // CCamera::Init's m_fTargetCloseInDist is this less MIN_REAL_GROUND_DIST (0.23378f, Android's literal)
 static const float INIT_TARGET_ZM_CLOSE_IN = 2.08378f;  // was CAM_TARGET_CLOSE_IN_DIST (unk_86a46c)
-// real name unknown: only worked out from at startup, never read (was unk_86ab80)
-static const float CAM_UNUSED_DIST_1 = 3.35f;
-// real name unknown: only worked out from at startup, never read (was unk_86ab84)
-static const float CAM_UNUSED_DIST_2 = 5.85f;
 // real name unknown: worked out at startup, never read (was unk_bd0130)
-static const float CAM_UNUSED_DIST_1_FROM_GROUND = CAM_UNUSED_DIST_1 - MIN_REAL_GROUND_DIST;
+static const float CAM_UNUSED_DIST_1_FROM_GROUND = 3.35f - MIN_REAL_GROUND_DIST;
 // real name unknown: worked out at startup, never read (was unk_bd0134)
-static const float CAM_UNUSED_DIST_2_FROM_GROUND = CAM_UNUSED_DIST_2 - MIN_REAL_GROUND_DIST;
+static const float CAM_UNUSED_DIST_2_FROM_GROUND = 5.85f - MIN_REAL_GROUND_DIST;
 
 // defined in Main.cpp
 extern char version_name[64];
