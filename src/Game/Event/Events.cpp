@@ -275,7 +275,7 @@ bool CInformGroupEventQueue::Add(CPed *pPedWhoInformed, CPedGroup *pPedGroup, CE
     }
     if (iEmptySlot != -1)
     {
-        int timeToWait = 0;
+        int32 timeToWait = 0;
         if (pEvent->GetEventType() == CEventTypes::EVENT_ACQUAINTANCE_PED_HATE ||
             pEvent->GetEventType() == CEventTypes::EVENT_ACQUAINTANCE_PED_DISLIKE)
         {

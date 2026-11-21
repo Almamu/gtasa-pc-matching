@@ -335,7 +335,7 @@ int CdStreamOpen(const char *pFilename, bool bUseHardDrive)
 
 bool CdStreamClose(int32 image)
 {
-    int i = image >> CDSTREAM_IMAGE_SHIFT;
+    int32 i = image >> CDSTREAM_IMAGE_SHIFT;
 
     if (gImgHandleArray[i] == NULL)
         return false;

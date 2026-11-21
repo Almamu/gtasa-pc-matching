@@ -316,7 +316,7 @@ CTask *CTaskComplexFollowLeaderInFormation::CreateSubTask(const int iSubTaskType
         break;
     case CTaskTypes::TASK_SIMPLE_ACHIEVE_HEADING:
     {
-        int id = CGeneral::GetRandomNumberInRange(0, m_pPedGroup->GetGroupMembership()->CountMembers());
+        int32 id = CGeneral::GetRandomNumberInRange(0, m_pPedGroup->GetGroupMembership()->CountMembers());
         CPed *pMember = m_pPedGroup->GetGroupMembership()->GetMember(id);
         if (pMember == pPed)
             pMember = m_pPedGroup->GetGroupMembership()->GetLeader();

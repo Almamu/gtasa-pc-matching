@@ -960,7 +960,7 @@ void CPedGroupIntelligence::ReportAllBarScriptTasksFinished()
 
 void CPedGroupIntelligence::ReportAllTasksFinished(CPedTaskPair *pPedTaskPairs)
 {
-    for (int i = 0; i < CPedGroupMembership::MAX_NUM_MEMBERS; i++)
+    for (Int32 i = 0; i < CPedGroupMembership::MAX_NUM_MEMBERS; i++)
     {
         if (pPedTaskPairs[i].m_pTask)
         {
@@ -2891,8 +2891,8 @@ int CPedGroups::ms_iNoOfPlayerKills = 0;
 
 int32 CPedGroups::AddGroup()
 {
-    int iGroupID = -1;
-    int i;
+    int32 iGroupID = -1;
+    int32 i;
     for (i = 0; i < MAX_NUM_GROUPS; i++)
     {
         if (!ms_activeGroups[i])
@@ -3019,7 +3019,7 @@ bool CPedGroups::IsGroupLeader(CPed *pPed)
 
 CPedGroup *CPedGroups::GetPedsGroup(const CPed *pPed)
 {
-    for (int i = 0; i < MAX_NUM_GROUPS; i++)
+    for (int32 i = 0; i < MAX_NUM_GROUPS; i++)
     {
         if (ms_activeGroups[i])
         {
@@ -3035,7 +3035,7 @@ CPedGroup *CPedGroups::GetPedsGroup(const CPed *pPed)
 
 int32 CPedGroups::GetGroupId(CPedGroup *pPedGroup)
 {
-    for (int i = 0; i < MAX_NUM_GROUPS; i++)
+    for (int32 i = 0; i < MAX_NUM_GROUPS; i++)
     {
         if (&ms_groups[i] == pPedGroup)
         {

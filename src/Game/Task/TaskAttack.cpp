@@ -710,7 +710,7 @@ void CTaskSimpleFight::FightHitCar(CPed *pPed, CVehicle *pHitCar, CVector &vecHi
 }
 
 void CTaskSimpleFight::FightHitObj(CPed *pPed, CObject *pHitObj, CVector &vecHitPoint, CVector &vecDelta,
-                                   int16 nColPieceType, uint8 nColSurfaceType)
+                                   int16 nColPieceType, UInt8 nColSurfaceType)
 {
     CVector vecNormal = vecDelta;
     float fStrikeDamage = GetStrikeDamage(pPed);

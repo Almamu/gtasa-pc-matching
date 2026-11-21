@@ -649,7 +649,7 @@ uint8 CMenuManager::GetNumberOfMenuOptions()
 // The parentheses round SetScaleLang's first argument decide where cl puts its `add esp, 8` (after the load of
 // Rectangle.bottom without them)
 void CMenuManager::DrawWindow(const CRect &Rectangle, char *Header, uint8 FadedAmount, CRGBA colour, uint8 swirls,
-                              uint8 background)
+                              bool8 background)
 {
     float pos;
 

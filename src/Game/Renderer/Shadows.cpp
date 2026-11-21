@@ -80,21 +80,21 @@ void CShadows::Init()
     CTxdStore::PopCurrentTxd();
 
     RwImVertexIndex *pIndex = ShadowIndexList;
-    for (Int32 C = 0; C < 8; C++)
+    for (int32 C = 0; C < 8; C++)
     {
         *pIndex++ = 0;
         *pIndex++ = C + 2;
         *pIndex++ = C + 1;
     }
 
-    for (Int32 C = 0; C < 48; C++)
+    for (int32 C = 0; C < 48; C++)
     {
         aStaticShadows[C].ID = 0;
         aStaticShadows[C].pFirstBunch = NULL;
     }
 
     pEmptyBunchList = &aPolyBunches[0];
-    for (Int32 C = 0; C < 359; C++)
+    for (int32 C = 0; C < 359; C++)
         aPolyBunches[C].pNext = &aPolyBunches[C + 1];
     aPolyBunches[359].pNext = NULL;
 
@@ -122,7 +122,7 @@ void CShadows::AddPermanentShadow(UInt8 Type, RwTexture *pTexture, CVector *pCoo
                                   float SideX, float SideY, Int16 Brightness, UInt8 Red, UInt8 Green, UInt8 Blue,
                                   float ShadowDepth, UInt32 Duration, float TextureScale)
 {
-    Int32 C;
+    int32 C;
     for (C = 0; C < 48; C++)
     {
         if (aPermanentShadows[C].Type == SHAD_TYPE_NONE)
@@ -985,10 +985,10 @@ void CShadows::RenderStaticShadows(bool renderAdditive)
     RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void *)0);
     RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERLINEAR);
 
-    for (Int32 ShadowNum = 0; ShadowNum < 48; ShadowNum++)
+    for (int32 ShadowNum = 0; ShadowNum < 48; ShadowNum++)
         aStaticShadows[ShadowNum].bRendered = false;
 
-    for (Int32 ShadowNum = 0; ShadowNum < 48; ShadowNum++)
+    for (int32 ShadowNum = 0; ShadowNum < 48; ShadowNum++)
     {
         if (!aStaticShadows[ShadowNum].pFirstBunch || aStaticShadows[ShadowNum].bRendered)
             continue;
@@ -996,7 +996,7 @@ void CShadows::RenderStaticShadows(bool renderAdditive)
         SetRenderModeForShadowType(aStaticShadows[ShadowNum].Type);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(aStaticShadows[ShadowNum].pTex));
 
-        for (Int32 RenderShadowNum = ShadowNum; RenderShadowNum < 48; RenderShadowNum++)
+        for (int32 RenderShadowNum = ShadowNum; RenderShadowNum < 48; RenderShadowNum++)
         {
             if (!aStaticShadows[RenderShadowNum].pFirstBunch || aStaticShadows[ShadowNum].Type != aStaticShadows[RenderShadowNum].Type ||
                 aStaticShadows[ShadowNum].pTex != aStaticShadows[RenderShadowNum].pTex)
@@ -1970,7 +1970,7 @@ void CShadows::CastShadowEntityXYZ(CEntity *pEntity, CVector *pShadowPos, float 
 
 void CShadows::UpdateStaticShadows()
 {
-    for (Int32 C = 0; C < 48; C++)
+    for (int32 C = 0; C < 48; C++)
     {
         if (aStaticShadows[C].pFirstBunch && !aStaticShadows[C].UpdatedThisFrame &&
             (!aStaticShadows[C].bFromTree || CTimer::m_snTimeInMilliseconds > aStaticShadows[C].TimeAdded + 5000))
@@ -1984,11 +1984,11 @@ void CShadows::UpdateStaticShadows()
 // PC has no texture reloading for Android's shadow setting
 void CShadows::UpdatePermanentShadows()
 {
-    for (Int32 C = 0; C < 48; C++)
+    for (int32 C = 0; C < 48; C++)
     {
         if (aPermanentShadows[C].Type != SHAD_TYPE_NONE)
         {
-            UInt32 UnderWay = CTimer::GetTimeInMilliseconds() - aPermanentShadows[C].StartTime;
+            uint32 UnderWay = CTimer::GetTimeInMilliseconds() - aPermanentShadows[C].StartTime;
             if (UnderWay >= aPermanentShadows[C].Duration)
             {
                 aPermanentShadows[C].Type = SHAD_TYPE_NONE;
@@ -2026,7 +2026,7 @@ void CShadows::UpdatePermanentShadows()
 
     if ((CTimer::m_FrameCounter & 3) == 0)
     {
-        for (Int32 C = 0; C < 48; C++)
+        for (int32 C = 0; C < 48; C++)
         {
             if (aPermanentShadows[C].Type != SHAD_TYPE_OIL_BURNING)
                 continue;
@@ -2037,7 +2037,7 @@ void CShadows::UpdatePermanentShadows()
 
             float ClosestDist = 3.0f;
             Int32 ClosestFire = -1;
-            for (Int32 OtherFires = 0; OtherFires < 48; OtherFires++)
+            for (int32 OtherFires = 0; OtherFires < 48; OtherFires++)
             {
                 if (aPermanentShadows[OtherFires].Type == SHAD_TYPE_OIL || aPermanentShadows[OtherFires].Type == SHAD_TYPE_SCRIPT_OIL)
                 {
@@ -2084,7 +2084,7 @@ void CShadows::UpdatePermanentShadows()
             }
         }
 
-        for (Int32 C = 0; C < 48; C++)
+        for (int32 C = 0; C < 48; C++)
         {
             if (aPermanentShadows[C].Type == SHAD_TYPE_OIL_JUST_IGNITED)
                 aPermanentShadows[C].Type = SHAD_TYPE_OIL_BURNING;
@@ -2094,7 +2094,7 @@ void CShadows::UpdatePermanentShadows()
 
 void CShadows::RemoveOilInArea(float MinX, float MaxX, float MinY, float MaxY)
 {
-    for (Int32 C = 0; C < 48; C++)
+    for (int32 C = 0; C < 48; C++)
     {
         if ((aPermanentShadows[C].Type == SHAD_TYPE_SCRIPT_OIL || aPermanentShadows[C].Type == SHAD_TYPE_OIL) &&
             aPermanentShadows[C].Coors.x > MinX && aPermanentShadows[C].Coors.x < MaxX &&
@@ -2253,7 +2253,7 @@ void CShadows::RenderExtraPlayerShadows()
 
 void CShadows::TidyUpShadows()
 {
-    for (Int32 C = 0; C < 48; C++)
+    for (int32 C = 0; C < 48; C++)
         aPermanentShadows[C].Type = SHAD_TYPE_NONE;
 }
 
@@ -2264,7 +2264,7 @@ void RenderBuffer::ClearRenderBuffer()
     TempBufferVerticesStored = 0;
 }
 
-void RenderBuffer::StartStoring(Int32 IndicesWeNeed, Int32 VerticesWeNeed, RwImVertexIndex **ppIndex,
+void RenderBuffer::StartStoring(int32 IndicesWeNeed, int32 VerticesWeNeed, RwImVertexIndex **ppIndex,
                                 RwIm3DVertex **ppVertex)
 {
     if (TempBufferIndicesStored + IndicesWeNeed >= 4096)
@@ -2279,7 +2279,7 @@ void RenderBuffer::StartStoring(Int32 IndicesWeNeed, Int32 VerticesWeNeed, RwImV
 
 void RenderBuffer::StopStoring()
 {
-    for (Int32 C = TempBufferIndicesStored; C < TempBufferIndicesStored + IndicesToBeStored; C++)
+    for (int32 C = TempBufferIndicesStored; C < TempBufferIndicesStored + IndicesToBeStored; C++)
         TempBufferRenderIndexList[C] += TempBufferVerticesStored;
     TempBufferIndicesStored += IndicesToBeStored;
     TempBufferVerticesStored += VerticesToBeStored;
@@ -2311,8 +2311,8 @@ void CShadows::RenderIndicatorShadow(UInt32 ID, UInt8 Type, RwTexture *pTexture,
     C3dMarkers::PlaceMarkerSet(ID, MARKER3D_CYLINDER2, Pos, MAX(ForwardX, -SideY), 255, 0, 0, 255, 2048, 0.2f, 0);
 }
 
-void CShadows::AffectColourWithLighting(UInt8 shadowType, UInt8 lightingMult, UInt8 origR, UInt8 origG, UInt8 origB,
-                                        UInt8 *r, UInt8 *g, UInt8 *b)
+void CShadows::AffectColourWithLighting(uint8 shadowType, uint8 lightingMult, uint8 origR, uint8 origG, uint8 origB,
+                                        uint8 *r, uint8 *g, uint8 *b)
 {
     float colMult;
     if (shadowType == SHAD_TYPE_ADDITIVE)

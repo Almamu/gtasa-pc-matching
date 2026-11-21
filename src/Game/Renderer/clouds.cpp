@@ -201,7 +201,7 @@ void CClouds::Render()
         }
     }
 
-    Int32 StarsBrightNess, ThisStarsBrightNess;
+    int32 StarsBrightNess, ThisStarsBrightNess;
     if (CClock::ms_nGameClockHours >= 22 || CClock::ms_nGameClockHours <= 5)
     {
         if (CClock::ms_nGameClockHours > 22 || CClock::ms_nGameClockHours < 5)
@@ -219,7 +219,7 @@ void CClouds::Render()
                              RwTextureGetRaster(gpCoronaTexture[CCoronas::CORONATYPE_SHINYSTAR]));
 
             // eleven stars from nine positions: the last two mirror the first two to the other side
-            for (Int32 Stars = 0; Stars < 11; Stars++)
+            for (int32 Stars = 0; Stars < 11; Stars++)
             {
                 CVector Coors(100.0f, 0.0f, 10.0f);
                 if (Stars >= 9)
@@ -263,15 +263,15 @@ void CClouds::Render()
     }
 
     const float Cloudness = 1.0f - MAX(CWeather::ExtraSunnyness, MAX(CWeather::Foggyness, CWeather::CloudCoverage));
-    const UInt8 CloudRed = CTimeCycle::GetLowCloudsRed() * Cloudness;
-    const UInt8 CloudGreen = CTimeCycle::GetLowCloudsGreen() * Cloudness;
-    const UInt8 CloudBlue = CTimeCycle::GetLowCloudsBlue() * Cloudness;
+    const uint8 CloudRed = CTimeCycle::GetLowCloudsRed() * Cloudness;
+    const uint8 CloudGreen = CTimeCycle::GetLowCloudsGreen() * Cloudness;
+    const uint8 CloudBlue = CTimeCycle::GetLowCloudsBlue() * Cloudness;
 
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(gpCloudTex[0]));
 
     ms_cameraRoll = TheCamera.GetRoll();
 
-    for (Int32 C = 0; C < 12; C++)
+    for (int32 C = 0; C < 12; C++)
     {
         CVector Coors = TheCamera.GetPosition();
         Coors.x += LowCloudsX[C] * 800.0f;
@@ -293,7 +293,7 @@ void CClouds::Render()
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER,
                          RwTextureGetRaster(gpCoronaTexture[CCoronas::CORONATYPE_SHINYSTAR]));
 
-        for (Int32 Bit = 0; Bit < 6; Bit++)
+        for (int32 Bit = 0; Bit < 6; Bit++)
         {
             CVector Coors(Bit * 1.5f, 100.0f, 5.0f);
             Coors += TheCamera.GetPosition();
@@ -668,13 +668,13 @@ void CClouds::RenderBottomFromHeight()
 
 void CClouds::VolumetricCloudsInit()
 {
-    float sizeX = 1.0f;
-    float sizeY = 1.0f;
-    float sizeZ = 1.0f;
+    RwReal sizeX = 1.0f;
+    RwReal sizeY = 1.0f;
+    RwReal sizeZ = 1.0f;
 
-    float halfSizeX = sizeX * 0.5f;
-    float halfSizeY = sizeY * 0.5f;
-    float halfSizeZ = sizeZ * 0.5f;
+    RwReal halfSizeX = sizeX * 0.5f;
+    RwReal halfSizeY = sizeY * 0.5f;
+    RwReal halfSizeZ = sizeZ * 0.5f;
 
     Int32 n = 0;
 

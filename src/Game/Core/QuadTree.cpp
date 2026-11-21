@@ -42,7 +42,7 @@ void CQuadTreeNode::GetAll(CPtrListSingleLink &Matches)
     for (p_LinkNode = m_DataItems.GetHeadPtr(); p_LinkNode; p_LinkNode = p_LinkNode->GetNextPtr())
         Matches.Add(p_LinkNode->GetPtr());
 
-    for (int32 i = 0; i < NUM_CHILDREN; i++)
+    for (Int32 i = 0; i < NUM_CHILDREN; i++)
     {
         if (mp_Children[i])
             mp_Children[i]->GetAll(Matches);

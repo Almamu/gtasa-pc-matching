@@ -61,8 +61,8 @@ void CDarkel::Init()
 
 void CDarkel::Update()
 {
-    int32 TimeLeft;
-    int32 NewTimeInSeconds;
+    Int32 TimeLeft;
+    Int32 NewTimeInSeconds;
 
     switch (Status)
     {
@@ -124,7 +124,7 @@ void CDarkel::Update()
 // one instruction earlier, which put its `push ecx` ahead of the `faddp` (logging compiler, `sched region`).
 void CDarkel::DrawMessages()
 {
-    uint32 TimeExpired;
+    UInt32 TimeExpired;
 
     if (CReplay::Mode == REPLAY_MODE_PLAYBACK)
         return;
@@ -175,7 +175,7 @@ void CDarkel::DrawMessages()
 
         if (TimeLimit >= 0)
         {
-            uint32 TimeLeft = TimeLimit - (CTimer::GetTimeInMilliseconds() - TimeOfFrenzyStart);
+            UInt32 TimeLeft = TimeLimit - (CTimer::GetTimeInMilliseconds() - TimeOfFrenzyStart);
             sprintf(gString, "%d:%02d", TimeLeft / 60000, TimeLeft % 60000 / 1000);
             AsciiToGxtChar(gString, gGxtString);
             if (TimeLeft > 4000 || CTimer::m_FrameCounter & 1)
@@ -238,9 +238,9 @@ void CDarkel::FailKillFrenzy()
     ResetOnPlayerDeath();
 }
 
-void CDarkel::RegisterKillByPlayer(const CPed *pKilledPed, eWeaponType WeaponUsed, bool bHeadShot, int32 PlayerNo)
+void CDarkel::RegisterKillByPlayer(const CPed *pKilledPed, eWeaponType WeaponUsed, bool bHeadShot, Int32 PlayerNo)
 {
-    bool8 bMatchFound = false;
+    Bool8 bMatchFound = false;
 
     switch (pKilledPed->GetPedType())
     {
@@ -324,7 +324,7 @@ void CDarkel::RegisterKillByPlayer(const CPed *pKilledPed, eWeaponType WeaponUse
         CPopCycle::PlayerKilledADealer();
 }
 
-bool CDarkel::CheckDamagedWeaponType(int32 DamagedBy, int32 GeneralWeaponType)
+bool CDarkel::CheckDamagedWeaponType(Int32 DamagedBy, Int32 GeneralWeaponType)
 {
     if (DamagedBy == -1)
         return false;
@@ -512,7 +512,7 @@ void CDarkel::RegisterKillNotByPlayer(const CPed *pKilledPed, eWeaponType Weapon
     }
 }
 
-void CDarkel::RegisterCarBlownUpByPlayer(CVehicle *pDestroyedAuto, int32 Player)
+void CDarkel::RegisterCarBlownUpByPlayer(CVehicle *pDestroyedAuto, Int32 Player)
 {
     if (ThisVehicleShouldBeKilledForFrenzy(pDestroyedAuto))
     {
@@ -570,9 +570,9 @@ bool CDarkel::ThisVehicleShouldBeKilledForFrenzy(const CVehicle *pVeh)
     return false;
 }
 
-void CDarkel::StartFrenzy(eWeaponType ArgWeaponType, int32 ArgTimeLimit, uint16 NumKillsRequired, int32 ArgModelToKill,
-                          GxtChar *pArgStartMessage, int32 Arg2ndModelToKill, int32 Arg3rdModelToKill,
-                          int32 Arg4thModelToKill, bool ArgStandardSoundAndMessages, bool bArgNeedHeadShot)
+void CDarkel::StartFrenzy(eWeaponType ArgWeaponType, Int32 ArgTimeLimit, UInt16 NumKillsRequired, Int32 ArgModelToKill,
+                          GxtChar *pArgStartMessage, Int32 Arg2ndModelToKill, Int32 Arg3rdModelToKill,
+                          Int32 Arg4thModelToKill, bool ArgStandardSoundAndMessages, bool bArgNeedHeadShot)
 {
     int32 Player;
     eWeaponType RealWeaponType;
@@ -648,9 +648,9 @@ void CDarkel::StartFrenzy(eWeaponType ArgWeaponType, int32 ArgTimeLimit, uint16 
     }
 }
 
-void CDarkel::ResetModelsKilledByPlayer(int32 PlayerIndex)
+void CDarkel::ResetModelsKilledByPlayer(Int32 PlayerIndex)
 {
-    int16 MI;
+    Int16 MI;
 
     for (MI = 0; MI < 800; MI++)
     {
@@ -658,18 +658,18 @@ void CDarkel::ResetModelsKilledByPlayer(int32 PlayerIndex)
     }
 }
 
-int16 CDarkel::QueryModelsKilledByPlayer(int32 ModelIndex, int32 PlayerIndex)
+int16 CDarkel::QueryModelsKilledByPlayer(Int32 ModelIndex, Int32 PlayerIndex)
 {
     return RegisteredKills[ModelIndex][PlayerIndex];
 }
 
 // Equivalent: One byte: the unrolled loop's last lea is [esi + edi] in the original and [edi + esi] here. Tried Result = x + Result, and an
 // int16 MI, which doesn't unroll
-int32 CDarkel::FindTotalPedsKilledByPlayer(int32 PlayerIndex)
+int32 CDarkel::FindTotalPedsKilledByPlayer(Int32 PlayerIndex)
 {
-    int32 Result = 0;
+    Int32 Result = 0;
 
-    for (int32 MI = 0; MI < 400; MI++)
+    for (Int32 MI = 0; MI < 400; MI++)
     {
         Result += RegisteredKills[MI][PlayerIndex];
     }
@@ -677,7 +677,7 @@ int32 CDarkel::FindTotalPedsKilledByPlayer(int32 PlayerIndex)
     return Result;
 }
 
-uint8 CDarkel::CalcFade(uint32 Time, uint32 Start, uint32 End)
+uint8 CDarkel::CalcFade(UInt32 Time, UInt32 Start, UInt32 End)
 {
     if (Time >= Start && Time <= End)
     {
@@ -701,7 +701,7 @@ void CDarkel::DealWithWeaponChangeAtEndOfFrenzy()
 
     if (RealWeaponType < WEAPONTYPE_LAST_WEAPONTYPE)
     {
-        uint8 Slot = CWeaponInfo::GetWeaponInfo(RealWeaponType, WEAPONSKILL_STD)->m_nWeaponSlot;
+        UInt8 Slot = CWeaponInfo::GetWeaponInfo(RealWeaponType, WEAPONSKILL_STD)->m_nWeaponSlot;
         FindPlayerPed()->RemoveWeaponModel(
             CWeaponInfo::GetWeaponInfo(FindPlayerPed()->m_WeaponSlots[Slot].m_eWeaponType, WEAPONSKILL_STD)->GetModelId());
         FindPlayerPed()->m_WeaponSlots[Slot].m_eWeaponType = WEAPONTYPE_UNARMED;

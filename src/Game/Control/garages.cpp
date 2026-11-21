@@ -123,7 +123,7 @@ void CGarages::Shutdown()
 {
     NumGarages = 0;
 
-    for (Int32 i = 0; i < 50; i++)
+    for (int i = 0; i < 50; i++)
     {
         aGarages[i].m_DoorAudioEntity.Reset();
     }
@@ -715,7 +715,7 @@ bool CGarages::CameraShouldBeOutside()
 void CGarages::GivePlayerDetonator()
 {
     CPlayerPed *pPlayerPed = FindPlayerPed();
-    Int32 slot = CWeaponInfo::GetWeaponInfo(WEAPONTYPE_DETONATOR, WEAPONSKILL_STD)->m_nWeaponSlot;
+    int32 slot = CWeaponInfo::GetWeaponInfo(WEAPONTYPE_DETONATOR, WEAPONSKILL_STD)->m_nWeaponSlot;
 
     pPlayerPed->GiveWeapon(WEAPONTYPE_DETONATOR, 1, true);
     pPlayerPed->m_WeaponSlots[slot].m_eState = WEAPONSTATE_READY;
@@ -1800,7 +1800,7 @@ bool CGarage::RightModTypeForThisGarage(CVehicle *pVeh)
         return false;
 
     CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(pVeh->GetModelIndex());
-    Int32 nHandlingIndex = pModelInfo->GetHandlingId();
+    int32 nHandlingIndex = pModelInfo->GetHandlingId();
     tHandlingData *pHandling = mod_HandlingManager.GetPointer(nHandlingIndex);
 
     switch (Type)

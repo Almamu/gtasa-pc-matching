@@ -6372,7 +6372,7 @@ void CCamera::StartTransition(Int16 Mode)
     {
         static float fTestFixedSyphonPedMoving = 0.2f;
         static float fTestFixedSyphonPedCatchUp = 0.8f;
-        static UInt32 fTestFixedSyphonPedDuration = 1000;
+        static uint32 fTestFixedSyphonPedDuration = 1000;
 
         m_fFractionInterToStopMoving = fTestFixedSyphonPedMoving;
         m_fFractionInterToStopCatchUp = fTestFixedSyphonPedCatchUp;
@@ -6403,7 +6403,7 @@ void CCamera::StartTransition(Int16 Mode)
     {
         static float fTestSyphonPedMoving = 0.0f;
         static float fTestSyphonPedCatchUp = 1.0f;
-        static UInt32 fTestSyphonPedDuration = 400;
+        static uint32 fTestSyphonPedDuration = 400;
 
         m_fFractionInterToStopMoving = fTestSyphonPedMoving;
         m_fFractionInterToStopCatchUp = fTestSyphonPedCatchUp;

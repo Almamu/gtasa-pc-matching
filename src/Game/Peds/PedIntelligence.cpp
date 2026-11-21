@@ -3749,7 +3749,7 @@ int CDecisionMakerTypes::AddDecisionMaker(const CDecisionMaker &decisionMaker, c
     return iDecisionMakerID;
 }
 
-int CDecisionMakerTypes::CopyDecisionMaker(const int index, const int iType, const bool8 bDecisionMakerForMission)
+int CDecisionMakerTypes::CopyDecisionMaker(const int index, const int iType, const Bool8 bDecisionMakerForMission)
 {
     if (index == DEFAULT_DECISION_MAKER)
     {

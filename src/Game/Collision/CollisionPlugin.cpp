@@ -19,17 +19,17 @@ extern int32 PC_Scratch[16384];
 static CClumpModelInfo *gpCollisionModelInfo;
 static int32 gPluginOffset;
 
-void *ClumpCollisionConstructor(void *pClump, int32 offset, int32 size)
+void *ClumpCollisionConstructor(void *pClump, RwInt32 offset, RwInt32 size)
 {
     return pClump;
 }
 
-void *ClumpCollisionCopyConstructor(void *pDestClump, const void *pSrcClump, int32 offset, int32 size)
+void *ClumpCollisionCopyConstructor(void *pDestClump, const void *pSrcClump, RwInt32 offset, RwInt32 size)
 {
     return pDestClump;
 }
 
-void *ClumpCollisionDestructor(void *pClump, int32 offset, int32 size)
+void *ClumpCollisionDestructor(void *pClump, RwInt32 offset, RwInt32 size)
 {
     return pClump;
 }
@@ -112,13 +112,13 @@ static RwStream *ClumpCollisionStreamRead(RwStream *pStream, int32 len, void *pD
     return pStream;
 }
 
-static RwStream *ClumpCollisionStreamWrite(RwStream *pStream, int32 len, const void *pData,
-                                           int32 offset, int32 size)
+static RwStream *ClumpCollisionStreamWrite(RwStream *pStream, RwInt32 len, const void *pData,
+                                           RwInt32 offset, RwInt32 size)
 {
     return pStream;
 }
 
-static int32 ClumpCollisionStreamGetSize(const void *pData, int32 offset, int32 size)
+static int32 ClumpCollisionStreamGetSize(const void *pData, RwInt32 offset, RwInt32 size)
 {
     return -1;
 }

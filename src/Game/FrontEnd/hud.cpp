@@ -871,7 +871,7 @@ void CHud::DrawMissionTitle()
 // The HUD items that fade (the wanted level, health lost, the money, the weapon), each with its own state and timers
 // (ZONE_* states): a change fades the item in over a second, it stays ten seconds, then fades out. ZONE_FORCE_ON keeps
 // the item on, untimed.
-float CHud::DrawFadeState(DRAW_FADE_STATE flag, int32 change)
+float CHud::DrawFadeState(DRAW_FADE_STATE flag, RwBool change)
 {
     int32 state;
     int32 timer, fadeTimer;

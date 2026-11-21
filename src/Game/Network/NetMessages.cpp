@@ -88,9 +88,9 @@ CAnimBlendAssocationCallback FindCBFunction(UInt8 ID)
 // status that differs and let the car show it; the rear panels have no SetPanelDamage. Comparing the masked words, as
 // Android's source has it, gives and/and/cmp for every panel, where this asm tests (m_Panels ^ PanelDamage) for all but
 // the first: comparing the panels' shifted-down statuses gives that.
-void ApplyPanelDamageToCar(uint32 PanelDamage, CAutomobile *pVeh, bool bDontSpawnStuff)
+void ApplyPanelDamageToCar(UInt32 PanelDamage, CAutomobile *pVeh, bool bDontSpawnStuff)
 {
-    uint32 Mask;
+    UInt32 Mask;
 
     Mask = 0xf << 0;
     if (((pVeh->Damage.m_Panels >> 0) & 0xf) != ((PanelDamage >> 0) & 0xf))

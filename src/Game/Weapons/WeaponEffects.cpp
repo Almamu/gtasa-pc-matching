@@ -20,7 +20,7 @@ CWeaponEffects::~CWeaponEffects()
 
 void CWeaponEffects::Init()
 {
-    for (int32 C = 0; C < 2; C++)
+    for (Int32 C = 0; C < 2; C++)
     {
         gCrossHair[C].m_bRender = false;
         gCrossHair[C].m_vecTargetPos = CVector(0.0f, 0.0f, 0.0f);
@@ -52,12 +52,12 @@ void CWeaponEffects::Shutdown()
     gpCrossHairTex = NULL;
 }
 
-bool8 CWeaponEffects::IsLockedOn(int32 Index)
+bool8 CWeaponEffects::IsLockedOn(Int32 Index)
 {
     return gCrossHair[Index].m_bLockedOn;
 }
 
-void CWeaponEffects::MarkTarget(int32 Index, CVector vecTargetPos, uint8 red, uint8 green, uint8 blue, uint8 alpha,
+void CWeaponEffects::MarkTarget(Int32 Index, CVector vecTargetPos, uint8 red, uint8 green, uint8 blue, uint8 alpha,
                                 float fScale, uint8 type)
 {
     gCrossHair[Index].m_bRender = true;
@@ -71,18 +71,18 @@ void CWeaponEffects::MarkTarget(int32 Index, CVector vecTargetPos, uint8 red, ui
     gCrossHair[Index].m_type = type;
 }
 
-void CWeaponEffects::ClearCrossHair(int32 Index)
+void CWeaponEffects::ClearCrossHair(Int32 Index)
 {
     gCrossHair[Index].clearTargetTimer = CTimer::GetTimeInMilliseconds() + 400;
 }
 
 void CWeaponEffects::ClearCrossHairs()
 {
-    for (int32 C = 0; C < 2; C++)
+    for (Int32 C = 0; C < 2; C++)
         gCrossHair[C].m_bRender = false;
 }
 
-void CWeaponEffects::ClearCrossHairImmediately(int32 Index)
+void CWeaponEffects::ClearCrossHairImmediately(Int32 Index)
 {
     gCrossHair[Index].clearTargetTimer = CTimer::GetTimeInMilliseconds() - 100;
     gCrossHair[Index].m_bRender = false;
@@ -91,7 +91,7 @@ void CWeaponEffects::ClearCrossHairImmediately(int32 Index)
 // libGTASA DWARF: WeaponEffects.cpp:226 (was ClearCrossHairsImmediately, the label's name)
 void CWeaponEffects::ClearAllCrosshairs()
 {
-    for (int32 C = 0; C < 2; C++)
+    for (Int32 C = 0; C < 2; C++)
         ClearCrossHairImmediately(C);
 }
 

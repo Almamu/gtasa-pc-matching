@@ -1078,7 +1078,7 @@ void CPlayerPed::ClearAdrenaline()
 
 void CPlayerPed::DisbandPlayerGroup()
 {
-    int NumMembers =
+    Int32 NumMembers =
         CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].GetGroupMembership()->CountMembersExcludingLeader();
 
     if (NumMembers > 0)
@@ -1897,7 +1897,7 @@ void CPlayerPed::TellGroupToStartFollowingPlayer(bool bFollow, bool bPlaySound, 
 
     if (bPlaySound)
     {
-        int NumInGroup =
+        Int32 NumInGroup =
             CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].GetGroupMembership()->CountMembersExcludingLeader();
         if (NumInGroup > 0)
         {

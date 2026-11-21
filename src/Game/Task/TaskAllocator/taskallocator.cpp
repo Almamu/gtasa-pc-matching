@@ -47,7 +47,7 @@ CTaskAllocatorKillOnFoot::~CTaskAllocatorKillOnFoot()
     }
 }
 
-bool TaskIsFighting(int TaskType)
+bool TaskIsFighting(Int32 TaskType)
 {
     switch (TaskType)
     {

@@ -111,8 +111,8 @@ void CTheScripts::InitialiseSpecialAnimGroupsAttachedToCharModels()
 
 void CTheScripts::AddToListOfSpecialAnimGroupsAttachedToCharModels(Int32 modelId, Char *pAnimGroupName)
 {
-    Int32 free_index;
-    Int32 loop;
+    int32 free_index;
+    int32 loop;
 
     // free_index is set after loop, where Android initialises it at its declaration: cl keeps these two stores in
     // source order (Android's order, or `free_index = -1;` before the for, stores it first), and the original stores

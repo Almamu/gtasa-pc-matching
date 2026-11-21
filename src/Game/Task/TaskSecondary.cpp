@@ -217,7 +217,7 @@ CTask *CTaskComplexFacial::CreateNextSubTask(CPed *pPed)
 
     if (m_request2 != -1)
     {
-        int request = m_request2;
+        int32 request = m_request2;
         m_request2 = -1;
         return new CTaskSimpleFacial(request, m_request2Time);
     }

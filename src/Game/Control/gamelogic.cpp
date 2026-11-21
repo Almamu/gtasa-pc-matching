@@ -644,7 +644,7 @@ void CGameLogic::PassTime(UInt32 GameMinutes)
 {
     Int32 Minutes;
     Int32 Hours;
-    Int32 Days;
+    int32 Days;
 
     Minutes = CClock::GetGameClockMinutes() + GameMinutes;
     Hours = CClock::GetGameClockHours();

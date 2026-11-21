@@ -271,7 +271,7 @@ bool COctTreeBase::Insert(UInt8 r, UInt8 g, UInt8 b)
     return false;
 }
 
-void COctTreeBase::ReduceBranches(Int32 num)
+void COctTreeBase::ReduceBranches(int32 num)
 {
     if (includeAlpha)
         num++;

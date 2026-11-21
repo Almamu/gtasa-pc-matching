@@ -1638,7 +1638,7 @@ CPed *CTaskComplexKillCriminal::FindNextCriminalToKill(CPed *pPed, bool bAny)
         dir = m_pCriminal->GetPosition() - pPed->GetPosition();
         closestDist = dir.MagnitudeSqr();
     }
-    for (int i = 0; i < 5; i++)
+    for (int32 i = 0; i < 5; i++)
     {
         CPed *pCriminal = m_pCopPed->GetCriminalToKill(i);
         if (pCriminal && pCriminal->m_nHealth > 0.0f && pCriminal != m_pCriminal)

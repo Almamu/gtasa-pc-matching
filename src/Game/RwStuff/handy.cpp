@@ -326,7 +326,7 @@ void SkinGetBonePositions(RpClump *pClump)
 
     uint32 stack[32];
     uint32 nStack = 0;
-    RwInt32 parentIndex = 0;
+    int32 parentIndex = 0;
 
     BoneTranslations[0].offset.x = 0.0f;
     BoneTranslations[0].offset.y = 0.0f;
@@ -335,7 +335,7 @@ void SkinGetBonePositions(RpClump *pClump)
 
     const int32 numBones = RpSkinGetNumBones(pSkin);
 
-    for (RwInt32 currentIndex = 1; currentIndex < numBones; currentIndex++)
+    for (int32 currentIndex = 1; currentIndex < numBones; currentIndex++)
     {
         RwMatrix currentBoneToSkin;
         RwMatrix parentSkinToBone;
@@ -367,9 +367,9 @@ void SkinSetBonePositions(RpClump *pClump)
 
     RwMatrix *const matrices = RpHAnimHierarchyGetMatrixArray(pHierarchy);
 
-    const RwInt32 numBones = RpSkinGetNumBones(pSkin);
+    const int32 numBones = RpSkinGetNumBones(pSkin);
 
-    for (RwInt32 i = 1; i < numBones; i++)
+    for (int32 i = 1; i < numBones; i++)
     {
         RwV3dTransformPoints(&matrices[i].pos, &BoneTranslations[i].offset, 1, &matrices[BoneTranslations[i].parent]);
     }
@@ -386,7 +386,7 @@ void SkinGetBonePositionsToTable(RpClump *pClump, RwV3d *TransTable)
 
     uint32 stack[32];
     uint32 nStack = 0;
-    RwInt32 parentIndex = 0;
+    int32 parentIndex = 0;
 
     TransTable[0].x = 0.0f;
     TransTable[0].y = 0.0f;
@@ -394,7 +394,7 @@ void SkinGetBonePositionsToTable(RpClump *pClump, RwV3d *TransTable)
 
     int32 numBones = RpSkinGetNumBones(pSkin);
 
-    for (RwInt32 currentIndex = 1; currentIndex < numBones; currentIndex++)
+    for (int32 currentIndex = 1; currentIndex < numBones; currentIndex++)
     {
         RwMatrix currentBoneToSkin;
         RwMatrix parentSkinToBone;
@@ -439,7 +439,7 @@ bool RpAtomicConvertGeometryToTL(RpAtomic *pAtomic)
 {
     RpGeometry *pGeom = RpAtomicGetGeometry(pAtomic);
 
-    RwUInt32 flags = RpGeometryGetFlags(pGeom);
+    uint32 flags = RpGeometryGetFlags(pGeom);
 
     if ((flags & rpGEOMETRYNATIVE) || !(flags & rpGEOMETRYTRISTRIP))
     {
@@ -460,7 +460,7 @@ bool RpAtomicConvertGeometryToTS(RpAtomic *pAtomic)
 {
     RpGeometry *pGeom = RpAtomicGetGeometry(pAtomic);
 
-    RwUInt32 flags = RpGeometryGetFlags(pGeom);
+    uint32 flags = RpGeometryGetFlags(pGeom);
 
     if ((flags & rpGEOMETRYNATIVE) || (flags & rpGEOMETRYTRISTRIP))
     {
@@ -554,7 +554,7 @@ bool RpGeometryReplaceOldMaterialWithNewMaterial(RpGeometry *pGeometry, RpMateri
     bool retval = false;
 
     const int32 numMeshes = pGeometry->mesh->numMeshes;
-    for (RwInt32 i = 0; i < numMeshes; i++, pMesh++)
+    for (int32 i = 0; i < numMeshes; i++, pMesh++)
     {
         if (pMesh->material == pOldMaterial)
         {

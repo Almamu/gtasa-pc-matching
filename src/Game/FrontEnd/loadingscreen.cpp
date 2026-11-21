@@ -47,13 +47,13 @@ void CLoadingScreen::Shutdown(bool bForce)
 {
     m_bActive = false;
 
-    for (int i = 0; i < 7; i++)
+    for (int32 i = 0; i < 7; i++)
     {
         if (m_aSplashes[i].mpTexture)
             m_aSplashes[i].Delete();
     }
 
-    int32 txdId = CTxdStore::FindTxdSlot("loadscs");
+    Int32 txdId = CTxdStore::FindTxdSlot("loadscs");
     if (txdId != -1)
     {
         CTxdStore::RemoveTxd(txdId);

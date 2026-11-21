@@ -213,7 +213,7 @@ void CMonsterTruck::ProcessControlCollisionCheck(bool bDoMovement)
 
 void CMonsterTruck::ExtendSuspension()
 {
-    for (int32 i = 0; i < 4; i++)
+    for (int i = 0; i < 4; i++)
     {
         m_aWheelSuspensionHeights[i] -= CTimer::GetTimeStep() * m_fWheelRadius * fWheelExtensionRate;
 

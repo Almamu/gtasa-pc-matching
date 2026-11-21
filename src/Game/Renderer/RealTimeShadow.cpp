@@ -97,7 +97,7 @@ void CShadowCamera::ReInitRasters()
 {
     RwRaster *pRaster = RwCameraGetRaster(m_pShadowCamera);
 
-    int size = RwRasterGetWidth(pRaster);
+    int32 size = RwRasterGetWidth(pRaster);
 
     RwCameraSetRaster(m_pShadowCamera, NULL);
     RwRasterDestroy(pRaster);
@@ -821,7 +821,7 @@ void CRealTimeShadow::Render(int32 shadowNum, float ShadowStrength)
         m_ShadowCamera.ShadowRasterRender(vx);
 }
 
-RwBool Im2DRenderQuad(float x1, float y1, float x2, float y2, float z, float recipCamZ, float uvOffset)
+RwBool Im2DRenderQuad(RwReal x1, RwReal y1, RwReal x2, RwReal y2, RwReal z, RwReal recipCamZ, RwReal uvOffset)
 {
     RwIm2DVertex vx[4];
 

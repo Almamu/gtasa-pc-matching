@@ -221,7 +221,7 @@ void CCopPed::RemoveCriminalToKill(CPed *pCriminal, int32 i)
 
 void CCopPed::ClearCriminalsToKill()
 {
-    for (int i = 0; i < 5; i++)
+    for (int32 i = 0; i < 5; i++)
     {
         if (m_aCriminalsImAfter[i])
         {

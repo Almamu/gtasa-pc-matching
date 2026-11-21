@@ -883,7 +883,7 @@ bool CStreaming::HasVehicleUpgradeLoaded(int32 modelId)
 
     if (hasLoaded)
     {
-        int32 otherModelId = CVehicleModelInfo::GetLinkedUpgradeList().FindOtherUpgrade(modelId);
+        Int32 otherModelId = CVehicleModelInfo::GetLinkedUpgradeList().FindOtherUpgrade(modelId);
         if (otherModelId != -1)
             hasLoaded = HasModelLoaded(otherModelId);
     }
@@ -3727,7 +3727,7 @@ Int32 CStreaming::FindMIPedSlotForInterior(Int32 Slot)
     return 7;
 }
 
-bool CStreaming::AddToLoadedVehiclesList(int32 MI)
+bool CStreaming::AddToLoadedVehiclesList(Int32 MI)
 {
     ((CVehicleModelInfo *)CModelInfo::GetModelInfo(MI))->ResetNumTimesUsed();
 

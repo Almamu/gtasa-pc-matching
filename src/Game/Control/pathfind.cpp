@@ -1100,7 +1100,7 @@ bool CPathFind::GeneratePedCreationCoors_Interior(float CentreX, float CentreY, 
 
             if (DistNode1 < 50.0f * 50.0f && pNode1->GetCoors().z > 900.0f)
             {
-                Int32 adj = pNode1->NumberAdjNodes;
+                int32 adj = pNode1->NumberAdjNodes;
 
                 if (adj)
                 {
@@ -1905,7 +1905,7 @@ void CPathFind::UpdateStreaming(bool bForceLoad)
 
         CVehiclePool &VehPool = CPools::GetVehiclePool();
         CVehicle *pVehicle;
-        Int32 i = VehPool.GetSize();
+        int32 i = VehPool.GetSize();
         while (i--)
         {
             pVehicle = VehPool.GetSlot(i);

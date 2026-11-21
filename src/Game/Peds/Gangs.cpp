@@ -62,7 +62,7 @@ void CGangs::SetGangWeapons(Int16 GangIndex, Int32 FirstWeap, Int32 SecondWeap, 
         pGang->ThirdWeapon = (eWeaponType)ThirdWeap;
 }
 
-void CGangs::SetGangPedModelOverride(Int16 GangIndex, int8 PedModOverride)
+void CGangs::SetGangPedModelOverride(Int16 GangIndex, Int8 PedModOverride)
 {
     Gang[GangIndex].PedModelOverride = PedModOverride;
 }

@@ -99,7 +99,7 @@ void CPedType::LoadPedData()
 
 ePedType CPedType::FindPedType(char *pString)
 {
-    for (int32 i = 0; i < PEDTYPE_LAST_PEDTYPE; i++)
+    for (int i = 0; i < PEDTYPE_LAST_PEDTYPE; i++)
     {
         if (!strcmp(pString, aPedTypeNames[i]))
             return (ePedType)i;

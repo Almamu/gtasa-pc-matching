@@ -379,7 +379,7 @@ bool CPopulation::IsSkateable(const CVector &vPos)
     return false;
 }
 
-Int32 CPopulation::ChooseGangOccupation(Int32 gang)
+Int32 CPopulation::ChooseGangOccupation(int32 gang)
 {
     return CGangs::ChooseGangPedModel(gang);
 }
@@ -542,7 +542,7 @@ void CPopulation::RemoveSpecificDriverModelsForCar(Int32 CarMI)
     case MODEL_TAXI:
     case MODEL_CABBIE:
     {
-        Int32 cabbie = CStreaming::GetDefaultCabDriverModel();
+        int32 cabbie = CStreaming::GetDefaultCabDriverModel();
         CStreaming::SetModelIsDeletable(cabbie);
         CStreaming::SetModelTxdIsDeletable(cabbie);
         break;
@@ -795,7 +795,7 @@ void CPopulation::RemoveAllRandomPeds()
 {
     CPedPool &pool = CPools::GetPedPool();
 
-    int32 i = pool.GetSize();
+    Int32 i = pool.GetSize();
     CPed *pPed;
 
     while (i--)

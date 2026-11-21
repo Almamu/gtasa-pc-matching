@@ -1970,7 +1970,7 @@ void CBike::ProcessControlCollisionCheck(bool bDoMovement)
     m_nPhysicalFlags.bSkipLineCol = false;
     m_nPhysicalFlags.bHalfSpeedCollision = false;
 
-    for (int32 i = 0; i < 4; i++)
+    for (int i = 0; i < 4; i++)
         m_aWheelRatios[i] = BILLS_EXTENSION_LIMIT;
 
     if (bDoMovement)

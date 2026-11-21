@@ -165,7 +165,7 @@ void CPedGeometryAnalyser::ComputeEntityBoundingBoxCentreUncached(const float fH
 {
     vCentre.x = vCentre.y = 0.0f;
     vCentre.z = fHeight;
-    for (int i = 0; i < 4; i++)
+    for (int32 i = 0; i < 4; i++)
     {
         vCentre.x += corners[i].x;
         vCentre.y += corners[i].y;

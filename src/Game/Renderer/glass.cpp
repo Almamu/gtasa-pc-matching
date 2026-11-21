@@ -139,7 +139,7 @@ void CFallingGlassPane::Update()
 
 CFallingGlassPane *CGlass::FindFreePane()
 {
-    for (Int32 C = 0; C < 45; C++)
+    for (int32 C = 0; C < 45; C++)
     {
         if (!aGlassPanes[C].Active)
         {
@@ -805,7 +805,7 @@ void CGlass::Render()
     RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
     RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
 
-    for (Int32 C = 0; C < 45; C++)
+    for (int32 C = 0; C < 45; C++)
     {
         if (aGlassPanes[C].Active)
         {

@@ -199,7 +199,7 @@ bool CIplStore::LoadIpl(int32 index, uint8 *pData, int32 size)
         {
             p_Header->pObjectInstances = (CFileObjectInstance *)(pData + (uint32)p_Header->pObjectInstances);
 
-            for (uint32 i = 0; i < p_Header->iNumObjectInstance; i++)
+            for (UInt32 i = 0; i < p_Header->iNumObjectInstance; i++)
             {
                 pEntity = CFileLoader::LoadObjectInstance(&p_Header->pObjectInstances[i], NULL);
                 pEntity->SetIplIndex(index);
@@ -224,7 +224,7 @@ bool CIplStore::LoadIpl(int32 index, uint8 *pData, int32 size)
         {
             p_Header->pCarGenerators = (CFileCarGenerator *)(pData + (uint32)p_Header->pCarGenerators);
 
-            for (uint32 i = 0; i < p_Header->iNumCarGenerator; i++)
+            for (UInt32 i = 0; i < p_Header->iNumCarGenerator; i++)
                 CFileLoader::LoadCarGenerator(&p_Header->pCarGenerators[i], index);
         }
     }
@@ -307,7 +307,7 @@ bool CIplStore::LoadIplBoundingBox(int32 index, uint8 *pData, int32 size)
         {
             p_Header->pObjectInstances = (CFileObjectInstance *)(pData + (uint32)p_Header->pObjectInstances);
 
-            for (uint32 i = 0; i < p_Header->iNumObjectInstance; i++)
+            for (UInt32 i = 0; i < p_Header->iNumObjectInstance; i++)
             {
                 pEntity = CFileLoader::LoadObjectInstance(&p_Header->pObjectInstances[i], NULL);
                 pEntity->SetIplIndex(index);

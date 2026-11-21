@@ -1218,7 +1218,7 @@ bool CCollision::IsStoredPolyStillValidVerticalLine(const CVector &vecStart, flo
                                                     CStoredCollPoly *pStoredPoly)
 {
     CColLine line;
-    uint8 nPrincipalAxis;
+    UInt8 nPrincipalAxis;
 
     if (!pStoredPoly->bValidPolyStored)
         return false;

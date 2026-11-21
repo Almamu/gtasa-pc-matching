@@ -25,7 +25,7 @@ void CDummy::operator delete(void *pVoid)
 
 bool IsDummyPointerValid_NotInWorld(CDummy *pDummy)
 {
-    int32 Index;
+    Int32 Index;
 
     if (!pDummy)
         return false;

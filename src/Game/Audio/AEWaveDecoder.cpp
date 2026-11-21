@@ -29,7 +29,7 @@ bool CAEWaveDecoder::Initialise()
 {
     m_bInitialised = false;
 
-    unsigned int read = m_pStream->FillBuffer(&m_header, sizeof(WaveHeader));
+    UInt32 read = m_pStream->FillBuffer(&m_header, sizeof(WaveHeader));
 
     if (read == sizeof(WaveHeader))
     {

@@ -40,7 +40,7 @@ CLoadMonitor::~CLoadMonitor()
 
 void CLoadMonitor::BeginFrame()
 {
-    for (int32 t = 0; t < eNumLoadTypes; t++)
+    for (int t = 0; t < eNumLoadTypes; t++)
         m_iCyclesThisFrame[t] = 0;
 
     m_bInFrame = true;
@@ -62,7 +62,7 @@ void CLoadMonitor::Render()
 
 void CLoadMonitor::EndFrame()
 {
-    int32 t;
+    int t;
     CPlayerPed *ped = FindPlayerPed();
     CVector movevec;
     float movespeed;
@@ -119,7 +119,7 @@ void CLoadMonitor::EndFrame()
 
         for (t = 0; t < eNumLoadTypes; t++)
         {
-            for (int32 a = 7; a > 0; a--)
+            for (int a = 7; a > 0; a--)
                 m_iCyclesHistory[t][a] = m_iCyclesHistory[t][a - 1];
             m_iCyclesHistory[t][0] = m_fAveragedCyclesThisSecond[t];
             m_fAveragedCyclesThisSecond[t] = 0.0f;
@@ -134,7 +134,7 @@ void CLoadMonitor::EndFrame()
             if (m_iMaxCycles[t])
             {
                 average = 0.0f;
-                for (int32 a = 0; a < 8; a++)
+                for (int a = 0; a < 8; a++)
                     average += m_iCyclesHistory[t][a];
                 average /= 8.0f;
 

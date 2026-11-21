@@ -72,32 +72,32 @@ void CExplosion::Shutdown()
 {
 }
 
-uint8 CExplosion::GetExplosionActiveCounter(uint8 i)
+uint8 CExplosion::GetExplosionActiveCounter(UInt8 i)
 {
     return gaExplosion[i].m_nTriggerExplosionSfx;
 }
 
-void CExplosion::ResetExplosionActiveCounter(uint8 i)
+void CExplosion::ResetExplosionActiveCounter(UInt8 i)
 {
     gaExplosion[i].m_nTriggerExplosionSfx = 0;
 }
 
-bool8 CExplosion::DoesExplosionMakeSound(uint8 i)
+bool8 CExplosion::DoesExplosionMakeSound(UInt8 i)
 {
     return gaExplosion[i].m_bMakeSound;
 }
 
-eExplosionType CExplosion::GetExplosionType(uint8 i)
+eExplosionType CExplosion::GetExplosionType(UInt8 i)
 {
     return gaExplosion[i].m_eExplosionType;
 }
 
-CVector &CExplosion::GetExplosionPosition(uint8 i)
+CVector &CExplosion::GetExplosionPosition(UInt8 i)
 {
     return gaExplosion[i].m_vecExplosionPosition;
 }
 
-bool CExplosion::TestForExplosionInArea(int32 TestExplosionType, float MinX, float MaxX, float MinY, float MaxY,
+bool CExplosion::TestForExplosionInArea(Int32 TestExplosionType, float MinX, float MaxX, float MinY, float MaxY,
                                         float MinZ, float MaxZ)
 {
     for (int32 i = 0; i < 16; i++)
