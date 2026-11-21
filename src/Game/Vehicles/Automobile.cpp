@@ -1,3 +1,4 @@
+// ahead of Automobile.h's handlingMgr.h: the original's file works out MIN_HORIZONTAL_ACCEL first (853480)
 #include "../Core/Camera.h"
 #include "Automobile.h"
 #include "Bike.h"

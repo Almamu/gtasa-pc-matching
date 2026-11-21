@@ -65,6 +65,12 @@ int32 gnBottom;
 int32 gnRight;
 int32 gnTop;
 
+// libGTASA's (Collision.cpp:368-370; Android's :68-70): nothing on PC reads them, and the original's .data has them
+// ahead of gLimitPrecisionOfBinarySearch (8a5b0c)
+UInt8 Reds[1] = {255};
+UInt8 Greens[1] = {255};
+UInt8 Blues[1] = {255};
+
 void CCollision::Init()
 {
     ms_colModelCache.Init(50);
