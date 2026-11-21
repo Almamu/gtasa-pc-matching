@@ -159,10 +159,10 @@ name,label
 ?StoredTimeInMilliseconds@@3IA,unk_97fb60
 ?PlaybackAddress@@3VCAddressInReplayBuffer@@A,unk_97fb64
 ?aBufferStates@@3PAEA,unk_97fb7c
-?nReplayDisplayFrameCounter@@3IA,unk_a43240
 ?bHidePlayerInReplay@@3EA,unk_b6ec20
 ?bReplayBlocked@@3EA,unk_c3efab
 _AudioEngine,AudioEngine
+__local_src_Game_Control_replay_?nReplayDisplayFrameCounter@?1??Display@CReplay@@SAXXZ@4IA,unk_a43240
 __local_src_Game_Control_replay__GAME_ACCELERATION_CONST,unk_a430a4
 __local_src_Game_Control_replay__GAME_VELOCITY_CONST,unk_a430ac
 __local_src_Game_Control_replay__G_fGravity,unk_a430a8

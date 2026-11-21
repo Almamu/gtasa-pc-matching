@@ -22,3 +22,4 @@ address,source,symbol,size,fill
 8a42b0,src/Game/Control/replay.cpp,_$S2,28,00
 8a6160,src/Game/Control/replay.cpp,?bReplayEnabled@CReplay@@2_NA,1,00
 97f668,src/Game/Control/replay.cpp,?nUnused97F668@@3IA,801752,00
+a43240,src/Game/Control/replay.cpp,?nReplayDisplayFrameCounter@?1??Display@CReplay@@SAXXZ@4IA,8,00

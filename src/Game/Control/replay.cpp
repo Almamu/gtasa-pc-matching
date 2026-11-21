@@ -63,8 +63,6 @@
 extern bool8 bReplayBlocked;
 // real name unknown: named from its use: recording clears the player's visible flag while it is set (was unk_b6ec20)
 extern bool8 bHidePlayerInReplay;
-// real name unknown: named from its use in CReplay::Display (was unk_a43240)
-extern uint32 nReplayDisplayFrameCounter;  // CReplay::Display's frame counter
 
 void EndSnapShot();
 void ApplyPanelDamageToCar(uint32, CAutomobile *, bool);
@@ -622,6 +620,10 @@ void CReplay::EnableReplays()
 
 void CReplay::Display()
 {
+    // real name unknown: named from its use (was unk_a43240). A function's static: its own section after the file's
+    // .bss (a43240), where the original has it, as no global of the file can come after CReplay::PlayerInfo there
+    static uint32 nReplayDisplayFrameCounter;
+
     if (Mode == REPLAY_MODE_RECORD)
         return;
 
