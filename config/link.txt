@@ -24181,7 +24181,6 @@ data/008d2fec_unk_8d2fec.asm
 data/008d2ff0_unk_8d2ff0.asm
 data/008d2ff8_unk_8d2ff8.asm
 data/008d3000.asm
-data/008d3038_unk_8d3038.asm
 data/008d3138_unk_8d3138.asm
 data/008d31b0_unk_8d31b0.asm
 data/008d31cc_unk_8d31cc.asm
