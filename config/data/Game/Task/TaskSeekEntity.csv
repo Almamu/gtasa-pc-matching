@@ -5,6 +5,7 @@ address,source,symbol,size,fill
 870c94,src/Game/Task/TaskSeekEntity.cpp,??_7CTaskComplexSeekEntityAiming@@6B@,44,00
 870cc0,src/Game/Task/TaskSeekEntity.cpp,??_7CTaskComplexFollowPedFootsteps@@6B@,48,00
 870cf0,src/Game/Task/TaskSeekEntity.cpp,??_7?$CTaskComplexSeekEntityAnyMeans@VCEntitySeekPosCalculatorXYOffset@@@@6B@,44,00
+870d1c,src/Game/Task/TaskSeekEntity.cpp,?ms_fTargetRadius@?$CTaskComplexSeekEntityAnyMeans@VCEntitySeekPosCalculatorXYOffset@@@@2MB,4,00
 8a0124,src/Game/Task/TaskSeekEntity.cpp,??0CTaskComplexFollowLeaderInFormation@@QAE@PAVCPedGroup@@PAVCPed@@ABVCVector@@M@Z,36,00
 8a0148,src/Game/Task/TaskSeekEntity.cpp,??1CTaskComplexFollowLeaderInFormation@@UAE@XZ,36,00
 8a016c,src/Game/Task/TaskSeekEntity.cpp,??0CTaskComplexFollowLeaderAnyMeans@@QAE@PAVCPedGroup@@PAVCPed@@ABVCVector@@@Z,36,00

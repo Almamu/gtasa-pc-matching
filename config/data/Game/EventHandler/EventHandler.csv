@@ -22,6 +22,7 @@ address,source,symbol,size,fill
 85ba9c,src/Game/EventHandler/EventHandler.cpp,??_C@_0BH@NJHMBEDM@CompVehiclePotCollResp?$AA@,24,00
 85bab4,src/Game/EventHandler/EventHandler.cpp,?sEdgeClipDist@?7??ComputeVehiclePotentialCollisionResponse@CEventHandler@@AAEXPAVCEvent@@PAVCTask@@1@Z@4MB,4,00
 85bab8,src/Game/EventHandler/EventHandler.cpp,??_C@_0BE@KKJEOADH@CompVhclPotCollResp?$AA@,20,00
+85bacc,src/Game/EventHandler/EventHandler.cpp,?ms_fTargetRadius@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@2MB,4,00
 85bad0,src/Game/EventHandler/EventHandler.cpp,??_C@_0BD@GFBOCKKP@CompPotPedCollResp?$AA@,20,00
 88fae4,src/Game/EventHandler/EventHandler.cpp,?Clone@CTaskComplexDiveFromAttachedEntityAndGetUp@@UBEPAVCTask@@XZ,36,00
 891cdc,src/Game/EventHandler/EventHandler.cpp,?Clone@CTaskSimpleOnEscalator@@UBEPAVCTask@@XZ,36,00

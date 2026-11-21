@@ -22,6 +22,10 @@ public:
 extern CControllerConfigManager ControlsManager;
 extern "C" float BigMessageInUse[8];
 
+// Android's (messages.cpp:13-14; libGTASA, messages.cpp:22): .data 8d3000-8d3038, which nothing in this build reads
+UInt32 TextColourTable[7] = {0xffb0b0b0, 0xffff0000, 0xff00ff00, 0xff3979a0, 0xffff00ff, 0xffffff00, 0xff000000};
+UInt32 BrightTextColourTable[7] = {0xffffffff, 0xffff8080, 0xff80ff80, 0xff8080ff, 0xffff80ff, 0xffffff80, 0xff808080};
+
 CQueuedMessage CMessages::BIGMessages[7][MAX_NUM_BIG_MESSAGES];
 CQueuedMessage CMessages::BriefMessages[MAX_NUM_BRIEF_MESSAGES];
 CPreviousMessage CMessages::PreviousBriefs[20];

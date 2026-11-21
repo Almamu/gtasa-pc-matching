@@ -7,6 +7,8 @@ address,source,symbol,size,fill
 859df8,src/Game/Control/script10.cpp,??_7?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@6B@,44,00
 859e24,src/Game/Control/script10.cpp,??_C@_04HIBGFPH@NULL?$AA@,8,00
 859e2c,src/Game/Control/script10.cpp,__real@43b40000,4,00
+859e30,src/Game/Control/script10.cpp,?ms_fSlowDownDistance@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@2MB,4,00
+859e34,src/Game/Control/script10.cpp,?ms_fFollowNodeThresholdHeightChange@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@2MB,4,00
 859e38,src/Game/Control/script10.cpp,??_C@_04OKGDLNCL@NONE?$AA@,8,00
 859e40,src/Game/Control/script10.cpp,??_C@_0P@HEHDPOMO@Used?5in?5script?$AA@,16,00
 859e50,src/Game/Control/script10.cpp,??_7CTaskSimpleCarDriveTimed@@6B@,36,00

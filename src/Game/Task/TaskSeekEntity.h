@@ -145,7 +145,8 @@ public:
 
 // declared only: the original's copies are outside this file, and nothing here needs their bodies. Android defines
 // the members below in this header; script9.cpp, whose copies of the CEntitySeekPosCalculatorRadiusAngleOffset
-// instance are the original's, defines them for itself, as this file's callers call the constructor
+// instance are the original's, defines them for itself, as this file's callers call the constructor. The three static
+// constants are defined after the class, as the original's header has them
 template <typename T>
 class CTaskComplexSeekEntity : public CTaskComplex
 {
@@ -198,6 +199,18 @@ protected:
     CTask *CreateSubTask(const int iSubTaskType, CPed *pPed) const;
     CVector ComputeSeekPos(const CPed *pPed) const;
 };
+
+// libGTASA has a definition of these for each instance in every unit that uses it (script8/9/10, EventHandler,
+// PedGroup, TaskAttack, TaskGangs, TaskGoTo, TaskPartner, TaskPolice, TaskSeekEntity, train), so they're the
+// header's. Its clang folded them away; the values are PC's (each instance's copy sits in the first unit in link order
+// that uses it: Standard's in script10.cpp and EventHandler.cpp, RadiusAngleOffset's in script9.cpp, XYOffset's in
+// TaskGangs.cpp, FixedPos' in TaskGoTo.cpp)
+template <typename T>
+const float CTaskComplexSeekEntity<T>::ms_fTargetRadius = 1.0f;
+template <typename T>
+const float CTaskComplexSeekEntity<T>::ms_fSlowDownDistance = 2.0f;
+template <typename T>
+const float CTaskComplexSeekEntity<T>::ms_fFollowNodeThresholdHeightChange = 2.0f;
 
 typedef class CTaskComplexSeekEntity<CEntitySeekPosCalculator> TTaskComplexSeekEntityBase;
 typedef class CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard> TTaskComplexSeekEntityStandard;
@@ -324,6 +337,8 @@ private:
 
 template <typename T>
 const int CTaskComplexSeekEntityAnyMeans<T>::ms_iPeriod = 1000;
+template <typename T>
+const float CTaskComplexSeekEntityAnyMeans<T>::ms_fTargetRadius = 8.0f;
 
 template <typename T>
 CTaskComplexSeekEntityAnyMeans<T>::CTaskComplexSeekEntityAnyMeans(CEntity *pEntity, const int iPeriod,
