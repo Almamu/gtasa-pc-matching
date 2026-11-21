@@ -1373,6 +1373,8 @@ void CClothesBuilder::ConstructTextures(RwTexDictionary *pTargetTxd, uint32 *pTe
     RwTextureSetName(pTexture, clothesTextureNames[CLOTHES_TROUSERS]);
     RwTexDictionaryAddTexture(pTargetTxd, pTexture);
 
+    // ME (#3296): libGTASA's faceKey is mobile's texture lookup by key (GetClothesTexture, Android's text); PC streams
+    // each part's txd slot ahead and finds the textures by name (rvn2, 2026-11-21)
     // face
     CStreaming::LoadAllRequestedModels(true);
     feetTxdIndex = pTextureKeys[CLOTHES_TEX_SHOES] ? RequestTexture(pTextureKeys[CLOTHES_TEX_SHOES])

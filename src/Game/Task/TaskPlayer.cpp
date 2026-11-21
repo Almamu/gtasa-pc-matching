@@ -388,6 +388,8 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPlayerPed *pPlayerPed)
     CPad *pPad = pPlayerPed->GetPadFromPlayer();
     CWeaponInfo *pWeaponInfo =
         CWeaponInfo::GetWeaponInfo(pPlayerPed->GetWeapon()->GetWeaponType(), pPlayerPed->GetWeaponSkill());
+    // RV (#3296): PC reads the weapon type again at each test, and libGTASA's WeaponType local (Android's, read once
+    // after pWeaponInfo) gives other bytes here (rvn2, 2026-11-21)
 
     if (pPlayerPed->GetPlayerData()->m_bHaveTargetSelected && !pPlayerPed->m_pEntLockOnTarget)
     {
@@ -515,6 +517,8 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPlayerPed *pPlayerPed)
         }
         else
         {
+            // ME (#3296): libGTASA's bCarryingItem is mobile's guard on this melee press (held entity, crane, first
+            // person; Android's text, with a HID choice of attack); PC takes the press alone (rvn2, 2026-11-21)
             if (pPad->MeleeAttackJustDown())
                 nAttackCombo = MCOMMAND_ATTACK_1;
             pStealthReadyAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPlayerPed->m_pRwObject, ANIM_STEALTH_READY);
@@ -1296,6 +1300,8 @@ void CTaskSimplePlayerOnFoot::PlayerControlDucked(CPlayerPed *pPlayerPed)
     {
         CAnimBlendAssociation *pAnim;
         pPlayerPed->GetPedIntelligence()->ClearTaskDuckSecondary();
+        // RV (#3296): libGTASA's TEST_PLAYER_BLEND_RUN_FROM_DUCK_SPEED is a function-local static (DIE order), but PC
+        // stores the 1.5f as an immediate, and `static float` gives other bytes (nol5, rvn2, 2026-11-21)
         float TEST_PLAYER_BLEND_RUN_FROM_DUCK_SPEED = 1.5f;
         if (pPlayerPed->GetPedIntelligence()->GetTaskUseGun() &&
             !pPlayerPed->GetPedIntelligence()->GetTaskUseGun()->GetWeaponInfo()->IsWeaponFlagSet(WEAPONINFO_AIMWITHARM))

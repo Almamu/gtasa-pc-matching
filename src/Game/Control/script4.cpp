@@ -1955,6 +1955,8 @@ Int8 CRunningScript::ProcessCommands900To999(Int32 CurrCommand)
         CTheScripts::bAddNextMessageToPreviousBriefs = TRUE;
         return 0;
     case COMMAND_CLEAR_HELP:
+        // ME (#3296): libGTASA's pHelpText is mobile's help-widget hook here (strap3 and heist9, Android's text); PC
+        // clears the help message at once (rvn2, 2026-11-21)
         CHud::SetHelpMessage(NULL, true, false, false);
         return 0;
     case COMMAND_FLASH_HUD_OBJECT:

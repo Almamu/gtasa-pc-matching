@@ -600,6 +600,8 @@ void CControllerConfigManager::InitialiseControllerActionNameArray()
 
     AsciiToGxtChar("TAKE_SCREEN_SHOT", TempGxtString);
     CMessages::GxtStringCopy(m_arrControllerActionName[TAKE_SCREEN_SHOT], TempGxtString, 40);
+    // ME (#3296): libGTASA's pszNames and ndx are mobile's loop naming its touch-widget actions (widget_camera on,
+    // Android's text); PC's action list has no widget actions (rvn2, 2026-11-21)
 
 }
 

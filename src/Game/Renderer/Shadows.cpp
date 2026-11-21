@@ -669,6 +669,8 @@ void CShadows::StoreRealTimeShadow(CPhysical *pPhysical, float ShadowDisplacemen
         return;
 
     CVector ShadowPos = pPhysical->GetPosition();
+    // ME (#3296): libGTASA's oldZ is mobile's clamp of the root bone's height and its 0.85 drop here (Android's text);
+    // PC takes the bone position as it is (rvn2, 2026-11-21)
     if (pPhysical->GetIsTypePed())
         ((CPed *)pPhysical)->GetBonePosition(ShadowPos, BONETAG_ROOT, false);
 
@@ -696,6 +698,8 @@ void CShadows::StoreRealTimeShadow(CPhysical *pPhysical, float ShadowDisplacemen
         pRealTimeShadow->DrawBorderAroundTexture(borderColor);
 
         CVector sunVec = -CTimeCycle::m_VectorToSun[CTimeCycle::m_CurrentStoredValue];
+        // ME (#3296): libGTASA's modLength is mobile's limit on the sun's elevation here (Android's text), which PC
+        // doesn't have (rvn2, 2026-11-21)
         float azimuth = ((CMaths::ATan2(sunVec.x, sunVec.y)) * 180.0f / PI);
         float elevation = ((CMaths::ATan2(sunVec.y, sunVec.z)) * 180.0f / PI);
         RwFrame *pLightFrame = pRealTimeShadow->SetLightProperties(azimuth, -elevation, true);
@@ -708,6 +712,8 @@ void CShadows::StoreRealTimeShadow(CPhysical *pPhysical, float ShadowDisplacemen
         ShadowPos.x -= (ShadowDisplacementX * 2.5f);
         ShadowPos.y -= ShadowDisplacementY * 2.5f;
 
+        // ME (#3296): libGTASA's SHADOW_SCALE_FACTOR is mobile's choice of 1.5 for peds and 2.25 for vehicles
+        // (Android's text); PC scales every real-time shadow by 1.5 (rvn2, 2026-11-21)
         StoreShadowToBeRendered(SHAD_TYPE_MASKCOLOR, pTexture, &ShadowPos, ShadowFrontX * 1.5f, ShadowFrontY * 1.5f,
                                 ShadowSideX * 1.5f, ShadowSideY * 1.5f, ShadowStrength, ShadowStrength,
                                 ShadowStrength, ShadowStrength, 4.0f, false, 1.0f, pRealTimeShadow, false);
