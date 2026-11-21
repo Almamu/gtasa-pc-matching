@@ -31,6 +31,16 @@ What the 54 were (aud15, re-running mkjobs3's header step on 4820e358d from dmp'
 - Task.h's `IsSimpleTask` one-liner above `CTaskComplex::MakeAbortable` isn't one of them: MakeAbortable's range is
   56..59 in both job files.
 
+Checking every start line (tid1, on a208d6593) finds 56 header jobs whose first line doesn't name the function: the 54
+plus two whose ends happened to agree, CTaskComplexCarDriveMissionFleeScene::GetTaskType (starting on the one-line
+destructor above it) and CTaskComplexWanderMedic::Clone (starting on a `};`). Re-found in the tree by the in-class
+finder rsw3's header sweeps use (`kit/hdr.py`'s `inclass_definitions`), all 56 have their real ranges. The header
+line-diff and DWARF sweeps find their own ranges that way, so only dmp's dump passes read the stale ones. Re-dumped
+and re-run over the 56 (`dkit/dump.py`, then `scope2.py`, `v4r/names.py` and `v4r/dcl.py`), they give no items. The
+stale ranges had given two, both false: LOCAL-MISSING `p` in CTaskComplexAvoidOtherPedWhileWandering::Clone and
+CTaskComplexFollowNodeRoute::Clone, whose stale ranges (members above the class's Clone) never reach the body that
+declares `p` (dmp's names.txt has the same two).
+
 So mapping both ends keeps a stale range stale. Before comparing a relocated header range, check that its first line
 names the function, and re-find the function by its text where it doesn't. The diff mapping is the one `kit/remap.py` uses for
 the rewrite tables
