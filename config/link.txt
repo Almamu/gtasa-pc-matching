@@ -23624,7 +23624,6 @@ rdata/00859bcc_unk_859bcc.asm
 rdata/00859c10_unk_859c10.asm
 rdata/00859c1c_unk_859c1c.asm
 rdata/00859cec_unk_859cec.asm
-rdata/00859cf8_ZN11CTheScripts7DbgFlagE.asm
 rdata/00859cfc_ZTV15CTaskSimpleNone.asm
 rdata/00859d90_unk_859d90.asm
 rdata/00859da0_7CTaskSimpleSetCharDecisionMaker__6B.asm
@@ -24153,6 +24152,7 @@ data/008d12c4_ZN24CCustomCarEnvMapPipeline21ms_envMapPluginOffsetE.asm
 data/008d12d8_material.asm
 data/008d132c_ZN14CGrassRenderer9m_farDistE.asm
 data/008d1330_unk_8d1330.asm
+data/008d1344_gaGangColoursR.asm
 data/008d1368.asm
 data/008d21dc_unk_8d21dc.asm
 data/008d21e0_unk_8d21e0.asm
@@ -24275,7 +24275,6 @@ bss/00969058_unk_969058.asm
 bss/00969070_unk_969070.asm
 bss/009690e8_unk_9690e8.asm
 bss/00969110_ZN6CCheat13m_CheatStringE.asm
-bss/00969194_unk_969194.asm
 bss/009691b0.asm
 bss/00969a3c_unk_969a3c.asm
 bss/00969a48_ZN7CDarkel17bProperKillFrenzyE.asm
@@ -24381,7 +24380,6 @@ bss/00b72c28_unk_b72c28.asm
 bss/00b72c88_unk_b72c88.asm
 bss/00b72ca8_lastTickTime.asm
 bss/00b72cb0_ZN4CPad12TempKeyStateE.asm
-bss/00b73440_unk_b73440.asm
 bss/00b736c0_unk_b736c0.asm
 bss/00b7421c_unk_b7421c.asm
 bss/00b74238_numMatrices.asm
@@ -24398,7 +24396,6 @@ bss/00b79e30_ZN10CTimeCycle30m_BrightnessAddedToAmbientBlueE.asm
 bss/00b7cb28_timerFunction.asm
 bss/00b7cb8c_unk_b7cb8c.asm
 bss/00b7cba8_unk_b7cba8.asm
-bss/00b9acd0_unk_b9acd0.asm
 bss/00b9b7d0_unk_b9b7d0.asm
 bss/00b9b7d4_unk_b9b7d4.asm
 bss/00b9b8f0_eaten.asm
@@ -24480,7 +24477,6 @@ bss/00c1542c_unk_c1542c.asm
 bss/00c15f60_ZN19CGenericGameStorage23ms_LoadFileNameWithPathE.asm
 bss/00c16f18_DefaultPCSaveFileName.asm
 bss/00c17038_Scene.asm
-bss/00c17040_RsGlobal.asm
 bss/00c17088_unk_c17088.asm
 bss/00c170d0_ZN16CTaskSimpleFight12m_aComboDataE.asm
 bss/00c17898_unk_c17898.asm

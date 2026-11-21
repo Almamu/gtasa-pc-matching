@@ -5,7 +5,7 @@ name,label
 ?AddBlood@Fx_c@@QAEXAAVCVector@@0HM@Z,_ZN4Fx_c8AddBloodER7CVectorS1_if
 ?AddToListOfSpecialAnimGroupsAttachedToCharModels@CTheScripts@@SAXHPAD@Z,_ZN11CTheScripts48AddToListOfSpecialAnimGroupsAttachedToCharModelsEiPc
 ?Clone@CTaskSimpleSetCharIgnoreWeaponRangeFlag@@UBEPAVCTask@@XZ,_ZNK39CTaskSimpleSetCharIgnoreWeaponRangeFlag5CloneEv
-?DbgFlag@CTheScripts@@2EA,_ZN11CTheScripts7DbgFlagE
+?DbgFlag@CTheScripts@@2EB,_ZN11CTheScripts7DbgFlagE
 ?DrawDebugAngledSquare@CTheScripts@@SAXMMMMMMMM@Z,_ZN11CTheScripts21DrawDebugAngledSquareEffffffff
 ?DropEntity@CTaskSimpleHoldEntity@@QAEXPAVCPed@@_N@Z,sub_6930f0
 ?ExtraHospitalRestartCoors@CRestart@@2VCVector@@A,_ZN8CRestart25ExtraHospitalRestartCoorsE

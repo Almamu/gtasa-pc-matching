@@ -10,4 +10,4 @@ address,source,symbol,size,fill
 86d41c,src/Game/skeleton/skeleton.cpp,??_C@_0CB@GGMDPECJ@Cannot?5write?5to?5preset?5view?5file@,36,00
 86d440,src/Game/skeleton/skeleton.cpp,??_C@_0DC@POHICFJC@?$CF0?46f?5?$CF0?46f?5?$CF0?46f?5?5?$CF0?46f?5?$CF0?46f?5?5@,52,00
 8d2c00,src/Game/skeleton/skeleton.cpp,_KeysNormal,568,00
-c17040,src/Game/skeleton/skeleton.cpp,?RsGlobal@@3URsGlobalType@@A,68,00
+c17038,src/Game/skeleton/skeleton.cpp,?Scene@@3UGlobalSceneTag@@A,76,00
