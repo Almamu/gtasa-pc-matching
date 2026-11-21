@@ -2241,7 +2241,9 @@ void CControllerConfigManager::ClearSettingsAssociatedWithAction(e_ControllerAct
 char *CControllerConfigManager::GetControllerSettingTextWithOrderNumber(e_ControllerAction Action,
                                                                            eContSetOrder OrderSet)
 {
-    for (int ControllerTypes = KEYBOARD; ControllerTypes < MAX_WAYS_OF_CONTROL; ControllerTypes++)
+    int ControllerTypes;  // at function scope, as libGTASA's DWARF declares it (ControllerConfig.cpp:3897)
+
+    for (ControllerTypes = KEYBOARD; ControllerTypes < MAX_WAYS_OF_CONTROL; ControllerTypes++)
     {
         if (ConfigurationForAction[Action][ControllerTypes].m_uiSetOrder == OrderSet)
         {

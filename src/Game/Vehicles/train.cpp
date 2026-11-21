@@ -774,10 +774,10 @@ void CTrain::ProcessControl()
         if (m_nTrainFlags.bDerailed)
         {
             SetMoveSpeed(-1.0f * m_vecMoveSpeed);
-            m_vecTurnSpeed = -1.0f * m_vecTurnSpeed;
+            SetTurnSpeed(-1.0f * m_vecTurnSpeed);
             this->ApplyMoveSpeed();
             SetMoveSpeed(-1.0f * m_vecMoveSpeed);
-            m_vecTurnSpeed = -1.0f * m_vecTurnSpeed;
+            SetTurnSpeed(-1.0f * m_vecTurnSpeed);
             CPhysical::ProcessControl();
         }
         else

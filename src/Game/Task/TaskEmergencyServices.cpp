@@ -377,6 +377,9 @@ void CTaskComplexMedicTreatInjuredPed::CalcTargetPosWithOffset(CPed *pMedicPed, 
     m_vTarget = (vPos1 + vPos2) * 0.5f;
 }
 
+// Both ambulance distance tests: libGTASA's DWARF has the vAmbulancePos reference (604, 701) and FromSubtract inlined
+// at 703, with vDiff and fDiffSqr two lines apart at both (605/607, 702/704), where Android has
+// `vAmbulancePos - m_vTarget`
 CTask *CTaskComplexMedicTreatInjuredPed::ControlSubTask(CPed *pPed)
 {
     CTask *pReturnTask = m_pSubTask;
@@ -404,8 +407,9 @@ CTask *CTaskComplexMedicTreatInjuredPed::ControlSubTask(CPed *pPed)
             }
             else
             {
+                const CVector &vAmbulancePos = m_pAmbulance->GetPosition();
                 CVector vDiff;
-                vDiff.FromSubtract(m_pAmbulance->GetPosition(), m_vTarget);
+                vDiff.FromSubtract(vAmbulancePos, m_vTarget);
                 const float fDiffSqr = vDiff.MagnitudeSqr();
                 if (fDiffSqr < ms_fDriveDist * ms_fDriveDist)
                 {
@@ -471,8 +475,9 @@ CTask *CTaskComplexMedicTreatInjuredPed::ControlSubTask(CPed *pPed)
                 }
                 if (bHasTarget)
                 {
+                    const CVector &vAmbulancePos = m_pAmbulance->GetPosition();
                     CVector vDiff;
-                    vDiff.FromSubtract(m_pAmbulance->GetPosition(), m_vTarget);
+                    vDiff.FromSubtract(vAmbulancePos, m_vTarget);
                     const float fDiffSqr = vDiff.MagnitudeSqr();
                     if (fDiffSqr < ms_fDriveDist * ms_fDriveDist)
                     {
