@@ -98,7 +98,12 @@ float CWeaponInfo::GetTargetHeadRange()
 int32 CWeaponInfo::GetWeaponReloadTime()
 {
     if (IsWeaponFlagSet(WEAPONINFO_RELOAD))
-        return IsWeaponFlagSet(WEAPONINFO_TWIN_PISTOL) ? 2000 : 1000;
+    {
+        if (IsWeaponFlagSet(WEAPONINFO_TWIN_PISTOL))
+            return 2000;
+        else
+            return 1000;
+    }
     else if (IsWeaponFlagSet(WEAPONINFO_LONG_RELOAD))
         return 1000;
 

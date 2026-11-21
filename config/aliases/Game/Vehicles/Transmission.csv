@@ -1,7 +1,5 @@
 name,label
 ??_C@_0DD@NEGHBALO@?$CFd?0?5max?5v?5?$DN?5?$CF3?42f?0?5up?5at?5?$DN?5?$CF3?42f@,aDMaxV3_2fUpAt3_
-__local_src_Game_Vehicles_Transmission_?FIRST_GEAR_EXTRA_VEL@?1??InitGearRatios@cTransmission@@QAEXXZ@4MA,unk_8d3490
-__local_src_Game_Vehicles_Transmission_?MAX_SPEED_LIMIT_RANGE@?DN@??CalculateDriveAcceleration@cTransmission@@QAEMABMAAEAAM0PAM3EE@Z@4MA,unk_8d3494
 ?TRANSMISSION_AI_CHEAT_INERTIA_MULT@@3MA,unk_8d3488
 ?TRANSMISSION_AI_CHEAT_MULT@@3MA,unk_8d3480
 ?TRANSMISSION_FREE_ACCELERATION@@3MA,unk_8d3478
@@ -9,18 +7,6 @@ __local_src_Game_Vehicles_Transmission_?MAX_SPEED_LIMIT_RANGE@?DN@??CalculateDri
 ?TRANSMISSION_NITROS_MULT@@3MA,unk_8d3484
 ?TRANSMISSION_SMOOTHER_FRAC@@3MA,unk_8d347c
 ?ms_fTimeStep@CTimer@@2MA,_ZN6CTimer12ms_fTimeStepE
-__local_src_Game_Vehicles_Transmission_?fAcceleration@?1??CalculateDriveAcceleration@cTransmission@@QAEMABMAAEAAM0PAM3EE@Z@4MA,unk_c1cb38
-__local_src_Game_Vehicles_Transmission_?fCheat@?1??CalculateDriveAcceleration@cTransmission@@QAEMABMAAEAAM0PAM3EE@Z@4MA,unk_c1cb3c
-__local_src_Game_Vehicles_Transmission_?fVelocity@?1??CalculateDriveAcceleration@cTransmission@@QAEMABMAAEAAM0PAM3EE@Z@4MA,unk_c1cb40
-__local_src_Game_Vehicles_Transmission_?pGearRatio0@?1??InitGearRatios@cTransmission@@QAEXXZ@4PAUtGearRatio@@A,unk_c1cb30
-__local_src_Game_Vehicles_Transmission_?pGearRatio1@?1??InitGearRatios@cTransmission@@QAEXXZ@4PAUtGearRatio@@A,unk_c1cb34
-__local_src_Game_Vehicles_Transmission__GAME_ACCELERATION_CONST,unk_c1cb4c
-__local_src_Game_Vehicles_Transmission__GAME_VELOCITY_CONST,unk_c1cb54
-__local_src_Game_Vehicles_Transmission__G_fGravity,unk_c1cb50
-__local_src_Game_Vehicles_Transmission__HEADER_CONST_100_3_6,unk_c1cb48
-__local_src_Game_Vehicles_Transmission__HEADER_CONST_1_50,unk_c1cb44
-__local_src_Game_Vehicles_Transmission__HEADER_CONST_3_6,unk_871d44
-__local_src_Game_Vehicles_Transmission__HEADER_CONST_50,unk_871d48
 __real@00000000,fZero
 __real@3dcccccd,unk_858b1c
 __real@3e8e38eb,unk_858630

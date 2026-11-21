@@ -8,7 +8,6 @@ name,label
 ??_ECPlaceable@@UAEPAXI@Z,_ZN10CPlaceableD0Ev
 ??_L@YGXPAXIHP6EX0@Z1@Z,__vector_constructor
 ??_M@YGXPAXIHP6EX0@Z@Z,__vector_destructor
-?CopyToRwMatrix@CMatrix@@QBEXPAURwMatrixTag@@@Z,_ZNK7CMatrix14CopyToRwMatrixEP11RwMatrixTag
 ?SetRotateZOnly@CMatrix@@QAEXM@Z,_ZN7CMatrix14SetRotateZOnlyEf
 ?SetTranslate@CMatrix@@QAEXMMM@Z,_ZN7CMatrix12SetTranslateEfff
 ?gDummyMatrix@@3VCMatrix@@A,gDummyMatrix

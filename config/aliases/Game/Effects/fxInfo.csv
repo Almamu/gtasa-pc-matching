@@ -72,8 +72,6 @@ name,label
 ?GetValue@FxInfoNoise_c@@EAEXMMMMEPAX@Z,_ZN13FxInfoNoise_c8GetValueEffffhPv
 ?ProcessVerticalLine@CWorld@@SA_NABVCVector@@MAAVCColPoint@@AAPAVCEntity@@_N33333PAVCStoredCollPoly@@@Z,_ZN6CWorld19ProcessVerticalLineERK7CVectorfR9CColPointRP7CEntitybbbbbbP15CStoredCollPoly
 ?g_fxMan@@3VFxManager_c@@A,g_fxMan
-__local_src_Game_Effects_fxInfo__MAX_HORIZ_MOUSE_ACCEL,unk_85a7d8
-__local_src_Game_Effects_fxInfo__MIN_HORIZONTAL_ACCEL,unk_a9ae74
 __real@00000000,fZero
 __real@3951b717,unk_85a7d0
 __real@3a83126f,unk_858cdc

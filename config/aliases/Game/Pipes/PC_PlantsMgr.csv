@@ -48,15 +48,6 @@ name,label
 ?ms_nCurrentScanCode@CWorld@@2GA,_ZN6CWorld19ms_nCurrentScanCodeE
 _RpAtomicDestroy,_Z15RpAtomicDestroyP8RpAtomic
 _RwFrameDestroy,_Z14RwFrameDestroyP7RwFrame
-__local_src_Game_Pipes_PC_PlantsMgr_?$S12@?1??CalculateWindBending@CPlantMgr@@CAMXZ@4IA,unk_c0916c
-__local_src_Game_Pipes_PC_PlantsMgr_?RandomSeed@?1??CalculateWindBending@CPlantMgr@@CAMXZ@4IA,unk_c09168
-__local_src_Game_Pipes_PC_PlantsMgr_?nLocTriSkipCounter@?1??Update@CPlantMgr@@SAEABVCVector@@@Z@4EA,unk_c09170
-__local_src_Game_Pipes_PC_PlantsMgr_?nUpdateEntCache@?1??Update@CPlantMgr@@SAEABVCVector@@@Z@4EA,unk_c09171
-__local_src_Game_Pipes_PC_PlantsMgr__$Ed[?m_AmbientColor@CPlantMgr@@0VCRGBA@@A],nullsub_131
-__local_src_Game_Pipes_PC_PlantsMgr__$Ed[?m_ColEntCacheTab@CPlantMgr@@0PAVCPlantColEntEntry@@A],sub_856740
-__local_src_Game_Pipes_PC_PlantsMgr__$Ed[?m_LocTrisTab@CPlantMgr@@0PAVCPlantLocTri@@A],sub_856720
-__local_src_Game_Pipes_PC_PlantsMgr__MAX_HORIZ_MOUSE_ACCEL,unk_86bf10
-__local_src_Game_Pipes_PC_PlantsMgr__MIN_HORIZONTAL_ACCEL,unk_c03a40
 __real@38000100,unk_858c7c
 __real@39800000,unk_858bfc
 __real@3ac8f5c3,unk_863988

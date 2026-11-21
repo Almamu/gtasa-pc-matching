@@ -22,10 +22,6 @@ name,label
 ?ms_fTimeScale@CTimer@@2MA,_ZN6CTimer13ms_fTimeScaleE
 ?ms_fTimeStep@CTimer@@2MA,_ZN6CTimer12ms_fTimeStepE
 ?timerDef@@3UTimerDefinition@@A,_timerFunction
-__local_src_Game_Core_Timer__gSuspendDepth,_renderTimerPauseCount
-__local_src_Game_Core_Timer__gTimerRunning,_enableTimedebug
-__local_src_Game_Core_Timer__oldTimerValue,_renderStartTimeLow
-__local_src_Game_Core_Timer__suspendTimerValue,_renderTimerPauseTimeLow
 __real@3727c5ac,unk_858c14
 __real@3c23d70a,unk_858c58
 __real@3d4ccccd,g_blendDistInv_

@@ -13,16 +13,6 @@ name,label
 ?ms_nCurrentScanCode@CWorld@@2GA,_ZN6CWorld19ms_nCurrentScanCodeE
 ?ms_pObjectPool@CPools@@2PAV?$CPool@VCObject@@VCCutsceneObject@@@@A,_ZN6CPools14ms_pObjectPoolE
 ?ms_pVehiclePool@CPools@@2PAV?$CPool@VCVehicle@@VCHeli@@@@A,_ZN6CPools15ms_pVehiclePoolE
-__local_src_Game_Task_cover__$Ed[?m_ListOfProcessedBuildings@CCover@@2VCPtrListDoubleLink@@A],unknown_libname_202
-__local_src_Game_Task_cover__GAME_ACCELERATION_CONST,unk_c197bc
-__local_src_Game_Task_cover__GAME_VELOCITY_CONST,unk_c197c4
-__local_src_Game_Task_cover__G_fGravity,unk_c197c0
-__local_src_Game_Task_cover__HEADER_CONST_100_3_6,unk_c197b8
-__local_src_Game_Task_cover__HEADER_CONST_1_50,unk_c197b4
-__local_src_Game_Task_cover__HEADER_CONST_3_6,unk_870e0c
-__local_src_Game_Task_cover__HEADER_CONST_50,unk_870e10
-__local_src_Game_Task_cover__MAX_HORIZ_MOUSE_ACCEL,unk_870e08
-__local_src_Game_Task_cover__MIN_HORIZONTAL_ACCEL,unk_c197b0
 __real@00000000,fZero
 __real@3ba3d70a,unk_858b4c
 __real@3c23d70a,unk_858c58

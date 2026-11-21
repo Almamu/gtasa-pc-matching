@@ -2988,7 +2988,19 @@ allocator's log, as `tv0`.
 ### Count-fragile functions
 
 Some functions only match while a symbol sits in one window of its bucket, so a declaration added to a header they
-include, or an accept above them in their file, can flip them. The known ones are:
+include, or an accept above them in their file, can flip them.
+
+When a flip shows only in the full link, read where build.py says. A failing build prints *file offsets*, and `.text`'s
+file offset is its address minus 0x400c00. A flip in 55a780 at 55ae10 prints as 0x15a210, which read as an address is
+55a210 (FindCriminalRatingString). That's the function before it, and try-func rightly says it matches; 5f8467 in
+5f8180 reads as 5f7867, in 5f7800 (dat13's "try-func matches but the link flips", 2026-11-21). build.py now names each
+differing function under the offsets.
+
+try-func itself does see a flip, against a matching build or with the compact exe copied over
+build/gta_sa_original.exe. dat14 checked it with three declarations ahead of PedGroup.cpp's includes: try-func failed
+5f8180, the link differed in 5f8180, and try-func failed it again against the compact exe.
+
+Against a failing build it compares with that build, which already has the flipped code, and says nothing. The known ones are:
 - Stats.cpp's `CStats::ConstructStatLine` (55a780);
 - ControllerConfig.cpp's `GetControllerSettingTextKeyBoard` (52fe10);
 - Init_overlay.cpp's `cHandlingDataMgr::LoadHandlingData` (5bd830);

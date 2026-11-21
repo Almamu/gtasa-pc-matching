@@ -36,8 +36,6 @@ _SoundConverterFillBuffer,sub_818570
 _SoundConverterOpen,sub_818430
 _SoundConverterSetInfo,sub_818510
 _TerminateQTML,sub_819770
-__local_src_Game_Audio_AudioFileQT__MAX_HORIZ_MOUSE_ACCEL,unk_85f36c
-__local_src_Game_Audio_AudioFileQT__MIN_HORIZONTAL_ACCEL,unk_b61d74
 __real@3cb9c278,unk_85f390
 __real@3d800000,unk_858620
 __real@4f800000,unk_858c54

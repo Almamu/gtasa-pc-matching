@@ -2109,7 +2109,10 @@ void CBike::PreRender()
             if (bMoreSkidMarks[i])
                 nWheelParticleFlags += 2;
 
-            fOutsideVector = RideAnimData.m_fLeanAngle > 0.0f ? -1.0f : 1.0f;
+            if (RideAnimData.m_fLeanAngle > 0.0f)
+                fOutsideVector = -1.0f;
+            else
+                fOutsideVector = 1.0f;
 
             AddSingleWheelParticles(m_aWheelState[i], m_nWheelStatus[i], m_aRatioHistory[nUseWheelLine], fTempSpeed,
                                     &m_aWheelColPoints[nUseWheelLine], &vecRearWheelColPoint, fOutsideVector, i,

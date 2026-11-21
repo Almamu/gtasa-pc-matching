@@ -27,15 +27,6 @@ name,label
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?ms_fTimeStep@CTimer@@2MA,_ZN6CTimer12ms_fTimeStepE
 ?ms_nGameClockHours@CClock@@2EA,_ZN6CClock18ms_nGameClockHoursE
-__local_src_Game_Renderer_birds_?BirdIndices@?BB@??Render@CBirds@@SAXXZ@4PAIA,unk_8d52f8
-__local_src_Game_Renderer_birds_?UCoors@?BD@??Render@CBirds@@SAXXZ@4PAMA,unk_8d52b8
-__local_src_Game_Renderer_birds_?VCoors@?BD@??Render@CBirds@@SAXXZ@4PAMA,unk_8d5298
-__local_src_Game_Renderer_birds_?YCoors@?BD@??Render@CBirds@@SAXXZ@4PAMA,unk_8d52d8
-__local_src_Game_Renderer_birds__BirdOffsetInFlockX,unk_8d5250
-__local_src_Game_Renderer_birds__BirdOffsetInFlockY,unk_8d5268
-__local_src_Game_Renderer_birds__BirdOffsetInFlockZ,unk_8d5280
-__local_src_Game_Renderer_birds__MAX_HORIZ_MOUSE_ACCEL,unk_87281c
-__local_src_Game_Renderer_birds__MIN_HORIZONTAL_ACCEL,unk_c6a8a8
 __real@00000000,fZero
 __real@38000100,unk_858c7c
 __real@3b03126f,unk_858f44
