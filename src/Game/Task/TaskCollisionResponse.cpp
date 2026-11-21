@@ -776,7 +776,8 @@ void CTaskSimpleKillPedWithCar::DamageCarBonnet(const CPed *pPed) const
     CPhysical *pBonnet = ((CAutomobile *)m_pVehicle)->RemoveBonnetInPedCollision();
     if (!pBonnet)
         return;
-    if (rand() * (1.0f / RAND_MAX) > 0.5f)
+    // libGTASA inlines GetRandomNumberInRange(float, float) here (1029; Android's `+ 0.0f` is its body's min)
+    if (CGeneral::GetRandomNumberInRange(0.0f, 1.0f) > 0.5f)
         pBonnet->SetMoveSpeed(pPed->m_vecMoveSpeed + 0.1f * m_pVehicle->GetMatrix().GetRight() +
                               0.5f * m_pVehicle->GetMatrix().GetUp());
     else
@@ -1278,7 +1279,10 @@ void CTaskComplexWalkRoundBuildingAttempt::ComputeMoveDir(const CPed &ped, CVect
 
 void CTaskComplexWalkRoundBuildingAttempt::AddNormalToMoveDir(CVector &vMoveDir) const
 {
-    vMoveDir += 0.35f * m_vNormal;
+    // the DWARF's local n (1835), FromMultiply and += inlined at 1837 and 1838
+    CVector n;
+    n.FromMultiply(m_vNormal, 0.35f);
+    vMoveDir += n;
 }
 
 // The step to the next side as an if/else (the original's `sub 2`/`sub 3`), and no `== true` on the clear test.
