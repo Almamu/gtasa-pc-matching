@@ -1087,7 +1087,14 @@ void CGameLogic::SetUpSkip(CVector DestCoors, float DestOrientation, bool bAfter
 {
     ClearSkip(false);
 
-    SkipState = bAfterMission ? SK_READY_TO_GO_AFTER_MISSION : SK_READY_TO_GO;
+    if (bAfterMission)
+    {
+        SkipState = SK_READY_TO_GO_AFTER_MISSION;
+    }
+    else
+    {
+        SkipState = SK_READY_TO_GO;
+    }
     SkipDestination = DestCoors;
     SkipDestinationOrientation = DestOrientation;
     SkipTimer = CTimer::GetTimeInMilliseconds();

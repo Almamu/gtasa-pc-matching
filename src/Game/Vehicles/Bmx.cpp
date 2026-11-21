@@ -315,7 +315,10 @@ void CBmx::ProcessDrivingAnims(CPed *pPed, bool8 playRadioAnim)
         pAnimDriveBy = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_BIKE_DRIVEBY_FORWARD);
 
     float fLeanBlendLimit;
-    fLeanBlendLimit = m_fControlPedaling > 5.0f ? BMX_PEDAL_BLENDOUTLIMIT_SPRINT : BMX_PEDAL_BLENDOUTLIMIT;
+    if (m_fControlPedaling > 5.0f)
+        fLeanBlendLimit = BMX_PEDAL_BLENDOUTLIMIT_SPRINT;
+    else
+        fLeanBlendLimit = BMX_PEDAL_BLENDOUTLIMIT;
 
     if (CMaths::Abs(RideAnimData.m_fLeanAngle) < fLeanBlendLimit && RideAnimData.m_fLeanFwd < fLeanBlendLimit &&
         fForwardSpeed > BMX_PEDAL_SPEEDLOWLIM && pAnimDriveBy == NULL)
@@ -594,7 +597,10 @@ void CBmx::PreRender()
             if (bMoreSkidMarks[i])
                 nWheelParticleFlags += 2;
 
-            fOutsideVector = RideAnimData.m_fLeanAngle > 0.0f ? -1.0f : 1.0f;
+            if (RideAnimData.m_fLeanAngle > 0.0f)
+                fOutsideVector = -1.0f;
+            else
+                fOutsideVector = 1.0f;
 
             AddSingleWheelParticles(m_aWheelState[i], m_nWheelStatus[i], m_aRatioHistory[nUseWheelLine], fTempSpeed,
                                     &m_aWheelColPoints[nUseWheelLine], &vecRearWheelColPoint, fOutsideVector, i,

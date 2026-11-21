@@ -23755,8 +23755,7 @@ rdata/00866968.asm
 rdata/0086696c_aHud.asm
 rdata/00866d08_unk_866d08.asm
 rdata/00866d14_unk_866d14.asm
-rdata/00866e3d.asm
-rdata/00866e50_unk_866e50.asm
+rdata/00866e40.asm
 rdata/00866f3c_unk_866f3c.asm
 rdata/00866f60_ZTV7CObject.asm
 rdata/00866fc0_unk_866fc0.asm
