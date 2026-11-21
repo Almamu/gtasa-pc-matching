@@ -19,6 +19,10 @@ void _rwD3D9MatrixMultiplyTranspose(D3DMATRIX *dstMat, const RwMatrix *matA, con
    its own driver, so only the names and signatures come from the SDK, and the bodies come from the asm. The matrices
    the vertex shaders are given are D3D ones, transposed: three rows of four, a row per output coordinate */
 
+/* The SDK object's only .rdata (882d90, ahead of ssematbl.obj's 8-aligned .rdata), a static nothing in the object reads:
+   its name is the object's symbol */
+static const RwReal One = (RwReal)1.0;
+
 /* Each product bracketed: VC6 orders the terms of the sums as the original does only then */
 void
 _rwD3D9MatrixMultiplyTranspose(D3DMATRIX *dstMat, const RwMatrix *matA, const RwMatrix *matB)

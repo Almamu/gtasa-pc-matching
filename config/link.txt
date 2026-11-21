@@ -23764,6 +23764,7 @@ rdata/0086a410_unk_86a410.asm
 rdata/0086a45c_unk_86a45c.asm
 rdata/0086a470_aSkipicona.asm
 rdata/0086ab80_unk_86ab80.asm
+rdata/0086ab84_unk_86ab84.asm
 rdata/0086ab88_unk_86ab88.asm
 rdata/0086b300_unk_86b300.asm
 rdata/0086b958_unk_86b958.asm
@@ -24432,7 +24433,6 @@ bss/00c02c28_unk_c02c28.asm
 bss/00c02c68_ZN23CCustomBuildingPipeline11ObjPipelineE.asm
 bss/00c02c70_unk_c02c70.asm
 bss/00c02cb0_unk_c02cb0.asm
-bss/00c02d18_ZN24CCustomCarEnvMapPipeline21fakeEnvMapPipeMatDataE.asm
 bss/00c02d38_matrix2.asm
 bss/00c02db8_ZN14CGrassRenderer13m_windBendingE.asm
 bss/00c03980_ZN9CPlantMgr10m_scanCodeE.asm

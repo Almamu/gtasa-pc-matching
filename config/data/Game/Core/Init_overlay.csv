@@ -1,5 +1,6 @@
 address,source,symbol,size,fill
 86696c,src/Game/Core/Init_overlay.cpp,??_C@_03HDICPLBH@hud?$AA@,4,00
+86a45c,src/Game/Core/Init_overlay.cpp,_MAX_HORIZ_MOUSE_ACCEL,20,00
 86a470,src/Game/Core/Init_overlay.cpp,??_C@_09INAHPHAC@SkipIconA?$AA@,12,00
 86a47c,src/Game/Core/Init_overlay.cpp,??_C@_08OCBIGBJ@SkipIcon?$AA@,12,00
 86a488,src/Game/Core/Init_overlay.cpp,??_C@_0BA@PJLLJHEG@radarRingPlaneA?$AA@,16,00
@@ -116,6 +117,8 @@ address,source,symbol,size,fill
 86ab5c,src/Game/Core/Init_overlay.cpp,??_C@_0L@CFJDNIFJ@RANDOM?4ped?$AA@,12,00
 86ab68,src/Game/Core/Init_overlay.cpp,??_C@_03PKAJCHBH@ped?$AA@,4,00
 86ab6c,src/Game/Core/Init_overlay.cpp,??_C@_0BE@IJMHOBNI@MODELS?2PARTICLE?4TXD?$AA@,20,00
+86ab80,src/Game/Core/Init_overlay.cpp,__real@40566666,4,00
+86ab84,src/Game/Core/Init_overlay.cpp,__real@40bb3333,4,00
 8a4e88,src/Game/Core/Init_overlay.cpp,_$S2,32,00
 8d128c,src/Game/Core/Init_overlay.cpp,_WeaponFilenames,48,00
 bd0114,src/Game/Core/Init_overlay.cpp,_savedD3DDeviceRestoreCallback,36,00
