@@ -104,6 +104,7 @@ void CPopCycle::Update()
 
     m_nCurrentTimeIndex = CClock::GetGameClockHours() / 2;
 
+    CPlayerInfo *pPlayer;
     CVector PlayerPos = FindPlayerCentreOfWorld(CWorld::PlayerInFocus);
 
     if (PlayerPos.z < 950.0f || m_pCurrZoneInfo == NULL)

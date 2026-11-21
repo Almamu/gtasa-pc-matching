@@ -1760,6 +1760,7 @@ void CStreaming::DeleteAllRwObjects()
 {
     CVector cameraPosn;
     int32 posnSectorX, posnSectorY;
+    int32 nLeft, nBottom, nRight, nTop;
     int32 i;
 
     cameraPosn = TheCamera.GetPosition();

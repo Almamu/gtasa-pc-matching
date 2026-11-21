@@ -626,6 +626,7 @@ bool CPickups::Save()
 {
     Int32 Pickup;
     UInt16 loop;
+    CObject *pObject, *pObject2;
 
     for (Pickup = 0; Pickup < NUMPICKUPS; Pickup++)
         CGenericGameStorage::SaveDataToWorkBuffer(&aPickUps[Pickup], sizeof(CPickup));
@@ -1908,6 +1909,8 @@ void CTheScripts::Save()
     Int32 NumberOfBytesForGlobalVariables, NumberOfActiveScripts;
     UInt32 loop, EntType, BuildingIndex, EntityIndex;
     UInt8 *pTempProgramCounter;
+    Int8 TempInt8;
+    Int16 TempInt16;
     CRunningScript *pCurrActiveScript;
     UInt32 StackPointer;
     UInt16 ScriptIndex;
@@ -2058,6 +2061,7 @@ void CTheScripts::Load()
     Int32 TempInt32;
     CRunningScript *pNewScript;
     CRunningScript *pTempNext, *pTempPrevious;
+    uint8 TempBuffer[8];
     UInt32 StackPointer;
     UInt16 ScriptIndex;
     Int32 ScriptSpaceIndex, BytesToLoad;

@@ -1473,6 +1473,8 @@ C3dMarker *C3dMarkers::PlaceMarkerSet(uint32 nIdentifier, uint16 nType, CVector 
 
 void CCheckpoints::Render()
 {
+    CCheckpoint *pCP;
+
     for (int32 i = 0; i < 32; i++)
     {
         if (m_aCheckPtArray[i].m_bIsUsed)

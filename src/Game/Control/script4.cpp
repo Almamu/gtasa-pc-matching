@@ -199,6 +199,7 @@ void CTheScripts::AddToInvisibilitySwapArray(CEntity *pEnt, bool bVisible)
 void CTheScripts::UndoBuildingSwaps()
 {
     UInt16 loop;
+    uint32 CurrentModelIndex;
 
     for (loop = 0; loop < 25; loop++)
     {

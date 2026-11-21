@@ -1677,6 +1677,8 @@ void CVehicleModelInfo::DeleteVehicleColourTextures()
 
 void CVehicleModelInfo::LoadEnvironmentMaps()
 {
+    char *environmentMapNames[6];
+
     int32 particleTxdId = CTxdStore::FindTxdSlot("particle");
 
     CTxdStore::PushCurrentTxd();

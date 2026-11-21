@@ -201,6 +201,8 @@ void CVisibilityPlugins::RenderWeaponPedsForPC()
 {
     CLink<CPed *> *pLink = ms_weaponPedsForPC.GetLast()->GetPrevious();
     CPed *pPed;
+    RwFrame *pWeaponFrame;
+    RwMatrix *pWeaponMatrix;
     RpHAnimHierarchy *pHierarchy;
 
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);

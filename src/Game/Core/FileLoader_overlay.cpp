@@ -2257,6 +2257,7 @@ void CVehicleModelInfo::LoadVehicleColours()
     CVehicleModelInfo *pModelInfo;
     int32 num;
     int32 i;
+    char *tempStr;
 
     fd = CFileMgr::OpenFile("DATA\\CARCOLS.DAT", "r");
 

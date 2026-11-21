@@ -983,6 +983,7 @@ void CPostEffects::CCTV()
     RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
     RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
 
+    Int32 intensity;
     ImmediateModeRenderStatesStore();
     ImmediateModeRenderStatesSet();
     for (Int32 i = 0; i < numLines; i++)

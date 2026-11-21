@@ -320,6 +320,7 @@ bool CreateTxdImageForVideoCard()
     // is a guess
     char *pZero = new char[0x800];
     CDirectory *pDirectory = new CDirectory(5000);
+    CDirectory::DirectoryInfo dirInfo;
 
     return true;
 }
