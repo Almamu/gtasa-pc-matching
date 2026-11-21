@@ -1,3 +1,8 @@
+// <limits> (VC7's): including it makes every numeric_limits specialisation's static constants, as COMDATs, and the
+// original's file has them after its .rdata (859f90-85a0c4), the first file in link order to have them. Ahead of the
+// game's headers, as the precompiled header writes the file's data last defined first. Nothing reads them; what the
+// original included that brought it in is unknown
+#include <limits>
 #include "script.h"
 #include "commands.h"
 // Camera.h ahead of the headers that bring handlingMgr.h: the original's .rdata has MAX_HORIZ_MOUSE_ACCEL ahead of 3.6f

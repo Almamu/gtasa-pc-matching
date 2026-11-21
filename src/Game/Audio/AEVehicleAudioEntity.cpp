@@ -562,6 +562,14 @@ static float AE_DAMAGED_HELI_FREQ_VARIANCE = 0.1f;
 static float fPlaneVol[3][2] = {{0.0f, 0.0f}, {0.15f, 0.3f}, {1.0001f, 1.0f}};
 static float fHeliFreq[5][2] = {{0.0f, 0.0f}, {0.15f, 0.0f}, {0.38f, 0.6f}, {0.63f, 1.0f}, {1.0001f, 1.0f}};
 static float fHeliVol[5][2] = {{0.0f, 0.0f}, {0.15f, 0.0f}, {0.38f, 0.4f}, {0.63f, 0.7f}, {1.0001f, 1.0f}};
+// The original's .bss (b6b9e4-b6b9f4) has AE_RAIN_ON_CAR_OFFSET between AE_CAR_ROAD_NOISE_GRASS_VOL_OFFSET and
+// AE_LEARJET_THRUST_MAX_VOL, the DWARF's order (5689), with a zero dword on each side that nothing reads. The `= 0.0f`
+// puts them among the file's zero-initialised statics, which come out in definition order (K)
+// real name unknown: nothing reads it; named from its place ahead of AE_RAIN_ON_CAR_OFFSET (was unk_b6b9e8)
+static float AE_RAIN_ON_CAR_UNUSED_1 = 0.0f;
+static float AE_RAIN_ON_CAR_OFFSET = 0.0f;
+// real name unknown: nothing reads it; named from its place after AE_RAIN_ON_CAR_OFFSET (was unk_b6b9f0)
+static float AE_RAIN_ON_CAR_UNUSED_2 = 0.0f;
 static float AE_LEARJET_FRONT_MAX_VOL = 8.0f;
 static float AE_LEARJET_REAR_MAX_VOL = 8.0f;
 static float AE_LEARJET_THRUST_MAX_VOL = 0.0f;
@@ -601,8 +609,6 @@ static float AE_BOAT_DISTANT_ROLL_OFF = 5.0f;
 static float AE_WATER_SKIM_ROLL_OFF = 2.5f;
 static float AE_UNDER_WATER_FREQ_SCALING = 0.185f;
 static float AE_UNDER_WATER_VOLUME_INCREASE = 6.0f;
-static float AE_RAIN_ON_CAR_OFFSET = 0.0f;
-static float AE_RC_AIRCRAFT_MAX_VOL = 0.0f;
 static float AE_TRAIN_DISTANT_ROLL_OFF = 4.5f;
 static float AE_TRAIN_BRAKE_ROLL_OFF = 3.5f;
 static float AE_TRAIN_ENGINE_ROLL_OFF = 4.5f;
@@ -611,6 +617,8 @@ static float AE_TRAIN_MAX_FREQ = 1.2f;
 static float AE_TRAIN_MIN_FREQ = 0.8f;
 static float AE_TRAIN_FREQ_RANGE = AE_TRAIN_MAX_FREQ - AE_TRAIN_MIN_FREQ;
 static float AE_TRAIN_ENGINE_MIN_VOLUME = 0.0f;
+// the DWARF's order (9190, 9651): the original's .bss has it after AE_TRAIN_ENGINE_MIN_VOLUME (b6ba04)
+static float AE_RC_AIRCRAFT_MAX_VOL = 0.0f;
 static float AE_TRAIN_ENGINE_MAX_VOLUME = 9.0f;
 static float AE_TRAIN_ENGINE_VOLUME_RANGE = AE_TRAIN_ENGINE_MAX_VOLUME - AE_TRAIN_ENGINE_MIN_VOLUME;
 static float AE_TRAIN_ENGINE_PLAYER_VOLUME_BOOST = 3.0f;
@@ -731,7 +739,8 @@ static float AE_MOVING_PART_ANDROM_DOWN_VOLUME = 21.0f;
 static float AE_MOVING_PART_ANDROM_UP_FREQ = 1.0f;
 static float AE_MOVING_PART_ANDROM_DOWN_FREQ = 0.8f;
 
-// s_DummyEngineSlots is only declared: defined, the check finds its slots at several offsets of .bss
+// Android's definitions (489-491) and PC's three, which come out last defined first (b6b98c-b6b9c8)
+tDummyEngineSlot CAEVehicleAudioEntity::s_DummyEngineSlots[10];
 tVehicleAudioSettings *CAEVehicleAudioEntity::s_pVehicleAudioSettingsForRadio;
 Int16 CAEVehicleAudioEntity::s_NextDummyEngineSlot;
 Bool8 CAEVehicleAudioEntity::s_HelicoptorsDisabled;
