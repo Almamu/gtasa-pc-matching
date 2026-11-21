@@ -18,8 +18,8 @@ char gGxtString[550];
 char gGxtString2[550];
 char GxtErrorString[25];
 
-// The original's .data has UpperCaseTable first (8d3038) and FrenchUpperCaseTable after it (8d30b8): Android defines
-// them the other way round
+// libGTASA's order (DWARF: UpperCaseTable 521, FrenchUpperCaseTable 531), which the original's .data has too (8d3038,
+// 8d30b8); Android's text has them the other way round
 static unsigned char UpperCaseTable[128] = {
     128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149,
     150, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148,
