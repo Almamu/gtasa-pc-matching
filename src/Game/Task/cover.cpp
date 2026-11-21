@@ -117,17 +117,13 @@ void CCover::Update()
         while (i--)
         {
             pObj = ObjectPool.GetSlot(i);
-            if (pObj)
+            if (pObj && pObj->GetMatrix().GetUp().z > 0.95f)
             {
-                if (pObj->GetMatrix().GetUp().z > 0.95f)
+                if (pObj->CanBeUsedToTakeCoverBehind())
                 {
-                    bool bCanBeUsed = pObj->CanBeUsedToTakeCoverBehind();
-                    if (bCanBeUsed)
+                    if ((FindPlayerCoors() - pObj->GetPosition()).Magnitude2D() < 25.0f)
                     {
-                        if ((FindPlayerCoors() - pObj->GetPosition()).Magnitude2D() < 25.0f)
-                        {
-                            AddCoverPoint(COVTYPE_OBJECT, pObj, NULL, 0, 255);
-                        }
+                        AddCoverPoint(COVTYPE_OBJECT, pObj, NULL, 0, 255);
                     }
                 }
             }
@@ -531,22 +527,23 @@ bool CCover::FindCoordinatesCoverPoint(CCoverPoint *pCoverPoint, CPed *pPed, CVe
         case COVTYPE_VEHICLE:
         {
             CVehicle *pVeh = (CVehicle *)pCoverPoint->m_pEntity;
-            if (pVeh == NULL)
-                return false;
-
-            CPointList Points;
-            CColModel &ColModel = CModelInfo::GetModelInfo(pVeh->GetModelIndex())->GetColModel();
-            CFormation::FindCoverPointsBehindBox(&Points, TargetCoors, &pVeh->GetMatrix(),
-                                                 &ColModel.GetBoundOffset(), &ColModel.GetBoundBoxMin(),
-                                                 &ColModel.GetBoundBoxMax(), 1000000.0f);
-            if (Points.m_nPoints == 2)
+            if (pVeh)
             {
-                if ((Points.m_aPoints[0] - pPed->GetPosition()).Magnitude2D() <
-                    (Points.m_aPoints[1] - pPed->GetPosition()).Magnitude2D())
-                    ResultCoors = Points.m_aPoints[0];
-                else
-                    ResultCoors = Points.m_aPoints[1];
-                return true;
+                CPointList Points;
+                CFormation::FindCoverPointsBehindBox(
+                    &Points, TargetCoors, &pVeh->GetMatrix(),
+                    &CModelInfo::GetColModel(pVeh->GetModelIndex()).GetBoundOffset(),
+                    &CModelInfo::GetColModel(pVeh->GetModelIndex()).GetBoundBoxMin(),
+                    &CModelInfo::GetColModel(pVeh->GetModelIndex()).GetBoundBoxMax(), 1000000.0f);
+                if (Points.m_nPoints == 2)
+                {
+                    if ((Points.m_aPoints[0] - pPed->GetPosition()).Magnitude2D() <
+                        (Points.m_aPoints[1] - pPed->GetPosition()).Magnitude2D())
+                        ResultCoors = Points.m_aPoints[0];
+                    else
+                        ResultCoors = Points.m_aPoints[1];
+                    return true;
+                }
             }
             return false;
         }

@@ -31,24 +31,23 @@ void CEventGroup::Flush(const bool bKeepJoinGroupScriptCommands)
         for (i = 0; i < m_iNoOfEvents; i++)
         {
             CEvent *pEvent = m_events[i];
-            if (pEvent->GetEventType() == CEventTypes::EVENT_SCRIPT_COMMAND)
+            if (pEvent->GetEventType() == CEventTypes::EVENT_SCRIPT_COMMAND &&
+                ((CEventScriptCommand *)pEvent)->GetTask() && ((CEventScriptCommand *)pEvent)->GetTask()->GetTaskType() == CTaskTypes::TASK_COMPLEX_BE_IN_GROUP)
             {
-                CTask *pTask = ((CEventScriptCommand *)pEvent)->GetTask();
-                if (pTask && pTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_BE_IN_GROUP)
-                {
-                    pEventToKeep = m_events[i];
-                    m_events[i] = NULL;
-                    break;
-                }
+                pEventToKeep = m_events[i];
+                m_events[i] = NULL;
+                break;
             }
         }
     }
+
     int i;
     for (i = 0; i < m_iNoOfEvents; i++)
     {
-        if (m_events[i])
+        CEvent *pEvent = m_events[i];
+        if (pEvent)
         {
-            delete m_events[i];
+            delete pEvent;
             m_events[i] = NULL;
         }
     }
