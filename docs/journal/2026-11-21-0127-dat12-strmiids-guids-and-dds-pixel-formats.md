@@ -22,4 +22,4 @@ isn't known. 859704-859814 is d3d9.h's 17 IIDs in reverse definition order, afte
 has rows for, between entryexits.cpp's and gamelogic.cpp's `.rdata`. So a unit with INITGUID that includes ddraw.h
 and d3d9.h sits there, and none of ours does. Both stay.
 
-**Gates:** see the pull request.
+**Gates:** see the pull request. data-coverage.py on 9785fd46f and after: `.rdata` 0x1442 bytes in 62 files to 0x118e in 52.
