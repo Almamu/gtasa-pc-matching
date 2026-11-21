@@ -1,0 +1,67 @@
+# A diff's count cost per fragile unit is predicted from one logging compile per unit and a 64-shift map
+
+Family: tools
+
+**Symptom:** a header (or .cpp) change has to be checked against the count-fragile functions
+([count-fragile functions](../decompiling.md#count-fragile-functions)) before it lands. run-tool won't run
+`count-windows.py`, so windows get probed by hand one try-func at a time, and two PRs that each fit can overflow a window
+together (Stats.cpp's 55a780 after #3640 and #3642,
+[11-21-0120](2026-11-21-0120-two-data-placements-that-each-fit-a-count-window-can-overflow-it-together-so-measure-them-combined.md)).
+
+**Try:** map every window in one run, then size each change against the map without compiling. crO (2026-11-21) made
+both as scripts in `~/.cache/gtasa-pc/research/crO/bin/` (usage in its `README.txt`); they only drive run-tool's
+try-func.py and logging-cl.py.
+
+- **The map** (`cwprobe.py --repo WT --full --json OUT`): per top-of-file shift, one `try-func.py SOURCE --flags
+  /FI<pad>` per fragile unit reads all of that unit's fragile functions at once; the pad goes ahead of the precompiled
+  header (build.py makes a PCH per flag set, the pad included), and the first unit of a shift builds that PCH for the
+  others. All 13 units at all 64 shifts took 7 minutes at 8 jobs (832 compiles), -16..+16 about half that. A `c` marks a
+  function whose only problems are references "from another function" (its own bytes keep: 4e6f60 at shifts 28-42 is
+  4e6c30's cascade, as crB found). Rooms on main 877732bf5 (`-a..+b` = symbols that can go ahead of every key):
+
+  | unit | functions (room) | joint |
+  |-|-|-|
+  | Camera.cpp | 518500 -31..0, 51a740 -10..+2, 51b120 -15..+27, 51b850 -11..+10 | **-10..0** |
+  | PedGroup.cpp | 5f8180 | **-5..0** |
+  | Stats.cpp | 55a780 (keeps at 0, 3-8, 10, 11, 13, ... 62, 63; #3665 moved it from 0..+2) | **-2..0** |
+  | ControllerConfig.cpp | 52fe10 | **0..+2** |
+  | AEPoliceScannerAudioEntity.cpp | 4e6c30 -21..+27, 4e6f60 0..+11 | **0..+11** |
+  | carctrl.cpp | 430050 | -4..+4 |
+  | StencilShadows.cpp | 710d50 | -13..+11 |
+  | Init_overlay.cpp | 5bd830 | -21..+27 |
+  | AEPedSpeech, shopping, EventHandler, train, carai | 4e4840, 49b6a0, 4c2610, 6f8170, 41da30 | +15 or more each way |
+
+- **The predictor** (`cwbase.py` once per main, then `cwpredict.py --diff A[..B]`): one logging compile per unit gives
+  each fragile function's `refs=0` keys (crB's rule, 11-20-0038: the bytes follow only the release order, sorted by key
+  mod 64 and newest id first), and one `/E` with the precompiled header's text as a plain `/FI` gives the order symbols
+  are numbered in, the PCH's headers first. For each hunk the change costs its new lines' symbols less its old lines'
+  (the count rule of 11-19-1947 and 11-20-0038), and each key moves by the hunks placed ahead of it in that unit's
+  stream; a uniform move reads the map, keys moved apart are looked up among the release orders the 64 shifts give.
+  Two costs the tables didn't have: **defining a static data member that the class declares (`bool
+  CStats::usingSexCheat;`) costs 0**, and so does **defining a variable the file declared `extern` earlier** (`const
+  float DRIVING_STD_STAT_SPEED = ...;` after its `extern`): the symbol is the declaration's. #3643 moved two such member
+  definitions in Stats.cpp and no key moved for them; #3665 removed Stats.cpp's 18 externs and their definitions, and
+  its keys moved by the externs alone.
+- **Checked:**
+  - 987704dfa (main before #3640) to 7177a5109 (25 commits later): every key delta of all 17 fragile functions as the
+    logging compiles measured them (17 of 17), and the 64-shift maps of 7177a5109 predicted from 987704dfa's: 1078 shifts
+    right, 0 wrong, 10 unknown (Camera's keys moved apart into orders 987704dfa's sweep never made).
+  - 7177a5109 to 877732bf5 (#3665's Stats.cpp TweakFloats among six commits): every key delta again (17 of 17, Stats'
+    lists -1 and its 48 literals -19). The two groups split, into a release order no shift gives, so the predictor says
+    UNKNOWN for 55a780 there (try-func: it keeps), and the other 16 functions' maps were right at all 64 shifts.
+  - the release-order model on all three maps: shifts with the same computed order always had the same verdict (17
+    functions, 0 conflicts on each tree). Stats' 55a780 has 61 different orders in 64 shifts, so for it only a uniform
+    move (every key the same delta) can be read off the map.
+  - #3640 and #3642 on 987704dfa, whose Stats.cpp 55a780 kept at shifts 0, 2 and 3 but not 1, 4 or 5: #3640 alone is +3
+    ahead of Stats' keys (gamelogic.h's three static members, 2 each, less `FindNearestLegalDirection`'s 3), KEEP;
+    #3642 alone is +2 (cheat.h's static `m_nLastScriptBypasstime`), KEEP; both are +5, **DIFFERS**; with datB's
+    payment `GenerateCheatHashKeys()` +6, KEEP: what each tree's build found (the merge's build differs by 3 bytes at
+    55b00f, in 55a780). The logging compiles of the four trees measured the same deltas for all 17 functions. A static
+    data member is 2, not 1.
+  - try-func on a tree whose build didn't match compares against that build: on the merge of #3640 and #3642 every
+    fragile function "matches" at shift 0. cwprobe.py refuses such a worktree.
+
+Use it before landing a header change: `cwpredict.py --repo WT --diff <WT's base on main>` prints, per function, KEEP or
+DIFFERS with the keys that move and the room left round the new place; UNKNOWN (an order no shift made) still needs
+try-func. A change that lands on main moves the map's place: re-run cwbase.py and cwprobe.py on the new main (about 12
+minutes together), and predict a PR against the main it will merge with, other open PRs merged in.

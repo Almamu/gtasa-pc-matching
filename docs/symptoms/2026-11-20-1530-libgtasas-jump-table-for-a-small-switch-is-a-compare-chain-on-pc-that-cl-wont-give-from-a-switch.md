@@ -28,3 +28,6 @@ A large sparse switch does the same the other way
 ([11-16-0428](2026-11-16-0428-a-compare-chain-in-case-order-is-an-if-else-chain-where-android-has-a-switch.md)). A
 one-case switch is different: cl keeps it as written
 ([11-20-1528](2026-11-20-1528-a-one-case-switch-that-returns-is-if-x-ne-k-return-b-return-a-under-cl.md)).
+
+Why no switch spelling gets there, and how to tell from PC's bytes alone, with `GetHitLevel` (5bd360) as a third
+case: [11-21-0448](2026-11-21-0448-a-switch-compares-in-ascending-order-before-any-case-body-so-an-interleaved-or-unsorted-chain-is-an-if-chain.md).

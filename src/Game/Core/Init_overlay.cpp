@@ -2772,6 +2772,9 @@ void CTaskSimpleFight::LoadMeleeData()
 }
 
 // GetHitLevel and GetHitSound sit before LoadMeleeData, which calls them
+// An if chain where libGTASA has a switch (5298:5): PC compares H, L, G and B in that order, each followed by its return,
+// and a switch under cl 13 tests in ascending order ahead of every case (a byte-indexed table for these four), so PC's
+// text isn't mobile's switch (docs/symptoms 2026-11-21-0448)
 uint8 CTaskSimpleFight::GetHitLevel(const char *pString)
 {
     if (pString[0] == 'H')

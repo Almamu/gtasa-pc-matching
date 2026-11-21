@@ -25,6 +25,8 @@ void CWeaponInfo::Shutdown()
 {
 }
 
+// An if chain where libGTASA has a switch (its tbb on 128): PC's compares each jump past their arm, and under cl 13 any
+// switch on the four skill levels is a jump table, so PC's text isn't mobile's switch (docs/symptoms 2026-11-21-0448)
 CWeaponInfo *CWeaponInfo::GetWeaponInfo(eWeaponType WeaponType, int8 nSkillLevel)
 {
     // the skill levels' entries follow the standard ones: poor, pro and special for the 11 weapons from the pistol
