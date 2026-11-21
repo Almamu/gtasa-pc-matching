@@ -44,6 +44,9 @@ public:
     static int32 AddIplSlot(const char *pName);
     static void RemoveIplSlot(int32 index);
     static bool IsValidSlot(int32 index) { return ms_pPool->GetSlot(index) != NULL; }
+    // IsLoaded and GetFirstBuilding to GetLastDummy are declared as libGTASA's DWARF has them (IplStore.h:60, 70-73),
+    // without bodies: no unit of libGTASA defines them, and this build has no code for them
+    static bool IsLoaded(int32);
     static bool IsIgnored(int32 index)
     {
         IplDef *pIplDef = ms_pPool->GetSlot(index);
@@ -57,6 +60,10 @@ public:
     static bool LoadIplBoundingBox(int32 index, uint8 *pData, int32 size);
     static void RemoveIpl(int32 index);
     static void IncludeEntity(int32 index, CEntity *pEntity);
+    static int32 GetFirstBuilding(int32);
+    static int32 GetLastBuilding(int32);
+    static int32 GetFirstDummy(int32);
+    static int32 GetLastDummy(int32);
     static void EnableDynamicStreaming(int32 index, bool bEnable);
     static int32 SetupRelatedIpls(const char *pFilename, int32 index, CEntity **ppLoadedBuildingsArray);
     static void RemoveRelatedIpls(int32 index);
