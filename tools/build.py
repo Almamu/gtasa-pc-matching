@@ -347,6 +347,11 @@ def data_section_name(address):
     return f".d{address & 0xffffff:06x}"
 
 
+# (source, symbol) of each row of config/data/ that names a C common: it has no section, and the script gives it its
+# room (ready_object fills it in, script_lines reads it)
+COMMON_ROWS = set()
+
+
 def compile_resources():
     """The resources' object: the script compiled by rc.exe, with the icon copied next to it first, and made an
     object of by cvtres.exe. Done again only when the script or the icon changed."""
@@ -857,6 +862,16 @@ def ready_object(path, rows, suffix="", aliases=None, nonmatching=False, data=()
                      and s["parent"] == functions[row["symbol"]]]
         else:
             found = [s["section"] - 1 for s in obj.symbols.values() if s["name"] == row["symbol"] and s["section"] > 0]
+            # a C global with no value is a common, which has no section: the script gives it its room where its row
+            # says, and the symbol goes there as an alias (config/aliases) sends it to the row's label
+            common = [s for s in obj.symbols.values() if s["name"] == row["symbol"] and s["section"] == 0
+                      and s["storage"] == coff.EXTERNAL and s["value"]]
+            if not found and len(common) == 1:
+                if common[0]["value"] > int(row["size"]):
+                    sys.exit(f"{row['symbol']} in {row['source']} is a common of {common[0]['value']} bytes, "
+                             f"and config/data/ has {row['size']} for it")
+                COMMON_ROWS.add((row["source"], row["symbol"]))
+                continue
         if len(found) != 1 or obj.sections[found[0]]["flags"] & coff.EXECUTE:
             sys.exit(f"{row['symbol']} isn't in a data section of {row['source']}")
         # a draft can add to a file's own section, which only has to link then
@@ -990,6 +1005,10 @@ def script_lines(files, placed, readies, fixed, padded, aliases, library_objects
                 end = beyond[0] if beyond else 1 << 32
                 rows = [data[a] for a in data_starts[bisect.bisect_left(data_starts, start):bisect.bisect_left(data_starts, end)]]
                 for row in rows:
+                    if (row["source"], row["symbol"]) in COMMON_ROWS:
+                        base = f"__placed_{data_section_name(int(row['address'], 16))[1:]}"
+                        lines += [f"    {base} = .;", f"    . = {base} + {int(row['size']) * padded};"]
+                        continue
                     last = path == here[-1] and row is rows[-1] and int(row["fill"], 16) == 0
                     size = 0 if last else int(row["size"]) * padded
                     lines += placement(readies[row["source"]], data_section_name(int(row["address"], 16)), size,

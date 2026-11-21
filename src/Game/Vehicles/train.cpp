@@ -1500,13 +1500,13 @@ void CTrain::RemoveOneMissionTrain(CTrain *pEngine)
 void CTrain::RemoveAllTrains()
 {
     CVehiclePool &VehiclePool = CPools::GetVehiclePool();
-    Int32 i;
     CVehicle *pVeh;
 
-    i = VehiclePool.GetSize();
+    Int32 i = VehiclePool.GetSize();
     while (i--)
     {
         pVeh = VehiclePool.GetSlot(i);
+
         if (pVeh && pVeh->GetBaseVehicleType() == VEHICLE_TYPE_TRAIN)
         {
             bool bPartOfPlayerTrain = false;
