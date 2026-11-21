@@ -29,3 +29,21 @@ for is a declaration libGTASA's DWARF has and no unit defines, +2..+7 of them in
 external), and moving them there costs 55a780 the include's symbol, so the window then needs +1..+6 (or -2..-4 with
 the declaration moved); no backed payment was found (a `gString` redeclaration and loadingscreen.h are free under the
 precompiled header, and every CStats member and local static is declared already).
+
+**Paid (pay8, #3676, closes #3667):** the lists went into a new `src/Game/Core/StatsDisplayList.h`, included right
+after Stats.h as Android's Stats.cpp:19 has it (.data at 8cd8a0 unchanged), and `bHideStatUpdateMessages` went back to
+the top of the file. Those cost 55a780 2 symbols. Two declarations from libGTASA's FileLoader.h, which no libGTASA unit
+defines and PC doesn't have (its `LoadObjectTypes` has no mlo or xtra section), paid 4 more, each at the DWARF's place
+after the declaration Android's header has before it:
+
+```cpp
+    static int32 LoadTimeObject(const char *pLine);
+    // libGTASA's DWARF declares this (FileLoader.h:174), after LoadTimeObject as Android's header has it (its :133); no
+    // libGTASA unit defines it, nor does PC, whose LoadObjectTypes has no mlo section: a payment (#3499) ...
+    static int32 LoadMLO(const char *pLine);
+```
+
+and `static void LoadXtraCompsObject(const char *pLine);` (:181) after LoadPedObject. Stats sits at +6 of its 3..8 run,
+so its room went from -2..0 to -3..+2. FileLoader.h's other fragile readers, Init_overlay (-25..+23) and shopping
+(-29..+32), kept their functions. So a pad after the function does nothing, but a backed payment ahead of it in a
+header the unit reads does.

@@ -49,3 +49,16 @@ Since crJ (#3596), Camera.cpp's DWARF-backed unused locals have moved its keys, 
 fragile functions from 0 to +10
 ([11-20-1313](2026-11-20-1313-an-unused-local-moves-a-later-functions-bytes-through-a-key-its-file-declares-after-it.md));
 this file's Camera window and the 57 are from before that, and #3593 has since changed PostEffects.h's count.
+
+**Re-measured (pay8, #3676, on 35ede40f5 with crO's cwbase, cwprobe and cwpredict,
+[11-21-0444](2026-11-21-0444-a-diffs-count-cost-per-fragile-unit-is-predicted-from-one-logging-compile-per-unit-and-a-64-shift-map.md)):**
+the cost still holds, and the binding function is now `ProcessArrestCamOne` (518500). Its keys are the `"BUSTED"`
+literal, `TheText` (text.h:108) and `TheCamera` (camera.h:1073). The last two are declared inside the precompiled
+header's stream, so every header that the four blocked moves edit comes after them, and moves "BUSTED" alone. With a
+symbol added there, all four Camera functions keep only at a total of +54..+63 (+49 is UNKNOWN). So
+`GetMovingEntityPtrList` (World.h, +1) needs +53..+62 more, and `GetAnim2FireTime`, `RetAxes` and
+`GetVehicleUpgradeArray` (+2 each) need +52..+61. The DWARF-only declarations Camera reads add up to about 41, which
+isn't enough, so #2103's four moves stay blocked. World.h, WeaponInfo.h and Vehicle.h also break PedGroup's 5f8180.
+Moving the other way doesn't help either: #3622's three Camera.cpp definitions at Android's place (+14 after
+`gHandShaker`) leave 51a740 differing for every header payment of 0..57 (pay8's grid in
+`~/.cache/gtasa-pc/enum/pay8/cam3622-grid.txt`).

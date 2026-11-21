@@ -69,3 +69,19 @@ The same holds for `.data`: AEWaterCannonAudioEntity.cpp's nine `extern "C" floa
 one per line in three groups (DWARF 31-33, 35-37, 39-41, plain float, no `DW_AT_external`), and cl kept their
 definition order in `.data` (8cc278) as it does for `extern "C"` definitions; the aliases became
 `__local_src_..._NAME`.
+
+**Spell it as the DWARF types it, and include the typedef's header (aud14, #3678):** `HEAD_RANGE_MULT`'s
+`static const float` was the same bytes but not the original's spelling. libGTASA's DWARF types it with the `TweakFloat`
+typedef, whose decl_file in WeaponInfo.cpp's unit is Core/Entity.h:23. WeaponInfo.cpp didn't include Entity.h, so the
+typedef spelling needed the header too. Android's WeaponInfo.cpp includes it after WeaponInfo.h, and the DWARF's
+decl_file backs it:
+
+```cpp
+#include "WeaponInfo.h"
+#include "../Core/Entity.h"  // as Android's (TweakFloat's: libGTASA's DWARF has the typedef from Entity.h here)
+...
+static TweakFloat HEAD_RANGE_MULT = 0.04f;
+```
+
+Same bytes (whole-file try-func), and crO's cwpredict said ALL KEEP for the include. Before respelling a type to a
+typedef, check that the unit already sees the typedef. If not, the DWARF's decl_file names the header to include.
