@@ -2088,7 +2088,7 @@ void CEventHandler::ComputeVehicleDamageResponse(CEvent *pEvent, CTask *pTaskAct
         }
         case CTaskTypes::TASK_COMPLEX_CAR_DRIVE_MISSION_KILL_PED:
             if (pInflictor &&
-                (pInflictor->GetIsTypePed() || pInflictor->GetIsTypeVehicle()))
+                (pInflictor->GetType() == ENTITY_TYPE_PED || pInflictor->GetType() == ENTITY_TYPE_VEHICLE))
             {
                 // PC has no mobile settings test here
                 if (FindPlayerPed() == pEvent->GetSourceEntity() && CTheScripts::IsPlayerOnAMission() &&
@@ -2122,11 +2122,11 @@ void CEventHandler::ComputeVehicleDamageResponse(CEvent *pEvent, CTask *pTaskAct
                 }
                 else
                 {
-                    if (pInflictor->GetIsTypePed())
+                    if (pInflictor->GetType() == ENTITY_TYPE_PED)
                     {
                         m_pTaskEventResponse = new CTaskComplexKillPedOnFoot((CPed *)pInflictor, -1, 0, 0, 0, true);
                     }
-                    else if (pInflictor->GetIsTypeVehicle())
+                    else if (pInflictor->GetType() == ENTITY_TYPE_VEHICLE)
                     {
                         m_pTaskEventResponse =
                             new CTaskComplexKillPedOnFoot(((CVehicle *)pInflictor)->pDriver, -1, 0, 0, 0, true);
@@ -2137,7 +2137,7 @@ void CEventHandler::ComputeVehicleDamageResponse(CEvent *pEvent, CTask *pTaskAct
         case CTaskTypes::TASK_COMPLEX_KILL_CRIMINAL:
             if (pInflictor)
             {
-                if (pInflictor->GetIsTypePed())
+                if (pInflictor->GetType() == ENTITY_TYPE_PED)
                 {
                     if (((CPed *)pInflictor)->IsPlayer())
                     {
@@ -2148,7 +2148,7 @@ void CEventHandler::ComputeVehicleDamageResponse(CEvent *pEvent, CTask *pTaskAct
                         m_pTaskEventResponse = new CTaskComplexKillCriminal((CPed *)pInflictor, false);
                     }
                 }
-                else if (pInflictor->GetIsTypeVehicle())
+                else if (pInflictor->GetType() == ENTITY_TYPE_VEHICLE)
                 {
                     if (((CVehicle *)pInflictor)->pDriver && ((CVehicle *)pInflictor)->pDriver->IsPlayer())
                     {
@@ -2164,11 +2164,11 @@ void CEventHandler::ComputeVehicleDamageResponse(CEvent *pEvent, CTask *pTaskAct
         case CTaskTypes::TASK_COMPLEX_ROAD_RAGE:
             if (pInflictor)
             {
-                if (pInflictor->GetIsTypePed())
+                if (pInflictor->GetType() == ENTITY_TYPE_PED)
                 {
                     m_pTaskEventResponse = new CTaskComplexRoadRage((CPed *)pInflictor);
                 }
-                else if (pInflictor->GetIsTypeVehicle())
+                else if (pInflictor->GetType() == ENTITY_TYPE_VEHICLE)
                 {
                     m_pTaskEventResponse = new CTaskComplexRoadRage(((CVehicle *)pInflictor)->pDriver);
                 }

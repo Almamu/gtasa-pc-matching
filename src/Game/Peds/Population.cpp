@@ -875,7 +875,7 @@ bool CPopulation::TestRoomForDummyObject(CObject *pObject)
     Int16 Num;
     CVector Center;
     Center = pObject->GetRelatedDummy()->GetBoundCentre();
-    float Radius = CModelInfo::GetModelInfo(pObject->GetModelIndex())->GetColModel().GetBoundRadius();
+    float Radius = CModelInfo::GetColModel(pObject->GetModelIndex()).GetBoundRadius();
 
     CWorld::FindObjectsKindaColliding(Center, Radius, false, &Num, 2, NULL, false, true, true, false, false);
 

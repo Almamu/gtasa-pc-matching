@@ -132,7 +132,7 @@ CObject::~CObject()
 
     if (m_nObjectFlags.bReferencedCollision)
     {
-        CColModel &colModel = CModelInfo::GetModelInfo(m_nModelIndex)->GetColModel();
+        CColModel &colModel = CModelInfo::GetColModel(m_nModelIndex);
         CColStore::RemoveRef(colModel.GetLevel());
     }
 
@@ -247,7 +247,7 @@ void CObject::Init()
     {
         CObjectData::SetObjectData(m_nModelIndex, *this);
 
-        CColModel &colModel = CModelInfo::GetModelInfo(m_nModelIndex)->GetColModel();
+        CColModel &colModel = CModelInfo::GetColModel(m_nModelIndex);
         if (colModel.m_hasCollisionVolumes)
         {
             CColStore::AddRef(colModel.GetLevel());

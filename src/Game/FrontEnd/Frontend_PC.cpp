@@ -390,7 +390,7 @@ bool8 CMenuManager::ProcessPCMenuOptions(int8 LeftRight, bool8 EnterMenuOption)
     switch (aScreens[CurrentScreen].m_aEntries[CurrentOption].m_nAction)
     {
     case MENUOPT_ONOFF_MS_Y_INVERSION:
-        MousePointerStateHelper.m_bUpAndDownInverted = !MousePointerStateHelper.m_bUpAndDownInverted;
+        MousePointerStateHelper.SetUpAndDownInverted(!MousePointerStateHelper.m_bUpAndDownInverted);
         SaveSettings();
         break;
     case MENUOPT_ONOFF_JOY_LEFT_X_INVERSION:
