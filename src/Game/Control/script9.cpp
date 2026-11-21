@@ -7,6 +7,7 @@
 #include "../Animation/CutsceneMgr.h"
 #include "../Core/Fire.h"
 #include "../FrontEnd/Radar.h"
+// its Camera.h ahead of train.h's handlingMgr.h: the original's file works out MIN_HORIZONTAL_ACCEL first (84b020)
 #include "../ModelInfo/AtomicModelInfo.h"
 #include "../Task/TaskAnims.h"
 #include "../Task/TaskPolice.h"

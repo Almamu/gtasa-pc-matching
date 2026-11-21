@@ -21,3 +21,7 @@ unk_872ebc,__placed_d872eb0,12
 unk_872ebe,__placed_d872eb0,14
 aTrapD,__placed_d872ec0,0
 aTriggerD,__placed_d872ecc,0
+trapDisplay,__placed_dc8cde8,0
+unk_c8ce28,__placed_dc8cde8,64
+triggerDisplay,__placed_dc8cde8,128
+unk_c8cea8,__placed_dc8cde8,192

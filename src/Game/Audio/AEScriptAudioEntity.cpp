@@ -1,3 +1,4 @@
+// ahead of AEVehicleAudioEntity.h's handlingMgr.h: the original's file works out MIN_HORIZONTAL_ACCEL first (84cc40)
 #include "../Core/Camera.h"
 #include "AEScriptAudioEntity.h"
 #include "AEAudioHardware.h"

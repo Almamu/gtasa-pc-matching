@@ -13,6 +13,7 @@
 #include "../Core/World.h"
 #include "../Core/player.h"
 #include "../Maths/Maths.h"
+// its Camera.h ahead of Vehicle.h's handlingMgr.h: the original's file works out MIN_HORIZONTAL_ACCEL first (84ad20)
 #include "../ModelInfo/ModelInfo.h"
 #include "../Objects/CutsceneObject.h"
 #include "../Objects/Object.h"
@@ -33,8 +34,12 @@
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Planes.h"
 
-// Android defines it here (0xffff), but this binary has no copy: ScriptDebugLine3D is empty, so its reads drop out
-extern "C" UInt16 DbgLineColour;
+// Android's (its :43-46; libGTASA's DWARF puts it in this file): ScriptDebugLine3D is empty, so its reads drop out, but the
+// original's .data keeps it (8a61d4)
+extern "C"
+{
+    UInt16 DbgLineColour = 0xFFFF;
+}
 
 // AndOrState: 0 for a single condition; 1-8 while an AND of conditions runs (counting down the ones left),
 // 21-28 while an OR does (the last one, 21, ends it)

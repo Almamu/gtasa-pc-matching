@@ -24083,7 +24083,6 @@ data/008a5a10_xc_z.asm
 data/008a5a4c.asm
 data/008a5a80_ZN10CStreaming18ms_memoryAvailableE.asm
 data/008a5b0c.asm
-data/008a5b10_unk_8a5b10.asm
 data/008a5b20_ZN8CCarCtrl20CarDensityMultiplierE.asm
 data/008a5b2c_unk_8a5b2c.asm
 data/008a5e38_unk_8a5e38.asm
@@ -24262,7 +24261,6 @@ bss/009689dc_plugin_253F2FA_TK.asm
 bss/009689fc_unk_9689fc.asm
 bss/00969000_unk_969000.asm
 bss/00969018.asm
-bss/00969040_unk_969040.asm
 bss/00969058_unk_969058.asm
 bss/00969070_unk_969070.asm
 bss/009690e8_unk_9690e8.asm
@@ -24569,6 +24567,7 @@ bss/00c8a810_gpCrossHairTexFlight.asm
 bss/00c8a890_unk_c8a890.asm
 bss/00c8a8a8_ZN11CWeaponInfo20ms_aWeaponAimOffsetsE.asm
 bss/00c8cdbc_unk_c8cdbc.asm
+bss/00c8cde8_trapDisplay.asm
 bss/00c8cf68_windowsVersion.asm
 bss/00c92470_unk_c92470.asm
 bss/00c924e0_unk_c924e0.asm

@@ -1,4 +1,5 @@
 #include "GenericGameStorage.h"
+// Camera.h (via Weapon.h) before handlingMgr.h (via Vehicle.h): the original works out MIN_HORIZONTAL_ACCEL first (8506e0)
 #include "SaveStructures.h"
 #include "../Audio/AERadioTrackManager.h"
 #include "../Audio/RadioStations.h"

@@ -5,7 +5,7 @@ address,source,symbol,size,fill
 88e2ec,src/Game/Collision/Collision.cpp,?SphereCastVsEntity@CCollision@@SA_NPAVCColSphere@@0PAVCEntity@@@Z,36,00
 88e310,src/Game/Collision/Collision.cpp,?SphereVsEntity@CCollision@@SA_NPAVCColSphere@@PAVCEntity@@@Z,36,00
 8a4080,src/Game/Collision/Collision.cpp,_$S2,24,00
-8a5b10,src/Game/Collision/Collision.cpp,?gLimitPrecisionOfBinarySearch@@3MA,12,00
+8a5b0c,src/Game/Collision/Collision.cpp,?Reds@@3PAEA,16,00
 8a5b1c,src/Game/Collision/Collision.cpp,?gFramesToConsiderSittingOnStillTrue@?1??CheckCameraCollisionVehicles@CCollision@@SA_NHHPAVCColBox@@PAVCColSphere@@11PAVCVector@@@Z@4HA,4,00
 965590,src/Game/Collision/Collision.cpp,?gnTop@@3HA,976,00
 965960,src/Game/Collision/Collision.cpp,?matTransform@?3??TestLineOfSight@CCollision@@SA_NABVCColLine@@ABVCMatrix@@AAVCColModel@@_N3@Z@4V4@A,72,00

@@ -10,6 +10,7 @@
 #include "../skeleton/skeleton.h"
 #include "../Core/General.h"
 #include "../Core/TimeCycle.h"
+// ahead of Vehicle.h's handlingMgr.h: the original's file works out MIN_HORIZONTAL_ACCEL first (855250)
 #include "../Core/Camera.h"
 #include "../Core/World.h"
 #include "../Collision/ColStore.h"

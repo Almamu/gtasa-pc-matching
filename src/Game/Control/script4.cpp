@@ -1,3 +1,4 @@
+// ahead of AudioEngine.h's handlingMgr.h: the original's file works out MIN_HORIZONTAL_ACCEL first (84ac60)
 #include "../Core/Camera.h"
 #include "script.h"
 #include "commands.h"
