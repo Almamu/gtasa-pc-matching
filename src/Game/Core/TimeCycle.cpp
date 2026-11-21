@@ -773,9 +773,9 @@ void CTimeCycle::CalcColoursForPoint(CVector Coors, CColourSet *pResult)
         Int32 ExtraColourWeather = TUNNEL_EXTRA_COLOUR / 8 + WEATHER_EXTRACOLOURS_1;
         CColourSet Temp(ExtraColour, ExtraColourWeather);
         pResult->Interpolate(pResult, &Temp, Inter, CWeather::InTunnelness,
-                             m_nSkyTopRed[ExtraColour][ExtraColourWeather] == 0 &&
-                                 m_nSkyTopGreen[ExtraColour][ExtraColourWeather] == 0 &&
-                                 m_nSkyTopBlue[ExtraColour][ExtraColourWeather] == 0);
+                             !(m_nSkyTopRed[ExtraColour][ExtraColourWeather] ||
+                               m_nSkyTopGreen[ExtraColour][ExtraColourWeather] ||
+                               m_nSkyTopBlue[ExtraColour][ExtraColourWeather]));
     }
 
     pResult->m_fAmbientRed = (Int32)pResult->m_fAmbientRed / 255.0f;
