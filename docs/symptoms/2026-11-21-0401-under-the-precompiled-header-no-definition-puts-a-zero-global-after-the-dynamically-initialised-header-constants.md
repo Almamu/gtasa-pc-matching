@@ -37,3 +37,10 @@ selectany (as landed), a function static (contradicted by the DWARF, which has a
 another unit (contradicted by its decl_file, AnimBlendAssociation.cpp:25). The file's initialiser (84bed0, `fld
 [85c6c8]; fmul [858620]; fstp [b4ea04]; ret`) writes only b4ea04, so b4ea08 isn't a second dynamically initialised
 header constant. No natural form was found; the tag stays.
+
+**Resolved (crV):** b4ea04 and its initialiser 84bed0 aren't AnimBlendAssociation.cpp's. They belong to
+AnimBlendAssocGroup.cpp, the file before it, which reads Camera.h through Android's ModelInfo.h and BaseModelInfo.h. That
+object's whole `.rdata` and `.bss` are the 0.005 at 85c6c8 and `MIN_HORIZONTAL_ACCEL` at b4ea04, and the exe has no other
+slot for its initialiser. With the rows moved, AnimBlendAssociation.cpp reads no Camera.h, as in Android's, and Android's
+plain `bool gbInAnimCallback;` is its whole `.bss` at b4ea08. The selectany tag (#3658) is gone
+([11-21-1223](2026-11-21-1223-header-constant-initialisers-follow-the-units-read-order-and-every-unit-that-reads-camera-h-has-one.md)).

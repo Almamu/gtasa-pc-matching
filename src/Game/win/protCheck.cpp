@@ -4,9 +4,6 @@
 #include "../Core/dma.h"
 #include "../Renderer/color.h"
 #include "../Renderer/font.h"
-// the original's file works out Camera.h and handlingMgr.h's constants at startup (855e40-855ee0, #383)
-#include "../Core/Camera.h"
-#include "../Vehicles/handlingMgr.h"
 
 void NotifyTrapFire(UInt32 id)
 {

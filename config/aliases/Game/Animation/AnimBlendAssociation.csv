@@ -17,6 +17,3 @@ name,label
 ?RpAnimBlendClumpFindFrameFromHashKey@@YAPAUAnimBlendFrameData@@PAURpClump@@I@Z,sub_4d6370
 ?SetupKeyFrameCompressed@CAnimBlendNode@@QAE_NXZ,sub_4d0650
 ?UncompressAnimation@CAnimManager@@SAXPAVCAnimBlendHierarchy@@@Z,sub_4d41c0
-__local_src_Game_Animation_AnimBlendAssociation__MAX_HORIZ_MOUSE_ACCEL,unk_85c6c8
-__local_src_Game_Animation_AnimBlendAssociation__MIN_HORIZONTAL_ACCEL,unk_b4ea04
-__real@3d800000,unk_858620

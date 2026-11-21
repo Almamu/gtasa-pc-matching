@@ -6,16 +6,11 @@
 #include "AnimManager.h"
 #include "RpAnimBlend.h"
 #include "../RwStuff/MemoryMgr.h"
-// not in Android's, but the original's file works out Camera.h's MIN_HORIZONTAL_ACCEL at startup (84bed0, #383)
-#include "../Core/Camera.h"
 
-// FAKEMATCH (#3658): Android's and libGTASA's (AnimBlendAssociation.cpp:25) global, which nothing on PC reads. The
-// original has it at b4ea08, after this file's MIN_HORIZONTAL_ACCEL (b4ea04; b4ea00 is d3d9raster.c's
-// VideoMemoryRastersFreeList), but cl 13 puts a zero global ahead of the dynamically initialised header constants
-// however it's defined (plain, `= false`, ahead of the includes, at the end of the file, with Camera.h included
-// first or last, declared in the precompiled header), so selectany gives it a section of its own, placed at b4ea08.
-// Nothing else does that but a function's static, and the DWARF has a file-level external global
-__declspec(selectany) bool gbInAnimCallback;
+// Android's and libGTASA's (AnimBlendAssociation.cpp:25) global, which nothing on PC reads: this file's whole .bss
+// (b4ea08). The Camera.h constant before it (b4ea04, written by 84bed0) is AnimBlendAssocGroup.cpp's, which reads
+// Camera.h through BaseModelInfo.h; this file reads no Camera.h, as in Android's
+bool gbInAnimCallback;
 
 CAnimBlendStaticAssociation::CAnimBlendStaticAssociation()
     : m_bitsFlag(0),
