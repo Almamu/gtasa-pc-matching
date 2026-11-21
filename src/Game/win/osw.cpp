@@ -2270,7 +2270,9 @@ RwBool psInitialize()
     return TRUE;
 }
 
-extern "C" const CLSID CLSID_FilgraphManager;
+// the filter graph manager as strmiids.lib names the GUID the original reads (873ee8): CLSID_FilgraphManager has the same
+// value, at 874668
+extern "C" const CLSID CLSID_FilterGraph;
 extern "C" const GUID IID_IGraphBuilder;
 extern "C" const GUID IID_IMediaSeeking;
 extern "C" const GUID IID_IMediaControl;
@@ -2308,7 +2310,7 @@ void CreateVideoPlayer(int cmdShow, const char *file)
         return;
     }
 
-    hr = CoCreateInstance(CLSID_FilgraphManager, NULL, CLSCTX_INPROC, IID_IGraphBuilder, (void **)&graphBuilder);
+    hr = CoCreateInstance(CLSID_FilterGraph, NULL, CLSCTX_INPROC, IID_IGraphBuilder, (void **)&graphBuilder);
 
     if (FAILED(hr))
     {

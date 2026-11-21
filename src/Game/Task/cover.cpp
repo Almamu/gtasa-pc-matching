@@ -20,12 +20,16 @@
 #include "../Buildings/Building.h"
 #include "../Control/replay.h"
 
+// Android's definitions, in its order. The original's .bss (c197a4-c1a2c0) has m_NumPoints, two dwords nothing on PC
+// reads (c197a8, c197ac), the header constants, then m_aPoints and m_ListOfProcessedBuildings: with the precompiled
+// header that's the plain ones last defined first, then the `= 0` ones in definition order, so the two dwords are
+// LastTimeRecorded and SlowestTimeRecorded with zero initialisers (class K, #3296). bRenderCoverPoints isn't defined:
+// nothing on PC reads it and the section has no room for it.
 CCoverPoint CCover::m_aPoints[NUM_COVERPOINTS];
 Int32 CCover::m_NumPoints;
 CPtrListDoubleLink CCover::m_ListOfProcessedBuildings;
-bool CCover::bRenderCoverPoints;
-Int32 CCover::LastTimeRecorded;
-Int32 CCover::SlowestTimeRecorded;
+Int32 CCover::LastTimeRecorded = 0;
+Int32 CCover::SlowestTimeRecorded = 0;
 
 void CCover::Init()
 {

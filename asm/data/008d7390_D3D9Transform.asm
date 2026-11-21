@@ -3,7 +3,6 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-public _Id
 public _D3D9Transform
 public unk_8d7394
 public unk_8d7398
@@ -32,8 +31,6 @@ public unk_8d746c
 public unk_8d747c
 public unk_8d748c
 _DATA segment byte public use32 'DATA'
-_Id:
-db 09h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
 _D3D9Transform:
 db 00h,00h,080h,03Fh
 unk_8d7394:

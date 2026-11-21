@@ -19,4 +19,4 @@ address,source,symbol,size,fill
 8cdeec,src/Game/Core/World.cpp,?WORLD_PLAYER_SHIFT_DAMPING@@3MA,32,00
 8cdf0c,src/Game/Core/World.cpp,?VEHICLE_EXPLOSION_STD_MASS@?EH@??TriggerExplosionSectorList@CWorld@@SAXAAVCPtrList@@ABVCVector@@MMPAVCEntity@@2_NM@Z@4MA,4,00
 8cdf10,src/Game/Core/World.cpp,?VEHICLE_EXPLOSION_THIS_EXPLODING_MULT@?EF@??TriggerExplosionSectorList@CWorld@@SAXAAVCPtrList@@ABVCVector@@MMPAVCEntity@@2_NM@Z@4MA,4,00
-b7cba8,src/Game/Core/World.cpp,_MIs,123176,00
+b7cba8,src/Game/Core/World.cpp,_MIs,125992,00

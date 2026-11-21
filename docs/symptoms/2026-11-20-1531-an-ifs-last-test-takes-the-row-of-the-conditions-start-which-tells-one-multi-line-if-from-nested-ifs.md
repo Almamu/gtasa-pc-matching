@@ -23,3 +23,13 @@ if (pIplDef->bb.DoesIntersect(posn, -160.0f) &&
 cl gave the same bytes. `SetIfCollisionIsRequiredReducedBB` (410470, ColStore.cpp) is the same (330:5, 331:5/37,
 333:21). Where the line break itself sits is read from the short-circuit rows
 ([11-20-1052](2026-11-20-1052-a-logical-operator-starting-a-continuation-line-takes-the-short-circuit-branchs-row-so-the-line-break-shows.md)).
+
+lds5 (#3637) found it in a two-line `&&` too. `CEventGroup::Flush` (4ab370, EventGroup.cpp) had a `pTask` local and
+nested ifs; libGTASA has no `pTask` DIE, GetTask's only inlined record and its null test on line 35, and the final
+compare (`#0xf3`, the task type) at 34:16, on the first line. Nested ifs put it on the second line in the r15c splice;
+one condition gives every row but the closing brace (160 of 160 bytes), and cl's bytes are the same:
+
+```cpp
+            if (pEvent->GetEventType() == CEventTypes::EVENT_SCRIPT_COMMAND &&
+                ((CEventScriptCommand *)pEvent)->GetTask() && ((CEventScriptCommand *)pEvent)->GetTask()->GetTaskType() == CTaskTypes::TASK_COMPLEX_BE_IN_GROUP)
+```

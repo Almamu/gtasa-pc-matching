@@ -129,9 +129,10 @@ struct IDirect3DIndexBuffer9
 extern D3DCAPS9 _RwD3D9DeviceCaps;
 extern void _rwD3D9ResourceEntryInstanceDataDestroy(RwResEntry *repEntry);
 
-/* The platform's ID, written before the instanced data. It's static in the SDK's object, but a C global would have the
-   same name as the asm's label (_Id), so it's only declared: its value is rwID_PCD3D9 (9). */
-extern RwUInt32 Id;
+/* The platform's ID, written before the instanced data: the SDK object's 4-byte .data (static there too). The exe's 8
+   zero bytes after it, ahead of D3D9Transform, are the linker's padding, as d3d9vertexshaderutils.obj's .data is
+   16-aligned. */
+static RwUInt32 Id = rwID_PCD3D9;
 
 RwStream *_rpGeometryNativeWrite(RwStream *stream, const RpGeometry *geometry)
 {

@@ -55,6 +55,7 @@ address,label,member,section,symbol,size,fill
 873248,,obj\i386\strmiids.obj,521,_TIME_FORMAT_SAMPLE,16,00
 873258,,obj\i386\strmiids.obj,522,_TIME_FORMAT_BYTE,16,00
 873268,,obj\i386\strmiids.obj,523,_TIME_FORMAT_FRAME,16,00
+873278,,obj\i386\strmiids.obj,524,_TIME_FORMAT_NONE,16,00
 873288,,obj\i386\strmiids.obj,525,_AM_INTERFACESETID_Standard,16,00
 873298,,obj\i386\strmiids.obj,526,_IID_IKsPinFactory,16,00
 8732a8,,obj\i386\strmiids.obj,527,_IID_IKsControl,16,00
@@ -81,6 +82,7 @@ address,label,member,section,symbol,size,fill
 8733f8,,obj\i386\strmiids.obj,548,_FORMAT_DVD_LPCMAudio,16,00
 873408,,obj\i386\strmiids.obj,549,_FORMAT_MPEG2Audio,16,00
 873418,,obj\i386\strmiids.obj,550,_FORMAT_DolbyAC3,16,00
+873428,,obj\i386\strmiids.obj,551,_FORMAT_MPEG2Video,16,00
 873438,,obj\i386\strmiids.obj,552,_MEDIASUBTYPE_DVD_NAVIGATION_PROVIDER,16,00
 873448,,obj\i386\strmiids.obj,553,_MEDIASUBTYPE_DVD_NAVIGATION_DSI,16,00
 873458,,obj\i386\strmiids.obj,554,_MEDIASUBTYPE_DVD_NAVIGATION_PCI,16,00
@@ -95,6 +97,8 @@ address,label,member,section,symbol,size,fill
 8734e8,,obj\i386\strmiids.obj,563,_MEDIASUBTYPE_MPEG2_TRANSPORT_STRIDE,16,00
 8734f8,,obj\i386\strmiids.obj,564,_MEDIASUBTYPE_MPEG2_TRANSPORT,16,00
 873508,,obj\i386\strmiids.obj,565,_MEDIASUBTYPE_MPEG2_PROGRAM,16,00
+873518,,obj\i386\strmiids.obj,566,_FORMAT_VIDEOINFO2,16,00
+873528,,obj\i386\strmiids.obj,567,_FORMAT_MPEG2_VIDEO,16,00
 873538,,obj\i386\strmiids.obj,568,_MEDIASUBTYPE_MPEG2_VIDEO,16,00
 873548,,obj\i386\strmiids.obj,569,_MEDIASUBTYPE_MPEG2DATA,16,00
 873558,,obj\i386\strmiids.obj,570,_MEDIASUBTYPE_DVB_SI,16,00
@@ -157,6 +161,7 @@ address,label,member,section,symbol,size,fill
 8738e8,,obj\i386\strmiids.obj,639,_FORMAT_MPEGStreams,16,00
 8738f8,,obj\i386\strmiids.obj,640,_FORMAT_MPEGVideo,16,00
 873908,,obj\i386\strmiids.obj,641,_FORMAT_WaveFormatEx,16,00
+873918,,obj\i386\strmiids.obj,642,_FORMAT_VideoInfo2,16,00
 873928,,obj\i386\strmiids.obj,643,_FORMAT_VideoInfo,16,00
 873938,,obj\i386\strmiids.obj,644,_FORMAT_None,16,00
 873948,,obj\i386\strmiids.obj,645,_CLSID_SmartTee,16,00
@@ -172,6 +177,20 @@ address,label,member,section,symbol,size,fill
 8739e8,,obj\i386\strmiids.obj,655,_CLSID_ActiveMovieCategories,16,00
 8739f8,,obj\i386\strmiids.obj,656,_CLSID_DeviceControlCategory,16,00
 873a08,,obj\i386\strmiids.obj,657,_CLSID_TransmitCategory,16,00
+873a18,,obj\i386\strmiids.obj,658,_CLSID_CMidiOutClassManager,16,00
+873a28,,obj\i386\strmiids.obj,659,_CLSID_MidiRendererCategory,16,00
+873a38,,obj\i386\strmiids.obj,660,_CLSID_CWaveOutClassManager,16,00
+873a48,,obj\i386\strmiids.obj,661,_CLSID_AudioRendererCategory,16,00
+873a58,,obj\i386\strmiids.obj,662,_CLSID_CWaveinClassManager,16,00
+873a68,,obj\i386\strmiids.obj,663,_CLSID_AudioInputDeviceCategory,16,00
+873a78,,obj\i386\strmiids.obj,664,_CLSID_CAcmCoClassManager,16,00
+873a88,,obj\i386\strmiids.obj,665,_CLSID_AudioCompressorCategory,16,00
+873a98,,obj\i386\strmiids.obj,666,_CLSID_CIcmCoClassManager,16,00
+873aa8,,obj\i386\strmiids.obj,667,_CLSID_VideoCompressorCategory,16,00
+873ab8,,obj\i386\strmiids.obj,668,_CLSID_CQzFilterClassManager,16,00
+873ac8,,obj\i386\strmiids.obj,669,_CLSID_LegacyAmFilterCategory,16,00
+873ad8,,obj\i386\strmiids.obj,670,_CLSID_CVidCapClassManager,16,00
+873ae8,,obj\i386\strmiids.obj,671,_CLSID_VideoInputDeviceCategory,16,00
 873af8,,obj\i386\strmiids.obj,672,_CLSID_CDeviceMoniker,16,00
 873b08,,obj\i386\strmiids.obj,673,_CLSID_SystemDeviceEnum,16,00
 873b18,,obj\i386\strmiids.obj,674,_CLSID_MJPGEnc,16,00
@@ -235,10 +254,12 @@ address,label,member,section,symbol,size,fill
 873eb8,,obj\i386\strmiids.obj,732,_CLSID_FileSource,16,00
 873ec8,CLSID_MPEG1Doc,obj\i386\strmiids.obj,733,_CLSID_MPEG1Doc,16,00
 873ed8,CLSID_FilterGraphNoThread,obj\i386\strmiids.obj,734,_CLSID_FilterGraphNoThread,16,00
+873ee8,,obj\i386\strmiids.obj,735,_CLSID_FilterGraph,16,00
 873ef8,CLSID_FilterMapper,obj\i386\strmiids.obj,736,_CLSID_FilterMapper,16,00
 873f08,CLSID_SystemClock,obj\i386\strmiids.obj,737,_CLSID_SystemClock,16,00
 873f18,,obj\i386\strmiids.obj,738,_CLSID_ProtoFilterGraph,16,00
 873f28,,obj\i386\strmiids.obj,739,_CLSID_CaptureGraphBuilder2,16,00
+873f38,,obj\i386\strmiids.obj,740,_CLSID_CaptureGraphBuilder,16,00
 873f48,,obj\i386\strmiids.obj,741,_MEDIASUBTYPE_VPVBI,16,00
 873f58,,obj\i386\strmiids.obj,742,_MEDIASUBTYPE_VPVideo,16,00
 873f68,,obj\i386\strmiids.obj,743,_MEDIASUBTYPE_DssAudio,16,00
@@ -353,6 +374,7 @@ address,label,member,section,symbol,size,fill
 874638,,obj\i386\strmiids.obj,452,_IID_IMediaTypeInfo,16,00
 874648,,obj\i386\strmiids.obj,453,_IID_IRegFilterInfo,16,00
 874658,,obj\i386\strmiids.obj,454,_IID_IFilterInfo,16,00
+874668,,obj\i386\strmiids.obj,455,_CLSID_FilgraphManager,16,00
 874678,,obj\i386\strmiids.obj,456,_IID_IQueueCommand,16,00
 874688,,obj\i386\strmiids.obj,457,_IID_IDeferredCommand,16,00
 874698,,obj\i386\strmiids.obj,458,_IID_IBasicVideo2,16,00
@@ -708,6 +730,7 @@ address,label,member,section,symbol,size,fill
 886fcc,,obj\i386\strmiids.obj,343,_IID_IFilterGraph2,16,00
 886fdc,,obj\i386\strmiids.obj,344,_IID_ICaptureGraphBuilder2,16,00
 886fec,,obj\i386\strmiids.obj,345,_IID_IAMCopyCaptureFileProgress,16,00
+886ffc,,obj\i386\strmiids.obj,346,_IID_ICaptureGraphBuilder,16,00
 88700c,IID_IGraphBuilder,obj\i386\strmiids.obj,347,_IID_IGraphBuilder,16,00
 88701c,,obj\i386\strmiids.obj,348,_IID_IFileSinkFilter2,16,00
 88702c,,obj\i386\strmiids.obj,349,_IID_IFileSinkFilter,16,00

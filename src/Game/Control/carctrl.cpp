@@ -1113,8 +1113,8 @@ void CCarCtrl::SteerAIPlaneTowardsTargetCoors(CAutomobile *pVeh)
 {
     CPlane *pPlane = (CPlane *)pVeh;
 
-    pPlane->m_FlightDirection = CGeneral::GetATanOfXY(pVeh->AutoPilot.TargetCoors.x - pVeh->GetPosition().x,
-                                                      pVeh->AutoPilot.TargetCoors.y - pVeh->GetPosition().y);
+    pPlane->m_FlightDirection = CGeneral::GetATanOfXY(pPlane->AutoPilot.TargetCoors.x - pPlane->GetPosition().x,
+                                                      pPlane->AutoPilot.TargetCoors.y - pPlane->GetPosition().y);
     FlyAIPlaneInCertainDirection(pPlane);
 }
 
@@ -1130,8 +1130,8 @@ void CCarCtrl::SteerAIPlaneToFollowEntity(CAutomobile *pVeh)
     CPlane *pPlane = (CPlane *)pVeh;
 
     pPlane->m_FlightDirection =
-        CGeneral::GetATanOfXY(pVeh->AutoPilot.pTargetEntity->GetPosition().x - pVeh->GetPosition().x,
-                              pVeh->AutoPilot.pTargetEntity->GetPosition().y - pVeh->GetPosition().y);
+        CGeneral::GetATanOfXY(pVeh->AutoPilot.pTargetEntity->GetPosition().x - pPlane->GetPosition().x,
+                              pVeh->AutoPilot.pTargetEntity->GetPosition().y - pPlane->GetPosition().y);
     pPlane->m_LowestFlightHeight = pVeh->AutoPilot.pTargetEntity->GetPosition().z;
 
     FlyAIPlaneInCertainDirection(pPlane);
@@ -2194,7 +2194,7 @@ void CCarCtrl::GetAIPlaneToAttackPlayer(CAutomobile *pVeh)
     CVector AimForCoors = FindPlayerCoors() + FindPlayerSpeed() * 50.0f;
 
     pPlane->m_FlightDirection =
-        CGeneral::GetATanOfXY(AimForCoors.x - pVeh->GetPosition().x, AimForCoors.y - pVeh->GetPosition().y);
+        CGeneral::GetATanOfXY(AimForCoors.x - pPlane->GetPosition().x, AimForCoors.y - pPlane->GetPosition().y);
     pPlane->m_LowestFlightHeight = AimForCoors.z;
 
     FlyAIPlaneInCertainDirection(pPlane);
@@ -2204,8 +2204,8 @@ void CCarCtrl::GetAIPlaneToAttackPlayer(CAutomobile *pVeh)
         TriggerDogFightMoves(pVeh, FindPlayerVehicle());
     }
 
-    TestWhetherToFirePlaneGuns(pVeh, FindPlayerVehicle());
-    PossiblyFireHSMissile(pVeh, FindPlayerVehicle());
+    TestWhetherToFirePlaneGuns(pPlane, FindPlayerVehicle());
+    PossiblyFireHSMissile(pPlane, FindPlayerVehicle());
 }
 
 // A switch on the diversion, where Android has an if
@@ -2219,25 +2219,25 @@ void CCarCtrl::GetAIPlaneToDoDogFight(CAutomobile *pVeh)
 
     // Diversion 1: breaking off, to a random point up to 300 m from the target and 50 m above it (TargetCoors) until
     // within 50 m of it; one frame in 1024 starts one
-    switch (pVeh->AutoPilot.Diversion)
+    switch (pPlane->AutoPilot.Diversion)
     {
     case 1:
-        pPlane->m_FlightDirection = CGeneral::GetATanOfXY(pVeh->AutoPilot.TargetCoors.x - pVeh->GetPosition().x,
-                                                          pVeh->AutoPilot.TargetCoors.y - pVeh->GetPosition().y);
+        pPlane->m_FlightDirection = CGeneral::GetATanOfXY(pVeh->AutoPilot.TargetCoors.x - pPlane->GetPosition().x,
+                                                          pVeh->AutoPilot.TargetCoors.y - pPlane->GetPosition().y);
         pPlane->m_LowestFlightHeight = pVeh->AutoPilot.TargetCoors.z;
         if ((pVeh->AutoPilot.TargetCoors - pVeh->GetPosition()).Magnitude2D() < 50.0f)
         {
-            pVeh->AutoPilot.Diversion = 0;
+            pPlane->AutoPilot.Diversion = 0;
         }
         break;
     default:
         pPlane->m_FlightDirection =
-            CGeneral::GetATanOfXY(AimForCoors.x - pVeh->GetPosition().x, AimForCoors.y - pVeh->GetPosition().y);
+            CGeneral::GetATanOfXY(AimForCoors.x - pPlane->GetPosition().x, AimForCoors.y - pPlane->GetPosition().y);
         pPlane->m_LowestFlightHeight = AimForCoors.z;
 
         if ((CGeneral::GetRandomNumber() & 1023) == 500)
         {
-            pVeh->AutoPilot.Diversion = 1;
+            pPlane->AutoPilot.Diversion = 1;
             pVeh->AutoPilot.TargetCoors.x = AimForCoors.x + CGeneral::GetRandomNumberInRange(-300.0f, 300.0f);
             pVeh->AutoPilot.TargetCoors.y = AimForCoors.y + CGeneral::GetRandomNumberInRange(-300.0f, 300.0f);
             pVeh->AutoPilot.TargetCoors.z = AimForCoors.z + 50.0f;
@@ -2498,28 +2498,28 @@ void CCarCtrl::SteerAIHeliToFollowEntity(CAutomobile *pVeh)
 {
     CHeli *pHeli = (CHeli *)pVeh;
 
-    pVeh->AutoPilot.TargetCoors = pVeh->AutoPilot.pTargetEntity->GetPosition();
-    if (pVeh->AutoPilot.AimAheadOfTarget)
+    pHeli->AutoPilot.TargetCoors = pHeli->AutoPilot.pTargetEntity->GetPosition();
+    if (pHeli->AutoPilot.AimAheadOfTarget)
     {
         CVector Forw = pVeh->AutoPilot.pTargetEntity->GetMatrix().GetForward();
         Forw.z = 0.0f;
-        pVeh->AutoPilot.TargetCoors += Forw * pVeh->AutoPilot.AimAheadOfTarget;
+        pHeli->AutoPilot.TargetCoors += Forw * pVeh->AutoPilot.AimAheadOfTarget;
     }
 
-    float FlightDirection = CGeneral::GetATanOfXY(pVeh->AutoPilot.TargetCoors.x - pVeh->GetPosition().x,
-                                                  pVeh->AutoPilot.TargetCoors.y - pVeh->GetPosition().y);
+    float FlightDirection = CGeneral::GetATanOfXY(pHeli->AutoPilot.TargetCoors.x - pHeli->GetPosition().x,
+                                                  pHeli->AutoPilot.TargetCoors.y - pHeli->GetPosition().y);
     float Distance = CMaths::Sqrt((pVeh->AutoPilot.pTargetEntity->GetPosition().x - pVeh->GetPosition().x) *
                                       (pVeh->AutoPilot.pTargetEntity->GetPosition().x - pVeh->GetPosition().x) +
                                   (pVeh->AutoPilot.pTargetEntity->GetPosition().y - pVeh->GetPosition().y) *
                                       (pVeh->AutoPilot.pTargetEntity->GetPosition().y - pVeh->GetPosition().y));
 
-    pHeli->m_LowestFlightHeight = CMaths::Max(pVeh->AutoPilot.pTargetEntity->GetPosition().z, 6.0f);
+    pHeli->m_LowestFlightHeight = CMaths::Max(pHeli->AutoPilot.pTargetEntity->GetPosition().z, 6.0f);
     if (Distance > 50.0f)
         pHeli->m_LowestFlightHeight = CMaths::Max(pHeli->m_LowestFlightHeight, 25.0f);
 
-    if (pVeh->HeliRequestedOrientation >= 0.0f)
+    if (pHeli->HeliRequestedOrientation >= 0.0f)
     {
-        FlyAIHeliToTarget_FixedOrientation(pHeli, pVeh->HeliRequestedOrientation,
+        FlyAIHeliToTarget_FixedOrientation(pHeli, pHeli->HeliRequestedOrientation,
                                            pVeh->AutoPilot.pTargetEntity->GetPosition(), true);
     }
     else
@@ -2579,17 +2579,17 @@ void CCarCtrl::SteerAIHeliAsPoliceHeli(CAutomobile *pVeh)
     CHeli *pHeli = (CHeli *)pVeh;
 
     float FlightDirection =
-        CGeneral::GetATanOfXY(pVeh->AutoPilot.pTargetEntity->GetPosition().x - pVeh->GetPosition().x,
-                              pVeh->AutoPilot.pTargetEntity->GetPosition().y - pVeh->GetPosition().y);
+        CGeneral::GetATanOfXY(pHeli->AutoPilot.pTargetEntity->GetPosition().x - pHeli->GetPosition().x,
+                              pHeli->AutoPilot.pTargetEntity->GetPosition().y - pHeli->GetPosition().y);
     float Distance = CMaths::Sqrt((pVeh->AutoPilot.pTargetEntity->GetPosition().x - pVeh->GetPosition().x) *
                                       (pVeh->AutoPilot.pTargetEntity->GetPosition().x - pVeh->GetPosition().x) +
                                   (pVeh->AutoPilot.pTargetEntity->GetPosition().y - pVeh->GetPosition().y) *
                                       (pVeh->AutoPilot.pTargetEntity->GetPosition().y - pVeh->GetPosition().y));
 
-    pHeli->m_LowestFlightHeight = CMaths::Max(pVeh->AutoPilot.pTargetEntity->GetPosition().z, 6.0f);
+    pHeli->m_LowestFlightHeight = CMaths::Max(pHeli->AutoPilot.pTargetEntity->GetPosition().z, 6.0f);
     if (Distance > 50.0f)
         pHeli->m_LowestFlightHeight = CMaths::Max(pHeli->m_LowestFlightHeight, 25.0f);
-    pVeh->AutoPilot.TargetCoors = pVeh->AutoPilot.pTargetEntity->GetPosition();
+    pHeli->AutoPilot.TargetCoors = pVeh->AutoPilot.pTargetEntity->GetPosition();
     FlyAIHeliInCertainDirection(pHeli, FlightDirection, Distance, true);
 
     if (pVeh->m_nHealth < 230.0f)
@@ -2602,8 +2602,8 @@ void CCarCtrl::SteerAIHeliFlyingAwayFromPlayer(CAutomobile *pVeh)
 {
     CHeli *pHeli = (CHeli *)pVeh;
 
-    float FlightDirection = CGeneral::GetATanOfXY(FindPlayerCoors().x - pVeh->GetPosition().x,
-                                                  FindPlayerCoors().y - pVeh->GetPosition().y);
+    float FlightDirection = CGeneral::GetATanOfXY(FindPlayerCoors().x - pHeli->GetPosition().x,
+                                                  FindPlayerCoors().y - pHeli->GetPosition().y);
     FlightDirection += PI;
 
     FlyAIHeliInCertainDirection(pHeli, FlightDirection, 1000.0f, false);
@@ -2614,8 +2614,8 @@ void CCarCtrl::SteerAIHeliToLand(CAutomobile *pVeh)
 {
     CHeli *pHeli = (CHeli *)pVeh;
 
-    float FlightDirection = CGeneral::GetATanOfXY(pVeh->AutoPilot.TargetCoors.x - pVeh->GetPosition().x,
-                                                  pVeh->AutoPilot.TargetCoors.y - pVeh->GetPosition().y);
+    float FlightDirection = CGeneral::GetATanOfXY(pHeli->AutoPilot.TargetCoors.x - pHeli->GetPosition().x,
+                                                  pHeli->AutoPilot.TargetCoors.y - pHeli->GetPosition().y);
     float Distance = CMaths::Sqrt((pVeh->AutoPilot.TargetCoors.x - pVeh->GetPosition().x) *
                                       (pVeh->AutoPilot.TargetCoors.x - pVeh->GetPosition().x) +
                                   (pVeh->AutoPilot.TargetCoors.y - pVeh->GetPosition().y) *
@@ -2650,8 +2650,8 @@ void CCarCtrl::SteerAIHeliToKeepEntityInView(CAutomobile *pVeh)
     CHeli *pHeli = (CHeli *)pVeh;
 
     float FlightDirection =
-        CGeneral::GetATanOfXY(pVeh->AutoPilot.pTargetEntity->GetPosition().x - pVeh->GetPosition().x,
-                              pVeh->AutoPilot.pTargetEntity->GetPosition().y - pVeh->GetPosition().y);
+        CGeneral::GetATanOfXY(pHeli->AutoPilot.pTargetEntity->GetPosition().x - pHeli->GetPosition().x,
+                              pHeli->AutoPilot.pTargetEntity->GetPosition().y - pHeli->GetPosition().y);
     float Distance = CMaths::Sqrt((pVeh->AutoPilot.pTargetEntity->GetPosition().x - pVeh->GetPosition().x) *
                                       (pVeh->AutoPilot.pTargetEntity->GetPosition().x - pVeh->GetPosition().x) +
                                   (pVeh->AutoPilot.pTargetEntity->GetPosition().y - pVeh->GetPosition().y) *
@@ -2675,11 +2675,11 @@ void CCarCtrl::SteerAIHeliToKeepEntityInView(CAutomobile *pVeh)
     pHeli->m_fYawControl = OrientationDiff * -1.0f;
     pHeli->m_fYawControl = MAX(-1.0f, MIN(pHeli->m_fYawControl, 1.0f));
 
-    pHeli->m_LowestFlightHeight = pVeh->AutoPilot.pTargetEntity->GetPosition().z + 15.0f;
-    pVeh->AutoPilot.TargetCoors = pVeh->AutoPilot.pTargetEntity->GetPosition();
+    pHeli->m_LowestFlightHeight = pHeli->AutoPilot.pTargetEntity->GetPosition().z + 15.0f;
+    pHeli->AutoPilot.TargetCoors = pVeh->AutoPilot.pTargetEntity->GetPosition();
 
     pHeli->m_DesiredHeight = pHeli->m_LowestFlightHeight;
-    float PredictedHeight = pVeh->GetPosition().z + pVeh->m_vecMoveSpeed.z * 100.0f;
+    float PredictedHeight = pHeli->GetPosition().z + pHeli->m_vecMoveSpeed.z * 100.0f;
     float HeightDiff = pHeli->m_DesiredHeight - PredictedHeight;
 
     pHeli->m_fThrottleControl = 0.3f;
@@ -2952,13 +2952,13 @@ void CCarCtrl::GetAIHeliToAttackPlayer(CAutomobile *pVeh)
 {
     CHeli *pHeli = (CHeli *)pVeh;
 
-    float FlightDirection = CGeneral::GetATanOfXY(FindPlayerCoors().x - pVeh->GetPosition().x,
-                                                  FindPlayerCoors().y - pVeh->GetPosition().y);
+    float FlightDirection = CGeneral::GetATanOfXY(FindPlayerCoors().x - pHeli->GetPosition().x,
+                                                  FindPlayerCoors().y - pHeli->GetPosition().y);
     float Distance =
         CMaths::Sqrt((FindPlayerCoors().x - pVeh->GetPosition().x) * (FindPlayerCoors().x - pVeh->GetPosition().x) +
                      (FindPlayerCoors().y - pVeh->GetPosition().y) * (FindPlayerCoors().y - pVeh->GetPosition().y));
     pHeli->m_LowestFlightHeight = FindPlayerCoors().z;
-    pVeh->AutoPilot.TargetCoors = FindPlayerCoors();
+    pHeli->AutoPilot.TargetCoors = FindPlayerCoors();
 
     // Strafing runs: fly at (and past) the player, turn away once within 15 m and come back once 18 m away
     switch (pVeh->AutoPilot.Mission)

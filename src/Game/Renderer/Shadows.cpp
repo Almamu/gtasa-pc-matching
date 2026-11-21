@@ -1193,6 +1193,9 @@ void CShadows::CastRealTimeShadowSectorList(CPtrList &list, float XMin, float YM
 // That cut now stores x before y, as Android's does: the y-first order (orret) gave the same bytes with the members
 // swapped, which only the relocations (masked by rank-drafts) show. wl12a's dead `pFromList[Point].z` read and bDebug
 // local are no longer needed and are gone.
+// (lev, 2026-11-21) Re-measured on main 2abe17a76: without the brackets round ForwardTX's, SideTX's and Points[0]'s
+// right-hand sides (Android's text; libGTASA's columns for Points[0]) the function matches; either pair alone, or with
+// any of the other six brackets also gone, still differs, so the four are gone and the other six stay tagged.
 // (wl12a, 2026-11-15) 19 -> 2 masked instructions with two dead-read probes (since dropped, see above). The plane
 // read's `movsx eax, [edx + eax + 4]` needs the array pointer ([tv3629+0], rank 4008h) ranked above Tri*10 (tv3632,
 // 8c00h); the bunch copy's `lea ecx, [esi + ebx]` needs C*12's temp (tv8227, 08c0h) above pOurBunch ($477, 3ba0h).
@@ -1275,21 +1278,18 @@ void CShadows::CastShadowEntityXY(CEntity *pEntity, float XMin, float YMin, floa
 
     CCollision::CalculateTrianglePlanes(pColModel);
 
-    // FAKEMATCH (#2735): the brackets round ForwardTX's and SideTX's right-hand sides
-    const float ForwardTX = (ForwardX * pEntity->GetMatrix().GetRight().x + ForwardY * pEntity->GetMatrix().GetRight().y);
+    const float ForwardTX = ForwardX * pEntity->GetMatrix().GetRight().x + ForwardY * pEntity->GetMatrix().GetRight().y;
     const float ForwardTY =
         ForwardX * pEntity->GetMatrix().GetForward().x + ForwardY * pEntity->GetMatrix().GetForward().y;
-    const float SideTX = (SideX * pEntity->GetMatrix().GetRight().x + SideY * pEntity->GetMatrix().GetRight().y);
+    const float SideTX = SideX * pEntity->GetMatrix().GetRight().x + SideY * pEntity->GetMatrix().GetRight().y;
     const float SideTY = SideX * pEntity->GetMatrix().GetForward().x + SideY * pEntity->GetMatrix().GetForward().y;
     const float BaseX = pShadowPos->x - pEntity->GetPosition().x;
     const float BaseY = pShadowPos->y - pEntity->GetPosition().y;
     const float BaseTX = BaseX * pEntity->GetMatrix().GetRight().x + BaseY * pEntity->GetMatrix().GetRight().y;
     const float BaseTY = BaseX * pEntity->GetMatrix().GetForward().x + BaseY * pEntity->GetMatrix().GetForward().y;
 
-    // FAKEMATCH (#2735): the brackets round Points[0]'s two sums (2535 bytes off without them); libGTASA's columns for
-    // 2607-2608 are Android's, with no bracket
-    Points[0].x = (BaseTX + ForwardTX - SideTX);
-    Points[0].y = (BaseTY + ForwardTY - SideTY);
+    Points[0].x = BaseTX + ForwardTX - SideTX;
+    Points[0].y = BaseTY + ForwardTY - SideTY;
     Points[1].x = BaseTX + ForwardTX + SideTX;
     Points[1].y = BaseTY + ForwardTY + SideTY;
     Points[2].x = BaseTX - ForwardTX + SideTX;
