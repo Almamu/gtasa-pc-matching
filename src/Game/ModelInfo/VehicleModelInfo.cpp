@@ -1622,20 +1622,20 @@ void CVehicleModelInfo::ChooseVehicleColour(uint8 &col1, uint8 &col2, uint8 &col
     col3 = m_possibleColours[2][m_lastColUsed];
     col4 = m_possibleColours[3][m_lastColUsed];
 
-    if (m_numPossibleColours <= 1)
-        return;
-
-    CVehicle *pPlayerVehicle = FindPlayerVehicle();
-    if (pPlayerVehicle && CModelInfo::GetModelInfo(pPlayerVehicle->GetModelIndex()) == this)
+    if (m_numPossibleColours > 1)
     {
-        if (pPlayerVehicle->m_colour1 == col1 && pPlayerVehicle->m_colour2 == col2 &&
-            pPlayerVehicle->m_colour3 == col3 && pPlayerVehicle->m_colour4 == col4)
+        CVehicle *pPlayerVehicle = FindPlayerVehicle();
+        if (pPlayerVehicle && CModelInfo::GetModelInfo(pPlayerVehicle->GetModelIndex()) == this)
         {
-            m_lastColUsed = (m_lastColUsed + inc) % m_numPossibleColours;
-            col1 = m_possibleColours[0][m_lastColUsed];
-            col2 = m_possibleColours[1][m_lastColUsed];
-            col3 = m_possibleColours[2][m_lastColUsed];
-            col4 = m_possibleColours[3][m_lastColUsed];
+            if (pPlayerVehicle->m_colour1 == col1 && pPlayerVehicle->m_colour2 == col2 &&
+                pPlayerVehicle->m_colour3 == col3 && pPlayerVehicle->m_colour4 == col4)
+            {
+                m_lastColUsed = (m_lastColUsed + inc) % m_numPossibleColours;
+                col1 = m_possibleColours[0][m_lastColUsed];
+                col2 = m_possibleColours[1][m_lastColUsed];
+                col3 = m_possibleColours[2][m_lastColUsed];
+                col4 = m_possibleColours[3][m_lastColUsed];
+            }
         }
     }
 }

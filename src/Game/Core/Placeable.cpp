@@ -286,8 +286,8 @@ void CPlaceable::SetMatrix(const CMatrix &mat)
 
 Bool8 CPlaceable::IsWithinArea(float x1, float y1, float x2, float y2) const
 {
-    CVector posn = GetPosition();
     float temp_float;
+    CVector posn = GetPosition();
     if (x1 > x2)
     {
         temp_float = x1;
@@ -305,8 +305,8 @@ Bool8 CPlaceable::IsWithinArea(float x1, float y1, float x2, float y2) const
 
 Bool8 CPlaceable::IsWithinArea(float x1, float y1, float z1, float x2, float y2, float z2) const
 {
-    CVector posn = GetPosition();
     float temp_float;
+    CVector posn = GetPosition();
     if (x1 > x2)
     {
         temp_float = x1;

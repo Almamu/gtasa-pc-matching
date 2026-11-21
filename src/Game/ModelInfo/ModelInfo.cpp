@@ -198,8 +198,8 @@ CBaseModelInfo *CModelInfo::GetModelInfoUInt16(const char *pName, UInt16 *pIndex
 
 CBaseModelInfo *CModelInfo::GetModelInfo(const char *pName, int32 start, int32 end)
 {
-    CBaseModelInfo *pModel;
     uint32 hashKey = CKeyGen::GetUppercaseKey(pName);
+    CBaseModelInfo *pModel;
 
     for (int32 i = start; i <= end; i++)
     {

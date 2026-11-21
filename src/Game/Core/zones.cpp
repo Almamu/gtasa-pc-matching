@@ -126,8 +126,8 @@ Bool8 CTheZones::PointLiesWithinZone(const CVector *pPoint, CZone *pZone)
 
 eLevelName CTheZones::GetLevelFromPosition(const CVector *pPoint)
 {
-    UInt16 loop;
     CZone *pCurrentSmallestZone = &MapZoneArray[0];
+    UInt16 loop;
 
     loop = 1;
     while (loop < TotalNumberOfMapZones)
@@ -465,8 +465,8 @@ void CTheZones::PostZoneCreation()
 
 Bool8 CTheZones::DoesPointLieWithinZoneWithGivenName(const CVector *pPoint, UInt64 FindZoneInt, eZoneType ZType)
 {
-    UInt16 FindIndex;
     CZone *CurrZone;
+    UInt16 FindIndex;
 
     switch (ZType)
     {

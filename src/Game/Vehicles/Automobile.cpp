@@ -2227,8 +2227,6 @@ CVector DOZER_COL_PIVOT(0.0f, 1.0f, -0.5f);
 bool CAutomobile::UpdateMovingCollision(float fScriptControl)
 {
     CPad *pPad = NULL;
-    CVector vecTempVertex;
-    CVector vecPivot;
 
     if (GetModelIndex() == MODEL_PACKER || GetModelIndex() == MODEL_DOZER || GetModelIndex() == MODEL_DUMPER || GetModelIndex() == MODEL_CEMENT ||
         GetModelIndex() == MODEL_ANDROM || GetModelIndex() == MODEL_FORKLIFT)
@@ -2291,6 +2289,8 @@ bool CAutomobile::UpdateMovingCollision(float fScriptControl)
 
     int32 i;
     bool bMovedStuff = false;
+    CVector vecTempVertex;
+    CVector vecPivot;
 
     if (fScriptControl >= 0.0f || (pPad && CMaths::Abs(pPad->GetCarGunUpDown()) > 10.0f))
     {

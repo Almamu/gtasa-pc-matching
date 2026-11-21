@@ -1113,8 +1113,8 @@ void CTaskInteriorSitAtDesk::StartRandomOneOffAnim(CPed *pPed)
     if (m_pAnim)
         m_pAnim->SetDeleteCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
 
-    int32 animId;
     int32 randNum = CGeneral::GetRandomNumberInRange(0, 100);
+    int32 animId;
     if (randNum > 60)
         animId = ANIM_INT_OFFICE_DESK_READ;
     else if (randNum > 35)
