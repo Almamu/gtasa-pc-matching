@@ -24,7 +24,7 @@ address,source,symbol,size,fill
 8a10e4,src/Game/Vehicles/Bike.cpp,?BurstTyre@CBike@@UAE_NE_N@Z,44,00
 8a1110,src/Game/Vehicles/Bike.cpp,??0CBike@@QAE@HE@Z,52,00
 8a54c8,src/Game/Vehicles/Bike.cpp,_$S2,24,00
-8d322c,src/Game/Vehicles/Bike.cpp,?fBikeBurstForceMult@@3MA,84,00
+8d3218,src/Game/Vehicles/Bike.cpp,?fFlySpeedMult@@3MA,104,00
 8d3280,src/Game/Vehicles/Bike.cpp,?STOPPIE_RUDDER_EFFECT_MULT@?BNH@??ProcessControl@CBike@@UAEXXZ@4MA,4,00
 8d3284,src/Game/Vehicles/Bike.cpp,?WHEELIE_STEER_LEAN_ANGLE_MULT@?BMO@??ProcessControl@CBike@@UAEXXZ@4MA,4,00
 8d3288,src/Game/Vehicles/Bike.cpp,?WHEELIE_STEER_MOVE_FORCE_MULT@?BMO@??ProcessControl@CBike@@UAEXXZ@4MA,4,00

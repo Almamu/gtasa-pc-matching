@@ -529,6 +529,9 @@ bool CBike::DamageKnockOffRider(CVehicle *pVehicle, float fImpulse, uint16 nPiec
     return false;
 }
 
+// Android's (Bike.cpp:646), the original's at 8d3218; nothing on PC reads it
+float fFlySpeedMult = -0.6f;
+
 CPed *CBike::KnockOffRider(eWeaponType nHitType, uint8 nLocalDirn, CPed *pPed, bool bBeingJacked)
 {
     return pPed;
@@ -2295,6 +2298,12 @@ void CBike::PreRender()
         matrix.UpdateRW();
     }
 }
+
+// Android's (Bike.cpp:2362-2365), the original's at 8d321c-8d322c; nothing on PC reads them
+bool8 bTestDbg = true;
+float fSteerAng1 = 1.0f;
+float fSteerAng2 = 1.0f;
+float fSteerAng3 = 1.0f;
 
 void CBike::Render()
 {

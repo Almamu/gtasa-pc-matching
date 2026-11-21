@@ -1900,17 +1900,18 @@ void CGarage::Update(Int32 MyIndex)
         }
     }
 
-    // FAKEMATCH (#3473): libGTASA's DWARF has no inlined GetState() on this line either (858: a plain State load at
-    // column 40); its only GetState is the respray switch's (885), which reads State here. What cl's bytes follow is
-    // the count of these inlined `this` temporaries, not where they are: the DWARF's forms at 858, 867, 885 and 1112
-    // are two fewer and differ (48 bytes from +1096; three fewer, 12 from +1839)
-    if (Flags.bDeActivated && GetState() == GSTATE_CLOSED)
+    // libGTASA's DWARF has no inlined GetState() on this line (858: a plain State load at column 40); its only GetState
+    // is the respray switch's (885). With both of those as the DWARF has them, cl's bytes are the original's. (lev2,
+    // 2026-11-21: either alone differs, 48 bytes from +1096)
+    if (Flags.bDeActivated && State == GSTATE_CLOSED)
         return;
 
     if (Flags.bRotatyDoor)
     {
-        // FAKEMATCH (#3473): libGTASA's DWARF has no inlined GetState() on this line (867; Android's text reads State);
-        // with `State == GSTATE_OPENING` cl differs (48 bytes from +e28)
+        // FAKEMATCH (#3473): libGTASA's DWARF has no inlined GetState() on this line (867; Android's text reads State).
+        // cl's bytes follow the count of these inlined `this` temporaries more than where they are: with the DWARF's
+        // forms at 858 and 885 (above and below) it matches, and this line's or 1112's form as well is one fewer and
+        // differs (lev2, 2026-11-21: 858+867+885, 858+885+1112 and all four differ; 867+885 alone matches too)
         if ((GetState() == GSTATE_OPENING && Openness > 0.4f) || State == GSTATE_OPEN)
         {
             Flags.bShouldDoorsHaveCollision = false;
@@ -1926,9 +1927,8 @@ void CGarage::Update(Int32 MyIndex)
     case GARAGE_RESPRAY:
         if (FindPlayerCoors().z < 950.0f)
         {
-            // FAKEMATCH (#3473): libGTASA's DWARF has GetState() inlined on this switch (885); see the
-            // bDeActivated test above
-            switch (State)
+            // libGTASA's DWARF has GetState() inlined on this switch (885)
+            switch (GetState())
             {
             case GSTATE_OPEN:
                 if (CGarages::NoResprays)
@@ -2112,8 +2112,8 @@ void CGarage::Update(Int32 MyIndex)
                             }
 
                             // FAKEMATCH (#3473): libGTASA's DWARF has no inlined SetBodyDirtLevel on this line (1112;
-                            // Android's text stores nBodyDirtLevel); with `nBodyDirtLevel = 0.0f` cl differs (48 bytes
-                            // from +e28, as with the rotary door's State)
+                            // Android's text stores nBodyDirtLevel); with `nBodyDirtLevel = 0.0f` cl differs (see the
+                            // rotary door's State above)
                             pPlayerVehicle->SetBodyDirtLevel(0.0f);
 
                             pPlayerVehicle->m_nVehicleFlags.bDisableParticles = false;
