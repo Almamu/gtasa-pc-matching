@@ -110,7 +110,8 @@ public:
     }
     bool IsClosed() const;
     bool IsFullyOpen() const;
-    uint8 RetAxes() const;
+    // in the class, at libGTASA's DWARF declaration (door.h:130); Automobile.cpp emits PC's copy (6a0590)
+    uint8 RetAxes() const { return m_nAxis; }
     UInt8 RetDoorState() const;
 };
 
