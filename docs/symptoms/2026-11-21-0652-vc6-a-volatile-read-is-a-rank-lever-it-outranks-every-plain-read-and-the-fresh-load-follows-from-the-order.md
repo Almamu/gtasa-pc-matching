@@ -16,7 +16,9 @@ these sites that load isn't what the volatile is needed for. What it changes is 
   order. Parameters are numbered last to first (stride 1, originalNormals 2, ...), then the locals in declaration order
   (`_matrixIndices$9`, `_matrix$10`).
 - **What the volatile does.** A volatile read is an `op605` node. It ranks `0.0000` in the first pass, `2.401d` in a
-  late float product and `1.001b` in a byte sum. In Blend1Weight's normal y line (7ca240) the plain
+  late float product and `1.001b` in a byte sum. So it outranks the plain reads only in a float product, where a
+  plain read is 1.x. In the byte sum below, the plain reads (2.x022) and dst[3]'s `_res` (2.451b) outrank it, and the
+  volatile puts the reads last. In Blend1Weight's normal y line (7ca240) the plain
   `matrix->_21 * originalNormals->x` is a tie (`[tv301]` 1.4007 against `[_originalNormals$$2+0]` 1.4007), and the tie
   keeps the first pass's order, where the matrix read (102) beat the bare pointer (1). So `fld [eax+10h]`, and the
   volatile's 2.401d gives the exe's `fld [esi]`. Sixteen plain spellings of the read compile to the plain code: the

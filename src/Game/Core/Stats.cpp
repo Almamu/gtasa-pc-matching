@@ -45,10 +45,11 @@ extern "C" bool bHideStatUpdateMessages;
 UInt32 CStats::DebugStatValue;
 // The functions are defined in Android's order (its DWARF's decl_lines), the original's, with BuildStatLine after
 // ConstructStatLine, which inlines it. ConstructStatLine's registers follow several of its string literals' symbol numbers
-// mod 64 (docs/symptoms/2026-11-12-1349-*): in this order it matches with no pad, with room for 3 fewer symbols ahead of
-// it and 2 more (StatsDisplayList.h's include and bHideStatUpdateMessages at the top are paid by FileLoader.h's LoadMLO
-// and LoadXtraCompsObject, libGTASA declarations no unit defines, #3667; the TweakFloats below are the DWARF's file
-// statics, defined at their users, so they cost nothing here).
+// mod 64 (docs/symptoms/2026-11-12-1349-*): in this order it matches with no pad, with room for 5 fewer symbols ahead of
+// it and none more, since #3685's door.h body took the 2 more there were (cwprobe). StatsDisplayList.h's include and
+// bHideStatUpdateMessages at the top are paid by FileLoader.h's LoadMLO and LoadXtraCompsObject, libGTASA declarations
+// no unit defines (#3667); the TweakFloats below are the DWARF's file statics, defined at their users, so they cost
+// nothing here.
 float CStats::StatTypesFloat[MAX_FLOAT_STATS];
 Int32 CStats::StatTypesInt[223];
 float CStats::StatReactionValue[59];

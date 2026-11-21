@@ -17,9 +17,21 @@ def brace_end(L, i):
         if seen and d <= 0: return j
 ```
 
-Headers are full of one-line inlines (`virtual bool IsSimpleTask() const { return false; }` right above
-`CTaskComplex::MakeAbortable` in Task.h). When the start line lands on such a one-liner, the count opens and closes on it,
-and the range ends there. 54 header ranges were cut short this way. `dkit/fixhdr.py` re-mapped both of dmp's ends
-through the same diff mapping, and all 10,040 jobs then relocated. The diff mapping is the one `kit/remap.py` uses for
+When the start line is a one-line inline, the count opens and closes on it, and the range ends there. 54 header
+ranges came out different from dmp's ends. `dkit/fixhdr.py` re-mapped both of dmp's ends through the same diff
+mapping, and all 10,040 jobs then relocated.
+
+What the 54 were (aud15, re-running mkjobs3's header step on 4820e358d from dmp's jobs on its base 50150e53f):
+- Only two start on a one-line inline. TaskCar.h's `void SetMoveState(const int iMoveState) { ... }` is the start
+  line of CTaskComplexEnterCarAsDriverTimed::Clone (663..663 instead of 663..668) and of
+  CTaskComplexEnterCarAsPassengerTimed::Clone (694..694 instead of 694..700).
+- In 51 more, dmp's own start line on its base isn't the function's line either. It's a member or a declaration near
+  it, e.g. CTaskComplexWander::GetTaskType at TaskGoTo.h:472, `uint8 m_bAllNodesBlocked : 1;`. Brace balance then runs
+  on to some other block, and mapping both ends gives back dmp's range, which doesn't cover the function.
+- Task.h's `IsSimpleTask` one-liner above `CTaskComplex::MakeAbortable` isn't one of them: MakeAbortable's range is
+  56..59 in both job files.
+
+So mapping both ends keeps a stale range stale. Before comparing a relocated header range, check that its first line
+names the function, and re-find the function by its text where it doesn't. The diff mapping is the one `kit/remap.py` uses for
 the rewrite tables
 ([11-20-2202](2026-11-20-2202-after-a-wave-of-merges-a-re-sweep-mostly-finds-what-earlier-fixes-left-behind-and-rsws-delta-missed-csweeps-dead-stores.md)).
