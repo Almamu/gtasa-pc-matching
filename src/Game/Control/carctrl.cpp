@@ -65,22 +65,33 @@
 #include "../Weapons/ProjectileInfo.h"
 #include "../Core/ModelIds.h"
 
+// Android's definitions (its 79-107), in its order, which the original's .bss (969070-9690e8) follows. Under the
+// precompiled header the plain ones come out last defined first (bSequenceOtherWay at 969070 to apCarsToKeep at
+// 969084), then those with a zero initialiser in definition order (gpTestCar at 96908c to bCarIsBeingCreated at
+// 9690cc: class K, #3296), then the header constants. Nothing on PC reads gpTestCar, gpPhysicsCar, MiamiViceCycle or
+// LastTimeMiamiViceGenerated, but the original has them
+CAutomobile *gpTestCar = NULL;
+CAutomobile *gpPhysicsCar = NULL;
+
 float CCarCtrl::CarDensityMultiplier = 1.0f;
-int32 CCarCtrl::NumRandomCars;
-Int32 CCarCtrl::NumLawEnforcerCars;
-int32 CCarCtrl::NumMissionCars;
-int32 CCarCtrl::NumParkedCars;
-int32 CCarCtrl::NumPermanentVehicles;
-int32 CCarCtrl::NumAmbulancesOnDuty;
-int32 CCarCtrl::NumFireTrucksOnDuty;
-UInt32 CCarCtrl::LastTimeAmbulanceCreated;
-UInt32 CCarCtrl::LastTimeFireTruckCreated;
-UInt32 CCarCtrl::LastTimeLawEnforcerCreated;
-float CCarCtrl::TimeNextMadDriverChaseCreated;
-UInt8 CCarCtrl::CountDownToCarsAtStart;
-bool CCarCtrl::bCarsGeneratedAroundCamera;
+int32 CCarCtrl::NumRandomCars = 0;
+Int32 CCarCtrl::NumLawEnforcerCars = 0;
+int32 CCarCtrl::NumMissionCars = 0;
+int32 CCarCtrl::NumParkedCars = 0;
+int32 CCarCtrl::NumPermanentVehicles = 0;
+int32 CCarCtrl::NumAmbulancesOnDuty = 0;
+int32 CCarCtrl::NumFireTrucksOnDuty = 0;
+UInt32 CCarCtrl::LastTimeAmbulanceCreated = 0;
+UInt32 CCarCtrl::LastTimeFireTruckCreated = 0;
+UInt32 CCarCtrl::LastTimeLawEnforcerCreated = 0;
+float CCarCtrl::TimeNextMadDriverChaseCreated = 0.0f;
+UInt8 CCarCtrl::CountDownToCarsAtStart = 0;
+bool CCarCtrl::bCarsGeneratedAroundCamera = false;
 Int32 CCarCtrl::MaxNumberOfCarsInUse = 12;
+Int32 CCarCtrl::MiamiViceCycle = 0;
+UInt32 CCarCtrl::LastTimeMiamiViceGenerated = 0;
 bool CCarCtrl::bAllowEmergencyServicesToBeCreated = true;
+bool CCarCtrl::bCarIsBeingCreated = false;
 
 CVehicle *apCarsToKeep[2];
 UInt32 aCarsToKeepTime[2];

@@ -54,23 +54,39 @@
 extern bool gbLARiots;
 
 
+// Android's definitions (its 63-90), in its order, which the original's .bss (96a840-96ab24) follows. Under the
+// precompiled header the plain ones come out last defined first (f2PlayerStartHeading at 96a840 to ActivePlayers at
+// 96a8b1), then those with a zero initialiser in definition order (bPlayersCannotTargetEachother at 96a8b2 to
+// nPrintFocusHelpCounter at 96a8b8: class K, #3296), then the header constants and the constructed ones
+// (SkipDestination at 96a8d4 to SavedWeaponSlots at 96a9b8). Nothing on PC reads ShortCutDropOffForMission (96a9a0),
+// ShortCutDropOffOrientationForMission (96a848) or MissionDropOffReadyToBeUsed (96a844), but the original has them
 UInt8 CGameLogic::ActivePlayers;
 UInt8 CGameLogic::GameState;
 UInt32 CGameLogic::TimeOfLastEvent;
 bool CGameLogic::bScriptCoopGameGoingOn;
+CVector CGameLogic::SkipDestination;
 float CGameLogic::SkipDestinationOrientation;
 Int32 CGameLogic::SkipState;
 UInt32 CGameLogic::SkipTimer;
 CVehicle *CGameLogic::SkipVehicle;
 bool CGameLogic::SkipToBeFinishedByScript;
-Int32 CGameLogic::NumAfterDeathStartPoints;
 bool CGameLogic::bPenaltyForDeathApplies = true;
 bool CGameLogic::bPenaltyForArrestApplies = true;
+Int32 CGameLogic::NumAfterDeathStartPoints;
+CVector CGameLogic::AfterDeathStartPoints[16];
+float CGameLogic::AfterDeathStartPointOrientations[16];
+CVector CGameLogic::ShortCutDropOffForMission;
+float CGameLogic::ShortCutDropOffOrientationForMission;
+bool CGameLogic::MissionDropOffReadyToBeUsed;
 bool CGameLogic::bLimitPlayerDistance = true;
 float CGameLogic::MaxPlayerDistance = 20.0f;
+bool CGameLogic::bPlayersCannotTargetEachother = false;
+bool CGameLogic::bPlayersCanBeInSeparateCars = false;
+CVector CGameLogic::vec2PlayerStartLocation;
+float CGameLogic::f2PlayerStartHeading;
 uint32 CGameLogic::n2PlayerPedInFocus = 2;
-uint32 CGameLogic::nPrintFocusHelpTimer;
-uint32 CGameLogic::nPrintFocusHelpCounter;
+uint32 CGameLogic::nPrintFocusHelpTimer = 0;
+uint32 CGameLogic::nPrintFocusHelpCounter = 0;
 CWeapon CGameLogic::SavedWeaponSlots[13];
 
 void CGameLogic::InitAtStartOfGame()
