@@ -704,8 +704,8 @@ bool CTaskSimpleKillPedWithCar::ProcessPed(CPed *pPed)
             fLongDistanceToMaxHeightPoint = fForwardSpeed > 0.0f ? fCarLengthToFront : -fCarLengthToBack;
         }
 
-        const float fRiseTime = fLongDistanceToMaxHeightPoint / m_pVehicle->m_vecMoveSpeed.Magnitude();
-        const float fReqRiseSpeed = (fMaxHeight - pPed->GetPosition().z) / fRiseTime;
+        float fRiseTime = fLongDistanceToMaxHeightPoint / m_pVehicle->m_vecMoveSpeed.Magnitude();
+        float fReqRiseSpeed = (fMaxHeight - pPed->GetPosition().z) / fRiseTime;
 
         CVector vRiseVelocity = m_pVehicle->m_vecMoveSpeed;
         vRiseVelocity.Normalise();
@@ -1259,7 +1259,7 @@ void CTaskComplexWalkRoundBuildingAttempt::ComputeMoveDir(const CPed &ped, CVect
     w.z = 0.0f;
 
     vMoveDir = m_vNormal;
-    const float dot = DotProduct(w, m_vNormal);
+    float dot = DotProduct(w, m_vNormal);
     vMoveDir *= dot;
     vMoveDir.FromSubtract(w, vMoveDir);
     vMoveDir.z = 0.0f;
@@ -1282,7 +1282,7 @@ void CTaskComplexWalkRoundBuildingAttempt::AddNormalToMoveDir(CVector &vMoveDir)
 // The step to the next side as an if/else (the original's `sub 2`/`sub 3`), and no `== true` on the clear test.
 void CTaskComplexWalkRoundBuildingAttempt::ComputeRoute(const CPed &ped)
 {
-    const CVector vHeightOffset(0.0f, 0.0f, 0.5f);
+    CVector vHeightOffset(0.0f, 0.0f, 0.5f);
     CVector vMoveDir, n, v1, v2, v1Prime, v2Prime, vInitialMoveDir, vMoveDirNormalised;
     int iBlockedSides = 0;
     int iMaxBlockedSides = m_bIsHeadOnCollision ? 2 : 1;
@@ -1373,7 +1373,7 @@ void CTaskComplexWalkRoundBuildingAttempt::ComputeCrapRoute(const CPed &ped)
 {
     float r1, r2;
     CVector v1, vTangent, vMoveDir;
-    const CVector vHeightOffset(0.0f, 0.0f, 0.5f);
+    CVector vHeightOffset(0.0f, 0.0f, 0.5f);
 
     const float crapRouteMag = 2.0f;
     const float crapRouteHalfMag = crapRouteMag * 0.5f;
@@ -1429,8 +1429,8 @@ CTask *CTaskComplexWalkRoundBuildingAttempt::ControlSubTask(CPed *pPed)
         {
             CVector newtarget;
             newtarget.FromMultiply(m_TargetEntity->GetMatrix(), m_OffsetVector);
-            const CVector diff = newtarget - m_vTarget;
-            const float d2 = diff.MagnitudeSqr();
+            CVector diff = newtarget - m_vTarget;
+            float d2 = diff.MagnitudeSqr();
             if (d2 > ms_LargeMovedEpsSqr)
             {
                 m_bGivingUp = true;
