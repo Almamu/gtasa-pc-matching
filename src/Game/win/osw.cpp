@@ -1748,8 +1748,6 @@ void isAnisotropySupported()
     anisotropySupported = (((D3DCAPS9 *)RwD3D9GetCaps())->RasterCaps >> 17) & 1;
 }
 
-extern float fMinusOne;
-
 int CapturePad(unsigned int padID)
 {
     DIJOYSTATE2 state;
@@ -1828,7 +1826,7 @@ int CapturePad(unsigned int padID)
             float angle = degrees * 0.017453292f;
 
             padX1 = sinf(angle);
-            padY1 = cosf(angle) * fMinusOne;
+            padY1 = cosf(angle) * -1.0f;
         }
 
         if (AllValidWinJoys.JoyStickNum[padID].bZRotPresent && AllValidWinJoys.JoyStickNum[padID].bZAxisPresent)

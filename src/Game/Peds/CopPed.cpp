@@ -12,6 +12,9 @@
 #include "../Vehicles/Vehicle.h"
 #include "../Core/ModelIds.h"
 
+// Android's (CopPed.cpp:13, libGTASA's DWARF :64 with the same values), unread on PC: the file's .data (8d1334)
+float fShootingRange[4] = {30.0f, 35.0f, 40.0f, 40.0f};
+
 // ped model ids: 283 is the rural cop, 284 the bike cop, 285 SWAT, 286 FBI, 287 army
 CCopPed::CCopPed(eCopType CopType)
     : CPed(PEDTYPE_COP)

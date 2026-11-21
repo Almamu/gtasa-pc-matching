@@ -39,6 +39,15 @@
 #include "TaskBasic.h"
 #include "../Ragdoll/IKChain.h"
 
+// Android's (TaskPlayer.cpp:49-55), unread on PC as on mobile: the file's .data opens with them (8d2f94)
+float CTaskSimplePlayerOnFoot::FIGHTER_HEADING_CHANGE_RATE = -0.05f;
+float CTaskSimplePlayerOnFoot::DUCK_HEADING_CHANGE_RATE = 0.05f;
+float CTaskSimplePlayerOnFoot::SPRINT_THRESHOLD = 5.0f;
+float CTaskSimplePlayerOnFoot::SPRINT_MAX = 11.0f;
+float CTaskSimplePlayerOnFoot::SPRINT_TAPADD = 4.0f;
+float CTaskSimplePlayerOnFoot::SPRINT_HOLDSUB = 0.7f;
+float CTaskSimplePlayerOnFoot::SPRINT_RELEASESUB = 0.2f;
+
 CTaskSimplePlayerOnFoot::CTaskSimplePlayerOnFoot()
     : CTaskSimple(),
       m_nPlayerIdlesAnimBlock(CAnimManager::GetAnimationBlockIndex("playidles")),
@@ -112,8 +121,13 @@ bool CTaskSimplePlayerOnFoot::MakeAbortable(CPed *pPed, const int iPriority, con
     return bReturn;
 }
 
-// Android's, right before CTaskSimpleSwim's constructor (its TaskPlayer.cpp:1280-1291): the file's .data opens with
-// them (8d2fb8), in definition order
+// Android's, ahead of PlayerControlFighter (its TaskPlayer.cpp:810-811; libGTASA's DWARF :1015-1016), unread on PC as on
+// mobile: the exe's .data has them between the statics above and the swim ones (8d2fb0)
+float FIGHTER_STICK_BACKWARD_LIMIT = 0.75f;
+float FIGHTER_STICK_TURNONSPOT_LIMIT = 0.4f;
+
+// Android's, right before CTaskSimpleSwim's constructor (its TaskPlayer.cpp:1280-1291): they follow in the file's .data
+// (8d2fb8), in definition order
 float CTaskSimpleSwim::SWIM_BREAST_FORCE = 0.1f;
 float CTaskSimpleSwim::SWIM_CRAWL_FORCE = 0.3f;
 float CTaskSimpleSwim::SWIM_STOP_TIME = 15.0f;
@@ -2118,7 +2132,7 @@ static const float SWIM_BREAST_HEIGHT_BELOW_WATER = 0.4f;
 static const float SWIM_CRAWL_HEIGHT_BELOW_WATER = 0.2f;
 // Android's is 0.0075f
 static const float SWIM_UWATER_FLOAT_UP = 0.01f;
-// not in Android: the base of PC's water resistance
+// libGTASA's DWARF gap at :2607, where PC's own .rdata copy sits (not a __real@): a TweakFloat mobile doesn't read
 // real name unknown: named from its use in CTaskSimpleSwim::ProcessSwimmingResistance (was unk_8708d0)
 static const float SWIM_WATER_RESISTANCE_BASE = 0.9f;
 static const float SWIM_BUOYANCY_BOB_SPEED_LIMIT = 0.1f;

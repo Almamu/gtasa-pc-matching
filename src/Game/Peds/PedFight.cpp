@@ -43,6 +43,11 @@ RpHAnimHierarchy *GetAnimHierarchyFromSkinClump(RpClump *pClump);
 // first so that it comes last
 int32 unk_c09898;
 RpClump *pNastyClump;
+// Android's (PedFight.cpp:34-36, libGTASA's DWARF with the same values), unread on PC as on mobile: the file's .data
+// (8d220c), ahead of KillPedWithCar's statics
+float gArse1 = 0.35f;
+float gOldArse = 300.0f;
+float gArse2 = 30.0f;
 
 RwObject *SetPedAtomicVisibilityCB(RwObject *pObject, void *pData)
 {

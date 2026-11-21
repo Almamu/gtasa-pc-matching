@@ -75,7 +75,6 @@ name,label
 ?dwAvailVirtualMemory@@3KA,dwAvailVirtualMemory
 ?dwTotalPhysMemory@@3KA,dwTotalPhysMemory
 ?dwTotalVirtualMemory@@3KA,dwTotalVirtualMemory
-?fMinusOne@@3MA,fMinusOne
 ?gGameState@@3IA,gGameState
 ?gamma@@3VCGamma@@A,gamma
 ?m_CodePause@CTimer@@2_NA,_ZN6CTimer11m_CodePauseE
@@ -164,3 +163,4 @@ __real@447a0000,unk_858c4c
 __real@4f800000,unk_858c54
 _cpuVendor,aUnknownvendr_0
 _arrayOfVideomode,arrayOfVideomode
+__real@bf800000,fMinusOne

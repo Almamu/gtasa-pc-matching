@@ -24146,7 +24146,7 @@ data/008d128c_unk_8d128c.asm
 data/008d12c4_ZN24CCustomCarEnvMapPipeline21ms_envMapPluginOffsetE.asm
 data/008d12d8_material.asm
 data/008d132c_ZN14CGrassRenderer9m_farDistE.asm
-data/008d1330_unk_8d1330.asm
+data/008d1334.asm
 data/008d1344_gaGangColoursR.asm
 data/008d1368.asm
 data/008d21dc_unk_8d21dc.asm
@@ -24154,6 +24154,8 @@ data/008d21e0_unk_8d21e0.asm
 data/008d21e4_unk_8d21e4.asm
 data/008d21f0_unk_8d21f0.asm
 data/008d21f8_aSs_33s_33.asm
+data/008d220c.asm
+data/008d2218.asm
 data/008d22a0_unk_8d22a0.asm
 data/008d2358_unk_8d2358.asm
 data/008d239c_unk_8d239c.asm
@@ -24171,7 +24173,6 @@ data/008d2e9c_unk_8d2e9c.asm
 data/008d2ed8_unk_8d2ed8.asm
 data/008d2edc_unk_8d2edc.asm
 data/008d2f94_aLL.asm
-data/008d2fb8_unk_8d2fb8.asm
 data/008d2fe8_unk_8d2fe8.asm
 data/008d2fec_unk_8d2fec.asm
 data/008d2ff0_unk_8d2ff0.asm
