@@ -57,8 +57,8 @@ void CAEWaterCannonAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTim
 
 void CAEWaterCannonAudioEntity::Service()
 {
-    CWaterCannon *pWaterCannon = (CWaterCannon *)m_pGameEntity;
     Bool8 bSquirt = false;
+    CWaterCannon *pWaterCannon = (CWaterCannon *)m_pGameEntity;
 
     if (!m_bInitialised)
         return;

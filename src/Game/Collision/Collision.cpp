@@ -1375,9 +1375,9 @@ float CCollision::relVelCamCollisionVehiclesSqr = 0.1f * 0.1f;
 
 void CCollision::GetBoundingBoxFromTwoSpheres(CColBox *pBox, CColSphere *pA, CColSphere *pB)
 {
-    float rad = pA->m_fRadius;
     CVector *pPosA = &pA->m_vecCentre;
     CVector *pPosB = &pB->m_vecCentre;
+    float rad = pA->m_fRadius;
 
     if (pPosA->x < pPosB->x)
     {

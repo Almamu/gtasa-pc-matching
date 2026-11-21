@@ -525,9 +525,11 @@ UInt8 CCreepingFire::m_aFireStatus[CRFIRE_GRIDSIZE][CRFIRE_GRIDSIZE];
 
 void CCreepingFire::SetReadyToBurn()
 {
-    for (Int32 i = 0; i < CRFIRE_GRIDSIZE; i++)
+    Int32 i, ii;
+
+    for (i = 0; i < CRFIRE_GRIDSIZE; i++)
     {
-        for (Int32 ii = 0; ii < CRFIRE_GRIDSIZE; ii++)
+        for (ii = 0; ii < CRFIRE_GRIDSIZE; ii++)
             m_aFireStatus[i][ii] = CRFRSTAT_READY;
     }
 }
