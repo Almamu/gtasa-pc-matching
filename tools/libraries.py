@@ -19,7 +19,10 @@ A row whose path is tools/imports.py is the import tables, whose members that wr
 import libraries (imports.obj, delayimp.obj).
 config/libraries/<library>-data.csv has the library's data sections the same way (library-data.py writes it): a row
 where each starts and one for each label of the asm inside it, as the rest of the build still calls the data by those,
-with the library's name there if it has one.
+with the library's name there if it has one. A common symbol (an uninitialised C global, which has no section) has
+a row of section 0, as COFF numbers a common's: the symbol is its name, and the size the room the script gives it there,
+as build.py does a compiled file's commons (dat10), the space before the next one included. Its own name is left an
+undefined one, which its label in the references sends to that room.
 
 Nothing of a library of deps/ is committed, and nothing of a library is changed but what the build has to: each member a row names is
 taken out of the archive, its placed sections get the name the script places them by (.f<address>, as a compiled
@@ -31,7 +34,7 @@ file's statics. A row with no member is for the name in every member, as an exte
 a member for that member's static. Imports (__imp_) are left as they are, as both builds have them by those names.
 Data IDA gave no label of its own is a label and how far from it (unk_8793c8 - 8): the symbol is then named after both
 (unk_8793c8-8), and the script says where that is. A common symbol (an uninitialised C global) is left an undefined
-one, as the asm's .bss has it.
+one, as the asm's .bss has it, or as the script gives it room where a row of section 0 says.
 """
 import csv
 import hashlib
@@ -57,6 +60,8 @@ DATA_SUFFIX = "-data.csv"
 CODE, DATA = "code", "data"
 # the import tables are a library whose members imports.py writes, as the linker writes them from import libraries
 GENERATED = "tools/imports.py"
+# the section a row of a common has, as COFF numbers a common symbol's: it has none
+COMMON = 0
 
 
 def libraries():
@@ -94,9 +99,13 @@ def slots(rows=None):
     for address in sorted(rows):
         row = rows[address]
         key = (row["library"], row["member"], int(row["section"]))
+        if key[2] == COMMON:
+            # each common is a slot of its own, as a member's commons aren't one section
+            key += (address,)
         found.setdefault(key, []).append(address)
     placed = {}
-    for (library, member, section), addresses in found.items():
+    for key, addresses in found.items():
+        library, member, section = key[:3]
         for before, after in zip(addresses, addresses[1:]):
             if before + int(rows[before]["size"]) != after:
                 sys.exit(f"{library}: {after:x} is in the section of {addresses[0]:x}, but doesn't come right after {before:x}")
@@ -209,8 +218,13 @@ def write(rows=None):
     rows = read() if rows is None else rows
     placed = slots(rows)
     wanted = {}
+    commons = {}
     for address, (library, member, section, _, _, _) in placed.items():
-        wanted.setdefault(library, {}).setdefault(member, {})[section - 1] = address
+        sections = wanted.setdefault(library, {}).setdefault(member, {})
+        if section == COMMON:
+            commons.setdefault((library, member), []).append(address)
+        else:
+            sections[section - 1] = address
     objects = {}
     found = libraries()
     # and the labels the rows give, which the script defines too: IDA's __wctype is on the C runtime's __ctype
@@ -233,6 +247,11 @@ def write(rows=None):
                 f.write(data)
             obj = coff.Object(member)
             os.remove(member)
+            for address in commons.get((library, name), ()):
+                check_common(obj, name, rows[address], address)
+            if not by_member[name]:
+                # only commons, which the script gives their room: nothing of the member is linked
+                continue
             for section, address in by_member[name].items():
                 code = rows[address]["kind"] == CODE
                 if section >= len(obj.sections) or bool(obj.sections[section]["flags"] & coff.EXECUTE) != code:
@@ -246,6 +265,17 @@ def write(rows=None):
         for name in sorted(set(by_member) - taken):
             sys.exit(f"{library} has no member {name}")
     return objects
+
+
+def check_common(obj, member, row, address):
+    """Whether a row of section 0 is a common of its member, with room for it."""
+    found = [s for s in obj.symbols.values() if s["name"] == row["symbol"] and s["section"] == 0
+             and s["storage"] == coff.EXTERNAL and s["value"]]
+    if len(found) != 1:
+        sys.exit(f"{member} has no common {row['symbol']}, which {address:x} is")
+    if found[0]["value"] > int(row["size"]):
+        sys.exit(f"{member}'s {row['symbol']} is a common of {found[0]['value']} bytes, and {address:x} has "
+                 f"{row['size']} for it")
 
 
 def aliased_names():

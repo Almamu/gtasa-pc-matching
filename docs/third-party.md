@@ -60,3 +60,33 @@ file `config/libraries.csv` names against its sha256 before taking its members.
   `.obj` under `deps/` (445 files, about 145,000 sections of 5 bytes or more) was looked for in that range with its
   relocations masked (2026-11-16, lib11). None is there but one 11-byte run of VC10's `libcmt.lib` in the middle of
   `sub_4024C0`, which is chance. Without Aladdin's own object it stays asm/.
+
+## What's left in asm/ of the libraries
+
+Counted on 2026-11-21 (lib12), with `string.obj`'s `_Iosb`/`_Locbase` constants placed and the C runtime's commons
+(c9c080-c9e000) placed by #3682. `asm/text` has 77 files, all HASP's; `asm/bss` has none of a library's. The data left:
+
+| Library | File | Bytes | Why it stays |
+|---|---|---|---|
+| HASP4 | `asm/text`, 77 files (401000-403d60) | 11,616 | no object of it under `deps/` (above) |
+| Import tables | `asm/imports/00858000` (the IAT) | 0x378 | the dump's IAT holds the loader's addresses, not the linker's (imports.py) |
+| Import tables | `asm/rdata/008a1fa4` (delay-load hint/names) | 0x40 | the padding after odd-length names is the linker's buffer, not zeros (imports.py) |
+| D3DX | `asm/data/008dd0cc` | 0x14 | five pointers to D3DX's strings that no d3dx9.lib member has as a section (lib9) |
+| C runtime | `asm/rdata/0088df44` | 0x6c | zeros between `strupr.obj`'s scope table and the first `.rdata$r`; no section of LIBCMT, LIBCPMT or DELAYIMP has them |
+| C runtime | `asm/data/008a5a4c` | 0x34 | zeros between `crt0init.obj`'s `__xt_z` (the last `.CRT$X*` entry) and the game's first `.data` (streaming.cpp's, 8a5a80); no section has them |
+| C runtime? | `asm/rdata/00858378`, `00858380` | 0x24 | zeros after the IAT, before `string.obj`'s `_Iosb<int>` constants (85839c); no linked member has a zero section there to account for them |
+| EAX SDK | `asm/rdata/0085eedc` (85eedc-85f03c) | 0x160 | Creative's EAX GUIDs: there's no `eax.h` under `deps/`, so the EAX SDK has to be supplied first |
+
+Two runs of SDK GUIDs are the game's own, from its headers, as wmsdkidl.h's and d3dx9.h's are (#3339, #3504), and no
+library of `deps/` has them as the original linked them:
+
+- `asm/rdata/00859704` (859704-859814): d3d9.h's 17 IIDs, last defined first (`IID_IDirect3DQuery9` ...
+  `IID_IDirect3D9`). Only d3dx9.lib's `init.obj` (and RenderWare's copy of it in rpworld.lib) has them, as COMDATs
+  57-73 of 71 GUIDs, and the other 54 aren't in the exe, so it isn't what was linked: a game file defined them, with
+  `<initguid.h>` before d3d9.h. Nothing reads them. They follow entryexits.cpp's `.rdata` and ddraw.h's GUIDs
+  (859604-859704, placed from dxguid.lib, in the same reverse order) and come before gamelogic.cpp's
+  `MAX_HORIZ_MOUSE_ACCEL` (859814): one of those two files, d3d9.h's then ddraw.h's included under INITGUID.
+- `asm/rdata/00874738`: `IID_IAMFilterGraphCallback`, strmif.h's `EXTERN_GUID` (a `selectany` definition, no INITGUID
+  needed), which no library has. It's right before osw.cpp's `MAX_HORIZ_MOUSE_ACCEL` (874748), after the run of
+  strmiids.lib's and dxguid.lib's GUIDs that starts after osw.cpp's first string (872ed8): osw.cpp's, once it includes
+  the DirectX 9.0b SDK's strmif.h. Nothing reads it.

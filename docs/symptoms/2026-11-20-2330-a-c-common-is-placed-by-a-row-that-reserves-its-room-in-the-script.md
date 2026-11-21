@@ -16,3 +16,12 @@ it takes the common's name as the row's symbol, but only in the linker's commons
 ahead of it is inside a file's own `.bss`, which means the original's was an initialised global (rpmatfx.c's
 `MatFXInfo`, rpuvanim.c's `rpUVAnimModule`). The room between two commons (the 28 bytes after RtAnimAnimationFreeListSpace's 36, before the next
 32-aligned one) can be the row's, as a section's zeros are.
+
+A library's commons go the same way (lib12, 2026-11-21): a row of `config/libraries/<library>-data.csv` with section
+`0` (COFF's number for a common symbol) names the member and the common, and its size is the room up to the next one.
+libraries.py checks the member has that common and that it fits, and build.py writes `__placed_f<address> = .;` and
+the room; the common's name in the placed code is the references' label (`___pioinfo` -> `unk_c9c300`), which the row's
+label puts on that base. The C runtime's 37 at c9c080-c9e000 are placed so. Their order is each member's commons last
+first in its symbol table, the members in the reverse of their code's order (mbctype.obj's first, crt0dat.obj's last),
+which says where the two that nothing reads are: sbheap.obj's `___sbh_initialized` (c9c2d4) and longjmp.obj's
+`__setjmpexused` (c9c408).
