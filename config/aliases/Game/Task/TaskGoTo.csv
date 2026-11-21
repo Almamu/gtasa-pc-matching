@@ -329,7 +329,6 @@ name,label
 ?ms_iStaticCounterStuckCount@CPedIntelligence@@2HB,unk_86c938
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
 ?ms_patrolRoute@CTaskComplexFollowPatrolRoute@@2VCPatrolRoute@@A,_ZN29CTaskComplexFollowPatrolRoute14ms_patrolRouteE
-?fTargetRadiusCopy@@3MA,unk_c18db4
 __local_src_Game_Task_TaskGoTo_?$S18@?BL@??ControlSubTask@CTaskComplexAvoidOtherPedWhileWandering@@UAEPAVCTask@@PAVCPed@@@Z@4IA,unk_c18d28
 __local_src_Game_Task_TaskGoTo_?fMinAvoidDistAndABit@?BL@??ControlSubTask@CTaskComplexAvoidOtherPedWhileWandering@@UAEPAVCTask@@PAVCPed@@@Z@4MB,unk_c18d24
 __local_src_Game_Task_TaskGoTo_?fSmallVelAmountSqr@?BI@??ControlSubTask@CTaskComplexAvoidOtherPedWhileWandering@@UAEPAVCTask@@PAVCPed@@@Z@4MB,unk_870144
@@ -388,3 +387,4 @@ __real@497423f0,unk_86fec0
 __real@7f7fffff,unk_863a3c
 __real@bf800000,fMinusOne
 __real@c6ea6000,unk_870110
+?ms_fTargetRadius@CTaskComplexGoToPointAnyMeans@@2MB,unk_c18db4

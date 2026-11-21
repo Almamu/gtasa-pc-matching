@@ -30,3 +30,11 @@ default arm gives cl's bytes, so ours (four returns) stays, listed as cl-needs-o
 The same reading placed `float fHipYaw = 0.0f;` in `CPedIK::PointGunInDirection` (5fdc00; lds2 #3598): `=0` at entry
 in libGTASA, reproduced by r15c, not by Android's form. cl keeps that store (0x1b5 bytes against 0x1b0, 153 differ),
 so it is cl-needs-ours too.
+
+The entry also tells when a declaration moved to the top lost its initialiser: an uninitialised local's list starts
+at its first assignment, so an `=0` from the function's first instruction is a zero initialiser. aud10 (#3634) found
+`cTransmission::InitGearRatios` (Transmission.cpp) declared `float fIntermediate;` at the top (DWARF line 50, function
+scope, backed), with libGTASA's list `=0` from 581168, the first instruction, to 5811fa, then `d6`. In the r15c
+splice the bare declaration gives `d6` only and `float fIntermediate = 0.0f;` gives `=0 d6` (248 of 248 bytes both),
+and cl's bytes didn't change, so it landed with the initialiser. Check the first range whenever a declaration is
+moved to the DWARF's line.

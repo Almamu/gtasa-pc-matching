@@ -1,5 +1,7 @@
 # No inlined `CVector(float, float, float)` record in a function means its vector was set member by member
 
+Superseded by docs/symptoms/2026-11-21-0112-a-missing-inlined-cvector-constructor-record-doesnt-rule-out-the-constructor-the-columns-do.md: r15c leaves no constructor record for Android's constructor text either (aud10, #3634); GetRoadBlockNodeInfo's member stores are backed by the columns, not by the missing record.
+
 Family: calls
 
 **Symptom:** ours builds a local vector with the constructor, `CVector v(a, b, 0.0f);`, and libGTASA's DWARF declares

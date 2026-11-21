@@ -1,4 +1,5 @@
 address,source,symbol,size,fill
+8714b0,src/Game/Vehicles/Bmx.cpp,_MAX_HORIZ_MOUSE_ACCEL,120,00
 871528,src/Game/Vehicles/Bmx.cpp,??_7CBmx@@6B@,268,00
 8a1144,src/Game/Vehicles/Bmx.cpp,??0CBmx@@QAE@HE@Z,36,00
 8a1168,src/Game/Vehicles/Bmx.cpp,??1CBmx@@UAE@XZ,36,00

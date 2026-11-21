@@ -153,7 +153,7 @@ name,label
 ?ms_fMinDieImpulse@CTaskComplexHitPedWithCar@@2MB,unk_86f120
 ?ms_fMinPlayerDamageImpulse@CTaskComplexHitPedWithCar@@2MB,unk_86f124
 ?ms_fMinPlayerDieImpulse@CTaskComplexHitPedWithCar@@2MB,unk_86f128
-?ms_fMinVertDamageImpulse@CTaskComplexHitPedWithCar@@2MB,unk_858b3c
+__real@40400000,unk_858b3c
 ?ms_fObjectDotAngleChangedThreshold@CTaskComplexWalkRoundObject@@2MB,unk_86f160
 ?ms_fObjectPosChangedThresholdSq@CTaskComplexWalkRoundObject@@2MB,unk_86f15c
 ?ms_fPedNominalRadius@CPedGeometryAnalyser@@2MA,unk_8d22b0

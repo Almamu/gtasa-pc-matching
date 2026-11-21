@@ -564,7 +564,7 @@ RpGeometry *RpGeometryUnlock(RpGeometry *geometry)
    28 left without a register: weight <= 0 (6 now: 2 for each of its four uses less 2), or edx taken by a range
    coloured ahead of it that overlaps b0-b15. The function's code is the SDK object's everywhere else, so no statement
    with code of its own fits; none found */
-/* (rwnat, 2026-11-15) What the two volatile reads (FAKEMATCH #2666) do, from the spill hook (#2677's rule). Plain, the
+/* (rwnat, 2026-11-15) What the two volatile reads (#2666) did, from the spill hook (#2677's rule). Plain, the
    piece of numVerts over the tests and the sizes (4 uses less the entry load: weight 6, prio -14, free: edx) and
    numTriangles' piece over its test and size (weight 2, prio -26, free: edx) are both coloured edx, so the constant
    1 of `numTexCoordSets > 1` (`mov edx, 1; cmp edx, ebp` in the SDK object; weight 2, prio -25) is dropped. With the
@@ -575,6 +575,9 @@ RpGeometry *RpGeometryUnlock(RpGeometry *geometry)
    (any type, any place: VC6 folds it), Android's flags expression (58), `if (numTexCoordSets)`, `format &
    rpGEOMETRYPRELIT` (41), the textured tests in the other order (55), gsize set after the flags, the triangles' size
    with its operands swapped. No SDK macro adds a register-only use of 1 there */
+/* (lev, 2026-11-21) Re-measured on main 2abe17a76: the plain reads give the SDK object's bytes, so both volatile reads
+   are gone (whole-file try-func, each alone and both). What moved the colouring since rwnat isn't traced; the later
+   changes to this file and its headers (#3394's TKList globals, #3325's enums) are where to look */
 RpGeometry *RpGeometryCreate(RwInt32 numVerts, RwInt32 numTriangles, RwUInt32 format)
 {
     RpGeometry *geometry;
@@ -582,14 +585,11 @@ RpGeometry *RpGeometryCreate(RwInt32 numVerts, RwInt32 numTriangles, RwUInt32 fo
     RwUInt32 gsize;
     RwUInt32 numTexCoordSets;
     RwInt32 flags;
-    /* FAKEMATCH (#2666): the tests read numVerts once through a volatile copy, so its register range ends at the
-       tests and the sizes read it from its slot (the SDK object's split) */
-    RwInt32 nv = *(volatile RwInt32 *)&numVerts;
 
     /* triangles index their vertices with 16 bits */
-    if (nv >= 0)
+    if (numVerts >= 0)
     {
-        if (nv < 65536)
+        if (numVerts < 65536)
         {
             if (numTriangles >= 0)
             {
@@ -615,8 +615,7 @@ RpGeometry *RpGeometryCreate(RwInt32 numVerts, RwInt32 numTriangles, RwUInt32 fo
                         gsize += numVerts * numTexCoordSets * sizeof(RwTexCoords);
                     }
 
-                    /* FAKEMATCH (#2666): read through volatile, a scratch load as in the SDK object */
-                    gsize += *(volatile RwInt32 *)&numTriangles * sizeof(RpTriangle);
+                    gsize += numTriangles * sizeof(RpTriangle);
                 }
 
                 geometry = (RpGeometry *)RwMalloc(gsize, rwMEMHINTDUR_EVENT | rwID_GEOMETRY);
