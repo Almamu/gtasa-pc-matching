@@ -118,7 +118,6 @@ name,label
 ?g_LoadMonitor@@3VCLoadMonitor@@A,g_LoadMonitor
 ?g_fx@@3VFx_c@@A,g_fx
 ?g_ikChainMan@@3VIKChainManager_c@@A,g_ikChainMan
-?gravity@@3MA,gravity
 ?m_FrameCounter@CTimer@@2IA,_ZN6CTimer14m_FrameCounterE
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?miBarBarrier10@@3GA,_miBarBarrier10
@@ -217,3 +216,4 @@ __real@be4ccccd,unk_858fdc
 __real@c2c80000,unk_859014
 _gaTempSphereColPoints,unk_b9b250
 _sprintf,sprintf
+__real@3c03126f,gravity

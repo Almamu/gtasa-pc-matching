@@ -20,7 +20,7 @@ address,source,symbol,size,fill
 89f6f4,src/Game/Task/TaskPlayer.cpp,?Clone@CTaskSimpleSwim@@UBEPAVCTask@@XZ,36,00
 89f718,src/Game/Task/TaskPlayer.cpp,?ProcessPed@CTaskSimpleSwim@@UAE_NPAVCPed@@@Z,44,00
 8a539c,src/Game/Task/TaskPlayer.cpp,_$S2,24,00
-8d2fb8,src/Game/Task/TaskPlayer.cpp,?SWIM_BREAST_FORCE@CTaskSimpleSwim@@2MA,48,00
+8d2f94,src/Game/Task/TaskPlayer.cpp,?FIGHTER_HEADING_CHANGE_RATE@CTaskSimplePlayerOnFoot@@2MA,84,00
 8d2fe8,src/Game/Task/TaskPlayer.cpp,?FORCE_CROUCH_RELOAD_ANIMS@?MC@??ProcessPlayerWeapon@CTaskSimplePlayerOnFoot@@QAEXPAVCPlayerPed@@@Z@4_NA,4,00
 8d2fec,src/Game/Task/TaskPlayer.cpp,?lastIdlePlayed@?5??PlayIdleAnimations@CTaskSimplePlayerOnFoot@@AAEXPAVCPlayerPed@@@Z@4HA,4,00
 8d2ff0,src/Game/Task/TaskPlayer.cpp,?fStandUpBlendDelta@?1??PlayerControlDucked@CTaskSimplePlayerOnFoot@@AAEXPAVCPlayerPed@@@Z@4MA,4,00

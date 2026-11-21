@@ -152,5 +152,6 @@ address,source,symbol,size,fill
 8d2e3c,src/Game/Task/TaskAttack.cpp,_AE_DOUBLE_HIT_DELAYS_MS,76,00
 8d2e88,src/Game/Task/TaskAttack.cpp,?nDuration@?BP@??FireGun@CTaskSimpleUseGun@@AAEXPAVCPed@@_N@Z@4GA,4,00
 8d2e8c,src/Game/Task/TaskAttack.cpp,?PLAYER_MELEE_SNAP_DISTANCE@?DN@??ChooseAttackPlayer@CTaskSimpleFight@@AAEFPAVCPed@@@Z@4MA,4,00
+8d2e90,src/Game/Task/TaskAttack.cpp,?nDuration@?DB@??FireGun@CTaskSimpleGangDriveBy@@QAEXPAVCPed@@@Z@4GA,4,00
 8d2e94,src/Game/Task/TaskAttack.cpp,?SHUFFLE_SIDE_END_TIME@?CO@??ProcessPed@CTaskSimpleFight@@UAE_NPAVCPed@@@Z@4MA,4,00
 c170d0,src/Game/Task/TaskAttack.cpp,?m_aComboData@CTaskSimpleFight@@2PAUtMeleeComboSet@@A,1992,00
