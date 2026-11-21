@@ -24083,7 +24083,6 @@ data/008a5a10_xc_z.asm
 data/008a5a4c.asm
 data/008a5a80_ZN10CStreaming18ms_memoryAvailableE.asm
 data/008a5b0c.asm
-data/008a5b10_unk_8a5b10.asm
 data/008a5b20_ZN8CCarCtrl20CarDensityMultiplierE.asm
 data/008a5b2c_unk_8a5b2c.asm
 data/008a5e38_unk_8a5e38.asm
