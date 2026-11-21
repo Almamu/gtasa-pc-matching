@@ -2339,6 +2339,115 @@ static const float BIKE_MOUSE_STEER_RETURN_RATE = 0.98f;
 // ProcessEntityCollision's static), and nothing says what it was called
 static float fBikeSteerSquared; // real name unknown: named from its use in CBike::ProcessControlInputs (was unk_c1c804)
 
+int32 CBike::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
+{
+    if (GetStatus() != STATUS_SIMPLE)
+        m_nVehicleFlags.bVehicleColProcessed = true;
+
+    // libGTASA's DWARF has colModel and the rest in one block (4375-4516) that no test row opens
+    {
+        CColModel &colModel = GetColModel();
+        CCollisionData *pColData = colModel.GetCollisionData();
+        int32 nNoOfCollisions = 0;  // const 0 from the start in the DWARF
+        int32 nNoOfWheelCollisions = 0;
+
+        float aOldWheelRatios[4] = {m_aWheelRatios[0], m_aWheelRatios[1], m_aWheelRatios[2], m_aWheelRatios[3]};
+
+        if (m_nPhysicalFlags.bSkipLineCol || m_nPhysicalFlags.bHalfSpeedCollision || pEntity->GetIsTypePed())
+            pColData->m_nNoOfLines = 0;
+
+        nNoOfCollisions =
+            CCollision::ProcessColModels(GetMatrix(), colModel, pEntity->GetMatrix(), pEntity->GetColModel(),
+                                         aColPoints, m_aWheelColPoints, m_aWheelRatios, false);
+
+        if (pDriver && m_nTestPedCollision)
+        {
+            CColModel &pedCol = pDriver->GetColModel();
+            static CColPoint aPedColPoints[32];
+            int32 nNoPedCollisions = 0;
+
+            if (pedCol.GetCollisionData()->m_nNoOfLines == 0)
+            {
+                CMatrix pedMatrix(GetMatrix());
+                CVector vecSeatPos =
+                    ((CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex()))->GetFrontSeatPosn();
+                vecSeatPos = Multiply3x3(GetMatrix(), vecSeatPos);
+                pedMatrix.GetTranslate() += vecSeatPos;
+
+                nNoPedCollisions =
+                    CCollision::ProcessColModels(pedMatrix, pDriver->GetColModel(), pEntity->GetMatrix(),
+                                                 pEntity->GetColModel(), aPedColPoints, NULL, NULL, false);
+
+                if (nNoPedCollisions > 0)
+                {
+                    if (m_nTestPedCollision == 1)
+                        m_nTestPedCollision = 0;
+                    else
+                    {
+                        for (int32 i = 0; i < nNoPedCollisions && nNoOfCollisions < 31; i++)
+                        {
+                            if (aPedColPoints[i].GetPieceTypeA() > 0)
+                            {
+                                aColPoints[nNoOfCollisions] = aPedColPoints[i];
+                                nNoOfCollisions++;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        if (pColData->m_nNoOfLines == 0)
+            pColData->m_nNoOfLines = 4;
+        else
+        {
+            for (int32 i = 0; i < 4; i++)
+            {
+                if (m_aWheelRatios[i] < BILLS_EXTENSION_LIMIT && m_aWheelRatios[i] < aOldWheelRatios[i])
+                {
+                    nNoOfWheelCollisions++;
+
+                    m_storedCollisionLighting[i] = m_aWheelColPoints[i].GetLightingB();
+
+                    // Vehicle first: the `||` is at column 38 (the inlined GetIsTypeVehicle is line 4526's)
+                    if (pEntity->GetIsTypeVehicle() || pEntity->GetIsTypeObject())
+                    {
+                        m_aGroundPhysicalPtrs[i] = (CPhysical *)pEntity;
+                        REGISTER_REFERENCE(pEntity, (CEntity **)&m_aGroundPhysicalPtrs[i]);
+                        m_aGroundOffsets[i] = m_aWheelColPoints[i].GetPosition() - pEntity->GetPosition();
+
+                        if (pEntity->GetIsTypeVehicle())
+                            m_storedCollisionLighting[i] = ((CVehicle *)pEntity)->m_storedCollisionLighting[i];
+                    }
+
+                    m_LastMaterialToHaveBeenStandingOn = m_aWheelColPoints[i].GetSurfaceTypeB();
+
+                    if (pEntity->GetIsTypeBuilding())
+                    {
+                        pEntityWeAreOnForVisibilityCheck = pEntity;
+                        m_nFlags.bTunnel = pEntity->m_nFlags.bTunnel;
+                        m_nFlags.bTunnelTransition = pEntity->m_nFlags.bTunnelTransition;
+                    }
+                }
+            }
+        }
+
+        if (nNoOfCollisions > 0 || nNoOfWheelCollisions > 0)
+        {
+            AddCollisionRecord(pEntity);
+            if (!pEntity->GetIsTypeBuilding())
+                ((CPhysical *)pEntity)->AddCollisionRecord(this);
+
+            if (nNoOfCollisions > 0 &&
+                (pEntity->GetIsTypeBuilding() ||
+                 (pEntity->GetIsTypeObject() && ((CPhysical *)pEntity)->m_nPhysicalFlags.bInfiniteMass)))
+                SetHasHitWall(true);
+        }
+
+        return nNoOfCollisions;
+    }
+}
+
 // PC's: Android's stoppie and drowning knock-offs aren't here, and the mouse can steer and lean the bike. The mouse is
 // read through CPad::GetAmountMouseMoved(), as CAutomobile::ProcessControlInputs does (#1207): reading
 // NewMouseControllerState.m_AmountMoved directly loads the products' operands the other way round
@@ -2625,115 +2734,6 @@ void CBike::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDamageEnt
         pEntityThatSetUsOnFire = GetDamageEntity();
         if (pEntityThatSetUsOnFire)
             REGISTER_REFERENCE(pEntityThatSetUsOnFire, &pEntityThatSetUsOnFire);
-    }
-}
-
-int32 CBike::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
-{
-    if (GetStatus() != STATUS_SIMPLE)
-        m_nVehicleFlags.bVehicleColProcessed = true;
-
-    // libGTASA's DWARF has colModel and the rest in one block (4375-4516) that no test row opens
-    {
-        CColModel &colModel = GetColModel();
-        CCollisionData *pColData = colModel.GetCollisionData();
-        int32 nNoOfCollisions = 0;  // const 0 from the start in the DWARF
-        int32 nNoOfWheelCollisions = 0;
-
-        float aOldWheelRatios[4] = {m_aWheelRatios[0], m_aWheelRatios[1], m_aWheelRatios[2], m_aWheelRatios[3]};
-
-        if (m_nPhysicalFlags.bSkipLineCol || m_nPhysicalFlags.bHalfSpeedCollision || pEntity->GetIsTypePed())
-            pColData->m_nNoOfLines = 0;
-
-        nNoOfCollisions =
-            CCollision::ProcessColModels(GetMatrix(), colModel, pEntity->GetMatrix(), pEntity->GetColModel(),
-                                         aColPoints, m_aWheelColPoints, m_aWheelRatios, false);
-
-        if (pDriver && m_nTestPedCollision)
-        {
-            CColModel &pedCol = pDriver->GetColModel();
-            static CColPoint aPedColPoints[32];
-            int32 nNoPedCollisions = 0;
-
-            if (pedCol.GetCollisionData()->m_nNoOfLines == 0)
-            {
-                CMatrix pedMatrix(GetMatrix());
-                CVector vecSeatPos =
-                    ((CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex()))->GetFrontSeatPosn();
-                vecSeatPos = Multiply3x3(GetMatrix(), vecSeatPos);
-                pedMatrix.GetTranslate() += vecSeatPos;
-
-                nNoPedCollisions =
-                    CCollision::ProcessColModels(pedMatrix, pDriver->GetColModel(), pEntity->GetMatrix(),
-                                                 pEntity->GetColModel(), aPedColPoints, NULL, NULL, false);
-
-                if (nNoPedCollisions > 0)
-                {
-                    if (m_nTestPedCollision == 1)
-                        m_nTestPedCollision = 0;
-                    else
-                    {
-                        for (int32 i = 0; i < nNoPedCollisions && nNoOfCollisions < 31; i++)
-                        {
-                            if (aPedColPoints[i].GetPieceTypeA() > 0)
-                            {
-                                aColPoints[nNoOfCollisions] = aPedColPoints[i];
-                                nNoOfCollisions++;
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        if (pColData->m_nNoOfLines == 0)
-            pColData->m_nNoOfLines = 4;
-        else
-        {
-            for (int32 i = 0; i < 4; i++)
-            {
-                if (m_aWheelRatios[i] < BILLS_EXTENSION_LIMIT && m_aWheelRatios[i] < aOldWheelRatios[i])
-                {
-                    nNoOfWheelCollisions++;
-
-                    m_storedCollisionLighting[i] = m_aWheelColPoints[i].GetLightingB();
-
-                    // Vehicle first: the `||` is at column 38 (the inlined GetIsTypeVehicle is line 4526's)
-                    if (pEntity->GetIsTypeVehicle() || pEntity->GetIsTypeObject())
-                    {
-                        m_aGroundPhysicalPtrs[i] = (CPhysical *)pEntity;
-                        REGISTER_REFERENCE(pEntity, (CEntity **)&m_aGroundPhysicalPtrs[i]);
-                        m_aGroundOffsets[i] = m_aWheelColPoints[i].GetPosition() - pEntity->GetPosition();
-
-                        if (pEntity->GetIsTypeVehicle())
-                            m_storedCollisionLighting[i] = ((CVehicle *)pEntity)->m_storedCollisionLighting[i];
-                    }
-
-                    m_LastMaterialToHaveBeenStandingOn = m_aWheelColPoints[i].GetSurfaceTypeB();
-
-                    if (pEntity->GetIsTypeBuilding())
-                    {
-                        pEntityWeAreOnForVisibilityCheck = pEntity;
-                        m_nFlags.bTunnel = pEntity->m_nFlags.bTunnel;
-                        m_nFlags.bTunnelTransition = pEntity->m_nFlags.bTunnelTransition;
-                    }
-                }
-            }
-        }
-
-        if (nNoOfCollisions > 0 || nNoOfWheelCollisions > 0)
-        {
-            AddCollisionRecord(pEntity);
-            if (!pEntity->GetIsTypeBuilding())
-                ((CPhysical *)pEntity)->AddCollisionRecord(this);
-
-            if (nNoOfCollisions > 0 &&
-                (pEntity->GetIsTypeBuilding() ||
-                 (pEntity->GetIsTypeObject() && ((CPhysical *)pEntity)->m_nPhysicalFlags.bInfiniteMass)))
-                SetHasHitWall(true);
-        }
-
-        return nNoOfCollisions;
     }
 }
 

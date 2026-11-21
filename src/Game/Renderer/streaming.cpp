@@ -88,10 +88,13 @@ public:
     static bool IsPlayingBack() { return Mode == REPLAY_MODE_PLAYBACK; }
 };
 
-// FAKEMATCH (#3258): Streaming.h's placeholder (see RemoveTxd there), here rather than in Streaming.h: with Streaming.h
-// precompiled, cl inlines a body of the header in RequestModel, where the original calls the copy (407100), and it
-// doesn't inline this one
-inline void RequestTxd(int32 index, int32 flags) { CStreaming::RequestModel(index + RESOURCE_ID_TXD, flags); }
+// PC-only stubs with no name or use in any source (was FAKEMATCH #2901; closed as unimprovable, maintainer 2026-11-19)
+// nullsub_212, EmptyStreamingFunction1, EmptyStreamingFunction2 and EmptyStreamingFunction3 are written as free functions with their
+// placeholder and invented names: nothing in the exe refers to any of them, so their class, names and parameters are unknown, and
+// only their addresses put them here.
+void nullsub_212()
+{
+}
 
 
 Int32 CurrentGangMemberToLoad;
@@ -156,6 +159,23 @@ static int32 gMedicList[4] = {-1, 274, 276, 275};
 static int32 gFireEngineList[4] = {-1, 407, 407, 407};
 static int32 gFiremanList[4] = {-1, 277, 279, 278};
 static int32 gCabDriverList[6] = {262, 261, 220, 234, 182, 206};
+
+void EmptyStreamingFunction1() // real name unknown: an empty function nothing calls (was sub_407140)
+{
+}
+
+void EmptyStreamingFunction2() // real name unknown: an empty function nothing calls (was sub_407340)
+{
+}
+
+void EmptyStreamingFunction3() // real name unknown: an empty function nothing calls (was sub_407350)
+{
+}
+
+// FAKEMATCH (#3258): Streaming.h's placeholder (see RemoveTxd there), here rather than in Streaming.h: with Streaming.h
+// precompiled, cl inlines a body of the header in RequestModel, where the original calls the copy (407100), and it
+// doesn't inline this one
+inline void RequestTxd(int32 index, int32 flags) { CStreaming::RequestModel(index + RESOURCE_ID_TXD, flags); }
 
 void CStreamingInfo::Init()
 {
@@ -1963,90 +1983,6 @@ void CStreaming::RemoveUnusedModelsInLoadedList()
 {
 }
 
-// the only user of CStreamedScripts::GetNumUsersOfStreamedScript's inline copy (407060). PC tests for TXDs (with
-// IsTxdUsedByRequestedModels) where Android doesn't, and steps the index down in place for each kind
-bool CStreaming::RemoveLeastUsedModel(uint32 ignoreFlags)
-{
-    CStreamingInfo *pToDelete;
-    int32 index;
-
-    pToDelete = ms_pEndLoadedList->GetPrev();
-    while (pToDelete != ms_pStartLoadedList)
-    {
-        index = pToDelete - ms_aInfoForModel;
-        if (pToDelete->IsFlagSet(ignoreFlags))
-        {
-            pToDelete = pToDelete->GetPrev();
-            continue;
-        }
-        if (index < RESOURCE_ID_TXD)
-        {
-            if (CModelInfo::GetModelInfo(index)->GetNumRefs() == 0)
-            {
-                RemoveModel(index);
-                return true;
-            }
-        }
-        else if (index < RESOURCE_ID_COL)
-        {
-            index -= RESOURCE_ID_TXD;
-            if (CTxdStore::GetNumRefs(index) == 0 && !IsTxdUsedByRequestedModels(index))
-            {
-                RemoveModel(index + RESOURCE_ID_TXD);
-                return true;
-            }
-        }
-        else if (index >= RESOURCE_ID_IFP && index < RESOURCE_ID_RRR)
-        {
-            index -= RESOURCE_ID_IFP;
-            if (CAnimManager::GetNumRefsToAnimBlock(index) == 0 && !AreAnimsUsedByRequestedModels(index))
-            {
-                RemoveModel(index + RESOURCE_ID_IFP);
-                return true;
-            }
-        }
-        else if (index >= RESOURCE_ID_SCM)
-        {
-            index -= RESOURCE_ID_SCM;
-            if (CTheScripts::StreamedScripts.GetNumUsersOfStreamedScript(index) == 0)
-            {
-                RemoveModel(index + RESOURCE_ID_SCM);
-                return true;
-            }
-        }
-        pToDelete = pToDelete->GetPrev();
-    }
-
-    if (TheCamera.GetPosition().z - TheCamera.CalculateGroundHeight(0) > 50.0f)
-    {
-        if (ms_numPedsLoaded > 4 && RemoveLoadedZoneModel())
-            return true;
-        if (ms_vehiclesLoaded.CountMembers() > 4 && RemoveLoadedVehicle())
-            return true;
-    }
-
-    if (!bLoadingScene)
-    {
-        if (DeleteLeastUsedEntityRwObject(false, ignoreFlags))
-            return true;
-        if (ms_numPedsLoaded > 4 && RemoveLoadedZoneModel())
-            return true;
-        if ((ms_vehiclesLoaded.CountMembers() > 7 || (CGame::currArea != AREA_MAIN_MAP && ms_vehiclesLoaded.CountMembers() > 4)) &&
-            RemoveLoadedVehicle())
-            return true;
-    }
-
-    if (DeleteLeastUsedEntityRwObject(true, ignoreFlags))
-        return true;
-    if ((ms_vehiclesLoaded.CountMembers() > 7 || (CGame::currArea != AREA_MAIN_MAP && ms_vehiclesLoaded.CountMembers() > 4)) &&
-        RemoveLoadedVehicle())
-        return true;
-    if (ms_numPedsLoaded > 4 && RemoveLoadedZoneModel())
-        return true;
-
-    return false;
-}
-
 void CStreaming::MakeSpaceFor(int32 bytes)
 {
     // never assigned: the DWARF has it constant 0 over the whole function, and the test calls RemoveLeastUsedModel
@@ -2355,6 +2291,90 @@ void CStreaming::DeleteRwObjectsBehindCamera(int32 memory)
     }
 }
 
+// the only user of CStreamedScripts::GetNumUsersOfStreamedScript's inline copy (407060). PC tests for TXDs (with
+// IsTxdUsedByRequestedModels) where Android doesn't, and steps the index down in place for each kind
+bool CStreaming::RemoveLeastUsedModel(uint32 ignoreFlags)
+{
+    CStreamingInfo *pToDelete;
+    int32 index;
+
+    pToDelete = ms_pEndLoadedList->GetPrev();
+    while (pToDelete != ms_pStartLoadedList)
+    {
+        index = pToDelete - ms_aInfoForModel;
+        if (pToDelete->IsFlagSet(ignoreFlags))
+        {
+            pToDelete = pToDelete->GetPrev();
+            continue;
+        }
+        if (index < RESOURCE_ID_TXD)
+        {
+            if (CModelInfo::GetModelInfo(index)->GetNumRefs() == 0)
+            {
+                RemoveModel(index);
+                return true;
+            }
+        }
+        else if (index < RESOURCE_ID_COL)
+        {
+            index -= RESOURCE_ID_TXD;
+            if (CTxdStore::GetNumRefs(index) == 0 && !IsTxdUsedByRequestedModels(index))
+            {
+                RemoveModel(index + RESOURCE_ID_TXD);
+                return true;
+            }
+        }
+        else if (index >= RESOURCE_ID_IFP && index < RESOURCE_ID_RRR)
+        {
+            index -= RESOURCE_ID_IFP;
+            if (CAnimManager::GetNumRefsToAnimBlock(index) == 0 && !AreAnimsUsedByRequestedModels(index))
+            {
+                RemoveModel(index + RESOURCE_ID_IFP);
+                return true;
+            }
+        }
+        else if (index >= RESOURCE_ID_SCM)
+        {
+            index -= RESOURCE_ID_SCM;
+            if (CTheScripts::StreamedScripts.GetNumUsersOfStreamedScript(index) == 0)
+            {
+                RemoveModel(index + RESOURCE_ID_SCM);
+                return true;
+            }
+        }
+        pToDelete = pToDelete->GetPrev();
+    }
+
+    if (TheCamera.GetPosition().z - TheCamera.CalculateGroundHeight(0) > 50.0f)
+    {
+        if (ms_numPedsLoaded > 4 && RemoveLoadedZoneModel())
+            return true;
+        if (ms_vehiclesLoaded.CountMembers() > 4 && RemoveLoadedVehicle())
+            return true;
+    }
+
+    if (!bLoadingScene)
+    {
+        if (DeleteLeastUsedEntityRwObject(false, ignoreFlags))
+            return true;
+        if (ms_numPedsLoaded > 4 && RemoveLoadedZoneModel())
+            return true;
+        if ((ms_vehiclesLoaded.CountMembers() > 7 || (CGame::currArea != AREA_MAIN_MAP && ms_vehiclesLoaded.CountMembers() > 4)) &&
+            RemoveLoadedVehicle())
+            return true;
+    }
+
+    if (DeleteLeastUsedEntityRwObject(true, ignoreFlags))
+        return true;
+    if ((ms_vehiclesLoaded.CountMembers() > 7 || (CGame::currArea != AREA_MAIN_MAP && ms_vehiclesLoaded.CountMembers() > 4)) &&
+        RemoveLoadedVehicle())
+        return true;
+    if (ms_numPedsLoaded > 4 && RemoveLoadedZoneModel())
+        return true;
+
+    return false;
+}
+
 bool CStreaming::DeleteRwObjectsBehindCameraInSectorList(CPtrList &list, int32 memory)
 {
     CPtrNode *pNode = list.GetHeadPtr();
@@ -2420,6 +2440,21 @@ bool CStreaming::DeleteRwObjectsNotInFrustumInSectorList(CPtrList &list, int32 m
     return false;
 }
 
+bool CStreaming::RemoveUnusedTxds(int32 memory)
+{
+    for (int32 i = 0; i < 5000; i++)
+    {
+        if (CTxdStore::IsValidSlot(i) && CTxdStore::GetTxd(i) && CTxdStore::GetNumRefs(i) == 0 && !IsTxdUsedByRequestedModels(i))
+        {
+            RemoveModel(i + RESOURCE_ID_TXD);
+            if (ms_memoryUsed < memory)
+                return true;
+        }
+    }
+
+    return false;
+}
+
 // Equivalent: written from the asm. The crack moved it, and try-func.py --equivalent finds its instructions are cl's but
 // for how the crack encoded them. The original tests the loop's counter, not the model, for a txd in the channels: it
 // compares i with both ends of the txd range, which its loop has turned into pointers
@@ -2473,21 +2508,6 @@ bool CStreaming::IsTxdUsedByRequestedModels(int32 txd)
                 if (CTxdStore::GetParentTxdSlot(index - RESOURCE_ID_TXD) == txd)
                     return true;
             }
-        }
-    }
-
-    return false;
-}
-
-bool CStreaming::RemoveUnusedTxds(int32 memory)
-{
-    for (int32 i = 0; i < 5000; i++)
-    {
-        if (CTxdStore::IsValidSlot(i) && CTxdStore::GetTxd(i) && CTxdStore::GetNumRefs(i) == 0 && !IsTxdUsedByRequestedModels(i))
-        {
-            RemoveModel(i + RESOURCE_ID_TXD);
-            if (ms_memoryUsed < memory)
-                return true;
         }
     }
 
@@ -3879,24 +3899,4 @@ void CStreaming::RemoveCarModel(Int32 modelId)
 int32 CStreaming::GetGta3ImageIndex()
 {
     return gGta3ImageIndex;
-}
-
-// PC-only stubs with no name or use in any source (was FAKEMATCH #2901; closed as unimprovable, maintainer 2026-11-19)
-// nullsub_212, EmptyStreamingFunction1, EmptyStreamingFunction2 and EmptyStreamingFunction3 are written as free functions with their
-// placeholder and invented names: nothing in the exe refers to any of them, so their class, names and parameters are unknown, and
-// only their addresses put them here.
-void nullsub_212()
-{
-}
-
-void EmptyStreamingFunction1() // real name unknown: an empty function nothing calls (was sub_407140)
-{
-}
-
-void EmptyStreamingFunction2() // real name unknown: an empty function nothing calls (was sub_407340)
-{
-}
-
-void EmptyStreamingFunction3() // real name unknown: an empty function nothing calls (was sub_407350)
-{
 }
