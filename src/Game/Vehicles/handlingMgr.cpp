@@ -5,7 +5,6 @@
 
 #include <string.h>
 
-static const float GAME_AIR_RESISTANCE_MASS = 1000.0f;
 
 // real name unknown: nothing in the original refers to c2b9a8-c2b9ab, the start of the file's .bss, ahead of the
 // header constants (was unk_c2b9a8)

@@ -28,3 +28,17 @@ block opened ahead of it renames it too
 lds4's new block in `CCamera::StartTransition` moved six later statics from `?DG@`/`?EG@` to `?DJ@`/`?EJ@`, and their
 data and alias rows with them. A file-scope type or table moved in the same way is
 [11-19-1233](2026-11-19-1233-a-files-enum-or-static-table-moved-into-the-function-the-dwarf-puts-it-in-keeps-cl-13s-bytes.md).
+
+**Where the static's section lands (nol5, #3714).** The link puts a function-local static's own section next to the
+file's: after the file's `.data` section, and before its `.bss` section in PedIK's case. So moving a file static into
+its function keeps the layout when the original had it there. PedIK.cpp's `bTestMoveNeck` and `TEST_ABS_FOR_HIPS`
+had been file statics covered by the file's rows. As function statics:
+- `bTestMoveNeck` came out at 8d2354, right after `ms_headInfo`'s 8d22b4 + 160;
+- `TEST_ABS_FOR_HIPS` came out at c0afc0, ahead of the file's `.bss`, which now starts at c0afc4.
+
+The exe was the same. The rows were split by hand (config/data/Game/Peds/PedIK.csv:23-26): `ms_headInfo` from 164 to
+160 bytes, and the old 32-byte `_TEST_ABS_FOR_HIPS` row became the static's 4 and `_MIN_HORIZONTAL_ACCEL`'s 28. Each
+alias was renamed from the file-static form `__local_src_Game_Peds_PedIK__TEST_ABS_FOR_HIPS` to the function static's
+`__local_src_Game_Peds_PedIK_?TEST_ABS_FOR_HIPS@?CJ@??PitchForSlope@CPedIK@@QAEXXZ@4_NA`, and the label that pointed
+into the old row (`unk_8d2354`) now points at the new one. osw.cpp's `memFuncs` stayed a file static for the same
+reason: its function static's section would come ahead of the file's ordered `.data` block (8d6214-8d624c).

@@ -39,7 +39,7 @@ import build
 ROOT = build.ROOT
 # the known count-fragile functions (docs/decompiling.md#count-fragile-functions)
 FRAGILE = [0x5F8180, 0x518500, 0x51A740, 0x51B120, 0x51B850, 0x52FE10, 0x55A780, 0x5BD830, 0x4C2610, 0x49B6A0,
-           0x6F8170, 0x430050, 0x4E4840, 0x4E6C30, 0x4E6F60]
+           0x6F8170, 0x430050, 0x4E4840, 0x4E6C30, 0x4E6F60, 0x710D50, 0x41DA30, 0x42F3C0, 0x4087E0]
 PERIOD = 64
 VERDICT = re.compile(r"^([0-9a-f]{8}) \S+: (\w+)")
 INCLUDE = re.compile(r'^\s*#\s*include\s+"([^"]+)"', re.M)

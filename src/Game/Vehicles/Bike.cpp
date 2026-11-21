@@ -68,7 +68,6 @@ static const float BIKE_LEAN_TO_PITCH_SCALE = -0.05f;
 static const float BIKE_TUCK_TIME_START = 0.06f;
 static const float BIKE_TUCK_TIME_END = 0.14f;
 
-static const float GAME_AIR_RESISTANCE_MASS = 1000.0f;
 
 RwObject *GetBikeAtomicObjectCB(RwObject *pObject, void *data)
 {

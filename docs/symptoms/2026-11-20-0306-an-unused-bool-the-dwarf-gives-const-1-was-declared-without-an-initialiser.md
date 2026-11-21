@@ -25,3 +25,6 @@ nothing (decompiling.md's line-0 note,
 [11-15-1519](2026-11-15-1519-what-libgtasas-location-lists-settle-and-what-they-dont.md)). A flag with a location list
 `=0 =1` is the other case, a `FALSE` store or initialiser and a `TRUE` later, whose ranges place both stores
 ([11-20-0306](2026-11-20-0306-a-constant-range-that-starts-after-the-declarations-with-a-line-0-row-is-a-statement-not-initialisers.md)).
+
+Where Android's text never assigns the local, the constant is its initialiser instead
+([11-21-1657](2026-11-21-1657-an-unused-locals-constant-dwarf-location-is-its-initialiser-when-nothing-else-assigns-it.md)).
