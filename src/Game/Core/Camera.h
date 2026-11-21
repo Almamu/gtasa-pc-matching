@@ -231,10 +231,10 @@ public:
     float field_50;  // 0x50
     float m_fCamBufferedHeight;  // 0x54: CCamera::Init
     float m_fCamBufferedHeightSpeed;  // 0x58
-    float field_5c;  // 0x5c
-    float field_60;  // 0x60
-    float field_64;  // 0x64
-    float field_68;  // 0x68
+    float m_fCloseInPedHeightOffset;  // 0x5c
+    float m_fCloseInPedHeightOffsetSpeed;  // 0x60
+    float m_fCloseInCarHeightOffset;  // 0x64
+    float m_fCloseInCarHeightOffsetSpeed;  // 0x68
     float field_6c;  // 0x6c
     float m_fDistanceBeforeChanges;  // 0x70: Process_Cam_TwoPlayer_InCarAndShooting
     float m_fFovSpeedOverOneFrame;  // 0x74: KeepTrackOfTheSpeed

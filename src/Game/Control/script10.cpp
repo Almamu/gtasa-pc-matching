@@ -1079,7 +1079,7 @@ Int8 CRunningScript::ProcessCommands1900To1999(Int32 CurrCommand)
     Int16 ZoneIndex;
     Char ZoneLabel[10];
     CPed *pPed;
-    CVehicle *pVehicle, *pTrailer;
+    CVehicle *pVehicle, *pTrailer, *pSecondVehicle;
     CObject *pObj;
     CEntity *pTargetEntity;
     CEntity *pTagEntity;
@@ -1088,16 +1088,16 @@ Int8 CRunningScript::ProcessCommands1900To1999(Int32 CurrCommand)
     CVehicleModelInfo *pVehicleModelInfo;
     CPlayerInfo *pPlayer;
     CTask *pTask;
-    float NewX, NewY, NewZ;
+    float NewX, NewY, NewZ, NewW;
     float tempfloat;
     Int32 ActualIndex;
     CVector TempCoors;
     Int32 IPLSlotIndex;
     Char IPLName[18];
     float temp_float, fDistance, fMinHeightAboveTerrain;
+    UInt32 ItemID;
     CTrain *pTrainEngine, *pTrainCarriage;
     Int32 *pGlobalVar;
-    UInt32 ItemID;
     float fRopeHeight;
     Int32 SearchLightIndex;
     tBeatInfo *pBeatInfo;

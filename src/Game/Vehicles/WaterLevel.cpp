@@ -2051,6 +2051,9 @@ void CWaterLevel::RenderWater()
     {
         Int32 BlockX = m_BlocksToBeRenderedOutsideWorldX[Block];
         Int32 BlockY = m_BlocksToBeRenderedOutsideWorldY[Block];
+        // unused, as libGTASA's TweakDist, Mode, Sh1 and R: their DWARF DIEs are the subprogram's own and come
+        // before Arg's, which has a location, so they are statics (TweakDist's line 2142 is inside this loop)
+        static float TweakDist;
         bool bDetailed = (TheCamera.GetPosition() -
                           CVector((BlockX + 0.5f) * 500.0f - 3000.0f, (BlockY + 0.5f) * 500.0f - 3000.0f, 0.0f))
                              .Magnitude2D() < fDetailedSeaBedDist;
@@ -2109,7 +2112,12 @@ void CWaterLevel::RenderWater()
     RenderAndEmptyRenderBuffer();
 
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
+
+    static Int32 Mode;
+
     RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void *)nWaterTextureAddress);
+
+    static float Sh1;
 
     CurrentTextureShiftU += CTimer::GetTimeStep() * fTextureScrollSpeed * m_CurrentFlowX * 0.08f;
     CurrentTextureShiftV += CTimer::GetTimeStep() * fTextureScrollSpeed * m_CurrentFlowY * 0.08f;
@@ -2131,6 +2139,8 @@ void CWaterLevel::RenderWater()
     Arg = (CTimer::GetTimeInMilliseconds() & 8191) * (TWOPI / 8192.0f);
     TextureShiftSecondU = CurrentTextureShiftSecondU;
     TextureShiftSecondV = CurrentTextureShiftSecondV + CMaths::Cos(Arg) * 0.04f * 0.6f;
+
+    static float R;
 
     TextureShiftHighLightU = CGeneral::GetRandomNumberInRange(0.0f, fHighLightRandomRange);
     TextureShiftHighLightV = CGeneral::GetRandomNumberInRange(0.0f, fHighLightRandomRange);
@@ -3209,6 +3219,7 @@ void CWaterLevel::RenderBoatWakes()
             fWakeAlphaA = pBoat->m_fWakeBoatSpeed[0] * 0.01f;
             fWakeAlphaA *= 0.0f;
 
+            float fade = 1.0f;  // unused: libGTASA's DWARF fade (4619, constant 1.0) ahead of camToBoat
             CVector camToBoat = pBoat->GetPosition() - TheCamera.GetPosition();
             camToBoat.z = 0.0f;
             float distToBoat = camToBoat.Magnitude();

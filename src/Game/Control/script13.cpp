@@ -380,7 +380,7 @@ Int8 CRunningScript::ProcessCommands2600To2699(Int32 CurrCommand)
         return 0;
     case COMMAND_ALLOW_PAUSE_IN_WIDESCREEN:
         CollectParameters(1);
-        FrontEndMenuManager.m_field34 = (ScriptParams[0] != 0);
+        FrontEndMenuManager.bPauseWhenInWidescreen = (ScriptParams[0] != 0);
         return 0;
     case COMMAND_IS_XBOX_VERSION:
         UpdateCompareFlag(FALSE);

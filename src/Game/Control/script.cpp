@@ -482,7 +482,7 @@ void CMissionCleanup::Process()
     CHud::bScriptDontDisplayAreaName = false;
     CHud::bScriptForceDisplayWithCounters = false;
 
-    FrontEndMenuManager.m_field34 = false;
+    FrontEndMenuManager.bPauseWhenInWidescreen = false;
 
     CTheScripts::RadarZoomValue = 0;
     CTheScripts::RadarShowBlipOnAllLevels = false;
@@ -573,6 +573,9 @@ void CMissionCleanup::Process()
     CStats::bShowUpdateStats = true;
 
     CEventGunShot::ms_fGunShotSenseRangeForRiot2 = -1.0f;
+
+    // unused: libGTASA's DWARF pShopName (1240), between this function's GunShot (1238) and lights-off (1242) rows
+    const char *pShopName;
 
     textBoxWidth = 200.0f;
 
@@ -3460,9 +3463,13 @@ Int8 CRunningScript::ProcessCommands200To299(Int32 CurrCommand)
         }
         return 0;
     case COMMAND_LAUNCH_MISSION:
+    {
+        CRunningScript *pNewOne;
+
         CollectParameters(1);
-        CTheScripts::StartNewScript(&CTheScripts::ScriptSpace[ScriptParams[0]]);
+        pNewOne = CTheScripts::StartNewScript(&CTheScripts::ScriptSpace[ScriptParams[0]]);
         return 0;
+    }
     case COMMAND_MISSION_HAS_FINISHED:
         if (IsThisAMissionScript)
         {
