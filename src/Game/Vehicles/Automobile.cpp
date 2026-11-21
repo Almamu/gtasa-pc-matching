@@ -5674,7 +5674,12 @@ void CAutomobile::UpdateWheelMatrix(int32 nWheelIndex, int32 nOptionFlags)
         }
     }
     else
-        fAckermanSteer = (fRhsWheel < 0.0f) ? PI : 0.0f;
+    {
+        if (fRhsWheel < 0.0f)
+            fAckermanSteer = PI;
+        else
+            fAckermanSteer = 0.0f;
+    }
 
     matrix.Attach(RwFrameGetMatrix(m_aCarNodes[nWheelIndex]), false);
     posn = matrix.GetTranslate();
