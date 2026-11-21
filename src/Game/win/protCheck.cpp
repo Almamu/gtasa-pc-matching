@@ -5,8 +5,8 @@
 #include "../Renderer/color.h"
 #include "../Renderer/font.h"
 
-// Android's (protCheck.cpp:7-10, libGTASA's DWARF): nothing reads them, and the original's .bss keeps them after
-// trapDisplay and triggerDisplay (c8cee8-c8cf68), as defined first
+// Android's (its protCheck.cpp:8-12; libGTASA's DWARF :7-14): nothing reads them, and the original's .bss keeps them
+// after trapDisplay and triggerDisplay (c8cee8-c8cf68), as defined first
 UInt32 g_protCheck_00, g_protCheck_01, g_protCheck_02, g_protCheck_03, g_protCheck_04, g_protCheck_05, g_protCheck_06,
     g_protCheck_07, g_protCheck_08, g_protCheck_09, g_protCheck_10, g_protCheck_11, g_protCheck_12, g_protCheck_13,
     g_protCheck_14, g_protCheck_15, g_protCheck_16, g_protCheck_17, g_protCheck_18, g_protCheck_19, g_protCheck_20,
