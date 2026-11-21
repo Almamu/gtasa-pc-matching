@@ -1012,8 +1012,10 @@ def script_lines(files, placed, readies, fixed, padded, aliases, library_objects
                 rows = [data[a] for a in data_starts[bisect.bisect_left(data_starts, start):bisect.bisect_left(data_starts, end)]]
                 for row in rows:
                     if (row["source"], row["symbol"]) in COMMON_ROWS:
+                        # a common has no section, so its room is all it has, in either build: the non-matching one
+                        # gave it none once, and its labels (config/labels/) then fell on whatever ld put next (#3757)
                         base = f"__placed_{data_section_name(int(row['address'], 16))[1:]}"
-                        lines += [f"    {base} = .;", f"    . = {base} + {int(row['size']) * padded};"]
+                        lines += [f"    {base} = .;", f"    . = {base} + {int(row['size'])};"]
                         continue
                     last = path == here[-1] and row is rows[-1] and int(row["fill"], 16) == 0
                     size = 0 if last else int(row["size"]) * padded

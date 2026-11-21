@@ -72,6 +72,7 @@ python3 tools/issues.py build/issues --update   # rewrites the ones it has, whic
 python3 tools/build.py                 # must end in "matches"
 python3 tools/try-func.py --all        # everything accepted still compares clean
 python3 tools/build.py --nonmatching   # the drafts link
+python3 tools/link7.py --nonmatching --check   # LINK 7.0 links the same objects to the same code and data
 python3 tools/check-relocation.py      # if you added drafts: the game still moves
 python3 tools/report.py --summary
 ```
@@ -89,6 +90,10 @@ What each says:
   byte, equivalent and dual ones instruction by instruction where SecuROM rewrote them, and dual ones' VC10 side
   against the Steam exe where it and `deps/vc10` are.
 - `build.py --nonmatching` links everything in `src/`, drafts included, wherever it lands; there's nothing to compare.
+- `link7.py --nonmatching --check` links the same objects with VS.NET 2002's LINK (what the IDE projects use) and
+  compares the two: each input section has to have ld's bytes in LINK's exe but for pointers that moved with what they
+  point to. It exits 1 on anything else in the game's, RenderWare's or asm/'s objects
+  ([linking with LINK 7.0](decompiling.md#linking-with-link-70)).
 
 If you recorded a dual function, `try-func.py --dual` will have made the patch again (`tools/make-patch.py`, which needs
 the compact exe): commit `config/dual-patch.csv` and `config/gta_sa_patched.sha256` with it. Two pull requests that

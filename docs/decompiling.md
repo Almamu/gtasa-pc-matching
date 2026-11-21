@@ -3866,11 +3866,17 @@ config/data/, the 44 weak externals left (after #3754) and no absolute symbols, 
 functions are cl's code as compiled. It links with no unresolved name (build/link7/gta_sa_nonmatching.exe).
 `--check` compares it with ld's build/gta_sa_nonmatching.exe, made from the same objects: each of ld's input sections
 is found in LINK's image by a name its object defines there (or, for funclets and a file's static data, which LINK's
-map doesn't name, by where every pointer to it says it is), and its bytes have to be ld's but for pointers that moved
+map doesn't name, by where the pointers to it say it is), and its bytes have to be ld's but for pointers that moved
 with what they point to. What's left is counted apart: ld sends some pointers to asm/'s copy of a file's data where
-LINK takes the file's own, and to config/labels/ names of data blocks the non-matching ld link doesn't place (its
-labels then fall on whatever comes next: a bug of build.py --nonmatching's, see the symptom), and LINK pulls its own
-library members. `/FIXED:NO` would give it a `.reloc`.
+LINK takes the file's own (past its end too: specialfx.cpp's loop over `Screens8Track` ends 0x20 past asm/'s copy),
+and LINK pulls its own library members. It exits 0 with neither a byte of the game's, RenderWare's or asm/'s objects
+left nor a pointer that disagrees (#3757), and is a check before each pull request
+([workflow](workflow.md#before-a-pull-request)). A pointer to just before a section or just past its end belongs to
+its neighbour (`DyingDown[i - 1]`'s base, `GangAttackWithCops - 7`, a loop's end), so a section only pointers place
+goes where most of its bytes are LINK's, of the shifts its pointers and its neighbours give. Commons get their room in
+the non-matching ld link as in the matching one (#3757: it had none, and their config/labels/ names fell on whatever
+ld put next, [symptom](symptoms/2026-11-21-2049-nonmatching-ld-link-sends-labels-of-unplaced-data-to-the-next-thing.md)).
+`/FIXED:NO` would give it a `.reloc`.
 
 ## What can't be checked yet
 
