@@ -55,3 +55,9 @@ is declared `RwRGBA` in its header, with the note WaterLevel.h and PostEffects.h
 
 Raw: `~/.cache/gtasa-pc/research/crT/repro/` (t1-t7 and their listings), `xcu.txt` (the initialiser table with each
 entry's unit), `cat.py` (zsrv's machine).
+
+**Landed (datI, #3694):** mblur.cpp's `bool CMBlur::BlurOn = true;` and `static RwRGBA drunkColor = {128, 128, 128,
+255};` (mblur.cpp:13 and :20, with an RV note) fill 8d5d5c-8d5d63 in definition order, from one data row of 8 bytes
+on `BlurOn`. cl 13 pads the 1-byte bool to 4 ahead of the 4-byte aggregate, so drunkColor lands at 8d5d60 as the exe
+has it. The unread `0, 1, 2, 0, 2, 3` ahead of them (8d5d50) and the `1` after (8d5d64) have no name in libGTASA or
+Android and stay in asm. m_colDiamond is still the maintainer's (specialfx.h is in the precompiled header).
