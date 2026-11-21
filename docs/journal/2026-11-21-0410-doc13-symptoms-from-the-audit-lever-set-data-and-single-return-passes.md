@@ -1,7 +1,7 @@
 # 2026-11-21: symptoms from the audit, lever-set, data and single-return passes (doc13)
 
 **Done:** went through the rules written down since doc12 (#3659): aud11 #3655, lev2 #3656, wcf's fix of #3645 (open),
-cnr #3660, datF #3661 and aud12 #3664 (open). crN (#3663) wrote its own file,
+cnr #3660, datF #3661 and aud12 #3664. crN (#3663) wrote its own file,
 [an lea's base/index swap in a loop is a loop temporary's rank window](../symptoms/2026-11-21-0315-an-leas-base-and-index-swapped-in-a-loop-is-a-strength-reduced-temporarys-rank-window-work-it-out-before-trying-forms.md),
 which explains CastShadowEntityXY's nearest lever-set miss, so it's cited there, not repeated.
 

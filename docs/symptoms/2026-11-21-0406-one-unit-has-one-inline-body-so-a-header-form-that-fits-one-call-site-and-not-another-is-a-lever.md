@@ -12,7 +12,7 @@ while the first and second still need the unbracketed `CosTabelUnbracketed` (lev
 (2591, 2598, 2604), and a unit is compiled against one definition of an inline, so the original can't have had the
 bracketed body at one wave and the unbracketed one at the others. The third wave matches with either body
 (main matched with the helper at all three before #3656), so its bytes choose nothing; the only one-body reading the
-bytes allow is the helper at all three. aud12 put the third wave back on the helper (#3664, open), with the tag:
+bytes allow is the helper at all three. aud12 put the third wave back on the helper (#3664), with the tag:
 
 ```cpp
     CalculatedCos = Mult * SmallWavesMult2 * SmallWavesAmpl * (TWOPI / 20.0f) * CosTabelUnbracketed(ArgToSinus);
