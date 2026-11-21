@@ -2199,6 +2199,8 @@ void CCam::Process_Rocket(const CVector &ThisCamsTarget, float TargetOrientation
         Source = posn;
         Source.z += 0.1f;
 
+        // ME (#3296): libGTASA's vecTouch, fSensitivityX and fSensitivityY are mobile's touch, joypad and keyboard look
+        // input here (CHID, MobileSettings; Android's text); PC reads the mouse or the sniper look (rvn2, 2026-11-21)
         float fStickX;
         float fStickY;
         float StickBetaOffset;
@@ -11550,6 +11552,9 @@ void CCamera::CamControl()
                         }
                     }
 
+                    // ME (#3296): libGTASA's nMaxZoom, nZoomDir, fCarClicks, fInitialDistance, nInitialZoom and
+                    // pWidgetRegionLook are mobile's HID-click and touch-pinch car zoom here (Android's text); PC
+                    // cycles m_nCarZoom with the camera-mode buttons alone (rvn2, 2026-11-21)
                     if((CPad::GetPad(0)->CycleCameraModeUpJustDown() || CPad::GetPad(0)->CycleCameraModeDownJustDown())
                     && !(CReplay::Mode == REPLAY_MODE_PLAYBACK) && !m_WideScreenOn && !m_bFailedCullZoneTestPreviously
                     && (m_bLookingAtPlayer==true || WhoIsInControlOfTheCamera==OBBE_CAM_CONTROL) && !CGameLogic::IsCoopGameGoingOn())
@@ -11899,6 +11904,9 @@ void CCamera::CamControl()
             else if(pTargetEntity->GetIsTypePed())
             {
 
+                // ME (#3296): libGTASA's fInitialDistance, nInitialZoom, fClicks and pWidgetRegionLook are mobile's
+                // HID-click and touch-pinch ped zoom here (Android's text); PC cycles m_nPedZoom with the camera-mode
+                // buttons alone (rvn2, 2026-11-21)
                 if((CPad::GetPad(0)->CycleCameraModeUpJustDown() || CPad::GetPad(0)->CycleCameraModeDownJustDown())
                 && !(CReplay::Mode == REPLAY_MODE_PLAYBACK) && !m_WideScreenOn && !m_bFailedCullZoneTestPreviously && !_pad1f[0]
                 && (m_bLookingAtPlayer==true || WhoIsInControlOfTheCamera==OBBE_CAM_CONTROL) && !CGameLogic::IsCoopGameGoingOn())
@@ -12264,6 +12272,8 @@ void CCamera::CamControl()
                     m_bGarageFixedCamPositionSet=false;
                 }
 
+                // ME (#3296): libGTASA's ndx is mobile's loop over both co-op players around this test
+                // (CHID::SetInstanceIndex, Android's text); PC tests pad 0's target button once (rvn2, 2026-11-21)
                 if(!CPad::GetPad(0)->GetTarget() && PlayerWeaponMode.Mode!=CCam::MODE_NONE
                 && PlayerWeaponMode.Mode!=CCam::MODE_HELICANNON_1STPERSON
                 && PlayerWeaponMode.Mode!=CCam::MODE_AIMWEAPON_FROMCAR
@@ -12327,6 +12337,8 @@ void CCamera::CamControl()
                         if ((m_bPlayerIsInGarage==false)||(PretendPlayerInAGarage==false))
                         {
                             float DistToUseRePedStatus=0.0f;
+                            // ME (#3296): libGTASA's pTarget belongs to mobile's rewrite of this test (Android's adds
+                            // CHID::IsReleased(HID_MAPPING_ATTACK)); PC tests the lock-on target (rvn2, 2026-11-21)
                             if(FindPlayerPed()->GetWeaponLockOnTarget() || FindPlayerPed()->GetPlayerData()->m_bFreeAiming)
                             {
                                 if(FindPlayerPed()->GetWeaponLockOnTarget() && FindPlayerPed()->GetWeaponLockOnTarget()->GetIsTypePed()

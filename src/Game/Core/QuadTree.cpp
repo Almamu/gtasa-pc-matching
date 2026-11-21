@@ -147,6 +147,8 @@ Int32 CQuadTreeNode::FindSector(const CVector2D &Position)
     bool bTop;
     Int32 ChildIndex = -1;  // the DWARF's const -1 (QuadTree.cpp:311, after bTop)
 
+    // `return ChildIndex` is Android's text (from its #2012; its first import had `return -1`): libGTASA's rows can't
+    // tell the two apart, as the -1's move sits on the test's row (314:5) and the return has no row of its own
     if (m_Depth == 0)
         return ChildIndex;
 

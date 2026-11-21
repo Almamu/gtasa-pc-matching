@@ -1210,6 +1210,8 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
     RoadDensityAroundPlayer = MAX(0.5f, RoadDensityAroundPlayer);
     RoadDensityAroundPlayer = MIN(1.45f, RoadDensityAroundPlayer);
 
+    // ME (#3296): libGTASA's CoopPassenger is mobile's co-op test here (`!TheCamera.IsTargetingActive(pPed) ||
+    // CoopPassenger`, Android's text); PC tests the pad's target button (rvn2, 2026-11-21)
     if (!pPad->GetTarget() && pPed->m_nPedFlags.bCanExitCar && !pPed->m_nPedFlags.bUsingMobilePhone &&
         (pPad->ExitVehicleJustDown() ||
          (m_bTryingToExitCar && pPad->GetExitVehicle() && pPed->m_nPedFlags.bInVehicle)))
@@ -1305,6 +1307,8 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
                         pTargetVehicle->m_pTowingVehicle)
                         pTargetVehicle = pTargetVehicle->m_pTowingVehicle;
 
+                    // ME (#3296): libGTASA's pWidgetButtonEnterCar and vecVehicle are mobile's enter-car widget for the
+                    // jet pack here (Android's text); PC drops it once a drivable car is found (rvn2, 2026-11-21)
                     if (pTargetVehicle && pTargetVehicle->CanBeDriven())
                     {
                         if (pPed->GetPedIntelligence()->GetTaskJetPack())
@@ -1330,6 +1334,9 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
                                 }
                             }
 
+                            // ME (#3296): libGTASA's bFlameThrowerActive, bMinigunActive and bJetPackActive belong to
+                            // mobile's extra guards on this test (widescreen, cutscene, firing, task types; Android's
+                            // text); PC asks only whether the active task aborts (rvn2, 2026-11-21)
                             if (!pTaskActive ||
                                 pTaskActive->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
                             {
