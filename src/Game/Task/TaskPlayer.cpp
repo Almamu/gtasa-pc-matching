@@ -547,16 +547,18 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPlayerPed *pPlayerPed)
                 CTask *pTaskKill = new CTaskSimpleStealthKill(true, pTargetPed, pWeaponInfo->GetStealthAnimGroup());
                 pPlayerPed->GetPedIntelligence()->AddTaskPrimary(pTaskKill, false);
 
+                // libGTASA's DWARF local (386); its columns read it in the event's constructor (389:139/160)
+                CPed *pHitPed = pTargetPed;
                 CPedDamageResponseCalculator damageResponseCalculator(
                     pPlayerPed, 0.0f, pPlayerPed->GetWeapon()->GetWeaponType(), PED_SPHERE_CHEST, false);
                 CEventDamage event(pPlayerPed, CTimer::GetTimeInMilliseconds(),
                                    pPlayerPed->GetWeapon()->GetWeaponType(), PED_SPHERE_CHEST, 0, false,
-                                   pTargetPed->m_nPedFlags.bInVehicle);
-                if (event.AffectsPed(pTargetPed))
+                                   pHitPed->m_nPedFlags.bInVehicle);
+                if (event.AffectsPed(pHitPed))
                 {
-                    damageResponseCalculator.ComputeDamageResponse(pTargetPed, event.GetDamageResponseData(), false);
-                    pTargetPed->GetPedIntelligence()->AddEvent(event, false);
-                    CCrime::ReportCrime(CRIME_STAB_PED, pTargetPed, pPlayerPed);
+                    damageResponseCalculator.ComputeDamageResponse(pHitPed, event.GetDamageResponseData(), false);
+                    pHitPed->GetPedIntelligence()->AddEvent(event, false);
+                    CCrime::ReportCrime(CRIME_STAB_PED, pHitPed, pPlayerPed);
                     pPlayerPed->m_PedWeaponAudioEntity.AddAudioEvent(AUDIO_EVENT_WEAPON_STEALTH_KILL);
                 }
                 pPlayerPed->ClearWeaponTarget();
@@ -699,6 +701,7 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPlayerPed *pPlayerPed)
     if (pPlayerPed->GetWeapon()->GetWeaponState() == WEAPONSTATE_RELOADING &&
         pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_RELOAD))
     {
+        CAnimBlendAssociation *pReloadAnim;
         if (pPlayerPed->GetPedIntelligence()->GetTaskUseGun())
             ((CTaskSimpleUseGun *)pPlayerPed->GetPedIntelligence()->GetTaskSecondaryAttack())
                 ->ControlGun(pPlayerPed, pPlayerPed->GetWeaponLockOnTarget(), GCOMMAND_RELOAD);
@@ -710,15 +713,18 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPlayerPed *pPlayerPed)
                 pPlayerPed->GetPedIntelligence()->GetTaskDuck(true) &&
                 !pPlayerPed->GetPedIntelligence()->GetTaskDuck(true)->StopAimGun())
             {
-                if (!RpAnimBlendClumpGetAssociation((RpClump *)pPlayerPed->m_pRwObject,
-                                                    pWeaponInfo->GetCrouchReloadAnim()))
+                pReloadAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPlayerPed->m_pRwObject,
+                                                             pWeaponInfo->GetCrouchReloadAnim());
+                if (!pReloadAnim)
                     CAnimManager::BlendAnimation((RpClump *)pPlayerPed->m_pRwObject, pWeaponInfo->GetAnimGroup(),
                                                  pWeaponInfo->GetCrouchReloadAnim(), 4.0f);
             }
         }
         else
         {
-            if (!RpAnimBlendClumpGetAssociation((RpClump *)pPlayerPed->m_pRwObject, pWeaponInfo->GetReloadAnim()))
+            pReloadAnim =
+                RpAnimBlendClumpGetAssociation((RpClump *)pPlayerPed->m_pRwObject, pWeaponInfo->GetReloadAnim());
+            if (!pReloadAnim)
                 CAnimManager::BlendAnimation((RpClump *)pPlayerPed->m_pRwObject, pWeaponInfo->GetAnimGroup(),
                                              pWeaponInfo->GetReloadAnim(), 4.0f);
         }
@@ -734,6 +740,8 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPlayerPed *pPlayerPed)
             {
                 if (!CCamera::m_bUseMouse3rdPerson)
                 {
+                    // ME (#3296): libGTASA's nTargeting holds mobile's CPad::GetEnterTargeting() (touch and joypad
+                    // lock-on widgets); PC tests the target press and the camera's byte here (lds9, 2026-11-21)
                     if (pPad->TargetJustDown() || TheCamera._pad1f[1] ||
                         m_nLastFrameProcessed < CTimer::m_FrameCounter - 1)
                         pPlayerPed->FindWeaponLockOnTarget();
@@ -922,7 +930,8 @@ LOOK_AT:
                        (!pPlayerPed->m_nPedFlags.bIsDucking && pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_AIMWITHARM))))
     {
         CVector playerToTarget = currTarget->GetPosition() - pPlayerPed->GetPosition();
-        if (DotProduct(playerToTarget, pPlayerPed->GetForward()) > 0.0f)
+        float dotProd = DotProduct(playerToTarget, pPlayerPed->GetForward());
+        if (dotProd > 0.0f)
         {
             if (!g_ikChainMan.IsLooking(pPlayerPed) || g_ikChainMan.GetLookAtEntity(pPlayerPed) != currTarget)
             {
