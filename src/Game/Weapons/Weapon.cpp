@@ -73,6 +73,8 @@ float SHOTGUN_SPREAD_RATE = 0.05f;
 int SHOTGUN_NUM_PELLETS = 15;
 int SPAS_NUM_PELLETS = 8;
 float PELLET_COL_SCALE_RATIO_MULT = 1.3f;
+// Android's (Weapon.cpp:99), the original's at 8d612c with these values; nothing on PC reads it
+float fReloadAnimSampleFraction[5] = {0.5f, 0.7f, 0.75f, 0.75f, 0.7f};
 
 void CWeapon::InitialiseWeapons()
 {

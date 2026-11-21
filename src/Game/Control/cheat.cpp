@@ -48,7 +48,7 @@
 // .bss layout requires
 bool8 CCheat::m_aCheatsActive[NUM_CHEATS];
 bool8 CCheat::m_bHasPlayerCheated = false;
-int32 CCheat::m_nLastScriptBypasstime = 0;
+int CCheat::m_nLastScriptBypasstime = 0;
 char CCheat::m_CheatString[30];
 
 CheatFunction CCheat::m_aCheatFunctions[NUM_CHEATS] = {

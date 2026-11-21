@@ -15,7 +15,9 @@ static const char rcsid[] = "@@@@(#)$Id: //RenderWare/dev/rwsdk/plugin/uvanim/rp
 #define MATERIALUVANIMEXTFROMCONSTMATERIAL(material) \
     ((const RpUVAnimMaterialExtension *)(((const RwUInt8 *)(material)) + RpUVAnimMaterialGlobals.engineOffset))
 
-RwModuleInfo rpUVAnimModule;
+/* set to 0: the original has it in the file's .bss after _rpUVAnimCustomDataFreeList (c978f8), not with the
+   commons, which VC6 gives only to a definition with an initialiser */
+RwModuleInfo rpUVAnimModule = {0, 0};
 RpUVAnimMaterialGlobalVars RpUVAnimMaterialGlobals;
 
 static RwInt32 _rpUVAnimCustomDataFreeListBlockSize = 128;

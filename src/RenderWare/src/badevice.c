@@ -18,6 +18,10 @@
 /* The file's RCS id, which the exe holds with these bytes */
 static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/src/badevice.c#2 $";
 
+/* The core's build stamp, after rcsid in the SDK object's .rdata (884674) with these bytes: the SDK built it from
+   __DATE__ and __TIME__, whose values the exe has here */
+static const RwChar _rwBuildDateTime[] = "\nCore built at Sep  4 2003 06:48:34\n";
+
 /* not declared by the SDK's headers, and their own files have no header here yet (Android's declarations) */
 RwBool _rwMemoryOpen(const RwMemoryFunctions *memFuncs);
 void _rwMemoryClose(void);
