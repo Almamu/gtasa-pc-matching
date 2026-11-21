@@ -285,13 +285,17 @@ Int8 CRunningScript::ProcessCommands2600To2699(Int32 CurrCommand)
 
             CVector vecTemp = vec;
             vecTemp -= vec2;
+            // RV (#3296): libGTASA adds vec2 into vec (its vadd order; Android's `vec += vec2`) and bounds the search
+            // with vec; that form gives other bytes here (15 at +5bc; rvn2, lds9, 2026-11-21)
             vec2 += vec;
 
-            int32 PedPoolIndex;
+            // libGTASA's DWARF: PedPoolIndex is declared on GetSize's line (2264), and CharPos (2267) holds the ped's
+            // position (the bound tests' columns, 2281:33 and 2282/2283:30, read a seven-letter name)
+            int32 PedPoolIndex = CPools::GetPedPool().GetSize();
 
             int32 RandomPedIndex = -1;
+            CVector CharPos;
 
-            PedPoolIndex = CPools::GetPedPool().GetSize();
             while (PedPoolIndex--)
             {
                 pPed = CPools::GetPedPool().GetSlot(PedPoolIndex);
@@ -302,10 +306,10 @@ Int8 CRunningScript::ProcessCommands2600To2699(Int32 CurrCommand)
                     {
                         if (CPedGroups::GetPedsGroup(pPed) == NULL)
                         {
-                            vec = pPed->GetPosition();
+                            CharPos = pPed->GetPosition();
 
-                            if (vec.x >= vecTemp.x && vec.x <= vec2.x && vec.y >= vecTemp.y && vec.y <= vec2.y &&
-                                vec.z >= vecTemp.z && vec.z <= vec2.z)
+                            if (CharPos.x >= vecTemp.x && CharPos.x <= vec2.x && CharPos.y >= vecTemp.y &&
+                                CharPos.y <= vec2.y && CharPos.z >= vecTemp.z && CharPos.z <= vec2.z)
                             {
                                 RandomPedIndex = CPools::GetPedPool().GetIndex(pPed);
                                 break;

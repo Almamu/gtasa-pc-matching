@@ -118,7 +118,7 @@ Int32 CQuadTreeNode::FindSector(const CRect &bb)
     float centreX = (m_rect.left + m_rect.right) * 0.5f;
     float centreY = (m_rect.bottom + m_rect.top) * 0.5f;
     bool bTop;
-    Int32 ChildIndex;
+    Int32 ChildIndex = -1;  // the DWARF's const -1 (QuadTree.cpp:250): it never holds a sector
 
     if (m_Depth == 0)
         return -1;
@@ -130,14 +130,32 @@ Int32 CQuadTreeNode::FindSector(const CRect &bb)
     else
         return -1;
 
+    // libGTASA's rows: braced if-returns at depth 3 (278:4 and 289:4, 4 lines after each test), which a splice into
+    // Android's file reproduces their rows and columns (lds9)
     if (bb.right < centreX)
-        ChildIndex = bTop ? TOP_LEFT : BOTTOM_LEFT;
+    {
+        if (bTop)
+        {
+            return TOP_LEFT;
+        }
+        else
+        {
+            return BOTTOM_LEFT;
+        }
+    }
     else if (bb.left > centreX)
-        ChildIndex = bTop ? TOP_RIGHT : BOTTOM_RIGHT;
+    {
+        if (bTop)
+        {
+            return TOP_RIGHT;
+        }
+        else
+        {
+            return BOTTOM_RIGHT;
+        }
+    }
     else
         return -1;
-
-    return ChildIndex;
 }
 
 Int32 CQuadTreeNode::FindSector(const CVector2D &Position)
@@ -157,10 +175,30 @@ Int32 CQuadTreeNode::FindSector(const CVector2D &Position)
     else
         bTop = true;
 
+    // libGTASA's rows: braced if-returns at depth 3 (330:4 and 341:4 after the test at 326, the brace at 348), which a
+    // splice into Android's file reproduces their rows and columns (lds9)
     if (Position.x < centreX)
-        return bTop ? TOP_LEFT : BOTTOM_LEFT;
+    {
+        if (bTop)
+        {
+            return TOP_LEFT;
+        }
+        else
+        {
+            return BOTTOM_LEFT;
+        }
+    }
     else
-        return bTop ? TOP_RIGHT : BOTTOM_RIGHT;
+    {
+        if (bTop)
+        {
+            return TOP_RIGHT;
+        }
+        else
+        {
+            return BOTTOM_RIGHT;
+        }
+    }
 }
 
 bool CQuadTreeNode::InSector(const CRect &bb, int32 sectorIndex)
