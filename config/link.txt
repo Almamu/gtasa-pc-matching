@@ -24236,7 +24236,6 @@ data/008e0e40_z_errmsg.asm
 data/008e21fc_aInvalidCombina.asm
 data/008e222c_cameraTKList.asm
 data/008e2270_frameTKList.asm
-data/008e22b0.asm
 data/008e23b0_aOnlyRenderingS.asm
 data/008e23cc_textureTKList.asm
 data/008e240c_aNull_1.asm
