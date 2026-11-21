@@ -45,7 +45,11 @@ from locals. Read that way:
 - **DIE order isn't the bytes.** CCarCtrl::GenerateOneRandomCar's `PlayerForGeneration` (767, before `DirX`) is a
   static by DIE order. But PC keeps it in a register and a stack slot for `FindPlayerCentreOfWorld(...)`, and a static
   would add `.bss` loads and stores, so the static is mobile's and ours stays plain. The jet pack's `offset` and the
-  swim's `fxMults` are the same case, with an address (mobile statics that PC builds on the stack).
+  swim's `fxMults` were read as the same case, but they aren't (rvn, #3713). The function-level `DW_OP_addr` static
+  is the one ours already declares static (TaskJumpFall.cpp:3435's nozzle `offset`, 4226; TaskPlayer.cpp:344's
+  bubbles `fxMults`, 2985), and the other copies, the ones PC builds on the stack (TaskJumpFall.cpp:3410, 3423;
+  TaskPlayer.cpp:259), are block locals in the DWARF too. Before you call a function-level static mobile's, look for a
+  same-named variable in the function's lexical blocks (`fm/nol4/blockvars.json`).
 
 For functions with parameters `fnscope_noloc` is right. nol4 checked all 479 `DW_OP_addr` statics in libGTASA, and
 every one is a direct child of its subprogram, none in a lexical block: clang gives a block's static the function as

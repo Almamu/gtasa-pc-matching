@@ -23,6 +23,20 @@ Family: data
   and leaves it without a location. CHeli::Render's `ROTOR_MOVING_MAX_ALPHA` (DWARF type plain `int`) as `static int`:
   4 functions differ, as cl loads it. So a no-location DWARF static that mobile reads as a constant was a literal on PC,
   unless PC's code reads it from `.data` (Camera's `TimeS` does: 8cccb4).
+
+  Both directions have been seen. **PC reads memory:** the static is PC's too, and Android's literal or plain local
+  is just what clang left after folding a static nothing writes. inv (#3711) turned five invented names into the
+  DWARF's statics this way, each the same bytes:
+  - CPlayerCrossHair::Render's `static Int32 Cor = 8;` (player.cpp:783, 8cdf1c). Android has `gpCoronaTexture[8]`.
+  - PreRenderAfterTest's `wobbleDepth` (Ped.cpp:4553, 8d21f0). Android has the folded product, -5.0f.
+  - CAutomobile::ProcessEntityCollision's `TEST_CAR_LINE_COL_SUB_CHANGE` (Automobile.cpp:5114, `.bss` c1c214). clang
+    dropped its `- 0.0f`, and PC subtracts it.
+  - CTaskSimpleGangDriveBy::FireGun's `nDuration = 250` (TaskAttack.cpp:7001, 8d2e90). Android has a local.
+  - RenderHighDetailWaterRectangle_OneLayer's `bSkipThis` (WaterLevel.cpp:2685, c278e0). Android has a local.
+
+  **PC has an immediate:** PlayerControlDucked's `TEST_PLAYER_BLEND_RUN_FROM_DUCK_SPEED` is a static by DIE order,
+  but PC stores 1.5f as an immediate (688373, 6883a6), and `static float` is 93 bytes off. cl doesn't fold a static
+  that nothing writes, so the plain local stays, with an RV note (nol5 #3714, rvn2 #3716; TaskPlayer.cpp:1317-1319).
 - **`static const` aggregate:** cl passes its `.rdata` address where PC builds a copy on the stack, so it differs:
   CEntity::CreateEffects' `axisX/Y/Z` (9 functions of Entity.cpp differ), SetupVehicleUpgradeFlags' prefix tables,
   PlayIdleAnimations' `aIdleAnims`, LoadClothesFile's `whitespace`, CastShadowEntityXYZ's `Xaxis` (try-func 70a040).

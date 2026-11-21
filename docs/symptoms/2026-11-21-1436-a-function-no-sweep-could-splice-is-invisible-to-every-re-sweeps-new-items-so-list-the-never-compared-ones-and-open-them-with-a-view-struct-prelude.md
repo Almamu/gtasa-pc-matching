@@ -61,3 +61,21 @@ compiled in Android's TimeCycle.cpp. Its first comparison found three things, ea
   leads that had DWARF or row backing, each the same bytes. Among them are RenderWater's statics,
   ADD_TO_OBJECT_VELOCITY's `XComponent`/`YComponent`/`ZComponent`, CCam's `m_fCloseIn*` names and CMenuManager's
   `bPauseWhenInWidescreen`. 619 functions are still unspliced, listed by cause in `fm/spl-result.txt`.
+
+spl2 (#3712) opened 59 more of the 165 (`fm/spl2/opened2.txt`), with new prelude patterns:
+- `#define char GxtChar` per function for 8-bit text bodies;
+- a view through `FrontEndMenuManager` for PC's CMenuManager members;
+- `#define field_20 (((PC_X *)this)->field_20)` for PC-only fields used unqualified in a member;
+- a same-length global through the REWRITE file for PC static members (`CPad::bInvertLook4Pad`);
+- `#define CReplay PC_CReplayView` for PC-only static functions.
+
+106 are still unspliced. Two things in the kit to know:
+- **Run the sweeps unsandboxed.** They use multiprocessing, and under the sandbox they die on a socket
+  `PermissionError`. `probe.sh` alone works sandboxed.
+- **A multi-line `#define` in a function body breaks the splice.** The splicer puts a `#line` inside the
+  continuation. Use REWRITE to put the `#define` on the body's first line (AEVehicleAudioEntity's `AE_REVS_RATIO`).
+  Android's own file has the same problem, so line-diff can't run on ProcessPlayerVehicleEngine; the DWARF sweep runs.
+
+What the newly compared functions turned up is in
+[11-21-1701](2026-11-21-1701-a-never-compared-functions-missing-dwarf-local-is-mobile-code-a-form-pcs-bytes-rule-out-or-byte-neutral-so-try-the-local-alone.md)
+and [11-21-0117](2026-11-21-0117-a-tags-lever-can-stop-being-needed-after-unrelated-changes-so-remove-it-on-todays-main-before-looking-for-a-stand-in.md).

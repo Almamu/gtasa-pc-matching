@@ -30,3 +30,14 @@ the first test loaded the position's x before the bound radius. libGTASA's DWARF
 ```
 
 So a comment saying a DWARF local or form "differs" is a measurement of its tree: re-try it, as the tags are.
+
+**A helper form an old PR needed (spl2, #3712).** CEntity::ProcessLightsForEntity (6fc7a0) had a `CVector ToCam;
+ToCam.FromSubtract(...)` temporary that #1758 needed when it landed. The function had never been compared with
+libGTASA's DWARF until spl2 opened it
+([11-21-1436](2026-11-21-1436-a-function-no-sweep-could-splice-is-invisible-to-every-re-sweeps-new-items-so-list-the-never-compared-ones-and-open-them-with-a-view-struct-prelude.md)).
+The DWARF has no `ToCam` and inlines `operator-` (`_ZmiRK7CVectorS1_`, 2650), and on today's tree Android's
+`DotProduct(TheCamera.GetPosition() - Pos, DirR)` gives the same bytes (Coronas.cpp:1131). So when a function is
+compared for the first time, re-try the helpers and temporaries its old PR said it needed. Check the inlined records
+first, though: in the 9 functions where ours has FromSubtract and Android `operator-`, libGTASA inlines FromSubtract,
+so there the helper is the original's (hlp, #3718,
+[11-19-2311](2026-11-19-2311-libgtasas-inlined-call-records-name-the-helper-the-original-called-and-none-for-an-accessor-is-a-direct-read.md)).

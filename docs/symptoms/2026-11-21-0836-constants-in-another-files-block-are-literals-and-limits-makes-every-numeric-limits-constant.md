@@ -30,3 +30,25 @@ COMDAT is shared that way, so it's the `__real@3f6c49ba` of Android's literal `f
 (PedIntelligence.cpp:3286, TaskGoTo.cpp:2533). Written as the literal, it got a row of its own
 (config/data/Game/Peds/PedIntelligence.csv:33). Object.cpp's 0.0225f at 866fc0 is the same case: PedFight.cpp reads
 that copy too, and Object.cpp's literal (Object.cpp:1169) only needed a row (`__real@3cb851ec`).
+
+**Count every copy of the value and its readers (inv #3711, datL #3715).** Where Android's text has a literal and ours
+has a named static (or the other way round), look for every 4-aligned copy of the value in `.rdata`/`.data` and count
+each copy's readers. The `__real@` COMDAT is the copy most units read. A copy only one function reads is that unit's
+own, a static in the original. Three outcomes:
+
+- **Ours is the shared copy, so it's a literal.** CustomBuilding(DN)Pipeline.cpp's invented `SHININESS_SCALE` was the
+  exe's only 254.0f, `__real@437e0000` at 86be90. The other references are CustomCarEnvMapPipeline's and
+  CustomRoadsignMgr's literal alias rows, so it's Android's literal (CustomBuildingPipeline.cpp:486-489).
+- **Ours is a copy of its own, so it stays a static.** PedIntelligence.cpp's `fMinOtherPedVelSqr = 0.25f`
+  (PedIntelligence.cpp:3280) stays a static although Android writes a literal (:874). Its 86cd94 is a copy only this
+  function reads, beside `fTooCloseToQuitDistSqr` at 86cd90, while the shared `__real@3e800000` is 858c84, with 264
+  readers.
+- **An invented `extern float` on a shared copy is a literal.** A variable would have its own `.data`. World.cpp's
+  and FileLoader_overlay.cpp's `extern float gravity` read 863984, Entity.cpp's placed `__real@3c03126f` with 15
+  readers, so it's Android's 0.008f (World.cpp:2275, FileLoader_overlay.cpp:2764, 2825). osw.cpp's `fMinusOne` read
+  858c1c, AEAudioEnvironment.cpp's placed `__real@bf800000`, so CapturePad has `* -1.0f` (osw.cpp:1829). Their alias
+  rows became `__real@` rows (config/aliases/Game/Core/World.csv, Game/win/osw.csv).
+
+inv's per-marker table (`~/.cache/gtasa-pc/fm/inv-result.txt`) gives each invented name's copy and the most-read copy
+of its value. datL's `bin/realq.py` asks the converse question of the alias rows: a `__real@` name that resolves to
+two addresses in different units means one of them is a unit's own copy, so a static in the original.
