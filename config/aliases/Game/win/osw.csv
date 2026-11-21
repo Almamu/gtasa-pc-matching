@@ -119,7 +119,6 @@ _DirectDrawCreateEx@16,DirectDrawCreateEx
 _DirectInput8Create@20,DirectInput8Create
 _DirectSoundCreate@12,DSOUND_11
 _GUID_SysMouse,GUID_SysMouse
-_IID_IDirectDraw7,IID_IDirectDraw7
 _IID_IGraphBuilder,IID_IGraphBuilder
 _IID_IMediaControl,IID_IMediaControl
 _IID_IMediaEventEx,IID_IMediaEventEx
