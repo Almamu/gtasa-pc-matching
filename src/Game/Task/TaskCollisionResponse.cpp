@@ -532,13 +532,15 @@ bool CTaskComplexHitPedWithCar::HitKillsPed(CPed *pPed) const
     return bReturnValue;
 }
 
-// PC's tests the minimum first, as an if-else chain with a return in each arm
+// PC's tests the minimum first, as an if-else chain with a return in each arm. Its vertical test reads the pooled
+// __real@40400000, not ms_fMinVertDamageImpulse (86f12c, which nothing reads): PC's text has the number (or a macro of
+// it) where Android names the member
 bool CTaskComplexHitPedWithCar::HitHurtsPed(CPed *pPed) const
 {
     const float fMinDamageImpulse = pPed->IsPlayer() ? ms_fMinPlayerDamageImpulse : ms_fMinDamageImpulse;
     if (m_fImpulseMagnitude > fMinDamageImpulse)
         return true;
-    else if (pPed->m_vecDamageNormal.z < -0.8f && m_fImpulseMagnitude > ms_fMinVertDamageImpulse)
+    else if (pPed->m_vecDamageNormal.z < -0.8f && m_fImpulseMagnitude > 3.0f)
         return true;
     else
         return false;

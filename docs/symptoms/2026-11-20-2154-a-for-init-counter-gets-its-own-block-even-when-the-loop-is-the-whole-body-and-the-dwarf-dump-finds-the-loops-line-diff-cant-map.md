@@ -32,3 +32,8 @@ name-scope mismatches, 53 of them a single `for (T x` against a function-scope D
 (PedGroup.cpp x11, Ropes.cpp x4, five AE functions, roadblocks, Events, Wanted, Vehicle, fluff, PedGeometryAnalyser,
 hud), all the same bytes under cl. Where the DWARF lists the counter after another local (ComputePedHitSide's after
 iDir, CHud::Shutdown's after hudTxdId), the declaration goes after it.
+
+The block survives even when the loop itself is gone. aud10 (#3634) spliced `ClearAllSuppressedCarModels`, whose
+loop r15c folds to a memset: Android's `for (UInt8 loop = 0; ...)` still gives `loop` a lexical block, and `UInt8
+loop; for (loop = 0; ...)` puts it at function scope with const 0, as libGTASA has it (24 of 24 bytes both). So a
+function-scope counter rules out the header declaration for unrolled, vectorised and memset-folded loops too.

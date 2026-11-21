@@ -3877,9 +3877,9 @@ void CEventHandler::ComputeDamageResponse(CEvent *pEvent, CTask *pTaskActive, CT
         if (m_pPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_REACT_TO_ATTACK) == NULL &&
             !m_pPed->IsPlayer() && !bAlreadyReacting)
         {
-            if (pEvent->GetSourceEntity() && pEvent->GetSourceEntity()->GetIsTypePed())
+            if (pEventDamage->GetSourceEntity() && pEventDamage->GetSourceEntity()->GetIsTypePed())
             {
-                ComputePersonalityResponseToDamage(pEventDamage, pEvent->GetSourceEntity());
+                ComputePersonalityResponseToDamage(pEventDamage, pEventDamage->GetSourceEntity());
             }
         }
     }

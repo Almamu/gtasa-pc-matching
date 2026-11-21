@@ -812,4 +812,4 @@ c9b070,unk_c9b070,build\intel\mt_obj\inithelp.obj,4,?wcbuffer@?4??__getlocaleinf
 c9b078,unk_c9b078,build\intel\mt_obj\gmtime.obj,2,_tb,36,00
 c9b09c,unk_c9b09c,build\intel\mt_obj\txtmode.obj,2,__fmode,4,00
 c9b0a0,unk_c9b0a0,build\intel\mt_obj\w_loc.obj,2,?f_use@?1??__crtGetLocaleInfoW@@9@9,4,00
-c9b0a4,unk_c9b0a4,build\intel\mt_obj\a_loc.obj,2,?f_use@?1??__crtGetLocaleInfoA@@9@9,4,00
+c9b0a4,unk_c9b0a4,build\intel\mt_obj\a_loc.obj,2,?f_use@?1??__crtGetLocaleInfoA@@9@9,28,00
