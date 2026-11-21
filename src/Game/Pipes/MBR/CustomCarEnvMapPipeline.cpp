@@ -22,6 +22,46 @@ typedef struct _D3DVERTEXELEMENT9
     RwUInt8 UsageIndex;
 } D3DVERTEXELEMENT9;
 
+typedef struct _D3DVECTOR
+{
+    float x;
+    float y;
+    float z;
+} D3DVECTOR;
+
+typedef struct _D3DCOLORVALUE
+{
+    float r;
+    float g;
+    float b;
+    float a;
+} D3DCOLORVALUE;
+
+typedef enum _D3DLIGHTTYPE
+{
+    D3DLIGHT_POINT = 1,
+    D3DLIGHT_SPOT = 2,
+    D3DLIGHT_DIRECTIONAL = 3,
+    D3DLIGHT_FORCE_DWORD = 0x7fffffff, /* force 32-bit size enum */
+} D3DLIGHTTYPE;
+
+typedef struct _D3DLIGHT9
+{
+    D3DLIGHTTYPE Type;
+    D3DCOLORVALUE Diffuse;
+    D3DCOLORVALUE Specular;
+    D3DCOLORVALUE Ambient;
+    D3DVECTOR Position;
+    D3DVECTOR Direction;
+    float Range;
+    float Falloff;
+    float Attenuation0;
+    float Attenuation1;
+    float Attenuation2;
+    float Theta;
+    float Phi;
+} D3DLIGHT9;
+
 typedef long HRESULT;
 
 typedef struct IDirect3DVertexDeclaration9 IDirect3DVertexDeclaration9;
@@ -160,8 +200,9 @@ CustomEnvMapPipeMaterialData CCustomCarEnvMapPipeline::fakeEnvMapPipeMatData;
 // the unit between CustomBuildingPipeline.cpp and this one, never reads it. Defined last, it comes first in the file's
 // .bss (c02cb0-c02d18, then fakeEnvMapPipeMatData's c02d18); the texture transforms of the two environment map stages
 // (c02d38, c02d78) are CustomPipeRenderCB's statics and come after the file's .bss, matrix2 first
-// real name unknown: named from its use: the light the specular pass sets (was unk_c02cb0)
-uint8 specularLight[0x68];
+// real name unknown: named from its use: the light the specular pass sets (was unk_c02cb0). A D3DLIGHT9, as clouds.cpp's
+// 5d8870 fills it
+D3DLIGHT9 specularLight;
 
 CCustomCarEnvMapPipeline::CCustomCarEnvMapPipeline()
 {
@@ -791,7 +832,7 @@ void CCustomCarEnvMapPipeline::CustomPipeRenderCB(RwResEntry *repEntry, void *ob
         {
             CustomSpecMapPipeMaterialData *pSpecMatData = SPECMAPPIPEDATAPTR(pMaterial);
 
-            RwD3D9SetLight(1, specularLight);
+            RwD3D9SetLight(1, &specularLight);
             RwD3D9EnableLight(1, TRUE);
 
             fSpecular = fLightingMult * pSpecMatData->fSpecularity * 2.0f;
@@ -990,7 +1031,7 @@ RwBool CCustomCarEnvMapPipeline::CreatePipe()
     if (!IsEnvirinmentMappingSupprted())
         return FALSE;
 
-    memset(specularLight, 0, sizeof(specularLight));
+    memset(&specularLight, 0, sizeof(specularLight));
 
     m_gEnvMapPipeMatDataPool = new CustomEnvMapPipeMaterialDataPool(4096, "CustomEnvMapPipeMatDataPool");
     m_gEnvMapPipeAtmDataPool = new CustomEnvMapPipeAtomicDataPool(1024, "CustomEnvMapPipeAtmDataPool");

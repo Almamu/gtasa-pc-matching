@@ -29,7 +29,7 @@
 // what LoadCarGenerator needs
 #define RADTODEG(x) ((x) * 180.0f / PI)
 
-extern int32 PC_Scratch[16384];
+extern int32 PC_Scratch[4096];
 const char *GetFrameNodeName(RwFrame *pFrame);
 
 typedef struct

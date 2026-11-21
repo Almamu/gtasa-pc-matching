@@ -23,7 +23,6 @@ name,label
 ?Magnitude@CVector@@QBEMXZ,CVector__Magnitude
 ?Mode@CReplay@@2EA,_ZN7CReplay4ModeE
 ?NightVisionSetLights@CPostEffects@@SAXXZ,_ZN12CPostEffects20NightVisionSetLightsEv
-?PC_Scratch@@3PAHA,PC_Scratch
 ?Players@CWorld@@2PAVCPlayerInfo@@A,_ZN6CWorld7PlayersE
 ?RenderAlphaAtomics@CVisibilityPlugins@@SAXXZ,_ZN18CVisibilityPlugins18RenderAlphaAtomicsEv
 ?RenderDriverAndPassengers@CVehicle@@QAEXXZ,_ZN8CVehicle25RenderDriverAndPassengersEv

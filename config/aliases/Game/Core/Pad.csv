@@ -40,7 +40,6 @@ name,label
 ?m_bUseMouse3rdPerson@CCamera@@2_NA,_ZN7CCamera20m_bUseMouse3rdPersonE
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?ms_running@CCutsceneMgr@@0_NA,_ZN12CCutsceneMgr10ms_runningE
-?pMouseDevice@@3PAUIDirectInputDevice8A@@A,unk_c8cfa4
 __real@00000000,fZero
 __real@3d800000,unk_858620
 __real@3e8e38eb,unk_858630

@@ -53,7 +53,7 @@
 #include "../Core/Renderer.h"
 
 // osw.cpp
-extern "C" int PC_Scratch[16384];
+extern int32 PC_Scratch[4096];
 
 
 
@@ -1178,7 +1178,8 @@ CEntity *CEntryExitManager::FindNearestDoor(const CEntryExit &entryExit, float r
 
 void CEntryExitManager::SetAreaCodeForVisibleObjects()
 {
-    CEntity **pSprEntities = (CEntity **)&PC_Scratch[256];
+    // 256 bytes in on PC (c8e1c8), where Android's text has &PC_Scratch[256]
+    CEntity **pSprEntities = (CEntity **)&PC_Scratch[64];
     int32 num = CRenderer::GetObjectsInFrustum(pSprEntities, 6.0f, NULL);
     CEntity *pPlayer = FindPlayerPed();
 

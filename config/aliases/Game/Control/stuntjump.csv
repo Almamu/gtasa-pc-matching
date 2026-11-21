@@ -10,7 +10,6 @@ name,label
 ??_V@YAXPAX@Z,_ZdaPv
 ?AddBigMessageQ@CMessages@@SAXPAGIG@Z,_ZN9CMessages14AddBigMessageQEPtjt
 ?AddBigMessageWithNumber@CMessages@@SAXPAGIGHHHHHH@Z,_ZN9CMessages23AddBigMessageWithNumberEPtjtiiiiii
-?AudioEngine@@3VCAudioEngine@@A,AudioEngine
 ?Empty@?$CPool@VCStuntJump@@V1@@@QAEXXZ,_CPool_CStuntJump__clear
 ?FindPlayerPed@@YAPAVCPlayerPed@@H@Z,_Z13FindPlayerPedi
 ?FindPlayerVehicle@@YAPAVCVehicle@@H_N@Z,_Z17FindPlayerVehicleib

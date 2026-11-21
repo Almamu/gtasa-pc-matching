@@ -26,8 +26,9 @@ public:
 
 class CCustomBuildingDNPipeline
 {
-public:
     static float m_fDNBalanceParam;
+public:
+    static float GetDNBalanceParam() { return m_fDNBalanceParam; }
 };
 
 uint8 CPopCycle::m_nMaxNumPeds[12][POPCYCLE_TIMESOFWEEK][POPCYCLE_ZONETYPES];
@@ -312,7 +313,7 @@ void CPopCycle::UpdatePercentages()
     if (CGameLogic::LaRiotsActiveHere())
         CurrentMaxNumPeds = CurrentMaxNumPeds > 20 ? CurrentMaxNumPeds : 20;
 
-    float dayNightLightingMult = 1.0f - CCustomBuildingDNPipeline::m_fDNBalanceParam;
+    float dayNightLightingMult = 1.0f - CCustomBuildingDNPipeline::GetDNBalanceParam();
 
     if (CGameLogic::LaRiotsActiveHere() && dayNightLightingMult > 0.5f)
     {

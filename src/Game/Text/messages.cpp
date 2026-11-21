@@ -20,7 +20,8 @@ public:
 };
 
 extern CControllerConfigManager ControlsManager;
-extern "C" float BigMessageInUse[8];
+// defined in hud.cpp (PC's has 7, libGTASA's float[8])
+extern float BigMessageInUse[7];
 
 // Android's (messages.cpp:13-14; libGTASA, messages.cpp:22 and :31): .data 8d3000-8d3038, which nothing in this
 // build reads

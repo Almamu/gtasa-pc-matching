@@ -69,7 +69,9 @@ bool isCurrentModeFullscreen();
 void DInput_InitMouseDevice(bool8 bExclusive);
 HRESULT DInput8_GetMouseState(DIMOUSESTATE2 *pState);
 void CapturePad(UInt32 nPad);
-extern IDirectInputDevice8A *pMouseDevice;
+// defined in osw.cpp: CPad::UpdateMouse reads its mouse device (c8cfa4) directly, not through RsGlobal.ps (was the
+// invented extern pMouseDevice)
+extern psGlobalType PsGlobal;
 
 void CPad::SetDrunkInputDelay(Int32 FrameDelay)
 {
@@ -1302,13 +1304,13 @@ void CPad::UpdateMouse()
     if (!IsForeground())
         return;
 
-    if (!pMouseDevice)
+    if (!PsGlobal.m_field1c)
     {
         bool8 bExclusive = false;
         if (!FrontEndMenuManager.m_field5c && isCurrentModeFullscreen())
             bExclusive = true;
         DInput_InitMouseDevice(bExclusive);
-        if (!pMouseDevice)
+        if (!PsGlobal.m_field1c)
             return;
     }
 

@@ -15,8 +15,6 @@ name,label
 ?fVolMultiplier@@3MA,unk_8d32c8
 ?mod_Buoyancy@@3VcBuoyancy@@A,mod_Buoyancy
 ?ms_fTimeStep@CTimer@@2MA,_ZN6CTimer12ms_fTimeStepE
-?pWakeFx@@3PAVFxSystem_c@@A,pWakeFx
-?pWatersplashFx@@3PAVFxSystem_c@@A,pWatersplashFx
 _AudioEngine,AudioEngine
 __real@00000000,fZero
 __real@38000100,unk_858c7c

@@ -10,7 +10,6 @@ name,label
 ?LoadCollisionModelVer3@CFileLoader@@SAXPAEIAAVCColModel@@PBD@Z,_ZN11CFileLoader22LoadCollisionModelVer3EPhjR9CColModelPKc
 ?LockScratchPad@CMemoryMgr@@SAXXZ,_ZN10CMemoryMgr14LockScratchPadEv
 ?MakeMultipleAlloc@CColModel@@QAEXXZ,_ZN9CColModel17MakeMultipleAllocEv
-?PC_Scratch@@3PAHA,PC_Scratch
 ?ReleaseScratchPad@CMemoryMgr@@SAXXZ,_ZN10CMemoryMgr17ReleaseScratchPadEv
 ?SetColModel@CBaseModelInfo@@QAEXPAVCColModel@@_N@Z,_ZN14CBaseModelInfo11SetColModelEP9CColModelb
 _RpClumpRegisterPlugin,_Z21RpClumpRegisterPluginijPFPvS_iiES1_PFS_S_PKviiE

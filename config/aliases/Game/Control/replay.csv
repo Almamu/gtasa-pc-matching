@@ -159,8 +159,6 @@ name,label
 ?StoredTimeInMilliseconds@@3IA,unk_97fb60
 ?PlaybackAddress@@3VCAddressInReplayBuffer@@A,unk_97fb64
 ?aBufferStates@@3PAEA,unk_97fb7c
-?bHidePlayerInReplay@@3EA,unk_b6ec20
-?bReplayBlocked@@3EA,unk_c3efab
 _AudioEngine,AudioEngine
 __real@00000000,fZero
 __real@3903126f,unk_859c48

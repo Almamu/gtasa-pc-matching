@@ -33,7 +33,6 @@ name,label
 ?GetStatValue@CStats@@SAMG@Z,_ZN6CStats12GetStatValueEt
 ?LoadAllRequestedModels@CStreaming@@SAX_N@Z,_ZN10CStreaming22LoadAllRequestedModelsEb
 ?LoadRequestedModels@CStreaming@@SAXXZ,_ZN10CStreaming19LoadRequestedModelsEv
-?PC_Scratch@@3PAHA,PC_Scratch
 ?RemoveModel@CStreaming@@SAXH@Z,_ZN10CStreaming11RemoveModelEi
 ?RequestFile@CStreaming@@SAXHHHHH@Z,_ZN10CStreaming11RequestFileEiiiii
 ?Scene@@3UGlobalSceneTag@@A,Scene
