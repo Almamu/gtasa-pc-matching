@@ -1191,7 +1191,48 @@ def compare(output, target, expected):
         print(f"size {len(got)}, expected {len(original)}")
         different = [i for i in range(min(len(original), len(got))) if original[i] != got[i]]
         print(f"{len(different)} bytes differ, the first at file offsets {[hex(i) for i in different[:8]]}")
+        # a file offset isn't an address: .text's is 0x400c00 less than its address, so reading one as an address lands
+        # in an earlier function (dat14, 2026-11-21); this says where they are
+        for where in describe_offsets(got, different):
+            print(f"  {where}")
     return False
+
+
+def describe_offsets(image, offsets, limit=8):
+    """Each differing function (or section) of a PE image, from its file offsets: its address, its name in
+    config/functions.csv and how many of the bytes are in it, the first `limit` of them."""
+    pe = struct.unpack_from("<I", image, 0x3c)[0]
+    count, optional = struct.unpack_from("<H", image, pe + 6)[0], struct.unpack_from("<H", image, pe + 20)[0]
+    base = struct.unpack_from("<I", image, pe + 24 + 28)[0]
+    sections = []
+    for i in range(count):
+        at = pe + 24 + optional + 40 * i
+        name = image[at:at + 8].rstrip(b"\0").decode("latin-1")
+        address, size, raw = struct.unpack_from("<I", image, at + 12)[0], *struct.unpack_from("<II", image, at + 16)
+        sections.append((raw, raw + size, base + address, name))
+    functions = []
+    with open(os.path.join(ROOT, "config", "functions.csv"), newline="") as f:
+        for row in csv.DictReader(f):
+            functions.append((int(row["address"], 16), int(row["size"]), row["name"]))
+    functions.sort()
+    starts = [function[0] for function in functions]
+    places = collections.OrderedDict()
+    for offset in offsets:
+        place = "the headers"
+        for raw, end, address, name in sections:
+            if raw <= offset < end:
+                va = address + offset - raw
+                i = bisect.bisect_right(starts, va) - 1
+                if i >= 0 and va < functions[i][0] + functions[i][1]:
+                    place = f"{functions[i][0]:x} {functions[i][2]}"
+                else:
+                    place = f"{name} {va:x}"
+                break
+        places[place] = places.get(place, 0) + 1
+        if len(places) > limit:
+            del places[place]
+            break
+    return [f"{place}: {n} bytes" for place, n in places.items()]
 
 
 def main():

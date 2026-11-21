@@ -61,6 +61,10 @@ public:
                                                       uint8 Alpha);
     static void Set4Vertices2D(RwIm2DVertex *maVertices, const CRect &Rectangle, const CRGBA &TopLeftrgba,
                                const CRGBA &TopRightrgba, const CRGBA &BottomLeftrgba, const CRGBA &BottomRightrgba);
+    // declared as libGTASA's DWARF and Android's header have it (Sprite.h, after this Set4Vertices2D), without a body:
+    // no unit of libGTASA defines it, and this build has no code for it
+    static void Set6Vertices2D(RwIm2DVertex *, const CRect &, const CRGBA &, const CRGBA &, const CRGBA &,
+                               const CRGBA &);
     static void Set4Vertices2D(RwIm2DVertex *maVertices, float x1, float y1, float x2, float y2, float x3, float y3,
                                float x4, float y4, const CRGBA &TopLeftrgba, const CRGBA &TopRightrgba,
                                const CRGBA &BottomLeftrgba, const CRGBA &BottomRightrgba);

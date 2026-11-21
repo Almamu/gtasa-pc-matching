@@ -1898,6 +1898,8 @@ void CCarCtrl::SteerAIBoatWithPhysicsHeadingForTarget(CVehicle *pBoat, float Tar
 
     SpeedVector = pBoat->GetMoveSpeed();
 
+    // RV (#3296): libGTASA inlines Magnitude here (9920, Android's text), but PC's speed is the 2D one:
+    // Magnitude gives other bytes (428be0 differs) (mth, 2026-11-21)
     Speed = SpeedVector.Magnitude2D() * 60.0f;
 
     SpeedDiff = pBoat->AutoPilot.CruiseSpeed - Speed;
@@ -1968,6 +1970,8 @@ void CCarCtrl::SteerAIBoatWithPhysicsAttackingPlayer(CVehicle *pVehicle, float *
 
     SpeedVector = pVehicle->GetMoveSpeed();
 
+    // RV (#3296): libGTASA inlines Magnitude here (10013, Android's text), but PC's speed is the 2D one:
+    // Magnitude gives other bytes (428de0 differs) (mth, 2026-11-21)
     Speed = SpeedVector.Magnitude2D() * 60.0f;
 
     SpeedDiff = pVehicle->AutoPilot.CruiseSpeed - Speed;
@@ -2055,6 +2059,8 @@ void CCarCtrl::SteerAIBoatWithPhysicsCirclingPlayer(CVehicle *pVehicle, float *p
 
     SpeedVector = pVehicle->GetMoveSpeed();
 
+    // RV (#3296): libGTASA inlines Magnitude here (10120, Android's text), but PC's speed is the 2D one:
+    // Magnitude gives other bytes (429090 differs) (mth, 2026-11-21)
     Speed = SpeedVector.Magnitude2D() * 60.0f;
 
     SpeedDiff = pVehicle->AutoPilot.CruiseSpeed - Speed;
