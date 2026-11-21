@@ -954,9 +954,10 @@ const float SmallWavesMult2 = 0.5f;
 // FAKEMATCH (#2968): CMaths::CosTabel as this unit was built against it, taking radians as Android's does but without
 // the brackets round the product that libGTASA's columns (Maths.h:93) and fxEmitter.cpp's RotateVecAboutVec (4a1780)
 // have: CalculateWavesForCoordinate (6e6ef0) is Android's text against it, and 7 bytes off against the bracketed one
-// (#3322). Which header the original's WaterLevel.obj saw isn't known. The third wave's call is CMaths::CosTabel, the
-// bracketed body libGTASA's columns show, with the same bytes; CMaths::CosTabel at the first or second wave as well,
-// or instead, differs (lev2, 2026-11-21), so this helper is used there. Real name unknown, named after the body
+// (#3322). Which header the original's WaterLevel.obj saw isn't known. libGTASA inlines CMaths::CosTabel at all three
+// waves (2591, 2598, 2604), and one unit has one body, so all three use this one: CMaths::CosTabel at the first or
+// second wave differs, and the third matches with either body (lev2, 2026-11-21), so its bytes don't choose one (aud12).
+// Real name unknown, named after the body
 static inline float CosTabelUnbracketed(float Arg)
 {
     return CMaths::ms_SinTable[(Int32)(Arg * SIN_TABLE_SIZE / TWOPI + SIN_TABLE_SIZE / 4) & 0xff];
@@ -1004,7 +1005,7 @@ void CWaterLevel::CalculateWavesForCoordinate(Int32 X, Int32 Y, float BigWavesAm
     ArgToSinus =
         ((CTimer::GetTimeInMilliseconds() - m_nWaterTimeOffset) % 3000) * (TWOPI / 3000.0f) + Y * (TWOPI / 20.0f);
     *pResultHeight += Mult * SmallWavesMult2 * SmallWavesAmpl * CMaths::SinTabel(ArgToSinus);
-    CalculatedCos = Mult * SmallWavesMult2 * SmallWavesAmpl * (TWOPI / 20.0f) * CMaths::CosTabel(ArgToSinus);
+    CalculatedCos = Mult * SmallWavesMult2 * SmallWavesAmpl * (TWOPI / 20.0f) * CosTabelUnbracketed(ArgToSinus);
     *pNormal += CVector(CalculatedCos, 0.0f, 0.0f);
 
     pNormal->Normalise();
