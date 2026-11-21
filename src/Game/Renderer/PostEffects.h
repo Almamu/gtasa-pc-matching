@@ -204,7 +204,15 @@ public:
     static void MotionBlur(int32, float, RwTexture *, RwReal);
     static void OutofFocus(int32, RwTexture *, RwReal, RwInt32);
     static void SetGrayScaleCLUTRaster256(RwTexture *, int32, bool);
+    // libGTASA's DWARF declares this (PostEffects.h:452); no libGTASA unit defines it: a payment (#2103)
+    static void RainDropFilter();
     static uint32 GetRasterInfo(RwRaster *, int32 &, int32 &);
+    // libGTASA's DWARF declares this (PostEffects.h:457); no libGTASA unit defines it: a payment (#2103)
+    static void GetZBufferRasterInfo(int32 &);
+    // libGTASA's DWARF declares this (PostEffects.h:459); no libGTASA unit defines it: a payment (#2103)
+    static void InitDMAPkt();
+    // libGTASA's DWARF declares this (PostEffects.h:460); no libGTASA unit defines it: a payment (#2103)
+    static void SetUpVideoModeForEngine();
     static void DepthOfFieldWithZFog(RwRGBA);
     static void HeatHaze(bool);
     static void FlashBang(int32);
@@ -220,5 +228,7 @@ public:
     // payments (#3499: RainDropFilter, InitDMAPkt and SetUpVideoModeForEngine, DWARF-only, and Android's
     // GetZBufferRasterInfo), so that Camera.cpp's 51a740 keeps its numbers: two static data members cost it four
     static int32 m_defScreenYPosn;
+    // libGTASA's DWARF declares this (PostEffects.h:689); no libGTASA unit defines it: a payment (#2103)
+    static void SetDMAPkt(RwUInt128 *);
     static RwUInt128 *m_pDmaPkt;
 };

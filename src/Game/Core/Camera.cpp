@@ -33,6 +33,7 @@
 #include "../RwStuff/setup.h"
 #include "../Vehicles/handlingMgr.h"
 #include "../Vehicles/Bike.h"
+#include "../Vehicles/Boat.h"
 #include "../Renderer/Shadows.h"
 #include "../FrontEnd/hud.h"
 #include "../FrontEnd/Frontend.h"
@@ -89,6 +90,9 @@
 // initialiser in definition order, gbFirstPersonRunThisFrame to gbExitCam (class K, #3296), then vecPedPosTrend and the
 // header constants, then the constructed ones in definition order: gHandShaker, gTargetCoordsForLookingBehind,
 // TheCamera, gIdleCam, StoreMatrixForMirror, gpCamColVars, the DWCineyCamLast vectors and gHCM
+// Android's Camera.cpp declares these two here (106-107)
+extern uint8 gCurCamColVars;
+extern float gCurDistForCam;
 bool gbFirstPersonRunThisFrame = false;
 CHandShaker gHandShaker[6];
 

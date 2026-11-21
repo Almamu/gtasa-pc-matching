@@ -110,7 +110,7 @@ public:
     }
     bool IsClosed() const;
     bool IsFullyOpen() const;
-    uint8 RetAxes() const;
+    uint8 RetAxes() const { return m_nAxis; }
     UInt8 RetDoorState() const;
 };
 

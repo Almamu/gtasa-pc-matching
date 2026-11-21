@@ -71,14 +71,6 @@
 #include "../Core/ModelIds.h"
 #include "../Control/replay.h"
 
-// FAKEMATCH (#2103): Android declares it in door.h without a body, and this file emits PC's copy (6a0590); the body
-// is here, behind the declaration, as an in-class body costs more header symbols in the count-fragile files that
-// read door.h (Stats.cpp, shopping.cpp, Init_overlay.cpp) (copies2)
-inline uint8 CDoor::RetAxes() const
-{
-    return m_nAxis;
-}
-
 static const float GAME_AIR_RESISTANCE_MASS = 1000.0f;
 static const float BRAKE_TO_REVERSE_DURATION = 20.0f;
 static const float DAMAGED_DOOR_MAX_ANGLE = 0.15f;

@@ -51,6 +51,8 @@ public:
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);  // vtable 7
     virtual bool ProcessPed(CPed *pPed);  // vtable 9
     void SetAimImmediate(const bool b) { m_bAimImmediate = b; }
+    // libGTASA's DWARF declares this (TaskAttack.h:446); no libGTASA unit defines it: a payment (#2103)
+    int8 GetFiringTask();
     bool IsLineOfSightBlocked() { return m_bBlockedLOS; }
     void ChangeFiringTask(int8 nFiringTask, CEntity *pTargetEntity, CVector *pTargetPos, CVector *pMoveTarget);
 };
@@ -365,6 +367,8 @@ public:
                 (MCOMBO_FLAG_NO_HIT_FALL << m_nCurrentMove)) != 0;
     }
     int8 GetCurrentCommand() const { return m_nLastCommand; }
+    // libGTASA's DWARF declares this (TaskAttack.h:183); no libGTASA unit defines it: a payment (#2103)
+    tMeleeComboSet &GetMeleeComboData();
     float GetStrikeDamage(CPed *pPed);
     bool BeHitWhileBlocking(CPed *pPed, CPed *pAttacker, int8 nAttackCombo, int8 nAttackMove);
     // in the class, where libGTASA's DWARF declares it (TaskAttack.h:197); TaskAttack.cpp emits PC's copy (61c1e0)
@@ -490,12 +494,16 @@ public:
         return m_bFiredGun && m_nLastCommand != GCOMMAND_FIRE && m_nLastCommand != GCOMMAND_FIREBURST;
     }
     bool GetIsFiring() const { return m_nLastCommand == GCOMMAND_FIRE || m_nLastCommand == GCOMMAND_FIREBURST; }
+    // libGTASA's DWARF declares this (TaskAttack.h:337); no libGTASA unit defines it: a payment (#2103)
+    bool GetIsAiming() const;
     bool GetIsReloading() const { return m_nLastCommand == GCOMMAND_RELOAD && m_pAnim; }
     CAnimBlendAssociation *GetAnim() { return m_pAnim; }
     bool GetIsFinished() const { return m_bIsFinished; }
     // a byte as on Android's bool, but its copy (61c250) returns it as it is, and CTaskSimpleGunControl::ProcessPed
     // turns it into a bool
     bool8 IsLineOfSightBlocked() { return m_bBlockedLOS; }
+    // libGTASA's DWARF declares this (TaskAttack.h:342); no libGTASA unit defines it: a payment (#2103)
+    void SetLineOfSightBlocked(bool);
     void StartCountDown(uint8 nNumIdleFrames, bool bMax);
     void ClearAnim(CPed *pPed);
     static bool RequirePistolWhip(CPed *pPed, CEntity *pTargetEnt);
