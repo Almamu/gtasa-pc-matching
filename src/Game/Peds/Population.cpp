@@ -1558,12 +1558,12 @@ Int32 CPopulation::ChooseCivilianOccupationForVehicle(bool bMustBeMale, CVehicle
 float CPopulation::FindDistanceToNearestPedOfType(ePedType PedType, CVector TestCoors)
 {
     CPedPool &pool = CPools::GetPedPool();
-    float NearestDist, Dist;
-    CPed *pPed, *pNearestPed;
 
-    NearestDist = 10000000.0f;
-    pNearestPed = NULL;
     int32 i = pool.GetSize();
+    CPed *pPed;
+    float NearestDist = 10000000.0f, Dist;
+    CPed *pNearestPed = NULL;
+
     while (i--)
     {
         pPed = pool.GetSlot(i);

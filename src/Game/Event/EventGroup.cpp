@@ -183,9 +183,9 @@ void CEventGroup::TickEvents()
 
 void CEventGroup::Reorganise()
 {
-    CEvent *events[MAX_NUM_EVENTS];
     int i;
     int iNoOfEvents = 0;
+    CEvent *events[MAX_NUM_EVENTS];
     for (i = 0; i < m_iNoOfEvents; i++)
     {
         if (m_events[i])

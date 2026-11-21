@@ -1090,8 +1090,8 @@ Int32 CTrain::FindNumCarriagesPulled()
 
 void TrainHitStuff(CPtrList &list, CEntity *pException)
 {
-    CPtrNode *pNode;
     CPhysical *pPhysical;
+    CPtrNode *pNode;
 
     pNode = list.GetHeadPtr();
     while (pNode)
@@ -1468,8 +1468,8 @@ void CTrain::CreateMissionTrain(CVector StartCoors, bool bDirection, UInt32 Trai
 void CTrain::RemoveMissionTrains()
 {
     CVehiclePool &VehiclePool = CPools::GetVehiclePool();
-    Int32 i;
     CVehicle *pVeh;
+    Int32 i;
 
     i = VehiclePool.GetSize();
     while (i--)
@@ -1541,9 +1541,9 @@ void CTrain::RemoveAllTrains()
 void CTrain::ReleaseMissionTrains()
 {
     CVehiclePool &VehiclePool = CPools::GetVehiclePool();
-    Int32 i;
     CVehicle *pVeh;
     CTrain *pTrain;
+    Int32 i;
 
     i = VehiclePool.GetSize();
     while (i--)
@@ -1602,8 +1602,8 @@ CTrain *CTrain::FindEngine(CTrain *pEngine)
 
 CTrain *CTrain::FindCarriage(CTrain *pEngine, UInt8 CarriageNumber)
 {
-    CTrain *pTrain = pEngine;
     UInt8 CurrentCarriageNumber = 0;
+    CTrain *pTrain = pEngine;
 
     while (CurrentCarriageNumber < CarriageNumber)
     {
@@ -1886,11 +1886,10 @@ bool CTrain::IsRoomForPedToLeaveCar(uint32 nDoor, CVector *pvecCarJackOffset)
 
 CTrain *CTrain::FindNearestTrain(CVector Coors, bool bOnlyEngine)
 {
-    float NearestDist = 10000000.0f;
     CVehiclePool &VehiclePool = CPools::GetVehiclePool();
+    CVehicle *pResult = NULL, *pVeh;
+    float NearestDist = 10000000.0f;
     Int32 i;
-    CVehicle *pResult = NULL;
-    CVehicle *pVeh;
 
     i = VehiclePool.GetSize();
     while (i--)
@@ -1936,9 +1935,9 @@ bool CTrain::FindSideStationIsOn()
 
 bool CTrain::IsNextStationAllowed(CTrain *pTrain)
 {
+    CTrain *pEngine;
     float PosOnTrack;
     Int32 Station;
-    CTrain *pEngine;
 
     pEngine = FindEngine(pTrain);
     PosOnTrack = pEngine->PositionOnTrack;
@@ -1953,8 +1952,8 @@ bool CTrain::IsNextStationAllowed(CTrain *pTrain)
 
 void CTrain::SkipToNextAllowedStation(CTrain *pTrain)
 {
-    float PosOnTrack;
     CTrain *pEngine;
+    float PosOnTrack;
     Int32 Station;
 
     pEngine = FindEngine(pTrain);

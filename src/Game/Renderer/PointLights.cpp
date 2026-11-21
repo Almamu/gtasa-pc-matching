@@ -252,8 +252,9 @@ void CPointLights::RenderFogEffect()
 {
     CVector EndPoint, ScreenCoors;
     float MinX, MaxX, MinY, MaxY;
-    float RelX, RelY, RelZ, Dot, LengthRelSqr, LengthSideSqr, Dist, CamDist;
-    float I, LengthRel;
+    float RelX, RelY, RelZ, Dot, I, Dist;
+    float LengthRelSqr, LengthSideSqr, LengthRel;
+    float CamDist;
     float OurFoggyness;
     CColPoint TestColPoint;
     CEntity *TestEntity;

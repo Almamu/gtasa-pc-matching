@@ -499,12 +499,13 @@ void CTaskSimpleCarAlign::FixHeading(CPed *pPed)
 
 void CTaskSimpleCarAlign::StartAnim(const CPed *pPed)
 {
+    int animID;
+
     const CVector vecDoorPos = CCarEnterExit::GetPositionToOpenCarDoor(*m_pTargetVehicle, m_iTargetDoor);
     float fHeight = vecDoorPos.z - pPed->GetPosition().z;
     // Android's MAX(fHeight, 0.0f) tests fHeight > 0, where PC tests fHeight < 0
     if (fHeight < 0.0f)
         fHeight = 0.0f;
-    int animID;
     if (m_iTargetDoor == CAR_DOOR_LF || m_iTargetDoor == CAR_DOOR_LR)
     {
         if (fHeight > ms_fMinHeightForJump)
@@ -822,6 +823,7 @@ bool CTaskSimplePickUpBike::SetPedPosition(CPed *pPed)
 
 void CTaskSimplePickUpBike::StartAnim(const CPed *pPed)
 {
+    int animGroup;
     int animID;
     if (m_iTargetDoor == CAR_DOOR_LF || m_iTargetDoor == CAR_DOOR_LR)
     {
@@ -837,7 +839,7 @@ void CTaskSimplePickUpBike::StartAnim(const CPed *pPed)
         else
             animID = ANIM_VEH_ALIGNHI_RHS;
     }
-    int animGroup = CVehicleAnimGroupData::GetAnimGroup(m_pTargetVehicle->pHandling->AnimGroup, animID);
+    animGroup = CVehicleAnimGroupData::GetAnimGroup(m_pTargetVehicle->pHandling->AnimGroup, animID);
     m_pAnim =
         CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, (AssocGroupId)animGroup, (AnimationId)animID, 8.0f);
     m_pAnim->SetFinishCallback(FinishAnimPickUpBikeCB, this);

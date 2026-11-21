@@ -360,8 +360,8 @@ void CVehicle::ProcessOpenDoor(CPed *pPed, uint32 nDoor, uint32 nAnimGroupId, ui
     float fTimeToEndOpenDoor;
     float fTimeToBeginCloseDoor;
     float fTimeToEndCloseDoor;
-    float fTimeRatio;
     float fDurationCloseDoor;
+    float fTimeRatio;
 
     switch (nAnimId)
     {
@@ -785,8 +785,8 @@ RpAtomic *FindUpgradeCB(RpAtomic *pAtomic, void *data)
 {
     if (CVisibilityPlugins::GetAtomicId(pAtomic) & VEHICLE_ATOMIC_UPGRADE)
     {
-        CAtomicModelInfo *pUpgradeInfo = (CAtomicModelInfo *)CVisibilityPlugins::GetModelInfo(pAtomic);
         RwObjectIdAssoc *pAssoc = (RwObjectIdAssoc *)data;
+        CAtomicModelInfo *pUpgradeInfo = (CAtomicModelInfo *)CVisibilityPlugins::GetModelInfo(pAtomic);
         if (pAssoc->id == pUpgradeInfo->GetUpgradeId())
         {
             pAssoc->pObject = (RwObject *)pAtomic;
