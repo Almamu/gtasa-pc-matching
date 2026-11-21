@@ -161,8 +161,11 @@ void CGlass::AskForObjectToBeRenderedInGlass(CEntity *pEntity)
 
 UInt8 CGlass::CalcAlphaWithNormal(CVector *pNormal)
 {
-    float DotProductOnNormal, DotProductToSun;
-    CVector LightDir, CamForward, LookDir;
+    CVector LightDir;
+    CVector CamForward;
+    CVector LookDir;
+    float DotProductToSun;
+    float DotProductOnNormal;
 
     CamForward = TheCamera.m_cameraMatrix.GetForward();
     DotProductOnNormal = DotProduct(*pNormal, CamForward);

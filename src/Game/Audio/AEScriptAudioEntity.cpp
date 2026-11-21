@@ -63,13 +63,14 @@ void CAEScriptAudioEntity::PlayResidentSoundEvent(Int16 BankSlotID, Int16 BankID
                                                   CVector &vPosition, CPhysical *pPhysical, float fVolumeOffsetdB,
                                                   float fFrequencyScaling, Int16 StartPercentage, float fRolloff)
 {
-    CVector vSoundPosition;
     Bool8 bFrontend = false;
+    float fEventVolume;
+    CVector vSoundPosition;
 
     if (!AEAudioHardware.IsSoundBankLoaded(BankID, BankSlotID))
         return;
 
-    float fEventVolume = m_pAudioEventVolumes[Event] + fVolumeOffsetdB;
+    fEventVolume = m_pAudioEventVolumes[Event] + fVolumeOffsetdB;
 
     if (pPhysical)
     {

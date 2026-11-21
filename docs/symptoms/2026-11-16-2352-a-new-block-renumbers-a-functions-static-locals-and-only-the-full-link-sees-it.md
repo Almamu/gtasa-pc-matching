@@ -25,3 +25,11 @@ work it out. inv (#3711) moved PreRenderAfterTest's static below `angleWobble` a
 `?1?` became `?GE@` (config/data/Game/Peds/Ped.csv:48, config/aliases/Game/Peds/Ped.csv:167). nol5's PedIK statics
 got `?CJ@` and `?BG@`
 ([11-20-1706](2026-11-20-1706-a-file-scope-global-moved-into-its-function-as-a-static-keeps-cl-13s-bytes-but-needs-its-own-data-row.md)).
+
+Since #2746 placed function statics' data, the data row carries the decorated name too, and `build.py` stops on it
+before the link. sel (#3732) wrote `CAutomobile::UpdateWheelMatrix`'s `fAckermanSteer` ternary (Automobile.cpp:5684)
+as the `else { if (fRhsWheel < 0.0f) ... else ... }` libGTASA's select rows show (6994:4, 6999). The splice and
+try-func both matched, but the new block comes ahead of `COMBINE_MIDDLE_WHEEL_SIZE`/`_POS` (Automobile.cpp:5709-5710),
+which renames their `?DM@` scope, and config/data/Game/Vehicles/Automobile.csv:52-53 still has
+`?COMBINE_MIDDLE_WHEEL_POS@?DM@??UpdateWheelMatrix@CAutomobile@@QAEXHH@Z@4MA`. It was reverted, a lead that needs both
+data rows renamed with it.

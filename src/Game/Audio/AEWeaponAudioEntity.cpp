@@ -354,22 +354,37 @@ void CAEWeaponAudioEntity::WeaponReload(eWeaponType WeaponType, CPhysical *pPare
     {
     case WEAPONTYPE_PISTOL:
     case WEAPONTYPE_PISTOL_SILENCED:
-        SoundID = AudioEvent == AUDIO_EVENT_WEAPON_RELOAD_A ? SND_GENRL_WEAPONS_HANDGUN_A : SND_GENRL_WEAPONS_PISTOL_B;
+        if (AudioEvent == AUDIO_EVENT_WEAPON_RELOAD_A)
+            SoundID = SND_GENRL_WEAPONS_HANDGUN_A;
+        else
+            SoundID = SND_GENRL_WEAPONS_PISTOL_B;
         break;
     case WEAPONTYPE_DESERT_EAGLE:
-        SoundID = AudioEvent == AUDIO_EVENT_WEAPON_RELOAD_A ? SND_GENRL_WEAPONS_HANDGUN_A : SND_GENRL_WEAPONS_EAGLE_B;
+        if (AudioEvent == AUDIO_EVENT_WEAPON_RELOAD_A)
+            SoundID = SND_GENRL_WEAPONS_HANDGUN_A;
+        else
+            SoundID = SND_GENRL_WEAPONS_EAGLE_B;
         break;
     case WEAPONTYPE_AK47:
     case WEAPONTYPE_M4:
-        SoundID = AudioEvent == AUDIO_EVENT_WEAPON_RELOAD_A ? SND_GENRL_WEAPONS_AK_A : SND_GENRL_WEAPONS_AK_B;
+        if (AudioEvent == AUDIO_EVENT_WEAPON_RELOAD_A)
+            SoundID = SND_GENRL_WEAPONS_AK_A;
+        else
+            SoundID = SND_GENRL_WEAPONS_AK_B;
         break;
     case WEAPONTYPE_MICRO_UZI:
     case WEAPONTYPE_MP5:
     case WEAPONTYPE_TEC9:
-        SoundID = AudioEvent == AUDIO_EVENT_WEAPON_RELOAD_A ? SND_GENRL_WEAPONS_UZI_A : SND_GENRL_WEAPONS_UZI_B;
+        if (AudioEvent == AUDIO_EVENT_WEAPON_RELOAD_A)
+            SoundID = SND_GENRL_WEAPONS_UZI_A;
+        else
+            SoundID = SND_GENRL_WEAPONS_UZI_B;
         break;
     case WEAPONTYPE_SNIPERRIFLE:
-        SoundID = AudioEvent == AUDIO_EVENT_WEAPON_RELOAD_A ? SND_GENRL_WEAPONS_HANDGUN_A : SND_GENRL_WEAPONS_AK_B;
+        if (AudioEvent == AUDIO_EVENT_WEAPON_RELOAD_A)
+            SoundID = SND_GENRL_WEAPONS_HANDGUN_A;
+        else
+            SoundID = SND_GENRL_WEAPONS_AK_B;
         break;
     case WEAPONTYPE_COUNTRYRIFLE:
         if (AudioEvent != AUDIO_EVENT_WEAPON_RELOAD_A)
@@ -379,10 +394,16 @@ void CAEWeaponAudioEntity::WeaponReload(eWeaponType WeaponType, CPhysical *pPare
         break;
     case WEAPONTYPE_SHOTGUN:
     case WEAPONTYPE_SPAS12_SHOTGUN:
-        SoundID = AudioEvent == AUDIO_EVENT_WEAPON_RELOAD_A ? SND_GENRL_WEAPONS_SHOTGUN_A : SND_GENRL_WEAPONS_SHOTGUN_B;
+        if (AudioEvent == AUDIO_EVENT_WEAPON_RELOAD_A)
+            SoundID = SND_GENRL_WEAPONS_SHOTGUN_A;
+        else
+            SoundID = SND_GENRL_WEAPONS_SHOTGUN_B;
         break;
     case WEAPONTYPE_SAWNOFF_SHOTGUN:
-        SoundID = AudioEvent == AUDIO_EVENT_WEAPON_RELOAD_A ? SND_GENRL_WEAPONS_SAWNOFF_A : SND_GENRL_WEAPONS_SAWNOFF_B;
+        if (AudioEvent == AUDIO_EVENT_WEAPON_RELOAD_A)
+            SoundID = SND_GENRL_WEAPONS_SAWNOFF_A;
+        else
+            SoundID = SND_GENRL_WEAPONS_SAWNOFF_B;
         break;
     default:
         return;

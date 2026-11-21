@@ -62,3 +62,26 @@ ranges come from nol5's `an2.jsonl`, which was built on 69da535f8 and has drifte
 cl needs. CFireManager::Update (53af00) inlines DotProduct and `CPlaceable::GetForward` at 250 and has no `Forward`
 local, but Android's DotProduct in either operand order is 6 bytes off, so ours keeps its local and is tagged #3473
 now.
+
+**Accessors the records name, and counts that are only a lower bound (set, #3742).** Sweeping every matched cl 13
+function for an accessor libGTASA inlines where ours reads the member or goes through another accessor gave the same
+bytes at every site it changed:
+
+- `CEntity::GetType() == ENTITY_TYPE_PED` where ours had `GetIsTypePed()`/`GetIsTypeVehicle()`: Events.cpp's
+  GetSourceEntity/IsCriminalEvent, EventHandler.cpp's `ComputeVehicleDamageResponse` (4c2fc0; one `GetIsTypePed()`
+  stays, as libGTASA records it there) and Fire.cpp's `CFire::Extinguish` (5393f0, Fire.cpp:370) and ProcessFire.
+  Android's `switch (GetType())` is other code (Extinguish 23 bytes off at +2e, ComputeVehicleDamageResponse 502 at
+  +30), so PC's if/else-if chains stay with GetType() in their tests; one GetType record per chain fits both.
+- `CGeneral::GetRandomNumber()` for `rand()` where Android's text has `rand()`: the records overrule it
+  (`CPhoneInfo::Update`, phones.cpp:242, 292; TaskPolice.cpp's KillCriminal and CopInCar).
+- `CModelInfo::GetColModel(int)`/`GetBoundingBox(int)`, `CPhysical::GetMatrix()`, `GetTaskSecondaryAttack()`,
+  `CPad::GetRightStickX/Y()` (on `Pads[0]`, as PC's GetPad is out of line), `CCamera::GetFading()`,
+  `SetDesiredHeading`, `SetResponseTaskType`, `SetCarDoorLocks`, `SetUpAndDownInverted`.
+
+The other way round, ours calling an accessor where libGTASA has fewer records is not evidence: clang drops the record
+of a one-load getter whose load it reuses. Process_FollowCar_SA has `GetMatrix()` records at 4355 and 4358 only, and
+the later reads of the same pointer have none. So the gaps where ours has more (`GetIsTypeVehicle` in 32 functions,
+`CModelInfo::GetColModel(int)` in 29, mostly carctrl's repeated calls, `GetIsTypeObject` 18, `GetHeading` 14) are
+leads, not findings. set re-measured TaskCarUtils' case above: `GetAnimSequence(0)` keeps
+`SetAnimOffsetForEnterOrExitVehicle`'s (64f860) bytes but the unit stops emitting the 4d1350 copy the exe places from
+it, so `GetAnimSequences()` stays (TaskCarUtils.cpp:787).

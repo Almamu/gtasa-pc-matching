@@ -24,9 +24,9 @@ void CAEDoorAudioEntity::Reset()
 void CAEDoorAudioEntity::PlayDoorSound(short SoundID, tAudioEvent AudioEvent, CVector &vPosition, float fVolumeOffsetdB,
                                        float fFrequencyScaling)
 {
-    CVector vSoundPosition;
     Bool8 bFrontend = false;
     float fEventVolume;
+    CVector vSoundPosition;
     CAESound LocalSound;
 
     if (!AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_DOORS, SND_BANK_SLOT_DOORS))

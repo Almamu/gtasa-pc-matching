@@ -579,6 +579,9 @@ void CDarkel::StartFrenzy(eWeaponType ArgWeaponType, Int32 ArgTimeLimit, UInt16 
 
     CGameLogic::ClearSkip(false);
 
+    // RV (#3296): libGTASA's select (718:2) sits at a statement column, which only `RealWeaponType = ArgWeaponType;
+    // switch (ArgWeaponType) { case WEAPONTYPE_UZI_DRIVEBY: ... }` gives, but that switch gives other bytes on PC
+    // (43d3b0 differs) (sel2, 2026-11-21)
     RealWeaponType = ArgWeaponType == WEAPONTYPE_UZI_DRIVEBY ? WEAPONTYPE_MICRO_UZI : ArgWeaponType;
 
     if (CGameLogic::IsCoopGameGoingOn())

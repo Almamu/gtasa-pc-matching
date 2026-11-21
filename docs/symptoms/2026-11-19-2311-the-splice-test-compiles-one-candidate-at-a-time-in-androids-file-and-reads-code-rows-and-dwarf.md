@@ -41,3 +41,13 @@ redundant stores, do-while(0) wrappers, code-less nested blocks and pointer agai
 (#2303, #1751, #2672, #1082, #2832). Bracket and spacing questions stay column questions: the splice only re-measures
 the column in Android's file (IsEntityBlockingTarget's `(radius * 0.5f)` gives 2193:26 where Android's text and a tight
 `(radius*0.5f)` give the original's 25; tagged #3460, as cl needs a bracket).
+
+**Indent the candidates with tabs, and compare absolute columns (lds9 #3723, sel #3732).** libGTASA's source is
+tab-indented (a tab is one column), so a candidate spliced with tabs gives the original's columns exactly, not just
+its code and line offsets, and the comparison can be rows plus columns. lds9's and sel's kits (`fm/lds9/kit/var.py`,
+`fm/sel/kit/var.py`) write each candidate tab-indented into Android's file. FindSector's two overloads (libGTASA's 98 and 134 bytes) came out with
+every row and column of libGTASA's, and so did each of sel's eight if/else sites
+([11-21-1958](2026-11-21-1958-a-selects-row-and-column-give-the-source-shape-ternary-if-else-braced-or-not-init-then-if-or-switch.md)).
+Where a line's own whitespace is mixed
+([11-19-2311](2026-11-19-2311-a-column-that-stays-put-whatever-the-blocks-depth-is-the-lines-own-mixed-whitespace.md)),
+the columns can't decide and the code, location lists and scopes have to.

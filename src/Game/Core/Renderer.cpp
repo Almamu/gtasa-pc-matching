@@ -1485,8 +1485,8 @@ void CRenderer::ScanSectorList_RequestModels(Int32 BlockX, Int32 BlockY)
 
 void CRenderer::RequestObjectsInFrustum(RwMatrix *pMatrix, int32 flags)
 {
-    float farPlane = RwCameraGetFarClipPlane((RwCamera *)TheCamera);
     const RwV2d *pVw = &TheCamera.m_pRwCamera->viewWindow;
+    float farPlane = RwCameraGetFarClipPlane((RwCamera *)TheCamera);
     RwV3d frustumPoints[13] = {
         {0.0f, 0.0f, 0.0f},
         {-pVw->x * farPlane, pVw->y * farPlane, farPlane},

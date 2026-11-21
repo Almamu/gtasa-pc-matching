@@ -59,14 +59,13 @@ bool DoesLineSegmentIntersect(float A1X, float A1Y, float A2X, float A2Y, float 
 UInt8 CTrafficLights::ShouldCarStopForLight(CVehicle *pCar, bool bDontCheckLights)
 {
     float Offset;
-    CCarPathLink *pLink;
 
     if (pCar->GetVehicleAppearance() == APR_HELI || pCar->GetVehicleAppearance() == APR_PLANE)
         return false;
 
     if (!pCar->AutoPilot.OldLink.IsEmpty() && ThePaths.IsRegionLoaded(pCar->AutoPilot.OldLink))
     {
-        pLink = ThePaths.FindLinkPointer(pCar->AutoPilot.OldLink);
+        CCarPathLink *pLink = ThePaths.FindLinkPointer(pCar->AutoPilot.OldLink);
         if (pLink->TrafficLightsCycle)
         {
             if ((!pLink->TrafficLightsNode1HasMoreNeighbours || pLink->Node1 == pCar->AutoPilot.OldNode) &&
@@ -95,7 +94,7 @@ UInt8 CTrafficLights::ShouldCarStopForLight(CVehicle *pCar, bool bDontCheckLight
 
     if (!pCar->AutoPilot.NewLink.IsEmpty() && ThePaths.IsRegionLoaded(pCar->AutoPilot.NewLink))
     {
-        pLink = ThePaths.FindLinkPointer(pCar->AutoPilot.NewLink);
+        CCarPathLink *pLink = ThePaths.FindLinkPointer(pCar->AutoPilot.NewLink);
         if (pLink->TrafficLightsCycle)
         {
             if ((!pLink->TrafficLightsNode1HasMoreNeighbours || pLink->Node1 == pCar->AutoPilot.NewNode) &&
@@ -124,7 +123,7 @@ UInt8 CTrafficLights::ShouldCarStopForLight(CVehicle *pCar, bool bDontCheckLight
 
     if (!pCar->AutoPilot.VeryOldLink.IsEmpty() && ThePaths.IsRegionLoaded(pCar->AutoPilot.VeryOldLink))
     {
-        pLink = ThePaths.FindLinkPointer(pCar->AutoPilot.VeryOldLink);
+        CCarPathLink *pLink = ThePaths.FindLinkPointer(pCar->AutoPilot.VeryOldLink);
         if (pCar->GetStatus() == STATUS_PHYSICS && pLink->TrafficLightsCycle)
         {
             if ((!pLink->TrafficLightsNode1HasMoreNeighbours || pLink->Node1 == pCar->AutoPilot.VeryOldNode) &&

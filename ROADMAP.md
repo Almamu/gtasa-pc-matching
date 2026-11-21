@@ -41,6 +41,22 @@ generated linker script, and several post-link passes. The goal is a build that 
 - Link with the original's linker, VS.NET 2002's `LINK.EXE` 7.0, in place of GNU `ld` and the generated linker script,
   reproducing the original's layout (object order, `/ORDER`, section and COMDAT placement). The original was linked this
   way, so it should be possible; it's the main research item, and the VS.NET 2002 solution (Phase 3) depends on it.
+  **Findings (2026-11-21, lnk; [docs/decompiling.md](docs/decompiling.md#linking-with-link-70), `tools/link7.py`):**
+  - The original is LINK 7.0's plain layout: object order, each object's COMDATs in its section table's order,
+    `$`-grouped sections, `/OPT:NOREF`, `/FIXED`, and no `/ORDER`. `/ORDER` can't help: it refuses static functions,
+    483 of them.
+  - LINK links today's objects with the original's sections. It can't reproduce the exe yet, and what's in the way is
+    the sources, which ld never needed to be in order:
+    - 191 files define their functions in another order than the original's: 1,660 of 11,819 functions have to move,
+      and that's count-fragile in some files.
+    - About 1,400 inline copies are emitted by other files than the original's.
+    - 66 names only `config/aliases/` joins. Weak externals do for 56; 10 point into the middle of another object's
+      data and need their sources fixed.
+    - RenderWare, libpng and zlib have to be libraries again, in the original's member order.
+  - The PE header and the IAT's values are the dump's, so they stay post-link passes whatever links. The SecuROM pass
+    is a file rewrite that can run after LINK.
+  - The non-matching configuration can link with LINK now: plain object order, nothing placed, no SecuROM pass, once
+    those 10 names are defined in source.
 - Reduce the post-link passes (the SecuROM step, the import table) to what an IDE can run as a post-build step.
 - Keep `tools/build.py` as the reference build and the checker until the new build matches on its own.
 - Separate the tools that are only for decompiling (try-func, data-rows, data-map, …) from the ones the build needs.

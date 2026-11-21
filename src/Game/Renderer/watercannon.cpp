@@ -109,6 +109,7 @@ void CWaterCannon::Render()
 {
     Int16 i, Index, NextIndex;
     float Wider, TextCo;
+    bool bOffsetCalculated;
     CVector Offset[3];
 
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
@@ -129,7 +130,7 @@ void CWaterCannon::Render()
     if (NextIndex < 0)
         NextIndex += NUM_WATERCANNON_POINTS;
 
-    bool bOffsetCalculated = false;
+    bOffsetCalculated = false;
     bool8 bFinished = false;
 
     m_AEWaterCannonAudioEntity.ClearSplashInfo();

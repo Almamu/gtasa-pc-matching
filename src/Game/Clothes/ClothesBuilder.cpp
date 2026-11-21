@@ -551,8 +551,8 @@ void AddBoneWeight(float *pWeights, uint8 *pIndices, float weight, int32 index)
 void CClothesBuilder::StoreBoneArray(RpClump *pClump, int32 num)
 {
     RpAtomic *pAtomic = GetAtomicWithName(pClump, "normal");
-    int32 i;
     RpHAnimHierarchy *pHier = RpSkinAtomicGetHAnimHierarchy(pAtomic);
+    int32 i;
 
     for (i = 0; i < pHier->numNodes; i++)
     {

@@ -22,9 +22,6 @@ name,label
 ?EAXPROPERTYID_EAX40_FXSlot0@@3U_GUID@@B,unk_85efdc
 ?userTracksStuff@@3VCUserTracksStuff@@A,userTracksStuff
 _GUID_NULL,unk_859150
-_IID_IDirectSound3DBuffer,unk_859390
-_IID_IDirectSound3DListener,unk_8593a0
-_IID_IKsPropertySet,unk_859340
 __real@00000000,fZero
 __real@38800200,unk_85f078
 __real@3c23d70a,unk_858c58
