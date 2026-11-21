@@ -741,7 +741,7 @@ void CHeli::Render()
 
     pModelInfo->SetVehicleColour(m_colour1, m_colour2, m_colour3, m_colour4);
 
-    const int ROTOR_MOVING_MAX_ALPHA = 255;
+    int ROTOR_MOVING_MAX_ALPHA = 255;
 
     {
         int32 alpha1 = ROTOR_MOVING_MAX_ALPHA, alpha2 = 0;

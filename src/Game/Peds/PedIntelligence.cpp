@@ -854,7 +854,7 @@ void CPedIntelligence::AddTaskPrimaryMaybeInGroup(CTask *pTask, const bool bAcce
 }
 
 // PC returns from each step, where Android's keeps going with if (!p)
-CTask *CPedIntelligence::FindTaskByType(Int32 iType) const
+CTask *CPedIntelligence::FindTaskByType(const int iType) const
 {
     CTask *p;
     p = FindTaskDefaultByType(iType);
@@ -893,7 +893,7 @@ CTaskSimpleThrowProjectile *CPedIntelligence::GetTaskThrow() const
     return NULL;
 }
 
-CTaskSimpleHoldEntity *CPedIntelligence::GetTaskHold(bool bOnlyReturnSecondaryTask) const
+CTaskSimpleHoldEntity *CPedIntelligence::GetTaskHold(const bool bOnlyReturnSecondaryTask) const
 {
     if (m_taskManager.GetTaskSecondary(TASK_SECONDARY_PARTIAL_ANIM) &&
         m_taskManager.GetTaskSecondary(TASK_SECONDARY_PARTIAL_ANIM)->GetTaskType() ==

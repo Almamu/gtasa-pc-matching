@@ -1994,7 +1994,7 @@ void CFileLoader::LoadLevel(const char *pDatFilename)
     int32 fd;
     char *pLine;
     char filename[64];
-    const char *pFilename;
+    char *pFilename;
     RwTexDictionary *pCurrentTxd = RwTexDictionaryGetCurrent();
     RwTexDictionary *pTxd;
     bool startedLoadingIPLs = false;
@@ -2145,7 +2145,7 @@ void CVehicleModelInfo::LoadVehicleUpgrades()
 
     ModLoadingState loadingState = LOADING_NOTHING;
     char *pLine;
-    char whitespace[] = " \t,";
+    const char whitespace[] = " \t,";
     int32 fd;
     char *pToken;
     int32 i;

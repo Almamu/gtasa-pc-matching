@@ -369,7 +369,7 @@ bool8 CPlantMgr::_ColEntityCache_Update(const CVector &camPos, bool8 bQuickUpdat
             CPlantColEntEntry *pNextEntry = pEntry->m_pNextEntry;
             if (pEntry->m_pEntity)
             {
-                float distSqr = _CalcDistanceSqrToEntity(pEntry->m_pEntity, camPos);
+                const float distSqr = _CalcDistanceSqrToEntity(pEntry->m_pEntity, camPos);
                 if (distSqr > 340.0f * 340.0f || !pEntry->m_pEntity->IsInCurrentArea())
                     pEntry->ReleaseEntry();
             }
@@ -428,7 +428,7 @@ bool8 CPlantMgr::_ColEntityCache_Update(const CVector &camPos, bool8 bQuickUpdat
                             CPlantColEntEntry *pEntry = _ColEntityCache_FindInCache(pEntity);
                             if (!pEntry)
                             {
-                                float distSqr = _CalcDistanceSqrToEntity(pEntity, camPos);
+                                const float distSqr = _CalcDistanceSqrToEntity(pEntity, camPos);
                                 if (distSqr <= 340.0f * 340.0f)
                                 {
                                     _ColEntityCache_Add(pEntity, false);

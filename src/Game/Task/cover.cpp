@@ -303,7 +303,7 @@ void CCover::FindCoverPointsForThisBuilding(CBuilding *pBuilding)
 {
     CBaseModelInfo *pBaseModel = CModelInfo::GetModelInfo(pBuilding->GetModelIndex());
 
-    Int32 numEffects = pBaseModel->GetNum2dEffects();
+    const int32 numEffects = pBaseModel->GetNum2dEffects();
     for (int32 C = 0; C < numEffects; C++)
     {
         C2dEffect *pEffect = pBaseModel->Get2dEffect(C);

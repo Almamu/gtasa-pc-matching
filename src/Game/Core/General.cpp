@@ -144,12 +144,12 @@ uint16 CGeneral::GetNodeHeadingFromVector(float x, float y)
 
 bool CGeneral::SolveQuadratic(const float a, const float b, const float c, float &xminus, float &xplus)
 {
-    float alpha = b * b - 4.0f * a * c;
+    const float alpha = b * b - 4.0f * a * c;
     if (alpha < 0.0f)
         return false;
 
     {
-        float beta = CMaths::Sqrt(alpha);
+        const float beta = CMaths::Sqrt(alpha);
         xplus = (-b + beta) * 0.5f / a;
         xminus = (-b - beta) * 0.5f / a;
     }

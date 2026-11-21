@@ -2164,7 +2164,7 @@ void CShadows::CalcPedShadowValues(CVector UnitVecToLight, float *pShadowFrontX,
 {
     *pShadowFrontX = -UnitVecToLight.x;
     *pShadowFrontY = -UnitVecToLight.y;
-    float Length = CMaths::Sqrt(*pShadowFrontX * *pShadowFrontX + *pShadowFrontY * *pShadowFrontY);
+    const float Length = CMaths::Sqrt(*pShadowFrontX * *pShadowFrontX + *pShadowFrontY * *pShadowFrontY);
     float Mult = (Length + 1.0f) / Length;
     *pShadowFrontX *= Mult;
     *pShadowFrontY *= Mult;

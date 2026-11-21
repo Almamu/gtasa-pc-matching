@@ -1331,7 +1331,7 @@ CTask *CTaskComplexBeInCouple::ControlSubTask(CPed *pPed)
                 CTaskTypes::TASK_COMPLEX_WALK_ALONGSIDE_PED);
         if (pWalkAlongsidePedTask)
         {
-            const float fOffset = 1.05f;
+            float fOffset = 1.05f;
             if (currSide == SIDE_LEFT)
             {
                 pWalkAlongsidePedTask->SetTargetOffset(CVector(-fOffset, 0.0f, 0.0f));

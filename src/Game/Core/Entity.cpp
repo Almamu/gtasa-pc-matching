@@ -1074,7 +1074,7 @@ void CEntity::RenderEffects()
     if (m_nFlags.bHasRoadsignText)
     {
         CBaseModelInfo *pBaseModel = CModelInfo::GetModelInfo(m_nModelIndex);
-        int32 numEffects = pBaseModel->GetNum2dEffects();
+        const int32 numEffects = pBaseModel->GetNum2dEffects();
         if (numEffects > 0)
         {
             for (int32 i = 0; i < numEffects; i++)

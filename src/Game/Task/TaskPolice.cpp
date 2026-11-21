@@ -399,7 +399,7 @@ CTask *CTaskComplexArrestPed::CreateFirstSubTask(CPed *pPed)
     return CreateSubTask(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT, pPed);
 }
 
-CTask *CTaskComplexArrestPed::CreateSubTask(const int iSubTaskType, CPed *pPed)
+CTask *CTaskComplexArrestPed::CreateSubTask(int iSubTaskType, CPed *pPed)
 {
     // libGTASA has one return (its epilogue on 629's return row) and pSubTask (573), NULL from the switch's line.
     // The FINISHED and default arms are #3418's form (class U): an r15c splice of Android's text with them gives

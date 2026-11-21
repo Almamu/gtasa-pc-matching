@@ -248,7 +248,7 @@ int CPedAttractor::GetQueueSlot(const CPed *pPed) const
     const int N = m_arrivedPeds.size();
     for (i = 0; i < N; i++)
     {
-        CPed *p = m_arrivedPeds[i];
+        const CPed *p = m_arrivedPeds[i];
         if (p == pPed)
         {
             iSlot = i;
@@ -333,7 +333,7 @@ CPed *CPedAttractorManager::GetPedUsingEffect(const C2dEffect *pEffect, const CE
     const int N = attractors.size();
     for (i = 0; i < N; i++)
     {
-        CPedAttractor *p = attractors[i];
+        const CPedAttractor *p = attractors[i];
         if (p->GetEffect() == pEffect && p->GetEntity() == pEntity)
             return p->GetHeadOfQueue();
     }
