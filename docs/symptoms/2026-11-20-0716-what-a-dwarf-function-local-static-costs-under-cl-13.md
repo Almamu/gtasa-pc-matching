@@ -10,6 +10,10 @@ Family: data
 - **Unused:** free. cl emits no symbol and no code for it (Cor, nomul, NumCarsGenerated and the others in sta;
   fxEmitter's `axisVertexIndices` and `fadeAreaStart`/`fadeAreaEnd` in FxEmitterBP_c::Render and RenderHeatHaze in
   sta2). It still counts in C1's serial ([11-20-0044](2026-11-20-0044-what-a-pads-unused-local-costs-and-which-zero-code-constructs-cost-the-same.md)).
+  Without an initialiser it has no data either: nol4 (#3706) checked the objects after adding
+  CGarages::PlayerArrestedOrDied's `static UInt32 GarageToBeTidied;` and HandleBeachToysStuff's `static bool
+  bIsFirstBall;`. Only the statics that were already there (Update's `GarageToBeTidied`, `prevBeachBallCreatedPos`)
+  were in them, so data placement and coverage didn't change.
 - **`static const int` with a constant initialiser:** folded like a `#define`, no `.data` symbol, PC's immediate kept:
   CTaskAllocatorAttack::AllocateTasks' literal 3000 became the DWARF's (404, before the parameters)
   `static const int updatePause = 3000;`, and CTaskAllocatorPlayerCommandAttack's `const int` became `static const int`,

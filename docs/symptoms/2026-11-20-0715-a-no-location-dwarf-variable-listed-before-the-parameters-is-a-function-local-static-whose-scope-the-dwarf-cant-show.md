@@ -10,8 +10,12 @@ function-local static; a plain local's DIE comes after the parameters (aud4's ru
 subprogram (`fm/sta/scan.py`, one `llvm-dwarfdump` pass, 77 s): 184 matched functions have variable DIEs before their
 parameters, 537 variables, and we already declared 476 of them as statics in the function. In a function with no
 parameters there's nothing to order against, but LLVM 5 adds the retained no-location locals after the located ones,
-so a no-location variable listed before a located local is a static too (4 more found that way). Five unused locals
-became statics with the same bytes (CPlayerCrossHair::Render's `Cor`, AddToPopulation's `PlayerForGeneration`,
+so a no-location variable listed before a located local is a static too (4 more found that way). Android's
+`dwcmp.fnscope_noloc` doesn't do that: with no parameter to stop at, it calls every no-location variable of a
+parameterless function a static. The scans that used it wrongly called 84 variables statics, and nol3 and nol4 went
+through them by DIE order (#3703, #3706,
+[11-21-1433](2026-11-21-1433-in-a-parameterless-function-fnscope-noloc-calls-every-no-location-variable-a-static-so-split-them-by-die-order.md)).
+Five unused locals became statics with the same bytes (CPlayerCrossHair::Render's `Cor`, AddToPopulation's `PlayerForGeneration`,
 GenerateRoadBlocks' `NumCarsGenerated`, StreamVehiclesAndPeds' `modelQualityClass`, CheckCameraCollisionPeds'
 `nomul`):
 
