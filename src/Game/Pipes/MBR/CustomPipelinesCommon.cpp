@@ -57,11 +57,13 @@ extern "C" void _rwD3D9DrawIndexedPrimitive(RwUInt32 primitiveType, RwInt32 base
 extern "C" void _rwD3D9DrawPrimitive(RwUInt32 primitiveType, RwUInt32 startVertex, RwUInt32 primitiveCount);
 
 // 0x8D12D8, 0x8D131C and 0x8D1328: the D3D9 material SetSurfacePropertiesWithSpecular fills in, and the surface
-// RestoreSurfaceProperties puts back
-extern D3DMATERIAL9 material;
-extern RwSurfaceProperties surfaceProps;
+// RestoreSurfaceProperties puts back. They're the file's .data (8d12d8-8d132c), in definition order; asm's unnamed
+// labels inside material were its colours' members, each colour's alpha 1.0f
+D3DMATERIAL9 material = {
+    {0.0f, 0.0f, 0.0f, 1.0f}, {0.0f, 0.0f, 0.0f, 1.0f}, {0.0f, 0.0f, 0.0f, 1.0f}, {0.0f, 0.0f, 0.0f, 1.0f}, 0.0f};
+RwSurfaceProperties surfaceProps = {1.0f, 0.0f, 0.0f};
 // real name unknown: named from its value and its use in RestoreSurfaceProperties (was unk_8d1328)
-extern RwRGBA whiteColour;
+RwRGBA whiteColour = {255, 255, 255, 255};
 
 void D3D9RenderNotLit(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9InstanceData *instancedData)
 {

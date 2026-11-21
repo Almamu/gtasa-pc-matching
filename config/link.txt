@@ -24231,6 +24231,7 @@ data/008d62e8_rpTieFreeListBlockSize.asm
 data/008d62f8_lightTKList.asm
 data/008d736c_sectorTKList.asm
 data/008d7384_Id.asm
+data/008d7390_D3D9Transform.asm
 data/008d7490_unk_8d7490.asm
 data/008dd0cc.asm
 data/008dd0e0_unk_8dd0e0.asm
