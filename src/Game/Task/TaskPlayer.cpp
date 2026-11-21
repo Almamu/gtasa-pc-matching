@@ -1195,7 +1195,9 @@ void CTaskSimplePlayerOnFoot::PlayerControlFighter(CPlayerPed *pPlayerPed)
         {
             // libGTASA's rows: an `if(` calls GetSprint (1210:13) and the select sits on the next if's condition (1212:7).
             // A splice gives that only with a store in the first if (an empty one moves the select to the arm), which the
-            // second overwrites. The stored value is in neither binary: SPRINTAWAY, as in the lock-on block's sprint test
+            // second overwrites.
+            // FAKEMATCH (#3759): the stored value is in neither binary (both compilers drop the dead store, and any value
+            // gives the same rows and bytes); SPRINTAWAY is invented, from the lock-on block's sprint test
             if (pPad->GetSprint())
                 nBreakOutCommand = MCOMMAND_END_SPRINTAWAY;
             if (moveBlendRatio > 0.5f)
