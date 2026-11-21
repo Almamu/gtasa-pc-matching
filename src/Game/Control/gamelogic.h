@@ -48,6 +48,9 @@ public:
     static Int32 NumAfterDeathStartPoints;
     static CVector AfterDeathStartPoints[16];
     static float AfterDeathStartPointOrientations[16];
+    static CVector ShortCutDropOffForMission;
+    static float ShortCutDropOffOrientationForMission;
+    static bool MissionDropOffReadyToBeUsed;
     static bool bLimitPlayerDistance;
     static float MaxPlayerDistance;
     static bool bPlayersCannotTargetEachother;
@@ -64,8 +67,6 @@ public:
     static void StopPlayerMovingFromDirection(Int32 Player, CVector VecToOther);
     static bool IsPlayerAllowedToGoInThisDirection(CPlayerPed *pPlayerPed, CVector Dir, float fExtraDist);
     static Bool8 IsPlayerUse2PlayerControls(CPlayerPed *pPlayerPed);
-    // libGTASA's DWARF declares this (gamelogic.h:104); no libGTASA unit defines it: a payment (#3499)
-    static float FindNearestLegalDirection(CPlayerPed *, float);
     static bool IsCoopGameGoingOn();
     static bool IsScriptCoopGameGoingOn();
     static void Remove2ndPlayerIfPresent();

@@ -65,22 +65,33 @@
 #include "../Weapons/ProjectileInfo.h"
 #include "../Core/ModelIds.h"
 
+// Android's definitions (its 79-107), in its order, which the original's .bss (969070-9690e8) follows. Under the
+// precompiled header the plain ones come out last defined first (bSequenceOtherWay at 969070 to apCarsToKeep at
+// 969084), then those with a zero initialiser in definition order (gpTestCar at 96908c to bCarIsBeingCreated at
+// 9690cc: class K, #3296), then the header constants. Nothing on PC reads gpTestCar, gpPhysicsCar, MiamiViceCycle or
+// LastTimeMiamiViceGenerated, but the original has them
+CAutomobile *gpTestCar = NULL;
+CAutomobile *gpPhysicsCar = NULL;
+
 float CCarCtrl::CarDensityMultiplier = 1.0f;
-int32 CCarCtrl::NumRandomCars;
-Int32 CCarCtrl::NumLawEnforcerCars;
-int32 CCarCtrl::NumMissionCars;
-int32 CCarCtrl::NumParkedCars;
-int32 CCarCtrl::NumPermanentVehicles;
-int32 CCarCtrl::NumAmbulancesOnDuty;
-int32 CCarCtrl::NumFireTrucksOnDuty;
-UInt32 CCarCtrl::LastTimeAmbulanceCreated;
-UInt32 CCarCtrl::LastTimeFireTruckCreated;
-UInt32 CCarCtrl::LastTimeLawEnforcerCreated;
-float CCarCtrl::TimeNextMadDriverChaseCreated;
-UInt8 CCarCtrl::CountDownToCarsAtStart;
-bool CCarCtrl::bCarsGeneratedAroundCamera;
+int32 CCarCtrl::NumRandomCars = 0;
+Int32 CCarCtrl::NumLawEnforcerCars = 0;
+int32 CCarCtrl::NumMissionCars = 0;
+int32 CCarCtrl::NumParkedCars = 0;
+int32 CCarCtrl::NumPermanentVehicles = 0;
+int32 CCarCtrl::NumAmbulancesOnDuty = 0;
+int32 CCarCtrl::NumFireTrucksOnDuty = 0;
+UInt32 CCarCtrl::LastTimeAmbulanceCreated = 0;
+UInt32 CCarCtrl::LastTimeFireTruckCreated = 0;
+UInt32 CCarCtrl::LastTimeLawEnforcerCreated = 0;
+float CCarCtrl::TimeNextMadDriverChaseCreated = 0.0f;
+UInt8 CCarCtrl::CountDownToCarsAtStart = 0;
+bool CCarCtrl::bCarsGeneratedAroundCamera = false;
 Int32 CCarCtrl::MaxNumberOfCarsInUse = 12;
+Int32 CCarCtrl::MiamiViceCycle = 0;
+UInt32 CCarCtrl::LastTimeMiamiViceGenerated = 0;
 bool CCarCtrl::bAllowEmergencyServicesToBeCreated = true;
+bool CCarCtrl::bCarIsBeingCreated = false;
 
 CVehicle *apCarsToKeep[2];
 UInt32 aCarsToKeepTime[2];
@@ -2451,26 +2462,25 @@ void CCarCtrl::FlyAIHeliInCertainDirection(CHeli *pHeli, float Orientation, floa
 }
 
 // PC passes true to FlyAIHeliToTarget_FixedOrientation, where Android passes false
-// FAKEMATCH (#2518): one unused valued local. The text is Android's, and its locals are the DWARF's, but without it the
-// distance's x term subtracts its two GetPosition().x the other way round (any count but a multiple of four matches).
-// (padcheck, 2026-11-16) No pad: 2 masked; turning either factor's subtraction round, or both, is 2 to 8
+// Every member is read through pHeli, where Android's text has pVeh: libGTASA's member-load columns are one further on
+// than pVeh-> gives (11349:13, 11351:78, 11356:78/103, 11357:64/89, 11358:43/68; crK on #2518). Read through the
+// local, the distance's x term comes out as the original's with no unused local
 void CCarCtrl::SteerAIHeliTowardsTargetCoors(CAutomobile *pVeh)
 {
-    Int32 nUnused = 0;
     CHeli *pHeli = (CHeli *)pVeh;
 
-    if (pVeh->HeliRequestedOrientation >= 0.0f)
+    if (pHeli->HeliRequestedOrientation >= 0.0f)
     {
-        FlyAIHeliToTarget_FixedOrientation(pHeli, pVeh->HeliRequestedOrientation, pVeh->AutoPilot.TargetCoors, true);
+        FlyAIHeliToTarget_FixedOrientation(pHeli, pHeli->HeliRequestedOrientation, pHeli->AutoPilot.TargetCoors, true);
     }
     else
     {
-        float FlightDirection = CGeneral::GetATanOfXY(pVeh->AutoPilot.TargetCoors.x - pVeh->GetPosition().x,
-                                                      pVeh->AutoPilot.TargetCoors.y - pVeh->GetPosition().y);
-        float Distance = CMaths::Sqrt((pVeh->AutoPilot.TargetCoors.x - pVeh->GetPosition().x) *
-                                          (pVeh->AutoPilot.TargetCoors.x - pVeh->GetPosition().x) +
-                                      (pVeh->AutoPilot.TargetCoors.y - pVeh->GetPosition().y) *
-                                          (pVeh->AutoPilot.TargetCoors.y - pVeh->GetPosition().y));
+        float FlightDirection = CGeneral::GetATanOfXY(pHeli->AutoPilot.TargetCoors.x - pHeli->GetPosition().x,
+                                                      pHeli->AutoPilot.TargetCoors.y - pHeli->GetPosition().y);
+        float Distance = CMaths::Sqrt((pHeli->AutoPilot.TargetCoors.x - pHeli->GetPosition().x) *
+                                          (pHeli->AutoPilot.TargetCoors.x - pHeli->GetPosition().x) +
+                                      (pHeli->AutoPilot.TargetCoors.y - pHeli->GetPosition().y) *
+                                          (pHeli->AutoPilot.TargetCoors.y - pHeli->GetPosition().y));
 
         FlyAIHeliInCertainDirection(pHeli, FlightDirection, Distance, true);
     }

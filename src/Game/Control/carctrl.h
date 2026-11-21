@@ -54,6 +54,8 @@ public:
     static float TimeNextMadDriverChaseCreated;
     static UInt8 CountDownToCarsAtStart;
     static bool bCarsGeneratedAroundCamera;
+    static Int32 MiamiViceCycle;
+    static UInt32 LastTimeMiamiViceGenerated;
     static bool bAllowEmergencyServicesToBeCreated;
     static void Init();
     static void ReInit();
@@ -142,6 +144,8 @@ public:
     static void RemoveDistantCars();
     static void PossiblyRemoveVehicle(CVehicle *pVehicle);
     static void RemoveCarsIfThePoolGetsFull();
+    // libGTASA's DWARF declares this (carctrl.h:172); no libGTASA unit defines it: a payment (#3499)
+    static Int32 CountCarsOfType(Int32);
     static bool PickNextNodeAccordingStrategy(CVehicle *pVehicle);
     static bool PickNextNodeToChaseCar(CVehicle *pVehicle, float CarX, float CarY, float CarZ, CVehicle *pCarWeChase);
     static bool PickNextNodeToFollowPath(CVehicle *pVehicle);

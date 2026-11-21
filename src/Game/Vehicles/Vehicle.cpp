@@ -85,6 +85,56 @@
 #include "../Renderer/Sprite.h"
 #include "../Core/ModelIds.h"
 
+// The file's own .rdata (871d88-871e30): its constants in the order the original defines them, after the header
+// constants (MAX_HORIZ_MOUSE_ACCEL, HEADER_CONST_3_6, HEADER_CONST_50). cl writes them in definition order; that
+// order is mostly Android's order of their functions (FlyingControl, BladeColSectorList, ProcessBoatControl,
+// ApplyBoatWaterResistance, DoBoatSplashes, UpdateTrailerLink, UpdateTractorLink, GetPlaneGunsAutoAimAngle,
+// DoVehicleLights) but for VEHICLE_BILLS_EXTENSION_LIMIT (871d94), and this file keeps the exe's function order, so
+// they're one block here. Each one's notes are at its function
+// PC only: AddSingleWheelParticles' suspension ratio of a wheel off the ground, read from this constant and not
+// from the literal the function's other 1.0f come from. No name known.
+// real name unknown: this file's own 1.0f, a suspension ratio as Automobile.h's BILLS_EXTENSION_LIMIT (was unk_871d94)
+static const float VEHICLE_BILLS_EXTENSION_LIMIT = 1.0f;
+static const float PLANE_STALL_ANGLE = 20.0f * PI / 180.0f;  // PC's (871d98): Android's is 42 degrees
+static const float ROTOR_TURN_SPEED = 0.2f;
+static const float ROTOR_DISGUARD_MULT = 0.3f;
+static const float ROTOR_COL_ELASTICITY = 1.0f;
+static const float ROTOR_COL_TURNMULT = -0.0005f;
+static const float ROTOR_DEFAULT_DAMAGE = 100.0f;
+static const float ROTOR_AUDIO_IMPACT_MAG = 0.15f;
+static const float ROTOR_AUDIO_IMPACT_MAG_REMOTE = 0.15f;
+static const float ROTOR_AUDIO_IMPACT_PLAYER_POS_OFFSET = 4.0f;
+// the seaplane's tweaks (ProcessBoatControl), 871dbc-871dd8
+static const float SEAPLANE_UDOWN_MULT = 0.03f;
+static const float SEAPLANE_H_BUOY_LIMIT = 0.4f;
+static const float SEAPLANE_H_ANGLE_LIMIT = -0.5f;
+static const float SEAPLANE_H_SPEED_LIMIT = -0.15f;
+static const float SEAPLANE_H_TURN_MULT = -0.00017f;
+static const float SEAPLANE_H_FWD_MULT = -0.5f;
+static const float SEAPLANE_ENDO_TIME = 300.0f;
+static const float BOAT_COLLISION_TURFORCEMULT = 0.4f;
+static const float fSeaPlaneWaterResistance = 30.0f;
+static const float BOAT_SPLASH_FORCE_MULT = 0.075f;
+static const float BOAT_SPLASH_FORCE_CAP = 1.0f;
+static const float SEAPLANE_SPLASH_FORCE_MULT = 3.0f;
+static const float SEAPLANE_SPLASH_FORCE_CAP = 0.5f;
+static const float TOW_TRAILER_MAX_POS_DIFF = 1.0f;
+static const float TOW_TRAILER_APPLY_DIST_TO_VEL = 0.3f;
+static const float TOW_TRACTOR_APPLY_VEL_RATIO = 0.5f;
+static const float TOW_TRACTOR_APPLY_DIST_TO_VEL = 0.1f;
+static const float s_HunterAutoAimAngle = 25.0f;
+static const float s_SeaSparrowAutoAimAngle = 10.0f;
+static const float s_MustangAutoAimAngle = 15.0f;
+static const float s_HarrierAutoAimAngle = 15.0f;
+static const float s_TornadoAutoAimAngle = 15.0f;
+static const float s_MaverickAutoAimAngle = 15.0f;
+static const float s_PoliceMaverickAutoAimAngle = 15.0f;
+static const float s_CargoBobAutoAimAngle = 15.0f;
+static const float s_RcTigerAutoAimAngle = 20.0f;
+static const float s_RcBaronAutoAimAngle = 30.0f;
+static const float HEADLIGHT_ZR350_ANGLE = 40.0f * PI / 180.0f;
+static const float HEADLIGHT_ZR350_RATE = 0.01f;
+
 CColModel CVehicle::m_aSpecialColModel[4];
 // The file's .bss, defined last to first of the original's (c1cb58-c1cc5b), as the precompiled header lays out the
 // last defined first; the CVectors are Android's zero ones, which cl puts in .bss after the plain globals and in
@@ -1688,17 +1738,6 @@ bool CVehicle::CanPedLeanOut(CPed *pPed) const
         return false;
     return true;
 }
-
-static const float s_HunterAutoAimAngle = 25.0f;
-static const float s_SeaSparrowAutoAimAngle = 10.0f;
-static const float s_MustangAutoAimAngle = 15.0f;
-static const float s_HarrierAutoAimAngle = 15.0f;
-static const float s_TornadoAutoAimAngle = 15.0f;
-static const float s_MaverickAutoAimAngle = 15.0f;
-static const float s_PoliceMaverickAutoAimAngle = 15.0f;
-static const float s_CargoBobAutoAimAngle = 15.0f;
-static const float s_RcTigerAutoAimAngle = 20.0f;
-static const float s_RcBaronAutoAimAngle = 30.0f;
 
 float CVehicle::GetPlaneGunsAutoAimAngle()
 {
@@ -3655,8 +3694,6 @@ void CVehicle::FireUnguidedMissile(eOrdnanceType iType, bool bUseFiringRate)
     }
 }
 
-static const float fSeaPlaneWaterResistance = 30.0f;
-
 void CVehicle::ApplyBoatWaterResistance(tBoatHandlingData *pBoatHandling, float fVolumeUnderWater)
 {
     CVector vecDeltaV;
@@ -3696,16 +3733,6 @@ void CVehicle::ApplyBoatWaterResistance(tBoatHandlingData *pBoatHandling, float 
 #include "Boat.h"
 #include "Floater.h"
 #include "WaterLevel.h"
-
-// the seaplane's tweaks, in .rdata at 871dbc-871dd8 in this order
-static const float SEAPLANE_UDOWN_MULT = 0.03f;
-static const float SEAPLANE_H_BUOY_LIMIT = 0.4f;
-static const float SEAPLANE_H_ANGLE_LIMIT = -0.5f;
-static const float SEAPLANE_H_SPEED_LIMIT = -0.15f;
-static const float SEAPLANE_H_TURN_MULT = -0.00017f;
-static const float SEAPLANE_H_FWD_MULT = -0.5f;
-static const float SEAPLANE_ENDO_TIME = 300.0f;
-static const float BOAT_COLLISION_TURFORCEMULT = 0.4f;
 
 // PC differs from Android in: the cosine is of the negated angle; MIN(...) is an if; bDoRudderSteering starts false;
 // the rudder's sign is flipped with *= -1.0f; the wave's DotProduct takes the speed first, and the Skimmer's forward
@@ -4404,9 +4431,6 @@ bool8 CVehicle::DoHeadLightEffect(int32 lightId, CMatrix &matVehicle, bool8 isRi
     return !forcedOff;
 }
 
-static const float HEADLIGHT_ZR350_ANGLE = 40.0f * PI / 180.0f;
-static const float HEADLIGHT_ZR350_RATE = 0.01f;
-
 // (hb, 2026-11-17) MATCHES (DoHeadLightEffect's chained colours above, #3027). Read with a logging C2 that also prints
 // the free registers of each dropped range: dotProd's integer range still had ebx when it was dropped. It went in a
 // hand-back when the second corona's colG piece (prio 34, colG's copy of colR) took ebp, together with lightFxId2 and
@@ -4753,8 +4777,6 @@ bool CVehicle::DoBladeCollision(CVector vecPos, CMatrix &mat, int16 nAxisDirn, f
 
     return bHitSomething;
 }
-
-static const float PLANE_STALL_ANGLE = 20.0f * PI / 180.0f;  // PC's (871d98): Android's is 42 degrees
 
 // PC's differs from Android's in many statements, read off the asm (ch11, free3, asm20, mA, f6d and earlier notes in
 // git history): the Dodo's fRudderForceMag is DotProduct(vecRudderArm, vecAirSpeed) on the copy just made, and its lift
@@ -6164,15 +6186,6 @@ void CVehicle::DoHeadLightBeam(int32 lightId, CMatrix &matVehicle, bool8 isRight
     RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLBACK);
 }
 
-static const float ROTOR_TURN_SPEED = 0.2f;
-static const float ROTOR_DISGUARD_MULT = 0.3f;
-static const float ROTOR_COL_ELASTICITY = 1.0f;
-static const float ROTOR_COL_TURNMULT = -0.0005f;
-static const float ROTOR_DEFAULT_DAMAGE = 100.0f;
-static const float ROTOR_AUDIO_IMPACT_MAG = 0.15f;
-static const float ROTOR_AUDIO_IMPACT_MAG_REMOTE = 0.15f;
-static const float ROTOR_AUDIO_IMPACT_PLAYER_POS_OFFSET = 4.0f;
-
 // PC differs from Android in: bPlayCollisionSound is set as soon as a collision passes the offset test; the wheel's
 // angular velocity is negated with *= -1.0f.
 bool CVehicle::BladeColSectorList(CPtrList &list, CColModel &TestColModel, CMatrix &mat, int16 nAxis, float fImpactMult)
@@ -6370,11 +6383,7 @@ bool CVehicle::BladeColSectorList(CPtrList &list, CColModel &TestColModel, CMatr
     return false;
 }
 
-
 extern uint16 TOWTRUCK_HOIST_DOWN_LIMIT;
-
-static const float TOW_TRAILER_MAX_POS_DIFF = 1.0f;
-static const float TOW_TRAILER_APPLY_DIST_TO_VEL = 0.3f;
 
 // Android's UpdateTrailerLink (sub_6dfc50, called where Android calls it). The squared length and the time step's Max
 // are taken into locals ahead of the test: only then does cl keep the Max on the x87 stack and multiply
@@ -6426,9 +6435,6 @@ void CVehicle::UpdateTrailerLink(bool bApplyFullVelocityAtHookUp, bool bApplyDis
         1.0f / (1.0f / m_fMass + CrossProduct(vecTowHitchPos - vecCOM, vecDeltaVDirn).MagnitudeSqr() / m_fTurnMass);
     ApplyForce(vecDeltaV * fMass, vecTowHitchPos, true);
 }
-
-static const float TOW_TRACTOR_APPLY_VEL_RATIO = 0.5f;
-static const float TOW_TRACTOR_APPLY_DIST_TO_VEL = 0.1f;
 
 // Android's UpdateTractorLink (sub_6e0050, called where Android calls it). fMass's right-hand side is in parentheses:
 // without them, building the force for ApplyForce, cl loads its y back from the temporary right after the z's fld,
@@ -6645,11 +6651,6 @@ void CVehicle::AddExhaustParticles()
         }
     }
 }
-
-static const float BOAT_SPLASH_FORCE_MULT = 0.075f;
-static const float BOAT_SPLASH_FORCE_CAP = 1.0f;
-static const float SEAPLANE_SPLASH_FORCE_MULT = 3.0f;
-static const float SEAPLANE_SPLASH_FORCE_CAP = 0.5f;
 
 // PC differs from Android in: no CTimer::m_FrameCounter % 3 test; alpha is mult * 128.0f; velL and velR are assigned
 // after their declarations.
@@ -6930,11 +6931,6 @@ void CVehicle::ProcessWheel(CVector &vecForward, CVector &vecRight, CVector &vec
 }
 
 #include "../Renderer/skidmarks.h"
-
-// PC only: the suspension ratio of a wheel off the ground, read from a constant of this file (871d94, between
-// HEADER_CONST_50 and PLANE_STALL_ANGLE) and not from the literal the function's other 1.0f come from. No name known.
-// real name unknown: this file's own 1.0f, a suspension ratio as Automobile.h's BILLS_EXTENSION_LIMIT (was unk_871d94)
-static const float VEHICLE_BILLS_EXTENSION_LIMIT = 1.0f;
 
 // a random value from lo to hi in steps of 1/10000, lo added last (placeholder name). libGTASA's rows put all of
 // vel.z's right-hand side (Vehicle.cpp:6994, the rand, the modulo, both multiplies and the add of 0) at its first

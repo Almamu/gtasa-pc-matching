@@ -29,4 +29,5 @@ address,source,symbol,size,fill
 85989c,src/Game/Control/gamelogic.cpp,__real@42aa0000,4,00
 8a41a8,src/Game/Control/gamelogic.cpp,_$S2,28,00
 8a5e48,src/Game/Control/gamelogic.cpp,?bPenaltyForDeathApplies@CGameLogic@@2_NA,248,00
+96a840,src/Game/Control/gamelogic.cpp,?f2PlayerStartHeading@CGameLogic@@2MA,740,00
 96ab24,src/Game/Control/gamelogic.cpp,?OldDistBetweenPlayers@?8??Update@CGameLogic@@SAXXZ@4MA,4,00

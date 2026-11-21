@@ -79,6 +79,7 @@ address,source,symbol,size,fill
 8a5b4c,src/Game/Control/carctrl.cpp,?Tweak@?EJ@??FlyAIPlaneInCertainDirection@CCarCtrl@@SAXPAVCPlane@@@Z@4MA,4,00
 8a5b50,src/Game/Control/carctrl.cpp,?Tweak2@?DH@??FlyAIPlaneInCertainDirection@CCarCtrl@@SAXPAVCPlane@@@Z@4MA,4,00
 8a5b54,src/Game/Control/carctrl.cpp,?TAKEOFFSPEED_RCBARON@?BN@??FlyAIPlaneInCertainDirection@CCarCtrl@@SAXPAVCPlane@@@Z@4MA,4,00
+969070,src/Game/Control/carctrl.cpp,?bSequenceOtherWay@@3_NA,120,00
 9690e8,src/Game/Control/carctrl.cpp,?UpdateTime@?1??GenerateCarCreationCoors2@CCarCtrl@@SA_NVCVector@@MMM_NMMPAV3@PAVCNodeAddress@@3PAM11@Z@4IA,4,00
 9690ec,src/Game/Control/carctrl.cpp,?UpdateCoors@?1??GenerateCarCreationCoors2@CCarCtrl@@SA_NVCVector@@MMM_NMMPAV3@PAVCNodeAddress@@3PAM11@Z@4V3@A,12,00
 9690f8,src/Game/Control/carctrl.cpp,?StoredSecondNearestNode_IncludingSwitchedOff@?1??GenerateCarCreationCoors2@CCarCtrl@@SA_NVCVector@@MMM_NMMPAV3@PAVCNodeAddress@@3PAM11@Z@4V4@A,4,00
