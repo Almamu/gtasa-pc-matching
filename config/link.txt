@@ -23794,7 +23794,6 @@ rdata/0086db48_vt__CTask_86DB48.asm
 rdata/0086e6b0_vmt_CEvent_86E6B0.asm
 rdata/0086e6f0_ZTV20CTaskComplexEnterCar.asm
 rdata/0086f0ec_unk_86f0ec.asm
-rdata/0086f0f8.asm
 rdata/0086f10c_unk_86f10c.asm
 rdata/0086f168_vt__CTaskSimpleHitFromBehind.asm
 rdata/0086f424_unk_86f424.asm
@@ -24197,7 +24196,6 @@ data/008d5240_MAX_DISTANCE_PED_SHADOWS.asm
 data/008d5370_unk_8d5370.asm
 data/008d579c_unk_8d579c.asm
 data/008d5890.asm
-data/008d5b98_unk_8d5b98.asm
 data/008d5bd8.asm
 data/008d5cd8_unk_8d5cd8.asm
 data/008d5d50.asm
