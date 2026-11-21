@@ -49,14 +49,15 @@
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/WeaponInfo.h"
 
+// the cosine of 22.5 degrees, which cl works out at startup (the file's static initializer at 852840). Defined ahead of
+// g_VehicleAtRestSqr, as libGTASA's DWARF declares them (TaskGoTo.cpp:63 and :65)
+const float g_PedIkDiffDot = CMaths::Cos(PI / 8.0f);
+
 // the squared speed below which a vehicle counts as stopped. Defined ahead of CTaskSimpleGoTo::ms_fTargetRadius: the
 // original's .rdata (86fc74) has it first, and cl writes a file's constants in definition order
 const float g_VehicleAtRestSqr = 0.015625f;
 
 const float CTaskSimpleGoTo::ms_fTargetRadius = 0.5f;
-
-// the cosine of 22.5 degrees, which cl works out at startup (the file's static initializer at 852840)
-const float g_PedIkDiffDot = CMaths::Cos(PI / 8.0f);
 
 // a cosine ease from 1 down to 0 over s in [0, 1] (placeholder name), as both CalcBlendRatio functions write it.
 // Its own parentheses are what they need, as written out once cl factors it into (Cos(s * PI) + 1.0f) * 0.5f (#998)
