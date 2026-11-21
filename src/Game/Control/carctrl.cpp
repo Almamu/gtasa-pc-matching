@@ -5987,8 +5987,10 @@ bool CCarCtrl::ScriptGenerateOneEmergencyServicesCar(UInt32 ModelIndex, CVector 
     return false;
 }
 
+// SearchDist is libGTASA's DWARF local (12142, const 30.0f throughout) and Android's; nothing reads it
 void CCarCtrl::GenerateEmergencyServicesCar()
 {
+    float SearchDist = 30.0f;
     CAccident *pAccident;
     CFire *pFire;
 
@@ -6266,11 +6268,15 @@ void CCarCtrl::SetCoordsOfScriptCar(CVehicle *pVehicle, float NewX, float NewY, 
 // - DirF is the 3D direction and Dir its 2D unit copy: libGTASA's DWARF gives DirF the vector's location (sp+0xd0)
 //   and Dir none. This text with these names, spliced into Android's file, gives libGTASA's code under r15c and the
 //   location lists of Dir, DirF, NewDirX and NewDirY (Android's NewDirX/NewDirY form doesn't).
+// - pPlayer is the DWARF's unused local (749, no location, listed with FromNode/ToNode/Dir's no-location group, so a
+//   plain local, not a static) and Android's. Its TempVec (753, the same group) isn't declared: as a CVector it changes
+//   this function's code (1960 bytes from +68; rmt, 2026-11-21).
 void CCarCtrl::GenerateOneRandomCar()
 {
     float Fraction, Length, Interp, Length2;
     float OldDirX, OldDirY, NewDirX, NewDirY, ClosestZ;
     CNodeAddress FromNode, ToNode;
+    CPlayerInfo *pPlayer;
     int32 CarRating, CarModel;
     CVehicle *pNewVehicle;
     CVector Result, DirF, SetCoors, ResultSpeed, Dir, Diff;
