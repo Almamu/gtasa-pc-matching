@@ -54,6 +54,8 @@ UInt32 CStats::DebugStatValue;
 float CStats::StatTypesFloat[MAX_FLOAT_STATS];
 Int32 CStats::StatTypesInt[223];
 float CStats::StatReactionValue[59];
+// The zero initialisers here and from TotalNumStatMessages on are the original's .bss order (b794cc-b79517: these after
+// the plain ones, in definition order), not Android's text (class K, #3296's 14:41Z ruling)
 uint16 CStats::m_ThisStatIsABarChart = 0;
 UInt32 CStats::PedsKilledOfThisType[32];
 Int32 CStats::FavoriteRadioStationList[14];
@@ -71,6 +73,8 @@ bool8 CStats::ShowChaseStatOnScreen;
 Char CStats::LastMissionPassedName[8];
 sStatMessageStruct CStats::StatMessage[128];
 uint32 CStats::TotalNumStatMessages = 0;
+// PC's m_byteB794D4 is at b794d4, the dword where Android has usingSexCheat and usingRespectCheat; PC's code reads
+// neither of those, and they fit after it (b794d5, b794d6)
 bool8 CStats::m_byteB794D4 = false;
 bool CStats::usingSexCheat = false;
 bool CStats::usingRespectCheat = false;
