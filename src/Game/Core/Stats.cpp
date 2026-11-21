@@ -46,10 +46,10 @@ UInt32 CStats::DebugStatValue;
 // The functions are defined in Android's order (its DWARF's decl_lines), the original's, with BuildStatLine after
 // ConstructStatLine, which inlines it. ConstructStatLine's registers follow several of its string literals' symbol
 // numbers mod 64 (docs/symptoms/2026-11-12-1349-*): in this order it matches with no pad. Its room moves with the
-// headers this file reads (-5..0 after #3685's door.h body: measure it with crO's cwprobe). StatsDisplayList.h's
-// include and bHideStatUpdateMessages at the top are paid by FileLoader.h's LoadMLO and LoadXtraCompsObject, libGTASA
-// declarations no unit defines (#3667); the TweakFloats below are the DWARF's file statics, defined at their users, so
-// they cost nothing here.
+// headers this file reads (0..0 after #3693's headers, so any symbol ahead of it needs a payment: measure it with crO's
+// cwprobe). StatsDisplayList.h's include and bHideStatUpdateMessages at the top are paid by FileLoader.h's LoadMLO and
+// LoadXtraCompsObject, libGTASA declarations no unit defines (#3667); the TweakFloats below are the DWARF's file
+// statics, defined at their users, so they cost nothing here.
 float CStats::StatTypesFloat[MAX_FLOAT_STATS];
 Int32 CStats::StatTypesInt[223];
 float CStats::StatReactionValue[59];
