@@ -37,6 +37,15 @@
 #include "../Maths/Maths.h"
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (8499e0-849a80, #383)
 #include "../Vehicles/handlingMgr.h"
+// The DirectX 9.0b SDK's dsound.h (#3339's way to deps; the Platform SDK's prerelease one has another
+// IID_IDirectSoundCaptureFXAec): its 52 GUIDs, as <initguid.h> makes them (selectany), are the original's, ahead of its
+// MAX_HORIZ_MOUSE_ACCEL (859160-8594a0), GUID_DSCFX_SYSTEM_NS first and CLSID_DirectSound last, cl's reverse
+// definition order. After the game's headers, as the precompiled header writes the file's data last defined first
+// (gamelogic.cpp's d3d9.h and ddraw.h, #3688). <windows.h> comes in ahead of <initguid.h>, or its own headers' GUIDs,
+// which the exe doesn't have, would be made too. Nothing here reads them; the audio files do
+#include <windows.h>
+#include <initguid.h>
+#include "../../../deps/dx90bsdk/sdk/Include/dsound.h"
 
 void MakeUpperCase(char *pString);
 
