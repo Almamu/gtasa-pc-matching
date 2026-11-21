@@ -2147,7 +2147,10 @@ void CStats::UpdateStatsAddToHealth(uint32 nAdd)
 // PC's tuning values differ from Android's (MAX_HEALTH_MULT is 176 here, and the fat multipliers are negative and added),
 // and it divides by 1000 less the base level where Android has the difference worked out (800 and 950). FIGHT_SPEED
 // returns where the others break, which leaves JUMP_SPEED the shared tail as in the original, and each `stat / 1000.0f`
-// is bracketed so cl multiplies by the 0.001 before the tuning value.
+// is bracketed so cl multiplies by the 0.001 before the tuning value. libGTASA's DWARF declares each case's tuning statics
+// inside that case (decl_lines 2885-3030, only the base levels and MAX_HEALTH_MULT up here), as Android's text does, but
+// cl 13 rejects that without braces (C2360: the initialisation is skipped by the next case label), so PC's source can't be
+// mobile's form here (class RV)
 float CStats::GetFatAndMuscleModifier(eStatModAbilities nAbility)
 {
     static float BASE_FAT_LEVEL = 200.0f;
