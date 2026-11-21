@@ -11074,9 +11074,9 @@ void CCam::Process_FollowCar_SA(const CVector &ThisCamsTarget, float TargetOrien
         pVehicle->GetVehicleType() != VEHICLE_TYPE_HELI &&
         (pVehicle->GetVehicleType() != VEHICLE_TYPE_PLANE || ((CAutomobile *)pVehicle)->nNoOfContactWheels != 0))
     {
-        CVector vecTempRight = CrossProduct(pVehicle->m_pMat->GetForward(), CVector(0.0f, 0.0f, 1.0f));
+        CVector vecTempRight = CrossProduct(pVehicle->GetMatrix().GetForward(), CVector(0.0f, 0.0f, 1.0f));
         vecTempRight.Normalise();
-        CVector vecTempUp = CrossProduct(vecTempRight, pVehicle->m_pMat->GetForward());
+        CVector vecTempUp = CrossProduct(vecTempRight, pVehicle->GetMatrix().GetForward());
         vecTempUp.Normalise();
 
         if (DotProduct(Front, vecTempUp) > 0.0f)
@@ -11101,15 +11101,16 @@ void CCam::Process_FollowCar_SA(const CVector &ThisCamsTarget, float TargetOrien
 
             fAlphaUpLimit =
                 CMaths::Cos(Beta - (pVehicle->GetHeading() - HALFPI)) *
-                    CMaths::ATan2(pVehicle->m_pMat->GetForward().z, pVehicle->m_pMat->GetForward().Magnitude2D()) +
+                    CMaths::ATan2(pVehicle->GetMatrix().GetForward().z,
+                                  pVehicle->GetMatrix().GetForward().Magnitude2D()) +
                 CMaths::ATan2(fVehicleHeight, fVehicleDist * STICK_DOWN_DIST_LIMIT_MULT);
 
             if (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR &&
                 ((CAutomobile *)pVehicle)->nNoOfContactWheels > 1 &&
-                CMaths::Abs(DotProduct(pVehicle->GetTurnSpeed(), pVehicle->m_pMat->GetForward())) < 0.05f)
+                CMaths::Abs(DotProduct(pVehicle->GetTurnSpeed(), pVehicle->GetMatrix().GetForward())) < 0.05f)
                 fAlphaUpLimit +=
                     CMaths::Cos(Beta - (pVehicle->GetHeading() - HALFPI) + HALFPI) *
-                    CMaths::ATan2(pVehicle->m_pMat->GetRight().z, pVehicle->m_pMat->GetRight().Magnitude2D());
+                    CMaths::ATan2(pVehicle->GetMatrix().GetRight().z, pVehicle->GetMatrix().GetRight().Magnitude2D());
         }
     }
 
@@ -14081,7 +14082,7 @@ void CCam::Process_FollowPed_SA(const CVector &ThisCamsTarget, float TargetOrien
     {
         StickAlphaOffset = (pPad->GetAmountMouseMoved().y * 2.5f) * (FOV / 80.0f) * CCamera::m_fMouseAccelHorzntl;
 
-        if ((TheCamera.m_bFading && TheCamera.GetFadingDirection() == FADING_IN && CDraw::FadeValue > 45) ||
+        if ((TheCamera.GetFading() && TheCamera.GetFadingDirection() == FADING_IN && CDraw::FadeValue > 45) ||
             CDraw::FadeValue > 200)
         {
             float fDefaultAlphaOrient = -fCamAlpha;
@@ -14161,7 +14162,7 @@ void CCam::Process_FollowPed_SA(const CVector &ThisCamsTarget, float TargetOrien
             fHeadingDiff += TWOPI;
 
         if (CMaths::Abs(fHeadingDiff) < CTimer::GetTimeStep() * 0.1f)
-            pPed->m_fDesiredHeading = Beta + HALFPI;
+            pPed->SetDesiredHeading(Beta + HALFPI);
     }
 
     TheCamera.HandleCameraMotionForDucking(pPed, &Source, &vecTargetCoords, false);

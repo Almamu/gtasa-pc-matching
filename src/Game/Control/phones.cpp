@@ -239,7 +239,7 @@ void CPhoneInfo::Update()
                 // one expression, where Android's if/else gives `and al, 1; test al, al` for the original's `test cl, 1`
                 bIsRinging = !bPickingUpPhone && (CTimer::GetTimeInMilliseconds() / 1880) & 1;
                 if (bIsRinging)
-                    ms_aPhone[i].pEntity->GetMatrix().zz = 1.0f + (rand() & 1023) / 16000.0f;
+                    ms_aPhone[i].pEntity->GetMatrix().zz = 1.0f + (CGeneral::GetRandomNumber() & 1023) / 16000.0f;
                 else
                     ms_aPhone[i].pEntity->GetMatrix().zz = 1.0f;
                 ms_aPhone[i].pEntity->UpdateRwMatrix();
@@ -289,7 +289,7 @@ void CPhoneInfo::Update()
                 NewVal = CTimer::GetTimeInMilliseconds() / 1880;
                 bIsRinging = NewVal & 1;
                 if (bIsRinging)
-                    ms_aPhone[i].pEntity->GetMatrix().zz = 1.0f + (rand() & 1023) / 16000.0f;
+                    ms_aPhone[i].pEntity->GetMatrix().zz = 1.0f + (CGeneral::GetRandomNumber() & 1023) / 16000.0f;
                 else
                     ms_aPhone[i].pEntity->GetMatrix().zz = 1.0f;
                 ms_aPhone[i].pEntity->UpdateRwMatrix();

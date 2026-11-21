@@ -158,9 +158,7 @@ Int8 CRunningScript::ProcessCommands500To599(Int32 CurrCommand)
         CollectParameters(2);
         pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
         if (pVehicle)
-            // Android's SetCarDoorLocks(): declaring it in Vehicle.h moves CEventHandler::ComputePotentialPedCollideResponse's
-            // and CStats::ConstructStatLine's code
-            pVehicle->m_eDoorLockState = (eCarLockState)ScriptParams[1];
+            pVehicle->SetCarDoorLocks((eCarLockState)ScriptParams[1]);
         return 0;
     case COMMAND_EXPLODE_CAR:
         CollectParameters(1);

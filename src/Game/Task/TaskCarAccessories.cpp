@@ -3251,7 +3251,7 @@ bool CTaskSimpleCreateCarAndGetIn::ProcessPed(CPed *pPed)
     {
         if (TheCamera.IsSphereVisible(m_vPos, fNominalCarRadius) ||
             TheCamera.IsSphereVisible(pPed->GetPosition(),
-                                      CModelInfo::GetModelInfo(pPed->GetModelIndex())->GetColModel().GetBoundRadius()))
+                                      CModelInfo::GetBoundingBox(pPed->GetModelIndex()).GetBoundRadius()))
             return true;
         // Android compares with `!= true`, which is a cmp with 1 here
         if (!CPedPlacement::IsPositionClearForPed(pPed->GetPosition(), fNominalCarRadius, -1, NULL, true, true, true))
