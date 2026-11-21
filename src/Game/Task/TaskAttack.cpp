@@ -640,7 +640,7 @@ CPed *CTaskSimpleFight::FightHitPed(CPed *pPed, CPed *pHitPed, CVector &vecHitPo
 }
 
 void CTaskSimpleFight::FightHitCar(CPed *pPed, CVehicle *pHitCar, CVector &vecHitPoint, CVector &vecDelta,
-                                   int16 nColPieceType, uint8 nColSurfaceType)
+                                   int16 nColPieceType, UInt8 nColSurfaceType)
 {
     float HealthBefore = pHitCar->m_nHealth, HealthAfter;
     float fStrikeDamage = GetStrikeDamage(pPed);
@@ -3952,7 +3952,7 @@ CTask *CTaskComplexReactToAttack::ControlSubTask(CPed *pPed)
 
 CTaskComplexKillPedOnFoot::CTaskComplexKillPedOnFoot(CPed *pTargetPed, int32 nDuration, uint32 nDuckingConditions,
                                                      uint32 nTimeToDuck, uint32 nPercentageDuckChance,
-                                                     int32 nCompetence)
+                                                     Int32 nCompetence)
     : CTaskComplex(),
       m_pTargetPed(pTargetPed),
       m_nDuration(nDuration),
@@ -4036,7 +4036,7 @@ void CTaskComplexKillPedOnFootMelee::CalculateSearchPositionAndRanges(CPed *pPed
 
 CTaskComplexKillPedOnFootArmed::CTaskComplexKillPedOnFootArmed(CPed *pTargetPed, uint32 nDuckingConditions,
                                                                uint32 nTimeToDuck, uint32 nPercentageDuckChance,
-                                                               int32 nCompetence)
+                                                               Int32 nCompetence)
     : CTaskComplex(),
       m_pTargetPed(pTargetPed),
       m_nShootTimer(0),

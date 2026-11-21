@@ -307,9 +307,9 @@ unsigned long CAEStreamingChannel::FillBuffer(void *pBuf, unsigned long dwSize)
     return read;
 }
 
-void CAEStreamingChannel::SetBassEQ(Int8 bassSetting, float fScalingFactor)
+void CAEStreamingChannel::SetBassEQ(Int8 mode, float fScalingFactor)
 {
-    if (bassSetting == BASS_EQ_NORMAL)
+    if (mode == BASS_EQ_NORMAL)
     {
         if (m_bEQEnabled)
             RemoveEQ();
@@ -325,7 +325,7 @@ void CAEStreamingChannel::SetBassEQ(Int8 bassSetting, float fScalingFactor)
         if (((IDirectSoundBuffer8 *)m_pDirectSoundBuffer)
                 ->GetObjectInPath(GUID_All_Objects, i, IID_IDirectSoundFXParamEq, (void **)&pParamEq) >= 0)
         {
-            DSFXParamEq params = aBassEqParams[bassSetting][i];
+            DSFXParamEq params = aBassEqParams[mode][i];
             params.fGain *= fScalingFactor;
             pParamEq->SetAllParameters(&params);
             pParamEq->Release();

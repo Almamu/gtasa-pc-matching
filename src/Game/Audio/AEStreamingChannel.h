@@ -65,7 +65,7 @@ public:
     virtual void SynchPlayback();
     int GetActiveTrackID();
     int GetPlayingTrackID();
-    void SetBassEQ(Int8 bassSetting, float fScalingFactor);
+    void SetBassEQ(Int8 mode, float fScalingFactor);
     void Pause();
     bool Initialise();
     int PrepareStream(CAEStreamingDecoder *stream, Int8 SoundFlags, bool bNeedStop);

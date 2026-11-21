@@ -647,7 +647,7 @@ bool CEventPlayerCommandToGroupAttack::AffectsPedGroup(CPedGroup *pPedGroup) con
 
 float CEventGunShot::ms_fGunShotSenseRangeForRiot2 = -1.0f;
 
-CEventGunShot::CEventGunShot(CEntity *pFiringEntity, CVector ShotOrigin, CVector ShotTarget, const bool bSilent)
+CEventGunShot::CEventGunShot(CEntity *pFiringEntity, CVector ShotOrigin, CVector ShotTarget, bool bSilent)
 {
     m_pFiringEntity = pFiringEntity;
     m_vShotOrigin = ShotOrigin;
@@ -703,7 +703,7 @@ const float CEventVehicleCollision::ms_fLowDamageImpulseThreshold = 5.0f;
 
 CEventVehicleCollision::CEventVehicleCollision(const uint16 nPieceType, const float fImpulseMagnitude,
                                                const CVehicle *pVehicle, const CVector &vNormal, const CVector &vPos,
-                                               const int iMoveState, const uint16 nForceReaction)
+                                               const int iMoveState, uint16 nForceReaction)
 {
     m_iPieceType = nPieceType;
     m_nForceReaction = nForceReaction;
@@ -2290,7 +2290,7 @@ bool CEventPedToFlee::AffectsPed(CPed *pPed) const
     return false;
 }
 
-CEventAttractor::CEventAttractor(C2dEffect *pEffect, CEntity *pEntity, const bool8 forceUse)
+CEventAttractor::CEventAttractor(C2dEffect *pEffect, CEntity *pEntity, bool8 forceUse)
 {
     m_pEffect = pEffect;
     m_pEntity = pEntity;
@@ -2471,8 +2471,8 @@ CEventKnockOffBike::CEventKnockOffBike()
 }
 
 CEventKnockOffBike::CEventKnockOffBike(CVehicle *pVehicle, const CVector &vecSpeed, const CVector &vecNorm,
-                                       const float fImpulse, const float fPedDamage, const eWeaponType nWeaponType,
-                                       const int8 nDirn, const int nDownTime, CPed *pDraggingPed, const bool bWasDriver,
+                                       float fImpulse, float fPedDamage, eWeaponType nWeaponType,
+                                       int8 nDirn, const int nDownTime, CPed *pDraggingPed, const bool bWasDriver,
                                        const bool bForce)
 {
     m_vecColSpeed = vecSpeed;
@@ -3143,7 +3143,7 @@ bool CEventHitByWaterCannon::AffectsPed(CPed *pPed) const
     return true;
 }
 
-CEventInWater::CEventInWater(const float fBuoyancyFraction)
+CEventInWater::CEventInWater(float fBuoyancyFraction)
 {
     m_fBuoyancyFraction = fBuoyancyFraction;
 }
@@ -3604,7 +3604,7 @@ bool CEventEscalator::AffectsPed(CPed *pPed) const
                                          pPed->m_pEntityStandingOn->GetModelIndex() == MI_ESCALATORSTEP8);
 }
 
-CEventDanger::CEventDanger(CEntity *pDangerousEntity, const float dangerRadius)
+CEventDanger::CEventDanger(CEntity *pDangerousEntity, float dangerRadius)
 {
     m_pDangerousEntity = pDangerousEntity;
     if (m_pDangerousEntity)
