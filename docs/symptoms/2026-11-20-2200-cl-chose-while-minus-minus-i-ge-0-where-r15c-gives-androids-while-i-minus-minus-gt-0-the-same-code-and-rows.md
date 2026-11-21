@@ -1,5 +1,7 @@
 # cl chose `while (--i >= 0)` where r15c gives Android's `while (i-- > 0)` the same code and rows
 
+Superseded by docs/symptoms/2026-11-21-0112-a-loop-decrement-on-line-0-is-two-source-decrements-merged-an-init-of-n-minus-1-and-the-step.md: libGTASA's decrement is on line 0, which neither `while` form gives (aud10, #3634), so cl's choice wasn't between row-fitting forms; RsSetModelTexturePath is now `i = (Int32)rwstrlen(x) - 1; for (; i >= 0; i--)`.
+
 Family: loops
 
 **Symptom:** a count-down from a length, `for (i = len - 1; i >= 0; i--)` in ours, where libGTASA's header has only the
