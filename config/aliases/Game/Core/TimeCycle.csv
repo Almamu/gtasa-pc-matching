@@ -8,7 +8,6 @@ name,label
 ?LightsMult@CCoronas@@2MA,_ZN8CCoronas10LightsMultE
 ?NewWeatherType@CWeather@@2FA,_ZN8CWeather14NewWeatherTypeE
 ?OldWeatherType@CWeather@@2FA,_ZN8CWeather14OldWeatherTypeE
-?TUNNEL_EXTRA_COLOUR@@3HA,unk_8cdee0
 ?TheCamera@@3VCCamera@@A,TheCamera
 ?UnderWaterness@CWeather@@2MA,_ZN8CWeather14UnderWaternessE
 ?bScriptsForceRain@CWeather@@2_NA,unk_c812ac
@@ -100,7 +99,6 @@ __local_src_Game_Core_TimeCycle__HEADER_CONST_3_6,unk_864e00
 __local_src_Game_Core_TimeCycle__HEADER_CONST_50,unk_864e04
 __local_src_Game_Core_TimeCycle__MAX_HORIZ_MOUSE_ACCEL,unk_864dfc
 __local_src_Game_Core_TimeCycle__MIN_HORIZONTAL_ACCEL,unk_b7c488
-__local_src_Game_Core_TimeCycle__aTimeSamples,timeCycleStartHours
 __local_src_Game_Core_TimeCycle__newWeather,unk_b7cb24
 __local_src_Game_Core_TimeCycle__oldWeather,unk_b7cb20
 __real@00000000,fZero

@@ -33,6 +33,11 @@
 #include "../Audio/AEAudioHardware.h"
 #include "../Animation/CutsceneMgr.h"
 #include "../Control/replay.h"
+// The DirectX 9.0b SDK's strmif.h (#3339's way to deps): its one EXTERN_GUID, IID_IAMFilterGraphCallback, is defined
+// wherever it's included (selectany, with or without <initguid.h>), and the original's file has it ahead of its
+// MAX_HORIZ_MOUSE_ACCEL (874738). After the game's headers, as the precompiled header writes the file's data last
+// defined first. Nothing reads it
+#include "../../../deps/dx90bsdk/sdk/Include/strmif.h"
 
 extern "C" RwBool RwD3D9DeviceSupportsDXTTexture();
 extern "C" void *RwD3D9GetCurrentD3DDevice();

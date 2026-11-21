@@ -8,5 +8,7 @@ address,source,symbol,size,fill
 864e1c,src/Game/Core/TimeCycle.cpp,__real@41bffdf4,4,00
 864e20,src/Game/Core/TimeCycle.cpp,__real@3991a2b4,4,00
 8a4b04,src/Game/Core/TimeCycle.cpp,_$S2,36,00
+8cdecc,src/Game/Core/TimeCycle.cpp,_aTimeSamples,12,00
 8cded8,src/Game/Core/TimeCycle.cpp,?GreyValuesDuringDay@?GC@??CalcColoursForPoint@CTimeCycle@@SAXVCVector@@PAVCColourSet@@@Z@4PAEA,8,00
+8cdee0,src/Game/Core/TimeCycle.cpp,?TUNNEL_EXTRA_COLOUR@?FB@??CalcColoursForPoint@CTimeCycle@@SAXVCVector@@PAVCColourSet@@@Z@4HA,4,00
 b79e30,src/Game/Core/TimeCycle.cpp,?m_BrightnessAddedToAmbientBlue@CTimeCycle@@2MA,11512,00

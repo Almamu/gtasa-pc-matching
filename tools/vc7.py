@@ -24,7 +24,10 @@ def winpath(path):
 
 def env():
     e = dict(os.environ)
-    include = [os.path.join(VC7, "INCLUDE"), os.path.join(VC7, "PLATFORMSDK", "Include")]
+    # the DirectX 9.0b SDK's last, for what its headers include of each other with <>: strmif.h's <ddraw.h> (osw.cpp,
+    # dat13). Last, so that a name the Platform SDK has too (basetsd.h) is still the Platform SDK's, as it was before
+    include = [os.path.join(VC7, "INCLUDE"), os.path.join(VC7, "PLATFORMSDK", "Include"),
+               os.path.join(ROOT, "deps", "dx90bsdk", "sdk", "Include")]
     lib = [os.path.join(VC7, "LIB"), os.path.join(VC7, "PLATFORMSDK", "lib")]
     e["INCLUDE"] = ";".join(winpath(p) for p in include)
     e["LIB"] = ";".join(winpath(p) for p in lib)

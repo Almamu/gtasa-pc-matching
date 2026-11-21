@@ -134,11 +134,6 @@ public:
 // in clouds.cpp's chunk
 RwBool IsEnvirinmentMappingSupprted();
 
-// 0xC02CB0: the zeroed light the specular pass sets. The texture transforms of the two environment map stages (c02d38,
-// c02d78) are CustomPipeRenderCB's statics: they come after this file's .bss, matrix2 first
-// real name unknown: named from its use: the light the specular pass sets (was unk_c02cb0)
-extern uint8 specularLight[0x68];
-
 // names ours, not the original's (unconfirmed): a material's or atomic's slot in the plugins
 #define ENVMAPPIPEDATAPTRPTR(_material) \
     ((CustomEnvMapPipeMaterialData **)((uint8 *)(_material) + CCustomCarEnvMapPipeline::ms_envMapPluginOffset))
@@ -160,6 +155,13 @@ CustomEnvMapPipeAtomicDataPool *CCustomCarEnvMapPipeline::m_gEnvMapPipeAtmDataPo
 CustomEnvMapPipeMaterialDataPool *CCustomCarEnvMapPipeline::m_gEnvMapPipeMatDataPool;
 RxPipeline *CCustomCarEnvMapPipeline::ObjPipeline;
 CustomEnvMapPipeMaterialData CCustomCarEnvMapPipeline::fakeEnvMapPipeMatData;
+// 0xC02CB0: the zeroed light the specular pass sets. This file's: its three users (CreatePipe, CustomPipeRenderCB and
+// 5d8870, which fills it and is filed under clouds.cpp) all sit in this file's code, and CustomBuildingRenderer.cpp,
+// the unit between CustomBuildingPipeline.cpp and this one, never reads it. Defined last, it comes first in the file's
+// .bss (c02cb0-c02d18, then fakeEnvMapPipeMatData's c02d18); the texture transforms of the two environment map stages
+// (c02d38, c02d78) are CustomPipeRenderCB's statics and come after the file's .bss, matrix2 first
+// real name unknown: named from its use: the light the specular pass sets (was unk_c02cb0)
+uint8 specularLight[0x68];
 
 CCustomCarEnvMapPipeline::CCustomCarEnvMapPipeline()
 {

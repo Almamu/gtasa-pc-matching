@@ -93,9 +93,6 @@ float CTimeCycle::m_BrightnessAddedToAmbientBlue;
 // (Android's text has neither)
 static Int16 oldWeather = CWeather::OldWeatherType, newWeather = CWeather::NewWeatherType;
 
-// Read from memory, so not a constant
-Int32 TUNNEL_EXTRA_COLOUR = 9;
-
 // In .data here, so not const as on Android
 static uint8 aTimeSamples[9] = {0, 5, 6, 7, 12, 19, 20, 22, 24};
 
@@ -766,6 +763,9 @@ void CTimeCycle::CalcColoursForPoint(CVector Coors, CColourSet *pResult)
                              false);
     }
 
+    // Android's const local (TimeCycle.cpp:600). The original reads it from memory and has it in .data after
+    // GreyValuesDuringDay (8cdee0), among this function's statics, so a static here
+    static Int32 TUNNEL_EXTRA_COLOUR = 9;
     if (CWeather::InTunnelness > 0.0f)
     {
         const float InterOld = 1.0f - CWeather::InTunnelness;
