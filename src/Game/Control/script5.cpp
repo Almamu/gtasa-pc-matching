@@ -13,6 +13,7 @@
 #include "../Core/World.h"
 #include "../Core/player.h"
 #include "../Maths/Maths.h"
+// its Camera.h ahead of Vehicle.h's handlingMgr.h: the original's file works out MIN_HORIZONTAL_ACCEL first (84ad20)
 #include "../ModelInfo/ModelInfo.h"
 #include "../Objects/CutsceneObject.h"
 #include "../Objects/Object.h"
