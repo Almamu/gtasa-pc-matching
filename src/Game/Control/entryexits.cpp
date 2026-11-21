@@ -1284,7 +1284,12 @@ void CEntryExitManager::Update()
         }
 
         if (!bInEntryExit)
-            ms_exitEnterState = ms_exitEnterState == EE_JUST_ENTERED ? EE_JUST_ENTERED2 : EE_DOING_NOTHING;
+        {
+            if (ms_exitEnterState == EE_JUST_ENTERED)
+                ms_exitEnterState = EE_JUST_ENTERED2;
+            else
+                ms_exitEnterState = EE_DOING_NOTHING;
+        }
     }
 }
 

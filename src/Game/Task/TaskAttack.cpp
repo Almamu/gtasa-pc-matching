@@ -4239,16 +4239,28 @@ void CTaskSimpleGangDriveBy::PlayerTarget(CPed *pPed)
         switch (nChosenFireDirection)
         {
         case 0:
-            m_nRequiredAnim = m_bSeatRHS ? ANIM_GANGDB_FWD_RHS : ANIM_GANGDB_FWD_LHS;
+            if (m_bSeatRHS)
+                m_nRequiredAnim = ANIM_GANGDB_FWD_RHS;
+            else
+                m_nRequiredAnim = ANIM_GANGDB_FWD_LHS;
             break;
         case 1:
-            m_nRequiredAnim = m_bSeatRHS ? ANIM_GANGDB_ROOF_RHS : ANIM_GANGDB_WINDOW_LHS;
+            if (m_bSeatRHS)
+                m_nRequiredAnim = ANIM_GANGDB_ROOF_RHS;
+            else
+                m_nRequiredAnim = ANIM_GANGDB_WINDOW_LHS;
             break;
         case 2:
-            m_nRequiredAnim = m_bSeatRHS ? ANIM_GANGDB_BAK_RHS : ANIM_GANGDB_BAK_LHS;
+            if (m_bSeatRHS)
+                m_nRequiredAnim = ANIM_GANGDB_BAK_RHS;
+            else
+                m_nRequiredAnim = ANIM_GANGDB_BAK_LHS;
             break;
         case 3:
-            m_nRequiredAnim = m_bSeatRHS ? ANIM_GANGDB_WINDOW_RHS : ANIM_GANGDB_ROOF_LHS;
+            if (m_bSeatRHS)
+                m_nRequiredAnim = ANIM_GANGDB_WINDOW_RHS;
+            else
+                m_nRequiredAnim = ANIM_GANGDB_ROOF_LHS;
             break;
         }
     }
