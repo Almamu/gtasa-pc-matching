@@ -308,9 +308,7 @@ name,label
 ?ms_fHeadingChangeRateFrac@CTaskSimpleAchieveHeading@@2MB,unk_86fc7c
 ?ms_fHeadingTolerance@CTaskSimpleAchieveHeading@@2MB,unk_86fc80
 ?ms_fMaxSolicitSpeedSqr@CTaskComplexProstituteSolicit@@2MB,unk_86f848
-?ms_fObjectAvoidDistance@CObjectPotentialCollisionScanner@@2MB,unk_86c8fc
 ?ms_fOnFootDistance@CTaskComplexGoToPointAnyMeans@@2MB,unk_86fd04
-?ms_fPedAvoidDistance@CPedPotentialCollisionScanner@@2MB,unk_86c8c0
 ?ms_fPedAvoidRadius@CTaskComplexAvoidOtherPedWhileWandering@@2MB,radius
 ?ms_fPosAccuracy@CTaskSimpleSlideToCoord@@2MB,unk_86fd10
 ?ms_fSexyVehicleRange@CTaskComplexWanderStandard@@2MB,unk_86fcd8
@@ -326,7 +324,6 @@ name,label
 ?ms_iShootRecoverTime@CTaskComplexFollowNodeRouteShooting@@2HA,unk_8d2ef0
 ?ms_iShootTime@CTaskComplexFollowNodeRouteShooting@@2HA,unk_8d2eec
 ?ms_iStandStillTime@CTaskSimpleStandStill@@2HB,_ZN21CTaskSimpleStandStill18ms_iStandStillTimeE
-?ms_iStaticCounterStuckCount@CPedIntelligence@@2HB,unk_86c938
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
 ?ms_patrolRoute@CTaskComplexFollowPatrolRoute@@2VCPatrolRoute@@A,_ZN29CTaskComplexFollowPatrolRoute14ms_patrolRouteE
 __local_src_Game_Task_TaskGoTo_?$S18@?BL@??ControlSubTask@CTaskComplexAvoidOtherPedWhileWandering@@UAEPAVCTask@@PAVCPed@@@Z@4IA,unk_c18d28

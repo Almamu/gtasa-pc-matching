@@ -98,7 +98,6 @@ name,label
 ?ms_fTargetRadius@?$CTaskComplexSeekEntityAnyMeans@VCEntitySeekPosCalculatorXYOffset@@@@2MB,unk_870d1c
 ?ms_fTargetRadius@CTaskSimpleGoTo@@2MB,unk_86fc78
 ?ms_fTooCloseRadius@CTaskComplexFollowPedFootsteps@@2MB,unk_870c24
-?ms_iStaticCounterStuckCount@CPedIntelligence@@2HB,unk_86c938
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
 ?ms_offsets@CTaskComplexFollowLeaderInFormation@@2VCFollowLeaderOffSets@@B,unk_c196e8
 __local_src_Game_Task_TaskSeekEntity__$Ed[?ms_offsets@CTaskComplexFollowLeaderInFormation@@2VCFollowLeaderOffSets@@B],nullsub_138

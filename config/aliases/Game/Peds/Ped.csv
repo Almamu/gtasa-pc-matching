@@ -151,7 +151,6 @@ name,label
 ?ms_aInfoForModel@CStreaming@@2PAVCStreamingInfo@@A,_ZN10CStreaming16ms_aInfoForModelE
 ?ms_apPedStats@CPedStats@@2PAV1@A,_ZN9CPedStats13ms_apPedStatsE
 ?ms_colModelPed2@CTempColModels@@2VCColModel@@A,unk_968e20
-?ms_fSenseRangeOfMissionPeds@CPedIntelligence@@2MB,unk_86c92c
 ?ms_fTimeStep@CTimer@@2MA,_ZN6CTimer12ms_fTimeStepE
 ?ms_groups@CPedGroups@@2PAVCPedGroup@@A,_ZN10CPedGroups9ms_groupsE
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE

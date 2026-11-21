@@ -1,4 +1,5 @@
 address,source,symbol,size,fill
+86c8a8,src/Game/Peds/PedIntelligence.cpp,_MAX_HORIZ_MOUSE_ACCEL,160,00
 86c948,src/Game/Peds/PedIntelligence.cpp,??_C@_0M@PJBPGBOI@m_steal?4ped?$AA@,12,00
 86c954,src/Game/Peds/PedIntelligence.cpp,??_C@_0L@FOFPGGHD@m_weak?4ped?$AA@,12,00
 86c960,src/Game/Peds/PedIntelligence.cpp,??_C@_0M@LBKMOADK@m_tough?4ped?$AA@,16,00

@@ -153,10 +153,7 @@ name,label
 ?ms_fHeadingChangeRateFrac@CTaskSimpleAchieveHeading@@2MB,unk_86fc7c
 ?ms_fHeadingTolerance@CTaskSimpleAchieveHeading@@2MB,unk_86fc80
 ?ms_fMaxPlayerImpulse@CEventVehicleCollision@@2MB,unk_85aad4
-?ms_fMinAvoidScaredSpeed@CVehiclePotentialCollisionScanner@@2MB,unk_86c8d0
-?ms_fMinAvoidSpeed@CVehiclePotentialCollisionScanner@@2MB,unk_86c8cc
 ?ms_fMinForStretchGrab@CTaskSimpleClimb@@2MA,unk_8d2f34
-?ms_fNormalZThreshold@CBuildingPotentialCollisionScanner@@2MB,unk_86c8f4
 ?ms_fPedBrushKnockdown@CEventPedCollisionWithPed@@2MB,unk_85aae0
 ?ms_fSafeDistance@CTaskComplexFleeEntity@@2MB,unk_c18ce4
 ?ms_fSafeDistance@CTaskComplexFleePoint@@2MB,unk_86f648
@@ -168,7 +165,6 @@ name,label
 ?ms_fTargetRadius@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@2MB,unk_85bacc
 ?ms_fTargetRadius@CTaskComplexFollowPointRoute@@2MB,unk_86fc98
 ?ms_fTimeStep@CTimer@@2MA,_ZN6CTimer12ms_fTimeStepE
-?ms_fVehicleThreatMultiplier@CVehiclePotentialCollisionScanner@@2MB,unk_86c8c8
 ?ms_groups@CPedGroups@@2PAVCPedGroup@@A,_ZN10CPedGroups9ms_groupsE
 ?ms_iEntityPosCheckPeriod@CTaskComplexFleeEntity@@2HB,unk_86f664
 ?ms_iEntityPosCheckPeriod@CTaskComplexSmartFleeEntity@@2HB,unk_86f678
