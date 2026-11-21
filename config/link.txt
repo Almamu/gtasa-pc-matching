@@ -23842,7 +23842,6 @@ rdata/00871ab0_unk_871ab0.asm
 rdata/00871ae8_ZTV9CQuadBike.asm
 rdata/00871c04_unk_871c04.asm
 rdata/00871c28_ZTV8CTrailer.asm
-rdata/00871d4c_unk_871d4c.asm
 rdata/00871d54_aDMaxV3_2fUpAt3.asm
 rdata/00871d88_unk_871d88.asm
 rdata/00871e30_unk_871e30.asm
@@ -24088,6 +24087,7 @@ data/008a6168_opcodeHandlerTable.asm
 data/008a61d4.asm
 data/008a61d8_unk_8a61d8.asm
 data/008a6220.asm
+data/008a6230_unk_8a6230.asm
 data/008a625c_ZN13CEventGunShot29ms_fGunShotSenseRangeForRiot2E.asm
 data/008a6458_ZN17CVehicleModelInfo13ms_compsToUseE.asm
 data/008a7784_unk_8a7784.asm
@@ -24162,6 +24162,7 @@ data/008d2e9c_unk_8d2e9c.asm
 data/008d2ed8_unk_8d2ed8.asm
 data/008d2edc_unk_8d2edc.asm
 data/008d2f94_aLL.asm
+data/008d2fb8_unk_8d2fb8.asm
 data/008d2fe8_unk_8d2fe8.asm
 data/008d2fec_unk_8d2fec.asm
 data/008d2ff0_unk_8d2ff0.asm
@@ -24173,9 +24174,7 @@ data/008d31b0_unk_8d31b0.asm
 data/008d31cc_unk_8d31cc.asm
 data/008d31d0_unk_8d31d0.asm
 data/008d3218.asm
-data/008d338d.asm
 data/008d33a0_unk_8d33a0.asm
-data/008d33f0.asm
 data/008d33fc_unk_8d33fc.asm
 data/008d3498_unk_8d3498.asm
 data/008d3670_unk_8d3670.asm
@@ -24207,7 +24206,6 @@ data/008d6088_unk_8d6088.asm
 data/008d60e8.asm
 data/008d6104_unk_8d6104.asm
 data/008d610c_unk_8d610c.asm
-data/008d6110_unk_8d6110.asm
 data/008d6140_unk_8d6140.asm
 data/008d6214_unk_8d6214.asm
 data/008d624c_atomicTKList.asm
@@ -24383,7 +24381,6 @@ bss/00b9b7d0_unk_b9b7d0.asm
 bss/00b9b7d4_unk_b9b7d4.asm
 bss/00b9b8f0_eaten.asm
 bss/00b9b8f8_unk_b9b8f8.asm
-bss/00b9b970_unk_b9b970.asm
 bss/00b9b994_unk_b9b994.asm
 bss/00b9b9a8_ZN11CReferences5aRefsE.asm
 bss/00ba1788_ZN12CUserDisplay10OnscnTimerE.asm
@@ -24433,6 +24430,7 @@ bss/00c02c14_ZN25CCustomBuildingDNPipeline15m_bCameraChangeE.asm
 bss/00c02c28_unk_c02c28.asm
 bss/00c02c68_ZN23CCustomBuildingPipeline11ObjPipelineE.asm
 bss/00c02c70_unk_c02c70.asm
+bss/00c02cb0_unk_c02cb0.asm
 bss/00c02d18_ZN24CCustomCarEnvMapPipeline21fakeEnvMapPipeMatDataE.asm
 bss/00c02d38_matrix2.asm
 bss/00c02db8_ZN14CGrassRenderer13m_windBendingE.asm
@@ -24463,7 +24461,6 @@ bss/00c17038_Scene.asm
 bss/00c17088_unk_c17088.asm
 bss/00c170d0_ZN16CTaskSimpleFight12m_aComboDataE.asm
 bss/00c17898_unk_c17898.asm
-bss/00c178d8_unk_c178d8.asm
 bss/00c18bf0_unk_c18bf0.asm
 bss/00c18c20_unk_c18c20.asm
 bss/00c18c84_unk_c18c84.asm
@@ -24518,7 +24515,6 @@ bss/00c3f860_unk_c3f860.asm
 bss/00c4031c_unk_c4031c.asm
 bss/00c40338_unk_c40338.asm
 bss/00c403a8_unk_c403a8.asm
-bss/00c403d8_unk_c403d8.asm
 bss/00c4b6b4_unk_c4b6b4.asm
 bss/00c4b6b8_unk_c4b6b8.asm
 bss/00c4b8d0_ZN7CSprite21m_fRecipNearClipPlaneE.asm

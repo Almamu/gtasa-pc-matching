@@ -5,6 +5,13 @@
 #include "fxManager.h"
 #include "fxUtils.h"
 
+// Android's (its fxPrim.cpp:7): the file's .data (8a6230)
+RwBlendFunction g_blendFunctions[11] = {
+    rwBLENDZERO,      rwBLENDONE,          rwBLENDSRCCOLOR,    rwBLENDINVSRCCOLOR,
+    rwBLENDSRCALPHA,  rwBLENDINVSRCALPHA,  rwBLENDDESTALPHA,   rwBLENDINVDESTALPHA,
+    rwBLENDDESTCOLOR, rwBLENDINVDESTCOLOR, rwBLENDSRCALPHASAT,
+};
+
 // a matrix entry stored as a signed 16-bit fraction. libGTASA's rows put all of each `x / 32767.0f` (the load, the
 // conversion and the divide) at one column: a macro (#2777). real name unknown: named from what it does
 #define FX_DIV32767(x) ((x) / 32767.0f)

@@ -112,6 +112,21 @@ bool CTaskSimplePlayerOnFoot::MakeAbortable(CPed *pPed, const int iPriority, con
     return bReturn;
 }
 
+// Android's, right before CTaskSimpleSwim's constructor (its TaskPlayer.cpp:1280-1291): the file's .data opens with
+// them (8d2fb8), in definition order
+float CTaskSimpleSwim::SWIM_BREAST_FORCE = 0.1f;
+float CTaskSimpleSwim::SWIM_CRAWL_FORCE = 0.3f;
+float CTaskSimpleSwim::SWIM_STOP_TIME = 15.0f;
+float CTaskSimpleSwim::SWIM_DIVE_UNDER_ANGLE = -35.0f;
+float CTaskSimpleSwim::SWIM_CRAWL_THRESHOLD = 5.0f;
+float CTaskSimpleSwim::SWIM_CRAWL_TAPADD = 4.0f;
+float CTaskSimpleSwim::SWIM_CRAWL_HOLDSUB = 0.7f;
+float CTaskSimpleSwim::SWIM_CRAWL_RELEASESUB = 0.2f;
+float CTaskSimpleSwim::SWIM_UWATER_THRESHOLD = 1.0f;
+float CTaskSimpleSwim::SWIM_UWATER_TAPADD = 4.0f;
+float CTaskSimpleSwim::SWIM_UWATER_HOLDSUB = 0.5f;
+float CTaskSimpleSwim::SWIM_UWATER_RELEASESUB = 0.5f;
+
 CTaskSimpleSwim::CTaskSimpleSwim(const CVector *pTargetPos, CPed *pTargetPed)
     : CTaskSimple(),
       m_bAddedIdleAnim(false),
@@ -1249,12 +1264,14 @@ void CTaskSimplePlayerOnFoot::PlayerControlZeldaWeapon(CPlayerPed *pPlayerPed)
         pPlayerPed->GetPedIntelligence()->SetTaskDuckSecondary(0);
 }
 
-// .data: PC's blend delta for standing up, where Android has 4.0f
-// real name unknown: named from its use in CTaskSimplePlayerOnFoot::PlayerControlDucked (was unk_8d2ff0)
-static float fStandUpBlendDelta = 4.0f;
-
 void CTaskSimplePlayerOnFoot::PlayerControlDucked(CPlayerPed *pPlayerPed)
 {
+    // .data: PC's blend delta for standing up, where Android has 4.0f. A function-local static: the original has it
+    // (8d2ff0) among this file's function statics in function order, after ProcessPlayerWeapon's and
+    // PlayIdleAnimations', not in the file's own .data with the CTaskSimpleSwim statics (8d2fb8-8d2fe8). Where in the
+    // function it's declared nothing shows
+    // real name unknown: named from its use in CTaskSimplePlayerOnFoot::PlayerControlDucked (was unk_8d2ff0)
+    static float fStandUpBlendDelta = 4.0f;
     CTaskSimpleDuck *pDuckTask = (CTaskSimpleDuck *)pPlayerPed->GetPedIntelligence()->GetTaskSecondaryDuck();
     if (pDuckTask == NULL)
         return;

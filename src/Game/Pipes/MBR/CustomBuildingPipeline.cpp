@@ -117,10 +117,6 @@ extern "C" void _rwD3D9RenderStateVertexAlphaEnable(RwBool enable);
 
 RxPipeline *CCustomBuildingPipeline::ObjPipeline;
 
-// 0xC02C70: a texture transform for the environment map's stage, which CustomPipeRenderCB fills in and nothing reads
-// real name unknown: named from its use in CCustomBuildingPipeline::CustomPipeRenderCB, after the car pipeline's matrix (was unk_c02c70)
-extern RwReal envMatrixBuilding[4][4];
-
 // 0x5D7360 and 0x5D7370, filed under CustomBuildingDNPipeline.cpp's chunk: cl emits a function that calls one defined
 // further down after it, so CreatePipe, CustomPipeMaterialSetup and CustomPipeAtomicSetup come out last and these two
 // first, right before DestroyPipe
@@ -476,6 +472,12 @@ void CCustomBuildingPipeline::CustomPipeRenderCB(RwResEntry *repEntry, void *obj
 
         if (envMap)
         {
+            // 0xC02C70: a texture transform for the environment map's stage, which nothing else reads. A function
+            // static, as the car pipeline's matrix is in its CustomPipeRenderCB and the DN pipeline's envMatrixDN: the
+            // original has it after the file's .bss (c02c68-c02c70)
+            // real name unknown: named from its use in CCustomBuildingPipeline::CustomPipeRenderCB, after the car pipeline's matrix (was unk_c02c70)
+            static RwReal envMatrixBuilding[4][4];
+
             RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void *)rwTEXTUREADDRESSWRAP);
 
             envMatrixBuilding[0][0] = pData->GetfEnvScaleX();

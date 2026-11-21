@@ -32,7 +32,6 @@ name,label
 ?Magnitude@CVector@@QBEMXZ,CVector__Magnitude
 ?NumLights@CPointLights@@2HA,_ZN12CPointLights9NumLightsE
 ?PlaceMarkerSet@C3dMarkers@@SAPAVC3dMarker@@IGAAVCVector@@MEEEEGMF@Z,_ZN10C3dMarkers14PlaceMarkerSetEjtR7CVectorfhhhhtfs
-?ShadowIndexList@@3PAGA,unk_c403a8
 ?ShadowsStoredToBeRendered@CShadows@@2GA,unk_c403dc
 ?StartFire@CFireManager@@QAEPAVCFire@@VCVector@@MEPAVCEntity@@ICE@Z,_ZN12CFireManager9StartFireE7CVectorfhP7CEntityjah
 ?StoreStaticShadow@CShadows@@SA_NIEPAURwTexture@@PAVCVector@@MMMMFEEEMMM_NM@Z,_ZN8CShadows17StoreStaticShadowEjhP9RwTextureP7CVectorffffshhhfffbf
