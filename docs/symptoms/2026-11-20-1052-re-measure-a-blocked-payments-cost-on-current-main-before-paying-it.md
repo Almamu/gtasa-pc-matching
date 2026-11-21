@@ -25,5 +25,5 @@ placed against the DWARF's member order. Those are leads that need a full build 
 
 Rooms written in source comments go stale the same way, with every header change that reaches the unit. aud15
 (#3695) found Stats.cpp's note still giving #3676's room ("3 fewer ... 2 more") after #3685 and #3693 had brought it
-to 0..0. When a comment gives a window, say which PR it was measured after, as Stats.cpp:49 now does ("0..0 after
+to 0..0. When a comment gives a window, say which PR it was measured after, as Stats.cpp:49 does on dcbe32250 ("0..0 after
 #3693's headers"), so a reader knows to re-measure on a later main.
