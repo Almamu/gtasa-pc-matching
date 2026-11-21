@@ -745,7 +745,7 @@ void CObject::PreRender()
 
 void CObject::ObjectFireDamage(float Amount, CEntity *pEntityResponsible)
 {
-    if (GetModelIndex() == miGrassplant || GetModelIndex() == MI_GRASSHOUSE)
+    if (GetModelIndex() == MI_GRASSPLANT || GetModelIndex() == MI_GRASSHOUSE)
     {
         m_fHealth -= Amount;
         if (m_fHealth < 0.0f)
@@ -759,7 +759,7 @@ void CObject::ObjectFireDamage(float Amount, CEntity *pEntityResponsible)
                 return;
             }
 
-            if (GetModelIndex() == miGrassplant)
+            if (GetModelIndex() == MI_GRASSPLANT)
             {
                 m_burnTimer = CTimer::GetTimeInMilliseconds() + 3000;
                 m_burnMult = 1.0f - m_fHealth / 2000.0f;

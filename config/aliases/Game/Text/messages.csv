@@ -12,6 +12,5 @@ name,label
 ?bDrawSubtitlesBeforeFade@CTheScripts@@2EA,_ZN11CTheScripts24bDrawSubtitlesBeforeFadeE
 ?m_BigMessage@CHud@@2PAY0IA@DA,_ZN4CHud12m_BigMessageE
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
-_BigMessageInUse,unk_baa3dc
 __real@3d800000,unk_858620
 _sprintf,sprintf

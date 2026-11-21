@@ -1,7 +1,7 @@
 #include "ModelIndices.h"
 
 // The model indices, -1 until the model info is loaded, in the original's .data order (8cd4f4 on). PC's set isn't
-// Android's: the names are this repo's, and Android's where the header says so. miGrassplant is MI_GRASSPLANT.
+// Android's: the names are this repo's, and Android's where the header says so.
 UInt16 MI_TRAFFICLIGHTS = -1;
 UInt16 MI_TRAFFICLIGHTS_VERTICAL = -1;
 UInt16 MI_TRAFFICLIGHTS_MIAMI = -1;

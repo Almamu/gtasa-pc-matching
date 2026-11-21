@@ -227,7 +227,6 @@ name,label
 ?TheText@@3VCText@@A,TheText
 ?VehicleNames@@3PAY0O@DA,VehicleNames
 ?aDatFile@CGame@@2PADA,_ZN5CGame8aDatFileE
-?aStdAnimDescs@@3PAUAnimDescriptor@CAnimManager@@A,unk_8a7788
 ?aWeaponInfo@@3PAVCWeaponInfo@@A,aWeaponInfo
 ?bCreditsGoing@CCredits@@2_NA,_ZN8CCredits13bCreditsGoingE
 ?currArea@CGame@@2HA,_ZN5CGame8currAreaE

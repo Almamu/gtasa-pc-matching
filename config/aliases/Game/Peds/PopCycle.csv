@@ -36,7 +36,6 @@ name,label
 ?m_bDontCreateRandomGangMembers@CPopulation@@2_NA,_ZN11CPopulation30m_bDontCreateRandomGangMembersE
 ?m_bOnlyCreateRandomGangMembers@CPopulation@@2_NA,_ZN11CPopulation30m_bOnlyCreateRandomGangMembersE
 ?m_fCurrentZoneDodgyness@CPopCycle@@2MA,unk_c0bc60
-?m_fDNBalanceParam@CCustomBuildingDNPipeline@@2MA,_ZN25CCustomBuildingDNPipeline17m_fDNBalanceParamE
 ?m_fPercCops@CPopCycle@@2MA,unk_c0bc50
 ?m_fPercDealers@CPopCycle@@2MA,unk_c0bc58
 ?m_fPercGangs@CPopCycle@@2MA,unk_c0bc54

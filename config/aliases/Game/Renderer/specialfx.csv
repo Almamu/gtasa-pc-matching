@@ -75,7 +75,6 @@ name,label
 ?bSnapShotActive@CSpecialFX@@2_NA,_ZN10CSpecialFX15bSnapShotActiveE
 ?bVideoCam@CSpecialFX@@2_NA,_ZN10CSpecialFX9bVideoCamE
 ?d3dRestored@CMirrors@@2_NA,_ZN8CMirrors11d3dRestoredE
-?gGxtString@@3PADA,gGxtString
 ?gString@@3PADA,gString
 ?g_fx@@3VFx_c@@A,g_fx
 ?gpFinishFlagTex@@3PAURwTexture@@A,gpFinishFlagTex

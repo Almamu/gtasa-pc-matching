@@ -59,10 +59,9 @@
 // FindSizeOfPacket's cases are grouped by size, in the order of the original's blocks, as nothing gives the packet
 // types' real names to give their order.
 
-// real name unknown: named from its use in CReplay::Update, which records nothing while it is set (was unk_c3efab)
-extern bool8 bReplayBlocked;
-// real name unknown: named from its use: recording clears the player's visible flag while it is set (was unk_b6ec20)
-extern bool8 bHidePlayerInReplay;
+// defined in Camera.cpp (libGTASA's Camera.cpp global; Android's Renderer.cpp reads it the same way): while the first
+// person camera runs, recording clears the player's visible flag (was bHidePlayerInReplay, on b6ec20)
+extern bool gbFirstPersonRunThisFrame;
 
 void EndSnapShot();
 void ApplyPanelDamageToCar(uint32, CAutomobile *, bool);
@@ -335,7 +334,7 @@ void StorePedUpdatePacket(CPed *pPed, uint8 Index)
     pPacket->m_nFlags = (pPacket->m_nFlags & ~1) | (pPed->m_nFlags.bIsVisible & 1);
     pPacket->m_nFlags = (pPacket->m_nFlags & ~2) | ((pPed->m_nFlags.bTunnel << 1) & 2);
     pPacket->m_nFlags = (pPacket->m_nFlags & ~4) | ((pPed->m_nFlags.bTunnelTransition << 2) & 4);
-    if (pPed == FindPlayerPed() && bHidePlayerInReplay)
+    if (pPed == FindPlayerPed() && gbFirstPersonRunThisFrame)
         pPacket->m_nFlags &= ~1;
     if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle)
         pPacket->m_nVehicleIndex = (CPools::GetVehiclePool().GetIndex(pPed->m_pMyVehicle) >> 8) + 1;
@@ -365,7 +364,7 @@ void CPacketVehicleUpdate::Fill(CVehicle *pVehicle, uint8 Index)
     field_2f_1 = pVehicle->m_nFlags.bIsVisible;
     field_2f_2 = pVehicle->m_nFlags.bTunnel;
     field_2f_3 = pVehicle->m_nFlags.bTunnelTransition;
-    if (pVehicle == FindPlayerVehicle() && bHidePlayerInReplay)
+    if (pVehicle == FindPlayerVehicle() && gbFirstPersonRunThisFrame)
         field_2f_1 = false;
     if (pVehicle->m_nModelIndex == MODEL_RHINO)
         field_23 = ((CAutomobile *)pVehicle)->GunOrientation * 40.764328f;
@@ -2081,7 +2080,8 @@ void CReplay::Update()
         break;
     }
 
-    if (bReplayBlocked || !bReplayEnabled)
+    // the screen fade's byte (c3efab, CDraw::FadeValue; was the invented extern bReplayBlocked)
+    if (CDraw::FadeValue || !bReplayEnabled)
         return;
 
     if (Mode == REPLAY_MODE_RECORD)

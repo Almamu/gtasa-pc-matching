@@ -86,8 +86,9 @@ char **arrayOfVideomode;
 }
 RwBool dontCreateVideoPlayer;
 bool8 bGammaSaved; // real name unknown: named from its use in CGamma::setGamma (was unk_c920c8)
-// PC's is 16384 bytes (c8e0c8-c920c8, MemoryMgr's scratch heap over it is that long), Android's int[16384]
-uint8 PC_Scratch[16384];
+// libGTASA's int PC_Scratch[16384] (osw.cpp:142); PC's is 16384 bytes (c8e0c8-c920c8, MemoryMgr's scratch heap over it
+// is that long), so 4096 ints
+int32 PC_Scratch[4096];
 extern "C"
 {
 D3DGAMMARAMP gammaTable;

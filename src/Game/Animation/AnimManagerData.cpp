@@ -2,15 +2,16 @@
 // AnimManagerData.cpp has them, in the original's .data order (8a7788-8ac158). The unit has no code here: PC's
 // ConvertBoneTag2BoneName and ConvertPedNode2BoneTag are in AnimManager.cpp's run. The values are the original's:
 // the 118 definitions are Android's, but PC's arrays aren't in Android's order, and seven arrays no definition uses
-// have no Android counterpart. Every array is static, as Android's are: cl emits them in definition order whether
-// anything reads them or not.
+// have no Android counterpart. Every array but aStdAnimDescs is static, as libGTASA's are: cl emits them in definition
+// order whether anything reads them or not. aStdAnimDescs is libGTASA's one external array (AnimManagerData.cpp:16),
+// which Init_overlay.cpp reads.
 #include "AnimManager.h"
 #include "AnimManagerData.h"
 
 // AnimManagerData_overlay.cpp's
 extern "C" const char *aStdAnimations[191];
 
-static CAnimManager::AnimDescriptor aStdAnimDescs[] = {
+CAnimManager::AnimDescriptor aStdAnimDescs[] = {
     {ANIM_STD_WALK, 0x162},
     {ANIM_STD_RUN, 0x162},
     {ANIM_STD_RUNFAST, 0x162},
