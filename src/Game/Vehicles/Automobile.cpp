@@ -72,7 +72,6 @@
 #include "../Core/ModelIds.h"
 #include "../Control/replay.h"
 
-static const float GAME_AIR_RESISTANCE_MASS = 1000.0f;
 static const float BRAKE_TO_REVERSE_DURATION = 20.0f;
 static const float DAMAGED_DOOR_MAX_ANGLE = 0.15f;
 

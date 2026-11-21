@@ -66,8 +66,6 @@
 // the original's conversions in this file need them
 #define DEGTORAD(x) ((x) * PI / 180.0f)
 
-// handlingMgr.h's in Android; handlingMgr.cpp has its own
-static const float GAME_AIR_RESISTANCE_MASS = 1000.0f;
 
 // declared in PedIntelligence.h (libGTASA's line 1480, returning uint8) and RecordEventForScript's counterpart. Its
 // out-of-line copy is this file's (470090), from COMMAND_GET_CHAR_HIGHEST_PRIORITY_EVENT. Android's header declares it

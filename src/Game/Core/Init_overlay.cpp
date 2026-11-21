@@ -140,6 +140,8 @@ static const float CAM_UNUSED_DIST_1_FROM_GROUND = 3.35f - MIN_REAL_GROUND_DIST;
 // real name unknown: worked out at startup, never read (was unk_bd0134)
 static const float CAM_UNUSED_DIST_2_FROM_GROUND = 5.85f - MIN_REAL_GROUND_DIST;
 
+// defined in handlingMgr.cpp (Android's place: Init_overlay.cpp:134, extern "C" there; here as handlingMgr.cpp defines it)
+extern char VehicleNames[210][14];
 // defined in Main.cpp
 extern char version_name[64];
 void LoadingScreen(const char *pMsg, const char *pMsg2, const char *pSplashName);

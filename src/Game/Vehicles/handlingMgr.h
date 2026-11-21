@@ -19,6 +19,7 @@ static const float HEADER_CONST_100_3_6 = 100.0f / HEADER_CONST_3_6;
 static const float GAME_ACCELERATION_CONST = 1.0f / (HEADER_CONST_50 * HEADER_CONST_50);  // handling.cfg's accelerations to game units
 static const float G_fGravity = GAME_ACCELERATION_CONST * 10.0f;
 static const float GAME_VELOCITY_CONST = 0.277778f / HEADER_CONST_50;
+static const float GAME_AIR_RESISTANCE_MASS = 1000.0f;  // Android's, after GAME_VELOCITY_CONST
 
 typedef enum
 {
@@ -470,4 +471,3 @@ public:
 };
 
 extern "C" cHandlingDataMgr mod_HandlingManager;
-extern char VehicleNames[VT_MAX][MAX_KEYWORD_LENGTH];
