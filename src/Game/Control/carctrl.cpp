@@ -2462,26 +2462,25 @@ void CCarCtrl::FlyAIHeliInCertainDirection(CHeli *pHeli, float Orientation, floa
 }
 
 // PC passes true to FlyAIHeliToTarget_FixedOrientation, where Android passes false
-// FAKEMATCH (#2518): one unused valued local. The text is Android's, and its locals are the DWARF's, but without it the
-// distance's x term subtracts its two GetPosition().x the other way round (any count but a multiple of four matches).
-// (padcheck, 2026-11-16) No pad: 2 masked; turning either factor's subtraction round, or both, is 2 to 8
+// Every member is read through pHeli, where Android's text has pVeh: libGTASA's member-load columns are one further on
+// than pVeh-> gives (11349:13, 11351:78, 11356:78/103, 11357:64/89, 11358:43/68; crK on #2518). Read through the
+// local, the distance's x term comes out as the original's with no unused local
 void CCarCtrl::SteerAIHeliTowardsTargetCoors(CAutomobile *pVeh)
 {
-    Int32 nUnused = 0;
     CHeli *pHeli = (CHeli *)pVeh;
 
-    if (pVeh->HeliRequestedOrientation >= 0.0f)
+    if (pHeli->HeliRequestedOrientation >= 0.0f)
     {
-        FlyAIHeliToTarget_FixedOrientation(pHeli, pVeh->HeliRequestedOrientation, pVeh->AutoPilot.TargetCoors, true);
+        FlyAIHeliToTarget_FixedOrientation(pHeli, pHeli->HeliRequestedOrientation, pHeli->AutoPilot.TargetCoors, true);
     }
     else
     {
-        float FlightDirection = CGeneral::GetATanOfXY(pVeh->AutoPilot.TargetCoors.x - pVeh->GetPosition().x,
-                                                      pVeh->AutoPilot.TargetCoors.y - pVeh->GetPosition().y);
-        float Distance = CMaths::Sqrt((pVeh->AutoPilot.TargetCoors.x - pVeh->GetPosition().x) *
-                                          (pVeh->AutoPilot.TargetCoors.x - pVeh->GetPosition().x) +
-                                      (pVeh->AutoPilot.TargetCoors.y - pVeh->GetPosition().y) *
-                                          (pVeh->AutoPilot.TargetCoors.y - pVeh->GetPosition().y));
+        float FlightDirection = CGeneral::GetATanOfXY(pHeli->AutoPilot.TargetCoors.x - pHeli->GetPosition().x,
+                                                      pHeli->AutoPilot.TargetCoors.y - pHeli->GetPosition().y);
+        float Distance = CMaths::Sqrt((pHeli->AutoPilot.TargetCoors.x - pHeli->GetPosition().x) *
+                                          (pHeli->AutoPilot.TargetCoors.x - pHeli->GetPosition().x) +
+                                      (pHeli->AutoPilot.TargetCoors.y - pHeli->GetPosition().y) *
+                                          (pHeli->AutoPilot.TargetCoors.y - pHeli->GetPosition().y));
 
         FlyAIHeliInCertainDirection(pHeli, FlightDirection, Distance, true);
     }
