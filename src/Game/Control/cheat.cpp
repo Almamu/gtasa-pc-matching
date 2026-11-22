@@ -879,8 +879,8 @@ void CCheat::MayhemCheat()
 
     if (m_aCheatsActive[MAYHEM_CHEAT])
     {
-        // one i for both loops, as in the original's DWARF: this compiler's for scope leaves the for's i in the block
-        for (int i = PEDTYPE_CIVMALE; i <= PEDTYPE_PROSTITUTE; i++)
+        int i;
+        for (i = PEDTYPE_CIVMALE; i <= PEDTYPE_PROSTITUTE; i++)
         {
             CPedType::SetPedTypeAsAcquaintance(ACQUAINTANCE_TYPE_PED_HATE, i, 0xfffff);
         }
@@ -894,7 +894,8 @@ void CCheat::MayhemCheat()
             pPed = pool.GetSlot(i);
             if (pPed && !pPed->IsPlayer())
             {
-                for (int k = PEDTYPE_CIVMALE; k <= PEDTYPE_PROSTITUTE; k++)
+                int k;
+                for (k = PEDTYPE_CIVMALE; k <= PEDTYPE_PROSTITUTE; k++)
                 {
                     pPed->m_acquaintances.SetAsAcquaintance(ACQUAINTANCE_TYPE_PED_HATE, CPedType::GetPedFlag(k));
                 }

@@ -2758,7 +2758,8 @@ bool CPopulation::AddToPopulation(float fMinRad, float fMaxRad, float fMinRadClo
                                                                              true, true))
                                     {
                                         bool bHit;  // in the DWARF, unused
-                                        for (int k = 0; k < NumHitPeds; k++)
+                                        int k;
+                                        for (k = 0; k < NumHitPeds; k++)
                                         {
                                             if (hitPeds[k] && hitPeds[k] != pThisPed)
                                                 bIsSunbather = false;
