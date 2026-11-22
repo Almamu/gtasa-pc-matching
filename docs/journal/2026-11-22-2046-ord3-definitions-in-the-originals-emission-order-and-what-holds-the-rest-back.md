@@ -17,6 +17,8 @@ contents can, and the original's credits.cpp, built with `/Yu`, has Start ahead 
 `CTimer::GetTimeInMilliseconds` wasn't one of its precompiled inlines, while ours has Timer.h in it from the `.bss`
 evidence. With an empty precompiled header, 35 units come out exactly in the original's order and 65 come out better,
 but 54 come out worse with the orders chosen under the real one, so the header list isn't settled by that count.
+Leaving Timer.h out of the real list gives 9 units better and 2 worse (827 to 818). Precompiling only the eight headers
+that don't reach Maths.h gives 1001, so Maths.h's, Vector.h's and matrix.h's inlines did wait in the original's units.
 
 **What's left** (879 functions in 148 objects on this branch):
 - *Waiting for a precompiled inline* (most): credits.cpp's Start (Timer.h), restart.cpp's CRestart::Initialise
@@ -33,6 +35,6 @@ but 54 come out worse with the orders chosen under the real one, so the header l
   that helps.
 
 **Next:** settle the precompiled header's list by the order evidence: `reorder.py --dry-run` under `GTASA_PCH_FILE`
-with candidate lists (the real one less Timer.h, less the Maths/Vector/matrix closure) on the units that come out worse
-with the empty one, then weigh it against the `.bss` evidence of 2026-11-20-0421. A change to the list re-pays the
+with candidate lists, one header out at a time as Timer.h was, so that each unit gets its best order under each list.
+Then weigh the result against the `.bss` evidence of 2026-11-20-0421. A change to the list re-pays the
 count-fragile functions, so it's a decision for the maintainer.

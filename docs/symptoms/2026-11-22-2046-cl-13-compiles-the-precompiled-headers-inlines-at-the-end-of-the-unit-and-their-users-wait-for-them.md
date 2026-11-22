@@ -40,6 +40,17 @@ isn't a fair one: QuadTree.cpp goes from 2 to 5, Camera.cpp from 71 to 77, fx.cp
 the better units wait for under the real header are mostly Maths.h's, matrix.h's, Vector.h's and Quaternion.h's (reached
 through AnimManager.h, CutsceneMgr.h, Renderer.h and the rest), then Streaming.h's, Vector2D.h's and Timer.h's.
 
+**Two lists, measured the same way** on #3840's tree (827 out of place with the real header), with each unit's
+definitions left as they are:
+- **The real header less Timer.h:** 818. 9 units come out better (11 functions): credits.cpp, audiozones.cpp, Lines.cpp
+  and worldscan.cpp go to 0, and WeaponEffects.cpp 3 to 1, taskallocator.cpp 7 to 5, Ped.cpp, PedIntelligence.cpp and
+  osw.cpp 1 fewer each. 2 come out worse, Placeable.cpp 4 to 5 and Sprite.cpp 0 to 1. So the order evidence is against
+  Timer.h's inlines being precompiled in the original.
+- **Only the eight headers that don't reach Maths.h** (Timer.h, Clock.h, FileMgr.h, Draw.h, TxdStore.h, Streaming.h,
+  shopping.h, tag.h): 1001. 47 units come out better and 89 worse: AEVehicleAudioEntity.cpp goes from 2 to 21,
+  TxdStore.cpp from 0 to 10, fx.cpp from 0 to 11 and Placeable.cpp from 4 to 10. So many units' original order needs
+  Maths.h's, Vector.h's and matrix.h's inlines to wait, as they do when those headers are precompiled.
+
 **Try:** for a function held back with no callee of its file to wait for, look for an inline of the precompiled header's
 closure it calls (`link7.py`'s view of the object: the inline copies emitted after the file's first own function). Such a
 function can't be put in place by any definition order, and only the precompiled header's contents decide it, a global
