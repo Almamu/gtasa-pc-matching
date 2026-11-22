@@ -37,4 +37,4 @@ specialfx.h colours, and script.h's and PedIntelligence.h's statics.
 | rdata/00859150 | 0x10 | conversations.cpp (by place) | left: unknown | 16 zeros the audio files read as GUID_NULL, just ahead of dsound.h's 52 GUIDs. Those are conversations.cpp's since dsg's PR: `<windows.h>`, `<initguid.h>` and the DirectX 9.0b SDK's dsound.h after its game headers (the Platform SDK's prerelease one has another IID_IDirectSoundCaptureFXAec). No SDK header defines GUID_NULL as data |
 | rdata/00882cd4 | 0xc | rpskin.c or skind3d9plain.c | left: unknown | {0, 1.0f, 0}, unread; no libGTASA match, and the SDK's objects are reference only |
 | rdata/00884c39 | 0x7 | the linker (delay-load DLL name) | left: library | the byte after "d3d9.dll" is 0x96, not zero: the linker's padding, as at 8a1fa4 |
-| rdata/00858378, 00858380, 0085eedc, 0088df44, 008a1fa4; data/008dd0cc, 008a5a4c | 0x8, 0x1c, 0xc0, 0x6c, 0x40, 0x14, 0x34 | libraries | left: library | lib12's exceptions in docs/third-party.md |
+| rdata/00858378, 00858380, 0085eedc, 0088df44, 008a1fa4; data/008a5a4c | 0x8, 0x1c, 0xc0, 0x6c, 0x40, 0x34 | libraries | left: library | lib12's exceptions in docs/third-party.md |

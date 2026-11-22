@@ -17,3 +17,12 @@ round a bare local, a member load or a constant (`(-100.0f)`, `(freq)`, a compar
 temporary, and neither do brackets inside a loop whose own unroller or strength-reduction temps are the ones to move
 (`CAESoundManager::Service`, 4f0000, #2340: both start-percentage loop forms, alone or with another bracket, left the
 order as it was). Only brackets round float arithmetic outside that loop, or round a lone call (#1692's kind), counted.
+
+**A script for the continuation columns (and2, #3828).** line-diff folds a wrapped statement onto its first line before
+it compares, so a `wrap` or `merge` hunk never checks the continuation lines' columns. A clean-looking `wrap` result
+backs no particular wrap. and2's `~/.cache/gtasa-pc/fm/and2/bin/wrapchk.py <line-diff JSON> <our .cpp>` maps the folded
+columns back to each physical line, with spaces turned into tabs as spl does, and lists them beside the original's
+rows line by line. It checked the two joins and2 landed
+([11-20-1531](2026-11-20-1531-an-ifs-last-test-takes-the-row-of-the-conditions-start-which-tells-one-multi-line-if-from-nested-ifs.md))
+and FindParkingNodeInArea's wrapped test (6952-6954, continuation columns 33/33). aud25 (#3837) re-ran it on all
+three: 36/33/33, RestoreCar 4434 [6] and ManageDummy 541 [3] all fit.

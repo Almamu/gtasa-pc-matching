@@ -18,3 +18,8 @@ called at 256, 281 and 393, defined at 601, 624 and 2017), so those declarations
 defined before its first use, so aud24 (#3826) tagged them `FAKEMATCH (#3824)` (Init_overlay.cpp:171-182), a comment
 only, as the build needs the payment
 ([11-22-1527](2026-11-22-1527-androids-rwmbr-renderware-includes-are-mobiles-source-build-so-theyre-no-backed-count-payment-for-pc.md)).
+
+pay14 (#3833) closed #3824. It removed the five declarations and their tag (-6) and paid with DWARF-only member
+declarations in headers that, of the fragile units, only Init_overlay reads
+([11-19-2311](2026-11-19-2311-a-count-payment-is-a-declaration-libgtasas-dwarf-has-and-no-libgtasa-unit-defines.md)).
+Init_overlay.cpp now defines `Initialise3D` at :172 with no prototype ahead of it.
