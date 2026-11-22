@@ -67,3 +67,23 @@ Moving the other way doesn't help either: #3622's three Camera.cpp definitions a
 reads them from its own includes (Camera.h, its first, and text.h, its line 54 on dcbe32250), and the four functions also keep at
 +49 ([11-21-0720](2026-11-21-0720-camera-cpps-keys-are-all-in-its-own-include-stream-and-its-functions-keep-at-49-and-54-to-63-so-boat-h-pays-for-header-moves.md)).
 #2103's four moves have since landed (#3685, #3693).
+
+**Frontend.h's member splits (pay13, #3812).** A placeholder split into the DWARF's members costs one symbol a member
+in every unit that reads the header ahead of its keys, and for Frontend.h that's Camera.cpp (its own include at :81),
+ControllerConfig.cpp (:9) and Init_overlay.cpp (:16). On 72de218b6 pay13 measured, with cwbase key deltas and
+try-func:
+
+- CMenuManager's `_pad9c` as `gpJpgTex`, `m_bStartUpFrontEndRequestedForPads`, `ScreenXOffset` and `ScreenYOffset`
+  (the DWARF's Frontend.h:371-375, PC at mobile's offsets +0x3c; Frontend.h:213-216 now): +3 in all three. Landed;
+- `_pad09` as its five gallery members: +4, and +7 with `_pad9c`, which breaks Camera's 51a740. Only one of the two
+  fits, and `_pad9c` was the smaller;
+- the DWARF's `ChangeLanguage(int8)` declaration (its Frontend.h:319): +2 everywhere, and with `_pad9c`
+  Camera's +5 fails try-func.
+
+So Camera binds Frontend.h too. After #3812 it has no upward room (-11..+0), ControllerConfig -3..+9 and Init_overlay
+-19..+29, and no backed Camera payment for `_pad09` or `ChangeLanguage` was found (Camera.cpp's PC-only includes at
+:80-90 are needed). A split
+in a header Camera doesn't read binds elsewhere: CAutoPilot's `_pad52` as `ConstrainAreaMinX..MaxY` (+3,
+autopilot.h:178) breaks PedGroup's 5f8180 and keeps every other fragile unit. Init_overlay's room after #3812 rests
+on a payment that isn't backed for PC
+([11-22-1527](2026-11-22-1527-androids-rwmbr-renderware-includes-are-mobiles-source-build-so-theyre-no-backed-count-payment-for-pc.md)).
