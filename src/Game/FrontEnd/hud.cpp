@@ -2316,7 +2316,7 @@ void CHud::DrawRadar()
             CVector2D verts[4];
             angle -= PI / 4.0f;
 
-            for (Int32 i = 0; i < 4; i++)
+            for (int32 i = 0; i < 4; i++)
             {
                 float fSin = CMaths::Sin(angle + i * HALFPI);
                 float fCos = CMaths::Cos(angle + i * HALFPI);

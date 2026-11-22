@@ -102,7 +102,7 @@ void CShadows::Init()
         aPolyBunches[C].pNext = &aPolyBunches[C + 1];
     aPolyBunches[359].pNext = NULL;
 
-    for (Int32 C = 0; C < 48; C++)
+    for (int32 C = 0; C < 48; C++)
         aPermanentShadows[C].Type = SHAD_TYPE_NONE;
 }
 
