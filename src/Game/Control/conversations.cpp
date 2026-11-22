@@ -844,8 +844,11 @@ bool CConversations::IsPlayerInPositionForConversation(CPed *pPed, bool bRandomC
     return FindConversationForPed(pPed)->IsPlayerInPositionForConversation(bRandomConversation);
 }
 
-// The else after the distance test's return keeps its copy of return false there, which the next three tests jump
-// back to, as the original has it. PC tests bRandomConversation without == true and the group size with >= 1
+// FAKEMATCH (#3818): libGTASA has no else here: DotPr is at function scope in its DWARF (282) and the tests after the
+// distance test are at depth 1 (rows 282:28, 283:6, 287:6, 290:6). Without the else the function is 133 bytes off
+// from +59, and its three inlined copies differ. The else after the distance test's return keeps its copy of return
+// false there, which the next three tests jump back to, as the original has it. PC tests bRandomConversation without
+// == true and the group size with >= 1
 bool CConversationForPed::IsPlayerInPositionForConversation(bool bRandomConversation)
 {
     float Dist = (FindPlayerCoors() - m_pPed->GetPosition()).Magnitude();
