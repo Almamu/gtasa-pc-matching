@@ -658,6 +658,7 @@ static void BuyCarMod(uint32 modelId)
 
     if (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
     {
+        CAutomobile *pCar = (CAutomobile *)pVehicle;
         int32 comp;
 
         if (pModelInfo->GetIsReplacementUpgrade())
@@ -668,22 +669,22 @@ static void BuyCarMod(uint32 modelId)
         switch (comp)
         {
         case CAR_WHEEL_RF:
-            ((CAutomobile *)pVehicle)->FixTyre(FRONT_LEFT_WHEEL);
-            ((CAutomobile *)pVehicle)->FixTyre(FRONT_RIGHT_WHEEL);
-            ((CAutomobile *)pVehicle)->FixTyre(REAR_LEFT_WHEEL);
-            ((CAutomobile *)pVehicle)->FixTyre(REAR_RIGHT_WHEEL);
+            pCar->FixTyre(FRONT_LEFT_WHEEL);
+            pCar->FixTyre(FRONT_RIGHT_WHEEL);
+            pCar->FixTyre(REAR_LEFT_WHEEL);
+            pCar->FixTyre(REAR_RIGHT_WHEEL);
             break;
         case CAR_BUMPFRONT:
-            ((CAutomobile *)pVehicle)->FixPanel(CAR_BUMPFRONT, FRONT_BUMPER);
+            pCar->FixPanel(CAR_BUMPFRONT, FRONT_BUMPER);
             break;
         case CAR_BUMPREAR:
-            ((CAutomobile *)pVehicle)->FixPanel(CAR_BUMPREAR, REAR_BUMPER);
+            pCar->FixPanel(CAR_BUMPREAR, REAR_BUMPER);
             break;
         case CAR_BONNET:
-            ((CAutomobile *)pVehicle)->FixDoor(CAR_BONNET, BONNET);
+            pCar->FixDoor(CAR_BONNET, BONNET);
             break;
         case CAR_BOOT:
-            ((CAutomobile *)pVehicle)->FixDoor(CAR_BOOT, BOOT);
+            pCar->FixDoor(CAR_BOOT, BOOT);
             break;
         }
     }

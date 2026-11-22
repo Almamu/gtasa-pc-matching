@@ -76,8 +76,10 @@ void CKeyArray::Unload()
 
 void CKeyArray::Update(char *pDataBuffer)
 {
-    CKeyEntry *p = pBuffer;
-    for (UInt32 I = 0; I < Count; I++, p++)
+    UInt32 I = 0;
+
+    CKeyEntry *p;
+    for (p = pBuffer; I < Count; I++, p++)
     {
         p->pData = (char *)((UInt32)p->pData + (UInt32)pDataBuffer);
     }

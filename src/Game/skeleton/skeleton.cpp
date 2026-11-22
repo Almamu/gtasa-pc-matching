@@ -410,11 +410,10 @@ RwBool RsDestroyPresetViews()
 
 static void CameraElAzPosFromLTM(RwCamera *camera, RwReal *elevation, RwReal *azimuth, RwV3d *pos)
 {
-    RwFrame *frame;
-    RwV3d *at;
     RwMatrix *matrix;
+    RwV3d *at, projAt;
     RwReal dot;
-    RwV3d projAt;
+    RwFrame *frame;
 
     frame = RwCameraGetFrame(camera);
     matrix = RwFrameGetLTM(frame);
