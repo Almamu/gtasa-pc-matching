@@ -44,7 +44,7 @@ as leads, untouched (typ's `fm/typ/qual-leads.txt`).
   (Renderer.cpp:1120, PedIntelligence.cpp:189);
 - `const CVector &` for a by-value copy of a member read: `CPedGeometryAnalyser::ComputeEntityDirs`'
   `vEntityForward`/`vEntityRight = entity.GetForward()/GetRight()` (PedGeometryAnalyser.cpp:96-97);
-- an enum type for an int local: `CTaskTypes::eTaskType newTaskType` (TaskAttack.cpp:4962, TaskPolice.cpp:1252, 1947);
+- an enum type for an int local: `CTaskTypes::eTaskType newTaskType` (TaskAttack.cpp:4962, TaskPolice.cpp:1947);
 - a char array resized within the same 4-byte-rounded size: `char name[21]` for `[24]` in
   `CFileLoader::LoadObjectInstance` (FileLoader.cpp:920), and `char StatsDate[9]` for `[12]` in
   `CMenuManager::SaveStatsToFile` (Frontend_PC.cpp:1032).
