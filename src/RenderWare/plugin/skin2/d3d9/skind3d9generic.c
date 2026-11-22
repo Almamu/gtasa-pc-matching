@@ -23,45 +23,88 @@ void _rwD3D9MatrixMultiplyTranspose(D3DMATRIX *dstMat, const RwMatrix *matA, con
    its name is the object's symbol */
 static const RwReal One = (RwReal)1.0;
 
-/* Each product bracketed: VC6 orders the terms of the sums as the original does only then */
+/* The matrix index read into its own local first, as the general blend reads matrixIndices (and Android's): only
+   then does vertices' priority pass originalNormals' (VC6's colour log: 164 against 176 with the index read inline),
+   which gives the SDK object's registers (vertices in edx, originalNormals in esi). The sums are bracketed as in
+   Blend1Matrix, found the same way (#2715) */
 void
-_rwD3D9MatrixMultiplyTranspose(D3DMATRIX *dstMat, const RwMatrix *matA, const RwMatrix *matB)
+_rpD3D9SkinGenericMatrixBlend1Weight(RwInt32 numVertices, const RwUInt32 *matrixIndexMap, const D3DMATRIX *matrixArray,
+                                     RwUInt8 *vertices, const RwV3d *originalVertices, RwUInt8 *normals,
+                                     const RwV3d *originalNormals, RwUInt32 stride)
 {
-    dstMat->_11 = (matA->right.x * matB->right.x) + (matA->right.y * matB->up.x) + (matA->right.z * matB->at.x);
-    dstMat->_21 = (matA->right.x * matB->right.y) + (matA->right.y * matB->up.y) + (matA->right.z * matB->at.y);
-    dstMat->_31 = (matA->right.x * matB->right.z) + (matA->right.y * matB->up.z) + (matA->right.z * matB->at.z);
+    do
+    {
+        const RwUInt32 matrixIndices = *matrixIndexMap++;
+        const D3DMATRIX *matrix = &matrixArray[matrixIndices & 0xff];
 
-    dstMat->_12 = (matA->up.x * matB->right.x) + (matA->up.y * matB->up.x) + (matA->up.z * matB->at.x);
-    dstMat->_22 = (matA->up.x * matB->right.y) + (matA->up.y * matB->up.y) + (matA->up.z * matB->at.y);
-    dstMat->_32 = (matA->up.x * matB->right.z) + (matA->up.y * matB->up.z) + (matA->up.z * matB->at.z);
+        /* FAKEMATCH (#2715): every bracket in these six sums, and the volatile read in the normal's y. Both move
+           VC6's ranks (its commute log; a product loads its higher-ranked operand and multiplies by the other). With
+           a plain read the normal's y product ties, matrix->_21's temporary (1.4007) against originalNormals->x
+           (1.4007), and a tie keeps the first pass's order, where the matrix read (level 102, an add) outranked
+           the bare pointer's (level 1). The volatile read is an op605 node ranked 2.401d, so it's loaded first.
+           The operands the other way round, originalNormals[0].x, (*originalNormals).x,
+           ((const RwReal *)originalNormals)[0], a cast, a unary plus or matrix->m[1][0] all give the plain code
+           (crQ, 2026-11-21). A (RwReal) cast or a unary plus round a product is the same paren node as a bracket
+           and gives the same bytes; a named single-use local is a paren node too but renumbers (33 off) */
+        ((RwV3d *)vertices)->x = matrix->_11 * originalVertices->x + (matrix->_12 * originalVertices->y) +
+                                 (matrix->_13 * originalVertices->z) + matrix->_14;
+        ((RwV3d *)vertices)->y = ((matrix->_21 * originalVertices->x)) + (matrix->_22) * (originalVertices->y) +
+                                 matrix->_23 * originalVertices->z + matrix->_24;
+        ((RwV3d *)vertices)->z = matrix->_31 * originalVertices->x + (matrix->_32 * originalVertices->y) +
+                                 matrix->_33 * (originalVertices->z) + matrix->_34;
+        vertices += stride;
+        originalVertices++;
 
-    dstMat->_13 = (matA->at.x * matB->right.x) + (matA->at.y * matB->up.x) + (matA->at.z * matB->at.x);
-    dstMat->_23 = (matA->at.x * matB->right.y) + (matA->at.y * matB->up.y) + (matA->at.z * matB->at.y);
-    dstMat->_33 = (matA->at.x * matB->right.z) + (matA->at.y * matB->up.z) + (matA->at.z * matB->at.z);
-
-    dstMat->_14 = (matA->pos.x * matB->right.x) + (matA->pos.y * matB->up.x) + (matA->pos.z * matB->at.x) + matB->pos.x;
-    dstMat->_24 = (matA->pos.x * matB->right.y) + (matA->pos.y * matB->up.y) + (matA->pos.z * matB->at.y) + matB->pos.y;
-    dstMat->_34 = (matA->pos.x * matB->right.z) + (matA->pos.y * matB->up.z) + (matA->pos.z * matB->at.z) + matB->pos.z;
+        if (normals)
+        {
+            ((RwV3d *)normals)->x = matrix->_11 * originalNormals->x + ((matrix->_12 * originalNormals->y)) +
+                                    matrix->_13 * originalNormals->z;
+            ((RwV3d *)normals)->y = matrix->_21 * *(volatile const RwReal *)&originalNormals->x +
+                                    (matrix->_22 * originalNormals->y) + matrix->_23 * originalNormals->z;
+            ((RwV3d *)normals)->z = matrix->_31 * originalNormals->x + matrix->_32 * originalNormals->y +
+                                    matrix->_33 * originalNormals->z;
+            normals += stride;
+            originalNormals++;
+        }
+    } while (--numVertices);
 }
 
+/* Each sum written out here with brackets that change nothing in C: VC6 sorts a sum's terms and a product's operands
+   by its address temporaries' ranks ([tv<n>+0], n mod 4, VC6's commute log), and the brackets only move which
+   temporary each read gets. The form was found by compiling every bracketing and order of each line against
+   rpskin.lib's skind3d9generic.obj (= the exe) and keeping the fewest brackets that give its bytes; Android's
+   x86matbl.cpp writes the same sums bare. Earlier notes: the term orders don't follow the source, volatile first
+   operands (rwtag) give the operand order but not the term order, and local copies of the pointers (rwheld) renumber
+   the temporaries but reach no exact form */
 void
-_rwD3D9MatrixCopyTranspose(D3DMATRIX *dstMat, const RwMatrix *mat)
+_rpD3D9SkinGenericMatrixBlend1Matrix(RwInt32 numVertices, const D3DMATRIX *matrix, RwUInt8 *vertices,
+                                     const RwV3d *originalVertices, RwUInt8 *normals, const RwV3d *originalNormals,
+                                     RwUInt32 stride)
 {
-    dstMat->_11 = mat->right.x;
-    dstMat->_21 = mat->right.y;
-    dstMat->_31 = mat->right.z;
+    do
+    {
+        /* FAKEMATCH (#2715): every bracket in these six sums */
+        ((RwV3d *)vertices)->x = (matrix->_11 * originalVertices->x) + matrix->_12 * (originalVertices->y) +
+                                 matrix->_13 * (originalVertices->z) + matrix->_14;
+        ((RwV3d *)vertices)->y = ((matrix->_21 * originalVertices->x)) + matrix->_22 * (originalVertices->y) +
+                                 (matrix->_23) * (originalVertices->z) + matrix->_24;
+        ((RwV3d *)vertices)->z = (matrix->_31 * originalVertices->x) + ((matrix->_32 * originalVertices->y)) +
+                                 matrix->_33 * (originalVertices->z) + matrix->_34;
+        vertices += stride;
+        originalVertices++;
 
-    dstMat->_12 = mat->up.x;
-    dstMat->_22 = mat->up.y;
-    dstMat->_32 = mat->up.z;
-
-    dstMat->_13 = mat->at.x;
-    dstMat->_23 = mat->at.y;
-    dstMat->_33 = mat->at.z;
-
-    dstMat->_14 = mat->pos.x;
-    dstMat->_24 = mat->pos.y;
-    dstMat->_34 = mat->pos.z;
+        if (normals)
+        {
+            ((RwV3d *)normals)->x = matrix->_11 * originalNormals->x + (matrix->_12) * (originalNormals->y) +
+                                    matrix->_13 * originalNormals->z;
+            ((RwV3d *)normals)->y = matrix->_21 * originalNormals->x + matrix->_22 * originalNormals->y +
+                                    (matrix->_23) * originalNormals->z;
+            ((RwV3d *)normals)->z = (matrix->_31 * originalNormals->x) + (matrix->_32) * originalNormals->y +
+                                    matrix->_33 * originalNormals->z;
+            normals += stride;
+            originalNormals++;
+        }
+    } while (--numVertices);
 }
 
 /* A point and a normal through a transposed bone matrix, each sum unbracketed (a bracket round a whole sum is a
@@ -206,90 +249,6 @@ _rpD3D9SkinGenericMatrixBlend(RwInt32 numVertices, const RwMatrixWeights *matrix
     }
 }
 
-/* The matrix index read into its own local first, as the general blend reads matrixIndices (and Android's): only
-   then does vertices' priority pass originalNormals' (VC6's colour log: 164 against 176 with the index read inline),
-   which gives the SDK object's registers (vertices in edx, originalNormals in esi). The sums are bracketed as in
-   Blend1Matrix, found the same way (#2715) */
-void
-_rpD3D9SkinGenericMatrixBlend1Weight(RwInt32 numVertices, const RwUInt32 *matrixIndexMap, const D3DMATRIX *matrixArray,
-                                     RwUInt8 *vertices, const RwV3d *originalVertices, RwUInt8 *normals,
-                                     const RwV3d *originalNormals, RwUInt32 stride)
-{
-    do
-    {
-        const RwUInt32 matrixIndices = *matrixIndexMap++;
-        const D3DMATRIX *matrix = &matrixArray[matrixIndices & 0xff];
-
-        /* FAKEMATCH (#2715): every bracket in these six sums, and the volatile read in the normal's y. Both move
-           VC6's ranks (its commute log; a product loads its higher-ranked operand and multiplies by the other). With
-           a plain read the normal's y product ties, matrix->_21's temporary (1.4007) against originalNormals->x
-           (1.4007), and a tie keeps the first pass's order, where the matrix read (level 102, an add) outranked
-           the bare pointer's (level 1). The volatile read is an op605 node ranked 2.401d, so it's loaded first.
-           The operands the other way round, originalNormals[0].x, (*originalNormals).x,
-           ((const RwReal *)originalNormals)[0], a cast, a unary plus or matrix->m[1][0] all give the plain code
-           (crQ, 2026-11-21). A (RwReal) cast or a unary plus round a product is the same paren node as a bracket
-           and gives the same bytes; a named single-use local is a paren node too but renumbers (33 off) */
-        ((RwV3d *)vertices)->x = matrix->_11 * originalVertices->x + (matrix->_12 * originalVertices->y) +
-                                 (matrix->_13 * originalVertices->z) + matrix->_14;
-        ((RwV3d *)vertices)->y = ((matrix->_21 * originalVertices->x)) + (matrix->_22) * (originalVertices->y) +
-                                 matrix->_23 * originalVertices->z + matrix->_24;
-        ((RwV3d *)vertices)->z = matrix->_31 * originalVertices->x + (matrix->_32 * originalVertices->y) +
-                                 matrix->_33 * (originalVertices->z) + matrix->_34;
-        vertices += stride;
-        originalVertices++;
-
-        if (normals)
-        {
-            ((RwV3d *)normals)->x = matrix->_11 * originalNormals->x + ((matrix->_12 * originalNormals->y)) +
-                                    matrix->_13 * originalNormals->z;
-            ((RwV3d *)normals)->y = matrix->_21 * *(volatile const RwReal *)&originalNormals->x +
-                                    (matrix->_22 * originalNormals->y) + matrix->_23 * originalNormals->z;
-            ((RwV3d *)normals)->z = matrix->_31 * originalNormals->x + matrix->_32 * originalNormals->y +
-                                    matrix->_33 * originalNormals->z;
-            normals += stride;
-            originalNormals++;
-        }
-    } while (--numVertices);
-}
-
-/* Each sum written out here with brackets that change nothing in C: VC6 sorts a sum's terms and a product's operands
-   by its address temporaries' ranks ([tv<n>+0], n mod 4, VC6's commute log), and the brackets only move which
-   temporary each read gets. The form was found by compiling every bracketing and order of each line against
-   rpskin.lib's skind3d9generic.obj (= the exe) and keeping the fewest brackets that give its bytes; Android's
-   x86matbl.cpp writes the same sums bare. Earlier notes: the term orders don't follow the source, volatile first
-   operands (rwtag) give the operand order but not the term order, and local copies of the pointers (rwheld) renumber
-   the temporaries but reach no exact form */
-void
-_rpD3D9SkinGenericMatrixBlend1Matrix(RwInt32 numVertices, const D3DMATRIX *matrix, RwUInt8 *vertices,
-                                     const RwV3d *originalVertices, RwUInt8 *normals, const RwV3d *originalNormals,
-                                     RwUInt32 stride)
-{
-    do
-    {
-        /* FAKEMATCH (#2715): every bracket in these six sums */
-        ((RwV3d *)vertices)->x = (matrix->_11 * originalVertices->x) + matrix->_12 * (originalVertices->y) +
-                                 matrix->_13 * (originalVertices->z) + matrix->_14;
-        ((RwV3d *)vertices)->y = ((matrix->_21 * originalVertices->x)) + matrix->_22 * (originalVertices->y) +
-                                 (matrix->_23) * (originalVertices->z) + matrix->_24;
-        ((RwV3d *)vertices)->z = (matrix->_31 * originalVertices->x) + ((matrix->_32 * originalVertices->y)) +
-                                 matrix->_33 * (originalVertices->z) + matrix->_34;
-        vertices += stride;
-        originalVertices++;
-
-        if (normals)
-        {
-            ((RwV3d *)normals)->x = matrix->_11 * originalNormals->x + (matrix->_12) * (originalNormals->y) +
-                                    matrix->_13 * originalNormals->z;
-            ((RwV3d *)normals)->y = matrix->_21 * originalNormals->x + matrix->_22 * originalNormals->y +
-                                    (matrix->_23) * originalNormals->z;
-            ((RwV3d *)normals)->z = (matrix->_31 * originalNormals->x) + (matrix->_32) * originalNormals->y +
-                                    matrix->_33 * originalNormals->z;
-            normals += stride;
-            originalNormals++;
-        }
-    } while (--numVertices);
-}
-
 /* The flow and the integer code are asm6's (the weighted arm tests originalNormals, as the SDK object's tests read the
    register its products read through and Android's x86matbl.cpp tests `if (originalNormals)`). Each sum is written out
    with its own brackets and volatile reads, which change nothing in C: VC6 sorts a sum's terms and a product's
@@ -395,35 +354,45 @@ _rpD3D9SkinGenericMatrixBlend2Weights(RwInt32 numVertices, const RwMatrixWeights
     }
 }
 
-RwMatrix *
-_rwD3D9SkinPrepareMatrix(RpAtomic *atomic, RpSkin *skin, RpHAnimHierarchy *hierarchy)
+/* Each product bracketed: VC6 orders the terms of the sums as the original does only then */
+void
+_rwD3D9MatrixMultiplyTranspose(D3DMATRIX *dstMat, const RwMatrix *matA, const RwMatrix *matB)
 {
-    if (_rpSkinGlobals.platform.lastHierarchy != hierarchy ||
-        _rpSkinGlobals.platform.lastRenderFrame != RWSRCGLOBAL(renderFrame) ||
-        _rpSkinGlobals.platform.lastFrame != RpAtomicGetFrame(atomic))
-    {
-        RwMatrix *matrixArray;
-        RwInt32 i;
+    dstMat->_11 = (matA->right.x * matB->right.x) + (matA->right.y * matB->up.x) + (matA->right.z * matB->at.x);
+    dstMat->_21 = (matA->right.x * matB->right.y) + (matA->right.y * matB->up.y) + (matA->right.z * matB->at.y);
+    dstMat->_31 = (matA->right.x * matB->right.z) + (matA->right.y * matB->up.z) + (matA->right.z * matB->at.z);
 
-        _rpSkinPrepareAtomicMatrix(atomic, skin, hierarchy);
+    dstMat->_12 = (matA->up.x * matB->right.x) + (matA->up.y * matB->up.x) + (matA->up.z * matB->at.x);
+    dstMat->_22 = (matA->up.x * matB->right.y) + (matA->up.y * matB->up.y) + (matA->up.z * matB->at.y);
+    dstMat->_32 = (matA->up.x * matB->right.z) + (matA->up.y * matB->up.z) + (matA->up.z * matB->at.z);
 
-        matrixArray = _rpSkinGlobals.matrixCache.aligned;
+    dstMat->_13 = (matA->at.x * matB->right.x) + (matA->at.y * matB->up.x) + (matA->at.z * matB->at.x);
+    dstMat->_23 = (matA->at.x * matB->right.y) + (matA->at.y * matB->up.y) + (matA->at.z * matB->at.y);
+    dstMat->_33 = (matA->at.x * matB->right.z) + (matA->at.y * matB->up.z) + (matA->at.z * matB->at.z);
 
-        for (i = 0; i < hierarchy->numNodes; i++)
-        {
-            matrixArray->flags = 0;
-            matrixArray->pad1 = 0;
-            matrixArray->pad2 = 0;
-            matrixArray->pad3 = 0;
-            matrixArray++;
-        }
+    dstMat->_14 = (matA->pos.x * matB->right.x) + (matA->pos.y * matB->up.x) + (matA->pos.z * matB->at.x) + matB->pos.x;
+    dstMat->_24 = (matA->pos.x * matB->right.y) + (matA->pos.y * matB->up.y) + (matA->pos.z * matB->at.y) + matB->pos.y;
+    dstMat->_34 = (matA->pos.x * matB->right.z) + (matA->pos.y * matB->up.z) + (matA->pos.z * matB->at.z) + matB->pos.z;
+}
 
-        _rpSkinGlobals.platform.lastHierarchy = hierarchy;
-        _rpSkinGlobals.platform.lastRenderFrame = RWSRCGLOBAL(renderFrame);
-        _rpSkinGlobals.platform.lastFrame = RpAtomicGetFrame(atomic);
-    }
+void
+_rwD3D9MatrixCopyTranspose(D3DMATRIX *dstMat, const RwMatrix *mat)
+{
+    dstMat->_11 = mat->right.x;
+    dstMat->_21 = mat->right.y;
+    dstMat->_31 = mat->right.z;
 
-    return _rpSkinGlobals.matrixCache.aligned;
+    dstMat->_12 = mat->up.x;
+    dstMat->_22 = mat->up.y;
+    dstMat->_32 = mat->up.z;
+
+    dstMat->_13 = mat->at.x;
+    dstMat->_23 = mat->at.y;
+    dstMat->_33 = mat->at.z;
+
+    dstMat->_14 = mat->pos.x;
+    dstMat->_24 = mat->pos.y;
+    dstMat->_34 = mat->pos.z;
 }
 
 RwMatrix *
@@ -470,6 +439,37 @@ _rwD3D9SkinPrepareMatrixTransposed(RpAtomic *atomic, RpSkin *skin, RpHAnimHierar
                     _rwD3D9MatrixMultiplyTranspose(&matrixArray[i], &temmatrix, &inverseAtomicLTM);
                 }
             }
+        }
+
+        _rpSkinGlobals.platform.lastHierarchy = hierarchy;
+        _rpSkinGlobals.platform.lastRenderFrame = RWSRCGLOBAL(renderFrame);
+        _rpSkinGlobals.platform.lastFrame = RpAtomicGetFrame(atomic);
+    }
+
+    return _rpSkinGlobals.matrixCache.aligned;
+}
+
+RwMatrix *
+_rwD3D9SkinPrepareMatrix(RpAtomic *atomic, RpSkin *skin, RpHAnimHierarchy *hierarchy)
+{
+    if (_rpSkinGlobals.platform.lastHierarchy != hierarchy ||
+        _rpSkinGlobals.platform.lastRenderFrame != RWSRCGLOBAL(renderFrame) ||
+        _rpSkinGlobals.platform.lastFrame != RpAtomicGetFrame(atomic))
+    {
+        RwMatrix *matrixArray;
+        RwInt32 i;
+
+        _rpSkinPrepareAtomicMatrix(atomic, skin, hierarchy);
+
+        matrixArray = _rpSkinGlobals.matrixCache.aligned;
+
+        for (i = 0; i < hierarchy->numNodes; i++)
+        {
+            matrixArray->flags = 0;
+            matrixArray->pad1 = 0;
+            matrixArray->pad2 = 0;
+            matrixArray->pad3 = 0;
+            matrixArray++;
         }
 
         _rpSkinGlobals.platform.lastHierarchy = hierarchy;

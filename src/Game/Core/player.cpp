@@ -136,6 +136,16 @@ void CPlayerInfo::Clear()
         StreamParachuteWeapon(false);
 }
 
+// PC checks for a door to get in by here, before working out the distance, where Android does it in EvaluateCarPosition
+void CPlayerInfo::SetLastTargetVehicle(CVehicle *pTargetVehicle)
+{
+    if (pLastTargetVehicle)
+        CLEAN_UP_REFERENCE(pLastTargetVehicle, (CEntity **)&pLastTargetVehicle);
+    pLastTargetVehicle = pTargetVehicle;
+    if (pTargetVehicle)
+        REGISTER_REFERENCE(pTargetVehicle, (CEntity **)&pLastTargetVehicle);
+}
+
 bool CPlayerInfo::IsPlayerInRemoteMode()
 {
     if (pRemoteVehicle)
@@ -145,14 +155,29 @@ bool CPlayerInfo::IsPlayerInRemoteMode()
     return false;
 }
 
-// PC checks for a door to get in by here, before working out the distance, where Android does it in EvaluateCarPosition
-void CPlayerInfo::SetLastTargetVehicle(CVehicle *pTargetVehicle)
+// PC has no GetNearestCarDoor check here: FindClosestCarSectorList has made it
+void CPlayerInfo::EvaluateCarPosition(CEntity *pEntity, CPed *pPed, float Distance, float *pCloseness,
+                                      CVehicle **ppClosestVehicle)
 {
-    if (pLastTargetVehicle)
-        CLEAN_UP_REFERENCE(pLastTargetVehicle, (CEntity **)&pLastTargetVehicle);
-    pLastTargetVehicle = pTargetVehicle;
-    if (pTargetVehicle)
-        REGISTER_REFERENCE(pTargetVehicle, (CEntity **)&pLastTargetVehicle);
+    float PedOrientation, CarOrientation, AngleDiff, Closeness;
+
+    PedOrientation = CGeneral::GetATanOfXY(pPed->GetMatrix().GetForward().x, pPed->GetMatrix().GetForward().y);
+    CarOrientation = CGeneral::GetATanOfXY(pEntity->GetPosition().x - pPed->GetPosition().x,
+                                           pEntity->GetPosition().y - pPed->GetPosition().y);
+    AngleDiff = PedOrientation - CarOrientation;
+    while (AngleDiff > PI)
+        AngleDiff -= TWOPI;
+    while (AngleDiff < -PI)
+        AngleDiff += TWOPI;
+    AngleDiff = ABS(AngleDiff);
+
+    Closeness = (10.0f - Distance) * (1.0f - AngleDiff / TWOPI);
+
+    if (Closeness >= *pCloseness)
+    {
+        *pCloseness = Closeness;
+        *ppClosestVehicle = (CVehicle *)pEntity;
+    }
 }
 
 void CPlayerInfo::FindClosestCarSectorList(CPtrList &list, CPed *pPed, float MinX, float MinY, float MaxX, float MaxY,
@@ -232,31 +257,6 @@ void CPlayerInfo::FindClosestCarSectorList(CPtrList &list, CPed *pPed, float Min
                 }
             }
         }
-    }
-}
-
-// PC has no GetNearestCarDoor check here: FindClosestCarSectorList has made it
-void CPlayerInfo::EvaluateCarPosition(CEntity *pEntity, CPed *pPed, float Distance, float *pCloseness,
-                                      CVehicle **ppClosestVehicle)
-{
-    float PedOrientation, CarOrientation, AngleDiff, Closeness;
-
-    PedOrientation = CGeneral::GetATanOfXY(pPed->GetMatrix().GetForward().x, pPed->GetMatrix().GetForward().y);
-    CarOrientation = CGeneral::GetATanOfXY(pEntity->GetPosition().x - pPed->GetPosition().x,
-                                           pEntity->GetPosition().y - pPed->GetPosition().y);
-    AngleDiff = PedOrientation - CarOrientation;
-    while (AngleDiff > PI)
-        AngleDiff -= TWOPI;
-    while (AngleDiff < -PI)
-        AngleDiff += TWOPI;
-    AngleDiff = ABS(AngleDiff);
-
-    Closeness = (10.0f - Distance) * (1.0f - AngleDiff / TWOPI);
-
-    if (Closeness >= *pCloseness)
-    {
-        *pCloseness = Closeness;
-        *ppClosestVehicle = (CVehicle *)pEntity;
     }
 }
 

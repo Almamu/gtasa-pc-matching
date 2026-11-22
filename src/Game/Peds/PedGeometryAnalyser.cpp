@@ -70,51 +70,6 @@ int CPedGeometryAnalyser::ComputePedShotSide(const CPed &ped, const CVector &Sho
     return quadrant;
 }
 
-int CPedGeometryAnalyser::ComputePedHitSide(const CPed &ped, const CPhysical &physical)
-{
-    return ComputePedHitSide(ped, physical.m_vecMoveSpeed);
-}
-
-int CPedGeometryAnalyser::ComputePedHitSide(const CPed &ped, const CVector &vHitVel)
-{
-    CVector vPhysicalDir;
-    vPhysicalDir.FromMultiply(vHitVel, -1.0f);
-    vPhysicalDir.Normalise();
-
-    CVector vPedDirs[4];
-    ComputeEntityDirs(ped, vPedDirs);
-
-    float fBestDot = -1.0f;
-    // Class RV (#3296, 2026-11-20): libGTASA's iDir is const_value 0 (Android's `int iDir = 0;`), but PC's code has no
-    // initialiser: when the first test fails it copies iDir's stack slot unassigned (mov ecx,[esp+44h] at 5f1ef5, the
-    // slot cl shares with fDot, stored at 5f1eda), and `= 0` gives other code under cl. PC's revision declares it bare.
-    int iDir;
-    int i;
-    for (i = 0; i < 4; i++)
-    {
-        const float fDot = DotProduct(vPhysicalDir, vPedDirs[i]);
-        if (fDot >= fBestDot)
-        {
-            fBestDot = fDot;
-            iDir = i;
-        }
-    }
-    return iDir;
-}
-
-int CPedGeometryAnalyser::ComputeEntityHitSide(const CPed &ped, CEntity &entity)
-{
-    return ComputeEntityHitSide(ped.GetPosition(), entity);
-}
-
-int CPedGeometryAnalyser::ComputeEntityHitSide(const CVector &vPos, CEntity &entity)
-{
-    CVector normals[4];
-    float ds[4];
-    ComputeEntityBoundingBoxSegmentPlanes(vPos.z, entity, normals, ds);
-    return ComputeEntityHitSide(vPos, normals, ds);
-}
-
 int CPedGeometryAnalyser::ComputeEntityHitSide(const CVector &vPos, const CVector *segmentplane_normals,
                                                const float *segmentplane_ds)
 {
@@ -146,18 +101,6 @@ void CPedGeometryAnalyser::ComputeEntityDirs(const CEntity &entity, CVector *dir
     dirs[3] = vEntityRight;
 }
 
-void CPedGeometryAnalyser::ComputeEntityBoundingBoxCentre(const float fHeight, CEntity &entity, CVector &vCentre)
-{
-    ComputeEntityBoundingBoxCentreUncachedAll(fHeight, entity, vCentre);
-}
-
-void CPedGeometryAnalyser::ComputeEntityBoundingBoxCentreUncachedAll(float fHeight, CEntity &entity, CVector &vCentre)
-{
-    CVector corners[4];
-    ComputeEntityBoundingBoxCorners(fHeight, entity, corners);
-    ComputeEntityBoundingBoxCentreUncached(fHeight, corners, vCentre);
-}
-
 void CPedGeometryAnalyser::ComputeEntityBoundingBoxCentreUncached(const float fHeight, const CVector *corners,
                                                                   CVector &vCentre)
 {
@@ -172,9 +115,129 @@ void CPedGeometryAnalyser::ComputeEntityBoundingBoxCentreUncached(const float fH
     vCentre.y *= 0.25f;
 }
 
-void CPedGeometryAnalyser::ComputeEntityBoundingBoxCorners(const float fHeight, CEntity &entity, CVector *corners)
+bool CPedGeometryAnalyser::ComputeRouteRoundSphere(const CPed &ped, const CColSphere &sphere,
+                                                   const CVector &vStartPoint, const CVector &vTarget,
+                                                   CVector &vNewTarget, CVector &vDetourTarget)
 {
+    CVector v1;
+    CVector v2;
+    const CVector &v = ped.GetPosition();
+    CVector w;
+
+    vNewTarget = vTarget;
+
+    if (sphere.IntersectPoint(vTarget))
+    {
+        w.FromSubtract(vTarget, vStartPoint);
+        w.Normalise();
+        if (sphere.IntersectRay(v, w, v1, v2))
+            vNewTarget = v2;
+    }
+
+    w.FromSubtract(vNewTarget, v);
+    w.Normalise();
+    if (!sphere.IntersectRay(vNewTarget, w, v1, v2))
+    {
+        vDetourTarget = vNewTarget;
+        return false;
+    }
+
+    CVector vVecToTarget = vNewTarget - v;
+    CVector vVecToFirstIntersection = v1 - v;
+    if (vVecToTarget.MagnitudeSqr() < vVecToFirstIntersection.MagnitudeSqr())
+    {
+        vDetourTarget = vNewTarget;
+        return false;
+    }
+
+    if (sphere.IntersectRay(v, w, v1, v2))
+    {
+        CVector vDiff;
+        vDiff.FromSubtract(sphere.m_vecCentre, v);
+        const float t = DotProduct(vDiff, w);
+        CVector vPos = w;
+        vPos *= t;
+        vPos += v;
+        vDiff.FromSubtract(vPos, sphere.m_vecCentre);
+        vDiff.Normalise();
+        vDiff *= sphere.m_fRadius;
+        vDetourTarget.FromAdd(sphere.m_vecCentre, vDiff);
+    }
+    return true;
+}
+
+bool CPedGeometryAnalyser::CanPedJumpObstacle(const CPed &ped, const CEntity &entity)
+{
+    if (entity.m_nFlags.bIsTempBuilding)
+        return false;
+
+    const CVector &v1 = ped.GetPosition();
+    const CVector &vDir = ped.GetMatrix().GetForward();
+    CVector v2;
+    v2.FromAdd(v1, vDir);
+    return CWorld::GetIsLineOfSightClear(v1, v2, true, false, false, true, false, false, false);
+}
+
+int CPedGeometryAnalyser::ComputeBuildingHitPoints(const CVector &vStart, const CVector &vTarget)
+{
+    CColPoint colPointTmp;
+    CEntity *pHitEntityTmp;
+    CWorld::ProcessLineOfSight(vStart, vTarget, colPointTmp, pHitEntityTmp, true, false, false, false, true, false,
+                               false, false);
+    int iNoOfHitPoints = CWorld::ms_iProcessLineNumCrossings;
+    return iNoOfHitPoints;
+}
+
+int CPedGeometryAnalyser::ComputePedHitSide(const CPed &ped, const CVector &vHitVel)
+{
+    CVector vPhysicalDir;
+    vPhysicalDir.FromMultiply(vHitVel, -1.0f);
+    vPhysicalDir.Normalise();
+
+    CVector vPedDirs[4];
+    ComputeEntityDirs(ped, vPedDirs);
+
+    float fBestDot = -1.0f;
+    // Class RV (#3296, 2026-11-20): libGTASA's iDir is const_value 0 (Android's `int iDir = 0;`), but PC's code has no
+    // initialiser: when the first test fails it copies iDir's stack slot unassigned (mov ecx,[esp+44h] at 5f1ef5, the
+    // slot cl shares with fDot, stored at 5f1eda), and `= 0` gives other code under cl. PC's revision declares it bare.
+    int iDir;
+    int i;
+    for (i = 0; i < 4; i++)
+    {
+        const float fDot = DotProduct(vPhysicalDir, vPedDirs[i]);
+        if (fDot >= fBestDot)
+        {
+            fBestDot = fDot;
+            iDir = i;
+        }
+    }
+    return iDir;
+}
+
+void CPedGeometryAnalyser::ComputeEntityBoundingBoxPlanesUncachedAll(const float fHeight, CEntity &entity,
+                                                                     CVector *out_normals, float *out_ds)
+{
+    CVector corners[4];
     ComputeEntityBoundingBoxCornersUncached(fHeight, entity, corners);
+    ComputeEntityBoundingBoxPlanesUncached(fHeight, corners, out_normals, out_ds);
+}
+
+void CPedGeometryAnalyser::ComputeEntityBoundingBoxSegmentPlanesUncachedAll(const float fHeight, CEntity &entity,
+                                                                            CVector *normals, float *ds)
+{
+    CVector corners[4];
+    ComputeEntityBoundingBoxCornersUncached(fHeight, entity, corners);
+    CVector vCenter;
+    ComputeEntityBoundingBoxCentreUncached(fHeight, corners, vCenter);
+    ComputeEntityBoundingBoxSegmentPlanesUncached(corners, vCenter, normals, ds);
+}
+
+bool CPedGeometryAnalyser::GetIsLineOfSightClear(const CVector &vStart, const CVector &vTarget, CEntity &entity)
+{
+    CColLine line(vStart, vTarget);
+    return !CCollision::TestLineOfSight(line, entity.GetMatrix(), CModelInfo::GetColModel(entity.GetModelIndex()),
+                                        false, false);
 }
 
 // The four brackets are libGTASA's columns: is_tall's line (372) has its first load at column 46 and `-` at 48, the
@@ -185,6 +248,316 @@ void CPedGeometryAnalyser::ComputeEntityBoundingBoxCorners(const float fHeight, 
 // the columns back. The 6.0f is a constant of the file (86c6a8), right after ms_fClearTargetSearchDistance; Android
 // folds it, and libGTASA's DWARF names it ms_EntityIsTall (a const float of 6.0).
 static const float ms_EntityIsTall = 6.0f;
+
+void CPedGeometryAnalyser::ComputeEntityBoundingBoxPlanesUncached(const float fHeight, const CVector *in_corners,
+                                                                  CVector *out_normals, float *out_ds)
+{
+    CVector v0 = in_corners[3];
+    int i;
+    for (i = 0; i < 4; i++)
+    {
+        const CVector &v1 = in_corners[i];
+        CVector w = v1 - v0;
+        w.Normalise();
+        out_normals[i] = CVector(w.y, -w.x, 0.0f);
+        out_ds[i] = -DotProduct(v0, out_normals[i]);
+        v0 = v1;
+    }
+}
+
+void CPedGeometryAnalyser::ComputeEntityBoundingBoxSegmentPlanesUncached(const CVector *in_corners, CVector &in_center,
+                                                                         CVector *normals, float *ds)
+{
+    int i;
+    for (i = 0; i < 4; i++)
+    {
+        CVector vDir;
+        vDir.FromSubtract(in_corners[i], in_center);
+        normals[i] = CVector(-vDir.y, vDir.x, 0.0f);
+        // The corner second, where Android passes it first (#1092): DotProduct's argument temporaries are numbered in
+        // argument order ($T26638/$T26639 in the commute log), each product loads the higher-numbered one first, and
+        // the original loads the corner's components first
+        ds[i] = -DotProduct(normals[i], in_corners[i]);
+    }
+}
+
+bool CPedGeometryAnalyser::CanPedTargetPoint(const CPed &ped, const CVector &vTarget, const bool bUseDirectionTest)
+{
+    const CVector &vPedDir = ped.GetMatrix().GetForward();
+    CVector vDiff;
+    vDiff.FromSubtract(vTarget, ped.GetPosition());
+    if (bUseDirectionTest && DotProduct(vDiff, vPedDir) < 0.0f)
+        return false;
+    if (vDiff.MagnitudeSqr() > ms_fTargetRange * ms_fTargetRange)
+        return false;
+
+    CVector vEye = ped.GetPosition() + CVector(0.0f, 0.0f, 0.75f);
+    return CWorld::GetIsLineOfSightClear(vEye, vTarget, true, false, false, true, false, true, false);
+}
+
+bool CPedGeometryAnalyser::CanPedTargetPed(CPed &targetter, CPed &targettee, const bool bUseDirectionTest)
+{
+    CVector vEye = targettee.GetPosition() + CVector(0.0f, 0.0f, 0.75f);
+    if (targettee.GetPedIntelligence()->GetTaskSecondaryDuck())
+        vEye.z += -1.0f;
+    return CanPedTargetPoint(targetter, vEye, bUseDirectionTest);
+}
+
+bool CPedGeometryAnalyser::IsInAir(const CPed &ped)
+{
+    if (ped.m_nPedFlags.bInVehicle ||
+        (ped.GetPedIntelligence()->GetTaskActive() &&
+         (ped.GetPedIntelligence()->GetTaskSwim() || ped.GetPedIntelligence()->GetTaskJetPack() ||
+          ped.GetPedIntelligence()->GetTaskActiveSimplest()->GetTaskType() == CTaskTypes::TASK_SIMPLE_CLIMB)))
+        return false;
+    else
+    {
+        // the PC code sets bIsJumping in an if, reads ms_fInAirOffset where Android has 1.5f, tests bGetGround first and
+        // sets it only when the sphere test hits
+        bool bIsJumping = false;
+        if (ped.GetPedIntelligence()->GetTaskActive() &&
+            ped.GetPedIntelligence()->GetTaskActive()->GetTaskType() == CTaskTypes::TASK_COMPLEX_JUMP)
+            bIsJumping = true;
+        CVector vecStart = ped.GetPosition();
+        float fEndZ = ped.GetPosition().z - ms_fInAirOffset;
+        CColPoint colPoint;
+        CEntity *pEntity;
+        bool bGetGround = CWorld::ProcessVerticalLine(vecStart, fEndZ, colPoint, pEntity, true, true, false, true,
+                                                      false, false, NULL);
+        if (!bGetGround && !bIsJumping)
+        {
+            vecStart.z -= 1.0f;
+            if (CWorld::TestSphereAgainstWorld(vecStart, 0.15f, (CEntity *)&ped, true, false, false, false, false,
+                                               false))
+                bGetGround = true;
+        }
+        return !bGetGround;
+    }
+}
+
+bool CPedGeometryAnalyser::ComputeClosestSurfacePoint(const CVector &pos, const CVector *corners,
+                                                      CVector &vClosestPoint)
+{
+    bool bFoundPoint = false;
+    float fMin2 = FLT_MAX;
+    int i;
+
+    for (i = 0; i < 4; i++)
+    {
+        const int i0 = i % 4;
+        const int i1 = (i + 1) % 4;
+        const CVector &v0 = corners[i0];
+        const CVector &v1 = corners[i1];
+        CVector w;
+        w.FromSubtract(v1, v0);
+        const float l = w.Magnitude();
+        const float lInverse = 1.0f / l;
+        w *= lInverse;
+        CVector pv;
+        pv.FromSubtract(pos, v0);
+        const float t = DotProduct(pv, w);
+        if (t >= 0.0f && t <= l)
+        {
+            CVector vt = w;
+            vt *= t;
+            vt += v0;
+            CVector vDiff;
+            vDiff.FromSubtract(pos, vt);
+            const float f2 = vDiff.MagnitudeSqr();
+            if (f2 < fMin2)
+            {
+                fMin2 = f2;
+                vClosestPoint = vt;
+                bFoundPoint = true;
+            }
+        }
+    }
+
+    if (!bFoundPoint)
+    {
+        for (i = 0; i < 4; i++)
+        {
+            CVector vDiff;
+            vDiff.FromSubtract(corners[i], pos);
+            const float f2 = vDiff.MagnitudeSqr();
+            if (f2 < fMin2)
+            {
+                fMin2 = f2;
+                vClosestPoint = corners[i];
+                bFoundPoint = true;
+            }
+        }
+    }
+
+    return bFoundPoint;
+}
+
+int CPedGeometryAnalyser::IsWanderPathClear(const CVector &vStart, const CVector &vEnd, const float fMaxHeightChange,
+                                            const int iMaxNoOfSamples)
+{
+    if (CMaths::Abs(vStart.z - vEnd.z) > fMaxHeightChange)
+        return WANDER_PATH_BLOCKED_HEIGHT;
+
+    const float fHeight = vStart.z < vEnd.z ? vStart.z : vEnd.z;
+    // the original's form, where Android copies vStart and vEnd and passes CVector(startPos.x, startPos.y, fHeight): in
+    // libGTASA.so's line table the ends' loads are at 1553:26 and 1554:22, the `x` of `CVector startPos(vStart.x` and
+    // `CVector endPos(vEnd.x` (Android's `= vStart` would be at 21 and 19), and the call's two argument copies at 1573:36
+    // and 1573:54, with the call at 6: `if(!CWorld::GetIsLineOfSightClear(CVector(startPos),CVector(endPos), ...`
+    // gives exactly those columns under the original's clang, and Android's arguments don't fit
+    CVector startPos(vStart.x, vStart.y, fHeight);
+    CVector endPos(vEnd.x, vEnd.y, fHeight);
+    if (!CWorld::GetIsLineOfSightClear(CVector(startPos), CVector(endPos), true, false, false, false, false, false,
+                                       false))
+        return WANDER_PATH_BLOCKED_LOS;
+
+    CVector w = vEnd - vStart;
+    const float l = w.Magnitude();
+    int iNoOfSamples = (int)CMaths::Floor(l);
+    if (iNoOfSamples > iMaxNoOfSamples)
+        iNoOfSamples = iMaxNoOfSamples;
+    if (iNoOfSamples == 0)
+        return WANDER_PATH_CLEAR;
+
+    w.Normalise();
+    int i;
+    for (i = 1; i < iNoOfSamples; i++)
+    {
+        const CVector v = vStart + w * (float)i;
+        float fWaterZ;
+        if (CWaterLevel::GetWaterLevel(v.x, v.y, v.z, &fWaterZ, false, NULL))
+        {
+            const CVector vWaterPos(v.x, v.y, fWaterZ);
+            const float fEndZ = vStart.z > vEnd.z ? vStart.z : vEnd.z;
+            CColPoint colPoint;
+            CEntity *pHitEntity = NULL;
+            if (!CWorld::ProcessVerticalLine(vWaterPos, fEndZ, colPoint, pHitEntity, true, false, false, false, false,
+                                             false, NULL))
+                return WANDER_PATH_BLOCKED_WATER;
+        }
+    }
+
+    CColPoint colPoint;
+    CEntity *pHitEntity = NULL;
+    if (!CWorld::ProcessVerticalLine(vStart, vStart.z - 5.0f, colPoint, pHitEntity, true, false, false, false, false,
+                                     false, NULL))
+        return WANDER_PATH_BLOCKED_SHARP_DROP;
+
+    float z = colPoint.GetPosition().z + 0.5f;
+    for (i = 1; i < iNoOfSamples; i++)
+    {
+        CVector v1 = vStart + w * (float)i;
+        v1.z = z;
+        if (!CWorld::ProcessVerticalLine(v1, v1.z - 2.0f, colPoint, pHitEntity, true, false, false, false, false, false,
+                                         NULL))
+            return WANDER_PATH_BLOCKED_SHARP_DROP;
+        if (CMaths::Abs(colPoint.GetPosition().z - z) > 1.0f)
+            return WANDER_PATH_BLOCKED_SHARP_DROP;
+        z = colPoint.GetPosition().z + 0.5f;
+    }
+
+    return WANDER_PATH_CLEAR;
+}
+
+bool CPedGeometryAnalyser::CanPedJumpObstacle(const CPed &ped, const CEntity &entity, const CVector &vContactNormal,
+                                              const CVector &vContactPos)
+{
+    CVector vecWaistPos, vecTestAheadPos;
+    vecWaistPos = ped.GetPosition();
+    vecTestAheadPos = ped.GetMatrix().GetForward();
+
+    if (entity.m_nFlags.bIsTempBuilding)
+        return false;
+
+    if (g_surfaceInfos.IsShallowWater(ped.m_LastMaterialToHaveBeenStandingOn))
+        return true;
+
+    if (vContactNormal.z > 0.17f)
+    {
+        if (vContactNormal.z > 0.9f)
+            return false;
+
+        CColModel &PedCol = CModelInfo::GetColModel(ped.GetModelIndex());
+        CCollisionData *pPedColData = PedCol.GetCollisionData();
+        vecWaistPos.z +=
+            pPedColData->m_pSphereArray[0].m_vecCentre.z - vContactNormal.z * pPedColData->m_pSphereArray[0].m_fRadius;
+
+        float fHorizontalNormalMag = vContactNormal.Magnitude2D();
+        if (vContactNormal.z > 0.5f)
+        {
+            vecTestAheadPos.x = -vContactNormal.x;
+            vecTestAheadPos.y = -vContactNormal.y;
+            vecTestAheadPos.z = 0.0f;
+            vecTestAheadPos /= fHorizontalNormalMag;
+            vecTestAheadPos += vecTestAheadPos * fHorizontalNormalMag * pPedColData->m_pSphereArray[0].m_fRadius;
+            // Android has MIN(2.0f / fHorizontalNormalMag, 4.0f): the original compares 4.0f against the quotient
+            vecTestAheadPos *= MIN(4.0f, 2.0f / fHorizontalNormalMag);
+        }
+        else
+            vecTestAheadPos += vecTestAheadPos * fHorizontalNormalMag * pPedColData->m_pSphereArray[0].m_fRadius;
+    }
+    else
+    {
+        if (!CPedGroups::IsInPlayersGroup(&ped))
+            vecWaistPos.z += -0.15f;
+    }
+
+    if (CWorld::GetIsLineOfSightClear(vecWaistPos, vecWaistPos + vecTestAheadPos, true, false, false, true, false,
+                                      false, false))
+    {
+        CVector vLandTestPos = vecTestAheadPos * 3.0f + vecWaistPos;
+        bool bGroundFound = false;
+        const float fGroundZ =
+            CWorld::FindGroundZFor3DCoord(vLandTestPos.x, vLandTestPos.y, vLandTestPos.z, &bGroundFound, NULL);
+        const float fDiff = vLandTestPos.z - fGroundZ;
+        if (bGroundFound && fDiff < 3.0f)
+            return true;
+    }
+
+    return false;
+}
+
+const CPed *CPedGeometryAnalyser::GetNearestPed(const CVector &vPos)
+{
+    CPed *pNearestPed = NULL;
+    float fNearestDist2 = FLT_MAX;
+    CPedPool &pool = CPools::GetPedPool();
+    int32 i = pool.GetSize();
+    while (i--)
+    {
+        CPed *pPed = pool.GetSlot(i);
+        if (pPed)
+        {
+            CVector vDiff;
+            vDiff.FromSubtract(vPos, pPed->GetPosition());
+            const float fDist2 = vDiff.MagnitudeSqr();
+            if (fDist2 < fNearestDist2)
+            {
+                fNearestDist2 = fDist2;
+                pNearestPed = pPed;
+            }
+        }
+    }
+    return pNearestPed;
+}
+
+// The last loop counts at its top against (int)(...) + 1, as the original does: with Android's `<=` and the count at
+// the bottom, cl keeps bClear in bl and swaps vStart's and the counters' registers through the whole function. The
+// fRadius local loads the radius once, as the original does
+// declared in PedIntelligence.h with no body, as Android's is
+inline int CPedIntelligence::GetMaxNumVehiclesInRange() const
+{
+    return CEntityScanner::MAX_NUM_ENTITIES;
+}
+
+int CPedGeometryAnalyser::ComputePedHitSide(const CPed &ped, const CPhysical &physical)
+{
+    return ComputePedHitSide(ped, physical.m_vecMoveSpeed);
+}
+
+void CPedGeometryAnalyser::ComputeEntityBoundingBoxCorners(const float fHeight, CEntity &entity, CVector *corners)
+{
+    ComputeEntityBoundingBoxCornersUncached(fHeight, entity, corners);
+}
 
 bool CPedGeometryAnalyser::ComputeEntityBoundingBoxCornersUncached(const float fHeight, CEntity &entity,
                                                                    CVector *corners)
@@ -372,60 +745,120 @@ void CPedGeometryAnalyser::ComputeEntityBoundingBoxPlanes(const float fHeight, C
     ComputeEntityBoundingBoxPlanesUncachedAll(fHeight, entity, out_normals, out_ds);
 }
 
-void CPedGeometryAnalyser::ComputeEntityBoundingBoxPlanesUncachedAll(const float fHeight, CEntity &entity,
-                                                                     CVector *out_normals, float *out_ds)
-{
-    CVector corners[4];
-    ComputeEntityBoundingBoxCornersUncached(fHeight, entity, corners);
-    ComputeEntityBoundingBoxPlanesUncached(fHeight, corners, out_normals, out_ds);
-}
-
-void CPedGeometryAnalyser::ComputeEntityBoundingBoxPlanesUncached(const float fHeight, const CVector *in_corners,
-                                                                  CVector *out_normals, float *out_ds)
-{
-    CVector v0 = in_corners[3];
-    int i;
-    for (i = 0; i < 4; i++)
-    {
-        const CVector &v1 = in_corners[i];
-        CVector w = v1 - v0;
-        w.Normalise();
-        out_normals[i] = CVector(w.y, -w.x, 0.0f);
-        out_ds[i] = -DotProduct(v0, out_normals[i]);
-        v0 = v1;
-    }
-}
-
 void CPedGeometryAnalyser::ComputeEntityBoundingBoxSegmentPlanes(const float fHeight, CEntity &entity, CVector *normals,
                                                                  float *ds)
 {
     ComputeEntityBoundingBoxSegmentPlanesUncachedAll(fHeight, entity, normals, ds);
 }
 
-void CPedGeometryAnalyser::ComputeEntityBoundingBoxSegmentPlanesUncachedAll(const float fHeight, CEntity &entity,
-                                                                            CVector *normals, float *ds)
+bool CPedGeometryAnalyser::ComputeClosestSurfacePoint(const CVector &pos, CEntity &entity, CVector &vClosestPoint)
 {
     CVector corners[4];
-    ComputeEntityBoundingBoxCornersUncached(fHeight, entity, corners);
-    CVector vCenter;
-    ComputeEntityBoundingBoxCentreUncached(fHeight, corners, vCenter);
-    ComputeEntityBoundingBoxSegmentPlanesUncached(corners, vCenter, normals, ds);
+    ComputeEntityBoundingBoxCorners(pos.z, entity, corners);
+    return ComputeClosestSurfacePoint(pos, corners, vClosestPoint);
 }
 
-void CPedGeometryAnalyser::ComputeEntityBoundingBoxSegmentPlanesUncached(const CVector *in_corners, CVector &in_center,
-                                                                         CVector *normals, float *ds)
+void CPedGeometryAnalyser::ComputeMoveDirToAvoidEntity(const CPed &ped, CEntity &entity, CVector &vMoveDir)
 {
-    int i;
-    for (i = 0; i < 4; i++)
+    CVector normals[4];
+    float ds[4];
+    ComputeEntityBoundingBoxPlanes(ped.GetPosition().z, entity, normals, ds);
+
+    const float fLeftDist = DotProduct(normals[1], ped.GetPosition()) + ds[1];
+    const float fRightDist = DotProduct(normals[3], ped.GetPosition()) + ds[3];
+
+    if (fLeftDist > 0.0f)
+        vMoveDir = normals[1];
+    else if (fRightDist > 0.0f)
+        vMoveDir = normals[3];
+    else if (fLeftDist > fRightDist)
+        vMoveDir = normals[1];
+    else
+        vMoveDir = normals[3];
+}
+
+bool CPedGeometryAnalyser::LiesInsideBoundingBox(const CPed &ped, const CVector &vPos, CEntity &entity)
+{
+    CVector vDiff;
+    vDiff.FromSubtract(vPos, entity.GetPosition());
+    const float f2 = vDiff.MagnitudeSqr();
+    const float fRadius = entity.GetBoundRadius();
+    // the bracket is the original's: libGTASA's row for the product sits at column 18, which with the file's tight
+    // products (line 2184 below) is `if(f2 < (fRadius*fRadius))`; it adds the late C2 temporary that moves the loop's
+    // walking pointer off the pos.y temporary's number mod 4, so pos.y loads first (docs/symptoms/*late-temporaries*)
+    if (f2 < (fRadius * fRadius))
     {
-        CVector vDir;
-        vDir.FromSubtract(in_corners[i], in_center);
-        normals[i] = CVector(-vDir.y, vDir.x, 0.0f);
-        // The corner second, where Android passes it first (#1092): DotProduct's argument temporaries are numbered in
-        // argument order ($T26638/$T26639 in the commute log), each product loads the higher-numbered one first, and
-        // the original loads the corner's components first
-        ds[i] = -DotProduct(normals[i], in_corners[i]);
+        CVector normals[4];
+        float ds[4];
+        ComputeEntityBoundingBoxPlanes(ped.GetPosition().z, entity, normals, ds);
+        for (int i = 0; i < 4; i++)
+        {
+            const float f = DotProduct(vPos, normals[i]) + ds[i];
+            if (f < 0.0f)
+                return true;
+        }
     }
+    return false;
+}
+
+bool CPedGeometryAnalyser::IsEntityBlockingTarget(CEntity *pEntity, const CVector &pos, float radius)
+{
+    CVector vDiff = pEntity->GetPosition() - pos;
+    if (CMaths::Abs(vDiff.z) > 3.0f)
+        return false;
+    // libGTASA's rows (`*` at 53, `+` at 80, `*` at 88) fit the bound radius product first and the sum in brackets
+    if (vDiff.Magnitude2D() > (pEntity->GetBoundRadius() * pEntity->GetBoundRadius() + radius * radius))
+        return false;
+
+    CVector normals[4];
+    float dists[4];
+    float dot;
+    // Accepted as the original's: UB, a bracket libGTASA's columns can't see
+    // (maintainer, 2026-11-20, #3296; was FAKEMATCH #3460).
+    // The bracket is cl's: without it the loop's dot product loads pos.x first (4 bytes); with it,
+    // the loop's walking pointer moves two late temporaries on, so pos.y loads first. libGTASA's row 2193 puts the `*`
+    // at 25, where Android's `radius * 0.5f` has it at one tab (2198's `dists[s]` at 39 fits two); ours is at 26. r15c
+    // with each form spliced into Android's file: same code and DWARF for all, the original's row for Android's form
+    // and a tight `(radius*0.5f)` only. No row can show a bracket round a whole initialiser, which UB accepts
+    float obscVal = (radius * 0.5f);
+    ComputeEntityBoundingBoxPlanes(pEntity->GetPosition().z, *pEntity, normals, dists);
+    for (int s = 0; s < 4; s++)
+    {
+        dot = DotProduct(normals[s], pos) + dists[s];
+        if (dot + obscVal > 0.0f)
+            return false;
+    }
+    return true;
+}
+
+int CPedGeometryAnalyser::ComputeEntityHitSide(const CVector &vPos, CEntity &entity)
+{
+    CVector normals[4];
+    float ds[4];
+    ComputeEntityBoundingBoxSegmentPlanes(vPos.z, entity, normals, ds);
+    return ComputeEntityHitSide(vPos, normals, ds);
+}
+
+void CPedGeometryAnalyser::ComputeEntityBoundingBoxCentreUncachedAll(float fHeight, CEntity &entity, CVector &vCentre)
+{
+    CVector corners[4];
+    ComputeEntityBoundingBoxCorners(fHeight, entity, corners);
+    ComputeEntityBoundingBoxCentreUncached(fHeight, corners, vCentre);
+}
+
+bool CPedGeometryAnalyser::ComputeClosestSurfacePoint(const CPed &ped, CEntity &entity, CVector &vClosestPoint)
+{
+    return ComputeClosestSurfacePoint(ped.GetPosition(), entity, vClosestPoint);
+}
+
+int CPedGeometryAnalyser::ComputeEntityHitSide(const CPed &ped, CEntity &entity)
+{
+    return ComputeEntityHitSide(ped.GetPosition(), entity);
+}
+
+void CPedGeometryAnalyser::ComputeEntityBoundingBoxCentre(const float fHeight, CEntity &entity, CVector &vCentre)
+{
+    ComputeEntityBoundingBoxCentreUncachedAll(fHeight, entity, vCentre);
 }
 
 void CPedGeometryAnalyser::ComputeEntityBoundingSphere(const CPed &ped, CEntity &entity, CColSphere &sphere)
@@ -444,13 +877,6 @@ void CPedGeometryAnalyser::ComputeEntityBoundingSphere(const CPed &ped, CEntity 
     }
     fRadius = CMaths::Sqrt(fRadius) * 1.1f;
     sphere.Set(fRadius, vCentre, 0, 0, 255);
-}
-
-int CPedGeometryAnalyser::ComputeRouteRoundEntityBoundingBox(const CPed &ped, CEntity &entity,
-                                                             const CVector &vTargetPos, CPointRoute &route,
-                                                             int iForceDirection)
-{
-    return ComputeRouteRoundEntityBoundingBox(ped, ped.GetPosition(), entity, vTargetPos, route, iForceDirection);
 }
 
 // Where PC's code differs from Android's source, read off the asm: the tolerance loop's last two arms test the int
@@ -827,126 +1253,6 @@ int CPedGeometryAnalyser::ComputeRouteRoundEntityBoundingBox(const CPed &ped, co
     return iChosenPath == 1 ? 1 : 2;
 }
 
-bool CPedGeometryAnalyser::ComputeRouteRoundSphere(const CPed &ped, const CColSphere &sphere,
-                                                   const CVector &vStartPoint, const CVector &vTarget,
-                                                   CVector &vNewTarget, CVector &vDetourTarget)
-{
-    CVector v1;
-    CVector v2;
-    const CVector &v = ped.GetPosition();
-    CVector w;
-
-    vNewTarget = vTarget;
-
-    if (sphere.IntersectPoint(vTarget))
-    {
-        w.FromSubtract(vTarget, vStartPoint);
-        w.Normalise();
-        if (sphere.IntersectRay(v, w, v1, v2))
-            vNewTarget = v2;
-    }
-
-    w.FromSubtract(vNewTarget, v);
-    w.Normalise();
-    if (!sphere.IntersectRay(vNewTarget, w, v1, v2))
-    {
-        vDetourTarget = vNewTarget;
-        return false;
-    }
-
-    CVector vVecToTarget = vNewTarget - v;
-    CVector vVecToFirstIntersection = v1 - v;
-    if (vVecToTarget.MagnitudeSqr() < vVecToFirstIntersection.MagnitudeSqr())
-    {
-        vDetourTarget = vNewTarget;
-        return false;
-    }
-
-    if (sphere.IntersectRay(v, w, v1, v2))
-    {
-        CVector vDiff;
-        vDiff.FromSubtract(sphere.m_vecCentre, v);
-        const float t = DotProduct(vDiff, w);
-        CVector vPos = w;
-        vPos *= t;
-        vPos += v;
-        vDiff.FromSubtract(vPos, sphere.m_vecCentre);
-        vDiff.Normalise();
-        vDiff *= sphere.m_fRadius;
-        vDetourTarget.FromAdd(sphere.m_vecCentre, vDiff);
-    }
-    return true;
-}
-
-bool CPedGeometryAnalyser::ComputeClosestSurfacePoint(const CPed &ped, CEntity &entity, CVector &vClosestPoint)
-{
-    return ComputeClosestSurfacePoint(ped.GetPosition(), entity, vClosestPoint);
-}
-
-bool CPedGeometryAnalyser::ComputeClosestSurfacePoint(const CVector &pos, CEntity &entity, CVector &vClosestPoint)
-{
-    CVector corners[4];
-    ComputeEntityBoundingBoxCorners(pos.z, entity, corners);
-    return ComputeClosestSurfacePoint(pos, corners, vClosestPoint);
-}
-
-bool CPedGeometryAnalyser::ComputeClosestSurfacePoint(const CVector &pos, const CVector *corners,
-                                                      CVector &vClosestPoint)
-{
-    bool bFoundPoint = false;
-    float fMin2 = FLT_MAX;
-    int i;
-
-    for (i = 0; i < 4; i++)
-    {
-        const int i0 = i % 4;
-        const int i1 = (i + 1) % 4;
-        const CVector &v0 = corners[i0];
-        const CVector &v1 = corners[i1];
-        CVector w;
-        w.FromSubtract(v1, v0);
-        const float l = w.Magnitude();
-        const float lInverse = 1.0f / l;
-        w *= lInverse;
-        CVector pv;
-        pv.FromSubtract(pos, v0);
-        const float t = DotProduct(pv, w);
-        if (t >= 0.0f && t <= l)
-        {
-            CVector vt = w;
-            vt *= t;
-            vt += v0;
-            CVector vDiff;
-            vDiff.FromSubtract(pos, vt);
-            const float f2 = vDiff.MagnitudeSqr();
-            if (f2 < fMin2)
-            {
-                fMin2 = f2;
-                vClosestPoint = vt;
-                bFoundPoint = true;
-            }
-        }
-    }
-
-    if (!bFoundPoint)
-    {
-        for (i = 0; i < 4; i++)
-        {
-            CVector vDiff;
-            vDiff.FromSubtract(corners[i], pos);
-            const float f2 = vDiff.MagnitudeSqr();
-            if (f2 < fMin2)
-            {
-                fMin2 = f2;
-                vClosestPoint = corners[i];
-                bFoundPoint = true;
-            }
-        }
-    }
-
-    return bFoundPoint;
-}
-
 // The dot products' terms are summed by their address temporaries' numbers mod 4 (#2579): with Android's
 // unbracketed fDot = DotProduct(normals[i], w), the normals' x and z temporaries are 3 mod 4 and y's 1, which gives
 // the original's x, y, z in every sum (the bracketed fDot calls kept for #1988 left all three at 2 mod 4: z, y, x).
@@ -1029,255 +1335,6 @@ bool CPedGeometryAnalyser::GetIsLineOfSightClear(const CPed &ped, const CVector 
         fIntersectionLength = w.Magnitude();
     }
     return !bIntersection;
-}
-
-bool CPedGeometryAnalyser::GetIsLineOfSightClear(const CVector &vStart, const CVector &vTarget, CEntity &entity)
-{
-    CColLine line(vStart, vTarget);
-    return !CCollision::TestLineOfSight(line, entity.GetMatrix(), CModelInfo::GetColModel(entity.GetModelIndex()),
-                                        false, false);
-}
-
-int CPedGeometryAnalyser::IsWanderPathClear(const CVector &vStart, const CVector &vEnd, const float fMaxHeightChange,
-                                            const int iMaxNoOfSamples)
-{
-    if (CMaths::Abs(vStart.z - vEnd.z) > fMaxHeightChange)
-        return WANDER_PATH_BLOCKED_HEIGHT;
-
-    const float fHeight = vStart.z < vEnd.z ? vStart.z : vEnd.z;
-    // the original's form, where Android copies vStart and vEnd and passes CVector(startPos.x, startPos.y, fHeight): in
-    // libGTASA.so's line table the ends' loads are at 1553:26 and 1554:22, the `x` of `CVector startPos(vStart.x` and
-    // `CVector endPos(vEnd.x` (Android's `= vStart` would be at 21 and 19), and the call's two argument copies at 1573:36
-    // and 1573:54, with the call at 6: `if(!CWorld::GetIsLineOfSightClear(CVector(startPos),CVector(endPos), ...`
-    // gives exactly those columns under the original's clang, and Android's arguments don't fit
-    CVector startPos(vStart.x, vStart.y, fHeight);
-    CVector endPos(vEnd.x, vEnd.y, fHeight);
-    if (!CWorld::GetIsLineOfSightClear(CVector(startPos), CVector(endPos), true, false, false, false, false, false,
-                                       false))
-        return WANDER_PATH_BLOCKED_LOS;
-
-    CVector w = vEnd - vStart;
-    const float l = w.Magnitude();
-    int iNoOfSamples = (int)CMaths::Floor(l);
-    if (iNoOfSamples > iMaxNoOfSamples)
-        iNoOfSamples = iMaxNoOfSamples;
-    if (iNoOfSamples == 0)
-        return WANDER_PATH_CLEAR;
-
-    w.Normalise();
-    int i;
-    for (i = 1; i < iNoOfSamples; i++)
-    {
-        const CVector v = vStart + w * (float)i;
-        float fWaterZ;
-        if (CWaterLevel::GetWaterLevel(v.x, v.y, v.z, &fWaterZ, false, NULL))
-        {
-            const CVector vWaterPos(v.x, v.y, fWaterZ);
-            const float fEndZ = vStart.z > vEnd.z ? vStart.z : vEnd.z;
-            CColPoint colPoint;
-            CEntity *pHitEntity = NULL;
-            if (!CWorld::ProcessVerticalLine(vWaterPos, fEndZ, colPoint, pHitEntity, true, false, false, false, false,
-                                             false, NULL))
-                return WANDER_PATH_BLOCKED_WATER;
-        }
-    }
-
-    CColPoint colPoint;
-    CEntity *pHitEntity = NULL;
-    if (!CWorld::ProcessVerticalLine(vStart, vStart.z - 5.0f, colPoint, pHitEntity, true, false, false, false, false,
-                                     false, NULL))
-        return WANDER_PATH_BLOCKED_SHARP_DROP;
-
-    float z = colPoint.GetPosition().z + 0.5f;
-    for (i = 1; i < iNoOfSamples; i++)
-    {
-        CVector v1 = vStart + w * (float)i;
-        v1.z = z;
-        if (!CWorld::ProcessVerticalLine(v1, v1.z - 2.0f, colPoint, pHitEntity, true, false, false, false, false, false,
-                                         NULL))
-            return WANDER_PATH_BLOCKED_SHARP_DROP;
-        if (CMaths::Abs(colPoint.GetPosition().z - z) > 1.0f)
-            return WANDER_PATH_BLOCKED_SHARP_DROP;
-        z = colPoint.GetPosition().z + 0.5f;
-    }
-
-    return WANDER_PATH_CLEAR;
-}
-
-void CPedGeometryAnalyser::ComputeMoveDirToAvoidEntity(const CPed &ped, CEntity &entity, CVector &vMoveDir)
-{
-    CVector normals[4];
-    float ds[4];
-    ComputeEntityBoundingBoxPlanes(ped.GetPosition().z, entity, normals, ds);
-
-    const float fLeftDist = DotProduct(normals[1], ped.GetPosition()) + ds[1];
-    const float fRightDist = DotProduct(normals[3], ped.GetPosition()) + ds[3];
-
-    if (fLeftDist > 0.0f)
-        vMoveDir = normals[1];
-    else if (fRightDist > 0.0f)
-        vMoveDir = normals[3];
-    else if (fLeftDist > fRightDist)
-        vMoveDir = normals[1];
-    else
-        vMoveDir = normals[3];
-}
-
-bool CPedGeometryAnalyser::CanPedJumpObstacle(const CPed &ped, const CEntity &entity, const CVector &vContactNormal,
-                                              const CVector &vContactPos)
-{
-    CVector vecWaistPos, vecTestAheadPos;
-    vecWaistPos = ped.GetPosition();
-    vecTestAheadPos = ped.GetMatrix().GetForward();
-
-    if (entity.m_nFlags.bIsTempBuilding)
-        return false;
-
-    if (g_surfaceInfos.IsShallowWater(ped.m_LastMaterialToHaveBeenStandingOn))
-        return true;
-
-    if (vContactNormal.z > 0.17f)
-    {
-        if (vContactNormal.z > 0.9f)
-            return false;
-
-        CColModel &PedCol = CModelInfo::GetColModel(ped.GetModelIndex());
-        CCollisionData *pPedColData = PedCol.GetCollisionData();
-        vecWaistPos.z +=
-            pPedColData->m_pSphereArray[0].m_vecCentre.z - vContactNormal.z * pPedColData->m_pSphereArray[0].m_fRadius;
-
-        float fHorizontalNormalMag = vContactNormal.Magnitude2D();
-        if (vContactNormal.z > 0.5f)
-        {
-            vecTestAheadPos.x = -vContactNormal.x;
-            vecTestAheadPos.y = -vContactNormal.y;
-            vecTestAheadPos.z = 0.0f;
-            vecTestAheadPos /= fHorizontalNormalMag;
-            vecTestAheadPos += vecTestAheadPos * fHorizontalNormalMag * pPedColData->m_pSphereArray[0].m_fRadius;
-            // Android has MIN(2.0f / fHorizontalNormalMag, 4.0f): the original compares 4.0f against the quotient
-            vecTestAheadPos *= MIN(4.0f, 2.0f / fHorizontalNormalMag);
-        }
-        else
-            vecTestAheadPos += vecTestAheadPos * fHorizontalNormalMag * pPedColData->m_pSphereArray[0].m_fRadius;
-    }
-    else
-    {
-        if (!CPedGroups::IsInPlayersGroup(&ped))
-            vecWaistPos.z += -0.15f;
-    }
-
-    if (CWorld::GetIsLineOfSightClear(vecWaistPos, vecWaistPos + vecTestAheadPos, true, false, false, true, false,
-                                      false, false))
-    {
-        CVector vLandTestPos = vecTestAheadPos * 3.0f + vecWaistPos;
-        bool bGroundFound = false;
-        const float fGroundZ =
-            CWorld::FindGroundZFor3DCoord(vLandTestPos.x, vLandTestPos.y, vLandTestPos.z, &bGroundFound, NULL);
-        const float fDiff = vLandTestPos.z - fGroundZ;
-        if (bGroundFound && fDiff < 3.0f)
-            return true;
-    }
-
-    return false;
-}
-
-bool CPedGeometryAnalyser::CanPedJumpObstacle(const CPed &ped, const CEntity &entity)
-{
-    if (entity.m_nFlags.bIsTempBuilding)
-        return false;
-
-    const CVector &v1 = ped.GetPosition();
-    const CVector &vDir = ped.GetMatrix().GetForward();
-    CVector v2;
-    v2.FromAdd(v1, vDir);
-    return CWorld::GetIsLineOfSightClear(v1, v2, true, false, false, true, false, false, false);
-}
-
-bool CPedGeometryAnalyser::CanPedTargetPoint(const CPed &ped, const CVector &vTarget, const bool bUseDirectionTest)
-{
-    const CVector &vPedDir = ped.GetMatrix().GetForward();
-    CVector vDiff;
-    vDiff.FromSubtract(vTarget, ped.GetPosition());
-    if (bUseDirectionTest && DotProduct(vDiff, vPedDir) < 0.0f)
-        return false;
-    if (vDiff.MagnitudeSqr() > ms_fTargetRange * ms_fTargetRange)
-        return false;
-
-    CVector vEye = ped.GetPosition() + CVector(0.0f, 0.0f, 0.75f);
-    return CWorld::GetIsLineOfSightClear(vEye, vTarget, true, false, false, true, false, true, false);
-}
-
-bool CPedGeometryAnalyser::CanPedTargetPed(CPed &targetter, CPed &targettee, const bool bUseDirectionTest)
-{
-    CVector vEye = targettee.GetPosition() + CVector(0.0f, 0.0f, 0.75f);
-    if (targettee.GetPedIntelligence()->GetTaskSecondaryDuck())
-        vEye.z += -1.0f;
-    return CanPedTargetPoint(targetter, vEye, bUseDirectionTest);
-}
-
-bool CPedGeometryAnalyser::IsInAir(const CPed &ped)
-{
-    if (ped.m_nPedFlags.bInVehicle ||
-        (ped.GetPedIntelligence()->GetTaskActive() &&
-         (ped.GetPedIntelligence()->GetTaskSwim() || ped.GetPedIntelligence()->GetTaskJetPack() ||
-          ped.GetPedIntelligence()->GetTaskActiveSimplest()->GetTaskType() == CTaskTypes::TASK_SIMPLE_CLIMB)))
-        return false;
-    else
-    {
-        // the PC code sets bIsJumping in an if, reads ms_fInAirOffset where Android has 1.5f, tests bGetGround first and
-        // sets it only when the sphere test hits
-        bool bIsJumping = false;
-        if (ped.GetPedIntelligence()->GetTaskActive() &&
-            ped.GetPedIntelligence()->GetTaskActive()->GetTaskType() == CTaskTypes::TASK_COMPLEX_JUMP)
-            bIsJumping = true;
-        CVector vecStart = ped.GetPosition();
-        float fEndZ = ped.GetPosition().z - ms_fInAirOffset;
-        CColPoint colPoint;
-        CEntity *pEntity;
-        bool bGetGround = CWorld::ProcessVerticalLine(vecStart, fEndZ, colPoint, pEntity, true, true, false, true,
-                                                      false, false, NULL);
-        if (!bGetGround && !bIsJumping)
-        {
-            vecStart.z -= 1.0f;
-            if (CWorld::TestSphereAgainstWorld(vecStart, 0.15f, (CEntity *)&ped, true, false, false, false, false,
-                                               false))
-                bGetGround = true;
-        }
-        return !bGetGround;
-    }
-}
-
-const CPed *CPedGeometryAnalyser::GetNearestPed(const CVector &vPos)
-{
-    CPed *pNearestPed = NULL;
-    float fNearestDist2 = FLT_MAX;
-    CPedPool &pool = CPools::GetPedPool();
-    int32 i = pool.GetSize();
-    while (i--)
-    {
-        CPed *pPed = pool.GetSlot(i);
-        if (pPed)
-        {
-            CVector vDiff;
-            vDiff.FromSubtract(vPos, pPed->GetPosition());
-            const float fDist2 = vDiff.MagnitudeSqr();
-            if (fDist2 < fNearestDist2)
-            {
-                fNearestDist2 = fDist2;
-                pNearestPed = pPed;
-            }
-        }
-    }
-    return pNearestPed;
-}
-
-// The last loop counts at its top against (int)(...) + 1, as the original does: with Android's `<=` and the count at
-// the bottom, cl keeps bClear in bl and swaps vStart's and the counters' registers through the whole function. The
-// fRadius local loads the radius once, as the original does
-// declared in PedIntelligence.h with no body, as Android's is
-inline int CPedIntelligence::GetMaxNumVehiclesInRange() const
-{
-    return CEntityScanner::MAX_NUM_ENTITIES;
 }
 
 void CPedGeometryAnalyser::ComputeClearTarget(const CPed &ped, const CVector &vTarget, CVector &vClearTarget)
@@ -1373,66 +1430,9 @@ void CPedGeometryAnalyser::ComputeClearTarget(const CPed &ped, const CVector &vT
     }
 }
 
-bool CPedGeometryAnalyser::LiesInsideBoundingBox(const CPed &ped, const CVector &vPos, CEntity &entity)
+int CPedGeometryAnalyser::ComputeRouteRoundEntityBoundingBox(const CPed &ped, CEntity &entity,
+                                                             const CVector &vTargetPos, CPointRoute &route,
+                                                             int iForceDirection)
 {
-    CVector vDiff;
-    vDiff.FromSubtract(vPos, entity.GetPosition());
-    const float f2 = vDiff.MagnitudeSqr();
-    const float fRadius = entity.GetBoundRadius();
-    // the bracket is the original's: libGTASA's row for the product sits at column 18, which with the file's tight
-    // products (line 2184 below) is `if(f2 < (fRadius*fRadius))`; it adds the late C2 temporary that moves the loop's
-    // walking pointer off the pos.y temporary's number mod 4, so pos.y loads first (docs/symptoms/*late-temporaries*)
-    if (f2 < (fRadius * fRadius))
-    {
-        CVector normals[4];
-        float ds[4];
-        ComputeEntityBoundingBoxPlanes(ped.GetPosition().z, entity, normals, ds);
-        for (int i = 0; i < 4; i++)
-        {
-            const float f = DotProduct(vPos, normals[i]) + ds[i];
-            if (f < 0.0f)
-                return true;
-        }
-    }
-    return false;
-}
-
-bool CPedGeometryAnalyser::IsEntityBlockingTarget(CEntity *pEntity, const CVector &pos, float radius)
-{
-    CVector vDiff = pEntity->GetPosition() - pos;
-    if (CMaths::Abs(vDiff.z) > 3.0f)
-        return false;
-    // libGTASA's rows (`*` at 53, `+` at 80, `*` at 88) fit the bound radius product first and the sum in brackets
-    if (vDiff.Magnitude2D() > (pEntity->GetBoundRadius() * pEntity->GetBoundRadius() + radius * radius))
-        return false;
-
-    CVector normals[4];
-    float dists[4];
-    float dot;
-    // Accepted as the original's: UB, a bracket libGTASA's columns can't see
-    // (maintainer, 2026-11-20, #3296; was FAKEMATCH #3460).
-    // The bracket is cl's: without it the loop's dot product loads pos.x first (4 bytes); with it,
-    // the loop's walking pointer moves two late temporaries on, so pos.y loads first. libGTASA's row 2193 puts the `*`
-    // at 25, where Android's `radius * 0.5f` has it at one tab (2198's `dists[s]` at 39 fits two); ours is at 26. r15c
-    // with each form spliced into Android's file: same code and DWARF for all, the original's row for Android's form
-    // and a tight `(radius*0.5f)` only. No row can show a bracket round a whole initialiser, which UB accepts
-    float obscVal = (radius * 0.5f);
-    ComputeEntityBoundingBoxPlanes(pEntity->GetPosition().z, *pEntity, normals, dists);
-    for (int s = 0; s < 4; s++)
-    {
-        dot = DotProduct(normals[s], pos) + dists[s];
-        if (dot + obscVal > 0.0f)
-            return false;
-    }
-    return true;
-}
-
-int CPedGeometryAnalyser::ComputeBuildingHitPoints(const CVector &vStart, const CVector &vTarget)
-{
-    CColPoint colPointTmp;
-    CEntity *pHitEntityTmp;
-    CWorld::ProcessLineOfSight(vStart, vTarget, colPointTmp, pHitEntityTmp, true, false, false, false, true, false,
-                               false, false);
-    int iNoOfHitPoints = CWorld::ms_iProcessLineNumCrossings;
-    return iNoOfHitPoints;
+    return ComputeRouteRoundEntityBoundingBox(ped, ped.GetPosition(), entity, vTargetPos, route, iForceDirection);
 }

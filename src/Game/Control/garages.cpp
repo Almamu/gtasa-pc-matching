@@ -122,26 +122,6 @@ void CGarages::Shutdown()
     }
 }
 
-void CGarages::Init_AfterRestart()
-{
-    for (Int32 Garage = 0; Garage < NumGarages; Garage++)
-    {
-        aGarages[Garage].Type = aGarages[Garage].OriginalType;
-        aGarages[Garage].InitDoorsAtStart();
-        aGarages[Garage].m_DoorAudioEntity.Reset();
-    }
-
-    NoResprays = false;
-
-    for (Int32 C = 0; C < 4; C++)
-    {
-        for (Int32 C2 = 0; C2 < 20; C2++)
-        {
-            aCarsInSafeHouse[C2][C].ModelIndex = 0;
-        }
-    }
-}
-
 Int16 CGarages::AddOne(float BaseX, float BaseY, float BaseZ, float Point1X, float Point1Y, float Point2X,
                        float Point2Y, float CeilingZ, UInt8 Type, UInt32 ModelIndexToBeCollected, char *pName,
                        UInt32 FlagsFromMax)
@@ -298,6 +278,76 @@ void CGarages::ChangeGarageType(Int16 NumGarage, UInt8 NewType, UInt32 ModelInde
         pGarage->SetState(CGarage::GSTATE_CLOSED);
         pGarage->Openness = 0.0f;
         break;
+    }
+}
+
+bool CGarage::RightModTypeForThisGarage(CVehicle *pVeh)
+{
+    if (!pVeh)
+        return false;
+
+    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(pVeh->GetModelIndex());
+    int32 nHandlingIndex = pModelInfo->GetHandlingId();
+    tHandlingData *pHandling = mod_HandlingManager.GetPointer(nHandlingIndex);
+
+    switch (Type)
+    {
+    case GARAGE_OPEN_FOR_LOW_RIDERS:
+        if (pHandling->hFlags & HF_LOW_RIDER)
+            return true;
+        break;
+    case GARAGE_OPEN_FOR_STREET_RACERS:
+        if (pHandling->hFlags & HF_STREET_RACER)
+            return true;
+        break;
+    case GARAGE_OPEN_FOR_NORMAL_CARS:
+        if (!(pHandling->hFlags & (HF_LOW_RIDER | HF_STREET_RACER)))
+            return true;
+        break;
+    }
+    return false;
+}
+
+void CGarages::PrintMessages()
+{
+    if (CTimer::GetTimeInMilliseconds() >= MessageStartTime && CTimer::GetTimeInMilliseconds() < MessageEndTime)
+    {
+        // the original's DWARF declares pString here (Android's text nests TheText.Get in each call): cl evaluates
+        // arguments right to left, and the original calls Get before the numbers are pushed
+        char *pString;
+
+        CFont::SetScale(0.5f * (RsGlobal.screenWidth * (1.0f / 640.0f)), 1.4f * (RsGlobal.screenHeight * (1.0f / 448.0f)));
+        CFont::SetProportional(true);
+        CFont::SetBackground(false, false);
+        CFont::SetCentreSize(RsGlobal.screenWidth - 230.0f * (RsGlobal.screenWidth * (1.0f / 640.0f)));
+        CFont::SetOrientation(FO_CENTRE);
+        CFont::SetFontStyle(FO_FONT_STYLE_SPACEAGE);
+        CFont::SetColor(HudColour.GetRGBA(HUD_COLOUR_LIGHTBLUE));
+        CFont::SetEdge(2);
+        CFont::SetDropColor(CRGBA(0, 0, 0, 255));
+
+        if (MessageNumberInString2 >= 0)
+        {
+            pString = TheText.Get(MessageIDString);
+            CMessages::InsertNumberInString(pString, MessageNumberInString, MessageNumberInString2, -1, -1, -1, -1,
+                                            gGxtString);
+            CFont::PrintString(RsGlobal.screenWidth / 2, 155.0f * (RsGlobal.screenHeight * (1.0f / 448.0f)), gGxtString);
+        }
+        else if (MessageNumberInString >= 0)
+        {
+            pString = TheText.Get(MessageIDString);
+            CMessages::InsertNumberInString(pString, MessageNumberInString, -1, -1, -1, -1, -1, gGxtString);
+            CFont::PrintString(RsGlobal.screenWidth / 2, 155.0f * (RsGlobal.screenHeight * (1.0f / 448.0f)), gGxtString);
+        }
+        else
+        {
+            pString = TheText.Get(MessageIDString);
+            CFont::PrintString(RsGlobal.screenWidth / 2, 155.0f * (RsGlobal.screenHeight * (1.0f / 448.0f)), pString);
+        }
+    }
+    else
+    {
+        MessageIDString[0] = '\0';
     }
 }
 
@@ -981,6 +1031,26 @@ void CGarages::AllRespraysCloseOrOpen(bool bOpen)
     }
 }
 
+void CGarages::Init_AfterRestart()
+{
+    for (Int32 Garage = 0; Garage < NumGarages; Garage++)
+    {
+        aGarages[Garage].Type = aGarages[Garage].OriginalType;
+        aGarages[Garage].InitDoorsAtStart();
+        aGarages[Garage].m_DoorAudioEntity.Reset();
+    }
+
+    NoResprays = false;
+
+    for (Int32 C = 0; C < 4; C++)
+    {
+        for (Int32 C2 = 0; C2 < 20; C2++)
+        {
+            aCarsInSafeHouse[C2][C].ModelIndex = 0;
+        }
+    }
+}
+
 bool CGarage::IsEntityEntirelyInside3D(CEntity *pEntity, float Margin)
 {
     if (pEntity->GetPosition().x < MinX - Margin || pEntity->GetPosition().x > MaxX + Margin ||
@@ -1282,6 +1352,53 @@ void CGarage::RemoveCarsBlockingDoorNotInside()
 bool CGarages::IsThisCarWithinGarageArea(Int16 NumGarage, CEntity *pEntity)
 {
     return aGarages[NumGarage].IsEntityEntirelyInside3D(pEntity, 0.0f);
+}
+
+void CStoredCar::StoreCar(CVehicle *pCar)
+{
+    ModelIndex = pCar->GetModelIndex();
+    CoorX = pCar->GetPosition().x;
+    CoorY = pCar->GetPosition().y;
+    CoorZ = pCar->GetPosition().z;
+    iFrontX = pCar->GetMatrix().GetForward().x * 100.0f;
+    iFrontY = pCar->GetMatrix().GetForward().y * 100.0f;
+    iFrontZ = pCar->GetMatrix().GetForward().z * 100.0f;
+    Colour1 = pCar->m_colour1;
+    Colour2 = pCar->m_colour2;
+    Colour3 = pCar->m_colour3;
+    Colour4 = pCar->m_colour4;
+    RadioStation = pCar->m_VehicleAudioEntity.m_VehicleAudioSetting.RadioStation;
+    FlagsLocal = pCar->hFlagsLocal;
+    Comp1 = pCar->m_comp1;
+    Comp2 = pCar->m_comp2;
+    Bits = 0;
+    if (pCar->m_nPhysicalFlags.bNotDamagedByBullets)
+        Bits |= STOREDCAR_BULLETPROOF;
+    if (pCar->m_nPhysicalFlags.bNotDamagedByFlames)
+        Bits |= STOREDCAR_FIREPROOF;
+    if (pCar->m_nPhysicalFlags.bIgnoresExplosions)
+        Bits |= STOREDCAR_EXPLOSIONPROOF;
+    if (pCar->m_nPhysicalFlags.bNotDamagedByCollisions)
+        Bits |= STOREDCAR_COLLISIONPROOF;
+    if (pCar->m_nPhysicalFlags.bNotDamagedByMelee)
+        Bits |= STOREDCAR_MELEEPROOF;
+    if (pCar->m_nVehicleFlags.bUpgradedStereo)
+        Bits |= STOREDCAR_UPGRADED_STEREO;
+    if (pCar->hFlagsLocal & HF_HYDRAULICS_INSTALLED)
+        Bits |= STOREDCAR_HYDRAULICS;
+    if (pCar->hFlagsLocal & HF_NOS_INSTALLED)
+        Bits |= STOREDCAR_NOS;
+
+    if (pCar->GetBaseVehicleType() == VEHICLE_TYPE_CAR || pCar->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
+    {
+        BombOnBoard = pCar->BombOnBoard;
+    }
+
+    for (int32 i = 0; i < 15; i++)
+        CarMods[i] = pCar->GetVehicleUpgradeArray()[i];
+    PaintJob = pCar->GetRemapIndex();
+
+    m_nNitroBoosts = pCar->m_nNitroBoosts;
 }
 
 void CGarage::StoreAndRemoveCarsForThisHideOut(CStoredCar *aStoredCars, Int32 MaxNumStored)
@@ -1697,6 +1814,50 @@ void CGarages::StoreCarInNearestImpoundingGarage(CVehicle *pVeh)
     }
 }
 
+void CObject::ProcessGarageDoorBehaviour()
+{
+    if (m_Garage < 0)
+    {
+        m_Garage = CGarages::FindGarageForObject(this);
+    }
+
+    if (m_Garage >= 0)
+    {
+        CVector BaseCoors = m_pRelatedDummy->GetPosition();
+        float DoorHeight = CGarages::FindDoorHeightForMI(GetModelIndex());
+
+        if (CGarages::aGarages[m_Garage].Flags.bRotatyDoor)
+        {
+            GetMatrix().tz = DoorHeight * CGarages::aGarages[m_Garage].Openness * 0.48f + BaseCoors.z;
+
+            float Angle = CGarages::aGarages[m_Garage].Openness;
+            if (CGarages::aGarages[m_Garage].Flags.bInvertRotation)
+                Angle = -Angle;
+            CGarage::BuildRotatedDoorMatrix(this, Angle);
+        }
+        else
+        {
+            if (CGarages::aGarages[m_Garage].Type == CGarage::GARAGE_HIDEOUT_SEVENTEEN)
+            {
+                GetMatrix().tz = BaseCoors.z - DoorHeight * CGarages::aGarages[m_Garage].Openness;
+            }
+            else if (CGarages::aGarages[m_Garage].Type == CGarage::GARAGE_HIDEOUT_EIGHTEEN)
+            {
+                GetMatrix().tx = BaseCoors.x + CGarages::aGarages[m_Garage].Openness * GetMatrix().xx * -14.0f;
+            }
+            else
+            {
+                GetMatrix().tz = DoorHeight * CGarages::aGarages[m_Garage].Openness / 1.1f + BaseCoors.z;
+            }
+        }
+
+        m_nFlags.bUsesCollision = CGarages::aGarages[m_Garage].Flags.bShouldDoorsHaveCollision;
+
+        UpdateRwMatrix();
+        UpdateRwFrame();
+    }
+}
+
 bool CGarage::SlideDoorOpen()
 {
     if (Type == GARAGE_HIDEOUT_SEVENTEEN)
@@ -1787,33 +1948,6 @@ bool CGarage::IsStaticPlayerCarEntirelyInside()
         return false;
 
     return IsEntityEntirelyInside3D(pCar, 0.0f);
-}
-
-bool CGarage::RightModTypeForThisGarage(CVehicle *pVeh)
-{
-    if (!pVeh)
-        return false;
-
-    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(pVeh->GetModelIndex());
-    int32 nHandlingIndex = pModelInfo->GetHandlingId();
-    tHandlingData *pHandling = mod_HandlingManager.GetPointer(nHandlingIndex);
-
-    switch (Type)
-    {
-    case GARAGE_OPEN_FOR_LOW_RIDERS:
-        if (pHandling->hFlags & HF_LOW_RIDER)
-            return true;
-        break;
-    case GARAGE_OPEN_FOR_STREET_RACERS:
-        if (pHandling->hFlags & HF_STREET_RACER)
-            return true;
-        break;
-    case GARAGE_OPEN_FOR_NORMAL_CARS:
-        if (!(pHandling->hFlags & (HF_LOW_RIDER | HF_STREET_RACER)))
-            return true;
-        break;
-    }
-    return false;
 }
 
 bool CGarage::IsGarageEmpty()
@@ -2916,139 +3050,5 @@ void CGarages::Update()
                 aGarages[GarageToBeTidied].TidyUpGarageClose();
             }
         }
-    }
-}
-
-void CGarages::PrintMessages()
-{
-    if (CTimer::GetTimeInMilliseconds() >= MessageStartTime && CTimer::GetTimeInMilliseconds() < MessageEndTime)
-    {
-        // the original's DWARF declares pString here (Android's text nests TheText.Get in each call): cl evaluates
-        // arguments right to left, and the original calls Get before the numbers are pushed
-        char *pString;
-
-        CFont::SetScale(0.5f * (RsGlobal.screenWidth * (1.0f / 640.0f)), 1.4f * (RsGlobal.screenHeight * (1.0f / 448.0f)));
-        CFont::SetProportional(true);
-        CFont::SetBackground(false, false);
-        CFont::SetCentreSize(RsGlobal.screenWidth - 230.0f * (RsGlobal.screenWidth * (1.0f / 640.0f)));
-        CFont::SetOrientation(FO_CENTRE);
-        CFont::SetFontStyle(FO_FONT_STYLE_SPACEAGE);
-        CFont::SetColor(HudColour.GetRGBA(HUD_COLOUR_LIGHTBLUE));
-        CFont::SetEdge(2);
-        CFont::SetDropColor(CRGBA(0, 0, 0, 255));
-
-        if (MessageNumberInString2 >= 0)
-        {
-            pString = TheText.Get(MessageIDString);
-            CMessages::InsertNumberInString(pString, MessageNumberInString, MessageNumberInString2, -1, -1, -1, -1,
-                                            gGxtString);
-            CFont::PrintString(RsGlobal.screenWidth / 2, 155.0f * (RsGlobal.screenHeight * (1.0f / 448.0f)), gGxtString);
-        }
-        else if (MessageNumberInString >= 0)
-        {
-            pString = TheText.Get(MessageIDString);
-            CMessages::InsertNumberInString(pString, MessageNumberInString, -1, -1, -1, -1, -1, gGxtString);
-            CFont::PrintString(RsGlobal.screenWidth / 2, 155.0f * (RsGlobal.screenHeight * (1.0f / 448.0f)), gGxtString);
-        }
-        else
-        {
-            pString = TheText.Get(MessageIDString);
-            CFont::PrintString(RsGlobal.screenWidth / 2, 155.0f * (RsGlobal.screenHeight * (1.0f / 448.0f)), pString);
-        }
-    }
-    else
-    {
-        MessageIDString[0] = '\0';
-    }
-}
-
-void CStoredCar::StoreCar(CVehicle *pCar)
-{
-    ModelIndex = pCar->GetModelIndex();
-    CoorX = pCar->GetPosition().x;
-    CoorY = pCar->GetPosition().y;
-    CoorZ = pCar->GetPosition().z;
-    iFrontX = pCar->GetMatrix().GetForward().x * 100.0f;
-    iFrontY = pCar->GetMatrix().GetForward().y * 100.0f;
-    iFrontZ = pCar->GetMatrix().GetForward().z * 100.0f;
-    Colour1 = pCar->m_colour1;
-    Colour2 = pCar->m_colour2;
-    Colour3 = pCar->m_colour3;
-    Colour4 = pCar->m_colour4;
-    RadioStation = pCar->m_VehicleAudioEntity.m_VehicleAudioSetting.RadioStation;
-    FlagsLocal = pCar->hFlagsLocal;
-    Comp1 = pCar->m_comp1;
-    Comp2 = pCar->m_comp2;
-    Bits = 0;
-    if (pCar->m_nPhysicalFlags.bNotDamagedByBullets)
-        Bits |= STOREDCAR_BULLETPROOF;
-    if (pCar->m_nPhysicalFlags.bNotDamagedByFlames)
-        Bits |= STOREDCAR_FIREPROOF;
-    if (pCar->m_nPhysicalFlags.bIgnoresExplosions)
-        Bits |= STOREDCAR_EXPLOSIONPROOF;
-    if (pCar->m_nPhysicalFlags.bNotDamagedByCollisions)
-        Bits |= STOREDCAR_COLLISIONPROOF;
-    if (pCar->m_nPhysicalFlags.bNotDamagedByMelee)
-        Bits |= STOREDCAR_MELEEPROOF;
-    if (pCar->m_nVehicleFlags.bUpgradedStereo)
-        Bits |= STOREDCAR_UPGRADED_STEREO;
-    if (pCar->hFlagsLocal & HF_HYDRAULICS_INSTALLED)
-        Bits |= STOREDCAR_HYDRAULICS;
-    if (pCar->hFlagsLocal & HF_NOS_INSTALLED)
-        Bits |= STOREDCAR_NOS;
-
-    if (pCar->GetBaseVehicleType() == VEHICLE_TYPE_CAR || pCar->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
-    {
-        BombOnBoard = pCar->BombOnBoard;
-    }
-
-    for (int32 i = 0; i < 15; i++)
-        CarMods[i] = pCar->GetVehicleUpgradeArray()[i];
-    PaintJob = pCar->GetRemapIndex();
-
-    m_nNitroBoosts = pCar->m_nNitroBoosts;
-}
-
-void CObject::ProcessGarageDoorBehaviour()
-{
-    if (m_Garage < 0)
-    {
-        m_Garage = CGarages::FindGarageForObject(this);
-    }
-
-    if (m_Garage >= 0)
-    {
-        CVector BaseCoors = m_pRelatedDummy->GetPosition();
-        float DoorHeight = CGarages::FindDoorHeightForMI(GetModelIndex());
-
-        if (CGarages::aGarages[m_Garage].Flags.bRotatyDoor)
-        {
-            GetMatrix().tz = DoorHeight * CGarages::aGarages[m_Garage].Openness * 0.48f + BaseCoors.z;
-
-            float Angle = CGarages::aGarages[m_Garage].Openness;
-            if (CGarages::aGarages[m_Garage].Flags.bInvertRotation)
-                Angle = -Angle;
-            CGarage::BuildRotatedDoorMatrix(this, Angle);
-        }
-        else
-        {
-            if (CGarages::aGarages[m_Garage].Type == CGarage::GARAGE_HIDEOUT_SEVENTEEN)
-            {
-                GetMatrix().tz = BaseCoors.z - DoorHeight * CGarages::aGarages[m_Garage].Openness;
-            }
-            else if (CGarages::aGarages[m_Garage].Type == CGarage::GARAGE_HIDEOUT_EIGHTEEN)
-            {
-                GetMatrix().tx = BaseCoors.x + CGarages::aGarages[m_Garage].Openness * GetMatrix().xx * -14.0f;
-            }
-            else
-            {
-                GetMatrix().tz = DoorHeight * CGarages::aGarages[m_Garage].Openness / 1.1f + BaseCoors.z;
-            }
-        }
-
-        m_nFlags.bUsesCollision = CGarages::aGarages[m_Garage].Flags.bShouldDoorsHaveCollision;
-
-        UpdateRwMatrix();
-        UpdateRwFrame();
     }
 }

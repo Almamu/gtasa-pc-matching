@@ -120,30 +120,6 @@ bool CTaskSimpleFacial::MakeAbortable(CPed *pPed, const int iPriority, const CEv
     return true;
 }
 
-AnimationId CTaskSimpleFacial::GetAnimId(int32 type)
-{
-    switch (type)
-    {
-    case 0:
-        return ANIM_STD_FACIAL_SURPRISEPANIC;
-    case 1:
-        return ANIM_STD_FACIAL_SURPRISEMILD;
-    case 2:
-        return ANIM_STD_FACIAL_CURIOSITY;
-    case 3:
-        return ANIM_STD_FACIAL_ANGER;
-    case 4:
-        return ANIM_STD_FACIAL_CURIOSITY;
-    case 5:
-        return ANIM_STD_FACIAL_ANGER;
-    case 7:
-        return ANIM_STD_FACIAL_TALKING;
-    case 8:
-        return ANIM_STD_FACIAL_CHEWING;
-    }
-    return (AnimationId)-1;
-}
-
 bool CTaskSimpleFacial::ProcessPed(CPed *pPed)
 {
     AnimationId animId = GetAnimId(m_type);
@@ -187,6 +163,30 @@ bool CTaskSimpleFacial::ProcessPed(CPed *pPed)
         }
         return false;
     }
+}
+
+AnimationId CTaskSimpleFacial::GetAnimId(int32 type)
+{
+    switch (type)
+    {
+    case 0:
+        return ANIM_STD_FACIAL_SURPRISEPANIC;
+    case 1:
+        return ANIM_STD_FACIAL_SURPRISEMILD;
+    case 2:
+        return ANIM_STD_FACIAL_CURIOSITY;
+    case 3:
+        return ANIM_STD_FACIAL_ANGER;
+    case 4:
+        return ANIM_STD_FACIAL_CURIOSITY;
+    case 5:
+        return ANIM_STD_FACIAL_ANGER;
+    case 7:
+        return ANIM_STD_FACIAL_TALKING;
+    case 8:
+        return ANIM_STD_FACIAL_CHEWING;
+    }
+    return (AnimationId)-1;
 }
 
 CTaskComplexFacial::CTaskComplexFacial()

@@ -30,74 +30,6 @@ Bool8 CAEFrontendAudioEntity::IsLoadingTuneActive()
     return AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(AUDIO_EVENT_FRONTEND_LOADING_TUNE_START, this);
 }
 
-void CAEFrontendAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
-{
-    float ProportionThrough;
-    Int32 CurrentTimeMs;
-    CVector BulletPassPosition;
-
-    if (pSound)
-    {
-        switch (pSound->GetAudioEvent())
-        {
-        case AUDIO_EVENT_FRONTEND_BULLET_PASS_LEFT_REAR:
-            if (PlayTime >= 0 && PlayTime <= 350)
-            {
-                ProportionThrough = PlayTime / 350.0f;
-                BulletPassPosition = CVector(-0.1f, 0.0f, 2.0f * ProportionThrough - 1.0f);
-                pSound->SetPosition(BulletPassPosition);
-            }
-            break;
-        case AUDIO_EVENT_FRONTEND_BULLET_PASS_LEFT_FRONT:
-            if (PlayTime >= 0 && PlayTime <= 350)
-            {
-                ProportionThrough = PlayTime / 350.0f;
-                BulletPassPosition = CVector(-0.1f, 0.0f, 1.0f - 2.0f * ProportionThrough);
-                pSound->SetPosition(BulletPassPosition);
-            }
-            break;
-        case AUDIO_EVENT_FRONTEND_BULLET_PASS_RIGHT_REAR:
-            if (PlayTime >= 0 && PlayTime <= 350)
-            {
-                ProportionThrough = PlayTime / 350.0f;
-                BulletPassPosition = CVector(0.1f, 0.0f, 2.0f * ProportionThrough - 1.0f);
-                pSound->SetPosition(BulletPassPosition);
-            }
-            break;
-        case AUDIO_EVENT_FRONTEND_BULLET_PASS_RIGHT_FRONT:
-            if (PlayTime >= 0 && PlayTime <= 350)
-            {
-                ProportionThrough = PlayTime / 350.0f;
-                BulletPassPosition = CVector(0.1f, 0.0f, 1.0f - 2.0f * ProportionThrough);
-                pSound->SetPosition(BulletPassPosition);
-            }
-            break;
-        case AUDIO_EVENT_FRONTEND_CAR_RESPRAY:
-            if (PlayTime > 0)
-            {
-                CurrentTimeMs = CTimer::GetTimeInMilliseconds();
-                if (CurrentTimeMs > m_nResprayStartTimeMs + 1900)
-                    pSound->StopSoundAndForget();
-            }
-            break;
-        case AUDIO_EVENT_FRONTEND_TIMER_COUNT:
-            if (PlayTime > 0)
-            {
-                CurrentTimeMs = CTimer::GetTimeInMilliseconds();
-                if (CurrentTimeMs > m_nLastFrontendTimerCountTimeMs + 100)
-                    pSound->StopSoundAndForget();
-            }
-            break;
-        }
-
-        if (pSound == m_pWakeupAmplifierSound && PlayTime == -1)
-        {
-            m_pWakeupAmplifierSound = NULL;
-            m_bWakeupAmplifierEventTriggered = false;
-        }
-    }
-}
-
 Bool8 CAEFrontendAudioEntity::IsRadioTuneSoundActive()
 {
     if (TIMER_PAUSED)
@@ -735,5 +667,73 @@ void CAEFrontendAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, float fVolume
     case AUDIO_EVENT_FRONTEND_LOADING_TUNE_STOP:
         AESoundManager.CancelSoundsOfThisEventPlayingForThisEntity(AUDIO_EVENT_FRONTEND_LOADING_TUNE_START, this);
         break;
+    }
+}
+
+void CAEFrontendAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
+{
+    float ProportionThrough;
+    Int32 CurrentTimeMs;
+    CVector BulletPassPosition;
+
+    if (pSound)
+    {
+        switch (pSound->GetAudioEvent())
+        {
+        case AUDIO_EVENT_FRONTEND_BULLET_PASS_LEFT_REAR:
+            if (PlayTime >= 0 && PlayTime <= 350)
+            {
+                ProportionThrough = PlayTime / 350.0f;
+                BulletPassPosition = CVector(-0.1f, 0.0f, 2.0f * ProportionThrough - 1.0f);
+                pSound->SetPosition(BulletPassPosition);
+            }
+            break;
+        case AUDIO_EVENT_FRONTEND_BULLET_PASS_LEFT_FRONT:
+            if (PlayTime >= 0 && PlayTime <= 350)
+            {
+                ProportionThrough = PlayTime / 350.0f;
+                BulletPassPosition = CVector(-0.1f, 0.0f, 1.0f - 2.0f * ProportionThrough);
+                pSound->SetPosition(BulletPassPosition);
+            }
+            break;
+        case AUDIO_EVENT_FRONTEND_BULLET_PASS_RIGHT_REAR:
+            if (PlayTime >= 0 && PlayTime <= 350)
+            {
+                ProportionThrough = PlayTime / 350.0f;
+                BulletPassPosition = CVector(0.1f, 0.0f, 2.0f * ProportionThrough - 1.0f);
+                pSound->SetPosition(BulletPassPosition);
+            }
+            break;
+        case AUDIO_EVENT_FRONTEND_BULLET_PASS_RIGHT_FRONT:
+            if (PlayTime >= 0 && PlayTime <= 350)
+            {
+                ProportionThrough = PlayTime / 350.0f;
+                BulletPassPosition = CVector(0.1f, 0.0f, 1.0f - 2.0f * ProportionThrough);
+                pSound->SetPosition(BulletPassPosition);
+            }
+            break;
+        case AUDIO_EVENT_FRONTEND_CAR_RESPRAY:
+            if (PlayTime > 0)
+            {
+                CurrentTimeMs = CTimer::GetTimeInMilliseconds();
+                if (CurrentTimeMs > m_nResprayStartTimeMs + 1900)
+                    pSound->StopSoundAndForget();
+            }
+            break;
+        case AUDIO_EVENT_FRONTEND_TIMER_COUNT:
+            if (PlayTime > 0)
+            {
+                CurrentTimeMs = CTimer::GetTimeInMilliseconds();
+                if (CurrentTimeMs > m_nLastFrontendTimerCountTimeMs + 100)
+                    pSound->StopSoundAndForget();
+            }
+            break;
+        }
+
+        if (pSound == m_pWakeupAmplifierSound && PlayTime == -1)
+        {
+            m_pWakeupAmplifierSound = NULL;
+            m_bWakeupAmplifierEventTriggered = false;
+        }
     }
 }

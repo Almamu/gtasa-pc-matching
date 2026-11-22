@@ -708,21 +708,6 @@ bool CCutsceneObject::SetupLighting()
     return CRenderer::SetupVehiclePedLights(this);
 }
 
-bool CObject::SetupLighting()
-{
-    if (m_nPhysicalFlags.bRenderScorched)
-    {
-        WorldReplaceNormalLightsWithScorched(Scene.world, 0.18f);
-        return true;
-    }
-    if (m_nFlags.bLightObject)
-    {
-        ActivateDirectional();
-        return CRenderer::SetupVehiclePedLights(this);
-    }
-    return false;
-}
-
 CRenderer::VisibilityState CRenderer::SetupMapEntityVisibility(CEntity *pEntity, CBaseModelInfo *pModelInfo, float dist,
                                                                bool doStream)
 {
@@ -1240,6 +1225,21 @@ bool CRenderer::ShouldModelBeStreamed(CEntity *pEntity, const CVector &posn, flo
         return false;
     if (pModelInfo->GetLodDistance() > dist)
         return true;
+    return false;
+}
+
+bool CObject::SetupLighting()
+{
+    if (m_nPhysicalFlags.bRenderScorched)
+    {
+        WorldReplaceNormalLightsWithScorched(Scene.world, 0.18f);
+        return true;
+    }
+    if (m_nFlags.bLightObject)
+    {
+        ActivateDirectional();
+        return CRenderer::SetupVehiclePedLights(this);
+    }
     return false;
 }
 

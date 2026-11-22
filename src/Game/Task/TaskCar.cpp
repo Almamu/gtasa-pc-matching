@@ -64,6 +64,11 @@ enum eMovementChoices
     GETIN_ROT_STILL,
 };
 
+int CTaskComplexLeaveCarAndDie::GetTaskType() const
+{
+    return CTaskTypes::TASK_COMPLEX_LEAVE_CAR_AND_DIE;
+}
+
 CTaskComplexEnterCar::CTaskComplexEnterCar(CVehicle *pTargetVehicle, const bool bAsDriver,
                                            const bool bQuitAfterOpeningDoor, const bool bQuitAfterDraggingPedOut,
                                            const bool bCarryOnAfterFallingOff)
@@ -102,6 +107,12 @@ CTaskComplexEnterCar::~CTaskComplexEnterCar()
     }
 }
 
+// Android's TweakFloats, const on PC too: they are in .rdata
+static const float MOVEMENT_RATES[3] = {0.1f, 0.2f, 0.2f};
+static const float MOVEMENT_CAPS[3] = {0.1f, 0.2f, 0.2f};
+static const float MOVEMENT_EXTRA_BETA_MULT = 0.7f;
+static const float MOVEMENT_EXTRA_BETA_BIGVEH = 0.13962634f;
+
 CVector CTaskComplexEnterCar::GetTargetPos()
 {
     if (m_iTargetDoor)
@@ -110,12 +121,6 @@ CVector CTaskComplexEnterCar::GetTargetPos()
         return ((CTaskComplexGoToCarDoorAndStandStill *)m_pSubTask)->GetTargetDoorPos();
     return CVector(0.0f, 0.0f, 0.0f);
 }
-
-// Android's TweakFloats, const on PC too: they are in .rdata
-static const float MOVEMENT_RATES[3] = {0.1f, 0.2f, 0.2f};
-static const float MOVEMENT_CAPS[3] = {0.1f, 0.2f, 0.2f};
-static const float MOVEMENT_EXTRA_BETA_MULT = 0.7f;
-static const float MOVEMENT_EXTRA_BETA_BIGVEH = 0.13962634f;
 
 void CTaskComplexEnterCar::GetCameraStickModifier(CPed *pPed, float fCamDist, float &fAlpha, float &fBeta,
                                                   float &fStickAlpha, float &fStickBeta)
@@ -1281,6 +1286,9 @@ void CTaskComplexEnterCar::PreparePedForVehicleEnter(CPed *pPed)
         pPed->GetPedIntelligence()->GetTaskDuck(true)->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL);
 }
 
+const int CTaskComplexEnterCarAsDriverTimed::ms_iTime = 20000;
+const int CTaskComplexEnterCarAsPassengerTimed::ms_iTime = 20000;
+
 void CTaskComplexEnterCar::CreateTaskUtilityLineUpPedWithCar(CPed *pPed)
 {
     CVector vInitialBlendVector;
@@ -1290,9 +1298,6 @@ void CTaskComplexEnterCar::CreateTaskUtilityLineUpPedWithCar(CPed *pPed)
     m_pTaskUtilityLineUpPedWithCar =
         new CTaskUtilityLineUpPedWithCar(vInitialBlendVector, iBlendTime, 0, m_iTargetDoor);
 }
-
-const int CTaskComplexEnterCarAsDriverTimed::ms_iTime = 20000;
-const int CTaskComplexEnterCarAsPassengerTimed::ms_iTime = 20000;
 
 // Out of line in the original (6402f0); its body has to be seen here for
 // CTaskComplexEnterAnyCarAsDriver::CreateFirstSubTask to inline it
@@ -1890,6 +1895,8 @@ CTask *CTaskComplexEnterBoatAsDriver::ControlSubTask(CPed *pPed)
     return m_pSubTask;
 }
 
+const int CTaskComplexStealCar::ms_iStealCarTime = 10000;
+
 CTask *CTaskComplexEnterBoatAsDriver::CreateSubTask(const int iSubTaskType) const
 {
     CTask *pSubTask = NULL;
@@ -1910,8 +1917,6 @@ CTask *CTaskComplexEnterBoatAsDriver::CreateSubTask(const int iSubTaskType) cons
     }
     return pSubTask;
 }
-
-const int CTaskComplexStealCar::ms_iStealCarTime = 10000;
 
 CTaskComplexStealCar::CTaskComplexStealCar(CVehicle *pTargetVehicle)
     : m_pTargetVehicle(pTargetVehicle),
@@ -2573,11 +2578,6 @@ CTaskComplexLeaveCarAndDie::CTaskComplexLeaveCarAndDie(CVehicle *pTargetVehicle,
 CTask *CTaskComplexLeaveCarAndDie::Clone() const
 {
     return new CTaskComplexLeaveCarAndDie(m_pTargetVehicle, m_iTargetDoor, m_iDelayTime);
-}
-
-int CTaskComplexLeaveCarAndDie::GetTaskType() const
-{
-    return CTaskTypes::TASK_COMPLEX_LEAVE_CAR_AND_DIE;
 }
 
 CTask *CTaskComplexLeaveCarAndDie::CreateFirstSubTask(CPed *pPed)
@@ -3294,42 +3294,6 @@ void CTaskSimpleCarDrive::FinishAnimCloseDoorRollingCB(CAnimBlendAssociation *pA
     }
 }
 
-void CTaskSimpleCarDrive::StartBopping(CPed *pPed)
-{
-    int32 startTime = -1;
-    int32 bopPhase;
-    // keep time with whoever in the car is already bopping
-    if (pPed->m_pMyVehicle->pDriver && pPed->m_pMyVehicle->pDriver != pPed)
-        GetPedsBopInfo(pPed->m_pMyVehicle->pDriver, &startTime, &bopPhase);
-
-    if (startTime == -1)
-    {
-        for (int32 i = 0; i < 3; i++)
-        {
-            if (pPed->m_pMyVehicle->pPassengers[i] && pPed->m_pMyVehicle->pPassengers[i] != pPed)
-            {
-                GetPedsBopInfo(pPed->m_pMyVehicle->pPassengers[i], &startTime, &bopPhase);
-                if (startTime != -1)
-                    break;
-            }
-        }
-    }
-
-    if (startTime != -1)
-    {
-        m_bopStartTime = startTime;
-        m_bopPhase = bopPhase;
-        UpdateBopping();
-    }
-    else
-    {
-        m_bopStartTime = CTimer::GetTimeInMilliseconds();
-        // a beat's length in milliseconds, at 60 to 120 beats a minute
-        m_bopPhase = (int32)((1.0f / (CGeneral::GetRandomNumberInRange(60, 120) / 60.0f)) * 1000.0f);
-        m_currBop = 0.0f;
-    }
-}
-
 // Nods the head to the beat: starts at random, runs at least 5 seconds, and blends in and out
 void CTaskSimpleCarDrive::ProcessHeadBopping(CPed *pPed, bool8 active, float distSqr)
 {
@@ -3540,6 +3504,42 @@ void CTaskSimpleCarDrive::ProcessArmBopping(CPed *pPed, bool8 active, float dist
     }
 }
 
+void CTaskSimpleCarDrive::StartBopping(CPed *pPed)
+{
+    int32 startTime = -1;
+    int32 bopPhase;
+    // keep time with whoever in the car is already bopping
+    if (pPed->m_pMyVehicle->pDriver && pPed->m_pMyVehicle->pDriver != pPed)
+        GetPedsBopInfo(pPed->m_pMyVehicle->pDriver, &startTime, &bopPhase);
+
+    if (startTime == -1)
+    {
+        for (int32 i = 0; i < 3; i++)
+        {
+            if (pPed->m_pMyVehicle->pPassengers[i] && pPed->m_pMyVehicle->pPassengers[i] != pPed)
+            {
+                GetPedsBopInfo(pPed->m_pMyVehicle->pPassengers[i], &startTime, &bopPhase);
+                if (startTime != -1)
+                    break;
+            }
+        }
+    }
+
+    if (startTime != -1)
+    {
+        m_bopStartTime = startTime;
+        m_bopPhase = bopPhase;
+        UpdateBopping();
+    }
+    else
+    {
+        m_bopStartTime = CTimer::GetTimeInMilliseconds();
+        // a beat's length in milliseconds, at 60 to 120 beats a minute
+        m_bopPhase = (int32)((1.0f / (CGeneral::GetRandomNumberInRange(60, 120) / 60.0f)) * 1000.0f);
+        m_currBop = 0.0f;
+    }
+}
+
 void CTaskSimpleCarDrive::ProcessBopping(CPed *pPed, bool8 active)
 {
     if (pPed->m_pMyVehicle->pDriver == FindPlayerPed(0) || pPed->GetPedType() == PEDTYPE_COP ||
@@ -3744,6 +3744,33 @@ CTask *CTaskComplexCarDrive::ControlSubTask(CPed *pPed)
     return pReturnTask;
 }
 
+bool CTaskSimpleCarSetTempAction::ProcessPed(CPed *pPed)
+{
+    if (!m_pTargetVehicle)
+    {
+        m_pTargetVehicle = pPed->m_pMyVehicle;
+        if (m_pTargetVehicle)
+            REGISTER_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
+    }
+    const bool b = CTaskSimpleCarDrive::ProcessPed(pPed);
+    if (b && m_pTargetVehicle)
+    {
+        m_pTargetVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
+        m_pTargetVehicle->AutoPilot.TempActionFinish = CTimer::GetTimeInMilliseconds();
+        return true;
+    }
+    if (m_pTargetVehicle && m_iAction)
+    {
+        m_pTargetVehicle->AutoPilot.TempAction = m_iAction;
+        m_pTargetVehicle->AutoPilot.TempActionFinish = CTimer::GetTimeInMilliseconds() + m_iTime;
+        m_iAction = CAutoPilot::TEMPACT_NONE;
+        return false;
+    }
+    if (m_pTargetVehicle && m_pTargetVehicle->AutoPilot.TempAction == CAutoPilot::TEMPACT_NONE)
+        return true;
+    return false;
+}
+
 CTask *CTaskComplexCarDrive::CreateSubTask(const int iSubTaskType, CPed *pPed) const
 {
     CTask *pSubTask = NULL;
@@ -3843,6 +3870,9 @@ CTaskComplexCarDriveMission::~CTaskComplexCarDriveMission()
         CLEAN_UP_REFERENCE(m_pTargetEntity, &m_pTargetEntity);
 }
 
+const float CTaskComplexDriveToPoint::ms_fSlowDownDistance = 3.0f;
+const float CTaskComplexDriveToPoint::ms_fBlockedTargetDistance = 6.0f;
+
 void CTaskComplexCarDriveMission::SetUpCar() const
 {
     CTaskComplexCarDrive::SetUpCar();
@@ -3858,9 +3888,6 @@ void CTaskComplexCarDriveMission::SetUpCar() const
         REGISTER_REFERENCE(m_pTargetEntity, &m_pVehicle->AutoPilot.pTargetEntity);
     m_pVehicle->SetEngineOn(true);
 }
-
-const float CTaskComplexDriveToPoint::ms_fSlowDownDistance = 3.0f;
-const float CTaskComplexDriveToPoint::ms_fBlockedTargetDistance = 6.0f;
 
 CTaskComplexDriveToPoint::CTaskComplexDriveToPoint(CVehicle *pVehicle, const CVector &vTarget, const float fCruiseSpeed,
                                                    const int iMode, const int iDesiredCarModel,
@@ -4291,31 +4318,4 @@ bool CTaskSimpleCarSetTempAction::MakeAbortable(CPed *pPed, const int iPriority,
         m_pTargetVehicle->AutoPilot.TempActionFinish = CTimer::GetTimeInMilliseconds();
     }
     return b;
-}
-
-bool CTaskSimpleCarSetTempAction::ProcessPed(CPed *pPed)
-{
-    if (!m_pTargetVehicle)
-    {
-        m_pTargetVehicle = pPed->m_pMyVehicle;
-        if (m_pTargetVehicle)
-            REGISTER_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
-    }
-    const bool b = CTaskSimpleCarDrive::ProcessPed(pPed);
-    if (b && m_pTargetVehicle)
-    {
-        m_pTargetVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
-        m_pTargetVehicle->AutoPilot.TempActionFinish = CTimer::GetTimeInMilliseconds();
-        return true;
-    }
-    if (m_pTargetVehicle && m_iAction)
-    {
-        m_pTargetVehicle->AutoPilot.TempAction = m_iAction;
-        m_pTargetVehicle->AutoPilot.TempActionFinish = CTimer::GetTimeInMilliseconds() + m_iTime;
-        m_iAction = CAutoPilot::TEMPACT_NONE;
-        return false;
-    }
-    if (m_pTargetVehicle && m_pTargetVehicle->AutoPilot.TempAction == CAutoPilot::TEMPACT_NONE)
-        return true;
-    return false;
 }

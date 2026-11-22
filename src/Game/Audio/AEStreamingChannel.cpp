@@ -82,18 +82,43 @@ void CAEStreamingChannel::Stop(bool bUpdateState)
     }
 }
 
-// PC's has no test for STREAM_STATUS_PAUSED
-Bool8 CAEStreamingChannel::IsSoundPlaying()
+void CAEStreamingChannel::RemoveEQ()
 {
-    if (m_trackStatus == STREAM_STATUS_PLAYING || m_trackStatus == STREAM_STATUS_STARVED ||
-        m_trackStatus == STREAM_STATUS_STOPPING || m_trackStatus == STREAM_STATUS_STARTING)
-        return true;
-    return false;
+    bool bWasPlaying = false;
+
+    if (m_dwBufferStatus & DSBSTATUS_PLAYING)
+    {
+        m_pDirectSoundBuffer->Stop();
+        bWasPlaying = true;
+    }
+
+    ((IDirectSoundBuffer8 *)m_pDirectSoundBuffer)->SetFX(0, NULL, NULL);
+
+    if (bWasPlaying)
+        m_pDirectSoundBuffer->Play(0, 0, DSBPLAY_LOOPING);
+
+    m_bEQEnabled = false;
 }
 
-void CAEStreamingChannel::Stop()
+void CAEStreamingChannel::InitialiseSilence()
 {
-    Stop(true);
+    DSBUFFERDESC desc;
+    desc.guid3DAlgorithm = GUID_NULL;
+    desc.lpwfxFormat = &m_WaveFormat;
+    desc.dwBufferBytes = 0x8000;
+    desc.dwReserved = 0;
+    desc.dwSize = sizeof(DSBUFFERDESC);
+    desc.dwFlags = DSBCAPS_LOCSOFTWARE | DSBCAPS_GLOBALFOCUS;
+
+    if (m_pDirectSound->CreateSoundBuffer(&desc, &m_pSilenceBuffer, NULL) >= 0)
+    {
+        void *pAudio;
+        DWORD dwBytes;
+        m_pSilenceBuffer->Lock(0, 0, &pAudio, &dwBytes, NULL, NULL, DSBLOCK_ENTIREBUFFER);
+        memset(pAudio, 0, dwBytes);
+        m_pSilenceBuffer->Unlock(pAudio, dwBytes, NULL, 0);
+        m_pSilenceBuffer->Play(0, 0, DSBPLAY_LOOPING);
+    }
 }
 
 // The two DirectSound parametric EQ bands of each BassEQMode, in order of the effects SetFX adds. Not in Android
@@ -191,45 +216,6 @@ bool CAEStreamingChannel::InitialiseEQ()
 
     m_bEQEnabled = true;
     return true;
-}
-
-void CAEStreamingChannel::RemoveEQ()
-{
-    bool bWasPlaying = false;
-
-    if (m_dwBufferStatus & DSBSTATUS_PLAYING)
-    {
-        m_pDirectSoundBuffer->Stop();
-        bWasPlaying = true;
-    }
-
-    ((IDirectSoundBuffer8 *)m_pDirectSoundBuffer)->SetFX(0, NULL, NULL);
-
-    if (bWasPlaying)
-        m_pDirectSoundBuffer->Play(0, 0, DSBPLAY_LOOPING);
-
-    m_bEQEnabled = false;
-}
-
-void CAEStreamingChannel::InitialiseSilence()
-{
-    DSBUFFERDESC desc;
-    desc.guid3DAlgorithm = GUID_NULL;
-    desc.lpwfxFormat = &m_WaveFormat;
-    desc.dwBufferBytes = 0x8000;
-    desc.dwReserved = 0;
-    desc.dwSize = sizeof(DSBUFFERDESC);
-    desc.dwFlags = DSBCAPS_LOCSOFTWARE | DSBCAPS_GLOBALFOCUS;
-
-    if (m_pDirectSound->CreateSoundBuffer(&desc, &m_pSilenceBuffer, NULL) >= 0)
-    {
-        void *pAudio;
-        DWORD dwBytes;
-        m_pSilenceBuffer->Lock(0, 0, &pAudio, &dwBytes, NULL, NULL, DSBLOCK_ENTIREBUFFER);
-        memset(pAudio, 0, dwBytes);
-        m_pSilenceBuffer->Unlock(pAudio, dwBytes, NULL, 0);
-        m_pSilenceBuffer->Play(0, 0, DSBPLAY_LOOPING);
-    }
 }
 
 void CAEStreamingChannel::Play(Int16 StartOffsetMs, Int8 SoundFlags, float freqFac)
@@ -345,6 +331,15 @@ void CAEStreamingChannel::SetReady()
         m_trackStatus = STREAM_STATUS_READY;
 }
 
+// PC's has no test for STREAM_STATUS_PAUSED
+Bool8 CAEStreamingChannel::IsSoundPlaying()
+{
+    if (m_trackStatus == STREAM_STATUS_PLAYING || m_trackStatus == STREAM_STATUS_STARVED ||
+        m_trackStatus == STREAM_STATUS_STOPPING || m_trackStatus == STREAM_STATUS_STARTING)
+        return true;
+    return false;
+}
+
 void CAEStreamingChannel::SetFrequencyScalingFactor(float fScalingFactor)
 {
     if (fScalingFactor == 0.0f)
@@ -382,6 +377,11 @@ void CAEStreamingChannel::Pause()
             m_pDirectSoundBuffer->Stop();
         m_trackStatus = STREAM_STATUS_PAUSED;
     }
+}
+
+void CAEStreamingChannel::Stop()
+{
+    Stop(true);
 }
 
 CAEStreamingChannel::~CAEStreamingChannel()

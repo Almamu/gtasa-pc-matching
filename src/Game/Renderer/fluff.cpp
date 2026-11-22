@@ -66,24 +66,6 @@ bool deletingEscalator;
 // deletingEscalator, so it's defined after it, as the precompiled header lays out the last defined first (was unk_c6e988)
 int32 fluffUnreferencedWord;
 
-void CMovingThings::Init()
-{
-    CPlaneTrails::Init();
-    CPointLights::Init();
-    CEscalators::Init();
-}
-
-void CMovingThings::Shutdown()
-{
-    CEscalators::Shutdown();
-}
-
-void CMovingThings::Update()
-{
-    CPlaneTrails::Update();
-    CEscalators::Update();
-}
-
 void CMovingThings::Render_BeforeClouds()
 {
     CPlaneTrails::Render();
@@ -271,6 +253,27 @@ void CPlaneBanners::RegisterPoint(CVector Coors, UInt32 ID)
 {
 }
 
+void CEntity::RemoveEscalatorsForEntity()
+{
+    for (Int32 C = 0; C < 32; C++)
+    {
+        if (CEscalators::aArray[C].bUsed && CEscalators::aArray[C].pOwnerEntity == this)
+        {
+            CEscalators::aArray[C].SwitchOff();
+            CEscalators::aArray[C].bUsed = false;
+        }
+    }
+}
+
+void CEscalators::Shutdown()
+{
+    for (Int32 C = 0; C < 32; C++)
+    {
+        aArray[C].SwitchOff();
+        aArray[C].bUsed = false;
+    }
+}
+
 void CEscalator::SwitchOff()
 {
     if (bActive)
@@ -287,61 +290,6 @@ void CEscalator::SwitchOff()
             }
         }
         bActive = false;
-    }
-}
-
-void CEscalators::Init()
-{
-    Shutdown();
-    for (Int32 C = 0; C < 32; C++)
-        aArray[C].SwitchOff();
-}
-
-void CEntity::RemoveEscalatorsForEntity()
-{
-    for (Int32 C = 0; C < 32; C++)
-    {
-        if (CEscalators::aArray[C].bUsed && CEscalators::aArray[C].pOwnerEntity == this)
-        {
-            CEscalators::aArray[C].SwitchOff();
-            CEscalators::aArray[C].bUsed = false;
-        }
-    }
-}
-
-void CEscalators::Update()
-{
-    Int32 C;
-
-    if (CReplay::Mode != REPLAY_MODE_PLAYBACK)
-    {
-        for (C = 0; C < 32; C++)
-        {
-            if (aArray[C].bUsed)
-                aArray[C].Update();
-        }
-    }
-}
-
-void CEscalators::Shutdown()
-{
-    for (Int32 C = 0; C < 32; C++)
-    {
-        aArray[C].SwitchOff();
-        aArray[C].bUsed = false;
-    }
-}
-
-void CEscalators::AddOne(const CVector &Point1, const CVector &Point2, const CVector &Point3, const CVector &Point4,
-                         bool ArgGoingDown, CEntity *pOwner)
-{
-    for (Int32 Slot = 0; Slot < 32; Slot++)
-    {
-        if (!aArray[Slot].bUsed)
-        {
-            aArray[Slot].AddThisOne(Point1, Point2, Point3, Point4, ArgGoingDown, pOwner);
-            return;
-        }
     }
 }
 
@@ -398,6 +346,38 @@ void CEscalator::AddThisOne(const CVector &ArgPoint1, const CVector &ArgPoint2, 
 
     pOwnerEntity = pOwner;
     REGISTER_REFERENCE(pOwner, &pOwnerEntity);
+}
+
+void CMovingThings::Shutdown()
+{
+    CEscalators::Shutdown();
+}
+
+void CEscalators::Init()
+{
+    Shutdown();
+    for (Int32 C = 0; C < 32; C++)
+        aArray[C].SwitchOff();
+}
+
+void CEscalators::AddOne(const CVector &Point1, const CVector &Point2, const CVector &Point3, const CVector &Point4,
+                         bool ArgGoingDown, CEntity *pOwner)
+{
+    for (Int32 Slot = 0; Slot < 32; Slot++)
+    {
+        if (!aArray[Slot].bUsed)
+        {
+            aArray[Slot].AddThisOne(Point1, Point2, Point3, Point4, ArgGoingDown, pOwner);
+            return;
+        }
+    }
+}
+
+void CMovingThings::Init()
+{
+    CPlaneTrails::Init();
+    CPointLights::Init();
+    CEscalators::Init();
 }
 
 void CEscalator::Update()
@@ -529,4 +509,24 @@ void CEscalator::Update()
         if ((TheCamera.GetPosition() - SpriteCenter).Magnitude() > SpriteSize + 23.0f)
             SwitchOff();
     }
+}
+
+void CEscalators::Update()
+{
+    Int32 C;
+
+    if (CReplay::Mode != REPLAY_MODE_PLAYBACK)
+    {
+        for (C = 0; C < 32; C++)
+        {
+            if (aArray[C].bUsed)
+                aArray[C].Update();
+        }
+    }
+}
+
+void CMovingThings::Update()
+{
+    CPlaneTrails::Update();
+    CEscalators::Update();
 }

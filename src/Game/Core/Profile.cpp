@@ -9,6 +9,19 @@ char *CProfile::ms_pProfileString[PROFILE_LAST_PROFILE];
 float CProfile::ms_afMaxEndTime[PROFILE_LAST_PROFILE];
 float CProfile::ms_afMaxCumulativeTime[PROFILE_LAST_PROFILE];
 
+void CProfile::ShowResults()
+{
+    for (int32 i = 0; i < PROFILE_LAST_PROFILE; i++)
+    {
+        ms_afMaxEndTime[i] = ms_afEndTime[i] > ms_afMaxEndTime[i] ? ms_afEndTime[i] : ms_afMaxEndTime[i];
+        ms_afMaxCumulativeTime[i] =
+            ms_afCumulativeTime[i] > ms_afMaxCumulativeTime[i] ? ms_afCumulativeTime[i] : ms_afMaxCumulativeTime[i];
+    }
+
+    float fTime;
+    int32 nYPos = 0;
+}
+
 void CProfile::Initialise()
 {
     CDebug::DebugLog("Initialising CProfile...\n");
@@ -41,17 +54,4 @@ void CProfile::SuspendProfile(eProfile ProfileType)
 {
     ms_afEndTime[ProfileType] = 0.0f - ms_afStartTime[ProfileType];
     ms_afCumulativeTime[ProfileType] += ms_afEndTime[ProfileType];
-}
-
-void CProfile::ShowResults()
-{
-    for (int32 i = 0; i < PROFILE_LAST_PROFILE; i++)
-    {
-        ms_afMaxEndTime[i] = ms_afEndTime[i] > ms_afMaxEndTime[i] ? ms_afEndTime[i] : ms_afMaxEndTime[i];
-        ms_afMaxCumulativeTime[i] =
-            ms_afCumulativeTime[i] > ms_afMaxCumulativeTime[i] ? ms_afCumulativeTime[i] : ms_afMaxCumulativeTime[i];
-    }
-
-    float fTime;
-    int32 nYPos = 0;
 }

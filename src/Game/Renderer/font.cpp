@@ -51,6 +51,59 @@ extern "C" UInt16 foreign_table[128] = {
 static char fontBuffer[512];
 static char *pFontBufferPosn;
 
+float CFont::GetStringWidth(char *pInCharacters, bool8 bIncludeSpaces, bool8 bUsingWithScriptValues)
+{
+    char *pCharacters = pInCharacters;
+
+    float Width = 0.0f;
+    bool8 FoundTilda = false;
+    bool8 FoundWord = false;
+    char TempString[400];
+    Int32 NewCharLoop;
+
+    Int32 TotalLength = CMessages::GetGxtStringLength(pCharacters);
+
+    for (NewCharLoop = 0; NewCharLoop < (TotalLength > 399 ? 399 : TotalLength); NewCharLoop++)
+        TempString[NewCharLoop] = pCharacters[NewCharLoop];
+    TempString[NewCharLoop] = 0;
+
+    CMessages::InsertPlayerControlKeysInString(TempString);
+
+    pCharacters = TempString;
+
+    while ((*pCharacters != ' ' || bIncludeSpaces) && *pCharacters != '\0')
+    {
+        if (*pCharacters == '~')
+        {
+            if (!bIncludeSpaces && (FoundTilda || FoundWord))
+                return Width;
+
+            pCharacters++;
+            while (*pCharacters != '~')
+                pCharacters++;
+            pCharacters++;
+
+            if (FoundWord || *pCharacters == '~')
+                FoundTilda = true;
+        }
+        else
+        {
+            if (!bIncludeSpaces && *pCharacters == ' ' && FoundTilda)
+                return Width;
+
+            if (!bUsingWithScriptValues)
+                Width += GetCharacterSize(*pCharacters - ' ');
+            else
+                Width += GetCharacterSizeFromScript(*pCharacters - ' ');
+
+            pCharacters++;
+            FoundWord = true;
+        }
+    }
+
+    return Width;
+}
+
 void AsciiToGxtChar(const Char *aStr, char *pOutput)
 {
     while (*aStr)
@@ -286,6 +339,11 @@ void CFont::Shutdown()
     CTxdStore::RemoveTxdSlot(fontTxdId);
 }
 
+// a button symbol's width at the current scale, as PrintChar draws it and RenderFontBuffer steps past it. Its own
+// parentheses are what RenderFontBuffer needs (#1766)
+// real name unknown: named from its use in CFont::PrintChar and RenderFontBuffer (was UNK_MACRO_719840)
+#define BUTTON_SPRITE_WIDTH() (RenderState.ScaleY * 17.0f)
+
 void CFont::InitPerFrame()
 {
     SetDropShadowPosition(0);
@@ -295,11 +353,6 @@ void CFont::InitPerFrame()
     pFontBufferPosn = fontBuffer;
     CSprite::InitSpriteBuffer();
 }
-
-// a button symbol's width at the current scale, as PrintChar draws it and RenderFontBuffer steps past it. Its own
-// parentheses are what RenderFontBuffer needs (#1766)
-// real name unknown: named from its use in CFont::PrintChar and RenderFontBuffer (was UNK_MACRO_719840)
-#define BUTTON_SPRITE_WIDTH() (RenderState.ScaleY * 17.0f)
 
 // PC's has no Japanese, Korean or Russian branch, and only clips against the screen's edges.
 void CFont::PrintChar(float x, float y, uint8 Character)
@@ -434,190 +487,6 @@ void CFont::ProcessStringToDisplay(float x, float y, char *pCharacters)
     ProcessCurrentString(true, x, y, pCharacters);
 }
 
-// A stand-in for text neither binary can recover (was FAKEMATCH #2647), accepted on class K's footing (#3296,
-// 2026-11-20): the loop's second term, `&& *pNewStringChars`, rests on the original's asm, not on any source. It's
-// redundant, and it gives the original's second `cmp byte ptr [esi], 0; je` on the way into the loop, with its own
-// load. libGTASA's loop line (1561) has rows [9 41~]: the load at column 9 and the compare and branch at 41. r15c puts
-// that branch on an `&&` column only when the `&&`'s right-hand term is one LLVM folds away (an always-true flag, a
-// repeated test); with one test it's on the keyword. So the original's condition has a folded second term, but its text
-// isn't known: this text's `&&` is at column 34, so the original's first term is 7 characters longer, and a folded term
-// leaves no rows. cl 13 folds a constant flag (`bool isAscii = true;`, which the DWARF lists at 1553 as const 1) before
-// it makes any code, so on PC the term is a real second read. An `if` round the loop shares one load with the loop's
-// test instead.
-// colour2's (#2632) store placement is the original's: the newline arm's LineCharStart/NumberSpaces/LastWordEndx/
-// FirstWord resets after the fCurrentX if/else; TempCoorx = x in else arms; FirstWord, PreviousColourTokenUsed and
-// LastWordEndx set ahead of the fCurrentX test; and fCurrentX zeroed at its declaration and again in the else arm.
-// (ccv, 2026-11-18) Android's text with these placements, compiled with r15c, gives libGTASA's location lists for all
-// of the function's variables exactly (and its code); Android's own placements leave TempCoorx in d9 where libGTASA
-// has no location, LastWordEndx's zero starting at +0x88/+0x500 for libGTASA's +0x48/+0x4d2, and without the
-// declaration's zero (either test form) fCurrentX lacks or adds a range. That's what keeps FirstWord in bl
-// (Details.Centre's range drops from -38 to -58).
-// PC's: no Japanese text and no punctuation test before a line break, and a colour token carried over to the next
-// line is always copied into NewTempChars ahead of the rest of the string. The space after a word is PC's own: the
-// original pushes 0 for GetCharacterSize and steps past the space with no test (GetNextSpace only stops at ' ', '\0'
-// or '~', and the other two are tested first).
-Int16 CFont::ProcessCurrentString(bool8 PrintTheString, float x, float y, char *NewStringChars)
-{
-    char *pNewStringChars = NewStringChars;
-    char NewTempChars[256];
-    bool8 FirstWord;
-    Int16 NumberSpaces = 0;
-    float LastWordEndx;
-    char *LineCharStart;
-    float TempLengthTest;
-    float TempCoorx;
-    Int16 NumberLines = 0;
-    char PreviousColourTokenUsed;
-
-    CRGBA original_colour = Details.Color;
-
-    FirstWord = true;
-    PreviousColourTokenUsed = 0;
-    LastWordEndx = 0.0f;
-
-    float fCurrentX = 0.0f;
-    LineCharStart = pNewStringChars;
-    if (!Details.Centre && !Details.RightJustify)
-        fCurrentX = x;
-    else
-        fCurrentX = 0.0f;
-
-    float fCurrentY = y;
-
-    while (*pNewStringChars != '\0' && *pNewStringChars)
-    {
-        PS2Symbol = FO_PS2_NONE;
-
-        float WordWidth = GetStringWidth(pNewStringChars, false, false);
-
-        if (*pNewStringChars == '~')
-        {
-            CRGBA colour;
-            pNewStringChars = ParseToken(pNewStringChars, colour, true, &PreviousColourTokenUsed);
-        }
-
-        if (!Details.Centre)
-        {
-            if (Details.RightJustify)
-                TempLengthTest = x - Details.RightJustifyWrap;
-            else
-                TempLengthTest = Details.WrapEnd;
-        }
-        else
-            TempLengthTest = Details.Centrex;
-
-        if ((fCurrentX + WordWidth > TempLengthTest && !FirstWord) || NewLine)
-        {
-            float PixelsToAdd = 0.0f;
-            char *LastCharOfLine;
-
-            if (PS2Symbol)
-                pNewStringChars -= 3;
-
-            if (NewLine)
-                LastCharOfLine = pNewStringChars - 3;
-            else
-                LastCharOfLine = pNewStringChars;
-
-            if (Details.Justify && !Details.Centre)
-                PixelsToAdd = (Details.WrapEnd - LastWordEndx) / NumberSpaces;
-
-            if (!Details.Centre)
-            {
-                if (!Details.RightJustify)
-                    TempCoorx = x;
-                else
-                {
-                    fCurrentX -= GetCharacterSize(0);
-                    TempCoorx = x - fCurrentX;
-                }
-            }
-            else
-                TempCoorx = x - fCurrentX * 0.5f;
-
-            NumberLines++;
-            if (PrintTheString)
-                RenderString(TempCoorx, fCurrentY, LineCharStart, LastCharOfLine, PixelsToAdd);
-
-            if (PreviousColourTokenUsed)
-            {
-                sprintf(gString, "~%c~", PreviousColourTokenUsed);
-
-                AsciiToGxtChar(gString, NewTempChars);
-
-                if (NewLine)
-                    LastCharOfLine += 3;
-
-                GxtCharStrcat(NewTempChars, LastCharOfLine);
-                pNewStringChars = NewTempChars;
-
-                PreviousColourTokenUsed = 0;
-            }
-
-            NewLine = false;
-
-            fCurrentY += GetHeight();
-
-            if (Details.Centre || Details.RightJustify)
-                fCurrentX = 0.0f;
-            else
-                fCurrentX = x;
-
-            LineCharStart = pNewStringChars;
-            NumberSpaces = 0;
-            LastWordEndx = 0.0f;
-            FirstWord = true;
-        }
-        else
-        {
-            fCurrentX += WordWidth;
-            pNewStringChars = GetNextSpace(pNewStringChars);
-
-            if (*pNewStringChars == '\0')
-            {
-                if (!Details.Centre)
-                {
-                    if (!Details.RightJustify)
-                        TempCoorx = x;
-                    else
-                        TempCoorx = x - fCurrentX;
-                }
-                else
-                    TempCoorx = x - fCurrentX * 0.5f;
-
-                NumberLines++;
-                if (PrintTheString)
-                    RenderString(TempCoorx, fCurrentY, LineCharStart, pNewStringChars, 0.0f);
-            }
-            else
-            {
-                if (!FirstWord)
-                    NumberSpaces++;
-
-                if (*pNewStringChars == '~')
-                {
-                }
-                else
-                {
-                    fCurrentX += GetCharacterSize(0);
-                    pNewStringChars++;
-                }
-
-                LastWordEndx = fCurrentX;
-                FirstWord = false;
-            }
-        }
-
-        if (PS2Symbol)
-            PS2Symbol = FO_PS2_NONE;
-    }
-
-    if (PrintTheString)
-        SetColor(original_colour);
-
-    return NumberLines;
-}
-
 void CFont::GetTextRect(CRect *pRect, float x, float y, char *pCharacters)
 {
     UInt8 NumberLines = GetNumberLines(x, y, pCharacters);
@@ -642,65 +511,158 @@ void CFont::GetTextRect(CRect *pRect, float x, float y, char *pCharacters)
     pRect->bottom = y + GetHeight() * NumberLines + 4.0f;
 }
 
-float CFont::GetStringWidth(char *pInCharacters, bool8 bIncludeSpaces, bool8 bUsingWithScriptValues)
-{
-    char *pCharacters = pInCharacters;
-
-    float Width = 0.0f;
-    bool8 FoundTilda = false;
-    bool8 FoundWord = false;
-    char TempString[400];
-    Int32 NewCharLoop;
-
-    Int32 TotalLength = CMessages::GetGxtStringLength(pCharacters);
-
-    for (NewCharLoop = 0; NewCharLoop < (TotalLength > 399 ? 399 : TotalLength); NewCharLoop++)
-        TempString[NewCharLoop] = pCharacters[NewCharLoop];
-    TempString[NewCharLoop] = 0;
-
-    CMessages::InsertPlayerControlKeysInString(TempString);
-
-    pCharacters = TempString;
-
-    while ((*pCharacters != ' ' || bIncludeSpaces) && *pCharacters != '\0')
-    {
-        if (*pCharacters == '~')
-        {
-            if (!bIncludeSpaces && (FoundTilda || FoundWord))
-                return Width;
-
-            pCharacters++;
-            while (*pCharacters != '~')
-                pCharacters++;
-            pCharacters++;
-
-            if (FoundWord || *pCharacters == '~')
-                FoundTilda = true;
-        }
-        else
-        {
-            if (!bIncludeSpaces && *pCharacters == ' ' && FoundTilda)
-                return Width;
-
-            if (!bUsingWithScriptValues)
-                Width += GetCharacterSize(*pCharacters - ' ');
-            else
-                Width += GetCharacterSizeFromScript(*pCharacters - ' ');
-
-            pCharacters++;
-            FoundWord = true;
-        }
-    }
-
-    return Width;
-}
-
 char *CFont::GetNextSpace(char *pCharacters)
 {
     while (*pCharacters != ' ' && *pCharacters != '\0' && *pCharacters != '~')
         pCharacters++;
 
     return pCharacters;
+}
+
+char *CFont::ParseToken(char *pCharacters, CRGBA &color, bool8 shadow, char *latest_token)
+{
+    pCharacters++;
+
+    switch (*pCharacters)
+    {
+    case 'R':
+    case 'r':
+        if (!shadow)
+            color = HudColour.GetRGB(HUD_COLOUR_RED, color.alpha);
+        if (latest_token)
+            *latest_token = *pCharacters;
+        break;
+    case 'G':
+    case 'g':
+        if (!shadow)
+            color = HudColour.GetRGB(HUD_COLOUR_GREEN, color.alpha);
+        if (latest_token)
+            *latest_token = *pCharacters;
+        break;
+    case 'B':
+    case 'b':
+        if (!shadow)
+            color = HudColour.GetRGB(HUD_COLOUR_DARKBLUE, color.alpha);
+        if (latest_token)
+            *latest_token = *pCharacters;
+        break;
+    case 'W':
+    case 'w':
+        if (!shadow)
+            color = HudColour.GetRGB(HUD_COLOUR_WHITE, color.alpha);
+        if (latest_token)
+            *latest_token = *pCharacters;
+        break;
+    case 'H':
+    case 'h':
+        if (!shadow)
+        {
+            uint32 r, g, b;
+            // FAKEMATCH (#2397): the DWARF has only r, g and b. With red's product in its Min call too, as Android has
+            // it, cl stores the int for the fild after the first push; green's and blue's are Android's (lev2,
+            // 2026-11-21: with fRed, either or both in place match; without it, every set differs)
+            float fRed = color.red * 1.5f;
+            r = CMaths::Min(fRed, 255.0f);
+            g = CMaths::Min(color.green * 1.5f, 255.0f);
+            b = CMaths::Min(color.blue * 1.5f, 255.0f);
+            color = CRGBA(r, g, b, color.alpha);
+        }
+        if (latest_token)
+            *latest_token = *pCharacters;
+        break;
+    case 'Y':
+    case 'y':
+        if (!shadow)
+            color = HudColour.GetRGB(HUD_COLOUR_LIGHTYELLOW, color.alpha);
+        if (latest_token)
+            *latest_token = *pCharacters;
+        break;
+    case 'P':
+    case 'p':
+        if (!shadow)
+            color = HudColour.GetRGB(HUD_COLOUR_PURPLE, color.alpha);
+        if (latest_token)
+            *latest_token = *pCharacters;
+        break;
+    case 'l':
+        if (!shadow)
+            color = HudColour.GetRGB(HUD_COLOUR_BLACK, color.alpha);
+        if (latest_token)
+            *latest_token = *pCharacters;
+        break;
+    case 'S':
+    case 's':
+        if (!shadow)
+            color = HudColour.GetRGB(HUD_COLOUR_WHITE, color.alpha);
+        if (latest_token)
+            *latest_token = *pCharacters;
+        break;
+    case 'Q':
+    case 'q':
+        PS2Symbol = FO_PS2_SQUARE;
+        break;
+    case 'T':
+    case 't':
+        PS2Symbol = FO_PS2_TRIANGLE;
+        break;
+    case 'O':
+    case 'o':
+        PS2Symbol = FO_PS2_CIRCLE;
+        break;
+    case 'X':
+    case 'x':
+        PS2Symbol = FO_PS2_CROSS;
+        break;
+    case '<':
+        PS2Symbol = FO_PS2_DPAD_LEFT;
+        break;
+    case '>':
+        PS2Symbol = FO_PS2_DPAD_RIGHT;
+        break;
+    case 'U':
+    case 'u':
+        PS2Symbol = FO_PS2_DPAD_UP;
+        break;
+    case 'D':
+    case 'd':
+        PS2Symbol = FO_PS2_DPAD_DOWN;
+        break;
+    case 'K':
+    case 'k':
+        PS2Symbol = FO_PS2_L1;
+        break;
+    case 'M':
+    case 'm':
+        PS2Symbol = FO_PS2_L2;
+        break;
+    case 'A':
+    case 'a':
+        PS2Symbol = FO_PS2_L3;
+        break;
+    case 'J':
+    case 'j':
+        PS2Symbol = FO_PS2_R1;
+        break;
+    case 'V':
+    case 'v':
+        PS2Symbol = FO_PS2_R2;
+        break;
+    case 'C':
+    case 'c':
+        PS2Symbol = FO_PS2_R3;
+        break;
+    case 'N':
+    case 'n':
+        NewLine = true;
+        break;
+    }
+
+    while (*pCharacters != '~')
+        pCharacters++;
+
+    if (*pCharacters == '\0')
+        return pCharacters + 2;
+    return pCharacters + 1;
 }
 
 void CFont::FilterOutTokensFromString(char *String)
@@ -969,6 +931,11 @@ uint8 CFont::RemapCharacterWithoutGraphic(uint8 Character)
     return c;
 }
 
+void RenderFontBuffer()
+{
+    CFont::RenderFontBuffer();
+}
+
 // The only user of CFontRenderState's generated operator=, which wouldn't be emitted without it. The parentheses round
 // the PS2 symbol's width load EdgeAmount before ScaleY, as the original does.
 void CFont::RenderFontBuffer()
@@ -1195,153 +1162,186 @@ void CFont::RenderString(float x, float y, char *pCharacterStart, char *pCharact
         Details.Color = ColourInUse;
 }
 
-void RenderFontBuffer()
+// A stand-in for text neither binary can recover (was FAKEMATCH #2647), accepted on class K's footing (#3296,
+// 2026-11-20): the loop's second term, `&& *pNewStringChars`, rests on the original's asm, not on any source. It's
+// redundant, and it gives the original's second `cmp byte ptr [esi], 0; je` on the way into the loop, with its own
+// load. libGTASA's loop line (1561) has rows [9 41~]: the load at column 9 and the compare and branch at 41. r15c puts
+// that branch on an `&&` column only when the `&&`'s right-hand term is one LLVM folds away (an always-true flag, a
+// repeated test); with one test it's on the keyword. So the original's condition has a folded second term, but its text
+// isn't known: this text's `&&` is at column 34, so the original's first term is 7 characters longer, and a folded term
+// leaves no rows. cl 13 folds a constant flag (`bool isAscii = true;`, which the DWARF lists at 1553 as const 1) before
+// it makes any code, so on PC the term is a real second read. An `if` round the loop shares one load with the loop's
+// test instead.
+// colour2's (#2632) store placement is the original's: the newline arm's LineCharStart/NumberSpaces/LastWordEndx/
+// FirstWord resets after the fCurrentX if/else; TempCoorx = x in else arms; FirstWord, PreviousColourTokenUsed and
+// LastWordEndx set ahead of the fCurrentX test; and fCurrentX zeroed at its declaration and again in the else arm.
+// (ccv, 2026-11-18) Android's text with these placements, compiled with r15c, gives libGTASA's location lists for all
+// of the function's variables exactly (and its code); Android's own placements leave TempCoorx in d9 where libGTASA
+// has no location, LastWordEndx's zero starting at +0x88/+0x500 for libGTASA's +0x48/+0x4d2, and without the
+// declaration's zero (either test form) fCurrentX lacks or adds a range. That's what keeps FirstWord in bl
+// (Details.Centre's range drops from -38 to -58).
+// PC's: no Japanese text and no punctuation test before a line break, and a colour token carried over to the next
+// line is always copied into NewTempChars ahead of the rest of the string. The space after a word is PC's own: the
+// original pushes 0 for GetCharacterSize and steps past the space with no test (GetNextSpace only stops at ' ', '\0'
+// or '~', and the other two are tested first).
+Int16 CFont::ProcessCurrentString(bool8 PrintTheString, float x, float y, char *NewStringChars)
 {
-    CFont::RenderFontBuffer();
-}
+    char *pNewStringChars = NewStringChars;
+    char NewTempChars[256];
+    bool8 FirstWord;
+    Int16 NumberSpaces = 0;
+    float LastWordEndx;
+    char *LineCharStart;
+    float TempLengthTest;
+    float TempCoorx;
+    Int16 NumberLines = 0;
+    char PreviousColourTokenUsed;
 
-char *CFont::ParseToken(char *pCharacters, CRGBA &color, bool8 shadow, char *latest_token)
-{
-    pCharacters++;
+    CRGBA original_colour = Details.Color;
 
-    switch (*pCharacters)
+    FirstWord = true;
+    PreviousColourTokenUsed = 0;
+    LastWordEndx = 0.0f;
+
+    float fCurrentX = 0.0f;
+    LineCharStart = pNewStringChars;
+    if (!Details.Centre && !Details.RightJustify)
+        fCurrentX = x;
+    else
+        fCurrentX = 0.0f;
+
+    float fCurrentY = y;
+
+    while (*pNewStringChars != '\0' && *pNewStringChars)
     {
-    case 'R':
-    case 'r':
-        if (!shadow)
-            color = HudColour.GetRGB(HUD_COLOUR_RED, color.alpha);
-        if (latest_token)
-            *latest_token = *pCharacters;
-        break;
-    case 'G':
-    case 'g':
-        if (!shadow)
-            color = HudColour.GetRGB(HUD_COLOUR_GREEN, color.alpha);
-        if (latest_token)
-            *latest_token = *pCharacters;
-        break;
-    case 'B':
-    case 'b':
-        if (!shadow)
-            color = HudColour.GetRGB(HUD_COLOUR_DARKBLUE, color.alpha);
-        if (latest_token)
-            *latest_token = *pCharacters;
-        break;
-    case 'W':
-    case 'w':
-        if (!shadow)
-            color = HudColour.GetRGB(HUD_COLOUR_WHITE, color.alpha);
-        if (latest_token)
-            *latest_token = *pCharacters;
-        break;
-    case 'H':
-    case 'h':
-        if (!shadow)
+        PS2Symbol = FO_PS2_NONE;
+
+        float WordWidth = GetStringWidth(pNewStringChars, false, false);
+
+        if (*pNewStringChars == '~')
         {
-            uint32 r, g, b;
-            // FAKEMATCH (#2397): the DWARF has only r, g and b. With red's product in its Min call too, as Android has
-            // it, cl stores the int for the fild after the first push; green's and blue's are Android's (lev2,
-            // 2026-11-21: with fRed, either or both in place match; without it, every set differs)
-            float fRed = color.red * 1.5f;
-            r = CMaths::Min(fRed, 255.0f);
-            g = CMaths::Min(color.green * 1.5f, 255.0f);
-            b = CMaths::Min(color.blue * 1.5f, 255.0f);
-            color = CRGBA(r, g, b, color.alpha);
+            CRGBA colour;
+            pNewStringChars = ParseToken(pNewStringChars, colour, true, &PreviousColourTokenUsed);
         }
-        if (latest_token)
-            *latest_token = *pCharacters;
-        break;
-    case 'Y':
-    case 'y':
-        if (!shadow)
-            color = HudColour.GetRGB(HUD_COLOUR_LIGHTYELLOW, color.alpha);
-        if (latest_token)
-            *latest_token = *pCharacters;
-        break;
-    case 'P':
-    case 'p':
-        if (!shadow)
-            color = HudColour.GetRGB(HUD_COLOUR_PURPLE, color.alpha);
-        if (latest_token)
-            *latest_token = *pCharacters;
-        break;
-    case 'l':
-        if (!shadow)
-            color = HudColour.GetRGB(HUD_COLOUR_BLACK, color.alpha);
-        if (latest_token)
-            *latest_token = *pCharacters;
-        break;
-    case 'S':
-    case 's':
-        if (!shadow)
-            color = HudColour.GetRGB(HUD_COLOUR_WHITE, color.alpha);
-        if (latest_token)
-            *latest_token = *pCharacters;
-        break;
-    case 'Q':
-    case 'q':
-        PS2Symbol = FO_PS2_SQUARE;
-        break;
-    case 'T':
-    case 't':
-        PS2Symbol = FO_PS2_TRIANGLE;
-        break;
-    case 'O':
-    case 'o':
-        PS2Symbol = FO_PS2_CIRCLE;
-        break;
-    case 'X':
-    case 'x':
-        PS2Symbol = FO_PS2_CROSS;
-        break;
-    case '<':
-        PS2Symbol = FO_PS2_DPAD_LEFT;
-        break;
-    case '>':
-        PS2Symbol = FO_PS2_DPAD_RIGHT;
-        break;
-    case 'U':
-    case 'u':
-        PS2Symbol = FO_PS2_DPAD_UP;
-        break;
-    case 'D':
-    case 'd':
-        PS2Symbol = FO_PS2_DPAD_DOWN;
-        break;
-    case 'K':
-    case 'k':
-        PS2Symbol = FO_PS2_L1;
-        break;
-    case 'M':
-    case 'm':
-        PS2Symbol = FO_PS2_L2;
-        break;
-    case 'A':
-    case 'a':
-        PS2Symbol = FO_PS2_L3;
-        break;
-    case 'J':
-    case 'j':
-        PS2Symbol = FO_PS2_R1;
-        break;
-    case 'V':
-    case 'v':
-        PS2Symbol = FO_PS2_R2;
-        break;
-    case 'C':
-    case 'c':
-        PS2Symbol = FO_PS2_R3;
-        break;
-    case 'N':
-    case 'n':
-        NewLine = true;
-        break;
+
+        if (!Details.Centre)
+        {
+            if (Details.RightJustify)
+                TempLengthTest = x - Details.RightJustifyWrap;
+            else
+                TempLengthTest = Details.WrapEnd;
+        }
+        else
+            TempLengthTest = Details.Centrex;
+
+        if ((fCurrentX + WordWidth > TempLengthTest && !FirstWord) || NewLine)
+        {
+            float PixelsToAdd = 0.0f;
+            char *LastCharOfLine;
+
+            if (PS2Symbol)
+                pNewStringChars -= 3;
+
+            if (NewLine)
+                LastCharOfLine = pNewStringChars - 3;
+            else
+                LastCharOfLine = pNewStringChars;
+
+            if (Details.Justify && !Details.Centre)
+                PixelsToAdd = (Details.WrapEnd - LastWordEndx) / NumberSpaces;
+
+            if (!Details.Centre)
+            {
+                if (!Details.RightJustify)
+                    TempCoorx = x;
+                else
+                {
+                    fCurrentX -= GetCharacterSize(0);
+                    TempCoorx = x - fCurrentX;
+                }
+            }
+            else
+                TempCoorx = x - fCurrentX * 0.5f;
+
+            NumberLines++;
+            if (PrintTheString)
+                RenderString(TempCoorx, fCurrentY, LineCharStart, LastCharOfLine, PixelsToAdd);
+
+            if (PreviousColourTokenUsed)
+            {
+                sprintf(gString, "~%c~", PreviousColourTokenUsed);
+
+                AsciiToGxtChar(gString, NewTempChars);
+
+                if (NewLine)
+                    LastCharOfLine += 3;
+
+                GxtCharStrcat(NewTempChars, LastCharOfLine);
+                pNewStringChars = NewTempChars;
+
+                PreviousColourTokenUsed = 0;
+            }
+
+            NewLine = false;
+
+            fCurrentY += GetHeight();
+
+            if (Details.Centre || Details.RightJustify)
+                fCurrentX = 0.0f;
+            else
+                fCurrentX = x;
+
+            LineCharStart = pNewStringChars;
+            NumberSpaces = 0;
+            LastWordEndx = 0.0f;
+            FirstWord = true;
+        }
+        else
+        {
+            fCurrentX += WordWidth;
+            pNewStringChars = GetNextSpace(pNewStringChars);
+
+            if (*pNewStringChars == '\0')
+            {
+                if (!Details.Centre)
+                {
+                    if (!Details.RightJustify)
+                        TempCoorx = x;
+                    else
+                        TempCoorx = x - fCurrentX;
+                }
+                else
+                    TempCoorx = x - fCurrentX * 0.5f;
+
+                NumberLines++;
+                if (PrintTheString)
+                    RenderString(TempCoorx, fCurrentY, LineCharStart, pNewStringChars, 0.0f);
+            }
+            else
+            {
+                if (!FirstWord)
+                    NumberSpaces++;
+
+                if (*pNewStringChars == '~')
+                {
+                }
+                else
+                {
+                    fCurrentX += GetCharacterSize(0);
+                    pNewStringChars++;
+                }
+
+                LastWordEndx = fCurrentX;
+                FirstWord = false;
+            }
+        }
+
+        if (PS2Symbol)
+            PS2Symbol = FO_PS2_NONE;
     }
 
-    while (*pCharacters != '~')
-        pCharacters++;
+    if (PrintTheString)
+        SetColor(original_colour);
 
-    if (*pCharacters == '\0')
-        return pCharacters + 2;
-    return pCharacters + 1;
+    return NumberLines;
 }

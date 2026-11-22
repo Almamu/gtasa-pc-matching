@@ -40,6 +40,14 @@ CFire::CFire()
     Initialise();
 }
 
+// PC-only stub with no name or use in any source (was FAKEMATCH #2910; closed as unimprovable, maintainer 2026-11-19)
+// ReturnFloatMax is written as a free function with an invented name: nothing in the exe
+// refers to it, so its class, name and parameters are unknown, and only its address puts it here.
+float ReturnFloatMax() // real name unknown: named from what it does; nothing calls it (was sub_538B20)
+{
+    return 3.402823466e+38f;
+}
+
 void CFire::Initialise()
 {
     m_bActive = false;
@@ -502,6 +510,8 @@ CVector &CFireManager::GetScriptFireCoords(Int16 FireNum)
     return m_Fires[FireNum].m_vLocation;
 }
 
+UInt8 CCreepingFire::m_aFireStatus[CRFIRE_GRIDSIZE][CRFIRE_GRIDSIZE];
+
 int32 CFireManager::GetNumFiresInRange(CVector *pos, float range)
 {
     // the locals and inlined calls are the arm64 DWARF's (vecNewFire from two ConvertTo2D calls, lines 1539-1540)
@@ -521,7 +531,27 @@ int32 CFireManager::GetNumFiresInRange(CVector *pos, float range)
     return numFiresInRange;
 }
 
-UInt8 CCreepingFire::m_aFireStatus[CRFIRE_GRIDSIZE][CRFIRE_GRIDSIZE];
+int32 CFireManager::GetNumFiresInArea(float MinX, float MinY, float MinZ, float MaxX, float MaxY, float MaxZ)
+{
+    int numFiresInRange = 0;
+
+    for (int32 i = 0; i < 60; i++)
+    {
+        if (m_Fires[i].m_bActive && !m_Fires[i].m_bCreatedByScript)
+        {
+            if (m_Fires[i].m_vLocation.x >= MinX && m_Fires[i].m_vLocation.x <= MaxX)
+            {
+                if (m_Fires[i].m_vLocation.y >= MinY && m_Fires[i].m_vLocation.y <= MaxY)
+                {
+                    if (m_Fires[i].m_vLocation.z >= MinZ && m_Fires[i].m_vLocation.z <= MaxZ)
+                        numFiresInRange++;
+                }
+            }
+        }
+    }
+
+    return numFiresInRange;
+}
 
 void CCreepingFire::SetReadyToBurn()
 {
@@ -574,42 +604,6 @@ void CFireManager::RecreateFxSystems()
         if (m_Fires[i].m_bActive && !m_Fires[i].m_fxSysPtr)
             m_Fires[i].CreateFxSysForStrength(&m_Fires[i].m_vLocation, NULL);
     }
-}
-
-bool CCreepingFire::TryToStartFireAtCoors(CVector NewFireCoors, Int8 NewNumGenerationsAllowed, bool bIgnoreMaterial,
-                                          bool bCreatedByScript, float MaxDownDist)
-{
-    bool bSuccess = false;
-
-    Int32 X = (Int32)NewFireCoors.x & (CRFIRE_GRIDSIZE - 1);
-    Int32 Y = (Int32)NewFireCoors.y & (CRFIRE_GRIDSIZE - 1);
-
-    if (m_aFireStatus[X][Y] == CRFRSTAT_READY && gFireManager.PlentyFiresAvailable())
-    {
-        CColPoint TestColPoint;
-        CEntity *TestEntity;
-        CVector TestCoors = NewFireCoors;
-
-        if (CWorld::ProcessVerticalLine(TestCoors, NewFireCoors.z - MaxDownDist, TestColPoint, TestEntity, true, false,
-                                        false, false, false, false, NULL))
-        {
-            m_aFireStatus[X][Y] = CRFRSTAT_BURNT3;
-
-            TestCoors.z = TestColPoint.GetPosition().z;
-
-            // extinguishable, and reported unless a script started it, where Android passes false for both
-            CFire *pFire = gFireManager.StartFire(TestCoors, 0.8f, true, NULL, 20000, NewNumGenerationsAllowed,
-                                                  !bCreatedByScript);
-            if (pFire)
-            {
-                pFire->m_bFirstGeneration = false;
-                pFire->m_bCreatedByScript = bCreatedByScript;
-                bSuccess = true;
-            }
-        }
-    }
-
-    return bSuccess;
 }
 
 Int32 CFireManager::StartScriptFire(const CVector &Coors, CEntity *pEntity, float fFireSize, bool8 bExtinguishEnabled,
@@ -699,26 +693,40 @@ Int32 CFireManager::StartScriptFire(const CVector &Coors, CEntity *pEntity, floa
     return UniqueID;
 }
 
-int32 CFireManager::GetNumFiresInArea(float MinX, float MinY, float MinZ, float MaxX, float MaxY, float MaxZ)
+bool CCreepingFire::TryToStartFireAtCoors(CVector NewFireCoors, Int8 NewNumGenerationsAllowed, bool bIgnoreMaterial,
+                                          bool bCreatedByScript, float MaxDownDist)
 {
-    int numFiresInRange = 0;
+    bool bSuccess = false;
 
-    for (int32 i = 0; i < 60; i++)
+    Int32 X = (Int32)NewFireCoors.x & (CRFIRE_GRIDSIZE - 1);
+    Int32 Y = (Int32)NewFireCoors.y & (CRFIRE_GRIDSIZE - 1);
+
+    if (m_aFireStatus[X][Y] == CRFRSTAT_READY && gFireManager.PlentyFiresAvailable())
     {
-        if (m_Fires[i].m_bActive && !m_Fires[i].m_bCreatedByScript)
+        CColPoint TestColPoint;
+        CEntity *TestEntity;
+        CVector TestCoors = NewFireCoors;
+
+        if (CWorld::ProcessVerticalLine(TestCoors, NewFireCoors.z - MaxDownDist, TestColPoint, TestEntity, true, false,
+                                        false, false, false, false, NULL))
         {
-            if (m_Fires[i].m_vLocation.x >= MinX && m_Fires[i].m_vLocation.x <= MaxX)
+            m_aFireStatus[X][Y] = CRFRSTAT_BURNT3;
+
+            TestCoors.z = TestColPoint.GetPosition().z;
+
+            // extinguishable, and reported unless a script started it, where Android passes false for both
+            CFire *pFire = gFireManager.StartFire(TestCoors, 0.8f, true, NULL, 20000, NewNumGenerationsAllowed,
+                                                  !bCreatedByScript);
+            if (pFire)
             {
-                if (m_Fires[i].m_vLocation.y >= MinY && m_Fires[i].m_vLocation.y <= MaxY)
-                {
-                    if (m_Fires[i].m_vLocation.z >= MinZ && m_Fires[i].m_vLocation.z <= MaxZ)
-                        numFiresInRange++;
-                }
+                pFire->m_bFirstGeneration = false;
+                pFire->m_bCreatedByScript = bCreatedByScript;
+                bSuccess = true;
             }
         }
     }
 
-    return numFiresInRange;
+    return bSuccess;
 }
 
 void CFire::ProcessFire()
@@ -1070,12 +1078,4 @@ void CFireManager::Update()
             }
         }
     }
-}
-
-// PC-only stub with no name or use in any source (was FAKEMATCH #2910; closed as unimprovable, maintainer 2026-11-19)
-// ReturnFloatMax is written as a free function with an invented name: nothing in the exe
-// refers to it, so its class, name and parameters are unknown, and only its address puts it here.
-float ReturnFloatMax() // real name unknown: named from what it does; nothing calls it (was sub_538B20)
-{
-    return 3.402823466e+38f;
 }
