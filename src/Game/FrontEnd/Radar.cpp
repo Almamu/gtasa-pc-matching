@@ -597,7 +597,7 @@ void CRadar::LimitToMap(float *pXPos, float *pYPos)
     // limit a C2 temporary numbered 33 higher (tv228 for tv195), whose hash sorts the sum ahead of the scale; converting
     // each value as it's assigned, as here (or with both arms int16), keeps the original's order.
     int16 limit_amount;
-    if (!FrontEndMenuManager.m_field78)
+    if (!FrontEndMenuManager.InOptionsMenu)
         limit_amount = 140;
     else
         limit_amount = FrontEndMenuManager.NEW_MAP_SCALE;
@@ -2495,7 +2495,7 @@ void CRadar::DrawBlips()
         TransformRadarPointToScreenSpace(screenPt, radarPt);
         DrawRadarSprite(RADAR_SPRITE_NORTH, screenPt.x, screenPt.y, 255);
     }
-    else if (FrontEndMenuManager.m_field78)
+    else if (FrontEndMenuManager.InOptionsMenu)
     {
         if ((!CPad::GetPad(0)->GetLeftMouseButtonOn() && FrontEndMenuManager.MousePosY > top &&
              FrontEndMenuManager.MousePosY < bottom && FrontEndMenuManager.MousePosX > left &&
