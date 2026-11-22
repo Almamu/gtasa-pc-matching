@@ -53,6 +53,6 @@ public:
     static RwTexture *PutOnClothes(RwTexture *pDest, int32 txd, uint32 nextKey, int32 *pNextTxd);
     static void ConstructTextures(RwTexDictionary *pTargetTxd, uint32 *pTextureKeys, float normal, float fatness,
                                   float strength);
-    static RpClump *CreateSkinnedClump(RpClump *pBonesClump, RwTexDictionary *pTxd, CPedClothesDesc &clothesDesc,
+    static RpClump *CreateSkinnedClump(RpClump *pBones, RwTexDictionary *pTxd, CPedClothesDesc &clothesDesc,
                                        const CPedClothesDesc *pOldClothesDesc, bool bCutsceneVersion);
 };

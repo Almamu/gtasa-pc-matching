@@ -169,7 +169,7 @@ public:
     void ProcessBuoyancy();
     void TankControl();
     void ProcessHarvester();
-    void ProcessCarOnFireAndExplode(bool8 bExplodeImmediately);
+    void ProcessCarOnFireAndExplode(bool8 forceExplode);
     void dmgDrawCarCollidingParticles(const CVector &DamagePosition, float fImpulse, eWeaponType weaponType);
     static Bool8 m_sAllTaxiLights;
     static CVector vecHunterGunPos;

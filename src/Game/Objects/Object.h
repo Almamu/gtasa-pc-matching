@@ -146,7 +146,7 @@ public:
     static void *operator new(size_t nSize, int32 index);
     virtual ~CObject();  // vtable 0
     static CObject *Create(int32 nModelIndex, bool CreateRWObject);
-    static CObject *Create(CDummyObject *pDummyObject);
+    static CObject *Create(CDummyObject *pDummy);
     void ProcessGarageDoorBehaviour();
     void Init();
     void ProcessControlLogic();

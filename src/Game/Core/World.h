@@ -188,10 +188,10 @@ public:
     static void RemoveReferencesToDeletedObject(CEntity *pToBeDeletedEntity);
     static bool ProcessVerticalLine(const CVector &vecStart, float zEnd, CColPoint &colPoint, CEntity *&refEntityPtr,
                                     bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects,
-                                    bool bCheckDummies, bool bSeeThroughCheck, CStoredCollPoly *pStoredPoly);
-    static void FindObjectsKindaColliding(const CVector &Centre, float Radius, bool bCheck2DOnly, int16 *pNumObjects,
-                                          int16 MaxObjects, CEntity **ppObjects, bool bBuildings, bool bVehicles,
-                                          bool bPeds, bool bObjects, bool bDummies);
+                                    bool bCheckDummies, bool bSeeThroughStuff, CStoredCollPoly *pStoredPoly);
+    static void FindObjectsKindaColliding(const CVector &Coors, float Range, bool Dist2D, Int16 *pNum,
+                                          Int16 MaxNum, CEntity **ppResults, bool bCheckBuildings, bool bCheckVehicles,
+                                          bool bCheckPeds, bool bCheckObjects, bool bCheckDummies);
     static void ProcessPedsAfterPreRender();
     static void Remove(CEntity *pEntity);
     static void SetPedsOnFire(float CenterX, float CenterY, float CenterZ, float Radius, CEntity *pCulprit);
@@ -207,14 +207,14 @@ public:
     static uint32 ms_iProcessLineNumCrossings;
     static CPtrListDoubleLink ms_listObjectsWithControlCode;
     static CPtrListDoubleLink ms_listMovingEntityPtrs;
-    static CEntity *TestSphereAgainstWorld(CVector centre, float radius, CEntity *pIgnore, bool bBuildings,
-                                           bool bVehicles, bool bPeds, bool bObjects, bool bDummies,
-                                           bool bSeeThroughStuff);
+    static CEntity *TestSphereAgainstWorld(CVector Coors, float Radius, CEntity *pException, bool bCheckBuildings,
+                                           bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects, bool bCheckDummies,
+                                           bool bCamIgnoreCertainObjects);
     static CEntity *TestSphereAgainstSectorList(CPtrList &list, CVector Coors, float Radius, CEntity *pException,
                                                 bool bCamIgnoreCertainObjects);
     static bool GetIsLineOfSightClear(const CVector &vecStart, const CVector &vecEnd, bool bCheckBuildings,
                                       bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects, bool bCheckDummies,
-                                      bool bSeeThroughCheck, bool bIgnoreSomeObjectsForCamera);
+                                      bool bSeeThroughStuff, bool bIgnoreSomeObjectsForCamera);
     static void SetAllCarsCanBeDamaged(bool DmgeFlag);
     static void ExtinguishAllCarFiresInArea(CVector Centre, float Radius);
     static void StopAllLawEnforcersInTheirTracks();

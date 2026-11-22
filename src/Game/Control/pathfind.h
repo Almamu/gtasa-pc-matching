@@ -351,7 +351,7 @@ public:
     void LoadSceneForPathNodes(CVector CenterCoors);
     bool IsWaterNodeNearby(CVector Coors, float Range);
     void Shutdown();
-    void UpdateStreaming(bool bForce);
+    void UpdateStreaming(bool bForceLoad);
     void StartNewInterior(UInt32 ID);
     CNodeAddress AddNodeToNewInterior(float X, float Y, float Z, bool bDontWander, Int8 ConnectsTo1, Int8 ConnectsTo2,
                                       Int8 ConnectsTo3, Int8 ConnectsTo4, Int8 ConnectsTo5, Int8 ConnectsTo6);

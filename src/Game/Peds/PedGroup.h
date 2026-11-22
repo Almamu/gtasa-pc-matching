@@ -49,12 +49,12 @@ public:
     void SetLeader(CPed *pLeader);
     void AddFollower(CPed *pFollower);
     CPed *GetLeader() const;
-    CPed *GetMember(const int iMember) const;
+    CPed *GetMember(const int i) const;
     int CountMembers() const;
-    void RemoveAllFollowers(bool bCreatedByMissionOnly);
+    void RemoveAllFollowers(bool bLeaveMissionPeds);
     void RemoveNFollowers(Int32 N);
-    bool IsMember(const CPed *pPed) const;
-    bool IsLeader(const CPed *pPed) const;
+    bool IsMember(const CPed *pMember) const;
+    bool IsLeader(const CPed *pLeader) const;
     void Process();
     void AppointNewLeader();
     static int32 GetObjectForPedToHold();
