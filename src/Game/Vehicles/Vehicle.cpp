@@ -269,8 +269,9 @@ void CVehicle::ResetAfterRender()
 // Render masks GetBodyDirtLevelUInt8's value again, as Android's text does (Vehicle.h says why)
 void CVehicle::Render()
 {
-    CCarFXRenderer::RemapDirt((CVehicleModelInfo *)CModelInfo::GetModelInfo(m_nModelIndex),
-                              GetBodyDirtLevelUInt8() & 0xf);
+    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(m_nModelIndex);
+
+    CCarFXRenderer::RemapDirt(pModelInfo, GetBodyDirtLevelUInt8() & 0xf);
     CEntity::Render();
 }
 
@@ -940,7 +941,8 @@ RpAtomic *FindUpgradeCB(RpAtomic *pAtomic, void *data)
     {
         RwObjectIdAssoc *pAssoc = (RwObjectIdAssoc *)data;
         CAtomicModelInfo *pUpgradeInfo = (CAtomicModelInfo *)CVisibilityPlugins::GetModelInfo(pAtomic);
-        if (pAssoc->id == pUpgradeInfo->GetUpgradeId())
+        int32 upgrade = pUpgradeInfo->GetUpgradeId();
+        if (pAssoc->id == upgrade)
         {
             pAssoc->pObject = (RwObject *)pAtomic;
             return NULL;
@@ -1709,7 +1711,9 @@ int32 CVehicle::GetSpareHasslePosId()
         maxSlots = 2;
     for (int32 i = 0; i < maxSlots; i++)
     {
-        if (!(m_hassleStatus & (uint8)(1 << i)))
+        uint8 testBits = 1 << i;
+        uint8 res = m_hassleStatus & testBits;
+        if (!res)
             return i;
     }
     return -1;

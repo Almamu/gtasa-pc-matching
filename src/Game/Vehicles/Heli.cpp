@@ -98,8 +98,13 @@ CHeli::CHeli(int nModelIndex, UInt8 CreatedBy)
 
     m_LastSearchLightSample = CTimer::GetTimeInMilliseconds();
 
+    // libGTASA: the loop's counter is declared on line 109 and the body's first row (111) is m_OldSearchLightX's store
+    // at the line's start: a braced body, X first
     for (int32 i = 0; i < 6; i++)
-        m_OldSearchLightY[i] = m_OldSearchLightX[i] = 0.0f;
+    {
+        m_OldSearchLightX[i] = 0.0f;
+        m_OldSearchLightY[i] = 0.0f;
+    }
 
     m_LastTimeSearchLightWasTooFarAwayToShoot = 0;
     m_nNextTalkTimer = CTimer::GetTimeInMilliseconds();
@@ -530,11 +535,14 @@ void CHeli::PreRender()
     CMatrix matrix;
     CVector posn;
 
-    if (m_bSearchLightOn && m_LightBrightness > 0.0f && CClock::GetIsTimeInRange(19, 6))
+    if (m_bSearchLightOn && m_LightBrightness > 0.0f)
     {
-        CVector offsetVec(0.0f, 3.5f, -0.3f);
-        AddHeliSearchLight(GetMatrix() * offsetVec, CVector(m_SearchLightX, m_SearchLightY, m_SearchLightZ), 20.0f,
-                           m_LightBrightness, (UInt32)this + 11, true, true);
+        if (CClock::GetIsTimeInRange(19, 6))
+        {
+            CVector offsetVec(0.0f, 3.5f, -0.3f);
+            AddHeliSearchLight(GetMatrix() * offsetVec, CVector(m_SearchLightX, m_SearchLightY, m_SearchLightZ), 20.0f,
+                               m_LightBrightness, (UInt32)this + 11, true, true);
+        }
     }
 
     CColModel &colModel = GetColModel();

@@ -2137,21 +2137,24 @@ CVector CPathFind::FindParkingNodeInArea(float MinX, float MaxX, float MinY, flo
             {
                 CPathNode *pNode = &pNodes[Region][Node];
 
-                if (pNode->GetCoors().x > MinX && pNode->GetCoors().x < MaxX && pNode->GetCoors().y > MinY &&
-                    pNode->GetCoors().y < MaxY && pNode->GetCoors().z > MinZ && pNode->GetCoors().z < MaxZ &&
-                    pNode->SpecialFunction == CPathNode::SPECIAL_PARKING_PERPENDICULAR)
+                if (pNode->GetCoors().x > MinX && pNode->GetCoors().x < MaxX &&
+                    pNode->GetCoors().y > MinY && pNode->GetCoors().y < MaxY &&
+                    pNode->GetCoors().z > MinZ && pNode->GetCoors().z < MaxZ)
                 {
-                    if (Index == 0)
+                    if (pNode->SpecialFunction == CPathNode::SPECIAL_PARKING_PERPENDICULAR)
                     {
-                        Found0 = pNode->GetCoors();
-                        bFound0 = true;
+                        if (Index == 0)
+                        {
+                            Found0 = pNode->GetCoors();
+                            bFound0 = true;
+                        }
+                        if (Index == LookingForIndex)
+                        {
+                            FoundIndex = pNode->GetCoors();
+                            bFoundIndex = true;
+                        }
+                        Index++;
                     }
-                    if (Index == LookingForIndex)
-                    {
-                        FoundIndex = pNode->GetCoors();
-                        bFoundIndex = true;
-                    }
-                    Index++;
                 }
             }
         }

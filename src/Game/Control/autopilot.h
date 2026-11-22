@@ -175,7 +175,11 @@ public:
     uint8 TargetReachedDist;  // 0x4f
     Int8 LaneChangeCounter;  // 0x50
     Int8 FramesFloating;  // 0x51
-    uint8 _pad52[0x8];  // 0x52: not declared yet
+    // libGTASA's DWARF members after FramesFloating (was _pad52)
+    Int16 ConstrainAreaMinX;  // 0x52
+    Int16 ConstrainAreaMaxX;  // 0x54
+    Int16 ConstrainAreaMinY;  // 0x56
+    Int16 ConstrainAreaMaxY;  // 0x58
     CVector TargetCoors;  // 0x5c
     CNodeAddress aPathNodeList[CAR_NUM_PATHNODES_LOOKAHEAD];  // 0x68
     Int16 NumPathNodes;  // 0x88

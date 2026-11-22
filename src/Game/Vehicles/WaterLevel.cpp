@@ -516,65 +516,67 @@ Int32 CWaterLevel::AddWaterLevelVertex(Int32 X, Int32 Y, CRenPar P)
 bool CWaterLevel::TestQuadToGetWaterLevel(CWaterQuad *pQuad, float x, float y, float z, float *pWaterZ,
                                           float *pBigWaves, float *pSmallWaves)
 {
-    if (x >= m_aVertices[pQuad->Index1].m_X && x <= m_aVertices[pQuad->Index2].m_X &&
-        y >= m_aVertices[pQuad->Index1].m_Y && y <= m_aVertices[pQuad->Index3].m_Y)
+    if (x >= m_aVertices[pQuad->Index1].m_X && x <= m_aVertices[pQuad->Index2].m_X)
     {
-        float AlongX =
-            (x - m_aVertices[pQuad->Index1].m_X) / (m_aVertices[pQuad->Index2].m_X - m_aVertices[pQuad->Index1].m_X);
-        float AlongY =
-            (y - m_aVertices[pQuad->Index1].m_Y) / (m_aVertices[pQuad->Index3].m_Y - m_aVertices[pQuad->Index1].m_Y);
-
-        if (AlongX + AlongY <= 1.0f)
+        if (y >= m_aVertices[pQuad->Index1].m_Y && y <= m_aVertices[pQuad->Index3].m_Y)
         {
-            *pWaterZ = m_aVertices[pQuad->Index1].m_P.m_Z +
-                       (m_aVertices[pQuad->Index2].m_P.m_Z - m_aVertices[pQuad->Index1].m_P.m_Z) * AlongX +
-                       (m_aVertices[pQuad->Index3].m_P.m_Z - m_aVertices[pQuad->Index1].m_P.m_Z) * AlongY;
+            float AlongX =
+                (x - m_aVertices[pQuad->Index1].m_X) / (m_aVertices[pQuad->Index2].m_X - m_aVertices[pQuad->Index1].m_X);
+            float AlongY =
+                (y - m_aVertices[pQuad->Index1].m_Y) / (m_aVertices[pQuad->Index3].m_Y - m_aVertices[pQuad->Index1].m_Y);
 
-            if (pBigWaves)
+            if (AlongX + AlongY <= 1.0f)
             {
-                *pBigWaves =
-                    m_aVertices[pQuad->Index1].m_P.GetBigWaves() +
-                    (m_aVertices[pQuad->Index2].m_P.GetBigWaves() -
-                     m_aVertices[pQuad->Index1].m_P.GetBigWaves()) * AlongX +
-                    (m_aVertices[pQuad->Index3].m_P.GetBigWaves() -
-                     m_aVertices[pQuad->Index1].m_P.GetBigWaves()) * AlongY;
-                *pSmallWaves = m_aVertices[pQuad->Index1].m_P.GetSmallWaves() +
-                               (m_aVertices[pQuad->Index2].m_P.GetSmallWaves() -
-                                m_aVertices[pQuad->Index1].m_P.GetSmallWaves()) * AlongX +
-                               (m_aVertices[pQuad->Index3].m_P.GetSmallWaves() -
-                                m_aVertices[pQuad->Index1].m_P.GetSmallWaves()) * AlongY;
-                if (*pWaterZ - 6.0f > z && pQuad->bLimitedDepth)
-                    return false;
-                if (*pWaterZ + 20.0f < z)
-                    return false;
-            }
-        }
-        else
-        {
-            *pWaterZ = m_aVertices[pQuad->Index4].m_P.m_Z +
-                       (m_aVertices[pQuad->Index3].m_P.m_Z - m_aVertices[pQuad->Index4].m_P.m_Z) * (1.0f - AlongX) +
-                       (m_aVertices[pQuad->Index2].m_P.m_Z - m_aVertices[pQuad->Index4].m_P.m_Z) * (1.0f - AlongY);
+                *pWaterZ = m_aVertices[pQuad->Index1].m_P.m_Z +
+                           (m_aVertices[pQuad->Index2].m_P.m_Z - m_aVertices[pQuad->Index1].m_P.m_Z) * AlongX +
+                           (m_aVertices[pQuad->Index3].m_P.m_Z - m_aVertices[pQuad->Index1].m_P.m_Z) * AlongY;
 
-            if (pBigWaves)
-            {
-                *pBigWaves =
-                    m_aVertices[pQuad->Index4].m_P.GetBigWaves() +
-                    (m_aVertices[pQuad->Index3].m_P.GetBigWaves() -
-                     m_aVertices[pQuad->Index4].m_P.GetBigWaves()) * (1.0f - AlongX) +
-                    (m_aVertices[pQuad->Index2].m_P.GetBigWaves() -
-                     m_aVertices[pQuad->Index4].m_P.GetBigWaves()) * (1.0f - AlongY);
-                *pSmallWaves = m_aVertices[pQuad->Index4].m_P.GetSmallWaves() +
-                               (m_aVertices[pQuad->Index3].m_P.GetSmallWaves() -
-                                m_aVertices[pQuad->Index4].m_P.GetSmallWaves()) * (1.0f - AlongX) +
-                               (m_aVertices[pQuad->Index2].m_P.GetSmallWaves() -
-                                m_aVertices[pQuad->Index4].m_P.GetSmallWaves()) * (1.0f - AlongY);
-                if (*pWaterZ - 6.0f > z && pQuad->bLimitedDepth)
-                    return false;
-                if (*pWaterZ + 20.0f < z)
-                    return false;
+                if (pBigWaves)
+                {
+                    *pBigWaves =
+                        m_aVertices[pQuad->Index1].m_P.GetBigWaves() +
+                        (m_aVertices[pQuad->Index2].m_P.GetBigWaves() -
+                         m_aVertices[pQuad->Index1].m_P.GetBigWaves()) * AlongX +
+                        (m_aVertices[pQuad->Index3].m_P.GetBigWaves() -
+                         m_aVertices[pQuad->Index1].m_P.GetBigWaves()) * AlongY;
+                    *pSmallWaves = m_aVertices[pQuad->Index1].m_P.GetSmallWaves() +
+                                   (m_aVertices[pQuad->Index2].m_P.GetSmallWaves() -
+                                    m_aVertices[pQuad->Index1].m_P.GetSmallWaves()) * AlongX +
+                                   (m_aVertices[pQuad->Index3].m_P.GetSmallWaves() -
+                                    m_aVertices[pQuad->Index1].m_P.GetSmallWaves()) * AlongY;
+                    if (*pWaterZ - 6.0f > z && pQuad->bLimitedDepth)
+                        return false;
+                    if (*pWaterZ + 20.0f < z)
+                        return false;
+                }
             }
+            else
+            {
+                *pWaterZ = m_aVertices[pQuad->Index4].m_P.m_Z +
+                           (m_aVertices[pQuad->Index3].m_P.m_Z - m_aVertices[pQuad->Index4].m_P.m_Z) * (1.0f - AlongX) +
+                           (m_aVertices[pQuad->Index2].m_P.m_Z - m_aVertices[pQuad->Index4].m_P.m_Z) * (1.0f - AlongY);
+
+                if (pBigWaves)
+                {
+                    *pBigWaves =
+                        m_aVertices[pQuad->Index4].m_P.GetBigWaves() +
+                        (m_aVertices[pQuad->Index3].m_P.GetBigWaves() -
+                         m_aVertices[pQuad->Index4].m_P.GetBigWaves()) * (1.0f - AlongX) +
+                        (m_aVertices[pQuad->Index2].m_P.GetBigWaves() -
+                         m_aVertices[pQuad->Index4].m_P.GetBigWaves()) * (1.0f - AlongY);
+                    *pSmallWaves = m_aVertices[pQuad->Index4].m_P.GetSmallWaves() +
+                                   (m_aVertices[pQuad->Index3].m_P.GetSmallWaves() -
+                                    m_aVertices[pQuad->Index4].m_P.GetSmallWaves()) * (1.0f - AlongX) +
+                                   (m_aVertices[pQuad->Index2].m_P.GetSmallWaves() -
+                                    m_aVertices[pQuad->Index4].m_P.GetSmallWaves()) * (1.0f - AlongY);
+                    if (*pWaterZ - 6.0f > z && pQuad->bLimitedDepth)
+                        return false;
+                    if (*pWaterZ + 20.0f < z)
+                        return false;
+                }
+            }
+            return true;
         }
-        return true;
     }
 
     return false;
