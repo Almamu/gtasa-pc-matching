@@ -68,7 +68,7 @@ void CQuadTreeNode::GetAll(CPtrListSingleLink &Matches)
 
     while (p_LinkNode)
     {
-            Matches.Add(p_LinkNode->GetPtr());
+        Matches.Add(p_LinkNode->GetPtr());
         p_LinkNode = p_LinkNode->GetNextPtr();
     }
 
@@ -85,7 +85,7 @@ void CQuadTreeNode::GetAllMatching(const CRect &bb, CPtrListSingleLink &Matches)
 
     while (p_LinkNode)
     {
-            Matches.Add(p_LinkNode->GetPtr());
+        Matches.Add(p_LinkNode->GetPtr());
         p_LinkNode = p_LinkNode->GetNextPtr();
     }
 
@@ -121,7 +121,7 @@ void CQuadTreeNode::ForAllMatching(const CRect &bb, void (*fn)(const CRect &, vo
 
     while (p_LinkNode)
     {
-            fn(bb, p_LinkNode->GetPtr());
+        fn(bb, p_LinkNode->GetPtr());
         p_LinkNode = p_LinkNode->GetNextPtr();
     }
 
