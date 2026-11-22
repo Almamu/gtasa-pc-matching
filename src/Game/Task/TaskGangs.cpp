@@ -1506,6 +1506,23 @@ bool CTaskSimpleGoToPointFine::ProcessPed(CPed *pPed)
     return false;
 }
 
+float CTaskSimpleGoToPointFine::BaseRatio(eMoveState movestate)
+{
+    switch (movestate)
+    {
+    case PEDMOVE_NONE:
+        return 0.0f;
+    case PEDMOVE_WALK:
+        return 1.0f;
+    case PEDMOVE_RUN:
+        return 2.0f;
+    case PEDMOVE_SPRINT:
+        return 3.0f;
+    default:
+        return 0.0f;
+    }
+}
+
 void CTaskSimpleGoToPointFine::SetBlendedMoveAnim(CPed *pPed)
 {
     CAnimBlendAssociation *pIdle = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_STD_IDLE);
@@ -1643,23 +1660,6 @@ void CTaskSimpleGoToPointFine::SetBlendedMoveAnim(CPed *pPed)
             pPed->m_eMoveStateAnim = PEDMOVE_SPRINT;
             m_iMoveState = PEDMOVE_SPRINT;
         }
-    }
-}
-
-float CTaskSimpleGoToPointFine::BaseRatio(eMoveState movestate)
-{
-    switch (movestate)
-    {
-    case PEDMOVE_NONE:
-        return 0.0f;
-    case PEDMOVE_WALK:
-        return 1.0f;
-    case PEDMOVE_RUN:
-        return 2.0f;
-    case PEDMOVE_SPRINT:
-        return 3.0f;
-    default:
-        return 0.0f;
     }
 }
 
@@ -2738,28 +2738,6 @@ CTask *CTaskGoToVehicleAndLean::CreateNextSubTask(CPed *pPed)
     return NULL;
 }
 
-CVector CTaskGoToVehicleAndLean::CalcTargetPos(CPed *pPed)
-{
-    CColModel *colModel = &CModelInfo::GetColModel(m_pVehicle->GetModelIndex());
-    CVector bBoxMin = colModel->GetBoundBox().m_vecMin;
-    CVector bBoxMax = colModel->GetBoundBox().m_vecMax;
-    CVehicleModelInfo *pModelInfo;
-    CVector targetPos(0.0f, 0.0f, 0.0f);
-    CVector carToPed = pPed->GetPosition() - m_pVehicle->GetPosition();
-    float dot = DotProduct(carToPed, m_pVehicle->GetRight());
-    if (dot > 0.0f)
-    {
-        targetPos.x = bBoxMax.x + 0.5f;
-        m_onRHS = true;
-    }
-    else
-    {
-        targetPos.x = bBoxMin.x - 0.5f;
-        m_onRHS = false;
-    }
-    return m_pVehicle->GetMatrix() * targetPos;
-}
-
 CTask *CTaskGoToVehicleAndLean::CreateFirstSubTask(CPed *pPed)
 {
     if (!m_pVehicle || m_pVehicle->m_nVehicleFlags.bHasGangLeaningOn)
@@ -2832,6 +2810,28 @@ CTask *CTaskGoToVehicleAndLean::ControlSubTask(CPed *pPed)
     return m_pSubTask;
 }
 
+CVector CTaskGoToVehicleAndLean::CalcTargetPos(CPed *pPed)
+{
+    CColModel *colModel = &CModelInfo::GetColModel(m_pVehicle->GetModelIndex());
+    CVector bBoxMin = colModel->GetBoundBox().m_vecMin;
+    CVector bBoxMax = colModel->GetBoundBox().m_vecMax;
+    CVehicleModelInfo *pModelInfo;
+    CVector targetPos(0.0f, 0.0f, 0.0f);
+    CVector carToPed = pPed->GetPosition() - m_pVehicle->GetPosition();
+    float dot = DotProduct(carToPed, m_pVehicle->GetRight());
+    if (dot > 0.0f)
+    {
+        targetPos.x = bBoxMax.x + 0.5f;
+        m_onRHS = true;
+    }
+    else
+    {
+        targetPos.x = bBoxMin.x - 0.5f;
+        m_onRHS = false;
+    }
+    return m_pVehicle->GetMatrix() * targetPos;
+}
+
 ///////////////////////////////////////////////////////////////////////////////
 // CTaskLeanOnVehicle
 
@@ -2879,23 +2879,6 @@ bool CTaskLeanOnVehicle::MakeAbortable(CPed *pPed, const int iPriority, const CE
     }
     m_taskAborting = true;
     return false;
-}
-
-void CTaskLeanOnVehicle::FinishAnimCB(CAnimBlendAssociation *pAnim, void *pData)
-{
-    CTaskLeanOnVehicle *pTask = (CTaskLeanOnVehicle *)pData;
-    pTask->m_prevAnimId = (AnimationId)pAnim->GetAnimId();
-    if (pTask->m_prevAnimId == ANIM_GANG_CARLEAN_OUT)
-    {
-        pAnim->SetBlendDelta(-1000.0f);
-        pTask->m_taskFinished = true;
-    }
-    if (pTask->m_taskAborting && pTask->m_prevAnimId == ANIM_GANG_CARLEAN_IN)
-    {
-        pAnim->SetBlendDelta(-1000.0f);
-        pTask->m_taskFinished = true;
-    }
-    pTask->m_pAnim = NULL;
 }
 
 bool CTaskLeanOnVehicle::ProcessPed(CPed *pPed)
@@ -2981,6 +2964,23 @@ bool CTaskLeanOnVehicle::ProcessPed(CPed *pPed)
         }
     }
     return false;
+}
+
+void CTaskLeanOnVehicle::FinishAnimCB(CAnimBlendAssociation *pAnim, void *pData)
+{
+    CTaskLeanOnVehicle *pTask = (CTaskLeanOnVehicle *)pData;
+    pTask->m_prevAnimId = (AnimationId)pAnim->GetAnimId();
+    if (pTask->m_prevAnimId == ANIM_GANG_CARLEAN_OUT)
+    {
+        pAnim->SetBlendDelta(-1000.0f);
+        pTask->m_taskFinished = true;
+    }
+    if (pTask->m_taskAborting && pTask->m_prevAnimId == ANIM_GANG_CARLEAN_IN)
+    {
+        pAnim->SetBlendDelta(-1000.0f);
+        pTask->m_taskFinished = true;
+    }
+    pTask->m_pAnim = NULL;
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -3322,30 +3322,6 @@ void CTaskComplexProstituteSolicit::GetRidOfPlayerProstitute()
     }
 }
 
-CTask *CTaskComplexProstituteSolicit::CreateFirstSubTask(CPed *pPed)
-{
-    if (!IsTaskValid(pPed, m_pPunterPed))
-    {
-        m_bHadEnough = true;
-        return NULL;
-    }
-    m_InitialVehiclePos = m_pPunterPed->m_pMyVehicle->GetPosition();
-    m_pPunterPed->GetPlayerData()->m_pCurrentProstitutePed = pPed;
-    CPlayerPed *pPlayerPed = FindPlayerPed();
-    CPlayerPedData *pPlayerData = pPlayerPed->GetPlayerData();
-    REGISTER_REFERENCE(pPlayerData->m_pCurrentProstitutePed, (CEntity **)&pPlayerData->m_pCurrentProstitutePed);
-    if (m_pPunterPed->GetPlayerData()->m_pLastProstituteShagged != pPed)
-    {
-        if (m_pPunterPed->GetPlayerData()->m_pLastProstituteShagged)
-            CLEAN_UP_REFERENCE(m_pPunterPed->GetPlayerData()->m_pLastProstituteShagged,
-                (CEntity **)&m_pPunterPed->GetPlayerData()->m_pLastProstituteShagged);
-        m_pPunterPed->GetPlayerData()->m_pLastProstituteShagged = pPed;
-        REGISTER_REFERENCE(m_pPunterPed->GetPlayerData()->m_pLastProstituteShagged,
-            (CEntity **)&m_pPunterPed->GetPlayerData()->m_pLastProstituteShagged);
-    }
-    return CreateSubTask(CTaskTypes::TASK_COMPLEX_SEEK_ENTITY, pPed);
-}
-
 CTask *CTaskComplexProstituteSolicit::CreateSubTask(const int iSubTaskType, CPed *pPed)
 {
     CTask *pNewSubTask = NULL;
@@ -3393,6 +3369,30 @@ CTask *CTaskComplexProstituteSolicit::CreateSubTask(const int iSubTaskType, CPed
         break;
     }
     return pNewSubTask;
+}
+
+CTask *CTaskComplexProstituteSolicit::CreateFirstSubTask(CPed *pPed)
+{
+    if (!IsTaskValid(pPed, m_pPunterPed))
+    {
+        m_bHadEnough = true;
+        return NULL;
+    }
+    m_InitialVehiclePos = m_pPunterPed->m_pMyVehicle->GetPosition();
+    m_pPunterPed->GetPlayerData()->m_pCurrentProstitutePed = pPed;
+    CPlayerPed *pPlayerPed = FindPlayerPed();
+    CPlayerPedData *pPlayerData = pPlayerPed->GetPlayerData();
+    REGISTER_REFERENCE(pPlayerData->m_pCurrentProstitutePed, (CEntity **)&pPlayerData->m_pCurrentProstitutePed);
+    if (m_pPunterPed->GetPlayerData()->m_pLastProstituteShagged != pPed)
+    {
+        if (m_pPunterPed->GetPlayerData()->m_pLastProstituteShagged)
+            CLEAN_UP_REFERENCE(m_pPunterPed->GetPlayerData()->m_pLastProstituteShagged,
+                (CEntity **)&m_pPunterPed->GetPlayerData()->m_pLastProstituteShagged);
+        m_pPunterPed->GetPlayerData()->m_pLastProstituteShagged = pPed;
+        REGISTER_REFERENCE(m_pPunterPed->GetPlayerData()->m_pLastProstituteShagged,
+            (CEntity **)&m_pPunterPed->GetPlayerData()->m_pLastProstituteShagged);
+    }
+    return CreateSubTask(CTaskTypes::TASK_COMPLEX_SEEK_ENTITY, pPed);
 }
 
 CTask *CTaskComplexProstituteSolicit::CreateNextSubTask(CPed *pPed)

@@ -84,6 +84,13 @@ RsGlobalType RsGlobal;
 // Scene (c17038) is ahead of RsGlobal (c17040) in the file's .bss, as the original has it
 GlobalScene Scene;
 
+// PC-only stub with no name or use in any source (was FAKEMATCH #2923; closed as unimprovable, maintainer 2026-11-19)
+// nullsub_415 is written as a free function with its placeholder name: nothing in
+// the exe refers to it, so its class, name and parameters are unknown, and only its address puts it here.
+void nullsub_415()
+{
+}
+
 RwUInt8 RsKeyFromScanCode(RwUInt8 scan, RwBool shiftKeyDown)
 {
     return shiftKeyDown ? KeysShifted[scan] : KeysNormal[scan];
@@ -97,26 +104,6 @@ RwUInt32 RsTimer()
 void RsWindowSetText(const RwChar *text)
 {
     psWindowSetText(text);
-}
-
-void RsErrorMessage(const RwChar *text)
-{
-    RsKeyStatus ks;
-
-    ks.keyCharCode = rsNULL;
-    RsKeyboardEventHandler(rsKEYUP, &ks);
-
-    psErrorMessage(text);
-}
-
-void RsWarningMessage(const RwChar *text)
-{
-    RsKeyStatus ks;
-
-    ks.keyCharCode = rsNULL;
-    RsKeyboardEventHandler(rsKEYUP, &ks);
-
-    psWarningMessage(text);
 }
 
 RwChar RsPathGetSeparator()
@@ -229,60 +216,6 @@ RsEventStatus RsPadEventHandler(RsEvent event, void *param)
     return rsEVENTNOTPROCESSED;
 }
 
-RsEventStatus RsEventHandler(RsEvent event, void *param)
-{
-    RsEventStatus result;
-    RsEventStatus es;
-
-    es = AppEventHandler(event, param);
-
-    if (event == rsQUITAPP)
-        RsGlobal.quit = TRUE;
-
-    if (es == rsEVENTNOTPROCESSED)
-    {
-        switch (event)
-        {
-        case rsSELECTDEVICE:
-            result = (RsSelectDevice() ? rsEVENTPROCESSED : rsEVENTERROR);
-            break;
-        case rsCOMMANDLINE:
-            result = (rsCommandLine((RwChar *)param) ? rsEVENTPROCESSED : rsEVENTERROR);
-            break;
-        case rsPREINITCOMMANDLINE:
-            result = (rsPreInitCommandLine((RwChar *)param) ? rsEVENTPROCESSED : rsEVENTERROR);
-            break;
-        case rsINITDEBUG:
-            result = (RsSetDebug() ? rsEVENTPROCESSED : rsEVENTERROR);
-            break;
-        case rsREGISTERIMAGELOADER:
-            result = (RsRegisterImageLoader() ? rsEVENTPROCESSED : rsEVENTERROR);
-            break;
-        case rsRWTERMINATE:
-            RsRwTerminate();
-            result = rsEVENTPROCESSED;
-            break;
-        case rsRWINITIALIZE:
-            result = (RsRwInitialize(param) ? rsEVENTPROCESSED : rsEVENTERROR);
-            break;
-        case rsTERMINATE:
-            RsTerminate();
-            result = rsEVENTPROCESSED;
-            break;
-        case rsINITIALIZE:
-            result = (RsInitialize() ? rsEVENTPROCESSED : rsEVENTERROR);
-            break;
-        default:
-            result = es;
-            break;
-        }
-    }
-    else
-        result = es;
-
-    return result;
-}
-
 void RsPathnameDestroy(RwChar *buffer)
 {
     psPathnameDestroy(buffer);
@@ -298,56 +231,6 @@ void RsRwTerminate()
     RwEngineStop();
     RwEngineClose();
     RwEngineTerm();
-}
-
-RwBool RsRwInitialize(void *displayID)
-{
-    RwEngineOpenParams openParams;
-
-    // a 4 MB resource arena
-    if (!RwEngineInit(psGetMemoryFunctions(), 0, 0x400000))
-        return FALSE;
-
-    RsEventHandler(rsINITDEBUG, NULL);
-
-    psInstallFileSystem();
-
-    if (RsEventHandler(rsPLUGINATTACH, NULL) == rsEVENTERROR)
-        return FALSE;
-
-    if (RsEventHandler(rsINPUTDEVICEATTACH, NULL) == rsEVENTERROR)
-        return FALSE;
-
-    openParams.displayID = displayID;
-
-    if (!RwEngineOpen(&openParams))
-    {
-        RwEngineTerm();
-        return FALSE;
-    }
-
-    if (RsEventHandler(rsSELECTDEVICE, displayID) == rsEVENTERROR)
-    {
-        RwEngineClose();
-        RwEngineTerm();
-        return FALSE;
-    }
-
-    if (!RwEngineStart())
-    {
-        RwEngineClose();
-        RwEngineTerm();
-        return FALSE;
-    }
-
-    RsEventHandler(rsREGISTERIMAGELOADER, NULL);
-
-    psNativeTextureSupport();
-
-    RwTextureSetMipmapping(TRUE);
-    RwTextureSetAutoMipmapping(FALSE);
-
-    return TRUE;
 }
 
 void RsTerminate()
@@ -525,6 +408,195 @@ RwBool RsDestroyPresetViews()
     return TRUE;
 }
 
+static void CameraElAzPosFromLTM(RwCamera *camera, RwReal *elevation, RwReal *azimuth, RwV3d *pos)
+{
+    RwFrame *frame;
+    RwV3d *at;
+    RwMatrix *matrix;
+    RwReal dot;
+    RwV3d projAt;
+
+    frame = RwCameraGetFrame(camera);
+    matrix = RwFrameGetLTM(frame);
+    at = RwMatrixGetAt(matrix);
+
+    *pos = *RwMatrixGetPos(matrix);
+
+    dot = RwV3dDotProduct(at, &Yaxis);
+    if (dot > 1.0f)
+        dot = 1.0f;
+    else if (dot < -1.0f)
+        dot = -1.0f;
+
+    // the product is a float one (fmul dword by 180 / pi), so acos's result is a float here
+    *elevation = -(RwReal)acos(dot) * 180.0f / rwPI + 90.0f;
+
+    RwV3dScale(&projAt, &Yaxis, dot);
+    RwV3dSub(&projAt, at, &projAt);
+
+    RwV3dNormalize(&projAt, &projAt);
+
+    dot = RwV3dDotProduct(&projAt, &Zaxis);
+    if (dot > 1.0f)
+        dot = 1.0f;
+    else if (dot < -1.0f)
+        dot = -1.0f;
+
+    *azimuth = (RwReal)acos(dot) * 180.0f / rwPI;
+    if (RwV3dDotProduct(&projAt, &Xaxis) < 0.0f)
+        *azimuth = -*azimuth;
+}
+
+RwChar *RsGetPresetViewDescription()
+{
+    PresetView *view;
+    RwInt32 count;
+
+    if (!NumPresetViews || CurrentPresetView == -1)
+    {
+        return NULL;
+    }
+
+    view = PresetViews;
+    count = NumPresetViews - CurrentPresetView;
+
+    while (--count > 0 && view)
+    {
+        view = view->next;
+    }
+
+    return view->description;
+}
+
+RwImage *RsGrabScreen(RwCamera *camera)
+{
+    return psGrabScreen(camera);
+}
+
+void RsErrorMessage(const RwChar *text)
+{
+    RsKeyStatus ks;
+
+    ks.keyCharCode = rsNULL;
+    RsKeyboardEventHandler(rsKEYUP, &ks);
+
+    psErrorMessage(text);
+}
+
+void RsWarningMessage(const RwChar *text)
+{
+    RsKeyStatus ks;
+
+    ks.keyCharCode = rsNULL;
+    RsKeyboardEventHandler(rsKEYUP, &ks);
+
+    psWarningMessage(text);
+}
+
+RsEventStatus RsEventHandler(RsEvent event, void *param)
+{
+    RsEventStatus result;
+    RsEventStatus es;
+
+    es = AppEventHandler(event, param);
+
+    if (event == rsQUITAPP)
+        RsGlobal.quit = TRUE;
+
+    if (es == rsEVENTNOTPROCESSED)
+    {
+        switch (event)
+        {
+        case rsSELECTDEVICE:
+            result = (RsSelectDevice() ? rsEVENTPROCESSED : rsEVENTERROR);
+            break;
+        case rsCOMMANDLINE:
+            result = (rsCommandLine((RwChar *)param) ? rsEVENTPROCESSED : rsEVENTERROR);
+            break;
+        case rsPREINITCOMMANDLINE:
+            result = (rsPreInitCommandLine((RwChar *)param) ? rsEVENTPROCESSED : rsEVENTERROR);
+            break;
+        case rsINITDEBUG:
+            result = (RsSetDebug() ? rsEVENTPROCESSED : rsEVENTERROR);
+            break;
+        case rsREGISTERIMAGELOADER:
+            result = (RsRegisterImageLoader() ? rsEVENTPROCESSED : rsEVENTERROR);
+            break;
+        case rsRWTERMINATE:
+            RsRwTerminate();
+            result = rsEVENTPROCESSED;
+            break;
+        case rsRWINITIALIZE:
+            result = (RsRwInitialize(param) ? rsEVENTPROCESSED : rsEVENTERROR);
+            break;
+        case rsTERMINATE:
+            RsTerminate();
+            result = rsEVENTPROCESSED;
+            break;
+        case rsINITIALIZE:
+            result = (RsInitialize() ? rsEVENTPROCESSED : rsEVENTERROR);
+            break;
+        default:
+            result = es;
+            break;
+        }
+    }
+    else
+        result = es;
+
+    return result;
+}
+
+RwBool RsRwInitialize(void *displayID)
+{
+    RwEngineOpenParams openParams;
+
+    // a 4 MB resource arena
+    if (!RwEngineInit(psGetMemoryFunctions(), 0, 0x400000))
+        return FALSE;
+
+    RsEventHandler(rsINITDEBUG, NULL);
+
+    psInstallFileSystem();
+
+    if (RsEventHandler(rsPLUGINATTACH, NULL) == rsEVENTERROR)
+        return FALSE;
+
+    if (RsEventHandler(rsINPUTDEVICEATTACH, NULL) == rsEVENTERROR)
+        return FALSE;
+
+    openParams.displayID = displayID;
+
+    if (!RwEngineOpen(&openParams))
+    {
+        RwEngineTerm();
+        return FALSE;
+    }
+
+    if (RsEventHandler(rsSELECTDEVICE, displayID) == rsEVENTERROR)
+    {
+        RwEngineClose();
+        RwEngineTerm();
+        return FALSE;
+    }
+
+    if (!RwEngineStart())
+    {
+        RwEngineClose();
+        RwEngineTerm();
+        return FALSE;
+    }
+
+    RsEventHandler(rsREGISTERIMAGELOADER, NULL);
+
+    psNativeTextureSupport();
+
+    RwTextureSetMipmapping(TRUE);
+    RwTextureSetAutoMipmapping(FALSE);
+
+    return TRUE;
+}
+
 RwBool RsLoadPresetViews()
 {
     RwChar *path;
@@ -611,66 +683,6 @@ RwBool RsLoadPresetViews()
     return NumPresetViews != 0 ? TRUE : FALSE;
 }
 
-static void CameraElAzPosFromLTM(RwCamera *camera, RwReal *elevation, RwReal *azimuth, RwV3d *pos)
-{
-    RwFrame *frame;
-    RwV3d *at;
-    RwMatrix *matrix;
-    RwReal dot;
-    RwV3d projAt;
-
-    frame = RwCameraGetFrame(camera);
-    matrix = RwFrameGetLTM(frame);
-    at = RwMatrixGetAt(matrix);
-
-    *pos = *RwMatrixGetPos(matrix);
-
-    dot = RwV3dDotProduct(at, &Yaxis);
-    if (dot > 1.0f)
-        dot = 1.0f;
-    else if (dot < -1.0f)
-        dot = -1.0f;
-
-    // the product is a float one (fmul dword by 180 / pi), so acos's result is a float here
-    *elevation = -(RwReal)acos(dot) * 180.0f / rwPI + 90.0f;
-
-    RwV3dScale(&projAt, &Yaxis, dot);
-    RwV3dSub(&projAt, at, &projAt);
-
-    RwV3dNormalize(&projAt, &projAt);
-
-    dot = RwV3dDotProduct(&projAt, &Zaxis);
-    if (dot > 1.0f)
-        dot = 1.0f;
-    else if (dot < -1.0f)
-        dot = -1.0f;
-
-    *azimuth = (RwReal)acos(dot) * 180.0f / rwPI;
-    if (RwV3dDotProduct(&projAt, &Xaxis) < 0.0f)
-        *azimuth = -*azimuth;
-}
-
-RwChar *RsGetPresetViewDescription()
-{
-    PresetView *view;
-    RwInt32 count;
-
-    if (!NumPresetViews || CurrentPresetView == -1)
-    {
-        return NULL;
-    }
-
-    view = PresetViews;
-    count = NumPresetViews - CurrentPresetView;
-
-    while (--count > 0 && view)
-    {
-        view = view->next;
-    }
-
-    return view->description;
-}
-
 RwBool RsSavePresetView(RwCamera *camera)
 {
     RwChar *path;
@@ -717,16 +729,4 @@ RwBool RsSavePresetView(RwCamera *camera)
     }
 
     return result;
-}
-
-RwImage *RsGrabScreen(RwCamera *camera)
-{
-    return psGrabScreen(camera);
-}
-
-// PC-only stub with no name or use in any source (was FAKEMATCH #2923; closed as unimprovable, maintainer 2026-11-19)
-// nullsub_415 is written as a free function with its placeholder name: nothing in
-// the exe refers to it, so its class, name and parameters are unknown, and only its address puts it here.
-void nullsub_415()
-{
 }

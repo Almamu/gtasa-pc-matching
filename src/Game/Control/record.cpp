@@ -30,16 +30,6 @@ bool CVehicleRecording::bUseCarAI[MAX_PLAYBACKS];
 UInt8 CVehicleRecording::DisplayMode[MAX_PLAYBACKS];
 Int32 CVehicleRecording::PlayBackStreamingIndex[MAX_PLAYBACKS];
 
-void CVehicleRecording::InitAtStartOfGame()
-{
-    for (Int32 C = 0; C < MAX_RECORDINGS; C++)
-    {
-        StreamingArray[C].pRecordingData = NULL;
-    }
-
-    Init();
-}
-
 void CVehicleRecording::Init()
 {
     Int32 C;
@@ -73,86 +63,102 @@ void CVehicleRecording::ShutDown()
     }
 }
 
-void CVehicleRecording::SaveOrRetrieveDataForThisFrame()
+void CVehicleRecording::StopPlaybackWithIndex(Int32 C)
 {
-    if (CReplay::Mode == REPLAY_MODE_PLAYBACK)
-        return;
+    Int32 StreamingIndex;
 
-    for (Int32 C = 0; C < MAX_PLAYBACKS; C++)
+    if (pVehicleForPlayback[C])
     {
-        if (bPlaybackGoingOn[C])
+        pVehicleForPlayback[C]->AutoPilot.RecordingNumber = -1;
+        pVehicleForPlayback[C]->m_nPhysicalFlags.bInfiniteMass = false;
+    }
+
+    pVehicleForPlayback[C] = NULL;
+
+    pPlaybackBuffer[C] = NULL;
+    PlaybackBufferSize[C] = 0;
+    bPlaybackGoingOn[C] = false;
+    StreamingIndex = PlayBackStreamingIndex[C];
+    StreamingArray[StreamingIndex].NumTimesUsed--;
+
+    if (StreamingArray[StreamingIndex].NumTimesUsed == 0)
+    {
+        CMemoryMgr::Free(StreamingArray[StreamingIndex].pRecordingData);
+        StreamingArray[StreamingIndex].pRecordingData = NULL;
+        CStreaming::RemoveModel(StreamingIndex + RESOURCE_ID_RRR);
+    }
+}
+
+bool CVehicleRecording::IsPlaybackGoingOnForCar(CVehicle *pCar)
+{
+    Int32 C;
+
+    for (C = 0; C < MAX_PLAYBACKS; C++)
+    {
+        if (bPlaybackGoingOn[C] && pVehicleForPlayback[C] == pCar)
         {
-            if (pVehicleForPlayback[C] == NULL || pVehicleForPlayback[C]->m_nPhysicalFlags.bRenderScorched)
-            {
-                StopPlaybackWithIndex(C);
-            }
-            else if (!bUseCarAI[C])
-            {
-                if (!bPlaybackPaused[C])
-                {
-                    if (PlaybackSpeed[C] * (CTimer::GetTimeInMilliseconds() - CTimer::GetPPPPreviousTimeInMilliseconds()) *
-                            0.25f >
-                        500.0f)
-                        printf("That's a really big step\n");
-                    PlaybackRunningTime[C] +=
-                        PlaybackSpeed[C] *
-                        (CTimer::GetTimeInMilliseconds() - CTimer::GetPPPPreviousTimeInMilliseconds()) * 0.25f;
-                }
-
-                CVehicleStateEachFrame *pVehState = (CVehicleStateEachFrame *)&pPlaybackBuffer[C][PlaybackIndex[C]];
-                CVehicleStateEachFrame *pVehNextState = pVehState + 1;
-
-                while (PlaybackRunningTime[C] > pVehNextState->TimeInRecording &&
-                       pVehNextState < (CVehicleStateEachFrame *)&pPlaybackBuffer[C][PlaybackBufferSize[C]])
-                {
-                    PlaybackIndex[C] += sizeof(CVehicleStateEachFrame);
-                    pVehState++;
-                    pVehNextState++;
-                }
-
-                while (PlaybackRunningTime[C] < pVehState->TimeInRecording &&
-                       pVehState > (CVehicleStateEachFrame *)pPlaybackBuffer[C])
-                {
-                    PlaybackIndex[C] -= sizeof(CVehicleStateEachFrame);
-                    pVehState--;
-                    pVehNextState--;
-                }
-
-                if (pVehNextState >= (CVehicleStateEachFrame *)&pPlaybackBuffer[C][PlaybackBufferSize[C]])
-                {
-                    if (bPlaybackLooped[C])
-                    {
-                        PlaybackRunningTime[C] = 0.0f;
-                        PlaybackIndex[C] = 0;
-                    }
-                    else
-                    {
-                        StopPlaybackRecordedCar(pVehicleForPlayback[C]);
-                    }
-                }
-                else
-                {
-                    RestoreInfoForCar(pVehicleForPlayback[C], pVehState, false);
-                    float Interpolation = (PlaybackRunningTime[C] - pVehState->TimeInRecording) /
-                                          (pVehNextState->TimeInRecording - pVehState->TimeInRecording);
-                    InterpolateInfoForCar(pVehicleForPlayback[C], pVehNextState, Interpolation);
-
-                    if (pVehicleForPlayback[C]->GetVehicleType() == VEHICLE_TYPE_TRAIN)
-                    {
-                        ((CTrain *)pVehicleForPlayback[C])->FindPositionOnTrackFromCoors();
-                    }
-
-                    pVehicleForPlayback[C]->ProcessControlCollisionCheck(false);
-                    pVehicleForPlayback[C]->RemoveAndAdd();
-                    pVehicleForPlayback[C]->UpdateRwMatrix();
-                    pVehicleForPlayback[C]->UpdateRwFrame();
-
-                    MarkSurroundingEntitiesForCollisionWithTrain(pVehicleForPlayback[C]->GetPosition(), 5.0f,
-                                                                 pVehicleForPlayback[C], true);
-                }
-            }
+            break;
         }
     }
+
+    if (C < MAX_PLAYBACKS)
+        return true;
+    return false;
+}
+
+bool CVehicleRecording::IsPlaybackPausedForCar(CVehicle *pCar)
+{
+    Int32 C;
+    for (C = 0; C < MAX_PLAYBACKS; C++)
+    {
+        if (bPlaybackGoingOn[C] && pVehicleForPlayback[C] == pCar)
+        {
+            break;
+        }
+    }
+    return false;
+}
+
+void CVehicleRecording::SetPlaybackSpeed(CVehicle *pCar, float Speed)
+{
+    Int32 C;
+
+    for (C = 0; C < MAX_PLAYBACKS; C++)
+    {
+        if (bPlaybackGoingOn[C] && pVehicleForPlayback[C] == pCar)
+        {
+            break;
+        }
+    }
+
+    if (C < MAX_PLAYBACKS)
+        PlaybackSpeed[C] = Speed;
+}
+
+void CVehicleRecording::PausePlaybackRecordedCar(CVehicle *pCar)
+{
+    Int32 C;
+
+    for (C = 0; C < MAX_PLAYBACKS; C++)
+    {
+        if (bPlaybackGoingOn[C] && pVehicleForPlayback[C] == pCar)
+            break;
+    }
+
+    bPlaybackPaused[C] = true;
+}
+
+void CVehicleRecording::UnpausePlaybackRecordedCar(CVehicle *pCar)
+{
+    Int32 C;
+
+    for (C = 0; C < MAX_PLAYBACKS; C++)
+    {
+        if (bPlaybackGoingOn[C] && pVehicleForPlayback[C] == pCar)
+            break;
+    }
+
+    bPlaybackPaused[C] = false;
 }
 
 void CVehicleRecording::RestoreInfoForMatrix(CMatrix &mat, CVehicleStateEachFrame *pCarState)
@@ -302,192 +308,6 @@ void CVehicleRecording::SkipForwardInRecording(CVehicle *pCar, float Dist)
     }
 }
 
-void CVehicleRecording::SetRecordingToPointClosestToCoors(Int32 C, CVector Coors)
-{
-    Int32 IndexInRecording;
-    IndexInRecording = 0;
-    float NearestDist = 999999.9f;
-    while (IndexInRecording < PlaybackBufferSize[C])
-    {
-        CVehicleStateEachFrame *pVehState = (CVehicleStateEachFrame *)&pPlaybackBuffer[C][IndexInRecording];
-        float Distance = (Coors - CVector(pVehState->CoorsX, pVehState->CoorsY, pVehState->CoorsZ)).Magnitude();
-        if (Distance < NearestDist)
-        {
-            PlaybackIndex[C] = IndexInRecording;
-            NearestDist = Distance;
-        }
-        IndexInRecording += sizeof(CVehicleStateEachFrame);
-    }
-}
-
-void CVehicleRecording::StopPlaybackRecordedCar(CVehicle *pCar)
-{
-    Int32 C;
-
-    for (C = 0; C < MAX_PLAYBACKS; C++)
-    {
-        if (bPlaybackGoingOn[C] && pVehicleForPlayback[C] == pCar)
-        {
-            break;
-        }
-    }
-
-    if (C < MAX_PLAYBACKS)
-        StopPlaybackWithIndex(C);
-}
-
-void CVehicleRecording::StopPlaybackWithIndex(Int32 C)
-{
-    Int32 StreamingIndex;
-
-    if (pVehicleForPlayback[C])
-    {
-        pVehicleForPlayback[C]->AutoPilot.RecordingNumber = -1;
-        pVehicleForPlayback[C]->m_nPhysicalFlags.bInfiniteMass = false;
-    }
-
-    pVehicleForPlayback[C] = NULL;
-
-    pPlaybackBuffer[C] = NULL;
-    PlaybackBufferSize[C] = 0;
-    bPlaybackGoingOn[C] = false;
-    StreamingIndex = PlayBackStreamingIndex[C];
-    StreamingArray[StreamingIndex].NumTimesUsed--;
-
-    if (StreamingArray[StreamingIndex].NumTimesUsed == 0)
-    {
-        CMemoryMgr::Free(StreamingArray[StreamingIndex].pRecordingData);
-        StreamingArray[StreamingIndex].pRecordingData = NULL;
-        CStreaming::RemoveModel(StreamingIndex + RESOURCE_ID_RRR);
-    }
-}
-
-bool CVehicleRecording::IsPlaybackGoingOnForCar(CVehicle *pCar)
-{
-    Int32 C;
-
-    for (C = 0; C < MAX_PLAYBACKS; C++)
-    {
-        if (bPlaybackGoingOn[C] && pVehicleForPlayback[C] == pCar)
-        {
-            break;
-        }
-    }
-
-    if (C < MAX_PLAYBACKS)
-        return true;
-    return false;
-}
-
-bool CVehicleRecording::IsPlaybackPausedForCar(CVehicle *pCar)
-{
-    Int32 C;
-    for (C = 0; C < MAX_PLAYBACKS; C++)
-    {
-        if (bPlaybackGoingOn[C] && pVehicleForPlayback[C] == pCar)
-        {
-            break;
-        }
-    }
-    return false;
-}
-
-void CVehicleRecording::SetPlaybackSpeed(CVehicle *pCar, float Speed)
-{
-    Int32 C;
-
-    for (C = 0; C < MAX_PLAYBACKS; C++)
-    {
-        if (bPlaybackGoingOn[C] && pVehicleForPlayback[C] == pCar)
-        {
-            break;
-        }
-    }
-
-    if (C < MAX_PLAYBACKS)
-        PlaybackSpeed[C] = Speed;
-}
-
-void CVehicleRecording::ChangeCarPlaybackToUseAI(CVehicle *pVeh)
-{
-    Int32 C;
-
-    for (C = 0; C < MAX_PLAYBACKS; C++)
-    {
-        if (bPlaybackGoingOn[C] && pVehicleForPlayback[C] == pVeh)
-            break;
-    }
-
-    bUseCarAI[C] = true;
-    pVeh->AutoPilot.Mission = CAutoPilot::MISSION_FOLLOW_RECORDED_PATH;
-    SetRecordingToPointClosestToCoors(C, pVeh->GetPosition());
-    pVeh->m_nPhysicalFlags.bInfiniteMass = false;
-    pVeh->ProcessControlCollisionCheck(false);
-    pVeh->SetStatus(STATUS_PHYSICS);
-}
-
-void CVehicleRecording::PausePlaybackRecordedCar(CVehicle *pCar)
-{
-    Int32 C;
-
-    for (C = 0; C < MAX_PLAYBACKS; C++)
-    {
-        if (bPlaybackGoingOn[C] && pVehicleForPlayback[C] == pCar)
-            break;
-    }
-
-    bPlaybackPaused[C] = true;
-}
-
-void CVehicleRecording::UnpausePlaybackRecordedCar(CVehicle *pCar)
-{
-    Int32 C;
-
-    for (C = 0; C < MAX_PLAYBACKS; C++)
-    {
-        if (bPlaybackGoingOn[C] && pVehicleForPlayback[C] == pCar)
-            break;
-    }
-
-    bPlaybackPaused[C] = false;
-}
-
-void CVehicleRecording::SkipToEndAndStopPlaybackRecordedCar(CVehicle *pCar)
-{
-    Int32 C;
-
-    for (C = 0; C < MAX_PLAYBACKS; C++)
-    {
-        if (bPlaybackGoingOn[C] && pVehicleForPlayback[C] == pCar)
-            break;
-    }
-
-    if (C < MAX_PLAYBACKS)
-    {
-        pVehicleForPlayback[C]->m_nPhysicalFlags.bInfiniteMass = false;
-        CVehicleStateEachFrame *pLastVehState = (CVehicleStateEachFrame *)&pPlaybackBuffer[C][PlaybackBufferSize[C]];
-        pLastVehState--;
-        RestoreInfoForCar(pVehicleForPlayback[C], pLastVehState, false);
-
-        pVehicleForPlayback[C]->ProcessControlCollisionCheck(false);
-
-        pVehicleForPlayback[C] = NULL;
-        pPlaybackBuffer[C] = NULL;
-        PlaybackBufferSize[C] = 0;
-        bPlaybackGoingOn[C] = false;
-        pCar->AutoPilot.RecordingNumber = -1;
-        Int32 StreamingIndex = PlayBackStreamingIndex[C];
-        StreamingArray[StreamingIndex].NumTimesUsed--;
-
-        if (StreamingArray[StreamingIndex].NumTimesUsed == 0)
-        {
-            CMemoryMgr::Free(StreamingArray[StreamingIndex].pRecordingData);
-            StreamingArray[StreamingIndex].pRecordingData = NULL;
-            CStreaming::RemoveModel(StreamingIndex + RESOURCE_ID_RRR);
-        }
-    }
-}
-
 void CVehicleRecording::RenderLineSegment(Int32 &PointsStored)
 {
     if (PointsStored > 1)
@@ -564,6 +384,218 @@ void CVehicleRecording::RemoveRecordingFile(Int32 FileNameNo)
     }
 }
 
+void CVehicleRecording::SmoothRecording(Int32 Index)
+{
+    UInt8 *pRecording = StreamingArray[Index].pRecordingData;
+
+    Int32 IndexInArray = sizeof(CVehicleStateEachFrame);
+    while (IndexInArray < StreamingArray[Index].RecordingDataSize - sizeof(CVehicleStateEachFrame))
+    {
+        CVehicleStateEachFrame *pOldState =
+            (CVehicleStateEachFrame *)&pRecording[IndexInArray - sizeof(CVehicleStateEachFrame)];
+        CVehicleStateEachFrame *pCurrentState = (CVehicleStateEachFrame *)&pRecording[IndexInArray];
+        CVehicleStateEachFrame *pNewState =
+            (CVehicleStateEachFrame *)&pRecording[IndexInArray + sizeof(CVehicleStateEachFrame)];
+
+        pCurrentState->TimeInRecording = (pOldState->TimeInRecording + pNewState->TimeInRecording) * 0.5f;
+        IndexInArray += sizeof(CVehicleStateEachFrame);
+    }
+}
+
+// Equivalent: the same but for the loop's padding, as in ShutDown
+void CVehicleRecording::RemoveAllRecordingsThatArentUsed()
+{
+    for (Int32 C = 0; C < MAX_RECORDINGS; C++)
+    {
+        if (StreamingArray[C].pRecordingData && StreamingArray[C].NumTimesUsed == 0)
+        {
+            CMemoryMgr::Free(StreamingArray[C].pRecordingData);
+            StreamingArray[C].pRecordingData = NULL;
+            CStreaming::RemoveModel(C + RESOURCE_ID_RRR);
+        }
+    }
+}
+
+void CVehicleRecording::InitAtStartOfGame()
+{
+    for (Int32 C = 0; C < MAX_RECORDINGS; C++)
+    {
+        StreamingArray[C].pRecordingData = NULL;
+    }
+
+    Init();
+}
+
+void CVehicleRecording::SetRecordingToPointClosestToCoors(Int32 C, CVector Coors)
+{
+    Int32 IndexInRecording;
+    IndexInRecording = 0;
+    float NearestDist = 999999.9f;
+    while (IndexInRecording < PlaybackBufferSize[C])
+    {
+        CVehicleStateEachFrame *pVehState = (CVehicleStateEachFrame *)&pPlaybackBuffer[C][IndexInRecording];
+        float Distance = (Coors - CVector(pVehState->CoorsX, pVehState->CoorsY, pVehState->CoorsZ)).Magnitude();
+        if (Distance < NearestDist)
+        {
+            PlaybackIndex[C] = IndexInRecording;
+            NearestDist = Distance;
+        }
+        IndexInRecording += sizeof(CVehicleStateEachFrame);
+    }
+}
+
+void CVehicleRecording::StopPlaybackRecordedCar(CVehicle *pCar)
+{
+    Int32 C;
+
+    for (C = 0; C < MAX_PLAYBACKS; C++)
+    {
+        if (bPlaybackGoingOn[C] && pVehicleForPlayback[C] == pCar)
+        {
+            break;
+        }
+    }
+
+    if (C < MAX_PLAYBACKS)
+        StopPlaybackWithIndex(C);
+}
+
+void CVehicleRecording::ChangeCarPlaybackToUseAI(CVehicle *pVeh)
+{
+    Int32 C;
+
+    for (C = 0; C < MAX_PLAYBACKS; C++)
+    {
+        if (bPlaybackGoingOn[C] && pVehicleForPlayback[C] == pVeh)
+            break;
+    }
+
+    bUseCarAI[C] = true;
+    pVeh->AutoPilot.Mission = CAutoPilot::MISSION_FOLLOW_RECORDED_PATH;
+    SetRecordingToPointClosestToCoors(C, pVeh->GetPosition());
+    pVeh->m_nPhysicalFlags.bInfiniteMass = false;
+    pVeh->ProcessControlCollisionCheck(false);
+    pVeh->SetStatus(STATUS_PHYSICS);
+}
+
+void CVehicleRecording::SkipToEndAndStopPlaybackRecordedCar(CVehicle *pCar)
+{
+    Int32 C;
+
+    for (C = 0; C < MAX_PLAYBACKS; C++)
+    {
+        if (bPlaybackGoingOn[C] && pVehicleForPlayback[C] == pCar)
+            break;
+    }
+
+    if (C < MAX_PLAYBACKS)
+    {
+        pVehicleForPlayback[C]->m_nPhysicalFlags.bInfiniteMass = false;
+        CVehicleStateEachFrame *pLastVehState = (CVehicleStateEachFrame *)&pPlaybackBuffer[C][PlaybackBufferSize[C]];
+        pLastVehState--;
+        RestoreInfoForCar(pVehicleForPlayback[C], pLastVehState, false);
+
+        pVehicleForPlayback[C]->ProcessControlCollisionCheck(false);
+
+        pVehicleForPlayback[C] = NULL;
+        pPlaybackBuffer[C] = NULL;
+        PlaybackBufferSize[C] = 0;
+        bPlaybackGoingOn[C] = false;
+        pCar->AutoPilot.RecordingNumber = -1;
+        Int32 StreamingIndex = PlayBackStreamingIndex[C];
+        StreamingArray[StreamingIndex].NumTimesUsed--;
+
+        if (StreamingArray[StreamingIndex].NumTimesUsed == 0)
+        {
+            CMemoryMgr::Free(StreamingArray[StreamingIndex].pRecordingData);
+            StreamingArray[StreamingIndex].pRecordingData = NULL;
+            CStreaming::RemoveModel(StreamingIndex + RESOURCE_ID_RRR);
+        }
+    }
+}
+
+void CVehicleRecording::SaveOrRetrieveDataForThisFrame()
+{
+    if (CReplay::Mode == REPLAY_MODE_PLAYBACK)
+        return;
+
+    for (Int32 C = 0; C < MAX_PLAYBACKS; C++)
+    {
+        if (bPlaybackGoingOn[C])
+        {
+            if (pVehicleForPlayback[C] == NULL || pVehicleForPlayback[C]->m_nPhysicalFlags.bRenderScorched)
+            {
+                StopPlaybackWithIndex(C);
+            }
+            else if (!bUseCarAI[C])
+            {
+                if (!bPlaybackPaused[C])
+                {
+                    if (PlaybackSpeed[C] * (CTimer::GetTimeInMilliseconds() - CTimer::GetPPPPreviousTimeInMilliseconds()) *
+                            0.25f >
+                        500.0f)
+                        printf("That's a really big step\n");
+                    PlaybackRunningTime[C] +=
+                        PlaybackSpeed[C] *
+                        (CTimer::GetTimeInMilliseconds() - CTimer::GetPPPPreviousTimeInMilliseconds()) * 0.25f;
+                }
+
+                CVehicleStateEachFrame *pVehState = (CVehicleStateEachFrame *)&pPlaybackBuffer[C][PlaybackIndex[C]];
+                CVehicleStateEachFrame *pVehNextState = pVehState + 1;
+
+                while (PlaybackRunningTime[C] > pVehNextState->TimeInRecording &&
+                       pVehNextState < (CVehicleStateEachFrame *)&pPlaybackBuffer[C][PlaybackBufferSize[C]])
+                {
+                    PlaybackIndex[C] += sizeof(CVehicleStateEachFrame);
+                    pVehState++;
+                    pVehNextState++;
+                }
+
+                while (PlaybackRunningTime[C] < pVehState->TimeInRecording &&
+                       pVehState > (CVehicleStateEachFrame *)pPlaybackBuffer[C])
+                {
+                    PlaybackIndex[C] -= sizeof(CVehicleStateEachFrame);
+                    pVehState--;
+                    pVehNextState--;
+                }
+
+                if (pVehNextState >= (CVehicleStateEachFrame *)&pPlaybackBuffer[C][PlaybackBufferSize[C]])
+                {
+                    if (bPlaybackLooped[C])
+                    {
+                        PlaybackRunningTime[C] = 0.0f;
+                        PlaybackIndex[C] = 0;
+                    }
+                    else
+                    {
+                        StopPlaybackRecordedCar(pVehicleForPlayback[C]);
+                    }
+                }
+                else
+                {
+                    RestoreInfoForCar(pVehicleForPlayback[C], pVehState, false);
+                    float Interpolation = (PlaybackRunningTime[C] - pVehState->TimeInRecording) /
+                                          (pVehNextState->TimeInRecording - pVehState->TimeInRecording);
+                    InterpolateInfoForCar(pVehicleForPlayback[C], pVehNextState, Interpolation);
+
+                    if (pVehicleForPlayback[C]->GetVehicleType() == VEHICLE_TYPE_TRAIN)
+                    {
+                        ((CTrain *)pVehicleForPlayback[C])->FindPositionOnTrackFromCoors();
+                    }
+
+                    pVehicleForPlayback[C]->ProcessControlCollisionCheck(false);
+                    pVehicleForPlayback[C]->RemoveAndAdd();
+                    pVehicleForPlayback[C]->UpdateRwMatrix();
+                    pVehicleForPlayback[C]->UpdateRwFrame();
+
+                    MarkSurroundingEntitiesForCollisionWithTrain(pVehicleForPlayback[C]->GetPosition(), 5.0f,
+                                                                 pVehicleForPlayback[C], true);
+                }
+            }
+        }
+    }
+}
+
 // Equivalent: One byte differs: the frame read is cmp [ecx + edx], 0 in the original and [edx + ecx] here, the swapped base and index
 // of decompiling.md's rewritten-bytes row. ptr + i and i + ptr give the same
 void CVehicleRecording::Load(RwStream *pStream, Int32 Index, Int32 FileSize)
@@ -633,36 +665,4 @@ void CVehicleRecording::StartPlaybackRecordedCar(CVehicle *pCar, UInt32 FileNum,
     }
 
     pVehicleForPlayback[C]->AutoPilot.RecordingNumber = C;
-}
-
-void CVehicleRecording::SmoothRecording(Int32 Index)
-{
-    UInt8 *pRecording = StreamingArray[Index].pRecordingData;
-
-    Int32 IndexInArray = sizeof(CVehicleStateEachFrame);
-    while (IndexInArray < StreamingArray[Index].RecordingDataSize - sizeof(CVehicleStateEachFrame))
-    {
-        CVehicleStateEachFrame *pOldState =
-            (CVehicleStateEachFrame *)&pRecording[IndexInArray - sizeof(CVehicleStateEachFrame)];
-        CVehicleStateEachFrame *pCurrentState = (CVehicleStateEachFrame *)&pRecording[IndexInArray];
-        CVehicleStateEachFrame *pNewState =
-            (CVehicleStateEachFrame *)&pRecording[IndexInArray + sizeof(CVehicleStateEachFrame)];
-
-        pCurrentState->TimeInRecording = (pOldState->TimeInRecording + pNewState->TimeInRecording) * 0.5f;
-        IndexInArray += sizeof(CVehicleStateEachFrame);
-    }
-}
-
-// Equivalent: the same but for the loop's padding, as in ShutDown
-void CVehicleRecording::RemoveAllRecordingsThatArentUsed()
-{
-    for (Int32 C = 0; C < MAX_RECORDINGS; C++)
-    {
-        if (StreamingArray[C].pRecordingData && StreamingArray[C].NumTimesUsed == 0)
-        {
-            CMemoryMgr::Free(StreamingArray[C].pRecordingData);
-            StreamingArray[C].pRecordingData = NULL;
-            CStreaming::RemoveModel(C + RESOURCE_ID_RRR);
-        }
-    }
 }

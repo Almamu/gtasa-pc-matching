@@ -19,12 +19,6 @@ CPlaceName CUserDisplay::PlaceName;
 COnscreenTimer CUserDisplay::OnscnTimer;
 CCurrentVehicle CUserDisplay::CurrentVehicle;
 
-CPlaceName::CPlaceName()
-{
-    pNavZone = NULL;
-    Timer = 0;
-}
-
 void CPlaceName::Init()
 {
     pNavZone = NULL;
@@ -67,6 +61,36 @@ void CPlaceName::Display()
     if (pNavZone)
         DisplayName = pNavZone->GetTranslatedName();
     CHud::SetZoneName((char *)DisplayName, false);
+}
+
+void CCurrentVehicle::Init()
+{
+    pCurrentVehicle = NULL;
+}
+
+void CCurrentVehicle::Display()
+{
+    if (pCurrentVehicle)
+    {
+        const char *AsciiDisplayName = ((CVehicleModelInfo *)CModelInfo::GetModelInfo(pCurrentVehicle->GetModelIndex()))->GetGameName();
+        GxtChar *DisplayName = (GxtChar *)TheText.Get(AsciiDisplayName);
+        CHud::SetVehicleName((char *)DisplayName);
+    }
+    else
+        CHud::SetVehicleName(NULL);
+}
+
+void CUserDisplay::Init()
+{
+    PlaceName.Init();
+    OnscnTimer.Init();
+    CurrentVehicle.Init();
+}
+
+CPlaceName::CPlaceName()
+{
+    pNavZone = NULL;
+    Timer = 0;
 }
 
 void CPlaceName::Process()
@@ -112,11 +136,6 @@ CCurrentVehicle::CCurrentVehicle()
     pCurrentVehicle = NULL;
 }
 
-void CCurrentVehicle::Init()
-{
-    pCurrentVehicle = NULL;
-}
-
 void CCurrentVehicle::Process()
 {
     CPlayerInfo *pLocalPlayer = &CWorld::Players[CWorld::PlayerInFocus];
@@ -125,25 +144,6 @@ void CCurrentVehicle::Process()
     else
         pCurrentVehicle = NULL;
     Display();
-}
-
-void CCurrentVehicle::Display()
-{
-    if (pCurrentVehicle)
-    {
-        const char *AsciiDisplayName = ((CVehicleModelInfo *)CModelInfo::GetModelInfo(pCurrentVehicle->GetModelIndex()))->GetGameName();
-        GxtChar *DisplayName = (GxtChar *)TheText.Get(AsciiDisplayName);
-        CHud::SetVehicleName((char *)DisplayName);
-    }
-    else
-        CHud::SetVehicleName(NULL);
-}
-
-void CUserDisplay::Init()
-{
-    PlaceName.Init();
-    OnscnTimer.Init();
-    CurrentVehicle.Init();
 }
 
 void CUserDisplay::Process()

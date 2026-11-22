@@ -174,9 +174,21 @@ jump_table_entry CTheScripts::SwitchJumpTable[75];
 
 Int32 ScriptParams[32];
 
-CMissionCleanup::CMissionCleanup()
+// PC-only stubs with no name or use in any source (was FAKEMATCH #2904; closed as unimprovable, maintainer 2026-11-19)
+// ScriptReturnZero, nullsub_236, nullsub_237 and nullsub_238 are written as free functions with
+// invented and placeholder names: nothing in the exe refers to any of them, so their class, names and parameters are unknown, and
+// only their addresses put them here.
+int ScriptReturnZero() // real name unknown: named from what it does; nothing calls it (was sub_4633D0)
 {
-    Init();
+    return 0;
+}
+
+void nullsub_236()
+{
+}
+
+void nullsub_237()
+{
 }
 
 void CMissionCleanup::Init()
@@ -210,94 +222,6 @@ cleanup_entity_struct *CMissionCleanup::FindFree()
     return NULL;
 }
 
-// Equivalent: the protection moved this one (the cracked exe starts it with a jmp into .HOODLUM) and rewrote it: the 6-byte `lea
-// ebx, [ebx]` padding before the loop is a 2-byte one, with junk after the `ret`, and each pool's flag test is `cmp byte
-// ptr [edx + esi], al` with base and index swapped from cl's `[esi + edx]`. Everything else is the same, the
-// out-of-line GetIsStatic calls included. The test of CLEANUP_UNUSED before the switch, where Android has a case, is
-// what gives the original's `test al, al` ahead of the switch's `dec` chain.
-void CMissionCleanup::CheckIfCollisionHasLoadedForMissionObjects()
-{
-    UInt16 loop;
-    cleanup_entity_struct *Curr;
-    CVehicle *pVehicle;
-    CPed *pPed;
-    CObject *pObject;
-    CVector2D EntityPosition2d;
-
-    Curr = cleanup_entities;
-    for (loop = 0; loop < 75; loop++, Curr++)
-    {
-        if (Curr->Type != CLEANUP_UNUSED)
-        switch (Curr->Type)
-        {
-        case CLEANUP_CAR:
-            pVehicle = CPools::GetVehiclePool().GetAt(Curr->Id);
-            if (pVehicle)
-            {
-                if (pVehicle->m_nFlags.bIsStaticWaitingForCollision)
-                {
-                    if (CColStore::HasCollisionLoaded(pVehicle->GetPosition(), pVehicle->GetAreaCode()) &&
-                        CIplStore::HaveIplsLoaded(pVehicle->GetPosition(), pVehicle->GetAreaCode()))
-                    {
-                        pVehicle->m_nFlags.bIsStaticWaitingForCollision = false;
-                        if (!pVehicle->GetIsStatic())
-                        {
-                            pVehicle->AddToMovingList();
-                        }
-                        switch (pVehicle->GetBaseVehicleType())
-                        {
-                        case VEHICLE_TYPE_CAR:
-                        case VEHICLE_TYPE_TRAILER:
-                            ((CAutomobile *)pVehicle)->PlaceOnRoadProperly();
-                            break;
-                        case VEHICLE_TYPE_BIKE:
-                            ((CBike *)pVehicle)->PlaceOnRoadProperly();
-                            break;
-                        }
-                    }
-                }
-            }
-            break;
-        case CLEANUP_CHAR:
-            pPed = CPools::GetPedPool().GetAt(Curr->Id);
-            if (pPed)
-            {
-                if (pPed->m_nFlags.bIsStaticWaitingForCollision)
-                {
-                    if (CColStore::HasCollisionLoaded(pPed->GetPosition(), pPed->GetAreaCode()) &&
-                        CIplStore::HaveIplsLoaded(pPed->GetPosition(), pPed->GetAreaCode()))
-                    {
-                        pPed->m_nFlags.bIsStaticWaitingForCollision = false;
-                        if (!pPed->GetIsStatic())
-                        {
-                            pPed->AddToMovingList();
-                        }
-                    }
-                }
-            }
-            break;
-        case CLEANUP_OBJECT:
-            pObject = CPools::GetObjectPool().GetAt(Curr->Id);
-            if (pObject)
-            {
-                if (pObject->m_nFlags.bIsStaticWaitingForCollision)
-                {
-                    if (CColStore::HasCollisionLoaded(pObject->GetPosition(), pObject->GetAreaCode()) &&
-                        CIplStore::HaveIplsLoaded(pObject->GetPosition(), pObject->GetAreaCode()))
-                    {
-                        pObject->m_nFlags.bIsStaticWaitingForCollision = false;
-                        if (!pObject->GetIsStatic())
-                        {
-                            pObject->AddToMovingList();
-                        }
-                    }
-                }
-            }
-            break;
-        }
-    }
-}
-
 void CMissionCleanup::AddEntityToList(Int32 Id, UInt8 Type)
 {
     cleanup_entity_struct *Curr = FindFree();
@@ -310,404 +234,6 @@ void CMissionCleanup::AddEntityToList(Int32 Id, UInt8 Type)
     }
 }
 
-// Equivalent: the protection moved this one (the cracked exe starts it with a jmp into .HOODLUM) and rewrote it: the object pool's
-// flag test is `cmp byte ptr [esi + eax], cl` with base and index swapped from cl's `[eax + esi]`. Everything else is the
-// same. The test of CLEANUP_UNUSED before the switch, where Android has a case, gives the original's `test al, al`, and
-// with it the out-of-line GetIsStatic calls.
-void CMissionCleanup::RemoveEntityFromList(Int32 Id, UInt8 Type)
-{
-    UInt16 loop;
-    cleanup_entity_struct *Curr;
-    CVehicle *pVehicle;
-    CPed *pPed;
-    CObject *pObject;
-
-    Curr = cleanup_entities;
-    for (loop = 0; loop < 75; loop++, Curr++)
-    {
-        if (Curr->Type == Type && Curr->Id == Id)
-        {
-            if (Curr->Type != CLEANUP_UNUSED)
-            switch (Curr->Type)
-            {
-            case CLEANUP_CAR:
-                pVehicle = CPools::GetVehiclePool().GetAt(Curr->Id);
-                if (pVehicle)
-                {
-                    if (pVehicle->m_nFlags.bIsStaticWaitingForCollision)
-                    {
-                        pVehicle->m_nFlags.bIsStaticWaitingForCollision = false;
-                        if (!pVehicle->GetIsStatic())
-                        {
-                            pVehicle->AddToMovingList();
-                        }
-                    }
-                }
-                break;
-            case CLEANUP_CHAR:
-                pPed = CPools::GetPedPool().GetAt(Curr->Id);
-                if (pPed)
-                {
-                    if (pPed->m_nFlags.bIsStaticWaitingForCollision)
-                    {
-                        pPed->m_nFlags.bIsStaticWaitingForCollision = false;
-                        if (!pPed->GetIsStatic())
-                        {
-                            pPed->AddToMovingList();
-                        }
-                    }
-                }
-                break;
-            case CLEANUP_OBJECT:
-                pObject = CPools::GetObjectPool().GetAt(Curr->Id);
-                if (pObject)
-                {
-                    if (pObject->m_nFlags.bIsStaticWaitingForCollision)
-                    {
-                        pObject->m_nFlags.bIsStaticWaitingForCollision = false;
-                        if (!pObject->GetIsStatic())
-                        {
-                            pObject->AddToMovingList();
-                        }
-                    }
-                }
-                break;
-            }
-            Curr->Id = 0;
-            Curr->Type = CLEANUP_UNUSED;
-            Count--;
-        }
-    }
-}
-
-void CMissionCleanup::Process()
-{
-    UInt16 loop;
-    cleanup_entity_struct *Curr;
-    CVehicle *pVehicle;
-    CPed *pPed;
-    CObject *pObject;
-    CPlayerInfo *pPlayer;
-    Int32 PlayersGroup;
-    Int32 ActualIndex;
-
-    DoFadeScrewUpCheck();
-
-    CTrain::DisableRandomTrains(false);
-    CTrain::ReleaseMissionTrains();
-
-    CPlane::SwitchAmbientPlanes(true);
-
-    CPopulation::PedDensityMultiplier = 1.0f;
-    CCarCtrl::CarDensityMultiplier = 1.0f;
-    if (CGangWars::bTrainingMission)
-    {
-        CGangWars::bTrainingMission = false;
-        CTheZones::FillZonesWithGangColours(!CGangWars::bGangWarsActive);
-    }
-
-    CPopulation::m_AllRandomPedsThisType = -1;
-
-    CGangWars::bCanTriggerGangWarWhenOnAMission = false;
-    CGangWars::ClearSpecificZonesToTriggerGangWar();
-    CPopulation::m_bDontCreateRandomGangMembers = false;
-    CPopulation::m_bOnlyCreateRandomGangMembers = false;
-    CPopulation::m_bDontCreateRandomCops = false;
-    CGarages::NoResprays = false;
-    CGarages::AllRespraysCloseOrOpen(true);
-    CCullZones::bMilitaryZonesDisabled = false;
-
-    FindPlayerWanted()->m_fMultiplier = 1.0f;
-    CPickups::RemoveMissionPickUps();
-
-    CRoadBlocks::ClearScriptRoadBlocks();
-
-    CStreaming::DisableCopBikes(false);
-
-    g_LoadMonitor.EnableAmbientCrime();
-    CObject::bArea51SamSiteDisabled = false;
-    CObject::bAircraftCarrierSamSiteDisabled = true;
-
-    ThePaths.ReleaseRequestedNodes();
-    ThePaths.UnMarkAllRoadNodesAsDontWander();
-    ThePaths.TidyUpNodeSwitchesAfterMission();
-
-    CVehicleRecording::RemoveAllRecordingsThatArentUsed();
-
-    TheCamera.SetWideScreenOff();
-    TheCamera.m_ModeForTwoPlayersSeparateCars = CCam::MODE_TWOPLAYER_SEPARATE_CARS;
-    TheCamera.m_ModeForTwoPlayersSameCarShootingAllowed = CCam::MODE_TWOPLAYER_IN_CAR_AND_SHOOTING;
-    TheCamera.m_ModeForTwoPlayersSameCarShootingNotAllowed = CCam::MODE_BEHINDCAR;
-    TheCamera.m_ModeForTwoPlayersNotBothInCar = CCam::MODE_TWOPLAYER;
-    TheCamera.m_bDisableFirstPersonInCar = false;
-    TheCamera.ForceCinemaCam(false);
-    TheCamera.InitialiseScriptableComponents();
-    TheCamera.ResetDuckingSystem(NULL);
-    gCurDistForCam = 1.0f;
-    gAllowScriptedFixedCameraCollision = false;
-    CGameLogic::bScriptCoopGameGoingOn = false;
-
-    CTheScripts::bDrawCrossHair = SCRIPT_CROSSHAIR_OFF;
-    CSpecialFX::bVideoCam = false;
-    CSpecialFX::bLiftCam = false;
-
-    CPostEffects::ScriptResetForEffects();
-
-    CEntryExitManager::DisableAllEntryExits(false);
-
-    if (CGame::currArea == AREA_MAIN_MAP)
-    {
-        CTimeCycle::StopExtraColour(false);
-    }
-
-    for (loop = 0; loop < 4; loop++)
-        AudioEngine.ClearMissionAudio(loop);
-
-    CWeather::ReleaseWeather();
-
-    gFireManager.m_nMaxGenerationsAllowed = 99999;
-
-    for (loop = 0; loop < 10; loop++)
-        CStreaming::SetMissionDoesntRequireSpecialChar(loop);
-
-    CTheScripts::ClearAllSuppressedCarModels();
-
-    CTheScripts::ForceRandomCarModel = -1;
-
-    CStreaming::EnableStreaming();
-
-    CHud::m_ItemToFlash = -1;
-    CHud::bScriptDontDisplayRadar = false;
-    CHud::bScriptDontDisplayVehicleName = false;
-    CHud::bScriptDontDisplayAreaName = false;
-    CHud::bScriptForceDisplayWithCounters = false;
-
-    FrontEndMenuManager.bPauseWhenInWidescreen = false;
-
-    CTheScripts::RadarZoomValue = 0;
-    CTheScripts::RadarShowBlipOnAllLevels = false;
-    CTheScripts::HideAllFrontEndMapBlips = false;
-
-    C3dMarkers::ForceRender(false);
-
-    CTheScripts::bDisplayHud = true;
-    CTheScripts::fCameraHeadingWhenPlayerIsAttached = 0.0f;
-    CTheScripts::fCameraHeadingStepWhenPlayerIsAttached = 0.0f;
-
-    CTheScripts::bEnableCraneRaise = true;
-    CTheScripts::bEnableCraneLower = true;
-    CTheScripts::bEnableCraneRelease = true;
-
-    CUserDisplay::OnscnTimer.FreezeTimers = false;
-
-    CTheScripts::bUseMessageFormatting = false;
-    CTheScripts::MessageCentre = 0;
-    CTheScripts::MessageWidth = 0;
-
-    CTheScripts::bDrawOddJobTitleBeforeFade = true;
-    CTheScripts::bDrawSubtitlesBeforeFade = true;
-
-    pPlayer = &CWorld::Players[0];
-    PlayersGroup = pPlayer->pPed->GetPlayerData()->m_PlayerGroup;
-    CPedGroups::ms_groups[PlayersGroup].GetGroupIntelligence()->SetDefaultTaskAllocatorType(
-        CPedGroupDefaultTaskAllocatorTypes::DEFAULT_TASK_ALLOCATOR_FOLLOW_LIMITED);
-    CPedGroups::ms_groups[PlayersGroup].GetGroupIntelligence()->SetGroupDecisionMakerType(
-        CDecisionMakerTypes::DEFAULT_DECISION_MAKER);
-    CPedGroups::ms_groups[PlayersGroup].GetGroupMembership()->SetMaxSeparation(
-        CPedGroupMembership::ms_fPlayerGroupMaxSeparation);
-    pPlayer->pPed->GetPlayerData()->m_GroupStuffDisabled = false;
-    pPlayer->pPed->ForceGroupToAlwaysFollow(false);
-    pPlayer->pPed->ForceGroupToNeverFollow(false);
-    pPlayer->pPed->MakePlayerGroupReappear();
-
-    pPlayer->pPed->GetPlayerData()->m_nScriptLimitToGangSize = 99;
-
-    pPlayer->pPed->FireDamageMultiplier = 1.0f;
-
-    pPlayer->PlayerPedData.m_bFadeDrunkenness = true;
-    pPlayer->PlayerPedData.m_nDrugLevel = 0;
-
-    pPlayer->pPed->EnablePedSpeech();
-    pPlayer->pPed->EnablePedSpeechForScriptSpeech();
-
-    CPad::GetPad(0)->SetDrunkInputDelay(0);
-    CPad::GetPad(0)->bApplyBrakes = false;
-    CPad::GetPad(0)->bDisablePlayerEnterCar = false;
-    CPad::GetPad(0)->bDisablePlayerDuck = false;
-    CPad::GetPad(0)->bDisablePlayerFireWeapon = false;
-    CPad::GetPad(0)->bDisablePlayerFireWeaponWithL1 = false;
-    CPad::GetPad(0)->bDisablePlayerCycleWeapon = false;
-    CPad::GetPad(0)->bDisablePlayerJump = false;
-    CPad::GetPad(0)->bDisablePlayerDisplayVitalStats = false;
-    pPlayer->bCanDoDriveBy = true;
-
-    CTask *pTaskPrimary =
-        pPlayer->pPed->GetPedIntelligence()->FindTaskPrimaryByType(CTaskTypes::TASK_COMPLEX_USE_MOBILE_PHONE);
-    if (pTaskPrimary && pTaskPrimary->GetTaskType() == CTaskTypes::TASK_COMPLEX_USE_MOBILE_PHONE)
-    {
-        CTaskComplexUseMobilePhone *pTaskPhone = (CTaskComplexUseMobilePhone *)pTaskPrimary;
-        pTaskPhone->Stop(CWorld::Players[0].pPed);
-    }
-
-    CVehicle::bDisableRemoteDetonation = false;
-    CVehicle::bDisableRemoteDetonationOnContact = false;
-
-    CGameLogic::ClearSkip(true);
-
-    if (CGameLogic::GameState != CGameLogic::GAMESTATE_ARREST && CGameLogic::GameState != CGameLogic::GAMESTATE_DEATH &&
-        FindPlayerPed()->GetPedState() != PED_DEAD && FindPlayerPed()->GetPedState() != PED_DIE)
-    {
-        CRestart::ClearRespawnPointForDurationOfMission();
-    }
-
-    CTheScripts::RiotIntensity = 0;
-
-    gFireManager.ClearAllScriptFireFlags();
-
-    CTheScripts::StoreVehicleIndex = -1;
-    CTheScripts::StoreVehicleWasRandom = true;
-
-    CTheScripts::UpsideDownCars.Init();
-    CTheScripts::StuckCars.Init();
-
-    CStats::bShowUpdateStats = true;
-
-    CEventGunShot::ms_fGunShotSenseRangeForRiot2 = -1.0f;
-
-    // unused: libGTASA's DWARF pShopName (1240), between this function's GunShot (1238) and lights-off (1242) rows
-    const char *pShopName;
-
-    textBoxWidth = 200.0f;
-
-    CVehicle::ms_forceVehicleLightsOff = false;
-
-    if (!CTheScripts::bMiniGameInProgress)
-    {
-        if (CWorld::Players[CWorld::PlayerInFocus].pRemoteVehicle == NULL)
-        {
-            TheCamera.Restore();
-        }
-        CWorld::Players[0].pPed->GetPlayerWanted()->m_PoliceBackOff = false;
-        CWorld::Players[0].pPed->GetPlayerWanted()->m_EverybodyBackOff = false;
-
-        CWorld::Players[0].MakePlayerSafe(false, 10000.0f);
-
-        CHud::SetHelpMessage(NULL, true, false, false);
-    }
-
-    Curr = cleanup_entities;
-    for (loop = 0; loop < 75; loop++)
-    {
-        if (Curr->Type != CLEANUP_UNUSED)
-        {
-            switch (Curr->Type)
-            {
-            case CLEANUP_CAR:
-                pVehicle = CPools::GetVehiclePool().GetAt(Curr->Id);
-                if (pVehicle)
-                {
-                    CTheScripts::CleanUpThisVehicle(pVehicle);
-                }
-                break;
-            case CLEANUP_CHAR:
-                pPed = CPools::GetPedPool().GetAt(Curr->Id);
-                if (pPed)
-                {
-                    CTheScripts::CleanUpThisPed(pPed);
-                }
-                break;
-            case CLEANUP_OBJECT:
-                pObject = CPools::GetObjectPool().GetAt(Curr->Id);
-                if (pObject)
-                {
-                    CTheScripts::CleanUpThisObject(pObject);
-                }
-                break;
-            case CLEANUP_EFFECT_SYSTEM:
-                ActualIndex = CTheScripts::GetActualScriptThingIndex(Curr->Id, SCRIPT_THING_EFFECT_SYSTEM);
-                if (ActualIndex >= 0)
-                {
-                    if (CTheScripts::ScriptEffectSystemArray[ActualIndex].pFXSystem)
-                    {
-                        CTheScripts::ScriptEffectSystemArray[ActualIndex].pFXSystem->Kill();
-                        CTheScripts::RemoveScriptEffectSystem(Curr->Id);
-                    }
-                }
-                break;
-            case CLEANUP_DECISION_MAKER:
-                ActualIndex = CTheScripts::GetActualScriptThingIndex(Curr->Id, SCRIPT_THING_DECISION_MAKER);
-                if (ActualIndex >= 0)
-                {
-                    CDecisionMakerTypesFileLoader::UnloadDecisionMaker(ActualIndex);
-                }
-                break;
-            case CLEANUP_PEDGROUP:
-                ActualIndex = CTheScripts::GetActualScriptThingIndex(Curr->Id, SCRIPT_THING_PED_GROUP);
-                if (ActualIndex >= 0)
-                {
-                    CPedGroups::RemoveGroup(ActualIndex);
-                }
-                break;
-            case CLEANUP_SEQUENCE_TASK:
-                ActualIndex = CTheScripts::GetActualScriptThingIndex(Curr->Id, SCRIPT_THING_SEQUENCE_TASK);
-                if (ActualIndex >= 0)
-                {
-                    CTaskSequences::ms_taskSequence[ActualIndex].SetCanBeEmptied(true);
-                    CTaskSequences::ms_bIsOpened[ActualIndex] = false;
-                    CTheScripts::ScriptSequenceTaskArray[ActualIndex].bUsed = false;
-                }
-                break;
-            case CLEANUP_ATTRACTOR:
-                ActualIndex = CTheScripts::GetActualScriptThingIndex(Curr->Id, SCRIPT_THING_2D_EFFECT);
-                if (ActualIndex >= 0)
-                {
-                    CScripted2dEffects::ms_activated[ActualIndex] = false;
-                }
-                break;
-            case CLEANUP_SEARCHLIGHT:
-                ActualIndex = CTheScripts::GetActualScriptThingIndex(Curr->Id, SCRIPT_THING_SEARCHLIGHT);
-                if (ActualIndex >= 0)
-                {
-                    CTheScripts::RemoveScriptSearchLight(Curr->Id);
-                }
-                break;
-            case CLEANUP_CHECKPOINT:
-                ActualIndex = CTheScripts::GetActualScriptThingIndex(Curr->Id, SCRIPT_THING_CHECKPOINT);
-                if (ActualIndex >= 0)
-                {
-                    CTheScripts::RemoveScriptCheckpoint(Curr->Id);
-                }
-                break;
-            case CLEANUP_TEXTURE_DICTIONARY:
-                CTheScripts::RemoveScriptTextureDictionary();
-                break;
-            }
-            RemoveEntityFromList(Curr->Id, Curr->Type);
-        }
-        Curr++;
-    }
-
-    int pedtype;
-    for (pedtype = PEDTYPE_PLAYER1; pedtype < PEDTYPE_MISSION1; pedtype++)
-    {
-        for (int otherpedtype = PEDTYPE_MISSION1; otherpedtype <= PEDTYPE_MISSION8; otherpedtype++)
-        {
-            for (int acquaintancetype = 0; acquaintancetype < MAX_NUM_ACQUAINTANCE_TYPES; acquaintancetype++)
-            {
-                CPedType::ClearPedTypeAsAcquaintance(acquaintancetype, pedtype, CPedType::GetPedFlag(otherpedtype));
-            }
-        }
-    }
-
-    for (pedtype = PEDTYPE_MISSION1; pedtype <= PEDTYPE_MISSION8; pedtype++)
-    {
-        for (int acquaintancetype = 0; acquaintancetype < MAX_NUM_ACQUAINTANCE_TYPES; acquaintancetype++)
-        {
-            CPedType::ClearPedTypeAcquaintances(acquaintancetype, pedtype);
-        }
-    }
-}
-
 void CUpsideDownCarCheck::Init()
 {
     UInt16 loop;
@@ -717,13 +243,6 @@ void CUpsideDownCarCheck::Init()
         Cars[loop].CarID = -1;
         Cars[loop].UpsideDownTimer = 0;
     }
-}
-
-Bool8 CUpsideDownCarCheck::IsCarUpsideDown(Int32 CarToCheckID)
-{
-    CVehicle *pVehicleToCheck = CPools::GetVehiclePool().GetAt(CarToCheckID);
-
-    return IsCarUpsideDown(pVehicleToCheck);
 }
 
 Bool8 CUpsideDownCarCheck::IsCarUpsideDown(const CVehicle *pVehicleToCheck)
@@ -742,31 +261,6 @@ Bool8 CUpsideDownCarCheck::IsCarUpsideDown(const CVehicle *pVehicleToCheck)
             return true;
     }
     return false;
-}
-
-void CUpsideDownCarCheck::UpdateTimers()
-{
-    UInt16 loop;
-    UInt32 TimeStep = CTimer::GetTimeElapsedInMilliseconds();
-    CVehicle *pVehicle;
-
-    for (loop = 0; loop < 6; loop++)
-    {
-        pVehicle = CPools::GetVehiclePool().GetAt(Cars[loop].CarID);
-
-        if (pVehicle)
-        {
-            if (IsCarUpsideDown(Cars[loop].CarID))
-                Cars[loop].UpsideDownTimer += TimeStep;
-            else
-                Cars[loop].UpsideDownTimer = 0;
-        }
-        else
-        {
-            Cars[loop].CarID = -1;
-            Cars[loop].UpsideDownTimer = 0;
-        }
-    }
 }
 
 Bool8 CUpsideDownCarCheck::AreAnyCarsUpsideDown()
@@ -892,172 +386,6 @@ bool CStuckCarCheck::AttemptToWarpVehicle(CVehicle *pVehicle, CVector &NewCoords
         return true;
     }
     return false;
-}
-
-// Equivalent: the protection rewrote the original: the pool's flag test is `cmp byte ptr [edx + eax], bl` with base and index
-// swapped from cl's `[eax + edx]`, and the cracked exe starts it with a jmp into .HOODLUM. Everything else is the same.
-void CStuckCarCheck::AddCarToCheck(Int32 NewCarID, float StuckRad, UInt32 CheckEvery, Bool8 bWarpCar, Bool8 bStuckFlag,
-                                   Bool8 bUpsideDownFlag, Bool8 bInWaterFlag, Int8 NumberOfNodesToCheck)
-{
-    UInt16 loop;
-    CVehicle *pVehicle = CPools::GetVehiclePool().GetAt(NewCarID);
-
-    if (pVehicle == NULL)
-        return;
-
-    loop = 0;
-    while (loop < 16 && Cars[loop].CarID >= 0)
-        loop++;
-
-    if (loop < 16)
-    {
-        Cars[loop].CarID = NewCarID;
-        Cars[loop].LastPos = pVehicle->GetPosition();
-        Cars[loop].LastChecked = CTimer::GetTimeInMilliseconds();
-        Cars[loop].StuckRadius = StuckRad;
-        Cars[loop].CheckTime = CheckEvery;
-        Cars[loop].bStuck = false;
-
-        Cars[loop].bWarpCar = bWarpCar;
-        Cars[loop].bWarpIfStuckFlag = bStuckFlag;
-        Cars[loop].bWarpIfUpsideDownFlag = bUpsideDownFlag;
-        Cars[loop].bWarpIfInWaterFlag = bInWaterFlag;
-        Cars[loop].NumberOfNodesToCheck = NumberOfNodesToCheck;
-    }
-}
-
-// The original loads all three members of each CVector FindNodeCoorsForScript returns before storing them, as cl does
-// once it can read the three-argument CCamera::IsSphereVisible that AttemptToWarpVehicle passes NewCoords to: a
-// Camera.h inline, as in Android's header (docs/symptoms/2026-11-12-1651)
-void CStuckCarCheck::Process()
-{
-    UInt32 TimeStep = CTimer::GetTimeInMilliseconds();
-    UInt32 loop;
-    CVehicle *pVehicle;
-    CVector DiffVec;
-    float DistanceMoved;
-    Bool8 bAttemptToWarpThisCarNow;
-    CVector NewCoords;
-    float NewHeading;
-    Bool8 bFound;
-    UInt8 ClosestNodeIndex;
-    CNodeAddress ResultNode;
-
-    for (loop = 0; loop < 16; loop++)
-    {
-        if (Cars[loop].CarID >= 0)
-        {
-            pVehicle = CPools::GetVehiclePool().GetAt(Cars[loop].CarID);
-
-            if (pVehicle)
-            {
-                if (pVehicle->pDriver)
-                {
-                    if (TimeStep > Cars[loop].LastChecked + Cars[loop].CheckTime)
-                    {
-                        const CVector &NewPos = pVehicle->GetPosition();
-                        DiffVec = NewPos - Cars[loop].LastPos;
-                        DistanceMoved = DiffVec.Magnitude();
-
-                        if (DistanceMoved < Cars[loop].StuckRadius)
-                            Cars[loop].bStuck = true;
-                        else
-                            Cars[loop].bStuck = false;
-
-                        Cars[loop].LastPos = NewPos;
-                        Cars[loop].LastChecked = TimeStep;
-                    }
-
-                    if (Cars[loop].bWarpCar)
-                    {
-                        bAttemptToWarpThisCarNow = false;
-
-                        if (Cars[loop].bWarpIfStuckFlag)
-                        {
-                            if (Cars[loop].bStuck)
-                                bAttemptToWarpThisCarNow = true;
-                        }
-
-                        if (Cars[loop].bWarpIfUpsideDownFlag)
-                        {
-                            if (CTheScripts::UpsideDownCars.IsCarUpsideDown(pVehicle))
-                                bAttemptToWarpThisCarNow = true;
-                        }
-
-                        if (Cars[loop].bWarpIfInWaterFlag)
-                        {
-                            if (pVehicle->m_nPhysicalFlags.bIsInWater)
-                                bAttemptToWarpThisCarNow = true;
-                        }
-
-                        if (bAttemptToWarpThisCarNow)
-                        {
-                            if (!TheCamera.IsSphereVisible(pVehicle->GetBoundCentre(), pVehicle->GetBoundRadius()))
-                            {
-                                if (Cars[loop].NumberOfNodesToCheck < 0)
-                                {
-                                    CNodeAddress OldNode, NewNode;
-
-                                    OldNode = pVehicle->AutoPilot.OldNode;
-                                    NewNode = pVehicle->AutoPilot.NewNode;
-
-                                    bool bSuccess;
-                                    NewCoords =
-                                        ThePaths.FindNodeCoorsForScript(OldNode, NewNode, &NewHeading, &bSuccess);
-
-                                    if (bSuccess)
-                                    {
-                                        AttemptToWarpVehicle(pVehicle, NewCoords, NewHeading);
-                                    }
-                                }
-                                else
-                                {
-                                    ClosestNodeIndex = 0;
-                                    bFound = false;
-                                    while (ClosestNodeIndex < Cars[loop].NumberOfNodesToCheck && !bFound)
-                                    {
-                                        ResultNode = ThePaths.FindNthNodeClosestToCoors(
-                                            pVehicle->GetPosition(), 0, 999999.9f, false, true, ClosestNodeIndex, false,
-                                            false, NULL);
-
-                                        bool bSuccess;
-                                        NewCoords = ThePaths.FindNodeCoorsForScript(ResultNode, &bSuccess);
-
-                                        if (bSuccess)
-                                        {
-                                            NewHeading = ThePaths.FindNodeOrientationForCarPlacement(ResultNode);
-
-                                            if (AttemptToWarpVehicle(pVehicle, NewCoords, NewHeading))
-                                            {
-                                                bFound = true;
-                                            }
-                                            else
-                                            {
-                                                ClosestNodeIndex++;
-                                            }
-                                        }
-                                        else
-                                        {
-                                            ClosestNodeIndex++;
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-                else
-                {
-                    Cars[loop].LastPos = pVehicle->GetPosition();
-                    Cars[loop].LastChecked = TimeStep;
-                }
-            }
-            else
-            {
-                ResetArrayElement(loop);
-            }
-        }
-    }
 }
 
 void CStuckCarCheck::RemoveCarFromCheck(Int32 RemoveCarID)
@@ -1629,27 +957,6 @@ void CRunningScript::Init()
     ThisMustBeTheOnlyMissionRunning = false;
 }
 
-void CTheScripts::RemoveScriptTextureDictionary()
-{
-    UInt16 loop;
-    Int32 txdIndex;
-
-    for (loop = 0; loop < 128; loop++)
-    {
-        ScriptSprites[loop].Delete();
-    }
-
-    txdIndex = CTxdStore::FindTxdSlot("script");
-
-    if (txdIndex != -1)
-    {
-        if (CTxdStore::GetTxd(txdIndex))
-        {
-            CTxdStore::RemoveTxd(txdIndex);
-        }
-    }
-}
-
 void CTheScripts::DrawScriptSpritesAndRectangles(Bool8 bBeforeFade)
 {
     UInt16 loop;
@@ -1732,285 +1039,6 @@ void CTheScripts::DrawScriptSpritesAndRectangles(Bool8 bBeforeFade)
     }
 }
 
-void CTheScripts::Init()
-{
-    Int32 Counter, Counter2;
-
-    for (Counter = 0; Counter < 269000; Counter++)
-    {
-        ScriptSpace[Counter] = 0;
-    }
-
-    WipeLocalVariableMemoryForMissionScript();
-
-    pActiveScripts = pIdleScripts = NULL;
-
-    for (Counter = 0; Counter < 96; Counter++)
-    {
-        ScriptsArray[Counter].Init();
-        ScriptsArray[Counter].AddScriptToList(&pIdleScripts);
-    }
-
-    MissionCleanUp.Init();
-    UpsideDownCars.Init();
-    StuckCars.Init();
-
-    ScriptsForBrains.Init();
-
-    ScriptResourceManager.Initialise();
-
-    for (Counter = 0; Counter < 150; Counter++)
-    {
-        EntitiesWaitingForScriptBrain[Counter].pEntity = NULL;
-        EntitiesWaitingForScriptBrain[Counter].ScriptBrainIndex = -1;
-    }
-
-    if (CGame::bMissionPackGame)
-    {
-        Int32 SizeRead = 0;
-
-        while (SizeRead < 1 && FrontEndMenuManager.CheckMissionPackValidMenu())
-        {
-            CFileMgr::SetDirMyDocuments();
-
-            sprintf(gString, "MPACK//MPACK%d//SCR.SCM", CGame::bMissionPackGame);
-            Int32 gFileId = CFileMgr::OpenFile(gString, "rb");
-
-            if (gFileId > 0)
-            {
-                SizeRead = CFileMgr::Read(gFileId, (char *)ScriptSpace, 200000);
-                CFileMgr::CloseFile(gFileId);
-            }
-
-            if (SizeRead >= 1)
-            {
-                TheText.Load(false);
-            }
-        }
-
-        CFileMgr::SetDir("");
-    }
-
-    if (!CGame::bMissionPackGame)
-    {
-        CFileMgr::SetDir("data\\script");
-        Int32 id = CFileMgr::OpenFile("main.scm", "rb");
-        CFileMgr::Read(id, (char *)ScriptSpace, 200000);
-        CFileMgr::CloseFile(id);
-    }
-
-    CFileMgr::SetDir("");
-
-    StoreVehicleIndex = -1;
-    StoreVehicleWasRandom = true;
-    OnAMissionFlag = 0;
-    LastMissionPassedTime = -1;
-    LastRandomPedId = -1;
-
-    for (Counter = 0; Counter < 395; Counter++)
-    {
-        for (Counter2 = 0; Counter2 < 24; Counter2++)
-        {
-            UsedObjectArray[Counter].Name[Counter2] = 0;
-        }
-        UsedObjectArray[Counter].Index = 0;
-    }
-
-    NumberOfUsedObjects = 0;
-
-    ReadObjectNamesFromScript();
-    UpdateObjectIndices();
-
-    bAlreadyRunningAMissionScript = false;
-    bUsingAMultiScriptFile = true;
-
-    for (Counter = 0; Counter < 200; Counter++)
-    {
-        MultiScriptArray[Counter].StartOfScriptIndex = 0;
-    }
-
-    MainScriptSize = 0;
-    LargestMissionScriptSize = 0;
-    NumberOfMissionScripts = 0;
-    NumberOfExclusiveMissionScripts = 0;
-    LargestNumberOfMissionScriptLocalVariables = 0;
-
-    ReadMultiScriptFileOffsetsFromScript();
-
-    if (!CGame::bMissionPackGame)
-    {
-        StreamedScripts.ReadStreamedScriptData();
-    }
-
-    FailCurrentMission = 0;
-    ScriptPickupCycleIndex = 0;
-
-    bMiniGameInProgress = false;
-    bDisplayNonMiniGameHelpMessages = true;
-
-    bPlayerHasMetDebbieHarry = false;
-    RiotIntensity = 0;
-    bPlayerIsOffTheMap = false;
-    RadarZoomValue = 0;
-    RadarShowBlipOnAllLevels = false;
-    HideAllFrontEndMapBlips = false;
-    bDisplayHud = true;
-    fCameraHeadingWhenPlayerIsAttached = 0.0f;
-    fCameraHeadingStepWhenPlayerIsAttached = 0.0f;
-
-    bEnableCraneRaise = true;
-    bEnableCraneLower = true;
-    bEnableCraneRelease = true;
-
-    bDrawCrossHair = SCRIPT_CROSSHAIR_OFF;
-
-    gAllowScriptedFixedCameraCollision = false;
-
-    ForceRandomCarModel = -1;
-
-    bAddNextMessageToPreviousBriefs = true;
-    bScriptHasFadedOut = false;
-
-    bDrawOddJobTitleBeforeFade = true;
-    bDrawSubtitlesBeforeFade = true;
-
-    for (Counter = 0; Counter < 16; Counter++)
-    {
-        ScriptSphereArray[Counter].bUsed = false;
-        ScriptSphereArray[Counter].ReferenceIndex = 1;
-        ScriptSphereArray[Counter].UniqueId = 0;
-        ScriptSphereArray[Counter].Centre = CVector(0.0f, 0.0f, 0.0f);
-        ScriptSphereArray[Counter].Radius = 0.0f;
-    }
-
-    for (Counter = 0; Counter < 96; Counter++)
-    {
-        IntroTextLines[Counter].ScriptTextXScale = 0.48f;
-        IntroTextLines[Counter].ScriptTextYScale = 1.12f;
-        IntroTextLines[Counter].ScriptTextColor = CRGBA(225, 225, 225, 255);
-        IntroTextLines[Counter].ScriptTextJustify = false;
-        IntroTextLines[Counter].ScriptTextRightJustify = false;
-        IntroTextLines[Counter].ScriptTextCentre = false;
-        IntroTextLines[Counter].ScriptTextBackgrnd = false;
-        IntroTextLines[Counter].ScriptTextBackgrndOnlyText = false;
-        IntroTextLines[Counter].ScriptTextWrapX = (float)RsGlobal.screenWidth;
-        IntroTextLines[Counter].ScriptTextCentreSize = (float)RsGlobal.screenWidth;
-        IntroTextLines[Counter].ScriptTextBackgrndColor = CRGBA(128, 128, 128, 128);
-        IntroTextLines[Counter].ScriptTextProportional = true;
-        IntroTextLines[Counter].ScriptTextDropShadowColour = CRGBA(0, 0, 0, 255);
-        IntroTextLines[Counter].ScriptTextDropShadow = 2;
-        IntroTextLines[Counter].ScriptTextEdge = 0;
-        IntroTextLines[Counter].ScriptTextBeforeFade = false;
-        IntroTextLines[Counter].ScriptTextFontStyle = FO_FONT_STYLE_STANDARD;
-        IntroTextLines[Counter].ScriptTextAtX = 0.0f;
-        IntroTextLines[Counter].ScriptTextAtY = 0.0f;
-        for (Counter2 = 0; Counter2 < 8; Counter2++)
-        {
-            IntroTextLines[Counter].ScriptTextLabel[Counter2] = 0;
-        }
-        IntroTextLines[Counter].NumberToInsert1 = -1;
-        IntroTextLines[Counter].NumberToInsert2 = -1;
-    }
-
-    NumberOfIntroTextLinesThisFrame = 0;
-
-    UseTextCommands = 0;
-
-    bUseMessageFormatting = false;
-    MessageCentre = 0;
-    MessageWidth = 0;
-
-    for (Counter = 0; Counter < 128; Counter++)
-    {
-        IntroRectangles[Counter].eWindowType = WINDOW_NONE;
-        IntroRectangles[Counter].ScriptRectBeforeFade = false;
-        IntroRectangles[Counter].ScriptSpriteIndex = -1;
-        IntroRectangles[Counter].ScriptRectMinX = 0.0f;
-        IntroRectangles[Counter].ScriptRectMinY = 0.0f;
-        IntroRectangles[Counter].ScriptRectMaxX = 0.0f;
-        IntroRectangles[Counter].ScriptRectMaxY = 0.0f;
-        IntroRectangles[Counter].ScriptRectRotation = 0.0f;
-        IntroRectangles[Counter].ScriptRectColour = CRGBA(255, 255, 255, 255);
-        IntroRectangles[Counter].pTitle[0] = 0;
-        IntroRectangles[Counter].nSwirl = SWIRLS_BOTH;
-    }
-
-    NumberOfIntroRectanglesThisFrame = 0;
-
-    RemoveScriptTextureDictionary();
-
-    for (Counter = 0; Counter < 25; Counter++)
-    {
-        BuildingSwapArray[Counter].pBuilding = NULL;
-        BuildingSwapArray[Counter].NewModelIndex = -1;
-        BuildingSwapArray[Counter].OldModelIndex = -1;
-    }
-
-    for (Counter = 0; Counter < 20; Counter++)
-    {
-        InvisibilitySettingArray[Counter].pEntity = NULL;
-    }
-
-    ClearAllSuppressedCarModels();
-    ClearAllVehicleModelsBlockedByScript();
-
-    InitialiseAllConnectLodObjects();
-    InitialiseSpecialAnimGroupsAttachedToCharModels();
-
-    for (Counter = 0; Counter < 32; Counter++)
-    {
-        ScriptEffectSystemArray[Counter].bUsed = false;
-        ScriptEffectSystemArray[Counter].ReferenceIndex = 1;
-        ScriptEffectSystemArray[Counter].pFXSystem = NULL;
-    }
-
-    for (Counter = 0; Counter < 8; Counter++)
-    {
-        ScriptSearchLightArray[Counter].bUsed = false;
-        ScriptSearchLightArray[Counter].bClipIfColliding = false;
-        ScriptSearchLightArray[Counter].bRenderGroundLight = true;
-        ScriptSearchLightArray[Counter].SearchLightState = SEARCHLIGHT_STATIONARY;
-        ScriptSearchLightArray[Counter].ReferenceIndex = 1;
-        ScriptSearchLightArray[Counter].SearchLightSource.Set(0.0f, 0.0f, 0.0f);
-        ScriptSearchLightArray[Counter].SearchLightPointAt.Set(0.0f, 0.0f, 0.0f);
-        ScriptSearchLightArray[Counter].Radius = 0.0f;
-        ScriptSearchLightArray[Counter].SourceRadius = 0.0f;
-        ScriptSearchLightArray[Counter].SearchLightPoint1.Set(0.0f, 0.0f, 0.0f);
-        ScriptSearchLightArray[Counter].SearchLightPoint2.Set(0.0f, 0.0f, 0.0f);
-        ScriptSearchLightArray[Counter].MoveSpeed = 0.0f;
-        ScriptSearchLightArray[Counter].pSearchLightSourceEntity = NULL;
-        ScriptSearchLightArray[Counter].pSearchLightTargetEntity = NULL;
-        ScriptSearchLightArray[Counter].pSearchLightBase = NULL;
-        ScriptSearchLightArray[Counter].pSearchLightHousing = NULL;
-        ScriptSearchLightArray[Counter].pSearchLightBulb = NULL;
-    }
-
-    NumberOfScriptSearchLights = 0;
-
-    for (Counter = 0; Counter < 20; Counter++)
-    {
-        ScriptCheckpointArray[Counter].bUsed = false;
-        ScriptCheckpointArray[Counter].ReferenceIndex = 1;
-        ScriptCheckpointArray[Counter].pCheckpoint = NULL;
-    }
-
-    NumberOfScriptCheckpoints = 0;
-
-    for (Counter = 0; Counter < CTaskSequences::MAX_NUM_SEQUENCE_TASKS; Counter++)
-    {
-        ScriptSequenceTaskArray[Counter].bUsed = false;
-        ScriptSequenceTaskArray[Counter].ReferenceIndex = 1;
-    }
-
-    CScripted2dEffects::Init();
-    CTaskSequences::Init();
-    CPedGroups::Init();
-    CInformFriendsEventQueue::Init();
-    CInformGroupEventQueue::Init();
-
-    CDecisionMakerTypes::GetDecisionMakerTypes();
-}
-
 void CTheScripts::WipeLocalVariableMemoryForMissionScript()
 {
     UInt32 loop;
@@ -2041,62 +1069,6 @@ void CRunningScript::AddScriptToList(CRunningScript **ppList)
         (*ppList)->pPrevious = this;
 
     *ppList = this;
-}
-
-void CRunningScript::GivePedScriptedTask(int32 iPedID, CTask *pTask, int32 CurrCommand)
-{
-    if (iPedID != -1)
-    {
-        CPed *pPed = CPools::GetPedPool().GetAt(iPedID);
-        CPedGroup *pPedGroup = CPedGroups::GetPedsGroup(pPed);
-        CPed *pPedForBrain = NULL;
-        if (ScriptBrainType == CScriptsForBrains::CODE_ATTRACTOR_PED ||
-            ScriptBrainType == CScriptsForBrains::PED_GENERATOR_STREAMED ||
-            ScriptBrainType == CScriptsForBrains::PED_STREAMED || ScriptBrainType == CScriptsForBrains::CODE_PED)
-        {
-            int32 *pLocalVariable = GetPointerToLocalVariable(0);
-            pPedForBrain = CPools::GetPedPool().GetAt(*pLocalVariable);
-        }
-
-        if (pPed->m_nPedFlags.bHasAScriptBrain && pPedForBrain != pPed)
-        {
-            delete pTask;
-            return;
-        }
-
-        if (pPedForBrain && ScriptBrainType == CScriptsForBrains::CODE_ATTRACTOR_PED)
-        {
-            if (CScriptedBrainTaskStore::SetTask(pPed, pTask))
-            {
-                const int iVacantSlot = CPedScriptedTaskRecord::GetVacantSlot();
-                CPedScriptedTaskRecord::ms_scriptedTasks[iVacantSlot].SetAsAttractorScriptTask(pPed, CurrCommand,
-                                                                                               pTask);
-            }
-        }
-        else if (pPedGroup && !pPed->IsPlayer())
-        {
-            pPedGroup->GetGroupIntelligence()->SetScriptCommandTask(pPed, *pTask);
-            const CTask *pTaskInGroup = pPedGroup->GetGroupIntelligence()->GetTaskScriptCommand(pPed);
-            const int iVacantSlot = CPedScriptedTaskRecord::GetVacantSlot();
-            CPedScriptedTaskRecord::ms_scriptedTasks[iVacantSlot].SetAsGroupTask(pPed, CurrCommand, pTaskInGroup);
-            delete pTask;
-        }
-        else
-        {
-            CEventScriptCommand event(TASK_PRIORITY_PRIMARY, pTask, false);
-            CEvent *pEvent = pPed->GetPedIntelligence()->AddEvent(event, false);
-            if (pEvent)
-            {
-                const int iVacantSlot = CPedScriptedTaskRecord::GetVacantSlot();
-                CPedScriptedTaskRecord::ms_scriptedTasks[iVacantSlot].Set(pPed, CurrCommand,
-                                                                          (CEventScriptCommand *)pEvent);
-            }
-        }
-    }
-    else
-    {
-        CTaskSequences::ms_taskSequence[CTaskSequences::ms_iActiveSequence].AddTask(pTask);
-    }
 }
 
 CRunningScript *CTheScripts::StartNewScript(UInt8 *pStartPC)
@@ -2154,12 +1126,90 @@ bool8 CTheScripts::IsPlayerOnAMission()
     return FALSE;
 }
 
+Bool8 CRunningScript::IsPedDead(CPed *pPed)
+{
+    if (pPed->GetPedState() == PED_DEAD || pPed->GetPedState() == PED_DIE || pPed->GetPedState() == PED_DIE_BY_STEALTH)
+        return TRUE;
+
+    return FALSE;
+}
+
 void CRunningScript::UpdatePC(Int32 NewPCValue)
 {
     if (NewPCValue < 0)
         PCPointer = BaseAddressOfThisScript - NewPCValue;
     else
         PCPointer = &CTheScripts::ScriptSpace[NewPCValue];
+}
+
+// Android's switch has three identical cases. As an if chain cl drops both compares and keeps one read of the type, as
+// the original does
+void CRunningScript::SetCharCoordinates(CPed *pPed, float NewX, float NewY, float NewZ, bool bWarpGang, bool bOffset)
+{
+    CVehicle *pVehicle;
+
+    if (pPed->m_nPedFlags.bInVehicle)
+        pVehicle = pPed->m_pMyVehicle;
+    else
+        pVehicle = NULL;
+
+    if (NewZ <= -100.0f)
+        NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
+
+    if (pVehicle)
+    {
+        NewZ += pVehicle->GetDistanceFromCentreOfMassToBaseOfModel();
+        if (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
+            pVehicle->Teleport(CVector(NewX, NewY, NewZ), false);
+        else if (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
+            pVehicle->Teleport(CVector(NewX, NewY, NewZ), false);
+        else
+            pVehicle->Teleport(CVector(NewX, NewY, NewZ), false);
+
+        CTheScripts::ClearSpaceForMissionEntity(CVector(NewX, NewY, NewZ), pVehicle);
+    }
+    else
+    {
+        if (bOffset)
+            NewZ += pPed->GetDistanceFromCentreOfMassToBaseOfModel();
+        CTheScripts::ClearSpaceForMissionEntity(CVector(NewX, NewY, NewZ), pPed);
+
+        CPedGroup *pPedGroup = CPedGroups::GetPedsGroup(pPed);
+        if (pPedGroup && pPedGroup->GetGroupMembership()->IsLeader(pPed) && bWarpGang)
+            pPedGroup->Teleport(CVector(NewX, NewY, NewZ));
+        else
+            pPed->Teleport(CVector(NewX, NewY, NewZ), false);
+    }
+}
+
+void CRunningScript::GetCorrectPedModelIndexForEmergencyServiceType(Int32 PedType, Int32 *pPedModelIndex)
+{
+    switch (*pPedModelIndex)
+    {
+    case MODEL_LAPD1:
+    case MODEL_SFPD1:
+    case MODEL_LVPD1:
+    case MODEL_LAPDM1:
+        if (PedType == PEDTYPE_COP)
+            *pPedModelIndex = COPTYPE_NORMAL;
+        break;
+    case MODEL_SWAT:
+        if (PedType == PEDTYPE_COP)
+            *pPedModelIndex = COPTYPE_SWAT;
+        break;
+    case MODEL_FBI:
+        if (PedType == PEDTYPE_COP)
+            *pPedModelIndex = COPTYPE_FBI;
+        break;
+    case MODEL_ARMY:
+        if (PedType == PEDTYPE_COP)
+            *pPedModelIndex = COPTYPE_ARMY;
+        break;
+    case MODEL_CSHER:
+        if (PedType == PEDTYPE_COP)
+            *pPedModelIndex = COPTYPE_RURAL;
+        break;
+    }
 }
 
 bool CTheScripts::CheckScriptVersion(int32 nFileID, char *strFileName)
@@ -2172,12 +1222,408 @@ bool CTheScripts::CheckStreamedScriptVersion(RwStream *pStream, char *strFileNam
     return true;
 }
 
-Bool8 CRunningScript::IsPedDead(CPed *pPed)
+void CMissionCleanup::DoFadeScrewUpCheck()
 {
-    if (pPed->GetPedState() == PED_DEAD || pPed->GetPedState() == PED_DIE || pPed->GetPedState() == PED_DIE_BY_STEALTH)
-        return TRUE;
+    CPlayerInfo *pPlayer;
 
-    return FALSE;
+    if (CTheScripts::bScriptHasFadedOut)
+    {
+        CTheScripts::bScriptHasFadedOut = false;
+
+        pPlayer = &CWorld::Players[0];
+        if (pPlayer->PlayerState != CPlayerInfo::PLAYERSTATE_HASBEENARRESTED &&
+            pPlayer->PlayerState != CPlayerInfo::PLAYERSTATE_HASDIED)
+        {
+            TheCamera.Fade(0.5f, CCamera::FADE_IN);
+            CPad::GetPad(0)->EnableControlsScript();
+        }
+    }
+}
+
+void nullsub_238()
+{
+}
+
+CMissionCleanup::CMissionCleanup()
+{
+    Init();
+}
+
+// Equivalent: the protection moved this one (the cracked exe starts it with a jmp into .HOODLUM) and rewrote it: the 6-byte `lea
+// ebx, [ebx]` padding before the loop is a 2-byte one, with junk after the `ret`, and each pool's flag test is `cmp byte
+// ptr [edx + esi], al` with base and index swapped from cl's `[esi + edx]`. Everything else is the same, the
+// out-of-line GetIsStatic calls included. The test of CLEANUP_UNUSED before the switch, where Android has a case, is
+// what gives the original's `test al, al` ahead of the switch's `dec` chain.
+void CMissionCleanup::CheckIfCollisionHasLoadedForMissionObjects()
+{
+    UInt16 loop;
+    cleanup_entity_struct *Curr;
+    CVehicle *pVehicle;
+    CPed *pPed;
+    CObject *pObject;
+    CVector2D EntityPosition2d;
+
+    Curr = cleanup_entities;
+    for (loop = 0; loop < 75; loop++, Curr++)
+    {
+        if (Curr->Type != CLEANUP_UNUSED)
+        switch (Curr->Type)
+        {
+        case CLEANUP_CAR:
+            pVehicle = CPools::GetVehiclePool().GetAt(Curr->Id);
+            if (pVehicle)
+            {
+                if (pVehicle->m_nFlags.bIsStaticWaitingForCollision)
+                {
+                    if (CColStore::HasCollisionLoaded(pVehicle->GetPosition(), pVehicle->GetAreaCode()) &&
+                        CIplStore::HaveIplsLoaded(pVehicle->GetPosition(), pVehicle->GetAreaCode()))
+                    {
+                        pVehicle->m_nFlags.bIsStaticWaitingForCollision = false;
+                        if (!pVehicle->GetIsStatic())
+                        {
+                            pVehicle->AddToMovingList();
+                        }
+                        switch (pVehicle->GetBaseVehicleType())
+                        {
+                        case VEHICLE_TYPE_CAR:
+                        case VEHICLE_TYPE_TRAILER:
+                            ((CAutomobile *)pVehicle)->PlaceOnRoadProperly();
+                            break;
+                        case VEHICLE_TYPE_BIKE:
+                            ((CBike *)pVehicle)->PlaceOnRoadProperly();
+                            break;
+                        }
+                    }
+                }
+            }
+            break;
+        case CLEANUP_CHAR:
+            pPed = CPools::GetPedPool().GetAt(Curr->Id);
+            if (pPed)
+            {
+                if (pPed->m_nFlags.bIsStaticWaitingForCollision)
+                {
+                    if (CColStore::HasCollisionLoaded(pPed->GetPosition(), pPed->GetAreaCode()) &&
+                        CIplStore::HaveIplsLoaded(pPed->GetPosition(), pPed->GetAreaCode()))
+                    {
+                        pPed->m_nFlags.bIsStaticWaitingForCollision = false;
+                        if (!pPed->GetIsStatic())
+                        {
+                            pPed->AddToMovingList();
+                        }
+                    }
+                }
+            }
+            break;
+        case CLEANUP_OBJECT:
+            pObject = CPools::GetObjectPool().GetAt(Curr->Id);
+            if (pObject)
+            {
+                if (pObject->m_nFlags.bIsStaticWaitingForCollision)
+                {
+                    if (CColStore::HasCollisionLoaded(pObject->GetPosition(), pObject->GetAreaCode()) &&
+                        CIplStore::HaveIplsLoaded(pObject->GetPosition(), pObject->GetAreaCode()))
+                    {
+                        pObject->m_nFlags.bIsStaticWaitingForCollision = false;
+                        if (!pObject->GetIsStatic())
+                        {
+                            pObject->AddToMovingList();
+                        }
+                    }
+                }
+            }
+            break;
+        }
+    }
+}
+
+// Equivalent: the protection moved this one (the cracked exe starts it with a jmp into .HOODLUM) and rewrote it: the object pool's
+// flag test is `cmp byte ptr [esi + eax], cl` with base and index swapped from cl's `[eax + esi]`. Everything else is the
+// same. The test of CLEANUP_UNUSED before the switch, where Android has a case, gives the original's `test al, al`, and
+// with it the out-of-line GetIsStatic calls.
+void CMissionCleanup::RemoveEntityFromList(Int32 Id, UInt8 Type)
+{
+    UInt16 loop;
+    cleanup_entity_struct *Curr;
+    CVehicle *pVehicle;
+    CPed *pPed;
+    CObject *pObject;
+
+    Curr = cleanup_entities;
+    for (loop = 0; loop < 75; loop++, Curr++)
+    {
+        if (Curr->Type == Type && Curr->Id == Id)
+        {
+            if (Curr->Type != CLEANUP_UNUSED)
+            switch (Curr->Type)
+            {
+            case CLEANUP_CAR:
+                pVehicle = CPools::GetVehiclePool().GetAt(Curr->Id);
+                if (pVehicle)
+                {
+                    if (pVehicle->m_nFlags.bIsStaticWaitingForCollision)
+                    {
+                        pVehicle->m_nFlags.bIsStaticWaitingForCollision = false;
+                        if (!pVehicle->GetIsStatic())
+                        {
+                            pVehicle->AddToMovingList();
+                        }
+                    }
+                }
+                break;
+            case CLEANUP_CHAR:
+                pPed = CPools::GetPedPool().GetAt(Curr->Id);
+                if (pPed)
+                {
+                    if (pPed->m_nFlags.bIsStaticWaitingForCollision)
+                    {
+                        pPed->m_nFlags.bIsStaticWaitingForCollision = false;
+                        if (!pPed->GetIsStatic())
+                        {
+                            pPed->AddToMovingList();
+                        }
+                    }
+                }
+                break;
+            case CLEANUP_OBJECT:
+                pObject = CPools::GetObjectPool().GetAt(Curr->Id);
+                if (pObject)
+                {
+                    if (pObject->m_nFlags.bIsStaticWaitingForCollision)
+                    {
+                        pObject->m_nFlags.bIsStaticWaitingForCollision = false;
+                        if (!pObject->GetIsStatic())
+                        {
+                            pObject->AddToMovingList();
+                        }
+                    }
+                }
+                break;
+            }
+            Curr->Id = 0;
+            Curr->Type = CLEANUP_UNUSED;
+            Count--;
+        }
+    }
+}
+
+Bool8 CUpsideDownCarCheck::IsCarUpsideDown(Int32 CarToCheckID)
+{
+    CVehicle *pVehicleToCheck = CPools::GetVehiclePool().GetAt(CarToCheckID);
+
+    return IsCarUpsideDown(pVehicleToCheck);
+}
+
+void CUpsideDownCarCheck::UpdateTimers()
+{
+    UInt16 loop;
+    UInt32 TimeStep = CTimer::GetTimeElapsedInMilliseconds();
+    CVehicle *pVehicle;
+
+    for (loop = 0; loop < 6; loop++)
+    {
+        pVehicle = CPools::GetVehiclePool().GetAt(Cars[loop].CarID);
+
+        if (pVehicle)
+        {
+            if (IsCarUpsideDown(Cars[loop].CarID))
+                Cars[loop].UpsideDownTimer += TimeStep;
+            else
+                Cars[loop].UpsideDownTimer = 0;
+        }
+        else
+        {
+            Cars[loop].CarID = -1;
+            Cars[loop].UpsideDownTimer = 0;
+        }
+    }
+}
+
+// The original loads all three members of each CVector FindNodeCoorsForScript returns before storing them, as cl does
+// once it can read the three-argument CCamera::IsSphereVisible that AttemptToWarpVehicle passes NewCoords to: a
+// Camera.h inline, as in Android's header (docs/symptoms/2026-11-12-1651)
+void CStuckCarCheck::Process()
+{
+    UInt32 TimeStep = CTimer::GetTimeInMilliseconds();
+    UInt32 loop;
+    CVehicle *pVehicle;
+    CVector DiffVec;
+    float DistanceMoved;
+    Bool8 bAttemptToWarpThisCarNow;
+    CVector NewCoords;
+    float NewHeading;
+    Bool8 bFound;
+    UInt8 ClosestNodeIndex;
+    CNodeAddress ResultNode;
+
+    for (loop = 0; loop < 16; loop++)
+    {
+        if (Cars[loop].CarID >= 0)
+        {
+            pVehicle = CPools::GetVehiclePool().GetAt(Cars[loop].CarID);
+
+            if (pVehicle)
+            {
+                if (pVehicle->pDriver)
+                {
+                    if (TimeStep > Cars[loop].LastChecked + Cars[loop].CheckTime)
+                    {
+                        const CVector &NewPos = pVehicle->GetPosition();
+                        DiffVec = NewPos - Cars[loop].LastPos;
+                        DistanceMoved = DiffVec.Magnitude();
+
+                        if (DistanceMoved < Cars[loop].StuckRadius)
+                            Cars[loop].bStuck = true;
+                        else
+                            Cars[loop].bStuck = false;
+
+                        Cars[loop].LastPos = NewPos;
+                        Cars[loop].LastChecked = TimeStep;
+                    }
+
+                    if (Cars[loop].bWarpCar)
+                    {
+                        bAttemptToWarpThisCarNow = false;
+
+                        if (Cars[loop].bWarpIfStuckFlag)
+                        {
+                            if (Cars[loop].bStuck)
+                                bAttemptToWarpThisCarNow = true;
+                        }
+
+                        if (Cars[loop].bWarpIfUpsideDownFlag)
+                        {
+                            if (CTheScripts::UpsideDownCars.IsCarUpsideDown(pVehicle))
+                                bAttemptToWarpThisCarNow = true;
+                        }
+
+                        if (Cars[loop].bWarpIfInWaterFlag)
+                        {
+                            if (pVehicle->m_nPhysicalFlags.bIsInWater)
+                                bAttemptToWarpThisCarNow = true;
+                        }
+
+                        if (bAttemptToWarpThisCarNow)
+                        {
+                            if (!TheCamera.IsSphereVisible(pVehicle->GetBoundCentre(), pVehicle->GetBoundRadius()))
+                            {
+                                if (Cars[loop].NumberOfNodesToCheck < 0)
+                                {
+                                    CNodeAddress OldNode, NewNode;
+
+                                    OldNode = pVehicle->AutoPilot.OldNode;
+                                    NewNode = pVehicle->AutoPilot.NewNode;
+
+                                    bool bSuccess;
+                                    NewCoords =
+                                        ThePaths.FindNodeCoorsForScript(OldNode, NewNode, &NewHeading, &bSuccess);
+
+                                    if (bSuccess)
+                                    {
+                                        AttemptToWarpVehicle(pVehicle, NewCoords, NewHeading);
+                                    }
+                                }
+                                else
+                                {
+                                    ClosestNodeIndex = 0;
+                                    bFound = false;
+                                    while (ClosestNodeIndex < Cars[loop].NumberOfNodesToCheck && !bFound)
+                                    {
+                                        ResultNode = ThePaths.FindNthNodeClosestToCoors(
+                                            pVehicle->GetPosition(), 0, 999999.9f, false, true, ClosestNodeIndex, false,
+                                            false, NULL);
+
+                                        bool bSuccess;
+                                        NewCoords = ThePaths.FindNodeCoorsForScript(ResultNode, &bSuccess);
+
+                                        if (bSuccess)
+                                        {
+                                            NewHeading = ThePaths.FindNodeOrientationForCarPlacement(ResultNode);
+
+                                            if (AttemptToWarpVehicle(pVehicle, NewCoords, NewHeading))
+                                            {
+                                                bFound = true;
+                                            }
+                                            else
+                                            {
+                                                ClosestNodeIndex++;
+                                            }
+                                        }
+                                        else
+                                        {
+                                            ClosestNodeIndex++;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                else
+                {
+                    Cars[loop].LastPos = pVehicle->GetPosition();
+                    Cars[loop].LastChecked = TimeStep;
+                }
+            }
+            else
+            {
+                ResetArrayElement(loop);
+            }
+        }
+    }
+}
+
+// Equivalent: the protection rewrote the original: the pool's flag test is `cmp byte ptr [edx + eax], bl` with base and index
+// swapped from cl's `[eax + edx]`, and the cracked exe starts it with a jmp into .HOODLUM. Everything else is the same.
+void CStuckCarCheck::AddCarToCheck(Int32 NewCarID, float StuckRad, UInt32 CheckEvery, Bool8 bWarpCar, Bool8 bStuckFlag,
+                                   Bool8 bUpsideDownFlag, Bool8 bInWaterFlag, Int8 NumberOfNodesToCheck)
+{
+    UInt16 loop;
+    CVehicle *pVehicle = CPools::GetVehiclePool().GetAt(NewCarID);
+
+    if (pVehicle == NULL)
+        return;
+
+    loop = 0;
+    while (loop < 16 && Cars[loop].CarID >= 0)
+        loop++;
+
+    if (loop < 16)
+    {
+        Cars[loop].CarID = NewCarID;
+        Cars[loop].LastPos = pVehicle->GetPosition();
+        Cars[loop].LastChecked = CTimer::GetTimeInMilliseconds();
+        Cars[loop].StuckRadius = StuckRad;
+        Cars[loop].CheckTime = CheckEvery;
+        Cars[loop].bStuck = false;
+
+        Cars[loop].bWarpCar = bWarpCar;
+        Cars[loop].bWarpIfStuckFlag = bStuckFlag;
+        Cars[loop].bWarpIfUpsideDownFlag = bUpsideDownFlag;
+        Cars[loop].bWarpIfInWaterFlag = bInWaterFlag;
+        Cars[loop].NumberOfNodesToCheck = NumberOfNodesToCheck;
+    }
+}
+
+void CTheScripts::RemoveScriptTextureDictionary()
+{
+    UInt16 loop;
+    Int32 txdIndex;
+
+    for (loop = 0; loop < 128; loop++)
+    {
+        ScriptSprites[loop].Delete();
+    }
+
+    txdIndex = CTxdStore::FindTxdSlot("script");
+
+    if (txdIndex != -1)
+    {
+        if (CTxdStore::GetTxd(txdIndex))
+        {
+            CTxdStore::RemoveTxd(txdIndex);
+        }
+    }
 }
 
 void CRunningScript::ShutdownThisScript()
@@ -2228,74 +1674,60 @@ void CRunningScript::ShutdownThisScript()
     }
 }
 
-Bool8 CRunningScript::Process()
+void CRunningScript::GivePedScriptedTask(int32 iPedID, CTask *pTask, int32 CurrCommand)
 {
-    if (EndOfScriptedCutscenePC)
+    if (iPedID != -1)
     {
-        if (CCutsceneMgr::IsCutsceneSkipButtonBeingPressed())
+        CPed *pPed = CPools::GetPedPool().GetAt(iPedID);
+        CPedGroup *pPedGroup = CPedGroups::GetPedsGroup(pPed);
+        CPed *pPedForBrain = NULL;
+        if (ScriptBrainType == CScriptsForBrains::CODE_ATTRACTOR_PED ||
+            ScriptBrainType == CScriptsForBrains::PED_GENERATOR_STREAMED ||
+            ScriptBrainType == CScriptsForBrains::PED_STREAMED || ScriptBrainType == CScriptsForBrains::CODE_PED)
         {
-            CHud::m_BigMessage[BIG_MESSAGE_TITLE][0] = 0;
-            UpdatePC(EndOfScriptedCutscenePC);
-            EndOfScriptedCutscenePC = 0;
-            ActivateTime = 0;
+            int32 *pLocalVariable = GetPointerToLocalVariable(0);
+            pPedForBrain = CPools::GetPedPool().GetAt(*pLocalVariable);
+        }
+
+        if (pPed->m_nPedFlags.bHasAScriptBrain && pPedForBrain != pPed)
+        {
+            delete pTask;
+            return;
+        }
+
+        if (pPedForBrain && ScriptBrainType == CScriptsForBrains::CODE_ATTRACTOR_PED)
+        {
+            if (CScriptedBrainTaskStore::SetTask(pPed, pTask))
+            {
+                const int iVacantSlot = CPedScriptedTaskRecord::GetVacantSlot();
+                CPedScriptedTaskRecord::ms_scriptedTasks[iVacantSlot].SetAsAttractorScriptTask(pPed, CurrCommand,
+                                                                                               pTask);
+            }
+        }
+        else if (pPedGroup && !pPed->IsPlayer())
+        {
+            pPedGroup->GetGroupIntelligence()->SetScriptCommandTask(pPed, *pTask);
+            const CTask *pTaskInGroup = pPedGroup->GetGroupIntelligence()->GetTaskScriptCommand(pPed);
+            const int iVacantSlot = CPedScriptedTaskRecord::GetVacantSlot();
+            CPedScriptedTaskRecord::ms_scriptedTasks[iVacantSlot].SetAsGroupTask(pPed, CurrCommand, pTaskInGroup);
+            delete pTask;
+        }
+        else
+        {
+            CEventScriptCommand event(TASK_PRIORITY_PRIMARY, pTask, false);
+            CEvent *pEvent = pPed->GetPedIntelligence()->AddEvent(event, false);
+            if (pEvent)
+            {
+                const int iVacantSlot = CPedScriptedTaskRecord::GetVacantSlot();
+                CPedScriptedTaskRecord::ms_scriptedTasks[iVacantSlot].Set(pPed, CurrCommand,
+                                                                          (CEventScriptCommand *)pEvent);
+            }
         }
     }
-
-    if (IsThisAMissionScript)
-        DoDeatharrestCheck();
-
-    if (ThisMustBeTheOnlyMissionRunning && CTheScripts::FailCurrentMission == 1)
+    else
     {
-        while (StackDepth > 1)
-            StackDepth--;
-
-        if (StackDepth == 1)
-        {
-            StackDepth--;
-            PCPointer = PCStack[StackDepth];
-        }
+        CTaskSequences::ms_taskSequence[CTaskSequences::ms_iActiveSequence].AddTask(pTask);
     }
-
-    CTheScripts::ReinitialiseSwitchStatementData();
-
-    if (CTimer::GetTimeInMilliseconds() >= ActivateTime)
-    {
-        while (!ProcessOneCommand())
-            ;
-    }
-    return FALSE;
-}
-
-Int8 CRunningScript::ProcessOneCommand()
-{
-    // the type and the table, declared here as libGTASA's DWARF has them (script.cpp:4547-4548)
-    typedef Int8 (CRunningScript::*ScriptFunction)(Int32);
-    static ScriptFunction processCommandFuncs[] = {
-        &CRunningScript::ProcessCommands0To99,      &CRunningScript::ProcessCommands100To199,
-        &CRunningScript::ProcessCommands200To299,   &CRunningScript::ProcessCommands300To399,
-        &CRunningScript::ProcessCommands400To499,   &CRunningScript::ProcessCommands500To599,
-        &CRunningScript::ProcessCommands600To699,   &CRunningScript::ProcessCommands700To799,
-        &CRunningScript::ProcessCommands800To899,   &CRunningScript::ProcessCommands900To999,
-        &CRunningScript::ProcessCommands1000To1099, &CRunningScript::ProcessCommands1100To1199,
-        &CRunningScript::ProcessCommands1200To1299, &CRunningScript::ProcessCommands1300To1399,
-        &CRunningScript::ProcessCommands1400To1499, &CRunningScript::ProcessCommands1500To1599,
-        &CRunningScript::ProcessCommands1600To1699, &CRunningScript::ProcessCommands1700To1799,
-        &CRunningScript::ProcessCommands1800To1899, &CRunningScript::ProcessCommands1900To1999,
-        &CRunningScript::ProcessCommands2000To2099, &CRunningScript::ProcessCommands2100To2199,
-        &CRunningScript::ProcessCommands2200To2299, &CRunningScript::ProcessCommands2300To2399,
-        &CRunningScript::ProcessCommands2400To2499, &CRunningScript::ProcessCommands2500To2599,
-        &CRunningScript::ProcessCommands2600To2699,
-    };
-    Int16 CurrentCommand;
-    ScriptFunction fn;
-
-    CTheScripts::CommandsExecuted++;
-    CurrentCommand = CTheScripts::ReadInt16FromScript(PCPointer);
-    NotForLatestExpression = (CurrentCommand & 0x8000) ? TRUE : FALSE;
-    CurrentCommand &= 0x7FFF;
-
-    fn = processCommandFuncs[CurrentCommand / 100];
-    return (this->*fn)(CurrentCommand);
 }
 
 // PC has no 1234 test in WAIT, no mission replay in TERMINATE_THIS_SCRIPT, and START_NEW_SCRIPT only takes a
@@ -3418,6 +2850,620 @@ Int8 CRunningScript::ProcessCommands100To199(Int32 CurrCommand)
     return -1;
 }
 
+CDecisionMakerTypes *CDecisionMakerTypes::GetDecisionMakerTypes()
+{
+    if (!m_pPedDecisionTypes)
+        m_pPedDecisionTypes = new CDecisionMakerTypes;
+    return m_pPedDecisionTypes;
+}
+
+void CMissionCleanup::Process()
+{
+    UInt16 loop;
+    cleanup_entity_struct *Curr;
+    CVehicle *pVehicle;
+    CPed *pPed;
+    CObject *pObject;
+    CPlayerInfo *pPlayer;
+    Int32 PlayersGroup;
+    Int32 ActualIndex;
+
+    DoFadeScrewUpCheck();
+
+    CTrain::DisableRandomTrains(false);
+    CTrain::ReleaseMissionTrains();
+
+    CPlane::SwitchAmbientPlanes(true);
+
+    CPopulation::PedDensityMultiplier = 1.0f;
+    CCarCtrl::CarDensityMultiplier = 1.0f;
+    if (CGangWars::bTrainingMission)
+    {
+        CGangWars::bTrainingMission = false;
+        CTheZones::FillZonesWithGangColours(!CGangWars::bGangWarsActive);
+    }
+
+    CPopulation::m_AllRandomPedsThisType = -1;
+
+    CGangWars::bCanTriggerGangWarWhenOnAMission = false;
+    CGangWars::ClearSpecificZonesToTriggerGangWar();
+    CPopulation::m_bDontCreateRandomGangMembers = false;
+    CPopulation::m_bOnlyCreateRandomGangMembers = false;
+    CPopulation::m_bDontCreateRandomCops = false;
+    CGarages::NoResprays = false;
+    CGarages::AllRespraysCloseOrOpen(true);
+    CCullZones::bMilitaryZonesDisabled = false;
+
+    FindPlayerWanted()->m_fMultiplier = 1.0f;
+    CPickups::RemoveMissionPickUps();
+
+    CRoadBlocks::ClearScriptRoadBlocks();
+
+    CStreaming::DisableCopBikes(false);
+
+    g_LoadMonitor.EnableAmbientCrime();
+    CObject::bArea51SamSiteDisabled = false;
+    CObject::bAircraftCarrierSamSiteDisabled = true;
+
+    ThePaths.ReleaseRequestedNodes();
+    ThePaths.UnMarkAllRoadNodesAsDontWander();
+    ThePaths.TidyUpNodeSwitchesAfterMission();
+
+    CVehicleRecording::RemoveAllRecordingsThatArentUsed();
+
+    TheCamera.SetWideScreenOff();
+    TheCamera.m_ModeForTwoPlayersSeparateCars = CCam::MODE_TWOPLAYER_SEPARATE_CARS;
+    TheCamera.m_ModeForTwoPlayersSameCarShootingAllowed = CCam::MODE_TWOPLAYER_IN_CAR_AND_SHOOTING;
+    TheCamera.m_ModeForTwoPlayersSameCarShootingNotAllowed = CCam::MODE_BEHINDCAR;
+    TheCamera.m_ModeForTwoPlayersNotBothInCar = CCam::MODE_TWOPLAYER;
+    TheCamera.m_bDisableFirstPersonInCar = false;
+    TheCamera.ForceCinemaCam(false);
+    TheCamera.InitialiseScriptableComponents();
+    TheCamera.ResetDuckingSystem(NULL);
+    gCurDistForCam = 1.0f;
+    gAllowScriptedFixedCameraCollision = false;
+    CGameLogic::bScriptCoopGameGoingOn = false;
+
+    CTheScripts::bDrawCrossHair = SCRIPT_CROSSHAIR_OFF;
+    CSpecialFX::bVideoCam = false;
+    CSpecialFX::bLiftCam = false;
+
+    CPostEffects::ScriptResetForEffects();
+
+    CEntryExitManager::DisableAllEntryExits(false);
+
+    if (CGame::currArea == AREA_MAIN_MAP)
+    {
+        CTimeCycle::StopExtraColour(false);
+    }
+
+    for (loop = 0; loop < 4; loop++)
+        AudioEngine.ClearMissionAudio(loop);
+
+    CWeather::ReleaseWeather();
+
+    gFireManager.m_nMaxGenerationsAllowed = 99999;
+
+    for (loop = 0; loop < 10; loop++)
+        CStreaming::SetMissionDoesntRequireSpecialChar(loop);
+
+    CTheScripts::ClearAllSuppressedCarModels();
+
+    CTheScripts::ForceRandomCarModel = -1;
+
+    CStreaming::EnableStreaming();
+
+    CHud::m_ItemToFlash = -1;
+    CHud::bScriptDontDisplayRadar = false;
+    CHud::bScriptDontDisplayVehicleName = false;
+    CHud::bScriptDontDisplayAreaName = false;
+    CHud::bScriptForceDisplayWithCounters = false;
+
+    FrontEndMenuManager.bPauseWhenInWidescreen = false;
+
+    CTheScripts::RadarZoomValue = 0;
+    CTheScripts::RadarShowBlipOnAllLevels = false;
+    CTheScripts::HideAllFrontEndMapBlips = false;
+
+    C3dMarkers::ForceRender(false);
+
+    CTheScripts::bDisplayHud = true;
+    CTheScripts::fCameraHeadingWhenPlayerIsAttached = 0.0f;
+    CTheScripts::fCameraHeadingStepWhenPlayerIsAttached = 0.0f;
+
+    CTheScripts::bEnableCraneRaise = true;
+    CTheScripts::bEnableCraneLower = true;
+    CTheScripts::bEnableCraneRelease = true;
+
+    CUserDisplay::OnscnTimer.FreezeTimers = false;
+
+    CTheScripts::bUseMessageFormatting = false;
+    CTheScripts::MessageCentre = 0;
+    CTheScripts::MessageWidth = 0;
+
+    CTheScripts::bDrawOddJobTitleBeforeFade = true;
+    CTheScripts::bDrawSubtitlesBeforeFade = true;
+
+    pPlayer = &CWorld::Players[0];
+    PlayersGroup = pPlayer->pPed->GetPlayerData()->m_PlayerGroup;
+    CPedGroups::ms_groups[PlayersGroup].GetGroupIntelligence()->SetDefaultTaskAllocatorType(
+        CPedGroupDefaultTaskAllocatorTypes::DEFAULT_TASK_ALLOCATOR_FOLLOW_LIMITED);
+    CPedGroups::ms_groups[PlayersGroup].GetGroupIntelligence()->SetGroupDecisionMakerType(
+        CDecisionMakerTypes::DEFAULT_DECISION_MAKER);
+    CPedGroups::ms_groups[PlayersGroup].GetGroupMembership()->SetMaxSeparation(
+        CPedGroupMembership::ms_fPlayerGroupMaxSeparation);
+    pPlayer->pPed->GetPlayerData()->m_GroupStuffDisabled = false;
+    pPlayer->pPed->ForceGroupToAlwaysFollow(false);
+    pPlayer->pPed->ForceGroupToNeverFollow(false);
+    pPlayer->pPed->MakePlayerGroupReappear();
+
+    pPlayer->pPed->GetPlayerData()->m_nScriptLimitToGangSize = 99;
+
+    pPlayer->pPed->FireDamageMultiplier = 1.0f;
+
+    pPlayer->PlayerPedData.m_bFadeDrunkenness = true;
+    pPlayer->PlayerPedData.m_nDrugLevel = 0;
+
+    pPlayer->pPed->EnablePedSpeech();
+    pPlayer->pPed->EnablePedSpeechForScriptSpeech();
+
+    CPad::GetPad(0)->SetDrunkInputDelay(0);
+    CPad::GetPad(0)->bApplyBrakes = false;
+    CPad::GetPad(0)->bDisablePlayerEnterCar = false;
+    CPad::GetPad(0)->bDisablePlayerDuck = false;
+    CPad::GetPad(0)->bDisablePlayerFireWeapon = false;
+    CPad::GetPad(0)->bDisablePlayerFireWeaponWithL1 = false;
+    CPad::GetPad(0)->bDisablePlayerCycleWeapon = false;
+    CPad::GetPad(0)->bDisablePlayerJump = false;
+    CPad::GetPad(0)->bDisablePlayerDisplayVitalStats = false;
+    pPlayer->bCanDoDriveBy = true;
+
+    CTask *pTaskPrimary =
+        pPlayer->pPed->GetPedIntelligence()->FindTaskPrimaryByType(CTaskTypes::TASK_COMPLEX_USE_MOBILE_PHONE);
+    if (pTaskPrimary && pTaskPrimary->GetTaskType() == CTaskTypes::TASK_COMPLEX_USE_MOBILE_PHONE)
+    {
+        CTaskComplexUseMobilePhone *pTaskPhone = (CTaskComplexUseMobilePhone *)pTaskPrimary;
+        pTaskPhone->Stop(CWorld::Players[0].pPed);
+    }
+
+    CVehicle::bDisableRemoteDetonation = false;
+    CVehicle::bDisableRemoteDetonationOnContact = false;
+
+    CGameLogic::ClearSkip(true);
+
+    if (CGameLogic::GameState != CGameLogic::GAMESTATE_ARREST && CGameLogic::GameState != CGameLogic::GAMESTATE_DEATH &&
+        FindPlayerPed()->GetPedState() != PED_DEAD && FindPlayerPed()->GetPedState() != PED_DIE)
+    {
+        CRestart::ClearRespawnPointForDurationOfMission();
+    }
+
+    CTheScripts::RiotIntensity = 0;
+
+    gFireManager.ClearAllScriptFireFlags();
+
+    CTheScripts::StoreVehicleIndex = -1;
+    CTheScripts::StoreVehicleWasRandom = true;
+
+    CTheScripts::UpsideDownCars.Init();
+    CTheScripts::StuckCars.Init();
+
+    CStats::bShowUpdateStats = true;
+
+    CEventGunShot::ms_fGunShotSenseRangeForRiot2 = -1.0f;
+
+    // unused: libGTASA's DWARF pShopName (1240), between this function's GunShot (1238) and lights-off (1242) rows
+    const char *pShopName;
+
+    textBoxWidth = 200.0f;
+
+    CVehicle::ms_forceVehicleLightsOff = false;
+
+    if (!CTheScripts::bMiniGameInProgress)
+    {
+        if (CWorld::Players[CWorld::PlayerInFocus].pRemoteVehicle == NULL)
+        {
+            TheCamera.Restore();
+        }
+        CWorld::Players[0].pPed->GetPlayerWanted()->m_PoliceBackOff = false;
+        CWorld::Players[0].pPed->GetPlayerWanted()->m_EverybodyBackOff = false;
+
+        CWorld::Players[0].MakePlayerSafe(false, 10000.0f);
+
+        CHud::SetHelpMessage(NULL, true, false, false);
+    }
+
+    Curr = cleanup_entities;
+    for (loop = 0; loop < 75; loop++)
+    {
+        if (Curr->Type != CLEANUP_UNUSED)
+        {
+            switch (Curr->Type)
+            {
+            case CLEANUP_CAR:
+                pVehicle = CPools::GetVehiclePool().GetAt(Curr->Id);
+                if (pVehicle)
+                {
+                    CTheScripts::CleanUpThisVehicle(pVehicle);
+                }
+                break;
+            case CLEANUP_CHAR:
+                pPed = CPools::GetPedPool().GetAt(Curr->Id);
+                if (pPed)
+                {
+                    CTheScripts::CleanUpThisPed(pPed);
+                }
+                break;
+            case CLEANUP_OBJECT:
+                pObject = CPools::GetObjectPool().GetAt(Curr->Id);
+                if (pObject)
+                {
+                    CTheScripts::CleanUpThisObject(pObject);
+                }
+                break;
+            case CLEANUP_EFFECT_SYSTEM:
+                ActualIndex = CTheScripts::GetActualScriptThingIndex(Curr->Id, SCRIPT_THING_EFFECT_SYSTEM);
+                if (ActualIndex >= 0)
+                {
+                    if (CTheScripts::ScriptEffectSystemArray[ActualIndex].pFXSystem)
+                    {
+                        CTheScripts::ScriptEffectSystemArray[ActualIndex].pFXSystem->Kill();
+                        CTheScripts::RemoveScriptEffectSystem(Curr->Id);
+                    }
+                }
+                break;
+            case CLEANUP_DECISION_MAKER:
+                ActualIndex = CTheScripts::GetActualScriptThingIndex(Curr->Id, SCRIPT_THING_DECISION_MAKER);
+                if (ActualIndex >= 0)
+                {
+                    CDecisionMakerTypesFileLoader::UnloadDecisionMaker(ActualIndex);
+                }
+                break;
+            case CLEANUP_PEDGROUP:
+                ActualIndex = CTheScripts::GetActualScriptThingIndex(Curr->Id, SCRIPT_THING_PED_GROUP);
+                if (ActualIndex >= 0)
+                {
+                    CPedGroups::RemoveGroup(ActualIndex);
+                }
+                break;
+            case CLEANUP_SEQUENCE_TASK:
+                ActualIndex = CTheScripts::GetActualScriptThingIndex(Curr->Id, SCRIPT_THING_SEQUENCE_TASK);
+                if (ActualIndex >= 0)
+                {
+                    CTaskSequences::ms_taskSequence[ActualIndex].SetCanBeEmptied(true);
+                    CTaskSequences::ms_bIsOpened[ActualIndex] = false;
+                    CTheScripts::ScriptSequenceTaskArray[ActualIndex].bUsed = false;
+                }
+                break;
+            case CLEANUP_ATTRACTOR:
+                ActualIndex = CTheScripts::GetActualScriptThingIndex(Curr->Id, SCRIPT_THING_2D_EFFECT);
+                if (ActualIndex >= 0)
+                {
+                    CScripted2dEffects::ms_activated[ActualIndex] = false;
+                }
+                break;
+            case CLEANUP_SEARCHLIGHT:
+                ActualIndex = CTheScripts::GetActualScriptThingIndex(Curr->Id, SCRIPT_THING_SEARCHLIGHT);
+                if (ActualIndex >= 0)
+                {
+                    CTheScripts::RemoveScriptSearchLight(Curr->Id);
+                }
+                break;
+            case CLEANUP_CHECKPOINT:
+                ActualIndex = CTheScripts::GetActualScriptThingIndex(Curr->Id, SCRIPT_THING_CHECKPOINT);
+                if (ActualIndex >= 0)
+                {
+                    CTheScripts::RemoveScriptCheckpoint(Curr->Id);
+                }
+                break;
+            case CLEANUP_TEXTURE_DICTIONARY:
+                CTheScripts::RemoveScriptTextureDictionary();
+                break;
+            }
+            RemoveEntityFromList(Curr->Id, Curr->Type);
+        }
+        Curr++;
+    }
+
+    int pedtype;
+    for (pedtype = PEDTYPE_PLAYER1; pedtype < PEDTYPE_MISSION1; pedtype++)
+    {
+        for (int otherpedtype = PEDTYPE_MISSION1; otherpedtype <= PEDTYPE_MISSION8; otherpedtype++)
+        {
+            for (int acquaintancetype = 0; acquaintancetype < MAX_NUM_ACQUAINTANCE_TYPES; acquaintancetype++)
+            {
+                CPedType::ClearPedTypeAsAcquaintance(acquaintancetype, pedtype, CPedType::GetPedFlag(otherpedtype));
+            }
+        }
+    }
+
+    for (pedtype = PEDTYPE_MISSION1; pedtype <= PEDTYPE_MISSION8; pedtype++)
+    {
+        for (int acquaintancetype = 0; acquaintancetype < MAX_NUM_ACQUAINTANCE_TYPES; acquaintancetype++)
+        {
+            CPedType::ClearPedTypeAcquaintances(acquaintancetype, pedtype);
+        }
+    }
+}
+
+void CTheScripts::Init()
+{
+    Int32 Counter, Counter2;
+
+    for (Counter = 0; Counter < 269000; Counter++)
+    {
+        ScriptSpace[Counter] = 0;
+    }
+
+    WipeLocalVariableMemoryForMissionScript();
+
+    pActiveScripts = pIdleScripts = NULL;
+
+    for (Counter = 0; Counter < 96; Counter++)
+    {
+        ScriptsArray[Counter].Init();
+        ScriptsArray[Counter].AddScriptToList(&pIdleScripts);
+    }
+
+    MissionCleanUp.Init();
+    UpsideDownCars.Init();
+    StuckCars.Init();
+
+    ScriptsForBrains.Init();
+
+    ScriptResourceManager.Initialise();
+
+    for (Counter = 0; Counter < 150; Counter++)
+    {
+        EntitiesWaitingForScriptBrain[Counter].pEntity = NULL;
+        EntitiesWaitingForScriptBrain[Counter].ScriptBrainIndex = -1;
+    }
+
+    if (CGame::bMissionPackGame)
+    {
+        Int32 SizeRead = 0;
+
+        while (SizeRead < 1 && FrontEndMenuManager.CheckMissionPackValidMenu())
+        {
+            CFileMgr::SetDirMyDocuments();
+
+            sprintf(gString, "MPACK//MPACK%d//SCR.SCM", CGame::bMissionPackGame);
+            Int32 gFileId = CFileMgr::OpenFile(gString, "rb");
+
+            if (gFileId > 0)
+            {
+                SizeRead = CFileMgr::Read(gFileId, (char *)ScriptSpace, 200000);
+                CFileMgr::CloseFile(gFileId);
+            }
+
+            if (SizeRead >= 1)
+            {
+                TheText.Load(false);
+            }
+        }
+
+        CFileMgr::SetDir("");
+    }
+
+    if (!CGame::bMissionPackGame)
+    {
+        CFileMgr::SetDir("data\\script");
+        Int32 id = CFileMgr::OpenFile("main.scm", "rb");
+        CFileMgr::Read(id, (char *)ScriptSpace, 200000);
+        CFileMgr::CloseFile(id);
+    }
+
+    CFileMgr::SetDir("");
+
+    StoreVehicleIndex = -1;
+    StoreVehicleWasRandom = true;
+    OnAMissionFlag = 0;
+    LastMissionPassedTime = -1;
+    LastRandomPedId = -1;
+
+    for (Counter = 0; Counter < 395; Counter++)
+    {
+        for (Counter2 = 0; Counter2 < 24; Counter2++)
+        {
+            UsedObjectArray[Counter].Name[Counter2] = 0;
+        }
+        UsedObjectArray[Counter].Index = 0;
+    }
+
+    NumberOfUsedObjects = 0;
+
+    ReadObjectNamesFromScript();
+    UpdateObjectIndices();
+
+    bAlreadyRunningAMissionScript = false;
+    bUsingAMultiScriptFile = true;
+
+    for (Counter = 0; Counter < 200; Counter++)
+    {
+        MultiScriptArray[Counter].StartOfScriptIndex = 0;
+    }
+
+    MainScriptSize = 0;
+    LargestMissionScriptSize = 0;
+    NumberOfMissionScripts = 0;
+    NumberOfExclusiveMissionScripts = 0;
+    LargestNumberOfMissionScriptLocalVariables = 0;
+
+    ReadMultiScriptFileOffsetsFromScript();
+
+    if (!CGame::bMissionPackGame)
+    {
+        StreamedScripts.ReadStreamedScriptData();
+    }
+
+    FailCurrentMission = 0;
+    ScriptPickupCycleIndex = 0;
+
+    bMiniGameInProgress = false;
+    bDisplayNonMiniGameHelpMessages = true;
+
+    bPlayerHasMetDebbieHarry = false;
+    RiotIntensity = 0;
+    bPlayerIsOffTheMap = false;
+    RadarZoomValue = 0;
+    RadarShowBlipOnAllLevels = false;
+    HideAllFrontEndMapBlips = false;
+    bDisplayHud = true;
+    fCameraHeadingWhenPlayerIsAttached = 0.0f;
+    fCameraHeadingStepWhenPlayerIsAttached = 0.0f;
+
+    bEnableCraneRaise = true;
+    bEnableCraneLower = true;
+    bEnableCraneRelease = true;
+
+    bDrawCrossHair = SCRIPT_CROSSHAIR_OFF;
+
+    gAllowScriptedFixedCameraCollision = false;
+
+    ForceRandomCarModel = -1;
+
+    bAddNextMessageToPreviousBriefs = true;
+    bScriptHasFadedOut = false;
+
+    bDrawOddJobTitleBeforeFade = true;
+    bDrawSubtitlesBeforeFade = true;
+
+    for (Counter = 0; Counter < 16; Counter++)
+    {
+        ScriptSphereArray[Counter].bUsed = false;
+        ScriptSphereArray[Counter].ReferenceIndex = 1;
+        ScriptSphereArray[Counter].UniqueId = 0;
+        ScriptSphereArray[Counter].Centre = CVector(0.0f, 0.0f, 0.0f);
+        ScriptSphereArray[Counter].Radius = 0.0f;
+    }
+
+    for (Counter = 0; Counter < 96; Counter++)
+    {
+        IntroTextLines[Counter].ScriptTextXScale = 0.48f;
+        IntroTextLines[Counter].ScriptTextYScale = 1.12f;
+        IntroTextLines[Counter].ScriptTextColor = CRGBA(225, 225, 225, 255);
+        IntroTextLines[Counter].ScriptTextJustify = false;
+        IntroTextLines[Counter].ScriptTextRightJustify = false;
+        IntroTextLines[Counter].ScriptTextCentre = false;
+        IntroTextLines[Counter].ScriptTextBackgrnd = false;
+        IntroTextLines[Counter].ScriptTextBackgrndOnlyText = false;
+        IntroTextLines[Counter].ScriptTextWrapX = (float)RsGlobal.screenWidth;
+        IntroTextLines[Counter].ScriptTextCentreSize = (float)RsGlobal.screenWidth;
+        IntroTextLines[Counter].ScriptTextBackgrndColor = CRGBA(128, 128, 128, 128);
+        IntroTextLines[Counter].ScriptTextProportional = true;
+        IntroTextLines[Counter].ScriptTextDropShadowColour = CRGBA(0, 0, 0, 255);
+        IntroTextLines[Counter].ScriptTextDropShadow = 2;
+        IntroTextLines[Counter].ScriptTextEdge = 0;
+        IntroTextLines[Counter].ScriptTextBeforeFade = false;
+        IntroTextLines[Counter].ScriptTextFontStyle = FO_FONT_STYLE_STANDARD;
+        IntroTextLines[Counter].ScriptTextAtX = 0.0f;
+        IntroTextLines[Counter].ScriptTextAtY = 0.0f;
+        for (Counter2 = 0; Counter2 < 8; Counter2++)
+        {
+            IntroTextLines[Counter].ScriptTextLabel[Counter2] = 0;
+        }
+        IntroTextLines[Counter].NumberToInsert1 = -1;
+        IntroTextLines[Counter].NumberToInsert2 = -1;
+    }
+
+    NumberOfIntroTextLinesThisFrame = 0;
+
+    UseTextCommands = 0;
+
+    bUseMessageFormatting = false;
+    MessageCentre = 0;
+    MessageWidth = 0;
+
+    for (Counter = 0; Counter < 128; Counter++)
+    {
+        IntroRectangles[Counter].eWindowType = WINDOW_NONE;
+        IntroRectangles[Counter].ScriptRectBeforeFade = false;
+        IntroRectangles[Counter].ScriptSpriteIndex = -1;
+        IntroRectangles[Counter].ScriptRectMinX = 0.0f;
+        IntroRectangles[Counter].ScriptRectMinY = 0.0f;
+        IntroRectangles[Counter].ScriptRectMaxX = 0.0f;
+        IntroRectangles[Counter].ScriptRectMaxY = 0.0f;
+        IntroRectangles[Counter].ScriptRectRotation = 0.0f;
+        IntroRectangles[Counter].ScriptRectColour = CRGBA(255, 255, 255, 255);
+        IntroRectangles[Counter].pTitle[0] = 0;
+        IntroRectangles[Counter].nSwirl = SWIRLS_BOTH;
+    }
+
+    NumberOfIntroRectanglesThisFrame = 0;
+
+    RemoveScriptTextureDictionary();
+
+    for (Counter = 0; Counter < 25; Counter++)
+    {
+        BuildingSwapArray[Counter].pBuilding = NULL;
+        BuildingSwapArray[Counter].NewModelIndex = -1;
+        BuildingSwapArray[Counter].OldModelIndex = -1;
+    }
+
+    for (Counter = 0; Counter < 20; Counter++)
+    {
+        InvisibilitySettingArray[Counter].pEntity = NULL;
+    }
+
+    ClearAllSuppressedCarModels();
+    ClearAllVehicleModelsBlockedByScript();
+
+    InitialiseAllConnectLodObjects();
+    InitialiseSpecialAnimGroupsAttachedToCharModels();
+
+    for (Counter = 0; Counter < 32; Counter++)
+    {
+        ScriptEffectSystemArray[Counter].bUsed = false;
+        ScriptEffectSystemArray[Counter].ReferenceIndex = 1;
+        ScriptEffectSystemArray[Counter].pFXSystem = NULL;
+    }
+
+    for (Counter = 0; Counter < 8; Counter++)
+    {
+        ScriptSearchLightArray[Counter].bUsed = false;
+        ScriptSearchLightArray[Counter].bClipIfColliding = false;
+        ScriptSearchLightArray[Counter].bRenderGroundLight = true;
+        ScriptSearchLightArray[Counter].SearchLightState = SEARCHLIGHT_STATIONARY;
+        ScriptSearchLightArray[Counter].ReferenceIndex = 1;
+        ScriptSearchLightArray[Counter].SearchLightSource.Set(0.0f, 0.0f, 0.0f);
+        ScriptSearchLightArray[Counter].SearchLightPointAt.Set(0.0f, 0.0f, 0.0f);
+        ScriptSearchLightArray[Counter].Radius = 0.0f;
+        ScriptSearchLightArray[Counter].SourceRadius = 0.0f;
+        ScriptSearchLightArray[Counter].SearchLightPoint1.Set(0.0f, 0.0f, 0.0f);
+        ScriptSearchLightArray[Counter].SearchLightPoint2.Set(0.0f, 0.0f, 0.0f);
+        ScriptSearchLightArray[Counter].MoveSpeed = 0.0f;
+        ScriptSearchLightArray[Counter].pSearchLightSourceEntity = NULL;
+        ScriptSearchLightArray[Counter].pSearchLightTargetEntity = NULL;
+        ScriptSearchLightArray[Counter].pSearchLightBase = NULL;
+        ScriptSearchLightArray[Counter].pSearchLightHousing = NULL;
+        ScriptSearchLightArray[Counter].pSearchLightBulb = NULL;
+    }
+
+    NumberOfScriptSearchLights = 0;
+
+    for (Counter = 0; Counter < 20; Counter++)
+    {
+        ScriptCheckpointArray[Counter].bUsed = false;
+        ScriptCheckpointArray[Counter].ReferenceIndex = 1;
+        ScriptCheckpointArray[Counter].pCheckpoint = NULL;
+    }
+
+    NumberOfScriptCheckpoints = 0;
+
+    for (Counter = 0; Counter < CTaskSequences::MAX_NUM_SEQUENCE_TASKS; Counter++)
+    {
+        ScriptSequenceTaskArray[Counter].bUsed = false;
+        ScriptSequenceTaskArray[Counter].ReferenceIndex = 1;
+    }
+
+    CScripted2dEffects::Init();
+    CTaskSequences::Init();
+    CPedGroups::Init();
+    CInformFriendsEventQueue::Init();
+    CInformGroupEventQueue::Init();
+
+    CDecisionMakerTypes::GetDecisionMakerTypes();
+}
+
 
 // IS_CAR_DEAD sets its flag in each arm (`else LatestCmpFlagResult = TRUE;` twice), as the original stores the TRUE
 // after both tests: with Android's `LatestCmpFlagResult = TRUE;` ahead of the vehicle test, cross-jumping kept
@@ -3785,92 +3831,74 @@ Int8 CRunningScript::ProcessCommands200To299(Int32 CurrCommand)
     return -1;
 }
 
-// Android's switch has three identical cases. As an if chain cl drops both compares and keeps one read of the type, as
-// the original does
-void CRunningScript::SetCharCoordinates(CPed *pPed, float NewX, float NewY, float NewZ, bool bWarpGang, bool bOffset)
+Int8 CRunningScript::ProcessOneCommand()
 {
-    CVehicle *pVehicle;
+    // the type and the table, declared here as libGTASA's DWARF has them (script.cpp:4547-4548)
+    typedef Int8 (CRunningScript::*ScriptFunction)(Int32);
+    static ScriptFunction processCommandFuncs[] = {
+        &CRunningScript::ProcessCommands0To99,      &CRunningScript::ProcessCommands100To199,
+        &CRunningScript::ProcessCommands200To299,   &CRunningScript::ProcessCommands300To399,
+        &CRunningScript::ProcessCommands400To499,   &CRunningScript::ProcessCommands500To599,
+        &CRunningScript::ProcessCommands600To699,   &CRunningScript::ProcessCommands700To799,
+        &CRunningScript::ProcessCommands800To899,   &CRunningScript::ProcessCommands900To999,
+        &CRunningScript::ProcessCommands1000To1099, &CRunningScript::ProcessCommands1100To1199,
+        &CRunningScript::ProcessCommands1200To1299, &CRunningScript::ProcessCommands1300To1399,
+        &CRunningScript::ProcessCommands1400To1499, &CRunningScript::ProcessCommands1500To1599,
+        &CRunningScript::ProcessCommands1600To1699, &CRunningScript::ProcessCommands1700To1799,
+        &CRunningScript::ProcessCommands1800To1899, &CRunningScript::ProcessCommands1900To1999,
+        &CRunningScript::ProcessCommands2000To2099, &CRunningScript::ProcessCommands2100To2199,
+        &CRunningScript::ProcessCommands2200To2299, &CRunningScript::ProcessCommands2300To2399,
+        &CRunningScript::ProcessCommands2400To2499, &CRunningScript::ProcessCommands2500To2599,
+        &CRunningScript::ProcessCommands2600To2699,
+    };
+    Int16 CurrentCommand;
+    ScriptFunction fn;
 
-    if (pPed->m_nPedFlags.bInVehicle)
-        pVehicle = pPed->m_pMyVehicle;
-    else
-        pVehicle = NULL;
+    CTheScripts::CommandsExecuted++;
+    CurrentCommand = CTheScripts::ReadInt16FromScript(PCPointer);
+    NotForLatestExpression = (CurrentCommand & 0x8000) ? TRUE : FALSE;
+    CurrentCommand &= 0x7FFF;
 
-    if (NewZ <= -100.0f)
-        NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
-
-    if (pVehicle)
-    {
-        NewZ += pVehicle->GetDistanceFromCentreOfMassToBaseOfModel();
-        if (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
-            pVehicle->Teleport(CVector(NewX, NewY, NewZ), false);
-        else if (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
-            pVehicle->Teleport(CVector(NewX, NewY, NewZ), false);
-        else
-            pVehicle->Teleport(CVector(NewX, NewY, NewZ), false);
-
-        CTheScripts::ClearSpaceForMissionEntity(CVector(NewX, NewY, NewZ), pVehicle);
-    }
-    else
-    {
-        if (bOffset)
-            NewZ += pPed->GetDistanceFromCentreOfMassToBaseOfModel();
-        CTheScripts::ClearSpaceForMissionEntity(CVector(NewX, NewY, NewZ), pPed);
-
-        CPedGroup *pPedGroup = CPedGroups::GetPedsGroup(pPed);
-        if (pPedGroup && pPedGroup->GetGroupMembership()->IsLeader(pPed) && bWarpGang)
-            pPedGroup->Teleport(CVector(NewX, NewY, NewZ));
-        else
-            pPed->Teleport(CVector(NewX, NewY, NewZ), false);
-    }
+    fn = processCommandFuncs[CurrentCommand / 100];
+    return (this->*fn)(CurrentCommand);
 }
 
-void CRunningScript::GetCorrectPedModelIndexForEmergencyServiceType(Int32 PedType, Int32 *pPedModelIndex)
+Bool8 CRunningScript::Process()
 {
-    switch (*pPedModelIndex)
+    if (EndOfScriptedCutscenePC)
     {
-    case MODEL_LAPD1:
-    case MODEL_SFPD1:
-    case MODEL_LVPD1:
-    case MODEL_LAPDM1:
-        if (PedType == PEDTYPE_COP)
-            *pPedModelIndex = COPTYPE_NORMAL;
-        break;
-    case MODEL_SWAT:
-        if (PedType == PEDTYPE_COP)
-            *pPedModelIndex = COPTYPE_SWAT;
-        break;
-    case MODEL_FBI:
-        if (PedType == PEDTYPE_COP)
-            *pPedModelIndex = COPTYPE_FBI;
-        break;
-    case MODEL_ARMY:
-        if (PedType == PEDTYPE_COP)
-            *pPedModelIndex = COPTYPE_ARMY;
-        break;
-    case MODEL_CSHER:
-        if (PedType == PEDTYPE_COP)
-            *pPedModelIndex = COPTYPE_RURAL;
-        break;
-    }
-}
-
-void CMissionCleanup::DoFadeScrewUpCheck()
-{
-    CPlayerInfo *pPlayer;
-
-    if (CTheScripts::bScriptHasFadedOut)
-    {
-        CTheScripts::bScriptHasFadedOut = false;
-
-        pPlayer = &CWorld::Players[0];
-        if (pPlayer->PlayerState != CPlayerInfo::PLAYERSTATE_HASBEENARRESTED &&
-            pPlayer->PlayerState != CPlayerInfo::PLAYERSTATE_HASDIED)
+        if (CCutsceneMgr::IsCutsceneSkipButtonBeingPressed())
         {
-            TheCamera.Fade(0.5f, CCamera::FADE_IN);
-            CPad::GetPad(0)->EnableControlsScript();
+            CHud::m_BigMessage[BIG_MESSAGE_TITLE][0] = 0;
+            UpdatePC(EndOfScriptedCutscenePC);
+            EndOfScriptedCutscenePC = 0;
+            ActivateTime = 0;
         }
     }
+
+    if (IsThisAMissionScript)
+        DoDeatharrestCheck();
+
+    if (ThisMustBeTheOnlyMissionRunning && CTheScripts::FailCurrentMission == 1)
+    {
+        while (StackDepth > 1)
+            StackDepth--;
+
+        if (StackDepth == 1)
+        {
+            StackDepth--;
+            PCPointer = PCStack[StackDepth];
+        }
+    }
+
+    CTheScripts::ReinitialiseSwitchStatementData();
+
+    if (CTimer::GetTimeInMilliseconds() >= ActivateTime)
+    {
+        while (!ProcessOneCommand())
+            ;
+    }
+    return FALSE;
 }
 
 void CTheScripts::Process()
@@ -3977,32 +4005,4 @@ void CTheScripts::Process()
         if (pPed && pPed->GetCharCreatedBy() == MISSION_CHAR)
             pPed->GetPedIntelligence()->RecordEventForScript(CEventTypes::EVENT_NONE, 0);
     }
-}
-
-CDecisionMakerTypes *CDecisionMakerTypes::GetDecisionMakerTypes()
-{
-    if (!m_pPedDecisionTypes)
-        m_pPedDecisionTypes = new CDecisionMakerTypes;
-    return m_pPedDecisionTypes;
-}
-
-// PC-only stubs with no name or use in any source (was FAKEMATCH #2904; closed as unimprovable, maintainer 2026-11-19)
-// ScriptReturnZero, nullsub_236, nullsub_237 and nullsub_238 are written as free functions with
-// invented and placeholder names: nothing in the exe refers to any of them, so their class, names and parameters are unknown, and
-// only their addresses put them here.
-int ScriptReturnZero() // real name unknown: named from what it does; nothing calls it (was sub_4633D0)
-{
-    return 0;
-}
-
-void nullsub_236()
-{
-}
-
-void nullsub_237()
-{
-}
-
-void nullsub_238()
-{
 }

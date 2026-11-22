@@ -10,6 +10,13 @@ CWeaponEffects gCrossHair[2];
 RwTexture *gpCrossHairTex;
 RwTexture *gpCrossHairTexFlight[2];
 
+// PC-only stub with no name or use in any source (was FAKEMATCH #2928; closed as unimprovable, maintainer 2026-11-19)
+// nullsub_479 is written as a free function with its placeholder name:
+// nothing in the exe refers to it, so its class, name and parameters are unknown, and only its address puts it here.
+void nullsub_479()
+{
+}
+
 CWeaponEffects::CWeaponEffects()
 {
 }
@@ -93,10 +100,6 @@ void CWeaponEffects::ClearAllCrosshairs()
 {
     for (Int32 C = 0; C < 2; C++)
         ClearCrossHairImmediately(C);
-}
-
-void CWeaponEffects::DrawCrossHair(uint32, float)
-{
 }
 
 #include "../Core/World.h"
@@ -402,9 +405,6 @@ void CWeaponEffects::Render()
         CWorld::Players[C].CrossHair.Render(C);
 }
 
-// PC-only stub with no name or use in any source (was FAKEMATCH #2928; closed as unimprovable, maintainer 2026-11-19)
-// nullsub_479 is written as a free function with its placeholder name:
-// nothing in the exe refers to it, so its class, name and parameters are unknown, and only its address puts it here.
-void nullsub_479()
+void CWeaponEffects::DrawCrossHair(uint32, float)
 {
 }

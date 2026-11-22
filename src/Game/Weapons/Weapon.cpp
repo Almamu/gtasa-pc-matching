@@ -235,6 +235,19 @@ bool CWeapon::HasWeaponAmmoToBeUsed()
     }
 }
 
+bool CWeapon::ProcessLineOfSight(const CVector &vecShotOrigin, const CVector &vecShotVector, CColPoint &colPoint,
+                                 CEntity *&pHitEntity, eWeaponType WeaponType, CEntity *pOwner, bool bCheckBuildings,
+                                 bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects, bool bCheckDummies,
+                                 bool bSeeThroughStuff, bool bIgnoreSomeObjectsForCamera)
+{
+    CBirds::HandleGunShot(&vecShotOrigin, &vecShotVector);
+    CShadows::GunShotSetsOilOnFire(&vecShotOrigin, &vecShotVector);
+
+    return CWorld::ProcessLineOfSight(vecShotOrigin, vecShotVector, colPoint, pHitEntity, bCheckBuildings,
+                                      bCheckVehicles, bCheckPeds, bCheckObjects, bCheckDummies, false,
+                                      bIgnoreSomeObjectsForCamera, true);
+}
+
 void CWeapon::StopWeaponEffect()
 {
     if (m_pWeaponFxSys && GetWeaponType() != WEAPONTYPE_MOLOTOV)
@@ -242,21 +255,6 @@ void CWeapon::StopWeaponEffect()
         m_pWeaponFxSys->Kill();
         m_pWeaponFxSys = NULL;
     }
-}
-
-CWeapon::CWeapon(eWeaponType WeaponType, int32 nAmmoTotal)
-{
-    m_eWeaponType = WeaponType;
-    m_eState = WEAPONSTATE_READY;
-    // stored, then clamped in place, as in Initialise
-    m_nAmmoTotal = nAmmoTotal;
-    m_nAmmoTotal = MIN(99999, m_nAmmoTotal);
-    m_nAmmoInClip = 0;
-    Reload(NULL);
-    m_nTimer = 0;
-    SetFirstPersonWeaponMode(false);
-    m_pWeaponFxSys = NULL;
-    m_bDontPlaceInHand = false;
 }
 
 float CWeapon::TargetWeaponRangeMultiplier(CEntity *pTarget, CEntity *pOwner)
@@ -319,69 +317,19 @@ void CVehicle::DoFixedMachineGuns()
     }
 }
 
-float CWeapon::EvaluateTargetForHeatSeekingMissile(CEntity *pPotentialTarget, CVector &vOrigin, CVector &vAimingVector,
-                                                   float fTolerance, bool bPlanesPriority,
-                                                   CEntity *pPreferredExistingTarget)
+CWeapon::CWeapon(eWeaponType WeaponType, int32 nAmmoTotal)
 {
-    float Distance = (pPotentialTarget->GetPosition() - vOrigin).Magnitude();
-    CVector EndOfTestLine = vOrigin + 250.0f * vAimingVector;
-    CVector TestPos = pPotentialTarget->GetPosition();
-    float DistanceFromLine = CCollision::DistToLine(&vOrigin, &EndOfTestLine, &TestPos);
-    float TestVal = DistanceFromLine / Distance + CMaths::Sqrt(Distance) * 0.1f;
-
-    if (DistanceFromLine * fTolerance < Distance)
-    {
-        if (bPlanesPriority && pPotentialTarget->GetType() == ENTITY_TYPE_VEHICLE)
-        {
-            CVehicle *pVehicle = (CVehicle *)pPotentialTarget;
-            if (pVehicle->GetVehicleType() == VEHICLE_TYPE_HELI || pVehicle->GetVehicleType() == VEHICLE_TYPE_PLANE)
-            {
-                TestVal *= 0.25f;
-            }
-        }
-
-        if (pPreferredExistingTarget && pPreferredExistingTarget == pPotentialTarget)
-        {
-            TestVal *= 0.25f;
-        }
-        return TestVal;
-    }
-    return -1.0f;
-}
-
-CEntity *CWeapon::PickTargetForHeatSeekingMissile(CVector Origin, CVector AimingVector, float Tolerance,
-                                                  CEntity *pException, bool bPlanesPriority,
-                                                  CEntity *pPreferredExistingTarget)
-{
-    CEntity *pResult = NULL;
-    float BestValSoFar = 99999.9f, TestVal;
-
-    Origin += AimingVector * 5.0f;
-
-    CVehiclePool &VehiclePool = CPools::GetVehiclePool();
-    CVehicle *pVehicle;
-    Int32 i = VehiclePool.GetSize();
-
-    while (i--)
-    {
-        pVehicle = VehiclePool.GetSlot(i);
-        if (pVehicle && pVehicle != pException && pVehicle->m_nVehicleFlags.bVehicleCanBeTargettedByHS &&
-            pVehicle->m_nHealth > 0.0f)
-        {
-            TestVal = EvaluateTargetForHeatSeekingMissile(pVehicle, Origin, AimingVector, Tolerance, bPlanesPriority,
-                                                          pPreferredExistingTarget);
-
-            if (TestVal >= 0.0f)
-            {
-                if (TestVal < BestValSoFar)
-                {
-                    BestValSoFar = TestVal;
-                    pResult = pVehicle;
-                }
-            }
-        }
-    }
-    return pResult;
+    m_eWeaponType = WeaponType;
+    m_eState = WEAPONSTATE_READY;
+    // stored, then clamped in place, as in Initialise
+    m_nAmmoTotal = nAmmoTotal;
+    m_nAmmoTotal = MIN(99999, m_nAmmoTotal);
+    m_nAmmoInClip = 0;
+    Reload(NULL);
+    m_nTimer = 0;
+    SetFirstPersonWeaponMode(false);
+    m_pWeaponFxSys = NULL;
+    m_bDontPlaceInHand = false;
 }
 
 void CWeapon::DoWeaponEffect(CVector shotOrigin, CVector shotVector)
@@ -435,181 +383,6 @@ void CWeapon::DoWeaponEffect(CVector shotOrigin, CVector shotVector)
     }
     else
         StopWeaponEffect();
-}
-
-bool CWeapon::FireProjectile(CEntity *pEntity, CVector *pPosn, CEntity *pTargetEnt, CVector *pTargetPosn,
-                             float fThrowForce)
-{
-    CVector vecStart;
-    CVector vecEnd;
-    eWeaponType FireWeaponType;
-
-    FireWeaponType = m_eWeaponType;
-
-    if (m_eWeaponType == WEAPONTYPE_ROCKETLAUNCHER || m_eWeaponType == WEAPONTYPE_ROCKETLAUNCHER_HS)
-    {
-        vecStart = *pPosn;
-
-        if (m_eWeaponType == WEAPONTYPE_ROCKETLAUNCHER_HS)
-        {
-            FireWeaponType = WEAPONTYPE_ROCKET_HS;
-        }
-        else
-        {
-            FireWeaponType = WEAPONTYPE_ROCKET;
-        }
-
-        if (pEntity->GetIsTypePed() && ((CPed *)pEntity)->IsPlayer())
-        {
-            if (!(TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_M16_1STPERSON ||
-                  TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_SNIPER ||
-                  TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER ||
-                  TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_HS ||
-                  TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_M16_1STPERSON_RUNABOUT ||
-                  TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_SNIPER_RUNABOUT ||
-                  TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT ||
-                  TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT_HS))
-                return false;
-
-            *pPosn += TheCamera.Cams[TheCamera.ActiveCam].Front;
-        }
-        else
-            *pPosn += pEntity->GetMatrix().GetForward();
-
-        if (pEntity->GetIsTypePed())
-        {
-            if (((CPed *)pEntity)->IsPlayer())
-            {
-                CPlayerPedData *pPlayerPedData = ((CPed *)pEntity)->GetPlayerData();
-
-                if (m_eWeaponType == WEAPONTYPE_ROCKETLAUNCHER_HS && CWeaponEffects::IsLockedOn(0) &&
-                    pPlayerPedData->m_FireHSMissilePressedTime)
-                {
-                    CEntity *pTargetEntity =
-                        PickTargetForHeatSeekingMissile(pEntity->GetPosition(), pEntity->GetMatrix().GetForward(), 1.2f,
-                                                        pEntity, false, pPlayerPedData->m_LastHSMissileTarget);
-
-                    uint32 delta_ms = CTimer::GetTimeInMilliseconds() - pPlayerPedData->m_FireHSMissilePressedTime;
-                    if (pTargetEntity && pTargetEntity == pPlayerPedData->m_LastHSMissileTarget && delta_ms > 1500)
-                    {
-                        gCrossHair[0].m_red = 255;
-                        gCrossHair[0].m_green = 0;
-                        gCrossHair[0].m_blue = 0;
-                        gCrossHair[0].m_bLockedOn = true;
-                        gCrossHair[0].clearTargetTimer = 0;
-
-                        pTargetEnt = pTargetEntity;
-                    }
-                    else
-                    {
-                        FireWeaponType = WEAPONTYPE_ROCKET;
-                        pTargetEnt = NULL;
-                    }
-                }
-                else
-                {
-                    FireWeaponType = WEAPONTYPE_ROCKET;
-                    pTargetEnt = NULL;
-                }
-            }
-            else if (pTargetEnt || pTargetPosn)
-            {
-                CVector vecDirn;
-                if (pTargetEnt)
-                    vecDirn = pTargetEnt->GetPosition() - vecStart;
-                else
-                    vecDirn = *pTargetPosn - vecStart;
-
-                vecDirn.Normalise();
-                vecDirn *= 8.0f;
-                vecDirn += vecStart;
-
-                CWorld::pIgnoreEntity = pEntity;
-                if (!CWorld::GetIsLineOfSightClear(vecStart, vecDirn, true, false, false, false, false, false, false))
-                {
-                    CWorld::pIgnoreEntity = NULL;
-                    return false;
-                }
-                CWorld::pIgnoreEntity = NULL;
-            }
-        }
-
-        vecEnd = *pPosn;
-    }
-    else
-    {
-        float fIniForwardPos = DotProduct(*pPosn - pEntity->GetPosition(), pEntity->GetMatrix().GetForward());
-        if (fIniForwardPos < 0.3f)
-            *pPosn += (0.3f - fIniForwardPos) * pEntity->GetMatrix().GetForward();
-
-        vecEnd = *pPosn;
-
-        if (pPosn->z - pEntity->GetPosition().z > 0.0f)
-            vecEnd += 0.6f * pEntity->GetMatrix().GetForward();
-
-        vecStart = *pPosn - pEntity->GetPosition();
-        float fDotForward = DotProduct(vecStart, pEntity->GetMatrix().GetForward());
-        vecStart = *pPosn - fDotForward * pEntity->GetMatrix().GetForward();
-    }
-
-    CWorld::pIgnoreEntity = pEntity;
-
-    if (!CWorld::GetIsLineOfSightClear(vecStart, vecEnd, true, true, false, true, false, false, false))
-    {
-        if (FireWeaponType != WEAPONTYPE_GRENADE && FireWeaponType != WEAPONTYPE_REMOTE_SATCHEL_CHARGE)
-            CProjectileInfo::RemoveNotAdd(pEntity, FireWeaponType, *pPosn);
-        else if (pEntity->GetIsTypePed())
-        {
-            vecStart = pEntity->GetPosition() - pEntity->GetMatrix().GetForward();
-            vecStart.z -= 0.4f;
-            if (!CWorld::TestSphereAgainstWorld(vecStart, 0.3f, NULL, false, false, true, false, false, false))
-                CProjectileInfo::AddProjectile(pEntity, FireWeaponType, vecStart, 0.0f, NULL, pTargetEnt);
-            else
-                CProjectileInfo::RemoveNotAdd(pEntity, FireWeaponType, *pPosn);
-        }
-    }
-    else if (FireWeaponType == WEAPONTYPE_ROCKET && (pTargetEnt || pTargetPosn))
-    {
-        CVector vecDirn;
-        if (pTargetEnt)
-            vecDirn = pTargetEnt->GetPosition() - vecStart;
-        else
-            vecDirn = *pTargetPosn - vecStart;
-
-        vecDirn.Normalise();
-        CProjectileInfo::AddProjectile(pEntity, WEAPONTYPE_ROCKET, *pPosn, fThrowForce, &vecDirn, pTargetEnt);
-    }
-    else
-    {
-        CProjectileInfo::AddProjectile(pEntity, FireWeaponType, *pPosn, fThrowForce, NULL, pTargetEnt);
-    }
-
-    CWorld::pIgnoreEntity = NULL;
-
-    if (pEntity->GetIsTypePed())
-    {
-        CCrime::ReportCrime(CRIME_CAUSE_EXPLOSION, pEntity, (CPed *)pEntity);
-        g_InterestingEvents.Add(CInterestingEvents::EGunshotFired, pEntity);
-    }
-    else if (pEntity->GetIsTypeVehicle() && ((CVehicle *)pEntity)->pDriver)
-    {
-        CCrime::ReportCrime(CRIME_POSSESSION_GUN, pEntity, ((CVehicle *)pEntity)->pDriver);
-        g_InterestingEvents.Add(CInterestingEvents::EGunshotFired, ((CVehicle *)pEntity)->pDriver);
-    }
-
-    CVector vecShotVector;
-    if (pTargetEnt)
-        vecShotVector = pTargetEnt->GetPosition();
-    else if (pTargetPosn)
-        vecShotVector = *pTargetPosn;
-    else
-        vecShotVector = *pPosn;
-
-    CEventGunShot eventGunShot(pEntity, *pPosn, vecShotVector,
-                               m_eWeaponType == WEAPONTYPE_PISTOL_SILENCED || m_eWeaponType == WEAPONTYPE_TEARGAS);
-    GetEventGlobalGroup()->Add(eventGunShot, false);
-
-    return true;
 }
 
 bool CWeapon::FireAreaEffect(CEntity *pEntity, CVector *pPosn, CEntity *pTargetEnt, CVector *pTargetPosn)
@@ -841,17 +614,69 @@ void CWeapon::CheckForShootingVehicleOccupant(CEntity **ppHitEntity, CColPoint *
     }
 }
 
-bool CWeapon::ProcessLineOfSight(const CVector &vecShotOrigin, const CVector &vecShotVector, CColPoint &colPoint,
-                                 CEntity *&pHitEntity, eWeaponType WeaponType, CEntity *pOwner, bool bCheckBuildings,
-                                 bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects, bool bCheckDummies,
-                                 bool bSeeThroughStuff, bool bIgnoreSomeObjectsForCamera)
+CEntity *CWeapon::PickTargetForHeatSeekingMissile(CVector Origin, CVector AimingVector, float Tolerance,
+                                                  CEntity *pException, bool bPlanesPriority,
+                                                  CEntity *pPreferredExistingTarget)
 {
-    CBirds::HandleGunShot(&vecShotOrigin, &vecShotVector);
-    CShadows::GunShotSetsOilOnFire(&vecShotOrigin, &vecShotVector);
+    CEntity *pResult = NULL;
+    float BestValSoFar = 99999.9f, TestVal;
 
-    return CWorld::ProcessLineOfSight(vecShotOrigin, vecShotVector, colPoint, pHitEntity, bCheckBuildings,
-                                      bCheckVehicles, bCheckPeds, bCheckObjects, bCheckDummies, false,
-                                      bIgnoreSomeObjectsForCamera, true);
+    Origin += AimingVector * 5.0f;
+
+    CVehiclePool &VehiclePool = CPools::GetVehiclePool();
+    CVehicle *pVehicle;
+    Int32 i = VehiclePool.GetSize();
+
+    while (i--)
+    {
+        pVehicle = VehiclePool.GetSlot(i);
+        if (pVehicle && pVehicle != pException && pVehicle->m_nVehicleFlags.bVehicleCanBeTargettedByHS &&
+            pVehicle->m_nHealth > 0.0f)
+        {
+            TestVal = EvaluateTargetForHeatSeekingMissile(pVehicle, Origin, AimingVector, Tolerance, bPlanesPriority,
+                                                          pPreferredExistingTarget);
+
+            if (TestVal >= 0.0f)
+            {
+                if (TestVal < BestValSoFar)
+                {
+                    BestValSoFar = TestVal;
+                    pResult = pVehicle;
+                }
+            }
+        }
+    }
+    return pResult;
+}
+
+float CWeapon::EvaluateTargetForHeatSeekingMissile(CEntity *pPotentialTarget, CVector &vOrigin, CVector &vAimingVector,
+                                                   float fTolerance, bool bPlanesPriority,
+                                                   CEntity *pPreferredExistingTarget)
+{
+    float Distance = (pPotentialTarget->GetPosition() - vOrigin).Magnitude();
+    CVector EndOfTestLine = vOrigin + 250.0f * vAimingVector;
+    CVector TestPos = pPotentialTarget->GetPosition();
+    float DistanceFromLine = CCollision::DistToLine(&vOrigin, &EndOfTestLine, &TestPos);
+    float TestVal = DistanceFromLine / Distance + CMaths::Sqrt(Distance) * 0.1f;
+
+    if (DistanceFromLine * fTolerance < Distance)
+    {
+        if (bPlanesPriority && pPotentialTarget->GetType() == ENTITY_TYPE_VEHICLE)
+        {
+            CVehicle *pVehicle = (CVehicle *)pPotentialTarget;
+            if (pVehicle->GetVehicleType() == VEHICLE_TYPE_HELI || pVehicle->GetVehicleType() == VEHICLE_TYPE_PLANE)
+            {
+                TestVal *= 0.25f;
+            }
+        }
+
+        if (pPreferredExistingTarget && pPreferredExistingTarget == pPotentialTarget)
+        {
+            TestVal *= 0.25f;
+        }
+        return TestVal;
+    }
+    return -1.0f;
 }
 
 bool CWeapon::FireFromCar(CVehicle *pVehicle, bool LeftIsTrue_FalseIsRight, bool RightIsTrue_ForceForBikes)
@@ -1388,6 +1213,181 @@ bool CWeapon::LaserScopeDot(CVector *ScreenCoords, float *fScale)
         }
     }
     return false;
+}
+
+bool CWeapon::FireProjectile(CEntity *pEntity, CVector *pPosn, CEntity *pTargetEnt, CVector *pTargetPosn,
+                             float fThrowForce)
+{
+    CVector vecStart;
+    CVector vecEnd;
+    eWeaponType FireWeaponType;
+
+    FireWeaponType = m_eWeaponType;
+
+    if (m_eWeaponType == WEAPONTYPE_ROCKETLAUNCHER || m_eWeaponType == WEAPONTYPE_ROCKETLAUNCHER_HS)
+    {
+        vecStart = *pPosn;
+
+        if (m_eWeaponType == WEAPONTYPE_ROCKETLAUNCHER_HS)
+        {
+            FireWeaponType = WEAPONTYPE_ROCKET_HS;
+        }
+        else
+        {
+            FireWeaponType = WEAPONTYPE_ROCKET;
+        }
+
+        if (pEntity->GetIsTypePed() && ((CPed *)pEntity)->IsPlayer())
+        {
+            if (!(TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_M16_1STPERSON ||
+                  TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_SNIPER ||
+                  TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER ||
+                  TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_HS ||
+                  TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_M16_1STPERSON_RUNABOUT ||
+                  TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_SNIPER_RUNABOUT ||
+                  TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT ||
+                  TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT_HS))
+                return false;
+
+            *pPosn += TheCamera.Cams[TheCamera.ActiveCam].Front;
+        }
+        else
+            *pPosn += pEntity->GetMatrix().GetForward();
+
+        if (pEntity->GetIsTypePed())
+        {
+            if (((CPed *)pEntity)->IsPlayer())
+            {
+                CPlayerPedData *pPlayerPedData = ((CPed *)pEntity)->GetPlayerData();
+
+                if (m_eWeaponType == WEAPONTYPE_ROCKETLAUNCHER_HS && CWeaponEffects::IsLockedOn(0) &&
+                    pPlayerPedData->m_FireHSMissilePressedTime)
+                {
+                    CEntity *pTargetEntity =
+                        PickTargetForHeatSeekingMissile(pEntity->GetPosition(), pEntity->GetMatrix().GetForward(), 1.2f,
+                                                        pEntity, false, pPlayerPedData->m_LastHSMissileTarget);
+
+                    uint32 delta_ms = CTimer::GetTimeInMilliseconds() - pPlayerPedData->m_FireHSMissilePressedTime;
+                    if (pTargetEntity && pTargetEntity == pPlayerPedData->m_LastHSMissileTarget && delta_ms > 1500)
+                    {
+                        gCrossHair[0].m_red = 255;
+                        gCrossHair[0].m_green = 0;
+                        gCrossHair[0].m_blue = 0;
+                        gCrossHair[0].m_bLockedOn = true;
+                        gCrossHair[0].clearTargetTimer = 0;
+
+                        pTargetEnt = pTargetEntity;
+                    }
+                    else
+                    {
+                        FireWeaponType = WEAPONTYPE_ROCKET;
+                        pTargetEnt = NULL;
+                    }
+                }
+                else
+                {
+                    FireWeaponType = WEAPONTYPE_ROCKET;
+                    pTargetEnt = NULL;
+                }
+            }
+            else if (pTargetEnt || pTargetPosn)
+            {
+                CVector vecDirn;
+                if (pTargetEnt)
+                    vecDirn = pTargetEnt->GetPosition() - vecStart;
+                else
+                    vecDirn = *pTargetPosn - vecStart;
+
+                vecDirn.Normalise();
+                vecDirn *= 8.0f;
+                vecDirn += vecStart;
+
+                CWorld::pIgnoreEntity = pEntity;
+                if (!CWorld::GetIsLineOfSightClear(vecStart, vecDirn, true, false, false, false, false, false, false))
+                {
+                    CWorld::pIgnoreEntity = NULL;
+                    return false;
+                }
+                CWorld::pIgnoreEntity = NULL;
+            }
+        }
+
+        vecEnd = *pPosn;
+    }
+    else
+    {
+        float fIniForwardPos = DotProduct(*pPosn - pEntity->GetPosition(), pEntity->GetMatrix().GetForward());
+        if (fIniForwardPos < 0.3f)
+            *pPosn += (0.3f - fIniForwardPos) * pEntity->GetMatrix().GetForward();
+
+        vecEnd = *pPosn;
+
+        if (pPosn->z - pEntity->GetPosition().z > 0.0f)
+            vecEnd += 0.6f * pEntity->GetMatrix().GetForward();
+
+        vecStart = *pPosn - pEntity->GetPosition();
+        float fDotForward = DotProduct(vecStart, pEntity->GetMatrix().GetForward());
+        vecStart = *pPosn - fDotForward * pEntity->GetMatrix().GetForward();
+    }
+
+    CWorld::pIgnoreEntity = pEntity;
+
+    if (!CWorld::GetIsLineOfSightClear(vecStart, vecEnd, true, true, false, true, false, false, false))
+    {
+        if (FireWeaponType != WEAPONTYPE_GRENADE && FireWeaponType != WEAPONTYPE_REMOTE_SATCHEL_CHARGE)
+            CProjectileInfo::RemoveNotAdd(pEntity, FireWeaponType, *pPosn);
+        else if (pEntity->GetIsTypePed())
+        {
+            vecStart = pEntity->GetPosition() - pEntity->GetMatrix().GetForward();
+            vecStart.z -= 0.4f;
+            if (!CWorld::TestSphereAgainstWorld(vecStart, 0.3f, NULL, false, false, true, false, false, false))
+                CProjectileInfo::AddProjectile(pEntity, FireWeaponType, vecStart, 0.0f, NULL, pTargetEnt);
+            else
+                CProjectileInfo::RemoveNotAdd(pEntity, FireWeaponType, *pPosn);
+        }
+    }
+    else if (FireWeaponType == WEAPONTYPE_ROCKET && (pTargetEnt || pTargetPosn))
+    {
+        CVector vecDirn;
+        if (pTargetEnt)
+            vecDirn = pTargetEnt->GetPosition() - vecStart;
+        else
+            vecDirn = *pTargetPosn - vecStart;
+
+        vecDirn.Normalise();
+        CProjectileInfo::AddProjectile(pEntity, WEAPONTYPE_ROCKET, *pPosn, fThrowForce, &vecDirn, pTargetEnt);
+    }
+    else
+    {
+        CProjectileInfo::AddProjectile(pEntity, FireWeaponType, *pPosn, fThrowForce, NULL, pTargetEnt);
+    }
+
+    CWorld::pIgnoreEntity = NULL;
+
+    if (pEntity->GetIsTypePed())
+    {
+        CCrime::ReportCrime(CRIME_CAUSE_EXPLOSION, pEntity, (CPed *)pEntity);
+        g_InterestingEvents.Add(CInterestingEvents::EGunshotFired, pEntity);
+    }
+    else if (pEntity->GetIsTypeVehicle() && ((CVehicle *)pEntity)->pDriver)
+    {
+        CCrime::ReportCrime(CRIME_POSSESSION_GUN, pEntity, ((CVehicle *)pEntity)->pDriver);
+        g_InterestingEvents.Add(CInterestingEvents::EGunshotFired, ((CVehicle *)pEntity)->pDriver);
+    }
+
+    CVector vecShotVector;
+    if (pTargetEnt)
+        vecShotVector = pTargetEnt->GetPosition();
+    else if (pTargetPosn)
+        vecShotVector = *pTargetPosn;
+    else
+        vecShotVector = *pPosn;
+
+    CEventGunShot eventGunShot(pEntity, *pPosn, vecShotVector,
+                               m_eWeaponType == WEAPONTYPE_PISTOL_SILENCED || m_eWeaponType == WEAPONTYPE_TEARGAS);
+    GetEventGlobalGroup()->Add(eventGunShot, false);
+
+    return true;
 }
 
 // Android's function-like RADTODEG (gamelogic.cpp, PedIK.cpp and TaskJumpFall.cpp define it so). libGTASA puts every
@@ -1988,108 +1988,6 @@ void CWeapon::SetUpPelletCol(int nNumPellets, CEntity *pEntity, CEntity *pHitEnt
         testMat.GetTranslate() += -fRad * testMat.GetForward() * DotProduct(colPoint.GetNormal(), testMat.GetForward());
 }
 
-bool CWeapon::FireInstantHitFromCar(CVehicle *pVehicle, bool LeftIsTrue_FalseIsRight, bool RightIsTrue_ForceForBikes)
-{
-    CVector vecShotVector, vecShotOrigin, vecFlashOrigin;
-
-    CWeaponInfo *pWeaponInfo = CWeaponInfo::GetWeaponInfo(m_eWeaponType, WEAPONSKILL_STD);
-    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(pVehicle->GetModelIndex());
-
-    if (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
-    {
-        if (pVehicle->pDriver)
-        {
-            vecShotOrigin = pWeaponInfo->GetWeaponFireOffset();
-            RpHAnimHierarchy *pHierarchy = GetAnimHierarchyFromSkinClump((RpClump *)pVehicle->pDriver->m_pRwObject);
-            int32 nBone = RpHAnimIDGetIndex(pHierarchy, pVehicle->pDriver->m_aPedFrames[PED_HANDR]->boneTag);
-
-            RwMatrix *pMatrix = RpHAnimHierarchyGetMatrixArray(pHierarchy) + nBone;
-
-            RwV3dTransformPoints(&vecShotOrigin, &vecShotOrigin, 1, pMatrix);
-            vecShotOrigin += pVehicle->m_vecMoveSpeed * CTimer::GetTimeStep();
-
-            if (LeftIsTrue_FalseIsRight)
-                vecShotVector = vecShotOrigin - pWeaponInfo->GetWeaponRange() * pVehicle->GetMatrix().GetRight();
-            else if (RightIsTrue_ForceForBikes)
-                vecShotVector = vecShotOrigin + pWeaponInfo->GetWeaponRange() * pVehicle->GetMatrix().GetRight();
-            else
-                vecShotVector = vecShotOrigin + pWeaponInfo->GetWeaponRange() * pVehicle->GetMatrix().GetForward();
-        }
-        else
-        {
-            if (LeftIsTrue_FalseIsRight)
-            {
-                vecShotOrigin = pVehicle->GetMatrix() * CVector(-pVehicle->GetColModel().GetBoundBoxMax().x - 0.25f,
-                                                                pModelInfo->GetFrontSeatPosn().y - 0.05f +
-                                                                    (CGeneral::GetRandomNumber() & 255) * 0.001f,
-                                                                pModelInfo->GetFrontSeatPosn().z + 0.63f);
-                vecShotOrigin += pVehicle->m_vecMoveSpeed * CTimer::GetTimeStep();
-                vecShotVector =
-                    pVehicle->GetMatrix() * CVector(-pWeaponInfo->GetWeaponRange(), pModelInfo->GetFrontSeatPosn().y,
-                                                    pModelInfo->GetFrontSeatPosn().z + 0.6f);
-            }
-            else if (RightIsTrue_ForceForBikes)
-            {
-                vecShotOrigin = pVehicle->GetMatrix() * CVector(pVehicle->GetColModel().GetBoundBoxMax().x + 0.25f,
-                                                                pModelInfo->GetFrontSeatPosn().y - 0.18f +
-                                                                    (CGeneral::GetRandomNumber() & 255) * 0.001f,
-                                                                pModelInfo->GetFrontSeatPosn().z + 0.52f);
-                vecShotOrigin += pVehicle->m_vecMoveSpeed * CTimer::GetTimeStep();
-                vecShotVector =
-                    pVehicle->GetMatrix() * CVector(pWeaponInfo->GetWeaponRange(), pModelInfo->GetFrontSeatPosn().y,
-                                                    pModelInfo->GetFrontSeatPosn().z + 0.5f);
-            }
-            else
-            {
-                vecShotOrigin = pVehicle->GetMatrix() * CVector(-0.4f + (CGeneral::GetRandomNumber() & 255) * 0.001f,
-                                                                pModelInfo->GetFrontSeatPosn().y +
-                                                                    pVehicle->GetColModel().GetBoundBoxMax().y + 0.2f,
-                                                                pModelInfo->GetFrontSeatPosn().z + 0.55f);
-                vecShotOrigin += pVehicle->m_vecMoveSpeed * CTimer::GetTimeStep();
-                vecShotVector = pVehicle->GetMatrix() *
-                                CVector(0.0f, pWeaponInfo->GetWeaponRange(), pModelInfo->GetFrontSeatPosn().z + 0.5f);
-            }
-        }
-    }
-    else
-    {
-        if (RightIsTrue_ForceForBikes)
-        {
-            vecShotOrigin = pWeaponInfo->GetWeaponFireOffset() * 1.8f;
-            vecShotOrigin.z -= 0.1f;
-        }
-        else
-            vecShotOrigin = pWeaponInfo->GetWeaponFireOffset();
-
-        RpHAnimHierarchy *pHierarchy = GetAnimHierarchyFromSkinClump((RpClump *)pVehicle->pDriver->m_pRwObject);
-        const int32 nBone = RpHAnimIDGetIndex(pHierarchy, pVehicle->pDriver->m_aPedFrames[PED_HANDR]->boneTag);
-
-        RwMatrix *pMatrix = RpHAnimHierarchyGetMatrixArray(pHierarchy) + nBone;
-
-        RwV3dTransformPoints(&vecShotOrigin, &vecShotOrigin, 1, pMatrix);
-        vecShotOrigin += pVehicle->m_vecMoveSpeed * CTimer::GetTimeStep();
-
-        if (LeftIsTrue_FalseIsRight)
-            vecShotVector = vecShotOrigin - pWeaponInfo->GetWeaponRange() * pVehicle->GetMatrix().GetRight();
-        else if (RightIsTrue_ForceForBikes)
-            vecShotVector = vecShotOrigin + pWeaponInfo->GetWeaponRange() * pVehicle->GetMatrix().GetRight();
-        else
-            vecShotVector = vecShotOrigin + pWeaponInfo->GetWeaponRange() * pVehicle->GetMatrix().GetForward();
-
-        vecFlashOrigin = vecShotOrigin;
-    }
-
-    vecShotVector += CVector((CGeneral::GetRandomNumber() & 255) * 0.01f - 1.28f,
-                             (CGeneral::GetRandomNumber() & 255) * 0.01f - 1.28f,
-                             (CGeneral::GetRandomNumber() & 255) * 0.01f - 1.28f);
-
-    DoDriveByAutoAiming(FindPlayerPed(), pVehicle, &vecShotOrigin, &vecShotVector, false);
-
-    CWeapon::FireInstantHitFromCar2(vecShotOrigin, vecShotVector, pVehicle, pVehicle->pDriver);
-
-    return true;
-}
-
 void CWeapon::FireInstantHitFromCar2(CVector vecShotOrigin, CVector vecShotTarget, CVehicle *pVehicle,
                                      CEntity *pShotOwner)
 {
@@ -2116,269 +2014,6 @@ void CWeapon::FireInstantHitFromCar2(CVector vecShotOrigin, CVector vecShotTarge
     CWorld::ResetLineTestOptions();
 
     DoBulletImpact(pShotOwner, pHitEntity, &vecShotOrigin, &vecShotTarget, &colPoint, 0);
-}
-
-CEntity *CWeapon::FindNearestTargetEntityWithScreenCoors(float ScreenX, float ScreenY, float fRange, CVector vecSource,
-                                                         float *pTargetScreenX, float *pTargetScreenY)
-{
-    CVector ScreenCoords;
-    CEntity *pResult = NULL;
-    float TestDist = RsGlobal.screenWidth / 15.0f, ScaleX, ScaleY, Distance;
-
-    ScreenX = (ScreenX + 1.0f) * 0.5f * RsGlobal.screenWidth;
-    ScreenY = (ScreenY + 1.0f) * 0.5f * RsGlobal.screenHeight;
-
-    CPedPool &PedPool = CPools::GetPedPool();
-    CPed *pPed;
-    Int32 i = PedPool.GetSize();
-
-    while (i--)
-    {
-        pPed = PedPool.GetSlot(i);
-        if (pPed && pPed->GetPedState() != PED_DEAD && !pPed->m_nPedFlags.bInVehicle)
-        {
-            if (CDarkel::ThisPedShouldBeKilledForFrenzy(pPed))
-            {
-                if (CSprite::CalcScreenCoors(pPed->GetPosition(), &ScreenCoords, &ScaleX, &ScaleY, true, true))
-                {
-                    Distance = CMaths::Sqrt((ScreenCoords.x - ScreenX) * (ScreenCoords.x - ScreenX) +
-                                            (ScreenCoords.y - ScreenY) * (ScreenCoords.y - ScreenY));
-
-                    if (Distance < TestDist && (pPed->GetPosition() - vecSource).MagnitudeSqr() < fRange * fRange)
-                    {
-                        TestDist = Distance;
-                        pResult = pPed;
-
-                        if (pTargetScreenX)
-                        {
-                            *pTargetScreenX = ScreenCoords.x / (0.5f * RsGlobal.screenWidth) - 1.0f;
-                            *pTargetScreenY = ScreenCoords.y / (0.5f * RsGlobal.screenHeight) - 1.0f;
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    CVehiclePool &VehiclePool = CPools::GetVehiclePool();
-    CVehicle *pVehicle;
-    i = VehiclePool.GetSize();
-
-    while (i--)
-    {
-        pVehicle = VehiclePool.GetSlot(i);
-        if (pVehicle && pVehicle != FindPlayerVehicle())
-        {
-            if (CDarkel::ThisVehicleShouldBeKilledForFrenzy(pVehicle))
-            {
-                if (CSprite::CalcScreenCoors(pVehicle->GetPosition(), &ScreenCoords, &ScaleX, &ScaleY, true, true))
-                {
-                    Distance = CMaths::Sqrt((ScreenCoords.x - ScreenX) * (ScreenCoords.x - ScreenX) +
-                                            (ScreenCoords.y - ScreenY) * (ScreenCoords.y - ScreenY));
-
-                    if (Distance < TestDist && (pVehicle->GetPosition() - vecSource).MagnitudeSqr() < fRange * fRange)
-                    {
-                        TestDist = Distance;
-                        pResult = pVehicle;
-
-                        if (pTargetScreenX)
-                        {
-                            *pTargetScreenX = ScreenCoords.x / (0.5f * RsGlobal.screenWidth) - 1.0f;
-                            *pTargetScreenY = ScreenCoords.y / (0.5f * RsGlobal.screenHeight) - 1.0f;
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    return pResult;
-}
-
-void CVehicle::FireFixedMachineGuns()
-{
-    CVector Temp, StartCoors, EndCoors;
-
-    if (CTimer::GetTimeInMilliseconds() > TimeOfLastShotFired + 150)
-    {
-        float ForwardX, ForwardY, Length;
-
-        ForwardX = GetMatrix().GetForward().x;
-        ForwardY = GetMatrix().GetForward().y;
-        Length = MAX(0.1f, CMaths::Sqrt(ForwardX * ForwardX + ForwardY * ForwardY));
-        ForwardX /= Length;
-        ForwardY /= Length;
-
-        TimeOfLastShotFired = CTimer::GetTimeInMilliseconds();
-
-        Temp = CVector(2.0f, 2.5f, 1.0f);
-        StartCoors = GetMatrix() * Temp;
-        EndCoors = StartCoors + CVector(ForwardX * 60.0f, ForwardY * 60.0f, 0.0f);
-        EndCoors += CVector(((CGeneral::GetRandomNumber() & 255) - 128) * 0.015f,
-                            ((CGeneral::GetRandomNumber() & 255) - 128) * 0.015f,
-                            ((CGeneral::GetRandomNumber() & 255) - 128) * 0.02f);
-        CWeapon::DoTankDoomAiming(this, pDriver, &StartCoors, &EndCoors);
-        FireOneInstantHitRound(&StartCoors, &EndCoors, 15);
-
-        Temp = CVector(-2.0f, 2.5f, 1.0f);
-        StartCoors = GetMatrix() * Temp;
-        EndCoors = StartCoors + CVector(ForwardX * 60.0f, ForwardY * 60.0f, 0.0f);
-        EndCoors += CVector(((CGeneral::GetRandomNumber() & 255) - 128) * 0.015f,
-                            ((CGeneral::GetRandomNumber() & 255) - 128) * 0.015f,
-                            ((CGeneral::GetRandomNumber() & 255) - 128) * 0.02f);
-        CWeapon::DoTankDoomAiming(this, pDriver, &StartCoors, &EndCoors);
-        FireOneInstantHitRound(&StartCoors, &EndCoors, 15);
-
-        AudioEngine.ReportWeaponEvent(AUDIO_EVENT_WEAPON_FIRE_PLANE, WEAPONTYPE_M4, this);
-
-        AmmoInClip--;
-        if (AmmoInClip == 0)
-        {
-            AmmoInClip = 20;
-            TimeOfLastShotFired = CTimer::GetTimeInMilliseconds() + 1400;
-        }
-    }
-}
-
-// nAnimIds' slots: the left, right and forward drive-by animations
-enum
-{
-    DB_LHS,
-    DB_RHS,
-    DB_FWD,
-};
-
-void CVehicle::DoDriveByShootings()
-{
-    bool bLookLeft = false;
-    bool bLookRight = false;
-    bool bCanShootFwd = false;
-    bool bFireWeapon = false;
-
-    CPlayerPed *pPlayerPed = (CPlayerPed *)pDriver;
-    if (pPlayerPed == NULL)
-        return;
-
-    CPlayerInfo *pPlayer = pPlayerPed->GetPlayerInfoForThisPlayerPed();
-    if (pPlayer == NULL || !pPlayer->bCanDoDriveBy)
-        return;
-
-    CPad *pPad = pPlayerPed->GetPadFromPlayer();
-    if (pPad == NULL)
-        return;
-
-    CWeapon *pWeapon = pPlayerPed->GetWeapon();
-
-    if (CWeaponInfo::GetWeaponInfo(pWeapon->m_eWeaponType, WEAPONSKILL_STD)->m_nWeaponSlot != WEAPONSLOT_TYPE_SMG)
-        return;
-
-    if (GetVehicleType() == VEHICLE_TYPE_BMX)
-    {
-        if (pPad->GetCarGunFired() == 1)
-            bFireWeapon = true;
-    }
-    else if (pPad->GetCarGunFired())
-        bFireWeapon = true;
-
-    AnimationId nAnimIds[3];
-    AssocGroupId nAnimGroup = ANIM_STD_PED;
-
-    if (GetRideAnimData())
-    {
-        bCanShootFwd = true;
-        nAnimGroup = GetRideAnimData()->m_animGroup;
-        nAnimIds[DB_LHS] = ANIM_BIKE_DRIVEBY_LHS;
-        nAnimIds[DB_RHS] = ANIM_BIKE_DRIVEBY_RHS;
-        nAnimIds[DB_FWD] = ANIM_BIKE_DRIVEBY_FORWARD;
-    }
-    else if (m_nVehicleFlags.bLowVehicle)
-    {
-        nAnimIds[DB_LHS] = ANIM_STD_CAR_DRIVEBY_LEFT_LO;
-        nAnimIds[DB_RHS] = ANIM_STD_CAR_DRIVEBY_RIGHT_LO;
-        nAnimIds[DB_FWD] = ANIM_STD_NUM;
-    }
-    else
-    {
-        nAnimIds[DB_LHS] = ANIM_STD_CAR_DRIVEBY_LEFT;
-        nAnimIds[DB_RHS] = ANIM_STD_CAR_DRIVEBY_RIGHT;
-        nAnimIds[DB_FWD] = ANIM_STD_NUM;
-    }
-
-    pWeapon->Update(NULL);
-
-    CAnimBlendAssociation *pAnim = NULL;
-
-    if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_TOPDOWN || TheCamera.m_bObbeCinematicCarCamOn ||
-        TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_TWOPLAYER_IN_CAR_AND_SHOOTING)
-    {
-        if (pPad->GetLookLeft())
-            bLookLeft = true;
-        if (pPad->GetLookRight())
-            bLookRight = true;
-    }
-    else
-    {
-        if (TheCamera.Cams[TheCamera.ActiveCam].LookingLeft)
-            bLookLeft = true;
-        if (TheCamera.Cams[TheCamera.ActiveCam].LookingRight)
-            bLookRight = true;
-    }
-
-    if (((bCanShootFwd && bFireWeapon) || (!bCanShootFwd && (bLookLeft || bLookRight))) && pWeapon->m_nAmmoTotal > 0)
-    {
-        if (bLookLeft)
-        {
-            pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPlayerPed->m_pRwObject, nAnimIds[DB_LHS]);
-            if (pAnim == NULL || pAnim->GetBlendDelta() < 0.0f)
-                pAnim = CAnimManager::BlendAnimation((RpClump *)pPlayerPed->m_pRwObject, nAnimGroup, nAnimIds[DB_LHS],
-                                                     16.0f);
-        }
-        else if (bLookRight)
-        {
-            pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPlayerPed->m_pRwObject, nAnimIds[DB_RHS]);
-            if (pAnim == NULL || pAnim->GetBlendDelta() < 0.0f)
-                pAnim = CAnimManager::BlendAnimation((RpClump *)pPlayerPed->m_pRwObject, nAnimGroup, nAnimIds[DB_RHS],
-                                                     16.0f);
-        }
-        else if (bCanShootFwd)
-        {
-            pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPlayerPed->m_pRwObject, nAnimIds[DB_FWD]);
-            if (pAnim == NULL || pAnim->GetBlendDelta() < 0.0f)
-                pAnim = CAnimManager::BlendAnimation((RpClump *)pPlayerPed->m_pRwObject, nAnimGroup, nAnimIds[DB_FWD],
-                                                     16.0f);
-        }
-
-        if (pAnim == NULL || (!pAnim->IsFlagSet(ABA_FLAG_ISPLAYING) && pAnim->GetBlendAmount() > 0.99f))
-        {
-            if (bFireWeapon)
-            {
-                if (CTimer::GetTimeInMilliseconds() > pWeapon->m_nTimer)
-                {
-                    pWeapon->FireFromCar(this, bLookLeft, bLookRight);
-                    pWeapon->m_nTimer = CTimer::GetTimeInMilliseconds() + 70;
-
-                    pPlayerPed->DoGunFlash(250, false);
-                }
-            }
-        }
-    }
-    else
-    {
-        pWeapon->Reload(NULL);
-
-        pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPlayerPed->m_pRwObject, nAnimIds[DB_LHS]);
-        if (pAnim)
-            pAnim->SetBlendDelta(-8.0f);
-
-        pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPlayerPed->m_pRwObject, nAnimIds[DB_RHS]);
-        if (pAnim)
-            pAnim->SetBlendDelta(-8.0f);
-
-        if (bCanShootFwd)
-            pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPlayerPed->m_pRwObject, nAnimIds[DB_FWD]);
-        if (pAnim)
-            pAnim->SetBlendDelta(-8.0f);
-    }
 }
 
 bool8 CWeapon::GenerateDamageEvent(CPed *pHitPed, CEntity *pEntity, eWeaponType WeaponType, Int32 WeaponDamage,
@@ -2691,6 +2326,14 @@ bool CWeapon::FireM16_1stPerson(CPed *pEntity)
     return true;
 }
 
+// nAnimIds' slots: the left, right and forward drive-by animations
+enum
+{
+    DB_LHS,
+    DB_RHS,
+    DB_FWD,
+};
+
 bool CWeapon::FireSniper(CPed *pEntity, CEntity *pTargetEnt, CVector *pTargetPosn)
 {
     CWeaponInfo *pWeaponInfo;
@@ -2971,6 +2614,363 @@ void CWeapon::DoDriveByAutoAiming(CEntity *pEntity, CVehicle *pVehicle, CVector 
         LengthToTarget = (*pShotOrigin - ppResults[BestOne]->GetPosition()).Magnitude();
         *pShotTarget =
             *pShotOrigin + (ppResults[BestOne]->GetPosition() - *pShotOrigin) * (ShotLength / LengthToTarget);
+    }
+}
+
+void CVehicle::FireFixedMachineGuns()
+{
+    CVector Temp, StartCoors, EndCoors;
+
+    if (CTimer::GetTimeInMilliseconds() > TimeOfLastShotFired + 150)
+    {
+        float ForwardX, ForwardY, Length;
+
+        ForwardX = GetMatrix().GetForward().x;
+        ForwardY = GetMatrix().GetForward().y;
+        Length = MAX(0.1f, CMaths::Sqrt(ForwardX * ForwardX + ForwardY * ForwardY));
+        ForwardX /= Length;
+        ForwardY /= Length;
+
+        TimeOfLastShotFired = CTimer::GetTimeInMilliseconds();
+
+        Temp = CVector(2.0f, 2.5f, 1.0f);
+        StartCoors = GetMatrix() * Temp;
+        EndCoors = StartCoors + CVector(ForwardX * 60.0f, ForwardY * 60.0f, 0.0f);
+        EndCoors += CVector(((CGeneral::GetRandomNumber() & 255) - 128) * 0.015f,
+                            ((CGeneral::GetRandomNumber() & 255) - 128) * 0.015f,
+                            ((CGeneral::GetRandomNumber() & 255) - 128) * 0.02f);
+        CWeapon::DoTankDoomAiming(this, pDriver, &StartCoors, &EndCoors);
+        FireOneInstantHitRound(&StartCoors, &EndCoors, 15);
+
+        Temp = CVector(-2.0f, 2.5f, 1.0f);
+        StartCoors = GetMatrix() * Temp;
+        EndCoors = StartCoors + CVector(ForwardX * 60.0f, ForwardY * 60.0f, 0.0f);
+        EndCoors += CVector(((CGeneral::GetRandomNumber() & 255) - 128) * 0.015f,
+                            ((CGeneral::GetRandomNumber() & 255) - 128) * 0.015f,
+                            ((CGeneral::GetRandomNumber() & 255) - 128) * 0.02f);
+        CWeapon::DoTankDoomAiming(this, pDriver, &StartCoors, &EndCoors);
+        FireOneInstantHitRound(&StartCoors, &EndCoors, 15);
+
+        AudioEngine.ReportWeaponEvent(AUDIO_EVENT_WEAPON_FIRE_PLANE, WEAPONTYPE_M4, this);
+
+        AmmoInClip--;
+        if (AmmoInClip == 0)
+        {
+            AmmoInClip = 20;
+            TimeOfLastShotFired = CTimer::GetTimeInMilliseconds() + 1400;
+        }
+    }
+}
+
+CEntity *CWeapon::FindNearestTargetEntityWithScreenCoors(float ScreenX, float ScreenY, float fRange, CVector vecSource,
+                                                         float *pTargetScreenX, float *pTargetScreenY)
+{
+    CVector ScreenCoords;
+    CEntity *pResult = NULL;
+    float TestDist = RsGlobal.screenWidth / 15.0f, ScaleX, ScaleY, Distance;
+
+    ScreenX = (ScreenX + 1.0f) * 0.5f * RsGlobal.screenWidth;
+    ScreenY = (ScreenY + 1.0f) * 0.5f * RsGlobal.screenHeight;
+
+    CPedPool &PedPool = CPools::GetPedPool();
+    CPed *pPed;
+    Int32 i = PedPool.GetSize();
+
+    while (i--)
+    {
+        pPed = PedPool.GetSlot(i);
+        if (pPed && pPed->GetPedState() != PED_DEAD && !pPed->m_nPedFlags.bInVehicle)
+        {
+            if (CDarkel::ThisPedShouldBeKilledForFrenzy(pPed))
+            {
+                if (CSprite::CalcScreenCoors(pPed->GetPosition(), &ScreenCoords, &ScaleX, &ScaleY, true, true))
+                {
+                    Distance = CMaths::Sqrt((ScreenCoords.x - ScreenX) * (ScreenCoords.x - ScreenX) +
+                                            (ScreenCoords.y - ScreenY) * (ScreenCoords.y - ScreenY));
+
+                    if (Distance < TestDist && (pPed->GetPosition() - vecSource).MagnitudeSqr() < fRange * fRange)
+                    {
+                        TestDist = Distance;
+                        pResult = pPed;
+
+                        if (pTargetScreenX)
+                        {
+                            *pTargetScreenX = ScreenCoords.x / (0.5f * RsGlobal.screenWidth) - 1.0f;
+                            *pTargetScreenY = ScreenCoords.y / (0.5f * RsGlobal.screenHeight) - 1.0f;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    CVehiclePool &VehiclePool = CPools::GetVehiclePool();
+    CVehicle *pVehicle;
+    i = VehiclePool.GetSize();
+
+    while (i--)
+    {
+        pVehicle = VehiclePool.GetSlot(i);
+        if (pVehicle && pVehicle != FindPlayerVehicle())
+        {
+            if (CDarkel::ThisVehicleShouldBeKilledForFrenzy(pVehicle))
+            {
+                if (CSprite::CalcScreenCoors(pVehicle->GetPosition(), &ScreenCoords, &ScaleX, &ScaleY, true, true))
+                {
+                    Distance = CMaths::Sqrt((ScreenCoords.x - ScreenX) * (ScreenCoords.x - ScreenX) +
+                                            (ScreenCoords.y - ScreenY) * (ScreenCoords.y - ScreenY));
+
+                    if (Distance < TestDist && (pVehicle->GetPosition() - vecSource).MagnitudeSqr() < fRange * fRange)
+                    {
+                        TestDist = Distance;
+                        pResult = pVehicle;
+
+                        if (pTargetScreenX)
+                        {
+                            *pTargetScreenX = ScreenCoords.x / (0.5f * RsGlobal.screenWidth) - 1.0f;
+                            *pTargetScreenY = ScreenCoords.y / (0.5f * RsGlobal.screenHeight) - 1.0f;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    return pResult;
+}
+
+bool CWeapon::FireInstantHitFromCar(CVehicle *pVehicle, bool LeftIsTrue_FalseIsRight, bool RightIsTrue_ForceForBikes)
+{
+    CVector vecShotVector, vecShotOrigin, vecFlashOrigin;
+
+    CWeaponInfo *pWeaponInfo = CWeaponInfo::GetWeaponInfo(m_eWeaponType, WEAPONSKILL_STD);
+    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(pVehicle->GetModelIndex());
+
+    if (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
+    {
+        if (pVehicle->pDriver)
+        {
+            vecShotOrigin = pWeaponInfo->GetWeaponFireOffset();
+            RpHAnimHierarchy *pHierarchy = GetAnimHierarchyFromSkinClump((RpClump *)pVehicle->pDriver->m_pRwObject);
+            int32 nBone = RpHAnimIDGetIndex(pHierarchy, pVehicle->pDriver->m_aPedFrames[PED_HANDR]->boneTag);
+
+            RwMatrix *pMatrix = RpHAnimHierarchyGetMatrixArray(pHierarchy) + nBone;
+
+            RwV3dTransformPoints(&vecShotOrigin, &vecShotOrigin, 1, pMatrix);
+            vecShotOrigin += pVehicle->m_vecMoveSpeed * CTimer::GetTimeStep();
+
+            if (LeftIsTrue_FalseIsRight)
+                vecShotVector = vecShotOrigin - pWeaponInfo->GetWeaponRange() * pVehicle->GetMatrix().GetRight();
+            else if (RightIsTrue_ForceForBikes)
+                vecShotVector = vecShotOrigin + pWeaponInfo->GetWeaponRange() * pVehicle->GetMatrix().GetRight();
+            else
+                vecShotVector = vecShotOrigin + pWeaponInfo->GetWeaponRange() * pVehicle->GetMatrix().GetForward();
+        }
+        else
+        {
+            if (LeftIsTrue_FalseIsRight)
+            {
+                vecShotOrigin = pVehicle->GetMatrix() * CVector(-pVehicle->GetColModel().GetBoundBoxMax().x - 0.25f,
+                                                                pModelInfo->GetFrontSeatPosn().y - 0.05f +
+                                                                    (CGeneral::GetRandomNumber() & 255) * 0.001f,
+                                                                pModelInfo->GetFrontSeatPosn().z + 0.63f);
+                vecShotOrigin += pVehicle->m_vecMoveSpeed * CTimer::GetTimeStep();
+                vecShotVector =
+                    pVehicle->GetMatrix() * CVector(-pWeaponInfo->GetWeaponRange(), pModelInfo->GetFrontSeatPosn().y,
+                                                    pModelInfo->GetFrontSeatPosn().z + 0.6f);
+            }
+            else if (RightIsTrue_ForceForBikes)
+            {
+                vecShotOrigin = pVehicle->GetMatrix() * CVector(pVehicle->GetColModel().GetBoundBoxMax().x + 0.25f,
+                                                                pModelInfo->GetFrontSeatPosn().y - 0.18f +
+                                                                    (CGeneral::GetRandomNumber() & 255) * 0.001f,
+                                                                pModelInfo->GetFrontSeatPosn().z + 0.52f);
+                vecShotOrigin += pVehicle->m_vecMoveSpeed * CTimer::GetTimeStep();
+                vecShotVector =
+                    pVehicle->GetMatrix() * CVector(pWeaponInfo->GetWeaponRange(), pModelInfo->GetFrontSeatPosn().y,
+                                                    pModelInfo->GetFrontSeatPosn().z + 0.5f);
+            }
+            else
+            {
+                vecShotOrigin = pVehicle->GetMatrix() * CVector(-0.4f + (CGeneral::GetRandomNumber() & 255) * 0.001f,
+                                                                pModelInfo->GetFrontSeatPosn().y +
+                                                                    pVehicle->GetColModel().GetBoundBoxMax().y + 0.2f,
+                                                                pModelInfo->GetFrontSeatPosn().z + 0.55f);
+                vecShotOrigin += pVehicle->m_vecMoveSpeed * CTimer::GetTimeStep();
+                vecShotVector = pVehicle->GetMatrix() *
+                                CVector(0.0f, pWeaponInfo->GetWeaponRange(), pModelInfo->GetFrontSeatPosn().z + 0.5f);
+            }
+        }
+    }
+    else
+    {
+        if (RightIsTrue_ForceForBikes)
+        {
+            vecShotOrigin = pWeaponInfo->GetWeaponFireOffset() * 1.8f;
+            vecShotOrigin.z -= 0.1f;
+        }
+        else
+            vecShotOrigin = pWeaponInfo->GetWeaponFireOffset();
+
+        RpHAnimHierarchy *pHierarchy = GetAnimHierarchyFromSkinClump((RpClump *)pVehicle->pDriver->m_pRwObject);
+        const int32 nBone = RpHAnimIDGetIndex(pHierarchy, pVehicle->pDriver->m_aPedFrames[PED_HANDR]->boneTag);
+
+        RwMatrix *pMatrix = RpHAnimHierarchyGetMatrixArray(pHierarchy) + nBone;
+
+        RwV3dTransformPoints(&vecShotOrigin, &vecShotOrigin, 1, pMatrix);
+        vecShotOrigin += pVehicle->m_vecMoveSpeed * CTimer::GetTimeStep();
+
+        if (LeftIsTrue_FalseIsRight)
+            vecShotVector = vecShotOrigin - pWeaponInfo->GetWeaponRange() * pVehicle->GetMatrix().GetRight();
+        else if (RightIsTrue_ForceForBikes)
+            vecShotVector = vecShotOrigin + pWeaponInfo->GetWeaponRange() * pVehicle->GetMatrix().GetRight();
+        else
+            vecShotVector = vecShotOrigin + pWeaponInfo->GetWeaponRange() * pVehicle->GetMatrix().GetForward();
+
+        vecFlashOrigin = vecShotOrigin;
+    }
+
+    vecShotVector += CVector((CGeneral::GetRandomNumber() & 255) * 0.01f - 1.28f,
+                             (CGeneral::GetRandomNumber() & 255) * 0.01f - 1.28f,
+                             (CGeneral::GetRandomNumber() & 255) * 0.01f - 1.28f);
+
+    DoDriveByAutoAiming(FindPlayerPed(), pVehicle, &vecShotOrigin, &vecShotVector, false);
+
+    CWeapon::FireInstantHitFromCar2(vecShotOrigin, vecShotVector, pVehicle, pVehicle->pDriver);
+
+    return true;
+}
+
+void CVehicle::DoDriveByShootings()
+{
+    bool bLookLeft = false;
+    bool bLookRight = false;
+    bool bCanShootFwd = false;
+    bool bFireWeapon = false;
+
+    CPlayerPed *pPlayerPed = (CPlayerPed *)pDriver;
+    if (pPlayerPed == NULL)
+        return;
+
+    CPlayerInfo *pPlayer = pPlayerPed->GetPlayerInfoForThisPlayerPed();
+    if (pPlayer == NULL || !pPlayer->bCanDoDriveBy)
+        return;
+
+    CPad *pPad = pPlayerPed->GetPadFromPlayer();
+    if (pPad == NULL)
+        return;
+
+    CWeapon *pWeapon = pPlayerPed->GetWeapon();
+
+    if (CWeaponInfo::GetWeaponInfo(pWeapon->m_eWeaponType, WEAPONSKILL_STD)->m_nWeaponSlot != WEAPONSLOT_TYPE_SMG)
+        return;
+
+    if (GetVehicleType() == VEHICLE_TYPE_BMX)
+    {
+        if (pPad->GetCarGunFired() == 1)
+            bFireWeapon = true;
+    }
+    else if (pPad->GetCarGunFired())
+        bFireWeapon = true;
+
+    AnimationId nAnimIds[3];
+    AssocGroupId nAnimGroup = ANIM_STD_PED;
+
+    if (GetRideAnimData())
+    {
+        bCanShootFwd = true;
+        nAnimGroup = GetRideAnimData()->m_animGroup;
+        nAnimIds[DB_LHS] = ANIM_BIKE_DRIVEBY_LHS;
+        nAnimIds[DB_RHS] = ANIM_BIKE_DRIVEBY_RHS;
+        nAnimIds[DB_FWD] = ANIM_BIKE_DRIVEBY_FORWARD;
+    }
+    else if (m_nVehicleFlags.bLowVehicle)
+    {
+        nAnimIds[DB_LHS] = ANIM_STD_CAR_DRIVEBY_LEFT_LO;
+        nAnimIds[DB_RHS] = ANIM_STD_CAR_DRIVEBY_RIGHT_LO;
+        nAnimIds[DB_FWD] = ANIM_STD_NUM;
+    }
+    else
+    {
+        nAnimIds[DB_LHS] = ANIM_STD_CAR_DRIVEBY_LEFT;
+        nAnimIds[DB_RHS] = ANIM_STD_CAR_DRIVEBY_RIGHT;
+        nAnimIds[DB_FWD] = ANIM_STD_NUM;
+    }
+
+    pWeapon->Update(NULL);
+
+    CAnimBlendAssociation *pAnim = NULL;
+
+    if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_TOPDOWN || TheCamera.m_bObbeCinematicCarCamOn ||
+        TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_TWOPLAYER_IN_CAR_AND_SHOOTING)
+    {
+        if (pPad->GetLookLeft())
+            bLookLeft = true;
+        if (pPad->GetLookRight())
+            bLookRight = true;
+    }
+    else
+    {
+        if (TheCamera.Cams[TheCamera.ActiveCam].LookingLeft)
+            bLookLeft = true;
+        if (TheCamera.Cams[TheCamera.ActiveCam].LookingRight)
+            bLookRight = true;
+    }
+
+    if (((bCanShootFwd && bFireWeapon) || (!bCanShootFwd && (bLookLeft || bLookRight))) && pWeapon->m_nAmmoTotal > 0)
+    {
+        if (bLookLeft)
+        {
+            pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPlayerPed->m_pRwObject, nAnimIds[DB_LHS]);
+            if (pAnim == NULL || pAnim->GetBlendDelta() < 0.0f)
+                pAnim = CAnimManager::BlendAnimation((RpClump *)pPlayerPed->m_pRwObject, nAnimGroup, nAnimIds[DB_LHS],
+                                                     16.0f);
+        }
+        else if (bLookRight)
+        {
+            pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPlayerPed->m_pRwObject, nAnimIds[DB_RHS]);
+            if (pAnim == NULL || pAnim->GetBlendDelta() < 0.0f)
+                pAnim = CAnimManager::BlendAnimation((RpClump *)pPlayerPed->m_pRwObject, nAnimGroup, nAnimIds[DB_RHS],
+                                                     16.0f);
+        }
+        else if (bCanShootFwd)
+        {
+            pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPlayerPed->m_pRwObject, nAnimIds[DB_FWD]);
+            if (pAnim == NULL || pAnim->GetBlendDelta() < 0.0f)
+                pAnim = CAnimManager::BlendAnimation((RpClump *)pPlayerPed->m_pRwObject, nAnimGroup, nAnimIds[DB_FWD],
+                                                     16.0f);
+        }
+
+        if (pAnim == NULL || (!pAnim->IsFlagSet(ABA_FLAG_ISPLAYING) && pAnim->GetBlendAmount() > 0.99f))
+        {
+            if (bFireWeapon)
+            {
+                if (CTimer::GetTimeInMilliseconds() > pWeapon->m_nTimer)
+                {
+                    pWeapon->FireFromCar(this, bLookLeft, bLookRight);
+                    pWeapon->m_nTimer = CTimer::GetTimeInMilliseconds() + 70;
+
+                    pPlayerPed->DoGunFlash(250, false);
+                }
+            }
+        }
+    }
+    else
+    {
+        pWeapon->Reload(NULL);
+
+        pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPlayerPed->m_pRwObject, nAnimIds[DB_LHS]);
+        if (pAnim)
+            pAnim->SetBlendDelta(-8.0f);
+
+        pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPlayerPed->m_pRwObject, nAnimIds[DB_RHS]);
+        if (pAnim)
+            pAnim->SetBlendDelta(-8.0f);
+
+        if (bCanShootFwd)
+            pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPlayerPed->m_pRwObject, nAnimIds[DB_FWD]);
+        if (pAnim)
+            pAnim->SetBlendDelta(-8.0f);
     }
 }
 

@@ -1558,6 +1558,60 @@ void CTrain::ReleaseMissionTrains()
     }
 }
 
+
+void CTrain::FindPositionOnTrackFromCoors()
+{
+    Int32 TrackNode, OtherTrackNode;
+    CVector Coors1, Coors2, TrainCoors, PointOnLine;
+    float Length, DistAlongSegment;
+
+    for (TrackNode = 0; TrackNode < NumTrackNodes[TrainType]; TrackNode++)
+    {
+        OtherTrackNode = (TrackNode + 1) % NumTrackNodes[TrainType];
+        Coors1.x = pTrackNodes[TrainType][TrackNode].GetCoorsX();
+        Coors1.y = pTrackNodes[TrainType][TrackNode].GetCoorsY();
+        Coors1.z = 0.0f;
+        Coors2.x = pTrackNodes[TrainType][OtherTrackNode].GetCoorsX();
+        Coors2.y = pTrackNodes[TrainType][OtherTrackNode].GetCoorsY();
+        Coors2.z = 0.0f;
+        TrainCoors = GetPosition();
+        TrainCoors.z = 0.0f;
+
+        Length = (Coors1 - Coors2).Magnitude();
+        DistAlongSegment = DotProduct(TrainCoors - Coors1, Coors2 - Coors1) / (Length * Length);
+        if (DistAlongSegment > 0.001f && DistAlongSegment < 1.001f)
+        {
+            PointOnLine = Coors1 + (Coors2 - Coors1) * DistAlongSegment;
+            if ((PointOnLine - TrainCoors).Magnitude() < 3.0f)
+            {
+                PositionOnTrack = pTrackNodes[TrainType][TrackNode].GetLengthFromStart() +
+                                  (pTrackNodes[TrainType][OtherTrackNode].GetLengthFromStart() -
+                                   pTrackNodes[TrainType][TrackNode].GetLengthFromStart()) *
+                                      DistAlongSegment;
+                float WagonLength = CModelInfo::GetColModel(GetModelIndex()).GetBoundBox().m_vecMax.y -
+                                    CModelInfo::GetColModel(GetModelIndex()).GetBoundBox().m_vecMin.y;
+                PositionOnTrack += WagonLength * -0.5f;
+                if (PositionOnTrack < 0.0f)
+                    PositionOnTrack += TotalLengthOfTrack[TrainType];
+
+                LinearSpeed = m_vecMoveSpeed.Magnitude();
+                bool bDir = (DotProduct(m_vecMoveSpeed, Coors2 - Coors1) > 0.0f);
+                // `^`, where Android has `==`: the original's `xor dl, al` comes only from it (`==`, `!=`, `!a == !b`, a bool
+                // or int copy of either side, either side first, an empty arm, a ternary all give `cmp`)
+                if (!(m_nTrainFlags.bDirection ^ bDir))
+                    LinearSpeed = -LinearSpeed;
+                return;
+            }
+
+            float light1 =
+                CColTriangle::CalculateLighting(pTrackNodes[TrainType][TrackNode].GetLightingFromCollision(), 0.5f);
+            float light2 = CColTriangle::CalculateLighting(
+                pTrackNodes[TrainType][OtherTrackNode].GetLightingFromCollision(), 0.5f);
+            m_lightingFromCollision = light1 + (light2 - light1) * DistAlongSegment;
+        }
+    }
+}
+
 void CTrain::ReleaseOneMissionTrain(CTrain *pEngine)
 {
     if (pEngine == NULL)
@@ -2021,60 +2075,6 @@ void CTrain::FindNextStationPositionInDirection(bool bDir, float PosOnTrack, flo
 
     *pStation = Station;
     *pResultPosOnTrack = StationDist[Station];
-}
-
-
-void CTrain::FindPositionOnTrackFromCoors()
-{
-    Int32 TrackNode, OtherTrackNode;
-    CVector Coors1, Coors2, TrainCoors, PointOnLine;
-    float Length, DistAlongSegment;
-
-    for (TrackNode = 0; TrackNode < NumTrackNodes[TrainType]; TrackNode++)
-    {
-        OtherTrackNode = (TrackNode + 1) % NumTrackNodes[TrainType];
-        Coors1.x = pTrackNodes[TrainType][TrackNode].GetCoorsX();
-        Coors1.y = pTrackNodes[TrainType][TrackNode].GetCoorsY();
-        Coors1.z = 0.0f;
-        Coors2.x = pTrackNodes[TrainType][OtherTrackNode].GetCoorsX();
-        Coors2.y = pTrackNodes[TrainType][OtherTrackNode].GetCoorsY();
-        Coors2.z = 0.0f;
-        TrainCoors = GetPosition();
-        TrainCoors.z = 0.0f;
-
-        Length = (Coors1 - Coors2).Magnitude();
-        DistAlongSegment = DotProduct(TrainCoors - Coors1, Coors2 - Coors1) / (Length * Length);
-        if (DistAlongSegment > 0.001f && DistAlongSegment < 1.001f)
-        {
-            PointOnLine = Coors1 + (Coors2 - Coors1) * DistAlongSegment;
-            if ((PointOnLine - TrainCoors).Magnitude() < 3.0f)
-            {
-                PositionOnTrack = pTrackNodes[TrainType][TrackNode].GetLengthFromStart() +
-                                  (pTrackNodes[TrainType][OtherTrackNode].GetLengthFromStart() -
-                                   pTrackNodes[TrainType][TrackNode].GetLengthFromStart()) *
-                                      DistAlongSegment;
-                float WagonLength = CModelInfo::GetColModel(GetModelIndex()).GetBoundBox().m_vecMax.y -
-                                    CModelInfo::GetColModel(GetModelIndex()).GetBoundBox().m_vecMin.y;
-                PositionOnTrack += WagonLength * -0.5f;
-                if (PositionOnTrack < 0.0f)
-                    PositionOnTrack += TotalLengthOfTrack[TrainType];
-
-                LinearSpeed = m_vecMoveSpeed.Magnitude();
-                bool bDir = (DotProduct(m_vecMoveSpeed, Coors2 - Coors1) > 0.0f);
-                // `^`, where Android has `==`: the original's `xor dl, al` comes only from it (`==`, `!=`, `!a == !b`, a bool
-                // or int copy of either side, either side first, an empty arm, a ternary all give `cmp`)
-                if (!(m_nTrainFlags.bDirection ^ bDir))
-                    LinearSpeed = -LinearSpeed;
-                return;
-            }
-
-            float light1 =
-                CColTriangle::CalculateLighting(pTrackNodes[TrainType][TrackNode].GetLightingFromCollision(), 0.5f);
-            float light2 = CColTriangle::CalculateLighting(
-                pTrackNodes[TrainType][OtherTrackNode].GetLightingFromCollision(), 0.5f);
-            m_lightingFromCollision = light1 + (light2 - light1) * DistAlongSegment;
-        }
-    }
 }
 
 void CTrain::ReadAndInterpretTrackFile(char *pFileName, CTrainNode **ppTrackNodes, Int32 *pNumTrackNodes,

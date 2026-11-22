@@ -133,6 +133,15 @@ inline bool AreStencilShadowsEnabled()
     return bEnabled;
 }
 
+// PC-only stub with no name or use in any source (was FAKEMATCH #2925; closed as unimprovable, maintainer 2026-11-19)
+// nullsub_449 is written as a free function with its placeholder name:
+// nothing in the exe refers to it, so its class, name and parameters are unknown, and only its address puts it here.
+void nullsub_449()
+{
+}
+
+RwV3d vecStencilShadowLightDirection = {1.0f, 1.0f, -2.0f};
+
 bool InitUnknownRenderingSubsystem()
 {
     RwD3D9SetStencilClear(0);
@@ -159,8 +168,6 @@ bool InitUnknownRenderingSubsystem()
     }
     return true;
 }
-
-RwV3d vecStencilShadowLightDirection = {1.0f, 1.0f, -2.0f};
 
 // real name unknown: named from what it does (PC only) (was sub_710AF0)
 bool SetStencilShadowLightFromLight(RpLight *pLight)
@@ -559,6 +566,14 @@ void RemoveStencilShadow(CEntity *pEntity) // real name unknown: named from what
         pObject->Shutdown();
 }
 
+/* A shadow's silhouette edges, while it's built: pairs of indices into pointOut */
+struct CStencilShadowEdge
+{
+    UInt16 m_nVertex1;
+    UInt16 m_nVertex2;
+};
+
+
 /* Drops the shadows that are no longer wanted and, unless bCleanUpOnly, gives the vehicles, buildings and objects within
    50 of vecCentre theirs. False when it ran out of free shadows. The if/else and the nested ifs keep one epilogue for
    every return true, as the original has. PC only, so no text or rows show its loops. The object walks are `while`s,
@@ -722,14 +737,6 @@ bool CStencilShadows__ListEntities(const CVector &vecCentre, bool bCleanUpOnly)
     }
     return true;
 }
-
-/* A shadow's silhouette edges, while it's built: pairs of indices into pointOut */
-struct CStencilShadowEdge
-{
-    UInt16 m_nVertex1;
-    UInt16 m_nVertex2;
-};
-
 
 /* Adds edge a-b to the silhouette, or takes it out if it's there already: an edge two triangles facing the light
    share isn't on it */
@@ -1072,11 +1079,4 @@ bool CStencilShadows__Process(const CVector &vecCentre)
     CMemoryMgr::Free(pointOut);
     pointOut = NULL;
     return true;
-}
-
-// PC-only stub with no name or use in any source (was FAKEMATCH #2925; closed as unimprovable, maintainer 2026-11-19)
-// nullsub_449 is written as a free function with its placeholder name:
-// nothing in the exe refers to it, so its class, name and parameters are unknown, and only its address puts it here.
-void nullsub_449()
-{
 }
