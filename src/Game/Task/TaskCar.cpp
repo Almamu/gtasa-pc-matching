@@ -64,11 +64,6 @@ enum eMovementChoices
     GETIN_ROT_STILL,
 };
 
-int CTaskComplexLeaveCarAndDie::GetTaskType() const
-{
-    return CTaskTypes::TASK_COMPLEX_LEAVE_CAR_AND_DIE;
-}
-
 CTaskComplexEnterCar::CTaskComplexEnterCar(CVehicle *pTargetVehicle, const bool bAsDriver,
                                            const bool bQuitAfterOpeningDoor, const bool bQuitAfterDraggingPedOut,
                                            const bool bCarryOnAfterFallingOff)
@@ -2569,18 +2564,6 @@ CTask *CTaskComplexLeaveBoat::CreateSubTask(const int iSubTaskType) const
         break;
     }
     return pSubTask;
-}
-
-CTaskComplexLeaveCarAndDie::CTaskComplexLeaveCarAndDie(CVehicle *pTargetVehicle, const int iTargetDoor,
-                                                       const int iDelayTime)
-    : CTaskComplexLeaveCar(pTargetVehicle, iTargetDoor, iDelayTime, false, true)
-{
-    m_bDie = true;
-}
-
-CTask *CTaskComplexLeaveCarAndDie::Clone() const
-{
-    return new CTaskComplexLeaveCarAndDie(m_pTargetVehicle, m_iTargetDoor, m_iDelayTime);
 }
 
 CTask *CTaskComplexLeaveCarAndDie::CreateFirstSubTask(CPed *pPed)
