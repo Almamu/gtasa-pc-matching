@@ -269,14 +269,22 @@ void CRenderer::AddEntityToRenderList(CEntity *pEntity, float dist)
     }
 }
 
+// libGTASA inlines this everywhere; its abstract DIE is flat, pSector declared first (1973) and pRSector next (1974),
+// with GetRepeatSector inlined from 1976 and GetSector from 1989, inside the test's arm (1986:18, body rows 1990:16 one
+// tab deeper). An r15c splice of this form into Android's file gives the same scopes and depths. ppPtrList's line is
+// 1980; whether it is initialised there has no row
 void CRenderer::ConstructPtrList(Int32 BlockX, Int32 BlockY)
 {
-    CRepeatSector *pRSector = &CWorld::GetRepeatSector(BlockX, BlockY);
+    CSector *pSector;
+    CRepeatSector *pRSector;
+
+    pRSector = &CWorld::GetRepeatSector(BlockX, BlockY);
+
     CPtrList **ppPtrList = (CPtrList **)PC_Scratch;
 
     if (BlockX >= 0 && BlockY >= 0 && BlockX < 120 && BlockY < 120)
     {
-        CSector *pSector = &CWorld::GetSector(BlockX, BlockY);
+        pSector = &CWorld::GetSector(BlockX, BlockY);
         ppPtrList[0] = &pSector->GetOverlapBuildingPtrList();
         ppPtrList[1] = &pRSector->GetOverlapObjectPtrList();
         ppPtrList[2] = &pRSector->GetOverlapVehiclePtrList();
