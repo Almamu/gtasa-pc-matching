@@ -138,6 +138,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6d5e20,src/Game/Vehicles/Vehicle.cpp,??0CAutoPilot@@QAE@XZ,matching,240,90,,,,
 6d5f10,src/Game/Vehicles/Vehicle.cpp,??0CVehicle@@QAE@E@Z,matching,864,90,8486f0,32,90,8486f0
 6d63e0,src/Game/Vehicles/Vehicle.cpp,?VehicleDamage@CVehicle@@UAEXMGPAVCEntity@@PAVCVector@@1W4eWeaponType@@@Z,matching,16,90,,,,
+6d63f0,src/Game/Vehicles/Vehicle.cpp,?GetHeightAboveRoad@CVehicle@@UBEMXZ,matching,32,90,,,,
 6d6410,src/Game/Vehicles/Vehicle.cpp,?DeleteRwObject@CVehicle@@UAEXXZ,matching,112,90,,,,
 6d6480,src/Game/Vehicles/Vehicle.cpp,?PreRender@CVehicle@@UAEXXZ,matching,112,90,,,,
 6d64f0,src/Game/Vehicles/Vehicle.cpp,?SetupRender@CVehicle@@QAEXXZ,matching,336,90,,,,

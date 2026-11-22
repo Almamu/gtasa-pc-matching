@@ -7,9 +7,10 @@
 // train.cpp:6-52), Android's Planes.h, CustomBuildingDNPipeline.h, Ped.h, PedType.h and TaskTypes.h included, then
 // the PC-only headers. AddNearbyPedAsRandomPassenger (6f8170) has a tie in its frame (k and pool, 4 bytes and 3
 // references each) that goes the other way at one count in 64 of the symbols ahead of
-// CEntitySeekPosCalculatorXYOffset's vtable (docs/symptoms/2026-11-13-0710-a-frame-tie-*): in this order that's 18 more
-// (cwprobe after #3698's include order: it keeps from 31 fewer to 17 more; 2 more with the earlier order); if a header
-// change lands on the bad count, forward declarations here move it off (#1204)
+// CEntitySeekPosCalculatorXYOffset's vtable (docs/symptoms/2026-11-13-0710-a-frame-tie-*): in this order that's 13 more
+// (crU's cwprobe on main 85dc4753c after #3777: it keeps from 31 fewer to 12 more; 18 more after #3698's include order,
+// 2 more with the order before it); if a header change lands on the bad count, forward declarations here move it off
+// (#1204)
 #include "train.h"
 #include "handlingMgr.h"
 #include "Heli.h"
