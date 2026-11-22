@@ -166,6 +166,12 @@ CBoat::~CBoat()
     m_VehicleAudioEntity.Terminate();
 }
 
+void CBoat::SetModelIndex(uint32 index)
+{
+    CVehicle::SetModelIndex(index);
+    SetupModelNodes();
+}
+
 void CBoat::PreRender()
 {
     CVehicle::PreRender();
@@ -311,156 +317,6 @@ void CBoat::PreRender()
     }
 
     DoBoatSplashes(m_fxBuoyancyForce.Magnitude());
-}
-
-
-void CBoat::Render()
-{
-    DontUseSmallerRemovalRange = CTimer::GetTimeInMilliseconds() + 3000;
-
-    if (!CCheat::IsCheatActive(CCheat::ONLYRENDERWHEELS_CHEAT))
-        CVehicle::Render();
-
-    if (GetModelIndex() == MODEL_SKIMMER)
-        return;
-
-    KeepWaterOutIndices[0] = 0;
-    KeepWaterOutIndices[1] = 2;
-    KeepWaterOutIndices[2] = 1;
-    KeepWaterOutIndices[3] = 1;
-    KeepWaterOutIndices[4] = 2;
-    KeepWaterOutIndices[5] = 3;
-
-    RwIm3DVertexSetRGBA(&KeepWaterOutVertices[0], 255, 255, 255, 255);
-    RwIm3DVertexSetRGBA(&KeepWaterOutVertices[1], 255, 255, 255, 255);
-    RwIm3DVertexSetRGBA(&KeepWaterOutVertices[2], 255, 255, 255, 255);
-    RwIm3DVertexSetRGBA(&KeepWaterOutVertices[3], 255, 255, 255, 255);
-
-    switch (GetModelIndex())
-    {
-    case MODEL_SPEEDER:
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[0], -1.15f, 3.61f, 1.03f);
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[1], 1.15f, 3.61f, 1.03f);
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[2], -1.15f, 0.06f, 1.03f);
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[3], 1.15f, 0.06f, 1.03f);
-        break;
-    case MODEL_REEFER:
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[2], -1.9f, 2.83f, 1.0f);
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[3], 1.9f, 2.83f, 1.0f);
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[0], -1.66f, -4.48f, 0.83f);
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[1], 1.66f, -4.48f, 0.83f);
-        break;
-    case MODEL_PREDATOR:
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[0], -1.45f, 1.9f, 0.96f);
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[1], 1.45f, 1.9f, 0.96f);
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[2], -1.45f, -3.75f, 0.96f);
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[3], 1.45f, -3.75f, 0.96f);
-        break;
-    case MODEL_DINGHY:
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[0], -0.797f, 1.641f, 0.573f);
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[1], 0.797f, 1.641f, 0.573f);
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[2], -0.865f, -1.444f, 0.509f);
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[3], 0.865f, -1.444f, 0.509f);
-        break;
-    case MODEL_COASTG:
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[0], -0.663f, 3.565f, 0.382f);
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[1], 0.663f, 3.565f, 0.382f);
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[2], -1.087f, 0.831f, 0.381f);
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[3], 1.087f, 0.831f, 0.381f);
-        break;
-    case MODEL_SQUALO:
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[0], -1.222f, 2.004f, 1.409f);
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[1], 1.222f, 2.004f, 1.409f);
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[2], -1.24f, -1.367f, 0.846f);
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[3], 1.24f, -1.367f, 0.846f);
-        break;
-    case MODEL_MARQUIS:
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[0], -1.246f, -1.373f, 0.787f);
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[1], 1.246f, -1.373f, 0.787f);
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[2], -1.023f, -5.322f, 0.787f);
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[3], 1.023f, -5.322f, 0.787f);
-        break;
-    case MODEL_TROPIC:
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[0], -1.886f, -2.347f, 0.787f);
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[1], 1.886f, -2.347f, 0.787f);
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[2], -1.886f, -4.67f, 0.842f);
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[3], 1.886f, -4.67f, 0.842f);
-        break;
-    case MODEL_LAUNCH:
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[0], -1.0f, 2.5f, 0.3f);
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[1], 1.0f, 2.5f, 0.3f);
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[2], -1.0f, -5.4f, 0.3f);
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[3], 1.0f, -5.4f, 0.3f);
-        break;
-    default:
-        return;
-    }
-
-    RwIm3DVertexSetU(&KeepWaterOutVertices[0], 0.0f);
-    RwIm3DVertexSetV(&KeepWaterOutVertices[0], 0.0f);
-    RwIm3DVertexSetU(&KeepWaterOutVertices[1], 1.0f);
-    RwIm3DVertexSetV(&KeepWaterOutVertices[1], 0.0f);
-    RwIm3DVertexSetU(&KeepWaterOutVertices[2], 0.0f);
-    RwIm3DVertexSetV(&KeepWaterOutVertices[2], 1.0f);
-    RwIm3DVertexSetU(&KeepWaterOutVertices[3], 1.0f);
-    RwIm3DVertexSetV(&KeepWaterOutVertices[3], 1.0f);
-
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, gpWaterRaster);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
-    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
-
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDZERO);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
-
-    if (!CCheat::IsCheatActive(CCheat::ONLYRENDERWHEELS_CHEAT))
-    {
-        RwMatrix TempMat;
-        GetMatrix().UpdateRwMatrix(&TempMat);
-        if (RwIm3DTransform(KeepWaterOutVertices, 4, &TempMat, rwIM3D_VERTEXUV))
-        {
-            RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, KeepWaterOutIndices, 6);
-            RwIm3DEnd();
-        }
-    }
-
-    bool bDoSecondPoly = false;  // unused
-    if (GetModelIndex() == MODEL_COASTG)
-    {
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[0], -1.087f, 0.831f, 0.381f);
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[1], 1.087f, 0.831f, 0.381f);
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[2], -1.097f, -2.977f, 0.381f);
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[3], 1.097f, -2.977f, 0.381f);
-
-        RwIm3DVertexSetU(&KeepWaterOutVertices[0], 0.0f);
-        RwIm3DVertexSetV(&KeepWaterOutVertices[0], 0.0f);
-        RwIm3DVertexSetU(&KeepWaterOutVertices[1], 1.0f);
-        RwIm3DVertexSetV(&KeepWaterOutVertices[1], 0.0f);
-        RwIm3DVertexSetU(&KeepWaterOutVertices[2], 0.0f);
-        RwIm3DVertexSetV(&KeepWaterOutVertices[2], 1.0f);
-        RwIm3DVertexSetU(&KeepWaterOutVertices[3], 1.0f);
-        RwIm3DVertexSetV(&KeepWaterOutVertices[3], 1.0f);
-
-        if (!CCheat::IsCheatActive(CCheat::ONLYRENDERWHEELS_CHEAT))
-        {
-            RwMatrix TempMat;
-            GetMatrix().UpdateRwMatrix(&TempMat);
-            if (RwIm3DTransform(KeepWaterOutVertices, 4, &TempMat, rwIM3D_VERTEXUV))
-            {
-                RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, KeepWaterOutIndices, 6);
-                RwIm3DEnd();
-            }
-        }
-    }
-
-    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)TRUE);
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
-}
-
-void CBoat::SetModelIndex(uint32 index)
-{
-    CVehicle::SetModelIndex(index);
-    SetupModelNodes();
 }
 
 void CBoat::SetupModelNodes()
@@ -740,6 +596,150 @@ void CBoat::ProcessControl()
 bool CBoat::IsComponentPresent(int32 component) const
 {
     return true;
+}
+
+
+void CBoat::Render()
+{
+    DontUseSmallerRemovalRange = CTimer::GetTimeInMilliseconds() + 3000;
+
+    if (!CCheat::IsCheatActive(CCheat::ONLYRENDERWHEELS_CHEAT))
+        CVehicle::Render();
+
+    if (GetModelIndex() == MODEL_SKIMMER)
+        return;
+
+    KeepWaterOutIndices[0] = 0;
+    KeepWaterOutIndices[1] = 2;
+    KeepWaterOutIndices[2] = 1;
+    KeepWaterOutIndices[3] = 1;
+    KeepWaterOutIndices[4] = 2;
+    KeepWaterOutIndices[5] = 3;
+
+    RwIm3DVertexSetRGBA(&KeepWaterOutVertices[0], 255, 255, 255, 255);
+    RwIm3DVertexSetRGBA(&KeepWaterOutVertices[1], 255, 255, 255, 255);
+    RwIm3DVertexSetRGBA(&KeepWaterOutVertices[2], 255, 255, 255, 255);
+    RwIm3DVertexSetRGBA(&KeepWaterOutVertices[3], 255, 255, 255, 255);
+
+    switch (GetModelIndex())
+    {
+    case MODEL_SPEEDER:
+        RwIm3DVertexSetPos(&KeepWaterOutVertices[0], -1.15f, 3.61f, 1.03f);
+        RwIm3DVertexSetPos(&KeepWaterOutVertices[1], 1.15f, 3.61f, 1.03f);
+        RwIm3DVertexSetPos(&KeepWaterOutVertices[2], -1.15f, 0.06f, 1.03f);
+        RwIm3DVertexSetPos(&KeepWaterOutVertices[3], 1.15f, 0.06f, 1.03f);
+        break;
+    case MODEL_REEFER:
+        RwIm3DVertexSetPos(&KeepWaterOutVertices[2], -1.9f, 2.83f, 1.0f);
+        RwIm3DVertexSetPos(&KeepWaterOutVertices[3], 1.9f, 2.83f, 1.0f);
+        RwIm3DVertexSetPos(&KeepWaterOutVertices[0], -1.66f, -4.48f, 0.83f);
+        RwIm3DVertexSetPos(&KeepWaterOutVertices[1], 1.66f, -4.48f, 0.83f);
+        break;
+    case MODEL_PREDATOR:
+        RwIm3DVertexSetPos(&KeepWaterOutVertices[0], -1.45f, 1.9f, 0.96f);
+        RwIm3DVertexSetPos(&KeepWaterOutVertices[1], 1.45f, 1.9f, 0.96f);
+        RwIm3DVertexSetPos(&KeepWaterOutVertices[2], -1.45f, -3.75f, 0.96f);
+        RwIm3DVertexSetPos(&KeepWaterOutVertices[3], 1.45f, -3.75f, 0.96f);
+        break;
+    case MODEL_DINGHY:
+        RwIm3DVertexSetPos(&KeepWaterOutVertices[0], -0.797f, 1.641f, 0.573f);
+        RwIm3DVertexSetPos(&KeepWaterOutVertices[1], 0.797f, 1.641f, 0.573f);
+        RwIm3DVertexSetPos(&KeepWaterOutVertices[2], -0.865f, -1.444f, 0.509f);
+        RwIm3DVertexSetPos(&KeepWaterOutVertices[3], 0.865f, -1.444f, 0.509f);
+        break;
+    case MODEL_COASTG:
+        RwIm3DVertexSetPos(&KeepWaterOutVertices[0], -0.663f, 3.565f, 0.382f);
+        RwIm3DVertexSetPos(&KeepWaterOutVertices[1], 0.663f, 3.565f, 0.382f);
+        RwIm3DVertexSetPos(&KeepWaterOutVertices[2], -1.087f, 0.831f, 0.381f);
+        RwIm3DVertexSetPos(&KeepWaterOutVertices[3], 1.087f, 0.831f, 0.381f);
+        break;
+    case MODEL_SQUALO:
+        RwIm3DVertexSetPos(&KeepWaterOutVertices[0], -1.222f, 2.004f, 1.409f);
+        RwIm3DVertexSetPos(&KeepWaterOutVertices[1], 1.222f, 2.004f, 1.409f);
+        RwIm3DVertexSetPos(&KeepWaterOutVertices[2], -1.24f, -1.367f, 0.846f);
+        RwIm3DVertexSetPos(&KeepWaterOutVertices[3], 1.24f, -1.367f, 0.846f);
+        break;
+    case MODEL_MARQUIS:
+        RwIm3DVertexSetPos(&KeepWaterOutVertices[0], -1.246f, -1.373f, 0.787f);
+        RwIm3DVertexSetPos(&KeepWaterOutVertices[1], 1.246f, -1.373f, 0.787f);
+        RwIm3DVertexSetPos(&KeepWaterOutVertices[2], -1.023f, -5.322f, 0.787f);
+        RwIm3DVertexSetPos(&KeepWaterOutVertices[3], 1.023f, -5.322f, 0.787f);
+        break;
+    case MODEL_TROPIC:
+        RwIm3DVertexSetPos(&KeepWaterOutVertices[0], -1.886f, -2.347f, 0.787f);
+        RwIm3DVertexSetPos(&KeepWaterOutVertices[1], 1.886f, -2.347f, 0.787f);
+        RwIm3DVertexSetPos(&KeepWaterOutVertices[2], -1.886f, -4.67f, 0.842f);
+        RwIm3DVertexSetPos(&KeepWaterOutVertices[3], 1.886f, -4.67f, 0.842f);
+        break;
+    case MODEL_LAUNCH:
+        RwIm3DVertexSetPos(&KeepWaterOutVertices[0], -1.0f, 2.5f, 0.3f);
+        RwIm3DVertexSetPos(&KeepWaterOutVertices[1], 1.0f, 2.5f, 0.3f);
+        RwIm3DVertexSetPos(&KeepWaterOutVertices[2], -1.0f, -5.4f, 0.3f);
+        RwIm3DVertexSetPos(&KeepWaterOutVertices[3], 1.0f, -5.4f, 0.3f);
+        break;
+    default:
+        return;
+    }
+
+    RwIm3DVertexSetU(&KeepWaterOutVertices[0], 0.0f);
+    RwIm3DVertexSetV(&KeepWaterOutVertices[0], 0.0f);
+    RwIm3DVertexSetU(&KeepWaterOutVertices[1], 1.0f);
+    RwIm3DVertexSetV(&KeepWaterOutVertices[1], 0.0f);
+    RwIm3DVertexSetU(&KeepWaterOutVertices[2], 0.0f);
+    RwIm3DVertexSetV(&KeepWaterOutVertices[2], 1.0f);
+    RwIm3DVertexSetU(&KeepWaterOutVertices[3], 1.0f);
+    RwIm3DVertexSetV(&KeepWaterOutVertices[3], 1.0f);
+
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, gpWaterRaster);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
+
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDZERO);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
+
+    if (!CCheat::IsCheatActive(CCheat::ONLYRENDERWHEELS_CHEAT))
+    {
+        RwMatrix TempMat;
+        GetMatrix().UpdateRwMatrix(&TempMat);
+        if (RwIm3DTransform(KeepWaterOutVertices, 4, &TempMat, rwIM3D_VERTEXUV))
+        {
+            RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, KeepWaterOutIndices, 6);
+            RwIm3DEnd();
+        }
+    }
+
+    bool bDoSecondPoly = false;  // unused
+    if (GetModelIndex() == MODEL_COASTG)
+    {
+        RwIm3DVertexSetPos(&KeepWaterOutVertices[0], -1.087f, 0.831f, 0.381f);
+        RwIm3DVertexSetPos(&KeepWaterOutVertices[1], 1.087f, 0.831f, 0.381f);
+        RwIm3DVertexSetPos(&KeepWaterOutVertices[2], -1.097f, -2.977f, 0.381f);
+        RwIm3DVertexSetPos(&KeepWaterOutVertices[3], 1.097f, -2.977f, 0.381f);
+
+        RwIm3DVertexSetU(&KeepWaterOutVertices[0], 0.0f);
+        RwIm3DVertexSetV(&KeepWaterOutVertices[0], 0.0f);
+        RwIm3DVertexSetU(&KeepWaterOutVertices[1], 1.0f);
+        RwIm3DVertexSetV(&KeepWaterOutVertices[1], 0.0f);
+        RwIm3DVertexSetU(&KeepWaterOutVertices[2], 0.0f);
+        RwIm3DVertexSetV(&KeepWaterOutVertices[2], 1.0f);
+        RwIm3DVertexSetU(&KeepWaterOutVertices[3], 1.0f);
+        RwIm3DVertexSetV(&KeepWaterOutVertices[3], 1.0f);
+
+        if (!CCheat::IsCheatActive(CCheat::ONLYRENDERWHEELS_CHEAT))
+        {
+            RwMatrix TempMat;
+            GetMatrix().UpdateRwMatrix(&TempMat);
+            if (RwIm3DTransform(KeepWaterOutVertices, 4, &TempMat, rwIM3D_VERTEXUV))
+            {
+                RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, KeepWaterOutIndices, 6);
+                RwIm3DEnd();
+            }
+        }
+    }
+
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
 }
 
 static const float BOAT_STEER_SMOOTH_RATE = 0.2f;

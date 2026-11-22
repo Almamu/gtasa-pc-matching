@@ -52,36 +52,6 @@ void CMonsterTruck::ResetSuspension()
     }
 }
 
-void CMonsterTruck::PreRender()
-{
-    for (int i = 0; i < 4; i++)
-    {
-        if (m_aWheelSuspensionHeights[i] > m_fSuspensionLength[i])
-            m_aWheelSuspensionHeights[i] = m_fSuspensionLength[i];
-    }
-
-    CAutomobile::PreRender();
-
-    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(m_nModelIndex);
-
-    CMatrix matrix;
-    CVector wheelPosn, posn;
-
-    pModelInfo->GetWheelPosn(0, posn, false);
-    SetTransmissionRotation(m_aCarNodes[TRUCK_TRANSMISSION_F], m_aWheelSuspensionHeights[0],
-                            m_aWheelSuspensionHeights[2], posn, true);
-
-    pModelInfo->GetWheelPosn(1, posn, false);
-    SetTransmissionRotation(m_aCarNodes[TRUCK_TRANSMISSION_R], m_aWheelSuspensionHeights[1],
-                            m_aWheelSuspensionHeights[3], posn, false);
-
-    if (GetModelIndex() == MODEL_DUMPER && m_aCarNodes[TRUCK_MISC_A])
-    {
-        SetComponentRotation(m_aCarNodes[TRUCK_MISC_A], ROT_AXIS_X, DUMPER_COL_ANGLEMULT * m_nSuspensionHydraulics,
-                             true);
-    }
-}
-
 void CMonsterTruck::SetupSuspensionLines()
 {
     CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(m_nModelIndex);
@@ -223,6 +193,36 @@ void CMonsterTruck::ExtendSuspension()
             m_aWheelSuspensionHeights[i] = m_fSuspensionLength[i];
 
         m_aWheelRatios[i] = 1.0f;
+    }
+}
+
+void CMonsterTruck::PreRender()
+{
+    for (int i = 0; i < 4; i++)
+    {
+        if (m_aWheelSuspensionHeights[i] > m_fSuspensionLength[i])
+            m_aWheelSuspensionHeights[i] = m_fSuspensionLength[i];
+    }
+
+    CAutomobile::PreRender();
+
+    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(m_nModelIndex);
+
+    CMatrix matrix;
+    CVector wheelPosn, posn;
+
+    pModelInfo->GetWheelPosn(0, posn, false);
+    SetTransmissionRotation(m_aCarNodes[TRUCK_TRANSMISSION_F], m_aWheelSuspensionHeights[0],
+                            m_aWheelSuspensionHeights[2], posn, true);
+
+    pModelInfo->GetWheelPosn(1, posn, false);
+    SetTransmissionRotation(m_aCarNodes[TRUCK_TRANSMISSION_R], m_aWheelSuspensionHeights[1],
+                            m_aWheelSuspensionHeights[3], posn, false);
+
+    if (GetModelIndex() == MODEL_DUMPER && m_aCarNodes[TRUCK_MISC_A])
+    {
+        SetComponentRotation(m_aCarNodes[TRUCK_MISC_A], ROT_AXIS_X, DUMPER_COL_ANGLEMULT * m_nSuspensionHydraulics,
+                             true);
     }
 }
 

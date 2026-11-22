@@ -28,15 +28,45 @@ public:
 
 extern CAEAmbienceTrackManager AEAmbienceTrackManager;
 
-void CAEScriptAudioEntity::Reset()
+void CAEScriptAudioEntity::AddAudioEvent(tAudioEvent AudioEvent)
 {
-    for (int i = 0; i < 4; i++)
-        ClearMissionAudio(i);
+}
 
-    m_bMiniGameOneShotTriggered = false;
-    m_pCrane = NULL;
-    m_bInACrane = false;
-    m_fMissionSoundEnvelopePhase = 2.0f;
+UInt8 CAEScriptAudioEntity::GetMissionAudioLoadingStatus(UInt8 Slot)
+{
+    UInt8 LoadingStatus = 1;
+
+    if (Slot < 4)
+    {
+        if (m_MissionSlotSettings[Slot].BankID >= 0)
+        {
+            if (m_MissionSlotSettings[Slot].SoundID >= 0)
+                LoadingStatus = AEAudioHardware.GetSoundLoadingStatus(m_MissionSlotSettings[Slot].BankID,
+                                                               m_MissionSlotSettings[Slot].SoundID,
+                                                               Slot + SND_BANK_SLOT_MISSION1);
+            else
+                LoadingStatus = AEAudioHardware.GetSoundBankLoadingStatus(m_MissionSlotSettings[Slot].BankID,
+                                                                   Slot + SND_BANK_SLOT_MISSION1);
+        }
+    }
+
+    return LoadingStatus;
+}
+
+Bool8 CAEScriptAudioEntity::IsMissionAudioSampleFinished(UInt8 Slot)
+{
+    if (Slot >= 4)
+        return true;
+
+    if (Slot >= 2)
+        return !AESoundManager.AreSoundsPlayingInBankSlot(Slot + SND_BANK_SLOT_MISSION1);
+
+    return m_MissionSlotSettings[Slot].pSound == NULL;
+}
+
+tAudioEvent CAEScriptAudioEntity::GetMissionAudioEvent(UInt8 Slot)
+{
+    return m_MissionSlotSettings[Slot].AudioEvent;
 }
 
 void CAEScriptAudioEntity::ClearMissionAudio(UInt8 Slot)
@@ -50,13 +80,112 @@ void CAEScriptAudioEntity::ClearMissionAudio(UInt8 Slot)
     }
 }
 
-void CAEScriptAudioEntity::Service()
+void CAEScriptAudioEntity::SetMissionAudioPosition(UInt8 Slot, CVector &vPosition)
 {
-    CVector vNull(-1000.0f, -1000.0f, -1000.0f);
+    m_MissionSlotSettings[Slot].vAudioPosition = vPosition;
+    m_MissionSlotSettings[Slot].pAttachedPhysical = NULL;
+}
 
-    if (m_pCrane && !AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(SOUND_CRANE_ENTER, this))
-        PlayResidentSoundEvent(SND_BANK_SLOT_PLAYER_ENGINE_P, SND_BANK_GENRL_CRANE_P, SND_GENRL_CRANE_P_CRANE_ENGINE,
-                               SOUND_CRANE_ENTER, vNull, m_pCrane, 0.0f, 1.0f, 0, 2.5f);
+void CAEScriptAudioEntity::AttachMissionAudioToPhysical(UInt8 Slot, CPhysical *pPhysical)
+{
+    m_MissionSlotSettings[Slot].pAttachedPhysical = pPhysical;
+    m_MissionSlotSettings[Slot].vAudioPosition = CVector(-1000.0f, -1000.0f, -1000.0f);
+}
+
+void CAEScriptAudioEntity::Reset()
+{
+    for (int i = 0; i < 4; i++)
+        ClearMissionAudio(i);
+
+    m_bMiniGameOneShotTriggered = false;
+    m_pCrane = NULL;
+    m_bInACrane = false;
+    m_fMissionSoundEnvelopePhase = 2.0f;
+}
+
+void CAEScriptAudioEntity::PreloadMissionAudio(UInt8 Slot, tAudioEvent ScriptSlotAudioEvent)
+{
+    // A range check where Android tests Slot >= 4 alone (#646): the Slot < 0 half folds away (Slot is unsigned), but
+    // the test's second level lowers the logging compiler's guess of how often the code below runs, and
+    // IsMissionAudioSampleFinished's call scores weighted=84 against inlT=74 and stays a call, as in the original
+    // (67 without it, which inlines)
+    if (Slot < 0 || Slot >= 4)
+        return;
+
+    if (IsMissionAudioSampleFinished(Slot))
+    {
+        if (CAEAudioUtility::GetBankAndSoundFromScriptSlotAudioEvent(
+                &ScriptSlotAudioEvent, &m_MissionSlotSettings[Slot].BankID, &m_MissionSlotSettings[Slot].SoundID, Slot))
+        {
+            if (m_MissionSlotSettings[Slot].SoundID >= 0)
+                AEAudioHardware.LoadSound(m_MissionSlotSettings[Slot].BankID, m_MissionSlotSettings[Slot].SoundID,
+                                          Slot + SND_BANK_SLOT_MISSION1);
+            else
+                AEAudioHardware.LoadSoundBank(m_MissionSlotSettings[Slot].BankID, Slot + SND_BANK_SLOT_MISSION1);
+
+            m_MissionSlotSettings[Slot].AudioEvent = ScriptSlotAudioEvent;
+            m_MissionSlotSettings[Slot].pAttachedPhysical = NULL;
+            m_MissionSlotSettings[Slot].vAudioPosition = CVector(-1000.0f, -1000.0f, -1000.0f);
+        }
+    }
+}
+
+void CAEScriptAudioEntity::PlayLoadedMissionAudio(UInt8 Slot)
+{
+    Bool8 bFrontend = false, bDialogue = false;
+    float fEventVolume;
+    CVector vPosition;
+    CAESound newSound;
+
+    if (Slot < 4 && m_MissionSlotSettings[Slot].BankID >= 0 && m_MissionSlotSettings[Slot].SoundID >= 0 &&
+        GetMissionAudioLoadingStatus(Slot) == 1)
+    {
+        if (m_MissionSlotSettings[Slot].AudioEvent == 0xffff)
+            fEventVolume = -100.0f;
+        else
+        {
+            fEventVolume = m_pAudioEventVolumes[m_MissionSlotSettings[Slot].AudioEvent];
+
+            if (Slot < 2)
+            {
+                bDialogue = true;
+                if (fEventVolume == -128.0f)
+                    fEventVolume = 6.0f;
+            }
+        }
+
+        if (m_MissionSlotSettings[Slot].pAttachedPhysical)
+            vPosition = m_MissionSlotSettings[Slot].pAttachedPhysical->GetPosition();
+        else if (m_MissionSlotSettings[Slot].vAudioPosition == CVector(-1000.0f, -1000.0f, -1000.0f) ||
+                 m_MissionSlotSettings[Slot].vAudioPosition == CVector(0.0f, 0.0f, 0.0f))
+        {
+            vPosition = CVector(0.0f, 1.0f, 0.0f);
+            bFrontend = true;
+        }
+        else
+            vPosition = m_MissionSlotSettings[Slot].vAudioPosition;
+
+        newSound.Initialise(Slot + SND_BANK_SLOT_MISSION1, m_MissionSlotSettings[Slot].SoundID, this, vPosition,
+                            fEventVolume, 2.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+        newSound.SetEnvironment(SOUND_UNCANCELLABLE | SOUND_REQUEST_UPDATES | SOUND_PLAY_PHYSICALLY);
+        newSound.SetIndividualEnvironment(SOUND_FRONT_END, bFrontend);
+        newSound.SetIndividualEnvironment(SOUND_UNDUCKABLE, bDialogue);
+        newSound.SetIndividualEnvironment(SOUND_UNCOMPRESSABLE, bDialogue);
+        newSound.SetIndividualEnvironment(SOUND_SMOOTH_DUCKING, bDialogue);
+        m_MissionSlotSettings[Slot].pSound = AESoundManager.RequestNewSound(&newSound);
+    }
+}
+
+CVector *CAEScriptAudioEntity::GetMissionAudioPosition(UInt8 Slot)
+{
+    if (m_MissionSlotSettings[Slot].pAttachedPhysical)
+        return &m_MissionSlotSettings[Slot].pAttachedPhysical->GetPosition();
+
+    if (!(m_MissionSlotSettings[Slot].vAudioPosition == CVector(-1000.0f, -1000.0f, -1000.0f)) &&
+        !(m_MissionSlotSettings[Slot].vAudioPosition == CVector(0.0f, 0.0f, 0.0f)))
+        return &m_MissionSlotSettings[Slot].vAudioPosition;
+
+    return NULL;
 }
 
 void CAEScriptAudioEntity::PlayResidentSoundEvent(Int16 BankSlotID, Int16 BankID, Int16 SoundID, UInt16 Event,
@@ -102,8 +231,66 @@ void CAEScriptAudioEntity::PlayResidentSoundEvent(Int16 BankSlotID, Int16 BankID
     AESoundManager.RequestNewSound(&ScratchSound);
 }
 
-void CAEScriptAudioEntity::AddAudioEvent(tAudioEvent AudioEvent)
+void CAEScriptAudioEntity::PlayMissionBankSound(UInt16 Event, CVector &vPosition, CPhysical *pPhysical, Int16 SoundID,
+                                                UInt8 Slot, Bool8 bInhibitOverlap, float fVolumeOffsetdB,
+                                                float fRolloff, float fFrequencyScaling)
 {
+    Bool8 bFrontend = false;
+    float fEventVolume;
+    CVector vSoundPosition;
+
+    if (Slot < 2 || Slot >= 4)
+        return;
+
+    if (bInhibitOverlap && AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(Event, this))
+        return;
+
+    if (!AEAudioHardware.IsSoundBankLoaded(m_MissionSlotSettings[Slot].BankID, Slot + SND_BANK_SLOT_MISSION1))
+        return;
+
+    fEventVolume = m_pAudioEventVolumes[Event] + fVolumeOffsetdB;
+
+    if (pPhysical)
+    {
+        vSoundPosition = pPhysical->GetPosition();
+    }
+    else if (vPosition == CVector(-1000.0f, -1000.0f, -1000.0f) || vPosition == CVector(0.0f, 0.0f, 0.0f))
+    {
+        vSoundPosition = CVector(0.0f, 1.0f, 0.0f);
+        bFrontend = true;
+    }
+    else if (vPosition == CVector(-1.0f, 0.0f, 0.0f) || vPosition == CVector(1.0f, 0.0f, 0.0f))
+    {
+        vSoundPosition = vPosition;
+        bFrontend = true;
+    }
+    else
+    {
+        vSoundPosition = vPosition;
+    }
+
+    ScratchSound.Initialise(Slot + SND_BANK_SLOT_MISSION1, SoundID, this, vSoundPosition, fEventVolume, fRolloff,
+                            fFrequencyScaling, 1.0f, 0, 0, 0.0f, 0);
+    ScratchSound.SetEnvironment(SOUND_UNCANCELLABLE | SOUND_REQUEST_UPDATES);
+    ScratchSound.SetIndividualEnvironment(SOUND_FRONT_END, bFrontend);
+
+    if (pPhysical)
+    {
+        ScratchSound.SetIndividualEnvironment(SOUND_LIFESPAN_TIED_TO_PHYSICAL_ENTITY, true);
+        ScratchSound.RegisterWithPhysicalEntity(pPhysical);
+    }
+
+    ScratchSound.SetAudioEvent(Event);
+    AESoundManager.RequestNewSound(&ScratchSound);
+}
+
+void CAEScriptAudioEntity::Service()
+{
+    CVector vNull(-1000.0f, -1000.0f, -1000.0f);
+
+    if (m_pCrane && !AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(SOUND_CRANE_ENTER, this))
+        PlayResidentSoundEvent(SND_BANK_SLOT_PLAYER_ENGINE_P, SND_BANK_GENRL_CRANE_P, SND_GENRL_CRANE_P_CRANE_ENGINE,
+                               SOUND_CRANE_ENTER, vNull, m_pCrane, 0.0f, 1.0f, 0, 2.5f);
 }
 
 void CAEScriptAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
@@ -240,198 +427,6 @@ void CAEScriptAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
             }
         }
     }
-}
-
-void CAEScriptAudioEntity::PlayMissionBankSound(UInt16 Event, CVector &vPosition, CPhysical *pPhysical, Int16 SoundID,
-                                                UInt8 Slot, Bool8 bInhibitOverlap, float fVolumeOffsetdB,
-                                                float fRolloff, float fFrequencyScaling)
-{
-    Bool8 bFrontend = false;
-    float fEventVolume;
-    CVector vSoundPosition;
-
-    if (Slot < 2 || Slot >= 4)
-        return;
-
-    if (bInhibitOverlap && AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(Event, this))
-        return;
-
-    if (!AEAudioHardware.IsSoundBankLoaded(m_MissionSlotSettings[Slot].BankID, Slot + SND_BANK_SLOT_MISSION1))
-        return;
-
-    fEventVolume = m_pAudioEventVolumes[Event] + fVolumeOffsetdB;
-
-    if (pPhysical)
-    {
-        vSoundPosition = pPhysical->GetPosition();
-    }
-    else if (vPosition == CVector(-1000.0f, -1000.0f, -1000.0f) || vPosition == CVector(0.0f, 0.0f, 0.0f))
-    {
-        vSoundPosition = CVector(0.0f, 1.0f, 0.0f);
-        bFrontend = true;
-    }
-    else if (vPosition == CVector(-1.0f, 0.0f, 0.0f) || vPosition == CVector(1.0f, 0.0f, 0.0f))
-    {
-        vSoundPosition = vPosition;
-        bFrontend = true;
-    }
-    else
-    {
-        vSoundPosition = vPosition;
-    }
-
-    ScratchSound.Initialise(Slot + SND_BANK_SLOT_MISSION1, SoundID, this, vSoundPosition, fEventVolume, fRolloff,
-                            fFrequencyScaling, 1.0f, 0, 0, 0.0f, 0);
-    ScratchSound.SetEnvironment(SOUND_UNCANCELLABLE | SOUND_REQUEST_UPDATES);
-    ScratchSound.SetIndividualEnvironment(SOUND_FRONT_END, bFrontend);
-
-    if (pPhysical)
-    {
-        ScratchSound.SetIndividualEnvironment(SOUND_LIFESPAN_TIED_TO_PHYSICAL_ENTITY, true);
-        ScratchSound.RegisterWithPhysicalEntity(pPhysical);
-    }
-
-    ScratchSound.SetAudioEvent(Event);
-    AESoundManager.RequestNewSound(&ScratchSound);
-}
-
-void CAEScriptAudioEntity::PreloadMissionAudio(UInt8 Slot, tAudioEvent ScriptSlotAudioEvent)
-{
-    // A range check where Android tests Slot >= 4 alone (#646): the Slot < 0 half folds away (Slot is unsigned), but
-    // the test's second level lowers the logging compiler's guess of how often the code below runs, and
-    // IsMissionAudioSampleFinished's call scores weighted=84 against inlT=74 and stays a call, as in the original
-    // (67 without it, which inlines)
-    if (Slot < 0 || Slot >= 4)
-        return;
-
-    if (IsMissionAudioSampleFinished(Slot))
-    {
-        if (CAEAudioUtility::GetBankAndSoundFromScriptSlotAudioEvent(
-                &ScriptSlotAudioEvent, &m_MissionSlotSettings[Slot].BankID, &m_MissionSlotSettings[Slot].SoundID, Slot))
-        {
-            if (m_MissionSlotSettings[Slot].SoundID >= 0)
-                AEAudioHardware.LoadSound(m_MissionSlotSettings[Slot].BankID, m_MissionSlotSettings[Slot].SoundID,
-                                          Slot + SND_BANK_SLOT_MISSION1);
-            else
-                AEAudioHardware.LoadSoundBank(m_MissionSlotSettings[Slot].BankID, Slot + SND_BANK_SLOT_MISSION1);
-
-            m_MissionSlotSettings[Slot].AudioEvent = ScriptSlotAudioEvent;
-            m_MissionSlotSettings[Slot].pAttachedPhysical = NULL;
-            m_MissionSlotSettings[Slot].vAudioPosition = CVector(-1000.0f, -1000.0f, -1000.0f);
-        }
-    }
-}
-
-Bool8 CAEScriptAudioEntity::IsMissionAudioSampleFinished(UInt8 Slot)
-{
-    if (Slot >= 4)
-        return true;
-
-    if (Slot >= 2)
-        return !AESoundManager.AreSoundsPlayingInBankSlot(Slot + SND_BANK_SLOT_MISSION1);
-
-    return m_MissionSlotSettings[Slot].pSound == NULL;
-}
-
-UInt8 CAEScriptAudioEntity::GetMissionAudioLoadingStatus(UInt8 Slot)
-{
-    UInt8 LoadingStatus = 1;
-
-    if (Slot < 4)
-    {
-        if (m_MissionSlotSettings[Slot].BankID >= 0)
-        {
-            if (m_MissionSlotSettings[Slot].SoundID >= 0)
-                LoadingStatus = AEAudioHardware.GetSoundLoadingStatus(m_MissionSlotSettings[Slot].BankID,
-                                                               m_MissionSlotSettings[Slot].SoundID,
-                                                               Slot + SND_BANK_SLOT_MISSION1);
-            else
-                LoadingStatus = AEAudioHardware.GetSoundBankLoadingStatus(m_MissionSlotSettings[Slot].BankID,
-                                                                   Slot + SND_BANK_SLOT_MISSION1);
-        }
-    }
-
-    return LoadingStatus;
-}
-
-void CAEScriptAudioEntity::PlayLoadedMissionAudio(UInt8 Slot)
-{
-    Bool8 bFrontend = false, bDialogue = false;
-    float fEventVolume;
-    CVector vPosition;
-    CAESound newSound;
-
-    if (Slot < 4 && m_MissionSlotSettings[Slot].BankID >= 0 && m_MissionSlotSettings[Slot].SoundID >= 0 &&
-        GetMissionAudioLoadingStatus(Slot) == 1)
-    {
-        if (m_MissionSlotSettings[Slot].AudioEvent == 0xffff)
-            fEventVolume = -100.0f;
-        else
-        {
-            fEventVolume = m_pAudioEventVolumes[m_MissionSlotSettings[Slot].AudioEvent];
-
-            if (Slot < 2)
-            {
-                bDialogue = true;
-                if (fEventVolume == -128.0f)
-                    fEventVolume = 6.0f;
-            }
-        }
-
-        if (m_MissionSlotSettings[Slot].pAttachedPhysical)
-            vPosition = m_MissionSlotSettings[Slot].pAttachedPhysical->GetPosition();
-        else if (m_MissionSlotSettings[Slot].vAudioPosition == CVector(-1000.0f, -1000.0f, -1000.0f) ||
-                 m_MissionSlotSettings[Slot].vAudioPosition == CVector(0.0f, 0.0f, 0.0f))
-        {
-            vPosition = CVector(0.0f, 1.0f, 0.0f);
-            bFrontend = true;
-        }
-        else
-            vPosition = m_MissionSlotSettings[Slot].vAudioPosition;
-
-        newSound.Initialise(Slot + SND_BANK_SLOT_MISSION1, m_MissionSlotSettings[Slot].SoundID, this, vPosition,
-                            fEventVolume, 2.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
-        newSound.SetEnvironment(SOUND_UNCANCELLABLE | SOUND_REQUEST_UPDATES | SOUND_PLAY_PHYSICALLY);
-        newSound.SetIndividualEnvironment(SOUND_FRONT_END, bFrontend);
-        newSound.SetIndividualEnvironment(SOUND_UNDUCKABLE, bDialogue);
-        newSound.SetIndividualEnvironment(SOUND_UNCOMPRESSABLE, bDialogue);
-        newSound.SetIndividualEnvironment(SOUND_SMOOTH_DUCKING, bDialogue);
-        m_MissionSlotSettings[Slot].pSound = AESoundManager.RequestNewSound(&newSound);
-    }
-}
-
-tAudioEvent CAEScriptAudioEntity::GetMissionAudioEvent(UInt8 Slot)
-{
-    return m_MissionSlotSettings[Slot].AudioEvent;
-}
-
-CVector *CAEScriptAudioEntity::GetMissionAudioPosition(UInt8 Slot)
-{
-    if (m_MissionSlotSettings[Slot].pAttachedPhysical)
-        return &m_MissionSlotSettings[Slot].pAttachedPhysical->GetPosition();
-
-    if (!(m_MissionSlotSettings[Slot].vAudioPosition == CVector(-1000.0f, -1000.0f, -1000.0f)) &&
-        !(m_MissionSlotSettings[Slot].vAudioPosition == CVector(0.0f, 0.0f, 0.0f)))
-        return &m_MissionSlotSettings[Slot].vAudioPosition;
-
-    return NULL;
-}
-
-void CAEScriptAudioEntity::SetMissionAudioPosition(UInt8 Slot, CVector &vPosition)
-{
-    m_MissionSlotSettings[Slot].vAudioPosition = vPosition;
-    m_MissionSlotSettings[Slot].pAttachedPhysical = NULL;
-}
-
-void CAEScriptAudioEntity::AttachMissionAudioToPhysical(UInt8 Slot, CPhysical *pPhysical)
-{
-    m_MissionSlotSettings[Slot].pAttachedPhysical = pPhysical;
-    m_MissionSlotSettings[Slot].vAudioPosition = CVector(-1000.0f, -1000.0f, -1000.0f);
-}
-
-void CAEScriptAudioEntity::ReportMissionAudioEvent(UInt16 Event, CVector &vPosition)
-{
-    ProcessMissionAudioEvent(Event, vPosition, NULL, 0.0f, 1.0f);
 }
 
 // The case order is the one both exes lay the cases out in (Steam's VC10 build 4f86d0, certain, and 1.0's compare tree,
@@ -1160,6 +1155,11 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(UInt16 Event, CVector &vPosi
             vPosition, pPhysical, 0.0f, 1.0f, 0, 1.0f);
         break;
     }
+}
+
+void CAEScriptAudioEntity::ReportMissionAudioEvent(UInt16 Event, CVector &vPosition)
+{
+    ProcessMissionAudioEvent(Event, vPosition, NULL, 0.0f, 1.0f);
 }
 
 void CAEScriptAudioEntity::ReportMissionAudioEvent(UInt16 Event, CPhysical *pPhysical, float fVolumeOffsetdB,

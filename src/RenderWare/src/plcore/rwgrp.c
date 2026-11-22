@@ -97,11 +97,6 @@ RwChunkGroup *RwChunkGroupEndStreamRead(RwChunkGroup *grp, RwStream *stream)
     return grp;
 }
 
-RwUInt32 RwChunkGroupStreamGetSize(const RwChunkGroup *grp)
-{
-    return _rwStringStreamGetSize(grp->name) + rwCHUNKHEADERSIZE + sizeof(RwInt32);
-}
-
 const RwChunkGroup *RwChunkGroupBeginStreamWrite(const RwChunkGroup *grp, RwStream *stream)
 {
     RwUInt32 size;
@@ -135,6 +130,11 @@ const RwChunkGroup *RwChunkGroupEndStreamWrite(const RwChunkGroup *grp, RwStream
     }
 
     return grp;
+}
+
+RwUInt32 RwChunkGroupStreamGetSize(const RwChunkGroup *grp)
+{
+    return _rwStringStreamGetSize(grp->name) + rwCHUNKHEADERSIZE + sizeof(RwInt32);
 }
 
 RwChunkGroup *RwChunkGroupSetName(RwChunkGroup *grp, const RwChar *name)

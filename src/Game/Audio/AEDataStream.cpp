@@ -3,30 +3,6 @@
 
 CAEStreamTransformer AEStreamTransformer;
 
-CAEDataStream::CAEDataStream(int ID, char *file, int start, int size, bool encrypted)
-    : m_pFileName(file),
-      m_bInitialised(false),
-      m_cur(0),
-      m_start(start),
-      m_size(size),
-      m_ID(ID),
-      m_bEncrypted(encrypted),
-      m_cRefs(1)
-{
-}
-
-CAEDataStream::~CAEDataStream()
-{
-    if (m_bInitialised)
-        Close();
-
-    if (m_pFileName)
-    {
-        delete[] m_pFileName;
-        m_pFileName = NULL;
-    }
-}
-
 size_t CAEDataStream::FillBuffer(void *dest, size_t destSize)
 {
     DWORD dwBytes;
@@ -95,6 +71,42 @@ bool CAEDataStream::Initialise()
     return ret;
 }
 
+HRESULT CAEDataStream::Read(void *pv, ULONG cb, ULONG *pcbRead)
+{
+    *pcbRead = FillBuffer(pv, cb);
+    return S_OK;
+}
+
+HRESULT CAEDataStream::Seek(LARGE_INTEGER dlibMove, DWORD dwOrigin, ULARGE_INTEGER *plibNewPosition)
+{
+    int pos = Seek(dlibMove.LowPart, dwOrigin);
+
+    if (plibNewPosition)
+    {
+        memset(plibNewPosition, 0, sizeof(ULARGE_INTEGER));
+        plibNewPosition->LowPart = pos;
+    }
+
+    return S_OK;
+}
+
+HRESULT CAEDataStream::Stat(STATSTG *pstatstg, DWORD grfStatFlag)
+{
+    if (pstatstg == NULL || grfStatFlag != STATFLAG_NONAME)
+        return E_INVALIDARG;
+
+    DWORD size = GetFileSize(m_File, NULL);
+
+    if (size == INVALID_FILE_SIZE)
+        return HRESULT_FROM_WIN32(GetLastError());
+
+    memset(pstatstg, 0, sizeof(STATSTG));
+    pstatstg->type = STGTY_STREAM;
+    pstatstg->cbSize.LowPart = size;
+
+    return S_OK;
+}
+
 HRESULT CAEDataStream::QueryInterface(REFIID riid, void **ppvObject)
 {
     if (IID_IUnknown == riid || IID_IStream == riid)
@@ -112,39 +124,21 @@ ULONG CAEDataStream::AddRef()
     return InterlockedIncrement(&m_cRefs);
 }
 
-ULONG CAEDataStream::Release()
+CAEDataStream::~CAEDataStream()
 {
-    if (InterlockedDecrement(&m_cRefs) == 0)
+    if (m_bInitialised)
+        Close();
+
+    if (m_pFileName)
     {
-        delete this;
-        return 0;
+        delete[] m_pFileName;
+        m_pFileName = NULL;
     }
-
-    return 0xbad;
-}
-
-HRESULT CAEDataStream::Read(void *pv, ULONG cb, ULONG *pcbRead)
-{
-    *pcbRead = FillBuffer(pv, cb);
-    return S_OK;
 }
 
 HRESULT CAEDataStream::Write(const void *pv, ULONG cb, ULONG *pcbWritten)
 {
     return E_NOTIMPL;
-}
-
-HRESULT CAEDataStream::Seek(LARGE_INTEGER dlibMove, DWORD dwOrigin, ULARGE_INTEGER *plibNewPosition)
-{
-    int pos = Seek(dlibMove.LowPart, dwOrigin);
-
-    if (plibNewPosition)
-    {
-        memset(plibNewPosition, 0, sizeof(ULARGE_INTEGER));
-        plibNewPosition->LowPart = pos;
-    }
-
-    return S_OK;
 }
 
 HRESULT CAEDataStream::SetSize(ULARGE_INTEGER libNewSize)
@@ -177,24 +171,30 @@ HRESULT CAEDataStream::UnlockRegion(ULARGE_INTEGER libOffset, ULARGE_INTEGER cb,
     return E_NOTIMPL;
 }
 
-HRESULT CAEDataStream::Stat(STATSTG *pstatstg, DWORD grfStatFlag)
-{
-    if (pstatstg == NULL || grfStatFlag != STATFLAG_NONAME)
-        return E_INVALIDARG;
-
-    DWORD size = GetFileSize(m_File, NULL);
-
-    if (size == INVALID_FILE_SIZE)
-        return HRESULT_FROM_WIN32(GetLastError());
-
-    memset(pstatstg, 0, sizeof(STATSTG));
-    pstatstg->type = STGTY_STREAM;
-    pstatstg->cbSize.LowPart = size;
-
-    return S_OK;
-}
-
 HRESULT CAEDataStream::Clone(IStream **ppstm)
 {
     return E_NOTIMPL;
+}
+
+ULONG CAEDataStream::Release()
+{
+    if (InterlockedDecrement(&m_cRefs) == 0)
+    {
+        delete this;
+        return 0;
+    }
+
+    return 0xbad;
+}
+
+CAEDataStream::CAEDataStream(int ID, char *file, int start, int size, bool encrypted)
+    : m_pFileName(file),
+      m_bInitialised(false),
+      m_cur(0),
+      m_start(start),
+      m_size(size),
+      m_ID(ID),
+      m_bEncrypted(encrypted),
+      m_cRefs(1)
+{
 }

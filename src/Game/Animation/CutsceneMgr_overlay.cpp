@@ -177,402 +177,6 @@ enum
     SPECIAL_REPEAT,
 };
 
-void CCutsceneMgr::LoadCutsceneData_preload()
-{
-    uint32 size, posn;
-    RwStream *pStream;
-    char *p_cTempData;
-    const char *p_cTempCurr;
-    char cTempLine[1024];
-    int32 iSpecialCharIndex = 0;
-    int32 iSpecialModelIndex = 0;
-    int32 i;
-
-    if (CGeneral::faststricmp(ms_cutsceneName, "finale"))
-    {
-        Int16 TrackID = FindCutsceneAudioTrackId(ms_cutsceneName);
-
-        if (TrackID != -1)
-            AudioEngine.PreloadCutsceneTrack(TrackID, true);
-    }
-
-    for (i = 300; i <= 319; i++)
-    {
-        if (CModelInfo::GetModelInfo(i)->GetNumRefs() > 0)
-            continue;
-
-        if (CStreaming::HasModelLoaded(i))
-            CStreaming::RemoveModel(i);
-
-        CModelInfo::GetModelInfo(i)->SetModelName("&*%");
-    }
-
-    m_PrevExtraColour = CTimeCycle::m_ExtraColour;
-    m_PrevExtraColourOn = CTimeCycle::m_bExtraColourOn;
-    m_fPrevPedDensity = CPopulation::PedDensityMultiplier;
-    m_fPrevCarDensity = CCarCtrl::CarDensityMultiplier;
-
-    ms_cutsceneOffset = CVector(0.0f, 0.0f, 0.0f);
-
-    ms_numTextOutput = 0;
-    ms_currTextOutput = 0;
-    ms_numLoadObjectNames = 0;
-    ms_numUncompressedCutsceneAnims = 0;
-    ms_numAttachObjectToBones = 0;
-    ms_iNumHiddenEntities = 0;
-    ms_iNumParticleEffects = 0;
-    g_bCutSceneFinishing = false;
-
-    for (i = 0; i < 8; i++)
-        ms_aUncompressedCutsceneAnims[i][0] = '\0';
-
-    for (i = 0; i < 50; i++)
-        ms_iModelIndex[i] = 0;
-
-    TheCamera.SetNearClipScript(0.1f);
-    CRubbish::SetVisibility(false);
-
-    CPlayerPed *pPlayerPed = FindPlayerPed();
-    CPlayerInfo *pPlayer = &CWorld::Players[CWorld::PlayerInFocus];
-
-    pPlayerPed->GetPlayerWanted()->ClearQdCrimes();
-
-    pPlayerPed->m_nFlags.bIsVisible = false;
-    pPlayerPed->ResetSprintEnergy();
-    CPad::GetPad(0)->DisableControlsCutscenes();
-
-    pPlayer->MakePlayerSafe(true, 10000.0f);
-
-    sprintf(gString, "%s.CUT", ms_cutsceneName);
-
-    if (ms_pCutsceneDir->FindItem(gString, posn, size) == false)
-    {
-        LoadCutsceneData_postload();
-        return;
-    }
-
-    // the directory gives the file's position and size in 2048-byte sectors
-    posn *= 2048;
-    size *= 2048;
-
-    p_cTempData = new char[size];
-
-    pStream = RwStreamOpen(rwSTREAMFILENAME, rwSTREAMREAD, "ANIM\\CUTS.IMG");
-
-    RwStreamSkip(pStream, posn);
-    RwStreamRead(pStream, p_cTempData, size);
-    RwStreamClose(pStream, NULL);
-
-    p_cTempCurr = p_cTempData;
-
-    // the section of the .CUT file being read: a section name line starts one, "end" closes it
-    enum
-    {
-        LS_NOTHING,
-        LS_INFO,
-        LS_MODEL,
-        LS_TEXT,
-        LS_UNCOMPRESSED,
-        LS_ATTACH,
-        LS_REMOVE,
-        LS_PEFFECT,
-        LS_EXTRACOL,
-    };
-
-    uint32 loadState = LS_NOTHING;
-    bool bFoundExtraCol = false;
-
-    while ((p_cTempCurr = GetNextLine(p_cTempCurr, cTempLine, 1024)) != NULL)
-    {
-        if (CGeneral::faststrcmp(cTempLine, "end") == 0)
-        {
-            loadState = LS_NOTHING;
-        }
-        else
-        {
-            switch (loadState)
-            {
-            case LS_NOTHING:
-                if (CGeneral::faststrcmp(cTempLine, "info") == 0)
-                    loadState = LS_INFO;
-                if (CGeneral::faststrcmp(cTempLine, "model") == 0)
-                    loadState = LS_MODEL;
-                if (CGeneral::faststrcmp(cTempLine, "text") == 0)
-                    loadState = LS_TEXT;
-                if (CGeneral::faststrcmp(cTempLine, "uncompress") == 0)
-                    loadState = LS_UNCOMPRESSED;
-                if (CGeneral::faststrcmp(cTempLine, "attach") == 0)
-                    loadState = LS_ATTACH;
-                if (CGeneral::faststrcmp(cTempLine, "remove") == 0)
-                    loadState = LS_REMOVE;
-                if (CGeneral::faststrcmp(cTempLine, "peffect") == 0)
-                    loadState = LS_PEFFECT;
-                if (CGeneral::faststrcmp(cTempLine, "extracol") == 0)
-                    loadState = LS_EXTRACOL;
-                break;
-            case LS_EXTRACOL:
-                if (bFoundExtraCol == false)
-                {
-                    int32 iExtraCol;
-                    sscanf(cTempLine, "%d", &iExtraCol);
-
-                    if (iExtraCol)
-                    {
-                        iExtraCol--;
-                        CTimeCycle::StartExtraColour(iExtraCol, false);
-                        bFoundExtraCol = true;
-                    }
-                    // not in Android's, but the original stores false here: this path jumps back to the
-                    // `mov byte ptr [esp+13h], 0` of bFoundExtraCol's initialisation before the loop (5b09c4), which
-                    // cl only cross-jumps to from a path that ends in the same store
-                    else
-                        bFoundExtraCol = false;
-                }
-                break;
-            case LS_INFO:
-                if (CGeneral::faststrncmp(cTempLine, "offset", 6) == 0)
-                {
-                    float fX, fY, fZ;
-
-                    sscanf(&cTempLine[7], "%f %f %f", &fX, &fY, &fZ);
-
-                    CPed *pPed = FindPlayerPed();
-
-                    if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle)
-                    {
-                        CTaskSimpleCarSetPedOut taskSetPedOutCar(pPed->m_pMyVehicle, 0, true);
-                        taskSetPedOutCar.SetIsWarpingPedOutOfCar();
-                        taskSetPedOutCar.ProcessPed(pPed);
-                    }
-
-                    SetCutsceneOffset(CVector(fX, fY, fZ));
-
-                    CIplStore::AddIplsNeededAtPosn(ms_cutsceneOffset);
-
-                    CStreaming::SetLoadVehiclesInLoadScene(false);
-                    CStreaming::LoadScene(CVector(fX, fY, fZ));
-                    CStreaming::SetLoadVehiclesInLoadScene(true);
-                }
-                break;
-            case LS_MODEL:
-            {
-                uint32 type;
-                char cName[32];
-                char cAnimName[32];
-
-                char *p_cToken = strtok(cTempLine, " ,");
-                sscanf(p_cToken, "%d", &type);
-
-                p_cToken = strtok(NULL, " ,");
-                strcpy(cName, p_cToken);
-
-                p_cToken = strtok(NULL, " ,");
-
-                _strlwr(cName);
-
-                bool bFirst = true;
-
-                while (p_cToken)
-                {
-                    cAnimName[0] = '\0';
-
-                    strcpy(cAnimName, p_cToken);
-                    _strlwr(cAnimName);
-
-                    strcpy(ms_cLoadObjectName[ms_numLoadObjectNames], cName);
-                    strcpy(ms_cLoadAnimName[ms_numLoadObjectNames], cAnimName);
-
-                    if (bFirst)
-                    {
-                        bFirst = false;
-                        ms_iModelIndex[ms_numLoadObjectNames] = SPECIAL_MODEL;
-                        ms_bRepeatObject[ms_numLoadObjectNames] = false;
-                    }
-                    else
-                    {
-                        ms_bRepeatObject[ms_numLoadObjectNames] = true;
-                        ms_iModelIndex[ms_numLoadObjectNames] = SPECIAL_REPEAT;
-                    }
-
-                    ms_numLoadObjectNames++;
-
-                    p_cToken = strtok(NULL, " ,");
-                }
-                break;
-            }
-            case LS_TEXT:
-            {
-                uint32 begin, length;
-                char cName[8];
-                UInt8 loop;
-
-                sscanf(cTempLine, "%d,%d,%s", &begin, &length, cName);
-
-                loop = 0;
-                while (loop < strlen(cName))
-                {
-                    if ((cName[loop] >= 'a') && (cName[loop] <= 'z'))
-                        cName[loop] -= 32;
-
-                    loop++;
-                }
-
-                strcpy(ms_cTextOutput[ms_numTextOutput], cName);
-                ms_iTextStartTime[ms_numTextOutput] = begin;
-                ms_iTextDuration[ms_numTextOutput] = length;
-
-                ms_numTextOutput++;
-                break;
-            }
-            case LS_UNCOMPRESSED:
-            {
-                char *p_cToken = strtok(cTempLine, " ,");
-                LoadAnimationUncompressed(p_cToken);
-                break;
-            }
-            case LS_ATTACH:
-            {
-                uint32 parent, child, boneid;
-
-                sscanf(cTempLine, "%d,%d,%d", &parent, &child, &boneid);
-
-                ms_iAttachObjectToBone[ms_numAttachObjectToBones][CUTS_ATTACH_PARENTID] = parent;
-                ms_iAttachObjectToBone[ms_numAttachObjectToBones][CUTS_ATTACH_CHILDID] = child;
-                ms_iAttachObjectToBone[ms_numAttachObjectToBones][CUTS_ATTACH_BONEID] = boneid;
-                ms_numAttachObjectToBones++;
-                break;
-            }
-            case LS_REMOVE:
-            {
-                char cObjectName[32];
-                float fXPos, fYPos, fZPos;
-
-                sscanf(cTempLine, "%f,%f,%f,%s", &fXPos, &fYPos, &fZPos, cObjectName);
-
-                ms_crToHideItems[ms_iNumHiddenEntities].m_fX = fXPos;
-                ms_crToHideItems[ms_iNumHiddenEntities].m_fY = fYPos;
-                ms_crToHideItems[ms_iNumHiddenEntities].m_fZ = fZPos;
-                strcpy(ms_crToHideItems[ms_iNumHiddenEntities].m_cObjectName, cObjectName);
-                ms_iNumHiddenEntities++;
-                break;
-            }
-            case LS_PEFFECT:
-            {
-                char cEffectName[32];
-                char cItemAttach[32];
-
-                memset(cEffectName, 0, sizeof(cEffectName));
-                memset(cItemAttach, 0, sizeof(cItemAttach));
-
-                int32 iStartTime, iDuration;
-                int32 iObjectAttach;
-                float fPosX, fPosY, fPosZ;
-                float fDirX, fDirY, fDirZ;
-
-                char *p_cToken = strtok(cTempLine, ",");
-                strncpy(cEffectName, p_cToken, 31);
-                p_cToken = strtok(NULL, ",");
-                iStartTime = atoi(p_cToken);
-                p_cToken = strtok(NULL, ",");
-                iDuration = atoi(p_cToken);
-                p_cToken = strtok(NULL, ",");
-                iObjectAttach = atoi(p_cToken);
-                p_cToken = strtok(NULL, ",");
-                strncpy(cItemAttach, p_cToken, 31);
-
-                p_cToken = strtok(NULL, ",");
-                fPosX = atof(p_cToken);
-                p_cToken = strtok(NULL, ",");
-                fPosY = atof(p_cToken);
-                p_cToken = strtok(NULL, ",");
-                fPosZ = atof(p_cToken);
-                p_cToken = strtok(NULL, ",");
-                fDirX = atof(p_cToken);
-                p_cToken = strtok(NULL, ",");
-                fDirY = atof(p_cToken);
-                p_cToken = strtok(NULL, ",");
-                fDirZ = atof(p_cToken);
-
-                ms_pParticleEffects[ms_iNumParticleEffects].mp_fxSystem = NULL;
-                ms_pParticleEffects[ms_iNumParticleEffects].m_iStartTime = iStartTime;
-                ms_pParticleEffects[ms_iNumParticleEffects].m_iDuration = iDuration;
-                ms_pParticleEffects[ms_iNumParticleEffects].m_iObjectAttach = iObjectAttach;
-                strcpy(ms_pParticleEffects[ms_iNumParticleEffects].m_cItemAttach, cItemAttach);
-                ms_pParticleEffects[ms_iNumParticleEffects].m_fPosX = fPosX;
-                ms_pParticleEffects[ms_iNumParticleEffects].m_fPosY = fPosY;
-                ms_pParticleEffects[ms_iNumParticleEffects].m_fPosZ = fPosZ;
-                ms_pParticleEffects[ms_iNumParticleEffects].m_fDirX = fDirX;
-                ms_pParticleEffects[ms_iNumParticleEffects].m_fDirY = fDirY;
-                ms_pParticleEffects[ms_iNumParticleEffects].m_fDirZ = fDirZ;
-                ms_pParticleEffects[ms_iNumParticleEffects].m_bPlaying = false;
-                ms_pParticleEffects[ms_iNumParticleEffects].m_bPlayed = false;
-
-                strcpy(ms_pParticleEffects[ms_iNumParticleEffects].m_cEffectName, cEffectName);
-                ms_iNumParticleEffects++;
-                break;
-            }
-            }
-        }
-    }
-
-    delete[] p_cTempData;
-
-    if (bFoundExtraCol == false)
-        CTimeCycle::StopExtraColour(false);
-
-    for (i = 0; i < ms_numAppendObjectNames; i++)
-    {
-        strcpy(ms_cLoadObjectName[ms_numLoadObjectNames], ms_cAppendObjectName[i]);
-        strcpy(ms_cLoadAnimName[ms_numLoadObjectNames], ms_cAppendAnimName[i]);
-        ms_iModelIndex[ms_numLoadObjectNames] = SPECIAL_MODEL;
-
-        ms_numLoadObjectNames++;
-    }
-
-    ms_numAppendObjectNames = 0;
-
-    if (ms_numLoadObjectNames == 0)
-    {
-        LoadCutsceneData_postload();
-        return;
-    }
-
-    for (i = 0; i < ms_numLoadObjectNames; i++)
-    {
-        if (_stricmp(ms_cLoadObjectName[i], "csplay") == 0)
-        {
-            ms_iModelIndex[i] = SPECIAL_CHAR;
-        }
-        else if (ms_iModelIndex[i] == SPECIAL_MODEL)
-        {
-            int32 index;
-            if (CModelInfo::GetModelInfo(ms_cLoadObjectName[i], &index))
-            {
-                ms_iModelIndex[i] = index;
-                CStreaming::RequestModel(index, STRFLAG_MISSION_REQUIRED | STRFLAG_FORCE_LOAD | STRFLAG_PRIORITY_LOAD);
-            }
-            else
-            {
-                ms_iModelIndex[i] = iSpecialModelIndex + 300;
-                CStreaming::RequestSpecialModel(ms_iModelIndex[i], ms_cLoadObjectName[i],
-                                                STRFLAG_MISSION_REQUIRED | STRFLAG_FORCE_LOAD | STRFLAG_PRIORITY_LOAD);
-                iSpecialModelIndex++;
-
-                while (CStreaming::HasModelLoaded(iSpecialModelIndex + 300))
-                    iSpecialModelIndex++;
-            }
-        }
-        else if (ms_iModelIndex[i] == SPECIAL_REPEAT)
-        {
-            ms_iModelIndex[i] = ms_iModelIndex[i - 1];
-        }
-    }
-
-    CStreaming::LoadAllRequestedModels(true);
-
-    ms_cutsceneLoadStatus = CUTS_LOADING;
-}
-
 void CCutsceneMgr::HideRequestedObjects()
 {
     int32 iIndex;
@@ -980,6 +584,402 @@ bool CCutsceneMgr::HasCutsceneFinished()
     if (bCameraAvailable)
         return TheCamera.GetPositionAlongSpline() == 1.0f;
     return true;
+}
+
+void CCutsceneMgr::LoadCutsceneData_preload()
+{
+    uint32 size, posn;
+    RwStream *pStream;
+    char *p_cTempData;
+    const char *p_cTempCurr;
+    char cTempLine[1024];
+    int32 iSpecialCharIndex = 0;
+    int32 iSpecialModelIndex = 0;
+    int32 i;
+
+    if (CGeneral::faststricmp(ms_cutsceneName, "finale"))
+    {
+        Int16 TrackID = FindCutsceneAudioTrackId(ms_cutsceneName);
+
+        if (TrackID != -1)
+            AudioEngine.PreloadCutsceneTrack(TrackID, true);
+    }
+
+    for (i = 300; i <= 319; i++)
+    {
+        if (CModelInfo::GetModelInfo(i)->GetNumRefs() > 0)
+            continue;
+
+        if (CStreaming::HasModelLoaded(i))
+            CStreaming::RemoveModel(i);
+
+        CModelInfo::GetModelInfo(i)->SetModelName("&*%");
+    }
+
+    m_PrevExtraColour = CTimeCycle::m_ExtraColour;
+    m_PrevExtraColourOn = CTimeCycle::m_bExtraColourOn;
+    m_fPrevPedDensity = CPopulation::PedDensityMultiplier;
+    m_fPrevCarDensity = CCarCtrl::CarDensityMultiplier;
+
+    ms_cutsceneOffset = CVector(0.0f, 0.0f, 0.0f);
+
+    ms_numTextOutput = 0;
+    ms_currTextOutput = 0;
+    ms_numLoadObjectNames = 0;
+    ms_numUncompressedCutsceneAnims = 0;
+    ms_numAttachObjectToBones = 0;
+    ms_iNumHiddenEntities = 0;
+    ms_iNumParticleEffects = 0;
+    g_bCutSceneFinishing = false;
+
+    for (i = 0; i < 8; i++)
+        ms_aUncompressedCutsceneAnims[i][0] = '\0';
+
+    for (i = 0; i < 50; i++)
+        ms_iModelIndex[i] = 0;
+
+    TheCamera.SetNearClipScript(0.1f);
+    CRubbish::SetVisibility(false);
+
+    CPlayerPed *pPlayerPed = FindPlayerPed();
+    CPlayerInfo *pPlayer = &CWorld::Players[CWorld::PlayerInFocus];
+
+    pPlayerPed->GetPlayerWanted()->ClearQdCrimes();
+
+    pPlayerPed->m_nFlags.bIsVisible = false;
+    pPlayerPed->ResetSprintEnergy();
+    CPad::GetPad(0)->DisableControlsCutscenes();
+
+    pPlayer->MakePlayerSafe(true, 10000.0f);
+
+    sprintf(gString, "%s.CUT", ms_cutsceneName);
+
+    if (ms_pCutsceneDir->FindItem(gString, posn, size) == false)
+    {
+        LoadCutsceneData_postload();
+        return;
+    }
+
+    // the directory gives the file's position and size in 2048-byte sectors
+    posn *= 2048;
+    size *= 2048;
+
+    p_cTempData = new char[size];
+
+    pStream = RwStreamOpen(rwSTREAMFILENAME, rwSTREAMREAD, "ANIM\\CUTS.IMG");
+
+    RwStreamSkip(pStream, posn);
+    RwStreamRead(pStream, p_cTempData, size);
+    RwStreamClose(pStream, NULL);
+
+    p_cTempCurr = p_cTempData;
+
+    // the section of the .CUT file being read: a section name line starts one, "end" closes it
+    enum
+    {
+        LS_NOTHING,
+        LS_INFO,
+        LS_MODEL,
+        LS_TEXT,
+        LS_UNCOMPRESSED,
+        LS_ATTACH,
+        LS_REMOVE,
+        LS_PEFFECT,
+        LS_EXTRACOL,
+    };
+
+    uint32 loadState = LS_NOTHING;
+    bool bFoundExtraCol = false;
+
+    while ((p_cTempCurr = GetNextLine(p_cTempCurr, cTempLine, 1024)) != NULL)
+    {
+        if (CGeneral::faststrcmp(cTempLine, "end") == 0)
+        {
+            loadState = LS_NOTHING;
+        }
+        else
+        {
+            switch (loadState)
+            {
+            case LS_NOTHING:
+                if (CGeneral::faststrcmp(cTempLine, "info") == 0)
+                    loadState = LS_INFO;
+                if (CGeneral::faststrcmp(cTempLine, "model") == 0)
+                    loadState = LS_MODEL;
+                if (CGeneral::faststrcmp(cTempLine, "text") == 0)
+                    loadState = LS_TEXT;
+                if (CGeneral::faststrcmp(cTempLine, "uncompress") == 0)
+                    loadState = LS_UNCOMPRESSED;
+                if (CGeneral::faststrcmp(cTempLine, "attach") == 0)
+                    loadState = LS_ATTACH;
+                if (CGeneral::faststrcmp(cTempLine, "remove") == 0)
+                    loadState = LS_REMOVE;
+                if (CGeneral::faststrcmp(cTempLine, "peffect") == 0)
+                    loadState = LS_PEFFECT;
+                if (CGeneral::faststrcmp(cTempLine, "extracol") == 0)
+                    loadState = LS_EXTRACOL;
+                break;
+            case LS_EXTRACOL:
+                if (bFoundExtraCol == false)
+                {
+                    int32 iExtraCol;
+                    sscanf(cTempLine, "%d", &iExtraCol);
+
+                    if (iExtraCol)
+                    {
+                        iExtraCol--;
+                        CTimeCycle::StartExtraColour(iExtraCol, false);
+                        bFoundExtraCol = true;
+                    }
+                    // not in Android's, but the original stores false here: this path jumps back to the
+                    // `mov byte ptr [esp+13h], 0` of bFoundExtraCol's initialisation before the loop (5b09c4), which
+                    // cl only cross-jumps to from a path that ends in the same store
+                    else
+                        bFoundExtraCol = false;
+                }
+                break;
+            case LS_INFO:
+                if (CGeneral::faststrncmp(cTempLine, "offset", 6) == 0)
+                {
+                    float fX, fY, fZ;
+
+                    sscanf(&cTempLine[7], "%f %f %f", &fX, &fY, &fZ);
+
+                    CPed *pPed = FindPlayerPed();
+
+                    if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle)
+                    {
+                        CTaskSimpleCarSetPedOut taskSetPedOutCar(pPed->m_pMyVehicle, 0, true);
+                        taskSetPedOutCar.SetIsWarpingPedOutOfCar();
+                        taskSetPedOutCar.ProcessPed(pPed);
+                    }
+
+                    SetCutsceneOffset(CVector(fX, fY, fZ));
+
+                    CIplStore::AddIplsNeededAtPosn(ms_cutsceneOffset);
+
+                    CStreaming::SetLoadVehiclesInLoadScene(false);
+                    CStreaming::LoadScene(CVector(fX, fY, fZ));
+                    CStreaming::SetLoadVehiclesInLoadScene(true);
+                }
+                break;
+            case LS_MODEL:
+            {
+                uint32 type;
+                char cName[32];
+                char cAnimName[32];
+
+                char *p_cToken = strtok(cTempLine, " ,");
+                sscanf(p_cToken, "%d", &type);
+
+                p_cToken = strtok(NULL, " ,");
+                strcpy(cName, p_cToken);
+
+                p_cToken = strtok(NULL, " ,");
+
+                _strlwr(cName);
+
+                bool bFirst = true;
+
+                while (p_cToken)
+                {
+                    cAnimName[0] = '\0';
+
+                    strcpy(cAnimName, p_cToken);
+                    _strlwr(cAnimName);
+
+                    strcpy(ms_cLoadObjectName[ms_numLoadObjectNames], cName);
+                    strcpy(ms_cLoadAnimName[ms_numLoadObjectNames], cAnimName);
+
+                    if (bFirst)
+                    {
+                        bFirst = false;
+                        ms_iModelIndex[ms_numLoadObjectNames] = SPECIAL_MODEL;
+                        ms_bRepeatObject[ms_numLoadObjectNames] = false;
+                    }
+                    else
+                    {
+                        ms_bRepeatObject[ms_numLoadObjectNames] = true;
+                        ms_iModelIndex[ms_numLoadObjectNames] = SPECIAL_REPEAT;
+                    }
+
+                    ms_numLoadObjectNames++;
+
+                    p_cToken = strtok(NULL, " ,");
+                }
+                break;
+            }
+            case LS_TEXT:
+            {
+                uint32 begin, length;
+                char cName[8];
+                UInt8 loop;
+
+                sscanf(cTempLine, "%d,%d,%s", &begin, &length, cName);
+
+                loop = 0;
+                while (loop < strlen(cName))
+                {
+                    if ((cName[loop] >= 'a') && (cName[loop] <= 'z'))
+                        cName[loop] -= 32;
+
+                    loop++;
+                }
+
+                strcpy(ms_cTextOutput[ms_numTextOutput], cName);
+                ms_iTextStartTime[ms_numTextOutput] = begin;
+                ms_iTextDuration[ms_numTextOutput] = length;
+
+                ms_numTextOutput++;
+                break;
+            }
+            case LS_UNCOMPRESSED:
+            {
+                char *p_cToken = strtok(cTempLine, " ,");
+                LoadAnimationUncompressed(p_cToken);
+                break;
+            }
+            case LS_ATTACH:
+            {
+                uint32 parent, child, boneid;
+
+                sscanf(cTempLine, "%d,%d,%d", &parent, &child, &boneid);
+
+                ms_iAttachObjectToBone[ms_numAttachObjectToBones][CUTS_ATTACH_PARENTID] = parent;
+                ms_iAttachObjectToBone[ms_numAttachObjectToBones][CUTS_ATTACH_CHILDID] = child;
+                ms_iAttachObjectToBone[ms_numAttachObjectToBones][CUTS_ATTACH_BONEID] = boneid;
+                ms_numAttachObjectToBones++;
+                break;
+            }
+            case LS_REMOVE:
+            {
+                char cObjectName[32];
+                float fXPos, fYPos, fZPos;
+
+                sscanf(cTempLine, "%f,%f,%f,%s", &fXPos, &fYPos, &fZPos, cObjectName);
+
+                ms_crToHideItems[ms_iNumHiddenEntities].m_fX = fXPos;
+                ms_crToHideItems[ms_iNumHiddenEntities].m_fY = fYPos;
+                ms_crToHideItems[ms_iNumHiddenEntities].m_fZ = fZPos;
+                strcpy(ms_crToHideItems[ms_iNumHiddenEntities].m_cObjectName, cObjectName);
+                ms_iNumHiddenEntities++;
+                break;
+            }
+            case LS_PEFFECT:
+            {
+                char cEffectName[32];
+                char cItemAttach[32];
+
+                memset(cEffectName, 0, sizeof(cEffectName));
+                memset(cItemAttach, 0, sizeof(cItemAttach));
+
+                int32 iStartTime, iDuration;
+                int32 iObjectAttach;
+                float fPosX, fPosY, fPosZ;
+                float fDirX, fDirY, fDirZ;
+
+                char *p_cToken = strtok(cTempLine, ",");
+                strncpy(cEffectName, p_cToken, 31);
+                p_cToken = strtok(NULL, ",");
+                iStartTime = atoi(p_cToken);
+                p_cToken = strtok(NULL, ",");
+                iDuration = atoi(p_cToken);
+                p_cToken = strtok(NULL, ",");
+                iObjectAttach = atoi(p_cToken);
+                p_cToken = strtok(NULL, ",");
+                strncpy(cItemAttach, p_cToken, 31);
+
+                p_cToken = strtok(NULL, ",");
+                fPosX = atof(p_cToken);
+                p_cToken = strtok(NULL, ",");
+                fPosY = atof(p_cToken);
+                p_cToken = strtok(NULL, ",");
+                fPosZ = atof(p_cToken);
+                p_cToken = strtok(NULL, ",");
+                fDirX = atof(p_cToken);
+                p_cToken = strtok(NULL, ",");
+                fDirY = atof(p_cToken);
+                p_cToken = strtok(NULL, ",");
+                fDirZ = atof(p_cToken);
+
+                ms_pParticleEffects[ms_iNumParticleEffects].mp_fxSystem = NULL;
+                ms_pParticleEffects[ms_iNumParticleEffects].m_iStartTime = iStartTime;
+                ms_pParticleEffects[ms_iNumParticleEffects].m_iDuration = iDuration;
+                ms_pParticleEffects[ms_iNumParticleEffects].m_iObjectAttach = iObjectAttach;
+                strcpy(ms_pParticleEffects[ms_iNumParticleEffects].m_cItemAttach, cItemAttach);
+                ms_pParticleEffects[ms_iNumParticleEffects].m_fPosX = fPosX;
+                ms_pParticleEffects[ms_iNumParticleEffects].m_fPosY = fPosY;
+                ms_pParticleEffects[ms_iNumParticleEffects].m_fPosZ = fPosZ;
+                ms_pParticleEffects[ms_iNumParticleEffects].m_fDirX = fDirX;
+                ms_pParticleEffects[ms_iNumParticleEffects].m_fDirY = fDirY;
+                ms_pParticleEffects[ms_iNumParticleEffects].m_fDirZ = fDirZ;
+                ms_pParticleEffects[ms_iNumParticleEffects].m_bPlaying = false;
+                ms_pParticleEffects[ms_iNumParticleEffects].m_bPlayed = false;
+
+                strcpy(ms_pParticleEffects[ms_iNumParticleEffects].m_cEffectName, cEffectName);
+                ms_iNumParticleEffects++;
+                break;
+            }
+            }
+        }
+    }
+
+    delete[] p_cTempData;
+
+    if (bFoundExtraCol == false)
+        CTimeCycle::StopExtraColour(false);
+
+    for (i = 0; i < ms_numAppendObjectNames; i++)
+    {
+        strcpy(ms_cLoadObjectName[ms_numLoadObjectNames], ms_cAppendObjectName[i]);
+        strcpy(ms_cLoadAnimName[ms_numLoadObjectNames], ms_cAppendAnimName[i]);
+        ms_iModelIndex[ms_numLoadObjectNames] = SPECIAL_MODEL;
+
+        ms_numLoadObjectNames++;
+    }
+
+    ms_numAppendObjectNames = 0;
+
+    if (ms_numLoadObjectNames == 0)
+    {
+        LoadCutsceneData_postload();
+        return;
+    }
+
+    for (i = 0; i < ms_numLoadObjectNames; i++)
+    {
+        if (_stricmp(ms_cLoadObjectName[i], "csplay") == 0)
+        {
+            ms_iModelIndex[i] = SPECIAL_CHAR;
+        }
+        else if (ms_iModelIndex[i] == SPECIAL_MODEL)
+        {
+            int32 index;
+            if (CModelInfo::GetModelInfo(ms_cLoadObjectName[i], &index))
+            {
+                ms_iModelIndex[i] = index;
+                CStreaming::RequestModel(index, STRFLAG_MISSION_REQUIRED | STRFLAG_FORCE_LOAD | STRFLAG_PRIORITY_LOAD);
+            }
+            else
+            {
+                ms_iModelIndex[i] = iSpecialModelIndex + 300;
+                CStreaming::RequestSpecialModel(ms_iModelIndex[i], ms_cLoadObjectName[i],
+                                                STRFLAG_MISSION_REQUIRED | STRFLAG_FORCE_LOAD | STRFLAG_PRIORITY_LOAD);
+                iSpecialModelIndex++;
+
+                while (CStreaming::HasModelLoaded(iSpecialModelIndex + 300))
+                    iSpecialModelIndex++;
+            }
+        }
+        else if (ms_iModelIndex[i] == SPECIAL_REPEAT)
+        {
+            ms_iModelIndex[i] = ms_iModelIndex[i - 1];
+        }
+    }
+
+    CStreaming::LoadAllRequestedModels(true);
+
+    ms_cutsceneLoadStatus = CUTS_LOADING;
 }
 
 void CCutsceneMgr::LoadCutsceneData_loading()

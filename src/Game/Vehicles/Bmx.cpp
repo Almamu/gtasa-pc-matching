@@ -163,119 +163,6 @@ void CBmx::ProcessControl()
     }
 }
 
-void CBmx::ProcessBunnyHop()
-{
-    CAnimBlendAssociation *pAnimHop = NULL;
-    if (pDriver)
-        pAnimHop = RpAnimBlendClumpGetAssociation((RpClump *)pDriver->m_pRwObject, ANIM_BIKE_BUNNYHOP);
-
-    if (GetStatus() == STATUS_PLAYER && pDriver && pDriver->IsPlayer())
-    {
-        CPad *pPad = ((CPlayerPed *)pDriver)->GetPadFromPlayer();
-
-        if (pPad->NewState.LeftShoulder1 && !pPad->OldState.LeftShoulder1 && !pPad->DisablePlayerControls &&
-            m_fControlJump == 0.0f)
-        {
-            m_fControlJump += CTimer::GetTimeStep();
-            pAnimHop = CAnimManager::BlendAnimation((RpClump *)pDriver->m_pRwObject, RideAnimData.m_animGroup,
-                                                    ANIM_BIKE_BUNNYHOP, 8.0f);
-            pAnimHop->SetCurrentTime(0.0f);
-            pAnimHop->ClearFlag(ABA_FLAG_ISPLAYING);
-        }
-
-        if (m_fControlJump > 0.0f)
-        {
-            if (pPad->DisablePlayerControls)
-            {
-                m_fControlJump = 0.0f;
-                if (pAnimHop)
-                {
-                    pAnimHop->SetFlag(ABA_FLAG_ISPLAYING);
-                    pAnimHop->SetBlendDelta(-8.0f);
-                    pAnimHop->SetFlag(ABA_FLAG_ISBLENDAUTOREMOVE);
-                }
-            }
-            else if (pAnimHop == NULL)
-            {
-                m_fControlJump = 0.0f;
-            }
-            else if (pPad->NewState.LeftShoulder1 && !pAnimHop->IsFlagSet(ABA_FLAG_ISPLAYING))
-            {
-                m_fControlJump += CTimer::GetTimeStep();
-                if (m_fControlJump > MAX_JUMP_CONTROL)
-                    m_fControlJump = MAX_JUMP_CONTROL;
-
-                pAnimHop->SetCurrentTime(m_fControlJump / MAX_JUMP_CONTROL * MAX_CROUCH_ANIM_POS);
-            }
-            else if (!pAnimHop->IsFlagSet(ABA_FLAG_ISPLAYING))
-            {
-                if (pAnimHop->GetCurrentTime() < MAX_CROUCH_ANIM_POS)
-                {
-                    float fNewTime = (MAX_CROUCH_ANIM_POS - pAnimHop->GetCurrentTime()) / MAX_CROUCH_ANIM_POS;
-                    fNewTime *= pAnimHop->GetTotalTime() - MAX_CROUCH_ANIM_POS;
-                    fNewTime += MAX_CROUCH_ANIM_POS;
-                    pAnimHop->SetCurrentTime(fNewTime);
-                }
-
-                pAnimHop->SetSpeed(BMX_BUNNYHOP_JUMPPLAYSPEED);
-                pAnimHop->SetFlag(ABA_FLAG_ISPLAYING);
-                pAnimHop->SetFinishCallback(LaunchBunnyHopCB, this);
-            }
-        }
-        else if (pAnimHop)
-        {
-            pAnimHop->SetFlag(ABA_FLAG_ISPLAYING);
-            pAnimHop->SetBlendDelta(-8.0f);
-            pAnimHop->SetFlag(ABA_FLAG_ISBLENDAUTOREMOVE);
-        }
-
-        if (pAnimHop && pAnimHop->GetBlendAmount() > 0.5f)
-        {
-            SetGasPedal(0.0f);
-            FindPlayerPed()->GetPlayerData()->m_fSprintControlCounter = 0.0f;
-
-            if (!GetIsHandbrakeOn() && (m_aWheelRatios[0] < 1.0f || m_aWheelRatios[1] < 1.0f ||
-                                        m_aWheelRatios[2] < 1.0f || m_aWheelRatios[3] < 1.0f))
-                m_bIsFreewheeling = true;
-        }
-    }
-    else if (pAnimHop)
-    {
-        pAnimHop->SetFlag(ABA_FLAG_ISPLAYING);
-        pAnimHop->SetBlendDelta(-8.0f);
-        pAnimHop->SetFlag(ABA_FLAG_ISBLENDAUTOREMOVE);
-    }
-}
-
-void CBmx::LaunchBunnyHopCB(CAnimBlendAssociation *pAnim, void *pData)
-{
-    CBmx *pBmx = (CBmx *)pData;
-
-    if ((pBmx->m_aWheelCounts[0] > 0.0f || pBmx->m_aWheelCounts[1] > 0.0f) &&
-        (pBmx->m_aWheelCounts[2] > 0.0f || pBmx->m_aWheelCounts[3] > 0.0f))
-    {
-        float fJumpForce = MIN(1.0f, pBmx->m_fControlJump / MAX_JUMP_CONTROL) + 1.0f;
-
-        if (pBmx->GetStatus() == STATUS_PLAYER)
-            fJumpForce *= CStats::GetFatAndMuscleModifier(STAT_MODIFIER_BMX_BUNNYHOP);
-
-        if (CCheat::IsCheatActive(CCheat::CJPHONEHOME_CHEAT))
-            fJumpForce *= 5.0f;
-
-        pBmx->ApplyMoveForce(BMX_BUNNYHOP_FORCE * pBmx->m_fMass * fJumpForce * pBmx->GetMatrix().GetUp());
-        pBmx->ApplyTurnForce(BMX_BUNNYHOP_TURNF * pBmx->m_fTurnMass * fJumpForce * pBmx->GetMatrix().GetUp(),
-                             pBmx->GetMatrix().GetForward());
-    }
-}
-
-void CBmx::GetFrameOffset(float &fZOffset, float &fAngleOffset)
-{
-    float fMoveFront = m_aWheelSuspensionHeights[0] - m_aWheelOrigHeights[0];
-    float fMoveRear = m_aWheelSuspensionHeights[1] - m_aWheelOrigHeights[1];
-    fZOffset = m_fMidWheelFracY * fMoveRear + fMoveFront * (1.0f - m_fMidWheelFracY);
-    fAngleOffset = CMaths::ATan2(fMoveFront - fMoveRear, m_fMidWheelDistY);
-}
-
 void CBmx::ProcessDrivingAnims(CPed *pPed, bool8 playRadioAnim)
 {
     if (m_nFlags.bOffscreen && (pPed == NULL || !pPed->IsPlayer()))
@@ -517,6 +404,119 @@ void CBmx::ProcessDrivingAnims(CPed *pPed, bool8 playRadioAnim)
 
     m_fPedalAngleL = -m_fCrankAngle;
     m_fPedalAngleR = -m_fCrankAngle;
+}
+
+void CBmx::LaunchBunnyHopCB(CAnimBlendAssociation *pAnim, void *pData)
+{
+    CBmx *pBmx = (CBmx *)pData;
+
+    if ((pBmx->m_aWheelCounts[0] > 0.0f || pBmx->m_aWheelCounts[1] > 0.0f) &&
+        (pBmx->m_aWheelCounts[2] > 0.0f || pBmx->m_aWheelCounts[3] > 0.0f))
+    {
+        float fJumpForce = MIN(1.0f, pBmx->m_fControlJump / MAX_JUMP_CONTROL) + 1.0f;
+
+        if (pBmx->GetStatus() == STATUS_PLAYER)
+            fJumpForce *= CStats::GetFatAndMuscleModifier(STAT_MODIFIER_BMX_BUNNYHOP);
+
+        if (CCheat::IsCheatActive(CCheat::CJPHONEHOME_CHEAT))
+            fJumpForce *= 5.0f;
+
+        pBmx->ApplyMoveForce(BMX_BUNNYHOP_FORCE * pBmx->m_fMass * fJumpForce * pBmx->GetMatrix().GetUp());
+        pBmx->ApplyTurnForce(BMX_BUNNYHOP_TURNF * pBmx->m_fTurnMass * fJumpForce * pBmx->GetMatrix().GetUp(),
+                             pBmx->GetMatrix().GetForward());
+    }
+}
+
+void CBmx::GetFrameOffset(float &fZOffset, float &fAngleOffset)
+{
+    float fMoveFront = m_aWheelSuspensionHeights[0] - m_aWheelOrigHeights[0];
+    float fMoveRear = m_aWheelSuspensionHeights[1] - m_aWheelOrigHeights[1];
+    fZOffset = m_fMidWheelFracY * fMoveRear + fMoveFront * (1.0f - m_fMidWheelFracY);
+    fAngleOffset = CMaths::ATan2(fMoveFront - fMoveRear, m_fMidWheelDistY);
+}
+
+void CBmx::ProcessBunnyHop()
+{
+    CAnimBlendAssociation *pAnimHop = NULL;
+    if (pDriver)
+        pAnimHop = RpAnimBlendClumpGetAssociation((RpClump *)pDriver->m_pRwObject, ANIM_BIKE_BUNNYHOP);
+
+    if (GetStatus() == STATUS_PLAYER && pDriver && pDriver->IsPlayer())
+    {
+        CPad *pPad = ((CPlayerPed *)pDriver)->GetPadFromPlayer();
+
+        if (pPad->NewState.LeftShoulder1 && !pPad->OldState.LeftShoulder1 && !pPad->DisablePlayerControls &&
+            m_fControlJump == 0.0f)
+        {
+            m_fControlJump += CTimer::GetTimeStep();
+            pAnimHop = CAnimManager::BlendAnimation((RpClump *)pDriver->m_pRwObject, RideAnimData.m_animGroup,
+                                                    ANIM_BIKE_BUNNYHOP, 8.0f);
+            pAnimHop->SetCurrentTime(0.0f);
+            pAnimHop->ClearFlag(ABA_FLAG_ISPLAYING);
+        }
+
+        if (m_fControlJump > 0.0f)
+        {
+            if (pPad->DisablePlayerControls)
+            {
+                m_fControlJump = 0.0f;
+                if (pAnimHop)
+                {
+                    pAnimHop->SetFlag(ABA_FLAG_ISPLAYING);
+                    pAnimHop->SetBlendDelta(-8.0f);
+                    pAnimHop->SetFlag(ABA_FLAG_ISBLENDAUTOREMOVE);
+                }
+            }
+            else if (pAnimHop == NULL)
+            {
+                m_fControlJump = 0.0f;
+            }
+            else if (pPad->NewState.LeftShoulder1 && !pAnimHop->IsFlagSet(ABA_FLAG_ISPLAYING))
+            {
+                m_fControlJump += CTimer::GetTimeStep();
+                if (m_fControlJump > MAX_JUMP_CONTROL)
+                    m_fControlJump = MAX_JUMP_CONTROL;
+
+                pAnimHop->SetCurrentTime(m_fControlJump / MAX_JUMP_CONTROL * MAX_CROUCH_ANIM_POS);
+            }
+            else if (!pAnimHop->IsFlagSet(ABA_FLAG_ISPLAYING))
+            {
+                if (pAnimHop->GetCurrentTime() < MAX_CROUCH_ANIM_POS)
+                {
+                    float fNewTime = (MAX_CROUCH_ANIM_POS - pAnimHop->GetCurrentTime()) / MAX_CROUCH_ANIM_POS;
+                    fNewTime *= pAnimHop->GetTotalTime() - MAX_CROUCH_ANIM_POS;
+                    fNewTime += MAX_CROUCH_ANIM_POS;
+                    pAnimHop->SetCurrentTime(fNewTime);
+                }
+
+                pAnimHop->SetSpeed(BMX_BUNNYHOP_JUMPPLAYSPEED);
+                pAnimHop->SetFlag(ABA_FLAG_ISPLAYING);
+                pAnimHop->SetFinishCallback(LaunchBunnyHopCB, this);
+            }
+        }
+        else if (pAnimHop)
+        {
+            pAnimHop->SetFlag(ABA_FLAG_ISPLAYING);
+            pAnimHop->SetBlendDelta(-8.0f);
+            pAnimHop->SetFlag(ABA_FLAG_ISBLENDAUTOREMOVE);
+        }
+
+        if (pAnimHop && pAnimHop->GetBlendAmount() > 0.5f)
+        {
+            SetGasPedal(0.0f);
+            FindPlayerPed()->GetPlayerData()->m_fSprintControlCounter = 0.0f;
+
+            if (!GetIsHandbrakeOn() && (m_aWheelRatios[0] < 1.0f || m_aWheelRatios[1] < 1.0f ||
+                                        m_aWheelRatios[2] < 1.0f || m_aWheelRatios[3] < 1.0f))
+                m_bIsFreewheeling = true;
+        }
+    }
+    else if (pAnimHop)
+    {
+        pAnimHop->SetFlag(ABA_FLAG_ISPLAYING);
+        pAnimHop->SetBlendDelta(-8.0f);
+        pAnimHop->SetFlag(ABA_FLAG_ISBLENDAUTOREMOVE);
+    }
 }
 
 void CBmx::PreRender()

@@ -98,6 +98,22 @@ RwObject *CAtomicModelInfo::CreateInstance(RwMatrix *pMatrix)
     return (RwObject *)pAtomic;
 }
 
+RwObject *CAtomicModelInfo::CreateInstance()
+{
+    if (m_pRwObject == NULL)
+        return NULL;
+
+    AddRef();
+
+    RpAtomic *pAtomic = RpAtomicClone((RpAtomic *)m_pRwObject);
+    RwFrame *pFrame = RwFrameCreate();
+    RpAtomicSetFrame(pAtomic, pFrame);
+
+    RemoveRef();
+
+    return (RwObject *)pAtomic;
+}
+
 // The prefix tables are locals here, built on the stack after the upgrade test, where Android's are static. Their
 // terminators are `{NULL}` with the id left to the zero fill: written out as `{NULL, 0}`, cl folds each loop's first
 // NULL test and keeps `this` and pName in registers (43 masked instructions off).
@@ -150,22 +166,6 @@ void CAtomicModelInfo::SetupVehicleUpgradeFlags(const char *pName)
             return;
         }
     }
-}
-
-RwObject *CAtomicModelInfo::CreateInstance()
-{
-    if (m_pRwObject == NULL)
-        return NULL;
-
-    AddRef();
-
-    RpAtomic *pAtomic = RpAtomicClone((RpAtomic *)m_pRwObject);
-    RwFrame *pFrame = RwFrameCreate();
-    RpAtomicSetFrame(pAtomic, pFrame);
-
-    RemoveRef();
-
-    return (RwObject *)pAtomic;
 }
 
 CTimeInfo *CTimeInfo::FindOtherTimeModel(const char *pName)

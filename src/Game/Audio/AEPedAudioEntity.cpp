@@ -167,33 +167,6 @@ void CAEPedAudioEntity::UpdateJetPack(float fThrust, float fAngle)
     }
 }
 
-void CAEPedAudioEntity::StopJetPackSound()
-{
-    if (m_pJetPackThrustSound)
-    {
-        m_pJetPackThrustSound->StopSoundAndForget();
-        m_pJetPackThrustSound = NULL;
-    }
-
-    if (m_pJetPackGasSound)
-    {
-        m_pJetPackGasSound->StopSoundAndForget();
-        m_pJetPackGasSound = NULL;
-    }
-
-    if (m_pJetPackRoarSound)
-    {
-        m_pJetPackRoarSound->StopSoundAndForget();
-        m_pJetPackRoarSound = NULL;
-    }
-}
-
-// Empty in this build, as in Android's: nothing starts m_pWindRushSound. PC has it here (nullsub_266, a bare `ret 8` for
-// the two floats), where Android's file has it last.
-void CAEPedAudioEntity::PlayWindRush(float fVolume, float fFrequency)
-{
-}
-
 void CAEPedAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
 {
     float fEventVolume, fOldEmittedVolume;
@@ -1226,6 +1199,33 @@ void CAEPedAudioEntity::TurnOffJetPack()
 {
     StopJetPackSound();
     m_bJetPackOn = false;
+}
+
+void CAEPedAudioEntity::StopJetPackSound()
+{
+    if (m_pJetPackThrustSound)
+    {
+        m_pJetPackThrustSound->StopSoundAndForget();
+        m_pJetPackThrustSound = NULL;
+    }
+
+    if (m_pJetPackGasSound)
+    {
+        m_pJetPackGasSound->StopSoundAndForget();
+        m_pJetPackGasSound = NULL;
+    }
+
+    if (m_pJetPackRoarSound)
+    {
+        m_pJetPackRoarSound->StopSoundAndForget();
+        m_pJetPackRoarSound = NULL;
+    }
+}
+
+// Empty in this build, as in Android's: nothing starts m_pWindRushSound. PC has it here (nullsub_266, a bare `ret 8` for
+// the two floats), where Android's file has it last.
+void CAEPedAudioEntity::PlayWindRush(float fVolume, float fFrequency)
+{
 }
 
 void CAEPedAudioEntity::PlayShirtFlap(float fVolume, float fFrequency)
