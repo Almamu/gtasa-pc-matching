@@ -871,9 +871,10 @@ void CObject::ObjectDamage(float fImpulse, CVector *colPos, CVector *colNormal, 
 
     LastDamagedWeaponType = WeaponUsed;
 
+    bool8 nForceSwitch = false;  // libGTASA's DWARF (1621, const 0)
     int32 fxSystemHitType = 0;
 
-    if (fImpulse * m_pObjectInfo->m_fCollisionDamageMultiplier > 150.0f || m_fHealth == 0.0f)
+    if (fImpulse * m_pObjectInfo->m_fCollisionDamageMultiplier > 150.0f || nForceSwitch || m_fHealth == 0.0f)
     {
         switch (m_nCollisionDamageEffect)
         {
