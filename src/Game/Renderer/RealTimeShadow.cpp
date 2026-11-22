@@ -993,8 +993,8 @@ void CRealTimeShadowManager::DoShadowThisFrame(CPhysical *pPhysical)
 CRealTimeShadow *CRealTimeShadowManager::GetRealTimeShadow(CPhysical *pPhysical)
 {
     CRealTimeShadow *pRealTimeShadow = NULL;
-    bool8 isPlayer = false;
     bool8 shadowsAllowed = true;
+    bool8 isPlayer = false;
     if (pPhysical->GetIsTypePed())
         isPlayer = ((CPed *)pPhysical)->GetPedType() == PEDTYPE_PLAYER1;
 

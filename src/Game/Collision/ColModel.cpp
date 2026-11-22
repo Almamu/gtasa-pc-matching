@@ -500,5 +500,5 @@ void *CColModel::operator new(size_t nSize)
 // One byte: lea eax, [ecx + edx] for the original's [edx + ecx] (symptoms/*pool-delete-lea-operands*)
 void CColModel::operator delete(void *pVoid)
 {
-    CPools::ms_pColModelPool->Delete((CColModel *)pVoid);
+    CPools::GetColModelPool().Delete((CColModel *)pVoid);
 }

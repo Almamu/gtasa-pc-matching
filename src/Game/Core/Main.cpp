@@ -860,8 +860,13 @@ void Render2dStuffAfterFade()
     CCredits::Render();
 }
 
+// libGTASA's DWARF declares MultiPlayerMapDatFiles (4739, no location), as Android's text does. With no parameters
+// its DIE's place can't tell a removed static from a local (#3549). This exe has no table of map .dat names that an
+// initialised static would leave (an uninitialised one cl drops too), so it's written as Android's unused local
 void InitialiseGame()
 {
+    char *MultiPlayerMapDatFiles[8];
+
     version_number = 78;
 
     CGame::Initialise("DATA\\GTA.DAT");

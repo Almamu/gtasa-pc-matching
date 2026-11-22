@@ -1029,7 +1029,7 @@ void CMenuManager::CheckCodesForControls(int WhereInputHasCameFrom)
 void CMenuManager::SaveStatsToFile()
 {
     Char *StatsString;
-    char StatsDate[12];
+    char StatsDate[9];
     char *MissionName;
     FILE *fid;
 

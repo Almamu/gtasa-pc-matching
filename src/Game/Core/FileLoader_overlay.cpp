@@ -340,7 +340,7 @@ int32 CFileLoader::LoadTimeObject(const char *pLine)
         }
     }
 
-    CTimeModelInfo *pModelInfo = CModelInfo::AddTimeModel(modelIndex);
+    CAtomicModelInfo *pModelInfo = CModelInfo::AddTimeModel(modelIndex);
     CTimeInfo *pTimeInfo = pModelInfo->GetTimeInfo();
 
     pModelInfo->SetLodDistance(lodDist);
@@ -912,9 +912,9 @@ static int32 gNumLoadedBuildings;
 
 static void AddBuildingInstancesToWorld(uint32 extra)
 {
-    int32 i;
     CEntity *pEntity;
     CEntity *pLod;
+    int32 i;
 
     // an instance's LOD index counts this file's instances
     for (i = 0; i < gNumLoadedBuildings; i++)
