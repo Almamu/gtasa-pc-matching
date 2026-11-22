@@ -241,6 +241,7 @@ void CPlayerPed::PickWeaponAllowedFor2Player()
 
 void CPlayerPed::UpdateCameraWeaponModes(CPad *pPad)
 {
+    unsigned int CurrentPlayerWeapon = 0;  // unused: libGTASA's DWARF (2017, const 0)
     switch (GetWeapon()->GetWeaponType())
     {
     case WEAPONTYPE_ROCKETLAUNCHER:

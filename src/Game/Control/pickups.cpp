@@ -590,6 +590,9 @@ void CPickups::DoPickUpEffects(CEntity *pEntity)
     Int16 Index;  // into aWeaponDisplay: a weapon type, or one of the slots past the weapons for the other pickups
     float a, ca, sa;
     float Distance;
+    // FAKEMATCH (#3818): libGTASA's DWARF declares an unused bool bDoLightEffect here (2147, const 1, between Distance
+    // and bShine), as Android's text has it. Declared here (the only position its line allows), or anywhere else among
+    // the locals, it is 8 bytes off from +258: a spill slot moves from [esp+0x10] to [esp+0x14] (no added store)
     bool bShine = false;
 
     CPickup *pPickUp = FindPickUpForThisObject((CObject *)pEntity);

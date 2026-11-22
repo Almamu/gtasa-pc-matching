@@ -653,6 +653,9 @@ bool CTaskSimpleFight::FindTargetOnGround(CPed *pPed)
 
     if (m_pTargetEntity == NULL && pPed->IsPlayer())
     {
+        // bDeadPed and bLivePed are unused: libGTASA's DWARF (1734/1735, const 0)
+        bool8 bDeadPed = false;
+        bool8 bLivePed = false;
         float fHeading;
         float fHeadingDiff;
         CVector vecDelta;
@@ -6682,6 +6685,7 @@ CTask *CTaskComplexKillPedOnFootArmed::ControlSubTask(CPed *pPed)
             case CTaskTypes::TASK_COMPLEX_SEEK_ENTITY:
             {
                 bool bStopAndAttack = false;
+                bool bInLeaderFiringLine = false;  // unused: libGTASA's DWARF (7350, const 0)
                 if (!pPed->m_nPedFlags.bStayInSamePlace &&
                     (m_pTargetPed->GetPosition() - pPed->GetPosition()).Magnitude() < pWeaponInfo->GetTargetRange() * 0.5f)
                 {
