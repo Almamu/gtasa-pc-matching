@@ -3973,6 +3973,8 @@ void CTheScripts::Process()
             UseTextCommands = 0;
     }
 
+    Bool8 bBreakOutDueToSingleStep = FALSE;
+
     // ME (#3296): libGTASA's statics TimeToWaitTill and RestoredHealth belong to mobile's mission-retry switch on
     // AllowMissionReplay here (Android's text), which PC doesn't have (rvn, 2026-11-21)
     LocalVariablesForCurrentMission[32] += TimeStep;
@@ -3982,7 +3984,7 @@ void CTheScripts::Process()
 
     CLoadingScreen::NewChunkLoaded();
 
-    while (pCurrent != NULL)
+    while (pCurrent != NULL && !bBreakOutDueToSingleStep)
     {
         ScriptsUpdated++;
         pNextOne = pCurrent->pNext;

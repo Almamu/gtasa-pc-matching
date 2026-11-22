@@ -32,7 +32,8 @@ bool CModelInfoAccelerator::GetModelInfoIdFile()
 
     if (m_bFileFound)
     {
-        CFileMgr::Read(fd, (char *)m_pArrayModelInfoIds, NUM_MODEL_INFO_IDS * sizeof(uint16));
+        int32 sizeRead = NUM_MODEL_INFO_IDS * sizeof(uint16);  // libGTASA's DWARF (66, const 41100)
+        CFileMgr::Read(fd, (char *)m_pArrayModelInfoIds, sizeRead);
         CFileMgr::CloseFile(fd);
     }
 
@@ -47,7 +48,8 @@ void CModelInfoAccelerator::EndOfLoadPhase()
 
         if (fd > 0)
         {
-            CFileMgr::Write(fd, (char *)m_pArrayModelInfoIds, NUM_MODEL_INFO_IDS * sizeof(uint16));
+            int32 sizeWrite = NUM_MODEL_INFO_IDS * sizeof(uint16);  // libGTASA's DWARF (90, const 41100)
+            CFileMgr::Write(fd, (char *)m_pArrayModelInfoIds, sizeWrite);
             CFileMgr::CloseFile(fd);
         }
     }

@@ -543,6 +543,9 @@ bool CShopping::FindSection(int32 fid, const char *pSectionName)
 // cl wouldn't write, so it looks rewritten after compiling
 const char *CShopping::GetNextSection(int32 fid)
 {
+    // inSection and inParentSection are unused: libGTASA's DWARF (742/743, const 0)
+    int32 inSection = 0;
+    int32 inParentSection = 0;
     char *pLine;
 
     while ((pLine = CFileLoader::LoadLine(fid)) != NULL)

@@ -1439,6 +1439,9 @@ void CStreaming::RequestModelStream(int32 ch)
     int32 cdPosn = CdStreamGetLastPosn();
     bool bIsLoadingPed = false;
     bool bIsLoadingLargeFile = false;
+    // bOnHardDrive and bCopyToHardDrive are unused: libGTASA's DWARF (2589/2590, const 0)
+    bool bOnHardDrive = false;
+    bool bCopyToHardDrive = false;
     int32 aIndex[16];
     int32 numIndex = 0;
 

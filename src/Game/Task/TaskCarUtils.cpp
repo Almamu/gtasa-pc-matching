@@ -2272,6 +2272,7 @@ bool CCarEnterExit::IsRoomForPedToLeaveCar(const CVehicle &vehicle, const int iD
     CEntity *TestEntity = NULL;
     TestColPoint.SetPosition(0.0f, 0.0f, 0.0f);
     float Length, ZCeiling, ZFloor;
+    bool bReturnValue = true;  // unused: libGTASA's DWARF (562, const 1)
 
     if (vehicle.GetBaseVehicleType() == VEHICLE_TYPE_BIKE || vehicle.UsesTandemSeating())
     {
