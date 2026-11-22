@@ -55,4 +55,6 @@ so the depth can't choose there. Only the declaration's line and the header's co
 `~/.cache/gtasa-pc/fm/abs-result.txt`, are about 20 for-init counters. Each non-constructor needs splicing:
 CPtrNodeSingleLink::Remove, ~CVehicleStructure's i/pFrame, and the header inlines of CAcquaintance, CDecisionMaker,
 CPointRoute, CPatrolRoute, CEffectUserList and CEscalator. Nobody has spliced an unrolled loop's flat counter for this
-check, so measure it too.
+check, so measure it too. fin (#3838) applied the rule to four functions with the same bytes, among them
+CGame::InitialiseWhenRestarting and CWanted::Update, the second the other way round (`for (uint8 j = i; ...)` from the
+declaration on the for's line). It left the unrolled loops and the header inlines as leads (its PR body lists them).

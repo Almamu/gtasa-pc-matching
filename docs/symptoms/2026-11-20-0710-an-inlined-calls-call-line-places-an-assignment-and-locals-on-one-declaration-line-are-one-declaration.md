@@ -34,5 +34,7 @@ initialiser, and the declaration is backed as `T x = call();`. `FindUpgradeCB` (
 7983. The if's row is 7985:14. nol9 added `int32 upgrade = pUpgradeInfo->GetUpgradeId();`, same bytes. Most of the
 other 100 no-location items nol9 read (nol6's list, without the fragile units) had neither a row nor a call line at
 the declaration, or sat in code where PC's body differs from mobile's, and stayed out
-(`~/.cache/gtasa-pc/fm/nol9-result.txt`). No location doesn't mean the local was never set, either
+(`~/.cache/gtasa-pc/fm/nol9-result.txt`). icl (#3839) then swept
+the call-line rule over 9,147 matched functions and moved 24 declarations onto their initialisers' lines, same bytes
+(its PR body lists them and the loop-form leads). No location doesn't mean the local was never set, either
 ([11-22-1543](2026-11-22-1543-a-located-dwarf-local-holding-a-call-result-our-text-indexes-with-directly-is-a-named-copy-pc-folded.md)).

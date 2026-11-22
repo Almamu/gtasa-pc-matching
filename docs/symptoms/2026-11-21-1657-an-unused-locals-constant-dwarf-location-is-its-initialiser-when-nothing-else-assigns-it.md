@@ -53,6 +53,6 @@ local's location list opens with a constant range that starts before its first a
 first instruction up to the first real value, the constant is an initialiser, even when Android's text has none.
 `CPopulation::TestSafeForRealObject`'s `nNoOfCollisions` (DWARF 1121) is const 0 over [4cead6, 4cebfa), from line
 1122's first instruction until ProcessColModels' result lands in R0. The local was then a register (R0). nol7 (#3823)
-had declared it with no initialiser (Population.cpp:1261 on main), and aud25 wrote `int32 nNoOfCollisions = 0;`, same
-bytes in a whole-file try-func. This is the opposite of aud24's case above, whose 0 ranges are empty and start at
+had declared it with no initialiser, and aud25 wrote `int32 nNoOfCollisions = 0;` (Population.cpp:1261), same bytes
+in a whole-file try-func. This is the opposite of aud24's case above, whose 0 ranges are empty and start at
 branches, not at the declaration.
