@@ -5617,8 +5617,8 @@ void CAutomobile::UpdateWheelMatrix(int32 nWheelIndex, int32 nOptionFlags)
     CMatrix matrix;
     CVector posn, pos;
     CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex());
-    // RV: libGTASA declares unused CRGBA rgbaSplashWaterColor (DWARF line 6917); cl 13 keeps an unused CRGBA's stores,
-    // and PC has none, so PC's source didn't have it
+    // RV: libGTASA declares unused CRGBA rgbaSplashWaterColor (DWARF line 6917); declared, it calls PC's out-of-line
+    // CRGBA::CRGBA(r, g, b, a) (7170c0), and PC's code here makes no such call, so PC's source didn't have it
 
     switch (nWheelIndex)
     {

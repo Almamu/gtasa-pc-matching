@@ -1123,8 +1123,9 @@ bool CPedShelterAttractor::BroadcastDeparture(CPed *pLeavingPed)
     m_arrivedPeds.erase(m_arrivedPeds.begin() + iFreeSlot);
 
     {
+        int i;
         const int N = m_attractPeds.size();
-        for (int i = 0; i < N; i++)
+        for (i = 0; i < N; i++)
         {
             CPed *pAttractPed = m_attractPeds[i];
             const int iSlot = m_arrivedPeds.size();

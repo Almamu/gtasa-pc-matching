@@ -853,8 +853,9 @@ void CGame::InitialiseWhenRestarting()
         }
         else
         {
+            int i;
             const int WaitLoopNumIterations = 50;
-            for (int i = 0; i < WaitLoopNumIterations; i++)
+            for (i = 0; i < WaitLoopNumIterations; i++)
             {
                 MessageLoop();
                 if (bWrongVersion)
