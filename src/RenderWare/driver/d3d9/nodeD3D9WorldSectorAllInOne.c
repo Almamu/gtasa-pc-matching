@@ -549,8 +549,8 @@ _rxD3D9VertexShaderWorldSectorAllInOneNode(RxPipelineNode *self, const RxPipelin
                     }
                 }
 
-                IDirect3DDevice9_SetVertexShaderConstantF(_RwD3DDevice, 0, (const float *)_rxD3D9VertexShaderConstants,
-                                                          shaderConstantPtr - _rxD3D9VertexShaderConstants);
+                RwD3D9SetVertexShaderConstant(0, _rxD3D9VertexShaderConstants,
+                                              shaderConstantPtr - _rxD3D9VertexShaderConstants);
 
                 resEntryHeader = (RxD3D9ResEntryHeader *)(resEntry + 1);
 

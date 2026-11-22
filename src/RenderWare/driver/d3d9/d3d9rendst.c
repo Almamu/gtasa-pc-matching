@@ -1104,7 +1104,7 @@ RwD3D9SetTexture(RwTexture *texture, RwUInt32 stage)
 
         if (D3D9AnisotTextureOffset > 0)
         {
-            const RwInt32 anisotropy = *((const RwUInt8 *)texture + D3D9AnisotTextureOffset);
+            const RwInt32 anisotropy = *RWPLUGINOFFSETCONST(RwUInt8, texture, D3D9AnisotTextureOffset);
 
             if (_RwD3D9StateCache.stage[stage].maxAnisotropy != anisotropy)
             {

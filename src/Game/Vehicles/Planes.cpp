@@ -259,7 +259,7 @@ void CPlane::ProcessControl()
 
     if (m_fxSysFire)
     {
-        m_fireTime += (int32)(-1000.0f * (CTimer::GetTimeStep() * 0.02f));
+        m_fireTime -= CTimer::GetTimeElapsedInMilliseconds();
 
         RwMatrix fireMat;
         m_fxSysFire->GetCompositeMatrix(&fireMat);

@@ -612,9 +612,8 @@ CTask *CTaskComplexFleeShooting::ControlSubTask(CPed *pPed)
             if (pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_AIMWITHARM))
             {
                 m_gunTimer.Set(CTimer::GetTimeInMilliseconds(), m_iShootTime);
-                pPed->GetPedIntelligence()->GetTaskManager().SetTaskSecondary(
-                    new CTaskSimpleUseGun(m_pFleeEntity, CVector(0.0f, 0.0f, 0.0f), GCOMMAND_FIREBURST, 3, false),
-                    TASK_SECONDARY_ATTACK);
+                pPed->GetPedIntelligence()->AddTaskSecondaryAttack(
+                    new CTaskSimpleUseGun(m_pFleeEntity, CVector(0.0f, 0.0f, 0.0f), GCOMMAND_FIREBURST, 3, false));
             }
         }
     }

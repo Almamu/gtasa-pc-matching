@@ -158,7 +158,7 @@ void CCutsceneObject::PreRender()
             RpClump *pClump = (RpClump *)m_pRwObject;
             if (IsClumpSkinned(pClump))
             {
-                RpAtomic *pAtomic = GetFirstAtomic(pClump);
+                RpAtomic *pAtomic = GETATOMICFROMCLUMP(pClump);
                 CAnimBlendClumpData *pAnimBlendClump = RPANIMBLENDCLUMPDATAPTR(pClump);
                 RpGeometry *pGeom = RpAtomicGetGeometry(pAtomic);
                 pGeom->morphTarget->boundingSphere.center = pAnimBlendClump->GetFrameDataArray()->pStdKeyFrame->t;
