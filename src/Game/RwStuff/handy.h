@@ -10,7 +10,6 @@
 // Partial: declarations are added as units need them
 void CreateDebugFont();
 void DestroyDebugFont();
-void ObrsPrintfString(const char *pString, short X, short Y);
 void FlushObrsPrintfs();
 void DefinedState();
 void DefinedState2d();
@@ -23,7 +22,6 @@ RpHAnimHierarchy *GetAnimHierarchyFromSkinClump(RpClump *pClump);
 RpHAnimHierarchy *GetAnimHierarchyFromFrame(RwFrame *pFrame);
 RpHAnimHierarchy *GetAnimHierarchyFromClump(RpClump *pClump);
 RpAtomic *AtomicRemoveAnimFromSkinCB(RpAtomic *pAtomic, void *data);
-bool RpClumpConvertGeometryToTL(RpClump *pClump);
 bool RpClumpConvertGeometryToTS(RpClump *pClump);
 bool SetFilterModeOnAtomicsTextures(RpAtomic *pAtomic, RwTextureFilterMode filterMode);
 bool RpGeometryReplaceOldMaterialWithNewMaterial(RpGeometry *pGeometry, RpMaterial *pOldMaterial,
