@@ -141,7 +141,12 @@ public:
     bool8 m_field0;  // 0x00: the stats' scroll direction (ProcessMenuOptions)
     float m_field4;  // 0x04: the stats' scroll speed: 150, 20 faster, 0 stopped
     uint8 BriefDisplay;  // 0x08: Android's name: PrintBrief and AdditionalOptionInput use it as Android's does
-    uint8 _pad09[0x20 - 0x09];  // 0x09: not declared yet
+    // libGTASA's DWARF members between BriefDisplay and m_PrefsUseVibration, as Android's (Frontend.h; was _pad09)
+    int32 CurrentGallerySelected;  // 0x0c
+    int32 CurrentMaxGalleryImages;  // 0x10
+    int32 CurrentMaxRealPhotos;  // 0x14
+    int32 CurrentSelectedRealPhoto;  // 0x18
+    UInt32 ReloadImageTime;  // 0x1c
     bool8 m_PrefsUseVibration;  // 0x20
     // libGTASA's DWARF name (0x19 there), the member after m_PrefsUseVibration as here: MENUOPT_HUD_MODE
     // toggles it and CHud::Draw tests it with CTheScripts::bDisplayHud, as Android's do (was m_field21)
@@ -289,6 +294,8 @@ public:
     void ScrollRadioStations(Int8 direction);
     void SetFrontEndRenderStates();
     bool8 HasLanguageChanged();
+    // declared only: libGTASA's DWARF (Frontend.h:319) and Android's Frontend.h:265
+    void ChangeLanguage(int8 newLang);
     void ProcessStreaming(bool8 bLoadAllModels);
     void SmallMessageScreen(const char *pMsg);
     // libGTASA DWARF: Frontend.cpp:1711 (was PrintRadioIcons, the label's name)

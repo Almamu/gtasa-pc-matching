@@ -1073,7 +1073,6 @@ public:
 extern CCamera TheCamera;
 
 void CamShakeNoPos(CCamera *pCam, float Power);
-bool CameraObscuredByWaterLevel();
 // defined in Camera.cpp
 extern "C" float gPedCylinderWidth;
 
