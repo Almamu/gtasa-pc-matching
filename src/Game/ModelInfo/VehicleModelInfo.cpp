@@ -1753,7 +1753,7 @@ RpMaterial *CVehicleModelInfo::SetEnvMapCoeffCB(RpMaterial *pMaterial, void *pDa
     UInt32 coeff = (uint32)pData;
 
     if (RpMatFXMaterialGetEffects(pMaterial) == rpMATFXEFFECTENVMAP)
-        RpMatFXMaterialSetEnvMapCoefficient(pMaterial, coeff / 1000.0f);
+        RpMatFXMaterialSetEnvMapCoefficient(pMaterial, (RwReal)coeff / 1000.0f);
 
     return pMaterial;
 }

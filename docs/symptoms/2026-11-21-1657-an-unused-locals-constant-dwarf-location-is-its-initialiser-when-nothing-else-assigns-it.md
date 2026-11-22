@@ -37,3 +37,13 @@ functions found the last six (`~/.cache/gtasa-pc/fm/nol5/kit/chk.py`, rule a). I
 nol6 (#3814) found 216 more by scanning for locals our text lacks entirely, not only those it declares without a
 value, and declared 59 of them; one in 60 tries moved the bytes
 ([11-22-1543](2026-11-22-1543-a-dwarf-local-with-a-constant-that-our-text-lacks-entirely-is-byte-neutral-almost-always-so-sort-a-scans-hits-by-androids-use-count.md)).
+
+**A list of empty 0 ranges, each followed by 1, isn't an initialiser (aud24, #3826).** CAEPedAudioEntity::
+HandleFootstepEvent's unused `Bool8 bLoadNewBank` (DWARF 574) has twelve entries, six pairs like
+`[0x39875e, 0x39875e): constu 0` then `[0x39875e, 0x3987fa): constu 1`. Nothing covers the function's start, and each
+0 range is empty, at the start of one of mobile's six bank-loading branches, where 1 replaces it at once. That shows a
+FALSE value reaching those branches, not where it was set, and Android's text never assigns it. nol6 had read the first
+entry as the initialiser; aud24 kept the declaration and reworded the note (AEPedAudioEntity.cpp:272-275). Read a
+list's address ranges, not only its values, before taking its first constant as an initialiser, and drop a list with
+two values over real ranges altogether: that's a live variable
+([11-22-1543](2026-11-22-1543-a-dwarf-local-with-a-constant-that-our-text-lacks-entirely-is-byte-neutral-almost-always-so-sort-a-scans-hits-by-androids-use-count.md)).

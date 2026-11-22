@@ -26,13 +26,11 @@ RpAtomic *AtomicRemoveAnimFromSkinCB(RpAtomic *pAtomic, void *data);
 bool RpClumpConvertGeometryToTL(RpClump *pClump);
 bool RpClumpConvertGeometryToTS(RpClump *pClump);
 bool SetFilterModeOnAtomicsTextures(RpAtomic *pAtomic, RwTextureFilterMode filterMode);
-bool SetFilterModeOnClumpsTextures(RpClump *pClump, RwTextureFilterMode filterMode);
 bool RpGeometryReplaceOldMaterialWithNewMaterial(RpGeometry *pGeometry, RpMaterial *pOldMaterial,
                                                  RpMaterial *pNewMaterial);
 RwTexture *RwTexDictionaryFindHashNamedTexture(RwTexDictionary *pTxd, uint32 hashKey);
 RpClump *RpClumpGetBoundingSphere(RpClump *pClump, RwSphere *pSphere, bool bUseLTM);
 void SkinGetBonePositions(RpClump *pClump);
-void SkinSetBonePositions(RpClump *pClump);
 void SkinGetBonePositionsToTable(RpClump *pClump, RwV3d *TransTable);
 
 RwBool RwIm2DRenderPrimitive_BUGFIX(RwPrimitiveType primType, RwIm2DVertex *vertices, RwInt32 numVertices);
