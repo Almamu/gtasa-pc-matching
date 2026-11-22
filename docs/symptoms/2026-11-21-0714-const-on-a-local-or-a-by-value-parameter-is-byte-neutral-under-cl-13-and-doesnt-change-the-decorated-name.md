@@ -91,3 +91,12 @@ Where the DWARF has `const` and PC's code writes through the local or assigns it
 that is mobile's form, not a spelling. There were 2 such cases. `CAccidentManager::ReportAccident`'s
 `const CAccident &accident` is written through on PC, and `CCarEnterExit::IsCarDoorInUse`'s `const int iDoorFlag1/2`
 are assigned in a switch.
+
+loc left two DWARF `const` locals that need the declaration merged with its value: GetGroup's `k` and InitSkinned's
+`numBones`. lds11 (#3787) landed both with the same bytes, as `const int k(CMaths::Pow(2.0f, compressedIndex));`
+(VehicleAnimGroupData.cpp:93) and `const int32 numBones = RpSkinGetNumBones(pSkin);` (RpAnimBlendClump.cpp:156).
+The rows' columns pick the spelling
+([11-22-0207](2026-11-22-0207-a-calls-row-column-is-the-callees-first-character-a-static-calls-class-qualifier-and-a-member-calls-member-name.md)).
+Header declarations haven't had a sweep of their own yet. prm compared definitions, and aud20 (#3780) fixed only the
+two above. Their parameter respellings cost no count symbols (aud20's cwprobe `--full` maps were unchanged), so a
+sweep of every header declaration against libGTASA's declaration DIEs is the lead that's left.
