@@ -16,11 +16,10 @@ class CAnimNameDescriptor
     char m_animName[24];
     char m_animGroupName[16];
 public:
-    CAnimNameDescriptor()
-    {
-        m_animName[0] = 0;
-        m_animGroupName[0] = 0;
-    }
+    // through Clear, as libGTASA's DWARF has it (Clear inlined in this constructor), where Android's text writes the two
+    // stores: the original has Clear's copy (46a390) among script10.cpp's, whose patrol route code default-constructs
+    // one and calls nothing else that clears (#3751)
+    CAnimNameDescriptor() { Clear(); }
     CAnimNameDescriptor(const char *pAnimName, const char *pGroupName)
     {
         strcpy(m_animName, pAnimName);

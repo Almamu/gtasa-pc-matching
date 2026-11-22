@@ -641,13 +641,14 @@ static bool CalculateEnvMapTransScale(RpAtomic *pAtomic, CustomEnvMapPipeMateria
         // One of equal forms (was FAKEMATCH #2659), accepted as the original's: class T, maintainer 2026-11-20
 
         // on #3296.
-        // vecMove by its constructor and the test through Magnitude2DSqr, so its fields are numbered
-        // after vecForward's (the dot product's x term); the written-out sum is 2 bytes off, and vecMove.MagnitudeSqr()
-        // gives the same bytes
+        // vecMove by its constructor and the test through an inline, so its fields are numbered after vecForward's
+        // (the dot product's x term); the written-out sum is 2 bytes off. MagnitudeSqr, not Magnitude2DSqr (the same
+        // bytes): the original's copy of CVector::Magnitude2DSqr (61c0f0) is among TaskAttack.cpp's, so this earlier
+        // object didn't use it (#3751)
         CVector vecMove(MapPos.x - fPrevX, MapPos.y - fPrevY, 0.0f);
 
         bool bBackwards = false;
-        if (vecMove.Magnitude2DSqr() > 0.0f)
+        if (vecMove.MagnitudeSqr() > 0.0f)
         {
             CVector vecForward(atomicLtm->up);
 

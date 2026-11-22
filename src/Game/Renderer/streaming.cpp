@@ -2125,8 +2125,11 @@ void CStreaming::DeleteRwObjectsBehindCamera(int32 memory)
     posnSectorX = SECTOR_FROM_COORD(TheCamera.GetPosition().x);
     posnSectorY = SECTOR_FROM_COORD(TheCamera.GetPosition().y);
 
-    dirX = TheCamera.GetMatrix().GetForward().x;
-    dirY = TheCamera.GetMatrix().GetForward().y;
+    // the forward vector's members read in place, not through CMatrix::GetForward: libGTASA's DWARF has no GetForward
+    // inlined here (GetPosition, two lines up, is), and the original has GetForward's copy (41bd10) among carai.cpp's,
+    // a later object (#3751)
+    dirX = TheCamera.GetMatrix().xy;
+    dirY = TheCamera.GetMatrix().yy;
 
     if (CMaths::Abs(dirX) > CMaths::Abs(dirY))
     {
@@ -2297,7 +2300,10 @@ void CStreaming::DeleteRwObjectsBehindCamera(int32 memory)
 }
 
 // the only user of CStreamedScripts::GetNumUsersOfStreamedScript's inline copy (407060). PC tests for TXDs (with
-// IsTxdUsedByRequestedModels) where Android doesn't, and steps the index down in place for each kind
+// IsTxdUsedByRequestedModels) where Android doesn't, and steps the index down in place for each kind, so each removal
+// is RemoveModel of the index stepped back up: RemoveTxd's, RemoveAnimations' and RemoveScript's bodies. The original
+// has the three copies together among this file's (40c180, 40c1a0, 40c1c0), and nothing else here calls
+// RemoveAnimations, so they're written as the calls (#3751)
 bool CStreaming::RemoveLeastUsedModel(uint32 ignoreFlags)
 {
     CStreamingInfo *pToDelete;
@@ -2325,7 +2331,7 @@ bool CStreaming::RemoveLeastUsedModel(uint32 ignoreFlags)
             index -= RESOURCE_ID_TXD;
             if (CTxdStore::GetNumRefs(index) == 0 && !IsTxdUsedByRequestedModels(index))
             {
-                RemoveModel(index + RESOURCE_ID_TXD);
+                RemoveTxd(index);
                 return true;
             }
         }
@@ -2334,7 +2340,7 @@ bool CStreaming::RemoveLeastUsedModel(uint32 ignoreFlags)
             index -= RESOURCE_ID_IFP;
             if (CAnimManager::GetNumRefsToAnimBlock(index) == 0 && !AreAnimsUsedByRequestedModels(index))
             {
-                RemoveModel(index + RESOURCE_ID_IFP);
+                RemoveAnimations(index);
                 return true;
             }
         }
@@ -2343,7 +2349,7 @@ bool CStreaming::RemoveLeastUsedModel(uint32 ignoreFlags)
             index -= RESOURCE_ID_SCM;
             if (CTheScripts::StreamedScripts.GetNumUsersOfStreamedScript(index) == 0)
             {
-                RemoveModel(index + RESOURCE_ID_SCM);
+                RemoveScript(index);
                 return true;
             }
         }

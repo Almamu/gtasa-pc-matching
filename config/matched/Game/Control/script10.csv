@@ -9,6 +9,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 46a310,src/Game/Control/script10.cpp,?SetCanBeDamaged@CVehicle@@QAEX_N@Z,matching,32,90,,,,
 46a330,src/Game/Control/script10.cpp,?GetVehicleTowedByThisOne@CVehicle@@QAEPAV1@XZ,matching,16,90,,,,
 46a340,src/Game/Control/script10.cpp,??0CAnimNameDescriptor@@QAE@PBD0@Z,dual,64,90,,,,
+46a390,src/Game/Control/script10.cpp,?Clear@CAnimNameDescriptor@@QAEXXZ,matching,16,90,,,,
 46a3a0,src/Game/Control/script10.cpp,?From@CAnimNameDescriptor@@AAEXABV1@@Z,matching,64,90,,,,
 46a3e0,src/Game/Control/script10.cpp,?GetTargetEntity@CTaskSimpleGangDriveBy@@QBEPBVCEntity@@XZ,matching,16,90,,,,
 46a3f0,src/Game/Control/script10.cpp,?SetFromScriptCommand@CTaskSimpleGangDriveBy@@QAEX_N@Z,matching,16,90,,,,

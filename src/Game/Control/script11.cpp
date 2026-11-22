@@ -1537,7 +1537,9 @@ Int8 CRunningScript::ProcessCommands2000To2099(Int32 CurrCommand)
     case COMMAND_ADD_TO_CAR_ROTATION_VELOCITY:
         CollectParameters(4);
         pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
-        TempVec = pVehicle->m_vecTurnSpeed;
+        // GetTurnSpeed() where Android reads the member: the original has CPhysical::GetTurnSpeed's copy (470030)
+        // among this file's, after SetTurnSpeed's, and this is the file's one read of a turn speed (#3751)
+        TempVec = pVehicle->GetTurnSpeed();
         XComponent = *(float *)&ScriptParams[1];
         YComponent = *(float *)&ScriptParams[2];
         ZComponent = *(float *)&ScriptParams[3];

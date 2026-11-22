@@ -8,6 +8,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 441130,src/Game/Control/gamelogic.cpp,?SetMoveSpeed@CPhysical@@QAEXMMM@Z,dual,64,90,,,,
 441170,src/Game/Control/gamelogic.cpp,?From@CAcquaintance@@AAEXABV1@@Z,matching,48,90,,,,
 4411a0,src/Game/Control/gamelogic.cpp,??1CWeapon@@QAE@XZ,matching,16,90,,,,
+4411b0,src/Game/Control/gamelogic.cpp,?SetFirstPersonWeaponMode@CWeapon@@QAEX_N@Z,matching,16,90,,,,
 4411c0,src/Game/Control/gamelogic.cpp,?GetModel@CPedClothesDesc@@QBEIH@Z,matching,16,90,,,,
 4411e0,src/Game/Control/gamelogic.cpp,?GetTaskActiveSimplest@CPedIntelligence@@QBEPAVCTask@@XZ,matching,16,90,,,,
 4411f0,src/Game/Control/gamelogic.cpp,?EffectsOff@CPostEffects@@SAXXZ,matching,16,90,,,,

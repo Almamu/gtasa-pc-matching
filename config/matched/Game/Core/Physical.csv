@@ -23,6 +23,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 541fd0,src/Game/Core/Physical.cpp,?SetIsStuck@CEntity@@QAEX_N@Z,matching,32,90,,,,
 541ff0,src/Game/Core/Physical.cpp,?SetIsInSafePosition@CEntity@@QAEX_N@Z,matching,32,90,,,,
 542010,src/Game/Core/Physical.cpp,?GetIsInSafePosition@CEntity@@QBE_NXZ,matching,16,90,,,,
+542020,src/Game/Core/Physical.cpp,?SetWasPostponed@CEntity@@QAEX_N@Z,matching,32,90,,,,
 542040,src/Game/Core/Physical.cpp,?SetHasHitWall@CEntity@@QAEX_N@Z,matching,32,90,,,,
 542060,src/Game/Core/Physical.cpp,?GetHasHitWall@CEntity@@QBE_NXZ,matching,16,90,,,,
 542070,src/Game/Core/Physical.cpp,??0CEntryInfoList@@QAE@XZ,matching,16,90,,,,

@@ -145,7 +145,6 @@ label,base,offset
 @@opcode_default_15,__placed_f490db0,7417
 @@opcode_table_14,__placed_f48eaa0,8588
 @@opcode_table_15,__placed_f490db0,7448
-CPhysical__GetTurnSpeed,__placed_f470030,0
 CTaskSimpleCower__m24,__placed_f48df20,0
 CTaskSimpleHandsUp__m24,__placed_f48e9b0,0
 CTaskSimpleLookAbout__m24,__placed_f48e160,0

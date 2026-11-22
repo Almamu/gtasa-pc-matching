@@ -648,6 +648,8 @@ bool IsVehiclePoolConversionValid(int32 Index) // real name unknown: named from 
 }
 
 // real name unknown: named from what it does (PC only) (was sub_45c750)
+// The textures through GetTextureKeyArray, as RestorePlayerClothes writes them: the original's copy of
+// CPedClothesDesc::GetTexture (474590) is among script12.cpp's, so this file didn't use it (#3751)
 void StorePlayerClothes(CPedClothesDesc *pClothes, CPacketPlayerClothes *pPacket)
 {
     pPacket->field_0 = 19;
@@ -655,7 +657,7 @@ void StorePlayerClothes(CPedClothesDesc *pClothes, CPacketPlayerClothes *pPacket
     for (i = 0; i < 10; i++)
         pPacket->field_4[i] = pClothes->GetModel(i);
     for (i = 0; i < 18; i++)
-        pPacket->field_2c[i] = pClothes->GetTexture(i);
+        pPacket->field_2c[i] = pClothes->GetTextureKeyArray()[i];
     pPacket->field_74 = pClothes->GetFatStat();
     pPacket->field_76 = pClothes->GetStrengthStat();
 }

@@ -36,11 +36,18 @@ public:
     bool m_bFirstPersonWeaponModeSelected;  // 0x14
     bool m_bDontPlaceInHand;  // 0x15
     FxSystem_c *m_pWeaponFxSys;  // 0x18
+    // SetFirstPersonWeaponMode(false) in the body, as libGTASA's DWARF has it (inlined in this constructor on its line,
+    // Weapon.h:84), where Android's text puts the member in the initialiser list: the original has
+    // SetFirstPersonWeaponMode's copy (4411b0) among gamelogic.cpp's, whose SavedWeaponSlots are default-constructed,
+    // and nothing else there sets the mode (#3751). The other two stores follow it in the body: with them in the
+    // initialiser list, cl stores 0x15 and 0x18 ahead of 0x14, where the original's copy (441e00) goes in member order.
+    // With the setter below, as the DWARF has it (Weapon.h:110), savegame_overlay.cpp's CPed::Load and CPlayerPed::Load
+    // wait for it and come out last (2 more out of place under LINK); declared above the constructor, they don't
     CWeapon()
-        : m_bFirstPersonWeaponModeSelected(false),
-          m_bDontPlaceInHand(false),
-          m_pWeaponFxSys(NULL)
     {
+        SetFirstPersonWeaponMode(false);
+        m_bDontPlaceInHand = false;
+        m_pWeaponFxSys = NULL;
     }
     CWeapon(eWeaponType, int32);
     ~CWeapon() {}

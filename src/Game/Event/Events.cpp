@@ -2614,13 +2614,16 @@ CEntity *CEventDanger::GetSourceEntity() const
         return m_pDangerousEntity;
 }
 
+// The quiet sound's position through CEventSoundQuiet::GetTargetPosAtHeardTime, where Android reads the member as a
+// friend: libGTASA's DWARF has the member private and no friend in that class, and the original has the getter's copy
+// (4abd10) among this file's (#3751)
 float CEvent::GetSoundLevel(const CEntity *pSourceEnt, const CVector &vecMicPos) const
 {
     if ((pSourceEnt && GetSourceEntity() != pSourceEnt) || GetLocalSoundLevel() == 0.0f)
         return 0.0f;
     float fRange = 1000.0f;
     if (GetEventType() == CEventTypes::EVENT_SOUND_QUIET)
-        fRange = (vecMicPos - ((CEventSoundQuiet *)this)->m_vTargetPosAtHeardTime).Magnitude();
+        fRange = (vecMicPos - ((CEventSoundQuiet *)this)->GetTargetPosAtHeardTime()).Magnitude();
     else if (GetSourceEntity())
         fRange = (vecMicPos - GetSourceEntity()->GetPosition()).Magnitude();
     if (fRange < 1.0f)

@@ -135,6 +135,7 @@ label,base,offset
 @@opcode_nop_21,__placed_f470a90,5828
 @@opcode_table_20,__placed_f472310,8320
 @@opcode_table_21,__placed_f470a90,5864
+CPhysical__GetTurnSpeed,__placed_f470030,0
 _CExternalScripts__findByScmIndex,__placed_f470810,0
 _JT_AddValueLabel,__placed_f470390,0
 _JT_FindLabelByValue,__placed_f4703c0,0

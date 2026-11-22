@@ -1,6 +1,4 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
-4411b0,src/Game/Weapons/Weapon.cpp,?SetFirstPersonWeaponMode@CWeapon@@QAEX_N@Z,matching,16,90,,,,
-61c180,src/Game/Weapons/Weapon.cpp,?GetReloadAnim@CWeaponInfo@@QAE?AW4AnimationId@@XZ,matching,32,90,,,,
 685700,src/Game/Weapons/Weapon.cpp,?GetCrouchReloadAnim@CWeaponInfo@@QAE?AW4AnimationId@@XZ,matching,32,90,,,,
 73a260,src/Game/Weapons/Weapon.cpp,?GetWeaponFiringRate@CWeaponInfo@@QAEHXZ,matching,32,90,,,,
 73a280,src/Game/Weapons/Weapon.cpp,?GetReloadSampleTimeA@CWeaponInfo@@QAEG_N@Z,matching,48,90,,,,

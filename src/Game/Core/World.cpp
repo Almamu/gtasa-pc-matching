@@ -303,6 +303,7 @@ void CWorld::FindObjectsInRangeSectorList(CPtrList &list, const CVector &Coors, 
                                           Int16 MaxNum, CEntity **ppResults)
 {
     float Distance;
+    CVector Diff;
 
     Range = Range * Range;
 
@@ -316,14 +317,16 @@ void CWorld::FindObjectsInRangeSectorList(CPtrList &list, const CVector &Coors, 
         {
             pEntity11->SetScanCode(GetCurrentScanCode());
 
-            // FAKEMATCH (#2933): Diff is built in place here, where libGTASA's DWARF declares it at function level
-            // (World.cpp:2658, after Distance) and Android assigns it on the row's line (2673). Declared there and
-            // assigned here, the 3D arm's squares come out in another order on the x87 stack (62 bytes, 10 masked
-            // instructions; #949)
-            CVector Diff = Coors - pEntity11->GetPosition();
+            // Diff declared at function level, after Distance, as libGTASA's DWARF has it (World.cpp:2658), and
+            // assigned on the row's line (2673) as Android does. The 2D arm is the sum written out, not
+            // Magnitude2DSqr: the original has CVector::Magnitude2DSqr's copy (61c0f0) among TaskAttack.cpp's, a later
+            // object, so this one didn't use it (#3751; libGTASA's DWARF has MagnitudeSqr inlined here and no
+            // Magnitude2DSqr, though clang folds its 2D sum into operator-'s rows, so that alone wouldn't tell). With
+            // the inline, Diff had to be built in place for the 3D arm's squares (was FAKEMATCH #2933, #949)
+            Diff = Coors - pEntity11->GetPosition();
 
             if (Dist2D)
-                Distance = Diff.Magnitude2DSqr();
+                Distance = Diff.x * Diff.x + Diff.y * Diff.y;
             else
                 Distance = Diff.MagnitudeSqr();
 
@@ -345,6 +348,7 @@ void CWorld::FindObjectsOfTypeInRangeSectorList(uint32 ModelIndx, CPtrList &list
                                                 bool Dist2D, Int16 *pNum, Int16 MaxNum, CEntity **ppResults)
 {
     float Distance;
+    CVector Diff;
 
     Range = Range * Range;
 
@@ -360,12 +364,12 @@ void CWorld::FindObjectsOfTypeInRangeSectorList(uint32 ModelIndx, CPtrList &list
 
             if (pEntity11->GetModelIndex() == ModelIndx)
             {
-                // FAKEMATCH (#2933): built in place, as above; the DWARF has Diff at function level (2787), and
-                // assigned here from there it's 63 bytes off (10 masked instructions)
-                CVector Diff = Coors - pEntity11->GetPosition();
+                // Diff at function level as the DWARF has it (2787), and the 2D sum written out, as above (was
+                // FAKEMATCH #2933)
+                Diff = Coors - pEntity11->GetPosition();
 
                 if (Dist2D)
-                    Distance = Diff.Magnitude2DSqr();
+                    Distance = Diff.x * Diff.x + Diff.y * Diff.y;
                 else
                     Distance = Diff.MagnitudeSqr();
 
