@@ -34,3 +34,22 @@ can move cl's bytes.
 
 typ also listed 75 qualifier differences (a `const` or pointer shape, such as `float` against `const float` 23 times)
 as leads, untouched (typ's `fm/typ/qual-leads.txt`).
+
+**More outcomes (lds11, #3787).** lds11 compiled 11 of loc's "another underlying type" leads (`leads-underlying.txt`,
+#3776) with the DWARF's types and Android's casts. Each kept the same bytes under cl 13:
+
+- a pointer local's class type: `CVehicleModelInfo *` for `CBaseModelInfo *` with Android's cast
+  (`SetUpDriverAndPassengersForVehicle`, carctrl.cpp:262), `CLodAtomicModelInfo *` (Renderer.cpp:951),
+  `CAtomicModelInfo *pModelInfo` (FileLoader_overlay.cpp:294), and `CPtrList *` for the list pointers
+  (Renderer.cpp:1120, PedIntelligence.cpp:189);
+- `const CVector &` for a by-value copy of a member read: `CPedGeometryAnalyser::ComputeEntityDirs`'
+  `vEntityForward`/`vEntityRight = entity.GetForward()/GetRight()` (PedGeometryAnalyser.cpp:96-97);
+- an enum type for an int local: `CTaskTypes::eTaskType newTaskType` (TaskAttack.cpp:4962, TaskPolice.cpp:1252, 1947);
+- a char array resized within the same 4-byte-rounded size: `char name[21]` for `[24]` in
+  `CFileLoader::LoadObjectInstance` (FileLoader.cpp:920), and `char StatsDate[9]` for `[12]` in
+  `CMenuManager::SaveStatsToFile` (Frontend_PC.cpp:1032).
+
+One wasn't neutral. `RwUInt16` for `RwInt32` on a `while (numMeshes-- > 0)` counter differs in all three MBR
+`CustomPipeRenderCB`s (CustomBuildingPipeline.cpp:419/457, the DN and car env map copies). The DWARF's type there is
+the MBR/OpenGL header's, so they stay `RwInt32`. `CalcColoursForPoint`'s `brightnessSetting` stays too: the DWARF's
+`int` holds mobile's `MobileSettings::Get`, and `int` with PC's `< 256` differs.

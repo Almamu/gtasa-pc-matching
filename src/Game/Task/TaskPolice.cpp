@@ -1944,7 +1944,7 @@ CTask *CTaskComplexPolicePursuit::CreateFirstSubTask(CPed *pPed)
 
 CTask *CTaskComplexPolicePursuit::ControlSubTask(CPed *pPed)
 {
-    int32 newTaskType = CTaskTypes::TASK_NONE;
+    CTaskTypes::eTaskType newTaskType = CTaskTypes::TASK_NONE;
     CWanted *pWanted = FindPlayerWanted();
 
     if (!PersistPursuit(pPed))

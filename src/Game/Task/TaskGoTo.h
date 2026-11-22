@@ -247,6 +247,8 @@ public:
             m_bNewTarget = true;
         }
     }
+    // Android's TaskGoTo.h:660 and the DWARF; no unit defines it
+    void SetMoveState(const int);
 private:
     CTask *CreateSubTask(const int iSubTaskType);
 };
@@ -422,6 +424,9 @@ public:
             m_bNewTarget = true;
         }
     }
+    // Android's TaskGoTo.h:218-219 and the DWARF; no unit defines them
+    void SetMoveState(const int);
+    int GetMoveState() const;
 private:
     CTask *CreateSubTask(const int iSubTaskType) const;
 };
@@ -858,6 +863,9 @@ public:
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
+private:
+    // Android's TaskGoTo.h:1705-1706 and the DWARF; no unit defines it
+    CTask *CreateSubTask(const int);
 };
 
 class CEntryExit;

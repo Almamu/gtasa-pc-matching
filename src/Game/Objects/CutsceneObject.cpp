@@ -59,10 +59,10 @@ static void FixCutsceneVehiclePipe(int32 index, RpClump *pClump)
             WantedCsVehiclesHashTab[i] = CKeyGen::GetUppercaseKey(aWantedCsVehicles[i]);
     }
 
-    CBaseModelInfo *pModelInfo = CModelInfo::GetModelInfo(index);
+    CClumpModelInfo *pClumpMI = (CClumpModelInfo *)CModelInfo::GetModelInfo(index);
     for (int32 i = 0; i < 6; i++)
     {
-        if (pModelInfo->GetHashKey() == WantedCsVehiclesHashTab[i])
+        if (pClumpMI->GetHashKey() == WantedCsVehiclesHashTab[i])
         {
             RpClumpForAllAtomics(pClump, ForceVehiclePipeOnAtomicCB, NULL);
             return;

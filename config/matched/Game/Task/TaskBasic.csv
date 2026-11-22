@@ -36,6 +36,11 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 62f140,src/Game/Task/TaskBasic.cpp,?SetActivationState@CPedAcquaintanceScanner@@QAEX_N00@Z,matching,32,90,,,,
 62f160,src/Game/Task/TaskBasic.cpp,?GetTaskSecondary@CPedIntelligence@@QBEPAVCTask@@H@Z,matching,16,90,,,,
 62f170,src/Game/Task/TaskBasic.cpp,?SetPedThreatScannerActivationState@CPedIntelligence@@QAEX_N00@Z,matching,48,90,,,,
+62f1a0,src/Game/Task/TaskBasic.cpp,??0CTaskComplexLeaveCarAndDie@@QAE@PAVCVehicle@@HH@Z,matching,48,90,,,,
+62f1d0,src/Game/Task/TaskBasic.cpp,?Clone@CTaskComplexLeaveCarAndDie@@UBEPAVCTask@@XZ,matching,112,90,8402f0,32,cc,8402f0
+62f240,src/Game/Task/TaskBasic.cpp,?GetTaskType@CTaskComplexLeaveCarAndDie@@UBEHXZ,matching,16,90,,,,
+62f250,src/Game/Task/TaskBasic.cpp,??_GCTaskComplexLeaveCarAndDie@@UAEPAXI@Z,matching,32,90,,,,
+62f270,src/Game/Task/TaskBasic.cpp,??1CTaskComplexLeaveCarAndDie@@UAE@XZ,matching,16,90,,,,
 62f280,src/Game/Task/TaskBasic.cpp,?GetScriptName@CPedAttractor@@QBEPBDXZ,matching,16,90,,,,
 62f290,src/Game/Task/TaskBasic.cpp,?IsSunny@@YA_NF@Z,matching,64,90,,,,
 62f2d0,src/Game/Task/TaskBasic.cpp,?IsExtraSunny@@YA_NF@Z,matching,64,90,,,,

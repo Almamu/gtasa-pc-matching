@@ -487,8 +487,8 @@ void CTimeCycle::CalcColoursForPoint(CVector Coors, CColourSet *pResult)
     float TimeInt, TimeInt2, WInt, WInt2;
     float BoxStrength, BoxStrengthLOD, BoxStrengthFarClip[2];
     CTimeCycleBox *currentTCB, *currentTCBLOD, *currentTCBFarClip[2];
-    Int16 extraWeather;
-    Int32 extraSample;
+    int16 extraWeather;
+    int32 extraSample;
 
     FindTimeCycleBox(Coors, &currentTCBLOD, &BoxStrengthLOD, true, false, NULL);
     FindTimeCycleBox(Coors, &currentTCBFarClip[0], &BoxStrengthFarClip[0], false, true, NULL);
@@ -520,7 +520,7 @@ void CTimeCycle::CalcColoursForPoint(CVector Coors, CColourSet *pResult)
                                       CClock::GetGameClockSeconds() / 3600.0f,
                                   23.999f);
 
-    Int32 nSample1, nSample2;
+    int32 nSample1, nSample2;
     for (nSample1 = 0; TimeFloat >= aTimeSamples[nSample1 + 1]; nSample1++)
         ;
 

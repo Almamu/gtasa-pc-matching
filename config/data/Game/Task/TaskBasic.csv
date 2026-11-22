@@ -15,6 +15,7 @@ address,source,symbol,size,fill
 86dcb0,src/Game/Task/TaskBasic.cpp,??_C@_0BB@GANBLMHC@HitByGunFromLeft?$AA@,20,00
 86dcc4,src/Game/Task/TaskBasic.cpp,??_7CTaskSimpleHitByGunFromRight@@6B@,40,00
 86dcec,src/Game/Task/TaskBasic.cpp,??_C@_0BC@KEJEMOMF@HitByGunFromRight?$AA@,20,00
+86dd00,src/Game/Task/TaskBasic.cpp,??_7CTaskComplexLeaveCarAndDie@@6B@,44,00
 86dd2c,src/Game/Task/TaskBasic.cpp,??_7CTaskSimpleStandStill@@6B@,36,00
 86dd50,src/Game/Task/TaskBasic.cpp,??_7CTaskSimpleSetStayInSamePlace@@6B@,36,00
 86dd74,src/Game/Task/TaskBasic.cpp,??_7CTaskSimpleSetKindaStayInSamePlace@@6B@,36,00
@@ -95,6 +96,7 @@ address,source,symbol,size,fill
 897cf4,src/Game/Task/TaskBasic.cpp,?Clone@CTaskSimpleHitByGunFromRear@@UBEPAVCTask@@XZ,36,00
 897d18,src/Game/Task/TaskBasic.cpp,?Clone@CTaskSimpleHitByGunFromLeft@@UBEPAVCTask@@XZ,36,00
 897d3c,src/Game/Task/TaskBasic.cpp,?Clone@CTaskSimpleHitByGunFromRight@@UBEPAVCTask@@XZ,36,00
+897d60,src/Game/Task/TaskBasic.cpp,?Clone@CTaskComplexLeaveCarAndDie@@UBEPAVCTask@@XZ,36,00
 897d84,src/Game/Task/TaskBasic.cpp,?ProcessPed@CTaskSimpleDuckToggle@@UAE_NPAVCPed@@@Z,44,00
 897db0,src/Game/Task/TaskBasic.cpp,?CreateFirstSubTask@CTaskComplexBeStill@@UAEPAVCTask@@PAVCPed@@@Z,44,00
 897ddc,src/Game/Task/TaskBasic.cpp,??0CTaskSimpleDie@@QAE@PBD0HMM@Z,36,00

@@ -23,3 +23,12 @@ lds10 saw the same thing in two other places. In `a || b` the first test is at t
 fits `PC_Scratch[0]` or a cast, but not `pColTag->tag`. A member call's column is also how
 [11-21-0117](2026-11-21-0117-a-member-calls-column-tells-if-p-f-from-bool-b-equals-p-f-which-puts-it-14-columns-later.md)
 tells a condition from a declaration.
+
+**A float-to-int conversion (lds11, #3787).** The row of an implicit conversion of a call's result takes the callee's
+column too, not the `=`'s or the declarator's. That shows how the declaration was written. `CVehicleAnimGroup::GetGroup`
+(6e3b00) has the DWARF's `const int k` at line 95, with its convert row at 95:14. With a tab of indent,
+`const int k(CMaths::Pow(2.0f, compressedIndex));` puts `CMaths` at 14, and so does an unspaced `const int k=CMaths...`.
+`const int k = (int)CMaths::Pow(...)` puts it at 21. lds11 spliced the variants with r15c and took the first
+(VehicleAnimGroupData.cpp:93). `RpAnimBlendClumpInitSkinned`'s row 268:25 is the call's column after
+`\tconst int32 numBones = `, so the DWARF's `const` local was declared with its value
+(RpAnimBlendClump.cpp:156), not declared and then assigned.

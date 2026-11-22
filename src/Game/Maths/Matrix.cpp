@@ -544,38 +544,38 @@ CMatrix &Invert(const CMatrix &m, CMatrix &output)
 
 CMatrix operator*(const CMatrix &m1, const CMatrix &m2)
 {
-    CMatrix out;
-    out.xx = m1.xx * m2.xx + m1.xy * m2.yx + m1.xz * m2.zx;
-    out.yx = m1.yx * m2.xx + m1.yy * m2.yx + m1.yz * m2.zx;
-    out.zx = m1.zx * m2.xx + m1.zy * m2.yx + m1.zz * m2.zx;
-    out.xy = m1.xx * m2.xy + m1.xy * m2.yy + m1.xz * m2.zy;
-    out.yy = m1.yx * m2.xy + m1.yy * m2.yy + m1.yz * m2.zy;
-    out.zy = m1.zx * m2.xy + m1.zy * m2.yy + m1.zz * m2.zy;
-    out.xz = m1.xx * m2.xz + m1.xy * m2.yz + m1.xz * m2.zz;
-    out.yz = m1.yx * m2.xz + m1.yy * m2.yz + m1.yz * m2.zz;
-    out.zz = m1.zx * m2.xz + m1.zy * m2.yz + m1.zz * m2.zz;
-    out.tx = m1.xx * m2.tx + m1.xy * m2.ty + m1.xz * m2.tz + m1.tx;
-    out.ty = m1.yx * m2.tx + m1.yy * m2.ty + m1.yz * m2.tz + m1.ty;
-    out.tz = m1.zx * m2.tx + m1.zy * m2.ty + m1.zz * m2.tz + m1.tz;
-    return out;
+    CMatrix mat;
+    mat.xx = m1.xx * m2.xx + m1.xy * m2.yx + m1.xz * m2.zx;
+    mat.yx = m1.yx * m2.xx + m1.yy * m2.yx + m1.yz * m2.zx;
+    mat.zx = m1.zx * m2.xx + m1.zy * m2.yx + m1.zz * m2.zx;
+    mat.xy = m1.xx * m2.xy + m1.xy * m2.yy + m1.xz * m2.zy;
+    mat.yy = m1.yx * m2.xy + m1.yy * m2.yy + m1.yz * m2.zy;
+    mat.zy = m1.zx * m2.xy + m1.zy * m2.yy + m1.zz * m2.zy;
+    mat.xz = m1.xx * m2.xz + m1.xy * m2.yz + m1.xz * m2.zz;
+    mat.yz = m1.yx * m2.xz + m1.yy * m2.yz + m1.yz * m2.zz;
+    mat.zz = m1.zx * m2.xz + m1.zy * m2.yz + m1.zz * m2.zz;
+    mat.tx = m1.xx * m2.tx + m1.xy * m2.ty + m1.xz * m2.tz + m1.tx;
+    mat.ty = m1.yx * m2.tx + m1.yy * m2.ty + m1.yz * m2.tz + m1.ty;
+    mat.tz = m1.zx * m2.tx + m1.zy * m2.ty + m1.zz * m2.tz + m1.tz;
+    return mat;
 }
 
 CMatrix operator+(const CMatrix &m1, const CMatrix &m2)
 {
-    CMatrix out;
-    out.xx = m1.xx + m2.xx;
-    out.yx = m1.yx + m2.yx;
-    out.zx = m1.zx + m2.zx;
-    out.xy = m1.xy + m2.xy;
-    out.yy = m1.yy + m2.yy;
-    out.zy = m1.zy + m2.zy;
-    out.xz = m1.xz + m2.xz;
-    out.yz = m1.yz + m2.yz;
-    out.zz = m1.zz + m2.zz;
-    out.tx = m1.tx + m2.tx;
-    out.ty = m1.ty + m2.ty;
-    out.tz = m1.tz + m2.tz;
-    return out;
+    CMatrix mat;
+    mat.xx = m1.xx + m2.xx;
+    mat.yx = m1.yx + m2.yx;
+    mat.zx = m1.zx + m2.zx;
+    mat.xy = m1.xy + m2.xy;
+    mat.yy = m1.yy + m2.yy;
+    mat.zy = m1.zy + m2.zy;
+    mat.xz = m1.xz + m2.xz;
+    mat.yz = m1.yz + m2.yz;
+    mat.zz = m1.zz + m2.zz;
+    mat.tx = m1.tx + m2.tx;
+    mat.ty = m1.ty + m2.ty;
+    mat.tz = m1.tz + m2.tz;
+    return mat;
 }
 
 // The right and forward axes are kept as signed bytes scaled by 127 (they're unit vectors); the up axis is their
