@@ -128,6 +128,8 @@ public:
                                bool bWhiteCore);
     static void UpdateCoronaCoors(UInt32 ID, const CVector &Coors, float Range, float fNormalAngle);
     static void DoSunAndMoon();
+    // libGTASA's DWARF declares this (Coronas.h:142); no libGTASA unit defines it
+    static Int32 NumFreeCoronas();
 };
 
 // defined in Coronas.cpp

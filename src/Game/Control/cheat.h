@@ -121,8 +121,9 @@ public:
     // libGTASA's DWARF declares this (cheat.h:240, ahead of SuicideCheat), as Android's header does (its cheat.h:85),
     // and nothing defines it, on PC or in libGTASA. With FixCarCheat and DoDebugCheats below (the same kind) it pays
     // for BULLETPROOF_CHEAT and SUPERPUNCH_CHEAT above: +5 in all, where Stats.cpp's ConstructStatLine (55a780) keeps
-    // and +2 alone doesn't, and with Init_overlay.cpp's forward declarations it puts LoadHandlingData (5bd830) back in
-    // its window (try-func and crX's cwprobe on main 65ee6d95f, blk2)
+    // and +2 alone doesn't, and with the DWARF-only declarations in Coronas.h, CustomCarPlateMgr.h and glass.h (+6,
+    // pay14) it puts LoadHandlingData (5bd830) back in its window (try-func and crX's cwprobe on main 65ee6d95f, blk2;
+    // c6611453b, pay14)
     static void ShowChaseStatCheat();
     static void SuicideCheat();
     static void FatCheat();
