@@ -168,11 +168,13 @@ extern "C" bool bDontBuildPaths;
 // defined in AnimManagerData.cpp
 extern CAnimManager::AnimDescriptor aStdAnimDescs[191];
 
-// Android's forward declarations (its Init_overlay.cpp:159-163) of this file's functions. With cheat.h's
-// BULLETPROOF/SUPERPUNCH enumerators and its three DWARF-only declarations (+5) they take the place of #3812's internal
-// RenderWare includes (bacamera.h ... baworobj.h, Android's RWMBR ones, +94), which PC's SDK doesn't ship (it has
-// only the derived rwcore.h, rwplcore.h and rpworld.h; aud23), as LoadHandlingData's (5bd830) payment for
-// Frontend.h's gpJpgTex..ScreenYOffset and glass.h's and VehicleAnimGroupData.h's DWARF locals (blk2)
+// FAKEMATCH (#3824): a count payment libGTASA doesn't back. These are Android's forward declarations (its
+// Init_overlay.cpp:159-163) of this file's functions. The DWARF gives each one only its definition's line (224, 424,
+// 458, 646, 1106), and each is defined before its first use, so nothing shows the original declared them here.
+// With cheat.h's BULLETPROOF/SUPERPUNCH enumerators and its three DWARF-only declarations (+5) they take the place of
+// #3812's internal RenderWare includes (bacamera.h ... baworobj.h, Android's RWMBR ones, +94), which PC's SDK doesn't
+// ship (it has only the derived rwcore.h, rwplcore.h and rpworld.h; aud23), as LoadHandlingData's (5bd830) payment
+// for Frontend.h's gpJpgTex..ScreenYOffset and glass.h's and VehicleAnimGroupData.h's DWARF locals (blk2)
 RwBool Initialise3D(void *param);
 void GameInit();
 void ValidateVersion();
