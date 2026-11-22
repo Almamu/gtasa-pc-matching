@@ -137,6 +137,6 @@ __real@44b8e000,unk_859b08
 __real@4f800000,unk_858c54
 __real@c2480000,unk_859b60
 __real@c4cf4000,unk_859b04
-__stricmp,strcasecmp
 _gGxtString,gGxtString
 _sprintf,sprintf
+_stricmp,strcasecmp

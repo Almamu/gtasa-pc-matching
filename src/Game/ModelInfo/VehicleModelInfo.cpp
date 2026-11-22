@@ -662,7 +662,7 @@ int32 CVehicleModelInfo::GetAnimFileIndex()
 
 void CVehicleModelInfo::SetAnimFile(const char *pName)
 {
-    if (!_stricmp(pName, "null"))
+    if (!stricmp(pName, "null"))
     {
         m_animFileIndex = (char *)-1;
         return;
