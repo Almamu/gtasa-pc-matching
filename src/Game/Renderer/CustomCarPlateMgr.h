@@ -37,4 +37,10 @@ public:
     static RwTexture *CreatePlateTexture(char *PlateText, uint8 plateDesign);
     static RpMaterial *SetupMaterialPlatebackTexture(RpMaterial *pMaterial, uint8 plateDesign);
     static bool8 GeneratePlateText(char *pDestBuf, int32 maxNumChars);
+    // libGTASA's DWARF declares these two (CustomCarPlateMgr.h:80, public, and :84, private); no libGTASA unit defines
+    // them
+    static void DebugDrawInternalCamTexture();
+
+private:
+    static bool8 DrawPlate(char *);
 };

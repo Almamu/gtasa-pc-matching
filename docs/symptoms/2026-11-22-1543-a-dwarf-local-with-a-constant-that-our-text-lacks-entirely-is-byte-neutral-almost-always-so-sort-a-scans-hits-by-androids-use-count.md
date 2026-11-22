@@ -29,3 +29,29 @@ units' items until they're priced (24 constant items in Camera.cpp and the other
 is what streaming's named copies looked like
 ([11-22-1543](2026-11-22-1543-a-located-dwarf-local-holding-a-call-result-our-text-indexes-with-directly-is-a-named-copy-pc-folded.md)).
 Take those file by file with the rows.
+
+**Read the whole location list first (nol8, #3825).** nol6's scan kept only a list's first entry, so 21 of the 110
+constant candidates nol8 took up turned out to hold two values (`constu 0 | constu 1`, CCam::Process's Multiplier
+`0 | 0.895f`). Such a local is a live variable, set on some path and read, and needs a named form, not an unused
+constant: libGTASA's CEventGroup::Add `bAcceptEvent` (EventGroup.cpp:68) is 1 then 0 over two ranges. Those 21 are
+leads in `~/.cache/gtasa-pc/fm/nol8-result.txt`. Of the rest, nol8 declared 32 in 19 files, the same bytes:
+
+- **in the count-fragile units, priced first** with crX's cwpredict and kept: Process_FollowPed_SA's
+  `bIsGettingIntoCar`/`bProcessedIdleCam` and CCam::Process's `FrontX`/`FrontY` in Camera.cpp, carctrl's
+  `RequiredDistance`, shopping's two, TaskAttack's three, and ControllerConfig's `CurrentPedState`
+  (ControllerConfig.cpp:787), which cwpredict called UNKNOWN (37 literal keys +1) and try-func and cwprobe kept. A
+  function-local declared below a unit's keys moves no key
+  ([11-21-0531](2026-11-21-0531-a-count-fragile-function-sees-only-the-symbols-ahead-of-it-so-pads-after-it-do-nothing-and-moving-a-declaration-past-it-is-a-lever.md));
+- **with Android's use where the use is shared code:** ModelInfoAccel's `sizeRead`/`sizeWrite` (const 41100) passed as
+  the count (ModelInfoAccel.cpp:35-36), DoTailLightEffect's `colG`/`colB` passed to RegisterCorona, and
+  CTheScripts::Process's `bBreakOutDueToSingleStep` in Android's `while (pCurrent != NULL &&
+  !bBreakOutDueToSingleStep)` (script.cpp:3976, 3987);
+- **DWARF-only** (Android doesn't have them either): UpdateCameraWeaponModes' `CurrentPlayerWeapon`,
+  GetMapRegionPlateDesign's `plateDesign` and StartAttractorScriptBrainWithThisName's `loop`.
+
+One moved the bytes: CPickups::DoPickUpEffects' `bool bDoLightEffect` (const 1, DWARF 2147, between Distance and
+bShine) is 8 bytes off from +258 at all six positions tried. A spill slot moves from `[esp+0x10]` to `[esp+0x14]`
+with no store added, so it's tagged `FAKEMATCH (#3818)` (pickups.cpp:593), not RV
+([11-22-1800](2026-11-22-1800-pcs-bytes-rule-a-dwarf-local-out-only-when-cl-13-would-keep-it-at-every-place-its-scope-allows.md)).
+An empty-range list is another trap
+([11-21-1657](2026-11-21-1657-an-unused-locals-constant-dwarf-location-is-its-initialiser-when-nothing-else-assigns-it.md)).

@@ -27,3 +27,14 @@ pay13's untagged note, left to blk2 (#3403). pay13's rule stands for game header
 Android file has and ours lacks can pay a lot in one unit, and Android's include lists have paid before
 ([11-21-1111](2026-11-21-1111-an-include-added-to-the-header-a-unit-reads-first-pulls-whole-later-headers-ahead-of-its-key-so-androids-includes-can-pay-in-either-direction.md)).
 Init_overlay's other Android-only includes (MobileMenu, TouchInterface, WidgetListShop) are mobile's and don't pay.
+
+**How the 94 were paid back (blk2, #3822, and aud24, #3826).** One unbacked payment can be replaced by several small
+ones from different streams, as long as the unit's net lands in its window. blk2 removed the six includes (-94) and
+added cheat.h's three DWARF-only declarations (+5, shared with Stats and carctrl, which keep;
+[11-21-0444](2026-11-21-0444-a-diffs-count-cost-per-fragile-unit-is-predicted-from-one-logging-compile-per-unit-and-a-64-shift-map.md))
+and Android's forward declarations of five of Init_overlay.cpp's own functions (its :159-163, +6). The net is -83, or
+-19 mod 64, exactly the bottom of pay13's -19..+29, and Init_overlay's room became 0..+48 with none downward. Without
+either part (-89 or -88) LoadHandlingData breaks. The cheat.h declarations are backed, but aud24 found the forward
+declarations aren't: a free function's forward declaration leaves nothing in libGTASA
+([11-22-1800](2026-11-22-1800-a-free-functions-forward-declaration-leaves-nothing-in-libgtasa-so-only-a-call-ahead-of-its-definition-shows-one-existed.md)).
+They're tagged `FAKEMATCH (#3824)` (Init_overlay.cpp:171-182), a pad of 6 in place of one of 94.

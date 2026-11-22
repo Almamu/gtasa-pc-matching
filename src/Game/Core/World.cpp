@@ -601,6 +601,8 @@ bool CWorld::CameraToIgnoreThisObject(CEntity *pObject)
 {
     CObject *ObTest;
 
+    // FAKEMATCH (#3818): libGTASA's DWARF and rows back Android's `if (...) { return false; } else { ... }` with
+    // flagCollide and bPedMode in the else block; cl 13 then lays the return arm first (39 bytes off from +14)
     if (CGarages::IsModelIndexADoor(pObject->GetModelIndex()))
         return false;
 

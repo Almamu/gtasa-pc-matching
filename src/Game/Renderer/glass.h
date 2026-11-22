@@ -50,6 +50,8 @@ public:
                                        CVector InitialSpeed, CVector CollisionPoint, float ExplodingForce,
                                        bool bShattered, bool bExplosion, Int32 NumberMultiplier, bool bArgWindScreen);
     static void AskForObjectToBeRenderedInGlass(CEntity *pEntity);
+    // libGTASA's DWARF declares this (glass.h:116); no libGTASA unit defines it
+    static void RenderEntityInGlass(CEntity *);
     static bool GlassObjectKeepsOwnModel(CEntity *pEntity);
     static UInt8 CalcAlphaWithNormal(CVector *pNormal);
     static void RenderHiLightPolys();

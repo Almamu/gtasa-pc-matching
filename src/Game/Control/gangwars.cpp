@@ -1230,7 +1230,8 @@ bool CGangWars::AttackWaveOvercome()
         }
     }
 
-    return PedsInWave <= 1 && PedsInWaveNearby == 0;
+    // libGTASA's row 1261 has all three columns one to the right of ours: a leading bracket
+    return (PedsInWave <= 1 && PedsInWaveNearby == 0);
 }
 
 Int32 CGangWars::ReleasePedsInAttackWave(bool bKillAllBlips, const bool bMakePedsWanderAway)

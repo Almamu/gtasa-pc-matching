@@ -3586,6 +3586,11 @@ void CPed::PreRenderAfterTest()
 
         if (m_nPedFlags.bInVehicle)
         {
+            // FAKEMATCH (#3818): DWARF locals pTaskLeaveCar (line 7173) and pTaskDragPedFromCar (7180, in an else
+            // block), Android's `CTaskComplexLeaveCar *pTaskLeaveCar = ...; if (pTaskLeaveCar) leavingCar = true; else
+            // { CTaskComplexDragPedFromCar *pTaskDragPedFromCar = ...; if (pTaskDragPedFromCar) leavingCar = true; }`
+            // (rows 7174:9, 7181:10 one tab deeper); declared there, or pTaskLeaveCar alone, it is 2 bytes off at +233
+            // (eax/esi swap in the earlier fsub pair)
             if (GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_LEAVE_CAR))
                 leavingCar = true;
             else if (GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_DRAG_PED_FROM_CAR))
