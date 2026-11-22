@@ -1291,6 +1291,31 @@ void CGangWars::ReleaseCarsInAttackWave()
     }
 }
 
+bool CGangWars::MakePlayerGainInfluenceInZone(float Perc)
+{
+    Int32 TotalStrengthGivenToPlayer = 0;  // unused
+    Int32 TotalEnemyStrengthRemaining = 0;
+    bool bPlayerControlsZoneInitially = DoesPlayerControlThisZone(pZoneInfoToFightOver);
+
+    for (Int32 Gang = 0; Gang < 10; Gang++)
+    {
+        if (Gang == 1)
+            continue;
+
+        Int32 OldStrength = pZoneInfoToFightOver->aGangStrengths[Gang];
+        pZoneInfoToFightOver->aGangStrengths[Gang] = OldStrength * (1.0f - Perc);
+        if (pZoneInfoToFightOver->aGangStrengths[Gang] < 4)
+            pZoneInfoToFightOver->aGangStrengths[Gang] = 0;
+        pZoneInfoToFightOver->aGangStrengths[1] += OldStrength - pZoneInfoToFightOver->aGangStrengths[Gang];
+        TotalEnemyStrengthRemaining += pZoneInfoToFightOver->aGangStrengths[Gang];
+    }
+
+    if (!bPlayerControlsZoneInitially && DoesPlayerControlThisZone(pZoneInfoToFightOver))
+        CStats::IncrementStat(TERRITORIES_TAKEN_OVER, 1.0f);
+
+    return TotalEnemyStrengthRemaining == 0;
+}
+
 void CGangWars::StrengthenPlayerInfluenceInZone(Int32 Amount)
 {
     bool bPlayerControlsZoneInitially = DoesPlayerControlThisZone(pZoneInfoToFightOver);
@@ -1328,31 +1353,6 @@ bool CGangWars::DoesPlayerControlThisZone(CZoneInfo *pZoneInfo)
     if (PlayerStrength != 0 && PlayerStrength >= TotalEnemyStrength)
         return true;
     return false;
-}
-
-bool CGangWars::MakePlayerGainInfluenceInZone(float Perc)
-{
-    Int32 TotalStrengthGivenToPlayer = 0;  // unused
-    Int32 TotalEnemyStrengthRemaining = 0;
-    bool bPlayerControlsZoneInitially = DoesPlayerControlThisZone(pZoneInfoToFightOver);
-
-    for (Int32 Gang = 0; Gang < 10; Gang++)
-    {
-        if (Gang == 1)
-            continue;
-
-        Int32 OldStrength = pZoneInfoToFightOver->aGangStrengths[Gang];
-        pZoneInfoToFightOver->aGangStrengths[Gang] = OldStrength * (1.0f - Perc);
-        if (pZoneInfoToFightOver->aGangStrengths[Gang] < 4)
-            pZoneInfoToFightOver->aGangStrengths[Gang] = 0;
-        pZoneInfoToFightOver->aGangStrengths[1] += OldStrength - pZoneInfoToFightOver->aGangStrengths[Gang];
-        TotalEnemyStrengthRemaining += pZoneInfoToFightOver->aGangStrengths[Gang];
-    }
-
-    if (!bPlayerControlsZoneInitially && DoesPlayerControlThisZone(pZoneInfoToFightOver))
-        CStats::IncrementStat(TERRITORIES_TAKEN_OVER, 1.0f);
-
-    return TotalEnemyStrengthRemaining == 0;
 }
 
 void CGangWars::StartOffensiveGangWar()

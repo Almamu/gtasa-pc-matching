@@ -1796,6 +1796,13 @@ void CVehicle::PreRenderDriverAndPassengers()
     }
 }
 
+// inline in Android's Vehicle.h, which would need CModelInfo there: the original's copy is this file's (6d63f0, after
+// the constructor, whose vtable it's in)
+inline float CVehicle::GetHeightAboveRoad() const
+{
+    return -1.0f * CModelInfo::GetModelInfo(GetModelIndex())->GetColModel().GetBoundBoxMin().z;
+}
+
 CVehicle::CVehicle(UInt8 CreatedBy)
     : CPhysical()
 {

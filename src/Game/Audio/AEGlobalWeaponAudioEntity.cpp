@@ -348,15 +348,3 @@ void CAEGlobalWeaponAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, eWeaponTy
     }
 }
 
-CAEGlobalWeaponAudioEntity::~CAEGlobalWeaponAudioEntity()
-{
-    if (m_pGunFirePhysical)
-        delete m_pGunFirePhysical;
-}
-
-// inline in Android's header, out of line here (the original's copies sit among other files' code)
-CAEGlobalWeaponAudioEntity::CAEGlobalWeaponAudioEntity()
-{
-    m_nLastMissileFrequencyIndex = 0;
-    m_pGunFirePhysical = new CPhysical();
-}

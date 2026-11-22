@@ -1,6 +1,5 @@
 label,base,offset
 _ZN10FxPrimBP_c11GetRWMatrixEP11RwMatrixTag,__placed_f4a9dc0,0
-_ZN10FxPrimBP_c4LoadEiiP10FxName32_t,__placed_f5c2010,0
 _ZN10FxPrimBP_cC2Ev,__placed_f4a9cf0,0
 _ZN10FxPrimBP_cD2Ev,__placed_f4a9d20,0
 _ZN8FxPrim_c6EnableEh,__placed_f4a9f50,0
@@ -13,10 +12,6 @@ loc_4a9d70,__placed_f4a9d20,80
 loc_4a9d83,__placed_f4a9d20,99
 loc_4a9d96,__placed_f4a9d20,118
 loc_4a9dfa,__placed_f4a9dc0,58
-loc_5c21d4,__placed_f5c2010,452
-loc_5c21f0,__placed_f5c2010,480
-loc_5c2281,__placed_f5c2010,625
-loc_5c2356,__placed_f5c2010,838
 _ZTV10FxPrimBP_c,__placed_d85a9c4,0
 _ZTV8FxPrim_c,__placed_d85a9e0,0
 unk_86b2c0,__placed_d86b2c0,0
