@@ -98,8 +98,13 @@ CHeli::CHeli(int nModelIndex, UInt8 CreatedBy)
 
     m_LastSearchLightSample = CTimer::GetTimeInMilliseconds();
 
+    // libGTASA: the loop's counter is declared on line 109 and the body's first row (111) is m_OldSearchLightX's store
+    // at the line's start: a braced body, X first
     for (int32 i = 0; i < 6; i++)
-        m_OldSearchLightY[i] = m_OldSearchLightX[i] = 0.0f;
+    {
+        m_OldSearchLightX[i] = 0.0f;
+        m_OldSearchLightY[i] = 0.0f;
+    }
 
     m_LastTimeSearchLightWasTooFarAwayToShoot = 0;
     m_nNextTalkTimer = CTimer::GetTimeInMilliseconds();
