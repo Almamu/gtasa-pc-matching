@@ -4582,19 +4582,20 @@ void CPhysical::ProcessCollision()
 
         if (GetIsTypeVehicle())
         {
+            uint16 j;
             if (((CVehicle *)this)->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
             {
-                for (uint16 j = 0; j < 4; j++)
+                for (j = 0; j < 4; j++)
                     ((CAutomobile *)this)->m_aWheelRatios[j] = 1.0f;
             }
             else if (((CVehicle *)this)->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
             {
-                for (uint16 j = 0; j < 4; j++)
+                for (j = 0; j < 4; j++)
                     ((CBike *)this)->m_aWheelRatios[j] = 1.0f;
             }
             else if (((CVehicle *)this)->GetBaseVehicleType() == VEHICLE_TYPE_TRAILER)
             {
-                for (uint16 j = 0; j < 3; j++)
+                for (j = 0; j < 3; j++)
                     ((CAutomobile *)this)->m_aWheelRatios[j] = 1.0f;
             }
         }

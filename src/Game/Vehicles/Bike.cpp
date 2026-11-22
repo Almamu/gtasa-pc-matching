@@ -2018,13 +2018,14 @@ void CBike::Teleport(CVector NewCoors, Bool8 bClearOrientation)
 
 void CBike::ResetSuspension()
 {
-    for (int32 i = 0; i < 2; i++)
+    int32 i;
+    for (i = 0; i < 2; i++)
     {
         m_aWheelPitchAngles[i] = 0.0f;
         m_aWheelState[i] = WS_ROLLING;
     }
 
-    for (int32 i = 0; i < 4; i++)
+    for (i = 0; i < 4; i++)
     {
         m_aWheelRatios[i] = 1.0f;
         m_aWheelCounts[i] = 0.0f;
