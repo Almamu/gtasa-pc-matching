@@ -1,7 +1,8 @@
 // The functions are defined in Android's order (its DWARF's decl_lines), the original's: LoadHandlingData's two reloads
-// follow the symbol numbers mod 64 of string literals it uses ("DATA" first), and in this order it matches with no pad, with room
-// for 19 more symbols ahead of it and 26 fewer (docs/symptoms/2026-11-12-1349-*). The PC-only D3DDeviceRestoreCallback
-// sits before InitialiseRenderWare, which installs it.
+// follow the symbol numbers mod 64 of string literals it uses ("DATA" first), and in this order it matches with no pad,
+// with room for 5 more symbols ahead of it and at least 31 fewer (crU's cwprobe on main 85dc4753c after #3777: 6 and 8
+// to 20 more break it; 19 more and 26 fewer when this was first written; docs/symptoms/2026-11-12-1349-*). The PC-only
+// D3DDeviceRestoreCallback sits before InitialiseRenderWare, which installs it.
 #include "Game.h"
 #include "Camera.h"
 #include "General.h"

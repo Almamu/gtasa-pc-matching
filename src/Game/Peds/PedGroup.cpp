@@ -7,8 +7,9 @@
 // includes VehicleModelInfo.h as Android's does. Events.h (first) includes TaskAttack.h as Android's Events.h does
 // (:29), which puts the constructor in that range under the real precompiled header (pay9, 2026-11-21; before it,
 // TaskGoTo.h stood ahead of TaskBasic.h here for the same reason), so a header change ahead of TaskBasic.h in this
-// unit has -4..+1 of room (docs/symptoms/2026-11-17-0148). Ours names Android's MI_GANG_DRINK and
-// MI_GANG_SMOKE otherwise: the two externs below stand in
+// unit had -4..+1 of room after pay9 and has -3..+2 by crU's cwprobe on main 85dc4753c after #3777
+// (docs/symptoms/2026-11-17-0148). Ours names Android's MI_GANG_DRINK and MI_GANG_SMOKE otherwise: the two externs
+// below stand in
 #include "../Event/Events.h"
 #include "PedGroup.h"
 #include "../Core/General.h"
