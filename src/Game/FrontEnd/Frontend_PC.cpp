@@ -232,7 +232,7 @@ void CMenuManager::SaveSettings()
         CFileMgr::Write(fid, (char *)&m_PrefsResolution, 4);
         CFileMgr::Write(fid, (char *)&m_ControlMethod, 1);
         CFileMgr::Write(fid, (char *)&m_PrefsLanguage, 1);
-        CFileMgr::Write(fid, (char *)&m_field21, 1);
+        CFileMgr::Write(fid, (char *)&m_PrefsDisplayHud, 1);
         CFileMgr::Write(fid, (char *)&m_field24, 4);
         CFileMgr::Write(fid, (char *)&m_PrefsPlayMode, 1);
         CFileMgr::Write(fid, (char *)&m_PrefsSavePhotosToGallery, 1);
@@ -243,7 +243,7 @@ void CMenuManager::SaveSettings()
         CFileMgr::Write(fid, (char *)&m_PrefsJoyRightYInvert, 1);
         CFileMgr::Write(fid, (char *)&m_PrefsJoyLeftAxisInvert, 1);
         CFileMgr::Write(fid, (char *)&m_PrefsJoyRightAxisInvert, 1);
-        CFileMgr::Write(fid, (char *)&m_field4a, 1);
+        CFileMgr::Write(fid, (char *)&m_PrefsShowLegend, 1);
         CFileMgr::Write(fid, (char *)&m_PrefsLastUserTrackID, 4);
 
         int32 SubSystem = RwEngineGetCurrentSubSystem();
@@ -308,7 +308,7 @@ void CMenuManager::LoadSettings()
                 CFileMgr::Read(fid, (char *)&m_PrefsResolutionDisp, 4);
                 CFileMgr::Read(fid, (char *)&m_ControlMethod, 1);
                 CFileMgr::Read(fid, (char *)&m_PrefsLanguage, 1);
-                CFileMgr::Read(fid, (char *)&m_field21, 1);
+                CFileMgr::Read(fid, (char *)&m_PrefsDisplayHud, 1);
                 CFileMgr::Read(fid, (char *)&m_field24, 4);
                 CFileMgr::Read(fid, (char *)&m_PrefsPlayMode, 1);
                 CFileMgr::Read(fid, (char *)&m_PrefsSavePhotosToGallery, 1);
@@ -319,7 +319,7 @@ void CMenuManager::LoadSettings()
                 CFileMgr::Read(fid, (char *)&m_PrefsJoyRightYInvert, 1);
                 CFileMgr::Read(fid, (char *)&m_PrefsJoyLeftAxisInvert, 1);
                 CFileMgr::Read(fid, (char *)&m_PrefsJoyRightAxisInvert, 1);
-                CFileMgr::Read(fid, (char *)&m_field4a, 1);
+                CFileMgr::Read(fid, (char *)&m_PrefsShowLegend, 1);
                 CFileMgr::Read(fid, (char *)&m_PrefsLastUserTrackID, 4);
                 CFileMgr::Read(fid, (char *)&m_PrefsSubSystem, 4);
                 CFileMgr::Read(fid, (char *)&Check3, 1);
