@@ -82,7 +82,7 @@ which the split columns show:
 - the `((CAutomobile *)pVehicle)->` casts in ProcessCommands2200To2299 (474900, script12.cpp:385/390): columns +16/+17;
 - `rwstrcmp(...) == 0` in MaterialRemapDirtCB (5d5d50, CarFXRenderer.cpp:152): the call at the test's column 7, so
   no `!`;
-- `(m_HarvesterTimer % 3) == 0` in ProcessHarvester (6a9680, Automobile.cpp:4874): a leading bracket at 6742:8.
+- `(m_HarvesterTimer % 3) == 0` in ProcessHarvester (6a9680, Automobile.cpp:4873): a leading bracket at 6742:8.
 
 FindParkingNodeInArea (4513f0) wasn't and's split. Its x/y/z tests stay one wrapped `if` (6952-6954), and only the
 parking test is nested (6956, a level deeper). The other 23 sites each had more than one difference in the region,
