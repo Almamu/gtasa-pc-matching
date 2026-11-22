@@ -784,6 +784,7 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonDown(RwInt32 Button
 
         if (pPad0)
         {
+            eWhatThePedIsDoing CurrentPedState = NO_STATE_YET;  // unused: libGTASA's DWARF (1087, const 0)
             if (PlayerDriving)
             {
                 AffectControllerStateOn_ButtonDown_Driving(ButtonPress, ControllerType, *ControllerToUpdate);

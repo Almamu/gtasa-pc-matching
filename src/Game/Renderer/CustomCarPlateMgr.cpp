@@ -111,6 +111,7 @@ void CCustomCarPlateMgr::Shutdown()
 
 uint8 CCustomCarPlateMgr::GetMapRegionPlateDesign()
 {
+    uint8 plateDesign = 0;  // unused: libGTASA's DWARF (610, const 0)
     // no case for SF here, which the default covers: with it, cl makes a jump table where the original compares
     switch (CWeather::WeatherRegion)
     {

@@ -3974,7 +3974,7 @@ bool8 CVehicle::DoTailLightEffect(int32 lightId, CMatrix &matVehicle, bool8 isRi
             lightIntensity = MIN(1.0f, lightIntensity * 3.0f);
             lightSize *= 4.0f;
         }
-        int32 colR = 0;
+        int32 colR = 0, colG = 0, colB = 0;  // colG and colB: libGTASA's DWARF (10777, const 0)
         dotProd = CMaths::Sqrt(dotProd);
         if (m_fBrakePedal > 0.0f && !m_nVehicleFlags.bIsHandbrakeOn && pDriver)
         {
@@ -3986,7 +3986,7 @@ bool8 CVehicle::DoTailLightEffect(int32 lightId, CMatrix &matVehicle, bool8 isRi
             colR = 96 * lightIntensity;
             isLightOn = true;
         }
-        CCoronas::RegisterCorona(lightFxId, this, colR, 0, 0, 128, lightPos, lightSize,
+        CCoronas::RegisterCorona(lightFxId, this, colR, colG, colB, 128, lightPos, lightSize,
                                  150.0f * TheCamera.LODDistMultiplier, 1, 0, 1, 0, 0, dotProd, false, 0.5f, false,
                                  15.0f, false, false);
     }

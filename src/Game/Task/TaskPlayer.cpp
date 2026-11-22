@@ -925,6 +925,7 @@ LOOK_AT:
         targetOnGround =
             ((CPed *)currTarget)->m_nPedFlags.bFallenDown || ((CPed *)currTarget)->GetPedState() == PED_DEAD;
 
+    bool8 abortIK = false;  // unused: libGTASA's DWARF (853, const 0)
     if (currTarget && ((pWeaponInfo->GetWeaponFireType() == FIRETYPE_MELEE &&
                         (!pPlayerPed->GetPedIntelligence()->GetTaskFighting() || targetOnGround)) ||
                        (!pPlayerPed->m_nPedFlags.bIsDucking && pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_AIMWITHARM))))
