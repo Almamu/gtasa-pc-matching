@@ -1,7 +1,5 @@
 label,base,offset
-_IsEnvirinmentMappingSupprted,__placed_f5d8980,0
 _ZN7CClouds13MovingFogInitEv,__placed_f713660,0
-_ZN7CClouds13RenderHorizonEv,__placed_f5d8870,0
 _ZN7CClouds14RenderSkyPolysEv,__placed_f714650,0
 _ZN7CClouds15MovingFogRenderEv,__placed_f716c90,0
 _ZN7CClouds15SetUpOneSkyPolyE7CVectorS0_S0_S0_hhhhhh,__placed_f713060,0
@@ -29,8 +27,6 @@ _sub_7136D0,__placed_f7136d0,0
 _sub_7136E0,__placed_f7136e0,0
 _sub_713710,__placed_f713710,0
 _sub_713730,__placed_f713730,0
-loc_5d89b5,__placed_f5d8980,53
-loc_5d89b8,__placed_f5d8980,56
 loc_71304a,__placed_f712ff0,90
 loc_7135a2,__placed_f7131c0,994
 loc_7135d0,__placed_f7135c0,16
