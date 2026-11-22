@@ -64,5 +64,5 @@ __real@463b8400,unk_859f1c
 __real@4f800000,unk_858c54
 __real@c2c80000,unk_859014
 __real@c53b8000,unk_859a90
-__stricmp,strcasecmp
+_stricmp,strcasecmp
 _strncpy,strncpy

@@ -24222,7 +24222,6 @@ data/008d736c_sectorTKList.asm
 data/008d7384_Id.asm
 data/008d7390_D3D9Transform.asm
 data/008d7490_unk_8d7490.asm
-data/008dd0cc.asm
 data/008dd0e0_unk_8dd0e0.asm
 data/008decd8_rpHAnimHierarchyFreeListBlockSize.asm
 data/008ded48_rpUVAnimCustomDataFreeListBlockSize.asm

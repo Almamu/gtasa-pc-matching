@@ -33,8 +33,8 @@ inline CollisionFloat CompressTranslationFloat(const float f)
     return f * 128.0f;
 }
 
-#define strcasecmp _stricmp
-#define strncasecmp _strnicmp
+#define strcasecmp stricmp
+#define strncasecmp strnicmp
 
 // Android's order but for m_onlyBB, which the original has after ms_pColPool (965564)
 bool CColStore::m_onlyBB;

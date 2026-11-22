@@ -1,4 +1,5 @@
 address,label,member,section,symbol,size,fill
+821195,_Znaj,build\intel\mt_obj\newaop.obj,3,??_U@YAPAXI@Z,5,cc
 82119a,_Znwj,build\intel\mt_obj\newop.obj,3,??2@YAPAXI@Z,36,cc
 8211be,sub_8211be,build\intel\mt_obj\string.obj,142,??0out_of_range@std@@QAE@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@@Z,24,cc
 8211d6,sub_8211d6,build\intel\mt_obj\string.obj,151,??_Gout_of_range@std@@UAEPAXI@Z,28,cc

@@ -1111,6 +1111,7 @@ address,label,member,section,symbol,size,fill
 8dd010,unk_8dd010,obj\i386\cpsprogram.obj,3,?g_Swizzle@D3DXShader@@3PAIA,64,00
 8dd050,unk_8dd050,obj\i386\cpsprogram.obj,3,,64,00
 8dd090,unk_8dd090,obj\i386\cvsprogram.obj,3,_x_rgszSemanticString,60,00
+8dd0cc,unk_8dd0cc,obj\i386\cfxlprogram.obj,3,_x_rgszSemanticString,20,00
 8dd0e0,unk_8dd0e0,obj\i386\d3dxmathx86.obj,3,_invSqrtTab,4,00
 8dd0e4,unk_8dd0e4,obj\i386\d3dxmathx86.obj,3,,4100,00
 8de0e8,unk_8de0e8,obj\i386\cshaderprogram.obj,4,?s_szVersionString@CShaderProgram@D3DXShader@@1PBDB,8,00

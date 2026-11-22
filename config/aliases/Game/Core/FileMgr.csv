@@ -4,4 +4,4 @@ name,label
 ??_C@_02GMLFBBN@wb?$AA@,aWb
 ?ms_dirName@CFileMgr@@0PADA,_ZN8CFileMgr10ms_dirNameE
 ?ms_rootDirName@CFileMgr@@0PADA,_ZN8CFileMgr14ms_rootDirNameE
-__getcwd,_getcwd
+_chdir,__chdir

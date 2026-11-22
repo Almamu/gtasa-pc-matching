@@ -154,4 +154,4 @@ __real@4983d600,unk_8598b8
 __real@4f800000,unk_858c54
 __real@c47a0000,unk_859948
 __real@c4d04000,unk_8598ac
-__stricmp,strcasecmp
+_stricmp,strcasecmp

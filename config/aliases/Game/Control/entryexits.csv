@@ -113,6 +113,6 @@ __real@41f00000,unk_858ca4
 __real@42c80000,unk_858628
 __real@44c80000,unk_859600
 __real@bf000000,unk_858f40
-__stricmp,strcasecmp
-__strnicmp,strncasecmp
+_stricmp,strcasecmp
 _strncpy,strncpy
+_strnicmp,strncasecmp
