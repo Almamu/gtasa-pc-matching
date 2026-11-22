@@ -33,8 +33,8 @@ public:
     void Extract(CPlayerInfo *pPlayerInfo);
 };
 
-// 0x58 bytes: PC's ends after the territory percentage and one more float, where Android's goes on to the difficulty
-// and the training mission
+// 0x58 bytes: PC's ends after the territory percentage and the difficulty, where Android's goes on to the training
+// mission
 class CGangWarsSaveStructure
 {
     bool m_bGangWarsActive;
@@ -54,7 +54,9 @@ class CGangWarsSaveStructure
     Int32 m_RadarBlip;
     bool m_bPlayerIsCloseby;
     float m_TerritoryUnderControlPercentage;
-    float m_f54;  // 0x54: CGangWars::Difficulty, absent from Android's save structure
+    // libGTASA's DWARF name (0x54 there too, after m_TerritoryUnderControlPercentage); Android's Construct/Extract
+    // copy CGangWars::Difficulty through it as ours do (was m_f54)
+    float m_Difficulty;  // 0x54
 public:
     void Construct();
     void Extract();

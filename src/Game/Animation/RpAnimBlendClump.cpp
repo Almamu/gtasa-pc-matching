@@ -140,30 +140,23 @@ static void FrameInitCBskin(AnimBlendFrameData *pFrameData, void *pData)
 
 static void RpAnimBlendClumpInitSkinned(RpClump *pClump)
 {
-    CAnimBlendClumpData *pAnimBlendClump;
-    RpAtomic *pAtomic;
-    RpSkin *pSkin;
-    RpHAnimHierarchy *pHierarchy;
-    AnimBlendFrameData *pFrameDataArray;
-
     RpAnimBlendAllocateData(pClump);
 
-    pAnimBlendClump = RPANIMBLENDCLUMPDATAPTR(pClump);
+    CAnimBlendClumpData *pAnimBlendClump = RPANIMBLENDCLUMPDATAPTR(pClump);
 
-    pAtomic = GETATOMICFROMCLUMP(pClump);
-    pSkin = GETSKINFROMATOMIC(pAtomic);
+    RpAtomic *pAtomic = GETATOMICFROMCLUMP(pClump);
+    RpSkin *pSkin = GETSKINFROMATOMIC(pAtomic);
 
     const int32 numBones = RpSkinGetNumBones(pSkin);
 
     pAnimBlendClump->SetNumberOfBones(numBones);
 
-    pHierarchy = GETANIMHIERARCHYFROMSKINCLUMP(pClump);
+    RpHAnimHierarchy *pHierarchy = GETANIMHIERARCHYFROMSKINCLUMP(pClump);
 
     RwV3d BonePositions[64] = {0};
     SkinGetBonePositionsToTable(pClump, BonePositions);
 
-    pFrameDataArray = pAnimBlendClump->GetFrameDataArray();
-
+    AnimBlendFrameData *pFrameDataArray = pAnimBlendClump->GetFrameDataArray();
     for (int32 i = 0; i < numBones; i++)
     {
         const int32 boneTag = pHierarchy->pNodeInfo[i].nodeID;

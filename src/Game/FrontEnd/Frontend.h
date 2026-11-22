@@ -205,7 +205,8 @@ public:
     LANGUAGE m_SystemLanguage;  // 0x88
     bool8 LoadedLanguage;  // 0x8c
     Int32 ListSelection;  // 0x90
-    uint8 _pad94[0x98 - 0x94];  // 0x94: not declared yet
+    // libGTASA's DWARF member after ListSelection and before gallery_image_buffer, as here (was _pad94)
+    Int32 RenderScreenOnce;  // 0x94
     char *gallery_image_buffer;  // 0x98: jpeg.cpp's BufferFillInputBuffer reads it at ba67e0
     uint8 _pad9c[0xac - 0x9c];  // 0x9c: not declared yet
     uint32 m_PrefsLastUserTrackID;  // 0xac

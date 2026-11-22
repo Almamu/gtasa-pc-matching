@@ -51,8 +51,6 @@
 #include "../Core/ModelIds.h"
 #include "replay.h"
 
-extern "C" char gGxtString[550];
-
 void DestroyVehicleAndDriverAndPassengers(CVehicle *pVehicle);
 
 // real name unknown: nothing in the original refers to 96c028-96c02b, between NumGarages and the header constants,
