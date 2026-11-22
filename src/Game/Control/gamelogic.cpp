@@ -216,9 +216,11 @@ void CGameLogic::Update()
     {
         CWeaponEffects::ClearCrossHairs();
 
-        TimeSinceEvent = CTimer::GetTimeInMilliseconds() - TimeOfLastEvent;
         OldTimeSinceEvent = CTimer::GetPreviousTimeInMilliseconds() - TimeOfLastEvent;
+        TimeSinceEvent = CTimer::GetTimeInMilliseconds() - TimeOfLastEvent;
 
+        // RV (#3296): libGTASA's row (309:35, here and at 429/633) puts `OldTimeSinceEvent <= 3000` first; PC tests
+        // TimeSinceEvent first and only then reads the previous time (442dc1/4430d5/443467), so PC's && order is this.
         if (TimeSinceEvent > 3000 && OldTimeSinceEvent <= 3000)
         {
             TheCamera.SetFadeColour(0, 0, 0);
@@ -325,8 +327,8 @@ void CGameLogic::Update()
     {
         CWeaponEffects::ClearCrossHairs();
 
-        TimeSinceEvent = CTimer::GetTimeInMilliseconds() - TimeOfLastEvent;
         OldTimeSinceEvent = CTimer::GetPreviousTimeInMilliseconds() - TimeOfLastEvent;
+        TimeSinceEvent = CTimer::GetTimeInMilliseconds() - TimeOfLastEvent;
 
         if (TimeSinceEvent > 3000 && OldTimeSinceEvent <= 3000)
         {
@@ -470,8 +472,8 @@ void CGameLogic::Update()
     case GAMESTATE_FAILEDMISSION:
     case GAMESTATE_PASSEDMISSION:
     {
-        TimeSinceEvent = CTimer::GetTimeInMilliseconds() - TimeOfLastEvent;
         OldTimeSinceEvent = CTimer::GetPreviousTimeInMilliseconds() - TimeOfLastEvent;
+        TimeSinceEvent = CTimer::GetTimeInMilliseconds() - TimeOfLastEvent;
 
         if (TimeSinceEvent > 3000 && OldTimeSinceEvent <= 3000)
         {

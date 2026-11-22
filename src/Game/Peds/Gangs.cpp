@@ -82,6 +82,8 @@ uint32 CGangs::ChooseGangPedModel(Int16 GangIndex)
         for (Int32 i = 0; i < CPopulation::GetNumPedsInGroup(GangIndex + POPCYCLE_TYPEGROUPS, 0); i++)
         {
             Int32 ModelInArray = CCarCtrl::FindSequenceElement(i);
+            // RV (#3296): libGTASA declares `MI` with GetPedGroupPed's result (DWARF 150) and tests and returns it; PC
+            // reloads the group ped for the return (5de63e), so it evaluates the call again as written here
             if (CStreaming::HasModelLoaded(
                     CPopulation::GetPedGroupPed(GangIndex + POPCYCLE_TYPEGROUPS, ModelInArray, CPopulation::CurrentWorldZone)))
                 return CPopulation::GetPedGroupPed(GangIndex + POPCYCLE_TYPEGROUPS, ModelInArray, CPopulation::CurrentWorldZone);

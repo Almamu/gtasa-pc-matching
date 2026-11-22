@@ -94,7 +94,7 @@ break; else { ... }`. Check the rows before trusting the scan: a function whose 
 case (FollowLeaderAnyMeans, 548:22 at neither depth) stays undetermined.
 
 **Not always free (abs #3827, rct2 #3829).** `CWorld::CameraToIgnoreThisObject`
-(563f40, World.cpp:600-627) has the DWARF block and the rows. Android's `if (IsModelIndexADoor(...)) { return false; }
+(563f40, World.cpp:600-625) has the DWARF block and the rows. Android's `if (IsModelIndexADoor(...)) { return false; }
 else { flagCollide, bPedMode, switch }` gives an exact r15c splice, with block 5708/5710 and the rows one tab deeper.
 But in PC's 563f40 the `return false` arm comes after the switch's code. Under cl 13 the braced `else` form lays the
 return arm first and is 39 bytes off from +14. `if (...) return false; else { ... }` is off as well (Android's whole

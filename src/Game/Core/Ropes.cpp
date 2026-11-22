@@ -322,8 +322,7 @@ void CRope::PickUpObject(CEntity *pToBePickedUp)
     case ENTITY_TYPE_VEHICLE:
     {
         CVehicle *pVeh = (CVehicle *)pToBePickedUp;
-        if (pVeh->GetStatus() == STATUS_SIMPLE)
-            pVeh->SetStatus(STATUS_PHYSICS);
+        if (pVeh->GetStatus() == STATUS_SIMPLE) pVeh->SetStatus(STATUS_PHYSICS);
         break;
     }
     case ENTITY_TYPE_OBJECT:

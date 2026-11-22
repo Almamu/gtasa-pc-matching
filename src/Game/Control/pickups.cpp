@@ -1877,8 +1877,7 @@ void CPickups::Update()
 
     bool bPlayer1CanPickUp = false, bPlayer0CanPickUp;
     bPlayer0CanPickUp = CWorld::Players[0].pPed->PedCanPickUpPickUp();
-    if (CWorld::Players[1].pPed)
-        bPlayer1CanPickUp = CWorld::Players[1].pPed->PedCanPickUpPickUp();
+    if (CWorld::Players[1].pPed) bPlayer1CanPickUp = CWorld::Players[1].pPed->PedCanPickUpPickUp();
 
     Batch = CTimer::m_FrameCounter % 6;
     for (Index = Batch * NUMPICKUPS / 6; Index < (Batch + 1) * NUMPICKUPS / 6; Index++)

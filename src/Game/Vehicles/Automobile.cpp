@@ -2543,10 +2543,10 @@ void CAutomobile::DoSoftGroundResistance(uint32 &nProcContFlags)
         GetModelIndex() != MODEL_RCBANDIT && GetModelIndex() != MODEL_RHINO)
     {
         CVector vecThisSpeed = m_vecMoveSpeed - DotProduct(m_vecMoveSpeed, GetMatrix().GetUp()) * GetMatrix().GetUp();
-        float fSpeedDampingMult;
-        if (vecThisSpeed.MagnitudeSqr() > SAND_WHEEL_BOGDOWN_LIMIT * SAND_WHEEL_BOGDOWN_LIMIT)
+        float fSpeedDampingMult = vecThisSpeed.MagnitudeSqr();
+        if (fSpeedDampingMult > SAND_WHEEL_BOGDOWN_LIMIT * SAND_WHEEL_BOGDOWN_LIMIT)
         {
-            fSpeedDampingMult = CMaths::Sqrt(vecThisSpeed.MagnitudeSqr());
+            fSpeedDampingMult = CMaths::Sqrt(fSpeedDampingMult);
             vecThisSpeed = SAND_WHEEL_BOGDOWN_LIMIT * vecThisSpeed / fSpeedDampingMult;
             fSpeedDampingMult = SAND_WHEEL_MOVERES_MULT * MAX(0.2f, 1.0f - 2.0f * fSpeedDampingMult);
         }
@@ -6583,6 +6583,9 @@ void CAutomobile::ProcessBuoyancy()
     uint8 Blue = (CTimeCycle::GetAmbientBlue_Obj() + CTimeCycle::GetDirectionalBlue() * 0.5f) * (COLOR_SCALE * 255.0f);
 
     uint8 Alpha = CGeneral::GetRandomNumberInRange(128, 160);
+    // RV: libGTASA declares CRGBA dummyColor and rgbaSplashWaterColor here (DWARF lines 4121 and 4128); declared, each
+    // calls PC's out-of-line CRGBA::CRGBA(r, g, b, a) (7170c0), and PC's function makes no such call, so PC's source
+    // didn't have them
 
     if (mod_Buoyancy.ProcessBuoyancy(this, m_fBuoyancyConstant, &CentreOfBuoyancy, &BuoyancyForce))
     {

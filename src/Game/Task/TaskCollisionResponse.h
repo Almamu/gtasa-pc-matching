@@ -28,6 +28,8 @@ public:
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
     virtual bool ProcessPed(CPed *pPed);
     static void FinishAnimHitHeadCB(CAnimBlendAssociation *pAnim, void *pData);
+    // libGTASA's DWARF declares this (TaskCollisionResponse.h:47); no libGTASA unit defines it
+    static CTask *CreateTask();
 private:
     void StartAnim(CPed *pPed);
 };
@@ -85,6 +87,8 @@ public:
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
     virtual bool ProcessPed(CPed *pPed);
     static void FinishAnimEvasiveDiveCB(CAnimBlendAssociation *pAnim, void *pData);
+    // libGTASA's DWARF declares this (TaskCollisionResponse.h:186); no libGTASA unit defines it
+    static CTask *CreateTask();
 private:
     CTaskSimpleEvasiveDive(CVehicle *);
     void StartAnim(CPed *pPed);
@@ -312,6 +316,8 @@ public:
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
+    // libGTASA's DWARF declares this (TaskCollisionResponse.h:765); no libGTASA unit defines it
+    static CTask *CreateTask();
 private:
     CTask *CreateSubTask(const int iSubTaskType) const;
 };
@@ -352,6 +358,8 @@ public:
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
+    // libGTASA's DWARF declares this (TaskCollisionResponse.h:857); no libGTASA unit defines it
+    static CTask *CreateTask();
 };
 
 class CTaskComplexWalkRoundFire : public CTaskComplex

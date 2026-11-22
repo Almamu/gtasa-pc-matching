@@ -234,8 +234,7 @@ float CCarAI::GetCarToGoToCoors(CVehicle *pVehicle, CVector *pTargetCoors, const
             if (bSetCruiseSpeed)
                 pVehicle->AutoPilot.CruiseSpeed = 20;
             pVehicle->AutoPilot.LastTimeNotStuck = CTimer::GetTimeInMilliseconds();
-            if (pVehicle->GetStatus() != STATUS_GHOST)
-                pVehicle->SetStatus(STATUS_PHYSICS);
+            if (pVehicle->GetStatus() != STATUS_GHOST) pVehicle->SetStatus(STATUS_PHYSICS);
             pVehicle->AutoPilot.Mission =
                 CCarCtrl::JoinCarWithRoadSystemGotoCoors(pVehicle, *pTargetCoors, false, false)
                     ? CAutoPilot::MISSION_GOTOCOORDINATES_STRAIGHTLINE
@@ -263,8 +262,7 @@ float CCarAI::GetCarToGoToCoorsStraightLine(CVehicle *pVehicle, CVector *pTarget
         if (bSetCruiseSpeed)
             pVehicle->AutoPilot.CruiseSpeed = 20;
         pVehicle->AutoPilot.LastTimeNotStuck = CTimer::GetTimeInMilliseconds();
-        if (pVehicle->GetStatus() != STATUS_GHOST)
-            pVehicle->SetStatus(STATUS_PHYSICS);
+        if (pVehicle->GetStatus() != STATUS_GHOST) pVehicle->SetStatus(STATUS_PHYSICS);
         pVehicle->AutoPilot.TargetCoors = *pTargetCoors;
         pVehicle->AutoPilot.Mission = CAutoPilot::MISSION_GOTOCOORDINATES_STRAIGHTLINE;
     }
@@ -289,8 +287,7 @@ float CCarAI::GetCarToGoToCoorsAccurate(CVehicle *pVehicle, CVector *pTargetCoor
         if (bSetCruiseSpeed)
             pVehicle->AutoPilot.CruiseSpeed = 20;
         pVehicle->AutoPilot.LastTimeNotStuck = CTimer::GetTimeInMilliseconds();
-        if (pVehicle->GetStatus() != STATUS_GHOST)
-            pVehicle->SetStatus(STATUS_PHYSICS);
+        if (pVehicle->GetStatus() != STATUS_GHOST) pVehicle->SetStatus(STATUS_PHYSICS);
         pVehicle->AutoPilot.Mission = CCarCtrl::JoinCarWithRoadSystemGotoCoors(pVehicle, *pTargetCoors, false, false)
                                           ? CAutoPilot::MISSION_GOTOCOORDINATES_STRAIGHTLINE_ACCURATE
                                           : CAutoPilot::MISSION_GOTOCOORDINATES_ACCURATE;
@@ -316,8 +313,7 @@ float CCarAI::GetCarToGoToCoorsRacing(CVehicle *pVehicle, CVector *pTargetCoors,
         if (bSetCruiseSpeed)
             pVehicle->AutoPilot.CruiseSpeed = 20;
         pVehicle->AutoPilot.LastTimeNotStuck = CTimer::GetTimeInMilliseconds();
-        if (pVehicle->GetStatus() != STATUS_GHOST)
-            pVehicle->SetStatus(STATUS_PHYSICS);
+        if (pVehicle->GetStatus() != STATUS_GHOST) pVehicle->SetStatus(STATUS_PHYSICS);
         pVehicle->AutoPilot.TargetCoors = *pTargetCoors;
         pVehicle->AutoPilot.Mission = CAutoPilot::MISSION_GOTOCOORDINATES_RACING;
         CCarCtrl::JoinCarWithRoadSystemGotoCoors(pVehicle, *pTargetCoors, false, false);
@@ -606,8 +602,7 @@ void CCarAI::MakeWayForCarWithSiren(CVehicle *pVehicleWithSiren)
 
                                     pVehicle->AutoPilot.TempActionFinish = CTimer::GetTimeInMilliseconds() + 2500;
                                 }
-                                if (pVehicle->GetStatus() != STATUS_GHOST)
-                                    pVehicle->SetStatus(STATUS_PHYSICS);
+                                if (pVehicle->GetStatus() != STATUS_GHOST) pVehicle->SetStatus(STATUS_PHYSICS);
                             }
                             else if (DeltaX * pVehicle->m_vecMoveSpeed.x + DeltaY * pVehicle->m_vecMoveSpeed.y < 0.0f)
                             {
@@ -1259,8 +1254,7 @@ void CCarAI::UpdateCarAI(CVehicle *pVehicle)
                     ABS(FindPlayerCoors().y - pVehicle->GetPosition().y) > 10.0f)
                 {
                     pVehicle->AutoPilot.CruiseSpeed = FindPoliceCarSpeedForWantedLevel(pVehicle);
-                    if (pVehicle->GetStatus() != STATUS_GHOST)
-                        pVehicle->SetStatus(STATUS_PHYSICS);
+                    if (pVehicle->GetStatus() != STATUS_GHOST) pVehicle->SetStatus(STATUS_PHYSICS);
                     if (pVehicle->GetVehicleAppearance() == APR_BOAT)
                         pVehicle->AutoPilot.Mission = FindPoliceBoatMissionForWantedLevel();
                     else if (pVehicle->GetVehicleAppearance() == APR_BIKE)
@@ -1272,8 +1266,7 @@ void CCarAI::UpdateCarAI(CVehicle *pVehicle)
                 }
                 else if (pVehicle->AutoPilot.Mission == CAutoPilot::MISSION_CRUISE)
                 {
-                    if (pVehicle->GetStatus() != STATUS_GHOST)
-                        pVehicle->SetStatus(STATUS_PHYSICS);
+                    if (pVehicle->GetStatus() != STATUS_GHOST) pVehicle->SetStatus(STATUS_PHYSICS);
                     TellOccupantsToLeaveCar(pVehicle);
                     pVehicle->AutoPilot.CruiseSpeed = 0;
                     pVehicle->AutoPilot.Mission = CAutoPilot::MISSION_NONE;
@@ -1575,9 +1568,9 @@ void CCarAI::UpdateCarAI(CVehicle *pVehicle)
         Int32 GangMembers = 0;
         CPedPool &pool = CPools::GetPedPool();
         CPed *pPed;
-        int32 i;
+        int32 i = pool.GetSize();
 
-        for (i = pool.GetSize(); i--;)
+        while (i--)
         {
             if ((pPed = pool.GetSlot(i)) != NULL)
             {

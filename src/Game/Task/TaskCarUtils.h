@@ -12,6 +12,8 @@ class CVehicle;
 class CCarEnterExit
 {
 public:
+    // libGTASA's DWARF declares this (TaskCarUtils.h:16); no libGTASA unit defines it
+    CCarEnterExit();
     static CVector ms_vecPedGetUpAnimOffset;
     static CVector ms_vecPedQuickDraggedOutCarAnimOffset;
     static bool ms_bPedOffsetsCalculated;

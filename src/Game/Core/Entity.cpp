@@ -766,9 +766,9 @@ void CEntity::DeleteRwObject()
 
 CRect CEntity::GetBoundRect() const
 {
+    CRect rect;
     CVector boundBoxMin = CModelInfo::GetBoundingBox(m_nModelIndex).GetBoundBoxMin();
     CVector boundBoxMax = CModelInfo::GetBoundingBox(m_nModelIndex).GetBoundBoxMax();
-    CRect rect;
     CVector result;
     float TempBuf;
 

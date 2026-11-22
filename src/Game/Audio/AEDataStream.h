@@ -25,6 +25,8 @@ public:
     void Close();
     bool Initialise();
     int GetID() { return m_ID; }
+    // libGTASA's DWARF declares this (AEDataStream.h:43); no libGTASA unit defines it
+    void SetStartOffset(unsigned long);
 
     HRESULT STDMETHODCALLTYPE QueryInterface(REFIID riid, void **ppvObject);
     ULONG STDMETHODCALLTYPE AddRef();

@@ -27,6 +27,8 @@ extern Int32 TempBufferVerticesStored;
 class CSprite
 {
 public:
+    // libGTASA's DWARF declares this (Sprite.h:99); no libGTASA unit defines it
+    CSprite();
     static float m_f2DNearScreenZ;
     static float m_f2DFarScreenZ;
 private:

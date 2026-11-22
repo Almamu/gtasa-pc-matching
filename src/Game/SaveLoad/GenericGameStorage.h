@@ -77,6 +77,8 @@ public:
     // read them, as an inline here touches the statics before GenericGameStorage.cpp's definitions, which puts them last
     // of its .bss
     static int GetSlot(int32 i);
+    // libGTASA's DWARF declares this (GenericGameStorage.h:141); no libGTASA unit defines it
+    static char *GetValidSaveName();
     // inline (GenericGameStorage.h:202, int32 *); PCSave.cpp's out-of-line copy is 619020
     static int32 *GetSlotPC(int slotNum);
     // inline (GenericGameStorage.h:203)
@@ -90,6 +92,10 @@ public:
     static void MakeValidSaveName(int SlotNumber);
     static void InitRadioStationPositionList();
     static UInt32 GetSavedRadioStationPosition(Int32 i);
+    // libGTASA's DWARF declares these (GenericGameStorage.h:146, :192, :193); no libGTASA unit defines them
+    static GxtChar *GetSlotSaveDate(int);
+    static bool FileIsLoading();
+    static float GetPercentageOfFileLoaded();
 
 private:
     // not in the DWARF (friends never are): these read the private statics

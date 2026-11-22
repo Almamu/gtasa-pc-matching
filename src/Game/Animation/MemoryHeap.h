@@ -39,6 +39,8 @@ struct CommonSize
     void Init(int32 size);
     HeapBlockDesc *Malloc();
     void Free(HeapFreeBlockDesc *pData);
+    // libGTASA's DWARF declares this (MemoryHeap.h:68); no libGTASA unit defines it
+    void PreAlloc(CMemoryHeap &, int32);
 };
 
 class CMemoryHeap
@@ -65,6 +67,8 @@ public:
     void *MoveMemory(void *pMem);
     void *MoveMemory(void *pMem, void **ppMemAlign, int32 align);
     void SetRestrictMemoryMove(bool bRestrict) { m_restrictMemoryMove = bRestrict; }
+    // libGTASA's DWARF declares this (MemoryHeap.h:100); no libGTASA unit defines it
+    int32 GetMemoryUsed();
     void SetMemId(int32 id) { m_id = id; }
     void IntegrityCheck() const;
     void ParseHeap() const;
