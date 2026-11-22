@@ -584,6 +584,9 @@ void CPickups::DoPickUpEffects(CEntity *pEntity)
     Int16 Index;  // into aWeaponDisplay: a weapon type, or one of the slots past the weapons for the other pickups
     float a, ca, sa;
     float Distance;
+    // FAKEMATCH (#3818): libGTASA's DWARF declares an unused bool bDoLightEffect here (2147, const 1, between Distance
+    // and bShine), as Android's text has it; declared here, the only position its line allows, it makes 8 bytes differ
+    // from +258
     bool bShine = false;
 
     CPickup *pPickUp = FindPickUpForThisObject((CObject *)pEntity);
