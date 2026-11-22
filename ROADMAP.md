@@ -56,7 +56,7 @@ generated linker script, and several post-link passes. The goal is a build that 
       split (rpworld.lib with D3DX in it, rtpng.lib with libpng and zlib, rwcore.lib with d3d9.lib's imports) and
       `link7.py` links with them and the other libraries in the original's search order. LINK pulls members by the
       names still unresolved, not by their order in the archive, so what's left of the pull order is the references:
-      the objects', which set rwcore's and LIBCMT's order (D3DX's is the original's).
+      the objects', which set rwcore's order (LIBCMT's is 214 of 215 members in order, D3DX's the original's).
   - The PE header and the IAT's values are the dump's, so they stay post-link passes whatever links. The SecuROM pass
     is a file rewrite that can run after LINK.
   - The non-matching configuration links with LINK: `tools/link7.py --nonmatching` (plain object order, nothing

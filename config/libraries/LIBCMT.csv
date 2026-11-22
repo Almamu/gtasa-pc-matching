@@ -1,5 +1,4 @@
 address,label,member,section,symbol,size,fill
-821195,_Znaj,build\intel\mt_obj\new2.obj,2,??_U@YAPAXI@Z,5,cc
 82134e,loc_82134e,..\build\intel\mt_obj\fpinit.obj,4,__fpclear,1,cc
 82134f,__cfltcvt_init_0,..\build\intel\mt_obj\fpinit.obj,7,__cfltcvt_init,56,cc
 821387,,..\build\intel\mt_obj\fpinit.obj,10,___setfflag,16,cc
@@ -331,9 +330,9 @@ address,label,member,section,symbol,size,fill
 827e9e,_write_char,build\intel\mt_obj\output.obj,6,_write_char,51,cc
 827ed1,_write_multi_char,build\intel\mt_obj\output.obj,9,_write_multi_char,36,cc
 827ef5,_write_string,build\intel\mt_obj\output.obj,11,_write_string,55,cc
-827f2c,_get_int_arg,build\intel\mt_obj\cprintf.obj,11,_get_int_arg,9,cc
-827f35,_get_int64_arg,build\intel\mt_obj\cprintf.obj,14,_get_int64_arg,12,cc
-827f41,_get_short_arg,build\intel\mt_obj\cprintf.obj,17,_get_short_arg,10,cc
+827f2c,_get_int_arg,build\intel\mt_obj\output.obj,14,_get_int_arg,9,cc
+827f35,_get_int64_arg,build\intel\mt_obj\output.obj,17,_get_int64_arg,12,cc
+827f41,_get_short_arg,build\intel\mt_obj\output.obj,20,_get_short_arg,10,cc
 827f4b,__output,build\intel\mt_obj\output.obj,23,__output,1941,cc
 8286e0,__try,build\intel\mt_obj\sehprolg.obj,1,__SEH_prolog,59,cc
 82871b,__SEH_epilog,build\intel\mt_obj\sehprolg.obj,1,__SEH_epilog,17,cc

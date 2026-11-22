@@ -10,4 +10,4 @@ name,label
 _RpHAnimIDGetIndex,_Z17RpHAnimIDGetIndexP16RpHAnimHierarchyi
 _RwFrameForAllChildren,_Z21RwFrameForAllChildrenP7RwFramePFS0_S0_PvES1_
 __real@00000000,fZero
-__stricmp,strcasecmp
+_stricmp,strcasecmp

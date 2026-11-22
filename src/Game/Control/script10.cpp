@@ -73,7 +73,7 @@
 #include "../skeleton/skeleton.h"
 #include "../Core/ModelIds.h"
 
-#define strcasecmp _stricmp
+#define strcasecmp stricmp
 
 // DamageMgr.cpp
 extern const float DAMAGE_THESHOLD;

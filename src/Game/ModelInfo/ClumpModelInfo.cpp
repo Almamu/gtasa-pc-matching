@@ -209,7 +209,7 @@ RwObject *CClumpModelInfo::CreateInstance()
 
 void CClumpModelInfo::SetAnimFile(const char *pName)
 {
-    if (!_stricmp(pName, "null"))
+    if (!stricmp(pName, "null"))
         return;
 
     m_animFileIndex = (int32) new char[strlen(pName) + 1];

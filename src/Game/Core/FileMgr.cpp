@@ -16,7 +16,7 @@ char CFileMgr::ms_dirName[128];
 
 void CFileMgr::Initialise()
 {
-    _getcwd(ms_rootDirName, 128);
+    getcwd(ms_rootDirName, 128);
     strcat(ms_rootDirName, "\\");
 }
 
@@ -35,7 +35,7 @@ void CFileMgr::ChangeDir(const char *pDirName)
             strcat(ms_dirName, "\\");
     }
 
-    _chdir(ms_dirName);
+    chdir(ms_dirName);
 }
 
 void CFileMgr::SetDir(const char *pDirName)
@@ -48,13 +48,13 @@ void CFileMgr::SetDir(const char *pDirName)
             strcat(ms_dirName, "\\");
     }
 
-    _chdir(ms_dirName);
+    chdir(ms_dirName);
 }
 
 void CFileMgr::SetDirMyDocuments()
 {
     strcpy(ms_dirName, InitUserDirectories());
-    _chdir(ms_dirName);
+    chdir(ms_dirName);
 }
 
 int32 CFileMgr::LoadFile(const char *pFilename, uint8 *pBuffer, int32 bufferSize, const char *pReadString)
