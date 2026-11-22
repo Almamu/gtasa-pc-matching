@@ -56,3 +56,14 @@ adds or removes a scope, and brc renamed 11 data rows for it: `CPlane::PreRender
 two `LastKeyPress` rows (`?GG@` to `?GH@`, `?GP@` to `?HA@`; Frontend_PC.csv:132-133) and
 `CTaskSimpleUseGun::FireGun`'s `nDuration` (`?BP@` to `?BO@`, one scope fewer, as its chain went flat;
 TaskAttack.csv:153).
+
+**An `&&` split into nested ifs renumbers them too, and the `$S` guard has a data row of its own (and, #3819).**
+Splitting `if (a && b)` into `if (a) { if (b) ... }`
+([11-20-1531](2026-11-20-1531-an-ifs-last-test-takes-the-row-of-the-conditions-start-which-tells-one-multi-line-if-from-nested-ifs.md))
+opens a block. In CHeli::ProcessControl it moved `TWEAK_HELI_FIRE_PAUSE` from `?EM@` to `?EP@`
+(config/data/Game/Vehicles/Heli.csv:21). In CCarGenerator::DoInternalProcessing it moved `vecHotDogPedOffset` from
+`?FM@` to `?FP@`, and its constructor's guard `?$S13@?FP@??DoInternalProcessing@CCarGenerator@@QAEXXZ@4IA` moved with
+it (config/data/Game/Vehicles/cargen.csv:7-8). and's first commit renamed only the static's row, and the guard's needed
+a second commit. So when a static has a constructor, rename both rows: grep config/data for the old scope number, not
+only for the static's name. Camera's fragile Process_DW_BirdyCam (51b850) and CWorld::TriggerExplosionSectorList would
+renumber statics as well; neither was landed.

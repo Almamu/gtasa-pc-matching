@@ -1,4 +1,6 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+5d0880,src/Game/SaveLoad/GenericGameStorage_overlap.cpp,?Save@CPools@@SA_NXZ,matching,16,90,,,,
+5d0890,src/Game/SaveLoad/GenericGameStorage_overlap.cpp,?Load@CPools@@SA_NXZ,matching,16,90,,,,
 5d08a0,src/Game/SaveLoad/GenericGameStorage_overlap.cpp,?SetErrorCode@C_PcSave@@QAEXH@Z,matching,16,90,,,,
 5d08b0,src/Game/SaveLoad/GenericGameStorage_overlap.cpp,??0CSimpleVariablesSaveStructure@@QAE@XZ,matching,16,90,,,,
 5d08c0,src/Game/SaveLoad/GenericGameStorage_overlap.cpp,?ReportError@CGenericGameStorage@@CAXW4eBlocks@1@W4eSaveLoadError@1@@Z,matching,1120,90,,,,
