@@ -581,8 +581,6 @@ public:
     void ProcessIdleCamTicker();
 };
 
-extern CIdleCam gIdleCam;
-
 extern "C" int32 gbCineyCamProcessedOnFrame;
 
 bool gPlayerPedVisible = true;
