@@ -88,9 +88,11 @@ public:
     CEntity *GetpPhysicalEntity() { return m_pPhysicalEntity; }
     void RegisterWithPhysicalEntity(CEntity *pPhysicalEntity);
     void UnregisterWithPhysicalEntity();
-    float GetEmittedVolume() { return m_EmittedVolume; }
+    // returns in brackets too: CalculateVolume reads both getters as Android has it (libGTASA inlines them on its lines
+    // 742-743), and only bracketed do they give its code
+    float GetEmittedVolume() { return (m_EmittedVolume); }
     void SetEmittedVolume(float ev) { m_EmittedVolume = ev; }
-    float GetRollOffFactor() { return m_RollOffFactor; }
+    float GetRollOffFactor() { return (m_RollOffFactor); }
     void SetRollOffFactor(float rof) { m_RollOffFactor = rof; }
     CVector *GetpPosition() { return &m_Position; }
     void SetPosition(CVector position);

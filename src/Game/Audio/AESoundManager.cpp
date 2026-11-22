@@ -443,14 +443,8 @@ void CAESound::CalculateVolume()
     {
         GetRelativePosition(&RelativePosition);
         Distance = RelativePosition.Magnitude();
-        // FAKEMATCH (#2713): Android (and libGTASA's row 742) divide by GetRollOffFactor() in one statement, but then
-        // cl 13 keeps the inlined getter's result in an x87 register and loads it ahead of the fsqrt (73 bytes off).
-        // Read into a local first, the getter is copy-propagated back to the member, as the original's fdiv does.
-        NormalisedDistance = GetRollOffFactor();
-        NormalisedDistance = Distance / NormalisedDistance;
-        // FAKEMATCH (#2814): m_EmittedVolume where Android calls GetEmittedVolume() and libGTASA inlines it on this
-        // line (743): with the getter, in this order or Android's, the frame grows by 4 (84 bytes off)
-        m_ListenerVolume = m_EmittedVolume + CAEAudioEnvironment::GetDistanceAttenuation(NormalisedDistance) +
+        NormalisedDistance = Distance / GetRollOffFactor();
+        m_ListenerVolume = GetEmittedVolume() + CAEAudioEnvironment::GetDistanceAttenuation(NormalisedDistance) +
                            CAEAudioEnvironment::GetDirectionalMikeAttenuation(RelativePosition);
     }
 
