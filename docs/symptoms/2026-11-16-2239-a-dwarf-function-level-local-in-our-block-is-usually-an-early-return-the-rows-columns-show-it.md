@@ -18,3 +18,14 @@ A local the DWARF puts in a block of its own after a `return false` (PedGroup's 
 rest: it keeps the earlier test's copy of the return in line (5fce80, 5fd330, 5fc9b0). One false lead: in 6175d0
 (BoneNode_c::ClampLimitsCurrent) libGTASA compiled the whole body away, so the block had no code and clang listed its
 `angles` at function level; a local whose function has no rows inside its block says nothing about scope.
+
+**A test's row at the function's depth works the same way (lds14, #3845).** The local doesn't have to be the clue. A
+test whose row columns put it one tab in, where ours nests it a level deeper, is the first statement after an early
+exit. Check for that before reading the extra depth as a block. `CStuntJumpManager::AddOne` (49cb40) had `p = NULL;
+if (pool) p = New(); if (p == NULL) return -1;`. Its row 440 [5~ 6] is `if(!mp_poolStuntJumps)` at depth 1, and
+`p_newStuntJump`'s decl_line (445) is the inlined CPool::New's call line. Row 447 [5] is `if(!p_newStuntJump)`. As
+`if (!mp_poolStuntJumps) return -1;` followed by `CStuntJump *p_newStuntJump = mp_poolStuntJumps->New();`
+(stuntjump.cpp:264-267), no hunk of ours alone is left, only `if(` layout. Same bytes. In
+`CEventAcquaintancePedHateBadlyLit::AffectsPed` (4afa90) row 4938:5, the pCurrentEvent test, is at depth 1 where ours
+has depth 2, so there's an early exit after the `b` test (4929:5) and the body is flat. That means restructuring the
+whole body, so it's still a lead (`~/.cache/gtasa-pc/fm/lds14-result.txt`).

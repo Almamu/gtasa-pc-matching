@@ -13,7 +13,10 @@ contradict the declaration line:
   unused `CRGBA x(r, g, b, a)` is a call cl 13 keeps wherever it's declared: if PC's source had the local, PC's bytes
   would have that call. Where they don't, PC differs from Android's text. It's the call, not the stores: with an inline
   constructor cl 13 drops an unused local entirely (aud25, a local class with CRGBA's inline body in AddRain: 0
-  failed), so the same argument doesn't hold for a type whose constructor is inline. nol7
+  failed), so the same argument doesn't hold for a type whose constructor is inline. That includes CRGBA's own
+  default constructor, and any constructor in the unit that defines it. Which constructors cost a call is in
+  [11-22-2235](2026-11-22-2235-a-constructor-costs-a-call-only-outside-its-own-unit-and-config-matcheds-ctor-rows-include-header-inline-copies.md),
+  along with ool's (#3846) eleven further notes. nol7
   (#3823) noted six this way, on the coordinator's correction after first tagging them: CExplosion::Update's
   `dummyColor` (DWARF 1024, +14 bytes, Explosion.cpp:149), CPed::ProcessBuoyancy's `dummyColor` (2728, +210,
   Ped.cpp:1622), CPed::PlayFootSteps' `colSand` (4877, +24, Ped.cpp:3065), CAutomobile::UpdateWheelMatrix's
