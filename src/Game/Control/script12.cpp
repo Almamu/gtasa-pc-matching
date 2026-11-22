@@ -81,7 +81,7 @@
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (84a960-84aa00, #383)
 #include "../Vehicles/handlingMgr.h"
 
-#define strcasecmp _stricmp
+#define strcasecmp stricmp
 
 // Android's macro (Camera.cpp, Ped.cpp, PedIK.cpp...): its outer brackets change how cl schedules the product, and
 // the original's conversions in this file need them

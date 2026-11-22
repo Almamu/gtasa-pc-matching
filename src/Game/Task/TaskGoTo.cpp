@@ -3987,7 +3987,8 @@ void CTaskComplexUseEntryExit::UseEntryExit(CPed *pPed)
     pPed->SetAreaCode(m_pSpawnEE->areacode);
     pPed->m_pLastEntryExit = m_pEE;
     pPed->Teleport(spawn, false);
-    pPed->m_fDesiredHeading = pPed->m_fCurrentHeading = m_pSpawnEE->spawnrot * (PI / 180.0f);
+    pPed->m_fCurrentHeading = m_pSpawnEE->spawnrot * (PI / 180.0f);
+    pPed->m_fDesiredHeading = pPed->m_fCurrentHeading;
     CWorld::Remove(pPed);
     pPed->m_nFlags.bIsStaticWaitingForCollision = true;
     CWorld::Add(pPed);

@@ -64,5 +64,5 @@ __real@43000000,unk_858bf4
 __real@45800000,unk_858bf8
 __real@c2a00000,unk_858ba0
 __real@c2dc0000,unk_858bac
-__stricmp,strcasecmp
-__strnicmp,strncasecmp
+_stricmp,strcasecmp
+_strnicmp,strncasecmp

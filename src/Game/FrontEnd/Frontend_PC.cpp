@@ -1061,7 +1061,7 @@ void CMenuManager::SaveStatsToFile()
             "Helvetica, sans-serif\">-------------------------------------------------------------------</font><font \n");
         fprintf(fid, "size=\"5\" face=\"Arial, Helvetica, sans-serif\"><br>\n");
         fprintf(fid, "<strong><font color=\"#FFFFFF\">GRAND THEFT AUTO SAN ANDREAS ");
-        fprintf(fid, "%s</font></strong><br><font\n", _strupr(GxtCharToAscii(TheText.Get("FEH_STA"), 0)));
+        fprintf(fid, "%s</font></strong><br><font\n", strupr(GxtCharToAscii(TheText.Get("FEH_STA"), 0)));
         fprintf(
             fid,
             "color=\"#FFFFFF\">-------------------------------------------------------------------</font></font></div></td> </tr>\n");
@@ -1074,7 +1074,7 @@ void CMenuManager::SaveStatsToFile()
             "<td height=\"40\" colspan=\"2\"> <p><font color=\"#F0000C\" size=\"2\" face=\"Arial, Helvetica, sans-serif\"><strong><font color=\"#F0000C\" size=\"1\">%s: \n",
             GxtCharToAscii(TheText.Get("FES_DAT"), 0));
         fprintf(fid, "%s</font><br>        %s: </strong>", StatsDate, GxtCharToAscii(TheText.Get("FES_CMI"), 0));
-        fprintf(fid, "%s<strong><br></strong> </font></p></td></tr>\n", _strupr(GxtCharToAscii(MissionName, 0)));
+        fprintf(fid, "%s<strong><br></strong> </font></p></td></tr>\n", strupr(GxtCharToAscii(MissionName, 0)));
         fprintf(
             fid,
             "<tr align=\"center\" valign=\"top\" bgcolor=\"#000000\"> <td height=\"5\" colspan=\"2\"></td> </tr> <tr align=\"center\" valign=\"top\" bgcolor=\"#000000\"> \n");

@@ -141,8 +141,8 @@ __real@45840800,unk_8599bc
 __real@45992000,unk_8599cc
 __real@47c34ff3,unk_85999c
 __real@bfc90fdb,unk_859998
-__stricmp,strcasecmp
 _gGxtString,gGxtString
 _mod_HandlingManager,mod_HandlingManager
 _pOldToGarageWeAreIn,pOldToGarageWeAreIn
+_stricmp,strcasecmp
 _strncpy,strncpy

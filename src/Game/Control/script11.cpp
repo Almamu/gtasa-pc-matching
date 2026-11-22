@@ -60,7 +60,7 @@
 #include "../Vehicles/handlingMgr.h"
 #include "../Vehicles/train.h"
 
-#define strcasecmp _stricmp
+#define strcasecmp stricmp
 
 // Android's macro (Camera.cpp, Ped.cpp, PedIK.cpp...): its outer brackets change how cl schedules the product, and
 // the original's conversions in this file need them

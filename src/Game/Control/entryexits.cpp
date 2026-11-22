@@ -154,7 +154,7 @@ void CEntryExitManager::SetEntryExitFlag(const char *pName, uint32 flag, bool bS
         {
             CEntryExit *p_newEntryExit = mp_poolEntryExits->GetSlot(i);
 
-            if (_strnicmp(p_newEntryExit->cTitle, pName, 8) == 0)
+            if (strnicmp(p_newEntryExit->cTitle, pName, 8) == 0)
             {
                 if (bSet)
                     p_newEntryExit->flags |= flag;
@@ -311,7 +311,7 @@ int32 CEntryExitManager::GetEntryExitIndex(const char *pName, uint8 flagsSet, ui
     {
         CEntryExit *pEE = mp_poolEntryExits->GetSlot(i);
         if (pEE && (pEE->flags & flagsSet) == flagsSet && (pEE->flags & flagsClear) == 0 &&
-            _strnicmp(pEE->cTitle, pName, 8) == 0)
+            strnicmp(pEE->cTitle, pName, 8) == 0)
             return i;
     }
 
@@ -881,31 +881,31 @@ void CEntryExit::RequestAmbientPeds()
         return;
     }
 
-    if (!_stricmp("bar1", cTitle))
+    if (!stricmp("bar1", cTitle))
     {
         Int32 Array[8] = {12, 56, 93, 101, 20, 22, 58, 60};
         CStreaming::StreamPedsIntoRandomSlots(Array);
     }
 
-    if (!_stricmp("strip2", cTitle))
+    if (!stricmp("strip2", cTitle))
     {
         Int32 Array[8] = {256, 257, -1, -1, -1, -1, -1, -1};
         CStreaming::StreamPedsIntoRandomSlots(Array);
     }
 
-    if (!_stricmp("LAstrip", cTitle))
+    if (!stricmp("LAstrip", cTitle))
     {
         Int32 Array[8] = {87, 244, 246, -1, -1, -1, -1, -1};
         CStreaming::StreamPedsIntoRandomSlots(Array);
     }
 
-    if (!_stricmp("MAFCAS", cTitle))
+    if (!stricmp("MAFCAS", cTitle))
     {
         Int32 Array[8] = {9, 40, 59, 98, 56, 82, 95, 14};
         CStreaming::StreamPedsIntoRandomSlots(Array);
     }
 
-    if (!_stricmp("TRICAS", cTitle))
+    if (!stricmp("TRICAS", cTitle))
     {
         Int32 Array[8] = {12, 20, 38, 43, 94, 91, 58, 83};
         CStreaming::StreamPedsIntoRandomSlots(Array);
@@ -922,8 +922,8 @@ void CEntryExit::GenerateAmbientPeds(const CVector &spawn)
     }
     else
     {
-        if (!_stricmp("POLICE1", cTitle) || !_stricmp("POLICE2", cTitle) || !_stricmp("POLICE3", cTitle) ||
-            !_stricmp("POLICE4", cTitle))
+        if (!stricmp("POLICE1", cTitle) || !stricmp("POLICE2", cTitle) || !stricmp("POLICE3", cTitle) ||
+            !stricmp("POLICE4", cTitle))
             CPopulation::bInPoliceStation = true;
 
         Int32 PedsToSpawn;
