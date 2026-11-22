@@ -300,32 +300,35 @@ void CShadows::StoreShadowToBeRendered(UInt8 Type, CVector *pCoors, float Forwar
     }
 }
 
+// libGTASA's braced form: its DWARF puts pStoredShadow in a block (564), and its declaration's row (564:35) and the
+// count's (582:28) are one tab deeper, as an r15c splice of this form into Android's file gives them. The body starts
+// two lines after the test (562), so no `return;` line sits between. The test's column (562:5) is an `if(` spelling
 void CShadows::StoreShadowToBeRendered(UInt8 Type, RwTexture *pTexture, CVector *pCoors, float ForwardX, float ForwardY,
                                        float SideX, float SideY, Int16 Brightness, UInt8 Red, UInt8 Green, UInt8 Blue,
                                        float ShadowDepth, bool OnWater, float TextureScale,
                                        CRealTimeShadow *pRealTimeShadow, bool bIsPlayer)
 {
-    if (ShadowsStoredToBeRendered >= 48)
-        return;
-
-    CStoredShadow *pStoredShadow = &asShadowsStored[ShadowsStoredToBeRendered];
-    pStoredShadow->Type = Type;
-    pStoredShadow->pTex = pTexture;
-    pStoredShadow->Coors = *pCoors;
-    pStoredShadow->ForwardX = ForwardX;
-    pStoredShadow->ForwardY = ForwardY;
-    pStoredShadow->SideX = SideX;
-    pStoredShadow->SideY = SideY;
-    pStoredShadow->Brightness = Brightness;
-    pStoredShadow->Red = Red;
-    pStoredShadow->Green = Green;
-    pStoredShadow->Blue = Blue;
-    pStoredShadow->ShadowDepth = ShadowDepth;
-    pStoredShadow->bIsPlayer = bIsPlayer;
-    pStoredShadow->OnWater = OnWater;
-    pStoredShadow->TextureScale = TextureScale;
-    pStoredShadow->pRealTimeShadow = pRealTimeShadow;
-    ShadowsStoredToBeRendered++;
+    if (ShadowsStoredToBeRendered < 48)
+    {
+        CStoredShadow *pStoredShadow = &asShadowsStored[ShadowsStoredToBeRendered];
+        pStoredShadow->Type = Type;
+        pStoredShadow->pTex = pTexture;
+        pStoredShadow->Coors = *pCoors;
+        pStoredShadow->ForwardX = ForwardX;
+        pStoredShadow->ForwardY = ForwardY;
+        pStoredShadow->SideX = SideX;
+        pStoredShadow->SideY = SideY;
+        pStoredShadow->Brightness = Brightness;
+        pStoredShadow->Red = Red;
+        pStoredShadow->Green = Green;
+        pStoredShadow->Blue = Blue;
+        pStoredShadow->ShadowDepth = ShadowDepth;
+        pStoredShadow->bIsPlayer = bIsPlayer;
+        pStoredShadow->OnWater = OnWater;
+        pStoredShadow->TextureScale = TextureScale;
+        pStoredShadow->pRealTimeShadow = pRealTimeShadow;
+        ShadowsStoredToBeRendered++;
+    }
 }
 
 // at 70f9b0, filed under Sprite.cpp: true when the effects quality is at least 1 and the camera's raster has 32 bits
