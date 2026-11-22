@@ -5990,8 +5990,7 @@ void CCarCtrl::JoinCarWithRoadSystem(CVehicle *pVehicle)
 
     FindLinksToGoWithTheseNodes(pVehicle);
 
-    pVehicle->AutoPilot.OldLane = 0;
-    pVehicle->AutoPilot.NewLane = 0;
+    pVehicle->AutoPilot.NewLane = pVehicle->AutoPilot.OldLane = 0;
 }
 
 UInt8 CCarCtrl::JoinCarWithRoadSystemGotoCoors(CVehicle *pVehicle, const CVector &TargetCoors, bool bUseClosestLane,
@@ -6017,8 +6016,7 @@ UInt8 CCarCtrl::JoinCarWithRoadSystemGotoCoors(CVehicle *pVehicle, const CVector
 
         FindLinksToGoWithTheseNodes(pVehicle);
 
-        pVehicle->AutoPilot.OldLane = 0;
-        pVehicle->AutoPilot.NewLane = 0;
+        pVehicle->AutoPilot.NewLane = pVehicle->AutoPilot.OldLane = 0;
         return false;
     }
     else
@@ -7145,8 +7143,7 @@ CVehicle *CCarCtrl::CreateCarForScript(Int32 ModelIndex, CVector vecPosition, Bo
         pNewVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
         pNewVehicle->AutoPilot.DrivingMode = CAutoPilot::DRIVINGMODE_STOPFORCARS;
         pNewVehicle->AutoPilot.CruiseSpeed = pNewVehicle->AutoPilot.ActualSpeed = 13;
-        pNewVehicle->AutoPilot.OldLane = 0;
-        pNewVehicle->AutoPilot.NewLane = 0;
+        pNewVehicle->AutoPilot.NewLane = pNewVehicle->AutoPilot.OldLane = 0;
 
         pNewVehicle->m_nVehicleFlags.bEngineOn = false;
         pNewVehicle->m_nVehicleFlags.bHasBeenOwnedByPlayer = true;

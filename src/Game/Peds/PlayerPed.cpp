@@ -2050,7 +2050,8 @@ CPlayerPed::CPlayerPed(int32 nPlayerInfoIndex, bool bForReplay)
         GetPlayerData()->m_GroupNeverFollow = false;
     }
 
-    m_nHealth = m_nMaxHealth = CStats::GetFatAndMuscleModifier(STAT_MODIFIER_MAX_HEALTH);
+    m_nMaxHealth = CStats::GetFatAndMuscleModifier(STAT_MODIFIER_MAX_HEALTH);
+    m_nHealth = m_nMaxHealth;
     m_nExtraMeleeCombo = 15;
     m_nExtraMeleeComboFlags = 15;
 
