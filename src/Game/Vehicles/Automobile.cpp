@@ -4869,12 +4869,15 @@ void CAutomobile::ProcessHarvester()
         }
         m_HarvesterTimer--;
 
-        if (CLocalisation::Blood() && m_HarvesterTimer % 3 == 0)
+        if (CLocalisation::Blood())
         {
-            FxPrtMult_c fxMults;
-            fxMults.SetUp(0.15f, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);
+            if ((m_HarvesterTimer % 3) == 0)
+            {
+                FxPrtMult_c fxMults;
+                fxMults.SetUp(0.15f, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);
 
-            g_fx.m_fxSysSmoke2->AddParticle(&ObjectCoors, &ObjectSpeed, 0.0f, &fxMults, -1.0f, 1.2f, 0.6f, false);
+                g_fx.m_fxSysSmoke2->AddParticle(&ObjectCoors, &ObjectSpeed, 0.0f, &fxMults, -1.0f, 1.2f, 0.6f, false);
+            }
         }
     }
 }

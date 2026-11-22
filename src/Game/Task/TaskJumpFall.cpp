@@ -2887,9 +2887,18 @@ CTaskSimpleJetPack::CTaskSimpleJetPack(const CVector *pVecTargetPos, float fCrui
       m_nStartHover(0),
       m_pTargetEnt(pTargetEnt)
 {
-    m_nThrustFwd = m_nThrustStop = 0;
-    m_fLegTwistSpeed = m_fLegSwingSideSpeed = m_fLegSwingFwdSpeed = m_fLegTwist = m_fLegSwingSide = m_fLegSwingFwd =
-        m_fThrustAngle = m_fThrustStrafe = 0.0f;
+    // libGTASA's rows 3538/3540/3560 sit on m_nThrustStop's, m_fThrustStrafe's and m_pFxSysL's stores at their lines'
+    // starts (r15c gives our old chained orders' columns at the inner `=`): one store a line, in Android's order
+    m_nThrustStop = 0;
+    m_nThrustFwd = 0;
+    m_fThrustStrafe = 0.0f;
+    m_fThrustAngle = 0.0f;
+    m_fLegSwingFwd = 0.0f;
+    m_fLegSwingSide = 0.0f;
+    m_fLegTwist = 0.0f;
+    m_fLegSwingFwdSpeed = 0.0f;
+    m_fLegSwingSideSpeed = 0.0f;
+    m_fLegTwistSpeed = 0.0f;
 
     if (m_pTargetEnt)
         REGISTER_REFERENCE(m_pTargetEnt, &m_pTargetEnt);
@@ -2897,7 +2906,8 @@ CTaskSimpleJetPack::CTaskSimpleJetPack(const CVector *pVecTargetPos, float fCrui
     if (pVecTargetPos)
         m_vecTargetPos = *pVecTargetPos;
 
-    m_pFxSysR = m_pFxSysL = NULL;
+    m_pFxSysL = NULL;
+    m_pFxSysR = NULL;
 }
 
 CTaskSimpleJetPack::~CTaskSimpleJetPack()

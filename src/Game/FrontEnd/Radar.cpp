@@ -1229,14 +1229,18 @@ void CRadar::RequestMapSection(int32 x, int32 y)
     }
 }
 
+// libGTASA's early return: its DWARF declares tex at function scope (3210), five lines after the range test (3205), and
+// the test of the slot is at depth 1 (3217:6), its body one tab deeper (3218:3, 3219:23); an r15c splice of this form
+// into Android's file gives the same scope and depths. Of the folded range test only the first `||` has a column
+// (3205:11, `if(x < 0 ||`); the other operands are undetermined
 void CRadar::RemoveMapSection(int32 x, int32 y)
 {
-    if (x >= 0 && x <= 11 && y >= 0 && y <= 11)
-    {
-        int32 tex = x + y * RADAR_NUM_TILES;
-        if (gRadarTextures[tex] != -1)
-            RemoveTxd(gRadarTextures[tex]);
-    }
+    if (x < 0 || x > 11 || y < 0 || y > 11)
+        return;
+
+    int32 tex = x + y * RADAR_NUM_TILES;
+    if (gRadarTextures[tex] != -1)
+        RemoveTxd(gRadarTextures[tex]);
 }
 
 void CRadar::RemoveRadarSections()

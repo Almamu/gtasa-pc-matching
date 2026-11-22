@@ -978,46 +978,52 @@ void InteriorGroup_c::UpdateShopPeds()
 {
 }
 
+// libGTASA's braced form: its DWARF puts blockIndex and pAnimBlock in a block (1500/1519, block from 1502), the body's
+// rows are one tab deeper (1502:7, 1520:7, 1526:4, 1527:22), and the test's two columns (1498:7 then :6) are a `!` on
+// the member (an r15c splice of this form into Android's file gives the same scopes and rows; `== false` gives one)
 void InteriorGroup_c::ReferenceAnims()
 {
-    if (m_animsReferenced)
-        return;
-
-    int32 blockIndex;
-    if (m_groupType == 0)
-        blockIndex = CAnimManager::GetAnimationBlockIndex("int_house");
-    else if (m_groupType == 1)
-        blockIndex = CAnimManager::GetAnimationBlockIndex("int_shop");
-    else if (m_groupType == 2)
-        blockIndex = CAnimManager::GetAnimationBlockIndex("int_office");
-
-    CAnimBlock *pAnimBlock = &CAnimManager::ms_aAnimBlocks[blockIndex];
-    if (pAnimBlock->m_loaded != true)
+    if (!m_animsReferenced)
     {
-        CStreaming::RequestAnimations(blockIndex, STRFLAG_FORCE_LOAD);
-    }
-    else
-    {
-        CAnimManager::AddAnimBlockRef(blockIndex);
-        m_animsReferenced = true;
+        int32 blockIndex;
+        if (m_groupType == 0)
+            blockIndex = CAnimManager::GetAnimationBlockIndex("int_house");
+        else if (m_groupType == 1)
+            blockIndex = CAnimManager::GetAnimationBlockIndex("int_shop");
+        else if (m_groupType == 2)
+            blockIndex = CAnimManager::GetAnimationBlockIndex("int_office");
+
+        CAnimBlock *pAnimBlock = &CAnimManager::ms_aAnimBlocks[blockIndex];
+        if (pAnimBlock->m_loaded != true)
+        {
+            CStreaming::RequestAnimations(blockIndex, STRFLAG_FORCE_LOAD);
+        }
+        else
+        {
+            CAnimManager::AddAnimBlockRef(blockIndex);
+            m_animsReferenced = true;
+        }
     }
 }
 
+// The braced form as ReferenceAnims has it: blockIndex is in a DWARF block (1542, block from 1544), the body's rows are
+// one tab deeper (1544:7, 1561:3, 1562:21), and the test has one column (1540:6: no `!`, and `== true` gives r15c other
+// code)
 void InteriorGroup_c::DereferenceAnims()
 {
-    if (!m_animsReferenced)
-        return;
+    if (m_animsReferenced)
+    {
+        int32 blockIndex;
+        if (m_groupType == 0)
+            blockIndex = CAnimManager::GetAnimationBlockIndex("int_house");
+        else if (m_groupType == 1)
+            blockIndex = CAnimManager::GetAnimationBlockIndex("int_shop");
+        else if (m_groupType == 2)
+            blockIndex = CAnimManager::GetAnimationBlockIndex("int_office");
 
-    int32 blockIndex;
-    if (m_groupType == 0)
-        blockIndex = CAnimManager::GetAnimationBlockIndex("int_house");
-    else if (m_groupType == 1)
-        blockIndex = CAnimManager::GetAnimationBlockIndex("int_shop");
-    else if (m_groupType == 2)
-        blockIndex = CAnimManager::GetAnimationBlockIndex("int_office");
-
-    CAnimManager::RemoveAnimBlockRef(blockIndex);
-    m_animsReferenced = false;
+        CAnimManager::RemoveAnimBlockRef(blockIndex);
+        m_animsReferenced = false;
+    }
 }
 
 void InteriorGroup_c::CalcIsVisible()

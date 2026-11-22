@@ -147,8 +147,13 @@ RpMaterial *CCarFXRenderer::MaterialRemapDirtCB(RpMaterial *pMaterial, void *pDa
     UInt32 dirtLevel = (UInt32)pData;
     RwTexture *pTexture = RpMaterialGetTexture(pMaterial);
 
-    if (pTexture && !rwstrcmp(RwTextureGetName(pTexture), "vehiclegrunge256"))
-        RpMaterialSetTexture(pMaterial, ms_aDirtTextures[dirtLevel]);
+    if (pTexture)
+    {
+        if (rwstrcmp(RwTextureGetName(pTexture), "vehiclegrunge256") == 0)
+        {
+            RpMaterialSetTexture(pMaterial, ms_aDirtTextures[dirtLevel]);
+        }
+    }
 
     return pMaterial;
 }

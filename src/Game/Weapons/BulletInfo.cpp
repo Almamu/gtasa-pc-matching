@@ -89,9 +89,11 @@ void CBulletInfo::Update()
     {
         CBulletInfo *pBullet = &gaBulletInfo[i];
 
-        if (pBullet->m_pEntBulletOwner && pBullet->m_pEntBulletOwner->GetType() == ENTITY_TYPE_PED &&
-            !((CPed *)pBullet->m_pEntBulletOwner)->IsPointerValid())
-            pBullet->m_pEntBulletOwner = NULL;
+        if (pBullet->m_pEntBulletOwner)
+        {
+            if (pBullet->m_pEntBulletOwner->GetType() == ENTITY_TYPE_PED && !((CPed *)pBullet->m_pEntBulletOwner)->IsPointerValid())
+                pBullet->m_pEntBulletOwner = NULL;
+        }
 
         if (!pBullet->m_bBulletActive)
             continue;

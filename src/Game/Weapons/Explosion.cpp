@@ -724,7 +724,9 @@ bool CExplosion::AddExplosion(CEntity *pExplodingEntity, CEntity *pEntExplosionO
             for (int32 i = 0; i < NumFiresToBeCreated; i++)
             {
                 CVector pos = pExplosion->m_vecExplosionPosition;
-                if (i != 0)
+                // libGTASA's row 934 has one column, at the `i` (`i != 0` gives a second one at the `!=`); its copy of
+                // the position is on the declaration's row 932, before the test, so not Android's two-armed form
+                if (i)
                 {
                     pos.x += CGeneral::GetRandomNumberInRange(-4.0f, 4.0f);
                     pos.y += CGeneral::GetRandomNumberInRange(-4.0f, 4.0f);

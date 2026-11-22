@@ -1989,16 +1989,19 @@ CTask *CTaskComplexPolicePursuit::ControlSubTask(CPed *pPed)
         SetWeapon(pPed);
 
     CTask *pReturnTask = m_pSubTask;
-    if (newTaskType != CTaskTypes::TASK_NONE && m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
+    if (newTaskType != CTaskTypes::TASK_NONE)
     {
-        if (newTaskType == CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER)
+        if (m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
         {
-            CEventVehicleToSteal event(pPed->m_pMyVehicle);
-            pPed->GetPedIntelligence()->AddEvent(event, false);
-            pReturnTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_SCRATCH_HEAD, pPed);
+            if (newTaskType == CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER)
+            {
+                CEventVehicleToSteal event(pPed->m_pMyVehicle);
+                pPed->GetPedIntelligence()->AddEvent(event, false);
+                pReturnTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_SCRATCH_HEAD, pPed);
+            }
+            else
+                pReturnTask = CreateSubTask(newTaskType, pPed);
         }
-        else
-            pReturnTask = CreateSubTask(newTaskType, pPed);
     }
     return pReturnTask;
 }
