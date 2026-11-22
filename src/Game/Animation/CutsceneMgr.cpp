@@ -153,10 +153,10 @@ bool CCutsceneMgr::IsCutsceneSkipButtonBeingPressed()
 void CCutsceneMgr::AppendToNextCutscene(const char *pModelName, const char *pAnimName)
 {
     strcpy(ms_cAppendObjectName[ms_numAppendObjectNames], pModelName);
-    _strlwr(ms_cAppendObjectName[ms_numAppendObjectNames]);
+    strlwr(ms_cAppendObjectName[ms_numAppendObjectNames]);
 
     strcpy(ms_cAppendAnimName[ms_numAppendObjectNames], pAnimName);
-    _strlwr(ms_cAppendAnimName[ms_numAppendObjectNames]);
+    strlwr(ms_cAppendAnimName[ms_numAppendObjectNames]);
 
     ms_numAppendObjectNames++;
 }

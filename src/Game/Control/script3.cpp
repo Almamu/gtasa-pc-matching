@@ -46,7 +46,7 @@
 #include "../Weapons/Weapon.h"
 #include "../Core/ModelIds.h"
 
-#define strcasecmp _stricmp
+#define strcasecmp stricmp
 // SIN/COS commands: each line's operations sit at one column (5907, 5922), a macro
 #define DEGTORAD(x) ((x) * PI / 180.0f)
 

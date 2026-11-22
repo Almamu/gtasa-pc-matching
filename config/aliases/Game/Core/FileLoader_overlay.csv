@@ -534,11 +534,11 @@ __real@41200000,unk_85862c
 __real@41700000,unk_858b48
 __real@42c80000,unk_858628
 __real@43960000,unk_858fd8
-__strnicmp,strncasecmp
 _mod_HandlingManager,mod_HandlingManager
 _sprintf,sprintf
 _sscanf,sscanf
 _strchr,strchr
 _strncmp,strncmp
 _strncpy,strncpy
+_strnicmp,strncasecmp
 __real@3c03126f,gravity
