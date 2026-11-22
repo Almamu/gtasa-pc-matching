@@ -43,74 +43,9 @@ void *_rpGeometryClose(void *instance, RwInt32 offset, RwInt32 size)
     return instance;
 }
 
-RpGeometry *RpGeometryLock(RpGeometry *geometry, RwInt32 lockMode)
-{
-    geometry->lockedSinceLastInst |= lockMode;
-
-    if (lockMode & rpGEOMETRYLOCKPOLYGONS)
-    {
-        if (geometry->mesh)
-        {
-            _rpMeshDestroy(geometry->mesh);
-            geometry->mesh = NULL;
-        }
-    }
-
-    return geometry;
-}
-
 RwPluginRegEntry *_rpGeometryGetTKListFirstRegEntry(void)
 {
     return geometryTKList.firstRegEntry;
-}
-
-RwUInt32 GeometryStreamGetSizeActual(const RpGeometry *geometry);
-
-/* Static, as in the SDK's object, which inlines it into RpGeometryDestroy and calls it from RpGeometryStreamRead's
-   last three failures, which is why it has a copy (#756) */
-static RwBool GeometryAnnihilate(RpGeometry *geometry)
-{
-    geometry->refCount++;
-    RpGeometryLock(geometry, rpGEOMETRYLOCKALL);
-
-    _rwPluginRegistryDeInitObject(&geometryTKList, geometry);
-
-    if (geometry->morphTarget)
-    {
-        RwFree(geometry->morphTarget);
-        geometry->morphTarget = NULL;
-    }
-
-    _rpMaterialListDeinitialize(&geometry->matList);
-    geometry->refCount--;
-
-    RwFree(geometry);
-
-    return TRUE;
-}
-
-/* GeometryAnnihilate's result isn't used: this function's own code is the same with it returned or kept in a local,
-   but its size for VC6's inliner isn't (73 like this, 70 returned from the arm, 80 through a local), and
-   RpGeometryStreamRead expands it twelve times off one budget (docs/decompiling.md#vc6s-inliner). At 73 the ninth
-   copy still has room for GeometryAnnihilate and the last three don't, as in the original */
-RwBool RpGeometryDestroy(RpGeometry *geometry)
-{
-    if (geometry->refCount - 1 <= 0)
-    {
-        if (geometry->repEntry)
-        {
-            RwResourcesFreeResEntry(geometry->repEntry);
-        }
-
-        geometry->refCount--;
-        GeometryAnnihilate(geometry);
-    }
-    else
-    {
-        geometry->refCount--;
-    }
-
-    return TRUE;
 }
 
 RpGeometry *RpGeometryTransform(RpGeometry *geometry, const RwMatrix *matrix)
@@ -152,6 +87,8 @@ RpGeometry *RpGeometryTransform(RpGeometry *geometry, const RwMatrix *matrix)
 
     return geometry;
 }
+
+RwUInt32 GeometryStreamGetSizeActual(const RpGeometry *geometry);
 
 RpGeometry *RpGeometryCreateSpace(RwReal radius)
 {
@@ -392,6 +329,109 @@ RpGeometry *RpGeometryRemoveMorphTarget(RpGeometry *geometry, RwInt32 morphTarge
     return geometry;
 }
 
+const RpGeometry *RpGeometryTriangleSetVertexIndices(const RpGeometry *geometry, RpTriangle *triangle, RwUInt16 vert1,
+                                                     RwUInt16 vert2, RwUInt16 vert3)
+{
+    triangle->vertIndex[0] = vert1;
+    triangle->vertIndex[1] = vert2;
+    triangle->vertIndex[2] = vert3;
+
+    return geometry;
+}
+
+RpGeometry *RpGeometryTriangleSetMaterial(RpGeometry *geometry, RpTriangle *triangle, RpMaterial *material)
+{
+    if (material)
+    {
+        RwInt32 index;
+
+        index = _rpMaterialListFindMaterialIndex(&geometry->matList, material);
+        if (index < 0)
+        {
+            index = _rpMaterialListAppendMaterial(&geometry->matList, material);
+            if (index < 0)
+            {
+                return NULL;
+            }
+        }
+
+        triangle->matIndex = (RwUInt16)index;
+    }
+    else
+    {
+        triangle->matIndex = 0xFFFF;
+    }
+
+    return geometry;
+}
+
+const RpGeometry *RpGeometryTriangleGetVertexIndices(const RpGeometry *geometry, const RpTriangle *triangle, RwUInt16 *vert1,
+                                                     RwUInt16 *vert2, RwUInt16 *vert3)
+{
+    if (vert1)
+    {
+        *vert1 = triangle->vertIndex[0];
+    }
+
+    if (vert2)
+    {
+        *vert2 = triangle->vertIndex[1];
+    }
+
+    if (vert3)
+    {
+        *vert3 = triangle->vertIndex[2];
+    }
+
+    return geometry;
+}
+
+RpMaterial *RpGeometryTriangleGetMaterial(const RpGeometry *geometry, const RpTriangle *triangle)
+{
+    if (triangle->matIndex == 0xFFFF)
+    {
+        return NULL;
+    }
+
+    return geometry->matList.materials[triangle->matIndex];
+}
+
+RpGeometry *RpGeometryForAllMaterials(RpGeometry *geometry, RpMaterialCallBack fpCallBack, void *pData)
+{
+    RwInt32 numMaterials;
+    RwInt32 i;
+
+    numMaterials = geometry->matList.numMaterials;
+
+    for (i = 0; i < numMaterials; i++)
+    {
+        RpMaterial *material = geometry->matList.materials[i];
+
+        if (!fpCallBack(material, pData))
+        {
+            break;
+        }
+    }
+
+    return geometry;
+}
+
+RpGeometry *RpGeometryLock(RpGeometry *geometry, RwInt32 lockMode)
+{
+    geometry->lockedSinceLastInst |= lockMode;
+
+    if (lockMode & rpGEOMETRYLOCKPOLYGONS)
+    {
+        if (geometry->mesh)
+        {
+            _rpMeshDestroy(geometry->mesh);
+            geometry->mesh = NULL;
+        }
+    }
+
+    return geometry;
+}
+
 /* Not Android's: PC's _rpBuildMeshAddTriangle also takes each triangle's index among the geometry's distinct textures,
  * rasters and pipelines, which this counts in three lists as big as its material list, as RpWorldUnlock does.
  * The nested `if (buildMesh)` and `if (newMesh)` with one `return NULL` at the end give the original's layout. Under
@@ -510,6 +550,19 @@ RpGeometry *RpGeometryUnlock(RpGeometry *geometry)
     }
 
     return geometry;
+}
+
+const RpGeometry *RpGeometryForAllMeshes(const RpGeometry *geometry, RpMeshCallBack fpCallBack, void *pData)
+{
+    if (geometry->mesh)
+    {
+        if (_rpMeshHeaderForAllMeshes(geometry->mesh, fpCallBack, pData))
+        {
+            return geometry;
+        }
+    }
+
+    return NULL;
 }
 
 /* (rwtag, 2026-11-15) MATCHES (0 against rpworld.lib's bageomet.obj) with the two volatile reads tagged FAKEMATCH #2666:
@@ -701,106 +754,6 @@ RpGeometry *RpGeometryCreate(RwInt32 numVerts, RwInt32 numTriangles, RwUInt32 fo
     return NULL;
 }
 
-const RpGeometry *RpGeometryTriangleSetVertexIndices(const RpGeometry *geometry, RpTriangle *triangle, RwUInt16 vert1,
-                                                     RwUInt16 vert2, RwUInt16 vert3)
-{
-    triangle->vertIndex[0] = vert1;
-    triangle->vertIndex[1] = vert2;
-    triangle->vertIndex[2] = vert3;
-
-    return geometry;
-}
-
-RpGeometry *RpGeometryTriangleSetMaterial(RpGeometry *geometry, RpTriangle *triangle, RpMaterial *material)
-{
-    if (material)
-    {
-        RwInt32 index;
-
-        index = _rpMaterialListFindMaterialIndex(&geometry->matList, material);
-        if (index < 0)
-        {
-            index = _rpMaterialListAppendMaterial(&geometry->matList, material);
-            if (index < 0)
-            {
-                return NULL;
-            }
-        }
-
-        triangle->matIndex = (RwUInt16)index;
-    }
-    else
-    {
-        triangle->matIndex = 0xFFFF;
-    }
-
-    return geometry;
-}
-
-const RpGeometry *RpGeometryTriangleGetVertexIndices(const RpGeometry *geometry, const RpTriangle *triangle, RwUInt16 *vert1,
-                                                     RwUInt16 *vert2, RwUInt16 *vert3)
-{
-    if (vert1)
-    {
-        *vert1 = triangle->vertIndex[0];
-    }
-
-    if (vert2)
-    {
-        *vert2 = triangle->vertIndex[1];
-    }
-
-    if (vert3)
-    {
-        *vert3 = triangle->vertIndex[2];
-    }
-
-    return geometry;
-}
-
-RpMaterial *RpGeometryTriangleGetMaterial(const RpGeometry *geometry, const RpTriangle *triangle)
-{
-    if (triangle->matIndex == 0xFFFF)
-    {
-        return NULL;
-    }
-
-    return geometry->matList.materials[triangle->matIndex];
-}
-
-RpGeometry *RpGeometryForAllMaterials(RpGeometry *geometry, RpMaterialCallBack fpCallBack, void *pData)
-{
-    RwInt32 numMaterials;
-    RwInt32 i;
-
-    numMaterials = geometry->matList.numMaterials;
-
-    for (i = 0; i < numMaterials; i++)
-    {
-        RpMaterial *material = geometry->matList.materials[i];
-
-        if (!fpCallBack(material, pData))
-        {
-            break;
-        }
-    }
-
-    return geometry;
-}
-
-const RpGeometry *RpGeometryForAllMeshes(const RpGeometry *geometry, RpMeshCallBack fpCallBack, void *pData)
-{
-    if (geometry->mesh)
-    {
-        if (_rpMeshHeaderForAllMeshes(geometry->mesh, fpCallBack, pData))
-        {
-            return geometry;
-        }
-    }
-
-    return NULL;
-}
-
 RpGeometry *_rpGeometryAddRef(RpGeometry *geometry)
 {
     geometry->refCount++;
@@ -833,6 +786,17 @@ RwInt32 RpGeometryGetPluginOffset(RwUInt32 pluginID)
 RwBool RpGeometryValidatePlugins(const RpGeometry *geometry)
 {
     return TRUE;
+}
+
+RwUInt32 RpGeometryStreamGetSize(const RpGeometry *geometry)
+{
+    RwUInt32 size;
+
+    size = GeometryStreamGetSizeActual(geometry) + rwCHUNKHEADERSIZE;
+    size += _rpMaterialListStreamGetSize(&geometry->matList) + rwCHUNKHEADERSIZE;
+    size += _rwPluginRegistryGetSize(&geometryTKList, geometry) + rwCHUNKHEADERSIZE;
+
+    return size;
 }
 
 /* Static in the SDK's object, but on the stack, so it's left external. Android's text with the flags in a local: VC6
@@ -884,15 +848,51 @@ RwUInt32 GeometryStreamGetSizeActual(const RpGeometry *geometry)
     return size;
 }
 
-RwUInt32 RpGeometryStreamGetSize(const RpGeometry *geometry)
+/* Static, as in the SDK's object, which inlines it into RpGeometryDestroy and calls it from RpGeometryStreamRead's
+   last three failures, which is why it has a copy (#756) */
+static RwBool GeometryAnnihilate(RpGeometry *geometry)
 {
-    RwUInt32 size;
+    geometry->refCount++;
+    RpGeometryLock(geometry, rpGEOMETRYLOCKALL);
 
-    size = GeometryStreamGetSizeActual(geometry) + rwCHUNKHEADERSIZE;
-    size += _rpMaterialListStreamGetSize(&geometry->matList) + rwCHUNKHEADERSIZE;
-    size += _rwPluginRegistryGetSize(&geometryTKList, geometry) + rwCHUNKHEADERSIZE;
+    _rwPluginRegistryDeInitObject(&geometryTKList, geometry);
 
-    return size;
+    if (geometry->morphTarget)
+    {
+        RwFree(geometry->morphTarget);
+        geometry->morphTarget = NULL;
+    }
+
+    _rpMaterialListDeinitialize(&geometry->matList);
+    geometry->refCount--;
+
+    RwFree(geometry);
+
+    return TRUE;
+}
+
+/* GeometryAnnihilate's result isn't used: this function's own code is the same with it returned or kept in a local,
+   but its size for VC6's inliner isn't (73 like this, 70 returned from the arm, 80 through a local), and
+   RpGeometryStreamRead expands it twelve times off one budget (docs/decompiling.md#vc6s-inliner). At 73 the ninth
+   copy still has room for GeometryAnnihilate and the last three don't, as in the original */
+RwBool RpGeometryDestroy(RpGeometry *geometry)
+{
+    if (geometry->refCount - 1 <= 0)
+    {
+        if (geometry->repEntry)
+        {
+            RwResourcesFreeResEntry(geometry->repEntry);
+        }
+
+        geometry->refCount--;
+        GeometryAnnihilate(geometry);
+    }
+    else
+    {
+        geometry->refCount--;
+    }
+
+    return TRUE;
 }
 
 RpGeometryChunkInfo *_rpGeometryChunkInfoRead(RwStream *stream, RpGeometryChunkInfo *geometryChunkInfo, RwInt32 *bytesRead)

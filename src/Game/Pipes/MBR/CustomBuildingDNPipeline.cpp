@@ -54,15 +54,6 @@ CCustomBuildingDNPipeline::~CCustomBuildingDNPipeline()
 {
 }
 
-RwBool CCustomBuildingDNPipeline::CreatePipe()
-{
-    ObjPipeline = CreateCustomObjPipe();
-    if (!ObjPipeline)
-        return FALSE;
-
-    return TRUE;
-}
-
 void CCustomBuildingDNPipeline::DestroyPipe()
 {
     if (ObjPipeline)
@@ -70,39 +61,6 @@ void CCustomBuildingDNPipeline::DestroyPipe()
         RxPipelineDestroy(ObjPipeline);
         ObjPipeline = NULL;
     }
-}
-
-RpMaterial *CCustomBuildingDNPipeline::CustomPipeMaterialSetup(RpMaterial *pMaterial, void *__unused__)
-{
-    CBMATFX_SET_PASS_CFG(pMaterial, 0);
-
-    const RpMatFXMaterialFlags effects = RpMatFXMaterialGetEffects(pMaterial);
-    if (effects == rpMATFXEFFECTENVMAP)
-        SetFxEnvTexture(pMaterial, NULL);
-
-    uint32 passMask = 0;
-
-    if (GetFxEnvShininess(pMaterial) != 0.0f && GetFxEnvTexture(pMaterial))
-        passMask |= CBMATFX_ENVMAP_PASS_BIT;
-
-    uint32 matPassMask = CBMATFX_GET_PASS_CFG(pMaterial);
-    matPassMask &= ~CBMATFX_PASS_BITS;
-    matPassMask |= passMask;
-    CBMATFX_SET_PASS_CFG(pMaterial, matPassMask);
-
-    return pMaterial;
-}
-
-RpAtomic *CCustomBuildingDNPipeline::CustomPipeAtomicSetup(RpAtomic *pAtomic)
-{
-    RpGeometry *pGeometry = RpAtomicGetGeometry(pAtomic);
-
-    RpGeometryForAllMaterials(pGeometry, CustomPipeMaterialSetup, NULL);
-    RpD3D9GeometrySetUsageFlags(pGeometry, rpD3D9GEOMETRYUSAGE_DYNAMICPRELIT);
-    pAtomic->pipeline = ObjPipeline;
-    SetPipelineID(pAtomic, CUSTOM_BUILDING_DN_PIPE_ID);
-
-    return pAtomic;
 }
 
 RwBool CCustomBuildingDNPipeline::UsesThisPipeline(RpAtomic *pAtomic)
@@ -534,41 +492,6 @@ void UpdateDNWorkingIndex(uint32 index)
     CCustomBuildingDNPipeline::m_AtmDNWorkingIndex = index;
 }
 
-// real name unknown: named from what it does: blends the day and night tables into the prelit colours (was sub_5d6850)
-void UpdateAtomicPrelitColours(RpAtomic *pAtomic, float fBalance);
-
-// 0x5D6850: blends the night and day tables into the geometry's prelit colours. Not in Android's source, where a shader
-// does it, so its name is invented. Without the parentheses round the products, the fourth copy of the loop cl unrolls
-// loads day[3].red after the first fild, and moves one store past one fmul
-void UpdateAtomicPrelitColours(RpAtomic *pAtomic, float fBalance)
-{
-    RpGeometry *pGeom = RpAtomicGetGeometry(pAtomic);
-    DNGEOMEXTENSION(pGeom)->m_fCurrentDNValue = fBalance;
-
-    RwRGBA *pPrelit = pGeom->preLitLum;
-    RwRGBA *pNightTable = DNGEOMEXTENSION(pGeom)->m_pNightColTable;
-    RwRGBA *pDayTable = DNGEOMEXTENSION(pGeom)->m_pDayColTable;
-    int32 numVertices = pGeom->numVertices;
-    RpGeometry *pLocked = RpGeometryLock(pGeom, rpGEOMETRYLOCKPRELIGHT);
-
-    if (fBalance < 0.0f)
-        fBalance = 0.0f;
-    else if (fBalance > 1.0f)
-        fBalance = 1.0f;
-
-    float fInverse = 1.0f - fBalance;
-
-    for (int32 i = 0; i < numVertices; i++)
-    {
-        pPrelit[i].red = (pDayTable[i].red * fInverse) + (pNightTable[i].red * fBalance);
-        pPrelit[i].blue = (pDayTable[i].blue * fInverse) + (pNightTable[i].blue * fBalance);
-        pPrelit[i].green = (pDayTable[i].green * fInverse) + (pNightTable[i].green * fBalance);
-        pPrelit[i].alpha = (pDayTable[i].alpha * fInverse) + (pNightTable[i].alpha * fBalance);
-    }
-
-    RpGeometryUnlock(pLocked);
-}
-
 void *CCustomBuildingDNPipeline::pluginExtraVertColourConstructorCB(void *object, RwInt32 offset, RwInt32 size)
 {
     RpGeometry *pGeom = (RpGeometry *)object;
@@ -623,6 +546,41 @@ RwStream *CCustomBuildingDNPipeline::pluginExtraVertColourStreamWriteCB(RwStream
     RwStreamWrite(pStream, *pInfo, pGeom->numVertices * sizeof(RwRGBA));
 
     return pStream;
+}
+
+// real name unknown: named from what it does: blends the day and night tables into the prelit colours (was sub_5d6850)
+void UpdateAtomicPrelitColours(RpAtomic *pAtomic, float fBalance);
+
+// 0x5D6850: blends the night and day tables into the geometry's prelit colours. Not in Android's source, where a shader
+// does it, so its name is invented. Without the parentheses round the products, the fourth copy of the loop cl unrolls
+// loads day[3].red after the first fild, and moves one store past one fmul
+void UpdateAtomicPrelitColours(RpAtomic *pAtomic, float fBalance)
+{
+    RpGeometry *pGeom = RpAtomicGetGeometry(pAtomic);
+    DNGEOMEXTENSION(pGeom)->m_fCurrentDNValue = fBalance;
+
+    RwRGBA *pPrelit = pGeom->preLitLum;
+    RwRGBA *pNightTable = DNGEOMEXTENSION(pGeom)->m_pNightColTable;
+    RwRGBA *pDayTable = DNGEOMEXTENSION(pGeom)->m_pDayColTable;
+    int32 numVertices = pGeom->numVertices;
+    RpGeometry *pLocked = RpGeometryLock(pGeom, rpGEOMETRYLOCKPRELIGHT);
+
+    if (fBalance < 0.0f)
+        fBalance = 0.0f;
+    else if (fBalance > 1.0f)
+        fBalance = 1.0f;
+
+    float fInverse = 1.0f - fBalance;
+
+    for (int32 i = 0; i < numVertices; i++)
+    {
+        pPrelit[i].red = (pDayTable[i].red * fInverse) + (pNightTable[i].red * fBalance);
+        pPrelit[i].blue = (pDayTable[i].blue * fInverse) + (pNightTable[i].blue * fBalance);
+        pPrelit[i].green = (pDayTable[i].green * fInverse) + (pNightTable[i].green * fBalance);
+        pPrelit[i].alpha = (pDayTable[i].alpha * fInverse) + (pNightTable[i].alpha * fBalance);
+    }
+
+    RpGeometryUnlock(pLocked);
 }
 
 RwInt32 CCustomBuildingDNPipeline::pluginExtraVertColourStreamGetSizeCB(const void *pData, RwInt32 offset, RwInt32 size)
@@ -802,6 +760,48 @@ float CCustomBuildingDNPipeline::GetFxEnvShininess(RpMaterial *pMaterial)
         return 0.0f;
 
     return pData->GetfShininess();
+}
+
+RwBool CCustomBuildingDNPipeline::CreatePipe()
+{
+    ObjPipeline = CreateCustomObjPipe();
+    if (!ObjPipeline)
+        return FALSE;
+
+    return TRUE;
+}
+
+RpMaterial *CCustomBuildingDNPipeline::CustomPipeMaterialSetup(RpMaterial *pMaterial, void *__unused__)
+{
+    CBMATFX_SET_PASS_CFG(pMaterial, 0);
+
+    const RpMatFXMaterialFlags effects = RpMatFXMaterialGetEffects(pMaterial);
+    if (effects == rpMATFXEFFECTENVMAP)
+        SetFxEnvTexture(pMaterial, NULL);
+
+    uint32 passMask = 0;
+
+    if (GetFxEnvShininess(pMaterial) != 0.0f && GetFxEnvTexture(pMaterial))
+        passMask |= CBMATFX_ENVMAP_PASS_BIT;
+
+    uint32 matPassMask = CBMATFX_GET_PASS_CFG(pMaterial);
+    matPassMask &= ~CBMATFX_PASS_BITS;
+    matPassMask |= passMask;
+    CBMATFX_SET_PASS_CFG(pMaterial, matPassMask);
+
+    return pMaterial;
+}
+
+RpAtomic *CCustomBuildingDNPipeline::CustomPipeAtomicSetup(RpAtomic *pAtomic)
+{
+    RpGeometry *pGeometry = RpAtomicGetGeometry(pAtomic);
+
+    RpGeometryForAllMaterials(pGeometry, CustomPipeMaterialSetup, NULL);
+    RpD3D9GeometrySetUsageFlags(pGeometry, rpD3D9GEOMETRYUSAGE_DYNAMICPRELIT);
+    pAtomic->pipeline = ObjPipeline;
+    SetPipelineID(pAtomic, CUSTOM_BUILDING_DN_PIPE_ID);
+
+    return pAtomic;
 }
 
 // 0x5D7200: not in Android's source, so it keeps the asm's name. Takes a share of the atomics each frame, chosen by their

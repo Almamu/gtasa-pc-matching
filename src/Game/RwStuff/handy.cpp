@@ -167,72 +167,6 @@ static RpAtomic *cbsCalcMeanBSphereCenterCB(RpAtomic *pAtomic, void *data)
     return pAtomic;
 }
 
-static RpAtomic *cbsCalcMeanBSphereRadiusCB(RpAtomic *pAtomic, void *data)
-{
-    RwSphere *TestSphere = (RwSphere *)data;
-    RpClump *pClump = pAtomic->clump;
-    RwSphere *AtomicSphere = RpAtomicGetBoundingSphere(pAtomic);
-    CVector AtomicCenter;
-
-    if (b_cbsUseLTM)
-    {
-        RwV3dTransformPoints(&AtomicCenter, &RpAtomicGetBoundingSphere(pAtomic)->center, 1,
-                             RwFrameGetLTM(RpClumpGetFrame(pClump)));
-    }
-    else
-    {
-        RwV3dTransformPoints(&AtomicCenter, &RpAtomicGetBoundingSphere(pAtomic)->center, 1,
-                             RwFrameGetMatrix(RpClumpGetFrame(pClump)));
-    }
-
-    CVector PQ = AtomicCenter - CVector(TestSphere->center);
-    const float PQlen = PQ.Magnitude() + AtomicSphere->radius;
-
-    if (TestSphere->radius < PQlen)
-    {
-        TestSphere->radius = PQlen;
-    }
-
-    return pAtomic;
-}
-
-RpClump *RpClumpGetBoundingSphere(RpClump *pClump, RwSphere *pSphere, bool bUseLTM)
-{
-    b_cbsUseLTM = bUseLTM;
-
-    if (pClump == NULL || pSphere == NULL)
-        return NULL;
-
-    pSphere->radius = 0.0f;
-    pSphere->center = CVector(0.0f, 0.0f, 0.0f);
-
-    float NumAtomics = RpClumpGetNumAtomics(pClump);
-    if (NumAtomics < 1.0f)
-        return NULL;
-
-    CVector CenterOfSphere(0.0f, 0.0f, 0.0f);
-    RpClumpForAllAtomics(pClump, cbsCalcMeanBSphereCenterCB, &CenterOfSphere);
-    CenterOfSphere /= NumAtomics;
-
-    RwSphere TestSphere;
-    TestSphere.center = CenterOfSphere;
-    TestSphere.radius = 0.0f;
-    RpClumpForAllAtomics(pClump, cbsCalcMeanBSphereRadiusCB, &TestSphere);
-
-    RwMatrix matW2L;
-    if (b_cbsUseLTM)
-        RwMatrixInvert(&matW2L, RwFrameGetLTM(RpClumpGetFrame(pClump)));
-    else
-        RwMatrixInvert(&matW2L, RwFrameGetMatrix(RpClumpGetFrame(pClump)));
-
-    RwV3dTransformPoints(&TestSphere.center, &TestSphere.center, 1, &matW2L);
-
-    pSphere->radius = TestSphere.radius;
-    pSphere->center = TestSphere.center;
-
-    return pClump;
-}
-
 // libGTASA DWARF: handy.cpp:433 (was skinAtomicGetHAnimHierarchCB, the label's name)
 static RpAtomic *GetSkinHierarchy(RpAtomic *pAtomic, void *data)
 {
@@ -303,119 +237,6 @@ static void SkinGetBoneToSkinMatrix(RwMatrix *target, RpSkin *pSkin, RwInt32 ind
     RwMatrixInvert(target, &SkinToBone);
 }
 
-struct _boneTranslation
-{
-    RwUInt32 parent;  // 0x0
-    RwV3d offset;  // 0x4
-};
-
-static _boneTranslation BoneTranslations[64];
-
-void SkinGetBonePositions(RpClump *pClump)
-{
-    static bool bBoneTranslationsExtracted = false;
-
-    if (bBoneTranslationsExtracted)
-        return;
-
-    bBoneTranslationsExtracted = true;
-
-    RpAtomic *pAtomic = GETATOMICFROMCLUMP(pClump);
-    RpSkin *pSkin = GETSKINFROMATOMIC(pAtomic);
-    RpHAnimHierarchy *pHierarchy = GETANIMHIERARCHYFROMSKINCLUMP(pClump);
-
-    uint32 stack[32];
-    uint32 nStack = 0;
-    int32 parentIndex = 0;
-
-    BoneTranslations[0].offset.x = 0.0f;
-    BoneTranslations[0].offset.y = 0.0f;
-    BoneTranslations[0].offset.z = 0.0f;
-    BoneTranslations[0].parent = -1;
-
-    const int32 numBones = RpSkinGetNumBones(pSkin);
-
-    for (int32 currentIndex = 1; currentIndex < numBones; currentIndex++)
-    {
-        RwMatrix currentBoneToSkin;
-        RwMatrix parentSkinToBone;
-
-        SkinGetBoneToSkinMatrix(&currentBoneToSkin, pSkin, currentIndex);
-        SkinGetSkinToBoneMatrix(&parentSkinToBone, pSkin, parentIndex);
-
-        RwV3dTransformPoints(&BoneTranslations[currentIndex].offset, &currentBoneToSkin.pos, 1, &parentSkinToBone);
-
-        BoneTranslations[currentIndex].parent = parentIndex;
-
-        uint32 flags = pHierarchy->pNodeInfo[currentIndex].flags;
-
-        if (flags & rpHANIMPUSHPARENTMATRIX)
-            stack[++nStack] = parentIndex;
-
-        if (flags & rpHANIMPOPPARENTMATRIX)
-            parentIndex = stack[nStack--];
-        else
-            parentIndex = currentIndex;
-    }
-}
-
-void SkinSetBonePositions(RpClump *pClump)
-{
-    RpAtomic *pAtomic = GETATOMICFROMCLUMP(pClump);
-    RpSkin *pSkin = GETSKINFROMATOMIC(pAtomic);
-    RpHAnimHierarchy *pHierarchy = GETANIMHIERARCHYFROMSKINCLUMP(pClump);
-
-    RwMatrix *const matrices = RpHAnimHierarchyGetMatrixArray(pHierarchy);
-
-    const int32 numBones = RpSkinGetNumBones(pSkin);
-
-    for (int32 i = 1; i < numBones; i++)
-    {
-        RwV3dTransformPoints(&matrices[i].pos, &BoneTranslations[i].offset, 1, &matrices[BoneTranslations[i].parent]);
-    }
-}
-
-void SkinGetBonePositionsToTable(RpClump *pClump, RwV3d *TransTable)
-{
-    if (TransTable == NULL)
-        return;
-
-    RpAtomic *pAtomic = GETATOMICFROMCLUMP(pClump);
-    RpSkin *pSkin = GETSKINFROMATOMIC(pAtomic);
-    RpHAnimHierarchy *pHierarchy = GETANIMHIERARCHYFROMSKINCLUMP(pClump);
-
-    uint32 stack[32];
-    uint32 nStack = 0;
-    int32 parentIndex = 0;
-
-    TransTable[0].x = 0.0f;
-    TransTable[0].y = 0.0f;
-    TransTable[0].z = 0.0f;
-
-    int32 numBones = RpSkinGetNumBones(pSkin);
-
-    for (int32 currentIndex = 1; currentIndex < numBones; currentIndex++)
-    {
-        RwMatrix currentBoneToSkin;
-        RwMatrix parentSkinToBone;
-
-        SkinGetBoneToSkinMatrix(&currentBoneToSkin, pSkin, currentIndex);
-        SkinGetSkinToBoneMatrix(&parentSkinToBone, pSkin, parentIndex);
-
-        RwV3dTransformPoints(&TransTable[currentIndex], &currentBoneToSkin.pos, 1, &parentSkinToBone);
-
-        uint32 flags = pHierarchy->pNodeInfo[currentIndex].flags;
-
-        if (flags & rpHANIMPUSHPARENTMATRIX)
-            stack[++nStack] = parentIndex;
-
-        if (flags & rpHANIMPOPPARENTMATRIX)
-            parentIndex = stack[nStack--];
-        else
-            parentIndex = currentIndex;
-    }
-}
-
 RpAtomic *AtomicRemoveAnimFromSkinCB(RpAtomic *pAtomic, void *data)
 {
     RpSkin *pSkin = GETSKINFROMATOMIC(pAtomic);
@@ -455,6 +276,14 @@ bool RpAtomicConvertGeometryToTL(RpAtomic *pAtomic)
 
     return true;
 }
+
+struct _boneTranslation
+{
+    RwUInt32 parent;  // 0x0
+    RwV3d offset;  // 0x4
+};
+
+static _boneTranslation BoneTranslations[64];
 
 bool RpAtomicConvertGeometryToTS(RpAtomic *pAtomic)
 {
@@ -619,4 +448,175 @@ RwBool RwIm2DRenderTriangle_BUGFIX(RwIm2DVertex *vertices, RwInt32 numVertices, 
 RwBool RwIm2DRenderLine_BUGFIX(RwIm2DVertex *vertices, RwInt32 numVertices, RwInt32 vert1, RwInt32 vert2)
 {
     return RwIm2DRenderLine(vertices, numVertices, vert1, vert2);
+}
+
+static RpAtomic *cbsCalcMeanBSphereRadiusCB(RpAtomic *pAtomic, void *data)
+{
+    RwSphere *TestSphere = (RwSphere *)data;
+    RpClump *pClump = pAtomic->clump;
+    RwSphere *AtomicSphere = RpAtomicGetBoundingSphere(pAtomic);
+    CVector AtomicCenter;
+
+    if (b_cbsUseLTM)
+    {
+        RwV3dTransformPoints(&AtomicCenter, &RpAtomicGetBoundingSphere(pAtomic)->center, 1,
+                             RwFrameGetLTM(RpClumpGetFrame(pClump)));
+    }
+    else
+    {
+        RwV3dTransformPoints(&AtomicCenter, &RpAtomicGetBoundingSphere(pAtomic)->center, 1,
+                             RwFrameGetMatrix(RpClumpGetFrame(pClump)));
+    }
+
+    CVector PQ = AtomicCenter - CVector(TestSphere->center);
+    const float PQlen = PQ.Magnitude() + AtomicSphere->radius;
+
+    if (TestSphere->radius < PQlen)
+    {
+        TestSphere->radius = PQlen;
+    }
+
+    return pAtomic;
+}
+
+RpClump *RpClumpGetBoundingSphere(RpClump *pClump, RwSphere *pSphere, bool bUseLTM)
+{
+    b_cbsUseLTM = bUseLTM;
+
+    if (pClump == NULL || pSphere == NULL)
+        return NULL;
+
+    pSphere->radius = 0.0f;
+    pSphere->center = CVector(0.0f, 0.0f, 0.0f);
+
+    float NumAtomics = RpClumpGetNumAtomics(pClump);
+    if (NumAtomics < 1.0f)
+        return NULL;
+
+    CVector CenterOfSphere(0.0f, 0.0f, 0.0f);
+    RpClumpForAllAtomics(pClump, cbsCalcMeanBSphereCenterCB, &CenterOfSphere);
+    CenterOfSphere /= NumAtomics;
+
+    RwSphere TestSphere;
+    TestSphere.center = CenterOfSphere;
+    TestSphere.radius = 0.0f;
+    RpClumpForAllAtomics(pClump, cbsCalcMeanBSphereRadiusCB, &TestSphere);
+
+    RwMatrix matW2L;
+    if (b_cbsUseLTM)
+        RwMatrixInvert(&matW2L, RwFrameGetLTM(RpClumpGetFrame(pClump)));
+    else
+        RwMatrixInvert(&matW2L, RwFrameGetMatrix(RpClumpGetFrame(pClump)));
+
+    RwV3dTransformPoints(&TestSphere.center, &TestSphere.center, 1, &matW2L);
+
+    pSphere->radius = TestSphere.radius;
+    pSphere->center = TestSphere.center;
+
+    return pClump;
+}
+
+void SkinGetBonePositions(RpClump *pClump)
+{
+    static bool bBoneTranslationsExtracted = false;
+
+    if (bBoneTranslationsExtracted)
+        return;
+
+    bBoneTranslationsExtracted = true;
+
+    RpAtomic *pAtomic = GETATOMICFROMCLUMP(pClump);
+    RpSkin *pSkin = GETSKINFROMATOMIC(pAtomic);
+    RpHAnimHierarchy *pHierarchy = GETANIMHIERARCHYFROMSKINCLUMP(pClump);
+
+    uint32 stack[32];
+    uint32 nStack = 0;
+    int32 parentIndex = 0;
+
+    BoneTranslations[0].offset.x = 0.0f;
+    BoneTranslations[0].offset.y = 0.0f;
+    BoneTranslations[0].offset.z = 0.0f;
+    BoneTranslations[0].parent = -1;
+
+    const int32 numBones = RpSkinGetNumBones(pSkin);
+
+    for (int32 currentIndex = 1; currentIndex < numBones; currentIndex++)
+    {
+        RwMatrix currentBoneToSkin;
+        RwMatrix parentSkinToBone;
+
+        SkinGetBoneToSkinMatrix(&currentBoneToSkin, pSkin, currentIndex);
+        SkinGetSkinToBoneMatrix(&parentSkinToBone, pSkin, parentIndex);
+
+        RwV3dTransformPoints(&BoneTranslations[currentIndex].offset, &currentBoneToSkin.pos, 1, &parentSkinToBone);
+
+        BoneTranslations[currentIndex].parent = parentIndex;
+
+        uint32 flags = pHierarchy->pNodeInfo[currentIndex].flags;
+
+        if (flags & rpHANIMPUSHPARENTMATRIX)
+            stack[++nStack] = parentIndex;
+
+        if (flags & rpHANIMPOPPARENTMATRIX)
+            parentIndex = stack[nStack--];
+        else
+            parentIndex = currentIndex;
+    }
+}
+
+void SkinSetBonePositions(RpClump *pClump)
+{
+    RpAtomic *pAtomic = GETATOMICFROMCLUMP(pClump);
+    RpSkin *pSkin = GETSKINFROMATOMIC(pAtomic);
+    RpHAnimHierarchy *pHierarchy = GETANIMHIERARCHYFROMSKINCLUMP(pClump);
+
+    RwMatrix *const matrices = RpHAnimHierarchyGetMatrixArray(pHierarchy);
+
+    const int32 numBones = RpSkinGetNumBones(pSkin);
+
+    for (int32 i = 1; i < numBones; i++)
+    {
+        RwV3dTransformPoints(&matrices[i].pos, &BoneTranslations[i].offset, 1, &matrices[BoneTranslations[i].parent]);
+    }
+}
+
+void SkinGetBonePositionsToTable(RpClump *pClump, RwV3d *TransTable)
+{
+    if (TransTable == NULL)
+        return;
+
+    RpAtomic *pAtomic = GETATOMICFROMCLUMP(pClump);
+    RpSkin *pSkin = GETSKINFROMATOMIC(pAtomic);
+    RpHAnimHierarchy *pHierarchy = GETANIMHIERARCHYFROMSKINCLUMP(pClump);
+
+    uint32 stack[32];
+    uint32 nStack = 0;
+    int32 parentIndex = 0;
+
+    TransTable[0].x = 0.0f;
+    TransTable[0].y = 0.0f;
+    TransTable[0].z = 0.0f;
+
+    int32 numBones = RpSkinGetNumBones(pSkin);
+
+    for (int32 currentIndex = 1; currentIndex < numBones; currentIndex++)
+    {
+        RwMatrix currentBoneToSkin;
+        RwMatrix parentSkinToBone;
+
+        SkinGetBoneToSkinMatrix(&currentBoneToSkin, pSkin, currentIndex);
+        SkinGetSkinToBoneMatrix(&parentSkinToBone, pSkin, parentIndex);
+
+        RwV3dTransformPoints(&TransTable[currentIndex], &currentBoneToSkin.pos, 1, &parentSkinToBone);
+
+        uint32 flags = pHierarchy->pNodeInfo[currentIndex].flags;
+
+        if (flags & rpHANIMPUSHPARENTMATRIX)
+            stack[++nStack] = parentIndex;
+
+        if (flags & rpHANIMPOPPARENTMATRIX)
+            parentIndex = stack[nStack--];
+        else
+            parentIndex = currentIndex;
+    }
 }

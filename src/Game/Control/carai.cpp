@@ -51,6 +51,24 @@ float CCarAI::FindSwitchDistanceFar(CVehicle *pVehicle)
     return pVehicle->AutoPilot.AISwitchToStraightLineDistance + 5.0f;
 }
 
+void CCarAI::BackToCruisingIfNoWantedLevel(CVehicle *pVehicle)
+{
+    if (pVehicle->GetIsLawEnforcer())
+    {
+        if (FindPlayerWanted()->m_EverybodyBackOff ||
+            (pVehicle->GetIsLawEnforcer() && (FindPlayerPed()->GetWantedLevel() == WANTED_CLEAN ||
+                                              FindPlayerWanted()->PoliceBackOff() || CCullZones::NoPolice())))
+        {
+            CCarCtrl::JoinCarWithRoadSystem(pVehicle);
+            pVehicle->AutoPilot.Mission = CAutoPilot::MISSION_CRUISE;
+            pVehicle->AutoPilot.DrivingMode = CAutoPilot::DRIVINGMODE_STOPFORCARS;
+            pVehicle->m_nVehicleFlags.bSirenOrAlarm = false;
+            if (CCullZones::NoPolice())
+                pVehicle->AutoPilot.Mission = CAutoPilot::MISSION_NONE;
+        }
+    }
+}
+
 // 0x41C050: here, before AddPoliceCarOccupants, where Android has it after TellCarToFollowOtherCar
 void CCarAI::CarHasReasonToStop(CVehicle *pVehicle)
 {
@@ -175,111 +193,6 @@ void CCarAI::TellOccupantsToLeaveCar(CVehicle *pVehicle)
                 pVehicle->pPassengers[i]->GetPedIntelligence()->AddTaskPrimary(
                     new CTaskComplexLeaveCar(pVehicle, 0, 0, true, false), false);
                 iTime += CGeneral::GetRandomNumberInRange(200, 400);
-            }
-        }
-    }
-}
-
-void CCarAI::MakeWayForCarWithSiren(CVehicle *pVehicleWithSiren)
-{
-    CVehiclePool &VehiclePool = CPools::GetVehiclePool();
-    CVehicle *pVehicle;
-    Int32 i;
-    float Distance, SirenCarSpeed, DotProd, DotProd2;
-    float SirenCarForwardX, SirenCarForwardY;
-    float DeltaX, DeltaY, CarSpeedX, CarSpeedY, CarSpeed;
-
-    i = VehiclePool.GetSize();
-    SirenCarSpeed = CMaths::Sqrt(pVehicleWithSiren->m_vecMoveSpeed.x * pVehicleWithSiren->m_vecMoveSpeed.x +
-                                 pVehicleWithSiren->m_vecMoveSpeed.y * pVehicleWithSiren->m_vecMoveSpeed.y);
-
-    if (SirenCarSpeed < 0.1f)
-        return;
-
-    SirenCarForwardX = pVehicleWithSiren->m_vecMoveSpeed.x / SirenCarSpeed;
-    SirenCarForwardY = pVehicleWithSiren->m_vecMoveSpeed.y / SirenCarSpeed;
-
-    while (i--)
-    {
-        pVehicle = VehiclePool.GetSlot(i);
-        if (pVehicle &&
-            (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR ||
-             pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE) &&
-            (pVehicle->GetStatus() == STATUS_SIMPLE || pVehicle->GetStatus() == STATUS_PHYSICS) &&
-            pVehicle->GetVehicleCreatedBy() == RANDOM_VEHICLE && !pVehicle->GetIsLawEnforcer() &&
-            (!pVehicle->pDriver || pVehicle->pDriver->GetCharCreatedBy() == RANDOM_CHAR) &&
-            pVehicle != pVehicleWithSiren && !pVehicle->m_nVehicleFlags.bIsAmbulanceOnDuty &&
-            !pVehicle->m_nVehicleFlags.bIsFireTruckOnDuty && !pVehicle->m_nVehicleFlags.bMadDriver &&
-            ((CVehicleModelInfo *)CModelInfo::GetModelInfo(pVehicle->GetModelIndex()))->GetVehicleList() !=
-                CARRATING_BIG)
-        {
-            if (ABS(pVehicleWithSiren->GetPosition().z - pVehicle->GetPosition().z) < 5.0f)
-            {
-                DeltaX = pVehicle->GetPosition().x - pVehicleWithSiren->GetPosition().x;
-                DeltaY = pVehicle->GetPosition().y - pVehicleWithSiren->GetPosition().y;
-
-                Distance = CMaths::Sqrt(DeltaX * DeltaX + DeltaY * DeltaY);
-
-                if (Distance < SirenCarSpeed * 45.0f + 40.0f)
-                {
-                    CarSpeedX = pVehicle->m_vecMoveSpeed.x;
-                    CarSpeedY = pVehicle->m_vecMoveSpeed.y;
-                    CarSpeed = CMaths::Sqrt(CarSpeedX * CarSpeedX + CarSpeedY * CarSpeedY);
-
-                    if (CarSpeed > 0.05f)
-                    {
-                        DotProd = (SirenCarForwardX * DeltaX + SirenCarForwardY * DeltaY) / Distance;
-                        if (DotProd > 0.8f)
-                        {
-                            DotProd2 = SirenCarForwardX * pVehicle->m_pMat->GetForward().x +
-                                       SirenCarForwardY * pVehicle->m_pMat->GetForward().y;
-                            if (DotProd2 > 0.7f || DotProd2 < -0.9f)
-                            {
-                                if (pVehicle->AutoPilot.TempAction != CAutoPilot::TEMPACT_SWIRVELEFT_STOP &&
-                                    pVehicle->AutoPilot.TempAction != CAutoPilot::TEMPACT_SWIRVERIGHT_STOP)
-                                {
-                                    if (SirenCarForwardY * DeltaX - SirenCarForwardX * DeltaY > 0.0f)
-                                        pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_SWIRVELEFT_STOP;
-                                    else
-                                        pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_SWIRVERIGHT_STOP;
-
-                                    if (DotProd2 < 0.0f)
-                                    {
-                                        if (pVehicle->AutoPilot.TempAction == CAutoPilot::TEMPACT_SWIRVELEFT_STOP)
-                                            pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_SWIRVERIGHT_STOP;
-                                        else
-                                            pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_SWIRVELEFT_STOP;
-                                    }
-
-                                    if (pVehicle->AutoPilot.TempAction == CAutoPilot::TEMPACT_SWIRVERIGHT_STOP)
-                                        pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_WAIT;
-
-                                    pVehicle->AutoPilot.TempActionFinish = CTimer::GetTimeInMilliseconds() + 2500;
-                                }
-                                if (pVehicle->GetStatus() != STATUS_GHOST)
-                                    pVehicle->SetStatus(STATUS_PHYSICS);
-                            }
-                            else if (DeltaX * pVehicle->m_vecMoveSpeed.x + DeltaY * pVehicle->m_vecMoveSpeed.y < 0.0f)
-                            {
-                                if (pVehicle->AutoPilot.TempAction != CAutoPilot::TEMPACT_WAIT &&
-                                    pVehicle->AutoPilot.TempAction != CAutoPilot::TEMPACT_BRAKE)
-                                {
-                                    pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_WAIT;
-                                    pVehicle->AutoPilot.TempActionFinish = CTimer::GetTimeInMilliseconds() + 4000;
-                                }
-                            }
-                        }
-                        else if (DeltaX * pVehicle->m_vecMoveSpeed.x + DeltaY * pVehicle->m_vecMoveSpeed.y < 0.0f)
-                        {
-                            if (pVehicle->AutoPilot.TempAction != CAutoPilot::TEMPACT_WAIT &&
-                                pVehicle->AutoPilot.TempAction != CAutoPilot::TEMPACT_BRAKE)
-                            {
-                                pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_WAIT;
-                                pVehicle->AutoPilot.TempActionFinish = CTimer::GetTimeInMilliseconds() + 2000;
-                            }
-                        }
-                    }
-                }
             }
         }
     }
@@ -411,24 +324,6 @@ float CCarAI::GetCarToGoToCoorsRacing(CVehicle *pVehicle, CVector *pTargetCoors,
     }
     return CMaths::Sqrt((pVehicle->GetPosition().x - pTargetCoors->x) * (pVehicle->GetPosition().x - pTargetCoors->x) +
                         (pVehicle->GetPosition().y - pTargetCoors->y) * (pVehicle->GetPosition().y - pTargetCoors->y));
-}
-
-void CCarAI::BackToCruisingIfNoWantedLevel(CVehicle *pVehicle)
-{
-    if (pVehicle->GetIsLawEnforcer())
-    {
-        if (FindPlayerWanted()->m_EverybodyBackOff ||
-            (pVehicle->GetIsLawEnforcer() && (FindPlayerPed()->GetWantedLevel() == WANTED_CLEAN ||
-                                              FindPlayerWanted()->PoliceBackOff() || CCullZones::NoPolice())))
-        {
-            CCarCtrl::JoinCarWithRoadSystem(pVehicle);
-            pVehicle->AutoPilot.Mission = CAutoPilot::MISSION_CRUISE;
-            pVehicle->AutoPilot.DrivingMode = CAutoPilot::DRIVINGMODE_STOPFORCARS;
-            pVehicle->m_nVehicleFlags.bSirenOrAlarm = false;
-            if (CCullZones::NoPolice())
-                pVehicle->AutoPilot.Mission = CAutoPilot::MISSION_NONE;
-        }
-    }
 }
 
 float CCarAI::GetCarToParkAtCoors(CVehicle *pVehicle, CVector *pTargetCoors)
@@ -631,6 +526,111 @@ void CCarAI::MellowOutChaseSpeedBoat(CVehicle *pVehicle)
     case WANTED_LEVEL6:
         pVehicle->AutoPilot.CruiseSpeed = 40;
         break;
+    }
+}
+
+void CCarAI::MakeWayForCarWithSiren(CVehicle *pVehicleWithSiren)
+{
+    CVehiclePool &VehiclePool = CPools::GetVehiclePool();
+    CVehicle *pVehicle;
+    Int32 i;
+    float Distance, SirenCarSpeed, DotProd, DotProd2;
+    float SirenCarForwardX, SirenCarForwardY;
+    float DeltaX, DeltaY, CarSpeedX, CarSpeedY, CarSpeed;
+
+    i = VehiclePool.GetSize();
+    SirenCarSpeed = CMaths::Sqrt(pVehicleWithSiren->m_vecMoveSpeed.x * pVehicleWithSiren->m_vecMoveSpeed.x +
+                                 pVehicleWithSiren->m_vecMoveSpeed.y * pVehicleWithSiren->m_vecMoveSpeed.y);
+
+    if (SirenCarSpeed < 0.1f)
+        return;
+
+    SirenCarForwardX = pVehicleWithSiren->m_vecMoveSpeed.x / SirenCarSpeed;
+    SirenCarForwardY = pVehicleWithSiren->m_vecMoveSpeed.y / SirenCarSpeed;
+
+    while (i--)
+    {
+        pVehicle = VehiclePool.GetSlot(i);
+        if (pVehicle &&
+            (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR ||
+             pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE) &&
+            (pVehicle->GetStatus() == STATUS_SIMPLE || pVehicle->GetStatus() == STATUS_PHYSICS) &&
+            pVehicle->GetVehicleCreatedBy() == RANDOM_VEHICLE && !pVehicle->GetIsLawEnforcer() &&
+            (!pVehicle->pDriver || pVehicle->pDriver->GetCharCreatedBy() == RANDOM_CHAR) &&
+            pVehicle != pVehicleWithSiren && !pVehicle->m_nVehicleFlags.bIsAmbulanceOnDuty &&
+            !pVehicle->m_nVehicleFlags.bIsFireTruckOnDuty && !pVehicle->m_nVehicleFlags.bMadDriver &&
+            ((CVehicleModelInfo *)CModelInfo::GetModelInfo(pVehicle->GetModelIndex()))->GetVehicleList() !=
+                CARRATING_BIG)
+        {
+            if (ABS(pVehicleWithSiren->GetPosition().z - pVehicle->GetPosition().z) < 5.0f)
+            {
+                DeltaX = pVehicle->GetPosition().x - pVehicleWithSiren->GetPosition().x;
+                DeltaY = pVehicle->GetPosition().y - pVehicleWithSiren->GetPosition().y;
+
+                Distance = CMaths::Sqrt(DeltaX * DeltaX + DeltaY * DeltaY);
+
+                if (Distance < SirenCarSpeed * 45.0f + 40.0f)
+                {
+                    CarSpeedX = pVehicle->m_vecMoveSpeed.x;
+                    CarSpeedY = pVehicle->m_vecMoveSpeed.y;
+                    CarSpeed = CMaths::Sqrt(CarSpeedX * CarSpeedX + CarSpeedY * CarSpeedY);
+
+                    if (CarSpeed > 0.05f)
+                    {
+                        DotProd = (SirenCarForwardX * DeltaX + SirenCarForwardY * DeltaY) / Distance;
+                        if (DotProd > 0.8f)
+                        {
+                            DotProd2 = SirenCarForwardX * pVehicle->m_pMat->GetForward().x +
+                                       SirenCarForwardY * pVehicle->m_pMat->GetForward().y;
+                            if (DotProd2 > 0.7f || DotProd2 < -0.9f)
+                            {
+                                if (pVehicle->AutoPilot.TempAction != CAutoPilot::TEMPACT_SWIRVELEFT_STOP &&
+                                    pVehicle->AutoPilot.TempAction != CAutoPilot::TEMPACT_SWIRVERIGHT_STOP)
+                                {
+                                    if (SirenCarForwardY * DeltaX - SirenCarForwardX * DeltaY > 0.0f)
+                                        pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_SWIRVELEFT_STOP;
+                                    else
+                                        pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_SWIRVERIGHT_STOP;
+
+                                    if (DotProd2 < 0.0f)
+                                    {
+                                        if (pVehicle->AutoPilot.TempAction == CAutoPilot::TEMPACT_SWIRVELEFT_STOP)
+                                            pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_SWIRVERIGHT_STOP;
+                                        else
+                                            pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_SWIRVELEFT_STOP;
+                                    }
+
+                                    if (pVehicle->AutoPilot.TempAction == CAutoPilot::TEMPACT_SWIRVERIGHT_STOP)
+                                        pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_WAIT;
+
+                                    pVehicle->AutoPilot.TempActionFinish = CTimer::GetTimeInMilliseconds() + 2500;
+                                }
+                                if (pVehicle->GetStatus() != STATUS_GHOST)
+                                    pVehicle->SetStatus(STATUS_PHYSICS);
+                            }
+                            else if (DeltaX * pVehicle->m_vecMoveSpeed.x + DeltaY * pVehicle->m_vecMoveSpeed.y < 0.0f)
+                            {
+                                if (pVehicle->AutoPilot.TempAction != CAutoPilot::TEMPACT_WAIT &&
+                                    pVehicle->AutoPilot.TempAction != CAutoPilot::TEMPACT_BRAKE)
+                                {
+                                    pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_WAIT;
+                                    pVehicle->AutoPilot.TempActionFinish = CTimer::GetTimeInMilliseconds() + 4000;
+                                }
+                            }
+                        }
+                        else if (DeltaX * pVehicle->m_vecMoveSpeed.x + DeltaY * pVehicle->m_vecMoveSpeed.y < 0.0f)
+                        {
+                            if (pVehicle->AutoPilot.TempAction != CAutoPilot::TEMPACT_WAIT &&
+                                pVehicle->AutoPilot.TempAction != CAutoPilot::TEMPACT_BRAKE)
+                            {
+                                pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_WAIT;
+                                pVehicle->AutoPilot.TempActionFinish = CTimer::GetTimeInMilliseconds() + 2000;
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 
