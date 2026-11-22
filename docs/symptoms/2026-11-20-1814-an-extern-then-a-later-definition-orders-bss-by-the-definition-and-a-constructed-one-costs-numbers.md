@@ -16,3 +16,7 @@ number (bss-order.py and il-dump.py, dat9). One with a constructor does: `CMatri
 (`?$S26@?EA@??CameraColDetAndReact` to `$S23`). `CHandShaker gHandShaker[6];` in place of its extern cost 9, and
 `TheCamera` with `gIdleCam` 10. So moving a constructed global moves the count-fragile functions between the two
 places, and the `$S` names in config/data and config/aliases need renaming (il-dump.py `--grep '^\?\$S'`).
+
+An extern kept only for its symbol number, with no use above the definition and none in Android's text, is a count
+lever, not a backed declaration. pay12 (#3786) removed Camera.cpp's `extern CHeliCamSettings gHCM[1];` as a fix
+([11-22-0402](2026-11-22-0402-an-extern-that-only-gives-a-global-its-symbol-number-early-is-an-unbacked-count-key-so-check-cwbases-decl-site-and-removing-it-is-a-fix.md)).

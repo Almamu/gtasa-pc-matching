@@ -107,7 +107,7 @@ left mostly name a helper whose body we wrote out. Each of these landed with the
   the helper before you keep a written-out time expression.
 - **A status test with no HasModelLoaded record.** A `CStreamingInfo::GetStatus` record and no `HasModelLoaded` record
   mean the original wrote the status test itself. `CStreaming::WeAreTryingToPhaseVehicleOut` (407f80, record 6472)
-  took `ms_aInfoForModel[MI].GetStatus() == STRINFO_LOADED` (streaming.cpp:3676).
+  took `ms_aInfoForModel[MI].GetStatus() == STRINFO_LOADED` (streaming.cpp:3677).
 
 The same reading landed lds10's `cbrGetDayNightBalanceParam()` in `CPopCycle::UpdatePercentages` (record 786, with
 CCustomBuildingRenderer's getter inlined inside it; PopCycle.cpp:16, 309). The record's helper came with Android's

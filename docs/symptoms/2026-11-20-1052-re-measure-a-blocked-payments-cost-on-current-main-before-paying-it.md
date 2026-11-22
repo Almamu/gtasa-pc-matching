@@ -27,3 +27,17 @@ Rooms written in source comments go stale the same way, with every header change
 (#3695) found Stats.cpp's note still giving #3676's room ("3 fewer ... 2 more") after #3685 and #3693 had brought it
 to 0..0. When a comment gives a window, say which PR it was measured after, as Stats.cpp:49 does on dcbe32250 ("0..0 after
 #3693's headers"), so a reader knows to re-measure on a later main.
+
+**Naming the base (win, #3779).** win re-measured every count-window comment in src/ with crU's cwprobe `--full` and
+`--full --own` on main 85dc4753c, and gave each one the same base: "crU's cwprobe on main 85dc4753c after #3777"
+(AEPoliceScannerAudioEntity.cpp:1-4, cheat.h:159-162, roadblocks.h:40-43, FileLoader.h:126-128,
+ControllerConfig.cpp:2-5, Init_overlay.cpp:1-5, Stats.cpp:50-55, EventHandler.cpp:3803-3811, PedGroup.cpp:7-11,
+train.cpp:10-13, d3d9convrt.c:151-153). A base needs the tool, the commit and the last PR in it. The older numbers stay
+in the comment as history, marked with what they were measured after. Stats.cpp:51 reads "0..0 after #3693's headers;
+-1..+0 by crU's cwprobe on main 85dc4753c after #3777". Within a day, five of Camera.cpp's comments had gone stale
+(:1-6, :95, :856, :1382, :2081), because #3764 and then #3774's reorder had each moved its room. pay12 (#3786)
+restated them against b7eaa7033. A comment without a number ("blocked by count", Pad.cpp:545), or one
+that lists a fragile set and no window (AnimManager.h:144-148 and Camera.h:413 list the old five functions, not the
+24 of
+[11-21-1049](2026-11-21-1049-a-sweep-of-every-unit-finds-24-count-fragile-functions-eight-of-them-new-and-the-release-order-model-picks-the-shifts.md)),
+can't be checked by reading it. Price the change it waits for before trusting it.
