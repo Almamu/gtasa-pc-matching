@@ -60,10 +60,6 @@ BOOL streamingInitialized;  // the reader thread runs the reads
 DWORD streamCreateFlags;  // CreateFileA's flags for the images, besides FILE_FLAG_RANDOM_ACCESS and read-only
 static int lastPosnRead = 0;
 
-int CdStreamSync(int cid);
-int CdStreamOpen(const char *pFilename, bool bUseHardDrive);
-int CdStreamRead(int cid, void *pBuffer, unsigned int posn, unsigned int size);
-
 int32 GetGTA3ImgSize()
 {
     return GetFileSize(gImgHandleArray[0], NULL);

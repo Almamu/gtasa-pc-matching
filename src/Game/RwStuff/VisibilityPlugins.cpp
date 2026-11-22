@@ -24,8 +24,6 @@
 #include "../Core/Renderer.h"
 
 
-extern UInt16 MI_GRASSHOUSE;
-
 #define SQR(x) ((x) * (x))
 
 #define rwID_VISIBILITYATOMIC 0x0253F200

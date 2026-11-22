@@ -549,8 +549,6 @@ RwStream *CCustomBuildingDNPipeline::pluginExtraVertColourStreamWriteCB(RwStream
 }
 
 // real name unknown: named from what it does: blends the day and night tables into the prelit colours (was sub_5d6850)
-void UpdateAtomicPrelitColours(RpAtomic *pAtomic, float fBalance);
-
 // 0x5D6850: blends the night and day tables into the geometry's prelit colours. Not in Android's source, where a shader
 // does it, so its name is invented. Without the parentheses round the products, the fourth copy of the loop cl unrolls
 // loads day[3].red after the first fild, and moves one store past one fmul
