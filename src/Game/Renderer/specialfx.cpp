@@ -1381,8 +1381,7 @@ void CBulletTraces::Update()
 {
     for (Int32 C = 0; C < 16; C++)
     {
-        if (aTraces[C].bIsUsed)
-            aTraces[C].Update();
+        if (aTraces[C].bIsUsed) aTraces[C].Update();
     }
 }
 
@@ -1392,8 +1391,7 @@ void CMotionBlurStreaks::Update()
 
     for (i = 0; i < 4; i++)
     {
-        if (aStreaks[i].ID)
-            aStreaks[i].Update();
+        if (aStreaks[i].ID) aStreaks[i].Update();
     }
 }
 

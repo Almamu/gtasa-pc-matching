@@ -80,7 +80,6 @@ void CTaskComplex::SetSubTask(CTask *pSubTask)
         if (m_pSubTask)
             delete m_pSubTask;
         m_pSubTask = pSubTask;
-        if (pSubTask)
-            pSubTask->SetParent(this);
+        if (pSubTask) pSubTask->SetParent(this);
     }
 }

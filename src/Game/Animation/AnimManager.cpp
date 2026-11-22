@@ -611,9 +611,9 @@ void CAnimManager::LoadAnimFile(RwStream *pStream, bool bLoadCompressed, const c
             }
 
             pAnim->SetName(cNameBuffer);
-            pAnim->SetNumSequences(iNumNodes);
             pAnim->SetAnimBlock(pAnimBlock - ms_aAnimBlocks);
             pAnim->SetRunCompressed(false);
+            pAnim->SetNumSequences(iNumNodes);
             pAnim->SetAnimSequences(new CAnimBlendSequence[iNumNodes]);
 
             bool bFirstNode = true;
