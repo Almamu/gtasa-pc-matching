@@ -2268,10 +2268,13 @@ CTaskAllocator *CGroupEventHandler::ComputeHassleThreatResponse(CPedGroup *pPedG
             for (int32 i = 0; i < CPedGroupMembership::MAX_NUM_MEMBERS; i++)
             {
                 CPed *pMember = membership.GetMember(i);
-                if (pMember && pThreatPed->m_pMyVehicle->GetSpareHasslePosId() != -1)
+                if (pMember)
                 {
-                    CTaskGangHassleVehicle task(pThreatPed->m_pMyVehicle, -1, bBeAggressive, 0.25f, 0.65f);
-                    pIntelligence->SetEventResponseTask(pMember, true, task, false, CTaskSimpleNone(), -1);
+                    if (pThreatPed->m_pMyVehicle->GetSpareHasslePosId() != -1)
+                    {
+                        CTaskGangHassleVehicle task(pThreatPed->m_pMyVehicle, -1, bBeAggressive, 0.25f, 0.65f);
+                        pIntelligence->SetEventResponseTask(pMember, true, task, false, CTaskSimpleNone(), -1);
+                    }
                 }
             }
         }

@@ -414,20 +414,23 @@ void CTheScripts::RemoveThisPed(CPed *pPed)
     {
         bool bIsMissionPed = (pPed->GetCharCreatedBy() == MISSION_CHAR);
 
-        if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle)
+        if (pPed->m_nPedFlags.bInVehicle)
         {
-            if (pPed->m_pMyVehicle->pDriver == pPed)
+            if (pPed->m_pMyVehicle)
             {
-                pPed->m_pMyVehicle->RemoveDriver(false);
-                pPed->m_pMyVehicle->SetStatus(STATUS_ABANDONED);
-                if (pPed->m_pMyVehicle->m_eDoorLockState == CARLOCK_LOCKED_INITIALLY)
-                    pPed->m_pMyVehicle->m_eDoorLockState = CARLOCK_UNLOCKED;
-                if (pPed->GetPedType() == PEDTYPE_COP && pPed->m_pMyVehicle->IsLawEnforcementVehicle())
-                    pPed->m_pMyVehicle->ChangeLawEnforcerState(FALSE);
-            }
-            else
-            {
-                pPed->m_pMyVehicle->RemovePassenger(pPed);
+                if (pPed->m_pMyVehicle->pDriver == pPed)
+                {
+                    pPed->m_pMyVehicle->RemoveDriver(false);
+                    pPed->m_pMyVehicle->SetStatus(STATUS_ABANDONED);
+                    if (pPed->m_pMyVehicle->m_eDoorLockState == CARLOCK_LOCKED_INITIALLY)
+                        pPed->m_pMyVehicle->m_eDoorLockState = CARLOCK_UNLOCKED;
+                    if (pPed->GetPedType() == PEDTYPE_COP && pPed->m_pMyVehicle->IsLawEnforcementVehicle())
+                        pPed->m_pMyVehicle->ChangeLawEnforcerState(FALSE);
+                }
+                else
+                {
+                    pPed->m_pMyVehicle->RemovePassenger(pPed);
+                }
             }
         }
 
@@ -453,29 +456,32 @@ void CTheScripts::CleanUpThisPed(CPed *pPed)
 
             if (!pPed->m_nPedFlags.bKeepTasksAfterCleanUp)
             {
-                if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle && pPed == pPed->m_pMyVehicle->pDriver)
+                if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle)
                 {
-                    bTellPedToWander = false;
-                    if (pPed->m_pMyVehicle->GetVehicleType() == VEHICLE_TYPE_HELI)
+                    if (pPed == pPed->m_pMyVehicle->pDriver)
                     {
-                        // send it away high over the edge of the map
-                        CHeli *pHeli = (CHeli *)pPed->m_pMyVehicle;
-                        pHeli->AutoPilot.SetMission(CAutoPilot::MISSION_HELI_FLYTOCOORS);
-                        pHeli->AutoPilot.TargetCoors = CVector(10000.0f, -10000.0f, 1000.0f);
-                        pHeli->m_LowestFlightHeight = pHeli->m_MinHeightAboveTerrain = 1000.0f;
-                    }
-                    else if (pPed->m_pMyVehicle->GetVehicleType() == VEHICLE_TYPE_PLANE)
-                    {
-                        CPlane *pPlane = (CPlane *)pPed->m_pMyVehicle;
-                        pPlane->AutoPilot.SetMission(CAutoPilot::MISSION_PLANE_FLYTOCOORS);
-                        pPlane->AutoPilot.TargetCoors = CVector(10000.0f, 10000.0f, 1000.0f);
-                        pPlane->m_LowestFlightHeight = pPlane->m_MinHeightAboveTerrain = 1000.0f;
-                    }
-                    else if (pPed->m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR ||
-                             pPed->m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
-                    {
-                        CCarCtrl::JoinCarWithRoadSystem(pPed->m_pMyVehicle);
-                        pPed->m_pMyVehicle->AutoPilot.SetMission(CAutoPilot::MISSION_CRUISE);
+                        bTellPedToWander = false;
+                        if (pPed->m_pMyVehicle->GetVehicleType() == VEHICLE_TYPE_HELI)
+                        {
+                            // send it away high over the edge of the map
+                            CHeli *pHeli = (CHeli *)pPed->m_pMyVehicle;
+                            pHeli->AutoPilot.SetMission(CAutoPilot::MISSION_HELI_FLYTOCOORS);
+                            pHeli->AutoPilot.TargetCoors = CVector(10000.0f, -10000.0f, 1000.0f);
+                            pHeli->m_LowestFlightHeight = pHeli->m_MinHeightAboveTerrain = 1000.0f;
+                        }
+                        else if (pPed->m_pMyVehicle->GetVehicleType() == VEHICLE_TYPE_PLANE)
+                        {
+                            CPlane *pPlane = (CPlane *)pPed->m_pMyVehicle;
+                            pPlane->AutoPilot.SetMission(CAutoPilot::MISSION_PLANE_FLYTOCOORS);
+                            pPlane->AutoPilot.TargetCoors = CVector(10000.0f, 10000.0f, 1000.0f);
+                            pPlane->m_LowestFlightHeight = pPlane->m_MinHeightAboveTerrain = 1000.0f;
+                        }
+                        else if (pPed->m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR ||
+                                 pPed->m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
+                        {
+                            CCarCtrl::JoinCarWithRoadSystem(pPed->m_pMyVehicle);
+                            pPed->m_pMyVehicle->AutoPilot.SetMission(CAutoPilot::MISSION_CRUISE);
+                        }
                     }
                 }
 

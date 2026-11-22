@@ -1677,6 +1677,8 @@ void CPostEffects::Render()
     col2.green = CTimeCycle::GetPostFx2Green();
     col2.blue = CTimeCycle::GetPostFx2Blue();
     col2.alpha = CTimeCycle::GetPostFx2Alpha();
+    // RV: libGTASA declares unused CRGBA fogcol (DWARF line 2640); cl 13 keeps an unused CRGBA's stores, and PC has
+    // none, so PC's source didn't have it
 
     if (m_bNightVision)
     {

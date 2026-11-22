@@ -1474,11 +1474,13 @@ void CTrain::RemoveMissionTrains()
     while (i--)
     {
         pVeh = VehiclePool.GetSlot(i);
-        if (pVeh && pVeh->GetBaseVehicleType() == VEHICLE_TYPE_TRAIN && pVeh != FindPlayerVehicle() &&
-            ((CTrain *)pVeh)->m_nTrainFlags.bMissionTrain)
+        if (pVeh && pVeh->GetBaseVehicleType() == VEHICLE_TYPE_TRAIN && pVeh != FindPlayerVehicle())
         {
-            CWorld::Remove(pVeh);
-            delete pVeh;
+            if (((CTrain *)pVeh)->m_nTrainFlags.bMissionTrain)
+            {
+                CWorld::Remove(pVeh);
+                delete pVeh;
+            }
         }
     }
 }

@@ -1260,6 +1260,7 @@ bool CPopulation::TestSafeForRealObject(CDummyObject *pDummy)
     float radius = pDummy->GetBoundRadius();
     pDummy->GetBoundCentre(centre);
 
+    int32 nNoOfCollisions;
     static CColPoint aTempColPoints[32];
 
     for (int32 y = nBottom; y <= nTop; y++)
@@ -1277,8 +1278,10 @@ bool CPopulation::TestSafeForRealObject(CDummyObject *pDummy)
                 if (pEntity3->GetScanCode() != CWorld::GetCurrentScanCode() && pEntity3->GetIsTouching(centre, radius))
                 {
                     pEntity3->SetScanCode(CWorld::GetCurrentScanCode());
-                    if (CCollision::ProcessColModels(pDummy->GetMatrix(), cCol, pEntity3->GetMatrix(),
-                                                     pEntity3->GetColModel(), aTempColPoints, NULL, NULL, false) > 0)
+                    nNoOfCollisions =
+                        CCollision::ProcessColModels(pDummy->GetMatrix(), cCol, pEntity3->GetMatrix(),
+                                                     pEntity3->GetColModel(), aTempColPoints, NULL, NULL, false);
+                    if (nNoOfCollisions > 0)
                         return false;
                 }
             }
@@ -1512,28 +1515,31 @@ void CPopulation::CreateWaitingCoppers(CVector SpawnCoors, float SpawnOrientatio
 
             for (Int32 Attempts = 0; Attempts < 3; Attempts++)
             {
-                if (NumberCopCars != 0 && !Nodes[Attempts].IsEmpty())
+                if (NumberCopCars != 0)
                 {
-                    CAutomobile *pNewCar = new CAutomobile(ModelIndex, 1, true);
-                    pNewCar->SetStatus(STATUS_ABANDONED);
-                    pNewCar->SetPosition(ThePaths.FindNodePointer(Nodes[Attempts])->GetCoors());
-
-                    CVector Facing = SpawnCoors - pNewCar->GetPosition();
-                    Facing.z = 0.0f;
-                    Facing.Normalise();
-                    pNewCar->GetMatrix().GetForward() = Facing;
-                    pNewCar->GetMatrix().GetRight() = CVector(-Facing.y, Facing.x, 0.0f);
-                    pNewCar->PlaceOnRoadProperly();
-                    pNewCar->SetIsStatic(false);
-                    pNewCar->UpdateRwMatrix();
-                    CCarCtrl::JoinCarWithRoadSystem(pNewCar);
-                    if (pNewCar->UsesSiren())
+                    if (!Nodes[Attempts].IsEmpty())
                     {
-                        if (CGeneral::GetRandomNumber() & 1)
-                            pNewCar->m_nVehicleFlags.bSirenOrAlarm = true;
+                        CAutomobile *pNewCar = new CAutomobile(ModelIndex, 1, true);
+                        pNewCar->SetStatus(STATUS_ABANDONED);
+                        pNewCar->SetPosition(ThePaths.FindNodePointer(Nodes[Attempts])->GetCoors());
+
+                        CVector Facing = SpawnCoors - pNewCar->GetPosition();
+                        Facing.z = 0.0f;
+                        Facing.Normalise();
+                        pNewCar->GetMatrix().GetForward() = Facing;
+                        pNewCar->GetMatrix().GetRight() = CVector(-Facing.y, Facing.x, 0.0f);
+                        pNewCar->PlaceOnRoadProperly();
+                        pNewCar->SetIsStatic(false);
+                        pNewCar->UpdateRwMatrix();
+                        CCarCtrl::JoinCarWithRoadSystem(pNewCar);
+                        if (pNewCar->UsesSiren())
+                        {
+                            if (CGeneral::GetRandomNumber() & 1)
+                                pNewCar->m_nVehicleFlags.bSirenOrAlarm = true;
+                        }
+                        CWorld::Add(pNewCar);
+                        NumberCopCars--;
                     }
-                    CWorld::Add(pNewCar);
-                    NumberCopCars--;
                 }
             }
         }

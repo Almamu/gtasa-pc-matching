@@ -221,22 +221,25 @@ bool8 InteriorGroup_c::FindClosestInteriorInfo(int32 infoType, CVector pos, floa
 
     for (int32 j = 0; j < 8; j++)
     {
-        if (m_pInteriors[j] && m_pInteriors[j]->IsPtInside((RwV3d *)&pos, 0.0f, 0.0f, 0.0f))
+        if (m_pInteriors[j])
         {
-            for (int32 k = 0; k < m_pInteriors[j]->m_numInteriorInfos; k++)
+            if (m_pInteriors[j]->IsPtInside((RwV3d *)&pos, 0.0f, 0.0f, 0.0f))
             {
-                if (infoType == -1 || m_pInteriors[j]->m_interiorInfos[k].type == infoType)
+                for (int32 k = 0; k < m_pInteriors[j]->m_numInteriorInfos; k++)
                 {
-                    if (!m_pInteriors[j]->m_interiorInfos[k].beingUsed)
+                    if (infoType == -1 || m_pInteriors[j]->m_interiorInfos[k].type == infoType)
                     {
-                        CVector vec = pos - CVector(m_pInteriors[j]->m_interiorInfos[k].pos);
-                        float thisDistSq = vec.MagnitudeSqr();
-
-                        if (thisDistSq < rangeSq && thisDistSq < minDistSq)
+                        if (!m_pInteriors[j]->m_interiorInfos[k].beingUsed)
                         {
-                            minDistSq = thisDistSq;
-                            pClosestInfo = &m_pInteriors[j]->m_interiorInfos[k];
-                            pClosestInterior = m_pInteriors[j];
+                            CVector vec = pos - CVector(m_pInteriors[j]->m_interiorInfos[k].pos);
+                            float thisDistSq = vec.MagnitudeSqr();
+
+                            if (thisDistSq < rangeSq && thisDistSq < minDistSq)
+                            {
+                                minDistSq = thisDistSq;
+                                pClosestInfo = &m_pInteriors[j]->m_interiorInfos[k];
+                                pClosestInterior = m_pInteriors[j];
+                            }
                         }
                     }
                 }

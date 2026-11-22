@@ -812,10 +812,13 @@ Int8 CRunningScript::ProcessCommands2200To2299(Int32 CurrCommand)
                             TempVec = pPed->GetPosition();
                             VecDiff = TempVec - CentreVec;
                             float Distance = VecDiff.Magnitude();
-                            if (Distance < fRadius && Distance < ClosestDistance)
+                            if (Distance < fRadius)
                             {
-                                RandomPedIndex = CPools::GetPedPool().GetIndex(pPed);
-                                ClosestDistance = Distance;
+                                if (Distance < ClosestDistance)
+                                {
+                                    RandomPedIndex = CPools::GetPedPool().GetIndex(pPed);
+                                    ClosestDistance = Distance;
+                                }
                             }
                         }
                     }
@@ -2705,8 +2708,8 @@ Int8 CRunningScript::ProcessCommands2400To2499(Int32 CurrCommand)
         TempVec.x = *(float *)&ScriptParams[3];
         TempVec.y = *(float *)&ScriptParams[4];
         TempVec.z = *(float *)&ScriptParams[5];
-        g_fx.AddBlood(CentreVec, TempVec, ScriptParams[6],
-                      CPools::GetPedPool().GetAt(ScriptParams[7])->m_lightingFromCollision);
+        int32 num = ScriptParams[6];
+        g_fx.AddBlood(CentreVec, TempVec, num, CPools::GetPedPool().GetAt(ScriptParams[7])->m_lightingFromCollision);
     }
         return 0;
     case COMMAND_DISPLAY_CAR_NAMES:

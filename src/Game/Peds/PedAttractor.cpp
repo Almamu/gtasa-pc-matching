@@ -648,6 +648,9 @@ CTask *CPedAttractor::GetTaskForPed(CPed *pPed) const
     return pReturnTask;
 }
 
+// ME (#3296): libGTASA's DWARF has it2 in a for-init block, as Android's `for (unsigned int it2 = 0; ...)`, but that
+// loop indexes mobile's own array class; PC walks a std::vector with iterators and erase, and with it2 in a for-init
+// block this function is 151 bytes off (scp)
 bool CPedAttractor::DeRegisterPed(CPed *pPed)
 {
     std::vector<CPedTaskPair>::iterator it2 = m_pedTaskPairs.begin();

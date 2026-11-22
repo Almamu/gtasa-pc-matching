@@ -90,11 +90,17 @@ void CAETwinLoopSoundEntity::SetEmittedVolume(float ev)
 
 float CAETwinLoopSoundEntity::GetEmittedVolume()
 {
-    if (m_pFirstSoundPtr && m_bPlayingFirst)
-        return m_pFirstSoundPtr->GetEmittedVolume();
+    if (m_pFirstSoundPtr)
+    {
+        if (m_bPlayingFirst)
+            return m_pFirstSoundPtr->GetEmittedVolume();
+    }
 
-    if (m_pSecondSoundPtr && !m_bPlayingFirst)
-        return m_pSecondSoundPtr->GetEmittedVolume();
+    if (m_pSecondSoundPtr)
+    {
+        if (!m_bPlayingFirst)
+            return m_pSecondSoundPtr->GetEmittedVolume();
+    }
 
     return -100.0f;
 }

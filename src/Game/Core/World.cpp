@@ -327,12 +327,15 @@ void CWorld::FindObjectsInRangeSectorList(CPtrList &list, const CVector &Coors, 
             else
                 Distance = Diff.MagnitudeSqr();
 
-            if (Distance < Range && *pNum < MaxNum)
+            if (Distance < Range)
             {
-                if (ppResults)
-                    ppResults[*pNum] = pEntity11;
+                if (*pNum < MaxNum)
+                {
+                    if (ppResults)
+                        ppResults[*pNum] = pEntity11;
 
-                (*pNum)++;
+                    (*pNum)++;
+                }
             }
         }
     }
@@ -366,12 +369,15 @@ void CWorld::FindObjectsOfTypeInRangeSectorList(uint32 ModelIndx, CPtrList &list
                 else
                     Distance = Diff.MagnitudeSqr();
 
-                if (Distance < Range && *pNum < MaxNum)
+                if (Distance < Range)
                 {
-                    if (ppResults)
-                        ppResults[*pNum] = pEntity11;
+                    if (*pNum < MaxNum)
+                    {
+                        if (ppResults)
+                            ppResults[*pNum] = pEntity11;
 
-                    (*pNum)++;
+                        (*pNum)++;
+                    }
                 }
             }
         }
@@ -710,10 +716,12 @@ void CWorld::CallOffChaseForAreaSectorListPeds(CPtrList &list, float MinX, float
                                                float BiggerMinX, float BiggerMinY, float BiggerMaxX, float BiggerMaxY)
 {
     CPtrNode *pNode = list.GetHeadPtr();
+    CEntity *pEntity;  // set, never read: libGTASA's DWARF (5417)
     CPed *pPed;
 
     while (pNode)
     {
+        pEntity = (CEntity *)pNode->GetPtr();
         pPed = (CPed *)pNode->GetPtr();
         pNode = pNode->GetNextPtr();
 

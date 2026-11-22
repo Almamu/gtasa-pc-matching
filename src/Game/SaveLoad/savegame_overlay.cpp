@@ -2146,13 +2146,16 @@ bool CRadar::Save()
     {
         // an entry-exit pointer is saved as its pool index + 1
         pEntryExit = NULL;
-        if (ms_RadarTrace[loop].pEntryExit &&
-            CEntryExitManager::GetEntryExitPool().IsValidPtr(ms_RadarTrace[loop].pEntryExit))
+        if (ms_RadarTrace[loop].pEntryExit)
         {
-            pEntryExit = ms_RadarTrace[loop].pEntryExit;
-            ms_RadarTrace[loop].pEntryExit = (CEntryExit *)(CEntryExitManager::GetEntryExitPool().GetJustIndex_NoFreeAssert(
-                                                                ms_RadarTrace[loop].pEntryExit) +
-                                                            1);
+            if (CEntryExitManager::GetEntryExitPool().IsValidPtr(ms_RadarTrace[loop].pEntryExit))
+            {
+                pEntryExit = ms_RadarTrace[loop].pEntryExit;
+                ms_RadarTrace[loop].pEntryExit =
+                    (CEntryExit *)(CEntryExitManager::GetEntryExitPool().GetJustIndex_NoFreeAssert(
+                                       ms_RadarTrace[loop].pEntryExit) +
+                                   1);
+            }
         }
         // PC drops tracking from every blip but coordinates and contacts, where Android does it only outside missions
         bRestoreTheTrackingFlag = false;
