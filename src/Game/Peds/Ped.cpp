@@ -267,19 +267,16 @@ void CPed::ClearAimFlag()
 
 int32 CPed::GetLocalDirection(const CVector2D &dir)
 {
-    float theta, angle;
-    int32 quadrant;
+    float theta = CMaths::ATan2(-dir.x, dir.y);
 
-    theta = CMaths::ATan2(-dir.x, dir.y);
-
-    angle = theta - m_fCurrentHeading;
+    float angle = theta - m_fCurrentHeading;
 
     angle += PI / 4.0f;
 
     while (angle < 0.0f)
         angle += TWOPI;
 
-    quadrant = angle / HALFPI;
+    int32 quadrant = angle / HALFPI;
 
     while (quadrant > 3)
         quadrant -= 4;
@@ -1619,8 +1616,8 @@ void CPed::ProcessBuoyancy()
             (int32)((CTimeCycle::GetAmbientGreen() + CTimeCycle::GetDirectionalGreen() * COLOR_SCALE) * 127.5f);
         uint8 Blue = (int32)((CTimeCycle::GetAmbientBlue() + CTimeCycle::GetDirectionalBlue() * COLOR_SCALE) * 127.5f);
         uint8 Alpha = CGeneral::GetRandomNumberInRange(48, 96);
-        // RV: libGTASA declares unused CRGBA dummyColor (DWARF line 2728); cl 13 keeps an unused CRGBA's stores, and
-        // PC has none, so PC's source didn't have it
+        // RV: libGTASA declares unused CRGBA dummyColor (DWARF line 2728); declared, it calls PC's out-of-line
+        // CRGBA::CRGBA(r, g, b, a) (7170c0), and PC's code here makes no such call, so PC's source didn't have it
 
         if (!m_nPhysicalFlags.bForceFullWaterCheck && m_vecMoveSpeed.z < -0.01f)
         {
@@ -3062,8 +3059,8 @@ void CPed::PlayFootSteps()
 
         if (bThisPedIsSkater)
         {
-            // RV: libGTASA declares unused CRGBA colSand (DWARF line 4877); cl 13 keeps an unused CRGBA's stores, and
-            // PC has none, so PC's source didn't have it
+            // RV: libGTASA declares unused CRGBA colSand (DWARF line 4877); declared, it calls PC's out-of-line
+            // CRGBA::CRGBA(r, g, b, a) (7170c0), and PC's code here makes no such call, so PC's source didn't have it
             CVector vec;
             float fVolume;
             float leftFootDown;

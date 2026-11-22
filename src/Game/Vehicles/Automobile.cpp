@@ -2574,8 +2574,7 @@ void CAutomobile::DoSoftGroundResistance(uint32 &nProcContFlags)
               (m_aWheelRatios[3] < BILLS_EXTENSION_LIMIT && m_aWheelColPoints[3].GetSurfaceTypeB() == SURFACE_TYPE_RAILTRACK)) &&
              GetModelIndex() != MODEL_RCBANDIT && GetModelIndex() != MODEL_RHINO)
     {
-        CVector vecThisSpeed;
-        vecThisSpeed = m_vecMoveSpeed - DotProduct(m_vecMoveSpeed, GetMatrix().GetUp()) * GetMatrix().GetUp();
+        CVector vecThisSpeed = m_vecMoveSpeed - DotProduct(m_vecMoveSpeed, GetMatrix().GetUp()) * GetMatrix().GetUp();
 
         ApplyMoveForce(-CVehicle::ms_fRailTrackResistance * m_fMass * CTimer::GetTimeStep() * vecThisSpeed);
     }
@@ -5617,8 +5616,8 @@ void CAutomobile::UpdateWheelMatrix(int32 nWheelIndex, int32 nOptionFlags)
     CMatrix matrix;
     CVector posn, pos;
     CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex());
-    // RV: libGTASA declares unused CRGBA rgbaSplashWaterColor (DWARF line 6917); cl 13 keeps an unused CRGBA's stores,
-    // and PC has none, so PC's source didn't have it
+    // RV: libGTASA declares unused CRGBA rgbaSplashWaterColor (DWARF line 6917); declared, it calls PC's out-of-line
+    // CRGBA::CRGBA(r, g, b, a) (7170c0), and PC's code here makes no such call, so PC's source didn't have it
 
     switch (nWheelIndex)
     {

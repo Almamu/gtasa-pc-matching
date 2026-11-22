@@ -535,12 +535,11 @@ void CCarAI::MakeWayForCarWithSiren(CVehicle *pVehicleWithSiren)
 {
     CVehiclePool &VehiclePool = CPools::GetVehiclePool();
     CVehicle *pVehicle;
-    Int32 i;
+    Int32 i = VehiclePool.GetSize();
     float Distance, SirenCarSpeed, DotProd, DotProd2;
     float SirenCarForwardX, SirenCarForwardY;
     float DeltaX, DeltaY, CarSpeedX, CarSpeedY, CarSpeed;
 
-    i = VehiclePool.GetSize();
     SirenCarSpeed = CMaths::Sqrt(pVehicleWithSiren->m_vecMoveSpeed.x * pVehicleWithSiren->m_vecMoveSpeed.x +
                                  pVehicleWithSiren->m_vecMoveSpeed.y * pVehicleWithSiren->m_vecMoveSpeed.y);
 

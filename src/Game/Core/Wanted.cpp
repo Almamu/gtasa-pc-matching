@@ -173,8 +173,7 @@ void CWanted::Update()
             {
                 if (m_pCopsInPursuit[i] == NULL)
                 {
-                    uint8 j;
-                    for (j = i; j < MAX_COPS_IN_PURSUIT; j++)
+                    for (uint8 j = i; j < MAX_COPS_IN_PURSUIT; j++)
                     {
                         if (m_pCopsInPursuit[j])
                         {

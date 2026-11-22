@@ -551,8 +551,7 @@ void CFormation::FindCoverPoints(CVector Target, float CutoffDist)
 
     CVehiclePool &VehiclePool = CPools::GetVehiclePool();
     CVehicle *pVeh;
-    Int32 i;
-    i = VehiclePool.GetSize();
+    Int32 i = VehiclePool.GetSize();
     while (i--)
     {
         pVeh = VehiclePool.GetSlot(i);

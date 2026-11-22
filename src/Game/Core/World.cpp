@@ -2125,12 +2125,11 @@ void CWorld::TriggerExplosionSectorList(CPtrList &list, const CVector &vecPositi
 
 void CWorld::Process()
 {
-    CPtrNode *pNode;
+    CPtrNode *pNode = ms_listMovingEntityPtrs.GetHeadPtr();
     CEntity *pEntity;
     CObject *pObj;
 
     // Out of the global event group, into every ped's and group's own events
-    pNode = ms_listMovingEntityPtrs.GetHeadPtr();
     while (pNode)
     {
         pEntity = (CEntity *)pNode->GetPtr();
@@ -2532,11 +2531,13 @@ void CWorld::FindObjectsIntersectingAngledCollisionBox(const CBox &Box, const CM
                                                        bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds,
                                                        bool bCheckObjects, bool bCheckDummies)
 {
-    int32 nLeft = SECTOR_FROM_COORD(MinX);
-    int32 nBottom = SECTOR_FROM_COORD(MinY);
-    int32 nRight = SECTOR_FROM_COORD(MaxX);
-    int32 nTop = SECTOR_FROM_COORD(MaxY);
+    int32 nLeft, nBottom, nRight, nTop;
     int32 x, y;
+
+    nLeft = SECTOR_FROM_COORD(MinX);
+    nBottom = SECTOR_FROM_COORD(MinY);
+    nRight = SECTOR_FROM_COORD(MaxX);
+    nTop = SECTOR_FROM_COORD(MaxY);
 
     AdvanceCurrentScanCode();
 

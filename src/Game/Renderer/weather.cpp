@@ -675,8 +675,8 @@ void CWeather::AddRain()
 
     if (Rain > 0.1f || rainAlpha != 0.0f)
     {
-        // RV: libGTASA declares unused CRGBA dummyCol (DWARF line 1208); cl 13 keeps an unused CRGBA's stores, and PC
-        // has none, so PC's source didn't have it
+        // RV: libGTASA declares unused CRGBA dummyCol (DWARF line 1208); declared, it calls PC's out-of-line
+        // CRGBA::CRGBA(r, g, b, a) (7170c0), and PC's code here makes no such call, so PC's source didn't have it
         const int32 NumOfRainDrop = Rain * 5.0f;
         const float range = WEATHER_MAX(40.0f, Rain * 10.0f);
         const int32 Splash_Num = 15 + (int32)(CWeather::Rain * 2.0f);
