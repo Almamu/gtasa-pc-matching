@@ -22,3 +22,22 @@ RenderStoredShadows' `ShadowNum`). After #3803 none had the wrong one; the sweep
 way before moving a declaration into it. A sweep that pairs scopes by name alone also hides a difference until a rename
 makes the names agree
 ([11-21-1436](2026-11-21-1436-a-function-no-sweep-could-splice-is-invisible-to-every-re-sweeps-new-items-so-list-the-never-compared-ones-and-open-them-with-a-view-struct-prelude.md)).
+
+**tyc's fallback order (#3809).** tyc's `kit/tchk.py` pairs each of our locals with a DIE of its name in this order,
+and stops at the first that gives one: the DIE whose `decl_line` is one of the libGTASA lines line-diff maps our
+declaration line to (7,962 pairs); the one DIE between the neighbouring mapped rows (17,783); the only DIE of that
+name (2,182); all the same-named DIEs if they have one type (282); equal counts on both sides, paired in order (62).
+Five stayed ambiguous, each in a function with no row table and with same-named DIEs of different types (script13's
+`x`/`y`, CPlayerInfo::Process's `Delta`, MakeThisPedJoinOurGroup's `event`, CBike::ProcessControl's `i`). Pairing by
+order alone, as loc did, picked another statement's DIE in five places (TellGangMembersTo's `pTask`, 725 not 711;
+TriggerExplosionSectorList's `event`, 1716 not 1626; CObject::PreRender's `scale`, 1010 not 980;
+ComputeHassleThreatResponse's `task`, 2895 not 2878; AddExplosion's `dist`, 941 not 341), and only `dist` had taken the
+wrong type from it. To confirm a spelling, compare the row's column on the declaration line with the spelling's
+length (`const ` is 6 characters).
+
+What a paired type can't change: BreakObject_c::SetBreakInfo's `triId` is `int32` in the DWARF (816) and by its
+column, but stays `uint32` under FAKEMATCH #2012, as `int32` changes the bytes (BreakObject.cpp:371-372). About 240
+pairs differ in the underlying type, and most of those are platform types with columns that agree (`GxtChar *` for
+`char *`, `u_native` for `int32`). Two have columns the type doesn't explain, so they're mobile forms:
+CFallingGlassPane::Update's `colGlass` (RwRGBA against CRGBA, glass.cpp:121-124) and
+pluginExtraVertColourStreamWriteCB's `pInfo` (`uint8 **` against `uint8 *`).
