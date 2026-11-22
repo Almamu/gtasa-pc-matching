@@ -1814,11 +1814,10 @@ static CVector *IntersectEntityRenderTriangleCB(CVector *collTriangle, CVector *
 
     {
         RwIm3DVertex *pVertices;
-        RwIm3DVertex *imv;
         RwImVertexIndex *pIndices;
 
         RenderBuffer::StartStoring(3, 3, &pIndices, &pVertices);
-        imv = pVertices;
+        RwIm3DVertex *imv = pVertices;
 
         RwIm3DVertexSetPos(&imv[0], collVerts[0].x, collVerts[0].y, collVerts[0].z + 0.06f);
         RwIm3DVertexSetPos(&imv[1], collVerts[1].x, collVerts[1].y, collVerts[1].z + 0.06f);
