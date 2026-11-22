@@ -701,8 +701,11 @@ bool CTaskInteriorSitInChair::ProcessPed(CPed *pPed)
             }
         }
     }
-    else if (g_ikChainMan.IsLooking(pPed))
-        g_ikChainMan.AbortLookAt(pPed);
+    else
+    {
+        if (g_ikChainMan.IsLooking(pPed))
+            g_ikChainMan.AbortLookAt(pPed);
+    }
 
     return false;
 }

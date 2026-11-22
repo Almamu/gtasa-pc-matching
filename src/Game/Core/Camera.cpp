@@ -5254,10 +5254,13 @@ void CIdleCam::SetTarget(CEntity *pEntity)
         pTarget = pEntity;
         REGISTER_REFERENCE(pTarget, &pTarget);
     }
-    else if (pTarget)
+    else
     {
-        CLEAN_UP_REFERENCE(pTarget, &pTarget);
-        pTarget = NULL;
+        if (pTarget)
+        {
+            CLEAN_UP_REFERENCE(pTarget, &pTarget);
+            pTarget = NULL;
+        }
     }
 
     timeSlerpStarted = time;

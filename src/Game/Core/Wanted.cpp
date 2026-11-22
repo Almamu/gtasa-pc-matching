@@ -89,11 +89,14 @@ void CWanted::Update()
             current_chase_time_counter = CTimer::GetTimeInMilliseconds();
         }
     }
-    else if (m_bTimeCounting)
+    else
     {
-        CStats::SetNewRecordStat(LONGEST_CHASE_TIME, current_chase_time);
-        CStats::SetStatValue(LAST_CHASE_TIME, current_chase_time);
-        m_bTimeCounting = false;
+        if (m_bTimeCounting)
+        {
+            CStats::SetNewRecordStat(LONGEST_CHASE_TIME, current_chase_time);
+            CStats::SetStatValue(LAST_CHASE_TIME, current_chase_time);
+            m_bTimeCounting = false;
+        }
     }
 
     if (CTimer::GetTimeInMilliseconds() > m_TimeOfParole + 20000)

@@ -2220,10 +2220,13 @@ void CMenuManager::UserInput()
                 }
                 break;
             }
-            else if (DisplayTheMouse)
+            else
             {
-                CurrentMouseOption = oldOption;
-                CurrentOption = oldOption;
+                if (DisplayTheMouse)
+                {
+                    CurrentMouseOption = oldOption;
+                    CurrentOption = oldOption;
+                }
             }
         }
     }

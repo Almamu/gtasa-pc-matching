@@ -952,9 +952,12 @@ void CEntryExit::ProcessStealableObjects(CPed *pPed)
                 {
                     g_interiorMan.SetStealableObjectStolen(pHoldEntity, true);
                 }
-                else if (g_interiorMan.FindStealableObjectId(pHoldEntity) != -1)
+                else
                 {
-                    g_interiorMan.SetStealableObjectStolen(pHoldEntity, false);
+                    if (g_interiorMan.FindStealableObjectId(pHoldEntity) != -1)
+                    {
+                        g_interiorMan.SetStealableObjectStolen(pHoldEntity, false);
+                    }
                 }
             }
 

@@ -155,27 +155,24 @@ void cBuoyancy::PreCalcSetup(CPhysical *pPhysical, float fBouyConst)
             break;
         }
     }
-    else
+    else if (pPhysical->GetModelIndex() == MODEL_LEVIATHN)
     {
-        if (pPhysical->GetModelIndex() == MODEL_LEVIATHN)
-        {
-            MaxLimits.y *= 1.15f;
-            MinLimits.y *= 0.4f;
-        }
-        else if (pPhysical->GetModelIndex() == MODEL_SKIMMER)
-        {
-            MinLimits.y = MaxLimits.y * -0.6f;
-            MaxLimits.y *= 1.4f;
-            MaxLimits.x *= 0.3f;
-            MinLimits.x *= 0.3f;
-            MinLimits.z -= 0.1f;
-        }
-        else if (pPhysical->GetIsTypeVehicle() && ((CVehicle *)pPhysical)->GetVehicleType() == VEHICLE_TYPE_HELI)
-        {
-            MinLimits.y = -MaxLimits.y;
-            MaxLimits.z = MinLimits.z * -1.1f;
-            MinLimits.z *= 0.85f;
-        }
+        MaxLimits.y *= 1.15f;
+        MinLimits.y *= 0.4f;
+    }
+    else if (pPhysical->GetModelIndex() == MODEL_SKIMMER)
+    {
+        MinLimits.y = MaxLimits.y * -0.6f;
+        MaxLimits.y *= 1.4f;
+        MaxLimits.x *= 0.3f;
+        MinLimits.x *= 0.3f;
+        MinLimits.z -= 0.1f;
+    }
+    else if (pPhysical->GetIsTypeVehicle() && ((CVehicle *)pPhysical)->GetVehicleType() == VEHICLE_TYPE_HELI)
+    {
+        MinLimits.y = -MaxLimits.y;
+        MaxLimits.z = MinLimits.z * -1.1f;
+        MinLimits.z *= 0.85f;
     }
 
     xstep = (MaxLimits.x - MinLimits.x) * 0.5f;

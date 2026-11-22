@@ -499,10 +499,13 @@ void CAudioEngine::StopCutsceneTrack(Bool8 bWaitForFinish)
         }
         m_bPlayingMissionCompleteTrack = false;
     }
-    else if (m_bPlayingMissionCompleteTrack)
+    else
     {
-        m_bStoppingMissionCompleteTrack = true;
-        m_bPlayingMissionCompleteTrack = false;
+        if (m_bPlayingMissionCompleteTrack)
+        {
+            m_bStoppingMissionCompleteTrack = true;
+            m_bPlayingMissionCompleteTrack = false;
+        }
     }
 }
 
