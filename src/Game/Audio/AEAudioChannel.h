@@ -50,6 +50,8 @@ public:
     void SetFrequency(UInt16 frequency);
     void SetOriginalFrequency(UInt16 frequency);
     virtual void SetFrequencyScalingFactor(float fScalingFactor);
+    // libGTASA's DWARF declares this (AEAudioChannel.h:58); no libGTASA unit defines it
+    UInt32 GetFlags();
     Bool8 SetReverbAndDepth(Int8 Reverb, Int32 Depth);
     void UpdateEnvironmentWithSoundType(Bool8 bSomething);
     void SetFlags(UInt32 dwFlags) { m_dwFlags = dwFlags; }
@@ -58,6 +60,8 @@ protected:
     void UpdateStatus();
     Int16 ConvertFromBytesToMS(UInt32 dwBytes);
     Int32 ConvertFromMsToBytes(UInt32 dwMs);
+    // libGTASA's DWARF declares this (AEAudioChannel.h:73 protected); no libGTASA unit defines it
+    bool RestoreBuffer();
     Bool8 Lost();
     UInt32 GetCurrentPlaybackPosition();
 };

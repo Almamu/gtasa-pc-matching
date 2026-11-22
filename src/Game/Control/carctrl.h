@@ -144,6 +144,8 @@ public:
     static void RemoveDistantCars();
     static void PossiblyRemoveVehicle(CVehicle *pVehicle);
     static void RemoveCarsIfThePoolGetsFull();
+    // libGTASA's DWARF declares this (carctrl.h:168); no libGTASA unit defines it
+    static void RemoveDistantCarsSectorList(CPtrList &);
     // libGTASA's DWARF declares this (carctrl.h:172); no libGTASA unit defines it: a payment (#3499)
     static Int32 CountCarsOfType(Int32);
     static bool PickNextNodeAccordingStrategy(CVehicle *pVehicle);

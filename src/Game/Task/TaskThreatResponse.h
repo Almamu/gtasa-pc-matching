@@ -30,6 +30,8 @@ public:
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
+    // libGTASA's DWARF declares this (TaskThreatResponse.h:43); no libGTASA unit defines it
+    static CTask *CreateTask();
 private:
     CTask *CreateSubTask(const int iSubTaskType, CPed *pPed);
     void ComputeTargetPos(CPed *pPed, CVector &vTargetPos);
@@ -47,6 +49,8 @@ public:
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
+    // libGTASA's DWARF declares this (TaskThreatResponse.h:90); no libGTASA unit defines it
+    static CTask *CreateTask();
 private:
     CTask *CreateSubTask(const int iSubTaskType, CPed *pPed);
 };
@@ -86,6 +90,8 @@ public:
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
+    // libGTASA's DWARF declares this (TaskThreatResponse.h:180); no libGTASA unit defines it
+    static CTask *CreateTask();
 private:
     CFire *GetNearestFire(CPed *pPed) const;
 };

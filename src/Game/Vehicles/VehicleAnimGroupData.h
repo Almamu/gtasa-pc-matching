@@ -129,11 +129,15 @@ public:
     bool UseKartDriveAnims() const { return (m_specialFlags & 0x4) ? true : false; }
     // the body is from its inlined copy (CTaskSimpleCarDrive::ProcessArmBopping)
     bool UseTruckDriveAnims() const { return (m_specialFlags & 0x8) ? true : false; }
+    // libGTASA's DWARF declares this (VehicleAnimGroupData.h:161); no libGTASA unit defines it
+    bool UseHoverDriveAnims() const;
 };
 
 class CVehicleAnimGroupData
 {
 public:
+    // libGTASA's DWARF declares this (VehicleAnimGroupData.h:194); no libGTASA unit defines it
+    CVehicleAnimGroupData();
     static CVehicleAnimGroup m_vehicleAnimGroups[30];
     static void Set(const int groupIndex, const CVehicleAnimGroup &group) { m_vehicleAnimGroups[groupIndex] = group; }
     static int GetAnimGroup(const int groupIndex, const int animIndex)
@@ -175,4 +179,6 @@ public:
     {
         return m_vehicleAnimGroups[groupIndex].UseTruckDriveAnims();
     }
+    // libGTASA's DWARF declares this (VehicleAnimGroupData.h:268); no libGTASA unit defines it
+    static bool UseHoverDriveAnims(const int);
 };

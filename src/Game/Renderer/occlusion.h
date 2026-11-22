@@ -96,6 +96,8 @@ public:
     static Int16 PreviousListWalkThroughFA;
 
     static void Init();
+    // libGTASA's DWARF declares this (occlusion.h:127); no libGTASA unit defines it
+    static void AddOne(CMatrix);
     static void AddOne(float X, float Y, float Z, float ArgWidth, float ArgLength, float ArgHeight, float ZRot,
                        float YRot, float XRot, UInt32 Flags, bool bInterior);
     static void ProcessBeforeRendering();

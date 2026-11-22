@@ -83,6 +83,8 @@ public:
     {
         return (m_flags & MI_ATOMIC_SPECIAL_MASK) == MI_ATOMIC_CRANE << MI_ATOMIC_SPECIAL_SHIFT;
     }
+    // libGTASA's DWARF declares this (AtomicModelInfo.h:103); no libGTASA unit defines it
+    void SetIsCrane(uint32);
     uint32 GetDoesNotProvideCover() const
     {
         return (m_flags & MI_ATOMIC_SPECIAL_MASK) == MI_ATOMIC_NO_COVER << MI_ATOMIC_SPECIAL_SHIFT;

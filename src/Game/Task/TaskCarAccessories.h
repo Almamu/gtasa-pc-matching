@@ -58,6 +58,8 @@ public:
     int GetTargetDoor() const { return m_iTargetDoor; }
     void SetTargetDoor(int iTargetDoor) { m_iTargetDoor = iTargetDoor; }
     void SetTargetDoorPos(CVector &vecTarget) { m_vTarget = vecTarget; }
+    // libGTASA's DWARF declares this (TaskCarAccessories.h:67); no libGTASA unit defines it
+    void SetTargetSeat(int);
     const CVector &GetTargetDoorPos() const { return m_vTarget; }
     bool HasAchievedDoor() const { return m_bAchievedTargetDoor; }
     void SetTryingToEnterInWater() { m_bTryingToEnterInWater = true; }
@@ -381,6 +383,9 @@ public:
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);  // vtable 6
     virtual bool ProcessPed(CPed *pPed);  // vtable 7
     virtual bool SetPedPosition(CPed *pPed);  // vtable 8
+    // libGTASA's DWARF declares these (TaskCarAccessories.h:917, :918); no libGTASA unit defines them
+    void SetDoorFlagsToClear(const uint8);
+    void SetNumGettingInToClear(const uint8);
     static void FinishAnimCarJumpOutCB(CAnimBlendAssociation *pAnim, void *pData);
 private:
     void StartAnim(const CPed *pPed);
@@ -452,6 +457,8 @@ public:
     virtual bool ProcessPed(CPed *pPed);  // vtable 7
     virtual bool SetPedPosition(CPed *pPed);  // vtable 8
     static void FinishAnimCarSlowBeDraggedOutCB(CAnimBlendAssociation *pAnim, void *pData);
+    // libGTASA's DWARF declares this (TaskCarAccessories.h:1240); no libGTASA unit defines it
+    static void DeleteAnimCarSlowBeDraggedOutCB(CAnimBlendAssociation *, void *);
 private:
     void ComputeAnimID(int &animGroup, int &animID) const;
     void StartAnim(const CPed *pPed);
@@ -492,6 +499,8 @@ public:
     virtual CTask *ControlSubTask(CPed *pPed);  // vtable 10
 private:
     CTask *CreateSubTask(const int iSubTaskType);
+    // libGTASA's DWARF declares this (TaskCarAccessories.h:1335 private); no libGTASA unit defines it
+    uint32 ComputeVehicleGetOutFlag();
     void CreateTaskUtilityLineUpPedWithCar(CPed *pPed);
     void PrepareVehicleForPedExit(CPed *pPed);
     void PreparePedForVehicleExit(CPed *pPed);
@@ -672,6 +681,10 @@ class CTaskSimpleCarSetPedInAsPassenger : public CTaskSimple
 public:
     CTaskSimpleCarSetPedInAsPassenger(CVehicle *pTargetVehicle, const int iTargetDoor,
                                       CTaskUtilityLineUpPedWithCar *pUtility);
+private:
+    // libGTASA's DWARF declares this (TaskCarAccessories.h:771 private); no libGTASA unit defines it
+    void StartAnim(const CPed *);
+public:
     virtual ~CTaskSimpleCarSetPedInAsPassenger();  // vtable 0
     virtual CTask *Clone() const  // vtable 1
     {
@@ -686,6 +699,9 @@ public:
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent) { return false; }  // vtable 6
     virtual bool ProcessPed(CPed *pPed);  // vtable 7
     void SetIsWarpingPedIntoCar() { m_bWarpingInToCar = true; }
+    // libGTASA's DWARF declares these (TaskCarAccessories.h:757, :758); no libGTASA unit defines them
+    void SetDoorFlagsToClear(const uint8);
+    void SetNumGettingInToClear(const uint8);
 };
 
 class CTaskSimpleCarSetPedInAsDriver : public CTaskSimple
@@ -699,6 +715,10 @@ class CTaskSimpleCarSetPedInAsDriver : public CTaskSimple
     uint8 m_nNumGettingInToClear;  // 0x1a
 public:
     CTaskSimpleCarSetPedInAsDriver(CVehicle *pTargetVehicle, CTaskUtilityLineUpPedWithCar *pUtility);
+private:
+    // libGTASA's DWARF declares this (TaskCarAccessories.h:834 private); no libGTASA unit defines it
+    void StartAnim(const CPed *);
+public:
     virtual ~CTaskSimpleCarSetPedInAsDriver();  // vtable 0
     virtual CTask *Clone() const  // vtable 1
     {
@@ -711,6 +731,9 @@ public:
     virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_CAR_SET_PED_IN_AS_DRIVER; }  // vtable 4
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent) { return false; }  // vtable 6
     void SetIsWarpingPedIntoCar() { m_bWarpingInToCar = true; }
+    // libGTASA's DWARF declares these (TaskCarAccessories.h:814, :815); no libGTASA unit defines them
+    void SetDoorFlagsToClear(const uint8);
+    void SetNumGettingInToClear(const uint8);
     virtual bool ProcessPed(CPed *pPed);  // vtable 7
 };
 
@@ -758,4 +781,8 @@ public:
     virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_WAIT_UNTIL_PED_IN_CAR; }  // vtable 4
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent) { return true; }  // vtable 6
     virtual bool ProcessPed(CPed *pPed);  // vtable 7
+private:
+    // libGTASA's DWARF declares this (TaskCarAccessories.h:1715 private); no libGTASA unit defines it
+    CTask *CreateSubTask(const int) const;
+public:
 };
