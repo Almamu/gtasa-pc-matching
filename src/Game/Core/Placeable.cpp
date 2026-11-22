@@ -239,7 +239,9 @@ void CPlaceable::ShutdownMatrixArray()
 
 void CPlaceable::FreeStaticMatrix()
 {
-    gMatrixList.MoveToList1((CMatrixLink *)m_pMat);
+    CMatrixLink *pLink = (CMatrixLink *)m_pMat;
+
+    gMatrixList.MoveToList1(pLink);
 }
 
 void CMatrixLinkList::Init(int32 size)

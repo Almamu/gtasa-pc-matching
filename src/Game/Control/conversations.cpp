@@ -841,7 +841,8 @@ bool CConversations::IsConversationAtNode(char *pName, CPed *pPed)
 // the bytes are right but for the padding, 3 nops in the original where cl gives lea ecx, [ecx]
 bool CConversations::IsPlayerInPositionForConversation(CPed *pPed, bool bRandomConversation)
 {
-    return FindConversationForPed(pPed)->IsPlayerInPositionForConversation(bRandomConversation);
+    CConversationForPed *pConv = FindConversationForPed(pPed);
+    return pConv->IsPlayerInPositionForConversation(bRandomConversation);
 }
 
 // The else after the distance test's return keeps its copy of return false there, which the next three tests jump

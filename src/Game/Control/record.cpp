@@ -367,7 +367,8 @@ void CVehicleRecording::RequestRecordingFile(Int32 FileNameNo)
 
 bool CVehicleRecording::HasRecordingFileBeenLoaded(Int32 FileNameNo)
 {
-    return StreamingArray[FindIndexWithFileNameNumber(FileNameNo)].pRecordingData != NULL;
+    Int32 Index = FindIndexWithFileNameNumber(FileNameNo);
+    return StreamingArray[Index].pRecordingData != NULL;
 }
 
 void CVehicleRecording::RemoveRecordingFile(Int32 FileNameNo)

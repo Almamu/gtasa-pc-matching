@@ -721,6 +721,7 @@ void CPlayerPed::ResetSprintEnergy()
 
 bool CPlayerPed::HandleSprintEnergy(bool bSprint, float fRate)
 {
+    float ts = CTimer::GetTimeStep() * fRate;
     if (bSprint)
     {
         if (CWorld::Players[CWorld::PlayerInFocus].DoesNotGetTired || GetPlayerData()->m_bAdrenaline || fRate == 0.0f)
@@ -728,8 +729,7 @@ bool CPlayerPed::HandleSprintEnergy(bool bSprint, float fRate)
 
         if (GetPlayerData()->m_fSprintEnergy > -150.0f)
         {
-            GetPlayerData()->m_fSprintEnergy =
-                CMaths::Max(-150.0f, GetPlayerData()->m_fSprintEnergy - CTimer::GetTimeStep() * fRate);
+            GetPlayerData()->m_fSprintEnergy = CMaths::Max(-150.0f, GetPlayerData()->m_fSprintEnergy - ts);
             return true;
         }
         return false;

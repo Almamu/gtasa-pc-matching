@@ -4039,7 +4039,8 @@ bool CEventDanger::AffectsPedGroup(CPedGroup *pPedGroup) const
 
 void *CEvent::operator new(size_t nSize)
 {
-    return CPools::GetEventPool().New();
+    void *mem = CPools::GetEventPool().New();
+    return mem;
 }
 
 void CEvent::operator delete(void *pVoid)

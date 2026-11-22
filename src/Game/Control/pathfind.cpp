@@ -2270,8 +2270,13 @@ void CPathFind::DoPathSearch(UInt8 GraphType, CVector StartCoors, CNodeAddress S
 
             for (Neighbours = 0; Neighbours < pCurrNode->NumberAdjNodes; Neighbours++)
             {
-                CandidateNode =
-                    pAdjacentNodes[pCurrNode->Address.GetRegion()][pCurrNode->IndexAdjacentNodes + Neighbours];
+                const int iRegionIndex = pCurrNode->Address.GetRegion();
+
+                CNodeAddress *pNodeAddress = pAdjacentNodes[iRegionIndex];
+
+                const int iNeighbourIndex = pCurrNode->IndexAdjacentNodes + Neighbours;
+
+                CandidateNode = pNodeAddress[iNeighbourIndex];
 
                 if (IsRegionLoaded(CandidateNode))
                 {
@@ -2281,8 +2286,8 @@ void CPathFind::DoPathSearch(UInt8 GraphType, CVector StartCoors, CNodeAddress S
 
                     if (bDontGoAgainstTraffic)
                     {
-                        CandidateLink =
-                            pAdjacentLinks[pCurrNode->Address.GetRegion()][pCurrNode->IndexAdjacentNodes + Neighbours];
+                        CLinkAddress *pLinkAddress = pAdjacentLinks[iRegionIndex];
+                        CandidateLink = pLinkAddress[iNeighbourIndex];
 
                         if (IsRegionLoaded(CandidateLink))
                         {

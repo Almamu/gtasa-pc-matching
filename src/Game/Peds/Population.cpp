@@ -1260,6 +1260,7 @@ bool CPopulation::TestSafeForRealObject(CDummyObject *pDummy)
     float radius = pDummy->GetBoundRadius();
     pDummy->GetBoundCentre(centre);
 
+    int32 nNoOfCollisions;
     static CColPoint aTempColPoints[32];
 
     for (int32 y = nBottom; y <= nTop; y++)
@@ -1277,8 +1278,10 @@ bool CPopulation::TestSafeForRealObject(CDummyObject *pDummy)
                 if (pEntity3->GetScanCode() != CWorld::GetCurrentScanCode() && pEntity3->GetIsTouching(centre, radius))
                 {
                     pEntity3->SetScanCode(CWorld::GetCurrentScanCode());
-                    if (CCollision::ProcessColModels(pDummy->GetMatrix(), cCol, pEntity3->GetMatrix(),
-                                                     pEntity3->GetColModel(), aTempColPoints, NULL, NULL, false) > 0)
+                    nNoOfCollisions =
+                        CCollision::ProcessColModels(pDummy->GetMatrix(), cCol, pEntity3->GetMatrix(),
+                                                     pEntity3->GetColModel(), aTempColPoints, NULL, NULL, false);
+                    if (nNoOfCollisions > 0)
                         return false;
                 }
             }
