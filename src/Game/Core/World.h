@@ -247,7 +247,7 @@ public:
     static void HandleCollisionZoneChange(eLevelName OldZone, eLevelName NewZone);
     static void DoZoneTestForChaser(CPhysical *pPhysical);
     static CPtrListSingleLink ms_aLodPtrLists[30 * 30];
-    static CPtrListSingleLink &GetLodPtrList(Int32 x, Int32 y) { return ms_aLodPtrLists[y * 30 + x]; }
+    static CPtrListSingleLink &GetLodPtrList(int32 x, int32 y) { return ms_aLodPtrLists[y * 30 + x]; }
 };
 
 // World.cpp (C linkage, unmangled in the original)

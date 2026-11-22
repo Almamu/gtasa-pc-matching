@@ -210,7 +210,7 @@ public:
     bool GetIsTypeObject() const { return m_info.nType == ENTITY_TYPE_OBJECT; }
     bool GetIsTypeDummy() const { return m_info.nType == ENTITY_TYPE_DUMMY; }
     uint16 GetScanCode() const { return m_nScanCode; }
-    void SetScanCode(uint16 code) { m_nScanCode = code; }
+    void SetScanCode(uint16 nScanCode) { m_nScanCode = nScanCode; }
     // a range, where Android tests the three types: CProjectileInfo::AddProjectile compares with 1 and 5
     bool GetIsPhysical() const { return m_info.nType > ENTITY_TYPE_BUILDING && m_info.nType < ENTITY_TYPE_DUMMY; }
     bool IsInArea(int32 area) { return (GetAreaCode() == area || GetAreaCode() == AREA_CODE_ALL) ? true : false; }

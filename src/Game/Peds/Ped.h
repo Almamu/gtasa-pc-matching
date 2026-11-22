@@ -399,7 +399,7 @@ public:
     void GiveWeaponWhenJoiningGang();
     void ClearLookFlag();
     void SetShootingAccuracy(uint8 nShotAcc) { m_nShootingAccuracy = nShotAcc; }
-    void SetPedType(int32 nPedType) { m_nPedType = nPedType; }
+    void SetPedType(int32 PedType) { m_nPedType = PedType; }
     void StopNonPartialAnims();
     void RestartNonPartialAnims();
     void SetMoveState(eMoveState MoveState);

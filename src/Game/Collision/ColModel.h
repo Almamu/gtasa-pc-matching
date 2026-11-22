@@ -35,8 +35,8 @@ public:
     const CVector &GetBoundBoxMax() const { return m_boxBound.m_vecMax; }
     void SetBoundBoxMin(const CVector &vec) { m_boxBound.m_vecMin = vec; }
     void SetBoundBoxMax(const CVector &vec) { m_boxBound.m_vecMax = vec; }
-    void SetBoundBoxMinZ(float z) { m_boxBound.m_vecMin.z = z; }
-    void SetBoundBoxMaxZ(float z) { m_boxBound.m_vecMax.z = z; }
+    void SetBoundBoxMinZ(float fMinZ) { m_boxBound.m_vecMin.z = fMinZ; }
+    void SetBoundBoxMaxZ(float fMaxZ) { m_boxBound.m_vecMax.z = fMaxZ; }
 };
 
 struct CColModelSection
@@ -101,7 +101,7 @@ public:
     void SetLinkPtr(CLink<CCollisionData *> *pLink);
     CLink<CCollisionData *> *GetLinkPtr();
     int32 GetNoOfSpheres() { return m_nNoOfSpheres; }
-    CColSphere &GetSphere(int32 i) { return m_pSphereArray[i]; }
+    CColSphere &GetSphere(int32 index) { return m_pSphereArray[index]; }
 };
 
 // 0x30 bytes, the col model pool's stride
