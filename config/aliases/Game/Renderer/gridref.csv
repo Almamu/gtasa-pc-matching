@@ -16,6 +16,6 @@ __real@3f800000,fOne
 __real@41200000,unk_85862c
 __real@42c80000,unk_858628
 __real@453b8000,unk_859a94
-__strlwr,sub_836c58
 _atoi,atoi
 _sscanf,sscanf
+_strlwr,sub_836c58

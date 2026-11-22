@@ -18,3 +18,11 @@ symbols it follows are all ahead of AudioEngine.h, and nothing included after it
 `#include`s is enough) and where in each unit it comes against the unit's key symbol (`il-dump.py --grep ''` sorted by
 number shows the order classes arrive in). A header read by only some of the units pays them separately; a header that
 comes in after the key symbol costs that unit nothing.
+
+The narrowest case is a header that, of all the fragile units, only one reads ahead of its key. A payment there moves
+that unit and nothing else. pay14 (#3833) listed each fragile unit's headers from cwbase's `x.i` `#line` lists
+(`~/.cache/gtasa-pc/enum/pay14/hdr-*.txt`). For Init_overlay they include Coronas.h, CustomCarPlateMgr.h, onsctime.h,
+2dEffect.h and credits.h. It paid Init_overlay's -6 in Coronas.h, CustomCarPlateMgr.h and glass.h with DWARF-only
+member declarations
+([11-19-2311](2026-11-19-2311-a-count-payment-is-a-declaration-libgtasas-dwarf-has-and-no-libgtasa-unit-defines.md)),
+and cwpredict gave "no key moves" for 5bd830 and ALL KEEP elsewhere.

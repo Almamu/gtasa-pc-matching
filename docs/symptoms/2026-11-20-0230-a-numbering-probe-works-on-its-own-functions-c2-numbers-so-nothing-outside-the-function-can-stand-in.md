@@ -52,3 +52,32 @@ temporary stays.
 The kit is in `~/.cache/gtasa-pc/research/crF/bin/`. `sw.py` runs the sweep with exact frame offsets. `mkvar.py` writes
 sibling variants (`--dead N` drops a `bool x = false; if (x) ...` block). `fnpad.sh` puts pads before the function,
 `batch.sh` and `exp1.sh` run the 16 cases, and `logdiff.py` compares two logs.
+
+**It still holds with the real PCH, in the unit's own stream, and in the middle of it (prb, 2026-11-22, no PR).** crF
+swept 64 top-of-file shifts before the PCH. prb repeated the test for the 17 count-probe tags (#2116 #2721 #2730
+#2739 #2740 #2748 #2751 #2781 #2881 #2970 #2735 #2443 #2340 #2344 #2345 #2371 #2671) on 6621b8cec with cam3's #3832.
+It used crY's and crZ's later methods. Each probe was removed, the probe-less unit was logged, and its release-order
+classes were counted over 64 top-of-file and 64 own-stream shifts
+([11-22-1155](2026-11-22-1155-no-header-count-gives-a-backed-form-pcs-bytes-most-tagged-functions-have-one-release-order.md)).
+One try-func ran per class, and mid-unit classes were tried with real `extern int` pads where a header or an earlier
+function could give them
+([11-22-1436](2026-11-22-1436-a-declaration-in-the-middle-of-a-unit-doesnt-give-a-backed-form-pcs-bytes-either.md)).
+That was 48 mid-stream compiles: ahead of `g_fx` for #2116, PrintMap for #2970 and `g_surfaceInfos` for #2345.
+
+- Nine of the probe-less functions have one class, with no unused constant a shift moves, so no count of any size
+  can change them. They are TestSphereTriangle, UpdateCarOnRails, UpdateVirtualChannels,
+  PlayBackThisFrameInterpolation, CreateRoadBlockBetween2Points, CastShadowEntityXY, CAESoundManager::Service,
+  CPlane::PreRender and CreateRoadsignAtomicA. CReplay::ProcessLookAroundCam has two, and the second was tried.
+- The other seven (ApplyCollision, CRope::Update, FlyingControl, PrintMap, ProcessColModels twice, and
+  CBike::ProcessControl) have 6 to 30 classes. None matched at any of them. Where the class varies, only the
+  function's constant pools move, and the instructions that differ stay the same.
+- libGTASA's locals, with abstract origins followed, are all in our text. Our only extra locals are the tagged pads
+  themselves. None of the 17 functions is in abs's scope-depth list (#3827). So the function-local route has no
+  backed material left either.
+
+So a numbering probe in a function body can be paid only inside that body, by a statement, local or expression form
+the original had. File-scope count payments
+([11-19-2311](2026-11-19-2311-a-count-payment-is-a-declaration-libgtasas-dwarf-has-and-no-libgtasa-unit-defines.md))
+never apply to these tags. prb posted a release on each of the 17 issues. Kit: `~/.cache/gtasa-pc/enum/prb/`
+(`bin/variants.py`, `bin/psweep.py`, `bin/midtest.py`, `bin/dwloc.py`; results in
+`~/.cache/gtasa-pc/enum/prb-result.txt`).

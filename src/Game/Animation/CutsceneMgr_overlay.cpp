@@ -777,7 +777,7 @@ void CCutsceneMgr::LoadCutsceneData_preload()
 
                 p_cToken = strtok(NULL, " ,");
 
-                _strlwr(cName);
+                strlwr(cName);
 
                 bool bFirst = true;
 
@@ -786,7 +786,7 @@ void CCutsceneMgr::LoadCutsceneData_preload()
                     cAnimName[0] = '\0';
 
                     strcpy(cAnimName, p_cToken);
-                    _strlwr(cAnimName);
+                    strlwr(cAnimName);
 
                     strcpy(ms_cLoadObjectName[ms_numLoadObjectNames], cName);
                     strcpy(ms_cLoadAnimName[ms_numLoadObjectNames], cAnimName);

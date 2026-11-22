@@ -47,3 +47,12 @@ entry as the initialiser; aud24 kept the declaration and reworded the note (AEPe
 list's address ranges, not only its values, before taking its first constant as an initialiser, and drop a list with
 two values over real ranges altogether: that's a live variable
 ([11-22-1543](2026-11-22-1543-a-dwarf-local-with-a-constant-that-our-text-lacks-entirely-is-byte-neutral-almost-always-so-sort-a-scans-hits-by-androids-use-count.md)).
+
+**A used local's leading 0 range is an initialiser too (aud25, #3837).** The rule isn't only for unused locals. If a
+local's location list opens with a constant range that starts before its first assignment, from its declaration's
+first instruction up to the first real value, the constant is an initialiser, even when Android's text has none.
+`CPopulation::TestSafeForRealObject`'s `nNoOfCollisions` (DWARF 1121) is const 0 over [4cead6, 4cebfa), from line
+1122's first instruction until ProcessColModels' result lands in R0. The local was then a register (R0). nol7 (#3823)
+had declared it with no initialiser, and aud25 wrote `int32 nNoOfCollisions = 0;` (Population.cpp:1261), same bytes
+in a whole-file try-func. This is the opposite of aud24's case above, whose 0 ranges are empty and start at
+branches, not at the declaration.

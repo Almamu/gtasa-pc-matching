@@ -72,3 +72,30 @@ Three limits:
 - **No `||` sat at an `else if (` column.** No `||` merge had its second operand at the column an `else if (` would
   give. The `||` merges are wrapped continuation lines. 34 more split sites cut the hunk count but left other depth
   or merge hunks in their region (`~/.cache/gtasa-pc/fm/and/region1.txt`, `region2.txt`).
+
+**The leftovers, the joins, and `||` (and2, #3828).** and's region rule was too strict. A split whose only leftovers in
+the region are wraps, `if(` spelling or spacing is still the original's. and2 went through and's 34 residual-region
+sites and landed 11 splits in 10 functions, all with the same bytes. Five had only such leftovers: CBulletInfo::Update,
+CProjectileInfo::Update, CHeli::PreRender, CWaterLevel::TestQuadToGetWaterLevel and
+CTaskComplexPolicePursuit::ControlSubTask. In others the region came clean only with the operand's own spelling,
+which the split columns show:
+- the `((CAutomobile *)pVehicle)->` casts in ProcessCommands2200To2299 (474900, script12.cpp:385/390): columns +16/+17;
+- `rwstrcmp(...) == 0` in MaterialRemapDirtCB (5d5d50, CarFXRenderer.cpp:152): the call at the test's column 7, so
+  no `!`;
+- `(m_HarvesterTimer % 3) == 0` in ProcessHarvester (6a9680, Automobile.cpp:4874): a leading bracket at 6742:8.
+
+FindParkingNodeInArea (4513f0) wasn't and's split. Its x/y/z tests stay one wrapped `if` (6952-6954), and only the
+parking test is nested (6956, a level deeper). The other 23 sites each had more than one difference in the region,
+which no single change explains, or were mobile code, Camera or claimed. They're listed in
+`~/.cache/gtasa-pc/fm/and2-result.txt`.
+
+A join is backed once a script checks the continuation columns
+([11-16-0051](2026-11-16-0051-a-wrapped-statements-continuation-row-pins-its-brackets.md)). Two `wrap`-only joins
+fit and landed as `if (a &&` / `b)`, same bytes: CStoredCar::RestoreCar (447e40, garages.cpp:546-547; 4433 [7 18 24]
+is ours -1 for `if(`, with `&&` at 24, and the continuation 4434 [6] is ours) and CPopulation::ManageDummy (616000,
+Population.cpp:1137; 539 [5 31], continuation 541 [3], with a line between in the original). Four other joins fit no
+wrap of ours.
+
+`||` against `if (a) X else if (b) X` never lands. and2 spliced 21 of 26 sites as an `else if`, a `} else if` and two
+ifs sharing one exit body (`orv.py`): and's 15 `||` merges and 11 tests at else-if columns. Every variant raised the
+function's hunk count, because libGTASA has no rows for the second copy of the body, and none lowered it.

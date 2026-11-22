@@ -2310,13 +2310,6 @@ void CPed::SetWeaponSkill(eWeaponType weaponType, int8 weaponSkill)
         m_nWeaponSkill = weaponSkill;
 }
 
-bool CPed::IsPlayer() const
-{
-    if (GetPedType() == PEDTYPE_PLAYER1 || GetPedType() == PEDTYPE_PLAYER2)
-        return true;
-    return false;
-}
-
 void CPed::SpecialEntityPreCollisionStuff(CPhysical *pPhysical, bool bDoingShift, bool &bSkipTestEntirely,
                                           bool &bSkipCol, bool &bForceBuildingCol, bool &bForceSoftCol)
 {
@@ -2399,6 +2392,13 @@ void CPed::SpecialEntityPreCollisionStuff(CPhysical *pPhysical, bool bDoingShift
 
     if (IsPlayer() && GetPedIntelligence()->GetTaskClimb())
         m_nPhysicalFlags.bSkipLineCol = true;
+}
+
+bool CPed::IsPlayer() const
+{
+    if (GetPedType() == PEDTYPE_PLAYER1 || GetPedType() == PEDTYPE_PLAYER2)
+        return true;
+    return false;
 }
 
 uint8 CPed::SpecialEntityCalcCollisionSteps(bool &bDoPreCheckAtFullSpeed, bool &bDoPreCheckAtHalfSpeed)
