@@ -3984,7 +3984,9 @@ void CTheScripts::Process()
 
     CLoadingScreen::NewChunkLoaded();
 
-    while (pCurrent != NULL && !bBreakOutDueToSingleStep)
+    // libGTASA's row 4061 has the `&&` at column 18: with the tab that is `while (pCurrent &&`, 8 characters (` != NULL`)
+    // shorter than Android's text (rsw7)
+    while (pCurrent && !bBreakOutDueToSingleStep)
     {
         ScriptsUpdated++;
         pNextOne = pCurrent->pNext;

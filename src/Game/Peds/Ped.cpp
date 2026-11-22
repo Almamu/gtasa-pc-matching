@@ -4265,7 +4265,13 @@ CPed::CPed(uint32 pedType)
     CharCreatedBy = RANDOM_CHAR;
     m_pMyVehicle = NULL;
     m_nAntiSpazTimer = 0;
-    m_nTimeOfDeath = m_nLookTimer = m_nAttackTimer = m_nUnconsciousTimer = 0;
+    // libGTASA's row 221:22 is on m_nUnconsciousTimer's `=` at the start of its own line, with the next rows 5 and 6 lines
+    // on: one store a line (r15c splice exact; Android's chain puts it at 71). The other three lines have no rows (one
+    // merged store), so their order is the one PC stores in
+    m_nUnconsciousTimer = 0;
+    m_nAttackTimer = 0;
+    m_nLookTimer = 0;
+    m_nTimeOfDeath = 0;
     m_vecCurrentVelocity = CVector2D(0.0f, 0.0f);
     m_fCurrentHeading = 0.0f;
     m_fHeadingChangeRate = 15.0f;

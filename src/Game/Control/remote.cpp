@@ -42,8 +42,7 @@ void CRemote::GivePlayerRemoteControlledCar(float CoorX, float CoorY, float Coor
     pNewCar->AutoPilot.DrivingMode = CAutoPilot::DRIVINGMODE_STOPFORCARS;
     pNewCar->AutoPilot.CruiseSpeed = pNewCar->AutoPilot.ActualSpeed = 9;
 
-    pNewCar->AutoPilot.OldLane = 0;
-    pNewCar->AutoPilot.NewLane = 0;
+    pNewCar->AutoPilot.NewLane = pNewCar->AutoPilot.OldLane = 0;
 
     pNewCar->SetEngineOn(true);
 
@@ -81,8 +80,7 @@ void CRemote::TakeRemoteControlOfCar(CVehicle *pVehicle)
     pVehicle->AutoPilot.DrivingMode = CAutoPilot::DRIVINGMODE_STOPFORCARS;
     pVehicle->AutoPilot.CruiseSpeed = pVehicle->AutoPilot.ActualSpeed = 9;
 
-    pVehicle->AutoPilot.OldLane = 0;
-    pVehicle->AutoPilot.NewLane = 0;
+    pVehicle->AutoPilot.NewLane = pVehicle->AutoPilot.OldLane = 0;
 
     pVehicle->SetEngineOn(true);
 

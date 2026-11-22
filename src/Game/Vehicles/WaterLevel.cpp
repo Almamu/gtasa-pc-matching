@@ -1707,6 +1707,9 @@ void CWaterLevel::FindNearestWaterAndItsFlow()
 
     if (TestX <= -3000.0f || TestX >= 3000.0f || TestY <= -3000.0f || TestY >= 3000.0f)
     {
+        // FAKEMATCH (#3818): libGTASA's rows show one store a line here, DistanceToWater's first: 4293:29 on all four
+        // return paths, no row for HeightOfNearestWater's, the flow store two lines on (r15c splice exact; this chain
+        // puts all four at 62, Android's three). That form is 4 bytes off in the quad loop's x87 order, so the chain stays
         TheCamera.HeightOfNearestWater = TheCamera.DistanceToWater = 0.0f;
 
         m_CurrentDesiredFlowX = m_CurrentDesiredFlowY = 0.0f;
