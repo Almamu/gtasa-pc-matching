@@ -1,6 +1,14 @@
+// PC's bank loader file, named after libGTASA's AEPCBankLoader.cpp: that unit and AEPCTrackLoader.cpp are PC-only, with
+// no code and only the C library's types in their DWARF. The original's objects are in case-insensitive alphabetical
+// order within a folder, code and .rdata alike. This object's code (4dfb10-4e0930) and strings (85f118-85f178) sit
+// between AEGlobalWeaponAudioEntity.cpp's and AEPedAudioEntity.cpp's, where those two units sort, and AEBankLoader.cpp's
+// own slot, after AEAudioUtility.cpp's, is empty. The one object interleaves what Android splits between
+// AEBankLoader.cpp and AEMP3BankLoader.cpp, so all those functions are here, in the original's order (#3751,
+// docs/symptoms/2026-11-22-0700-*). The class names are Android's, as PC's aren't known: the PC units have no code, and
+// the exe names no loader class.
 #include <string.h>
 
-#include "AEBankLoader.h"
+#include "AEMP3BankLoader.h"
 #include "AEAudioUtility.h"
 #include "../Core/FileMgr.h"
 #include "../RwStuff/MemoryMgr.h"
@@ -273,6 +281,71 @@ float CAEBankLoader::GetSoundHeadroom(UInt16 SoundID, Int16 BankSlotID)
     return m_pBankSlotData[BankSlotID].Sounds[SoundID].Headroom / 100.0f;
 }
 
+Bool8 CAEMP3BankLoader::IsSoundBankLoaded(UInt16 BankID, Int16 BankSlotID)
+{
+    if (!m_bInitialised)
+        return false;
+
+    return m_pBankSlotData[BankSlotID].Bank == BankID;
+}
+
+bool CAEMP3BankLoader::GetSoundBankLoadingStatus(UInt16 BankID, Int16 BankSlotID)
+{
+    if (!m_bInitialised)
+        return false;
+
+    return IsSoundBankLoaded(BankID, BankSlotID);
+}
+
+void *CAEMP3BankLoader::GetSoundBuffer(UInt16 SoundID, Int16 BankSlotID, UInt32 *pNumBytes, UInt16 *pFrequency)
+{
+    if (!m_bInitialised)
+        return NULL;
+
+    short Bank = m_pBankSlotData[BankSlotID].Bank;
+
+    if (Bank == -1 ||
+        (m_pBankSlotData[BankSlotID].NumSounds != -1 && m_pBankSlotData[BankSlotID].NumSounds <= SoundID) ||
+        (m_pBankSlotData[BankSlotID].NumSounds == -1 && field_66c[BankSlotID] != SoundID))
+        return NULL;
+
+    if ((SoundID < SFX_BANK_MAX_SOUNDS && m_pBankSlotData[BankSlotID].NumSounds == -1) ||
+        SoundID < m_pBankSlotData[BankSlotID].NumSounds - 1)
+        *pNumBytes = m_pBankSlotData[BankSlotID].Sounds[(SoundID + 1) % SFX_BANK_MAX_SOUNDS].BankOffset -
+                     m_pBankSlotData[BankSlotID].Sounds[SoundID].BankOffset;
+    else
+        *pNumBytes = m_pBankLookupData[m_pBankSlotData[BankSlotID].Bank].NumBytes -
+                     m_pBankSlotData[BankSlotID].Sounds[SoundID].BankOffset;
+
+    *pFrequency = m_pBankSlotData[BankSlotID].Sounds[SoundID].Frequency;
+
+    return m_pBankSlotData[BankSlotID].Sounds[SoundID].BankOffset + m_pBankSlotData[BankSlotID].SRAMAddress + field_1c;
+}
+
+int CAEMP3BankLoader::GetLoopOffset(UInt16 SoundID, Int16 BankSlotID)
+{
+    if (!m_bInitialised)
+        return -1;
+
+    return m_pBankSlotData[BankSlotID].Sounds[SoundID].LoopStartOffset;
+}
+
+Bool8 CAEMP3BankLoader::IsSoundLoaded(UInt16 BankID, UInt16 SoundID, Int16 BankSlotID)
+{
+    if (m_bInitialised && m_pBankSlotData[BankSlotID].Bank == BankID && field_66c[BankSlotID] == SoundID)
+        return true;
+
+    return false;
+}
+
+UInt8 CAEMP3BankLoader::GetSoundLoadingStatus(UInt16 BankID, UInt16 SoundID, Int16 BankSlotID)
+{
+    if (IsSoundLoaded(BankID, SoundID, BankSlotID))
+        return 1;
+
+    return 0;
+}
+
 // Matched (asm11, 2026-11-16) with two dead flag blocks, FAKEMATCH #2740: asm8's block at the top (below) for the
 // address sum's wrap, and a dead read of LoopStartOffset after `LoopStartOffset *= 2;` and the call (now a dead store, below), which keeps the
 // doubled value a def of LoopStartOffset, coloured in edi: `add edi, edi; push edi` with no scratch pick, so the two
@@ -489,6 +562,75 @@ Bool8 CAEBankLoader::LoadBankSlotFile()
     field_1c = (char *)CMemoryMgr::Malloc(field_18, 0);
 
     return true;
+}
+
+void CAEMP3BankLoader::LoadSoundBank(UInt16 BankID, Int16 BankSlotID)
+{
+    if (!m_bInitialised)
+        return;
+
+    if (BankID > m_nBankCount || BankSlotID < 0 || BankSlotID > m_nBankSlotCount)
+        return;
+
+    if (IsSoundBankLoaded(BankID, BankSlotID))
+        return;
+
+    // PC only (Android's LoadRequest asks HasLoadTask instead). Written as a `for`, the block after it is common enough
+    // for cl to inline GetBankLookup (weighted 56 against inlT 74), where the original calls it (4e06dd). This `while`
+    // and a `do`/`while` both keep the call and give the original's bytes. LoadSound's loop is written the same way,
+    // and there a `for` gives the same bytes too.
+    int i = 0;
+    while (i < 50)
+    {
+        if (field_24[i].Bank == BankID && field_24[i].BankSlot == BankSlotID)
+            return;
+        i++;
+    }
+
+    tBankLookup *pLookup = GetBankLookup(BankID);
+
+    field_24[field_668].Bank = BankID;
+    field_24[field_668].BankSlot = BankSlotID;
+    field_24[field_668].Sound = -1;
+    field_24[field_668].pBankSlot = &m_pBankSlotData[BankSlotID];
+    field_24[field_668].PackFile = pLookup->PackFile;
+    field_24[field_668].Offset = pLookup->FileOffset;
+    field_24[field_668].NumBytes = pLookup->NumBytes;
+    field_24[field_668].Status = 1;
+    field_666++;
+    field_668 = (field_668 + 1) % 50;
+}
+
+void CAEMP3BankLoader::LoadSound(UInt16 BankID, UInt16 SoundID, Int16 BankSlotID)
+{
+    if (!m_bInitialised)
+        return;
+
+    if (SoundID >= SFX_BANK_MAX_SOUNDS || BankID > m_nBankCount || BankSlotID < 0 || BankSlotID > m_nBankSlotCount)
+        return;
+
+    if (IsSoundLoaded(BankID, SoundID, BankSlotID))
+        return;
+
+    int i = 0;
+    while (i < 50)
+    {
+        if (field_24[i].Sound == SoundID && field_24[i].Bank == BankID && field_24[i].BankSlot == BankSlotID)
+            return;
+        i++;
+    }
+
+    tBankLookup *pLookup = GetBankLookup(BankID);
+
+    field_24[field_668].Bank = BankID;
+    field_24[field_668].BankSlot = BankSlotID;
+    field_24[field_668].Sound = SoundID;
+    field_24[field_668].pBankSlot = &m_pBankSlotData[BankSlotID];
+    field_24[field_668].PackFile = pLookup->PackFile;
+    field_24[field_668].Offset = pLookup->FileOffset;
+    field_24[field_668].Status = 1;
+    field_666++;
+    field_668 = (field_668 + 1) % 50;
 }
 
 Bool8 CAEBankLoader::Initialise()
