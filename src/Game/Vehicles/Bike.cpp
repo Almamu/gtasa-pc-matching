@@ -2522,30 +2522,33 @@ void CBike::ProcessControlInputs(uint8 CtrlNum)
             SetBrakePedal(0.0f);
         }
     }
-    else if (fSpeed >= 0.0f)
-    {
-        if (Forwardness >= 0.0f)
-        {
-            SetGasPedal(Forwardness);
-            SetBrakePedal(0.0f);
-        }
-        else
-        {
-            SetGasPedal(0.0f);
-            SetBrakePedal(-Forwardness);
-        }
-    }
     else
     {
-        if (Forwardness >= 0.0f)
+        if (fSpeed >= 0.0f)
         {
-            SetGasPedal(0.0f);
-            SetBrakePedal(Forwardness);
+            if (Forwardness >= 0.0f)
+            {
+                SetGasPedal(Forwardness);
+                SetBrakePedal(0.0f);
+            }
+            else
+            {
+                SetGasPedal(0.0f);
+                SetBrakePedal(-Forwardness);
+            }
         }
         else
         {
-            SetGasPedal(Forwardness);
-            SetBrakePedal(0.0f);
+            if (Forwardness >= 0.0f)
+            {
+                SetGasPedal(0.0f);
+                SetBrakePedal(Forwardness);
+            }
+            else
+            {
+                SetGasPedal(Forwardness);
+                SetBrakePedal(0.0f);
+            }
         }
     }
 

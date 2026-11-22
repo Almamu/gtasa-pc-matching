@@ -1436,17 +1436,20 @@ void CCarCtrl::SteerAICarBlockingPlayerForwardAndBack(CVehicle *pCar, float *pSt
             *pGas = MIN(1.0f, FrontVal * 0.1f);
             *pBrake = 0.0f;
         }
-        else if (OurSpeedFront > 0.0f)
-        {
-            *pGas = 0.0f;
-            *pBrake = MIN(1.0f, FrontVal * -0.1f);
-            if (*pBrake > 0.95f)
-                *pHandBrake = true;
-        }
         else
         {
-            *pGas = MAX(-1.0f, FrontVal * 0.1f);
-            *pBrake = 0.0f;
+            if (OurSpeedFront > 0.0f)
+            {
+                *pGas = 0.0f;
+                *pBrake = MIN(1.0f, FrontVal * -0.1f);
+                if (*pBrake > 0.95f)
+                    *pHandBrake = true;
+            }
+            else
+            {
+                *pGas = MAX(-1.0f, FrontVal * 0.1f);
+                *pBrake = 0.0f;
+            }
         }
     }
 }

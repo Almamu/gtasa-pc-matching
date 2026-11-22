@@ -1898,10 +1898,13 @@ int32 CPed::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
                             m_nPedFlags.bHeadStuckInCollision = false;
                     }
                 }
-                else if (m_nPedFlags.bHeadStuckInCollision)
+                else
                 {
-                    if (!pEntity->GetIsTypeVehicle())
-                        vecHitHead_LegNormal = aLegColPoints[0].GetNormal();
+                    if (m_nPedFlags.bHeadStuckInCollision)
+                    {
+                        if (!pEntity->GetIsTypeVehicle())
+                            vecHitHead_LegNormal = aLegColPoints[0].GetNormal();
+                    }
                 }
 
                 m_LastMaterialToHaveBeenStandingOn = aLegColPoints[0].GetSurfaceTypeB();
@@ -2451,9 +2454,12 @@ bool CPed::TurnBody()
     {
         fDesiredHeading -= TWOPI;
     }
-    else if (fCurrentHeadingDegrees - PI > fDesiredHeading)
+    else
     {
-        fDesiredHeading += TWOPI;
+        if (fCurrentHeadingDegrees - PI > fDesiredHeading)
+        {
+            fDesiredHeading += TWOPI;
+        }
     }
 
     float fHeadingChange = fCurrentHeadingDegrees - fDesiredHeading;

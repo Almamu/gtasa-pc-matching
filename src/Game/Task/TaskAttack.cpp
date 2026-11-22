@@ -170,13 +170,10 @@ float CTaskSimpleFight::GetStrikeDamage(CPed *pPed)
         else
             fStrikeDamage *= CStats::GetFatAndMuscleModifier(STAT_MODIFIER_FIGHT_DAMAGE);
     }
-    else
-    {
-        if (pPed->GetWeapon()->GetWeaponType() == WEAPONTYPE_BRASSKNUCKLE)
-            fStrikeDamage *= 1.5f;
-        else if (pPed->GetWeapon()->GetWeaponType() == WEAPONTYPE_UNARMED)
-            fStrikeDamage *= pPed->m_pPedStats->m_fAttackMult;
-    }
+    else if (pPed->GetWeapon()->GetWeaponType() == WEAPONTYPE_BRASSKNUCKLE)
+        fStrikeDamage *= 1.5f;
+    else if (pPed->GetWeapon()->GetWeaponType() == WEAPONTYPE_UNARMED)
+        fStrikeDamage *= pPed->m_pPedStats->m_fAttackMult;
     return fStrikeDamage;
 }
 
@@ -1348,35 +1345,32 @@ void CTaskSimpleUseGun::FireGun(CPed *pPed, bool bLHand)
         if (pPed->m_ik.IsFlagSet(PEDIK_USE_ARM))
             pPed->m_ik.SetFlag(PEDIK_GUN_REACHED_TARGET);
     }
+    else if (bLHand)
+    {
+        pPed->GetBonePosition(vecShotPos, BONETAG_L_HAND, false);
+        vecShotPos.z += vecBarrelPos.z + FIRE_GUN_TWEAK_SHOTPOS_Z;
+        pPed->GetTransformedBonePosition(vecBarrelPos, BONETAG_L_HAND, false);
+
+        if (pPed->m_ik.IsFlagSet(PEDIK_USE_ARM))
+        {
+            if (g_ikChainMan.IsFacingTarget(pPed, 2))
+                pPed->m_ik.SetFlag(PEDIK_GUN_REACHED_TARGET);
+            else
+                pPed->m_ik.ClearFlag(PEDIK_GUN_REACHED_TARGET);
+        }
+    }
     else
     {
-        if (bLHand)
-        {
-            pPed->GetBonePosition(vecShotPos, BONETAG_L_HAND, false);
-            vecShotPos.z += vecBarrelPos.z + FIRE_GUN_TWEAK_SHOTPOS_Z;
-            pPed->GetTransformedBonePosition(vecBarrelPos, BONETAG_L_HAND, false);
+        pPed->GetBonePosition(vecShotPos, BONETAG_R_HAND, false);
+        vecShotPos.z += vecBarrelPos.z + FIRE_GUN_TWEAK_SHOTPOS_Z;
+        pPed->GetTransformedBonePosition(vecBarrelPos, BONETAG_R_HAND, false);
 
-            if (pPed->m_ik.IsFlagSet(PEDIK_USE_ARM))
-            {
-                if (g_ikChainMan.IsFacingTarget(pPed, 2))
-                    pPed->m_ik.SetFlag(PEDIK_GUN_REACHED_TARGET);
-                else
-                    pPed->m_ik.ClearFlag(PEDIK_GUN_REACHED_TARGET);
-            }
-        }
-        else
+        if (pPed->m_ik.IsFlagSet(PEDIK_USE_ARM))
         {
-            pPed->GetBonePosition(vecShotPos, BONETAG_R_HAND, false);
-            vecShotPos.z += vecBarrelPos.z + FIRE_GUN_TWEAK_SHOTPOS_Z;
-            pPed->GetTransformedBonePosition(vecBarrelPos, BONETAG_R_HAND, false);
-
-            if (pPed->m_ik.IsFlagSet(PEDIK_USE_ARM))
-            {
-                if (g_ikChainMan.IsFacingTarget(pPed, 1))
-                    pPed->m_ik.SetFlag(PEDIK_GUN_REACHED_TARGET);
-                else
-                    pPed->m_ik.ClearFlag(PEDIK_GUN_REACHED_TARGET);
-            }
+            if (g_ikChainMan.IsFacingTarget(pPed, 1))
+                pPed->m_ik.SetFlag(PEDIK_GUN_REACHED_TARGET);
+            else
+                pPed->m_ik.ClearFlag(PEDIK_GUN_REACHED_TARGET);
         }
     }
 

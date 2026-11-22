@@ -3060,7 +3060,7 @@ bool CPedGroups::IsInPlayersGroup(const CPed *pPed)
     {
         return false;
     }
-    CPedGroupMembership *pGroupMembership = ms_groups[0].GetGroupMembership();
+    const CPedGroupMembership *const pGroupMembership = ms_groups[0].GetGroupMembership();
     if (pGroupMembership->IsMember(pPed))
     {
         return true;

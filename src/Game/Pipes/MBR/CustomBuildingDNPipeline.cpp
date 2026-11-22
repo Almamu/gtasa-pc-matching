@@ -377,7 +377,7 @@ void CCustomBuildingDNPipeline::CustomPipeRenderCB(RwResEntry *repEntry, void *o
     while (numMeshes-- > 0)
     {
         RpMaterial *material = instancedData->material;
-        CustomEnvMapPipeMaterialData *pData = ENVMAPPIPEDATAPTR(material);
+        CustomEnvMapPipeMaterialData *pEnvMatData = ENVMAPPIPEDATAPTR(material);
         // Android's pass mask and bool (#800): the bool's test of bit 0 is cl's byte load and `and bl, 1`
         const uint32 matPassMask = CBMATFX_GET_PASS_CFG(material);
         const bool envMap = matPassMask & CBMATFX_ENVMAP_PASS_BIT;
@@ -395,16 +395,16 @@ void CCustomBuildingDNPipeline::CustomPipeRenderCB(RwResEntry *repEntry, void *o
 
             RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void *)rwTEXTUREADDRESSWRAP);
 
-            envMatrixDN[0][0] = pData->GetfEnvScaleX();
-            envMatrixDN[1][1] = pData->GetfEnvScaleY();
+            envMatrixDN[0][0] = pEnvMatData->GetfEnvScaleX();
+            envMatrixDN[1][1] = pEnvMatData->GetfEnvScaleY();
             envMatrixDN[2][2] = envMatrixDN[3][3] = 1.0f;
 
-            RwD3D9SetTexture(pData->pEnvTexture, 1);
+            RwD3D9SetTexture(pEnvMatData->pEnvTexture, 1);
 
             // a literal: the exe's one 254.0f is __real@437e0000 (86be90), which CustomCarEnvMapPipeline.cpp's and
             // CustomRoadsignMgr.cpp's literals read too, so it isn't a constant of this file (was the invented
             // SHININESS_SCALE)
-            int32 shininess = pData->GetfShininess() * 254.0f;
+            int32 shininess = pEnvMatData->GetfShininess() * 254.0f;
             if (shininess > 255)
                 shininess = 255;
 

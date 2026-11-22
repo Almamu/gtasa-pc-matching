@@ -114,32 +114,29 @@ CCollisionData &CCollisionData::Copy(const CCollisionData &cCol)
             CMemoryMgr::Free(m_pLineArray);
         m_pLineArray = NULL;
     }
+    else if (cCol.m_useDisksNotLines)
+    {
+        if (m_nNoOfDisks != cCol.m_nNoOfDisks || !m_useDisksNotLines)
+        {
+            m_nNoOfDisks = cCol.m_nNoOfDisks;
+            if (m_pDiskArray)
+                CMemoryMgr::Free(m_pDiskArray);
+            m_pDiskArray = (CColDisk *)CMemoryMgr::Malloc(m_nNoOfDisks * sizeof(CColDisk), 0);
+        }
+        for (i = 0; i < m_nNoOfDisks; i++)
+            m_pDiskArray[i] = cCol.m_pDiskArray[i];
+    }
     else
     {
-        if (cCol.m_useDisksNotLines)
+        if (m_nNoOfLines != cCol.m_nNoOfLines || m_useDisksNotLines)
         {
-            if (m_nNoOfDisks != cCol.m_nNoOfDisks || !m_useDisksNotLines)
-            {
-                m_nNoOfDisks = cCol.m_nNoOfDisks;
-                if (m_pDiskArray)
-                    CMemoryMgr::Free(m_pDiskArray);
-                m_pDiskArray = (CColDisk *)CMemoryMgr::Malloc(m_nNoOfDisks * sizeof(CColDisk), 0);
-            }
-            for (i = 0; i < m_nNoOfDisks; i++)
-                m_pDiskArray[i] = cCol.m_pDiskArray[i];
+            m_nNoOfLines = cCol.m_nNoOfLines;
+            if (m_pLineArray)
+                CMemoryMgr::Free(m_pLineArray);
+            m_pLineArray = (CColLine *)CMemoryMgr::Malloc(m_nNoOfLines * sizeof(CColLine), 0);
         }
-        else
-        {
-            if (m_nNoOfLines != cCol.m_nNoOfLines || m_useDisksNotLines)
-            {
-                m_nNoOfLines = cCol.m_nNoOfLines;
-                if (m_pLineArray)
-                    CMemoryMgr::Free(m_pLineArray);
-                m_pLineArray = (CColLine *)CMemoryMgr::Malloc(m_nNoOfLines * sizeof(CColLine), 0);
-            }
-            for (i = 0; i < m_nNoOfLines; i++)
-                m_pLineArray[i] = cCol.m_pLineArray[i];
-        }
+        for (i = 0; i < m_nNoOfLines; i++)
+            m_pLineArray[i] = cCol.m_pLineArray[i];
     }
 
     m_useDisksNotLines = cCol.m_useDisksNotLines;

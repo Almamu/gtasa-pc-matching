@@ -947,7 +947,7 @@ CTask *CTaskComplexKillCriminal::CreateFirstSubTask(CPed *pPed)
     {
         if (m_pCriminal->m_pMyVehicle->pDriver && m_pCriminal->m_pMyVehicle->pDriver->IsPlayer())
             return NULL;
-        for (int i = 0; i < m_pCriminal->m_pMyVehicle->m_nMaxPassengers; i++)
+        for (int32 i = 0; i < m_pCriminal->m_pMyVehicle->m_nMaxPassengers; i++)
         {
             // the DWARF's local (line 1518), which Android's text doesn't have
             CPed *pPassenger = m_pCriminal->m_pMyVehicle->pPassengers[i];
@@ -994,7 +994,7 @@ CTask *CTaskComplexKillCriminal::CreateFirstSubTask(CPed *pPed)
             m_pCopPed->SetIAmDriver(true);
             if (m_pCopPed->GetPartner() == NULL)
             {
-                for (int i = 0; i < m_pCopPed->m_pMyVehicle->m_nMaxPassengers; i++)
+                for (int32 i = 0; i < m_pCopPed->m_pMyVehicle->m_nMaxPassengers; i++)
                 {
                     CPed *pPassenger = m_pCopPed->m_pMyVehicle->pPassengers[i];
                     if (pPassenger && pPassenger->GetPedType() == PEDTYPE_COP)
@@ -1079,7 +1079,7 @@ CTask *CTaskComplexKillCriminal::CreateFirstSubTask(CPed *pPed)
             {
                 m_pCriminal->GiveWeapon(WEAPONTYPE_PISTOL, 1000, true);
                 m_pCriminal->SetCurrentWeapon(WEAPONTYPE_PISTOL);
-                for (int i = 0; i < m_pCriminal->m_pMyVehicle->m_nMaxPassengers; i++)
+                for (int32 i = 0; i < m_pCriminal->m_pMyVehicle->m_nMaxPassengers; i++)
                 {
                     CPed *pPassenger = m_pCriminal->m_pMyVehicle->pPassengers[i];
                     if (pPassenger)

@@ -708,8 +708,8 @@ bool CRealTimeShadow::SetShadowedObject(CPhysical *pPhysical)
 
 RwFrame *CRealTimeShadow::SetLightProperties(float Azimuth, float Elevation, bool bUpdateCamera)
 {
-    RwV3d Xaxis = {1.0f, 0.0f, 0.0f};
-    RwV3d Yaxis = {0.0f, 1.0f, 0.0f};
+    const RwV3d Xaxis = {1.0f, 0.0f, 0.0f};
+    const RwV3d Yaxis = {0.0f, 1.0f, 0.0f};
 
     RwFrame *pFrame = RpLightGetFrame(m_pDirectionalLight);
     if (!pFrame)
@@ -1014,7 +1014,7 @@ CRealTimeShadow *CRealTimeShadowManager::GetRealTimeShadow(CPhysical *pPhysical)
         }
         else
         {
-            for (int32 i = 1; i < 16; i++)
+            for (int i = 1; i < 16; i++)
             {
                 if (m_pRealTimeShadows[i]->m_pPhysical == NULL)
                     pRealTimeShadow = m_pRealTimeShadows[i];

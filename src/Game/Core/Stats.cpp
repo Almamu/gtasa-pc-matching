@@ -296,10 +296,10 @@ void CStats::RegisterBestPosition(Int32 StatIndex, Int32 NewPosition)
 // does.
 bool8 CStats::PopulateFavoriteRadioStationList()
 {
-    bool8 bStillZero = true;
+    Bool8 bStillZero = true;
     Int32 *pStationListenTimes = AudioEngine.GetRadioStationListenTimes();
 
-    for (Int32 i = 0; i < NUM_RADIO_STATIONS; i++)
+    for (int i = 0; i < NUM_RADIO_STATIONS; i++)
     {
         FavoriteRadioStationList[i] = pStationListenTimes[i];
         if (FavoriteRadioStationList[i] != 0)

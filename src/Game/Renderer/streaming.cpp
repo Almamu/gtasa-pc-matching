@@ -3647,13 +3647,16 @@ void CStreaming::StreamVehiclesAndPeds()
         RequestModel(MI_HARVESTERBODYPART4, STRFLAG_DONTDELETE);
         m_bHarvesterModelsRequested = true;
     }
-    else if (m_bHarvesterModelsRequested)
+    else
     {
-        RemoveModel(MI_HARVESTERBODYPART1);
-        RemoveModel(MI_HARVESTERBODYPART2);
-        RemoveModel(MI_HARVESTERBODYPART3);
-        RemoveModel(MI_HARVESTERBODYPART4);
-        m_bHarvesterModelsRequested = false;
+        if (m_bHarvesterModelsRequested)
+        {
+            RemoveModel(MI_HARVESTERBODYPART1);
+            RemoveModel(MI_HARVESTERBODYPART2);
+            RemoveModel(MI_HARVESTERBODYPART3);
+            RemoveModel(MI_HARVESTERBODYPART4);
+            m_bHarvesterModelsRequested = false;
+        }
     }
     m_bStreamHarvesterModelsThisFrame = false;
 }
@@ -3765,10 +3768,13 @@ bool CStreaming::AddToLoadedVehiclesList(Int32 MI)
     // car group 29: the boats (unnamed)
     if (CPopulation::IsCarInCarGroup(29, MI))
         CPopulation::m_LoadedBoats.AddMember(MI);
-    else if (IsCarModelNeededInCurrentZone(MI))
-        CPopulation::m_AppropriateLoadedCars.AddMember(MI);
     else
-        CPopulation::m_InAppropriateLoadedCars.AddMember(MI);
+    {
+        if (IsCarModelNeededInCurrentZone(MI))
+            CPopulation::m_AppropriateLoadedCars.AddMember(MI);
+        else
+            CPopulation::m_InAppropriateLoadedCars.AddMember(MI);
+    }
 
     for (Int32 Gang = 0; Gang < 10; Gang++)
     {

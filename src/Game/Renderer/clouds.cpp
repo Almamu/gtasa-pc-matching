@@ -127,7 +127,7 @@ void CClouds::Render()
 {
     static RwImVertexIndex LTrailIndices[2] = {0, 1};
 
-    Int32 MoonBrightNess;
+    int32 MoonBrightNess;
     RwV3d ScreenCoors;
     float ScaleX, ScaleY;
 
@@ -1050,13 +1050,13 @@ void CClouds::VolumetricCloudsRender()
          CTimeCycle::GetSkyBottomRed() + CTimeCycle::GetSkyBottomGreen() + CTimeCycle::GetSkyBottomBlue()) /
         6;
 
-    Int32 rgb = intensity + 64;
+    int32 rgb = intensity + 64;
     if (rgb > 255)
         rgb = 255;
 
-    const Int32 r = rgb;
-    const Int32 g = rgb;
-    const Int32 b = rgb;
+    const int32 r = rgb;
+    const int32 g = rgb;
+    const int32 b = rgb;
 
     Int32 n = 0;
 

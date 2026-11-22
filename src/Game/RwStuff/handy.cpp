@@ -223,7 +223,7 @@ RpHAnimHierarchy *GetAnimHierarchyFromClump(RpClump *pClump)
 
 static void SkinGetSkinToBoneMatrix(RwMatrix *target, RpSkin *pSkin, RwInt32 index)
 {
-    const RwMatrix *SkinToBoneMatrices = RpSkinGetSkinToBoneMatrices(pSkin);
+    const RwMatrix *const SkinToBoneMatrices = RpSkinGetSkinToBoneMatrices(pSkin);
 
     *target = SkinToBoneMatrices[index];
 }

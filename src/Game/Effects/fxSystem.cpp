@@ -622,10 +622,13 @@ void FxSystem_c::SetBoundingSphere(FxSphere_c *bSphere)
 
         *m_boundingSphere = *bSphere;
     }
-    else if (m_boundingSphere)
+    else
     {
-        delete m_boundingSphere;
-        m_boundingSphere = NULL;
+        if (m_boundingSphere)
+        {
+            delete m_boundingSphere;
+            m_boundingSphere = NULL;
+        }
     }
 }
 
@@ -638,10 +641,13 @@ void FxSystem_c::ResetBoundingSphere()
 
         *m_boundingSphere = *m_bpPtr->m_boundingSphere;
     }
-    else if (m_boundingSphere)
+    else
     {
-        delete m_boundingSphere;
-        m_boundingSphere = NULL;
+        if (m_boundingSphere)
+        {
+            delete m_boundingSphere;
+            m_boundingSphere = NULL;
+        }
     }
 }
 

@@ -2154,8 +2154,11 @@ bool CTaskUtilityLineUpPedWithCar::ProcessPed(CPed *pPed, CVehicle *pVehicle, CA
 
         if (fCurrentHeading + PI < fDesiredHeading)
             fDesiredHeading -= (2.0f * PI);
-        else if (fCurrentHeading - PI > fDesiredHeading)
-            fDesiredHeading += (2.0f * PI);
+        else
+        {
+            if (fCurrentHeading - PI > fDesiredHeading)
+                fDesiredHeading += (2.0f * PI);
+        }
 
         float fHeadingChange = fCurrentHeading - fDesiredHeading;
         fHeadingChange *= 1.0f - fBlendDelta;

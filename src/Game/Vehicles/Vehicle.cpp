@@ -1568,10 +1568,13 @@ void CVehicle::DoHeadLightReflection(CMatrix &matVehicle, uint32 nLightFlags, bo
         else if (doRight)
             DoHeadLightReflectionSingle(matVehicle, true);
     }
-    else if (GetModelIndex() == MODEL_COMBINE)
-        DoHeadLightReflectionTwin(matVehicle);
     else
-        DoHeadLightReflectionSingle(matVehicle, true);
+    {
+        if (GetModelIndex() == MODEL_COMBINE)
+            DoHeadLightReflectionTwin(matVehicle);
+        else
+            DoHeadLightReflectionSingle(matVehicle, true);
+    }
 }
 
 // PC negates the angle and adds PI for a front axle, where Android takes it from PI there and negates it otherwise
@@ -3024,13 +3027,10 @@ uint8 CVehicle::SpecialEntityCalcCollisionSteps(bool &bDoPreCheckAtFullSpeed, bo
             else
                 nNumChecks = CMaths::Ceil(fStepDist / 0.2f);
         }
+        else if (fStepDistSqr > 2.0f * 0.4f * 0.4f)
+            nNumChecks = CMaths::Ceil(fStepDist / 0.3f);
         else
-        {
-            if (fStepDistSqr > 2.0f * 0.4f * 0.4f)
-                nNumChecks = CMaths::Ceil(fStepDist / 0.3f);
-            else
-                nNumChecks = CMaths::Ceil(fStepDist / 0.4f);
-        }
+            nNumChecks = CMaths::Ceil(fStepDist / 0.4f);
 
         {
             CColModel &CarCol = GetColModel();

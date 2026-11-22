@@ -94,7 +94,7 @@ CCopPed::CCopPed(eCopType CopType)
     GetPedIntelligence()->SetInformRespectedFriends(60.0f, 8);
     // Android clears m_pPartner after the criminals; here it's stored first
     m_pPartner = NULL;
-    for (int i = 0; i < 5; i++)
+    for (int32 i = 0; i < 5; i++)
         m_aCriminalsImAfter[i] = NULL;
     m_bIAmDriver = false;
 }

@@ -240,32 +240,35 @@ bool CIplStore::LoadIpl(int32 index, uint8 *pData, int32 size)
                 if (pLine[0] == 'i' && pLine[1] == 'n' && pLine[2] == 's' && pLine[3] == 't')
                     status = LOADING_INSTANCES;
             }
-            else if (pLine[0] == 'e' && pLine[1] == 'n' && pLine[2] == 'd')
-            {
-                status = LOADING_NOTHING;
-            }
             else
             {
-                switch (status)
+                if (pLine[0] == 'e' && pLine[1] == 'n' && pLine[2] == 'd')
                 {
-                case LOADING_INSTANCES:
-                    pEntity = CFileLoader::LoadObjectInstance(pLine);
-                    pEntity->SetIplIndex(index);
-
-                    if (pEntity->GetLodIndex() != -1)
+                    status = LOADING_NOTHING;
+                }
+                else
+                {
+                    switch (status)
                     {
-                        CEntity *pLod = pEntityArray[pEntity->GetLodIndex()];
-                        pEntity->SetLod(pLod);
-                        pLod->AddLodChild();
-                    }
-                    else
-                    {
-                        pEntity->SetLod(NULL);
-                    }
+                    case LOADING_INSTANCES:
+                        pEntity = CFileLoader::LoadObjectInstance(pLine);
+                        pEntity->SetIplIndex(index);
 
-                    pEntity->Add();
-                    IncludeEntity(index, pEntity);
-                    break;
+                        if (pEntity->GetLodIndex() != -1)
+                        {
+                            CEntity *pLod = pEntityArray[pEntity->GetLodIndex()];
+                            pEntity->SetLod(pLod);
+                            pLod->AddLodChild();
+                        }
+                        else
+                        {
+                            pEntity->SetLod(NULL);
+                        }
+
+                        pEntity->Add();
+                        IncludeEntity(index, pEntity);
+                        break;
+                    }
                 }
             }
         }
@@ -352,44 +355,47 @@ bool CIplStore::LoadIplBoundingBox(int32 index, uint8 *pData, int32 size)
                 if (pLine[0] == 'i' && pLine[1] == 'n' && pLine[2] == 's' && pLine[3] == 't')
                     status = LOADING_INSTANCES;
             }
-            else if (pLine[0] == 'e' && pLine[1] == 'n' && pLine[2] == 'd')
-            {
-                status = LOADING_NOTHING;
-            }
             else
             {
-                switch (status)
+                if (pLine[0] == 'e' && pLine[1] == 'n' && pLine[2] == 'd')
                 {
-                case LOADING_INSTANCES:
-                    pEntity = CFileLoader::LoadObjectInstance(pLine);
-                    pEntity->SetIplIndex(index);
-
-                    if (pEntity->GetLodIndex() != -1)
+                    status = LOADING_NOTHING;
+                }
+                else
+                {
+                    switch (status)
                     {
-                        CEntity *pLod = pEntityArray[pEntity->GetLodIndex()];
-                        pEntity->SetLod(pLod);
-                        pLod->AddLodChild();
+                    case LOADING_INSTANCES:
+                        pEntity = CFileLoader::LoadObjectInstance(pLine);
+                        pEntity->SetIplIndex(index);
 
-                        if (ppEntityArrayToUpdate)
+                        if (pEntity->GetLodIndex() != -1)
                         {
-                            *ppEntityArrayToUpdate = pEntity;
-                            ppEntityArrayToUpdate++;
+                            CEntity *pLod = pEntityArray[pEntity->GetLodIndex()];
+                            pEntity->SetLod(pLod);
+                            pLod->AddLodChild();
+
+                            if (ppEntityArrayToUpdate)
+                            {
+                                *ppEntityArrayToUpdate = pEntity;
+                                ppEntityArrayToUpdate++;
+                            }
                         }
+                        else
+                        {
+                            pEntity->SetLod(NULL);
+                        }
+
+                        pModelInfo = CModelInfo::GetModelInfo(pEntity->GetModelIndex());
+                        if (pModelInfo->GetLodDistanceUnscaled() > 150.0f)
+                            pIplDef->largeIpl = true;
+
+                        pEntity->Add();
+                        IncludeEntity(index, pEntity);
+
+                        pIplDef->bb += pEntity->GetBoundRect();
+                        break;
                     }
-                    else
-                    {
-                        pEntity->SetLod(NULL);
-                    }
-
-                    pModelInfo = CModelInfo::GetModelInfo(pEntity->GetModelIndex());
-                    if (pModelInfo->GetLodDistanceUnscaled() > 150.0f)
-                        pIplDef->largeIpl = true;
-
-                    pEntity->Add();
-                    IncludeEntity(index, pEntity);
-
-                    pIplDef->bb += pEntity->GetBoundRect();
-                    break;
                 }
             }
         }

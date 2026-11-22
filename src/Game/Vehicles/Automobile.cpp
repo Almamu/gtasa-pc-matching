@@ -2056,15 +2056,18 @@ void CAutomobile::ProcessAutoBusDoors()
             }
         }
     }
-    else if (m_nBusDoorStart)
+    else
     {
-        if (!IsDoorMissing(FRONT_LEFT_DOOR) && !(m_nGettingInFlags & 1))
-            OpenDoor(NULL, CAR_DOOR_LF, FRONT_LEFT_DOOR, 0.0f, true);
-        if (!IsDoorMissing(FRONT_RIGHT_DOOR) && !(m_nGettingInFlags & 4))
-            OpenDoor(NULL, CAR_DOOR_RF, FRONT_RIGHT_DOOR, 0.0f, true);
+        if (m_nBusDoorStart)
+        {
+            if (!IsDoorMissing(FRONT_LEFT_DOOR) && !(m_nGettingInFlags & 1))
+                OpenDoor(NULL, CAR_DOOR_LF, FRONT_LEFT_DOOR, 0.0f, true);
+            if (!IsDoorMissing(FRONT_RIGHT_DOOR) && !(m_nGettingInFlags & 4))
+                OpenDoor(NULL, CAR_DOOR_RF, FRONT_RIGHT_DOOR, 0.0f, true);
 
-        m_nBusDoorStart = 0;
-        m_nBusDoorTimer = 0;
+            m_nBusDoorStart = 0;
+            m_nBusDoorTimer = 0;
+        }
     }
 }
 

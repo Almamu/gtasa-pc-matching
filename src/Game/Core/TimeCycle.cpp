@@ -185,7 +185,7 @@ float InterpColorFloat(float val1, float mult1, float val2, float mult2)
 
 float InterpValFloat(float val1, float mult1, float val2, float mult2)
 {
-    float f = (val1 * mult1) + (val2 * mult2);
+    const float f = (val1 * mult1) + (val2 * mult2);
     return f;
 }
 

@@ -225,7 +225,7 @@ CVehicle *CTaskComplexEnterCar::GetCameraAvoidVehicle()
     bool bAvoid = false;
     if (m_pTargetVehicle && GetSubTask())
     {
-        const int nSubTaskType = GetSubTask()->GetTaskType();
+        int nSubTaskType = GetSubTask()->GetTaskType();
         if (nSubTaskType == CTaskTypes::TASK_COMPLEX_LEAVE_CAR ||
             nSubTaskType == CTaskTypes::TASK_SIMPLE_CAR_OPEN_DOOR_FROM_OUTSIDE ||
             nSubTaskType == CTaskTypes::TASK_SIMPLE_CAR_OPEN_LOCKED_DOOR_FROM_OUTSIDE ||
@@ -2467,8 +2467,11 @@ CTask *CTaskComplexLeaveCar::CreateFirstSubTask(CPed *pPed)
         }
         if (!pPed->IsPlayer())
             pPed->SetRadioStation();
-        else if (pPed->m_pMyVehicle)
-            pPed->m_pMyVehicle->m_VehicleAudioEntity.PlayerAboutToExitVehicleAsDriver();
+        else
+        {
+            if (pPed->m_pMyVehicle)
+                pPed->m_pMyVehicle->m_VehicleAudioEntity.PlayerAboutToExitVehicleAsDriver();
+        }
     }
     if (m_pTargetVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
         return CreateSubTask(CTaskTypes::TASK_COMPLEX_LEAVE_BOAT, pPed);
@@ -3699,25 +3702,28 @@ CTask *CTaskComplexCarDrive::CreateFirstSubTask(CPed *pPed)
         else
             pFirstSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_LEAVE_ANY_CAR, pPed);
     }
-    else if (m_pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
-    {
-        if (m_bAsDriver)
-            pFirstSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER, pPed);
-        else
-            pFirstSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER, pPed);
-    }
     else
     {
-        CUpsideDownCarCheck upsideDownCarChecker;
-        if (upsideDownCarChecker.IsCarUpsideDown(m_pVehicle))
+        if (m_pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
         {
             if (m_bAsDriver)
-                pFirstSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_ENTER_ANY_CAR_AS_DRIVER, pPed);
+                pFirstSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER, pPed);
+            else
+                pFirstSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER, pPed);
         }
-        else if (m_bAsDriver)
-            pFirstSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER, pPed);
         else
-            pFirstSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER, pPed);
+        {
+            CUpsideDownCarCheck upsideDownCarChecker;
+            if (upsideDownCarChecker.IsCarUpsideDown(m_pVehicle))
+            {
+                if (m_bAsDriver)
+                    pFirstSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_ENTER_ANY_CAR_AS_DRIVER, pPed);
+            }
+            else if (m_bAsDriver)
+                pFirstSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER, pPed);
+            else
+                pFirstSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER, pPed);
+        }
     }
     return pFirstSubTask;
 }

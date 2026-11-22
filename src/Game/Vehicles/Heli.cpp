@@ -475,23 +475,26 @@ void CHeli::ProcessFlyingCarStuff()
             m_aWheelAngularVelocity[1] > 0.0044f)
             bDoRotorWooop = true;
     }
-    else if (pHandling->mFlags & MF_IS_HELI)
+    else
     {
-        m_nVehicleFlags.bEngineOn = false;
-
-        if (m_aWheelAngularVelocity[1] > CTimer::GetTimeStep() * 0.00055f)
+        if (pHandling->mFlags & MF_IS_HELI)
         {
-            m_aWheelAngularVelocity[1] -= CTimer::GetTimeStep() * 0.00055f;
-            m_nNoOfStaticFrames = 0;
-        }
-        else
-        {
-            m_aWheelAngularVelocity[1] = 0.0f;
-        }
+            m_nVehicleFlags.bEngineOn = false;
 
-        if (GetModelIndex() != MODEL_RCRAIDER && GetModelIndex() != MODEL_RCGOBLIN && m_aWheelAngularVelocity[1] < 0.154f &&
-            m_aWheelAngularVelocity[1] > 0.0044f)
-            bDoRotorWooop = true;
+            if (m_aWheelAngularVelocity[1] > CTimer::GetTimeStep() * 0.00055f)
+            {
+                m_aWheelAngularVelocity[1] -= CTimer::GetTimeStep() * 0.00055f;
+                m_nNoOfStaticFrames = 0;
+            }
+            else
+            {
+                m_aWheelAngularVelocity[1] = 0.0f;
+            }
+
+            if (GetModelIndex() != MODEL_RCRAIDER && GetModelIndex() != MODEL_RCGOBLIN &&
+                m_aWheelAngularVelocity[1] < 0.154f && m_aWheelAngularVelocity[1] > 0.0044f)
+                bDoRotorWooop = true;
+        }
     }
 
     if (bDoRotorWooop && m_aCarNodes[HELI_STATIC_ROTOR])

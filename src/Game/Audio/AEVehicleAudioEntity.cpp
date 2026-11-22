@@ -6162,28 +6162,31 @@ void CAEVehicleAudioEntity::ProcessAIHeli(cVehicleParams &vp)
         PlayAircraftSound(AE_SOUND_AIRCRAFT_DISTANT, SND_BANK_SLOT_VEHICLE_GEN, SND_GENRL_VEHICLE_GEN_DISTANT,
                           DistantVolume, 1.0f);
     }
-    else if (m_PlayerEngineBank == SND_BANK_GENRL_APACHE)
-    {
-        // FAKEMATCH (#2302): the bracket's node puts the frequency's push after AE_DUMMY_APACHE_VOLUME's load
-        FrontVolume = (20.0f * CAEAudioUtility::AudioLog10(fSpinNormVol)) + 8.0f;
-        PlayAircraftSound(AE_SOUND_AIRCRAFT_FRONT, SND_BANK_SLOT_COP_HELI, SND_GENRL_APACHE_D_APACHEDUMMY,
-                          FrontVolume + AE_DUMMY_APACHE_VOLUME, Frequency);
-        PlayAircraftSound(AE_SOUND_AIRCRAFT_DISTANT, SND_BANK_SLOT_COP_HELI, SND_GENRL_APACHE_D_APACHEDISTANT,
-                          DistantVolume + AE_DUMMY_APACHE_VOLUME, 1.0f);
-    }
     else
     {
-        PlayAircraftSound(AE_SOUND_AIRCRAFT_FRONT, SND_BANK_SLOT_VEHICLE_GEN, SND_GENRL_VEHICLE_GEN_FRONT_ROTOR,
-                          FrontVolume, Frequency);
+        if (m_PlayerEngineBank == SND_BANK_GENRL_APACHE)
+        {
+            // FAKEMATCH (#2302): the bracket's node puts the frequency's push after AE_DUMMY_APACHE_VOLUME's load
+            FrontVolume = (20.0f * CAEAudioUtility::AudioLog10(fSpinNormVol)) + 8.0f;
+            PlayAircraftSound(AE_SOUND_AIRCRAFT_FRONT, SND_BANK_SLOT_COP_HELI, SND_GENRL_APACHE_D_APACHEDUMMY,
+                              FrontVolume + AE_DUMMY_APACHE_VOLUME, Frequency);
+            PlayAircraftSound(AE_SOUND_AIRCRAFT_DISTANT, SND_BANK_SLOT_COP_HELI, SND_GENRL_APACHE_D_APACHEDISTANT,
+                              DistantVolume + AE_DUMMY_APACHE_VOLUME, 1.0f);
+        }
+        else
+        {
+            PlayAircraftSound(AE_SOUND_AIRCRAFT_FRONT, SND_BANK_SLOT_VEHICLE_GEN, SND_GENRL_VEHICLE_GEN_FRONT_ROTOR,
+                              FrontVolume, Frequency);
 
-        PlayAircraftSound(AE_SOUND_AIRCRAFT_REAR, SND_BANK_SLOT_VEHICLE_GEN, SND_GENRL_VEHICLE_GEN_REAR_ROTOR,
-                          RearVolume, Frequency);
+            PlayAircraftSound(AE_SOUND_AIRCRAFT_REAR, SND_BANK_SLOT_VEHICLE_GEN, SND_GENRL_VEHICLE_GEN_REAR_ROTOR,
+                              RearVolume, Frequency);
 
-        PlayAircraftSound(AE_SOUND_AIRCRAFT_NEAR, SND_BANK_SLOT_VEHICLE_GEN, SND_GENRL_VEHICLE_GEN_TAIL_ROTOR,
-                          NearVolume, 1.0f);
+            PlayAircraftSound(AE_SOUND_AIRCRAFT_NEAR, SND_BANK_SLOT_VEHICLE_GEN, SND_GENRL_VEHICLE_GEN_TAIL_ROTOR,
+                              NearVolume, 1.0f);
 
-        PlayAircraftSound(AE_SOUND_AIRCRAFT_DISTANT, SND_BANK_SLOT_VEHICLE_GEN, SND_GENRL_VEHICLE_GEN_DISTANT,
-                          DistantVolume, 1.0f);
+            PlayAircraftSound(AE_SOUND_AIRCRAFT_DISTANT, SND_BANK_SLOT_VEHICLE_GEN, SND_GENRL_VEHICLE_GEN_DISTANT,
+                              DistantVolume, 1.0f);
+        }
     }
 }
 

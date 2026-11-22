@@ -2954,9 +2954,12 @@ void CEventHandler::ComputeDamageResponse(CEvent *pEvent, CTask *pTaskActive, CT
         {
             ComputeKnockOffBikeResponse(pEvent, pTaskActive, pTaskActiveSimplest);
         }
-        else if (pInflictor && pInflictor->GetIsTypePed())
+        else
         {
-            ComputePersonalityResponseToDamage(pEventDamage, pInflictor);
+            if (pInflictor && pInflictor->GetIsTypePed())
+            {
+                ComputePersonalityResponseToDamage(pEventDamage, pInflictor);
+            }
         }
     }
     // killed (or knocked down inside a vehicle): a die task, with its death anim, a fall over a railing for a gun kill

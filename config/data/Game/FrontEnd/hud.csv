@@ -52,8 +52,8 @@ address,source,symbol,size,fill
 baa388,src/Game/FrontEnd/hud.cpp,?TimerFlashTimer@@3FA,3724,00
 bab214,src/Game/FrontEnd/hud.cpp,?AreWeInCutScene@?8??DrawSubtitles@CHud@@SAXXZ@4EA,4,00
 bab218,src/Game/FrontEnd/hud.cpp,?complete_y_position@?1??DrawSuccessFailedMessage@CHud@@SAXXZ@4MA,4,00
-bab21c,src/Game/FrontEnd/hud.cpp,?$S17@?1??DrawSuccessFailedMessage@CHud@@SAXXZ@4IA,4,00
+bab21c,src/Game/FrontEnd/hud.cpp,?$S16@?1??DrawSuccessFailedMessage@CHud@@SAXXZ@4IA,4,00
 bab220,src/Game/FrontEnd/hud.cpp,?wasted_y_position@?4??DrawBustedWastedMessage@CHud@@SAXXZ@4MA,4,00
-bab224,src/Game/FrontEnd/hud.cpp,?$S16@?4??DrawBustedWastedMessage@CHud@@SAXXZ@4IA,4,00
+bab224,src/Game/FrontEnd/hud.cpp,?$S17@?4??DrawBustedWastedMessage@CHud@@SAXXZ@4IA,4,00
 bab228,src/Game/FrontEnd/hud.cpp,?wait_frame@?1??DrawWanted@CHud@@SAXXZ@4EA,1,00
 bab229,src/Game/FrontEnd/hud.cpp,?DisplayedHelperTextForTripSkip@?BE@??Draw@CHud@@SAXXZ@4_NA,3,00

@@ -2202,10 +2202,13 @@ bool CTaskSimpleCarSetPedOut::ProcessPed(CPed *pPed)
     }
     if (pPed->IsPlayer())
         pPed->GetPedIntelligence()->AddTaskDefault(new CTaskSimplePlayerOnFoot(), false);
-    else if (pPed->GetCharCreatedBy() == MISSION_CHAR)
-        pPed->GetPedIntelligence()->AddTaskDefault(new CTaskSimpleStandStill(999999, true, false, 8.0f), false);
     else
-        pPed->GetPedIntelligence()->AddTaskDefault(CTaskComplexWander::GetWanderTaskByPedType(*pPed), false);
+    {
+        if (pPed->GetCharCreatedBy() == MISSION_CHAR)
+            pPed->GetPedIntelligence()->AddTaskDefault(new CTaskSimpleStandStill(999999, true, false, 8.0f), false);
+        else
+            pPed->GetPedIntelligence()->AddTaskDefault(CTaskComplexWander::GetWanderTaskByPedType(*pPed), false);
+    }
     pPed->ReplaceWeaponWhenExitingVehicle();
     pPed->m_nPedFlags.bHasJustLeftCar = true;
     // PC stores the state directly, where Android calls SetPedState
