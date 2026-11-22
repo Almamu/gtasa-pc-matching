@@ -953,14 +953,6 @@ int CTaskComplexEvasiveCower::GetTaskType() const
     return CTaskTypes::TASK_COMPLEX_EVASIVE_COWER;
 }
 
-CTask *CTaskComplexWalkRoundObject::CreateRouteTask(const CPed *pPed) const
-{
-    if (m_pPointRoute->GetSize())
-        return new CTaskComplexFollowPointRoute(m_iMoveState, *m_pPointRoute, 0,
-                                                CTaskComplexFollowPointRoute::ms_fTargetRadius, 0.0f, true, false, false);
-    return NULL;
-}
-
 float CTaskComplexWalkRoundObject::ComputeRoute(CPed *pPed)
 {
     const float fPedNominalRadius = CPedGeometryAnalyser::ms_fPedNominalRadius;
@@ -1135,12 +1127,12 @@ CTask *CTaskComplexWalkRoundCar::Clone() const
                                         m_iForceThisDirectionRoundCar);
 }
 
-const float CTaskComplexWalkRoundFire::ms_fFireRadius = 3.0f;
-
 CTask *CTaskComplexWalkRoundBuildingAttempt::Clone() const
 {
     return new CTaskComplexWalkRoundBuildingAttempt(m_iMoveState, m_vTarget, m_vPos, m_vNormal, m_bIsHeadOnCollision);
 }
+
+const float CTaskComplexWalkRoundFire::ms_fFireRadius = 3.0f;
 
 CTask *CTaskComplexWalkRoundObject::Clone() const
 {
@@ -1160,12 +1152,6 @@ CTask *CTaskComplexEvasiveCower::Clone() const
 CTask *CTaskComplexWalkRoundFire::Clone() const
 {
     return new CTaskComplexWalkRoundFire(m_iMoveState, m_vFirePos, m_fFireRadius, m_vTarget);
-}
-
-void CTaskSimpleHitHead::StartAnim(CPed *pPed)
-{
-    m_pAnim = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_HIT_WALL, 8.0f);
-    m_pAnim->SetFinishCallback(FinishAnimHitHeadCB, this);
 }
 
 void CTaskSimpleEvasiveDive::StartAnim(CPed *pPed)
@@ -1412,6 +1398,14 @@ CTask *CTaskComplexWalkRoundCar::CreateNextSubTask(CPed *pPed)
         break;
     }
     return pNextSubTask;
+}
+
+CTask *CTaskComplexWalkRoundObject::CreateRouteTask(const CPed *pPed) const
+{
+    if (m_pPointRoute->GetSize())
+        return new CTaskComplexFollowPointRoute(m_iMoveState, *m_pPointRoute, 0,
+                                                CTaskComplexFollowPointRoute::ms_fTargetRadius, 0.0f, true, false, false);
+    return NULL;
 }
 
 float CTaskComplexWalkRoundCar::ComputeRouteRoundBigCar(const CPed *pPed)
@@ -1737,6 +1731,12 @@ bool CTaskSimpleHitHead::ProcessPed(CPed *pPed)
     if (!m_pAnim)
         StartAnim(pPed);
     return m_bIsFinished;
+}
+
+void CTaskSimpleHitHead::StartAnim(CPed *pPed)
+{
+    m_pAnim = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_HIT_WALL, 8.0f);
+    m_pAnim->SetFinishCallback(FinishAnimHitHeadCB, this);
 }
 
 bool CTaskSimpleEvasiveStep::ProcessPed(CPed *pPed)

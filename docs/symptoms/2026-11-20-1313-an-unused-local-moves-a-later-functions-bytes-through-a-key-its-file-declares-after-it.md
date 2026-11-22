@@ -56,3 +56,11 @@ GetLookRight before the GetLookBehind tests, and the function differs. Main's ra
 fail at 0.
 LookBehind's TestTarget/TempSource stay out: they turn LookBehind's own code
 ([11-20-1313](2026-11-20-1313-unused-cvectors-number-a-functions-reference-temporaries-two-later-each.md)).
+
+**So a payment between gHandShaker and the Birdy static breaks 51b850 (cam3, #3832).** BirdyCam needs gHandShaker's
+shift to be no larger than `persistantLampPostPosBirdy`'s: the static must stay released after gHandShaker. A removal
+lowers every key after it. One between gHandShaker (Camera.cpp:106) and the static (now :8126) lowers the static and
+leaves gHandShaker where it was. cam3 measured Camera.cpp's unbacked `WellBufferMe` prototype (:927, +7; Android's
+Camera.cpp defines the function with no prototype). Removing it moves gHCM by -7 only, and 51b850 then fails, 687
+bytes, because the static's bucket falls below gHandShaker's (buckets 42/43, adjacent). A payment in that stretch has
+to be paid back before the static, or made ahead of gHandShaker instead. It stays unpaid.

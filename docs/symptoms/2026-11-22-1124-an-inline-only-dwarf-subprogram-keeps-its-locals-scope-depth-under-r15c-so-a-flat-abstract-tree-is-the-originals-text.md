@@ -18,3 +18,15 @@ on Ped.cpp); this note only corrects the triage. Of the 109 inline functions wit
 libGTASA unit, 8 have trees that differ between units, and each of those is another source file's copy (other lines,
 same depths), so nothing there shows a level lost either. Constructors and destructors are the exception that does hold
 ([11-22-1124](2026-11-22-1124-clang-puts-a-constructors-or-destructors-body-in-a-lexical-block-of-its-own-so-a-local-in-that-block-was-declared-at-function-scope.md)).
+
+**Its inlined calls' lines place a split initialiser (abs, #3827).** An inline-only function has no rows of its own.
+Its abstract origin's inlined children still carry the original's `DW_AT_call_line`, though, and that line places
+an assignment the way a concrete function's does
+([11-20-0710](2026-11-20-0710-an-inlined-calls-call-line-places-an-assignment-and-locals-on-one-declaration-line-are-one-declaration.md)).
+abs read each one's abstract tree with the rows of every inlined instance (`~/.cache/gtasa-pc/fm/abs/abso.py`). In
+`CRenderer::ConstructPtrList` (553540, Renderer.cpp:272-281) the tree is flat: `pSector` (1973) comes first and
+`pRSector` (1974) next, `GetRepeatSector` is inlined at 1976, two lines below `pRSector`'s declaration, and
+`GetSector` at 1989 is in the test's arm. So the original declared both pointers and assigned `pRSector` on a line of
+its own. An r15c splice of that form gives the same scopes, and cl the same bytes. abs landed six more scope forms
+with the same bytes. Each is braced or function-scope as libGTASA's tree has it: InteriorGroup's Reference/
+DereferenceAnims, StoreShadowToBeRendered, ComputeFireDamage, RemoveMapSection and CCurrentVehicle::Display.

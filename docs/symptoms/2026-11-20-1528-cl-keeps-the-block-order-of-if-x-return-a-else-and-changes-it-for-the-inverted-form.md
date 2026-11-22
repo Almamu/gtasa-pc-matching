@@ -92,3 +92,13 @@ break; else { ... }`. Check the rows before trusting the scan: a function whose 
 (mixed whitespace, #3454) or a mobile body (CPostEffects::SpeedFX's aspectAdjust block) can't say, and doc23's
 [11-22-1124](2026-11-22-1124-a-dwarf-block-under-an-if-doesnt-brace-pcs-body-when-the-exe-has-the-early-return-layout.md)
 case (FollowLeaderAnyMeans, 548:22 at neither depth) stays undetermined.
+
+**Not always free (abs #3827, rct2 #3829).** `CWorld::CameraToIgnoreThisObject`
+(563f40, World.cpp:600-627) has the DWARF block and the rows. Android's `if (IsModelIndexADoor(...)) { return false; }
+else { flagCollide, bPedMode, switch }` gives an exact r15c splice, with block 5708/5710 and the rows one tab deeper.
+But in PC's 563f40 the `return false` arm comes after the switch's code. Under cl 13 the braced `else` form lays the
+return arm first and is 39 bytes off from +14. `if (...) return false; else { ... }` is off as well (Android's whole
+text: 43). Our early return, with the locals at function scope, matches. The test's sense is the same in every form,
+unlike the inverted forms above, so the `else` is what moves the block. In erf's four functions the same `else` was
+free. So try it, and keep it only if the bytes do. rct2 tagged the site `FAKEMATCH (#3818)` (World.cpp:604-605),
+since the rows contradict ours and PC's bytes don't rule Android's form out.

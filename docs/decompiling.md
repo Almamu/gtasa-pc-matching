@@ -3844,10 +3844,14 @@ now the original's):
 | D3DX9 members' code | 54 of 60, 46 in order | 54, 42 in order |
 | objects whose .text symbols are laid out as the original's | 653 of 879 (844 with `--emulate-order`) | 651 (842) |
 
-What's left of the pull order is the references, not the libraries. D3DX loses 4 as two of its members,
-`cpslegacyprogram.obj` and `cfxlprogram.obj`, come in among rpworld's own: the five strings asm/'s 008dd0cc data
-names (`aColor` ... `aVoid_0`, joined to D3DX's by weak externals) ask for them, where the original's D3DX had that
-data itself. In rwcore, `bapipe` and `baerr` come a few members later than the original's (after `batkreg` and
+What's left of the pull order is the references, not the libraries. D3DX's members all come in the original's order
+since lib2's #3752 pull request (54 of 54, as the original has 54 and not 60): asm/'s 008dd0cc was cfxlprogram.obj's
+`.data`, five pointers to D3DX's strings whose names (`aColor` ... `aVoid_0`, joined to D3DX's by weak externals)
+pulled `cpslegacyprogram.obj` and `cfxlprogram.obj` among rpworld's own, and is placed from the member now; the six
+members LINK seemed to miss had only inline copies in config/libraries/d3dx9.csv, named after another member that
+has the same COMDAT (psgpmesh.obj's, cpudetect.obj's and arraymath.obj's, each just ahead of that member's own code;
+[symptom](symptoms/2026-11-22-2106-a-library-row-can-name-the-wrong-member-of-an-inline-copy-and-its-member-looks-unpulled.md)).
+In rwcore, `bapipe` and `baerr` come a few members later than the original's (after `batkreg` and
 `baresour`, and after `babincam`): which names are unresolved when is set by the objects' references. It isn't the
 names only config/aliases/ joins, which aliases.obj asks for after every object: renaming each in the objects that ask
 for it (what a fixed declaration gives) and linking with no weak externals pulls every library member in the same
@@ -3916,8 +3920,8 @@ stay low (.text 4% either way, .data 96%, mostly zeros) as everything after the 
    7.0 by `config/archives.csv` (the SDK's split and member order) into build/lib/, or link7.py into
    build/link7/archives/ from the objects it links, and link7.py gives them and the other libraries in the original's
    search order (`LIBRARY_ORDER`, rwcore.lib a second time from another folder). zlib and libpng are compiled with
-   `/MT` as RenderWare is, so `/NODEFAULTLIB:LIBC` is gone. What's left are the references above: the asm/ data that
-   names D3DX's strings, and the objects' references that set rwcore's and LIBCMT's order.
+   `/MT` as RenderWare is, so `/NODEFAULTLIB:LIBC` is gone. What's left are the references above: the objects' references that
+   set rwcore's and LIBCMT's order.
 5. *Data.* A file's own `.data`, `.rdata` and `.bss` are cl's, the original's where config/data/ places them; LINK puts
    them in object order, so they follow the code's fixes. Strings, `__real@` constants and vtables are COMDATs: they
    come from the first object that has them, as inline copies do. What's left of asm/'s data goes in as ML objects at
