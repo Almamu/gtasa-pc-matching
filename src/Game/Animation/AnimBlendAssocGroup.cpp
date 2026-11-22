@@ -77,28 +77,26 @@ void CAnimBlendAssocGroup::CreateAssociations(const char *pAnimBlockName)
         CAnimBlendHierarchy *pHierarchy = CAnimManager::GetAnimation(i + m_pAnimBlock->m_animIndex);
 
         CBaseModelInfo *pModelInfo = CModelInfo::GetModelInfoFromHashKey(pHierarchy->GetHashKey(), NULL);
-        if (pModelInfo)
+        if (!pModelInfo)
         {
-            RpClump *pClump = (RpClump *)pModelInfo->CreateInstance();
-            RpAnimBlendClumpInit(pClump);
-
-            m_aAssociationArray[i].Init(pClump, pHierarchy);
-
-            if (IsClumpSkinned(pClump))
-                RpClumpForAllAtomics(pClump, AtomicRemoveAnimFromSkinCB, NULL);
-            RpClumpDestroy(pClump);
-
-            m_aAssociationArray[i].SetAnimId(i + m_idOffset);
-            m_aAssociationArray[i].SetAnimGrp(m_grpId);
+            // counted on both paths (Android: once after the if): registers are allocated before cross-jumping
+            // merges the two copies, and once after the if the join's load/inc/store takes edi
             m_numAssociations++;
+            continue;
         }
-        else
-        {
-            // counted in each branch (Android: once after the if): registers are allocated before cross-jumping
-            // merges the two copies, and once after the if the join's load/inc/store takes edi; the inverted test or
-            // `if (!pModelInfo) { count; continue; }` (two copies too) match as well
-            m_numAssociations++;
-        }
+
+        RpClump *pClump = (RpClump *)pModelInfo->CreateInstance();
+        RpAnimBlendClumpInit(pClump);
+
+        m_aAssociationArray[i].Init(pClump, pHierarchy);
+
+        if (IsClumpSkinned(pClump))
+            RpClumpForAllAtomics(pClump, AtomicRemoveAnimFromSkinCB, NULL);
+        RpClumpDestroy(pClump);
+
+        m_aAssociationArray[i].SetAnimId(i + m_idOffset);
+        m_aAssociationArray[i].SetAnimGrp(m_grpId);
+        m_numAssociations++;
     }
 
     m_numAssociations = m_pAnimBlock->m_numAnims;
