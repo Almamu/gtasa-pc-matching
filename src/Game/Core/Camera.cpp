@@ -7252,9 +7252,10 @@ CVector vecWheelCamBoatOffsetAlt(0.2f, -0.2f, -0.3f);
 // the ped block (cam2). The four Alpha/Beta stores go before the Mode test, where their location lists' second
 // ranges start (5024:6), and FailedTestTwelveFramesAgo (5031) is the ped block's first line, after the IsTypePed
 // test's row (5029:8) (aud7). They don't change this function's bytes, and with them Process_DW_BirdyCam's static
-// persistantLampPostPosBirdy is at 32 mod 64, inside its window of 30-62 (docs/symptoms/2026-11-20-1313-*). The skin clump is the entity's m_pRwObject read directly, as
-// Android's Camera.cpp has it for pHandyCopPointer: through GetRwObject() the scratch registers of the head-bone and
-// ResetStatics code are one turn behind (cam3).
+// persistantLampPostPosBirdy is at 32 mod 64, inside its window of 30-62 (docs/symptoms/2026-11-20-1313-*); by crU's
+// cwprobe on main 85dc4753c after #3777 it is at 35, with 51b850's room -9..+27 (26-62). The skin clump is the entity's
+// m_pRwObject read directly, as Android's Camera.cpp has it for pHandyCopPointer: through GetRwObject() the scratch
+// registers of the head-bone and ResetStatics code are one turn behind (cam3).
 // After every other function with statics, for its guard ($S)
 void CCam::Process_1rstPersonPedOnPC(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar,
                                      float SpeedVarDesired)
