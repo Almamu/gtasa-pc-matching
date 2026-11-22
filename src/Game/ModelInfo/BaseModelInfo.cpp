@@ -5,8 +5,6 @@
 #include "../Renderer/2DEffect.h"
 #include "../RwStuff/TxdStore.h"
 
-RpAtomic *Get2DEffectAtomic(RpClump *pClump);
-
 
 CBaseModelInfo::CBaseModelInfo()
 {

@@ -15,8 +15,6 @@ public:
     static void AddBigMessage(char *pText, UInt32 Duration, UInt16 Row);
 };
 
-bool IsPedPointerValid(CPed *pPed);
-
 float CCrime::FindImmediateDetectionRange(eCrimeType CrimeType)
 {
     switch (CrimeType)

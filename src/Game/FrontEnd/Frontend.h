@@ -205,7 +205,8 @@ public:
     LANGUAGE m_SystemLanguage;  // 0x88
     bool8 LoadedLanguage;  // 0x8c
     Int32 ListSelection;  // 0x90
-    uint8 _pad94[0x98 - 0x94];  // 0x94: not declared yet
+    // libGTASA's DWARF member after ListSelection and before gallery_image_buffer, as here (was _pad94)
+    Int32 RenderScreenOnce;  // 0x94
     char *gallery_image_buffer;  // 0x98: jpeg.cpp's BufferFillInputBuffer reads it at ba67e0
     uint8 _pad9c[0xac - 0x9c];  // 0x9c: not declared yet
     uint32 m_PrefsLastUserTrackID;  // 0xac
@@ -301,7 +302,7 @@ public:
     void DrawBackground();
     void CalculateMapLimits(float *pTop, float *pBottom, float *pLeft, float *pRight);
     void DrawWindow(const CRect &Rectangle, char *Header, uint8 FadedAmount, CRGBA colour, uint8 swirls,
-                    uint8 background);
+                    bool8 background);
     void DrawFrontEnd();
     void Process();
     void UnloadTextures();
@@ -314,7 +315,7 @@ public:
     void ProcessUserInput(bool8 GoDownMenu, bool8 GoUpMenu, bool8 EnterMenuOption, bool8 GoBackOneMenu, Int8 LeftRight);
     float StretchX(float x);
     float StretchY(float y);
-    void SwitchToNewScreen(int8 newCurrentScreen);
+    void SwitchToNewScreen(Int8 newCurrentScreen);
     void CheckSliderMovement(int8 LeftRight);
     // libGTASA's DWARF declares this (Frontend.h:452); no libGTASA unit defines it: a payment (#3499)
     void ProcessControllerInput();

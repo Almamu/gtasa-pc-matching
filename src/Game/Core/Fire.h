@@ -31,7 +31,7 @@ public:
     void Initialise();
     void ProcessFire();
     void Extinguish();
-    void CreateFxSysForStrength(RwV3d *vecPosition, RwMatrixTag *parentMat);
+    void CreateFxSysForStrength(RwV3d *vecPosition, RwMatrix *parentMat);
 };
 
 class CFireManager

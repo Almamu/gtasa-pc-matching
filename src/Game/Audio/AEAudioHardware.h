@@ -95,7 +95,7 @@ public:
     void DisableEffectsLoading();
     void EnableEffectsLoading();
     void GetChannelPlayTimes(Int16 ClientHandle, Int16 *pPlayTimes);
-    void GetBeatInfo(tBeatInfo *pBeatInfo);
+    void GetBeatInfo(tBeatInfo *pComplexBeatInfo);
     void PauseAllSounds();
     void ResumeAllSounds();
     float GetEffectsMasterScalingFactor();

@@ -1538,11 +1538,6 @@ void CWorld::SetPedsChoking(float CenterX, float CenterY, float CenterZ, float R
     }
 }
 
-// the binary's names for Android's MI_FENCE, MI_FENCE2 and MI_ATM
-extern UInt16 miBarBarrier10;
-extern UInt16 miBarBarrier12;
-extern UInt16 miKmbAtm3;
-
 void CWorld::SetCarsOnFire(float CenterX, float CenterY, float CenterZ, float Radius, CEntity *pCulprit)
 {
     CVehiclePool &pool = CPools::GetVehiclePool();

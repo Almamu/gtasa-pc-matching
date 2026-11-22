@@ -342,8 +342,6 @@ bool CUserTracksStuff::InitializeUtrax()
     return true;
 }
 
-DWORD WINAPI writeUtraxThread(LPVOID pParam);
-
 // a decoder for one of the tracks, or NULL
 CAEStreamingDecoder *CUserTracksStuff::CreateDecoder(Int32 TrackID)
 {

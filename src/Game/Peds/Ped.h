@@ -298,7 +298,8 @@ private:
 public:
     eMoveState m_eMoveState;  // 0x534
     eMoveState m_eMoveStateAnim;  // 0x538
-    uint8 _pad53c[0x4];  // 0x53c: not declared yet
+    // libGTASA's DWARF member between m_eMoveStateAnim and m_nHealth, as here (Android's Ped.h too; was _pad53c)
+    eMoveState m_eStoredMoveState;  // 0x53c
     float m_nHealth;  // 0x540
     float m_nMaxHealth;  // 0x544
     float m_nArmour;  // 0x548
@@ -407,8 +408,8 @@ public:
     float GetDesireadHeading() const { return m_fDesiredHeading; }
     void SetCurrentHeading(const float fCurrentHeading) { m_fCurrentHeading = fCurrentHeading; }
     int8 GetWeaponSkill();
-    int8 GetWeaponSkill(eWeaponType WeaponType);
-    void SetGunFlashAlpha(bool bLeftHand);
+    int8 GetWeaponSkill(eWeaponType weaponType);
+    void SetGunFlashAlpha(bool bLHand);
     void ResetGunFlashAlpha();
     bool IsPedInControl();
     bool CanSetPedState();
@@ -462,11 +463,11 @@ public:
     float GetHealth() const { return m_nHealth; }
     bool IsWearingGoggles() { return m_pGogglesClump != NULL; }
     int32 GiveWeapon(eWeaponType weaponType, UInt32 ammoQuantity, bool GenerateOldWeaponPickup);
-    void GiveDelayedWeapon(eWeaponType weaponType, UInt32 ammoQuantity);
+    void GiveDelayedWeapon(eWeaponType weaponType, UInt32 ammo);
     void ClearWeapons();
     void GrantAmmo(eWeaponType weaponType, UInt32 ammoQuantity);
     void CreateDeadPedMoney();
-    void SetCurrentWeapon(eWeaponType Type);
+    void SetCurrentWeapon(eWeaponType weaponType);
     void SetWeaponLockOnTarget(CEntity *pEntLockOnTarget)
     {
         if (m_pEntLockOnTarget)
@@ -476,9 +477,9 @@ public:
             m_pEntLockOnTarget->RegisterReference(&m_pEntLockOnTarget);
     }
     int32 GetWeaponSlot(eWeaponType weaponType);
-    void SetCurrentWeapon(int32 Slot);
+    void SetCurrentWeapon(int weaponSlot);
     void AddWeaponModel(int32 weaponId);
-    void RemoveWeaponModel(int32 ModelIndex);
+    void RemoveWeaponModel(int32 weaponId);
     void RemoveWeaponAnims(int32 nWeaponType, float fBlendDelta);
     void CreateDeadPedWeaponPickups();
     void CreateDeadPedPickupCoors(float *pResultX, float *pResultY, float *pResultZ);

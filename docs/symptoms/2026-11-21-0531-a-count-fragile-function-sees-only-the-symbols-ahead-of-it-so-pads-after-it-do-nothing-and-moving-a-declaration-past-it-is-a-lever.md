@@ -47,3 +47,11 @@ and `static void LoadXtraCompsObject(const char *pLine);` (:181) after LoadPedOb
 so its room went from -2..0 to -3..+2. FileLoader.h's other fragile readers, Init_overlay (-25..+23) and shopping
 (-29..+32), kept their functions. So a pad after the function does nothing, but a backed payment ahead of it in a
 header the unit reads does.
+
+**Below every key (pay12, #3786).** The same goes for a whole unit. A change in a function defined below every key of
+every fragile function in its file costs nothing. #3774 reordered Camera.cpp into the original's emission order, which
+put `CCamera::Process` (Camera.cpp:14563) below all of Camera's keys. inl (#3772) had left the DWARF's `TempBeta`
+local (12521) and inlined `MakeAngleLessThan180` call (12692) out with "Camera has no room". pay12 added them
+(Camera.cpp:14688, 14798-14799). They cost 0 symbols in every fragile unit, with the same bytes, since cl drops the dead
+computation. So after a definition reorder, re-measure the leads whose cost was "no room" in that file: for the
+functions now below every key, the cost is 0.
