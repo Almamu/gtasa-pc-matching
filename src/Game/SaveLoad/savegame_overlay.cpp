@@ -196,7 +196,7 @@ void CGangWarsSaveStructure::Construct()
     m_RadarBlip = CGangWars::RadarBlip;
     m_bPlayerIsCloseby = CGangWars::bPlayerIsCloseby;
     m_TerritoryUnderControlPercentage = CGangWars::TerritoryUnderControlPercentage;
-    m_f54 = CGangWars::Difficulty;
+    m_Difficulty = CGangWars::Difficulty;
 }
 
 void CGangWarsSaveStructure::Extract()
@@ -227,7 +227,7 @@ void CGangWarsSaveStructure::Extract()
     CGangWars::RadarBlip = m_RadarBlip;
     CGangWars::bPlayerIsCloseby = m_bPlayerIsCloseby;
     CGangWars::TerritoryUnderControlPercentage = m_TerritoryUnderControlPercentage;
-    CGangWars::Difficulty = m_f54;
+    CGangWars::Difficulty = m_Difficulty;
 }
 
 bool CObject::Save()
