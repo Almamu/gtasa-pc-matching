@@ -30,3 +30,15 @@ another order than Android's text, so ivf left them as placeholders. `m_field2c`
 Splitting a pad into the DWARF's members (`_pad9c[0x10]` is exactly gpJpgTex, m_bStartUpFrontEndRequestedForPads,
 ScreenXOffset and ScreenYOffset) costs member symbols in every unit that reads the header, so price it with cwprobe
 first. Renaming a member costs none and doesn't change the layout.
+
+**A pad replaced by one member costs nothing; each extra member of a split costs 1 (mem, #3801).** mem renamed four
+placeholders by the same neighbour rule, with the same bytes and cwprobe `--full` keeping all 21 fragile functions:
+`CPed::_pad53c[4]` to `eMoveState m_eStoredMoveState` (Android Ped.h:308), `CGangWarsSaveStructure::m_f54` to
+`m_Difficulty` (Android's savegame_overlay.cpp:762/796 copy CGangWars::Difficulty through it), CMenuManager's
+`_pad94[4]` to `Int32 RenderScreenOnce` (Android Frontend.h:175), and CAnimBlendAssociation's `m_bUnknown*` bits to the
+DWARF's ABA_FLAG_* names. A pad that becomes exactly one member of its size is one declaration for one, so cost 0; a
+pad split into N members costs N-1 in every unit that reads the header. That left three splits blocked by count:
+`_pad9c[0x10]` into gpJpgTex, m_bStartUpFrontEndRequestedForPads, ScreenXOffset and ScreenYOffset (+3, breaks 52fe10),
+`_pad09[0x17]` into the five gallery members (+4, 52fe10), and `CAutoPilot::_pad52[8]` into the four ConstrainArea
+Int16s (+3, 5f8180 differs). `CObjectSaveStructure::_pad14` is mobile's `CCompressedMatrix` padding, a lead that needs
+that class in matrix.h.

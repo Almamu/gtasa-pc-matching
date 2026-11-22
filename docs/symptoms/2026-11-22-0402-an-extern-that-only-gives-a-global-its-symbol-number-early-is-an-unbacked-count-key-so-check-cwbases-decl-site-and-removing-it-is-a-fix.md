@@ -21,3 +21,21 @@ because functions defined above their data read them. So check each one with cwb
 [11-20-1814](2026-11-20-1814-an-extern-then-a-later-definition-orders-bss-by-the-definition-and-a-constructed-one-costs-numbers.md)'s
 keep-the-extern advice holds where a use above the definition needs the extern. Where only the count did, it was a
 lever.
+
+**What a redundant declaration costs (ext, #3802).** ext removed the local externs and prototypes Android's same file
+lacks where a header the unit reads declares the name or the unit defines it before any use: 33 in Camera.cpp (left
+over from #3774's reorder), PedGroup.cpp's two, train.cpp's `mod_Buoyancy`, Init_overlay.cpp's `RsRwInitialize` and
+about 16 in units with no fragile function, all with the same bytes. Two costs came out of it:
+
+- **a function redeclared in a .cpp costs again, 1 plus 1 per parameter, though a header declared it first.**
+  Init_overlay.cpp's `int RsRwInitialize(void *param);` (skeleton.h:182 declares it) was 2 symbols: its removal moved
+  5bd830's map by exactly 2 on e0e176ca8 (room -31..+3 to -31..+5), so the count is per declaration, not per name, as
+  [11-20-0038](2026-11-20-0038-parameter-names-cost-no-symbols-and-what-a-function-bodys-statements-cost.md) has it;
+- **a variable's extern ahead of its definition gives the variable its number there.** With Camera.cpp's 33 removed,
+  each takes its number at its definition, and as all 33 definitions are still ahead of Camera's keys, the four maps
+  didn't move (518500 -31..+21, 51a740 -3..+9, 51b120 -13..+29, 51b850 -8..+28). Only `pStoredCopPed` (camera.cpp:897),
+  a 518500 key, moved, by -6, inside its window.
+
+cwpredict models an extern's removal as -1 at its line and said UNKNOWN for Camera, so confirm a batch of removals
+with cwprobe, as ext did. Keep externs a function above the definition reads, those Android's same file has, and the
+`extern const` + definition pairs that give a namespace-scope const external linkage.

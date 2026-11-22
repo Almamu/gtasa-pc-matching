@@ -74,3 +74,21 @@ An UNKNOWN can go either way. For #3622's three Camera.cpp definitions at Androi
 `gHandShaker` and "BUSTED", or -6..-14 between "BUSTED" and `gHCM`, and nothing backed goes there, so the tag stays.
 Template static data members aren't modelled ("template not modelled"); datI's nine in TaskSeekEntity.h (#3694)
 measured 0 in every fragile unit with `cwprobe.py --full`.
+
+**cwpredict's symbol counter can be far off, both ways (blk, #3792).** It counts each hunk's symbols by the declaration
+tables, and two kinds of declaration aren't priced right:
+
+- **a class nothing in the unit instantiates, with in-class bodies, is overpriced.** Moving CTaskSimpleHitFromBehind
+  and CTaskSimpleHitWall into TaskAnims.h at Android's places (:377/:600, #1157's note) was predicted at +44 with
+  51a740 and 51b120 DIFFERS. try-func and cwprobe measured +4, and every fragile function kept (Camera -6..+6 to
+  -10..+2, EventHandler -20..+32 to -26..+28, TaskPolice +21 to +17). #3790 then landed the same move;
+- **an enumerator added to a class-scope enum is underpriced.** BULLETPROOF_CHEAT=61 and SUPERPUNCH_CHEAT=67 in
+  CCheat's eCheat (Android cheat.h:204/210, replacing Events.cpp's file-local enum) were counted 0, and UNKNOWN for
+  Stats' 55a780. They're +2 in every cheat.h reader: Stats -1..+0 to 0..0 (on its old +2 keep point), carctrl -2..+32
+  to -4..+32, Init_overlay -31..+3 to -31..+1.
+
+And it models an extern's or prototype's removal as -1 at its line, where a function's prototype is 1 plus its
+parameters (ext, #3802, in
+[11-22-0402](2026-11-22-0402-an-extern-that-only-gives-a-global-its-symbol-number-early-is-an-unbacked-count-key-so-check-cwbases-decl-site-and-removing-it-is-a-fix.md)).
+So read DIFFERS as "measure it": before calling a backed change count-blocked, run try-func on the fragile units, then
+cwprobe `--full` on the branch.

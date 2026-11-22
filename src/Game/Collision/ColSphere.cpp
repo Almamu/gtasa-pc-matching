@@ -101,29 +101,31 @@ bool CColSphere::IntersectEdge(const CVector &start, const CVector &end, CVector
     const float alpha = b * b - 4.0f * a * c;
     if (alpha < 0.0f)
         return false;
-
-    const float beta = CMaths::Sqrt(alpha);
-    const float tPlus = (-b + beta) / (2.0f * a);
-    const float tMinus = (-b - beta) / (2.0f * a);
-
-    if (tMinus > l || tPlus < 0.0f)
-        return false;
-
-    v2 = end;
-    if (tPlus < l)
+    else
     {
-        v2 = w;
-        v2 *= tPlus;
-        v2.FromAdd(start, v2);
-    }
+        const float beta = CMaths::Sqrt(alpha);
+        const float tPlus = (-b + beta) / (2.0f * a);
+        const float tMinus = (-b - beta) / (2.0f * a);
 
-    v1 = start;
-    if (tMinus > 0.0f)
-    {
-        v1 = w;
-        v1 *= tMinus;
-        v1.FromAdd(start, v1);
-    }
+        if (tMinus > l || tPlus < 0.0f)
+            return false;
 
-    return true;
+        v2 = end;
+        if (tPlus < l)
+        {
+            v2 = w;
+            v2 *= tPlus;
+            v2.FromAdd(start, v2);
+        }
+
+        v1 = start;
+        if (tMinus > 0.0f)
+        {
+            v1 = w;
+            v1 *= tMinus;
+            v1.FromAdd(start, v1);
+        }
+
+        return true;
+    }
 }

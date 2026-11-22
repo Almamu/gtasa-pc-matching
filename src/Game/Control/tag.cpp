@@ -164,9 +164,11 @@ uint8 CTagManager::GetAlpha(CEntity *pEntity)
 {
     if (pEntity->GetRwObject())
         return GetAlpha((RpAtomic *)pEntity->GetRwObject());
-
-    TagDesc *pTag = FindTagDesc(pEntity);
-    return pTag->m_alpha;
+    else
+    {
+        TagDesc *pTag = FindTagDesc(pEntity);
+        return pTag->m_alpha;
+    }
 }
 
 void CTagManager::SetAlphaInArea(CRect &area, uint8 alpha)

@@ -358,18 +358,18 @@ void CPlaceable::AllocateStaticMatrix()
 
 void CPlaceable::AllocateMatrix()
 {
-    if (!m_pMat)
+    if (m_pMat)
+        return;
+
+    CMatrixLink *pLink = gMatrixList.AddToList1();
+    if (!pLink)
     {
-        CMatrixLink *pLink = gMatrixList.AddToList1();
-        if (!pLink)
-        {
-            pLink = gMatrixList.GetLastInList1()->GetPrevious();
-            pLink->pPlaceable->RemoveMatrix();
-            pLink = gMatrixList.AddToList1();
-        }
-        pLink->pPlaceable = this;
-        m_pMat = &pLink->matrix;
+        pLink = gMatrixList.GetLastInList1()->GetPrevious();
+        pLink->pPlaceable->RemoveMatrix();
+        pLink = gMatrixList.AddToList1();
     }
+    pLink->pPlaceable = this;
+    m_pMat = &pLink->matrix;
 }
 
 void CPlaceable::SetMatrix(const CMatrix &mat)
