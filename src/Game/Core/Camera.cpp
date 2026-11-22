@@ -595,6 +595,8 @@ static uint32 gLastTime2PlayerCameraCollided = 0;
 // with them (Android's Camera.cpp:152-178). PLAYERFIGHT_TREND_SMOOTHING_CONST and the Tilt*
 // arrays are unused on PC, but its data has them with Android's values, between PLAYERFIGHT_LEVEL_SMOOTHING_CONST
 // (8cc39c) and ZOOM_ONE_DISTANCE (8cc3e0)
+// the DWARF's Camera.cpp:169 (Android's 134)
+CVector gTargetCoordsForLookingBehind;
 // the DWARF's Camera.cpp:171 (Android's 136)
 extern "C" bool gAllowScriptedFixedCameraCollision = false;
 static bool bDidWeProcessAnyCinemaCam = false;
@@ -637,6 +639,8 @@ float INIT_SYPHON_Z_OFFSET = -0.5f;
 float MAX_ANGLE_BEFORE_AIMWEAPON_JUMPCUT = 30.0f;
 bool TEST_FOLLOW_CAR_USING_FOLLOW_PED_CODE = true;
 static float DrunkRotation = 0.0f;
+// the DWARF's Camera.cpp:294 (Android's 225), between DrunkRotation (272) and gCinematicModeSwitchDir (297)
+CCamera TheCamera;
 int8 gCinematicModeSwitchDir = 1;
 Int32 CCam::CAM_BUMPED_SWING_PERIOD = 800;
 Int32 CCam::CAM_BUMPED_END_TIME = 600;
@@ -658,6 +662,8 @@ static bool JustGoneIntoObbeCamera = false;
 static float AvoidTheWallsFraction = 0.0f;
 static float AvoidTheWallsFractionSpeed = 0.0f;
 int32 gbCineyCamProcessedOnFrame = 0;
+// the DWARF's Camera.cpp:470 (Android's 316), after gbCineyCamProcessedOnFrame (384) and ahead of vecPedPosEst (504)
+CIdleCam gIdleCam;
 
 // the DWARF's lines 1535-1826 (BOAT_1STPERSON_* to ACQUIRED_FREEAIM_STATIC_LIM_B), in its order, as PC's .data has them
 // (8cc494-8cc53c). The rest of the camera's initialised data follows them in the .data, in Android's order, ahead of
@@ -1374,12 +1380,12 @@ void CCamera::AddShakeSimple(float durationMs, int32 shakeCamId, float degreeOfS
     m_shakeEndTime = m_shakeStartTime + durationMs;
 }
 
-// where the original has them (its DWARF's Camera.cpp:17533 and 17637: after the DW cinema cameras' globals, ahead of
-// WaveFunc). Process_DW_HeliChaseCam (51a740) reloads `this` and curTime after its search in the original's order only
-// while gHCM's number is 0-2 or 7-19 mod 64 (7 here, with the DWARF's unused locals of Process_AttachedCam and
-// IsTimeToExitThisDWCineyCamMode above), so accepting a draft above this moves it. ProcessArrestCamOne
-// (518500) follows TheCamera's number (39), TheText's (26) and the "BUSTED" string's (47): with TheCamera at 61,
-// "BUSTED" had to be at 61, 62 or 0 (symptoms 2026-11-14-2140, 2026-11-17-0300, 2026-11-17-1009 and 2026-11-17-1220)
+// the original's class (its DWARF's Camera.cpp:17533, Android's 13269), here ahead of its first member's definition in
+// the original's emission order (#3774). Android declares no extern gHCM, and nothing reads gHCM above its definition
+// (the DWARF's 17637), so it gets its number there (pay12). Process_DW_HeliChaseCam (51a740) reloads `this` and curTime
+// after its search in the original's order only while gHCM's number is in its window against gHandShaker's.
+// ProcessArrestCamOne (518500) follows TheCamera's number, TheText's and the "BUSTED" string's (symptoms
+// 2026-11-14-2140, 2026-11-17-0300, 2026-11-17-1009 and 2026-11-17-1220)
 // the DW heli chase camera's settings (gHCM); 0x9c bytes, as gHCM's vector constructor (84d770) has it
 class CHeliCamSettings
 {
@@ -1424,7 +1430,6 @@ public:
     void Reset();
     void RandomiseABit();
 };
-extern CHeliCamSettings gHCM[1];
 
 void CCamera::LerpFOV(float from, float to, float time, bool bSetSmoothEnds)
 {
@@ -2071,16 +2076,8 @@ void CCam::nullsub_301(int32, int32, int32, int32)
 {
 }
 
-// FAKEMATCH (#3622): defined here, away from Android's place, only to keep Camera's count-fragile functions in their
-// windows; Android's text contradicts the place (maintainer, 2026-11-20).
-// Android defines gTargetCoordsForLookingBehind, TheCamera and gIdleCam at its top (134, 225 and 316). Their .bss is in
-// definition order, after gHandShaker and before StoreMatrixForMirror, and here they keep gHCM's number (above) in
-// 51a740's window and the "BUSTED" literal's in 518500's: gHCM is at 14 mod 64 (0-2 and 7-19 match) and "BUSTED" at 61.
-// TheCamera and gIdleCam cost 10 numbers together, and gTargetCoordsForLookingBehind here rather than at the top takes 4
-// off both, which pays for weather.h's TwisterPos and TwisterIndex
-CVector gTargetCoordsForLookingBehind;
-CCamera TheCamera;
-CIdleCam gIdleCam;
+// Android's 9937 (the DWARF's 13337). The .bss's constructed run is in definition order: gHandShaker,
+// gTargetCoordsForLookingBehind, TheCamera and gIdleCam (at their Android places above, #3622), then this
 CMatrix StoreMatrixForMirror;
 
 // Android's 12184 and 13063-13085 (the DWARF's 16230 and 17343-17357), after StoreMatrixForMirror as the .bss's
