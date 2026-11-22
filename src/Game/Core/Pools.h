@@ -95,8 +95,20 @@ public:
     static CTaskAllocatorPool *ms_pTaskAllocatorPool;
     static CPedIntelligencePool *ms_pPedIntelligencePool;
     static CPedAttractorPool *ms_pPedAttractorPool;
-    static bool Save();
-    static bool Load();
+    // PC saves only the ped and object pools here, and stops if the peds fail. Inline: the original has their copies
+    // among GenericGameStorage_overlap.cpp's (5d0880, 5d0890), its one caller's (#3751)
+    static bool Save()
+    {
+        if (!SavePedPool())
+            return false;
+        return SaveObjectPool();
+    }
+    static bool Load()
+    {
+        if (!LoadPedPool())
+            return false;
+        return LoadObjectPool();
+    }
     static bool SavePedPool();
     static bool LoadPedPool();
     static bool SaveVehiclePool();

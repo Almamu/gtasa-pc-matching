@@ -51,8 +51,6 @@ _ZN6CPools14LoadObjectPoolEv,__placed_f5d4a40,0
 _ZN6CPools14SaveObjectPoolEv,__placed_f5d4940,0
 _ZN6CPools15LoadVehiclePoolEv,__placed_f5d2a20,0
 _ZN6CPools15SaveVehiclePoolEv,__placed_f5d4800,0
-_ZN6CPools4LoadEv,__placed_f5d0890,0
-_ZN6CPools4SaveEv,__placed_f5d0880,0
 _ZN6CRadar4LoadEv,__placed_f5d53c0,0
 _ZN6CRadar4SaveEv,__placed_f5d5860,0
 _ZN6CStats4LoadEv,__placed_f5d3bf0,0
@@ -114,8 +112,6 @@ _sub_5D56F0,__placed_f5d56f0,0
 def_5D2AA6,__placed_f5d2a20,660
 j_dummy_59ACD0_0,__placed_f5d28f0,0
 jpt_5D2AA6,__placed_f5d2a20,800
-loc_5d088a,__placed_f5d0880,10
-loc_5d089a,__placed_f5d0890,10
 loc_5d1b98,__placed_f5d1b80,24
 loc_5d1ba8,__placed_f5d1b80,40
 loc_5d1bad,__placed_f5d1b80,45

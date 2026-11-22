@@ -112,25 +112,7 @@ public:
 
 #include "../Peds/Ped.h"
 
-// 0x18c bytes (CPed::Save writes it with that size): Android's without the heading and the ped flags, laid out in
-// another order
-class CPedSaveStructure
-{
-public:
-    CVector m_Position;  // 0x00
-    float m_nHealth;  // 0x0c
-    float m_nArmour;  // 0x10
-    CWeapon m_WeaponSlots[13];  // 0x14
-    UInt8 m_CharCreatedBy;  // 0x180
-    int8 m_nCurrentWeapon;  // 0x181
-    uint8 m_nAreaCode;  // 0x182
-    int32 m_lastEntryExit;  // 0x184
-    uint8 m_nExtraMeleeCombo;  // 0x188
-    uint8 m_nExtraMeleeComboFlags;  // 0x189
-
-    void Construct(CPed *pPed);
-    void Extract(CPed *pPed);
-};
+// CPedSaveStructure is in Ped.h, where libGTASA's DWARF declares it
 
 #include "../Core/player.h"
 #include "../Core/Wanted.h"

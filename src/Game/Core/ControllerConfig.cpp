@@ -107,7 +107,7 @@ bool CControllerConfigManager::LoadSettings(int FileHandle)
         }
     }
 
-    if (FileIsValid && SettingsVersionNumber >= 6)
+    if (FileIsValid && SettingsVersionNumber >= SETTINGS_VERSION_NUM)
     {
         int ControllerAction;
         int CheckControllerAction = 0;
