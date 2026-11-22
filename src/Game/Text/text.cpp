@@ -40,22 +40,23 @@ static unsigned char FrenchUpperCaseTable[128] = {
 
 bool8 CKeyArray::Load(const UInt32 Bytes, int32 FileId, UInt32 *pNumCharsRead, bool8 LoadFromMemoryCard)
 {
+    Int32 C;
     Int32 SizeRead;
-    char c;
+    Char CharacterFromFile;
 
     Count = Bytes / sizeof(CKeyEntry);
 
     pBuffer = new CKeyEntry[Count];
 
-    for (UInt32 I = 0; I < Bytes; I++)
+    for (C = 0; C < Bytes; C++)
     {
         if (!LoadFromMemoryCard)
-            SizeRead = CFileMgr::Read(FileId, &c, 1);
+            SizeRead = CFileMgr::Read(FileId, &CharacterFromFile, 1);
 
         if (SizeRead != 1)
             return false;
 
-        ((char *)pBuffer)[I] = c;
+        ((char *)pBuffer)[C] = CharacterFromFile;
         (*pNumCharsRead)++;
     }
 
@@ -124,22 +125,23 @@ CKeyEntry *CKeyArray::BinarySearch(const UInt32 hash_key, CKeyEntry *pBuffer, In
 
 bool8 CData::Load(const UInt32 Bytes, int32 FileId, UInt32 *pNumCharsRead, bool8 LoadFromMemoryCard)
 {
+    Int32 C;
     Int32 SizeRead;
-    char c;
+    Char CharacterFromFile;
 
     Count = Bytes;
 
     pBuffer = new char[Bytes];
 
-    for (UInt32 I = 0; I < Bytes; I++)
+    for (C = 0; C < Bytes; C++)
     {
         if (!LoadFromMemoryCard)
-            SizeRead = CFileMgr::Read(FileId, &c, 1);
+            SizeRead = CFileMgr::Read(FileId, &CharacterFromFile, 1);
 
         if (SizeRead != 1)
             return false;
 
-        pBuffer[I] = c;
+        pBuffer[C] = CharacterFromFile;
         (*pNumCharsRead)++;
     }
 
@@ -300,18 +302,19 @@ void TextCopy(char *pOutStr, const char *pInStr)
 
 bool8 CText::ReadChunkHeader(ChunkHeader *pHead, int32 FileId, UInt32 *pNumCharsRead, bool8 LoadFromMemoryCard)
 {
+    Char CharacterFromFile;
+    UInt16 loop;
     Int32 SizeRead;
-    char c;
 
-    for (UInt16 I = 0; I < sizeof(ChunkHeader); I++)
+    for (loop = 0; loop < sizeof(ChunkHeader); loop++)
     {
         if (!LoadFromMemoryCard)
-            SizeRead = CFileMgr::Read(FileId, &c, 1);
+            SizeRead = CFileMgr::Read(FileId, &CharacterFromFile, 1);
 
         if (SizeRead != 1)
             return false;
 
-        ((char *)pHead)[I] = c;
+        ((char *)pHead)[loop] = CharacterFromFile;
         (*pNumCharsRead)++;
     }
 

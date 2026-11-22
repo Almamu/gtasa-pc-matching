@@ -1460,26 +1460,26 @@ CAutomobile::~CAutomobile()
 
 float CAutomobile::GetDooorAngleOpenRatio(uint32 iDoorIndex) const
 {
-    float fRatio = 0.0f;
+    float f = 0.0f;
     switch (iDoorIndex)
     {
     case CAR_DOOR_LF:
-        fRatio = GetDooorAngleOpenRatio(FRONT_LEFT_DOOR);
+        f = GetDooorAngleOpenRatio(FRONT_LEFT_DOOR);
         break;
     case CAR_DOOR_RF:
-        fRatio = GetDooorAngleOpenRatio(FRONT_RIGHT_DOOR);
+        f = GetDooorAngleOpenRatio(FRONT_RIGHT_DOOR);
         break;
     case CAR_DOOR_LR:
-        fRatio = GetDooorAngleOpenRatio(REAR_LEFT_DOOR);
+        f = GetDooorAngleOpenRatio(REAR_LEFT_DOOR);
         break;
     case CAR_DOOR_RR:
-        fRatio = GetDooorAngleOpenRatio(REAR_RIGHT_DOOR);
+        f = GetDooorAngleOpenRatio(REAR_RIGHT_DOOR);
         break;
     case CAR_WINDSCREEN:
-        fRatio = 0.0f;
+        f = 0.0f;
         break;
     }
-    return fRatio;
+    return f;
 }
 
 bool CAutomobile::IsDoorReady(uint32 iDoorIndex) const

@@ -1652,7 +1652,8 @@ int32 CVehicleModelInfo::GetNumRemaps()
 
 void CVehicleModelInfo::AddRemap(int16 txdIndex)
 {
-    m_remaps[GetNumRemaps()] = txdIndex;
+    int32 index = GetNumRemaps();
+    m_remaps[index] = txdIndex;
 }
 
 void CVehicleModelInfo::AddWheelUpgrade(int32 wheelClass, int32 model)

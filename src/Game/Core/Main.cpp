@@ -954,7 +954,8 @@ void FrontendIdle()
 
     AudioEngine.Service();
 
-    CameraSize(Scene.camera, NULL, CMaths::Tan(CDraw::GetFOV() * (PI / 360.0f)), CDraw::GetAspectRatio());
+    float ViewWindow = CMaths::Tan(CDraw::GetFOV() * (PI / 360.0f));
+    CameraSize(Scene.camera, NULL, ViewWindow, CDraw::GetAspectRatio());
     CVisibilityPlugins::SetRenderWareCamera(Scene.camera);
     RwCameraClear(Scene.camera, (RwRGBA *)&gColourTop, rwCAMERACLEARZ);
     if (!RsCameraBeginUpdate(Scene.camera))
@@ -1081,11 +1082,17 @@ RsEventStatus AppEventHandler(RsEvent event, void *param)
         return RsInitialize() ? rsEVENTPROCESSED : rsEVENTERROR;
 
     case rsCAMERASIZE:
-        CameraSize(Scene.camera, (RwRect *)param, CMaths::Tan(CDraw::GetFOV() * (PI / 360.0f)), 4.0f / 3.0f);
+    {
+        float ViewWindow = CMaths::Tan(CDraw::GetFOV() * (PI / 360.0f));
+        CameraSize(Scene.camera, (RwRect *)param, ViewWindow, 4.0f / 3.0f);
         return rsEVENTPROCESSED;
+    }
 
     case rsRWINITIALIZE:
-        return Initialise3D(param) ? rsEVENTPROCESSED : rsEVENTERROR;
+    {
+        RwBool rt = Initialise3D(param);
+        return rt ? rsEVENTPROCESSED : rsEVENTERROR;
+    }
 
     case rsRWTERMINATE:
         Terminate3D(param);
