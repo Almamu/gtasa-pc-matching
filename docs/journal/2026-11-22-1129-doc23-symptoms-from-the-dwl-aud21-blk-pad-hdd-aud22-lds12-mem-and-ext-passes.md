@@ -6,7 +6,7 @@ the branch is origin/main at 0276c70aa and nothing else needed merging. Claims w
 libGTASA's DWARF (nol5's `dw.pickle`): CPatrolRoute::Reverse's block (b 324 with a location before a 320 without),
 CEntityScanner's C2 DIE, particleProduceFootSplash's abstract DIE, the declaration parameters' names, and the source
 lines cited (Route.h, PedIntelligence.h, Ped.cpp, CustomCarPlateMgr.cpp, CustomRoadsignMgr.cpp, carctrl.cpp:4430,
-script7.cpp:645 against Android's :646, glass.h, VehicleAnimGroupData.h, TaskSeekEntity.cpp:355-365, Init_overlay.cpp).
+script7.cpp:646 against Android's :646, glass.h, VehicleAnimGroupData.h, TaskSeekEntity.cpp:355-365, Init_overlay.cpp).
 Two of dwl's rules were tested by compiling Android's text with r15c (`fm/vdep/acc.sh`; outputs in
 `~/.cache/gtasa-pc/fm/doc23/`).
 
