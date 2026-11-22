@@ -298,7 +298,8 @@ private:
 public:
     eMoveState m_eMoveState;  // 0x534
     eMoveState m_eMoveStateAnim;  // 0x538
-    uint8 _pad53c[0x4];  // 0x53c: not declared yet
+    // libGTASA's DWARF member between m_eMoveStateAnim and m_nHealth, as here (Android's Ped.h too; was _pad53c)
+    eMoveState m_eStoredMoveState;  // 0x53c
     float m_nHealth;  // 0x540
     float m_nMaxHealth;  // 0x544
     float m_nArmour;  // 0x548
