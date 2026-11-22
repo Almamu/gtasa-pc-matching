@@ -17,6 +17,6 @@ address,source,symbol,size,fill
 8a128c,src/Game/Vehicles/Heli.cpp,?SendDownSwat@CHeli@@QAE_NXZ,60,00
 8a552c,src/Game/Vehicles/Heli.cpp,_$S2,24,00
 8d338c,src/Game/Vehicles/Heli.cpp,?bPoliceHelisAllowed@CHeli@@2_NA,20,00
-8d33a0,src/Game/Vehicles/Heli.cpp,?EXTRA_HELI_ROTOR_SPIN_SPEED_MULT@?BC@??PreRender@CHeli@@UAEXXZ@4MA,4,00
+8d33a0,src/Game/Vehicles/Heli.cpp,?EXTRA_HELI_ROTOR_SPIN_SPEED_MULT@?BF@??PreRender@CHeli@@UAEXXZ@4MA,4,00
 8d33a4,src/Game/Vehicles/Heli.cpp,?TWEAK_HELI_FIRE_PAUSE@?EP@??ProcessControl@CHeli@@UAEXXZ@4MA,4,00
 c1c960,src/Game/Vehicles/Heli.cpp,?TestForNewRandomHelisTimer@CHeli@@2IA,352,00

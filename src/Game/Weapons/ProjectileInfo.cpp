@@ -489,9 +489,11 @@ void CProjectileInfo::Update()
                 // and Android's spelling leaves pProjInfo in ebx with no home slot (196 masked lines off)
                 pProjInfo->RemoveFXSystem(false);
 
-            if (pProjInfo->m_pEntProjectileOwner && pProjInfo->m_pEntProjectileOwner->GetType() == ENTITY_TYPE_PED &&
-                !((CPed *)pProjInfo->m_pEntProjectileOwner)->IsPointerValid())
-                pProjInfo->m_pEntProjectileOwner = NULL;
+            if (pProjInfo->m_pEntProjectileOwner)
+            {
+                if (pProjInfo->m_pEntProjectileOwner->GetType() == ENTITY_TYPE_PED && !((CPed *)pProjInfo->m_pEntProjectileOwner)->IsPointerValid())
+                    pProjInfo->m_pEntProjectileOwner = NULL;
+            }
 
             if ((pProjInfo->m_eProjectileType == WEAPONTYPE_REMOTE_SATCHEL_CHARGE ||
                  pProjInfo->m_eProjectileType == WEAPONTYPE_GRENADE || pProjInfo->m_eProjectileType == WEAPONTYPE_TEARGAS) &&
