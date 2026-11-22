@@ -12,11 +12,6 @@ static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/src/babinte
 extern RwPluginRegistry textureTKList;
 extern RwPluginRegistry texDictTKList;
 
-/* defined in plcore/rwstring.c */
-extern RwUInt32 _rwStringStreamGetSize(const RwChar *string);
-extern const RwChar *_rwStringStreamWrite(const RwChar *string, RwStream *stream);
-extern RwChar *_rwStringStreamFindAndRead(RwChar *string, RwStream *stream);
-
 typedef struct _rwStreamTexture rwStreamTexture;
 
 struct _rwStreamTexture
