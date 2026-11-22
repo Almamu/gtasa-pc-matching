@@ -57,6 +57,7 @@ void CTaskCategories::IsFollowPedTask(const CTask *pTask, bool &bIsFollowPedTask
 void CTaskCategories::IsFleePedTask(const CTask *pTask, bool &bIsFleePedTask, bool &bIsFleePlayerTask)
 {
     const CEntity *pFleeEntity = NULL;
+    bool bReturnValue = false;  // unused: libGTASA's DWARF (112, const 0)
     bIsFleePedTask = false;
     bIsFleePlayerTask = false;
 

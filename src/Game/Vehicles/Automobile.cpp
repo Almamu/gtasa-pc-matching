@@ -3165,6 +3165,7 @@ void CAutomobile::HydraulicControl()
     float fStdUpper, fStdLower, fStdLength;
     float fJackedUpper, fJackedLower, fJackedLength;
     uint16 i;
+    uint16 setting = 0;  // unused: libGTASA's DWARF (795, const 0)
     CVector posn;
 
     CPlayerPed *pPlayerPed = NULL;
@@ -3849,6 +3850,7 @@ void CAutomobile::DoHeliDustEffect(float power, float radiusMult)
     if ((GetVehicleType() == VEHICLE_TYPE_HELI && m_aWheelAngularVelocity[1] > 0.15f * 0.75f) ||
         GetVehicleType() == VEHICLE_TYPE_PLANE)
     {
+        bool bGround = false;  // unused: libGTASA's DWARF (11856, const 0)
         float waterlevel = -1000.0f;
 
         CColPoint testColPoint;

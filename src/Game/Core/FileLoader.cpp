@@ -799,6 +799,8 @@ void CFileLoader::LoadCollisionModel(uint8 *p, CColModel &colModel, const char *
 
     int32 i;
     int32 index;
+    int32 numDodgyTris = 0;  // numDodgyTris, numDodgyTris2 unused: libGTASA's DWARF (1455, 1456, const 0)
+    int32 numDodgyTris2 = 0;
 
     // as in LoadBoundingBox
     colModel.GetBoundSphere().m_fRadius = *(float *)p;

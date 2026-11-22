@@ -684,6 +684,7 @@ bool CWeapon::FireFromCar(CVehicle *pVehicle, bool LeftIsTrue_FalseIsRight, bool
     if (m_eState != WEAPONSTATE_READY && m_eState != WEAPONSTATE_FIRING)
         return false;
 
+    bool bWeaponFired = true;  // unused: libGTASA's DWARF (653, const 1)
     if (m_nAmmoInClip <= 0)
         return false;
 
@@ -2294,6 +2295,8 @@ bool CWeapon::FireM16_1stPerson(CPed *pEntity)
     }
 
     DoBulletImpact(pEntity, pHitEntity, &vecShotOrigin, &vecShotTarget, &colPoint, 0);
+
+    int32 nHeliDamage = 4;  // unused: libGTASA's DWARF (2677, const 4)
 
     if (pEntity->GetPedType() == PEDTYPE_PLAYER1 || pEntity->GetPedType() == PEDTYPE_PLAYER2)
     {

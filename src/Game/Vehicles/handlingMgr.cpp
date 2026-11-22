@@ -108,6 +108,8 @@ void cHandlingDataMgr::ConvertDataToGameUnits(tHandlingData *pHand)
 
     pHand->fCollisionDamageMultiplier = pHand->fCollisionDamageMultiplier * 2000.0f / pHand->fMass;
 
+    uint16 nCount = 0;  // unused: libGTASA's DWARF (397, const 0)
+
     // The original tests the speed on the way in and the thrust against the drag at the bottom, and works fThrust out on
     // every pass. Android's while (fSpeed > 0.0f && fDrag > fThrust), with fThrust 0 and fDrag 100 to begin with, tests
     // both on the way in, and a while with the second test at its bottom moves fThrust out of the loop

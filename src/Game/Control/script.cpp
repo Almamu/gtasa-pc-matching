@@ -3853,6 +3853,7 @@ Int8 CRunningScript::ProcessOneCommand()
         &CRunningScript::ProcessCommands2600To2699,
     };
     Int16 CurrentCommand;
+    Int8 ReturnValue = -1;  // unused: libGTASA's DWARF (4603, const -1)
     ScriptFunction fn;
 
     CTheScripts::CommandsExecuted++;

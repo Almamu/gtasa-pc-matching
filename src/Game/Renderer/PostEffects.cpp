@@ -1394,6 +1394,7 @@ void CPostEffects::SpeedFXManualSpeedForThisFrame(float fSpeed)
 
 void CPostEffects::SpeedFX(float speed)
 {
+    bool bDrawFXAsStrips = true;  // unused: libGTASA's DWARF (5923, const 1)
     bool bLeftView = false;
     bool bRightView = false;
     if (TheCamera.Cams[TheCamera.ActiveCam].DirectionWasLooking == LOOKING_LEFT)

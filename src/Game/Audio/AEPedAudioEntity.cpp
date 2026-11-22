@@ -269,6 +269,7 @@ void CAEPedAudioEntity::Terminate()
 void CAEPedAudioEntity::HandleFootstepEvent(tAudioEvent AudioEvent, float fVolumeOffsetdB, float fRelativeFrequency,
                                             UInt8 ForcedSurfaceType)
 {
+    Bool8 bLoadNewBank = FALSE;  // unused: libGTASA's DWARF (574, its location list starts at 0)
     short BankSlotID, SoundID;
     Int16 PlayPercentage = 0;
     float fEventVolume;

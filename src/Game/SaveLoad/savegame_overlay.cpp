@@ -1646,6 +1646,7 @@ void CTheScripts::Save()
     CRunningScript *pCurrActiveScript;
     UInt32 StackPointer;
     UInt16 ScriptIndex;
+    UInt16 number_of_scripts_written = 0;  // unused: libGTASA's DWARF (2510, const 0)
     Int32 ScriptSpaceIndex, BytesToSave;
 
     pTempProgramCounter = &ScriptSpace[3];

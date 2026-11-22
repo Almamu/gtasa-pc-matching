@@ -211,6 +211,8 @@ void CWeaponEffects::Render()
             }
             else
             {
+                // libGTASA's DWARF declares an unused float m_fSpread here (385, its location list holds
+                // 1.0f). Declared, it changes this function's bytes (10, from +a10): PC's text doesn't have it (RV)
                 RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)false);
                 RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)false);
                 RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)true);

@@ -110,6 +110,7 @@ void CAECutsceneTrackManager::CheckForPause()
 
 void CAECutsceneTrackManager::Service(int TrackPlayTime)
 {
+    int StreamIndex = 0;  // unused: libGTASA's DWARF (66, const 0)
     // Android has OldPlayTime as an unused local. PC keeps the last play time in a static that starts at -1
     static int OldPlayTime = -1;
 
