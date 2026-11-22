@@ -41,22 +41,22 @@ public:
     static void Update();
     static void DrawMessages();
     static uint16 ReadStatus();
-    static void StartFrenzy(eWeaponType ArgWeaponType, int32 ArgTimeLimit, uint16 NumKillsRequired,
-                            int32 ArgModelToKill, GxtChar *pArgStartMessage, int32 Arg2ndModelToKill,
-                            int32 Arg3rdModelToKill, int32 Arg4thModelToKill, bool ArgStandardSoundAndMessages,
+    static void StartFrenzy(eWeaponType ArgWeaponType, Int32 ArgTimeLimit, UInt16 NumKillsRequired,
+                            Int32 ArgModelToKill, GxtChar *pArgStartMessage, Int32 Arg2ndModelToKill,
+                            Int32 Arg3rdModelToKill, Int32 Arg4thModelToKill, bool ArgStandardSoundAndMessages,
                             bool bArgNeedHeadShot);
-    static void RegisterKillByPlayer(const CPed *pKilledPed, eWeaponType WeaponUsed, bool bHeadShot, int32 PlayerNo);
+    static void RegisterKillByPlayer(const CPed *pKilledPed, eWeaponType WeaponUsed, bool bHeadShot, Int32 PlayerNo);
     static void RegisterKillNotByPlayer(const CPed *pKilledPed, eWeaponType WeaponUsed);
-    static void RegisterCarBlownUpByPlayer(CVehicle *pDestroyedAuto, int32 Player);
+    static void RegisterCarBlownUpByPlayer(CVehicle *pDestroyedAuto, Int32 Player);
     static bool ThisPedShouldBeKilledForFrenzy(const CPed *pPed);
     static bool ThisVehicleShouldBeKilledForFrenzy(const CVehicle *pVeh);
     static bool FrenzyOnGoing();
     static void ResetOnPlayerDeath();
     static void FailKillFrenzy();
-    static void ResetModelsKilledByPlayer(int32 PlayerIndex);
-    static int16 QueryModelsKilledByPlayer(int32 ModelIndex, int32 PlayerIndex);
-    static int32 FindTotalPedsKilledByPlayer(int32 PlayerIndex);
-    static uint8 CalcFade(uint32 Time, uint32 Start, uint32 End);
+    static void ResetModelsKilledByPlayer(Int32 PlayerIndex);
+    static int16 QueryModelsKilledByPlayer(Int32 ModelIndex, Int32 PlayerIndex);
+    static int32 FindTotalPedsKilledByPlayer(Int32 PlayerIndex);
+    static uint8 CalcFade(UInt32 Time, UInt32 Start, UInt32 End);
     static void DealWithWeaponChangeAtEndOfFrenzy();
-    static bool CheckDamagedWeaponType(int32 DamagedBy, int32 GeneralWeaponType);
+    static bool CheckDamagedWeaponType(Int32 DamagedBy, Int32 GeneralWeaponType);
 };

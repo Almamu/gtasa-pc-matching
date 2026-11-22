@@ -301,7 +301,7 @@ public:
     void DrawBackground();
     void CalculateMapLimits(float *pTop, float *pBottom, float *pLeft, float *pRight);
     void DrawWindow(const CRect &Rectangle, char *Header, uint8 FadedAmount, CRGBA colour, uint8 swirls,
-                    uint8 background);
+                    bool8 background);
     void DrawFrontEnd();
     void Process();
     void UnloadTextures();
@@ -314,7 +314,7 @@ public:
     void ProcessUserInput(bool8 GoDownMenu, bool8 GoUpMenu, bool8 EnterMenuOption, bool8 GoBackOneMenu, Int8 LeftRight);
     float StretchX(float x);
     float StretchY(float y);
-    void SwitchToNewScreen(int8 newCurrentScreen);
+    void SwitchToNewScreen(Int8 newCurrentScreen);
     void CheckSliderMovement(int8 LeftRight);
     // libGTASA's DWARF declares this (Frontend.h:452); no libGTASA unit defines it: a payment (#3499)
     void ProcessControllerInput();

@@ -839,7 +839,7 @@ public:
         return m_eventGroup.Add(rEvent, bForcePersistence);
     }
     bool HasEvent(const CEvent *pEvent) const { return m_eventGroup.HasEvent(pEvent); }
-    void FlushImmediately(const bool bLocked);
+    void FlushImmediately(const bool bRestartDefaultTasks);
     void ClearTasks(const bool bClearMainTask, const bool bClearSecondaryTask);
     bool IsFriendlyWith(const CPed &otherPed) const;
     bool IsThreatenedBy(const CPed &otherPed) const;
@@ -916,7 +916,7 @@ public:
     }
     CTask *FindTaskPrimaryByType(const int iType) const { return m_taskManager.FindTaskByType(TASK_PRIORITY_PRIMARY, iType); }
     CTask *FindTaskDefaultByType(const int iType) const { return m_taskManager.FindTaskByType(TASK_PRIORITY_DEFAULT, iType); }
-    CTask *FindTaskByType(Int32 Type) const;
+    CTask *FindTaskByType(const int iType) const;
     int GetMoveStateFromGoToTask() const;
     CVehicle *IsInACarOrEnteringOne();
     class CTaskSimpleUseGun *GetTaskUseGun() const;
@@ -931,7 +931,7 @@ public:
     }
     CTaskSimpleSwim *GetTaskSwim() const;
     void SetTaskDuckSecondary(uint16 nTime);
-    class CTaskSimpleHoldEntity *GetTaskHold(bool bIgnoreCheckingForSimplestActiveTask) const;
+    class CTaskSimpleHoldEntity *GetTaskHold(const bool bOnlyReturnSecondaryTask) const;
     class CTaskSimpleJetPack *GetTaskJetPack() const;
     class CTaskSimpleInAir *GetTaskInAir() const;
     class CTaskSimpleClimb *GetTaskClimb() const;

@@ -8,7 +8,7 @@ static and function the DWARF lists is declared. `_RpClumpClone` (749f70, FAKEMA
 free lists and their parameters to the top of baclump.c, because beside their setters, where the DWARF declares them
 (decl_lines 1662-1694), RpClumpClone needed 3 more declarations ahead of DestroyClumpCamera. Before that, the pad was 5
 unused externs (#3236). The two reloads where its atomic loop's exits join follow a symbol-number window
-(baclump.c:1846-1855).
+(baclump.c:1847-1855).
 
 **Try:** compare the file's type declarations with the DWARF's type DIEs whose decl_file is the unit, too. The front
 end numbers each struct tag and typedef as it does a global, so a type that our file folded into another one is a

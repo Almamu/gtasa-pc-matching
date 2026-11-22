@@ -786,7 +786,7 @@ public:
     void Process();
     void CamControl();
     void ProcessFade();
-    void SetRwCamera(RwCamera *pCamera);
+    void SetRwCamera(RwCamera *pRwCamera);
     Bool8 Get_Just_Switched_Status();
     int GetLookDirection();
     void SetFadeColour(UInt8 RedFade, UInt8 GreenFade, UInt8 BlueFade);
@@ -836,7 +836,7 @@ public:
     void StopCooperativeCamMode();
     void AllowShootingWith2PlayersInCar(bool bArg);
     void UpdateAimingCoors(const CVector &NewAimingCoors);
-    void SetPercentAlongCutScene(float Percent);
+    void SetPercentAlongCutScene(float Percentage);
     void TakeControl(CEntity *NewTarget, Int16 CamMode, Int16 CamSwitchStyle, int WhoIsTakingControl);
     void TakeControlNoEntity(const CVector &TargetCoors, Int16 CamSwitchStyle, int WhoIsTakingControl);
     // Android's accessors, declared there with no body: PC's are inline, as the copies carctrl.cpp (420be0-420c30) and
@@ -885,8 +885,8 @@ public:
         return IsSphereVisible(posn, radius, &m_matInverse) ? true : false;
     }
     void SetCameraUpForMirror();
-    void DealWithMirrorBeforeConstructRenderList(bool bActiveMirror, CVector MirrorNormal, float MirrorV,
-                                                 CMatrix *pMat);
+    void DealWithMirrorBeforeConstructRenderList(bool bMirrorActive, CVector MirrorNormal, float MirrorV,
+                                                 CMatrix *pMatrix);
     void RestoreCameraAfterMirror();
     CMatrix &GetMatrix() { return m_cameraMatrix; }
     float GetGaitSway() { return m_fGaitSwayBuffer; }

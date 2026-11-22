@@ -142,8 +142,8 @@ public:
     static void StoreCarLightShadow(CVehicle *pCar, Int32 ID, RwTexture *pTexture, CVector *pShadowPos, float ForwardX,
                                     float ForwardY, float SideX, float SideY, UInt8 Red, UInt8 Green, UInt8 Blue,
                                     float Radius);
-    static void StoreShadowForPedObject(CEntity *pPed, float fDisplacementX, float fDisplacementY, float fFrontX,
-                                        float fFrontY, float fSideX, float fSideY);
+    static void StoreShadowForPedObject(CEntity *pPed, float ShadowDisplacementX, float ShadowDisplacementY, float ShadowFrontX,
+                                        float ShadowFrontY, float ShadowSideX, float ShadowSideY);
     // bool in Android, but PC's leaves al alone and CRealTimeShadowManager::Update never asks
     static void StoreRealTimeShadow(CPhysical *pPhysical, float ShadowDisplacementX, float ShadowDisplacementY,
                                     float ShadowFrontX, float ShadowFrontY, float ShadowSideX, float ShadowSideY);
@@ -188,8 +188,8 @@ public:
                                       float ForwardY, float SideX, float SideY, Int16 Brightness);
     static void TidyUpShadows();
     static void GunShotSetsOilOnFire(const CVector *pShotStart, const CVector *pShotEnd);
-    static void AffectColourWithLighting(UInt8 shadowType, UInt8 lightingMult, UInt8 origR, UInt8 origG, UInt8 origB,
-                                         UInt8 *r, UInt8 *g, UInt8 *b);
+    static void AffectColourWithLighting(uint8 shadowType, uint8 lightingMult, uint8 origR, uint8 origG, uint8 origB,
+                                         uint8 *r, uint8 *g, uint8 *b);
 };
 
 class RenderBuffer
@@ -199,7 +199,7 @@ class RenderBuffer
 
 public:
     static void ClearRenderBuffer();
-    static void StartStoring(Int32 IndicesWeNeed, Int32 VerticesWeNeed, RwImVertexIndex **ppIndex,
+    static void StartStoring(int32 IndicesWeNeed, int32 VerticesWeNeed, RwImVertexIndex **ppIndex,
                              RwIm3DVertex **ppVertex);
     static void StopStoring();
     static void RenderStuffInBuffer();
