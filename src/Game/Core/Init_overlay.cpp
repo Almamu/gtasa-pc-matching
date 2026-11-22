@@ -155,7 +155,6 @@ void D3DPoolsInitialise();  // PC only: called before CTxdStore::Initialise
 RwCamera *CameraCreate(RwInt32 width, RwInt32 height, RwBool zBuffer);
 RpWorld *LightsCreate(RpWorld *world);
 void InitModelIndices();
-int RsRwInitialize(void *param);
 void D3DPoolsSetEnabled(int);
 // defined in WeaponInfo.cpp
 extern CWeaponInfo aWeaponInfo[80];

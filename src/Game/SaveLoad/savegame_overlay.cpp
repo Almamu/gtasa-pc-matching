@@ -1322,8 +1322,6 @@ bool CPools::SaveObjectPool()
 
 
 extern int8 gbCineyCamMessageDisplayed;
-extern bool gbLARiots;
-extern bool gbLARiots_NoPoliceCars;
 
 void CSimpleVariablesSaveStructure::Construct()
 {
