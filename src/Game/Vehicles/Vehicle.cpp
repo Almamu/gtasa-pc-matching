@@ -3572,6 +3572,7 @@ void CVehicle::FirePlaneGuns()
     {
         eWeaponType iWeaponType;
         bool bDualCannons;
+        bool bSimultaneousFire = true;  // unused: libGTASA's DWARF (9781, const 1)
         int iShakeFreq;
 
         // each case sets all three here (the original has no defaults set before the switch)

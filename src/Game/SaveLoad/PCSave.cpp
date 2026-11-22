@@ -64,6 +64,8 @@ bool C_PcSave::DeleteSlot(int8 SlotNumber)
 
     char FileToUse[260];
     int32 FileHandle;
+    int AmountWritten = 0;  // AmountWritten, AmountToGo unused: libGTASA's DWARF (452 const 0, 453 const 300000)
+    int AmountToGo = 300000;
 
     sprintf(FileToUse, "%s%i.b", DefaultPCSaveFileName, SlotNumber + 1);
 
@@ -89,6 +91,7 @@ void C_PcSave::PopulateSlotInfo()
     int SlotIndex;
     int32 FileHandle;
     char *MonthName = NULL;
+    bool FileDataNotCorrupt = true;  // unused: libGTASA's DWARF (202, const 1)
     char *TempCorruptedMessage;  // the original's DWARF names it and declares it here
     CSimpleVariablesSaveStructure slotData;
 

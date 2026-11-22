@@ -194,6 +194,7 @@ CVector CCarEnterExit::GetPositionToOpenCarDoor(const CVehicle &vehicle, const i
     CVector vecPositionToRunAnim;
     CVector vecPositionOfCar;
     float fWideVehicleXBlendOffset = 0.0f;
+    bool bRearDoor = false;  // unused: libGTASA's DWARF (783, const 0)
     CVehicle *pVehicle = (CVehicle *)&vehicle;
 
     CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(vehicle.GetModelIndex());

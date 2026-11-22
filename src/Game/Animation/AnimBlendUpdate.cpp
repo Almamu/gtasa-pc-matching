@@ -130,6 +130,8 @@ void RpAnimBlendClumpUpdateAnimations(RpClump *pClump, float fTimeStep, bool bOn
     int32 index;
     float averageTime = 0.0f;
     float blendSum = 0.0f;
+    uint32 nodeAddr = 0;  // nodeAddr, addr unused: libGTASA's DWARF (270, 271, const 0)
+    uint32 addr = 0;
 
     gpAnimBlendClump = pAnimBlendClump;
 

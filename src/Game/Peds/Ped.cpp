@@ -597,6 +597,7 @@ void CPed::SetPedPositionInCar()
     CVector vecLocalSeatPosition;
     CVector vecFinalPosition;
     CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(m_pMyVehicle->GetModelIndex());
+    bool bFoundOldAnim = false;  // unused: libGTASA's DWARF (8535, const 0)
 
     CMatrix Matrix(m_pMyVehicle->GetMatrix());
     CMatrix Matrix2;

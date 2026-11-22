@@ -385,6 +385,7 @@ int32 CFileLoader::LoadClumpObject(const char *pLine)
     char name[24];
     char txdname[24];
     CClumpModelInfo *pModel;
+    float lodDistance = 2000.0f;  // unused: libGTASA's DWARF (1367, its location list holds 2000.0f)
 
     if (sscanf(pLine, "%d %s %s", &id, name, txdname) != 3)
         return -1;
@@ -2324,6 +2325,7 @@ void CFileLoader::LoadTimeCyclesModifier(const char *pLine)
 
 void CStreaming::LoadCdDirectory()
 {
+    int32 prevModel = -1;  // unused: libGTASA's DWARF (4652, const -1)
     int32 i;
 
     ms_imageOffsets[0] = 0;

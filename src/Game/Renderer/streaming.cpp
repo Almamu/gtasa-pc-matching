@@ -1966,6 +1966,8 @@ void CStreaming::RequestAllModels()
 // The cracked exe jumps into .HOODLUM at this function's start, so the protection rewrote these bytes
 void CStreaming::RemoveAllUnusedModels()
 {
+    bool bOnHardDrive = false;  // unused: libGTASA's DWARF (3881, const 0)
+
     for (int32 i = 0; i < 50; i++)
         RemoveLoadedVehicle();
 

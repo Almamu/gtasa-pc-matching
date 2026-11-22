@@ -254,6 +254,8 @@ void WriteVideoCardCapsFile()
 // multiply after, which cl folds into one constant)
 void ConvertingTexturesScreen(uint32 num, uint32 total, const char *pMsg)
 {
+    float y = 80.0f;  // unused: libGTASA's DWARF (439, its location list holds 80.0f)
+
     MessageLoop();
 
     if (DoRWStuffStartOfFrame(0, 0, 0, 0, 0, 0, 255))

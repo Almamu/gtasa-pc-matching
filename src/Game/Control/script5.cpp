@@ -637,7 +637,8 @@ void CTheScripts::ReadObjectNamesFromScript()
 
 void CTheScripts::UpdateObjectIndices()
 {
-    UInt16 ObjectLoop;
+    UInt16 ObjectLoop, ModelLoop = 0;  // ModelLoop, Found unused: libGTASA's DWARF (7175, 7176, const 0)
+    Bool8 Found = FALSE;
 
     for (ObjectLoop = 1; ObjectLoop < NumberOfUsedObjects; ObjectLoop++)
     {

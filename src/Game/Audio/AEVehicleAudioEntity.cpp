@@ -1550,6 +1550,7 @@ float CAEVehicleAudioEntity::GetVehicleDriveWheelSkidValue(CVehicle *pVehicle, i
 {
     float fRatio = 0.0f;
     CVector vecTurnSpeed;
+    float fSpin = 0.0f;  // unused: libGTASA's DWARF (5588, its location list holds 0.0f)
     float fAbsVel;
 
     if (!bDriveSkidOn)
@@ -1588,7 +1589,9 @@ float CAEVehicleAudioEntity::GetVehicleNonDriveWheelSkidValue(CVehicle *pVehicle
                                                               cTransmission *pTransmission, float fSpeed)
 {
     float fRatio = 0.0f;
+    float fSpin = 0.0f;  // fSpin, fGas unused: libGTASA's DWARF (5648, 5651, location lists 0.0f)
     CVector vecTurnSpeed;
+    float fGas = 0.0f;
     float fAbsVel;
 
     if (!bNonDriveSkidOn)
@@ -6632,6 +6635,7 @@ void CAEVehicleAudioEntity::ProcessPlayerBicycle(cVehicleParams &vp)
 void CAEVehicleAudioEntity::ProcessVehicleSirenAlarmHorn(cVehicleParams &VehicleParams)
 {
     Bool8 bHornOn = FALSE;
+    Bool8 bAlarmOn = FALSE;  // unused: libGTASA's DWARF (8508, const 0)
     Bool8 bSirenOn = FALSE;
     Bool8 bFastSirenOn = FALSE;
 

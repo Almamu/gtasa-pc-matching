@@ -413,6 +413,7 @@ bool CTaskComplexHitPedWithCar::HitKillsPed(CPed *pPed) const
 bool CTaskComplexHitPedWithCar::HitHurtsPed(CPed *pPed) const
 {
     const float fMinDamageImpulse = pPed->IsPlayer() ? ms_fMinPlayerDamageImpulse : ms_fMinDamageImpulse;
+    bool bReturnValue = false;  // unused: libGTASA's DWARF (698, const 0)
     if (m_fImpulseMagnitude > fMinDamageImpulse)
         return true;
     else if (pPed->m_vecDamageNormal.z < -0.8f && m_fImpulseMagnitude > 3.0f)

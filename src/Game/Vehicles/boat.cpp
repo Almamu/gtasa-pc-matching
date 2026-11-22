@@ -835,6 +835,7 @@ void CBoat::Teleport(CVector NewCoors, Bool8 bClearOrientation)
 void CBoat::DisplayHandlingData()
 {
     char szBuffer[64];
+    int x = 1, y = 3;  // unused: libGTASA's DWARF (1282; x const 1, y's location list starts at 3)
 
     sprintf(szBuffer, "Thrust %3.2f", pHandling->Transmission.m_fEngineAcceleration * pHandling->fMass);
 
@@ -844,6 +845,7 @@ void CBoat::DisplayHandlingData()
 void CBoat::ModifyHandlingValue(const bool &bPlus)
 {
     float fSign = -1.0f;
+    int nSign = 1;  // unused: libGTASA's DWARF (1321, const 1)
 
     if (bPlus)
         fSign = 1.0f;

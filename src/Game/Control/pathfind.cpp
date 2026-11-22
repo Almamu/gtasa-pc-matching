@@ -1145,6 +1145,7 @@ float CPathFind::CalcRoadDensity(float TestX, float TestY)
 {
     float DensityCount = 0.0f;
     Int32 Region, Node, Link;
+    Int32 DbgNodesInArea = 0;  // unused: libGTASA's DWARF (2950, const 0)
     float DeltaX, DeltaY, Length;
     CPathNode *pNode, *pOtherNode;
     CNodeAddress OtherNode;
@@ -1465,7 +1466,9 @@ Int32 CPathFind::RecordNodesInCircle(const CVector &Centre, const float Radius, 
                                      CNodeAddress *Nodes, bool bIgnoreSwitchedOff, bool bIgnoreBetweenLevels,
                                      bool bIgnoreAlreadyFound, bool bBoatNodes, bool bIgnoreInteriors)
 {
-    Int32 Region, Node;
+    // ClosestNode and ClosestDist are unused: libGTASA's DWARF (4040 const 0, 4041 10000.0f)
+    Int32 Region, ClosestNode = 0, Node;
+    float ClosestDist = 10000.0f;
     Int32 StartNode, EndNode;
     Int32 iNoOfNodes = 0;
 
@@ -1924,6 +1927,8 @@ void CPathFind::UpdateStreaming(bool bForceLoad)
                 }
             }
         }
+
+        Int32 NumRegionsToBeLoaded = 0;  // unused: libGTASA's DWARF (6142, const 0)
 
         if (bActiveRequestForRegions)
         {

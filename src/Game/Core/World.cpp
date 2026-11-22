@@ -1564,6 +1564,7 @@ void CWorld::UseDetonator(CEntity *pUser)
     CVehiclePool &VehiclePool = CPools::GetVehiclePool();
     CVehicle *pVeh;
     Int32 i = VehiclePool.GetSize();
+    Int16 Count = 0;  // unused: libGTASA's DWARF (4348, const 0)
     while (i--)
     {
         pVeh = VehiclePool.GetSlot(i);
@@ -3024,6 +3025,7 @@ void CWorld::PrintCarChanges()
     CVehiclePool &VehiclePool = CPools::GetVehiclePool();
     CVehicle *pVeh;
     Int32 i = VehiclePool.GetSize();
+    Int16 Count = 0;  // unused: libGTASA's DWARF (4627, const 0)
     UInt32 MINow;
     while (i--)
     {

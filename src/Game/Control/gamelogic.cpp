@@ -1066,6 +1066,7 @@ void CGameLogic::RestorePlayerStuffDuringResurrection(CPlayerPed *pPlayerPed, CV
     CTimeCycle::StopExtraColour(false);
     CPostEffects::EffectsOff();
 
+    bool bRebuildPlayer = false;  // unused: libGTASA's DWARF (1188, const 0)
     CPedClothesDesc *pClothes = pPlayerPed->GetPlayerData()->m_pClothes;
 
     if (pClothes->GetModel(CLOTHES_EXTRA1))

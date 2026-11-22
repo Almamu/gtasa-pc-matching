@@ -851,6 +851,7 @@ void CMenuManager::DrawContollerScreenExtraText(int StartingYPos)
     for (OptionToDisplay = 0; OptionToDisplay < NumOptions; OptionToDisplay++)
     {
         x_pos = StretchX(240.0f);
+        UInt32 TimeForFlash = 1500;  // unused: libGTASA's DWARF (944, const 1500)
 
         for (int8 OptionOrderToDisplay = FIRST; OptionOrderToDisplay < NUM_OR_ORDER_STATES; OptionOrderToDisplay++)
         {
@@ -1439,6 +1440,7 @@ void CMenuManager::DrawControllerBound(uint16 StartingYPos, bool bOppositeScreen
     {
         x_pos = StretchX(270.0f);
         char *NoOptionSetText;
+        UInt32 TimeForFlash = 1500;  // unused: libGTASA's DWARF (1073, const 1500)
         int OptionOrderToDisplay = FIRST;
         int NumOfOptionsFoundWithOrder = 0;
 

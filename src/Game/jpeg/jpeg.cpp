@@ -65,6 +65,8 @@ void BufferTermDestination(j_compress_ptr cinfo)
 
 boolean BufferFillInputBuffer(j_decompress_ptr cinfo)
 {
+    int32 bytes = sizeof(jpegBuffer);  // unused: libGTASA's DWARF (190, const 204800)
+
     memcpy(jpegBuffer, FrontEndMenuManager.gallery_image_buffer + gBufferId, sizeof(jpegBuffer));
 
     cinfo->src->next_input_byte = jpegBuffer;
@@ -256,6 +258,7 @@ bool8 JPegDecompressToVramFromBuffer(RwRaster *pRaster, char **buffer)
 
     gBufferId = 0;
 
+    int32 bytes = sizeof(jpegBuffer);  // unused: libGTASA's DWARF (451, const 204800)
     memcpy(jpegBuffer, FrontEndMenuManager.gallery_image_buffer, sizeof(jpegBuffer));
 
     src_mgr.init_source = InitSource;

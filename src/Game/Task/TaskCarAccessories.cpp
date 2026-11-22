@@ -2160,6 +2160,7 @@ void CTaskSimpleCarSetPedOut::PositionPedOutOfCollision(CPed *pPed, CVehicle *pV
 bool CTaskSimpleCarSetPedOut::ProcessPed(CPed *pPed)
 {
     CVector vecNewPosition;
+    bool bAlreadySetMoveState = false;  // unused: libGTASA's DWARF (4082, const 0)
     pPed->SetUsesCollision(true);
     pPed->m_nPedFlags.bInVehicle = false;
     pPed->UpdateStatLeavingVehicle();

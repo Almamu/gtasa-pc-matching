@@ -1089,6 +1089,8 @@ void CWaterLevel::RenderTransparentWater()
         return;
     }
 
+    // unused: libGTASA's DWARF (4401, const 0)
+    bool bIgnorePosX = false, bIgnoreNegX = false, bIgnorePosY = false, bIgnoreNegY = false;
 }
 
 void CWaterLevel::SyncWater()
