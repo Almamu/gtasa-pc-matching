@@ -24,3 +24,8 @@ Only for float getters: under cl 13 a bracket round an integer or a pointer leav
 ([11-21-0004](2026-11-21-0004-a-redundant-float-bracket-is-one-paren-node-plus-one-on-every-later-tv-and-four-other-forms-give-the-same.md),
 crL), so an int or enum getter's bracket can't change its callers. That leaves out #2814's TaskAttack site, whose
 getter is GetWeaponState, an enum. #1162's is GetMatrix(), which returns a reference, and crY didn't try it.
+
+aud23's column test (`~/.cache/gtasa-pc/fm/aud23/paren`, two small r15c compiles): in `float GetB() { return (m_B);
+}` the inlined load's row is at `m_B`'s column, one past the bracket, and in `V *GetP() { return &m_P; }` at `m_P`'s,
+one past the `&`. So the row follows the member's name, whatever is written before it; `return(x)`, with no space,
+puts the member where `return x` has it, so only a known header text tells a bracket from a space.

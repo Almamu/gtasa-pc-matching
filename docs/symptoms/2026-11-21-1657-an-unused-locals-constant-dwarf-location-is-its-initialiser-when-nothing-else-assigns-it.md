@@ -33,3 +33,7 @@ location list with two entries, `=0 =1`, is an initialiser and a later store
 So check Android's text for stores before you use the constant as the initialiser. nol5's scan of all 9443 mapped
 functions found the last six (`~/.cache/gtasa-pc/fm/nol5/kit/chk.py`, rule a). It also hit CProjectileInfo::Update's
 `fx`/`fy`/`fz`, whose constants were already tried under the #2820 tag.
+
+nol6 (#3814) found 216 more by scanning for locals our text lacks entirely, not only those it declares without a
+value, and declared 59 of them; one in 60 tries moved the bytes
+([11-22-1543](2026-11-22-1543-a-dwarf-local-with-a-constant-that-our-text-lacks-entirely-is-byte-neutral-almost-always-so-sort-a-scans-hits-by-androids-use-count.md)).

@@ -17,3 +17,8 @@ unit calls the inline. lds12 (#3799) measured two DWARF locals:
 +1 per local). On e0e176ca8 Init_overlay had room for +3. After #3795's Pad.h declarations it had none (0..0 on
 7da0de65e), and either local alone breaks 5bd830 at 0x5bda21. So both stay leads, waiting on a backed payment in
 Init_overlay's stream.
+
+pay13 (#3812) landed both (glass.h:79, VehicleAnimGroupData.h:146), +1 each in Init_overlay only of the fragile
+units, paid with Android's RWMBR includes in Init_overlay.cpp. aud23 (#3816) found that payment unbacked for PC
+([11-22-1527](2026-11-22-1527-androids-rwmbr-renderware-includes-are-mobiles-source-build-so-theyre-no-backed-count-payment-for-pc.md)),
+so until a backed one replaces it, the two locals' room rests on a pad.
