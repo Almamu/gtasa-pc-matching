@@ -2384,8 +2384,11 @@ void CTaskComplexUseMobilePhone::RemovePhoneModel(CPed *pPed)
 
 bool CTaskComplexUseMobilePhone::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
 {
-    // returns from each branch, where Android keeps a result in rt: the original passes the priority as the constant
-    // and loads iPriority before `this`; it also clears bUsingMobilePhone (0x478) before bDontAcceptIKLookAts (0x474)
+    // FAKEMATCH (#3818): returns from each branch, where libGTASA has Android's `bool rt = false;` at function scope
+    // (DWARF, const 0), `rt = m_pSubTask->MakeAbortable(...)` (row 5950:20) and one `return rt;`. That form, with PC's
+    // constant priority and store order kept, is 241 bytes off (0x111 against 0x110). The original passes the priority
+    // as the constant and loads iPriority before `this`; it also clears bUsingMobilePhone (0x478) before
+    // bDontAcceptIKLookAts (0x474)
     if (iPriority == ABORT_PRIORITY_IMMEDIATE)
     {
         bool rt = m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_IMMEDIATE, pEvent);

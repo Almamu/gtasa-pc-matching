@@ -1619,6 +1619,8 @@ void CPed::ProcessBuoyancy()
             (int32)((CTimeCycle::GetAmbientGreen() + CTimeCycle::GetDirectionalGreen() * COLOR_SCALE) * 127.5f);
         uint8 Blue = (int32)((CTimeCycle::GetAmbientBlue() + CTimeCycle::GetDirectionalBlue() * COLOR_SCALE) * 127.5f);
         uint8 Alpha = CGeneral::GetRandomNumberInRange(48, 96);
+        // RV: libGTASA declares unused CRGBA dummyColor (DWARF line 2728); cl 13 keeps an unused CRGBA's stores, and
+        // PC has none, so PC's source didn't have it
 
         if (!m_nPhysicalFlags.bForceFullWaterCheck && m_vecMoveSpeed.z < -0.01f)
         {
@@ -3060,6 +3062,8 @@ void CPed::PlayFootSteps()
 
         if (bThisPedIsSkater)
         {
+            // RV: libGTASA declares unused CRGBA colSand (DWARF line 4877); cl 13 keeps an unused CRGBA's stores, and
+            // PC has none, so PC's source didn't have it
             CVector vec;
             float fVolume;
             float leftFootDown;

@@ -111,6 +111,7 @@ RpClump *CFileLoader::LoadAtomicFile2Return(const char *pFilename)
 
 void GetNameAndDamage(const char *pName, char *pObjName, bool &bIsDamageModel)
 {
+    const char *pChar = pName;  // unused: libGTASA's DWARF (240, pName's value throughout)
     int32 len = strlen(pName);
 
     if (pName[len - 4] == '_' && pName[len - 3] == 'd' && pName[len - 2] == 'a' && pName[len - 1] == 'm')

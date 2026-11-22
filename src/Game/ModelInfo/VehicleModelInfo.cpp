@@ -836,7 +836,9 @@ RpAtomic *CVehicleModelInfo::HideAllComponentsAtomicCB(RpAtomic *pAtomic, void *
 
 RpMaterial *CVehicleModelInfo::HasAlphaMaterialCB(RpMaterial *pMaterial, void *pData)
 {
-    if (RpMaterialGetColor(pMaterial)->alpha != 255)
+    const RwRGBA *pColour = RpMaterialGetColor(pMaterial);
+
+    if (pColour->alpha != 255)
     {
         *(bool *)pData = true;
         return NULL;
@@ -1748,8 +1750,10 @@ RpMaterial *CVehicleModelInfo::SetEnvironmentMapCB(RpMaterial *pMaterial, void *
 
 RpMaterial *CVehicleModelInfo::SetEnvMapCoeffCB(RpMaterial *pMaterial, void *pData)
 {
+    UInt32 coeff = (uint32)pData;
+
     if (RpMatFXMaterialGetEffects(pMaterial) == rpMATFXEFFECTENVMAP)
-        RpMatFXMaterialSetEnvMapCoefficient(pMaterial, (uint32)pData / 1000.0f);
+        RpMatFXMaterialSetEnvMapCoefficient(pMaterial, coeff / 1000.0f);
 
     return pMaterial;
 }

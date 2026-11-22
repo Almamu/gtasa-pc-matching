@@ -2708,8 +2708,8 @@ Int8 CRunningScript::ProcessCommands2400To2499(Int32 CurrCommand)
         TempVec.x = *(float *)&ScriptParams[3];
         TempVec.y = *(float *)&ScriptParams[4];
         TempVec.z = *(float *)&ScriptParams[5];
-        g_fx.AddBlood(CentreVec, TempVec, ScriptParams[6],
-                      CPools::GetPedPool().GetAt(ScriptParams[7])->m_lightingFromCollision);
+        int32 num = ScriptParams[6];
+        g_fx.AddBlood(CentreVec, TempVec, num, CPools::GetPedPool().GetAt(ScriptParams[7])->m_lightingFromCollision);
     }
         return 0;
     case COMMAND_DISPLAY_CAR_NAMES:

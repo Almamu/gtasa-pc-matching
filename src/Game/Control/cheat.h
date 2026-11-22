@@ -55,8 +55,10 @@ public:
         SUPERPOWERCAR_CHEAT = 54,
         MIDNIGHT_CHEAT = 55,
         DUSK_CHEAT = 56,
+        BULLETPROOF_CHEAT = 61,  // Android's cheat.h:204
         SCUBA_CHEAT = 62,
         NOTWANTED_CHEAT = 65,
+        SUPERPUNCH_CHEAT = 67,  // Android's cheat.h:210
         NOFOOD_CHEAT = 68,
         RIOT_CHEAT = 69,
         FUNHOUSE_CHEAT = 70,
@@ -116,6 +118,12 @@ public:
     static void BlowUpCarsCheat();
     static void PinkCarsCheat();
     static void BlackCarsCheat();
+    // libGTASA's DWARF declares this (cheat.h:240, ahead of SuicideCheat), as Android's header does (its cheat.h:85),
+    // and nothing defines it, on PC or in libGTASA. With FixCarCheat and DoDebugCheats below (the same kind) it pays
+    // for BULLETPROOF_CHEAT and SUPERPUNCH_CHEAT above: +5 in all, where Stats.cpp's ConstructStatLine (55a780) keeps
+    // and +2 alone doesn't, and with Init_overlay.cpp's forward declarations it puts LoadHandlingData (5bd830) back in
+    // its window (try-func and crX's cwprobe on main 65ee6d95f, blk2)
+    static void ShowChaseStatCheat();
     static void SuicideCheat();
     static void FatCheat();
     static void MuscleCheat();
@@ -131,6 +139,9 @@ public:
     static void AllCarsAreGreatCheat();
     static void FlyboyCheat();
     static void VortexCheat();
+    // libGTASA's DWARF declares this (cheat.h:258), as Android's header does (its cheat.h:102); nothing defines it: a
+    // payment, as ShowChaseStatCheat's note says
+    static void FixCarCheat();
     static void MidnightCheat();
     static void DuskCheat();
     static void StormCheat();
@@ -158,9 +169,12 @@ public:
 protected:
     // libGTASA's DWARF declares this (cheat.h:324, protected), as Android's header does (its cheat.h:129-130); no
     // libGTASA unit defines it, nor does PC: a payment (#3499) for Stats.cpp's count window (55a780), after the members
-    // cheat.h, carctrl.h and gamelogic.h gained (#2746). Stats' room is -1..+0 (crU's cwprobe on main 85dc4753c after
-    // #3777)
+    // cheat.h, carctrl.h and gamelogic.h gained (#2746). Stats' room is -2..+0 (crX's cwprobe on main 65ee6d95f with
+    // blk2's enumerators and payments)
     static void GenerateCheatHashKeys();
+    // libGTASA's DWARF declares this (cheat.h:325, protected), as Android's header does (its cheat.h:131); nothing
+    // defines it: a payment, as ShowChaseStatCheat's note says
+    static void DoDebugCheats();
 
 public:
     static void ClearVehiclePopulationCheats(eCheat thisCheat)
