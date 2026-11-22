@@ -10,8 +10,8 @@ come back. 51a740's keys are gHCM and gHandShaker.
 
 **Try:** read the key's site in crU's cwbase output (keys.json, or the log's `at [file, line] (decl)`) before paying
 for a move across it. pay12 (#3786) found gHCM's number came from `extern CHeliCamSettings gHCM[1];` (Camera.cpp:1427,
-added in #1727), not from the definition (now Camera.cpp:7513, the DWARF's 17637). The moved definitions passed over
-that extern, so it took its number after them. Android declares no extern gHCM, and nothing reads gHCM above its
+added in #1278 and right after the class since #2997), not from the definition (now Camera.cpp:7513, the DWARF's
+17637). The moved definitions passed over that extern, so it took its number after them. Android declares no extern gHCM, and nothing reads gHCM above its
 definition, so the extern only gave the key its number early. A declaration with no backing is a count lever like a
 pad, and removing it is a fix, not a payment. With it gone, gHCM takes its number at its definition, below the moved
 definitions, and #3622's move cost no key. Camera's joint room went from -9..+3 to -6..+6, and the tag was closed.
