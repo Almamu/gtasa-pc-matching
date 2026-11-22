@@ -171,6 +171,7 @@ Bool8 CTheScripts::SwitchDefaultExists;
 Int32 CTheScripts::SwitchDefaultAddress;
 UInt16 CTheScripts::NumberOfEntriesInSwitchTable;
 jump_table_entry CTheScripts::SwitchJumpTable[75];
+uint8 CTheScripts::m_nMenuIndex = 0xff;
 
 Int32 ScriptParams[32];
 

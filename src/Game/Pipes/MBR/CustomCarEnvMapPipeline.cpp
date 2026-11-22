@@ -9,6 +9,8 @@
 #include "../../Core/Camera.h"
 #include "../../Effects/fx.h"
 #include "../../ModelInfo/VehicleModelInfo.h"
+#include "../../Renderer/clouds.h"
+#include "../../RwStuff/lights.h"
 
 // What this file uses of D3D9, as the DirectX 9 SDK's d3d9.h and d3d9types.h declare it (they aren't on the include
 // path); the interfaces as src/RenderWare/world/pipe/p2/mbr/native.c has them
@@ -61,6 +63,18 @@ typedef struct _D3DLIGHT9
     float Theta;
     float Phi;
 } D3DLIGHT9;
+
+// d3d9caps.h's DWORD MaxTextureBlendStages is compared signed in IsEnvirinmentMappingSupprted (`cmp [eax+94h], 1;
+// jle`), so the SDK's own header can't stand in for these: as much of the struct as that function reads
+typedef struct _D3DCAPS9
+{
+    UInt8 pad0[0x38];
+    UInt32 ShadeCaps;  // 0x38
+    UInt8 pad3c[0x54];
+    UInt32 TextureOpCaps;  // 0x90
+    Int32 MaxTextureBlendStages;  // 0x94: compared signed
+    UInt32 MaxSimultaneousTextures;  // 0x98
+} D3DCAPS9;
 
 typedef long HRESULT;
 
@@ -171,7 +185,7 @@ public:
     static int32 GetAtomicId(RpAtomic *pAtomic);
 };
 
-// in clouds.cpp's chunk
+// defined below, after CreatePipe, its caller
 RwBool IsEnvirinmentMappingSupprted();
 
 // names ours, not the original's (unconfirmed): a material's or atomic's slot in the plugins
@@ -196,12 +210,12 @@ CustomEnvMapPipeMaterialDataPool *CCustomCarEnvMapPipeline::m_gEnvMapPipeMatData
 RxPipeline *CCustomCarEnvMapPipeline::ObjPipeline;
 CustomEnvMapPipeMaterialData CCustomCarEnvMapPipeline::fakeEnvMapPipeMatData;
 // 0xC02CB0: the zeroed light the specular pass sets. This file's: its three users (CreatePipe, CustomPipeRenderCB and
-// 5d8870, which fills it and is filed under clouds.cpp) all sit in this file's code, and CustomBuildingRenderer.cpp,
+// CClouds::RenderHorizon, which fills it) all sit in this file's code, and CustomBuildingRenderer.cpp,
 // the unit between CustomBuildingPipeline.cpp and this one, never reads it. Defined last, it comes first in the file's
 // .bss (c02cb0-c02d18, then fakeEnvMapPipeMatData's c02d18); the texture transforms of the two environment map stages
 // (c02d38, c02d78) are CustomPipeRenderCB's statics and come after the file's .bss, matrix2 first
-// real name unknown: named from its use: the light the specular pass sets (was unk_c02cb0). A D3DLIGHT9, as clouds.cpp's
-// 5d8870 fills it
+// real name unknown: named from its use: the light the specular pass sets (was unk_c02cb0). A D3DLIGHT9, as
+// CClouds::RenderHorizon fills it
 D3DLIGHT9 specularLight;
 
 CCustomCarEnvMapPipeline::CCustomCarEnvMapPipeline()
@@ -1055,6 +1069,82 @@ void CCustomCarEnvMapPipeline::DestroyPipe()
     {
         RxPipelineDestroy(ObjPipeline);
         ObjPipeline = NULL;
+    }
+}
+
+// CClouds::RenderHorizon (5d8870) and IsEnvirinmentMappingSupprted (5d8980) are this file's: the
+// original has them between CalculateEnvMapTransScale (5d8590) and GetFXMatEnvTexture (5d89d0), in the run of this
+// file's code, and Android has neither (it has no D3D). The light's direction is copied a float at a time, as D3DVECTOR
+// has no conversion from CVector; it compiles to the same three moves as a struct copy
+void CClouds::RenderHorizon()
+{
+    memset(&specularLight, 0, sizeof(specularLight));
+
+    RwMatrix *pMatrix = RwFrameGetMatrix(RpLightGetFrame(pDirect));
+    CVector dir = pMatrix->at;
+    dir.Normalise();
+    specularLight.Direction.x = dir.x;
+    specularLight.Direction.y = dir.y;
+    specularLight.Direction.z = dir.z;
+
+    specularLight.Type = D3DLIGHT_DIRECTIONAL;
+    specularLight.Diffuse.r = 0.25f;
+    specularLight.Diffuse.g = 0.25f;
+    specularLight.Diffuse.b = 0.25f;
+    specularLight.Diffuse.a = 1.0f;
+    specularLight.Ambient.r = 0.75f;
+    specularLight.Ambient.g = 0.75f;
+    specularLight.Ambient.b = 0.75f;
+    specularLight.Ambient.a = 1.0f;
+    specularLight.Specular.r = 0.65f;
+    specularLight.Specular.g = 0.65f;
+    specularLight.Specular.b = 0.65f;
+    specularLight.Specular.a = 1.0f;
+    specularLight.Range = 1000.0f;
+    specularLight.Falloff = 0.0f;
+    specularLight.Attenuation0 = 1.0f;
+    specularLight.Attenuation1 = 0.0f;
+    specularLight.Attenuation2 = 0.0f;
+}
+
+// The original works out the three tests of the caps into byte registers before testing any of them (cmp, sbb, inc
+// for the texture count). Plain bool8 locals get folded into the tests; the made-up struct stops that and gives the
+// original's first 0x33 bytes. The blend test sets a flag the count test reads (`ok`), so cl threads its failure
+// straight to the count test's `return FALSE` (`retarget known`), laid out in place as in the original; with the last
+// return in an `else`, cross-jumping keeps that copy and the other two jump back to it. Every other layout tried (84
+// shapes, see the git history of this comment) keeps a different copy.
+// A stand-in for text neither binary can recover (was FAKEMATCH #2637), accepted on class K's footing (#3296,
+// 2026-11-20): the original returns the shade bit as `movzx eax, al; and eax, 1`. C2's demanded-bits pass (1072C8AB,
+// #2636) folds a byte widening whose one narrow use is in the same block or an earlier one, so the original's mask sat
+// in a later block or the value had two uses. Android has no such function (it's PC only, no libGTASA rows), so nothing
+// says what that was. bDebug's dead second def stands in: the join it makes keeps the mask in a later block until the
+// flag folds, after that pass. Every byte-level spelling of the last line folds the movzx (about 30 tried).
+RwBool IsEnvirinmentMappingSupprted()
+{
+    const D3DCAPS9 *pCaps = (const D3DCAPS9 *)RwD3D9GetCaps();
+
+    struct { UInt8 a, b, c; } f;
+    UInt8 ok = FALSE;
+    if (pCaps->MaxTextureBlendStages > 1)
+    {
+        f.a = pCaps->MaxSimultaneousTextures >= 2;
+        f.b = (pCaps->TextureOpCaps >> 24) & 1;
+        f.c = (pCaps->TextureOpCaps >> 13) & 1;
+        ok = f.a;
+    }
+    if (!ok)
+        return FALSE;
+    if (!f.c)
+        return FALSE;
+    if (!f.b)
+        return FALSE;
+    else
+    {
+        RwBool r = (bool8)(pCaps->ShadeCaps >> 9);
+        bool bDebug = false;
+        if (bDebug)
+            r = FALSE;
+        return r & 1;
     }
 }
 
