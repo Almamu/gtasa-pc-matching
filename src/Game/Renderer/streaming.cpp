@@ -2798,7 +2798,8 @@ void CStreaming::LoadInitialWeapons()
 // The cracked exe jumps into .HOODLUM at this function's start, so the protection rewrote these bytes
 int32 CStreaming::GetDefaultCopModel()
 {
-    int32 desiredCop = gCopList[CTheZones::GetLevelPlayerIsIn()];
+    int32 level = CTheZones::GetLevelPlayerIsIn();
+    int32 desiredCop = gCopList[level];
 
     if (HasModelLoaded(desiredCop))
         return desiredCop;
@@ -2890,17 +2891,20 @@ void CStreaming::DisableCopBikes(bool disable)
 
 int32 CStreaming::GetDefaultMedicModel()
 {
-    return gMedicList[CTheZones::GetLevelPlayerIsIn()];
+    int32 level = CTheZones::GetLevelPlayerIsIn();
+    return gMedicList[level];
 }
 
 int32 CStreaming::GetDefaultAmbulanceModel()
 {
-    return gAmbulanceList[CTheZones::GetLevelPlayerIsIn()];
+    int32 level = CTheZones::GetLevelPlayerIsIn();
+    return gAmbulanceList[level];
 }
 
 int32 CStreaming::GetDefaultFiremanModel()
 {
-    return gFiremanList[CTheZones::GetLevelPlayerIsIn()];
+    int32 level = CTheZones::GetLevelPlayerIsIn();
+    return gFiremanList[level];
 }
 
 int32 CStreaming::GetDefaultCabDriverModel()
@@ -2920,7 +2924,8 @@ int32 CStreaming::GetDefaultCabDriverModel()
 
 int32 CStreaming::GetDefaultFireEngineModel()
 {
-    return gFireEngineList[CTheZones::GetLevelPlayerIsIn()];
+    int32 level = CTheZones::GetLevelPlayerIsIn();
+    return gFireEngineList[level];
 }
 
 bool CStreaming::StreamAmbulanceAndMedic(bool bInMemory)
