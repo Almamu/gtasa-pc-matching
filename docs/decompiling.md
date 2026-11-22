@@ -3852,7 +3852,8 @@ stay low (.text 4% either way, .data 96%, mostly zeros) as everything after the 
    check it against config/data/'s neighbours of the data it brings, and move its rows to the object that now emits
    it ([symptom](symptoms/2026-11-22-0500-most-comdats-from-another-object-are-a-few-functions-defined-in-another-file.md),
    #3751: 1,224 after the first three, 1,112 after clouds.cpp's two, 311 once CTaskComplexLeaveCarAndDie's are inline
-   in TaskCar.h, 138 once CPad::UserTrackSkipButtonJustPressed is inline in Pad.h). A move that
+   in TaskCar.h, 138 once CPad::UserTrackSkipButtonJustPressed is inline in Pad.h, 127 once the bank loaders are one
+   file, AEPCBankLoader.cpp). A move that
    flips a count-fragile function can be paid in any header the same units read after their keys, with whole classes
    Android's header has and ours lacks
    ([symptom](symptoms/2026-11-22-0320-a-header-move-is-paid-by-androids-classes-in-a-header-the-same-units-read-after-every-key.md)).
