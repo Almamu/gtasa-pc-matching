@@ -191,6 +191,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 40be60,src/Game/Renderer/streaming.cpp,?RemoveDodgyPedsFromRandomSlots@CStreaming@@SAXXZ,matching,448,90,,,,
 40c020,src/Game/Renderer/streaming.cpp,?RemoveLoadedVehicle@CStreaming@@SA_NXZ,matching,352,90,,,,
 40c180,src/Game/Renderer/streaming.cpp,?RemoveTxd@@YAXH@Z,matching,32,90,,,,
+40c1a0,src/Game/Renderer/streaming.cpp,?RemoveAnimations@CStreaming@@SAXH@Z,matching,32,90,,,,
 40c1c0,src/Game/Renderer/streaming.cpp,?RemoveScript@CStreaming@@SAXH@Z,matching,32,90,,,,
 40c1e0,src/Game/Renderer/streaming.cpp,?PurgeRequestList@CStreaming@@SAXXZ,matching,144,90,,,,
 40c270,src/Game/Renderer/streaming.cpp,?ProcessEntitiesInSectorList@CStreaming@@SAXAAVCPtrList@@MMMMMMMI@Z,matching,480,90,,,,

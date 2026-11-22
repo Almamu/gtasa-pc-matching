@@ -1774,7 +1774,6 @@ public:
 
 class CEventSoundQuiet : public CEventEditableResponse
 {
-    friend class CEvent;  // GetSoundLevel reads m_vTargetPosAtHeardTime
     CEntity *m_pEntityMakingSound;
     float m_Volume;
     int m_iTimeHeard;
