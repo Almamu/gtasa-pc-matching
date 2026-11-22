@@ -2,8 +2,11 @@
 // matrix.h, PedModelInfo.h and TaskManager.h included; then the PC-only headers. With Android's train.h and Boat.h
 // (Android's Camera.cpp:89 and :83) ProcessArrestCamOne (518500) matches at almost every TheText number with "BUSTED" at
 // 61 (symptom 2026-11-17-1009); Boat.h moves every key of this file by 103 symbols, which, with the declarations #2103's
-// RetAxes move was paid with, puts them in the windows' +54..+63 (docs/symptoms/2026-11-21-0720-*). The four fragile
-// functions have the same windows in this order as in the earlier one (pay10, crO's cwprobe)
+// RetAxes move was paid with, put them in the windows' +54..+63 then (docs/symptoms/2026-11-21-0720-*). Since #3774's
+// reorder and pay12's changes (script.h's m_nMenuIndex, #3622's definitions at Android's places, no extern gHCM), crU's
+// cwprobe on main a3f91fe43 with them gives Camera's joint room -6..+6 (518500 -31..+18, 51a740 -6..+6, 51b120
+// -16..+26, 51b850 -11..+25; --own the same) with the keys at TheText 33, TheCamera 41, gHandShaker 37, gHCM 13 and
+// persistantLampPostPosBirdy 37 mod 64
 #include "Camera.h"
 #include "Entity.h"
 #include "General.h"
@@ -92,8 +95,8 @@ extern float gCurDistForCam;
 
 // the original defines these two at the top of its Camera.cpp (lines 153 and 155 in libGTASA's DWARF, Android's 116 and
 // 118), ahead of its every function: Process_DW_CamManCam (51b120) keeps its stack slots only while gHandShaker's symbol
-// number mod 64 is 21-63 (symptom 2026-11-12-1240), and here it's at 30; Process_DW_BirdyCam (51b850) fails a few
-// further on.
+// number mod 64 is 21-63 (symptom 2026-11-12-1240), and here it's at 37 (cwbase, pay12); Process_DW_BirdyCam
+// (51b850) fails a few further on.
 // The file's .bss (b6ec08-b6ff5c) is the original's: six plain globals in the reverse of their definitions (the CCamera
 // statics below, then DWCineyCamLastFov and DWCineyCamLastNearClip at the end of the file), then those with a zero
 // initialiser in definition order, gbFirstPersonRunThisFrame to gbExitCam (class K, #3296), then vecPedPosTrend and the
@@ -857,7 +860,7 @@ extern float CAR_FOV_FADE_MULT;
 // of the TWOPLAYER_ ones, as libGTASA's DWARF (Camera.cpp:5890-5896 and :7705-7706, TWOPLAYER_ from :8053) and
 // Android's text (:4665-4673, :6130-6132, :6413) have their definitions. The TWOPLAYER_ ones are read from here on, so
 // the earlier ones are defined here, not by their functions; the two CAM_2PLAYER_ ones moved every key of this file
-// by +2 (cwprobe: rooms -10..+0 after it)
+// by +2 (cwprobe: rooms -10..+0 after it then; -6..+6 after #3774 and pay12)
 static TweakFloat M16_1STPERSON_SOFTLIMIT_ANG = 0.75f;
 static TweakFloat M16_1STPERSON_SOFTLIMIT_MULT = 0.05f;
 static TweakFloat M16_1STPERSON_ROTATETHEHELI_SPEED = 0.1f;
@@ -7248,7 +7251,8 @@ CVector vecWheelCamBoatOffsetAlt(0.2f, -0.2f, -0.3f);
 // ranges start (5024:6), and FailedTestTwelveFramesAgo (5031) is the ped block's first line, after the IsTypePed
 // test's row (5029:8) (aud7). They don't change this function's bytes, and with them Process_DW_BirdyCam's static
 // persistantLampPostPosBirdy is at 32 mod 64, inside its window of 30-62 (docs/symptoms/2026-11-20-1313-*); by crU's
-// cwprobe on main 85dc4753c after #3777 it is at 35, with 51b850's room -9..+27 (26-62). The skin clump is the entity's
+// cwprobe on main 85dc4753c after #3777 it is at 35, with 51b850's room -9..+27 (26-62); with pay12's script.h +2, at
+// 37 with room -11..+25. The skin clump is the entity's
 // m_pRwObject read directly, as Android's Camera.cpp has it for pHandyCopPointer: through GetRwObject() the scratch
 // registers of the head-bone and ResetStatics code are one turn behind (cam3).
 // After every other function with statics, for its guard ($S)
