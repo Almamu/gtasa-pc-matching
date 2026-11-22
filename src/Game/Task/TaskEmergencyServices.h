@@ -95,6 +95,8 @@ public:
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
+    // libGTASA's DWARF declares this (TaskEmergencyServices.h:283); no libGTASA unit defines it
+    CPed *GetHassleCop() const;
 private:
     CTask *CreateSubTask(const int iSubTaskType, const CPed *pPed) const;
     float ComputeTargetHeading(const CPed &ped) const;
@@ -181,6 +183,8 @@ public:
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
+    // libGTASA's DWARF declares this (TaskEmergencyServices.h:449); no libGTASA unit defines it
+    static CTask *CreateTask();
 private:
     CFire *FindNearestFire(CPed *pPed);
 };

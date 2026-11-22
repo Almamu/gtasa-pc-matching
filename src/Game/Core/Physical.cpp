@@ -4284,8 +4284,8 @@ void CPhysical::ProcessShift()
     {
         if (m_nPhysicalFlags.bDoorPhysics || m_nPhysicalFlags.bHangingPhysics || m_nPhysicalFlags.bPoolBallPhysics)
             m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
-        SetIsInSafePosition(true);
         SetIsStuck(false);
+        SetIsInSafePosition(true);
         RemoveAndAdd();
         return;
     }

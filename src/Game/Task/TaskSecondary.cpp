@@ -136,6 +136,8 @@ bool CTaskSimpleFacial::ProcessPed(CPed *pPed)
 
         if (pAnim)
         {
+            // RV (#3296): libGTASA's inlined calls put SetFlag (338) before SetBlendDelta (339); PC stores the blend delta
+            // first, and cl keeps these two stores in source order (the swap gives other bytes)
             pAnim->SetBlendDelta(-4.0f);
             pAnim->SetFlag(ABA_FLAG_ISBLENDAUTOREMOVE);
         }

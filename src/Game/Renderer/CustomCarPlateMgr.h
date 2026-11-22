@@ -18,6 +18,10 @@ enum
 
 class CCustomCarPlateMgr
 {
+public:
+    // libGTASA's DWARF declares this (CustomCarPlateMgr.h:55); no libGTASA unit defines it
+    CCustomCarPlateMgr();
+private:
     static RwTexture *pCharsetTex;
     static RwTexture *pPlatebackTexTab[CARPLATEMGR_PLATEDESIGN_NUM];
     static uint16 *pPalette1555Tab[CARPLATEMGR_PLATEDESIGN_NUM];

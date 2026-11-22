@@ -23,6 +23,8 @@ public:
     void Init();
     void Add(int32 nCarIndex, char *szNumPlate);
     int32 Find(int32 nIndex, char *str);
+    // libGTASA's DWARF declares this (cargen.h:48); no libGTASA unit defines it
+    bool IsFull();
     bool IsEmpty() { return m_nSpecialPlates == 0; }
     void Remove(int32 nIndex);
 };
@@ -77,9 +79,14 @@ public:
         SwitchOn();
         GenerateCount = number_of_cars_to_generate;
     }
+    // libGTASA's DWARF declares these (cargen.h:124, :125); no libGTASA unit defines them
+    void SetCarModelType(const int);
+    Int16 GetCarModelType();
     void Process();
     void DoInternalProcessing();
     void SetPlayerHasAlreadyOwnedCar(bool bSet) { bPlayerHasAlreadyOwnedCar = bSet; }
+    // libGTASA's DWARF declares this (cargen.h:133); no libGTASA unit defines it
+    bool IsUsed(uint8);
 };
 
 class CTheCarGenerators

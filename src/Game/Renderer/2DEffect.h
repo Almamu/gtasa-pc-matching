@@ -255,6 +255,8 @@ public:
     CEffectUserList() { Flush(); }
     ~CEffectUserList() {}
     void Flush();
+    // libGTASA's DWARF declares this (2DEffect.h:571); no libGTASA unit defines it
+    bool AddUserByModel(const int);
     // returns the bool where Android's is void: script9.cpp's copy (492cb0) keeps i in edx and bFoundSlot in al, as a
     // void one doesn't (cl 13 and VC10 alike; VC10's matches Steam's 498640)
     bool AddUserByType(const int iPedTypeID)
@@ -354,6 +356,8 @@ public:
 class CScripted2dEffects
 {
 public:
+    // libGTASA's DWARF declares this (2DEffect.h:769); no libGTASA unit defines it
+    CScripted2dEffects();
     enum
     {
         MAX_NUM_SCRIPTED_EFFECTS = 64,

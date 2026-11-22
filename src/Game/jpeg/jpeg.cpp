@@ -167,6 +167,9 @@ bool CopyCameraRasterScanlineToTexture(RwRaster *pRaster, int32 scanline, uint32
 {
     for (uint32 i = start_x; i < end_x; i++)
     {
+        // RV: libGTASA declares rgb as a CRGBA (DWARF line 739; Android's CRGBA rgb(r, g, b, 255)); declared so, it
+        // calls PC's out-of-line CRGBA::CRGBA(r, g, b, a) (7170c0), and PC's function makes no such call, so PC's
+        // source didn't have it
         RwRGBA rgb = {gJPegScanline[i * 4], gJPegScanline[i * 4 + 1], gJPegScanline[i * 4 + 2], 255};
         *pDst = RwRGBAToPixel(&rgb, RwRasterGetFormat(pRaster));
         pDst++;

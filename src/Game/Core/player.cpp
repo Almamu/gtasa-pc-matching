@@ -184,9 +184,9 @@ void CPlayerInfo::FindClosestCarSectorList(CPtrList &list, CPed *pPed, float Min
                                            float *pCloseness, CVehicle **ppClosestVehicle)
 {
     float Distance;
-    CPtrNode *pNode;
+    CPtrNode *pNode = list.GetHeadPtr();
 
-    for (pNode = list.GetHeadPtr(); pNode;)
+    while (pNode)
     {
         CEntity *pEntity = (CEntity *)pNode->GetPtr();
         pNode = pNode->GetNextPtr();

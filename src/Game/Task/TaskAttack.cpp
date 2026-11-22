@@ -257,14 +257,10 @@ void CTaskSimpleFight::SetPlayerMoveAnim(CPlayerPed *pPlayerPed)
     if ((m_nNextCommand == MCOMMAND_IDLE && m_nComboSet == MCOMBO_IDLE) ||
         pPlayerPed->GetPlayerData()->m_vecFightMovement.Magnitude() < 0.1f)
     {
-        if (pAnimFwd)
-            pAnimFwd->SetBlendDelta(-8.0f);
-        if (pAnimLeft)
-            pAnimLeft->SetBlendDelta(-8.0f);
-        if (pAnimBack)
-            pAnimBack->SetBlendDelta(-8.0f);
-        if (pAnimRight)
-            pAnimRight->SetBlendDelta(-8.0f);
+        if (pAnimFwd) pAnimFwd->SetBlendDelta(-8.0f);
+        if (pAnimLeft) pAnimLeft->SetBlendDelta(-8.0f);
+        if (pAnimBack) pAnimBack->SetBlendDelta(-8.0f);
+        if (pAnimRight) pAnimRight->SetBlendDelta(-8.0f);
         m_nComboSet = MCOMBO_IDLE;
         m_nLastCommand = m_nNextCommand = MCOMMAND_IDLE;
         return;
@@ -1828,9 +1824,9 @@ void CTaskSimpleBeHitWhileMoving::StartAnim(CPed *pPed)
                     if (pAnim)
                     {
                         pAnim->SetCurrentTime(0.0f);
-                        pAnim->SetFlag(ABA_FLAG_ISPLAYING);
                         pAnim->SetBlendAmount(0.0f);
                         pAnim->SetBlendDelta(8.0f);
+                        pAnim->SetFlag(ABA_FLAG_ISPLAYING);
                     }
                     else
                         m_pAnim = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED, nAnim, 8.0f);

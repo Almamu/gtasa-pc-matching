@@ -721,6 +721,9 @@ public:
     CTask *CreateNextSubTask(CPed *pPed, int &iProgress, int &iRepeatProgress);
     bool AddTask(CTask *pTask);
     void AddTask(const int index, CTask *pTask);
+    // libGTASA's DWARF declares these (TaskBasic.h:2152, :2154); no libGTASA unit defines them
+    int GetProgress() const;
+    bool Contains(CTask *);
     // out of line at 41bf10, among carai.cpp's copies (CCarAI::UpdateCarAI, a draft compiled in the matching build)
     // only the CCarAI::UpdateCarAI draft uses it; out of line at 41bf10, among carai.cpp's
     bool Contains(const int iTaskType)
@@ -735,6 +738,8 @@ public:
     }
     bool IsEmpty() const { return m_tasks[0] == NULL; }
     void SetRepeatMode(const int iRepeatMode) { m_iRepeatMode = iRepeatMode; }
+    // libGTASA's DWARF declares this (TaskBasic.h:2097); no libGTASA unit defines it
+    void SetProgress(const int);
     void Register() { m_iRefCount++; }
     void DeRegister()
     {
@@ -769,6 +774,8 @@ private:
 class CTaskSequences
 {
 public:
+    // libGTASA's DWARF declares this (TaskBasic.h:2236); no libGTASA unit defines it
+    CTaskSequences();
     enum
     {
         MAX_NUM_SEQUENCE_TASKS = 64,
@@ -779,6 +786,8 @@ public:
     static void CleanUpForShutdown();
     static void Init();
     static int32 GetAvailableSlot(Bool8 bSequenceForMission);
+    // libGTASA's DWARF declares this (TaskBasic.h:2248); no libGTASA unit defines it
+    static int CountEvents();
 };
 
 // 0x28 bytes, as its Clone allocates it
@@ -801,6 +810,8 @@ public:
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
     int GetGroupID() const { return m_iGroupID; }
+    // libGTASA's DWARF declares this (TaskBasic.h:2285); no libGTASA unit defines it
+    bool IsLeader() const;
     CTask *MonitorMainGroupTask(CPed *pPed);
     void MonitorSecondaryGroupTask(CPed *pPed);
 };
@@ -886,6 +897,8 @@ public:
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
     static void ComputeFireDamage(CPed *pPed, CPedDamageResponse &damageResponse);
+    // libGTASA's DWARF declares this (TaskBasic.h:2486); no libGTASA unit defines it
+    static CTask *CreateTask();
     CTask *CreateSubTask(const int iSubTaskType) const;
 };
 
@@ -903,6 +916,8 @@ public:
     virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_PLAYER_ON_FIRE; }
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent) { return false; }
     virtual bool ProcessPed(CPed *pPed);
+    // libGTASA's DWARF declares this (TaskBasic.h:2520); no libGTASA unit defines it
+    static CTask *CreateTask();
 };
 
 class CTaskSimpleTogglePedThreatScanner : public CTaskSimple
@@ -1038,6 +1053,8 @@ public:
     virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_CLEAR_LOOK_AT; }
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
     virtual bool ProcessPed(CPed *pPed);
+    // libGTASA's DWARF declares this (TaskBasic.h:2856); no libGTASA unit defines it
+    static CTask *CreateTask();
 };
 
 // CTaskSimpleIKManager's slots, as IKChainManager_c uses them: the look-at, then one per pointing arm (armId 0 and 1)
@@ -1075,6 +1092,8 @@ public:
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
+    // libGTASA's DWARF declares this (TaskBasic.h:2973); no libGTASA unit defines it
+    static CTask *CreateTask();
     C2dEffect *ComputeClosestFreeScriptedEffect(const CPed &ped) const;
 };
 
@@ -1120,6 +1139,8 @@ public:
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
     void Stop(CPed *pPed);
+    // libGTASA's DWARF declares this (TaskBasic.h:3087); no libGTASA unit defines it
+    static CTask *CreateTask();
     void RemovePhoneModel(CPed *pPed);
 };
 
@@ -1134,6 +1155,8 @@ public:
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
+    // libGTASA's DWARF declares this (TaskBasic.h:3135); no libGTASA unit defines it
+    static CTask *CreateTask();
 };
 
 class CTaskComplexInWater : public CTaskComplex
@@ -1146,6 +1169,8 @@ public:
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
+    // libGTASA's DWARF declares this (TaskBasic.h:3167); no libGTASA unit defines it
+    static CTask *CreateTask();
 };
 
 class CTaskSimpleSetCharDecisionMaker : public CTaskSimple
@@ -1163,6 +1188,8 @@ public:
     virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_SET_CHAR_DECISION_MAKER; }
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent) { return false; }
     virtual bool ProcessPed(CPed *pPed);
+    // libGTASA's DWARF declares this (TaskBasic.h:3208); no libGTASA unit defines it
+    static CTask *CreateTask();
 };
 
 class CTaskComplexUseSequence : public CTaskComplex
@@ -1193,6 +1220,8 @@ public:
         m_iProgress1 = iProgress1;
         m_iProgress2 = iProgress2;
     }
+    // libGTASA's DWARF declares this (TaskBasic.h:3255); no libGTASA unit defines it
+    int GetID() const;
 };
 
 class CTaskSimpleWaitUntilAreaCodesMatch : public CTaskSimpleStandStill
@@ -1209,6 +1238,8 @@ public:
         return iPriority == ABORT_PRIORITY_IMMEDIATE;
     }
     virtual bool ProcessPed(CPed *pPed);
+    // libGTASA's DWARF declares this (TaskBasic.h:3307); no libGTASA unit defines it
+    static CTask *CreateTask();
 };
 
 class CTaskSimpleWaitUntilLeaderAreaCodesMatch : public CTaskSimpleWaitUntilAreaCodesMatch
@@ -1247,6 +1278,8 @@ public:
 class CScriptedBrainTaskStore
 {
 public:
+    // libGTASA's DWARF declares this (TaskBasic.h:3393); no libGTASA unit defines it
+    CScriptedBrainTaskStore();
     // the DWARF's anonymous enum (TaskBasic.h:3388)
     enum
     {
@@ -1276,6 +1309,8 @@ public:
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
+    // libGTASA's DWARF declares this (TaskBasic.h:3439); no libGTASA unit defines it
+    static CTask *CreateTask();
 };
 
 class CTaskSimpleFinishBrain : public CTaskSimpleNone
