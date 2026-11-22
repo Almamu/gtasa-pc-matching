@@ -1004,6 +1004,13 @@ bool CEventPotentialGetRunOver::AffectsPed(CPed *pPed) const
     return true;
 }
 
+// this build's cheat numbers, kept out of cheat.h's enum (a new enumerator there moves code elsewhere)
+enum
+{
+    BULLETPROOF_CHEAT = 61,
+    SUPERPUNCH_CHEAT = 67,
+};
+
 CEventPotentialWalkIntoVehicle::CEventPotentialWalkIntoVehicle(CVehicle *pThreatVehicle, const int iMoveState)
 {
     m_pThreatVehicle = pThreatVehicle;
@@ -2756,12 +2763,12 @@ bool CEventBuildingCollision::CanTreatBuildingAsObject(const CBuilding &building
 void CPedDamageResponseCalculator::ComputeWillKillPed(CPed *pVictim, CPedDamageResponse &damageResponse,
                                                       const bool bTriggerPainAudio)
 {
-    if (pVictim->IsPlayer() && CCheat::IsCheatActive(CCheat::BULLETPROOF_CHEAT) &&
+    if (pVictim->IsPlayer() && CCheat::IsCheatActive(BULLETPROOF_CHEAT) &&
         m_eWeaponUsed < WEAPONTYPE_LAST_WEAPONTYPE)
         return;
     float fOldHealth = pVictim->m_nHealth;
     damageResponse.m_bInstantKill = ComputeWillForceDeath(pVictim, damageResponse);
-    if (CCheat::IsCheatActive(CCheat::SUPERPUNCH_CHEAT) &&
+    if (CCheat::IsCheatActive(SUPERPUNCH_CHEAT) &&
         (m_eWeaponUsed == WEAPONTYPE_UNARMED || m_eWeaponUsed == WEAPONTYPE_BRASSKNUCKLE ||
          m_eWeaponUsed == WEAPONTYPE_PARACHUTE))
         m_fRawDamage = pVictim->m_nHealth;
@@ -3456,7 +3463,7 @@ void CEventDamage::ComputeDeathAnim(CPed *pPed, bool bAtGenerateEventStage)
             break;
         }
     }
-    if (CCheat::IsCheatActive(CCheat::SUPERPUNCH_CHEAT) &&
+    if (CCheat::IsCheatActive(SUPERPUNCH_CHEAT) &&
         (m_eWeaponUsed == WEAPONTYPE_UNARMED || m_eWeaponUsed == WEAPONTYPE_BRASSKNUCKLE ||
          m_eWeaponUsed == WEAPONTYPE_PARACHUTE))
         fKnockDownForce *= 20.0f;
