@@ -316,6 +316,9 @@ bool DoRWStuffStartOfFrame_Horizon(Int16 TopRed, Int16 TopGreen, Int16 TopBlue, 
 
     CVisibilityPlugins::SetRenderWareCamera(Scene.camera);
 
+    // RV: libGTASA declares CRGBA clearColor (DWARF line 1188, the sky-top colour mobile clears with); declared, it
+    // calls PC's out-of-line CRGBA::CRGBA(r, g, b, a) (7170c0), and PC's function makes no such call (it clears with
+    // gColourTop), so PC's source didn't have it
     RwCameraClear(Scene.camera, (RwRGBA *)&gColourTop, rwCAMERACLEARZ | rwCAMERACLEARSTENCIL);
 
     if (!RsCameraBeginUpdate(Scene.camera))

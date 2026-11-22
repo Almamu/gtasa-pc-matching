@@ -519,6 +519,9 @@ bool CBike::DamageKnockOffRider(CVehicle *pVehicle, float fImpulse, uint16 nPiec
                                          fFallImpulse * BIKE_FALL_DAMAGE_MULT, WEAPONTYPE_RAMMEDBYCAR, dirOffset, 0,
                                          NULL, false, false);
                 pVehicle->pPassengers[0]->GetPedIntelligence()->AddEvent(event, false);
+                // RV: libGTASA declares a third CEventKnockOffBike event here (DWARF line 782, for a driver who is the
+                // player); declared, it calls PC's out-of-line CEventKnockOffBike constructor (4afcf0), and PC's
+                // function makes two such calls, both above, so PC's source didn't have it
             }
 
             return true;
@@ -2453,6 +2456,9 @@ int32 CBike::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
 // NewMouseControllerState.m_AmountMoved directly loads the products' operands the other way round
 void CBike::ProcessControlInputs(uint8 CtrlNum)
 {
+    // RV: libGTASA declares two CEventKnockOffBike event locals at the top of this function (DWARF lines 4608 and 4620,
+    // mobile's stoppie and drowning knock-offs); declared, each calls PC's out-of-line CEventKnockOffBike constructor
+    // (4afcf0), and PC's function makes no such call, so PC's source didn't have them
     float Forwardness;
     float fSpeed = DotProduct(m_vecMoveSpeed, GetMatrix().GetForward());
 

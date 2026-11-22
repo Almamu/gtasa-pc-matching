@@ -1667,6 +1667,9 @@ void CPostEffects::Render()
     if (m_bFog)
         Fog();
 
+    // RV: libGTASA declares col and col2 as CRGBAs (DWARF lines 2632 and 2636; Android's CRGBA col(...) and col2(...)
+    // from the PostFx colours); declared so, each calls PC's out-of-line CRGBA::CRGBA(r, g, b, a) (7170c0), and PC's
+    // function makes no such call, so PC's source didn't have them
     RwRGBA col;
     RwRGBA col2;
     col.red = CTimeCycle::GetPostFx1Red();

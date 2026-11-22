@@ -6583,6 +6583,9 @@ void CAutomobile::ProcessBuoyancy()
     uint8 Blue = (CTimeCycle::GetAmbientBlue_Obj() + CTimeCycle::GetDirectionalBlue() * 0.5f) * (COLOR_SCALE * 255.0f);
 
     uint8 Alpha = CGeneral::GetRandomNumberInRange(128, 160);
+    // RV: libGTASA declares CRGBA dummyColor and rgbaSplashWaterColor here (DWARF lines 4121 and 4128); declared, each
+    // calls PC's out-of-line CRGBA::CRGBA(r, g, b, a) (7170c0), and PC's function makes no such call, so PC's source
+    // didn't have them
 
     if (mod_Buoyancy.ProcessBuoyancy(this, m_fBuoyancyConstant, &CentreOfBuoyancy, &BuoyancyForce))
     {
