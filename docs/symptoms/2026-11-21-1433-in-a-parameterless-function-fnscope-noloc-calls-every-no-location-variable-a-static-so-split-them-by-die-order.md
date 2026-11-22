@@ -58,3 +58,9 @@ scope's variables. So the parameterless side was the only gap, and nol4's `stat.
 `~/.cache/gtasa-pc/fm/nol3/kit/` (`scan.py`, `check.py`) and `fm/nol4/kit/` (`stat.py`, `statp.py`, `scan4.py`,
 `rev2.py`). nol3's scan lost the declaration lines of variables that have an abstract origin, in 17 functions, and
 nol4's resolves them; without that, HandleBeachToysStuff's inversion doesn't show.
+
+**Order checks read `decl_line`, not DIE order (dwl, #3788).** Within one scope the groups above put located locals
+ahead of no-location ones, so a check of our declaration order against the DIEs' order reports inversions that aren't
+there. `CPatrolRoute::Reverse` (Route.h:152-167) declares `a` then `b` in its loop body, and libGTASA's block lists
+`b` (Route.h:324, a stack location) before `a` (320, no location). dwl's compare.py sorts each scope's variables by
+`DW_AT_decl_line` before comparing order, and only DIE order splits statics from locals, as above.
