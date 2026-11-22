@@ -1004,7 +1004,11 @@ bool CEventPotentialGetRunOver::AffectsPed(CPed *pPed) const
     return true;
 }
 
-// this build's cheat numbers, kept out of cheat.h's enum (a new enumerator there moves code elsewhere)
+// this build's cheat numbers, kept out of cheat.h's enum, where Android has them (cheat.h:204/210): the two enumerators
+// there are +2 in every unit that reads cheat.h, which breaks Stats.cpp's 55a780 (try-func on main 0276c70aa: 1 byte
+// at +8b3; crU's cwprobe: it keeps at 0, 3-5, 7, 13-14, 21 more), and cheat.h's three DWARF-only declarations nothing
+// defines (ShowChaseStatCheat, FixCarCheat, DoDebugCheats, +1 each) can't pay it: 3 to 5 more break Init_overlay.cpp's
+// 5bd830 (it keeps at 0, 2 and 16 or more)
 enum
 {
     BULLETPROOF_CHEAT = 61,

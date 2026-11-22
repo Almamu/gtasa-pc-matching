@@ -2902,11 +2902,15 @@ CTask *CTaskComplexUseScriptedBrain::CreateNextSubTask(CPed *pPed)
     }
     if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_FINISH_BRAIN)
         return NULL;
-    CTask *pTask = CScriptedBrainTaskStore::GetTask(pPed);
-    m_pTaskBeingPerformed = pTask;
-    if (pTask)
-        return pTask->Clone();
-    return new CTaskSimplePause(2000);
+    else
+    {
+        CTask *pTask = CScriptedBrainTaskStore::GetTask(pPed);
+        m_pTaskBeingPerformed = pTask;
+        if (pTask)
+            return pTask->Clone();
+        else
+            return new CTaskSimplePause(2000);
+    }
 }
 
 CTask *CTaskComplexUseScriptedBrain::CreateFirstSubTask(CPed *pPed)

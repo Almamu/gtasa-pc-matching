@@ -97,6 +97,23 @@ loc left two DWARF `const` locals that need the declaration merged with its valu
 (VehicleAnimGroupData.cpp:93) and `const int32 numBones = RpSkinGetNumBones(pSkin);` (RpAnimBlendClump.cpp:156).
 The rows' columns pick the spelling
 ([11-22-0207](2026-11-22-0207-a-calls-row-column-is-the-callees-first-character-a-static-calls-class-qualifier-and-a-member-calls-member-name.md)).
-Header declarations haven't had a sweep of their own yet. prm compared definitions, and aud20 (#3780) fixed only the
+Header declarations had no sweep of their own until hdd's below. prm compared definitions, and aud20 (#3780) fixed only the
 two above. Their parameter respellings cost no count symbols (aud20's cwprobe `--full` maps were unchanged), so a
-sweep of every header declaration against libGTASA's declaration DIEs is the lead that's left.
+sweep of every header declaration against libGTASA's declaration DIEs was the lead left.
+
+**The header declaration sweep (hdd, #3794).** hdd walked every function declaration in our headers with libclang and
+paired 9,870 of them with libGTASA's declaration DIEs (the definitions' `DW_AT_specification`). It changed 143
+parameters in 34 headers: 57 typedef or top-level `const` spellings (darkel.h's `Int32`/`UInt32`, World.h, Frontend.h's
+`bool8`/`Int8`, hud.h's `RwBool`, `CMaths::Clamp`'s `const float` to `float`, Shadows.h, Ped.h, ...) and 86 names in 46
+declarations. Bytes, the 470 objects' decorated names (llvm-nm) and every cwprobe map stayed the same. Two things the
+DWARF doesn't give:
+
+- **libGTASA's declaration DIEs have no parameter names** (none of the 674,320 `DW_TAG_formal_parameter`s under a
+  declaration subprogram has a `DW_AT_name`, in nol5's dump). A
+  declaration's names can only come from Android's header text. hdd changed a name only where Android's header and
+  the DWARF definition agree, and every Android header name that differed from ours was the definition's.
+- **clang emits no declaration DIE for a free function its own unit defines**, so a free function's header
+  declaration can only be checked against its definition, as prm did.
+
+Left as reported: 62 declarations with another parameter count on PC, and about 150 parameters of another underlying
+type (`u_native`, `GxtChar`, `SArray`, `OALSource`), which would change the decorated name.
