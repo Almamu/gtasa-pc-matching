@@ -395,7 +395,8 @@ static bool8 drawPlateTextEE(char *TheText, RwRaster *pCharsetRaster, uint16 *pP
     if (!pDestRaster)
         return FALSE;
 
-    if (!pLockedCharsetRaster)
+    uint8 *pCharset = pLockedCharsetRaster;
+    if (!pCharset)
         return FALSE;
 
     const int32 srcStride = RwRasterGetStride(pCharsetRaster);
@@ -412,7 +413,7 @@ static bool8 drawPlateTextEE(char *TheText, RwRaster *pCharsetRaster, uint16 *pP
         int32 PX = 1, PY = 1;
         getCharPXPY(TheText[LETTER], &PX, &PY);
 
-        uint8 *Src = pLockedCharsetRaster + (PY * 64 + PX) * 32;
+        uint8 *Src = pCharset + (PY * 64 + PX) * 32;
         uint8 *Dst = &pDestRaster[LETTER * 32];
 
         for (int32 j = 0; j < 16; j++)

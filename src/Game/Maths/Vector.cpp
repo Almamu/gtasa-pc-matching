@@ -44,11 +44,11 @@ void CVector::FromMultiply3X3(const CMatrix &m, const CVector &v)
 
 CVector operator*(const CMatrix &m, const CVector &v)
 {
-    CVector r;
-    r.x = m.xx * v.x + m.xy * v.y + m.xz * v.z + m.tx;
-    r.y = m.yx * v.x + m.yy * v.y + m.yz * v.z + m.ty;
-    r.z = m.zx * v.x + m.zy * v.y + m.zz * v.z + m.tz;
-    return r;
+    CVector vec;
+    vec.x = m.xx * v.x + m.xy * v.y + m.xz * v.z + m.tx;
+    vec.y = m.yx * v.x + m.yy * v.y + m.yz * v.z + m.ty;
+    vec.z = m.zx * v.x + m.zy * v.y + m.zz * v.z + m.tz;
+    return vec;
 }
 
 void CVector::Normalise()
