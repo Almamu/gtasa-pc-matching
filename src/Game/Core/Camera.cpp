@@ -4,7 +4,7 @@
 // 61 (symptom 2026-11-17-1009); Boat.h moves every key of this file by 103 symbols, which, with the declarations #2103's
 // RetAxes move was paid with, put them in the windows' +54..+63 then (docs/symptoms/2026-11-21-0720-*). Since #3774's
 // reorder and pay12's changes (script.h's m_nMenuIndex, #3622's definitions at Android's places, no extern gHCM), crU's
-// cwprobe on main a3f91fe43 with them gives Camera's joint room -6..+6 (518500 -31..+18, 51a740 -6..+6, 51b120
+// cwprobe on main b7eaa7033 with them gives Camera's joint room -6..+6 (518500 -31..+18, 51a740 -6..+6, 51b120
 // -16..+26, 51b850 -11..+25; --own the same) with the keys at TheText 33, TheCamera 41, gHandShaker 37, gHCM 13 and
 // persistantLampPostPosBirdy 37 mod 64
 #include "Camera.h"
