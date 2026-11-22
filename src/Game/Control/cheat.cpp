@@ -863,6 +863,9 @@ void CCheat::DoCheats()
 {
     for (int32 i = 0; i < 256; i++)
     {
+        // RV: libGTASA inlines CPad::GetKeyJustDown here (inlined call at line 823; Android's
+        // `CPad::GetPad(0)->GetKeyJustDown(i)`), but PC's code calls no GetPad and indexes the key states with the int
+        // itself, where GetKeyJustDown(char) would truncate it: PC reads the states directly (Android's form: 37 bytes)
         if (CPad::NewKeyState.kAscii[i] && !CPad::OldKeyState.kAscii[i])
         {
             AddToCheatString(i);
