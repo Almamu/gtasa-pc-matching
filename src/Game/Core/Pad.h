@@ -279,6 +279,10 @@ public:
     bool ShockButtonLJustDown() { return NewState.ShockButtonL && !OldState.ShockButtonL; }
     bool ShockButtonLJustUp();
     void StartShake(Int16 Duration, UInt8 Frequency, UInt32 DelayAfterThisOne);
+    // Android's Pad.h:276 and libGTASA's DWARF, after StartShake_Distance: a payment for
+    // UserTrackSkipButtonJustPressed's inline body (#3751). Pad.cpp's nullsub_330 (53fb40) is its body, still under
+    // its placeholder name
+    void ProcessPCSpecificStuff();
     // PC's take no arguments, where Android's take two to four
     Int16 GetCarGunLeftRight();
     Int16 GetCarGunUpDown();
@@ -376,6 +380,10 @@ public:
     void EnableControlsGarages() { DisablePlayerControls &= ~0x4; }
     void DisableControlsPedCode() { DisablePlayerControls |= 0x8; }
     void EnableControlsPedCode() { DisablePlayerControls &= ~0x8; }
+    // Android's Pad.h:501-502 and libGTASA's DWARF, which no libGTASA unit defines: a payment for
+    // UserTrackSkipButtonJustPressed's inline body (#3751)
+    void DisableControlsFadeOut();
+    void EnableControlsFadeOut();
     void DisableControlsCutscenes() { DisablePlayerControls |= 0x80; }
     void EnableControlsCutscenes() { DisablePlayerControls &= ~0x80; }
     void DisableControlsPhones() { DisablePlayerControls |= 0x40; }
@@ -404,8 +412,9 @@ public:
     bool NextStationJustUp();
     // libGTASA DWARF: Pad.cpp:3191 (was ChangeStationDownJustUp, the label's name)
     bool LastStationJustUp();
-    // PC only (4e7f20), not in Android: the name is the asm label's
-    bool UserTrackSkipButtonJustPressed();
+    // PC only (4e7f20), not in Android: the name is the asm label's. Inline: the original has its copy among
+    // AERadioTrackManager.cpp's, its one caller's (#3751)
+    bool UserTrackSkipButtonJustPressed() { return NewState.m_bRadioTrackSkip && !OldState.m_bRadioTrackSkip; }
     bool CycleWeaponLeftJustDown();
     bool CycleWeaponRightJustDown();
     Bool8 GetTarget();
