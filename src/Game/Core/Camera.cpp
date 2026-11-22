@@ -1756,6 +1756,27 @@ float gRadiusScalarForLengthToVehicle = 0.2939f;
 extern SCamColVars *gpCamColVars;
 extern float gPedClipDist;
 
+bool CCam::Process_DW_DogFightCam(bool bCheckValid)
+{
+    TheCamera.m_bUseNearClipScript = false;
+    return false;
+}
+
+bool CCam::Process_DW_FishCam(bool bCheckValid)
+{
+    TheCamera.m_bUseNearClipScript = false;
+    return false;
+}
+
+// AIMWEAPON_SETTINGS's rows and Process_AimWeapon's nAimType: the DWARF's anonymous enum (camera.cpp:1794)
+enum
+{
+    AIMWEAPON_ONFOOT,
+    AIMWEAPON_ONBIKE,
+    AIMWEAPON_INCAR,
+    AIMWEAPON_MELEE,
+};
+
 float WaveFunc(float val, float min, float max, float freq)
 {
     float dx = max - min;
@@ -1772,15 +1793,6 @@ float WaveFunc(float val, float min, float max, float freq)
 void CCam::nullsub_292(int32, int32, int32, int32)
 {
 }
-
-// AIMWEAPON_SETTINGS's rows and Process_AimWeapon's nAimType: the DWARF's anonymous enum (camera.cpp:1794)
-enum
-{
-    AIMWEAPON_ONFOOT,
-    AIMWEAPON_ONBIKE,
-    AIMWEAPON_INCAR,
-    AIMWEAPON_MELEE,
-};
 
 void CCamera::SetCamCollisionVarDataSet(int32 id)
 {
@@ -1899,6 +1911,11 @@ void CCamera::CameraVehicleModeSpecialCases(CVehicle *pVehicle)
     }
 }
 
+// PC subtracts constants from two tweak values (both 0.3) where Android has the results folded (-0.7 and -0.2)
+static float gDuckBugFixLo = 0.3f;
+static float gDuckBugFixMed = 0.3f;
+
+
 void CCam::nullsub_293(int32, int32, int32, int32)
 {
 }
@@ -1906,11 +1923,6 @@ void CCam::nullsub_293(int32, int32, int32, int32)
 void CCam::nullsub_294()
 {
 }
-
-// PC subtracts constants from two tweak values (both 0.3) where Android has the results folded (-0.7 and -0.2)
-static float gDuckBugFixLo = 0.3f;
-static float gDuckBugFixMed = 0.3f;
-
 
 void CCam::nullsub_295(int32, int32, int32, int32)
 {
@@ -1952,16 +1964,6 @@ void CCamera::ResetDuckingSystem(CPed *pPed)
                 m_duckZMod_Aim = -0.35f;
         }
     }
-}
-
-// below ResetDuckingSystem, which it inlines; PC has no m_sphereMapRadius to clear
-CCamera::CCamera()
-{
-    m_CurShakeCam = 1;
-    m_bMusicFadedOut = false;
-    m_pMat = &m_cameraMatrix;
-    ResetDuckingSystem(NULL);
-    InitialiseScriptableComponents();
 }
 
 void CCamera::HandleCameraMotionForDucking(CPed *pPed, CVector *pSource, CVector *pTarget, bool bIsLookingBehind)
@@ -2035,10 +2037,6 @@ void CCam::nullsub_300(int32, int32, int32, int32)
 {
 }
 
-void CCam::nullsub_301(int32, int32, int32, int32)
-{
-}
-
 // Android's 9937 (the DWARF's 13337). The .bss's constructed run is in definition order: gHandShaker,
 // gTargetCoordsForLookingBehind, TheCamera and gIdleCam (at their Android places above, #3622), then this
 CMatrix StoreMatrixForMirror;
@@ -2060,6 +2058,10 @@ float gMovieCamMinDist[9] = {3.0f, 3.0f, 1.0f, 3.0f, 5.0f, 3.0f, 3.0f, 3.0f, 3.0
 float gMovieCamMaxDist[9] = {185.0f, 100.0f, 100.0f, 100.0f, 30.0f, 30.0f, 100.0f, 100.0f, 100.0f};
 // real name unknown: ten floats after gMovieCamMaxDist that nothing on PC reads (was the end of unk_8ccbf0)
 float fUnusedCamData4[10] = {0.1f, 1.5f, 0.025f, 0.09f, 0.15f, 0.02f, 0.05f, 0.25f, 0.97f, 0.3f};
+
+void CCam::nullsub_301(int32, int32, int32, int32)
+{
+}
 
 // Still a free function, real name unknown (was FAKEMATCH #2909; accepted as class ST under the naming rule and ruling
 // 1, maintainer 2026-11-20 on #3296): three of the DWARF's undefined CCam members pop two arguments
@@ -2849,18 +2851,6 @@ void CHeliCamSettings::SetDefault()
     gZoomBackOutSpeed = 4000;
 
     Reset();
-}
-
-bool CCam::Process_DW_DogFightCam(bool bCheckValid)
-{
-    TheCamera.m_bUseNearClipScript = false;
-    return false;
-}
-
-bool CCam::Process_DW_FishCam(bool bCheckValid)
-{
-    TheCamera.m_bUseNearClipScript = false;
-    return false;
 }
 
 void CCam::nullsub_305(int32, int32, int32, int32)
@@ -6533,6 +6523,16 @@ void CCam::Process_Cam_TwoPlayer_InCarAndShooting()
             CamShakeNoPos(&TheCamera, gCam2PlayerGunFireShake);
         }
     }
+}
+
+// below ResetDuckingSystem, which it inlines; PC has no m_sphereMapRadius to clear
+CCamera::CCamera()
+{
+    m_CurShakeCam = 1;
+    m_bMusicFadedOut = false;
+    m_pMat = &m_cameraMatrix;
+    ResetDuckingSystem(NULL);
+    InitialiseScriptableComponents();
 }
 
 void CCamera::SetCameraUpForMirror()

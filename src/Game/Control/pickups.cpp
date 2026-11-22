@@ -110,6 +110,19 @@ void CPickup::ProcessGunShot(CVector *pStart, CVector *pEnd)
     }
 }
 
+void CPickup::Remove()
+{
+    Int32 UniqueIndex, ActualIndex;
+
+    ActualIndex = this - CPickups::aPickUps;
+    UniqueIndex = CPickups::GetUniquePickupIndex(ActualIndex);
+
+    CRadar::ClearBlipForEntity(BLIPTYPE_PICKUP, UniqueIndex);
+    GetRidOfObjects();
+    Type = PICKUP_NONE;
+    State = PUSTATE_OFF;
+}
+
 void CPickups::Init()
 {
     Int32 C;
@@ -222,6 +235,16 @@ void CPickup::ExtractAmmoFromPickup(CPlayerPed *pPlayerPed)
 bool CPickup::IsPickUpCloseEnoughForObjects()
 {
     return (TheCamera.GetPosition() - GetCoors()).Magnitude2D() < 100.0f;
+}
+
+void CPickup::GetRidOfObjects()
+{
+    if (pObject)
+    {
+        CWorld::Remove(pObject);
+        delete pObject;
+        pObject = NULL;
+    }
 }
 
 bool CPickup::PickUpShouldBeInvisible()
@@ -557,29 +580,6 @@ void CPickups::UpdateMoneyPerDay(Int32 PickUpNum, UInt16 NewVal)
     if (ActualIndex == -1)
         return;
     aPickUps[ActualIndex].MoneyPerDay = NewVal;
-}
-
-void CPickup::Remove()
-{
-    Int32 UniqueIndex, ActualIndex;
-
-    ActualIndex = this - CPickups::aPickUps;
-    UniqueIndex = CPickups::GetUniquePickupIndex(ActualIndex);
-
-    CRadar::ClearBlipForEntity(BLIPTYPE_PICKUP, UniqueIndex);
-    GetRidOfObjects();
-    Type = PICKUP_NONE;
-    State = PUSTATE_OFF;
-}
-
-void CPickup::GetRidOfObjects()
-{
-    if (pObject)
-    {
-        CWorld::Remove(pObject);
-        delete pObject;
-        pObject = NULL;
-    }
 }
 
 // Android's bDoLightEffect (unused, though the DWARF has it as the constant true) is left out: with it as well as
