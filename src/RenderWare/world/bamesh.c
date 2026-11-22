@@ -261,9 +261,9 @@ RwStream *_rpMeshWrite(const RpMeshHeader *meshHeader, const void *object, RwStr
         if (!RwStreamWriteInt32(stream, (RwInt32 *)&bm, sizeof(bm)))
             return NULL;
 
-        if ((((const RwObject *)object)->type == rpGEOMETRY &&
-             !(((const RpGeometry *)object)->flags & rpGEOMETRYNATIVE)) ||
-            (((const RwObject *)object)->type == rpWORLD && !(((const RpWorld *)object)->flags & rpWORLDNATIVE)))
+        if ((RwObjectGetType(object) == rpGEOMETRY &&
+             !(RpGeometryGetFlags((const RpGeometry *)object) & rpGEOMETRYNATIVE)) ||
+            (RwObjectGetType(object) == rpWORLD && !(RpWorldGetFlags((const RpWorld *)object) & rpWORLDNATIVE)))
         {
             RwUInt32 numIndices = mesh->numIndices;
             RxVertexIndex *meshIndices = mesh->indices;
@@ -302,8 +302,9 @@ RpMeshHeader *_rpMeshRead(RwStream *stream, const void *object, const RpMaterial
         return NULL;
 
     size = sizeof(RpMeshHeader) + (sizeof(RpMesh) + sizeof(RwUInt32)) * bmh.numMeshes;
-    if ((((const RwObject *)object)->type == rpGEOMETRY && !(((const RpGeometry *)object)->flags & rpGEOMETRYNATIVE)) ||
-        (((const RwObject *)object)->type == rpWORLD && !(((const RpWorld *)object)->flags & rpWORLDNATIVE)))
+    if ((RwObjectGetType(object) == rpGEOMETRY &&
+         !(RpGeometryGetFlags((const RpGeometry *)object) & rpGEOMETRYNATIVE)) ||
+        (RwObjectGetType(object) == rpWORLD && !(RpWorldGetFlags((const RpWorld *)object) & rpWORLDNATIVE)))
         size += sizeof(RxVertexIndex) * bmh.totalIndicesInMesh;
 
     meshHeader = _rpMeshHeaderCreate(size);
@@ -335,9 +336,9 @@ RpMeshHeader *_rpMeshRead(RwStream *stream, const void *object, const RpMaterial
             mesh->material = _rpMaterialListGetMaterial(matList, bm.matIndex);
             mesh->indices = meshIndices;
 
-            if ((((const RwObject *)object)->type == rpGEOMETRY &&
-                 !(((const RpGeometry *)object)->flags & rpGEOMETRYNATIVE)) ||
-                (((const RwObject *)object)->type == rpWORLD && !(((const RpWorld *)object)->flags & rpWORLDNATIVE)))
+            if ((RwObjectGetType(object) == rpGEOMETRY &&
+                 !(RpGeometryGetFlags((const RpGeometry *)object) & rpGEOMETRYNATIVE)) ||
+                (RwObjectGetType(object) == rpWORLD && !(RpWorldGetFlags((const RpWorld *)object) & rpWORLDNATIVE)))
             {
                 RwUInt32 remainingIndices = mesh->numIndices;
 
@@ -368,8 +369,9 @@ RpMeshHeader *_rpMeshRead(RwStream *stream, const void *object, const RpMaterial
 
 RwInt32 _rpMeshSize(const RpMeshHeader *meshHeader, const void *object)
 {
-    if ((((const RwObject *)object)->type == rpGEOMETRY && (((const RpGeometry *)object)->flags & rpGEOMETRYNATIVE)) ||
-        (((const RwObject *)object)->type == rpWORLD && (((const RpWorld *)object)->flags & rpWORLDNATIVE)))
+    if ((RwObjectGetType(object) == rpGEOMETRY &&
+         (RpGeometryGetFlags((const RpGeometry *)object) & rpGEOMETRYNATIVE)) ||
+        (RwObjectGetType(object) == rpWORLD && (RpWorldGetFlags((const RpWorld *)object) & rpWORLDNATIVE)))
         return sizeof(binMeshHeader) + sizeof(binMesh) * meshHeader->numMeshes;
 
     return sizeof(binMeshHeader) + sizeof(binMesh) * meshHeader->numMeshes +

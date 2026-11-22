@@ -782,6 +782,12 @@ void CGangWars::TellGangMembersTo(Int32 ToDoWhat)
     }
 }
 
+// libGTASA puts all of the group's gang choice (gangwars.cpp:898), its compare and select included, at one column, the
+// right-hand side's start (898:10), where every written-out form (Android's if/else, a ternary, bracketed or not) leaves
+// the select it sinks past the Try loop on line 0 under r15c: only a one-column macro keeps it at 898:10 (placeholder
+// name). Its compare is Android's `Group == 0`: `Group ? Gang2 : Gang1` gives other code in libGTASA
+#define UNK_MACRO_444810(group) ((group) == 0 ? Gang1 : Gang2)
+
 bool CGangWars::CreateAttackWave(Int32 Ferocity, Int32 Number)
 {
     Int32 Gang, GuysInGroup;
@@ -884,10 +890,7 @@ bool CGangWars::CreateAttackWave(Int32 Ferocity, Int32 Number)
     {
         bool bFoundPoint = false;
 
-        if (Group == 0)
-            Gang = Gang1;
-        else
-            Gang = Gang2;
+        Gang = UNK_MACRO_444810(Group);
 
         Int32 Try = 0;
         while (Try < 20)

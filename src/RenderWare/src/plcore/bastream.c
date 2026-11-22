@@ -22,9 +22,6 @@ static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/src/plcore/
 
 #define RWSTREAMGLOBAL(var) (RWPLUGINOFFSET(rwStreamGlobals, RwEngineInstance, streamModule.globalsOffset)->var)
 
-/* RenderWare's (not in the DWARF): a memory stream grows by at least this much */
-#define rwSTREAMSTACKSIZE 512
-
 static RwModuleInfo streamModule;
 
 static RwInt32 _rwStreamFreeListBlockSize = 16;

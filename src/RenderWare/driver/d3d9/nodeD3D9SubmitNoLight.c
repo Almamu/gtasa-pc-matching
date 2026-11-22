@@ -479,14 +479,8 @@ RwBool rxD3D9SubmitNode(RxPipelineNodeInstance *self, const RxPipelineNodeParam 
                 /* Anything else is drawn from the pool's own vertices */
                 RwD3D9SetVertexDeclaration(VertexDeclIm3DOld);
 
-                RwD3D9SetStreamSource(0, NULL, 0, 0);
-
-                RwD3D9SetIndices(NULL);
-
-                _rwD3D9RenderStateFlushCache();
-
-                IDirect3DDevice9_DrawIndexedPrimitiveUP(_RwD3DDevice, primType, 0, numVertices, primCount, indices,
-                                                        D3DFMT_INDEX16, vertices, sizeof(RwIm3DVertex));
+                RwD3D9DrawIndexedPrimitiveUP(primType, 0, numVertices, primCount, indices, vertices,
+                                             sizeof(RwIm3DVertex));
             }
 
             /* The indexed path's own return (class O, #3296), so that no kill marker cuts the zero's register at
@@ -553,11 +547,7 @@ RwBool rxD3D9SubmitNode(RxPipelineNodeInstance *self, const RxPipelineNodeParam 
             /* Drawn from the pool's own vertices if the vertex buffer fails */
             RwD3D9SetVertexDeclaration(VertexDeclIm3DOld);
 
-            RwD3D9SetStreamSource(0, NULL, 0, 0);
-
-            _rwD3D9RenderStateFlushCache();
-
-            IDirect3DDevice9_DrawPrimitiveUP(_RwD3DDevice, primType, primCount, vertices, sizeof(RwIm3DVertex));
+            RwD3D9DrawPrimitiveUP(primType, primCount, vertices, sizeof(RwIm3DVertex));
         }
     }
 

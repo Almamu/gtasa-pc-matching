@@ -515,8 +515,10 @@ void CTimeCycle::CalcColoursForPoint(CVector Coors, CColourSet *pResult)
 
     FindTimeCycleBox(Coors, &currentTCB, &BoxStrength, false, false, NULL);
 
-    float TimeFloat = CMaths::Min(CClock::GetGameClockMinutes() / 60.0f + CClock::GetGameClockSeconds() / 3600.0f +
-                                      CClock::GetGameClockHours(),
+    // the hours first, as libGTASA's line 732 has them (the hours' convert at :26 before the first add at :55, then the
+    // minutes and seconds): r15c gives libGTASA's code only with this order, and the minutes-first one gives other code
+    float TimeFloat = CMaths::Min(CClock::GetGameClockHours() + CClock::GetGameClockMinutes() / 60.0f +
+                                      CClock::GetGameClockSeconds() / 3600.0f,
                                   23.999f);
 
     Int32 nSample1, nSample2;
@@ -550,6 +552,10 @@ void CTimeCycle::CalcColoursForPoint(CVector Coors, CColourSet *pResult)
     CColourSet NewWeatherOldTime(nSample1, CWeather::NewWeatherType);
     CColourSet NewWeatherNewTime(nSample2, CWeather::NewWeatherType);
 
+    // libGTASA's inlined Min and Max (782) have this argument order: an r15c splice of it gives their parameters'
+    // location lists, where Android's `CMaths::Min(CMaths::Max(..., 0.0f), 1.0f)` gives the same code with other ones.
+    // libGTASA's columns (z at :86, the subtract :88, the divide :97) are one more than this line's: something one
+    // character long stands before the z (a bracket round the quotient, a space); the rows can't tell which
     float SmogReduction = CMaths::Min(1.0f, CMaths::Max(0.0f, (TheCamera.GetPosition().z - 20.0f) / 200.0f));
     if (SmogReduction > 0.0f)
     {

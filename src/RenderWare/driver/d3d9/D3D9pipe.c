@@ -238,6 +238,7 @@ _rxD3D9Instance(void *object, void *owner, RwUInt8 type, RwResEntry **resEntryPo
     {
         resEntry = (RwResEntry *)RwMalloc(sizeof(RwResEntry) + size, rwMEMHINTDUR_EVENT | rwID_WORLDPIPEMODULE);
         *resEntryPoint = resEntry;
+        /* next before prev: rwLLLinkInitialize clears prev first, and VC6 keeps the stores in source order */
         resEntry->link.next = NULL;
         resEntry->link.prev = NULL;
         resEntry->size = size;
@@ -643,10 +644,8 @@ _rxD3D9DefaultRenderCallback(RwResEntry *repEntry, void *object, RwUInt8 type, R
         {
             renderFlags = 2;
 
-            RwD3D9SetRenderState(D3DRS_TEXTUREFACTOR, ((((RwUInt32)matcolor->alpha) << 24) |
-                                                       (((RwUInt32)matcolor->red) << 16) |
-                                                       (((RwUInt32)matcolor->green) << 8) |
-                                                       ((RwUInt32)matcolor->blue)));
+            RwD3D9SetRenderState(D3DRS_TEXTUREFACTOR,
+                                 RWRGBALONG(matcolor->red, matcolor->green, matcolor->blue, matcolor->alpha));
         }
 
         if (material->texture && (flags & (rxGEOMETRY_TEXTURED | rxGEOMETRY_TEXTURED2)))

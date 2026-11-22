@@ -18,7 +18,9 @@ static const char rcsid[] = "@@@@(#)$Id: //RenderWare/RW36Active/rwsdk/plugin/ha
         (result) = ((RwReal)1) / ((x) + v * (_RW_S1 + z * r));                                                \
     }
 
-/* RenderWare's (not in the SDK headers): rtquat.h's RtQuatNegateMacro negates the real part first */
+/* rtquat.h's RtQuatNegate (through rphanim.h) negates the real part first, which gives VC6 other code in
+   RpHAnimKeyFrameInterpolate and RpHAnimKeyFrameBlend; the SDK object negates the imaginary part first, so the
+   file redefines it in that order */
 #define RtQuatNegate(o, i)                                                                                    \
     {                                                                                                         \
         (o)->imag.x = -(i)->imag.x;                                                                           \

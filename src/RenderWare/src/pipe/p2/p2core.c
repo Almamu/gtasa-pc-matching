@@ -69,8 +69,7 @@ RwBool _rxPipelineOpen(void)
 
             RxRenderStateVectorSetDefaultRenderStateVector(&RXPIPELINEGLOBAL(defaultRenderState));
 
-            RXPIPELINEGLOBAL(allPipelines).link.prev = NULL;
-            RXPIPELINEGLOBAL(allPipelines).link.next = NULL;
+            rwLLLinkInitialize(&RXPIPELINEGLOBAL(allPipelines).link);
 
             RxPipelineInstanced = TRUE;
 

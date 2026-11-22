@@ -249,9 +249,7 @@ static RwBool ApplyEnvMapTextureMatrix(RwTexture *texture, RwUInt32 stage, RwFra
             RwMatrixInvert(&invMtx, envMtx);
             RwMatrixMultiply(&tmpMtx, &invMtx, camMtx);
 
-            tmpMtx.right.x = -tmpMtx.right.x;
-            tmpMtx.right.y = -tmpMtx.right.y;
-            tmpMtx.right.z = -tmpMtx.right.z;
+            RwV3dNegate(&tmpMtx.right, &tmpMtx.right);
 
             tmpMtx.flags = 0;
 
@@ -378,7 +376,7 @@ void _rpMatFXD3D9AtomicMatFXEnvRender(RxD3D9ResEntryHeader *resEntryHeader, RxD3
 
                 shaderConstant[3] = shaderConstant[2] = shaderConstant[1] = shaderConstant[0] = envMapData->coef;
 
-                IDirect3DDevice9_SetPixelShaderConstantF(_RwD3DDevice, 0, shaderConstant, 1);
+                RwD3D9SetPixelShaderConstant(0, shaderConstant, 1);
 
                 if (useBaseTexture)
                 {
@@ -457,7 +455,7 @@ void _rpMatFXD3D9AtomicMatFXEnvRender(RxD3D9ResEntryHeader *resEntryHeader, RxD3
                     if (shinyness != 0xFF)
                     {
                         RwD3D9SetRenderState(D3DRS_TEXTUREFACTOR,
-                                             (shinyness << 24) | (shinyness << 16) | (shinyness << 8) | shinyness);
+                                             RWRGBALONG(shinyness, shinyness, shinyness, shinyness));
 
                         RwD3D9SetTextureStageState(1, D3DTSS_COLOROP, D3DTOP_MULTIPLYADD);
                         RwD3D9SetTextureStageState(1, D3DTSS_COLORARG0, D3DTA_CURRENT);
@@ -530,7 +528,7 @@ void _rpMatFXD3D9AtomicMatFXEnvRender(RxD3D9ResEntryHeader *resEntryHeader, RxD3
             _rwD3D9RenderStateSrcBlend(rwBLENDSRCALPHA);
             _rwD3D9RenderStateDestBlend(rwBLENDONE);
 
-            shinyness = (shinyness << 24) | (shinyness << 16) | (shinyness << 8) | shinyness;
+            shinyness = RWRGBALONG(shinyness, shinyness, shinyness, shinyness);
 
             if (shinyness < 0xFFFFFFFF)
             {
@@ -1725,7 +1723,7 @@ void _rpMatFXD3D9AtomicMatFXBumpMapRender(RxD3D9ResEntryHeader *resEntryHeader, 
                             RwD3D9SetPixelShader(BumpEnvMapPixelShader);
                         }
 
-                        IDirect3DDevice9_SetPixelShaderConstantF(_RwD3DDevice, 0, shaderConstant, 1);
+                        RwD3D9SetPixelShaderConstant(0, shaderConstant, 1);
 
                         if (resEntryHeader->indexBuffer != NULL)
                         {
@@ -2399,7 +2397,7 @@ void _rpMatFXD3D9VertexShaderAtomicBumpMapRender(RxD3D9ResEntryHeader *resEntryH
                 RwD3D9SetPixelShader(BumpEnvMapPixelShader);
             }
 
-            IDirect3DDevice9_SetPixelShaderConstantF(_RwD3DDevice, 0, shaderConstant, 1);
+            RwD3D9SetPixelShaderConstant(0, shaderConstant, 1);
         }
         else
         {
@@ -2533,7 +2531,7 @@ void _rpMatFXD3D9VertexShaderAtomicEnvRender(RxD3D9ResEntryHeader *resEntryHeade
 
         RwD3D9SetPixelShader(EnvMapPixelShader);
 
-        IDirect3DDevice9_SetPixelShaderConstantF(_RwD3DDevice, 0, shaderConstant, 1);
+        RwD3D9SetPixelShaderConstant(0, shaderConstant, 1);
 
         if (resEntryHeader->indexBuffer != NULL)
         {
@@ -2555,8 +2553,7 @@ void _rpMatFXD3D9VertexShaderAtomicEnvRender(RxD3D9ResEntryHeader *resEntryHeade
 
             if (shinyness != 0xFF)
             {
-                RwD3D9SetRenderState(D3DRS_TEXTUREFACTOR,
-                                     (shinyness << 24) | (shinyness << 16) | (shinyness << 8) | shinyness);
+                RwD3D9SetRenderState(D3DRS_TEXTUREFACTOR, RWRGBALONG(shinyness, shinyness, shinyness, shinyness));
 
                 RwD3D9SetTextureStageState(1, D3DTSS_COLOROP, D3DTOP_MULTIPLYADD);
                 RwD3D9SetTextureStageState(1, D3DTSS_COLORARG0, D3DTA_CURRENT);
@@ -2579,8 +2576,7 @@ void _rpMatFXD3D9VertexShaderAtomicEnvRender(RxD3D9ResEntryHeader *resEntryHeade
 
             if (shinyness != 0xFF)
             {
-                RwD3D9SetRenderState(D3DRS_TEXTUREFACTOR,
-                                     (shinyness << 24) | (shinyness << 16) | (shinyness << 8) | shinyness);
+                RwD3D9SetRenderState(D3DRS_TEXTUREFACTOR, RWRGBALONG(shinyness, shinyness, shinyness, shinyness));
 
                 RwD3D9SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_MULTIPLYADD);
                 RwD3D9SetTextureStageState(0, D3DTSS_COLORARG0, D3DTA_DIFFUSE);
@@ -2645,7 +2641,7 @@ void _rpMatFXD3D9VertexShaderAtomicEnvRender(RxD3D9ResEntryHeader *resEntryHeade
         _rwD3D9RenderStateSrcBlend(rwBLENDSRCALPHA);
         _rwD3D9RenderStateDestBlend(rwBLENDONE);
 
-        shinyness = (shinyness << 24) | (shinyness << 16) | (shinyness << 8) | shinyness;
+        shinyness = RWRGBALONG(shinyness, shinyness, shinyness, shinyness);
 
         if (shinyness < 0xFFFFFFFF)
         {

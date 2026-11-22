@@ -26,10 +26,12 @@ do                                                      \
 }                                                       \
 while (0)
 
-/* The toolkit is built on libpng 1.0.12 (the version string rtpng.obj passes), which is linked into the game and is to
-   be imported, not decompiled, so its headers aren't here: the declarations this file uses, with libpng's names, as
-   Android's rtpng.cpp has them for its libpng. png_struct starts with the jmp_buf that png_jmpbuf reads in 1.0.12, and
-   io_ptr is at 0x54 (PNGRead and PNGWrite read it there). */
+/* The toolkit is built on libpng 1.0.12 (the version string rtpng.obj passes). Its source is under thirdparty/ (built by
+   tools/libsource.py), but its png.h can't be included here: it includes "zlib.h", which isn't on a RenderWare unit's
+   include path, and the game's copy is patched in memory (thirdparty/patches/libpng-1.0.12/png.h.patch). So these are
+   the declarations this file uses, with libpng's names, as Android's rtpng.cpp has them for its libpng. png_struct
+   starts with the jmp_buf that png_jmpbuf reads in 1.0.12, and io_ptr is at 0x54 (PNGRead and PNGWrite read it
+   there). */
 typedef unsigned char png_byte;
 typedef unsigned short png_uint_16;
 typedef unsigned long png_uint_32;
