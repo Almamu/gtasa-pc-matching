@@ -177,6 +177,9 @@ static RpAtomic *ShCamStdClumpRenderCB(RpAtomic *pAtomic, void *pData)
 
 RwCamera *CShadowCamera::Update(RpClump *pClump)
 {
+    // RV: libGTASA declares bgColor as a CRGBA (DWARF line 356; Android's CRGBA bgColor(255, 255, 255, 0)); declared
+    // so, it calls PC's out-of-line CRGBA::CRGBA(r, g, b, a) (7170c0), and PC's function makes no such call, so PC's
+    // source didn't have it
     RwRGBA bgColor;
     bgColor.red = 255;
     bgColor.green = 255;
@@ -211,6 +214,7 @@ RwCamera *CShadowCamera::Update(RpClump *pClump)
 
 RwCamera *CShadowCamera::Update(RpAtomic *pAtomic)
 {
+    // RV: as the RpClump overload's bgColor (DWARF line 356): PC's function makes no call to CRGBA::CRGBA (7170c0)
     RwRGBA bgColor;
     bgColor.red = 255;
     bgColor.green = 255;

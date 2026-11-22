@@ -1832,6 +1832,9 @@ void CMirrors::BeforeMainRender()
 
         TheCamera.SetCameraUpForMirror();
 
+        // RV: libGTASA declares ClearColor as a CRGBA (DWARF line 5125; Android's CRGBA ClearColor(0, 0, 0, 255));
+        // declared so, it calls PC's out-of-line CRGBA::CRGBA(r, g, b, a) (7170c0), and PC's function makes no such
+        // call, so PC's source didn't have it
         RwRGBA ClearColor = {0, 0, 0, 255};
 
         if (AreStencilShadowsEnabled())
