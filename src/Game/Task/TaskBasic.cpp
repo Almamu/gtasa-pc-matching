@@ -2966,17 +2966,22 @@ const int CTaskComplexOnFire::ms_iMaxFleeTime = 100000;
 const float CTaskComplexOnFire::ms_fSafeDistance = 1000.0f;
 const float CTaskComplexOnFire::ms_fHealthRate = 500.0f;
 
+// libGTASA's braced form: its DWARF puts pInflictor, fDamage and damageResponseCalculator in a block (4773-4781, block
+// from 4775), and the body's rows are one tab deeper (4775:7/:13, 4782:28, the block's `}` at 4783:2), as an r15c
+// splice of this form into Android's file gives them. The test is a bit-field (4771:5, one column): `!` and `== false`
+// give the same rows, so the spelling is undetermined
 void CTaskComplexOnFire::ComputeFireDamage(CPed *pPed, CPedDamageResponse &damageResponse)
 {
-    if (pPed->m_nPhysicalFlags.bNotDamagedByFlames)
-        return;
-    CEntity *pInflictor = NULL;
-    if (pPed->m_pFire)
-        pInflictor = pPed->m_pFire->m_pEntityStartedFire;
-    const float fDamage = CTimer::GetTimeStep() * pPed->FireDamageMultiplier * ms_fHealthRate / 1000.0f;
-    CPedDamageResponseCalculator damageResponseCalculator(pInflictor, fDamage, WEAPONTYPE_FLAMETHROWER,
-                                                          PED_SPHERE_CHEST, false);
-    damageResponseCalculator.ComputeDamageResponse(pPed, damageResponse, false);
+    if (!pPed->m_nPhysicalFlags.bNotDamagedByFlames)
+    {
+        CEntity *pInflictor = NULL;
+        if (pPed->m_pFire)
+            pInflictor = pPed->m_pFire->m_pEntityStartedFire;
+        const float fDamage = CTimer::GetTimeStep() * pPed->FireDamageMultiplier * ms_fHealthRate / 1000.0f;
+        CPedDamageResponseCalculator damageResponseCalculator(pInflictor, fDamage, WEAPONTYPE_FLAMETHROWER,
+                                                              PED_SPHERE_CHEST, false);
+        damageResponseCalculator.ComputeDamageResponse(pPed, damageResponse, false);
+    }
 }
 
 CTask *CTaskComplexOnFire::CreateSubTask(const int iSubTaskType) const
