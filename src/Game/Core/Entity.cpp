@@ -48,14 +48,12 @@
 // RenderWare's UV animation plugin
 bool IsBuildingPointerValid(CBuilding *pBuilding);
 bool IsVehiclePointerValid(CVehicle *pVehicle);
-bool IsPedPointerValid(CPed *pPed);
 
 extern "C" RwBool RpMaterialUVAnimExists(const RpMaterial *material);
 extern "C" RpMaterial *RpMaterialUVAnimAddAnimTime(RpMaterial *material, RwReal deltaTime);
 extern "C" RpMaterial *RpMaterialUVAnimApplyUpdate(RpMaterial *material);
 // RenderWare's MatFX plugin
 extern "C" RwBool RpMatFXAtomicQueryEffects(RpAtomic *atomic);
-void nvc(RpAtomic *pAtomic, RwBool bForce);
 void nvcClump(RpClump *pClump, RwBool bForce);
 
 // PC-only, with no name anywhere: this file's first two copies (5327c0, 5327d0) are bare jumps to nvc and nvcClump,

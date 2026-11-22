@@ -64,8 +64,6 @@
 
 // Frontend.cpp's, which no header declares yet
 extern bool gbModelViewer;
-// Floater.cpp's
-extern cBuoyancy mod_Buoyancy;
 
 CVector CTrain::aStationCoors[6] = {
     CVector(1741.0f, -1954.0f, 15.0f), CVector(1297.0f, -1898.0f, 3.0f), CVector(-1945.0f, 128.0f, 29.0f),

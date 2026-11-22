@@ -49,8 +49,6 @@ public:
     static void SetupBackBufferVertex();
 };
 
-extern RwMemoryFunctions memFuncs;
-
 struct D3DGAMMARAMP
 {
     WORD red[256];
@@ -2164,8 +2162,6 @@ bool TranslateShiftKey(RsKeyCodes *ck, WPARAM vk, bool down)
 
     return false;
 }
-
-HRESULT initPads();
 
 // PC-only function with no name or use in any source (was FAKEMATCH #2929; closed as unimprovable, maintainer
 // 2026-11-19)

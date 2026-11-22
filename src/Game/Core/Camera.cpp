@@ -743,10 +743,6 @@ bool CIdleCam::IsItTimeForIdleCam()
     return false;
 }
 
-// defined with the rest of the camera's data, ahead of SetCamCollisionVarDataSet, as the .data has them after CARCAM_SET
-extern int BOAT_UNDERWATER_CAM_BLUR;
-extern float BOAT_UNDERWATER_CAM_COLORMAG_LIMIT;
-
 void CIdleCam::SetTarget(CEntity *pEntity)
 {
     float time = CTimer::GetTimeInMilliseconds();
@@ -848,14 +844,6 @@ enum
     FOLLOW_CAR_RCHELI,
 };
 
-extern CamFollowPedData CARCAM_SET[7];
-
-// defined with the rest of the camera's data, ahead of SetCamCollisionVarDataSet (8cc53c-8cc544, after
-// ACQUIRED_FREEAIM_STATIC_LIM_B); Process_Cam_TwoPlayer_InCarAndShooting uses them ahead of that
-extern float fTestShiftHeliCamTarget;
-extern float CAR_FOV_START_SPEED;
-extern float CAR_FOV_FADE_MULT;
-
 // cl emits a unit's static const floats in definition order, and the exe's .rdata (862f44-862f94) has these seven ahead
 // of the TWOPLAYER_ ones, as libGTASA's DWARF (Camera.cpp:5890-5896 and :7705-7706, TWOPLAYER_ from :8053) and
 // Android's text (:4665-4673, :6130-6132, :6413) have their definitions. The TWOPLAYER_ ones are read from here on, so
@@ -932,8 +920,6 @@ float FTrunc(float n, int digits)
 }
 
 // the original defines M16_1STPERSON_SOFTLIMIT_ANG ... fCameraNearClipMult here: defined ahead of TWOPLAYER_ above
-extern float fDuckingRightOffset;
-extern float fDuckingBackOffset;
 
 void WellBufferMe(float TheTarget, float *TheValueToChange, float *ValueSpeedSoFar, float TopSpeed, float SpeedStep,
                   bool IsAnAngle);
@@ -979,12 +965,6 @@ void VecTrunc(CVector *pV, int digits)
     pV->y = FTrunc(pV->y, digits);
     pV->z = FTrunc(pV->z, digits);
 }
-
-extern float DEADCAM_HEIGHT_START;
-extern float DEADCAM_HEIGHT_RATE;
-extern float DEADCAM_WAFT_AMPLITUDE;
-extern float DEADCAM_WAFT_RATE;
-extern float DEADCAM_WAFT_TILT_AMP;
 
 // PC reads the pad itself, tests the dot product without keeping it, sets TheCamera's directly-behind and in-front
 // flags without their accessors and clears both on the way out, and works the new source out from the negated offset
@@ -1083,15 +1063,6 @@ bool CCam::RotCamIfInFrontCar(const CVector &TargetCoors, float TargetOrientatio
     return true;
 }
 
-extern float ARRESTDIST_ALONG_GROUND;
-extern float ARRESTDIST_SIDE_GROUND;
-extern float ARRESTDIST_ABOVE_GROUND;
-
-extern float ARRESTDIST_BEHIND_COP;
-extern float ARRESTDIST_RIGHTOF_COP;
-extern float ARRESTDIST_ABOVE_COP;
-extern float ARRESTDIST_MINFROM_PLAYER;
-
 float CCamera::Find3rdPersonQuickAimPitch()
 {
     float fScreenAngle = DEGTORAD(Cams[ActiveCam].FOV * 0.5f);
@@ -1120,8 +1091,6 @@ void CCamera::SetZoomValueFollowPedScript(Int16 ZoomVal)
 
     m_bUseScriptZoomValuePed = true;
 }
-
-extern float ARRESTCAM_LAMP_BEST_DIST;
 
 void CCamera::SetZoomValueCamStringScript(Int16 ZoomVal)
 {
@@ -1159,12 +1128,6 @@ enum eArrestCam
     ARRESTCAM_ALONGGROUND_LEFT_UP,
     ARRESTCAM_FROMLAMPPOST,
 };
-
-extern float ARRESTCAM_ROTATION_SPEED;
-extern float ARRESTCAM_ROTATION_UP;
-extern float ARRESTCAM_S_ROTATION_UP;
-extern float ARRESTCAM_LAMPPOST_ROTATEDIST;
-extern float ARRESTCAM_LAMPPOST_TRANSLATE;
 
 void CCamera::StartCooperativeCamMode()
 {
@@ -1311,8 +1274,6 @@ void CCamera::CameraPedModeSpecialCases(CPed *pPed)
     CCollision::bCamCollideWithPeds = true;
 }
 
-extern float fBike1stPersonOffsetZ;
-
 void CCamera::CameraPedAimModeSpecialCases(CPed *pPed)
 {
     CCollision::bCamCollideWithVehicles = true;
@@ -1326,9 +1287,6 @@ void CCamera::CameraPedAimModeSpecialCases(CPed *pPed)
 }
 
 extern int32 gLastFrameProcessedDWCineyCam;
-extern int32 gDWCineyCamStartTime;
-extern int32 gDWCineyCamEndTime;
-extern int32 gDWCamMaxDurationMs[9];
 extern bool gbExitCam[9];
 
 extern CVector DWCineyCamLastPos;
@@ -1363,9 +1321,6 @@ void CCamera::VectorMoveLinear(CVector *pTo, CVector *pFrom, float time, bool bS
     m_vectorMoveTo = *pTo;
     m_bVectorMoveSmoothEnds = bSetSmoothEnds;
 }
-
-extern float gMovieCamMinDist[9];
-extern float gMovieCamMaxDist[9];
 
 void CCamera::VectorTrackLinear(CVector *pTo, CVector *pFrom, float time, bool bSetSmoothEnds)
 {
@@ -1663,8 +1618,9 @@ void CHeliCamSettings::Reset()
 
 // the camera's initialised data from fTestShiftHeliCamTarget on (the DWARF's lines 2463-16274), in the original's
 // order: PC's .data has it in Android's definition order (8cc53c-8ccb94), ahead of gDuckBugFixLo, a file static that
-// ResetDuckingSystem reads below. The functions here are in the exe's order, not Android's, so the externs left where
-// each was first used stand in for its place
+// ResetDuckingSystem reads below. The functions here are in the exe's order, not Android's: an extern stays only where
+// a function above this block reads the variable (Android has none, and one that only gives a variable its symbol
+// number early is no part of the original)
 float fTestShiftHeliCamTarget = 0.6f;
 float CAR_FOV_START_SPEED = 0.4f;
 float CAR_FOV_FADE_MULT = 0.98f;
@@ -8345,9 +8301,7 @@ bool CCam::Process_DW_BirdyCam(bool bCheckValid)
 
 
 
-
 extern bool gTopSphereCastTest;
-extern float AIMWEAPON_STICK_SENS;  // 0.007f
 
 // PC flips dirMove with a multiply by -1, leaves the camera when TheCamera is less than unk_8ccdb8 (a tweak of its own,
 // 30) above the ground, works t out with an integer divisor and passes a near clip of 5 to Finalise_DW_CineyCams

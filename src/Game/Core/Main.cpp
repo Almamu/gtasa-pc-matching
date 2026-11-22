@@ -170,11 +170,6 @@ RwBool BreakablePluginAttach();
 RwBool PipelinePluginAttach();
 RwBool Initialise3D(void *param);
 RwBool AttachInputDevices();
-void RsCameraShowRaster(RwCamera *pCamera);
-RwImage *RsGrabScreen(RwCamera *pCamera);
-RwBool RsInitialize();
-void RsMouseSetPos(RwV2d *pPos);
-void RsRwTerminate();
 RwImage *RtBMPImageWrite(RwImage *pImage, const RwChar *pFilename);
 void CameraSize(RwCamera *pCamera, RwRect *pRect, float ViewWindow, float AspectRatio);
 void DefinedState();
@@ -205,7 +200,6 @@ extern uint32 TimeStartedCountingForFade;
 
 bool DoRWStuffStartOfFrame_Horizon(Int16 TopRed, Int16 TopGreen, Int16 TopBlue, Int16 BottomRed, Int16 BottomGreen,
                                    Int16 BottomBlue, Int16 alpha);
-void Render2dStuff();
 
 // PC-only stubs with no name or use in any source (was FAKEMATCH #2912; closed as unimprovable, maintainer 2026-11-19)
 // EmptyMainFunction1, EmptyMainFunction2 and EmptyMainFunction3 are written as free functions with

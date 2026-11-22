@@ -111,8 +111,6 @@ bool CCollision::TestSphereSphere(const CColSphere &sphereA, const CColSphere &s
            CMaths::Sqr(sphereA.m_fRadius + sphereB.m_fRadius);
 }
 
-void CalculateColPointInsideBox(const CBox &box, const CVector &vec, CColPoint &colPoint);
-
 // The parentheses round the depths' differences (z's is the one that counts) make the original copy the position
 // (push esi; mov esi, [edx]) before it stores fDepthZ; without them cl stores fDepthZ first
 void CalculateColPointInsideBox(const CBox &box, const CVector &vec, CColPoint &colPoint)

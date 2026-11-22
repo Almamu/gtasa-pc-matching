@@ -59,8 +59,6 @@ public:
     static bool FrenzyOnGoing();
 };
 
-extern char gGxtString[];
-
 // defined in Camera.cpp
 extern "C" int32 gbCineyCamProcessedOnFrame;
 
