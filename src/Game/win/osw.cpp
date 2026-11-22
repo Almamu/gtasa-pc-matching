@@ -117,6 +117,188 @@ DWORD DXVersion;
 }
 int windowsVersion;
 
+// PC-only function with no name or use in any source (was FAKEMATCH #2950; closed as unimprovable, maintainer
+// 2026-11-19)
+// GetFirstByte is the copy of a thiscall getter of an unknown class's first byte (`mov al, [ecx]`),
+// among osw.cpp's header inline copies, which nothing in the exe calls. Without the class it's a free function with its
+// invented name, and `__fastcall` passes its object in ecx as `this` would be. Not one of Android's first-byte getters:
+// those of plain classes are all placed elsewhere (506d80, 53ed40, 4102f0, 407320), so it's a PC-only class's
+// (journal 2026-11-18-2144).
+// real name unknown: named from what it does (PC only); nothing calls it (was sub_744DC0)
+char __fastcall GetFirstByte(const char *p)
+{
+    return *p;
+}
+
+HKEY OpenSettingsRegistryKey() // real name unknown: named from what it does (PC only) (was sub_744DF0)
+{
+    HKEY game = NULL;
+    HKEY software = NULL;
+    HKEY company = NULL;
+    DWORD disposition;
+
+    if (RegOpenKeyExA(HKEY_CURRENT_USER, "SOFTWARE", 0, KEY_READ | KEY_WRITE, &software) == ERROR_SUCCESS &&
+        RegCreateKeyExA(software, "Rockstar North Ltd", 0, NULL, 0, KEY_READ | KEY_WRITE, NULL, &company, &disposition) ==
+            ERROR_SUCCESS)
+    {
+        RegCreateKeyExA(company, "GTA:San Andreas", 0, NULL, 0, KEY_READ | KEY_WRITE, NULL, &game, &disposition);
+    }
+
+    if (software)
+    {
+        RegCloseKey(software);
+    }
+
+    if (company)
+    {
+        RegCloseKey(company);
+    }
+
+    return game;
+}
+
+// real name unknown: named from what it does (PC only) (was sub_744EA0)
+LONG ReadRegistryValue(const char *name, void *data, DWORD *type, DWORD size)
+{
+    HKEY key = OpenSettingsRegistryKey();
+
+    if (key)
+    {
+        LONG result = RegQueryValueExA(key, name, NULL, type, (LPBYTE)data, &size);
+
+        RegCloseKey(key);
+
+        return result;
+    }
+
+    return -1;
+}
+
+// real name unknown: named from what it does (PC only) (was sub_744EE0)
+LONG WriteRegistryString(const char *name, const char *value)
+{
+    HKEY key = OpenSettingsRegistryKey();
+
+    if (key)
+    {
+        LONG result = RegSetValueExA(key, name, 0, REG_SZ, (const BYTE *)value, strlen(value) + 1);
+
+        RegCloseKey(key);
+
+        return result;
+    }
+
+    return -1;
+}
+
+// real name unknown: named from what it does (PC only) (was sub_744F30)
+LONG WriteRegistryDword(const char *name, DWORD value)
+{
+    HKEY key = OpenSettingsRegistryKey();
+
+    if (key)
+    {
+        LONG result = RegSetValueExA(key, name, 0, REG_DWORD, (const BYTE *)&value, sizeof(value));
+
+        RegCloseKey(key);
+
+        return result;
+    }
+
+    return -1;
+}
+
+void CreateDirectoryIfMissing(const char *path) // real name unknown: named from what it does (PC only) (was sub_744F70)
+{
+    HANDLE file = CreateFileA(path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING,
+                              FILE_FLAG_BACKUP_SEMANTICS | FILE_ATTRIBUTE_NORMAL, NULL);
+
+    if (file == INVALID_HANDLE_VALUE)
+    {
+        CreateDirectoryA(path, NULL);
+    }
+    else
+    {
+        CloseHandle(file);
+    }
+}
+
+char *InitUserDirectories()
+{
+    // the original has these after the file's .bss, each 8-aligned, as a function's statics are
+    static char gUserTracksDir[256]; // real name unknown: named from its use here (was unk_c92168)
+    static char gGalleryDir[256]; // real name unknown: named from its use here (was unk_c92268)
+    static char gUserFilesDir[256]; // real name unknown: named from its use here (was unk_c92368)
+    HKEY key = NULL;
+    DWORD size;
+    DWORD type;
+
+    if (RegOpenKeyExA(HKEY_CURRENT_USER, "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Shell Folders", 0, KEY_READ,
+                      &key) == ERROR_SUCCESS)
+    {
+        size = sizeof(gUserFilesDir);
+
+        if (RegQueryValueExA(key, "Personal", NULL, &type, (LPBYTE)gUserFilesDir, &size) == ERROR_SUCCESS)
+        {
+            HANDLE file;
+
+            RegCloseKey(key);
+
+            strcat(gUserFilesDir, "\\GTA San Andreas User Files");
+
+            file = CreateFileA(gUserFilesDir, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING,
+                               FILE_FLAG_BACKUP_SEMANTICS | FILE_ATTRIBUTE_NORMAL, NULL);
+
+            if (file == INVALID_HANDLE_VALUE)
+            {
+                CreateDirectoryA(gUserFilesDir, NULL);
+            }
+            else
+            {
+                CloseHandle(file);
+            }
+
+            strcpy(gGalleryDir, gUserFilesDir);
+            strcat(gGalleryDir, "\\Gallery");
+
+            file = CreateFileA(gGalleryDir, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING,
+                               FILE_FLAG_BACKUP_SEMANTICS | FILE_ATTRIBUTE_NORMAL, NULL);
+
+            if (file == INVALID_HANDLE_VALUE)
+            {
+                CreateDirectoryA(gGalleryDir, NULL);
+            }
+            else
+            {
+                CloseHandle(file);
+            }
+
+            strcpy(gUserTracksDir, gUserFilesDir);
+            strcat(gUserTracksDir, "\\User Tracks");
+
+            file = CreateFileA(gUserTracksDir, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING,
+                               FILE_FLAG_BACKUP_SEMANTICS | FILE_ATTRIBUTE_NORMAL, NULL);
+
+            if (file == INVALID_HANDLE_VALUE)
+            {
+                CreateDirectoryA(gUserTracksDir, NULL);
+            }
+            else
+            {
+                CloseHandle(file);
+            }
+
+            return gUserFilesDir;
+        }
+
+        RegCloseKey(key);
+    }
+
+    strcpy(gUserFilesDir, "data");
+
+    return gUserFilesDir;
+}
+
 void psWindowSetText(const RwChar *text)
 {
     SetWindowTextA((HWND)PSGLOBAL(m_field0), text);
@@ -212,44 +394,6 @@ RwChar *psPathnameCreate(const RwChar *srcBuffer)
     return dstBuffer;
 }
 
-void psPathnameDestroy(RwChar *buffer)
-{
-    if (buffer)
-    {
-        RwFree(buffer);
-    }
-}
-
-RwChar psPathGetSeparator()
-{
-    return '\\';
-}
-
-RwMemoryFunctions *psGetMemoryFunctions()
-{
-    return &memFuncs;
-}
-
-RwBool psInstallFileSystem()
-{
-    return TRUE;
-}
-
-RwBool psNativeTextureSupport()
-{
-    return RwD3D9DeviceSupportsDXTTexture();
-}
-
-void psDebugMessageHandler(RwDebugType type, const RwChar *str)
-{
-    OutputDebugStringA(str);
-    OutputDebugStringA("\n");
-}
-
-void psTerminate()
-{
-}
-
 // Not on the include path: as much of the DirectX 9 SDK's d3d9.h as this file uses
 struct D3DDISPLAYMODE
 {
@@ -289,6 +433,55 @@ RwMemoryFunctions memFuncs = {CMemoryMgr::Malloc, CMemoryMgr::Free, CMemoryMgr::
 // real name unknown: named from GetCPUVendor, which cpuid fills (was cpuVendor)
 extern "C" char cpuVendor[16] = "UnknownVendr";
 RwInt32 nVideoModeListSubSystem = -1; // real name unknown: named from its use in FreeVideoModeList (was unk_8d6248)
+
+void psPathnameDestroy(RwChar *buffer)
+{
+    if (buffer)
+    {
+        RwFree(buffer);
+    }
+}
+
+RwChar psPathGetSeparator()
+{
+    return '\\';
+}
+
+RwMemoryFunctions *psGetMemoryFunctions()
+{
+    return &memFuncs;
+}
+
+RwBool psInstallFileSystem()
+{
+    return TRUE;
+}
+
+RwBool psNativeTextureSupport()
+{
+    return RwD3D9DeviceSupportsDXTTexture();
+}
+
+void psDebugMessageHandler(RwDebugType type, const RwChar *str)
+{
+    OutputDebugStringA(str);
+    OutputDebugStringA("\n");
+}
+
+HWND InitInstance(HANDLE instance)
+{
+    RECT rect;
+
+    rect.top = 0;
+    rect.left = 0;
+    rect.right = RsGlobal.screenWidth;
+    rect.bottom = RsGlobal.screenHeight;
+
+    AdjustWindowRect(&rect, WS_OVERLAPPEDWINDOW, FALSE);
+
+    return CreateWindowExA(0, AppClassName, RsGlobal.appName, WS_OVERLAPPEDWINDOW, CW_USEDEFAULT, CW_USEDEFAULT,
+                           rect.right - rect.left, rect.bottom - rect.top, NULL, NULL, (HINSTANCE)instance, NULL);
+}
 
 HRESULT ddrawGetAvailableVidMem(LPDWORD total, LPDWORD available)
 {
@@ -385,6 +578,88 @@ DWORD GetDirectXVersion()
     return 0x900;
 }
 
+char *GetCPUVendor() // real name unknown: named from what it does (PC only) (was sub_745780)
+{
+    __asm
+    {
+        xor eax, eax
+        cpuid
+        mov dword ptr cpuVendor, ebx
+        mov dword ptr cpuVendor + 4, edx
+        mov dword ptr cpuVendor + 8, ecx
+    }
+
+    return cpuVendor;
+}
+
+// the CPU's feature flags
+DWORD GetCPUFeatures() // real name unknown: named from what it does (PC only) (was sub_7457A0)
+{
+    DWORD features;
+
+    __asm
+    {
+        mov eax, 1
+        cpuid
+        mov features, edx
+    }
+
+    return features;
+}
+
+// the extended feature flags, 0 without them
+DWORD GetCPUExtendedFeatures() // real name unknown: named from what it does (PC only) (was sub_7457C0)
+{
+    DWORD features;
+
+    __asm
+    {
+        mov eax, 0x80000000
+        cpuid
+        cmp eax, 0x80000000
+        jbe noExtended
+        mov eax, 0x80000001
+        cpuid
+        mov features, edx
+        jmp done
+    noExtended:
+        xor eax, eax
+        mov features, eax
+    done:
+    }
+
+    return features;
+}
+
+void ReadCPUInfo() // real name unknown: named from what it does (PC only) (was sub_7457F0)
+{
+    DWORD features;
+
+    __asm
+    {
+        mov eax, 1
+        cpuid
+        mov features, edx
+        mov eax, 0x80000000
+        cpuid
+        cmp eax, 0x80000000
+        jbe noExtended
+        mov eax, 0x80000001
+        cpuid
+        mov features, edx
+        jmp done
+    noExtended:
+        xor eax, eax
+        mov features, eax
+    done:
+        xor eax, eax
+        cpuid
+        mov dword ptr cpuVendor, ebx
+        mov dword ptr cpuVendor + 4, edx
+        mov dword ptr cpuVendor + 8, ecx
+    }
+}
+
 RwBool checkDirectSound()
 {
     LPDIRECTSOUND sound;
@@ -408,6 +683,10 @@ RwBool checkDirectSound()
     sound->Release();
 
     return result;
+}
+
+void psTerminate()
+{
 }
 
 RwBool psAlwaysOnTop(RwBool alwaysOnTop)
@@ -687,6 +966,53 @@ BOOL CALLBACK DialogFunc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lParam)
     return FALSE;
 }
 
+// the graph's interfaces
+// real name unknown: named from its use in the video player, as mediaControl (was unk_c920d4)
+// real name unknown: named from its use in the video player, as mediaControl (was unk_c920dc)
+// real name unknown: named from its use in the video player, as mediaControl (was unk_c920e0)
+// real name unknown: named from its use in the video player, as mediaControl (was unk_c920e4)
+
+void videoPlayerWaitState(OAFilterState state)
+{
+    OAFilterState current;
+
+    do
+    {
+        mediaControl->GetState(10, &current);
+    } while (state != current);
+}
+
+HRESULT videoPlayerEvent()
+{
+    long code;
+    LONG_PTR param1;
+    LONG_PTR param2;
+    HRESULT hr = S_OK;
+
+    while (SUCCEEDED(mediaEvent->GetEvent(&code, &param1, &param2, 0)))
+    {
+        hr = mediaEvent->FreeEventParams(code, param1, param2);
+
+        if (code == EC_COMPLETE)
+        {
+            switch (gGameState)
+            {
+            case GS_LOGO_MPEG:
+                gGameState = GS_INIT_INTRO_MPEG;
+                break;
+
+            case GS_INTRO_MPEG:
+                gGameState = GS_INIT_ONCE;
+                break;
+            }
+
+            mediaEvent->SetNotifyWindow(NULL, 0, 0);
+        }
+    }
+
+    return hr;
+}
+
 bool IsForeground()
 {
     return ForegroundApp;
@@ -752,363 +1078,6 @@ RwInt32 GetRefreshRate(RwUInt32 width, RwUInt32 height, RwUInt32 depth)
 RwSubSystemInfo *GetCurrentSubSystemInfo() // real name unknown: named from what it does (PC only) (was sub_746170)
 {
     return &subsystemInfo[uiAdapter];
-}
-
-char *GetCPUVendor() // real name unknown: named from what it does (PC only) (was sub_745780)
-{
-    __asm
-    {
-        xor eax, eax
-        cpuid
-        mov dword ptr cpuVendor, ebx
-        mov dword ptr cpuVendor + 4, edx
-        mov dword ptr cpuVendor + 8, ecx
-    }
-
-    return cpuVendor;
-}
-
-// the CPU's feature flags
-DWORD GetCPUFeatures() // real name unknown: named from what it does (PC only) (was sub_7457A0)
-{
-    DWORD features;
-
-    __asm
-    {
-        mov eax, 1
-        cpuid
-        mov features, edx
-    }
-
-    return features;
-}
-
-// the extended feature flags, 0 without them
-DWORD GetCPUExtendedFeatures() // real name unknown: named from what it does (PC only) (was sub_7457C0)
-{
-    DWORD features;
-
-    __asm
-    {
-        mov eax, 0x80000000
-        cpuid
-        cmp eax, 0x80000000
-        jbe noExtended
-        mov eax, 0x80000001
-        cpuid
-        mov features, edx
-        jmp done
-    noExtended:
-        xor eax, eax
-        mov features, eax
-    done:
-    }
-
-    return features;
-}
-
-void ReadCPUInfo() // real name unknown: named from what it does (PC only) (was sub_7457F0)
-{
-    DWORD features;
-
-    __asm
-    {
-        mov eax, 1
-        cpuid
-        mov features, edx
-        mov eax, 0x80000000
-        cpuid
-        cmp eax, 0x80000000
-        jbe noExtended
-        mov eax, 0x80000001
-        cpuid
-        mov features, edx
-        jmp done
-    noExtended:
-        xor eax, eax
-        mov features, eax
-    done:
-        xor eax, eax
-        cpuid
-        mov dword ptr cpuVendor, ebx
-        mov dword ptr cpuVendor + 4, edx
-        mov dword ptr cpuVendor + 8, ecx
-    }
-}
-
-char *InitUserDirectories()
-{
-    // the original has these after the file's .bss, each 8-aligned, as a function's statics are
-    static char gUserTracksDir[256]; // real name unknown: named from its use here (was unk_c92168)
-    static char gGalleryDir[256]; // real name unknown: named from its use here (was unk_c92268)
-    static char gUserFilesDir[256]; // real name unknown: named from its use here (was unk_c92368)
-    HKEY key = NULL;
-    DWORD size;
-    DWORD type;
-
-    if (RegOpenKeyExA(HKEY_CURRENT_USER, "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Shell Folders", 0, KEY_READ,
-                      &key) == ERROR_SUCCESS)
-    {
-        size = sizeof(gUserFilesDir);
-
-        if (RegQueryValueExA(key, "Personal", NULL, &type, (LPBYTE)gUserFilesDir, &size) == ERROR_SUCCESS)
-        {
-            HANDLE file;
-
-            RegCloseKey(key);
-
-            strcat(gUserFilesDir, "\\GTA San Andreas User Files");
-
-            file = CreateFileA(gUserFilesDir, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING,
-                               FILE_FLAG_BACKUP_SEMANTICS | FILE_ATTRIBUTE_NORMAL, NULL);
-
-            if (file == INVALID_HANDLE_VALUE)
-            {
-                CreateDirectoryA(gUserFilesDir, NULL);
-            }
-            else
-            {
-                CloseHandle(file);
-            }
-
-            strcpy(gGalleryDir, gUserFilesDir);
-            strcat(gGalleryDir, "\\Gallery");
-
-            file = CreateFileA(gGalleryDir, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING,
-                               FILE_FLAG_BACKUP_SEMANTICS | FILE_ATTRIBUTE_NORMAL, NULL);
-
-            if (file == INVALID_HANDLE_VALUE)
-            {
-                CreateDirectoryA(gGalleryDir, NULL);
-            }
-            else
-            {
-                CloseHandle(file);
-            }
-
-            strcpy(gUserTracksDir, gUserFilesDir);
-            strcat(gUserTracksDir, "\\User Tracks");
-
-            file = CreateFileA(gUserTracksDir, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING,
-                               FILE_FLAG_BACKUP_SEMANTICS | FILE_ATTRIBUTE_NORMAL, NULL);
-
-            if (file == INVALID_HANDLE_VALUE)
-            {
-                CreateDirectoryA(gUserTracksDir, NULL);
-            }
-            else
-            {
-                CloseHandle(file);
-            }
-
-            return gUserFilesDir;
-        }
-
-        RegCloseKey(key);
-    }
-
-    strcpy(gUserFilesDir, "data");
-
-    return gUserFilesDir;
-}
-
-HWND InitInstance(HANDLE instance)
-{
-    RECT rect;
-
-    rect.top = 0;
-    rect.left = 0;
-    rect.right = RsGlobal.screenWidth;
-    rect.bottom = RsGlobal.screenHeight;
-
-    AdjustWindowRect(&rect, WS_OVERLAPPEDWINDOW, FALSE);
-
-    return CreateWindowExA(0, AppClassName, RsGlobal.appName, WS_OVERLAPPEDWINDOW, CW_USEDEFAULT, CW_USEDEFAULT,
-                           rect.right - rect.left, rect.bottom - rect.top, NULL, NULL, (HINSTANCE)instance, NULL);
-}
-
-// the graph's interfaces
-// real name unknown: named from its use in the video player, as mediaControl (was unk_c920d4)
-// real name unknown: named from its use in the video player, as mediaControl (was unk_c920dc)
-// real name unknown: named from its use in the video player, as mediaControl (was unk_c920e0)
-// real name unknown: named from its use in the video player, as mediaControl (was unk_c920e4)
-
-void videoPlayerWaitState(OAFilterState state)
-{
-    OAFilterState current;
-
-    do
-    {
-        mediaControl->GetState(10, &current);
-    } while (state != current);
-}
-
-HRESULT videoPlayerEvent()
-{
-    long code;
-    LONG_PTR param1;
-    LONG_PTR param2;
-    HRESULT hr = S_OK;
-
-    while (SUCCEEDED(mediaEvent->GetEvent(&code, &param1, &param2, 0)))
-    {
-        hr = mediaEvent->FreeEventParams(code, param1, param2);
-
-        if (code == EC_COMPLETE)
-        {
-            switch (gGameState)
-            {
-            case GS_LOGO_MPEG:
-                gGameState = GS_INIT_INTRO_MPEG;
-                break;
-
-            case GS_INTRO_MPEG:
-                gGameState = GS_INIT_ONCE;
-                break;
-            }
-
-            mediaEvent->SetNotifyWindow(NULL, 0, 0);
-        }
-    }
-
-    return hr;
-}
-
-HRESULT videoPlayerShow()
-{
-    RECT rect;
-    HRESULT hr;
-
-    GetClientRect((HWND)PSGLOBAL(m_field0), &rect);
-
-    hr = videoWindow->SetWindowPosition(rect.left, rect.top, rect.right, rect.bottom);
-
-    if (SUCCEEDED(hr))
-    {
-        hr = videoWindow->put_MessageDrain((OAHWND)PSGLOBAL(m_field0));
-        SetFocus((HWND)PSGLOBAL(m_field0));
-    }
-
-    return hr;
-}
-
-void ReleaseVideoPlayer()
-{
-    if (mediaEvent)
-    {
-        mediaEvent->Release();
-    }
-
-    mediaEvent = NULL;
-
-    if (videoFilter)
-    {
-        videoFilter->Release();
-    }
-
-    videoFilter = NULL;
-
-    if (mediaControl)
-    {
-        mediaControl->Release();
-    }
-
-    mediaControl = NULL;
-
-    if (videoWindow)
-    {
-        videoWindow->Release();
-    }
-
-    videoWindow = NULL;
-
-    if (graphBuilder)
-    {
-        graphBuilder->Release();
-    }
-
-    graphBuilder = NULL;
-}
-
-void StopVideoPlayer() // real name unknown: named from what it does (PC only) (was sub_7467B0)
-{
-    if (mediaControl)
-    {
-        mediaControl->Stop();
-    }
-
-    ReleaseVideoPlayer();
-}
-
-// PC-only, with no name anywhere: adds up the low 24 bits of each dword in [start, end), which CheckCodeSum points at its
-// own code
-// real name unknown: named from what it does (PC only) (was sub_7467D0)
-UInt32 SumCodeDwords(UInt32 *start, UInt32 *end)
-{
-    UInt32 sum = 0;
-
-    for (; start < end; start++)
-        sum += *start & 0xFFFFFF;
-
-    return sum;
-}
-
-// PC-only, SecuROM's: takes the addresses of two points in its own code, calls SecuROM's API by way of GetCurrentThread
-// (the magic numbers in eax and ecx) while nCodeCheckEnabled is set, and sums the code between the two points; nothing uses
-// the sum
-void CheckCodeSum() // real name unknown: named from what it does (PC only) (was sub_746800)
-{
-    // Accepted as the original's, one of equal forms: class T, maintainer 2026-11-20 on #3296 (was FAKEMATCH #2869).
-    // The frame says the two addresses are one 8-byte object below the sum: an array, where a struct of two members
-    // gives the same frame and code
-    UInt32 *range[2];
-    UInt32 sum;
-
-    range[0] = NULL;
-    range[1] = NULL;
-
-    __asm
-    {
-    startLabel:
-        push eax
-        push ebx
-        mov eax, offset startLabel
-        lea ebx, range[0]
-        mov dword ptr [ebx], eax
-        pop ebx
-        pop eax
-    }
-
-    if (nCodeCheckEnabled != 0)
-    {
-        __asm
-        {
-            push eax
-            push ebx
-            push ecx
-            lea ebx, nCodeCheckEnabled
-            mov eax, 0x937502A4
-            mov ecx, 0xCC2F0AB3
-            call dword ptr [GetCurrentThread]
-            pop ecx
-            pop ebx
-            pop eax
-        }
-    }
-
-    __asm
-    {
-    endLabel:
-        push eax
-        push ebx
-        mov eax, offset endLabel
-        lea ebx, range[4]
-        mov dword ptr [ebx], eax
-        pop ebx
-        pop eax
-    }
-
-    sum = SumCodeDwords(range[0], range[1]);
 }
 
 // real name unknown: named from its use: cleared around RenderWare being started again (was unk_c920e8)
@@ -1258,167 +1227,224 @@ RwBool noXRef_MultiMonitorRelated(RwInt32 subSystem, RwInt32 videoMode)
     return TRUE;
 }
 
-HRESULT unused_DiCreate8()
-{
-    HRESULT hr;
-
-    if (!PSGLOBAL(m_field18))
-    {
-        hr = DirectInput8Create(GetModuleHandleA(NULL), DIRECTINPUT_VERSION, IID_IDirectInput8A, &PSGLOBAL(m_field18), NULL);
-
-        if (FAILED(hr))
-        {
-            return hr;
-        }
-    }
-
-    return S_OK;
-}
-
 #define PSDINPUT ((LPDIRECTINPUT8A)PSGLOBAL(m_field18))
 #define PSMOUSE ((LPDIRECTINPUTDEVICE8A)PSGLOBAL(m_field1c))
 
-HRESULT DInput_InitMouseDevice(bool exclusive)
+static char **CommandLineToArgv(char *cmdLine, int *argCount)
 {
-    HRESULT hr;
-    DWORD flags;
+    int numArgs = 0;
+    int len = strlen(cmdLine);
+    int inString = FALSE;
+    int inArg = FALSE;
+    int i;
+    char *res;
+    char *str;
+    char **aptr;
 
-    if (exclusive)
+    for (i = 0; i <= len; i++)
     {
-        flags = DISCL_FOREGROUND | DISCL_EXCLUSIVE;
+        if (cmdLine[i] == '"')
+        {
+            inString = !inString;
+        }
+
+        if ((cmdLine[i] <= ' ' && !inString) || i == len)
+        {
+            if (inArg)
+            {
+                inArg = FALSE;
+                numArgs++;
+            }
+        }
+        else if (!inArg)
+        {
+            inArg = TRUE;
+        }
+    }
+
+    res = (char *)malloc(sizeof(char *) * numArgs + len + 1);
+    str = res + sizeof(char *) * numArgs;
+    aptr = (char **)res;
+
+    strcpy(str, cmdLine);
+
+    inArg = FALSE;
+    inString = FALSE;
+
+    for (i = 0; i <= len; i++)
+    {
+        if (cmdLine[i] == '"')
+        {
+            inString = !inString;
+        }
+
+        if ((cmdLine[i] <= ' ' && !inString) || i == len)
+        {
+            if (inArg)
+            {
+                if (str[i - 1] == '"')
+                {
+                    str[i - 1] = '\0';
+                }
+                else
+                {
+                    str[i] = '\0';
+                }
+
+                inArg = FALSE;
+            }
+        }
+        else if (!inArg && cmdLine[i] != '"')
+        {
+            inArg = TRUE;
+            *aptr++ = &str[i];
+        }
+    }
+
+    *argCount = numArgs;
+
+    return (char **)res;
+}
+
+void InitialiseLanguage()
+{
+    int systemLanguage = PRIMARYLANGID(GetSystemDefaultLCID());
+    int userLanguage = PRIMARYLANGID(GetUserDefaultLCID());
+    int layoutLanguage = PRIMARYLANGID(GetKeyboardLayout(0));
+    int systemSubLanguage = SUBLANGID(GetSystemDefaultLCID());
+    int userSubLanguage = SUBLANGID(GetUserDefaultLCID());
+    int layoutSubLanguage = SUBLANGID(GetKeyboardLayout(0));
+    int language;
+
+    if (userLanguage == LANG_GERMAN)
+    {
+        language = userLanguage;
+    }
+    else if (userLanguage == LANG_FRENCH)
+    {
+        language = userLanguage;
+    }
+    else if (userLanguage == LANG_SPANISH)
+    {
+        language = userLanguage;
+    }
+    else if (userLanguage == LANG_ITALIAN)
+    {
+        language = userLanguage;
     }
     else
     {
-        flags = DISCL_FOREGROUND | DISCL_NONEXCLUSIVE;
+        language = userSubLanguage == SUBLANG_ENGLISH_AUS ? -99 : LANG_ENGLISH;
     }
 
-    hr = PSDINPUT->CreateDevice(GUID_SysMouse, (LPDIRECTINPUTDEVICE8A *)&PSGLOBAL(m_field1c), NULL);
+    FrontEndMenuManager.m_field7c = systemLanguage;
 
-    if (FAILED(hr))
+    switch (layoutLanguage)
     {
-        return hr;
+    case LANG_FRENCH:
+        FrontEndMenuManager.m_PrefsKeyboardLanguage = LANGUAGE_FRENCH;
+        break;
+
+    case LANG_GERMAN:
+        FrontEndMenuManager.m_PrefsKeyboardLanguage = LANGUAGE_GERMAN;
+        break;
+
+    case LANG_ITALIAN:
+        FrontEndMenuManager.m_PrefsKeyboardLanguage = LANGUAGE_ITALIAN;
+        break;
+
+    case LANG_SPANISH:
+        FrontEndMenuManager.m_PrefsKeyboardLanguage = LANGUAGE_SPANISH;
+        break;
+
+    default:
+        FrontEndMenuManager.m_PrefsKeyboardLanguage = LANGUAGE_ENGLISH;
+        break;
     }
 
-    hr = PSMOUSE->SetDataFormat(&c_dfDIMouse2);
+    FrontEndMenuManager.m_PrefsLanguage = language == LANG_SPANISH ? LANGUAGE_SPANISH : LANGUAGE_ENGLISH;
 
-    if (FAILED(hr))
-    {
-        return hr;
-    }
-
-    hr = PSMOUSE->SetCooperativeLevel((HWND)PSGLOBAL(m_field0), flags);
-
-    if (FAILED(hr))
-    {
-        return hr;
-    }
-
-    PSMOUSE->Acquire();
-
-    return S_OK;
+    TheText.Unload(false);
+    TheText.Load(false);
 }
 
-HRESULT DInput8_GetMouseState(DIMOUSESTATE2 *state)
+HRESULT videoPlayerShow()
 {
+    RECT rect;
     HRESULT hr;
 
-    if (!PSMOUSE)
+    GetClientRect((HWND)PSGLOBAL(m_field0), &rect);
+
+    hr = videoWindow->SetWindowPosition(rect.left, rect.top, rect.right, rect.bottom);
+
+    if (SUCCEEDED(hr))
     {
-        return 1;
+        hr = videoWindow->put_MessageDrain((OAHWND)PSGLOBAL(m_field0));
+        SetFocus((HWND)PSGLOBAL(m_field0));
     }
 
-    ZeroMemory(state, 20);
-
-    hr = PSMOUSE->GetDeviceState(20, state);
-
-    if (FAILED(hr))
-    {
-        hr = PSMOUSE->Acquire();
-
-        while (hr == DIERR_INPUTLOST)
-        {
-            hr = PSMOUSE->Acquire();
-        }
-
-        ZeroMemory(state, 20);
-
-        return PSMOUSE->GetDeviceState(20, state);
-    }
-
-    return S_OK;
+    return hr;
 }
 
-void DIReleaseMouse()
+void ReleaseVideoPlayer()
 {
-    if (PSMOUSE)
+    if (mediaEvent)
     {
-        PSMOUSE->Unacquire();
-        PSMOUSE->Release();
-        PSGLOBAL(m_field1c) = NULL;
+        mediaEvent->Release();
     }
+
+    mediaEvent = NULL;
+
+    if (videoFilter)
+    {
+        videoFilter->Release();
+    }
+
+    videoFilter = NULL;
+
+    if (mediaControl)
+    {
+        mediaControl->Release();
+    }
+
+    mediaControl = NULL;
+
+    if (videoWindow)
+    {
+        videoWindow->Release();
+    }
+
+    videoWindow = NULL;
+
+    if (graphBuilder)
+    {
+        graphBuilder->Release();
+    }
+
+    graphBuilder = NULL;
 }
 
-void ReleaseInputDevices() // real name unknown: named from what it does (PC only) (was sub_746FA0)
+void StopVideoPlayer() // real name unknown: named from what it does (PC only) (was sub_7467B0)
 {
-    if (PSGLOBAL(m_field20))
+    if (mediaControl)
     {
-        ((LPDIRECTINPUTDEVICE8A)PSGLOBAL(m_field20))->Unacquire();
-        ((LPDIRECTINPUTDEVICE8A)PSGLOBAL(m_field20))->Release();
-        PSGLOBAL(m_field20) = NULL;
+        mediaControl->Stop();
     }
 
-    if (PSGLOBAL(m_field24))
-    {
-        ((LPDIRECTINPUTDEVICE8A)PSGLOBAL(m_field24))->Unacquire();
-        ((LPDIRECTINPUTDEVICE8A)PSGLOBAL(m_field24))->Release();
-        PSGLOBAL(m_field24) = NULL;
-    }
+    ReleaseVideoPlayer();
 }
 
-void diRelease()
+// PC-only, with no name anywhere: adds up the low 24 bits of each dword in [start, end), which CheckCodeSum points at its
+// own code
+// real name unknown: named from what it does (PC only) (was sub_7467D0)
+UInt32 SumCodeDwords(UInt32 *start, UInt32 *end)
 {
-    if (PSDINPUT)
-    {
-        PSDINPUT->Release();
-        PSGLOBAL(m_field18) = NULL;
-    }
-}
+    UInt32 sum = 0;
 
-BOOL CALLBACK diPadEnum(LPCDIDEVICEINSTANCEA instance, LPVOID context)
-{
-    // a static of the function's, as the original has it after the file's .bss (c92468)
-    static RwInt32 nPadsEnumerated; // real name unknown: named from its use here (was unk_c92468)
-    LPDIRECTINPUTDEVICE8A *pad = NULL;
+    for (; start < end; start++)
+        sum += *start & 0xFFFFFF;
 
-    if (nPadsEnumerated == 0)
-    {
-        pad = (LPDIRECTINPUTDEVICE8A *)&PSGLOBAL(m_field20);
-    }
-    else if (nPadsEnumerated == 1)
-    {
-        pad = (LPDIRECTINPUTDEVICE8A *)&PSGLOBAL(m_field24);
-    }
-
-    if (!PSDINPUT->CreateDevice(instance->guidInstance, pad, NULL))
-    {
-        if ((*pad)->SetDataFormat(&c_dfDIJoystick2))
-        {
-            (*pad)->Release();
-            return DIENUM_CONTINUE;
-        }
-
-        nPadsEnumerated++;
-
-        if ((*pad)->SetCooperativeLevel((HWND)PSGLOBAL(m_field0), DISCL_FOREGROUND | DISCL_NONEXCLUSIVE))
-        {
-            (*pad)->Release();
-            return DIENUM_CONTINUE;
-        }
-
-        return nPadsEnumerated != 2;
-    }
-
-    return DIENUM_CONTINUE;
+    return sum;
 }
 
 
@@ -1565,142 +1591,62 @@ RwImage *psGrabScreen(RwCamera *camera)
     return NULL;
 }
 
-static char **CommandLineToArgv(char *cmdLine, int *argCount)
+// PC-only, SecuROM's: takes the addresses of two points in its own code, calls SecuROM's API by way of GetCurrentThread
+// (the magic numbers in eax and ecx) while nCodeCheckEnabled is set, and sums the code between the two points; nothing uses
+// the sum
+void CheckCodeSum() // real name unknown: named from what it does (PC only) (was sub_746800)
 {
-    int numArgs = 0;
-    int len = strlen(cmdLine);
-    int inString = FALSE;
-    int inArg = FALSE;
-    int i;
-    char *res;
-    char *str;
-    char **aptr;
+    // Accepted as the original's, one of equal forms: class T, maintainer 2026-11-20 on #3296 (was FAKEMATCH #2869).
+    // The frame says the two addresses are one 8-byte object below the sum: an array, where a struct of two members
+    // gives the same frame and code
+    UInt32 *range[2];
+    UInt32 sum;
 
-    for (i = 0; i <= len; i++)
+    range[0] = NULL;
+    range[1] = NULL;
+
+    __asm
     {
-        if (cmdLine[i] == '"')
-        {
-            inString = !inString;
-        }
-
-        if ((cmdLine[i] <= ' ' && !inString) || i == len)
-        {
-            if (inArg)
-            {
-                inArg = FALSE;
-                numArgs++;
-            }
-        }
-        else if (!inArg)
-        {
-            inArg = TRUE;
-        }
+    startLabel:
+        push eax
+        push ebx
+        mov eax, offset startLabel
+        lea ebx, range[0]
+        mov dword ptr [ebx], eax
+        pop ebx
+        pop eax
     }
 
-    res = (char *)malloc(sizeof(char *) * numArgs + len + 1);
-    str = res + sizeof(char *) * numArgs;
-    aptr = (char **)res;
-
-    strcpy(str, cmdLine);
-
-    inArg = FALSE;
-    inString = FALSE;
-
-    for (i = 0; i <= len; i++)
+    if (nCodeCheckEnabled != 0)
     {
-        if (cmdLine[i] == '"')
+        __asm
         {
-            inString = !inString;
-        }
-
-        if ((cmdLine[i] <= ' ' && !inString) || i == len)
-        {
-            if (inArg)
-            {
-                if (str[i - 1] == '"')
-                {
-                    str[i - 1] = '\0';
-                }
-                else
-                {
-                    str[i] = '\0';
-                }
-
-                inArg = FALSE;
-            }
-        }
-        else if (!inArg && cmdLine[i] != '"')
-        {
-            inArg = TRUE;
-            *aptr++ = &str[i];
+            push eax
+            push ebx
+            push ecx
+            lea ebx, nCodeCheckEnabled
+            mov eax, 0x937502A4
+            mov ecx, 0xCC2F0AB3
+            call dword ptr [GetCurrentThread]
+            pop ecx
+            pop ebx
+            pop eax
         }
     }
 
-    *argCount = numArgs;
-
-    return (char **)res;
-}
-
-void InitialiseLanguage()
-{
-    int systemLanguage = PRIMARYLANGID(GetSystemDefaultLCID());
-    int userLanguage = PRIMARYLANGID(GetUserDefaultLCID());
-    int layoutLanguage = PRIMARYLANGID(GetKeyboardLayout(0));
-    int systemSubLanguage = SUBLANGID(GetSystemDefaultLCID());
-    int userSubLanguage = SUBLANGID(GetUserDefaultLCID());
-    int layoutSubLanguage = SUBLANGID(GetKeyboardLayout(0));
-    int language;
-
-    if (userLanguage == LANG_GERMAN)
+    __asm
     {
-        language = userLanguage;
-    }
-    else if (userLanguage == LANG_FRENCH)
-    {
-        language = userLanguage;
-    }
-    else if (userLanguage == LANG_SPANISH)
-    {
-        language = userLanguage;
-    }
-    else if (userLanguage == LANG_ITALIAN)
-    {
-        language = userLanguage;
-    }
-    else
-    {
-        language = userSubLanguage == SUBLANG_ENGLISH_AUS ? -99 : LANG_ENGLISH;
+    endLabel:
+        push eax
+        push ebx
+        mov eax, offset endLabel
+        lea ebx, range[4]
+        mov dword ptr [ebx], eax
+        pop ebx
+        pop eax
     }
 
-    FrontEndMenuManager.m_field7c = systemLanguage;
-
-    switch (layoutLanguage)
-    {
-    case LANG_FRENCH:
-        FrontEndMenuManager.m_PrefsKeyboardLanguage = LANGUAGE_FRENCH;
-        break;
-
-    case LANG_GERMAN:
-        FrontEndMenuManager.m_PrefsKeyboardLanguage = LANGUAGE_GERMAN;
-        break;
-
-    case LANG_ITALIAN:
-        FrontEndMenuManager.m_PrefsKeyboardLanguage = LANGUAGE_ITALIAN;
-        break;
-
-    case LANG_SPANISH:
-        FrontEndMenuManager.m_PrefsKeyboardLanguage = LANGUAGE_SPANISH;
-        break;
-
-    default:
-        FrontEndMenuManager.m_PrefsKeyboardLanguage = LANGUAGE_ENGLISH;
-        break;
-    }
-
-    FrontEndMenuManager.m_PrefsLanguage = language == LANG_SPANISH ? LANGUAGE_SPANISH : LANGUAGE_ENGLISH;
-
-    TheText.Unload(false);
-    TheText.Load(false);
+    sum = SumCodeDwords(range[0], range[1]);
 }
 
 void MessageLoop()
@@ -1744,11 +1690,68 @@ RwBool isAlreadyRunning()
     return FALSE;
 }
 
+HRESULT unused_DiCreate8()
+{
+    HRESULT hr;
+
+    if (!PSGLOBAL(m_field18))
+    {
+        hr = DirectInput8Create(GetModuleHandleA(NULL), DIRECTINPUT_VERSION, IID_IDirectInput8A, &PSGLOBAL(m_field18), NULL);
+
+        if (FAILED(hr))
+        {
+            return hr;
+        }
+    }
+
+    return S_OK;
+}
+
 extern "C" bool8 anisotropySupported;
 
 void isAnisotropySupported()
 {
     anisotropySupported = (((D3DCAPS9 *)RwD3D9GetCaps())->RasterCaps >> 17) & 1;
+}
+
+HRESULT DInput_InitMouseDevice(bool exclusive)
+{
+    HRESULT hr;
+    DWORD flags;
+
+    if (exclusive)
+    {
+        flags = DISCL_FOREGROUND | DISCL_EXCLUSIVE;
+    }
+    else
+    {
+        flags = DISCL_FOREGROUND | DISCL_NONEXCLUSIVE;
+    }
+
+    hr = PSDINPUT->CreateDevice(GUID_SysMouse, (LPDIRECTINPUTDEVICE8A *)&PSGLOBAL(m_field1c), NULL);
+
+    if (FAILED(hr))
+    {
+        return hr;
+    }
+
+    hr = PSMOUSE->SetDataFormat(&c_dfDIMouse2);
+
+    if (FAILED(hr))
+    {
+        return hr;
+    }
+
+    hr = PSMOUSE->SetCooperativeLevel((HWND)PSGLOBAL(m_field0), flags);
+
+    if (FAILED(hr))
+    {
+        return hr;
+    }
+
+    PSMOUSE->Acquire();
+
+    return S_OK;
 }
 
 int CapturePad(unsigned int padID)
@@ -1977,6 +1980,156 @@ HRESULT diPadSetRanges(LPDIRECTINPUTDEVICE8A pad, DWORD padNum)
     return 0;
 }
 
+class CGamma
+{
+public:
+    int32 m_field0;  // 0x0: whether the device can do it
+    float m_field4;  // 0x4
+    float m_field8;  // 0x8: the last gamma set
+    float m_fieldc;  // 0xc: the last gamma asked for
+    // nothing in it, but gamma's initialiser (855fc0) hands atexit a bare ret (856c80), which only a destructor gives.
+    // cl emits a copy of each, as of every inline the file uses: 747160 and 747170, just ahead of init
+    CGamma() {}
+    ~CGamma() {}
+    void init();
+    void setGamma(float fGamma, bool bApply);
+};
+
+CGamma gamma;
+
+HRESULT DInput8_GetMouseState(DIMOUSESTATE2 *state)
+{
+    HRESULT hr;
+
+    if (!PSMOUSE)
+    {
+        return 1;
+    }
+
+    ZeroMemory(state, 20);
+
+    hr = PSMOUSE->GetDeviceState(20, state);
+
+    if (FAILED(hr))
+    {
+        hr = PSMOUSE->Acquire();
+
+        while (hr == DIERR_INPUTLOST)
+        {
+            hr = PSMOUSE->Acquire();
+        }
+
+        ZeroMemory(state, 20);
+
+        return PSMOUSE->GetDeviceState(20, state);
+    }
+
+    return S_OK;
+}
+
+void DIReleaseMouse()
+{
+    if (PSMOUSE)
+    {
+        PSMOUSE->Unacquire();
+        PSMOUSE->Release();
+        PSGLOBAL(m_field1c) = NULL;
+    }
+}
+
+void *operator new[](size_t size);
+void operator delete[](void *memory);
+
+void ReleaseInputDevices() // real name unknown: named from what it does (PC only) (was sub_746FA0)
+{
+    if (PSGLOBAL(m_field20))
+    {
+        ((LPDIRECTINPUTDEVICE8A)PSGLOBAL(m_field20))->Unacquire();
+        ((LPDIRECTINPUTDEVICE8A)PSGLOBAL(m_field20))->Release();
+        PSGLOBAL(m_field20) = NULL;
+    }
+
+    if (PSGLOBAL(m_field24))
+    {
+        ((LPDIRECTINPUTDEVICE8A)PSGLOBAL(m_field24))->Unacquire();
+        ((LPDIRECTINPUTDEVICE8A)PSGLOBAL(m_field24))->Release();
+        PSGLOBAL(m_field24) = NULL;
+    }
+}
+
+void diRelease()
+{
+    if (PSDINPUT)
+    {
+        PSDINPUT->Release();
+        PSGLOBAL(m_field18) = NULL;
+    }
+}
+
+// after the constructor, which its static initialiser (855fd0) inlines
+CJoySticks AllValidWinJoys;
+
+BOOL CALLBACK diPadEnum(LPCDIDEVICEINSTANCEA instance, LPVOID context)
+{
+    // a static of the function's, as the original has it after the file's .bss (c92468)
+    static RwInt32 nPadsEnumerated; // real name unknown: named from its use here (was unk_c92468)
+    LPDIRECTINPUTDEVICE8A *pad = NULL;
+
+    if (nPadsEnumerated == 0)
+    {
+        pad = (LPDIRECTINPUTDEVICE8A *)&PSGLOBAL(m_field20);
+    }
+    else if (nPadsEnumerated == 1)
+    {
+        pad = (LPDIRECTINPUTDEVICE8A *)&PSGLOBAL(m_field24);
+    }
+
+    if (!PSDINPUT->CreateDevice(instance->guidInstance, pad, NULL))
+    {
+        if ((*pad)->SetDataFormat(&c_dfDIJoystick2))
+        {
+            (*pad)->Release();
+            return DIENUM_CONTINUE;
+        }
+
+        nPadsEnumerated++;
+
+        if ((*pad)->SetCooperativeLevel((HWND)PSGLOBAL(m_field0), DISCL_FOREGROUND | DISCL_NONEXCLUSIVE))
+        {
+            (*pad)->Release();
+            return DIENUM_CONTINUE;
+        }
+
+        return nPadsEnumerated != 2;
+    }
+
+    return DIENUM_CONTINUE;
+}
+
+// the filter graph manager as strmiids.lib names the GUID the original reads (873ee8): CLSID_FilgraphManager has the same
+// value, at 874668
+extern "C" const CLSID CLSID_FilterGraph;
+extern "C" const GUID IID_IGraphBuilder;
+extern "C" const GUID IID_IMediaSeeking;
+extern "C" const GUID IID_IMediaControl;
+extern "C" const GUID IID_IMediaEventEx;
+extern "C" const GUID IID_IVideoWindow;
+
+struct IGraphBuilderSlots : public IUnknown
+{
+    virtual void __stdcall slot3() = 0;
+    virtual void __stdcall slot4() = 0;
+    virtual void __stdcall slot5() = 0;
+    virtual void __stdcall slot6() = 0;
+    virtual void __stdcall slot7() = 0;
+    virtual void __stdcall slot8() = 0;
+    virtual void __stdcall slot9() = 0;
+    virtual void __stdcall slot10() = 0;
+    virtual void __stdcall slot11() = 0;
+    virtual void __stdcall slot12() = 0;
+    virtual HRESULT __stdcall RenderFile(LPCWSTR lpcwstrFile, LPCWSTR lpcwstrPlayList) = 0;
+};
+
 
 // real name unknown: named from what it does (PC only) (was sub_7470C0)
 bool TranslateShiftKey(RsKeyCodes *ck, WPARAM vk, bool down)
@@ -2012,22 +2165,40 @@ bool TranslateShiftKey(RsKeyCodes *ck, WPARAM vk, bool down)
     return false;
 }
 
-class CGamma
-{
-public:
-    int32 m_field0;  // 0x0: whether the device can do it
-    float m_field4;  // 0x4
-    float m_field8;  // 0x8: the last gamma set
-    float m_fieldc;  // 0xc: the last gamma asked for
-    // nothing in it, but gamma's initialiser (855fc0) hands atexit a bare ret (856c80), which only a destructor gives.
-    // cl emits a copy of each, as of every inline the file uses: 747160 and 747170, just ahead of init
-    CGamma() {}
-    ~CGamma() {}
-    void init();
-    void setGamma(float fGamma, bool bApply);
-};
+HRESULT initPads();
 
-CGamma gamma;
+// PC-only function with no name or use in any source (was FAKEMATCH #2929; closed as unimprovable, maintainer
+// 2026-11-19)
+// IsExtendedKey is written as a free function with an invented name, as ClearKeyContextBit is: nothing in
+// the exe refers to it. It tests bit 24 of a dword, a WM_KEY lParam's extended-key flag. Only the ternary gives the
+// original's `and al, 1`: `(n >> 24) & 1` and `(n & 0x1000000) != 0` give `and eax, 1`.
+bool IsExtendedKey(UInt32 n) // real name unknown: named from what it does (PC only); nothing calls it (was sub_747130)
+{
+    return n & 0x1000000 ? true : false;
+}
+
+// PC-only function with no name or use in any source (was FAKEMATCH #2929; closed as unimprovable, maintainer
+// 2026-11-19)
+// GetKeyScanCode is written as a free function with an invented name, as ClearKeyContextBit is: nothing in
+// the exe refers to it. It reads byte 2 of what its argument points to, a WM_KEY lParam's scan code, as
+// a signed char (char is unsigned here, /J), and the AND unsigned, as only that keeps the original's `movsx` before
+// `and eax, 0FFh`: an `int` AND, `p[2] & 0xFF`, folds both into a `movzx`.
+// real name unknown: named from what it does (PC only); nothing calls it (was sub_747140)
+UInt32 GetKeyScanCode(const Int8 *p)
+{
+    return (UInt32)p[2] & 0xFF;
+}
+
+// PC-only function with no name or use in any source (was FAKEMATCH #2929; closed as unimprovable, maintainer
+// 2026-11-19)
+// ClearKeyContextBit is written as a free function with an invented name: nothing in the exe
+// refers to it, so its class, name and parameter are unknown, and only its address puts it here. It clears bit 29 of a
+// dword, a WM_KEY lParam's context code, read through a pointer whose type nobody names.
+// real name unknown: named from what it does (PC only); nothing calls it (was sub_747150)
+UInt32 ClearKeyContextBit(const UInt32 *p)
+{
+    return *p & ~0x20000000;
+}
 
 void CGamma::init()
 {
@@ -2109,9 +2280,6 @@ void CGamma::setGamma(float fGamma, bool bApply)
     }
 }
 
-void *operator new[](size_t size);
-void operator delete[](void *memory);
-
 char *getDvdGamePath()
 {
     char root[5];
@@ -2159,9 +2327,6 @@ CJoySticks::CJoySticks()
         ClearJoyInfo(i);
     }
 }
-
-// after the constructor, which its static initialiser (855fd0) inlines
-CJoySticks AllValidWinJoys;
 
 RwBool psInitialize()
 {
@@ -2276,30 +2441,6 @@ RwBool psInitialize()
     return TRUE;
 }
 
-// the filter graph manager as strmiids.lib names the GUID the original reads (873ee8): CLSID_FilgraphManager has the same
-// value, at 874668
-extern "C" const CLSID CLSID_FilterGraph;
-extern "C" const GUID IID_IGraphBuilder;
-extern "C" const GUID IID_IMediaSeeking;
-extern "C" const GUID IID_IMediaControl;
-extern "C" const GUID IID_IMediaEventEx;
-extern "C" const GUID IID_IVideoWindow;
-
-struct IGraphBuilderSlots : public IUnknown
-{
-    virtual void __stdcall slot3() = 0;
-    virtual void __stdcall slot4() = 0;
-    virtual void __stdcall slot5() = 0;
-    virtual void __stdcall slot6() = 0;
-    virtual void __stdcall slot7() = 0;
-    virtual void __stdcall slot8() = 0;
-    virtual void __stdcall slot9() = 0;
-    virtual void __stdcall slot10() = 0;
-    virtual void __stdcall slot11() = 0;
-    virtual void __stdcall slot12() = 0;
-    virtual HRESULT __stdcall RenderFile(LPCWSTR lpcwstrFile, LPCWSTR lpcwstrPlayList) = 0;
-};
-
 void CreateVideoPlayer(int cmdShow, const char *file)
 {
     WCHAR wideFile[256];
@@ -2391,56 +2532,6 @@ void CreateVideoPlayer(int cmdShow, const char *file)
     SetFocus((HWND)PSGLOBAL(m_field0));
 }
 
-HRESULT initPads();
-
-// The loop is a while: as a for, initPads inlines (weighted=61 against inlT=74, and 84 after a while), where the
-// original calls it
-void diPadInit()
-{
-    DIPROPDWORD property;
-    DIDEVCAPS caps;
-
-    // Accepted as the original's: class P1, maintainer 2026-11-20 on #3296 (was FAKEMATCH #1803). PC-only code (no
-    // Android text, rows or DWARF); the while is plain, and the for inlines initPads, where the original calls it
-    int i = 0;
-    while (i < 2)
-    {
-        AllValidWinJoys.ClearJoyInfo(i);
-        i++;
-    }
-
-    initPads();
-
-    if (PSGLOBAL(m_field20))
-    {
-        AllValidWinJoys.JoyStickNum[0].bJoyAttachedToPort = true;
-
-        caps.dwSize = sizeof(caps);
-        ((LPDIRECTINPUTDEVICE8A)PSGLOBAL(m_field20))->GetCapabilities(&caps);
-
-        property.diph.dwSize = sizeof(DIPROPDWORD);
-        property.diph.dwHeaderSize = sizeof(DIPROPHEADER);
-        property.diph.dwObj = 0;
-        property.diph.dwHow = 0;
-
-        ((LPDIRECTINPUTDEVICE8A)PSGLOBAL(m_field20))->GetProperty(DIPROP_VIDPID, &property.diph);
-
-        AllValidWinJoys.JoyStickNum[0].wVendorID = LOWORD(property.dwData);
-        AllValidWinJoys.JoyStickNum[0].wProductID = HIWORD(property.dwData);
-
-        ControlsManager.InitDefaultControlConfigJoyPad(32);
-    }
-
-    if (PSGLOBAL(m_field24))
-    {
-        ((LPDIRECTINPUTDEVICE8A)PSGLOBAL(m_field24))->GetProperty(DIPROP_VIDPID, &property.diph);
-
-        AllValidWinJoys.JoyStickNum[1].wVendorID = LOWORD(property.dwData);
-        AllValidWinJoys.JoyStickNum[1].wProductID = HIWORD(property.dwData);
-        AllValidWinJoys.JoyStickNum[1].bJoyAttachedToPort = true;
-    }
-}
-
 HRESULT initPads()
 {
     HRESULT hr;
@@ -2465,99 +2556,6 @@ HRESULT initPads()
     }
 
     return 1;
-}
-
-HKEY OpenSettingsRegistryKey() // real name unknown: named from what it does (PC only) (was sub_744DF0)
-{
-    HKEY game = NULL;
-    HKEY software = NULL;
-    HKEY company = NULL;
-    DWORD disposition;
-
-    if (RegOpenKeyExA(HKEY_CURRENT_USER, "SOFTWARE", 0, KEY_READ | KEY_WRITE, &software) == ERROR_SUCCESS &&
-        RegCreateKeyExA(software, "Rockstar North Ltd", 0, NULL, 0, KEY_READ | KEY_WRITE, NULL, &company, &disposition) ==
-            ERROR_SUCCESS)
-    {
-        RegCreateKeyExA(company, "GTA:San Andreas", 0, NULL, 0, KEY_READ | KEY_WRITE, NULL, &game, &disposition);
-    }
-
-    if (software)
-    {
-        RegCloseKey(software);
-    }
-
-    if (company)
-    {
-        RegCloseKey(company);
-    }
-
-    return game;
-}
-
-// real name unknown: named from what it does (PC only) (was sub_744EA0)
-LONG ReadRegistryValue(const char *name, void *data, DWORD *type, DWORD size)
-{
-    HKEY key = OpenSettingsRegistryKey();
-
-    if (key)
-    {
-        LONG result = RegQueryValueExA(key, name, NULL, type, (LPBYTE)data, &size);
-
-        RegCloseKey(key);
-
-        return result;
-    }
-
-    return -1;
-}
-
-// real name unknown: named from what it does (PC only) (was sub_744EE0)
-LONG WriteRegistryString(const char *name, const char *value)
-{
-    HKEY key = OpenSettingsRegistryKey();
-
-    if (key)
-    {
-        LONG result = RegSetValueExA(key, name, 0, REG_SZ, (const BYTE *)value, strlen(value) + 1);
-
-        RegCloseKey(key);
-
-        return result;
-    }
-
-    return -1;
-}
-
-// real name unknown: named from what it does (PC only) (was sub_744F30)
-LONG WriteRegistryDword(const char *name, DWORD value)
-{
-    HKEY key = OpenSettingsRegistryKey();
-
-    if (key)
-    {
-        LONG result = RegSetValueExA(key, name, 0, REG_DWORD, (const BYTE *)&value, sizeof(value));
-
-        RegCloseKey(key);
-
-        return result;
-    }
-
-    return -1;
-}
-
-void CreateDirectoryIfMissing(const char *path) // real name unknown: named from what it does (PC only) (was sub_744F70)
-{
-    HANDLE file = CreateFileA(path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING,
-                              FILE_FLAG_BACKUP_SEMANTICS | FILE_ATTRIBUTE_NORMAL, NULL);
-
-    if (file == INVALID_HANDLE_VALUE)
-    {
-        CreateDirectoryA(path, NULL);
-    }
-    else
-    {
-        CloseHandle(file);
-    }
 }
 
 // The last test is for rsNULL, returning false: as `if (*ck != rsNULL) return true;` its return merges with VK_TAB's
@@ -2850,6 +2848,8 @@ extern "C" void gtaTranslateShiftKey(RsKeyCodes *ck, int down)
         RsKeyboardEventHandler(rsKEYUP, ck);
     }
 }
+
+void InitialiseGame();
 
 void SetGamma(float fGamma) // real name unknown: named from what it does (PC only) (was sub_747DB0)
 {
@@ -3201,6 +3201,54 @@ LRESULT CALLBACK MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lP
     return DefWindowProcA(window, message, wParam, lParam);
 }
 
+// The loop is a while: as a for, initPads inlines (weighted=61 against inlT=74, and 84 after a while), where the
+// original calls it
+void diPadInit()
+{
+    DIPROPDWORD property;
+    DIDEVCAPS caps;
+
+    // Accepted as the original's: class P1, maintainer 2026-11-20 on #3296 (was FAKEMATCH #1803). PC-only code (no
+    // Android text, rows or DWARF); the while is plain, and the for inlines initPads, where the original calls it
+    int i = 0;
+    while (i < 2)
+    {
+        AllValidWinJoys.ClearJoyInfo(i);
+        i++;
+    }
+
+    initPads();
+
+    if (PSGLOBAL(m_field20))
+    {
+        AllValidWinJoys.JoyStickNum[0].bJoyAttachedToPort = true;
+
+        caps.dwSize = sizeof(caps);
+        ((LPDIRECTINPUTDEVICE8A)PSGLOBAL(m_field20))->GetCapabilities(&caps);
+
+        property.diph.dwSize = sizeof(DIPROPDWORD);
+        property.diph.dwHeaderSize = sizeof(DIPROPHEADER);
+        property.diph.dwObj = 0;
+        property.diph.dwHow = 0;
+
+        ((LPDIRECTINPUTDEVICE8A)PSGLOBAL(m_field20))->GetProperty(DIPROP_VIDPID, &property.diph);
+
+        AllValidWinJoys.JoyStickNum[0].wVendorID = LOWORD(property.dwData);
+        AllValidWinJoys.JoyStickNum[0].wProductID = HIWORD(property.dwData);
+
+        ControlsManager.InitDefaultControlConfigJoyPad(32);
+    }
+
+    if (PSGLOBAL(m_field24))
+    {
+        ((LPDIRECTINPUTDEVICE8A)PSGLOBAL(m_field24))->GetProperty(DIPROP_VIDPID, &property.diph);
+
+        AllValidWinJoys.JoyStickNum[1].wVendorID = LOWORD(property.dwData);
+        AllValidWinJoys.JoyStickNum[1].wProductID = HIWORD(property.dwData);
+        AllValidWinJoys.JoyStickNum[1].bJoyAttachedToPort = true;
+    }
+}
+
 // The original calls LoadIconA before it stores any member, and stores hIcon in its place after hInstance: the icon is
 // worked out ahead of the structure. That keeps the instance live across the call, so cl takes the argument in esi
 // (callee-saved), and WinMain's registers follow from that (docs/symptoms/2026-11-13-*-a-static-functions-register-*).
@@ -3223,8 +3271,6 @@ static BOOL InitApplication(HANDLE instance)
 
     return RegisterClassA(&windowClass);
 }
-
-void InitialiseGame();
 
 // What isn't the obvious text here (ch2, 2026-11-13): InitApplication takes the instance in esi (see there), which put
 // instance, argc, the loop counters, the constant 1 and SystemParametersInfoA in the original's registers; `rect` is
@@ -3636,50 +3682,4 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
     SetErrorMode(0);
 
     return message.wParam;
-}
-
-// PC-only function with no name or use in any source (was FAKEMATCH #2929; closed as unimprovable, maintainer
-// 2026-11-19)
-// ClearKeyContextBit is written as a free function with an invented name: nothing in the exe
-// refers to it, so its class, name and parameter are unknown, and only its address puts it here. It clears bit 29 of a
-// dword, a WM_KEY lParam's context code, read through a pointer whose type nobody names.
-// real name unknown: named from what it does (PC only); nothing calls it (was sub_747150)
-UInt32 ClearKeyContextBit(const UInt32 *p)
-{
-    return *p & ~0x20000000;
-}
-
-// PC-only function with no name or use in any source (was FAKEMATCH #2929; closed as unimprovable, maintainer
-// 2026-11-19)
-// IsExtendedKey is written as a free function with an invented name, as ClearKeyContextBit is: nothing in
-// the exe refers to it. It tests bit 24 of a dword, a WM_KEY lParam's extended-key flag. Only the ternary gives the
-// original's `and al, 1`: `(n >> 24) & 1` and `(n & 0x1000000) != 0` give `and eax, 1`.
-bool IsExtendedKey(UInt32 n) // real name unknown: named from what it does (PC only); nothing calls it (was sub_747130)
-{
-    return n & 0x1000000 ? true : false;
-}
-
-// PC-only function with no name or use in any source (was FAKEMATCH #2929; closed as unimprovable, maintainer
-// 2026-11-19)
-// GetKeyScanCode is written as a free function with an invented name, as ClearKeyContextBit is: nothing in
-// the exe refers to it. It reads byte 2 of what its argument points to, a WM_KEY lParam's scan code, as
-// a signed char (char is unsigned here, /J), and the AND unsigned, as only that keeps the original's `movsx` before
-// `and eax, 0FFh`: an `int` AND, `p[2] & 0xFF`, folds both into a `movzx`.
-// real name unknown: named from what it does (PC only); nothing calls it (was sub_747140)
-UInt32 GetKeyScanCode(const Int8 *p)
-{
-    return (UInt32)p[2] & 0xFF;
-}
-
-// PC-only function with no name or use in any source (was FAKEMATCH #2950; closed as unimprovable, maintainer
-// 2026-11-19)
-// GetFirstByte is the copy of a thiscall getter of an unknown class's first byte (`mov al, [ecx]`),
-// among osw.cpp's header inline copies, which nothing in the exe calls. Without the class it's a free function with its
-// invented name, and `__fastcall` passes its object in ecx as `this` would be. Not one of Android's first-byte getters:
-// those of plain classes are all placed elsewhere (506d80, 53ed40, 4102f0, 407320), so it's a PC-only class's
-// (journal 2026-11-18-2144).
-// real name unknown: named from what it does (PC only); nothing calls it (was sub_744DC0)
-char __fastcall GetFirstByte(const char *p)
-{
-    return *p;
 }
