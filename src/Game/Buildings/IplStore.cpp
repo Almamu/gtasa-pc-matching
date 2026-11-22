@@ -145,7 +145,7 @@ int32 CIplStore::FindIplSlot(const char *pName)
     for (int32 i = 0; i < ms_pPool->GetSize(); i++)
     {
         pIplDef = ms_pPool->GetSlot(i);
-        if (pIplDef && !_stricmp(pName, pIplDef->name))
+        if (pIplDef && !stricmp(pName, pIplDef->name))
             return i;
     }
 
@@ -537,11 +537,11 @@ int32 CIplStore::SetupRelatedIpls(const char *pFilename, int32 index, CEntity **
         name[i++] = *pName++;
     name[i] = '\0';
 
-    if (!_stricmp(name, "gen_int1") || !_stricmp(name, "gen_int2") || !_stricmp(name, "gen_int3") ||
-        !_stricmp(name, "gen_int4") || !_stricmp(name, "gen_int5") || !_stricmp(name, "gen_intb") ||
-        !_stricmp(name, "savehous") || !_stricmp(name, "stadint") || !_stricmp(name, "int_la") ||
-        !_stricmp(name, "int_sf") || !_stricmp(name, "int_veg") || !_stricmp(name, "int_cont") ||
-        !_stricmp(name, "levelmap"))
+    if (!stricmp(name, "gen_int1") || !stricmp(name, "gen_int2") || !stricmp(name, "gen_int3") ||
+        !stricmp(name, "gen_int4") || !stricmp(name, "gen_int5") || !stricmp(name, "gen_intb") ||
+        !stricmp(name, "savehous") || !stricmp(name, "stadint") || !stricmp(name, "int_la") ||
+        !stricmp(name, "int_sf") || !stricmp(name, "int_veg") || !stricmp(name, "int_cont") ||
+        !stricmp(name, "levelmap"))
         bInterior = true;
 
     strcpy(&name[i], "_stream");
@@ -555,7 +555,7 @@ int32 CIplStore::SetupRelatedIpls(const char *pFilename, int32 index, CEntity **
             IplDef *pIplDef = ms_pPool->GetSlot(i);
             if (pIplDef)
             {
-                if (!_strnicmp(name, pIplDef->name, strlen(name)))
+                if (!strnicmp(name, pIplDef->name, strlen(name)))
                 {
                     *pIplDef = CColAccel::getIplDef(i);
                     pIplDef->staticIplIndex = index;
@@ -573,7 +573,7 @@ int32 CIplStore::SetupRelatedIpls(const char *pFilename, int32 index, CEntity **
             IplDef *pIplDef = ms_pPool->GetSlot(i);
             if (pIplDef)
             {
-                if (!_strnicmp(name, pIplDef->name, strlen(name)))
+                if (!strnicmp(name, pIplDef->name, strlen(name)))
                 {
                     pIplDef->staticIplIndex = index;
                     pIplDef->interior = bInterior;

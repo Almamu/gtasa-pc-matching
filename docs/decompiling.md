@@ -3855,7 +3855,13 @@ In rwcore, `bapipe` and `baerr` come a few members later than the original's (af
 `baresour`, and after `babincam`): which names are unresolved when is set by the objects' references. It isn't the
 names only config/aliases/ joins, which aliases.obj asks for after every object: renaming each in the objects that ask
 for it (what a fixed declaration gives) and linking with no weak externals pulls every library member in the same
-order. LIBCMT's pull follows the game's references.
+order. LIBCMT's pull follows the game's references, which since lib2's #3752 pull requests give 215 of its 215 members,
+214 in the original's order (210 without D3DX's, #3843): the game called `stricmp`, `strnicmp`, `strlwr`, `strupr`,
+`getcwd` and `chdir` by their old names (OLDNAMES.lib, searched after LIBCMT, sends them on, so their members come
+last), libcpmt was the first default library (Building.cpp, the first object, read a C++ header; LIBCPMT's `newaop.obj`
+and `newop.obj` are at 821195, where LIBCMT's `new2.obj` was thought to be), and AEWMADecoder.cpp's duration is an
+unsigned division (`__aulldiv`;
+[symptom](symptoms/2026-11-22-2106-libcmts-pull-order-says-which-crt-names-the-game-spelled-the-old-way-and-that-libcpmt-came-first.md)).
 
 `--emulate-order` reorders each object's section table to the original's order and gives a COMDAT the original's place
 in the first object that has it, which stands in for sources in the original's order: no bytes change. The equal bytes

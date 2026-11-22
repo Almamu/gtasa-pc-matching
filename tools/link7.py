@@ -96,8 +96,9 @@ PLACED = re.compile(r"^\.[fxd]([0-9a-f]{6})$")
 CODE = (".text", "_rwcseg")
 # what check_nonmatching compares: the code and data of every input, but for the import tables and the resources
 CHECKED = (".text", "_rwcseg", ".rdata", ".data", "_TEXT_HA", "_rwdseg")
-# where the game's funclets start: an inline copy's first owner is looked for in .text proper only
-FUNCLETS = 0x837000
+# where the game's funclets (.text$x) start, after LIBCMT's last member (mbtoupr.obj's _mbctoupper at 8370d0): an
+# inline copy's first owner is looked for in .text proper only, and --compare counts the library members' code there
+FUNCLETS = 0x837170
 ASM_SOURCES = sorted(os.path.relpath(p, ROOT).replace(os.sep, "/") for p in glob.glob(os.path.join(ROOT, "src", "**", "*.asm"), recursive=True))
 FLAGS = [
     "/NOLOGO", "/OUT:gta_sa.exe", "/MAP:gta_sa.map", "/FIXED", "/OPT:NOREF", "/INCREMENTAL:NO", "/FILEALIGN:0x200",
