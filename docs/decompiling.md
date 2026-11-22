@@ -3798,6 +3798,26 @@ sources that make cl emit what the original's did, in its order. Today's sources
   D3DX9, RenderWare, libpng, zlib, libpng, zlib, DINPUT8, qtmlClient, DELAYIMP, LIBCMT, LIBCPMT, LIBCMT), which is
   LINK's pull order: RenderWare, libpng and zlib were libraries on the command line. libjpeg's objects are among the
   game's (5c26b0), so they were the project's own objects.
+- *RenderWare's libraries* (#3752) are the RW 3.6 SDK's split: its rpworld.lib holds DirectX 9.0b's d3dx9.lib (all 205
+  members, byte for byte), its rwcore.lib d3d9.lib's 7 import objects and its rtpng.lib libpng and zlib, and every file
+  of src/RenderWare is a member of exactly one SDK library by name
+  ([symptom](symptoms/2026-11-22-1210-the-rw-sdks-rpworld-lib-has-d3dx9-lib-in-it-and-rwcore-lib-d3d9-lib.md)). In
+  pull order the original has rpanisot, rpworld with D3DX after its own members, rphanim, rpskin, rpuvanim, rtanim,
+  rtbmp, rtdict, rtpng with libpng and zlib, rtquat, rtslerp, rwcore with `Direct3DCreate9`'s delay-load thunk
+  (807c10) among its members, rpmatfx. After them the import thunks give the rest of the command line: WINMM, then
+  DINPUT8 (its thunk and members), DSOUND, DDRAW, vorbisfile, WS2_32, QuickTime's members and EAX, then KERNEL32,
+  USER32, GDI32, ADVAPI32 and ole32 (Visual Studio's inherited libraries, in their order), strmiids' and Uuid's GUIDs
+  in .rdata. Then comes rwcore's `d3d9dxttex.obj` (81e720), which only rpmatfx's `effectPipesD3D9.obj` asks for, and
+  only then DELAYIMP and LIBCMT. LINK searches each library once a pass, the default libraries after the command
+  line's, so a library with `d3d9dxttex.obj` was on the command line again after the system ones (the same path
+  twice is searched once, two paths twice;
+  [symptom](symptoms/2026-11-22-1209-link-70-pulls-library-members-in-symbol-order-not-member-order.md)).
+- *Member order* doesn't decide the pull order: LINK walks the names still unresolved, so rwcore.lib in the SDK's
+  order, reversed or sorted pulls its members in the same order. It only decides which of two members defining one
+  name wins, and no two of RenderWare's do.
+- *The C runtime.* zlib and libpng are compiled with RenderWare's flags, `/MT` included: nothing they call is declared
+  differently under `_MT`, and their bytes are the same
+  ([symptom](symptoms/2026-11-22-1211-zlib-and-libpng-take-renderwares-flags-and-mt-doesnt-change-their-bytes.md)).
 
 **What LINK gives from today's objects** (`link7.py`: cl's and ML's objects unchanged, in the original's object order,
 the libraries as archives, LINK's own import tables):
@@ -3811,6 +3831,27 @@ the libraries as archives, LINK's own import tables):
 | the same for .rdata / .data and .bss (public symbols only) | 251 of 346 / 240 of 351 | 298 of 346 / 240 of 351 |
 | LIBCMT members' code | 218 pulled (the original has 216), 179 in the original's order | the same |
 | D3DX9 members' code | 54 pulled (60), 46 in order | the same |
+
+With RenderWare's libraries (#3752, 2026-11-22 on ee13b96e4's objects; `--objects` is the old way, its library order
+now the original's):
+
+| | `--objects` | archives (the default) |
+|-|-|-|
+| library members' code, all in one sequence | 280 pulled of the original's 287, 232 in its order | 401 of 408, 361 in order |
+| RenderWare's 96 objects (as members) | given as objects | 96, 93 in order |
+| libpng's 14 and zlib's 11 | given as objects | all, all in order |
+| LIBCMT members' code | 218 of 216, 180 in order | 218, 195 in order |
+| D3DX9 members' code | 54 of 60, 46 in order | 54, 42 in order |
+| objects whose .text symbols are laid out as the original's | 653 of 879 (844 with `--emulate-order`) | 651 (842) |
+
+What's left of the pull order is the references, not the libraries. D3DX loses 4 as two of its members,
+`cpslegacyprogram.obj` and `cfxlprogram.obj`, come in among rpworld's own: the five strings asm/'s 008dd0cc data
+names (`aColor` ... `aVoid_0`, joined to D3DX's by weak externals) ask for them, where the original's D3DX had that
+data itself. In rwcore, `bapipe` and `baerr` come a few members later than the original's (after `batkreg` and
+`baresour`, and after `babincam`): which names are unresolved when is set by the objects' references. It isn't the
+names only config/aliases/ joins, which aliases.obj asks for after every object: renaming each in the objects that ask
+for it (what a fixed declaration gives) and linking with no weak externals pulls every library member in the same
+order. LIBCMT's pull follows the game's references.
 
 `--emulate-order` reorders each object's section table to the original's order and gives a COMDAT the original's place
 in the first object that has it, which stands in for sources in the original's order: no bytes change. The equal bytes
@@ -3871,9 +3912,12 @@ stay low (.text 4% either way, .data 96%, mostly zeros) as everything after the 
    Trailer.cpp's `G_fGravity`, `TempVertexBuffer.m_2d` and PsGlobal's mouse, or an array LINK couldn't see (the static
    `aStdAnimDescs`), and `m_colDiamond` is named in asm/'s data file that still holds it. link7.py links with 0
    absolute symbols.
-4. *Libraries.* RenderWare has to be libraries again, with the original's members and order, and so do libpng and zlib
-   (libsource.py compiles those two without `/MT`, so they ask for LIBC: link7.py passes `/NODEFAULTLIB:LIBC`). LIBCMT's
-   pull order follows from everything pulled before it, so it can only be judged once RenderWare is.
+4. *Libraries.* RenderWare, libpng and zlib are libraries again (#3752): `tools/archives.py` builds them with LIB.EXE
+   7.0 by `config/archives.csv` (the SDK's split and member order) into build/lib/, or link7.py into
+   build/link7/archives/ from the objects it links, and link7.py gives them and the other libraries in the original's
+   search order (`LIBRARY_ORDER`, rwcore.lib a second time from another folder). zlib and libpng are compiled with
+   `/MT` as RenderWare is, so `/NODEFAULTLIB:LIBC` is gone. What's left are the references above: the asm/ data that
+   names D3DX's strings, and the objects' references that set rwcore's and LIBCMT's order.
 5. *Data.* A file's own `.data`, `.rdata` and `.bss` are cl's, the original's where config/data/ places them; LINK puts
    them in object order, so they follow the code's fixes. Strings, `__real@` constants and vtables are COMDATs: they
    come from the first object that has them, as inline copies do. What's left of asm/'s data goes in as ML objects at

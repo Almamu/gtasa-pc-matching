@@ -2,8 +2,8 @@
 """Links the matching build's objects with VS.NET 2002's LINK.EXE 7.0 instead of GNU ld, and says how far that is from
 the original (ROADMAP.md, Phase 2; docs/decompiling.md#linking-with-link-70).
 
-usage: link7.py [--emulate-order] [--order-file] [--compare]
-       link7.py --nonmatching [--check]
+usage: link7.py [--objects] [--emulate-order] [--order-file] [--compare]
+       link7.py --nonmatching [--objects] [--check]
 
 It's a measurement, not a build: run tools/build.py first (it has to end in `matches`), as this takes its objects and
 its link's results. What LINK is given is what the original's linker was given, as far as the tree has it:
@@ -16,10 +16,13 @@ its link's results. What LINK is given is what the original's linker was given, 
   one with no code goes after the object whose data comes just before its own. LINK orders the output sections by
   their first object, code first, so HASP4's _TEXT_HA (data) going ahead of RenderWare's baprocfp.asm gives the
   original's .text, _rwcseg, .rdata, .data, _TEXT_HA, _rwdseg, .rsrc.
-- **Libraries as archives**, which LINK pulls members out of as it resolves names: the C runtime (by the objects'
-  /DEFAULTLIB), DELAYIMP, D3DX, DirectInput, QuickTime and the GUID libraries from deps/, and the import libraries
-  (the Platform SDK's, DirectX 9's, and LIB /DEF of config/imports/). libpng and zlib, which the original has among
-  RenderWare's libraries, are given as objects at their place, as RenderWare is: the tree has no RenderWare .lib.
+- **Libraries as archives**, which LINK pulls members out of as it resolves names, on the command line after the
+  objects: RenderWare's (archives.py builds them from the objects of src/RenderWare and libsource.py's libpng and
+  zlib, by config/archives.csv: rpworld.lib has D3DX in it and rwcore.lib d3d9.lib's imports, as the RW 3.6 SDK's
+  do), then the rest in LIBRARY_ORDER's order: DirectInput, QuickTime and the GUID libraries from deps/, the import
+  libraries (the Platform SDK's, DirectX 9's, and LIB /DEF of config/imports/), rwcore.lib a second time, DELAYIMP,
+  and the C runtime last (by the objects' /DEFAULTLIB). --objects gives RenderWare's objects and libpng's and zlib's
+  on the command line at their place instead, and d3dx9.lib as an archive of its own, as link7.py did before #3752.
 - **No import thunks, import tables or IAT from asm/**: LINK writes them from the import libraries and /DELAYLOAD.
 - **The names only config/aliases/ joins**: where an object asks for a name nothing defines (a C function declared
   as C++, a global declared under another name), the reference link's map gives the address the script sent it to,
@@ -30,8 +33,7 @@ its link's results. What LINK is given is what the original's linker was given, 
 
 The flags are the original's as far as its image says: /FIXED (no .reloc), /OPT:NOREF (it keeps functions nothing
 calls), /FILEALIGN:0x200, /BASE:0x400000, /SUBSYSTEM:WINDOWS,4.0, /STACK and /HEAP of 0x200000,0x1000, and
-/DELAYLOAD of d3d9, DINPUT8, DSOUND and DDRAW. /NODEFAULTLIB:LIBC is ours: libsource.py compiles zlib and libpng
-without /MT, so their objects ask for LIBC.
+/DELAYLOAD of d3d9, DINPUT8, DSOUND and DDRAW.
 
 --emulate-order gives every cl object its sections in the original's order first (the order build.py places them in,
 and for a COMDAT the first object has, where the original has another object's copy), which stands in for sources
@@ -55,10 +57,13 @@ went and on pointers of ld's to where it put nothing; what it can't explain goes
 one of the checks before a pull request (#3757).
 
 --compare prints, against build/gta_sa_original.exe and the reference link's map: each section's share of equal
-bytes, how many objects' symbols are where the original has them relative to each other, the library members' order,
-and what the sources would need for LINK (source_order): the objects whose own functions cl emits in another order
-than the original's, and the COMDATs LINK would take from another object than the original's. It all goes to build/link7/: link.rsp (the command line), objects.txt (the order), aliases.obj, gta_sa.exe and
-its map.
+bytes, how many objects' symbols are where the original has them relative to each other, the order of the library
+members' code in LINK's and the original's, all together and by library (RenderWare's objects as the members of its
+archives they are, D3DX's, libpng's and zlib's by their library wherever they are), and what the sources would need
+for LINK (source_order): the objects whose own functions cl emits in another order than the original's, and the
+COMDATs LINK would take from another object than the original's. It all goes to build/link7/: link.rsp (the command
+line), objects.txt (the order), archives/ (RenderWare's), members.txt (what each of their members is), aliases.obj,
+gta_sa.exe and its map.
 """
 import bisect
 import collections
@@ -71,6 +76,7 @@ import struct
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import archives as archives_  # noqa: E402
 import build  # noqa: E402
 import coff  # noqa: E402
 import imports  # noqa: E402
@@ -97,8 +103,20 @@ FLAGS = [
     "/NOLOGO", "/OUT:gta_sa.exe", "/MAP:gta_sa.map", "/FIXED", "/OPT:NOREF", "/INCREMENTAL:NO", "/FILEALIGN:0x200",
     "/BASE:0x400000", "/SUBSYSTEM:WINDOWS,4.0", "/STACK:0x200000,0x1000", "/HEAP:0x200000,0x1000",
     "/DELAYLOAD:d3d9.dll", "/DELAYLOAD:DINPUT8.dll", "/DELAYLOAD:DSOUND.dll", "/DELAYLOAD:DDRAW.dll",
-    "/NODEFAULTLIB:LIBC",
 ]
+# the libraries after RenderWare's archives, in the order the original's linker searched them, as its import thunks
+# and library members are in its image (docs/decompiling.md#linking-with-link-70): the project's own (WinMM's
+# timeEndPeriod after rpmatfx's code, then DINPUT8's thunk and members, DSOUND's, DDRAW's, vorbisfile's and WS2_32's
+# thunks, QuickTime's members, EAX's thunk; strmiids' GUIDs, which are data, come after dinput8's), Visual Studio's
+# inherited ones (KERNEL32's, USER32's, GDI32's, ADVAPI32's and ole32's thunks, Uuid's GUIDs after strmiids'), then
+# rwcore.lib again, and DELAYIMP, which the IDE adds for /DELAYLOAD. rwcore.lib is there twice as d3d9dxttex.obj, which
+# only rpmatfx's effectPipesD3D9.obj asks for, comes after all of those and before DELAYIMP's and LIBCMT's members:
+# LINK searches the libraries in turn, each once, the default libraries (LIBCMT, LIBCPMT) after the command line's,
+# and only then starts again from the first. dxguid's GUIDs don't say where it was: it's put with the project's.
+# d3dx9.lib is only given with --objects (it's in rpworld.lib otherwise), where rpworld.lib would be
+LIBRARY_ORDER = ["d3dx9.lib", "WinMM.Lib", "dinput8.lib", "dsound.lib", "ddraw.lib", "vorbisfile.lib", "WS2_32.Lib",
+                 "qtmlClient.lib", "eax.lib", "dxguid.lib", "strmiids.lib", "Kernel32.Lib", "User32.Lib", "Gdi32.Lib",
+                 "AdvAPI32.Lib", "Ole32.Lib", "Uuid.Lib", "rwcore.lib", "DELAYIMP.LIB"]
 # the non-matching link's: its own output, so the matching layout's measurement stays
 NONMATCHING_OUTPUT = os.path.join(OUT, "gta_sa_nonmatching.exe")
 NONMATCHING_FLAGS = {"/OUT:gta_sa.exe": "/OUT:gta_sa_nonmatching.exe", "/MAP:gta_sa.map": "/MAP:gta_sa_nonmatching.map"}
@@ -106,6 +124,11 @@ NONMATCHING_FLAGS = {"/OUT:gta_sa.exe": "/OUT:gta_sa_nonmatching.exe", "/MAP:gta
 UNEXPLAINED = os.path.join(OUT, "unexplained.txt")
 # which object LINK was given for each of the reference link's inputs (check_nonmatching)
 INPUTS = os.path.join(OUT, "inputs.txt")
+# RenderWare's archives (archives.py), and which input each member of theirs is (link_symbols)
+ARCHIVES = os.path.join(OUT, "archives")
+MEMBERS = os.path.join(OUT, "members.txt")
+# what --compare calls RenderWare's members
+RENDERWARE = "RENDERWARE"
 # the asm/ files LINK writes itself: the IAT (the dumped one, asm/imports), and what imports.py and thunks.py write
 SKIPPED = ("build/obj/import-thunks.obj",)
 WEAK_EXTERNAL, SEARCH_ALIAS, ABSOLUTE = 105, 3, -1
@@ -366,6 +389,24 @@ def library_inputs(objects):
     return inputs, archives
 
 
+def library_order(ours, others, loose):
+    """The libraries on LINK's command line: RenderWare's archives (config/archives.csv's order), then the others in
+    LIBRARY_ORDER's, any it doesn't name last. An archive whose members all went into one of ours (d3dx9.lib into
+    rpworld.lib, d3d9.lib into rwcore.lib) isn't given itself, but for --objects."""
+    merged = set() if loose else {archives_.whole_path(source) for source in archives_.whole()}
+    others = [path for path in others if path not in merged]
+    by_name = {os.path.basename(path).lower(): path for path in others}
+    for path in [p for p in ours if os.path.basename(p).lower() in {name.lower() for name in LIBRARY_ORDER}]:
+        # one of ours given a second time: LINK searches a library once for each path it's given, and only once for
+        # the same path given twice, so the second is a copy in another folder
+        again = os.path.join(os.path.dirname(path), "again", os.path.basename(path))
+        os.makedirs(os.path.dirname(again), exist_ok=True)
+        shutil.copyfile(path, again)
+        by_name[os.path.basename(path).lower()] = again
+    named = [by_name[name.lower()] for name in LIBRARY_ORDER if name.lower() in by_name]
+    return ours + named + [path for path in others if path not in named]
+
+
 def import_libraries():
     found = [os.path.join(ROOT, "deps", folder, name) for folder, names in imports.LIBRARIES for name in names]
     for path in sorted(glob.glob(os.path.join(ROOT, "config", "imports", "*.def"))):
@@ -447,7 +488,7 @@ def nonmatching_objects():
     return found
 
 
-def link(emulate=False, order_file=False, nonmatching=False):
+def link(emulate=False, order_file=False, nonmatching=False, loose=False):
     os.makedirs(OUT, exist_ok=True)
     compiled = nonmatching_objects() if nonmatching else None
     contributions, symbols, by_address = reference_map()
@@ -455,21 +496,44 @@ def link(emulate=False, order_file=False, nonmatching=False):
     with open(os.path.join(OUT, "objects.txt"), "w") as f:
         f.write("\n".join(objects) + "\n")
     library_paths, archives = library_inputs(objects)
+    # what goes in RenderWare's archives instead of on the command line (archives.py), unless --objects
+    archived = {} if loose else {archives_.stem(source): source for source in archives_.sources()}
+    taken = {} if loose else archives_.library_members()
+    members = {}
     inputs, owned, given = [], set(), {}
     for path in objects:
         if path in SKIPPED or path.startswith("build/obj/libraries/imports/") or "_imp__" in path:
             continue
         if path in library_paths:
             if not library_paths[path].lower().endswith(".lib"):
-                inputs.append(library_paths[path])
-                given[input_key(path)] = inputs[-1]
+                key = (path.split("/")[3], os.path.basename(path).split("-", 1)[1])
+                if key in taken:
+                    members[key] = library_paths[path]
+                else:
+                    inputs.append(library_paths[path])
+                given[input_key(path)] = library_paths[path]
             continue
-        inputs.append(raw_object(path, emulate, owned, symbols, compiled))
-        given[input_key(path)] = inputs[-1]
+        found = raw_object(path, emulate, owned, symbols, compiled)
+        stem = os.path.basename(path).split(".")[0]
+        if stem in archived:
+            members[archived[stem]] = found
+        else:
+            inputs.append(found)
+        given[input_key(path)] = found
     with open(INPUTS, "w") as f:
         f.write("".join(f"{key}\t{value}\n" for key, value in given.items()))
     # the C runtime's are the objects' /DEFAULTLIB
     archives = [a for a in archives if os.path.basename(a).upper() not in ("LIBCMT.LIB", "LIBCPMT.LIB")]
+    ours = []
+    if not loose:
+        def object_of(key):
+            if key not in members:
+                sys.exit(f"config/archives.csv has {key}, which the reference link didn't link")
+            return members[key]
+        ours = archives_.build(object_of, ARCHIVES)
+    with open(MEMBERS, "w") as f:
+        f.write("".join(f"{archive}:{member}\t{source}\n" for archive, rows in ({} if loose else archives_.read()).items()
+                        for member, source in rows if member))
     flags = list(FLAGS)
     if nonmatching:
         flags = [NONMATCHING_FLAGS.get(flag, flag) for flag in flags]
@@ -481,13 +545,13 @@ def link(emulate=False, order_file=False, nonmatching=False):
         functions = [name for address, name in rows if address < FUNCLETS and not coff.KEY.match(name)]
         with open(os.path.join(OUT, "order.txt"), "w") as f:
             f.write("\n".join(n if n.startswith("?") else n[1:] for n in functions) + "\n")
-    libs = archives + import_libraries()
+    libs = library_order(ours, archives + import_libraries(), loose)
     aliases = os.path.join(OUT, "aliases.obj")
     write_weak(aliases, [], [])
     code, log = run_link(inputs + [aliases] + libs, flags)
     names = unresolved(log)
     if names:
-        weak, absolute = aliases_for(names, inputs, symbols, by_address)
+        weak, absolute = aliases_for(names, inputs + list(members.values()), symbols, by_address)
         print(f"{len(weak)} names joined by weak externals, {len(absolute)} only by absolute symbols:")
         for name, address in absolute:
             print(f"  {name} {address:x}")
@@ -538,21 +602,29 @@ def compare():
             continue
         equal = sum(x == y for x, y in zip(a, b))
         print(f"  {name} {address:x}+{size:x}: {equal / size:.2%} of the bytes equal")
-    _, theirs, _ = reference_map()
+    contributions, theirs, _ = reference_map()
     line = re.compile(r"^ (000[0-9a-f]):[0-9a-f]{8}\s+(\S+)\s+([0-9a-f]{8}) f? ?i? *(\S+)$")
+    # where LINK's .text proper ends (its funclets, .text$x, come after it), from its map's section list
+    text = re.compile(r"^ 0001:([0-9a-f]{8}) ([0-9a-f]{8})H \.text\s")
+    text_end = FUNCLETS
     per = collections.defaultdict(list)
     members = []
+    origin = member_origins()
     with open(OUTPUT[:-4] + ".map", errors="replace") as f:
-        for text in f:
-            m = line.match(text.rstrip())
+        for text_line in f:
+            m = text.match(text_line)
+            if m:
+                text_end = new_sections[0][1] + int(m[1], 16) + int(m[2], 16)
+            m = line.match(text_line.rstrip())
             if not m:
                 continue
             name, address, obj = m[2], int(m[3], 16), m[4]
             original = theirs.get(name, theirs.get(name[1:]) if name.startswith("_") else None)
             if original is not None:
                 per[obj, m[1]].append((address, original))
-            if ":" in obj and m[1] == "0001" and address < FUNCLETS:
-                members.append((address, obj.split(":", 1)[0].upper(), obj.split(":", 1)[1].lower()))
+            if ":" in obj and m[1] == "0001" and address < text_end:
+                archive, member = obj.split(":", 1)
+                members.append((address,) + origin.get((archive.lower(), member.lower()), (archive.upper(), member.lower())))
     total, kept, placed = collections.Counter(), collections.Counter(), collections.Counter()
     for (obj, section), found in per.items():
         found.sort()
@@ -568,6 +640,14 @@ def compare():
     for start, (library, member, *_rest) in sorted(libraries.slots(rows).items()):
         if start < FUNCLETS and rows[start]["kind"] == libraries.CODE:
             theirs_members.append((start, library.upper(), member.replace(chr(92), "/").rsplit("/", 1)[-1].lower()))
+    # and RenderWare's objects', as the members of its archives they are (config/archives.csv)
+    archived = {archives_.stem(source): f"{archive}/{member}".lower() for source, (archive, member) in archives_.sources().items()}
+    first = {}
+    for section, address, _, path in contributions:
+        stem = os.path.basename(path).split(".")[0]
+        if section == ".text" and address < FUNCLETS and path.startswith("build/src/") and stem in archived:
+            first[stem] = min(first.get(stem, address), address)
+    theirs_members += [(address, RENDERWARE, archived[stem]) for stem, address in first.items()]
 
     def unique(items):
         seen, out = set(), []
@@ -577,14 +657,41 @@ def compare():
                 out.append(x)
         return out
 
-    for library in sorted({l for _, l, _ in theirs_members}):
+    def in_order(a, b):
+        return sum(block.size for block in difflib.SequenceMatcher(a=a, b=b, autojunk=False).get_matching_blocks())
+
+    # the libraries both have members of: the import tables' are LINK's own
+    labels = {l for _, l, _ in theirs_members} & {l for _, l, _ in members}
+    a = unique((l, m) for _, l, m in sorted(theirs_members) if l in labels)
+    b = unique((l, m) for _, l, m in sorted(members) if l in labels)
+    print(f"library members' code, in the order LINK pulled them: the original has {len(a)}, LINK pulled {len(b)}, "
+          f"{in_order(a, b)} in the original's order")
+    for library in sorted(labels):
         a = unique(m for _, l, m in sorted(theirs_members) if l == library)
         b = unique(m for _, l, m in sorted(members) if l == library)
         if not b:
             continue
-        matcher = difflib.SequenceMatcher(a=a, b=b, autojunk=False)
-        common = sum(block.size for block in matcher.get_matching_blocks())
-        print(f"  {library}: the original has {len(a)} members' code, LINK pulled {len(b)}, {common} in the original's order")
+        print(f"  {library}: the original has {len(a)} members' code, LINK pulled {len(b)}, {in_order(a, b)} in the original's order")
+
+
+def member_origins():
+    """{(archive, member) of LINK's map: (library, member)} for the members of RenderWare's archives (config/archives.csv,
+    as the last link wrote them in MEMBERS): an object of src/ as RENDERWARE's <archive>/<member>, libpng's and zlib's by
+    their library, and those of an archive taken whole (d3dx9.lib in rpworld.lib) by that archive."""
+    found = {}
+    if not os.path.exists(MEMBERS) or not os.path.getsize(MEMBERS):
+        return found
+    with open(MEMBERS) as f:
+        for text in f:
+            key, source = text.rstrip("\n").split("\t")
+            archive, member = key.lower().split(":", 1)
+            found[archive, member] = (RENDERWARE, f"{archive}/{member}") if source.startswith("src/") else (source.upper(), member)
+    for source, archive in archives_.whole().items():
+        label = os.path.basename(source)[:-4] if source.lower().endswith(".lib") else source
+        for name in archives_.member_names(archives_.whole_path(source)):
+            short = name.replace("\\", "/").rsplit("/", 1)[-1].lower()
+            found.setdefault((archive.lower(), short), (label.upper(), short))
+    return found
 
 
 def source_order():
@@ -647,6 +754,15 @@ def link_symbols(path):
     readied object gives it (__local_<stem>_<name>), as ld's map has them."""
     line = re.compile(r"^ [0-9a-f]{4}:[0-9a-f]{8}\s+(\S+)\s+([0-9a-f]{8}) (?:f )?(?:i )?\s*(\S+)$")
     found, static = {}, False
+    # a member of RenderWare's archives is named by its archive and member (rwcore:bastream.obj), and stands for
+    # the object of its file of src/
+    stems = {}
+    if os.path.exists(MEMBERS):
+        with open(MEMBERS) as f:
+            for text in f:
+                key, source = text.rstrip("\n").split("\t")
+                if source.startswith("src/"):
+                    stems[key.lower()] = archives_.stem(source) + ".obj"
     with open(path, errors="replace") as f:
         for text in f:
             if text.startswith(" Static symbols"):
@@ -656,9 +772,10 @@ def link_symbols(path):
                 continue
             name, address = m[1], int(m[2], 16)
             if static:
-                if not m[3].startswith("src_"):
+                obj = stems.get(m[3].lower(), m[3])
+                if not obj.startswith("src_"):
                     continue
-                name = f"__local_{m[3][:-4]}_{name}"
+                name = f"__local_{obj[:-4]}_{name}"
             found.setdefault(name, address)
             # ld's map gives a name without its first underscore: a C function's _name as name, an import's IAT entry
             # __imp__name as _imp__name
@@ -984,11 +1101,11 @@ def main():
     if not os.path.exists(MAP) or os.path.exists(build.DOESNT_MATCH):
         sys.exit("run tools/build.py first: this links its objects, and it has to match")
     if "--nonmatching" in sys.argv:
-        link(nonmatching=True)
+        link(nonmatching=True, loose="--objects" in sys.argv)
         if "--check" in sys.argv and not check_nonmatching():
             sys.exit(1)
         return
-    link("--emulate-order" in sys.argv, "--order-file" in sys.argv)
+    link("--emulate-order" in sys.argv, "--order-file" in sys.argv, loose="--objects" in sys.argv)
     if "--compare" in sys.argv:
         compare()
         source_order()

@@ -52,7 +52,11 @@ generated linker script, and several post-link passes. The goal is a build that 
     - About 1,400 inline copies are emitted by other files than the original's.
     - 66 names only `config/aliases/` joins. Weak externals do for 56; the 10 that pointed into the middle of another
       object's data are defined in source now (#3754, #3749).
-    - RenderWare, libpng and zlib have to be libraries again, in the original's member order.
+    - RenderWare, libpng and zlib are libraries again for LINK (#3752): `tools/archives.py` builds the RW 3.6 SDK's
+      split (rpworld.lib with D3DX in it, rtpng.lib with libpng and zlib, rwcore.lib with d3d9.lib's imports) and
+      `link7.py` links with them and the other libraries in the original's search order. LINK pulls members by the
+      names still unresolved, not by their order in the archive, so what's left of the pull order is the references:
+      asm/'s data that names D3DX's strings, and the objects' references, which set rwcore's and LIBCMT's order.
   - The PE header and the IAT's values are the dump's, so they stay post-link passes whatever links. The SecuROM pass
     is a file rewrite that can run after LINK.
   - The non-matching configuration links with LINK: `tools/link7.py --nonmatching` (plain object order, nothing

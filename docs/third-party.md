@@ -12,8 +12,8 @@ The three open-source libraries are compiled from their upstream release's files
 
 | Library | Folder | In the exe | Compiled with |
 |---|---|---|---|
-| zlib 1.1.3 | `thirdparty/zlib-1.1.3` | RenderWare's rtpng, 7cfe00-7eb5c0 | VC6 SP5 + Processor Pack (RenderWare's) |
-| libpng 1.0.12 | `thirdparty/libpng-1.0.12` | RenderWare's rtpng, 7cfe00-7eb5c0 | VC6 SP5 + Processor Pack (RenderWare's) |
+| zlib 1.1.3 | `thirdparty/zlib-1.1.3` | RenderWare's rtpng, 7cfe00-7eb5c0 | VC6 SP5 + Processor Pack, RenderWare's flags (`/O2 /Gy /GX /MT /G5 /Ob2`) |
+| libpng 1.0.12 | `thirdparty/libpng-1.0.12` | RenderWare's rtpng, 7cfe00-7eb5c0 | VC6 SP5 + Processor Pack, RenderWare's flags and libpng's configuration |
 | IJG libjpeg 6b | `thirdparty/jpeg-6b` | the game's, 5c26b0-5d0240 | cl 13 (the game's), as C++ |
 
 - **Upstream only.** Each folder has the sources the exe has code of, the headers they include and the licence, and
@@ -29,6 +29,12 @@ The three open-source libraries are compiled from their upstream release's files
   (nothing in it is run) and diffs them with the folder; `--update` writes them over it instead, keeping `VENDOR.md`.
 - `config/libraries.csv` names the folder in a library's `path` (a path under `thirdparty/` is the repository's;
   every other is one of `deps/`), with its `toolchain` and `flags`, and no sha256: the vendor script is the check.
+  zlib's and libpng's flags are RenderWare's whole build setting, `/MT` included, as they're members of its rtpng
+  library (#3752): `/MT` changes nothing but the default library their objects ask for, LIBCMT.
+- **As libraries for LINK 7.0:** `tools/archives.py` builds RenderWare's libraries with LIB.EXE 7.0 by
+  `config/archives.csv`, with libpng's and zlib's objects in rtpng.lib after rtpng.obj, d3dx9.lib's members in
+  rpworld.lib and d3d9.lib's in rwcore.lib, as the RW 3.6 SDK's libraries have them; `tools/link7.py` links with
+  them. ld's link takes the objects as before.
 
 ## Proprietary: kept in deps/
 
