@@ -368,6 +368,10 @@ bool CFileLoader::LoadCollisionFile(uint8 *pBuffer, uint32 size, uint8 level)
 
         // after the tag: the model's name (22 bytes) and its index (a uint16), 24 bytes the tag's size counts
         memcpy(colModelName, pBuffer, 22);
+        // libGTASA's DWARF has `uint16 index16` here (line 680, no location; Android's `uint16 index16 = *(uint16
+        // *)(pBuffer + 22); pBuffer += 24;`, row 680:20) and leaves `index` (648) unused. PC's bytes rule it out
+        // (RV): PC steps pBuffer by 22 and 2 around a movzx into an int and compares signed (jge); index16 gives a
+        // 16-bit unsigned compare
         pBuffer += 22;
         index = *(uint16 *)pBuffer;
         pBuffer += 2;
