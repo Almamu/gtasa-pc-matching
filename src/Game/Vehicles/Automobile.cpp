@@ -5614,9 +5614,8 @@ void CAutomobile::UpdateWheelMatrix(int32 nWheelIndex, int32 nOptionFlags)
     CMatrix matrix;
     CVector posn, pos;
     CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex());
-    // FAKEMATCH (#3818): DWARF local rgbaSplashWaterColor at line 6917 (`const CRGBA rgbaSplashWaterColor(255, 255,
-    // 255, 32);`, unused, row 6917:14); declared there, after pModelInfo, the function is 72 bytes longer (0x908
-    // against 0x8c0)
+    // RV: libGTASA declares unused CRGBA rgbaSplashWaterColor (DWARF line 6917); cl 13 keeps an unused CRGBA's stores,
+    // and PC has none, so PC's source didn't have it
 
     switch (nWheelIndex)
     {

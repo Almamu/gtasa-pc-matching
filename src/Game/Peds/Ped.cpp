@@ -1619,8 +1619,8 @@ void CPed::ProcessBuoyancy()
             (int32)((CTimeCycle::GetAmbientGreen() + CTimeCycle::GetDirectionalGreen() * COLOR_SCALE) * 127.5f);
         uint8 Blue = (int32)((CTimeCycle::GetAmbientBlue() + CTimeCycle::GetDirectionalBlue() * COLOR_SCALE) * 127.5f);
         uint8 Alpha = CGeneral::GetRandomNumberInRange(48, 96);
-        // FAKEMATCH (#3818): DWARF local dummyColor at line 2728 (`const CRGBA dummyColor(Red, Green, Blue, Alpha);`,
-        // unused, row 2728:15); declared there, after Alpha, the function is 210 bytes longer (0x662 against 0x590)
+        // RV: libGTASA declares unused CRGBA dummyColor (DWARF line 2728); cl 13 keeps an unused CRGBA's stores, and
+        // PC has none, so PC's source didn't have it
 
         if (!m_nPhysicalFlags.bForceFullWaterCheck && m_vecMoveSpeed.z < -0.01f)
         {
@@ -3062,8 +3062,8 @@ void CPed::PlayFootSteps()
 
         if (bThisPedIsSkater)
         {
-            // FAKEMATCH (#3818): DWARF local colSand at line 4877 (`const CRGBA colSand(170, 165, 140, 255);`, unused,
-            // row 4877:16); declared before or after vec the function is 24 bytes longer (0x6f8 against 0x6e0)
+            // RV: libGTASA declares unused CRGBA colSand (DWARF line 4877); cl 13 keeps an unused CRGBA's stores, and
+            // PC has none, so PC's source didn't have it
             CVector vec;
             float fVolume;
             float leftFootDown;
