@@ -18,8 +18,8 @@ initialised to its constant
 and 59 of 60 tries kept the bytes under cl 13 (`TimeForFlash = 1500` at Frontend_PC.cpp:854 and :1443,
 `bDrawFXAsStrips = true` at PostEffects.cpp:1397, `bSimultaneousFire = true` at Vehicle.cpp:3575, ...). The one that
 didn't: CWeaponEffects::Render's `float m_fSpread = 1.0f` (DWARF 385) at its else block's start is 10 bytes off from
-+a10, so a declared local can still renumber cl's symbols in a big function; it's a plain note there
-(WeaponEffects.cpp:214-215).
++a10, so a declared local can still renumber cl's symbols in a big function. nol6 left a plain note there, which
+rct (#3820) made a FAKEMATCH (#3818) tag: PC's bytes don't exclude the local, so it isn't RV (WeaponEffects.cpp:214).
 
 Sort the rest by how often Android's text uses the name before trying any. One that Android uses more than once
 usually means mobile code PC lacks, or a use PC folded away, and needs evidence per site from the rows (nol6 left 86
