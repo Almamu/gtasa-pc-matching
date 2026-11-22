@@ -543,11 +543,9 @@ CVehicle *CStoredCar::RestoreCar()
     {
         for (int32 i = 0; i < 15; i++)
         {
-            if (CarMods[i] != -1)
-            {
-                if (!CStreaming::HasVehicleUpgradeLoaded(CarMods[i]))
-                    return NULL;
-            }
+            if (CarMods[i] != -1 &&
+                !CStreaming::HasVehicleUpgradeLoaded(CarMods[i]))
+                return NULL;
         }
 
         CVehicleModelInfo::SetComponentsToUse(Comp1, Comp2);

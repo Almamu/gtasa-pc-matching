@@ -555,13 +555,16 @@ int32 CIplStore::SetupRelatedIpls(const char *pFilename, int32 index, CEntity **
         for (int32 i = 0; i < ms_pPool->GetSize(); i++)
         {
             IplDef *pIplDef = ms_pPool->GetSlot(i);
-            if (pIplDef && !_strnicmp(name, pIplDef->name, strlen(name)))
+            if (pIplDef)
             {
-                *pIplDef = CColAccel::getIplDef(i);
-                pIplDef->staticIplIndex = index;
-                pIplDef->interior = bInterior;
-                pIplDef->loaded = false;
-                ms_pQuadTree->AddItem(pIplDef, pIplDef->bb);
+                if (!_strnicmp(name, pIplDef->name, strlen(name)))
+                {
+                    *pIplDef = CColAccel::getIplDef(i);
+                    pIplDef->staticIplIndex = index;
+                    pIplDef->interior = bInterior;
+                    pIplDef->loaded = false;
+                    ms_pQuadTree->AddItem(pIplDef, pIplDef->bb);
+                }
             }
         }
     }
@@ -570,12 +573,15 @@ int32 CIplStore::SetupRelatedIpls(const char *pFilename, int32 index, CEntity **
         for (int32 i = 0; i < ms_pPool->GetSize(); i++)
         {
             IplDef *pIplDef = ms_pPool->GetSlot(i);
-            if (pIplDef && !_strnicmp(name, pIplDef->name, strlen(name)))
+            if (pIplDef)
             {
-                pIplDef->staticIplIndex = index;
-                pIplDef->interior = bInterior;
-                EnableDynamicStreaming(i, true);
-                CStreaming::RequestIpl(i, STRFLAG_FORCE_LOAD);
+                if (!_strnicmp(name, pIplDef->name, strlen(name)))
+                {
+                    pIplDef->staticIplIndex = index;
+                    pIplDef->interior = bInterior;
+                    EnableDynamicStreaming(i, true);
+                    CStreaming::RequestIpl(i, STRFLAG_FORCE_LOAD);
+                }
             }
         }
 

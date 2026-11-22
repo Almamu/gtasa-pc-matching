@@ -1134,16 +1134,14 @@ void CPopulation::Update(bool bAddPeds)
 
 void CPopulation::ManageDummy(CDummy *pDummy, const CVector &vecCentre)
 {
-    if (pDummy->IsInCurrentArea())
+    if (pDummy->IsInCurrentArea() &&
+        pDummy->m_nFlags.bIsVisible)
     {
-        if (pDummy->m_nFlags.bIsVisible)
-        {
-            float fDistance = (pDummy->GetPosition() - vecCentre).Magnitude();
+        float fDistance = (pDummy->GetPosition() - vecCentre).Magnitude();
 
-            if (fDistance < FindDummyDistForModel(pDummy->GetModelIndex()))
-            {
-                ConvertToRealObject((CDummyObject *)pDummy);
-            }
+        if (fDistance < FindDummyDistForModel(pDummy->GetModelIndex()))
+        {
+            ConvertToRealObject((CDummyObject *)pDummy);
         }
     }
 }
