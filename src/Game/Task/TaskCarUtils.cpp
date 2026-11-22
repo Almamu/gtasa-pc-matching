@@ -1116,7 +1116,8 @@ bool CCarEnterExit::SetPedInCarDirect(CPed *pPed, CVehicle *pVehicle, const int 
 bool CCarEnterExit::IsClearToDriveAway(const CVehicle &vehicle)
 {
     const CColModel &colModel = CModelInfo::GetColModel(vehicle.GetModelIndex());
-    const float fLength = colModel.GetBoundBoxMax().y - colModel.GetBoundBoxMin().y;
+    const CBox &colBox = colModel.GetBoundBox();
+    const float fLength = colBox.m_vecMax.y - colBox.m_vecMin.y;
     const CVector &vCentre = vehicle.GetPosition();
     CVector vDir = vehicle.GetMatrix().GetForward();
     vDir *= (fLength * 0.5f + 1.5f);

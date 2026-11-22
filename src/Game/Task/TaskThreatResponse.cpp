@@ -198,7 +198,8 @@ CFire *CTaskComplexExtinguishFires::GetNearestFire(CPed *pPed) const
     {
         CVector vDiff;
         vDiff.FromSubtract(pPed->GetPosition(), pFire->m_vLocation);
-        if (vDiff.MagnitudeSqr() > CNearbyFireScanner::ms_fNearbyFireRange * CNearbyFireScanner::ms_fNearbyFireRange)
+        const float f2 = vDiff.MagnitudeSqr();
+        if (f2 > CNearbyFireScanner::ms_fNearbyFireRange * CNearbyFireScanner::ms_fNearbyFireRange)
             pFire = NULL;
     }
     return pFire;

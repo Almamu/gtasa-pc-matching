@@ -716,10 +716,12 @@ void CWorld::CallOffChaseForAreaSectorListPeds(CPtrList &list, float MinX, float
                                                float BiggerMinX, float BiggerMinY, float BiggerMaxX, float BiggerMaxY)
 {
     CPtrNode *pNode = list.GetHeadPtr();
+    CEntity *pEntity;  // set, never read: libGTASA's DWARF (5417)
     CPed *pPed;
 
     while (pNode)
     {
+        pEntity = (CEntity *)pNode->GetPtr();
         pPed = (CPed *)pNode->GetPtr();
         pNode = pNode->GetNextPtr();
 

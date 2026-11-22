@@ -919,7 +919,8 @@ RpAtomic *RemoveUpgradeCB(RpAtomic *pAtomic, void *data)
     if (CVisibilityPlugins::GetAtomicId(pAtomic) & VEHICLE_ATOMIC_UPGRADE)
     {
         CAtomicModelInfo *pUpgradeInfo = (CAtomicModelInfo *)CVisibilityPlugins::GetModelInfo(pAtomic);
-        if ((uint32)data == pUpgradeInfo->GetUpgradeId() && !pUpgradeInfo->GetIsReplacementUpgrade())
+        int32 upgrade = pUpgradeInfo->GetUpgradeId();
+        if ((uint32)data == upgrade && !pUpgradeInfo->GetIsReplacementUpgrade())
         {
             CBaseModelInfo *pModel = CVisibilityPlugins::GetModelInfo(pAtomic);
             RwFrame *pFrame = RpAtomicGetFrame(pAtomic);
@@ -981,8 +982,9 @@ RwObject *CopyObjectsCB(RwObject *pObject, void *pData)
     if (RwObjectGetType(pObject) == rpATOMIC)
     {
         RpAtomic *pAtomic = RpAtomicClone((RpAtomic *)pObject);
+        RwFrame *pFrame = (RwFrame *)pData;
         RpClumpAddAtomic(gpClumpToAddTo, pAtomic);
-        RpAtomicSetFrame(pAtomic, (RwFrame *)pData);
+        RpAtomicSetFrame(pAtomic, pFrame);
     }
     return pObject;
 }

@@ -89,7 +89,12 @@ UInt32 CAEAudioChannel::GetCurrentPlaybackPosition()
 
 Int16 CAEAudioChannel::ConvertFromBytesToMS(UInt32 dwBytes)
 {
-    return CAEAudioUtility::ConvertFromBytesToMS(dwBytes, m_WaveFormat.nSamplesPerSec, m_WaveFormat.nChannels);
+    // libGTASA's DWARF: ReturnVal (286), its location list starting at -1; the call's row is 289:14, `ReturnVal = `
+    Int32 ReturnVal = -1;
+
+    ReturnVal = CAEAudioUtility::ConvertFromBytesToMS(dwBytes, m_WaveFormat.nSamplesPerSec, m_WaveFormat.nChannels);
+
+    return ReturnVal;
 }
 
 Int32 CAEAudioChannel::ConvertFromMsToBytes(UInt32 dwMs)

@@ -1713,6 +1713,8 @@ CTask *CTaskComplexDiveFromAttachedEntityAndGetUp::CreateFirstSubTask(CPed *pPed
                 float ds[4];
                 CPedGeometryAnalyser::ComputeEntityBoundingBoxPlanes(pPed->GetPosition().z, *pPed->m_pAttachToEntity,
                                                                      normals, ds);
+                // FAKEMATCH (#3818): DWARF locals fDistLeft and fDistRight at lines 2686 and 2687 (`const float
+                // fDistLeft = ABS(...);`, the if's row 2688:11); declared there they are 151 bytes off at +1a
                 if (CMaths::Abs(DotProduct(normals[1], pPed->GetPosition()) + ds[1]) <
                     CMaths::Abs(DotProduct(normals[3], pPed->GetPosition()) + ds[3]))
                     m_vDiveDir = dirs[1];

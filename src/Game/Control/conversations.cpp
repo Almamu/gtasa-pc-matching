@@ -841,7 +841,8 @@ bool CConversations::IsConversationAtNode(char *pName, CPed *pPed)
 // the bytes are right but for the padding, 3 nops in the original where cl gives lea ecx, [ecx]
 bool CConversations::IsPlayerInPositionForConversation(CPed *pPed, bool bRandomConversation)
 {
-    return FindConversationForPed(pPed)->IsPlayerInPositionForConversation(bRandomConversation);
+    CConversationForPed *pConv = FindConversationForPed(pPed);
+    return pConv->IsPlayerInPositionForConversation(bRandomConversation);
 }
 
 // FAKEMATCH (#3818): libGTASA has no else here: DotPr is at function scope in its DWARF (282) and the tests after the
