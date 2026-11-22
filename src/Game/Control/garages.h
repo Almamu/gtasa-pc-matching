@@ -185,8 +185,6 @@ public:
     float CalcDistToGarageRectangleSquared(float X, float Y);
     // libGTASA's DWARF declares this (garages.h:247); no libGTASA unit defines it: a payment (#3499)
     void FindDoorsEntities();
-    // libGTASA's DWARF declares this (Garages.h:248); no libGTASA unit defines it
-    void FindDoorsEntitiesSectorList(CPtrList &, bool);
     void StoreAndRemoveCarsForThisHideOut(CStoredCar *aStoredCars, Int32 MaxNumStored);
     void StoreAndRemoveCarsForThisImpoundingGarage(CStoredCar *aStoredCars, Int32 MaxNumStored);
     bool RestoreCarsForThisHideOut(CStoredCar *aStoredCars);

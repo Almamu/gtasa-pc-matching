@@ -22,6 +22,7 @@ RpHAnimHierarchy *GetAnimHierarchyFromSkinClump(RpClump *pClump);
 RpHAnimHierarchy *GetAnimHierarchyFromFrame(RwFrame *pFrame);
 RpHAnimHierarchy *GetAnimHierarchyFromClump(RpClump *pClump);
 RpAtomic *AtomicRemoveAnimFromSkinCB(RpAtomic *pAtomic, void *data);
+bool RpClumpConvertGeometryToTL(RpClump *pClump);
 bool RpClumpConvertGeometryToTS(RpClump *pClump);
 bool SetFilterModeOnAtomicsTextures(RpAtomic *pAtomic, RwTextureFilterMode filterMode);
 bool RpGeometryReplaceOldMaterialWithNewMaterial(RpGeometry *pGeometry, RpMaterial *pOldMaterial,
