@@ -1,7 +1,8 @@
 // The functions are defined in Android's order (its DWARF's decl_lines), the original's: LoadHandlingData's two reloads
 // follow the symbol numbers mod 64 of string literals it uses ("DATA" first), and in this order it matches with no pad,
-// with room for 48 more symbols ahead of it and none fewer (crX's cwprobe on main 65ee6d95f with blk2's forward
-// declarations below; 29 more and 19 fewer with #3812's RW includes; 5 more and 31 fewer on main 85dc4753c; 19 more
+// with room for 48 more symbols ahead of it and none fewer (crX's cwprobe on main c6611453b; pay14 replaced blk2's
+// unbacked forward declarations here with the same count of libGTASA's DWARF-only declarations in Coronas.h,
+// CustomCarPlateMgr.h and glass.h; 29 more and 19 fewer with #3812's RW includes; 5 more and 31 fewer on main 85dc4753c; 19 more
 // and 26 fewer when this was first written; docs/symptoms/2026-11-12-1349-*). The PC-only D3DDeviceRestoreCallback sits before InitialiseRenderWare, which
 // installs it.
 #include "Game.h"
@@ -167,19 +168,6 @@ extern "C" int32 gameTxdSlot;
 extern "C" bool bDontBuildPaths;
 // defined in AnimManagerData.cpp
 extern CAnimManager::AnimDescriptor aStdAnimDescs[191];
-
-// FAKEMATCH (#3824): a count payment libGTASA doesn't back. These are Android's forward declarations (its
-// Init_overlay.cpp:159-163) of this file's functions. The DWARF gives each one only its definition's line (224, 424,
-// 458, 646, 1106), and each is defined before its first use, so nothing shows the original declared them here.
-// With cheat.h's BULLETPROOF/SUPERPUNCH enumerators and its three DWARF-only declarations (+5) they take the place of
-// #3812's internal RenderWare includes (bacamera.h ... baworobj.h, Android's RWMBR ones, +94), which PC's SDK doesn't
-// ship (it has only the derived rwcore.h, rwplcore.h and rpworld.h; aud23), as LoadHandlingData's (5bd830) payment
-// for Frontend.h's gpJpgTex..ScreenYOffset and glass.h's and VehicleAnimGroupData.h's DWARF locals (blk2)
-RwBool Initialise3D(void *param);
-void GameInit();
-void ValidateVersion();
-bool DoHaspChecks();
-void ReadPlayerCoordsFile();
 
 RwBool Initialise3D(void *param)
 {

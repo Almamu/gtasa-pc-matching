@@ -96,10 +96,7 @@ inline CVector2D operator-(const CVector2D &v1, const CVector2D &v2)
 {
     return CVector2D(v1.x - v2.x, v1.y - v2.y);
 }
-// Android's operators, in its order (the DWARF's Vector2D.h:46-50; its operator!= at 51 isn't here, which keeps the
-// count-fragile units' symbol totals in their windows: docs/journal/2026-11-19-1828-inl-header-inlines.md). It would be
-// +5 in every unit (the precompiled header): crX's cwpredict on main 7d6acca58 has Camera.cpp's 51a740 (room -11..+0)
-// and PedGroup.cpp's 5f8180 (-5..+0) differ, and neither unit's own stream has a backed payment (blk2)
+// Android's operators, in its order (the DWARF's Vector2D.h:46-51)
 inline CVector2D operator*(float f, const CVector2D &v)
 {
     return CVector2D(f * v.x, f * v.y);
@@ -120,4 +117,8 @@ inline CVector2D operator/(const CVector2D &v, float f)
 inline bool operator==(const CVector2D &v1, const CVector2D &v2)
 {
     return v1.x == v2.x && v1.y == v2.y;
+}
+inline bool operator!=(const CVector2D &v1, const CVector2D &v2)
+{
+    return !(v1 == v2);
 }

@@ -47,8 +47,6 @@ RwV3d TransformPoint(const CSimpleTransform &t, const RwV3d &v);
 void TransformPoint(RwV3d &result, const CSimpleTransform &t, const RwV3d &v);
 void TransformPoints(RwV3d *pResult, int32 num, const CSimpleTransform &t, const RwV3d *pSource);
 void TransformPoints(RwV3d *pResult, int32 num, const CMatrix &m, const RwV3d *pSource);
-RwV3d TransformVector(const CSimpleTransform &t, const RwV3d &v);
-void TransformVector(RwV3d &result, const CSimpleTransform &t, const RwV3d &v);
 void TransformVectors(RwV3d *pResult, int32 num, const CSimpleTransform &t, const RwV3d *pSource);
 void TransformVectors(RwV3d *pResult, int32 num, const CMatrix &m, const RwV3d *pSource);
 

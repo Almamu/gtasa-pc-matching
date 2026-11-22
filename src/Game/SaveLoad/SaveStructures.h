@@ -33,34 +33,6 @@ public:
     void Extract(CPlayerInfo *pPlayerInfo);
 };
 
-// 0x58 bytes: PC's ends after the territory percentage and the difficulty, where Android's goes on to the training
-// mission
-class CGangWarsSaveStructure
-{
-    bool m_bGangWarsActive;
-    Int32 m_State;
-    UInt32 m_TimeStarted;
-    Int32 m_ZoneInfoToFightOver;
-    Int32 m_ZoneToFightOver;
-    CVector m_CoorsOfPlayerAtStartOfWar;
-    Int32 m_Gang1;
-    Int32 m_Gang2;
-    Int32 m_WarFerocity;
-    UInt32 m_LastTimeInArea;
-    Int32 m_State2;
-    float m_TimeTillNextAttack;
-    CVector m_PointOfAttack;
-    Int32 m_FightTimer;
-    Int32 m_RadarBlip;
-    bool m_bPlayerIsCloseby;
-    float m_TerritoryUnderControlPercentage;
-    // libGTASA's DWARF name (0x54 there too, after m_TerritoryUnderControlPercentage); Android's Construct/Extract
-    // copy CGangWars::Difficulty through it as ours do (was m_f54)
-    float m_Difficulty;  // 0x54
-public:
-    void Construct();
-    void Extract();
-};
 
 #include "../Objects/Object.h"
 
@@ -112,25 +84,7 @@ public:
 
 #include "../Peds/Ped.h"
 
-// 0x18c bytes (CPed::Save writes it with that size): Android's without the heading and the ped flags, laid out in
-// another order
-class CPedSaveStructure
-{
-public:
-    CVector m_Position;  // 0x00
-    float m_nHealth;  // 0x0c
-    float m_nArmour;  // 0x10
-    CWeapon m_WeaponSlots[13];  // 0x14
-    UInt8 m_CharCreatedBy;  // 0x180
-    int8 m_nCurrentWeapon;  // 0x181
-    uint8 m_nAreaCode;  // 0x182
-    int32 m_lastEntryExit;  // 0x184
-    uint8 m_nExtraMeleeCombo;  // 0x188
-    uint8 m_nExtraMeleeComboFlags;  // 0x189
-
-    void Construct(CPed *pPed);
-    void Extract(CPed *pPed);
-};
+// CPedSaveStructure is in Ped.h, where libGTASA's DWARF declares it
 
 #include "../Core/player.h"
 #include "../Core/Wanted.h"

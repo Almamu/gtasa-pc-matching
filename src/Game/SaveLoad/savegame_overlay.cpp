@@ -66,21 +66,6 @@
 #include "../Peds/PlayerPed.h"
 #include <string.h>
 
-bool CPools::Save()
-{
-    // PC saves only the ped and object pools here, and stops if the peds fail
-    if (!SavePedPool())
-        return false;
-    return SaveObjectPool();
-}
-
-bool CPools::Load()
-{
-    if (!LoadPedPool())
-        return false;
-    return LoadObjectPool();
-}
-
 void CVehicleSaveStructure::Extract(CVehicle *pVehicle)
 {
     pVehicle->SetMatrix(m_Matrix);
