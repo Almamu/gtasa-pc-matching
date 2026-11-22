@@ -624,6 +624,7 @@ void CScriptsForBrains::StartOrRequestNewStreamedScriptBrainWithThisName(const C
 void CScriptsForBrains::StartAttractorScriptBrainWithThisName(const Char *pScriptName, CEntity *pEntity,
                                                               Bool8 bPedCreatedAtAttractor)
 {
+    Int16 loop = 0;  // unused: libGTASA's DWARF (786, const 0)
     CPed *pPed = (CPed *)pEntity;
     if (pPed->m_nPedFlags.bHasAScriptBrain || pPed->m_nPedFlags.bWaitingForScriptBrainToLoad)
         return;

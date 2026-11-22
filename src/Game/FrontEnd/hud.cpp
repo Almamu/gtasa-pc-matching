@@ -1934,6 +1934,8 @@ void CHud::DrawCrossHairs()
         TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_SNIPER_RUNABOUT)
         bExtraCrossHairMode = true;
 
+    bool bDoFreeAimTarget = false;  // unused: libGTASA's DWARF (990, const 0)
+
     if (!pPlayerPed->GetWeaponLockOnTarget() && pPlayerPed->GetPlayerData()->m_bFreeAiming &&
         (!pPlayerPed->GetPedIntelligence()->GetTaskUseGun() ||
          !pPlayerPed->GetPedIntelligence()->GetTaskUseGun()->GetSkipAim()))

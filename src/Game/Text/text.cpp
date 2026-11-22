@@ -432,12 +432,17 @@ void CText::Load(bool8 bKeepMissionText)
 
 void CText::LoadMissionPackText()
 {
+    // Found, MissionTextIndexToLoad and ReadTextDataFromMemoryCard are unused: libGTASA's DWARF (1249, 1252, 1257;
+    // const 0, -1, 0)
     ChunkHeader Head;
+    Bool8 Found = FALSE;
     Bool8 bReadKeyChunk, bReadTextChunk;
     Char Filename[50];
+    Int16 MissionTextIndexToLoad = -1;
     UInt16 IgnoreLoop;
     UInt32 NumOfCharactersRead;
     Char CharacterFromFile;
+    bool ReadTextDataFromMemoryCard = false;
     UInt16 TempUInt16;
 
     CMessages::ClearAllMessagesDisplayedByGame(true);
