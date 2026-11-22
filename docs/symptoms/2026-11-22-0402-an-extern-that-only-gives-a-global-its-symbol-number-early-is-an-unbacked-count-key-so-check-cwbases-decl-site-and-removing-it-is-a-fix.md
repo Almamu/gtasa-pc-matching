@@ -33,7 +33,7 @@ about 16 in units with no fragile function, all with the same bytes. Two costs c
   [11-20-0038](2026-11-20-0038-parameter-names-cost-no-symbols-and-what-a-function-bodys-statements-cost.md) has it;
 - **a variable's extern ahead of its definition gives the variable its number there.** With Camera.cpp's 33 removed,
   each takes its number at its definition, and as all 33 definitions are still ahead of Camera's keys, the four maps
-  didn't move (518500 -31..+21, 51a740 -3..+9, 51b120 -13..+29, 51b850 -8..+28). Only `pStoredCopPed` (camera.cpp:897),
+  didn't move (518500 -31..+21, 51a740 -3..+9, 51b120 -13..+29, 51b850 -8..+28). Only `pStoredCopPed` (Camera.cpp:897 before #3802, :885 after),
   a 518500 key, moved, by -6, inside its window.
 
 cwpredict models an extern's removal as -1 at its line and said UNKNOWN for Camera, so confirm a batch of removals

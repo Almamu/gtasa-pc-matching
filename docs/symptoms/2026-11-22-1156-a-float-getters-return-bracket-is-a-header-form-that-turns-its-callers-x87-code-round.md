@@ -10,10 +10,13 @@ directly or splitting the statement through a local gets the bytes back, but tho
 
 **Try:** bracket the getter's return in the header, `float GetRollOffFactor() { return (m_RollOffFactor); }`: the
 bracket is a paren node in every inlined copy (crL R1), and with it Android's own text matches (crY, 2026-11-22: both
-getters bracketed, CalculateVolume Android's lines 742-743, whole unit and build match). It is the same header form
-#2068 gave AESoundManager.h's GetDistanceFromCamera, GetDistanceFromCameraLastFrame, GetDoppler, GetRelativeFrequency,
-GetRelativePlaybackFrequency and GetListenerVolume, so PC's header looks bracketed throughout (libGTASA's getter columns
-are one offset for all of them, bracketed or not here, so its header had none, or wrote `return(x)`). When a tag
+getters bracketed, CalculateVolume as Android's 451-452 have it, libGTASA's rows 742-743; whole unit and build match).
+It is the same header form #2068 gave AESoundManager.h's GetDistanceFromCamera, GetDistanceFromCameraLastFrame and
+GetDoppler, and #2242 GetRelativeFrequency, GetRelativePlaybackFrequency and GetListenerVolume, so PC's header looks
+bracketed throughout. Nothing in libGTASA backs the bracket: r15c puts an inlined getter's load at the member's
+column, so `return (x)` would move it one on, but libGTASA's header text isn't known (its getters' columns run from
+29 to 49), so the rows can't tell the forms apart. That is class UB (a bracket the columns can't see, #3296's
+2026-11-20 ruling): it takes a plain note saying so, as AESoundManager.h's has (aud23). When a tag
 replaces a float getter by its member or a local copy, try the bracketed getter before anything else; it costs no
 symbol, so no count window moves, but every other inlined copy of the getter must still match (try-func --all).
 
