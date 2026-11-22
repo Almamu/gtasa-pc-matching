@@ -422,6 +422,11 @@ bool8 CPlantMgr::_ColEntityCache_Update(const CVector &camPos, bool8 bQuickUpdat
 
                         CBaseModelInfo *pBaseModelInfo = CModelInfo::GetModelInfo(pEntity->GetModelIndex());
 
+                        // FAKEMATCH (#3818): DWARF local pAtomicModelInfo at line 783, Android's `CAtomicModelInfo
+                        // *pAtomicModelInfo = pBaseModelInfo->GetModelType() == MI_TYPE_ATOMIC ? (CAtomicModelInfo
+                        // *)pBaseModelInfo : NULL; if (pAtomicModelInfo && pAtomicModelInfo->GetIsPlantFriendly())`
+                        // (row 784:27; the test's columns 792:11/28/31 fit `pAtomicModelInfo &&`); declared there it
+                        // is 143 bytes off at +25a
                         if (pBaseModelInfo->GetModelType() == MI_TYPE_ATOMIC &&
                             ((CAtomicModelInfo *)pBaseModelInfo)->GetIsPlantFriendly())
                         {
