@@ -2,6 +2,13 @@
 #include "PedType.h"
 #include "../Vehicles/Vehicle.h"
 
+// PC-only stub with no name or use in any source (was FAKEMATCH #2919; closed as unimprovable, maintainer 2026-11-19)
+// EmptyEmergencyPedFunction is written as a free function with an invented name: nothing in
+// the exe refers to it, so its class, name and parameters are unknown, and only its address puts it here.
+void EmptyEmergencyPedFunction() // real name unknown: an empty function nothing calls (was sub_5DE330)
+{
+}
+
 CEmergencyPed::CEmergencyPed(uint32 pedType, uint32 pedModelId)
     : CPed(pedType)
 {
@@ -58,11 +65,4 @@ bool CEmergencyPed::InRange(CPed *pInjuredPed)
             return false;
     }
     return true;
-}
-
-// PC-only stub with no name or use in any source (was FAKEMATCH #2919; closed as unimprovable, maintainer 2026-11-19)
-// EmptyEmergencyPedFunction is written as a free function with an invented name: nothing in
-// the exe refers to it, so its class, name and parameters are unknown, and only its address puts it here.
-void EmptyEmergencyPedFunction() // real name unknown: an empty function nothing calls (was sub_5DE330)
-{
 }

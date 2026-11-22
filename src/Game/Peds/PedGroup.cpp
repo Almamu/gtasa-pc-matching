@@ -810,22 +810,6 @@ void CPedGroupIntelligence::SetDefaultTask(CPed *pPed, const CTask &Task)
     SetTask(pPed, Task, m_defaultPedTaskPairs, -1, false);
 }
 
-void CPedGroupIntelligence::SetTask(Int32 Index, const CTask &Task, CPedTaskPair *p, const int iSlot, const bool bForce)
-{
-    if (p[Index].m_pTask && (bForce || p[Index].m_pTask->GetTaskType() != Task.GetTaskType()))
-    {
-        CTask *pTask = p[Index].m_pTask;
-        p[Index].m_pTask = Task.Clone();
-        p[Index].m_iSlot = iSlot;
-        delete pTask;
-    }
-    else if (p[Index].m_pTask == NULL)
-    {
-        p[Index].m_pTask = Task.Clone();
-        p[Index].m_iSlot = iSlot;
-    }
-}
-
 void CPedGroupIntelligence::SetTask(CPed *pPed, const CTask &Task, CPedTaskPair *p, const int iSlot, const bool bForce)
 {
     int i;
@@ -847,6 +831,22 @@ void CPedGroupIntelligence::SetTask(CPed *pPed, const CTask &Task, CPedTaskPair 
             }
             return;
         }
+    }
+}
+
+void CPedGroupIntelligence::SetTask(Int32 Index, const CTask &Task, CPedTaskPair *p, const int iSlot, const bool bForce)
+{
+    if (p[Index].m_pTask && (bForce || p[Index].m_pTask->GetTaskType() != Task.GetTaskType()))
+    {
+        CTask *pTask = p[Index].m_pTask;
+        p[Index].m_pTask = Task.Clone();
+        p[Index].m_iSlot = iSlot;
+        delete pTask;
+    }
+    else if (p[Index].m_pTask == NULL)
+    {
+        p[Index].m_pTask = Task.Clone();
+        p[Index].m_iSlot = iSlot;
     }
 }
 
@@ -2906,6 +2906,15 @@ int32 CPedGroups::AddGroup()
     return iGroupID;
 }
 
+void CPedGroups::RemoveGroup(const int iGroupID)
+{
+    if (ms_activeGroups[iGroupID])
+    {
+        ms_activeGroups[iGroupID] = false;
+        ms_groups[iGroupID].Flush();
+    }
+}
+
 void CPedGroups::RemoveAllFollowersFromGroup(const int iGroupID)
 {
     if (ms_activeGroups[iGroupID])
@@ -3079,15 +3088,6 @@ bool CPedGroups::AreInSameGroup(const CPed *pPed1, const CPed *pPed2)
         }
     }
     return false;
-}
-
-void CPedGroups::RemoveGroup(const int iGroupID)
-{
-    if (ms_activeGroups[iGroupID])
-    {
-        ms_activeGroups[iGroupID] = false;
-        ms_groups[iGroupID].Flush();
-    }
 }
 
 const int CPedGroupPlacer::ms_minGangSize = 1;

@@ -207,6 +207,23 @@ bool DoRWStuffStartOfFrame_Horizon(Int16 TopRed, Int16 TopGreen, Int16 TopBlue, 
                                    Int16 BottomBlue, Int16 alpha);
 void Render2dStuff();
 
+// PC-only stubs with no name or use in any source (was FAKEMATCH #2912; closed as unimprovable, maintainer 2026-11-19)
+// EmptyMainFunction1, EmptyMainFunction2 and EmptyMainFunction3 are written as free functions with
+// invented names:
+// nothing in the exe refers to any of them, so their class, names and parameters are unknown, and only their addresses
+// put them here.
+void EmptyMainFunction1() // real name unknown: an empty function nothing calls (was sub_53D480)
+{
+}
+
+void EmptyMainFunction2() // real name unknown: an empty function nothing calls (was sub_53D5D0)
+{
+}
+
+void EmptyMainFunction3() // real name unknown: an empty function nothing calls (was sub_53D5E0)
+{
+}
+
 void IdleThread(void *pData)
 {
     while (true)
@@ -331,6 +348,77 @@ void DoRWStuffEndOfFrame()
     RwCameraEndUpdate(Scene.camera);
 
     RsCameraShowRaster(Scene.camera);
+}
+
+
+RwBool PluginAttach()
+{
+    if (!RpWorldPluginAttach())
+        return FALSE;
+
+    if (!RpSkinPluginAttach())
+        return FALSE;
+
+    if (!RtAnimInitialize())
+        return FALSE;
+
+    if (!RpHAnimPluginAttach())
+        return FALSE;
+
+    if (!NodeNamePluginAttach())
+        return FALSE;
+
+    if (!CVisibilityPlugins::PluginAttach())
+        return FALSE;
+
+    if (!RpAnimBlendPluginAttach())
+        return FALSE;
+
+    if (!CTxdStore::PluginAttach())
+        return FALSE;
+
+    if (!RpMatFXPluginAttach())
+        return FALSE;
+
+    if (!RpUVAnimPluginAttach())
+        return FALSE;
+
+    if (!CCustomBuildingRenderer::PluginAttach())
+        return FALSE;
+
+    if (!CCarFXRenderer::RegisterPlugins())
+        return FALSE;
+
+    RpAnisotPluginAttach();
+
+    if (!BreakablePluginAttach())
+        return FALSE;
+
+    if (!CCollisionPlugin::PluginAttach())
+        return FALSE;
+
+    if (!C2dEffect::PluginAttach())
+        return FALSE;
+
+    if (!PipelinePluginAttach())
+        return FALSE;
+
+    return TRUE;
+}
+
+void Terminate3D(void *param)
+{
+    CGame::ShutdownRenderWare();
+
+    if (bGammaSaved)
+    {
+        IDirect3DDevice9 *pDevice = (IDirect3DDevice9 *)RwD3D9GetCurrentD3DDevice();
+        if (pDevice)
+            pDevice->SetGammaRamp(0, D3DSGR_CALIBRATE, &savedGamma);
+        bGammaSaved = false;
+    }
+
+    RsRwTerminate();
 }
 
 RwCamera *NewTileRendererCB(RwCamera *camera, RwInt32 x, RwInt32 y, void *data)
@@ -503,77 +591,6 @@ gColourBottom.alpha = 255;
     Scene.camera = SaveCamera;
 
     return camera;
-}
-
-
-RwBool PluginAttach()
-{
-    if (!RpWorldPluginAttach())
-        return FALSE;
-
-    if (!RpSkinPluginAttach())
-        return FALSE;
-
-    if (!RtAnimInitialize())
-        return FALSE;
-
-    if (!RpHAnimPluginAttach())
-        return FALSE;
-
-    if (!NodeNamePluginAttach())
-        return FALSE;
-
-    if (!CVisibilityPlugins::PluginAttach())
-        return FALSE;
-
-    if (!RpAnimBlendPluginAttach())
-        return FALSE;
-
-    if (!CTxdStore::PluginAttach())
-        return FALSE;
-
-    if (!RpMatFXPluginAttach())
-        return FALSE;
-
-    if (!RpUVAnimPluginAttach())
-        return FALSE;
-
-    if (!CCustomBuildingRenderer::PluginAttach())
-        return FALSE;
-
-    if (!CCarFXRenderer::RegisterPlugins())
-        return FALSE;
-
-    RpAnisotPluginAttach();
-
-    if (!BreakablePluginAttach())
-        return FALSE;
-
-    if (!CCollisionPlugin::PluginAttach())
-        return FALSE;
-
-    if (!C2dEffect::PluginAttach())
-        return FALSE;
-
-    if (!PipelinePluginAttach())
-        return FALSE;
-
-    return TRUE;
-}
-
-void Terminate3D(void *param)
-{
-    CGame::ShutdownRenderWare();
-
-    if (bGammaSaved)
-    {
-        IDirect3DDevice9 *pDevice = (IDirect3DDevice9 *)RwD3D9GetCurrentD3DDevice();
-        if (pDevice)
-            pDevice->SetGammaRamp(0, D3DSGR_CALIBRATE, &savedGamma);
-        bGammaSaved = false;
-    }
-
-    RsRwTerminate();
 }
 
 char *GetLevelSplashScreen(int32 level)
@@ -937,7 +954,8 @@ void FrontendIdle()
 
     AudioEngine.Service();
 
-    CameraSize(Scene.camera, NULL, CMaths::Tan(CDraw::GetFOV() * (PI / 360.0f)), CDraw::GetAspectRatio());
+    float ViewWindow = CMaths::Tan(CDraw::GetFOV() * (PI / 360.0f));
+    CameraSize(Scene.camera, NULL, ViewWindow, CDraw::GetAspectRatio());
     CVisibilityPlugins::SetRenderWareCamera(Scene.camera);
     RwCameraClear(Scene.camera, (RwRGBA *)&gColourTop, rwCAMERACLEARZ);
     if (!RsCameraBeginUpdate(Scene.camera))
@@ -1064,11 +1082,17 @@ RsEventStatus AppEventHandler(RsEvent event, void *param)
         return RsInitialize() ? rsEVENTPROCESSED : rsEVENTERROR;
 
     case rsCAMERASIZE:
-        CameraSize(Scene.camera, (RwRect *)param, CMaths::Tan(CDraw::GetFOV() * (PI / 360.0f)), 4.0f / 3.0f);
+    {
+        float ViewWindow = CMaths::Tan(CDraw::GetFOV() * (PI / 360.0f));
+        CameraSize(Scene.camera, (RwRect *)param, ViewWindow, 4.0f / 3.0f);
         return rsEVENTPROCESSED;
+    }
 
     case rsRWINITIALIZE:
-        return Initialise3D(param) ? rsEVENTPROCESSED : rsEVENTERROR;
+    {
+        RwBool rt = Initialise3D(param);
+        return rt ? rsEVENTPROCESSED : rsEVENTERROR;
+    }
 
     case rsRWTERMINATE:
         Terminate3D(param);
@@ -1099,21 +1123,4 @@ RsEventStatus AppEventHandler(RsEvent event, void *param)
     default:
         return rsEVENTNOTPROCESSED;
     }
-}
-
-// PC-only stubs with no name or use in any source (was FAKEMATCH #2912; closed as unimprovable, maintainer 2026-11-19)
-// EmptyMainFunction1, EmptyMainFunction2 and EmptyMainFunction3 are written as free functions with
-// invented names:
-// nothing in the exe refers to any of them, so their class, names and parameters are unknown, and only their addresses
-// put them here.
-void EmptyMainFunction1() // real name unknown: an empty function nothing calls (was sub_53D480)
-{
-}
-
-void EmptyMainFunction2() // real name unknown: an empty function nothing calls (was sub_53D5D0)
-{
-}
-
-void EmptyMainFunction3() // real name unknown: an empty function nothing calls (was sub_53D5E0)
-{
 }

@@ -306,29 +306,6 @@ bool CGame::InitialiseEssentialsAfterRW()
     return true;
 }
 
-bool CGame::InitialiseCoreDataAfterRW()
-{
-    CTempColModels::Initialise();
-    mod_HandlingManager.Initialise();
-    g_surfaceInfos.Init();
-    CPedStats::Initialise();
-    CTimeCycle::Initialise(false);
-    CPopCycle::Initialise();
-    CVehicleRecording::InitAtStartOfGame();
-
-    if (!AudioEngine.Initialise())
-        return false;
-    if (!g_breakMan.Init())
-        return false;
-    if (!g_boneNodeMan.Init())
-        return false;
-    // the original returns true only when the IK chain manager fails to initialise
-    if (!g_ikChainMan.Init())
-        return true;
-
-    return false;
-}
-
 bool CGame::Init1(const char *pDatFile)
 {
     CMaths::InitMathsTables();
@@ -420,6 +397,29 @@ bool CGame::Init1(const char *pDatFile)
     g_fx.Init();
 
     return true;
+}
+
+bool CGame::InitialiseCoreDataAfterRW()
+{
+    CTempColModels::Initialise();
+    mod_HandlingManager.Initialise();
+    g_surfaceInfos.Init();
+    CPedStats::Initialise();
+    CTimeCycle::Initialise(false);
+    CPopCycle::Initialise();
+    CVehicleRecording::InitAtStartOfGame();
+
+    if (!AudioEngine.Initialise())
+        return false;
+    if (!g_breakMan.Init())
+        return false;
+    if (!g_boneNodeMan.Init())
+        return false;
+    // the original returns true only when the IK chain manager fails to initialise
+    if (!g_ikChainMan.Init())
+        return true;
+
+    return false;
 }
 
 void ReadPlayerCoordsFile()

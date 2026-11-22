@@ -710,42 +710,6 @@ RwStream *_rpWorldSectorNativeWrite(RwStream *stream, const RpWorldSector *secto
     return stream;
 }
 
-RwInt32 _rpWorldSectorNativeSize(const RpWorldSector *sector)
-{
-    RwInt32 size = 0;
-
-    if (sector->repEntry != NULL && (RpWorldGetFlags(RpWorldSectorGetWorld(sector)) & rpWORLDNATIVE))
-    {
-        const RxD3D9ResEntryHeader *resEntryHeader;
-        D3DVERTEXELEMENT9 declaration[20]; /* the most elements a declaration is read into or out of */
-        RwUInt32 numElements;
-        RwUInt32 n;
-
-        resEntryHeader = (const RxD3D9ResEntryHeader *)(sector->repEntry + 1);
-
-        size = rwCHUNKHEADERSIZE + sizeof(RwUInt32) + sizeof(RwUInt32) + sector->repEntry->size;
-
-        IDirect3DVertexDeclaration9_GetDeclaration((IDirect3DVertexDeclaration9 *)resEntryHeader->vertexDeclaration,
-                                                   declaration, &numElements);
-
-        size += sizeof(RwUInt32) + numElements * sizeof(D3DVERTEXELEMENT9);
-
-        size += resEntryHeader->totalNumIndex * sizeof(RwUInt16);
-
-        for (n = 0; n < RWD3D9_MAX_VERTEX_STREAMS; n++)
-        {
-            size += sizeof(RxD3D9VertexStream);
-
-            if (resEntryHeader->vertexStream[n].vertexBuffer != NULL)
-            {
-                size += resEntryHeader->totalNumVertex * resEntryHeader->vertexStream[n].stride;
-            }
-        }
-    }
-
-    return size;
-}
-
 RpWorldSector *_rpWorldSectorNativeRead(RwStream *stream, RpWorldSector *sector)
 {
     RpWorld *world;
@@ -977,4 +941,40 @@ RpWorldSector *_rpWorldSectorNativeRead(RwStream *stream, RpWorldSector *sector)
     RWERROR((E_RW_BADVERSION));
 
     return NULL;
+}
+
+RwInt32 _rpWorldSectorNativeSize(const RpWorldSector *sector)
+{
+    RwInt32 size = 0;
+
+    if (sector->repEntry != NULL && (RpWorldGetFlags(RpWorldSectorGetWorld(sector)) & rpWORLDNATIVE))
+    {
+        const RxD3D9ResEntryHeader *resEntryHeader;
+        D3DVERTEXELEMENT9 declaration[20]; /* the most elements a declaration is read into or out of */
+        RwUInt32 numElements;
+        RwUInt32 n;
+
+        resEntryHeader = (const RxD3D9ResEntryHeader *)(sector->repEntry + 1);
+
+        size = rwCHUNKHEADERSIZE + sizeof(RwUInt32) + sizeof(RwUInt32) + sector->repEntry->size;
+
+        IDirect3DVertexDeclaration9_GetDeclaration((IDirect3DVertexDeclaration9 *)resEntryHeader->vertexDeclaration,
+                                                   declaration, &numElements);
+
+        size += sizeof(RwUInt32) + numElements * sizeof(D3DVERTEXELEMENT9);
+
+        size += resEntryHeader->totalNumIndex * sizeof(RwUInt16);
+
+        for (n = 0; n < RWD3D9_MAX_VERTEX_STREAMS; n++)
+        {
+            size += sizeof(RxD3D9VertexStream);
+
+            if (resEntryHeader->vertexStream[n].vertexBuffer != NULL)
+            {
+                size += resEntryHeader->totalNumVertex * resEntryHeader->vertexStream[n].stride;
+            }
+        }
+    }
+
+    return size;
 }

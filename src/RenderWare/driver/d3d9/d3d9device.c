@@ -798,6 +798,184 @@ D3D9CalculateMaxMultisamplingLevels(void)
     }
 }
 
+static void
+D3D9SetPresentParameters(const D3DDISPLAYMODE *mode, RwUInt32 flags, D3DFORMAT adapterFormat)
+{
+    D3DFORMAT format;
+
+    if (flags & rwVIDEOMODEEXCLUSIVE)
+    {
+        /* Full screen */
+        format = mode->Format;
+
+        Present.Windowed = FALSE;
+        Present.BackBufferCount = 1;
+
+        if (mode->RefreshRate < FullScreenRefreshRateInHz)
+        {
+            Present.FullScreen_RefreshRateInHz = mode->RefreshRate;
+        }
+        else
+        {
+            Present.FullScreen_RefreshRateInHz = FullScreenRefreshRateInHz;
+        }
+
+        Present.PresentationInterval = D3DPRESENT_INTERVAL_IMMEDIATE;
+
+        Present.BackBufferWidth = mode->Width;
+        Present.BackBufferHeight = mode->Height;
+
+        Present.SwapEffect = D3DSWAPEFFECT_FLIP;
+    }
+    else
+    {
+        RECT rect;
+
+        /* In a window */
+        Present.Windowed = TRUE;
+        Present.BackBufferCount = 1;
+        Present.FullScreen_RefreshRateInHz = 0;
+        Present.PresentationInterval = D3DPRESENT_INTERVAL_IMMEDIATE;
+
+        GetWindowRect(WindowHandle, &rect);
+
+        Present.SwapEffect = D3DSWAPEFFECT_COPY;
+
+        /* 0 takes the window's size, so an empty window gets 1 */
+        Present.BackBufferWidth = (rect.right - rect.left) == 0;
+        Present.BackBufferHeight = (rect.bottom - rect.top) == 0;
+
+        format = adapterFormat;
+    }
+
+    /* Use an alpha back buffer if there's one */
+    if (format == D3DFMT_X8R8G8B8)
+    {
+        if (SUCCEEDED(IDirect3D9_CheckDeviceType(_RwDirect3DObject, _RwD3DAdapterIndex, _RwD3DAdapterType, format,
+                                                 D3DFMT_A8R8G8B8, Present.Windowed)))
+        {
+            Present.BackBufferFormat = D3DFMT_A8R8G8B8;
+        }
+        else
+        {
+            Present.BackBufferFormat = D3DFMT_X8R8G8B8;
+        }
+    }
+    else
+    {
+        Present.BackBufferFormat = format;
+    }
+
+    /* The Z buffer */
+    Present.EnableAutoDepthStencil = TRUE;
+
+    _RwD3D9ZBufferDepth = D3D9FormatDepth(Present.BackBufferFormat);
+
+    if (_RwD3D9ZBufferDepth == 32)
+    {
+        if (IDirect3D9_CheckDeviceFormat(_RwDirect3DObject, _RwD3DAdapterIndex, _RwD3DAdapterType, format,
+                                         D3DUSAGE_DEPTHSTENCIL, D3DRTYPE_SURFACE, D3DFMT_D24S8) == D3D_OK &&
+            IDirect3D9_CheckDepthStencilMatch(_RwDirect3DObject, _RwD3DAdapterIndex, _RwD3DAdapterType, format,
+                                              Present.BackBufferFormat, D3DFMT_D24S8) == D3D_OK)
+        {
+            Present.AutoDepthStencilFormat = D3DFMT_D24S8;
+            _RwHasStencilBuffer = TRUE;
+        }
+        else if (IDirect3D9_CheckDeviceFormat(_RwDirect3DObject, _RwD3DAdapterIndex, _RwD3DAdapterType, format,
+                                              D3DUSAGE_DEPTHSTENCIL, D3DRTYPE_SURFACE, D3DFMT_D24X4S4) == D3D_OK &&
+                 IDirect3D9_CheckDepthStencilMatch(_RwDirect3DObject, _RwD3DAdapterIndex, _RwD3DAdapterType, format,
+                                                   Present.BackBufferFormat, D3DFMT_D24X4S4) == D3D_OK)
+        {
+            Present.AutoDepthStencilFormat = D3DFMT_D24X4S4;
+            _RwHasStencilBuffer = TRUE;
+        }
+        else if (IDirect3D9_CheckDeviceFormat(_RwDirect3DObject, _RwD3DAdapterIndex, _RwD3DAdapterType, format,
+                                              D3DUSAGE_DEPTHSTENCIL, D3DRTYPE_SURFACE, D3DFMT_D32) == D3D_OK &&
+                 IDirect3D9_CheckDepthStencilMatch(_RwDirect3DObject, _RwD3DAdapterIndex, _RwD3DAdapterType, format,
+                                                   Present.BackBufferFormat, D3DFMT_D32) == D3D_OK)
+        {
+            Present.AutoDepthStencilFormat = D3DFMT_D32;
+            _RwHasStencilBuffer = FALSE;
+        }
+        else if (IDirect3D9_CheckDeviceFormat(_RwDirect3DObject, _RwD3DAdapterIndex, _RwD3DAdapterType, format,
+                                              D3DUSAGE_DEPTHSTENCIL, D3DRTYPE_SURFACE, D3DFMT_D24X8) == D3D_OK &&
+                 IDirect3D9_CheckDepthStencilMatch(_RwDirect3DObject, _RwD3DAdapterIndex, _RwD3DAdapterType, format,
+                                                   Present.BackBufferFormat, D3DFMT_D24X8) == D3D_OK)
+        {
+            Present.AutoDepthStencilFormat = D3DFMT_D24X8;
+            _RwHasStencilBuffer = FALSE;
+        }
+        else
+        {
+            _RwD3D9ZBufferDepth = 16;
+        }
+    }
+
+    if (_RwD3D9ZBufferDepth == 16)
+    {
+        if (IDirect3D9_CheckDeviceFormat(_RwDirect3DObject, _RwD3DAdapterIndex, _RwD3DAdapterType, format,
+                                         D3DUSAGE_DEPTHSTENCIL, D3DRTYPE_SURFACE, D3DFMT_D15S1) == D3D_OK &&
+            IDirect3D9_CheckDepthStencilMatch(_RwDirect3DObject, _RwD3DAdapterIndex, _RwD3DAdapterType, format,
+                                              Present.BackBufferFormat, D3DFMT_D15S1) == D3D_OK)
+        {
+            Present.AutoDepthStencilFormat = D3DFMT_D15S1;
+            _RwHasStencilBuffer = TRUE;
+        }
+        else
+        {
+            Present.AutoDepthStencilFormat = D3DFMT_D16;
+            _RwHasStencilBuffer = FALSE;
+        }
+    }
+
+    /* Multisampling */
+    Present.MultiSampleType = D3DMULTISAMPLE_NONE;
+    Present.MultiSampleQuality = 0;
+
+    if (SelectedMultisamplingLevels > 1 || SelectedMultisamplingLevelsNonMask > 1)
+    {
+        DWORD qualityLevels;
+
+        qualityLevels = 0;
+
+        if (SUCCEEDED(IDirect3D9_CheckDeviceMultiSampleType(_RwDirect3DObject, _RwD3DAdapterIndex, _RwD3DAdapterType,
+                                                            Present.BackBufferFormat, Present.Windowed,
+                                                            (D3DMULTISAMPLE_TYPE)SelectedMultisamplingLevels,
+                                                            &qualityLevels)) &&
+            qualityLevels > 0)
+        {
+            Present.MultiSampleType = (D3DMULTISAMPLE_TYPE)SelectedMultisamplingLevels;
+            Present.MultiSampleQuality = qualityLevels - 1;
+        }
+        else
+        {
+            qualityLevels = 0;
+
+            if (SUCCEEDED(IDirect3D9_CheckDeviceMultiSampleType(_RwDirect3DObject, _RwD3DAdapterIndex,
+                                                                _RwD3DAdapterType, Present.BackBufferFormat,
+                                                                Present.Windowed, D3DMULTISAMPLE_NONMASKABLE,
+                                                                &qualityLevels)) &&
+                qualityLevels > 0)
+            {
+                DWORD quality = SelectedMultisamplingLevelsNonMask - 2;
+
+                if (quality > qualityLevels - 1)
+                {
+                    quality = qualityLevels - 1;
+                }
+
+                Present.MultiSampleType = D3DMULTISAMPLE_NONMASKABLE;
+                Present.MultiSampleQuality = quality;
+            }
+        }
+
+        if (Present.MultiSampleType != D3DMULTISAMPLE_NONE)
+        {
+            Present.SwapEffect = D3DSWAPEFFECT_DISCARD;
+        }
+    }
+}
+
 static RwBool
 D3D9DeviceSystemStop(void *out __RWUNUSED__, void *inOut __RWUNUSED__, RwInt32 in __RWUNUSED__)
 {
@@ -1036,184 +1214,6 @@ D3D9FormatRasterFormat(D3DFORMAT format)
 
     default:
         return 0;
-    }
-}
-
-static void
-D3D9SetPresentParameters(const D3DDISPLAYMODE *mode, RwUInt32 flags, D3DFORMAT adapterFormat)
-{
-    D3DFORMAT format;
-
-    if (flags & rwVIDEOMODEEXCLUSIVE)
-    {
-        /* Full screen */
-        format = mode->Format;
-
-        Present.Windowed = FALSE;
-        Present.BackBufferCount = 1;
-
-        if (mode->RefreshRate < FullScreenRefreshRateInHz)
-        {
-            Present.FullScreen_RefreshRateInHz = mode->RefreshRate;
-        }
-        else
-        {
-            Present.FullScreen_RefreshRateInHz = FullScreenRefreshRateInHz;
-        }
-
-        Present.PresentationInterval = D3DPRESENT_INTERVAL_IMMEDIATE;
-
-        Present.BackBufferWidth = mode->Width;
-        Present.BackBufferHeight = mode->Height;
-
-        Present.SwapEffect = D3DSWAPEFFECT_FLIP;
-    }
-    else
-    {
-        RECT rect;
-
-        /* In a window */
-        Present.Windowed = TRUE;
-        Present.BackBufferCount = 1;
-        Present.FullScreen_RefreshRateInHz = 0;
-        Present.PresentationInterval = D3DPRESENT_INTERVAL_IMMEDIATE;
-
-        GetWindowRect(WindowHandle, &rect);
-
-        Present.SwapEffect = D3DSWAPEFFECT_COPY;
-
-        /* 0 takes the window's size, so an empty window gets 1 */
-        Present.BackBufferWidth = (rect.right - rect.left) == 0;
-        Present.BackBufferHeight = (rect.bottom - rect.top) == 0;
-
-        format = adapterFormat;
-    }
-
-    /* Use an alpha back buffer if there's one */
-    if (format == D3DFMT_X8R8G8B8)
-    {
-        if (SUCCEEDED(IDirect3D9_CheckDeviceType(_RwDirect3DObject, _RwD3DAdapterIndex, _RwD3DAdapterType, format,
-                                                 D3DFMT_A8R8G8B8, Present.Windowed)))
-        {
-            Present.BackBufferFormat = D3DFMT_A8R8G8B8;
-        }
-        else
-        {
-            Present.BackBufferFormat = D3DFMT_X8R8G8B8;
-        }
-    }
-    else
-    {
-        Present.BackBufferFormat = format;
-    }
-
-    /* The Z buffer */
-    Present.EnableAutoDepthStencil = TRUE;
-
-    _RwD3D9ZBufferDepth = D3D9FormatDepth(Present.BackBufferFormat);
-
-    if (_RwD3D9ZBufferDepth == 32)
-    {
-        if (IDirect3D9_CheckDeviceFormat(_RwDirect3DObject, _RwD3DAdapterIndex, _RwD3DAdapterType, format,
-                                         D3DUSAGE_DEPTHSTENCIL, D3DRTYPE_SURFACE, D3DFMT_D24S8) == D3D_OK &&
-            IDirect3D9_CheckDepthStencilMatch(_RwDirect3DObject, _RwD3DAdapterIndex, _RwD3DAdapterType, format,
-                                              Present.BackBufferFormat, D3DFMT_D24S8) == D3D_OK)
-        {
-            Present.AutoDepthStencilFormat = D3DFMT_D24S8;
-            _RwHasStencilBuffer = TRUE;
-        }
-        else if (IDirect3D9_CheckDeviceFormat(_RwDirect3DObject, _RwD3DAdapterIndex, _RwD3DAdapterType, format,
-                                              D3DUSAGE_DEPTHSTENCIL, D3DRTYPE_SURFACE, D3DFMT_D24X4S4) == D3D_OK &&
-                 IDirect3D9_CheckDepthStencilMatch(_RwDirect3DObject, _RwD3DAdapterIndex, _RwD3DAdapterType, format,
-                                                   Present.BackBufferFormat, D3DFMT_D24X4S4) == D3D_OK)
-        {
-            Present.AutoDepthStencilFormat = D3DFMT_D24X4S4;
-            _RwHasStencilBuffer = TRUE;
-        }
-        else if (IDirect3D9_CheckDeviceFormat(_RwDirect3DObject, _RwD3DAdapterIndex, _RwD3DAdapterType, format,
-                                              D3DUSAGE_DEPTHSTENCIL, D3DRTYPE_SURFACE, D3DFMT_D32) == D3D_OK &&
-                 IDirect3D9_CheckDepthStencilMatch(_RwDirect3DObject, _RwD3DAdapterIndex, _RwD3DAdapterType, format,
-                                                   Present.BackBufferFormat, D3DFMT_D32) == D3D_OK)
-        {
-            Present.AutoDepthStencilFormat = D3DFMT_D32;
-            _RwHasStencilBuffer = FALSE;
-        }
-        else if (IDirect3D9_CheckDeviceFormat(_RwDirect3DObject, _RwD3DAdapterIndex, _RwD3DAdapterType, format,
-                                              D3DUSAGE_DEPTHSTENCIL, D3DRTYPE_SURFACE, D3DFMT_D24X8) == D3D_OK &&
-                 IDirect3D9_CheckDepthStencilMatch(_RwDirect3DObject, _RwD3DAdapterIndex, _RwD3DAdapterType, format,
-                                                   Present.BackBufferFormat, D3DFMT_D24X8) == D3D_OK)
-        {
-            Present.AutoDepthStencilFormat = D3DFMT_D24X8;
-            _RwHasStencilBuffer = FALSE;
-        }
-        else
-        {
-            _RwD3D9ZBufferDepth = 16;
-        }
-    }
-
-    if (_RwD3D9ZBufferDepth == 16)
-    {
-        if (IDirect3D9_CheckDeviceFormat(_RwDirect3DObject, _RwD3DAdapterIndex, _RwD3DAdapterType, format,
-                                         D3DUSAGE_DEPTHSTENCIL, D3DRTYPE_SURFACE, D3DFMT_D15S1) == D3D_OK &&
-            IDirect3D9_CheckDepthStencilMatch(_RwDirect3DObject, _RwD3DAdapterIndex, _RwD3DAdapterType, format,
-                                              Present.BackBufferFormat, D3DFMT_D15S1) == D3D_OK)
-        {
-            Present.AutoDepthStencilFormat = D3DFMT_D15S1;
-            _RwHasStencilBuffer = TRUE;
-        }
-        else
-        {
-            Present.AutoDepthStencilFormat = D3DFMT_D16;
-            _RwHasStencilBuffer = FALSE;
-        }
-    }
-
-    /* Multisampling */
-    Present.MultiSampleType = D3DMULTISAMPLE_NONE;
-    Present.MultiSampleQuality = 0;
-
-    if (SelectedMultisamplingLevels > 1 || SelectedMultisamplingLevelsNonMask > 1)
-    {
-        DWORD qualityLevels;
-
-        qualityLevels = 0;
-
-        if (SUCCEEDED(IDirect3D9_CheckDeviceMultiSampleType(_RwDirect3DObject, _RwD3DAdapterIndex, _RwD3DAdapterType,
-                                                            Present.BackBufferFormat, Present.Windowed,
-                                                            (D3DMULTISAMPLE_TYPE)SelectedMultisamplingLevels,
-                                                            &qualityLevels)) &&
-            qualityLevels > 0)
-        {
-            Present.MultiSampleType = (D3DMULTISAMPLE_TYPE)SelectedMultisamplingLevels;
-            Present.MultiSampleQuality = qualityLevels - 1;
-        }
-        else
-        {
-            qualityLevels = 0;
-
-            if (SUCCEEDED(IDirect3D9_CheckDeviceMultiSampleType(_RwDirect3DObject, _RwD3DAdapterIndex,
-                                                                _RwD3DAdapterType, Present.BackBufferFormat,
-                                                                Present.Windowed, D3DMULTISAMPLE_NONMASKABLE,
-                                                                &qualityLevels)) &&
-                qualityLevels > 0)
-            {
-                DWORD quality = SelectedMultisamplingLevelsNonMask - 2;
-
-                if (quality > qualityLevels - 1)
-                {
-                    quality = qualityLevels - 1;
-                }
-
-                Present.MultiSampleType = D3DMULTISAMPLE_NONMASKABLE;
-                Present.MultiSampleQuality = quality;
-            }
-        }
-
-        if (Present.MultiSampleType != D3DMULTISAMPLE_NONE)
-        {
-            Present.SwapEffect = D3DSWAPEFFECT_DISCARD;
-        }
     }
 }
 

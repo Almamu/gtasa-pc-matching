@@ -611,53 +611,6 @@ void CSprite::Set4Vertices2D(RwIm2DVertex *maVertices, const CRect &Rectangle, c
     RwIm2DVertexSetIntRGBA(pv, TopLeftrgba.red, TopLeftrgba.green, TopLeftrgba.blue, TopLeftrgba.alpha);
 }
 
-// Accepted as the original's: class U, as above (was FAKEMATCH #2826): pv is set again for each vertex where Android
-// has pv++, and the same splice test can't tell them apart.
-void CSprite::Set4Vertices2D(RwIm2DVertex *maVertices, float x1, float y1, float x2, float y2, float x3, float y3,
-                             float x4, float y4, const CRGBA &TopLeftrgba, const CRGBA &TopRightrgba,
-                             const CRGBA &BottomLeftrgba, const CRGBA &BottomRightrgba)
-{
-    const float fNearScreenZ = m_f2DNearScreenZ;
-    const float fRecipCameraZ = m_fRecipNearClipPlane;
-
-    RwIm2DVertex *pv = maVertices;
-
-    RwIm2DVertexSetScreenX(pv, x3);
-    RwIm2DVertexSetScreenY(pv, y3);
-    RwIm2DVertexSetScreenZ(pv, fNearScreenZ);
-    RwIm2DVertexSetRecipCameraZ(pv, fRecipCameraZ);
-    RwIm2DVertexSetU(pv, 0.0f, fRecipCameraZ);
-    RwIm2DVertexSetV(pv, 0.0f, fRecipCameraZ);
-    RwIm2DVertexSetIntRGBA(pv, BottomLeftrgba.red, BottomLeftrgba.green, BottomLeftrgba.blue, BottomLeftrgba.alpha);
-    pv = &maVertices[1];
-
-    RwIm2DVertexSetScreenX(pv, x4);
-    RwIm2DVertexSetScreenY(pv, y4);
-    RwIm2DVertexSetScreenZ(pv, fNearScreenZ);
-    RwIm2DVertexSetRecipCameraZ(pv, fRecipCameraZ);
-    RwIm2DVertexSetU(pv, 1.0f, fRecipCameraZ);
-    RwIm2DVertexSetV(pv, 0.0f, fRecipCameraZ);
-    RwIm2DVertexSetIntRGBA(pv, BottomRightrgba.red, BottomRightrgba.green, BottomRightrgba.blue, BottomRightrgba.alpha);
-    pv = &maVertices[2];
-
-    RwIm2DVertexSetScreenX(pv, x2);
-    RwIm2DVertexSetScreenY(pv, y2);
-    RwIm2DVertexSetScreenZ(pv, fNearScreenZ);
-    RwIm2DVertexSetRecipCameraZ(pv, fRecipCameraZ);
-    RwIm2DVertexSetU(pv, 1.0f, fRecipCameraZ);
-    RwIm2DVertexSetV(pv, 1.0f, fRecipCameraZ);
-    RwIm2DVertexSetIntRGBA(pv, TopRightrgba.red, TopRightrgba.green, TopRightrgba.blue, TopRightrgba.alpha);
-    pv = &maVertices[3];
-
-    RwIm2DVertexSetScreenX(pv, x1);
-    RwIm2DVertexSetScreenY(pv, y1);
-    RwIm2DVertexSetScreenZ(pv, fNearScreenZ);
-    RwIm2DVertexSetRecipCameraZ(pv, fRecipCameraZ);
-    RwIm2DVertexSetU(pv, 0.0f, fRecipCameraZ);
-    RwIm2DVertexSetV(pv, 1.0f, fRecipCameraZ);
-    RwIm2DVertexSetIntRGBA(pv, TopLeftrgba.red, TopLeftrgba.green, TopLeftrgba.blue, TopLeftrgba.alpha);
-}
-
 float CSprite::CalcHorizonCoors()
 {
     CVector In, Result;
@@ -1186,4 +1139,51 @@ void CSprite::RenderOneXLUSprite2D_Rotate_Dimension(float ScreenX, float ScreenY
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)FALSE);
     RwIm2DRenderPrimitive_BUGFIX(rwPRIMTYPETRIFAN, verts, 4);
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
+}
+
+// Accepted as the original's: class U, as above (was FAKEMATCH #2826): pv is set again for each vertex where Android
+// has pv++, and the same splice test can't tell them apart.
+void CSprite::Set4Vertices2D(RwIm2DVertex *maVertices, float x1, float y1, float x2, float y2, float x3, float y3,
+                             float x4, float y4, const CRGBA &TopLeftrgba, const CRGBA &TopRightrgba,
+                             const CRGBA &BottomLeftrgba, const CRGBA &BottomRightrgba)
+{
+    const float fNearScreenZ = m_f2DNearScreenZ;
+    const float fRecipCameraZ = m_fRecipNearClipPlane;
+
+    RwIm2DVertex *pv = maVertices;
+
+    RwIm2DVertexSetScreenX(pv, x3);
+    RwIm2DVertexSetScreenY(pv, y3);
+    RwIm2DVertexSetScreenZ(pv, fNearScreenZ);
+    RwIm2DVertexSetRecipCameraZ(pv, fRecipCameraZ);
+    RwIm2DVertexSetU(pv, 0.0f, fRecipCameraZ);
+    RwIm2DVertexSetV(pv, 0.0f, fRecipCameraZ);
+    RwIm2DVertexSetIntRGBA(pv, BottomLeftrgba.red, BottomLeftrgba.green, BottomLeftrgba.blue, BottomLeftrgba.alpha);
+    pv = &maVertices[1];
+
+    RwIm2DVertexSetScreenX(pv, x4);
+    RwIm2DVertexSetScreenY(pv, y4);
+    RwIm2DVertexSetScreenZ(pv, fNearScreenZ);
+    RwIm2DVertexSetRecipCameraZ(pv, fRecipCameraZ);
+    RwIm2DVertexSetU(pv, 1.0f, fRecipCameraZ);
+    RwIm2DVertexSetV(pv, 0.0f, fRecipCameraZ);
+    RwIm2DVertexSetIntRGBA(pv, BottomRightrgba.red, BottomRightrgba.green, BottomRightrgba.blue, BottomRightrgba.alpha);
+    pv = &maVertices[2];
+
+    RwIm2DVertexSetScreenX(pv, x2);
+    RwIm2DVertexSetScreenY(pv, y2);
+    RwIm2DVertexSetScreenZ(pv, fNearScreenZ);
+    RwIm2DVertexSetRecipCameraZ(pv, fRecipCameraZ);
+    RwIm2DVertexSetU(pv, 1.0f, fRecipCameraZ);
+    RwIm2DVertexSetV(pv, 1.0f, fRecipCameraZ);
+    RwIm2DVertexSetIntRGBA(pv, TopRightrgba.red, TopRightrgba.green, TopRightrgba.blue, TopRightrgba.alpha);
+    pv = &maVertices[3];
+
+    RwIm2DVertexSetScreenX(pv, x1);
+    RwIm2DVertexSetScreenY(pv, y1);
+    RwIm2DVertexSetScreenZ(pv, fNearScreenZ);
+    RwIm2DVertexSetRecipCameraZ(pv, fRecipCameraZ);
+    RwIm2DVertexSetU(pv, 0.0f, fRecipCameraZ);
+    RwIm2DVertexSetV(pv, 1.0f, fRecipCameraZ);
+    RwIm2DVertexSetIntRGBA(pv, TopLeftrgba.red, TopLeftrgba.green, TopLeftrgba.blue, TopLeftrgba.alpha);
 }

@@ -197,16 +197,6 @@ RwImage *RwImageCreate(RwInt32 width, RwInt32 height, RwInt32 depth)
     return image;
 }
 
-RwImage *RwImageFreePixels(RwImage *image)
-{
-    RwFree(image->cpPixels);
-    image->cpPixels = NULL;
-    image->palette = NULL;
-    image->flags &= ~rwIMAGEALLOCATED;
-
-    return image;
-}
-
 RwBool RwImageDestroy(RwImage *image)
 {
     if (image->flags & rwIMAGEALLOCATED)
@@ -248,130 +238,14 @@ RwImage *RwImageAllocatePixels(RwImage *image)
     return image;
 }
 
-const RwChar *RwImageSetPath(const RwChar *path)
+RwImage *RwImageFreePixels(RwImage *image)
 {
-    RwInt32 size = rwstrlen(path) + 1;
+    RwFree(image->cpPixels);
+    image->cpPixels = NULL;
+    image->palette = NULL;
+    image->flags &= ~rwIMAGEALLOCATED;
 
-    if (size > RWIMAGEGLOBAL(imagePathSize))
-    {
-        RwChar *newPath;
-
-        newPath = (RwChar *)RwRealloc(RWIMAGEGLOBAL(imagePath), size,
-                                      rwID_IMAGEMODULE | rwMEMHINTDUR_GLOBAL | rwMEMHINTFLAG_RESIZABLE);
-        if (!newPath)
-        {
-            RWERRORCORE((E_RW_NOMEM, size));
-            return NULL;
-        }
-
-        RWIMAGEGLOBAL(imagePath) = newPath;
-        RWIMAGEGLOBAL(imagePathSize) = size;
-    }
-
-    memcpy(RWIMAGEGLOBAL(imagePath), path, size);
-
-    return path;
-}
-
-RwChar *RwImageGetPath(void)
-{
-    return RWIMAGEGLOBAL(imagePath);
-}
-
-void _rwImageSwapPath(RwChar **path, RwInt32 *size)
-{
-    *path = RWIMAGEGLOBAL(imagePath);
-    *size = RWIMAGEGLOBAL(imagePathSize);
-    RWIMAGEGLOBAL(imagePath) = *path;
-    RWIMAGEGLOBAL(imagePathSize) = *size;
-}
-
-RwImage *RwImageWrite(RwImage *image, const RwChar *imageName)
-{
-    const RwChar *extender;
-
-    extender = rwstrrchr(imageName, '.');
-    if (extender)
-    {
-        rwImageFormat *format = RWIMAGEGLOBAL(imageFormats);
-
-        while (format)
-        {
-            if (!rwstrcmp(format->lcExtension, extender) || !rwstrcmp(format->ucExtension, extender))
-            {
-                if (format->writeImage)
-                {
-                    return format->writeImage(image, imageName);
-                }
-            }
-
-            format = format->nextFormat;
-        }
-    }
-
-    return NULL;
-}
-
-RwInt32 RwImageRegisterPlugin(RwInt32 size, RwUInt32 pluginID, RwPluginObjectConstructor constructCB,
-                              RwPluginObjectDestructor destructCB, RwPluginObjectCopy copyCB)
-{
-    return _rwPluginRegistryAddPlugin(&imageTKList, size, pluginID, constructCB, destructCB, copyCB);
-}
-
-RwInt32 RwImageGetPluginOffset(RwUInt32 pluginID)
-{
-    return _rwPluginRegistryGetPluginOffset(&imageTKList, pluginID);
-}
-
-RwBool RwImageValidatePlugins(const RwImage *image)
-{
-    return TRUE;
-}
-
-RwUInt32 RwImageStreamGetSize(const RwImage *image)
-{
-    RwUInt32 size = image->stride * image->height + sizeof(_rwImage) + rwCHUNKHEADERSIZE;
-
-    if (image->depth <= 8)
-    {
-        size += (1 << image->depth) * sizeof(RwRGBA);
-    }
-
-    return size;
-}
-
-RwRGBA *RwRGBAGammaCorrect(RwRGBA *rgb)
-{
-    rgb->red = RWIMAGEGLOBAL(gammaTable)[rgb->red];
-    rgb->green = RWIMAGEGLOBAL(gammaTable)[rgb->green];
-    rgb->blue = RWIMAGEGLOBAL(gammaTable)[rgb->blue];
-
-    return rgb;
-}
-
-RwReal RwImageGetGamma(void)
-{
-    return RWIMAGEGLOBAL(gammaVal);
-}
-
-/* VC6 keeps nInPixel in pixelValue's argument slot (docs/symptoms/2026-11-06-1628-renderwares-compiler-keeps-locals-in-
-   argument-slots.md) */
-RwRGBA *RwRGBASetFromPixel(RwRGBA *rgbOut, RwUInt32 pixelValue, RwInt32 rasterFormat)
-{
-    RwUInt32 nInPixel = pixelValue;
-
-    RWSRCGLOBAL(stdFunc[rwSTANDARDPIXELTORGB])(rgbOut, &nInPixel, rasterFormat);
-
-    return rgbOut;
-}
-
-RwUInt32 RwRGBAToPixel(RwRGBA *rgbIn, RwInt32 rasterFormat)
-{
-    RwUInt32 pixelValue;
-
-    RWSRCGLOBAL(stdFunc[rwSTANDARDRGBTOPIXEL])(&pixelValue, rgbIn, rasterFormat);
-
-    return pixelValue;
+    return image;
 }
 
 RwImage *RwImageResize(RwImage *image, RwInt32 width, RwInt32 height)
@@ -607,6 +481,310 @@ RwImage *RwImageApplyMask(RwImage *image, const RwImage *mask)
     }
 }
 
+const RwChar *RwImageSetPath(const RwChar *path)
+{
+    RwInt32 size = rwstrlen(path) + 1;
+
+    if (size > RWIMAGEGLOBAL(imagePathSize))
+    {
+        RwChar *newPath;
+
+        newPath = (RwChar *)RwRealloc(RWIMAGEGLOBAL(imagePath), size,
+                                      rwID_IMAGEMODULE | rwMEMHINTDUR_GLOBAL | rwMEMHINTFLAG_RESIZABLE);
+        if (!newPath)
+        {
+            RWERRORCORE((E_RW_NOMEM, size));
+            return NULL;
+        }
+
+        RWIMAGEGLOBAL(imagePath) = newPath;
+        RWIMAGEGLOBAL(imagePathSize) = size;
+    }
+
+    memcpy(RWIMAGEGLOBAL(imagePath), path, size);
+
+    return path;
+}
+
+RwChar *RwImageGetPath(void)
+{
+    return RWIMAGEGLOBAL(imagePath);
+}
+
+void _rwImageSwapPath(RwChar **path, RwInt32 *size)
+{
+    *path = RWIMAGEGLOBAL(imagePath);
+    *size = RWIMAGEGLOBAL(imagePathSize);
+    RWIMAGEGLOBAL(imagePath) = *path;
+    RWIMAGEGLOBAL(imagePathSize) = *size;
+}
+
+RwBool RwImageRegisterImageFormat(const RwChar *extension, RwImageCallBackRead imageRead,
+                                  RwImageCallBackWrite imageWrite)
+{
+    RwChar lcExtension[20];
+    rwImageFormat *imageFormat;
+    rwImageFormat *newFormat;
+
+    lcExtension[0] = '.';
+    rwstrncpy(&lcExtension[1], extension, 18);
+    lcExtension[19] = '\0';
+    rwstrlwr(lcExtension);
+
+    imageFormat = RWIMAGEGLOBAL(imageFormats);
+    newFormat = NULL;
+    while (imageFormat && !newFormat)
+    {
+        if (!rwstrcmp(imageFormat->lcExtension, lcExtension))
+        {
+            newFormat = imageFormat;
+        }
+        else
+        {
+            imageFormat = imageFormat->nextFormat;
+        }
+    }
+
+    if (!newFormat)
+    {
+        newFormat = (rwImageFormat *)RwFreeListAlloc(RWIMAGEGLOBAL(imageFormatFreeList),
+                                                     rwID_IMAGEMODULE | rwMEMHINTDUR_EVENT);
+        if (!newFormat)
+        {
+            return FALSE;
+        }
+
+        memcpy(newFormat->lcExtension, lcExtension, sizeof(lcExtension));
+
+        newFormat->ucExtension[0] = '.';
+        rwstrncpy(&newFormat->ucExtension[1], extension, 18);
+        newFormat->ucExtension[19] = '\0';
+        rwstrupr(newFormat->ucExtension);
+
+        newFormat->readImage = NULL;
+        newFormat->writeImage = NULL;
+
+        newFormat->nextFormat = RWIMAGEGLOBAL(imageFormats);
+        RWIMAGEGLOBAL(imageFormats) = newFormat;
+    }
+
+    if (imageRead)
+    {
+        newFormat->readImage = imageRead;
+    }
+
+    if (imageWrite)
+    {
+        newFormat->writeImage = imageWrite;
+    }
+
+    return TRUE;
+}
+
+RwImage *RwImageWrite(RwImage *image, const RwChar *imageName)
+{
+    const RwChar *extender;
+
+    extender = rwstrrchr(imageName, '.');
+    if (extender)
+    {
+        rwImageFormat *format = RWIMAGEGLOBAL(imageFormats);
+
+        while (format)
+        {
+            if (!rwstrcmp(format->lcExtension, extender) || !rwstrcmp(format->ucExtension, extender))
+            {
+                if (format->writeImage)
+                {
+                    return format->writeImage(image, imageName);
+                }
+            }
+
+            format = format->nextFormat;
+        }
+    }
+
+    return NULL;
+}
+
+RwImage *RwImageReadMaskedImage(const RwChar *imageName, const RwChar *maskName)
+{
+    RwImage *image;
+
+    image = RwImageRead(imageName);
+    if (!image)
+    {
+        return NULL;
+    }
+
+    if (maskName && maskName[0])
+    {
+        RwImage *mask;
+
+        mask = RwImageRead(maskName);
+        if (!mask)
+        {
+            RwImageDestroy(image);
+            return NULL;
+        }
+
+        if (!RwImageMakeMask(mask))
+        {
+            RwImageDestroy(image);
+            RwImageDestroy(mask);
+            return NULL;
+        }
+
+        if (!RwImageApplyMask(image, mask))
+        {
+            RwImageDestroy(image);
+            RwImageDestroy(mask);
+            return NULL;
+        }
+
+        RwImageDestroy(mask);
+    }
+
+    return image;
+}
+
+RwUInt32 RwRGBAToPixel(RwRGBA *rgbIn, RwInt32 rasterFormat)
+{
+    RwUInt32 pixelValue;
+
+    RWSRCGLOBAL(stdFunc[rwSTANDARDRGBTOPIXEL])(&pixelValue, rgbIn, rasterFormat);
+
+    return pixelValue;
+}
+
+/* VC6 keeps nInPixel in pixelValue's argument slot (docs/symptoms/2026-11-06-1628-renderwares-compiler-keeps-locals-in-
+   argument-slots.md) */
+RwRGBA *RwRGBASetFromPixel(RwRGBA *rgbOut, RwUInt32 pixelValue, RwInt32 rasterFormat)
+{
+    RwUInt32 nInPixel = pixelValue;
+
+    RWSRCGLOBAL(stdFunc[rwSTANDARDPIXELTORGB])(rgbOut, &nInPixel, rasterFormat);
+
+    return rgbOut;
+}
+
+static RwBool ImageStraightCopy(RwImage *ipDestin, const RwImage *ipSource)
+{
+    RwInt32 i;
+    RwInt32 nSpanLength;
+    const RwUInt8 *cpSrc;
+    RwUInt8 *cpDst;
+
+    /* PC tests and sizes the palette by the source's depth, where Android takes the destination's */
+    if (ipDestin->palette && ipSource->palette && (ipSource->depth <= 8))
+    {
+        memcpy(ipDestin->palette, ipSource->palette, (1 << ipSource->depth) * sizeof(RwRGBA));
+    }
+
+    nSpanLength = ((ipDestin->depth + 7) >> 3) * ipDestin->width;
+    cpSrc = ipSource->cpPixels;
+    cpDst = ipDestin->cpPixels;
+    for (i = 0; i < ipDestin->height; i++)
+    {
+        memcpy(cpDst, cpSrc, nSpanLength);
+        cpDst += ipDestin->stride;
+        cpSrc += ipSource->stride;
+    }
+
+    return TRUE;
+}
+
+static RwBool ImageConvertDepth(RwImage *ipDestin, const RwImage *ipSource)
+{
+    RwBool result = FALSE;
+    RwInt32 i, j;
+    RwInt32 width;
+    RwInt32 height;
+    RwUInt32 switchKey;
+    RwUInt8 *cpDst;
+    const RwRGBA *rpSrcPalette;
+    const RwUInt8 *cpSrc;
+
+    width = ipDestin->width;
+    height = ipDestin->height;
+
+    rpSrcPalette = ipSource->palette;
+
+    cpSrc = ipSource->cpPixels;
+    cpDst = ipDestin->cpPixels;
+
+    /* The source's depth in the high byte, the destination's in the low one: 0x408 copies 4-bit indices into an 8-bit
+       image (both keep one index per byte), 0x420 and 0x820 expand palettised pixels to 32-bit colours */
+    switchKey = (ipSource->depth << 8) | ipDestin->depth;
+
+    switch (switchKey)
+    {
+    case 0x404:
+    case 0x808:
+    case 0x2020:
+        break;
+    case 0x408:
+        for (i = 0; i < height; i++)
+        {
+            memcpy(cpDst, cpSrc, width);
+            cpSrc += ipSource->stride;
+            cpDst += ipDestin->stride;
+        }
+        break;
+    case 0x420:
+    case 0x820:
+        for (i = 0; i < height; i++)
+        {
+            RwRGBA *rpDst = (RwRGBA *)cpDst;
+
+            for (j = 0; j < width; j++)
+            {
+                rpDst[j] = rpSrcPalette[cpSrc[j]];
+            }
+
+            cpSrc += ipSource->stride;
+            cpDst += ipDestin->stride;
+        }
+        break;
+    default:
+        RWERRORCORE((E_RW_INVIMAGEFORMAT));
+        return result;
+    }
+
+    return TRUE;
+}
+
+RwImage *RwImageCopy(RwImage *destImage, const RwImage *sourceImage)
+{
+    /* PC tests ImageStraightCopy's result too (RwImageApplyMask's call of it, not inlined, is tested), where Android
+       ignores it */
+    if (destImage->depth == sourceImage->depth)
+    {
+        if (!ImageStraightCopy(destImage, sourceImage))
+        {
+            destImage = NULL;
+        }
+    }
+    else
+    {
+        if (!ImageConvertDepth(destImage, sourceImage))
+        {
+            destImage = NULL;
+        }
+    }
+
+    destImage->flags &= ~rwIMAGEGAMMACORRECTED;
+    destImage->flags |= sourceImage->flags & rwIMAGEGAMMACORRECTED;
+
+    return destImage;
+}
+
+RwInt32 RwImageRegisterPlugin(RwInt32 size, RwUInt32 pluginID, RwPluginObjectConstructor constructCB,
+                              RwPluginObjectDestructor destructCB, RwPluginObjectCopy copyCB)
+{
+    return _rwPluginRegistryAddPlugin(&imageTKList, size, pluginID, constructCB, destructCB, copyCB);
+}
+
 static const RwChar *ImagePathForAllFullNames(const RwChar *filename, RwInt32 extraBytes, rwPathCallBack *callBack,
                                               void *data);
 static RwChar *ImageAttempRead(RwChar *pathname, void *data);
@@ -822,218 +1000,26 @@ static RwChar *ImageDetermineExtender(RwChar *pathname, void *data)
     return pathname;
 }
 
-RwBool RwImageRegisterImageFormat(const RwChar *extension, RwImageCallBackRead imageRead,
-                                  RwImageCallBackWrite imageWrite)
+RwInt32 RwImageGetPluginOffset(RwUInt32 pluginID)
 {
-    RwChar lcExtension[20];
-    rwImageFormat *imageFormat;
-    rwImageFormat *newFormat;
+    return _rwPluginRegistryGetPluginOffset(&imageTKList, pluginID);
+}
 
-    lcExtension[0] = '.';
-    rwstrncpy(&lcExtension[1], extension, 18);
-    lcExtension[19] = '\0';
-    rwstrlwr(lcExtension);
-
-    imageFormat = RWIMAGEGLOBAL(imageFormats);
-    newFormat = NULL;
-    while (imageFormat && !newFormat)
-    {
-        if (!rwstrcmp(imageFormat->lcExtension, lcExtension))
-        {
-            newFormat = imageFormat;
-        }
-        else
-        {
-            imageFormat = imageFormat->nextFormat;
-        }
-    }
-
-    if (!newFormat)
-    {
-        newFormat = (rwImageFormat *)RwFreeListAlloc(RWIMAGEGLOBAL(imageFormatFreeList),
-                                                     rwID_IMAGEMODULE | rwMEMHINTDUR_EVENT);
-        if (!newFormat)
-        {
-            return FALSE;
-        }
-
-        memcpy(newFormat->lcExtension, lcExtension, sizeof(lcExtension));
-
-        newFormat->ucExtension[0] = '.';
-        rwstrncpy(&newFormat->ucExtension[1], extension, 18);
-        newFormat->ucExtension[19] = '\0';
-        rwstrupr(newFormat->ucExtension);
-
-        newFormat->readImage = NULL;
-        newFormat->writeImage = NULL;
-
-        newFormat->nextFormat = RWIMAGEGLOBAL(imageFormats);
-        RWIMAGEGLOBAL(imageFormats) = newFormat;
-    }
-
-    if (imageRead)
-    {
-        newFormat->readImage = imageRead;
-    }
-
-    if (imageWrite)
-    {
-        newFormat->writeImage = imageWrite;
-    }
-
+RwBool RwImageValidatePlugins(const RwImage *image)
+{
     return TRUE;
 }
 
-RwImage *RwImageReadMaskedImage(const RwChar *imageName, const RwChar *maskName)
+RwUInt32 RwImageStreamGetSize(const RwImage *image)
 {
-    RwImage *image;
+    RwUInt32 size = image->stride * image->height + sizeof(_rwImage) + rwCHUNKHEADERSIZE;
 
-    image = RwImageRead(imageName);
-    if (!image)
+    if (image->depth <= 8)
     {
-        return NULL;
+        size += (1 << image->depth) * sizeof(RwRGBA);
     }
 
-    if (maskName && maskName[0])
-    {
-        RwImage *mask;
-
-        mask = RwImageRead(maskName);
-        if (!mask)
-        {
-            RwImageDestroy(image);
-            return NULL;
-        }
-
-        if (!RwImageMakeMask(mask))
-        {
-            RwImageDestroy(image);
-            RwImageDestroy(mask);
-            return NULL;
-        }
-
-        if (!RwImageApplyMask(image, mask))
-        {
-            RwImageDestroy(image);
-            RwImageDestroy(mask);
-            return NULL;
-        }
-
-        RwImageDestroy(mask);
-    }
-
-    return image;
-}
-
-static RwBool ImageStraightCopy(RwImage *ipDestin, const RwImage *ipSource)
-{
-    RwInt32 i;
-    RwInt32 nSpanLength;
-    const RwUInt8 *cpSrc;
-    RwUInt8 *cpDst;
-
-    /* PC tests and sizes the palette by the source's depth, where Android takes the destination's */
-    if (ipDestin->palette && ipSource->palette && (ipSource->depth <= 8))
-    {
-        memcpy(ipDestin->palette, ipSource->palette, (1 << ipSource->depth) * sizeof(RwRGBA));
-    }
-
-    nSpanLength = ((ipDestin->depth + 7) >> 3) * ipDestin->width;
-    cpSrc = ipSource->cpPixels;
-    cpDst = ipDestin->cpPixels;
-    for (i = 0; i < ipDestin->height; i++)
-    {
-        memcpy(cpDst, cpSrc, nSpanLength);
-        cpDst += ipDestin->stride;
-        cpSrc += ipSource->stride;
-    }
-
-    return TRUE;
-}
-
-static RwBool ImageConvertDepth(RwImage *ipDestin, const RwImage *ipSource)
-{
-    RwBool result = FALSE;
-    RwInt32 i, j;
-    RwInt32 width;
-    RwInt32 height;
-    RwUInt32 switchKey;
-    RwUInt8 *cpDst;
-    const RwRGBA *rpSrcPalette;
-    const RwUInt8 *cpSrc;
-
-    width = ipDestin->width;
-    height = ipDestin->height;
-
-    rpSrcPalette = ipSource->palette;
-
-    cpSrc = ipSource->cpPixels;
-    cpDst = ipDestin->cpPixels;
-
-    /* The source's depth in the high byte, the destination's in the low one: 0x408 copies 4-bit indices into an 8-bit
-       image (both keep one index per byte), 0x420 and 0x820 expand palettised pixels to 32-bit colours */
-    switchKey = (ipSource->depth << 8) | ipDestin->depth;
-
-    switch (switchKey)
-    {
-    case 0x404:
-    case 0x808:
-    case 0x2020:
-        break;
-    case 0x408:
-        for (i = 0; i < height; i++)
-        {
-            memcpy(cpDst, cpSrc, width);
-            cpSrc += ipSource->stride;
-            cpDst += ipDestin->stride;
-        }
-        break;
-    case 0x420:
-    case 0x820:
-        for (i = 0; i < height; i++)
-        {
-            RwRGBA *rpDst = (RwRGBA *)cpDst;
-
-            for (j = 0; j < width; j++)
-            {
-                rpDst[j] = rpSrcPalette[cpSrc[j]];
-            }
-
-            cpSrc += ipSource->stride;
-            cpDst += ipDestin->stride;
-        }
-        break;
-    default:
-        RWERRORCORE((E_RW_INVIMAGEFORMAT));
-        return result;
-    }
-
-    return TRUE;
-}
-
-RwImage *RwImageCopy(RwImage *destImage, const RwImage *sourceImage)
-{
-    /* PC tests ImageStraightCopy's result too (RwImageApplyMask's call of it, not inlined, is tested), where Android
-       ignores it */
-    if (destImage->depth == sourceImage->depth)
-    {
-        if (!ImageStraightCopy(destImage, sourceImage))
-        {
-            destImage = NULL;
-        }
-    }
-    else
-    {
-        if (!ImageConvertDepth(destImage, sourceImage))
-        {
-            destImage = NULL;
-        }
-    }
-
-    destImage->flags &= ~rwIMAGEGAMMACORRECTED;
-    destImage->flags |= sourceImage->flags & rwIMAGEGAMMACORRECTED;
-
-    return destImage;
+    return size;
 }
 
 RwImage *RwImageStreamRead(RwStream *stream)
@@ -1118,6 +1104,15 @@ const RwImage *RwImageStreamWrite(const RwImage *image, RwStream *stream)
     return image;
 }
 
+RwRGBA *RwRGBAGammaCorrect(RwRGBA *rgb)
+{
+    rgb->red = RWIMAGEGLOBAL(gammaTable)[rgb->red];
+    rgb->green = RWIMAGEGLOBAL(gammaTable)[rgb->green];
+    rgb->blue = RWIMAGEGLOBAL(gammaTable)[rgb->blue];
+
+    return rgb;
+}
+
 RwImage *RwImageGammaCorrect(RwImage *image)
 {
     switch (image->depth)
@@ -1167,6 +1162,11 @@ RwImage *RwImageGammaCorrect(RwImage *image)
     image->flags |= rwIMAGEGAMMACORRECTED;
 
     return image;
+}
+
+RwReal RwImageGetGamma(void)
+{
+    return RWIMAGEGLOBAL(gammaVal);
 }
 
 /* The conversions are rwplcore.h's RwInt32FromRealMacro (int32fromreal's fnstcw, or ah, 0xc, fldcw, fistp), where

@@ -21,19 +21,6 @@ float gfRocketFrequencyVariations[3] = {1.08f, 1.0f, 0.92f};
 CAESound *pFogHorn;
 CAESound *pWaterfall[3];
 
-// inline in Android's header, out of line here (the original's copies sit among other files' code)
-CAEGlobalWeaponAudioEntity::CAEGlobalWeaponAudioEntity()
-{
-    m_nLastMissileFrequencyIndex = 0;
-    m_pGunFirePhysical = new CPhysical();
-}
-
-CAEGlobalWeaponAudioEntity::~CAEGlobalWeaponAudioEntity()
-{
-    if (m_pGunFirePhysical)
-        delete m_pGunFirePhysical;
-}
-
 void CAEGlobalWeaponAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
 {
     if (PlayTime == -1)
@@ -112,28 +99,6 @@ void CAEGlobalWeaponAudioEntity::ProjectileFire(eWeaponType WeaponType, CPhysica
         ScratchSound.RegisterWithPhysicalEntity(pParentPhysical);
         AESoundManager.RequestNewSound(&ScratchSound);
         break;
-    }
-}
-
-void CAEGlobalWeaponAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, eWeaponType WeaponType,
-                                               CPhysical *pParentPhysical)
-{
-    if (pParentPhysical)
-    {
-        switch (AudioEvent)
-        {
-        case AUDIO_EVENT_WEAPON_FIRE:
-        case AUDIO_EVENT_WEAPON_FIRE_PLANE:
-            WeaponFire(WeaponType, pParentPhysical, AudioEvent);
-            break;
-        case AUDIO_EVENT_WEAPON_RELOAD_A:
-        case AUDIO_EVENT_WEAPON_RELOAD_B:
-            WeaponReload(WeaponType, pParentPhysical, AudioEvent);
-            break;
-        case AUDIO_EVENT_PROJECTILE_FIRE:
-            ProjectileFire(WeaponType, pParentPhysical, AudioEvent);
-            break;
-        }
     }
 }
 
@@ -359,4 +324,39 @@ void CAEGlobalWeaponAudioEntity::ServiceAmbientGunFire()
         }
         break;
     }
+}
+
+void CAEGlobalWeaponAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, eWeaponType WeaponType,
+                                               CPhysical *pParentPhysical)
+{
+    if (pParentPhysical)
+    {
+        switch (AudioEvent)
+        {
+        case AUDIO_EVENT_WEAPON_FIRE:
+        case AUDIO_EVENT_WEAPON_FIRE_PLANE:
+            WeaponFire(WeaponType, pParentPhysical, AudioEvent);
+            break;
+        case AUDIO_EVENT_WEAPON_RELOAD_A:
+        case AUDIO_EVENT_WEAPON_RELOAD_B:
+            WeaponReload(WeaponType, pParentPhysical, AudioEvent);
+            break;
+        case AUDIO_EVENT_PROJECTILE_FIRE:
+            ProjectileFire(WeaponType, pParentPhysical, AudioEvent);
+            break;
+        }
+    }
+}
+
+CAEGlobalWeaponAudioEntity::~CAEGlobalWeaponAudioEntity()
+{
+    if (m_pGunFirePhysical)
+        delete m_pGunFirePhysical;
+}
+
+// inline in Android's header, out of line here (the original's copies sit among other files' code)
+CAEGlobalWeaponAudioEntity::CAEGlobalWeaponAudioEntity()
+{
+    m_nLastMissileFrequencyIndex = 0;
+    m_pGunFirePhysical = new CPhysical();
 }

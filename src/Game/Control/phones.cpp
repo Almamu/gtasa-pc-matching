@@ -27,6 +27,13 @@ static CPhone *pPhoneDisplayingMessages;
 static bool bPickingUpPhone;
 static CPed *pCallBackPed;
 
+// PC-only stub with no name or use in any source (was FAKEMATCH #2903; closed as unimprovable, maintainer 2026-11-19)
+// nullsub_234 is written as a free function with its placeholder name: nothing in
+// the exe refers to it, so its class, name and parameters are unknown, and only its address puts it here.
+void nullsub_234()
+{
+}
+
 void PhonePickUpCB(CAnimBlendAssociation *pAnim, void *pData)
 {
     CPhone *pPhone = (CPhone *)pData;
@@ -82,21 +89,131 @@ void PhonePutDownCB(CAnimBlendAssociation *pAnim, void *pData)
         pPed->SetPedState(PED_IDLE);
 }
 
-CPhoneInfo::CPhoneInfo()
-{
-}
-
-CPhoneInfo::~CPhoneInfo()
+CPhone::CPhone()
 {
 }
 
 CPhoneInfo gPhoneInfo;
 
-CPhone::CPhone()
+CPhone::~CPhone()
 {
 }
 
-CPhone::~CPhone()
+void CPhoneInfo::Shutdown()
+{
+    nNumPhones = 0;
+    nNumScriptPhones = 0;
+}
+
+bool CPhoneInfo::PhoneAtThisPosition(CVector vecPos)
+{
+    Int32 i, nNearestPhoneIndex = -1;  // nNearestPhoneIndex unused
+    CVector vecOffset;
+
+    for (i = 0; i < nNumPhones; i++)
+    {
+        if (vecPos.x == ms_aPhone[i].vecPosition.x && vecPos.y == ms_aPhone[i].vecPosition.y)
+            return true;
+    }
+
+    return false;
+}
+
+// The offset built as FindNearestFreePhone's is, where Android's subtracts a CVector, keeps the loop's pointer at
+// vecPosition.y; and the original adds 1 to nNumScriptPhones and returns the sum less 1 (inc, then lea -1), where
+// Android's post-increment returns the old value from another register
+Int32 CPhoneInfo::GrabPhone(float CoorX, float CoorY)
+{
+    Int32 i, nNearestPhoneIndex = -1;
+    float fNearest = 100.0f, fDistance;
+    CVector vecOffset;
+    CPhone SwapPhone;
+
+    for (i = nNumScriptPhones; i < nNumPhones; i++)
+    {
+        // libGTASA's rows: x and y on their own lines (549, 550) and a CMaths::Sqrt of the two (inlined at 551, with no
+        // Magnitude record and no line for z). Line 552, between the Sqrt and the test (553), has no row: the rows
+        // can't tell a blank line from a statement clang dropped there (mth, aud18)
+        vecOffset.x = ms_aPhone[i].vecPosition.x - CoorX;
+        vecOffset.y = ms_aPhone[i].vecPosition.y - CoorY;
+        fDistance = CMaths::Sqrt(vecOffset.x * vecOffset.x + vecOffset.y * vecOffset.y);
+        if (fDistance < fNearest)
+        {
+            fNearest = fDistance;
+            nNearestPhoneIndex = i;
+        }
+    }
+
+    ms_aPhone[nNearestPhoneIndex].nState = SCRIPT_DISABLED;
+
+    SwapPhone = ms_aPhone[nNumScriptPhones];
+    ms_aPhone[nNumScriptPhones] = ms_aPhone[nNearestPhoneIndex];
+    ms_aPhone[nNearestPhoneIndex] = SwapPhone;
+
+    nNumScriptPhones++;
+    return nNumScriptPhones - 1;
+}
+
+void CPhoneInfo::SetPhoneMessage_Repeatedly(Int32 Index, GxtChar *pMessage1, GxtChar *pMessage2, GxtChar *pMessage3,
+                                            GxtChar *pMessage4, GxtChar *pMessage5, GxtChar *pMessage6)
+{
+    if (pMessage1)
+    {
+        ms_aPhone[Index].apMessages[0] = pMessage1;
+        ms_aPhone[Index].apMessages[1] = pMessage2;
+        ms_aPhone[Index].apMessages[2] = pMessage3;
+        ms_aPhone[Index].apMessages[3] = pMessage4;
+        ms_aPhone[Index].apMessages[4] = pMessage5;
+        ms_aPhone[Index].apMessages[5] = pMessage6;
+        ms_aPhone[Index].nState = SCRIPT_RINGING_MESSAGEREPEATEDLY;
+    }
+    else
+    {
+        ms_aPhone[Index].nState = SCRIPT_DISABLED;
+    }
+}
+
+void CPhoneInfo::SetPhoneMessage_JustOnce(Int32 Index, GxtChar *pMessage1, GxtChar *pMessage2, GxtChar *pMessage3,
+                                          GxtChar *pMessage4, GxtChar *pMessage5, GxtChar *pMessage6)
+{
+    if (pMessage1)
+    {
+        ms_aPhone[Index].apMessages[0] = pMessage1;
+        ms_aPhone[Index].apMessages[1] = pMessage2;
+        ms_aPhone[Index].apMessages[2] = pMessage3;
+        ms_aPhone[Index].apMessages[3] = pMessage4;
+        ms_aPhone[Index].apMessages[4] = pMessage5;
+        ms_aPhone[Index].apMessages[5] = pMessage6;
+        ms_aPhone[Index].nState = SCRIPT_RINGING_MESSAGEONCE;
+    }
+    else
+    {
+        ms_aPhone[Index].nState = SCRIPT_DISABLED;
+    }
+}
+
+bool CPhoneInfo::HasMessageBeenDisplayed(Int32 Index)
+{
+    if (!bDisplayingPhoneMessage &&
+        (ms_aPhone[Index].nState == SCRIPT_RINGING_MESSAGEREPEATEDLY_ALREADY ||
+         ms_aPhone[Index].nState == SCRIPT_QUIET_MESSAGEONCE || ms_aPhone[Index].nState == SCRIPT_QUIET_MESSAGEREPEATEDLY))
+        return true;
+
+    return false;
+}
+
+bool8 CPhoneInfo::IsMessageBeingDisplayed(Int32 Index)
+{
+    if (pPhoneDisplayingMessages == &ms_aPhone[Index])
+        return true;
+    return false;
+}
+
+CPhoneInfo::CPhoneInfo()
+{
+}
+
+CPhoneInfo::~CPhoneInfo()
 {
 }
 
@@ -131,12 +248,6 @@ void CPhoneInfo::Initialise()
     }
 }
 
-void CPhoneInfo::Shutdown()
-{
-    nNumPhones = 0;
-    nNumScriptPhones = 0;
-}
-
 // Android's: the offset's members set one by one keep the loop's pointer at vecPosition.y, as the original does
 int32 CPhoneInfo::FindNearestFreePhone(CVector *vecPos)
 {
@@ -161,20 +272,6 @@ int32 CPhoneInfo::FindNearestFreePhone(CVector *vecPos)
     }
 
     return nNearestPhoneIndex;
-}
-
-bool CPhoneInfo::PhoneAtThisPosition(CVector vecPos)
-{
-    Int32 i, nNearestPhoneIndex = -1;  // nNearestPhoneIndex unused
-    CVector vecOffset;
-
-    for (i = 0; i < nNumPhones; i++)
-    {
-        if (vecPos.x == ms_aPhone[i].vecPosition.x && vecPos.y == ms_aPhone[i].vecPosition.y)
-            return true;
-    }
-
-    return false;
 }
 
 void CPhoneInfo::Update()
@@ -317,101 +414,4 @@ void CPhoneInfo::Update()
             }
         }
     }
-}
-
-// The offset built as FindNearestFreePhone's is, where Android's subtracts a CVector, keeps the loop's pointer at
-// vecPosition.y; and the original adds 1 to nNumScriptPhones and returns the sum less 1 (inc, then lea -1), where
-// Android's post-increment returns the old value from another register
-Int32 CPhoneInfo::GrabPhone(float CoorX, float CoorY)
-{
-    Int32 i, nNearestPhoneIndex = -1;
-    float fNearest = 100.0f, fDistance;
-    CVector vecOffset;
-    CPhone SwapPhone;
-
-    for (i = nNumScriptPhones; i < nNumPhones; i++)
-    {
-        // libGTASA's rows: x and y on their own lines (549, 550) and a CMaths::Sqrt of the two (inlined at 551, with no
-        // Magnitude record and no line for z). Line 552, between the Sqrt and the test (553), has no row: the rows
-        // can't tell a blank line from a statement clang dropped there (mth, aud18)
-        vecOffset.x = ms_aPhone[i].vecPosition.x - CoorX;
-        vecOffset.y = ms_aPhone[i].vecPosition.y - CoorY;
-        fDistance = CMaths::Sqrt(vecOffset.x * vecOffset.x + vecOffset.y * vecOffset.y);
-        if (fDistance < fNearest)
-        {
-            fNearest = fDistance;
-            nNearestPhoneIndex = i;
-        }
-    }
-
-    ms_aPhone[nNearestPhoneIndex].nState = SCRIPT_DISABLED;
-
-    SwapPhone = ms_aPhone[nNumScriptPhones];
-    ms_aPhone[nNumScriptPhones] = ms_aPhone[nNearestPhoneIndex];
-    ms_aPhone[nNearestPhoneIndex] = SwapPhone;
-
-    nNumScriptPhones++;
-    return nNumScriptPhones - 1;
-}
-
-void CPhoneInfo::SetPhoneMessage_Repeatedly(Int32 Index, GxtChar *pMessage1, GxtChar *pMessage2, GxtChar *pMessage3,
-                                            GxtChar *pMessage4, GxtChar *pMessage5, GxtChar *pMessage6)
-{
-    if (pMessage1)
-    {
-        ms_aPhone[Index].apMessages[0] = pMessage1;
-        ms_aPhone[Index].apMessages[1] = pMessage2;
-        ms_aPhone[Index].apMessages[2] = pMessage3;
-        ms_aPhone[Index].apMessages[3] = pMessage4;
-        ms_aPhone[Index].apMessages[4] = pMessage5;
-        ms_aPhone[Index].apMessages[5] = pMessage6;
-        ms_aPhone[Index].nState = SCRIPT_RINGING_MESSAGEREPEATEDLY;
-    }
-    else
-    {
-        ms_aPhone[Index].nState = SCRIPT_DISABLED;
-    }
-}
-
-void CPhoneInfo::SetPhoneMessage_JustOnce(Int32 Index, GxtChar *pMessage1, GxtChar *pMessage2, GxtChar *pMessage3,
-                                          GxtChar *pMessage4, GxtChar *pMessage5, GxtChar *pMessage6)
-{
-    if (pMessage1)
-    {
-        ms_aPhone[Index].apMessages[0] = pMessage1;
-        ms_aPhone[Index].apMessages[1] = pMessage2;
-        ms_aPhone[Index].apMessages[2] = pMessage3;
-        ms_aPhone[Index].apMessages[3] = pMessage4;
-        ms_aPhone[Index].apMessages[4] = pMessage5;
-        ms_aPhone[Index].apMessages[5] = pMessage6;
-        ms_aPhone[Index].nState = SCRIPT_RINGING_MESSAGEONCE;
-    }
-    else
-    {
-        ms_aPhone[Index].nState = SCRIPT_DISABLED;
-    }
-}
-
-bool CPhoneInfo::HasMessageBeenDisplayed(Int32 Index)
-{
-    if (!bDisplayingPhoneMessage &&
-        (ms_aPhone[Index].nState == SCRIPT_RINGING_MESSAGEREPEATEDLY_ALREADY ||
-         ms_aPhone[Index].nState == SCRIPT_QUIET_MESSAGEONCE || ms_aPhone[Index].nState == SCRIPT_QUIET_MESSAGEREPEATEDLY))
-        return true;
-
-    return false;
-}
-
-bool8 CPhoneInfo::IsMessageBeingDisplayed(Int32 Index)
-{
-    if (pPhoneDisplayingMessages == &ms_aPhone[Index])
-        return true;
-    return false;
-}
-
-// PC-only stub with no name or use in any source (was FAKEMATCH #2903; closed as unimprovable, maintainer 2026-11-19)
-// nullsub_234 is written as a free function with its placeholder name: nothing in
-// the exe refers to it, so its class, name and parameters are unknown, and only its address puts it here.
-void nullsub_234()
-{
 }

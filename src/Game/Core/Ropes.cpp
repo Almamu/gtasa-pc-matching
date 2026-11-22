@@ -116,18 +116,6 @@ Int32 CRopes::FindRope(UInt32 ID)
     return -1;
 }
 
-void CRope::ReleasePickedUpObject()
-{
-    if (m_pWinchCarriedObject)
-    {
-        m_pWinchCarriedObject->SetNeverGoStatic(false);
-        m_pWinchCarriedObject->m_nPhysicalFlags.bCarriedByRope = false;
-        m_pWinchCarriedObject = NULL;
-    }
-    m_pWinchHookObject->SetUsesCollision(true);
-    m_WinchDisabled = 60;
-}
-
 void CRope::CreateHookObjectForRope()
 {
     Int32 MI;
@@ -254,6 +242,18 @@ void CRope::Remove()
         delete m_pWinchHookObject;
         m_pWinchHookObject = NULL;
     }
+}
+
+void CRope::ReleasePickedUpObject()
+{
+    if (m_pWinchCarriedObject)
+    {
+        m_pWinchCarriedObject->SetNeverGoStatic(false);
+        m_pWinchCarriedObject->m_nPhysicalFlags.bCarriedByRope = false;
+        m_pWinchCarriedObject = NULL;
+    }
+    m_pWinchHookObject->SetUsesCollision(true);
+    m_WinchDisabled = 60;
 }
 
 void CRope::Render()

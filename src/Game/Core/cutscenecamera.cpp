@@ -25,74 +25,6 @@ enum
 
 float MAX_CUTJUMP_TIME = 32.0f;
 
-void CCamera::LoadPathSplines(int32 fid)
-{
-    // libGTASA's DWARF declares these, unused (constant values or no location, lines 31-41), as Android's text has them
-    bool isLoading = true;
-    int32 filePosn = 0;
-    int32 fileSize = 0;
-    int32 PathPosn = 0;
-    char FloatHolder[15];
-    char ExponentialHolder[15];
-    float ExponentialAsFloat = 0.0f;
-    int ExponentialPosition = 0;
-    int FloatPosition = 0;
-    int SplineType = 0;
-
-    DeleteCutSceneCamDataMemory();
-
-    int32 loading = -1;
-    bool finished = true;
-    int32 num = 0;
-    int32 numTokens; // unused (DWARF line 49, no location)
-    float *pData;
-    char *pLine;
-    char *pToken;
-
-    while ((pLine = CFileLoader::LoadLine(fid)) != NULL)
-    {
-        if (*pLine == '#' || *pLine == '\0')
-            continue;
-
-        if (num == 0)
-        {
-            if (finished)
-            {
-                loading++;
-                if (loading > SPLINE_FRONT)
-                    break;
-
-                sscanf(pLine, "%d", &num);
-                if (loading == SPLINE_FOV || loading == SPLINE_UP)
-                    m_arrPathArray[loading].m_arr_PathData = new float[num * NO_OF_ELEMENTS_IN_FLOAT_PATH + 1];
-                else
-                    m_arrPathArray[loading].m_arr_PathData = new float[num * NO_OF_ELEMENTS_IN_VECTOR_PATH + 1];
-
-                m_arrPathArray[loading].m_arr_PathData[0] = num;
-                pData = &m_arrPathArray[loading].m_arr_PathData[1];
-                finished = false;
-            }
-            else
-            {
-                if (*pLine == ';')
-                    finished = true;
-            }
-        }
-        else
-        {
-            num--;
-
-            pToken = strtok(pLine, ", \t");
-            while (pToken)
-            {
-                *pData = atof(pToken);
-                pData++;
-                pToken = strtok(NULL, ", \t");
-            }
-        }
-    }
-}
-
 void FindSplinePathPositionVector(CVector *pResult, float *pPath, float Timer, UInt32 &ArrayMarker)
 {
     float TimerFraction;
@@ -240,6 +172,74 @@ void FindSplinePathPositionFloat(float *pResult, float *pPath, float Timer, UInt
     else
     {
         *pResult = pPath[ArrayMarker - 3] + TimerFraction * (pPath[ArrayMarker + 1] - pPath[ArrayMarker - 3]);
+    }
+}
+
+void CCamera::LoadPathSplines(int32 fid)
+{
+    // libGTASA's DWARF declares these, unused (constant values or no location, lines 31-41), as Android's text has them
+    bool isLoading = true;
+    int32 filePosn = 0;
+    int32 fileSize = 0;
+    int32 PathPosn = 0;
+    char FloatHolder[15];
+    char ExponentialHolder[15];
+    float ExponentialAsFloat = 0.0f;
+    int ExponentialPosition = 0;
+    int FloatPosition = 0;
+    int SplineType = 0;
+
+    DeleteCutSceneCamDataMemory();
+
+    int32 loading = -1;
+    bool finished = true;
+    int32 num = 0;
+    int32 numTokens; // unused (DWARF line 49, no location)
+    float *pData;
+    char *pLine;
+    char *pToken;
+
+    while ((pLine = CFileLoader::LoadLine(fid)) != NULL)
+    {
+        if (*pLine == '#' || *pLine == '\0')
+            continue;
+
+        if (num == 0)
+        {
+            if (finished)
+            {
+                loading++;
+                if (loading > SPLINE_FRONT)
+                    break;
+
+                sscanf(pLine, "%d", &num);
+                if (loading == SPLINE_FOV || loading == SPLINE_UP)
+                    m_arrPathArray[loading].m_arr_PathData = new float[num * NO_OF_ELEMENTS_IN_FLOAT_PATH + 1];
+                else
+                    m_arrPathArray[loading].m_arr_PathData = new float[num * NO_OF_ELEMENTS_IN_VECTOR_PATH + 1];
+
+                m_arrPathArray[loading].m_arr_PathData[0] = num;
+                pData = &m_arrPathArray[loading].m_arr_PathData[1];
+                finished = false;
+            }
+            else
+            {
+                if (*pLine == ';')
+                    finished = true;
+            }
+        }
+        else
+        {
+            num--;
+
+            pToken = strtok(pLine, ", \t");
+            while (pToken)
+            {
+                *pData = atof(pToken);
+                pData++;
+                pToken = strtok(NULL, ", \t");
+            }
+        }
     }
 }
 

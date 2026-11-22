@@ -856,6 +856,16 @@ CPedAttractor::CPedAttractor(C2dEffect *pEffect, CEntity *pEntity, const int iMo
     }
 }
 
+CPedAttractorManager *GetPedAttractorManager()
+{
+    static CPedAttractorManager *p = NULL;
+    if (p == NULL)
+    {
+        p = new CPedAttractorManager;
+    }
+    return p;
+}
+
 void CPedAttractor::SetTaskForPed(CPed *pPed, CTask *pTask)
 {
     int i;
@@ -1127,16 +1137,6 @@ bool CPedShelterAttractor::BroadcastDeparture(CPed *pLeavingPed)
     return true;
 }
 
-void CPedShelterAttractor::ComputeAttractPos(const int iSlot, CVector &vAttractPos) const
-{
-    if (m_pEffect)
-    {
-        const CVector &vPos = m_vPos;
-        const CVector &vDelta = GetDisplacement(iSlot);
-        vAttractPos = vPos + vDelta;
-    }
-}
-
 
 const int CPedAtmAttractor::ms_iMaxSlots = 5;
 const float CPedAtmAttractor::ms_fSpacing = 1.0f;
@@ -1235,16 +1235,6 @@ const float CPedAttractorManager::ms_fInfluenceDistance = 10.0f;
 // here, where Android has it second: IsApproachable's 0.25 is the one after ms_fInfluenceDistance (86c534)
 const float CPedAttractorManager::ms_fInfluenceCosTheta = 0.25f;
 
-CPedAttractorManager *GetPedAttractorManager()
-{
-    static CPedAttractorManager *p = NULL;
-    if (p == NULL)
-    {
-        p = new CPedAttractorManager;
-    }
-    return p;
-}
-
 // Matches since CPool::GetSlot is the original's if/return (Pool.h): with the ternary, cl jump-threaded GetSlot's NULL
 // straight to the loop's end, where the original works it out into ecx and tests it. QT_SEAT's case ahead of QT_ATM's
 // gives the original's order of the case bodies. It also emits CPool<CPedAttractor>::GetSlot's out-of-line copy (5e9d70)
@@ -1305,6 +1295,32 @@ void CPedAttractorManager::RestoreStuffFromMem()
             }
         }
     }
+}
+
+bool CPedAttractorManager::BroadcastArrival(CPed *pPed, CPedAttractor *pInputAttractor,
+                                            std::vector<CPedAttractor *> &attractors)
+{
+    if (!pInputAttractor)
+        return false;
+
+    CPedAttractor *pAttractor = NULL;
+    int i;
+    const int N = attractors.size();
+    for (i = 0; i < N; i++)
+    {
+        CPedAttractor *p = attractors[i];
+        if (p == pInputAttractor)
+        {
+            pAttractor = p;
+            break;
+        }
+    }
+
+    if (!pAttractor)
+        return false;
+
+    // Android returns true after the call; here the attractor's result is returned
+    return pAttractor->BroadcastArrival(pPed);
 }
 
 CPedAttractor *CPedAttractorManager::RegisterPed(CPed *pPed, C2dEffect *pEffect, CEntity *pEntity, const int iMoveState,
@@ -1378,6 +1394,16 @@ CPedAttractor *CPedAttractorManager::RegisterPed(CPed *pPed, C2dEffect *pEffect,
     return pAttractor;
 }
 
+void CPedShelterAttractor::ComputeAttractPos(const int iSlot, CVector &vAttractPos) const
+{
+    if (m_pEffect)
+    {
+        const CVector &vPos = m_vPos;
+        const CVector &vDelta = GetDisplacement(iSlot);
+        vAttractPos = vPos + vDelta;
+    }
+}
+
 CPedAttractor *CPedAttractorManager::RegisterPedWithAttractor(CPed *pPed, C2dEffect *pEffect, CEntity *pEntity,
                                                               const int iMoveState)
 {
@@ -1449,30 +1475,4 @@ bool CPedAttractorManager::BroadcastArrival(CPed *pPed, CPedAttractor *pAttracto
         return BroadcastArrival(pPed, pAttractor, m_steps);
     }
     return false;
-}
-
-bool CPedAttractorManager::BroadcastArrival(CPed *pPed, CPedAttractor *pInputAttractor,
-                                            std::vector<CPedAttractor *> &attractors)
-{
-    if (!pInputAttractor)
-        return false;
-
-    CPedAttractor *pAttractor = NULL;
-    int i;
-    const int N = attractors.size();
-    for (i = 0; i < N; i++)
-    {
-        CPedAttractor *p = attractors[i];
-        if (p == pInputAttractor)
-        {
-            pAttractor = p;
-            break;
-        }
-    }
-
-    if (!pAttractor)
-        return false;
-
-    // Android returns true after the call; here the attractor's result is returned
-    return pAttractor->BroadcastArrival(pPed);
 }

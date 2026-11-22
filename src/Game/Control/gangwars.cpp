@@ -433,16 +433,6 @@ bool CGangWars::GangWarFightingGoingOn()
     return State != GW_INACTIVE || State2 == GW2_FIGHT;
 }
 
-bool CGangWars::DoesPlayerControlThisZone(CZoneInfo *pZoneInfo)
-{
-    Int32 TotalEnemyStrength = pZoneInfo->aGangStrengths[2] + pZoneInfo->aGangStrengths[0];
-    Int32 PlayerStrength = pZoneInfo->aGangStrengths[1];
-
-    if (PlayerStrength != 0 && PlayerStrength >= TotalEnemyStrength)
-        return true;
-    return false;
-}
-
 // Android's, but for the zone tests against floats, `> 15` for Android's `>= 16`, and the point of attack worked out
 // from pZoneToFightOver, just stored, where Android reads the array again: that read is what puts the original's
 // pZoneToFightOver store first, ahead of the point's arithmetic.
@@ -1323,6 +1313,16 @@ void CGangWars::MakeEnemyGainInfluenceInZone(Int32 Gang, Int32 Points)
 
     if (bPlayerControlsZoneInitially && !DoesPlayerControlThisZone(pZoneInfoToFightOver))
         CStats::IncrementStat(TERRITORIES_LOST, 1.0f);
+}
+
+bool CGangWars::DoesPlayerControlThisZone(CZoneInfo *pZoneInfo)
+{
+    Int32 TotalEnemyStrength = pZoneInfo->aGangStrengths[2] + pZoneInfo->aGangStrengths[0];
+    Int32 PlayerStrength = pZoneInfo->aGangStrengths[1];
+
+    if (PlayerStrength != 0 && PlayerStrength >= TotalEnemyStrength)
+        return true;
+    return false;
 }
 
 bool CGangWars::MakePlayerGainInfluenceInZone(float Perc)

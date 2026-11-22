@@ -20,65 +20,6 @@ static uint16 m_currScanCode = 0xFFFF;
 
 static CPPTriPlantBuffer PPTriPlantBuffer;
 
-CGrassRenderer::CGrassRenderer()
-{
-}
-
-CGrassRenderer::~CGrassRenderer()
-{
-}
-
-void CGrassRenderer::Shutdown()
-{
-}
-
-void CGrassRenderer::SetCurrentScanCode(uint16 currScanCode)
-{
-    m_currScanCode = currScanCode;
-}
-
-void CGrassRenderer::AddTriPlant(PPTriPlant *pSrcPlant, uint32 ePlantModelSet)
-{
-    PPTriPlantBuffer.ChangeCurrentPlantModelsSet(ePlantModelSet);
-
-    PPTriPlant *pDstPlant = PPTriPlantBuffer.GetPPTriPlantPtr(1);
-
-    *pDstPlant = *pSrcPlant;
-
-    PPTriPlantBuffer.IncreaseBufferIndex(ePlantModelSet, 1);
-}
-
-void CGrassRenderer::FlushTriPlantBuffer()
-{
-    PPTriPlantBuffer.Flush();
-}
-
-bool8 CGrassRenderer::SetPlantModelsTab(uint32 index, RpAtomic **plantModels)
-{
-    return PPTriPlantBuffer.SetPlantModelsTab(index, plantModels);
-}
-
-RpAtomic **CGrassRenderer::GetPlantModelsTab(uint32 index)
-{
-    return PPTriPlantBuffer.GetPlantModelsTab(index);
-}
-
-void CGrassRenderer::SetGlobalCameraPos(const CVector &camPos)
-{
-    m_vecCameraPos = camPos;
-}
-
-void CGrassRenderer::SetCloseFarAlphaDist(float closeDist, float farDist)
-{
-    m_closeDist = closeDist;
-    m_farDist = farDist;
-}
-
-void CGrassRenderer::SetGlobalWindBending(float bending)
-{
-    m_windBending = bending;
-}
-
 // 0x5DAB00, labelled calculatePlanLocation in the asm: Android's body, which its header has inline, out of line here as
 // DrawTriPlants calls it
 void CGrassRenderer::GenPointInTriangle(CVector *pRes, const CVector *V1, const CVector *V2, const CVector *V3, float s,
@@ -97,6 +38,39 @@ void CGrassRenderer::GenPointInTriangle(CVector *pRes, const CVector *V1, const 
     pRes->x = a * V1->x + b * V2->x + c * V3->x;
     pRes->y = a * V1->y + b * V2->y + c * V3->y;
     pRes->z = a * V1->z + b * V2->z + c * V3->z;
+}
+
+CGrassRenderer::CGrassRenderer()
+{
+}
+
+CGrassRenderer::~CGrassRenderer()
+{
+}
+
+void CGrassRenderer::Shutdown()
+{
+}
+
+void CGrassRenderer::SetCurrentScanCode(uint16 currScanCode)
+{
+    m_currScanCode = currScanCode;
+}
+
+void CGrassRenderer::SetGlobalCameraPos(const CVector &camPos)
+{
+    m_vecCameraPos = camPos;
+}
+
+void CGrassRenderer::SetCloseFarAlphaDist(float closeDist, float farDist)
+{
+    m_closeDist = closeDist;
+    m_farDist = farDist;
+}
+
+void CGrassRenderer::SetGlobalWindBending(float bending)
+{
+    m_windBending = bending;
 }
 
 static RpMaterial *setMatColourAndTextureCB(RpMaterial *pMat, void *pData)
@@ -121,6 +95,34 @@ static void SetMaterialColourAndTexture(RpAtomic *pAtomic, RwRGBA color, RwTextu
     _pPlantTexture = pTexture;
 
     RpGeometryForAllMaterials(pGeom, setMatColourAndTextureCB, &color);
+}
+
+bool8 CPPTriPlantBuffer::SetPlantModelsTab(uint32 index, RpAtomic **pPlantModels)
+{
+    if (index >= 4)
+        return false;
+
+    m_pPlantModelsTab[index] = pPlantModels;
+    return true;
+}
+
+RpAtomic **CPPTriPlantBuffer::GetPlantModelsTab(uint32 index)
+{
+    if (index >= 4)
+        return NULL;
+
+    RpAtomic **plantModels = m_pPlantModelsTab[index];
+    return plantModels;
+}
+
+bool8 CGrassRenderer::SetPlantModelsTab(uint32 index, RpAtomic **plantModels)
+{
+    return PPTriPlantBuffer.SetPlantModelsTab(index, plantModels);
+}
+
+RpAtomic **CGrassRenderer::GetPlantModelsTab(uint32 index)
+{
+    return PPTriPlantBuffer.GetPlantModelsTab(index);
 }
 
 // Android's body. The alpha is an if/else, as libGTASA's rows have it (the test at 291, the fade at 297; Android stores
@@ -306,20 +308,18 @@ void CPPTriPlantBuffer::IncreaseBufferIndex(int32 pipeMode, int32 amount)
         Flush();
 }
 
-bool8 CPPTriPlantBuffer::SetPlantModelsTab(uint32 index, RpAtomic **pPlantModels)
+void CGrassRenderer::AddTriPlant(PPTriPlant *pSrcPlant, uint32 ePlantModelSet)
 {
-    if (index >= 4)
-        return false;
+    PPTriPlantBuffer.ChangeCurrentPlantModelsSet(ePlantModelSet);
 
-    m_pPlantModelsTab[index] = pPlantModels;
-    return true;
+    PPTriPlant *pDstPlant = PPTriPlantBuffer.GetPPTriPlantPtr(1);
+
+    *pDstPlant = *pSrcPlant;
+
+    PPTriPlantBuffer.IncreaseBufferIndex(ePlantModelSet, 1);
 }
 
-RpAtomic **CPPTriPlantBuffer::GetPlantModelsTab(uint32 index)
+void CGrassRenderer::FlushTriPlantBuffer()
 {
-    if (index >= 4)
-        return NULL;
-
-    RpAtomic **plantModels = m_pPlantModelsTab[index];
-    return plantModels;
+    PPTriPlantBuffer.Flush();
 }

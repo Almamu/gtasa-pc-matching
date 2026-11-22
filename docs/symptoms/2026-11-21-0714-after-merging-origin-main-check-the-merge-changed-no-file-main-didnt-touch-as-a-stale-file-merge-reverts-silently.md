@@ -26,3 +26,18 @@ the only file it touched:
 
 The tag reached main missing, and main had the lever untagged until pay8 (#3676) removed the lever itself. A file
 written from an older copy during the merge looks like part of the merge's resolution, so only this diff shows it.
+
+**A squash can conflict with its own head (rvn3, #3753).** rvn3's branch merged sel2's PR head (#3747) and then added
+"the rows can't tell" notes on the lines sel2 had changed. When #3747 landed as the squash fffacf257, merging
+origin/main into rvn3 conflicted in all three files with such a note: FileLoader_overlay.cpp, PedModelInfo.cpp and
+Automobile.cpp (merge 9f64fd68c). The merge base, 604ac6724, had neither change. Main's side had sel2's lines, and
+the branch had the same lines plus a comment next to them. git sees two different edits of one hunk, even though
+main's edit is already in the branch. Resolve each such conflict to the branch's side. Then check that the merge
+changes nothing main's squash didn't already have:
+
+```sh
+git diff <pre-merge> HEAD --stat                       # empty when main brought only that squash
+git rev-parse HEAD^{tree} <gated-commit>^{tree}         # two equal hashes: the gates' result still holds
+```
+
+For 9f64fd68c the diff against its first parent, 83ba40c8d, is empty. The tree is the one the gates passed.
