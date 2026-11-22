@@ -1244,8 +1244,6 @@ void CPopulation::ManagePopulation()
     }
 }
 
-// Android's nNoOfCollisions isn't kept (the asm never stores it): with it, nRight's first evaluation loads the
-// position's x before the bound radius
 bool CPopulation::TestSafeForRealObject(CDummyObject *pDummy)
 {
     CColModel &cCol = CModelInfo::GetColModel(pDummy->GetModelIndex());
@@ -1258,7 +1256,9 @@ bool CPopulation::TestSafeForRealObject(CDummyObject *pDummy)
     float radius = pDummy->GetBoundRadius();
     pDummy->GetBoundCentre(centre);
 
-    int32 nNoOfCollisions;
+    // libGTASA's location list for nNoOfCollisions (DWARF 1121) holds const 0 from line 1122 until ProcessColModels'
+    // result: an initialiser Android's text lacks
+    int32 nNoOfCollisions = 0;
     static CColPoint aTempColPoints[32];
 
     for (int32 y = nBottom; y <= nTop; y++)
