@@ -14682,6 +14682,7 @@ void CCamera::Process()
     {
         float InterFraction = 0.0f;
         float TargetInterFraction = 0.0f;
+        float TempBeta = 0.0f;
         CVector TempDistanceVec;
 
         TimeInInterpolation = CTimer::GetTimeInMilliseconds() - m_uiTimeTransitionStart;
@@ -14791,6 +14792,8 @@ void CCamera::Process()
             }
             FinalFOV = m_fFOVWhenInterPol + InterValue * (Cams[ActiveCam].FOV - m_fFOVWhenInterPol);
             FinalUp = m_vecUpWhenInterPol + (Cams[ActiveCam].Up - m_vecUpWhenInterPol) * InterValue;
+            TempBeta = Cams[ActiveCam].m_fTrueBeta - m_fBetaWhenInterPol;
+            MakeAngleLessThan180(TempBeta);
 
             FinalFront = TempTargetWhenInterPol - FinalSource;
             StoreValuesDuringInterPol(FinalSource, TempTargetWhenInterPol, FinalUp, FinalFOV);
