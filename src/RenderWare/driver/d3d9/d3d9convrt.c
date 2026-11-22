@@ -149,7 +149,8 @@ _rwD3D9RGBToPixel(void *pixelOut, void *colIn, RwInt32 format)
         break;
 
     /* These two are RWRGBALONG's shifts written out: the macro's (RwUInt32) casts are two more front-end numbers ahead
-       of _rwD3D9RasterSetFromImage (8001e0), whose VC6 room is -31..+1 (one cast keeps, two break it) */
+       of _rwD3D9RasterSetFromImage (8001e0), whose VC6 room is -31..+1 (one cast keeps, two break it; crU's cwprobe on
+       main 85dc4753c after #3777) */
     case rwRASTERFORMAT8888:
         pixel = ((col->alpha << 24) | (col->red << 16) | (col->green << 8) | col->blue);
         break;

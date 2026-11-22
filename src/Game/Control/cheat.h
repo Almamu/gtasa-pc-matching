@@ -158,7 +158,8 @@ public:
 protected:
     // libGTASA's DWARF declares this (cheat.h:324, protected), as Android's header does (its cheat.h:129-130); no
     // libGTASA unit defines it, nor does PC: a payment (#3499) for Stats.cpp's count window (55a780), after the members
-    // cheat.h, carctrl.h and gamelogic.h gained (#2746)
+    // cheat.h, carctrl.h and gamelogic.h gained (#2746). Stats' room is -1..+0 (crU's cwprobe on main 85dc4753c after
+    // #3777)
     static void GenerateCheatHashKeys();
 
 public:
