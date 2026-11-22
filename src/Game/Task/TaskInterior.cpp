@@ -654,13 +654,16 @@ bool CTaskInteriorSitInChair::ProcessPed(CPed *pPed)
             m_updatePedPos = false;
         }
 
-        if (m_taskTimer.IsSet() && m_taskTimer.IsOutOfTime() && m_pAnim->GetAnimId() != ANIM_INT_LOUNGE_CHAIR_OUT)
+        if (m_taskTimer.IsSet() && m_taskTimer.IsOutOfTime())
         {
-            m_pAnim->SetDeleteCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
-            m_pAnim = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_INT_HOUSE_PED,
-                                                   ANIM_INT_LOUNGE_CHAIR_OUT, 1000.0f);
-            m_pAnim->SetFinishCallback(FinishAnimCB, this);
-            m_updatePedPos = true;
+            if (m_pAnim->GetAnimId() != ANIM_INT_LOUNGE_CHAIR_OUT)
+            {
+                m_pAnim->SetDeleteCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
+                m_pAnim = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_INT_HOUSE_PED,
+                                                       ANIM_INT_LOUNGE_CHAIR_OUT, 1000.0f);
+                m_pAnim->SetFinishCallback(FinishAnimCB, this);
+                m_updatePedPos = true;
+            }
         }
 
         if (m_pAnim->GetAnimId() == ANIM_INT_LOUNGE_CHAIR_IN)
@@ -684,20 +687,27 @@ bool CTaskInteriorSitInChair::ProcessPed(CPed *pPed)
 
     if (m_pAnim && m_pAnim->GetAnimId() == ANIM_INT_LOUNGE_CHAIR_LOOP)
     {
-        if (!g_ikChainMan.IsLooking(pPed) && CGeneral::GetRandomNumberInRange(0, 1000) > 980)
+        if (!g_ikChainMan.IsLooking(pPed))
         {
-            InteriorGroup_c *pInteriorGroup = g_interiorMan.GetPedsInteriorGroup(pPed);
-            if (pInteriorGroup == NULL)
-                return false;
-            InteriorInfo_t *pInteriorInfo = NULL;
-            Interior_c *pInterior = NULL;
-            float distSq;
-            pInteriorGroup->FindClosestInteriorInfo(0, pPed->GetPosition(), 10.0f, &pInteriorInfo, &pInterior, &distSq);
-            if (pInteriorInfo)
+            if (CGeneral::GetRandomNumberInRange(0, 1000) > 980)
             {
-                int32 timeToWatch = CGeneral::GetRandomNumberInRange(10000, 20000);
-                g_ikChainMan.LookAt("TaskSitInChair", pPed, NULL, timeToWatch, -1, &pInteriorInfo->pos, false, 0.25f,
-                                    500, 3, false);
+                InteriorGroup_c *pInteriorGroup = g_interiorMan.GetPedsInteriorGroup(pPed);
+
+                if (pInteriorGroup)
+                {
+                    InteriorInfo_t *pInteriorInfo = NULL;
+                    Interior_c *pInterior = NULL;
+                    float distSq;
+
+                    pInteriorGroup->FindClosestInteriorInfo(0, pPed->GetPosition(), 10.0f, &pInteriorInfo, &pInterior,
+                                                            &distSq);
+                    if (pInteriorInfo)
+                    {
+                        int32 timeToWatch = CGeneral::GetRandomNumberInRange(10000, 20000);
+                        g_ikChainMan.LookAt("TaskSitInChair", pPed, NULL, timeToWatch, -1, &pInteriorInfo->pos, false,
+                                            0.25f, 500, 3, false);
+                    }
+                }
             }
         }
     }

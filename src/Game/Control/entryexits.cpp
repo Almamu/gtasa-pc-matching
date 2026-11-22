@@ -1084,21 +1084,23 @@ void CEntryExit::WarpGangWithPlayer(CPed *pPed)
 
             if (!bCanWarp)
                 break;
+            else
+            {
+                CVector vDir;
+                vDir.FromSubtract(pPed->GetPosition(), pMember->GetPosition());
+                vDir.z = 0.0f;
+                vDir.Normalise();
+                float fDesiredHeading = CGeneral::GetRadianAngleBetweenPoints(vDir.x, vDir.y, 0.0f, 0.0f);
+                fDesiredHeading = CGeneral::LimitRadianAngle(fDesiredHeading);
 
-            CVector vDir;
-            vDir.FromSubtract(pPed->GetPosition(), pMember->GetPosition());
-            vDir.z = 0.0f;
-            vDir.Normalise();
-            float fDesiredHeading = CGeneral::GetRadianAngleBetweenPoints(vDir.x, vDir.y, 0.0f, 0.0f);
-            fDesiredHeading = CGeneral::LimitRadianAngle(fDesiredHeading);
-
-            pMember->Teleport(posn, false);
-            pMember->GetPedIntelligence()->FlushImmediately(false);
-            pMember->m_fCurrentHeading = fDesiredHeading;
-            pMember->m_fDesiredHeading = fDesiredHeading;
-            pMember->SetHeading(fDesiredHeading);
-            pMember->SetAreaCode(pPed->GetAreaCode());
-            pMember->m_pLastEntryExit = pPed->m_pLastEntryExit;
+                pMember->Teleport(posn, false);
+                pMember->GetPedIntelligence()->FlushImmediately(false);
+                pMember->m_fCurrentHeading = fDesiredHeading;
+                pMember->m_fDesiredHeading = fDesiredHeading;
+                pMember->SetHeading(fDesiredHeading);
+                pMember->SetAreaCode(pPed->GetAreaCode());
+                pMember->m_pLastEntryExit = pPed->m_pLastEntryExit;
+            }
         }
     }
 }

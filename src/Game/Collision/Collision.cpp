@@ -1766,18 +1766,20 @@ void CCollision::CalculateTrianglePlanes(CColModel *pModel)
 
 void CCollision::CalculateTrianglePlanes(CCollisionData *pColData)
 {
+    CLink<CCollisionData *> *pLink;
+
     if (pColData->m_nNoOfTriangles == 0)
         return;
 
     if (pColData->m_pTrianglePlaneArray)
     {
-        CLink<CCollisionData *> *pLink = pColData->GetLinkPtr();
+        pLink = pColData->GetLinkPtr();
         pLink->Remove();
         ms_colModelCache.GetFirst()->Insert(pLink);
     }
     else
     {
-        CLink<CCollisionData *> *pLink = ms_colModelCache.Insert(pColData);
+        pLink = ms_colModelCache.Insert(pColData);
         if (pLink == NULL)
         {
             CLink<CCollisionData *> *pOldLink = ms_colModelCache.GetLast()->GetPrevious();
