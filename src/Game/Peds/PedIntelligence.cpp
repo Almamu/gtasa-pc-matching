@@ -186,7 +186,7 @@ void CEntityScanner::ScanForEntitiesInRange(const int iScanType, const CPed &ped
         {
             CRepeatSector &sector = CWorld::GetRepeatSector(x, y);
 
-            CPtrListDoubleLink *pEntityPtrList = NULL;
+            CPtrList *pEntityPtrList = NULL;
             switch (iScanType)
             {
             case VEHICLE_SCAN:

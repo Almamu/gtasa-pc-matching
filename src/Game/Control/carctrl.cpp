@@ -259,7 +259,7 @@ void CCarCtrl::SetUpDriverAndPassengersForVehicle(CVehicle *pNewVehicle, Int32 C
     if (CModelInfo::IsCarModel(iModelID))
     {
         const int iVanAnimBlockIndex = CAnimManager::GetAnimationBlockIndex("van");
-        CBaseModelInfo *pVehicleModelInfo = CModelInfo::GetModelInfo(iModelID);
+        CVehicleModelInfo *pVehicleModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(iModelID);
         const int iAnimBlockIndex = pVehicleModelInfo->GetAnimFileIndex();
         if (iAnimBlockIndex == iVanAnimBlockIndex)
         {

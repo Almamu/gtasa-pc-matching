@@ -340,7 +340,7 @@ int32 CFileLoader::LoadTimeObject(const char *pLine)
         }
     }
 
-    CTimeModelInfo *pModelInfo = CModelInfo::AddTimeModel(modelIndex);
+    CAtomicModelInfo *pModelInfo = CModelInfo::AddTimeModel(modelIndex);
     CTimeInfo *pTimeInfo = pModelInfo->GetTimeInfo();
 
     pModelInfo->SetLodDistance(lodDist);
