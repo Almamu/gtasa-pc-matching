@@ -273,6 +273,19 @@ public:
     virtual bool IsInterruptable(const CPed *) const { return false; }
 };
 
+// Android's place (its TaskAnims.h:377), after CTaskSimpleHitFromBack
+class CTaskSimpleHitFromBehind : public CTaskSimpleRunAnim
+{
+public:
+    CTaskSimpleHitFromBehind()
+        : CTaskSimpleRunAnim(ANIM_STD_PED, ANIM_STD_HIT_BEHIND, 4.0f, CTaskTypes::TASK_SIMPLE_HIT_BEHIND,
+                             "HitFromBehind", false)
+    {
+    }
+    virtual CTask *Clone() const { return new CTaskSimpleHitFromBehind(); }  // vtable 1
+    virtual bool IsInterruptable(const CPed *) const { return false; }  // vtable 9
+};
+
 class CTaskSimpleHitFromLeft : public CTaskSimpleRunAnim
 {
 public:
@@ -343,6 +356,18 @@ public:
     }
     virtual CTask *Clone() const { return new CTaskSimpleHitByGunFromRight(); }
     virtual bool IsInterruptable(const CPed *) const { return false; }
+};
+
+// Android's place (its TaskAnims.h:600), after CTaskSimpleHitByGunFromRight
+class CTaskSimpleHitWall : public CTaskSimpleRunAnim
+{
+public:
+    CTaskSimpleHitWall()
+        : CTaskSimpleRunAnim(ANIM_STD_PED, ANIM_STD_HIT_WALL, 4.0f, CTaskTypes::TASK_SIMPLE_HIT_WALL, "HitWall", false)
+    {
+    }
+    virtual CTask *Clone() const { return new CTaskSimpleHitWall(); }  // vtable 1
+    virtual bool IsInterruptable(const CPed *) const { return false; }  // vtable 9
 };
 
 class CTaskSimpleCower : public CTaskSimpleRunAnim
