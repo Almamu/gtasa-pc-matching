@@ -3845,7 +3845,13 @@ stay low (.text 4% either way, .data 96%, mostly zeros) as everything after the 
    COMDATs would come from an object other than the one the original has them among: at 404330 the original has
    `CMaths::Min` among IplStore.cpp's copies, which our IplStore.cpp doesn't emit, so ld takes Physical.cpp's; and the
    other way round, an earlier object of ours emits a copy the original's didn't. Each needs its source to instantiate
-   what the original's did (the same calls of header inlines, the same unused locals).
+   what the original's did (the same calls of header inlines, the same unused locals). Most of that count is a few
+   functions defined out of line in another file than the original's, each of which stretches its object's run over
+   its neighbours' copies. Most were made out of line so that ld would place the copy, as with
+   CTaskComplexLeaveCarAndDie's three in TaskCar.cpp, which are 765 of the 1,379 alone. Put each where Android has it,
+   check it against config/data/'s neighbours of the data it brings, and move its rows to the object that now emits
+   it ([symptom](symptoms/2026-11-22-0500-most-comdats-from-another-object-are-a-few-functions-defined-in-another-file.md),
+   #3751: 1,224 after the first three).
 3. *Names only config/aliases/ joins.* 66 references name what nothing defines under that name: RenderWare's C
    functions declared as C++ in the game (`?RpAnisotPluginAttach@@YAHXZ` for `_RpAnisotPluginAttach`), globals declared
    with another type or name (`?PC_Scratch@@3PAHA` for the `?PC_Scratch@@3PAEA` defined), asm/'s labels (`aColor` for

@@ -8,10 +8,6 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4df060,src/Game/Audio/AEGlobalWeaponAudioEntity.cpp,?ProjectileFire@CAEGlobalWeaponAudioEntity@@AAEXW4eWeaponType@@PAVCPhysical@@H@Z,matching,432,90,,,,
 4df210,src/Game/Audio/AEGlobalWeaponAudioEntity.cpp,?ServiceAmbientGunFire@CAEGlobalWeaponAudioEntity@@QAEXXZ,matching,2192,90,83bf50,32,cc,83bf50
 4dfaa0,src/Game/Audio/AEGlobalWeaponAudioEntity.cpp,?AddAudioEvent@CAEGlobalWeaponAudioEntity@@QAEXHW4eWeaponType@@PAVCPhysical@@@Z,matching,112,90,,,,
-506c40,src/Game/Audio/AEGlobalWeaponAudioEntity.cpp,??1CAEWeaponAudioEntity@@QAE@XZ,matching,16,90,,,,
-506c50,src/Game/Audio/AEGlobalWeaponAudioEntity.cpp,??1CAEGlobalWeaponAudioEntity@@QAE@XZ,matching,112,90,83c5a0,32,cc,83c5a0
-507560,src/Game/Audio/AEGlobalWeaponAudioEntity.cpp,??0CAEWeaponAudioEntity@@QAE@XZ,matching,80,90,,,,
-5075b0,src/Game/Audio/AEGlobalWeaponAudioEntity.cpp,??0CAEGlobalWeaponAudioEntity@@QAE@XZ,matching,192,90,83c610,32,cc,83c610
 84c540,src/Game/Audio/AEGlobalWeaponAudioEntity.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,
 84c560,src/Game/Audio/AEGlobalWeaponAudioEntity.cpp,_$E[_HEADER_CONST_1_50],matching,32,90,,,,
 84c580,src/Game/Audio/AEGlobalWeaponAudioEntity.cpp,_$E[_HEADER_CONST_100_3_6],matching,32,90,,,,
