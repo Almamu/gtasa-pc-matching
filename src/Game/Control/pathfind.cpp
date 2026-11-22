@@ -2293,9 +2293,12 @@ void CPathFind::DoPathSearch(UInt8 GraphType, CVector StartCoors, CNodeAddress S
                     if (bDontGoAgainstTraffic)
                     {
                         CLinkAddress *pLinkAddress = pAdjacentLinks[iRegionIndex];
-                        // FAKEMATCH (#3818): the DWARF's CandidateLink (1714) has no location, so libGTASA never
-                        // sets it; Android's form, pLinkAddress[iNeighbourIndex] passed to IsRegionLoaded and
-                        // FindLinkPointer without it, is 522 bytes off at +1d8
+                        // FAKEMATCH (#3818): libGTASA's rows back Android's form, pLinkAddress[iNeighbourIndex] passed
+                        // to IsRegionLoaded and FindLinkPointer without CandidateLink: the index's load sits on the
+                        // if's row 1863:11 (IsRegionLoaded inlined at 1863, FindLinkPointer at 1865), with no row for
+                        // an assignment where CandidateNode's has one (1850:19). The DWARF's CandidateLink (1714) has
+                        // no location, but neither has CandidateNode, which is set. Android's form is 522 bytes off at
+                        // +1d8
                         CandidateLink = pLinkAddress[iNeighbourIndex];
 
                         if (IsRegionLoaded(CandidateLink))

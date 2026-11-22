@@ -1649,10 +1649,8 @@ void CRunningScript::ShutdownThisScript()
     case CScriptsForBrains::CODE_PED:
     case CScriptsForBrains::CODE_ATTRACTOR_PED:
     {
-        CPed *pPed;
-
         pLocalVariable = GetPointerToLocalVariable(0);
-        pPed = CPools::GetPedPool().GetAt(*pLocalVariable);
+        CPed *pPed = CPools::GetPedPool().GetAt(*pLocalVariable);
         if (pPed)
         {
             pPed->m_nPedFlags.bHasAScriptBrain = false;
@@ -1664,10 +1662,8 @@ void CRunningScript::ShutdownThisScript()
     case CScriptsForBrains::OBJECT_STREAMED:
     case CScriptsForBrains::CODE_OBJECT:
     {
-        CObject *pObject;
-
         pLocalVariable = GetPointerToLocalVariable(0);
-        pObject = CPools::GetObjectPool().GetAt(*pLocalVariable);
+        CObject *pObject = CPools::GetObjectPool().GetAt(*pLocalVariable);
         if (pObject)
             pObject->m_nObjectFlags.ScriptBrainStatus = CObject::OBJECT_SCRIPT_BRAIN_NOT_LOADED;
         break;

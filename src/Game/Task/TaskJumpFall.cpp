@@ -2775,10 +2775,8 @@ CEntity *CTaskSimpleClimb::ScanToGrabSectorList(CPtrList &list, CPed *pPed, CVec
 
 bool CTaskSimpleClimb::CreateColModel()
 {
-    CCollisionData *pColData;
-
     ms_ClimbColModel.AllocateData(22, 0, 0, 0, 0, false);
-    pColData = ms_ClimbColModel.GetCollisionData();
+    CCollisionData *pColData = ms_ClimbColModel.GetCollisionData();
     pColData->m_pSphereArray[0].Set(0.4f, CVector(0.0f, -0.06f, 1.2f), 0, 0, 255);
     pColData->m_pSphereArray[1].Set(0.4f, CVector(0.0f, -0.06f, 1.7f), 1, 1, 255);
     pColData->m_pSphereArray[2].Set(0.4f, CVector(0.0f, -0.06f, 2.2f), 2, 2, 255);
@@ -2887,8 +2885,10 @@ CTaskSimpleJetPack::CTaskSimpleJetPack(const CVector *pVecTargetPos, float fCrui
       m_nStartHover(0),
       m_pTargetEnt(pTargetEnt)
 {
-    // libGTASA's rows 3538/3540/3560 sit on m_nThrustStop's, m_fThrustStrafe's and m_pFxSysL's stores at their lines'
-    // starts (r15c gives our old chained orders' columns at the inner `=`): one store a line, in Android's order
+    // libGTASA's rows 3538/3540 sit on m_nThrustStop's and m_fThrustStrafe's stores at their lines' starts (r15c gives
+    // our old chained orders' columns at the inner `=`): one store a line, in Android's order. Row 3560:12 is the two
+    // FxSys pointers' merged store with the brace on 3562, so they take a line each; column 12 fits either name, so L
+    // before R is Android's order (Android's `m_pFxSysL = m_pFxSysR = NULL;` chain is 2 bytes off at +ba)
     m_nThrustStop = 0;
     m_nThrustFwd = 0;
     m_fThrustStrafe = 0.0f;

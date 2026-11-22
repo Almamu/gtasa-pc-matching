@@ -557,9 +557,8 @@ bool CTaskSimpleHoldEntity::ProcessPed(CPed *pPed)
                 (pTaskPickUp->GetTargetOffset()->x != 0.0f || pTaskPickUp->GetTargetOffset()->y != 0.0f))
             {
                 CVector vecTargetPos = m_pHoldEntity->GetMatrix() * *pTaskPickUp->GetTargetOffset();
-                float fDotProd;
                 vecTargetPos -= pPed->GetPosition();
-                fDotProd = DotProduct(vecTargetPos, pPed->GetMatrix().GetRight());
+                float fDotProd = DotProduct(vecTargetPos, pPed->GetMatrix().GetRight());
                 pPed->m_extractedVelocity.x += fDotProd / CTimer::GetTimeStep() * DEFAULT_PICKUP_SLIDE_SPEED;
                 fDotProd = DotProduct(vecTargetPos, pPed->GetMatrix().GetForward());
                 pPed->m_extractedVelocity.y += fDotProd / CTimer::GetTimeStep() * DEFAULT_PICKUP_SLIDE_SPEED;
