@@ -323,7 +323,10 @@ void CBirds::Render()
             if (CSprite::CalcScreenCoors(BirdMat.GetTranslate(), &ScreenCoors, &ScaleX, &ScaleY, false, true))
             {
                 float DisplayOrientation = pBird->Orientation;
-                BirdMat.yz = BirdMat.xz = 0.0f;
+                // libGTASA's row 1160:16 is on xz's `=` with no row for yz (r15c splice exact). Android's
+                // `xz = yz = 0.0f` fits too, but stores yz first (2 bytes off here)
+                BirdMat.xz = 0.0f;
+                BirdMat.yz = 0.0f;
                 BirdMat.zz = pBird->Scale;
                 BirdMat.xx = pBird->Scale * CMaths::Cos(DisplayOrientation);
                 BirdMat.yx = -pBird->Scale * CMaths::Sin(DisplayOrientation);

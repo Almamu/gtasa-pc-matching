@@ -2689,7 +2689,8 @@ void CTaskSimpleGangDriveBy::PlayerTarget(CPed *pPed)
     if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_AIMWEAPON_FROMCAR ||
         TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_TWOPLAYER_IN_CAR_AND_SHOOTING)
     {
-        m_bInWeaponRange = m_bInRangeToShoot = true;
+        m_bInRangeToShoot = true;
+        m_bInWeaponRange = true;
         int8 nChosenFireDirection = -1;
         CVector vecFront = TheCamera.Cams[TheCamera.ActiveCam].Front;
         if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_TWOPLAYER_IN_CAR_AND_SHOOTING)
