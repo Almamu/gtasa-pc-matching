@@ -343,10 +343,10 @@ void FxManager_c::SetWindData(RwV3d *dir, float *strength)
 
 void FxManager_c::FreeUpParticle()
 {
-    // FAKEMATCH (#3818): libGTASA's DWARF has `bool8 done` (line 944, false then the call's result) and pFxSys in the
-    // loop's block (950); Android's `bool8 done = false; while (!done) { ...; FxSystem_c *pFxSys = ...; if
-    // (!pFxSys->m_mustCreatePrts) done = pFxSys->m_bpPtr->FreePrtFromSystem(pFxSys); }` (rows 946:2, 953:7, 955:16)
-    // is 44 bytes off at +0 (ebx/edi pushes); the do-while below has no row backing
+    // FAKEMATCH (#3818): libGTASA's DWARF has `bool8 done` (line 944, location list 0, then 1) and pFxSys in the loop's
+    // block (950); Android's `bool8 done = false; while (!done) { ...; FxSystem_c *pFxSys = ...; if
+    // (!pFxSys->m_mustCreatePrts) done = pFxSys->m_bpPtr->FreePrtFromSystem(pFxSys); }` (rows 946:2, 953:7, 955:16) is
+    // 44 bytes off at +0 (ebx/edi pushes); the do-while below has no row backing
     FxSystem_c *pFxSys;
 
     do

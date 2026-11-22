@@ -9,24 +9,27 @@ source didn't have it)?
 **Try:** ask whether the bytes rule the local out, trying it at every position the DWARF scope allows that doesn't
 contradict the declaration line:
 
-- **The bytes rule it out: RV note.** cl 13 keeps an unused CRGBA's four stores wherever it's declared, so if PC's
-  source had the local, PC's bytes would have those stores. Where they don't, PC differs from Android's text. nol7
+- **The bytes rule it out: RV note.** PC's `CRGBA::CRGBA(r, g, b, a)` is out of line (7170c0, color.cpp), so an
+  unused `CRGBA x(r, g, b, a)` is a call cl 13 keeps wherever it's declared: if PC's source had the local, PC's bytes
+  would have that call. Where they don't, PC differs from Android's text. It's the call, not the stores: with an inline
+  constructor cl 13 drops an unused local entirely (aud25, a local class with CRGBA's inline body in AddRain: 0
+  failed), so the same argument doesn't hold for a type whose constructor is inline. nol7
   (#3823) noted six this way, on the coordinator's correction after first tagging them: CExplosion::Update's
   `dummyColor` (DWARF 1024, +14 bytes, Explosion.cpp:149), CPed::ProcessBuoyancy's `dummyColor` (2728, +210,
   Ped.cpp:1622), CPed::PlayFootSteps' `colSand` (4877, +24, Ped.cpp:3065), CAutomobile::UpdateWheelMatrix's
-  `rgbaSplashWaterColor` (6917, +72, Automobile.cpp:5617), CPostEffects::Render's `fogcol` (2640, +11,
+  `rgbaSplashWaterColor` (6917, +72, Automobile.cpp:5620), CPostEffects::Render's `fogcol` (2640, +11,
   PostEffects.cpp:1680) and CWeather::AddRain's `dummyCol` (1208, +3, weather.cpp:678):
 
   ```cpp
-        // RV: libGTASA declares unused CRGBA dummyColor (DWARF line 2728); cl 13 keeps an unused CRGBA's stores, and
-        // PC has none, so PC's source didn't have it
+        // RV: libGTASA declares unused CRGBA dummyColor (DWARF line 2728); declared, it calls PC's out-of-line
+        // CRGBA::CRGBA(r, g, b, a) (7170c0), and PC's code here makes no such call, so PC's source didn't have it
   ```
 
 - **The bytes don't rule it out: `FAKEMATCH (#3818)` tag.** A different allocation or schedule, with no code the
   original would have to contain, is what cl does with the original's text. CPickups::DoPickUpEffects' unused
   `bool bDoLightEffect` (DWARF 2147, const 1) moves a spill slot from `[esp+0x10]` to `[esp+0x14]` at all six positions,
   8 bytes from +258 with no store added (nol8, #3825, pickups.cpp:593). SetupLighting's `float LightMult` takes a stack
-  slot (nol7, Renderer.cpp:652). And where any position gives PC's bytes, nothing is ruled out either: CWeaponEffects::
+  slot (nol7, Renderer.cpp:660). And where any position gives PC's bytes, nothing is ruled out either: CWeaponEffects::
   Render's `m_fSpread` (DWARF 385) is 10 bytes off from +a10 at its block's start, but the same bytes after the
   inner if/else or at the block's end, places its declaration line rules out (rct, #3820, WeaponEffects.cpp:214).
 
