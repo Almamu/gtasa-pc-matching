@@ -77,7 +77,6 @@ Counted on 2026-11-21 (lib12), with `string.obj`'s `_Iosb`/`_Locbase` constants 
 | HASP4 | `asm/text`, 77 files (401000-403d60) | 11,616 | no object of it under `deps/` (above) |
 | Import tables | `asm/imports/00858000` (the IAT) | 0x378 | the dump's IAT holds the loader's addresses, not the linker's (imports.py) |
 | Import tables | `asm/rdata/008a1fa4` (delay-load hint/names) | 0x40 | the padding after odd-length names is the linker's buffer, not zeros (imports.py) |
-| D3DX | `asm/data/008dd0cc` | 0x14 | five pointers to D3DX's strings that no d3dx9.lib member has as a section (lib9) |
 | C runtime | `asm/rdata/0088df44` | 0x6c | zeros between `strupr.obj`'s scope table and the first `.rdata$r`; no section of LIBCMT, LIBCPMT or DELAYIMP has them |
 | C runtime | `asm/data/008a5a4c` | 0x34 | zeros between `crt0init.obj`'s `__xt_z` (the last `.CRT$X*` entry) and the game's first `.data` (streaming.cpp's, 8a5a80); no section has them |
 | C runtime? | `asm/rdata/00858378`, `00858380` | 0x24 | zeros after the IAT, before `string.obj`'s `_Iosb<int>` constants (85839c); no linked member has a zero section there to account for them |
