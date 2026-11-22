@@ -221,7 +221,7 @@ void CDarkel::StartFrenzy(eWeaponType ArgWeaponType, Int32 ArgTimeLimit, UInt16 
                           GxtChar *pArgStartMessage, Int32 Arg2ndModelToKill, Int32 Arg3rdModelToKill,
                           Int32 Arg4thModelToKill, bool ArgStandardSoundAndMessages, bool bArgNeedHeadShot)
 {
-    int32 Player;
+    Int32 Player;
     eWeaponType RealWeaponType;
 
     CGameLogic::ClearSkip(false);

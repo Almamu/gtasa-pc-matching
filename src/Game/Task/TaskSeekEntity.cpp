@@ -66,41 +66,6 @@ void CEntitySeekPosCalculatorFixedPos::ComputeEntitySeekPos(const CPed &ped, con
     CPedGeometryAnalyser::ComputeClearTarget(ped, m_vecPos, vSeekPos);
 }
 
-void CEntitySeekPosCalculatorVehicleId::ComputeEntitySeekPos(const CPed &ped, const CEntity &entity,
-                                                             CVector &vSeekPos) const
-{
-    CVector pos = entity.GetPosition();
-    CVector forward = entity.GetForward();
-    CVector right = entity.GetRight();
-
-    CColModel *colModel = &CModelInfo::GetColModel(entity.GetModelIndex());
-    CVector bBoxMin = colModel->GetBoundBoxMin();
-    CVector bBoxMax = colModel->GetBoundBoxMax();
-
-    // m_posId 0 to 2: beside the left side, at its front, middle and back; 3 to 5: the same beside the right side
-    CVector vTarget;
-    if (m_posId < 3)
-    {
-        vTarget.FromAdd(pos, right * (bBoxMin.x - 0.5f));
-
-        if (m_posId == 0)
-            vTarget.FromAdd(forward * (bBoxMax.y * 0.5f), vTarget);
-        else if (m_posId == 2)
-            vTarget.FromAdd(forward * (bBoxMin.y * 0.5f), vTarget);
-    }
-    else
-    {
-        vTarget.FromAdd(pos, right * (bBoxMax.x + 0.5f));
-
-        if (m_posId == 3)
-            vTarget.FromAdd(forward * (bBoxMax.y * 0.5f), vTarget);
-        else if (m_posId == 5)
-            vTarget.FromAdd(forward * (bBoxMin.y * 0.5f), vTarget);
-    }
-
-    vSeekPos = vTarget;
-}
-
 CFollowLeaderOffSets::CFollowLeaderOffSets()
 {
     m_fScale = 1.0f;
@@ -126,30 +91,6 @@ CFollowLeaderOffSets::CFollowLeaderOffSets()
     m_movingOffsets[7] = CVector2D(m_fScale, -2.0f * (m_fScale + offset));
 }
 
-const CFollowLeaderOffSets CTaskComplexFollowLeaderInFormation::ms_offsets;
-const float CTaskComplexFollowLeaderInFormation::ms_fMaxDistanceToLeader = -1.0f;
-
-CTaskComplexFollowLeaderInFormation::CTaskComplexFollowLeaderInFormation(CPedGroup *pPedGroup, CPed *pLeader,
-                                                                         const int x, const int y,
-                                                                         const float fMaxDistanceToLeader)
-    : m_pPedGroup(pPedGroup),
-      m_pLeader(pLeader),
-      m_iMoveState(PEDMOVE_WALK),
-      m_fMaxDistanceToLeader(fMaxDistanceToLeader)
-{
-    {
-        const CVector2D &v = ms_offsets.GetOffSet(x, y);
-        m_vOffset.x = v.x;
-        m_vOffset.y = v.y;
-        m_vOffset.z = 0;
-    }
-
-    if (m_pLeader)
-    {
-        REGISTER_REFERENCE(m_pLeader, (CEntity **)&m_pLeader);
-    }
-}
-
 CTaskComplexFollowLeaderInFormation::CTaskComplexFollowLeaderInFormation(CPedGroup *pPedGroup, CPed *pLeader,
                                                                          const CVector &vOffset,
                                                                          const float fMaxDistanceToLeader)
@@ -164,6 +105,9 @@ CTaskComplexFollowLeaderInFormation::CTaskComplexFollowLeaderInFormation(CPedGro
         REGISTER_REFERENCE(m_pLeader, (CEntity **)&m_pLeader);
     }
 }
+
+const CFollowLeaderOffSets CTaskComplexFollowLeaderInFormation::ms_offsets;
+const float CTaskComplexFollowLeaderInFormation::ms_fMaxDistanceToLeader = -1.0f;
 
 CTaskComplexFollowLeaderInFormation::~CTaskComplexFollowLeaderInFormation()
 {
@@ -253,7 +197,7 @@ CTask *CTaskComplexFollowLeaderInFormation::ControlSubTask(CPed *pPed)
         {
             if (CPedGroups::GetPedsGroup(pPed) == NULL)
             {
-                const float diff2 =
+                float diff2 =
                     m_pLeader->m_pMyVehicle->GetBoundRadius() * m_pLeader->m_pMyVehicle->GetBoundRadius();
                 CVector vDiff;
                 vDiff.FromSubtract(pPed->GetPosition(), m_pLeader->GetPosition());
@@ -413,11 +357,11 @@ CTask *CTaskComplexFollowLeaderAnyMeans::ControlSubTask(CPed *pPed)
     if (m_pLeader == NULL)
         return NULL;
 
-    CTask *pSubTask = m_pSubTask;
-    if (pSubTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_FOLLOW_LEADER_IN_FORMATION &&
+    CTask *pReturnTask = m_pSubTask;
+    if (pReturnTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_FOLLOW_LEADER_IN_FORMATION &&
         m_pLeader->m_nPedFlags.bInVehicle)
-        pSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_SEEK_ENTITY_ANY_MEANS, pPed);
-    return pSubTask;
+        pReturnTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_SEEK_ENTITY_ANY_MEANS, pPed);
+    return pReturnTask;
 }
 
 CTask *CTaskComplexFollowLeaderAnyMeans::CreateSubTask(const int iSubTaskType, const CPed *pPed) const
@@ -527,34 +471,34 @@ CTask *CTaskComplexSeekEntityAiming::ControlSubTask(CPed *pPed)
     vDiff.z = 0;
     const float f2 = vDiff.MagnitudeSqr();
 
-    CTaskSimpleUseGun *pUseGun = (CTaskSimpleUseGun *)pPed->GetPedIntelligence()->GetTaskSecondaryAttack();
+    CTaskSimpleUseGun *pTaskUseGun = (CTaskSimpleUseGun *)pPed->GetPedIntelligence()->GetTaskSecondaryAttack();
     switch (m_pSubTask->GetTaskType())
     {
     case CTaskTypes::TASK_COMPLEX_SEEK_ENTITY:
         if (f2 < m_fAimRadius * m_fAimRadius)
         {
-            if (pUseGun == NULL)
+            if (pTaskUseGun == NULL)
             {
                 pPed->GetPedIntelligence()->AddTaskSecondaryAttack(
                     new CTaskSimpleUseGun(m_pTargetEntity, CVector(0.0f, 0.0f, 0.0f), GCOMMAND_AIM, 1, false));
             }
-            else if (pUseGun->GetTaskType() == CTaskTypes::TASK_SIMPLE_USE_GUN)
+            else if (pTaskUseGun->GetTaskType() == CTaskTypes::TASK_SIMPLE_USE_GUN)
             {
-                pUseGun->ControlGun(pPed, m_pTargetEntity, GCOMMAND_AIM);
+                pTaskUseGun->ControlGun(pPed, m_pTargetEntity, GCOMMAND_AIM);
             }
         }
         else
         {
-            if (pUseGun && pUseGun->GetTaskType() == CTaskTypes::TASK_SIMPLE_USE_GUN)
+            if (pTaskUseGun && pTaskUseGun->GetTaskType() == CTaskTypes::TASK_SIMPLE_USE_GUN)
             {
-                pUseGun->ControlGun(pPed, m_pTargetEntity, GCOMMAND_END_LEISURE);
+                pTaskUseGun->ControlGun(pPed, m_pTargetEntity, GCOMMAND_END_LEISURE);
             }
         }
         break;
     case CTaskTypes::TASK_SIMPLE_STAND_STILL:
-        if (pUseGun && pUseGun->GetTaskType() == CTaskTypes::TASK_SIMPLE_USE_GUN)
+        if (pTaskUseGun && pTaskUseGun->GetTaskType() == CTaskTypes::TASK_SIMPLE_USE_GUN)
         {
-            pUseGun->ControlGun(pPed, m_pTargetEntity, GCOMMAND_AIM);
+            pTaskUseGun->ControlGun(pPed, m_pTargetEntity, GCOMMAND_AIM);
         }
         if (f2 >= m_fSeekRadius * m_fSeekRadius)
         {
@@ -566,15 +510,6 @@ CTask *CTaskComplexSeekEntityAiming::ControlSubTask(CPed *pPed)
     }
     return m_pSubTask;
 }
-
-
-const float CTaskComplexFollowPedFootsteps::ms_fKeepWithinRadius = 1.4f;
-const float CTaskComplexFollowPedFootsteps::ms_fTooCloseRadius = 0.35f;
-const float CTaskComplexFollowPedFootsteps::ms_fGotoPointRadius = 0.01f;
-const float CTaskComplexFollowPedFootsteps::ms_fRunToKeepUpRadius = 3.5f;
-const uint32 CTaskComplexFollowPedFootsteps::ms_iMsecsInterval = 166;
-const uint32 CTaskComplexFollowPedFootsteps::ms_iLosFreq = 500;
-const float CTaskComplexFollowPedFootsteps::ms_fSeekEntityRadius = 8.0f;
 
 CTaskComplexFollowPedFootsteps::CTaskComplexFollowPedFootsteps(CPed *pTargetPed)
     : m_pTargetPed(pTargetPed),
@@ -594,23 +529,19 @@ CTaskComplexFollowPedFootsteps::CTaskComplexFollowPedFootsteps(CPed *pTargetPed)
         m_PointRoute->Clear();
 }
 
-CTaskComplexFollowPedFootsteps::~CTaskComplexFollowPedFootsteps()
-{
-    if (m_pTargetPed)
-    {
-        m_pTargetPed->CleanUpOldReference((CEntity **)&m_pTargetPed);
-    }
-    if (m_PointRoute)
-    {
-        delete m_PointRoute;
-        m_PointRoute = NULL;
-    }
-}
-
 bool CTaskComplexFollowPedFootsteps::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
 {
     return m_pSubTask->MakeAbortable(pPed, iPriority, pEvent);
 }
+
+
+const float CTaskComplexFollowPedFootsteps::ms_fKeepWithinRadius = 1.4f;
+const float CTaskComplexFollowPedFootsteps::ms_fTooCloseRadius = 0.35f;
+const float CTaskComplexFollowPedFootsteps::ms_fGotoPointRadius = 0.01f;
+const float CTaskComplexFollowPedFootsteps::ms_fRunToKeepUpRadius = 3.5f;
+const uint32 CTaskComplexFollowPedFootsteps::ms_iMsecsInterval = 166;
+const uint32 CTaskComplexFollowPedFootsteps::ms_iLosFreq = 500;
+const float CTaskComplexFollowPedFootsteps::ms_fSeekEntityRadius = 8.0f;
 
 CTask *CTaskComplexFollowPedFootsteps::CreateSubTask(const int iTaskType, const CPed *pPed)
 {
@@ -824,5 +755,74 @@ CTask *CTaskComplexFollowPedFootsteps::ControlSubTask(CPed *pPed)
     if (newTaskType != CTaskTypes::TASK_NONE && m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
         pNewSubTask = CreateSubTask(newTaskType, pPed);
     return pNewSubTask;
+}
+
+void CEntitySeekPosCalculatorVehicleId::ComputeEntitySeekPos(const CPed &ped, const CEntity &entity,
+                                                             CVector &vSeekPos) const
+{
+    CVector pos = entity.GetPosition();
+    CVector forward = entity.GetForward();
+    CVector right = entity.GetRight();
+
+    CColModel *colModel = &CModelInfo::GetColModel(entity.GetModelIndex());
+    CVector bBoxMin = colModel->GetBoundBoxMin();
+    CVector bBoxMax = colModel->GetBoundBoxMax();
+
+    // m_posId 0 to 2: beside the left side, at its front, middle and back; 3 to 5: the same beside the right side
+    CVector vTarget;
+    if (m_posId < 3)
+    {
+        vTarget.FromAdd(pos, right * (bBoxMin.x - 0.5f));
+
+        if (m_posId == 0)
+            vTarget.FromAdd(forward * (bBoxMax.y * 0.5f), vTarget);
+        else if (m_posId == 2)
+            vTarget.FromAdd(forward * (bBoxMin.y * 0.5f), vTarget);
+    }
+    else
+    {
+        vTarget.FromAdd(pos, right * (bBoxMax.x + 0.5f));
+
+        if (m_posId == 3)
+            vTarget.FromAdd(forward * (bBoxMax.y * 0.5f), vTarget);
+        else if (m_posId == 5)
+            vTarget.FromAdd(forward * (bBoxMin.y * 0.5f), vTarget);
+    }
+
+    vSeekPos = vTarget;
+}
+
+CTaskComplexFollowLeaderInFormation::CTaskComplexFollowLeaderInFormation(CPedGroup *pPedGroup, CPed *pLeader,
+                                                                         const int x, const int y,
+                                                                         const float fMaxDistanceToLeader)
+    : m_pPedGroup(pPedGroup),
+      m_pLeader(pLeader),
+      m_iMoveState(PEDMOVE_WALK),
+      m_fMaxDistanceToLeader(fMaxDistanceToLeader)
+{
+    {
+        const CVector2D &v = ms_offsets.GetOffSet(x, y);
+        m_vOffset.x = v.x;
+        m_vOffset.y = v.y;
+        m_vOffset.z = 0;
+    }
+
+    if (m_pLeader)
+    {
+        REGISTER_REFERENCE(m_pLeader, (CEntity **)&m_pLeader);
+    }
+}
+
+CTaskComplexFollowPedFootsteps::~CTaskComplexFollowPedFootsteps()
+{
+    if (m_pTargetPed)
+    {
+        m_pTargetPed->CleanUpOldReference((CEntity **)&m_pTargetPed);
+    }
+    if (m_PointRoute)
+    {
+        delete m_PointRoute;
+        m_PointRoute = NULL;
+    }
 }
 

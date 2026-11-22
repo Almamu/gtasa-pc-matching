@@ -1028,7 +1028,7 @@ void CMenuManager::CheckCodesForControls(int WhereInputHasCameFrom)
 
 void CMenuManager::SaveStatsToFile()
 {
-    char *StatsString;
+    Char *StatsString;
     char StatsDate[12];
     char *MissionName;
     FILE *fid;
@@ -2220,10 +2220,13 @@ void CMenuManager::UserInput()
                 }
                 break;
             }
-            else if (DisplayTheMouse)
+            else
             {
-                CurrentMouseOption = oldOption;
-                CurrentOption = oldOption;
+                if (DisplayTheMouse)
+                {
+                    CurrentMouseOption = oldOption;
+                    CurrentOption = oldOption;
+                }
             }
         }
     }

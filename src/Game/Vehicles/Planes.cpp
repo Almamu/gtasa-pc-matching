@@ -259,7 +259,7 @@ void CPlane::ProcessControl()
 
     if (m_fxSysFire)
     {
-        m_fireTime += (int32)(-1000.0f * (CTimer::GetTimeStep() * 0.02f));
+        m_fireTime -= CTimer::GetTimeElapsedInMilliseconds();
 
         RwMatrix fireMat;
         m_fxSysFire->GetCompositeMatrix(&fireMat);
@@ -1289,11 +1289,14 @@ void CPlane::PreRender()
 
             if (m_nSuspensionHydraulics >= HARRIER_NOZZLE_SWITCH_LIMIT)
                 DoHeliDustEffect(thrust, 2.0f);
-            else if (m_fxSysHeliDust)
+            else
             {
-                m_fxSysHeliDust->Kill();
-                m_fxSysHeliDust = NULL;
-                m_heliDustRatio = 0.0f;
+                if (m_fxSysHeliDust)
+                {
+                    m_fxSysHeliDust->Kill();
+                    m_fxSysHeliDust = NULL;
+                    m_heliDustRatio = 0.0f;
+                }
             }
 
             RwMatrix *pNozzleMat1 = RwFrameGetMatrix(m_aCarNodes[CAR_WHEEL_LM]);

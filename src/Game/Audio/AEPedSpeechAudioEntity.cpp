@@ -94,23 +94,6 @@ const char *aAudioPedTypeNames[PED_TYPE_END] = {"PED_TYPE_GEN",  "PED_TYPE_EMG",
 // real name unknown: an array here, where libGTASA's DWARF has PAIN_CJ_STRAIN_VOLUME_OFFSET_FIT and the others; named from its use in GetSpeechContextVolumeOffset (was unk_8c8120)
 float aSpeechContextVolumeOffsets[5] = {-18.0f, -21.0f, -6.0f, 3.0f, -12.0f};
 
-CAEPedSpeechAudioEntity::CAEPedSpeechAudioEntity()
-{
-    b_Initialised = false;
-    m_PedType = PED_TYPE_GEN;
-    m_bPlayingSpeech = false;
-    m_bSpeechDisabled = false;
-    m_bSpeechDisabledForScriptSpeech = false;
-    m_pGameEntity = NULL;
-
-    m_pSound = NULL;
-    m_SoundID = -1;
-    m_BankID = -1;
-    m_PedSpeechSlotID = -1;
-    m_fEventVolume = -100.0f;
-    m_LastUsedGlobalSpeechContext = -1;
-}
-
 // The probability and event tests are two ifs, as libGTASA's rows have them (#2598): r15c merges the two returns' tests
 // onto the first if's line, so line 235's event compare (`cmp r6, #0x34`) sits at the condition's start, column 6,
 // as two ifs put it; Android's one || puts it on the || (column 59 in its text). The || would also lose the match:
@@ -820,153 +803,6 @@ void CAEPedSpeechAudioEntity::EnableAllPedSpeech()
     s_bAllSpeechDisabled = false;
 }
 
-// The base mood gets its value in each arm of the mission-passed test, the mood its fallback in the switch's default,
-// and PC's case bodies run calm, wanted 4+, wanted 2-3, mission passed (Android's order has wanted 2-3 second)
-Int16 CAEPedSpeechAudioEntity::GetCurrentCJMood()
-{
-    CPlayerPed *pPlayerPed;
-    UInt32 nCurrentTime;
-    Bool8 bFat;
-    Bool8 bWellDressed;
-    Bool8 bGangBanging;
-    Int16 nBaseMood;
-    Int16 nMood;
-    Int16 nNumGangMembers;
-    Int16 i;
-    nCurrentTime = CTimer::GetTimeInMilliseconds();
-
-    pPlayerPed = FindPlayerPed();
-    if (!pPlayerPed)
-        return MOOD_CR;
-
-    if (CStats::GetStatValue(RESPECT_CLOTHES) >= AE_WELL_DRESSED && CStats::GetStatValue(FASHION_BUDGET) >= AE_WELL_DRESSED_BUDGET)
-        bWellDressed = true;
-    else
-        bWellDressed = false;
-
-    bGangBanging = false;
-    nNumGangMembers = CPedGroups::ms_groups[FindPlayerPed()->GetPlayerData()->m_PlayerGroup]
-                          .GetGroupMembership()
-                          ->CountMembersExcludingLeader();
-    if (nNumGangMembers > 1)
-    {
-        bGangBanging = true;
-    }
-    else if (nNumGangMembers == 1)
-    {
-        CPedGroupMembership *pMembership =
-            CPedGroups::ms_groups[FindPlayerPed()->GetPlayerData()->m_PlayerGroup].GetGroupMembership();
-        for (i = 0; i < CPedGroupMembership::MAX_NUM_MEMBERS; i++)
-        {
-            CPed *pMember = pMembership->GetMember(i);
-            if (pMember)
-            {
-                if (pMember->GetPedType() == PEDTYPE_GANG2)
-                    bGangBanging = true;
-                // CJ's homies count as gang members too. The voice pairs start on line 1292, column 7, in the
-                // original, with m_VoiceID's load at column 39 and the first pair's `&&` at 66: VOICE_GNG_RYDER
-                // fits with no spaces around its `==`. Only Ryder first gives the original's code (armv7 and arm64);
-                // the other two pairs' order can't be told apart (their compares are on line 0 in both). PC's has
-                // Sweet before Smoke.
-                else if ((pMember->m_PedSpeechAudioEntity.m_VoiceID == VOICE_GNG_RYDER &&
-                          pMember->m_PedSpeechAudioEntity.m_PedType == PED_TYPE_GANG) ||
-                         (pMember->m_PedSpeechAudioEntity.m_VoiceID == VOICE_GNG_SWEET &&
-                          pMember->m_PedSpeechAudioEntity.m_PedType == PED_TYPE_GANG) ||
-                         (pMember->m_PedSpeechAudioEntity.m_VoiceID == VOICE_GNG_SMOKE &&
-                          pMember->m_PedSpeechAudioEntity.m_PedType == PED_TYPE_GANG))
-                    bGangBanging = true;
-            }
-        }
-    }
-
-    if (IsCJDressedInForGangSpeech())
-        bGangBanging = true;
-
-    bFat = CStats::GetStatValue(FAT) >= AE_FAT &&
-           CStats::GetStatValue(BODY_MUSCLE) < (CStats::GetStatValue(FAT) - AE_FAT_MINUS_MUSCLE);
-
-    if (pPlayerPed->GetWantedLevel() > 3)
-    {
-        nBaseMood = MOOD_PR;
-    }
-    else if (pPlayerPed->GetWantedLevel() > 1)
-    {
-        nBaseMood = MOOD_AR;
-    }
-    else
-    {
-        if (CTheScripts::LastMissionPassedTime != 0xffffffff)
-        {
-            if (nCurrentTime >= CTheScripts::LastMissionPassedTime)
-            {
-                if (nCurrentTime < CTheScripts::LastMissionPassedTime + 180000)
-                    nBaseMood = MOOD_WR;
-                else
-                    nBaseMood = MOOD_CR;
-            }
-            else
-            {
-                CTheScripts::LastMissionPassedTime = nCurrentTime;
-                nBaseMood = MOOD_CR;
-            }
-        }
-        else
-            nBaseMood = MOOD_CR;
-    }
-
-    if (s_nCJMoodOverrideTime > nCurrentTime)
-    {
-        if (s_nCJBasicMood != -1)
-            nBaseMood = s_nCJBasicMood;
-        if (s_nCJGangBanging != -1)
-            bGangBanging = s_nCJGangBanging;
-        if (s_nCJFat != -1)
-            bFat = s_nCJFat;
-        if (s_nCJWellDressed != -1)
-            bWellDressed = s_nCJWellDressed;
-    }
-
-    // CJ's mood picks his voice: MOOD_<A|C|P|W><R|G|F|D>. The first letter is the base mood (wanted level 2-3,
-    // calm, wanted level 4 and up, a mission passed in the last three minutes), the second how he looks or who's
-    // with him (regular, gang members or gang clothes, fat, well dressed); only a calm CJ can sound fat or dressed up.
-    switch (nBaseMood)
-    {
-    case MOOD_CR:
-        if (bGangBanging)
-            nMood = MOOD_CG;
-        else if (bFat)
-            nMood = MOOD_CF;
-        else if (bWellDressed)
-            nMood = MOOD_CD;
-        else
-            nMood = MOOD_CR;
-        break;
-    case MOOD_PR:
-        if (bGangBanging)
-            nMood = MOOD_PG;
-        else
-            nMood = MOOD_PR;
-        break;
-    case MOOD_AR:
-        if (bGangBanging)
-            nMood = MOOD_AG;
-        else
-            nMood = MOOD_AR;
-        break;
-    case MOOD_WR:
-        if (bGangBanging)
-            nMood = MOOD_WG;
-        else
-            nMood = MOOD_WR;
-        break;
-    default:
-        nMood = MOOD_CR;
-        break;
-    }
-
-    return nMood;
-}
-
 void CAEPedSpeechAudioEntity::SetCJMood(Int16 nBasicMood, UInt32 nTimeInMilliseconds, Int16 nGangBanging, Int16 nFat,
                                         Int16 nWellDressed)
 {
@@ -1362,6 +1198,153 @@ Bool8 CAEPedSpeechAudioEntity::IsCJDressedInForGangSpeech()
         return true;
 
     return false;
+}
+
+// The base mood gets its value in each arm of the mission-passed test, the mood its fallback in the switch's default,
+// and PC's case bodies run calm, wanted 4+, wanted 2-3, mission passed (Android's order has wanted 2-3 second)
+Int16 CAEPedSpeechAudioEntity::GetCurrentCJMood()
+{
+    CPlayerPed *pPlayerPed;
+    UInt32 nCurrentTime;
+    Bool8 bFat;
+    Bool8 bWellDressed;
+    Bool8 bGangBanging;
+    Int16 nBaseMood;
+    Int16 nMood;
+    Int16 nNumGangMembers;
+    Int16 i;
+    nCurrentTime = CTimer::GetTimeInMilliseconds();
+
+    pPlayerPed = FindPlayerPed();
+    if (!pPlayerPed)
+        return MOOD_CR;
+
+    if (CStats::GetStatValue(RESPECT_CLOTHES) >= AE_WELL_DRESSED && CStats::GetStatValue(FASHION_BUDGET) >= AE_WELL_DRESSED_BUDGET)
+        bWellDressed = true;
+    else
+        bWellDressed = false;
+
+    bGangBanging = false;
+    nNumGangMembers = CPedGroups::ms_groups[FindPlayerPed()->GetPlayerData()->m_PlayerGroup]
+                          .GetGroupMembership()
+                          ->CountMembersExcludingLeader();
+    if (nNumGangMembers > 1)
+    {
+        bGangBanging = true;
+    }
+    else if (nNumGangMembers == 1)
+    {
+        CPedGroupMembership *pMembership =
+            CPedGroups::ms_groups[FindPlayerPed()->GetPlayerData()->m_PlayerGroup].GetGroupMembership();
+        for (i = 0; i < CPedGroupMembership::MAX_NUM_MEMBERS; i++)
+        {
+            CPed *pMember = pMembership->GetMember(i);
+            if (pMember)
+            {
+                if (pMember->GetPedType() == PEDTYPE_GANG2)
+                    bGangBanging = true;
+                // CJ's homies count as gang members too. The voice pairs start on line 1292, column 7, in the
+                // original, with m_VoiceID's load at column 39 and the first pair's `&&` at 66: VOICE_GNG_RYDER
+                // fits with no spaces around its `==`. Only Ryder first gives the original's code (armv7 and arm64);
+                // the other two pairs' order can't be told apart (their compares are on line 0 in both). PC's has
+                // Sweet before Smoke.
+                else if ((pMember->m_PedSpeechAudioEntity.m_VoiceID == VOICE_GNG_RYDER &&
+                          pMember->m_PedSpeechAudioEntity.m_PedType == PED_TYPE_GANG) ||
+                         (pMember->m_PedSpeechAudioEntity.m_VoiceID == VOICE_GNG_SWEET &&
+                          pMember->m_PedSpeechAudioEntity.m_PedType == PED_TYPE_GANG) ||
+                         (pMember->m_PedSpeechAudioEntity.m_VoiceID == VOICE_GNG_SMOKE &&
+                          pMember->m_PedSpeechAudioEntity.m_PedType == PED_TYPE_GANG))
+                    bGangBanging = true;
+            }
+        }
+    }
+
+    if (IsCJDressedInForGangSpeech())
+        bGangBanging = true;
+
+    bFat = CStats::GetStatValue(FAT) >= AE_FAT &&
+           CStats::GetStatValue(BODY_MUSCLE) < (CStats::GetStatValue(FAT) - AE_FAT_MINUS_MUSCLE);
+
+    if (pPlayerPed->GetWantedLevel() > 3)
+    {
+        nBaseMood = MOOD_PR;
+    }
+    else if (pPlayerPed->GetWantedLevel() > 1)
+    {
+        nBaseMood = MOOD_AR;
+    }
+    else
+    {
+        if (CTheScripts::LastMissionPassedTime != 0xffffffff)
+        {
+            if (nCurrentTime >= CTheScripts::LastMissionPassedTime)
+            {
+                if (nCurrentTime < CTheScripts::LastMissionPassedTime + 180000)
+                    nBaseMood = MOOD_WR;
+                else
+                    nBaseMood = MOOD_CR;
+            }
+            else
+            {
+                CTheScripts::LastMissionPassedTime = nCurrentTime;
+                nBaseMood = MOOD_CR;
+            }
+        }
+        else
+            nBaseMood = MOOD_CR;
+    }
+
+    if (s_nCJMoodOverrideTime > nCurrentTime)
+    {
+        if (s_nCJBasicMood != -1)
+            nBaseMood = s_nCJBasicMood;
+        if (s_nCJGangBanging != -1)
+            bGangBanging = s_nCJGangBanging;
+        if (s_nCJFat != -1)
+            bFat = s_nCJFat;
+        if (s_nCJWellDressed != -1)
+            bWellDressed = s_nCJWellDressed;
+    }
+
+    // CJ's mood picks his voice: MOOD_<A|C|P|W><R|G|F|D>. The first letter is the base mood (wanted level 2-3,
+    // calm, wanted level 4 and up, a mission passed in the last three minutes), the second how he looks or who's
+    // with him (regular, gang members or gang clothes, fat, well dressed); only a calm CJ can sound fat or dressed up.
+    switch (nBaseMood)
+    {
+    case MOOD_CR:
+        if (bGangBanging)
+            nMood = MOOD_CG;
+        else if (bFat)
+            nMood = MOOD_CF;
+        else if (bWellDressed)
+            nMood = MOOD_CD;
+        else
+            nMood = MOOD_CR;
+        break;
+    case MOOD_PR:
+        if (bGangBanging)
+            nMood = MOOD_PG;
+        else
+            nMood = MOOD_PR;
+        break;
+    case MOOD_AR:
+        if (bGangBanging)
+            nMood = MOOD_AG;
+        else
+            nMood = MOOD_AR;
+        break;
+    case MOOD_WR:
+        if (bGangBanging)
+            nMood = MOOD_WG;
+        else
+            nMood = MOOD_WR;
+        break;
+    default:
+        nMood = MOOD_CR;
+        break;
+    }
+
+    return nMood;
 }
 
 Int16 CAEPedSpeechAudioEntity::GetSoundAndBankIDs(Int16 GlobalSpeechContext, Int16 *pSpecificSpeechContext)
@@ -2244,4 +2227,21 @@ void CAEPedlessSpeechAudioEntity::StopCurrentSpeech()
         m_bPlayingSpeech = false;
         m_PedSpeechSlotID = -1;
     }
+}
+
+CAEPedSpeechAudioEntity::CAEPedSpeechAudioEntity()
+{
+    b_Initialised = false;
+    m_PedType = PED_TYPE_GEN;
+    m_bPlayingSpeech = false;
+    m_bSpeechDisabled = false;
+    m_bSpeechDisabledForScriptSpeech = false;
+    m_pGameEntity = NULL;
+
+    m_pSound = NULL;
+    m_SoundID = -1;
+    m_BankID = -1;
+    m_PedSpeechSlotID = -1;
+    m_fEventVolume = -100.0f;
+    m_LastUsedGlobalSpeechContext = -1;
 }

@@ -2,7 +2,6 @@
 
 #include "babinary.h"
 #include "baerr.h"
-#include "rwstring.h"
 
 #include <stdio.h>
 #include <string.h>

@@ -730,7 +730,7 @@ bool CExplosion::AddExplosion(CEntity *pExplodingEntity, CEntity *pEntExplosionO
 
                 pos.z = CWorld::FindGroundZFor3DCoord(pos.x, pos.y, pos.z + 3.0f, &bFoundGround, NULL);
 
-                float dist = CMaths::Abs(pos.z - pExplosion->m_vecExplosionPosition.z);
+                const float dist = CMaths::Abs(pos.z - pExplosion->m_vecExplosionPosition.z);
 
                 if (bFoundGround && dist < 10.0f)
                     gFireManager.StartFire(pos, 0.8f, i != 0, pExplosion->m_pEntExplosionOwner,

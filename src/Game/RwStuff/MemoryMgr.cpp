@@ -62,52 +62,6 @@ void *CMemoryMgr::InternalMalloc(size_t size)
     return gMainHeap.Malloc(size);
 }
 
-void *CMemoryMgr::InternalRealloc(void *pMem, size_t size)
-{
-    void *pNewMem;
-
-    if (InHeap(pMem, gScratchPadHeap))
-    {
-        pNewMem = gScratchPadHeap.Realloc(pMem, size);
-    }
-    else if (InHeap(pMem, gSmallHeap))
-    {
-        if (size <= SMALL_HEAP_MAX_ALLOC)
-        {
-            pNewMem = gSmallHeap.Realloc(pMem, size);
-        }
-        else
-        {
-            pNewMem = InternalMalloc(size);
-
-            if (pNewMem)
-            {
-                memcpy(pNewMem, pMem, CMaths::Min(size, CMemoryHeap::GetMemorySize(pMem)));
-                Free(pMem);
-            }
-        }
-    }
-    else
-    {
-        if (size > SMALL_HEAP_MAX_ALLOC)
-        {
-            pNewMem = gMainHeap.Realloc(pMem, size);
-        }
-        else
-        {
-            pNewMem = InternalMalloc(size);
-
-            if (pNewMem)
-            {
-                memcpy(pNewMem, pMem, CMaths::Min(size, CMemoryHeap::GetMemorySize(pMem)));
-                Free(pMem);
-            }
-        }
-    }
-
-    return pNewMem;
-}
-
 void *CMemoryMgr::Malloc(size_t size, uint32)
 {
     return malloc(size);
@@ -131,15 +85,6 @@ void *CMemoryMgr::Calloc(size_t numObj, size_t sizeObj, uint32)
 void CMemoryMgr::InitScratchPad()
 {
     gScratchPadHeap.Init(PC_Scratch, 16384, false);
-}
-
-void *CMemoryMgr::MallocFromScratchPad(size_t size)
-{
-    void *pMem = gScratchPadHeap.Malloc(size);
-
-    RegisterMalloc(pMem);
-
-    return pMem;
 }
 
 void *CMemoryMgr::MallocAlignFromScratchPad(size_t size, size_t align)
@@ -226,39 +171,6 @@ void CMemoryMgr::InitMemoryTracking(int32 numIds)
     }
 }
 
-void CMemoryMgr::RegisterMalloc(void *pMem)
-{
-    int32 size = CMemoryHeap::GetBlockSize(pMem);
-    int32 id = CMemoryHeap::GetBlockId(pMem);
-
-    m_memUsed += size;
-    m_blocksUsed++;
-
-    if (id != -1)
-    {
-        m_pMemUsedArray[id] += size;
-        m_pBlockArray[id]++;
-    }
-}
-
-void CMemoryMgr::RegisterFree(void *pMem)
-{
-    if (pMem == NULL)
-        return;
-
-    int32 size = CMemoryHeap::GetBlockSize(pMem);
-    int32 id = CMemoryHeap::GetBlockId(pMem);
-
-    m_memUsed -= size;
-    m_blocksUsed--;
-
-    if (id != -1)
-    {
-        m_pMemUsedArray[id] -= size;
-        m_pBlockArray[id]--;
-    }
-}
-
 int32 CMemoryMgr::GetMemoryUsed(int32 id)
 {
     return m_pMemUsedArray[id];
@@ -297,6 +209,94 @@ void *mallocAlignPC(int32 size, int32 align)
 void freeAlignPC(void *pMem)
 {
     CMemoryMgr::Free(*((void **)pMem - 1));
+}
+
+void *CMemoryMgr::InternalRealloc(void *pMem, size_t size)
+{
+    void *pNewMem;
+
+    if (InHeap(pMem, gScratchPadHeap))
+    {
+        pNewMem = gScratchPadHeap.Realloc(pMem, size);
+    }
+    else if (InHeap(pMem, gSmallHeap))
+    {
+        if (size <= SMALL_HEAP_MAX_ALLOC)
+        {
+            pNewMem = gSmallHeap.Realloc(pMem, size);
+        }
+        else
+        {
+            pNewMem = InternalMalloc(size);
+
+            if (pNewMem)
+            {
+                memcpy(pNewMem, pMem, CMaths::Min(size, CMemoryHeap::GetMemorySize(pMem)));
+                Free(pMem);
+            }
+        }
+    }
+    else
+    {
+        if (size > SMALL_HEAP_MAX_ALLOC)
+        {
+            pNewMem = gMainHeap.Realloc(pMem, size);
+        }
+        else
+        {
+            pNewMem = InternalMalloc(size);
+
+            if (pNewMem)
+            {
+                memcpy(pNewMem, pMem, CMaths::Min(size, CMemoryHeap::GetMemorySize(pMem)));
+                Free(pMem);
+            }
+        }
+    }
+
+    return pNewMem;
+}
+
+void *CMemoryMgr::MallocFromScratchPad(size_t size)
+{
+    void *pMem = gScratchPadHeap.Malloc(size);
+
+    RegisterMalloc(pMem);
+
+    return pMem;
+}
+
+void CMemoryMgr::RegisterMalloc(void *pMem)
+{
+    int32 size = CMemoryHeap::GetBlockSize(pMem);
+    int32 id = CMemoryHeap::GetBlockId(pMem);
+
+    m_memUsed += size;
+    m_blocksUsed++;
+
+    if (id != -1)
+    {
+        m_pMemUsedArray[id] += size;
+        m_pBlockArray[id]++;
+    }
+}
+
+void CMemoryMgr::RegisterFree(void *pMem)
+{
+    if (pMem == NULL)
+        return;
+
+    int32 size = CMemoryHeap::GetBlockSize(pMem);
+    int32 id = CMemoryHeap::GetBlockId(pMem);
+
+    m_memUsed -= size;
+    m_blocksUsed--;
+
+    if (id != -1)
+    {
+        m_pMemUsedArray[id] -= size;
+        m_pBlockArray[id]--;
+    }
 }
 
 // CreateSemaphoreA, for fuckoff below: nothing else in this file uses the Windows API

@@ -263,5 +263,5 @@ void CPedModelInfo::SetClump(RpClump *pClump)
 
     RpClumpForAllAtomics((RpClump *)m_pRwObject, SetAtomicRendererCB, (void *)CVisibilityPlugins::RenderPedCB);
 
-    RpHAnimHierarchy *pHierarchy = GetAnimHierarchyFromClump(pClump);
+    RpHAnimHierarchy *pHierarchy = GETANIMHIERARCHYFROMCLUMP(pClump);
 }

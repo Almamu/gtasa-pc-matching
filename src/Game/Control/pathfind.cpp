@@ -996,7 +996,7 @@ UInt8 CPathFind::GeneratePedCreationCoors(float CentreX, float CentreY, float Mi
 
             if (DistNode1 < TestDistSqr && pNode1->Density > DensityWeAreLookingFor)
             {
-                Int32 adj = pNode1->NumberAdjNodes;
+                int32 adj = pNode1->NumberAdjNodes;
 
                 if (adj)
                 {

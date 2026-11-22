@@ -940,10 +940,13 @@ RpAtomic *CVehicleModelInfo::SetAtomicRendererCB_Boat(RpAtomic *pAtomic, void *p
         CVisibilityPlugins::SetAtomicRenderCallback(pAtomic, CVisibilityPlugins::RenderVehicleHiDetailCB_Boat);
     else if (strstr(pName, "_vlo"))
         CVisibilityPlugins::SetAtomicRenderCallback(pAtomic, CVisibilityPlugins::RenderVehicleLoDetailCB_Boat);
-    else if (hasAlpha)
-        CVisibilityPlugins::SetAtomicRenderCallback(pAtomic, CVisibilityPlugins::RenderVehicleHiDetailAlphaCB_Boat);
     else
-        CVisibilityPlugins::SetAtomicRenderCallback(pAtomic, CVisibilityPlugins::RenderVehicleHiDetailCB_Boat);
+    {
+        if (hasAlpha)
+            CVisibilityPlugins::SetAtomicRenderCallback(pAtomic, CVisibilityPlugins::RenderVehicleHiDetailAlphaCB_Boat);
+        else
+            CVisibilityPlugins::SetAtomicRenderCallback(pAtomic, CVisibilityPlugins::RenderVehicleHiDetailCB_Boat);
+    }
 
     HideDamagedAtomicCB(pAtomic, NULL);
 
@@ -1652,7 +1655,8 @@ int32 CVehicleModelInfo::GetNumRemaps()
 
 void CVehicleModelInfo::AddRemap(int16 txdIndex)
 {
-    m_remaps[GetNumRemaps()] = txdIndex;
+    int32 index = GetNumRemaps();
+    m_remaps[index] = txdIndex;
 }
 
 void CVehicleModelInfo::AddWheelUpgrade(int32 wheelClass, int32 model)

@@ -2,12 +2,6 @@
 
 CPool<CQuadTreeNode, CQuadTreeNode> *CQuadTreeNode::ms_pQuadTreeNodePool;
 
-void CQuadTreeNode::InitPool()
-{
-    if (ms_pQuadTreeNodePool == NULL)
-        ms_pQuadTreeNodePool = new CPool<CQuadTreeNode, CQuadTreeNode>(400, "QuadTreeNodes");
-}
-
 void *CQuadTreeNode::operator new(size_t nSize)
 {
     return ms_pQuadTreeNodePool->New();
@@ -18,17 +12,50 @@ void CQuadTreeNode::operator delete(void *pVoid)
     ms_pQuadTreeNodePool->Delete((CQuadTreeNode *)pVoid);
 }
 
+bool CQuadTreeNode::InSector(const CRect &bb, int32 sectorIndex)
+{
+    CRect newBB = m_rect;
+
+    if (m_Depth == 0)
+        return false;
+
+    switch (sectorIndex)
+    {
+    case TOP_LEFT:
+        newBB.right = (newBB.right + newBB.left) * 0.5f;
+        newBB.bottom = (newBB.top + newBB.bottom) * 0.5f;
+        break;
+    case TOP_RIGHT:
+        newBB.left = (newBB.right + newBB.left) * 0.5f;
+        newBB.bottom = (newBB.top + newBB.bottom) * 0.5f;
+        break;
+    case BOTTOM_LEFT:
+        newBB.right = (newBB.right + newBB.left) * 0.5f;
+        newBB.top = (newBB.top + newBB.bottom) * 0.5f;
+        break;
+    case BOTTOM_RIGHT:
+        newBB.left = (newBB.right + newBB.left) * 0.5f;
+        newBB.top = (newBB.top + newBB.bottom) * 0.5f;
+        break;
+    }
+
+    if (newBB.DoesIntersect(bb))
+        return true;
+
+    return false;
+}
+
 CQuadTreeNode::CQuadTreeNode(const CRect &bb, Int32 Depth)
     : m_rect(bb),
       m_Depth(Depth)
 {
-    for (int32 i = 0; i < NUM_CHILDREN; i++)
+    for (Int32 i = 0; i < NUM_CHILDREN; i++)
         mp_Children[i] = NULL;
 }
 
 CQuadTreeNode::~CQuadTreeNode()
 {
-    for (int32 i = 0; i < NUM_CHILDREN; i++)
+    for (Int32 i = 0; i < NUM_CHILDREN; i++)
     {
         if (mp_Children[i])
             delete mp_Children[i];
@@ -203,39 +230,6 @@ Int32 CQuadTreeNode::FindSector(const CVector2D &Position)
     }
 }
 
-bool CQuadTreeNode::InSector(const CRect &bb, int32 sectorIndex)
-{
-    CRect newBB = m_rect;
-
-    if (m_Depth == 0)
-        return false;
-
-    switch (sectorIndex)
-    {
-    case TOP_LEFT:
-        newBB.right = (newBB.right + newBB.left) * 0.5f;
-        newBB.bottom = (newBB.top + newBB.bottom) * 0.5f;
-        break;
-    case TOP_RIGHT:
-        newBB.left = (newBB.right + newBB.left) * 0.5f;
-        newBB.bottom = (newBB.top + newBB.bottom) * 0.5f;
-        break;
-    case BOTTOM_LEFT:
-        newBB.right = (newBB.right + newBB.left) * 0.5f;
-        newBB.top = (newBB.top + newBB.bottom) * 0.5f;
-        break;
-    case BOTTOM_RIGHT:
-        newBB.left = (newBB.right + newBB.left) * 0.5f;
-        newBB.top = (newBB.top + newBB.bottom) * 0.5f;
-        break;
-    }
-
-    if (newBB.DoesIntersect(bb))
-        return true;
-
-    return false;
-}
-
 void CQuadTreeNode::AddItem(void *p_vData, const CRect &bb)
 {
     if (m_Depth == 0)
@@ -324,4 +318,10 @@ void CQuadTreeNode::DeleteItem(void *p_vData, const CRect &bb)
         if (InSector(bb, i))
             mp_Children[i]->DeleteItem(p_vData, bb);
     }
+}
+
+void CQuadTreeNode::InitPool()
+{
+    if (ms_pQuadTreeNodePool == NULL)
+        ms_pQuadTreeNodePool = new CPool<CQuadTreeNode, CQuadTreeNode>(400, "QuadTreeNodes");
 }

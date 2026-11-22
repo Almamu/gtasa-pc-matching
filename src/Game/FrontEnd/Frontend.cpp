@@ -251,7 +251,7 @@ void CMenuManager::InitialiseChangedLanguageSettings(bool ReInitControls)
     {
         bFrontEnd_ReloadObrTxtGxt = false;
         CTimer::Stop();
-        char MissionTextToReload[8];
+        Char MissionTextToReload[8];
         TheText.GetNameOfLoadedMissionText(MissionTextToReload);
         if (CGame::bMissionPackGame > 0)
             TheText.Load(true);

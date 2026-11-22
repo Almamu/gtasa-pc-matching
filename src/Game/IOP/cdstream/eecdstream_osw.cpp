@@ -78,7 +78,7 @@ void CdStreamShutdown()
         CloseHandle(cdThread);
 
         {
-            int i;
+            int32 i;
 
             for (i = 0; i < gNumChannels; i++)
                 CloseHandle(gpReadInfo[i].semaphore);
@@ -205,7 +205,7 @@ DWORD WINAPI CdStreamThread(LPVOID data)
     volatile CdStreamReadInfo *pReadInfo;
     DWORD BytesRead;
     DWORD BytesTransferred;
-    int i;
+    int32 i;
 
     while (true)
     {

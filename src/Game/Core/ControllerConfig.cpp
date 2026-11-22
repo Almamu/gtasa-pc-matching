@@ -2288,9 +2288,9 @@ char *CControllerConfigManager::GetControllerSettingTextKeyBoard(e_ControllerAct
                                                                     eControllerType ArrayToEnter)
 {
     static char ActionText[50];
-    UInt8 AsciiText[5];
+    unsigned char AsciiText[5];
 
-    Int32 i;
+    int i;
 
     ActionText[0] = 0;
 
@@ -2540,7 +2540,10 @@ Int32 CControllerConfigManager::GetControllerKeyAssociatedWithAction(e_Controlle
 
 void CControllerConfigManager::UpdateJoyButtonState(int PadID)
 {
-    memset(m_arrJoyButtonState, 0, sizeof(m_arrJoyButtonState));
+    int Button;
+
+    for (Button = 0; Button < MAX_NO_POSSIBLE_BUTTON_RESPONSES; Button++)
+        m_arrJoyButtonState[Button] = false;
 
     for (int ButtonNo = 0; ButtonNo < MAX_NO_POSSIBLE_BUTTON_RESPONSES; ButtonNo++)
         m_arrJoyButtonState[ButtonNo] = m_NewJoyState.rgbButtons[ButtonNo] >> 7;

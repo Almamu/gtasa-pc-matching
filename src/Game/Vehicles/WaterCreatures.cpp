@@ -229,14 +229,11 @@ void WaterCreature_c::Update(float deltaTime)
                     m_pObject->SetHeading(m_targetHeading);
             }
         }
-        else
+        else if (!m_speedBurstMult && CGeneral::GetRandomNumberInRange(0, 1000) < 8)
         {
-            if (!m_speedBurstMult && CGeneral::GetRandomNumberInRange(0, 1000) < 8)
-            {
-                m_speedBurstMult = CGeneral::GetRandomNumberInRange(5, 15);
-                m_speedBurstTime = 0;
-                m_speedBurstLength = CGeneral::GetRandomNumberInRange(1000, 2500);
-            }
+            m_speedBurstMult = CGeneral::GetRandomNumberInRange(5, 15);
+            m_speedBurstTime = 0;
+            m_speedBurstLength = CGeneral::GetRandomNumberInRange(1000, 2500);
         }
 
         float speed = m_speed;

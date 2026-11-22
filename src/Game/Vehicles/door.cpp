@@ -116,20 +116,17 @@ bool CDoor::Process(CVehicle *pVehicle, CVector &vecOldMoveSpeed, CVector &vecOl
         m_fAngVel *= CMaths::Pow(fRate, CTimer::GetTimeStep());
         m_fAngVel -= m_fAngle * DOOR_SPRING_RATE_CHASSIS * CTimer::GetTimeStep();
     }
-    else
+    else if (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
+        m_fAngVel *= DOOR_DAMP_RATE_BOAT;
+    else if (pVehicle->GetModelIndex() == MODEL_FIRELA)
     {
-        if (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
-            m_fAngVel *= DOOR_DAMP_RATE_BOAT;
-        else if (pVehicle->GetModelIndex() == MODEL_FIRELA)
-        {
-            m_fAngVel *= DOOR_DAMP_RATE_FIRETRUCK;
-            m_fAngVel -= m_fAngle * DOOR_SPRING_RATE_FIRETRUCK * CTimer::GetTimeStep();
-        }
-        else if (m_nDirn & DOOR_FLAG_BONNET)
-            m_fAngVel *= DOOR_DAMP_RATE_BONNET;
-        else
-            m_fAngVel *= DOOR_DAMP_RATE;
+        m_fAngVel *= DOOR_DAMP_RATE_FIRETRUCK;
+        m_fAngVel -= m_fAngle * DOOR_SPRING_RATE_FIRETRUCK * CTimer::GetTimeStep();
     }
+    else if (m_nDirn & DOOR_FLAG_BONNET)
+        m_fAngVel *= DOOR_DAMP_RATE_BONNET;
+    else
+        m_fAngVel *= DOOR_DAMP_RATE;
 
     float fCapSpeed = DOOR_SPEED_MAX_CAPPED;
     if (m_nDirn & DOOR_FLAG_SPRING)

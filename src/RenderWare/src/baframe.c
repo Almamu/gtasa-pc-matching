@@ -85,13 +85,9 @@ static RwFrame *rwFrameCloneRecurse(RwFrame *oldFrame, RwFrame *newRoot)
         newRoot = newFrame;
     }
 
-    newFrame->object.type = oldFrame->object.type;
-    newFrame->object.subType = oldFrame->object.subType;
-    newFrame->object.flags = oldFrame->object.flags;
-    newFrame->object.privateFlags = oldFrame->object.privateFlags;
+    rwObjectCopy(newFrame, oldFrame);
 
     rwLinkListInitialize(&newFrame->objectList);
-    rwObjectSetParent(newFrame, NULL);
 
     newFrame->modelling = oldFrame->modelling;
 

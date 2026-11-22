@@ -26,11 +26,9 @@ struct rwFrameGlobals
 /* defined in baframe.c */
 extern RwPluginRegistry frameTKList;
 
-/* functions (defined in baframe.c) */
+/* functions (defined in baframe.c) that rwcore.h doesn't declare (it has _rwFrameInit, _rwFrameCloneAndLinkClones
+   and _rwFramePurgeClone) */
 void *_rwFrameOpen(void *instance, RwInt32 offset, RwInt32 size);
 void *_rwFrameClose(void *instance, RwInt32 offset, RwInt32 size);
-RwFrame *_rwFrameCloneAndLinkClones(RwFrame *root);
-RwFrame *_rwFramePurgeClone(RwFrame *root);
-void _rwFrameInit(RwFrame *frame);
 void _rwFrameInternalDeInit(RwFrame *frame);
 RwInt32 _rwFrameSetStaticPluginsSize(RwInt32 size);

@@ -798,11 +798,14 @@ void CCoronas::RegisterCorona(UInt32 ID, CEntity *pAttachedToEntity, UInt8 R, UI
         aCoronas[Index].Identifier = ID;
         NumCoronas++;
     }
-    else if (aCoronas[Index].FadedIntensity == 0 && Intensity == 0)
+    else
     {
-        aCoronas[Index].Identifier = 0;
-        NumCoronas--;
-        return;
+        if (aCoronas[Index].FadedIntensity == 0 && Intensity == 0)
+        {
+            aCoronas[Index].Identifier = 0;
+            NumCoronas--;
+            return;
+        }
     }
 
     aCoronas[Index].Red = R;

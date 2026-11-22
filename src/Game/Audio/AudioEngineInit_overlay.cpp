@@ -36,6 +36,32 @@
 #include "../FrontEnd/loadingscreen.h"
 #include "../Maths/Maths.h"
 
+Int16 CAEAudioHardware::AllocateChannels(UInt16 NumChannels)
+{
+    // an early return when there aren't enough channels: the copy inlined into CAudioEngine::Initialise then keeps the
+    // found-a-slot block right after the loop, as the original does
+    if (NumChannels > m_nAvailableChannels || NumChannels < 1)
+        return -1;
+
+    // PC has 64 channels, where Android has 30
+    // Android tests and steps by the array element itself. The original reads it once (movzx to 32 bits) and tests it
+    // signed (jle) before adding the same register: an int local. On the element itself, even cast to int, cl folds
+    // the <= 0 into an unsigned 16-bit test and reads the element again for the step
+    for (int Channel = 0; Channel < 64;)
+    {
+        int ChannelsInUse = m_ClientChannelAllocationList[Channel];
+        if (ChannelsInUse <= 0)
+        {
+            m_ClientChannelAllocationList[Channel] = NumChannels;
+            m_nAvailableChannels -= NumChannels;
+            return Channel;
+        }
+        Channel += ChannelsInUse;
+    }
+
+    return -1;
+}
+
 Bool8 CAECutsceneTrackManager::Initialise(int HardwareClientHandle)
 {
     m_nHardwareClientHandle = HardwareClientHandle;
@@ -178,32 +204,6 @@ void CAEPoliceScannerAudioEntity::StaticInitialise()
     s_pPSControlling = NULL;
     s_pCurrentSlots = NULL;
     s_fVolumeOffset = 0.0f;
-}
-
-Int16 CAEAudioHardware::AllocateChannels(UInt16 NumChannels)
-{
-    // an early return when there aren't enough channels: the copy inlined into CAudioEngine::Initialise then keeps the
-    // found-a-slot block right after the loop, as the original does
-    if (NumChannels > m_nAvailableChannels || NumChannels < 1)
-        return -1;
-
-    // PC has 64 channels, where Android has 30
-    // Android tests and steps by the array element itself. The original reads it once (movzx to 32 bits) and tests it
-    // signed (jle) before adding the same register: an int local. On the element itself, even cast to int, cl folds
-    // the <= 0 into an unsigned 16-bit test and reads the element again for the step
-    for (int Channel = 0; Channel < 64;)
-    {
-        int ChannelsInUse = m_ClientChannelAllocationList[Channel];
-        if (ChannelsInUse <= 0)
-        {
-            m_ClientChannelAllocationList[Channel] = NumChannels;
-            m_nAvailableChannels -= NumChannels;
-            return Channel;
-        }
-        Channel += ChannelsInUse;
-    }
-
-    return -1;
 }
 
 Bool8 CAESoundManager::Initialise()

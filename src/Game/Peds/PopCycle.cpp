@@ -13,6 +13,7 @@
 #include "../ModelInfo/ClumpModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/PedModelInfo.h"
+#include "../Pipes/CustomBuildingRenderer.h"
 #include "../Renderer/Streaming.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Renderer/weather.h"
@@ -21,14 +22,6 @@ class CDarkel
 {
 public:
     static bool FrenzyOnGoing();
-};
-
-
-class CCustomBuildingDNPipeline
-{
-    static float m_fDNBalanceParam;
-public:
-    static float GetDNBalanceParam() { return m_fDNBalanceParam; }
 };
 
 uint8 CPopCycle::m_nMaxNumPeds[12][POPCYCLE_TIMESOFWEEK][POPCYCLE_ZONETYPES];
@@ -313,7 +306,7 @@ void CPopCycle::UpdatePercentages()
     if (CGameLogic::LaRiotsActiveHere())
         CurrentMaxNumPeds = CurrentMaxNumPeds > 20 ? CurrentMaxNumPeds : 20;
 
-    float dayNightLightingMult = 1.0f - CCustomBuildingDNPipeline::GetDNBalanceParam();
+    float dayNightLightingMult = 1.0f - cbrGetDayNightBalanceParam();
 
     if (CGameLogic::LaRiotsActiveHere() && dayNightLightingMult > 0.5f)
     {

@@ -120,30 +120,6 @@ bool CTaskSimpleFacial::MakeAbortable(CPed *pPed, const int iPriority, const CEv
     return true;
 }
 
-AnimationId CTaskSimpleFacial::GetAnimId(int32 type)
-{
-    switch (type)
-    {
-    case 0:
-        return ANIM_STD_FACIAL_SURPRISEPANIC;
-    case 1:
-        return ANIM_STD_FACIAL_SURPRISEMILD;
-    case 2:
-        return ANIM_STD_FACIAL_CURIOSITY;
-    case 3:
-        return ANIM_STD_FACIAL_ANGER;
-    case 4:
-        return ANIM_STD_FACIAL_CURIOSITY;
-    case 5:
-        return ANIM_STD_FACIAL_ANGER;
-    case 7:
-        return ANIM_STD_FACIAL_TALKING;
-    case 8:
-        return ANIM_STD_FACIAL_CHEWING;
-    }
-    return (AnimationId)-1;
-}
-
 bool CTaskSimpleFacial::ProcessPed(CPed *pPed)
 {
     AnimationId animId = GetAnimId(m_type);
@@ -187,6 +163,30 @@ bool CTaskSimpleFacial::ProcessPed(CPed *pPed)
         }
         return false;
     }
+}
+
+AnimationId CTaskSimpleFacial::GetAnimId(int32 type)
+{
+    switch (type)
+    {
+    case 0:
+        return ANIM_STD_FACIAL_SURPRISEPANIC;
+    case 1:
+        return ANIM_STD_FACIAL_SURPRISEMILD;
+    case 2:
+        return ANIM_STD_FACIAL_CURIOSITY;
+    case 3:
+        return ANIM_STD_FACIAL_ANGER;
+    case 4:
+        return ANIM_STD_FACIAL_CURIOSITY;
+    case 5:
+        return ANIM_STD_FACIAL_ANGER;
+    case 7:
+        return ANIM_STD_FACIAL_TALKING;
+    case 8:
+        return ANIM_STD_FACIAL_CHEWING;
+    }
+    return (AnimationId)-1;
 }
 
 CTaskComplexFacial::CTaskComplexFacial()
@@ -341,17 +341,20 @@ bool CTaskSimpleAffectSecondaryBehaviour::ProcessPed(CPed *pPed)
             bReturn = true;
         }
     }
-    else if (pTask)
-    {
-        pTask->MakeAbortable(pPed, ABORT_PRIORITY_LEISURE, NULL);
-        // Accepted as the original's: class U, maintainer 2026-11-20 on #3296 (was FAKEMATCH #1751).
-        // The redundant store keeps the original's bl for the urgent abort's false and the constant
-        // for this one (3 bytes at +37 without it). The single return is the original's: libGTASA's return row is
-        // 702:2, a return one tab in, where Android's four returns give the closing brace's row
-        bReturn = false;
-    }
     else
-        bReturn = true;
+    {
+        if (pTask)
+        {
+            pTask->MakeAbortable(pPed, ABORT_PRIORITY_LEISURE, NULL);
+            // Accepted as the original's: class U, maintainer 2026-11-20 on #3296 (was FAKEMATCH #1751).
+            // The redundant store keeps the original's bl for the urgent abort's false and the constant
+            // for this one (3 bytes at +37 without it). The single return is the original's: libGTASA's return row is
+            // 702:2, a return one tab in, where Android's four returns give the closing brace's row
+            bReturn = false;
+        }
+        else
+            bReturn = true;
+    }
     return bReturn;
 }
 

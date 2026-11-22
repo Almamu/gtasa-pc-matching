@@ -129,8 +129,8 @@ ba82a0,src/Game/FrontEnd/Frontend_PC.cpp,?LastFlash@?1??DisplayHelperText@CMenuM
 ba82a4,src/Game/FrontEnd/Frontend_PC.cpp,?ColourSwitch@?ED@??DrawControllerBound@CMenuManager@@QAEXG_N@Z@4EA,4,00
 ba82a8,src/Game/FrontEnd/Frontend_PC.cpp,?LastFlash@?ED@??DrawControllerBound@CMenuManager@@QAEXG_N@Z@4IA,4,00
 ba82ac,src/Game/FrontEnd/Frontend_PC.cpp,?LastPressed@?BD@??RedefineScreenUserInput@CMenuManager@@QAEXPAE0@Z@4IA,4,00
-ba82b0,src/Game/FrontEnd/Frontend_PC.cpp,?LastKeyPress@?GG@??UserInput@CMenuManager@@QAEXXZ@4IA,4,00
-ba82b4,src/Game/FrontEnd/Frontend_PC.cpp,?LastKeyPress@?GP@??UserInput@CMenuManager@@QAEXXZ@4IA,4,00
+ba82b0,src/Game/FrontEnd/Frontend_PC.cpp,?LastKeyPress@?GH@??UserInput@CMenuManager@@QAEXXZ@4IA,4,00
+ba82b4,src/Game/FrontEnd/Frontend_PC.cpp,?LastKeyPress@?HA@??UserInput@CMenuManager@@QAEXXZ@4IA,4,00
 ba82b8,src/Game/FrontEnd/Frontend_PC.cpp,?oldScreen@?BB@??UserInput@CMenuManager@@QAEXXZ@4HA,4,00
 ba82bc,src/Game/FrontEnd/Frontend_PC.cpp,?$S13@?BB@??UserInput@CMenuManager@@QAEXXZ@4IA,4,00
 ba82c0,src/Game/FrontEnd/Frontend_PC.cpp,_MIN_HORIZONTAL_ACCEL,24,00

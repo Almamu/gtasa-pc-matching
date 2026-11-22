@@ -343,7 +343,7 @@ static RwBool SkinAtomicAlways(void *object, RwInt32 offset, RwInt32 size)
     /* matfx's atomic data starts with its enabled flag (RpMatFXAtomicQueryEffects, read through the plugin offset) */
     if (MatfxPluginIsAttached())
     {
-        if (*((RwUInt8 *)atomic + RpAtomicGetPluginOffset(rwID_MATERIALEFFECTSPLUGIN)))
+        if (*RWPLUGINOFFSET(RwUInt8, atomic, RpAtomicGetPluginOffset(rwID_MATERIALEFFECTSPLUGIN)))
             type = rpSKINTYPEMATFX;
     }
 

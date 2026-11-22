@@ -40,6 +40,10 @@ const float TRAILER_TOWBAR_OFFSET_Y = -0.05f;
 float CTrailer::m_fTrailerSuspensionForce = 1.5f;
 float CTrailer::m_fTrailerDampingForce = 0.1f;
 
+CTrailer::~CTrailer()
+{
+}
+
 CTrailer::CTrailer(int nModelIndex, UInt8 CreatedBy)
     : CAutomobile(nModelIndex, CreatedBy, false)
 {
@@ -58,10 +62,6 @@ CTrailer::CTrailer(int nModelIndex, UInt8 CreatedBy)
     SetupSuspensionLines();
 
     SetStatus(STATUS_ABANDONED);
-}
-
-CTrailer::~CTrailer()
-{
 }
 
 float TRAILER_TOWED_MINRATIO = 0.9f;
@@ -243,125 +243,6 @@ void CTrailer::ScanForTowLink()
     }
 }
 
-bool CTrailer::ProcessAI(uint32 &nProcContFlags)
-{
-    bool nReturnValue = CAutomobile::ProcessAI(nProcContFlags);
-
-    if (GetStatus() == STATUS_ABANDONED && (m_fSupportExtension > 0.5f || m_fSupportExtension == -1000.0f))
-    {
-        ScanForTowLink();
-    }
-    else if (GetStatus() == STATUS_TRAILER && m_pTowingVehicle)
-    {
-        if (m_fSupportExtension == -1000.0f)
-        {
-            float fHeadingDiff = m_pTowingVehicle->GetHeading();
-            float fThisHeading = GetHeading();
-
-            if (fHeadingDiff > fThisHeading + PI)
-            {
-                fHeadingDiff -= TWOPI;
-            }
-            else if (fHeadingDiff < fThisHeading - PI)
-            {
-                fHeadingDiff += TWOPI;
-            }
-
-            fHeadingDiff -= fThisHeading;
-            SetSteerAngle(fHeadingDiff);
-        }
-        else
-        {
-            SetBrakePedal(m_pTowingVehicle->GetBrakePedal());
-        }
-    }
-
-    return nReturnValue;
-}
-
-bool CTrailer::GetTowBarPos(CVector &vecResult, bool bGenericPosOk, CVehicle *pVeh)
-{
-    if (bGenericPosOk || GetModelIndex() == MODEL_BAGBOXA || GetModelIndex() == MODEL_BAGBOXB)
-    {
-        vecResult.x = 0.0f;
-        vecResult.y = CModelInfo::GetColModel(GetModelIndex()).GetBoundBoxMin().y - TRAILER_TOWBAR_OFFSET_Y;
-        vecResult.z = 0.5f - m_fHeightAboveRoad;
-
-        vecResult = GetMatrix() * vecResult;
-
-        return true;
-    }
-
-    return false;
-}
-
-bool CTrailer::SetTowLink(CVehicle *pTractor, bool bWarpPosition)
-{
-    if (!pTractor)
-    {
-        return false;
-    }
-
-    // the tow link inside the status test, with one `return false` after it: that keeps the original's copy of the
-    // return where the status test fails, which the tractor's test and the hitch and tow bar's failures jump to
-    if (GetStatus() == STATUS_PHYSICS || GetStatus() == STATUS_TRAILER || GetStatus() == STATUS_ABANDONED)
-    {
-        SetStatus(STATUS_TRAILER);
-
-        m_pTowingVehicle = pTractor;
-        REGISTER_REFERENCE(m_pTowingVehicle, (CEntity **)&m_pTowingVehicle);
-
-        pTractor->m_pVehicleBeingTowed = this;
-        RegisterReference((CEntity **)&pTractor->m_pVehicleBeingTowed);
-
-        RemoveFromMovingList();
-        pTractor->RemoveFromMovingList();
-
-        AddToMovingList();
-        pTractor->AddToMovingList();
-
-        if (bWarpPosition)
-        {
-            if (m_fSupportExtension > -1000.0f)
-            {
-                m_fSupportExtension = 0.0f;
-            }
-
-            SetHeading(pTractor->GetHeading());
-
-            CVector vecTowBarPos(0.0f, 0.0f, 0.0f), vecTowHitchPos(0.0f, 0.0f, 0.0f);
-
-            if (!GetTowHitchPos(vecTowHitchPos, true, this))
-            {
-                return false;
-            }
-
-            if (!pTractor->GetTowBarPos(vecTowBarPos, true, this))
-            {
-                return false;
-            }
-
-            vecTowHitchPos -= GetPosition();
-
-            SetPosition(vecTowBarPos - vecTowHitchPos);
-
-            SetMoveSpeed(pTractor->GetMoveSpeed());
-
-            PlaceOnRoadProperly();
-        }
-        else
-        {
-            pTractor->UpdateTractorLink(true, false);
-        }
-
-        pTractor->m_VehicleAudioEntity.AddAudioEvent(AUDIO_EVENT_TRAILER_ATTACH, 0.0f);
-
-        return true;
-    }
-
-    return false;
-}
-
 // pFrame (191 in libGTASA's DWARF) starts at m_aCarNodes[20] and then walks the parents, and pParentFrame (192) is
 // its copy. As pFrame is set more than once, the copy is kept as a range of its own that starts in the if's block, so
 // the spill store of pParentFrame goes there, after the parent's read, as in the original; initialised from the member,
@@ -483,6 +364,42 @@ void CTrailer::SetupSuspensionLines()
     {
         m_aWheelSuspensionHeights[i] = pModelInfo->m_wheelScale * 0.5f - m_fHeightAboveRoad;
     }
+}
+
+bool CTrailer::ProcessAI(uint32 &nProcContFlags)
+{
+    bool nReturnValue = CAutomobile::ProcessAI(nProcContFlags);
+
+    if (GetStatus() == STATUS_ABANDONED && (m_fSupportExtension > 0.5f || m_fSupportExtension == -1000.0f))
+    {
+        ScanForTowLink();
+    }
+    else if (GetStatus() == STATUS_TRAILER && m_pTowingVehicle)
+    {
+        if (m_fSupportExtension == -1000.0f)
+        {
+            float fHeadingDiff = m_pTowingVehicle->GetHeading();
+            float fThisHeading = GetHeading();
+
+            if (fHeadingDiff > fThisHeading + PI)
+            {
+                fHeadingDiff -= TWOPI;
+            }
+            else if (fHeadingDiff < fThisHeading - PI)
+            {
+                fHeadingDiff += TWOPI;
+            }
+
+            fHeadingDiff -= fThisHeading;
+            SetSteerAngle(fHeadingDiff);
+        }
+        else
+        {
+            SetBrakePedal(m_pTowingVehicle->GetBrakePedal());
+        }
+    }
+
+    return nReturnValue;
 }
 
 void CTrailer::ProcessSuspension()
@@ -628,6 +545,89 @@ void CTrailer::PreRender()
                                                       * CTimer::GetTimeStep();
         SetComponentRotation(m_aCarNodes[CAR_MISC_B], ROT_AXIS_X, fRotCarbAngle, true);
     }
+}
+
+bool CTrailer::GetTowBarPos(CVector &vecResult, bool bGenericPosOk, CVehicle *pVeh)
+{
+    if (bGenericPosOk || GetModelIndex() == MODEL_BAGBOXA || GetModelIndex() == MODEL_BAGBOXB)
+    {
+        vecResult.x = 0.0f;
+        vecResult.y = CModelInfo::GetColModel(GetModelIndex()).GetBoundBoxMin().y - TRAILER_TOWBAR_OFFSET_Y;
+        vecResult.z = 0.5f - m_fHeightAboveRoad;
+
+        vecResult = GetMatrix() * vecResult;
+
+        return true;
+    }
+
+    return false;
+}
+
+bool CTrailer::SetTowLink(CVehicle *pTractor, bool bWarpPosition)
+{
+    if (!pTractor)
+    {
+        return false;
+    }
+
+    // the tow link inside the status test, with one `return false` after it: that keeps the original's copy of the
+    // return where the status test fails, which the tractor's test and the hitch and tow bar's failures jump to
+    if (GetStatus() == STATUS_PHYSICS || GetStatus() == STATUS_TRAILER || GetStatus() == STATUS_ABANDONED)
+    {
+        SetStatus(STATUS_TRAILER);
+
+        m_pTowingVehicle = pTractor;
+        REGISTER_REFERENCE(m_pTowingVehicle, (CEntity **)&m_pTowingVehicle);
+
+        pTractor->m_pVehicleBeingTowed = this;
+        RegisterReference((CEntity **)&pTractor->m_pVehicleBeingTowed);
+
+        RemoveFromMovingList();
+        pTractor->RemoveFromMovingList();
+
+        AddToMovingList();
+        pTractor->AddToMovingList();
+
+        if (bWarpPosition)
+        {
+            if (m_fSupportExtension > -1000.0f)
+            {
+                m_fSupportExtension = 0.0f;
+            }
+
+            SetHeading(pTractor->GetHeading());
+
+            CVector vecTowBarPos(0.0f, 0.0f, 0.0f), vecTowHitchPos(0.0f, 0.0f, 0.0f);
+
+            if (!GetTowHitchPos(vecTowHitchPos, true, this))
+            {
+                return false;
+            }
+
+            if (!pTractor->GetTowBarPos(vecTowBarPos, true, this))
+            {
+                return false;
+            }
+
+            vecTowHitchPos -= GetPosition();
+
+            SetPosition(vecTowBarPos - vecTowHitchPos);
+
+            SetMoveSpeed(pTractor->GetMoveSpeed());
+
+            PlaceOnRoadProperly();
+        }
+        else
+        {
+            pTractor->UpdateTractorLink(true, false);
+        }
+
+        pTractor->m_VehicleAudioEntity.AddAudioEvent(AUDIO_EVENT_TRAILER_ATTACH, 0.0f);
+
+        return true;
+    }
+
+    return false;
 }
 
 int32 CTrailer::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)

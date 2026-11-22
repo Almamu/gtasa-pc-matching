@@ -438,6 +438,7 @@ _rwD3D9VSGetNormalInLocalSpace(const RwV3d *normalWorldSpace, RwV3d *normalLocal
     }
     else
     {
+        /* Member by member: RwV3dAssign's structure copy gives VC6 other code */
         normalLocalSpace->x = normalWorldSpace->x;
         normalLocalSpace->y = normalWorldSpace->y;
         normalLocalSpace->z = normalWorldSpace->z;
@@ -479,6 +480,7 @@ _rwD3D9VSGetPointInLocalSpace(const RwV3d *pointWorldSpace, RwV3d *pointLocalSpa
     }
     else
     {
+        /* Member by member: RwV3dAssign's structure copy gives VC6 other code */
         pointLocalSpace->x = pointWorldSpace->x;
         pointLocalSpace->y = pointWorldSpace->y;
         pointLocalSpace->z = pointWorldSpace->z;
