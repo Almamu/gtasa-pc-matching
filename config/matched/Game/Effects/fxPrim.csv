@@ -5,4 +5,3 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4a9f20,src/Game/Effects/fxPrim.cpp,??0FxPrim_c@@IAE@XZ,matching,32,90,,,,
 4a9f40,src/Game/Effects/fxPrim.cpp,??1FxPrim_c@@MAE@XZ,matching,16,90,,,,
 4a9f50,src/Game/Effects/fxPrim.cpp,?Enable@FxPrim_c@@IAEXE@Z,matching,16,90,,,,
-5c2010,src/Game/Effects/fxPrim.cpp,?Load@FxPrimBP_c@@MAEEHHPAUFxName32_t@@@Z,matching,1040,90,,,,

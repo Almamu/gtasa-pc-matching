@@ -547,7 +547,7 @@ public:
     static bool8 SafeToShowThisStat(uint8 index);
     static void ProcessReactionStatsOnIncrement(UInt8 index);
     static void ProcessReactionStatsOnDecrement(UInt8 index);
-    static void DisplayScriptStatUpdateMessage(UInt8 type, UInt32 index, float amount);
+    static void DisplayScriptStatUpdateMessage(bool8 IncOrDec, UInt32 StatIndex, float fValue);
     static void CheckForStatsMessage();
     static void LoadStatUpdateConditions();
     static void LoadActionReactionStats();

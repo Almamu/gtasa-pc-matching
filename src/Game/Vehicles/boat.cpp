@@ -1127,12 +1127,6 @@ void CBoat::FillBoatList()
     }
 }
 
-float CVehicle::GetHeightAboveRoad() const
-{
-    return -1.0f * CModelInfo::GetModelInfo(GetModelIndex())->GetColModel().GetBoundBoxMin().z;
-}
-
-
 float CBoat::IsVertexAffectedByWake(CVector Coords, CBoat *pBoat, int16 nWakeQuadrant, bool bForceCheck)
 {
     float fRadius, fRadiusSqr;

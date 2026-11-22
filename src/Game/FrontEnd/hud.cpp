@@ -1377,7 +1377,7 @@ void CHud::Draw()
     {
         DrawCrossHairs();
 
-        if (FrontEndMenuManager.m_field21 && CTheScripts::bDisplayHud)
+        if (FrontEndMenuManager.m_PrefsDisplayHud && CTheScripts::bDisplayHud)
         {
             DrawPlayerInfo();
             DrawWanted();

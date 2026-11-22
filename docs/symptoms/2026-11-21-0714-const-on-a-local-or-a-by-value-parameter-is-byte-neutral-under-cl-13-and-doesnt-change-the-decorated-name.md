@@ -45,8 +45,9 @@ same pairing are in
 
 **The parameter sweep (prm, #3758).** prm compared every mapped cl 13 function's parameter list with its libGTASA
 formal-parameter DIEs directly, with no splice needed: 9,692 functions, including those whose splice never compiled.
-The earlier passes had compared names only (rsw3), or reached only functions whose splice compiled (typ, qul). 17
-signatures in 8 files were left, and all of them landed with the same bytes:
+The earlier passes had compared names only (rsw3), or reached only functions whose splice compiled (typ, qul). 15
+functions in 8 files were left (16 signatures, with SetBassEQ's declaration), and all of them landed with the same
+bytes:
 - top-level `const` removed where the DWARF has none: six `CEvent*` constructors (CEventGunShot's `bSilent`,
   CEventKnockOffBike's four, ...; Events.cpp:650, 2473) and `CTaskComplexWalkRoundCar`'s `bGoingForDoor`
   (TaskCollisionResponse.cpp:836, where Android has `const` and the DWARF doesn't). The DWARF's `const` on the other
@@ -58,7 +59,35 @@ signatures in 8 files were left, and all of them landed with the same bytes:
   (AEStreamingChannel.h:68). cwprobe's rooms didn't move, as
   [11-20-0038](2026-11-20-0038-parameter-names-cost-no-symbols-and-what-a-function-bodys-statements-cost.md) predicts.
 
+prm compared definitions, so two header declarations kept the old spelling: `DisplayScriptStatUpdateMessage(UInt8 type,
+UInt32 index, float amount)` in Stats.h and `FightHitCar`'s `uint8 nColSurfaceType` in TaskAttack.h. libGTASA's
+declaration DIEs (Stats.h:803, TaskAttack.h:250) have `bool8` and `UInt8`, and Android's headers (Stats.h:551,
+TaskAttack.h:230) have `bool8 IncOrDec, UInt32 StatIndex, float fValue` and `UInt8`; aud20 gave the declarations
+those. A declaration's typedef spelling isn't always its definition's, though: the DWARF declares the KillPedOnFoot
+constructors with `int32 nCompetence` (TaskAttack.h:797, 986) and defines them with `Int32`, and
+`CTaskComplexWalkRoundCar`'s declaration keeps `const bool` (TaskCollisionResponse.h:439), so check the declaration
+DIE (the definition's DW_AT_specification) rather than copying the definition's spelling.
+
 What's left differs by platform. 64 functions have another count (CPad's touch arguments, CMemoryMgr's extra one,
 CAE*Channel's `pDirectSound`), and about 145 parameters have another underlying type (`u_native` for 75 file ids,
 `GxtChar *` for `char *` 48 times, `SArray` for `std::vector`, `OALSource *`). Those change the decorated name, so
 they stay as PC has them.
+
+**The local sweep (loc, #3776).** loc did the same for locals. It paired every local of every mapped cl 13 function
+with libGTASA's variable DIEs by name, then the leftovers in order where the type and depth agree and the DWARF's name
+is unused in our function. That covered 9,641 functions, 86 of them through libGTASA's abstract (inline-only)
+subprograms, which no earlier pass had compared, and 28,380 of our 29,400 locals were paired. 89 declarations in 44
+functions were respelled and 11 locals in 8 functions renamed, all with the same bytes:
+
+- 59 typedef respellings (`int`/`int32`/`Int32`, `UInt8`/`uint8`, `Char`, `Bool8`; `GetControllerSettingTextKeyBoard`'s
+  `UInt8[5]` became `unsigned char[5]`);
+- 27 top-level `const`, 24 added and 3 removed. That includes two initialised `RwV3d` aggregates
+  (`CRealTimeShadow::SetLightProperties`' `Xaxis`/`Yaxis`), which cl builds the same way with `const`;
+- 3 pointee `const`. `CPedGroups::IsInPlayersGroup`'s `pGroupMembership` became
+  `const CPedGroupMembership *const`, and the two SetCarPlateMat callbacks' `pName` lost its `const`;
+- renames such as `drawPlateTextEE`'s `Src`/`Dst`, which CustomRoadsignMgr.cpp's copy already had.
+
+Where the DWARF has `const` and PC's code writes through the local or assigns it, the `const` doesn't compile, and
+that is mobile's form, not a spelling. There were 2 such cases. `CAccidentManager::ReportAccident`'s
+`const CAccident &accident` is written through on PC, and `CCarEnterExit::IsCarDoorInUse`'s `const int iDoorFlag1/2`
+are assigned in a switch.
