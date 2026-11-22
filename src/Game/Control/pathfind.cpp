@@ -984,6 +984,9 @@ UInt8 CPathFind::GeneratePedCreationCoors(float CentreX, float CentreY, float Mi
     Tries = 0;
     Region = FindRegionForCoors(CentreX, CentreY);
 
+    // FAKEMATCH (#3818): libGTASA steps Tries as a statement at the body's end (2777:8), with only the compare on the
+    // header's row (2671:2): `while (Tries < 300) { ... Tries++; }`. That and a step-less `for` are 2 bytes off at +214
+    // (the DistNode2 term's temporaries, which #1766's brackets above order)
     for (; Tries < 300; Tries++)
     {
         if (pNodes[Region] && NumNodesPedNodes[Region])
