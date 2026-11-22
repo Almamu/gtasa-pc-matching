@@ -19,5 +19,6 @@ address,source,symbol,size,fill
 88ee8c,src/Game/Control/script.cpp,?GetDecisionMakerTypes@CDecisionMakerTypes@@SAPAV1@XZ,36,00
 88eeb0,src/Game/Control/script.cpp,?ProcessCommands200To299@CRunningScript@@QAECH@Z,60,00
 8a42ec,src/Game/Control/script.cpp,_$S2,44,00
+8a6161,src/Game/Control/script.cpp,?m_nMenuIndex@CTheScripts@@2EA,7,00
 8a6168,src/Game/Control/script.cpp,?processCommandFuncs@?1??ProcessOneCommand@CRunningScript@@QAECXZ@4PAP82@AECH@ZA,108,00
 a43c78,src/Game/Control/script.cpp,?ScriptParams@@3PAHA,333008,00
