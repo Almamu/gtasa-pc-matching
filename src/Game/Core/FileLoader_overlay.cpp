@@ -912,9 +912,9 @@ static int32 gNumLoadedBuildings;
 
 static void AddBuildingInstancesToWorld(uint32 extra)
 {
-    int32 i;
     CEntity *pEntity;
     CEntity *pLod;
+    int32 i;
 
     // an instance's LOD index counts this file's instances
     for (i = 0; i < gNumLoadedBuildings; i++)

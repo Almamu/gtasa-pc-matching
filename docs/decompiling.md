@@ -3851,7 +3851,11 @@ stay low (.text 4% either way, .data 96%, mostly zeros) as everything after the 
    CTaskComplexLeaveCarAndDie's three in TaskCar.cpp, which are 765 of the 1,379 alone. Put each where Android has it,
    check it against config/data/'s neighbours of the data it brings, and move its rows to the object that now emits
    it ([symptom](symptoms/2026-11-22-0500-most-comdats-from-another-object-are-a-few-functions-defined-in-another-file.md),
-   #3751: 1,224 after the first three).
+   #3751: 1,224 after the first three, 1,112 after clouds.cpp's two, 311 once CTaskComplexLeaveCarAndDie's are inline
+   in TaskCar.h). A move that
+   flips a count-fragile function can be paid in any header the same units read after their keys, with whole classes
+   Android's header has and ours lacks
+   ([symptom](symptoms/2026-11-22-0320-a-header-move-is-paid-by-androids-classes-in-a-header-the-same-units-read-after-every-key.md)).
 3. *Names only config/aliases/ joins.* 66 references name what nothing defines under that name: RenderWare's C
    functions declared as C++ in the game (`?RpAnisotPluginAttach@@YAHXZ` for `_RpAnisotPluginAttach`), globals declared
    with another type or name (`?PC_Scratch@@3PAHA` for the `?PC_Scratch@@3PAEA` defined), asm/'s labels (`aColor` for
