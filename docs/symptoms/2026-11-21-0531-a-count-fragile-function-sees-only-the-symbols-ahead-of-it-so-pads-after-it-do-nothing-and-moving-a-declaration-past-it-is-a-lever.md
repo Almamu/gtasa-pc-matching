@@ -55,3 +55,16 @@ local (12521) and inlined `MakeAngleLessThan180` call (12692) out with "Camera h
 (Camera.cpp:14688, 14798-14799). They cost 0 symbols in every fragile unit, with the same bytes, since cl drops the dead
 computation. So after a definition reorder, re-measure the leads whose cost was "no room" in that file: for the
 functions now below every key, the cost is 0.
+
+**Unused DWARF locals there (cam2, #3806).** cam2 added the DWARF locals `CCamera::Process` (Camera.cpp:14515 at
+7d6acca58, still below every key) lacked: `CVector Right` moved to the line before FinalSource's (12319 < 12320), and
+the unused `DebugFinalFOV = 1.0f` (on FinalFOV's line, 12326), `Length = 0.0f` (12332) and `TemporaryDistanceGround =
+0.0f` (12522), as Android's text has them. cwpredict priced them at 0 in every unit, and every fragile function kept
+its bytes. The function's own code can still differ: FinalFOV's `= 1.0f`, which the DWARF's location list starts
+with, changes `CCamera::Process`, so it stayed out with a comment at the site (as did `CCam::RotCamIfInFrontCar`'s
+ForwardResult, 8596, for its own function). Above a key it isn't free:
+`SourceBeforeChange` in `CCam::ProcessPedsDeadBaby` (Camera.cpp:6249) and `bool bClippingIsSetNear = false;` in
+`CCamera::CameraColDetAndReact` (:6564) come before gHCM (:7467) and BirdyCam's `persistantLampPostPosBirdy` (:8123),
+which cwpredict put at +2, and cwprobe measured Camera's room going from -8..+4 to -9..+3. Moving
+`Process_1rstPersonPedOnPC`'s four stick locals from the ped block to the outer one (DWARF 5006-5009) was net 0: a
+local's block doesn't change its count.

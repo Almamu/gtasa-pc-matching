@@ -70,3 +70,25 @@ Android's `if (nCopsInPursuit >= nMaxCopsInPursuit) {...} return true;` fits the
 order. Without a block, no `else` is backed: `CPedGroupIntelligence::AddEvent` (5f7470) and
 `CConversationForPed::IsPlayerInPositionForConversation` (43ac40) are flat in libGTASA, and cl keeps the original's
 first return copy only with an `else`, which their rows don't show; cnr found no other form, and they're unchanged.
+
+**Swept (erf, #3805).** erf's `fm/erf/scan.py` finds this without compiling: it compares each uniquely named local's
+block depth in libGTASA's variable trees (dwl's map, variable-less blocks pruned, abstract-origin trees skipped) with
+our text's, and lists the functions where the DWARF is deeper and ours has an early `return`/`continue`/`break` at the
+declaration's indentation before it (25 of 155 mismatches). Four landed in this form, each with the DWARF block, the
+body rows one tab deeper in libGTASA, and the test kept as ours, same bytes:
+
+- `CColSphere::IntersectEdge` (4100e0): `beta`, `tPlus`, `tMinus` (72-74) in a block after the `alpha < 0.0f` test
+  (66:5); rows 86-96 +1 to 0;
+- `CTagManager::GetAlpha(CEntity *)` (49cf90): `pTag` (149) in a block after the GetRwObject test; row 150;
+- `CWanted::SetPursuitCop` (563060): `i` (1180) in a block that starts right after the test's branch (+0x18), with
+  the while's block nested in it; the `!` stays, from the test's columns
+  ([11-20-1705](2026-11-20-1705-a-null-tests-spelling-shows-in-where-the-pointers-load-sits-on-the-if-line.md));
+- `CTaskComplexUseScriptedBrain::CreateNextSubTask` (6359c0): `pTask` (6667) in a block after the FINISH_BRAIN test.
+  Its last return, 6676:11, is at depth 3, so the inner `if (pTask) return pTask->Clone();` takes an `else` as well.
+
+cl gave the early return and the `else` the same bytes in all four. erf2 (#3811) did the same for a `break`:
+`CEntryExit::WarpGangWithPlayer` (43f1f0), `vDir` and `fDesiredHeading` in a block from 1717, is now `if (!bCanWarp)
+break; else { ... }`. Check the rows before trusting the scan: a function whose offsets differ across the whole body
+(mixed whitespace, #3454) or a mobile body (CPostEffects::SpeedFX's aspectAdjust block) can't say, and doc23's
+[11-22-1124](2026-11-22-1124-a-dwarf-block-under-an-if-doesnt-brace-pcs-body-when-the-exe-has-the-early-return-layout.md)
+case (FollowLeaderAnyMeans, 548:22 at neither depth) stays undetermined.
