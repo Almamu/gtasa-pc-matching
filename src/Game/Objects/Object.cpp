@@ -311,6 +311,9 @@ void CObject::Init()
     m_nObjectFlags.bEnableDisabledAttractors = false;
     m_nObjectFlags.bDoPreRenderButDontRender = false;
 
+    // RV (#3296): libGTASA inlines CBaseModelInfo::HasColModel in this test (384, Android's `&&
+    // CModelInfo::GetModelInfo(m_nModelIndex)->HasColModel()`), but PC tests the index alone: the HasColModel test
+    // gives other bytes (59f840 differs, and 4 more Object functions) (inl, 2026-11-21)
     if (m_nModelIndex != -1)
     {
         CObjectData::SetObjectData(m_nModelIndex, *this);

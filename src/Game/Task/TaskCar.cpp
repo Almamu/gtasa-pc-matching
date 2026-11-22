@@ -3234,8 +3234,8 @@ bool CTaskSimpleCarDrive::SetPedPosition(CPed *pPed)
 {
     if (m_bFirstTime)
     {
-        CTaskSimpleCarDrive *pDefault = (CTaskSimpleCarDrive *)pPed->GetPedIntelligence()->GetTaskManager().FindTaskByType(
-            TASK_PRIORITY_DEFAULT, CTaskTypes::TASK_SIMPLE_CAR_DRIVE);
+        CTaskSimpleCarDrive *pDefault =
+            (CTaskSimpleCarDrive *)pPed->GetPedIntelligence()->FindTaskDefaultByType(CTaskTypes::TASK_SIMPLE_CAR_DRIVE);
         if (pDefault && pDefault != this)
         {
             if (pDefault->m_pUtility)

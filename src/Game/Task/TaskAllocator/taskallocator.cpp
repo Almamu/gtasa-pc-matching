@@ -611,7 +611,7 @@ void CTaskAllocatorKillThreatsDriveby::AllocateTasks(CPedGroupIntelligence *pGro
         return;
     }
 
-    CTask *pTask = m_pThreatPed->GetPedIntelligence()->GetTaskManager().FindTaskByType(3, CTaskTypes::TASK_COMPLEX_BE_IN_GROUP);
+    CTask *pTask = m_pThreatPed->GetPedIntelligence()->FindTaskPrimaryByType(CTaskTypes::TASK_COMPLEX_BE_IN_GROUP);
     if (pTask)
     {
         CTaskComplexBeInGroup *pTaskGroup = (CTaskComplexBeInGroup *)pTask;

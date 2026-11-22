@@ -2776,7 +2776,7 @@ void CPlayerPed::ProcessControl()
             SetLookTimer(250);
         }
 
-        CVector2D vec2DMoveSpeed = m_vecMoveSpeed;
+        CVector2D vec2DMoveSpeed = CVector2D::ConvertTo2D(m_vecMoveSpeed);
         if (vec2DMoveSpeed.Magnitude() < 0.1f)
         {
             if (GetPlayerData()->m_nStandStillTimer == 0)

@@ -243,6 +243,9 @@ void CColAccel::addIPLEntity(CEntity **ppListIn, int32 iListSize, int32 iEntityI
         if (pEntity->m_nFlags.bUnderwater)
             add.m_iActions |= IPLACTION_UNDERWATER;
 
+        // RV (#3296): libGTASA inlines CBaseModelInfo::HasColModel twice in this test (441, Android's
+        // `pModelInfo->HasColModel() && (!pLodModelInfo->HasColModel() || ...)`), but PC doesn't test the LOD's col
+        // model: Android's form gives other bytes (5b3040 differs) (inl, 2026-11-21)
         if (&pLodModelInfo->GetColModel() != &pModelInfo->GetColModel() && pModelInfo->HasColModel())
             add.m_iActions |= IPLACTION_SHARE_LOD_COL;
     }

@@ -3671,7 +3671,8 @@ void CStreaming::PossiblyStreamCarOutAfterCreation(Int32 MI)
 
 bool CStreaming::WeAreTryingToPhaseVehicleOut(Int32 MI)
 {
-    return HasModelLoaded(MI) && (ms_aInfoForModel[MI].m_nextIndex >= 0 || ms_aInfoForModel[MI].m_prevIndex >= 0);
+    return ms_aInfoForModel[MI].GetStatus() == STRINFO_LOADED &&
+           (ms_aInfoForModel[MI].m_nextIndex >= 0 || ms_aInfoForModel[MI].m_prevIndex >= 0);
 }
 
 void CStreaming::ClearSlots(Int32 SlotsToClear)

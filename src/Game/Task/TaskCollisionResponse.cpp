@@ -1580,6 +1580,8 @@ CTask *CTaskComplexWalkRoundObject::CreateNextSubTask(CPed *pPed)
     switch (m_pSubTask->GetTaskType())
     {
     case CTaskTypes::TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL:
+        // RV (#3296): libGTASA inlines CreateRouteTask in this case (2292, Android's `return CreateRouteTask(pPed);`),
+        // but PC goes through CreateSubTask: CreateRouteTask gives other bytes (657220 differs) (inl, 2026-11-21)
         pNextSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_FOLLOW_POINT_ROUTE, pPed);
         break;
 
@@ -1649,6 +1651,8 @@ CTask *CTaskComplexWalkRoundObject::CreateFirstSubTask(CPed *pPed)
             mindist = 4.0f;
         else
             mindist = 6.0f;
+        // RV (#3296): libGTASA inlines CreateRouteTask in this return (2348, Android's `return CreateRouteTask(pPed);`),
+        // but PC goes through CreateSubTask: CreateRouteTask gives other bytes (657380 differs) (inl, 2026-11-21)
         if (l > mindist && distToClosestSide > mindist && dot > min_dot)
             return CreateSubTask(CTaskTypes::TASK_COMPLEX_FOLLOW_POINT_ROUTE, pPed);
         else

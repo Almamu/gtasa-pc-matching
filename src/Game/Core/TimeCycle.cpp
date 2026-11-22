@@ -385,8 +385,7 @@ void CTimeCycle::Shutdown()
 
 void CTimeCycle::InitForRestart()
 {
-    m_bExtraColourOn = false;
-    m_ExtraColourInter = 0.0f;
+    StopExtraColour(false);
 }
 
 void CTimeCycle::SetConstantParametersForPostFX()
