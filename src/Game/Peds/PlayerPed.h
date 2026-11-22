@@ -36,7 +36,7 @@ public:
     void KeepAreaAroundPlayerClear();
     void SetInitialState(bool bReplay);
     bool IsHidden() const;
-    void MakeChangesForNewWeapon(int32 weaponSlot);
+    void MakeChangesForNewWeapon(int weaponSlot);
     static bool PedCanBeTargettedVehicleWise(CPed *pPed);
     void Clear3rdPersonMouseTarget();
     void Busted();
@@ -96,7 +96,7 @@ public:
     CPad *GetPadFromPlayer();
     Bool8 CanPlayerStartMission();
     void SetWantedLevel(Int32 NewLevel);
-    void MakeChangesForNewWeapon(eWeaponType Type);
+    void MakeChangesForNewWeapon(eWeaponType NewWeaponType);
     void ClearWeaponTarget();
     void SetPlayerCanBeDamaged(Bool8 DmgeFlag) { m_pPlayerData->bCanBeDamaged = DmgeFlag; }
     void SetDisablePlayerSprint(bool8 bSprintFlag) { m_pPlayerData->m_bPlayerSprintDisabled = bSprintFlag; }

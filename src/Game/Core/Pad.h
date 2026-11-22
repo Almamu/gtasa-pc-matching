@@ -209,9 +209,9 @@ public:
     static CPad *GetPad(int32 nPadNumber);
     CPad();
     ~CPad();
-    void SetDrunkInputDelay(Int32 Delay);
+    void SetDrunkInputDelay(Int32 FrameDelay);
     void StartShake_Distance(Int16 Duration, UInt8 Frequency, float X, float Y, float Z);
-    void StopShaking(Int16 Id);
+    void StopShaking(Int16 PadNum);
     // real name unknown: named from what it does: Phase has reached PAD_PHASE_END; nothing calls it (was sub_53FB60)
     bool IsPhaseEnded();
     static void StopPadsShaking();
@@ -341,7 +341,7 @@ public:
     Int16 LookAroundLeftRight();
     Int16 LookAroundUpDown();
     static bool8 bInvertLook4Pad;
-    void Clear(bool bResetPlayerControls, bool bResetControlsEnabled);
+    void Clear(bool bOkToClearTheDisableFlag, bool bReinit);
     void Update(Int16 PadNum);
     void UpdateMouse();
     CControllerState ReconcileTwoControllersInput(const CControllerState &From1rstController,

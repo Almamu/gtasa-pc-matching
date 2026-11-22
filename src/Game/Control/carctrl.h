@@ -62,13 +62,13 @@ public:
     static CVehicle *GetNewVehicleDependingOnCarModel(Int32 CarModel, UInt8 CreatedBy);
     static bool bCarIsBeingCreated;
     static void JoinCarWithRoadSystem(CVehicle *pVehicle);
-    static void UpdateCarCount(CVehicle *pVehicle, UInt8 bRemove);
+    static void UpdateCarCount(CVehicle *pVeh, UInt8 AddOrSub);
     static void SwitchVehicleToRealPhysics(CVehicle *pVeh);
-    static void InitSequence(Int32 Size);
-    static Int32 FindSequenceElement(Int32 Index);
+    static void InitSequence(Int32 NumElements);
+    static Int32 FindSequenceElement(Int32 Element);
     static int32 ChooseCarModelToLoad(int32 CarGroup);
     static void RemoveFromInterestingVehicleList(CVehicle *pVeh);
-    static int32 ChooseModel(int32 *CarRating);
+    static int32 ChooseModel(Int32 *CarRating);
     static bool CreatePoliceChase(CVehicle *pLeader, Int32 CarRating, CNodeAddress FromNode);
     static bool CreateConvoy(CVehicle *pLeader, Int32 CarRating);
     static CVehicle *CreateCarForScript(Int32 ModelIndex, CVector vecPosition, Bool8 bAddToMissionCleanup);
@@ -152,7 +152,7 @@ public:
     static void PickNextNodeRandomly(CVehicle *pVehicle);
     static void JoinCarWithRoadAccordingToMission(CVehicle *pVehicle);
     static UInt8 JoinCarWithRoadSystemGotoCoors(CVehicle *pVehicle, const CVector &TargetCoors, bool bUseClosestLane,
-                                                bool bIsBoat);
+                                                bool bBoat);
     static void GenerateRandomCars();
     static void GenerateOneRandomCar();
     static void GenerateEmergencyServicesCar();

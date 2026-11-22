@@ -150,7 +150,7 @@ public:
     void StartNewStreamedScriptBrain(UInt8 ScriptBrainIndex, CEntity *pEntity, Bool8 bPedCreatedAtAttractor);
     void CheckIfNewEntityNeedsScript(CEntity *pNewEntity, Int8 BrainType, CPedGenerator *pPedGen);
     Int16 GetIndexOfScriptBrainWithThisName(const Char *pScriptName, const Int8 BrainType);
-    void StartOrRequestNewStreamedScriptBrainWithThisName(const char *pName, CEntity *pEntity, Int8 BrainType);
+    void StartOrRequestNewStreamedScriptBrainWithThisName(const Char *pScriptName, CEntity *pEntity, Int8 BrainType);
     void RequestAttractorScriptBrainWithThisName(const Char *pScriptName);
     void MarkAttractorScriptBrainWithThisNameAsNoLongerNeeded(const Char *pScriptName);
     Bool8 HasAttractorScriptBrainWithThisNameLoaded(const Char *pScriptName);
