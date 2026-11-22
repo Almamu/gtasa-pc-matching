@@ -3824,6 +3824,23 @@ stay low (.text 4% either way, .data 96%, mostly zeros) as everything after the 
    functions (not inline copies) in another order than the original's, 1,660 of their 11,819 functions out of place
    (the count less the longest run in order). Their definitions have to go in the original's order, which is
    count-fragile in the files that have fragile functions.
+
+   `tools/reorder.py SOURCE` finds that order and writes it (#3750's pull requests were made with its parts). A
+   definition order isn't the emission order: cl holds a function back while it calls one of its file's functions
+   not compiled yet, or waits for a header inline that isn't ready
+   ([symptom](symptoms/2026-11-21-2244-cl-13-emits-a-function-after-the-files-others-when-it-waits-for-a-callee-or-an-inline.md)),
+   so it fits a model of that to the file's object compiled with `/Zd` and searches with it
+   ([symptom](symptoms/2026-11-22-0113-the-order-search-takes-seconds-when-seeded-and-limited-to-a-functions-neighbours.md)).
+   Only whole function definitions move, with the comments above them; it doesn't move one past a mid-file
+   `#include`, `#define`, constant or prototype it needs, nor a prototype-less free function below its users. Each
+   order it tries has to be a permutation of the file's lines and has to pass `try-func.py SOURCE`, and it keeps the
+   one that compiles to the fewest functions out of place, if that's fewer than before. It renames the config/data/
+   rows of the function-static guards the move renumbers (`?$S16@?4??DrawBustedWastedMessage@CHud@@SAXXZ@4IA` to
+   `?$S17@...`, matched by the part after the first `@`), and puts the file back if another config/ name goes
+   missing. `--dry-run` reports the counts and writes nothing. Run the gates after: try-func can't see a
+   count-fragile function's flip in the link, and the order of what sits above the fragile functions can flip them
+   (Camera.cpp's 51a740 flipped under one order and not another). What's left once the order is right is mostly
+   functions held back for a header inline, which is kind 2.
 2. *Which object has an inline copy.* LINK keeps a COMDAT from the first object that has it. 1,379 of 16,174 .text
    COMDATs would come from an object other than the one the original has them among: at 404330 the original has
    `CMaths::Min` among IplStore.cpp's copies, which our IplStore.cpp doesn't emit, so ld takes Physical.cpp's; and the
