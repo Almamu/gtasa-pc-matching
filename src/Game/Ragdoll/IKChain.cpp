@@ -31,22 +31,17 @@ bool8 IKChain_c::Init(char *idString, int32 slotId, CPed *pPed, int32 effectorBo
                       int32 pivotBoneTag, CEntity *pEntity, int32 offsetBoneTag, RwV3d offsetPos, float speed,
                       int32 priority)
 {
-    CAnimBlendClumpData *pAnimBlendClump;
-    AnimBlendFrameData *frameData;
-    RpHAnimHierarchy *pHierarchy;
-    int32 boneId;
-
     m_pPed = pPed;
 
-    pAnimBlendClump = *RWPLUGINOFFSET(CAnimBlendClumpData *, m_pPed->GetRwObject(), ClumpOffset);
-    frameData = pAnimBlendClump->GetFrameDataArray();
+    CAnimBlendClumpData *pAnimBlendClump = *RWPLUGINOFFSET(CAnimBlendClumpData *, m_pPed->GetRwObject(), ClumpOffset);
+    AnimBlendFrameData *frameData = pAnimBlendClump->GetFrameDataArray();
 
     if ((frameData->Flags & ANIMFRAME_UPDATED_OFFSCREEN) || !(frameData->Flags & ANIMFRAME_UPDATED) ||
         !m_pPed->m_nPedFlags.bHasBeenRendered)
         return false;
 
-    pHierarchy = GetAnimHierarchyFromSkinClump((RpClump *)m_pPed->GetRwObject());
-    boneId = RpHAnimIDGetIndex(pHierarchy, effectorBoneTag);
+    RpHAnimHierarchy *pHierarchy = GetAnimHierarchyFromSkinClump((RpClump *)m_pPed->GetRwObject());
+    int32 boneId = RpHAnimIDGetIndex(pHierarchy, effectorBoneTag);
     if (frameData[boneId].pStdKeyFrame->t.x == 0.0f && frameData[boneId].pStdKeyFrame->t.y == 0.0f &&
         frameData[boneId].pStdKeyFrame->t.z == 0.0f)
         return false;
