@@ -779,25 +779,27 @@ bool CWanted::SetPursuitCop(CCopPed *pCopPed)
 {
     if (!CanCopJoinPursuit(pCopPed))
         return false;
-
-    while (m_nCopsInPursuit >= m_nMaxCopsInPursuit)
+    else
     {
-        CCopPed *pCopToBeDisplaced = ComputePursuitCopToDisplace(pCopPed, m_pCopsInPursuit);
-        RemovePursuitCop(pCopToBeDisplaced, m_pCopsInPursuit, m_nCopsInPursuit);
-    }
-
-    int i;
-    for (i = 0; i < MAX_COPS_IN_PURSUIT; i++)
-    {
-        if (m_pCopsInPursuit[i] == NULL)
+        while (m_nCopsInPursuit >= m_nMaxCopsInPursuit)
         {
-            m_nCopsInPursuit++;
-            m_pCopsInPursuit[i] = pCopPed;
-            break;
+            CCopPed *pCopToBeDisplaced = ComputePursuitCopToDisplace(pCopPed, m_pCopsInPursuit);
+            RemovePursuitCop(pCopToBeDisplaced, m_pCopsInPursuit, m_nCopsInPursuit);
         }
-    }
 
-    return true;
+        int i;
+        for (i = 0; i < MAX_COPS_IN_PURSUIT; i++)
+        {
+            if (m_pCopsInPursuit[i] == NULL)
+            {
+                m_nCopsInPursuit++;
+                m_pCopsInPursuit[i] = pCopPed;
+                break;
+            }
+        }
+
+        return true;
+    }
 }
 
 void CWanted::RemovePursuitCop(CCopPed *pCopPed)
