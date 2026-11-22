@@ -54,6 +54,9 @@ public:
                                   GxtChar *pMessage4, GxtChar *pMessage5, GxtChar *pMessage6);
     bool HasMessageBeenDisplayed(Int32 Index);
     bool8 IsMessageBeingDisplayed(Int32 Index);
+    // libGTASA's DWARF declares these (phones.h:74, :75); no libGTASA unit defines them
+    bool Save();
+    bool Load();
 };
 
 extern CPhoneInfo gPhoneInfo;

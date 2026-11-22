@@ -66,6 +66,10 @@ public:
     int GetActiveTrackID();
     int GetPlayingTrackID();
     void SetBassEQ(Int8 mode, float fScalingFactor);
+    // libGTASA's DWARF declares these (AEStreamingChannel.h:103, :113, :115); no libGTASA unit defines them
+    void *GetActiveTrackHeader();
+    bool IsSmallStream();
+    unsigned int GetDataSize();
     void Pause();
     bool Initialise();
     int PrepareStream(CAEStreamingDecoder *stream, Int8 SoundFlags, bool bNeedStop);

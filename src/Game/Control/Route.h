@@ -61,8 +61,12 @@ public:
         }
         return false;
     }
+    // libGTASA's DWARF declares this (Route.h:93); no libGTASA unit defines it
+    bool Insert(int, const CVector &);
     const CVector &Get(const int i) const { return m_routePoints[i]; }
     int GetSize() const { return m_iRouteSize; }
+    // libGTASA's DWARF declares this (Route.h:128); no libGTASA unit defines it
+    void SetSize(const int);
     void Reverse()
     {
         int i0 = 0;
@@ -149,6 +153,8 @@ public:
     const CVector &Get(const int i) const { return m_routePoints[i]; }
     const CAnimNameDescriptor &GetAnim(const int i) const { return m_anims[i]; }
     int GetSize() const { return m_iRouteSize; }
+    // libGTASA's DWARF declares this (Route.h:303); no libGTASA unit defines it
+    void SetSize(const int);
     void Reverse()
     {
         int i0 = 0;
@@ -165,6 +171,8 @@ public:
             i1--;
         }
     }
+    // libGTASA's DWARF declares this (Route.h:333); no libGTASA unit defines it
+    void Remove(const int);
 };
 
 class CNodeRoute
