@@ -665,6 +665,9 @@ RpAtomic *CCustomRoadsignMgr::CreateRoadsignAtomicA(float fRsWidth, float fRsHei
         }
 
         // the text's colour: 1 black, 2 grey, 3 red, anything else white
+        // RV: libGTASA declares matColor as a CRGBA (DWARF line 758; Android's CRGBA matColor(255, 255, 255, 255));
+        // declared so, it calls PC's out-of-line CRGBA::CRGBA(r, g, b, a) (7170c0), and PC's function makes no such
+        // call, so PC's source didn't have it
         RwRGBA matColor = {255, 255, 255, 255};
         switch (nPalID)
         {
