@@ -33,3 +33,14 @@ bool CTaskSimpleFightingControl::ProcessPed(CPed *pPed)
 
 Same bytes for both against ours' `== NULL`. A row with no column for the `!` at all is
 [11-19-1233](2026-11-19-1233-a-test-with-no-not-column-in-libgtasas-row-is-x-equals-false.md)'s `== false`.
+
+**A call's `!` and a local pointer's (erf, #3805).** A `!` in front of a call is a row of its own too: clang puts the
+branch at the `!`'s column and the call one further, so `if(!f(x))` gives two columns where `if(f(x))` gives one.
+`CWanted::SetPursuitCop` (563060): libGTASA's 1167 has columns 6 and 5, `\tif(!CanCopJoinPursuit(...))`, so our `!`
+stays (without it the head is the one column 6). A pointer local held in a register has no load on the line, so `!p`,
+`p == NULL` and `p` all give the one column and the spelling stays undetermined (`pModelInfo` in
+`CAnimBlendAssocGroup::CreateAssociations`, 4ce220). A member test does show it: `CPlaceable::AllocateMatrix`
+(54f560) has the one column 548:6, where our `if (!m_pMat)` gave 6 and 7, so the original had no `!`. That fits
+`m_pMat == NULL` as well as `m_pMat`, and the DWARF's scope picked the second: `pLink` (552) is at function scope, so
+the body isn't braced under the test, and `if (m_pMat) return;` landed, same bytes
+([11-20-2155](2026-11-20-2155-r15c-keeps-androids-nested-blocks-so-a-dwarf-function-scope-local-with-depth-1-rows-is-a-flat-early-return.md)).

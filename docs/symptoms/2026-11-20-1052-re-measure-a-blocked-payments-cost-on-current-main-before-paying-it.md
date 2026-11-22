@@ -50,6 +50,15 @@ base. And attribute a room change by measuring the unit with and without the cha
 table: #3792's notes put gangwars' +12 to +10 down to cheat.h, but aud22 measured gangwars at -31..+10 with and without
 #3792 on the same main. The move was pay12's script.h (#3786, gangwars.cpp:2).
 
+How it ended (blk, cam2): cam2 (#3806) merged #3792 with main 7da0de65e into its branch, got the same two breaks
+(Stats 55a780 3 bytes at 0x15a40f, Init_overlay 5bd830 4 bytes at 0x1bce21) and dropped the merge. blk then re-priced
+on main 5d0a41a20: cheat.h's two enumerators are +2 in every unit that reads cheat.h, Stats keeps only at 0, 3-5, 7,
+13-14 or 21 more and Init_overlay at 0, 2 or 16 and up, and cheat.h's only backed payments (ShowChaseStatCheat,
+FixCarCheat, DoDebugCheats, +1 each) reach +3..+5, where Init_overlay breaks. So the enumerators went back to
+Events.cpp's local enum, with that price in its note (Events.cpp:1007-1011 at 7d6acca58), and #3792 landed as Sprite.h's
+float Set6Vertices2D declaration (0 at every key) and comments. A change that kept on the main it was measured on is a
+lead again once main moves: merge the newest main and run the build and cwprobe again before it lands.
+
 **A line cite in the docs is right only at a named base (aud21, #3789).** doc21 (#3782) cited streaming.cpp:3676 for
 an `if` whose test is on 3677 on main 61ba247b6 and was on 3674 at inl's base: no commit has it on 3676. Cite
 `file:line` with the commit you read it at, or re-read the line on current main as you write, the same rule as for a

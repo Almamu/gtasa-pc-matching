@@ -16,3 +16,8 @@ GetRelativePlaybackFrequency and GetListenerVolume, so PC's header looks bracket
 are one offset for all of them, bracketed or not here, so its header had none, or wrote `return(x)`). When a tag
 replaces a float getter by its member or a local copy, try the bracketed getter before anything else; it costs no
 symbol, so no count window moves, but every other inlined copy of the getter must still match (try-func --all).
+
+Only for float getters: under cl 13 a bracket round an integer or a pointer leaves no node
+([11-21-0004](2026-11-21-0004-a-redundant-float-bracket-is-one-paren-node-plus-one-on-every-later-tv-and-four-other-forms-give-the-same.md),
+crL), so an int or enum getter's bracket can't change its callers. That leaves out #2814's TaskAttack site, whose
+getter is GetWeaponState, an enum. #1162's is GetMatrix(), which returns a reference, and crY didn't try it.

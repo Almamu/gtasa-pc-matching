@@ -103,3 +103,17 @@ JustGoneIntoObbeCamera;`) and two `GetTaskManager().` to `->` rewrite rows, and 
 re-points those rows by their offset in the definition. A tool can be caught by the moves too: after them,
 `tools/line-diff.py` resolves `CMatrix::operator+=` (59adf0, Maths/Matrix.cpp:99) to `operator=`'s definition
 (Maths/Matrix.cpp:606-612), so its splice fails.
+
+**A rename or an operator can hide a function from one sweep (rsw6, #3803).** The DWARF sweep compares scopes only for
+locals whose names agree, so a mismatch behind a different name is invisible until a rename to the DWARF's name makes it
+compare, and the next re-sweep reports it as new. Read such an item as an old difference, not a regression of the
+rename. After dwl's (#3788) `pCar` to `pVeh` in `CShadows::RenderExtraPlayerShadows` (707fa0), the DWARF's `pVeh` (4009)
+sits in a block over the rest of the function, where ours is at function scope. After lds11's `pTaskUseGun` in
+`CTaskComplexSeekEntityAiming::ControlSubTask` (694c70), libGTASA has three `pTaskUseGun` DIEs in blocks where ours has
+one at function scope (lds12, #3799, has since landed those scopes). The operator mix-up above is in `find_definitions`
+(tools/line-diff.py:182 at 7d6acca58), which takes any operator's definition for `X::operatorY` and never finds a free
+operator (the first part of the name must be one token). rsw6's `fm/rsw6/kit/opfix.py` keeps only the definition whose
+text between `::operator` and `(` is the wanted one and gives a free operator a one-token name for the lookup. With it,
+`CMatrix::operator+=` compared again (ratio 1.0), and the free `operator*(CMatrix, CMatrix)` (59be30), `operator+`
+(59bfa0) and `operator*(CMatrix, CVector)` (59c890) compared for the first time (1.0, no local items).
+`tools/line-diff.py` itself is unchanged.
