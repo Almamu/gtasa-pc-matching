@@ -16,10 +16,6 @@
 class CControllerState;
 class CMouseControllerState;
 
-// the controls settings' version: older settings files are ignored. Android's name and place (its controllerconfig.h:13,
-// which cites libGTASA's controllerconfig.h:8); PC's LoadSettings compares with 6 where mobile's has 8
-const int SETTINGS_VERSION_NUM = 6;
-
 enum eWhatThePedIsDoing
 {
     NO_STATE_YET,

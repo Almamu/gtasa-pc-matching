@@ -1,4 +1,4 @@
-# 2026-11-22: #3751 (pls) CPools::Save/Load inline in Pools.h, paid with a DWARF class home, Android's script.h include and SETTINGS_VERSION_NUM
+# 2026-11-22: #3751 (pls, pls2) CPools::Save/Load inline in Pools.h, paid with a DWARF class home and Android's script.h include
 
 **Done:** CPools::Save and Load (5d0880, 5d0890) are in-class bodies in Pools.h, as inl3 wrote them. Their rows moved
 from savegame_overlay.csv to GenericGameStorage_overlap.csv, whose run they head in the original. That file is their one
@@ -9,17 +9,14 @@ It flips three functions: 5f8180, Init_overlay.cpp's 5bd830 and Camera.cpp's 51a
 #3806 left Camera at its window's edge. `count-windows.py --shifts -32:31` with the move in gave 5f8180 -9..-4, 5bd830
 -32..-4, -2 and +13..+31, and 51a740 -20..-18, -13..-1 and +21..+28.
 
-It's paid by three real changes, none of them a pad:
+It's paid by two real changes, none of them a pad:
 - **CPedSaveStructure in Ped.h**, after CPed, where libGTASA's DWARF declares it (Ped.h:549) and Android's Ped.h has
   it (:574). It was in SaveStructures.h, which only savegame_overlay.cpp reads. +25 in every Ped.h reader;
 - **script.h includes Debug.h**, as Android's script.h does (:3), and the DWARF's (script.h:4). +98 for
-  AEPedSpeechAudioEntity, Camera, EventHandler and PedGroup, the units that didn't read Debug.h yet;
-- **controllerconfig.h's `SETTINGS_VERSION_NUM`**, Android's name and place (its controllerconfig.h:13, which cites
-  libGTASA's controllerconfig.h:8), with PC's value 6. That's the number PC's LoadSettings compares with: mobile's is 8.
-  LoadSettings now uses the name. +1 for Camera, ControllerConfig and Init_overlay.
+  AEPedSpeechAudioEntity, Camera, EventHandler and PedGroup, the units that didn't read Debug.h yet.
 
-Totals: PedGroup +123 (59 mod 64, so the key lands at 4 in its 0-5), Camera +124, Init_overlay +26, ControllerConfig
-+26, Stats +25. Every other fragile unit lands inside its window.
+Totals: PedGroup +123 (59 mod 64, so the key lands at 4 in its 0-5), Camera +123, Init_overlay +25, ControllerConfig
++25, Stats +25. Every other fragile unit lands inside its window.
 
 **Main moved three times** while this was measured, and each move changed which payment fits:
 - On b178dcb54, Ped.h + Debug.h fit the map but flipped Stats' 55a780. CGangWarsSaveStructure in gangwars.h (the
@@ -30,9 +27,14 @@ Totals: PedGroup +123 (59 mod 64, so the key lands at 4 in its 0-5), Camera +124
 - #3822 (blk2) changed cheat.h, Vector2D.h, Stats.cpp and Init_overlay.cpp, and then 55a780 and 5bd830 failed. A
   try-func table of Stats over the 32 subsets of the five save-structure and clothes.h changes showed it matches with
   gangwars.h's move taken out. So did Init_overlay and carctrl, and with it gone, IKChain.h wasn't needed either.
+- #3825 (nol8) added a constant DWARF local to ControllerConfig.cpp's AffectControllerStateOn_ButtonDown, ahead of
+  52fe10, and 52fe10 differed by 3 bytes (pls2). That local is +1 in the same unit, so it does what the constant did,
+  and the constant is taken out again: SETTINGS_VERSION_NUM is left for a later payment (Android's
+  controllerconfig.h:13, +1 for Camera, ControllerConfig and Init_overlay).
 
-**Windows after** (`count-windows.py --shifts -32:31` on main 3b165ebcc): see the PR. Every fragile function matches
-at 0.
+**Windows after** (`count-windows.py --shifts -32:31` on the branch merged with main 88df2d0fe, pls2): every fragile
+function matches at 0. 5f8180 -4..+1, 5bd830 -29..+19, 51a740 -11..+1, 55a780 -0..+2, 430050 -32..+5, 49b6a0
+-32..+1, 4e6f60 -0..+12, 52fe10 at 0 only; the rest have 11 or more either side.
 
 **How it was found:**
 1. pcb's best combination plus Sprite.h was a dead end. After #3792, Sprite.h's only `add` rows are CSprite's
@@ -53,3 +55,9 @@ CGangWarsSaveStructure are still in SaveStructures.h, which isn't a libGTASA hea
 23, 27, 29 and 27 symbols for all but CPlayerPedDataSaveStructure. That one also needs clothes.h in player.h
 (Android's player.h:4) and Wanted.h for its inline bodies. Android's Events.h has 14 more includes than ours. They're
 the pool for the next count payment, and their costs are in the symptom.
+
+**Re-fit after a merge (pls2):** when the branch's build doesn't match, `try-func.py` and `count-windows.py` compare
+against that failed build, so a map made then says every function "matches" at 0. Build origin/main first in the same
+worktree (it matches), check the branch out again and run them without building: they compare against the original's
+bytes. That map gave 52fe10 `#` at -1 and +1 and `.` at 0 on the merged tree, and with the constant out, try-func of
+ControllerConfig.cpp, Camera.cpp and Init_overlay.cpp (the only fragile readers of controllerconfig.h) was 0 failed.
