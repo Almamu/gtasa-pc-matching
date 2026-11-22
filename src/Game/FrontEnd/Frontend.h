@@ -208,7 +208,12 @@ public:
     // libGTASA's DWARF member after ListSelection and before gallery_image_buffer, as here (was _pad94)
     Int32 RenderScreenOnce;  // 0x94
     char *gallery_image_buffer;  // 0x98: jpeg.cpp's BufferFillInputBuffer reads it at ba67e0
-    uint8 _pad9c[0xac - 0x9c];  // 0x9c: not declared yet
+    // libGTASA's DWARF members (Frontend.h:371-375) between gallery_image_buffer and m_PrefsLastUserTrackID, as here, the
+    // same four bytes apart (Android's Frontend.h:177-180; was _pad9c)
+    RwRaster *gpJpgTex;  // 0x9c
+    bool8 m_bStartUpFrontEndRequestedForPads;  // 0xa0
+    int32 ScreenXOffset;  // 0xa4
+    int32 ScreenYOffset;  // 0xa8
     uint32 m_PrefsLastUserTrackID;  // 0xac
     int8 m_PrefsPlayMode;  // 0xb0
     bool m_PrefsJoyLeftXInvert;  // 0xb1
