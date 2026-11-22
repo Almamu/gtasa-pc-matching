@@ -84,5 +84,7 @@ inline bool CGlass::IsObjectGlass(CEntity *pEntity)
 
 inline bool CGlass::GlassObjectKeepsOwnModel(CEntity *pEntity)
 {
-    return ((CAtomicModelInfo *)CModelInfo::GetModelInfo(pEntity->GetModelIndex()))->GetIsArtistGlass();
+    // the DWARF's local (glass.h:139), Android's form
+    CAtomicModelInfo *pModel = (CAtomicModelInfo *)CModelInfo::GetModelInfo(pEntity->GetModelIndex());
+    return pModel->GetIsArtistGlass();
 }

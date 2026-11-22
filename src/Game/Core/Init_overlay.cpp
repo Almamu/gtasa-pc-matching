@@ -1,8 +1,9 @@
 // The functions are defined in Android's order (its DWARF's decl_lines), the original's: LoadHandlingData's two reloads
 // follow the symbol numbers mod 64 of string literals it uses ("DATA" first), and in this order it matches with no pad,
-// with room for 5 more symbols ahead of it and at least 31 fewer (crU's cwprobe on main 85dc4753c after #3777: 6 and 8
-// to 20 more break it; 19 more and 26 fewer when this was first written; docs/symptoms/2026-11-12-1349-*). The PC-only
-// D3DDeviceRestoreCallback sits before InitialiseRenderWare, which installs it.
+// with room for 29 more symbols ahead of it and 19 fewer (crU's cwprobe on main 0276c70aa with pay13's RW includes
+// below; 5 more and 31 fewer on main 85dc4753c; 19 more and 26 fewer when this was first written;
+// docs/symptoms/2026-11-12-1349-*). The PC-only D3DDeviceRestoreCallback sits before InitialiseRenderWare, which
+// installs it.
 #include "Game.h"
 #include "Camera.h"
 #include "General.h"
@@ -119,6 +120,15 @@
 #include "../Audio/PC/GameAudioEvents.h"
 #include "../Weapons/WeaponEffects.h"
 #include "../Maths/Maths.h"
+// Android's RWMBR SDK includes (Android's Init_overlay.cpp:120-127) as our src/RenderWare headers; Android's
+// texdb/batexdb.h and world/baworld.h have no copy here. Their 94 symbols put LoadHandlingData (5bd830) in its window
+// with glass.h's and VehicleAnimGroupData.h's DWARF locals and Frontend.h's gpJpgTex..ScreenYOffset (pay13)
+#include "../../RenderWare/src/bacamera.h"
+#include "../../RenderWare/src/baframe.h"
+#include "../../RenderWare/src/baraster.h"
+#include "../../RenderWare/src/plcore/bamatrix.h"
+#include "../../RenderWare/world/balight.h"
+#include "../../RenderWare/world/baworobj.h"
 #include "FileMgr.h"
 #include "../Renderer/sprite2d.h"
 #include "../Peds/PlayerPed.h"
