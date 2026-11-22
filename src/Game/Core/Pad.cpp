@@ -57,12 +57,6 @@ inline CPad::~CPad()
 {
 }
 
-// PC only: the radio's user-track skip
-bool CPad::UserTrackSkipButtonJustPressed()
-{
-    return NewState.m_bRadioTrackSkip && !OldState.m_bRadioTrackSkip;
-}
-
 // win/osw.cpp's
 bool IsForeground();
 bool isCurrentModeFullscreen();
