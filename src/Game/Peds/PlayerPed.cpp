@@ -1755,42 +1755,44 @@ void CPlayerPed::MakeThisPedJoinOurGroup(CPed *pCandidate)
 
 void CPlayerPed::PlayerWantsToAttack()
 {
-    if (CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].GetGroupMembership()->CountMembersExcludingLeader() >= 1 &&
-        CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].m_followLeader)
+    if (CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].GetGroupMembership()->CountMembersExcludingLeader() >= 1)
     {
-        CEntity *pTargetEnt;
-        CPed *pTargetPed;
-        CPedGroupIntelligence *pGroupIntelligence =
-            CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].GetGroupIntelligence();
-
-        pGroupIntelligence->ReportAllBarScriptTasksFinished();
-
-        pTargetEnt = GetWeaponLockOnTarget();
-        if (CCamera::m_bUseMouse3rdPerson && pTargetEnt == NULL)
-            pTargetEnt = m_pMouseLockOnRecruitPed;
-
-        if (pTargetEnt)
+        if (CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].m_followLeader)
         {
-            if (pTargetEnt->GetIsTypePed())
+            CEntity *pTargetEnt;
+            CPed *pTargetPed;
+            CPedGroupIntelligence *pGroupIntelligence =
+                CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].GetGroupIntelligence();
+
+            pGroupIntelligence->ReportAllBarScriptTasksFinished();
+
+            pTargetEnt = GetWeaponLockOnTarget();
+            if (CCamera::m_bUseMouse3rdPerson && pTargetEnt == NULL)
+                pTargetEnt = m_pMouseLockOnRecruitPed;
+
+            if (pTargetEnt)
             {
-                pTargetPed = (CPed *)pTargetEnt;
+                if (pTargetEnt->GetIsTypePed())
+                {
+                    pTargetPed = (CPed *)pTargetEnt;
+                }
+                else
+                {
+                    if (CTagManager::IsTag(pTargetEnt))
+                        return;
+                    if (pTargetEnt->GetIsTypeObject() && ((CObject *)pTargetEnt)->CanBeTargetted())
+                        return;
+                    pTargetPed = FindPedToAttack();
+                }
             }
             else
             {
-                if (CTagManager::IsTag(pTargetEnt))
-                    return;
-                if (pTargetEnt->GetIsTypeObject() && ((CObject *)pTargetEnt)->CanBeTargetted())
-                    return;
                 pTargetPed = FindPedToAttack();
             }
-        }
-        else
-        {
-            pTargetPed = FindPedToAttack();
-        }
 
-        if (pTargetPed)
-            CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].PlayerGaveCommand_Attack(this, pTargetPed);
+            if (pTargetPed)
+                CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].PlayerGaveCommand_Attack(this, pTargetPed);
+        }
     }
 }
 

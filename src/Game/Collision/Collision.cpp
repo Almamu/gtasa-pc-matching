@@ -3563,14 +3563,17 @@ bool CCollision::CheckCameraCollisionObjects(int32 X, int32 Y, CColBox *pBox, CC
         {
             pEntity->SetScanCode(CWorld::GetCurrentScanCode());
 
-            if (!CWorld::CameraToIgnoreThisObject(pEntity) && CWorld::pIgnoreEntity != pEntity)
+            if (!CWorld::CameraToIgnoreThisObject(pEntity))
             {
-                sph.Set(CModelInfo::GetModelInfo(pEntity->GetModelIndex())->GetColModel().GetBoundRadius(),
-                        pEntity->GetBoundCentre(), 0, 0, 255);
-                if (TestSphereSphere(*pSph, sph))
+                if (CWorld::pIgnoreEntity != pEntity)
                 {
-                    if (SphereCastVsEntity(pA, pB, pEntity))
-                        bCollided = true;
+                    sph.Set(CModelInfo::GetModelInfo(pEntity->GetModelIndex())->GetColModel().GetBoundRadius(),
+                            pEntity->GetBoundCentre(), 0, 0, 255);
+                    if (TestSphereSphere(*pSph, sph))
+                    {
+                        if (SphereCastVsEntity(pA, pB, pEntity))
+                            bCollided = true;
+                    }
                 }
             }
         }

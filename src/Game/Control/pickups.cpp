@@ -199,20 +199,23 @@ void CPickup::ExtractAmmoFromPickup(CPlayerPed *pPlayerPed)
     eWeaponType weaponType = CPickups::WeaponForModel(pObject->GetModelIndex());
     int32 slot = CWeaponInfo::GetWeaponInfo(weaponType, WEAPONSKILL_STD)->m_nWeaponSlot;
 
-    if (Type != PICKUP_IN_SHOP && CWeapon::WeaponGroupSharesAmmo(slot))
+    if (Type != PICKUP_IN_SHOP)
     {
-        if (MonetaryValue)
+        if (CWeapon::WeaponGroupSharesAmmo(slot))
         {
-            pPlayerPed->GrantAmmo(weaponType, MonetaryValue);
-            AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_PICKUP_WEAPON, 0.0f, 1.0f);
+            if (MonetaryValue)
+            {
+                pPlayerPed->GrantAmmo(weaponType, MonetaryValue);
+                AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_PICKUP_WEAPON, 0.0f, 1.0f);
+            }
+            else if (!bNoAmmo)
+            {
+                pPlayerPed->GrantAmmo(weaponType, AmmoForWeapon_OnStreet[weaponType]);
+                AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_PICKUP_WEAPON, 0.0f, 1.0f);
+            }
+            MonetaryValue = 0;
+            bNoAmmo = true;
         }
-        else if (!bNoAmmo)
-        {
-            pPlayerPed->GrantAmmo(weaponType, AmmoForWeapon_OnStreet[weaponType]);
-            AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_PICKUP_WEAPON, 0.0f, 1.0f);
-        }
-        MonetaryValue = 0;
-        bNoAmmo = true;
     }
 }
 
@@ -532,12 +535,15 @@ bool CPickups::TryToMerge_WeaponType(CVector Coors, eWeaponType WeaponType, UInt
 
     for (C = 0; C < NUMPICKUPS; C++)
     {
-        if (aPickUps[C].Type == Type && aPickUps[C].MI == MI)
+        if (aPickUps[C].Type == Type)
         {
-            if ((aPickUps[C].GetCoors() - Coors).Magnitude() < 5.5f)
+            if (aPickUps[C].MI == MI)
             {
-                aPickUps[C].MonetaryValue += Value;
-                return true;
+                if ((aPickUps[C].GetCoors() - Coors).Magnitude() < 5.5f)
+                {
+                    aPickUps[C].MonetaryValue += Value;
+                    return true;
+                }
             }
         }
     }
@@ -1838,12 +1844,13 @@ void CPickups::Update()
             if (aPickUps[Index].IsPickUpCloseEnoughForObjects())
             {
                 aPickUps[Index].bIsPickupNearby = true;
-                if (aPickUps[Index].State == PUSTATE_ON && !aPickUps[Index].pObject)
-                {
-                    aPickUps[Index].GiveUsAPickUpObject(&aPickUps[Index].pObject, -1);
-                    if (aPickUps[Index].pObject)
-                        CWorld::Add(aPickUps[Index].pObject);
-                }
+                if (aPickUps[Index].State == PUSTATE_ON)
+                    if (!aPickUps[Index].pObject)
+                    {
+                        aPickUps[Index].GiveUsAPickUpObject(&aPickUps[Index].pObject, -1);
+                        if (aPickUps[Index].pObject)
+                            CWorld::Add(aPickUps[Index].pObject);
+                    }
             }
             else
             {

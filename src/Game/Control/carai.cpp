@@ -384,9 +384,11 @@ void CCarAI::MellowOutChaseSpeed(CVehicle *pVehicle)
         }
     }
 
-    if (!FindPlayerVehicle() && FindPlayerPed()->m_vecMoveSpeed.Magnitude() < 0.07f &&
-        (FindPlayerCoors() - pVehicle->GetPosition()).Magnitude() < 30.0f)
-        pVehicle->AutoPilot.CruiseSpeed = MIN(pVehicle->AutoPilot.CruiseSpeed, 10);
+    if (!FindPlayerVehicle() && FindPlayerPed()->m_vecMoveSpeed.Magnitude() < 0.07f)
+    {
+        if ((FindPlayerCoors() - pVehicle->GetPosition()).Magnitude() < 30.0f)
+            pVehicle->AutoPilot.CruiseSpeed = MIN(pVehicle->AutoPilot.CruiseSpeed, 10);
+    }
 }
 
 void CCarAI::TellCarToRamOtherCar(CVehicle *pOurVehicle, CVehicle *pTargetVehicle)

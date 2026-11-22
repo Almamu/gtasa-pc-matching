@@ -241,11 +241,14 @@ void CGlass::RenderReflectionPolys()
 
 void CGlass::WindowRespondsToSoftCollision(CEntity *pEntity, float ImpulsMagnitude)
 {
-    if (pEntity->GetUsesCollision() && ImpulsMagnitude > 50.0f && !((CObject *)pEntity)->m_nObjectFlags.bGlassShattered)
+    if (pEntity->GetUsesCollision())
     {
-        AudioEngine.ReportGlassCollisionEvent(AUDIO_EVENT_GLASS_HIT, pEntity->GetPosition());
+        if (ImpulsMagnitude > 50.0f && !((CObject *)pEntity)->m_nObjectFlags.bGlassShattered)
+        {
+            AudioEngine.ReportGlassCollisionEvent(AUDIO_EVENT_GLASS_HIT, pEntity->GetPosition());
 
-        ((CObject *)pEntity)->m_nObjectFlags.bGlassShattered = true;
+            ((CObject *)pEntity)->m_nObjectFlags.bGlassShattered = true;
+        }
     }
 }
 

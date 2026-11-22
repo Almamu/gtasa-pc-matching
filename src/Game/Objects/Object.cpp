@@ -454,14 +454,17 @@ void CObject::PreRender()
     if (m_pAttachToEntity == NULL)
         m_lightingFromCollision = CColTriangle::CalculateLighting(m_storedCollisionLighting, 0.5f);
 
-    if (GetRwObject() && RwObjectGetType(GetRwObject()) == rpCLUMP && m_nObjectFlags.bFadeOut)
+    if (GetRwObject() && RwObjectGetType(GetRwObject()) == rpCLUMP)
     {
-        int32 alpha = CVisibilityPlugins::GetClumpAlpha((RpClump *)GetRwObject());
-        alpha -= 16;
-        if (alpha < 0)
-            alpha = 0;
+        if (m_nObjectFlags.bFadeOut)
+        {
+            int32 alpha = CVisibilityPlugins::GetClumpAlpha((RpClump *)GetRwObject());
+            alpha -= 16;
+            if (alpha < 0)
+                alpha = 0;
 
-        CVisibilityPlugins::SetClumpAlpha((RpClump *)GetRwObject(), alpha);
+            CVisibilityPlugins::SetClumpAlpha((RpClump *)GetRwObject(), alpha);
+        }
     }
 
     CEntity::PreRender();

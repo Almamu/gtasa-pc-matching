@@ -7370,12 +7370,15 @@ void CCarCtrl::SteerAICarWithPhysicsHeadingForTarget(CVehicle *pVehicle, CPhysic
             *pGasPedal = 1.0f;
         }
 
-        if (pVehicle->GetVehicleType() == VEHICLE_TYPE_BMX && SpeedDiff > 3.0f)
+        if (pVehicle->GetVehicleType() == VEHICLE_TYPE_BMX)
         {
-            CBmx *pBmx = (CBmx *)pVehicle;
-            if (pBmx->m_fControlPedaling <= 0.0f)
+            if (SpeedDiff > 3.0f)
             {
-                pBmx->m_fControlPedaling = 10.0f;
+                CBmx *pBmx = (CBmx *)pVehicle;
+                if (pBmx->m_fControlPedaling <= 0.0f)
+                {
+                    pBmx->m_fControlPedaling = 10.0f;
+                }
             }
         }
     }

@@ -800,31 +800,34 @@ void CFileLoader::LoadCollisionFile(const char *pFilename, uint8 level)
         CFileMgr::Read(fileId, (char *)tempBuffer, tag.size - 24);
 
         pModel = CModelInfo::GetModelInfo(colModelName, NULL);
-        if (pModel && pModel->DoesItOwnTheColModel())
+        if (pModel)
         {
-            // the new CColModel goes into an inner pColModel, so the outer one keeps what it had (as in Android)
-            if (pModel->HasColModel())
-                pColModel = &pModel->GetColModel();
-            else
+            if (pModel->DoesItOwnTheColModel())
             {
-                CColModel *pColModel = new CColModel;
-                pModel->SetColModel(pColModel, true);
-            }
+                // the new CColModel goes into an inner pColModel, so the outer one keeps what it had (as in Android)
+                if (pModel->HasColModel())
+                    pColModel = &pModel->GetColModel();
+                else
+                {
+                    CColModel *pColModel = new CColModel;
+                    pModel->SetColModel(pColModel, true);
+                }
 
-            switch (iCollType)
-            {
-            case COLLTYPE1:
-                LoadCollisionModel(tempBuffer, *pColModel, colModelName);
-                break;
-            case COLLTYPE2:
-                LoadCollisionModelVer2(tempBuffer, tag.size - 24, *pColModel, colModelName);
-                break;
-            case COLLTYPE3:
-                LoadCollisionModelVer3(tempBuffer, tag.size - 24, *pColModel, colModelName);
-                break;
-            }
+                switch (iCollType)
+                {
+                case COLLTYPE1:
+                    LoadCollisionModel(tempBuffer, *pColModel, colModelName);
+                    break;
+                case COLLTYPE2:
+                    LoadCollisionModelVer2(tempBuffer, tag.size - 24, *pColModel, colModelName);
+                    break;
+                case COLLTYPE3:
+                    LoadCollisionModelVer3(tempBuffer, tag.size - 24, *pColModel, colModelName);
+                    break;
+                }
 
-            pColModel->SetLevel(level);
+                pColModel->SetLevel(level);
+            }
         }
     }
 
