@@ -27,3 +27,20 @@ Columns spread over the tokens are a written-out form, even when a hand count co
 Every instruction at one column is a macro. A macro names each argument as often as its body does, so expand it
 before you count the function's inlined-helper records
 ([11-21-1958](2026-11-21-1958-expand-min-and-max-before-counting-a-functions-inlined-helper-records-as-a-macro-names-each-argument-twice.md)).
+
+**A select sunk out of its block keeps a row only as a one-column macro (lds10, #3769).** When LLVM sinks a select
+out of the block it was built in, past a loop for example, r15c drops its line to 0 unless every token of it shares
+one location, which only a macro expansion gives. So a sunk select that still has a real row in libGTASA was a
+one-column macro, even where nothing else says so. `CGangWars::CreateAttackWave` (444810) has the group's gang choice,
+compare and select included, at 898:10, the start of the right-hand side, and the select is sunk past the `Try`
+loop. Ten written-out forms all left it on line 0: Android's if/else, a ternary with or without brackets, `!Group`,
+init plus if, and a two-line `if (!Group) ... else ...`. Only a macro kept 898:10, and its splice gave libGTASA's 3276
+bytes. A statement macro puts the select at :3. The compare is Android's `Group == 0`, as `Group ? Gang2 : Gang1`
+gives other code in libGTASA. It landed with the same cl bytes and an invented name with the #3299 marker
+(gangwars.cpp:785-791, 895; renamed in #3773):
+
+```cpp
+#define GANG_FOR_GROUP(group) ((group) == 0 ? Gang1 : Gang2)
+...
+        Gang = GANG_FOR_GROUP(Group);
+```

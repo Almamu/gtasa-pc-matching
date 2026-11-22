@@ -42,3 +42,17 @@ became an unbraced if/else (VisibilityPlugins.cpp:228-231), and the three static
 (`trans`, `axis`) and from `?M@` to `?P@` (`parachuteOffset`). Their rows were renamed with it
 (config/data/Game/RwStuff/VisibilityPlugins.csv:5-7). So after any ternary-to-if/else change, check try-func's
 `__local_src_...` lines for a function with statics.
+
+**How the number is spelt (stc, #3762).** The scope number in `?name@?N??function...` is MSVC's encoded number: a single
+digit for the first ten (`?0?` to `?9?`), and above that hexadecimal written with the letters A to P, ending in `@`
+(`?L@` is 11, `?CL@` is 0x2B). So keep the trailing `@` when you rename a row, and expect a digit to become letters
+once a function has enough scopes ahead of the static. GetFatAndMuscleModifier's statics went from `?1?` to
+`?L@`...`?CL@` when stc braced its cases (config/data/Game/Core/Stats.csv:142-168).
+
+**An `else if` turned into `else { if }` renumbers them as well (brc, #3775).** Changing an else-if chain's nesting
+([11-22-0207](2026-11-22-0207-an-else-if-conditions-column-is-four-past-an-if-nested-one-tab-deeper-in-an-else-so-the-head-row-tells-the-two-chains-apart.md))
+adds or removes a scope, and brc renamed 11 data rows for it: `CPlane::PreRender`'s eight (`?KH@` to `?KI@`, `?KF@` to
+`?KG@`, `?KA@` to `?KB@`, `?JL@` to `?JM@`; config/data/Game/Vehicles/Planes.csv:28-35), `CMenuManager::UserInput`'s
+two `LastKeyPress` rows (`?GG@` to `?GH@`, `?GP@` to `?HA@`; Frontend_PC.csv:132-133) and
+`CTaskSimpleUseGun::FireGun`'s `nDuration` (`?BP@` to `?BO@`, one scope fewer, as its chain went flat;
+TaskAttack.csv:153).

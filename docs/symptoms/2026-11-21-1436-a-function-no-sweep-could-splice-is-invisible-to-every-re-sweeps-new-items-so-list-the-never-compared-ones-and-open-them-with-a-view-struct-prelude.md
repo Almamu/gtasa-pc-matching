@@ -79,3 +79,27 @@ spl2 (#3712) opened 59 more of the 165 (`fm/spl2/opened2.txt`), with new prelude
 What the newly compared functions turned up is in
 [11-21-1701](2026-11-21-1701-a-never-compared-functions-missing-dwarf-local-is-mobile-code-a-form-pcs-bytes-rule-out-or-byte-neutral-so-try-the-local-alone.md)
 and [11-21-0117](2026-11-21-0117-a-tags-lever-can-stop-being-needed-after-unrelated-changes-so-remove-it-on-todays-main-before-looking-for-a-stand-in.md).
+
+**The DWARF needs no splice (spl3, #3768).** Only line-diff needs our body to compile in Android's file. spl3's
+`fm/spl3/dwl.py` reads libGTASA's DWARF by mangled name: it takes the symbols from `llvm-nm` and dumps every overload of
+a qualified name with its parameters, locals, lexical blocks, constant values and decl lines, leaving inlined subtrees
+out. That reaches what the splicer can't open: Android's in-class header inlines, operators (`CDate::operator<`),
+mobile signatures and the 8-bit-text bodies. spl3 compared 57 of spl2's 106 unspliced functions that way by hand and
+landed nine (GetDooorAngleOpenRatio's `f`, three text.cpp loaders, UpdateJoyButtonState's loop, AddRemap's `index`,
+FrontendIdle's and AppEventHandler's `ViewWindow`). It has limits. A function with no out-of-line copy (PedAttractor's
+`Compute*`, `IsRespondingToEvent`) gets the wrong address and dumps noise, and `GetSavedGameDateAndTime` dumps its
+whole compile unit. loc (#3776) went further and compared the locals of every mapped function this way, with no splice
+([11-21-0714](2026-11-21-0714-const-on-a-local-or-a-by-value-parameter-is-byte-neutral-under-cl-13-and-doesnt-change-the-decorated-name.md)).
+
+**A compared function can drop out again without a word (rsw5).** A rename or a type change elsewhere can stop a
+function's splice from compiling, and from then on every delta reports nothing new for it. Between rsw4 and rsw5, six
+splices broke that way. The five `CCamera::ProcessObbeCinemaCamera*` broke when inv (#3711) renamed
+`bObbeCinemaCamStarted` to libGTASA's `JustGoneIntoObbeCamera`, which Android names only in a comment.
+`CEventLeaderEnteredCarAsDriver::AffectsPedGroup` broke on set's `GetTaskManager()`, our reference against Android's
+pointer. So diff each run's set of compile errors against the last run's, and fix every new one with a prelude line or
+a rewrite row before reading the run's "no new items". rsw5's fixes were `kit5/prelude-cam.h` (`static bool
+JustGoneIntoObbeCamera;`) and two `GetTaskManager().` to `->` rewrite rows, and the six then showed 0 new items.
+#3750's definition moves also lose every hunk-mapped rewrite row inside a moved definition, and `kit5/remap2.py`
+re-points those rows by their offset in the definition. A tool can be caught by the moves too: after them,
+`tools/line-diff.py` resolves `CMatrix::operator+=` (59adf0, Maths/Matrix.cpp:99) to `operator=`'s definition
+(Maths/Matrix.cpp:606-612), so its splice fails.

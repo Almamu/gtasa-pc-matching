@@ -94,3 +94,16 @@ plus the DWARF's file-scope `g_HalfPedHeight` (DWARF line 1158) between the vehi
 exe has it (86c8e8). It put all of them in one block at PedIntelligence.cpp:69-101, and 32 alias rows in 11 units
 went. Same bytes. The block has to come ahead of every use of an `int` member: cl folds an int whose value it has
 already seen, and it reads a float from its storage either way.
+
+**A block the exe puts ahead of one that's read earlier (datM, #3764).** Camera.cpp's `.rdata` 862f04-862f98 has
+seven constants (`M16_1STPERSON_*` x4, `fCameraNearClipMult`, `CAM_2PLAYER_COLSWING_*` x2) ahead of the `TWOPLAYER_*`
+block. libGTASA's DWARF defines them in that order too (Camera.cpp:5890-5896 and 7705-7706, with `TWOPLAYER_` from
+8053), and so does Android's text (4665-4673, 6130-6132, 6413). On datM's tree the `TWOPLAYER_` block's readers came
+first, so the seven couldn't be defined next to their own readers and still come out ahead of it. Leave the earlier-read block where it is
+and move the later-used definitions up, above that block's first use. datM put the seven at Camera.cpp:857-864, just
+ahead of the `TWOPLAYER_` ones, and the range is placed (data-coverage: 0x94 fewer `.rdata` bytes unplaced). Only the
+definitions that cross one of the unit's count keys move counts. The four M16 constants and the near clip were
+already above Camera's keys and cost 0. The two `CAM_2PLAYER_` floats crossed them and cost +2 on every Camera key,
+and Camera's room went from -8..+2 to -10..+0. So check with cwprobe which keys a move crosses before taking it. The
+placement made 37 `__local_src_Game_Core_Camera__*` alias rows unused, and they were removed. (#3774 has since put
+Camera.cpp's definitions in the original's emission order, and the block now comes ahead of every reader.)
