@@ -271,8 +271,9 @@ Bool8 CCamera::GetFading()
     return m_bFading;
 }
 
-// FAKEMATCH (#3818): libGTASA tests m_bFading first (one column, 11296:6) with the direction inside it, as Android's
-// nested if/else; that form is 21 bytes off from +5 and Process_DW_HeliChaseCam (51a740) differs. Inlined into
+// FAKEMATCH (#3818): libGTASA tests a bare m_bFading first (one column, 11296:6) with the direction test inside it
+// (11300:11/:29, one line, no row for either return), whose form the rows don't show; Android's nested if/else, the
+// form tried, is 21 bytes off from +5 and Process_DW_HeliChaseCam (51a740) differs. Inlined into
 // Process_FollowPedWithMouse, a ?: left a sete and a compare with FADING_IN where the original tests
 // m_iFadingDirection directly
 int CCamera::GetFadingDirection()
@@ -7465,7 +7466,7 @@ void CCam::Process_1rstPersonPedOnPC(const CVector &ThisCamsTarget, float Target
 // each operator: a macro, which Android has expanded
 #define UNK_MACRO_51A740(a, b, t) ((a) + ((b) - (a)) * (t))
 
-// Android's 13346 (the DWARF's 17637), by the camera that reads it
+// Android's 13361 (the DWARF's 17637), by the camera that reads it
 CHeliCamSettings gHCM[1];
 
 // Android's text and declarations (its unused vecIdealSource and pPed, and bUsingMouse, which only PC uses), with PC's

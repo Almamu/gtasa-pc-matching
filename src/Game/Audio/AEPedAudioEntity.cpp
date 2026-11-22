@@ -269,7 +269,10 @@ void CAEPedAudioEntity::Terminate()
 void CAEPedAudioEntity::HandleFootstepEvent(tAudioEvent AudioEvent, float fVolumeOffsetdB, float fRelativeFrequency,
                                             UInt8 ForcedSurfaceType)
 {
-    Bool8 bLoadNewBank = FALSE;  // unused: libGTASA's DWARF (574, its location list starts at 0)
+    // unused: libGTASA's DWARF (574). Its location list has no entry at the function's start: it carries FALSE into
+    // each of six bank-loading branches of mobile's body, where TRUE replaces it at once, so the FALSE is the DWARF's but
+    // not where it's set. Android's text, which never assigns it, has no initialiser
+    Bool8 bLoadNewBank = FALSE;
     short BankSlotID, SoundID;
     Int16 PlayPercentage = 0;
     float fEventVolume;
