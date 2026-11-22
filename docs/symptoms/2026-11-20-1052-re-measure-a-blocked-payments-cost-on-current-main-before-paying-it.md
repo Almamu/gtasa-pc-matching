@@ -41,3 +41,17 @@ that lists a fragile set and no window (AnimManager.h:144-148 and Camera.h:413 l
 24 of
 [11-21-1049](2026-11-21-1049-a-sweep-of-every-unit-finds-24-count-fragile-functions-eight-of-them-new-and-the-release-order-model-picks-the-shifts.md)),
 can't be checked by reading it. Price the change it waits for before trusting it.
+
+**An open PR's room table is only good on its own merge base (aud22, #3798).** blk's #3792 matched on e0e176ca8,
+with Stats at 0..0. After #3795's Pad.h declarations landed, the combo of blk's head and main
+7da0de65e was 7 bytes off (Stats 55a780 3 bytes, Init_overlay 5bd830 4), though neither PR touched the other's files.
+So re-run the combo build and cwprobe after every main move until the PR lands, and restate its rooms with the new
+base. And attribute a room change by measuring the unit with and without the change on one base, not against an older
+table: #3792's notes put gangwars' +12 to +10 down to cheat.h, but aud22 measured gangwars at -31..+10 with and without
+#3792 on the same main. The move was pay12's script.h (#3786, gangwars.cpp:2).
+
+**A line cite in the docs is right only at a named base (aud21, #3789).** doc21 (#3782) cited streaming.cpp:3676 for
+an `if` whose test is on 3677 on main 61ba247b6 and was on 3674 at inl's base: no commit has it on 3676. Cite
+`file:line` with the commit you read it at, or re-read the line on current main as you write, the same rule as for a
+room above. ControllerConfig.cpp:2541-2550 in the same file was right when written and moved with #3779, so an old
+cite that's wrong now can still be history, not an error.
