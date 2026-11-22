@@ -47,6 +47,7 @@ name,label
 ??_C@_0BK@KJKKLLCC@FX_INFO_COLOURRANGE_DATA?3?$AA@,aFx_info_colourr
 ??_C@_0BL@BIIICDBL@FX_INFO_COLOURBRIGHT_DATA?3?$AA@,aFx_info_colourb
 ??_C@_0BM@JGHKIEB@FX_INFO_GROUNDCOLLIDE_DATA?3?$AA@,aFx_info_groundc
+??_C@_0CH@HPDFEJGO@?$CFs?5?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFf@,aSFFFFFFFFFFFF
 ??_C@_0P@DMOPPEBF@?$CFs?5?$CFf?5?$CFf?5?$CFf?5?$CFf?$AA@,aSFFFF
 ?AddFxInfo@FxInfoManager_c@@QAEPAVFxInfo_c@@H@Z,_ZN15FxInfoManager_c9AddFxInfoEi
 ?AddItem@List_c@@QAEHPAVListItem_c@@@Z,_ZN6List_c7AddItemEP10ListItem_c
@@ -64,11 +65,15 @@ name,label
 ?SetCurrentTxd@CTxdStore@@SAXH@Z,_ZN9CTxdStore13SetCurrentTxdEiPKc
 ?g_fxMan@@3VFxManager_c@@A,g_fxMan
 _RwTextureRead,_Z13RwTextureReadPKcS0_
+__ftol2,__floor_pentium4 + 272
+__real@00000000,fZero
 __real@3d800000,unk_858620
+__real@3f800000,fOne
 __real@3fe6666666666666,unk_86b1d0
 __real@42800000,unk_859a44
 __real@43000000,unk_858bf4
 __real@43800000,unk_858fb4
 __real@447a0000,unk_858c4c
+__real@46fffe00,unk_86b2c0
 _sprintf,sprintf
 _sscanf,sscanf

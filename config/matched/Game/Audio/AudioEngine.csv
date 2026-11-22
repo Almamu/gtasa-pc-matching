@@ -6,6 +6,8 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 506ba0,src/Game/Audio/AudioEngine.cpp,??1CAEScriptAudioEntity@@QAE@XZ,matching,128,90,83c580,32,90,83c580
 506c20,src/Game/Audio/AudioEngine.cpp,??0tMissionSlotSettings@@QAE@XZ,matching,16,90,,,,
 506c30,src/Game/Audio/AudioEngine.cpp,??1CAECollisionAudioEntity@@QAE@XZ,matching,16,90,,,,
+506c40,src/Game/Audio/AudioEngine.cpp,??1CAEWeaponAudioEntity@@QAE@XZ,matching,16,90,,,,
+506c50,src/Game/Audio/AudioEngine.cpp,??1CAEGlobalWeaponAudioEntity@@QAE@XZ,matching,112,90,83c5a0,32,cc,83c5a0
 506cc0,src/Game/Audio/AudioEngine.cpp,??1CAEPedlessSpeechAudioEntity@@QAE@XZ,matching,16,90,,,,
 506cd0,src/Game/Audio/AudioEngine.cpp,??1CAudioEngine@@QAE@XZ,matching,176,90,83c5c0,80,cc,83c5c0
 506d80,src/Game/Audio/AudioEngine.cpp,?DoesAmbienceTrackOverrideRadio@CAEAmbienceTrackManager@@QAEEXZ,matching,16,90,,,,
@@ -86,6 +88,8 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5074b0,src/Game/Audio/AudioEngine.cpp,??0CAEExplosionAudioEntity@@QAE@XZ,matching,32,90,,,,
 5074d0,src/Game/Audio/AudioEngine.cpp,??0CAEScriptAudioEntity@@QAE@XZ,matching,128,90,,,,
 507550,src/Game/Audio/AudioEngine.cpp,??0CAECollisionAudioEntity@@QAE@XZ,matching,16,90,,,,
+507560,src/Game/Audio/AudioEngine.cpp,??0CAEWeaponAudioEntity@@QAE@XZ,matching,80,90,,,,
+5075b0,src/Game/Audio/AudioEngine.cpp,??0CAEGlobalWeaponAudioEntity@@QAE@XZ,matching,192,90,83c610,32,cc,83c610
 507670,src/Game/Audio/AudioEngine.cpp,??0CAudioEngine@@QAE@XZ,matching,224,90,83c630,64,cc,83c630
 507750,src/Game/Audio/AudioEngine.cpp,?Service@CAudioEngine@@QAEXXZ,matching,336,90,,,,
 5078a0,src/Game/Audio/AudioEngine.cpp,?ServiceLoadingTune@CAudioEngine@@QAEXM@Z,matching,80,90,,,,

@@ -392,7 +392,7 @@ public:
     static void FinishMeleeAnimCB(CAnimBlendAssociation *pAnim, void *pData);
     void FightSetUpCol(float fRadius);
     void FightHitCar(CPed *pPed, CVehicle *pHitCar, CVector &vecHitPoint, CVector &vecDelta, int16 nColPieceType,
-                     uint8 nColSurfaceType);
+                     UInt8 nColSurfaceType);
 };
 
 // 0x24 bytes
