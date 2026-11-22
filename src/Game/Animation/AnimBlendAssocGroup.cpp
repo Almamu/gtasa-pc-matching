@@ -79,8 +79,10 @@ void CAnimBlendAssocGroup::CreateAssociations(const char *pAnimBlockName)
         CBaseModelInfo *pModelInfo = CModelInfo::GetModelInfoFromHashKey(pHierarchy->GetHashKey(), NULL);
         if (!pModelInfo)
         {
-            // counted on both paths (Android: once after the if): registers are allocated before cross-jumping
-            // merges the two copies, and once after the if the join's load/inc/store takes edi
+            // counted on both paths (Android: once after the if), as libGTASA has it: its increment's row is line 0,
+            // the tail merge of two copies (r15c with Android's one copy gives it its own row) (aud23). Registers
+            // are allocated before cross-jumping merges the two copies; once after the if, the join's
+            // load/inc/store takes edi
             m_numAssociations++;
             continue;
         }

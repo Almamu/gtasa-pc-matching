@@ -2113,66 +2113,72 @@ int32 CPed::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
     return nNoOfCollisions;
 }
 
+// libGTASA has the early return: its abstract DIE has vec, SPLASH_RADIUS and fxMults at function scope (4521-4534),
+// where r15c gives Android's braced form a block, and rows 4523:6 and 4534:14 are one tab deep. The test compares
+// with a literal (no `!`: its call is at 4516:14, the test at :6); `== false` and `!= true` give the same rows
 static void particleProduceFootSplash(CPed *ThePed, const CVector &Position, float Size, int32 ParticleCount)
 {
-    if (ThePed->GetIsOnScreen())
+    if (ThePed->GetIsOnScreen() == false)
+        return;
+
+    CVector vec = Position - TheCamera.GetPosition();
+    vec.z = 0.0f;
+    if (vec.MagnitudeSqr() > 10.0f * 10.0f)
+        return;
+
+    const float SPLASH_RADIUS = 0.1f;
+
+    FxPrtMult_c fxMults(1.0f, 1.0f, 1.0f, 0.1f, 0.15f, 0.0f, 0.15f);
+
+    for (int32 i = 0; i < ParticleCount; i++)
     {
-        CVector vec = Position - TheCamera.GetPosition();
-        vec.z = 0.0f;
-        if (vec.MagnitudeSqr() > 10.0f * 10.0f)
-            return;
+        CVector pos = Position;
+        pos.x += CGeneral::GetRandomNumberInRange(-SPLASH_RADIUS, SPLASH_RADIUS);
+        pos.y += CGeneral::GetRandomNumberInRange(-SPLASH_RADIUS, SPLASH_RADIUS);
 
-        const float SPLASH_RADIUS = 0.1f;
+        RwV3d zeroVec = {0.0f, 0.0f, 0.0f};
+        CVector speed = ThePed->GetMatrix().GetForward() * 1.5f;
 
-        FxPrtMult_c fxMults(1.0f, 1.0f, 1.0f, 0.1f, 0.15f, 0.0f, 0.15f);
-
-        for (int32 i = 0; i < ParticleCount; i++)
-        {
-            CVector pos = Position;
-            pos.x += CGeneral::GetRandomNumberInRange(-SPLASH_RADIUS, SPLASH_RADIUS);
-            pos.y += CGeneral::GetRandomNumberInRange(-SPLASH_RADIUS, SPLASH_RADIUS);
-
-            RwV3d zeroVec = {0.0f, 0.0f, 0.0f};
-            CVector speed = ThePed->GetMatrix().GetForward() * 1.5f;
-
-            g_fx.m_fxSysSplash->AddParticle((RwV3d *)&pos, &zeroVec, 0.0f, &fxMults, -1.0f, 1.2f, 0.6f, false);
-            g_fx.m_fxSysSplash->AddParticle((RwV3d *)&pos, (RwV3d *)&speed, 0.0f, &fxMults, -1.0f, 1.2f, 0.6f, false);
-        }
+        g_fx.m_fxSysSplash->AddParticle((RwV3d *)&pos, &zeroVec, 0.0f, &fxMults, -1.0f, 1.2f, 0.6f, false);
+        g_fx.m_fxSysSplash->AddParticle((RwV3d *)&pos, (RwV3d *)&speed, 0.0f, &fxMults, -1.0f, 1.2f, 0.6f, false);
     }
 }
 
+// The early return as particleProduceFootSplash has it: the abstract DIE has vec, both constants and fxMults at
+// function scope (4566-4579), rows 4568:6 and 4579:14 one tab deep, the call 8 columns after the test (4561:14).
+// Mobile's lines 4580-4610 have no rows, and its rows from 4611 sit a tab deeper than this text: mobile edited it
 static void particleProduceFootDust(CPed *ThePed, const CVector &Position, float Size, int32 ParticleCount)
 {
-    if (ThePed->GetIsOnScreen())
+    if (ThePed->GetIsOnScreen() == false)
+        return;
+
+    CVector vec = Position - TheCamera.GetPosition();
+    vec.z = 0.0f;
+    if (vec.MagnitudeSqr() > 10.0f * 10.0f)
+        return;
+
+    const float FOOTDUST_VAR_POS = 0.1f;
+    const float FOOTDUST_VAR_SPEED = 0.15f;
+
+    FxPrtMult_c fxMults(1.0f, 1.0f, 1.0f, 0.1f, 0.15f, 0.0f, 0.15f);
+
+    if (g_surfaceInfos.ProducesFootDust(ThePed->m_LastMaterialToHaveBeenStandingOn))
     {
-        CVector vec = Position - TheCamera.GetPosition();
-        vec.z = 0.0f;
-        if (vec.MagnitudeSqr() > 10.0f * 10.0f)
-            return;
-
-        const float FOOTDUST_VAR_POS = 0.1f;
-        const float FOOTDUST_VAR_SPEED = 0.15f;
-
-        FxPrtMult_c fxMults(1.0f, 1.0f, 1.0f, 0.1f, 0.15f, 0.0f, 0.15f);
-
-        if (g_surfaceInfos.ProducesFootDust(ThePed->m_LastMaterialToHaveBeenStandingOn))
+        for (int32 i = 0; i < ParticleCount; i++)
         {
-            for (int32 i = 0; i < ParticleCount; i++)
+            CVector pos = Position;
+            pos.x += CGeneral::GetRandomNumberInRange(-FOOTDUST_VAR_POS, FOOTDUST_VAR_POS);
+            pos.y += CGeneral::GetRandomNumberInRange(-FOOTDUST_VAR_POS, FOOTDUST_VAR_POS);
+
+            CVector speed;
+            speed.x = CGeneral::GetRandomNumberInRange(-FOOTDUST_VAR_SPEED, FOOTDUST_VAR_SPEED);
+            speed.y = CGeneral::GetRandomNumberInRange(-FOOTDUST_VAR_SPEED, FOOTDUST_VAR_SPEED);
+            speed.z = 0.0f;
+
+            if (!g_bUsingAnimViewer)
             {
-                CVector pos = Position;
-                pos.x += CGeneral::GetRandomNumberInRange(-FOOTDUST_VAR_POS, FOOTDUST_VAR_POS);
-                pos.y += CGeneral::GetRandomNumberInRange(-FOOTDUST_VAR_POS, FOOTDUST_VAR_POS);
-
-                CVector speed;
-                speed.x = CGeneral::GetRandomNumberInRange(-FOOTDUST_VAR_SPEED, FOOTDUST_VAR_SPEED);
-                speed.y = CGeneral::GetRandomNumberInRange(-FOOTDUST_VAR_SPEED, FOOTDUST_VAR_SPEED);
-                speed.z = 0.0f;
-
-                if (!g_bUsingAnimViewer)
-                {
-                    g_fx.m_fxSysSmoke2->AddParticle((RwV3d *)&pos, (RwV3d *)&speed, 0.0f, &fxMults, -1.0f, 1.2f, 0.6f,
-                                                    false);
-                }
+                g_fx.m_fxSysSmoke2->AddParticle((RwV3d *)&pos, (RwV3d *)&speed, 0.0f, &fxMults, -1.0f, 1.2f, 0.6f,
+                                                false);
             }
         }
     }

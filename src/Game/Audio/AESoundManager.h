@@ -88,8 +88,12 @@ public:
     CEntity *GetpPhysicalEntity() { return m_pPhysicalEntity; }
     void RegisterWithPhysicalEntity(CEntity *pPhysicalEntity);
     void UnregisterWithPhysicalEntity();
-    // returns in brackets too: CalculateVolume reads both getters as Android has it (libGTASA inlines them on its lines
-    // 742-743), and only bracketed do they give its code
+    // Accepted as the original's: UB, a bracket libGTASA's columns can't see (maintainer, 2026-11-20, #3296; in place
+    // of #2713's local copy, crY #3807). CalculateVolume reads both getters as Android has it (libGTASA inlines them on
+    // its lines 742-743), and only bracketed, as #2068 and #2242 gave the header's other float getters, do they give
+    // its code.
+    // Nothing backs the bracket itself: libGTASA's rows put each getter's member at AESoundManager.h:131:35 and 134:35,
+    // and its header's text isn't known, so they can't tell `return (x)` from `return x` (aud23)
     float GetEmittedVolume() { return (m_EmittedVolume); }
     void SetEmittedVolume(float ev) { m_EmittedVolume = ev; }
     float GetRollOffFactor() { return (m_RollOffFactor); }

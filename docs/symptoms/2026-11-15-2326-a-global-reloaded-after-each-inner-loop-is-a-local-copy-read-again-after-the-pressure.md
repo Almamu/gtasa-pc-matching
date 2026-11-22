@@ -22,6 +22,6 @@ from 54 sequence lines to an exact match; without the re-read it was 87 lines of
 line for the global and its piece weights first (ida/constsplit's splithook.py and lineage.py show the cuts).
 
 Where nothing presses on the registers, the copy can be free. dwl (#3788) gave both `drawPlateTextEE`s Android's
-`uint8 *pCharset = pLockedCharsetRaster;` (the DWARF's 932) in place of reading the file static at each use
-(CustomCarPlateMgr.cpp:398, CustomRoadsignMgr.cpp:469), with the same bytes at 6fdd70 and 6feb70. So when the DWARF
+`uint8 *pCharset = pLockedCharsetRaster;` (the DWARF's 932 and 1474) in place of reading the file static at each use
+(CustomCarPlateMgr.cpp:398, CustomRoadsignMgr.cpp:469), with the same bytes at 6fdd70 and 6feb70 (renderLicenseplateText and renderRoadsignText, which inline them). So when the DWARF
 has the copy, try it: it costs nothing where it changes no range, and try-func says which case you're in.
