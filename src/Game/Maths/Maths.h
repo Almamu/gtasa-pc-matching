@@ -45,7 +45,7 @@ public:
     static float Abs(float f);
     static float Min(float v1, float v2);
     static float Max(float v1, float v2);
-    static float Clamp(const float val, const float minval, const float maxval);
+    static float Clamp(float val, const float minval, const float maxval);
     static bool Eq(const float val1, const float val2, const float epsilon);
 
     // FAKEMATCH (#2818): the brackets round the product are invented (Android's is `return a * b;`). Each one leaves

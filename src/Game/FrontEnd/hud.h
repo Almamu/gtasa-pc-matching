@@ -74,7 +74,7 @@ public:
     static void DrawWeaponAmmo(CPed *pPed, Int32 x, Int32 y, float fAlpha);
     static void Initialise();
     static void Draw();
-    static float DrawFadeState(DRAW_FADE_STATE flag, int32 change);
+    static float DrawFadeState(DRAW_FADE_STATE flag, RwBool change);
     static void DrawAfterFade();
     static void DrawCrossHairs();
     static void DrawAreaName();

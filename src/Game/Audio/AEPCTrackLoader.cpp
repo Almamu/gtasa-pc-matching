@@ -1,139 +1,17 @@
+// PC's stream track loader file, named after libGTASA's PC-only, code-less AEPCTrackLoader.cpp. Its code (4e0930-4e0e80)
+// and .rdata (85f178-85f1cc) come right after AEPCBankLoader.cpp's, where that unit sorts among the folder's objects
+// (#3751, docs/symptoms/2026-11-22-0700-*). The class keeps this tree's name, as PC's isn't known: Android's build has
+// CAEMP3TrackLoader in its place.
 #include "AEMP3BankLoader.h"
 #include "../Core/FileMgr.h"
 #include "../RwStuff/MemoryMgr.h"
 #include "AEDataStream.h"
 // not in Android's, but the original's file works out Camera.h's and handlingMgr.h's constants at startup (84c600-84c6a0,
-// #383): their 0.005, 3.6 and 50 at 85f178 come right before this file's strings, after AEBankLoader.cpp's
+// #383): their 0.005, 3.6 and 50 at 85f178 come right before this file's strings, after AEPCBankLoader.cpp's
 #include "../Core/Camera.h"
 #include "../Vehicles/handlingMgr.h"
 
 char *getDvdGamePath();
-
-Bool8 CAEMP3BankLoader::IsSoundBankLoaded(UInt16 BankID, Int16 BankSlotID)
-{
-    if (!m_bInitialised)
-        return false;
-
-    return m_pBankSlotData[BankSlotID].Bank == BankID;
-}
-
-bool CAEMP3BankLoader::GetSoundBankLoadingStatus(UInt16 BankID, Int16 BankSlotID)
-{
-    if (!m_bInitialised)
-        return false;
-
-    return IsSoundBankLoaded(BankID, BankSlotID);
-}
-
-void *CAEMP3BankLoader::GetSoundBuffer(UInt16 SoundID, Int16 BankSlotID, UInt32 *pNumBytes, UInt16 *pFrequency)
-{
-    if (!m_bInitialised)
-        return NULL;
-
-    short Bank = m_pBankSlotData[BankSlotID].Bank;
-
-    if (Bank == -1 ||
-        (m_pBankSlotData[BankSlotID].NumSounds != -1 && m_pBankSlotData[BankSlotID].NumSounds <= SoundID) ||
-        (m_pBankSlotData[BankSlotID].NumSounds == -1 && field_66c[BankSlotID] != SoundID))
-        return NULL;
-
-    if ((SoundID < SFX_BANK_MAX_SOUNDS && m_pBankSlotData[BankSlotID].NumSounds == -1) ||
-        SoundID < m_pBankSlotData[BankSlotID].NumSounds - 1)
-        *pNumBytes = m_pBankSlotData[BankSlotID].Sounds[(SoundID + 1) % SFX_BANK_MAX_SOUNDS].BankOffset -
-                     m_pBankSlotData[BankSlotID].Sounds[SoundID].BankOffset;
-    else
-        *pNumBytes = m_pBankLookupData[m_pBankSlotData[BankSlotID].Bank].NumBytes -
-                     m_pBankSlotData[BankSlotID].Sounds[SoundID].BankOffset;
-
-    *pFrequency = m_pBankSlotData[BankSlotID].Sounds[SoundID].Frequency;
-
-    return m_pBankSlotData[BankSlotID].Sounds[SoundID].BankOffset + m_pBankSlotData[BankSlotID].SRAMAddress + field_1c;
-}
-
-int CAEMP3BankLoader::GetLoopOffset(UInt16 SoundID, Int16 BankSlotID)
-{
-    if (!m_bInitialised)
-        return -1;
-
-    return m_pBankSlotData[BankSlotID].Sounds[SoundID].LoopStartOffset;
-}
-
-Bool8 CAEMP3BankLoader::IsSoundLoaded(UInt16 BankID, UInt16 SoundID, Int16 BankSlotID)
-{
-    if (m_bInitialised && m_pBankSlotData[BankSlotID].Bank == BankID && field_66c[BankSlotID] == SoundID)
-        return true;
-
-    return false;
-}
-
-UInt8 CAEMP3BankLoader::GetSoundLoadingStatus(UInt16 BankID, UInt16 SoundID, Int16 BankSlotID)
-{
-    if (IsSoundLoaded(BankID, SoundID, BankSlotID))
-        return 1;
-
-    return 0;
-}
-
-void CAEMP3BankLoader::LoadSoundBank(UInt16 BankID, Int16 BankSlotID)
-{
-    if (!m_bInitialised)
-        return;
-
-    if (BankID > m_nBankCount || BankSlotID < 0 || BankSlotID > m_nBankSlotCount)
-        return;
-
-    if (IsSoundBankLoaded(BankID, BankSlotID))
-        return;
-
-    for (int i = 0; i < 50; i++)
-    {
-        if (field_24[i].Bank == BankID && field_24[i].BankSlot == BankSlotID)
-            return;
-    }
-
-    tBankLookup *pLookup = GetBankLookup(BankID);
-
-    field_24[field_668].Bank = BankID;
-    field_24[field_668].BankSlot = BankSlotID;
-    field_24[field_668].Sound = -1;
-    field_24[field_668].pBankSlot = &m_pBankSlotData[BankSlotID];
-    field_24[field_668].PackFile = pLookup->PackFile;
-    field_24[field_668].Offset = pLookup->FileOffset;
-    field_24[field_668].NumBytes = pLookup->NumBytes;
-    field_24[field_668].Status = 1;
-    field_666++;
-    field_668 = (field_668 + 1) % 50;
-}
-
-void CAEMP3BankLoader::LoadSound(UInt16 BankID, UInt16 SoundID, Int16 BankSlotID)
-{
-    if (!m_bInitialised)
-        return;
-
-    if (SoundID >= SFX_BANK_MAX_SOUNDS || BankID > m_nBankCount || BankSlotID < 0 || BankSlotID > m_nBankSlotCount)
-        return;
-
-    if (IsSoundLoaded(BankID, SoundID, BankSlotID))
-        return;
-
-    for (int i = 0; i < 50; i++)
-    {
-        if (field_24[i].Sound == SoundID && field_24[i].Bank == BankID && field_24[i].BankSlot == BankSlotID)
-            return;
-    }
-
-    tBankLookup *pLookup = GetBankLookup(BankID);
-
-    field_24[field_668].Bank = BankID;
-    field_24[field_668].BankSlot = BankSlotID;
-    field_24[field_668].Sound = SoundID;
-    field_24[field_668].pBankSlot = &m_pBankSlotData[BankSlotID];
-    field_24[field_668].PackFile = pLookup->PackFile;
-    field_24[field_668].Offset = pLookup->FileOffset;
-    field_24[field_668].Status = 1;
-    field_666++;
-    field_668 = (field_668 + 1) % 50;
-}
 
 CAETrackLoader::CAETrackLoader()
     : m_bInitialised(false),

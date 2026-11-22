@@ -132,7 +132,7 @@ public:
                                     CVector &vecDamagePos, CVector &vecDamageNormal);
     static void ProcessRiderAnims(CPed *pPed, CVehicle *pVehicle, CRideAnimData *pRideData,
                                   tBikeHandlingData *pBikeHandData, int16 nFlags);
-    void GetCorrectedWorldDoorPosition(CVector &vecResult, CVector vecAnimOffset, CVector vecSeatPosition);
+    void GetCorrectedWorldDoorPosition(CVector &vecPosToRunTo, CVector vecAnimOffset, CVector vecSeatPos);
     void PlaceOnRoadProperly();
     void FixHandsToBars(CPed *pPed);
     void DoSoftGroundResistance(uint32 &nProcContFlags);

@@ -72,7 +72,7 @@ public:
     static void Remove2ndPlayerIfPresent();
     static bool Disable2ndControllerForDebug();
     static void SortOutStreamingAndMemory(const CVector &posn, float heading);
-    static void RestorePlayerStuffDuringResurrection(CPlayerPed *pPlayerPed, CVector Posn, float Orientation);
+    static void RestorePlayerStuffDuringResurrection(CPlayerPed *pPlayerPed, CVector NewCoors, float NewHeading);
     static void UpdateSkip();
     static void ResetStuffUponResurrection();
     static void PassTime(UInt32 GameMinutes);

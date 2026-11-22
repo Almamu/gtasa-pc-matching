@@ -6,5 +6,5 @@
 class COcclusion
 {
 public:
-    static bool IsPositionOccluded(CVector Position, float Radius);
+    static bool IsPositionOccluded(CVector Pos, float Radius);
 };
