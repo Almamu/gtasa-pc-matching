@@ -34,3 +34,13 @@ all the same bytes. Where the rows fit a form and cl's bytes don't, the form get
 order is PC's store order, which cl keeps
 ([11-20-1526](2026-11-20-1526-cl-keeps-the-source-order-of-same-value-tests-chained-assignments-constant-stores-and-an-x87-copys-store.md)).
 In CPed::CPed that order is Attack, Look, TimeOfDeath. Android's order is 2 bytes off there.
+
+**When a chain is split over two rows, the first row's store names the member that takes the expression (lds14,
+#3845).** The second row has no right-hand column, because it only re-reads the first member.
+`CTaskComplexUseEntryExit::UseEntryExit` (66c350) chained the two headings on one line, as Android does. libGTASA has
+rows 6789 [8 26~ 28] and 6790 [8 26]. The store at 6789:26 is `m_fCurrentHeading`'s (mobile's 0x55c), so that line
+has the expression. 6790 stores `m_fDesiredHeading` (0x560) with no column for a right-hand side, so it is
+`= pPed->m_fCurrentHeading`. Two statements in that order (TaskGoTo.cpp:3990-3991) make 6790 exact, with the same
+bytes. 6789 keeps one hunk of ours alone. libGTASA has a single column (28) for the whole `spawnrot * PI / 180.0f`,
+which looks like a macro (Android's gamelogic.cpp has `DEGTORAD(x)`). PC's code folds the constant, though (one
+fmul, `* (PI / 180.0f)`), so the macro's PC body and name are unknown and the expression stayed as it was.

@@ -84,6 +84,17 @@ which the split columns show:
   no `!`;
 - `(m_HarvesterTimer % 3) == 0` in ProcessHarvester (6a9680, Automobile.cpp:4874): a leading bracket at 6742:8.
 
+Any `&&` landing in a row does the same. The row then has a second column, which line-diff measures against ours,
+and its `-N characters` gives the first operand's extra length exactly (rsw7, #3836). nol8 (#3825) wrote
+CTheScripts::Process's loop test as Android has it, `pCurrent != NULL && !bBreakOutDueToSingleStep`. libGTASA's row
+4061 puts the `&&` at column 18, which is `\twhile (pCurrent && ` exactly, and line-diff gave `-8`, the length of
+` != NULL`. Written `while (pCurrent && !bBreakOutDueToSingleStep)` (46a000, script.cpp:3985), the column is 21
+against 18. That -3 is only the indentation (the original's tab counts one, our four spaces four), and the hunk
+goes. Same bytes. rsw7's re-sweep
+of #3805-#3828 (192 function pairs, kit in `~/.cache/gtasa-pc/fm/rsw7/kit/`) found the same in reverse. Wherever a
+landed form left Android's layout, hunks that Android's text had shared became ours alone, and the new ones were
+only the `if(` spelling. No similarity ratio dropped.
+
 FindParkingNodeInArea (4513f0) wasn't and's split. Its x/y/z tests stay one wrapped `if` (6952-6954), and only the
 parking test is nested (6956, a level deeper). The other 23 sites each had more than one difference in the region,
 which no single change explains, or were mobile code, Camera or claimed. They're listed in

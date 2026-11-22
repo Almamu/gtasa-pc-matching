@@ -38,3 +38,16 @@ the declaration, or sat in code where PC's body differs from mobile's, and staye
 the call-line rule over 9,147 matched functions and moved 24 declarations onto their initialisers' lines, same bytes
 (its PR body lists them and the loop-form leads). No location doesn't mean the local was never set, either
 ([11-22-1543](2026-11-22-1543-a-located-dwarf-local-holding-a-call-result-our-text-indexes-with-directly-is-a-named-copy-pc-folded.md)).
+
+**The declaration can move down to the call, and cl doesn't care (icl, #3839).** When an inlined call's call line is
+a local's decl_line, the original wrote `T x = f();`. cl 13 gives the same bytes for that as for our `T x; ... x =
+f();`, even where the declaration moves below a statement or past an early return. All 24 of icl's moves kept the
+bytes. In `CRunningScript::ShutdownThisScript` (465aa0) `pPed` and `pObject` went below `pLocalVariable`'s statement
+(DWARF 3669/3688, script.cpp:1653/1666). `CTaskSimpleClimb::CreateColModel` (67a890) declares `pColData` after `AllocateData` (3401, TaskJumpFall.cpp:1569), and
+`CTrain::ProcessControl` (6f86a0) declares `fBuoyancyFraction`/`fPow` after the flag store (1478/1479, train.cpp:2118-2119). Others are
+`const char *pName = strrchr(pFilename, '\\');` (IplStore.cpp:503/524, decl 708/733) and `int32 level =
+CTheZones::GetLevelPlayerIsIn();` (streaming.cpp:2936/2964, 5399/5432). lds14 (#3845) then used
+`p_newStuntJump`'s decl_line (445), which is CPool::New's call line, to land `CStuntJump *p_newStuntJump =
+mp_poolStuntJumps->New();` after a separate pool test in `CStuntJumpManager::AddOne` (49cb40, stuntjump.cpp:264-267).
+icl's comparison tool, and the other kinds of mismatch it finds, are in
+[11-22-2235](2026-11-22-2235-libgtasas-inlined-call-lines-place-statements-line-diff-cant-and-icls-kit-compares-them-for-every-function.md).
