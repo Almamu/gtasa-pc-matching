@@ -26,3 +26,15 @@ PassTime, CalcTargetPositions, FireFixedMachineGuns and GetCurrentCJMood took th
 rows' assignment order that way, with the same bytes. Where the inlined record sits in another statement's line, or
 there's no inlined record at all (PedGroup's `pIntelligence` x6, CBirds::Update's `Rotation`, FixHeading's `vPed`),
 the evidence is ambiguous and dcl left the text alone.
+
+**It pairs a local with no location too (nol9, #3830).** A DWARF local with no location and no row on its line
+looks like nothing backs it. If an inlined call's `DW_AT_call_line` is the local's `decl_line`, that call was its
+initialiser, and the declaration is backed as `T x = call();`. `FindUpgradeCB` (6d3370, Vehicle.cpp:938) has
+`upgrade` (7983) with no location, and `CAtomicModelInfo::GetUpgradeId` is inlined under the same block with call line
+7983. The if's row is 7985:14. nol9 added `int32 upgrade = pUpgradeInfo->GetUpgradeId();`, same bytes. Most of the
+other 100 no-location items nol9 read (nol6's list, without the fragile units) had neither a row nor a call line at
+the declaration, or sat in code where PC's body differs from mobile's, and stayed out
+(`~/.cache/gtasa-pc/fm/nol9-result.txt`). icl (#3839) then swept
+the call-line rule over 9,147 matched functions and moved 24 declarations onto their initialisers' lines, same bytes
+(its PR body lists them and the loop-form leads). No location doesn't mean the local was never set, either
+([11-22-1543](2026-11-22-1543-a-located-dwarf-local-holding-a-call-result-our-text-indexes-with-directly-is-a-named-copy-pc-folded.md)).

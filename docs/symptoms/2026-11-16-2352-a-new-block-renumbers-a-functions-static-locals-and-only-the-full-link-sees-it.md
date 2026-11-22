@@ -67,3 +67,10 @@ it (config/data/Game/Vehicles/cargen.csv:7-8). and's first commit renamed only t
 a second commit. So when a static has a constructor, rename both rows: grep config/data for the old scope number, not
 only for the static's name. Camera's fragile Process_DW_BirdyCam (51b850) and CWorld::TriggerExplosionSectorList would
 renumber statics as well; neither was landed.
+
+**One split can move the number by more than one (and2, #3828).** Don't work it out by adding one. and2's
+`&&` split in CHeli::PreRender moved `EXTRA_HELI_ROTOR_SPIN_SPEED_MULT` from `?BC@` to `?BF@`
+(config/data/Game/Vehicles/Heli.csv:20). CProjectileInfo::Update's statics went from `?HE@` to `?HH@`
+(config/data/Game/Weapons/ProjectileInfo.csv:9-10). Both moved by three. The full build names the row it can't
+place, and try-func's `__local_src_` lines give the new name. aud25 (#3837) confirmed try-func maps both renamed
+rows (8d33a0, 8d6104/8d6108).

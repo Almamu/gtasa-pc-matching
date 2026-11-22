@@ -36,7 +36,7 @@ backed declaration changed the bytes, at every position the DWARF scope allows, 
 
 - **a float copy takes a stack slot.** CEntity::SetupLighting's `float LightMult` (553dc0, DWARF 1028, rows 1028:24 and
   1029:3) is 56 bytes off from +0 with `push ecx` for the slot, also written as a declaration then an assignment
-  (Renderer.cpp:652);
+  (Renderer.cpp:660, the tag; the declaration is at :680);
 - **a ternary written as Android's `if` block** is other code: EnsureIplsAreInMemory's `pPlayer` (4053f0, DWARF 1026,
   rows 1026:21, 1027:5, 1028:14) with `if (pPlayer) { ... }` is 177 bytes off from +c (IplStore.cpp:753), and
   GetObjectsInFrustum's `pFrame` (554c60, DWARF 2621) with `if (pMatrix == NULL) { ... }` is 378 bytes off from +37
@@ -46,9 +46,37 @@ backed declaration changed the bytes, at every position the DWARF scope allows, 
   2688:11) are 151 bytes off from +1a, where ours compares the two `CMaths::Abs` calls directly
   (TaskCollisionResponse.cpp:1716).
 
-The opposite case is a DWARF local with no location: DoPathSearch's `CandidateLink` (1714) has none, so libGTASA never
-kept it, but Android's form without it is 522 bytes off from +1d8, and our copy stays, tagged (pathfind.cpp:2293).
+The opposite case is a DWARF local with no location: DoPathSearch's `CandidateLink` (1714) has none. Android's form
+without it is 522 bytes off from +1d8, so our copy stays, tagged (pathfind.cpp:2296). A missing location doesn't
+mean the local was never set: `CandidateNode` (1713) has none either and is assigned on row 1850:19 (aud25, #3837). What
+backs the tag is the rows. The index's load sits on the if's row 1863:11 (IsRegionLoaded inlined at 1863,
+FindLinkPointer at 1865), and no row marks an assignment of `CandidateLink`.
 Six unused CRGBA constants nol7 found aren't named copies. PC's bytes rule them out
 ([11-22-1800](2026-11-22-1800-pcs-bytes-rule-a-dwarf-local-out-only-when-cl-13-would-keep-it-at-every-place-its-scope-allows.md)).
 nol7's leads (PreRenderAfterTest's pTaskLeaveCar/pTaskDragPedFromCar, PlantsMgr's pAtomicModelInfo, TaskGoTo's two
 `gtp`, the 110 no-location items) are in `~/.cache/gtasa-pc/fm/nol7-result.txt`.
+
+**A fourth kind, and more of nol7's leads (nol9, #3830).** nol9 kept nol7's rule: a row at the declaration line, or an
+inlined call whose call line is that line
+([11-20-0710](2026-11-20-0710-an-inlined-calls-call-line-places-an-assignment-and-locals-on-one-declaration-line-are-one-declaration.md)),
+and whole-file try-func identical. It added four, same bytes: `CVehicle::Render`'s `pModelInfo` (6d0e60, DWARF 880,
+row 880:79; Android declares it ahead of mobile's FX-quality test, and PC's RemapDirt reads the same value),
+FindUpgradeCB's `upgrade`, GetSpareHasslePosId's `testBits`/`res` (Vehicle.cpp:1714-1715, rows 8470:21; `res` has no
+location, folded into `if (!res)`), and SetEnvMapCoeffCB's `(RwReal)coeff / 1000.0f` (VehicleModelInfo.cpp:1756, row
+2697:58/64; without the cast `coeff` would be at 50, and aud25 notes `(float) coeff` fits as well). Three more changed
+the bytes and were tagged `FAKEMATCH (#3818)`:
+
+- **one named pointer copy changes an earlier x87 sequence's registers.** CPed::PreRenderAfterTest (5e65a0) with
+  `pTaskLeaveCar` (7173) and `pTaskDragPedFromCar` (7180, in the else block, rows one tab deeper) is 2 bytes off at
+  +233: eax and esi swap in an fsub pair ahead of the copies. `pTaskLeaveCar` alone does the same. In a big function
+  one more local can renumber the register choice of code above it;
+- **a ternary as Android's named local and `if`:** CPlantMgr::_ColEntityCache_Update's `pAtomicModelInfo` (5dc510,
+  DWARF 783; the test row 792:11/28/31 fits `if (pAtomicModelInfo && pAtomicModelInfo->...)` exactly) is 143 bytes off
+  at +25a;
+- **a flag loop:** FxManager_c::FreeUpParticle's `bool8 done` (4a9400, DWARF 944, location list 0 then 1) as Android's
+  `while (!done) { ...; if (!m_mustCreatePrts) done = ...; }` (rows 946:2, 953:7, 955:16) is 44 bytes off at +0, where
+  `push ebx/esi` replaces `esi/edi`.
+
+One was ruled out by PC's bytes, and got an RV note: CFileLoader::LoadCollisionFile's `uint16 index16` (538440, DWARF
+680, FileLoader.cpp:370-373). PC loads it with `movzx` into an int and compares signed (`jge`, 0x4e20). The uint16
+gives `mov ax`, `cmp ax`, `jae`, which aud25 measured as 326 bytes from +27.
