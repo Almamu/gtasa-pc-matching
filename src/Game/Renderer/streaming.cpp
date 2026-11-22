@@ -2933,9 +2933,7 @@ int32 CStreaming::GetDefaultFireEngineModel()
 
 bool CStreaming::StreamAmbulanceAndMedic(bool bInMemory)
 {
-    int32 level;
-
-    level = CTheZones::GetLevelPlayerIsIn();
+    int32 level = CTheZones::GetLevelPlayerIsIn();
 
     SetModelIsDeletable(gMedicList[1]);
     SetModelTxdIsDeletable(gMedicList[1]);
@@ -2963,9 +2961,7 @@ bool CStreaming::StreamAmbulanceAndMedic(bool bInMemory)
 // The cracked exe jumps into .HOODLUM at this function's start, so the protection rewrote these bytes
 bool CStreaming::StreamFireEngineAndFireman(bool bInMemory)
 {
-    int32 level;
-
-    level = CTheZones::GetLevelPlayerIsIn();
+    int32 level = CTheZones::GetLevelPlayerIsIn();
 
     SetModelIsDeletable(gFiremanList[1]);
     SetModelTxdIsDeletable(gFiremanList[1]);

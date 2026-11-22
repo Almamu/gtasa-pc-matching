@@ -4173,9 +4173,8 @@ void CCarCtrl::WeaveForOtherCar(CEntity *pEntity, CVehicle *pVehicle, float *pLe
         bSwapRound = true;
     }
 
-    float OurMoveSpeed;
-    OurMoveSpeed = CMaths::Sqrt(pVehicle->m_vecMoveSpeed.x * pVehicle->m_vecMoveSpeed.x +
-                                pVehicle->m_vecMoveSpeed.y * pVehicle->m_vecMoveSpeed.y);
+    float OurMoveSpeed = CMaths::Sqrt(pVehicle->m_vecMoveSpeed.x * pVehicle->m_vecMoveSpeed.x +
+                                      pVehicle->m_vecMoveSpeed.y * pVehicle->m_vecMoveSpeed.y);
 
     // Turn each free angle outwards 6 degrees at a time (at most 8 times) until we'd miss the other car
     Int32 Tests;
@@ -5431,10 +5430,9 @@ bool CCarCtrl::IsThisAnAppropriateNode(CVehicle *pVehicle, CNodeAddress VeryOldN
     if (VeryOldNode == CandidateNode)
         return false;
 
-    CPathNode *pOldNode;
+    CPathNode *pOldNode = ThePaths.FindNodePointer(OldNode);
     CPathNode *pCandidateNode;
 
-    pOldNode = ThePaths.FindNodePointer(OldNode);
     pCandidateNode = ThePaths.FindNodePointer(CandidateNode);
     if (pOldNode->WaterNode != pCandidateNode->WaterNode)
     {

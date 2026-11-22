@@ -2775,10 +2775,8 @@ CEntity *CTaskSimpleClimb::ScanToGrabSectorList(CPtrList &list, CPed *pPed, CVec
 
 bool CTaskSimpleClimb::CreateColModel()
 {
-    CCollisionData *pColData;
-
     ms_ClimbColModel.AllocateData(22, 0, 0, 0, 0, false);
-    pColData = ms_ClimbColModel.GetCollisionData();
+    CCollisionData *pColData = ms_ClimbColModel.GetCollisionData();
     pColData->m_pSphereArray[0].Set(0.4f, CVector(0.0f, -0.06f, 1.2f), 0, 0, 255);
     pColData->m_pSphereArray[1].Set(0.4f, CVector(0.0f, -0.06f, 1.7f), 1, 1, 255);
     pColData->m_pSphereArray[2].Set(0.4f, CVector(0.0f, -0.06f, 2.2f), 2, 2, 255);

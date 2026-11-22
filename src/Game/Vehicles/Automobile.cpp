@@ -2574,8 +2574,7 @@ void CAutomobile::DoSoftGroundResistance(uint32 &nProcContFlags)
               (m_aWheelRatios[3] < BILLS_EXTENSION_LIMIT && m_aWheelColPoints[3].GetSurfaceTypeB() == SURFACE_TYPE_RAILTRACK)) &&
              GetModelIndex() != MODEL_RCBANDIT && GetModelIndex() != MODEL_RHINO)
     {
-        CVector vecThisSpeed;
-        vecThisSpeed = m_vecMoveSpeed - DotProduct(m_vecMoveSpeed, GetMatrix().GetUp()) * GetMatrix().GetUp();
+        CVector vecThisSpeed = m_vecMoveSpeed - DotProduct(m_vecMoveSpeed, GetMatrix().GetUp()) * GetMatrix().GetUp();
 
         ApplyMoveForce(-CVehicle::ms_fRailTrackResistance * m_fMass * CTimer::GetTimeStep() * vecThisSpeed);
     }
