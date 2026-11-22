@@ -212,8 +212,11 @@ bool CTaskComplexFacial::MakeAbortable(CPed *pPed, const int iPriority, const CE
 
 CTask *CTaskComplexFacial::CreateNextSubTask(CPed *pPed)
 {
-    if (!pPed->IsAlive() && m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_IMMEDIATE, NULL))
-        return new CTaskSimplePause(5000);
+    if (!pPed->IsAlive())
+    {
+        if (m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_IMMEDIATE, NULL))
+            return new CTaskSimplePause(5000);
+    }
 
     if (m_request2 != -1)
     {

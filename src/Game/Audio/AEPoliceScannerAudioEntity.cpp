@@ -366,8 +366,11 @@ void CAEPoliceScannerAudioEntity::DisableScanner(Bool8 bCurtail, Bool8 bInstantC
 {
     s_bScannerDisabled = true;
 
-    if (bCurtail && s_nScannerPlaybackState != AE_PS_IDLE && s_pPSControlling)
-        StopScanner(bInstantCurtail);
+    if (bCurtail)
+    {
+        if (s_nScannerPlaybackState != AE_PS_IDLE && s_pPSControlling)
+            StopScanner(bInstantCurtail);
+    }
 }
 
 void CAEPoliceScannerAudioEntity::EnableScanner()

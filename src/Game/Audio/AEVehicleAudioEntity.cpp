@@ -2816,11 +2816,13 @@ void CAEVehicleAudioEntity::ProcessVehicleFlatTyre(cVehicleParams &VehicleParams
     case AE_BMX:
         for (i = 0; i < 2; i++)
         {
-            if (((CBike *)VehicleParams.pVehicle)->m_nWheelStatus[i] == DT_WHEEL_BURST &&
-                ((CBike *)VehicleParams.pVehicle)->m_aWheelCounts[i] > 0.0f)
+            if (((CBike *)VehicleParams.pVehicle)->m_nWheelStatus[i] == DT_WHEEL_BURST)
             {
-                bFlatTyre = TRUE;
-                break;
+                if (((CBike *)VehicleParams.pVehicle)->m_aWheelCounts[i] > 0.0f)
+                {
+                    bFlatTyre = TRUE;
+                    break;
+                }
             }
         }
         break;

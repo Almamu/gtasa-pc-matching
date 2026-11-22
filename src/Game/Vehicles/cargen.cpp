@@ -317,29 +317,33 @@ void CCarGenerator::DoInternalProcessing()
     // The DWARF gives iSetDriver -1 and 4: the occupants' setting passed below, not a flag
     int32 iSetDriver = -1;
 
-    if (!bAtNight && (pNewVehicle->GetModelIndex() == MODEL_TRACTOR || pNewVehicle->GetModelIndex() == MODEL_COMBINE))
+    if (!bAtNight)
     {
-        CNodeAddress NearestNode =
-            ThePaths.FindNodeClosestToCoors(pNewVehicle->GetPosition(), 0, 20.0f, false, false, false, false, true);
-        if (!NearestNode.IsEmpty())
+        if (pNewVehicle->GetModelIndex() == MODEL_TRACTOR || pNewVehicle->GetModelIndex() == MODEL_COMBINE)
         {
-            CPathNode *pNode = ThePaths.FindNodePointer(NearestNode);
-            if (pNode->NumberAdjNodes > 0)
+            CNodeAddress NearestNode =
+                ThePaths.FindNodeClosestToCoors(pNewVehicle->GetPosition(), 0, 20.0f, false, false, false, false, true);
+            if (!NearestNode.IsEmpty())
             {
-                CNodeAddress OtherNode = ThePaths.pAdjacentNodes[NearestNode.GetRegion()][pNode->IndexAdjacentNodes];
-                if (ThePaths.IsRegionLoaded(OtherNode))
+                CPathNode *pNode = ThePaths.FindNodePointer(NearestNode);
+                if (pNode->NumberAdjNodes > 0)
                 {
-                    pNewVehicle->SetVehicleCreatedBy(RANDOM_VEHICLE);
+                    CNodeAddress OtherNode =
+                        ThePaths.pAdjacentNodes[NearestNode.GetRegion()][pNode->IndexAdjacentNodes];
+                    if (ThePaths.IsRegionLoaded(OtherNode))
+                    {
+                        pNewVehicle->SetVehicleCreatedBy(RANDOM_VEHICLE);
 
-                    pNewVehicle->AutoPilot.CruiseSpeed = 7;
-                    pNewVehicle->AutoPilot.Mission = CAutoPilot::MISSION_CRUISE;
-                    pNewVehicle->SetStatus(STATUS_PHYSICS);
-                    pNewVehicle->AutoPilot.OldNode = NearestNode;
-                    pNewVehicle->AutoPilot.NewNode = OtherNode;
-                    pNewVehicle->m_nVehicleFlags.bNeverUseSmallerRemovalRange = true;
-                    pNewVehicle->ExtendedRemovalRange = 255;
-                    iSetDriver = 4;
-                    bWaitUntilFarFromPlayer = true;
+                        pNewVehicle->AutoPilot.CruiseSpeed = 7;
+                        pNewVehicle->AutoPilot.Mission = CAutoPilot::MISSION_CRUISE;
+                        pNewVehicle->SetStatus(STATUS_PHYSICS);
+                        pNewVehicle->AutoPilot.OldNode = NearestNode;
+                        pNewVehicle->AutoPilot.NewNode = OtherNode;
+                        pNewVehicle->m_nVehicleFlags.bNeverUseSmallerRemovalRange = true;
+                        pNewVehicle->ExtendedRemovalRange = 255;
+                        iSetDriver = 4;
+                        bWaitUntilFarFromPlayer = true;
+                    }
                 }
             }
         }

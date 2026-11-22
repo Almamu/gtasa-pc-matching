@@ -475,9 +475,11 @@ bool CTaskComplexKillCriminal::ChangeTarget(CPed *pPed)
         return false;
     if (m_pCriminal && m_pCriminal->m_nPedFlags.bInVehicle)
         return false;
-    if (m_pSubTask && m_pSubTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT &&
-        !m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
-        return false;
+    if (m_pSubTask && m_pSubTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT)
+    {
+        if (!m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
+            return false;
+    }
 
     int32 i;
     for (i = 0; i < 5; i++)

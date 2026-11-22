@@ -812,10 +812,13 @@ Int8 CRunningScript::ProcessCommands2200To2299(Int32 CurrCommand)
                             TempVec = pPed->GetPosition();
                             VecDiff = TempVec - CentreVec;
                             float Distance = VecDiff.Magnitude();
-                            if (Distance < fRadius && Distance < ClosestDistance)
+                            if (Distance < fRadius)
                             {
-                                RandomPedIndex = CPools::GetPedPool().GetIndex(pPed);
-                                ClosestDistance = Distance;
+                                if (Distance < ClosestDistance)
+                                {
+                                    RandomPedIndex = CPools::GetPedPool().GetIndex(pPed);
+                                    ClosestDistance = Distance;
+                                }
                             }
                         }
                     }

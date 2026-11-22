@@ -1279,31 +1279,33 @@ void CHeli::ProcessControl()
                     }
 
                     if (CTimer::GetTimeInMilliseconds() >
-                            m_LastTimeSearchLightWasTooFarAwayToShoot + WaitBeforeOpeningFire &&
-                        CTimer::GetTimeInMilliseconds() > m_LastTimeGunFired)
+                        m_LastTimeSearchLightWasTooFarAwayToShoot + WaitBeforeOpeningFire)
                     {
-                        CVector TargetCoors, ToExtendAWeeBit, Temp;
+                        if (CTimer::GetTimeInMilliseconds() > m_LastTimeGunFired)
+                        {
+                            CVector TargetCoors, ToExtendAWeeBit, Temp;
 
-                        TargetCoors = TargetPos;
-                        TargetCoors.x += ((CGeneral::GetRandomNumber() & 255) - 128) * 0.02f;
-                        TargetCoors.y += ((CGeneral::GetRandomNumber() & 255) - 128) * 0.02f;
+                            TargetCoors = TargetPos;
+                            TargetCoors.x += ((CGeneral::GetRandomNumber() & 255) - 128) * 0.02f;
+                            TargetCoors.y += ((CGeneral::GetRandomNumber() & 255) - 128) * 0.02f;
 
-                        ToExtendAWeeBit = TargetPos - ShotOrigin;
-                        ToExtendAWeeBit.Normalise();
+                            ToExtendAWeeBit = TargetPos - ShotOrigin;
+                            ToExtendAWeeBit.Normalise();
 
-                        TargetCoors += ToExtendAWeeBit * 3.0f;
-                        Temp = ShotOrigin;
-                        Temp += ToExtendAWeeBit * 3.0f;
+                            TargetCoors += ToExtendAWeeBit * 3.0f;
+                            Temp = ShotOrigin;
+                            Temp += ToExtendAWeeBit * 3.0f;
 
-                        FireOneInstantHitRound(&Temp, &TargetCoors, 20);
+                            FireOneInstantHitRound(&Temp, &TargetCoors, 20);
 
-                        AudioEngine.ReportWeaponEvent(AUDIO_EVENT_WEAPON_FIRE, WEAPONTYPE_M4, this);
+                            AudioEngine.ReportWeaponEvent(AUDIO_EVENT_WEAPON_FIRE, WEAPONTYPE_M4, this);
 
-                        static float TWEAK_HELI_FIRE_PAUSE = 0.15f;
-                        if (CGeneral::GetRandomNumberInRange(0.0f, 1.0f) < TWEAK_HELI_FIRE_PAUSE)
-                            m_LastTimeGunFired = CTimer::GetTimeInMilliseconds() + 400;
-                        else
-                            m_LastTimeGunFired = CTimer::GetTimeInMilliseconds() + 150;
+                            static float TWEAK_HELI_FIRE_PAUSE = 0.15f;
+                            if (CGeneral::GetRandomNumberInRange(0.0f, 1.0f) < TWEAK_HELI_FIRE_PAUSE)
+                                m_LastTimeGunFired = CTimer::GetTimeInMilliseconds() + 400;
+                            else
+                                m_LastTimeGunFired = CTimer::GetTimeInMilliseconds() + 150;
+                        }
                     }
                 }
                 else

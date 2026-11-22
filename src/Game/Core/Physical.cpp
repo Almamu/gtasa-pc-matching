@@ -587,8 +587,11 @@ bool CPhysical::GetHasCollidedWithAnyObject()
 
     for (int32 i = 0; i < m_nNoOfCollisionRecords; i++)
     {
-        if (m_aCollisionRecordPtrs[i] && m_aCollisionRecordPtrs[i]->GetIsTypeObject())
-            return true;
+        if (m_aCollisionRecordPtrs[i])
+        {
+            if (m_aCollisionRecordPtrs[i]->GetIsTypeObject())
+                return true;
+        }
     }
 
     return false;

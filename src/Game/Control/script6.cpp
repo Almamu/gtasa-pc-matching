@@ -852,10 +852,13 @@ Int8 CRunningScript::ProcessCommands1100To1199(Int32 CurrCommand)
             if (pNearbyEntity)
             {
                 CPed *pNearbyPed = (CPed *)pNearbyEntity;
-                if (!pNearbyPed->IsAlive() && CPedGeometryAnalyser::CanPedTargetPed(*pPed, *pNearbyPed, true))
+                if (!pNearbyPed->IsAlive())
                 {
-                    LatestCmpFlagResult = TRUE;
-                    break;
+                    if (CPedGeometryAnalyser::CanPedTargetPed(*pPed, *pNearbyPed, true))
+                    {
+                        LatestCmpFlagResult = TRUE;
+                        break;
+                    }
                 }
             }
         }

@@ -327,12 +327,15 @@ void CWorld::FindObjectsInRangeSectorList(CPtrList &list, const CVector &Coors, 
             else
                 Distance = Diff.MagnitudeSqr();
 
-            if (Distance < Range && *pNum < MaxNum)
+            if (Distance < Range)
             {
-                if (ppResults)
-                    ppResults[*pNum] = pEntity11;
+                if (*pNum < MaxNum)
+                {
+                    if (ppResults)
+                        ppResults[*pNum] = pEntity11;
 
-                (*pNum)++;
+                    (*pNum)++;
+                }
             }
         }
     }
@@ -366,12 +369,15 @@ void CWorld::FindObjectsOfTypeInRangeSectorList(uint32 ModelIndx, CPtrList &list
                 else
                     Distance = Diff.MagnitudeSqr();
 
-                if (Distance < Range && *pNum < MaxNum)
+                if (Distance < Range)
                 {
-                    if (ppResults)
-                        ppResults[*pNum] = pEntity11;
+                    if (*pNum < MaxNum)
+                    {
+                        if (ppResults)
+                            ppResults[*pNum] = pEntity11;
 
-                    (*pNum)++;
+                        (*pNum)++;
+                    }
                 }
             }
         }
