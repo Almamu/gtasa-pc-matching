@@ -1125,26 +1125,18 @@ void CPlayerPed::SetRealMoveAnim()
         {
             GetPlayerData()->m_bAdrenaline = false;
             CTimer::ms_fTimeScale = 1.0f;
-            if (pStartWalk)
-                pStartWalk->SetSpeed(1.0f);
-            if (pWalk)
-                pWalk->SetSpeed(1.0f);
-            if (pRun)
-                pRun->SetSpeed(1.0f);
-            if (pSprint)
-                pSprint->SetSpeed(1.0f);
+            if (pStartWalk) pStartWalk->SetSpeed(1.0f);
+            if (pWalk) pWalk->SetSpeed(1.0f);
+            if (pRun) pRun->SetSpeed(1.0f);
+            if (pSprint) pSprint->SetSpeed(1.0f);
         }
         else
         {
             CTimer::ms_fTimeScale = 1.0f / 3.0f;
-            if (pStartWalk)
-                pStartWalk->SetSpeed(2.0f);
-            if (pWalk)
-                pWalk->SetSpeed(2.0f);
-            if (pRun)
-                pRun->SetSpeed(2.0f);
-            if (pSprint)
-                pSprint->SetSpeed(2.0f);
+            if (pStartWalk) pStartWalk->SetSpeed(2.0f);
+            if (pWalk) pWalk->SetSpeed(2.0f);
+            if (pRun) pRun->SetSpeed(2.0f);
+            if (pSprint) pSprint->SetSpeed(2.0f);
         }
     }
 

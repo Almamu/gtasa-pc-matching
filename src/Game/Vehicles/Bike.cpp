@@ -1894,9 +1894,9 @@ bool CBike::ProcessAI(uint32 &nProcContFlags)
 
         if (m_nVehicleFlags.bIsBeingCarJacked)
         {
-            SetIsHandbrakeOn(true);
             SetGasPedal(0.0f);
             SetBrakePedal(1.0f);
+            SetIsHandbrakeOn(true);
         }
         else
             m_nBikeFlags.bGettingPickedUp = false;
@@ -1920,9 +1920,9 @@ bool CBike::ProcessAI(uint32 &nProcContFlags)
 
         if (m_nVehicleFlags.bIsBeingCarJacked)
         {
-            SetIsHandbrakeOn(true);
             SetGasPedal(0.0f);
             SetBrakePedal(1.0f);
+            SetIsHandbrakeOn(true);
         }
         break;
     case STATUS_PLAYER_DISABLED:
@@ -1993,8 +1993,8 @@ void CBike::ProcessControlCollisionCheck(bool bDoMovement)
         SetUsesCollision(bUsesCollision);
     }
 
-    SetIsStuck(false);
     SetIsInSafePosition(true);
+    SetIsStuck(false);
 }
 
 void CBike::Teleport(CVector NewCoors, Bool8 bClearOrientation)

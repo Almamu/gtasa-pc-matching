@@ -2543,10 +2543,10 @@ void CAutomobile::DoSoftGroundResistance(uint32 &nProcContFlags)
         GetModelIndex() != MODEL_RCBANDIT && GetModelIndex() != MODEL_RHINO)
     {
         CVector vecThisSpeed = m_vecMoveSpeed - DotProduct(m_vecMoveSpeed, GetMatrix().GetUp()) * GetMatrix().GetUp();
-        float fSpeedDampingMult;
-        if (vecThisSpeed.MagnitudeSqr() > SAND_WHEEL_BOGDOWN_LIMIT * SAND_WHEEL_BOGDOWN_LIMIT)
+        float fSpeedDampingMult = vecThisSpeed.MagnitudeSqr();
+        if (fSpeedDampingMult > SAND_WHEEL_BOGDOWN_LIMIT * SAND_WHEEL_BOGDOWN_LIMIT)
         {
-            fSpeedDampingMult = CMaths::Sqrt(vecThisSpeed.MagnitudeSqr());
+            fSpeedDampingMult = CMaths::Sqrt(fSpeedDampingMult);
             vecThisSpeed = SAND_WHEEL_BOGDOWN_LIMIT * vecThisSpeed / fSpeedDampingMult;
             fSpeedDampingMult = SAND_WHEEL_MOVERES_MULT * MAX(0.2f, 1.0f - 2.0f * fSpeedDampingMult);
         }

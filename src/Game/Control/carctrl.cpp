@@ -1042,9 +1042,9 @@ void CCarCtrl::RemoveDistantCars()
 {
     CVehiclePool &pool = CPools::GetVehiclePool();
     CVehicle *pVehicle;
-    int32 i;
+    int32 i = pool.GetSize();
 
-    for (i = pool.GetSize(); i--;)
+    while (i--)
     {
         pVehicle = pool.GetSlot(i);
         if (pVehicle)
@@ -1846,8 +1846,7 @@ void CCarCtrl::SteerAIHeliAsPoliceHeli(CAutomobile *pVeh)
                                       (pVeh->AutoPilot.pTargetEntity->GetPosition().y - pVeh->GetPosition().y));
 
     pHeli->m_LowestFlightHeight = CMaths::Max(pHeli->AutoPilot.pTargetEntity->GetPosition().z, 6.0f);
-    if (Distance > 50.0f)
-        pHeli->m_LowestFlightHeight = CMaths::Max(pHeli->m_LowestFlightHeight, 25.0f);
+    if (Distance > 50.0f) pHeli->m_LowestFlightHeight = CMaths::Max(pHeli->m_LowestFlightHeight, 25.0f);
     pHeli->AutoPilot.TargetCoors = pVeh->AutoPilot.pTargetEntity->GetPosition();
     FlyAIHeliInCertainDirection(pHeli, FlightDirection, Distance, true);
 
@@ -2522,8 +2521,7 @@ void CCarCtrl::SteerAIHeliToFollowEntity(CAutomobile *pVeh)
                                       (pVeh->AutoPilot.pTargetEntity->GetPosition().y - pVeh->GetPosition().y));
 
     pHeli->m_LowestFlightHeight = CMaths::Max(pHeli->AutoPilot.pTargetEntity->GetPosition().z, 6.0f);
-    if (Distance > 50.0f)
-        pHeli->m_LowestFlightHeight = CMaths::Max(pHeli->m_LowestFlightHeight, 25.0f);
+    if (Distance > 50.0f) pHeli->m_LowestFlightHeight = CMaths::Max(pHeli->m_LowestFlightHeight, 25.0f);
 
     if (pHeli->HeliRequestedOrientation >= 0.0f)
     {
@@ -5304,9 +5302,9 @@ void CCarCtrl::SlowCarDownForOtherCar(CEntity *pEntity, CVehicle *pVehicle, floa
 void CCarCtrl::SlowCarDownForObjectsSectorList(CPtrList &list, CVehicle *pVehicle, float MinX, float MinY, float MaxX,
                                                float MaxY, float *pMaxSpeed, float OriginalMaxSpeed)
 {
-    CPtrNode *pNode;
+    CPtrNode *pNode = list.GetHeadPtr();
 
-    for (pNode = list.GetHeadPtr(); pNode;)
+    while (pNode)
     {
         CEntity *pEntity = (CEntity *)pNode->GetPtr();
         pNode = pNode->GetNextPtr();
@@ -8035,9 +8033,9 @@ float CCarCtrl::FindMaximumSpeedForThisCarInTraffic(CVehicle *pVehicle)
 void CCarCtrl::SlowCarDownForCarsSectorList(CPtrList &list, CVehicle *pVehicle, float MinX, float MinY, float MaxX,
                                             float MaxY, float *pMaxSpeed, float OriginalMaxSpeed)
 {
-    CPtrNode *pNode;
+    CPtrNode *pNode = list.GetHeadPtr();
 
-    for (pNode = list.GetHeadPtr(); pNode;)
+    while (pNode)
     {
         CEntity *pEntity = (CEntity *)pNode->GetPtr();
         pNode = pNode->GetNextPtr();
