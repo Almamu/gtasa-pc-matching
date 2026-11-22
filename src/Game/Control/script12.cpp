@@ -382,10 +382,13 @@ Int8 CRunningScript::ProcessCommands2200To2299(Int32 CurrCommand)
         {
             const eDoors DoorId = (eDoors)ScriptParams[1];
             int32 PanelId = CDamageManager::GetCarNodeIndexFromDoor(DoorId);
-            if (!pVehicle->IsDoorMissing(DoorId) && ((CAutomobile *)pVehicle)->m_aCarNodes[PanelId])
+            if (!((CAutomobile *)pVehicle)->IsDoorMissing(DoorId))
             {
-                float fRatio = *(float *)&ScriptParams[2];
-                pVehicle->OpenDoor(NULL, PanelId, DoorId, fRatio, true);
+                if (((CAutomobile *)pVehicle)->m_aCarNodes[PanelId])
+                {
+                    float fRatio = *(float *)&ScriptParams[2];
+                    ((CAutomobile *)pVehicle)->OpenDoor(NULL, PanelId, DoorId, fRatio, true);
+                }
             }
         }
         return 0;
