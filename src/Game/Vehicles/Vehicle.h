@@ -464,7 +464,7 @@ public:
         mat.yz = 0.0f;
         mat.zz = 1.0f;
     }
-    void DoBoatSplashes(float fBuoyancy);
+    void DoBoatSplashes(float fForceMag);
     Bool8 CanVehicleBeDamaged(CEntity *pInflictor, eWeaponType WeaponUsed, Bool8 *pBeingShotAt);
     void SetComponentVisibility(RwFrame *pFrame, uint32 flag);
     void SetEngineOn(bool bValue)
@@ -548,7 +548,7 @@ public:
     uint32 AddSingleWheelParticles(tWheelState nWheelState, uint32 nWheelStatus, float fSusRatio, float fSpeed,
                                    CColPoint *pColPoint, CVector *pVecPos, float fOutsideVec, int32 nWheelIndex,
                                    uint32 nSkidmarkType, bool *pBloody, uint32 nOptionFlags);
-    void DoVehicleLights(CMatrix &matrix, uint32 nLightFlags);
+    void DoVehicleLights(CMatrix &matVehicle, uint32 nLightFlags);
     void ActivateBombWhenEntered();
     void ProcessBikeWheel(CVector &vecForward, CVector &vecRight, CVector &vecSpeed, CVector &vecOffset,
                           int32 nNoOfContactWheels, float fDriveAcceleration, float fDriveDeceleration,
@@ -558,7 +558,7 @@ public:
     {
         return CarAlarmState != 0 && CarAlarmState != 0xffff && GetStatus() != STATUS_WRECKED;
     }
-    void DoHeadLightBeam(int32 nLight, CMatrix &matrix, bool8 bRight);
+    void DoHeadLightBeam(int32 lightId, CMatrix &matVehicle, bool8 isRight);
     Bool8 CanDoorsBeDamaged() const;
     void InflictDamage(CEntity *pInflictor, eWeaponType WeaponUsed, float damage, CVector Pos);
     static void *operator new(size_t nSize, int32 index);

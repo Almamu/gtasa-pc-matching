@@ -383,7 +383,7 @@ private:
     void SetPlayerMoveAnim(CPlayerPed *pPlayerPed);
     CPed *FightHitPed(CPed *pPed, CPed *pHitPed, CVector &vecHitPoint, CVector &vecDelta, int16 nColPieceType);
     void FightHitObj(CPed *pPed, CObject *pHitObj, CVector &vecHitPoint, CVector &vecDelta, int16 nColPieceType,
-                     uint8 nColSurfaceType);
+                     UInt8 nColSurfaceType);
     uint8 FightStrike(CPed *pPed, CVector &vec);
     int16 ChooseAttackPlayer(CPed *pPed);
     int16 ChooseAttackAI(CPed *pPed);

@@ -128,7 +128,7 @@ public:
                                       float &fDistanceSqr);
     static bool TestLineSphere(const CColLine &line, const CColSphere &sphere);
     static void RemoveTrianglePlanes(CCollisionData *pColData);
-    static float DistToLine(const CVector *pLineStart, const CVector *pLineEnd, const CVector *pPoint);
+    static float DistToLine(const CVector *pVecStart, const CVector *pVecEnd, const CVector *pPoint);
     static float DistToLineSqr(const CVector *pVecStart, const CVector *pVecEnd, const CVector *pPoint);
     static float DistToMathematicalLine(const CVector *pVecStart, const CVector *pVecEnd, const CVector *pPoint);
     static float DistToMathematicalLine2D(float LineStartX, float LineStartY, float LineDirX, float LineDirY,
