@@ -211,8 +211,11 @@ void CWeaponEffects::Render()
             }
             else
             {
-                // libGTASA's DWARF declares an unused float m_fSpread here (385, its location list holds
-                // 1.0f). Declared, it changes this function's bytes (10, from +a10): PC's text doesn't have it (RV)
+                // FAKEMATCH (#3818): libGTASA's DWARF declares an unused float m_fSpread here (385, the block's
+                // start, before the render-state rows from 387; its location list holds 1.0f), as Android's text
+                // has it. Declared here or after any of the next five statements, it makes 10 bytes differ from
+                // +a10; after the inner if/else or at the block's end it gives the same bytes, but the
+                // declaration line rules those places out
                 RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)false);
                 RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)false);
                 RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)true);

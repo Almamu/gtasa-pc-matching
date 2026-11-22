@@ -271,8 +271,10 @@ Bool8 CCamera::GetFading()
     return m_bFading;
 }
 
-// two ifs rather than Android's ?:, which compile the same here; inlined into Process_FollowPedWithMouse, the ?: left
-// a sete and a compare with FADING_IN where the original tests m_iFadingDirection directly
+// FAKEMATCH (#3818): libGTASA tests m_bFading first (one column, 11296:6) with the direction inside it, as Android's
+// nested if/else; that form is 21 bytes off from +5 and Process_DW_HeliChaseCam (51a740) differs. Inlined into
+// Process_FollowPedWithMouse, a ?: left a sete and a compare with FADING_IN where the original tests
+// m_iFadingDirection directly
 int CCamera::GetFadingDirection()
 {
     if (m_bFading == false)

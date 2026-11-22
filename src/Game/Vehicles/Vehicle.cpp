@@ -5151,31 +5151,34 @@ void CVehicle::KillPedsGettingInVehicle()
     while (i--)
     {
         CPed *pPed = pool.GetSlot(i);
-        if (pPed && !pPed->m_nPedFlags.bInVehicle && !pPed->GetUsesCollision())
+        if (pPed)
         {
-            CVehicle *pVehicle = NULL;
-            CTask *pTask =
-                pPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER);
-            if (pTask == NULL)
-                pTask =
-                    pPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER);
-            if (pTask)
+            if (!pPed->m_nPedFlags.bInVehicle && !pPed->GetUsesCollision())
             {
-                CTaskComplexEnterCarAsPassenger *pTaskEnterCar = (CTaskComplexEnterCarAsPassenger *)pTask;
-                pVehicle = pTaskEnterCar->GetTargetVehicle();
-            }
+                CVehicle *pVehicle = NULL;
+                CTask *pTask =
+                    pPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER);
+                if (pTask == NULL)
+                    pTask = pPed->GetPedIntelligence()->FindTaskActiveByType(
+                        CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER);
+                if (pTask)
+                {
+                    CTaskComplexEnterCarAsPassenger *pTaskEnterCar = (CTaskComplexEnterCarAsPassenger *)pTask;
+                    pVehicle = pTaskEnterCar->GetTargetVehicle();
+                }
 
-            if (pVehicle == this)
-            {
-                CPedDamageResponseCalculator damageResponseCalculator(pPed, 1000.0f, WEAPONTYPE_EXPLOSION,
-                                                                      PED_SPHERE_CHEST, false);
-                CEventDamage event(pPed, CTimer::GetTimeInMilliseconds(), WEAPONTYPE_EXPLOSION, PED_SPHERE_CHEST, 0,
-                                   false, pPed->m_nPedFlags.bInVehicle);
-                if (event.AffectsPed(pPed))
-                    damageResponseCalculator.ComputeDamageResponse(pPed, event.m_pedDamageResponse, true);
-                else
-                    event.m_pedDamageResponse.SetDamageCalculated();
-                pPed->GetPedIntelligence()->AddEvent(event, false);
+                if (pVehicle == this)
+                {
+                    CPedDamageResponseCalculator damageResponseCalculator(pPed, 1000.0f, WEAPONTYPE_EXPLOSION,
+                                                                          PED_SPHERE_CHEST, false);
+                    CEventDamage event(pPed, CTimer::GetTimeInMilliseconds(), WEAPONTYPE_EXPLOSION, PED_SPHERE_CHEST, 0,
+                                       false, pPed->m_nPedFlags.bInVehicle);
+                    if (event.AffectsPed(pPed))
+                        damageResponseCalculator.ComputeDamageResponse(pPed, event.m_pedDamageResponse, true);
+                    else
+                        event.m_pedDamageResponse.SetDamageCalculated();
+                    pPed->GetPedIntelligence()->AddEvent(event, false);
+                }
             }
         }
     }

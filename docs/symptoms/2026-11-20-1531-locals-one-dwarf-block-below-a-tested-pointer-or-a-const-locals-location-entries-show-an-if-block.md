@@ -38,3 +38,13 @@ r15c splice of each form (lds2 #3598):
 
 Both gave the same bytes under cl. The scan inside Update's block then took the DWARF's `CSector &Sector`,
 `CPtrList &List`, `CPtrNode *pNode` and `while (pNode)` in place of our `for` over the building list (lds3 #3604).
+
+**An early `return false` that the end of the function repeats (erf2, #3811).** The same block decides between `if (p ==
+NULL) return false; rest;` and `if (p) { rest }` when the rest falls through to the function's own `return false`: both
+paths then end at one return, and cl 13 gave the two forms the same bytes. `CTaskInteriorSitInChair::ProcessPed`
+(676d30) has `pInteriorGroup` (1211) in one block (0x52a11c-0x52a1c4) and `pInteriorInfo`, `pInterior` and `distSq`
+(1215-1217) in a block nested in it from 0x52a12e, just after the 1213:9 test. Our early return left them in
+pInteriorGroup's block; braced (TaskInterior.cpp:696-710, the return at :720), they're two lines below the test, as in
+the DWARF. Where the body has a return of its own, the braced form lays the code out differently and can cost bytes:
+`CTaskComplexFollowLeaderAnyMeans::ControlSubTask` kept its early return
+([11-22-1124](2026-11-22-1124-a-dwarf-block-under-an-if-doesnt-brace-pcs-body-when-the-exe-has-the-early-return-layout.md)).

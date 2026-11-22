@@ -407,11 +407,14 @@ void CVehicleRecording::RemoveAllRecordingsThatArentUsed()
 {
     for (Int32 C = 0; C < MAX_RECORDINGS; C++)
     {
-        if (StreamingArray[C].pRecordingData && StreamingArray[C].NumTimesUsed == 0)
+        if (StreamingArray[C].pRecordingData)
         {
-            CMemoryMgr::Free(StreamingArray[C].pRecordingData);
-            StreamingArray[C].pRecordingData = NULL;
-            CStreaming::RemoveModel(C + RESOURCE_ID_RRR);
+            if (StreamingArray[C].NumTimesUsed == 0)
+            {
+                CMemoryMgr::Free(StreamingArray[C].pRecordingData);
+                StreamingArray[C].pRecordingData = NULL;
+                CStreaming::RemoveModel(C + RESOURCE_ID_RRR);
+            }
         }
     }
 }

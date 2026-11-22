@@ -1512,28 +1512,31 @@ void CPopulation::CreateWaitingCoppers(CVector SpawnCoors, float SpawnOrientatio
 
             for (Int32 Attempts = 0; Attempts < 3; Attempts++)
             {
-                if (NumberCopCars != 0 && !Nodes[Attempts].IsEmpty())
+                if (NumberCopCars != 0)
                 {
-                    CAutomobile *pNewCar = new CAutomobile(ModelIndex, 1, true);
-                    pNewCar->SetStatus(STATUS_ABANDONED);
-                    pNewCar->SetPosition(ThePaths.FindNodePointer(Nodes[Attempts])->GetCoors());
-
-                    CVector Facing = SpawnCoors - pNewCar->GetPosition();
-                    Facing.z = 0.0f;
-                    Facing.Normalise();
-                    pNewCar->GetMatrix().GetForward() = Facing;
-                    pNewCar->GetMatrix().GetRight() = CVector(-Facing.y, Facing.x, 0.0f);
-                    pNewCar->PlaceOnRoadProperly();
-                    pNewCar->SetIsStatic(false);
-                    pNewCar->UpdateRwMatrix();
-                    CCarCtrl::JoinCarWithRoadSystem(pNewCar);
-                    if (pNewCar->UsesSiren())
+                    if (!Nodes[Attempts].IsEmpty())
                     {
-                        if (CGeneral::GetRandomNumber() & 1)
-                            pNewCar->m_nVehicleFlags.bSirenOrAlarm = true;
+                        CAutomobile *pNewCar = new CAutomobile(ModelIndex, 1, true);
+                        pNewCar->SetStatus(STATUS_ABANDONED);
+                        pNewCar->SetPosition(ThePaths.FindNodePointer(Nodes[Attempts])->GetCoors());
+
+                        CVector Facing = SpawnCoors - pNewCar->GetPosition();
+                        Facing.z = 0.0f;
+                        Facing.Normalise();
+                        pNewCar->GetMatrix().GetForward() = Facing;
+                        pNewCar->GetMatrix().GetRight() = CVector(-Facing.y, Facing.x, 0.0f);
+                        pNewCar->PlaceOnRoadProperly();
+                        pNewCar->SetIsStatic(false);
+                        pNewCar->UpdateRwMatrix();
+                        CCarCtrl::JoinCarWithRoadSystem(pNewCar);
+                        if (pNewCar->UsesSiren())
+                        {
+                            if (CGeneral::GetRandomNumber() & 1)
+                                pNewCar->m_nVehicleFlags.bSirenOrAlarm = true;
+                        }
+                        CWorld::Add(pNewCar);
+                        NumberCopCars--;
                     }
-                    CWorld::Add(pNewCar);
-                    NumberCopCars--;
                 }
             }
         }

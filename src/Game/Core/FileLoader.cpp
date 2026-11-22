@@ -379,37 +379,40 @@ bool CFileLoader::LoadCollisionFile(uint8 *pBuffer, uint32 size, uint8 level)
             pModel =
                 CModelInfo::GetModelInfo(colModelName, CColStore::GetFirstModel(level), CColStore::GetLastModel(level));
 
-        if (pModel && pModel->DoesItOwnTheColModel())
+        if (pModel)
         {
-            CColModel *pColModel;
-            if (!pModel->HasColModel())
+            if (pModel->DoesItOwnTheColModel())
             {
-                pColModel = new CColModel;
-                pModel->SetColModel(pColModel, true);
+                CColModel *pColModel;
+                if (!pModel->HasColModel())
+                {
+                    pColModel = new CColModel;
+                    pModel->SetColModel(pColModel, true);
+                }
+                else
+                    pColModel = &pModel->GetColModel();
+
+                switch (iCollType)
+                {
+                case COLLTYPE1:
+                    LoadCollisionModel(pBuffer, *pColModel, colModelName);
+                    break;
+                case COLLTYPE2:
+                    LoadCollisionModelVer2(pBuffer, tag.size - 24, *pColModel, colModelName);
+                    break;
+                case COLLTYPE3:
+                    LoadCollisionModelVer3(pBuffer, tag.size - 24, *pColModel, colModelName);
+                    break;
+                case COLLTYPE4:
+                    LoadCollisionModelVer4(pBuffer, tag.size - 24, *pColModel, colModelName);
+                    break;
+                }
+
+                pColModel->SetLevel(level);
+
+                if (pModel->GetModelType() == MI_TYPE_ATOMIC)
+                    CPlantMgr::SetPlantFriendlyFlagInAtomicMI((CAtomicModelInfo *)pModel);
             }
-            else
-                pColModel = &pModel->GetColModel();
-
-            switch (iCollType)
-            {
-            case COLLTYPE1:
-                LoadCollisionModel(pBuffer, *pColModel, colModelName);
-                break;
-            case COLLTYPE2:
-                LoadCollisionModelVer2(pBuffer, tag.size - 24, *pColModel, colModelName);
-                break;
-            case COLLTYPE3:
-                LoadCollisionModelVer3(pBuffer, tag.size - 24, *pColModel, colModelName);
-                break;
-            case COLLTYPE4:
-                LoadCollisionModelVer4(pBuffer, tag.size - 24, *pColModel, colModelName);
-                break;
-            }
-
-            pColModel->SetLevel(level);
-
-            if (pModel->GetModelType() == MI_TYPE_ATOMIC)
-                CPlantMgr::SetPlantFriendlyFlagInAtomicMI((CAtomicModelInfo *)pModel);
         }
 
         pBuffer += tag.size - 24;

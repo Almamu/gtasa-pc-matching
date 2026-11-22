@@ -3362,14 +3362,16 @@ void CObjectPotentialCollisionScanner::ScanForObjectPotentialCollisionEvents(con
                         {
                             float fIntersectionLength = 0.0f;
                             if (!CPedGeometryAnalyser::GetIsLineOfSightClear(ped, vTarget, *pObject,
-                                                                             fIntersectionLength) &&
-                                fIntersectionLength > ms_fMinIntersectionLength)
+                                                                             fIntersectionLength))
                             {
-                                if (!CPedGeometryAnalyser::GetIsLineOfSightClear(
-                                        ped.GetPosition() - CVector(0.0f, 0.0f, 0.75f), vTarget, *pObject))
+                                if (fIntersectionLength > ms_fMinIntersectionLength)
                                 {
-                                    CEventPotentialWalkIntoObject event(pObject, iMoveState);
-                                    ped.GetPedIntelligence()->AddEvent(event, false);
+                                    if (!CPedGeometryAnalyser::GetIsLineOfSightClear(
+                                            ped.GetPosition() - CVector(0.0f, 0.0f, 0.75f), vTarget, *pObject))
+                                    {
+                                        CEventPotentialWalkIntoObject event(pObject, iMoveState);
+                                        ped.GetPedIntelligence()->AddEvent(event, false);
+                                    }
                                 }
                             }
                         }

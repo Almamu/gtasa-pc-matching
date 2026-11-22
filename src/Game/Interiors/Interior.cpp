@@ -214,6 +214,8 @@ void Interior_c::CalcMatrix(RwV3d *pos)
     RwMatrixRotate(&m_mat, &rotAxis, m_box->m_rot, rwCOMBINEREPLACE);
     RwMatrixTranslate(&m_mat, pos, rwCOMBINEPOSTCONCAT);
 
+    // RV (#3296): libGTASA copies m_mat into a TempMatrix first (DWARF 346, Android's text) and multiplies the copy;
+    // PC passes m_mat as both matrices and has no copy (with TempMatrix, 169 bytes differ: mac)
     RwMatrixMultiply(&m_mat, &m_mat, m_pInteriorGroup->GetEntity()->GetRwMatrix());
 }
 

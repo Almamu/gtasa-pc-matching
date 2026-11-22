@@ -362,8 +362,11 @@ bool8 FxSystem_c::IsVisible()
 {
     FxSphere_c sphere;
 
-    if (GetBoundingSphereWld(&sphere) && !g_fxMan.GetFrustumInfo()->IsCollision(&sphere))
-        return false;
+    if (GetBoundingSphereWld(&sphere))
+    {
+        if (!g_fxMan.GetFrustumInfo()->IsCollision(&sphere))
+            return false;
+    }
 
     return true;
 }

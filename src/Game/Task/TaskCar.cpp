@@ -212,9 +212,12 @@ void CTaskComplexEnterCar::GetCameraStickModifier(CPed *pPed, float fCamDist, fl
     // PC has no branch for TASK_SIMPLE_CAR_CLOSE_DOOR_FROM_INSIDE, where Android reads the pad and does nothing
 }
 
-// The vehicle the camera has to keep clear of, while the ped is at or in it. PC tests the types one by one in this
-// order, where Android has a switch; a flag set by the tests and checked once gives the original's layout (the
-// `return NULL` right after the last test, the vehicle's return after it)
+// The vehicle the camera has to keep clear of, while the ped is at or in it.
+// FAKEMATCH (#3818): libGTASA tests m_pTargetVehicle and GetSubTask() with an early `return NULL` each (rows 1981:5,
+// 1984:5), declares nSubTaskType at function scope (1987:21) and switches on it (tbb on 1990:2); its DWARF has no
+// bAvoid. That form is 107 bytes off from +8 under cl 13 (#2085 measured it too). PC tests the types one by one in this
+// order, and the invented flag, set by the tests and checked once, gives the original's layout (the `return NULL`
+// right after the last test, the vehicle's return after it)
 CVehicle *CTaskComplexEnterCar::GetCameraAvoidVehicle()
 {
     bool bAvoid = false;

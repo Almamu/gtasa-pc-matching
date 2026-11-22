@@ -1174,6 +1174,8 @@ void CAEVehicleAudioEntity::CancelVehicleEngineSound(Int16 SoundType)
 
 void CAEVehicleAudioEntity::UpdateVehicleEngineSound(Int16 SoundType, float Frequency, float VehicleRelativeVolume)
 {
+    // FAKEMATCH (#3818): libGTASA's DWARF declares pS (3950) before Volume (3951); in that order cl 13 is 12 bytes off
+    // from +9
     float Volume = m_fEventVolume + VehicleRelativeVolume;
     CAESound *pS = m_EngineSounds[SoundType].SoundPtr;
 
@@ -2816,11 +2818,13 @@ void CAEVehicleAudioEntity::ProcessVehicleFlatTyre(cVehicleParams &VehicleParams
     case AE_BMX:
         for (i = 0; i < 2; i++)
         {
-            if (((CBike *)VehicleParams.pVehicle)->m_nWheelStatus[i] == DT_WHEEL_BURST &&
-                ((CBike *)VehicleParams.pVehicle)->m_aWheelCounts[i] > 0.0f)
+            if (((CBike *)VehicleParams.pVehicle)->m_nWheelStatus[i] == DT_WHEEL_BURST)
             {
-                bFlatTyre = TRUE;
-                break;
+                if (((CBike *)VehicleParams.pVehicle)->m_aWheelCounts[i] > 0.0f)
+                {
+                    bFlatTyre = TRUE;
+                    break;
+                }
             }
         }
         break;
@@ -2939,6 +2943,8 @@ void CAEVehicleAudioEntity::ProcessReverseGear(cVehicleParams &VehicleParams)
 
     CAutomobile *pAutomobile;
     Int16 ReverseSoundID = -1;
+    // FAKEMATCH (#3818): libGTASA's DWARF declares Frequency (5310) before Volume (5311); in that order cl 13 is 6
+    // bytes off from +1c
     float Volume = -100.0f;
     float Frequency = 1.0f;
 
