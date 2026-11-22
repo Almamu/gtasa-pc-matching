@@ -63,9 +63,7 @@ RwMatrix *CPedIK::GetWorldMatrix(RwFrame *pFrame, RwMatrix *pMatrix)
 
 void CPedIK::ExtractYawAndPitchWorld(RwMatrix *pMatrix, float &yaw, float &pitch)
 {
-    float dotp;
-
-    dotp = DotProduct(CVector(pMatrix->up), CVector(0.0f, 1.0f, 0.0f));
+    float dotp = DotProduct(CVector(pMatrix->up), CVector(0.0f, 1.0f, 0.0f));
     if (dotp < -1.0f)
         dotp = -1.0f;
     else if (dotp > 1.0f)

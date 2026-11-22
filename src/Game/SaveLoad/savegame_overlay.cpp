@@ -1214,12 +1214,10 @@ bool CPools::SaveVehiclePool()
     int SlotNo;
     int32 PoolIndex;
     int32 ModelIndex;
-    UInt32 NoOfSlots;
+    UInt32 NoOfSlots = ms_pVehiclePool->GetSize();
     CVehicle *pVehicle;
     bool PassengerFound;
     int PassengerNumber;
-
-    NoOfSlots = ms_pVehiclePool->GetSize();
 
     // unlike Android's, only empty mission vehicles are saved: not the player's, and not everything in a mission save
     for (SlotNo = 0; SlotNo < NoOfSlots; SlotNo++)

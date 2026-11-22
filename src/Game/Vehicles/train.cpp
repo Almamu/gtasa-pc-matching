@@ -846,11 +846,9 @@ void CTrain::ProcessControl()
             CVector BuoyancyForce;
             if (mod_Buoyancy.ProcessBuoyancy(this, m_fBuoyancyConstant, &CentreOfBuoyancy, &BuoyancyForce))
             {
-                float fBuoyancyFraction, fPow;
-
                 m_nPhysicalFlags.bForceFullWaterCheck = true;
-                fBuoyancyFraction = BuoyancyForce.z / (MAX(0.01f, CTimer::GetTimeStep()) * m_fMass * 0.008f);
-                fPow = CMaths::Pow(1.0f - fBuoyancyFraction * 0.05f, CTimer::GetTimeStep());
+                float fBuoyancyFraction = BuoyancyForce.z / (MAX(0.01f, CTimer::GetTimeStep()) * m_fMass * 0.008f);
+                float fPow = CMaths::Pow(1.0f - fBuoyancyFraction * 0.05f, CTimer::GetTimeStep());
                 m_vecMoveSpeed *= fPow;
                 m_vecTurnSpeed *= fPow;
 
@@ -1090,9 +1088,8 @@ Int32 CTrain::FindNumCarriagesPulled()
 void TrainHitStuff(CPtrList &list, CEntity *pException)
 {
     CPhysical *pPhysical;
-    CPtrNode *pNode;
+    CPtrNode *pNode = list.GetHeadPtr();
 
-    pNode = list.GetHeadPtr();
     while (pNode)
     {
         pPhysical = (CPhysical *)pNode->GetPtr();
@@ -1468,9 +1465,8 @@ void CTrain::RemoveMissionTrains()
 {
     CVehiclePool &VehiclePool = CPools::GetVehiclePool();
     CVehicle *pVeh;
-    Int32 i;
+    Int32 i = VehiclePool.GetSize();
 
-    i = VehiclePool.GetSize();
     while (i--)
     {
         pVeh = VehiclePool.GetSlot(i);
@@ -1544,9 +1540,8 @@ void CTrain::ReleaseMissionTrains()
     CVehiclePool &VehiclePool = CPools::GetVehiclePool();
     CVehicle *pVeh;
     CTrain *pTrain;
-    Int32 i;
+    Int32 i = VehiclePool.GetSize();
 
-    i = VehiclePool.GetSize();
     while (i--)
     {
         pVeh = VehiclePool.GetSlot(i);
@@ -1944,9 +1939,8 @@ CTrain *CTrain::FindNearestTrain(CVector Coors, bool bOnlyEngine)
     CVehiclePool &VehiclePool = CPools::GetVehiclePool();
     CVehicle *pResult = NULL, *pVeh;
     float NearestDist = 10000000.0f;
-    Int32 i;
+    Int32 i = VehiclePool.GetSize();
 
-    i = VehiclePool.GetSize();
     while (i--)
     {
         pVeh = VehiclePool.GetSlot(i);

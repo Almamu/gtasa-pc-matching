@@ -267,19 +267,16 @@ void CPed::ClearAimFlag()
 
 int32 CPed::GetLocalDirection(const CVector2D &dir)
 {
-    float theta, angle;
-    int32 quadrant;
+    float theta = CMaths::ATan2(-dir.x, dir.y);
 
-    theta = CMaths::ATan2(-dir.x, dir.y);
-
-    angle = theta - m_fCurrentHeading;
+    float angle = theta - m_fCurrentHeading;
 
     angle += PI / 4.0f;
 
     while (angle < 0.0f)
         angle += TWOPI;
 
-    quadrant = angle / HALFPI;
+    int32 quadrant = angle / HALFPI;
 
     while (quadrant > 3)
         quadrant -= 4;
