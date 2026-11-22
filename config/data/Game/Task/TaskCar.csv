@@ -1,5 +1,4 @@
 address,source,symbol,size,fill
-86dd00,src/Game/Task/TaskCar.cpp,??_7CTaskComplexLeaveCarAndDie@@6B@,44,00
 86e66c,src/Game/Task/TaskCar.cpp,_MAX_HORIZ_MOUSE_ACCEL,68,00
 86e6b0,src/Game/Task/TaskCar.cpp,??_7CEventLeaderQuitEnteringCarAsDriver@@6B@,64,00
 86e6f0,src/Game/Task/TaskCar.cpp,??_7CTaskComplexEnterCar@@6B@,48,00
@@ -46,7 +45,6 @@ address,source,symbol,size,fill
 88f760,src/Game/Task/TaskCar.cpp,?CloneEditable@CEventLeaderEnteredCarAsDriver@@UBEPAVCEvent@@XZ,36,00
 88f7f0,src/Game/Task/TaskCar.cpp,?Clone@CTaskSimplePause@@UBEPAVCTask@@XZ,36,00
 891cb8,src/Game/Task/TaskCar.cpp,?CloneEditable@CEventLeaderExitedCarAsDriver@@UBEPAVCEvent@@XZ,36,00
-897d60,src/Game/Task/TaskCar.cpp,?Clone@CTaskComplexLeaveCarAndDie@@UBEPAVCTask@@XZ,36,00
 898fa0,src/Game/Task/TaskCar.cpp,?Clone@CEventLeaderQuitEnteringCarAsDriver@@UBEPAVCEvent@@XZ,36,00
 898fc4,src/Game/Task/TaskCar.cpp,??0CTaskComplexEnterCar@@QAE@PAVCVehicle@@_N111@Z,36,00
 898fe8,src/Game/Task/TaskCar.cpp,?MakeAbortable@CTaskComplexEnterCar@@UAE_NPAVCPed@@HPBVCEvent@@@Z,52,00

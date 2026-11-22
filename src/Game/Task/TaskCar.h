@@ -55,11 +55,21 @@ protected:
 class CTaskComplexLeaveCarAndDie : public CTaskComplexLeaveCar
 {
 public:
-    // not inline here, as Android's is: CTaskComplexDieInCar::CreateSubTask calls a copy (62f1a0)
-    CTaskComplexLeaveCarAndDie(CVehicle *pTargetVehicle, const int iTargetDoor, const int iDelayTime);
+    // inline as Android's TaskCar.h:871-881 has them. TaskBasic.cpp, whose CTaskComplexDieInCar::CreateSubTask
+    // constructs one, is the first object with their copies (62f1a0-62f270) and the vtable (86dd00, among TaskBasic.cpp's
+    // vtables), as in the original. Their cost in the units that read this header is paid in TaskAnims.h and TaskGoTo.h
+    // with declarations Android's headers have (#3751)
+    CTaskComplexLeaveCarAndDie(CVehicle *pTargetVehicle, const int iTargetDoor, const int iDelayTime)
+        : CTaskComplexLeaveCar(pTargetVehicle, iTargetDoor, iDelayTime, false, true)
+    {
+        m_bDie = true;
+    }
     virtual ~CTaskComplexLeaveCarAndDie() {}
-    virtual CTask *Clone() const;
-    virtual int GetTaskType() const;
+    virtual CTask *Clone() const
+    {
+        return new CTaskComplexLeaveCarAndDie(m_pTargetVehicle, m_iTargetDoor, m_iDelayTime);
+    }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_LEAVE_CAR_AND_DIE; }
     virtual CTask *CreateFirstSubTask(CPed *pPed);
 };
 
@@ -122,6 +132,8 @@ public:
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);  // vtable 6
     virtual bool ProcessPed(CPed *pPed);  // vtable 7
     virtual bool SetPedPosition(CPed *pPed);  // vtable 8
+    // Android's TaskCar.h:1338 and the DWARF; no unit defines it
+    CVehicle *GetVehicle() const;
     void TriggerIK(CPed *pPed);
     void AbortIK(CPed *pPed);
     void StartAnimDoorCloseRolling(const CPed *pPed);
