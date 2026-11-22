@@ -10,7 +10,6 @@
 // Partial: declarations are added as units need them
 void CreateDebugFont();
 void DestroyDebugFont();
-void ObrsPrintfString(const char *pString, short X, short Y);
 void FlushObrsPrintfs();
 void DefinedState();
 void DefinedState2d();

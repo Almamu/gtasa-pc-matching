@@ -45,6 +45,8 @@ public:
 class CPedScriptedTaskRecord
 {
 public:
+    // libGTASA's DWARF declares this (PedTaskRecord.h:67); no libGTASA unit defines it
+    CPedScriptedTaskRecord();
     // the DWARF's anonymous enum (PedTaskRecord.h:62)
     enum
     {
