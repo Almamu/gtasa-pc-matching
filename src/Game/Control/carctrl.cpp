@@ -6248,7 +6248,8 @@ void CCarCtrl::GenerateOneRandomCar()
     float OldLaneOffset, NewLaneOffset;
     float DirX;
     float DirY;
-    float RequiredDotProduct, Dist;
+    // RequiredDistance is unused: libGTASA's DWARF (763, a location list of the constant 38.0f)
+    float RequiredDistance = 38.0f, RequiredDotProduct, Dist;
     CVehicle *pPlayerVehicle;
     Int32 FractionMadDrivers;
     bool bRequiredInside;

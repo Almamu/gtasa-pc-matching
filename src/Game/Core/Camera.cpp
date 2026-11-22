@@ -10710,6 +10710,7 @@ void CCam::Process_FollowPed_SA(const CVector &ThisCamsTarget, float TargetOrien
         pPad = CPad::GetPad(1);
 
     CVector vecTargetCoords = ThisCamsTarget;
+    bool bIsGettingIntoCar = false;  // unused: libGTASA's DWARF (3284, const 0)
 
     int32 nType = FOLLOW_PED_OUTSIDE;
     if (CGame::currArea != AREA_MAIN_MAP)
@@ -11206,6 +11207,7 @@ void CCam::Process_FollowPed_SA(const CVector &ThisCamsTarget, float TargetOrien
 
     GetVectorsReadyForRW();
 
+    bool bProcessedIdleCam = false;  // unused: libGTASA's DWARF (3901, const 0)
     if (!nType && TheCamera.WhoIsInControlOfTheCamera != SCRIPT_CAM_CONTROL && pPed->GetIsStanding() &&
         !CGameLogic::IsCoopGameGoingOn() && !TheCamera.m_bFOVScript && !TheCamera.m_bVectorMoveScript &&
         !TheCamera.m_bVectorTrackScript && pPed->GetMoveSpeed().MagnitudeSqr() <= 0.0001f)
@@ -12312,7 +12314,8 @@ void CCam::Process()
     CVector ThisCamsTarget;
     float SpeedVarDesired = 0.0f;
     float Length;
-    float SpeedX, SpeedY;
+    // FrontX and FrontY are unused: libGTASA's DWARF (516, location lists of the constant 0)
+    float FrontX = 0.0f, FrontY = 0.0f, SpeedX, SpeedY;
     float TargetOrientation = 0.0f;
 
     if (CamTargetEntity == NULL)

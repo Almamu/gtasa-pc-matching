@@ -1928,11 +1928,13 @@ void CTheScripts::Load()
         pTempNext = pNewScript->pNext;
         pTempPrevious = pNewScript->pPrevious;
         CGenericGameStorage::LoadDataFromWorkBuffer(pNewScript, sizeof(CRunningScript));
+        bool SkipStackPointer = false;  // unused: libGTASA's DWARF (3080, const 0)
         pNewScript->pNext = pTempNext;
         pNewScript->pPrevious = pTempPrevious;
 
         CGenericGameStorage::LoadDataFromWorkBuffer(&StackPointer, sizeof(StackPointer));
         pNewScript->PCPointer = ScriptSpace + StackPointer;
+        bool SetToBaseAddress = false;  // unused: libGTASA's DWARF (3106, const 0)
         for (loop2 = 0; loop2 < 8; loop2++)
         {
             CGenericGameStorage::LoadDataFromWorkBuffer(&StackPointer, sizeof(StackPointer));
@@ -2068,6 +2070,7 @@ void CObjectSaveStructure::Construct(CObject *pObject)
 
 bool CStuntJumpManager::Save()
 {
+    int32 numJumps = 0;  // unused: libGTASA's DWARF (4162, const 0)
     CGenericGameStorage::SaveDataToWorkBuffer(&m_iNumJumps, 4);
 
     for (int32 i = 0; i < NUM_STUNT_JUMPS; i++)
