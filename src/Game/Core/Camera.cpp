@@ -6244,9 +6244,10 @@ void CCam::ProcessPedsDeadBaby()
         Up.Normalise();
     }
 
-    // the source before the change is passed as a temporary copy
+    // Android's SourceBeforeChange (libGTASA's DWARF 7684, on the stack)
     Source = DeadCamPos;
-    TheCamera.AvoidTheGeometry(CVector(Source), PlayerPosition, Source, FOV);
+    CVector SourceBeforeChange = Source;
+    TheCamera.AvoidTheGeometry(SourceBeforeChange, PlayerPosition, Source, FOV);
 
     TheCamera.m_bMoveCamToAvoidGeom = false;
 }
@@ -6559,6 +6560,8 @@ bool CCamera::CameraColDetAndReact(CVector *pSource, CVector *pVecTargetCoords)
     CVector dest;
     float dist;
     CVector delta = *pSource - *pVecTargetCoords;
+
+    bool bClippingIsSetNear = false;
 
     float len = delta.Magnitude();
     float radius = gRadiusScalarForLengthToVehicle * len * gpCamColVars->camRad;
@@ -7198,17 +7201,13 @@ CVector vecWheelCamBoatOffset(-0.5f, -0.8f, 0.3f);
 CVector vecWheelCamBoatOffsetAlt(0.2f, -0.2f, -0.3f);
 
 // PC's input is Process_Rocket's: the mouse, or else the pad's look, squared and signed, read in one if/else and turned
-// into the offsets in a second one on bUsingMouse, with fStickX and fStickY given their zeros at the top of the ped block
-// (cam2). It clears four statics of its own on reset, clamps the sniper FOV to 15 and 70 with two ifs, and keeps Android's
-// dead copy of ThisCamsTarget into TargetCoors (one more symbol, which orders HeadDiff.Magnitude()'s squares). Its other
-// dead locals and statics are declared in libGTASA's DWARF lines and scopes (5002-5031, 5102-5103), except that the
-// DWARF has fStickX, fStickY, StickBetaOffset and StickAlphaOffset (5006-5009) in the outer block, which ours keep in
-// the ped block (cam2). The four Alpha/Beta stores go before the Mode test, where their location lists' second
-// ranges start (5024:6), and FailedTestTwelveFramesAgo (5031) is the ped block's first line, after the IsTypePed
-// test's row (5029:8) (aud7). They don't change this function's bytes, and with them Process_DW_BirdyCam's static
-// persistantLampPostPosBirdy is at 32 mod 64, inside its window of 30-62 (docs/symptoms/2026-11-20-1313-*); by crU's
-// cwprobe on main 85dc4753c after #3777 it is at 35, with 51b850's room -9..+27 (26-62); with pay12's script.h +2, at
-// 37 with room -11..+25. The skin clump is the entity's
+// into the offsets in a second one on bUsingMouse. It clears four statics of its own on reset, clamps the sniper FOV
+// to 15 and 70 with two ifs, and keeps Android's dead copy of ThisCamsTarget into TargetCoors (one more symbol, which
+// orders HeadDiff.Magnitude()'s squares). Its dead locals and statics are declared in libGTASA's DWARF lines and
+// scopes (5002-5031, 5102-5103), fStickX, fStickY, StickBetaOffset and StickAlphaOffset (5006-5009) among them, in the
+// outer block with the zeros their location lists start with (cam2). The four Alpha/Beta stores go before the Mode
+// test, where their location lists' second ranges start (5024:6), and FailedTestTwelveFramesAgo (5031) is the ped
+// block's first line, after the IsTypePed test's row (5029:8) (aud7). The skin clump is the entity's
 // m_pRwObject read directly, as Android's Camera.cpp has it for pHandyCopPointer: through GetRwObject() the scratch
 // registers of the head-bone and ResetStatics code are one turn behind (cam3).
 // After every other function with statics, for its guard ($S)
@@ -7225,6 +7224,10 @@ void CCam::Process_1rstPersonPedOnPC(const CVector &ThisCamsTarget, float Target
         float MaxVerticalRotation = DEGTORAD(89.5f);
         float MaxRotationUp = DEGTORAD(60.0f);
         float MaxRotationDown = DEGTORAD(89.5f);
+        float fStickX = 0.0f;
+        float fStickY = 0.0f;
+        float StickBetaOffset = 0.0f;
+        float StickAlphaOffset = 0.0f;
         float DistBack = 0.13f;
         const float CloseDistCamToWall = 0.75f;
         float AlphaStep = 0.0f, AlphaMultiplier = 0.0f, BetaStep = 0.0f, BetaMultiplier = 0.0f, ReqSpeed = 0.0f,
@@ -7248,8 +7251,6 @@ void CCam::Process_1rstPersonPedOnPC(const CVector &ThisCamsTarget, float Target
         {
             static bool FailedTestTwelveFramesAgo = false;
 
-            float fStickX = 0.0f;
-            float fStickY = 0.0f;
             CVector posn = vecHeadCamOffset;
             RpHAnimHierarchy *pHierarchy = GetAnimHierarchyFromSkinClump((RpClump *)CamTargetEntity->m_pRwObject);
             int32 nBone = ConvertPedNode2BoneTag(PED_HEAD);
@@ -7322,9 +7323,6 @@ void CCam::Process_1rstPersonPedOnPC(const CVector &ThisCamsTarget, float Target
             ((CPed *)CamTargetEntity)->GetBonePosition(TorsoPos, BONETAG_SPINE1, true);
             CVector TempTorsoVec;
             float TorsoLength;
-
-            float StickBetaOffset;
-            float StickAlphaOffset;
 
             RwV2d vecMouseMovement = CPad::GetPad(0)->GetAmountMouseMoved();
             bool bUsingMouse = false;
@@ -14518,18 +14516,21 @@ void CCamera::Process()
 {
     ResetMadeInvisibleObjects();
 
-    CVector FinalSource, FinalFront, FinalUp, DebugFinalSource, DebugFinalFront, DebugFinalUp, FudgedTargetCoors;
     CVector Right;
+    CVector FinalSource, FinalFront, FinalUp, DebugFinalSource, DebugFinalFront, DebugFinalUp, FudgedTargetCoors;
     CVector TestTempRight;
     CVector TempTargetWhenInterPol;
     UInt16 Random;
     UInt32 TimeInInterpolation;
     float InterValue = 0.0f, CurrentShakeForce = 0.0f;
-    float FinalFOV = 0.0f;
+    // libGTASA's DWARF puts both on one line (12326) and starts FinalFOV's location list at 1.0, as Android's text has it;
+    // with `FinalFOV = 1.0f` PC's function differs (cam2)
+    float FinalFOV = 0.0f, DebugFinalFOV = 1.0f;
     float BetaBefore = 0.0f;
     float BetaAfter = 0.0f;
     float BetaDiff = 0.0f;
     static float MinDistCamAwayFromPlayWhenInter = 1.3f;
+    float Length = 0.0f;
     // libGTASA's CCamera::Process has two static bools with no location (DIEs ahead of `this`):
     // InterpolatorNotInitialised (:12318) and WasPreviouslyInterSyhonFollowPed (:12335, Android's unused local at
     // 9405); this could be either, so it keeps an invented name
@@ -14640,6 +14641,7 @@ void CCamera::Process()
         float InterFraction = 0.0f;
         float TargetInterFraction = 0.0f;
         float TempBeta = 0.0f;
+        float TemporaryDistanceGround = 0.0f;
         CVector TempDistanceVec;
 
         TimeInInterpolation = CTimer::GetTimeInMilliseconds() - m_uiTimeTransitionStart;
