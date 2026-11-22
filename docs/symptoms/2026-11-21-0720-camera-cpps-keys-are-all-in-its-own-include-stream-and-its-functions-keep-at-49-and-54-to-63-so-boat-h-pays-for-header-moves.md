@@ -42,3 +42,13 @@ and 51b120 have only own-stream keys. The rooms above are from #3685's tree. Aft
 is -9..+1 (pay9), and #3696's removal of the repeated mid-file `extern uint8 gCurCamColVars;` (Camera.cpp's old :975)
 kept it (tid1), as did #3698's Android include order for Camera.cpp (pay10, whose `cwprobe --own --full`
 puts 51b850 at -30..+6).
+
+**Two pricing points from cam3 (#3832).** A second include of a header already read costs 0. Camera.cpp has 11 PC-only
+includes of headers it already read earlier (Draw.h, ColPoint.h, ColModel.h, stdio.h, AnimManagerData.h,
+VehicleModelInfo.h, math.h, PedType.h, Rect.h, skeleton.h, HierarchyIds.h). cwbase's key deltas with them removed were
+the same as with them in, so they're no payment either way, whatever symcount charges for an include. And because
+51b850's `CVector::CVector` key is in the PCH, a PCH header change that comes after vector.h moves Camera's own-stream
+keys and leaves that one where it was. That's an own-stream shift, and 51b850 fails at -8 under one, though the
+top-of-file map says it keeps down to -11. So price a Camera payment in a header with `cwprobe --own`, not the
+top-of-file map. That was cam3's reason for not removing Init_overlay.cpp's #3824 declarations: with cam3's header
+items, Camera would go to +6 (51a740 fails) or -8 (51b850 fails on the own-stream -8).

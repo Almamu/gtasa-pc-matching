@@ -492,6 +492,39 @@ void UpdateDNWorkingIndex(uint32 index)
     CCustomBuildingDNPipeline::m_AtmDNWorkingIndex = index;
 }
 
+// real name unknown: named from what it does: blends the day and night tables into the prelit colours (was sub_5d6850)
+// 0x5D6850: blends the night and day tables into the geometry's prelit colours. Not in Android's source, where a shader
+// does it, so its name is invented. Without the parentheses round the products, the fourth copy of the loop cl unrolls
+// loads day[3].red after the first fild, and moves one store past one fmul
+void UpdateAtomicPrelitColours(RpAtomic *pAtomic, float fBalance)
+{
+    RpGeometry *pGeom = RpAtomicGetGeometry(pAtomic);
+    DNGEOMEXTENSION(pGeom)->m_fCurrentDNValue = fBalance;
+
+    RwRGBA *pPrelit = pGeom->preLitLum;
+    RwRGBA *pNightTable = DNGEOMEXTENSION(pGeom)->m_pNightColTable;
+    RwRGBA *pDayTable = DNGEOMEXTENSION(pGeom)->m_pDayColTable;
+    int32 numVertices = pGeom->numVertices;
+    RpGeometry *pLocked = RpGeometryLock(pGeom, rpGEOMETRYLOCKPRELIGHT);
+
+    if (fBalance < 0.0f)
+        fBalance = 0.0f;
+    else if (fBalance > 1.0f)
+        fBalance = 1.0f;
+
+    float fInverse = 1.0f - fBalance;
+
+    for (int32 i = 0; i < numVertices; i++)
+    {
+        pPrelit[i].red = (pDayTable[i].red * fInverse) + (pNightTable[i].red * fBalance);
+        pPrelit[i].blue = (pDayTable[i].blue * fInverse) + (pNightTable[i].blue * fBalance);
+        pPrelit[i].green = (pDayTable[i].green * fInverse) + (pNightTable[i].green * fBalance);
+        pPrelit[i].alpha = (pDayTable[i].alpha * fInverse) + (pNightTable[i].alpha * fBalance);
+    }
+
+    RpGeometryUnlock(pLocked);
+}
+
 void *CCustomBuildingDNPipeline::pluginExtraVertColourConstructorCB(void *object, RwInt32 offset, RwInt32 size)
 {
     RpGeometry *pGeom = (RpGeometry *)object;
@@ -546,39 +579,6 @@ RwStream *CCustomBuildingDNPipeline::pluginExtraVertColourStreamWriteCB(RwStream
     RwStreamWrite(pStream, *pInfo, pGeom->numVertices * sizeof(RwRGBA));
 
     return pStream;
-}
-
-// real name unknown: named from what it does: blends the day and night tables into the prelit colours (was sub_5d6850)
-// 0x5D6850: blends the night and day tables into the geometry's prelit colours. Not in Android's source, where a shader
-// does it, so its name is invented. Without the parentheses round the products, the fourth copy of the loop cl unrolls
-// loads day[3].red after the first fild, and moves one store past one fmul
-void UpdateAtomicPrelitColours(RpAtomic *pAtomic, float fBalance)
-{
-    RpGeometry *pGeom = RpAtomicGetGeometry(pAtomic);
-    DNGEOMEXTENSION(pGeom)->m_fCurrentDNValue = fBalance;
-
-    RwRGBA *pPrelit = pGeom->preLitLum;
-    RwRGBA *pNightTable = DNGEOMEXTENSION(pGeom)->m_pNightColTable;
-    RwRGBA *pDayTable = DNGEOMEXTENSION(pGeom)->m_pDayColTable;
-    int32 numVertices = pGeom->numVertices;
-    RpGeometry *pLocked = RpGeometryLock(pGeom, rpGEOMETRYLOCKPRELIGHT);
-
-    if (fBalance < 0.0f)
-        fBalance = 0.0f;
-    else if (fBalance > 1.0f)
-        fBalance = 1.0f;
-
-    float fInverse = 1.0f - fBalance;
-
-    for (int32 i = 0; i < numVertices; i++)
-    {
-        pPrelit[i].red = (pDayTable[i].red * fInverse) + (pNightTable[i].red * fBalance);
-        pPrelit[i].blue = (pDayTable[i].blue * fInverse) + (pNightTable[i].blue * fBalance);
-        pPrelit[i].green = (pDayTable[i].green * fInverse) + (pNightTable[i].green * fBalance);
-        pPrelit[i].alpha = (pDayTable[i].alpha * fInverse) + (pNightTable[i].alpha * fBalance);
-    }
-
-    RpGeometryUnlock(pLocked);
 }
 
 RwInt32 CCustomBuildingDNPipeline::pluginExtraVertColourStreamGetSizeCB(const void *pData, RwInt32 offset, RwInt32 size)

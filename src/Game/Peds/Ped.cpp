@@ -267,19 +267,16 @@ void CPed::ClearAimFlag()
 
 int32 CPed::GetLocalDirection(const CVector2D &dir)
 {
-    float theta, angle;
-    int32 quadrant;
+    float theta = CMaths::ATan2(-dir.x, dir.y);
 
-    theta = CMaths::ATan2(-dir.x, dir.y);
-
-    angle = theta - m_fCurrentHeading;
+    float angle = theta - m_fCurrentHeading;
 
     angle += PI / 4.0f;
 
     while (angle < 0.0f)
         angle += TWOPI;
 
-    quadrant = angle / HALFPI;
+    int32 quadrant = angle / HALFPI;
 
     while (quadrant > 3)
         quadrant -= 4;
@@ -2313,13 +2310,6 @@ void CPed::SetWeaponSkill(eWeaponType weaponType, int8 weaponSkill)
         m_nWeaponSkill = weaponSkill;
 }
 
-bool CPed::IsPlayer() const
-{
-    if (GetPedType() == PEDTYPE_PLAYER1 || GetPedType() == PEDTYPE_PLAYER2)
-        return true;
-    return false;
-}
-
 void CPed::SpecialEntityPreCollisionStuff(CPhysical *pPhysical, bool bDoingShift, bool &bSkipTestEntirely,
                                           bool &bSkipCol, bool &bForceBuildingCol, bool &bForceSoftCol)
 {
@@ -2402,6 +2392,13 @@ void CPed::SpecialEntityPreCollisionStuff(CPhysical *pPhysical, bool bDoingShift
 
     if (IsPlayer() && GetPedIntelligence()->GetTaskClimb())
         m_nPhysicalFlags.bSkipLineCol = true;
+}
+
+bool CPed::IsPlayer() const
+{
+    if (GetPedType() == PEDTYPE_PLAYER1 || GetPedType() == PEDTYPE_PLAYER2)
+        return true;
+    return false;
 }
 
 uint8 CPed::SpecialEntityCalcCollisionSteps(bool &bDoPreCheckAtFullSpeed, bool &bDoPreCheckAtHalfSpeed)

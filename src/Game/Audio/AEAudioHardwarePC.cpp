@@ -711,56 +711,26 @@ void CAEAudioHardware::ResumeAllSounds()
         RescaleChannelVolumes();
 }
 
-// Not in Android: the primary buffer, with its format, and the 3D listener from it, at the origin facing +y with -z up
-Bool8 CAEAudioHardware::InitialisePrimaryBuffer(UInt16 nChannels, UInt32 nSamplesPerSec, UInt32 wBitsPerSample)
+void CAEAudioHardware::Service()
 {
-    IDirectSoundBuffer *pPrimaryBuffer = NULL;
-    DSBUFFERDESC desc;
-    WAVEFORMATEX format;
+    IsForeground();
 
-    if (!field_DA0)
-        return false;
-
-    memset(&desc, 0, sizeof(desc));
-    desc.dwSize = sizeof(desc);
-    desc.dwFlags = DSBCAPS_PRIMARYBUFFER | DSBCAPS_CTRL3D;
-    desc.dwBufferBytes = 0;
-    desc.lpwfxFormat = NULL;
-
-    if (FAILED(field_DA0->CreateSoundBuffer(&desc, &pPrimaryBuffer, NULL)))
-        return false;
-
-    memset(&format, 0, sizeof(format));
-    format.wFormatTag = WAVE_FORMAT_PCM;
-    format.nChannels = nChannels;
-    format.nSamplesPerSec = nSamplesPerSec;
-    format.wBitsPerSample = wBitsPerSample;
-    format.nBlockAlign = (format.wBitsPerSample / 8) * nChannels;
-    format.nAvgBytesPerSec = format.nBlockAlign * nSamplesPerSec;
-
-    if (FAILED(pPrimaryBuffer->SetFormat(&format)))
-        return false;
-
-    if (FAILED(pPrimaryBuffer->QueryInterface(IID_IDirectSound3DListener, (void **)&field_E0C)))
-    {
-        if (pPrimaryBuffer)
-            pPrimaryBuffer->Release();
-        return false;
-    }
-
-    field_E0C->SetPosition(0.0f, 0.0f, 0.0f, DS3D_DEFERRED);
-    field_E0C->SetOrientation(0.0f, 1.0f, 0.0f, 0.0f, 0.0f, -1.0f, DS3D_DEFERRED);
-    field_E0C->SetRolloffFactor(0.0f, DS3D_DEFERRED);
-    field_E0C->SetDopplerFactor(0.0f, DS3D_DEFERRED);
     field_E0C->CommitDeferredSettings();
 
-    if (pPrimaryBuffer)
-        pPrimaryBuffer->Release();
-    pPrimaryBuffer = NULL;
+    RescaleChannelVolumes();
 
-    InitialiseEAX();
+    if (m_nDA8)
+        UpdateReverbEnvironment();
 
-    return true;
+    for (int i = 1; i < m_nNumAudioChannels; i++)
+        m_pPhysicalAudioChannels[i]->SynchPlayback();
+
+    for (int i = 1; i < m_nNumAudioChannels; i++)
+        m_pPhysicalAudioChannels[i]->Service();
+
+    m_pBankLoader->UpdateVirtualChannels(&m_VirtualChannelSettings, m_VirtualChannelSoundLengths,
+                                         m_VirtualChannelLoopTimes);
+    m_pBankLoader->readAudioStreams();
 }
 
 // DirectSound's in place of Android's OpenAL: as many channels as the card has free 3D buffers, if it has 24, up to 64,
@@ -896,24 +866,54 @@ void CAEAudioHardware::Terminate()
     field_DA0 = NULL;
 }
 
-void CAEAudioHardware::Service()
+// Not in Android: the primary buffer, with its format, and the 3D listener from it, at the origin facing +y with -z up
+Bool8 CAEAudioHardware::InitialisePrimaryBuffer(UInt16 nChannels, UInt32 nSamplesPerSec, UInt32 wBitsPerSample)
 {
-    IsForeground();
+    IDirectSoundBuffer *pPrimaryBuffer = NULL;
+    DSBUFFERDESC desc;
+    WAVEFORMATEX format;
 
+    if (!field_DA0)
+        return false;
+
+    memset(&desc, 0, sizeof(desc));
+    desc.dwSize = sizeof(desc);
+    desc.dwFlags = DSBCAPS_PRIMARYBUFFER | DSBCAPS_CTRL3D;
+    desc.dwBufferBytes = 0;
+    desc.lpwfxFormat = NULL;
+
+    if (FAILED(field_DA0->CreateSoundBuffer(&desc, &pPrimaryBuffer, NULL)))
+        return false;
+
+    memset(&format, 0, sizeof(format));
+    format.wFormatTag = WAVE_FORMAT_PCM;
+    format.nChannels = nChannels;
+    format.nSamplesPerSec = nSamplesPerSec;
+    format.wBitsPerSample = wBitsPerSample;
+    format.nBlockAlign = (format.wBitsPerSample / 8) * nChannels;
+    format.nAvgBytesPerSec = format.nBlockAlign * nSamplesPerSec;
+
+    if (FAILED(pPrimaryBuffer->SetFormat(&format)))
+        return false;
+
+    if (FAILED(pPrimaryBuffer->QueryInterface(IID_IDirectSound3DListener, (void **)&field_E0C)))
+    {
+        if (pPrimaryBuffer)
+            pPrimaryBuffer->Release();
+        return false;
+    }
+
+    field_E0C->SetPosition(0.0f, 0.0f, 0.0f, DS3D_DEFERRED);
+    field_E0C->SetOrientation(0.0f, 1.0f, 0.0f, 0.0f, 0.0f, -1.0f, DS3D_DEFERRED);
+    field_E0C->SetRolloffFactor(0.0f, DS3D_DEFERRED);
+    field_E0C->SetDopplerFactor(0.0f, DS3D_DEFERRED);
     field_E0C->CommitDeferredSettings();
 
-    RescaleChannelVolumes();
+    if (pPrimaryBuffer)
+        pPrimaryBuffer->Release();
+    pPrimaryBuffer = NULL;
 
-    if (m_nDA8)
-        UpdateReverbEnvironment();
+    InitialiseEAX();
 
-    for (int i = 1; i < m_nNumAudioChannels; i++)
-        m_pPhysicalAudioChannels[i]->SynchPlayback();
-
-    for (int i = 1; i < m_nNumAudioChannels; i++)
-        m_pPhysicalAudioChannels[i]->Service();
-
-    m_pBankLoader->UpdateVirtualChannels(&m_VirtualChannelSettings, m_VirtualChannelSoundLengths,
-                                         m_VirtualChannelLoopTimes);
-    m_pBankLoader->readAudioStreams();
+    return true;
 }

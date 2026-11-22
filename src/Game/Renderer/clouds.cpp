@@ -127,7 +127,6 @@ void CClouds::Render()
 {
     static RwImVertexIndex LTrailIndices[2] = {0, 1};
 
-    int32 MoonBrightNess;
     RwV3d ScreenCoors;
     float ScaleX, ScaleY;
 
@@ -145,7 +144,7 @@ void CClouds::Render()
 
     CSprite::InitSpriteBuffer();
 
-    MoonBrightNess = ABS(CClock::GetMinutesSinceMidnight() - 220.0f);
+    int32 MoonBrightNess = ABS(CClock::GetMinutesSinceMidnight() - 220.0f);
     if (MoonBrightNess < 220)
     {
         MoonBrightNess = 220 - MoonBrightNess;

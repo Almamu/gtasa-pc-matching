@@ -50,3 +50,28 @@ Copy the whole DWARF signature, return type (`DW_AT_type`) included, not only th
 `CPostEffects::GetZBufferRasterInfo` as `static void ...(int32 &)`; libGTASA's DWARF (PostEffects.h:457) and Android's
 PostEffects.h (:77) return `uint32`. aud15 (#3695) fixed it (PostEffects.h:212); cwpredict gave ALL KEEP with no key
 moving. The build was the same both ways, so a wrong return type shows up only against the DWARF.
+
+**Removing an unbacked declaration pays too (cam3, #3832).** A header declaration that neither Android's header nor
+libGTASA's DWARF has, of a function defined before every use or never used, can go. It pays as a negative cost. cam3
+landed blk2's four count-blocked items, all DWARF-backed: Frontend.h's gallery members for `_pad09` (+4) and
+`ChangeLanguage(int8)` (+2), autopilot.h's `ConstrainAreaMin/MaxX/Y` for `_pad52` (+3), and Vector2D.h's `operator!=`
+(+4, in the PCH). It paid for them with Placeable.h's two `TransformVector` declarations (-7; Placeable.cpp defines both
+before any use, as Android's does), Camera.h's `CameraObscuredByWaterLevel` (-1) and handy.h's
+`SetFilterModeOnClumpsTextures` (-3) and `SkinSetBonePositions` (-2). The net was 0 for Camera's 51a740 and
+LoadHandlingData's 5bd830. handy.h still has more unused unbacked ones (`ObrsPrintfString` 4,
+`RpClumpConvertGeometryToTL/TS` 2+2, `SkinGetBonePositions` 2). They are kept for whoever pays Init_overlay, as only
+Camera.cpp and Init_overlay.cpp read handy.h ahead of a key. A declaration that only one other file uses (Object.h's
+`IsObjectPointerValid`, VehicleModelInfo.h's `AddVehicleRemapTxd`) can't go without an equally unbacked prototype in
+that file.
+
+**What counts as DWARF-only (pay14, #3833).** A member declaration DIE with no libGTASA symbol behind it (check with
+`nm -C`) that isn't in PC's `functions.csv` is a backed payment: a member the original declared and never defined. A
+member libGTASA *defines* that PC lacks is mobile's addition, not a payment: `COnscreenTimer::Save/Load` (onsctime.h)
+and `CScripted2dEffects::Save/Load` (2dEffect.h) belong to mobile's save system. So are mobile-pipeline declarations
+(CustomBuildingRenderer.h). pay14 replaced Init_overlay.cpp's five unbacked forward declarations (-6,
+[11-22-1800](2026-11-22-1800-a-free-functions-forward-declaration-leaves-nothing-in-libgtasa-so-only-a-call-ahead-of-its-definition-shows-one-existed.md))
+with four DWARF-only members, net 0: `static Int32 NumFreeCoronas();` (Coronas.h:132, DWARF :142, +1),
+`DebugDrawInternalCamTexture()` and the private `DrawPlate(char *)` (CustomCarPlateMgr.h:42/45, DWARF :80/:84, +3; a
+DWARF member with no accessibility attribute in a `class` is private), and `RenderEntityInGlass(CEntity *)` (glass.h:54,
+DWARF :116, +2). Spares priced and left: cranes.h's six (DWARF :99-115) and cargen.h's four, 1-3 symbols each, both
+read by carctrl too. LoadHandlingData (5bd830) keeps at 0..+48 and at an isolated +50 (that is, -14), and nowhere else.

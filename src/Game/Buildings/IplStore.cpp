@@ -500,10 +500,9 @@ void CIplStore::EnableDynamicStreaming(int32 index, bool bEnable)
 
 int32 CIplStore::FindRelatedIplSlot(const char *pFilename)
 {
-    const char *pName;
+    const char *pName = strrchr(pFilename, '\\');
     char name[32];
 
-    pName = strrchr(pFilename, '\\');
     if (pName == NULL)
         return -1;
 
@@ -522,10 +521,9 @@ int32 CIplStore::FindRelatedIplSlot(const char *pFilename)
 int32 CIplStore::SetupRelatedIpls(const char *pFilename, int32 index, CEntity **ppLoadedBuildingsArray)
 {
     bool bInterior = false;
-    const char *pName;
+    const char *pName = strrchr(pFilename, '\\');
     char name[32];
 
-    pName = strrchr(pFilename, '\\');
     if (pName == NULL)
         return 0;
 
