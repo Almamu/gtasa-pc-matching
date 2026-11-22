@@ -288,3 +288,7 @@ unk_c02ba4,__placed_dc02b9c,8
 unk_c02ba8,__placed_dc02b9c,12
 unk_c02bac,__placed_dc02b9c,16
 unk_c02bb0,__placed_dc02b9c,20
+_ZN6CPools4LoadEv,__placed_f5d0890,0
+_ZN6CPools4SaveEv,__placed_f5d0880,0
+loc_5d088a,__placed_f5d0880,10
+loc_5d089a,__placed_f5d0890,10

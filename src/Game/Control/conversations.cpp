@@ -94,8 +94,7 @@ void CConversationForPed::Clear(bool bDontClearNodes)
     m_FirstNode = -1;
     m_CurrentNode = -1;
     m_pPed = NULL;
-    m_LastTimeWeWereCloseEnough = 0;
-    m_LastChange = 0;
+    m_LastChange = m_LastTimeWeWereCloseEnough = 0;
 }
 
 // the bytes are right but for the padding before the two loops. The original has junk after its ret, so it looks

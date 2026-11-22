@@ -8,6 +8,8 @@
 
 #include "../Core/dma.h"
 #include "../Maths/Vector.h"
+// Android's script.h includes it (Android script.h:3), as libGTASA's DWARF has it (script.h:4)
+#include "../Core/Debug.h"
 
 class CBuilding;
 class CCheckpoint;

@@ -18,6 +18,33 @@ public:
     static void Render();
 };
 
+// Android's fluff.h:25-49, from libGTASA's DWARF
+class CScrollBar
+{
+public:
+    UInt32 TimerInString;
+    char *String;
+    CVector Coors;
+    UInt32 CurrCharInString;
+    UInt32 NumCharsInCurrString;
+    float dX;
+    float dY;
+    float dZ;
+    float Brightness;
+    UInt8 ScrollValues[40];
+    UInt8 Type;
+    bool Active;
+    UInt8 R;
+    UInt8 G;
+    UInt8 B;
+    float SpriteSize;
+    static Int32 TonightsEvent;
+    CScrollBar();
+    void Init(CVector, CVector, UInt8, UInt8, UInt8, UInt8, float);
+    void Update();
+    void Render();
+};
+
 class CPlaneTrail
 {
 public:

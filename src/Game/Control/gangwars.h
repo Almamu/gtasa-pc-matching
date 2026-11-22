@@ -93,3 +93,33 @@ public:
     static bool Save();
     static bool Load();
 };
+
+// libGTASA's DWARF declares it here (gangwars.h:79), not in a save-structures header
+// 0x58 bytes: PC's ends after the territory percentage and the difficulty, where Android's goes on to the training
+// mission
+class CGangWarsSaveStructure
+{
+    bool m_bGangWarsActive;
+    Int32 m_State;
+    UInt32 m_TimeStarted;
+    Int32 m_ZoneInfoToFightOver;
+    Int32 m_ZoneToFightOver;
+    CVector m_CoorsOfPlayerAtStartOfWar;
+    Int32 m_Gang1;
+    Int32 m_Gang2;
+    Int32 m_WarFerocity;
+    UInt32 m_LastTimeInArea;
+    Int32 m_State2;
+    float m_TimeTillNextAttack;
+    CVector m_PointOfAttack;
+    Int32 m_FightTimer;
+    Int32 m_RadarBlip;
+    bool m_bPlayerIsCloseby;
+    float m_TerritoryUnderControlPercentage;
+    // libGTASA's DWARF name (0x54 there too, after m_TerritoryUnderControlPercentage); Android's Construct/Extract
+    // copy CGangWars::Difficulty through it as ours do (was m_f54)
+    float m_Difficulty;  // 0x54
+public:
+    void Construct();
+    void Extract();
+};

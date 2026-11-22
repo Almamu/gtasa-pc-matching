@@ -22,6 +22,8 @@
 #include "EventTypes.h"
 // Android's Events.h includes it (Android Events.h:29, after EventTypes.h at :22)
 #include "../Task/TaskAttack.h"
+// Android's Events.h includes it too (Android Events.h:25)
+#include "../Ragdoll/IKChain.h"
 
 class C2dEffect;
 class CBuilding;
