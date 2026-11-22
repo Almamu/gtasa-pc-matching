@@ -272,6 +272,9 @@ bool CExplosion::AddExplosion(CEntity *pExplodingEntity, CEntity *pEntExplosionO
                               CVector vecExplosionPosition, uint32 ActivationDelay, bool8 bMakeSound, float fCamShake,
                               bool8 noDamage)
 {
+    // RV: libGTASA declares CRGBA dummyColor and explosionColor (DWARF lines 241 and 242); declared, each calls PC's
+    // out-of-line CRGBA::CRGBA(r, g, b, a) (7170c0), and PC's function makes no such call, so PC's source didn't have
+    // them
     bool bExplosionFumbled = false;
     bool bFoundGround;
     float WaterZ;
