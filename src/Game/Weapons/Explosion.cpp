@@ -146,8 +146,8 @@ void CExplosion::RemoveAllExplosionsInArea(CVector Centre, float Radius)
 
 void CExplosion::Update()
 {
-    // RV: libGTASA declares unused CRGBA dummyColor (DWARF line 1024); cl 13 keeps an unused CRGBA's stores, and PC has
-    // none, so PC's source didn't have it
+    // RV: libGTASA declares unused CRGBA dummyColor (DWARF line 1024); declared, it calls PC's out-of-line
+    // CRGBA::CRGBA(r, g, b, a) (7170c0), and PC's code here makes no such call, so PC's source didn't have it
     for (int32 I = 0; I < 16; I++)
     {
         CExplosion *pExplosion = &gaExplosion[I];
