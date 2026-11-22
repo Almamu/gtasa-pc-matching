@@ -917,7 +917,7 @@ void CFileLoader::LoadCollisionModel(uint8 *p, CColModel &colModel, const char *
 
 CEntity *CFileLoader::LoadObjectInstance(const char *pLine)
 {
-    char name[24];
+    char name[21];
     CFileObjectInstance objectInstance;
 
     sscanf(pLine, "%d %s %d %f %f %f %f %f %f %f %d", &objectInstance.instanceIndex, name,

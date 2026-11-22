@@ -536,13 +536,13 @@ void CMenuManager::SetDefaultPreferences(int8 ScreenToDefault)
         m_PrefsLOD = 1.2f;
         CRenderer::SetLodDistanceScale(m_PrefsLOD);
         m_PrefsFrameLimiter = true;
-        m_field21 = true;
+        m_PrefsDisplayHud = true;
         m_PrefsSavePhotosToGallery = true;
         m_PrefsMipMap = true;
         m_PrefsAntiAliasing = 1;
         m_PrefsAntiAliasingDisp = 1;
         m_PrefsUseWideScreen = false;
-        m_field4a = false;
+        m_PrefsShowLegend = false;
         m_field24 = 0;
         m_PrefsResolutionDisp = m_PrefsResolution;
         for (int32 i = 0; i < 5; i++)
@@ -588,7 +588,7 @@ bool8 CMenuManager::HasLanguageChanged()
 
 void CMenuManager::ProcessStreaming(bool8 bLoadAllModels)
 {
-    if (m_field5c && CurrentScreen == SCR_MAP && m_field78 && !m_field5a)
+    if (m_field5c && CurrentScreen == SCR_MAP && InOptionsMenu && !m_field5a)
     {
         float SECTION_SCALE = NEW_MAP_SCALE / 6.0f;
 
@@ -716,7 +716,7 @@ CMenuManager::CMenuManager()
     m_fieldec = NULL;
     pControlEdit = NULL;
     m_field1ae8 = false;
-    m_field7c = 9;
+    OS_Language = 9;
     m_PrefsLastUserTrackID = 0;
     m_ControlMethod = 0;
     CCamera::m_bUseMouse3rdPerson = true;
@@ -740,7 +740,7 @@ CMenuManager::CMenuManager()
     m_PrefsKeyboardLanguage = LANGUAGE_ENGLISH;
     m_previousLanguage = LANGUAGE_ENGLISH;
     m_SystemLanguage = LANGUAGE_ENGLISH;
-    m_field31 = false;
+    m_DisplayControllerOnFoot = false;
     m_field32 = false;
     m_field33 = false;
     m_field5c = false;
@@ -789,7 +789,7 @@ void CMenuManager::Initialise()
     if (!m_fieldf4)
     {
         CurrentScreen = SCR_MAIN;
-        m_field78 = true;
+        InOptionsMenu = true;
         oldMousePosX = 0;
         oldMousePosY = 0;
         DisplayTheMouse = false;
@@ -972,7 +972,7 @@ void CMenuManager::PrintStats()
 // function; MAP_R/MAP_B/MAP_L/MAP_T macros with their own brackets add two parens to the tests (+32, 47 masked).
 // (4) No switch, and code follows both loops, so neither `return;` for `break;` nor a shared return applies. (5) No
 // header inline used ahead of the loop (CRect, CVector2D, StretchX/Y) has a bracket to drop. Also no change: the timer
-// block as `if (!m_field78) {...} else {...}`, the first DrawRect's sizes cast to float, the zoom's first test as
+// block as `if (!InOptionsMenu) {...} else {...}`, the first DrawRect's sizes cast to float, the zoom's first test as
 // `MAP_OFFSET_X + 140.0f < ScreenPos.x`, and either operand order of the test's sums and products; each section-test
 // compare written the other way round moves the tvs +2 (wrong way). Unused-int pads move only c1's count (position
 // doesn't matter): with k = 4, 8, 12, 16 the test's $Ts become 879/893/1025/1029, 819/1025/1029/1033, 759/1029/1033/
@@ -986,7 +986,7 @@ void CMenuManager::PrintStats()
 // involved, so #2783's coalesced load, #2778's bracket sweep and #2792's layout lever don't apply. It's operand rank
 // only: a product puts tvN first when 64N - 65536 > 32n against `$Tn`. The test's last `$T` and the CRect's last are
 // late-split numbers (#2785) exactly 4 apart ($1025, $1029) under every probe tried: 1-16 ints at the top, 1-24 unused
-// float references after yyy, 8-24 ints in the if-block, 1-24 KeepIt(m_field78) statements there, 1-24 nested KeepIts in the
+// float references after yyy, 8-24 ints in the if-block, 1-24 KeepIt(InOptionsMenu) statements there, 1-24 nested KeepIts in the
 // CRect's last argument, and a named CRect (same bytes). They all move both together, or the test's other products
 // break once their `$T`s stop reusing old numbers (3 or more top ints). So only the tvs can move: cvt(j + 1) must be
 // tv1537 or tv1538 (it's tv1550) with cvt(i + 1) at tv1539 or lower, i.e. 12-13 fewer function-VN temps ahead of the
@@ -996,7 +996,7 @@ void CMenuManager::PrintStats()
 // `NEW_MAP_SCALE = NEW_MAP_SCALE - x + (...)` change the code. The pool route needs one early pool less (about 70
 // fewer early temps, so 19-22 brackets fit after it), which nothing byte-neutral found here gives.
 // (asm9, 2026-11-16) KeepIt identity-inline probes, with and without the two brackets (d = 2 and d = 0): 1 to 26 nested
-// round `m_field78` in the test ahead of the loop, and 1 to 32 round DrawRadarSectionMap's `i` (between the section test
+// round `InOptionsMenu` in the test ahead of the loop, and 1 to 32 round DrawRadarSectionMap's `i` (between the section test
 // and the CRect). Every one is 8 or 13 masked: nothing in between, and none exact.
 // (probeacc, 2026-11-15) Tagged-pad search on tvapply's 2d + k rule, nothing exact: with the two brackets dropped
 // (d = 2), 1 to 16 unused Int32s at the top give the base for 1-3, 573 bytes for 4-6, 864 for 7-13 and 2412 for 14-16;
@@ -1021,7 +1021,7 @@ void CMenuManager::PrintStats()
 // CRect's $Ts at least 24 above the test's last, which c1's slack (16) can't take without a pool that moves the tvs by 32.
 // Hoisting StretchX/StretchY(SECTION_SCALE) into two locals in the j loop is 626 masked (the code changes).
 // (solo65, 2026-11-14) Still 8 masked instructions. Same 8: LimitRadarPoint after ScreenPos's declaration,
-// `status == false`, `m_field78 != false` on the second test. Worse: the zoom tests as separate ifs (20, other code),
+// `status == false`, `InOptionsMenu != false` on the second test. Worse: the zoom tests as separate ifs (20, other code),
 // the 70.0f floor as MAX (147), xxx/yyy computed after the status block (31: the CRect's stretch order is no closer).
 // (dlocals, 2026-11-14) No DWARF local to add: Android's PrintMap is empty, and the DWARF of its descendant
 // Menu_MapRender (MobileMenuMap.cpp) lists nothing ahead of the section loop that this lacks (SECTION_SCALE,
@@ -1086,11 +1086,11 @@ void CMenuManager::PrintStats()
 // multiplies from memory (fxch; fmul [mem]). Operand order, casts, nested ifs and the loop variables' scope made no
 // difference
 // PC only: Android's is empty (its map is MobileMenuMap.cpp's Menu_MapRender, whose names these are). Until the menu
-// is open (m_field78) the map is a small frame round the player; then the whole map, with the zones not yet visited
+// is open (InOptionsMenu) the map is a small frame round the player; then the whole map, with the zones not yet visited
 // shaded, the blips, the place under the cursor and the legend. Z hides the menu
 // Also tried (p2c, 2026-11-12): the section loop's products, sums, right-hand sides and CRect arguments bracketed at
 // all sites at once (alone and in pairs): 658 bytes at best, the same 115-odd instructions off.
-// (asm2, 2026-11-15) 1 to 24 identity inline probes (KeepIt(m_field78) or KeepIt(true)) at the end of the section test
+// (asm2, 2026-11-15) 1 to 24 identity inline probes (KeepIt(InOptionsMenu) or KeepIt(true)) at the end of the section test
 // change the code (13 to 178 masked).
 // FAKEMATCH (#2970): an identity inline for the probes in the section loop, as carai.cpp's (#2674)
 template <class T> inline T KeepIt(T x) { return x; }
@@ -1102,14 +1102,14 @@ void CMenuManager::PrintMap()
     if (CPad::GetPad(CurrentPadInUse)->NewKeyState.kAscii['Z'] ||
         CPad::GetPad(CurrentPadInUse)->NewKeyState.kAscii['z'])
     {
-        m_field78 = false;
+        InOptionsMenu = false;
         DisplayTheMouse = false;
     }
 
     DisplayingMap = true;
     CRadar::InitFrontEndMap();
 
-    if (!m_field78)
+    if (!InOptionsMenu)
     {
         if (m_field30 >= 0)
         {
@@ -1154,7 +1154,7 @@ void CMenuManager::PrintMap()
     float yyy = StretchY(MAP_OFFSET_Y - NEW_MAP_SCALE);
 
     // the full map waits 400ms after the menu opens, with a message
-    if (m_field78)
+    if (InOptionsMenu)
     {
         if (m_field5a && !m_field5b)
         {
@@ -1171,7 +1171,7 @@ void CMenuManager::PrintMap()
     }
 
     Int32 i, j;
-    if (m_field78)
+    if (InOptionsMenu)
     {
         if (m_field5b)
             m_field5a = false;
@@ -1224,7 +1224,7 @@ void CMenuManager::PrintMap()
                                           CRGBA(255, 255, 255, 255));
     }
 
-    if (status || !m_field78)
+    if (status || !InOptionsMenu)
     {
         CRadar::DrawRadarGangOverlay(true);
         if (CTheZones::ZonesRevealed < 80)
@@ -1251,7 +1251,7 @@ void CMenuManager::PrintMap()
             CRadar::DrawBlips();
     }
 
-    if (m_field78)
+    if (InOptionsMenu)
     {
         char *AreaName = (char *)CUserDisplay::PlaceName.GetForMap(m_field70, m_field74);
         uint8 BorderX = StretchX(4.0f);
@@ -1285,7 +1285,7 @@ void CMenuManager::PrintMap()
                 CFont::PrintString(max_e - StretchX(30.0f), max_s - StretchY(30.0f), AreaName);
             }
 
-            if (m_field4a)
+            if (m_PrefsShowLegend)
             {
                 Int32 halfy = (CRadar::MapLegendCounter - 1) / 2;
                 Int32 y_bottom = StretchY(100.0f);
@@ -1332,14 +1332,14 @@ void CMenuManager::PrintMap()
     DisplayingMap = false;
     CFont::SetWrapx(RsGlobal.screenWidth - 10);
     CFont::SetRightJustifyWrap(10.0f);
-    if (m_field78)
+    if (InOptionsMenu)
     {
         if (m_field30 >= 0)
             DisplayHelperText("FEH_MPB");
         else
             DisplayHelperText("FEH_MPH");
     }
-    m_field78 = true;
+    InOptionsMenu = true;
 }
 
 // PC only: Android's is empty. The last four briefs, newest at the top, with arrows when there are more either way
@@ -1373,7 +1373,7 @@ void CMenuManager::PrintBrief()
     }
     CFont::SetJustify(false);
 
-    if (m_field78)
+    if (InOptionsMenu)
     {
         static UInt32 LastFlash;
         // the brief history's arrows blink: they're drawn while this is set (the asm's label). A static here, as the
@@ -1630,7 +1630,7 @@ void CMenuManager::DrawStandardMenus(bool8 DrawingCurrentScreen)
 
     if (DrawingCurrentScreen && aScreens[CurrentScreen].m_szTitle[0] != '\0')
     {
-        if (CurrentScreen != SCR_MAP || !m_field78)
+        if (CurrentScreen != SCR_MAP || !InOptionsMenu)
         {
             CFont::SetOrientation(FO_LEFT);
             CFont::SetFontStyle(FO_FONT_STYLE_BANK);
@@ -1736,7 +1736,7 @@ void CMenuManager::DrawStandardMenus(bool8 DrawingCurrentScreen)
             CFont::SetDropColor(CRGBA(0, 0, 0, 255));
         }
 
-        if (OptionLoop == CurrentOption && m_field78)
+        if (OptionLoop == CurrentOption && InOptionsMenu)
             CFont::SetColor(CRGBA(172, 203, 241, 255));
         else
             CFont::SetColor(CRGBA(74, 90, 107, 255));
@@ -1850,7 +1850,7 @@ void CMenuManager::DrawStandardMenus(bool8 DrawingCurrentScreen)
                 pExtraString = (char *)AudioEngine.GetRadioStationName(m_PrefsRadioStation);
                 break;
             case MENUOPT_ONOFF_LEGEND:
-                if (m_field4a)
+                if (m_PrefsShowLegend)
                     pExtraString = TheText.Get("FEM_ON");
                 else
                     pExtraString = TheText.Get("FEM_OFF");
@@ -1902,7 +1902,7 @@ void CMenuManager::DrawStandardMenus(bool8 DrawingCurrentScreen)
                 }
                 break;
             case MENUOPT_HUD_MODE:
-                if (m_field21)
+                if (m_PrefsDisplayHud)
                     pExtraString = TheText.Get("FEM_ON");
                 else
                     pExtraString = TheText.Get("FEM_OFF");
@@ -2112,7 +2112,7 @@ void CMenuManager::DrawStandardMenus(bool8 DrawingCurrentScreen)
                             break;
                         }
                     }
-                    if (m_field78 && CurrentScreen != SCR_LOAD_WARNING && CurrentScreen != SCR_DELETE_WARNING &&
+                    if (InOptionsMenu && CurrentScreen != SCR_LOAD_WARNING && CurrentScreen != SCR_DELETE_WARNING &&
                         CurrentScreen != SCR_SAVE_WARNING_SCR)
                         FrontEndSprites[SPRITEI_MENU_ARROW].Draw(
                             CRect(ArrowPosition,
@@ -2573,21 +2573,21 @@ void CMenuManager::ProcessMenuOptions(int8 LeftRight, bool8 *GoBackOneMenu, bool
         SaveSettings();
         break;
     case MENUOPT_ONOFF_LEGEND:
-        m_field4a = !m_field4a;
+        m_PrefsShowLegend = !m_PrefsShowLegend;
         break;
     case MENUOPT_ONOFF_WIDESCREEN:
         m_PrefsUseWideScreen = !m_PrefsUseWideScreen;
         SaveSettings();
         break;
     case MENUOPT_HUD_MODE:
-        m_field21 = !m_field21;
+        m_PrefsDisplayHud = !m_PrefsDisplayHud;
         SaveSettings();
         break;
     case MENUOPT_ONOFF_INVERT_CONTROLS:
         CPad::bInvertLook4Pad = !CPad::bInvertLook4Pad;
         break;
     case MENUOPT_ONOFF_CONTDISPLAY:
-        m_field31 = !m_field31;
+        m_DisplayControllerOnFoot = !m_DisplayControllerOnFoot;
         break;
     case MENUOPT_AUTO_RETUNE:
         m_PrefsAutoRetune = !m_PrefsAutoRetune;
@@ -3176,7 +3176,7 @@ void CMenuManager::AdditionalOptionInput(bool8 *pGoUpMenu, bool8 *pGoDownMenu)
                  !CPad::GetPad(CurrentPadInUse)->OldKeyState.kAscii['L']) ||
                 (CPad::GetPad(CurrentPadInUse)->NewKeyState.kAscii['l'] &&
                  !CPad::GetPad(CurrentPadInUse)->OldKeyState.kAscii['l']))
-                m_field4a = !m_field4a;
+                m_PrefsShowLegend = !m_PrefsShowLegend;
 
             if (GETTIMEINMILLISECONDS() - LastMapPress > 20)
                 LastMapPress = GETTIMEINMILLISECONDS();

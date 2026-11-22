@@ -656,6 +656,7 @@ public:
     static Int32 SwitchDefaultAddress;
     static UInt16 NumberOfEntriesInSwitchTable;
     static jump_table_entry SwitchJumpTable[75];
+    static uint8 m_nMenuIndex;
     static void PrintListSizes();
     static void RemoveScriptTextureDictionary();
     static void DrawScriptSpritesAndRectangles(Bool8 bBeforeFade);

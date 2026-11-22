@@ -85,3 +85,32 @@ the later reads of the same pointer have none. So the gaps where ours has more (
 leads, not findings. set re-measured TaskCarUtils' case above: `GetAnimSequence(0)` keeps
 `SetAnimOffsetForEnterOrExitVehicle`'s (64f860) bytes but the unit stops emitting the 4d1350 copy the exe places from
 it, so `GetAnimSequences()` stays (TaskCarUtils.cpp:787).
+
+**What the records left after those sweeps show (inl, #3772).** inl screened every mapped cl 13 function's direct
+inlined records (not nested in another inline) against our calls of the same short name, after expanding MIN/MAX/ABS.
+Outside the accessors and maths, our counts now equal or exceed libGTASA's almost everywhere. The records that are
+left mostly name a helper whose body we wrote out. Each of these landed with the same bytes:
+
+- **A wrapper over a call we make directly.** CPedIntelligence's `FindTaskPrimaryByType` (taskallocator.cpp,
+  69cc30), `FindTaskDefaultByType` (TaskCar.cpp, 63c770) and `AddTaskSecondaryAttack` (TaskFlee.cpp, 65ca90) wrap
+  `GetTaskManager()` calls. handy.h's `GETATOMICFROMCLUMP` (CCutsceneObject::PreRender) and
+  `GETANIMHIERARCHYFROMCLUMP` (CPedModelInfo::SetClump) wrap their out-of-line callees. `CVector2D::ConvertTo2D` took
+  the place of the conversion constructor in CPlayerPed::ProcessControl.
+- **A same-file function's body written out.** cl 13 inlines a non-inline function defined earlier in the same
+  file, so calling it gives the written-out bytes. `CTimeCycle::InitForRestart` (5601f0) has a record for
+  `StopExtraColour` (1588), and our two stores became `StopExtraColour(false);` (TimeCycle.cpp:388, with the callee at
+  297). Android writes it out too, and the record overrules that. After merging definition reorders like #3765-#3767,
+  redo whole-file try-func: which same-file functions come first can change.
+- **A time helper.** `CTimer::GetTimeElapsedInMilliseconds()` gives the same bytes as a hand-written
+  `(int32)(-1000.0f * (GetTimeStep() * 0.02f))` added to an int32. `CPlane::ProcessControl` (6c9260) has the record
+  (323) and Android's text, and it took `m_fireTime -= CTimer::GetTimeElapsedInMilliseconds();` (Planes.cpp:262). Try
+  the helper before you keep a written-out time expression.
+- **A status test with no HasModelLoaded record.** A `CStreamingInfo::GetStatus` record and no `HasModelLoaded` record
+  mean the original wrote the status test itself. `CStreaming::WeAreTryingToPhaseVehicleOut` (407f80, record 6472)
+  took `ms_aInfoForModel[MI].GetStatus() == STRINFO_LOADED` (streaming.cpp:3676).
+
+The same reading landed lds10's `cbrGetDayNightBalanceParam()` in `CPopCycle::UpdatePercentages` (record 786, with
+CCustomBuildingRenderer's getter inlined inside it; PopCycle.cpp:16, 309). The record's helper came with Android's
+include, and the file's stub class went. Four sites measured differently and kept RV notes: `CObject::Init`'s
+`HasColModel` test (384, which makes 59f840 and four more Object functions differ), `CColAccel::addIPLEntity`'s two
+`HasColModel`s (441), and WalkRoundObject's two `CreateRouteTask` records (2292, 2348).

@@ -948,7 +948,7 @@ CRenderer::VisibilityState CRenderer::SetupEntityVisibility(CEntity *pEntity, fl
 
 CRenderer::VisibilityState CRenderer::SetupBigBuildingVisibility(CEntity *pEntity, float &dist)
 {
-    CBaseModelInfo *pModelInfo = CModelInfo::GetModelInfo(pEntity->GetModelIndex());
+    CLodAtomicModelInfo *pModelInfo = (CLodAtomicModelInfo *)CModelInfo::GetModelInfo(pEntity->GetModelIndex());
     int32 otherModel;
     bool doStream = true;
 
@@ -1117,7 +1117,7 @@ void CRenderer::ScanBigBuildingList(Int32 BlockX, Int32 BlockY)
 {
     if (BlockX >= 0 && BlockY >= 0 && BlockX < 30 && BlockY < 30)
     {
-        CPtrListSingleLink *pList = &CWorld::GetLodPtrList(BlockX, BlockY);
+        CPtrList *pList = &CWorld::GetLodPtrList(BlockX, BlockY);
         VisibilityState visState;
         CPtrNode *pNode = pList->GetHeadPtr();
         float distance;

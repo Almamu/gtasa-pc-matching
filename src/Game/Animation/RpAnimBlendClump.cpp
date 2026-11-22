@@ -143,7 +143,6 @@ static void RpAnimBlendClumpInitSkinned(RpClump *pClump)
     CAnimBlendClumpData *pAnimBlendClump;
     RpAtomic *pAtomic;
     RpSkin *pSkin;
-    int32 numBones;
     RpHAnimHierarchy *pHierarchy;
     AnimBlendFrameData *pFrameDataArray;
 
@@ -154,7 +153,7 @@ static void RpAnimBlendClumpInitSkinned(RpClump *pClump)
     pAtomic = GETATOMICFROMCLUMP(pClump);
     pSkin = GETSKINFROMATOMIC(pAtomic);
 
-    numBones = RpSkinGetNumBones(pSkin);
+    const int32 numBones = RpSkinGetNumBones(pSkin);
 
     pAnimBlendClump->SetNumberOfBones(numBones);
 

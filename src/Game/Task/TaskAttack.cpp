@@ -4959,7 +4959,7 @@ CTask *CTaskComplexDestroyCar::ControlSubTask(CPed *pPed)
     CTask *pNewSubTask;
     if (m_pTargetVehicle == NULL || m_pTargetVehicle->m_nHealth <= 0.0f)
         return NULL;
-    int newTaskType = CTaskTypes::TASK_NONE;
+    CTaskTypes::eTaskType newTaskType = CTaskTypes::TASK_NONE;
     if (m_bNewTarget)
         return CreateFirstSubTask(pPed);
     switch (m_pSubTask->GetTaskType())

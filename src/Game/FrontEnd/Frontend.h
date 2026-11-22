@@ -143,12 +143,16 @@ public:
     uint8 BriefDisplay;  // 0x08: Android's name: PrintBrief and AdditionalOptionInput use it as Android's does
     uint8 _pad09[0x20 - 0x09];  // 0x09: not declared yet
     bool8 m_PrefsUseVibration;  // 0x20
-    int8 m_field21;  // 0x21: saved with the settings
+    // libGTASA's DWARF name (0x19 there), the member after m_PrefsUseVibration as here: MENUOPT_HUD_MODE
+    // toggles it and CHud::Draw tests it with CTheScripts::bDisplayHud, as Android's do (was m_field21)
+    bool8 m_PrefsDisplayHud;  // 0x21: saved with the settings
     int32 m_field24;  // 0x24: saved with the settings; MENUOPT_RADAR_MODE cycles it through 0-2
     uint8 _pad28[0x2c - 0x28];  // 0x28: not declared yet
     int32 m_field2c;  // 0x2c: a blip, which DoSettingsBeforeStartingAGame clears (Android's gMobileMenu.waypoint_blip)
     Int8 m_field30;  // 0x30: a CMenuSystem menu, -99 for none (SwitchMenuOnAndOff)
-    bool8 m_field31;  // 0x31
+    // libGTASA's DWARF name; MENUOPT_ONOFF_CONTDISPLAY toggles it and the constructor clears it, as Android's (was
+    // m_field31)
+    bool8 m_DisplayControllerOnFoot;  // 0x31
     bool8 m_field32;  // 0x32: MENUOPT_RESUME sets it
     bool8 m_field33;  // 0x33: CGame::InitAfterLostFocus sets it
     bool8 bPauseWhenInWidescreen;  // 0x34: lets the pause menu open while the camera is in widescreen (SwitchMenuOnAndOff)
@@ -161,7 +165,10 @@ public:
     bool8 m_field45[5];  // 0x45: the legend's groups, which SetDefaultPreferences sets in a loop (one dword and one
                          // byte store): CRadar::DisplayThisBlip reads 0, 1 and 3, CRadar::DrawCoordBlip 2 (normal
                          // blips on the frontend map) and CRadar::DrawRadarGangOverlay 4
-    bool8 m_field4a;  // 0x4a: saved with the settings
+    // libGTASA's DWARF name (0x2d there, between m_PrefsShowSubtitles and m_PrefsUseWideScreen as here, after PC's
+    // legend groups): MENUOPT_ONOFF_LEGEND toggles it, SetDefaultPreferences clears it after m_PrefsUseWideScreen, as
+    // Android's do (was m_field4a)
+    bool8 m_PrefsShowLegend;  // 0x4a: saved with the settings
     bool8 m_PrefsUseWideScreen;  // 0x4b
     bool8 m_PrefsFrameLimiter;  // 0x4c
     bool8 m_PrefsAutoRetune;  // 0x4d
@@ -185,8 +192,13 @@ public:
     float MAP_OFFSET_Y;  // 0x6c
     float m_field70;  // 0x70: the player's position, set with MAP_OFFSET_X by CRadar::SetMapCentreToPlayerCoords
     float m_field74;  // 0x74
-    bool8 m_field78;  // 0x78: CRadar::LimitToMap reads it
-    int32 m_field7c;  // 0x7c: InitialiseLanguage's system language; the constructor sets it to 9
+    // libGTASA's DWARF names, the two members ahead of m_PrefsKeyboardLanguage as here (mobile drops the map members
+    // between ExitToOS and them). InOptionsMenu: Initialise sets it between CurrentScreen and oldMousePosX, and
+    // DrawStandardMenus tests it with SCR_MAP, the current option and the warning screens, as Android's does (was
+    // m_field78). OS_Language: the OS's language code, which osw.cpp's InitialiseLanguage sets, as Android's osw.cpp
+    // does (was m_field7c)
+    bool8 InOptionsMenu;  // 0x78: CRadar::LimitToMap reads it
+    int32 OS_Language;  // 0x7c: InitialiseLanguage's system language (a LANG_ code); the constructor sets it to 9
     int32 m_PrefsKeyboardLanguage;  // 0x80: a LANGUAGE
     int8 m_PrefsLanguage;  // 0x84: CFont::SetScaleLang reads it at ba67cc
     int8 m_previousLanguage;  // 0x85

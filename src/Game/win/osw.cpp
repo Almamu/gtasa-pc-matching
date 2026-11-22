@@ -1337,7 +1337,7 @@ void InitialiseLanguage()
         language = userSubLanguage == SUBLANG_ENGLISH_AUS ? -99 : LANG_ENGLISH;
     }
 
-    FrontEndMenuManager.m_field7c = systemLanguage;
+    FrontEndMenuManager.OS_Language = systemLanguage;
 
     switch (layoutLanguage)
     {
@@ -3511,7 +3511,7 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
 
                     ReleaseVideoPlayer();
 
-                    if (FrontEndMenuManager.m_field7c == LANG_FRENCH || FrontEndMenuManager.m_field7c == LANG_GERMAN)
+                    if (FrontEndMenuManager.OS_Language == LANG_FRENCH || FrontEndMenuManager.OS_Language == LANG_GERMAN)
                     {
                         CreateVideoPlayer(cmdShow, "movies\\GTAtitlesGER.mpg");
                     }

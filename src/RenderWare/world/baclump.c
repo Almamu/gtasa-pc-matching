@@ -10,6 +10,34 @@
 /* The file's RCS id, which the exe holds with these bytes */
 static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/world/baclump.c#1 $";
 
+/* The clump extensions of cameras and lights: libGTASA's DWARF declares the two types here, ahead of the file's
+   statics (decl_lines 96-107), and the functions' locals as cameraExt and lightExt (const in the getters and the
+   destroy callbacks); the macros are Android's baclump.cpp's */
+typedef struct RpClumpCameraExt RpClumpCameraExt;
+
+struct RpClumpCameraExt
+{
+    RpClump *clump;
+    RwLLLink inClumpLink;
+};
+
+typedef struct RpClumpLightExt RpClumpLightExt;
+
+struct RpClumpLightExt
+{
+    RpClump *clump;
+    RwLLLink inClumpLink;
+};
+
+#define RPCLUMPLIGHTEXTFROMLIGHT(light) ((RpClumpLightExt *)((RwUInt8 *)(light) + _rpClumpLightExtOffset))
+#define RPLIGHTFROMCLUMPLIGHTEXT(ext) ((RpLight *)((RwUInt8 *)(ext) - _rpClumpLightExtOffset))
+#define RPCLUMPCAMERAEXTFROMCAMERA(camera) ((RpClumpCameraExt *)((RwUInt8 *)(camera) + _rpClumpCameraExtOffset))
+#define RPCAMERAFROMCLUMPCAMERAEXT(ext) ((RwCamera *)((RwUInt8 *)(ext) - _rpClumpCameraExtOffset))
+#define RPCLUMPLIGHTEXTFROMCONSTLIGHT(light) \
+    ((const RpClumpLightExt *)((const RwUInt8 *)(light) + _rpClumpLightExtOffset))
+#define RPCLUMPCAMERAEXTFROMCONSTCAMERA(camera) \
+    ((const RpClumpCameraExt *)((const RwUInt8 *)(camera) + _rpClumpCameraExtOffset))
+
 /* The file's .data (8d624c-8d628c: these two and the free lists' parameters below), the SDK's values (sizeof(RpAtomic)
  * and sizeof(RpClump) are the original's 0x70 and 0x2c). Declared in libGTASA's DWARF order: the plugin registries,
  * the extension offsets and the module (decl_lines 183-202) come ahead of the rights' statics (254-255) */
@@ -33,19 +61,6 @@ struct rpClumpGlobals
 static RwModuleInfo clumpModule;
 
 #define RWCLUMPGLOBAL(var) (RWPLUGINOFFSET(rpClumpGlobals, RwEngineInstance, clumpModule.globalsOffset)->var)
-
-/* FAKEMATCH (#2663): the free lists are declared here, ahead of the rights' statics and every function, for their
-   symbol numbers. libGTASA's DWARF has them after those (decl_lines 1662-1694, beside their setters), and
-   rpworld.lib's baclump.obj only gives their order among the initialised statics (after the registries and the
-   offsets). Beside their setters, RpClumpClone (749f70) needs 3 more declarations ahead of DestroyClumpCamera: they
-   set the order of its two reloads where its atomic loop's exits join (#2606) */
-RwInt32 _rpAtomicFreeListBlockSize = 128;
-RwInt32 _rpAtomicFreeListPreallocBlocks = 1;
-static RwFreeList _rpAtomicFreeList;
-
-RwInt32 _rpClumpFreeListBlockSize = 128;
-RwInt32 _rpClumpFreeListPreallocBlocks = 1;
-static RwFreeList _rpClumpFreeList;
 
 /* The atomic's rights to render, as the SDK's world/baclump.c (rpworld.lib's baclump.obj has the game's bytes) and
    Android's baclump.cpp write them */
@@ -103,19 +118,6 @@ RwInt32 _rpSizeAtomicRights(const void *obj, RwInt32 off, RwInt32 size)
 
 /* Reversed from this binary, with names of statics from the SDK's baclump.obj */
 
-typedef struct rpClumpFrameExt rpClumpFrameExt;
-
-struct rpClumpFrameExt
-{
-    RpClump *clump;
-    RwLLLink inClumpLink;
-};
-
-#define CLUMPCAMERAEXT(_camera) ((rpClumpFrameExt *)((RwUInt8 *)(_camera) + _rpClumpCameraExtOffset))
-#define CLUMPLIGHTEXT(_light) ((rpClumpFrameExt *)((RwUInt8 *)(_light) + _rpClumpLightExtOffset))
-#define RPCAMERAFROMCLUMPCAMERAEXT(ext) ((RwCamera *)((RwUInt8 *)(ext) - _rpClumpCameraExtOffset))
-#define RPLIGHTFROMCLUMPLIGHTEXT(ext) ((RpLight *)((RwUInt8 *)(ext) - _rpClumpLightExtOffset))
-
 void _rpAtomicResyncInterpolatedSphere(RpAtomic *atomic);
 static RpClump *ClumpCallBack(RpClump *clump, void *data);
 
@@ -136,7 +138,9 @@ static RwObjectHasFrame *AtomicSync(RwObjectHasFrame *object)
 
 static RpLight *DestroyClumpLight(RpLight *light, void *data)
 {
-    RpClumpRemoveLight(CLUMPLIGHTEXT(light)->clump, light);
+    const RpClumpLightExt *lightExt = RPCLUMPLIGHTEXTFROMCONSTLIGHT(light);
+
+    RpClumpRemoveLight(lightExt->clump, light);
     RpLightDestroy(light);
 
     return light;
@@ -144,7 +148,9 @@ static RpLight *DestroyClumpLight(RpLight *light, void *data)
 
 static RwCamera *DestroyClumpCamera(RwCamera *camera, void *data)
 {
-    RpClumpRemoveCamera(CLUMPCAMERAEXT(camera)->clump, camera);
+    const RpClumpCameraExt *cameraExt = RPCLUMPCAMERAEXTFROMCONSTCAMERA(camera);
+
+    RpClumpRemoveCamera(cameraExt->clump, camera);
     RwCameraDestroy(camera);
 
     return camera;
@@ -305,11 +311,22 @@ RpAtomic *AtomicDefaultRenderCallBack(RpAtomic *atomic)
     return NULL;
 }
 
+/* The free lists and their parameters beside their setters, where libGTASA's DWARF declares them (decl_lines
+   1662-1694). rpworld.lib's baclump.obj lists initialised statics up front whatever their place, so it doesn't
+   place them */
+RwInt32 _rpAtomicFreeListBlockSize = 128;
+RwInt32 _rpAtomicFreeListPreallocBlocks = 1;
+static RwFreeList _rpAtomicFreeList;
+
 void RpAtomicSetFreeListCreateParams(RwInt32 blockSize, RwInt32 numBlocksToPrealloc)
 {
     _rpAtomicFreeListBlockSize = blockSize;
     _rpAtomicFreeListPreallocBlocks = numBlocksToPrealloc;
 }
+
+RwInt32 _rpClumpFreeListBlockSize = 128;
+RwInt32 _rpClumpFreeListPreallocBlocks = 1;
+static RwFreeList _rpClumpFreeList;
 
 void RpClumpSetFreeListCreateParams(RwInt32 blockSize, RwInt32 numBlocksToPrealloc)
 {
@@ -320,10 +337,10 @@ void RpClumpSetFreeListCreateParams(RwInt32 blockSize, RwInt32 numBlocksToPreall
 /* Named as this binary's label has it */
 static void *ClumpInitCameraEx(void *object, RwInt32 offset, RwInt32 size)
 {
-    rpClumpFrameExt *ext = CLUMPCAMERAEXT(object);
+    RpClumpCameraExt *cameraExt = RPCLUMPCAMERAEXTFROMCAMERA(object);
 
-    rwLLLinkInitialize(&ext->inClumpLink);
-    ext->clump = NULL;
+    rwLLLinkInitialize(&cameraExt->inClumpLink);
+    cameraExt->clump = NULL;
 
     return object;
 }
@@ -335,10 +352,10 @@ static void *ClumpDeInitCameraExt(void *object, RwInt32 offset, RwInt32 size)
 
 static void *ClumpInitLightExt(void *object, RwInt32 offset, RwInt32 size)
 {
-    rpClumpFrameExt *ext = CLUMPLIGHTEXT(object);
+    RpClumpLightExt *lightExt = RPCLUMPLIGHTEXTFROMLIGHT(object);
 
-    rwLLLinkInitialize(&ext->inClumpLink);
-    ext->clump = NULL;
+    rwLLLinkInitialize(&lightExt->inClumpLink);
+    lightExt->clump = NULL;
 
     return object;
 }
@@ -350,14 +367,14 @@ static void *ClumpDeInitLightExt(void *object, RwInt32 offset, RwInt32 size)
 
 RwBool _rpClumpRegisterExtensions(void)
 {
-    _rpClumpCameraExtOffset = RwCameraRegisterPlugin(sizeof(rpClumpFrameExt), rwID_CLUMP, ClumpInitCameraEx,
+    _rpClumpCameraExtOffset = RwCameraRegisterPlugin(sizeof(RpClumpCameraExt), rwID_CLUMP, ClumpInitCameraEx,
                                                      ClumpDeInitCameraExt, NULL);
     if (_rpClumpCameraExtOffset < 0)
     {
         return FALSE;
     }
 
-    _rpClumpLightExtOffset = RpLightRegisterPlugin(sizeof(rpClumpFrameExt), rwID_CLUMP, ClumpInitLightExt,
+    _rpClumpLightExtOffset = RpLightRegisterPlugin(sizeof(RpClumpLightExt), rwID_CLUMP, ClumpInitLightExt,
                                                    ClumpDeInitLightExt, NULL);
 
     return _rpClumpLightExtOffset >= 0;
@@ -472,7 +489,7 @@ RpClump *RpClumpForAllCameras(RpClump *clump, RwCameraCallBack callback, void *p
     end = rwLinkListGetTerminator(&clump->cameraList);
     while (cur != end)
     {
-        RwCamera *camera = RPCAMERAFROMCLUMPCAMERAEXT(rwLLLinkGetData(cur, rpClumpFrameExt, inClumpLink));
+        RwCamera *camera = RPCAMERAFROMCLUMPCAMERAEXT(rwLLLinkGetData(cur, RpClumpCameraExt, inClumpLink));
 
         next = rwLLLinkGetNext(cur);
 
@@ -495,7 +512,7 @@ RpClump *RpClumpForAllLights(RpClump *clump, RpLightCallBack callback, void *pDa
     end = rwLinkListGetTerminator(&clump->lightList);
     while (cur != end)
     {
-        RpLight *light = RPLIGHTFROMCLUMPLIGHTEXT(rwLLLinkGetData(cur, rpClumpFrameExt, inClumpLink));
+        RpLight *light = RPLIGHTFROMCLUMPLIGHTEXT(rwLLLinkGetData(cur, RpClumpLightExt, inClumpLink));
 
         next = rwLLLinkGetNext(cur);
 
@@ -513,12 +530,16 @@ RpClump *RpClumpForAllLights(RpClump *clump, RpLightCallBack callback, void *pDa
 
 RpClump *RpLightGetClump(const RpLight *light)
 {
-    return CLUMPLIGHTEXT(light)->clump;
+    const RpClumpLightExt *lightExt = RPCLUMPLIGHTEXTFROMCONSTLIGHT(light);
+
+    return lightExt->clump;
 }
 
 RpClump *RwCameraGetClump(const RwCamera *camera)
 {
-    return CLUMPCAMERAEXT(camera)->clump;
+    const RpClumpCameraExt *cameraExt = RPCLUMPCAMERAEXTFROMCONSTCAMERA(camera);
+
+    return cameraExt->clump;
 }
 
 static RpClump *ClumpCallBack(RpClump *clump, void *data)
@@ -568,42 +589,42 @@ RpClump *RpClumpRemoveAtomic(RpClump *clump, RpAtomic *atomic)
 
 RpClump *RpClumpAddLight(RpClump *clump, RpLight *light)
 {
-    rpClumpFrameExt *ext = CLUMPLIGHTEXT(light);
+    RpClumpLightExt *lightExt = RPCLUMPLIGHTEXTFROMLIGHT(light);
 
-    rwLinkListAddLLLink(&clump->lightList, &ext->inClumpLink);
-    ext->clump = clump;
+    rwLinkListAddLLLink(&clump->lightList, &lightExt->inClumpLink);
+    lightExt->clump = clump;
 
     return clump;
 }
 
 RpClump *RpClumpRemoveLight(RpClump *clump, RpLight *light)
 {
-    rpClumpFrameExt *ext = CLUMPLIGHTEXT(light);
+    RpClumpLightExt *lightExt = RPCLUMPLIGHTEXTFROMLIGHT(light);
 
-    rwLinkListRemoveLLLink(&ext->inClumpLink);
-    rwLLLinkInitialize(&ext->inClumpLink);
-    ext->clump = NULL;
+    rwLinkListRemoveLLLink(&lightExt->inClumpLink);
+    rwLLLinkInitialize(&lightExt->inClumpLink);
+    lightExt->clump = NULL;
 
     return clump;
 }
 
 RpClump *RpClumpAddCamera(RpClump *clump, RwCamera *camera)
 {
-    rpClumpFrameExt *ext = CLUMPCAMERAEXT(camera);
+    RpClumpCameraExt *cameraExt = RPCLUMPCAMERAEXTFROMCAMERA(camera);
 
-    rwLinkListAddLLLink(&clump->cameraList, &ext->inClumpLink);
-    ext->clump = clump;
+    rwLinkListAddLLLink(&clump->cameraList, &cameraExt->inClumpLink);
+    cameraExt->clump = clump;
 
     return clump;
 }
 
 RpClump *RpClumpRemoveCamera(RpClump *clump, RwCamera *camera)
 {
-    rpClumpFrameExt *ext = CLUMPCAMERAEXT(camera);
+    RpClumpCameraExt *cameraExt = RPCLUMPCAMERAEXTFROMCAMERA(camera);
 
-    rwLinkListRemoveLLLink(&ext->inClumpLink);
-    rwLLLinkInitialize(&ext->inClumpLink);
-    ext->clump = NULL;
+    rwLinkListRemoveLLLink(&cameraExt->inClumpLink);
+    rwLLLinkInitialize(&cameraExt->inClumpLink);
+    cameraExt->clump = NULL;
 
     return clump;
 }
@@ -1805,7 +1826,11 @@ RpClump *RpClumpCreateSpace(const RwV3d *position, RwReal radius)
 /* (rwtag, 2026-11-15) MATCHES with the declaration pad above (FAKEMATCH #2663), 0 against rpworld.lib's baclump.obj. */
 /* (dpl, 2026-11-19) The pad is gone: with the TKLists, the extension offsets and the module declared ahead of the
    rights' statics and functions, as libGTASA's DWARF has them, it MATCHES with no unused declaration. Only the free
-   lists' placement stays tagged (see the top of the file). */
+   lists' placement stayed tagged. */
+/* (rwt, 2026-11-22) The free lists are beside their setters now, as libGTASA's DWARF declares them: what RpClumpClone
+   was missing there was the DWARF's other declarations, its two extension types (RpClumpCameraExt and
+   RpClumpLightExt, where we had one) and the destroy callbacks' const lightExt/cameraExt locals. With them it MATCHES
+   with no pad (the types alone already do). */
 /* (rwext, 2026-11-15) The evidence on the original's declarations is AGAINST swapping the TKLists: rpworld.lib's
    baclump.obj has atomicTKList at .data+0 and clumpTKList at +18h, and lists its initialised statics in exactly reverse
    source order (clump then atomic free-list parameters, the light and camera extension offsets, clumpTKList,

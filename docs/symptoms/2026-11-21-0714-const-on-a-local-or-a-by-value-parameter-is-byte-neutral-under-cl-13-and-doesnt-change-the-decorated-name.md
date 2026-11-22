@@ -72,3 +72,22 @@ What's left differs by platform. 64 functions have another count (CPad's touch a
 CAE*Channel's `pDirectSound`), and about 145 parameters have another underlying type (`u_native` for 75 file ids,
 `GxtChar *` for `char *` 48 times, `SArray` for `std::vector`, `OALSource *`). Those change the decorated name, so
 they stay as PC has them.
+
+**The local sweep (loc, #3776).** loc did the same for locals. It paired every local of every mapped cl 13 function
+with libGTASA's variable DIEs by name, then the leftovers in order where the type and depth agree and the DWARF's name
+is unused in our function. That covered 9,641 functions, 86 of them through libGTASA's abstract (inline-only)
+subprograms, which no earlier pass had compared, and 28,380 of our 29,400 locals were paired. 89 declarations in 44
+functions were respelled and 11 locals in 8 functions renamed, all with the same bytes:
+
+- 59 typedef respellings (`int`/`int32`/`Int32`, `UInt8`/`uint8`, `Char`, `Bool8`; `GetControllerSettingTextKeyBoard`'s
+  `UInt8[5]` became `unsigned char[5]`);
+- 27 top-level `const`, 24 added and 3 removed. That includes two initialised `RwV3d` aggregates
+  (`CRealTimeShadow::SetLightProperties`' `Xaxis`/`Yaxis`), which cl builds the same way with `const`;
+- 3 pointee `const`. `CPedGroups::IsInPlayersGroup`'s `pGroupMembership` became
+  `const CPedGroupMembership *const`, and the two SetCarPlateMat callbacks' `pName` lost its `const`;
+- renames such as `drawPlateTextEE`'s `Src`/`Dst`, which CustomRoadsignMgr.cpp's copy already had.
+
+Where the DWARF has `const` and PC's code writes through the local or assigns it, the `const` doesn't compile, and
+that is mobile's form, not a spelling. There were 2 such cases. `CAccidentManager::ReportAccident`'s
+`const CAccident &accident` is written through on PC, and `CCarEnterExit::IsCarDoorInUse`'s `const int iDoorFlag1/2`
+are assigned in a switch.
