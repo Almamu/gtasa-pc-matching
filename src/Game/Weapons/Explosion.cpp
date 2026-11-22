@@ -146,6 +146,8 @@ void CExplosion::RemoveAllExplosionsInArea(CVector Centre, float Radius)
 
 void CExplosion::Update()
 {
+    // FAKEMATCH (#3818): DWARF local dummyColor at line 1024 (`const CRGBA dummyColor(0, 0, 0, 0);`, unused, row
+    // 1024:13); declared there, its only place before the loop, the function is 14 bytes longer (0x51e against 0x510)
     for (int32 I = 0; I < 16; I++)
     {
         CExplosion *pExplosion = &gaExplosion[I];

@@ -1677,6 +1677,8 @@ void CPostEffects::Render()
     col2.green = CTimeCycle::GetPostFx2Green();
     col2.blue = CTimeCycle::GetPostFx2Blue();
     col2.alpha = CTimeCycle::GetPostFx2Alpha();
+    // FAKEMATCH (#3818): DWARF local fogcol at line 2640 (`CRGBA fogcol(127, 127, 127, 0);`, unused, row 2640:8);
+    // declared after col2's declaration or after its stores the function is 11 bytes longer (0xd1b against 0xd10)
 
     if (m_bNightVision)
     {
