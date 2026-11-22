@@ -197,13 +197,11 @@ RwTexDictionary *RwTexDictionaryGtaStreamRead1(RwStream *pStream)
 
 RwTexDictionary *RwTexDictionaryGtaStreamRead2(RwStream *pStream, RwTexDictionary *texDict)
 {
-    RwTexture *pTexture;
-
     RwStreamSkip(pStream, streamPosition - pStream->Type.memory.position);
 
     while (numberTextures--)
     {
-        pTexture = RwTextureGtaStreamRead(pStream);
+        RwTexture *pTexture = RwTextureGtaStreamRead(pStream);
 
         if (!pTexture)
         {

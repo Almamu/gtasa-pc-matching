@@ -471,33 +471,36 @@ CTask *CTaskComplexSeekEntityAiming::ControlSubTask(CPed *pPed)
     vDiff.z = 0;
     const float f2 = vDiff.MagnitudeSqr();
 
-    CTaskSimpleUseGun *pTaskUseGun = (CTaskSimpleUseGun *)pPed->GetPedIntelligence()->GetTaskSecondaryAttack();
+    CTask *pTask = pPed->GetPedIntelligence()->GetTaskSecondaryAttack();
     switch (m_pSubTask->GetTaskType())
     {
     case CTaskTypes::TASK_COMPLEX_SEEK_ENTITY:
         if (f2 < m_fAimRadius * m_fAimRadius)
         {
-            if (pTaskUseGun == NULL)
+            if (pTask == NULL)
             {
                 pPed->GetPedIntelligence()->AddTaskSecondaryAttack(
                     new CTaskSimpleUseGun(m_pTargetEntity, CVector(0.0f, 0.0f, 0.0f), GCOMMAND_AIM, 1, false));
             }
-            else if (pTaskUseGun->GetTaskType() == CTaskTypes::TASK_SIMPLE_USE_GUN)
+            else if (pTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_USE_GUN)
             {
+                CTaskSimpleUseGun *pTaskUseGun = (CTaskSimpleUseGun *)pTask;
                 pTaskUseGun->ControlGun(pPed, m_pTargetEntity, GCOMMAND_AIM);
             }
         }
         else
         {
-            if (pTaskUseGun && pTaskUseGun->GetTaskType() == CTaskTypes::TASK_SIMPLE_USE_GUN)
+            if (pTask && pTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_USE_GUN)
             {
+                CTaskSimpleUseGun *pTaskUseGun = (CTaskSimpleUseGun *)pTask;
                 pTaskUseGun->ControlGun(pPed, m_pTargetEntity, GCOMMAND_END_LEISURE);
             }
         }
         break;
     case CTaskTypes::TASK_SIMPLE_STAND_STILL:
-        if (pTaskUseGun && pTaskUseGun->GetTaskType() == CTaskTypes::TASK_SIMPLE_USE_GUN)
+        if (pTask && pTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_USE_GUN)
         {
+            CTaskSimpleUseGun *pTaskUseGun = (CTaskSimpleUseGun *)pTask;
             pTaskUseGun->ControlGun(pPed, m_pTargetEntity, GCOMMAND_AIM);
         }
         if (f2 >= m_fSeekRadius * m_fSeekRadius)
