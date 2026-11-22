@@ -36,6 +36,8 @@ address,source,symbol,size,fill
 86b278,src/Game/Effects/fxLoad.cpp,??_C@_0BG@BFNLBHCC@FX_INFO_EMSPEED_DATA?3?$AA@,24,00
 86b290,src/Game/Effects/fxLoad.cpp,??_C@_0BF@BKDNEGHK@FX_INFO_EMSIZE_DATA?3?$AA@,24,00
 86b2a8,src/Game/Effects/fxLoad.cpp,??_C@_0BF@KGACNM@FX_INFO_EMRATE_DATA?3?$AA@,24,00
+86b2c0,src/Game/Effects/fxLoad.cpp,__real@46fffe00,4,00
+86b2c4,src/Game/Effects/fxLoad.cpp,??_C@_0CH@HPDFEJGO@?$CFs?5?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFf@,40,00
 86b2ec,src/Game/Effects/fxLoad.cpp,??_C@_0BA@INBEKIN@FX_SYSTEM_DATA?3?$AA@,16,00
 86b2fc,src/Game/Effects/fxLoad.cpp,??_C@_02KLACGCIB@fx?$AA@,4,00
 894a74,src/Game/Effects/fxLoad.cpp,?Load@FxSystemBP_c@@AAEEPADHH@Z,36,00

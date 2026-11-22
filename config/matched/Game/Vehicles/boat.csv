@@ -18,7 +18,6 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6d63b0,src/Game/Vehicles/boat.cpp,?DoBurstAndSoftGroundRatios@CVehicle@@UAEXXZ,matching,16,90,,,,
 6d63c0,src/Game/Vehicles/boat.cpp,?PlayCarHorn@CVehicle@@UAEXXZ,matching,16,90,,,,
 6d63d0,src/Game/Vehicles/boat.cpp,?GetNumContactWheels@CVehicle@@UAEHXZ,matching,16,90,,,,
-6d63f0,src/Game/Vehicles/boat.cpp,?GetHeightAboveRoad@CVehicle@@UBEMXZ,matching,32,90,,,,
 6f00d0,src/Game/Vehicles/boat.cpp,?GetBoatAtomicObjectCB@@YAPAURwObject@@PAU1@PAX@Z,matching,32,90,,,,
 6f00f0,src/Game/Vehicles/boat.cpp,??1CBoat@@UAE@XZ,matching,160,90,8488f0,32,cc,8488f0
 6f0190,src/Game/Vehicles/boat.cpp,?ProcessOpenDoor@CBoat@@UAEXPAVCPed@@IIIM@Z,matching,16,90,,,,
