@@ -537,8 +537,8 @@ void CPad::StartShake_Train(float X, float Y)
 // Was FAKEMATCH #2913; accepted as class ST under the naming rule and ruling 1, maintainer 2026-11-20 on #3296. fm2
 // named both from libGTASA's Pad.o (53fb40 = CPad::ProcessPCSpecificStuff, 541a60 = static
 // CPad::UpdatePadsTillStable). Taking those names as CPad members needs their two declarations in Pad.h (+2 ahead of
-// the keys: crU's cwpredict on main 9fd4e354d says ControllerConfig.cpp's 52fe10, room -1..+1, breaks) and their
-// config/matched rows renamed, as the decorated names change.
+// the keys: crU's cwpredict on main 0276c70aa can't clear Stats.cpp's 55a780, room -1..+0, which the same +2 from
+// cheat.h breaks) and their config/matched rows renamed, as the decorated names change.
 // nullsub_330 and ReturnTrue are written as free functions with placeholder and invented names: nothing in
 // the exe refers to any of them, so their class, names and parameters are unknown, and only their addresses put them
 // here.
