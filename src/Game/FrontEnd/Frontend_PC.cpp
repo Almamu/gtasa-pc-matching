@@ -852,8 +852,9 @@ void CMenuManager::DrawContollerScreenExtraText(int StartingYPos)
     {
         x_pos = StretchX(240.0f);
         UInt32 TimeForFlash = 1500;  // unused: libGTASA's DWARF (944, const 1500)
+        int8 OptionOrderToDisplay;
 
-        for (int8 OptionOrderToDisplay = FIRST; OptionOrderToDisplay < NUM_OR_ORDER_STATES; OptionOrderToDisplay++)
+        for (OptionOrderToDisplay = FIRST; OptionOrderToDisplay < NUM_OR_ORDER_STATES; OptionOrderToDisplay++)
         {
             ControllerActionText = ControlsManager.GetControllerSettingTextWithOrderNumber(
                 (e_ControllerAction)OptionToDisplay, (eContSetOrder)OptionOrderToDisplay);
