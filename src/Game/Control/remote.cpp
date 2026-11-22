@@ -36,7 +36,8 @@ void CRemote::GivePlayerRemoteControlledCar(float CoorX, float CoorY, float Coor
 
     CCarCtrl::JoinCarWithRoadSystem(pNewCar);
 
-    // stores follow source order: Mission first and the lanes one by one (OldLane, then NewLane), unlike Android
+    // stores follow source order: Mission first, unlike Android. The lane chain's inner OldLane is stored first (its row
+    // 64:58 is OldLane's `=`, so OldLane is second in the text; Android's `OldLane = NewLane = 0;` gives 29, chn)
     pNewCar->AutoPilot.Mission = CAutoPilot::MISSION_NONE;
     pNewCar->AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
     pNewCar->AutoPilot.DrivingMode = CAutoPilot::DRIVINGMODE_STOPFORCARS;
