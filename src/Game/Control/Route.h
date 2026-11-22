@@ -33,7 +33,8 @@ public:
     void From(const CPointRoute &src)
     {
         m_iRouteSize = src.m_iRouteSize;
-        for (int i = 0; i < m_iRouteSize; i++)
+        int i;
+        for (i = 0; i < m_iRouteSize; i++)
             m_routePoints[i] = src.m_routePoints[i];
     }
     static void *operator new(size_t nSize);
@@ -82,7 +83,8 @@ public:
     }
     void Remove(const int index)
     {
-        for (int i = index; i < m_iRouteSize - 1; i++)
+        int i;
+        for (i = index; i < m_iRouteSize - 1; i++)
             m_routePoints[i] = m_routePoints[i + 1];
         m_iRouteSize--;
     }
@@ -131,7 +133,8 @@ public:
     void From(const CPatrolRoute &src)
     {
         m_iRouteSize = src.m_iRouteSize;
-        for (int i = 0; i < m_iRouteSize; i++)
+        int i;
+        for (i = 0; i < m_iRouteSize; i++)
         {
             m_routePoints[i] = src.m_routePoints[i];
             m_anims[i] = src.m_anims[i];
