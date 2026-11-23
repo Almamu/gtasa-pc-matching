@@ -254,6 +254,8 @@ public:
     static bool IsWeaponAGift(eWeaponType);
     AssocGroupId GetAnimGroup() { return m_animGroup; }
     CVector GetWeaponFireOffset() { return m_vecFireOffset; }
+    // libGTASA's DWARF declares this (WeaponInfo.h:324); no libGTASA unit defines it
+    eWeaponSkill GetSkillLevel();
     float GetAnimLoopStart(bool bSet2) { return bSet2 ? m_anim2LoopStart : m_animLoopStart; }
     float GetAnimLoopEnd(bool bSet2) { return bSet2 ? m_anim2LoopEnd : m_animLoopEnd; }
     float GetAnimFireTime(bool bSet2) { return bSet2 ? m_anim2FireTime : m_animFireTime; }
@@ -268,6 +270,8 @@ public:
     float GetWeaponRadius() { return m_fRadius; }
     float GetWeaponLifeSpan() { return m_fLifeSpan; }
     float GetWeaponSpread() { return m_fSpread; }
+    // libGTASA's DWARF declares this (WeaponInfo.h:346); no libGTASA unit defines it
+    AnimationId GetAnimation();
     AssocGroupId GetStealthAnimGroup() { return m_animGroup; }
     int8 GetMeleeCombo() { return m_defaultCombo; }
     // libGTASA's DWARF declares this (WeaponInfo.h:370); no libGTASA unit defines it: a payment (#3499)

@@ -1,6 +1,16 @@
 /* PC only: the stencil shadows, which Android doesn't have, so all of this is written from the asm, and the names are
    made up unless a label gave them */
 
+// the original's file defines d3d8.h's 12 IIDs at 87275c-87281c, after its plain .rdata (MAX_HORIZ_MOUSE_ACCEL and
+// handlingMgr.h's constants) and before birds.cpp's, in its .rdata's run: the DirectX 9.0b SDK's d3d8.h read under
+// INITGUID gives exactly those, in that order, and as cl writes the file's plain .rdata where its last member is, ahead
+// of the game's headers. windows.h comes in ahead of <initguid.h>, or its own headers' GUIDs would be made too, and its
+// MoveMemory macro would rename CMemoryMgr's (controllerconfig.h's #undef). dxguid.lib has the same GUIDs, which LINK
+// would pull and put among the libraries' data
+#include <windows.h>
+#include <initguid.h>
+#include "../../../deps/dx90bsdk/sdk/Include/d3d8.h"
+#undef MoveMemory
 #include <rwcore.h>
 #include <rpworld.h>
 

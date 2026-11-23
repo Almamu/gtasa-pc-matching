@@ -65,6 +65,8 @@ public:
     void HandlePlayerBreath(bool bUnderwater, float fRate);
     // libGTASA's DWARF declares this (PlayerPed.h:88); no libGTASA unit defines it: a payment (#3499)
     void PlayerControlRocketLauncher(CPad *);
+    // libGTASA's DWARF declares this (PlayerPed.h:90); no libGTASA unit defines it
+    void PlayIdleAnimations(CPad *);
     void SetRealMoveAnim();
     void SetPlayerMoveBlendRatio(CVector *pvecTarget);
     void MakeGroupRespondToPlayerTakingDamage(const CEventDamage &eventDamage);

@@ -212,6 +212,8 @@ public:
     virtual CTask *CreateNextSubTask(CPed *pPed);  // vtable 10
     virtual CTask *CreateFirstSubTask(CPed *pPed);  // vtable 11
     virtual CTask *ControlSubTask(CPed *pPed);  // vtable 12
+    // libGTASA's DWARF declares this (TaskAttack.h:753); no libGTASA unit defines it
+    void ContinueFightAttack(uint8);
 private:
     CTask *CreateSubTask(const int iSubTaskType);
 };
@@ -338,12 +340,18 @@ public:
     int8 m_nLastCommand;  // 0x27
     CTaskSimpleFight(CEntity *, int, uint32);
     virtual ~CTaskSimpleFight();
+    // libGTASA's DWARF declares this (TaskAttack.h:160); no libGTASA unit defines it
+    static void Shutdown();
     virtual CTask *Clone() const;
     virtual int GetTaskType() const;
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
     virtual bool ProcessPed(CPed *pPed);
     bool ControlFight(CEntity *pTargetEntity, int8 nCommand);
+    // libGTASA's DWARF declares this (TaskAttack.h:173); no libGTASA unit defines it
+    CEntity *GetTargetEntity() const;
     float GetRange() const;
+    // libGTASA's DWARF declares this (TaskAttack.h:187); no libGTASA unit defines it
+    bool GetIsFinished() const;
     int8 GetCurrentCombo() const { return m_nComboSet; }
     float GetAttackRange() const
     {
@@ -487,6 +495,8 @@ public:
     bool ControlGunMove(CVector2D *pMoveVec);
     void SetBurstLength(int16 nBurstLength) { m_nBurstLength = nBurstLength; }
     virtual bool SetPedPosition(CPed *pPed);
+    // libGTASA's DWARF declares this (TaskAttack.h:332); no libGTASA unit defines it
+    CEntity *GetTargetEntity() const;
     CWeaponInfo *GetWeaponInfo() { return m_pWeaponInfo; }
     int8 GetCurrentCommand() const { return m_nLastCommand; }
     bool GetDoneFiring() const
@@ -965,6 +975,8 @@ public:
     }
     virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_GANG_DRIVEBY; }  // vtable 5
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);  // vtable 7
+    // libGTASA's DWARF declares this (TaskAttack.h:1250); no libGTASA unit defines it
+    int8 GetCurrentCommand() const;
     virtual bool ProcessPed(CPed *pPed);  // vtable 9
     static void FinishAnimGangDriveByCB(CAnimBlendAssociation *pAnim, void *pData);
     const CEntity *GetTargetEntity() const { return m_pTargetEntity; }

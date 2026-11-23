@@ -189,6 +189,8 @@ public:
     bool GetUsesCollision() const { return m_nFlags.bUsesCollision; }
     bool GetIsStatic() const { return m_nFlags.bIsStatic || m_nFlags.bIsStaticWaitingForCollision; }
     void SetIsBackfaceCulled(bool bBackfaceCulled) { m_nFlags.bBackfaceCulled = bBackfaceCulled; }
+    // libGTASA's DWARF declares this (Entity.h:227); no libGTASA unit defines it
+    bool GetIsBackfaceCulled() const;
     void SetWasPostponed(bool bWasPostponed) { m_nFlags.bWasPostponed = bWasPostponed; }
     void SetIsStuck(bool bIsStuck) { m_nFlags.bIsStuck = bIsStuck; }
     bool GetIsStuck() const { return m_nFlags.bIsStuck; }
@@ -203,6 +205,8 @@ public:
     void UpdateRpHAnim();
     void SetType(int32 nType) { m_info.nType = nType; }
     bool IsVisible();
+    // libGTASA's DWARF declares this (Entity.h:276); no libGTASA unit defines it
+    bool IsVisibleComplex();
     bool GetIsVisible() const { return m_nFlags.bIsVisible; }
     void SetIsVisible(bool bIsVisible) { m_nFlags.bIsVisible = bIsVisible; }
     bool GetIsTypeBuilding() const { return m_info.nType == ENTITY_TYPE_BUILDING; }

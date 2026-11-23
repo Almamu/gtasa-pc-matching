@@ -74,6 +74,33 @@ the wizards name typeStaticLibrary; 4 is VCProjectEngine's value for it); the /Y
 files that use them; the custom build steps running from the project's folder; and the IDE's command lines being the
 ones the journal entry (2026-11-23, vs02) played under wine.
 
+## The post-build step
+
+What no linker gives the game's exe is `tools/postlink.py`, which runs on any linked exe and its map, ld's or LINK
+7.0's (#3737). `build.py` runs it on each of its links, and VS.NET 2002's Matching configuration will call it as its
+post-build step once LINK 7.0 links the matching exe (#3736):
+
+```bat
+python tools\postlink.py <LINK's exe> <its /MAP> build\gta_sa_original.exe --objects <the game's object folder>
+python tools\postlink.py <LINK's exe> <its /MAP> build\gta_sa.exe --patched --objects <the game's object folder>
+```
+
+One link gives both exes. The first is the compact exe, held to `config/gta_sa.sha256`; the second, with
+`--patched`, is the patched one, held to `config/gta_sa_patched.sha256`. Each step exits 1 if its exe isn't that, so
+the IDE reports a failed build. In order, it runs:
+
+| Pass | Tool | What it does | Needs |
+|---|---|---|---|
+| iat | `tools/iat.py` | writes the dump's IAT (asm/imports' values) over the linker's, after checking that each slot is the same import | the linker's IAT with the original's imports in the original's order |
+| securom | `tools/securom.py` | SecuROM's re-encoding of the dual and equivalent functions (with `--patched`, only those `config/dual-patch.csv` has no bytes for) | each function's address from the map; for LINK's map, the size of its code from its object, which is why it takes `--objects` |
+| header | `tools/fix-pe-header.py` | the game's headers, `config/pe-header.bin` | the original's section layout; it warns if the link's is different |
+| truncate | `postlink.py` | ends the file where those headers say it ends, dropping the uninitialised data ld writes | nothing |
+
+A library member's object is found by its member name (`game:File.obj` is `File.obj` in the folder). Both of
+build.py's naming (`src_Game_..._File.obj`) and an IDE's (`File.obj`) work. `--keep-going` skips a pass that refuses
+the link and runs the rest, for measuring a link that doesn't match yet. Today's LINK 7.0 output
+(`tools/link7.py`) is like that, as ROADMAP.md's Phase 2 says.
+
 ## What it needs
 
 - **Python 3** (3.8 or later). `ide.cmd` runs it with `GTASA_PYTHON` if that's set (a full path to `python.exe`),

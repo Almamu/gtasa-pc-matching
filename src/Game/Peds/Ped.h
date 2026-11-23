@@ -399,6 +399,8 @@ public:
     void GiveWeaponWhenJoiningGang();
     void ClearLookFlag();
     void SetShootingAccuracy(uint8 nShotAcc) { m_nShootingAccuracy = nShotAcc; }
+    // libGTASA's DWARF declares this (Ped.h:936); no libGTASA unit defines it
+    CEntity *GetMagnetizeTarget();
     void SetPedType(int32 PedType) { m_nPedType = PedType; }
     void StopNonPartialAnims();
     void RestartNonPartialAnims();
