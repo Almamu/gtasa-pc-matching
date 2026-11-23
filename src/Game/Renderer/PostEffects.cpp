@@ -1938,13 +1938,14 @@ void CPostEffects::Render()
             CFileMgr::SetDirMyDocuments();
             uint32 file_count = 1;
             sprintf(gString, "Gallery\\gallery%d.jpg", file_count);
-            FILE *fp = fopen(gString, "r");
-            while (fp)
+            // the file is opened in the `while` test, as libGTASA has it: fp's declaration line (DWARF 3106) has no
+            // code, and both of the loop's fopen calls sit on the test's row (3107:18, the test at :5)
+            FILE *fp;
+            while ((fp = fopen(gString, "r")))
             {
                 file_count++;
                 sprintf(gString, "Gallery\\gallery%d.jpg", file_count);
                 fclose(fp);
-                fp = fopen(gString, "r");
             }
             JPegCompressScreenToFile(TheCamera, gString);
             CFileMgr::SetDir("");

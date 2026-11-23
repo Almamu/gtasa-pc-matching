@@ -1086,8 +1086,11 @@ void CAERadioTrackManager::AddDJBanterIndexToHistory(Int8 Station, Int32 DJBante
 
 Bool8 CAERadioTrackManager::IsVehicleRadioActive()
 {
-    tVehicleAudioSettings *pSettings = CAEVehicleAudioEntity::StaticGetPlayerVehicleAudioSettingsForRadio();
-    if (pSettings)
+    // the settings are fetched in the `if` test, as libGTASA has it: pSettings' declaration line (DWARF 3419) has
+    // no code, and row 3421 holds the call (:18) on the test's own row, `(pSettings = ` after the test's column (:5)
+    tVehicleAudioSettings *pSettings;
+
+    if ((pSettings = CAEVehicleAudioEntity::StaticGetPlayerVehicleAudioSettingsForRadio()))
     {
         if (pSettings->RadioType == AE_RADIO || pSettings->RadioType == AE_RADIO_ES ||
             pSettings->RadioType == AE_RADIO_OFF)
