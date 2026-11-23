@@ -36,6 +36,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4636e0,src/Game/Control/script.cpp,??1CTaskSimpleFinishBrain@@UAE@XZ,matching,16,90,,,,
 4636f0,src/Game/Control/script.cpp,?SetIsWarpingPedIntoCar@CTaskSimpleCarSetPedInAsDriver@@QAEXXZ,matching,16,90,,,,
 463700,src/Game/Control/script.cpp,?DisableAllEntryExits@CEntryExitManager@@SAX_N@Z,matching,16,90,,,,
+463710,src/Game/Control/script.cpp,?GetShopLoaded@CShopping@@SAPBDXZ,matching,16,90,,,,
 463720,src/Game/Control/script.cpp,?EnableAmbientCrime@CLoadMonitor@@QAEXXZ,matching,16,90,,,,
 463730,src/Game/Control/script.cpp,??0stuck_car_data@@QAE@XZ,matching,16,90,,,,
 463740,src/Game/Control/script.cpp,??0script_sphere_struct@@QAE@XZ,matching,16,90,,,,

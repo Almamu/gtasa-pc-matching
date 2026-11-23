@@ -304,10 +304,10 @@ def compile_logged(options):
             with open(os.path.join(work, "pch.h"), "w") as f:
                 f.write(build.PCH_HEADER)
             with open(os.path.join(work, "pch.cpp"), "w") as f:
-                f.write('#include "pch.h"\n')
+                f.write(build.PCH_UNIT.format(name="pch.h"))
             pch = ["/FIpch.h", "/Yupch.h", "/Fppch.pch"]
         command = [os.path.join(copy, "CL.EXE")] + flags + includes + pch + ["/Foorder.obj", vc7.winpath(os.path.abspath(options.source))]
-        first = [os.path.join(copy, "CL.EXE")] + flags + includes + ["/Ycpch.h", "/Fppch.pch", "/Fopch.obj", "pch.cpp"]
+        first = [os.path.join(copy, "CL.EXE")] + flags + includes + ["/Yc", "/Fppch.pch", "/Fopch.obj", "pch.cpp"]
         if not vc7.WINDOWS:
             env["WINEPREFIX"] = os.path.join(OUTPUT, "wine")
             command.insert(0, "wine")

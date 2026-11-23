@@ -1889,8 +1889,8 @@ bool8 CPopulation::AddPedAtAttractor(int32 pedModelIndex, C2dEffect *pEffect, CV
     {
         if (GetPedAttractorManager()->HasQueueTailArrivedAtSlot(pEffect, pEntity))
         {
-            pPed = AddPed(((CPedModelInfo *)CModelInfo::GetModelInfo(pedModelIndex))->GetDefaultPedType(),
-                          pedModelIndex, effectPos, false);
+            ePedType pedType = ((CPedModelInfo *)CModelInfo::GetModelInfo(pedModelIndex))->GetDefaultPedType();
+            CPed *pPed = AddPed(pedType, pedModelIndex, effectPos, false);
             if (pPed)
             {
                 pPed->SetCharCreatedBy(RANDOM_CHAR);

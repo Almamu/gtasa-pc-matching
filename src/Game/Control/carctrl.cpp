@@ -266,9 +266,11 @@ void CCarCtrl::SetUpDriverAndPassengersForVehicle(CVehicle *pNewVehicle, Int32 C
     int nPassengers = MinPassengers;
     for (iRandom = MinPassengers; iRandom < nMaxPassengers; iRandom++)
     {
-        // RV (#3296): libGTASA's `const float f` and its if (DWARF 1930, Android's text) give other bytes here (rmt,
-        // rvn, 2026-11-21)
-        nPassengers += CGeneral::GetRandomNumberInRange(0.0f, 1.0f) < 0.125f;
+        // (rvs) libGTASA's `const float f` (DWARF 1930, its range [+7a,+8c) from the compare) and the compare and
+        // conditional increment at 1931:15, the `+=`: an r15c splice of this text gives both, and Android's `if (f <
+        // 0.125f) nPassengers++;` puts them at the condition's column. Was an RV note (rmt, rvn): the if was tried
+        const float f = CGeneral::GetRandomNumberInRange(0.0f, 1.0f);
+        nPassengers += f < 0.125f;
     }
     nPassengers = MIN(nPassengers, nMaxPassengers);
 

@@ -764,7 +764,7 @@ void CTrain::SetTrainSpeed(CTrain *pTrain, float NewSpeed)
 
 void CTrain::SetTrainCruiseSpeed(CTrain *pTrain, float NewSpeed)
 {
-    pTrain->AutoPilot.CruiseSpeed = (UInt8)NewSpeed;
+    pTrain->AutoPilot.CruiseSpeed = NewSpeed;
 }
 
 CTrain *CTrain::FindCaboose(CTrain *pEngine)
@@ -1711,7 +1711,7 @@ void CTrain::ProcessControl()
                         }
                     }
                 }
-                else if (CTimer::GetTimeInMilliseconds() - m_StopAtStationTimer < (UInt32)iStopAtStationDuration + 8000)
+                else if (CTimer::GetTimeInMilliseconds() - m_StopAtStationTimer < iStopAtStationDuration + 8000)
                 {
                     DesiredSpeed = 0.0f;
                     if (m_nTrainFlags.bAtStation)
@@ -1725,8 +1725,7 @@ void CTrain::ProcessControl()
                         }
                     }
                 }
-                else if (CTimer::GetTimeInMilliseconds() - m_StopAtStationTimer <
-                         (UInt32)iStopAtStationDuration + 12000)
+                else if (CTimer::GetTimeInMilliseconds() - m_StopAtStationTimer < iStopAtStationDuration + 12000)
                 {
                     if (m_nTrainFlags.bAtStation)
                     {

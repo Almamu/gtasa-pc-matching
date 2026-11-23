@@ -218,8 +218,12 @@ void CGameLogic::Update()
         OldTimeSinceEvent = CTimer::GetPreviousTimeInMilliseconds() - TimeOfLastEvent;
         TimeSinceEvent = CTimer::GetTimeInMilliseconds() - TimeOfLastEvent;
 
-        // RV (#3296): libGTASA's row (309:35, here and at 429/633) puts `OldTimeSinceEvent <= 3000` first; PC tests
-        // TimeSinceEvent first and only then reads the previous time (442dc1/4430d5/443467), so PC's && order is this.
+        // (rvs) PC tests TimeSinceEvent first and only then reads the previous time (442dc1/4430d5/443467). libGTASA's
+        // order is the same: r15c compiles this `&&` to libGTASA's code, the OldTimeSinceEvent compare first (309:35,
+        // here and at 429/633) and the TimeSinceEvent one at line 0, both at the `&&`'s column, and that column is the
+        // same as the next test's (315:35, `TimeSinceEvent > 3000 &&`), which Android's `OldTimeSinceEvent <= 3000 &&`
+        // order can't give (4 apart). Ours sit 6 columns left of libGTASA's on all six of these lines, as if the first
+        // operand were spelt longer. Was an RV note (rvn), which read the source order from the instruction order
         if (TimeSinceEvent > 3000 && OldTimeSinceEvent <= 3000)
         {
             TheCamera.SetFadeColour(0, 0, 0);
