@@ -48,3 +48,45 @@ can't show the product's order. PC's code (`fild`/`fmul`/`fstp qword`, 5593d4-55
 conversion is mobile's, and Stats.cpp:1147 keeps Android's `inum1 * 0.4536f` with an RV note.
 Extend the operator-order test with these anchors, and with fused multiply-adds, before going back to opo's 108
 rows.
+
+**An explicit cast is the same, and shows only as a shift (cvc, #3911).** cvc compiled test snippets with r15c and
+libGTASA's flags (`~/.cache/gtasa-pc/fm/cvc/kit/oracle/oracle.py`) and read every instruction's line and column. An
+int-to-float or float-to-int conversion sits at the start of the operand it converts, whether a cast is written or
+not. `(Int32)(x * k)` puts the float-to-int at the inner `(`, `Int32(x * k)` puts it at `x`, and `(float)p->n` puts
+it at `p`. No conversion ever takes the cast's own bracket. So the only trace a cast leaves is the shift it gives every
+column after it on the line. The loads follow the same idea:
+
+- `p->f` loads at the member name
+  ([11-20-2353](2026-11-20-2353-a-member-loads-column-shows-which-pointer-it-was-read-through.md));
+- a cast or converted operand loads at the operand's start (`(float)p->n` at `p`);
+- an array element (`gArr[i]`, `p->arr[i]`) and a member of a global struct (`gS.v.z`) load at the base's start.
+
+Every token of a macro, its argument's included, takes the macro name's column
+([11-23-0230](2026-11-23-0230-a-macros-operations-take-the-macro-names-column-and-an-operator-outside-it-keeps-its-own-so-the-columns-show-the-operand-order.md)),
+so a conversion inside a macro is no anchor. And `w * 2.0f` is no multiply: clang makes it `vadd w, w` at the `*`'s
+column, with `w`'s load at `w`. So the load's column, left or right of the `vadd`, shows the order that the operator
+column alone can't.
+
+cvc landed 15 statements in 9 files with these anchors, all with the same bytes. Each column's instructions now match
+libGTASA's at the row's pinned offset. Some of them (re-read with `lines.py --cols` for this file; our lines as on main
+5af605d2c):
+
+| ours | function | change | libGTASA's row |
+|---|---|---|---|
+| Quaternion.cpp:42 | `CQuaternion::Get(RwV3d *, float *)` 59c230 | `ACos(w * 2.0f)` to `ACos(2.0f * w)` | 232: `vadd s0, s0, s0` (4504da) at :33, `w`'s `vldr` (4504d4) at :35, after it |
+| script.cpp:3348 | `CTheScripts::Init` 468d50 | `= (float)RsGlobal.screenWidth` to `= RsGlobal.screenWidth` | 3467: `vstr` at :43, the `vldr` and `vcvt.f32.s32` at :45, right after `= ` |
+| Ropes.cpp:222 | `CRope::UpdateWeightInRope` 5561b0 | `Diff * (float)(i - FixedAtNode)` to `Diff * (i - FixedAtNode)` | 383: the `subs` and `vcvt.f32.s32` at :34, the bracket; `FixedAtNode`'s `ldrb` at :39 |
+| streaming.cpp:259 | `CStreaming::IsInitialised` 407600 | `return (bool)ms_bIsInitialised;` to `return ms_bIsInitialised;` | 457: `ldr`/`cmp`/`movne` at :9, right after `return ` |
+| Transmission.cpp:33 | `cTransmission::InitGearRatios` 6d0460 | `1.0f / m_nNumberOfGears` to `1.0f / (float)m_nNumberOfGears` | 57: `vdiv` at :29, the `ldrb` and `vcvt.f32.u32` at :38, 7 (`(float)`) after the operand's start |
+| specialfx.cpp:1488 | `CBulletTraces::Render` 723c10 | `(float)lifeTime / (float)...` loses its first cast only | 1369: `lifeTime`'s `vcvt.f32.u32` at :22, `vdiv` at :31, `LifeTime`'s at :40 |
+
+The rest are `CTaskComplexReactToAttack::CreateSubTask`'s two `(int)m_fDamage` (TaskAttack.cpp:2235/2237, rows
+5069/5071) and the six `= (float)ScriptParams[n]` of CREATE_BIRDS in script11.cpp's `ProcessCommands2100To2199`.
+cvc's table is in `~/.cache/gtasa-pc/fm/cvc-result.txt`.
+
+On opo's 152 rows that one length change also fits, cvc compared the instructions column by column against each
+candidate text (`kit/altdec.py`). Only Quaternion::Get was proven. In 117, the swap and ours with one other length both
+explain every column. In 21 the swap is ruled out. The remaining 13 fit neither, don't compile or span lines. A `vmla`
+or `vmls` needs no special case at this level, as each column's set of instructions carries it. Casts whose shift fits
+more than one spelling stayed leads: PostEffects.cpp's `DrawQuadSetPixelUVs` (row 280, +8), zonecull.cpp's corner
+lines (+6), fxEmitter.cpp's `m_zRot` and InteriorShop.cpp rows 161/207.

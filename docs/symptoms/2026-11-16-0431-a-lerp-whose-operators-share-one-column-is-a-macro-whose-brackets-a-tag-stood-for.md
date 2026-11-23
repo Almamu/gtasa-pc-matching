@@ -37,3 +37,8 @@ row is 0:18, and 18 is the column of the row before it (3099:18, the `strb` at 3
 isn't evidence for any one line
 ([11-14-0243](2026-11-14-0243-a-line-0-row-on-plain-code-is-two-copies-clang-hoisted-or-merged.md)). Only Android's
 and ProcessSlerp's forms suggest the macro there.
+
+The product in `UNK_MACRO_51A740` changed after this: rsw10 (#3917) wrote it `(a) + (t) * ((b) - (a))`, because only
+that order lets the z lines' tails merge as libGTASA's do. mbo (#3922) found 51B850's outer order pinned the same way.
+How the rows show a one-column macro's order is in
+[11-23-1012](2026-11-23-1012-a-one-column-macros-operand-order-shows-only-in-which-lines-keep-rows-and-a-ternary-macros-arm-order-in-its-conditional-moves-condition-code.md).

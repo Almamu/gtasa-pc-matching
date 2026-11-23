@@ -76,3 +76,15 @@ that fits, round any node. Only sites with exactly one placement landed. brk lef
 
 brk also left 825 insertion candidates unverified, because one length change explains the row as well. The kit and
 lists are in `~/.cache/gtasa-pc/fm/brk/` (`README.txt`, `leads.txt`).
+
+**Pin the row's depth from a neighbouring row before reading a shift (aud31, #3919).** Work out the line's
+indentation from a row of the same block whose shape is fixed, then compute where the bare text's tokens fall at that
+depth. Don't take the offset from the row itself. In `DrawScriptSpritesAndRectangles`, the rows for script.cpp:1022-1023
+are 3063 and 3064, with the `vmul` at :18 and the `vadd`/`vsub` at :31. The `x2 += CentreX;` row below them, 3065, has
+its `vadd` at :9, which puts the block at five tabs. At that depth the bare `x2 = Width * cos_float + ...` puts the
+`*` at 17 and the `+` at 29, so the bracket moves them by +1 and +2. brk's comment had pinned the row one column to
+the left. That reading kept the `*` where it was and moved the `+` by one, and both doc33's table and the comment
+copied it. aud31 fixed both. aud31 re-checked brk's twelve sites with every row pinned this way. Each still had
+exactly one placement. ProcessOpenDoor (6d56c0) has five more `fCurrTime > ... &&` tests, rows 11187:42, 11215:43,
+11241:42, 11292:43 and 11411:48. At the pinned depth, each puts the `&&` two after the bare text, as the two that
+landed do. But each row has only the `&&` column, so `(a > b) &&` and `a > (b) &&` fit them alike, and they stay leads.
