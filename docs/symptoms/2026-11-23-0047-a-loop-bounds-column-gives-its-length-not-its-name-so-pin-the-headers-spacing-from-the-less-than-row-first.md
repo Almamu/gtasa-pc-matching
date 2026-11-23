@@ -35,3 +35,17 @@ for their rows, so the real name is another, unknown one: pathfind.cpp's `PATH_M
 `NUM_PATH_MAP_AREA_X`/`_Y` (16) and `NUM_PATH_MAP_AREAS` (15), clouds.cpp's `NUM_MOVING_FOG` (6) and
 `NUM_VOLUMETRIC_CLOUDS` (16), watercannon.cpp's `NUM_WATERCANNON_POINTS` (19) and `AE_AIRCRAFT_FRONT_TO_REAR_LEAKAGE`
 (13, five functions). A name that only has the right length isn't evidence; it is #3299's marked invention at best.
+
+**A step that looks like a shorter name can be swapped operands (lds15, #3870).** Check every column of the row
+against the other operand's length before reading a name's length off it. `AE_AIRCRAFT_FRONT_TO_REAR_LEAKAGE`, listed
+above as too long, isn't. In `CAEVehicleAudioEntity::ProcessPlayerProp` libGTASA's row 6359 is [29 45 82]: the `-` at
+29, the multiply at 45 and the multiply by the volume at 82. That is 13 characters from the `-` to the
+first `*`, which is `xy_normalised`, and 33 from there to the last `*`, which is the DWARF variable
+(`_ZL33AE_AIRCRAFT_FRONT_TO_REAR_LEAKAGE`, declared at 5769). So the original wrote `(1.0f - xy_normalised *
+AE_AIRCRAFT_FRONT_TO_REAR_LEAKAGE)`, and cnm's 13-character name was the other operand. lds15 swapped the operands in
+the five functions (AEVehicleAudioEntity.cpp:5371, 5577, 5876, 5993, 6459), same bytes. The other names above stay
+leads: pathfind's have steady lengths but no backed spelling, and clouds' and watercannon's rows disagree with each
+other.
+
+`NUM_BIG_MESSAGE_ROWS` isn't blocked any more. dod2 (#3862) landed it with its combination of DWARF-only declarations
+([11-19-2311](2026-11-19-2311-a-count-payment-is-a-declaration-libgtasas-dwarf-has-and-no-libgtasa-unit-defines.md)).

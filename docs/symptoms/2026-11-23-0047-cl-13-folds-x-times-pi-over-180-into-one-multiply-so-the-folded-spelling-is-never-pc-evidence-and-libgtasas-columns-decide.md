@@ -21,3 +21,34 @@ each: the macro's inner `(x)` can move the multiply in PC's schedule
 ([11-13-2310](2026-11-13-2310-degtorads-inner-brackets-delay-the-angles-fmul.md)), and a constant worked out at file
 scope rounds differently from a literal
 ([11-21-0355](2026-11-21-0355-a-degree-constant-one-ulp-apart-in-pc-and-libgtasa-was-an-expression-cl-folds-in-double-and-clang-per-float-op.md)).
+
+**deg (#3869) swept all 323 sites** (`~/.cache/gtasa-pc/fm/deg/kit/`: `sites.py` finds them, `an.py` reads libGTASA's
+multiply and divide by PI, 180 or their quotient per row). Where the row puts both at one column, it landed the macro in
+16 functions of 11 files, the same bytes in each, with #3299's marker and the define in the file:
+gamelogic.cpp's UpdateSkip, five sites in script10.cpp's two ProcessCommands, script13.cpp and two in script4.cpp,
+Camera.cpp's AvoidTheGeometry and Process_FollowPedWithMouse, cutscenecamera.cpp's Process_FlyBy, Weapon.cpp's
+FireAreaEffect and DoDriveByAutoAiming, handlingMgr.cpp's eight conversions (line-diff 0.877 and 0.852 to 1.0),
+QuadBike.cpp's ProcessAI, Shadows.cpp's StoreRealTimeShadow and Ped.cpp's PreRenderAfterTest. Two of them were Maths.h's
+constant `* RADTODEG` (script10's GET_CAR_PITCH, Weapon.cpp's FireAreaEffect). The rows sort the other spellings too. A
+single multiply by the folded constant with no divide is the pre-folded spelling, and stays (cargen, trafficlights,
+GetAngleBetweenPoints, IKChain, fxEmitter, occlusion and others). Two columns is the expression written out (ProcObjects,
+QuatToEuler). The 190 existing macro uses all have their multiply and divide at one column, and a constant argument
+folds to one load, which says nothing. How the columns read with an operator outside the macro, and with a conversion
+that has no row, is in
+[11-23-0230](2026-11-23-0230-a-macros-operations-take-the-macro-names-column-and-an-operator-outside-it-keeps-its-own-so-the-columns-show-the-operand-order.md)
+and
+[11-23-0230](2026-11-23-0230-clang-reuses-a-repeated-conversions-value-only-for-the-same-expression-so-a-conversion-with-no-row-of-its-own-has-the-form-of-the-one-it-reuses.md).
+
+**The macro's brackets can still change cl's x87 order, so try-func every site.** Two sites have rows that back the
+macro and bytes that rule it out, and stay as they are, untagged for now (they want #3818 tags):
+
+- `CCam::Process_AimWeapon` (521500) has `fScreenAngle = (PI / 180.0f) * (FOV * 0.5f);` (Camera.cpp:10219). Row 1968:18
+  has the multiply by 0.5, the multiply by PI and the divide all at one column, which is `DEGTORAD(FOV * 0.5f)`. That
+  and `DEGTORAD(0.5f * FOV)` both give 14 other bytes: cl needs PI/180 loaded first. Camera.cpp's two other sites
+  (:1071, :4335) do take `DEGTORAD(Cams[ActiveCam].FOV * 0.5f)`.
+- `CBike::ProcessControl` (6b9250) keeps `(pHandling->fSteeringLock * PI / 180.0f)` at Bike.cpp:1244 and 1527, where
+  rows 2548:59 and 2890:34 are one column. The comment there (Bike.cpp:1241-1242) says the macro's bracket round the lone
+  load swaps a magnitude's two products further down, 6 bytes with one site and 14 with both.
+
+Skipped: script2's GET_CHAR_HEADING and script9's DETACH cases (mobile converts elsewhere), and script9's ATTACH cases,
+whose three conversions are cross-jumped into one tail with row 0.

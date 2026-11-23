@@ -109,3 +109,19 @@ bound was a 29-character name, not `8`. That assumed our spacing and was wrong (
 the `for` + 9, the tight `for(i=0;i<`, so the bound has 36 characters, `CPedGroupMembership::MAX_NUM_MEMBERS`. unr
 landed it in nine loops of taskallocator.cpp, same bytes (taskallocator.cpp:630 and 656 among them); see
 [11-23-0047](2026-11-23-0047-a-loop-bounds-column-gives-its-length-not-its-name-so-pin-the-headers-spacing-from-the-less-than-row-first.md).
+
+**fin's skipped loops, re-run with unr's rule (fin2, #3861).** fin2 re-ran fin's scan without the unrolled-loop
+exclusion over 1,786 functions (`~/.cache/gtasa-pc/fm/fin2/`: `scan3.py` dumps every counter, and `classify.py`
+compares the kind as well as the depth: a counter alone in its block, or one sharing a block or at function scope).
+The kind check found no site the depth check had missed. Each new landing was a fin flag that fin had skipped as
+unrolled, undetermined or held, all the same bytes:
+
+- `CCheat::MayhemCheat` (439b20): `int i;` and `int k;` on their own lines (cheat.cpp:882, 897). Our for-init `i`
+  leaned on cl's old for scope to reuse the loop's `i` after it, which clang can't compile.
+- `CPopulation::AddToPopulation` (614720): the sunbather loop's `int k;` after `bool bHit;` (Population.cpp:2762),
+  flat with bHit in one block (1687, 1688).
+- `CPopulation::PlaceCouple` (613d60): `int k;` (Population.cpp:2303), flat with z and pHitObjects, the body's block at
+  the declaration + 3.
+
+A constructor body is a block either way, so fin2 skipped those. `COctTree::NoOfChildren` (5a6de0) is a lead. Its
+abstract DIE has `i` and `no` flat on one declaration line, but the DIE order doesn't give their order in the line.
