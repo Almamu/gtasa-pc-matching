@@ -854,7 +854,9 @@ void CTaskComplexWalkRoundBuildingAttempt::ComputeMoveDir(const CPed &ped, CVect
 
     if (vMoveDir.MagnitudeSqr() < 1.0e-8f)
     {
-        vMoveDir = ped.GetMatrix().GetRight();
+        // through m_pMat: the original has no copy of CMatrix's const GetRight, which ped's GetMatrix() would call
+        // (#3901)
+        vMoveDir = ped.m_pMat->GetRight();
     }
     else
     {
@@ -1238,7 +1240,8 @@ bool CTaskSimpleKillPedWithCar::ProcessPed(CPed *pPed)
     vDiff.FromSubtract(vPedPos, vVehPos);
 
     const CMatrix &mat = *m_pVehicle->m_pMat;
-    const float fDistLat = DotProduct(vDiff, mat.GetRight());
+    // the right vector through m_pMat, not mat: the original has no copy of CMatrix's const GetRight (#3901)
+    const float fDistLat = DotProduct(vDiff, m_pVehicle->m_pMat->GetRight());
     const float fDistLong = DotProduct(vDiff, mat.GetForward());
     const float fDistVert = DotProduct(vDiff, mat.GetUp());
 
