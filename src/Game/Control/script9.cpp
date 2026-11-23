@@ -961,7 +961,9 @@ int32 CTheScripts::AddScriptCheckpoint(float NewX, float NewY, float NewZ, float
     vecPointAt = CVector(PointAtX, PointAtY, PointAtZ);
 
     // types 0-2 are tubes, 3-8 tori (drawn more transparent). PC's tube is (255, 0, 0, 32), where Android's
-    // COLMISSIONTUBE has an alpha of 100
+    // COLMISSIONTUBE has an alpha of 100. Android reads COLMISSIONTUBE and COLMISSIONTORUS here (its script9.cpp:652-665):
+    // that gives these bytes, but under the precompiled header cl puts the two copies in this file's .rdata torus first,
+    // where the original's (85a32c) has the tube first (without it, they come tube first), so the copies stay in asm/
     switch (CheckpointType)
     {
     case 0:
