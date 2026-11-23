@@ -68,7 +68,7 @@ CEvent *CEventGroup::Add(CEvent &rEvent, const bool bForcePersistence)
     if (m_pPed)
     {
         bool bInformGroup = false;
-        bool bWillRespond = true;
+        bool bAcceptEvent = true;
         bool bInformFrnds = false;
         bool bLookAt = false;
         if (rEvent.HasEditableResponse())
@@ -82,7 +82,7 @@ CEvent *CEventGroup::Add(CEvent &rEvent, const bool bForcePersistence)
             rEventEditableResponse.ComputeResponseTaskType(m_pPed, false);
             if (!rEventEditableResponse.WillRespond() &&
                 !(rEvent.GetEventType() == CEventTypes::EVENT_DAMAGE && rEventEditableResponse.m_bWitnessedFirstHand))
-                bWillRespond = false;
+                bAcceptEvent = false;
         }
         if (!rEvent.AffectsPed(m_pPed))
             return NULL;
@@ -99,7 +99,7 @@ CEvent *CEventGroup::Add(CEvent &rEvent, const bool bForcePersistence)
             rEventEditableResponse.InformVehicleOccupants(m_pPed);
         }
         m_pPed->GetPedIntelligence()->RecordEventForScript(rEvent.GetEventType(), rEvent.GetEventPriority());
-        if (!bWillRespond)
+        if (!bAcceptEvent)
             return NULL;
     }
     if (m_iNoOfEvents < MAX_NUM_EVENTS)
@@ -315,7 +315,7 @@ void CEventGlobalGroup::AddEventsToGroup(CPedGroup *pPedGroup)
 
 float CEventGlobalGroup::GetSoundLevel(CEntity *pCause, CVector &vecPos)
 {
-    float fSoundLevel = 0.0f;
+    float fNoiseTotal = 0.0f;
     for (int i = 0; i < m_iNoOfEvents; i++)
     {
         CEntity *pSource = m_events[i]->GetSourceEntity();
@@ -323,8 +323,8 @@ float CEventGlobalGroup::GetSoundLevel(CEntity *pCause, CVector &vecPos)
         {
             float fLevel = m_events[i]->GetSoundLevel(pCause, vecPos);
             if (fLevel > 0.0f)
-                fSoundLevel += CEvent::CalcSoundLevelIncrement(fSoundLevel, fLevel);
+                fNoiseTotal += CEvent::CalcSoundLevelIncrement(fNoiseTotal, fLevel);
         }
     }
-    return fSoundLevel;
+    return fNoiseTotal;
 }

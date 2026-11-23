@@ -93,17 +93,17 @@ CHeli::CHeli(int nModelIndex, UInt8 CreatedBy)
 
     m_nSwatOnBoard = 4;
 
-    for (int32 i = 0; i < 4; i++)
-        m_SwatRopeActive[i] = false;
+    for (Int32 C = 0; C < 4; C++)
+        m_SwatRopeActive[C] = false;
 
     m_LastSearchLightSample = CTimer::GetTimeInMilliseconds();
 
     // libGTASA: the loop's counter is declared on line 109 and the body's first row (111) is m_OldSearchLightX's store
     // at the line's start: a braced body, X first
-    for (int32 i = 0; i < 6; i++)
+    for (int32 C = 0; C < 6; C++)
     {
-        m_OldSearchLightX[i] = 0.0f;
-        m_OldSearchLightY[i] = 0.0f;
+        m_OldSearchLightX[C] = 0.0f;
+        m_OldSearchLightY[C] = 0.0f;
     }
 
     m_LastTimeSearchLightWasTooFarAwayToShoot = 0;

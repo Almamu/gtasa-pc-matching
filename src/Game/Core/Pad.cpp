@@ -1805,22 +1805,24 @@ char *CPad::EditString(char *pString, Int32 MaxStringLength)
 RwInt32 *CPad::EditCodesForControls(RwInt32 *pRwKeyCode, Int32 MaxCodeLength)
 {
     *pRwKeyCode = rsNULL;
+    Int32 Key;
 
-    for (Int32 C = 0; C < 255; C++)
+    for (Key = 0; Key < 255; Key++)
     {
         // RV: libGTASA inlines GetKeyJustDown here (inlined call at line 4469; Android's
         // `GetPad(0)->GetKeyJustDown(Key)`), but GetKeyJustDown(char) truncates the int counter (cl gives a movzx per
         // key), where PC indexes the key states with the int itself (Android's form: 0x5ee bytes against 0x5d0)
-        if (NewKeyState.kAscii[C] && !OldKeyState.kAscii[C])
-            *pRwKeyCode = C;
+        if (NewKeyState.kAscii[Key] && !OldKeyState.kAscii[Key])
+            *pRwKeyCode = Key;
     }
 
-    for (Int32 C = 0; C < 12; C++)
+    int FunctionKeyCheck;
+    for (FunctionKeyCheck = 0; FunctionKeyCheck < 12; FunctionKeyCheck++)
     {
         // the test written out as the ascii keys' is above, where Android's calls GetPad(0)->GetFunctionKeyJustDown:
         // the original has no copy of that inline (#3901)
-        if (NewKeyState.kFunc[C] && !OldKeyState.kFunc[C])
-            *pRwKeyCode = rsF1 + C;
+        if (NewKeyState.kFunc[FunctionKeyCheck] && !OldKeyState.kFunc[FunctionKeyCheck])
+            *pRwKeyCode = rsF1 + FunctionKeyCheck;
     }
 
     if (NewKeyState.kESC && !OldKeyState.kESC)

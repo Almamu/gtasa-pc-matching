@@ -77,8 +77,10 @@ void CMovingThings::Render()
 
 void CPlaneTrail::Init()
 {
-    for (Int32 C = 0; C < 16; C++)
-        aTimeWhenAdded[C] = 0;
+    Int32 Point;
+
+    for (Point = 0; Point < 16; Point++)
+        aTimeWhenAdded[Point] = 0;
 }
 
 void CPlaneTrail::Render(float WeatherAlpha)
