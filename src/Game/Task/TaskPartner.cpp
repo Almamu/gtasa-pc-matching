@@ -379,29 +379,29 @@ void CTaskComplexPartner::SetFirstToTargetFlag(bool8 val)
     }
 }
 
+// the first test wraps the rest: libGTASA's 614:6/:7 is the `!` and the member, and every row after it (616:7, 624:8,
+// 630:5) is one tab deeper than an early return puts it, with the lines from 614 to the closing brace at 635 as here
 void CTaskComplexPartner::StreamRequiredAnims()
 {
-    if (m_animsReferenced)
+    if (!m_animsReferenced)
     {
-        return;
-    }
-
-    if (strcmp(m_animString, "") == 0)
-    {
-        m_animsReferenced = true;
-    }
-    else
-    {
-        int32 blockIndex = CAnimManager::GetAnimationBlockIndex(m_animString);
-        CAnimBlock *pAnimBlock = &CAnimManager::ms_aAnimBlocks[blockIndex];
-        if (pAnimBlock->m_loaded != true)
+        if (strcmp(m_animString, "") == 0)
         {
-            CStreaming::RequestAnimations(blockIndex, STRFLAG_FORCE_LOAD);
+            m_animsReferenced = true;
         }
         else
         {
-            CAnimManager::AddAnimBlockRef(blockIndex);
-            m_animsReferenced = true;
+            int32 blockIndex = CAnimManager::GetAnimationBlockIndex(m_animString);
+            CAnimBlock *pAnimBlock = &CAnimManager::ms_aAnimBlocks[blockIndex];
+            if (pAnimBlock->m_loaded != true)
+            {
+                CStreaming::RequestAnimations(blockIndex, STRFLAG_FORCE_LOAD);
+            }
+            else
+            {
+                CAnimManager::AddAnimBlockRef(blockIndex);
+                m_animsReferenced = true;
+            }
         }
     }
 }

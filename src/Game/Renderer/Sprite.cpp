@@ -20,7 +20,9 @@ float CSprite::m_f2DNearScreenZ;
 float CSprite::m_f2DFarScreenZ;
 float CSprite::m_fRecipNearClipPlane;
 
-// declared in Camera.h with no body, as Android's is
+// FAKEMATCH (#3962): a CCamera inline body outside Camera.h/Camera.cpp (CONTRIBUTING, #3045). Camera.h declares it with
+// no body, as Android's does (#3259 moved it here as "its only user"; occlusion.cpp is a second). PC's out-of-line copy
+// 70cdd0 sits among this file's functions, but it lands there with the body in Camera.h too (#3962)
 inline const CMatrix &CCamera::GetViewMatrix() const
 {
     return m_viewMatrix;

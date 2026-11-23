@@ -2492,7 +2492,11 @@ void CVehicle::FireUnguidedMissile(eOrdnanceType iType, bool bUseFiringRate)
     if (!bUseFiringRate || CTimer::GetTimeInMilliseconds() > iLastTime + GetPlaneOrdnanceRateOfFire(iType))
     {
         eWeaponType iWeaponType = WEAPONTYPE_ROCKETLAUNCHER;
-        bool bDualCannons = false;
+        // bDualCannons doesn't start false: libGTASA's DWARF has it const 1, which r15c gives without the initialiser
+        // (the switch's store is then its one value) and not with `= false` (a 0-then-1 list)
+        bool bDualCannons;
+        // FAKEMATCH (#3489): libGTASA's DWARF gives this unused flag no location, which r15c gives only uninitialised
+        // (`= false` gives const 0); uninitialised, cl 13 turns the DotProduct's z product round at +86 (6d5196)
         bool bSimultaneousFire = false;
         int iShakeFreq = 160;
 
@@ -3559,9 +3563,18 @@ void CVehicle::FillVehicleWithPeds(bool bBigPeds)
         MI = MODEL_WMOST;
     for (i = -1; i < m_nMaxPassengers; i++)
     {
-        bAddOne = true;
-        if (i == -1 && pDriver && pDriver == pPlayer)
-            bAddOne = false;
+        // starts false, as libGTASA's DWARF has it (const 0; Android's `= true` then `= false` gives const 1), with
+        // libGTASA's rows: the slot test alone (11113), the driver test two lines on with `!(` ahead of its pDriver
+        // (11115:10, the `&&` at 18), and the else's store before the next test (11123, eight lines on)
+        bAddOne = false;
+        if (i == -1)
+        {
+            if (!(pDriver && pDriver == pPlayer))
+                bAddOne = true;
+        }
+        else
+            bAddOne = true;
+
         if (bAddOne)
         {
             if (!CStreaming::HasModelLoaded(MI))

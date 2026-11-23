@@ -3245,7 +3245,8 @@ void CPed::PlayFootSteps()
 
     if (m_nPedFlags.bIsLanding)
     {
-        CTask *taskPtr = GetPedIntelligence()->GetTaskActiveSimplest();
+        CTask *taskPtr;
+        taskPtr = GetPedIntelligence()->GetTaskActiveSimplest();
         if (taskPtr->GetTaskType() == CTaskTypes::TASK_SIMPLE_LAND)
         {
             if (((CTaskSimpleLand *)taskPtr)->RightFootLanded())
