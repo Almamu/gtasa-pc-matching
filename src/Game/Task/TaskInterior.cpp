@@ -671,7 +671,8 @@ bool CTaskInteriorSitInChair::ProcessPed(CPed *pPed)
         {
             CVector vec = m_pInteriorInfo->pos - pPed->GetPosition();
             float len = vec.Magnitude();
-            float dist = CMaths::Min(len, 0.02f);
+            // MIN, not CMaths::Min: libGTASA's DWARF has no inlined call; row 1188 has the vmin at one column (17)
+            float dist = MIN(len, 0.02f);
             vec = vec / len * dist;
             CVector pedRight = pPed->GetMatrix().GetRight();
             CVector pedForward = pPed->GetMatrix().GetForward();
@@ -893,7 +894,8 @@ bool CTaskInteriorLieInBed::ProcessPed(CPed *pPed)
         {
             CVector vec = m_pInteriorInfo->pos - pPed->GetPosition();
             float len = vec.Magnitude();
-            float dist = CMaths::Min(len, 0.02f);
+            // MIN, not CMaths::Min: libGTASA's DWARF has no inlined call; row 1531 has the vmin at one column (17)
+            float dist = MIN(len, 0.02f);
             vec = vec / len * dist;
             CVector pedRight = pPed->GetMatrix().GetRight();
             CVector pedForward = pPed->GetMatrix().GetForward();
@@ -1074,7 +1076,8 @@ bool CTaskInteriorSitAtDesk::ProcessPed(CPed *pPed)
         {
             CVector vec = m_pInteriorInfo->pos - pPed->GetPosition();
             float len = vec.Magnitude();
-            float dist = CMaths::Min(len, 0.02f);
+            // MIN, not CMaths::Min: libGTASA's DWARF has no inlined call; row 1840 has the vmin at one column (17)
+            float dist = MIN(len, 0.02f);
             vec = vec / len * dist;
             CVector pedRight = pPed->GetMatrix().GetRight();
             CVector pedForward = pPed->GetMatrix().GetForward();
