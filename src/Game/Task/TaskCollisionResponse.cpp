@@ -1685,8 +1685,14 @@ CTask *CTaskComplexMoveBackAndJump::CreateFirstSubTask(CPed *pPed)
 
 CTask *CTaskComplexDiveFromAttachedEntityAndGetUp::CreateNextSubTask(CPed *pPed)
 {
-    if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_ACHIEVE_HEADING)
+    // A switch with one case, as libGTASA's row 2653 shows: the compare at the keyword (:2), the subtask's load at :9
+    // and the GetTaskType call at :21 (`switch(`), the call three lines further down
+    switch (m_pSubTask->GetTaskType())
+    {
+    case CTaskTypes::TASK_SIMPLE_ACHIEVE_HEADING:
         pPed->DettachPedFromEntity();
+        break;
+    }
     return CTaskComplexEvasiveDiveAndGetUp::CreateNextSubTask(pPed);
 }
 
