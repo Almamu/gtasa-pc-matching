@@ -25,7 +25,7 @@ name,label
 ?GetModelInfo@CVisibilityPlugins@@SAPAVCBaseModelInfo@@PAURpAtomic@@@Z,_ZN18CVisibilityPlugins12GetModelInfoEP8RpAtomic
 ?GetWaterLevelNoWaves@CWaterLevel@@SA_NMMMPAM00@Z,_ZN11CWaterLevel20GetWaterLevelNoWavesEfffPfS0_S0_
 ?HasCollisionLoaded@CColStore@@SA_NABVCVector@@H@Z,_ZN9CColStore18HasCollisionLoadedERK7CVectori
-?IgnoreRenderLimit@C3dMarkers@@2EA,_ZN10C3dMarkers17IgnoreRenderLimitE
+?IgnoreRenderLimit@C3dMarkers@@0EA,_ZN10C3dMarkers17IgnoreRenderLimitE
 ?IsSphereVisible@CCamera@@QAE_NABVCVector@@MPBVCMatrix@@@Z,CCamera__IsSphereVisible_Internal
 ?LittleTest@@YAXXZ,_Z10LittleTestv
 ?LoadAllRequestedModels@CStreaming@@SAX_N@Z,_ZN10CStreaming22LoadAllRequestedModelsEb

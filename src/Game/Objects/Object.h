@@ -124,10 +124,12 @@ public:
     CFire *m_pFire;  // 0x164
     Int16 StreamedScriptBrainToLoad;  // 0x168
     int16 m_remapTxdIndex;  // 0x16a: a name in Android's, an index here (SetRemapTexture)
+private:
     RwTexture *m_pRemapTexture;  // 0x16c
     CDummyObject *m_pRelatedDummy;  // 0x170
     int32 m_burnTimer;  // 0x174
     float m_burnMult;  // 0x178
+public:
     CDummyObject *GetRelatedDummy() { return m_pRelatedDummy; }
     void SetRelatedDummy(CDummyObject *pDummy);
 
