@@ -197,6 +197,10 @@ public:
     ~CNodeRoute() {}
     static void *operator new(size_t nSize);
     static void operator delete(void *pVoid);
+    // libGTASA's DWARF declares these (Route.h:389, :407, :412); no libGTASA unit defines them
+    bool operator==(const CNodeRoute &) const;
+    bool operator!=(const CNodeRoute &) const;
+    void From(const CNodeRoute &);
     void Clear() { m_iRouteSize = 0; }
     bool Add(const CNodeAddress &routeElement)
     {
@@ -228,4 +232,6 @@ public:
             i1--;
         }
     }
+    // libGTASA's DWARF declares this (Route.h:485); no libGTASA unit defines it
+    void Remove(const int);
 };

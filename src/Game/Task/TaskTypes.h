@@ -6,6 +6,8 @@
 class CTaskTypes
 {
 public:
+    // libGTASA's DWARF declares this (TaskTypes.h:10); no libGTASA unit defines it
+    CTaskTypes();
     enum eTaskType
     {
         TASK_SIMPLE_PLAYER_ON_FOOT,
@@ -399,6 +401,8 @@ class CTask;
 class CTaskCategories
 {
 public:
+    // libGTASA's DWARF declares this (TaskTypes.h:495); no libGTASA unit defines it
+    CTaskCategories();
     static uint8 ComputeTaskCategory(const CTask *pTask);
     // the DWARF has these private; CPlayerRelationshipRecorder::RecordRelationshipWithPlayer calls them
     friend class CPlayerRelationshipRecorder;
