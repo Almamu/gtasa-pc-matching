@@ -55,8 +55,9 @@ generated linker script, and several post-link passes. The goal is a build that 
     - RenderWare, libpng and zlib are libraries again for LINK (#3752): `tools/archives.py` builds the RW 3.6 SDK's
       split (rpworld.lib with D3DX in it, rtpng.lib with libpng and zlib, rwcore.lib with d3d9.lib's imports) and
       `link7.py` links with them and the other libraries in the original's search order. LINK pulls members by the
-      names still unresolved, not by their order in the archive, so what's left of the pull order is the references:
-      the objects', which set rwcore's order (LIBCMT's is 214 of 215 members in order, D3DX's the original's).
+      names still unresolved, not by their order in the archive, so the pull order is the objects' references:
+      RenderWare's and D3DX's members all come in the original's order (baclump.c in Android's order gives rwcore's),
+      LIBCMT's 214 of 215.
   - The PE header and the IAT's values are the dump's, so they stay post-link passes whatever links. The SecuROM pass
     is a file rewrite that can run after LINK.
   - The non-matching configuration links with LINK: `tools/link7.py --nonmatching` (plain object order, nothing
