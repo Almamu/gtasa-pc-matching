@@ -65,11 +65,11 @@ void PhonePickUpCB(CAnimBlendAssociation *pAnim, void *pData)
 
     // Android calls SetMoveState here, and the original has the store itself where everything else calls it (0x5dec00)
     pCallBackPed->m_eMoveState = PEDMOVE_STILL;
-    CAnimManager::BlendAnimation((RpClump *)pCallBackPed->GetRwObject(), pCallBackPed->m_motionAnimGroup, ANIM_STD_IDLE,
+    CAnimManager::BlendAnimation((RpClump *)pCallBackPed->m_pRwObject, pCallBackPed->m_motionAnimGroup, ANIM_STD_IDLE,
                                  8.0f);
 
     if (pAnim->GetBlendAmount() > 0.5f && pCallBackPed)
-        CAnimManager::BlendAnimation((RpClump *)pCallBackPed->GetRwObject(), ANIM_STD_PED, ANIM_STD_PHONE_TALK, 8.0f);
+        CAnimManager::BlendAnimation((RpClump *)pCallBackPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_PHONE_TALK, 8.0f);
 
     pCallBackPed = NULL;
 }

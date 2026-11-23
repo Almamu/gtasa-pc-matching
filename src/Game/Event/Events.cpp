@@ -120,9 +120,9 @@ float CEvent::CalcSoundLevelIncrement(float fOrig, float fAdd)
         return 0.0f;
     if (fOrig == 0.0f)
         return fAdd;
-    fOrig = powf(10.0f, fOrig * 0.1f);
-    fAdd = powf(10.0f, fAdd * 0.1f);
-    return 10.0f * log10f((fOrig + fAdd) / fOrig);
+    fOrig = CMaths::Pow(10.0f, fOrig * 0.1f);
+    fAdd = CMaths::Pow(10.0f, fAdd * 0.1f);
+    return 10.0f * CMaths::Log10((fOrig + fAdd) / fOrig);
 }
 
 CInformFriendsEvent::CInformFriendsEvent()

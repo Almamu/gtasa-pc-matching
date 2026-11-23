@@ -1263,7 +1263,7 @@ CTask *CTaskComplexKillCriminal::ControlSubTask(CPed *pPed)
          m_pCriminal->GetPedType() >= PEDTYPE_MISSION1 || m_pCriminal->GetCharCreatedBy() == MISSION_CHAR))
         return NULL;
 
-    if (FindPlayerPed()->GetPlayerWanted()->GetWantedLevel() != 0 &&
+    if (FindPlayerPed()->GetWantedLevel() != 0 &&
         FindPlayerWanted()->CanCopJoinPursuit((CCopPed *)pPed))
     {
         if (m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))

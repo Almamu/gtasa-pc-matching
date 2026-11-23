@@ -621,7 +621,7 @@ void CBoat::Render()
     RwIm3DVertexSetRGBA(&KeepWaterOutVertices[2], 255, 255, 255, 255);
     RwIm3DVertexSetRGBA(&KeepWaterOutVertices[3], 255, 255, 255, 255);
 
-    switch (GetModelIndex())
+    switch (m_nModelIndex)
     {
     case MODEL_SPEEDER:
         RwIm3DVertexSetPos(&KeepWaterOutVertices[0], -1.15f, 3.61f, 1.03f);
@@ -709,7 +709,7 @@ void CBoat::Render()
     }
 
     bool bDoSecondPoly = false;  // unused
-    if (GetModelIndex() == MODEL_COASTG)
+    if (m_nModelIndex == MODEL_COASTG)
     {
         RwIm3DVertexSetPos(&KeepWaterOutVertices[0], -1.087f, 0.831f, 0.381f);
         RwIm3DVertexSetPos(&KeepWaterOutVertices[1], 1.087f, 0.831f, 0.381f);
