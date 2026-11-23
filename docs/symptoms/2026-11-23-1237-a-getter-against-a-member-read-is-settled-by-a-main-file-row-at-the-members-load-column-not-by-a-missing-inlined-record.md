@@ -12,8 +12,9 @@ record of a pure getter proves nothing alone
 fmp's case).
 
 **Try:** read the row of the member's load in libGTASA (`tools/lines.py --cols`). A member read leaves the load in the
-main file, at the member name's column. A getter moves the load into the header, onto the getter's own line. wro
-(#3931, and its update after review) settled three sites this way, all with the same bytes:
+main file, at the member name's column. A getter moves the load into the header, onto the getter's own line, so a load
+on a main-file row can't come from an inlined getter. wro (#3931, and its update after review) settled three sites this
+way, all with the same bytes:
 
 - `PhonePickUpCB` (453e40, phones.cpp:68 and 72): libGTASA's `ldr r0, [r0, #0x18]` loads are main-file rows 59:56 and
   62:57, the column right after `pCallBackPed->`, and the function has no GetRwObject record. An r15c splice of
@@ -21,10 +22,12 @@ main file, at the member name's column. A getter moves the load into the header,
 - `CBoat::Render` (6f0210, boat.cpp:624): the switch's `ldrsh.w r1, [r4, #0x26]` is the main-file row 595:9, with no
   record. The same function's skimmer test shows what the getter looks like: there the `ldrh r0, [r4, #0x26]` is
   `Core/Entity.h:239:40`, and there's a GetModelIndex record at 577. So `switch (m_nModelIndex)` stays.
-- The coast-guard test in the same function (boat.cpp:712): the `ldrh` and the compare sit at 694:9 and 694:2, and
-  wro's splices put the row at the condition's start with either spelling. That's undetermined. Only the missing
-  record points to the member (a splice of the call leaves one at 694), and a pure getter's missing record isn't
-  enough, so the test keeps `GetModelIndex()`.
+- The coast-guard test in the same function (boat.cpp:712) is a switch. Its `ldrh` is the main-file row 694:9 and its
+  compare is 694:2, at the keyword, which is the layout of the switch at 595 (595:2/595:9). The skimmer `if` at 577 has
+  its compare at :5 instead. A switch's compare sits at the keyword and its load at the member, while `if (x == k)` puts
+  both at the condition. wro first read 694 as undetermined and kept `if (GetModelIndex() == MODEL_COASTG)`. aud33
+  (#3941) made it the one-case `switch (m_nModelIndex) { case MODEL_COASTG: ... }` that the row shows. A one-case switch
+  is still a switch.
 
 A missing record is still evidence for a store, which can't disappear under CSE. `CPed::ProcessEntityCollision`
 (5e2530, Ped.cpp:2099): libGTASA's line 4055 has records for `GetPosition`, `operator*` and `operator-`, and none for

@@ -17,7 +17,7 @@ frame nor its registers in any of them.
   (VisibilityPlugins.cpp:623-624), and `dotProduct = ...` is assigned later. Row 1119's column 16 was 15 with a
   `float ` in front of it. Its DIEs are listed pFrame first, which is not their line order, so the DIE order alone
   says little. The tail rotor's callback (734170) is the same at 1137/1138, row 1145.
-- `CQuaternion::Slerp` (59c300) has `fAlpha` and `fBeta` both on line 258 at function level (Quaternion.cpp:63),
+- `CQuaternion::Slerp` (59c300) has `fAlpha` and `fBeta` both on line 258 at function level (Quaternion.cpp:65),
   before the `if (fTheta == 0.0f)` on 260.
 - `CCurves::CalcSpeedVariationInBend` (43c660): `float DotProduct = StartDirX * EndDirX + ...;` sits at 247, two
   lines below ReturnVal, because row 247's first column, :31, is where that text puts the `*`
