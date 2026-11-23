@@ -1139,7 +1139,7 @@ void CGameLogic::UpdateSkip()
     case SK_FADEOUT:
         if (CTimer::GetTimeInMilliseconds() > SkipTimer)
         {
-            float Distance;
+            float Distance = 0.0f;
             CVector2D Temp;
 
             CTimer::Suspend();

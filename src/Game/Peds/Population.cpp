@@ -719,7 +719,7 @@ Int32 CLoadedCarGroup::PickRandomCar(bool bNotTooMany, const bool bOnlyPickNorma
     Int32 TotalFreq = 0;
     Int32 C;
     Int16 aNormalMembers[23];
-    Int32 NumberOfNormalCars;
+    Int32 NumberOfNormalCars = 0;
     int32 VehicleClass;
 
     if (bOnlyPickNormalCars)
@@ -949,7 +949,7 @@ void CPopulation::ManagePed(CPed *pPed, const CVector &vecCentre)
 
 Int32 CPopulation::FindNumberOfPedsWeCanPlaceOnBenches()
 {
-    Int32 ReturnVal;
+    Int32 ReturnVal = 0;
     Int32 MaxNumCivilians = MIN(MaxNumberOfPedsInUse, CPopCycle::m_NumOther_Peds);
     MaxNumCivilians *= CPopulation::PedDensityMultiplier * CPopulation::FindPedDensityMultiplierCullZone();
 
