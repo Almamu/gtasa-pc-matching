@@ -93,7 +93,7 @@ name,label
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?ms_activated@CScripted2dEffects@@2PA_NA,unk_c3a1a0
 ?ms_activeGroups@CPedGroups@@2PA_NA,unk_c098e0
-?ms_disableStreaming@CStreaming@@2_NA,_ZN10CStreaming19ms_disableStreamingE
+?ms_disableStreaming@CStreaming@@0_NA,_ZN10CStreaming19ms_disableStreamingE
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
 ?ms_nTotalMissionPeds@CPopulation@@2HA,_ZN11CPopulation20ms_nTotalMissionPedsE
 ?ms_pObjectPool@CPools@@2PAV?$CPool@VCObject@@VCCutsceneObject@@@@A,_ZN6CPools14ms_pObjectPoolE

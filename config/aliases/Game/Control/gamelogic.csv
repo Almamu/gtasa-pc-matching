@@ -78,7 +78,7 @@ name,label
 ?m_BigMessage@CHud@@2PAY0IA@DA,_ZN4CHud12m_BigMessageE
 ?m_CountDownToPedsAtStart@CPopulation@@2EA,_ZN11CPopulation24m_CountDownToPedsAtStartE
 ?m_FrameCounter@CTimer@@2IA,_ZN6CTimer14m_FrameCounterE
-?m_aCheatsActive@CCheat@@2PAEA,_ZN6CCheat15m_aCheatsActiveE
+?m_aCheatsActive@CCheat@@1PAEA,_ZN6CCheat15m_aCheatsActiveE
 ?m_snPreviousTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer30m_snPreviousTimeInMillisecondsE
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?m_waterEnable@CPostEffects@@2_NA,_ZN12CPostEffects13m_waterEnableE

@@ -272,7 +272,7 @@ name,label
 ?ms_cutscenePlayStatus@CCutsceneMgr@@0HA,_ZN12CCutsceneMgr21ms_cutscenePlayStatusE
 ?ms_cutsceneProcessing@CCutsceneMgr@@0_NA,_ZN12CCutsceneMgr21ms_cutsceneProcessingE
 ?ms_cutsceneTimer@CCutsceneMgr@@0MA,_ZN12CCutsceneMgr16ms_cutsceneTimerE
-?ms_disableStreaming@CStreaming@@2_NA,_ZN10CStreaming19ms_disableStreamingE
+?ms_disableStreaming@CStreaming@@0_NA,_ZN10CStreaming19ms_disableStreamingE
 ?ms_fTimeStepNonClipped@CTimer@@2MA,_ZN6CTimer22ms_fTimeStepNonClippedE
 ?ms_iAttachObjectToBone@CCutsceneMgr@@0PAY02HA,unk_bc2a68
 ?ms_iModelIndex@CCutsceneMgr@@0PAHA,unk_bc31c0

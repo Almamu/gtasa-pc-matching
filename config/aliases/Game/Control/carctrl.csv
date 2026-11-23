@@ -166,8 +166,8 @@ name,label
 ?gbLARiots@@3_NA,gbLARiots
 ?gbLARiots_NoPoliceCars@@3_NA,gbLARiots_NoPoliceCars
 ?m_AppropriateLoadedCars@CPopulation@@2VCLoadedCarGroup@@A,_ZN11CPopulation23m_AppropriateLoadedCarsE
-?m_CarGroups@CPopulation@@2PAY0BH@GA,unk_c0ed38
-?m_CurrLevel@CTheZones@@2W4eLevelName@@A,_ZN9CTheZones11m_CurrLevelE
+?m_CarGroups@CPopulation@@0PAY0BH@GA,unk_c0ed38
+?m_CurrLevel@CTheZones@@0W4eLevelName@@A,_ZN9CTheZones11m_CurrLevelE
 ?m_FrameCounter@CTimer@@2IA,_ZN6CTimer14m_FrameCounterE
 ?m_InAppropriateLoadedCars@CPopulation@@2VCLoadedCarGroup@@A,_ZN11CPopulation25m_InAppropriateLoadedCarsE
 ?m_LoadedBoats@CPopulation@@2VCLoadedCarGroup@@A,_ZN11CPopulation13m_LoadedBoatsE
@@ -176,12 +176,12 @@ name,label
 ?m_NumDealers_Cars@CPopCycle@@2MA,unk_c0bc3c
 ?m_NumGangs_Cars@CPopCycle@@2MA,unk_c0bc38
 ?m_NumOther_Cars@CPopCycle@@2MA,unk_c0bc30
-?m_aCheatsActive@CCheat@@2PAEA,_ZN6CCheat15m_aCheatsActiveE
+?m_aCheatsActive@CCheat@@1PAEA,_ZN6CCheat15m_aCheatsActiveE
 ?m_bDontCreateRandomCops@CPopulation@@2_NA,_ZN11CPopulation23m_bDontCreateRandomCopsE
 ?m_bDontCreateRandomGangMembers@CPopulation@@2_NA,_ZN11CPopulation30m_bDontCreateRandomGangMembersE
 ?m_bMoreCarsAndFewerPeds@CPopulation@@2_NA,unk_c0fcb5
 ?m_nCurrentZoneType@CPopCycle@@2HA,_ZN9CPopCycle18m_nCurrentZoneTypeE
-?m_nNumCarsInGroup@CPopulation@@2PAFA,unk_c0ec78
+?m_nNumCarsInGroup@CPopulation@@0PAFA,unk_c0ec78
 ?m_pCurrZone@CPopCycle@@2PAVCZone@@A,unk_c0bc64
 ?m_pCurrZoneInfo@CPopCycle@@2PAVCZoneInfo@@A,_ZN9CPopCycle15m_pCurrZoneInfoE
 ?m_snPreviousTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer30m_snPreviousTimeInMillisecondsE

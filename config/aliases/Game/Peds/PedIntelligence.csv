@@ -170,7 +170,7 @@ name,label
 ?g_LoadMonitor@@3VCLoadMonitor@@A,g_LoadMonitor
 ?g_ikChainMan@@3VIKChainManager_c@@A,g_ikChainMan
 ?m_FrameCounter@CTimer@@2IA,_ZN6CTimer14m_FrameCounterE
-?m_aCheatsActive@CCheat@@2PAEA,_ZN6CCheat15m_aCheatsActiveE
+?m_aCheatsActive@CCheat@@1PAEA,_ZN6CCheat15m_aCheatsActiveE
 ?m_bIsActive@CDecisionMakerTypes@@2PA_NA,unk_c0b01c
 ?m_sDeadPedWalkingTimer@CEventScanner@@2IA,unk_c0b038
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE

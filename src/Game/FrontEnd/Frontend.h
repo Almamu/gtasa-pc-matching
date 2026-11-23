@@ -243,29 +243,42 @@ public:
     Int32 WinMousePosY;  // 0xe4
     bool m_PrefsSavePhotosToGallery;  // 0xe8
     bool8 m_MainMenu;  // 0xe9
+private:
     uint8 CurrentPadInUse;  // 0xea
     bool8 bFrontEnd_ReloadObrTxtGxt;  // 0xeb
+public:
     void *m_fieldec;  // 0xec: CheckRedefineControlInput tests it with pControlEdit
+private:
     RwInt32 *pControlEdit;  // 0xf0
+public:
     bool8 m_fieldf4;  // 0xf4: Initialise only goes back to the first screen when it's clear
+private:
     CSprite2d FrontEndSprites[SPRITEI_MAX_NUM];  // 0xf8
     bool8 TexturesLoaded;  // 0x15c
     Int8 CurrentScreen;  // 0x15d
     Int8 PreviousScreen;  // 0x15e
+public:
     int8 m_field15f;  // 0x15f: the save slot chosen (Android's gMobileMenu.SelectedSlot)
+private:
     uint8 CurrentSelectedMissionPack;  // 0x160
 
+public:
     struct MissionPackStruct
     {
         uint8 id;
         char name[260];
     };
 
+private:
     MissionPackStruct MissionPack[25];  // 0x161
+public:
     bool8 m_field1ade;  // 0x1ade: LoadSettings sets it
+private:
     eMouseButtons MouseButtonJustClicked;  // 0x1ae0
     eJOY_BUTTONS JoyButtonJustClicked;  // 0x1ae4
+public:
     bool8 m_field1ae8;  // 0x1ae8: set when the action being defined is a button combination
+private:
     bool8 MenuIsAbleToQuit;  // 0x1ae9
     int8 DisplayWarningScreenForUnboundControls;  // 0x1aea
     bool DisplayWarningScreenForUserTrackScanning;  // 0x1aeb
@@ -286,6 +299,7 @@ public:
     int CurrentHelperMessage;  // 0x1b18
     uint32 TimeToStopPadShaking;  // 0x1b1c
 
+public:
     CMenuManager();
     ~CMenuManager();
     void Initialise();

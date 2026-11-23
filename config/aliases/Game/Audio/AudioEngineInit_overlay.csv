@@ -61,7 +61,7 @@ name,label
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?s_Conversation@CAEPedSpeechAudioEntity@@2PAY01FA,unk_b613ec
 ?s_DummyEngineSlots@CAEVehicleAudioEntity@@2PAUtDummyEngineSlot@@A,unk_b6b9a0
-?s_HelicoptorsDisabled@CAEVehicleAudioEntity@@2EA,_ZN21CAEVehicleAudioEntity21s_HelicoptorsDisabledE
+?s_HelicoptorsDisabled@CAEVehicleAudioEntity@@0EA,_ZN21CAEVehicleAudioEntity21s_HelicoptorsDisabledE
 ?s_NextDummyEngineSlot@CAEVehicleAudioEntity@@2FA,unk_b6b998
 ?s_NextNewScannerDialogueTime@CAEPoliceScannerAudioEntity@@0IA,unk_b61d50
 ?s_NextSpeechSlot@CAEPedSpeechAudioEntity@@2FA,unk_b61414
