@@ -1753,10 +1753,12 @@ void CPopulation::ConvertToDummyObject(CObject *pObject)
 
 bool CPopulation::TestRoomForDummyObject(CObject *pObject)
 {
-    Int16 Num;
     CVector Center;
+    float Radius;
+    Int16 Num;
+
     Center = pObject->GetRelatedDummy()->GetBoundCentre();
-    float Radius = CModelInfo::GetColModel(pObject->GetModelIndex()).GetBoundRadius();
+    Radius = CModelInfo::GetColModel(pObject->GetModelIndex()).GetBoundRadius();
 
     CWorld::FindObjectsKindaColliding(Center, Radius, false, &Num, 2, NULL, false, true, true, false, false);
 

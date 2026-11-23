@@ -1037,10 +1037,9 @@ float CCurves::DistForLineToCrossOtherLine(float LineBaseX, float LineBaseY, flo
 float CCurves::CalcSpeedVariationInBend(const CVector &startCoors, const CVector &endCoors, float StartDirX,
                                         float StartDirY, float EndDirX, float EndDirY)
 {
-    float DotProduct;
     float ReturnVal; // unused: libGTASA's DWARF declares it (curves.cpp:245) with no location; the arms return
 
-    DotProduct = StartDirX * EndDirX + StartDirY * EndDirY;
+    float DotProduct = StartDirX * EndDirX + StartDirY * EndDirY;
 
     if (DotProduct <= 0.0f)
         return 0.3333333f;

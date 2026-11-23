@@ -432,8 +432,8 @@ bool8 WaterCreatureManager_c::CanAddWaterCreatureAtPos(int32 id, CVector pos)
 
 void WaterCreatureManager_c::TryToExitGroup(WaterCreature_c *pWaterCreature)
 {
-    WaterCreature_c *pCreaturesInGroup[32];
     int32 numCreaturesInGroup = 0;
+    WaterCreature_c *pCreaturesInGroup[32];
 
     WaterCreature_c *pLeader;
     // libGTASA's select row (709:2) is the closing brace of the NULL test's arm, four lines after the test (705:22)

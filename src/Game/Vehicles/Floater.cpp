@@ -287,8 +287,8 @@ float fVolMultiplier = 1.0f;
 void cBuoyancy::SimpleCalcBuoyancy(CPhysical *pPhysical)
 {
     tWaterLevel WaterLevelStatus;
-    float x, y;
     CVector WaterLoc;
+    float x, y;
     int16 i, j;
 
     CVector waterValues[3][3];
