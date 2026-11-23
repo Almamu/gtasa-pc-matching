@@ -75,6 +75,7 @@ python3 tools/build.py --nonmatching   # the drafts link
 python3 tools/link7.py --nonmatching --check   # LINK 7.0 links the same objects to the same code and data
 python3 tools/check-relocation.py      # if you added drafts: the game still moves
 python3 tools/report.py --summary
+python3 tools/gen-ide.py --check       # if you added, removed or renamed a file of src/: run it without --check
 ```
 
 What each says:
@@ -94,6 +95,9 @@ What each says:
   compares the two: each input section has to have ld's bytes in LINK's exe but for pointers that moved with what they
   point to. It exits 1 on anything else in the game's, RenderWare's or asm/'s objects
   ([linking with LINK 7.0](decompiling.md#linking-with-link-70)).
+- `gen-ide.py --check` says whether the IDE projects in `ide/` list `src/`'s files as they are now
+  ([ide/README.md](../ide/README.md)). A file missing from them only can't be browsed in the IDE: the build doesn't
+  read them.
 
 If you recorded a dual function, `try-func.py --dual` will have made the patch again (`tools/make-patch.py`, which needs
 the compact exe): commit `config/dual-patch.csv` and `config/gta_sa_patched.sha256` with it. Two pull requests that

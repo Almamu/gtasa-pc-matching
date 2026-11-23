@@ -564,7 +564,7 @@ def link(emulate=False, order_file=False, nonmatching=False, loose=False):
         code, log = run_link(inputs + [aliases] + libs, flags)
     with open(os.path.join(OUT, "link.log"), "w") as f:
         f.write(log)
-    print(log[-3000:], end="")
+    print(build.tail(log, 3000), end="")
     if code or unresolved(log):
         sys.exit("LINK failed")
     print(f"linked {os.path.relpath(NONMATCHING_OUTPUT if nonmatching else OUTPUT, ROOT)}")

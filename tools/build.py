@@ -108,6 +108,16 @@ _private_lock = threading.Lock()
 OBJECT_CACHE = os.environ.get("GTASA_OBJ_CACHE") or ("/tmp/gtasa-obj-cache" if "GITHUB_ACTIONS" in os.environ else None)
 CONSTANTS = ("__real@", "??_C@")
 LINK_FAILED = os.path.join(BUILD, "link-failed")
+# a tool's output is printed from its end, the last 2,000 characters or so, unless GTASA_FULL_OUTPUT is set: tools/ide.py
+# sets it, so that an IDE's error list gets every one of cl's errors, the first included (ide/README.md)
+FULL_OUTPUT = bool(os.environ.get("GTASA_FULL_OUTPUT"))
+
+
+def tail(text, size):
+    """The end of a tool's output to print: all of it with GTASA_FULL_OUTPUT."""
+    return text if FULL_OUTPUT else text[-size:]
+
+
 DOESNT_MATCH = os.path.join(BUILD, "doesnt-match")
 COMPILE_CACHE = os.path.join(OBJECT_CACHE or BUILD, "compiled")
 # what in extra flags names a file or folder that decides the object: a forced include, and an include folder
@@ -696,7 +706,7 @@ def pch_flags(toolchain, flags, source):
                     if LAUNCH_FAILURE not in result.stdout + result.stderr:
                         break
                 if result.returncode or not os.path.exists(made):
-                    sys.exit(f"the precompiled header didn't compile: {result.stdout[-2000:]}")
+                    sys.exit(f"the precompiled header didn't compile: {tail(result.stdout, 2000)}")
                 try:
                     os.replace(made, pch)
                 except OSError:
@@ -738,7 +748,7 @@ def compile_source(source, nonmatching=False, extra=(), output=None, cache=True)
         result = vc7.run("CL.EXE", flags + includes + [f"/Fo{stem}.obj", vc7.winpath(source)], output, toolchain)
         if LAUNCH_FAILURE not in result.stdout + result.stderr:
             break
-    print(result.stdout[-2000:], end="")
+    print(tail(result.stdout, 2000), end="")
     if result.returncode or not os.path.exists(path):
         # an old object would pass for this one
         if os.path.exists(path):
@@ -762,7 +772,7 @@ def assemble_source(source, stem, output, nonmatching=False, extra=()):
         result = vc7.run("ML.EXE", flags + [f"/Fo{stem}.ml.obj", vc7.winpath(source)], output)
         if LAUNCH_FAILURE not in result.stdout + result.stderr:
             break
-    print(result.stdout[-2000:], end="")
+    print(tail(result.stdout, 2000), end="")
     if result.returncode or not os.path.exists(assembled):
         return None
     problems = coff.split_functions(assembled, path)
@@ -1131,7 +1141,7 @@ def link_with_ld(files, output, placed, fixed, padded, extra=(), name="", as_mat
         [LINKER, *flags, "-Map", output[:-4] + ".map", "-o", output, f"@{rsp}", *extra],
         cwd=ROOT, capture_output=True, text=True,
     )
-    print(result.stdout[-1500:] + result.stderr[-1500:], end="")
+    print(tail(result.stdout, 1500) + tail(result.stderr, 1500), end="")
     if fixed:
         # the map is left as it was, which --accept can't go by
         if result.returncode:
