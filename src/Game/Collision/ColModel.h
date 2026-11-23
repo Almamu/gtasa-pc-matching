@@ -85,6 +85,8 @@ public:
     CCollisionData();
     int32 GetNoOfLines() { return m_useDisksNotLines ? 0 : m_nNoOfLines; }
     CColLine &GetLine(int32 index) { return m_pLineArray[index]; }
+    // libGTASA's DWARF declares this (ColModel.h:101); no libGTASA unit defines it
+    int32 GetNoOfDisks();
     CColDisk &GetDisk(int32 index) { return m_pDiskArray[index]; }
     CCollisionData &Copy(const CCollisionData &cCol);
     void RemoveCollisionVolumes();
@@ -128,6 +130,8 @@ public:
     void AllocateData(int32 size);
     void RemoveCollisionVolumes();
     CCollisionData *GetCollisionData() { return m_pColData; }
+    // libGTASA's DWARF declares this (ColModel.h:204); no libGTASA unit defines it
+    const CCollisionData *GetCollisionData() const;
     void CalculateTrianglePlanes();
     void RemoveTrianglePlanes();
     void MakeMultipleAlloc();

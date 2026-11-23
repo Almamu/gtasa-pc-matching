@@ -68,6 +68,8 @@ public:
     static Int32 FindPlayerSlotWithPedPointer(void *pPlayersPed);
     static Int32 FindPlayerSlotWithRemoteVehiclePointer(void *pRemote);
     static Int32 FindPlayerSlotWithVehiclePointer(CEntity *pVehicle);
+    // libGTASA's DWARF declares this (World.h:246); no libGTASA unit defines it
+    static bool IsPointInWorld(float, float);
     static bool GetIsLineOfSightSectorClear(CSector &sector, CRepeatSector &rsector, const CColLine &line,
                                             bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds,
                                             bool bCheckObjects, bool bCheckDummies, bool bSeeThroughStuff,

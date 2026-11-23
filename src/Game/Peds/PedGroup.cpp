@@ -2725,7 +2725,7 @@ void CPedGroup::Teleport(const CVector &vNewPos)
             if (pFollower->GetPedIntelligence()->GetTaskEventResponse())
             {
                 pFollower->GetPedIntelligence()->GetTaskEventResponse()->MakeAbortable(
-                    pFollower, ABORT_PRIORITY_LEISURE, NULL);
+                    pFollower, CTask::ABORT_PRIORITY_LEISURE, NULL);
             }
         }
     }

@@ -335,7 +335,7 @@ void CTaskManager::FlushImmediately()
     {
         if (m_tasks[i])
         {
-            if (m_tasks[i]->MakeAbortable(m_pPed, ABORT_PRIORITY_IMMEDIATE, NULL))
+            if (m_tasks[i]->MakeAbortable(m_pPed, CTask::ABORT_PRIORITY_IMMEDIATE, NULL))
             {
                 delete m_tasks[i];
                 m_tasks[i] = NULL;
@@ -346,7 +346,7 @@ void CTaskManager::FlushImmediately()
     {
         if (m_tasksSecondary[i])
         {
-            if (m_tasksSecondary[i]->MakeAbortable(m_pPed, ABORT_PRIORITY_IMMEDIATE, NULL))
+            if (m_tasksSecondary[i]->MakeAbortable(m_pPed, CTask::ABORT_PRIORITY_IMMEDIATE, NULL))
             {
                 delete m_tasksSecondary[i];
                 m_tasksSecondary[i] = NULL;
@@ -400,7 +400,7 @@ void CTaskManager::ParentsControlChildren(CTask *pTask)
 
     if (pOldSubTask != pNewSubTask)
     {
-        pOldSubTask->MakeAbortable(m_pPed, ABORT_PRIORITY_URGENT, NULL);
+        pOldSubTask->MakeAbortable(m_pPed, CTask::ABORT_PRIORITY_URGENT, NULL);
         pComplexTask->SetSubTask(pNewSubTask);
         AddSubTasks(pNewSubTask);
     }

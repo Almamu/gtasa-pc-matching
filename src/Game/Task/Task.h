@@ -6,13 +6,16 @@
 class CEvent;
 class CPed;
 
-// MakeAbortable's priorities: not in the DWARF (defines?)
-#define ABORT_PRIORITY_LEISURE 0
-#define ABORT_PRIORITY_URGENT 1
-#define ABORT_PRIORITY_IMMEDIATE 2
-
 class CTask
 {
+public:
+    // MakeAbortable's priorities: the DWARF has this anonymous enum in CTask (Task.h:195), as Android's Task.h has it
+    enum
+    {
+        ABORT_PRIORITY_LEISURE,
+        ABORT_PRIORITY_URGENT,
+        ABORT_PRIORITY_IMMEDIATE
+    };
 protected:
     CTask *m_pParent;
 public:
