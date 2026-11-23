@@ -93,7 +93,7 @@ CHeli::CHeli(int nModelIndex, UInt8 CreatedBy)
 
     m_nSwatOnBoard = 4;
 
-    for (int32 C = 0; C < 4; C++)
+    for (Int32 C = 0; C < 4; C++)
         m_SwatRopeActive[C] = false;
 
     m_LastSearchLightSample = CTimer::GetTimeInMilliseconds();

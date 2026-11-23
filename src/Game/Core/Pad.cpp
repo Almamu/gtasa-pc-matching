@@ -1802,8 +1802,9 @@ char *CPad::EditString(char *pString, Int32 MaxStringLength)
 RwInt32 *CPad::EditCodesForControls(RwInt32 *pRwKeyCode, Int32 MaxCodeLength)
 {
     *pRwKeyCode = rsNULL;
+    Int32 Key;
 
-    for (Int32 Key = 0; Key < 255; Key++)
+    for (Key = 0; Key < 255; Key++)
     {
         // RV: libGTASA inlines GetKeyJustDown here (inlined call at line 4469; Android's
         // `GetPad(0)->GetKeyJustDown(Key)`), but GetKeyJustDown(char) truncates the int counter (cl gives a movzx per
@@ -1812,7 +1813,8 @@ RwInt32 *CPad::EditCodesForControls(RwInt32 *pRwKeyCode, Int32 MaxCodeLength)
             *pRwKeyCode = Key;
     }
 
-    for (Int32 FunctionKeyCheck = 0; FunctionKeyCheck < 12; FunctionKeyCheck++)
+    int FunctionKeyCheck;
+    for (FunctionKeyCheck = 0; FunctionKeyCheck < 12; FunctionKeyCheck++)
     {
         // the test written out as the ascii keys' is above, where Android's calls GetPad(0)->GetFunctionKeyJustDown:
         // the original has no copy of that inline (#3901)

@@ -1439,6 +1439,7 @@ void CBrightLights::RegisterOne(CVector Coors, CVector Up, CVector Side, CVector
 
 void CShinyTexts::Render()
 {
+    Int32 CurrentText;
     RwTexture *pCurrentTex = NULL;
 
     if (NumShinyTexts == 0)
@@ -1452,7 +1453,7 @@ void CShinyTexts::Render()
     TempBufferIndicesStored = 0;
     TempBufferVerticesStored = 0;
 
-    for (Int32 CurrentText = 0; CurrentText < NumShinyTexts; CurrentText++)
+    for (CurrentText = 0; CurrentText < NumShinyTexts; CurrentText++)
     {
         if (TempBufferIndicesStored > TEMPBUFFERINDEXSIZE - 64 || TempBufferVerticesStored > TEMPBUFFERVERTSIZE - 64)
             RenderOutGeometryBuffer();

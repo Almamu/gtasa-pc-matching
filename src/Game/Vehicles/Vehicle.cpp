@@ -304,6 +304,8 @@ void CVehicle::CustomCarPlate_TextureDestroy()
 
 Bool8 CVehicle::CanBeDeleted() const
 {
+    UInt16 passenger_loop;
+
     if (m_nNumGettingIn != 0)
         return false;
     if (m_nGettingOutFlags != 0)
@@ -313,7 +315,7 @@ Bool8 CVehicle::CanBeDeleted() const
                     (pDriver->GetPedState() != PED_DRIVING && pDriver->GetPedState() != PED_DEAD)))
         return false;
 
-    for (UInt16 passenger_loop = 0; passenger_loop < 8; passenger_loop++)
+    for (passenger_loop = 0; passenger_loop < 8; passenger_loop++)
     {
         if (pPassengers[passenger_loop] &&
             (pPassengers[passenger_loop]->GetCharCreatedBy() == MISSION_CHAR ||

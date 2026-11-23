@@ -77,7 +77,9 @@ void CMovingThings::Render()
 
 void CPlaneTrail::Init()
 {
-    for (Int32 Point = 0; Point < 16; Point++)
+    Int32 Point;
+
+    for (Point = 0; Point < 16; Point++)
         aTimeWhenAdded[Point] = 0;
 }
 
