@@ -3028,9 +3028,11 @@ uint8 CVehicle::SpecialEntityCalcCollisionSteps(bool &bDoPreCheckAtFullSpeed, bo
     if (m_nPhysicalFlags.bInfiniteMass)
         return nNumChecks;
 
-    float fStepDistSqr = m_vecMoveSpeed.MagnitudeSqr();
-    fStepDistSqr = CTimer::GetTimeStep() * (CTimer::GetTimeStep() * fStepDistSqr);
-    if (fStepDistSqr >= 0.4f * 0.4f)
+    // the product is worked out in the test, as libGTASA has it: the declaration's line has no code (DWARF 1118), and
+    // 1119 holds MagnitudeSqr's inlined call, both time-step multiplies (:50, :72) and the `>=` (:96); fStepDistSqr's
+    // location starts at the second product
+    float fStepDistSqr;
+    if ((fStepDistSqr = m_vecMoveSpeed.MagnitudeSqr() * CTimer::GetTimeStep() * CTimer::GetTimeStep()) >= 0.4f * 0.4f)
     {
         float fStepDist = CMaths::Sqrt(fStepDistSqr);
         if (TreatAsPlayerForCollisions())

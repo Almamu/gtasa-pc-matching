@@ -477,9 +477,19 @@ void CCamera::SetNearClipScript(float NearClipValue)
 // Process_DW_BirdyCam's source lerp's x (and y, which clang pairs with it), ease included, at one column, the argument's
 // start (Camera.cpp:18247:18), and z's subtraction, multiply and add at 18248:7; and each smooth FOV ease at its
 // right-hand side's first column (ProcessFOVLerp 16968:13, Process_DW_CamManCam 18040:17 and 18047:12,
-// Process_DW_PlaneSpotterCam 18382:12 and 18389:13), where written out each operator has a row: a macro, which Android
-// has expanded
+// Process_DW_PlaneSpotterCam 18382:12 and 18389:13, Process_DW_HeliChaseCam's zoom 17783:12), and each smooth vector
+// track/move component and idle-cam slerp angle at its right-hand side's first column (ProcessVectorTrackLinear
+// 16929:27 and 16930:27, ProcessVectorMoveLinear 16950:26 and 16951:26, CIdleCam::ProcessSlerp 2969:11 and 2970:11;
+// the z lines' code is merged with the linear branch's), where written out each operator has a row: a macro, which
+// Android has expanded
 #define UNK_MACRO_51B850(a, b, t) ((a) + ((CMaths::Sin((270.0f - (t) * 180.0f) * PI / 180.0f) + 1.0f) * 0.5f) * ((b) - (a)))
+
+// a lerp from a to b (placeholder name): libGTASA's rows put each of the source lerp's subtraction, multiply and add at
+// one column, the argument's start (Process_DW_HeliChaseCam, Camera.cpp:17760 for x and y, 17762:6 for z), and each
+// linear vector track/move component at its right-hand side's first column (ProcessVectorTrackLinear 16935:27 and
+// 16936:27, ProcessVectorMoveLinear 16956:26 and 16957:26; the z lines' code is merged with the eased branch's), where
+// a written-out lerp has a row at each operator: a macro, which Android has expanded
+#define UNK_MACRO_51A740(a, b, t) ((a) + ((b) - (a)) * (t))
 
 void CCamera::SetNewPlayerWeaponMode(Int16 Mode, Int16 MinZoom, Int16 MaxZoom)
 {
@@ -1461,21 +1471,15 @@ void CCamera::ProcessVectorTrackLinear(float t)
 
     if (m_bVectorTrackSmoothEnds)
     {
-        m_VectorTrackScript.x =
-            m_vectorTrackFrom.x + ((CMaths::Sin((270.0f - t * 180.0f) * PI / 180.0f) + 1.0f) * 0.5f) *
-                                      (m_vectorTrackTo.x - m_vectorTrackFrom.x);
-        m_VectorTrackScript.y =
-            m_vectorTrackFrom.y + ((CMaths::Sin((270.0f - t * 180.0f) * PI / 180.0f) + 1.0f) * 0.5f) *
-                                      (m_vectorTrackTo.y - m_vectorTrackFrom.y);
-        m_VectorTrackScript.z =
-            m_vectorTrackFrom.z + ((CMaths::Sin((270.0f - t * 180.0f) * PI / 180.0f) + 1.0f) * 0.5f) *
-                                      (m_vectorTrackTo.z - m_vectorTrackFrom.z);
+        m_VectorTrackScript.x = UNK_MACRO_51B850(m_vectorTrackFrom.x, m_vectorTrackTo.x, t);
+        m_VectorTrackScript.y = UNK_MACRO_51B850(m_vectorTrackFrom.y, m_vectorTrackTo.y, t);
+        m_VectorTrackScript.z = UNK_MACRO_51B850(m_vectorTrackFrom.z, m_vectorTrackTo.z, t);
     }
     else
     {
-        m_VectorTrackScript.x = m_vectorTrackFrom.x + t * (m_vectorTrackTo.x - m_vectorTrackFrom.x);
-        m_VectorTrackScript.y = m_vectorTrackFrom.y + t * (m_vectorTrackTo.y - m_vectorTrackFrom.y);
-        m_VectorTrackScript.z = m_vectorTrackFrom.z + t * (m_vectorTrackTo.z - m_vectorTrackFrom.z);
+        m_VectorTrackScript.x = UNK_MACRO_51A740(m_vectorTrackFrom.x, m_vectorTrackTo.x, t);
+        m_VectorTrackScript.y = UNK_MACRO_51A740(m_vectorTrackFrom.y, m_vectorTrackTo.y, t);
+        m_VectorTrackScript.z = UNK_MACRO_51A740(m_vectorTrackFrom.z, m_vectorTrackTo.z, t);
     }
 }
 
@@ -1485,18 +1489,15 @@ void CCamera::ProcessVectorMoveLinear(float t)
 
     if (m_bVectorMoveSmoothEnds)
     {
-        m_VectorMoveScript.x = m_vectorMoveFrom.x + ((CMaths::Sin((270.0f - t * 180.0f) * PI / 180.0f) + 1.0f) * 0.5f) *
-                                                        (m_vectorMoveTo.x - m_vectorMoveFrom.x);
-        m_VectorMoveScript.y = m_vectorMoveFrom.y + ((CMaths::Sin((270.0f - t * 180.0f) * PI / 180.0f) + 1.0f) * 0.5f) *
-                                                        (m_vectorMoveTo.y - m_vectorMoveFrom.y);
-        m_VectorMoveScript.z = m_vectorMoveFrom.z + ((CMaths::Sin((270.0f - t * 180.0f) * PI / 180.0f) + 1.0f) * 0.5f) *
-                                                        (m_vectorMoveTo.z - m_vectorMoveFrom.z);
+        m_VectorMoveScript.x = UNK_MACRO_51B850(m_vectorMoveFrom.x, m_vectorMoveTo.x, t);
+        m_VectorMoveScript.y = UNK_MACRO_51B850(m_vectorMoveFrom.y, m_vectorMoveTo.y, t);
+        m_VectorMoveScript.z = UNK_MACRO_51B850(m_vectorMoveFrom.z, m_vectorMoveTo.z, t);
     }
     else
     {
-        m_VectorMoveScript.x = m_vectorMoveFrom.x + t * (m_vectorMoveTo.x - m_vectorMoveFrom.x);
-        m_VectorMoveScript.y = m_vectorMoveFrom.y + t * (m_vectorMoveTo.y - m_vectorMoveFrom.y);
-        m_VectorMoveScript.z = m_vectorMoveFrom.z + t * (m_vectorMoveTo.z - m_vectorMoveFrom.z);
+        m_VectorMoveScript.x = UNK_MACRO_51A740(m_vectorMoveFrom.x, m_vectorMoveTo.x, t);
+        m_VectorMoveScript.y = UNK_MACRO_51A740(m_vectorMoveFrom.y, m_vectorMoveTo.y, t);
+        m_VectorMoveScript.z = UNK_MACRO_51A740(m_vectorMoveFrom.z, m_vectorMoveTo.z, t);
     }
 }
 
@@ -5441,10 +5442,8 @@ float CIdleCam::ProcessSlerp(float *pAngX, float *pAngZ)
     if (t > 1.0f)
         t = 1.0f;
 
-    *pAngX = SlerpFromRotAngX +
-             (0.5f * (CMaths::Sin((270.0f - t * 180.0f) * PI / 180.0f) + 1.0f)) * (SlerpToRotAngX - SlerpFromRotAngX);
-    *pAngZ = SlerpFromRotAngZ +
-             (0.5f * (CMaths::Sin((270.0f - t * 180.0f) * PI / 180.0f) + 1.0f)) * (SlerpToRotAngZ - SlerpFromRotAngZ);
+    *pAngX = UNK_MACRO_51B850(SlerpFromRotAngX, SlerpToRotAngX, t);
+    *pAngZ = UNK_MACRO_51B850(SlerpFromRotAngZ, SlerpToRotAngZ, t);
 
     return t;
 }
@@ -7463,11 +7462,6 @@ void CCam::Process_1rstPersonPedOnPC(const CVector &ThisCamsTarget, float Target
 // with an if, works t out with an integer divisor and passes heliClip as the near clip. Android's nearClip is
 // uninitialised; PC's value comes off the x87 stack, as a nested assignment gives
 
-// a lerp from a to b (placeholder name): libGTASA's rows put each of the source lerp's subtraction, multiply and add at
-// one column, the argument's start (Camera.cpp:17760 for x and y, 17762:6 for z), where a written-out lerp has a row at
-// each operator: a macro, which Android has expanded
-#define UNK_MACRO_51A740(a, b, t) ((a) + ((b) - (a)) * (t))
-
 // Android's 13361 (the DWARF's 17637), by the camera that reads it
 CHeliCamSettings gHCM[1];
 
@@ -7977,9 +7971,7 @@ bool CCam::Process_DW_HeliChaseCam(bool bCheckValid)
     float newFOV = pS->zoomFOVEnd;
     if (t < pS->zoomInTime && !pS->gbNoZoom)
     {
-        newFOV = pS->zoomFOVStart +
-                 ((CMaths::Sin((270.0f - t * (1.0f / pS->zoomInTime) * 180.0f) * PI / 180.0f) + 1.0f) * 0.5f) *
-                     (pS->zoomFOVEnd - pS->zoomFOVStart);
+        newFOV = UNK_MACRO_51B850(pS->zoomFOVStart, pS->zoomFOVEnd, t * (1.0f / pS->zoomInTime));
     }
 
     float lessFOV = 0.0f;
@@ -10216,6 +10208,9 @@ void CCam::Process_AimWeapon(const CVector &ThisCamsTarget, float TargetOrientat
     else
     {
         float fScreenAngle, fScreenPosMult;
+        // FAKEMATCH (#3818): DEGTORAD(FOV * 0.5f): libGTASA's row puts the half's multiply, the multiply and the divide
+        // at one column (1968:18), Android's macro. With it (or DEGTORAD(0.5f * FOV)) cl commutes the two products of a
+        // sum further down: 14 bytes off from +ee4
         fScreenAngle = (PI / 180.0f) * (FOV * 0.5f);
         fScreenPosMult = (CCamera::m_f3rdPersonCHairMultX - 0.5f) * 2.0f;
         fAimAngleBeta = CMaths::ATan(CMaths::Tan(fScreenAngle) * fScreenPosMult);
