@@ -55,14 +55,15 @@ assignment), `C3dMarkers::LoadMarker` (722810, 3058-3063 with the blank 3061) an
 (942), and row 969 has one column, :16, for the whole computation, with no store. That column is the `=` of
 `AngleWeAreAt = ...` two tabs deep (two tabs, 12 letters and a space). A row on the `=` with no type in front of the
 name means the local is declared somewhere else, so our `float AngleWeAreAt;` went to the top and the assignment stayed
-in the loop (sprite2d.cpp:561, 579). r15c puts an assignment's row at its `=` even when, as here, the row holds no store
+in the loop (sprite2d.cpp:561, 579; since cro's #3944 the declaration is `= 0.0f`, as the constant-0 range from
++0x28 shows). r15c puts an assignment's row at its `=` even when, as here, the row holds no store
 ([11-20-1318](2026-11-20-1318-a-parameter-that-shadows-a-member-is-written-this-arrow-member-and-the-equals-column-tells-the-spellings-apart.md)).
 
 Three moves that would take an initialiser along gave other bytes, and dpos2 tagged them #3818 with the DWARF's lines in
 the comment. aud32 (#3932) re-ran all three and got the same counts. `CAutomobile::SetupSuspensionLines` declares
 `fMinMult` (737, its initialiser's row) before `fMaxMult` (738), and that order is 256 bytes off from +3cd
 (Automobile.cpp:2485). `CWaterLevel::SetUpWaterFog` declares `case1, case2, case3 = 0` on 5185-5187, which is 6 bytes
-off from +9c (WaterLevel.cpp:2016). Both tags stay. This is
+off from +9c (WaterLevel.cpp:2022). Both tags stay. This is
 [11-21-1958](2026-11-21-1958-reordering-plain-local-declarations-is-byte-neutral-under-cl-13-so-declare-where-the-dwarf-does-and-leave-the-assignment-in-place.md)'s
 rule again: a constant or computed initialiser that moves with its declaration can cost cl 13 bytes, and a bare
 declaration never did. The third, `CVehicle::DoTailLightEffect`, has `colR, colG, colB = 0` on 10777 before

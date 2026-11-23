@@ -22,7 +22,7 @@ way, all with the same bytes:
 - `CBoat::Render` (6f0210, boat.cpp:624): the switch's `ldrsh.w r1, [r4, #0x26]` is the main-file row 595:9, with no
   record. The same function's skimmer test shows what the getter looks like: there the `ldrh r0, [r4, #0x26]` is
   `Core/Entity.h:239:40`, and there's a GetModelIndex record at 577. So `switch (m_nModelIndex)` stays.
-- The coast-guard test in the same function (boat.cpp:712) is a switch. Its `ldrh` is the main-file row 694:9 and its
+- The coast-guard test in the same function (boat.cpp:714) is a switch. Its `ldrh` is the main-file row 694:9 and its
   compare is 694:2, at the keyword, which is the layout of the switch at 595 (595:2/595:9). The skimmer `if` at 577 has
   its compare at :5 instead. A switch's compare sits at the keyword and its load at the member, while `if (x == k)` puts
   both at the condition. wro first read 694 as undetermined and kept `if (GetModelIndex() == MODEL_COASTG)`. aud33
@@ -37,7 +37,9 @@ them, at 4050. The rest are CSE drops, so those reads stay undetermined.
 
 One lead is left. `CTaskSimpleHoldEntity::DropEntity` (6930f0) has no `SetMoveSpeed` records, though Android's text
 calls it twice, so the original wrote the stores out. But `m_vecMoveSpeed = CVector(0, 0, 0)`, whose constructor folds
-away and leaves no record, against three member stores isn't settled yet.
+away and leaves no record, against three member stores isn't settled yet. (lds19, #3946, has since settled it: both
+stores are `m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f)`, with libGTASA's main-file rows at the `=`, 1217:27 and
+1243:26.)
 
 Other column tests of the same kind: an array index's row that the original's line lacks means it called the getter
 ([11-14-1056](2026-11-14-1056-an-index-row-on-the-line-is-an-inline-getter-the-original-called.md)), and a missing
