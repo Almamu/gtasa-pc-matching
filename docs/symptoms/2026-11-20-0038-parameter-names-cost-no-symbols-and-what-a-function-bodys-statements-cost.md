@@ -26,3 +26,14 @@ own file (52fe10, 55a780, 5bd830, 49b6a0, 4c2610, 518500's `"BUSTED"`, 51b850's 
 defined ahead of it in that file are real levers: a local Android has and the draft dropped, an `if`/`else` the original
 wrote where ours has a ternary (or the reverse), a cast, a literal. For a key declared in a header (5f8180's
 CTaskComplexSequence constructor, TheText, TheCamera, AudioEngine), nothing in the .cpp after its includes moves it.
+
+**Header inlines' parameter names are nearly all the original's already, and renaming them costs nothing (hin,
+#3855).** hin compared every formal parameter of the 1,836 inline-only header functions' abstract DIEs with our heads
+(`~/.cache/gtasa-pc/fm/hin/kit/pchk.py`, on cov's `ipan.jsonl`): only 25 names differed. Renaming them changed no
+count (cwprobe kept every fragile function) and no bytes. Among them: `CPed::SetPedType(int32 PedType)` (DWARF 1009,
+ours `nPedType`), `CRect(const CVector2D pos, float size)` (ours `vecCentre`/`fSize`), `CEntity::SetScanCode`'s
+`nScanCode`, `CWeapon::SetFirstPersonWeaponMode`'s `OnOrOff`. Where the DWARF name is the member's own, the body needs
+`this->`: CVector's and CVector2D's constructors take `x`, `y` and `z` and store `this->x = x;`, which row 22's paired
+columns ([45 47 58 60 71 73] for CVector) fit, and a bare `x = x` would shadow the member
+([11-20-1050](2026-11-20-1050-a-rename-is-byte-neutral-unless-the-new-name-shadows-a-member-or-global-the-body-uses.md)).
+A type can differ too: `CWorld::GetLodPtrList` takes `int32`, not `Int32`. hin's PR was open when this was written.
