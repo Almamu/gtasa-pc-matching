@@ -4000,7 +4000,15 @@ stay low (.text 4% either way, .data 96%, mostly zeros) as everything after the 
 5. *Data.* A file's own `.data`, `.rdata` and `.bss` are cl's, the original's where config/data/ places them; LINK puts
    them in object order, so they follow the code's fixes. Strings, `__real@` constants and vtables are COMDATs: they
    come from the first object that has them, as inline copies do. What's left of asm/'s data goes in as ML objects at
-   its place in the object order.
+   its place in the object order. `--compare` counts the data by LINK's input section group (`.rdata`, `.data`, `.bss`), as LINK lays out
+   each group object by object and an object's `.data` and `.bss` are two runs: counted by output section, 111 of the
+   113 objects 0004 put out of place were only that. By group (dat, 2026-11-23): `.rdata` 268 of 337, `.data` 216 of
+   218, `.bss` 239 of 241, and build/link7/data-layout.txt lists the rest, with the symbols the original has among
+   another object's (displaced). Of `.rdata`'s, most follow the section table's order (the function order, kind 1, and
+   inline copies' vtables), and the rest are data in another object (a function in another file than the original's,
+   as ConvertBoneTag2BoneName was; GUIDs the original's osw.cpp, UserTracks.cpp and others defined under `INITGUID`
+   that come from the GUID libraries here), asm/'s data, and an 8-aligned item's alignment phase
+   ([journal](journal/2026-11-23-0119-dat-data-layout-under-link-70-by-input-section-group.md)).
 6. *The image.* LINK writes a Rich header (PE header at 0x128), a zero checksum and the IAT's size with its last zero
    (0x37c); the original's header is the dump's (PE header at 0x80, no Rich header, checksum dc5bea, IAT 0x378), so
    fix-pe-header.py stays. Its IAT holds the dumping machine's addresses, which stay a patch (asm/imports' values) over

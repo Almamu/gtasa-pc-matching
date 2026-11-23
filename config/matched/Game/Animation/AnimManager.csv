@@ -62,8 +62,6 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4d47f0,src/Game/Animation/AnimManager.cpp,?LoadAnimFile@CAnimManager@@SAXPAURwStream@@_NPAY0CA@$$CBD@Z,matching,3552,90,83bd80,48,cc,83bd80
 4d55d0,src/Game/Animation/AnimManager.cpp,?LoadAnimFile@CAnimManager@@SAXPBD@Z,matching,80,90,,,,
 4d5620,src/Game/Animation/AnimManager.cpp,?LoadAnimFiles@CAnimManager@@SAXXZ,matching,208,90,83bdb0,32,cc,83bdb0
-4d56f0,src/Game/Animation/AnimManager.cpp,?ConvertBoneTag2BoneName@@YAPBDH@Z,matching,432,90,,,,
-4d58a0,src/Game/Animation/AnimManager.cpp,?ConvertPedNode2BoneTag@@YAHH@Z,matching,208,90,,,,
 84bfb0,src/Game/Animation/AnimManager.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,
 84bfd0,src/Game/Animation/AnimManager.cpp,_$E[?ms_aAnimations@CAnimManager@@2PAVCAnimBlendHierarchy@@A],matching,48,90,,,,
 84c000,src/Game/Animation/AnimManager.cpp,_$E[?ms_aAnimBlocks@CAnimManager@@2PAVCAnimBlock@@A],matching,32,90,,,,

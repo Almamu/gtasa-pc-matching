@@ -57,14 +57,17 @@ went and on pointers of ld's to where it put nothing; what it can't explain goes
 one of the checks before a pull request (#3757).
 
 --compare prints, against build/gta_sa_original.exe and the reference link's map: each section's share of equal
-bytes, how many objects' symbols are where the original has them relative to each other, the order of the library
+bytes, how many objects' symbols are where the original has them relative to each other (by output section, and for
+the data by LINK's input section group, .rdata, .data and .bss, as LINK lays out each group object by object: an
+object's .data and .bss are two runs, so counted together they never agree; data_layout, which writes what's out of
+place and the symbols the original has among another object's to data-layout.txt), the order of the library
 members' code in LINK's and the original's, all together and by library (RenderWare's objects as the members of its
 archives they are, D3DX's, libpng's and zlib's by their library wherever they are; a member whose code has no public
 name, as DirectInput's data-format tables, found by its bytes: unnamed_code), and what the sources would need
 for LINK (source_order): the objects whose own functions cl emits in another order than the original's, and the
 COMDATs LINK would take from another object than the original's. It all goes to build/link7/: link.rsp (the command
 line), objects.txt (the order), archives/ (RenderWare's), members.txt (what each of their members is), aliases.obj,
-gta_sa.exe and its map.
+gta_sa.exe and its map, and data-layout.txt.
 """
 import bisect
 import collections
@@ -124,6 +127,8 @@ NONMATCHING_OUTPUT = os.path.join(OUT, "gta_sa_nonmatching.exe")
 NONMATCHING_FLAGS = {"/OUT:gta_sa.exe": "/OUT:gta_sa_nonmatching.exe", "/MAP:gta_sa.map": "/MAP:gta_sa_nonmatching.map"}
 # every byte check_nonmatching can't explain
 UNEXPLAINED = os.path.join(OUT, "unexplained.txt")
+# what --compare finds of the data's layout, object by object (data_layout)
+DATA_LAYOUT = os.path.join(OUT, "data-layout.txt")
 # which object LINK was given for each of the reference link's inputs (check_nonmatching)
 INPUTS = os.path.join(OUT, "inputs.txt")
 # RenderWare's archives (archives.py), and which input each member of theirs is (link_symbols)
@@ -605,9 +610,13 @@ def compare():
         equal = sum(x == y for x, y in zip(a, b))
         print(f"  {name} {address:x}+{size:x}: {equal / size:.2%} of the bytes equal")
     contributions, theirs, _ = reference_map()
-    line = re.compile(r"^ (000[0-9a-f]):[0-9a-f]{8}\s+(\S+)\s+([0-9a-f]{8}) f? ?i? *(\S+)$")
+    line = re.compile(r"^ (000[0-9a-f]):([0-9a-f]{8})\s+(\S+)\s+([0-9a-f]{8}) f? ?i? *(\S+)$")
     # where LINK's .text proper ends (its funclets, .text$x, come after it), from its map's section list
     text = re.compile(r"^ 0001:([0-9a-f]{8}) ([0-9a-f]{8})H \.text\s")
+    # the map's list of what each output section is made of: LINK groups the input sections by name (.rdata,
+    # .rdata$r, .xdata$x ... in .rdata; .CRT$X*, .data and .bss in .data), and lays each group out object by object
+    group_line = re.compile(r"^ (000[0-9a-f]):([0-9a-f]{8}) ([0-9a-f]{8})H (\S+)\s")
+    groups = []
     text_end = FUNCLETS
     per = collections.defaultdict(list)
     members = []
@@ -619,28 +628,43 @@ def compare():
             m = text.match(text_line)
             if m:
                 text_end = new_sections[0][1] + int(m[1], 16) + int(m[2], 16)
+            m = group_line.match(text_line)
+            if m:
+                groups.append((m[1], int(m[2], 16), int(m[2], 16) + int(m[3], 16), m[4]))
+                continue
             m = line.match(text_line.rstrip())
             if not m:
                 continue
-            name, address, obj = m[2], int(m[3], 16), m[4]
+            number, offset, name, address, obj = m[1], int(m[2], 16), m[3], int(m[4], 16), m[5]
             original = theirs.get(name, theirs.get(name[1:]) if name.startswith("_") else None)
             if original is not None:
-                per[obj, m[1]].append((address, original))
+                # an object's .data and .bss are two runs of LINK's, as are its .rdata and its EH tables: their
+                # symbols are compared group by group, by the input section group they're in
+                group = next((g for s, a, b, g in groups if s == number and a <= offset < b), None)
+                per[obj, number, group].append((address, original, name))
             if ":" in obj:
                 archive, member = obj.split(":", 1)
                 archived_labels.add(origin.get((archive.lower(), member.lower()), (archive.upper(),))[0])
-            if ":" in obj and m[1] == "0001" and address < text_end and not obj.lower().endswith(".dll"):
+            if ":" in obj and number == "0001" and address < text_end and not obj.lower().endswith(".dll"):
                 # an import library's .dll member is the import tables LINK writes itself, not a member's code
                 members.append((address,) + origin.get((archive.lower(), member.lower()), (archive.upper(), member.lower())))
+    def laid_out(found):
+        found = sorted(found)
+        return all(a - found[0][0] == b - found[0][1] for a, b, _ in found)
+
     total, kept, placed = collections.Counter(), collections.Counter(), collections.Counter()
-    for (obj, section), found in per.items():
+    by_section = collections.defaultdict(list)
+    for (obj, section, _), found in per.items():
+        by_section[obj, section] += found
+    for (obj, section), found in by_section.items():
         found.sort()
         total[section] += 1
-        if all(a - found[0][0] == b - found[0][1] for a, b in found):
+        if laid_out(found):
             kept[section] += 1
             placed[section] += found[0][0] == found[0][1]
     print("objects whose public symbols are laid out as the original's, by section of LINK's: " + ", ".join(
         f"{s}: {kept[s]} of {total[s]} ({placed[s]} at the original's address)" for s in sorted(total)))
+    data_layout(per, laid_out)
     # the original's library members' order, from where build.py placed them
     theirs_members = []
     rows = libraries.read()
@@ -680,6 +704,58 @@ def compare():
         if not b:
             continue
         print(f"  {library}: the original has {len(a)} members' code, LINK pulled {len(b)}, {in_order(a, b)} in the original's order")
+
+
+def data_layout(per, laid_out):
+    """What --compare says of the data (#3736): for LINK's input section groups of .rdata, .data and .bss, how many
+    objects' public symbols are laid out as the original's, and which objects have symbols the original has among
+    another object's (displaced: in the original's address order, the run of an object's symbols that isn't its
+    longest, between other objects' runs). It writes DATA_LAYOUT: each object whose symbols aren't laid out, with
+    the symbols where the shift from the original's address changes (in LINK's order), and the displaced runs."""
+    wanted = ((".rdata", "0003"), (".data", "0004"), (".bss", "0004"))
+    total, kept = collections.Counter(), collections.Counter()
+    lines = []
+    for (obj, number, group), found in sorted(per.items()):
+        if (group, number) not in wanted:
+            continue
+        total[group] += 1
+        if laid_out(found):
+            kept[group] += 1
+            continue
+        lines.append(f"{group} {obj}: {len(found)} symbols")
+        shift = None
+        for a, b, name in sorted(found):
+            if a - b != shift:
+                lines.append(f"  {a:08x} (the original's {b:08x}, shift {a - b:+x}) {name}")
+                shift = a - b
+    displaced = collections.Counter()
+    for group, number in wanted:
+        order = sorted((b, obj, name) for (obj, n, g), found in per.items() if (g, n) == (group, number)
+                       for _, b, name in found)
+        runs = []
+        for b, obj, name in order:
+            if runs and runs[-1][0] == obj:
+                runs[-1][1].append((b, name))
+            else:
+                runs.append((obj, [(b, name)]))
+        of = collections.defaultdict(list)
+        for i, (obj, run) in enumerate(runs):
+            of[obj].append((len(run), -i, i))
+        for obj, found in sorted(of.items()):
+            if len(found) < 2:
+                continue
+            displaced[group] += 1
+            longest = max(found)[2]
+            for size, _, i in sorted(found, key=lambda x: x[2]):
+                if i != longest:
+                    b, name = runs[i][1][0]
+                    lines.append(f"{group} {obj}: {size} displaced from {b:08x} ({name}), between "
+                                 f"{runs[i - 1][0] if i else None} and {runs[i + 1][0] if i + 1 < len(runs) else None}")
+    with open(DATA_LAYOUT, "w") as f:
+        f.write("\n".join(lines) + "\n")
+    print("objects whose public symbols are laid out as the original's, by input section group: " + ", ".join(
+        f"{g} {kept[g]} of {total[g]} ({displaced[g]} with symbols displaced)" for g, _ in wanted)
+          + f"; the rest in {os.path.relpath(DATA_LAYOUT, ROOT)}")
 
 
 def unnamed_code(new, new_sections, rows, seen, linked, text_end):
