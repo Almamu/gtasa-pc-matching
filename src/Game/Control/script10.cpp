@@ -2852,7 +2852,7 @@ Int8 CRunningScript::ProcessCommands1800To1899(Int32 CurrCommand)
             Flags |= ABA_FLAG_ISLOOPED;
         if (ScriptParams[2] == 0)
             Flags |= ABA_FLAG_ISFINISHAUTOREMOVE;
-        if (pObj->GetRwObject())
+        if (pObj->m_pRwObject)
         {
             if (!RpAnimBlendClumpIsInitialized((RpClump *)pObj->m_pRwObject))
                 RpAnimBlendClumpInit((RpClump *)pObj->m_pRwObject);

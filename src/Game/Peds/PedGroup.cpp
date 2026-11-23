@@ -734,9 +734,13 @@ void CPedGroupIntelligence::SetEventResponseTaskAllocator(CTaskAllocator *p)
     m_pEventResponseTaskAllocator = p;
 }
 
-// The rest is in an `else` after the first test's `return false`: that keeps the first test's copy of the return, which
-// the tests before the `push ebx` jump back to. Without the `else`, cl keeps the IsMember test's copy, and Android's
-// nested form puts it at the end.
+// FAKEMATCH (#3818): libGTASA has no else here: its DWARF has rEventGroupEvent (868), pSourceEntity (893), pBaseEvent
+// (910) and pReporter (911) at function scope, with no lexical block, and the tests are at depth 1 (rows 862:5, 871:5,
+// 880:5, 894:5, 912:5, an `if(` spelling); an r15c splice of the flat form gives its code and every scope (nst2). The
+// `else` after the first test's `return false` keeps that test's copy of the return, which the tests before the
+// `push ebx` jump back to, as the original has it. Flat, cl keeps the IsMember test's copy instead: 72 bytes off from
+// +12, and four other functions of this file move; `!= true`/`== false` tests, nested pSourceEntity tests, a braced
+// IsMember return, `!(... == ...)`, and Android's one `||` block for the two Clone arms (127 bytes) don't change that
 bool CPedGroupIntelligence::AddEvent(CEvent &rEvent)
 {
     if (rEvent.GetEventType() != CEventTypes::EVENT_GROUP_EVENT)

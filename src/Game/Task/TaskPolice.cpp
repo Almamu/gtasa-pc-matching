@@ -1604,7 +1604,7 @@ CTask *CTaskComplexCopInCar::CreateNextSubTask(CPed *pPed)
     {
         CTaskComplexPolicePursuit *taskPursuit = (CTaskComplexPolicePursuit *)m_pSubTask;
         CWanted *pWanted = FindPlayerWanted();
-        if (pWanted->GetWantedLevel() == WANTED_CLEAN)
+        if (pWanted->m_WantedLevel == WANTED_CLEAN)
             return CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
         if (pWanted->CanCopJoinPursuit((CCopPed *)pPed) && taskPursuit->CouldJoinPursuit())
         {
@@ -1964,7 +1964,7 @@ CTask *CTaskComplexPolicePursuit::ControlSubTask(CPed *pPed)
             {
                 if (pPed->m_pMyVehicle)
                 {
-                    if (pWanted->GetWantedLevel() == WANTED_CLEAN)
+                    if (pWanted->m_WantedLevel == WANTED_CLEAN)
                         newTaskType = CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER;
                     else
                     {

@@ -6,7 +6,7 @@
 #include "WeaponModelInfo.h"
 #include "../Collision/TempColModels.h"
 #include "../Core/KeyGen.h"
-#include "../Renderer/2dEffect.h"
+#include "../Renderer/2DEffect.h"
 
 static CStore<CAtomicModelInfo, 14000> ms_atomicModelStore;
 static CStore<CDamageAtomicModelInfo, 70> ms_damageAtomicModelStore;

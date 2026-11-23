@@ -437,6 +437,7 @@ int32 CVisibilityPlugins::CalculateFadingAtomicAlpha(CBaseModelInfo *pModelInfo,
     float fadeDist = 20.0f;
     float lodDist = CMaths::Min(pModelInfo->GetLodDistance(),
                                 CRenderer::ms_fFarClipPlane + pModelInfo->GetColModel().GetBoundRadius());
+    float ratio;  // at function level, as libGTASA's DWARF (852; no row: no initialiser)
 
     if (!pEntity->GetLod())
     {
@@ -448,7 +449,7 @@ int32 CVisibilityPlugins::CalculateFadingAtomicAlpha(CBaseModelInfo *pModelInfo,
             lodDist *= CRenderer::GetLowLodDistanceScale();
     }
 
-    float ratio = (lodDist + 20.0f - dist) / fadeDist;
+    ratio = (lodDist + 20.0f - dist) / fadeDist;
     if (ratio > 1.0f)
         ratio = 1.0f;
 

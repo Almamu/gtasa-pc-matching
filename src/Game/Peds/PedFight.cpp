@@ -4,6 +4,7 @@
 #include <rphanim.h>
 #include "Ped.h"
 #include "../Animation/AnimBlendClumpData.h"
+#include "../Animation/RpAnimBlend.h"
 #include "../Collision/ColPoint.h"
 #include "../Core/localisation.h"
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (851030-8510d0, #383)

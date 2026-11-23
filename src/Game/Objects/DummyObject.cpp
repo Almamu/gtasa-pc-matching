@@ -14,7 +14,7 @@ CDummyObject::CDummyObject(CObject *pObject)
 {
     SetModelIndexNoCreate(pObject->GetModelIndex());
 
-    if (pObject->GetRwObject())
+    if (pObject->m_pRwObject)
         AttachToRwObject(pObject->GetRwObject(), true);
     pObject->DetachFromRwObject();
 
