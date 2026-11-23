@@ -3195,6 +3195,9 @@ void CEventDamage::ComputeDeathAnim(CPed *pPed, bool bAtGenerateEventStage)
                     fKnockDownForce *= CStats::GetFatAndMuscleModifier(STAT_MODIFIER_FIGHT_DAMAGE);
             }
             break;
+        // Android (libGTASA's code) has the shotguns' `= 1.0f;` falling into DESERT_EAGLE's `+= 1.0f; goto Gun;`.
+        // PC stores 1.0f and 2.0f directly (4b3d00, 4b3d0a), and that form under cl adds an fld/fadd/fstp (14 bytes
+        // longer), so PC's code rules it out (RV): each case sets its own value and has its own goto
         case WEAPONTYPE_DESERT_EAGLE:
             fKnockDownForce = 1.0f;
             goto Gun;
