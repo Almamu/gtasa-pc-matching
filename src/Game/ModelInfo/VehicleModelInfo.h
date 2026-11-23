@@ -342,7 +342,7 @@ public:
     int32 GetVehicleFreq() { return m_freq; }
     Int32 GetNumTimesUsed() { return m_NumTimesUsed; }
     void SetGameName(const char *pName) { strncpy(m_gameName, pName, 8); }
-    void SetVehicleClass(VehicleType type) { m_vehicleType = type; }
+    void SetVehicleClass(int32 type) { m_vehicleType = type; }
     void SetWheels(int32 id, float scale, float scaleRear)
     {
         m_wheelId = id;
