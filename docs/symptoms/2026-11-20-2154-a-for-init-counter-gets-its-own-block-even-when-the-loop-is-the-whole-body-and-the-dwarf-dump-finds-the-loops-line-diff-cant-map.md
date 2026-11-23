@@ -54,10 +54,32 @@ In the `CQuadTreeNode` constructor's splice, `int32 i; for (i = 0; ...)` and the
 so the depth can't choose there. Only the declaration's line and the header's columns can. abs's leads, listed in
 `~/.cache/gtasa-pc/fm/abs-result.txt`, are about 20 for-init counters. Each non-constructor needs splicing:
 CPtrNodeSingleLink::Remove, ~CVehicleStructure's i/pFrame, and the header inlines of CAcquaintance, CDecisionMaker,
-CPointRoute, CPatrolRoute, CEffectUserList and CEscalator. Nobody has spliced an unrolled loop's flat counter for this
-check, so measure it too. fin (#3838) applied the rule to four functions with the same bytes, among them
-CGame::InitialiseWhenRestarting and CWanted::Update, the second the other way round (`for (uint8 j = i; ...)` from the
-declaration on the for's line). It left the unrolled loops and the header inlines as leads (its PR body lists them).
+CPointRoute, CPatrolRoute, CEffectUserList and CEscalator. fin (#3838) applied the rule to four functions with the
+same bytes, among them CGame::InitialiseWhenRestarting and CWanted::Update, the second the other way round (`for (uint8
+j = i; ...)` from the declaration on the for's line). It left the unrolled loops and the header inlines as leads (its
+PR body lists them).
+
+**A fully unrolled loop keeps the block too, so dwl's second reason is wrong as well (unr, #3848).** unr spliced
+each case with only the counter changed (`~/.cache/gtasa-pc/fm/unr/`, abs's `var2.py`). `CDarkel::StartFrenzy`
+(43d3b0) has a two-pass loop r15c unrolls, and libGTASA still has `Player` (781) in a depth-1 block of its own (783).
+Android's `for (Int32 Player = 0; ...)` gives exactly that block, while a declaration at function scope drops it, so
+the for-init is the original's (darkel.cpp:279). A 5-element test loop, fully unrolled, keeps the for-init block in an
+abstract (inline-only) tree as well as in a concrete one. So of dwl's three reasons only the constructor one holds:
+anywhere else, a counter libGTASA has flat was declared on its own line, whatever happened to the loop. unr landed it with the
+same bytes in `CBike::ResetSuspension` (6b6740, one `int32 i;` for two loops), `LiesInsideBoundingBox` (5f3880),
+`DrawContollerScreenExtraText` (57d8d0, `OptionOrderToDisplay` flat between `TimeForFlash` 944 and 946),
+`CPathFind::RemoveInterior` (44e1a0, one `Int32 k;` for two loops, pathfind.cpp:770), `CPhysical::ProcessCollision`
+(54dfb0, one `uint16 j;` for three loops, Physical.cpp:4588, whose block range {1492} the flat splice reproduces) and the
+header inlines `CDecisionMaker::SetDefault`/`From` (PedIntelligence.h:707-708 and 716-717; abstract DIEs 0x5e4fe8 and
+0xbe6f2f, `i` at decl+2 with no block). cov (#3847) gave CAcquaintance's counter libGTASA's type `int` (PedType.h:72
+and 83), and hin (#3855, open when this was written) declares it flat there and in `CPointRoute::Remove`/`From`,
+`CPatrolRoute::From` (Route.h) and `CEffectUserList::Flush` (2DEffect.h). In the two `From`s the abstract tree has the
+counter at the head's line + 3, after the size store, so `int i;` goes after `m_iRouteSize = src.m_iRouteSize;`.
+
+**A flat counter shows in the row even with an initialiser that isn't 0 (hin, #3855).** `CPointRoute::Remove`'s loop
+starts at `index`, so the constant-0 location list can't help. Its `<` row (159) sits at the `for`'s column + 13, the
+tight `for(i=index;i<`, 4 columns nearer than `int ` in the header would put it. Read the spacing first, as in
+[11-23-0047](2026-11-23-0047-a-loop-bounds-column-gives-its-length-not-its-name-so-pin-the-headers-spacing-from-the-less-than-row-first.md).
 
 **Where depth can't decide, the declaration line can (fin, #3838).** fin's scan (`~/.cache/gtasa-pc/fm/fin/scan.py`)
 went over 1,824 functions with a counter in a for-init or in `for (x =`. It found 86 with a counter-depth mismatch,
@@ -75,10 +97,15 @@ Two rules settle the cases that depth alone can't:
 - **In an r15c splice, how far the block starts below the counter's declaration tells the forms apart.** A for-init
   counter's block starts 2 lines after its declaration: the for's line, then Allman's `{`, then the first statement. A
   counter declared on its own line, flat in an if's body, has its block 3 lines after the declaration. In
-  `CWanted::Update` (562c90) `j` is declared on the for's line (254) and its block starts at 256. The condition's row
-  is at column 21, 10 characters after `for (`. So the original was `for (uint8 j = i; ...)` (Wanted.cpp:176).
-  Android's `uint8 j;` plus `for (j = i; ...)` gives 3 lines and puts the condition 3 columns earlier, though the
-  depth is the same either way. Same bytes.
+  `CWanted::Update` (562c90) `j` is declared on the for's line (254) and its block starts at 256, alone in it. So the
+  original was `for (uint8 j = i; ...)` (Wanted.cpp:176). Android's `uint8 j;` plus `for (j = i; ...)` gives 3 lines,
+  though the depth is the same either way. Same bytes. The row's columns don't back it, though (aud26, #3851): fin's
+  reason, a condition at column 21 "10 characters after `for (`", fits neither text. aud26's r15c re-splice gives
+  24/50/26 for ours and 18/44/20 for Android's against libGTASA's 21/42/22, so the init, condition and bound differ
+  by a few characters from both. The declaration line alone settles the form, and the columns are a lead.
 
 fin left one row lead. AllocateTasks' loop condition puts `i++` at column 51, where ours (`i < 8`) gives 23, so the
-bound was a 29-character name, not `8`.
+bound was a 29-character name, not `8`. That assumed our spacing and was wrong (unr, #3848): the `<` row puts `<` at
+the `for` + 9, the tight `for(i=0;i<`, so the bound has 36 characters, `CPedGroupMembership::MAX_NUM_MEMBERS`. unr
+landed it in nine loops of taskallocator.cpp, same bytes (taskallocator.cpp:630 and 656 among them); see
+[11-23-0047](2026-11-23-0047-a-loop-bounds-column-gives-its-length-not-its-name-so-pin-the-headers-spacing-from-the-less-than-row-first.md).
