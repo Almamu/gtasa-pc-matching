@@ -76,3 +76,35 @@ row 126 has no column to measure the gap from), `CTaskSimpleGunControl::ProcessP
 CameraConeCastVsWorldCollision's do-while and `CShopping::LoadStats`. Its kit and lists are in
 `~/.cache/gtasa-pc/fm/ait/` (`kit/scan3.py` finds the shape and `kit/inl.py` lists a function's inlined call lines and
 locals by line).
+
+**The local can be declared anywhere, and the extra bracket is one column (lds18, #3904).** lds18 settled ait's
+leads and found two more rules:
+
+- **The row backs the form, wherever the local was declared.** ait's scan looked for a declaration line with no code
+  just above the test, so it missed `InteriorManager_c::GetBoundingBox` (598090), which declares `pFurnEntity` at the
+  top of the function (DWARF 289). Row InteriorManager.cpp:298 still holds both the test and the call. The
+  `cmp r1, #0x0` / `cbnz` (44c66e on) are at :9, and each `GetFurnitureEntity` call (44c668 on) is at :57. The gap is
+  48, which is `len("(pFurnEntity = ")` plus the 33 characters of `pInteriorGroup->m_pInteriors[i]->`. So the code is
+  now `if ((pFurnEntity = pInteriorGroup->m_pInteriors[i]->GetFurnitureEntity(pEntity)))` (InteriorManager.cpp:69),
+  with the declaration left at the top (60). Same bytes.
+- **The extra pair of brackets adds exactly one column.** In `if ((x = f()))` the test's row is at the assignment's
+  own `(`. In `if (x = f())` it is at `x`. So the gap to the call is one longer with the extra pair.
+  `CTaskSimpleGunControl::ProcessPed` (625270) has the test (`cmp r0, #0x0` / `beq.w` at 4de18a) at
+  TaskAttack.cpp:3666:6 and the `GetTaskUseGun` call (4de186) at :49. That is 43 columns, where the single-bracket
+  form's r15c table gives 42 ([13 55]). The file writes `if(` with no space, so every test is at its depth's column
+  minus one. The code is now `if ((pTaskUseGun = pPed->GetPedIntelligence()->GetTaskUseGun()))`
+  (TaskAttack.cpp:3838). Same bytes.
+
+The other leads:
+
+- **UpdateParameters is kept.** `GetEmittedVolume`'s inlined call line is 126, the test's row (126:6). A separate
+  statement would put the call on a line of its own.
+- **`CBoat::FillBoatList` is kept.** Row 1588 has the test (:10), both `vmul`s and the `vadd`, so the assignment is in
+  the test. The one-column gaps are only the `X*X + Y*Y` spacing.
+- **CameraConeCastVsWorldCollision is kept.** 7432:3 (the `}` of the do-while) and the `vsub` at :28 are on one row,
+  which is `} while((delta = highest - lowest) > lim);` spelled `while(`.
+- **LoadObjectPool is mobile's body** (line-diff ratio 0.41).
+- **`CShopping::LoadStats` is left open.** Its `pSectionName` is declared in the loop header on 205, with both
+  `GetNextSection` calls at 205:30 and the test on 206:6, and no spelling found fits both columns.
+
+lds18's result file is `~/.cache/gtasa-pc/fm/lds18-result.txt`.

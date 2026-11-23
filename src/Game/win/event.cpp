@@ -8,10 +8,6 @@
 #include "../Vehicles/handlingMgr.h"
 #include "../FrontEnd/Frontend.h"
 
-#ifndef TRUE
-#define TRUE 1
-#endif
-
 // PC's, not in Android's event.cpp: a key goes into CPad::TempKeyState, and with pad one mapped to pad two the letter
 // keys drive pad two's PCTempKeyState. Not static, as KeyboardHandler calls them with the standard convention.
 RsEventStatus HandleKeyDown(RsKeyStatus *pKeyStatus)

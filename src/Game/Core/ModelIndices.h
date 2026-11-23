@@ -71,6 +71,8 @@ extern UInt16 miImySmashWall;
 extern UInt16 MI_GRASSHOUSE;
 // Android's MI_GANG_SMOKE
 extern UInt16 miCjCiggy;
+// Android's name for it, which PedGroup.cpp and TaskGangs.cpp read
+#define MI_GANG_SMOKE miCjCiggy
 // Android's (ModelIndices.h:158, after MI_GANG_SMOKE); ModelIndices.cpp defines it
 extern UInt16 MI_RHYMESBOOK;
 extern UInt16 MI_TRAFFICLIGHTS;
@@ -122,6 +124,8 @@ extern UInt16 miStreetlamp1;
 extern UInt16 miStreetlamp2;
 // Android's MI_GANG_DRINK
 extern UInt16 miCjBearBottle;
+// Android's name for it, which PedGroup.cpp and TaskGangs.cpp read
+#define MI_GANG_DRINK miCjBearBottle
 extern UInt16 MI_POOL_CUE_BALL;
 
 void TestModelIndices();

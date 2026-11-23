@@ -47,10 +47,6 @@
 #include "../Vehicles/Vehicle.h"
 #include "../Audio/PC/GlobalSpeechContexts.h"
 
-// Android's MI_GANG_DRINK and MI_GANG_SMOKE are ModelIndices.cpp's miCjBearBottle and miCjCiggy (as in TaskGangs.cpp)
-#define MI_GANG_DRINK miCjBearBottle
-#define MI_GANG_SMOKE miCjCiggy
-
 const float CPedGroupMembership::ms_fMaxSeparation = 60.0f;
 const float CPedGroupMembership::ms_fPlayerGroupMaxSeparation = 120.0f;
 
