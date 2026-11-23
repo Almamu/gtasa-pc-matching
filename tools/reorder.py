@@ -8,6 +8,8 @@ usage: reorder.py SOURCE...              find an order, check it, and write it (
        reorder.py SOURCE --time 600       how long each search may take, in seconds (default 600)
        reorder.py SOURCE --rounds 2       search again from the order found, refitted on its object (default 1)
        reorder.py SOURCE --verbose        the model's fit and each order's count
+       reorder.py SOURCE --hoist          first gather the declarations among the functions ahead of them (see 5.)
+       reorder.py SOURCE --keep-sides     keep each function on its side of every count-fragile one (see 6.)
 
 A function's place is counted as `link7.py --compare` does: the functions of the file's object (its own, not inline
 copies) in section-table order, and how many of them are out of place, the count less the longest run in the
@@ -21,9 +23,9 @@ compile decides:
 
 1. The file is split into top-level items (functions with the comments right above them, and everything else:
    declarations, directives, classes, `extern "C" {` blocks). Only the functions move; everything else keeps its
-   place, and a function with no row in config/matched/ moves with the function above it. A function isn't moved above
-   a non-function item declaring a name it uses (a mid-file `#include`, `#define`, constant or prototype), nor a
-   prototype-less free function above its definition.
+   place (but see 5.), and a function with no row in config/matched/ moves with the function above it. A function
+   isn't moved above a non-function item declaring a name it uses (a mid-file `#include`, `#define`, constant or
+   prototype), nor a prototype-less free function above its definition.
 2. The search starts from the model's best of the current order and the address order, and tries each function just
    before or after its callers, callees and two neighbours by address on each side, and swaps with them, while the
    predicted count goes down, then for fewer functions moved at the same count (docs/symptoms/2026-11-22-0113-*). A
@@ -37,6 +39,20 @@ compile decides:
    comes out as `?$S17@...`): every config/ name of the file that the old object defined and the new one doesn't is
    looked for in the new object, a guard by the part after its first `@` (its scope, which doesn't change). The rows
    are renamed; a name that isn't a guard, or matches more than one, puts the file back.
+5. `--hoist` lifts the placement rule of 1. where the file's own declarations hold it: before the search, every
+   non-function item between the first function and the first count-fragile one (or the last function, in a unit with
+   none) goes to just before the first function, in its order, with its comments
+   (docs/symptoms/2026-11-23-0806-*). An item stays, and the items below it only go up to the first function after it,
+   if it's a directive other than a `#define` (or a `#define` of a name the file defines twice or `#undef`s, or that
+   the functions it would pass use), inside an `#if`, or uses a prototype-less free function defined above it. cl lays
+   out a unit's `.data` and `.bss` in the definitions' order wherever functions come between them, so the gathered
+   text has to be a permutation of the file's lines, pass `try-func.py SOURCE`, and give an object whose `.data` and
+   `.bss` symbols come in the same order (a static guard by its scope); otherwise the file is left as it was. No item
+   crosses a count-fragile function, so the symbols ahead of each are the same. The search starts from that text, and
+   is written only with an order found.
+6. `--keep-sides` adds to the rule of 1. that each function stays on its side of every count-fragile function of the
+   file (count-windows.py's list): the order above and below each changes, the set of symbols ahead of it doesn't, so
+   its window doesn't move and nothing has to be paid. The address order is then taken within each side.
 
 What try-func can't see is a count-fragile function's flip in the full link (docs/decompiling.md#count-fragile-functions):
 run build.py after and the other gates. VC6 files (RenderWare's) can change a caller's code when a callee moves above
@@ -44,6 +60,7 @@ it; try-func catches that and the file is put back. Run build.py first, as try-f
 """
 import argparse
 import bisect
+import importlib
 import os
 import re
 import shutil
@@ -56,6 +73,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build  # noqa: E402
 import coff  # noqa: E402
 import link7  # noqa: E402
+
+FRAGILE = set(importlib.import_module("count-windows").FRAGILE)
 
 ROOT = build.ROOT
 CONFIG = os.path.join(ROOT, "config")
@@ -182,6 +201,62 @@ def declared(text):
     return set(DECLARED.findall(text)) - KEYWORDS
 
 
+def function_name(text):
+    """A function item's name as written (`CFoo::Bar`, `Baz`), or ''."""
+    head = strip(text).lstrip()
+    return head.split("(")[0].split()[-1].lstrip("*&") if "(" in head else ""
+
+
+def hoist(text, stop_line):
+    """(the text with its non-function items between functions gathered ahead of the first function, how many moved):
+    those above the function at stop_line, or above the last function if it's None (see 5. above)."""
+    its = split(text)
+    functions = [k for k, (_, _, kind) in enumerate(its) if kind == "f"]
+    if not functions:
+        return text, 0
+    first, last = functions[0], functions[-1]
+    if stop_line is not None:
+        last = next((k for k in functions if stop_line < text.count("\n", 0, its[k][1]) + 1), last)
+    code = strip(text)
+    defines = re.findall(r"#\s*define\s+(\w+)", code)
+    unsafe = set(re.findall(r"#\s*undef\s+(\w+)", code)) | {d for d in defines if defines.count(d) > 1}
+    moved, target, depth, free = {}, first, 0, set()
+    for k, (s, e, kind) in enumerate(its[:last]):
+        body = strip(text[s:e]).strip()
+        directive = re.match(r"#\s*(\w*)", body)
+        directive = directive[1] if directive else None
+        if kind == "f":
+            name = function_name(text[s:e])
+            if name and "::" not in name:
+                free.add(name)
+            if target is None:
+                target = k
+            continue
+        conditional = directive in ("if", "ifdef", "ifndef", "elif", "else", "endif")
+        depth += (directive in ("if", "ifdef", "ifndef")) - (directive == "endif")
+        if k < first or not body:
+            continue
+        names = set(IDENTIFIER.findall(body))
+        if directive == "define" and target is not None:
+            name = re.match(r"#\s*define\s+(\w+)", body)[1]
+            passed = "".join(text[its[j][0]:its[j][1]] for j in range(target, k))
+            fits = name not in unsafe and name not in IDENTIFIER.findall(strip(passed))
+        else:
+            fits = directive is None
+        if fits and not conditional and depth == 0 and not names & free:
+            if target is not None:
+                moved.setdefault(target, []).append(k)
+        else:
+            target = None
+    skipped = {k for ks in moved.values() for k in ks}
+    out = []
+    for k, (s, e, _) in enumerate(its):
+        out += [text[its[j][0]:its[j][1]] for j in moved.get(k, [])]
+        if k not in skipped:
+            out.append(text[s:e])
+    return "".join(out), len(skipped)
+
+
 # --- objects --------------------------------------------------------------------------------------------------------
 
 def function_lines(path):
@@ -240,6 +315,18 @@ def measure(path, rows):
     return out_of_place(sequence), len(sequence)
 
 
+def data_order(path):
+    """[(section name, symbol)] of an object's `.data` and `.bss` symbols in its order, a static guard by its scope."""
+    obj = coff.Object(path)
+    out = []
+    for s in sorted(obj.symbols.values(), key=lambda s: (s["section"], s["value"])):
+        if s["section"] > 0:
+            section = obj.sections[s["section"] - 1]["name"]
+            if section in (".data", ".bss") and s["name"] != section and not s["name"].startswith("$"):
+                out.append((section, re.sub(r"^\?\$S\d+@", "?$S@", s["name"])))
+    return out
+
+
 def compile_source(source, folder, flags=""):
     """try-func.py SOURCE (with flags, if any): (its last line, the object it compiled)."""
     shutil.rmtree(folder, ignore_errors=True)
@@ -259,7 +346,7 @@ class Model:
     """Groups (a function with a row and the row-less functions after it), their calls, and which wait on their own,
     fitted to the object so that it predicts the object's emission order."""
 
-    def __init__(self, text, zd_object, rows, log):
+    def __init__(self, text, zd_object, rows, log, keep_sides=False):
         self.text, self.log = text, log
         self.its = split(text)
         starts = [text.count("\n", 0, s) + 1 for s, _, _ in self.its]
@@ -287,10 +374,12 @@ class Model:
             else:
                 groups[-1].append(k)
         self.groups = groups
-        self.gaddr, group_of = [], {}
+        self.gaddr, group_of, self.fragile = [], {}, []
         for gi, g in enumerate(groups):
             addresses = [rows[s] for k in g for s in per_item.get(k, [])]
             self.gaddr.append(min(addresses) if addresses else -1)
+            if keep_sides and FRAGILE & set(addresses):
+                self.fragile.append(gi)
             for k in g:
                 group_of[k] = gi
         symbol_group = {s: group_of[k] for s, (_, k) in own.items()}
@@ -415,18 +504,23 @@ class Model:
         # a free function with no prototype comes before its users
         self.after = [set() for _ in groups]
         for gi, g in enumerate(groups):
-            head = strip(text[its[g[0]][0]:its[g[0]][1]]).lstrip()
-            name = head.split("(")[0].split()[-1].lstrip("*&") if "(" in head else ""
+            name = function_name(text[its[g[0]][0]:its[g[0]][1]])
             if not name or "::" in name or name in declared_any:
                 continue
             for gj in range(len(groups)):
                 if gj != gi and name in self.used[gj]:
                     self.after[gj].add(gi)
 
+    def on_its_side(self, g, placed):
+        """Whether g can come next after placed under --keep-sides: the groups above each fragile one are the ones
+        above it now (self.current is range(len(groups)), so they're the lower numbers)."""
+        return all((f in placed) == (g > f) for f in self.fragile if f != g) and \
+            (g not in self.fragile or len(placed) == g)
+
     def violations(self, order):
         placed, slot, bad = set(), 0, 0
         for g in order:
-            bad += self.lowest[g] > slot or not self.after[g] <= placed
+            bad += self.lowest[g] > slot or not self.after[g] <= placed or not self.on_its_side(g, placed)
             placed.add(g)
             slot += len(self.groups[g])
         return bad
@@ -437,7 +531,8 @@ class Model:
     def address_order(self):
         out, placed, slot, left = [], set(), 0, list(self.current)
         while left:
-            ready = [g for g in left if self.lowest[g] <= slot and self.after[g] <= placed]
+            ready = [g for g in left if self.lowest[g] <= slot and self.after[g] <= placed
+                     and self.on_its_side(g, placed)]
             if not ready:
                 ready = [min(left, key=lambda g: self.lowest[g])]
                 self.log(f"warning: a constraint was forced at slot {slot}")
@@ -573,6 +668,34 @@ def rename_rows(source, names):
 
 # --- one file ---------------------------------------------------------------------------------------------------------
 
+def gather(source, original, zd_object, rows, folder, log):
+    """--hoist: (the gathered text, its /Zd object), checked as 5. above says, or raises with the file put back."""
+    lines = function_lines(zd_object)
+    fragile = [lines[s][1] for s in rows if rows[s] in FRAGILE and s in lines and lines[s][1] is not None]
+    text, count = hoist(original, min(fragile) if fragile else None)
+    log(f"hoist: {count} items gathered ahead of the first function"
+        + (f", above line {min(fragile)} (the first count-fragile function)" if fragile else ""))
+    if not count:
+        return original, zd_object
+    if sorted(text.splitlines(True)) != sorted(original.splitlines(True)):
+        raise ValueError("the gathered text isn't a permutation of the file's lines")
+    path = os.path.join(ROOT, source)
+    with open(path, "w", encoding="latin-1", newline="") as f:
+        f.write(text)
+    try:
+        line, _, _ = compile_source(source, os.path.join(folder, "new"))
+        _, hoisted, _ = compile_source(source, os.path.join(folder, "hoisted"), "/Zd")
+    finally:
+        with open(path, "w", encoding="latin-1", newline="") as f:
+            f.write(original)
+    if line != "0 failed" or not hoisted:
+        raise ValueError(f"with its declarations gathered, try-func says {line}")
+    if data_order(hoisted) != data_order(zd_object):
+        raise ValueError("with its declarations gathered, its .data or .bss comes out in another order")
+    log(f"hoist: {measure(hoisted, rows)[0]} out of place with the declarations gathered, the data in its order")
+    return text, hoisted
+
+
 def reorder(source, options, log):
     """Returns (before, after, total, renamed) and leaves the file (and config/) as written, or raises."""
     path = os.path.join(ROOT, source)
@@ -589,9 +712,11 @@ def reorder(source, options, log):
         return before, before, total, {}
     first = shutil.copy(zd_object, os.path.join(folder, "first.obj"))
     text, best, best_object = original, before, first
+    if options.hoist:
+        text, zd_object = gather(source, original, zd_object, rows, folder, log)
     for round_ in range(options.rounds):
         ending = "" if text.endswith("\n") else "\n"
-        model = Model(text + ending, zd_object, rows, log)
+        model = Model(text + ending, zd_object, rows, log, options.keep_sides)
         orders = {"neighbours": lambda: model.search(options.time, False)}
         if not options.quick:
             orders["full"] = lambda: model.search(options.time, True)
@@ -653,6 +778,10 @@ def main():
     parser.add_argument("--time", type=float, default=600, help="the search's limit in seconds (default 600)")
     parser.add_argument("--rounds", type=int, default=1, help="searches, each refitted on the last (default 1)")
     parser.add_argument("--verbose", action="store_true", help="print the model's and the search's progress")
+    parser.add_argument("--hoist", action="store_true",
+                        help="first gather the declarations among the functions, down to the first count-fragile one")
+    parser.add_argument("--keep-sides", action="store_true",
+                        help="keep each function on its side of every count-fragile function")
     options = parser.parse_args()
     if os.path.exists(build.DOESNT_MATCH):
         sys.exit("the last build didn't match: get build.py to \"matches\" first")
