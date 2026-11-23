@@ -48,8 +48,12 @@ void CLines::RenderLineWithClipping(float StartX, float StartY, float StartZ, fl
     Int16 Segment, NumSegments;
     Int32 StartRed, StartGreen, StartBlue, StartAlpha;
     Int32 EndRed, EndGreen, EndBlue, EndAlpha;
-    // FAKEMATCH (#3324): libGTASA's DWARF declares the eight interpolated colours Int32 (lines 64/65); with Int32 the
-    // packing differs from the first ftol on (253 bytes), so they're bytes here
+    // Accepted as the original's: RV, PC's own code excludes mobile's form
+    // (maintainer, 2026-11-20, #3296; was FAKEMATCH #3324).
+    // libGTASA's DWARF declares the eight interpolated colours Int32 (lines 64/65), but mobile's
+    // RwIm3DVertexSetRGBA truncates through an RwRGBA temporary (its tempRGBA blocks at 110/113). The original keeps
+    // only the low byte of each ftol (`mov bh, al`, `mov bl, al`, `movzx`), and with PC's SDK macro, which shifts its
+    // arguments unmasked, Int32 locals pack 32-bit values: 253 bytes off from the first ftol
     UInt8 StartRedI, StartGreenI, StartBlueI, StartAlphaI;
     UInt8 EndRedI, EndGreenI, EndBlueI, EndAlphaI;
 

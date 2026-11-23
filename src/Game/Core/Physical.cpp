@@ -1850,10 +1850,14 @@ float CPhysical::ApplyScriptCollision(CVector vecColNormal, float fElasticity, f
     CColPoint tempColPt;
     tempColPt.SetNormal(vecColNormal);
 
-    // FAKEMATCH (#3473): libGTASA's DWARF inlines CColPoint::SetPosition once (5523), after the if, as Android writes
-    // it (`vecColPt = *pVecColPos;` in this arm); that form is 6 bytes off at +39
+    // each arm copies into vecColPt and sets the position from it: libGTASA's rows put the copy at 5516:12 (`=`, two
+    // tabs in, a braced arm) and its one inlined SetPosition at 5523, the line after the else arm's -= (5522), where
+    // clang sank both arms' stores; Android's single SetPosition after the brace would be 5524
     if (pVecColPos)
-        tempColPt.SetPosition(*pVecColPos);
+    {
+        vecColPt = *pVecColPos;
+        tempColPt.SetPosition(vecColPt);
+    }
     else
     {
         vecColPt = GetPosition();

@@ -14,7 +14,7 @@ name,label
 ?CloseFile@CFileMgr@@SAHH@Z,_ZN8CFileMgr9CloseFileEi
 ?LoadLine@CFileLoader@@SAPADH@Z,_ZN11CFileLoader8LoadLineEi
 ?OpenFile@CFileMgr@@SAHPBD0@Z,_ZN8CFileMgr8OpenFileEPKcS1_
-?RpGeometryReplaceOldMaterialWithNewMaterial@@YA_NPAURpGeometry@@PAURpMaterial@@1@Z,_Z43RpGeometryReplaceOldMaterialWithNewMaterialP10RpGeometryP10RpMaterialS2_
+?RpGeometryReplaceOldMaterialWithNewMaterial@@YAEPAURpGeometry@@PAURpMaterial@@1@Z,_Z43RpGeometryReplaceOldMaterialWithNewMaterialP10RpGeometryP10RpMaterialS2_
 ?SetDir@CFileMgr@@SAXPBD@Z,_ZN8CFileMgr6SetDirEPKc
 ?WeatherRegion@CWeather@@2FA,_ZN8CWeather13WeatherRegionE
 ?pCharsetTex@CCustomCarPlateMgr@@0PAURwTexture@@A,_ZN18CCustomCarPlateMgr11pCharsetTexE

@@ -380,13 +380,13 @@ bool SetFilterModeOnClumpsTextures(RpClump *pClump, RwTextureFilterMode filterMo
     return true;
 }
 
-bool RpGeometryReplaceOldMaterialWithNewMaterial(RpGeometry *pGeometry, RpMaterial *pOldMaterial,
-                                                 RpMaterial *pNewMaterial)
+bool8 RpGeometryReplaceOldMaterialWithNewMaterial(RpGeometry *pGeometry, RpMaterial *pOldMaterial,
+                                                  RpMaterial *pNewMaterial)
 {
     RpMesh *pMesh = (RpMesh *)(pGeometry->mesh + 1);
-    // FAKEMATCH (#3324): libGTASA's DWARF declares retval bool8 (line 1008); as a bool8 the function is 19 bytes off
-    // (registers differ from the numMeshes load on)
-    bool retval = false;
+    // libGTASA's DWARF has retval and the return type bool8 (lines 1008 and 999); retval bool8 under a bool return
+    // is 19 bytes off (registers)
+    bool8 retval = false;
 
     const int32 numMeshes = pGeometry->mesh->numMeshes;
     for (int32 i = 0; i < numMeshes; i++, pMesh++)

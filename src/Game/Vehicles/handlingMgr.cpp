@@ -42,35 +42,36 @@ char VehicleNames[VT_MAX][MAX_KEYWORD_LENGTH] = {
     "SPARROW",  "SEASPAR",  "MAVERICK", "COASTMAV",  "POLMAV",    "HUNTER",    "LEVIATHN",  "CARGOBOB", "RAINDANC",
     "RCBARON",  "RCGOBLIN", "RCRAIDER"};
 
-// The last test is `!bFound`: with `if (bFound) return nCount;` cl gives nWidth edx instead of ecx
+// The last test is `!bfound`: with `if (bfound) return index;` cl gives nWidth edx instead of ecx
 int cHandlingDataMgr::FindExactWord(char *szLine, char *szArray, int nWidth, int nMaxCount)
 {
-    char szKeyword[20];
     bool bfound = false;
-    int nCount = 0;
+    int index = 0, len = 0;
+    char *ptrArray = szArray;
+    char szKeyword[20];
 
     while (true)
     {
-        int nLength = strlen(szArray);
-        strncpy(szKeyword, szArray, nLength);
+        len = strlen(ptrArray);
+        strncpy(szKeyword, ptrArray, len);
 
-        if (!strncmp(szLine, szKeyword, nLength))
+        if (!strncmp(szLine, szKeyword, len))
             bfound = true;
         else
-            nCount++;
+            index++;
 
         if (!bfound)
-            szArray += nWidth;
+            ptrArray += nWidth;
         if (bfound)
             break;
-        if (nCount >= nMaxCount)
+        if (index >= nMaxCount)
             break;
     }
 
     if (!bfound)
         return nMaxCount;
 
-    return nCount;
+    return index;
 }
 
 int32 cHandlingDataMgr::GetHandlingId(const char *pName)

@@ -32,7 +32,7 @@ Eighteen locals in twelve functions changed, all with the same bytes. Some examp
   row, and the call on 1570:11. Only `pFrame = CClumpModelInfo::GetFrameFromId(` puts the call at :11. The
   initialiser puts it at :20 on D. `GetOriginalCompPosition` (4c7dd0) is the same (VehicleModelInfo.cpp:1023-1024,
   1049-1050). `CVisibilityPlugins::IsAtomicVisible` (732990) has `sphere` on 1527 with no row, and 1528:9/:12, which
-  is `sphere = *RpAtomicGetBoundingSphere(pAtomic);` exactly (VisibilityPlugins.cpp:929-930).
+  is `sphere = *RpAtomicGetBoundingSphere(pAtomic);` exactly (VisibilityPlugins.cpp:932-933).
   `CCheat::EverybodyAttacksPlayerCheat` (439c70) has `i` on 1817 with no row and the inlined `GetSize` at 1818, so it
   is `int i;` and then `i = pool.GetSize();` (cheat.cpp:924-925). Android's initialiser puts the inline on D.
   `CProjectileInfo::AddProjectile` (737c80) has `TempActiveCam` on 307, `Right` on 308 and no row on either, then
@@ -57,3 +57,48 @@ This is the tree-wide form of vlt's first rule, which found a separate assignmen
 ([11-23-1635](2026-11-23-1635-libgtasas-ranges-rows-and-die-orders-give-a-locals-statement-shape-a-separate-assignment-the-order-first-set-a-copy-in-an-else-arm-or-an-if-not-a-ternary.md)).
 Declaration order and place are in
 [11-23-1015](2026-11-23-1015-declare-locals-in-the-order-and-place-libgtasas-decl-lines-and-scopes-show-not-in-the-die-order-of-a-one-line-declaration.md).
+
+**Round 3 (shp3, #3974).** shp3 took the leads shp2 (#3968) left and spliced each candidate with the exact text it then
+landed. Five locals in five functions changed, all with the same cl 13 bytes:
+
+- `CAnimManager::AddAnimationAndSync` (4d3b30): `pAnimBlendClump` (DIE 404, no row on 404) has its load on 410:20.
+  `pAnimBlendClump = RPANIMBLENDCLUMPDATAPTR(pClump);` one tab in puts the macro at :20, and the initialiser at :41.
+  The range is [+0x30,+0x70) in r6 either way, so the column decided, and the split went in before the sync test
+  (AnimManager.cpp:249-251).
+- `List_c::RemoveHead` (4a8e70): `returnPtr` (312, no row there) is r0 over the whole function, [+0x4,+0x2c).
+  `m_head`'s load and test are on 314:6, `m_head == m_tail` on 318:7 and :17, and `m_head->m_next` on 326:21. Both
+  `bx lr` are on the closing brace, 343:1. `ListItem_c *returnPtr = NULL;`, then `if (m_head) { returnPtr = m_head;
+  ...; return returnPtr; } return NULL;` with `m_head` read directly gives all of it (fxList.cpp:62-85). Ours
+  initialised from `m_head`, which added a :26 row on 312 and gave [+0x4,+0xa). A bare declaration also gives
+  [+0x4,+0xa), so the NULL initialiser is what gives the whole-function range. One final `return returnPtr;` puts
+  the returns on its own row at :2, as
+  [11-19-1233](2026-11-19-1233-a-ret-row-at-the-closing-brace-is-a-return-per-path-a-return-var-has-a-row-of-its-own.md)
+  has it.
+- `CEntryExitManager::GotoNextEntryExit` (43fef0) and `GotoPreviousEntryExit` (43ff60): `pNext` (787, 811) has only
+  [+0x4c,+0x6a) and [+0x54,+0x72) in r4, from the GetSlot loop. libGTASA loads and tests `gpEntryExitCycle` itself
+  (789:5 and 813:5), and the inlined GetJustIndex is called on the next rows (792:11, 816:11). So `pNext` is a bare
+  declaration, and the test and the index read `gpEntryExitCycle` (entryexits.cpp:395-401, 418-424). Ours copied it into
+  `pNext` first, which added [+0x6,+0x14) and [+0x22,+0x26) and a declaration row.
+- `CStuntJumpManager::Update` (49c490): `pString` (393, no row there) has `Get` on 395:23, the same column as the
+  "REWARD" assignment on 412:23, and the function's tests are depth-4 `if(`s (370:8, 397:8, 402:8, 414:8). That is
+  `pString = TheText.Get("USJ");` at depth 4, two lines below a bare declaration (stuntjump.cpp:234-236).
+
+Two rules came with them:
+
+- **A copy or a cast emits no code, so the local's range starts where its source was defined.** shp2 had listed 46
+  "range starts before D" leads where the local is a copy or a pointer cast of something else. None landed. The
+  range shows where the source was set (a parameter, a constant, a switch case's value, `this`), not whether the
+  local was initialised or assigned, and a copy leaves no row to place the assignment by. This widens the first limit
+  above: R < D on a copy isn't initialiser evidence either. The list, with a reason for each, is in
+  `~/.cache/gtasa-pc/fm/shp3-result.txt`.
+- **A member call's column is the member's name.** clang puts the call to `TheText.Get(` at `Get`, so an initialiser
+  and a split differ by the width of the declarator in front, as with any expression
+  ([11-19-2311](2026-11-19-2311-a-pointer-member-call-at-the-statements-column-is-a-macro-at-the-methods-column-a-plain-call.md)
+  has the same for a pointer member call).
+
+shp3 also checked `CEventHandlerHistory::IsRespondingToEvent` (4b8b90). Its `b` is 0 over [+0x14,+0x22) and 1 over
+[+0x22,+0x54), and ours (a bare `bool b;`, `b = (m_pCurrentEventActive || m_pStoredEventActive);` in the -1 arm, `b =
+false;` at the top of the else arm) gives that list, the 84 bytes and the rows (EventHandler.cpp:73-90). So a 0-then-1
+list isn't always a literal `= true` store, and
+[11-23-1432](2026-11-23-1432-a-const-value-0-on-a-flag-assigned-a-calls-result-is-clang-dropping-the-range-and-a-0-then-1-list-can-be-a-literal-true-store-or-b-equals-x-or-y-so-splice-before-converting.md)
+now says how to tell.
