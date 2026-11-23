@@ -14654,7 +14654,9 @@ void CCamera::Process()
         InterFraction = (float)TimeInInterpolation / m_uiTransitionDuration;
 
         float TempInterValue = (float)TimeInInterpolation / m_uiTransitionDurationTargetCoors;
-        TargetInterFraction = CMaths::Clamp(TempInterValue, 0.0f, 1.0f);
+        // the file's CLAMP, not CMaths::Clamp: cl writes out every inline a unit calls, and the original has no
+        // out-of-line Clamp in any object (LINK 7.0 keeps every one under /OPT:NOREF, #3736)
+        TargetInterFraction = CLAMP(TempInterValue, 0.0f, 1.0f);
 
         if (TargetInterFraction <= m_fFractionInterToStopMovingTarget)
         {

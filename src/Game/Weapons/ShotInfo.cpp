@@ -183,7 +183,7 @@ void CShotInfo::Update()
                     float fVelTowardTag = DotProduct(pShotInfo->m_vecShotVelocity, vecHitNormal);
                     pShotInfo->m_vecShotVelocity -= fVelTowardTag * vecHitNormal;
                     pShotInfo->m_vecShotVelocity *= 2.0f;
-                    if (SprayResult == 2 && pShotInfo->m_pEntShotOwner == FindPlayerPed())
+                    if (SprayResult == 2 && (CPlayerPed *)pShotInfo->m_pEntShotOwner == FindPlayerPed())
                         AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_PART_MISSION_COMPLETE, 0.0f, 1.0f);
                 }
             }
