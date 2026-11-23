@@ -949,7 +949,7 @@ RwBool RwImageValidatePlugins(const RwImage *image)
     return TRUE;
 }
 
-RwUInt32 RwImageStreamGetSize(const RwImage *image)
+RwInt32 RwImageStreamGetSize(const RwImage *image)
 {
     RwUInt32 size = image->stride * image->height + sizeof(_rwImage) + rwCHUNKHEADERSIZE;
 

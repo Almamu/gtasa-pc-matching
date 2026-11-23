@@ -2231,6 +2231,10 @@ void CPlayerPed::MakeChangesForNewWeapon(eWeaponType NewWeaponType)
 bool CPlayerPed::FindWeaponLockOnTarget()
 {
     float fWeaponRange;
+    // ME: libGTASA declares pTargetEntity at 2584, next to fTargetValue, but its FindWeaponLockOnTarget is mobile's
+    // revision (474 instructions against PC's 636, line-diff similarity 0.48: free aim, magnetize target, no
+    // fWeaponRange or OrientationOfPed), so its place there isn't PC's. Declared there (`= NULL` at the reset below), or
+    // here without the `= NULL`, cl puts it in another frame slot: 4 bytes off at +3b4
     CEntity* pTargetEntity = NULL;
     float   OrientationOfPed;
     CWeaponInfo *pWeaponInfo = CWeaponInfo::GetWeaponInfo(GetWeapon()->GetWeaponType(), GetWeaponSkill());

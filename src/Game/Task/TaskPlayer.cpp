@@ -885,6 +885,9 @@ SET_LAST:
 // Android's ternary steps, its LimitRadianAngle(fStickAngle - Orientation), MIN and idle-test order don't help.
 void CTaskSimplePlayerOnFoot::PlayerControlFighter(CPlayerPed *pPlayerPed)
 {
+    // FAKEMATCH (#3818): libGTASA reads this through GetPedIntelligence() (inlined record at 1022; its only row is
+    // GetTaskFighting's, 1022:67, where an r15c splice of the member adds the load at 45; its DWARF declares
+    // CPed::m_pPedIntelligence protected, Ped.h:670); with the getter cl 13 is 1131 bytes off from +20
     CTaskSimpleFight *pFightTask = pPlayerPed->m_pPedIntelligence->GetTaskFighting();
     if (pFightTask == NULL)
         return;
@@ -925,6 +928,8 @@ void CTaskSimplePlayerOnFoot::PlayerControlFighter(CPlayerPed *pPlayerPed)
         }
     }
     // PC's mouse aiming where Android tests for a keyboard
+    // FAKEMATCH (#3818): libGTASA calls GetWeaponLockOnTarget() here (inlined record at 1072, no main-file row at the
+    // member's column; an r15c splice of the member adds one); with the getter cl 13 is 1151 bytes off from +20
     else if (pPlayerPed->m_pEntLockOnTarget || (CCamera::m_bUseMouse3rdPerson && pPad->GetTarget()))
     {
         moveBlendRatio = vec2dStickVector.Magnitude();
@@ -943,6 +948,10 @@ void CTaskSimplePlayerOnFoot::PlayerControlFighter(CPlayerPed *pPlayerPed)
         }
     }
 
+    // FAKEMATCH (#3818): libGTASA calls GetWeaponLockOnTarget() here (inlined record at 1093, no main-file row at the
+    // member's column; an r15c splice of the member adds one); with the getter here, or at any one, any pair or all
+    // of the three tagged reads below, cl 13 is 6 bytes off at +56c: the break-fight MagnitudeSqr sum loads its
+    // terms in another order
     if (pPlayerPed->m_pEntLockOnTarget || (CCamera::m_bUseMouse3rdPerson && pPad->GetTarget()))
     {
         diff = vec2dStickVector.y - pPlayerPed->GetPlayerData()->m_vecFightMovement.y;
@@ -966,6 +975,9 @@ void CTaskSimplePlayerOnFoot::PlayerControlFighter(CPlayerPed *pPlayerPed)
         else
             pPlayerPed->GetPlayerData()->m_vecFightMovement.x = vec2dStickVector.x;
 
+        // FAKEMATCH (#3818): libGTASA calls GetWeaponLockOnTarget() for the first test (inlined record at 1118; our
+        // text's r15c compile has none, as clang folds the second call into this read; no row at the member's
+        // column); see the tag on the first lock-on test
         if ((pPlayerPed->m_pEntLockOnTarget &&
              (pPlayerPed->GetWeaponLockOnTarget()->GetPosition() - pPlayerPed->GetPosition()).MagnitudeSqr() >
                  FIGHTER_LOCKON_BREAKFIGHT_DISTSQR &&
@@ -1009,6 +1021,8 @@ void CTaskSimplePlayerOnFoot::PlayerControlFighter(CPlayerPed *pPlayerPed)
             pPlayerPed->m_fDesiredHeading = CGeneral::LimitRadianAngle(fStickAngle);
         }
 
+        // FAKEMATCH (#3818): libGTASA calls GetWeaponLockOnTarget() here (inlined record at 1203, rows 1203:6/43 as a
+        // splice of the getter gives them; the member adds a row at its column); see the tag on the first lock-on test
         if (!pPlayerPed->m_pEntLockOnTarget && vec2dStickVector.y <= 0.0f &&
             pFightTask->GetCurrentCommand() < MCOMMAND_ATTACK_1)
             m_nFightIdleMoveCount += CTimer::GetTimeElapsedInMilliseconds();
@@ -1031,6 +1045,9 @@ void CTaskSimplePlayerOnFoot::PlayerControlFighter(CPlayerPed *pPlayerPed)
                 nBreakOutCommand = MCOMMAND_END_QUICK;
             if (pPad->DuckJustDown() && CTaskSimpleDuck::CanPedDuck(pPlayerPed))
             {
+                // FAKEMATCH (#3818): libGTASA reads this through GetPedIntelligence() (inlined record at 1219, only
+                // SetTaskDuckSecondary's row 1219:39; the member adds a load row at 17); see the tag on the first
+                // lock-on test
                 pPlayerPed->m_pPedIntelligence->SetTaskDuckSecondary(0);
                 nBreakOutCommand = MCOMMAND_END_DUCK;
             }

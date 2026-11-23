@@ -504,7 +504,7 @@ bool CTaskSimpleHoldEntity::ProcessPed(CPed *pPed)
                     CTaskTypes::TASK_SIMPLE_HOLD_ENTITY)
                 pTaskHold = (CTaskSimpleHoldEntity *)pPed->GetPedIntelligence()->GetTaskSecondaryPartialAnim();
 
-            if (pTaskHold && pTaskHold->GetEntityBeingHeld() && pTaskHold->m_nAnimGroup != ANIM_STD_PED)
+            if (pTaskHold && pTaskHold->m_pHoldEntity && pTaskHold->m_nAnimGroup != ANIM_STD_PED)
             {
                 m_pHoldEntity = pTaskHold->GetEntityBeingHeld();
                 REGISTER_REFERENCE(m_pHoldEntity, &m_pHoldEntity);

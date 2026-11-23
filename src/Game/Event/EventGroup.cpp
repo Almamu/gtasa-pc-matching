@@ -316,7 +316,7 @@ void CEventGlobalGroup::AddEventsToGroup(CPedGroup *pPedGroup)
 float CEventGlobalGroup::GetSoundLevel(CEntity *pCause, CVector &vecPos)
 {
     float fNoiseTotal = 0.0f;
-    float fEventNoise;
+    float fEventNoise = 0.0f;  // libGTASA's location list holds 0 from the prologue (+0xe), as fNoiseTotal's
     for (int i = 0; i < m_iNoOfEvents; i++)
     {
         if (m_events[i]->GetSourceEntity() == pCause || !pCause)

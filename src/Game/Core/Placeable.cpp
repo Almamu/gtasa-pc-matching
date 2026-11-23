@@ -332,18 +332,6 @@ void TransformPoints(RwV3d *pResult, int32 num, const CSimpleTransform &t, const
     }
 }
 
-void TransformPoints(RwV3d *pResult, int32 num, const CMatrix &m, const RwV3d *pSource)
-{
-    m.CopyToRwMatrix(CGame::m_pWorkingMatrix1);
-    RwMatrixUpdate(CGame::m_pWorkingMatrix1);
-    while (num--)
-    {
-        RwV3dTransformPoint(pResult, pSource, CGame::m_pWorkingMatrix1);
-        pResult++;
-        pSource++;
-    }
-}
-
 RwV3d TransformVector(const CSimpleTransform &t, const RwV3d &v)
 {
     RwV3d result;
@@ -385,6 +373,18 @@ void TransformVectors(RwV3d *pResult, int32 num, const CMatrix &m, const RwV3d *
     while (num--)
     {
         RwV3dTransformVector(pResult, pSource, CGame::m_pWorkingMatrix1);
+        pResult++;
+        pSource++;
+    }
+}
+
+void TransformPoints(RwV3d *pResult, int32 num, const CMatrix &m, const RwV3d *pSource)
+{
+    m.CopyToRwMatrix(CGame::m_pWorkingMatrix1);
+    RwMatrixUpdate(CGame::m_pWorkingMatrix1);
+    while (num--)
+    {
+        RwV3dTransformPoint(pResult, pSource, CGame::m_pWorkingMatrix1);
         pResult++;
         pSource++;
     }

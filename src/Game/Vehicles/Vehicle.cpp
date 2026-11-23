@@ -6145,6 +6145,7 @@ bool8 CVehicle::DoTailLightEffect(int32 lightId, CMatrix &matVehicle, bool8 isRi
     if (!forcedOff && dotProd > 0.0f &&
         !(TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_1STPERSON && this == FindPlayerVehicle()))
     {
+        int32 colR, colG, colB;
         float lightIntensity = 0.2f + dotProd * 0.5f;
         static float lightSizeMult = 0.2f;
         float lightSize = (1.0f - lightToCamDist / 150.0f) * lightSizeMult * dotProd;
@@ -6153,10 +6154,12 @@ bool8 CVehicle::DoTailLightEffect(int32 lightId, CMatrix &matVehicle, bool8 isRi
             lightIntensity = MIN(1.0f, lightIntensity * 3.0f);
             lightSize *= 4.0f;
         }
-        // FAKEMATCH (#3818): libGTASA's DWARF declares colR, colG, colB (10777) right before lightIntensity (10778); there
-        // cl 13 is 68 bytes off from +1a0
-        int32 colR = 0, colG = 0, colB = 0;  // colG and colB: libGTASA's DWARF (10777, const 0)
         dotProd = CMaths::Sqrt(dotProd);
+        // declared at 10777, zeroed here: libGTASA's colR constant-0 range starts at +0x1f2, right after the inlined
+        // Sqrt (10788), and colG/colB are const 0. An r15c splice gives that offset and libGTASA's DIE order (colR,
+        // colG, colB ahead of lightIntensity) only with this chain after the Sqrt; initialisers at 10777 start at
+        // +0x194, before the Sqrt at +0x1f8, and a chain the other way round or three statements list colB first
+        colR = colG = colB = 0;
         if (m_fBrakePedal > 0.0f && !m_nVehicleFlags.bIsHandbrakeOn && pDriver)
         {
             colR = 128 * lightIntensity;
