@@ -64,8 +64,9 @@ public:
     // PC's callers call it directly (Android's wraps _SaveDataToWorkBuffer in a template that copies the data); the
     // name is the asm's
     static bool SaveDataToWorkBuffer(void *pData, int32 SizeOfData);
-    template <typename T>
-    static bool LoadDataFromWorkBuffer(T *pData, int32 size)
+    // Android's is a template (T *); PC's isn't one: cl compiles a template's instances at the unit's end and holds
+    // every caller for them, where the original has savegame_overlay.cpp's Loads in place among the Saves (#3750)
+    static bool LoadDataFromWorkBuffer(void *pData, int32 size)
     {
         return _LoadDataFromWorkBuffer(pData, size);
     }

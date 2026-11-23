@@ -28,7 +28,7 @@ or config/gta_sa_patched.sha256 with --patched, and the exit status is 1 if it i
 that refuses the link (iat.py, where its IAT isn't the original's imports in their order) stops it, or with
 --keep-going is left out, said so, and the rest run: for measuring a link that doesn't match yet.
 
-tools/build.py runs the same passes through run() on each of its two links. Python only, so it runs as a Visual
+tools/build.py runs the same passes through run() twice on its one link, once for each exe. Python only, so it runs as a Visual
 Studio post-build step on Windows as it does here (ide/README.md).
 """
 import argparse

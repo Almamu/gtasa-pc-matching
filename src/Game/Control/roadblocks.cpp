@@ -422,10 +422,7 @@ void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, 
     TowardPlayerUnit.z = 0.0f;
     TowardPlayerUnit.Normalise();
 
-    if (DotProduct(FindPlayerCoors() - Center, TowardPlayerUnit) < 0.0f)
-    {
-        TowardPlayerUnit *= -1.0f;
-    }
+    if (DotProduct(FindPlayerCoors() - Center, TowardPlayerUnit) < 0.0f) TowardPlayerUnit *= -1.0f;
 
     if (bGangRoadBlock)
     {

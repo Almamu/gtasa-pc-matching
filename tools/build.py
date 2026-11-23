@@ -30,7 +30,9 @@ exe is read to build: deps/compact/gta_sa_compact.exe only says where a build di
 slot for what the pass writes.
 --original only does the second, and leaves it in build/gta_sa.exe as well. What's done to each linked exe after ld (the
 dump's IAT, the SecuROM pass, the game's headers, the file's end) is tools/postlink.py's run(), which is also the
-post-build step for a link by LINK 7.0.
+post-build step for a link by LINK 7.0. The two exes place the same functions from src/ (the patch's dual functions are
+in rewritten too, which the reference link places as well), so ld links once and run() makes both of that link; a
+second link, build/obj/gta_sa_patched.exe, is only made if they ever place different ones.
 
 --nonmatching links everything in src/, matching or not, with NONMATCHING defined, wherever it ends up, so what moves
 things around has to work: the import tables come from import libraries instead of asm/imports, the header is the linker's own, and there's nothing
@@ -1302,7 +1304,13 @@ def main():
     if original_only:
         shutil.copyfile(REFERENCE, OUTPUT)
     else:
-        failed = link(files, patched_placed, PATCHED_LINK, OUTPUT, "patched", patched_rewritten, compact)
+        if patched_placed == placed:
+            # the same functions placed the same way are the same link, so it's linked once: only the passes differ
+            import postlink
+
+            failed = postlink.run(REFERENCE_LINK, REFERENCE_LINK[:-4] + ".map", OUTPUT, patched_rewritten, compact)
+        else:
+            failed = link(files, patched_placed, PATCHED_LINK, OUTPUT, "patched", patched_rewritten, compact)
         for address, why in sorted(failed.items()):
             print(f"the SecuROM pass can't rewrite {address:x} in the patched build: {why}")
         if not compare(OUTPUT, PATCHED_TARGET, patched_original) or failed:

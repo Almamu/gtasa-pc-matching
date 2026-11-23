@@ -80,10 +80,12 @@ python3 tools/gen-ide.py --check       # if you added, removed or renamed a file
 
 What each says:
 
-- `build.py` links the game twice. `build/gta_sa_original.exe` has every dual and equivalent function from `src/`
+- `build.py` makes two exes. `build/gta_sa_original.exe` has every dual and equivalent function from `src/`
   through the SecuROM pass and has to be the compact exe (`config/gta_sa.sha256`); `build/gta_sa.exe` has the dual
   functions `config/dual-patch.csv` has bytes for compiled from `src/`, the equivalent ones through the pass, and has to
-  be the compact exe with that patch applied (`config/gta_sa_patched.sha256`). It only
+  be the compact exe with that patch applied (`config/gta_sa_patched.sha256`). Both place the same functions from
+  `src/`, so ld links them once (`build/obj/gta_sa.exe`) and `tools/postlink.py`'s passes make the two of it, which
+  differ only in what the SecuROM pass rewrites; a second link is made only if they ever place different ones. It only
   ends in `matches` if both are, and fails before linking if the patch is out of date with `config/matched/`
   ([patching dual functions in](decompiling.md#patching-dual-functions-in)). `build.py --original` links only the
   first, and leaves it in `build/gta_sa.exe` as well, so its sha256 is the compact exe's.
