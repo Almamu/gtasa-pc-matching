@@ -1,7 +1,8 @@
 # IDE projects
 
-Visual Studio projects for building the game from the IDE (ROADMAP.md, Phase 3; #3740). They're NMake (Makefile)
-projects: Visual Studio doesn't compile anything itself. Build, Rebuild and Clean run the repository's build with the
+Visual Studio projects for building the game from the IDE (ROADMAP.md, Phase 3; #3740, #3739). VS.NET 2002's
+(`vs2002/`, below) is a native solution that compiles the game itself. The others are NMake (Makefile) projects:
+Visual Studio doesn't compile anything itself. Build, Rebuild and Clean run the repository's build with the
 compilers in `deps/` (cl 13 for the game, VC6 SP5 for RenderWare, ML 7), so no old Visual Studio has to be installed,
 and its errors show in the IDE's error list.
 
@@ -10,8 +11,8 @@ and its errors show in the IDE's error list.
 | `vs2005/` | `gtasa.sln` (`gtasa.vcproj`) | Visual Studio 2005 (and 2008, which converts it) |
 | `vs2010/` | `gtasa.sln` (`gtasa.vcxproj`) | Visual Studio 2010 |
 | `vs2025/` | `gtasa.sln` (`gtasa.vcxproj`) | Visual Studio 2012 and later: 2017, 2019, 2022, 2026. It takes whatever toolset the installed one has, as an NMake project uses none of it |
+| `vs2002/` | `gtasa.sln` (`gtasa.vcproj`, `game.vcproj`, `renderware.vcproj`) | VS.NET 2002, native: see [below](#vsnet-2002-vs2002-3739) |
 
-VS.NET 2002's native solution, which compiles and links with VS.NET 2002 itself, is #3739.
 
 ## Configurations
 
@@ -35,10 +36,43 @@ any `cmd.exe` too.
   changed. Delete `build\` for a build from nothing. Matching's Clean also removes `build\obj`, which NonMatching
   needs, so build Matching again after it.
 - **Debugging** starts the configuration's exe with `deps\game` as its working directory (VS2010 and later; in
-  VS2005 set it in the project's Debugging properties). There are no symbols, only the maps (`build\obj\*.map`,
+  VS2005 and VS.NET 2002 set it in the project's Debugging properties). There are no symbols, only the maps (`build\obj\*.map`,
   `build\link7\gta_sa_nonmatching.map`).
 - **IntelliSense** gets `src\`, the SDKs' headers in `deps\` and `src\Game\precompiled.h` as a forced include, with
   `NONMATCHING` defined in NonMatching.
+
+## VS.NET 2002: `vs2002/` (#3739)
+
+The native solution: VS.NET 2002 compiles the game itself, with its own cl 13.00.9466, as the original was built.
+It assumes VS.NET 2002 is installed. Open `vs2002\gtasa.sln`. Its three projects:
+
+| Project | Type | NonMatching | Matching |
+|---|---|---|---|
+| `game` | Static library (`ConfigurationType="4"`) | Every game file of `src\Game\`, compiled by VS.NET 2002's cl with build.py's flags (`/O2 /Gy /GX /MT /J`, `/DNONMATCHING`), and the precompiled header as build.py makes it: `precompiled.cpp` (and `precompiled_c.c` for the C files) are `/Yc` through the forced include `Game/precompiled.h`, every other file `/FI` and `/Yu` of it. `/X` and the include path give cl `deps\`'s headers in build.py's order, not the installed Visual Studio's directories | Not built |
+| `renderware` | Utility (`ConfigurationType="10"`) | Every `.c` of `src\RenderWare\` compiled by VC6 SP5's cl from `deps\vc6`, a custom build step per file with build.py's flags (`/O2 /Gy /GX /MT /G5 /Ob2`). VS.NET 2002 can't use another compiler as its own, and a custom build step keeps a file's own compile, its errors and its rebuild-when-changed in the IDE, which a Makefile project wouldn't | Not built |
+| `gtasa` | Makefile (`ConfigurationType="0"`) | Links: `ide.cmd build NonMatching --compiled build\ide\vs2002\NonMatching`, which is `link7.py --nonmatching --compiled ...`: LINK 7.0 links the two projects' objects (in the matching build's object order, with asm/'s, the resources, RenderWare's archives and the import libraries) into `build\link7\gta_sa_nonmatching.exe` | **Temporary**: `ide.cmd build Matching`, the matching build (`tools/build.py`, GNU ld), as the NMake projects do, until LINK 7.0 links the matching exe (#3736) |
+
+The link isn't VS.NET 2002's own linker step: what LINK is given (the objects in the original's order, asm/'s objects,
+the weak externals of `config/aliases/`, RenderWare's archives, the import libraries made from `config/imports/`) is
+worked out by link7.py from the matching build, so it stays a script until Phase 2 makes those inputs build products.
+
+NonMatching defines `NONMATCHING` in every file, where build.py --nonmatching defines it only in files with something
+not matching: the project doesn't change as functions get matched. Only two headers test it (Camera.h, d3d9raster.h),
+and neither changes a layout. Played under wine with the flags the projects give, 462 of the 467 objects are
+link7.py --nonmatching's own but for the paths cl writes in them and its label numbers; the other 5 (Camera.cpp,
+Stats.cpp, Events.cpp, PedGroup.cpp, d3d9convrt.c) are count-fragile files whose functions all match, which build.py
+compiles without `NONMATCHING`: Camera.h's and d3d9raster.h's extra declarations move their
+symbol numbers. That's still a non-matching build that links.
+
+Build **Matching once first**, as for the NMake projects: link7.py takes the objects' order from its map. The
+NonMatching link itself needs no GNU ld; the Matching build still does.
+
+What's left for the maintainer on Windows, as none of it could be tried here (VS.NET 2002 is in `deps\vsnet2002` only
+as its installer, and nothing was installed): loading the solution and the three projects in VS.NET 2002; whether
+`ConfigurationType="4"` is a static library and `"10"` a Utility project in 7.00 (the samples confirm 0, 1, 2 and 10,
+the wizards name typeStaticLibrary; 4 is VCProjectEngine's value for it); the /Yc units being built before the
+files that use them; the custom build steps running from the project's folder; and the IDE's command lines being the
+ones the journal entry (2026-11-23, vs02) played under wine.
 
 ## What it needs
 
@@ -63,8 +97,8 @@ python3 tools/gen-ide.py          # writes ide/
 python3 tools/gen-ide.py --check  # exits 1 if ide/ isn't what it would write
 ```
 
-and commit what changed. The output only depends on the file list (the GUIDs come from fixed names), and it's CRLF, as
-Visual Studio writes it (`.gitattributes` keeps it as it is). Don't edit the project files by hand: change
+and commit what changed: VS.NET 2002's NonMatching link stops at a file of src/ its projects didn't compile. The
+output only depends on the file list (the GUIDs come from fixed names), and it's CRLF, as Visual Studio writes it (`.gitattributes` keeps it as it is). Don't edit the project files by hand: change
 `tools/gen-ide.py` instead. Settings you change in the IDE that it keeps in the project file go when it's next
 written; the ones in `.user`/`.suo` files stay.
 
