@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """What the IDE projects in ide/ run for Build, Rebuild and Clean (ide/README.md, #3740).
 
-usage: ide.py build|rebuild|clean Matching|NonMatching
+usage: ide.py build|rebuild|clean Matching|NonMatching [--compiled DIR]
 
 - **Matching** is tools/build.py: both executables, which have to be byte-identical to their targets. It ends in
   `matches`, or names the functions that differ, each as an error on its source file.
@@ -9,6 +9,10 @@ usage: ide.py build|rebuild|clean Matching|NonMatching
   included, linked by ld and then by VS.NET 2002's LINK 7.0 with no fixed placement, into
   build/link7/gta_sa_nonmatching.exe. Nothing is compared. link7.py takes the objects' order from the matching
   build's map (build/obj/gta_sa.map), so the Matching configuration has to have been built once in the tree.
+- **NonMatching --compiled DIR** is VS.NET 2002's (ide/vs2002/, #3739): its game and renderware projects have
+  compiled src/ into DIR themselves, so it's only tools/link7.py --nonmatching --compiled DIR, LINK 7.0 linking those
+  objects. GNU ld isn't needed for it, only the Matching build's map. Clean removes only the link's output: the
+  projects clean their own objects.
 
 Output is passed through as it comes, with GTASA_FULL_OUTPUT set so that cl's and LINK's messages aren't cut
 (they're already in the `file(line) : error C2065: ...` form an IDE's error list reads), and the build's own failures
@@ -42,6 +46,8 @@ CLEANED = {
     "NonMatching": ["gta_sa_nonmatching.exe", "gta_sa_nonmatching.map", "src-nonmatching", "src-od-nonmatching",
                     "link7/gta_sa_nonmatching.exe", "link7/gta_sa_nonmatching.map", "link7/nonmatching"],
 }
+# what a link of an IDE's objects writes (NonMatching --compiled)
+CLEANED_COMPILED = ["link7/gta_sa_nonmatching.exe", "link7/gta_sa_nonmatching.map"]
 # build.py's compare(): the image that doesn't match, and then each differing function or section (describe_offsets)
 DOESNT_MATCH = re.compile(r"^\S+ doesn't match \S+, sha256 ")
 DIFFERS = re.compile(r"^  ([0-9a-f]{6,8}) (.+): (\d+) bytes$")
@@ -74,14 +80,15 @@ def environment():
     return env
 
 
-def missing(configuration, env):
-    """What the build needs and doesn't have, as errors: deps/, the linker, capstone for the SecuROM pass."""
+def missing(configuration, env, compiled=None):
+    """What the build needs and doesn't have, as errors: deps/, the linker (not for a link of compiled objects),
+    capstone for the SecuROM pass."""
     problems = []
     for path, what in DEPS:
         if not os.path.exists(os.path.join(ROOT, *path.split("/"))):
             problems.append(error("deps", 6, f"{path} is missing ({what}): unzip the deps zip "
                                              "(tools/package-deps.py) in the repository's root"))
-    if not shutil.which(LINKER, path=env.get("PATH")):
+    if not compiled and not shutil.which(LINKER, path=env.get("PATH")):
         problems.append(error("ld", 7, f"{LINKER} isn't on the PATH: on Windows, MSYS2's "
                                        "`pacman -S mingw-w64-cross-mingw32-binutils` (ide/README.md)"))
     if configuration == "Matching":
@@ -152,8 +159,8 @@ def run(script, args, env):
     return code
 
 
-def clean(configuration):
-    for path in CLEANED[configuration]:
+def clean(configuration, compiled=None):
+    for path in CLEANED_COMPILED if compiled else CLEANED[configuration]:
         full = os.path.join(BUILD, *path.split("/"))
         if os.path.isdir(full):
             shutil.rmtree(full)
@@ -163,9 +170,9 @@ def clean(configuration):
     return 0
 
 
-def build(configuration):
+def build(configuration, compiled=None):
     env = environment()
-    problems = missing(configuration, env)
+    problems = missing(configuration, env, compiled)
     if configuration == "NonMatching" and not os.path.exists(REFERENCE_MAP):
         problems.append(error("link7.py", 5, "build/obj/gta_sa.map is missing: build the Matching configuration once "
                                              "first, as link7.py takes the objects' order from its map"))
@@ -173,7 +180,8 @@ def build(configuration):
         print(problem, flush=True)
     if problems:
         return 1
-    for script, *args in CONFIGURATIONS[configuration]:
+    steps = [["link7.py", "--nonmatching", "--compiled", compiled]] if compiled else CONFIGURATIONS[configuration]
+    for script, *args in steps:
         code = run(script, args, env)
         if code:
             return code
@@ -183,14 +191,19 @@ def build(configuration):
 
 
 def main():
-    if len(sys.argv) != 3 or sys.argv[1] not in ("build", "rebuild", "clean") or sys.argv[2] not in CONFIGURATIONS:
+    args = sys.argv[1:]
+    compiled = None
+    if len(args) == 4 and args[2] == "--compiled" and args[1] == "NonMatching":
+        compiled = args[3]
+        args = args[:2]
+    if len(args) != 2 or args[0] not in ("build", "rebuild", "clean") or args[1] not in CONFIGURATIONS:
         sys.exit(__doc__.split("\n\n")[1])
-    action, configuration = sys.argv[1:]
+    action, configuration = args
     code = 0
     if action in ("clean", "rebuild"):
-        code = clean(configuration)
+        code = clean(configuration, compiled)
     if action in ("build", "rebuild"):
-        code = build(configuration)
+        code = build(configuration, compiled)
     sys.exit(code)
 
 

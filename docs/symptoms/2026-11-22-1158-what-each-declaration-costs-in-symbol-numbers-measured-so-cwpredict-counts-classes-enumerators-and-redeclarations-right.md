@@ -43,6 +43,7 @@ What cl 13 (C1XX 13.00.9466) charges, in symbol numbers:
 | destructor declared | 4, or 5 if virtual (own or inherited); it takes the implicit one's 4 or 5 back |
 | a base with constructors but no default one | -1 (-2 if polymorphic and the class declares no constructor) |
 | forward declaration | 1 for a new class, 0 for a known one |
+| class template forward declaration (`template <class T> class SArray;`) | 1 (dod2, #3862) |
 | free function definition | 2 + parameters, also when declared before |
 | member definition, in or out of the class | 2 + parameters, +1 (`this`) unless static |
 | constructor body | 3 + parameters |
@@ -52,6 +53,14 @@ What cl 13 (C1XX 13.00.9466) charges, in symbol numbers:
 | in a body | local 1, static local 2 (+3 of a class with a constructor), string literal 1 the first time the unit has it, `if` 1, `else` 1, `while`/`do` 3, `for` 3 (+1 a declared counter), `switch` 2 + 2 per case, `goto` 1, label **1**, cast 1, `sizeof` 1, `new` 4 of a class with a constructor (2 otherwise), `delete` 2. Calls, `return`, `?:`, float literals and bare blocks are free |
 | global of a class with a constructor | 1 + 3 (+2 with a destructor, +1 an array) |
 | class template | 3 + 1 per member or member function (its bodies aren't parsed: a body costs 1 + parameters); a function template 1 + parameters |
+
+The constructor row makes a body-less `X();` in a class that declares no other constructor free: 1 for the
+declaration, less 1 for the default constructor it stands in for. dod2 (#3862) landed six of them from libGTASA's DWARF
+for nothing: `CTrainDoor()` (door.h:16), `CFont()` (font.h:125), `CHud()` (hud.h:46), `CDefaultAnimCallback()`
+(TaskAnims.h:62), `CTaskTypes()` and `CTaskCategories()` (TaskTypes.h:10, 405). Nothing constructs these classes, so
+no unit has to call or define the constructor. dod2's `template <class T> class SArray;` (TaskBasic.h:775) is
+TaskManager.h's form, which TaskBasic.h needed for its two `CountTasks(SArray<CTask *> &)` declarations (:793, :1300).
+It cost 1, and placed after PedGroup's key it reached only EventHandler and train.
 
 The +44 against +4 was the derived-class rows. CTaskSimpleHitFromBehind is 7, + 2 for the polymorphic base, + 5 for the
 implicit virtual destructor, - 1 for the base without a default constructor. Its inline constructor is 3 + 6 and its

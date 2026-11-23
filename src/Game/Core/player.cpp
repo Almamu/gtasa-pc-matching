@@ -1363,13 +1363,13 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
 
                                     if (TaskType2 == CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER)
                                         pOtherGuyIsDriverInThis =
-                                            ((CTaskComplexEnterCar *)pPrimaryTask)->GetTargetVehicle();
+                                            ((CTaskComplexEnterCarAsDriver *)pPrimaryTask)->GetTargetVehicle();
                                     else if (TaskType2 == CTaskTypes::TASK_COMPLEX_STEAL_CAR)
                                         pOtherGuyIsDriverInThis =
                                             ((CTaskComplexStealCar *)pPrimaryTask)->GetTargetVehicle();
                                     else if (TaskType2 == CTaskTypes::TASK_COMPLEX_DRAG_PED_FROM_CAR)
                                         pOtherGuyIsDriverInThis =
-                                            ((CTaskComplexEnterCar *)pPrimaryTask)->GetTargetVehicle();
+                                            ((CTaskComplexDragPedFromCar *)pPrimaryTask)->GetTargetVehicle();
                                     else if (TaskType2 == CTaskTypes::TASK_COMPLEX_ENTER_BOAT_AS_DRIVER)
                                         pOtherGuyIsDriverInThis =
                                             ((CTaskComplexEnterBoatAsDriver *)pPrimaryTask)->GetTargetVehicle();
@@ -1388,7 +1388,7 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
                                     }
                                     if (TaskType2 == CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER)
                                         pOtherGuyIsPassengerInThis =
-                                            ((CTaskComplexEnterCar *)pPrimaryTask)->GetTargetVehicle();
+                                            ((CTaskComplexEnterCarAsPassenger *)pPrimaryTask)->GetTargetVehicle();
 
                                     if (pOtherGuyIsDriverInThis == pTargetVehicle)
                                         pPed->GetPedIntelligence()->AddTaskPrimary(

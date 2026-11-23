@@ -102,3 +102,10 @@ this time, but only the measurement says so. blk2 paid the +2 with three of chea
 FixCarCheat and DoDebugCheats (libGTASA's cheat.h:240, 258 and 325), for +5 (cheat.h:121-126, 143-144, 176-177),
 where Stats keeps (room -2..+0). For an edit between a function's key groups, read cwpredict's UNKNOWN as "try it":
 the keep set is the function's own and can have holes.
+
+**An UNKNOWN is not a DIFFERS (dod2, #3862).** dod2's combination split two functions' key groups into orders no sweep
+had made. ControllerConfig's 52fe10 had its literals at +4 and TheText at +3, and Camera's 518500 had TheText at +4 and
+a literal at +2. cwpredict said UNKNOWN for both, and a whole-file try-func of each unit kept them. So try-func an
+UNKNOWN before giving a lead up as count-blocked. It is one compile per unit. dod2 left about 40 Stats-late declarations
+unmeasured: they move only 55a780's 48 literals, and cwpredict calls that order UNKNOWN. They are leads for try-func on
+Stats.cpp (`~/.cache/gtasa-pc/enum/dod2-result.txt`).
