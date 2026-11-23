@@ -4881,7 +4881,10 @@ void CVehicle::InflictDamage(CEntity *pInflictor, eWeaponType WeaponUsed, float 
     if (!CanVehicleBeDamaged(pInflictor, WeaponUsed, &bBeingShotAt))
         return;
 
-    ReduceVehicleDamage(damage);
+    // the player's damage halved once the game is all done, as boat.cpp and Bike.cpp write it, where Android's calls
+    // ReduceVehicleDamage: the original has no copy of an inline of that name (#3901)
+    if (GetStatus() == STATUS_PLAYER && CStats::GetPercentageProgress() >= 100.0f)
+        damage *= 0.5f;
 
     if (damage > 10.0f && (pInflictor == FindPlayerPed() || pInflictor == FindPlayerVehicle()))
     {

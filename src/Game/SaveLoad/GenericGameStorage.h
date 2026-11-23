@@ -64,12 +64,11 @@ public:
     // PC's callers call it directly (Android's wraps _SaveDataToWorkBuffer in a template that copies the data); the
     // name is the asm's
     static bool SaveDataToWorkBuffer(void *pData, int32 SizeOfData);
-    // Android's is a template (T *); PC's isn't one: cl compiles a template's instances at the unit's end and holds
-    // every caller for them, where the original has savegame_overlay.cpp's Loads in place among the Saves (#3750)
-    static bool LoadDataFromWorkBuffer(void *pData, int32 size)
-    {
-        return _LoadDataFromWorkBuffer(pData, size);
-    }
+    // the same: Android's is a template (T *) wrapping _LoadDataFromWorkBuffer, and PC's callers call 5d1300 itself.
+    // Not a template, whose instances cl compiles at the unit's end, holding every caller for them, where the original
+    // has savegame_overlay.cpp's Loads in place among the Saves (#3750); and not an inline wrapper either, which cl
+    // writes out in every unit calling it, where the original has no copy of one (#3901)
+    static bool LoadDataFromWorkBuffer(void *pData, int32 SizeOfData);
     static bool CheckDataNotCorrupt(int SlotNumber, char *FileName);
     static char *GetNameOfSavedGame(int SlotNumber);
     // inline (GenericGameStorage.h:140): by value, as Android's; Frontend.cpp's out-of-line copy is 572eb0 (PCSave.cpp's
@@ -124,7 +123,6 @@ private:
     static bool SaveWorkBuffer(bool bWithChecksum);
     static bool LoadWorkBuffer();
     static void ReportError(CGenericGameStorage::eBlocks block, CGenericGameStorage::eSaveLoadError error);
-    static bool _LoadDataFromWorkBuffer(void *pData, int32 SizeOfData);
     static int32 ms_Slots[8];
     static char ms_SlotFileName[8][260];
     static char ms_SlotSaveDate[8][70];
