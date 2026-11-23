@@ -197,12 +197,6 @@ void CObject::ReleaseObjectCarriedWithRope()
     CRopes::aRopes[RopeIndex].ReleasePickedUpObject();
 }
 
-void CObject::AddToControlCodeList()
-{
-    m_pControlListNode = new CPtrNodeDoubleLink(this);
-    m_pControlListNode->Add(CWorld::GetObjectsWithControlCodePtrList());
-}
-
 void CObject::RemoveFromControlCodeList()
 {
     if (m_pControlListNode)
@@ -400,6 +394,12 @@ void CObject::Init()
     m_storedCollisionLighting = 0x48;
 
     StreamedScriptBrainToLoad = -1;
+}
+
+void CObject::AddToControlCodeList()
+{
+    m_pControlListNode = new CPtrNodeDoubleLink(this);
+    m_pControlListNode->Add(CWorld::GetObjectsWithControlCodePtrList());
 }
 
 void CObject::DoBurnEffect()
