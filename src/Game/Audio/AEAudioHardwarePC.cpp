@@ -705,6 +705,45 @@ void CAEAudioHardware::PauseAllSounds()
     }
 }
 
+void CAEAudioHardware::Terminate()
+{
+    m_bInitialised = false;
+
+    m_streamThread.Stop();
+    AESmoothFadeThread.Stop();
+
+    m_streamThread.WaitForExit();
+    AESmoothFadeThread.WaitForExit();
+
+    for (UInt32 i = 0; i < 64; i++)
+    {
+        if (m_pPhysicalAudioChannels[i])
+        {
+            delete m_pPhysicalAudioChannels[i];
+            m_pPhysicalAudioChannels[i] = NULL;
+        }
+    }
+
+    if (m_pBankLoader)
+    {
+        delete m_pBankLoader;
+        m_pBankLoader = NULL;
+    }
+    if (m_pTrackLoader)
+    {
+        delete m_pTrackLoader;
+        m_pTrackLoader = NULL;
+    }
+
+    if (field_E0C)
+        field_E0C->Release();
+    field_E0C = NULL;
+
+    if (field_DA0)
+        field_DA0->Release();
+    field_DA0 = NULL;
+}
+
 void CAEAudioHardware::ResumeAllSounds()
 {
     if (m_bInitialised)
@@ -825,45 +864,6 @@ Bool8 CAEAudioHardware::Initialise()
     m_bInitialised = true;
 
     return true;
-}
-
-void CAEAudioHardware::Terminate()
-{
-    m_bInitialised = false;
-
-    m_streamThread.Stop();
-    AESmoothFadeThread.Stop();
-
-    m_streamThread.WaitForExit();
-    AESmoothFadeThread.WaitForExit();
-
-    for (UInt32 i = 0; i < 64; i++)
-    {
-        if (m_pPhysicalAudioChannels[i])
-        {
-            delete m_pPhysicalAudioChannels[i];
-            m_pPhysicalAudioChannels[i] = NULL;
-        }
-    }
-
-    if (m_pBankLoader)
-    {
-        delete m_pBankLoader;
-        m_pBankLoader = NULL;
-    }
-    if (m_pTrackLoader)
-    {
-        delete m_pTrackLoader;
-        m_pTrackLoader = NULL;
-    }
-
-    if (field_E0C)
-        field_E0C->Release();
-    field_E0C = NULL;
-
-    if (field_DA0)
-        field_DA0->Release();
-    field_DA0 = NULL;
 }
 
 // Not in Android: the primary buffer, with its format, and the 3D listener from it, at the origin facing +y with -z up

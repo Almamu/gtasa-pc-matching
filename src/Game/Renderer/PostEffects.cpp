@@ -179,6 +179,32 @@ bool TEST_SPEEDFX_OLD_VALUES = true;
 // Android's is m_DarknessFilterAlphaDefault, worked out at startup; the original's .data has 170 here, last
 Int32 CPostEffects::m_DarknessFilterAlpha = 170;
 
+static Int32 hpX[180];
+static Int32 hpY[180];
+static Int32 hpS[180];
+
+static float fDayNightBalanceParamOld;
+
+// with an initialiser, after pRasterFrontBuffer (see the file's .bss above): the original has gfFogAngle first
+static float gfFogAngle = 0.0f;
+// real name unknown: an unread dword between the two (c402e0); only an external definition keeps it in the object
+int32 postEffectsUnreferencedWord = 0;
+static float gfFogRadius = 0.0f;
+
+// Maths.h's DEGTORAD: libGTASA's row 5839:28 puts the multiply and the divide in one column (and 5854:28 the divide of
+// Fog's negated angle) (was written out, `(...) * 3.1415927f / 180.0f`)
+
+// Android's is an inline that only clamps below; PC's is this, out of line (700be0)
+void CPostEffects::SpeedFXManualSpeedForThisFrame(float fSpeed)
+{
+    if (fSpeed < 0.0f)
+        m_fSpeedFXManualSpeedCurrentFrame = 0.0f;
+    else if (fSpeed > 1.0f)
+        m_fSpeedFXManualSpeedCurrentFrame = 1.0f;
+    else
+        m_fSpeedFXManualSpeedCurrentFrame = fSpeed;
+}
+
 // inlined into SetupBackBufferVertex, its one caller; its own copy (700c90) sits among the file's inline copies, so the
 // original probably defined it in the class
 RwRaster *CPostEffects::RasterCreatePostEffects(RwRect rect)
@@ -422,10 +448,6 @@ void CPostEffects::InfraredVisionRestoreLightsForHeatObjects()
     if (m_bInfraredVision && !m_bInCutscene)
         RestoreLightsForInfraredVisionHeatObjects();
 }
-
-static Int32 hpX[180];
-static Int32 hpY[180];
-static Int32 hpS[180];
 
 void CPostEffects::InfraredVisionSetLightsForDefaultObjects()
 {
@@ -962,8 +984,6 @@ void CPostEffects::DarknessFilter(Int32 alpha)
     ImmediateModeRenderStatesReStore();
 }
 
-static float fDayNightBalanceParamOld;
-
 void CPostEffects::CCTV()
 {
     Int32 lineY, lineHeight, numLines;
@@ -997,6 +1017,118 @@ void CPostEffects::CCTV()
                  pRasterFrontBuffer);
         lineY += lineHeight * 2;
     }
+    ImmediateModeRenderStatesReStore();
+}
+
+void CPostEffects::SpeedFX(float speed)
+{
+    bool bDrawFXAsStrips = true;  // unused: libGTASA's DWARF (5923, const 1)
+    bool bLeftView = false;
+    bool bRightView = false;
+    if (TheCamera.Cams[TheCamera.ActiveCam].DirectionWasLooking == LOOKING_LEFT)
+        bLeftView = true;
+    if (TheCamera.Cams[TheCamera.ActiveCam].DirectionWasLooking == LOOKING_RIGHT)
+        bRightView = true;
+    // PC has no early return when no threshold is reached: the counts stay 0, which returns below
+    Int32 fxLoop = 0, shift = 0, speedFXShake = 0;
+
+    for (int i = 6; i >= 0; i--)
+    {
+        if (speed >= FX_SPEED_VARS[i].fSpeedThreshHold)
+        {
+            fxLoop = FX_SPEED_VARS[i].nLoops;
+            shift = FX_SPEED_VARS[i].nShift;
+            speedFXShake = FX_SPEED_VARS[i].nShake;
+            break;
+        }
+    }
+
+    if (bLeftView || bRightView)
+    {
+        shift = shift / 2;
+        speedFXShake = 0;
+    }
+
+    if (fxLoop <= 0)
+        return;
+
+    ImmediateModeRenderStatesStore();
+    ImmediateModeRenderStatesSet();
+
+    float fU1Rand = 0.0f;
+    float fV1Rand = 0.0f;
+    float fU2Rand = 0.0f;
+    float fV2Rand = 0.0f;
+    if (speedFXShake > 0)
+    {
+        float fShakeTweak = 250.0f;
+        float fShakeRange = speedFXShake / fShakeTweak;
+        float fShakeRangeU = fShakeRange * ms_imf.fFrontBufferU2;
+        float fShakeRangeV = fShakeRange * ms_imf.fFrontBufferV2;
+        fU1Rand = CGeneral::GetRandomNumberInRange(0.0f, fShakeRangeU);
+        fV1Rand = CGeneral::GetRandomNumberInRange(0.0f, fShakeRangeV);
+        fU2Rand = fU1Rand;
+        fV2Rand = fV1Rand;
+    }
+
+    float fShiftU = ms_imf.fFrontBufferU2 * shift / 400.0f;
+    float fShiftV = ms_imf.fFrontBufferV2 * shift / 400.0f;
+    float fv1uShift = fShiftU;
+    float fv1vShift = fShiftV;
+    float fv2uShift = -fShiftU;
+    float fv2vShift = fShiftV;
+    float fv3uShift = -fShiftU;
+    float fv3vShift = -fShiftV;
+    float fv4uShift = fShiftU;
+    float fv4vShift = -fShiftV;
+
+    for (Int32 i = 0; i < fxLoop; i++)
+    {
+        if (bLeftView)
+        {
+            fU1Rand = 0.0f;
+            fU2Rand = 0.0f;
+            fV1Rand = 0.0f;
+            fV2Rand = 0.0f;
+            fv1vShift = 0.0f;
+            fv2uShift = 0.0f;
+            fv2vShift = 0.0f;
+            fv3uShift = 0.0f;
+            fv3vShift = 0.0f;
+            fv4vShift = 0.0f;
+        }
+        if (bRightView)
+        {
+            fU1Rand = 0.0f;
+            fU2Rand = 0.0f;
+            fV1Rand = 0.0f;
+            fV2Rand = 0.0f;
+            fv1uShift = 0.0f;
+            fv1vShift = 0.0f;
+            fv2vShift = 0.0f;
+            fv3vShift = 0.0f;
+            fv4uShift = 0.0f;
+            fv4vShift = 0.0f;
+        }
+
+        // the last v takes the u shake, as in the original
+        DrawQuadSetUVs(ms_imf.fFrontBufferU1 + fv1uShift + fU1Rand, ms_imf.fFrontBufferV1 + fv1vShift + fV1Rand,
+                       ms_imf.fFrontBufferU2 + fv2uShift - fU2Rand, ms_imf.fFrontBufferV1 + fv2vShift + fV1Rand,
+                       ms_imf.fFrontBufferU2 + fv3uShift - fU2Rand, ms_imf.fFrontBufferV2 + fv3vShift - fV2Rand,
+                       ms_imf.fFrontBufferU1 + fv4uShift + fU1Rand, ms_imf.fFrontBufferV2 + fv4vShift - fU2Rand);
+        DrawQuad(0.0f, 0.0f, RsGlobal.screenWidth, RsGlobal.screenHeight, 255, 255, 255, m_SpeedFXAlpha,
+                 pRasterFrontBuffer);
+        fv1uShift += fShiftU;
+        fv1vShift += fShiftV;
+        fv2uShift -= fShiftU;
+        fv2vShift += fShiftV;
+        fv3uShift -= fShiftU;
+        fv3vShift -= fShiftV;
+        fv4uShift += fShiftU;
+        fv4vShift -= fShiftV;
+    }
+
+    DrawQuadSetDefaultUVs();
     ImmediateModeRenderStatesReStore();
 }
 
@@ -1120,6 +1252,90 @@ void CPostEffects::Grain(int32 strengthMask, bool update)
     DrawQuadSetUVs(0.0f, 0.0f, scale, 0.0f, scale, v, 0.0f, v);
     DrawQuad(0.0f, 0.0f, w, h, 255, 255, 255, strengthMask, m_pGrainRaster);
     DrawQuadSetDefaultUVs();
+    ImmediateModeRenderStatesReStore();
+}
+
+void CPostEffects::UnderWaterRipple(RwRGBA col, float xoffset, float yoffset, int32 strength, float speed, float freq)
+{
+    Int32 r = col.red;
+    Int32 g = col.green;
+    Int32 b = col.blue;
+
+    RwCameraEndUpdate(Scene.camera);
+    RsCameraBeginUpdate(Scene.camera);
+
+    TempBufferVerticesStored = 0;
+    TempBufferIndicesStored = 0;
+
+    ImmediateModeRenderStatesStore();
+    ImmediateModeRenderStatesSet();
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, pRasterFrontBuffer);
+
+    RwInt32 y;
+    float xofs, u, v;
+
+    Int32 xCorrect = xoffset * 2.0f;
+
+    for (y = 0; y < RwRasterGetHeight(pRasterFrontBuffer); y += yoffset)
+    {
+        xofs = xoffset * CMaths::Sin(CTimer::GetTimeInMilliseconds() * speed + y * freq);
+        u = (xofs + xoffset) / RwRasterGetWidth(pRasterFrontBuffer);
+        v = (float)y / RwRasterGetHeight(pRasterFrontBuffer);
+
+        RwIm2DVertexSetU(&TempVertexBuffer.m_2d[TempBufferVerticesStored], u, 1.0f);
+        RwIm2DVertexSetV(&TempVertexBuffer.m_2d[TempBufferVerticesStored], v, 1.0f);
+        RwIm2DVertexSetScreenX(&TempVertexBuffer.m_2d[TempBufferVerticesStored], 0.0f);
+        RwIm2DVertexSetScreenY(&TempVertexBuffer.m_2d[TempBufferVerticesStored], y);
+        RwIm2DVertexSetScreenZ(&TempVertexBuffer.m_2d[TempBufferVerticesStored], RwIm2DGetNearScreenZ());
+        RwIm2DVertexSetRecipCameraZ(&TempVertexBuffer.m_2d[TempBufferVerticesStored],
+                                    1.0f / RwCameraGetNearClipPlane(Scene.camera));
+
+        u = (xofs + RwRasterGetWidth(pRasterFrontBuffer) - xoffset) / RwRasterGetWidth(pRasterFrontBuffer);
+        RwIm2DVertexSetU(&TempVertexBuffer.m_2d[TempBufferVerticesStored + 1], u, 1.0f);
+        RwIm2DVertexSetV(&TempVertexBuffer.m_2d[TempBufferVerticesStored + 1], v, 1.0f);
+        RwIm2DVertexSetScreenX(&TempVertexBuffer.m_2d[TempBufferVerticesStored + 1],
+                               RwRasterGetWidth(pRasterFrontBuffer) + xCorrect);
+        RwIm2DVertexSetScreenY(&TempVertexBuffer.m_2d[TempBufferVerticesStored + 1], y);
+        RwIm2DVertexSetScreenZ(&TempVertexBuffer.m_2d[TempBufferVerticesStored + 1], RwIm2DGetNearScreenZ());
+        RwIm2DVertexSetRecipCameraZ(&TempVertexBuffer.m_2d[TempBufferVerticesStored + 1],
+                                    1.0f / RwCameraGetNearClipPlane(Scene.camera));
+
+        RwIm2DVertexSetIntRGBA(&TempVertexBuffer.m_2d[TempBufferVerticesStored], r, g, b, 255);
+        RwIm2DVertexSetIntRGBA(&TempVertexBuffer.m_2d[TempBufferVerticesStored + 1], r, g, b, 255);
+        TempBufferVerticesStored += 2;
+    }
+
+    // the last row's offset isn't scaled by xoffset, as in the original
+    xofs = CMaths::Sin(CTimer::GetTimeInMilliseconds() * speed + y * freq);
+
+    u = (xofs + xoffset) / RwRasterGetWidth(pRasterFrontBuffer);
+    v = (float)y / RwRasterGetHeight(pRasterFrontBuffer);
+
+    RwIm2DVertexSetU(&TempVertexBuffer.m_2d[TempBufferVerticesStored], u, 1.0f);
+    RwIm2DVertexSetV(&TempVertexBuffer.m_2d[TempBufferVerticesStored], v, 1.0f);
+    RwIm2DVertexSetScreenX(&TempVertexBuffer.m_2d[TempBufferVerticesStored], 0.0f);
+    RwIm2DVertexSetScreenY(&TempVertexBuffer.m_2d[TempBufferVerticesStored], y);
+    RwIm2DVertexSetScreenZ(&TempVertexBuffer.m_2d[TempBufferVerticesStored], RwIm2DGetNearScreenZ());
+    RwIm2DVertexSetRecipCameraZ(&TempVertexBuffer.m_2d[TempBufferVerticesStored],
+                                1.0f / RwCameraGetNearClipPlane(Scene.camera));
+
+    u = (xofs + RwRasterGetWidth(pRasterFrontBuffer) - xoffset) / RwRasterGetWidth(pRasterFrontBuffer);
+    RwIm2DVertexSetU(&TempVertexBuffer.m_2d[TempBufferVerticesStored + 1], u, 1.0f);
+    RwIm2DVertexSetV(&TempVertexBuffer.m_2d[TempBufferVerticesStored + 1], v, 1.0f);
+    RwIm2DVertexSetScreenX(&TempVertexBuffer.m_2d[TempBufferVerticesStored + 1],
+                           RwRasterGetWidth(pRasterFrontBuffer) + xCorrect);
+    RwIm2DVertexSetScreenY(&TempVertexBuffer.m_2d[TempBufferVerticesStored + 1], y);
+    RwIm2DVertexSetScreenZ(&TempVertexBuffer.m_2d[TempBufferVerticesStored + 1], RwIm2DGetNearScreenZ());
+    RwIm2DVertexSetRecipCameraZ(&TempVertexBuffer.m_2d[TempBufferVerticesStored + 1],
+                                1.0f / RwCameraGetNearClipPlane(Scene.camera));
+
+    RwIm2DVertexSetIntRGBA(&TempVertexBuffer.m_2d[TempBufferVerticesStored], r, g, b, 255);
+    RwIm2DVertexSetIntRGBA(&TempVertexBuffer.m_2d[TempBufferVerticesStored + 1], r, g, b, 255);
+    TempBufferVerticesStored += 2;
+
+    if (TempBufferVerticesStored > 2)
+        RwIm2DRenderPrimitive_BUGFIX(rwPRIMTYPETRISTRIP, TempVertexBuffer.m_2d, TempBufferVerticesStored);
+
     ImmediateModeRenderStatesReStore();
 }
 
@@ -1264,6 +1480,65 @@ void CPostEffects::InfraredVision(RwRGBA colour, RwRGBA colourMain)
     SetFilterMainColour(pDrawBuffer, colourMain);
 }
 
+void CPostEffects::Fog()
+{
+    RwRaster *pRaster = RwTextureGetRaster(CClouds::ms_vc.pTexture[CClouds::V_CLOUD_TEXTURE_1]);
+
+    ImmediateModeRenderStatesStore();
+    ImmediateModeRenderStatesSet();
+    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERLINEAR);
+
+    float cx = RsGlobal.screenWidth * 0.5f;
+    float cy = RsGlobal.screenHeight * 0.5f;
+    float sx = RsGlobal.screenWidth / 1.5f;
+    float sy = RsGlobal.screenHeight / 1.5f;
+    float fAlpha = 11.0f;  // unused (libGTASA's DWARF declares it, its location list 11.0f from here on)
+    float fSpeed = FindPlayerSpeed().Magnitude();
+    float fFadeSpeed;  // unused: the DWARF has it with no location (libGTASA inlines GetTimeStep at the += line)
+    float fMaxMoveRadius = 160.0f;
+
+    if (fSpeed > 0.06f)
+    {
+        gfFogRadius += CTimer::GetTimeStep() * 0.25f;
+        if (gfFogRadius > fMaxMoveRadius)
+            gfFogRadius = fMaxMoveRadius;
+    }
+    else
+    {
+        gfFogRadius -= CTimer::GetTimeStep() * 0.25f;
+        if (gfFogRadius < 0.0f)
+            gfFogRadius = 0.0f;
+    }
+
+    Int32 alpha = 11;
+    Int32 r = CTimeCycle::GetFogRed(), g = CTimeCycle::GetFogGreen(), b = CTimeCycle::GetFogBlue();
+    Int32 fxLoop = 10;
+
+    for (Int32 i = 0; i < fxLoop; i++)
+    {
+        float radX = cx * 0.5f + gfFogRadius;
+        float radY = cy * 0.5f + gfFogRadius;
+        float n = DEGTORAD(i * 36.0f + gfFogAngle);
+        float x = cx + radX * CMaths::Cos(n);
+        float y = cy + radY * CMaths::Sin(n);
+        DrawQuad(x - sx * 0.5f, y - sy * 0.5f, sx, sy, r, g, b, alpha, pRaster);
+    }
+
+    for (Int32 i = 0; i < fxLoop; i++)
+    {
+        float radX = cx * 0.7f + gfFogRadius;
+        float radY = cy * 0.7f + gfFogRadius;
+        float n = DEGTORAD(-(i * 36.0f + gfFogAngle));
+        float x = cx + radX * CMaths::Cos(n);
+        float y = cy + radY * CMaths::Sin(n);
+        DrawQuad(x - sx * 0.5f, y - sy * 0.5f, sx, sy, r, g, b, alpha, pRaster);
+    }
+
+    gfFogAngle += CTimer::GetTimeStep() / 6.0f;
+
+    ImmediateModeRenderStatesReStore();
+}
+
 // PC's front buffer is the camera raster's size rounded up to the next power of two, where Android's is 64x64. The
 // quotients divide by rect.w and rect.h, not by w and h: cl converts each once and divides by its stack copy, as the
 // original does, where dividing by the float locals makes it take one reciprocal of each and multiply
@@ -1367,281 +1642,6 @@ void CPostEffects::DoScreenModeDependentInitializations()
 {
     ImmediateModeFilterStuffInitialize();
     HeatHazeFXInit();
-}
-
-// with an initialiser, after pRasterFrontBuffer (see the file's .bss above): the original has gfFogAngle first
-static float gfFogAngle = 0.0f;
-// real name unknown: an unread dword between the two (c402e0); only an external definition keeps it in the object
-int32 postEffectsUnreferencedWord = 0;
-static float gfFogRadius = 0.0f;
-
-// Maths.h's DEGTORAD: libGTASA's row 5839:28 puts the multiply and the divide in one column (and 5854:28 the divide of
-// Fog's negated angle) (was written out, `(...) * 3.1415927f / 180.0f`)
-
-// Android's is an inline that only clamps below; PC's is this, out of line (700be0)
-void CPostEffects::SpeedFXManualSpeedForThisFrame(float fSpeed)
-{
-    if (fSpeed < 0.0f)
-        m_fSpeedFXManualSpeedCurrentFrame = 0.0f;
-    else if (fSpeed > 1.0f)
-        m_fSpeedFXManualSpeedCurrentFrame = 1.0f;
-    else
-        m_fSpeedFXManualSpeedCurrentFrame = fSpeed;
-}
-
-void CPostEffects::SpeedFX(float speed)
-{
-    bool bDrawFXAsStrips = true;  // unused: libGTASA's DWARF (5923, const 1)
-    bool bLeftView = false;
-    bool bRightView = false;
-    if (TheCamera.Cams[TheCamera.ActiveCam].DirectionWasLooking == LOOKING_LEFT)
-        bLeftView = true;
-    if (TheCamera.Cams[TheCamera.ActiveCam].DirectionWasLooking == LOOKING_RIGHT)
-        bRightView = true;
-    // PC has no early return when no threshold is reached: the counts stay 0, which returns below
-    Int32 fxLoop = 0, shift = 0, speedFXShake = 0;
-
-    for (int i = 6; i >= 0; i--)
-    {
-        if (speed >= FX_SPEED_VARS[i].fSpeedThreshHold)
-        {
-            fxLoop = FX_SPEED_VARS[i].nLoops;
-            shift = FX_SPEED_VARS[i].nShift;
-            speedFXShake = FX_SPEED_VARS[i].nShake;
-            break;
-        }
-    }
-
-    if (bLeftView || bRightView)
-    {
-        shift = shift / 2;
-        speedFXShake = 0;
-    }
-
-    if (fxLoop <= 0)
-        return;
-
-    ImmediateModeRenderStatesStore();
-    ImmediateModeRenderStatesSet();
-
-    float fU1Rand = 0.0f;
-    float fV1Rand = 0.0f;
-    float fU2Rand = 0.0f;
-    float fV2Rand = 0.0f;
-    if (speedFXShake > 0)
-    {
-        float fShakeTweak = 250.0f;
-        float fShakeRange = speedFXShake / fShakeTweak;
-        float fShakeRangeU = fShakeRange * ms_imf.fFrontBufferU2;
-        float fShakeRangeV = fShakeRange * ms_imf.fFrontBufferV2;
-        fU1Rand = CGeneral::GetRandomNumberInRange(0.0f, fShakeRangeU);
-        fV1Rand = CGeneral::GetRandomNumberInRange(0.0f, fShakeRangeV);
-        fU2Rand = fU1Rand;
-        fV2Rand = fV1Rand;
-    }
-
-    float fShiftU = ms_imf.fFrontBufferU2 * shift / 400.0f;
-    float fShiftV = ms_imf.fFrontBufferV2 * shift / 400.0f;
-    float fv1uShift = fShiftU;
-    float fv1vShift = fShiftV;
-    float fv2uShift = -fShiftU;
-    float fv2vShift = fShiftV;
-    float fv3uShift = -fShiftU;
-    float fv3vShift = -fShiftV;
-    float fv4uShift = fShiftU;
-    float fv4vShift = -fShiftV;
-
-    for (Int32 i = 0; i < fxLoop; i++)
-    {
-        if (bLeftView)
-        {
-            fU1Rand = 0.0f;
-            fU2Rand = 0.0f;
-            fV1Rand = 0.0f;
-            fV2Rand = 0.0f;
-            fv1vShift = 0.0f;
-            fv2uShift = 0.0f;
-            fv2vShift = 0.0f;
-            fv3uShift = 0.0f;
-            fv3vShift = 0.0f;
-            fv4vShift = 0.0f;
-        }
-        if (bRightView)
-        {
-            fU1Rand = 0.0f;
-            fU2Rand = 0.0f;
-            fV1Rand = 0.0f;
-            fV2Rand = 0.0f;
-            fv1uShift = 0.0f;
-            fv1vShift = 0.0f;
-            fv2vShift = 0.0f;
-            fv3vShift = 0.0f;
-            fv4uShift = 0.0f;
-            fv4vShift = 0.0f;
-        }
-
-        // the last v takes the u shake, as in the original
-        DrawQuadSetUVs(ms_imf.fFrontBufferU1 + fv1uShift + fU1Rand, ms_imf.fFrontBufferV1 + fv1vShift + fV1Rand,
-                       ms_imf.fFrontBufferU2 + fv2uShift - fU2Rand, ms_imf.fFrontBufferV1 + fv2vShift + fV1Rand,
-                       ms_imf.fFrontBufferU2 + fv3uShift - fU2Rand, ms_imf.fFrontBufferV2 + fv3vShift - fV2Rand,
-                       ms_imf.fFrontBufferU1 + fv4uShift + fU1Rand, ms_imf.fFrontBufferV2 + fv4vShift - fU2Rand);
-        DrawQuad(0.0f, 0.0f, RsGlobal.screenWidth, RsGlobal.screenHeight, 255, 255, 255, m_SpeedFXAlpha,
-                 pRasterFrontBuffer);
-        fv1uShift += fShiftU;
-        fv1vShift += fShiftV;
-        fv2uShift -= fShiftU;
-        fv2vShift += fShiftV;
-        fv3uShift -= fShiftU;
-        fv3vShift -= fShiftV;
-        fv4uShift += fShiftU;
-        fv4vShift -= fShiftV;
-    }
-
-    DrawQuadSetDefaultUVs();
-    ImmediateModeRenderStatesReStore();
-}
-
-void CPostEffects::UnderWaterRipple(RwRGBA col, float xoffset, float yoffset, int32 strength, float speed, float freq)
-{
-    Int32 r = col.red;
-    Int32 g = col.green;
-    Int32 b = col.blue;
-
-    RwCameraEndUpdate(Scene.camera);
-    RsCameraBeginUpdate(Scene.camera);
-
-    TempBufferVerticesStored = 0;
-    TempBufferIndicesStored = 0;
-
-    ImmediateModeRenderStatesStore();
-    ImmediateModeRenderStatesSet();
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, pRasterFrontBuffer);
-
-    RwInt32 y;
-    float xofs, u, v;
-
-    Int32 xCorrect = xoffset * 2.0f;
-
-    for (y = 0; y < RwRasterGetHeight(pRasterFrontBuffer); y += yoffset)
-    {
-        xofs = xoffset * CMaths::Sin(CTimer::GetTimeInMilliseconds() * speed + y * freq);
-        u = (xofs + xoffset) / RwRasterGetWidth(pRasterFrontBuffer);
-        v = (float)y / RwRasterGetHeight(pRasterFrontBuffer);
-
-        RwIm2DVertexSetU(&TempVertexBuffer.m_2d[TempBufferVerticesStored], u, 1.0f);
-        RwIm2DVertexSetV(&TempVertexBuffer.m_2d[TempBufferVerticesStored], v, 1.0f);
-        RwIm2DVertexSetScreenX(&TempVertexBuffer.m_2d[TempBufferVerticesStored], 0.0f);
-        RwIm2DVertexSetScreenY(&TempVertexBuffer.m_2d[TempBufferVerticesStored], y);
-        RwIm2DVertexSetScreenZ(&TempVertexBuffer.m_2d[TempBufferVerticesStored], RwIm2DGetNearScreenZ());
-        RwIm2DVertexSetRecipCameraZ(&TempVertexBuffer.m_2d[TempBufferVerticesStored],
-                                    1.0f / RwCameraGetNearClipPlane(Scene.camera));
-
-        u = (xofs + RwRasterGetWidth(pRasterFrontBuffer) - xoffset) / RwRasterGetWidth(pRasterFrontBuffer);
-        RwIm2DVertexSetU(&TempVertexBuffer.m_2d[TempBufferVerticesStored + 1], u, 1.0f);
-        RwIm2DVertexSetV(&TempVertexBuffer.m_2d[TempBufferVerticesStored + 1], v, 1.0f);
-        RwIm2DVertexSetScreenX(&TempVertexBuffer.m_2d[TempBufferVerticesStored + 1],
-                               RwRasterGetWidth(pRasterFrontBuffer) + xCorrect);
-        RwIm2DVertexSetScreenY(&TempVertexBuffer.m_2d[TempBufferVerticesStored + 1], y);
-        RwIm2DVertexSetScreenZ(&TempVertexBuffer.m_2d[TempBufferVerticesStored + 1], RwIm2DGetNearScreenZ());
-        RwIm2DVertexSetRecipCameraZ(&TempVertexBuffer.m_2d[TempBufferVerticesStored + 1],
-                                    1.0f / RwCameraGetNearClipPlane(Scene.camera));
-
-        RwIm2DVertexSetIntRGBA(&TempVertexBuffer.m_2d[TempBufferVerticesStored], r, g, b, 255);
-        RwIm2DVertexSetIntRGBA(&TempVertexBuffer.m_2d[TempBufferVerticesStored + 1], r, g, b, 255);
-        TempBufferVerticesStored += 2;
-    }
-
-    // the last row's offset isn't scaled by xoffset, as in the original
-    xofs = CMaths::Sin(CTimer::GetTimeInMilliseconds() * speed + y * freq);
-
-    u = (xofs + xoffset) / RwRasterGetWidth(pRasterFrontBuffer);
-    v = (float)y / RwRasterGetHeight(pRasterFrontBuffer);
-
-    RwIm2DVertexSetU(&TempVertexBuffer.m_2d[TempBufferVerticesStored], u, 1.0f);
-    RwIm2DVertexSetV(&TempVertexBuffer.m_2d[TempBufferVerticesStored], v, 1.0f);
-    RwIm2DVertexSetScreenX(&TempVertexBuffer.m_2d[TempBufferVerticesStored], 0.0f);
-    RwIm2DVertexSetScreenY(&TempVertexBuffer.m_2d[TempBufferVerticesStored], y);
-    RwIm2DVertexSetScreenZ(&TempVertexBuffer.m_2d[TempBufferVerticesStored], RwIm2DGetNearScreenZ());
-    RwIm2DVertexSetRecipCameraZ(&TempVertexBuffer.m_2d[TempBufferVerticesStored],
-                                1.0f / RwCameraGetNearClipPlane(Scene.camera));
-
-    u = (xofs + RwRasterGetWidth(pRasterFrontBuffer) - xoffset) / RwRasterGetWidth(pRasterFrontBuffer);
-    RwIm2DVertexSetU(&TempVertexBuffer.m_2d[TempBufferVerticesStored + 1], u, 1.0f);
-    RwIm2DVertexSetV(&TempVertexBuffer.m_2d[TempBufferVerticesStored + 1], v, 1.0f);
-    RwIm2DVertexSetScreenX(&TempVertexBuffer.m_2d[TempBufferVerticesStored + 1],
-                           RwRasterGetWidth(pRasterFrontBuffer) + xCorrect);
-    RwIm2DVertexSetScreenY(&TempVertexBuffer.m_2d[TempBufferVerticesStored + 1], y);
-    RwIm2DVertexSetScreenZ(&TempVertexBuffer.m_2d[TempBufferVerticesStored + 1], RwIm2DGetNearScreenZ());
-    RwIm2DVertexSetRecipCameraZ(&TempVertexBuffer.m_2d[TempBufferVerticesStored + 1],
-                                1.0f / RwCameraGetNearClipPlane(Scene.camera));
-
-    RwIm2DVertexSetIntRGBA(&TempVertexBuffer.m_2d[TempBufferVerticesStored], r, g, b, 255);
-    RwIm2DVertexSetIntRGBA(&TempVertexBuffer.m_2d[TempBufferVerticesStored + 1], r, g, b, 255);
-    TempBufferVerticesStored += 2;
-
-    if (TempBufferVerticesStored > 2)
-        RwIm2DRenderPrimitive_BUGFIX(rwPRIMTYPETRISTRIP, TempVertexBuffer.m_2d, TempBufferVerticesStored);
-
-    ImmediateModeRenderStatesReStore();
-}
-
-void CPostEffects::Fog()
-{
-    RwRaster *pRaster = RwTextureGetRaster(CClouds::ms_vc.pTexture[CClouds::V_CLOUD_TEXTURE_1]);
-
-    ImmediateModeRenderStatesStore();
-    ImmediateModeRenderStatesSet();
-    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERLINEAR);
-
-    float cx = RsGlobal.screenWidth * 0.5f;
-    float cy = RsGlobal.screenHeight * 0.5f;
-    float sx = RsGlobal.screenWidth / 1.5f;
-    float sy = RsGlobal.screenHeight / 1.5f;
-    float fAlpha = 11.0f;  // unused (libGTASA's DWARF declares it, its location list 11.0f from here on)
-    float fSpeed = FindPlayerSpeed().Magnitude();
-    float fFadeSpeed;  // unused: the DWARF has it with no location (libGTASA inlines GetTimeStep at the += line)
-    float fMaxMoveRadius = 160.0f;
-
-    if (fSpeed > 0.06f)
-    {
-        gfFogRadius += CTimer::GetTimeStep() * 0.25f;
-        if (gfFogRadius > fMaxMoveRadius)
-            gfFogRadius = fMaxMoveRadius;
-    }
-    else
-    {
-        gfFogRadius -= CTimer::GetTimeStep() * 0.25f;
-        if (gfFogRadius < 0.0f)
-            gfFogRadius = 0.0f;
-    }
-
-    Int32 alpha = 11;
-    Int32 r = CTimeCycle::GetFogRed(), g = CTimeCycle::GetFogGreen(), b = CTimeCycle::GetFogBlue();
-    Int32 fxLoop = 10;
-
-    for (Int32 i = 0; i < fxLoop; i++)
-    {
-        float radX = cx * 0.5f + gfFogRadius;
-        float radY = cy * 0.5f + gfFogRadius;
-        float n = DEGTORAD(i * 36.0f + gfFogAngle);
-        float x = cx + radX * CMaths::Cos(n);
-        float y = cy + radY * CMaths::Sin(n);
-        DrawQuad(x - sx * 0.5f, y - sy * 0.5f, sx, sy, r, g, b, alpha, pRaster);
-    }
-
-    for (Int32 i = 0; i < fxLoop; i++)
-    {
-        float radX = cx * 0.7f + gfFogRadius;
-        float radY = cy * 0.7f + gfFogRadius;
-        float n = DEGTORAD(-(i * 36.0f + gfFogAngle));
-        float x = cx + radX * CMaths::Cos(n);
-        float y = cy + radY * CMaths::Sin(n);
-        DrawQuad(x - sx * 0.5f, y - sy * 0.5f, sx, sy, r, g, b, alpha, pRaster);
-    }
-
-    gfFogAngle += CTimer::GetTimeStep() / 6.0f;
-
-    ImmediateModeRenderStatesReStore();
 }
 
 void CPostEffects::Render()

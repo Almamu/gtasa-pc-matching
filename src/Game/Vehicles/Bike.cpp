@@ -70,6 +70,103 @@ static const float BIKE_TUCK_TIME_START = 0.06f;
 static const float BIKE_TUCK_TIME_END = 0.14f;
 
 
+static const float ABS_MINFALLTHRESHOLD = 10.0f;
+static const float FALLTHRESHOLD = 75.0f;
+static const float FALLTHRESHOLD_EASY = 20.0f;
+
+static const float BIKE_FRONT_SCALE_MULT = 7.0f;
+static const float BIKE_FRONT_MULT = 0.6f;
+static const float BIKE_SIDE_MULT = 0.45f;
+static const float BIKE_BOTTOM_MULT = 0.05f;
+static const float BIKE_TOP_MULT = 1.5f;
+static const float BIKE_TOP_UPSIDEDOWN_MULT = 5.0f;
+static const float BIKE_FALL_DAMAGE_MULT = 0.05f;
+
+static const float DIRTBIKE_FRONT_MULT = 0.65f;
+static const float DIRTBIKE_BOTTOM_MULT = 0.75f;
+static const float QUADBIKE_FRONT_MULT = 0.65f;
+static const float QUADBIKE_BOTTOM_MULT = 0.75f;
+static const float QUADBIKE_TOP_MULT = 2.0f;
+
+// Android's (Bike.cpp:646), the original's at 8d3218; nothing on PC reads it
+float fFlySpeedMult = -0.6f;
+
+CVector vecTestResistance(0.9995f, 0.9f, 0.95f);
+
+// ProcessControl's tweak constants, in .rdata in Android's order (from 8712d8), with this binary's values
+static const float fDAxisX = 1.0f;
+static const float fDAxisXExtra = 100.0f;
+static const float fInAirXRes = 0.98f;
+static const float fDAxisY = 1000.0f;
+
+static const float fRiderStabiliseForce = -0.07f;
+static const float fPickUpStabiliseForce = -0.1f;
+static const float BIKE_BURNOUT_STEER_MULT = -0.0007f;
+
+static const float fTestSkidMult1 = 0.7f;
+static const float fTestSkidMult2 = 0.9f;
+
+static const float BIKE_BALANCE_MOVESPEED_CAP = 0.1f;
+
+// Android's (Bike.cpp:2362-2365), the original's at 8d321c-8d322c; nothing on PC reads them
+bool8 bTestDbg = true;
+float fSteerAng1 = 1.0f;
+float fSteerAng2 = 1.0f;
+float fSteerAng3 = 1.0f;
+
+static const float BIKE_STEER_SMOOTH_RATE = 0.2f;
+// PC's mouse steering: these follow BIKE_STEER_SMOOTH_RATE, and nothing says what they were called
+// real name unknown: named from its use in the mouse steering of ProcessControlInputs (was flt_871304)
+static const float BIKE_MOUSE_STEER_MULT = -0.0035f;
+// real name unknown: named from its use in the mouse steering of ProcessControlInputs (was flt_871308)
+static const float BIKE_MOUSE_STEER_RETURN_LIMIT = 0.35f;
+// real name unknown: named from its use in the mouse steering of ProcessControlInputs (was flt_87130c)
+static const float BIKE_MOUSE_STEER_RETURN_RATE = 0.98f;
+
+// the steering's square, kept with its sign: only this function uses it (fBikeSteerSquared, in this file's .bss after
+// ProcessEntityCollision's static), and nothing says what it was called
+static float fBikeSteerSquared; // real name unknown: named from its use in CBike::ProcessControlInputs (was unk_c1c804)
+
+float fBikeBurstForceMult = 0.02f;
+float fBikeBurstFallSpeed = 0.3f;
+float fBikeBurstFallSpeedPlayer = 0.55f;
+
+
+static const float BIKE_RATIO_BURST_MULT = 0.2f;
+static const float BIKE_RATIO_SINK_IN_SAND = 0.25f;
+static const float BIKE_RATIO_SINK_IN_SAND_OA1 = 0.15f;
+static const float BIKE_RATIO_SINK_IN_SAND_OA2 = 0.1f;
+static const float BIKE_RATIO_SAND_BOGDOWN_LIMIT = 0.3f;
+
+static const float BIKE_RATIO_RAILTRACK_BUMP_MULT = 0.3f;
+static const float BIKE_RATIO_RAILTRACK_BUMP_DIST = 1.5f;
+static const float BIKE_RATIO_RAILTRACK_BUMP_DIST_SPEED = 0.3f;
+
+static const float BIKE_SAND_MOVERES_MULT = 0.02f;
+
+// ProcessRiderAnims's tweak constants, Android's
+static const float PED_BIKE_FOOTDOWN_SPEED = 0.02f;
+static const float PED_BIKE_HEAD_WOBBLE = 6.0f;
+static const float PED_BIKE_BRAKELEANFWD = 0.1f;
+static const float PED_BIKE_GASLEANBACK = -0.3f;
+static const float PED_BIKE_WHEELIELEANFWD = 0.25f;
+
+static const float PED_BIKE_SPINFALL_SPEED = 0.3f;
+
+static const float PED_BIKE_LEANFWD_RATE = 0.89f;
+static const float PED_BIKE_LEANLEFT_RATE = 0.86f;
+
+static const float PED_BIKE_LEANBLENDLIMIT = 0.56f;
+static const float PED_BIKE_FWDBLENDOUTSTART = 0.3f;
+static const float PED_BIKE_MINBLENDSCALE = 0.01f;
+
+
+CVector vecBmxHandleBarPos(0.25f, 0.29f, 0.525f);
+CVector vecMtbHandleBarPos(0.25f, 0.29f, 0.525f);
+CVector vecChopperHandleBarPos(0.25f, 0.21f, 0.69f);
+CVector vecTweakHandleBarPos(0.0f, -0.04f, 0.04f);
+CVector vecTweakHandleBarPos2(-0.075f, -0.03f, 0.0f);
+
 RwObject *GetBikeAtomicObjectCB(RwObject *pObject, void *data)
 {
     if (RpAtomicGetFlags((RpAtomic *)pObject) & rpATOMICRENDER)
@@ -385,6 +482,122 @@ void CBike::SetupSuspensionLines()
     }
 }
 
+// Android calls CVehicle::ReduceVehicleDamage and passes the arguments on to DamageKnockOffRider: PC halves the damage
+// to the player's bike once the game is complete, and passes the collision's own entity and position. The first
+// test compares with a double 0 (unk_859ef8), and the speeds read the player's vehicle through GetMoveSpeed, as with
+// the member directly cl evaluates the calls in another order
+void CBike::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDamageEntity, CVector *pVecDamagePos,
+                          CVector *pVecDamageNormal, eWeaponType weaponType)
+{
+    if (fImpulse > 0.0 || GetDamageImpulseMagnitude() < 1.0f)
+        return;
+
+    if (!m_nVehicleFlags.bCanBeDamaged)
+        return;
+
+    fImpulse = GetDamageImpulseMagnitude();
+
+    if (GetStatus() == STATUS_PLAYER && CStats::GetPercentageProgress() >= 100.0f)
+        fImpulse *= 0.5f;
+
+    if (m_nBikeFlags.bOnSideStand && fImpulse > 20.0f)
+        m_nBikeFlags.bOnSideStand = false;
+
+    DamageKnockOffRider(this, GetDamageImpulseMagnitude(), m_nDamagedPieceType, GetDamageEntity(), m_vecDamagePos,
+                        m_vecDamageNormal);
+
+    if (GetDamageEntity())
+    {
+        if (GetDamageEntity()->GetIsTypeVehicle())
+        {
+            LastDamagedWeaponType = WEAPONTYPE_RAMMEDBYCAR;
+            pLastDamageEntity = GetDamageEntity();
+
+            REGISTER_REFERENCE(pLastDamageEntity, &pLastDamageEntity);
+        }
+    }
+
+    if (m_nPhysicalFlags.bNotDamagedByCollisions)
+        return;
+
+    if (GetDamageEntity() && GetDamageEntity()->GetIsTypeBuilding() &&
+        DotProduct(m_vecDamageNormal, GetMatrix().GetUp()) > 0.6f)
+        return;
+
+    if (fImpulse > 25.0f && GetStatus() != STATUS_WRECKED)
+    {
+        if (GetIsLawEnforcer() && FindPlayerVehicle() && GetDamageEntity() == FindPlayerVehicle() &&
+            GetStatus() != STATUS_ABANDONED &&
+            m_vecMoveSpeed.Magnitude() <= FindPlayerVehicle()->GetMoveSpeed().Magnitude() &&
+            FindPlayerVehicle()->GetMoveSpeed().Magnitude() > 0.1f)
+        {
+            FindPlayerPed()->SetWantedLevelNoDrop(WANTED_LEVEL1);
+        }
+
+        fImpulse -= 25.0f;
+        fImpulse *= pHandling->fCollisionDamageMultiplier;
+
+        if (fImpulse > 0.0f)
+        {
+            if (fImpulse > 5.0f)
+            {
+                if (pDriver)
+                {
+                    CEntity *pEnt;
+                    pEnt = GetDamageEntity();
+                    if (pEnt)
+                    {
+                        if (pEnt->GetIsTypeVehicle())
+                        {
+                            if (!(FindPlayerVehicle() == this &&
+                                  ((CVehicle *)pEnt)->GetVehicleCreatedBy() == MISSION_VEHICLE))
+                            {
+                                if (((CVehicle *)pEnt)->pDriver)
+                                    pDriver->Say(CONTEXT_GLOBAL_CRASH_BIKE, 0, 1.0f, false, false, false);
+                            }
+                        }
+                    }
+                }
+            }
+
+            float fOldHealth = m_nHealth;
+            if (this == FindPlayerVehicle())
+            {
+                if (!m_nVehicleFlags.bTakeLessDamage)
+                    m_nHealth -= fImpulse / 2.0f;
+                else
+                    m_nHealth -= fImpulse / 6.0f;
+            }
+            else
+            {
+                if (!m_nVehicleFlags.bTakeLessDamage)
+                {
+                    if (GetDamageEntity() && GetDamageEntity() == FindPlayerVehicle())
+                        m_nHealth -= fImpulse / 1.5f;
+                    else
+                        m_nHealth -= fImpulse * 0.25f;
+                }
+                else
+                {
+                    m_nHealth -= fImpulse / 12.0f;
+                }
+            }
+
+            if (m_nHealth <= 1.0f && fOldHealth > 1.0f)
+                m_nHealth = 1.0f;
+        }
+    }
+
+    if (m_nHealth < 250.0f && !m_nBikeFlags.bEngineOnFire)
+    {
+        m_nBikeFlags.bEngineOnFire = true;
+        m_BlowUpTimer = 0.0f;
+        pEntityThatSetUsOnFire = GetDamageEntity();
+        if (pEntityThatSetUsOnFire)
+            REGISTER_REFERENCE(pEntityThatSetUsOnFire, &pEntityThatSetUsOnFire);
+    }
+}
+
 
 void CBike::GetComponentWorldPosition(int32 component, CVector &posn)
 {
@@ -407,24 +620,6 @@ bool CBike::IsComponentPresent(int32 component) const
 void CBike::dmgDrawCarCollidingParticles(const CVector &DamagePosition, float fImpulse, eWeaponType weaponType)
 {
 }
-
-static const float ABS_MINFALLTHRESHOLD = 10.0f;
-static const float FALLTHRESHOLD = 75.0f;
-static const float FALLTHRESHOLD_EASY = 20.0f;
-
-static const float BIKE_FRONT_SCALE_MULT = 7.0f;
-static const float BIKE_FRONT_MULT = 0.6f;
-static const float BIKE_SIDE_MULT = 0.45f;
-static const float BIKE_BOTTOM_MULT = 0.05f;
-static const float BIKE_TOP_MULT = 1.5f;
-static const float BIKE_TOP_UPSIDEDOWN_MULT = 5.0f;
-static const float BIKE_FALL_DAMAGE_MULT = 0.05f;
-
-static const float DIRTBIKE_FRONT_MULT = 0.65f;
-static const float DIRTBIKE_BOTTOM_MULT = 0.75f;
-static const float QUADBIKE_FRONT_MULT = 0.65f;
-static const float QUADBIKE_BOTTOM_MULT = 0.75f;
-static const float QUADBIKE_TOP_MULT = 2.0f;
 
 // Android's, with PC's scaling for the player (0.75), and no third event for a player driver when there's a passenger
 bool CBike::DamageKnockOffRider(CVehicle *pVehicle, float fImpulse, uint16 nPieceType, CEntity *pDamageEntity,
@@ -531,9 +726,6 @@ bool CBike::DamageKnockOffRider(CVehicle *pVehicle, float fImpulse, uint16 nPiec
 
     return false;
 }
-
-// Android's (Bike.cpp:646), the original's at 8d3218; nothing on PC reads it
-float fFlySpeedMult = -0.6f;
 
 CPed *CBike::KnockOffRider(eWeaponType nHitType, uint8 nLocalDirn, CPed *pPed, bool bBeingJacked)
 {
@@ -692,21 +884,6 @@ void CBike::ProcessBuoyancy()
         m_nPhysicalFlags.bForceFullWaterCheck = false;
     }
 }
-
-CVector vecTestResistance(0.9995f, 0.9f, 0.95f);
-
-// ProcessControl's tweak constants, in .rdata in Android's order (from 8712d8), with this binary's values
-static const float fDAxisX = 1.0f;
-static const float fDAxisXExtra = 100.0f;
-static const float fInAirXRes = 0.98f;
-static const float fDAxisY = 1000.0f;
-
-static const float fRiderStabiliseForce = -0.07f;
-static const float fPickUpStabiliseForce = -0.1f;
-static const float BIKE_BURNOUT_STEER_MULT = -0.0007f;
-
-static const float fTestSkidMult1 = 0.7f;
-static const float fTestSkidMult2 = 0.9f;
 
 // PC's: it returns during a replay's playback, uses its own tweak values and literals in places, clamps the burst wheel's
 // lean with BURST_GRIP_MULTIPLIER, and skids its wheels with fTestSkidMult2 on hard and loose ground and fTestSkidMult1
@@ -1783,8 +1960,6 @@ void CBike::ProcessControl()
     }
 }
 
-static const float BIKE_BALANCE_MOVESPEED_CAP = 0.1f;
-
 // PC's: the player's inputs go by which player is driving, the bomb goes off on the car gun button with no bomb test,
 // and the lean force is scaled by half the sum of the pedal and the speed scale
 bool CBike::ProcessAI(uint32 &nProcContFlags)
@@ -2309,12 +2484,6 @@ void CBike::PreRender()
     }
 }
 
-// Android's (Bike.cpp:2362-2365), the original's at 8d321c-8d322c; nothing on PC reads them
-bool8 bTestDbg = true;
-float fSteerAng1 = 1.0f;
-float fSteerAng2 = 1.0f;
-float fSteerAng3 = 1.0f;
-
 void CBike::Render()
 {
     Int32 alphaTestRef = 0;
@@ -2333,19 +2502,6 @@ void CBike::Render()
 
     RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void *)alphaTestRef);
 }
-
-static const float BIKE_STEER_SMOOTH_RATE = 0.2f;
-// PC's mouse steering: these follow BIKE_STEER_SMOOTH_RATE, and nothing says what they were called
-// real name unknown: named from its use in the mouse steering of ProcessControlInputs (was flt_871304)
-static const float BIKE_MOUSE_STEER_MULT = -0.0035f;
-// real name unknown: named from its use in the mouse steering of ProcessControlInputs (was flt_871308)
-static const float BIKE_MOUSE_STEER_RETURN_LIMIT = 0.35f;
-// real name unknown: named from its use in the mouse steering of ProcessControlInputs (was flt_87130c)
-static const float BIKE_MOUSE_STEER_RETURN_RATE = 0.98f;
-
-// the steering's square, kept with its sign: only this function uses it (fBikeSteerSquared, in this file's .bss after
-// ProcessEntityCollision's static), and nothing says what it was called
-static float fBikeSteerSquared; // real name unknown: named from its use in CBike::ProcessControlInputs (was unk_c1c804)
 
 int32 CBike::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
 {
@@ -2635,122 +2791,6 @@ void CBike::BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene)
     CDarkel::RegisterCarBlownUpByPlayer(this, 0);
 }
 
-// Android calls CVehicle::ReduceVehicleDamage and passes the arguments on to DamageKnockOffRider: PC halves the damage
-// to the player's bike once the game is complete, and passes the collision's own entity and position. The first
-// test compares with a double 0 (unk_859ef8), and the speeds read the player's vehicle through GetMoveSpeed, as with
-// the member directly cl evaluates the calls in another order
-void CBike::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDamageEntity, CVector *pVecDamagePos,
-                          CVector *pVecDamageNormal, eWeaponType weaponType)
-{
-    if (fImpulse > 0.0 || GetDamageImpulseMagnitude() < 1.0f)
-        return;
-
-    if (!m_nVehicleFlags.bCanBeDamaged)
-        return;
-
-    fImpulse = GetDamageImpulseMagnitude();
-
-    if (GetStatus() == STATUS_PLAYER && CStats::GetPercentageProgress() >= 100.0f)
-        fImpulse *= 0.5f;
-
-    if (m_nBikeFlags.bOnSideStand && fImpulse > 20.0f)
-        m_nBikeFlags.bOnSideStand = false;
-
-    DamageKnockOffRider(this, GetDamageImpulseMagnitude(), m_nDamagedPieceType, GetDamageEntity(), m_vecDamagePos,
-                        m_vecDamageNormal);
-
-    if (GetDamageEntity())
-    {
-        if (GetDamageEntity()->GetIsTypeVehicle())
-        {
-            LastDamagedWeaponType = WEAPONTYPE_RAMMEDBYCAR;
-            pLastDamageEntity = GetDamageEntity();
-
-            REGISTER_REFERENCE(pLastDamageEntity, &pLastDamageEntity);
-        }
-    }
-
-    if (m_nPhysicalFlags.bNotDamagedByCollisions)
-        return;
-
-    if (GetDamageEntity() && GetDamageEntity()->GetIsTypeBuilding() &&
-        DotProduct(m_vecDamageNormal, GetMatrix().GetUp()) > 0.6f)
-        return;
-
-    if (fImpulse > 25.0f && GetStatus() != STATUS_WRECKED)
-    {
-        if (GetIsLawEnforcer() && FindPlayerVehicle() && GetDamageEntity() == FindPlayerVehicle() &&
-            GetStatus() != STATUS_ABANDONED &&
-            m_vecMoveSpeed.Magnitude() <= FindPlayerVehicle()->GetMoveSpeed().Magnitude() &&
-            FindPlayerVehicle()->GetMoveSpeed().Magnitude() > 0.1f)
-        {
-            FindPlayerPed()->SetWantedLevelNoDrop(WANTED_LEVEL1);
-        }
-
-        fImpulse -= 25.0f;
-        fImpulse *= pHandling->fCollisionDamageMultiplier;
-
-        if (fImpulse > 0.0f)
-        {
-            if (fImpulse > 5.0f)
-            {
-                if (pDriver)
-                {
-                    CEntity *pEnt;
-                    pEnt = GetDamageEntity();
-                    if (pEnt)
-                    {
-                        if (pEnt->GetIsTypeVehicle())
-                        {
-                            if (!(FindPlayerVehicle() == this &&
-                                  ((CVehicle *)pEnt)->GetVehicleCreatedBy() == MISSION_VEHICLE))
-                            {
-                                if (((CVehicle *)pEnt)->pDriver)
-                                    pDriver->Say(CONTEXT_GLOBAL_CRASH_BIKE, 0, 1.0f, false, false, false);
-                            }
-                        }
-                    }
-                }
-            }
-
-            float fOldHealth = m_nHealth;
-            if (this == FindPlayerVehicle())
-            {
-                if (!m_nVehicleFlags.bTakeLessDamage)
-                    m_nHealth -= fImpulse / 2.0f;
-                else
-                    m_nHealth -= fImpulse / 6.0f;
-            }
-            else
-            {
-                if (!m_nVehicleFlags.bTakeLessDamage)
-                {
-                    if (GetDamageEntity() && GetDamageEntity() == FindPlayerVehicle())
-                        m_nHealth -= fImpulse / 1.5f;
-                    else
-                        m_nHealth -= fImpulse * 0.25f;
-                }
-                else
-                {
-                    m_nHealth -= fImpulse / 12.0f;
-                }
-            }
-
-            if (m_nHealth <= 1.0f && fOldHealth > 1.0f)
-                m_nHealth = 1.0f;
-        }
-    }
-
-    if (m_nHealth < 250.0f && !m_nBikeFlags.bEngineOnFire)
-    {
-        m_nBikeFlags.bEngineOnFire = true;
-        m_BlowUpTimer = 0.0f;
-        pEntityThatSetUsOnFire = GetDamageEntity();
-        if (pEntityThatSetUsOnFire)
-            REGISTER_REFERENCE(pEntityThatSetUsOnFire, &pEntityThatSetUsOnFire);
-    }
-}
-
 void CBike::RemoveRefsToVehicle(CEntity *pEntity)
 {
     for (int32 i = 0; i < 4; i++)
@@ -2802,10 +2842,6 @@ bool CBike::SetUpWheelColModel(CColModel *pColModel)
     pColData->m_nNoOfSpheres = 2;
     return true;
 }
-
-float fBikeBurstForceMult = 0.02f;
-float fBikeBurstFallSpeed = 0.3f;
-float fBikeBurstFallSpeedPlayer = 0.55f;
 
 bool CBike::BurstTyre(uint8 nWheelPieceType, bool bApplyForce)
 {
@@ -2877,17 +2913,6 @@ bool CBike::BurstTyre(uint8 nWheelPieceType, bool bApplyForce)
 
     return bBurstTyre;
 }
-
-
-static const float BIKE_RATIO_BURST_MULT = 0.2f;
-static const float BIKE_RATIO_SINK_IN_SAND = 0.25f;
-static const float BIKE_RATIO_SINK_IN_SAND_OA1 = 0.15f;
-static const float BIKE_RATIO_SINK_IN_SAND_OA2 = 0.1f;
-static const float BIKE_RATIO_SAND_BOGDOWN_LIMIT = 0.3f;
-
-static const float BIKE_RATIO_RAILTRACK_BUMP_MULT = 0.3f;
-static const float BIKE_RATIO_RAILTRACK_BUMP_DIST = 1.5f;
-static const float BIKE_RATIO_RAILTRACK_BUMP_DIST_SPEED = 0.3f;
 
 // PC tests the wheel status with ifs (the original compares with 2 then 1, where a switch decrements), casts the
 // burst wheel's random range to 16 bits, and compares the rail-track ratios with a literal 1.0f
@@ -2984,8 +3009,6 @@ void CBike::DoBurstAndSoftGroundRatios()
         }
     }
 }
-
-static const float BIKE_SAND_MOVERES_MULT = 0.02f;
 
 void CBike::DoSoftGroundResistance(uint32 &nProcContFlags)
 {
@@ -3211,22 +3234,6 @@ void CBike::ProcessDrivingAnims(CPed *pPed, bool8 playRadioAnim)
     if (!m_nFlags.bOffscreen || GetStatus() == STATUS_PLAYER)
         ProcessRiderAnims(pPed, this, &RideAnimData, pBikeHandling, 0);
 }
-
-// ProcessRiderAnims's tweak constants, Android's
-static const float PED_BIKE_FOOTDOWN_SPEED = 0.02f;
-static const float PED_BIKE_HEAD_WOBBLE = 6.0f;
-static const float PED_BIKE_BRAKELEANFWD = 0.1f;
-static const float PED_BIKE_GASLEANBACK = -0.3f;
-static const float PED_BIKE_WHEELIELEANFWD = 0.25f;
-
-static const float PED_BIKE_SPINFALL_SPEED = 0.3f;
-
-static const float PED_BIKE_LEANFWD_RATE = 0.89f;
-static const float PED_BIKE_LEANLEFT_RATE = 0.86f;
-
-static const float PED_BIKE_LEANBLENDLIMIT = 0.56f;
-static const float PED_BIKE_FWDBLENDOUTSTART = 0.3f;
-static const float PED_BIKE_MINBLENDSCALE = 0.01f;
 
 
 // Android's, with PC's forms (no NULLs for the lean animations of a ped that isn't the player, the stop anim's blend
@@ -3536,13 +3543,6 @@ void CBike::ProcessRiderAnims(CPed *pPed, CVehicle *pVehicle, CRideAnimData *pRi
         pPed->m_nPedFlags.bUpdateMatricesRequired = true;
     }
 }
-
-
-CVector vecBmxHandleBarPos(0.25f, 0.29f, 0.525f);
-CVector vecMtbHandleBarPos(0.25f, 0.29f, 0.525f);
-CVector vecChopperHandleBarPos(0.25f, 0.21f, 0.69f);
-CVector vecTweakHandleBarPos(0.0f, -0.04f, 0.04f);
-CVector vecTweakHandleBarPos2(-0.075f, -0.03f, 0.0f);
 
 // Android's without its TestMatrix calls. The label's name was CBike__bikeAnimFixIsHere: its one caller is
 // CPedIntelligence::ProcessAfterPreRender, as Android's FixHandsToBars's is. The chassis test is libGTASA's: its rows

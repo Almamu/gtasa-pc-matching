@@ -88,34 +88,20 @@ int FilledColPointIndex = 0;
 
 extern uint8 gCurCamColVars;
 
-bool CWorld::GetIsLineOfSightSectorListClear(CPtrList &list, const CColLine &line, bool bSeeThroughStuff,
-                                             bool bIgnoreSomeObjectsForCamera)
-{
-    CPtrNode *pNode = list.GetHeadPtr();
 
-    while (pNode)
-    {
-        CEntity *pEntity7 = (CEntity *)pNode->GetPtr();
-        pNode = pNode->GetNextPtr();
+float WORLD_PLAYER_SHIFT_DAMPING = 0.707f;
 
-        if (pEntity7->GetScanCode() != GetCurrentScanCode() && pEntity7->GetUsesCollision())
-        {
-            pEntity7->SetScanCode(GetCurrentScanCode());
+// What SprayPaintWorld adds to a tag's alpha each time (Android has the 8 inline): in .data just before SnookerTableMax.
+// The name is libGTASA's DWARF global of World.cpp:3870, the line before CWorld::SprayPaintWorld (a static there)
+int16 SPRAY_ALPHA_CHANGE = 8;
+// Android's, with its values: cl folds CVector's inline constructor into .data (8cdef4), after SPRAY_ALPHA_CHANGE, as
+// the original has them
+CVector CWorld::SnookerTableMax(2497.7925f, -1670.3999f, 13.19f);
+CVector CWorld::SnookerTableMin(2495.8525f, -1671.4099f, 12.9f);
 
-            if (pEntity7 != pIgnoreEntity)
-            {
-                if (!(bIgnoreSomeObjectsForCamera && CameraToIgnoreThisObject(pEntity7)))
-                {
-                    if (CCollision::TestLineOfSight(line, pEntity7->GetMatrix(), pEntity7->GetColModel(),
-                                                    bSeeThroughStuff, false))
-                        return false;
-                }
-            }
-        }
-    }
+CColPoint gaTempSphereColPoints[32];
 
-    return true;
-}
+static UInt32 MIs[110];
 
 void CWorld::ResetLineTestOptions()
 {
@@ -600,36 +586,6 @@ void CWorld::HandleCollisionZoneChange(eLevelName OldZone, eLevelName NewZone)
 void CWorld::DoZoneTestForChaser(CPhysical *pPhysical)
 {
 }
-
-bool CWorld::CameraToIgnoreThisObject(CEntity *pObject)
-{
-    CObject *ObTest;
-
-    // FAKEMATCH (#3818): libGTASA's DWARF and rows back Android's `if (...) { return false; } else { ... }` with
-    // flagCollide and bPedMode in the else block; cl 13 then lays the return arm first (39 bytes off from +14)
-    if (CGarages::IsModelIndexADoor(pObject->GetModelIndex()))
-        return false;
-
-    uint8 flagCollide = ((CObject *)pObject)->m_pObjectInfo->m_CamAvoidThis;
-
-    bool bPedMode = gCurCamColVars < 10;  // CAM_COL_VARS_FOLLOW_CAR_NEAR_RANGE, Camera.h's enum
-
-    switch (flagCollide)
-    {
-    case CAMERA_DISALLOW_COLLISION:
-        return true;
-    case CAMERA_ALLOW_COLLISION_PED_ONLY:
-        return !bPedMode;
-    case CAMERA_ALLOW_COLLISION:
-        return false;
-    case CAMERA_ALLOW_COLLISION_VEHICLE_ONLY:
-        return bPedMode;
-    }
-    return true;
-}
-
-
-float WORLD_PLAYER_SHIFT_DAMPING = 0.707f;
 
 Int32 CWorld::FindPlayerSlotWithPedPointer(void *pPlayersPed)
 {
@@ -1118,6 +1074,62 @@ void CWorld::ProcessAttachedEntities()
     }
 }
 
+bool CWorld::GetIsLineOfSightSectorListClear(CPtrList &list, const CColLine &line, bool bSeeThroughStuff,
+                                             bool bIgnoreSomeObjectsForCamera)
+{
+    CPtrNode *pNode = list.GetHeadPtr();
+
+    while (pNode)
+    {
+        CEntity *pEntity7 = (CEntity *)pNode->GetPtr();
+        pNode = pNode->GetNextPtr();
+
+        if (pEntity7->GetScanCode() != GetCurrentScanCode() && pEntity7->GetUsesCollision())
+        {
+            pEntity7->SetScanCode(GetCurrentScanCode());
+
+            if (pEntity7 != pIgnoreEntity)
+            {
+                if (!(bIgnoreSomeObjectsForCamera && CameraToIgnoreThisObject(pEntity7)))
+                {
+                    if (CCollision::TestLineOfSight(line, pEntity7->GetMatrix(), pEntity7->GetColModel(),
+                                                    bSeeThroughStuff, false))
+                        return false;
+                }
+            }
+        }
+    }
+
+    return true;
+}
+
+bool CWorld::CameraToIgnoreThisObject(CEntity *pObject)
+{
+    CObject *ObTest;
+
+    // FAKEMATCH (#3818): libGTASA's DWARF and rows back Android's `if (...) { return false; } else { ... }` with
+    // flagCollide and bPedMode in the else block; cl 13 then lays the return arm first (39 bytes off from +14)
+    if (CGarages::IsModelIndexADoor(pObject->GetModelIndex()))
+        return false;
+
+    uint8 flagCollide = ((CObject *)pObject)->m_pObjectInfo->m_CamAvoidThis;
+
+    bool bPedMode = gCurCamColVars < 10;  // CAM_COL_VARS_FOLLOW_CAR_NEAR_RANGE, Camera.h's enum
+
+    switch (flagCollide)
+    {
+    case CAMERA_DISALLOW_COLLISION:
+        return true;
+    case CAMERA_ALLOW_COLLISION_PED_ONLY:
+        return !bPedMode;
+    case CAMERA_ALLOW_COLLISION:
+        return false;
+    case CAMERA_ALLOW_COLLISION_VEHICLE_ONLY:
+        return bPedMode;
+    }
+    return true;
+}
+
 void CWorld::FindObjectsInRange(const CVector &Coors, float Range, bool Dist2D, Int16 *pNum, Int16 MaxNum,
                                 CEntity **ppResults, bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds,
                                 bool bCheckObjects, bool bCheckDummies)
@@ -1573,6 +1585,133 @@ void CWorld::SetCarsOnFire(float CenterX, float CenterY, float CenterZ, float Ra
     }
 }
 
+// Paints the tags in reach, handing back the last one's facing in vecHitNormal: 0 if there was none, 1 if one was
+// painted, 2 if one finished this frame.
+int CWorld::SprayPaintWorld(CVector &vecPos, CVector &vecHitNormal, float fRadius, bool bFadeUp)
+{
+    CEntity *pFoundEntity;
+    CEntity *ppResults[16];
+    int16 nOldAlpha, nAlpha;
+    int16 nNum, i;
+    bool bHitSomething = false, bFinishedTaggingThisFrame = false;
+
+    FindObjectsInRange(vecPos, fRadius, false, &nNum, 15, ppResults, true, false, false, false, false);
+
+    for (i = 0; i < nNum; i++)
+    {
+        if (CTagManager::IsTag(ppResults[i]))
+        {
+            // set first, as the original stores it straight after IsTag (Android sets it after SetAlpha)
+            bHitSomething = true;
+
+            vecHitNormal = ppResults[i]->GetMatrix().GetForward();
+
+            nOldAlpha = CTagManager::GetAlpha(ppResults[i]);
+            // original bug: nAlpha is never set when bFadeUp is false (ShotInfo.cpp, the only caller here, passes true)
+            if (bFadeUp)
+                nAlpha = MIN(255, nOldAlpha + SPRAY_ALPHA_CHANGE);
+
+            if (nOldAlpha < 255 && nAlpha == 255)
+                bFinishedTaggingThisFrame = true;
+
+            CTagManager::SetAlpha(ppResults[i], nAlpha);
+        }
+    }
+
+    if (bFinishedTaggingThisFrame)
+        return 2;
+    if (bHitSomething)
+        return 1;
+    return 0;
+}
+
+// The node's position comes from CPathNode::GetCoors(), whose parentheses round each coordinate give the original's
+// order of the stores building Teleport's argument
+void CWorld::RemoveFallenPeds()
+{
+    CPedPool &pool = CPools::GetPedPool();
+    CPed *pPed;
+    int32 i = pool.GetSize();
+    while (i--)
+    {
+        pPed = pool.GetSlot(i);
+
+        if (pPed)
+        {
+            // Fell through the world: random peds go, the others are put back
+            if (pPed->GetPosition().z < -100.0f)
+            {
+                if (pPed->GetCharCreatedBy() == RANDOM_CHAR && !pPed->IsPlayer())
+                {
+                    CPopulation::RemovePed(pPed);
+                }
+                else
+                {
+                    CNodeAddress NearestNode = ThePaths.FindNodeClosestToCoors(pPed->GetPosition(), 1, 999999.9f, false,
+                                                                               false, false, false, false);
+                    if (NearestNode.IsEmpty())
+                    {
+                        pPed->GetMatrix().tz = -95.0f;
+                        pPed->SetMoveSpeed(0.0f, 0.0f, 0.0f);
+                    }
+                    else
+                    {
+                        pPed->Teleport(CVector(ThePaths.FindNodePointer(NearestNode)->GetCoors().x,
+                                               ThePaths.FindNodePointer(NearestNode)->GetCoors().y,
+                                               ThePaths.FindNodePointer(NearestNode)->GetCoors().z + 2.0f),
+                                       false);
+                        pPed->SetMoveSpeed(0.0f, 0.0f, 0.0f);
+                    }
+                }
+            }
+        }
+    }
+}
+
+void CWorld::RemoveFallenCars()
+{
+    CVehiclePool &pool = CPools::GetVehiclePool();
+    CVehicle *pVehicle;
+    int32 i = pool.GetSize();
+    while (i--)
+    {
+        pVehicle = pool.GetSlot(i);
+
+        if (pVehicle)
+        {
+            // Fell through the world: the cars that matter are put back, random and parked ones go
+            if (pVehicle->GetPosition().z < -100.0f)
+            {
+                if ((pVehicle->GetVehicleCreatedBy() == MISSION_VEHICLE &&
+                     !pVehicle->m_nPhysicalFlags.bRenderScorched) ||
+                    pVehicle == FindPlayerVehicle() || (pVehicle->pDriver && pVehicle->pDriver->IsPlayer()))
+                {
+                    CNodeAddress NearestNode = ThePaths.FindNodeClosestToCoors(pVehicle->GetPosition(), 0, 999999.9f,
+                                                                               false, false, false, false, false);
+                    if (NearestNode.IsEmpty())
+                    {
+                        pVehicle->Teleport(CVector(pVehicle->GetPosition().x, pVehicle->GetPosition().y, 0.0f), true);
+                    }
+                    else
+                    {
+                        pVehicle->Teleport(CVector(ThePaths.FindNodePointer(NearestNode)->GetCoors().x,
+                                                   ThePaths.FindNodePointer(NearestNode)->GetCoors().y,
+                                                   ThePaths.FindNodePointer(NearestNode)->GetCoors().z + 3.0f),
+                                           true);
+                    }
+                    pVehicle->SetMoveSpeed(0.0f, 0.0f, 0.0f);
+                }
+                else if (pVehicle->GetVehicleCreatedBy() == RANDOM_VEHICLE ||
+                         pVehicle->GetVehicleCreatedBy() == PARKED_VEHICLE)
+                {
+                    Remove(pVehicle);
+                    delete pVehicle;
+                }
+            }
+        }
+    }
+}
+
 void CWorld::UseDetonator(CEntity *pUser)
 {
     CVehiclePool &VehiclePool = CPools::GetVehiclePool();
@@ -1598,6 +1737,105 @@ void CWorld::UseDetonator(CEntity *pUser)
     }
 
     CProjectileInfo::RemoveDetonatorProjectiles();
+}
+
+// One `if` for both returns of pEntity: the frame log (#2170) shows OurMat's references include a ~CMatrix call per
+// return, counted before cross-jumping merges them. With two `return pEntity` blocks OurMat has 7 references in 72 bytes
+// and the sorted frame (204 bytes) puts it below OurColData; with one it has 6, and the slots come out the original's.
+CEntity *CWorld::TestSphereAgainstSectorList(CPtrList &list, CVector Coors, float Radius, CEntity *pException,
+                                             bool bCamIgnoreCertainObjects)
+{
+    float Distance;
+    CVector Diff;
+    int32 NumCols;
+    CMatrix OurMat;
+    CColModel OurColModel;
+    CCollisionData OurColData;
+    CColSphere OurColSphere;
+
+    // The sphere as a col model of one sphere at Coors, for ProcessColModels
+    OurColModel.GetBoundSphere().m_vecCentre = CVector(0.0f, 0.0f, 0.0f);
+    OurColModel.GetBoundSphere().m_fRadius = Radius;
+
+    OurColModel.m_pColData = &OurColData;
+
+    OurColModel.GetBoundBox().m_vecMin.x = -Radius;
+    OurColModel.GetBoundBox().m_vecMin.y = -Radius;
+    OurColModel.GetBoundBox().m_vecMin.z = -Radius;
+    OurColModel.GetBoundBox().m_vecMax.x = Radius;
+    OurColModel.GetBoundBox().m_vecMax.y = Radius;
+    OurColModel.GetBoundBox().m_vecMax.z = Radius;
+
+    OurColSphere.m_vecCentre = CVector(0.0f, 0.0f, 0.0f);
+    OurColSphere.m_fRadius = Radius;
+
+    OurColData.m_nNoOfSpheres = 1;
+    OurColData.m_pSphereArray = &OurColSphere;
+
+    OurMat.SetTranslate(Coors);
+
+    CPtrNode *pNode = list.GetHeadPtr();
+    while (pNode)
+    {
+        CEntity *pEntity = (CEntity *)pNode->GetPtr();
+        pNode = pNode->GetNextPtr();
+
+        if (pEntity->GetScanCode() != GetCurrentScanCode())
+        {
+            pEntity->SetScanCode(GetCurrentScanCode());
+
+            if (pEntity != pException && pEntity->GetUsesCollision() &&
+                !(bCamIgnoreCertainObjects && CameraToIgnoreThisObject(pEntity)))
+            {
+                Diff = Coors - pEntity->GetBoundCentre();
+                Distance = Diff.Magnitude();
+
+                if (Distance < pEntity->GetBoundRadius() + Radius)
+                {
+                    NumCols =
+                        CCollision::ProcessColModels(OurMat, OurColModel, pEntity->GetMatrix(), pEntity->GetColModel(),
+                                                     gaTempSphereColPoints, NULL, NULL, false);
+                    // PC only: the second test is never true, as one member can't be both
+                    if (NumCols ||
+                        (pEntity->GetIsTypeVehicle() &&
+                         ((CVehicle *)pEntity)->GetBaseVehicleType() == VEHICLE_TYPE_CAR &&
+                         ((CVehicle *)pEntity)->GetBaseVehicleType() == VEHICLE_TYPE_PLANE &&
+                         Radius + pEntity->GetColModel().GetBoundBox().m_vecMax.x > Distance))
+                    {
+                        OurColModel.m_pColData = NULL;
+                        return pEntity;
+                    }
+                }
+            }
+        }
+    }
+
+    OurColModel.m_pColData = NULL;
+    return NULL;
+}
+
+void CWorld::PrintCarChanges()
+{
+    CVehiclePool &VehiclePool = CPools::GetVehiclePool();
+    CVehicle *pVeh;
+    Int32 i = VehiclePool.GetSize();
+    Int16 Count = 0;  // unused: libGTASA's DWARF (4627, const 0)
+    UInt32 MINow;
+    while (i--)
+    {
+        pVeh = VehiclePool.GetSlot(i);
+
+        if (pVeh && pVeh->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
+            MINow = pVeh->GetModelIndex();
+        else
+            MINow = 0;
+
+        if (MINow != MIs[i])
+        {
+            printf("Car ModelIndex (slot:%d) has changed from %d into %d\n", i, MIs[i], MINow);
+            MIs[i] = MINow;
+        }
+    }
 }
 
 // Empty in Android; here it walks every sector's lists
@@ -1813,6 +2051,235 @@ void CWorld::StopAllLawEnforcersInTheirTracks()
         if (pVehicle && pVehicle->GetIsLawEnforcer())
             pVehicle->SetMoveSpeed(0.0f, 0.0f, 0.0f);
     }
+}
+
+CVehicle *CWorld::FindUnsuspectingTargetCar(CVector Coors, CVector AimTowardsCoors)
+{
+    CVehicle *pCar = NULL;
+    float ClosestDist = 9999.9f;
+
+    CVehiclePool &VehPool = CPools::GetVehiclePool();
+    CVehicle *pVehicle;
+    int32 i = VehPool.GetSize();
+    while (i--)
+    {
+        pVehicle = VehPool.GetSlot(i);
+
+        if (pVehicle && pVehicle->GetVehicleType() == VEHICLE_TYPE_CAR &&
+            pVehicle->GetVehicleCreatedBy() == RANDOM_VEHICLE &&
+            (pVehicle->GetStatus() == STATUS_SIMPLE || pVehicle->GetStatus() == STATUS_PHYSICS))
+        {
+            float Dist = (Coors - pVehicle->GetPosition()).Magnitude2D();
+
+            if (Dist < ClosestDist)
+            {
+                float DotPr = DotProduct(AimTowardsCoors - pVehicle->GetPosition(), pVehicle->GetMatrix().GetForward());
+
+                if (DotPr > 0.0f)
+                {
+                    ClosestDist = Dist;
+                    pCar = pVehicle;
+                }
+            }
+        }
+    }
+
+    return pCar;
+}
+
+// The nearest random civilian or gang member facing AimTowardsCoors, not wandering
+CPed *CWorld::FindUnsuspectingTargetPed(CVector Coors, CVector AimTowardsCoors)
+{
+    CPed *pClosestPed = NULL;
+    float ClosestDist = 9999.9f;
+
+    CPedPool &PedPool = CPools::GetPedPool();
+    CPed *pPed;
+    int32 i = PedPool.GetSize();
+    while (i--)
+    {
+        pPed = PedPool.GetSlot(i);
+
+        if (pPed && pPed->GetCharCreatedBy() == RANDOM_CHAR && pPed->IsAlive())
+        {
+            Int32 PedType = pPed->GetPedType();
+
+            if ((PedType >= PEDTYPE_GANG1 && PedType <= PEDTYPE_GANG10) || PedType == PEDTYPE_CIVMALE)
+            {
+                CTask *pTaskActive = pPed->GetPedIntelligence()->GetTaskActive();
+
+                if (!pTaskActive || pTaskActive->GetTaskType() != CTaskTypes::TASK_COMPLEX_WANDER)
+                {
+                    float Dist = (Coors - pPed->GetPosition()).Magnitude2D();
+
+                    if (Dist < ClosestDist)
+                    {
+                        float DotPr = DotProduct(AimTowardsCoors - pPed->GetPosition(), pPed->GetMatrix().GetForward());
+
+                        if (DotPr > 0.0f)
+                        {
+                            ClosestDist = Dist;
+                            pClosestPed = pPed;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    return pClosestPed;
+}
+
+// sub_566ee0, Android's name: ProcessLineOfSightSector calls it for each list.
+bool CWorld::ProcessLineOfSightSectorList(CPtrList &list, const CColLine &line, CColPoint &colPoint,
+                                          float &fCollisionRatio, CEntity *&refEntityPtr, bool bSeeThroughStuff,
+                                          bool bIgnoreSomeObjectsForCamera, bool bShootThroughStuff)
+{
+    float fRatio = fCollisionRatio;
+    bool8 bProcessDeadPeds = false;
+    bool8 bProcessBikers = false;
+    CPtrNode *pNode = list.GetHeadPtr();
+
+    CColPoint TempColPoint;
+    bool bDoingCarTyres = false;
+    CColModel TempCol;
+    CCollisionData TempColData;
+    CColSphere TempColSpheres[6];
+
+    // A list holds one kind of entity, so its head tells which. Tyres are a col model of their own, of six spheres that
+    // SetUpWheelColModel fills in for each vehicle.
+    if (bIncludeCarTyres && pNode && ((CEntity *)pNode->GetPtr())->GetIsTypeVehicle())
+    {
+        bDoingCarTyres = true;
+        TempCol.m_pColData = &TempColData;
+        TempColData.m_pSphereArray = TempColSpheres;
+        TempColData.m_nNoOfSpheres = 6;
+        TempColData.m_nNoOfLines = 0;
+        TempColData.m_nNoOfBoxes = 0;
+        TempColData.m_nNoOfTriangles = 0;
+    }
+
+    if (pNode && bIncludeDeadPeds && ((CEntity *)pNode->GetPtr())->GetIsTypePed())
+        bProcessDeadPeds = true;
+    if (pNode && bIncludeBikers && ((CEntity *)pNode->GetPtr())->GetIsTypePed())
+        bProcessBikers = true;
+
+    while (pNode)
+    {
+        CEntity *pEntity8 = (CEntity *)pNode->GetPtr();
+        pNode = pNode->GetNextPtr();
+
+        if (pEntity8->GetScanCode() != GetCurrentScanCode() && pEntity8 != pIgnoreEntity &&
+            (pEntity8->GetUsesCollision() || bProcessDeadPeds || bProcessBikers))
+        {
+            if (!(bIgnoreSomeObjectsForCamera && CameraToIgnoreThisObject(pEntity8)))
+            {
+                CColModel *pColModel = NULL;
+                float fStoredRatio;
+
+                pEntity8->SetScanCode(GetCurrentScanCode());
+                fStoredRatio = fRatio;
+
+                // A ped is tested against its animated spheres; the options reach peds with their collision off
+                if (pEntity8->GetIsTypePed())
+                {
+                    if (pEntity8->GetUsesCollision() || ((CPed *)pEntity8)->m_pAttachToEntity ||
+                        (bProcessDeadPeds && !((CPed *)pEntity8)->IsAlive()) ||
+                        (bProcessBikers && ((CPed *)pEntity8)->m_nPedFlags.bTestForShotInVehicle))
+                        pColModel = ((CPedModelInfo *)CModelInfo::GetModelInfo(pEntity8->GetModelIndex()))
+                                        ->AnimatePedColModelSkinned((RpClump *)pEntity8->m_pRwObject);
+                }
+                else if (pEntity8->GetUsesCollision())
+                    pColModel = &pEntity8->GetColModel();
+
+                CCollisionData *pColData;
+                if (pColModel && (pColData = pColModel->GetCollisionData()) != NULL)
+                {
+                    float fConeRadius = 0.0f;
+                    // Weapon spread makes the shot a cone: the model grows by the cone's radius at the
+                    // entity's distance while the line is tested, and shrinks back after
+                    if (fWeaponSpreadRate > 0.0f)
+                    {
+                        fConeRadius = fWeaponSpreadRate * (pEntity8->GetPosition() - line.m_vecStart).Magnitude();
+                        pColModel->m_boxBound.m_vecMin.x -= fConeRadius;
+                        pColModel->m_boxBound.m_vecMin.y -= fConeRadius;
+                        pColModel->m_boxBound.m_vecMin.z -= fConeRadius;
+                        pColModel->m_boxBound.m_vecMax.x += fConeRadius;
+                        pColModel->m_boxBound.m_vecMax.y += fConeRadius;
+                        pColModel->m_boxBound.m_vecMax.z += fConeRadius;
+                        pColModel->m_sphereBound.m_fRadius += fConeRadius;
+                        for (int i = 0; i < pColData->m_nNoOfSpheres; i++)
+                            pColData->m_pSphereArray[i].m_fRadius += fConeRadius;
+                    }
+
+                    if (CCollision::ProcessLineOfSight(line, pEntity8->GetMatrix(), *pColModel, colPoint, fRatio,
+                                                       bSeeThroughStuff, bShootThroughStuff))
+                    {
+                        refEntityPtr = pEntity8;
+                        ms_iProcessLineNumCrossings += CCollision::ms_iProcessLineNumCrossings;
+                    }
+
+                    if (fConeRadius > 0.0f)
+                    {
+                        pColModel->m_boxBound.m_vecMin.x += fConeRadius;
+                        pColModel->m_boxBound.m_vecMin.y += fConeRadius;
+                        pColModel->m_boxBound.m_vecMin.z += fConeRadius;
+                        pColModel->m_boxBound.m_vecMax.x -= fConeRadius;
+                        pColModel->m_boxBound.m_vecMax.y -= fConeRadius;
+                        pColModel->m_boxBound.m_vecMax.z -= fConeRadius;
+                        pColModel->m_sphereBound.m_fRadius -= fConeRadius;
+                        for (int i = 0; i < pColData->m_nNoOfSpheres; i++)
+                            pColData->m_pSphereArray[i].m_fRadius -= fConeRadius;
+                    }
+                }
+
+                if (bDoingCarTyres && ((CVehicle *)pEntity8)->SetUpWheelColModel(&TempCol))
+                {
+                    if (CCollision::ProcessLineOfSight(line, pEntity8->GetMatrix(), TempCol, TempColPoint, fStoredRatio,
+                                                       false, bShootThroughStuff))
+                    {
+                        ms_iProcessLineNumCrossings += CCollision::ms_iProcessLineNumCrossings;
+
+                        if (fStoredRatio < fRatio)
+                        {
+                            fRatio = fStoredRatio;
+                            colPoint = TempColPoint;
+                            refEntityPtr = pEntity8;
+                        }
+                        else
+                        {
+                            // A tyre behind what the shot hit still counts if it's on the side the shot comes
+                            // from, and the shot comes in at least 30 degrees off the car's length
+                            float fDotProdShot =
+                                DotProduct(line.m_vecEnd - line.m_vecStart, pEntity8->GetMatrix().GetRight());
+                            float fDotProdHit = DotProduct(TempColPoint.GetPosition() - pEntity8->GetPosition(),
+                                                            pEntity8->GetMatrix().GetRight());
+                            if ((fDotProdShot < 0.0f && fDotProdHit > 0.0f) ||
+                                (fDotProdShot > 0.0f && fDotProdHit < 0.0f))
+                            {
+                                if (CMaths::Abs(fDotProdShot) / (line.m_vecEnd - line.m_vecStart).Magnitude() > 0.5f)
+                                {
+                                    fRatio = fStoredRatio;
+                                    colPoint = TempColPoint;
+                                    refEntityPtr = pEntity8;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    TempCol.m_pColData = NULL;
+
+    if (fRatio < fCollisionRatio)
+    {
+        fCollisionRatio = fRatio;
+        return true;
+    }
+
+    return false;
 }
 
 // Equivalent, and compiled in the matching build too: with its body in sight, cl keeps RepositionOneObject's inlined
@@ -2742,473 +3209,6 @@ float CWorld::FindRoofZFor3DCoord(float x, float y, float z, bool *pBool)
             *pBool = true;
         return TestColPoint.GetPosition().z;
     }
-}
-
-// What SprayPaintWorld adds to a tag's alpha each time (Android has the 8 inline): in .data just before SnookerTableMax.
-// The name is libGTASA's DWARF global of World.cpp:3870, the line before CWorld::SprayPaintWorld (a static there)
-int16 SPRAY_ALPHA_CHANGE = 8;
-// Android's, with its values: cl folds CVector's inline constructor into .data (8cdef4), after SPRAY_ALPHA_CHANGE, as
-// the original has them
-CVector CWorld::SnookerTableMax(2497.7925f, -1670.3999f, 13.19f);
-CVector CWorld::SnookerTableMin(2495.8525f, -1671.4099f, 12.9f);
-
-// Paints the tags in reach, handing back the last one's facing in vecHitNormal: 0 if there was none, 1 if one was
-// painted, 2 if one finished this frame.
-int CWorld::SprayPaintWorld(CVector &vecPos, CVector &vecHitNormal, float fRadius, bool bFadeUp)
-{
-    CEntity *pFoundEntity;
-    CEntity *ppResults[16];
-    int16 nOldAlpha, nAlpha;
-    int16 nNum, i;
-    bool bHitSomething = false, bFinishedTaggingThisFrame = false;
-
-    FindObjectsInRange(vecPos, fRadius, false, &nNum, 15, ppResults, true, false, false, false, false);
-
-    for (i = 0; i < nNum; i++)
-    {
-        if (CTagManager::IsTag(ppResults[i]))
-        {
-            // set first, as the original stores it straight after IsTag (Android sets it after SetAlpha)
-            bHitSomething = true;
-
-            vecHitNormal = ppResults[i]->GetMatrix().GetForward();
-
-            nOldAlpha = CTagManager::GetAlpha(ppResults[i]);
-            // original bug: nAlpha is never set when bFadeUp is false (ShotInfo.cpp, the only caller here, passes true)
-            if (bFadeUp)
-                nAlpha = MIN(255, nOldAlpha + SPRAY_ALPHA_CHANGE);
-
-            if (nOldAlpha < 255 && nAlpha == 255)
-                bFinishedTaggingThisFrame = true;
-
-            CTagManager::SetAlpha(ppResults[i], nAlpha);
-        }
-    }
-
-    if (bFinishedTaggingThisFrame)
-        return 2;
-    if (bHitSomething)
-        return 1;
-    return 0;
-}
-
-// The node's position comes from CPathNode::GetCoors(), whose parentheses round each coordinate give the original's
-// order of the stores building Teleport's argument
-void CWorld::RemoveFallenPeds()
-{
-    CPedPool &pool = CPools::GetPedPool();
-    CPed *pPed;
-    int32 i = pool.GetSize();
-    while (i--)
-    {
-        pPed = pool.GetSlot(i);
-
-        if (pPed)
-        {
-            // Fell through the world: random peds go, the others are put back
-            if (pPed->GetPosition().z < -100.0f)
-            {
-                if (pPed->GetCharCreatedBy() == RANDOM_CHAR && !pPed->IsPlayer())
-                {
-                    CPopulation::RemovePed(pPed);
-                }
-                else
-                {
-                    CNodeAddress NearestNode = ThePaths.FindNodeClosestToCoors(pPed->GetPosition(), 1, 999999.9f, false,
-                                                                               false, false, false, false);
-                    if (NearestNode.IsEmpty())
-                    {
-                        pPed->GetMatrix().tz = -95.0f;
-                        pPed->SetMoveSpeed(0.0f, 0.0f, 0.0f);
-                    }
-                    else
-                    {
-                        pPed->Teleport(CVector(ThePaths.FindNodePointer(NearestNode)->GetCoors().x,
-                                               ThePaths.FindNodePointer(NearestNode)->GetCoors().y,
-                                               ThePaths.FindNodePointer(NearestNode)->GetCoors().z + 2.0f),
-                                       false);
-                        pPed->SetMoveSpeed(0.0f, 0.0f, 0.0f);
-                    }
-                }
-            }
-        }
-    }
-}
-
-void CWorld::RemoveFallenCars()
-{
-    CVehiclePool &pool = CPools::GetVehiclePool();
-    CVehicle *pVehicle;
-    int32 i = pool.GetSize();
-    while (i--)
-    {
-        pVehicle = pool.GetSlot(i);
-
-        if (pVehicle)
-        {
-            // Fell through the world: the cars that matter are put back, random and parked ones go
-            if (pVehicle->GetPosition().z < -100.0f)
-            {
-                if ((pVehicle->GetVehicleCreatedBy() == MISSION_VEHICLE &&
-                     !pVehicle->m_nPhysicalFlags.bRenderScorched) ||
-                    pVehicle == FindPlayerVehicle() || (pVehicle->pDriver && pVehicle->pDriver->IsPlayer()))
-                {
-                    CNodeAddress NearestNode = ThePaths.FindNodeClosestToCoors(pVehicle->GetPosition(), 0, 999999.9f,
-                                                                               false, false, false, false, false);
-                    if (NearestNode.IsEmpty())
-                    {
-                        pVehicle->Teleport(CVector(pVehicle->GetPosition().x, pVehicle->GetPosition().y, 0.0f), true);
-                    }
-                    else
-                    {
-                        pVehicle->Teleport(CVector(ThePaths.FindNodePointer(NearestNode)->GetCoors().x,
-                                                   ThePaths.FindNodePointer(NearestNode)->GetCoors().y,
-                                                   ThePaths.FindNodePointer(NearestNode)->GetCoors().z + 3.0f),
-                                           true);
-                    }
-                    pVehicle->SetMoveSpeed(0.0f, 0.0f, 0.0f);
-                }
-                else if (pVehicle->GetVehicleCreatedBy() == RANDOM_VEHICLE ||
-                         pVehicle->GetVehicleCreatedBy() == PARKED_VEHICLE)
-                {
-                    Remove(pVehicle);
-                    delete pVehicle;
-                }
-            }
-        }
-    }
-}
-
-CVehicle *CWorld::FindUnsuspectingTargetCar(CVector Coors, CVector AimTowardsCoors)
-{
-    CVehicle *pCar = NULL;
-    float ClosestDist = 9999.9f;
-
-    CVehiclePool &VehPool = CPools::GetVehiclePool();
-    CVehicle *pVehicle;
-    int32 i = VehPool.GetSize();
-    while (i--)
-    {
-        pVehicle = VehPool.GetSlot(i);
-
-        if (pVehicle && pVehicle->GetVehicleType() == VEHICLE_TYPE_CAR &&
-            pVehicle->GetVehicleCreatedBy() == RANDOM_VEHICLE &&
-            (pVehicle->GetStatus() == STATUS_SIMPLE || pVehicle->GetStatus() == STATUS_PHYSICS))
-        {
-            float Dist = (Coors - pVehicle->GetPosition()).Magnitude2D();
-
-            if (Dist < ClosestDist)
-            {
-                float DotPr = DotProduct(AimTowardsCoors - pVehicle->GetPosition(), pVehicle->GetMatrix().GetForward());
-
-                if (DotPr > 0.0f)
-                {
-                    ClosestDist = Dist;
-                    pCar = pVehicle;
-                }
-            }
-        }
-    }
-
-    return pCar;
-}
-
-// The nearest random civilian or gang member facing AimTowardsCoors, not wandering
-CPed *CWorld::FindUnsuspectingTargetPed(CVector Coors, CVector AimTowardsCoors)
-{
-    CPed *pClosestPed = NULL;
-    float ClosestDist = 9999.9f;
-
-    CPedPool &PedPool = CPools::GetPedPool();
-    CPed *pPed;
-    int32 i = PedPool.GetSize();
-    while (i--)
-    {
-        pPed = PedPool.GetSlot(i);
-
-        if (pPed && pPed->GetCharCreatedBy() == RANDOM_CHAR && pPed->IsAlive())
-        {
-            Int32 PedType = pPed->GetPedType();
-
-            if ((PedType >= PEDTYPE_GANG1 && PedType <= PEDTYPE_GANG10) || PedType == PEDTYPE_CIVMALE)
-            {
-                CTask *pTaskActive = pPed->GetPedIntelligence()->GetTaskActive();
-
-                if (!pTaskActive || pTaskActive->GetTaskType() != CTaskTypes::TASK_COMPLEX_WANDER)
-                {
-                    float Dist = (Coors - pPed->GetPosition()).Magnitude2D();
-
-                    if (Dist < ClosestDist)
-                    {
-                        float DotPr = DotProduct(AimTowardsCoors - pPed->GetPosition(), pPed->GetMatrix().GetForward());
-
-                        if (DotPr > 0.0f)
-                        {
-                            ClosestDist = Dist;
-                            pClosestPed = pPed;
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    return pClosestPed;
-}
-
-CColPoint gaTempSphereColPoints[32];
-
-// One `if` for both returns of pEntity: the frame log (#2170) shows OurMat's references include a ~CMatrix call per
-// return, counted before cross-jumping merges them. With two `return pEntity` blocks OurMat has 7 references in 72 bytes
-// and the sorted frame (204 bytes) puts it below OurColData; with one it has 6, and the slots come out the original's.
-CEntity *CWorld::TestSphereAgainstSectorList(CPtrList &list, CVector Coors, float Radius, CEntity *pException,
-                                             bool bCamIgnoreCertainObjects)
-{
-    float Distance;
-    CVector Diff;
-    int32 NumCols;
-    CMatrix OurMat;
-    CColModel OurColModel;
-    CCollisionData OurColData;
-    CColSphere OurColSphere;
-
-    // The sphere as a col model of one sphere at Coors, for ProcessColModels
-    OurColModel.GetBoundSphere().m_vecCentre = CVector(0.0f, 0.0f, 0.0f);
-    OurColModel.GetBoundSphere().m_fRadius = Radius;
-
-    OurColModel.m_pColData = &OurColData;
-
-    OurColModel.GetBoundBox().m_vecMin.x = -Radius;
-    OurColModel.GetBoundBox().m_vecMin.y = -Radius;
-    OurColModel.GetBoundBox().m_vecMin.z = -Radius;
-    OurColModel.GetBoundBox().m_vecMax.x = Radius;
-    OurColModel.GetBoundBox().m_vecMax.y = Radius;
-    OurColModel.GetBoundBox().m_vecMax.z = Radius;
-
-    OurColSphere.m_vecCentre = CVector(0.0f, 0.0f, 0.0f);
-    OurColSphere.m_fRadius = Radius;
-
-    OurColData.m_nNoOfSpheres = 1;
-    OurColData.m_pSphereArray = &OurColSphere;
-
-    OurMat.SetTranslate(Coors);
-
-    CPtrNode *pNode = list.GetHeadPtr();
-    while (pNode)
-    {
-        CEntity *pEntity = (CEntity *)pNode->GetPtr();
-        pNode = pNode->GetNextPtr();
-
-        if (pEntity->GetScanCode() != GetCurrentScanCode())
-        {
-            pEntity->SetScanCode(GetCurrentScanCode());
-
-            if (pEntity != pException && pEntity->GetUsesCollision() &&
-                !(bCamIgnoreCertainObjects && CameraToIgnoreThisObject(pEntity)))
-            {
-                Diff = Coors - pEntity->GetBoundCentre();
-                Distance = Diff.Magnitude();
-
-                if (Distance < pEntity->GetBoundRadius() + Radius)
-                {
-                    NumCols =
-                        CCollision::ProcessColModels(OurMat, OurColModel, pEntity->GetMatrix(), pEntity->GetColModel(),
-                                                     gaTempSphereColPoints, NULL, NULL, false);
-                    // PC only: the second test is never true, as one member can't be both
-                    if (NumCols ||
-                        (pEntity->GetIsTypeVehicle() &&
-                         ((CVehicle *)pEntity)->GetBaseVehicleType() == VEHICLE_TYPE_CAR &&
-                         ((CVehicle *)pEntity)->GetBaseVehicleType() == VEHICLE_TYPE_PLANE &&
-                         Radius + pEntity->GetColModel().GetBoundBox().m_vecMax.x > Distance))
-                    {
-                        OurColModel.m_pColData = NULL;
-                        return pEntity;
-                    }
-                }
-            }
-        }
-    }
-
-    OurColModel.m_pColData = NULL;
-    return NULL;
-}
-
-static UInt32 MIs[110];
-
-void CWorld::PrintCarChanges()
-{
-    CVehiclePool &VehiclePool = CPools::GetVehiclePool();
-    CVehicle *pVeh;
-    Int32 i = VehiclePool.GetSize();
-    Int16 Count = 0;  // unused: libGTASA's DWARF (4627, const 0)
-    UInt32 MINow;
-    while (i--)
-    {
-        pVeh = VehiclePool.GetSlot(i);
-
-        if (pVeh && pVeh->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
-            MINow = pVeh->GetModelIndex();
-        else
-            MINow = 0;
-
-        if (MINow != MIs[i])
-        {
-            printf("Car ModelIndex (slot:%d) has changed from %d into %d\n", i, MIs[i], MINow);
-            MIs[i] = MINow;
-        }
-    }
-}
-
-// sub_566ee0, Android's name: ProcessLineOfSightSector calls it for each list.
-bool CWorld::ProcessLineOfSightSectorList(CPtrList &list, const CColLine &line, CColPoint &colPoint,
-                                          float &fCollisionRatio, CEntity *&refEntityPtr, bool bSeeThroughStuff,
-                                          bool bIgnoreSomeObjectsForCamera, bool bShootThroughStuff)
-{
-    float fRatio = fCollisionRatio;
-    bool8 bProcessDeadPeds = false;
-    bool8 bProcessBikers = false;
-    CPtrNode *pNode = list.GetHeadPtr();
-
-    CColPoint TempColPoint;
-    bool bDoingCarTyres = false;
-    CColModel TempCol;
-    CCollisionData TempColData;
-    CColSphere TempColSpheres[6];
-
-    // A list holds one kind of entity, so its head tells which. Tyres are a col model of their own, of six spheres that
-    // SetUpWheelColModel fills in for each vehicle.
-    if (bIncludeCarTyres && pNode && ((CEntity *)pNode->GetPtr())->GetIsTypeVehicle())
-    {
-        bDoingCarTyres = true;
-        TempCol.m_pColData = &TempColData;
-        TempColData.m_pSphereArray = TempColSpheres;
-        TempColData.m_nNoOfSpheres = 6;
-        TempColData.m_nNoOfLines = 0;
-        TempColData.m_nNoOfBoxes = 0;
-        TempColData.m_nNoOfTriangles = 0;
-    }
-
-    if (pNode && bIncludeDeadPeds && ((CEntity *)pNode->GetPtr())->GetIsTypePed())
-        bProcessDeadPeds = true;
-    if (pNode && bIncludeBikers && ((CEntity *)pNode->GetPtr())->GetIsTypePed())
-        bProcessBikers = true;
-
-    while (pNode)
-    {
-        CEntity *pEntity8 = (CEntity *)pNode->GetPtr();
-        pNode = pNode->GetNextPtr();
-
-        if (pEntity8->GetScanCode() != GetCurrentScanCode() && pEntity8 != pIgnoreEntity &&
-            (pEntity8->GetUsesCollision() || bProcessDeadPeds || bProcessBikers))
-        {
-            if (!(bIgnoreSomeObjectsForCamera && CameraToIgnoreThisObject(pEntity8)))
-            {
-                CColModel *pColModel = NULL;
-                float fStoredRatio;
-
-                pEntity8->SetScanCode(GetCurrentScanCode());
-                fStoredRatio = fRatio;
-
-                // A ped is tested against its animated spheres; the options reach peds with their collision off
-                if (pEntity8->GetIsTypePed())
-                {
-                    if (pEntity8->GetUsesCollision() || ((CPed *)pEntity8)->m_pAttachToEntity ||
-                        (bProcessDeadPeds && !((CPed *)pEntity8)->IsAlive()) ||
-                        (bProcessBikers && ((CPed *)pEntity8)->m_nPedFlags.bTestForShotInVehicle))
-                        pColModel = ((CPedModelInfo *)CModelInfo::GetModelInfo(pEntity8->GetModelIndex()))
-                                        ->AnimatePedColModelSkinned((RpClump *)pEntity8->m_pRwObject);
-                }
-                else if (pEntity8->GetUsesCollision())
-                    pColModel = &pEntity8->GetColModel();
-
-                CCollisionData *pColData;
-                if (pColModel && (pColData = pColModel->GetCollisionData()) != NULL)
-                {
-                    float fConeRadius = 0.0f;
-                    // Weapon spread makes the shot a cone: the model grows by the cone's radius at the
-                    // entity's distance while the line is tested, and shrinks back after
-                    if (fWeaponSpreadRate > 0.0f)
-                    {
-                        fConeRadius = fWeaponSpreadRate * (pEntity8->GetPosition() - line.m_vecStart).Magnitude();
-                        pColModel->m_boxBound.m_vecMin.x -= fConeRadius;
-                        pColModel->m_boxBound.m_vecMin.y -= fConeRadius;
-                        pColModel->m_boxBound.m_vecMin.z -= fConeRadius;
-                        pColModel->m_boxBound.m_vecMax.x += fConeRadius;
-                        pColModel->m_boxBound.m_vecMax.y += fConeRadius;
-                        pColModel->m_boxBound.m_vecMax.z += fConeRadius;
-                        pColModel->m_sphereBound.m_fRadius += fConeRadius;
-                        for (int i = 0; i < pColData->m_nNoOfSpheres; i++)
-                            pColData->m_pSphereArray[i].m_fRadius += fConeRadius;
-                    }
-
-                    if (CCollision::ProcessLineOfSight(line, pEntity8->GetMatrix(), *pColModel, colPoint, fRatio,
-                                                       bSeeThroughStuff, bShootThroughStuff))
-                    {
-                        refEntityPtr = pEntity8;
-                        ms_iProcessLineNumCrossings += CCollision::ms_iProcessLineNumCrossings;
-                    }
-
-                    if (fConeRadius > 0.0f)
-                    {
-                        pColModel->m_boxBound.m_vecMin.x += fConeRadius;
-                        pColModel->m_boxBound.m_vecMin.y += fConeRadius;
-                        pColModel->m_boxBound.m_vecMin.z += fConeRadius;
-                        pColModel->m_boxBound.m_vecMax.x -= fConeRadius;
-                        pColModel->m_boxBound.m_vecMax.y -= fConeRadius;
-                        pColModel->m_boxBound.m_vecMax.z -= fConeRadius;
-                        pColModel->m_sphereBound.m_fRadius -= fConeRadius;
-                        for (int i = 0; i < pColData->m_nNoOfSpheres; i++)
-                            pColData->m_pSphereArray[i].m_fRadius -= fConeRadius;
-                    }
-                }
-
-                if (bDoingCarTyres && ((CVehicle *)pEntity8)->SetUpWheelColModel(&TempCol))
-                {
-                    if (CCollision::ProcessLineOfSight(line, pEntity8->GetMatrix(), TempCol, TempColPoint, fStoredRatio,
-                                                       false, bShootThroughStuff))
-                    {
-                        ms_iProcessLineNumCrossings += CCollision::ms_iProcessLineNumCrossings;
-
-                        if (fStoredRatio < fRatio)
-                        {
-                            fRatio = fStoredRatio;
-                            colPoint = TempColPoint;
-                            refEntityPtr = pEntity8;
-                        }
-                        else
-                        {
-                            // A tyre behind what the shot hit still counts if it's on the side the shot comes
-                            // from, and the shot comes in at least 30 degrees off the car's length
-                            float fDotProdShot =
-                                DotProduct(line.m_vecEnd - line.m_vecStart, pEntity8->GetMatrix().GetRight());
-                            float fDotProdHit = DotProduct(TempColPoint.GetPosition() - pEntity8->GetPosition(),
-                                                            pEntity8->GetMatrix().GetRight());
-                            if ((fDotProdShot < 0.0f && fDotProdHit > 0.0f) ||
-                                (fDotProdShot > 0.0f && fDotProdHit < 0.0f))
-                            {
-                                if (CMaths::Abs(fDotProdShot) / (line.m_vecEnd - line.m_vecStart).Magnitude() > 0.5f)
-                                {
-                                    fRatio = fStoredRatio;
-                                    colPoint = TempColPoint;
-                                    refEntityPtr = pEntity8;
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    TempCol.m_pColData = NULL;
-
-    if (fRatio < fCollisionRatio)
-    {
-        fCollisionRatio = fRatio;
-        return true;
-    }
-
-    return false;
 }
 
 // Up from below the world: the lowest surface at x, y

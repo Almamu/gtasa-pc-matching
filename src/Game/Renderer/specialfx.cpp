@@ -111,6 +111,24 @@ bool AreStencilShadowsEnabled();
 
 C3dMarkers::user3dMarkers C3dMarkers::ms_user3dMarkers[5];
 
+C3dMarkers::directionArrows C3dMarkers::ms_directionArrows[5];
+
+CVector CMirrors::MirrorNormal;
+
+
+float TrafficLightsSide[6] = {-0.09f, 0.09f, 0.162f, 0.09f, -0.09f, -0.162f};
+float TrafficLightsUp[6] = {0.162f, 0.162f, 0.0f, -0.162f, -0.162f, 0.0f};
+UInt16 TrafficLightIndices[12] = {0, 1, 5, 1, 2, 3, 1, 3, 4, 1, 4, 5};
+
+// after TrafficLights*, as Android defines it (its specialfx.cpp:2286) and the exe has it
+CScreenDefinition Screens8Track[2] = {{-1333.453f, -221.898f, 1079.141f, -1333.453f, -189.898f, 1079.141f, -1333.453f,
+                                       -189.898f, 1067.141f, -1333.453f, -221.898f, 1067.141f},
+                                      {-1477.845f, -189.969f, 1079.141f, -1477.845f, -221.969f, 1079.141f, -1477.845f,
+                                       -221.969f, 1067.141f, -1477.845f, -189.969f, 1067.141f}};
+
+
+static RwImVertexIndex MirrorIndex[6] = {0, 1, 2, 0, 2, 3};
+
 Int32 C3dMarkers::User3dMarkerFindFirstFreeSlot()
 {
     for (Int32 i = 0; i < 5; i++)
@@ -164,8 +182,6 @@ RpAtomic *C3dMarkers::User3dMarkerAtomicCB(RpAtomic *pAtomic, void *pData)
 
     return NULL;
 }
-
-C3dMarkers::directionArrows C3dMarkers::ms_directionArrows[5];
 
 void C3dMarkers::DirectionArrowsInit()
 {
@@ -1111,8 +1127,6 @@ void CCheckpoints::DeleteCP(uint32 nIdentifier, uint16 nType)
     }
 }
 
-CVector CMirrors::MirrorNormal;
-
 void CMirrors::ShutDown()
 {
     if (pBuffer)
@@ -1287,6 +1301,163 @@ void CSpecialFX::AddWeaponStreak(int32 nWeaponType)
 }
 
 
+// (fm-2733, 2026-11-18) Matches with the camera rows read through TheCamera.GetMatrix() (CCamera's inline getter of
+// m_cameraMatrix, which Android's Camera.h has and ten of its units call as TheCamera.GetMatrix()) and no dead blocks:
+// the getter's inlined level is what moved the rows' numbers the notes below measure, so the two dead debug blocks
+// (FAKEMATCH #2733) went. Android's AddTrace names m_cameraMatrix, but its rows are y forward and z up where this
+// one's are y up and z forward, so the PC text was written differently here anyway.
+// (asm8, 2026-11-15) Matched with two dead debug blocks (FAKEMATCH #2733), folded away with no code. The commute log
+// shows what they do: reading the right row's z then y in the first one numbers right.y $46 against z's $44 (it was $54
+// against $55), which gives Point2's x sum y, z, x; its six statements, copied 16 times by the unroller, each open one
+// pool of late temporaries ahead of the up and forward rows' overflow pool (rows 677 -> 837, the $T members unmoved);
+// the second block's 60 statements move the rows to 965 and the y/z members up a pool, and Point1's up and forward sums
+// come out x, z, y with Point2's z, y, x. The probe script swept them (in a loop body, at the top, at the end).
+// It was a draft outside #ifdef NONMATCHING, as the other AddTrace (sub_726af0) only matches with its body in the file.
+// (asm3, 2026-11-15) A pad of 50 to 350 `float fDummyN = 0.0f; fDummyN++;` locals ahead of the camera-space points
+// leaves 36-39 bytes: locals don't open the globals' overflow pool, as ch22's requirement needs.
+// (wl11, 2026-11-15) Not a late-temp (#2579/#2589) case: by #2513's pool rule none of the six dot products' operands
+// is a tv. They are the camera rows (globals class: right $40/$54/$55 in the first pool, up and forward $674-$682 in
+// the overflow pool, the 22nd) and each DotProduct's `*pStart - pos` $T members (locals class, x $272-$428, y/z
+// $418-$526), so tvhook has nothing to count. ch22's requirement still holds, shifted: the overflow pool has to open
+// 16 to 24 pools later (the up row's x at $1204-$1493 where it is $677), i.e. 500+ more symbols ahead of it.
+// (y2m, 2026-11-14) Header members can't give the numbers below: 1 to 32 declarations at file scope ahead of the unit
+// (structs with a static data member and a method, through /FI) leave this function's code exactly as it is, as the
+// camera rows' and temporaries' numbers are per function.
+// (solo63, 2026-11-14) line-diff.py: the two dB lines are `20.0f * CMaths::Log10(...)` in the original (its multiply's
+// row is 31 characters after the indentation, `fVolumeScalingFactorDB = 20.0f * `; Android's text has the constant last
+// too), so they're written so here: same code, still 36 bytes. Every other line's rows are the original's but for
+// spacing (the Dist line's columns, one character fewer per term) and the ReportFrontendAudioEvent lines' indentation,
+// both Android's too. The DWARF's locals and blocks are these (the block from Point1InCamSpace on, its seven locals in
+// this order and lines), so what's left is the dot products' term order, a matter of symbol numbers (ch22's note).
+// (ch8, 2026-11-13) The camera-space points have y up and z forward here, where Android's have y forward and z up:
+// the original's frame has each point's three floats in the order right, up, forward (Point2 at esp+4, 8 and 0xc,
+// Point1 at 0x10, 0x14 and a slot it never writes, as it keeps the forward one on the x87 stack), which is also the
+// order it works them out in, so a CVector's x, y and z. With that every stack slot is the original's (19 normalised
+// instructions to 13, in place). What's left is the order of the three products in three of the six dot products:
+// Point1's up and forward ones sum x, z, y and Point2's right one y, z, x, where this sums z, y, x in all six (as the
+// original does in the other three). The commute log has the terms as (mul TheCamera+N$706..714 $T+8$446), ranked by
+// 32 times the higher number plus 64 times the lower, in 16 bits: x, z, y comes out if Point1's y and z temporaries
+// are numbered from about 672 (the sum then wraps) or after its x, and y, z, x if Point2's y is numbered after its z.
+// Here the first difference's y and z get the numbers 418 and 442, the rest 444, 446, 512, 514... in order.
+// Not moved by: DotProduct's arguments the other way round, 1 to 32 float locals copied from and to SizeArg ahead.
+// (tiny4, 2026-11-12) fLinearVolumeScalingFactor is worked out in each arm of the IntersectionPoint.x test, after it,
+// as the original does (it keeps Dist in a stack slot for that), not before it as Android's is. Not moved by: every
+// order of each point's three dot products (36), every declaration order of the three CVectors and the float locals,
+// brackets round every assignment's right side, comparison side and product (pg2.py, greedy).
+// Also tried (nslot, 2026-11-12): every block-scope local declared at the function's top (all at once and one at a
+// time), each function-scope local moved into the innermost block that holds its uses or into a block of its own,
+// class-type locals declared and then assigned, and chained assignments split: no change.
+// (ch17, 2026-11-13) 38 bytes to 36: the two Point1InCamSpace.z tests ahead of the audio events compare with a double
+// zero (fcomp qword ptr [859ef8]) where Android's and the function's other tests have 0.0f (858b50), so they're
+// written > 0.0 here. try-func said so above the byte count: "data at 0 of .rdata is at both 858b50 and 859ef8".
+// (ch22, 2026-11-13) It's the camera rows' numbers more than the temporaries'. The right row's members are $40, $54
+// and $55, in the globals' first pool, below every temporary, so the temporary is loaded and the row is the memory
+// operand, as in the original. The up and forward rows' don't fit that pool, which the two loops' unrolled
+// `&aTraces + n` addresses fill ($58 to $63), and are numbered z, y, x in the pool made when it overflows: $706 to
+// $714 here, above every temporary, so the row is loaded first, as in the original. A term ranks 32 times the row
+// member's number plus 64 times the temporary's, in 16 bits, so with the temporaries as they are (x 277, 283, 422
+// and 428, y and z 444 to 526) Point1's x, z, y and Point2's z, y, x both come out if the up row's x is numbered
+// 1204 to 1493 and the forward row's 1192 to 1481: y and z's terms wrap for both points, x's only for Point2. So the
+// overflow pool wants to be the 38th to 46th where it's the 22nd. Point2's right product (y, z, x) wants the right
+// row's y numbered two or more above its z. Measured (the six sums' orders read off the commute log, nothing else
+// compiled): without the two CVector copies into aTraces[C] the pool is the 37th (up $1185 to $1188, forward $1190
+// to $1193) and Point1's up and forward and Point2's forward are the original's, Point2's up isn't (x first). With
+// aTraces[C] named by a reference or a pointer the address symbols go, the up row is $61, $63 and $1024, and the
+// orders are z y x, x y z, x z y twice over. No change in any of the six: the timer's member for its getter, the
+// second loop as a for with a break, 0.0f for the two double zeros, Android's one fLinearVolumeScalingFactor, the
+// multiply written `LifeTimeArg = LifeTimeArg * 0.25f`, Magnitude2D() for Dist, IntersectionPoint's x and y worked
+// out by component, the copies member by member, two CVector locals copied from *pStart and *pEnd, one or two ints
+// copied from NumUsed. Android's y forward and z up with this statement order: 49 bytes, a slot moves.
+void CBulletTraces::AddTrace(CVector *pStart, CVector *pEnd, float SizeArg, UInt32 LifeTimeArg, UInt8 OpaquenessArg)
+{
+    Int32 C;
+    Int32 NumUsed;
+
+    NumUsed = 0;
+    for (C = 0; C < 16; C++)
+    {
+        if (aTraces[C].bIsUsed)
+            NumUsed++;
+    }
+
+    if (NumUsed >= 10)
+        LifeTimeArg *= 0.25f;
+    else if (NumUsed >= 5)
+        LifeTimeArg *= 0.5f;
+
+    C = 0;
+    while (C < 16 && aTraces[C].bIsUsed)
+        C++;
+
+    if (C < 16)
+    {
+        aTraces[C].Start = *pStart;
+        aTraces[C].End = *pEnd;
+        aTraces[C].bIsUsed = true;
+        aTraces[C].TimeCreated = CTimer::GetTimeInMilliseconds();
+        aTraces[C].Opaqueness = OpaquenessArg;
+        aTraces[C].Size = SizeArg;
+        aTraces[C].LifeTime = LifeTimeArg;
+    }
+
+    {
+        CVector Point1InCamSpace, Point2InCamSpace, IntersectionPoint;
+        float Inter, Dist;
+        float fLinearVolumeScalingFactor, fVolumeScalingFactorDB;
+
+        Point1InCamSpace.x = DotProduct(*pStart - TheCamera.GetPosition(), TheCamera.GetMatrix().GetRight());
+        Point1InCamSpace.y = DotProduct(*pStart - TheCamera.GetPosition(), TheCamera.GetMatrix().GetUp());
+        Point1InCamSpace.z = DotProduct(*pStart - TheCamera.GetPosition(), TheCamera.GetMatrix().GetForward());
+        Point2InCamSpace.x = DotProduct(*pEnd - TheCamera.GetPosition(), TheCamera.GetMatrix().GetRight());
+        Point2InCamSpace.y = DotProduct(*pEnd - TheCamera.GetPosition(), TheCamera.GetMatrix().GetUp());
+        Point2InCamSpace.z = DotProduct(*pEnd - TheCamera.GetPosition(), TheCamera.GetMatrix().GetForward());
+
+        if (Point1InCamSpace.z * Point2InCamSpace.z < 0.0f)
+        {
+            Inter = ABS(Point1InCamSpace.z) / (ABS(Point1InCamSpace.z) + ABS(Point2InCamSpace.z));
+            IntersectionPoint = Point1InCamSpace + Inter * (Point2InCamSpace - Point1InCamSpace);
+
+            Dist = CMaths::Sqrt(IntersectionPoint.x * IntersectionPoint.x + IntersectionPoint.y * IntersectionPoint.y);
+
+            if (Dist < 2.0f)
+            {
+                if (IntersectionPoint.x < 0.0f)
+                {
+                    fLinearVolumeScalingFactor = 1.0f - Dist * 0.5f;
+                    if (fLinearVolumeScalingFactor == 0.0f)
+                        fVolumeScalingFactorDB = -100.0f;
+                    else
+                        fVolumeScalingFactorDB = 20.0f * CMaths::Log10(fLinearVolumeScalingFactor);
+
+                    if (Point1InCamSpace.z > 0.0)
+                        AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_BULLET_PASS_RIGHT_FRONT,
+                                                             fVolumeScalingFactorDB, 1.0f);
+                    else
+                        AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_BULLET_PASS_RIGHT_REAR,
+                                                             fVolumeScalingFactorDB, 1.0f);
+                }
+                else
+                {
+                    fLinearVolumeScalingFactor = 1.0f - Dist * 0.5f;
+                    if (fLinearVolumeScalingFactor == 0.0f)
+                        fVolumeScalingFactorDB = -100.0f;
+                    else
+                        fVolumeScalingFactorDB = 20.0f * CMaths::Log10(fLinearVolumeScalingFactor);
+
+                    if (Point1InCamSpace.z > 0.0)
+                        AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_BULLET_PASS_LEFT_FRONT,
+                                                             fVolumeScalingFactorDB, 1.0f);
+                    else
+                        AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_BULLET_PASS_LEFT_REAR,
+                                                             fVolumeScalingFactorDB, 1.0f);
+                }
+            }
+        }
+    }
+
+}
+
+
 void CBulletTraces::Render()
 {
     RwImVertexIndex traceIndices[12] = {4, 1, 3, 1, 0, 3, 0, 2, 3, 3, 2, 5};
@@ -1408,6 +1579,141 @@ void CMotionBlurStreaks::Render()
         RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)TRUE);
         RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)FALSE);
     }
+}
+
+void CBrightLights::Render()
+{
+    UInt8 CurrentType;
+    UInt8 Red, Green, Blue, Alpha;
+    Int32 CurrentLight, Vertex, Index;
+    float FlickerMin;
+
+    if (NumBrightLights == 0)
+        return;
+
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
+    RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLNONE);
+
+    TempBufferIndicesStored = 0;
+    TempBufferVerticesStored = 0;
+
+    for (CurrentLight = 0; CurrentLight < NumBrightLights; CurrentLight++)
+    {
+        if (TempBufferIndicesStored > TEMPBUFFERINDEXSIZE - 40 || TempBufferVerticesStored > TEMPBUFFERVERTSIZE - 40)
+            RenderOutGeometryBuffer();
+
+        FlickerMin = (CGeneral::GetRandomNumber() & 255) * 0.2f;
+        CurrentType = aBrightLights[CurrentLight].Type;
+
+        switch (CurrentType)
+        {
+        case CBrightLight::TRAFFICLIGHT_RED:
+        case CBrightLight::TRAFFICLIGHT_RED_SMALL:
+            Red = 255;
+            Green = FlickerMin;
+            Blue = FlickerMin;
+            break;
+        case CBrightLight::TRAFFICLIGHT_GREEN:
+        case CBrightLight::TRAFFICLIGHT_GREEN_SMALL:
+            Red = FlickerMin;
+            Green = 255;
+            Blue = FlickerMin;
+            break;
+        case CBrightLight::TRAFFICLIGHT_ORANGE:
+        case CBrightLight::TRAFFICLIGHT_ORANGE_SMALL:
+            Red = 255;
+            Green = 128;
+            Blue = FlickerMin;
+            break;
+        }
+
+        if (aBrightLights[CurrentLight].DistToCam < 45.0f)
+            Alpha = 255;
+        else // Android's, with the 255 last, as libGTASA's columns have it (1981; fm4, 2026-11-19); same bytes
+            Alpha = (1.0f - (aBrightLights[CurrentLight].DistToCam - 45.0f) * (1.0f / 15.0f)) * 255.0f;
+
+        switch (CurrentType)
+        {
+        case CBrightLight::TRAFFICLIGHT_GREEN:
+        case CBrightLight::TRAFFICLIGHT_ORANGE:
+        case CBrightLight::TRAFFICLIGHT_RED:
+            Alpha *= 0.5f;
+
+            for (Vertex = 0; Vertex < 6; Vertex++)
+            {
+                RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex], Red, Green, Blue, Alpha);
+                RwIm3DVertexSetPos(
+                    &TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex],
+                    aBrightLights[CurrentLight].Coors.x + TrafficLightsUp[Vertex] * aBrightLights[CurrentLight].Up.x +
+                        TrafficLightsSide[Vertex] * aBrightLights[CurrentLight].Side.x,
+                    aBrightLights[CurrentLight].Coors.y + TrafficLightsUp[Vertex] * aBrightLights[CurrentLight].Up.y +
+                        TrafficLightsSide[Vertex] * aBrightLights[CurrentLight].Side.y,
+                    aBrightLights[CurrentLight].Coors.z + TrafficLightsUp[Vertex] * aBrightLights[CurrentLight].Up.z +
+                        TrafficLightsSide[Vertex] * aBrightLights[CurrentLight].Side.z);
+            }
+
+            for (Index = 0; Index < 12; Index++)
+                TempBufferRenderIndexList[TempBufferIndicesStored + Index] =
+                    TempBufferVerticesStored + TrafficLightIndices[Index];
+
+            // the index count first: then both cases end alike and SimplifyCFG sinks their last index store into
+            // the shared tail, as in the original
+            TempBufferIndicesStored += 12;
+            TempBufferVerticesStored += 6;
+            break;
+        case CBrightLight::TRAFFICLIGHT_GREEN_SMALL:
+        case CBrightLight::TRAFFICLIGHT_ORANGE_SMALL:
+        case CBrightLight::TRAFFICLIGHT_RED_SMALL:
+        {
+            // a static, where Android's is a local: the original reads it from 8d5e48, a writable float right after
+            // C3dMarker::Render's static (8d5e44), and not the 0.1f literal
+            static float Size = 0.1f;
+
+            for (Vertex = 0; Vertex < 8; Vertex++)
+            {
+                // Size first in both, where Android has it last: libGTASA's 2035 has the multiply at 23, Vertex's
+                // conversion at 37 and the angle's multiply at 44 (`\tfloat X = Size * CMaths::Sin(Vertex * (PI /`
+                // at the loop body's depth, 7 tabs), and 2036 its one row at 23.
+                // FAKEMATCH (#2206): the bracket round X's Sin call, which puts those two columns one further on. Its
+                // paren node is one more of C2's late temporaries, which the big light's member pointers above are
+                // ranked by (number mod 4), so they load Up or Side first as the original does (#2579); without it
+                // (and with Size first) the function differs
+                float X = Size * (CMaths::Sin(Vertex * (PI / 4.0f)));
+                float Z = Size * CMaths::Cos(Vertex * (PI / 4.0f));
+                RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex], Red, Green, Blue, Alpha);
+                RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex],
+                                   aBrightLights[CurrentLight].Coors.x + Z * aBrightLights[CurrentLight].Up.x +
+                                       X * aBrightLights[CurrentLight].Side.x,
+                                   aBrightLights[CurrentLight].Coors.y + Z * aBrightLights[CurrentLight].Up.y +
+                                       X * aBrightLights[CurrentLight].Side.y,
+                                   aBrightLights[CurrentLight].Coors.z + Z * aBrightLights[CurrentLight].Up.z +
+                                       X * aBrightLights[CurrentLight].Side.z);
+            }
+
+            for (Index = 0; Index < 6; Index++)
+            {
+                TempBufferRenderIndexList[TempBufferIndicesStored + Index * 3 + 0] = TempBufferVerticesStored;
+                TempBufferRenderIndexList[TempBufferIndicesStored + Index * 3 + 1] =
+                    TempBufferVerticesStored + Index + 1;
+                TempBufferRenderIndexList[TempBufferIndicesStored + Index * 3 + 2] =
+                    TempBufferVerticesStored + Index + 2;
+            }
+
+            TempBufferIndicesStored += 18;
+            TempBufferVerticesStored += 8;
+            break;
+        }
+        }
+    }
+
+    RenderOutGeometryBuffer();
+
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)FALSE);
+    NumBrightLights = 0;
 }
 
 void CBrightLights::RegisterOne(CVector Coors, CVector Up, CVector Side, CVector Front, UInt8 Type, UInt8 Red,
@@ -1677,473 +1983,6 @@ void C3dMarkers::Render()
     }
 
     DirectionArrowsDraw();
-}
-
-C3dMarker *C3dMarkers::PlaceMarkerSet(uint32 nIdentifier, uint16 nType, CVector &vecPosition, float fSize, uint8 r,
-                                      uint8 g, uint8 b, uint8 a, uint16 nPeriod, float fPulseFrac, int16 nRotRate)
-{
-    a = a / 3.0f;
-
-    C3dMarker *pMarker = PlaceMarker(nIdentifier, nType, vecPosition, fSize, r, g, b, a, nPeriod, fPulseFrac, 1, 0.0f,
-                                     0.0f, 0.0f, false);
-
-    return pMarker;
-}
-
-void CCheckpoints::Render()
-{
-    CCheckpoint *pCP;
-
-    for (int32 i = 0; i < 32; i++)
-    {
-        if (m_aCheckPtArray[i].m_bIsUsed)
-        {
-            m_aCheckPtArray[i].Render();
-        }
-    }
-
-    RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLBACK);
-}
-
-void CSpecialFX::Init()
-{
-    CBulletTraces::Init();
-
-    C3dMarkers::User3dMarkerDeleteAll();
-    C3dMarkers::DirectionArrowsInit();
-
-    StreakIndexList[0] = 0;
-    StreakIndexList[1] = 1;
-    StreakIndexList[2] = 2;
-    StreakIndexList[3] = 1;
-    StreakIndexList[4] = 3;
-    StreakIndexList[5] = 2;
-    StreakIndexList[6] = 0;
-    StreakIndexList[7] = 2;
-    StreakIndexList[8] = 1;
-    StreakIndexList[9] = 1;
-    StreakIndexList[10] = 2;
-    StreakIndexList[11] = 3;
-
-    RwIm3DVertexSetU(&StreakVertices[0], 0.0f);
-    RwIm3DVertexSetV(&StreakVertices[0], 0.0f);
-    RwIm3DVertexSetU(&StreakVertices[1], 1.0f);
-    RwIm3DVertexSetV(&StreakVertices[1], 0.0f);
-    RwIm3DVertexSetU(&StreakVertices[2], 0.0f);
-    RwIm3DVertexSetV(&StreakVertices[2], 0.0f);
-    RwIm3DVertexSetU(&StreakVertices[3], 1.0f);
-    RwIm3DVertexSetV(&StreakVertices[3], 0.0f);
-
-    CMotionBlurStreaks::Init();
-    CBrightLights::Init();
-    CShinyTexts::Init();
-
-    C3dMarkers::Init();
-    CCheckpoints::Init();
-
-    bVideoCam = false;
-    bLiftCam = false;
-    SnapShotFrames = 0;
-    bSnapShotActive = false;
-
-    CTxdStore::PushCurrentTxd();
-    CTxdStore::SetCurrentTxd(CTxdStore::FindTxdSlot("particle"));
-
-    if (gpFinishFlagTex == NULL)
-    {
-        gpFinishFlagTex = RwTextureRead("finishFlag", NULL);
-    }
-    CTxdStore::PopCurrentTxd();
-
-    CMirrors::Init();
-}
-
-void CSpecialFX::Update()
-{
-    CMotionBlurStreaks::Update();
-    CBulletTraces::Update();
-    CCheckpoints::Update();
-    C3dMarkers::Update();
-}
-
-void CSpecialFX::Render()
-{
-    CMotionBlurStreaks::Render();
-    CBulletTraces::Render();
-    CBrightLights::Render();
-    CShinyTexts::Render();
-    C3dMarkers::Render();
-    CCheckpoints::Render();
-}
-
-void C3dMarkers::PlaceMarkerCone(uint32 nIdentifier, CVector &vecPosition, float fSize, uint8 r, uint8 g, uint8 b,
-                                 uint8 a, uint16 nPeriod, float fPulseFrac, int16 nRotRate, bool8 useCollision)
-{
-    float minMarkerDistance = 1.6f;
-
-    float distMarker = (vecPosition - TheCamera.GetPosition()).Magnitude();
-    if (distMarker < minMarkerDistance)
-        return;
-
-    a = m_colDiamond.alpha;
-
-    if (useCollision)
-    {
-        PlaceMarker(nIdentifier, MARKER3D_CONE, vecPosition, fSize, r, g, b, a, nPeriod, fPulseFrac, 0, 0.0f, 0.0f,
-                    0.0f, false);
-    }
-    else
-    {
-        PlaceMarker(nIdentifier, MARKER3D_CONE_NO_COLLISION, vecPosition, fSize, r, g, b, a, nPeriod, fPulseFrac, 0,
-                    0.0f, 0.0f, 0.0f, false);
-    }
-}
-
-void CMirrors::BeforeMainRender()
-{
-    if (TypeOfMirror)
-    {
-        RwRaster *OldRaster = RwCameraGetRaster(Scene.camera);
-        RwRaster *OldZRaster = RwCameraGetZRaster(Scene.camera);
-        RwCameraSetRaster(Scene.camera, pBuffer);
-        RwCameraSetZRaster(Scene.camera, pZBuffer);
-
-        TheCamera.SetCameraUpForMirror();
-
-        // RV: libGTASA declares ClearColor as a CRGBA (DWARF line 5125; Android's CRGBA ClearColor(0, 0, 0, 255));
-        // declared so, it calls PC's out-of-line CRGBA::CRGBA(r, g, b, a) (7170c0), and PC's function makes no such
-        // call, so PC's source didn't have it
-        RwRGBA ClearColor = {0, 0, 0, 255};
-
-        if (AreStencilShadowsEnabled())
-            RwCameraClear(Scene.camera, &ClearColor, rwCAMERACLEARIMAGE | rwCAMERACLEARZ | rwCAMERACLEARSTENCIL);
-        else
-            RwCameraClear(Scene.camera, &ClearColor, rwCAMERACLEARIMAGE | rwCAMERACLEARZ);
-
-        if (!RsCameraBeginUpdate(Scene.camera))
-            return;
-        {
-            bRenderingReflection = true;
-            DefinedState();
-
-            RenderScene();
-
-            CVisibilityPlugins::RenderWeaponPedsForPC();
-            CVisibilityPlugins::ResetWeaponPedsForPC();
-
-            bRenderingReflection = false;
-
-            RwCameraEndUpdate(Scene.camera);
-
-            RwCameraSetRaster(Scene.camera, OldRaster);
-            RwCameraSetZRaster(Scene.camera, OldZRaster);
-
-            TheCamera.RestoreCameraAfterMirror();
-        }
-    }
-}
-
-
-float TrafficLightsSide[6] = {-0.09f, 0.09f, 0.162f, 0.09f, -0.09f, -0.162f};
-float TrafficLightsUp[6] = {0.162f, 0.162f, 0.0f, -0.162f, -0.162f, 0.0f};
-UInt16 TrafficLightIndices[12] = {0, 1, 5, 1, 2, 3, 1, 3, 4, 1, 4, 5};
-
-// after TrafficLights*, as Android defines it (its specialfx.cpp:2286) and the exe has it
-CScreenDefinition Screens8Track[2] = {{-1333.453f, -221.898f, 1079.141f, -1333.453f, -189.898f, 1079.141f, -1333.453f,
-                                       -189.898f, 1067.141f, -1333.453f, -221.898f, 1067.141f},
-                                      {-1477.845f, -189.969f, 1079.141f, -1477.845f, -221.969f, 1079.141f, -1477.845f,
-                                       -221.969f, 1067.141f, -1477.845f, -189.969f, 1067.141f}};
-
-
-// (fm-2733, 2026-11-18) Matches with the camera rows read through TheCamera.GetMatrix() (CCamera's inline getter of
-// m_cameraMatrix, which Android's Camera.h has and ten of its units call as TheCamera.GetMatrix()) and no dead blocks:
-// the getter's inlined level is what moved the rows' numbers the notes below measure, so the two dead debug blocks
-// (FAKEMATCH #2733) went. Android's AddTrace names m_cameraMatrix, but its rows are y forward and z up where this
-// one's are y up and z forward, so the PC text was written differently here anyway.
-// (asm8, 2026-11-15) Matched with two dead debug blocks (FAKEMATCH #2733), folded away with no code. The commute log
-// shows what they do: reading the right row's z then y in the first one numbers right.y $46 against z's $44 (it was $54
-// against $55), which gives Point2's x sum y, z, x; its six statements, copied 16 times by the unroller, each open one
-// pool of late temporaries ahead of the up and forward rows' overflow pool (rows 677 -> 837, the $T members unmoved);
-// the second block's 60 statements move the rows to 965 and the y/z members up a pool, and Point1's up and forward sums
-// come out x, z, y with Point2's z, y, x. The probe script swept them (in a loop body, at the top, at the end).
-// It was a draft outside #ifdef NONMATCHING, as the other AddTrace (sub_726af0) only matches with its body in the file.
-// (asm3, 2026-11-15) A pad of 50 to 350 `float fDummyN = 0.0f; fDummyN++;` locals ahead of the camera-space points
-// leaves 36-39 bytes: locals don't open the globals' overflow pool, as ch22's requirement needs.
-// (wl11, 2026-11-15) Not a late-temp (#2579/#2589) case: by #2513's pool rule none of the six dot products' operands
-// is a tv. They are the camera rows (globals class: right $40/$54/$55 in the first pool, up and forward $674-$682 in
-// the overflow pool, the 22nd) and each DotProduct's `*pStart - pos` $T members (locals class, x $272-$428, y/z
-// $418-$526), so tvhook has nothing to count. ch22's requirement still holds, shifted: the overflow pool has to open
-// 16 to 24 pools later (the up row's x at $1204-$1493 where it is $677), i.e. 500+ more symbols ahead of it.
-// (y2m, 2026-11-14) Header members can't give the numbers below: 1 to 32 declarations at file scope ahead of the unit
-// (structs with a static data member and a method, through /FI) leave this function's code exactly as it is, as the
-// camera rows' and temporaries' numbers are per function.
-// (solo63, 2026-11-14) line-diff.py: the two dB lines are `20.0f * CMaths::Log10(...)` in the original (its multiply's
-// row is 31 characters after the indentation, `fVolumeScalingFactorDB = 20.0f * `; Android's text has the constant last
-// too), so they're written so here: same code, still 36 bytes. Every other line's rows are the original's but for
-// spacing (the Dist line's columns, one character fewer per term) and the ReportFrontendAudioEvent lines' indentation,
-// both Android's too. The DWARF's locals and blocks are these (the block from Point1InCamSpace on, its seven locals in
-// this order and lines), so what's left is the dot products' term order, a matter of symbol numbers (ch22's note).
-// (ch8, 2026-11-13) The camera-space points have y up and z forward here, where Android's have y forward and z up:
-// the original's frame has each point's three floats in the order right, up, forward (Point2 at esp+4, 8 and 0xc,
-// Point1 at 0x10, 0x14 and a slot it never writes, as it keeps the forward one on the x87 stack), which is also the
-// order it works them out in, so a CVector's x, y and z. With that every stack slot is the original's (19 normalised
-// instructions to 13, in place). What's left is the order of the three products in three of the six dot products:
-// Point1's up and forward ones sum x, z, y and Point2's right one y, z, x, where this sums z, y, x in all six (as the
-// original does in the other three). The commute log has the terms as (mul TheCamera+N$706..714 $T+8$446), ranked by
-// 32 times the higher number plus 64 times the lower, in 16 bits: x, z, y comes out if Point1's y and z temporaries
-// are numbered from about 672 (the sum then wraps) or after its x, and y, z, x if Point2's y is numbered after its z.
-// Here the first difference's y and z get the numbers 418 and 442, the rest 444, 446, 512, 514... in order.
-// Not moved by: DotProduct's arguments the other way round, 1 to 32 float locals copied from and to SizeArg ahead.
-// (tiny4, 2026-11-12) fLinearVolumeScalingFactor is worked out in each arm of the IntersectionPoint.x test, after it,
-// as the original does (it keeps Dist in a stack slot for that), not before it as Android's is. Not moved by: every
-// order of each point's three dot products (36), every declaration order of the three CVectors and the float locals,
-// brackets round every assignment's right side, comparison side and product (pg2.py, greedy).
-// Also tried (nslot, 2026-11-12): every block-scope local declared at the function's top (all at once and one at a
-// time), each function-scope local moved into the innermost block that holds its uses or into a block of its own,
-// class-type locals declared and then assigned, and chained assignments split: no change.
-// (ch17, 2026-11-13) 38 bytes to 36: the two Point1InCamSpace.z tests ahead of the audio events compare with a double
-// zero (fcomp qword ptr [859ef8]) where Android's and the function's other tests have 0.0f (858b50), so they're
-// written > 0.0 here. try-func said so above the byte count: "data at 0 of .rdata is at both 858b50 and 859ef8".
-// (ch22, 2026-11-13) It's the camera rows' numbers more than the temporaries'. The right row's members are $40, $54
-// and $55, in the globals' first pool, below every temporary, so the temporary is loaded and the row is the memory
-// operand, as in the original. The up and forward rows' don't fit that pool, which the two loops' unrolled
-// `&aTraces + n` addresses fill ($58 to $63), and are numbered z, y, x in the pool made when it overflows: $706 to
-// $714 here, above every temporary, so the row is loaded first, as in the original. A term ranks 32 times the row
-// member's number plus 64 times the temporary's, in 16 bits, so with the temporaries as they are (x 277, 283, 422
-// and 428, y and z 444 to 526) Point1's x, z, y and Point2's z, y, x both come out if the up row's x is numbered
-// 1204 to 1493 and the forward row's 1192 to 1481: y and z's terms wrap for both points, x's only for Point2. So the
-// overflow pool wants to be the 38th to 46th where it's the 22nd. Point2's right product (y, z, x) wants the right
-// row's y numbered two or more above its z. Measured (the six sums' orders read off the commute log, nothing else
-// compiled): without the two CVector copies into aTraces[C] the pool is the 37th (up $1185 to $1188, forward $1190
-// to $1193) and Point1's up and forward and Point2's forward are the original's, Point2's up isn't (x first). With
-// aTraces[C] named by a reference or a pointer the address symbols go, the up row is $61, $63 and $1024, and the
-// orders are z y x, x y z, x z y twice over. No change in any of the six: the timer's member for its getter, the
-// second loop as a for with a break, 0.0f for the two double zeros, Android's one fLinearVolumeScalingFactor, the
-// multiply written `LifeTimeArg = LifeTimeArg * 0.25f`, Magnitude2D() for Dist, IntersectionPoint's x and y worked
-// out by component, the copies member by member, two CVector locals copied from *pStart and *pEnd, one or two ints
-// copied from NumUsed. Android's y forward and z up with this statement order: 49 bytes, a slot moves.
-void CBulletTraces::AddTrace(CVector *pStart, CVector *pEnd, float SizeArg, UInt32 LifeTimeArg, UInt8 OpaquenessArg)
-{
-    Int32 C;
-    Int32 NumUsed;
-
-    NumUsed = 0;
-    for (C = 0; C < 16; C++)
-    {
-        if (aTraces[C].bIsUsed)
-            NumUsed++;
-    }
-
-    if (NumUsed >= 10)
-        LifeTimeArg *= 0.25f;
-    else if (NumUsed >= 5)
-        LifeTimeArg *= 0.5f;
-
-    C = 0;
-    while (C < 16 && aTraces[C].bIsUsed)
-        C++;
-
-    if (C < 16)
-    {
-        aTraces[C].Start = *pStart;
-        aTraces[C].End = *pEnd;
-        aTraces[C].bIsUsed = true;
-        aTraces[C].TimeCreated = CTimer::GetTimeInMilliseconds();
-        aTraces[C].Opaqueness = OpaquenessArg;
-        aTraces[C].Size = SizeArg;
-        aTraces[C].LifeTime = LifeTimeArg;
-    }
-
-    {
-        CVector Point1InCamSpace, Point2InCamSpace, IntersectionPoint;
-        float Inter, Dist;
-        float fLinearVolumeScalingFactor, fVolumeScalingFactorDB;
-
-        Point1InCamSpace.x = DotProduct(*pStart - TheCamera.GetPosition(), TheCamera.GetMatrix().GetRight());
-        Point1InCamSpace.y = DotProduct(*pStart - TheCamera.GetPosition(), TheCamera.GetMatrix().GetUp());
-        Point1InCamSpace.z = DotProduct(*pStart - TheCamera.GetPosition(), TheCamera.GetMatrix().GetForward());
-        Point2InCamSpace.x = DotProduct(*pEnd - TheCamera.GetPosition(), TheCamera.GetMatrix().GetRight());
-        Point2InCamSpace.y = DotProduct(*pEnd - TheCamera.GetPosition(), TheCamera.GetMatrix().GetUp());
-        Point2InCamSpace.z = DotProduct(*pEnd - TheCamera.GetPosition(), TheCamera.GetMatrix().GetForward());
-
-        if (Point1InCamSpace.z * Point2InCamSpace.z < 0.0f)
-        {
-            Inter = ABS(Point1InCamSpace.z) / (ABS(Point1InCamSpace.z) + ABS(Point2InCamSpace.z));
-            IntersectionPoint = Point1InCamSpace + Inter * (Point2InCamSpace - Point1InCamSpace);
-
-            Dist = CMaths::Sqrt(IntersectionPoint.x * IntersectionPoint.x + IntersectionPoint.y * IntersectionPoint.y);
-
-            if (Dist < 2.0f)
-            {
-                if (IntersectionPoint.x < 0.0f)
-                {
-                    fLinearVolumeScalingFactor = 1.0f - Dist * 0.5f;
-                    if (fLinearVolumeScalingFactor == 0.0f)
-                        fVolumeScalingFactorDB = -100.0f;
-                    else
-                        fVolumeScalingFactorDB = 20.0f * CMaths::Log10(fLinearVolumeScalingFactor);
-
-                    if (Point1InCamSpace.z > 0.0)
-                        AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_BULLET_PASS_RIGHT_FRONT,
-                                                             fVolumeScalingFactorDB, 1.0f);
-                    else
-                        AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_BULLET_PASS_RIGHT_REAR,
-                                                             fVolumeScalingFactorDB, 1.0f);
-                }
-                else
-                {
-                    fLinearVolumeScalingFactor = 1.0f - Dist * 0.5f;
-                    if (fLinearVolumeScalingFactor == 0.0f)
-                        fVolumeScalingFactorDB = -100.0f;
-                    else
-                        fVolumeScalingFactorDB = 20.0f * CMaths::Log10(fLinearVolumeScalingFactor);
-
-                    if (Point1InCamSpace.z > 0.0)
-                        AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_BULLET_PASS_LEFT_FRONT,
-                                                             fVolumeScalingFactorDB, 1.0f);
-                    else
-                        AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_BULLET_PASS_LEFT_REAR,
-                                                             fVolumeScalingFactorDB, 1.0f);
-                }
-            }
-        }
-    }
-
-}
-
-void CBrightLights::Render()
-{
-    UInt8 CurrentType;
-    UInt8 Red, Green, Blue, Alpha;
-    Int32 CurrentLight, Vertex, Index;
-    float FlickerMin;
-
-    if (NumBrightLights == 0)
-        return;
-
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)TRUE);
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
-    RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLNONE);
-
-    TempBufferIndicesStored = 0;
-    TempBufferVerticesStored = 0;
-
-    for (CurrentLight = 0; CurrentLight < NumBrightLights; CurrentLight++)
-    {
-        if (TempBufferIndicesStored > TEMPBUFFERINDEXSIZE - 40 || TempBufferVerticesStored > TEMPBUFFERVERTSIZE - 40)
-            RenderOutGeometryBuffer();
-
-        FlickerMin = (CGeneral::GetRandomNumber() & 255) * 0.2f;
-        CurrentType = aBrightLights[CurrentLight].Type;
-
-        switch (CurrentType)
-        {
-        case CBrightLight::TRAFFICLIGHT_RED:
-        case CBrightLight::TRAFFICLIGHT_RED_SMALL:
-            Red = 255;
-            Green = FlickerMin;
-            Blue = FlickerMin;
-            break;
-        case CBrightLight::TRAFFICLIGHT_GREEN:
-        case CBrightLight::TRAFFICLIGHT_GREEN_SMALL:
-            Red = FlickerMin;
-            Green = 255;
-            Blue = FlickerMin;
-            break;
-        case CBrightLight::TRAFFICLIGHT_ORANGE:
-        case CBrightLight::TRAFFICLIGHT_ORANGE_SMALL:
-            Red = 255;
-            Green = 128;
-            Blue = FlickerMin;
-            break;
-        }
-
-        if (aBrightLights[CurrentLight].DistToCam < 45.0f)
-            Alpha = 255;
-        else // Android's, with the 255 last, as libGTASA's columns have it (1981; fm4, 2026-11-19); same bytes
-            Alpha = (1.0f - (aBrightLights[CurrentLight].DistToCam - 45.0f) * (1.0f / 15.0f)) * 255.0f;
-
-        switch (CurrentType)
-        {
-        case CBrightLight::TRAFFICLIGHT_GREEN:
-        case CBrightLight::TRAFFICLIGHT_ORANGE:
-        case CBrightLight::TRAFFICLIGHT_RED:
-            Alpha *= 0.5f;
-
-            for (Vertex = 0; Vertex < 6; Vertex++)
-            {
-                RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex], Red, Green, Blue, Alpha);
-                RwIm3DVertexSetPos(
-                    &TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex],
-                    aBrightLights[CurrentLight].Coors.x + TrafficLightsUp[Vertex] * aBrightLights[CurrentLight].Up.x +
-                        TrafficLightsSide[Vertex] * aBrightLights[CurrentLight].Side.x,
-                    aBrightLights[CurrentLight].Coors.y + TrafficLightsUp[Vertex] * aBrightLights[CurrentLight].Up.y +
-                        TrafficLightsSide[Vertex] * aBrightLights[CurrentLight].Side.y,
-                    aBrightLights[CurrentLight].Coors.z + TrafficLightsUp[Vertex] * aBrightLights[CurrentLight].Up.z +
-                        TrafficLightsSide[Vertex] * aBrightLights[CurrentLight].Side.z);
-            }
-
-            for (Index = 0; Index < 12; Index++)
-                TempBufferRenderIndexList[TempBufferIndicesStored + Index] =
-                    TempBufferVerticesStored + TrafficLightIndices[Index];
-
-            // the index count first: then both cases end alike and SimplifyCFG sinks their last index store into
-            // the shared tail, as in the original
-            TempBufferIndicesStored += 12;
-            TempBufferVerticesStored += 6;
-            break;
-        case CBrightLight::TRAFFICLIGHT_GREEN_SMALL:
-        case CBrightLight::TRAFFICLIGHT_ORANGE_SMALL:
-        case CBrightLight::TRAFFICLIGHT_RED_SMALL:
-        {
-            // a static, where Android's is a local: the original reads it from 8d5e48, a writable float right after
-            // C3dMarker::Render's static (8d5e44), and not the 0.1f literal
-            static float Size = 0.1f;
-
-            for (Vertex = 0; Vertex < 8; Vertex++)
-            {
-                // Size first in both, where Android has it last: libGTASA's 2035 has the multiply at 23, Vertex's
-                // conversion at 37 and the angle's multiply at 44 (`\tfloat X = Size * CMaths::Sin(Vertex * (PI /`
-                // at the loop body's depth, 7 tabs), and 2036 its one row at 23.
-                // FAKEMATCH (#2206): the bracket round X's Sin call, which puts those two columns one further on. Its
-                // paren node is one more of C2's late temporaries, which the big light's member pointers above are
-                // ranked by (number mod 4), so they load Up or Side first as the original does (#2579); without it
-                // (and with Size first) the function differs
-                float X = Size * (CMaths::Sin(Vertex * (PI / 4.0f)));
-                float Z = Size * CMaths::Cos(Vertex * (PI / 4.0f));
-                RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex], Red, Green, Blue, Alpha);
-                RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex],
-                                   aBrightLights[CurrentLight].Coors.x + Z * aBrightLights[CurrentLight].Up.x +
-                                       X * aBrightLights[CurrentLight].Side.x,
-                                   aBrightLights[CurrentLight].Coors.y + Z * aBrightLights[CurrentLight].Up.y +
-                                       X * aBrightLights[CurrentLight].Side.y,
-                                   aBrightLights[CurrentLight].Coors.z + Z * aBrightLights[CurrentLight].Up.z +
-                                       X * aBrightLights[CurrentLight].Side.z);
-            }
-
-            for (Index = 0; Index < 6; Index++)
-            {
-                TempBufferRenderIndexList[TempBufferIndicesStored + Index * 3 + 0] = TempBufferVerticesStored;
-                TempBufferRenderIndexList[TempBufferIndicesStored + Index * 3 + 1] =
-                    TempBufferVerticesStored + Index + 1;
-                TempBufferRenderIndexList[TempBufferIndicesStored + Index * 3 + 2] =
-                    TempBufferVerticesStored + Index + 2;
-            }
-
-            TempBufferIndicesStored += 18;
-            TempBufferVerticesStored += 8;
-            break;
-        }
-        }
-    }
-
-    RenderOutGeometryBuffer();
-
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)FALSE);
-    NumBrightLights = 0;
 }
 
 
@@ -2419,6 +2258,17 @@ C3dMarker *C3dMarkers::PlaceMarker(uint32 nIdentifier, uint16 nType, CVector &ve
     return pMarker;
 }
 
+C3dMarker *C3dMarkers::PlaceMarkerSet(uint32 nIdentifier, uint16 nType, CVector &vecPosition, float fSize, uint8 r,
+                                      uint8 g, uint8 b, uint8 a, uint16 nPeriod, float fPulseFrac, int16 nRotRate)
+{
+    a = a / 3.0f;
+
+    C3dMarker *pMarker = PlaceMarker(nIdentifier, nType, vecPosition, fSize, r, g, b, a, nPeriod, fPulseFrac, 1, 0.0f,
+                                     0.0f, 0.0f, false);
+
+    return pMarker;
+}
+
 void CCheckpoint::Render()
 {
     switch (m_nType)
@@ -2525,172 +2375,20 @@ void CCheckpoint::Render()
     }
 }
 
-void CMirrors::BuildCameraMatrixForScreens(CMatrix *pCamMatrix)
+void CCheckpoints::Render()
 {
-    Int32 TimeVal = (CTimer::GetTimeInMilliseconds() / 1000) % 32;
-    Int32 TimeValSmall = CTimer::GetTimeInMilliseconds() % 1000;
-    float Slide;
+    CCheckpoint *pCP;
 
-    switch (TimeVal)
+    for (int32 i = 0; i < 32; i++)
     {
-    case 0:
-    case 1:
-    case 2:
-    case 3:
-        Slide = TimeVal + (TimeValSmall / 1000.0f);
-        BuildCamMatrix(pCamMatrix, CVector(-1249.3f + Slide * 6.0f, -224.5f, 1064.2f),
-                       CVector(-1265.4f, -207.5f, 1053.2f));
-        break;
-    case 10:
-    case 11:
-    case 12:
-    case 13:
-        BuildCamMatrix(pCamMatrix, CVector(-1406.4f, -135.3f, 1045.65f), CVector(-1402.5f, -146.8f, 1043.1f));
-        break;
-    case 22:
-    case 23:
-    case 24:
-    case 25:
-        Slide = TimeVal - 22 + (TimeValSmall / 1000.0f);
-        BuildCamMatrix(pCamMatrix, CVector(-1479.0f, -290.5f, 1099.54f),
-                       CVector(-1428.0f, -256.7f, 1057.3f + Slide * 3.0f));
-        break;
-    default:
-        pCamMatrix->SetRotateZOnly((CTimer::GetTimeInMilliseconds() & 16383) * (TWOPI / 16384.0f));
-        pCamMatrix->SetTranslateOnly(-1397.0f, -219.0f, 1054.0f);
-        break;
-    }
-}
-
-
-// sub_726af0, Android's first AddTrace: its callers fire bullets (FireOneInstantHitRound) and it calls the other
-// AddTrace, as Android's does
-void CBulletTraces::AddTrace(CVector *pStart, CVector *pEnd, Int32 WeaponType, CEntity *pFiredByEntity)
-{
-    if (pFiredByEntity == FindPlayerPed() ||
-        (FindPlayerVehicle() && FindPlayerVehicle() == pFiredByEntity))
-    {
-        // the first-person aiming camera modes, in this build's order
-        if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_M16_1STPERSON ||
-            TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_SNIPER ||
-            TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_CAMERA ||
-            TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER ||
-            TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_HS ||
-            TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_M16_1STPERSON_RUNABOUT ||
-            TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_SNIPER_RUNABOUT ||
-            TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT ||
-            TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT_HS ||
-            TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_HELICANNON_1STPERSON)
+        if (m_aCheckPtArray[i].m_bIsUsed)
         {
-            CVector Speed;
-            if (FindPlayerVehicle())
-                Speed = FindPlayerVehicle()->m_vecMoveSpeed;
-            else
-                Speed = FindPlayerPed()->m_vecMoveSpeed;
-
-            if (Speed.Magnitude() < 0.05f)
-                return;
+            m_aCheckPtArray[i].Render();
         }
     }
 
-    CVector shotVec = *pEnd - *pStart;
-    float shotLength = shotVec.Magnitude();
-    shotVec.Normalise();
-    float startDist = CGeneral::GetRandomNumberInRange(0.0f, shotLength);
-    CVector newStart = *pStart + shotVec * startDist;
-    float traceLength = CGeneral::GetRandomNumberInRange(2.0f, 5.0f) < shotLength - startDist
-                            ? CGeneral::GetRandomNumberInRange(2.0f, 5.0f)
-                            : shotLength - startDist;
-    CVector newEnd = newStart + shotVec * traceLength;
-    float fShotSize = 0.01f;
-    UInt8 iShotOpacity = 70;
-
-    AddTrace(&newStart, &newEnd, fShotSize, 300, iShotOpacity);
+    RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLBACK);
 }
-
-
-void CMirrors::BeforeConstructRenderList()
-{
-    bool bMirrorsGoingOn = false;
-    CMirrorAttributeZone *pMirrorZone;
-
-    if (d3dRestored)
-    {
-        d3dRestored = false;
-        Init();
-    }
-
-    CVehicle *pPlayerVehicle = FindPlayerVehicle();
-
-    if (pPlayerVehicle && (pPlayerVehicle->GetVehicleType() == VEHICLE_TYPE_HELI ||
-                           pPlayerVehicle->GetVehicleType() == VEHICLE_TYPE_PLANE))
-    {
-        pMirrorZone = NULL;
-    }
-    else
-    {
-        pMirrorZone = CCullZones::FindMirrorAttributesForCoors(TheCamera.GetPosition());
-    }
-
-    if (pMirrorZone)
-    {
-        bMirrorsGoingOn = true;
-        if (pMirrorZone->Flags & 2)
-        {
-            bMirrorsGoingOn = false;
-            for (Int32 S = 0; S < 2; S++)
-            {
-                TheCamera.m_bMirrorActive = false;
-                if (TheCamera.IsSphereVisible(
-                        CVector(
-                            (Screens8Track[S].x1 + Screens8Track[S].x2 + Screens8Track[S].x3 + Screens8Track[S].x4) *
-                                0.25f,
-                            (Screens8Track[S].y1 + Screens8Track[S].y2 + Screens8Track[S].y3 + Screens8Track[S].y4) *
-                                0.25f,
-                            (Screens8Track[S].z1 + Screens8Track[S].z2 + Screens8Track[S].z3 + Screens8Track[S].z4) *
-                                0.25f),
-                        8.0f))
-                {
-                    bMirrorsGoingOn = true;
-                }
-            }
-        }
-    }
-
-    if (bMirrorsGoingOn)
-    {
-        MirrorV = pMirrorZone->MirrorV;
-        MirrorNormal = CVector(pMirrorZone->MirrorNormalX / 100.0f, pMirrorZone->MirrorNormalY / 100.0f,
-                               pMirrorZone->MirrorNormalZ / 100.0f);
-        MirrorFlags = pMirrorZone->Flags;
-
-        if (ABS(MirrorNormal.z) > 0.7f)
-            TypeOfMirror = MIRTYPE_FLOOR;
-        else
-            TypeOfMirror = MIRTYPE_WALL;
-
-        CreateBuffer();
-    }
-    else
-    {
-        TypeOfMirror = MIRTYPE_NONE;
-        Init();
-    }
-
-    if (MirrorFlags & MIRROR_FLAGS_SCREENS_1 || bFudgeNow)
-    {
-        CMatrix CamMatrix;
-        BuildCameraMatrixForScreens(&CamMatrix);
-        TheCamera.DealWithMirrorBeforeConstructRenderList(bMirrorsGoingOn, MirrorNormal, MirrorV, &CamMatrix);
-    }
-    else
-    {
-        TheCamera.DealWithMirrorBeforeConstructRenderList(bMirrorsGoingOn, MirrorNormal, MirrorV, NULL);
-    }
-}
-
-
-static RwImVertexIndex MirrorIndex[6] = {0, 1, 2, 0, 2, 3};
 
 void CMirrors::RenderMirrorBuffer()
 {
@@ -2835,5 +2533,307 @@ void CMirrors::RenderMirrorBuffer()
     RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)FALSE);
     RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
     RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
+}
+
+void CMirrors::BuildCameraMatrixForScreens(CMatrix *pCamMatrix)
+{
+    Int32 TimeVal = (CTimer::GetTimeInMilliseconds() / 1000) % 32;
+    Int32 TimeValSmall = CTimer::GetTimeInMilliseconds() % 1000;
+    float Slide;
+
+    switch (TimeVal)
+    {
+    case 0:
+    case 1:
+    case 2:
+    case 3:
+        Slide = TimeVal + (TimeValSmall / 1000.0f);
+        BuildCamMatrix(pCamMatrix, CVector(-1249.3f + Slide * 6.0f, -224.5f, 1064.2f),
+                       CVector(-1265.4f, -207.5f, 1053.2f));
+        break;
+    case 10:
+    case 11:
+    case 12:
+    case 13:
+        BuildCamMatrix(pCamMatrix, CVector(-1406.4f, -135.3f, 1045.65f), CVector(-1402.5f, -146.8f, 1043.1f));
+        break;
+    case 22:
+    case 23:
+    case 24:
+    case 25:
+        Slide = TimeVal - 22 + (TimeValSmall / 1000.0f);
+        BuildCamMatrix(pCamMatrix, CVector(-1479.0f, -290.5f, 1099.54f),
+                       CVector(-1428.0f, -256.7f, 1057.3f + Slide * 3.0f));
+        break;
+    default:
+        pCamMatrix->SetRotateZOnly((CTimer::GetTimeInMilliseconds() & 16383) * (TWOPI / 16384.0f));
+        pCamMatrix->SetTranslateOnly(-1397.0f, -219.0f, 1054.0f);
+        break;
+    }
+}
+
+void CSpecialFX::Init()
+{
+    CBulletTraces::Init();
+
+    C3dMarkers::User3dMarkerDeleteAll();
+    C3dMarkers::DirectionArrowsInit();
+
+    StreakIndexList[0] = 0;
+    StreakIndexList[1] = 1;
+    StreakIndexList[2] = 2;
+    StreakIndexList[3] = 1;
+    StreakIndexList[4] = 3;
+    StreakIndexList[5] = 2;
+    StreakIndexList[6] = 0;
+    StreakIndexList[7] = 2;
+    StreakIndexList[8] = 1;
+    StreakIndexList[9] = 1;
+    StreakIndexList[10] = 2;
+    StreakIndexList[11] = 3;
+
+    RwIm3DVertexSetU(&StreakVertices[0], 0.0f);
+    RwIm3DVertexSetV(&StreakVertices[0], 0.0f);
+    RwIm3DVertexSetU(&StreakVertices[1], 1.0f);
+    RwIm3DVertexSetV(&StreakVertices[1], 0.0f);
+    RwIm3DVertexSetU(&StreakVertices[2], 0.0f);
+    RwIm3DVertexSetV(&StreakVertices[2], 0.0f);
+    RwIm3DVertexSetU(&StreakVertices[3], 1.0f);
+    RwIm3DVertexSetV(&StreakVertices[3], 0.0f);
+
+    CMotionBlurStreaks::Init();
+    CBrightLights::Init();
+    CShinyTexts::Init();
+
+    C3dMarkers::Init();
+    CCheckpoints::Init();
+
+    bVideoCam = false;
+    bLiftCam = false;
+    SnapShotFrames = 0;
+    bSnapShotActive = false;
+
+    CTxdStore::PushCurrentTxd();
+    CTxdStore::SetCurrentTxd(CTxdStore::FindTxdSlot("particle"));
+
+    if (gpFinishFlagTex == NULL)
+    {
+        gpFinishFlagTex = RwTextureRead("finishFlag", NULL);
+    }
+    CTxdStore::PopCurrentTxd();
+
+    CMirrors::Init();
+}
+
+void CSpecialFX::Update()
+{
+    CMotionBlurStreaks::Update();
+    CBulletTraces::Update();
+    CCheckpoints::Update();
+    C3dMarkers::Update();
+}
+
+void CSpecialFX::Render()
+{
+    CMotionBlurStreaks::Render();
+    CBulletTraces::Render();
+    CBrightLights::Render();
+    CShinyTexts::Render();
+    C3dMarkers::Render();
+    CCheckpoints::Render();
+}
+
+
+// sub_726af0, Android's first AddTrace: its callers fire bullets (FireOneInstantHitRound) and it calls the other
+// AddTrace, as Android's does
+void CBulletTraces::AddTrace(CVector *pStart, CVector *pEnd, Int32 WeaponType, CEntity *pFiredByEntity)
+{
+    if (pFiredByEntity == FindPlayerPed() ||
+        (FindPlayerVehicle() && FindPlayerVehicle() == pFiredByEntity))
+    {
+        // the first-person aiming camera modes, in this build's order
+        if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_M16_1STPERSON ||
+            TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_SNIPER ||
+            TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_CAMERA ||
+            TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER ||
+            TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_HS ||
+            TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_M16_1STPERSON_RUNABOUT ||
+            TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_SNIPER_RUNABOUT ||
+            TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT ||
+            TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT_HS ||
+            TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_HELICANNON_1STPERSON)
+        {
+            CVector Speed;
+            if (FindPlayerVehicle())
+                Speed = FindPlayerVehicle()->m_vecMoveSpeed;
+            else
+                Speed = FindPlayerPed()->m_vecMoveSpeed;
+
+            if (Speed.Magnitude() < 0.05f)
+                return;
+        }
+    }
+
+    CVector shotVec = *pEnd - *pStart;
+    float shotLength = shotVec.Magnitude();
+    shotVec.Normalise();
+    float startDist = CGeneral::GetRandomNumberInRange(0.0f, shotLength);
+    CVector newStart = *pStart + shotVec * startDist;
+    float traceLength = CGeneral::GetRandomNumberInRange(2.0f, 5.0f) < shotLength - startDist
+                            ? CGeneral::GetRandomNumberInRange(2.0f, 5.0f)
+                            : shotLength - startDist;
+    CVector newEnd = newStart + shotVec * traceLength;
+    float fShotSize = 0.01f;
+    UInt8 iShotOpacity = 70;
+
+    AddTrace(&newStart, &newEnd, fShotSize, 300, iShotOpacity);
+}
+
+void C3dMarkers::PlaceMarkerCone(uint32 nIdentifier, CVector &vecPosition, float fSize, uint8 r, uint8 g, uint8 b,
+                                 uint8 a, uint16 nPeriod, float fPulseFrac, int16 nRotRate, bool8 useCollision)
+{
+    float minMarkerDistance = 1.6f;
+
+    float distMarker = (vecPosition - TheCamera.GetPosition()).Magnitude();
+    if (distMarker < minMarkerDistance)
+        return;
+
+    a = m_colDiamond.alpha;
+
+    if (useCollision)
+    {
+        PlaceMarker(nIdentifier, MARKER3D_CONE, vecPosition, fSize, r, g, b, a, nPeriod, fPulseFrac, 0, 0.0f, 0.0f,
+                    0.0f, false);
+    }
+    else
+    {
+        PlaceMarker(nIdentifier, MARKER3D_CONE_NO_COLLISION, vecPosition, fSize, r, g, b, a, nPeriod, fPulseFrac, 0,
+                    0.0f, 0.0f, 0.0f, false);
+    }
+}
+
+
+void CMirrors::BeforeConstructRenderList()
+{
+    bool bMirrorsGoingOn = false;
+    CMirrorAttributeZone *pMirrorZone;
+
+    if (d3dRestored)
+    {
+        d3dRestored = false;
+        Init();
+    }
+
+    CVehicle *pPlayerVehicle = FindPlayerVehicle();
+
+    if (pPlayerVehicle && (pPlayerVehicle->GetVehicleType() == VEHICLE_TYPE_HELI ||
+                           pPlayerVehicle->GetVehicleType() == VEHICLE_TYPE_PLANE))
+    {
+        pMirrorZone = NULL;
+    }
+    else
+    {
+        pMirrorZone = CCullZones::FindMirrorAttributesForCoors(TheCamera.GetPosition());
+    }
+
+    if (pMirrorZone)
+    {
+        bMirrorsGoingOn = true;
+        if (pMirrorZone->Flags & 2)
+        {
+            bMirrorsGoingOn = false;
+            for (Int32 S = 0; S < 2; S++)
+            {
+                TheCamera.m_bMirrorActive = false;
+                if (TheCamera.IsSphereVisible(
+                        CVector(
+                            (Screens8Track[S].x1 + Screens8Track[S].x2 + Screens8Track[S].x3 + Screens8Track[S].x4) *
+                                0.25f,
+                            (Screens8Track[S].y1 + Screens8Track[S].y2 + Screens8Track[S].y3 + Screens8Track[S].y4) *
+                                0.25f,
+                            (Screens8Track[S].z1 + Screens8Track[S].z2 + Screens8Track[S].z3 + Screens8Track[S].z4) *
+                                0.25f),
+                        8.0f))
+                {
+                    bMirrorsGoingOn = true;
+                }
+            }
+        }
+    }
+
+    if (bMirrorsGoingOn)
+    {
+        MirrorV = pMirrorZone->MirrorV;
+        MirrorNormal = CVector(pMirrorZone->MirrorNormalX / 100.0f, pMirrorZone->MirrorNormalY / 100.0f,
+                               pMirrorZone->MirrorNormalZ / 100.0f);
+        MirrorFlags = pMirrorZone->Flags;
+
+        if (ABS(MirrorNormal.z) > 0.7f)
+            TypeOfMirror = MIRTYPE_FLOOR;
+        else
+            TypeOfMirror = MIRTYPE_WALL;
+
+        CreateBuffer();
+    }
+    else
+    {
+        TypeOfMirror = MIRTYPE_NONE;
+        Init();
+    }
+
+    if (MirrorFlags & MIRROR_FLAGS_SCREENS_1 || bFudgeNow)
+    {
+        CMatrix CamMatrix;
+        BuildCameraMatrixForScreens(&CamMatrix);
+        TheCamera.DealWithMirrorBeforeConstructRenderList(bMirrorsGoingOn, MirrorNormal, MirrorV, &CamMatrix);
+    }
+    else
+    {
+        TheCamera.DealWithMirrorBeforeConstructRenderList(bMirrorsGoingOn, MirrorNormal, MirrorV, NULL);
+    }
+}
+
+void CMirrors::BeforeMainRender()
+{
+    if (TypeOfMirror)
+    {
+        RwRaster *OldRaster = RwCameraGetRaster(Scene.camera);
+        RwRaster *OldZRaster = RwCameraGetZRaster(Scene.camera);
+        RwCameraSetRaster(Scene.camera, pBuffer);
+        RwCameraSetZRaster(Scene.camera, pZBuffer);
+
+        TheCamera.SetCameraUpForMirror();
+
+        // RV: libGTASA declares ClearColor as a CRGBA (DWARF line 5125; Android's CRGBA ClearColor(0, 0, 0, 255));
+        // declared so, it calls PC's out-of-line CRGBA::CRGBA(r, g, b, a) (7170c0), and PC's function makes no such
+        // call, so PC's source didn't have it
+        RwRGBA ClearColor = {0, 0, 0, 255};
+
+        if (AreStencilShadowsEnabled())
+            RwCameraClear(Scene.camera, &ClearColor, rwCAMERACLEARIMAGE | rwCAMERACLEARZ | rwCAMERACLEARSTENCIL);
+        else
+            RwCameraClear(Scene.camera, &ClearColor, rwCAMERACLEARIMAGE | rwCAMERACLEARZ);
+
+        if (!RsCameraBeginUpdate(Scene.camera))
+            return;
+        {
+            bRenderingReflection = true;
+            DefinedState();
+
+            RenderScene();
+
+            CVisibilityPlugins::RenderWeaponPedsForPC();
+            CVisibilityPlugins::ResetWeaponPedsForPC();
+
+            bRenderingReflection = false;
+
+            RwCameraEndUpdate(Scene.camera);
+
+            RwCameraSetRaster(Scene.camera, OldRaster);
+            RwCameraSetZRaster(Scene.camera, OldZRaster);
+
+            TheCamera.RestoreCameraAfterMirror();
+        }
+    }
 }
 
