@@ -80,8 +80,9 @@ public:
 
 class CTheZones
 {
-public:
+private:
     static eLevelName m_CurrLevel;
+public:
     static CZone NavigationZoneArray[380];
     static CZoneInfo ZoneInfoArray[380];
     static UInt16 TotalNumberOfNavigationZones;

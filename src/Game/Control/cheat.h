@@ -14,11 +14,13 @@ public:
     // cheat.cpp's .bss has its 4 bytes at 969190. Which mobile static they are is undetermined: Android's
     // `bool m_bShowMappings` (libGTASA's cheat.h:199) would fit the same bytes and order class, and PC reads neither
     static int m_nLastScriptBypasstime;
+protected:
     static bool8 m_aCheatsActive[92];
     static char m_CheatString[30];
     static uint32 m_aCheatHashKeys[92];
     static CheatFunction m_aCheatFunctions[92];
 
+public:
     static bool8 IsCheatActive(uint32 ch) { return m_aCheatsActive[ch]; }
     static bool IsPopulationCheatActive();
     static bool8 IsRecruitCheatActive();

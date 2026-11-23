@@ -234,7 +234,7 @@ name,label
 ?g_fxMan@@3VFxManager_c@@A,g_fxMan
 ?g_ikChainMan@@3VIKChainManager_c@@A,g_ikChainMan
 ?m_FrameCounter@CTimer@@2IA,_ZN6CTimer14m_FrameCounterE
-?m_aCheatsActive@CCheat@@2PAEA,_ZN6CCheat15m_aCheatsActiveE
+?m_aCheatsActive@CCheat@@1PAEA,_ZN6CCheat15m_aCheatsActiveE
 ?m_aTempColPts@CWorld@@2PAVCColPoint@@A,unk_b9acd0
 ?m_sStrikeColModel@CTaskSimpleFight@@2VCColModel@@A,unk_c17824
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE

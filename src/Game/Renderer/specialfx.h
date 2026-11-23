@@ -219,9 +219,10 @@ public:
 
 class C3dMarkers
 {
-public:
+private:
     static bool8 IgnoreRenderLimit;
 
+public:
     struct user3dMarkers
     {
         bool bActive;

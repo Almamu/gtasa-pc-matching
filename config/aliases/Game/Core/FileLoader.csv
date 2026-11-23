@@ -26,7 +26,7 @@ name,label
 ?SetPlantFriendlyFlagInAtomicMI@CPlantMgr@@SAEPAVCAtomicModelInfo@@@Z,_ZN9CPlantMgr30SetPlantFriendlyFlagInAtomicMIEP16CAtomicModelInfo
 ?StopUsingCommonVehicleTexDicationary@CVehicleModelInfo@@SAXXZ,_ZN17CVehicleModelInfo36StopUsingCommonVehicleTexDicationaryEv
 ?UseCommonVehicleTexDicationary@CVehicleModelInfo@@SAXXZ,_ZN17CVehicleModelInfo30UseCommonVehicleTexDicationaryEv
-?ms_line@CFileLoader@@2PADA,_readLineBuffer
+?ms_line@CFileLoader@@0PADA,_readLineBuffer
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
 ?ms_pColPool@CColStore@@0PAV?$CPool@UColDef@@U1@@@A,_ZN9CColStore11ms_pColPoolE
 _RpAtomicClone,_Z13RpAtomicCloneP8RpAtomic

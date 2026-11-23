@@ -94,7 +94,7 @@ name,label
 ?m_FrameCounter@CTimer@@2IA,_ZN6CTimer14m_FrameCounterE
 ?m_PedGroups@CPopulation@@2PAY0BF@GA,unk_c0f358
 ?m_TranslationArray@CPopulation@@2PAY02IA,CPopulation__m_TranslationArray
-?m_nNumPedsInGroup@CPopulation@@2PAFA,unk_c0ecc0
+?m_nNumPedsInGroup@CPopulation@@0PAFA,unk_c0ecc0
 ?m_snPreviousTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer30m_snPreviousTimeInMillisecondsE
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?ms_aInfoForModel@CStreaming@@2PAVCStreamingInfo@@A,_ZN10CStreaming16ms_aInfoForModelE

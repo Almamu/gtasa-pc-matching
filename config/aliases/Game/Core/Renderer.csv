@@ -48,7 +48,7 @@ name,label
 ?m_alphaUnderwaterEntityList@CVisibilityPlugins@@0V?$CLinkList@UAlphaObjectInfo@CVisibilityPlugins@@@@A,_ZN18CVisibilityPlugins27m_alphaUnderwaterEntityListE
 ?m_bInfraredVision@CPostEffects@@2_NA,_ZN12CPostEffects17m_bInfraredVisionE
 ?m_bNightVision@CPostEffects@@2_NA,_ZN12CPostEffects14m_bNightVisionE
-?m_loadingPriority@CRenderer@@2_NA,_ZN9CRenderer17m_loadingPriorityE
+?m_loadingPriority@CRenderer@@1_NA,_ZN9CRenderer17m_loadingPriorityE
 ?m_pFirstPersonVehicle@CRenderer@@1PAVCEntity@@A,a1
 ?ms_aInVisibleEntityPtrs@CRenderer@@1PAPAVCEntity@@A,_ZN9CRenderer23ms_aInVisibleEntityPtrsE
 ?ms_aInfoForModel@CStreaming@@2PAVCStreamingInfo@@A,_ZN10CStreaming16ms_aInfoForModelE
@@ -60,7 +60,7 @@ name,label
 ?ms_bInTheSky@CRenderer@@1_NA,unk_b76851
 ?ms_bRenderOutsideTunnels@CRenderer@@2_NA,_ZN9CRenderer24ms_bRenderOutsideTunnelsE
 ?ms_bRenderTunnels@CRenderer@@2_NA,unk_b745c0
-?ms_disableStreaming@CStreaming@@2_NA,_ZN10CStreaming19ms_disableStreamingE
+?ms_disableStreaming@CStreaming@@0_NA,_ZN10CStreaming19ms_disableStreamingE
 ?ms_fCameraHeading@CRenderer@@2MA,unk_b7684c
 ?ms_fFarClipPlane@CRenderer@@2MA,_ZN9CRenderer16ms_fFarClipPlaneE
 ?ms_lowLodDistScale@CRenderer@@1MA,_ZN9CRenderer18ms_lowLodDistScaleE
@@ -70,7 +70,7 @@ name,label
 ?ms_nNoOfVisibleEntities@CRenderer@@1HA,_ZN9CRenderer23ms_nNoOfVisibleEntitiesE
 ?ms_nNoOfVisibleLods@CRenderer@@1HA,_ZN9CRenderer19ms_nNoOfVisibleLodsE
 ?ms_nNoOfVisibleSuperLods@CRenderer@@1HA,_ZN9CRenderer24ms_nNoOfVisibleSuperLodsE
-?ms_numModelsRequested@CStreaming@@2HA,_ZN10CStreaming21ms_numModelsRequestedE
+?ms_numModelsRequested@CStreaming@@0HA,_ZN10CStreaming21ms_numModelsRequestedE
 ?ms_pLodDontRenderList@CRenderer@@1PAUEntityInfo@@A,unk_b745cc
 ?ms_pLodRenderList@CRenderer@@1PAUEntityInfo@@A,unk_b745d0
 ?ms_vecCameraPosition@CRenderer@@2VCVector@@A,_ZN9CRenderer20ms_vecCameraPositionE
