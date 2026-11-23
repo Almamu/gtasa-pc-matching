@@ -1242,15 +1242,22 @@ void CStats::ProcessReactionStatsOnIncrement(UInt8 index)
 
 bool8 CStats::CheckForThreshold(float *stored_value, float new_value)
 {
-    // FAKEMATCH (#3489): libGTASA's location list has valid_new_value as const 0 throughout (Android's
-    // `*stored_value = new_value; return true;` in the arm, with this returned only at the end); that form is 40 bytes
-    // off with cl, and 12 more Stats.cpp functions it's inlined into differ
+    // libGTASA's form, not Android's early return (r15c puts its epilogue on the `}`, libGTASA's is on the return,
+    // 1732:2): valid_new_value is const 0 in all three of libGTASA's DIEs, which clang 5 gives this text (jump
+    // threading drops the two stores' dbg.values) where an `||` with the store in its arm gives a 0-then-1 location
+    // list; the second test's row (1725) is two lines after the first's, and two plain ifs give other code. The
+    // columns put new_value first in both tests (1723: the test at :6, the load at :18; 1725: the subtract at :32,
+    // the `if` starting its line); cl 13 gives the same bytes in either order
     bool8 valid_new_value = false;
-    if (*stored_value + 40.0f < new_value || *stored_value - 40.0f > new_value)
-    {
+
+    if (new_value > *stored_value + 40.0f)
         valid_new_value = true;
+    else if (new_value < *stored_value - 40.0f)
+        valid_new_value = true;
+
+    if (valid_new_value)
         *stored_value = new_value;
-    }
+
     return valid_new_value;
 }
 

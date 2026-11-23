@@ -2273,10 +2273,12 @@ bool CTaskSimpleIKChain::ProcessPed(CPed *pPed)
         if (!CreateIKChain(pPed))
             return true;
         int32 currTime = CTimer::GetTimeInMilliseconds();
-        // FAKEMATCH (#2515): the original's rows for this test (TaskBasic.cpp:5207, columns 6 and 10) are those of
-        // Android's `m_endTime = m_time; if (m_time != -1) m_endTime += currTime;`, where this if/else gives one row at
-        // the condition; that form, and a ternary, are 243 bytes off, as cl stores m_endTime in each arm here
-        if (m_time == -1)
+        // An if/else, not Android's `m_endTime = m_time; if (m_time != -1) m_endTime += currTime;` (243 bytes off): the
+        // test's row (5207) is the line after currTime's declaration (5206), with no line for a store between them,
+        // where r15c gives Android's text rows on two lines (m_time's load on the store's). The test's two columns (:6,
+        // :10) are a constant first, as `if(-1==m_time)` gives them; `m_time == -1` gives one. `m_endTime = -1;` in the
+        // first arm gives the same bytes under both compilers (T)
+        if (-1 == m_time)
             m_endTime = m_time;
         else
             m_endTime = m_time + currTime;
