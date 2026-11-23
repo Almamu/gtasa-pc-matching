@@ -25,6 +25,9 @@ public:
     static CPool<TxdDef, TxdDef> *ms_pTxdPool;
     static RwTexDictionary *ms_pStoredTxd;
     static int32 ms_lastSlotFound;
+    // Android's TxdStore.h:33-34 and the DWARF's: libGTASA's texture database names, not PC's
+    static char ms_curName[64];
+    static char ms_storedName[64];
 
     static void Initialise();
     static void Shutdown();

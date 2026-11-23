@@ -52,6 +52,7 @@ public:
     static float GetLowLodDistanceScale() { return ms_lowLodDistScale; }
     static void Init();
     static void Shutdown();
+    static void ConstructReflectionList();  // Android's Renderer.h:51 and the DWARF's: libGTASA's, not PC's
     static void ConstructRenderList();
     static void PreRender();
     static void RenderRoads();
