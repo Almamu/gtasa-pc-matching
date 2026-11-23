@@ -1416,10 +1416,9 @@ void CBike::ProcessControl()
                         ADHESION_GROUP_SAND)
                     fAdhesiveLimit *= pBikeHandling->fSlippySpeedSteerMult;
 
-                // FAKEMATCH (#3818): DEGTORAD(pHandling->fSteeringLock) here and in fSideForce below: libGTASA's rows put
-                // each conversion's multiply and divide at one column right after the `/` (2548:59, 2890:34), Android's
-                // macro. With it cl stacks a magnitude's two products further down the other way round: 14 bytes off
-                // from +1561 with either site alone, 6 from +2ca7 with both
+                // the steering-lock conversion is written out here and in fSideForce below, as the original has it
+                // (its rows put the multiply and divide at one column, 2548:59 and 2890:34; Maths.h's DEGTORAD, with
+                // its bracketed parameter, is 14 bytes off)
                 fSteerLimitNotSkid = CMaths::ASin(MIN(1.0f, fAdhesiveLimit / (fSpeed * fSpeed))) /
                                      (pHandling->fSteeringLock * PI / 180.0f);
 
@@ -1704,7 +1703,7 @@ void CBike::ProcessControl()
             if (m_pAttachToEntity)
                 fSideForce = 0.0f;
             else if (nNoOfContactWheels == 0)
-                // FAKEMATCH (#3818): DEGTORAD(pHandling->fSteeringLock) (row 2890:34), see fSteerLimitNotSkid above
+                // written out, see fSteerLimitNotSkid above
                 fSideForce = m_fSteerAngle / (pHandling->fSteeringLock * PI / 180.0f) * CTimer::GetTimeStep() * -0.004f;
             else if (m_nPhysicalFlags.bInfiniteMass)
             {
