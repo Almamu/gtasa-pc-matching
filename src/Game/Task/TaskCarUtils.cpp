@@ -2058,8 +2058,8 @@ bool CTaskUtilityLineUpPedWithCar::ProcessPed(CPed *pPed, CVehicle *pVehicle, CA
         }
         case ANIM_STD_CRAWLOUT_LHS:
         case ANIM_STD_CRAWLOUT_RHS:
-            fXBlend = pAnim->GetCurrentTime() / pAnim->GetTotalTime();
             fZBlend = 0.0f;
+            fXBlend = pAnim->GetCurrentTime() / pAnim->GetTotalTime();
             break;
         default:
             break;
