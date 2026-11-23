@@ -69,10 +69,10 @@ anywhere else, a counter libGTASA has flat was declared on its own line, whateve
 same bytes in `CBike::ResetSuspension` (6b6740, one `int32 i;` for two loops), `LiesInsideBoundingBox` (5f3880),
 `DrawContollerScreenExtraText` (57d8d0, `OptionOrderToDisplay` flat between `TimeForFlash` 944 and 946),
 `CPathFind::RemoveInterior` (44e1a0, one `Int32 k;` for two loops, pathfind.cpp:770), `CPhysical::ProcessCollision`
-(54dfb0, one `uint16 j;` for three loops, Physical.cpp:4588, whose block range {1492} the flat splice reproduces) and the
+(54dfb0, one `uint16 j;` for three loops, Physical.cpp:4589, whose block range {1492} the flat splice reproduces) and the
 header inlines `CDecisionMaker::SetDefault`/`From` (PedIntelligence.h:707-708 and 716-717; abstract DIEs 0x5e4fe8 and
 0xbe6f2f, `i` at decl+2 with no block). cov (#3847) gave CAcquaintance's counter libGTASA's type `int` (PedType.h:72
-and 83), and hin (#3855, open when this was written) declares it flat there and in `CPointRoute::Remove`/`From`,
+and 84), and hin (#3855, open when this was written) declares it flat there and in `CPointRoute::Remove`/`From`,
 `CPatrolRoute::From` (Route.h) and `CEffectUserList::Flush` (2DEffect.h). In the two `From`s the abstract tree has the
 counter at the head's line + 3, after the size store, so `int i;` goes after `m_iRouteSize = src.m_iRouteSize;`.
 

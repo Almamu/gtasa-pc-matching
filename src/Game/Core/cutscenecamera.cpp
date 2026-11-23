@@ -334,8 +334,9 @@ void CCam::Process_FlyBy(const CVector &ThisCamsTarget, float TargetOrientation,
             }
             FindSplinePathPositionFloat(&RollValue, TheCamera.m_arrPathArray[SPLINE_UP].m_arr_PathData, Timer,
                                         ArrayMarkerUp);
-            // Android stores the angle back in RollValue (RollValue = DEGTORAD(RollValue), then + HALFPI), which
-            // has to go through memory here, as its address is taken: the original keeps it on the FPU stack
+            // Android stores the angle back in RollValue (RollValue = RollValue * PI / 180.0f, then + HALFPI;
+            // libGTASA's rows 425:13/462:13 put that multiply and divide at one column, the macro), which has to go
+            // through memory here, as its address is taken: the original keeps it on the FPU stack
             Up.x = CMaths::Cos(DEGTORAD(RollValue) + HALFPI);
             Up.z = CMaths::Sin(DEGTORAD(RollValue) + HALFPI);
 

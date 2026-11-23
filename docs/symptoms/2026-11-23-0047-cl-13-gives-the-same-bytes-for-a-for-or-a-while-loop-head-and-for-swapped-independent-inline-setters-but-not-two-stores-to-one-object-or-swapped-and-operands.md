@@ -20,7 +20,7 @@ come in the other order from ours, and it isn't clear whether moving them risks 
 - Independent inline setters in either order: SetIsStuck/SetIsInSafePosition (CPhysical::ProcessShift,
   CBike::ProcessControlCollisionCheck), SetGasPedal/SetBrakePedal/SetIsHandbrakeOn (CBike::ProcessAI),
   SetBlendAmount/SetBlendDelta/SetFlag (CTaskSimpleBeHitWhileMoving::StartAnim), SetAnimBlock/SetRunCompressed/
-  SetNumSequences (CAnimManager::LoadAnimFile, AnimManager.cpp:614-616), and CEntity::GetBoundRect's `CRect rect;` ahead
+  SetNumSequences (CAnimManager::LoadAnimFile, AnimManager.cpp:618-620), and CEntity::GetBoundRect's `CRect rect;` ahead
   of GetBoundingBox. Each now has libGTASA's order.
 
 Two cases change PC's bytes, and they keep PC's order with an RV note: two stores to the same object
