@@ -246,7 +246,9 @@ CAnimBlendAssociation *CAnimManager::AddAnimationAndSync(RpClump *pClump, CAnimB
                                                          AssocGroupId groupId, AnimationId animId)
 {
     CAnimBlendAssociation *pAssociation = CreateAnimAssociation(groupId, animId);
-    CAnimBlendClumpData *pAnimBlendClump = RPANIMBLENDCLUMPDATAPTR(pClump);
+    CAnimBlendClumpData *pAnimBlendClump;
+
+    pAnimBlendClump = RPANIMBLENDCLUMPDATAPTR(pClump);
 
     if (pAssociation->IsFlagSet(ABA_FLAG_ISSYNCRONISED) && pSyncAnim)
     {

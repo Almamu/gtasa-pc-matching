@@ -59,17 +59,19 @@ int32 List_c::RemoveItem(ListItem_c *item)
 
 ListItem_c *List_c::RemoveHead()
 {
-    ListItem_c *returnPtr = m_head;
+    ListItem_c *returnPtr = NULL;
 
-    if (returnPtr)
+    if (m_head)
     {
-        if (returnPtr == m_tail)
+        returnPtr = m_head;
+
+        if (m_head == m_tail)
         {
             m_head = m_tail = NULL;
         }
         else
         {
-            m_head = returnPtr->m_next;
+            m_head = m_head->m_next;
 
             if (m_head)
                 m_head->m_prev = NULL;
