@@ -2,7 +2,9 @@
 
 **Done:** src/RenderWare/world/baclump.c defines its functions in Android's baclump.cpp order (libGTASA's DWARF lines
 agree: the statics from line 218, then the rest from 1450), with its types at their decl_lines' place, ahead of the
-TKLists, and baframe.h with the other includes. Its object now emits its functions exactly as the RW 3.6 SDK's
+TKLists, and baframe.h with the other includes. rpClumpGlobals moves to baclump.h, where libGTASA's DWARF declares it
+(decl_lines 110-111); the other four types stay in the file, which the DWARF says they're declared in (baclump.cpp,
+110-140), though Android's header has them. Its object now emits its functions exactly as the RW 3.6 SDK's
 baclump.obj and the original (749120-74bf40) have them, and asks for its undefined names in the SDK object's order, so
 LINK pulls rwcore's bapipe, baresour, batkreg, baerr, batkbin and babincam in the original's order. DestroyClumpLight
 and DestroyClumpCamera sit three functions above Android's place, tagged FAKEMATCH (#3856): at Android's,

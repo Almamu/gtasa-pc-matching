@@ -40,7 +40,8 @@ struct RpClumpLightExt
 #define RPCLUMPCAMERAEXTFROMCONSTCAMERA(camera) \
     ((const RpClumpCameraExt *)((const RwUInt8 *)(camera) + _rpClumpCameraExtOffset))
 
-/* Android's baclump.h types */
+/* Declared in baclump.cpp in libGTASA's DWARF (decl_lines 110-140), as the extension types above; Android's header has
+   them */
 typedef struct rpGeometryList rpGeometryList;
 
 struct rpGeometryList
@@ -49,7 +50,6 @@ struct rpGeometryList
     RwInt32 numGeoms;
 };
 
-/* Android's baclump.h type */
 typedef struct RpClumpCloneStatus RpClumpCloneStatus;
 
 struct RpClumpCloneStatus
@@ -105,15 +105,7 @@ RwPluginRegistry clumpTKList = {sizeof(RpClump), sizeof(RpClump), 0, 0, NULL, NU
 static RwInt32 _rpClumpCameraExtOffset = 0;
 static RwInt32 _rpClumpLightExtOffset = 0;
 
-/* The clump module's globals, as baworld.c defines them, and Android's baclump.h types */
-typedef struct rpClumpGlobals rpClumpGlobals;
-
-struct rpClumpGlobals
-{
-    RwFreeList *atomicFreeList;
-    RwFreeList *clumpFreeList;
-};
-
+/* The clump module (its globals' type, rpClumpGlobals, is baclump.h's) */
 static RwModuleInfo clumpModule;
 
 #define RWCLUMPGLOBAL(var) (RWPLUGINOFFSET(rpClumpGlobals, RwEngineInstance, clumpModule.globalsOffset)->var)
@@ -499,7 +491,7 @@ static void *ClumpInitCameraEx(void *object, RwInt32 offset, RwInt32 size)
 
 /* Android has DestroyClumpLight and DestroyClumpCamera after ClumpDeInitLightExt. There, RpClumpClone loses its
    match (the two reloads where its atomic loop's exits join swap, the symbol-number window of rwext's and vc6sched's
-   notes below): DestroyClumpCamera's symbol falls in bucket 43 of 64, above the TKLists' 10 and 15, and VC6 frees the
+   notes below): DestroyClumpCamera's symbol falls in bucket 43 of 64, above the TKLists' 14 and 19, and VC6 frees the
    constant temporaries in bucket order. Here it's 11 and RpClumpClone matches. VC6 holds both back until RpClumpClone
    either way, so the object's order doesn't change. In the original's own build the window depended on how many
    symbols the SDK's headers declare, which nothing on disk records. FAKEMATCH (#3856): Android's place, 3 functions

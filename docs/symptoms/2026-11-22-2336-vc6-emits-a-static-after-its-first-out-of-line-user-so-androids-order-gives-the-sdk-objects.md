@@ -17,7 +17,7 @@ DestroyClumpLight and DestroyClumpCamera after RpClumpClone, the stream callback
 Android's order the object's functions come out exactly as the SDK's baclump.obj and the original (749120-74bf40) have
 them, and its undefined names in the SDK object's order. The statics' definition order doesn't show in the object, but
 it does move the front end's symbol numbers: with DestroyClumpLight and DestroyClumpCamera where Android has them,
-RpClumpClone's two reloads swap (DestroyClumpCamera's symbol in bucket 43 of 64, above the TKLists' 10 and 15; the
+RpClumpClone's two reloads swap (DestroyClumpCamera's symbol in bucket 43 of 64, above the TKLists' 14 and 19; the
 window rwext and vc6sched found in 2026-11-15). Find a place for a static VC6 holds back by sweeping its position with
 `il-dump.py SOURCE --grep NAME`, which takes seconds, and confirm the candidates with try-func: here 3 functions
 before Android's place gives bucket 11 and matches. Tag the placement FAKEMATCH: in the original's build the window
