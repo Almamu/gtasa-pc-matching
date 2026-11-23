@@ -152,9 +152,11 @@ RENDERWARE = "RENDERWARE"
 # original's did: 858378's 8 zeros (the IAT's last DLL's terminating zero, which the dump's IAT size leaves out, and
 # the .rdata group's alignment to 858380), 8a1fa4 (the delay-load hint/name table, LINK's .didat$6, the same bytes but
 # for its padding, which postlink.py writes) and 8a5a4c's 0x34 zeros (between the last .CRT$X* entry and the .data
-# group, which LINK starts at 8a5a80 itself, as the original has it, though streaming.cpp's .data there is 4-aligned)
+# group, which LINK starts at 8a5a80 itself, as the original has it, though streaming.cpp's .data there is 4-aligned),
+# and 884c39's 7 bytes (the padding after DELAYIMP's "d3d9.dll" at 884c30, its 0x96 the linker's buffer as at 8a1fa4:
+# LINK writes the name and its padding there itself, and asm/'s copy only put 7 bytes ahead of RenderWare's .rdata)
 SKIPPED = ("build/obj/import-thunks.obj", "build/obj/00858378.obj", "build/obj/008a1fa4_unk_8a1fa4.obj",
-           "build/obj/008a5a4c.obj")
+           "build/obj/008a5a4c.obj", "build/obj/00884c39_aC_1.obj")
 WEAK_EXTERNAL, SEARCH_ALIAS, ABSOLUTE = 105, 3, -1
 # HASP4's functions, asm/'s objects of 401000-403d60 (placed_aliases)
 HASP4 = re.compile(r"build/obj/0040[1-3][0-9a-f]{3}_")
@@ -259,7 +261,9 @@ def object_order(contributions):
     contribution; one with no code right after the object whose data comes just before its own."""
     first = {}
     for section, address, _, path in contributions:
-        if section in CODE:
+        # .text's funclets and initialisers (from FUNCLETS) come after all of the objects' code, in their own group: an
+        # object whose only code is there (an initialiser, as scriptdebug.cpp's) is ranked by its data
+        if section in CODE and not (section == ".text" and address >= FUNCLETS):
             first[path] = min(first.get(path, 1 << 40), address)
     for path in list(first):
         if path.startswith("build/src/"):
@@ -270,13 +274,15 @@ def object_order(contributions):
     by_section = collections.defaultdict(list)
     for section, address, _, path in contributions:
         by_section[section].append((address, path))
+    # each section group is laid out in the objects' order, so one with no code comes after every object whose
+    # contributions are ahead of its own in any of them
     for items in by_section.values():
         last = 0
         for _, path in sorted(items):
             if path in first:
                 last = first[path]
-            elif path not in rank:
-                rank[path] = last + 0.5
+            else:
+                rank[path] = max(rank.get(path, 0), last + 0.5)
     return sorted(rank, key=lambda path: (rank[path], path))
 
 
