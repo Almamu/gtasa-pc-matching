@@ -66,7 +66,7 @@ void CTaskCategories::IsFleePedTask(const CTask *pTask, bool &bIsFleePedTask, bo
     {
     case CTaskTypes::TASK_COMPLEX_FLEE_ENTITY:
     {
-        const CTaskComplexFleeEntity *pTaskFlee = (const CTaskComplexFleeEntity *)pTask;
+        const CTaskComplexFleeEntity *pTaskFlee = (CTaskComplexFleeEntity *)pTask;
         pFleeEntity = pTaskFlee->GetFleeEntity();
         if (pFleeEntity && pFleeEntity->GetType() == ENTITY_TYPE_PED)
         {
@@ -78,7 +78,7 @@ void CTaskCategories::IsFleePedTask(const CTask *pTask, bool &bIsFleePedTask, bo
     }
     case CTaskTypes::TASK_COMPLEX_SMART_FLEE_ENTITY:
     {
-        const CTaskComplexSmartFleeEntity *pTaskSmartFlee = (const CTaskComplexSmartFleeEntity *)pTask;
+        const CTaskComplexSmartFleeEntity *pTaskSmartFlee = (CTaskComplexSmartFleeEntity *)pTask;
         pFleeEntity = pTaskSmartFlee->GetFleeEntity();
         if (pFleeEntity && pFleeEntity->GetType() == ENTITY_TYPE_PED)
         {

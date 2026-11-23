@@ -40,15 +40,23 @@ and
 [11-23-0230](2026-11-23-0230-clang-reuses-a-repeated-conversions-value-only-for-the-same-expression-so-a-conversion-with-no-row-of-its-own-has-the-form-of-the-one-it-reuses.md).
 
 **The macro's brackets can still change cl's x87 order, so try-func every site.** Two sites have rows that back the
-macro and bytes that rule it out, and stay as they are, untagged for now (they want #3818 tags):
+macro and bytes that rule it out. lds16 (#3885) tagged both #3818, as PC-side FAKEMATCHes, not RV notes:
 
-- `CCam::Process_AimWeapon` (521500) has `fScreenAngle = (PI / 180.0f) * (FOV * 0.5f);` (Camera.cpp:10219). Row 1968:18
-  has the multiply by 0.5, the multiply by PI and the divide all at one column, which is `DEGTORAD(FOV * 0.5f)`. That
-  and `DEGTORAD(0.5f * FOV)` both give 14 other bytes: cl needs PI/180 loaded first. Camera.cpp's two other sites
-  (:1071, :4335) do take `DEGTORAD(Cams[ActiveCam].FOV * 0.5f)`.
-- `CBike::ProcessControl` (6b9250) keeps `(pHandling->fSteeringLock * PI / 180.0f)` at Bike.cpp:1244 and 1527, where
-  rows 2548:59 and 2890:34 are one column. The comment there (Bike.cpp:1241-1242) says the macro's bracket round the lone
-  load swaps a magnitude's two products further down, 6 bytes with one site and 14 with both.
+- `CCam::Process_AimWeapon` (521500) has `fScreenAngle = (PI / 180.0f) * (FOV * 0.5f);` (Camera.cpp:10214, tag at
+  :10211). Row 1968:18 has the multiply by 0.5, the multiply by PI and the divide all at one column, which is
+  `DEGTORAD(FOV * 0.5f)`. That and `DEGTORAD(0.5f * FOV)` both leave 14 bytes different from +ee4: cl commutes the two
+  products of a sum further down. Camera.cpp's two other sites (:1081, :4336) do take
+  `DEGTORAD(Cams[ActiveCam].FOV * 0.5f)`.
+- `CBike::ProcessControl` (6b9250) keeps `(pHandling->fSteeringLock * PI / 180.0f)` at Bike.cpp:1247 and 1531, where
+  rows 2548:59 and 2890:34 are one column (tags at :1242 and :1530). The macro's bracket round the lone load changes
+  how cl stacks a magnitude's two products further down: 14 bytes from +1561 with either site alone, 6 from +2ca7 with
+  both (lds16's `tf-bike-1244.log`, `tf-bike-1527.log` and `tf-bike-A.log` in `~/.cache/gtasa-pc/fm/lds16/`). This
+  file had read the old comment's "6 bytes, 14 with one" the other way round.
+
+So a one-column DEGTORAD site whose macro changes the bytes gets a #3818 tag (a form libGTASA backs, kept out because cl
+13 gives other bytes with it), not an RV note, when the file's other DEGTORAD sites give PC's folded multiply: those
+show PC's file used the macro too, so nothing says PC's original differs here. The tag comment gives the row and the
+measured difference.
 
 Skipped: script2's GET_CHAR_HEADING and script9's DETACH cases (mobile converts elsewhere), and script9's ATTACH cases,
 whose three conversions are cross-jumped into one tail with row 0.

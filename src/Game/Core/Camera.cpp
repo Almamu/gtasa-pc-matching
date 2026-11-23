@@ -4160,7 +4160,7 @@ void CCam::Process_Cam_TwoPlayer_CalcSource(float Beta, CVector *pSource, CVecto
     CamLookAtHor.Normalise();
 
     PlayersApart = (CWorld::Players[0].pPed->GetPosition() - CWorld::Players[1].pPed->GetPosition()).Magnitude();
-    CamDist = PlayersApart * 0.67f + 7.0f;
+    CamDist = 7.0f + PlayersApart * 0.67f;
 
     CVector Vec1To2 = CWorld::Players[0].pPed->GetPosition() - CWorld::Players[1].pPed->GetPosition();
     Vec1To2.z = 0.0f;

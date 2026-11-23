@@ -319,6 +319,33 @@ public:
     static void DeleteCP(uint32 nIdentifier, uint16 nType);
 };
 
+// Android's specialfx.h:335-357 and libGTASA's DWARF (specialfx.h:269-289), where its home is: no libGTASA unit defines
+// its functions, and PC has none. specialfx.cpp defines CLightFxs::m_aLightFxArray. CLightFxs (Android's :359-371, the
+// DWARF's :291-302) belongs here too, but its 32 symbols in every unit are left for a later count payment
+class CLightFx
+{
+public:
+    CVector Coors;
+    CVector Up;
+    CVector Side;
+    CVector Front;
+    float DistToCam;
+    UInt8 Red;
+    UInt8 Green;
+    UInt8 Blue;
+    UInt8 Alpha;
+    float intensityMin;
+    float intensityMax;
+    float sizeXMin;
+    float sizeXMax;
+    float sizeYMin;
+    float sizeYMax;
+    void DrawQuad(float, float, float, float, float, float, float, float, float, float, float, float, float, UInt8,
+                  UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8,
+                  UInt8);
+    void Render();
+};
+
 class CSpecialFX
 {
 public:

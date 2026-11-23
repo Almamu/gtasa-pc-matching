@@ -2453,7 +2453,7 @@ Int16 CAEVehicleAudioEntity::RequestNewPlayerCarEngineSound(Int16 SoundType, flo
         break;
     }
 
-    Volume = m_fEventVolume + VehicleRelativeVolume;
+    Volume = VehicleRelativeVolume + m_fEventVolume;
 
     if (m_EngineSounds[SoundType].SoundPtr && SoundType != AE_SOUND_PLAYER_OFF)
     {
@@ -3685,7 +3685,7 @@ void CAEVehicleAudioEntity::PlayTrainBrakeSound(Int16 SurfaceSoundID, float Freq
         !AEAudioHardware.IsSoundBankLoaded(m_PlayerEngineBank, SND_BANK_SLOT_PLAYER_ENGINE_P))
         return;
 
-    Volume = m_fEventVolume + VehicleRelativeVolume;
+    Volume = VehicleRelativeVolume + m_fEventVolume;
 
     if (m_SurfaceSoundID == SurfaceSoundID)
     {

@@ -76,6 +76,7 @@ python3 tools/link7.py --nonmatching --check   # LINK 7.0 links the same objects
 python3 tools/check-relocation.py      # if you added drafts: the game still moves
 python3 tools/report.py --summary
 python3 tools/gen-ide.py --check       # if you added, removed or renamed a file of src/: run it without --check
+python3 tools/check-build-tools.py     # if you changed tools/
 ```
 
 What each says:
@@ -100,6 +101,8 @@ What each says:
 - `gen-ide.py --check` says whether the IDE projects in `ide/` list `src/`'s files as they are now
   ([ide/README.md](../ide/README.md)). A file missing from them can't be browsed in the IDE, and VS.NET 2002's
   NonMatching link (`ide/vs2002/`, which compiles them) stops at it; tools/build.py doesn't read them.
+- `check-build-tools.py` says whether every file of `tools/` is in one group of [tools/README.md](../tools/README.md),
+  and whether the build's tools (its first group) still import and run only each other.
 
 If you recorded a dual function, `try-func.py --dual` will have made the patch again (`tools/make-patch.py`, which needs
 the compact exe): commit `config/dual-patch.csv` and `config/gta_sa_patched.sha256` with it. Two pull requests that

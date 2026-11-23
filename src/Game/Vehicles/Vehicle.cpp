@@ -5037,7 +5037,7 @@ void CVehicle::InflictDamage(CEntity *pInflictor, eWeaponType WeaponUsed, float 
 
             if (WeaponUsed == WEAPONTYPE_EXPLOSION)
             {
-                DelayedExplosion = (CGeneral::GetRandomNumber() & 2047) + 1000;
+                DelayedExplosion = 1000 + (CGeneral::GetRandomNumber() & 2047);
                 pDelayedExplosionInflictor = pInflictor;
                 if (pInflictor)
                     pInflictor->RegisterReference(&pDelayedExplosionInflictor);
@@ -5164,15 +5164,24 @@ void CVehicle::KillPedsGettingInVehicle()
             if (!pPed->m_nPedFlags.bInVehicle && !pPed->GetUsesCollision())
             {
                 CVehicle *pVehicle = NULL;
+                // the driver's task has its own arm and cast: libGTASA's unit has an unreferenced
+                // CTaskComplexEnterCarAsDriver * DIE, and its rows put the passenger arm's test one level deeper
                 CTask *pTask =
                     pPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER);
-                if (pTask == NULL)
-                    pTask = pPed->GetPedIntelligence()->FindTaskActiveByType(
-                        CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER);
                 if (pTask)
                 {
-                    CTaskComplexEnterCarAsPassenger *pTaskEnterCar = (CTaskComplexEnterCarAsPassenger *)pTask;
+                    CTaskComplexEnterCarAsDriver *pTaskEnterCar = (CTaskComplexEnterCarAsDriver *)pTask;
                     pVehicle = pTaskEnterCar->GetTargetVehicle();
+                }
+                else
+                {
+                    pTask = pPed->GetPedIntelligence()->FindTaskActiveByType(
+                        CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER);
+                    if (pTask)
+                    {
+                        CTaskComplexEnterCarAsPassenger *pTaskEnterCar = (CTaskComplexEnterCarAsPassenger *)pTask;
+                        pVehicle = pTaskEnterCar->GetTargetVehicle();
+                    }
                 }
 
                 if (pVehicle == this)
@@ -6551,7 +6560,7 @@ void CVehicle::DoBoatSplashes(float fForceMag)
 
                 uint8 alpha = mult * 128.0f;
                 alpha = MIN(alpha, 64);
-                float size = mult * 10.0f + 0.75f;
+                float size = 0.75f + mult * 10.0f;
                 float life = 0.3f + mult * 2.0f;
                 life *= CGeneral::GetRandomNumberInRange(0.8f, 1.2f);
 
@@ -7060,8 +7069,8 @@ uint32 CVehicle::AddSingleWheelParticles(tWheelState nWheelState, uint32 nWheelS
             }
             float absGasPedal = CMaths::Abs(m_fGasPedal);
             RwV3d vel;
-            vel.x = CGeneral::GetRandomNumberInRange(0.0f, absGasPedal * m_vecMoveSpeed.x * -30.0f);
-            vel.y = CGeneral::GetRandomNumberInRange(0.0f, absGasPedal * m_vecMoveSpeed.y * -30.0f);
+            vel.x = CGeneral::GetRandomNumberInRange(0.0f, m_vecMoveSpeed.x * absGasPedal * -30.0f);
+            vel.y = CGeneral::GetRandomNumberInRange(0.0f, m_vecMoveSpeed.y * absGasPedal * -30.0f);
             // the macro's inner pair of brackets keeps the two factors apart, and its outer pair leaves the
             // pseudo-instruction that puts the three colour stores below a cycle ahead of the integer instructions they
             // share cycles with

@@ -37,8 +37,12 @@ public:
     static int32 GetSize();
     static bool IsValidSlot(int32 index) { return ms_pTxdPool->GetSlot(index) != NULL; }
     static RwTexDictionary *GetTxd(int32 index) { return ms_pTxdPool->GetSlot(index)->pTxd; }
+    // libGTASA's DWARF declares this (TxdStore.h:52); no libGTASA unit defines it: a payment (#2103)
+    static UInt32 GetTxdHashKey(int32);
     static void SetParentTxdSlot(int32 index, int32 parent) { ms_pTxdPool->GetSlot(index)->parentId = parent; }
     static int32 GetParentTxdSlot(int32 index) { return ms_pTxdPool->GetSlot(index)->parentId; }
+    // libGTASA's DWARF declares this (TxdStore.h:58); no libGTASA unit defines it: a payment (#2103)
+    static const char *GetTxdName(int32);
     static int32 FindTxdSlot(const char *pName);
     static int32 FindTxdSlotFromHashKey(const int32 hashKey);
     static void Create(int32 index);

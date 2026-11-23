@@ -1,0 +1,95 @@
+# tools/
+
+Every tool is run from the repository's root as `python3 tools/<name>`. Only the first group is needed to build the
+game: the rest are for getting the toolchain, for decompiling and checking, and for the project's upkeep (#3738).
+
+`tools/check-build-tools.py` checks that every file here is in one group below, and that no tool of "The build" imports
+or runs a tool outside it (`--list` prints that group), so the build keeps needing only these. Run it after adding a
+tool, or an import or a run between tools.
+
+## The build
+
+What `build.py`, `link7.py` and the IDE projects in `ide/` run, and everything those import or run in turn. Besides
+these it needs Python 3.8 or later with `capstone`, `deps/`, and GNU ld.
+
+| Tool | What it does |
+|---|---|
+| `build.py` | The build: compiles `src/`, assembles `asm/`, links with GNU ld and compares both exes (`--nonmatching`, `--link-only`, `--original`) |
+| `link7.py` | Links the same objects with VS.NET 2002's LINK 7.0 (`--nonmatching`, and `--check` against ld's) |
+| `ide.py` | What `ide/ide.cmd` runs for the IDE projects' Build, Rebuild and Clean |
+| `gen-ide.py` | Writes the IDE projects in `ide/` from `src/`'s file list (`--check`) |
+| `postlink.py` | The passes on the linked exe: the IAT, the SecuROM pass, the game's headers, the file's end |
+| `iat.py` | Writes the dump's import address table over the linker's |
+| `securom.py` | SecuROM's re-encoding of the functions it rewrote, applied to cl's code; writes `config/securom.csv` |
+| `securom_bytes.py` | SecuROM's own bytes in those functions' slots, from `asm/securom/` |
+| `fix-pe-header.py` | Gives a linked exe the game's headers |
+| `imports.py` | The import tables, written from the import libraries as Microsoft's linker writes them |
+| `thunks.py` | The import thunks, from `config/import-thunks.csv`, as Microsoft's linker makes them |
+| `libraries.py` | Library code linked from the library files in `deps/`, or compiled from `thirdparty/` |
+| `libsource.py` | zlib, libpng and libjpeg compiled from their releases in `thirdparty/` |
+| `archives.py` | RenderWare's libraries as LIB.EXE archives, for LINK 7.0 |
+| `coff.py` | Reads COFF objects, and readies cl's for the linker script to place function by function |
+| `vc7.py` | Runs the compilers in `deps/` (natively on Windows, through wine elsewhere) |
+
+## Getting the toolchain
+
+| Tool | What it does |
+|---|---|
+| `fetch-deps.sh` | Downloads what `deps/` holds and checks it |
+| `extract-deps.sh` | Unpacks it in place |
+| `extract-psdk.py` | Rebuilds VC7's PlatformSDK from VS_SETUP.MSI (`extract-deps.sh`) |
+| `mdf-to-iso.py` | Turns VC6's CD image into an ISO (`extract-deps.sh`) |
+| `package-deps.py` | Packs `deps/`'s toolchain into the zip the pipelines download |
+| `setup-nix-portable.sh` | Installs nix-portable and git on a pipeline's runner |
+
+## Decompiling and checking
+
+| Tool | What it does |
+|---|---|
+| `try-func.py` | Compiles a source file and compares its functions with the original's; `--accept`, `--draft`, `--equivalent`, `--dual`, `--all` |
+| `dual.py` | Compares a function SecuROM rewrote against the Steam exe's, with VC10 |
+| `vc10.py` | Runs VC10, for `dual.py` only |
+| `make-patch.py` | Makes `config/dual-patch.csv` and `config/gta_sa_patched.sha256`, the patch of dual functions |
+| `check-relocation.py` | Proves the game can move: links it with padding everywhere and compares |
+| `check-defaults.py` | Lints `src/`'s default arguments against Android's |
+| `check-build-tools.py` | Checks this file's groups (above) |
+| `verify-cache.py` | Checks the compile cache against fresh compiles |
+| `playtest.py` | Plays a build under wine with scripted keys |
+| `logging-cl.py` | Runs cl with a logging C2.DLL: the inliner's decisions and the block frequencies |
+| `patch-c2.py` | Makes that logging C2.DLL |
+| `vc6-inline.py` | Replays VC6's inliner from a logging compiler's log |
+| `frame-model.py` | How cl 13 packs a function's stack frame, from the logging compiler's log |
+| `il-dump.py` | The symbol numbers cl's front end gives a file's symbols |
+| `count-windows.py` | Maps the count-fragile functions' windows |
+| `header-pool.py` | The backed declarations count payments can use |
+| `line-diff.py` | Diffs a function's DWARF line table against libGTASA.so's |
+| `line-diff-fixup.py` | Makes our text of a function compile in Android's file, for `line-diff.py` |
+| `line-diff-prelude.h` | `line-diff-fixup.py`'s prelude |
+| `rank-drafts.py` | Ranks the drafts by how far each is from the original |
+| `reorder.py` | Moves a file's function definitions into the original's order, for LINK 7.0 |
+| `bss-order.py` | Why a game file's `.bss` comes out in its order |
+| `data-coverage.py` | How much of the data still in `asm/` our objects define |
+| `data-map.py` | Maps every byte still in `asm/`'s data to its unit |
+| `data-rows.py` | Places data sections with the original's bytes: `config/data/`, and takes them out of `asm/` |
+| `library-rows.py` | Writes `config/libraries/<library>.csv`, a library's code linked from its own objects |
+| `library-data.py` | The same for a library's data |
+| `find-rewritten.py` | Lists the functions the crack rewrote, into `config/rewritten.csv` |
+| `gen-asm.py` | Disassembles the game into `asm/` and writes `config/link.txt` |
+| `idb-dump.py` | Dumps an IDA database's names and cross references without IDA |
+| `cheat-keys.py` | Writes `src/Game/Control/CheatKeys.h` |
+| `model-ids.py` | Writes `src/Game/Core/ModelIds.h` from the game's data files |
+| `vendor-thirdparty.py` | Re-creates a library of `thirdparty/` from its release, or diffs it |
+
+## The project's upkeep
+
+| Tool | What it does |
+|---|---|
+| `report.py` | The progress report for decompilati.onl (`--summary`) |
+| `gen-units.py` | Which part of the project each function belongs to, for `report.py` |
+| `post-report.py` | Sends the report from a maintainer's computer |
+| `issues.py` | The chunk issues, from `config/functions.csv` |
+| `foldsymptoms.py` | Folds `docs/symptoms/` into `docs/decompiling.md` |
+| `batch.py` | Lands pull requests as one commit each on a local branch |
+| `batch-publish.py` | Pushes such a batch to main as it lands |
+| `ci-pr-files.py` | Copies what a pull request may change into a pipeline's checkout of main |
+| `ci-slot.sh` | Runs a command once one of the runners' build slots is free |
