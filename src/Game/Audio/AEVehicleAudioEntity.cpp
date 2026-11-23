@@ -1174,13 +1174,17 @@ void CAEVehicleAudioEntity::CancelVehicleEngineSound(Int16 SoundType)
 
 void CAEVehicleAudioEntity::UpdateVehicleEngineSound(Int16 SoundType, float Frequency, float VehicleRelativeVolume)
 {
-    // FAKEMATCH (#3818): libGTASA's DWARF declares pS (3950) before Volume (3951); in that order cl 13 is 12 bytes off
-    // from +9
-    float Volume = m_fEventVolume + VehicleRelativeVolume;
-    CAESound *pS = m_EngineSounds[SoundType].SoundPtr;
+    // libGTASA's rows put the sum on its own line two below the bare declarations (3953:33/:35, the member loaded
+    // second) and the test on the member (3955:6/:32); an r15c splice of this shape gives those rows and pS's and
+    // Volume's location ranges (+8, +0x1c)
+    CAESound *pS;
+    float Volume;
 
-    if (pS)
+    Volume = VehicleRelativeVolume + m_fEventVolume;
+
+    if (m_EngineSounds[SoundType].SoundPtr)
     {
+        pS = m_EngineSounds[SoundType].SoundPtr;
         pS->SetRelativeFrequency(Frequency);
         pS->SetEmittedVolume(Volume);
     }
@@ -2943,11 +2947,16 @@ void CAEVehicleAudioEntity::ProcessReverseGear(cVehicleParams &VehicleParams)
     float fRatio;
 
     CAutomobile *pAutomobile;
-    Int16 ReverseSoundID = -1;
-    // FAKEMATCH (#3818): libGTASA's DWARF declares Frequency (5310) before Volume (5311); in that order cl 13 is 6
-    // bytes off from +1c
-    float Volume = -100.0f;
-    float Frequency = 1.0f;
+    // libGTASA's DIE orders (abstract: Volume, Frequency, ReverseSoundID; concrete: the reverse) follow the order the
+    // three are first set; an r15c splice gives both only with bare declarations at 5309-5311 and these assignments
+    // after them (the initialisers give the reverse of each)
+    Int16 ReverseSoundID;
+    float Frequency;
+    float Volume;
+
+    Volume = -100.0f;
+    Frequency = 1.0f;
+    ReverseSoundID = -1;
 
     if (VehicleParams.pVehicle->m_nVehicleFlags.bEngineOn)
     {
