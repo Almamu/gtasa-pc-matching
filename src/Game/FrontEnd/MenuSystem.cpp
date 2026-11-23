@@ -521,7 +521,7 @@ void CMenuSystem::DisplayGridMenu(uint8 id, bool8 selected)
     {
         for (uint8 Column = 0; Column < MenuNumber[id]->TotalColumnsInThisMenu; Column++)
         {
-            RwRGBA col = CVehicleModelInfo::ms_vehicleColourTable[MenuNumber[id]->CarColsNum[colour_count]];
+            RwRGBA col = CVehicleModelInfo::GetVehicleColour(MenuNumber[id]->CarColsNum[colour_count]);
 
             if (colour_count == MenuNumber[id]->CurrentSelectedItem)
             {

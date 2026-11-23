@@ -296,7 +296,7 @@ void CPointLights::RenderFogEffect()
                                                                     TestEntity, true, false, false, false, true, false,
                                                                     NULL))
                                     {
-                                        WorldCoors.z = TestColPoint.m_vecPosition.z + 1.3f;
+                                        WorldCoors.z = TestColPoint.GetPosition().z + 1.3f;
 
                                         RelX = LoopX - aLights[Light].Coors.x;
                                         RelY = LoopY - aLights[Light].Coors.y;
