@@ -39,7 +39,7 @@ says which reads the original could compile. libGTASA has `CPed::m_pPedIntellige
 unless the task is a friend. The original read it through `GetPedIntelligence()`.
 `CTaskSimplePlayerOnFoot::PlayerControlFighter` (687530) reads it from outside CPed, and libGTASA has
 `GetPedIntelligence` inlined-call records at 1022 and 1219. Our headers make the member public, and with the getter at
-1022 cl 13 is 1131 bytes off from +20, so the two reads stay members, tagged #3818 (TaskPlayer.cpp:888 and 1048).
+1022 cl 13 is 1131 bytes off from +20, so the two reads stay members, tagged #3818 (TaskPlayer.cpp:891 and 1051).
 `m_pEntLockOnTarget` is public (Ped.h:770), so the function's four `GetWeaponLockOnTarget` sites rest on their records
 alone. Check the attribute before landing a member spelling of a getter site from another class. An r15c splice of a
 member spelling into Android's file needs `-fno-access-control`, because Android's headers keep the sections (gvm's

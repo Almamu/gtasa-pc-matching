@@ -8,7 +8,11 @@ with rck's `vloc.py`: FreeUpParticle `done`, DoTailLightEffect `colR`/`colG`/`co
 LoadVehicleObject's wheel locals, CTimeCycle::Initialise's `fDirLightMult`, ChooseModel's `Gang`, PlayFootSteps'
 `fVolume`, ProcessCurrentString's `FirstWord`, and the two script commands' locals. I also checked `m_pPedIntelligence`
 and `m_pEntLockOnTarget` with `llvm-dwarfdump`. I ran vloc on rck's own splice objects (`fm/rck/cc/`) to check the
-chained-assignment DIE order. Our lines are cited as they are on b4cff6fe7.
+chained-assignment DIE order. Our lines are cited as they are on main a0b46105a, which I merged in after writing. #3947-#3956 landed meanwhile, and
+swi (#3956) moved boat.cpp's and darkel.cpp's lines and lbl (#3954) TaskPlayer.cpp's, so I re-pointed those cites,
+doc35's two boat.cpp cites in the getter file among them. I also added
+swi's `CBoat::PreRender` (row 415, a one-case switch on `GetModelIndex()`) to the switch file as the getter side of
+aud33's rule.
 
 New files, all in locals:
 

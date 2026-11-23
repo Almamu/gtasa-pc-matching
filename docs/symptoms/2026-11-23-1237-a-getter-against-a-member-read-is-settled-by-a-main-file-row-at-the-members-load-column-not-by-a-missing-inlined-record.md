@@ -19,10 +19,10 @@ way, all with the same bytes:
 - `PhonePickUpCB` (453e40, phones.cpp:68 and 72): libGTASA's `ldr r0, [r0, #0x18]` loads are main-file rows 59:56 and
   62:57, the column right after `pCallBackPed->`, and the function has no GetRwObject record. An r15c splice of
   `pCallBackPed->m_pRwObject` gives both rows. `GetRwObject()` takes them away. So the member stays.
-- `CBoat::Render` (6f0210, boat.cpp:624): the switch's `ldrsh.w r1, [r4, #0x26]` is the main-file row 595:9, with no
+- `CBoat::Render` (6f0210, boat.cpp:628): the switch's `ldrsh.w r1, [r4, #0x26]` is the main-file row 595:9, with no
   record. The same function's skimmer test shows what the getter looks like: there the `ldrh r0, [r4, #0x26]` is
   `Core/Entity.h:239:40`, and there's a GetModelIndex record at 577. So `switch (m_nModelIndex)` stays.
-- The coast-guard test in the same function (boat.cpp:712) is a switch. Its `ldrh` is the main-file row 694:9 and its
+- The coast-guard test in the same function (boat.cpp:718) is a switch. Its `ldrh` is the main-file row 694:9 and its
   compare is 694:2, at the keyword, which is the layout of the switch at 595 (595:2/595:9). The skimmer `if` at 577 has
   its compare at :5 instead. A switch's compare sits at the keyword and its load at the member, while `if (x == k)` puts
   both at the condition. wro first read 694 as undetermined and kept `if (GetModelIndex() == MODEL_COASTG)`. aud33
@@ -52,8 +52,8 @@ it predicted the other spelling's columns and checked the load column against li
 six functions, all with the same bytes, and checked each with an r15c one-line splice (`spl1.py`):
 
 - `CDarkel::RegisterKillByPlayer` (43dcd0): `PedsKilledOfThisType[pKilledPed->m_nPedType]` became the member read. Row
-  528 is [3 44], and :44 is the `ldr.w r1, [r4, #0x59c]` load, which the getter spelling loses (darkel.cpp:681). The
-  dealer test went the other way, to `GetPedType()` (darkel.cpp:690). Its row 539 has only :6, and there's a
+  528 is [3 44], and :44 is the `ldr.w r1, [r4, #0x59c]` load, which the getter spelling loses (darkel.cpp:687). The
+  dealer test went the other way, to `GetPedType()` (darkel.cpp:696). Its row 539 has only :6, and there's a
   GetPedType record.
 - `if (pObj->m_pRwObject)` in `ProcessCommands1800To1899` (46d050, row 3696 [14 8]: the load at :14, the compare at
   :8; script10.cpp:2855) and in `CDummyObject::CDummyObject` (59ea20, row 22 [14 5]; DummyObject.cpp:17).
@@ -69,7 +69,7 @@ libGTASA calls `GetPedIntelligence` at 1022 and 1219 and `GetWeaponLockOnTarget`
 getter at either of the first two sites (1022, 1072), cl 13 is 1131 or 1151 bytes off from +20. With any of the other
 four (1093, 1118, 1203, 1219) it is 6 bytes off at +56c, where a MagnitudeSqr's terms come out in another order. A
 getter is one more inline symbol in C2's tables, and that can reorder the temporaries, which is the class of #3473's
-`GetState` in `CGarage::Update`. So those six sites are tagged #3818 (TaskPlayer.cpp:886-1052). The two
+`GetState` in `CGarage::Update`. So those six sites are tagged #3818 (TaskPlayer.cpp:891-1054). The two
 `m_pPedIntelligence` reads are ruled out besides: libGTASA's DWARF declares the member protected
 ([11-21-0401](2026-11-21-0401-dw-at-accessibility-gives-the-access-section-of-a-declaration-nothing-defines.md)).
 

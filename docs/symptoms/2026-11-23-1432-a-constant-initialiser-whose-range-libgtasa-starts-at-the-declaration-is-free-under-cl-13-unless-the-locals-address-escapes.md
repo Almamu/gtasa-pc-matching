@@ -13,7 +13,7 @@ text gives the same entries for 2,832 of them and different ones for 817. cro ad
 the same bytes. These include `CAESoundManager::Service`'s `ContenderSoundVolume` (AESoundManager.cpp:563),
 `CTimeCycle::CalcColoursForPoint`'s `AmbientMult = 1.0f` (TimeCycle.cpp:841),
 `CEntryExit::GenerateAmbientPeds`' `PedsToSpawn = 5` (entryexits.cpp:929), `C_PcSave::PopulateSlotInfo`'s `FileHandle`
-(PCSave.cpp:92) and `CTaskSimpleSwim::ProcessControlInput`'s `fReturnRate = 0.95f` (TaskPlayer.cpp:1723). cl 13 drops
+(PCSave.cpp:92) and `CTaskSimpleSwim::ProcessControlInput`'s `fReturnRate = 0.95f` (TaskPlayer.cpp:1726). cl 13 drops
 a constant store that nothing reads, as long as the local's address doesn't escape.
 
 - **Check the program point first.** The initialiser starts the range at libGTASA's offset only when the declaration
