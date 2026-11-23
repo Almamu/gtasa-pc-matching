@@ -3953,13 +3953,13 @@ stay low (.text 4% either way, .data 96%, mostly zeros) as everything after the 
 original's sections, the bytes of the reference link's input sections that LINK's image has at the original's
 address, pointers aside (`section_drift`), and the first input that isn't there:
 
-| section | before lnk4's pull request | after | after lnk5's |
-|-|-|-|-|
-| .text | 1.57%, from 40ede0 (ColBox.cpp's first function, 0x70 late) | 5.32%, from 4207a0 (carctrl.cpp's copy of `asinf`) | 9.06%, from 4207a0 |
-| .rdata (the IAT apart) | 11.52%, from 8583c0 (Building.cpp's `.rdata`) | 15.12%, from 859c60 (replay.cpp's `replay.rep`, 4 early) | 15.21%, from 859f2c (asm/'s) |
-| .data | 3.88%, from 8a5a80 (streaming.cpp's first `.data`) | 73.04%, from 8d21f8 (asm/'s data in PedFight.cpp's run) | 73.04%, the same |
-| _rwcseg, _TEXT_HA, _rwdseg, .rsrc | 100% | 100% | 100% |
-| IAT slots out of the dump's order | 55 | 7 | 2 |
+| section | before lnk4's pull request | after | after lnk5's | after cpy's |
+|-|-|-|-|-|
+| .text | 1.57%, from 40ede0 (ColBox.cpp's first function, 0x70 late) | 5.32%, from 4207a0 (carctrl.cpp's copy of `asinf`) | 9.06%, from 4207a0 | 9.03%, from 460630 (replay.cpp's `ScaleAllForced`, a FAKEMATCH helper) |
+| .rdata (the IAT apart) | 11.52%, from 8583c0 (Building.cpp's `.rdata`) | 15.12%, from 859c60 (replay.cpp's `replay.rep`, 4 early) | 15.21%, from 859f2c (asm/'s) | the same |
+| .data | 3.88%, from 8a5a80 (streaming.cpp's first `.data`) | 73.04%, from 8d21f8 (asm/'s data in PedFight.cpp's run) | 73.04%, the same | the same |
+| _rwcseg, _TEXT_HA, _rwdseg, .rsrc | 100% | 100% | 100% | 100% |
+| IAT slots out of the dump's order | 55 | 7 | 2 | 0 |
 
 The sections now start at the original's addresses (.text is 0x455f1a bytes, under the original's 0x456000 once
 `--emulate-order` puts each object's functions in order). What moved: asm/'s data-only objects were ordered by
@@ -3976,11 +3976,16 @@ What's left, by kind, with the first of each:
   called by any of its units ([symptom](symptoms/2026-11-23-0537-cl-writes-out-every-inline-a-unit-calls-so-one-the-original-has-no-copy-of-was-never-called.md)).
   `CMaths::Clamp` (carctrl.cpp, Camera.cpp) is gone since lnk5's #3736 pull request; 19 are left (0x210), ten of
   them FAKEMATCH helpers and the rest inlines of the headers (#3901 lists them).
-- *.text, inline copies from another object* (kind 2, 7 COMDATs): from 4207a0, where carctrl.cpp's run of copies
-  (`asinf`, `CMatrix::GetUp`, `CTimer::GetTimeStepInSeconds`) differs from the original's, LINK takes a copy from
-  another object than the one the original has it among; the same at `powf` (46fff0), `CPad`'s `DPad*JustDown`
-  (53ee60), `CTimer::GetTimeStepInSecondsNonClipped` (5328a0) and `CWeaponInfo::GetAnimLoopStart` (608f00).
-- *.text, the import thunks*: in the IAT's order, so KERNEL32's follow the 2 slots left.
+- *.text, inline copies from another object* (kind 2): LINK takes a copy from another object than the one the
+  original has it among. Since cpy's #3751 pull request, carai.cpp's `CMatrix::GetUp` and `CTimer::GetTimeStepInSeconds`
+  (4207a0), `powf` (46fff0, a C name `--emulate-order` didn't look up in ld's map, which drops its underscore) and
+  `CTimer::GetTimeStepInSecondsNonClipped` (5328a0) and `CPad`'s three `DPad*JustDown` (53ee60, called by Pad.cpp's
+  camera-cycle, conversation and group-control functions) are in place, and 3 COMDATs are left:
+  `CShopping::GetShopLoaded` (463710),
+  `CWeaponInfo::GetAnimLoopStart` and `GetAnimLoopEnd` (608f00, PlayerPed.cpp's minigun reads, which cost the x87
+  budget as calls: [symptom](symptoms/2026-11-23-0709-an-inline-call-or-a-bracket-inside-an-inline-spends-the-x87-budget-of-its-callers.md)).
+- *.text, the import thunks*: in the IAT's order, which is the dump's since cpy's #3751 pull request
+  (AEPCTrackLoader.cpp in Android's order: [symptom](symptoms/2026-11-23-0709-only-a-units-first-delete-of-a-class-waits-for-its-scalar-deleting-destructor.md)).
 - *.rdata, an item no input has*: none since lnk5's #3736 pull request. The 4 zero bytes at 859c5c were replay.cpp's
   own: its literal is `"GtaSA29\0"`, 9 to 12 bytes, not 8
   ([symptom](symptoms/2026-11-23-0537-zeros-after-a-string-literal-that-nothing-points-at-are-the-literals-own.md)).
