@@ -119,38 +119,11 @@ extern BreakManager_c g_breakMan;
 extern Fx_c g_fx;
 extern CRealTimeShadowManager g_realTimeShadowMan;
 
+// The DirectX 9.0b SDK's d3d9.h (#3339's way to deps) for Terminate3D's device, its gamma ramp and D3DSGR_CALIBRATE; the
+// original's file has none of its IIDs (no <initguid.h>)
+#include "../../../deps/dx90bsdk/sdk/Include/d3d9.h"
+
 // the gamma ramp that was in use before the game changed it, and whether it has
-struct D3DGAMMARAMP;
-struct IDirect3DDevice9
-{
-    virtual long __stdcall QueryInterface(const void *riid, void **ppvObj) = 0;
-    virtual unsigned long __stdcall AddRef() = 0;
-    virtual unsigned long __stdcall Release() = 0;
-    virtual long __stdcall TestCooperativeLevel() = 0;
-    virtual unsigned int __stdcall GetAvailableTextureMem() = 0;
-    virtual long __stdcall EvictManagedResources() = 0;
-    virtual long __stdcall GetDirect3D(void **ppD3D9) = 0;
-    virtual long __stdcall GetDeviceCaps(void *pCaps) = 0;
-    virtual long __stdcall GetDisplayMode(unsigned int iSwapChain, void *pMode) = 0;
-    virtual long __stdcall GetCreationParameters(void *pParameters) = 0;
-    virtual long __stdcall SetCursorProperties(unsigned int XHotSpot, unsigned int YHotSpot, void *pCursorBitmap) = 0;
-    virtual void __stdcall SetCursorPosition(int X, int Y, unsigned long Flags) = 0;
-    virtual int __stdcall ShowCursor(int bShow) = 0;
-    virtual long __stdcall CreateAdditionalSwapChain(void *pPresentationParameters, void **pSwapChain) = 0;
-    virtual long __stdcall GetSwapChain(unsigned int iSwapChain, void **pSwapChain) = 0;
-    virtual unsigned int __stdcall GetNumberOfSwapChains() = 0;
-    virtual long __stdcall Reset(void *pPresentationParameters) = 0;
-    virtual long __stdcall Present(const void *pSourceRect, const void *pDestRect, void *hDestWindowOverride,
-                                   const void *pDirtyRegion) = 0;
-    virtual long __stdcall GetBackBuffer(unsigned int iSwapChain, unsigned int iBackBuffer, int Type,
-                                         void **ppBackBuffer) = 0;
-    virtual long __stdcall GetRasterStatus(unsigned int iSwapChain, void *pRasterStatus) = 0;
-    virtual long __stdcall SetDialogBoxMode(int bEnableDialogs) = 0;
-    virtual void __stdcall SetGammaRamp(unsigned int iSwapChain, unsigned long Flags, const D3DGAMMARAMP *pRamp) = 0;
-};
-
-#define D3DSGR_CALIBRATE 0x00000001L  // SetGammaRamp's Flags, the D3D9 SDK's (d3d9.h)
-
 extern "C" D3DGAMMARAMP savedGamma;
 // defined in osw.cpp
 extern bool8 bGammaSaved;

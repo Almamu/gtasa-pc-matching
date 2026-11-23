@@ -23,13 +23,6 @@ extern "C" void _rwD3D9RenderStateVertexAlphaEnable(RwBool enable);
 extern "C" RwBool _rwD3D9LightDirectionalEnable(RpLight *light);
 extern "C" RwRGBAReal AmbientSaturated;
 
-// name ours, not the original's (unconfirmed): the material's slot in the env map plugin
-#define ENVMAPPIPEDATAPTRPTR(_material) \
-    ((CustomEnvMapPipeMaterialData **)((uint8 *)(_material) + CCustomCarEnvMapPipeline::ms_envMapPluginOffset))
-// the material's data itself. libGTASA's rows put all of a `*ENVMAPPIPEDATAPTRPTR(m)` read (the slot's address and its
-// load) at one column, the dereference's, where the two written out have a column each: a macro (#2777). real name
-// unknown: named after the slot's macro
-#define ENVMAPPIPEDATAPTR(_material) (*ENVMAPPIPEDATAPTRPTR(_material))
 // name ours, not the original's (unconfirmed): the geometry's day and night colour tables
 #define DNGEOMEXTENSION(_geometry) \
     ((CDNGeomExtension *)((uint8 *)(_geometry) + CCustomBuildingDNPipeline::ms_extraVertColourPluginOffset))

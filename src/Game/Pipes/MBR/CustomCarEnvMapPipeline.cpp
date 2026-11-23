@@ -188,16 +188,11 @@ public:
 // defined below, after CreatePipe, its caller
 RwBool IsEnvirinmentMappingSupprted();
 
-// names ours, not the original's (unconfirmed): a material's or atomic's slot in the plugins
-#define ENVMAPPIPEDATAPTRPTR(_material) \
-    ((CustomEnvMapPipeMaterialData **)((uint8 *)(_material) + CCustomCarEnvMapPipeline::ms_envMapPluginOffset))
+// name ours, not the original's (unconfirmed): a material's slot in the specular map plugin (the env map plugin's
+// ENVMAPPIPEDATAPTRPTR is CustomCarEnvMapPipeline.h's)
 #define SPECMAPPIPEDATAPTRPTR(_material) \
     ((CustomSpecMapPipeMaterialData **)((uint8 *)(_material) + CCustomCarEnvMapPipeline::ms_specularMapPluginOffset))
-// a material's data itself. libGTASA's rows put all of a `*ENVMAPPIPEDATAPTRPTR(m)` read (the slot's address and its
-// load) at one column, the dereference's, where the two written out have a column each: a macro (#2777). real name
-// unknown: named after the slot's macro
-#define ENVMAPPIPEDATAPTR(_material) (*ENVMAPPIPEDATAPTRPTR(_material))
-// the same for the specular map plugin's data
+// the specular map plugin's data itself, as ENVMAPPIPEDATAPTR is the env map plugin's
 #define SPECMAPPIPEDATAPTR(_material) (*SPECMAPPIPEDATAPTRPTR(_material))
 
 int32 CCustomCarEnvMapPipeline::ms_envMapPluginOffset = -1;
