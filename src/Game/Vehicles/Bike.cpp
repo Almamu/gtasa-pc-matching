@@ -1991,7 +1991,7 @@ bool CBike::ProcessAI(uint32 &nProcContFlags)
                     ProcessControlInputs(1);
             }
 
-            float fLeanForce;
+            float fLeanForce = 0.0f;
             if (RideAnimData.m_fLeanFwd < 0.0f)
             {
                 m_vecCOM.y = pHandling->CentreOfMass.y + RideAnimData.m_fLeanFwd * pBikeHandling->fLeanBakCOMMult;

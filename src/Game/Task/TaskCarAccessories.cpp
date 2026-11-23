@@ -295,7 +295,7 @@ CTask *CTaskComplexGoToCarDoorAndStandStill::CreateSubTask(const int iSubTaskTyp
 CTask *CTaskComplexGoToCarDoorAndStandStill::ControlSubTask(CPed *pPed)
 {
     CTask *pReturnTask = NULL;
-    CVector vNewTarget;
+    CVector vNewTarget, vDiff;
     if (!m_pTargetVehicle)
         return NULL;
     if (pPed->GetPedType() != PEDTYPE_COP && m_pTargetVehicle->pDriver && m_pTargetVehicle->pDriver->IsPlayer() &&

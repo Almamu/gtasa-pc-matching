@@ -2936,8 +2936,8 @@ void CAutomobile::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDam
             // the front bumper's hit spreads to what's behind it, one bit each: 1 the bonnet, 2 the windscreen, 4 the
             // left wing, 8 the right wing (none set: only the piece hit takes damage)
             uint32 nDamageChoices = 0;
-            float fSideForce;
-            float fSideOffset;
+            float fSideForce = 0.0f;
+            float fSideOffset = 0.0f;
 
             switch (nPieceType)
             {
@@ -8209,7 +8209,8 @@ void CAutomobile::ProcessControl()
     float fCountWheelSpin = 0.0f;
     for (int32 i = 0; i < 4; i++)
     {
-        float fWheelRatioDiff = m_aRatioHistory[i] - m_aWheelRatios[i];
+        float fWheelRatioDiff;
+        fWheelRatioDiff = m_aRatioHistory[i] - m_aWheelRatios[i];
         // columns: the flags test comes before fVelSqr in the source (the compiler moves fVelSqr first)
         if (fWheelRatioDiff > 0.3f && !(nCarFlags & 8) && fVelSqr > 0.2f * 0.2f)
         {
