@@ -69,7 +69,8 @@ public:
     }
     void Initialise()
     {
-        for (int i = 0; i < MAX_NUM_ACQUAINTANCE_TYPES; i++)
+        int i;
+        for (i = 0; i < MAX_NUM_ACQUAINTANCE_TYPES; i++)
             m_nAcquaintances[i] = 0;
     }
     void SetAcquaintances(int32 AcquaintanceType, uint32 acquaintances);
@@ -80,7 +81,8 @@ public:
 private:
     void From(const CAcquaintance &src)
     {
-        for (int i = 0; i < MAX_NUM_ACQUAINTANCE_TYPES; i++)
+        int i;
+        for (i = 0; i < MAX_NUM_ACQUAINTANCE_TYPES; i++)
             m_nAcquaintances[i] = src.m_nAcquaintances[i];
     }
 };

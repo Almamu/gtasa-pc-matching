@@ -51,7 +51,7 @@ public:
     }
     CWeapon(eWeaponType, int32);
     ~CWeapon() {}
-    void SetFirstPersonWeaponMode(bool bMode) { m_bFirstPersonWeaponModeSelected = bMode; }
+    void SetFirstPersonWeaponMode(bool OnOrOff) { m_bFirstPersonWeaponModeSelected = OnOrOff; }
     static bool ms_bPhotographHasBeenTaken;
     static bool ms_bTakePhoto;
     static CColModel ms_PelletTestCol;
