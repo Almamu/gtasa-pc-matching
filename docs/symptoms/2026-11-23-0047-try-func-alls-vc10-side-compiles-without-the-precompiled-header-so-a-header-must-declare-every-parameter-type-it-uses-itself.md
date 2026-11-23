@@ -12,7 +12,7 @@ the precompiled header brings in. Every cl 13 file of the game is compiled with 
 src/Game/precompiled.h ahead of its own includes (build.py's `pch_flags`), so cl 13 saw `CPtrList` through it. The
 VC10 side of a dual function (`tools/dual.py`'s `compile_source`) is compiled with the game's flags and include paths
 only, no precompiled header, so it sees just the file's own includes, and garages.h has no `CPtrList`. carctrl.h shows
-the fix: `class CPtrList;` (carctrl.h:32) ahead of `RemoveDistantCarsSectorList(CPtrList &)` (carctrl.h:148), which dod
+the fix: `class CPtrList;` (carctrl.h:32) ahead of `RemoveDistantCarsSectorList(CPtrList &)` (carctrl.h:151), which dod
 landed. `--all` runs that side only where `deps/vc10` and the Steam exe are, and says when it skipped it, so a run
 without them (the pipelines') doesn't catch this. garages.cpp has 10 dual functions and tag.cpp 2. dod left FindDoorsEntitiesSectorList out (a lead in
 `~/.cache/gtasa-pc/enum/dod-result.txt`).
