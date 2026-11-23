@@ -42,7 +42,11 @@ Skip these:
   against `Speed`/`Result`). A name can say a size where ours holds an index (`LoadSplashes`' `lastChoice` against
   `sizeOfChoicesArray`).
 
-Check the role even when the other three agree. dpos (#3925) found that `CAEAudioHardware::AllocateChannels`
-(5b9340) may be paired wrongly. ren renamed `ChannelsInUse` to libGTASA's `ChannelsAllocated` (DWARF 298,
-AudioEngineInit_overlay.cpp:52). In Android's mobile body, though, that local is `int ChannelsAllocated = -1;`, the
-function's return value. That's another role from ours, so it's open.
+Check the role even when the other three agree, and read it from the DWARF, not Android's text: a located DIE's
+register range names a local's role, which beats Android's text. dpos (#3925) doubted ren's
+`CAEAudioHardware::AllocateChannels` (5b9340) pairing, `ChannelsInUse` to libGTASA's `ChannelsAllocated` (DWARF 298,
+AudioEngineInit_overlay.cpp:52), because in Android's mobile body that local is `int ChannelsAllocated = -1;`, the
+function's return value. dpos2 (#3929) resolved it: the DIE's location list puts `ChannelsAllocated` in R2 over
+[46cf4c,46cf56) and [46cf60,46cf66), and R2 is what row 307:27's `ldrh r2, [r3, #76]!` (46cf48) loads, the slot's
+element, which is our local's role. The DWARF has no constant range for a `-1`, so that initialiser is Android's own
+text. The pairing is backed, and #3929 also moves the declaration to function level, where the DIE is.

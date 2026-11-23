@@ -16,7 +16,8 @@ New files:
   This is mmx's file: the three spellings, the 24 sites, and the 14 sites where an inlined `CMaths::Min`/`Max` had the
   macro's bytes. It also links the 11-14 measurement where it didn't.
 - locals: [11-23-1015, pair a local with a differently named DWARF local](../symptoms/2026-11-23-1015-pair-a-local-with-a-differently-named-dwarf-local-by-declaration-line-block-type-and-the-use-rows-columns-and-rename-only-where-one-candidate-is-left.md).
-  This is ren's four-way pairing, and it records dpos's doubt about AllocateChannels.
+  This is ren's four-way pairing. It records dpos's doubt about AllocateChannels and how dpos2 (#3929) resolved it
+  from the DIE's register range.
 - locals: [11-23-1015, declare locals in the order and place the decl lines and scopes show](../symptoms/2026-11-23-1015-declare-locals-in-the-order-and-place-libgtasas-decl-lines-and-scopes-show-not-in-the-die-order-of-a-one-line-declaration.md).
   This is dpos's file: 14 functions with the same bytes, the one-line declarator DIE order, and the size test for
   initialisers.
@@ -42,6 +43,6 @@ are listed pFrame first, not in line order, which also shows that DIE order says
 rule, so 0656 only links it. I put mmx's condition-code rule in the macro-body file, not in the MIN/MAX file, since it
 settles the body's arm order, which is the same question mbo asked. The MIN/MAX file is about spellings.
 
-**Next:** dpos's AllocateChannels doubt about ren's pairing needs a look at the role. FindNearestAvailableDestination's
+**Next:** FindNearestAvailableDestination's
 initialisers need a spelling that fits both the lines and the 184 bytes. cvc's ambiguous-cast leads (PostEffects 280,
 zonecull, fxEmitter, InteriorShop) need a second source.
