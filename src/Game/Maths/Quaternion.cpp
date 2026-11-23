@@ -64,22 +64,22 @@ void CQuaternion::Slerp(const CQuaternion &quatStart, const CQuaternion &quatEnd
         Copy(quatEnd);
     else
     {
-        float fStartWeight, fEndWeight;
+        float fAlpha, fBeta;
         if (fTheta > PI / 2.0f)
         {
             fTheta = PI - fTheta;
-            fStartWeight = CMaths::Sin((1.0f - fInterpValue) * fTheta) * fOOSinTheta;
-            fEndWeight = -CMaths::Sin(fTheta * fInterpValue) * fOOSinTheta;
+            fAlpha = CMaths::Sin((1.0f - fInterpValue) * fTheta) * fOOSinTheta;
+            fBeta = -CMaths::Sin(fTheta * fInterpValue) * fOOSinTheta;
         }
         else
         {
-            fStartWeight = CMaths::Sin((1.0f - fInterpValue) * fTheta) * fOOSinTheta;
-            fEndWeight = CMaths::Sin(fTheta * fInterpValue) * fOOSinTheta;
+            fAlpha = CMaths::Sin((1.0f - fInterpValue) * fTheta) * fOOSinTheta;
+            fBeta = CMaths::Sin(fTheta * fInterpValue) * fOOSinTheta;
         }
-        x = fStartWeight * quatStart.x + fEndWeight * quatEnd.x;
-        y = fStartWeight * quatStart.y + fEndWeight * quatEnd.y;
-        z = fStartWeight * quatStart.z + fEndWeight * quatEnd.z;
-        w = fStartWeight * quatStart.w + fEndWeight * quatEnd.w;
+        x = fAlpha * quatStart.x + fBeta * quatEnd.x;
+        y = fAlpha * quatStart.y + fBeta * quatEnd.y;
+        z = fAlpha * quatStart.z + fBeta * quatEnd.z;
+        w = fAlpha * quatStart.w + fBeta * quatEnd.w;
     }
 }
 

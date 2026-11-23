@@ -309,13 +309,13 @@ void CPedGroupMembership::Process()
     {
         for (i = 0; i < LEADER; i++)
         {
-            CPed *pMember = m_pMembers[i];
-            if (pMember && !pMember->m_nPedFlags.bNeverLeavesGroup)
+            CPed *pFollower = m_pMembers[i];
+            if (pFollower && !pFollower->m_nPedFlags.bNeverLeavesGroup)
             {
                 CVector vDiff;
-                vDiff.FromSubtract(pMember->GetPosition(), GetLeader()->GetPosition());
+                vDiff.FromSubtract(pFollower->GetPosition(), GetLeader()->GetPosition());
                 if (vDiff.MagnitudeSqr() > m_fMaxSeparation * m_fMaxSeparation &&
-                    pMember->GetAreaCode() == GetLeader()->GetAreaCode())
+                    pFollower->GetAreaCode() == GetLeader()->GetAreaCode())
                 {
                     RemoveMember(i);
                 }

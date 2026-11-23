@@ -440,19 +440,19 @@ int32 CVisibilityPlugins::CalculateFadingAtomicAlpha(CBaseModelInfo *pModelInfo,
 
     if (!pEntity->GetLod())
     {
-        float distance = CMaths::Min(pModelInfo->GetLodDistanceUnscaled(), lodDist);
-        if (distance > 150.0f)
-            fadeDist = distance / 15.0f + 10.0f;
+        float lodDistUnscaled = CMaths::Min(pModelInfo->GetLodDistanceUnscaled(), lodDist);
+        if (lodDistUnscaled > 150.0f)
+            fadeDist = lodDistUnscaled / 15.0f + 10.0f;
 
         if (pEntity->m_nFlags.bIsBIGBuilding)
             lodDist *= CRenderer::GetLowLodDistanceScale();
     }
 
-    float alpha = (lodDist + 20.0f - dist) / fadeDist;
-    if (alpha > 1.0f)
-        alpha = 1.0f;
+    float ratio = (lodDist + 20.0f - dist) / fadeDist;
+    if (ratio > 1.0f)
+        ratio = 1.0f;
 
-    return alpha * pModelInfo->GetAlpha();
+    return ratio * pModelInfo->GetAlpha();
 }
 
 void CVisibilityPlugins::SetupRenderFadingAtomic(CBaseModelInfo *pModelInfo, int32 alpha)
@@ -625,11 +625,11 @@ RpAtomic *CVisibilityPlugins::RenderHeliRotorAlphaCB(RpAtomic *pAtomic)
         RwMatrix *pMatrix = RwFrameGetLTM(pFrame);
         RwMatrix *pCarMatrix = RwFrameGetLTM(pCarFrame);
 
-        RwV3d camToObj;
-        RwV3dSub(&camToObj, RwMatrixGetPos(pMatrix), ms_pCameraPosn);
-        float dot = RwV3dDotProduct(&camToObj, RwMatrixGetAt(pCarMatrix));
+        RwV3d result;
+        RwV3dSub(&result, RwMatrixGetPos(pMatrix), ms_pCameraPosn);
+        float dotProduct = RwV3dDotProduct(&result, RwMatrixGetAt(pCarMatrix));
 
-        if (!InsertAtomicIntoSortedList(pAtomic, gVehicleDistanceFromCamera + dot * 20.0f))
+        if (!InsertAtomicIntoSortedList(pAtomic, gVehicleDistanceFromCamera + dotProduct * 20.0f))
             AtomicDefaultRenderCallBack(pAtomic);
     }
 
@@ -647,12 +647,12 @@ RpAtomic *CVisibilityPlugins::RenderHeliTailRotorAlphaCB(RpAtomic *pAtomic)
         RwMatrix *pMatrix = RwFrameGetLTM(pFrame);
         RwMatrix *pCarMatrix = RwFrameGetLTM(pCarFrame);
 
-        RwV3d camToObj;
-        RwV3dSub(&camToObj, RwMatrixGetPos(pMatrix), ms_pCameraPosn);
-        float dot = -RwV3dDotProduct(&camToObj, RwMatrixGetRight(pCarMatrix)) -
-                    RwV3dDotProduct(&camToObj, RwMatrixGetUp(pCarMatrix));
+        RwV3d result;
+        RwV3dSub(&result, RwMatrixGetPos(pMatrix), ms_pCameraPosn);
+        float dotProduct = -RwV3dDotProduct(&result, RwMatrixGetRight(pCarMatrix)) -
+                    RwV3dDotProduct(&result, RwMatrixGetUp(pCarMatrix));
 
-        if (!InsertAtomicIntoSortedList(pAtomic, gVehicleDistanceFromCamera + dot))
+        if (!InsertAtomicIntoSortedList(pAtomic, gVehicleDistanceFromCamera + dotProduct))
             AtomicDefaultRenderCallBack(pAtomic);
     }
 
@@ -1141,14 +1141,14 @@ void CVisibilityPlugins::RenderEntity(void *pObj, float dist)
         if (!pEntity->m_nFlags.bBackfaceCulled)
             RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLNONE);
 
-        bool bLightingSetup = pEntity->SetupLighting();
+        bool bResetColours = pEntity->SetupLighting();
 
         if (RwObjectGetType(pEntity->GetRwObject()) == rpATOMIC)
             RenderFadingAtomic(pModelInfo, (RpAtomic *)pEntity->GetRwObject(), alpha);
         else
             RenderFadingClump(pModelInfo, (RpClump *)pEntity->GetRwObject(), alpha);
 
-        pEntity->RemoveLighting(bLightingSetup);
+        pEntity->RemoveLighting(bResetColours);
 
         pEntity->m_nFlags.bImBeingRendered = false;
 

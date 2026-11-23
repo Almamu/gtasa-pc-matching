@@ -1439,7 +1439,8 @@ void CBrightLights::RegisterOne(CVector Coors, CVector Up, CVector Side, CVector
 
 void CShinyTexts::Render()
 {
-    RwTexture *pLastTexture = NULL;
+    Int32 CurrentText;
+    RwTexture *pCurrentTex = NULL;
 
     if (NumShinyTexts == 0)
         return;
@@ -1452,45 +1453,45 @@ void CShinyTexts::Render()
     TempBufferIndicesStored = 0;
     TempBufferVerticesStored = 0;
 
-    for (Int32 i = 0; i < NumShinyTexts; i++)
+    for (CurrentText = 0; CurrentText < NumShinyTexts; CurrentText++)
     {
         if (TempBufferIndicesStored > TEMPBUFFERINDEXSIZE - 64 || TempBufferVerticesStored > TEMPBUFFERVERTSIZE - 64)
             RenderOutGeometryBuffer();
 
-        UInt8 Red = aShinyTexts[i].Red;
-        UInt8 Green = aShinyTexts[i].Green;
-        UInt8 Blue = aShinyTexts[i].Blue;
+        UInt8 Red = aShinyTexts[CurrentText].Red;
+        UInt8 Green = aShinyTexts[CurrentText].Green;
+        UInt8 Blue = aShinyTexts[CurrentText].Blue;
 
-        switch (aShinyTexts[i].Type)
+        switch (aShinyTexts[CurrentText].Type)
         {
         case 1:  // CShinyText::HANDMAN (a number here: this unit's DWARF lacks the enum)
-            if (pLastTexture != gpHandManTex)
+            if (pCurrentTex != gpHandManTex)
             {
                 RenderOutGeometryBuffer();
                 RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(gpHandManTex));
-                pLastTexture = gpHandManTex;
+                pCurrentTex = gpHandManTex;
             }
 
             RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 0], Red, Green, Blue, 255);
-            RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 0], aShinyTexts[i].Coors1.x,
-                               aShinyTexts[i].Coors1.y, aShinyTexts[i].Coors1.z);
-            RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 0], aShinyTexts[i].Tex1U);
-            RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 0], aShinyTexts[i].Tex1V);
+            RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 0], aShinyTexts[CurrentText].Coors1.x,
+                               aShinyTexts[CurrentText].Coors1.y, aShinyTexts[CurrentText].Coors1.z);
+            RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 0], aShinyTexts[CurrentText].Tex1U);
+            RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 0], aShinyTexts[CurrentText].Tex1V);
             RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 1], Red, Green, Blue, 255);
-            RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 1], aShinyTexts[i].Coors2.x,
-                               aShinyTexts[i].Coors2.y, aShinyTexts[i].Coors2.z);
-            RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 1], aShinyTexts[i].Tex2U);
-            RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 1], aShinyTexts[i].Tex2V);
+            RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 1], aShinyTexts[CurrentText].Coors2.x,
+                               aShinyTexts[CurrentText].Coors2.y, aShinyTexts[CurrentText].Coors2.z);
+            RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 1], aShinyTexts[CurrentText].Tex2U);
+            RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 1], aShinyTexts[CurrentText].Tex2V);
             RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 2], Red, Green, Blue, 255);
-            RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 2], aShinyTexts[i].Coors3.x,
-                               aShinyTexts[i].Coors3.y, aShinyTexts[i].Coors3.z);
-            RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 2], aShinyTexts[i].Tex3U);
-            RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 2], aShinyTexts[i].Tex3V);
+            RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 2], aShinyTexts[CurrentText].Coors3.x,
+                               aShinyTexts[CurrentText].Coors3.y, aShinyTexts[CurrentText].Coors3.z);
+            RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 2], aShinyTexts[CurrentText].Tex3U);
+            RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 2], aShinyTexts[CurrentText].Tex3V);
             RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 3], Red, Green, Blue, 255);
-            RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 3], aShinyTexts[i].Coors4.x,
-                               aShinyTexts[i].Coors4.y, aShinyTexts[i].Coors4.z);
-            RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 3], aShinyTexts[i].Tex4U);
-            RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 3], aShinyTexts[i].Tex4V);
+            RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 3], aShinyTexts[CurrentText].Coors4.x,
+                               aShinyTexts[CurrentText].Coors4.y, aShinyTexts[CurrentText].Coors4.z);
+            RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 3], aShinyTexts[CurrentText].Tex4U);
+            RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 3], aShinyTexts[CurrentText].Tex4V);
 
             TempBufferRenderIndexList[TempBufferIndicesStored + 0] = TempBufferVerticesStored + 0;
             TempBufferRenderIndexList[TempBufferIndicesStored + 1] = TempBufferVerticesStored + 1;
