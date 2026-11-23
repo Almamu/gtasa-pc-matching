@@ -1,0 +1,243 @@
+#!/usr/bin/env python3
+"""Compiles the game and RenderWare with a modern compiler, for debugging and modding (#3741). Nothing is linked.
+
+usage: modern.py [--clang PATH] [--jobs N] [--syntax-only] [--errors N] [--verbose] [--show] [FILE ...]
+
+Every .cpp and .c of src/ (or the files given) is compiled by clang as a Windows x86 compiler, `--target
+i686-pc-windows-msvc` with Microsoft's extensions and a modern MSVC's language rules (-fms-compatibility-version), against
+the same headers build.py gives cl: src/, RenderWare's SDK headers and deps/'s VC7, Platform SDK and DirectX 9 headers
+(vc7.SYSTEM_INCLUDES), never the installed Visual Studio's or Windows SDK's. The game's files get build.py's char
+unsigned (/J) and its precompiled header as a forced include, and every file NONMATCHING. C++ is compiled so that the
+objects need nothing VC7's LIBCMT doesn't have (CPP_FLAGS). The objects go to build/modern/obj/, and
+build/modern/report.tsv has each file's result: compiles (no warnings), warnings, or errors, with the counts and its
+first error. It prints the totals, the most common errors and the warnings' flags, and exits 1 if any file failed.
+--show prints the command lines instead, for an IDE or a script of one's own.
+
+The matching build doesn't use any of it: cl 13 and VC6 still compile what's linked, and a fix made for clang must
+leave what they compile unchanged. ide/README.md says how a modder uses it and what a full modern link still needs.
+
+On Linux and macOS the headers' file names are matched without case, as cl matches them on Windows (VC7's are upper
+case: `<assert.h>` is ASSERT.H): clang is given a VFS overlay of the include folders that's case-insensitive.
+"""
+import argparse
+import collections
+import concurrent.futures
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import build
+import vc7
+
+ROOT = vc7.ROOT
+SRC = os.path.join(ROOT, "src")
+OUTPUT = os.path.join(ROOT, "build", "modern")
+REPORT = os.path.join(OUTPUT, "report.tsv")
+OVERLAY = os.path.join(OUTPUT, "headers.yaml")
+# deps/'s headers with what a modern compiler refuses in them fixed, written by fixed_headers() ahead of the others
+FIXED = os.path.join(OUTPUT, "include")
+PRECOMPILED = os.path.join(SRC, "Game", "precompiled.h")
+# Visual Studio 2022's compiler (17.10) as the one being stood in for: _MSC_VER 1940, and its language rules
+MSVC_VERSION = "19.40"
+FLAGS = ["--target=i686-pc-windows-msvc", "-fms-extensions", "-fms-compatibility",
+         f"-fms-compatibility-version={MSVC_VERSION}", "-DNONMATCHING",
+         # RenderWare's headers' own switch for their one __asm clang can't read (rwplcore.h's RwFastRealToUInt32Inline,
+         # `DWord Ptr`): its C form instead
+         "-DNOASM",
+         # the include folders' names are matched without case (write_overlay), so a header's case doesn't matter
+         "-Wno-nonportable-include-path",
+         # narrowing in braces (skeleton.cpp's key tables, clouds.cpp's RwRGBA, garages.cpp's case -2) is cl 13's text,
+         # which MSVC 2022 takes with warnings (C4838, C4305, C4309): clang's errors are made warnings to match
+         "-Wno-error=c++11-narrowing",
+         # the headers are deps/'s, not a Visual Studio or Windows SDK clang would look for (nor its INCLUDE variable)
+         "-nostdlibinc",
+         # cl's diagnostics are what an IDE's error list reads; one line each, without the source line under it
+         "-fdiagnostics-format=msvc", "-fno-caret-diagnostics", "-fno-color-diagnostics"]
+# C++14, MSVC 2022's default, without what needs a newer CRT than VC7's LIBCMT, which a link would take: thread-safe
+# statics' _Init_thread_header and its TLS, C++14's sized operator delete (??3@YAXPAXI@Z), and the unwinding tables'
+# __CxxFrameHandler3 (VC7's is __CxxFrameHandler; the game throws and catches nothing, and VC7's STL headers leave out
+# their try blocks without _CPPUNWIND). And no RTTI, as cl 13's default (build.py gives no /GR)
+CPP_FLAGS = ["-xc++", "-std=c++14", "-fno-threadsafe-statics", "-fno-sized-deallocation", "-fno-exceptions",
+             "-fno-rtti"]
+C_FLAGS = ["-xc"]
+# build.py's GAME_FLAGS: the game's char is unsigned
+GAME_FLAGS = ["-funsigned-char"]
+DIAGNOSTIC = re.compile(r"^(.*?)\((\d+)(?:,\d+)?\)\s*: (warning|error|fatal error): (.*)$")
+
+
+def real_clang(clang):
+    """The clang binary itself: a wrapper (nix's cc-wrapper) adds its host's flags, -fPIC, which the Windows target
+    refuses. clang --version names the folder it's really in."""
+    result = subprocess.run([clang, "--version"], capture_output=True, text=True, errors="replace")
+    match = re.search(r"^InstalledDir: (.+)$", result.stdout, re.M)
+    if match:
+        for name in ("clang.exe", "clang"):
+            path = os.path.join(match.group(1).strip(), name)
+            if os.path.isfile(path):
+                return path
+    return clang
+
+
+def sources():
+    """Every .cpp and .c of src/, in a fixed order."""
+    found = []
+    for folder, _, names in os.walk(SRC):
+        found += [os.path.join(folder, name) for name in names if name.endswith((".cpp", ".c"))]
+    return sorted(found)
+
+
+# (system header, its text, what a modern compiler takes instead): what of deps/'s headers clang refuses, made a copy of
+# in FIXED at each run, as deps/ isn't ours to change. Each changes no meaning
+HEADER_FIXES = [
+    # VC7's STL: npos's initialiser casts to a dependent type with no typename, which modern compilers refuse (cl 13
+    # takes it, and its declaration three lines up has the typename commented out)
+    (os.path.join(vc7.VC7, "INCLUDE", "XSTRING"), "\t\t\t(basic_string<_Elem, _Traits, _Alloc>::size_type)(-1);",
+     "\t\t\t(typename basic_string<_Elem, _Traits, _Alloc>::size_type)(-1);"),
+]
+
+
+def fixed_headers():
+    """Writes HEADER_FIXES' copies into FIXED, under the names they have in deps/."""
+    os.makedirs(FIXED, exist_ok=True)
+    for path, old, new in HEADER_FIXES:
+        with open(path, newline="") as f:
+            text = f.read()
+        if old not in text:
+            sys.exit(f"{os.path.relpath(path, ROOT)} isn't the one modern.py knows: {old.strip()!r} isn't in it")
+        with open(os.path.join(FIXED, os.path.basename(path)), "w", newline="") as f:
+            f.write(text.replace(old, new))
+
+
+def is_renderware(source):
+    return build.RENDERWARE in os.path.relpath(source, ROOT).replace(os.sep, "/").split("/")
+
+
+def include_folders():
+    """(src/, the other folders): build.py's -I folders, then cl's INCLUDE ones in its order. All but src/ are given as
+    system headers, so that what clang warns of in deps/'s headers isn't counted."""
+    return build.INCLUDES[:1], build.INCLUDES[1:] + [FIXED] + list(vc7.SYSTEM_INCLUDES)
+
+
+def write_overlay():
+    """A VFS overlay giving clang every header of the include folders without case, as Windows does (not needed there:
+    None). Each folder is a directory of the overlay with its files listed, as a remapped directory would be looked
+    up with the case it has on disk."""
+    if vc7.WINDOWS:
+        return None
+
+    def directory(path):
+        contents = []
+        for name in sorted(os.listdir(path)):
+            full = os.path.join(path, name)
+            if os.path.isdir(full):
+                contents.append(directory(full))
+            elif os.path.isfile(full):
+                contents.append({"type": "file", "name": name, "external-contents": full})
+        return {"type": "directory", "name": path, "contents": contents}
+
+    local, system = include_folders()
+    roots = [directory(path) for path in local + system]
+    os.makedirs(OUTPUT, exist_ok=True)
+    with open(OVERLAY, "w") as f:
+        json.dump({"version": 0, "case-sensitive": "false", "roots": roots}, f)
+    return OVERLAY
+
+
+def command(clang, source, overlay, syntax_only):
+    """clang's command line for a file of src/."""
+    local, system = include_folders()
+    flags = [clang] + FLAGS + (C_FLAGS if source.endswith(".c") else CPP_FLAGS)
+    if not is_renderware(source):
+        flags += GAME_FLAGS
+        if source.endswith(".cpp"):
+            flags += ["-include", PRECOMPILED]
+    if overlay:
+        flags += ["-ivfsoverlay", overlay]
+    flags += [f"-I{path}" for path in local]
+    for path in system:
+        flags += ["-isystem", path]
+    if syntax_only:
+        return flags + ["-fsyntax-only", source]
+    stem = os.path.relpath(source, ROOT).replace(os.sep, "_").replace("/", "_").rsplit(".", 1)[0]
+    return flags + ["-c", "-o", os.path.join(OUTPUT, "obj", stem + ".obj"), source]
+
+
+def compile_one(clang, source, overlay, syntax_only):
+    """(source, warnings, errors, first error, clang's output)."""
+    result = subprocess.run(command(clang, source, overlay, syntax_only), capture_output=True, text=True,
+                            errors="replace")
+    warnings, errors = [], []
+    for line in result.stderr.splitlines():
+        match = DIAGNOSTIC.match(line)
+        if match:
+            (errors if "error" in match.group(3) else warnings).append(line)
+    if result.returncode and not errors:
+        errors.append(result.stderr.strip().splitlines()[-1] if result.stderr.strip() else f"exit {result.returncode}")
+    return source, warnings, errors, result.stderr
+
+
+def kind(line):
+    """An error or warning without its place and names, to count the common ones."""
+    match = DIAGNOSTIC.match(line)
+    text = match.group(4) if match else line
+    return re.sub(r"'[^']*'", "'_'", text)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument("files", nargs="*", help="files of src/ (default: all of them)")
+    parser.add_argument("--clang", default=os.environ.get("GTASA_CLANG", "clang"),
+                        help="the clang to run (default: GTASA_CLANG, else clang on the PATH)")
+    parser.add_argument("--jobs", type=int, default=os.cpu_count() or 4)
+    parser.add_argument("--syntax-only", action="store_true", help="check the files, without writing objects")
+    parser.add_argument("--errors", type=int, default=15, help="how many of the most common errors to print")
+    parser.add_argument("--verbose", action="store_true", help="print each failing file's diagnostics")
+    parser.add_argument("--show", action="store_true", help="print each file's clang command line, and compile nothing")
+    args = parser.parse_args()
+
+    if not shutil.which(args.clang):
+        sys.exit(f"{args.clang} isn't there: install clang (any recent one) or give --clang")
+    clang = real_clang(args.clang)
+    files = [os.path.abspath(path) for path in args.files] or sources()
+    os.makedirs(os.path.join(OUTPUT, "obj"), exist_ok=True)
+    fixed_headers()
+    overlay = write_overlay()
+    if args.show:
+        for source in files:
+            print(subprocess.list2cmdline(command(clang, source, overlay, args.syntax_only)))
+        return 0
+
+    results = []
+    with concurrent.futures.ThreadPoolExecutor(args.jobs) as pool:
+        for result in pool.map(lambda source: compile_one(clang, source, overlay, args.syntax_only), files):
+            results.append(result)
+            if args.verbose and result[2]:
+                print(result[3], end="")
+
+    counts = collections.Counter()
+    common = collections.Counter()
+    flags = collections.Counter()
+    with open(REPORT, "w", newline="") as f:
+        f.write("file\tresult\twarnings\terrors\tfirst error\n")
+        for source, warnings, errors, _ in results:
+            status = "errors" if errors else "warnings" if warnings else "compiles"
+            counts[status] += 1
+            common.update(set(kind(line) for line in errors))
+            flags.update(set(re.findall(r"\[(-W[^\],]+)", "\n".join(warnings))))
+            first = errors[0].replace("\t", " ") if errors else ""
+            f.write(f"{os.path.relpath(source, ROOT)}\t{status}\t{len(warnings)}\t{len(errors)}\t{first}\n")
+    print(f"{len(results)} files: {counts['compiles']} compile, {counts['warnings']} compile with warnings, "
+          f"{counts['errors']} don't compile ({os.path.relpath(REPORT, ROOT)})")
+    for text, count in common.most_common(args.errors):
+        print(f"  {count:4} files: {text}")
+    if flags:
+        print("warnings: " + ", ".join(f"{flag} ({count} files)" for flag, count in flags.most_common()))
+    return 1 if counts["errors"] else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

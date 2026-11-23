@@ -1,7 +1,10 @@
 #include <rwcore.h>
 #include <rpworld.h>
 
+#include <string.h>
+
 #include "balight.h"
+#include "baworobj.h"
 #include "pipe/p2/mbr/wrldpipe.h"
 
 /* The file's RCS id, which the exe holds with these bytes */

@@ -210,6 +210,9 @@ void _rpD3D9SkinGenericMatrixBlend1Weight(RwInt32 numVertices, const RwUInt32 *m
 /* d3d9device.c's */
 extern RwBool _rwD3D9CPUSupportsSSE;
 
+/* d3d9rendst.c's, not in the SDK's headers */
+RwBool _rwD3D9RenderStateVertexAlphaEnable(RwBool enable);
+
 /* What the original's code shows of its source (rw4, 2026-11-13): the private data is read ahead of the atomic (their
    stores are in that order); the mesh header is read from the geometry again ahead of the instancing call, as
    D3D9AtomicAllInOneNode does; the CPU path takes the resource entry in a local and adds the header's offset once,

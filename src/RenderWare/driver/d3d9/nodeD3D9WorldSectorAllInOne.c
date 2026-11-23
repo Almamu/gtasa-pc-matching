@@ -12,6 +12,9 @@ static const char rcsid[] = "@@@@(#)$Id: //RenderWare/RW36Active/rwsdk/world/pip
 /* A world sector's object type, as the pipelines pass it */
 #define D3D9WORLDSECTORTYPE ((RwUInt8)-1)
 
+/* d3d9rendst.c's, not in the SDK's headers */
+RwBool _rwD3D9RenderStateVertexAlphaEnable(RwBool enable);
+
 /* Static in the SDK's object; a draft below, so the asm's is linked and it's declared here as an extern */
 RwBool D3D9WorldSectorDefaultInstanceCallback(void *object, RxD3D9ResEntryHeader *resEntryHeader, RwBool reinstance);
 
