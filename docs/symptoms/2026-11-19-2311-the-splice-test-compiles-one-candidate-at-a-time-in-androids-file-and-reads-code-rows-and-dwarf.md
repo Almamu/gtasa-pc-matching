@@ -51,3 +51,19 @@ every row and column of libGTASA's, and so did each of sel's eight if/else sites
 Where a line's own whitespace is mixed
 ([11-19-2311](2026-11-19-2311-a-column-that-stays-put-whatever-the-blocks-depth-is-the-lines-own-mixed-whitespace.md)),
 the columns can't decide and the code, location lists and scopes have to.
+
+**Splice the exact text you land, never Android's text with one change (aud34, #3959).** Android's other lines can hide
+a difference in the bytes or in the lists. rck (#3935) backed `CVehicle::DoTailLightEffect`'s `colR = colG = colB =
+0;` with a 712/712 splice, but that splice also kept two things of Android's that ours didn't have: `colG = 0; colB =
+0;` in both light arms, and an else. aud34 spliced the landed text itself. Its lists match libGTASA's exactly. `colR`
+is constant 0 from +0x1f2, `colG` and `colB` are `const_value 0`, and the DIE order is `colR`, `colG`, `colB`. But
+its code is 0/712, because two `movs` swap at +0x236 (the fall-through's zeroes). aud34 then tried the two pieces
+apart. The arm stores alone give 712/712, and so does an else with the three zeroes. An else with only `isLightOn =
+false` gives 0/712. The arm stores are from Android's own passes (#835, #2337, #2359), not a PC-forms wave, so they
+went in (Vehicle.cpp:6162-6176), with cl 13's bytes unchanged. The else stays out, because only a line count fits it
+to libGTASA's rows (`colR = 96 ...` on 10806, the call on 10811), and that is the weakest evidence. The same re-splice
+confirmed rck's `FxManager_c::FreeUpParticle`. The landed `if (...FreePrtFromSystem(pFxSys)) done = true;` gives 62/62
+bytes and libGTASA's lists: `done` constant 0 over [+0x4,+0x10) and 1 over [+0x10,+0x3e), with `pFxSys` in the loop's
+block. Range starts need a word-for-word splice too: objects from `tools/line-diff.py --keep` shift them by a few
+bytes (cro3, #3966,
+[11-23-1432](2026-11-23-1432-a-constant-initialiser-whose-range-libgtasa-starts-at-the-declaration-is-free-under-cl-13-unless-the-locals-address-escapes.md)).

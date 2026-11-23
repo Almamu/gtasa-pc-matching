@@ -513,7 +513,10 @@ float CPlayerPed::GetWeaponRadiusOnScreen()
             fScopeSizeMult *= 0.5f;
     }
 
-    return fScopeSizeMult < 0.2f ? 0.2f : fScopeSizeMult;
+    if (fScopeSizeMult < 0.2f)
+        fScopeSizeMult = 0.2f;
+
+    return fScopeSizeMult;
 }
 
 bool CPlayerPed::PedCanBeTargettedVehicleWise(CPed *pPed)
