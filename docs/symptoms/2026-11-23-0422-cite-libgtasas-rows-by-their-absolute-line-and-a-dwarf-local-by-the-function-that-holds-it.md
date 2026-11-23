@@ -34,3 +34,12 @@ Since then the `#3750` reorder PRs (#3921, #3924) have moved whole functions, so
 `CBulletTraces::Render`'s line went from specialfx.cpp:1318 to 1488 between cvc and this note. Before a PR goes up,
 merge the latest main and re-grep every line you cite in our tree. A function's name and the libGTASA row are the
 parts of a cite that stay true.
+
+**A local of an inlined copy is cited as that copy (aud34, #3959).** An inline that clang expanded into another
+function has its locals in that function's `DW_TAG_inlined_subroutine`. That's valid evidence for the abstract local,
+but its ranges belong to the host, not to the inline's own out-of-line body. `CQuaternion::Slerp`'s five-argument
+form has an out-of-line copy at 450634, where `fAlpha` is D0 over [+0xaa,+0xfa), that is [4506de,45072e). It is also
+inlined into the three-argument `Slerp` at 45074c (call line 290), where `fAlpha` is D0 over [+0x104,+0x154), that is
+[450850,4508a0). So a cite of [450850,4508a0) names the copy inlined into 45074c, as doc35's Slerp file does
+([11-23-1015](2026-11-23-1015-pair-a-local-with-a-differently-named-dwarf-local-by-declaration-line-block-type-and-the-use-rows-columns-and-rename-only-where-one-candidate-is-left.md)).
+Give the host function and the address, as for an overload.

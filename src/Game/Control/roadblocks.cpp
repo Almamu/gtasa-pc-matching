@@ -329,7 +329,7 @@ bool CRoadBlocks::GenerateRoadBlockPedsForCar(CVehicle *pVehicle, int nOrientati
         if (pedType != PEDTYPE_COP)
         {
             Int32 RandomInt = CGeneral::GetRandomNumberInRange(0, 100);
-            eWeaponType weaponType;
+            eWeaponType weaponType = WEAPONTYPE_UNARMED;
 
             if (CGangs::Gang[pedType - PEDTYPE_GANG1].ThirdWeapon)
             {
