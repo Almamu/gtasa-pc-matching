@@ -3699,6 +3699,61 @@ stand-ins replaced, and every fragile function's unit re-paid with backed declar
 definitions go in the reverse of the original's order, `data-rows.py bss` places them, and the bodies go back in their
 headers (ColStore.h's are back).
 
+#### The precompiled header's list, header by header
+
+The list was fitted to the `.bss`, and the function order is a second, independent witness: cl 13 compiles a
+precompiled header's inlines after all of a unit's own functions, and a function that calls one waits for them
+([symptom](symptoms/2026-11-22-2046-cl-13-compiles-the-precompiled-headers-inlines-at-the-end-of-the-unit-and-their-users-wait-for-them.md)).
+pch2 measured both for each header (on e157a57f5): every game unit compiled under the list with that one header out
+(or in), given by `GTASA_PCH_FILE`; its own functions out of place as `link7.py --compare` counts them, with each unit
+that comes out worse given `reorder.py --dry-run` under that list; and its `.bss` symbols against the matching build's
+map. The current list has 827 functions out of place in the game's units, 215 units in order and 2 `.bss` symbols
+out of place (event.cpp's).
+
+| header out | functions out of place (best orders) | `.bss` out of place | order says | `.bss` says |
+|-|-|-|-|-|
+| Timer.h | 816: credits, audiozones, Lines, worldscan to 0, none worse | Timer.cpp 0 to 4 | out | in |
+| Clock.h | 826 (Ped.cpp 21 to 20) | Clock.cpp 0 to 2 | out, by 1 | in |
+| FileMgr.h | 826 (Ped.cpp) | FileMgr.cpp 0 to 2 | out, by 1 | in |
+| Draw.h | 826 (Ped.cpp) | Draw.cpp 0 to 4 | out, by 1 | in |
+| TxdStore.h | 826 (Ped.cpp) | TxdStore.cpp 0 to 1 | out, by 1 | in |
+| Streaming.h | 821: audiozones, Lines, worldscan to 0; Matrix.cpp 8 to 9 | streaming.cpp 0 to 6 | out | in |
+| AnimManager.h alone | 771: carctrl 35 to 24, Population 12 to 7, TaskJumpFall 9 to 2, AnimBlend*.cpp to 0; AnimBlendSequence 1 to 2 | AnimManager.cpp 0 to 1 | out | in |
+| AnimManager.h and its closure (AnimBlend*.h, Quaternion.h) | 759 | AnimManager.cpp 0 to 1 | out | in |
+| CutsceneMgr.h | 827 | CutsceneMgr.cpp 0 to 5 | nothing | in |
+| Renderer.h | 827 | Renderer.cpp 0 to 1 | nothing | in |
+| specialfx.h alone | 853: TaskEmergencyServices 1 to 12, PedIntelligence 16 to 26 | specialfx.cpp 0 to 2 | in | in |
+| specialfx.h and matrix.h | 894: Camera 68 to 78, fx 0 to 11 | specialfx.cpp 0 to 2 | in | in |
+| pointlights.h | 827 | PointLights.cpp 0 to 1 | nothing | in |
+| weather.h alone | 837: AESoundManager 0 to 8 | none | in | nothing |
+| weather.h and its audio closure | 819 | none | out | nothing |
+| PC_PlantsMgr.h | 827 | none | nothing | nothing |
+| CustomCarEnvMapPipeline.h | 846: CustomBuildingDNPipeline 0 to 9, CustomCarEnvMapPipeline 3 to 11 | CustomCarEnvMapPipeline.cpp 0 to 1 | in | in |
+| shopping.h | 827 | shopping.cpp 0 to 1 | nothing | in |
+| tag.h | 827 | tag.cpp 0 to 1 | nothing | in |
+| entryexits.h | 829: entryexits 1 to 3 | entryexits.cpp 0 to 4 | in | in |
+| ColStore.h | 826: ColStore 3 to 2 | ColStore.cpp 0 to 1 | out, by 1 | in |
+| stuntjump.h | 827 | stuntjump.cpp 0 to 1 | nothing | in |
+| loadingscreen.h (and sprite2d.h) | 826 (828) | loadingscreen.cpp 0 to 1 | nothing | in |
+
+Put in, none of the most-included headers that don't reach Camera.h, handlingMgr.h, GenericGameStorage.h or windows.h
+comes out better, nor any `.bss`: Game.h, KeyGen.h, MemoryMgr.h, Pools.h, Stats.h, Store.h, Wanted.h and player.h
+change nothing; Pad.h 830, Debug.h, TaskManager.h, WeaponInfo.h and script.h 829, ColModel.h and pathfind.h 833,
+PtrList.h 834, World.h 836 (World.cpp's `.bss` 0 to 1), AnimBlendAssociation.h 836, handy.h 839, PedIntelligence.h
+841, General.h 854, Placeable.h 920. Whole lists: empty 832 with the definitions as they are; only the maths headers
+(Vector.h, Maths.h, Quaternion.h, matrix.h, Rect.h, Vector2D.h) 734 with the best orders, the fewest of any list, and
+with it 18 of the 19 class headers' files' `.bss` out of order (41 symbols); the list less Timer.h, Streaming.h and
+AnimManager.h 743.
+
+**So no change has both kinds of evidence behind it, and the list stays as it is.** Where they agree, it's on keeping a
+header (specialfx.h, CustomCarEnvMapPipeline.h, entryexits.h; the rest have only the `.bss`'s word). Where the order
+has something to say against a header, the `.bss` says the opposite, for Timer.h, Streaming.h and AnimManager.h most
+of all, and for weather.h the order's case is against Android's own include of AEWeatherAudioEntity.h, as weather.h on
+its own comes out worse. What both say together is about cl, not the list: in the original, the class headers'
+accessors neither touched their statics first nor made their callers wait, and the maths headers' inlines did wait.
+cl 13 as build.py runs it gives a precompiled inline both properties at once, whatever its kind
+([symptom](symptoms/2026-11-23-0053-the-order-and-the-bss-disagree-on-every-class-header-of-the-precompiled-header.md)).
+
 ## Inline copies and function order
 
 The out-of-line copies cl emits of inline functions sit ahead of each file's own functions, so they say which file a
