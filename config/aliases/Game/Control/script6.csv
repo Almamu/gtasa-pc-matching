@@ -25,7 +25,7 @@ name,label
 ?bDisableRemoteDetonation@CVehicle@@2_NA,_ZN8CVehicle24bDisableRemoteDetonationE
 ?bMissionPackGame@CGame@@2EA,_ZN5CGame16bMissionPackGameE
 ?gString@@3PADA,gString
-?m_aCheatsActive@CCheat@@2PAEA,_ZN6CCheat15m_aCheatsActiveE
+?m_aCheatsActive@CCheat@@1PAEA,_ZN6CCheat15m_aCheatsActiveE
 ?m_bUseMouse3rdPerson@CCamera@@2_NA,_ZN7CCamera20m_bUseMouse3rdPersonE
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?ms_cutsceneProcessing@CCutsceneMgr@@0_NA,_ZN12CCutsceneMgr21ms_cutsceneProcessingE

@@ -316,14 +316,18 @@ public:
     uint8 m_bLightOnFL : 1;
     uint8 m_bLightOnRR : 1;
     uint8 m_bLightOnRL : 1;
+protected:
     RwTexture *pCustomPlateTexture;  // 0x588
     float fSteer;  // 0x58c
+public:
     int32 m_baseVehicleType;  // 0x590
     int32 m_vehicleType;  // 0x594
     Int16 m_remapTxdIndex;  // 0x598: Android's m_remapTxdName, an index here (CObject::SetRemapTexture)
     Int16 m_newRemapTxdIndex;  // 0x59a: Android's m_newRemapTxdName
+protected:
     RwTexture *m_pRemapTexture;  // 0x59c
 
+public:
     CVehicle(UInt8 CreatedBy);
     // the virtuals are in the order of _ZTV8CVehicle: cl puts each overload pair the other way round
     virtual ~CVehicle();  // vtable 0

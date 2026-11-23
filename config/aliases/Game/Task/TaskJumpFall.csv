@@ -129,7 +129,7 @@ name,label
 ?g_surfaceInfos@@3VSurfaceInfos_c@@A,g_surfaceInfos
 ?gpBloodPoolTex@@3PAURwTexture@@A,gpBloodPoolTex
 ?m_FrameCounter@CTimer@@2IA,_ZN6CTimer14m_FrameCounterE
-?m_aCheatsActive@CCheat@@2PAEA,_ZN6CCheat15m_aCheatsActiveE
+?m_aCheatsActive@CCheat@@1PAEA,_ZN6CCheat15m_aCheatsActiveE
 ?m_aTempColPts@CWorld@@2PAVCColPoint@@A,unk_b9acd0
 ?m_bUseMouse3rdPerson@CCamera@@2_NA,_ZN7CCamera20m_bUseMouse3rdPersonE
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE

@@ -645,7 +645,9 @@ public:
     static void RemoveAnimBlockRefWithoutDelete(int32 index);
     static int32 GetNumRefsToAnimBlock(int32 index);
     static CAnimBlock ms_aAnimBlocks[180];
+protected:
     static CAnimManager::AnimAssocDefinition ms_aAnimAssocDefinitions[145];
+public:
     static CAnimBlendHierarchy ms_aAnimations[2500];
 protected:
     static CAnimBlendAssociation *AddAnimationAndSync(RpClump *pClump, CAnimBlendAssociation *pSyncAnim,

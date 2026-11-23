@@ -102,7 +102,9 @@ public:
     static Int32 MaxNumberOfPedsInUse;
     static Int32 NumMiamiViceCops;
     static UInt16 m_PedGroups[57][21];
+private:
     static Int16 m_nNumPedsInGroup[57];
+public:
     static UInt32 m_TranslationArray[33][3];
     static Int32 CurrentWorldZone;
     static Int32 m_AllRandomPedsThisType;
@@ -165,8 +167,10 @@ public:
         }
         return false;
     }
+private:
     static UInt16 m_CarGroups[34][23];
     static Int16 m_nNumCarsInGroup[34];
+public:
     static CLoadedCarGroup m_AppropriateLoadedCars;
     static CLoadedCarGroup m_InAppropriateLoadedCars;
     static CLoadedCarGroup m_LoadedBoats;

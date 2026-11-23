@@ -99,6 +99,7 @@ public:
 // mission
 class CGangWarsSaveStructure
 {
+public:
     bool m_bGangWarsActive;
     Int32 m_State;
     UInt32 m_TimeStarted;

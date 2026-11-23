@@ -348,7 +348,7 @@ name,label
 ?bHasDisplayedPlayerQuitEnterCarHelpText@CPlayerPed@@2_NA,_ZN10CPlayerPed39bHasDisplayedPlayerQuitEnterCarHelpTextE
 ?g_ikChainMan@@3VIKChainManager_c@@A,g_ikChainMan
 ?m_FrameCounter@CTimer@@2IA,_ZN6CTimer14m_FrameCounterE
-?m_aCheatsActive@CCheat@@2PAEA,_ZN6CCheat15m_aCheatsActiveE
+?m_aCheatsActive@CCheat@@1PAEA,_ZN6CCheat15m_aCheatsActiveE
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?m_vehicleAnimGroups@CVehicleAnimGroupData@@2PAVCVehicleAnimGroup@@A,_ZN21CVehicleAnimGroupData19m_vehicleAnimGroupsE
 ?miCjCiggy@@3GA,_miCjCiggy

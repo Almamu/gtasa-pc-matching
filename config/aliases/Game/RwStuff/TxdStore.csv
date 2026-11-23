@@ -8,9 +8,9 @@ name,label
 ?RwTexDictionaryGtaStreamRead1@@YAPAURwTexDictionary@@PAURwStream@@@Z,_Z29RwTexDictionaryGtaStreamRead1P8RwStream
 ?RwTexDictionaryGtaStreamRead2@@YAPAURwTexDictionary@@PAURwStream@@PAU1@@Z,_Z29RwTexDictionaryGtaStreamRead2P8RwStreamP15RwTexDictionary
 ?RwTexDictionaryGtaStreamRead@@YAPAURwTexDictionary@@PAURwStream@@@Z,_Z28RwTexDictionaryGtaStreamReadP8RwStream
-?ms_lastSlotFound@CTxdStore@@2HA,_lastTxdIndex
+?ms_lastSlotFound@CTxdStore@@0HA,_lastTxdIndex
 ?ms_pStoredTxd@CTxdStore@@2PAURwTexDictionary@@A,_savedTexDictionary
-?ms_pTxdPool@CTxdStore@@2PAV?$CPool@UTxdDef@@U1@@@A,_ZN9CTxdStore11ms_pTxdPoolE
+?ms_pTxdPool@CTxdStore@@0PAV?$CPool@UTxdDef@@U1@@@A,_ZN9CTxdStore11ms_pTxdPoolE
 _RwStreamFindChunk,_Z17RwStreamFindChunkP8RwStreamjPjS1_
 _RwStreamOpen,_Z12RwStreamOpen12RwStreamType18RwStreamAccessTypePKv
 _RwTexDictionaryCreate,_Z21RwTexDictionaryCreatev

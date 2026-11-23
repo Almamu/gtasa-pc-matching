@@ -64,7 +64,7 @@ name,label
 ?fCameraHeadingWhenPlayerIsAttached@CTheScripts@@2MA,_ZN11CTheScripts34fCameraHeadingWhenPlayerIsAttachedE
 ?gFireManager@@3VCFireManager@@A,gFireManager
 ?g_interiorMan@@3VInteriorManager_c@@A,g_interiorMan
-?m_CurrLevel@CTheZones@@2W4eLevelName@@A,_ZN9CTheZones11m_CurrLevelE
+?m_CurrLevel@CTheZones@@0W4eLevelName@@A,_ZN9CTheZones11m_CurrLevelE
 ?m_aSpecialHydraulicData@CVehicle@@2PAUtHydraulicData@@A,unk_c1cb60
 ?m_bWaterFogScript@CWaterLevel@@2_NA,_ZN11CWaterLevel17m_bWaterFogScriptE
 ?ms_entryExitStackPosn@CEntryExitManager@@2HA,_ZN17CEntryExitManager21ms_entryExitStackPosnE

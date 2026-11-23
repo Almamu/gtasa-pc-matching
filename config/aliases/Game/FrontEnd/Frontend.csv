@@ -173,7 +173,7 @@ name,label
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?m_snTimeInMillisecondsPauseMode@CTimer@@2IA,_ZN6CTimer31m_snTimeInMillisecondsPauseModeE
 ?ms_Slots@CGenericGameStorage@@0PAHA,unk_c16ebc
-?ms_lodDistScale@CRenderer@@2MA,_ZN9CRenderer15ms_lodDistScaleE
+?ms_lodDistScale@CRenderer@@1MA,_ZN9CRenderer15ms_lodDistScaleE
 ?setGamma@CGamma@@QAEXM_N@Z,_CGamma__setGamma
 ?startUtraxThread@CUserTracksStuff@@QAE_NXZ,_ZN16CUserTracksStuff16startUtraxThreadEv
 ?D3DPoolsReleaseTextures@@YAXH@Z,sub_7305e0
