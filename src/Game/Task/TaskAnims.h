@@ -58,6 +58,8 @@ private:
 class CDefaultAnimCallback
 {
 public:
+    // libGTASA's DWARF declares this (TaskAnims.h:92); no libGTASA unit defines it
+    CDefaultAnimCallback();
     static void DefaultAnimCB(CAnimBlendAssociation *pAnim, void *pData) {}
 };
 

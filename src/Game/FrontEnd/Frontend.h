@@ -338,6 +338,10 @@ public:
     void DoGameResume();
     void LoadSettings();
     void SetDefaultPreferences(int8 ScreenToDefault);
+    // libGTASA's DWARF declares this (Frontend.h:461 private); no libGTASA unit defines it
+private:
+    void RenderHeadingOptionsMenu(bool8);
+public:
     bool8 CheckFrontEndUpInput();
     bool8 CheckFrontEndDownInput();
     bool8 CheckFrontEndLeftInput();

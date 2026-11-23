@@ -120,6 +120,9 @@ enum
 // AsciiToGxtCharPKcPc), and the strings handed to them are char arrays. The characters compare unsigned.
 class CFont
 {
+public:
+    // libGTASA's DWARF declares this (font.h:244); no libGTASA unit defines it
+    CFont();
 protected:
     static CFontSize Size[2];
     // two on PC, where Android has three: its static initialiser (854dc0) constructs two, and PS2Sprite follows 8 bytes on

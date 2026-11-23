@@ -42,6 +42,8 @@ typedef enum
 class CHud
 {
 public:
+    // libGTASA's DWARF declares this (hud.h:200); no libGTASA unit defines it
+    CHud();
     // m_ZoneState's values (the DWARF's anonymous enum in the class, hud.h:136), also m_VehicleState's and the
     // fading HUD items'
     enum

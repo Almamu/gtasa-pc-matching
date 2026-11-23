@@ -12,6 +12,8 @@ class CVehicle;
 class CTrainDoor
 {
 public:
+    // libGTASA's DWARF declares this (door.h:47); no libGTASA unit defines it
+    CTrainDoor();
     float fMaxTrans;
     float fMinTrans;
     bool bPositive;
