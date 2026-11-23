@@ -214,12 +214,12 @@ void CTaskComplexEnterCar::GetCameraStickModifier(CPed *pPed, float fCamDist, fl
 
 // The vehicle the camera has to keep clear of, while the ped is at or in it.
 // libGTASA's rows: an early `return NULL` for each of m_pTargetVehicle and GetSubTask() (1981:5, 1984:5), nSubTaskType
-// declared at function scope (1987:21), and one condition a line. PC compares the types one by one in this order, which
-// cl 13 never gives a switch (it sorts the cases into a tree), so PC's is the `||` chain (fmt, 2026-11-23; was FAKEMATCH
-// #3818, an invented bAvoid flag). (rvs) libGTASA's jump table sits at 1990:2: clang puts a chain it folds into a
-// switch at its first `||`, here leading the second line at the if's column. The braced return (2006:10) and the
-// closing brace (2010:1) place the rest; an r15c splice of this text gives every row. Was an RV note (fmt): with the
-// `||` at the line ends, the row was at the first one's column on the if's line
+// declared at function scope (1987:21), and one condition a line. PC compares the types one by one in this order,
+// which cl 13 never gives a switch (it sorts the cases into a tree), so PC's is the `||` chain (fmt, 2026-11-23; was
+// FAKEMATCH #3818, an invented bAvoid flag). (rvs) libGTASA's jump table sits at 1990:2: clang puts a chain it folds
+// into a switch at its first `||`, here leading the second line at the if's column. The braced return (2006:10) and
+// the closing brace (2010:1) place the rest; an r15c splice of this text gives every row. Was an RV note (fmt): with
+// the `||` at the line ends, the row was at the first one's column on the if's line
 CVehicle *CTaskComplexEnterCar::GetCameraAvoidVehicle()
 {
     if (m_pTargetVehicle == NULL)
