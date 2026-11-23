@@ -58,3 +58,44 @@ declaration is ours alone. sprite2d.h's extern was a convenience from #666; movi
 took 710d50's key out of the `.pch`, cost one symbol more, and let the payment sit anywhere after weather.h's audio
 headers. il-dump by name against the matching branch, unit by unit, shows it at once: every unit +0, the one that
 owns the moved symbol +1 on its own text, and only the precompiled header's symbols after the payment moved.
+
+## Second ruling: only what PC has (held)
+
+**Asked:** the maintainer ruled that PC_PlantsMgr.h's two `_ProcessEntryCollisionData` and tag.h's `RenderCB` don't
+count either: PC has `_ProcessEntryCollisionDataSections` and `RenderTagForPC` instead, and a payment may only declare
+things PC has (code, data or a symbol in the exe). Remove them and find 8 more.
+
+**Outcome:** nothing fits, so #3905 is held again. Those three are out, and the branch pays 11 of the 19:
+weather.h's five `Stored_` statics and `bLoadingScene`. At -8, try-func on the 14 fragile units fails three:
+ControllerConfig.cpp's 52fe10 (room -1..+1), Init_overlay.cpp's 5bd830 (-2..+15) and PedGroup.cpp's 5f8180 (-1..+4).
+The other eleven units pass. So build.py won't match on this tree.
+
+**Where I looked** (the precompiled header's order after weather.h's audio include: weather.h's body, PC_PlantsMgr.h,
+CustomCarEnvMapPipeline.h, shopping.h, tag.h, entryexits.h, Rect.h, Vector2D.h, ColStore.h, stuntjump.h,
+loadingscreen.h, sprite2d.h):
+- Every identifier in Android's and the DWARF's versions of those headers, against ours: all that's missing is
+  mobile or RW-internal includes (Endianness.h, RWMBR SDK files, OSWrapper.h, arch64define.h), the ruled-out
+  declarations, comment words, and the following.
+  - Rect.h: `CRect(const CVector2D, float, float)` (4), `operator+=(const CVector2D &)` (2), `IsInside(const CRect &)`
+    (2), `DoesIntersect(const CVector2D &, float, float)` (4), and `Width()`/`Height()` with Android's bodies (4 each).
+    PC has no copy and no caller of any of them. Its one CRect function besides operator+= (404200) is `Add(float,
+    float)` (5327f0, matched), and nothing in our PC source writes `fabs(right - left)` out. Android's Width/Height
+    callers are mobile (darkel.cpp's widget timers, loadingscreen.cpp's splash crop, HoldEffect.cpp).
+  - CustomCarEnvMapPipeline.h: `PreRenderUpdate` (an empty body on Android, called by CCarFXRenderer::PreRenderUpdate,
+    which PC lacks), `CreateCustomOpenGLObjPipe` and the four `GetEnvMapPipe*DataPtr*` accessors (no such functions in
+    PC's 5d8060-5da610 run, whose matched names are all declared or the file's own).
+  - loadingscreen.h: `DoPCScreenChange/2` (Android's two arguments; PC's has one).
+- PC's names (config/functions.csv, config/labels, config/aliases, config/data) for every class of those headers,
+  against what our headers declare: the hits are already declared under their matched names (CWeather__forceWeather
+  is ForceWeather, CWeather__LastRainCheck is StreamAfterRainTimer, CColStore__Resize is CRect::operator+=,
+  CRect__includePoint is Add) or are placeholders for declared statics (m_bRain, m_fFogDensity).
+- Ahead of the audio headers (col's limit for 4e6f60, measured there for 43..63 only), the PC-real pool is no bigger.
+  matrix.h's missing members are the CVector overloads (`SetScale`, `SetRotate` and `Scale(const CVector &)`), which PC
+  doesn't have (it has SetScale(float), SetScale(fff), SetRotate(fff) and SetRotate(const CQuaternion &), all
+  declared). `CCompressedMatrix` isn't PC's: it has only CCompressedMatrixNotAligned. `operator*(const CMatrix &,
+  const CVector &)` (59c890) is PC's and Android has it in Vector.h:145, but ours is in matrix.h, so moving it home
+  pays 0. CMirrors::RenderMirrorBuffer/1 and CDraw::SetFOV/2 are mobile signatures. The rest is col's mobile list.
+
+**What would unblock it:** a PC-real declaration of 8 symbols (or 8 + 64k) after weather.h's audio headers, or a way
+to keep the CPool instances' 18 in the `.pch`. Another option is a backed change that moves 52fe10's, 5bd830's and
+5f8180's units by -8 on their own, though their windows have no room for it.

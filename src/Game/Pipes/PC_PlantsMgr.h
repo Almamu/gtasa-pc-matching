@@ -122,11 +122,7 @@ private:
     static CPlantColEntEntry *_ColEntityCache_FindInCache(CEntity *pEntity);
     static CPlantColEntEntry *_ColEntityCache_Add(CEntity *pEntity, bool8 bCheckCacheFirst);
     static void _ColEntityCache_Remove(CEntity *pEntity);
-    // the two _ProcessEntryCollisionData are the DWARF's (PC_PlantsMgr.h, in this order), which no unit defines, here
-    // as part of the count paid for the hdrstop precompiled header (#3750, weather.h's Stored_ statics say more)
-    static bool8 _ProcessEntryCollisionData(CPlantColEntEntry *);
     static bool8 _UpdateLocTris(const CVector &camPos, int32 iTriProcessSkipMask);
-    static bool8 _ProcessEntryCollisionData(CPlantColEntEntry *, const CVector &, int32);
     static bool8 _ProcessEntryCollisionDataSections(CPlantColEntEntry *pEntry, const CVector &camPos,
                                                     int32 iTriProcessSkipMask);
     static void _ProcessEntryCollisionDataSections_AddLocTris(CPlantColEntEntry *pEntry, const CVector &camPos,

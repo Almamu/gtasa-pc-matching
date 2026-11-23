@@ -87,8 +87,9 @@ public:
     static float Earthquake;
     // Android's header has these five here (weather.h:87-91, the DWARF's too), as part of the count paid when the
     // precompiled header came to be made through #pragma hdrstop (#3750): its CPool instances' 18 symbols and sprite2d.h's
-    // TempBufferRenderIndexList, now only where Android declares it (Sprite.h), left the .pch. These 10, PC_PlantsMgr.h's
-    // 6, tag.h's 2 and loadingscreen.h's bLoadingScene give the 19 back to every unit
+    // TempBufferRenderIndexList, now only where Android declares it (Sprite.h), left the .pch. These 10 and
+    // loadingscreen.h's bLoadingScene give 11 of the 19 back to every unit; nothing PC has is left to pay the other 8
+    // (hdr2's journal 2026-11-23-1400), so the change is held
     static Int16 Stored_OldWeatherType;
     static Int16 Stored_NewWeatherType;
     static float Stored_InterpolationValue;
