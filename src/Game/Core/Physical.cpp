@@ -511,13 +511,16 @@ void CPhysical::ApplyFrictionForce(CVector vecForce, CVector vecOffset)
     }
 }
 
+// SetWasPostponed(false) here and in ProcessControl, where Android clears the bit itself: the original has
+// CEntity::SetWasPostponed's copy (542020) among this file's, between GetIsInSafePosition's and SetHasHitWall's, and
+// these two are the only places this file writes the bit (#3751)
 void CPhysical::SkipPhysics()
 {
     if (!GetIsTypePed() && m_info.nType != ENTITY_TYPE_VEHICLE)
         m_nPhysicalFlags.bIsInWater = false;
     SetHasContacted(false);
     m_nFlags.bIsInSafePosition = false;
-    m_nFlags.bWasPostponed = false;
+    SetWasPostponed(false);
     SetHasHitWall(false);
 
     if (m_info.nStatus != STATUS_SIMPLE)
@@ -2279,7 +2282,7 @@ void CPhysical::ProcessControl()
         m_nPhysicalFlags.bIsInWater = false;
     SetHasContacted(false);
     m_nFlags.bIsInSafePosition = false;
-    m_nFlags.bWasPostponed = false;
+    SetWasPostponed(false);
     SetHasHitWall(false);
 
     if (m_info.nStatus != STATUS_SIMPLE)

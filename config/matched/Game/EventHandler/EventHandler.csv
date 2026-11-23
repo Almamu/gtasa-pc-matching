@@ -7,7 +7,6 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 492ef0,src/Game/EventHandler/EventHandler.cpp,??_GCTaskComplexDiveFromAttachedEntityAndGetUp@@UAEPAXI@Z,matching,32,90,,,,
 492f10,src/Game/EventHandler/EventHandler.cpp,??1CTaskComplexDiveFromAttachedEntityAndGetUp@@UAE@XZ,matching,16,90,,,,
 4abca0,src/Game/EventHandler/EventHandler.cpp,?HasKilledPed@CEventDamage@@QBE_NXZ,matching,32,90,,,,
-4abd10,src/Game/EventHandler/EventHandler.cpp,?GetTargetPosAtHeardTime@CEventSoundQuiet@@QBEABVCVector@@XZ,matching,16,90,,,,
 4abea0,src/Game/EventHandler/EventHandler.cpp,?GetSenseRange@CPedIntelligence@@QBEMXZ,matching,48,90,,,,
 4b7e50,src/Game/EventHandler/EventHandler.cpp,?GetTargetRange@CWeaponInfo@@QAEMXZ,matching,16,90,,,,
 4b7e60,src/Game/EventHandler/EventHandler.cpp,??0CEventHandlerHistory@@QAE@XZ,matching,32,90,,,,
