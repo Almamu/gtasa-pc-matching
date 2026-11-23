@@ -1138,7 +1138,13 @@ void CStats::BuildStatLine(char *TEXT, void *NumberPtr, Int32 bNumberIsFloat, vo
             case NUMBER_IS_WEIGHT:
                 inum1 = *(Int32 *)NumberPtr;
                 if (CLocalisation::Metric())
-                    sprintf(gString2, "%dkgs", 0.4536f * inum1);
+                    // RV: libGTASA's row 1534 converts this argument to int (vcvt.s32.f32 at :43, mobile's fix of the
+                    // %d), but PC's fild/fmul/fstp qword passes the float, so its bytes rule the conversion out. The
+                    // row doesn't show the product's order: its multiply, the 0.4536 load and inum1's int->float all
+                    // sit at :45, which only a one-column macro puts together (r15c, conversion/multiply/inum1:
+                    // `(Int32)(inum1 * 0.4536f)` :42/:49/:43, `(Int32)(0.4536f * inum1)` :42/:51/:53). Android's
+                    // order, as before #3889.
+                    sprintf(gString2, "%dkgs", inum1 * 0.4536f);
                 else
                     sprintf(gString2, "%dlbs", inum1);
                 break;
