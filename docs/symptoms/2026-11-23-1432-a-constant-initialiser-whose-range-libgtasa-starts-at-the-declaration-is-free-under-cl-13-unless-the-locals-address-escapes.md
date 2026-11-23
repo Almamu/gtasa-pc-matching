@@ -46,3 +46,30 @@ their ranges as offsets from its start. The leads are in `cro-result.txt` and `c
 whose entries Android's own text doesn't reproduce. For 285 of them, Android's compile has no constant entry at all,
 for example `GetDefaultCopCarModel`'s `desiredCopCar`, 0x20b from +0x18. Each of those is a constant assignment that
 both texts lack or place somewhere else.
+
+**The second round (cro2, #3957).** cro2 sorted cro's 817 locals by where libGTASA's first constant range starts. It
+starts at the declaration's own program point when the instruction before the range belongs to a line above
+`decl_line` and the one at its start to a line at or after it. There were 66 such locals with no initialiser in ours
+and 173 that ours already initialises. For the other 509 the range starts later (`~/.cache/gtasa-pc/fm/cro2/tri1.txt`).
+For the 66, `kit/sp2.py` splices `= k` at Android's declaration, compiles it with r15c and compares the start offset.
+cro2 landed 29 locals in 22 functions that way, each with the same bytes. Fifteen are audio locals (`= 1.0f`, `= -1`,
+`= -100.0f`, `= 0`). One is `CRenderer::ScanSectorList`'s `i` (Renderer.cpp:1026), which is 5 over [+0x14,+0x172) and then 4.
+Ours set `i = 5;` just before the loop, and a splice of that gives no such range, so it is now `int32 i = 5;`.
+
+Two more locals are tagged #3818, because the backed form changes bytes that PC's bytes don't rule out:
+
+- `CAEVehicleAudioEntity::ProcessPlayerTrainBrakes`' `fLinearSpeed` (DIE 9543) is 0 over [+0x20,+0x42). That is
+  Android's `= 0.0f` with no else, and ours sets it in an if/else, which gives no such range. Android's form is 29 bytes
+  off from +0xf (AEVehicleAudioEntity.cpp:6874).
+- `COMMAND_GET_SEQUENCE_PROGRESS`' `iProgress` (1634) is -1 over [+0x16b6,+0x16d2). That is Android's `int iProgress =
+  -1;` with a single `!=` test, and it is 4848 bytes off from +0x33 (script9.cpp:1121-1125).
+
+One more escaping address got an RV note. `CFont::ProcessCurrentString`'s `PreviousColourTokenUsed` (1526) is 0 from
++0x3c, and its address goes to `ParseToken`. As an initialiser it is 716 bytes off from +0x11 (font.cpp:1205-1208). The
+range didn't pick a form there anyway. Under r15c, ours, an assignment after the colour copy, also starts it at
++0x3c, as with `Gang` above. The same holds for `CCarCtrl::PickNextNodeRandomly`'s `bComingOutOfOneWayStreet` (5037,
+0 from +0x12 and then 1). Ours assigns `false` as the first statement after the declarations (carctrl.cpp:5416), which
+is the same program point, and cro2 found the same for the streaming `radius` locals, `CText::Load` and
+`CCoronas::Update`. Those stay undetermined. Where a splice of Android's initialiser doesn't give libGTASA's list
+(`WeaponReload`'s `SoundID`, whose body in libGTASA is mobile's, `IsRespondingToEvent`'s `b` at +0xa against +0x14,
+`PlayIdleAnimations`' `bFoundAnim`), nothing was changed.

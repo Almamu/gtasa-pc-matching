@@ -41,10 +41,10 @@ void CPedType::LoadPedData()
     char *pToken;
     char aString[32];
     char *seps = (char *)" ,\t";
-    uint32 nHates;
-    uint32 nDislikes;
-    uint32 nLikes;
-    uint32 nRespects;
+    uint32 nHates = 0;
+    uint32 nDislikes = 0;
+    uint32 nLikes = 0;
+    uint32 nRespects = 0;
     ePedType currentPed = PEDTYPE_LAST_PEDTYPE;
 
     fid = CFileMgr::OpenFile("DATA\\PED.DAT", "r");

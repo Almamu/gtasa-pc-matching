@@ -328,7 +328,7 @@ bool8 CCustomCarPlateMgr::LoadPlatecharsetDat(const char *pFilename, uint8 *pDst
     uint32 pDestPalCount = 0;
 
     char *pLine;
-    uint32 tokenCount;
+    uint32 tokenCount = 0;
     int32 lineCount = 0;
 
     while ((pLine = CFileLoader::LoadLine(fid)) != NULL)

@@ -44,3 +44,6 @@ the member. A load on the getter's header line is a switch on the getter: `CBoat
 (GetModelIndex()) { case MODEL_MARQUIS: ... }`, same bytes (boat.cpp:234).
 ([11-23-1237](2026-11-23-1237-a-getter-against-a-member-read-is-settled-by-a-main-file-row-at-the-members-load-column-not-by-a-missing-inlined-record.md)
 has the getter-against-member side of the same row.)
+
+swi's sweep of every paired test, with its if-converted, body-row and chance-pair rules and the one switch that became
+an `if`, is in [11-23-1635](2026-11-23-1635-a-compare-at-the-switch-keywords-column-is-a-one-case-switch-even-if-converted-or-on-an-inlined-getter-and-the-case-bodys-row-three-lines-down-confirms-it.md).

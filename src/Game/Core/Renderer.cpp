@@ -300,14 +300,14 @@ void CRenderer::ConstructPtrList(Int32 BlockX, Int32 BlockY)
 
 void CRenderer::ScanSectorList_ListModels(Int32 BlockX, Int32 BlockY)
 {
-    int32 i;
+    int32 i = 5;
     CPtrNode *pNode;
 
     ConstructPtrList(BlockX, BlockY);
 
     CPtrList **ppPtrListArray = (CPtrList **)PC_Scratch;
 
-    for (i = 0; i < 5; i++)
+    while (i--)
     {
         if (*ppPtrListArray)
         {
