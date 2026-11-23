@@ -92,18 +92,18 @@ are still open. A cast of ours with no DIE in the unit (`FindPlayerTrain`'s `(CT
   and 2855:9, so the second `if (pTask)` is one tab deeper than the first. The second `FindTaskActiveByType` is inlined
   at call line 2854, and the AsPassenger local is at 2857, in a block of its own. So the AsDriver task gets its own
   `if (pTask) { CTaskComplexEnterCarAsDriver *pTaskEnterCar = ...; }` arm, and the passenger search sits in its `else`
-  (Vehicle.cpp:5169-5183). Read a merged second arm off its `if`'s indentation and its call line, not off a second
+  (Vehicle.cpp:5171-5185). Read a merged second arm off its `if`'s indentation and its call line, not off a second
   inlined call.
 - **A constant store's row is at the column where the right-hand side starts**, so one column off from our spelling is
   the cast's spacing. In `ProcessCommands2000To2099`, SET_HELI_BLADES_FULL_SPEED stores 0.22f at row
   script11.cpp:3095:53 (the `movw` at 3371e0). `\t\t\t((CHeli*)pVehicle)->m_aWheelAngularVelocity[1] = 0.22f;` puts
   the constant at 53, `(CHeli *)` puts it at 54, and Android's type, `(CAutomobile*)`, puts it at 59. The plane
   arm's 3097:42 fits `(CPlane*)` the same way. That author wrote no space before the `*`. Ours keeps the file's
-  `(CHeli *)` (script11.cpp:2429), as the column only settles the type. The same count tells const from non-const in
+  `(CHeli *)` (script11.cpp:2435), as the column only settles the type. The same count tells const from non-const in
   `CUpsideDownCarCheck::IsCarUpsideDown`. Rows script.cpp:1544:58 and 1546:52 put each `nNoOfContactWheels` right
   after `((CAutomobile *)pVehicleToCheck)->` and `((CBike *)pVehicleToCheck)->` with two tabs, and the const forms
-  would give 64 and 58. That agrees with the unit having no `const CAutomobile *` or `const CBike *` (script.cpp:254,
-  256).
+  would give 64 and 58. That agrees with the unit having no `const CAutomobile *` or `const CBike *` (script.cpp:256,
+  258).
 
 cst2's other landings follow the const rules above. `CTaskCategories::IsFleePedTask` initialises the DWARF's const
 local (133) from a non-const cast. `CRunningScript::GivePedScriptedTask` casts to `const CEventScriptCommand *`, as
