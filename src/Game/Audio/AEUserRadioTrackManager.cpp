@@ -1,6 +1,11 @@
-// PC only, not in Android: the user track player (the asm's userTracksStuff, b6b970), which scans "User Tracks" in My
-// Documents into sa-ufiles.dat (the paths) and sa-utrax.dat (where each one is in it), and makes a decoder for one.
-// Written from the asm. The member names are what the labels and the other files' declarations already call them.
+// PC only: the user track player (the asm's userTracksStuff, b6b970), which scans "User Tracks" in My Documents into
+// sa-ufiles.dat (the paths) and sa-utrax.dat (where each one is in it), and makes a decoder for one. Written from the
+// asm. The member names are what the labels and the other files' declarations already call them.
+// The file is named after libGTASA's AEUserRadioTrackManager.cpp, a unit with no code and only the C library's types in
+// its DWARF, as AEPCBankLoader.cpp's and AEPCTrackLoader.cpp's are (#3751), so all of it is under a PC define. The
+// original's objects sort in plain ASCII order within a folder, and this object's code (4f2ee0), .rdata (860178), EH
+// tables (8934e4), .data (8cbab8), .bss (b6b96c) and initialisers (84cd40) all sit between AETwinLoopSoundManager.cpp's
+// and AEVehicleAudioEntity.cpp's, where that name sorts (#3750, nam). The class keeps the asm's name: PC's isn't known.
 #include <windows.h>
 // the original's file defines ShlGuid.h's 145 GUIDs (isguids.h's three among them) at 860178-860a88, after the
 // Windows Media ones and before its strings, in its .rdata's run: ShlGuid.h read under INITGUID gives exactly those,
