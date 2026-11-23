@@ -3261,8 +3261,8 @@ CTaskSimpleSlideToCoord::CTaskSimpleSlideToCoord(const CVector &vPos, const floa
     : m_vPos(vPos),
       m_fHeading(fHeading),
       m_fSpeed(fSpeed),
-      m_bFirstTime(true),
-      m_bRunningAnim(false)
+      m_bRunningAnim(false),
+      m_bFirstTime(true)
 {
 }
 
@@ -3533,8 +3533,8 @@ CPatrolRoute CTaskComplexFollowPatrolRoute::ms_patrolRoute;
 CTaskComplexFollowPatrolRoute::CTaskComplexFollowPatrolRoute(const int iMoveState, const CPatrolRoute &route,
                                                              const int iMode, const float fTargetRadius,
                                                              const float fSlowDownDistance)
-    : m_iMode(iMode),
-      m_iMoveState(iMoveState),
+    : m_iMoveState(iMoveState),
+      m_iMode(iMode),
       m_bIsAborting(false)
 {
     m_pRoute = new CPatrolRoute;
@@ -3817,10 +3817,10 @@ CTaskComplexGotoDoorAndOpen::CTaskComplexGotoDoorAndOpen(CObject *pDoor)
 
 CTaskComplexGotoDoorAndOpen::CTaskComplexGotoDoorAndOpen(const CVector &target1, const CVector &target2)
     : m_pDoor(NULL),
-      m_target1(target1),
-      m_target2(target2),
       m_bDoor(false),
       m_bOpenedDoor(false),
+      m_target1(target1),
+      m_target2(target2),
       m_bPlayerControlDisabled(false)
 {
 }

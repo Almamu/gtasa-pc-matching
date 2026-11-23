@@ -30,10 +30,10 @@ int32 CTaskComplexPlayHandSignalAnim::ms_animBlock = -1;
 
 CTaskSimpleAnim::CTaskSimpleAnim(bool bHoldLastFrame)
     : CTaskSimple(),
-      m_pAnim(NULL),
       m_bIsFinished(false),
       m_bDontInterrupt(false),
-      m_bHoldLastFrame(bHoldLastFrame)
+      m_bHoldLastFrame(bHoldLastFrame),
+      m_pAnim(NULL)
 {
 }
 

@@ -115,16 +115,16 @@ CTaskSimpleFight::CTaskSimpleFight(CEntity *pTargetEntity, int nCommand, uint32 
       m_bIsInControl(true),
       m_bAnimsReferenced(false),
       m_nRequiredAnimGroup(ANIM_MELEE_UNARMED_1),
+      m_nComboSet(-1),
+      m_nCurrentMove(-1),
+      m_nLastCommand(MCOMMAND_IDLE),
+      m_nNextCommand(nCommand),
       m_nIdleCounter(0),
       m_nContinueStrike(0),
       m_nChainCounter(0),
       m_pTargetEntity(pTargetEntity),
       m_pAnim(NULL),
-      m_pIdleAnim(NULL),
-      m_nComboSet(-1),
-      m_nCurrentMove(-1),
-      m_nNextCommand(nCommand),
-      m_nLastCommand(MCOMMAND_IDLE)
+      m_pIdleAnim(NULL)
 {
     if (m_pTargetEntity)
         REGISTER_REFERENCE(m_pTargetEntity, &m_pTargetEntity);
@@ -1205,9 +1205,9 @@ CTaskSimpleThrowProjectile::CTaskSimpleThrowProjectile(CEntity *pTargetEntity, C
       m_bIsFinished(false),
       m_bStartThrowFinished(false),
       m_bButtonReleased(false),
-      m_pAnim(NULL),
       m_pTargetEntity(pTargetEntity),
-      m_vecTargetPos(vecTargetPos)
+      m_vecTargetPos(vecTargetPos),
+      m_pAnim(NULL)
 {
     if (m_pTargetEntity)
         REGISTER_REFERENCE(m_pTargetEntity, &m_pTargetEntity);
@@ -1661,8 +1661,8 @@ bool CTaskSimpleThrowControl::ProcessPed(CPed *pPed)
 
 CTaskSimpleBeKickedOnGround::CTaskSimpleBeKickedOnGround()
     : CTaskSimple(),
-      m_bIsFinished(false),
-      m_pAnim(NULL)
+      m_pAnim(NULL),
+      m_bIsFinished(false)
 {
 }
 
@@ -1925,8 +1925,8 @@ CTaskSimpleChoking::CTaskSimpleChoking(CPed *pAttacker, bool8 isTeargas)
     : CTaskSimple(),
       m_pAttacker(pAttacker),
       m_pAnim(NULL),
-      m_bIsTeargas(isTeargas),
-      m_bIsFinished(false)
+      m_bIsFinished(false),
+      m_bIsTeargas(isTeargas)
 {
     if (m_pAttacker)
         REGISTER_REFERENCE(m_pAttacker, (CEntity **)&m_pAttacker);

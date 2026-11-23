@@ -447,12 +447,12 @@ CTask *CTaskComplexGetUpAndStandStill::ControlSubTask(CPed *pPed)
 
 CTaskSimpleFall::CTaskSimpleFall(const AnimationId animID, const AssocGroupId animGroup, uint32 nPauseTime)
     : CTaskSimple(),
-      m_bIsFinished(false),
       m_animID(animID),
       m_animGroup(animGroup),
-      m_pAnim(NULL),
       m_nPauseLength(nPauseTime),
-      m_nPauseCountdown(nPauseTime)
+      m_nPauseCountdown(nPauseTime),
+      m_bIsFinished(false),
+      m_pAnim(NULL)
 {
 }
 
