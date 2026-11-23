@@ -1262,33 +1262,33 @@ void CTaskSimpleUseGun::RemoveStanceAnims(CPed *pPed, float fBlendDelta)
         m_pAnim->SetFlag(ABA_FLAG_ISPLAYING);
     }
 
+    // each association is fetched in its `if` test, as libGTASA has it: pAnim's and bFoundAnim's declaration lines
+    // (DWARF 3233, 3234) have no code, and rows 3236/3240/3244/3248/3252 each hold the call (:14) and m_pRwObject's
+    // load (:61) on the test's own row (:5), the call `(pAnim = ` after the test's column
+    CAnimBlendAssociation *pAnim;
     bool bFoundAnim = false;
-    CAnimBlendAssociation *pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_STD_WEAPON_STANCE);
-    if (pAnim)
+
+    if ((pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_STD_WEAPON_STANCE)))
     {
         pAnim->SetFlag(ABA_FLAG_ISBLENDAUTOREMOVE);
         bFoundAnim = true;
     }
-    pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_STD_WEAPON_FWD);
-    if (pAnim)
+    if ((pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_STD_WEAPON_FWD)))
     {
         pAnim->SetFlag(ABA_FLAG_ISBLENDAUTOREMOVE);
         bFoundAnim = true;
     }
-    pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_STD_WEAPON_LEFT);
-    if (pAnim)
+    if ((pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_STD_WEAPON_LEFT)))
     {
         pAnim->SetFlag(ABA_FLAG_ISBLENDAUTOREMOVE);
         bFoundAnim = true;
     }
-    pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_STD_WEAPON_BACK);
-    if (pAnim)
+    if ((pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_STD_WEAPON_BACK)))
     {
         pAnim->SetFlag(ABA_FLAG_ISBLENDAUTOREMOVE);
         bFoundAnim = true;
     }
-    pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_STD_WEAPON_RIGHT);
-    if (pAnim)
+    if ((pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_STD_WEAPON_RIGHT)))
     {
         pAnim->SetFlag(ABA_FLAG_ISBLENDAUTOREMOVE);
         bFoundAnim = true;
