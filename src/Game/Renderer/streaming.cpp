@@ -496,11 +496,14 @@ int32 CStreaming::GetDiscInDrive()
     if (ms_channel[0].status == STATUS_LOADING_LARGEFILE)
         ProcessLoadingChannel(0);
 
-    if (status != 0)
-        return -1;
-
-    CdStreamRead(0, ms_pStreamingBuffer[0], 0, 1);
-    return 0;
+    // a switch: libGTASA's compare is at the keyword's column (930:2) and CdStreamRead one level deeper (933:3)
+    switch (status)
+    {
+    case 0:
+        CdStreamRead(0, ms_pStreamingBuffer[0], 0, 1);
+        return 0;
+    }
+    return -1;
 }
 
 void CStreaming::AddModelsToRequestList(const CVector &posn, uint32 reqFlag)

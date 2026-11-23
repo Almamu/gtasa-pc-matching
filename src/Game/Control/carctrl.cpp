@@ -6592,48 +6592,11 @@ void CCarCtrl::GenerateOneRandomCar()
                     pNewVehicle->AutoPilot.OldNode = FromNode;
                     pNewVehicle->AutoPilot.NewNode = ToNode;
 
-                    if (CarRating != CARRATING_COPS)
+                    // a switch: libGTASA's compare is at the keyword's column and CarRating at the operand's (1165:7/:15), the
+                    // cops body three lines down (1168)
+                    switch (CarRating)
                     {
-                        if (CarRating != CARRATING_POLICEBOAT)
-                        {
-                            pNewVehicle->AutoPilot.CruiseSpeed = CGeneral::GetRandomNumberInRange(13.0f, 21.0f);
-                            if (CarRating == CARRATING_EXECUTIVE)
-                                pNewVehicle->AutoPilot.CruiseSpeed = CGeneral::GetRandomNumberInRange(18.0f, 27.0f);
-                            else if (CarRating == CARRATING_POORFAMILY)
-                                pNewVehicle->AutoPilot.CruiseSpeed = CGeneral::GetRandomNumberInRange(10.0f, 15.0f);
-                            Length = CModelInfo::GetColModel(pNewVehicle->GetModelIndex()).GetBoundBox().m_vecMax.y -
-                                     CModelInfo::GetColModel(pNewVehicle->GetModelIndex()).GetBoundBox().m_vecMin.y;
-                            if (Length > 10.0f || CarRating == CARRATING_BIG)
-                            {
-                                pNewVehicle->AutoPilot.CruiseSpeed = pNewVehicle->AutoPilot.CruiseSpeed * 3 / 4;
-                            }
-                            if (bIsBoat)
-                            {
-                                if (pNewVehicle->GetModelIndex() == MODEL_SQUALO || pNewVehicle->GetModelIndex() == MODEL_SPEEDER ||
-                                    pNewVehicle->GetModelIndex() == MODEL_JETMAX)  // squalo, speeder, jetmax
-                                {
-                                    pNewVehicle->AutoPilot.CruiseSpeed = CGeneral::GetRandomNumberInRange(25.0f, 35.0f);
-                                }
-                                else
-                                {
-                                    pNewVehicle->AutoPilot.CruiseSpeed = CGeneral::GetRandomNumberInRange(15.0f, 24.0f);
-                                }
-                            }
-                            pNewVehicle->AutoPilot.Mission = CAutoPilot::MISSION_CRUISE;
-                            pNewVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
-                            pNewVehicle->AutoPilot.DrivingMode = CAutoPilot::DRIVINGMODE_STOPFORCARS;
-                        }
-                        else
-                        {
-                            pNewVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
-                            pNewVehicle->AutoPilot.CruiseSpeed = CGeneral::GetRandomNumberInRange(14.0f, 18.0f);
-                            pNewVehicle->AutoPilot.DrivingMode = CAutoPilot::DRIVINGMODE_AVOIDCARS;
-                            pNewVehicle->AutoPilot.Mission = CCarAI::FindPoliceBoatMissionForWantedLevel();
-                            pNewVehicle->m_nVehicleFlags.bCreatedAsPoliceVehicle = true;
-                        }
-                    }
-                    else
-                    {
+                    case CARRATING_COPS:
                         pNewVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
                         if (FindPlayerWanted()->m_WantedLevel == WANTED_CLEAN)
                         {
@@ -6660,6 +6623,42 @@ void CCarCtrl::GenerateOneRandomCar()
                             pNewVehicle->m_colour2 = 0;
                         }
                         pNewVehicle->m_nVehicleFlags.bCreatedAsPoliceVehicle = true;
+                        break;
+                    case CARRATING_POLICEBOAT:
+                        pNewVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
+                        pNewVehicle->AutoPilot.CruiseSpeed = CGeneral::GetRandomNumberInRange(14.0f, 18.0f);
+                        pNewVehicle->AutoPilot.DrivingMode = CAutoPilot::DRIVINGMODE_AVOIDCARS;
+                        pNewVehicle->AutoPilot.Mission = CCarAI::FindPoliceBoatMissionForWantedLevel();
+                        pNewVehicle->m_nVehicleFlags.bCreatedAsPoliceVehicle = true;
+                        break;
+                    default:
+                        pNewVehicle->AutoPilot.CruiseSpeed = CGeneral::GetRandomNumberInRange(13.0f, 21.0f);
+                        if (CarRating == CARRATING_EXECUTIVE)
+                            pNewVehicle->AutoPilot.CruiseSpeed = CGeneral::GetRandomNumberInRange(18.0f, 27.0f);
+                        else if (CarRating == CARRATING_POORFAMILY)
+                            pNewVehicle->AutoPilot.CruiseSpeed = CGeneral::GetRandomNumberInRange(10.0f, 15.0f);
+                        Length = CModelInfo::GetColModel(pNewVehicle->GetModelIndex()).GetBoundBox().m_vecMax.y -
+                                 CModelInfo::GetColModel(pNewVehicle->GetModelIndex()).GetBoundBox().m_vecMin.y;
+                        if (Length > 10.0f || CarRating == CARRATING_BIG)
+                        {
+                            pNewVehicle->AutoPilot.CruiseSpeed = pNewVehicle->AutoPilot.CruiseSpeed * 3 / 4;
+                        }
+                        if (bIsBoat)
+                        {
+                            if (pNewVehicle->GetModelIndex() == MODEL_SQUALO || pNewVehicle->GetModelIndex() == MODEL_SPEEDER ||
+                                pNewVehicle->GetModelIndex() == MODEL_JETMAX)  // squalo, speeder, jetmax
+                            {
+                                pNewVehicle->AutoPilot.CruiseSpeed = CGeneral::GetRandomNumberInRange(25.0f, 35.0f);
+                            }
+                            else
+                            {
+                                pNewVehicle->AutoPilot.CruiseSpeed = CGeneral::GetRandomNumberInRange(15.0f, 24.0f);
+                            }
+                        }
+                        pNewVehicle->AutoPilot.Mission = CAutoPilot::MISSION_CRUISE;
+                        pNewVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
+                        pNewVehicle->AutoPilot.DrivingMode = CAutoPilot::DRIVINGMODE_STOPFORCARS;
+                        break;
                     }
 
                     if (pNewVehicle->GetModelIndex() == MODEL_MRWHOOP)
@@ -6957,30 +6956,28 @@ void CCarCtrl::GenerateOneRandomCar()
                     RelSpeed = ResultSpeed / 60.0f - PlayerSpeed;
                     RelCoors = Result - PlayerPos;
 
-                    if (CarRating != CARRATING_COPS)
+                    // a switch, as above (1525:7/:15, the cops test at 1528)
+                    switch (CarRating)
                     {
-                        if (CarRating != CARRATING_POLICEBOAT)
-                        {
-                            if (bIsBoat)
-                            {
-                                pNewVehicle->SetStatus(STATUS_PHYSICS);
-                            }
-                            else if (pNewVehicle->GetStatus() != STATUS_PHYSICS)
-                            {
-                                pNewVehicle->SetStatus(STATUS_SIMPLE);
-                            }
-                        }
-                        else
-                        {
-                            pNewVehicle->SetStatus(STATUS_PHYSICS);
-                        }
-                    }
-                    else
-                    {
+                    case CARRATING_COPS:
                         if (pNewVehicle->AutoPilot.Mission == CAutoPilot::MISSION_CRUISE)
                             pNewVehicle->SetStatus(STATUS_SIMPLE);
                         else
                             pNewVehicle->SetStatus(STATUS_PHYSICS);
+                        break;
+                    case CARRATING_POLICEBOAT:
+                        pNewVehicle->SetStatus(STATUS_PHYSICS);
+                        break;
+                    default:
+                        if (bIsBoat)
+                        {
+                            pNewVehicle->SetStatus(STATUS_PHYSICS);
+                        }
+                        else if (pNewVehicle->GetStatus() != STATUS_PHYSICS)
+                        {
+                            pNewVehicle->SetStatus(STATUS_SIMPLE);
+                        }
+                        break;
                     }
 
                     CVisibilityPlugins::SetClumpAlpha((RpClump *)pNewVehicle->GetRwObject(), 0);
