@@ -460,6 +460,9 @@ const float MIN_HORIZONTAL_ACCEL = MAX_HORIZ_MOUSE_ACCEL / 16.0f;
 
 class CCamera : public CPlaceable
 {
+    // m_vecFrustumWorldNormals is protected in libGTASA's DWARF, which has no friend records:
+    // CEntity::GetIsBoundingBoxOnScreen reads it directly, and Android's Camera.h makes CEntity a friend
+    friend class CEntity;
 public:
     void CamShake(float Power, float xCoor, float yCoor, float zCoor);
     void ResetCamShakeForce() { m_fCamShakeForce = 0.0f; }
@@ -675,9 +678,7 @@ protected:
     CMatrix m_matMirrorInverse;  // 0xa94
     CMatrix m_matMirror;  // 0xadc: SetCameraUpForMirror
     CVector m_vecFrustumNormals[4];  // 0xb24
-public:
     CVector m_vecFrustumWorldNormals[4];  // 0xb54
-protected:
     CVector m_vecFrustumWorldNormals_Mirror[4];  // 0xb84
     float m_fFrustumPlaneOffsets[4];  // 0xbb4
     float m_fFrustumPlaneOffsets_Mirror[4];  // 0xbc4
