@@ -23638,7 +23638,6 @@ rdata/00859ef8_unk_859ef8.asm
 rdata/00859f04_unk_859f04.asm
 rdata/00859f10_unk_859f10.asm
 rdata/00859f20_unk_859f20.asm
-rdata/00859f2c.asm
 rdata/00859f30_a_txd_0.asm
 rdata/00859f84_unk_859f84.asm
 rdata/00859f90.asm
@@ -23752,7 +23751,6 @@ rdata/008665b0_unk_8665b0.asm
 rdata/008665bc_unk_8665bc.asm
 rdata/008665c0_aRadar_spray.asm
 rdata/0086695c_unk_86695c.asm
-rdata/00866968.asm
 rdata/0086696c_aHud.asm
 rdata/00866d08_unk_866d08.asm
 rdata/00866d14_unk_866d14.asm
@@ -23863,7 +23861,6 @@ rdata/00872340_unk_872340.asm
 rdata/00872350_unk_872350.asm
 rdata/00872358_unk_872358.asm
 rdata/00872370_ZTV6CTrain.asm
-rdata/00872680.asm
 rdata/00872684_aLamp_shad_64.asm
 rdata/0087275c.asm
 rdata/0087281c_unk_87281c.asm
