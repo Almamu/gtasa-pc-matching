@@ -53,7 +53,7 @@ columns. The sweep added four rules to aud33's:
 
 The rule works the other way too. `CTaskComplexInWater::CreateNextSubTask` (635110) has the `m_pSubTask` load and the
 `cmp.w` together on 6248:5, which is `if(` one tab in. `GetTaskType` is at :17, and `pTaskSwim`'s declaration is two
-lines down (6250:51). A splice of Android's switch gives :2, :10 and :22, so it became an `if` (TaskBasic.cpp:2896). A
+lines down (6250:51). A splice of Android's switch gives :2, :10 and :22, so it became an `if` (TaskBasic.cpp:2898). A
 load at the keyword can't be read the same way. In 70 of the scanner's `switch` hits it came from a jump table, whose
 `ldr` also sits at the keyword. The leads swi didn't land are in `~/.cache/gtasa-pc/fm/swi-result.txt`. Among them are
 two-value tests at a keyword (`CObject::Explode`'s `orr; cmp; bne` on 1893:2, a two-case switch), `!=` tests at a
@@ -67,7 +67,7 @@ then has no row of its own. `CObject::Explode` (5a1340) has `orr r0, r0, #0x2; c
 A switch splice also gives :2, but libGTASA's `else if(` on 1899:10, at depth 1 six lines down, leaves no room for one.
 Android's one-line `if` gives :53. `if (... \n|| ...)` gives 1893:2 and every other row exactly (Object.cpp:1008-1011).
 `CPhysical::PositionAttachedEntity` (546ff0) is the same: `movw; cmp; it ne; cmpne.w` on 5810:3, where the one-line `if`
-gives :49 (Physical.cpp:1935-1936). So a compare at the keyword's column is a switch only if the line above has code of
+gives :49 (Physical.cpp:1939-1940). So a compare at the keyword's column is a switch only if the line above has code of
 its own, or if the body's depth or the else layout rules out an `if`. Both sites stay `if`s and only their layout
 changed. swi's lead above, which read Explode's compare as a two-case switch, was wrong. aud36 (#3969) checked swi's six
 keyword-column sites against this reading, and it fits none of them. Each has a single equality compare: boat 415:2

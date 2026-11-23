@@ -40,7 +40,7 @@ outer `else` became that `if`'s body, with tal's arms and block inside it unchan
 
 **`if (A || B) x = k;` with A and B on different lines and the store on line 0 is `if (A) x = k; else if (B) x = k;`.**
 `CTaskComplexWander::ScanForBlockedNodes` (674560) has the call test on 3291:9, then the inlined node compare, then
-3296:14, and `ldrb; orr #0x8; strb` (`m_bAllNodesBlocked = true`) on 0:14 (TaskGoTo.cpp:2154-2157). Two separate `if`s
+3296:14, and `ldrb; orr #0x8; strb` (`m_bAllNodesBlocked = true`) on 0:14 (TaskGoTo.cpp:2155-2158). Two separate `if`s
 are ruled out: r15c evaluates B after the first store and gives other code (ratio 0.892, one line-0 row against
 libGTASA's two). The `else if` gives libGTASA's code and rows exactly, and cl 13 the same bytes.
 `CEventDamage::ComputeDamageAnim` (4b3fc0)'s in-vehicle `m_bFallDown` test is the same split: the melee test is on

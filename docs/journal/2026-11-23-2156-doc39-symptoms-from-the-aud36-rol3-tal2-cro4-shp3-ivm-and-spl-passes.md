@@ -3,7 +3,7 @@
 **Done:** I wrote up the rules from aud36 #3969, rol3 #3970, tal2 #3971, cro4 #3973 and shp3 #3974, and from two
 passes with no PR: ivm's measurement on #3962 and spl's re-splice audit. All five PRs are merged. shp3's #3974 was
 still open when I began, so I first read it from its head 1d357a4e5. It merged while I worked, and I then merged
-origin/main 8cf6a562a and re-read every line of ours I cite on that tree, with the enclosing function checked.
+origin/main (last d2eb199e5) and re-read every line of ours I cite on that tree, with the enclosing function checked.
 
 I re-read every libGTASA row I cite with `tools/lines.py --cols` in ../gtasa-android (outputs in
 `~/.cache/gtasa-pc/fm/doc39/lines/`):
@@ -74,11 +74,12 @@ Extended:
   rules. The other passes refine existing files, so they went into those.
 - I renamed the 0-then-1 file rather than only adding a correction, so its file name and title no longer state the
   wrong rule. aud36 did the same with doc37's switch file.
-- Stale cites in files I touched were re-pointed to main 8cf6a562a. These were carctrl.cpp, font.cpp, darkel.cpp,
-  Vehicle.cpp, Camera.cpp, Sprite.cpp, occlusion.cpp, TaskBasic.cpp and TaskPartner.cpp, after #3975-#3986.
+- Stale cites in files I touched were re-pointed to main d2eb199e5. These were carctrl.cpp, font.cpp, darkel.cpp,
+  Vehicle.cpp, Camera.cpp, Sprite.cpp, occlusion.cpp, TaskBasic.cpp, TaskPartner.cpp, TaskGoTo.cpp, Physical.cpp and
+  VisibilityPlugins.cpp, after #3975-#3988.
 
 **Next:** for the next docs pass, cpy #3979 (casts as a count payment: the cast table, CHandShaker's twitch), aud37
 #3981 (StreamRequiredAnims' wrapping test, the Sprite.cpp tag, the audit of #3963-#3971), rvs #3980 (RV notes
-re-tested: StartFrenzy, Resume, bPlayerInAir, the passenger `f`, GetCameraAvoidVehicle), lds20 #3976 (BytesRead, the
-DN destructor macros, the Multiplier tag), pvl #3975, fmo2 #3977, fmo3 #3984, flt #3982, i3324 #3986, and the hdr and
-lnk6 passes (#3905, #3978).
+re-tested: StartFrenzy, Resume, bPlayerInAir, the passenger `f`, GetCameraAvoidVehicle), lds20 #3976 (BytesRead, the DN
+destructor macros, the Multiplier tag), pvl #3975, fmo2 #3977, fmo3 #3984, flt #3982, i3324 #3986 and #3987, i3473
+#3988, and the hdr and lnk6 passes (#3905, #3978).

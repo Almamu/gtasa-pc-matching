@@ -32,7 +32,7 @@ Eighteen locals in twelve functions changed, all with the same bytes. Some examp
   row, and the call on 1570:11. Only `pFrame = CClumpModelInfo::GetFrameFromId(` puts the call at :11. The
   initialiser puts it at :20 on D. `GetOriginalCompPosition` (4c7dd0) is the same (VehicleModelInfo.cpp:1023-1024,
   1049-1050). `CVisibilityPlugins::IsAtomicVisible` (732990) has `sphere` on 1527 with no row, and 1528:9/:12, which
-  is `sphere = *RpAtomicGetBoundingSphere(pAtomic);` exactly (VisibilityPlugins.cpp:929-930).
+  is `sphere = *RpAtomicGetBoundingSphere(pAtomic);` exactly (VisibilityPlugins.cpp:932-933).
   `CCheat::EverybodyAttacksPlayerCheat` (439c70) has `i` on 1817 with no row and the inlined `GetSize` at 1818, so it
   is `int i;` and then `i = pool.GetSize();` (cheat.cpp:924-925). Android's initialiser puts the inline on D.
   `CProjectileInfo::AddProjectile` (737c80) has `TempActiveCam` on 307, `Right` on 308 and no row on either, then
