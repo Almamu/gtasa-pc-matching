@@ -305,6 +305,10 @@ public:
     static RpAtomic *SetEditableMaterialsCB(RpAtomic *pAtomic, void *pData);
     void SetAtomicRenderCallbacks();
     void SetVehicleComponentFlags(RwFrame *pFrame, uint32 flags);
+    // libGTASA's DWARF declares this (VehicleModelInfo.h:482 private); no libGTASA unit defines it
+private:
+    void SetVehicleComponentFlags();
+public:
     void PreprocessHierarchy();
     void ReduceMaterialsInVehicle();
     static void ResetEditableMaterials(RpClump *pClump);

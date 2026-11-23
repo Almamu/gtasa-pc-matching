@@ -64,6 +64,8 @@ public:
     bool IsTypeProjectile();
     bool CanBeUsedFor2Player();
     static bool CanBeUsedFor2Player(eWeaponType WeaponType);
+    // libGTASA's DWARF declares this (Weapon.h:102); no libGTASA unit defines it
+    void SetWeaponState(eWeaponState);
     bool HasWeaponAmmoToBeUsed();
     void StopWeaponEffect();
     void DoWeaponEffect(CVector shotOrigin, CVector shotVector);
@@ -96,6 +98,9 @@ public:
     int32 GetWeaponAmmoInClip() { return m_nAmmoInClip; }
     void SetWeaponAmmoTotal(int32 nAmmoTotal) { m_nAmmoTotal = nAmmoTotal; }
     int32 GetWeaponAmmoTotal() { return m_nAmmoTotal; }
+    // libGTASA's DWARF declares these (Weapon.h:108, :109); no libGTASA unit defines them
+    void SetTimer(uint32);
+    uint32 GetTimer();
     bool GetFirstPersonWeaponMode() { return m_bFirstPersonWeaponModeSelected; }
     static void InitialiseWeapons();
     static void ShutdownWeapons();

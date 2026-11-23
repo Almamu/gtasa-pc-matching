@@ -1235,7 +1235,7 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
                      pPed->m_pMyVehicle->m_eDoorLockState != CARLOCK_LOCKED_PLAYER_INSIDE)
             {
                 CTask *pTaskActive = pPed->GetPedIntelligence()->GetTaskActive();
-                if (!pTaskActive || pTaskActive->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
+                if (!pTaskActive || pTaskActive->MakeAbortable(pPed, CTask::ABORT_PRIORITY_URGENT, NULL))
                 {
                     if (pPed->m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
                     {
@@ -1271,7 +1271,7 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
                 if (pStealObject)
                 {
                     CTask *pTaskActive = pPed->GetPedIntelligence()->GetTaskActive();
-                    if (!pTaskActive || pTaskActive->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
+                    if (!pTaskActive || pTaskActive->MakeAbortable(pPed, CTask::ABORT_PRIORITY_URGENT, NULL))
                     {
                         CTask *pTask = new CTaskComplexGoPickUpEntity(pStealObject, ANIM_CARRY_BOX);
                         CEventScriptCommand cEvent(TASK_PRIORITY_PRIMARY, pTask, false);
@@ -1339,7 +1339,7 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
                             // mobile's extra guards on this test (widescreen, cutscene, firing, task types; Android's
                             // text); PC asks only whether the active task aborts (rvn2, 2026-11-21)
                             if (!pTaskActive ||
-                                pTaskActive->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
+                                pTaskActive->MakeAbortable(pPed, CTask::ABORT_PRIORITY_URGENT, NULL))
                             {
                                 if (!CWorld::Players[1].pPed || CGameLogic::bPlayersCanBeInSeparateCars)
                                     pPed->GetPedIntelligence()->AddTaskPrimary(
@@ -1404,7 +1404,7 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
                         {
                             CTask *pTaskActive = pPed->GetPedIntelligence()->GetTaskActive();
                             if (!pTaskActive ||
-                                pTaskActive->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
+                                pTaskActive->MakeAbortable(pPed, CTask::ABORT_PRIORITY_URGENT, NULL))
                                 pPed->GetPedIntelligence()->AddTaskPrimary(
                                     new CTaskComplexEnterCarAsDriver(pTargetVehicle), false);
                         }

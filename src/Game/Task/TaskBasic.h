@@ -86,6 +86,8 @@ public:
     virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_SET_STAY_IN_SAME_PLACE; }
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent) { return true; }
     virtual bool ProcessPed(CPed *pPed);
+    // libGTASA's DWARF declares this (TaskBasic.h:217); no libGTASA unit defines it
+    static CTask *CreateTask();
 };
 
 class CTaskSimpleSetKindaStayInSamePlace : public CTaskSimple
@@ -98,6 +100,8 @@ public:
     virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_SET_KINDA_STAY_IN_SAME_PLACE; }
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent) { return true; }
     virtual bool ProcessPed(CPed *pPed);
+    // libGTASA's DWARF declares this (TaskBasic.h:260); no libGTASA unit defines it
+    static CTask *CreateTask();
 };
 
 class CTaskSimpleDuckToggle : public CTaskSimple
@@ -120,6 +124,8 @@ public:
     virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_DUCK_TOGGLE; }
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent) { return true; }
     virtual bool ProcessPed(CPed *pPed);
+    // libGTASA's DWARF declares this (TaskBasic.h:300); no libGTASA unit defines it
+    static CTask *CreateTask();
 };
 
 class CTaskSimpleStandStill : public CTaskSimple
@@ -147,6 +153,8 @@ public:
         return true;
     }
     virtual bool ProcessPed(CPed *pPed);
+    // libGTASA's DWARF declares this (TaskBasic.h:350); no libGTASA unit defines it
+    static CTask *CreateTask();
 };
 
 class CTaskSimpleOnEscalator : public CTaskSimpleStandStill
@@ -160,6 +168,8 @@ public:
     virtual CTask *Clone() const { return new CTaskSimpleOnEscalator(); }
     virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_ON_ESCALATOR; }
     virtual bool ProcessPed(CPed *pPed);
+    // libGTASA's DWARF declares this (TaskBasic.h:390); no libGTASA unit defines it
+    static CTask *CreateTask();
 };
 
 class CTaskComplexBeStill : public CTaskComplex
@@ -172,6 +182,8 @@ public:
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
+    // libGTASA's DWARF declares this (TaskBasic.h:429); no libGTASA unit defines it
+    static CTask *CreateTask();
 };
 
 class CTaskSimpleDie : public CTaskSimple
@@ -214,6 +226,8 @@ public:
     virtual CTask *Clone() const { return new CTaskSimpleDrown(); }
     virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_DROWN; }
     virtual bool ProcessPed(CPed *pPed);
+    // libGTASA's DWARF declares this (TaskBasic.h:536); no libGTASA unit defines it
+    static CTask *CreateTask();
     CTaskSimpleDrown();
 };
 
@@ -244,6 +258,8 @@ public:
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
+    // libGTASA's DWARF declares this (TaskBasic.h:623); no libGTASA unit defines it
+    static CTask *CreateTask();
     CTaskComplexDieInCar(const eWeaponType);
     CTask *CreateSubTask(const int iSubTaskType, CPed *pPed) const;
     void PreparePedVehicleForPedDeath(CVehicle *pVehicle) const;
@@ -258,6 +274,8 @@ public:
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent) { return false; }
     virtual bool ProcessPed(CPed *pPed);
     static void FinishAnimDieCB(CAnimBlendAssociation *, void *);
+    // libGTASA's DWARF declares this (TaskBasic.h:674); no libGTASA unit defines it
+    static CTask *CreateTask();
     CTaskSimpleDrownInCar();
 };
 
@@ -319,6 +337,8 @@ public:
     virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_TIRED; }
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
     virtual bool ProcessPed(CPed *pPed);
+    // libGTASA's DWARF declares this (TaskBasic.h:866); no libGTASA unit defines it
+    static CTask *CreateTask();
     void StartAnim(CPed *pPed);
 };
 
@@ -334,6 +354,8 @@ public:
     virtual bool ProcessPed(CPed *pPed);
     void StartAnim(CPed *pPed);
     static void FinishAnimSitDownCB(CAnimBlendAssociation *pAnim, void *pData);
+    // libGTASA's DWARF declares this (TaskBasic.h:919); no libGTASA unit defines it
+    static CTask *CreateTask();
     CTaskSimpleSitDown(bool8);
     virtual ~CTaskSimpleSitDown();
 };
@@ -368,6 +390,8 @@ public:
     virtual bool ProcessPed(CPed *pPed);
     void StartAnim(CPed *pPed);
     static void FinishAnimStandUpCB(CAnimBlendAssociation *pAnim, void *pData);
+    // libGTASA's DWARF declares this (TaskBasic.h:1024); no libGTASA unit defines it
+    static CTask *CreateTask();
     CTaskSimpleStandUp(bool8);
     virtual ~CTaskSimpleStandUp();
 };
@@ -408,6 +432,8 @@ public:
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
+    // libGTASA's DWARF declares this (TaskBasic.h:1124); no libGTASA unit defines it
+    static CTask *CreateTask();
     CTask *CreateSubTask(const int);
 };
 
@@ -471,6 +497,8 @@ public:
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent) { return false; }
     virtual bool ProcessPed(CPed *pPed);
     static void FinishAnimTurn180CB(CAnimBlendAssociation *pAnim, void *pData);
+    // libGTASA's DWARF declares this (TaskBasic.h:1353); no libGTASA unit defines it
+    static CTask *CreateTask();
     void StartAnim(CPed *pPed);
 };
 
@@ -485,6 +513,8 @@ public:
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
+    // libGTASA's DWARF declares this (TaskBasic.h:1394); no libGTASA unit defines it
+    static CTask *CreateTask();
 };
 
 class CTaskComplexHitByGunResponse : public CTaskComplex
@@ -504,6 +534,8 @@ public:
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
+    // libGTASA's DWARF declares this (TaskBasic.h:1442); no libGTASA unit defines it
+    static CTask *CreateTask();
 };
 
 class CTaskComplexSunbathe : public CTaskComplex
@@ -631,6 +663,8 @@ public:
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
+    // libGTASA's DWARF declares this (TaskBasic.h:1930); no libGTASA unit defines it
+    static CTask *CreateTask();
 };
 
 class CTaskComplexWaitForBus : public CTaskComplex
@@ -644,6 +678,8 @@ public:
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
+    // libGTASA's DWARF declares this (TaskBasic.h:1967); no libGTASA unit defines it
+    static CTask *CreateTask();
 };
 
 class CTaskSimpleWaitForBus : public CTaskSimple
@@ -660,6 +696,8 @@ public:
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent) { return true; }
     virtual bool ProcessPed(CPed *pPed);
     CVehicle *GetBus() const { return m_pBus; }
+    // libGTASA's DWARF declares this (TaskBasic.h:2010); no libGTASA unit defines it
+    static CTask *CreateTask();
 };
 
 class CTaskSimpleWaitForPizza : public CTaskSimple
@@ -675,6 +713,8 @@ public:
     virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_WAIT_FOR_PIZZA; }
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent) { return true; }
     virtual bool ProcessPed(CPed *pPed);
+    // libGTASA's DWARF declares this (TaskBasic.h:2055); no libGTASA unit defines it
+    static CTask *CreateTask();
 };
 
 // 0x40 bytes: CTaskComplexPlayHandSignalAnim::CreateSubTask allocates it

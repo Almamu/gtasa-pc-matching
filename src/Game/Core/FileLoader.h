@@ -97,7 +97,11 @@ public:
     static void ReloadObjectTypes(const char *pFilename);
     static void ReloadPaths(const char *pFilename);
     static void LoadScene(const char *pFilename);
+    // libGTASA's DWARF declares this (FileLoader.h:140); no libGTASA unit defines it
+    static void LoadMapZones(const char *);
     static void LoadLevel(const char *pDatFilename);
+    // libGTASA's DWARF declares this (FileLoader.h:142); no libGTASA unit defines it
+    static void LoadCollisionFromDatFile(uint32);
     static void LoadAtomicFile(const char *pFilename);
     static RpClump *LoadAtomicFile2Return(const char *pFilename);
     static void LoadClumpFile(const char *pFilename);
@@ -111,6 +115,8 @@ public:
     static bool LoadCollisionFile(uint8 *pBuffer, uint32 size, uint8 level);
     static void LoadCollisionFile(const char *pFilename, uint8 level);
     static bool LoadCollisionFileFirstTime(uint8 *pBuffer, uint32 size, uint8 level);
+    // libGTASA's DWARF declares this (FileLoader.h:155); no libGTASA unit defines it
+    static bool LoadBBFromCollisionFile(uint8 *, uint32, uint8);
     static char *LoadLine(uint8 **ppData, int32 &size);
     static void LoadCollisionModel(uint8 *p, CColModel &colModel, const char *pColModelName);
     static void LoadCollisionModelVer2(uint8 *pData, uint32 size, CColModel &colModel, const char *pColModelName);
@@ -128,6 +134,8 @@ private:
     // count window (ConstructStatLine, 55a780), with StatsDisplayList.h's include and TheCamera's reference. Stats'
     // room is -1..+0 (crU's cwprobe on main 85dc4753c after #3777)
     static int32 LoadMLO(const char *pLine);
+    // libGTASA's DWARF declares this (FileLoader.h:175 private); no libGTASA unit defines it
+    static void LoadMLOInstance(int32, const char *);
     static int32 LoadWeaponObject(const char *pLine);
     static int32 LoadAnimatedClumpObject(const char *pLine);
     static int32 LoadClumpObject(const char *pLine);
@@ -146,6 +154,9 @@ private:
     static void LoadCullZone(const char *pLine);
     static void LoadOcclusionVolume(const char *pLine, const char *pFilename);
     static void LoadAudioZone(const char *pLine);
+    // libGTASA's DWARF declares these (FileLoader.h:192 private, :194 private); no libGTASA unit defines them
+    static CEntity *LoadMultiBuilding(char *);
+    static void ReloadObject(const char *);
 public:
     static CEntity *LoadObjectInstance(const char *pLine);
     static CEntity *LoadObjectInstance(CFileObjectInstance *pObject, const char *pName);

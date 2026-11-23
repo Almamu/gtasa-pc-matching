@@ -36,6 +36,8 @@ public:
     static void RenderFadingEntities();
     static void RenderFadingUnderwaterEntities();
     static void RenderReallyDrawLastObjects();
+    // libGTASA's DWARF declares this (VisibilityPlugins.h:73); no libGTASA unit defines it
+    static void RenderFadingEntities(CLinkList<CVisibilityPlugins::AlphaObjectInfo> &);
     static void RenderOrderedList(CLinkList<CVisibilityPlugins::AlphaObjectInfo> &list);
     static Bool8 InsertAtomicIntoSortedList(RpAtomic *pAtomic, float dist);
     static Bool8 InsertAtomicIntoBoatSortedList(RpAtomic *pAtomic, float dist);
