@@ -4018,8 +4018,10 @@ What's left, by kind, with the first of each:
    order it tries has to be a permutation of the file's lines and has to pass `try-func.py SOURCE`, and it keeps the
    one that compiles to the fewest functions out of place, if that's fewer than before. It renames the config/data/
    rows of the function-static guards the move renumbers (`?$S16@?4??DrawBustedWastedMessage@CHud@@SAXXZ@4IA` to
-   `?$S17@...`, matched by the part after the first `@`), and puts the file back if another config/ name goes
-   missing. `--dry-run` reports the counts and writes nothing. Run the gates after: try-func can't see a
+   `?$S17@...`, matched by the part after the first `@`, a scope's guards paired in their numbers' order) against
+   the object of HEAD's text, whose names config/ has, and puts the file back if another config/ name goes
+   missing. `--dry-run` reports the counts and writes nothing; whatever happens, the file is left as it was or with
+   the order written, and the tool checks that. Run the gates after: try-func can't see a
    count-fragile function's flip in the link, and the order of what sits above the fragile functions can flip them
    (Camera.cpp's 51a740 flipped under one order and not another). What's left once the order is right is mostly
    functions held back for a header inline, which is kind 2.
