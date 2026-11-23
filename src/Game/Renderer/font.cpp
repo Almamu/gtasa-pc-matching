@@ -325,10 +325,12 @@ void CFont::LoadFontValues()
 
 void CFont::Shutdown()
 {
+    int32 fontTxdId;
+
     Sprite[0].Delete();
     Sprite[1].Delete();
 
-    int32 fontTxdId = CTxdStore::FindTxdSlot("fonts");
+    fontTxdId = CTxdStore::FindTxdSlot("fonts");
 
     CTxdStore::RemoveTxdSlot(fontTxdId);
 

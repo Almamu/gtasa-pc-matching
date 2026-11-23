@@ -1,4 +1,4 @@
-# A compare at the switch keyword's column is a one-case switch even if-converted or on an inlined getter, and the case body's row three lines down confirms it
+# A compare at the switch keyword's column is a one-case switch when the operand's load or the case body's row three lines down confirms it; a braced arm's closing brace puts a local's select there too
 
 Family: flow
 
@@ -17,13 +17,27 @@ files, all with the same bytes. A tab-indented r15c splice of each form showed t
 columns. The sweep added four rules to aud33's:
 
 - **With no load in the main file, the compare's column decides alone.** In `CBoat::PreRender` (6f1180), row 415:2 is
-  `cmp.w r0, #0x1e4`, and the model index's load is on `Core/Entity.h:239:40`, because `GetModelIndex()` is inlined.
-  The splice puts the compare at :2 for a switch, :6 for `if (` and :5 for `if(` (boat.cpp:234).
-- **An if-converted test is no exception.** Under r15c an `if` keeps its compare at the condition's start even when it
-  becomes `cmp`/`it`/a conditional move. So an if-converted compare at the keyword is a switch too.
-  `CDarkel::DealWithWeaponChangeAtEndOfFrenzy` (43d7a0) has `cmp r4, #0x34; it eq; moveq r4, #0x1c` on 903:2, and
-  Android's `if` gives :6 (darkel.cpp:341-348). The operand is still ours. `RealWeaponType` and `WeaponType` are both
-  r4 there, and the rows can't tell them apart.
+  `cmp.w r0, #0x1e4`, and the model index's load is on `Core/Entity.h:239:40`, because `GetModelIndex()` is inlined. The
+  splice puts the compare at :2 for a switch, :6 for `if (` and :5 for `if(` (boat.cpp:234). But neither check below
+  confirms it: there's no operand load to place, and the first body row, `if(m_aBoatNodes[BOAT_FLAP_LEFT])` at 417:6
+  (depth 2), is two lines below the test, where the landed `switch` / `{` / `case` layout puts it three below and
+  `CBoat::Render`'s one-case switch in the same file has its body three below (694, 697). The column rules the `if` out,
+  so the switch stays, with its layout undetermined (aud36).
+- **An if-converted compare at the keyword can be a braced arm's closing brace (aud36 corrected this).** Under r15c an
+  `if (x == k) y = K;` keeps its compare at the condition's start even when it becomes `cmp`/`it`/a conditional move.
+  But a local set in both arms of a braced if/else gets its select, compare included, on the true arm's closing `}`, at
+  the statement column
+  ([11-21-1958](2026-11-21-1958-a-selects-row-and-column-give-the-source-shape-ternary-if-else-braced-or-not-init-then-if-or-switch.md)'s
+  table). `CDarkel::DealWithWeaponChangeAtEndOfFrenzy` (43d7a0) has `cmp r4, #0x34; it eq; moveq r4, #0x1c` on 903:2,
+  which swi read as a switch. Two more facts rule that out: `WeaponType`'s load is on 900:6, three lines above (`if (`
+  one tab in; a switch puts it at the keyword's line, 7 or 8 right), and `RealWeaponType`'s range is [+1e,+10e) in r4,
+  starting after the select. An r15c splice of the switch (on either operand) or Android's `= WeaponType` then `if`
+  gives [+16,+1e). `eWeaponType RealWeaponType;` then `if (WeaponType == WEAPONTYPE_UZI_DRIVEBY) { RealWeaponType =
+  WEAPONTYPE_MICRO_UZI; } else { RealWeaponType = WeaponType; }` gives 900:6, 903:2 and [+1e,+10e) exactly, and cl 13
+  gives the same bytes (darkel.cpp:344-353; the else arm's braces have no row either way). So check the operand's load
+  and the local's range before reading an if-converted keyword-column compare as a switch. `CDarkel::StartFrenzy`'s
+  select at 718:2 is the same shape: the braced if/else splice gives it and `RealWeaponType`'s [+32,+80) exactly (a lead
+  against its RV note).
 - **The case body's row is a second check.** A one-case switch adds `{` and `case k:` lines, so its body's first row
   is three lines below the test, where an `if`'s is two. In `CEventScanner::ScanForEventsNow` (6053d0), the compare is
   on 3711:2 and the timer reset's code starts on 3714:5 (PedIntelligence.cpp:2831-2834). In

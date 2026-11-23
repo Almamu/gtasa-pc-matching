@@ -599,9 +599,11 @@ void CText::LoadMissionText(char *pMissionTextStem)
 
         MissionTextIndexToLoad = loop;
 
+        Int32 SeekPosition;
+
         CTimer::Suspend();
 
-        Int32 SeekPosition = MissionTextOffsets.OffsetEntries[MissionTextIndexToLoad].Offset;
+        SeekPosition = MissionTextOffsets.OffsetEntries[MissionTextIndexToLoad].Offset;
 
         int32 FileId = CFileMgr::OpenFile(Filename, "rb");
 

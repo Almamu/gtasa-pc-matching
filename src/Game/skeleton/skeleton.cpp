@@ -390,8 +390,9 @@ RwBool RsSetPreviousPresetView(RwCamera *camera)
 
 RwBool RsDestroyPresetViews()
 {
-    PresetView *view = PresetViews;
-    PresetView *ptr;
+    PresetView *view, *ptr;
+
+    view = PresetViews;
 
     while (view)
     {

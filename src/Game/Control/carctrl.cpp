@@ -694,11 +694,9 @@ float CCarCtrl::FindPercDependingOnDistToLink(CVehicle *pVehicle, CLinkAddress L
 void CCarCtrl::FindIntersection2Lines(float Center1X, float Center1Y, float Dir1X, float Dir1Y, float Center2X,
                                       float Center2Y, float Dir2X, float Dir2Y, float *pResultX, float *pResultY)
 {
-    float Change, Dist, AlongLine;
-
-    Dist = (Center2X - Center1X) * Dir2Y - (Center2Y - Center1Y) * Dir2X;
-    Change = Dir1X * Dir2Y - Dir1Y * Dir2X;
-
+    float Dist = (Center2X - Center1X) * Dir2Y - (Center2Y - Center1Y) * Dir2X;
+    float Change = Dir1X * Dir2Y - Dir1Y * Dir2X;
+    float AlongLine;
     if (Change != 0.0f)
         AlongLine = Dist / Change;
     else
@@ -8074,7 +8072,9 @@ void CCarCtrl::GenerateRandomCars()
 void CCarCtrl::SetCoordsOfScriptCar(CVehicle *pVehicle, float NewX, float NewY, float NewZ, Bool8 bClearCarOrientation,
                                     Bool8 bAddOffset)
 {
-    Int32 VehicleIndex = CPools::GetVehiclePool().GetIndex(pVehicle);
+    Int32 VehicleIndex;
+
+    VehicleIndex = CPools::GetVehiclePool().GetIndex(pVehicle);
 
     if (NewZ <= -100.0f)
     {

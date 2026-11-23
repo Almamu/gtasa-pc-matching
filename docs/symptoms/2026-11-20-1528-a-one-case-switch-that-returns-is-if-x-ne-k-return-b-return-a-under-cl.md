@@ -46,4 +46,4 @@ the member. A load on the getter's header line is a switch on the getter: `CBoat
 has the getter-against-member side of the same row.)
 
 swi's sweep of every paired test, with its if-converted, body-row and chance-pair rules and the one switch that became
-an `if`, is in [11-23-1635](2026-11-23-1635-a-compare-at-the-switch-keywords-column-is-a-one-case-switch-even-if-converted-or-on-an-inlined-getter-and-the-case-bodys-row-three-lines-down-confirms-it.md).
+an `if`, is in [11-23-1635](2026-11-23-1635-a-compare-at-the-switch-keywords-column-is-a-one-case-switch-when-the-operands-load-or-the-case-bodys-row-three-lines-down-confirms-it-a-braced-arms-closing-brace-puts-a-locals-select-there-too.md).
