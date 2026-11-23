@@ -62,8 +62,8 @@ public:
 
     // a table lookup, with the angle (radians) turned into 256ths of a turn; the cosine is the sine a quarter turn on,
     // its product bracketed as libGTASA's columns have it (Maths.h:93). The one body, Android's: the kept copies
-    // (4a1340/4a1360, fxEmitter.obj's) and fxEmitter.cpp's callers take radians. sprite2d.cpp and WaterLevel.cpp were
-    // built against other bodies (#2968), which they have as helpers of their own
+    // (4a1340/4a1360, fxEmitter.obj's) and fxEmitter.cpp's callers take radians. sprite2d.cpp and WaterLevel.cpp read
+    // the table themselves (#2968), as the original has no copy of another inline doing it
     static float SinTabel(float Arg) { return ms_SinTable[(Int32)(Arg * SIN_TABLE_SIZE / TWOPI) & 0xff]; }
     static float CosTabel(float Arg) { return ms_SinTable[(Int32)((Arg * SIN_TABLE_SIZE / TWOPI) + SIN_TABLE_SIZE / 4) & 0xff]; }
 };
