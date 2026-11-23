@@ -319,7 +319,9 @@ void CWaterLevel::FixVertexOnToLine(CWaterVertex *pVertex, CWaterVertex *pLineVe
     {
         if (pVertex->m_X == pLineVertex1->m_X)
         {
-            Int32 MinY = pLineVertex1->m_Y < pLineVertex2->m_Y ? pLineVertex1->m_Y : pLineVertex2->m_Y;
+            // MIN: libGTASA's row 686 has one column (written out, the two member loads add theirs). The other seven
+            // lines' rows can't tell the two apart (their loads are shared), so they stay as they were
+            Int32 MinY = MIN(pLineVertex1->m_Y, pLineVertex2->m_Y);
             Int32 MaxY = pLineVertex1->m_Y > pLineVertex2->m_Y ? pLineVertex1->m_Y : pLineVertex2->m_Y;
 
             if (pVertex->m_Y > MinY && pVertex->m_Y < MaxY)
