@@ -4024,12 +4024,21 @@ stay low (.text 4% either way, .data 96%, mostly zeros) as everything after the 
 6. *The image.* LINK writes a Rich header (PE header at 0x128), a zero checksum and the IAT's size with its last zero
    (0x37c); the original's header is the dump's (PE header at 0x80, no Rich header, checksum dc5bea, IAT 0x378), so
    fix-pe-header.py stays. Its IAT holds the dumping machine's addresses, which stay a patch (asm/imports' values) over
-   LINK's. The import directory (0xc8), the delay-load directory (0xa0) and the resources (0x520) are LINK's sizes,
+   LINK's: `tools/iat.py`, which first checks that each of LINK's slots is the import the dump has there. Today it
+   refuses: KERNEL32's and USER32's imports (55 slots) are in another order than the original's, as a DLL's IAT is in
+   the order LINK pulls its import members, which the objects' references decide. LINK's delay-load hint/name table
+   pads an odd-length name with its own byte (`R` where the original has `d` and `l`), which nothing writes over yet. The import directory (0xc8), the delay-load directory (0xa0) and the resources (0x520) are LINK's sizes,
    and `/FIXED` gives no `.reloc`, as the original has none. ld's `.bss` in the file, which build.py truncates, LINK
    doesn't write.
 7. *The SecuROM pass* only rewrites the linked exe's slots with ML's re-assembly and asm/securom/'s bytes: it needs
-   each rewritten function's address and the size of cl's code in it, which `securom.read_map` takes from ld's map today
-   and LINK's map with the objects' sections give as well. It can be a post-build step.
+   each rewritten function's address and the size of cl's code in it. `securom.read_map` takes both from ld's map.
+   From LINK's map, `tools/postlink.py` takes the address and reads the size from the object the map names: the
+   COMDAT's code, as cl pads a COMDAT to 16 bytes with nops itself (`coff.code_size`). On link7.py's plain output it
+   rewrites all 204 functions where LINK put them.
+
+All of these passes run as one post-build step, `tools/postlink.py`, on any linked exe and its map
+([ide/README.md](../ide/README.md#the-post-build-step), #3737). build.py's two ld links come out byte for byte the
+same before the passes, so one link gives both exes: the compact one, and the patched one with `--patched`.
 
 **A non-matching link with LINK** is `link7.py --nonmatching` (#3749): build.py --nonmatching's objects (NONMATCHING
 defined in every file with anything not matching) in the plain object order, no `/ORDER`, no placing, nothing of

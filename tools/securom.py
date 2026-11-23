@@ -674,18 +674,21 @@ def compact_slot(compact, address, slot):
     return compact[offset : offset + slot]
 
 
-def apply(path, path_map, table, functions, compact=None, found=None, moves=None):
+def apply(path, path_map, table, functions, compact=None, found=None, moves=None, sizes=None):
     """Rewrites the functions the table has in a linked exe, in place, with one ML run. functions has their
     config/functions.csv size by address. Returns why it couldn't for those it couldn't. Where the compact exe is
     given, each slot is compared with its, so a slot that's wrong is named; without it, only the build's sha256 says.
     found has SecuROM's bytes by address where they aren't asm/securom/'s yet (generate()). moves gives where a
     function's original address is in an exe linked elsewhere (check-relocation.py's): the pass works there, with its
     patched ranges moved along, its branches out going where the link put their targets, and its absolute operands as
-    the link moved them, and the failures are still by original address."""
+    the link moved them, and the failures are still by original address. sizes gives how much of each function is cl's
+    code, by the address it's linked at, for a link whose map doesn't say (LINK's: postlink.py reads it from the
+    objects); path_map isn't read then."""
     with open(path, "rb") as f:
         data = bytearray(f.read())
     ranges = build.file_ranges(data)
-    sizes, _ = read_map(path_map, set())
+    if sizes is None:
+        sizes, _ = read_map(path_map, set())
     rewritten = read_rewritten()
     failed, jobs, pieces, original = {}, {}, {}, {}
     for address, row in sorted(table.items()):
@@ -694,6 +697,8 @@ def apply(path, path_map, table, functions, compact=None, found=None, moves=None
         try:
             if at is None:
                 raise Unpredictable("the link's map doesn't say where it moved to")
+            if at not in sizes:
+                raise Unpredictable(f"nothing says how much of its slot at {at:x} is cl's code")
             offset = build.file_offset(ranges, at)
             pieces[address] = found.get(address, {}) if found is not None else securom_bytes.read(address)
             patched = [(low + at - address, high + at - address) for low, high in patched]
