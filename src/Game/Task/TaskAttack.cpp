@@ -1038,8 +1038,9 @@ void CTaskSimpleUseGun::SetMoveAnim(CPed *pPed)
         if (pAnimStance->GetBlendDelta() >= 0.0f)
         {
             pAnimStance->SetBlendDelta(0.0f);
-            // FAKEMATCH (#3473): contradicted: libGTASA's DWARF has CMaths::Max inlined here (3138); with it, this
-            // function's code changes and 22 more of the file's functions differ
+            // libGTASA's DWARF has CMaths::Max inlined here (3138), but PC's text didn't call it: this block is under
+            // five tests (C2's frequency 1/32), where CMaths::Max scores weighted=92 against inlT=74 and stays a call,
+            // as PC's other cold sites do (54 calls of its copy at 420800), and PC's SetMoveAnim has none
             pAnimStance->SetBlendAmount(
                 MAX(0.0f, pAnimStance->GetBlendAmount() + -8.0f * CTimer::GetTimeStep() / 50.0f));
         }
