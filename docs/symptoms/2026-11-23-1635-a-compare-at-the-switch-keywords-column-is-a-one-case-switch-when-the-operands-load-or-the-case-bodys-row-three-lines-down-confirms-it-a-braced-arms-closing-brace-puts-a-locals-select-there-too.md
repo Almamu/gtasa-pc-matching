@@ -34,10 +34,10 @@ columns. The sweep added four rules to aud33's:
   starting after the select. An r15c splice of the switch (on either operand) or Android's `= WeaponType` then `if`
   gives [+16,+1e). `eWeaponType RealWeaponType;` then `if (WeaponType == WEAPONTYPE_UZI_DRIVEBY) { RealWeaponType =
   WEAPONTYPE_MICRO_UZI; } else { RealWeaponType = WeaponType; }` gives 900:6, 903:2 and [+1e,+10e) exactly, and cl 13
-  gives the same bytes (darkel.cpp:344-353; the else arm's braces have no row either way). So check the operand's load
+  gives the same bytes (darkel.cpp:352-361; the else arm's braces have no row either way). So check the operand's load
   and the local's range before reading an if-converted keyword-column compare as a switch. `CDarkel::StartFrenzy`'s
-  select at 718:2 is the same shape: the braced if/else splice gives it and `RealWeaponType`'s [+32,+80) exactly (a lead
-  against its RV note).
+  select at 718:2 is the same shape: the braced if/else splice gives it and `RealWeaponType`'s [+32,+80) exactly, and
+  rvs (#3980) has since landed it in place of its RV note.
 - **The case body's row is a second check.** A one-case switch adds `{` and `case k:` lines, so its body's first row
   is three lines below the test, where an `if`'s is two. In `CEventScanner::ScanForEventsNow` (6053d0), the compare is
   on 3711:2 and the timer reset's code starts on 3714:5 (PedIntelligence.cpp:2831-2834). In
@@ -53,7 +53,7 @@ columns. The sweep added four rules to aud33's:
 
 The rule works the other way too. `CTaskComplexInWater::CreateNextSubTask` (635110) has the `m_pSubTask` load and the
 `cmp.w` together on 6248:5, which is `if(` one tab in. `GetTaskType` is at :17, and `pTaskSwim`'s declaration is two
-lines down (6250:51). A splice of Android's switch gives :2, :10 and :22, so it became an `if` (TaskBasic.cpp:2896). A
+lines down (6250:51). A splice of Android's switch gives :2, :10 and :22, so it became an `if` (TaskBasic.cpp:2898). A
 load at the keyword can't be read the same way. In 70 of the scanner's `switch` hits it came from a jump table, whose
 `ldr` also sits at the keyword. The leads swi didn't land are in `~/.cache/gtasa-pc/fm/swi-result.txt`. Among them are
 two-value tests at a keyword (`CObject::Explode`'s `orr; cmp; bne` on 1893:2, a two-case switch), `!=` tests at a
@@ -67,9 +67,14 @@ then has no row of its own. `CObject::Explode` (5a1340) has `orr r0, r0, #0x2; c
 A switch splice also gives :2, but libGTASA's `else if(` on 1899:10, at depth 1 six lines down, leaves no room for one.
 Android's one-line `if` gives :53. `if (... \n|| ...)` gives 1893:2 and every other row exactly (Object.cpp:1008-1011).
 `CPhysical::PositionAttachedEntity` (546ff0) is the same: `movw; cmp; it ne; cmpne.w` on 5810:3, where the one-line `if`
-gives :49 (Physical.cpp:1935-1936). So a compare at the keyword's column is a switch only if the line above has code of
+gives :49 (Physical.cpp:1939-1940). So a compare at the keyword's column is a switch only if the line above has code of
 its own, or if the body's depth or the else layout rules out an `if`. Both sites stay `if`s and only their layout
-changed. swi's lead above, which read Explode's compare as a two-case switch, was wrong.
+changed. swi's lead above, which read Explode's compare as a two-case switch, was wrong. aud36 (#3969) checked swi's six
+keyword-column sites against this reading, and it fits none of them. Each has a single equality compare: boat 415:2
+`cmp.w r0, #0x1e4`, SetDownTime 597:2 #0xcf, Dive 2653:2 #0x386, ScanForEventsNow 3711:2 #0, darkel 903:2 #0x34 and fx
+1085:2 #0. There is nothing for a second test to fold into, and no `||` line under an `if(` line: ScanForEventsNow's and
+fx's compares are their functions' first rows, Dive's follows the prologue, and SetDownTime and Dive have the operand's
+load and call on the compare's own line, at :9 and :21. (darkel's turned out to be a braced if/else, as above.)
 
 Six tests became switches, all with the same bytes. In each, the case body is a level deeper than an `if`'s:
 
@@ -90,7 +95,7 @@ Six tests became switches, all with the same bytes. In each, the case body is a 
   after it at depth 1 (3237:2, 3239:19, 3240:20) (AEPedSpeechAudioEntity.cpp:2223).
 - `CCarCtrl::GenerateOneRandomCar` (430050), both `CarRating != CARRATING_COPS` tests: 1165:7/:15 and 1525:7/:15,
   with the cops bodies three lines down (1168, 1528). Both are now `switch (CarRating)` with COPS, POLICEBOAT and
-  `default:` (carctrl.cpp:6595, 6958). The function is count-fragile, but a body change adds no symbols, and crX's
+  `default:` (carctrl.cpp:6600, 6963). The function is count-fragile, but a body change adds no symbols, and crX's
   cwprobe kept it at 0.
 
 The three-lines-down body row held at every landed site. One check went the other way.

@@ -1537,6 +1537,8 @@ void CRenderer::RequestObjectsInFrustum(RwMatrix *pMatrix, int32 flags)
 
     RwV3dTransformPoints(frustumPoints, frustumPoints, 13, pMatrix);
 
+    uint32 camMode; // unused: libGTASA's DWARF declares it here (2513) with no location
+
     frustumTri[0].x = WORLD_TO_SECTOR(frustumPoints[0].x);
     frustumTri[0].y = WORLD_TO_SECTOR(frustumPoints[0].y);
     frustumTri[1].x = WORLD_TO_SECTOR(frustumPoints[5].x);

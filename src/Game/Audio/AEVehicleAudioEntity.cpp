@@ -7233,7 +7233,9 @@ void CAEVehicleAudioEntity::ProcessPlayerJet(cVehicleParams &vp)
     float fSpinNorm;
     float fSpinNorm2;
     float FreqAdd = 0.0f;     // unused (libGTASA's location list: 0 from the start)
-    Bool8 bEngineShagged = TRUE;
+    // FALSE, set in each health arm as ProcessPlayerProp's is: libGTASA's DWARF has it const 0 (Android's `= TRUE` with
+    // an else gives const 1 under r15c) and its health tests six lines apart (6046, 6052, 6058, 6064), one store more
+    Bool8 bEngineShagged = FALSE;
     float fStalledFreqFactor;
     float fStalledVolume;
     Bool8 bRecording;
@@ -7279,29 +7281,28 @@ void CAEVehicleAudioEntity::ProcessPlayerJet(cVehicleParams &vp)
     fStalledFreqFactor = 1.0f;
     if (vp.pVehicle->m_nHealth < 250.0f)
     {
+        bEngineShagged = TRUE;
         fStalledFreqFactor = AE_STALLED_FREQ_FACTOR_FIRE;
         fStalledVolume = AE_STALLED_VOLUME_FIRE;
     }
     else if (vp.pVehicle->m_nHealth < 390.0f)
     {
+        bEngineShagged = TRUE;
         fStalledFreqFactor = AE_STALLED_FREQ_FACTOR_PIPESBURST;
         fStalledVolume = AE_STALLED_VOLUME_PIPESBURST;
     }
     else if (vp.pVehicle->m_nHealth < 460.0f)
     {
+        bEngineShagged = TRUE;
         fStalledFreqFactor = AE_STALLED_FREQ_FACTOR_OVERHEAT;
         fStalledVolume = AE_STALLED_VOLUME_OVERHEAT;
     }
     else if (vp.pVehicle->m_nHealth < 650.0f)
     {
+        bEngineShagged = TRUE;
         fStalledFreqFactor = AE_STALLED_FREQ_FACTOR_RADBURST;
         fStalledVolume = AE_STALLED_VOLUME_RADBURST;
     }
-    else
-    {
-        bEngineShagged = FALSE;
-    }
-
     if (bEngineShagged)
     {
         if (CTimer::GetTimeInMilliseconds() > m_nSwapStalledTime)

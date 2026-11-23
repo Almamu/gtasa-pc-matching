@@ -82,7 +82,12 @@ of it:
   command's row 1079 has the same layout, :28 and :54 either side of the `vcmp` at :51 (script11.cpp:1528).
   `ProcessCommands1400To1499`'s `temp_float` (DIE 104) starts at each `* 50.0f` product, for example the `vmul.f32` on
   1403:28. So GET_OBJECT_VELOCITY, GET_OBJECT_ROTATION_VELOCITY and GET_OBJECT_SPEED use `temp_float`, not
-  `XComponent` or `fResult` (script8.cpp:317-321, 433-437, 479).
+  `XComponent` or `fResult` (script8.cpp:317-322, 433-438, 479). aud36 (#3969) checked GET_OBJECT_VELOCITY's z
+  store, which has no def row of its own. The z product (`vmul.f32 s0`, 1407:28) branches with `b.w` to a line-0
+  `vstr s0, [r0, #8]` that it shares with GET_OBJECT_ROTATION_VELOCITY's z store, and that store lies inside
+  `temp_float`'s own s0 range [+0x1a54,+0x1a68), whose def is the rotation command's product on 1605:27. The columns
+  can't tell `temp_float` from `ZComponent`, as both names are 10 letters, so the z store follows the other two by
+  consistency and the merged tail's range (script8.cpp:321, 437).
 - **In `X = f(...)`, the call's column moves with the length of X.** That confirms a name the def row picked. In
   `ProcessCommands1500To1599` (490db0), the `CollectNextParameterWithoutIncreasingPC` call is on 5323:22 and its result
   starts `SequenceTaskID`'s range (DIE 4231). The `GetActualScriptThingIndex` call on the next line is at 5324:19,
@@ -105,3 +110,42 @@ frames above), per-case script `const int`s that share one `ldrd` row, and merge
 weren't changed because mobile edited the function (ME): `CClouds::RenderBottomFromHeight`'s `Alpha`/`Alpha2`,
 `ProcessDummyJet`'s and `ProcessPlayerJet`'s `fRatio`/`fSpinNorm`, and AddToCheatString's `i`/`j`. The table is in
 `~/.cache/gtasa-pc/fm/rol2-result.txt`.
+
+**Round 3: the fixed checker tree-wide (rol3, #3970).** rol3 re-ran rol2's fixed checker over all 9,438 mapped
+functions, not only rol's and rol2's lists. It found one real float swap. In `CCamera::ImproveNearClip` (516b20), the
+rounding tail used `furthestClip` where libGTASA uses `nearestDist`. `nearestDist` (DIE 17275) is D1 over
+[+0x2de,+0x2e8), which runs into the `vmul.f32 s2, s2, s0` (`* 100.0f`) on 17312:16, and then D0 over [+0x2f6,+0x2fa),
+the `vdiv.f32 s0` result on 17314:28 that `vmov r1, s0` passes to RwCameraSetNearClipPlane. `furthestClip` (17271) has
+only [+0x2b2,+0x2c4) D1. That range starts after its product on 17271:56, covers the 17302:8 compare, and ends at
+17304, where `vorr d1, d0, d0` overwrites d1. Row 17312:16 is `nearestDist *=` at three tabs, and `furthestClip *=`
+would put the operator at :17. The rows go from the clamp (17308) straight to the `*=` (17312), with no line for
+`furthestClip = nearestDist;`. So the tail now rounds `nearestDist` and that copy is gone (Camera.cpp:5134-5138). A
+tab-indented splice of the exact landed text gives 1064/1064 bytes, `furthestClip`'s list exactly and `nearestDist`'s
+tail exactly. The old text gave `furthestClip` three ranges and `nearestDist` no tail, and cl 13 gives the same bytes
+for both.
+
+rol3 left the divide tagged `FAKEMATCH (#3818)`. Row 17314 has the int-to-float conversion (`vcvt.f32.s32`) at :25 and
+the `vdiv` at :28. `nearestDist = (float)nd / 100.0f;` gives exactly those columns under r15c, because the conversion
+sits at its operand `nd`, not at the cast's bracket. `nearestDist = nd / 100.0f;` gives :18 and :21. rol3 measured the
+cast at this one site in cl 13: it cost Camera.cpp one symbol, and with no upward count room Process_DW_HeliChaseCam
+(51a740) was 4 bytes off at +0x430. That is one site's measurement, not a rule about casts. cpy (#3979, merged while
+this was being written) has since landed the cast, paid for by a cast libGTASA doesn't back elsewhere in Camera.cpp, and
+removed the tag (Camera.cpp:5136). Its measurements of casts in general are for the next write-up. Two leads are left in
+this function. In libGTASA the loop's `nearestDist` moves from D0 [+0x26c,+0x2a6) to D3 [+0x2a6,+0x2c4), and no splice
+reproduces that. And `nearestMinClipDist`'s DIE is on 17300, two lines above the 17302 test.
+
+Everything else rol3 flagged was an artefact, of three kinds. Read each with `view.py` before renaming anything:
+
+- **The line-diff table is a line off** around an edited statement, so a def or use lands on the neighbouring
+  statement's local (`tPlus`/`beta`, `DiffX`/`DiffY`, `crw`/`crh`, `ScaleX`/`ShadowTravelX`).
+- **The def vote takes a whole statement's target**, such as `fAdhesiveLimit *= ... * fImpulseMagnitudeA`, `ArgValue =
+  ...[ArrayIndex]` or a loop's `i++`, so a local read inside the statement votes for the one assigned.
+- **A read is scheduled onto a neighbour's row.** In `CShadows::RenderExtraPlayerShadows` (707fa0), `ShadowWidth` (DIE
+  4184) is D1 over [+0x23e,+0x280). The one read in that range, `vmul.f32 s4, s2, s16`, sits on row 4191:53, which is
+  the `ShadowPos.y -= ... * Displace` statement (Shadows.cpp:2240-2245), so the checker counted it as a `Displace` use.
+
+The 38 groups that were new under the fixed checker, the float flags in rol2's functions that its result didn't name
+(16 functions), and 129 hits of a new line-diff-free scan were all of these kinds, or else copy-coalesced pairs,
+script-case constants or mobile's CSE. The scan, `dlx.py`, flags a DIE whose range starts on another same-typed local's
+declaration row. Its outputs are in `~/.cache/gtasa-pc/fm/rol3/out/`, and the table is in
+`~/.cache/gtasa-pc/fm/rol3-result.txt`.

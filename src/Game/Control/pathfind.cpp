@@ -975,12 +975,15 @@ UInt8 CPathFind::GeneratePedCreationCoors(float CentreX, float CentreY, float Mi
     Int32 DensityWeAreLookingFor = CGeneral::GetRandomNumberInRange(0, 15);
 
     TestDist = MaxRad + 30.0f;
-    // FAKEMATCH (#1766): the brackets give C2 one more temporary ahead of DistNode2's (tv219 and tv256 for tv223 and
-    // tv218), which is what orders its x term's two GetCoors pointers as the original has them. Android has none.
-    // (tvapply, 2026-11-15) Those are early temporaries (c0), not late ones: #2579's log starts the late ones at tv608.
-    // tv223 is the last number of its pool, so one more early temporary anywhere from tv218's node to tv223's sends it
-    // to the next pool (tv256) and, by #2513's pool rule, should do the same (not measured). Android's operand order for the two Density tests and its
-    // `for (Tries = 0; ...)` don't move them
+    // Accepted as the original's: UB, a bracket libGTASA's columns can't see
+    // (maintainer, 2026-11-20, #3296; was FAKEMATCH #1766).
+    // The brackets give C2 one more temporary ahead of DistNode2's (tv219 and tv256 for tv223 and tv218), which is
+    // what orders its x term's two GetCoors pointers as the original has them (2 bytes at +211 without them).
+    // libGTASA's row 2665 has its one column, the multiply, at 24. Row 2664 (`+` at 20) pins the depth at one tab,
+    // where Android's spaced `TestDist * TestDist` puts it at 25: the row's text is one character tighter, and a
+    // tight `TestDist*TestDist` and a tight `=(TestDist*TestDist)` both put it at 24. (tvapply, 2026-11-15) Those
+    // are early temporaries (c0), not late ones: #2579's log starts the late ones at tv608. Android's operand order
+    // for the two Density tests, its `for (Tries = 0; ...)` and #3818's `while` don't move them
     TestDistSqr = (TestDist * TestDist);
 
     Tries = 0;
@@ -988,7 +991,7 @@ UInt8 CPathFind::GeneratePedCreationCoors(float CentreX, float CentreY, float Mi
 
     // FAKEMATCH (#3818): libGTASA steps Tries as a statement at the body's end (2777:8), with only the compare on the
     // header's row (2671:2): `while (Tries < 300) { ... Tries++; }`. That and a step-less `for` are 2 bytes off at +214
-    // (the DistNode2 term's temporaries, which #1766's brackets above order)
+    // (the DistNode2 term's temporaries, which the TestDistSqr brackets above order)
     for (; Tries < 300; Tries++)
     {
         if (pNodes[Region] && NumNodesPedNodes[Region])
