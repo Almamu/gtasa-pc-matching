@@ -88,5 +88,15 @@ Bike.cpp 2 to 1, script10.cpp 2 to 0, skind3d9generic.c 1 to 0, osw.cpp 1 to 0, 
 - After a reorder, check the guards against HEAD's object (cam's `apply.py`), not only reorder.py's own rename: a
   hoisted text's first object already has the new numbering in some units.
 
-**Next:** rtl's #3923 adds `reorder.py --hoist --keep-sides`. Once it's on main, Camera.cpp (cam's 31, rtl's dry run
-29) and the units above that gained nothing go through it.
+**After rtl's #3923** (`reorder.py --hoist --keep-sides`, on 86faf452f, without this branch):
+- Camera.cpp stays at 31 (`--rounds 2`, `--time 300`). Nothing is gathered ahead of 5816, the first fragile function,
+  since #3921 already did it. 27 functions wait on their own. rtl's 29 came from #3921's parent.
+- EventHandler.cpp 5, Init_overlay.cpp 2, AEPedSpeechAudioEntity.cpp 5, Ped.cpp 21, TaskGangs.cpp 14 and
+  PedIntelligence.cpp 16: no better order, which agrees with sweep 3.
+- A bug in the tool: when `--hoist` finds no better order it reports *no better order found*, but it leaves the
+  gathered text in the file. That happened in Init_overlay.cpp, Ped.cpp, PedIntelligence.cpp and TaskGangs.cpp, and the
+  files had to be checked out again. Until it's fixed, check `git status` after a `--hoist` run.
+
+**Next:** the precompiled header's timing is behind most of what's left. That is #3905's `#pragma hdrstop` and the
+what-came-ahead-of-the-call leads unit by unit. The tool also needs fixing: script5.cpp's splitter gap, and `--hoist`
+leaving its text behind.
