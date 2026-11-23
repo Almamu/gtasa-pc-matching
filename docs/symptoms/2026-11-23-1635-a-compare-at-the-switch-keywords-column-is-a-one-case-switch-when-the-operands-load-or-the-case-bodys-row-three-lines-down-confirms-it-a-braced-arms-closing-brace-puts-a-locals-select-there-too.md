@@ -59,3 +59,44 @@ load at the keyword can't be read the same way. In 70 of the scanner's `switch` 
 two-value tests at a keyword (`CObject::Explode`'s `orr; cmp; bne` on 1893:2, a two-case switch), `!=` tests at a
 keyword that need a `default:`, and `CCarCtrl::GenerateOneRandomCar`'s two tests, which wait because that function is
 count-fragile.
+
+**Round 2 (swi2, #3965): a leading `||` also puts the compare at the keyword's column.** swi2 worked swi's leads,
+splicing each candidate with the exact text it then landed. When an `||` or `&&` starts a continuation line at the
+`if`'s own column, clang folds the two tests into one compare and gives it the operator's column. The `if(` line above
+then has no row of its own. `CObject::Explode` (5a1340) has `orr r0, r0, #0x2; cmp r0, #0xca; bne` on 1893:2, the `||`.
+A switch splice also gives :2, but libGTASA's `else if(` on 1899:10, at depth 1 six lines down, leaves no room for one.
+Android's one-line `if` gives :53. `if (... \n|| ...)` gives 1893:2 and every other row exactly (Object.cpp:1008-1011).
+`CPhysical::PositionAttachedEntity` (546ff0) is the same: `movw; cmp; it ne; cmpne.w` on 5810:3, where the one-line `if`
+gives :49 (Physical.cpp:1935-1936). So a compare at the keyword's column is a switch only if the line above has code of
+its own, or if the body's depth or the else layout rules out an `if`. Both sites stay `if`s and only their layout
+changed. swi's lead above, which read Explode's compare as a two-case switch, was wrong.
+
+Six tests became switches, all with the same bytes. In each, the case body is a level deeper than an `if`'s:
+
+- `CWorld::RemoveEntityInsteadOfProcessingIt` (563a10): `cmp r0, #0x3` on 4810:2 with `GetType` inlined, and the ped
+  test on 4813:8. It is now `switch (GetType())` with the ped case and a `default:`, in libGTASA's line order
+  (World.cpp:568-579). Ours had `!= ENTITY_TYPE_PED` first, standing in for cl 13's switch layout.
+- `CStreaming::GetDiscInDrive` (40e9b0): the compare on 930:2 and `CdStreamRead` on 933:3, three lines down at depth 2.
+  An `if` gives :5/:6 and depth 1 (streaming.cpp:500). libGTASA's closing brace is on 947, 13 lines further than
+  ours, but the rows can't say what those lines hold, so nothing was added for them.
+- `CTheScripts::ClearSpaceForMissionEntity` (486b00), the first loop's type test: the compare on 6065:5 at the depth-4
+  keyword, with the inner test and the store a level deeper on 6071:11 and 6073:29 (script5.cpp:853).
+- Both `StopCurrentSpeech`s (4e3fb0, 4e4e80): rows 1614 and 3209 each have :2 (the `cmp r0, #0x5`), :10 and :52, and
+  the bodies are on 1634:8 and 3230:8. :52 is 42 columns right of :10, the length of
+  `CAEPedSpeechAudioEntity::s_PedSpeechSlots[`. So an operand column far to the right of the obvious text can be a
+  class qualifier. Both are now `switch (CAEPedSpeechAudioEntity::s_PedSpeechSlots[m_PedSpeechSlotID].GetInUse())`
+  (AEPedSpeechAudioEntity.cpp:938, 2226). The pedless one's `if (m_bPlayingSpeech) { ... }` also became `if
+  (!m_bPlayingSpeech) return;`, as the ped one's is. libGTASA has the `!` and the member on 3205:6/:7, and everything
+  after it at depth 1 (3237:2, 3239:19, 3240:20) (AEPedSpeechAudioEntity.cpp:2223).
+- `CCarCtrl::GenerateOneRandomCar` (430050), both `CarRating != CARRATING_COPS` tests: 1165:7/:15 and 1525:7/:15,
+  with the cops bodies three lines down (1168, 1528). Both are now `switch (CarRating)` with COPS, POLICEBOAT and
+  `default:` (carctrl.cpp:6595, 6958). The function is count-fragile, but a body change adds no symbols, and crX's
+  cwprobe kept it at 0.
+
+The three-lines-down body row held at every landed site. One check went the other way.
+`CEventDamage::ComputeDamageAnim`'s if-chain is backed: its hit-zone dispatch (3338:9) and stomach direction test
+(3420:10) have the load and the compare together at an `if (`'s condition start, and Android's switch would put the
+compare 4 to the left. libGTASA's R* source indents `case` one level inside its `switch`, so its case bodies sit a tab
+deeper than ours (4813:8 against our :7). That's whitespace only, and the repo's case-at-switch-level style stays. The
+leads left are in `~/.cache/gtasa-pc/fm/swi2-result.txt`, among them GenerateOneRandomCar's EXECUTIVE/POORFAMILY test
+inside the new `default:`, which Android writes as a switch.
