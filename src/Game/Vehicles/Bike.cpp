@@ -58,14 +58,8 @@
 #include <stdio.h>
 #include "../Core/ModelIds.h"
 
-// A DEGTORAD of the file's own, as Android's Camera.cpp, Ped.cpp, PedIK.cpp and BoneNode.cpp each define theirs:
-// libGTASA has each conversion's operations at one column (Bike.cpp:180, 2548:59, 2890:34, 4232:40, 4706:26), a macro's.
-// Its parameter is unbracketed, a one-column macro's body shaped for the bytes (#3296 ruling 9): Maths.h's `(x)` is a
-// lone-load bracket that cl 13 gives a node of its own, which stacks a magnitude's two products the other way round in
-// ProcessControl (14 bytes from +1561 at either steering-lock site, 6 from +2ca7 at both; was FAKEMATCH #3818, the two
-// conversions written out). Every DEGTORAD of the file gives the same bytes with this body (fmv)
-#undef DEGTORAD
-#define DEGTORAD(x) (x * PI / 180.0f)
+// Maths.h's DEGTORAD: libGTASA has each conversion's operations at one column (Bike.cpp:180, 4232:40, 4706:26) (was
+// written out, `x * PI / 180.0f`)
 
 
 // Android's tweak constants, in .rdata here in Android's order (from 871288), with this binary's values
@@ -1422,8 +1416,11 @@ void CBike::ProcessControl()
                         ADHESION_GROUP_SAND)
                     fAdhesiveLimit *= pBikeHandling->fSlippySpeedSteerMult;
 
+                // the steering-lock conversion is written out here and in fSideForce below, as the original has it
+                // (its rows put the multiply and divide at one column, 2548:59 and 2890:34; Maths.h's DEGTORAD, with
+                // its bracketed parameter, is 14 bytes off)
                 fSteerLimitNotSkid = CMaths::ASin(MIN(1.0f, fAdhesiveLimit / (fSpeed * fSpeed))) /
-                                     DEGTORAD(pHandling->fSteeringLock);
+                                     (pHandling->fSteeringLock * PI / 180.0f);
 
                 if ((m_fSteerAngle < 0.0 && RideAnimData.m_fLeanAngle < 0.0f) ||
                     (m_fSteerAngle > 0.0f && RideAnimData.m_fLeanAngle > 0.0f))
@@ -1706,7 +1703,8 @@ void CBike::ProcessControl()
             if (m_pAttachToEntity)
                 fSideForce = 0.0f;
             else if (nNoOfContactWheels == 0)
-                fSideForce = m_fSteerAngle / DEGTORAD(pHandling->fSteeringLock) * CTimer::GetTimeStep() * -0.004f;
+                // written out, see fSteerLimitNotSkid above
+                fSideForce = m_fSteerAngle / (pHandling->fSteeringLock * PI / 180.0f) * CTimer::GetTimeStep() * -0.004f;
             else if (m_nPhysicalFlags.bInfiniteMass)
             {
                 // FAKEMATCH (#2443): split; libGTASA declares vecTempSpeed and inlines its operator- on one line
