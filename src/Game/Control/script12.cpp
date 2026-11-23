@@ -81,8 +81,6 @@
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (84a960-84aa00, #383)
 #include "../Vehicles/handlingMgr.h"
 
-#define strcasecmp stricmp
-
 // Android's macro (Camera.cpp, Ped.cpp, PedIK.cpp...): its outer brackets change how cl schedules the product, and
 // the original's conversions in this file need them
 // real name unknown: a one-column macro, as libGTASA's rows 3380:16, 3381:16, 3382:16 and 3712:17 put the multiply and

@@ -74,7 +74,8 @@ bool DoRWStuffStartOfFrame(Int16 TopRed, Int16 TopGreen, Int16 TopBlue, Int16 Bo
                            Int16 BottomBlue, Int16 alpha);
 void DoRWStuffEndOfFrame();
 
-#define strcasecmp _stricmp
+// Android's strcasecmp calls, by the CRT's own name: General.h's strcasecmp is the old name, which only the
+// original's files before AnimManager.cpp, its first direct reference, call (#3752)
 
 // PC only, not in Android (the asm's userTracksStuff, b6b970): the user track player. The names are the labels'
 class CUserTracksStuff
@@ -710,8 +711,8 @@ void CMenuManager::SmallMessageScreen(const char *pMsg)
     char *pMessageString = TheText.Get(pMsg);
     if (!TheText.IsBasicTextLoaded())
     {
-        if (strcasecmp("NOCD", pMsg) || strcasecmp("OPENCD", pMsg) || strcasecmp("WRONGCD", pMsg) ||
-            strcasecmp("CDERROR", pMsg))
+        if (_stricmp("NOCD", pMsg) || _stricmp("OPENCD", pMsg) || _stricmp("WRONGCD", pMsg) ||
+            _stricmp("CDERROR", pMsg))
             AsciiToGxtChar(TheText.GetLoadedCDErrorText(), pMessageString);
     }
     CFont::PrintString(StretchX(320.0f), y_position, pMessageString);
@@ -2620,9 +2621,8 @@ void CMenuManager::MessageScreen(const char *pMsg, bool bClearScreen, bool bLoad
     RenderFontBuffer();
 }
 
-// Android's SCREEN_SCALE_X (its PostEffects.cpp), in PostEffects.cpp's PC operand order: libGTASA has the conversion,
-// divide and multiply of each `10.0f` margin in DrawWindowedText at one column, a macro's
-#define SCREEN_SCALE_X(a) ((a) * ((float)RsGlobal.screenWidth / 640.0f))
+// skeleton.h's SCREEN_SCALE_X: libGTASA has the conversion, divide and multiply of each `10.0f` margin in
+// DrawWindowedText at one column, a macro's
 
 CMenuManager::~CMenuManager()
 {

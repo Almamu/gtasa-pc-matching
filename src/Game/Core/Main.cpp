@@ -30,10 +30,6 @@
 #include "../RwStuff/TxdStore.h"
 #include "../Renderer/weather.h"
 
-// a size on a 640x448 screen scaled to this one, as in hud.cpp: the names are ours
-#define HUD_X(a) ((a) * (RsGlobal.screenWidth / 640.0f))
-#define HUD_Y(a) ((a) * (RsGlobal.screenHeight / 448.0f))
-
 // What Main.cpp only calls, for classes whose own headers don't have these yet
 class C2dEffect { public: static bool PluginAttach(); };
 class CBirds { public: static void Render(); };

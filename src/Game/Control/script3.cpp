@@ -46,7 +46,6 @@
 #include "../Weapons/Weapon.h"
 #include "../Core/ModelIds.h"
 
-#define strcasecmp stricmp
 // SIN/COS commands: each line's operations sit at one column (5907, 5922), a macro
 // real name unknown: a one-column macro, as libGTASA's rows 5907:26 and 5922:26 put the multiply and the divide in one
 // column; named as Android names it (was `x * (PI / 180.0f)`)

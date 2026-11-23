@@ -60,8 +60,6 @@
 #include "../Vehicles/handlingMgr.h"
 #include "../Vehicles/train.h"
 
-#define strcasecmp stricmp
-
 // Android's macro (Camera.cpp, Ped.cpp, PedIK.cpp...): its outer brackets change how cl schedules the product, and
 // the original's conversions in this file need them
 // real name unknown: a one-column macro, as libGTASA's rows 3794:10, 4333:54, 4334:58, 5548:37 and 2207:24 put the

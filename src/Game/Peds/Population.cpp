@@ -64,7 +64,8 @@
 #include "../Core/ModelIds.h"
 #include "../Control/replay.h"
 
-#define strcasecmp _stricmp
+// Android's strcasecmp calls, by the CRT's own name: General.h's strcasecmp is the old name, which only the
+// original's files before AnimManager.cpp, its first direct reference, call (#3752)
 
 // The file's .bss (c0e998-c0fd00): the plain globals defined last to first, from m_LoadedBoats to m_PedGroups, then
 // the flags and counts with an initialiser in the order they're defined (m_bDontCreateRandomGangMembers to
@@ -236,7 +237,7 @@ bool CPopulation::PedMICanBeCreatedAtThisAttractor(Int32 MI, char *pBrain)
     ePedType PedType = ((CPedModelInfo *)CModelInfo::GetModelInfo(MI))->GetDefaultPedType();
 
     // the DWARF has no names for the model indices: these are the IDE files' (Core/ModelIds.h)
-    if (!strcasecmp(pBrain, "COPSIT") || !strcasecmp(pBrain, "COPLOOK") || !strcasecmp(pBrain, "BROWSE"))
+    if (!_stricmp(pBrain, "COPSIT") || !_stricmp(pBrain, "COPLOOK") || !_stricmp(pBrain, "BROWSE"))
     {
         if (PedType == PEDTYPE_COP)
             return true;
@@ -246,7 +247,7 @@ bool CPopulation::PedMICanBeCreatedAtThisAttractor(Int32 MI, char *pBrain)
     {
         return false;
     }
-    else if (!strcasecmp(pBrain, "DANCER"))
+    else if (!_stricmp(pBrain, "DANCER"))
     {
         switch (MI)
         {
@@ -267,8 +268,8 @@ bool CPopulation::PedMICanBeCreatedAtThisAttractor(Int32 MI, char *pBrain)
         }
         return false;
     }
-    else if (!strcasecmp(pBrain, "BARGUY") || !strcasecmp(pBrain, "PEDROUL") || !strcasecmp(pBrain, "PEDCARD") ||
-             !strcasecmp(pBrain, "PEDSLOT"))
+    else if (!_stricmp(pBrain, "BARGUY") || !_stricmp(pBrain, "PEDROUL") || !_stricmp(pBrain, "PEDCARD") ||
+             !_stricmp(pBrain, "PEDSLOT"))
     {
         switch (MI)
         {
@@ -300,7 +301,7 @@ bool CPopulation::PedMICanBeCreatedAtThisAttractor(Int32 MI, char *pBrain)
         }
         return true;
     }
-    else if (!strcasecmp(pBrain, "STRIPW"))
+    else if (!_stricmp(pBrain, "STRIPW"))
     {
         switch (MI)
         {
@@ -313,7 +314,7 @@ bool CPopulation::PedMICanBeCreatedAtThisAttractor(Int32 MI, char *pBrain)
         }
         return false;
     }
-    else if (!strcasecmp(pBrain, "STRIPM"))
+    else if (!_stricmp(pBrain, "STRIPM"))
     {
         // PC reads the model's ped type again here and returns the comparison (setne), as an inlined IsFemale does
         return !IsFemale(MI);
@@ -1995,7 +1996,7 @@ void CPopulation::PopulateInterior(Int32 NumPeds, CVector Coors)
                     bool bFound = false;
                     while (Loop < CAnimManager::GetNumAnimAssocDefinitions() && !bFound)
                     {
-                        if (!strcasecmp("jogger", CAnimManager::GetAnimGroupName((AssocGroupId)Loop)))
+                        if (!_stricmp("jogger", CAnimManager::GetAnimGroupName((AssocGroupId)Loop)))
                             bFound = true;
                         else
                             Loop++;
@@ -2007,7 +2008,7 @@ void CPopulation::PopulateInterior(Int32 NumPeds, CVector Coors)
                         bFound = false;
                         while (Loop < CAnimManager::GetNumAnimAssocDefinitions() && !bFound)
                         {
-                            if (!strcasecmp("man", CAnimManager::GetAnimGroupName((AssocGroupId)Loop)))
+                            if (!_stricmp("man", CAnimManager::GetAnimGroupName((AssocGroupId)Loop)))
                                 bFound = true;
                             else
                                 Loop++;
