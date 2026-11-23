@@ -251,9 +251,9 @@ Bool8 CUpsideDownCarCheck::IsCarUpsideDown(const CVehicle *pVehicleToCheck)
     uint32 nNumWheelsOnGround = 0;
 
     if (pVehicleToCheck->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
-        nNumWheelsOnGround = ((const CAutomobile *)pVehicleToCheck)->nNoOfContactWheels;
+        nNumWheelsOnGround = ((CAutomobile *)pVehicleToCheck)->nNoOfContactWheels;
     else if (pVehicleToCheck->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
-        nNumWheelsOnGround = ((const CBike *)pVehicleToCheck)->nNoOfContactWheels;
+        nNumWheelsOnGround = ((CBike *)pVehicleToCheck)->nNoOfContactWheels;
 
     if ((pVehicleToCheck->GetMatrix().GetUp().z < 0.3f && nNumWheelsOnGround < 4) ||
         pVehicleToCheck->GetMatrix().GetUp().z < 0.0f)
@@ -1717,7 +1717,7 @@ void CRunningScript::GivePedScriptedTask(int32 iPedID, CTask *pTask, int32 CurrC
             {
                 const int iVacantSlot = CPedScriptedTaskRecord::GetVacantSlot();
                 CPedScriptedTaskRecord::ms_scriptedTasks[iVacantSlot].Set(pPed, CurrCommand,
-                                                                          (CEventScriptCommand *)pEvent);
+                                                                          (const CEventScriptCommand *)pEvent);
             }
         }
     }
