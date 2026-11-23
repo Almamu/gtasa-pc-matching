@@ -488,8 +488,11 @@ void CCamera::SetNearClipScript(float NearClipValue)
 // one column, the argument's start (Process_DW_HeliChaseCam, Camera.cpp:17760 for x and y, 17762:6 for z), and each
 // linear vector track/move component at its right-hand side's first column (ProcessVectorTrackLinear 16935:27 and
 // 16936:27, ProcessVectorMoveLinear 16956:26 and 16957:26; the z lines' code is merged with the eased branch's), where
-// a written-out lerp has a row at each operator: a macro, which Android has expanded
-#define UNK_MACRO_51A740(a, b, t) ((a) + ((b) - (a)) * (t))
+// a written-out lerp has a row at each operator: a macro, which Android has expanded. Its product is `(t) * ((b) - (a))`,
+// the order Android's expanded track/move lerps have: spliced into Android's file with r15c, that body gives libGTASA's
+// rows for both functions exactly (no code on either z line, a row on each y line), where `((b) - (a)) * (t)` keeps
+// both z lines and loses the smooth branch's y (rsw10); Process_DW_HeliChaseCam's rows are the same with either order
+#define UNK_MACRO_51A740(a, b, t) ((a) + (t) * ((b) - (a)))
 
 void CCamera::SetNewPlayerWeaponMode(Int16 Mode, Int16 MinZoom, Int16 MaxZoom)
 {
