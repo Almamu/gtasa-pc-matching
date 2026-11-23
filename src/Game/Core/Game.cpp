@@ -703,18 +703,18 @@ bool TidyUpModelInfo2(CEntity *pEntity, bool bQuit)
     if (pModelInfo == NULL)
         return false;
 
-    RpAtomic *pAtomic;
-    RpAtomic *pLodAtomic = (RpAtomic *)pEntity->GetRwObject();
+    RpAtomic *pLodAtomic;
+    RpAtomic *pAtomic = (RpAtomic *)pEntity->GetRwObject();
     if (pModelInfo->GetNumRefs() > 1)
         return false;
 
-    pAtomic = pModelInfo->GetAtomic();
-    RpGeometry *pGeom = MoveGeometryMemory(pAtomic->geometry);
+    pLodAtomic = pModelInfo->GetAtomic();
+    RpGeometry *pGeom = MoveGeometryMemory(pLodAtomic->geometry);
     if (pGeom)
     {
-        if (pLodAtomic->geometry == pAtomic->geometry)
-            pLodAtomic->geometry = pGeom;
-        pAtomic->geometry = pGeom;
+        if (pAtomic->geometry == pLodAtomic->geometry)
+            pAtomic->geometry = pGeom;
+        pLodAtomic->geometry = pGeom;
         if (bQuit)
             return true;
     }

@@ -128,29 +128,29 @@ void CRunningScript::ScriptTaskPickUpObject(Int32 CurrCommand)
         flags = ABA_FLAG_ISPARTIAL | ABA_FLAG_ISFINISHAUTOREMOVE;
 
     if (bUseBlankId)
-        pTask = new CTaskSimpleHoldEntity(pObj, &TempVec, nBone, nOrientateFlags, nAnimId, ANIM_STD_PED, false);
+        pTaskSecond = new CTaskSimpleHoldEntity(pObj, &TempVec, nBone, nOrientateFlags, nAnimId, ANIM_STD_PED, false);
     else
-        pTask = new CTaskSimpleHoldEntity(pObj, &TempVec, nBone, nOrientateFlags, AnimName, AnimGroupName, flags);
+        pTaskSecond = new CTaskSimpleHoldEntity(pObj, &TempVec, nBone, nOrientateFlags, AnimName, AnimGroupName, flags);
 
     if (iPedID != -1)
     {
         pPed = CPools::GetPedPool().GetAt(iPedID);
         if (CurrCommand == COMMAND_TASK_PICK_UP_OBJECT)
-            pPed->GetPedIntelligence()->AddTaskSecondaryPartialAnim(pTask);
+            pPed->GetPedIntelligence()->AddTaskSecondaryPartialAnim(pTaskSecond);
         else
-            pPed->GetPedIntelligence()->AddTaskSecondaryAttack(pTask);
+            pPed->GetPedIntelligence()->AddTaskSecondaryAttack(pTaskSecond);
         {
             const int iVacantSlot = CPedScriptedTaskRecord::GetVacantSlot();
-            CPedScriptedTaskRecord::ms_scriptedTasks[iVacantSlot].Set(pPed, CurrCommand, pTask);
+            CPedScriptedTaskRecord::ms_scriptedTasks[iVacantSlot].Set(pPed, CurrCommand, pTaskSecond);
         }
     }
     else
     {
         if (CurrCommand == COMMAND_TASK_PICK_UP_OBJECT)
         {
-            pTaskSecond =
-                new CTaskSimpleAffectSecondaryBehaviour(true, TASK_SECONDARY_PARTIAL_ANIM, pTask);
-            CTaskSequences::ms_taskSequence[CTaskSequences::ms_iActiveSequence].AddTask(pTaskSecond);
+            pTask =
+                new CTaskSimpleAffectSecondaryBehaviour(true, TASK_SECONDARY_PARTIAL_ANIM, pTaskSecond);
+            CTaskSequences::ms_taskSequence[CTaskSequences::ms_iActiveSequence].AddTask(pTask);
         }
     }
 }
