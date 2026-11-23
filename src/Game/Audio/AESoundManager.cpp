@@ -560,7 +560,7 @@ void CAESoundManager::Service()
     tSoundReference NextPotentialPhysicalSlot;
     float AlreadyPrioritisedSoundVolume;
     Bool8 AlreadyPrioritisedPlayPhysically;
-    float ContenderSoundVolume;
+    float ContenderSoundVolume = 0.0f;
     Bool8 ContenderPlayPhysically;
     CAESound *pSoundPlaying;
     CAESound *pTempSound;

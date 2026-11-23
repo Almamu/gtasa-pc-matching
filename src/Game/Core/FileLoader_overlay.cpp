@@ -1790,6 +1790,9 @@ int32 CFileLoader::LoadVehicleObject(const char *pLine)
     char animFileName[16];
     char gameName[32];
     CVehicleModelInfo *pModel;
+    // RV (#3296): libGTASA's location lists start wheelId at a constant 0 (+0x12) and wheelScale/wheelScaleRear at 1.0f
+    // (+0x2a/+0x2e), which Android's `int32 wheelId = 0; float wheelScale = 1.0f, wheelScaleRear = 1.0f;` reproduces under
+    // r15c. Their addresses go to sscanf, so cl 13 keeps those stores (1064 bytes off from +0x15), and PC has none (cro)
     int32 wheelId;
     float wheelScale, wheelScaleRear;
     int32 wheelClass = -1;

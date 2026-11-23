@@ -407,6 +407,9 @@ void CWaterLevel::AddToQuadsAndTrianglesList(Int32 BlockX, Int32 BlockY, Int32 E
     }
 }
 
+// The `bInInterior == bWaterInInterior` operand order is a (U) form: r15c compiles it and Android's
+// `bWaterInInterior == bInInterior` to the same object (code, rows and DWARF byte for byte, the paths masked), so
+// libGTASA can't tell them apart, and cl 13 needs ours (Android's order is 4 bytes off from +6a) (fmv, #3403)
 void CWaterLevel::MarkQuadsAndPolysToBeRendered(Int32 BlockX, Int32 BlockY, bool bInInterior)
 {
     UInt16 Value = m_QuadsAndTrianglesInEachBlock[BlockX][BlockY];
@@ -1811,8 +1814,8 @@ void CWaterLevel::SetCameraRange()
     CameraRangeMaxY = 2 * (Int32)CMaths::Ceil((TheCamera.GetPosition().y + DETAILEDWATERDIST) * 0.5f);
 }
 
-// PC's differs from Android's in three orders the asm shows: the camera's two fields are cleared the other way
-// round, NearestDistFound is updated before the corners are compared, and Dist2 is tested against Dist3 first
+// PC's differs from Android's in three orders the asm shows: the camera's two fields are cleared DistanceToWater
+// first (Android's chain stores HeightOfNearestWater first), NearestDistFound is updated before the corners are compared, and Dist2 is tested against Dist3 first
 void CWaterLevel::FindNearestWaterAndItsFlow()
 {
     float TestX = TheCamera.GetPosition().x;
@@ -1824,10 +1827,13 @@ void CWaterLevel::FindNearestWaterAndItsFlow()
 
     if (TestX <= -3000.0f || TestX >= 3000.0f || TestY <= -3000.0f || TestY >= 3000.0f)
     {
-        // FAKEMATCH (#3818): libGTASA's rows show one store a line here, DistanceToWater's first: 4293:29 on all four
-        // return paths, no row for HeightOfNearestWater's, the flow store two lines on (r15c splice exact; this chain
-        // puts all four at 62, Android's three). That form is 4 bytes off in the quad loop's x87 order, so the chain stays
-        TheCamera.HeightOfNearestWater = TheCamera.DistanceToWater = 0.0f;
+        // A (U) form (was FAKEMATCH #3818, a `HeightOfNearestWater = DistanceToWater = 0.0f` chain): libGTASA's rows
+        // show one store a line, DistanceToWater's first (4293:29, the two merged into one strd), and no row for
+        // HeightOfNearestWater's. r15c compiles this and `HeightOfNearestWater = 0.0f;` to the same object (code, rows
+        // and DWARF byte for byte), as the load is forwarded from the store and the stores merged; under cl 13 the
+        // second 0.0f is 4 bytes off in the quad loop's x87 order (+2e1), and this matches (fmv)
+        TheCamera.DistanceToWater = 0.0f;
+        TheCamera.HeightOfNearestWater = TheCamera.DistanceToWater;
 
         m_CurrentDesiredFlowX = m_CurrentDesiredFlowY = 0.0f;
         return;

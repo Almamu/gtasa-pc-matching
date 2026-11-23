@@ -5160,8 +5160,11 @@ void CAutomobile::ProcessControlInputs(uint8 CtrlNum)
         CVehicle::m_nLastControlInput = 0;
     }
 
-    // FAKEMATCH (#3464): contradicted: libGTASA's DWARF has CMaths::Clamp inlined here (8424, Android's
-    // `CMaths::Clamp(fSteer, -1.0f, 1.0f)`), whose rows test the minimum first; PC's bytes test the maximum first
+    // An (RV) form (was FAKEMATCH #3464): libGTASA's DWARF has CMaths::Clamp inlined here (8424, Android's
+    // `CMaths::Clamp(fSteer, -1.0f, 1.0f)`), whose rows test the minimum first; PC's bytes test the maximum first. PC
+    // never called Clamp: cl 13 writes out every inline a unit calls and LINK keeps one copy, and the original's .text
+    // has no Clamp body (cl's is 45 bytes, `fld val; fcomp minval; ...`), where CMaths::Min (404330) and Max (420800)
+    // have theirs (fmv)
     fSteer = CMaths::Max(-1.0f, CMaths::Min(1.0f, fSteer));
 
     Forwardness = (CPad::GetPad(CtrlNum)->GetAccelerate() - CPad::GetPad(CtrlNum)->GetBrake()) / 255.0f;

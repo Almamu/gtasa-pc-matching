@@ -798,7 +798,7 @@ bool CBmx::ProcessAI(uint32 &nProcContFlags)
             CPad *pPad = ((CPlayerPed *)pDriver)->GetPadFromPlayer();
             CPlayerPed *pPlayerPed = (CPlayerPed *)pDriver;
 
-            float fLeanForce;
+            float fLeanForce = 0.0f;
             if (RideAnimData.m_fLeanFwd < 0.0f)
             {
                 m_vecCOM.y = pHandling->CentreOfMass.y + RideAnimData.m_fLeanFwd * pBikeHandling->fLeanBakCOMMult;

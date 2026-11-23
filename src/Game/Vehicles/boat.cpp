@@ -709,8 +709,11 @@ void CBoat::Render()
     }
 
     bool bDoSecondPoly = false;  // unused
-    if (GetModelIndex() == MODEL_COASTG)
+    // A switch with one case, as libGTASA's row 694 shows: the compare at the keyword (:2) and the member's load in the
+    // main file 7 further right (:9), as the switch above has them (595:2/595:9); no GetModelIndex record at 694
+    switch (m_nModelIndex)
     {
+    case MODEL_COASTG:
         RwIm3DVertexSetPos(&KeepWaterOutVertices[0], -1.087f, 0.831f, 0.381f);
         RwIm3DVertexSetPos(&KeepWaterOutVertices[1], 1.087f, 0.831f, 0.381f);
         RwIm3DVertexSetPos(&KeepWaterOutVertices[2], -1.097f, -2.977f, 0.381f);

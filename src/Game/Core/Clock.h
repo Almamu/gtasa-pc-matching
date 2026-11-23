@@ -25,10 +25,6 @@ public:
     static void NormaliseGameClock();
     static uint32 GetGameClockMinutesUntil(uint8 nHours, uint8 nMinutes);
     static void Update();
-    // libGTASA's DWARF declares these two (Clock.h:40, 41); no libGTASA unit defines them: the precompiled header's
-    // payment (carai, 2026-11-20)
-    static void SetMillisecondsPerGameMinute(uint32);
-    static uint32 GetMillisecondsPerGameMinute();
     static uint8 GetGameClockMonths() { return ms_nGameClockMonths; }
     static uint8 GetGameClockDays() { return ms_nGameClockDays; }
     static uint8 GetGameClockHours() { return ms_nGameClockHours; }
