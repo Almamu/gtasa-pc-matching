@@ -3,7 +3,7 @@
 the original (ROADMAP.md, Phase 2; docs/decompiling.md#linking-with-link-70).
 
 usage: link7.py [--objects] [--emulate-order] [--order-file] [--compare]
-       link7.py --nonmatching [--objects] [--check]
+       link7.py --nonmatching [--objects] [--check] [--compiled DIR]
 
 It's a measurement, not a build: run tools/build.py first (it has to end in `matches`), as this takes its objects and
 its link's results. What LINK is given is what the original's linker was given, as far as the tree has it:
@@ -55,6 +55,12 @@ apart the pointers ld's link sends to asm/'s copy of a file's data and the libra
 fails on anything else in the game's, RenderWare's or asm/'s objects, on pointers that disagree on where a section
 went and on pointers of ld's to where it put nothing; what it can't explain goes to build/link7/unexplained.txt. It's
 one of the checks before a pull request (#3757).
+
+--compiled DIR (with --nonmatching) links objects something else compiled instead of compiling them: VS.NET 2002's
+solution (ide/vs2002/, #3739) compiles the game with its own cl 13 and RenderWare with VC6 into DIR, and this is its
+link. Each file's object is looked for in DIR and its folders by build.py's stem (src_RenderWare_..._stdkey.obj) or by
+the file's own name (Camera.obj, cl's default in a project, as no two game files share one); a file with none is an
+error. Everything else (the order, asm/'s and src/'s asm, the resources, the archives, the aliases) is as above.
 
 --compare prints, against build/gta_sa_original.exe and the reference link's map: each section's share of equal
 bytes, how many objects' symbols are where the original has them relative to each other (by output section, and for
@@ -471,15 +477,17 @@ def aliases_for(names, inputs, symbols, by_address):
     return weak, absolute
 
 
-def nonmatching_objects():
+def nonmatching_objects(compiled=None):
     """cl's objects as build.py --nonmatching compiles them: every file of src/ with a function or data placed, with
     NONMATCHING defined where it has anything not matching (build.draft_compile), by the stem the reference link's
-    objects are named by."""
+    objects are named by. With compiled, a folder's objects instead (compiled_objects)."""
     placed = build.read_placed(True)
     rows_of = collections.defaultdict(list)
     for row in placed.values():
         rows_of[row["source"]].append(row)
     sources = sorted(source for source in set(rows_of) | build.data_sources() if not source.endswith(".asm"))
+    if compiled:
+        return compiled_objects(sources, compiled)
     jobs = [(source, build.draft_compile(rows_of.get(source, ()), False)) for source in sources]
     paths = build.compile_sources(jobs)
     failed = [source for source, path in paths.items() if not path]
@@ -495,9 +503,31 @@ def nonmatching_objects():
     return found
 
 
-def link(emulate=False, order_file=False, nonmatching=False, loose=False):
+def compiled_objects(sources, folder):
+    """--compiled: each source's object in folder (or below it) by its stem, else by its file's own name, as an IDE's
+    compiles name them."""
+    on_disk = {}
+    for here, _, names in os.walk(folder):
+        for name in sorted(names):
+            if name.lower().endswith(".obj"):
+                on_disk.setdefault(name[:-4].lower(), os.path.join(here, name))
+    found, missing = {}, []
+    for source in sources:
+        stem = source.replace("/", "_").rsplit(".", 1)[0]
+        path = on_disk.get(stem.lower()) or on_disk.get(os.path.basename(source).rsplit(".", 1)[0].lower())
+        if path:
+            found[stem] = path
+        else:
+            missing.append(source)
+    if missing:
+        sys.exit(f"no object in {os.path.relpath(folder, ROOT)} for {len(missing)} files ({', '.join(missing[:5])}"
+                 f"{', ...' if len(missing) > 5 else ''}): was it compiled? (tools/gen-ide.py lists every file of src/)")
+    return found
+
+
+def link(emulate=False, order_file=False, nonmatching=False, loose=False, compiled_folder=None):
     os.makedirs(OUT, exist_ok=True)
-    compiled = nonmatching_objects() if nonmatching else None
+    compiled = nonmatching_objects(compiled_folder) if nonmatching else None
     contributions, symbols, by_address = reference_map()
     objects = object_order(contributions)
     with open(os.path.join(OUT, "objects.txt"), "w") as f:
@@ -1223,7 +1253,14 @@ def main():
     if not os.path.exists(MAP) or os.path.exists(build.DOESNT_MATCH):
         sys.exit("run tools/build.py first: this links its objects, and it has to match")
     if "--nonmatching" in sys.argv:
-        link(nonmatching=True, loose="--objects" in sys.argv)
+        compiled = None
+        if "--compiled" in sys.argv:
+            at = sys.argv.index("--compiled") + 1
+            if at == len(sys.argv) or "--check" in sys.argv:
+                sys.exit("--compiled takes a folder, and --check compares build.py's own objects, not those")
+            # as an IDE gives it, with backslashes, from the root
+            compiled = os.path.join(ROOT, *sys.argv[at].replace("\\", "/").split("/"))
+        link(nonmatching=True, loose="--objects" in sys.argv, compiled_folder=compiled)
         if "--check" in sys.argv and not check_nonmatching():
             sys.exit(1)
         return

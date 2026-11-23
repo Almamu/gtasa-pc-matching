@@ -11,7 +11,6 @@ address,label,member,section,symbol,size,fill
 858588,,obj\i386\cguid_i.obj,11,_GUID_DEVINTERFACE_PARTITION,16,00
 858598,,obj\i386\cguid_i.obj,12,_GUID_DEVINTERFACE_CDROM,16,00
 8585a8,,obj\i386\cguid_i.obj,13,_GUID_DEVINTERFACE_DISK,16,00
-874338,,obj\i386\ieguids.obj,16,_BFID_RGBA_32,16,00
 88766c,,obj\i386\objidl_i.obj,2,_IID_IProcessInitControl,16,00
 88767c,,obj\i386\objidl_i.obj,3,_IID_IComThreadingInfo,16,00
 88768c,,obj\i386\objidl_i.obj,4,_IID_IDummyHICONIncluder,16,00
