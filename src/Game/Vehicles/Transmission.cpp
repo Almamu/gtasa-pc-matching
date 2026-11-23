@@ -188,12 +188,12 @@ float cTransmission::CalculateDriveAcceleration(const float &fThrottleSetting, u
             if (nCurrentGear == 0)
             {
                 fTempCalc = (1.0f - CHANGE_UP_RATIO) * (m_fMaxVelocity / m_nNumberOfGears);
-                fNewRevs = (fTempCalc - fVelocity) / (fTempCalc - m_GearRatio[0].fChangeDownVelocity);
+                fNewRevs = (fTempCalc - fVelocity) / (fTempCalc - m_GearRatio[nCurrentGear].fChangeDownVelocity);
             }
             else if (nCurrentGear == 1)
             {
                 fTempCalc = (1.0f - CHANGE_UP_RATIO) * (m_fMaxVelocity / m_nNumberOfGears);
-                fNewRevs = (fVelocity + fTempCalc) / (fTempCalc + m_GearRatio[1].fChangeUpVelocity);
+                fNewRevs = (fVelocity + fTempCalc) / (m_GearRatio[nCurrentGear].fChangeUpVelocity + fTempCalc);
             }
             else
             {

@@ -16,8 +16,8 @@ enum
     VEHICLE_MODINFO_FLAGS_STREAM_OUT_QUICKLY,  // streamed out again soon after a car of it is created
 };
 
-// Android has it here, as VehicleType
-enum eVehicleType
+// The DWARF's VehicleType (VehicleModelInfo.h:104), where Android has it
+enum VehicleType
 {
     VEHICLE_TYPE_NONE = -1,
     VEHICLE_TYPE_CAR,
@@ -342,7 +342,7 @@ public:
     int32 GetVehicleFreq() { return m_freq; }
     Int32 GetNumTimesUsed() { return m_NumTimesUsed; }
     void SetGameName(const char *pName) { strncpy(m_gameName, pName, 8); }
-    void SetVehicleClass(int32 type) { m_vehicleType = type; }
+    void SetVehicleClass(VehicleType type) { m_vehicleType = type; }
     void SetWheels(int32 id, float scale, float scaleRear)
     {
         m_wheelId = id;
