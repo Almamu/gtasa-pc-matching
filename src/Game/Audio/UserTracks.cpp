@@ -2,6 +2,15 @@
 // Documents into sa-ufiles.dat (the paths) and sa-utrax.dat (where each one is in it), and makes a decoder for one.
 // Written from the asm. The member names are what the labels and the other files' declarations already call them.
 #include <windows.h>
+// the original's file defines ShlGuid.h's 145 GUIDs (isguids.h's three among them) at 860178-860a88, after the
+// Windows Media ones and before its strings, in its .rdata's run: ShlGuid.h read under INITGUID gives exactly those,
+// in that order (cl emits the later definitions first, so it comes ahead of wmsdk.h), and ShlObj.h reads it only
+// without INITGUID, so it comes before that. DirectInput's GUIDs aren't in the run (the original has them at 858634,
+// among the first objects' data), so dinput.h, which Frontend.h reads through controllerconfig.h, was read before
+// INITGUID. Uuid.lib's shguids.obj has the same GUIDs, which LINK would pull and put among the libraries' data
+#include "../FrontEnd/Frontend.h"
+#include <initguid.h>
+#include <shlguid.h>
 #include <shlobj.h>
 // windows.h's macro would make CFileMgr::GetCurrentDirectory GetCurrentDirectoryA here, where FileMgr.h's own #undef
 // has run before windows.h did (a precompiled FileMgr.h); this file calls the A functions by name
@@ -18,7 +27,6 @@
 #include "AEStreamingDecoder.h"
 #include "AEWaveDecoder.h"
 #include "../Core/FileMgr.h"
-#include "../FrontEnd/Frontend.h"
 #include "../RwStuff/MemoryMgr.h"
 // the original's file works out Camera.h's MIN_HORIZONTAL_ACCEL at startup (84cd40, #383): its 0.005 at 85f43c comes
 // after AETwinLoopSoundManager.cpp's .rdata and before this file's Windows Media GUIDs, and its store, b6b96c, right

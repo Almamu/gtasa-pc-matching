@@ -823,9 +823,9 @@ public:
     class CEntity **GetNearbyPeds() { return m_pedScanner.GetEntitiesInRange(); }
     float GetFollowNodeThresholdDistance() const { return m_fFollowNodeThresholdDistance; }
     CTask *GetTaskSecondaryFacialComplex() const { return m_taskManager.GetTaskSecondary(TASK_SECONDARY_FACIAL_COMPLEX); }
-    void AddTaskPrimary(CTask *pTask, const bool bForceNewTask)
+    void AddTaskPrimary(CTask *pTask, const bool bForce)
     {
-        m_taskManager.SetTask(pTask, TASK_PRIORITY_PRIMARY, bForceNewTask);
+        m_taskManager.SetTask(pTask, TASK_PRIORITY_PRIMARY, bForce);
     }
     class CEntity **GetNearbyVehicles() { return m_vehicleScanner.GetEntitiesInRange(); }
     // Android only declares it, on this line, and libGTASA has no body: PedGeometryAnalyser.cpp, its only user, defines
@@ -937,7 +937,7 @@ public:
     class CTaskSimpleJetPack *GetTaskJetPack() const;
     class CTaskSimpleInAir *GetTaskInAir() const;
     class CTaskSimpleClimb *GetTaskClimb() const;
-    bool HasTaskSecondary(const CTask *pTaskSecondary) const { return m_taskManager.HasTaskSecondary(pTaskSecondary); }
+    bool HasTaskSecondary(const CTask *pTask) const { return m_taskManager.HasTaskSecondary(pTask); }
     void SetPedDecisionMakerTypeInGroup(const int iType);
     int GetPedDecisionMakerTypeInGroup() const;  // Android declares it; defined in PedIntelligence.cpp, where its copy is
     void RestorePedDecisionMakerType();

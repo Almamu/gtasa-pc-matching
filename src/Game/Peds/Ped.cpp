@@ -2858,6 +2858,7 @@ void CPed::CalculateNewVelocity()
         }
         else
         {
+            // a double 0: PC compares the slope angle with a qword, where Android's text has 0.0f
             if (m_ik.GetSlopeAngle() != 0.0 || m_ik.GetSlopeRollAngle() != 0.0f)
                 fRate = CMaths::Pow(PED_SLOPE_RETURN_RATE, CTimer::GetTimeStep());
 

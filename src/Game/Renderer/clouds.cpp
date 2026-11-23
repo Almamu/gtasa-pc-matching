@@ -487,7 +487,7 @@ void CClouds::RenderBottomFromHeight()
     float LayerLowerHeight = 160.0f;
     float LayerTopHeight = 190.0f;
 
-    float HeightLift = (TheCamera.GetPosition().z - 190.0f - 10.0f) * 0.3f;
+    float HeightLift = (TheCamera.GetPosition().z - LayerTopHeight - 10.0f) * 0.3f;
     if (HeightLift > 0.0f)
     {
         LayerLowerHeight += HeightLift;
