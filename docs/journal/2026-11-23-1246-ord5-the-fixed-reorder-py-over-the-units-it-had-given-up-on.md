@@ -46,7 +46,7 @@ written with #3927's tool where the best candidate wasn't the last one compiled 
 build.py stops on it, so none can have reached main unnoticed.
 
 **Counts** (`link7.py --compare`): on f1934ded3, 620 of 11810 functions out of place in 139 of 470 objects; on this
-branch (rebased on 92b22fce0; #3933, #3935 and #3934 change no order), 614 in 139. WaterLevel.cpp 8 to 5, carctrl.cpp 19 to 17,
+branch (rebased on acb188202; #3933 and #3935 change no order), 614 in 139. WaterLevel.cpp 8 to 5, carctrl.cpp 19 to 17,
 Placeable.cpp 3 to 2. `.text` objects laid out as the original's 665 of 880, `.rdata` by input section group 279 of
 335, `.data` 216 of 217, `.bss` 239 of 241, COMDATs from another object 3 of 16173: the same before and after.
 
