@@ -424,7 +424,7 @@ bool CCover::ShouldThisBuildingHaveItsCoverPointsCreated(CBuilding *pBuilding)
 {
     float Distance = (pBuilding->GetBoundCentre() - FindPlayerCoors()).Magnitude();
 
-    if (Distance < CModelInfo::GetModelInfo(pBuilding->GetModelIndex())->GetColModel().GetBoundRadius() + 30.0f)
+    if (Distance < pBuilding->GetBoundRadius() + 30.0f)
     {
         return true;
     }

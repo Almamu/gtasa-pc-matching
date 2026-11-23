@@ -621,7 +621,7 @@ void CBoat::Render()
     RwIm3DVertexSetRGBA(&KeepWaterOutVertices[2], 255, 255, 255, 255);
     RwIm3DVertexSetRGBA(&KeepWaterOutVertices[3], 255, 255, 255, 255);
 
-    switch (GetModelIndex())
+    switch (m_nModelIndex)
     {
     case MODEL_SPEEDER:
         RwIm3DVertexSetPos(&KeepWaterOutVertices[0], -1.15f, 3.61f, 1.03f);

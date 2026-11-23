@@ -1231,7 +1231,7 @@ bool CRenderer::ShouldModelBeStreamed(CEntity *pEntity, const CVector &posn, flo
 
     distV -= posn;
     dist = distV.Magnitude();
-    if (dist > CModelInfo::GetColModel(pEntity->GetModelIndex()).GetBoundRadius() + farPlane)
+    if (dist > pEntity->GetBoundRadius() + farPlane)
         return false;
     if (pModelInfo->GetLodDistance() > dist)
         return true;

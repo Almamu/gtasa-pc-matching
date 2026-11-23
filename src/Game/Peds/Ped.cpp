@@ -2096,7 +2096,7 @@ int32 CPed::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
         aColPoints[nNoOfCollisions].GetNormal().z = 0.0f;
         aColPoints[nNoOfCollisions].GetNormal().Normalise();
 
-        aColPoints[nNoOfCollisions].SetPosition(GetPosition() - 0.35f * aColPoints[nNoOfCollisions].GetNormal());
+        aColPoints[nNoOfCollisions].m_vecPosition = GetPosition() - 0.35f * aColPoints[nNoOfCollisions].GetNormal();
         nNoOfCollisions++;
         m_nPedFlags.bHitSteepSlope = true;
     }
