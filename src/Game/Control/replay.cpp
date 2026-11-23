@@ -274,6 +274,8 @@ void StorePedAnimations(CPed *pPed, CStoredAnimationState *pState)
 
 // puts back what StorePedAnimations kept
 // real name unknown: named from what it does (PC only) (was sub_45b4d0)
+// (lbl, 2026-11-23) PC only, so libGTASA has no copy and Steam has no pair. The second anim's missing-group arm was a
+// `goto` past the `if (pAnim)` block. `pAnim = NULL;` there gives the same bytes without a label
 void RestorePedAnimations(CPed *pPed, CStoredAnimationState *pState)
 {
     CAnimBlendAssociation *pAnim;
@@ -302,7 +304,7 @@ void RestorePedAnimations(CPed *pPed, CStoredAnimationState *pState)
             pAnim = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, (AssocGroupId)pState->m_nSecondGroupId,
                                                  (AnimationId)pState->m_nSecondAnimId, 100.0f);
         else
-            goto partial;
+            pAnim = NULL;  // what the `if (pAnim)` below tests for; cl threads it into the test (no code)
         if (pAnim)
         {
             pAnim->SetCurrentTime(CurrentTime);
@@ -311,7 +313,6 @@ void RestorePedAnimations(CPed *pPed, CStoredAnimationState *pState)
             pAnim->ClearCallback();
         }
     }
-partial:
     RpAnimBlendClumpRemoveAssociations((RpClump *)pPed->m_pRwObject, ABA_FLAG_ISPARTIAL);
     if (pState->m_nPartialAnimId)
     {

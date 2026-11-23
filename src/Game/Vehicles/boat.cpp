@@ -229,8 +229,11 @@ void CBoat::PreRender()
         fRotationDirn = -1.0f;
     }
 
-    if (GetModelIndex() == MODEL_MARQUIS)
+    // A switch with one case, as libGTASA's row 415 shows: the compare at the keyword (:2) with no load in the main
+    // file (GetModelIndex inlined); an `if` puts the compare at the condition's start
+    switch (GetModelIndex())
     {
+    case MODEL_MARQUIS:
         if (m_aBoatNodes[BOAT_FLAP_LEFT])
         {
             matrix.Attach(RwFrameGetMatrix(m_aBoatNodes[BOAT_FLAP_LEFT]), false);
@@ -245,6 +248,7 @@ void CBoat::PreRender()
             matrix.Translate(posn);
             matrix.UpdateRW();
         }
+        break;
     }
 
     if (GetModelIndex() == MODEL_PREDATOR || GetModelIndex() == MODEL_REEFER || GetModelIndex() == MODEL_TROPIC)

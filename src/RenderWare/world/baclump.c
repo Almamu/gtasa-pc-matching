@@ -4,10 +4,23 @@
 #include <stddef.h>
 #include <string.h>
 
+/* Android's baclump.cpp's includes, in its order, those of them this tree has (bageomet.h, babincam.h, babinfrm.h,
+   batypehf.h, p2core.h, balibtyp.h, baresour.h and batype.h it doesn't yet). What they declare ahead of the TKLists
+   (159 symbols) is what lets DestroyClumpLight and DestroyClumpCamera sit at Android's place with RpClumpClone
+   matching: a sweep of scratch declarations there matched at 21 to 44 mod 64, and 159 is 31 (fmc2, #3856) */
 #include "baclump.h"
-#include "../src/pipe/p2/bapipe.h"
-
+#include "balight.h"
+#include "baworobj.h"
+#include "../src/bacamera.h"
 #include "../src/baframe.h"
+#include "../src/pipe/p2/bapipe.h"
+#include "../src/plcore/babinary.h"
+#include "../src/plcore/baerr.h"
+#include "../src/plcore/bamatrix.h"
+#include "../src/plcore/bamemory.h"
+#include "../src/plcore/bastream.h"
+#include "../src/plcore/batkreg.h"
+#include "../src/plcore/bavector.h"
 
 /* The file's RCS id, which the exe holds with these bytes */
 static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/world/baclump.c#1 $";
@@ -81,6 +94,9 @@ struct rpAtomicBinary
 
 /* RenderWare's release RWERROR, with the world plugin's ID, as in bageomet.c */
 #define rwPLUGIN_ID rwID_WORLDPLUGIN
+
+/* in place of baerr.h's, which has the core's ID */
+#undef RWERROR
 
 #define RWERROR(ecode)                                  \
 do                                                      \
@@ -489,33 +505,6 @@ static void *ClumpInitCameraEx(void *object, RwInt32 offset, RwInt32 size)
     return object;
 }
 
-/* Android has DestroyClumpLight and DestroyClumpCamera after ClumpDeInitLightExt. There, RpClumpClone loses its
-   match (the two reloads where its atomic loop's exits join swap, the symbol-number window of rwext's and vc6sched's
-   notes below): DestroyClumpCamera's symbol falls in bucket 43 of 64, above the TKLists' 14 and 19, and VC6 frees the
-   constant temporaries in bucket order. Here it's 11 and RpClumpClone matches. VC6 holds both back until RpClumpClone
-   either way, so the object's order doesn't change. In the original's own build the window depended on how many
-   symbols the SDK's headers declare, which nothing on disk records. FAKEMATCH (#3856): Android's place, 3 functions
-   on. */
-static RpLight *DestroyClumpLight(RpLight *light, void *data)
-{
-    const RpClumpLightExt *lightExt = RPCLUMPLIGHTEXTFROMCONSTLIGHT(light);
-
-    RpClumpRemoveLight(lightExt->clump, light);
-    RpLightDestroy(light);
-
-    return light;
-}
-
-static RwCamera *DestroyClumpCamera(RwCamera *camera, void *data)
-{
-    const RpClumpCameraExt *cameraExt = RPCLUMPCAMERAEXTFROMCONSTCAMERA(camera);
-
-    RpClumpRemoveCamera(cameraExt->clump, camera);
-    RwCameraDestroy(camera);
-
-    return camera;
-}
-
 static void *ClumpDeInitCameraExt(void *object, RwInt32 offset, RwInt32 size)
 {
     return object;
@@ -534,6 +523,26 @@ static void *ClumpInitLightExt(void *object, RwInt32 offset, RwInt32 size)
 static void *ClumpDeInitLightExt(void *object, RwInt32 offset, RwInt32 size)
 {
     return object;
+}
+
+static RpLight *DestroyClumpLight(RpLight *light, void *data)
+{
+    const RpClumpLightExt *lightExt = RPCLUMPLIGHTEXTFROMCONSTLIGHT(light);
+
+    RpClumpRemoveLight(lightExt->clump, light);
+    RpLightDestroy(light);
+
+    return light;
+}
+
+static RwCamera *DestroyClumpCamera(RwCamera *camera, void *data)
+{
+    const RpClumpCameraExt *cameraExt = RPCLUMPCAMERAEXTFROMCONSTCAMERA(camera);
+
+    RpClumpRemoveCamera(cameraExt->clump, camera);
+    RwCameraDestroy(camera);
+
+    return camera;
 }
 
 static RpLight *ClumpLightStreamWrite(RpLight *light, void *pData)
@@ -1317,6 +1326,9 @@ RpAtomic *RpAtomicClone(RpAtomic *atomic)
    ahead of the TKLists gives 0 only for 26 to 41 (DestroyClumpCamera's bucket wrapped below atomicTKList's while
    clumpTKList's hasn't, 16 offsets in 64). So in the original's layout the pair depends on how many declarations the
    SDK's own headers put ahead of the file, which nothing on disk records. Not applied. */
+/* (fmc2, 2026-11-23) DestroyClumpLight and DestroyClumpCamera are at Android's place now (after ClumpDeInitLightExt;
+   they were 3 functions up, #3856): with Android's includes the TKLists are symbols 8173 and 8178 and
+   DestroyClumpCamera 8522 (buckets 45, 50 and 10), and it MATCHES. */
 /* (vc6sched, 2026-11-15) Not the scheduler: the two reloads have equal priority (81920) in a region of their own, so
    they issue in the order they were inserted. VC6's split pass (C2 10744286) inserts each edge's loads in ascending
    order of the NEW range numbers, and those keep the order of the OLD range numbers, which here come from the free list

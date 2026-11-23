@@ -30,7 +30,7 @@ float MAX_CUTJUMP_TIME = 32.0f;
 
 void FindSplinePathPositionVector(CVector *pResult, float *pPath, float Timer, UInt32 &ArrayMarker)
 {
-    float TimerFraction;
+    float TimerFraction = 0.0f;
     float PsuedoTime;
     UInt32 PointsInPath = pPath[0];
     CVector VectorDiff;
@@ -113,7 +113,7 @@ void FindSplinePathPositionVector(CVector *pResult, float *pPath, float Timer, U
 
 void FindSplinePathPositionFloat(float *pResult, float *pPath, float Timer, UInt32 &ArrayMarker)
 {
-    float TimerFraction;
+    float TimerFraction = 0.0f;
     float PsuedoTime;
     UInt32 PointsInPath = pPath[0];
     CVector VectorDiff;
