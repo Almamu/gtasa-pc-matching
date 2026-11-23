@@ -4023,6 +4023,18 @@ What's left, by kind, with the first of each:
    count-fragile function's flip in the link, and the order of what sits above the fragile functions can flip them
    (Camera.cpp's 51a740 flipped under one order and not another). What's left once the order is right is mostly
    functions held back for a header inline, which is kind 2.
+
+   Two options come from cam's Camera.cpp order (#3921, 82 to 31). A file with its declarations and data among its
+   functions can't be put in order while a function can't go above a declaration it uses: `--hoist` first gathers
+   every non-function item between the first function and the first count-fragile one (the last function, in a unit
+   with none) ahead of the first function, in its order
+   ([symptom](symptoms/2026-11-23-0806-a-files-declarations-among-its-functions-block-its-reorder-and-can-be-gathered-ahead-of-them.md)).
+   cl lays out `.data` and `.bss` in the definitions' order wherever the functions fall, so it checks that the object's
+   `.data` and `.bss` symbols come in the same order, and try-func, before searching. An item stays (and the ones below
+   it go only as far as the next function) when it's a directive other than a `#define`, is inside an `#if`, or names
+   a prototype-less free function above it. `--keep-sides` keeps every function on its side of each count-fragile
+   function of the file (count-windows.py's list), so the set of symbols ahead of each is the same and no window
+   moves: nothing to pay. On a count-fragile unit, use both.
 2. *Which object has an inline copy.* LINK keeps a COMDAT from the first object that has it. 1,379 of 16,174 .text
    COMDATs would come from an object other than the one the original has them among: at 404330 the original has
    `CMaths::Min` among IplStore.cpp's copies, which our IplStore.cpp doesn't emit, so ld takes Physical.cpp's; and the
