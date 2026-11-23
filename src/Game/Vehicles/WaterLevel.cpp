@@ -203,6 +203,24 @@ extern "C"
     Int32 CameraRangeMaxY;
 }
 
+const float BigWavesMult = 2.0f;
+const float SmallWavesMult1 = 1.0f;
+const float SmallWavesMult2 = 0.5f;
+
+extern "C"
+{
+    CVector VecForWaterNormalCalculation;
+}
+
+void CWaterLevel::ChangeWaterConfiguration(Int32 NewWaterConfig)
+{
+    if (NewWaterConfig != m_nWaterConfiguration)
+    {
+        m_nWaterConfiguration = NewWaterConfig;
+        WaterLevelInitialise();
+    }
+}
+
 // unlike Android's, PC's retries opening the file until it succeeds, and keeps each texture's raster
 void CWaterLevel::WaterLevelInitialise()
 {
@@ -951,10 +969,6 @@ inline float FindWaveMultiplierFromDistToCam(float DistToCam)
     return Result;
 }
 
-const float BigWavesMult = 2.0f;
-const float SmallWavesMult1 = 1.0f;
-const float SmallWavesMult2 = 0.5f;
-
 // FAKEMATCH (#2968): CMaths::CosTabel as this unit was built against it, taking radians as Android's does but without
 // the brackets round the product that libGTASA's columns (Maths.h:93) and fxEmitter.cpp's RotateVecAboutVec (4a1780)
 // have: CalculateWavesForCoordinate (6e6ef0) is Android's text against it, and 7 bytes off against the bracketed one
@@ -1539,74 +1553,175 @@ void CWaterLevel::AddWaveToResult(Int32 x, Int32 y, float *pWaterZ, float BigWav
     CalculateWavesOnlyForCoordinate(x, y, BigWavesAmpl, SmallWavesAmpl, pWaterZ);
 }
 
-void CWaterLevel::RenderFlatWaterTriangle_OneLayer(Int32 X1, Int32 Y1, CRenPar P1, Int32 X2, Int32 Y2, CRenPar P2,
-                                                   Int32 X3, Int32 Y3, CRenPar P3, Int32 WaterLayer)
+
+// (w12c, 2026-11-15) Matches with one invented part, the dead block ahead of CamPos (was FAKEMATCH #2712, accepted on
+// class K's footing). The original keeps its four Start*Waves copies in slots of their own (integer moves) and reads
+// those in the loop, while P1.m_Z and P4.m_Z are read from the parameters: by cl 13's copy propagation (#2623) the four
+// locals must escape and P1/P4 must not. `volatile` on them is 97 bytes off and every natural form propagates them
+// (nslot, frame2, copyprop). With the escape, the last 59 bytes were one scheduling window in the P4 block: the bracket
+// ours had round `1.0f / XSizeInPolys` (not Android's) made a #615 node that ended the first 81-instruction region one
+// node early. Steam's VC10 copy (7237b0) is evidence AGAINST the escape: VC10 gives Steam's frame without it (steamdr).
+void CWaterLevel::RenderHighDetailWaterRectangle_OneLayer(Int32 MinX, Int32 MaxX, Int32 Y1, Int32 Y2, CRenPar P1,
+                                                          CRenPar P2, CRenPar P3, CRenPar P4, Int32 WaterLayer,
+                                                          Int32 PolysNeeded, Int32 VerticesNeeded, Int32 XSizeInPolys,
+                                                          Int32 YSizeInPolys)
 {
-    const int32 Try = 7;
+    TempColourBufferIndex = 0;
 
-    if (TempBufferIndicesStored >= TEMPBUFFERINDEXSIZE - 3 || TempBufferVerticesStored >= TEMPBUFFERVERTSIZE - 3)
-    {
-        RenderAndEmptyRenderBuffer();
-    }
+    RenderAndEmptyRenderBuffer();
 
-    float BaseTextureU, BaseTextureV;
-    float DiffTexture, HeightOffset;
+    const int32 Corner1CoorsX = MinX;
+    const int32 Corner1CoorsY = Y1;
+    const float Corner1CoorsZ = P1.m_Z;
+
+    const float invXSizeInPolys = 1.0f / XSizeInPolys;
+    const float invYSizeInPolys = 1.0f / YSizeInPolys;
+
+    const int32 DeltaCoorsXDir1X = (MaxX - MinX) / XSizeInPolys;
+    const int32 DeltaCoorsYDir1Y = (Y2 - Y1) / YSizeInPolys;
+    const float DeltaCoorsXDir1Z = (P2.m_Z - P1.m_Z) * invXSizeInPolys;
+    const float DeltaCoorsYDir1Z = (P3.m_Z - P1.m_Z) * invYSizeInPolys;
+
+    const float StartBigWaves_1 = P1.GetBigWaves();
+    const float DeltaBigWavesXDir_1 = (P2.GetBigWaves() - P1.GetBigWaves()) * invXSizeInPolys;
+    const float DeltaBigWavesYDir_1 = (P3.GetBigWaves() - P1.GetBigWaves()) * invYSizeInPolys;
+
+    const float StartSmallWaves_1 = P1.GetSmallWaves();
+    const float DeltaSmallWavesXDir_1 = (P2.GetSmallWaves() - P1.GetSmallWaves()) * invXSizeInPolys;
+    const float DeltaSmallWavesYDir_1 = (P3.GetSmallWaves() - P1.GetSmallWaves()) * invYSizeInPolys;
+
+    const int32 Corner2CoorsX = MaxX;
+    const int32 Corner2CoorsY = Y2;
+    const float Corner2CoorsZ = P4.m_Z;
+
+    const int32 DeltaCoorsXDir2X = (MinX - MaxX) / XSizeInPolys;
+    const int32 DeltaCoorsYDir2Y = (Y1 - Y2) / YSizeInPolys;
+    const float DeltaCoorsXDir2Z = (P3.m_Z - P4.m_Z) * invXSizeInPolys;
+    const float DeltaCoorsYDir2Z = (P2.m_Z - P4.m_Z) * invYSizeInPolys;
+
+    const float StartBigWaves_2 = P4.GetBigWaves();
+    const float DeltaBigWavesXDir_2 = (P3.GetBigWaves() - P4.GetBigWaves()) * invXSizeInPolys;
+    const float DeltaBigWavesYDir_2 = (P2.GetBigWaves() - P4.GetBigWaves()) * invYSizeInPolys;
+
+    const float StartSmallWaves_2 = P4.GetSmallWaves();
+    const float DeltaSmallWavesXDir_2 = (P3.GetSmallWaves() - P4.GetSmallWaves()) * invXSizeInPolys;
+    const float DeltaSmallWavesYDir_2 = (P2.GetSmallWaves() - P4.GetSmallWaves()) * invYSizeInPolys;
+
     uint8 Alpha;
+    float BaseTextureU, BaseTextureV;
 
     switch (WaterLayer)
     {
     case WATERLAYER_MAIN:
-        BaseTextureU = X1 * 0.08f + TextureShiftU;
+        BaseTextureU = MinX * 0.08f + TextureShiftU;
         BaseTextureV = Y1 * 0.08f + TextureShiftV;
         BaseTextureU = BaseTextureU - CMaths::Floor(BaseTextureU);
         BaseTextureV = BaseTextureV - CMaths::Floor(BaseTextureV);
-        DiffTexture = 0.08f;
-        Alpha = AlphaMain;
-        HeightOffset = 0.0f;
         break;
     case WATERLAYER_SECOND:
-        BaseTextureU = X1 * 0.04f + TextureShiftSecondU;
+        BaseTextureU = MinX * 0.04f + TextureShiftSecondU;
         BaseTextureV = Y1 * 0.04f + TextureShiftSecondV;
         BaseTextureU = BaseTextureU - CMaths::Floor(BaseTextureU);
         BaseTextureV = BaseTextureV - CMaths::Floor(BaseTextureV);
-        DiffTexture = 0.04f;
-        Alpha = AlphaSecond;
-        HeightOffset = 0.0f;
         break;
     }
 
-    BaseTextureU -= Try;
-    if (Y3 - Y1 > 0)
-        BaseTextureV -= Try;
-    else
-        BaseTextureV += Try;
+    // Was FAKEMATCH #2712, accepted on class K's footing (#3296, 2026-11-20); EscapeWaveLocals is a guess: a stand-in
+    // for dead code that took the four Start*Waves locals' addresses, so that they escape and cl 13 keeps their copies
+    // (libGTASA's rows jump from 3495 to 3573 here, with no local declared in between).
+    if (0)
+    {
+        extern void EscapeWaveLocals(const float *, const float *, const float *, const float *);
+        EscapeWaveLocals(&StartBigWaves_1, &StartSmallWaves_1, &StartBigWaves_2, &StartSmallWaves_2);
+    }
 
-    const float Shading = 0.577f;
+    const CVector CamPos = TheCamera.GetPosition();
+    int32 CalculatedCoorsX, CalculatedCoorsY;
+    float CalculatedCoorsZ, BigWaves, SmallWaves;
 
-    RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 0], BaseTextureU);
-    RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 0], BaseTextureV);
-    RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 0], X1, Y1, P1.m_Z + HeightOffset);
-    RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 0], (UInt8)(WaterColorDebug.red * Shading),
-                        (UInt8)(WaterColorDebug.green * Shading), (UInt8)(WaterColorDebug.blue * Shading), Alpha);
+    for (Int32 YLoop = 0; YLoop <= YSizeInPolys; YLoop++)
+    {
+        for (Int32 XLoop = 0; XLoop <= XSizeInPolys; XLoop++)
+        {
+            if (XLoop * invXSizeInPolys + YLoop * invYSizeInPolys < 1.0f)
+            {
+                CalculatedCoorsX = Corner1CoorsX + XLoop * DeltaCoorsXDir1X;
+                CalculatedCoorsY = Corner1CoorsY + YLoop * DeltaCoorsYDir1Y;
+                CalculatedCoorsZ = Corner1CoorsZ + XLoop * DeltaCoorsXDir1Z + YLoop * DeltaCoorsYDir1Z;
+                BigWaves = StartBigWaves_1 + XLoop * DeltaBigWavesXDir_1 + YLoop * DeltaBigWavesYDir_1;
+                SmallWaves = StartSmallWaves_1 + XLoop * DeltaSmallWavesXDir_1 + YLoop * DeltaSmallWavesYDir_1;
+            }
+            else
+            {
+                CalculatedCoorsX = Corner2CoorsX + (XSizeInPolys - XLoop) * DeltaCoorsXDir2X;
+                CalculatedCoorsY = Corner2CoorsY + (YSizeInPolys - YLoop) * DeltaCoorsYDir2Y;
+                CalculatedCoorsZ = Corner2CoorsZ + (XSizeInPolys - XLoop) * DeltaCoorsXDir2Z +
+                                   (YSizeInPolys - YLoop) * DeltaCoorsYDir2Z;
+                BigWaves = StartBigWaves_2 + (XSizeInPolys - XLoop) * DeltaBigWavesXDir_2 +
+                           (YSizeInPolys - YLoop) * DeltaBigWavesYDir_2;
+                SmallWaves = StartSmallWaves_2 + (XSizeInPolys - XLoop) * DeltaSmallWavesXDir_2 +
+                             (YSizeInPolys - YLoop) * DeltaSmallWavesYDir_2;
+            }
 
-    RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 1], BaseTextureU + (X2 - X1) * DiffTexture);
-    RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 1], BaseTextureV + (Y2 - Y1) * DiffTexture);
-    RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 1], X2, Y2, P2.m_Z + HeightOffset);
-    RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 1], (UInt8)(WaterColorDebug.red * Shading),
-                        (UInt8)(WaterColorDebug.green * Shading), (UInt8)(WaterColorDebug.blue * Shading), Alpha);
+            const float DistToCam = (CamPos - CVector(CalculatedCoorsX, CalculatedCoorsY, 0.0f)).Magnitude2D();
+            const float Amplitude = FindWaveMultiplierFromDistToCam(DistToCam);
 
-    RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 2], BaseTextureU + (X3 - X1) * DiffTexture);
-    RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 2], BaseTextureV + (Y3 - Y1) * DiffTexture);
-    RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 2], X3, Y3, P3.m_Z + HeightOffset);
-    RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 2], (UInt8)(WaterColorDebug.red * Shading),
-                        (UInt8)(WaterColorDebug.green * Shading), (UInt8)(WaterColorDebug.blue * Shading), Alpha);
+            float Shading, HighLight;
 
-    TempBufferRenderIndexList[TempBufferIndicesStored + 0] = TempBufferVerticesStored + 0;
-    TempBufferRenderIndexList[TempBufferIndicesStored + 1] = TempBufferVerticesStored + 1;
-    TempBufferRenderIndexList[TempBufferIndicesStored + 2] = TempBufferVerticesStored + 2;
+            switch (WaterLayer)
+            {
+            case WATERLAYER_MAIN:
+                CalculateWavesForCoordinate(CalculatedCoorsX, CalculatedCoorsY, BigWaves * Amplitude,
+                                            SmallWaves * Amplitude, &CalculatedCoorsZ, &Shading, &HighLight,
+                                            &VecForWaterNormalCalculation);
+                RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStored],
+                                 BaseTextureU + XLoop * DeltaCoorsXDir1X * 0.08f);
+                RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStored],
+                                 BaseTextureV + YLoop * DeltaCoorsYDir1Y * 0.08f);
+                RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored], CalculatedCoorsX, CalculatedCoorsY,
+                                   CalculatedCoorsZ);
+                RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored], (UInt8)(Shading * WaterColor.red),
+                                    (UInt8)(Shading * WaterColor.green), (UInt8)(Shading * WaterColor.blue), AlphaMain);
+                TempColourBufferR[TempColourBufferIndex] = Shading * WaterColor.red;
+                TempColourBufferG[TempColourBufferIndex] = Shading * WaterColor.green;
+                TempColourBufferB[TempColourBufferIndex] = Shading * WaterColor.blue;
+                TempColourBufferIndex++;
+                break;
+            case WATERLAYER_SECOND:
+                RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStored],
+                                 BaseTextureU + XLoop * DeltaCoorsXDir1X * 0.04f);
+                RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStored],
+                                 BaseTextureV + YLoop * DeltaCoorsYDir1Y * 0.04f);
+                RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored],
+                                    TempColourBufferR[TempColourBufferIndex], TempColourBufferG[TempColourBufferIndex],
+                                    TempColourBufferB[TempColourBufferIndex], AlphaSecond);
+                TempColourBufferIndex++;
+                break;
+            }
 
-    TempBufferVerticesStored += 3;
-    TempBufferIndicesStored += 3;
+            // libGTASA's bSkipThis (WaterLevel.cpp:3677; Android's `bool bSkipThis;` at this spot): a static of this
+            // function, as its DIE comes ahead of the parameters (#3549), which clang folded, as nothing writes it. PC
+            // tests it (c278e0, ahead of HandleBeachToysStuff's statics)
+            static bool bSkipThis;
+
+            if (!bSkipThis)
+            {
+                if (YLoop != 0 && XLoop != 0)
+                {
+                    TempBufferRenderIndexList[TempBufferIndicesStored + 0] = TempBufferVerticesStored - XSizeInPolys - 2;
+                    TempBufferRenderIndexList[TempBufferIndicesStored + 1] = TempBufferVerticesStored - XSizeInPolys - 1;
+                    TempBufferRenderIndexList[TempBufferIndicesStored + 2] = TempBufferVerticesStored - 1;
+                    TempBufferIndicesStored += 3;
+                    TempBufferRenderIndexList[TempBufferIndicesStored + 0] = TempBufferVerticesStored;
+                    TempBufferRenderIndexList[TempBufferIndicesStored + 1] = TempBufferVerticesStored - XSizeInPolys - 1;
+                    TempBufferRenderIndexList[TempBufferIndicesStored + 2] = TempBufferVerticesStored - 1;
+                    TempBufferIndicesStored += 3;
+                }
+
+                TempBufferVerticesStored++;
+            }
+        }
+    }
 }
 
 void CWaterLevel::RenderFlatWaterRectangle_OneLayer(Int32 MinX, Int32 MaxX, Int32 Y1, Int32 Y2, CRenPar P1, CRenPar P2,
@@ -2175,15 +2290,6 @@ void CWaterLevel::PreRenderWater()
     HandleBeachToysStuff();
 }
 
-void CWaterLevel::ChangeWaterConfiguration(Int32 NewWaterConfig)
-{
-    if (NewWaterConfig != m_nWaterConfiguration)
-    {
-        m_nWaterConfiguration = NewWaterConfig;
-        WaterLevelInitialise();
-    }
-}
-
 // PC's texture shifts and water colour
 
 
@@ -2379,11 +2485,6 @@ void CWaterLevel::RenderWater()
 
     DefinedState();
 }
-
-extern "C"
-{
-    CVector VecForWaterNormalCalculation;
-}
 void CWaterLevel::RenderHighDetailWaterTriangle_OneLayer(Int32 X1, Int32 Y1, CRenPar P1, Int32 X2, Int32 Y2, CRenPar P2,
                                                          Int32 X3, Int32 Y3, CRenPar P3, Int32 WaterLayer,
                                                          Int32 PolysNeeded, Int32 VerticesNeeded, Int32 SizeInPolys)
@@ -2544,190 +2645,74 @@ void CWaterLevel::RenderHighDetailWaterTriangle_OneLayer(Int32 X1, Int32 Y1, CRe
     }
 }
 
-
-// (w12c, 2026-11-15) Matches with one invented part, the dead block ahead of CamPos (was FAKEMATCH #2712, accepted on
-// class K's footing). The original keeps its four Start*Waves copies in slots of their own (integer moves) and reads
-// those in the loop, while P1.m_Z and P4.m_Z are read from the parameters: by cl 13's copy propagation (#2623) the four
-// locals must escape and P1/P4 must not. `volatile` on them is 97 bytes off and every natural form propagates them
-// (nslot, frame2, copyprop). With the escape, the last 59 bytes were one scheduling window in the P4 block: the bracket
-// ours had round `1.0f / XSizeInPolys` (not Android's) made a #615 node that ended the first 81-instruction region one
-// node early. Steam's VC10 copy (7237b0) is evidence AGAINST the escape: VC10 gives Steam's frame without it (steamdr).
-void CWaterLevel::RenderHighDetailWaterRectangle_OneLayer(Int32 MinX, Int32 MaxX, Int32 Y1, Int32 Y2, CRenPar P1,
-                                                          CRenPar P2, CRenPar P3, CRenPar P4, Int32 WaterLayer,
-                                                          Int32 PolysNeeded, Int32 VerticesNeeded, Int32 XSizeInPolys,
-                                                          Int32 YSizeInPolys)
+void CWaterLevel::RenderFlatWaterTriangle_OneLayer(Int32 X1, Int32 Y1, CRenPar P1, Int32 X2, Int32 Y2, CRenPar P2,
+                                                   Int32 X3, Int32 Y3, CRenPar P3, Int32 WaterLayer)
 {
-    TempColourBufferIndex = 0;
+    const int32 Try = 7;
 
-    RenderAndEmptyRenderBuffer();
+    if (TempBufferIndicesStored >= TEMPBUFFERINDEXSIZE - 3 || TempBufferVerticesStored >= TEMPBUFFERVERTSIZE - 3)
+    {
+        RenderAndEmptyRenderBuffer();
+    }
 
-    const int32 Corner1CoorsX = MinX;
-    const int32 Corner1CoorsY = Y1;
-    const float Corner1CoorsZ = P1.m_Z;
-
-    const float invXSizeInPolys = 1.0f / XSizeInPolys;
-    const float invYSizeInPolys = 1.0f / YSizeInPolys;
-
-    const int32 DeltaCoorsXDir1X = (MaxX - MinX) / XSizeInPolys;
-    const int32 DeltaCoorsYDir1Y = (Y2 - Y1) / YSizeInPolys;
-    const float DeltaCoorsXDir1Z = (P2.m_Z - P1.m_Z) * invXSizeInPolys;
-    const float DeltaCoorsYDir1Z = (P3.m_Z - P1.m_Z) * invYSizeInPolys;
-
-    const float StartBigWaves_1 = P1.GetBigWaves();
-    const float DeltaBigWavesXDir_1 = (P2.GetBigWaves() - P1.GetBigWaves()) * invXSizeInPolys;
-    const float DeltaBigWavesYDir_1 = (P3.GetBigWaves() - P1.GetBigWaves()) * invYSizeInPolys;
-
-    const float StartSmallWaves_1 = P1.GetSmallWaves();
-    const float DeltaSmallWavesXDir_1 = (P2.GetSmallWaves() - P1.GetSmallWaves()) * invXSizeInPolys;
-    const float DeltaSmallWavesYDir_1 = (P3.GetSmallWaves() - P1.GetSmallWaves()) * invYSizeInPolys;
-
-    const int32 Corner2CoorsX = MaxX;
-    const int32 Corner2CoorsY = Y2;
-    const float Corner2CoorsZ = P4.m_Z;
-
-    const int32 DeltaCoorsXDir2X = (MinX - MaxX) / XSizeInPolys;
-    const int32 DeltaCoorsYDir2Y = (Y1 - Y2) / YSizeInPolys;
-    const float DeltaCoorsXDir2Z = (P3.m_Z - P4.m_Z) * invXSizeInPolys;
-    const float DeltaCoorsYDir2Z = (P2.m_Z - P4.m_Z) * invYSizeInPolys;
-
-    const float StartBigWaves_2 = P4.GetBigWaves();
-    const float DeltaBigWavesXDir_2 = (P3.GetBigWaves() - P4.GetBigWaves()) * invXSizeInPolys;
-    const float DeltaBigWavesYDir_2 = (P2.GetBigWaves() - P4.GetBigWaves()) * invYSizeInPolys;
-
-    const float StartSmallWaves_2 = P4.GetSmallWaves();
-    const float DeltaSmallWavesXDir_2 = (P3.GetSmallWaves() - P4.GetSmallWaves()) * invXSizeInPolys;
-    const float DeltaSmallWavesYDir_2 = (P2.GetSmallWaves() - P4.GetSmallWaves()) * invYSizeInPolys;
-
-    uint8 Alpha;
     float BaseTextureU, BaseTextureV;
+    float DiffTexture, HeightOffset;
+    uint8 Alpha;
 
     switch (WaterLayer)
     {
     case WATERLAYER_MAIN:
-        BaseTextureU = MinX * 0.08f + TextureShiftU;
+        BaseTextureU = X1 * 0.08f + TextureShiftU;
         BaseTextureV = Y1 * 0.08f + TextureShiftV;
         BaseTextureU = BaseTextureU - CMaths::Floor(BaseTextureU);
         BaseTextureV = BaseTextureV - CMaths::Floor(BaseTextureV);
+        DiffTexture = 0.08f;
+        Alpha = AlphaMain;
+        HeightOffset = 0.0f;
         break;
     case WATERLAYER_SECOND:
-        BaseTextureU = MinX * 0.04f + TextureShiftSecondU;
+        BaseTextureU = X1 * 0.04f + TextureShiftSecondU;
         BaseTextureV = Y1 * 0.04f + TextureShiftSecondV;
         BaseTextureU = BaseTextureU - CMaths::Floor(BaseTextureU);
         BaseTextureV = BaseTextureV - CMaths::Floor(BaseTextureV);
+        DiffTexture = 0.04f;
+        Alpha = AlphaSecond;
+        HeightOffset = 0.0f;
         break;
     }
 
-    // Was FAKEMATCH #2712, accepted on class K's footing (#3296, 2026-11-20); EscapeWaveLocals is a guess: a stand-in
-    // for dead code that took the four Start*Waves locals' addresses, so that they escape and cl 13 keeps their copies
-    // (libGTASA's rows jump from 3495 to 3573 here, with no local declared in between).
-    if (0)
-    {
-        extern void EscapeWaveLocals(const float *, const float *, const float *, const float *);
-        EscapeWaveLocals(&StartBigWaves_1, &StartSmallWaves_1, &StartBigWaves_2, &StartSmallWaves_2);
-    }
+    BaseTextureU -= Try;
+    if (Y3 - Y1 > 0)
+        BaseTextureV -= Try;
+    else
+        BaseTextureV += Try;
 
-    const CVector CamPos = TheCamera.GetPosition();
-    int32 CalculatedCoorsX, CalculatedCoorsY;
-    float CalculatedCoorsZ, BigWaves, SmallWaves;
+    const float Shading = 0.577f;
 
-    for (Int32 YLoop = 0; YLoop <= YSizeInPolys; YLoop++)
-    {
-        for (Int32 XLoop = 0; XLoop <= XSizeInPolys; XLoop++)
-        {
-            if (XLoop * invXSizeInPolys + YLoop * invYSizeInPolys < 1.0f)
-            {
-                CalculatedCoorsX = Corner1CoorsX + XLoop * DeltaCoorsXDir1X;
-                CalculatedCoorsY = Corner1CoorsY + YLoop * DeltaCoorsYDir1Y;
-                CalculatedCoorsZ = Corner1CoorsZ + XLoop * DeltaCoorsXDir1Z + YLoop * DeltaCoorsYDir1Z;
-                BigWaves = StartBigWaves_1 + XLoop * DeltaBigWavesXDir_1 + YLoop * DeltaBigWavesYDir_1;
-                SmallWaves = StartSmallWaves_1 + XLoop * DeltaSmallWavesXDir_1 + YLoop * DeltaSmallWavesYDir_1;
-            }
-            else
-            {
-                CalculatedCoorsX = Corner2CoorsX + (XSizeInPolys - XLoop) * DeltaCoorsXDir2X;
-                CalculatedCoorsY = Corner2CoorsY + (YSizeInPolys - YLoop) * DeltaCoorsYDir2Y;
-                CalculatedCoorsZ = Corner2CoorsZ + (XSizeInPolys - XLoop) * DeltaCoorsXDir2Z +
-                                   (YSizeInPolys - YLoop) * DeltaCoorsYDir2Z;
-                BigWaves = StartBigWaves_2 + (XSizeInPolys - XLoop) * DeltaBigWavesXDir_2 +
-                           (YSizeInPolys - YLoop) * DeltaBigWavesYDir_2;
-                SmallWaves = StartSmallWaves_2 + (XSizeInPolys - XLoop) * DeltaSmallWavesXDir_2 +
-                             (YSizeInPolys - YLoop) * DeltaSmallWavesYDir_2;
-            }
+    RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 0], BaseTextureU);
+    RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 0], BaseTextureV);
+    RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 0], X1, Y1, P1.m_Z + HeightOffset);
+    RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 0], (UInt8)(WaterColorDebug.red * Shading),
+                        (UInt8)(WaterColorDebug.green * Shading), (UInt8)(WaterColorDebug.blue * Shading), Alpha);
 
-            const float DistToCam = (CamPos - CVector(CalculatedCoorsX, CalculatedCoorsY, 0.0f)).Magnitude2D();
-            const float Amplitude = FindWaveMultiplierFromDistToCam(DistToCam);
+    RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 1], BaseTextureU + (X2 - X1) * DiffTexture);
+    RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 1], BaseTextureV + (Y2 - Y1) * DiffTexture);
+    RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 1], X2, Y2, P2.m_Z + HeightOffset);
+    RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 1], (UInt8)(WaterColorDebug.red * Shading),
+                        (UInt8)(WaterColorDebug.green * Shading), (UInt8)(WaterColorDebug.blue * Shading), Alpha);
 
-            float Shading, HighLight;
+    RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 2], BaseTextureU + (X3 - X1) * DiffTexture);
+    RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 2], BaseTextureV + (Y3 - Y1) * DiffTexture);
+    RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 2], X3, Y3, P3.m_Z + HeightOffset);
+    RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 2], (UInt8)(WaterColorDebug.red * Shading),
+                        (UInt8)(WaterColorDebug.green * Shading), (UInt8)(WaterColorDebug.blue * Shading), Alpha);
 
-            switch (WaterLayer)
-            {
-            case WATERLAYER_MAIN:
-                CalculateWavesForCoordinate(CalculatedCoorsX, CalculatedCoorsY, BigWaves * Amplitude,
-                                            SmallWaves * Amplitude, &CalculatedCoorsZ, &Shading, &HighLight,
-                                            &VecForWaterNormalCalculation);
-                RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStored],
-                                 BaseTextureU + XLoop * DeltaCoorsXDir1X * 0.08f);
-                RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStored],
-                                 BaseTextureV + YLoop * DeltaCoorsYDir1Y * 0.08f);
-                RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored], CalculatedCoorsX, CalculatedCoorsY,
-                                   CalculatedCoorsZ);
-                RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored], (UInt8)(Shading * WaterColor.red),
-                                    (UInt8)(Shading * WaterColor.green), (UInt8)(Shading * WaterColor.blue), AlphaMain);
-                TempColourBufferR[TempColourBufferIndex] = Shading * WaterColor.red;
-                TempColourBufferG[TempColourBufferIndex] = Shading * WaterColor.green;
-                TempColourBufferB[TempColourBufferIndex] = Shading * WaterColor.blue;
-                TempColourBufferIndex++;
-                break;
-            case WATERLAYER_SECOND:
-                RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStored],
-                                 BaseTextureU + XLoop * DeltaCoorsXDir1X * 0.04f);
-                RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStored],
-                                 BaseTextureV + YLoop * DeltaCoorsYDir1Y * 0.04f);
-                RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored],
-                                    TempColourBufferR[TempColourBufferIndex], TempColourBufferG[TempColourBufferIndex],
-                                    TempColourBufferB[TempColourBufferIndex], AlphaSecond);
-                TempColourBufferIndex++;
-                break;
-            }
+    TempBufferRenderIndexList[TempBufferIndicesStored + 0] = TempBufferVerticesStored + 0;
+    TempBufferRenderIndexList[TempBufferIndicesStored + 1] = TempBufferVerticesStored + 1;
+    TempBufferRenderIndexList[TempBufferIndicesStored + 2] = TempBufferVerticesStored + 2;
 
-            // libGTASA's bSkipThis (WaterLevel.cpp:3677; Android's `bool bSkipThis;` at this spot): a static of this
-            // function, as its DIE comes ahead of the parameters (#3549), which clang folded, as nothing writes it. PC
-            // tests it (c278e0, ahead of HandleBeachToysStuff's statics)
-            static bool bSkipThis;
-
-            if (!bSkipThis)
-            {
-                if (YLoop != 0 && XLoop != 0)
-                {
-                    TempBufferRenderIndexList[TempBufferIndicesStored + 0] = TempBufferVerticesStored - XSizeInPolys - 2;
-                    TempBufferRenderIndexList[TempBufferIndicesStored + 1] = TempBufferVerticesStored - XSizeInPolys - 1;
-                    TempBufferRenderIndexList[TempBufferIndicesStored + 2] = TempBufferVerticesStored - 1;
-                    TempBufferIndicesStored += 3;
-                    TempBufferRenderIndexList[TempBufferIndicesStored + 0] = TempBufferVerticesStored;
-                    TempBufferRenderIndexList[TempBufferIndicesStored + 1] = TempBufferVerticesStored - XSizeInPolys - 1;
-                    TempBufferRenderIndexList[TempBufferIndicesStored + 2] = TempBufferVerticesStored - 1;
-                    TempBufferIndicesStored += 3;
-                }
-
-                TempBufferVerticesStored++;
-            }
-        }
-    }
-}
-
-// PC draws the second layer too, and tests bSplitBigPolys first
-void CWaterLevel::RenderFlatWaterTriangle(Int32 X1, Int32 Y1, CRenPar P1, Int32 X2, Int32 Y2, CRenPar P2, Int32 X3,
-                                          Int32 Y3, CRenPar P3)
-{
-    if (bSplitBigPolys && X2 - X1 > 168)
-    {
-        Int32 SplitX = (X1 + X2) / 2;
-        SplitWaterTriangleAlongXLine(SplitX, X1, Y1, P1, X2, Y2, P2, X3, Y3, P3);
-        return;
-    }
-
-    RenderFlatWaterTriangle_OneLayer(X1, Y1, P1, X2, Y2, P2, X3, Y3, P3, WATERLAYER_MAIN);
-    RenderFlatWaterTriangle_OneLayer(X1, Y1, P1, X2, Y2, P2, X3, Y3, P3, WATERLAYER_SECOND);
+    TempBufferVerticesStored += 3;
+    TempBufferIndicesStored += 3;
 }
 
 // PC draws the second layer too, and counts the vertices from 1
@@ -2757,6 +2742,21 @@ void CWaterLevel::RenderHighDetailWaterTriangle(Int32 X1, Int32 Y1, CRenPar P1, 
                                            VerticesNeeded, SizeInPolys);
     RenderHighDetailWaterTriangle_OneLayer(X1, Y1, P1, X2, Y2, P2, X3, Y3, P3, WATERLAYER_SECOND, PolysNeeded,
                                            VerticesNeeded, SizeInPolys);
+}
+
+// PC draws the second layer too, and tests bSplitBigPolys first
+void CWaterLevel::RenderFlatWaterTriangle(Int32 X1, Int32 Y1, CRenPar P1, Int32 X2, Int32 Y2, CRenPar P2, Int32 X3,
+                                          Int32 Y3, CRenPar P3)
+{
+    if (bSplitBigPolys && X2 - X1 > 168)
+    {
+        Int32 SplitX = (X1 + X2) / 2;
+        SplitWaterTriangleAlongXLine(SplitX, X1, Y1, P1, X2, Y2, P2, X3, Y3, P3);
+        return;
+    }
+
+    RenderFlatWaterTriangle_OneLayer(X1, Y1, P1, X2, Y2, P2, X3, Y3, P3, WATERLAYER_MAIN);
+    RenderFlatWaterTriangle_OneLayer(X1, Y1, P1, X2, Y2, P2, X3, Y3, P3, WATERLAYER_SECOND);
 }
 
 void CWaterLevel::RenderFlatWaterRectangle(Int32 MinX, Int32 MaxX, Int32 Y1, Int32 Y2, CRenPar P1, CRenPar P2,
