@@ -2589,9 +2589,9 @@ Int32 CControllerConfigManager::GetMouseButtonAssociatedWithAction(e_ControllerA
 // +0xb8c, where 1.0 tests +0xb70 to +0xb88 and stores at +0xb80 and +0xb84 (docs/steam.md), so Steam's class differs.
 void CControllerConfigManager::SetMouseButtonAssociatedWithAction(e_ControllerAction Action, Int32 MouseAction)
 {
-    UInt32 SetOrder = GetNumOfSettingsForAction(Action);
+    UInt32 SetOrder = GetNumOfSettingsForAction(Action) + 1;
     ConfigurationForAction[Action][MOUSE].m_uiActionInitiator = MouseAction;
-    ConfigurationForAction[Action][MOUSE].m_uiSetOrder = (eContSetOrder)(SetOrder + 1);
+    ConfigurationForAction[Action][MOUSE].m_uiSetOrder = (eContSetOrder)SetOrder;
 }
 
 void CControllerConfigManager::ResetSettingOrder(e_ControllerAction Action)

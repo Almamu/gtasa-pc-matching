@@ -2167,7 +2167,8 @@ float CAutomobile::GetCarRoll()
     if (GetMatrix().GetUp().z < 0.0f)
         fRoll *= -1.0f;
 
-    fRoll = RADTODEG(CMaths::ATan2(GetMatrix().GetRight().z, fRoll));
+    fRoll = CMaths::ATan2(GetMatrix().GetRight().z, fRoll);
+    fRoll = RADTODEG(fRoll);
 
     return fRoll;
 }
