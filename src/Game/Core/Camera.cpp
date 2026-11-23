@@ -5129,14 +5129,16 @@ void CCamera::ImproveNearClip(CVehicle *pVehicle, CPed *pPed, CVector *pSource, 
             static float neverMoreThanThisClip = 0.3f;
             if (nearestDist > neverMoreThanThisClip)
                 nearestDist = neverMoreThanThisClip;
-            furthestClip = nearestDist;
 
             // round to a hundredth
-            furthestClip *= 100.0f;
-            int32 nd = furthestClip;
-            furthestClip = nd / 100.0f;
+            nearestDist *= 100.0f;
+            int32 nd = nearestDist;
+            // FAKEMATCH (#3818): libGTASA's row 17314 has the conversion at :25 and the divide at :28, which
+            // `nearestDist = (float)nd / 100.0f;` gives under r15c (this form gives :18/:21). The cast costs Camera.cpp
+            // one symbol, and with no upward count room Process_DW_HeliChaseCam (51a740) is then 4 bytes off at +430
+            nearestDist = nd / 100.0f;
 
-            RwCameraSetNearClipPlane(Scene.camera, furthestClip);
+            RwCameraSetNearClipPlane(Scene.camera, nearestDist);
         }
     }
 
