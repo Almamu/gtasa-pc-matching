@@ -3244,8 +3244,8 @@ bool CCollision::SphereCastVsEntity(CColSphere *pA, CColSphere *pB, CEntity *pEn
 
     {
         bool bTryDoubleSided = gbTryDoubleSidedCollision;
-        CalculateTrianglePlanes(&colModel);
         float zTolDoubleSided = 0.05f;
+        CalculateTrianglePlanes(&colModel);
         CollisionVector *pVertices = pColData->m_pTriCompressedVectorArray;
         CColTrianglePlane *pPlanes = pColData->m_pTrianglePlaneArray;
         CColTriangle *pTriangles = pColData->m_pTriangleArray;

@@ -1742,7 +1742,7 @@ bool CWeapon::FireAreaEffect(CEntity *pEntity, CVector *pPosn, CEntity *pTargetE
 
     CVector vecShotOrigin = *pPosn;
 
-    float fShotHeading;
+    float fShotHeading = 0.0f;
     if (pTargetEnt)
         fShotHeading = CGeneral::GetAngleBetweenPoints(pTargetEnt->GetPosition().x, pTargetEnt->GetPosition().y,
                                                        vecShotOrigin.x, vecShotOrigin.y);
