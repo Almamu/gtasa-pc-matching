@@ -744,8 +744,8 @@ void InteriorGroup_c::SetupHousePeds()
     else
         numPedsToCreate = 2;
 
-    bool8 useGangGuys = false;
     ePedType gangPedType;
+    bool8 useGangGuys = false;
     if (CPopCycle::m_pCurrZoneInfo)
     {
         gangPedType = CPopCycle::PickGangToCreateMembersOf();

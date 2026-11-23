@@ -620,14 +620,14 @@ RpAtomic *CVisibilityPlugins::RenderHeliRotorAlphaCB(RpAtomic *pAtomic)
     {
         RpClump *pClump = RpAtomicGetClump(pAtomic);
         RwFrame *pCarFrame = RpClumpGetFrame(pClump);
+        RwV3d result;
+        float dotProduct;
         RwFrame *pFrame = RpAtomicGetFrame(pAtomic);
-
         RwMatrix *pMatrix = RwFrameGetLTM(pFrame);
         RwMatrix *pCarMatrix = RwFrameGetLTM(pCarFrame);
 
-        RwV3d result;
         RwV3dSub(&result, RwMatrixGetPos(pMatrix), ms_pCameraPosn);
-        float dotProduct = RwV3dDotProduct(&result, RwMatrixGetAt(pCarMatrix));
+        dotProduct = RwV3dDotProduct(&result, RwMatrixGetAt(pCarMatrix));
 
         if (!InsertAtomicIntoSortedList(pAtomic, gVehicleDistanceFromCamera + dotProduct * 20.0f))
             AtomicDefaultRenderCallBack(pAtomic);
@@ -642,14 +642,14 @@ RpAtomic *CVisibilityPlugins::RenderHeliTailRotorAlphaCB(RpAtomic *pAtomic)
     {
         RpClump *pClump = RpAtomicGetClump(pAtomic);
         RwFrame *pCarFrame = RpClumpGetFrame(pClump);
+        RwV3d result;
+        float dotProduct;
         RwFrame *pFrame = RpAtomicGetFrame(pAtomic);
-
         RwMatrix *pMatrix = RwFrameGetLTM(pFrame);
         RwMatrix *pCarMatrix = RwFrameGetLTM(pCarFrame);
 
-        RwV3d result;
         RwV3dSub(&result, RwMatrixGetPos(pMatrix), ms_pCameraPosn);
-        float dotProduct = -RwV3dDotProduct(&result, RwMatrixGetRight(pCarMatrix)) -
+        dotProduct = -RwV3dDotProduct(&result, RwMatrixGetRight(pCarMatrix)) -
                     RwV3dDotProduct(&result, RwMatrixGetUp(pCarMatrix));
 
         if (!InsertAtomicIntoSortedList(pAtomic, gVehicleDistanceFromCamera + dotProduct))
@@ -1134,6 +1134,7 @@ void CVisibilityPlugins::RenderEntity(void *pObj, float dist)
     {
         RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void *)0);
 
+        bool bResetColours;
         int32 alpha = CalculateFadingAtomicAlpha(pModelInfo, pEntity, dist);
 
         pEntity->m_nFlags.bImBeingRendered = true;
@@ -1141,7 +1142,7 @@ void CVisibilityPlugins::RenderEntity(void *pObj, float dist)
         if (!pEntity->m_nFlags.bBackfaceCulled)
             RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLNONE);
 
-        bool bResetColours = pEntity->SetupLighting();
+        bResetColours = pEntity->SetupLighting();
 
         if (RwObjectGetType(pEntity->GetRwObject()) == rpATOMIC)
             RenderFadingAtomic(pModelInfo, (RpAtomic *)pEntity->GetRwObject(), alpha);

@@ -316,14 +316,15 @@ void CEventGlobalGroup::AddEventsToGroup(CPedGroup *pPedGroup)
 float CEventGlobalGroup::GetSoundLevel(CEntity *pCause, CVector &vecPos)
 {
     float fNoiseTotal = 0.0f;
+    float fEventNoise;
     for (int i = 0; i < m_iNoOfEvents; i++)
     {
         CEntity *pSource = m_events[i]->GetSourceEntity();
         if (pSource == pCause || !pCause)
         {
-            float fLevel = m_events[i]->GetSoundLevel(pCause, vecPos);
-            if (fLevel > 0.0f)
-                fNoiseTotal += CEvent::CalcSoundLevelIncrement(fNoiseTotal, fLevel);
+            fEventNoise = m_events[i]->GetSoundLevel(pCause, vecPos);
+            if (fEventNoise > 0.0f)
+                fNoiseTotal += CEvent::CalcSoundLevelIncrement(fNoiseTotal, fEventNoise);
         }
     }
     return fNoiseTotal;

@@ -1112,9 +1112,10 @@ CCheckpoint *CCheckpoints::PlaceMarker(uint32 nIdentifier, uint16 nType, CVector
 
 void CCheckpoints::DeleteCP(uint32 nIdentifier, uint16 nType)
 {
+    CCheckpoint *pCP;
     for (int32 i = 0; i < 32; i++)
     {
-        CCheckpoint *pCP = &m_aCheckPtArray[i];
+        pCP = &m_aCheckPtArray[i];
         if (pCP->m_bIsUsed)
         {
             if (pCP->m_nIdentifier == nIdentifier && pCP->m_nType == nType)
