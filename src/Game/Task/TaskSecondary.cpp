@@ -751,7 +751,7 @@ void CTaskSimpleHoldEntity::DropEntity(CPed *pPed, bool bAtSpeed)
                         bPlaceOnGroundAtPlayersFeet = true;
                 }
                 else
-                    pObj->SetMoveSpeed(0.0f, 0.0f, 0.0f);
+                    pObj->m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
             }
 
             if (pObj->m_nObjectFlags.bIsStealable && pPed->GetPlayerData() && bAtSpeed)
@@ -762,7 +762,7 @@ void CTaskSimpleHoldEntity::DropEntity(CPed *pPed, bool bAtSpeed)
 
             if (bPlaceOnGroundAtPlayersFeet)
             {
-                pObj->SetMoveSpeed(0.0f, 0.0f, 0.0f);
+                pObj->m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
                 pObj->SetIsStatic(true);
                 pObj->RemoveFromMovingList();
                 CVector vecPos = pPed->GetPosition();

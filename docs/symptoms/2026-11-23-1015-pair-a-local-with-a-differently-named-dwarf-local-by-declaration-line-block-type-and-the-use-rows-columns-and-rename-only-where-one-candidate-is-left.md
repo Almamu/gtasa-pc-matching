@@ -6,7 +6,9 @@ Family: locals
 variable under two names. But a name match can't pair them, and pairing by order alone can pick another statement's
 local ([11-22-1330](2026-11-22-1330-several-dwarf-locals-can-share-a-name-so-pair-a-local-with-the-die-at-its-declaration-line-before-taking-its-type.md)).
 
-**Try:** pair them on four things, and rename only where exactly one candidate passes all four (ren, #3920):
+**Try:** pair them on four things, and rename only where exactly one candidate passes all four (ren, #3920). Then
+check each pair's role in the location lists, as the end of this file says: ren's own pairings got one pair wrong
+without that check.
 
 1. **The declaration line.** Map our declaration line through a fresh line-diff table (cov's csweep kit, run on the
    current tree) and look for a DIE with that `decl_line`, or the only one in the window between the neighbouring
@@ -42,11 +44,30 @@ Skip these:
   against `Speed`/`Result`). A name can say a size where ours holds an index (`LoadSplashes`' `lastChoice` against
   `sizeOfChoicesArray`).
 
-Check the role even when the other three agree, and read it from the DWARF, not Android's text: a located DIE's
+Check the role even when the four checks above agree, and read it from the DWARF, not Android's text: a located DIE's
 register range names a local's role, which beats Android's text. dpos (#3925) doubted ren's
 `CAEAudioHardware::AllocateChannels` (5b9340) pairing, `ChannelsInUse` to libGTASA's `ChannelsAllocated` (DWARF 298,
-AudioEngineInit_overlay.cpp:52), because in Android's mobile body that local is `int ChannelsAllocated = -1;`, the
+AudioEngineInit_overlay.cpp:41), because in Android's mobile body that local is `int ChannelsAllocated = -1;`, the
 function's return value. dpos2 (#3929) resolved it: the DIE's location list puts `ChannelsAllocated` in R2 over
 [46cf4c,46cf56) and [46cf60,46cf66), and R2 is what row 307:27's `ldrh r2, [r3, #76]!` (46cf48) loads, the slot's
 element, which is our local's role. The DWARF has no constant range for a `-1`, so that initialiser is Android's own
 text. The pairing is backed, and #3929 also moves the declaration to function level, where the DIE is.
+
+**A pair that fits the line, block and type can still be swapped (aud32, #3932).** aud32 re-checked 17 of ren's locals
+in 13 functions. Sixteen held, and one pair was the wrong way round. In `CQuaternion::Slerp` (59c300) ren renamed
+`fStartWeight` to `fAlpha` and `fEndWeight` to `fBeta`. Both DIEs are floats on 258 at function level, so the line,
+block and type fit either pairing. The location lists in libGTASA's inlined copy (in the three-argument Slerp, 45074c)
+decide it. `fAlpha` is D0 over [450850,4508a0), the `sin(t * theta)` weight, and row 278:36's `vmul.f32 s4, s0, s16`
+multiplies it by quatEnd's x (s16 is `[r5]`, the second argument). `fBeta` is D1 over [450854,4508a4), and 278:13's
+`vmul.f32 s6, s2, s18` multiplies it by quatStart's x. So `fBeta` weighs quatStart (declared at Quaternion.cpp:65 since
+#3932, same bytes). The use rows would have caught it too. 278's `*` at :13, `+` at :27 and `*` at :36 fit `x = fBeta *
+quatStart.x + fAlpha * quatEnd.x;` at depth 2 exactly, and the swapped names put the first two one column further right.
+Check the columns at every use row, not only one candidate's declaration.
+
+ren also put `CPad::EditCodesForControls`' `Int32 Key;` after `*pRwKeyCode = rsNULL;`. The DIE is on 4461 and the
+store's row is 4462:13, so aud32 moved the declaration ahead of the store (Pad.cpp:1807).
+
+The same check caught one of our own pairs. In `CTaskComplexFollowLeaderInFormation::ControlSubTask` (696940), `d2`
+(336) is D2 over [54519e,5451ca), which holds what row 336:59's `vmul.f32 s4, s4, s4` computes, the bound radius
+squared. `diff2` (338) is D0, the other operand of 341's `vcmpe.f32 s0, s4`. Ours had the names the other way round, and
+dpos2 (#3929) swapped them (TaskSeekEntity.cpp:201-203, same bytes).

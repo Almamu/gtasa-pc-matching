@@ -114,3 +114,14 @@ CCustomBuildingRenderer's getter inlined inside it; PopCycle.cpp:16, 309). The r
 include, and the file's stub class went. Four sites measured differently and kept RV notes: `CObject::Init`'s
 `HasColModel` test (384, which makes 59f840 and four more Object functions differ), `CColAccel::addIPLEntity`'s two
 `HasColModel`s (441), and WalkRoundObject's two `CreateRouteTask` records (2292, 2348).
+
+**A missing record for a one-load getter needs the columns too (wro, #3931).** The "no record means a direct read"
+bullet above holds only where the load's row agrees. clang drops a pure getter's record whenever CSE leaves it no code,
+so a missing one is no evidence alone. The member read shows as a main-file row at the member's column. The getter moves
+that load into the header. Where the row is at the condition's start either way, the choice is undetermined.
+CBoat::Render's coast-guard test looked like that, but its compare at the keyword made it a one-case switch on the
+member (aud33, #3941;
+[11-23-1237](2026-11-23-1237-a-getter-against-a-member-read-is-settled-by-a-main-file-row-at-the-members-load-column-not-by-a-missing-inlined-record.md)).
+A store's missing record, such as `SetPosition` or `SetMoveSpeed`, is still evidence. wro's sweep of the `miss` and
+`extra` records, and the 11 byte-neutral swaps, are in
+[11-23-1237](2026-11-23-1237-an-icl-miss-or-extra-record-is-a-helper-call-against-a-written-out-body-only-where-the-two-texts-differ-at-the-mapped-line-and-cl-13-gave-both-the-same-bytes-at-eleven-sites.md).
