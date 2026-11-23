@@ -178,7 +178,10 @@ void CEventGroup::TickEvents()
 {
     int i;
     for (i = 0; i < m_iNoOfEvents; i++)
-        m_events[i]->Tick();
+    {
+        CEvent *p = m_events[i];
+        p->Tick();
+    }
 }
 
 void CEventGroup::Reorganise()
@@ -295,7 +298,8 @@ void CEventGlobalGroup::AddEventsToPed(CPed *pPed)
     int i;
     for (i = 0; i < m_iNoOfEvents; i++)
     {
-        CEvent *pClone = m_events[i]->Clone();
+        CEvent *pEvent = m_events[i];
+        CEvent *pClone = pEvent->Clone();
         pPedIntelligence->AddEvent(*pClone, false);
         delete pClone;
     }
@@ -304,10 +308,12 @@ void CEventGlobalGroup::AddEventsToPed(CPed *pPed)
 void CEventGlobalGroup::AddEventsToGroup(CPedGroup *pPedGroup)
 {
     CPedGroupIntelligence *pGroupIntelligence = pPedGroup->GetGroupIntelligence();
+
     int i;
     for (i = 0; i < m_iNoOfEvents; i++)
     {
-        CEvent *pClone = m_events[i]->Clone();
+        CEvent *pEvent = m_events[i];
+        CEvent *pClone = pEvent->Clone();
         pGroupIntelligence->AddEvent(*pClone);
         delete pClone;
     }

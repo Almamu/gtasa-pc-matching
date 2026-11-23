@@ -73,10 +73,11 @@ void CDamageManager::ResetDamageStatus()
 void CDamageManager::SetLightStatus(eLights LightID, uint32 Status)
 {
     uint8 Shift = LightID * 2;
+    uint32 lStatus = Status;
 
     m_Lights &= ~(3 << Shift);
 
-    m_Lights |= Status << Shift;
+    m_Lights |= (lStatus << Shift);
 }
 
 uint32 CDamageManager::GetLightStatus(eLights LightID) const
@@ -89,10 +90,11 @@ uint32 CDamageManager::GetLightStatus(eLights LightID) const
 void CDamageManager::SetPanelStatus(int32 PanelID, uint32 Status)
 {
     uint8 Shift = PanelID * 4;
+    uint32 lStatus = Status;
 
     m_Panels &= ~(15 << Shift);
 
-    m_Panels |= Status << Shift;
+    m_Panels |= (lStatus << Shift);
 }
 
 uint32 CDamageManager::GetPanelStatus(int32 PanelID) const
@@ -190,11 +192,13 @@ uint32 CDamageManager::GetEngineStatus() const
 
 void CDamageManager::SetAeroplaneCompStatus(int32 CompID, uint32 Status)
 {
-    uint8 Shift = (CompID - 12) * 2;
+    uint8 nCompIndex = CompID - 12;
+    uint8 Shift = nCompIndex * 2;
+    uint32 lStatus = Status;
 
     m_Panels &= ~(3 << Shift);
 
-    m_Panels |= Status << Shift;
+    m_Panels |= (lStatus << Shift);
 }
 
 uint32 CDamageManager::GetAeroplaneCompStatus(int32 CompID) const
@@ -292,12 +296,12 @@ bool CDamageManager::ApplyDamage(CAutomobile *pAutomobile, tComponent Component,
 
     GetComponentGroup(Component, &ComponentGroup, &ComponentNumber);
 
-    fImpact = G_aComponentDamage[ComponentGroup] * fImpact;
+    float fDamageValue = fImpact * G_aComponentDamage[ComponentGroup];
 
     if (Component == CT_PANEL_WINDSCREEN)
-        fImpact = fImpact * 0.6f;
+        fDamageValue *= 0.6f;
 
-    if (fImpact > DAMAGE_THESHOLD)
+    if (fDamageValue > DAMAGE_THESHOLD)
     {
         switch (ComponentGroup)
         {
