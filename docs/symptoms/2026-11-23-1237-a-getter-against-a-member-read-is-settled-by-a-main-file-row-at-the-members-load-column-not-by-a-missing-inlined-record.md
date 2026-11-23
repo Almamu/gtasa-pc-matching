@@ -19,10 +19,10 @@ way, all with the same bytes:
 - `PhonePickUpCB` (453e40, phones.cpp:68 and 72): libGTASA's `ldr r0, [r0, #0x18]` loads are main-file rows 59:56 and
   62:57, the column right after `pCallBackPed->`, and the function has no GetRwObject record. An r15c splice of
   `pCallBackPed->m_pRwObject` gives both rows. `GetRwObject()` takes them away. So the member stays.
-- `CBoat::Render` (6f0210, boat.cpp:624): the switch's `ldrsh.w r1, [r4, #0x26]` is the main-file row 595:9, with no
+- `CBoat::Render` (6f0210, boat.cpp:628): the switch's `ldrsh.w r1, [r4, #0x26]` is the main-file row 595:9, with no
   record. The same function's skimmer test shows what the getter looks like: there the `ldrh r0, [r4, #0x26]` is
   `Core/Entity.h:239:40`, and there's a GetModelIndex record at 577. So `switch (m_nModelIndex)` stays.
-- The coast-guard test in the same function (boat.cpp:712) is a switch. Its `ldrh` is the main-file row 694:9 and its
+- The coast-guard test in the same function (boat.cpp:718) is a switch. Its `ldrh` is the main-file row 694:9 and its
   compare is 694:2, at the keyword, which is the layout of the switch at 595 (595:2/595:9). The skimmer `if` at 577 has
   its compare at :5 instead. A switch's compare sits at the keyword and its load at the member, while `if (x == k)` puts
   both at the condition. wro first read 694 as undetermined and kept `if (GetModelIndex() == MODEL_COASTG)`. aud33
@@ -35,15 +35,51 @@ A missing record is still evidence for a store, which can't disappear under CSE.
 `aColPoints[nNoOfCollisions].m_vecPosition = ...`. The `GetNormal()` reads around it have only one record between
 them, at 4050. The rest are CSE drops, so those reads stay undetermined.
 
-One lead is left. `CTaskSimpleHoldEntity::DropEntity` (6930f0) has no `SetMoveSpeed` records, though Android's text
-calls it twice, so the original wrote the stores out. But `m_vecMoveSpeed = CVector(0, 0, 0)`, whose constructor folds
-away and leaves no record, against three member stores isn't settled yet.
+`CTaskSimpleHoldEntity::DropEntity` (6930f0) was the lead left here, and lds19 (#3946) settled it by the columns. It
+has no `SetMoveSpeed` records, though Android's text calls it twice, so the original wrote the stores out. libGTASA's
+`strd`/`str` stores are main-file rows 1217:27 (depth 5) and 1243:26 (depth 4, pinned by 1244:11 and 1245:11), at
+the `=`. In an r15c splice into Android's DropEntity, `pObj->m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);` gives both
+columns, and its constructor folds away and leaves no record. Three member stores give 29/28 and extra rows. So the
+CVector form landed with the same bytes (TaskSecondary.cpp:754 and 765).
 
 Other column tests of the same kind: an array index's row that the original's line lacks means it called the getter
 ([11-14-1056](2026-11-14-1056-an-index-row-on-the-line-is-an-inline-getter-the-original-called.md)), and a missing
 `CVector` constructor record is settled by the columns too
 ([11-21-0112](2026-11-21-0112-a-missing-inlined-cvector-constructor-record-doesnt-rule-out-the-constructor-the-columns-do.md)).
 
-gvm (#3933) used the same test at more sites. Not every swap was byte-neutral there. In
-`CTaskSimplePlayerOnFoot::PlayerControlFighter` (687530) libGTASA calls the getters, and cl 13 with them is 6 bytes or
-more than 1,100 bytes off, so those six sites are tagged #3818 instead (TaskPlayer.cpp:886).
+**gvm (#3933) ran the test over every accepted table** (`~/.cache/gtasa-pc/fm/gvm/scan2.py`). For each paired line,
+it predicted the other spelling's columns and checked the load column against libGTASA's. gvm changed seven sites in
+six functions, all with the same bytes, and checked each with an r15c one-line splice (`spl1.py`):
+
+- `CDarkel::RegisterKillByPlayer` (43dcd0): `PedsKilledOfThisType[pKilledPed->m_nPedType]` became the member read. Row
+  528 is [3 44], and :44 is the `ldr.w r1, [r4, #0x59c]` load, which the getter spelling loses (darkel.cpp:687). The
+  dealer test went the other way, to `GetPedType()` (darkel.cpp:696). Its row 539 has only :6, and there's a
+  GetPedType record.
+- `if (pObj->m_pRwObject)` in `ProcessCommands1800To1899` (46d050, row 3696 [14 8]: the load at :14, the compare at
+  :8; script10.cpp:2855) and in `CDummyObject::CDummyObject` (59ea20, row 22 [14 5]; DummyObject.cpp:17).
+- `pTaskHold->m_pHoldEntity` in `CTaskSimpleHoldEntity::ProcessPed` (693c40, row 892; TaskSecondary.cpp:507), and
+  `pWanted->m_WantedLevel` in `CTaskComplexCopInCar::CreateNextSubTask` (68fa50, row 2609 [16 7];
+  TaskPolice.cpp:1607) and `CTaskComplexPolicePursuit::ControlSubTask` (690920, row 1067; TaskPolice.cpp:1967).
+
+The load row sits at the member's name, after `p->`. So it falls on the condition's start only for an implicit-this read
+(`m_nPedState` in a member function), where both spellings have a row there. gvm left those sites undetermined, as their
+columns differ by two or three, which spacing could explain (Ped.cpp's GetPedState, Vehicle.cpp's GetGasPedal,
+boat.cpp's GetStatus). Not every swap was byte-neutral. In `CTaskSimplePlayerOnFoot::PlayerControlFighter` (687530),
+libGTASA calls `GetPedIntelligence` at 1022 and 1219 and `GetWeaponLockOnTarget` at 1072, 1093, 1118 and 1203. With the
+getter at either of the first two sites (1022, 1072), cl 13 is 1131 or 1151 bytes off from +20. With any of the other
+four (1093, 1118, 1203, 1219) it is 6 bytes off at +56c, where a MagnitudeSqr's terms come out in another order. A
+getter is one more inline symbol in C2's tables, and that can reorder the temporaries, which is the class of #3473's
+`GetState` in `CGarage::Update`. So those six sites are tagged #3818 (TaskPlayer.cpp:891-1054). The two
+`m_pPedIntelligence` reads are ruled out besides: libGTASA's DWARF declares the member protected
+([11-21-0401](2026-11-21-0401-dw-at-accessibility-gives-the-access-section-of-a-declaration-nothing-defines.md)).
+
+**After settling a site, re-run icl's miss and extra lists (rsw11, #3940).** A spelling that settles one site can leave
+libGTASA's inlined-call record unpaired, because icl had matched the record to that site when it belongs to a
+neighbouring line. After gvm's `if (pObj->m_pRwObject)`, libGTASA's only `CEntity::GetRwObject` record in that
+command became an icl miss. Before, icl had paired it with the getter at 3696. The record belongs to 3702, the body of
+the `RpAnimBlendClumpIsInitialized` test. Row 3702 has one column, :6, the call, and its argument's `ldreq r0, [r4,
+#0x18]` is `Core/Entity.h:240:40`, the getter's own line. In a tab-indented r15c splice, the member spelling gives that
+line two columns (the call and the load) and no record. `pObj->GetRwObject()` gives one column and puts the record on
+the line. rsw11 landed it with the same bytes (script10.cpp:2858), so both spellings now sit in one command: the member
+at 2855, 2857 and 2859, and the getter at 2858. The sweeps' `sum.py` doesn't count miss or extra records, so list them
+separately ([11-23-1237's icl file](2026-11-23-1237-an-icl-miss-or-extra-record-is-a-helper-call-against-a-written-out-body-only-where-the-two-texts-differ-at-the-mapped-line-and-cl-13-gave-both-the-same-bytes-at-eleven-sites.md)).

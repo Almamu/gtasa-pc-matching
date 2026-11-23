@@ -676,10 +676,16 @@ void CTaskComplexFallAndGetUp::SetDownTime(const int iDownTime)
 {
     m_iDownTime = iDownTime;
 
-    if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_FALL)
+    // A switch with one case, as libGTASA's row 597 shows: the compare at the keyword (:2), the subtask's load at :9
+    // and the GetTaskType call at :21 (`switch(`); an `if` puts the load and the compare at the condition's start
+    switch (m_pSubTask->GetTaskType())
+    {
+    case CTaskTypes::TASK_SIMPLE_FALL:
     {
         CTaskSimpleFall *pTaskFall = (CTaskSimpleFall *)m_pSubTask;
         pTaskFall->SetDownTime(m_iDownTime);
+        break;
+    }
     }
 }
 

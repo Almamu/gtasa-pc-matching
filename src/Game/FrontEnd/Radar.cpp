@@ -1557,7 +1557,6 @@ void CRadar::SetMapCentreToPlayerCoords()
     FrontEndMenuManager.DisplayingMap = false;
 }
 
-// COLMISSIONMARKER (Android: 255, 0, 0) is written out for the contact marker: it has no PC definition yet
 void CRadar::Draw3dMarkers()
 {
     CEntity *pEntity;
@@ -1583,7 +1582,8 @@ void CRadar::Draw3dMarkers()
                         {
                             C3dMarkers::PlaceMarkerSet(
                                 nTrace | (ms_RadarTrace[nTrace].ReferenceIndex << 16),
-                                MARKER3D_CYLINDER2, ms_RadarTrace[nTrace].position, 2.0f, 255, 0, 0, 228, 2048, 0.2f, 0);
+                                MARKER3D_CYLINDER2, ms_RadarTrace[nTrace].position, 2.0f, COLMISSIONMARKER.red,
+                                COLMISSIONMARKER.green, COLMISSIONMARKER.blue, 228, 2048, 0.2f, 0);
                         }
                     }
                 }

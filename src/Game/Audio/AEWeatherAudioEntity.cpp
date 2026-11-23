@@ -247,7 +247,7 @@ void CAEWeatherAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
     float fCityNoiseVolumeBoost = 0.0f;
     float fCityNoiseFrequencyScaling = 1.0f;
     float fEventVolume, fLinearVolume, fMaxWindVolume, fOldEmittedVolume, fMaxCityNoiseVolume;
-    float fRelativeVelocity;
+    float fRelativeVelocity = 0.0f;
     static float fCityNoiseVolumeBoostResidueLeft = 0.0f;
     static float fCityNoiseVolumeBoostResidueRight = 0.0f;
     CVector vLeft65(-0.906f, 0.423f, 0.0f);

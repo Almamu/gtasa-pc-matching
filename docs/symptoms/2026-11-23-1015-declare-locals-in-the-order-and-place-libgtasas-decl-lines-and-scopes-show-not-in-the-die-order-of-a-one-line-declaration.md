@@ -37,6 +37,15 @@ multiplies quatStart. With those names, every r15c splice lists `fAlpha` first, 
 `decl_line` with no row there were one declaration
 ([11-20-0710](2026-11-20-0710-an-inlined-calls-call-line-places-an-assignment-and-locals-on-one-declaration-line-are-one-declaration.md)).
 
+**A chained assignment's DIE order can choose its spelling (rck, #3935).** The DIEs of locals on one line come in the
+order of their first `dbg.value`, not of the declarators. So a declaration's order can't be seen, but the order of the
+assignments that set the locals can. `CVehicle::DoTailLightEffect` (6e1780) lists `lightIntensity` (10778) ahead of
+`colR`, `colG` and `colB` (all 10777), in that order. rck's r15c splices of Android's Vehicle.cpp give that order only
+for `colR = colG = colB = 0;` after the Sqrt. Three separate statements, the chain the other way round (`colB = colG =
+colR = 0;`), the same chain ahead of the Sqrt, and Android's own text all list `colB` first. So the DIE order picked the
+chain's direction, where the range start (below) picked its place. `vloc.py OBJ MANGLED [names]`
+(`~/.cache/gtasa-pc/fm/rck/kit/`) prints the DIEs in order with their ranges, for libGTASA or for a spliced object.
+
 **Where the initialisers go, the code size can settle.** `CFormation::FindNearestAvailableDestination` (548b54 in
 libGTASA, 184 bytes) has `Int32 NearestDest, Dest` on 635 and `float NearestDistance, Distance` on 636, two
 declarations of two. With the initialisers inside those declarations, r15c gives 180 bytes. Android's text, which
@@ -55,7 +64,9 @@ assignment), `C3dMarkers::LoadMarker` (722810, 3058-3063 with the blank 3061) an
 (942), and row 969 has one column, :16, for the whole computation, with no store. That column is the `=` of
 `AngleWeAreAt = ...` two tabs deep (two tabs, 12 letters and a space). A row on the `=` with no type in front of the
 name means the local is declared somewhere else, so our `float AngleWeAreAt;` went to the top and the assignment stayed
-in the loop (sprite2d.cpp:561, 579). r15c puts an assignment's row at its `=` even when, as here, the row holds no store
+in the loop (sprite2d.cpp:561, 579). cro (#3944) later gave the declaration `= 0.0f`, because libGTASA's range for it
+starts at a constant 0 from +0x28, as Android's text gives
+([11-23-1432](2026-11-23-1432-a-constant-initialiser-whose-range-libgtasa-starts-at-the-declaration-is-free-under-cl-13-unless-the-locals-address-escapes.md)). r15c puts an assignment's row at its `=` even when, as here, the row holds no store
 ([11-20-1318](2026-11-20-1318-a-parameter-that-shadows-a-member-is-written-this-arrow-member-and-the-equals-column-tells-the-spellings-apart.md)).
 
 Three moves that would take an initialiser along gave other bytes, and dpos2 tagged them #3818 with the DWARF's lines in
@@ -89,3 +100,24 @@ or a statement is an assignment there
 ([11-20-0306](2026-11-20-0306-a-constant-range-that-starts-after-the-declarations-with-a-line-0-row-is-a-statement-not-initialisers.md)).
 aud32 left two leads of this kind, and rck (#3935) landed both with the same bytes: `CShinyTexts::Render`'s
 `Red`/`Green`/`Blue` (function level on 2247) and `CalculateFadingAtomicAlpha`'s `ratio` (852, function level).
+
+**A residual of exactly a type's width on a declaration line means the original assigns there (rsw11, #3940).** A
+rename that lengthens a local shifts its lines' columns by the length difference, and a re-sweep then shows what was
+left underneath. After ren's `CurrentText` rename (#3920), `CShinyTexts::Render`'s lines 2274-2276
+(`UInt8 Red = aShinyTexts[CurrentText].Red;` and the next two) were off by -11 against the region's -5. That residual
+is six columns, exactly `UInt8 `. libGTASA's rows there (2274:35, 2275:37, 2276:36) are those of plain assignments,
+and the DIEs of `Red`, `Green` and `Blue` sit at function level (2247). rck moved the declaration up and left the
+assignments in the loop (specialfx.cpp:1752, 1772-1774), and the lines came back to the region's offset with the same
+bytes. That's AngleWeAreAt's rule above, found from the other side: a constant residual equal to the width of a type
+and a space is a declaration the original didn't have on that line.
+
+**Round 3: two plain moves, and a splice that contradicts a DIE line (lds19, #3946).** `CPed::PlayFootSteps`
+(5e57f0) got `float fVolume;` right before the surface switch (Ped.cpp:3079). Its DIE is 4894, in the switch's
+enclosing block, and the switch's row is 4895. `CREATE_CAR_GENERATOR_WITH_PLATE`'s `CarGeneratorIndex` moved to its
+inner block's top. Both kept the bytes. The same command's buffer couldn't move
+([11-23-1432](2026-11-23-1432-libgtasas-dwarf-can-put-a-script-commands-address-passed-local-in-an-inner-block-where-cl-13s-frame-needs-it-at-the-cases-top.md)).
+A DIE line alone isn't always enough to move a declaration. `CFont::ProcessCurrentString` (71a220) has `FirstWord` at
+1524, after `NumberLines` (1522), and ours declares it near the top (font.cpp:1193), as Android does. In an r15c
+compile of Android's text with only that move, two registers (sl and fp) swap against libGTASA. With Android's early
+declaration they don't. So Android's text differs from the original somewhere else in the function, and the move
+waits until that difference is found. lds19 left it as a lead.

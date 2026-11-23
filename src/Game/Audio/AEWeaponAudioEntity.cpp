@@ -820,7 +820,7 @@ void CAEWeaponAudioEntity::PlayCameraSound(CPhysical *pParentPhysical, tAudioEve
 
 void CAEWeaponAudioEntity::PlayMiniGunFireSounds(CPhysical *pParentPhysical, tAudioEvent AudioEvent)
 {
-    float fFrequencyScalingFactor, fRolloffFactor, fEventVolume;
+    float fFrequencyScalingFactor = 1.0f, fRolloffFactor = 1.0f, fEventVolume;
 
     if (AudioEvent == AUDIO_EVENT_WEAPON_FIRE_MINIGUN_AMMO || AudioEvent == AUDIO_EVENT_WEAPON_FIRE)
     {
