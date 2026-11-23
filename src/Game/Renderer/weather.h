@@ -85,14 +85,12 @@ public:
     static Int32 LightningStartY;
     static Int32 CurrentRainParticleStrength;
     static float Earthquake;
-    // Android's header has the five Stored_ statics, here as part of the count paid when the precompiled header came to
-    // be made through #pragma hdrstop (tpl, #3750): its CPool instances' 18 symbols left the .pch, and
-    // loadingscreen.h's four, weather.h's five and tag.h's one give them back to every unit
+    // Android's header has these two first of its five Stored_ statics, here as part of the count paid when the
+    // precompiled header came to be made through #pragma hdrstop (tpl and hdr, #3750): its CPool instances' 18 symbols
+    // left the end of the .pch. Only 7 of them can come ahead of sprite2d.h's TempBufferRenderIndexList, the key of
+    // StencilShadows.cpp's 710d50, so these 4 are here and loadingscreen.h's 14 after it
     static Int16 Stored_OldWeatherType;
     static Int16 Stored_NewWeatherType;
-    static float Stored_InterpolationValue;
-    static float Stored_Rain;
-    static bool Stored_StateStored;
     static Int32 StreamAfterRainTimer;
     static float TrafficLightsBrightness;
 private:
