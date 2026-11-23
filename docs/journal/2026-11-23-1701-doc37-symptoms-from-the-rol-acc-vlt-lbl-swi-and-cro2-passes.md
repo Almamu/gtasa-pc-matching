@@ -37,7 +37,7 @@ New files:
   (locals) holds vlt's four rules.
 - [11-23-1635, clang 5 emits no label DIEs](../symptoms/2026-11-23-1635-clang-5-emits-no-label-dies-so-libgtasas-dwarf-cant-back-or-rule-out-a-goto-but-a-splice-tells-a-goto-from-a-duplicated-tail-by-its-line-0-row.md)
   (flow) is lbl's.
-- [11-23-1635, a compare at the switch keyword's column](../symptoms/2026-11-23-1635-a-compare-at-the-switch-keywords-column-is-a-one-case-switch-even-if-converted-or-on-an-inlined-getter-and-the-case-bodys-row-three-lines-down-confirms-it.md)
+- [11-23-1635, a compare at the switch keyword's column](../symptoms/2026-11-23-1635-a-compare-at-the-switch-keywords-column-is-a-one-case-switch-when-the-operands-load-or-the-case-bodys-row-three-lines-down-confirms-it-a-braced-arms-closing-brace-puts-a-locals-select-there-too.md)
   (flow) holds swi's sweep and its rules: if-conversion, the body row, chance pairs, and switch to if.
 
 Extended:
