@@ -3981,13 +3981,20 @@ bool CTaskComplexUseEntryExit::MakeAbortable(CPed *pPed, const int iPriority, co
     return false;
 }
 
+// libGTASA's row 6789 puts the heading's multiply by PI and its divide by 180 both at 6789:28, the right-hand side's
+// start: a one-column macro. Android's own files (Ped.cpp, TaskAttack.cpp, TaskJumpFall.cpp) define it with this body;
+// cl folds it into PC's one multiply by PI / 180
+// real name unknown: a one-column macro, as libGTASA's row 6789:28 puts the multiply and the divide in one column;
+// named as Android names it (was spawnrot * (PI / 180.0f))
+#define DEGTORAD(x) ((x) * PI / 180.0f)
+
 void CTaskComplexUseEntryExit::UseEntryExit(CPed *pPed)
 {
     CVector spawn(m_pSpawnEE->spawnx, m_pSpawnEE->spawny, m_pSpawnEE->spawnz);
     pPed->SetAreaCode(m_pSpawnEE->areacode);
     pPed->m_pLastEntryExit = m_pEE;
     pPed->Teleport(spawn, false);
-    pPed->m_fCurrentHeading = m_pSpawnEE->spawnrot * (PI / 180.0f);
+    pPed->m_fCurrentHeading = DEGTORAD(m_pSpawnEE->spawnrot);
     pPed->m_fDesiredHeading = pPed->m_fCurrentHeading;
     CWorld::Remove(pPed);
     pPed->m_nFlags.bIsStaticWaitingForCollision = true;
