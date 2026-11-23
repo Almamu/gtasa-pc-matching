@@ -3,7 +3,7 @@
 **Done:** I wrote up the rules from dpos2 #3929, wro #3931 (with its update after review) and aud32 #3932 that no
 symptoms file had yet. I re-read every libGTASA row I cite with `tools/lines.py --cols` in ../gtasa-android, every
 DWARF line and location list with `llvm-dwarfdump`, and every inlined record in icl's `lib-tree.json`. Our own lines
-are cited as they are on main f1934ded3, with #3932 merged.
+are cited as they are on main 2ce0a7146, which I merged in after writing (#3933-#3938 landed meanwhile).
 
 New files, both in calls:
 
@@ -23,9 +23,11 @@ Extended rather than duplicated:
   ahead of the store (DIE 4461, row 4462:13), and dpos2's ControlSubTask d2/diff2 swap (D2/D0, 336:59, 341). The
   located-DIE rule from dpos2 was already there, from doc34's update.
 - 11-23-1015 (dpos's declare-locals file) got dpos2's round 2. Its 12 moves that left every value in place kept their
-  bytes. DrawCircleAtNearClip's one-column row 969:16 sits on the `=`. Three initialiser moves cost bytes (256, 68 and
-  6) and are tagged #3818. The file also got aud32's BestDist rule: the constant range starts at 5e1bd6 (+0x8a) and at
-  5dfc48 (+0xc8), right after a call and a sum, so the two #3818 tags became notes. aud32's two leads went in too.
+  bytes, and DrawCircleAtNearClip's one-column row 969:16 sits on the `=`. Three initialiser moves cost bytes (256, 68
+  and 6) and were tagged #3818. The file also got aud32's BestDist rule: the constant range starts at 5e1bd6 (+0x8a)
+  and at 5dfc48 (+0xc8), right after a call and a sum, so the two #3818 tags became notes. rck's (#3935)
+  DoTailLightEffect is the same rule. `colR` starts at 591006 (+0x1f2), after the inlined Sqrt, so the 68-byte tag is
+  gone as well. aud32's two leads went in as landed by rck.
 - 11-19-2311 (records name the helper) got a paragraph saying a pure getter's missing record needs the columns.
   11-22-2235 (icl's kit), 11-21-1958 (plain reorders) and 11-20-0306 (constant range after the declarations) each got
   a few lines that link the new text.
@@ -33,12 +35,16 @@ Extended rather than duplicated:
 **Learned:** wro's result file gives PhonePickUpCB's rows as 31:56/34:57 and CBoat::Render's as 26:9. Those numbers
 count from the function's first line. The absolute rows are 59:56, 62:57 and 595:9. Convert before citing anything
 from a splice report. Two of wro's three leads already had RV notes measuring the call form: DoCheats at cheat.cpp:866
-and EditCodesForControls at Pad.cpp:1812. Only CreateFirstSubTask's record at 1501 is still open.
+and EditCodesForControls at Pad.cpp:1812. Only CreateFirstSubTask's record at 1501 is still open. Main moved by six
+PRs while I wrote, and four of them touched what I'd written. fmp (#3936) added a file on accessors that CSE leaves
+without a record, so the getter file links it rather than restating it. rck (#3935) removed the DoTailLightEffect tag
+and landed aud32's leads, and WaterLevel.cpp's tag moved to :2016 (ord5, #3937). gvm (#3933) found getter swaps that
+aren't byte-neutral. So re-read main's new docs and diffs before pushing, not only the cited lines.
 
 **Decided:** I put the getter-against-member rule in a file of its own and only linked it from 11-19-2311. That file's
 "no record means a direct read" bullet is what the rule qualifies, so a reader who lands there needs the warning.
 I put BestDist in the declare-locals file, where the initialiser questions are, and linked it from 11-20-0306.
 
-**Next:** DropEntity's `m_vecMoveSpeed = CVector(0, 0, 0)` against three member stores, CreateFirstSubTask's
-GetWantedLevel (tagged, count-fragile), CShinyTexts::Render's colours at function level (2247), and
-CalculateFadingAtomicAlpha's `ratio` (852).
+**Next:** DropEntity's `m_vecMoveSpeed = CVector(0, 0, 0)` against three member stores, and CreateFirstSubTask's
+GetWantedLevel (tagged, count-fragile). rck's and gvm's own rules (a chained assignment's DIE order,
+DW_AT_accessibility) are left for the next docs pass.

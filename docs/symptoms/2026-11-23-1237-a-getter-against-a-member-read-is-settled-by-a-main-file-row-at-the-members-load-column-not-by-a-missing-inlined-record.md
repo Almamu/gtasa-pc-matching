@@ -5,9 +5,11 @@ Family: calls
 **Symptom:** our text calls a one-load getter (`GetRwObject()`, `GetModelIndex()`) where libGTASA has no inlined-call
 record for it, or reads the member where Android calls the getter. cl 13 gives the same bytes either way, and
 [11-19-2311](2026-11-19-2311-libgtasas-inlined-call-records-name-the-helper-the-original-called-and-none-for-an-accessor-is-a-direct-read.md)
-reads the missing record as "the original read the member". But clang also drops a getter's record when CSE leaves
-the getter no code of its own (a second `GetModelIndex()`, `GetNormal()` on an element it already holds), so a missing
-record of a pure getter proves nothing alone.
+reads the missing record as "the original read the member". But clang also drops a getter's record when CSE leaves the
+getter no code of its own (a second `GetModelIndex()`, `GetNormal()` on an element it already holds), so a missing
+record of a pure getter proves nothing alone
+([11-23-1130](2026-11-23-1130-an-accessor-whose-only-instruction-clang-reuses-leaves-no-inlined-record-so-its-absence-doesnt-rule-the-call-out.md),
+fmp's case).
 
 **Try:** read the row of the member's load in libGTASA (`tools/lines.py --cols`). A member read leaves the load in the
 main file, at the member name's column. A getter moves the load into the header, onto the getter's own line. wro
@@ -38,3 +40,7 @@ Other column tests of the same kind: an array index's row that the original's li
 ([11-14-1056](2026-11-14-1056-an-index-row-on-the-line-is-an-inline-getter-the-original-called.md)), and a missing
 `CVector` constructor record is settled by the columns too
 ([11-21-0112](2026-11-21-0112-a-missing-inlined-cvector-constructor-record-doesnt-rule-out-the-constructor-the-columns-do.md)).
+
+gvm (#3933) used the same test at more sites. Not every swap was byte-neutral there. In
+`CTaskSimplePlayerOnFoot::PlayerControlFighter` (687530) libGTASA calls the getters, and cl 13 with them is 6 bytes or
+more than 1,100 bytes off, so those six sites are tagged #3818 instead (TaskPlayer.cpp:886).

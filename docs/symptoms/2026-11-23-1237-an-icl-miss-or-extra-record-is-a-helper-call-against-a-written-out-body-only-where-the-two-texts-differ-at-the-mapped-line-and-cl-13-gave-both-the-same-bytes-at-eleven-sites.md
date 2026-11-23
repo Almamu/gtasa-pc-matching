@@ -43,7 +43,9 @@ all seven files:
 | `GetModelIndex()` (uint32) against `m_nModelIndex` (int16), in a `switch` and in an `==` test | 2 |
 | `CColPoint::SetPosition(...)` against a member store | 1 |
 
-So the bytes can't choose among these, and the records and columns have to.
+So at these sites the bytes can't choose, and the records and columns have to. That doesn't hold everywhere: gvm
+(#3933) found getters that change cl's temporaries in PlayerControlFighter
+([11-23-1237](2026-11-23-1237-a-getter-against-a-member-read-is-settled-by-a-main-file-row-at-the-members-load-column-not-by-a-missing-inlined-record.md)).
 
 wro left three leads, and two of them are measured already. `CTaskComplexKillCriminal::CreateFirstSubTask` (68dc60,
 TaskPolice.cpp:941) has the same GetWantedLevel record at 1501, but it's tagged and count-fragile, so it's still open.
