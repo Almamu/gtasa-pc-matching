@@ -79,7 +79,7 @@ name,label
 ?g_realTimeShadowMan@@3VCRealTimeShadowManager@@A,g_realTimeShadowMan
 ?g_surfaceInfos@@3VSurfaceInfos_c@@A,g_surfaceInfos
 ?m_CurrentColours@CTimeCycle@@2VCColourSet@@A,_ZN10CTimeCycle16m_CurrentColoursE
-?m_aCheatsActive@CCheat@@2PAEA,_ZN6CCheat15m_aCheatsActiveE
+?m_aCheatsActive@CCheat@@1PAEA,_ZN6CCheat15m_aCheatsActiveE
 ?m_aTempColPts@CWorld@@2PAVCColPoint@@A,unk_b9acd0
 ?m_fAirResistanceMult@CVehicle@@2MA,unk_8d34a8
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE

@@ -21,7 +21,7 @@ name,label
 ?LoadAnimFile@CAnimManager@@SAXPAURwStream@@_NPAY0CA@$$CBD@Z,_ZN12CAnimManager12LoadAnimFileEP8RwStreambPA32_Kc
 ?RemoveModel@CStreaming@@SAXH@Z,_ZN10CStreaming11RemoveModelEi
 ?RpAnimBlendClumpInit@@YAXPAURpClump@@@Z,_Z20RpAnimBlendClumpInitP7RpClump
-?ms_aAnimAssocDefinitions@CAnimManager@@2PAUAnimAssocDefinition@1@A,_ZN12CAnimManager24ms_aAnimAssocDefinitionsE
+?ms_aAnimAssocDefinitions@CAnimManager@@1PAUAnimAssocDefinition@1@A,_ZN12CAnimManager24ms_aAnimAssocDefinitionsE
 ?ms_aAnimAssocGroups@CAnimManager@@1PAVCAnimBlendAssocGroup@@A,_ZN12CAnimManager19ms_aAnimAssocGroupsE
 ?ms_aAnimBlocks@CAnimManager@@2PAVCAnimBlock@@A,_ZN12CAnimManager14ms_aAnimBlocksE
 ?ms_aAnimations@CAnimManager@@2PAVCAnimBlendHierarchy@@A,_ZN12CAnimManager14ms_aAnimationsE

@@ -533,20 +533,6 @@ void CSprite2d::DrawAnyRect(float X1, float Y1, float X2, float Y2, float X3, fl
     RwIm2DRenderPrimitive_BUGFIX(rwPRIMTYPETRIFAN, maVertices, 4);
 }
 
-// FAKEMATCH (#2968): CMaths::SinTabel/CosTabel as this unit was built against them, with the angle already in 256ths
-// of a turn: DrawCircleAtNearClip adds its step in table units, with no multiply after (727d60), where Android's (and
-// fxEmitter.obj's kept copies) take radians. Which header the original's sprite2d.obj saw isn't known; real names
-// unknown, named after the bodies they stand for
-static inline float SinTabelInTableUnits(float Arg)
-{
-    return CMaths::ms_SinTable[(Int32)Arg & 0xff];
-}
-
-static inline float CosTabelInTableUnits(float Arg)
-{
-    return CMaths::ms_SinTable[(Int32)(Arg + SIN_TABLE_SIZE / 4) & 0xff];
-}
-
 // Maths.h's DEGTORAD: libGTASA's row 969:16 puts the multiply and the divide in one column (was the pre-folded
 // `((x) * (PI / 180.0f))`, which has no divide; Android's body gives the same bytes)
 
@@ -576,25 +562,35 @@ void CSprite2d::DrawCircleAtNearClip(const CVector2D &CenterOfCircle, float Radi
 
     for (counter = 0; counter < NumOfSectionsToCircle; counter++)
     {
+        // the angle is in the table's units, so the table is read here: neither CMaths::SinTabel/CosTabel (radians)
+        // nor an inline of the file's own (the original has no copy of one) fits
         AngleWeAreAt = DEGTORAD(counter * NumDegreesEachSection) * (SIN_TABLE_SIZE / TWOPI);
 
-        RwIm2DVertexSetScreenX(&maVertices[1], CenterOfCircle.x + CosTabelInTableUnits(AngleWeAreAt) * Radius);
-        RwIm2DVertexSetScreenY(&maVertices[1], CenterOfCircle.y + SinTabelInTableUnits(AngleWeAreAt) * Radius);
+        RwIm2DVertexSetScreenX(&maVertices[1],
+                               CenterOfCircle.x + CMaths::ms_SinTable[(Int32)(AngleWeAreAt + SIN_TABLE_SIZE / 4) & 0xff] * Radius);
+        RwIm2DVertexSetScreenY(&maVertices[1],
+                               CenterOfCircle.y + CMaths::ms_SinTable[(Int32)AngleWeAreAt & 0xff] * Radius);
         RwIm2DVertexSetScreenZ(&maVertices[1], NearScreenZ);
         RwIm2DVertexSetRecipCameraZ(&maVertices[1], RecipNearClip);
         RwIm2DVertexSetIntRGBA(&maVertices[1], rgba.red, rgba.green, rgba.blue, rgba.alpha);
-        RwIm2DVertexSetU(&maVertices[1], (CosTabelInTableUnits(AngleWeAreAt) + 1.0f) * 0.5f, RecipNearClip);
-        RwIm2DVertexSetV(&maVertices[1], (SinTabelInTableUnits(AngleWeAreAt) + 1.0f) * 0.5f, RecipNearClip);
+        RwIm2DVertexSetU(&maVertices[1], (CMaths::ms_SinTable[(Int32)(AngleWeAreAt + SIN_TABLE_SIZE / 4) & 0xff] + 1.0f) * 0.5f,
+                         RecipNearClip);
+        RwIm2DVertexSetV(&maVertices[1], (CMaths::ms_SinTable[(Int32)AngleWeAreAt & 0xff] + 1.0f) * 0.5f,
+                         RecipNearClip);
 
         AngleWeAreAt += DEGTORAD(NumDegreesEachSection) * (SIN_TABLE_SIZE / TWOPI);
 
-        RwIm2DVertexSetScreenX(&maVertices[2], CenterOfCircle.x + CosTabelInTableUnits(AngleWeAreAt) * Radius);
-        RwIm2DVertexSetScreenY(&maVertices[2], CenterOfCircle.y + SinTabelInTableUnits(AngleWeAreAt) * Radius);
+        RwIm2DVertexSetScreenX(&maVertices[2],
+                               CenterOfCircle.x + CMaths::ms_SinTable[(Int32)(AngleWeAreAt + SIN_TABLE_SIZE / 4) & 0xff] * Radius);
+        RwIm2DVertexSetScreenY(&maVertices[2],
+                               CenterOfCircle.y + CMaths::ms_SinTable[(Int32)AngleWeAreAt & 0xff] * Radius);
         RwIm2DVertexSetScreenZ(&maVertices[2], NearScreenZ);
         RwIm2DVertexSetRecipCameraZ(&maVertices[2], RecipNearClip);
         RwIm2DVertexSetIntRGBA(&maVertices[2], rgba.red, rgba.green, rgba.blue, rgba.alpha);
-        RwIm2DVertexSetU(&maVertices[2], (CosTabelInTableUnits(AngleWeAreAt) + 1.0f) * 0.5f, RecipNearClip);
-        RwIm2DVertexSetV(&maVertices[2], (SinTabelInTableUnits(AngleWeAreAt) + 1.0f) * 0.5f, RecipNearClip);
+        RwIm2DVertexSetU(&maVertices[2], (CMaths::ms_SinTable[(Int32)(AngleWeAreAt + SIN_TABLE_SIZE / 4) & 0xff] + 1.0f) * 0.5f,
+                         RecipNearClip);
+        RwIm2DVertexSetV(&maVertices[2], (CMaths::ms_SinTable[(Int32)AngleWeAreAt & 0xff] + 1.0f) * 0.5f,
+                         RecipNearClip);
 
         RwIm2DRenderTriangle(maVertices, 3, 2, 1, 0);
     }

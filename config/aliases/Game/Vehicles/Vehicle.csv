@@ -160,7 +160,7 @@ name,label
 ?ms_aInfoForModel@CStreaming@@2PAVCStreamingInfo@@A,_ZN10CStreaming16ms_aInfoForModelE
 ?ms_aRepeatSectors@CWorld@@2PAVCRepeatSector@@A,_ZN6CWorld17ms_aRepeatSectorsE
 ?ms_aSectors@CWorld@@2PAVCSector@@A,_ZN6CWorld11ms_aSectorsE
-?ms_compsUsed@CVehicleModelInfo@@2PACA,_ZN17CVehicleModelInfo12ms_compsUsedE
+?ms_compsUsed@CVehicleModelInfo@@0PACA,_ZN17CVehicleModelInfo12ms_compsUsedE
 ?ms_fTimeStep@CTimer@@2MA,_ZN6CTimer12ms_fTimeStepE
 ?ms_forceVehicleLightsOff@CVehicle@@2EA,_ZN8CVehicle24ms_forceVehicleLightsOffE
 ?ms_linkedUpgrades@CVehicleModelInfo@@2VCLinkedUpgradeList@1@A,_ZN17CVehicleModelInfo17ms_linkedUpgradesE
@@ -169,8 +169,8 @@ name,label
 ?ms_nGameClockHours@CClock@@2EA,_ZN6CClock18ms_nGameClockHoursE
 ?ms_nGameClockMinutes@CClock@@2EA,_ZN6CClock20ms_nGameClockMinutesE
 ?ms_pPedPool@CPools@@2PAV?$CPool@VCPed@@VCCopPed@@@@A,_ZN6CPools11ms_pPedPoolE
-?ms_pRemapTexture@CVehicleModelInfo@@2PAURwTexture@@A,_ZN17CVehicleModelInfo16ms_pRemapTextureE
-?ms_pTxdPool@CTxdStore@@2PAV?$CPool@UTxdDef@@U1@@@A,_ZN9CTxdStore11ms_pTxdPoolE
+?ms_pRemapTexture@CVehicleModelInfo@@0PAURwTexture@@A,_ZN17CVehicleModelInfo16ms_pRemapTextureE
+?ms_pTxdPool@CTxdStore@@0PAV?$CPool@UTxdDef@@U1@@@A,_ZN9CTxdStore11ms_pTxdPoolE
 ?ms_pVehiclePool@CPools@@2PAV?$CPool@VCVehicle@@VCHeli@@@@A,_ZN6CPools15ms_pVehiclePoolE
 ?s_bPlaneGunsEjectShellCasings@CVehicle@@2_NA,unk_c1cc19
 ?ROTOR_AUDIO_IMPACT_TIME_MIN@@3HA,unk_8d34f0

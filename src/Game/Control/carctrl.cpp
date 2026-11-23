@@ -869,11 +869,13 @@ void CCarCtrl::FlyAIPlaneInCertainDirection(CPlane *pPlane)
         bTakingOff = true;
     }
 
+    // libGTASA's HeightDiff (DWARF 10579) holds 50.0f from before the take-off test on both paths, which the initialiser
+    // gives. Android's `HeightDiff = 50.0f;` at the top of the take-off arm adds nothing to that list and has no row, and
+    // libGTASA's 10583:7 (`if (Speed < TakeOffSpeed)`) is four lines after the DIE, which this layout gives
     float HeightDiff = 50.0f;
 
     if (bTakingOff)
     {
-        HeightDiff = 50.0f;
         if (Speed < TakeOffSpeed)
         {
             pPlane->m_fPitchControl = 0.0f;

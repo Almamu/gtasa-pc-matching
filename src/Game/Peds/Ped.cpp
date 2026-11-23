@@ -1640,7 +1640,7 @@ void CPed::ProcessBuoyancy()
 
         ApplyMoveForce(BuoyancyForce);
 
-        float fPow;
+        float fPow = 0.0f;
         if (BuoyancyForce.z / m_fMass > 0.008f * CTimer::GetTimeStep() ||
             mod_Buoyancy.GetWaterLevel() > GetPosition().z + 0.6f)
         {

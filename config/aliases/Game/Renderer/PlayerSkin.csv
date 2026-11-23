@@ -15,7 +15,7 @@ name,label
 ?gString@@3PADA,gString
 ?m_snTimeInMillisecondsPauseMode@CTimer@@2IA,_ZN6CTimer31m_snTimeInMillisecondsPauseModeE
 ?m_txdSlot@CPlayerSkin@@0IA,_ZN11CPlayerSkin9m_txdSlotE
-?ms_pTxdPool@CTxdStore@@2PAV?$CPool@UTxdDef@@U1@@@A,_ZN9CTxdStore11ms_pTxdPoolE
+?ms_pTxdPool@CTxdStore@@0PAV?$CPool@UTxdDef@@U1@@@A,_ZN9CTxdStore11ms_pTxdPoolE
 _RpClumpRender,_Z13RpClumpRenderP7RpClump
 _RwFrameRotate,_Z13RwFrameRotateP7RwFramePK5RwV3df15RwOpCombineType
 _RwFrameTransform,_Z16RwFrameTransformP7RwFramePK11RwMatrixTag15RwOpCombineType

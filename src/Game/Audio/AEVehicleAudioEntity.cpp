@@ -5427,6 +5427,7 @@ void CAEVehicleAudioEntity::ProcessPlayerProp(cVehicleParams &vp)
     }
 
     fStalledFreqFactor = 1.0f;
+    fStalledVolume = 0.0f;
     if (m_nStalledCount > 0 && pAutomobile->nNoOfContactWheels == 0)
     {
         bEngineShagged = TRUE;
@@ -5633,6 +5634,7 @@ void CAEVehicleAudioEntity::ProcessDummyProp(cVehicleParams &vp)
     }
 
     fStalledFreqFactor = 1.0f;
+    fStalledVolume = 0.0f;
     if (vp.pVehicle->m_nHealth < 250.0f)
     {
         bEngineShagged = TRUE;
@@ -7281,6 +7283,7 @@ void CAEVehicleAudioEntity::ProcessPlayerJet(cVehicleParams &vp)
         m_nStalledCount = AE_MAX_STALL_COUNT;
 
     fStalledFreqFactor = 1.0f;
+    fStalledVolume = 0.0f;
     if (vp.pVehicle->m_nHealth < 250.0f)
     {
         bEngineShagged = TRUE;

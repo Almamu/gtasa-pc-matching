@@ -81,21 +81,32 @@ enum
     EE_JUST_ENTERED2,
 };
 
-// The DWARF makes the statics and the last few functions private; they're public here for the units that reach them
+// The DWARF makes the statics and the last few functions private. The five statics CEntryExit's TransitionStarted,
+// TransitionFinished and GetEntryExitToDisplayNameOf use stay public: the original needs CEntryExit as a friend for
+// them, which the DWARF can't show (it has no friend records) and Android's header doesn't declare
 class CEntryExitManager
 {
-public:
+private:
     static CQuadTreeNode *mp_QuadTree;
+public:
     static CEntryExitPool *mp_poolEntryExits;
+private:
     static CEntryExit *mp_Active;
+public:
     static CEntryExit *ms_entryExitStack[4];
     static int32 ms_entryExitStackPosn;
+private:
     static CEntity *ms_visibleEntityList[32];
+public:
     static int32 ms_numVisibleEntities;
+private:
     static int32 ms_oldAreaCode;
+public:
     static int32 ms_exitEnterState;
+private:
     static bool ms_bDisabled;
     static bool ms_bBurglaryHousesEnabled;
+public:
     static void Init();
     static void Shutdown();
     static void ShutdownForRestart();

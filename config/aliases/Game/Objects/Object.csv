@@ -108,7 +108,7 @@ name,label
 ?ms_listObjectsWithControlCode@CWorld@@2VCPtrListDoubleLink@@A,_ZN6CWorld29ms_listObjectsWithControlCodeE
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
 ?ms_pObjectPool@CPools@@2PAV?$CPool@VCObject@@VCCutsceneObject@@@@A,_ZN6CPools14ms_pObjectPoolE
-?ms_pRemapTexture@CVehicleModelInfo@@2PAURwTexture@@A,_ZN17CVehicleModelInfo16ms_pRemapTextureE
+?ms_pRemapTexture@CVehicleModelInfo@@0PAURwTexture@@A,_ZN17CVehicleModelInfo16ms_pRemapTextureE
 ?nNoTempObjects@CObject@@2GA,_ZN7CObject14nNoTempObjectsE
 _AudioEngine,AudioEngine
 _RwMatrixScale,_Z13RwMatrixScaleP11RwMatrixTagPK5RwV3d15RwOpCombineType

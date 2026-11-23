@@ -292,7 +292,7 @@ name,label
 ?ThePaths@@3VCPathFind@@A,ThePaths
 ?UpdateStatEnteringVehicle@CPed@@QAEXXZ,nullsub_42
 ?UpdateStatLeavingVehicle@CPed@@QAEXXZ,nullsub_43
-?m_aCheatsActive@CCheat@@2PAEA,_ZN6CCheat15m_aCheatsActiveE
+?m_aCheatsActive@CCheat@@1PAEA,_ZN6CCheat15m_aCheatsActiveE
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?m_vehicleAnimGroups@CVehicleAnimGroupData@@2PAVCVehicleAnimGroup@@A,_ZN21CVehicleAnimGroupData19m_vehicleAnimGroupsE
 ?ms_aInfoForModel@CStreaming@@2PAVCStreamingInfo@@A,_ZN10CStreaming16ms_aInfoForModelE

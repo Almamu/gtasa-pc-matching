@@ -153,14 +153,14 @@ name,label
 ?gbLARiots@@3_NA,gbLARiots
 ?gbLARiots_NoPoliceCars@@3_NA,gbLARiots_NoPoliceCars
 ?germanGame@CLocalisation@@2EA,_ZN13CLocalisation10germanGameE
-?m_CurrLevel@CTheZones@@2W4eLevelName@@A,_ZN9CTheZones11m_CurrLevelE
+?m_CurrLevel@CTheZones@@0W4eLevelName@@A,_ZN9CTheZones11m_CurrLevelE
 ?m_ExtraColour@CTimeCycle@@2HA,_ZN10CTimeCycle13m_ExtraColourE
 ?m_ExtraColourInter@CTimeCycle@@2MA,_ZN10CTimeCycle18m_ExtraColourInterE
 ?m_ExtraColourWeatherType@CTimeCycle@@2HA,_ZN10CTimeCycle24m_ExtraColourWeatherTypeE
 ?m_FrameCounter@CTimer@@2IA,_ZN6CTimer14m_FrameCounterE
 ?m_SpecialPlateHandler@CTheCarGenerators@@2VCSpecialPlateHandler@@A,unk_c279d8
-?m_aCheatFunctions@CCheat@@2PAP6AXXZA,_ZN6CCheat17m_aCheatFunctionsE
-?m_aCheatsActive@CCheat@@2PAEA,_ZN6CCheat15m_aCheatsActiveE
+?m_aCheatFunctions@CCheat@@1PAP6AXXZA,_ZN6CCheat17m_aCheatFunctionsE
+?m_aCheatsActive@CCheat@@1PAEA,_ZN6CCheat15m_aCheatsActiveE
 ?m_bExtraColourOn@CTimeCycle@@2IA,_ZN10CTimeCycle16m_bExtraColourOnE
 ?m_bHasPlayerCheated@CCheat@@2EA,_ZN6CCheat19m_bHasPlayerCheatedE
 ?m_iNumJumps@CStuntJumpManager@@0HA,_ZN17CStuntJumpManager11m_iNumJumpsE

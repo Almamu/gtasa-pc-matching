@@ -3656,7 +3656,9 @@ void CAutomobile::ProcessHarvester()
     // make sure the harvester's body parts are streamed in
     CStreaming::m_bStreamHarvesterModelsThisFrame = true;
 
-    const CMatrix &mat = GetMatrix();
+    // not const, as libGTASA's DWARF has it (6618): the original has no copy of CMatrix's const GetRight, so PC's
+    // unit didn't call it (#3901); a const mat with GetMatrix().GetRight() or m_pMat->GetRight() moves the frame
+    CMatrix &mat = GetMatrix();
     if (m_vecMoveSpeed.Magnitude2D() > 0.01f)
     {
         if (CTimer::m_FrameCounter & 1)

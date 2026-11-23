@@ -39,5 +39,5 @@ public:
     virtual long int GetSampleRate();
     virtual bool Initialise();
     static bool IsAvailable();
-    virtual int GetStreamID() { return m_pStream->GetID(); }
+    virtual int GetStreamID() { return m_pStream->m_ID; }
 };

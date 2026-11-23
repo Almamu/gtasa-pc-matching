@@ -39,6 +39,7 @@ class CAEAudioHardware
 {
 public:
     Bool8 m_bInitialised;  // 0x000
+private:
     Bool8 m_bEffectsLoadingDisabled;  // 0x001
     Bool8 m_bLoudestFrontendSoundWasSmoothDucking;  // 0x002
     Bool8 m_bLoudestOverallSoundWasSmoothDucking;  // 0x003
@@ -67,18 +68,21 @@ public:
     float m_fBassFactor;  // 0xd94
     CAEMP3BankLoader *m_pBankLoader;  // 0xd98
     CAETrackLoader *m_pTrackLoader;  // 0xd9c
+public:
     IDirectSound8 *field_DA0;  // 0xda0: where Android has OpenAL's device and context
     DWORD field_DA4;  // 0xda4: GetSpeakerConfig's
     UInt8 m_nDA8;  // 0xda8: tested for 1 before anything from IKsPropertySet
     uint8 _padDA9[3];  // 0xda9: not declared yet
     DSCAPS field_DAC;  // 0xdac: GetCaps's
     IDirectSound3DListener *field_E0C;  // 0xe0c
+private:
     CAEStreamingChannel *m_pStreamingChannel;  // 0xe10
     CAEStreamThread m_streamThread;  // 0xe14
     CAEAudioChannel *m_pPhysicalAudioChannels[64];  // 0xe64
     tBeatInfo gBeatInfo;  // 0xf64
     Int8 m_cTrackFlags;  // 0x1010
 
+public:
     CAEAudioHardware();
     Bool8 Initialise();
     void Service();

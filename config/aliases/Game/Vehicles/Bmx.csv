@@ -98,7 +98,7 @@ name,label
 ?UpdateCarAI@CCarAI@@SAXPAVCVehicle@@@Z,_ZN6CCarAI11UpdateCarAIEP8CVehicle
 ?UpdateCarOnRails@CCarCtrl@@SAXPAVCVehicle@@@Z,_ZN8CCarCtrl16UpdateCarOnRailsEP8CVehicle
 ?VehicleDamage@CBike@@UAEXMGPAVCEntity@@PAVCVector@@1W4eWeaponType@@@Z,_ZN5CBike13VehicleDamageEftP7CEntityP7CVectorS3_11eWeaponType
-?m_aCheatsActive@CCheat@@2PAEA,_ZN6CCheat15m_aCheatsActiveE
+?m_aCheatsActive@CCheat@@1PAEA,_ZN6CCheat15m_aCheatsActiveE
 ?ms_aAnimBlocks@CAnimManager@@2PAVCAnimBlock@@A,_ZN12CAnimManager14ms_aAnimBlocksE
 ?ms_fTimeStep@CTimer@@2MA,_ZN6CTimer12ms_fTimeStepE
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE

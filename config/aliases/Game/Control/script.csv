@@ -218,9 +218,9 @@ name,label
 ?m_types@CDecisionMakerTypes@@2PAEA,_ZN19CDecisionMakerTypes7m_typesE
 ?ms_aInfoForModel@CStreaming@@2PAVCStreamingInfo@@A,_ZN10CStreaming16ms_aInfoForModelE
 ?ms_activated@CScripted2dEffects@@2PA_NA,unk_c3a1a0
-?ms_bDisabled@CEntryExitManager@@2_NA,_ZN17CEntryExitManager12ms_bDisabledE
+?ms_bDisabled@CEntryExitManager@@0_NA,_ZN17CEntryExitManager12ms_bDisabledE
 ?ms_bIsOpened@CTaskSequences@@2PA_NA,unk_c17898
-?ms_disableStreaming@CStreaming@@2_NA,_ZN10CStreaming19ms_disableStreamingE
+?ms_disableStreaming@CStreaming@@0_NA,_ZN10CStreaming19ms_disableStreamingE
 ?ms_fGunShotSenseRangeForRiot2@CEventGunShot@@2MA,_ZN13CEventGunShot29ms_fGunShotSenseRangeForRiot2E
 ?ms_fPlayerGroupMaxSeparation@CPedGroupMembership@@2MB,_ZN19CPedGroupMembership28ms_fPlayerGroupMaxSeparationE
 ?ms_fTimeStep@CTimer@@2MA,_ZN6CTimer12ms_fTimeStepE
@@ -234,7 +234,7 @@ name,label
 ?ms_nTotalMissionPeds@CPopulation@@2HA,_ZN11CPopulation20ms_nTotalMissionPedsE
 ?ms_pObjectPool@CPools@@2PAV?$CPool@VCObject@@VCCutsceneObject@@@@A,_ZN6CPools14ms_pObjectPoolE
 ?ms_pPedPool@CPools@@2PAV?$CPool@VCPed@@VCCopPed@@@@A,_ZN6CPools11ms_pPedPoolE
-?ms_pTxdPool@CTxdStore@@2PAV?$CPool@UTxdDef@@U1@@@A,_ZN9CTxdStore11ms_pTxdPoolE
+?ms_pTxdPool@CTxdStore@@0PAV?$CPool@UTxdDef@@U1@@@A,_ZN9CTxdStore11ms_pTxdPoolE
 ?ms_pVehiclePool@CPools@@2PAV?$CPool@VCVehicle@@VCHeli@@@@A,_ZN6CPools15ms_pVehiclePoolE
 ?ms_scriptedTasks@CPedScriptedTaskRecord@@2PAVCPedScriptedTaskRecordData@@A,_ZN22CPedScriptedTaskRecord16ms_scriptedTasksE
 ?ms_taskSequence@CTaskSequences@@2PAVCTaskComplexSequence@@A,_ZN14CTaskSequences15ms_taskSequenceE

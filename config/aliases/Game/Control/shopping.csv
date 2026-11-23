@@ -57,7 +57,7 @@ name,label
 ?SetPanelDamage@CAutomobile@@QAEXW4ePanels@@_N@Z,_ZN11CAutomobile14SetPanelDamageE7ePanelsb
 ?SetTextureAndModel@CPedClothesDesc@@QAEXIIH@Z,_ZN15CPedClothesDesc18SetTextureAndModelEjji
 ?SetupUpgradesAfterLoad@CVehicle@@QAEXXZ,_ZN8CVehicle22SetupUpgradesAfterLoadEv
-?m_CurrLevel@CTheZones@@2W4eLevelName@@A,_ZN9CTheZones11m_CurrLevelE
+?m_CurrLevel@CTheZones@@0W4eLevelName@@A,_ZN9CTheZones11m_CurrLevelE
 ?ms_bHasBought@CShopping@@0PA_NA,_ZN9CShopping13ms_bHasBoughtE
 ?ms_keys@CShopping@@0PAIA,_ZN9CShopping7ms_keysE
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
