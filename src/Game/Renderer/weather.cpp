@@ -813,11 +813,11 @@ void CWeather::RenderRainStreaks()
         vec.z = zCoor[i] - TheCamera.GetPosition().z;
         if (rainAlpha[i] <= 0 || zCoor[i] <= 0.0f || vec.Magnitude() > 8.0f)
         {
-            xCoor[i] = TheCamera.GetPosition().x + TheCamera.m_cameraMatrix.GetForward().x * 6.0f +
+            xCoor[i] = TheCamera.GetPosition().x + TheCamera.GetMatrix().GetForward().x * 6.0f +
                        CGeneral::GetRandomNumberInRange(-2.5f, 2.5f);
-            yCoor[i] = TheCamera.GetPosition().y + TheCamera.m_cameraMatrix.GetForward().y * 6.0f +
+            yCoor[i] = TheCamera.GetPosition().y + TheCamera.GetMatrix().GetForward().y * 6.0f +
                        CGeneral::GetRandomNumberInRange(-2.5f, 2.5f);
-            zCoor[i] = TheCamera.GetPosition().z + TheCamera.m_cameraMatrix.GetForward().z * 6.0f +
+            zCoor[i] = TheCamera.GetPosition().z + TheCamera.GetMatrix().GetForward().z * 6.0f +
                        CGeneral::GetRandomNumberInRange(-2.5f, 2.5f);
             rainAlpha[i] = CurrentRainParticleStrength * 0.6f;
         }
