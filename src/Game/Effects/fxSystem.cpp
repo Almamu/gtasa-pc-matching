@@ -64,7 +64,8 @@ int32 FxFrustumInfo_c::IsCollision(FxSphere_c *sphere)
 
     for (int32 i = 0; i < 4; i++)
     {
-        int32 index = (sphere->m_lastPlaneRejected + i) & 3;
+        // No bracket round the sum: libGTASA's row 152 puts the `+` at 45 and the `&` at 49, as `a + i & 3` does
+        int32 index = sphere->m_lastPlaneRejected + i & 3;
 
         if (sphere->GetDistToPlane(&m_planes[index]) > sphere->m_radius)
         {

@@ -3040,7 +3040,9 @@ bool CCarCtrl::GenerateCarCreationCoors2(CVector Center, float DirectionX, float
         }
     }
 
-    if ((CGeneral::GetRandomNumber() & 15) == 4 && !bNoWater)
+    // The bracket round the == test is libGTASA's (row 385: the `&` at 36 and the `&&` at 48 sit one and two columns
+    // later than the bare test puts them)
+    if (((CGeneral::GetRandomNumber() & 15) == 4) && !bNoWater)
     {
         CurrentNode = ThePaths.FindNodeClosestToCoors(Center, PFGRAPH_CARS, 50.0f, false, false, false, true, true);
         CreationDistOnScreen *= 1.5f;

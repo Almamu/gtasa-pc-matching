@@ -692,7 +692,9 @@ void CAEWeaponAudioEntity::PlayGunSounds(CPhysical *pParentPhysical, Int16 DryFi
         AESoundManager.RequestNewSound(&ScratchSound);
     }
 
-    if (TailID != -1 && AudioEvent != AUDIO_EVENT_WEAPON_FIRE_PLANE && AudioEvent != AUDIO_EVENT_WEAPON_FIRE_MINIGUN_PLANE)
+    // The bracket round the first test is libGTASA's (row 980: the `!=` at 14, the `&&` at 21, one and two columns
+    // after the bare form's)
+    if ((TailID != -1) && AudioEvent != AUDIO_EVENT_WEAPON_FIRE_PLANE && AudioEvent != AUDIO_EVENT_WEAPON_FIRE_MINIGUN_PLANE)
     {
         if (CAEAudioUtility::ResolveProbability(0.5f))
         {

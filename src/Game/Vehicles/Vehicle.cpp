@@ -2427,7 +2427,9 @@ void CVehicle::ProcessOpenDoor(CPed *pPed, uint32 nDoor, uint32 nAnimGroupId, ui
             fTimeToEndOpenDoor = 0.1f;
             break;
         }
-        if (fCurrTime > fTimeToBeginOpenDoor && fCurrTime < fTimeToEndOpenDoor)
+        // The brackets round the first tests (here and below) are libGTASA's (rows 11358/11402: the first test's
+        // column one, the `&&`'s two after the bare form's)
+        if ((fCurrTime > fTimeToBeginOpenDoor) && fCurrTime < fTimeToEndOpenDoor)
         {
             fTimeRatio = (fCurrTime - fTimeToBeginOpenDoor) / (fTimeToEndOpenDoor - fTimeToBeginOpenDoor);
             if (GetDooorAngleOpenRatio(DoorId) < fTimeRatio)
@@ -2456,7 +2458,7 @@ void CVehicle::ProcessOpenDoor(CPed *pPed, uint32 nDoor, uint32 nAnimGroupId, ui
             fTimeToEndCloseDoor = 0.475f;
             break;
         }
-        if (fCurrTime < fTimeToBeginCloseDoor && fCurrTime > fTimeToBeginOpenDoor)
+        if ((fCurrTime < fTimeToBeginCloseDoor) && fCurrTime > fTimeToBeginOpenDoor)
         {
             fTimeRatio = (fCurrTime - fTimeToBeginOpenDoor) / (fTimeToEndOpenDoor - fTimeToBeginOpenDoor);
             if (GetDooorAngleOpenRatio(DoorId) < fTimeRatio)

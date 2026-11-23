@@ -275,7 +275,8 @@ void Interior_c::Lounge_AddHifi(int32 wallId, int32 x, int32 y, int32 d)
 
 void Interior_c::Lounge_AddChairInfo(int32 wallId, int32 pos, CEntity *pChairEntity)
 {
-    int32 dir = (wallId + 2) & 3;
+    // No bracket round the sum: libGTASA's row 430 puts the `+` at 21 and the `&` at 25, as `wallId + 2 & 3` does
+    int32 dir = wallId + 2 & 3;
     int32 tileX = -1;  // the DWARF's const -1; unused (each case declares its own)
     int32 tileY = -1;
     float offset = 1.0f;  // the DWARF's const 1.0f; unused
@@ -308,7 +309,8 @@ void Interior_c::Lounge_AddChairInfo(int32 wallId, int32 pos, CEntity *pChairEnt
 
 void Interior_c::Lounge_AddSofaInfo(int32 wallId, int32 pos, CEntity *pSofaEntity)
 {
-    int32 dir = (wallId + 2) & 3;
+    // No bracket round the sum: libGTASA's row 468 puts the `+` at 21 and the `&` at 25, as `wallId + 2 & 3` does
+    int32 dir = wallId + 2 & 3;
     int32 tileX = -1;  // the DWARF's const -1; unused (each case declares its own)
     int32 tileY = -1;
     float offset = 1.0f;  // the DWARF's 1.0f; the second tile's step (a guess)

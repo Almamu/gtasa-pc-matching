@@ -1019,8 +1019,10 @@ void CTheScripts::DrawScriptSpritesAndRectangles(Bool8 bBeforeFade)
                 x1 += CentreX;
                 y1 += CentreY;
 
-                x2 = Width * cos_float + Height * sin_float;
-                y2 = Width * sin_float - Height * cos_float;
+                // The brackets round the first products are libGTASA's (rows 3063/3064: the `+`/`-` one column
+                // after where the bare sum puts it, the `*` where it is)
+                x2 = (Width * cos_float) + Height * sin_float;
+                y2 = (Width * sin_float) - Height * cos_float;
                 x2 += CentreX;
                 y2 += CentreY;
 
