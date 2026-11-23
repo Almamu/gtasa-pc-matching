@@ -7335,9 +7335,9 @@ float CCarCtrl::FindAngleToWeaveThroughTraffic(CVehicle *pVehicle, CPhysical *pE
     MaxY = pVehicle->GetPosition().y + SpeedMult * 12.0f * CheckDistMult;
 
     nLeft = MAX((Int32)CMaths::Floor(MinX / 50.0f + 60.0f), 0);
-    nTop = MAX((Int32)CMaths::Floor(MinY / 50.0f + 60.0f), 0);
+    nBottom = MAX((Int32)CMaths::Floor(MinY / 50.0f + 60.0f), 0);
     nRight = MIN((Int32)CMaths::Floor(MaxX / 50.0f + 60.0f), 119);
-    nBottom = MIN((Int32)CMaths::Floor(MaxY / 50.0f + 60.0f), 119);
+    nTop = MIN((Int32)CMaths::Floor(MaxY / 50.0f + 60.0f), 119);
 
     LeftAngle = RightAngle = Direction;
 
@@ -7351,7 +7351,7 @@ float CCarCtrl::FindAngleToWeaveThroughTraffic(CVehicle *pVehicle, CPhysical *pE
         LeftAngleOld = LeftAngle;
         RightAngleOld = RightAngle;
 
-        for (LoopY = nTop; LoopY <= nBottom; LoopY++)
+        for (LoopY = nBottom; LoopY <= nTop; LoopY++)
         {
             for (LoopX = nLeft; LoopX <= nRight; LoopX++)
             {
