@@ -71,3 +71,6 @@ The same check caught one of our own pairs. In `CTaskComplexFollowLeaderInFormat
 (336) is D2 over [54519e,5451ca), which holds what row 336:59's `vmul.f32 s4, s4, s4` computes, the bound radius
 squared. `diff2` (338) is D0, the other operand of 341's `vcmpe.f32 s0, s4`. Ours had the names the other way round, and
 dpos2 (#3929) swapped them (TaskSeekEntity.cpp:201-203, same bytes).
+
+rol (#3948) ran this role check over the whole tree and fixed five more swaps that Android's text has too
+([11-23-1635](2026-11-23-1635-same-typed-locals-androids-drafting-swapped-show-only-in-their-location-lists-so-vote-by-the-def-and-use-rows-lines-and-by-column-only-at-an-arithmetic-operator.md)).

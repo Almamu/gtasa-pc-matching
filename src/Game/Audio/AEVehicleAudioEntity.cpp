@@ -2654,7 +2654,9 @@ float CAEVehicleAudioEntity::GetFreqForPlayerEngineSound(cVehicleParams &vp, Int
 void CAEVehicleAudioEntity::PlaySkidSound(Int16 SurfaceSoundID, float Frequency, float VehicleRelativeVolume)
 {
     CAESound LocalSound;
-    float Volume = m_fEventVolume + VehicleRelativeVolume;
+    float Volume;
+
+    Volume = VehicleRelativeVolume + m_fEventVolume;
 
     if (m_SurfaceSoundID == SurfaceSoundID)
     {
@@ -2676,7 +2678,9 @@ void CAEVehicleAudioEntity::PlaySkidSound(Int16 SurfaceSoundID, float Frequency,
 void CAEVehicleAudioEntity::PlayRoadNoiseSound(Int16 RoadNoiseSoundID, float Frequency, float VehicleRelativeVolume)
 {
     CAESound LocalSound;
-    float Volume = m_fEventVolume + VehicleRelativeVolume;
+    float Volume;
+
+    Volume = VehicleRelativeVolume + m_fEventVolume;
 
     if (m_RoadNoiseSoundID == RoadNoiseSoundID)
     {
@@ -2711,7 +2715,9 @@ void CAEVehicleAudioEntity::PlayRoadNoiseSound(Int16 RoadNoiseSoundID, float Fre
 void CAEVehicleAudioEntity::PlayFlatTyreSound(Int16 FlatTyreSoundID, float Frequency, float VehicleRelativeVolume)
 {
     CAESound LocalSound;
-    float Volume = m_fEventVolume + VehicleRelativeVolume;
+    float Volume;
+
+    Volume = VehicleRelativeVolume + m_fEventVolume;
 
     if (m_FlatTyreSoundID == FlatTyreSoundID)
     {
@@ -2746,7 +2752,9 @@ void CAEVehicleAudioEntity::PlayFlatTyreSound(Int16 FlatTyreSoundID, float Frequ
 void CAEVehicleAudioEntity::PlayReverseSound(Int16 ReverseSoundID, float Frequency, float VehicleRelativeVolume)
 {
     CAESound LocalSound;
-    float Volume = m_fEventVolume + VehicleRelativeVolume;
+    float Volume;
+
+    Volume = VehicleRelativeVolume + m_fEventVolume;
 
     if (m_ReverseSoundID == ReverseSoundID)
     {
@@ -4035,14 +4043,17 @@ void CAEVehicleAudioEntity::ProcessNitro(cVehicleParams &vp)
 
         m_bNitroOnLastFrame = TRUE;
     }
+    // libGTASA's two stores below are line-0 rows (copies merged) and its test is at `else if (`'s column: each arm
+    // has its own copy
+    else if (m_bNitroOnLastFrame)
+    {
+        StopGenericEngineSound(AE_SOUND_NITRO1);
+        StopGenericEngineSound(AE_SOUND_NITRO2);
+        m_bNitroOnLastFrame = FALSE;
+        m_CurrentNitroRatio = -1.0f;
+    }
     else
     {
-        if (m_bNitroOnLastFrame)
-        {
-            StopGenericEngineSound(AE_SOUND_NITRO1);
-            StopGenericEngineSound(AE_SOUND_NITRO2);
-        }
-
         m_bNitroOnLastFrame = FALSE;
         m_CurrentNitroRatio = -1.0f;
     }

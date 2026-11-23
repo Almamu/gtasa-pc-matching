@@ -2096,10 +2096,10 @@ void CMenuManager::DrawControllerSetupScreen()
             {
                 if (i == ListSelection)
                 {
+                    MouseInBounds = NO_SELECTION;
                     m_EditingControlOptions = true;
                     m_bJustEnteredOption = true;
                     pControlEdit = &m_KeyPressedCode;
-                    MouseInBounds = NO_SELECTION;
                 }
             }
             else

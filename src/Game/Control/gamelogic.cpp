@@ -339,7 +339,9 @@ void CGameLogic::Update()
         // else status 2
         if (!CTheScripts::IsPlayerOnAMission() && !pPlayerInfo->m_nBustedAudioStatus)
         {
-            Int32 RandomInt = CGeneral::GetRandomNumberInRange(0, 4);
+            Int32 RandomInt;
+
+            RandomInt = CGeneral::GetRandomNumberInRange(0, 4);
             if (RandomInt == 0)
             {
                 pPlayerInfo->m_nBustedAudioStatus = 1;
