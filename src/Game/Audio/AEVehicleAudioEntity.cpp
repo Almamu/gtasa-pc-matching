@@ -2785,10 +2785,12 @@ void CAEVehicleAudioEntity::ProcessVehicleFlatTyre(cVehicleParams &VehicleParams
 
     // Volume is set to -100 here and again in the else below: the original stores -100 at the start (mov [esp+10h]
     // before the switch) and -100, 1.0 and -1 again on the no-flat-tyre path, and cl never repeats a store to a
-    // local, so both are in the source. Android initialises all three here and has no else
+    // local, so both are in the source. Android initialises all three here and has no else. libGTASA's location lists
+    // start all three at these constants from +0x10, and an r15c splice of Android's initialisers with this else gives
+    // the same lists (without the initialisers, Frequency and RoadNoiseSoundID get none)
     float Volume = -100.0f;
-    float Frequency;
-    Int16 RoadNoiseSoundID;
+    float Frequency = 1.0f;
+    Int16 RoadNoiseSoundID = -1;
 
     switch (m_VehicleAudioSetting.VehicleAudioType)
     {
@@ -3003,7 +3005,7 @@ void CAEVehicleAudioEntity::ProcessVehicleSkidding(cVehicleParams &VehicleParams
     float fGasPedalAudioRevs;
     Int16 SurfaceSoundID = -1;
     float Frequency = 1.0f;
-    float Volume;
+    float Volume = -100.0f;
     float VolumeAdjustment = 0.0f;
     float *pWheelCounts;
 
@@ -6869,6 +6871,9 @@ void CAEVehicleAudioEntity::ProcessPlayerTrainBrakes(cVehicleParams &VehiclePara
 
     CTrain *pTrain = (CTrain *)VehicleParams.pVehicle;
 
+    // FAKEMATCH (#3818): libGTASA's location list starts fLinearSpeed at a constant 0 from +0x20, which Android's `float
+    // fLinearSpeed = 0.0f;` with no else reproduces under r15c; this if/else gives no constant range there. Android's
+    // form is 29 bytes off from +0xf under cl 13
     float fLinearSpeed;
 
     if (!pTrain->m_nTrainFlags.bDerailed)
