@@ -548,11 +548,11 @@ CTask *CTaskComplexDie::ControlSubTask(CPed *pPed)
 }
 
 CTaskSimpleDead::CTaskSimpleDead(const int iTimeOfDeath, const bool bHasDrowned)
-    : m_iTimeOfDeath(iTimeOfDeath)
+    : m_iTimeOfDeath(iTimeOfDeath),
+      m_bHasDrowned(bHasDrowned),
+      m_bFirstTime(true),
+      m_bBloodPuddleCreated(false)
 {
-    m_bFirstTime = true;
-    m_bHasDrowned = bHasDrowned;
-    m_bBloodPuddleCreated = false;
 }
 
 CTaskSimpleDead::~CTaskSimpleDead()

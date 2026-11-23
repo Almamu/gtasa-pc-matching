@@ -354,8 +354,8 @@ CTaskSimpleRunAnimLoopedMiddle::CTaskSimpleRunAnimLoopedMiddle(const char *pAnim
                                                                float loopStartRatio, float loopEndRatio, int32 loopTime,
                                                                const bool bHoldLastFrame)
     : CTaskSimpleAnim(bHoldLastFrame),
-      m_flags(flags),
       m_fBlendDelta(fBlendDelta),
+      m_flags(flags),
       m_iTaskType(CTaskTypes::TASK_SIMPLE_ANIM_LOOPED_MIDDLE)
 {
     m_loopStartRatio = loopStartRatio;

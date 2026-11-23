@@ -67,11 +67,11 @@ CTaskSimpleGoTo::CTaskSimpleGoTo(const int iMoveState, const CVector &vTarget, c
     : CTaskSimple(),
       m_iMoveState(iMoveState),
       m_vTarget(vTarget),
-      m_fTargetRadius(fTargetRadius)
+      m_fTargetRadius(fTargetRadius),
+      m_bDoingIK(false),
+      m_bNewTarget(false),
+      m_TargetSideFlags(0)
 {
-    m_TargetSideFlags = 0;
-    m_bDoingIK = false;
-    m_bNewTarget = false;
 }
 
 CTaskSimpleGoTo::~CTaskSimpleGoTo()
@@ -2629,11 +2629,11 @@ bool CTaskComplexAvoidOtherPedWhileWandering::ComputeDetourTarget(const CPed &pe
 CTaskComplexAvoidEntity::CTaskComplexAvoidEntity(const int iMoveState, CEntity *pEntity, const CVector &vTarget)
     : CTaskComplex(),
       m_pEntity(pEntity),
-      m_iMoveState(iMoveState),
       m_vTarget(vTarget),
-      m_vDetourTarget(vTarget)
+      m_vDetourTarget(vTarget),
+      m_iMoveState(iMoveState),
+      m_bDoingIK(false)
 {
-    m_bDoingIK = false;
     if (m_pEntity)
         REGISTER_REFERENCE(m_pEntity, &m_pEntity);
 }
@@ -4017,8 +4017,8 @@ CTaskSimpleSlideToCoord::CTaskSimpleSlideToCoord(const CVector &vPos, const floa
       m_vPos(vPos),
       m_fHeading(fHeading),
       m_fSpeed(fSpeed),
-      m_bFirstTime(true),
       m_bRunningAnim(true),
+      m_bFirstTime(true),
       m_iTimer(-1)
 {
 }

@@ -100,9 +100,9 @@ static TweakFloat RAMMED_FORCE_Z_MAX_BMX = 6.0f;
 float CEventGunShotWhizzedBy::ms_fThresholdDist = 2.0f;
 
 CEvent::CEvent()
+    : m_bIsPersistent(false),
+      m_iAccumulatedTime(0)
 {
-    m_iAccumulatedTime = 0;
-    m_bIsPersistent = false;
 }
 
 CEvent::~CEvent()
@@ -314,15 +314,15 @@ void CEventGunShot::ReportCriminalEvent(CPed *pPed) const
 CEventVehicleCollision::CEventVehicleCollision(const uint16 nPieceType, const float fImpulseMagnitude,
                                                const CVehicle *pVehicle, const CVector &vNormal, const CVector &vPos,
                                                const int iMoveState, uint16 nForceReaction)
+    : m_iPieceType(nPieceType),
+      m_fImpulseMagnitude(fImpulseMagnitude),
+      m_pVehicle((CVehicle *)pVehicle),
+      m_vNormal(vNormal),
+      m_vPos(vPos),
+      m_iMoveState(iMoveState),
+      m_nForceReaction(nForceReaction),
+      m_iDirectionToWalkRoundCar(0)
 {
-    m_iPieceType = nPieceType;
-    m_nForceReaction = nForceReaction;
-    m_fImpulseMagnitude = fImpulseMagnitude;
-    m_pVehicle = (CVehicle *)pVehicle;
-    m_vNormal = vNormal;
-    m_vPos = vPos;
-    m_iMoveState = iMoveState;
-    m_iDirectionToWalkRoundCar = 0;
     if (m_pVehicle)
         REGISTER_REFERENCE(m_pVehicle, (CEntity **)&m_pVehicle);
 }
@@ -420,13 +420,13 @@ bool CEventPedCollisionWithPed::AffectsPed(CPed *pPed) const
 CEventObjectCollision::CEventObjectCollision(const uint16 nPieceType, const float fImpulseMagnitude,
                                              const CObject *pObject, const CVector &vNormal, const CVector &vPos,
                                              const int iMoveState)
+    : m_iPieceType(nPieceType),
+      m_fImpulseMagnitude(fImpulseMagnitude),
+      m_pObject((CObject *)pObject),
+      m_vNormal(vNormal),
+      m_vPos(vPos),
+      m_iMoveState(iMoveState)
 {
-    m_iPieceType = nPieceType;
-    m_iMoveState = iMoveState;
-    m_fImpulseMagnitude = fImpulseMagnitude;
-    m_pObject = (CObject *)pObject;
-    m_vNormal = vNormal;
-    m_vPos = vPos;
     if (m_pObject)
         REGISTER_REFERENCE(m_pObject, (CEntity **)&m_pObject);
 }
@@ -467,13 +467,13 @@ bool CEventObjectCollision::TakesPriorityOver(const CEvent &otherEvent) const
 CEventBuildingCollision::CEventBuildingCollision(const uint16 nPieceType, const float fImpulseMagnitude,
                                                  const CBuilding *pBuilding, const CVector &vNormal,
                                                  const CVector &vPos, const int iMoveState)
+    : m_iPieceType(nPieceType),
+      m_fImpulseMagnitude(fImpulseMagnitude),
+      m_pBuilding((CBuilding *)pBuilding),
+      m_vNormal(vNormal),
+      m_vPos(vPos),
+      m_iMoveState(iMoveState)
 {
-    m_iPieceType = nPieceType;
-    m_iMoveState = iMoveState;
-    m_fImpulseMagnitude = fImpulseMagnitude;
-    m_pBuilding = (CBuilding *)pBuilding;
-    m_vNormal = vNormal;
-    m_vPos = vPos;
     if (m_pBuilding)
         REGISTER_REFERENCE(m_pBuilding, (CEntity **)&m_pBuilding);
 }
@@ -545,10 +545,10 @@ bool CEventBuildingCollision::IsHeadOnCollision(const CPed &ped) const
 }
 
 CEventDraggedOutCar::CEventDraggedOutCar(const CVehicle *pVehicle, const CPed *pDraggingPed, const bool bIsDriver)
+    : m_pVehicle((CVehicle *)pVehicle),
+      m_pDraggingPed((CPed *)pDraggingPed),
+      m_bWasDriver(bIsDriver)
 {
-    m_pDraggingPed = (CPed *)pDraggingPed;
-    m_pVehicle = (CVehicle *)pVehicle;
-    m_bWasDriver = bIsDriver;
     if (m_pVehicle)
         REGISTER_REFERENCE(m_pVehicle, (CEntity **)&m_pVehicle);
     if (m_pDraggingPed)
@@ -1146,10 +1146,10 @@ bool CEventPotentialWalkIntoObject::TakesPriorityOver(const CEvent &otherEvent) 
 }
 
 CEventPotentialWalkIntoPed::CEventPotentialWalkIntoPed(CPed *pOtherPed, const CVector &vTarget, const int iMoveState)
+    : m_pOtherPed(pOtherPed),
+      m_vTarget(vTarget),
+      m_iMoveState(iMoveState)
 {
-    m_vTarget = vTarget;
-    m_pOtherPed = pOtherPed;
-    m_iMoveState = iMoveState;
     REGISTER_REFERENCE(m_pOtherPed, (CEntity **)&m_pOtherPed);
 }
 
@@ -1609,35 +1609,35 @@ bool CEventVehicleThreat::AffectsPed(CPed *pPed) const
 }
 
 CEventKnockOffBike::CEventKnockOffBike()
+    : m_pVehicle(NULL),
+      m_fCollisionImpulse(0.0f),
+      m_fPedDamage(0.0f),
+      m_eWeaponUsed(0),
+      m_nDirn(0),
+      m_nDownTime(0),
+      m_pDraggingPed(NULL),
+      m_bWasDriver(false),
+      m_nExitDoor(0)
 {
-    m_fCollisionImpulse = 0.0f;
-    m_fPedDamage = 0.0f;
-    m_nDownTime = 0;
-    m_pDraggingPed = NULL;
-    m_nDirn = 0;
-    m_bWasDriver = false;
-    m_eWeaponUsed = 0;
-    m_nExitDoor = 0;
-    m_pVehicle = NULL;
 }
 
 CEventKnockOffBike::CEventKnockOffBike(CVehicle *pVehicle, const CVector &vecSpeed, const CVector &vecNorm,
                                        float fImpulse, float fPedDamage, eWeaponType nWeaponType,
                                        int8 nDirn, const int nDownTime, CPed *pDraggingPed, const bool bWasDriver,
                                        const bool bForce)
+    : m_pVehicle(pVehicle),
+      m_vecColSpeed(vecSpeed),
+      m_vecColNormal(vecNorm),
+      m_fCollisionImpulse(fImpulse),
+      m_fPedDamage(fPedDamage),
+      m_eWeaponUsed(nWeaponType),
+      m_nDirn(nDirn),
+      m_nDownTime(nDownTime),
+      m_pDraggingPed(pDraggingPed),
+      m_bWasDriver(bWasDriver),
+      m_bForce(bForce),
+      m_nExitDoor(0)
 {
-    m_vecColSpeed = vecSpeed;
-    m_vecColNormal = vecNorm;
-    m_fCollisionImpulse = fImpulse;
-    m_fPedDamage = fPedDamage;
-    m_nDownTime = nDownTime;
-    m_pDraggingPed = pDraggingPed;
-    m_nDirn = nDirn;
-    m_bWasDriver = bWasDriver;
-    m_bForce = bForce;
-    m_eWeaponUsed = nWeaponType;
-    m_nExitDoor = 0;
-    m_pVehicle = pVehicle;
     if (m_pVehicle)
         REGISTER_REFERENCE(m_pVehicle, (CEntity **)&m_pVehicle);
     if (m_pDraggingPed)
