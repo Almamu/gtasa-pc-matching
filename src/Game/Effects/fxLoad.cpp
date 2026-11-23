@@ -815,8 +815,10 @@ bool8 FxManager_c::LoadFxProject(char *filename)
     CTxdStore::PushCurrentTxd();
     CTxdStore::SetCurrentTxd(m_txdIndex);
 
-    int32 fileId = OpenFile(filename, "r");
-    if (fileId <= 0)
+    // the file is opened in the `if` test, as libGTASA has it: fileId's declaration line (DWARF 85) has no code, and
+    // row 86 holds OpenFile's call (:16) on the test's own row, `(fileId = ` after the test's column (:6)
+    int32 fileId;
+    if ((fileId = OpenFile(filename, "r")) <= 0)
         return false;
 
     char lineBuff[256];

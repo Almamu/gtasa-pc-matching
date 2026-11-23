@@ -27,7 +27,10 @@ its link's results. What LINK is given is what the original's linker was given, 
 - **The names only config/aliases/ joins**: where an object asks for a name nothing defines (a C function declared
   as C++, a global declared under another name), the reference link's map gives the address the script sent it to,
   and a name defined there by the inputs, and a COFF object of weak externals (each the name, defaulting to that one:
-  what ML's ALIAS writes) joins them. LINK 7.0 has no /ALTERNATENAME. A name sent into the middle of another
+  what ML's ALIAS writes) joins them. LINK 7.0 has no /ALTERNATENAME. Each weak external goes in an object of its
+  own right after the first object that asks for its name (placed_aliases), as the original's asked for the real
+  name there, and LINK pulls an import's member (so its IAT slot and thunk) in the order it met the names; HASP4's
+  77 objects of asm/ count as the one object they were (#3736). A name sent into the middle of another
   object's data has no defined name at its address: it gets an absolute symbol at its address, which only a link at
   the original's addresses can use, so each of those is a source fix still to make.
 
@@ -71,9 +74,11 @@ members' code in LINK's and the original's, all together and by library (RenderW
 archives they are, D3DX's, libpng's and zlib's by their library wherever they are; a member whose code has no public
 name, as DirectInput's data-format tables, found by its bytes: unnamed_code), and what the sources would need
 for LINK (source_order): the objects whose own functions cl emits in another order than the original's, and the
-COMDATs LINK would take from another object than the original's. It all goes to build/link7/: link.rsp (the command
-line), objects.txt (the order), archives/ (RenderWare's), members.txt (what each of their members is), aliases.obj,
-gta_sa.exe and its map, and data-layout.txt.
+COMDATs LINK would take from another object than the original's; and, after postlink.py's passes but the header
+on a copy (build/link7/gta_sa_passes.exe), how much of each of the original's sections LINK's image has at the
+original's address, and the first input section that isn't (section_drift, #3736). It all goes to build/link7/:
+link.rsp (the command line), objects.txt (the order), archives/ (RenderWare's), members.txt (what each of their
+members is), aliases.obj and aliases/ (the weak externals), gta_sa.exe and its map, and data-layout.txt.
 """
 import bisect
 import collections
@@ -142,9 +147,22 @@ ARCHIVES = os.path.join(OUT, "archives")
 MEMBERS = os.path.join(OUT, "members.txt")
 # what --compare calls RenderWare's members
 RENDERWARE = "RENDERWARE"
-# the asm/ files LINK writes itself: the IAT (the dumped one, asm/imports), and what imports.py and thunks.py write
-SKIPPED = ("build/obj/import-thunks.obj",)
+# the asm/ files LINK writes itself: the IAT (the dumped one, asm/imports), and what imports.py and thunks.py write;
+# and what's left in asm/ of the original's linker's own bytes (#3736), which ld needs and LINK writes as the
+# original's did: 858378's 8 zeros (the IAT's last DLL's terminating zero, which the dump's IAT size leaves out, and
+# the .rdata group's alignment to 858380), 8a1fa4 (the delay-load hint/name table, LINK's .didat$6, the same bytes but
+# for its padding, which postlink.py writes) and 8a5a4c's 0x34 zeros (between the last .CRT$X* entry and the .data
+# group, which LINK starts at 8a5a80 itself, as the original has it, though streaming.cpp's .data there is 4-aligned)
+SKIPPED = ("build/obj/import-thunks.obj", "build/obj/00858378.obj", "build/obj/008a1fa4_unk_8a1fa4.obj",
+           "build/obj/008a5a4c.obj")
 WEAK_EXTERNAL, SEARCH_ALIAS, ABSOLUTE = 105, 3, -1
+# HASP4's functions, asm/'s objects of 401000-403d60 (placed_aliases)
+HASP4 = re.compile(r"build/obj/0040[1-3][0-9a-f]{3}_")
+# what section_drift reads as a pointer: an address from the image's first section to past its last
+IMAGE_BASE, IMAGE_END = 0x400000, 0xcb1000
+SECTION_RELOCATION = 0xa  # IMAGE_REL_I386_SECTION, the only 2-byte one
+# LINK's link after postlink.py's passes but the header (and truncate), for section_drift
+PASSED = os.path.join(OUT, "gta_sa_passes.exe")
 
 
 def reference_map(path=MAP):
@@ -175,7 +193,9 @@ def reference_map(path=MAP):
                     names.setdefault(name, int(m[1], 16))
                     by_address[int(m[1], 16)].append(name)
         i += 1
-    return [c for c in found if c[2]], names, by_address
+    # ld's list of discarded input sections (.debug$S, .drectve ...) comes before the memory map, with no output
+    # section: those aren't contributions, and an object with only data would be ordered by them (at 0)
+    return [c for c in found if c[2] and c[0] is not None], names, by_address
 
 
 def section_names(data):
@@ -477,6 +497,53 @@ def aliases_for(names, inputs, symbols, by_address):
     return weak, absolute
 
 
+def first_asker(inputs, name, cache={}):
+    """The index of the first of the inputs (objects, not libraries) that asks for name, or None."""
+    for i, path in enumerate(inputs):
+        if path.lower().endswith((".lib", ".res")):
+            continue
+        if path not in cache:
+            cache[path] = {s["name"] for s in coff.Object(path).symbols.values()
+                           if s["storage"] == coff.EXTERNAL and s["section"] == 0 and not s["value"]}
+        if name in cache[path]:
+            return i
+    return None
+
+
+def placed_aliases(inputs, weak):
+    """The inputs with each weak external in an object of its own right after the first input that asks for its name:
+    the original's object asked for the name the weak external defaults to itself, so LINK met that name there, and
+    a library member's or an import's place in its pull (and so in a DLL's IAT) follows where it was first asked for.
+    A name only library members ask for stays in aliases.obj, after every object.
+
+    LINK takes an object's names in its symbol table's order (an object with them reversed reverses their IAT
+    slots). HASP4 was one object, which asm/ has as 77 (401000-403d60), and its thunks' names go after the last of
+    them, sorted. Asked for in the 77's order (GetProcAddress first, at 401fbb), KERNEL32's IAT has GetProcAddress,
+    LoadLibraryA, GetModuleHandleA; the original's has GetModuleHandleA, GetProcAddress, LoadLibraryA, which is
+    their sorted order. That order is the IAT's evidence only: what wrote HASP4's object isn't known, and ML 7 writes
+    its externals in the order they're declared."""
+    after = collections.defaultdict(list)
+    for name, target in weak:
+        i = first_asker(inputs, name)
+        if i is not None:
+            after[i].append((name, target))
+    hasp = [i for i, path in enumerate(inputs) if HASP4.search(path.replace(os.sep, "/"))]
+    moved = sorted(w for i in list(after) if i in hasp for w in after.pop(i))
+    if moved:
+        after[max(hasp)] = moved
+    result = []
+    folder = os.path.join(OUT, "aliases")
+    shutil.rmtree(folder, ignore_errors=True)
+    for i, path in enumerate(inputs):
+        result.append(path)
+        if i in after:
+            extra = os.path.join(folder, f"{i:04d}.obj")
+            os.makedirs(folder, exist_ok=True)
+            write_weak(extra, after[i], [])
+            result.append(extra)
+    return result
+
+
 def nonmatching_objects(compiled=None):
     """cl's objects as build.py --nonmatching compiles them: every file of src/ with a function or data placed, with
     NONMATCHING defined where it has anything not matching (build.draft_compile), by the stem the reference link's
@@ -589,14 +656,15 @@ def link(emulate=False, order_file=False, nonmatching=False, loose=False, compil
     names = unresolved(log)
     if names:
         weak, absolute = aliases_for(names, inputs + list(members.values()), symbols, by_address)
+        early = {name for name, _ in weak if first_asker(inputs, name) is not None}
         print(f"{len(weak)} names joined by weak externals, {len(absolute)} only by absolute symbols:")
         for name, address in absolute:
             print(f"  {name} {address:x}")
         if nonmatching and absolute:
             # an absolute symbol is an address of the original's, which nothing at that address in this link backs
             sys.exit("the non-matching link can't use absolute symbols: these need defining in src/")
-        write_weak(aliases, weak, absolute)
-        code, log = run_link(inputs + [aliases] + libs, flags)
+        write_weak(aliases, [w for w in weak if w[0] not in early], absolute)
+        code, log = run_link(placed_aliases(inputs, weak) + [aliases] + libs, flags)
     with open(os.path.join(OUT, "link.log"), "w") as f:
         f.write(log)
     print(build.tail(log, 3000), end="")
@@ -734,6 +802,73 @@ def compare():
         if not b:
             continue
         print(f"  {library}: the original has {len(a)} members' code, LINK pulled {len(b)}, {in_order(a, b)} in the original's order")
+
+
+def pointer_or_equal(new, old, address, masked):
+    """Whether a run of LINK's bytes at an address is the original's there, but for pointers: a byte its input's
+    relocations cover, or one of four bytes that read as an address in the image (or a branch to one) in both."""
+    low, high = IMAGE_BASE + 0x1000, IMAGE_END
+    i = 0
+    while i < len(new):
+        if new[i] == old[i] or i in masked:
+            i += 1
+            continue
+        for at in range(i, i - 4, -1):
+            if at < 0 or at + 4 > len(new):
+                continue
+            a, b = struct.unpack_from("<I", new, at)[0], struct.unpack_from("<I", old, at)[0]
+            target_a, target_b = (address + at + 4 + a) & 0xffffffff, (address + at + 4 + b) & 0xffffffff
+            if (low <= a < high and low <= b < high) or (low <= target_a < high and low <= target_b < high):
+                i = at + 4
+                break
+        else:
+            return False
+    return True
+
+
+def section_drift(passed):
+    """How much of each of the original's sections LINK's link has where the original has it (#3736), from the
+    reference link's input sections (which are at the original's addresses): an input is in place when LINK's image
+    (after postlink.py's passes but the header's) has its bytes at that address, pointers aside (pointer_or_equal),
+    and the first one that isn't is where the section stops agreeing. Everything after that is usually the same
+    bytes shifted, which the layout counts above measure instead. .bss and what's past a section's raw data have no
+    bytes to compare, and the IAT is left to iat.py."""
+    new, new_sections = image(passed)
+    old, old_sections = image(build.REFERENCE)
+    objects, seen, inputs = {}, collections.Counter(), collections.defaultdict(list)
+    for section, input_section, address, size, path in ld_inputs(MAP):
+        occurrence = seen[path, input_section]
+        seen[path, input_section] += 1
+        # the IAT's slots are iat.py's to check (postlink.py's iat pass says which aren't the dump's imports)
+        if section is None or path is None or section == ".bss" or "/imports/" in path or "_imp__" in path:
+            continue
+        if path not in objects:
+            try:
+                objects[path] = coff.Object(os.path.join(ROOT, path))
+            except (OSError, struct.error):
+                objects[path] = None
+        masked = set()
+        found = [s for s in objects[path].sections if s["name"] == input_section] if objects[path] else []
+        if occurrence < len(found):
+            for offset, _, kind in found[occurrence]["relocations"]:
+                masked.update(range(offset, offset + (2 if kind == SECTION_RELOCATION else 4)))
+        inputs[section].append((address, size, path, input_section, masked))
+    print("each of the original's sections, as LINK's link has it after postlink.py's passes (iat refused aside), by "
+          "the reference link's input sections at their addresses, pointers aside:")
+    for name, start, size, raw_size, _ in old_sections:
+        same = differ = 0
+        first = None
+        for address, length, path, input_section, masked in sorted(inputs.get(name, ())):
+            if address >= start + raw_size:
+                continue
+            a, b = read_at(new, new_sections, address, length), read_at(old, old_sections, address, length)
+            if a is not None and pointer_or_equal(a, b, address, masked):
+                same += length
+            else:
+                differ += length
+                first = first or (address, input_section, path)
+        where = f"; the first that isn't at {first[0]:x} ({first[1]} of {first[2]})" if first else ""
+        print(f"  {name}: {same:#x} of {same + differ:#x} bytes in place ({same / max(same + differ, 1):.2%}){where}")
 
 
 def data_layout(per, laid_out):
@@ -1268,6 +1403,11 @@ def main():
     if "--compare" in sys.argv:
         compare()
         source_order()
+        import postlink
+        import securom
+        postlink.run(OUTPUT, OUTPUT[:-4] + ".map", PASSED, securom.linked(securom.read_table()),
+                     folders=[build.SRC_OBJ], keep_going=True, header=False)
+        section_drift(PASSED)
 
 
 if __name__ == "__main__":

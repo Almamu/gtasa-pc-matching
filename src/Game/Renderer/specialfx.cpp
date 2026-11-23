@@ -47,32 +47,13 @@ CShinyText CShinyTexts::aShinyTexts[MAX_NUM_SHINYTEXTS];
 C3dMarker C3dMarkers::m_aMarkerArray[32];
 CCheckpoint CCheckpoints::m_aCheckPtArray[32];
 
-// Android's CLightFxs (specialfx.h:335-372; libGTASA's specialfx.cpp defines m_aLightFxArray here, after
+// Android's CLightFxs (specialfx.h:359-372; libGTASA's specialfx.cpp defines m_aLightFxArray here, after
 // NumActiveCPts). PC has none of its functions, but its .bss keeps the array: the 0xa00 bytes (32 * 80) at
 // c7f858-c80258, between m_aCheckPtArray and ms_user3dMarkers, which no code reads (the only immediates in it are
 // m_aCheckPtArray's loop ends). Defining it emits CLightFx's implicit constructor's copy (its CVectors' empty
-// constructors) at 720f90, between CCheckpoint's and user3dMarkers'. Kept to this file and to the data members, as
-// nothing else on PC uses them.
-class CLightFx
-{
-public:
-    CVector Coors;
-    CVector Up;
-    CVector Side;
-    CVector Front;
-    float DistToCam;
-    UInt8 Red;
-    UInt8 Green;
-    UInt8 Blue;
-    UInt8 Alpha;
-    float intensityMin;
-    float intensityMax;
-    float sizeXMin;
-    float sizeXMax;
-    float sizeYMin;
-    float sizeYMax;
-};
-
+// constructors) at 720f90, between CCheckpoint's and user3dMarkers'. CLightFx is in specialfx.h, its DWARF home; this
+// class's home is there too (the DWARF's specialfx.h:291), but it stays here, with only the data members, until its 32
+// symbols can be paid for in every unit
 class CLightFxs
 {
 public:

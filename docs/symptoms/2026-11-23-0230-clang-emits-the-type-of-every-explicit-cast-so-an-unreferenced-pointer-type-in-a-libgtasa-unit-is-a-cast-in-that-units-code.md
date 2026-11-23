@@ -25,3 +25,48 @@ member access needs the complete class and no header Physical.cpp reads includes
 
 Look for the cast on a line whose columns fit the class name's length. fin2's kit and splices are in
 `~/.cache/gtasa-pc/fm/fin2/` (`v/`, `cc/`).
+
+**What a cast type does and doesn't show (cst, #3879).** cst scanned all 732 libGTASA units: 978 type DIEs nothing
+refers to, 836 of them pointer types. 364 units map to our files. The scanner and its splice kit are in
+`~/.cache/gtasa-pc/fm/cst/` (`README.txt`; `kit/unref.py` lists a unit's unreferenced types, `kit/spl.py` splices an
+edit into Android's file). Read the DIEs this way:
+
+- **A reference cast leaves no DIE.** `(T &)x` is an lvalue cast and clang writes no type for it, so a missing `T &`
+  says nothing. An unreferenced `T *` next to a reference cast of ours means the original cast a pointer there.
+  `CCarEnterExit::IsPlayerToQuitCarEnter` now has `((CPlayerPed *)&ped)->GetPadFromPlayer()` (TaskCarUtils.cpp:621).
+  The unit has an unreferenced `CPlayerPed *`, and row 1423:37 is the call's column for the pointer form with one tab
+  (the reference form gives 35).
+- **No `T *` in the unit at all rules out a pointer cast to T** in the code the unit emits, base classes included.
+  player.cpp has no `CTaskComplexEnterCar *` at all, only const ones. Its three unreferenced types,
+  `CTaskComplexEnterCarAsDriver *`, `CTaskComplexDragPedFromCar *` and `CTaskComplexEnterCarAsPassenger *`, are
+  `CPlayerInfo::Process`'s three casts now (player.cpp:1366, 1372, 1391). TaskSecondary.cpp has no non-const
+  `CEventEditableResponse *`, and its `CEventGunShotWhizzedBy *` (0x00fe2837) is unreferenced. So
+  `CTaskSimpleDuck::MakeAbortable` casts to the derived class (TaskSecondary.cpp:1169), in the arm that tests
+  EVENT_SHOT_FIRED_WHIZZED_BY.
+- **Const and non-const casts leave different types.** TaskAttack.cpp has an unreferenced non-const
+  `CEventGunAimedAt *` (0x00e372b4), so `CTaskComplexKillPedOnFootArmed::MakeAbortable` casts without const
+  (TaskAttack.cpp:2372). EventHandler.cpp's `CEventChatPartner *` (0x007aa025) is the same case
+  (`ComputeChatPartnerResponse`, EventHandler.cpp:437, where the local stays const as the DWARF has it).
+- **A const cast to a type a local already has leaves nothing new (aud28, #3888).** The type is the local's DIE, now
+  referenced. So the evidence for a const cast is that the non-const type is missing. EventHandler.cpp's only
+  `CEventPedToFlee` pointer types are const: 0x007aa0d3 is the local `pEventPedToFlee`'s type (DWARF 4809), and
+  0x007b0265 is the declaration's `this`. The function has concrete inlined instances, so a non-const cast would have
+  left a `CEventPedToFlee *`. That's why `ComputePedToFleeResponse` keeps Android's
+  `(const CEventPedToFlee *)pEvent` (EventHandler.cpp:492).
+- **RenderWare pointer types aren't evidence.** `RwV3d *`, `RwRGBA *`, `RwFrame *` and `const RwObject *` come and
+  go between libGTASA's RW headers and Android's RWMBR, which writes some macros as inlines. Most of the 430
+  unreferenced types that our .cpp never casts to are RW types (188 are left after taking out the types some header
+  casts to).
+
+None of this changes PC's bytes. cl 13 gives the same code for a cast to the derived class that calls an inherited
+non-virtual inline, and for a const or a non-const pointer cast. A cast's spelling also costs no symbol. A whole-file
+try-func of all five units kept every function, the count-fragile TaskAttack.cpp and EventHandler.cpp included. So the
+DIEs choose the form. The rows help where the type's name changes the length: Bike.cpp's
+`((CBmx *)pVehicle)->m_nFixRightHand = 0;` (Bike.cpp:3283, with `#include "Bmx.h"`) fits the store's row, 5628:39 (the
+`strbne` at 567a34), with two tabs, where the CBike form gives 40. cst's result file calls it 43:39, counted from
+the function's first row (5585). Not every DIE had a site. cst's leads are in `~/.cache/gtasa-pc/fm/cst-result.txt`. cst2 (#3890) has since
+landed PedIntelligence's `IsInACarOrEnteringOne` (the unit has no `CTaskComplexEnterCar *`, so both of the old casts
+were contradicted), Vehicle.cpp's `KillPedsGettingInVehicle`, TaskTypes.cpp's `IsFleePedTask` and script11's
+`CHeli *`. TaskGoTo.cpp's non-const event casts, PedGroup's two reference casts and AEPedAudioEntity's `CAutomobile *`
+are still open. A cast of ours with no DIE in the unit (`FindPlayerTrain`'s `(CTrain *)`, cheat.cpp's
+`(CBmx *)`) is a downcast the code needs, so it can't simply go.
