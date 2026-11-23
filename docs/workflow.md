@@ -96,8 +96,8 @@ What each says:
   point to. It exits 1 on anything else in the game's, RenderWare's or asm/'s objects
   ([linking with LINK 7.0](decompiling.md#linking-with-link-70)).
 - `gen-ide.py --check` says whether the IDE projects in `ide/` list `src/`'s files as they are now
-  ([ide/README.md](../ide/README.md)). A file missing from them only can't be browsed in the IDE: the build doesn't
-  read them.
+  ([ide/README.md](../ide/README.md)). A file missing from them can't be browsed in the IDE, and VS.NET 2002's
+  NonMatching link (`ide/vs2002/`, which compiles them) stops at it; tools/build.py doesn't read them.
 
 If you recorded a dual function, `try-func.py --dual` will have made the patch again (`tools/make-patch.py`, which needs
 the compact exe): commit `config/dual-patch.csv` and `config/gta_sa_patched.sha256` with it. Two pull requests that

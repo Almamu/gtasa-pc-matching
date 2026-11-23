@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding = "Windows-1252"?>
+<VisualStudioProject
+	ProjectType="Visual C++"
+	Version="7.00"
+	Name="gtasa"
+	ProjectGUID="{C513C995-6990-5A84-BD28-BF5968AF8A5B}"
+	Keyword="MakeFileProj">
+	<Platforms>
+		<Platform
+			Name="Win32"/>
+	</Platforms>
+	<Configurations>
+		<Configuration
+			Name="Matching|Win32"
+			OutputDirectory="$(ProjectDir)..\..\build"
+			IntermediateDirectory="$(ProjectDir)..\..\build\ide\vs2002\Matching\gtasa"
+			ConfigurationType="0">
+			<Tool
+				Name="VCNMakeTool"
+				BuildCommandLine="call &quot;$(ProjectDir)..\ide.cmd&quot; build Matching"
+				ReBuildCommandLine="call &quot;$(ProjectDir)..\ide.cmd&quot; rebuild Matching"
+				CleanCommandLine="call &quot;$(ProjectDir)..\ide.cmd&quot; clean Matching"
+				Output="$(ProjectDir)..\..\build\gta_sa.exe"/>
+		</Configuration>
+		<Configuration
+			Name="NonMatching|Win32"
+			OutputDirectory="$(ProjectDir)..\..\build"
+			IntermediateDirectory="$(ProjectDir)..\..\build\ide\vs2002\NonMatching\gtasa"
+			ConfigurationType="0">
+			<Tool
+				Name="VCNMakeTool"
+				BuildCommandLine="call &quot;$(ProjectDir)..\ide.cmd&quot; build NonMatching --compiled build\ide\vs2002\NonMatching"
+				ReBuildCommandLine="call &quot;$(ProjectDir)..\ide.cmd&quot; rebuild NonMatching --compiled build\ide\vs2002\NonMatching"
+				CleanCommandLine="call &quot;$(ProjectDir)..\ide.cmd&quot; clean NonMatching --compiled build\ide\vs2002\NonMatching"
+				Output="$(ProjectDir)..\..\build\link7\gta_sa_nonmatching.exe"/>
+		</Configuration>
+	</Configurations>
+	<Files>
+	</Files>
+	<Globals>
+	</Globals>
+</VisualStudioProject>
