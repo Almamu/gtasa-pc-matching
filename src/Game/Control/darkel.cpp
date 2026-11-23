@@ -337,14 +337,19 @@ uint8 CDarkel::CalcFade(UInt32 Time, UInt32 Start, UInt32 End)
 
 void CDarkel::DealWithWeaponChangeAtEndOfFrenzy()
 {
-    eWeaponType RealWeaponType = WeaponType;
-    // A switch with one case, as libGTASA's row 903 shows: the compare and its select at the keyword (:2), where an
-    // `if` puts them at the condition's start (which of the two equal operands it reads, the rows can't tell)
-    switch (RealWeaponType)
+    // (aud36) libGTASA's DWARF declares RealWeaponType at 898 with no row there, loads WeaponType at 900:6 (an `if (`'s
+    // condition) and starts RealWeaponType's range in r4 after the select ([+1e,+10e)): set in both arms, no
+    // initialiser. The compare and select sit at 903:2, the then-arm's closing brace. An r15c splice of this text into
+    // Android's file gives all three; #3956's one-case switch and Android's `= WeaponType` + `if` give [+16,+1e)
+    eWeaponType RealWeaponType;
+
+    if (WeaponType == WEAPONTYPE_UZI_DRIVEBY)
     {
-    case WEAPONTYPE_UZI_DRIVEBY:
         RealWeaponType = WEAPONTYPE_MICRO_UZI;
-        break;
+    }
+    else
+    {
+        RealWeaponType = WeaponType;
     }
 
     if (RealWeaponType < WEAPONTYPE_LAST_WEAPONTYPE && InterruptedWeaponType)

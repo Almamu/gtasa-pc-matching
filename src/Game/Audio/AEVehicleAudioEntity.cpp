@@ -4043,14 +4043,17 @@ void CAEVehicleAudioEntity::ProcessNitro(cVehicleParams &vp)
 
         m_bNitroOnLastFrame = TRUE;
     }
+    // libGTASA's two stores below are line-0 rows (copies merged) and its test is at `else if (`'s column: each arm
+    // has its own copy
+    else if (m_bNitroOnLastFrame)
+    {
+        StopGenericEngineSound(AE_SOUND_NITRO1);
+        StopGenericEngineSound(AE_SOUND_NITRO2);
+        m_bNitroOnLastFrame = FALSE;
+        m_CurrentNitroRatio = -1.0f;
+    }
     else
     {
-        if (m_bNitroOnLastFrame)
-        {
-            StopGenericEngineSound(AE_SOUND_NITRO1);
-            StopGenericEngineSound(AE_SOUND_NITRO2);
-        }
-
         m_bNitroOnLastFrame = FALSE;
         m_CurrentNitroRatio = -1.0f;
     }
