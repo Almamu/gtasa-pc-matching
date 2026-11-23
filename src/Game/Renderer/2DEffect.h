@@ -411,7 +411,8 @@ inline void C2dEffect::Shutdown()
 
 inline void CEffectUserList::Flush()
 {
-    for (int i = 0; i < MAX_NUM_USER_TYPES; i++)
+    int i;
+    for (i = 0; i < MAX_NUM_USER_TYPES; i++)
     {
         m_userTypes[i] = EMPTY_SLOT;
         m_userTypesByPedType[i] = EMPTY_SLOT;
