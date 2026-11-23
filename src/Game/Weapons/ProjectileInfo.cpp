@@ -191,8 +191,9 @@ bool CProjectileInfo::AddProjectile(CEntity *pEntProjOwner, eWeaponType ProjType
         }
         else if (pEntProjOwner->GetIsTypePed() && ((CPed *)pEntProjOwner)->IsPlayer())
         {
-            int TempActiveCam = TheCamera.ActiveCam;
+            int TempActiveCam;
             CVector Right;
+            TempActiveCam = TheCamera.ActiveCam;
             mat.xy = TheCamera.Cams[TempActiveCam].Front.x;
             mat.xz = TheCamera.Cams[TempActiveCam].Up.x;
             mat.yy = TheCamera.Cams[TempActiveCam].Front.y;

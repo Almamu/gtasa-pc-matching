@@ -564,18 +564,19 @@ void CWorld::TestForUnusedModels(CPtrList &list, int32 *modelCounts)
 
 void CWorld::RemoveEntityInsteadOfProcessingIt(CEntity *pEntityToRemove)
 {
-    // the other way round from Android: the original falls through to the non-ped case
-    if (pEntityToRemove->GetType() != ENTITY_TYPE_PED)
+    // a switch: libGTASA's compare is at the keyword's column (4810:2) and the ped test one level deeper (4813:8)
+    switch (pEntityToRemove->GetType())
     {
-        Remove(pEntityToRemove);
-        delete pEntityToRemove;
-    }
-    else
-    {
+    case ENTITY_TYPE_PED:
         if (FindPlayerPed() == pEntityToRemove)
             Remove(pEntityToRemove);
         else
             CPopulation::RemovePed((CPed *)pEntityToRemove);
+        break;
+    default:
+        Remove(pEntityToRemove);
+        delete pEntityToRemove;
+        break;
     }
 }
 

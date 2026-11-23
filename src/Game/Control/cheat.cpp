@@ -921,7 +921,8 @@ void CCheat::EverybodyAttacksPlayerCheat()
         CPedPool &pool = CPools::GetPedPool();
         CPed *pPed;
 
-        int i = pool.GetSize();
+        int i;
+        i = pool.GetSize();
         while (i--)
         {
             pPed = pool.GetSlot(i);
