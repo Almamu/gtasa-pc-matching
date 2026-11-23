@@ -64,6 +64,8 @@ class CHeli { public: static void SpecialHeliPreRender(); };
 // Android's function-like RADTODEG (gamelogic.cpp, PedIK.cpp and TaskJumpFall.cpp define it so; Maths.h's is a
 // constant): libGTASA has RequestObjectsInDirection's heading conversion at one column, a macro's, and the + 180.0f at
 // a column of its own
+// real name unknown: a one-column macro, as libGTASA's row 2467:34 puts the multiply and the divide in one column;
+// named as Android names it (was `heading * 180.0f / PI`)
 #undef RADTODEG
 #define RADTODEG(x) ((x) * 180.0f / PI)
 

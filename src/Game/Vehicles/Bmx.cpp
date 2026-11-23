@@ -22,6 +22,8 @@
 
 // Android's DEGTORAD (its Bike.cpp, PedIK.cpp and TaskJumpFall.cpp define it so): libGTASA has PreRender's steer-angle
 // conversion at one column, a macro's
+// real name unknown: a one-column macro, as libGTASA's row 1089:40 puts the multiply and the divide in one column;
+// named as Android names it (was written out, `x * PI / 180.0f`)
 #define DEGTORAD(x) ((x) * PI / 180.0f)
 
 CBmx::CBmx(int nModelIndex, UInt8 CreatedBy)

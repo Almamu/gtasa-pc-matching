@@ -63,8 +63,12 @@
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/explosion.h"
 #include <string.h>
+// real name unknown: a one-column macro, as libGTASA's rows 1398:26 and 5385:30 put the multiply and the divide in one
+// column; named as Android names it (was `(float)(temp_float * (PI / 180.0f))`)
 #define DEGTORAD(x) ((x) * PI / 180.0f)
 // GET_OBJECT_HEADING's conversion has its operations at one column (1333), a macro (Maths.h's is a constant)
+// real name unknown: a one-column macro, as libGTASA's row 1333:15 puts the multiply and the divide in one column;
+// named as Android names it (was Maths.h's constant, `pObj->GetHeading() * RADTODEG`)
 #define RADTODEG(x) ((x) * 180.0f / PI)
 
 // Camera.cpp

@@ -19,6 +19,8 @@
 // Android's function-like RADTODEG (gamelogic.cpp, PedIK.cpp and TaskJumpFall.cpp define it so; Maths.h's is a
 // constant): libGTASA has every operation of the heading conversions in FindNodePairClosestToCoors,
 // FindNodeOrientationForCarPlacement and FindNodeCoorsForScript at one column, a macro's
+// real name unknown: a one-column macro, as libGTASA's rows 4284:20, 4388:10 and 5947:19 put the multiply and the
+// divide in one column; named as Android names it (was written out, `CMaths::ATan2(...) * 180.0f / PI`)
 #undef RADTODEG
 #define RADTODEG(x) ((x) * 180.0f / PI)
 

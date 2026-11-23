@@ -38,6 +38,8 @@
 
 // Android's DEGTORAD, as its Camera.cpp, PedIK.cpp and watercannon.cpp define it: its parentheses are what
 // C3dMarkers::PlaceMarker's scheduling needs
+// real name unknown: a one-column macro, as libGTASA's rows 4085:18, 267:34, 3439:28 and 3515:41 put the multiply and
+// the divide in one column; named as Android names it (was written out, `x * PI / 180.0f`)
 #define DEGTORAD(x) ((x) * PI / 180.0f)
 
 CBulletTrace CBulletTraces::aTraces[16];
