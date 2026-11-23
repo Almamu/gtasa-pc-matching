@@ -599,7 +599,10 @@ void CReplay::SaveReplayToHD()
     int32 fid = CFileMgr::OpenFileForWriting("replay.rep");
     if (fid >= 0)
     {
-        CFileMgr::Write(fid, "GtaSA29", 8);
+        // the original's literal is 9 to 12 bytes: its .rdata has 4 zeros after "GtaSA29" that nothing points at and no
+        // other item of replay.obj accounts for (859c5c, before "replay.rep"), and both users push the one address
+        // (LINK 7.0 packs the strings, #3736). Which of the four lengths isn't known: the bytes are the same
+        CFileMgr::Write(fid, "GtaSA29\0", 8);
 
         int32 i;
         for (i = 0; i < REPLAY_NUM_BUFFERS; i++)
@@ -2033,7 +2036,7 @@ void PlayReplayFromHD()
     if (fid)
     {
         CFileMgr::Read(fid, gString, 8);
-        if (strncmp(gString, "GtaSA29", 8))
+        if (strncmp(gString, "GtaSA29\0", 8))
         {
             CFileMgr::CloseFile(fid);
             CFileMgr::SetDir("");

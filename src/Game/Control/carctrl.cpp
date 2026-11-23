@@ -1901,7 +1901,14 @@ void CCarCtrl::SteerAIBoatWithPhysicsHeadingForTarget(CVehicle *pBoat, float Tar
     while (AngleDiff > PI)
         AngleDiff -= TWOPI;
 
-    AngleDiff = CMaths::Clamp(AngleDiff, -0.5f, 0.5f);
+    // FAKEMATCH (#3901): Android's two statements, the lower bound first, written as tests. Not CMaths::Clamp,
+    // which cl would write out (it writes out every inline a unit calls) and which no object of the original has
+    // (LINK 7.0 keeps every one, #3736). Android's MAX(AngleDiff, -0.5f) and MIN(AngleDiff, 0.5f) test `>` and `<`
+    // where the original tests `<` and `>` (test ah, 0x41 for its test ah, 5: other bytes)
+    if (AngleDiff < -0.5f)
+        AngleDiff = -0.5f;
+    if (AngleDiff > 0.5f)
+        AngleDiff = 0.5f;
 
     SpeedVector = pBoat->GetMoveSpeed();
 
