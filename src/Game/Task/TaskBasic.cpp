@@ -2474,6 +2474,7 @@ CTask *CTaskSimpleIKPointArm::Clone() const
 bool8 CTaskSimpleIKPointArm::CreateIKChain(CPed *pPed)
 {
     m_pivotBoneTag = BONETAG_NECK;
+    RwV3d dir;  // unused: libGTASA's DWARF declares it here, with no location
     int32 slotId;
     if (m_armId == 0)
         slotId = 1;

@@ -3634,6 +3634,7 @@ void CAEVehicleAudioEntity::ProcessTrainTrackSound(cVehicleParams &VehicleParams
     float fRatio;
     float fLinearVolume, fVolume;
     float fFrequency;
+    float fAntiPhasingFreq;
     Int16 CurrentCarriageNumber;
 
     float fMaxTrackVolume;
@@ -3688,9 +3689,10 @@ void CAEVehicleAudioEntity::ProcessTrainTrackSound(cVehicleParams &VehicleParams
         CurrentCarriageNumber++;
     }
 
+    fAntiPhasingFreq = gfCarriageFrequencyVariations[CurrentCarriageNumber % 5];
     fFrequency = fRatio * fTrackFrequencyRange;
     fFrequency += fMinTrackFrequency;
-    fFrequency *= gfCarriageFrequencyVariations[CurrentCarriageNumber % 5];
+    fFrequency *= fAntiPhasingFreq;
 
     UpdateTrainSound(AE_SOUND_TRAIN_TRACK, m_DummySlot, AE_TRAIN_TRACK, fFrequency, fVolume);
 }

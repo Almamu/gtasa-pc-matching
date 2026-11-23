@@ -82,7 +82,8 @@ static RpMaterial *SetTextureMatCB(RpMaterial *pMaterial, void *pData)
 static RpMaterial *SetMaterialAlphaCB(RpMaterial *pMaterial, void *data)
 {
     uint32 alpha = (uint32)data;
-    RwRGBA color = *RpMaterialGetColor(pMaterial);
+    RwRGBA *matCol = RpMaterialGetColor(pMaterial);
+    RwRGBA color = *matCol;
     color.alpha = alpha;
     RpMaterialSetColor(pMaterial, &color);
 
