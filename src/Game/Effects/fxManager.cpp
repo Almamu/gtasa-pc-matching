@@ -343,18 +343,26 @@ void FxManager_c::SetWindData(RwV3d *dir, float *strength)
 
 void FxManager_c::FreeUpParticle()
 {
-    // FAKEMATCH (#3818): libGTASA's DWARF has `bool8 done` (line 944, location list 0, then 1) and pFxSys in the loop's
-    // block (950); Android's `bool8 done = false; while (!done) { ...; FxSystem_c *pFxSys = ...; if
-    // (!pFxSys->m_mustCreatePrts) done = pFxSys->m_bpPtr->FreePrtFromSystem(pFxSys); }` (rows 946:2, 953:7, 955:16) is
-    // 44 bytes off at +0 (ebx/edi pushes); the do-while below has no row backing
-    FxSystem_c *pFxSys;
+    // libGTASA's location list for done holds 0 from the prologue and 1 from the call's test on (+0x10). An r15c
+    // splice gives that only with `if (...FreePrtFromSystem(pFxSys)) done = true;`. Android's
+    // `done = ...FreePrtFromSystem(...)` leaves done as const_value 0. The call's row is two lines below the test, and
+    // the epilogue's is eight
+    bool8 done = false;
 
-    do
+    while (!done)
     {
         int32 numSystems = m_fxSystemList.GetNumItems();
         int32 sysId = rand() % numSystems;
-        pFxSys = (FxSystem_c *)m_fxSystemList.GetItemOffset(true, sysId);
-    } while (pFxSys->m_mustCreatePrts || !pFxSys->m_bpPtr->FreePrtFromSystem(pFxSys));
+        FxSystem_c *pFxSys = (FxSystem_c *)m_fxSystemList.GetItemOffset(true, sysId);
+
+        if (!pFxSys->m_mustCreatePrts)
+        {
+            if (pFxSys->m_bpPtr->FreePrtFromSystem(pFxSys))
+            {
+                done = true;
+            }
+        }
+    }
 }
 
 RwMatrix *FxManager_c::FxRwMatrixCreate()
