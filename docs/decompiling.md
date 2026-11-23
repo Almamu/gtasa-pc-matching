@@ -3685,9 +3685,10 @@ through it precompile that file's text instead of the empty one; for experiments
   At most 7 could be paid ahead of sprite2d.h's `TempBufferRenderIndexList`, then the precompiled-header key of
   StencilShadows.cpp's 710d50 (hdr), and nothing PC-plausible is left after it, so that extern, ours alone (Android
   declares it in Sprite.h, which every user includes), went: the key is in StencilShadows.cpp's own text now, the
-  `.pch` is 19 short, and they're paid after weather.h's audio headers (col's limit for 4e6f60): weather.h's five
-  `Stored_` statics (10), PC_PlantsMgr.h's two `_ProcessEntryCollisionData` (the DWARF's, 6), tag.h's `RenderCB` (2)
-  and loadingscreen.h's `bLoadingScene` (1) (hdr2, journal 2026-11-23-1400-hdr2-*). A key in the precompiled header
+  `.pch` is 19 short, to be paid after weather.h's audio headers (col's limit for 4e6f60). Only declarations of things PC
+  has count (maintainer, 2026-11-23), and there that's weather.h's five `Stored_` statics (10) and loadingscreen.h's
+  `bLoadingScene` (1). At 8 short, 52fe10, 5bd830 and 5f8180 differ, so the change is held (hdr2, journal
+  2026-11-23-1400-hdr2-*, which lists every candidate looked at). A key in the precompiled header
   that no payment can reach can be taken out of it by moving its declaration home.
 - **The headers the original's order says were precompiled** (their inlines' statics aren't at the end of the file's
   plain globals): Streaming.h, AnimManager.h, PC_PlantsMgr.h, specialfx.h, shopping.h, Renderer.h, CutsceneMgr.h,
