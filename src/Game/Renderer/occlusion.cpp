@@ -38,9 +38,17 @@ float gMaxXInOccluder;
 float gMinYInOccluder;
 float gMaxYInOccluder;
 
+// FAKEMATCH (#3962): a CCamera inline body outside Camera.h/Camera.cpp (CONTRIBUTING, #3045), as Sprite.cpp's. The
+// getter is backed: m_viewMatrix is protected in libGTASA's DWARF, and libGTASA's columns at every read here (68,
+// 93, 821, 822, 837, 838) are 3 to the right of the member spelling's. Camera.h declares it with no body (#3259)
+inline const CMatrix &CCamera::GetViewMatrix() const
+{
+    return m_viewMatrix;
+}
+
 bool CalcScreenCoors(const COccVector &In, COccVector *pResult, float *pScaleX, float *pScaleY)
 {
-    *pResult = TheCamera.m_viewMatrix * In;
+    *pResult = TheCamera.GetViewMatrix() * In;
 
     if (pResult->z > 1.0f)
     {
@@ -62,7 +70,7 @@ bool CalcScreenCoors(const COccVector &In, COccVector *pResult, float *pScaleX, 
 
 bool CalcScreenCoors(const COccVector &In, COccVector *pResult)
 {
-    *pResult = TheCamera.m_viewMatrix * In;
+    *pResult = TheCamera.GetViewMatrix() * In;
 
     if (pResult->z > 1.0f)
     {
@@ -248,8 +256,8 @@ bool COccluder::ProcessLineSegment(Int32 Pnt1, Int32 Pnt2, CActiveOccluder *pAct
     }
     else
     {
-        Diff1 = CMaths::Abs((TheCamera.m_viewMatrix * gOccluderCoors[Pnt1]).z - 1.1f);
-        Diff2 = CMaths::Abs((TheCamera.m_viewMatrix * gOccluderCoors[Pnt2]).z - 1.1f);
+        Diff1 = CMaths::Abs((TheCamera.GetViewMatrix() * gOccluderCoors[Pnt1]).z - 1.1f);
+        Diff2 = CMaths::Abs((TheCamera.GetViewMatrix() * gOccluderCoors[Pnt2]).z - 1.1f);
         Interp = Diff2 / (Diff1 + Diff2);
         CoorsPoint1 = gOccluderCoors[Pnt1] * Interp + gOccluderCoors[Pnt2] * (1.0f - Interp);
         if (!CalcScreenCoors(CoorsPoint1, &CoorsPoint1OnScreen, &ScaleX, &ScaleY))
@@ -262,8 +270,8 @@ bool COccluder::ProcessLineSegment(Int32 Pnt1, Int32 Pnt2, CActiveOccluder *pAct
     }
     else
     {
-        Diff1 = CMaths::Abs((TheCamera.m_viewMatrix * gOccluderCoors[Pnt1]).z - 1.1f);
-        Diff2 = CMaths::Abs((TheCamera.m_viewMatrix * gOccluderCoors[Pnt2]).z - 1.1f);
+        Diff1 = CMaths::Abs((TheCamera.GetViewMatrix() * gOccluderCoors[Pnt1]).z - 1.1f);
+        Diff2 = CMaths::Abs((TheCamera.GetViewMatrix() * gOccluderCoors[Pnt2]).z - 1.1f);
         Interp = Diff2 / (Diff1 + Diff2);
         CoorsPoint2 = gOccluderCoors[Pnt1] * Interp + gOccluderCoors[Pnt2] * (1.0f - Interp);
         if (!CalcScreenCoors(CoorsPoint2, &CoorsPoint2OnScreen, &ScaleX, &ScaleY))

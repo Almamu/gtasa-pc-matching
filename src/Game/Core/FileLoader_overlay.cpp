@@ -1790,6 +1790,9 @@ int32 CFileLoader::LoadVehicleObject(const char *pLine)
     char animFileName[16];
     char gameName[32];
     CVehicleModelInfo *pModel;
+    // RV (#3296): libGTASA's location lists start wheelId at a constant 0 (+0x12) and wheelScale/wheelScaleRear at 1.0f
+    // (+0x2a/+0x2e), which Android's `int32 wheelId = 0; float wheelScale = 1.0f, wheelScaleRear = 1.0f;` reproduces under
+    // r15c. Their addresses go to sscanf, so cl 13 keeps those stores (1064 bytes off from +0x15), and PC has none (cro)
     int32 wheelId;
     float wheelScale, wheelScaleRear;
     int32 wheelClass = -1;
@@ -2623,7 +2626,10 @@ void CFileLoader::LoadScene(const char *pFilename)
                     break;
                 }
 
-                // "path" sections aren't read here: the first line of one ends the file
+                // "path" sections aren't read here: the first line of one ends the file. Android has a
+                // `case LOADING_IGNORE: goto done;` (its own note calls the goto a reconstruction), which puts the case
+                // in the jump table. PC's table starts at LOADING_INSTANCES (5b8916) and tests IGNORE here (5b8a09),
+                // so PC's code rules that form out (RV)
                 if (status == LOADING_IGNORE)
                     break;
             }

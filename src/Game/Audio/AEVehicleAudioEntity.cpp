@@ -1174,13 +1174,17 @@ void CAEVehicleAudioEntity::CancelVehicleEngineSound(Int16 SoundType)
 
 void CAEVehicleAudioEntity::UpdateVehicleEngineSound(Int16 SoundType, float Frequency, float VehicleRelativeVolume)
 {
-    // FAKEMATCH (#3818): libGTASA's DWARF declares pS (3950) before Volume (3951); in that order cl 13 is 12 bytes off
-    // from +9
-    float Volume = m_fEventVolume + VehicleRelativeVolume;
-    CAESound *pS = m_EngineSounds[SoundType].SoundPtr;
+    // libGTASA's rows put the sum on its own line two below the bare declarations (3953:33/:35, the member loaded
+    // second) and the test on the member (3955:6/:32); an r15c splice of this shape gives those rows and pS's and
+    // Volume's location ranges (+8, +0x1c)
+    CAESound *pS;
+    float Volume;
 
-    if (pS)
+    Volume = VehicleRelativeVolume + m_fEventVolume;
+
+    if (m_EngineSounds[SoundType].SoundPtr)
     {
+        pS = m_EngineSounds[SoundType].SoundPtr;
         pS->SetRelativeFrequency(Frequency);
         pS->SetEmittedVolume(Volume);
     }
@@ -2567,7 +2571,7 @@ float CAEVehicleAudioEntity::GetFreqForPlayerEngineSound(cVehicleParams &vp, Int
 {
     static float GearFreqAdj[6] = {0.4f, 0.22f, 0.13f, 0.075f, 0.0f, -0.075f};
     float Freq;
-    float PitchWithHeightAdj;
+    float PitchWithHeightAdj = 0.0f;
     float BikePitchAdj = 0.0f;
     Bool8 bBackwards;
     float LeanAngle;
@@ -2650,7 +2654,9 @@ float CAEVehicleAudioEntity::GetFreqForPlayerEngineSound(cVehicleParams &vp, Int
 void CAEVehicleAudioEntity::PlaySkidSound(Int16 SurfaceSoundID, float Frequency, float VehicleRelativeVolume)
 {
     CAESound LocalSound;
-    float Volume = m_fEventVolume + VehicleRelativeVolume;
+    float Volume;
+
+    Volume = VehicleRelativeVolume + m_fEventVolume;
 
     if (m_SurfaceSoundID == SurfaceSoundID)
     {
@@ -2672,7 +2678,9 @@ void CAEVehicleAudioEntity::PlaySkidSound(Int16 SurfaceSoundID, float Frequency,
 void CAEVehicleAudioEntity::PlayRoadNoiseSound(Int16 RoadNoiseSoundID, float Frequency, float VehicleRelativeVolume)
 {
     CAESound LocalSound;
-    float Volume = m_fEventVolume + VehicleRelativeVolume;
+    float Volume;
+
+    Volume = VehicleRelativeVolume + m_fEventVolume;
 
     if (m_RoadNoiseSoundID == RoadNoiseSoundID)
     {
@@ -2707,7 +2715,9 @@ void CAEVehicleAudioEntity::PlayRoadNoiseSound(Int16 RoadNoiseSoundID, float Fre
 void CAEVehicleAudioEntity::PlayFlatTyreSound(Int16 FlatTyreSoundID, float Frequency, float VehicleRelativeVolume)
 {
     CAESound LocalSound;
-    float Volume = m_fEventVolume + VehicleRelativeVolume;
+    float Volume;
+
+    Volume = VehicleRelativeVolume + m_fEventVolume;
 
     if (m_FlatTyreSoundID == FlatTyreSoundID)
     {
@@ -2742,7 +2752,9 @@ void CAEVehicleAudioEntity::PlayFlatTyreSound(Int16 FlatTyreSoundID, float Frequ
 void CAEVehicleAudioEntity::PlayReverseSound(Int16 ReverseSoundID, float Frequency, float VehicleRelativeVolume)
 {
     CAESound LocalSound;
-    float Volume = m_fEventVolume + VehicleRelativeVolume;
+    float Volume;
+
+    Volume = VehicleRelativeVolume + m_fEventVolume;
 
     if (m_ReverseSoundID == ReverseSoundID)
     {
@@ -2781,10 +2793,12 @@ void CAEVehicleAudioEntity::ProcessVehicleFlatTyre(cVehicleParams &VehicleParams
 
     // Volume is set to -100 here and again in the else below: the original stores -100 at the start (mov [esp+10h]
     // before the switch) and -100, 1.0 and -1 again on the no-flat-tyre path, and cl never repeats a store to a
-    // local, so both are in the source. Android initialises all three here and has no else
+    // local, so both are in the source. Android initialises all three here and has no else. libGTASA's location lists
+    // start all three at these constants from +0x10, and an r15c splice of Android's initialisers with this else gives
+    // the same lists (without the initialisers, Frequency and RoadNoiseSoundID get none)
     float Volume = -100.0f;
-    float Frequency;
-    Int16 RoadNoiseSoundID;
+    float Frequency = 1.0f;
+    Int16 RoadNoiseSoundID = -1;
 
     switch (m_VehicleAudioSetting.VehicleAudioType)
     {
@@ -2943,11 +2957,16 @@ void CAEVehicleAudioEntity::ProcessReverseGear(cVehicleParams &VehicleParams)
     float fRatio;
 
     CAutomobile *pAutomobile;
-    Int16 ReverseSoundID = -1;
-    // FAKEMATCH (#3818): libGTASA's DWARF declares Frequency (5310) before Volume (5311); in that order cl 13 is 6
-    // bytes off from +1c
-    float Volume = -100.0f;
-    float Frequency = 1.0f;
+    // libGTASA's DIE orders (abstract: Volume, Frequency, ReverseSoundID; concrete: the reverse) follow the order the
+    // three are first set; an r15c splice gives both only with bare declarations at 5309-5311 and these assignments
+    // after them (the initialisers give the reverse of each)
+    Int16 ReverseSoundID;
+    float Frequency;
+    float Volume;
+
+    Volume = -100.0f;
+    Frequency = 1.0f;
+    ReverseSoundID = -1;
 
     if (VehicleParams.pVehicle->m_nVehicleFlags.bEngineOn)
     {
@@ -2994,7 +3013,7 @@ void CAEVehicleAudioEntity::ProcessVehicleSkidding(cVehicleParams &VehicleParams
     float fGasPedalAudioRevs;
     Int16 SurfaceSoundID = -1;
     float Frequency = 1.0f;
-    float Volume;
+    float Volume = -100.0f;
     float VolumeAdjustment = 0.0f;
     float *pWheelCounts;
 
@@ -4024,14 +4043,17 @@ void CAEVehicleAudioEntity::ProcessNitro(cVehicleParams &vp)
 
         m_bNitroOnLastFrame = TRUE;
     }
+    // libGTASA's two stores below are line-0 rows (copies merged) and its test is at `else if (`'s column: each arm
+    // has its own copy
+    else if (m_bNitroOnLastFrame)
+    {
+        StopGenericEngineSound(AE_SOUND_NITRO1);
+        StopGenericEngineSound(AE_SOUND_NITRO2);
+        m_bNitroOnLastFrame = FALSE;
+        m_CurrentNitroRatio = -1.0f;
+    }
     else
     {
-        if (m_bNitroOnLastFrame)
-        {
-            StopGenericEngineSound(AE_SOUND_NITRO1);
-            StopGenericEngineSound(AE_SOUND_NITRO2);
-        }
-
         m_bNitroOnLastFrame = FALSE;
         m_CurrentNitroRatio = -1.0f;
     }
@@ -5023,8 +5045,8 @@ void CAEVehicleAudioEntity::ProcessPlayerVehicleEngine(cVehicleParams &vp)
 
 void CAEVehicleAudioEntity::ProcessDummyStateTransition(Int16 NewState, float fRatio, cVehicleParams &vp)
 {
-    float Volume;
-    float Frequency;
+    float Volume = -100.0f;
+    float Frequency = 1.0f;
 
     m_TimeLastServiced = CTimer::GetTimeInMilliseconds();
 
@@ -6860,6 +6882,9 @@ void CAEVehicleAudioEntity::ProcessPlayerTrainBrakes(cVehicleParams &VehiclePara
 
     CTrain *pTrain = (CTrain *)VehicleParams.pVehicle;
 
+    // FAKEMATCH (#3818): libGTASA's location list starts fLinearSpeed at a constant 0 from +0x20, which Android's `float
+    // fLinearSpeed = 0.0f;` with no else reproduces under r15c; this if/else gives no constant range there. Android's
+    // form is 29 bytes off from +0xf under cl 13
     float fLinearSpeed;
 
     if (!pTrain->m_nTrainFlags.bDerailed)

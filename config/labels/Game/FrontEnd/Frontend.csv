@@ -1,7 +1,4 @@
 label,base,offset
-CPad__DPadDownJustDown,__placed_f53eea0,0
-CPad__DPadLeftJustDown,__placed_f53eee0,0
-CPad__DPadUpJustDown,__placed_f53ee60,0
 CSettings__SetDrawDistance,__placed_f572ea0,0
 _ZN12CMenuManager10DrawWindowERK5CRectPch5CRGBAhh,__placed_f573ee0,0
 _ZN12CMenuManager10InitialiseEv,__placed_f5744d0,0
@@ -66,9 +63,6 @@ _sub_573C90,__placed_f573c90,0
 _sub_574330,__placed_f574330,0
 _sub_574340,__placed_f574340,0
 loc_4410f4,__placed_f4410e0,20
-loc_53ee74,__placed_f53ee60,20
-loc_53eeb4,__placed_f53eea0,20
-loc_53eef4,__placed_f53eee0,20
 loc_572dc7,__placed_f572db0,23
 loc_572dea,__placed_f572dd0,26
 loc_572e0a,__placed_f572df0,26

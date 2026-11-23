@@ -38,6 +38,8 @@
 
 Int16 CAEAudioHardware::AllocateChannels(UInt16 NumChannels)
 {
+    int ChannelsAllocated;
+
     // an early return when there aren't enough channels: the copy inlined into CAudioEngine::Initialise then keeps the
     // found-a-slot block right after the loop, as the original does
     if (NumChannels > m_nAvailableChannels || NumChannels < 1)
@@ -49,14 +51,14 @@ Int16 CAEAudioHardware::AllocateChannels(UInt16 NumChannels)
     // the <= 0 into an unsigned 16-bit test and reads the element again for the step
     for (int Channel = 0; Channel < 64;)
     {
-        int ChannelsInUse = m_ClientChannelAllocationList[Channel];
-        if (ChannelsInUse <= 0)
+        ChannelsAllocated = m_ClientChannelAllocationList[Channel];
+        if (ChannelsAllocated <= 0)
         {
             m_ClientChannelAllocationList[Channel] = NumChannels;
             m_nAvailableChannels -= NumChannels;
             return Channel;
         }
-        Channel += ChannelsInUse;
+        Channel += ChannelsAllocated;
     }
 
     return -1;
@@ -446,7 +448,7 @@ signed char *CAEAudioEntity::m_pAudioEventVolumes;
 // stored before TrackID give their inlined copies the original's layout and order.
 Bool8 CAudioEngine::Initialise()
 {
-    int32 hFile;
+    int32 hFile = 0;
     int BytesRead;
 
     CLoadingScreen::Pause();

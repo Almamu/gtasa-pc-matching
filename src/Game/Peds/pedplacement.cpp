@@ -90,7 +90,8 @@ bool CPedPlacement::FindZCoorForPed(CVector *pCoors)
                                     false, true, false, NULL))
         Z2 = TestColPoint.GetPosition().z;
 
-    MaxZ = CMaths::Max(Z1, Z2);
+    // MAX, not CMaths::Max: libGTASA's DWARF has no inlined call here, and row 143 has the vmax at one column (9)
+    MaxZ = MAX(Z1, Z2);
 
     if (MaxZ > -99.0f)
     {

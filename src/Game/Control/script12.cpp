@@ -81,8 +81,6 @@
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (84a960-84aa00, #383)
 #include "../Vehicles/handlingMgr.h"
 
-#define strcasecmp stricmp
-
 // Maths.h's DEGTORAD: its outer brackets change how cl schedules the product, and the original's conversions in this
 // file need them; libGTASA's rows 3380:16, 3381:16, 3382:16 and 3712:17 put the multiply and the divide in one column
 // (was written out, `x * PI / 180.0f`)
@@ -284,6 +282,9 @@ Int8 CRunningScript::ProcessCommands2200To2299(Int32 CurrCommand)
         return 0;
     case COMMAND_TASK_USE_CLOSEST_MAP_ATTRACTOR:
     {
+        // FAKEMATCH (#3818): libGTASA's DWARF declares pNearestEffect/pNearestEntity in vPos's block (636/637), and its
+        // rows there are the NULL stores: Android's `C2dEffect *pNearestEffect = NULL;` at the stores below. Declared
+        // there, cl 13's frame changes (1232 bytes off from +17)
         C2dEffect *pNearestEffect;
         CEntity *pNearestEntity;
         CollectParameters(6);

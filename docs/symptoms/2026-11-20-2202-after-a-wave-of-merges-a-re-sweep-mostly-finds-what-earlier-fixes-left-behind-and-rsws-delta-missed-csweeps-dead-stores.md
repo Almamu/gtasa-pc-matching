@@ -38,3 +38,17 @@ mapped the same way
 ([11-21-0714](2026-11-21-0714-a-one-line-inline-just-above-a-header-function-fools-a-brace-balance-end-search-so-map-both-ends-through-the-diff.md)).
 `ldelta2.py`'s halves must be run one at a time: with `HALVES="ae fw h"` the header half's error records overwrite
 the .cpp halves' (one record per address).
+
+**Two more checks per merged change (rsw11, #3940).** The per-PR re-sweeps compare each changed function before and
+after its commit (`~/.cache/gtasa-pc/fm/rsw11/kit/`, `chg.py`: 130 pairs over 17 commits). rsw11 added `rowset.py`,
+which lists, before and after, the lines that carry rows: our row lines that line-diff maps to no libGTASA line, and
+libGTASA row lines that no line of ours maps to. A count that rises flags a spelling that adds or loses a row the hunk
+counts can miss. It flagged only Almamu's #3916 Pad write-outs (one more unmapped libGTASA line each in
+ConversationYes/NoJustDown and CycleCameraModeDownJustDown), which rest on PC LINK evidence. rsw11 also listed icl's
+miss and extra records, which `sum.py` doesn't count. That's how it found the GetRwObject record that gvm's member
+spelling had left unpaired in script10's command
+([11-23-1237](2026-11-23-1237-a-getter-against-a-member-read-is-settled-by-a-main-file-row-at-the-members-load-column-not-by-a-missing-inlined-record.md)).
+`cover.py` lists diff hunks outside every changed function, so moves of macros, comments and declarations aren't
+mistaken for function changes. A residual that a rename exposes is read in
+[11-23-1015](2026-11-23-1015-declare-locals-in-the-order-and-place-libgtasas-decl-lines-and-scopes-show-not-in-the-die-order-of-a-one-line-declaration.md)'s
+last paragraphs.

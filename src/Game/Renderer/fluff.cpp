@@ -77,8 +77,10 @@ void CMovingThings::Render()
 
 void CPlaneTrail::Init()
 {
-    for (Int32 C = 0; C < 16; C++)
-        aTimeWhenAdded[C] = 0;
+    Int32 Point;
+
+    for (Point = 0; Point < 16; Point++)
+        aTimeWhenAdded[Point] = 0;
 }
 
 void CPlaneTrail::Render(float WeatherAlpha)
@@ -98,7 +100,9 @@ void CPlaneTrail::Render(float WeatherAlpha)
                 aTimeWhenAdded[Segment] = 0;
             else if (aTimeWhenAdded[Segment])
             {
-                Alpha2 = Alpha * CMaths::Min(1.0f, (30000.0f - Age) / 10000.0f);
+                // MIN, not CMaths::Min: libGTASA's DWARF has no inlined call here, and row 2416 has the conversion,
+                // subtract, divide and vmin at one column (24)
+                Alpha2 = Alpha * MIN(1.0f, (30000.0f - Age) / 10000.0f);
                 RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[PointsOnLine], 255, 255, 255, Alpha2);
                 RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[PointsOnLine], aPoints[Segment].x, aPoints[Segment].y,
                                    aPoints[Segment].z);
@@ -313,12 +317,12 @@ void CEscalator::AddThisOne(const CVector &ArgPoint1, const CVector &ArgPoint2, 
     Point3.z -= ZShift;
     Point4.z -= ZShift;
 
-    LengthB = (Point1 - Point2).Magnitude();
-    LengthA = (Point2 - Point3).Magnitude();
+    LengthA = (Point1 - Point2).Magnitude();
+    LengthB = (Point2 - Point3).Magnitude();
     LengthC = (Point3 - Point4).Magnitude();
 
-    NumNormalStepsNeeded = LengthA / 0.4f + 1.0f;
-    NumBiggerStepsNeeded1 = 1 + (Int32)(LengthB / 3.2f);
+    NumNormalStepsNeeded = 1 + LengthB / 0.4f;
+    NumBiggerStepsNeeded1 = 1 + (Int32)(LengthA / 3.2f);
     NumBiggerStepsNeeded2 = 1 + (Int32)(LengthC / 3.2f);
 
     Forward = ArgPoint1 - ArgPoint2;

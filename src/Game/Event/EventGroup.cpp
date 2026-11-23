@@ -68,7 +68,7 @@ CEvent *CEventGroup::Add(CEvent &rEvent, const bool bForcePersistence)
     if (m_pPed)
     {
         bool bInformGroup = false;
-        bool bWillRespond = true;
+        bool bAcceptEvent = true;
         bool bInformFrnds = false;
         bool bLookAt = false;
         if (rEvent.HasEditableResponse())
@@ -82,7 +82,7 @@ CEvent *CEventGroup::Add(CEvent &rEvent, const bool bForcePersistence)
             rEventEditableResponse.ComputeResponseTaskType(m_pPed, false);
             if (!rEventEditableResponse.WillRespond() &&
                 !(rEvent.GetEventType() == CEventTypes::EVENT_DAMAGE && rEventEditableResponse.m_bWitnessedFirstHand))
-                bWillRespond = false;
+                bAcceptEvent = false;
         }
         if (!rEvent.AffectsPed(m_pPed))
             return NULL;
@@ -99,7 +99,7 @@ CEvent *CEventGroup::Add(CEvent &rEvent, const bool bForcePersistence)
             rEventEditableResponse.InformVehicleOccupants(m_pPed);
         }
         m_pPed->GetPedIntelligence()->RecordEventForScript(rEvent.GetEventType(), rEvent.GetEventPriority());
-        if (!bWillRespond)
+        if (!bAcceptEvent)
             return NULL;
     }
     if (m_iNoOfEvents < MAX_NUM_EVENTS)
@@ -315,16 +315,16 @@ void CEventGlobalGroup::AddEventsToGroup(CPedGroup *pPedGroup)
 
 float CEventGlobalGroup::GetSoundLevel(CEntity *pCause, CVector &vecPos)
 {
-    float fSoundLevel = 0.0f;
+    float fNoiseTotal = 0.0f;
+    float fEventNoise = 0.0f;  // libGTASA's location list holds 0 from the prologue (+0xe), as fNoiseTotal's
     for (int i = 0; i < m_iNoOfEvents; i++)
     {
-        CEntity *pSource = m_events[i]->GetSourceEntity();
-        if (pSource == pCause || !pCause)
+        if (m_events[i]->GetSourceEntity() == pCause || !pCause)
         {
-            float fLevel = m_events[i]->GetSoundLevel(pCause, vecPos);
-            if (fLevel > 0.0f)
-                fSoundLevel += CEvent::CalcSoundLevelIncrement(fSoundLevel, fLevel);
+            fEventNoise = m_events[i]->GetSoundLevel(pCause, vecPos);
+            if (fEventNoise > 0.0f)
+                fNoiseTotal += CEvent::CalcSoundLevelIncrement(fNoiseTotal, fEventNoise);
         }
     }
-    return fSoundLevel;
+    return fNoiseTotal;
 }

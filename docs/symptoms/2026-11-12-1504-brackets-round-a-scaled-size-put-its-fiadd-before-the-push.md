@@ -13,11 +13,11 @@ three instructions move per sum. `Render2dStuff` (53e230, #161) was 27 bytes off
 **Cause:** brackets round the product, `half + (k * (screen / 448.0f))`, as a scale macro's body gives them:
 
 ```cpp
-#define HUD_Y(a) ((a) * (RsGlobal.screenHeight / 448.0f))
-CSprite2d::DrawRect(CRect(0.0f, RsGlobal.screenHeight / 2 + HUD_Y(170.0f), RsGlobal.screenWidth, RsGlobal.screenHeight), black);
+#define SCREEN_SCALE_Y(a) ((a) * ((float)RsGlobal.screenHeight / 448.0f))
+CSprite2d::DrawRect(CRect(0.0f, RsGlobal.screenHeight / 2 + SCREEN_SCALE_Y(170.0f), RsGlobal.screenWidth, RsGlobal.screenHeight), black);
 ```
 
-The function matched with the six scaled sizes written through hud.cpp's `HUD_X`/`HUD_Y` (the subtractions were already
+The function matched with the six scaled sizes written through skeleton.h's `SCREEN_SCALE_X`/`SCREEN_SCALE_Y` (the subtractions were already
 the original's and stay so). Measured in a scratch file with cl 13.00.9466 at `/O2 /Gy /GX /MT`, four `DrawRect` calls
 of `CRect` temporaries: without the brackets each `fiadd` follows a push; with them it follows its store, as in the
 original. Unchanged without the brackets: `/G3` to `/G7` and `/GB`, the call's parameters the other way round, a named

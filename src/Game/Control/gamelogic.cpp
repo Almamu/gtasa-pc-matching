@@ -339,7 +339,9 @@ void CGameLogic::Update()
         // else status 2
         if (!CTheScripts::IsPlayerOnAMission() && !pPlayerInfo->m_nBustedAudioStatus)
         {
-            Int32 RandomInt = CGeneral::GetRandomNumberInRange(0, 4);
+            Int32 RandomInt;
+
+            RandomInt = CGeneral::GetRandomNumberInRange(0, 4);
             if (RandomInt == 0)
             {
                 pPlayerInfo->m_nBustedAudioStatus = 1;
@@ -1139,7 +1141,7 @@ void CGameLogic::UpdateSkip()
     case SK_FADEOUT:
         if (CTimer::GetTimeInMilliseconds() > SkipTimer)
         {
-            float Distance;
+            float Distance = 0.0f;
             CVector2D Temp;
 
             CTimer::Suspend();

@@ -253,7 +253,7 @@ b6ff64,src/Game/Core/Camera.cpp,?PreviousBeta@?1??KeepTrackOfTheSpeed@CCam@@QAEX
 b6ff68,src/Game/Core/Camera.cpp,?PreviousUp@?1??KeepTrackOfTheSpeed@CCam@@QAEXABVCVector@@00ABM11@Z@4V3@A,12,00
 b6ff74,src/Game/Core/Camera.cpp,?PreviousTarget@?1??KeepTrackOfTheSpeed@CCam@@QAEXABVCVector@@00ABM11@Z@4V3@A,12,00
 b6ff80,src/Game/Core/Camera.cpp,?PreviousSource@?1??KeepTrackOfTheSpeed@CCam@@QAEXABVCVector@@00ABM11@Z@4V3@A,12,00
-b6ff8c,src/Game/Core/Camera.cpp,?$S16@?1??KeepTrackOfTheSpeed@CCam@@QAEXABVCVector@@00ABM11@Z@4IA,4,00
+b6ff8c,src/Game/Core/Camera.cpp,?$S37@?1??KeepTrackOfTheSpeed@CCam@@QAEXABVCVector@@00ABM11@Z@4IA,4,00
 b6ff90,src/Game/Core/Camera.cpp,?gLastRWCameraRight@?3??CopyCameraMatrixToRWCam@CCamera@@QAEX_N@Z@4VCVector@@A,12,00
 b6ff9c,src/Game/Core/Camera.cpp,?gLastRWCameraUp@?3??CopyCameraMatrixToRWCam@CCamera@@QAEX_N@Z@4VCVector@@A,12,00
 b6ffa8,src/Game/Core/Camera.cpp,?gLastRWCameraAt@?3??CopyCameraMatrixToRWCam@CCamera@@QAEX_N@Z@4VCVector@@A,12,00

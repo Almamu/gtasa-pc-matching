@@ -60,8 +60,6 @@
 #include "../Vehicles/handlingMgr.h"
 #include "../Vehicles/train.h"
 
-#define strcasecmp stricmp
-
 // Maths.h's DEGTORAD: its outer brackets change how cl schedules the product, and the original's conversions in this
 // file need them; libGTASA's rows 3794:10, 4333:54, 4334:58, 5548:37 and 2207:24 put the multiply and the divide in one
 // column (was `x * (PI / 180.0f)` in 2000To2099's heading)
@@ -1519,16 +1517,15 @@ Int8 CRunningScript::ProcessCommands2000To2099(Int32 CurrCommand)
         pVehicle->ApplyForce(TempVec, TempCoors, true);
         return 0;
     case COMMAND_IS_INT_LVAR_EQUAL_TO_INT_VAR:
-        // the locals' names are the DWARF's, the other way round: pGlobalVar holds the LVAR operand
-        pGlobalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
-        pLocalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
-        UpdateCompareFlag(*pLocalVar == *pGlobalVar);
+        pLocalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
+        pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
+        UpdateCompareFlag(*pGlobalVar == *pLocalVar);
         return 0;
     case COMMAND_IS_FLOAT_LVAR_EQUAL_TO_FLOAT_VAR:
-        pGlobalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
-        pLocalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
+        pLocalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
+        pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
         LatestCmpFlagResult = TRUE;
-        if (*(float *)pLocalVar != *(float *)pGlobalVar)
+        if (*(float *)pGlobalVar != *(float *)pLocalVar)
         {
             LatestCmpFlagResult = FALSE;
         }

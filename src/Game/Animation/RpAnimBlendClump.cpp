@@ -235,8 +235,9 @@ bool RpAnimBlendClumpIsInitialized(RpClump *pClump)
 CAnimBlendAssociation *RpAnimBlendClumpAddAssociation(RpClump *pClump, CAnimBlendAssociation *pAssociation,
                                                       uint32 PlayFlags, float fStartTime, float fBlendAmount)
 {
-    CAnimBlendClumpData *pAnimBlendClump = RPANIMBLENDCLUMPDATAPTR(pClump);
+    CAnimBlendClumpData *pAnimBlendClump;
 
+    pAnimBlendClump = RPANIMBLENDCLUMPDATAPTR(pClump);
     AddListLink(&pAnimBlendClump->m_list, pAssociation->GetList());
 
     pAssociation->Start(fStartTime);

@@ -48,6 +48,71 @@ float CTaskSimplePlayerOnFoot::SPRINT_TAPADD = 4.0f;
 float CTaskSimplePlayerOnFoot::SPRINT_HOLDSUB = 0.7f;
 float CTaskSimplePlayerOnFoot::SPRINT_RELEASESUB = 0.2f;
 
+// Android's, ahead of PlayerControlFighter (its TaskPlayer.cpp:810-811; libGTASA's DWARF :1015-1016), unread on PC as on
+// mobile: the exe's .data has them between the statics above and the swim ones (8d2fb0)
+float FIGHTER_STICK_BACKWARD_LIMIT = 0.75f;
+float FIGHTER_STICK_TURNONSPOT_LIMIT = 0.4f;
+
+// Android's, right before CTaskSimpleSwim's constructor (its TaskPlayer.cpp:1280-1291): they follow in the file's .data
+// (8d2fb8), in definition order
+float CTaskSimpleSwim::SWIM_BREAST_FORCE = 0.1f;
+float CTaskSimpleSwim::SWIM_CRAWL_FORCE = 0.3f;
+float CTaskSimpleSwim::SWIM_STOP_TIME = 15.0f;
+float CTaskSimpleSwim::SWIM_DIVE_UNDER_ANGLE = -35.0f;
+float CTaskSimpleSwim::SWIM_CRAWL_THRESHOLD = 5.0f;
+float CTaskSimpleSwim::SWIM_CRAWL_TAPADD = 4.0f;
+float CTaskSimpleSwim::SWIM_CRAWL_HOLDSUB = 0.7f;
+float CTaskSimpleSwim::SWIM_CRAWL_RELEASESUB = 0.2f;
+float CTaskSimpleSwim::SWIM_UWATER_THRESHOLD = 1.0f;
+float CTaskSimpleSwim::SWIM_UWATER_TAPADD = 4.0f;
+float CTaskSimpleSwim::SWIM_UWATER_HOLDSUB = 0.5f;
+float CTaskSimpleSwim::SWIM_UWATER_RELEASESUB = 0.5f;
+
+// .rdata, before the swim ranges
+const float FIGHTER_LOCKON_BREAKFIGHT_DISTSQR = 16.0f;
+const float FIGHTER_NOLOCK_BREAKFIGHT_COUNTER = 2000.0f;
+
+// .rdata, by this file's vtables: Android's are TweakFloats
+static const float SWIM_AI_TARGET_RANGE = 1.0f;
+static const float SWIM_PLAYER_TARGET_RANGE = 0.5f;
+
+// .rdata: the DWARF's tweak values, declared before ProcessControlInput in this order (Android's TweakFloats)
+static const float SWIM_HEADING_RATE = -0.03f;
+static const float SWIM_HEADING_RATE_2PLAYER = 0.08f;
+static const float SWIM_PITCH_RATE = 0.02f;
+static const float SWIM_ROLL_RATE = 0.04f;
+static const float SWIM_TORSO_ROLL_RATE = 0.08f;
+static const float SWIM_TORSO_PITCH_RATE = -0.08f;
+static const float SURFACE_ROLL_RATE = 0.04f;
+static const float SURFACE_TORSO_ROLL_RATE = 0.08f;
+static const float SURFACE_TORSO_PITCH_RATE = 0.04f;
+static const float SURFACE_DIVE_ANGLE_MULT = 1.0f;
+static const float SWIM_PITCHROLL_SCALE_MAX = 0.5f;
+static const float SWIM_ROLL_RETURN_RATE = 0.95f;
+static const float SWIM_TORSO_RETURN_RATE = 0.92f;
+static const float SWIM_TRANSITION_RETURN_RATE = 0.95f;
+static const float SWIM_DIVE_GO_VERT = 0.001f;
+
+// .rdata (Android's TweakFloats)
+static const float SWIM_JUMP_LAUNCH_FORCE = 8.0f;
+static const float SWIM_JUMP_TIME_TO_ADD_GRAB_ANIM = 0.25f;
+
+// .rdata, the swim heights and resistance tweaks (Android's TweakFloats)
+static const float SWIM_IDLE_HEIGHT_BELOW_WATER = 0.55f;
+static const float SWIM_BREAST_HEIGHT_BELOW_WATER = 0.4f;
+static const float SWIM_CRAWL_HEIGHT_BELOW_WATER = 0.2f;
+// Android's is 0.0075f
+static const float SWIM_UWATER_FLOAT_UP = 0.01f;
+// libGTASA's DWARF gap at :2607, where PC's own .rdata copy sits (not a __real@): a TweakFloat mobile doesn't read
+// real name unknown: named from its use in CTaskSimpleSwim::ProcessSwimmingResistance (was unk_8708d0)
+static const float SWIM_WATER_RESISTANCE_BASE = 0.9f;
+static const float SWIM_BUOYANCY_BOB_SPEED_LIMIT = 0.1f;
+static const float SWIM_BUOYANCY_BOB_RATE = 0.02f;
+static const float SWIM_IN_AIR_PRETEND_GRAB_UP_FORCE = 0.3f;
+static const float SWIM_SURFACE_ROT_MULT = 0.002f;
+static const float SWIM_SURFACE_ROT_CAP = 0.05f;
+static const float SWIM_SURFACE_UWATER_HEIGHT = 0.65f;
+
 CTaskSimplePlayerOnFoot::CTaskSimplePlayerOnFoot()
     : CTaskSimple(),
       m_nPlayerIdlesAnimBlock(CAnimManager::GetAnimationBlockIndex("playidles")),
@@ -120,26 +185,6 @@ bool CTaskSimplePlayerOnFoot::MakeAbortable(CPed *pPed, const int iPriority, con
     }
     return bReturn;
 }
-
-// Android's, ahead of PlayerControlFighter (its TaskPlayer.cpp:810-811; libGTASA's DWARF :1015-1016), unread on PC as on
-// mobile: the exe's .data has them between the statics above and the swim ones (8d2fb0)
-float FIGHTER_STICK_BACKWARD_LIMIT = 0.75f;
-float FIGHTER_STICK_TURNONSPOT_LIMIT = 0.4f;
-
-// Android's, right before CTaskSimpleSwim's constructor (its TaskPlayer.cpp:1280-1291): they follow in the file's .data
-// (8d2fb8), in definition order
-float CTaskSimpleSwim::SWIM_BREAST_FORCE = 0.1f;
-float CTaskSimpleSwim::SWIM_CRAWL_FORCE = 0.3f;
-float CTaskSimpleSwim::SWIM_STOP_TIME = 15.0f;
-float CTaskSimpleSwim::SWIM_DIVE_UNDER_ANGLE = -35.0f;
-float CTaskSimpleSwim::SWIM_CRAWL_THRESHOLD = 5.0f;
-float CTaskSimpleSwim::SWIM_CRAWL_TAPADD = 4.0f;
-float CTaskSimpleSwim::SWIM_CRAWL_HOLDSUB = 0.7f;
-float CTaskSimpleSwim::SWIM_CRAWL_RELEASESUB = 0.2f;
-float CTaskSimpleSwim::SWIM_UWATER_THRESHOLD = 1.0f;
-float CTaskSimpleSwim::SWIM_UWATER_TAPADD = 4.0f;
-float CTaskSimpleSwim::SWIM_UWATER_HOLDSUB = 0.5f;
-float CTaskSimpleSwim::SWIM_UWATER_RELEASESUB = 0.5f;
 
 CTaskSimpleSwim::CTaskSimpleSwim(const CVector *pTargetPos, CPed *pTargetPed)
     : CTaskSimple(),
@@ -216,136 +261,6 @@ void CTaskSimpleSwim::DestroyFxSystem()
     {
         m_pFxSys->Kill();
         m_pFxSys = NULL;
-    }
-}
-
-// PC has no m_nLastParticleTime: the wake and the bubbles aren't held back to one every 100ms
-void CTaskSimpleSwim::ProcessEffects(CPed *pPed)
-{
-    CVector ripplePos = pPed->GetPosition() + 0.4f * pPed->GetForward();
-    if (pPed->GetPlayerData())
-        ripplePos.z = pPed->GetPlayerData()->m_waterHeight;
-    else
-        ripplePos.z += 0.5f;
-
-    if (m_nSwimState == SWIM_IDLE)
-    {
-        RwMatrix *pMat = RwMatrixCreate();
-        pMat->pos.x = ripplePos.x;
-        pMat->pos.y = ripplePos.y;
-        pMat->pos.z = ripplePos.z;
-        RwMatrixUpdate(pMat);
-        if (m_pFxSys == NULL)
-            CreateFxSystem(pPed, pMat);
-        if (m_pFxSys)
-        {
-            m_pFxSys->SetMatrix(pMat);
-            m_pFxSys->SetLocalParticles(true);
-        }
-        RwMatrixDestroy(pMat);
-    }
-    else
-        DestroyFxSystem();
-
-    // PC tests the dive after the strokes
-    if (m_nSwimState != SWIM_DIVE)
-        m_playedDiveSplash = false;
-    {
-        if (m_nSwimState == SWIM_BREAST || m_nSwimState == SWIM_CRAWL)
-        {
-            CVector forward = pPed->GetMatrix().GetForward();
-            float angle = CGeneral::GetAngleBetweenPoints(forward.x, forward.y, 0.0f, 0.0f);
-            angle = CGeneral::LimitAngle(angle) + 180.0f;
-            FxPrtMult_c fxMults(1.0f, 1.0f, 1.0f, 0.2f, 0.4f, 0.0f, 0.5f);
-            CVector vel(0.0f, 0.0f, 0.0f);
-            g_fx.m_fxSysWake->AddParticle(&ripplePos, &vel, 0.0f, &fxMults, angle, 1.2f, 0.6f, false);
-            pPed->m_PedAudioEntity.AddAudioEvent(AUDIO_EVENT_PED_SWIM_WAKE, 0.0f, 1.0f, NULL, 0, 0, 0);
-
-            if (m_nSwimState == SWIM_CRAWL)
-            {
-                RpHAnimHierarchy *pHierarchy = GetAnimHierarchyFromSkinClump((RpClump *)pPed->GetRwObject());
-                int32 boneId = RpHAnimIDGetIndex(pHierarchy, BONETAG_R_HAND);
-                RwV3d *pRHandPos = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[boneId].pos;
-                boneId = RpHAnimIDGetIndex(pHierarchy, BONETAG_L_HAND);
-                RwV3d *pLHandPos = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[boneId].pos;
-                boneId = RpHAnimIDGetIndex(pHierarchy, BONETAG_R_FOOT);
-                RwV3d *pRFootPos = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[boneId].pos;
-                boneId = RpHAnimIDGetIndex(pHierarchy, BONETAG_L_FOOT);
-                RwV3d *pLFootPos = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[boneId].pos;
-
-                float pedZ = pPed->GetPosition().z;
-                if (CMaths::Abs(pRHandPos->z - pedZ) < 0.05f)
-                {
-                    FxSystem_c *fxSysPtr = g_fxMan.CreateFxSystem("water_swim", pRHandPos, NULL, false);
-                    if (fxSysPtr)
-                    {
-                        fxSysPtr->PlayAndKill();
-                        pPed->m_PedAudioEntity.AddAudioEvent(AUDIO_EVENT_PED_SWIM_STROKE_SPLASH, 0.0f, 1.0f, NULL, 0, 0,
-                                                             0);
-                    }
-                }
-                if (CMaths::Abs(pLHandPos->z - pedZ) < 0.05f)
-                {
-                    FxSystem_c *fxSysPtr = g_fxMan.CreateFxSystem("water_swim", pLHandPos, NULL, false);
-                    if (fxSysPtr)
-                    {
-                        fxSysPtr->PlayAndKill();
-                        pPed->m_PedAudioEntity.AddAudioEvent(AUDIO_EVENT_PED_SWIM_STROKE_SPLASH, 0.0f, 1.0f, NULL, 0, 0,
-                                                             0);
-                    }
-                }
-                if (CMaths::Abs(pRFootPos->z - pedZ) < 0.05f)
-                {
-                    FxSystem_c *fxSysPtr = g_fxMan.CreateFxSystem("water_swim", pRFootPos, NULL, false);
-                    if (fxSysPtr)
-                    {
-                        fxSysPtr->PlayAndKill();
-                        pPed->m_PedAudioEntity.AddAudioEvent(AUDIO_EVENT_PED_SWIM_STROKE_SPLASH, 0.0f, 1.0f, NULL, 0, 0,
-                                                             0);
-                    }
-                }
-                if (CMaths::Abs(pLFootPos->z - pedZ) < 0.05f)
-                {
-                    FxSystem_c *fxSysPtr = g_fxMan.CreateFxSystem("water_swim", pLFootPos, NULL, false);
-                    if (fxSysPtr)
-                    {
-                        fxSysPtr->PlayAndKill();
-                        pPed->m_PedAudioEntity.AddAudioEvent(AUDIO_EVENT_PED_SWIM_STROKE_SPLASH, 0.0f, 1.0f, NULL, 0, 0,
-                                                             0);
-                    }
-                }
-            }
-        }
-        else if (m_nSwimState == SWIM_DIVE)
-        {
-            if (!m_playedDiveSplash)
-            {
-                CVector splashPos = ripplePos;
-                g_fx.TriggerWaterSplash(splashPos);
-                m_playedDiveSplash = true;
-                pPed->m_PedAudioEntity.AddAudioEvent(AUDIO_EVENT_PED_SWIM_DIVE_SPLASH, 0.0f, 1.0f, NULL, 0, 0, 0);
-            }
-        }
-        else if (m_nSwimState == SWIM_UNDERWATER)
-        {
-            int32 chance = 5;
-            if (pPed->IsPlayer())
-            {
-                float fBreathRatio =
-                    pPed->GetPlayerData()->m_fBreath / CStats::GetFatAndMuscleModifier(STAT_MODIFIER_BREATH_UNDERWATER);
-                chance = (100.0f - fBreathRatio * 100.0f) / 3.0f;
-            }
-            if (CGeneral::GetRandomNumberInRange(0, 100) < chance)
-            {
-                RpHAnimHierarchy *pHierarchy = GetAnimHierarchyFromSkinClump((RpClump *)pPed->m_pRwObject);
-                // node 3 of the skin hierarchy: the head (headPos), by index, not through RpHAnimIDGetIndex
-                RwMatrix *pNodeMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[3];
-                CVector headPos(pNodeMatrix->pos);
-                static FxPrtMult_c fxMults(1.0f, 1.0f, 1.0f, 0.25f, 0.3f, 0.0f, 0.5f);
-                CVector vel(0.0f, 0.0f, 2.0f);
-                g_fx.m_fxSysBubble->AddParticle(&headPos, &vel, 0.0f, &fxMults, -1.0f, 1.2f, 0.6f, false);
-            }
-        }
     }
 }
 
@@ -941,6 +856,9 @@ LOOK_AT:
                 g_ikChainMan.LookAt("ProcPlyrWeapon", pPlayerPed, currTarget, 9999999, boneTag, NULL, false, 0.25f, 500,
                                     3, false);
             }
+            // the original's goto, not Android's `m_lastLookAtEntity = currTarget; return;` (an r15c splice): libGTASA
+            // has one store row, on a real line (895:21), which a single store gives; Android's two stores merge into
+            // a line-0 row. Android's form is also 3 bytes longer under cl
             goto SET_LAST;
         }
     }
@@ -951,96 +869,6 @@ LOOK_AT:
 SET_LAST:
     m_lastLookAtEntity = currTarget;
 }
-
-// The search for a playing idle is a while loop: written as a for loop, cl inlines CGeneral::GetRandomNumberInRange(0,
-// 4) after it (weighted 45 against inlT 74), where the original calls its copy at 407180 (89 as a while).
-void CTaskSimplePlayerOnFoot::PlayIdleAnimations(CPlayerPed *pPlayerPed)
-{
-    CAnimBlendAssociation *pAnim;
-    CPad *pPad = pPlayerPed->GetPadFromPlayer();
-
-    if (CWorld::Players[0].pPed && CWorld::Players[1].pPed)
-        return;
-
-    if (TheCamera.m_WideScreenOn || pPlayerPed->m_nPedFlags.bIsDucking || pPlayerPed->m_nPedFlags.bUsingMobilePhone ||
-        pPlayerPed->GetPedIntelligence()->GetTaskHold(false) || pPad->IsDisabled() ||
-        pPlayerPed->GetMoveState() > PEDMOVE_STILL ||
-        (pPlayerPed->m_motionAnimGroup != ANIM_PLAYER_PED && pPlayerPed->m_motionAnimGroup != ANIM_PLAYER_FAT_PED &&
-         pPlayerPed->m_motionAnimGroup != ANIM_PLAYER_MUSCLE_PED))
-        pPad->SetInputOccured();
-
-    // RV (#3296): libGTASA's aIdleAnims is a function-local static (DW_OP_addr, 933), but PC builds it on the stack,
-    // and `static const` gives other bytes (sta, rvn, 2026-11-21)
-    const int32 aIdleAnims[4][2] = {{ANIM_PLAYER_IDLE1, ANIM_PLAYER_IDLES_PED},
-                              {ANIM_PLAYER_IDLE2, ANIM_PLAYER_IDLES_PED},
-                              {ANIM_PLAYER_IDLE3, ANIM_PLAYER_IDLES_PED},
-                              {ANIM_PLAYER_IDLE4, ANIM_PLAYER_IDLES_PED}};
-    static int32 timeLastIdlePlayed = 0;
-    static int32 lastIdlePlayed = -1;
-    CAnimBlock *pAnimBlock = &CAnimManager::ms_aAnimBlocks[m_nPlayerIdlesAnimBlock];
-    bool bFoundAnim;
-    int32 howLongAgo = pPad->InputHowLongAgo();
-
-    if (howLongAgo > 10000)
-    {
-        CStreaming::RequestAnimations(m_nPlayerIdlesAnimBlock, STRFLAG_DONTDELETE);
-        if (pAnimBlock->m_loaded)
-        {
-            bFoundAnim = false;
-            pAnim = RpAnimBlendClumpGetFirstAssociation((RpClump *)pPlayerPed->GetRwObject());
-            while (pAnim)
-            {
-                CAnimBlendHierarchy *pHier = pAnim->GetAnimHierarchy();
-                int32 index = pHier - CAnimManager::ms_aAnimations;
-                if (index >= pAnimBlock->m_animIndex && index < pAnimBlock->m_animIndex + pAnimBlock->m_numAnims)
-                {
-                    bFoundAnim = true;
-                    break;
-                }
-                pAnim = RpAnimBlendGetNextAssociation(pAnim);
-            }
-            if (!bFoundAnim)
-            {
-                if (!pPlayerPed->m_nPedFlags.bIsLooking && !pPlayerPed->m_nPedFlags.bIsRestoringLook &&
-                    howLongAgo - timeLastIdlePlayed > 20000)
-                {
-                int32 anim;
-                do
-                {
-                    anim = CGeneral::GetRandomNumberInRange(0, 4);
-                } while (lastIdlePlayed == anim);
-                pAnim = CAnimManager::BlendAnimation((RpClump *)pPlayerPed->GetRwObject(),
-                                                     (AssocGroupId)aIdleAnims[anim][1],
-                                                     (AnimationId)aIdleAnims[anim][0], 8.0f);
-                pAnim->SetFlag(ABA_FLAG_USER2);
-                timeLastIdlePlayed = howLongAgo;
-                lastIdlePlayed = anim;
-                // PASSED_STRAP3, CONTEXT_GLOBAL_SINGING
-                if (CStats::GetStatValue(PASSED_STRAP3) != 0.0f && CTimer::GetTimeInMilliseconds() > 1200000)
-                    pPlayerPed->Say(CONTEXT_GLOBAL_SINGING, 0, 0.2f, false, false, false);
-                }
-            }
-        }
-    }
-    else
-    {
-        if (pAnimBlock->m_loaded)
-        {
-            CStreaming::SetAnimationsAreDeletable(m_nPlayerIdlesAnimBlock);
-            for (pAnim = RpAnimBlendClumpGetFirstAssociation((RpClump *)pPlayerPed->GetRwObject()); pAnim;
-                 pAnim = RpAnimBlendGetNextAssociation(pAnim))
-            {
-                if (pAnim->IsFlagSet(ABA_FLAG_USER2))
-                    pAnim->SetBlendDelta(-8.0f);
-            }
-        }
-        timeLastIdlePlayed = 0;
-    }
-}
-
-// .rdata, before the swim ranges
-const float FIGHTER_LOCKON_BREAKFIGHT_DISTSQR = 16.0f;
-const float FIGHTER_NOLOCK_BREAKFIGHT_COUNTER = 2000.0f;
 
 // This file's copy of CTaskSimpleFight::GetCurrentCommand (685740) is emitted for this function.
 // FAKEMATCH (#2193): public members read directly (m_pPedIntelligence, m_pEntLockOnTarget) where Android has
@@ -1060,6 +888,9 @@ const float FIGHTER_NOLOCK_BREAKFIGHT_COUNTER = 2000.0f;
 // Android's ternary steps, its LimitRadianAngle(fStickAngle - Orientation), MIN and idle-test order don't help.
 void CTaskSimplePlayerOnFoot::PlayerControlFighter(CPlayerPed *pPlayerPed)
 {
+    // FAKEMATCH (#3818): libGTASA reads this through GetPedIntelligence() (inlined record at 1022; its only row is
+    // GetTaskFighting's, 1022:67, where an r15c splice of the member adds the load at 45; its DWARF declares
+    // CPed::m_pPedIntelligence protected, Ped.h:670); with the getter cl 13 is 1131 bytes off from +20
     CTaskSimpleFight *pFightTask = pPlayerPed->m_pPedIntelligence->GetTaskFighting();
     if (pFightTask == NULL)
         return;
@@ -1100,6 +931,8 @@ void CTaskSimplePlayerOnFoot::PlayerControlFighter(CPlayerPed *pPlayerPed)
         }
     }
     // PC's mouse aiming where Android tests for a keyboard
+    // FAKEMATCH (#3818): libGTASA calls GetWeaponLockOnTarget() here (inlined record at 1072, no main-file row at the
+    // member's column; an r15c splice of the member adds one); with the getter cl 13 is 1151 bytes off from +20
     else if (pPlayerPed->m_pEntLockOnTarget || (CCamera::m_bUseMouse3rdPerson && pPad->GetTarget()))
     {
         moveBlendRatio = vec2dStickVector.Magnitude();
@@ -1118,6 +951,10 @@ void CTaskSimplePlayerOnFoot::PlayerControlFighter(CPlayerPed *pPlayerPed)
         }
     }
 
+    // FAKEMATCH (#3818): libGTASA calls GetWeaponLockOnTarget() here (inlined record at 1093, no main-file row at the
+    // member's column; an r15c splice of the member adds one); with the getter here, or at any one, any pair or all
+    // of the three tagged reads below, cl 13 is 6 bytes off at +56c: the break-fight MagnitudeSqr sum loads its
+    // terms in another order
     if (pPlayerPed->m_pEntLockOnTarget || (CCamera::m_bUseMouse3rdPerson && pPad->GetTarget()))
     {
         diff = vec2dStickVector.y - pPlayerPed->GetPlayerData()->m_vecFightMovement.y;
@@ -1141,6 +978,9 @@ void CTaskSimplePlayerOnFoot::PlayerControlFighter(CPlayerPed *pPlayerPed)
         else
             pPlayerPed->GetPlayerData()->m_vecFightMovement.x = vec2dStickVector.x;
 
+        // FAKEMATCH (#3818): libGTASA calls GetWeaponLockOnTarget() for the first test (inlined record at 1118; our
+        // text's r15c compile has none, as clang folds the second call into this read; no row at the member's
+        // column); see the tag on the first lock-on test
         if ((pPlayerPed->m_pEntLockOnTarget &&
              (pPlayerPed->GetWeaponLockOnTarget()->GetPosition() - pPlayerPed->GetPosition()).MagnitudeSqr() >
                  FIGHTER_LOCKON_BREAKFIGHT_DISTSQR &&
@@ -1184,6 +1024,8 @@ void CTaskSimplePlayerOnFoot::PlayerControlFighter(CPlayerPed *pPlayerPed)
             pPlayerPed->m_fDesiredHeading = CGeneral::LimitRadianAngle(fStickAngle);
         }
 
+        // FAKEMATCH (#3818): libGTASA calls GetWeaponLockOnTarget() here (inlined record at 1203, rows 1203:6/43 as a
+        // splice of the getter gives them; the member adds a row at its column); see the tag on the first lock-on test
         if (!pPlayerPed->m_pEntLockOnTarget && vec2dStickVector.y <= 0.0f &&
             pFightTask->GetCurrentCommand() < MCOMMAND_ATTACK_1)
             m_nFightIdleMoveCount += CTimer::GetTimeElapsedInMilliseconds();
@@ -1206,6 +1048,9 @@ void CTaskSimplePlayerOnFoot::PlayerControlFighter(CPlayerPed *pPlayerPed)
                 nBreakOutCommand = MCOMMAND_END_QUICK;
             if (pPad->DuckJustDown() && CTaskSimpleDuck::CanPedDuck(pPlayerPed))
             {
+                // FAKEMATCH (#3818): libGTASA reads this through GetPedIntelligence() (inlined record at 1219, only
+                // SetTaskDuckSecondary's row 1219:39; the member adds a load row at 17); see the tag on the first
+                // lock-on test
                 pPlayerPed->m_pPedIntelligence->SetTaskDuckSecondary(0);
                 nBreakOutCommand = MCOMMAND_END_DUCK;
             }
@@ -1514,6 +1359,92 @@ void CTaskSimplePlayerOnFoot::PlayerControlZelda(CPlayerPed *pPlayerPed, const b
     pPlayerPed->m_ik.SetFlag(PEDIK_SLOPE_PITCH);
 }
 
+// The search for a playing idle is a while loop: written as a for loop, cl inlines CGeneral::GetRandomNumberInRange(0,
+// 4) after it (weighted 45 against inlT 74), where the original calls its copy at 407180 (89 as a while).
+void CTaskSimplePlayerOnFoot::PlayIdleAnimations(CPlayerPed *pPlayerPed)
+{
+    CAnimBlendAssociation *pAnim;
+    CPad *pPad = pPlayerPed->GetPadFromPlayer();
+
+    if (CWorld::Players[0].pPed && CWorld::Players[1].pPed)
+        return;
+
+    if (TheCamera.m_WideScreenOn || pPlayerPed->m_nPedFlags.bIsDucking || pPlayerPed->m_nPedFlags.bUsingMobilePhone ||
+        pPlayerPed->GetPedIntelligence()->GetTaskHold(false) || pPad->IsDisabled() ||
+        pPlayerPed->GetMoveState() > PEDMOVE_STILL ||
+        (pPlayerPed->m_motionAnimGroup != ANIM_PLAYER_PED && pPlayerPed->m_motionAnimGroup != ANIM_PLAYER_FAT_PED &&
+         pPlayerPed->m_motionAnimGroup != ANIM_PLAYER_MUSCLE_PED))
+        pPad->SetInputOccured();
+
+    // RV (#3296): libGTASA's aIdleAnims is a function-local static (DW_OP_addr, 933), but PC builds it on the stack,
+    // and `static const` gives other bytes (sta, rvn, 2026-11-21)
+    const int32 aIdleAnims[4][2] = {{ANIM_PLAYER_IDLE1, ANIM_PLAYER_IDLES_PED},
+                              {ANIM_PLAYER_IDLE2, ANIM_PLAYER_IDLES_PED},
+                              {ANIM_PLAYER_IDLE3, ANIM_PLAYER_IDLES_PED},
+                              {ANIM_PLAYER_IDLE4, ANIM_PLAYER_IDLES_PED}};
+    static int32 timeLastIdlePlayed = 0;
+    static int32 lastIdlePlayed = -1;
+    CAnimBlock *pAnimBlock = &CAnimManager::ms_aAnimBlocks[m_nPlayerIdlesAnimBlock];
+    bool bFoundAnim;
+    int32 howLongAgo = pPad->InputHowLongAgo();
+
+    if (howLongAgo > 10000)
+    {
+        CStreaming::RequestAnimations(m_nPlayerIdlesAnimBlock, STRFLAG_DONTDELETE);
+        if (pAnimBlock->m_loaded)
+        {
+            bFoundAnim = false;
+            pAnim = RpAnimBlendClumpGetFirstAssociation((RpClump *)pPlayerPed->GetRwObject());
+            while (pAnim)
+            {
+                CAnimBlendHierarchy *pHier = pAnim->GetAnimHierarchy();
+                int32 index = pHier - CAnimManager::ms_aAnimations;
+                if (index >= pAnimBlock->m_animIndex && index < pAnimBlock->m_animIndex + pAnimBlock->m_numAnims)
+                {
+                    bFoundAnim = true;
+                    break;
+                }
+                pAnim = RpAnimBlendGetNextAssociation(pAnim);
+            }
+            if (!bFoundAnim)
+            {
+                if (!pPlayerPed->m_nPedFlags.bIsLooking && !pPlayerPed->m_nPedFlags.bIsRestoringLook &&
+                    howLongAgo - timeLastIdlePlayed > 20000)
+                {
+                int32 anim;
+                do
+                {
+                    anim = CGeneral::GetRandomNumberInRange(0, 4);
+                } while (lastIdlePlayed == anim);
+                pAnim = CAnimManager::BlendAnimation((RpClump *)pPlayerPed->GetRwObject(),
+                                                     (AssocGroupId)aIdleAnims[anim][1],
+                                                     (AnimationId)aIdleAnims[anim][0], 8.0f);
+                pAnim->SetFlag(ABA_FLAG_USER2);
+                timeLastIdlePlayed = howLongAgo;
+                lastIdlePlayed = anim;
+                // PASSED_STRAP3, CONTEXT_GLOBAL_SINGING
+                if (CStats::GetStatValue(PASSED_STRAP3) != 0.0f && CTimer::GetTimeInMilliseconds() > 1200000)
+                    pPlayerPed->Say(CONTEXT_GLOBAL_SINGING, 0, 0.2f, false, false, false);
+                }
+            }
+        }
+    }
+    else
+    {
+        if (pAnimBlock->m_loaded)
+        {
+            CStreaming::SetAnimationsAreDeletable(m_nPlayerIdlesAnimBlock);
+            for (pAnim = RpAnimBlendClumpGetFirstAssociation((RpClump *)pPlayerPed->GetRwObject()); pAnim;
+                 pAnim = RpAnimBlendGetNextAssociation(pAnim))
+            {
+                if (pAnim->IsFlagSet(ABA_FLAG_USER2))
+                    pAnim->SetBlendDelta(-8.0f);
+            }
+        }
+        timeLastIdlePlayed = 0;
+    }
+}
+
 bool CTaskSimplePlayerOnFoot::ProcessPed(CPed *pPed)
 {
     CPlayerPed *pPlayerPed = (CPlayerPed *)pPed;
@@ -1543,86 +1474,6 @@ bool CTaskSimplePlayerOnFoot::ProcessPed(CPed *pPed)
     m_nLastFrameProcessed = CTimer::m_FrameCounter;
     return false;
 }
-
-// .rdata, by this file's vtables: Android's are TweakFloats
-static const float SWIM_AI_TARGET_RANGE = 1.0f;
-static const float SWIM_PLAYER_TARGET_RANGE = 0.5f;
-
-void CTaskSimpleSwim::ProcessControlAI(CPed *pPed)
-{
-    m_nSwimState = SWIM_IDLE;
-    if (m_pTargetPed)
-    {
-        CVector vecDirn = m_pTargetPed->GetPosition() - pPed->GetPosition();
-        vecDirn.Normalise();
-        if (fDistanceOffset == 0.0f)
-            fDistanceOffset = (CGeneral::GetRandomNumber() & 3) * 0.5f + 1.5f;
-        m_vecTargetPos = m_pTargetPed->GetPosition() - fDistanceOffset * vecDirn;
-    }
-
-    bool bFollowingPlayer = false;
-    if (m_vecTargetPos.x != 0.0f || m_vecTargetPos.y != 0.0f || m_vecTargetPos.z != 0.0f)
-    {
-        pPed->m_fDesiredHeading =
-            CMaths::ATan2(-(m_vecTargetPos - pPed->GetPosition()).x, (m_vecTargetPos - pPed->GetPosition()).y);
-        float fTargetRange = SWIM_AI_TARGET_RANGE;
-        if (pPed->IsPlayer())
-            fTargetRange = SWIM_PLAYER_TARGET_RANGE;
-        if ((m_vecTargetPos - pPed->GetPosition()).Magnitude2D() > fTargetRange)
-        {
-            m_nSwimState = SWIM_BREAST;
-            if (m_pTargetPed && CPedGroups::GetPedsGroup(pPed) &&
-                CPedGroups::GetPedsGroup(pPed)->GetGroupMembership()->GetLeader() == m_pTargetPed)
-            {
-                bFollowingPlayer = true;
-                if (m_pTargetPed->GetPedIntelligence()->GetTaskSwim() &&
-                    m_pTargetPed->GetPedIntelligence()->GetTaskSwim()->m_nSwimState == SWIM_CRAWL &&
-                    (m_vecTargetPos - pPed->GetPosition()).Magnitude2D() > 5.0f)
-                    m_nSwimState = SWIM_CRAWL;
-            }
-            else if (m_fControlSpeed > 1.0f && (m_vecTargetPos - pPed->GetPosition()).Magnitude2D() > 2.0f)
-                m_nSwimState = SWIM_CRAWL;
-        }
-    }
-
-    if (m_pTargetPed && m_pTargetPed->GetIsStanding() && !m_pTargetPed->m_nPhysicalFlags.bIsInWater)
-    {
-        if (((CTimer::m_FrameCounter + pPed->RandomSeed + 124) & 127) == 0 &&
-            CTaskSimpleClimb::TestForClimb(pPed, m_vecEdge, m_fEdgeHeading, m_nEdgeSurfaceType, true))
-            m_nSwimState = SWIM_JUMP;
-    }
-    else if (pPed->m_nPedFlags.bCanClimbOntoBoat && !m_pTargetPed->m_nPhysicalFlags.bIsInWater &&
-             (m_vecTargetPos - pPed->GetPosition()).Magnitude2D() < 1.0f)
-    {
-        if (((CTimer::m_FrameCounter + pPed->RandomSeed + 124) & 127) == 0 &&
-            CTaskSimpleClimb::TestForClimb(pPed, m_vecEdge, m_fEdgeHeading, m_nEdgeSurfaceType, true))
-            m_nSwimState = SWIM_JUMP;
-    }
-
-    m_fRollTorso = 0.0f;
-    m_fPitchTorso = 0.0f;
-    // libGTASA's DWARF lists it before `this`: a function-local static (L2321)
-    static float SWIM_AI_PED_MOVESPEED_MULT = 0.5f;
-    if (!bFollowingPlayer && !pPed->IsPlayer() && m_fControlSpeed < 0.0f)
-        pPed->m_extractedVelocity *= SWIM_AI_PED_MOVESPEED_MULT;
-}
-
-// .rdata: the DWARF's tweak values, declared before ProcessControlInput in this order (Android's TweakFloats)
-static const float SWIM_HEADING_RATE = -0.03f;
-static const float SWIM_HEADING_RATE_2PLAYER = 0.08f;
-static const float SWIM_PITCH_RATE = 0.02f;
-static const float SWIM_ROLL_RATE = 0.04f;
-static const float SWIM_TORSO_ROLL_RATE = 0.08f;
-static const float SWIM_TORSO_PITCH_RATE = -0.08f;
-static const float SURFACE_ROLL_RATE = 0.04f;
-static const float SURFACE_TORSO_ROLL_RATE = 0.08f;
-static const float SURFACE_TORSO_PITCH_RATE = 0.04f;
-static const float SURFACE_DIVE_ANGLE_MULT = 1.0f;
-static const float SWIM_PITCHROLL_SCALE_MAX = 0.5f;
-static const float SWIM_ROLL_RETURN_RATE = 0.95f;
-static const float SWIM_TORSO_RETURN_RATE = 0.92f;
-static const float SWIM_TRANSITION_RETURN_RATE = 0.95f;
-static const float SWIM_DIVE_GO_VERT = 0.001f;
 
 // PC: only idle and breast stroke can jump or dive (with the fire button), the mouse takes the keyboard's place, the
 // pitch isn't inverted by a setting, and the roll and dive return at the same rate.
@@ -1872,7 +1723,7 @@ void CTaskSimpleSwim::ProcessControlInput(CPlayerPed *pPlayerPed)
     }
     }
 
-    float fReturnRate;
+    float fReturnRate = 0.95f;
     if (m_nSwimState != SWIM_UNDERWATER && m_nSwimState != SWIM_CRAWL)
         fReturnRate = SWIM_TRANSITION_RETURN_RATE;
     else
@@ -1914,9 +1765,64 @@ void CTaskSimpleSwim::ProcessControlInput(CPlayerPed *pPlayerPed)
         pPlayerPed->HandleSprintEnergy(false, 1.0f);
 }
 
-// .rdata (Android's TweakFloats)
-static const float SWIM_JUMP_LAUNCH_FORCE = 8.0f;
-static const float SWIM_JUMP_TIME_TO_ADD_GRAB_ANIM = 0.25f;
+void CTaskSimpleSwim::ProcessControlAI(CPed *pPed)
+{
+    m_nSwimState = SWIM_IDLE;
+    if (m_pTargetPed)
+    {
+        CVector vecDirn = m_pTargetPed->GetPosition() - pPed->GetPosition();
+        vecDirn.Normalise();
+        if (fDistanceOffset == 0.0f)
+            fDistanceOffset = (CGeneral::GetRandomNumber() & 3) * 0.5f + 1.5f;
+        m_vecTargetPos = m_pTargetPed->GetPosition() - fDistanceOffset * vecDirn;
+    }
+
+    bool bFollowingPlayer = false;
+    if (m_vecTargetPos.x != 0.0f || m_vecTargetPos.y != 0.0f || m_vecTargetPos.z != 0.0f)
+    {
+        pPed->m_fDesiredHeading =
+            CMaths::ATan2(-(m_vecTargetPos - pPed->GetPosition()).x, (m_vecTargetPos - pPed->GetPosition()).y);
+        float fTargetRange = SWIM_AI_TARGET_RANGE;
+        if (pPed->IsPlayer())
+            fTargetRange = SWIM_PLAYER_TARGET_RANGE;
+        if ((m_vecTargetPos - pPed->GetPosition()).Magnitude2D() > fTargetRange)
+        {
+            m_nSwimState = SWIM_BREAST;
+            if (m_pTargetPed && CPedGroups::GetPedsGroup(pPed) &&
+                CPedGroups::GetPedsGroup(pPed)->GetGroupMembership()->GetLeader() == m_pTargetPed)
+            {
+                bFollowingPlayer = true;
+                if (m_pTargetPed->GetPedIntelligence()->GetTaskSwim() &&
+                    m_pTargetPed->GetPedIntelligence()->GetTaskSwim()->m_nSwimState == SWIM_CRAWL &&
+                    (m_vecTargetPos - pPed->GetPosition()).Magnitude2D() > 5.0f)
+                    m_nSwimState = SWIM_CRAWL;
+            }
+            else if (m_fControlSpeed > 1.0f && (m_vecTargetPos - pPed->GetPosition()).Magnitude2D() > 2.0f)
+                m_nSwimState = SWIM_CRAWL;
+        }
+    }
+
+    if (m_pTargetPed && m_pTargetPed->GetIsStanding() && !m_pTargetPed->m_nPhysicalFlags.bIsInWater)
+    {
+        if (((CTimer::m_FrameCounter + pPed->RandomSeed + 124) & 127) == 0 &&
+            CTaskSimpleClimb::TestForClimb(pPed, m_vecEdge, m_fEdgeHeading, m_nEdgeSurfaceType, true))
+            m_nSwimState = SWIM_JUMP;
+    }
+    else if (pPed->m_nPedFlags.bCanClimbOntoBoat && !m_pTargetPed->m_nPhysicalFlags.bIsInWater &&
+             (m_vecTargetPos - pPed->GetPosition()).Magnitude2D() < 1.0f)
+    {
+        if (((CTimer::m_FrameCounter + pPed->RandomSeed + 124) & 127) == 0 &&
+            CTaskSimpleClimb::TestForClimb(pPed, m_vecEdge, m_fEdgeHeading, m_nEdgeSurfaceType, true))
+            m_nSwimState = SWIM_JUMP;
+    }
+
+    m_fRollTorso = 0.0f;
+    m_fPitchTorso = 0.0f;
+    // libGTASA's DWARF lists it before `this`: a function-local static (L2321)
+    static float SWIM_AI_PED_MOVESPEED_MULT = 0.5f;
+    if (!bFollowingPlayer && !pPed->IsPlayer() && m_fControlSpeed < 0.0f)
+        pPed->m_extractedVelocity *= SWIM_AI_PED_MOVESPEED_MULT;
+}
 
 // Each missing anim's `m_nSwimState = SWIM_IDLE` is the else of a test for the anim: written as Android's `if (pAnim ==
 // NULL)`, cl stores the register it has just tested (`mov [edi + 0Ah], ax`) and the six stores don't merge.
@@ -2144,22 +2050,6 @@ void CTaskSimpleSwim::ProcessSwimAnims(CPed *pPed)
         CStats::UpdateStatsWhenSwimming(m_nSwimState == SWIM_UNDERWATER, m_nSwimState == SWIM_CRAWL);
 }
 
-// .rdata, the swim heights and resistance tweaks (Android's TweakFloats)
-static const float SWIM_IDLE_HEIGHT_BELOW_WATER = 0.55f;
-static const float SWIM_BREAST_HEIGHT_BELOW_WATER = 0.4f;
-static const float SWIM_CRAWL_HEIGHT_BELOW_WATER = 0.2f;
-// Android's is 0.0075f
-static const float SWIM_UWATER_FLOAT_UP = 0.01f;
-// libGTASA's DWARF gap at :2607, where PC's own .rdata copy sits (not a __real@): a TweakFloat mobile doesn't read
-// real name unknown: named from its use in CTaskSimpleSwim::ProcessSwimmingResistance (was unk_8708d0)
-static const float SWIM_WATER_RESISTANCE_BASE = 0.9f;
-static const float SWIM_BUOYANCY_BOB_SPEED_LIMIT = 0.1f;
-static const float SWIM_BUOYANCY_BOB_RATE = 0.02f;
-static const float SWIM_IN_AIR_PRETEND_GRAB_UP_FORCE = 0.3f;
-static const float SWIM_SURFACE_ROT_MULT = 0.002f;
-static const float SWIM_SURFACE_ROT_CAP = 0.05f;
-static const float SWIM_SURFACE_UWATER_HEIGHT = 0.65f;
-
 void CTaskSimpleSwim::ProcessSwimmingResistance(CPed *pPed)
 {
     CVector vecNewSpeed(0.0f, 0.0f, 0.0f);
@@ -2280,6 +2170,136 @@ void CTaskSimpleSwim::ProcessSwimmingResistance(CPed *pPed)
     {
         pPed->GetPosition().z = -69.0f;
         pPed->m_vecMoveSpeed.z = CMaths::Max(0.0f, pPed->m_vecMoveSpeed.z);
+    }
+}
+
+// PC has no m_nLastParticleTime: the wake and the bubbles aren't held back to one every 100ms
+void CTaskSimpleSwim::ProcessEffects(CPed *pPed)
+{
+    CVector ripplePos = pPed->GetPosition() + 0.4f * pPed->GetForward();
+    if (pPed->GetPlayerData())
+        ripplePos.z = pPed->GetPlayerData()->m_waterHeight;
+    else
+        ripplePos.z += 0.5f;
+
+    if (m_nSwimState == SWIM_IDLE)
+    {
+        RwMatrix *pMat = RwMatrixCreate();
+        pMat->pos.x = ripplePos.x;
+        pMat->pos.y = ripplePos.y;
+        pMat->pos.z = ripplePos.z;
+        RwMatrixUpdate(pMat);
+        if (m_pFxSys == NULL)
+            CreateFxSystem(pPed, pMat);
+        if (m_pFxSys)
+        {
+            m_pFxSys->SetMatrix(pMat);
+            m_pFxSys->SetLocalParticles(true);
+        }
+        RwMatrixDestroy(pMat);
+    }
+    else
+        DestroyFxSystem();
+
+    // PC tests the dive after the strokes
+    if (m_nSwimState != SWIM_DIVE)
+        m_playedDiveSplash = false;
+    {
+        if (m_nSwimState == SWIM_BREAST || m_nSwimState == SWIM_CRAWL)
+        {
+            CVector forward = pPed->GetMatrix().GetForward();
+            float angle = CGeneral::GetAngleBetweenPoints(forward.x, forward.y, 0.0f, 0.0f);
+            angle = CGeneral::LimitAngle(angle) + 180.0f;
+            FxPrtMult_c fxMults(1.0f, 1.0f, 1.0f, 0.2f, 0.4f, 0.0f, 0.5f);
+            CVector vel(0.0f, 0.0f, 0.0f);
+            g_fx.m_fxSysWake->AddParticle(&ripplePos, &vel, 0.0f, &fxMults, angle, 1.2f, 0.6f, false);
+            pPed->m_PedAudioEntity.AddAudioEvent(AUDIO_EVENT_PED_SWIM_WAKE, 0.0f, 1.0f, NULL, 0, 0, 0);
+
+            if (m_nSwimState == SWIM_CRAWL)
+            {
+                RpHAnimHierarchy *pHierarchy = GetAnimHierarchyFromSkinClump((RpClump *)pPed->GetRwObject());
+                int32 boneId = RpHAnimIDGetIndex(pHierarchy, BONETAG_R_HAND);
+                RwV3d *pRHandPos = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[boneId].pos;
+                boneId = RpHAnimIDGetIndex(pHierarchy, BONETAG_L_HAND);
+                RwV3d *pLHandPos = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[boneId].pos;
+                boneId = RpHAnimIDGetIndex(pHierarchy, BONETAG_R_FOOT);
+                RwV3d *pRFootPos = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[boneId].pos;
+                boneId = RpHAnimIDGetIndex(pHierarchy, BONETAG_L_FOOT);
+                RwV3d *pLFootPos = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[boneId].pos;
+
+                float pedZ = pPed->GetPosition().z;
+                if (CMaths::Abs(pRHandPos->z - pedZ) < 0.05f)
+                {
+                    FxSystem_c *fxSysPtr = g_fxMan.CreateFxSystem("water_swim", pRHandPos, NULL, false);
+                    if (fxSysPtr)
+                    {
+                        fxSysPtr->PlayAndKill();
+                        pPed->m_PedAudioEntity.AddAudioEvent(AUDIO_EVENT_PED_SWIM_STROKE_SPLASH, 0.0f, 1.0f, NULL, 0, 0,
+                                                             0);
+                    }
+                }
+                if (CMaths::Abs(pLHandPos->z - pedZ) < 0.05f)
+                {
+                    FxSystem_c *fxSysPtr = g_fxMan.CreateFxSystem("water_swim", pLHandPos, NULL, false);
+                    if (fxSysPtr)
+                    {
+                        fxSysPtr->PlayAndKill();
+                        pPed->m_PedAudioEntity.AddAudioEvent(AUDIO_EVENT_PED_SWIM_STROKE_SPLASH, 0.0f, 1.0f, NULL, 0, 0,
+                                                             0);
+                    }
+                }
+                if (CMaths::Abs(pRFootPos->z - pedZ) < 0.05f)
+                {
+                    FxSystem_c *fxSysPtr = g_fxMan.CreateFxSystem("water_swim", pRFootPos, NULL, false);
+                    if (fxSysPtr)
+                    {
+                        fxSysPtr->PlayAndKill();
+                        pPed->m_PedAudioEntity.AddAudioEvent(AUDIO_EVENT_PED_SWIM_STROKE_SPLASH, 0.0f, 1.0f, NULL, 0, 0,
+                                                             0);
+                    }
+                }
+                if (CMaths::Abs(pLFootPos->z - pedZ) < 0.05f)
+                {
+                    FxSystem_c *fxSysPtr = g_fxMan.CreateFxSystem("water_swim", pLFootPos, NULL, false);
+                    if (fxSysPtr)
+                    {
+                        fxSysPtr->PlayAndKill();
+                        pPed->m_PedAudioEntity.AddAudioEvent(AUDIO_EVENT_PED_SWIM_STROKE_SPLASH, 0.0f, 1.0f, NULL, 0, 0,
+                                                             0);
+                    }
+                }
+            }
+        }
+        else if (m_nSwimState == SWIM_DIVE)
+        {
+            if (!m_playedDiveSplash)
+            {
+                CVector splashPos = ripplePos;
+                g_fx.TriggerWaterSplash(splashPos);
+                m_playedDiveSplash = true;
+                pPed->m_PedAudioEntity.AddAudioEvent(AUDIO_EVENT_PED_SWIM_DIVE_SPLASH, 0.0f, 1.0f, NULL, 0, 0, 0);
+            }
+        }
+        else if (m_nSwimState == SWIM_UNDERWATER)
+        {
+            int32 chance = 5;
+            if (pPed->IsPlayer())
+            {
+                float fBreathRatio =
+                    pPed->GetPlayerData()->m_fBreath / CStats::GetFatAndMuscleModifier(STAT_MODIFIER_BREATH_UNDERWATER);
+                chance = (100.0f - fBreathRatio * 100.0f) / 3.0f;
+            }
+            if (CGeneral::GetRandomNumberInRange(0, 100) < chance)
+            {
+                RpHAnimHierarchy *pHierarchy = GetAnimHierarchyFromSkinClump((RpClump *)pPed->m_pRwObject);
+                // node 3 of the skin hierarchy: the head (headPos), by index, not through RpHAnimIDGetIndex
+                RwMatrix *pNodeMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[3];
+                CVector headPos(pNodeMatrix->pos);
+                static FxPrtMult_c fxMults(1.0f, 1.0f, 1.0f, 0.25f, 0.3f, 0.0f, 0.5f);
+                CVector vel(0.0f, 0.0f, 2.0f);
+                g_fx.m_fxSysBubble->AddParticle(&headPos, &vel, 0.0f, &fxMults, -1.0f, 1.2f, 0.6f, false);
+            }
+        }
     }
 }
 

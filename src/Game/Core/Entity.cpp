@@ -54,6 +54,7 @@ extern "C" RpMaterial *RpMaterialUVAnimAddAnimTime(RpMaterial *material, RwReal 
 extern "C" RpMaterial *RpMaterialUVAnimApplyUpdate(RpMaterial *material);
 // RenderWare's MatFX plugin
 extern "C" RwBool RpMatFXAtomicQueryEffects(RpAtomic *atomic);
+void nvc(RpAtomic *pAtomic, RwBool bForce);
 void nvcClump(RpClump *pClump, RwBool bForce);
 
 // PC-only, with no name anywhere: this file's first two copies (5327c0, 5327d0) are bare jumps to nvc and nvcClump,

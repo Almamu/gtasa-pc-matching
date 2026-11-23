@@ -145,7 +145,7 @@ uint64 CAEAudioUtility::GetCurrentTimeInMilliseconds()
 
 Int32 CAEAudioUtility::ConvertFromBytesToMS(UInt32 NumBytes, UInt32 SamplesPerSecond, UInt16 NumChannels)
 {
-    Int32 ReturnVal;
+    Int32 ReturnVal = -1;
 
     ReturnVal = (Int32)CMaths::Floor(NumBytes / (SamplesPerSecond * NumChannels * 0.002f));
 
@@ -154,7 +154,7 @@ Int32 CAEAudioUtility::ConvertFromBytesToMS(UInt32 NumBytes, UInt32 SamplesPerSe
 
 Int32 CAEAudioUtility::ConvertFromMSToBytes(UInt32 NumMilliseconds, UInt32 SamplesPerSecond, UInt16 NumChannels)
 {
-    Int32 ReturnVal;
+    Int32 ReturnVal = -1;
 
     ReturnVal = (Int32)CMaths::Floor(NumMilliseconds * (SamplesPerSecond * NumChannels * 0.002f));
 

@@ -325,10 +325,12 @@ void CFont::LoadFontValues()
 
 void CFont::Shutdown()
 {
+    int32 fontTxdId;
+
     Sprite[0].Delete();
     Sprite[1].Delete();
 
-    int32 fontTxdId = CTxdStore::FindTxdSlot("fonts");
+    fontTxdId = CTxdStore::FindTxdSlot("fonts");
 
     CTxdStore::RemoveTxdSlot(fontTxdId);
 
@@ -1202,6 +1204,9 @@ Int16 CFont::ProcessCurrentString(bool8 PrintTheString, float x, float y, char *
     CRGBA original_colour = Details.Color;
 
     FirstWord = true;
+    // RV (#3296): libGTASA's location list starts PreviousColourTokenUsed at a constant 0 from +0x3c, which Android's
+    // initialiser reproduces under r15c, and so does an assignment after the colour copy. Its address goes to
+    // ParseToken, so cl 13 keeps the store where it's written: as an initialiser it's 716 bytes off from +0x11
     PreviousColourTokenUsed = 0;
     LastWordEndx = 0.0f;
 

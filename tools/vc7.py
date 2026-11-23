@@ -22,14 +22,17 @@ def winpath(path):
     return "Z:" + os.path.abspath(path).replace("/", "\\")
 
 
+# the compilers' system headers, in cl's INCLUDE order (env); tools/modern.py gives clang the same. The DirectX 9.0b
+# SDK's last, for what its headers include of each other with <>: strmif.h's <ddraw.h> (osw.cpp, dat13). Last, so that
+# a name the Platform SDK has too (basetsd.h) is still the Platform SDK's, as it was before
+SYSTEM_INCLUDES = [os.path.join(VC7, "INCLUDE"), os.path.join(VC7, "PLATFORMSDK", "Include"),
+                   os.path.join(ROOT, "deps", "dx90bsdk", "sdk", "Include")]
+
+
 def env():
     e = dict(os.environ)
-    # the DirectX 9.0b SDK's last, for what its headers include of each other with <>: strmif.h's <ddraw.h> (osw.cpp,
-    # dat13). Last, so that a name the Platform SDK has too (basetsd.h) is still the Platform SDK's, as it was before
-    include = [os.path.join(VC7, "INCLUDE"), os.path.join(VC7, "PLATFORMSDK", "Include"),
-               os.path.join(ROOT, "deps", "dx90bsdk", "sdk", "Include")]
     lib = [os.path.join(VC7, "LIB"), os.path.join(VC7, "PLATFORMSDK", "lib")]
-    e["INCLUDE"] = ";".join(winpath(p) for p in include)
+    e["INCLUDE"] = ";".join(winpath(p) for p in SYSTEM_INCLUDES)
     e["LIB"] = ";".join(winpath(p) for p in lib)
     if not WINDOWS:
         e["WINEPREFIX"] = os.path.join(ROOT, "deps", "wine")

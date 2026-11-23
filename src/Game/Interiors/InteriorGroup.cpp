@@ -388,11 +388,11 @@ void InteriorGroup_c::SetupPaths()
 
         // FAKEMATCH (#3489): node isn't in libGTASA's DWARF; Android goes on with nodeOffset (3407 bytes differ)
         int32 node = nodeOffset;
-        CNodeAddress nodeAddr;
         int32 numNodes = 0;
         int32 nodeIds[16];
         RwV3d nodePositions[16];
         bool8 nodeJoined[16];
+        CNodeAddress nodeAddr;
 
         for (int32 i = 0; i < 8; i++)
         {
@@ -744,8 +744,8 @@ void InteriorGroup_c::SetupHousePeds()
     else
         numPedsToCreate = 2;
 
-    bool8 useGangGuys = false;
     ePedType gangPedType;
+    bool8 useGangGuys = false;
     if (CPopCycle::m_pCurrZoneInfo)
     {
         gangPedType = CPopCycle::PickGangToCreateMembersOf();

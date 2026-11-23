@@ -46,7 +46,6 @@
 #include "../Weapons/Weapon.h"
 #include "../Core/ModelIds.h"
 
-#define strcasecmp stricmp
 // SIN/COS commands go through Maths.h's DEGTORAD: libGTASA's rows 5907:26 and 5922:26 put the multiply and the divide
 // in one column (was `x * (PI / 180.0f)`)
 
@@ -549,11 +548,16 @@ Int8 CRunningScript::ProcessCommands600To699(Int32 CurrCommand)
         return 0;
     case COMMAND_CREATE_OBJECT_NO_OFFSET:
     {
+        Int32 ModelIndex;
+
         CollectParameters(4);
-        Int32 ModelIndex = ScriptParams[0];
+
+        ModelIndex = ScriptParams[0];
+
         if (ModelIndex < 0)
         {
             ArrayIndex = -ModelIndex;
+
             ModelIndex = CTheScripts::UsedObjectArray[ArrayIndex].Index;
         }
         CBaseModelInfo *pModel = CModelInfo::GetModelInfo(ModelIndex);

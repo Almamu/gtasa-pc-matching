@@ -777,7 +777,7 @@ public:
     bool GetLookingLRBFirstPerson();
     bool GetLookingForwardFirstPerson();
     operator RwCamera *() { return m_pRwCamera; }
-    // Android declares it with no body, and libGTASA has none: Sprite.cpp, its only user, defines it (copy 70cdd0)
+    // Android declares it with no body, and libGTASA has none: Sprite.cpp (copy 70cdd0) and occlusion.cpp (#3962)
     const CMatrix &GetViewMatrix() const;
     void UpdateViewMatrix() { m_viewMatrix.Update(); }
     CVector *GetGameCamPosition();

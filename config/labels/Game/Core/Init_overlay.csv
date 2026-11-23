@@ -33,13 +33,10 @@ _ZN5CGame27InitialiseEssentialsAfterRWEv,__placed_f5ba160,0
 _ZN5CGame5Init1EPKc,__placed_f5bf840,0
 _ZN5CGame5Init2EPKc,__placed_f5ba1a0,0
 _ZN5CGame5Init3EPKc,__placed_f5ba400,0
-_ZN6CMaths3PowEff,__placed_f470000,0
 _ZN7CCamera4InitEv,__placed_f5bc520,0
 _ZN9CPedStats10InitialiseEv,__placed_f5bf9d0,0
 _ZN9CPedStats12LoadPedStatsEv,__placed_f5bb890,0
 _ZN9CPopCycle10InitialiseEv,__placed_f5bc090,0
-_fpow,__placed_f470000,0
-_sub_46FFF0,__placed_f46fff0,0
 _sub_5B9F30,__placed_f5b9f30,0
 _sub_5B9F50,__placed_f5b9f50,0
 _sub_5B9F70,__placed_f5b9f70,0

@@ -22,7 +22,7 @@ PR, `~/.cache/gtasa-pc/fm/aud29-result.txt`). Each row below was re-read for thi
 
     With one tab, `\tfloat Added_Tags = 10 * CTagManager::GetPercentageTagged();` puts `10` at 21, `*` at 24 and
     `CTagManager` at 26. So 21 is where the whole product starts, which is the value that gets converted. Ours is
-    Stats.cpp:1515. Android writes `GetPercentageTagged() * 10`.
+    Stats.cpp:1521. Android writes `GetPercentageTagged() * 10`.
   - `CGlass::GeneratePanesForWindow` (libGTASA 5ac0f4), row glass.cpp:713:
     - `SideIndex`'s `vcvt.f32.u32` (5ac332) is at :22, where `SideIndex` starts.
     - The `vmul` (5ac33a) is at :32.
@@ -36,13 +36,57 @@ PR, `~/.cache/gtasa-pc/fm/aud29-result.txt`). Each row below was re-read for thi
   takes its column. A member load that doesn't widen anything stays at the member's name
   ([11-20-2353](2026-11-20-2353-a-member-loads-column-shows-which-pointer-it-was-read-through.md)). Here the `*` is at
   63 in both orders. The load after it is what puts `pInfo->numGroups` second, as ours has it
-  (BreakObject.cpp:81-82). Android writes `pInfo->numGroups * sizeof(Name32_t)`.
+  (BreakObject.cpp:77-78). Android writes `pInfo->numGroups * sizeof(Name32_t)`.
 
 So a conversion or a widening load gives the row one more column. It can place an operand where no operator column
 does. Check the instruction there as well as the column. In `CStats::BuildStatLine` (PC 559230), row Stats.cpp:1534
-has `inum1`'s int-to-float conversion (419d00) and the `vmul` (419d08) together at :45, and the float-to-int `vcvt`
-(419d0c) at :43. So the column of the `*` holds a conversion, not the multiply. `0.4536f * inum1` (Stats.cpp:1141) is
-the only order that puts anything at 45. But the float-to-int conversion means the original's argument was an int,
-which a `float` passed to `sprintf` can't be without a cast. Android's `(Int32)(inum1 * 0.4536f)` fits no column, so
-the form is still open. Both orders give the same bytes. Extend the operator-order test with these anchors, and with
-fused multiply-adds, before going back to opo's 108 rows.
+has `inum1`'s int-to-float conversion (419d00), the 0.4536 load (419cf8) and the `vmul` (419d08) together at :45,
+and the float-to-int `vcvt` (419d0c) at :43. No written-out product puts its multiply, its constant and its
+conversion at one column: cvc (#3911) compiled `(Int32)(inum1 * 0.4536f)` (:42/:49/:43) and
+`(Int32)(0.4536f * inum1)` (:42/:51/:53) with r15c, and only a one-column macro behind an int cast fits. So the row
+can't show the product's order. PC's code (`fild`/`fmul`/`fstp qword`, 5593d4-5593e1) passes the float, so the int
+conversion is mobile's, and Stats.cpp:1147 keeps Android's `inum1 * 0.4536f` with an RV note.
+Extend the operator-order test with these anchors, and with fused multiply-adds, before going back to opo's 108
+rows.
+
+**An explicit cast is the same, and shows only as a shift (cvc, #3911).** cvc compiled test snippets with r15c and
+libGTASA's flags (`~/.cache/gtasa-pc/fm/cvc/kit/oracle/oracle.py`) and read every instruction's line and column. An
+int-to-float or float-to-int conversion sits at the start of the operand it converts, whether a cast is written or
+not. `(Int32)(x * k)` puts the float-to-int at the inner `(`, `Int32(x * k)` puts it at `x`, and `(float)p->n` puts
+it at `p`. No conversion ever takes the cast's own bracket. So the only trace a cast leaves is the shift it gives every
+column after it on the line. The loads follow the same idea:
+
+- `p->f` loads at the member name
+  ([11-20-2353](2026-11-20-2353-a-member-loads-column-shows-which-pointer-it-was-read-through.md));
+- a cast or converted operand loads at the operand's start (`(float)p->n` at `p`);
+- an array element (`gArr[i]`, `p->arr[i]`) and a member of a global struct (`gS.v.z`) load at the base's start.
+
+Every token of a macro, its argument's included, takes the macro name's column
+([11-23-0230](2026-11-23-0230-a-macros-operations-take-the-macro-names-column-and-an-operator-outside-it-keeps-its-own-so-the-columns-show-the-operand-order.md)),
+so a conversion inside a macro is no anchor. And `w * 2.0f` is no multiply: clang makes it `vadd w, w` at the `*`'s
+column, with `w`'s load at `w`. So the load's column, left or right of the `vadd`, shows the order that the operator
+column alone can't.
+
+cvc landed 15 statements in 9 files with these anchors, all with the same bytes. Each column's instructions now match
+libGTASA's at the row's pinned offset. Some of them (re-read with `lines.py --cols` for this file; our lines as on main
+2ce0a7146; dpos2's #3929, merged before this file, moved specialfx.cpp's from 1488):
+
+| ours | function | change | libGTASA's row |
+|---|---|---|---|
+| Quaternion.cpp:42 | `CQuaternion::Get(RwV3d *, float *)` 59c230 | `ACos(w * 2.0f)` to `ACos(2.0f * w)` | 232: `vadd s0, s0, s0` (4504da) at :33, `w`'s `vldr` (4504d4) at :35, after it |
+| script.cpp:3348 | `CTheScripts::Init` 468d50 | `= (float)RsGlobal.screenWidth` to `= RsGlobal.screenWidth` | 3467: `vstr` at :43, the `vldr` and `vcvt.f32.s32` at :45, right after `= ` |
+| Ropes.cpp:222 | `CRope::UpdateWeightInRope` 5561b0 | `Diff * (float)(i - FixedAtNode)` to `Diff * (i - FixedAtNode)` | 383: the `subs` and `vcvt.f32.s32` at :34, the bracket; `FixedAtNode`'s `ldrb` at :39 |
+| streaming.cpp:259 | `CStreaming::IsInitialised` 407600 | `return (bool)ms_bIsInitialised;` to `return ms_bIsInitialised;` | 457: `ldr`/`cmp`/`movne` at :9, right after `return ` |
+| Transmission.cpp:33 | `cTransmission::InitGearRatios` 6d0460 | `1.0f / m_nNumberOfGears` to `1.0f / (float)m_nNumberOfGears` | 57: `vdiv` at :29, the `ldrb` and `vcvt.f32.u32` at :38, 7 (`(float)`) after the operand's start |
+| specialfx.cpp:1491 | `CBulletTraces::Render` 723c10 | `(float)lifeTime / (float)...` loses its first cast only | 1369: `lifeTime`'s `vcvt.f32.u32` at :22, `vdiv` at :31, `LifeTime`'s at :40 |
+
+The rest are `CTaskComplexReactToAttack::CreateSubTask`'s two `(int)m_fDamage` (TaskAttack.cpp:2235/2237, rows
+5069/5071) and the six `= (float)ScriptParams[n]` of CREATE_BIRDS in script11.cpp's `ProcessCommands2100To2199`.
+cvc's table is in `~/.cache/gtasa-pc/fm/cvc-result.txt`.
+
+On opo's 152 rows that one length change also fits, cvc compared the instructions column by column against each
+candidate text (`kit/altdec.py`). Only Quaternion::Get was proven. In 117, the swap and ours with one other length both
+explain every column. In 21 the swap is ruled out. The remaining 13 fit neither, don't compile or span lines. A `vmla`
+or `vmls` needs no special case at this level, as each column's set of instructions carries it. Casts whose shift fits
+more than one spelling stayed leads: PostEffects.cpp's `DrawQuadSetPixelUVs` (row 280, +8), zonecull.cpp's corner
+lines (+6), fxEmitter.cpp's `m_zRot` and InteriorShop.cpp rows 161/207.

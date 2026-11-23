@@ -11,13 +11,6 @@ class CPhysical;
 class CPtrList;
 struct EntityInfo;
 
-extern float FadeDistMult;
-
-inline float GetFadeDistMult()
-{
-    return FadeDistMult;
-}
-
 class CRenderer
 {
 public:
@@ -58,10 +51,6 @@ public:
     static void RenderEverythingBarRoads();
     static void RenderFadingInEntities();
     static void RenderFadingInUnderwaterEntities();
-    // libGTASA's DWARF declares these two (Renderer.h:102, 103) and no unit of libGTASA defines them; they pay for the
-    // count-fragile units' header moves (#3499)
-    static void RenderVehiclesButNotBoats();
-    static void RenderBoats();
     static void RenderFirstPersonVehicle();
     static void RenderOneRoad(CEntity *pEntity);
     static void RenderOneNonRoad(CEntity *pEntity);
@@ -98,9 +87,4 @@ protected:
     static void AddToLodRenderList(CEntity *pEntity, float dist);
     static void AddToLodDontRenderList(CEntity *pEntity, float dist);
     static void ProcessLodRenderLists();
-public:
-    // libGTASA's DWARF declares this (Renderer.h:107); no libGTASA unit defines it: a payment (#3499)
-    static void RenderOneFadingObject(Int32);
-    // libGTASA's DWARF declares this (Renderer.h:119); no libGTASA unit defines it: a payment (#3499)
-    static float GetFadeDistance(CEntity *, CBaseModelInfo *);
 };

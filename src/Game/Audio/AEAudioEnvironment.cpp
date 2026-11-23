@@ -241,10 +241,10 @@ float CAEAudioEnvironment::GetDirectionalMikeAttenuation(const CVector &Relative
     CVector vFront(0.0f, 1.0f, 0.0f);
     float fCosAngle;
     float fTranslatedRatio;
+    CVector RelativePositionNormalised;
 
-    CVector RelativePositionNormalised = RelativePosition;
+    RelativePositionNormalised = RelativePosition;
     RelativePositionNormalised.Normalise();
-
     fCosAngle = DotProduct(RelativePositionNormalised, vFront);
 
     if (AE_COS_CONE_ANGLE == -1.0f)
@@ -296,7 +296,7 @@ void CAEAudioEnvironment::GetReverbEnvironmentAndDepth(Int8 *pEnvironment, Int32
         return;
     }
 
-    Int16 AudioZoneSound;
+    Int16 AudioZoneSound = -1;
 
     if (CAudioZones::m_NumActiveSpheres > 0)
         AudioZoneSound = CAudioZones::m_aSpheres[CAudioZones::m_aActiveSpheres[0]].m_Sound;

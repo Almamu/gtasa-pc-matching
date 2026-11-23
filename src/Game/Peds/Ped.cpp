@@ -1566,9 +1566,9 @@ void CPed::UpdatePosition()
 
 void CPed::ProcessBuoyancy()
 {
+    float fBuoyancyConstant = 1.1f;
     CVector CentreOfBuoyancy;
     CVector BuoyancyForce;
-    float fBuoyancyConstant = 1.1f;
 
     static uint32 nGenerateRaindrops = 0;
 
@@ -2096,7 +2096,7 @@ int32 CPed::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
         aColPoints[nNoOfCollisions].GetNormal().z = 0.0f;
         aColPoints[nNoOfCollisions].GetNormal().Normalise();
 
-        aColPoints[nNoOfCollisions].SetPosition(GetPosition() - 0.35f * aColPoints[nNoOfCollisions].GetNormal());
+        aColPoints[nNoOfCollisions].m_vecPosition = GetPosition() - 0.35f * aColPoints[nNoOfCollisions].GetNormal();
         nNoOfCollisions++;
         m_nPedFlags.bHitSteepSlope = true;
     }
@@ -3065,7 +3065,6 @@ void CPed::PlayFootSteps()
             // RV: libGTASA declares unused CRGBA colSand (DWARF line 4877); declared, it calls PC's out-of-line
             // CRGBA::CRGBA(r, g, b, a) (7170c0), and PC's code here makes no such call, so PC's source didn't have it
             CVector vec;
-            float fVolume;
             float leftFootDown;
             // unused: the DWARF lists them (lines 4880 and 4881, static locals at the function's scope, LLVM 5's
             // place for a block's statics) with no location and no value
@@ -3077,6 +3076,7 @@ void CPed::PlayFootSteps()
             else
                 leftFootDown = 5.0f / 15.0f;
 
+            float fVolume;
             switch (g_surfaceInfos.GetAdhesionGroup(m_LastMaterialToHaveBeenStandingOn))
             {
             case ADHESION_GROUP_LOOSE:

@@ -456,7 +456,9 @@ Int32 *CRunningScript::GetPointerToLocalVariable(UInt32 VarIndex)
 
 Int32 *CRunningScript::GetPointerToLocalArrayElement(UInt32 BaseAddress, UInt16 ElementNumber, UInt8 SizeOfEachElement)
 {
-    UInt32 VarIndex = BaseAddress + ElementNumber * SizeOfEachElement;
+    UInt32 VarIndex;
+
+    VarIndex = BaseAddress + ElementNumber * SizeOfEachElement;
 
     if (ThisMustBeTheOnlyMissionRunning)
     {
@@ -1011,14 +1013,16 @@ void CTheScripts::DrawScriptSpritesAndRectangles(Bool8 bBeforeFade)
                 sin_float = CMaths::Sin(IntroRectangles[loop].ScriptRectRotation);
 
                 // the parentheses keep -Width * cos_float and -Width * sin_float whole, so each is worked out once and
-                // added, as the original does: without them cl turns the additions into subtractions
-                x1 = (-Width * cos_float) + Height * sin_float;
-                y1 = (-Width * sin_float) - Height * cos_float;
+                // added, as the original does: without them cl turns the additions into subtractions. The second
+                // products' brackets are libGTASA's too (rows 3058/3059: their vmul at :42, one column after the bare
+                // product's `*`)
+                x1 = (-Width * cos_float) + (Height * sin_float);
+                y1 = (-Width * sin_float) - (Height * cos_float);
                 x1 += CentreX;
                 y1 += CentreY;
 
-                // The brackets round the first products are libGTASA's (rows 3063/3064: the `+`/`-` one column
-                // after where the bare sum puts it, the `*` where it is)
+                // The brackets round the first products are libGTASA's (rows 3063/3064: the `*` at :18 and the
+                // `+`/`-` at :31, one and two columns after where the bare sum puts them)
                 x2 = (Width * cos_float) + Height * sin_float;
                 y2 = (Width * sin_float) - Height * cos_float;
                 x2 += CentreX;
@@ -1420,8 +1424,10 @@ Bool8 CUpsideDownCarCheck::IsCarUpsideDown(Int32 CarToCheckID)
 void CUpsideDownCarCheck::UpdateTimers()
 {
     UInt16 loop;
-    UInt32 TimeStep = CTimer::GetTimeElapsedInMilliseconds();
+    UInt32 TimeStep;
     CVehicle *pVehicle;
+
+    TimeStep = CTimer::GetTimeElapsedInMilliseconds();
 
     for (loop = 0; loop < 6; loop++)
     {
@@ -1447,17 +1453,22 @@ void CUpsideDownCarCheck::UpdateTimers()
 // Camera.h inline, as in Android's header (docs/symptoms/2026-11-12-1651)
 void CStuckCarCheck::Process()
 {
-    UInt32 TimeStep = CTimer::GetTimeInMilliseconds();
+    UInt32 TimeStep;
     UInt32 loop;
+
     CVehicle *pVehicle;
     CVector DiffVec;
     float DistanceMoved;
+
     Bool8 bAttemptToWarpThisCarNow;
     CVector NewCoords;
     float NewHeading;
+
     Bool8 bFound;
     UInt8 ClosestNodeIndex;
     CNodeAddress ResultNode;
+
+    TimeStep = CTimer::GetTimeInMilliseconds();
 
     for (loop = 0; loop < 16; loop++)
     {
@@ -1582,7 +1593,10 @@ void CStuckCarCheck::AddCarToCheck(Int32 NewCarID, float StuckRad, UInt32 CheckE
                                    Bool8 bUpsideDownFlag, Bool8 bInWaterFlag, Int8 NumberOfNodesToCheck)
 {
     UInt16 loop;
-    CVehicle *pVehicle = CPools::GetVehiclePool().GetAt(NewCarID);
+
+    CVehicle *pVehicle;
+
+    pVehicle = CPools::GetVehiclePool().GetAt(NewCarID);
 
     if (pVehicle == NULL)
         return;
@@ -3646,11 +3660,16 @@ Int8 CRunningScript::ProcessCommands200To299(Int32 CurrCommand)
         return 0;
     case COMMAND_CREATE_OBJECT:
     {
+        Int32 ModelIndex;
+
         CollectParameters(4);
-        Int32 ModelIndex = ScriptParams[0];
+
+        ModelIndex = ScriptParams[0];
+
         if (ModelIndex < 0)
         {
             ArrayIndex = -ModelIndex;
+
             ModelIndex = CTheScripts::UsedObjectArray[ArrayIndex].Index;
         }
         CBaseModelInfo *pModel = CModelInfo::GetModelInfo(ModelIndex);

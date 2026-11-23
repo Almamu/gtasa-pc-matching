@@ -101,6 +101,102 @@ build.py's naming (`src_Game_..._File.obj`) and an IDE's (`File.obj`) work. `--k
 the link and runs the rest, for measuring a link that doesn't match yet. Today's LINK 7.0 output
 (`tools/link7.py`) is like that, as ROADMAP.md's Phase 2 says.
 
+## A modern compiler (#3741)
+
+For debugging and modding, the game and RenderWare also compile with a modern compiler. It never matches, and so far
+it's a compile only: nothing links what it gives yet (below). `tools/modern.py` compiles every `.cpp` and `.c` of
+`src/` with clang as a Windows x86 compiler, against the same headers the matching build gives cl (`src\`,
+RenderWare's SDK headers, VC7's, the Platform SDK's and DirectX 9.0b's in `deps\`), never an installed Visual Studio's
+or Windows SDK's:
+
+```sh
+python3 tools/modern.py                      # every file: build/modern/obj/*.obj and build/modern/report.tsv
+python3 tools/modern.py src/Game/Core/Timer.cpp --verbose
+python3 tools/modern.py --show FILE          # the command line, for an IDE or a script of your own
+```
+
+It takes any recent clang (clang 21 was used): `clang` on the `PATH`, `--clang PATH` or `GTASA_CLANG`. On Windows
+that's LLVM's installer's `clang.exe`. It needs only Python 3, clang and `deps\`. Each file is reported as compiles
+(no warnings), warnings or errors, with its counts and first error, in `build\modern\report.tsv`, in the
+`file(line,col): error: ...` form an IDE's error list reads.
+
+All 467 files compile (2026-11-23, clang 21.1.8): 365 without warnings, 102 with warnings. Before #3741's fixes, 385
+compiled. The warnings are cl 13's text that modern compilers frown on but take: a string literal given to a `char *`
+(54 files), switches that leave out enumerators (24), unused values (9), comparisons that are always true or false (8),
+narrowing in braces (3), and a few of other kinds. What `modern.py` gives clang, and why:
+
+| Flags | Why |
+|---|---|
+| `--target=i686-pc-windows-msvc -fms-extensions -fms-compatibility -fms-compatibility-version=19.40` | Microsoft's ABI, name decoration and extensions (`__asm` blocks included), with Visual Studio 2022's language rules |
+| `-std=c++14` | MSVC 2022's default |
+| `-funsigned-char`, `-include src/Game/precompiled.h` (game files only) | build.py's `/J` and the precompiled header's text, as a forced include |
+| `-DNONMATCHING` | every file's drafts, as VS.NET 2002's NonMatching does |
+| `-DNOASM` | RenderWare's headers' own switch for `RwFastRealToUInt32Inline`, whose `__asm FLD DWord Ptr[x]` clang can't read: its C form instead |
+| `-nostdlibinc`, then `-I src`, then `-isystem` for the rest in cl's order | deps/'s headers, not a Visual Studio clang would look for; deps/'s warnings aren't counted |
+| `-fno-threadsafe-statics -fno-sized-deallocation -fno-exceptions` | so the objects need nothing VC7's LIBCMT lacks: `_Init_thread_header`, sized `operator delete`, `__CxxFrameHandler3`. The game throws and catches nothing, and VC7's STL leaves out its `try` blocks without `_CPPUNWIND` |
+| `-fno-rtti` | cl 13's default, as build.py gives no `/GR`: no `??_R` type descriptors |
+| `-Wno-error=c++11-narrowing` | narrowing in braces (skeleton.cpp's key tables of bytes, clouds.cpp's `RwRGBA`, garages.cpp's `case -2`) is a warning, as it is to MSVC 2022 (C4838, C4305): that text is what cl 13 compiles |
+| `-ivfsoverlay build/modern/headers.yaml` (not on Windows) | header names matched without case, as on Windows: VC7's headers are `ASSERT.H` and the code says `<assert.h>` |
+
+One of deps/'s headers needs a fix that modern compilers insist on: VC7's `XSTRING` casts to a dependent type with
+no `typename` in `npos`'s initialiser. `modern.py` writes a copy with the `typename` into `build\modern\include\`,
+ahead of VC7's, at each run (`HEADER_FIXES`); deps/ itself is never changed.
+
+**What was fixed in `src/`** (#3741), none of it changing a byte of the matching build (its gates are each PR's):
+declarations modern C++ doesn't find (a function declared only as a `friend`, `nvc` in Entity.cpp and
+`RpAnimBlendClumpGetAssociation` in TaskAnims.cpp and PedFight.cpp, which now include RpAnimBlend.h), C calls with no
+prototype (clang 16 and later refuse an implicit declaration: `<string.h>` in batextur.c and baworld.c, baworobj.h in
+baworld.c, `_rwD3D9RenderStateVertexAlphaEnable` in three RenderWare files), a definition whose type differs from the
+SDK header's (`RwImageStreamGetSize`, `RwInt32` as rwcore.h and Android have it), and an include whose case differs from
+the file's (ModelInfo.cpp's `2DEffect.h`). One `__asm` needed a guard: osw.cpp's `CheckCodeSum` takes `offset
+startLabel`, which clang leaves an undefined `__MSASMLABEL_` symbol, so under `#if defined(__clang__)` it's `lea eax,
+startLabel`, the same address; cl 13 compiles the `#else`, its text unchanged. The other `__asm` blocks of `src/`
+compile as they are.
+
+### With clang-cl or MSVC 2022 on Windows
+
+`modern.py` runs clang's own driver. For an IDE's own compile, the same thing with `clang-cl` is, from the
+repository's root (all 467 files compile with it, tried on Linux with clang 21's clang-cl and the overlay added):
+
+```bat
+clang-cl --target=i686-pc-windows-msvc /c /nologo /std:c++14 /J /FIsrc\Game\precompiled.h /DNONMATCHING /DNOASM ^
+  /X /GR- /Zc:threadSafeInit- /Zc:sizedDealloc- -Wno-nonportable-include-path -Wno-error=c++11-narrowing ^
+  /Isrc /external:Ideps\rw36\RW36\Graphics\rwsdk\include\d3d9 /external:Ibuild\modern\include ^
+  /external:Ideps\vc7\INCLUDE /external:Ideps\vc7\PLATFORMSDK\Include /external:Ideps\dx90bsdk\sdk\Include ^
+  /FoFile.obj src\Game\...\File.cpp
+```
+
+The game's `.c` files without `/FI` and `/std:c++14`, RenderWare's without `/J` either. Run `modern.py` once first,
+for `build\modern\include\`. `/external:I`, not `/imsvc`: deps/'s headers have to come ahead of clang's own
+`stddef.h` and the others, as they do for cl (with `/imsvc`, MemoryMgr.cpp and Vehicle.cpp lose VC7's `uintptr_t`).
+clang-cl's exceptions are off unless `/EHsc` is given, which is what's wanted here. MSVC 2022's `cl` takes the same
+switches without the two `-W` ones (`/external:I` is its own); that hasn't been tried (no MSVC here), and VC7's
+headers may need more of `HEADER_FIXES` for it.
+
+### What a full modern link still needs
+
+Not built yet, as there's no linker here to try it with (no lld-link, no MSVC `link`). From the objects' symbols
+(`llvm-nm`):
+
+- **The CRT.** Everything the clang objects take from the C runtime is in VC7's `LIBCMT.LIB` in `deps\`
+  (`__chkstk`, `__fltused`, `__purecall`, `__CxxThrowException@8`, `__charmax`, `__aulldiv`, `operator new` and the
+  others), so a link can use the same libraries as `link7.py --nonmatching`: LIBCMT, the Platform SDK's import
+  libraries and DirectX 9's, which lld-link and MSVC's link both read. Linking a modern CRT instead would need the
+  three flags above dropped and asm/'s calls into VC7's CRT checked against it.
+- **What isn't in `src/` yet.** Every function and datum still in `asm/` comes from ML's objects, as in
+  `link7.py --nonmatching`, and the three `.asm` files of `src/` (RenderWare's x86 maths) from ML as well: clang
+  can't assemble MASM. So the link is the non-matching one with clang's objects in place of cl's: link7.py's object
+  list and the weak externals of `config/aliases/`, with cl's objects swapped for `build/modern/obj/`'s.
+- **Names.** clang's decoration is Microsoft's, but each compiler writes out its own set of helpers and inline copies.
+  cl 13's 467 objects (the matching build's) define 43,817 names, clang's 43,869; 3,140 of cl's aren't in clang's
+  object of the same file: 2,039 floating-point constants (`__real@`, which clang names and folds its own way), 339
+  `??_C@` strings, 289 `??_H` (cl's vector constructor iterator, which clang writes inline), 70 deleting destructors
+  (`??_G`, `??_E`), and 399 inline copies cl writes out (`_fabsf` in 74 objects, `_floorf` in 33, ...). What asm/'s
+  objects refer to of those has to come from somewhere else, or asm/ has to be linked with cl's objects of those
+  files.
+- **Run time.** clang's code doesn't keep cl 13's layout of the stack or its floating-point habits, so nothing says it
+  behaves the same where the game depends on undefined behaviour; it's never been run.
+
 ## What it needs
 
 - **Python 3** (3.8 or later). `ide.cmd` runs it with `GTASA_PYTHON` if that's set (a full path to `python.exe`),

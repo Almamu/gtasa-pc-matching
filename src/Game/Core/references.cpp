@@ -171,11 +171,11 @@ void CEntity::ResolveReferences()
 
 void CEntity::PruneReferences()
 {
-    int count = 0;
     CReference *pRef, **ppRef, *pNextRef;
 
     pRef = pReferences;
     ppRef = &pReferences;
+    int count = 0;
     while (pRef)
     {
         if (*pRef->ppReferenceAddress != this)

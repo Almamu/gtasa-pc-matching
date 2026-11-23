@@ -1534,7 +1534,7 @@ bool CTaskSimpleCarSetPedInAsPassenger::ProcessPed(CPed *pPed)
         m_pTargetVehicle->m_nVehicleFlags.bHasBeenOwnedByPlayer = true;
         CCrime::ReportCrime(CRIME_STEAL_CAR, m_pTargetVehicle, FindPlayerPed());
     }
-    int32 iSeat;
+    int32 iSeat = -1;
     if (m_pTargetVehicle->m_nVehicleFlags.bIsBus)
         iSeat = -1;
     else
@@ -2676,8 +2676,8 @@ CTask *CTaskComplexCarSlowBeDraggedOut::ControlSubTask(CPed *pPed)
 
 void CTaskComplexCarSlowBeDraggedOut::CreateTaskUtilityLineUpPedWithCar(CPed *pPed)
 {
-    const int iBlendTime = 0;
     const CVector vInitialBlendVector(0.0f, 0.0f, 0.0f);
+    const int iBlendTime = 0;
     m_pTaskUtilityLineUpPedWithCar =
         new CTaskUtilityLineUpPedWithCar(vInitialBlendVector, iBlendTime, 0, m_iTargetDoor);
 }

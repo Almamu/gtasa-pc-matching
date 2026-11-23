@@ -560,13 +560,13 @@ void CFormation::FindCoverPoints(CVector Target, float CutoffDist)
             CColModel &ColModel = CModelInfo::GetColModel(pVeh->GetModelIndex());
             if (ColModel.GetBoundBoxMax().z < 1.5f)
             {
-                CPointList PointList;
-                FindCoverPointsBehindBox(&PointList, Target, &pVeh->GetMatrix(), &ColModel.GetBoundSphere().m_vecCentre,
+                CPointList Points;
+                FindCoverPointsBehindBox(&Points, Target, &pVeh->GetMatrix(), &ColModel.GetBoundSphere().m_vecCentre,
                                          &ColModel.GetBoundBoxMin(), &ColModel.GetBoundBoxMax(), CutoffDist);
 
-                for (Int32 C = 0; C < PointList.m_nPoints; C++)
+                for (Int32 C = 0; C < Points.m_nPoints; C++)
                 {
-                    m_Destinations.AddPoint(PointList.m_aPoints[C]);
+                    m_Destinations.AddPoint(Points.m_aPoints[C]);
                 }
             }
         }
@@ -583,14 +583,14 @@ void CFormation::FindCoverPoints(CVector Target, float CutoffDist)
             bool bCanBeUsed = pObj->CanBeUsedToTakeCoverBehind();
             if (bCanBeUsed)
             {
-                CVector ObjPos = pObj->GetPosition();
+                CVector Coors = pObj->GetPosition();
 
-                if ((ObjPos - Target).Magnitude2D() < CutoffDist)
+                if ((Coors - Target).Magnitude2D() < CutoffDist)
                 {
-                    CVector Dir = ObjPos - Target;
-                    Dir.Normalise();
-                    ObjPos += Dir;
-                    m_Destinations.AddPoint(ObjPos);
+                    CVector Temp = Coors - Target;
+                    Temp.Normalise();
+                    Coors += Temp;
+                    m_Destinations.AddPoint(Coors);
                 }
             }
         }

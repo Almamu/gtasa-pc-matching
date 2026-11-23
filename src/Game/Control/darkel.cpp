@@ -31,10 +31,6 @@
 #include "../Weapons/WeaponInfo.h"
 #include "../Core/ModelIds.h"
 
-// a size on a 640x448 screen scaled to this one, as in hud.cpp: the names are ours
-#define HUD_X(a) ((a) * (RsGlobal.screenWidth / 640.0f))
-#define HUD_Y(a) ((a) * (RsGlobal.screenHeight / 448.0f))
-
 uint16 CDarkel::Status;
 eWeaponType CDarkel::WeaponType;
 int32 CDarkel::ModelToKill;
@@ -59,8 +55,8 @@ void CDarkel::Init()
     Status = DARKSTAT_INITIALLY;
 }
 
-// The y scale is the bare ratio, not HUD_Y(1.0f): each bracketed float product is a pseudo-instruction that counts
-// towards cl's 80-instruction scheduling regions, and with HUD_Y's one more the region break before the kills line came
+// The y scale is the bare ratio, not SCREEN_SCALE_Y(1.0f): each bracketed float product is a pseudo-instruction that counts
+// towards cl's 80-instruction scheduling regions, and with SCREEN_SCALE_Y's one more the region break before the kills line came
 // one instruction earlier, which put its `push ecx` ahead of the `faddp` (logging compiler, `sched region`).
 void CDarkel::DrawMessages()
 {
@@ -95,22 +91,22 @@ void CDarkel::DrawMessages()
 
         CFont::SetProportional(true);
         CFont::SetBackground(false, false);
-        CFont::SetScale(HUD_X(0.5f), (RsGlobal.screenHeight / 448.0f));
+        CFont::SetScale(SCREEN_SCALE_X(0.5f), (RsGlobal.screenHeight / 448.0f));
         CFont::SetOrientation(FO_RIGHT);
         CFont::SetRightJustifyWrap(0.0f);
         CFont::SetFontStyle(FO_FONT_STYLE_SPACEAGE);
-        CFont::SetWrapx(HUD_X(640.0f));
+        CFont::SetWrapx(SCREEN_SCALE_X(640.0f));
         CFont::SetEdge(2);
         CFont::SetDropColor(CRGBA(0, 0, 0, 255));
         CFont::SetColor(HudColour.GetRGBA(HUD_COLOUR_WHITE));
 
-        float fTimeY = CHud::GetYPosBasedOnHealth(1, CHud::GetYPosBasedOnHealth(CWorld::PlayerInFocus, HUD_Y(148.0f), 12), 12);
+        float fTimeY = CHud::GetYPosBasedOnHealth(1, CHud::GetYPosBasedOnHealth(CWorld::PlayerInFocus, SCREEN_SCALE_Y(148.0f), 12), 12);
         float fKillsY = CHud::GetYPosBasedOnHealth(
-            1, CHud::GetYPosBasedOnHealth(CWorld::PlayerInFocus, HUD_Y(148.0f) + HUD_Y(20.0f), 12), 12);
+            1, CHud::GetYPosBasedOnHealth(CWorld::PlayerInFocus, SCREEN_SCALE_Y(148.0f) + SCREEN_SCALE_Y(20.0f), 12), 12);
         if (CWorld::Players[1].pPed)
         {
-            fTimeY += HUD_Y(72.0f);
-            fKillsY += HUD_Y(72.0f);
+            fTimeY += SCREEN_SCALE_Y(72.0f);
+            fKillsY += SCREEN_SCALE_Y(72.0f);
         }
 
         if (TimeLimit >= 0)
@@ -119,12 +115,12 @@ void CDarkel::DrawMessages()
             sprintf(gString, "%d:%02d", TimeLeft / 60000, TimeLeft % 60000 / 1000);
             AsciiToGxtChar(gString, gGxtString);
             if (TimeLeft > 4000 || CTimer::m_FrameCounter & 1)
-                CFont::PrintString(RsGlobal.screenWidth - HUD_X(32.0f), fTimeY, gGxtString);
+                CFont::PrintString(RsGlobal.screenWidth - SCREEN_SCALE_X(32.0f), fTimeY, gGxtString);
         }
 
         sprintf(gString, "%d", KillsNeeded >= 0 ? KillsNeeded : 0);
         AsciiToGxtChar(gString, gGxtString);
-        CFont::PrintString(RsGlobal.screenWidth - HUD_X(32.0f), fKillsY, gGxtString);
+        CFont::PrintString(RsGlobal.screenWidth - SCREEN_SCALE_X(32.0f), fKillsY, gGxtString);
         break;
     }
     case DARKSTAT_FRENZYPASSED:
@@ -341,9 +337,20 @@ uint8 CDarkel::CalcFade(UInt32 Time, UInt32 Start, UInt32 End)
 
 void CDarkel::DealWithWeaponChangeAtEndOfFrenzy()
 {
-    eWeaponType RealWeaponType = WeaponType;
-    if (RealWeaponType == WEAPONTYPE_UZI_DRIVEBY)
+    // (aud36) libGTASA's DWARF declares RealWeaponType at 898 with no row there, loads WeaponType at 900:6 (an `if (`'s
+    // condition) and starts RealWeaponType's range in r4 after the select ([+1e,+10e)): set in both arms, no
+    // initialiser. The compare and select sit at 903:2, the then-arm's closing brace. An r15c splice of this text into
+    // Android's file gives all three; #3956's one-case switch and Android's `= WeaponType` + `if` give [+16,+1e)
+    eWeaponType RealWeaponType;
+
+    if (WeaponType == WEAPONTYPE_UZI_DRIVEBY)
+    {
         RealWeaponType = WEAPONTYPE_MICRO_UZI;
+    }
+    else
+    {
+        RealWeaponType = WeaponType;
+    }
 
     if (RealWeaponType < WEAPONTYPE_LAST_WEAPONTYPE && InterruptedWeaponType)
         CModelInfo::GetModelInfo(CWeaponInfo::GetWeaponInfo(InterruptedWeaponType, WEAPONSKILL_STD)->GetModelId())->RemoveRef();
@@ -682,7 +689,7 @@ void CDarkel::RegisterKillByPlayer(const CPed *pKilledPed, eWeaponType WeaponUse
     if (pKilledPed->m_nPedFlags.bChrisCriminal)
         CStats::PedsKilledOfThisType[PEDTYPE_CRIMINAL]++;
     else
-        CStats::PedsKilledOfThisType[pKilledPed->GetPedType()]++;
+        CStats::PedsKilledOfThisType[pKilledPed->m_nPedType]++;
 
     if (bHeadShot)
         CStats::IncrementStat(HEADS_POPPED, 1.0f);
@@ -691,7 +698,7 @@ void CDarkel::RegisterKillByPlayer(const CPed *pKilledPed, eWeaponType WeaponUse
     if (PlayerNo == 0 && !CWorld::Players[PlayerNo].pPed->m_nPedFlags.bInVehicle)
         CGangWars::AddKillToProvocation(pKilledPed->GetPedType());
 
-    if (pKilledPed->m_nPedType >= PEDTYPE_DEALER)
+    if (pKilledPed->GetPedType() >= PEDTYPE_DEALER)
         CPopCycle::PlayerKilledADealer();
 }
 

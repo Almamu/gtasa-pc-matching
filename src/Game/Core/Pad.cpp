@@ -1093,6 +1093,9 @@ bool CPad::GetAccelerateJustDown()
     return false;
 }
 
+// this, CycleCameraModeDownJustDown and the conversation and group-control JustDowns call Pad.h's DPad*JustDown, not
+// their bodies written out: the original's copies of DPadUp/Down/LeftJustDown are in Pad.cpp's run (53ee60-53eee0),
+// and no object before it has them (#3751)
 bool CPad::CycleCameraModeUpJustDown()
 {
     switch (Mode)
@@ -1102,7 +1105,7 @@ bool CPad::CycleCameraModeUpJustDown()
     case 3:
         return NewState.Select && !OldState.Select;
     case 1:
-        return NewState.DPadUp && !OldState.DPadUp;
+        return DPadUpJustDown();
     }
     return false;
 }
@@ -1112,7 +1115,7 @@ bool CPad::CycleCameraModeDownJustDown()
     switch (Mode)
     {
     case 1:
-        return NewState.DPadDown && !OldState.DPadDown;
+        return DPadDownJustDown();
     case 0:
     case 2:
     case 3:
@@ -1713,7 +1716,7 @@ bool CPad::ConversationYesJustDown()
     if (DisablePlayerControls)
         return false;
 
-    return NewState.DPadRight && !OldState.DPadRight;
+    return DPadRightJustDown();
 }
 
 bool CPad::ConversationNoJustDown()
@@ -1721,7 +1724,7 @@ bool CPad::ConversationNoJustDown()
     if (DisablePlayerControls)
         return false;
 
-    return NewState.DPadLeft && !OldState.DPadLeft;
+    return DPadLeftJustDown();
 }
 
 bool CPad::GroupControlForwardJustDown()
@@ -1729,7 +1732,7 @@ bool CPad::GroupControlForwardJustDown()
     if (DisablePlayerControls)
         return false;
 
-    return NewState.DPadUp && !OldState.DPadUp;
+    return DPadUpJustDown();
 }
 
 bool CPad::GroupControlBackJustDown()
@@ -1737,7 +1740,7 @@ bool CPad::GroupControlBackJustDown()
     if (DisablePlayerControls)
         return false;
 
-    return NewState.DPadDown && !OldState.DPadDown;
+    return DPadDownJustDown();
 }
 
 // not in Android's source: from this binary, the bytes of GetWeapon(NULL) inlined, which GetWeapon's if chain gives
@@ -1801,23 +1804,25 @@ char *CPad::EditString(char *pString, Int32 MaxStringLength)
 
 RwInt32 *CPad::EditCodesForControls(RwInt32 *pRwKeyCode, Int32 MaxCodeLength)
 {
+    Int32 Key;
     *pRwKeyCode = rsNULL;
 
-    for (Int32 C = 0; C < 255; C++)
+    for (Key = 0; Key < 255; Key++)
     {
         // RV: libGTASA inlines GetKeyJustDown here (inlined call at line 4469; Android's
         // `GetPad(0)->GetKeyJustDown(Key)`), but GetKeyJustDown(char) truncates the int counter (cl gives a movzx per
         // key), where PC indexes the key states with the int itself (Android's form: 0x5ee bytes against 0x5d0)
-        if (NewKeyState.kAscii[C] && !OldKeyState.kAscii[C])
-            *pRwKeyCode = C;
+        if (NewKeyState.kAscii[Key] && !OldKeyState.kAscii[Key])
+            *pRwKeyCode = Key;
     }
 
-    for (Int32 C = 0; C < 12; C++)
+    int FunctionKeyCheck;
+    for (FunctionKeyCheck = 0; FunctionKeyCheck < 12; FunctionKeyCheck++)
     {
         // the test written out as the ascii keys' is above, where Android's calls GetPad(0)->GetFunctionKeyJustDown:
         // the original has no copy of that inline (#3901)
-        if (NewKeyState.kFunc[C] && !OldKeyState.kFunc[C])
-            *pRwKeyCode = rsF1 + C;
+        if (NewKeyState.kFunc[FunctionKeyCheck] && !OldKeyState.kFunc[FunctionKeyCheck])
+            *pRwKeyCode = rsF1 + FunctionKeyCheck;
     }
 
     if (NewKeyState.kESC && !OldKeyState.kESC)

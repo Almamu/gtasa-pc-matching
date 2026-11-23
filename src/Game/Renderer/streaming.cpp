@@ -345,14 +345,13 @@ void CStreaming::UpdateMemoryUsed()
 void CStreaming::Update()
 {
     bool bOnSubway = false;  // the DWARF's const 0 (unused)
-    float height;
 
     g_LoadMonitor.SetTimeForThisFrame(eNumStreamingRequests, ms_numModelsRequested);
 
     if (TIMER_PAUSED)
         return;
 
-    height = TheCamera.CalculateGroundHeight(0);
+    float height = TheCamera.CalculateGroundHeight(0);
     height = TheCamera.GetPosition().z - height;
 
     if (!ms_disableStreaming && !CRenderer::IsLoadingPriority())
@@ -497,11 +496,14 @@ int32 CStreaming::GetDiscInDrive()
     if (ms_channel[0].status == STATUS_LOADING_LARGEFILE)
         ProcessLoadingChannel(0);
 
-    if (status != 0)
-        return -1;
-
-    CdStreamRead(0, ms_pStreamingBuffer[0], 0, 1);
-    return 0;
+    // a switch: libGTASA's compare is at the keyword's column (930:2) and CdStreamRead one level deeper (933:3)
+    switch (status)
+    {
+    case 0:
+        CdStreamRead(0, ms_pStreamingBuffer[0], 0, 1);
+        return 0;
+    }
+    return -1;
 }
 
 void CStreaming::AddModelsToRequestList(const CVector &posn, uint32 reqFlag)
@@ -2056,8 +2058,8 @@ bool CStreaming::DeleteLeastUsedEntityRwObject(bool bVisibleOnly, uint32 ignoreF
             if (pEntity->m_nFlags.bIsBIGBuilding)
                 lodDist *= CRenderer::GetLowLodDistanceScale();
 
-            CEntity *pLod = pEntity->GetLod();
             CVector distV;
+            CEntity *pLod = pEntity->GetLod();
             if (pLod)
                 distV = pLod->GetPosition();
             else
@@ -3111,7 +3113,7 @@ void CStreaming::StreamZoneModels_Gangs(const CVector &posn)
         return;
 
     int32 requiredGangs = 0;
-    int32 requiredGangCars;
+    int32 requiredGangCars = 0;
 
     // ped and car groups 18 to 27: the gangs (unnamed)
     for (i = 0; i < 10; i++)

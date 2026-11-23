@@ -8,6 +8,8 @@ usage: reorder.py SOURCE...              find an order, check it, and write it (
        reorder.py SOURCE --time 600       how long each search may take, in seconds (default 600)
        reorder.py SOURCE --rounds 2       search again from the order found, refitted on its object (default 1)
        reorder.py SOURCE --verbose        the model's fit and each order's count
+       reorder.py SOURCE --hoist          first gather the declarations among the functions ahead of them (see 5.)
+       reorder.py SOURCE --keep-sides     keep each function on its side of every count-fragile one (see 6.)
 
 A function's place is counted as `link7.py --compare` does: the functions of the file's object (its own, not inline
 copies) in section-table order, and how many of them are out of place, the count less the longest run in the
@@ -21,9 +23,9 @@ compile decides:
 
 1. The file is split into top-level items (functions with the comments right above them, and everything else:
    declarations, directives, classes, `extern "C" {` blocks). Only the functions move; everything else keeps its
-   place, and a function with no row in config/matched/ moves with the function above it. A function isn't moved above
-   a non-function item declaring a name it uses (a mid-file `#include`, `#define`, constant or prototype), nor a
-   prototype-less free function above its definition.
+   place (but see 5.), and a function with no row in config/matched/ moves with the function above it. A function
+   isn't moved above a non-function item declaring a name it uses (a mid-file `#include`, `#define`, constant or
+   prototype), nor a prototype-less free function above its definition.
 2. The search starts from the model's best of the current order and the address order, and tries each function just
    before or after its callers, callees and two neighbours by address on each side, and swaps with them, while the
    predicted count goes down, then for fewer functions moved at the same count (docs/symptoms/2026-11-22-0113-*). A
@@ -34,9 +36,26 @@ compile decides:
    kept if it has fewer than before, and otherwise the file is put back. `--rounds` refits the model on the kept
    order's object and searches again.
 4. Moving definitions renumbers a file's function-static guards (`?$S16@?4??DrawBustedWastedMessage@CHud@@SAXXZ@4IA`
-   comes out as `?$S17@...`): every config/ name of the file that the old object defined and the new one doesn't is
-   looked for in the new object, a guard by the part after its first `@` (its scope, which doesn't change). The rows
-   are renamed; a name that isn't a guard, or matches more than one, puts the file back.
+   comes out as `?$S17@...`): config/ has the names of HEAD's text, so that is compiled as the build does and its
+   object compared with the new one. Every config/ name HEAD's object defines is looked for in the new object, a
+   guard by the part after its first `@` (its scope, which doesn't change): a scope's guards are paired in their
+   numbers' order, so a chain of renumberings comes out whole. The rows are renamed; a name that isn't a guard and
+   isn't in the new object, or a scope with another number of guards, puts the file back. Whatever happens, the file
+   is left as it was or with the order found (never with `--dry-run`), and reorder.py checks that it is.
+5. `--hoist` lifts the placement rule of 1. where the file's own declarations hold it: before the search, every
+   non-function item between the first function and the first count-fragile one (or the last function, in a unit with
+   none) goes to just before the first function, in its order, with its comments
+   (docs/symptoms/2026-11-23-0806-*). An item stays, and the items below it only go up to the first function after it,
+   if it's a directive other than a `#define` (or a `#define` of a name the file defines twice or `#undef`s, or that
+   the functions it would pass use), inside an `#if`, or uses a prototype-less free function defined above it. cl lays
+   out a unit's `.data` and `.bss` in the definitions' order wherever functions come between them, so the gathered
+   text has to be a permutation of the file's lines, pass `try-func.py SOURCE`, and give an object whose `.data` and
+   `.bss` symbols come in the same order (a static guard by its scope); otherwise the file is left as it was. No item
+   crosses a count-fragile function, so the symbols ahead of each are the same. The search starts from that text, and
+   is written only with an order found.
+6. `--keep-sides` adds to the rule of 1. that each function stays on its side of every count-fragile function of the
+   file (count-windows.py's list): the order above and below each changes, the set of symbols ahead of it doesn't, so
+   its window doesn't move and nothing has to be paid. The address order is then taken within each side.
 
 What try-func can't see is a count-fragile function's flip in the full link (docs/decompiling.md#count-fragile-functions):
 run build.py after and the other gates. VC6 files (RenderWare's) can change a caller's code when a callee moves above
@@ -44,6 +63,7 @@ it; try-func catches that and the file is put back. Run build.py first, as try-f
 """
 import argparse
 import bisect
+import importlib
 import os
 import re
 import shutil
@@ -56,6 +76,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build  # noqa: E402
 import coff  # noqa: E402
 import link7  # noqa: E402
+
+FRAGILE = set(importlib.import_module("count-windows").FRAGILE)
 
 ROOT = build.ROOT
 CONFIG = os.path.join(ROOT, "config")
@@ -128,14 +150,17 @@ def items(text):
                 block = re.search(r"\b(class|struct|union|enum|namespace)\b", before) or head.rstrip().endswith("=") \
                     or "(" not in head or head.strip() == 'extern "C"'
                 kind = "o" if block else "f"
+                # an extern "C" { or namespace block ends at its brace: no ; follows it (script5.cpp's DbgLineColour)
+                if head.strip() == 'extern "C"' or re.match(r"\s*namespace\b", head):
+                    kind = "b"
             depth += 1
         elif c == "}":
             depth -= 1
-            if depth == 0 and kind == "f":
+            if depth == 0 and kind in ("f", "b"):
                 e = end_of_line(i)
                 if rest_of_line(i + 1, e):
                     e = i + 1
-                out.append((start, e, "f"))
+                out.append((start, e, "f" if kind == "f" else "o"))
                 start, head_start, i = e, None, e
                 continue
         elif c == ";" and depth == 0:
@@ -180,6 +205,62 @@ def declared(text):
     if text.startswith("#"):
         return {"*"}
     return set(DECLARED.findall(text)) - KEYWORDS
+
+
+def function_name(text):
+    """A function item's name as written (`CFoo::Bar`, `Baz`), or ''."""
+    head = strip(text).lstrip()
+    return head.split("(")[0].split()[-1].lstrip("*&") if "(" in head else ""
+
+
+def hoist(text, stop_line):
+    """(the text with its non-function items between functions gathered ahead of the first function, how many moved):
+    those above the function at stop_line, or above the last function if it's None (see 5. above)."""
+    its = split(text)
+    functions = [k for k, (_, _, kind) in enumerate(its) if kind == "f"]
+    if not functions:
+        return text, 0
+    first, last = functions[0], functions[-1]
+    if stop_line is not None:
+        last = next((k for k in functions if stop_line < text.count("\n", 0, its[k][1]) + 1), last)
+    code = strip(text)
+    defines = re.findall(r"#\s*define\s+(\w+)", code)
+    unsafe = set(re.findall(r"#\s*undef\s+(\w+)", code)) | {d for d in defines if defines.count(d) > 1}
+    moved, target, depth, free = {}, first, 0, set()
+    for k, (s, e, kind) in enumerate(its[:last]):
+        body = strip(text[s:e]).strip()
+        directive = re.match(r"#\s*(\w*)", body)
+        directive = directive[1] if directive else None
+        if kind == "f":
+            name = function_name(text[s:e])
+            if name and "::" not in name:
+                free.add(name)
+            if target is None:
+                target = k
+            continue
+        conditional = directive in ("if", "ifdef", "ifndef", "elif", "else", "endif")
+        depth += (directive in ("if", "ifdef", "ifndef")) - (directive == "endif")
+        if k < first or not body:
+            continue
+        names = set(IDENTIFIER.findall(body))
+        if directive == "define" and target is not None:
+            name = re.match(r"#\s*define\s+(\w+)", body)[1]
+            passed = "".join(text[its[j][0]:its[j][1]] for j in range(target, k))
+            fits = name not in unsafe and name not in IDENTIFIER.findall(strip(passed))
+        else:
+            fits = directive is None
+        if fits and not conditional and depth == 0 and not names & free:
+            if target is not None:
+                moved.setdefault(target, []).append(k)
+        else:
+            target = None
+    skipped = {k for ks in moved.values() for k in ks}
+    out = []
+    for k, (s, e, _) in enumerate(its):
+        out += [text[its[j][0]:its[j][1]] for j in moved.get(k, [])]
+        if k not in skipped:
+            out.append(text[s:e])
+    return "".join(out), len(skipped)
 
 
 # --- objects --------------------------------------------------------------------------------------------------------
@@ -240,6 +321,18 @@ def measure(path, rows):
     return out_of_place(sequence), len(sequence)
 
 
+def data_order(path):
+    """[(section name, symbol)] of an object's `.data` and `.bss` symbols in its order, a static guard by its scope."""
+    obj = coff.Object(path)
+    out = []
+    for s in sorted(obj.symbols.values(), key=lambda s: (s["section"], s["value"])):
+        if s["section"] > 0:
+            section = obj.sections[s["section"] - 1]["name"]
+            if section in (".data", ".bss") and s["name"] != section and not s["name"].startswith("$"):
+                out.append((section, re.sub(r"^\?\$S\d+@", "?$S@", s["name"])))
+    return out
+
+
 def compile_source(source, folder, flags=""):
     """try-func.py SOURCE (with flags, if any): (its last line, the object it compiled)."""
     shutil.rmtree(folder, ignore_errors=True)
@@ -259,7 +352,7 @@ class Model:
     """Groups (a function with a row and the row-less functions after it), their calls, and which wait on their own,
     fitted to the object so that it predicts the object's emission order."""
 
-    def __init__(self, text, zd_object, rows, log):
+    def __init__(self, text, zd_object, rows, log, keep_sides=False):
         self.text, self.log = text, log
         self.its = split(text)
         starts = [text.count("\n", 0, s) + 1 for s, _, _ in self.its]
@@ -287,10 +380,12 @@ class Model:
             else:
                 groups[-1].append(k)
         self.groups = groups
-        self.gaddr, group_of = [], {}
+        self.gaddr, group_of, self.fragile = [], {}, []
         for gi, g in enumerate(groups):
             addresses = [rows[s] for k in g for s in per_item.get(k, [])]
             self.gaddr.append(min(addresses) if addresses else -1)
+            if keep_sides and FRAGILE & set(addresses):
+                self.fragile.append(gi)
             for k in g:
                 group_of[k] = gi
         symbol_group = {s: group_of[k] for s, (_, k) in own.items()}
@@ -415,18 +510,23 @@ class Model:
         # a free function with no prototype comes before its users
         self.after = [set() for _ in groups]
         for gi, g in enumerate(groups):
-            head = strip(text[its[g[0]][0]:its[g[0]][1]]).lstrip()
-            name = head.split("(")[0].split()[-1].lstrip("*&") if "(" in head else ""
+            name = function_name(text[its[g[0]][0]:its[g[0]][1]])
             if not name or "::" in name or name in declared_any:
                 continue
             for gj in range(len(groups)):
                 if gj != gi and name in self.used[gj]:
                     self.after[gj].add(gi)
 
+    def on_its_side(self, g, placed):
+        """Whether g can come next after placed under --keep-sides: the groups above each fragile one are the ones
+        above it now (self.current is range(len(groups)), so they're the lower numbers)."""
+        return all((f in placed) == (g > f) for f in self.fragile if f != g) and \
+            (g not in self.fragile or len(placed) == g)
+
     def violations(self, order):
         placed, slot, bad = set(), 0, 0
         for g in order:
-            bad += self.lowest[g] > slot or not self.after[g] <= placed
+            bad += self.lowest[g] > slot or not self.after[g] <= placed or not self.on_its_side(g, placed)
             placed.add(g)
             slot += len(self.groups[g])
         return bad
@@ -437,7 +537,8 @@ class Model:
     def address_order(self):
         out, placed, slot, left = [], set(), 0, list(self.current)
         while left:
-            ready = [g for g in left if self.lowest[g] <= slot and self.after[g] <= placed]
+            ready = [g for g in left if self.lowest[g] <= slot and self.after[g] <= placed
+                     and self.on_its_side(g, placed)]
             if not ready:
                 ready = [min(left, key=lambda g: self.lowest[g])]
                 self.log(f"warning: a constraint was forced at slot {slot}")
@@ -535,49 +636,145 @@ def config_names(source):
     return found
 
 
+def defined_names(path):
+    """The names an object defines (a symbol in one of its sections)."""
+    return {s["name"] for s in coff.Object(path).symbols.values() if s["section"] > 0}
+
+
+def guard_scope(name):
+    """A static guard's scope (the part after its first @, which renumbering doesn't change), or None."""
+    return name.split("@", 1)[1] if GUARD.fullmatch(name.encode("latin-1")) else None
+
+
 def renames(source, old_object, new_object):
-    """{old: new} for the config/ names the old object defined and the new one doesn't, or raises for one that isn't a
-    guard renumbered."""
-    with open(old_object, "rb") as f:
-        old = f.read()
-    with open(new_object, "rb") as f:
-        new = f.read()
-    guards = set(GUARD.findall(new))
+    """{old: new} for the config/ names the old object (HEAD's text) defines and the new one doesn't, and for the guards
+    of a scope renumbered among themselves: a scope's guards in the old object are paired with the new one's in their
+    numbers' order, so a chain (?$S16 to ?$S17, ?$S17 to ?$S18) comes out whole. Raises for a name that isn't a guard,
+    or a scope whose guards the two objects don't have as many of."""
+    old, new = defined_names(old_object), defined_names(new_object)
+
+    def by_scope(names):
+        out = {}
+        for name in names:
+            scope = guard_scope(name)
+            if scope is not None:
+                out.setdefault(scope, []).append(name)
+        for guards in out.values():
+            guards.sort(key=lambda g: int(re.match(r"\?\$S(\d+)@", g)[1]))
+        return out
+
+    old_guards, new_guards = by_scope(old), by_scope(new)
     out = {}
     for names in config_names(source).values():
         for name in names:
-            raw = name.encode("latin-1")
-            if raw in out or raw not in old or raw in new:
+            if name in out or name not in old:
                 continue
-            if not GUARD.fullmatch(raw):
-                raise ValueError(f"{name} isn't in the new object, and isn't a static guard")
-            scope = raw.split(b"@", 1)[1]
-            found = [g for g in guards if g.split(b"@", 1)[1] == scope]
-            if len(found) != 1:
-                raise ValueError(f"{name}: {len(found)} guards of the new object have its scope")
-            out[raw] = found[0]
-    return {a.decode("latin-1"): b.decode("latin-1") for a, b in out.items()}
+            scope = guard_scope(name)
+            if scope is None:
+                if name not in new:
+                    raise ValueError(f"{name} isn't in the new object, and isn't a static guard")
+                continue
+            before, after = old_guards[scope], new_guards.get(scope, [])
+            if len(before) != len(after):
+                raise ValueError(f"{name}: the old object has {len(before)} guards of its scope, the new one "
+                                 f"{len(after)}")
+            renamed = after[before.index(name)]
+            if renamed != name:
+                out[name] = renamed
+    return out
 
 
 def rename_rows(source, names):
+    """Renames config/'s rows of the source, through placeholders so that a chain of renames can't clash."""
+    placeholders = {old: f"\0reorder{i}\0" for i, old in enumerate(names)}
     for path in config_names(source):
         with open(path, encoding="latin-1", newline="") as f:
             text = f.read()
         changed = text
-        for old, new in names.items():
-            changed = changed.replace("," + old + ",", "," + new + ",")
+        for old, placeholder in placeholders.items():
+            changed = changed.replace("," + old + ",", "," + placeholder + ",")
+        for old, placeholder in placeholders.items():
+            changed = changed.replace("," + placeholder + ",", "," + names[old] + ",")
         if changed != text:
             with open(path, "w", encoding="latin-1", newline="") as f:
                 f.write(changed)
 
 
+def head_object(source, original, folder):
+    """The object of HEAD's text of the source (the on-disk text when git has none), compiled as the build does: the
+    names config/ has are that object's, and a file already changed (a hoisted text) may have renumbered its guards."""
+    result = subprocess.run(["git", "show", "HEAD:" + source], cwd=ROOT, capture_output=True)
+    head = result.stdout.decode("latin-1") if result.returncode == 0 else original
+    path = os.path.join(ROOT, source)
+    # always written: the search leaves its last candidate on disk (the address order's, say), not the original, and
+    # that candidate's object may have the new numbering already (WaterLevel.cpp's HandleBeachToysStuff guard, ord5)
+    with open(path, encoding="latin-1", newline="") as f:
+        on_disk = f.read()
+    write_file(path, head)
+    try:
+        line, obj, _ = compile_source(source, os.path.join(folder, "head"))
+    finally:
+        write_file(path, on_disk)
+    if not obj:
+        raise ValueError(f"HEAD's text didn't compile: {line}")
+    return shutil.copy(obj, os.path.join(folder, "head.obj"))
+
+
 # --- one file ---------------------------------------------------------------------------------------------------------
 
+def gather(source, original, zd_object, rows, folder, log):
+    """--hoist: (the gathered text, its /Zd object), checked as 5. above says, or raises with the file put back."""
+    lines = function_lines(zd_object)
+    fragile = [lines[s][1] for s in rows if rows[s] in FRAGILE and s in lines and lines[s][1] is not None]
+    text, count = hoist(original, min(fragile) if fragile else None)
+    log(f"hoist: {count} items gathered ahead of the first function"
+        + (f", above line {min(fragile)} (the first count-fragile function)" if fragile else ""))
+    if not count:
+        return original, zd_object
+    if sorted(text.splitlines(True)) != sorted(original.splitlines(True)):
+        raise ValueError("the gathered text isn't a permutation of the file's lines")
+    path = os.path.join(ROOT, source)
+    with open(path, "w", encoding="latin-1", newline="") as f:
+        f.write(text)
+    try:
+        line, _, _ = compile_source(source, os.path.join(folder, "new"))
+        _, hoisted, _ = compile_source(source, os.path.join(folder, "hoisted"), "/Zd")
+    finally:
+        with open(path, "w", encoding="latin-1", newline="") as f:
+            f.write(original)
+    if line != "0 failed" or not hoisted:
+        raise ValueError(f"with its declarations gathered, try-func says {line}")
+    if data_order(hoisted) != data_order(zd_object):
+        raise ValueError("with its declarations gathered, its .data or .bss comes out in another order")
+    log(f"hoist: {measure(hoisted, rows)[0]} out of place with the declarations gathered, the data in its order")
+    return text, hoisted
+
+
+def write_file(path, text):
+    with open(path, "w", encoding="latin-1", newline="") as f:
+        f.write(text)
+
+
 def reorder(source, options, log):
-    """Returns (before, after, total, renamed) and leaves the file (and config/) as written, or raises."""
+    """Returns (before, after, total, renamed) and leaves the file (and config/) as written, or raises. Whatever
+    happens, the file ends up as it was or with the order found (never with --dry-run), and that is checked."""
     path = os.path.join(ROOT, source)
     with open(path, encoding="latin-1", newline="") as f:
         original = f.read()
+    final = original
+    try:
+        result, final = search_orders(source, path, original, options, log)
+        return result
+    finally:
+        write_file(path, final)
+        with open(path, encoding="latin-1", newline="") as f:
+            if f.read() != final:
+                raise ValueError(f"{source} on disk isn't the text it should have been left with")
+
+
+def search_orders(source, path, original, options, log):
+    """reorder()'s work: ((before, after, total, renamed), the text the file is to be left with). It may leave any
+    text in the file: reorder() writes the one returned, and original when it raises."""
     rows = {r["symbol"]: int(r["address"], 16) for r in build.read_rows(build.MATCHED) if r["source"] == source}
     folder = build.private_folder("reorder")
     line, zd_object, _ = compile_source(source, os.path.join(folder, "zd"), "/Zd")
@@ -586,12 +783,13 @@ def reorder(source, options, log):
     before, total = measure(zd_object, rows)
     log(f"{source}: {before} of {total} functions out of place")
     if not before:
-        return before, before, total, {}
-    first = shutil.copy(zd_object, os.path.join(folder, "first.obj"))
-    text, best, best_object = original, before, first
+        return (before, before, total, {}), original
+    text, best, best_object = original, before, None
+    if options.hoist:
+        text, zd_object = gather(source, original, zd_object, rows, folder, log)
     for round_ in range(options.rounds):
         ending = "" if text.endswith("\n") else "\n"
-        model = Model(text + ending, zd_object, rows, log)
+        model = Model(text + ending, zd_object, rows, log, options.keep_sides)
         orders = {"neighbours": lambda: model.search(options.time, False)}
         if not options.quick:
             orders["full"] = lambda: model.search(options.time, True)
@@ -607,13 +805,8 @@ def reorder(source, options, log):
             tried.add(candidate)
             if sorted(candidate.splitlines(True)) != sorted(original.splitlines(True)):
                 raise ValueError("the new order isn't a permutation of the file's lines")
-            with open(path, "w", encoding="latin-1", newline="") as f:
-                f.write(candidate)
-            try:
-                line, new_object, _ = compile_source(source, os.path.join(folder, "new"))
-            finally:
-                with open(path, "w", encoding="latin-1", newline="") as f:
-                    f.write(text)
+            write_file(path, candidate)
+            line, new_object, _ = compile_source(source, os.path.join(folder, "new"))
             if line != "0 failed" or not new_object:
                 log(f"{kind} order: try-func says {line}")
                 continue
@@ -625,24 +818,20 @@ def reorder(source, options, log):
         if found is None:
             break
         best, _, text, best_object = found
-        with open(path, "w", encoding="latin-1", newline="") as f:
-            f.write(text)
         if round_ + 1 < options.rounds:
+            write_file(path, text)
             _, zd_object, _ = compile_source(source, os.path.join(folder, "zd"), "/Zd")
             if not zd_object:
                 break
-    try:
-        names = renames(source, first, best_object) if best < before else {}
-    except ValueError:
-        with open(path, "w", encoding="latin-1", newline="") as f:
-            f.write(original)
-        raise
+    if best_object is None:
+        return (before, before, total, {}), original
+    # config/ has HEAD's names: compare HEAD's object, compiled as the build does, with the order's
+    names = renames(source, head_object(source, original, folder), best_object)
     if options.dry_run:
-        with open(path, "w", encoding="latin-1", newline="") as f:
-            f.write(original)
-    elif names:
+        return (before, best, total, names), original
+    if names:
         rename_rows(source, names)
-    return before, best, total, names
+    return (before, best, total, names), text
 
 
 def main():
@@ -653,6 +842,10 @@ def main():
     parser.add_argument("--time", type=float, default=600, help="the search's limit in seconds (default 600)")
     parser.add_argument("--rounds", type=int, default=1, help="searches, each refitted on the last (default 1)")
     parser.add_argument("--verbose", action="store_true", help="print the model's and the search's progress")
+    parser.add_argument("--hoist", action="store_true",
+                        help="first gather the declarations among the functions, down to the first count-fragile one")
+    parser.add_argument("--keep-sides", action="store_true",
+                        help="keep each function on its side of every count-fragile function")
     options = parser.parse_args()
     if os.path.exists(build.DOESNT_MATCH):
         sys.exit("the last build didn't match: get build.py to \"matches\" first")

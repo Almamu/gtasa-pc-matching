@@ -757,10 +757,15 @@ void CIplStore::EnsureIplsAreInMemory(const CVector &posn)
     if (CStreaming::IsStreamingDisabled())
         return;
 
-    // FAKEMATCH (#3818): DWARF local pPlayer at line 1026, in Android's `CEntity *pPlayer = FindPlayerPed(-1); if
-    // (pPlayer) { areaCode = ...; if (areaCode != CGame::currArea) return; }` (rows 1026:21, 1027:5, 1028:14); declared
-    // there it is 177 bytes off at +c
-    int32 areaCode = FindPlayerPed() ? FindPlayerPed()->GetAreaCode() : CGame::currArea;
+    // libGTASA's rows put the area test at depth 1 four lines below the second FindPlayerPed (1028:14, 1032:5), past
+    // an else; an r15c splice of this if/else gives libGTASA's rows exactly, Android's test inside the block doesn't
+    int32 areaCode;
+    CEntity *pPlayer = FindPlayerPed();
+    if (pPlayer)
+        areaCode = FindPlayerPed()->GetAreaCode();
+    else
+        areaCode = CGame::currArea;
+
     if (areaCode != CGame::currArea)
         return;
 

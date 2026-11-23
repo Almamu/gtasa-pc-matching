@@ -1406,7 +1406,9 @@ void CCarAI::UpdateCarAI(CVehicle *pVehicle)
             pVehicle->AutoPilot.Mission = CAutoPilot::MISSION_BLOCKPLAYER_FARAWAY;
     }
 
-    if (pVehicle->GetMatrix().GetUp().z < -0.7f)
+    // the up vector's z read in place, where Android has GetUp().z: carai.cpp's run of copies has no
+    // CMatrix::GetUp (the original's first is carctrl.cpp's, 420880), so the original's didn't call it (#3751)
+    if (pVehicle->GetMatrix().zz < -0.7f)
     {
         pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_WAIT;
         pVehicle->AutoPilot.TempActionFinish = CTimer::GetTimeInMilliseconds() + 1000;

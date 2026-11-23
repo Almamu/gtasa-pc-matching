@@ -71,7 +71,8 @@ public:
     UInt8 Red;
     UInt8 Green;
     UInt8 Blue;
-    void Render();
+    // Android's and the DWARF's per-entry Render() is left out: PC has only CBrightLights::Render (no matched row,
+    // label or symbol for CBrightLight's), and the declaration was a count payment
     // Type's values: the DWARF's anonymous enum
     enum
     {
@@ -131,7 +132,7 @@ public:
     UInt8 Red;
     UInt8 Green;
     UInt8 Blue;
-    void Render();
+    // Android's and the DWARF's per-entry Render() is left out: PC has only CShinyTexts::Render
     enum
     {
         NONE,
@@ -156,6 +157,14 @@ public:
                             float Tex2U, float Tex2V, float Tex3U, float Tex3V, float Tex4U, float Tex4V, UInt8 Type,
                             UInt8 Red, UInt8 Green, UInt8 Blue, float Range);
 };
+
+// Android's specialfx.h:165-168 (the DWARF's :176-179). Android's are CRGBAs, but PC's are destructor-less aggregates:
+// each unit that reads one has its own copy in .rdata, with no initialiser (RV: libGTASA's CRGBA is mobile's form).
+// PC's tube has an alpha of 32 where Android's has 100 (script9.cpp's checkpoints). Nothing on PC reads the arrow
+static const RwRGBA COLMISSIONMARKER = {255, 0, 0, 255};
+static const RwRGBA COLMISSIONARROW = {255, 255, 0, 255};
+static const RwRGBA COLMISSIONTUBE = {255, 0, 0, 32};
+static const RwRGBA COLMISSIONTORUS = {255, 0, 0, 255};
 
 // C3dMarker::m_nType's values (and C3dMarkers::m_pRpClumpArray's slots): the DWARF's anonymous enum (specialfx.h:183).
 // A free marker has type 257
@@ -345,7 +354,7 @@ public:
     void DrawQuad(float, float, float, float, float, float, float, float, float, float, float, float, float, UInt8,
                   UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8,
                   UInt8);
-    void Render();
+    // Android's Render() is left out (PC has none of CLightFx's functions); DrawQuad stays for now
 };
 
 class CSpecialFX

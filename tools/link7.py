@@ -379,8 +379,11 @@ def raw_object(path, emulate, owned, addresses, compiled=None):
     for index, name in defines.items():
         if name not in owned:
             owned.add(name)
-            if name in addresses:
-                extra[index] = addresses[name]
+            # ld's map gives a C name without its first underscore (`powf` for _powf), so a C function's copy, such
+            # as a CRT float inline's, had no place and came at the end of the first object that has it
+            address = addresses.get(name, addresses.get(name[1:]) if name.startswith("_") else None)
+            if address is not None:
+                extra[index] = address
     folder = os.path.join(OUT, "emulated")
     os.makedirs(folder, exist_ok=True)
     output = os.path.join(folder, stem + ".obj")

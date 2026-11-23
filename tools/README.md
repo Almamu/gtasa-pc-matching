@@ -30,6 +30,7 @@ these it needs Python 3.8 or later with `capstone`, `deps/`, and GNU ld.
 | `archives.py` | RenderWare's libraries as LIB.EXE archives, for LINK 7.0 |
 | `coff.py` | Reads COFF objects, and readies cl's for the linker script to place function by function |
 | `vc7.py` | Runs the compilers in `deps/` (natively on Windows, through wine elsewhere) |
+| `modern.py` | Compiles `src/` with a modern clang for Windows, against `deps/`'s headers, and reports what each file gives; nothing is linked (#3741, [ide/README.md](../ide/README.md#a-modern-compiler-3741)) |
 
 ## Getting the toolchain
 
@@ -66,7 +67,7 @@ these it needs Python 3.8 or later with `capstone`, `deps/`, and GNU ld.
 | `line-diff-fixup.py` | Makes our text of a function compile in Android's file, for `line-diff.py` |
 | `line-diff-prelude.h` | `line-diff-fixup.py`'s prelude |
 | `rank-drafts.py` | Ranks the drafts by how far each is from the original |
-| `reorder.py` | Moves a file's function definitions into the original's order, for LINK 7.0 |
+| `reorder.py` | Moves a file's function definitions into the original's order, for LINK 7.0 (`--hoist`: its declarations among them ahead of them first) |
 | `bss-order.py` | Why a game file's `.bss` comes out in its order |
 | `data-coverage.py` | How much of the data still in `asm/` our objects define |
 | `data-map.py` | Maps every byte still in `asm/`'s data to its unit |

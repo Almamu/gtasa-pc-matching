@@ -60,26 +60,29 @@ void CQuaternion::Multiply(const CQuaternion &quat1, const CQuaternion &quat2)
 void CQuaternion::Slerp(const CQuaternion &quatStart, const CQuaternion &quatEnd, float fTheta, float fOOSinTheta,
                         float fInterpValue)
 {
+    // fBeta weighs quatStart and fAlpha quatEnd: libGTASA's location lists have fAlpha in d0, the value that multiplies
+    // quatEnd, and fBeta in d1, which multiplies quatStart; its rows 269, 274 and 278 put a five-letter name first
+    float fAlpha, fBeta;
+
     if (fTheta == 0.0f)
         Copy(quatEnd);
     else
     {
-        float fStartWeight, fEndWeight;
         if (fTheta > PI / 2.0f)
         {
             fTheta = PI - fTheta;
-            fStartWeight = CMaths::Sin((1.0f - fInterpValue) * fTheta) * fOOSinTheta;
-            fEndWeight = -CMaths::Sin(fTheta * fInterpValue) * fOOSinTheta;
+            fBeta = CMaths::Sin((1.0f - fInterpValue) * fTheta) * fOOSinTheta;
+            fAlpha = -CMaths::Sin(fInterpValue * fTheta) * fOOSinTheta;
         }
         else
         {
-            fStartWeight = CMaths::Sin((1.0f - fInterpValue) * fTheta) * fOOSinTheta;
-            fEndWeight = CMaths::Sin(fTheta * fInterpValue) * fOOSinTheta;
+            fBeta = CMaths::Sin((1.0f - fInterpValue) * fTheta) * fOOSinTheta;
+            fAlpha = CMaths::Sin(fInterpValue * fTheta) * fOOSinTheta;
         }
-        x = fStartWeight * quatStart.x + fEndWeight * quatEnd.x;
-        y = fStartWeight * quatStart.y + fEndWeight * quatEnd.y;
-        z = fStartWeight * quatStart.z + fEndWeight * quatEnd.z;
-        w = fStartWeight * quatStart.w + fEndWeight * quatEnd.w;
+        x = fBeta * quatStart.x + fAlpha * quatEnd.x;
+        y = fBeta * quatStart.y + fAlpha * quatEnd.y;
+        z = fBeta * quatStart.z + fAlpha * quatEnd.z;
+        w = fBeta * quatStart.w + fAlpha * quatEnd.w;
     }
 }
 

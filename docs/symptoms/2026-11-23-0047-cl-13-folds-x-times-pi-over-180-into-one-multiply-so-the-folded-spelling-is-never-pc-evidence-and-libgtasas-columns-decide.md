@@ -13,7 +13,7 @@ column, the right-hand side's start, is a macro
 ([11-15-0912](2026-11-15-0912-sector-conversions-and-angle-conversions-are-macros-in-the-columns.md)); each at its own
 operator's column is the expression written out. rsw8 (#3853) landed it in `CTaskComplexUseEntryExit::UseEntryExit`
 (66c350): libGTASA's `vmul.f32` at 52610a and `vdiv.f32` at 526112 both have row 6789:28, so `pPed->m_fCurrentHeading =
-DEGTORAD(m_pSpawnEE->spawnrot);` with the define above the function and #3299's marker (TaskGoTo.cpp:3984-3997), same
+DEGTORAD(m_pSpawnEE->spawnrot);` (TaskGoTo.cpp:3993; rsw8 put a define with #3299's marker above the function), same
 bytes, ratio 0.944 to 0.973. `Interior_c::PlaceObject`'s row 1135 is the other kind: `*` at 21 and `/` at 24, so cnm
 (#3858) wrote it out, `rot * PI / 180.0f`. About 50 more sites spell the folded `(PI / 180.0f)` (script4, script10,
 gamelogic, Camera, sprite2d, cargen, QuadBike, handlingMgr); each is a lead for libGTASA's rows. Still run try-func on
@@ -24,7 +24,8 @@ scope rounds differently from a literal
 
 **deg (#3869) swept all 323 sites** (`~/.cache/gtasa-pc/fm/deg/kit/`: `sites.py` finds them, `an.py` reads libGTASA's
 multiply and divide by PI, 180 or their quotient per row). Where the row puts both at one column, it landed the macro in
-16 functions of 11 files, the same bytes in each, with #3299's marker and the define in the file:
+16 functions of 11 files, the same bytes in each, with #3299's marker and the define in the file (since #3908 the
+macro is defined once, in Maths.h, and the files keep only the rows in a comment; don't add a define to a file):
 gamelogic.cpp's UpdateSkip, five sites in script10.cpp's two ProcessCommands, script13.cpp and two in script4.cpp,
 Camera.cpp's AvoidTheGeometry and Process_FollowPedWithMouse, cutscenecamera.cpp's Process_FlyBy, Weapon.cpp's
 FireAreaEffect and DoDriveByAutoAiming, handlingMgr.cpp's eight conversions (line-diff 0.877 and 0.852 to 1.0),

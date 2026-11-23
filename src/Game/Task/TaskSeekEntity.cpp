@@ -197,12 +197,11 @@ CTask *CTaskComplexFollowLeaderInFormation::ControlSubTask(CPed *pPed)
         {
             if (CPedGroups::GetPedsGroup(pPed) == NULL)
             {
-                float diff2 =
-                    m_pLeader->m_pMyVehicle->GetBoundRadius() * m_pLeader->m_pMyVehicle->GetBoundRadius();
                 CVector vDiff;
+                float d2 = m_pLeader->m_pMyVehicle->GetBoundRadius() * m_pLeader->m_pMyVehicle->GetBoundRadius();
                 vDiff.FromSubtract(pPed->GetPosition(), m_pLeader->GetPosition());
-                float d2 = vDiff.MagnitudeSqr();
-                if (d2 < diff2)
+                float diff2 = vDiff.MagnitudeSqr();
+                if (diff2 < d2)
                 {
                     if (m_pLeader->m_pMyVehicle->m_nNumPassengers < m_pLeader->m_pMyVehicle->m_nMaxPassengers)
                     {
@@ -210,7 +209,7 @@ CTask *CTaskComplexFollowLeaderInFormation::ControlSubTask(CPed *pPed)
                             pReturnTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER, pPed);
                     }
                 }
-                else if (d2 < m_fMaxDistanceToLeader * m_fMaxDistanceToLeader)
+                else if (diff2 < m_fMaxDistanceToLeader * m_fMaxDistanceToLeader)
                 {
                     if (m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_LEISURE, NULL))
                         pReturnTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_SEEK_ENTITY, pPed);

@@ -459,3 +459,6 @@ unk_a95170,__placed_da95160,16
 unk_a95174,__placed_da95160,20
 _eh_frames_470150,__placed_d88f32c,0
 _eh_funcinfo_470150,__placed_d88f32c,24
+_ZN6CMaths3PowEff,__placed_f470000,0
+_fpow,__placed_f470000,0
+_sub_46FFF0,__placed_f46fff0,0

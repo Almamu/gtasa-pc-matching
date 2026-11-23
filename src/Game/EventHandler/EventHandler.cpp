@@ -327,13 +327,13 @@ void CEventHandler::ComputeDeadPedResponse(CEvent *pEvent, CTask *pTaskActive, C
     CVector vDiff;
     vDiff.FromSubtract(m_pPed->GetPosition(), pDeadPed->GetPosition());
     vDiff.z = 0.0f;
-    // FAKEMATCH (#3489): fDistSqr isn't in libGTASA's DWARF, which has `const float fRangeSqr` (0.5625001f, Android's)
-    // compared with vDiff.MagnitudeSqr() in the test; that form is 444 bytes off with cl
-    const float fDistSqr = vDiff.MagnitudeSqr();
+    // libGTASA's fRangeSqr is the magnitude, not Android's constant: its DIE has a location, D0 from right after the
+    // inlined MagnitudeSqr (call_line 3990, its own declaration line) to the compare with the literal (3999)
+    const float fRangeSqr = vDiff.MagnitudeSqr();
 
     if (m_pPed->IsPlayer())
     {
-        if (fDistSqr < 0.5625001f && m_pPed->GetPedIntelligence()->GetTaskFighting() == NULL &&
+        if (fRangeSqr < 0.5625001f && m_pPed->GetPedIntelligence()->GetTaskFighting() == NULL &&
             !g_ikChainMan.IsLooking(m_pPed))
         {
             if (TheCamera.Cams[TheCamera.ActiveCam].Mode != CCam::MODE_SNIPER &&

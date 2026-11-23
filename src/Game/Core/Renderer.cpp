@@ -300,14 +300,14 @@ void CRenderer::ConstructPtrList(Int32 BlockX, Int32 BlockY)
 
 void CRenderer::ScanSectorList_ListModels(Int32 BlockX, Int32 BlockY)
 {
-    int32 i;
+    int32 i = 5;
     CPtrNode *pNode;
 
     ConstructPtrList(BlockX, BlockY);
 
     CPtrList **ppPtrListArray = (CPtrList **)PC_Scratch;
 
-    for (i = 0; i < 5; i++)
+    while (i--)
     {
         if (*ppPtrListArray)
         {
@@ -654,9 +654,9 @@ bool CEntity::SetupLighting()
     if (m_nFlags.bLightObject)
     {
         ActivateDirectional();
-        // FAKEMATCH (#3818): DWARF local LightMult at line 1028 (`float LightMult = ... * 0.5f;`, rows 1028:24 and
-        // 1029:3); declared there, also as a declaration then an assignment, it is 56 bytes off at +0 (a stack slot)
-        SetLightColoursForPedsCarsAndObjects(CPointLights::GenerateLightsAffectingObject(&GetPosition(), NULL, this) * 0.5f);
+        // libGTASA's rows put the call alone on LightMult's line (1028:24) and the product in the argument (1029:49)
+        float LightMult = CPointLights::GenerateLightsAffectingObject(&GetPosition(), NULL, this);
+        SetLightColoursForPedsCarsAndObjects(LightMult * 0.5f);
         return true;
     }
     return false;
@@ -1023,7 +1023,7 @@ CRenderer::VisibilityState CRenderer::SetupBigBuildingVisibility(CEntity *pEntit
 
 void CRenderer::ScanSectorList(Int32 BlockX, Int32 BlockY)
 {
-    int32 i;
+    int32 i = 5;
     float DiffX, DiffY;
     VisibilityState visState;
     CPtrNode *pNode;
@@ -1048,7 +1048,6 @@ void CRenderer::ScanSectorList(Int32 BlockX, Int32 BlockY)
     ConstructPtrList(BlockX, BlockY);
 
     CPtrList **ppPtrListArray = (CPtrList **)PC_Scratch;
-    i = 5;
     while (i--)
     {
         if (*ppPtrListArray != NULL)
@@ -1183,10 +1182,17 @@ int32 CRenderer::GetObjectsInFrustum(CEntity **pEntityList, float farPlane, RwMa
 
     CWorld::AdvanceCurrentScanCode();
 
-    // FAKEMATCH (#3818): DWARF local pFrame at line 2621, in Android's `RwMatrix *pMatrix2 = pMatrix; if (pMatrix ==
-    // NULL) { RwFrame *pFrame = ...; pMatrix2 = RwFrameGetMatrix(pFrame); }` (rows 2619:5, 2621:21, 2622:14); declared
-    // there it is 378 bytes off at +37
-    RwMatrix *pMatrix2 = pMatrix == NULL ? RwFrameGetMatrix(RwCameraGetFrame(TheCamera.m_pRwCamera)) : pMatrix;
+    // libGTASA's pMatrix2 has no location before the test ([+d0,+d0) and [+10e,+132), r3): an r15c splice gives that
+    // only with the copy in an else arm; Android's `RwMatrix *pMatrix2 = pMatrix;` adds [+a,+d0)
+    RwMatrix *pMatrix2;
+
+    if (pMatrix == NULL)
+    {
+        RwFrame *pFrame = RwCameraGetFrame(TheCamera.m_pRwCamera);
+        pMatrix2 = RwFrameGetMatrix(pFrame);
+    }
+    else
+        pMatrix2 = pMatrix;
 
     ms_vecCameraPosition = TheCamera.GetPosition();
     ms_fFarClipPlane = 300.0f;
@@ -1231,7 +1237,7 @@ bool CRenderer::ShouldModelBeStreamed(CEntity *pEntity, const CVector &posn, flo
 
     distV -= posn;
     dist = distV.Magnitude();
-    if (dist > CModelInfo::GetColModel(pEntity->GetModelIndex()).GetBoundRadius() + farPlane)
+    if (dist > pEntity->GetBoundRadius() + farPlane)
         return false;
     if (pModelInfo->GetLodDistance() > dist)
         return true;

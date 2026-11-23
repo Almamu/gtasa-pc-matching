@@ -43,8 +43,6 @@
 #include <string.h>
 #include "../Core/ModelIds.h"
 
-#define strcasecmp stricmp
-
 extern UInt8 gaGangColoursR[10];
 extern UInt8 gaGangColoursG[10];
 extern UInt8 gaGangColoursB[10];

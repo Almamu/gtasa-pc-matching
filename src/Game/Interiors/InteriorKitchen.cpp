@@ -183,8 +183,8 @@ void Interior_c::Kitchen_FurnishEdges()
     else if (topRightCornerUnitValid)
         PlaceObject(true, pFurnTv, m_box->m_width - 0.5f, m_box->m_depth - 0.5f, 1.05f, 315.0f);
 
-    int32 microwaveId;
-    int32 toasterId;
+    int32 microwaveId = -1;
+    int32 toasterId = -1;
 
     if (numUnitInfos > 0)
     {
