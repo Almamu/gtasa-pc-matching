@@ -56,3 +56,10 @@ declaration line where ours has `for (p = ...;`; icl2 landed eight of them with 
 (`~/.cache/gtasa-pc/fm/icl2/kit/`), which runs dwtree on the spliced object. Weigh a record our text lacks against PC's bytes before treating it
 as a dropped statement
 ([11-22-1124](2026-11-22-1124-a-libgtasa-inlined-call-our-text-lacks-can-be-a-statement-mobile-added-so-check-pcs-bytes-before-calling-it-a-payment.md)).
+
+**A `decl` mismatch is a false positive when both sides wrap the declaration (tgrA, 2026-11-23).** compare.py's
+`decl` kind for "declared in ours, initialised later in the original" also fires when both sides wrap a declaration
+(`const float x =`, with the call on the next line), so that the call is at the declaration's line + 1 on each side.
+Nothing differs there. tgrA found it in `CPedGeometryAnalyser::ComputeRouteRoundEntityBoundingBox` (5f3dd0), whose
+`fRadiusBlockage1` and `fRadiusBlockage2` are wrapped on both sides (PedGeometryAnalyser.cpp:1216-1219). Before reading
+a `decl` hit as an initialiser that came later, check whether our own call is on the declaration's next line too.

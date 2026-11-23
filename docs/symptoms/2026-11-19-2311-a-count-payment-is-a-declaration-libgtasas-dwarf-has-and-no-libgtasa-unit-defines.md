@@ -103,3 +103,35 @@ gives them bodies, and their only user is mobile's loop over `ScriptEffectSystem
 lacks. So they are mobile additions, and aud27 took them out of fxSystem.h again (-2, PedGroup only). Collect every
 `DW_AT_specification` and `DW_AT_abstract_origin` target in the dump before calling a declaration DWARF-only. Rooms after #3850 (rsw8's cwprobe): Camera -10..+2,
 PedGroup -5..+0, Stats -5..+0, ControllerConfig 0..0, carctrl -7..+27, Init_overlay -1..+32, EventHandler -31..+1.
+
+**Search over groups of declarations, not one at a time, as a hole can only be jumped by a group (dod2, #3862).** A
+function's keep set can have holes. EventHandler's 4c2610 keeps at +0 and breaks at +2..+10, so Route.h's four
+CNodeRoute members (+8) alone break it. With TaskBasic.h's two `CountTasks` as well, +17 in all, it keeps. A search that adds
+one item at a time and stops at the first break never gets there. dod2 grouped the items by which keys they move (their
+signature) and searched the groups' achievable sums with branch and bound, against cwpredict's verdict logic for each
+subset (`~/.cache/gtasa-pc/enum/dod2/bin/`: `items.py` prices each item, `common.py` makes the groups, `bnb.py` searches
+them and `apply.py` writes the subset in dod's comment format). It landed 22 of dod's count-blocked declarations and
+cnm's `NUM_BIG_MESSAGE_ROWS` (messages.h, messages.cpp, hud.cpp). Among them are Route.h's four, TaskBasic.h's two (with
+`template <class T> class SArray;`), carctrl.h's `RemoveDistantCarsSector(CSector &)` (with `class CSector;`, Android
+carctrl.h:14), garages.h's `FindDoorsEntitiesSectorList` (with `class CPtrList;`, Android garages.h:12, which fixes dod's
+VC10 failure), Frontend.h's two, TaskSecondary.h's four, DummyPed.h's `SetPedType`/`GetPedType` (with Android's
+`#include "PedType.h"`) and six free constructor declarations
+([11-22-1158](2026-11-22-1158-what-each-declaration-costs-in-symbol-numbers-measured-so-cwpredict-counts-classes-enumerators-and-redeclarations-right.md)).
+It paid with handy.h's four unbacked declarations, `RpClumpConvertGeometryToTL`/`TS`, `SkinGetBonePositions` and
+`SkinGetBonePositionsToTable` (-9 in Camera's stream). Android's handy.h has none of them. handy.cpp defines the first
+three before any use, and RpAnimBlendClump.cpp declares the fourth itself (Android RpAnimBlendClump.cpp:17). So handy.h's
+spares are spent. Rooms after #3862: Camera -11..+0, PedGroup -5..+0, Stats -5..+0, ControllerConfig 0..+12, carctrl
+-13..+22, shopping -31..+0, Init_overlay -1..+32, EventHandler -5..+32, train -4..+32, TaskPolice -31..+6,
+AEPoliceScanner 0..+7 and StencilShadows -17..+7.
+
+Still blocked after dod2:
+
+- **The PCH headers and PedGroup's TaskBasic.h, VisibilityPlugins.h and TaskAttack.h items.** PedGroup keeps only
+  -5..+0, so it needs +59..+64. Only a PCH total of about 35 gets there, and at that total AEPoliceScanner's 4e6f60 and
+  Camera's 51b850 split into UNKNOWN orders. The next step is a try-func of AEPoliceScannerAudioEntity.cpp, Camera.cpp
+  and carctrl.cpp at that combination.
+- **Camera-only items** (TaskCar.h's nine CreateTask, TaskGangs.h and TaskJumpFall.h's eight, TaskAnims.h's one,
+  Collision.h's ProcessSphereSphere). Camera's 51a740 is at the top of its window, +2, and no backed counterweight is
+  left in its stream.
+- **About 40 declarations in headers Stats.cpp reads late**, which are UNKNOWN for its 55a780
+  ([11-21-0444](2026-11-21-0444-a-diffs-count-cost-per-fragile-unit-is-predicted-from-one-logging-compile-per-unit-and-a-64-shift-map.md)).

@@ -1,6 +1,7 @@
 // Camera.h first, for MIN_HORIZONTAL_ACCEL's place among the header constants (c1c808)
 #include "../Core/Camera.h"
 #include "Bike.h"
+#include "Bmx.h"
 #include "Automobile.h"
 #include "Floater.h"
 #include "../Animation/AnimBlendAssociation.h"
@@ -3276,7 +3277,7 @@ void CBike::ProcessRiderAnims(CPed *pPed, CVehicle *pVehicle, CRideAnimData *pRi
     fForwardSpeed = DotProduct(pVehicle->m_vecMoveSpeed, pVehicle->GetMatrix().GetForward());
 
     if (pVehicle->GetVehicleType() == VEHICLE_TYPE_BMX && (pAnimWalkBack || pAnimDriveBy))
-        ((CBike *)pVehicle)->m_nFixRightHand = 0;
+        ((CBmx *)pVehicle)->m_nFixRightHand = 0;
 
     float fMaxSpinSpeed = PED_BIKE_SPINFALL_SPEED * (1.0f + pPed->GetBikeRidingSkill());
 
