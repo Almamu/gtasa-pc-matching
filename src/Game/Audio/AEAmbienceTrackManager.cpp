@@ -435,8 +435,8 @@ void CAEAmbienceTrackManager::UpdateAmbienceTrackAndVolume()
     }
     else
     {
-        float fWaterAmbienceVolume;
-        float fWaterAmbienceFrequencyScalingFactor;
+        float fWaterAmbienceVolume = 0.0f;
+        float fWaterAmbienceFrequencyScalingFactor = 0.0f;
 
         if (CWeather::UnderWaterness >= 0.5f)
         {

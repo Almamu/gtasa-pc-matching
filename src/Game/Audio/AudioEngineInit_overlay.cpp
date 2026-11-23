@@ -448,7 +448,7 @@ signed char *CAEAudioEntity::m_pAudioEventVolumes;
 // stored before TrackID give their inlined copies the original's layout and order.
 Bool8 CAudioEngine::Initialise()
 {
-    int32 hFile;
+    int32 hFile = 0;
     int BytesRead;
 
     CLoadingScreen::Pause();

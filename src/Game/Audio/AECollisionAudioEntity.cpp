@@ -543,7 +543,7 @@ void CAECollisionAudioEntity::ReportObjectDestruction(CEntity *pEntity)
 {
     UInt8 Surface;
     short SoundID = -1;
-    float fEventVolume, fFrequencyScaling;
+    float fEventVolume, fFrequencyScaling = 1.0f;
 
     if (!pEntity)
         return;

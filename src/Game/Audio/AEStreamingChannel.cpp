@@ -515,7 +515,7 @@ int CAEStreamingChannel::PrepareStream(CAEStreamingDecoder *stream, Int8 SoundFl
 // as a compare). The slot is unsigned (movzx).
 void CAEStreamingChannel::Service()
 {
-    unsigned long read;
+    unsigned long read = 0;
 
     UpdateStatus();
 
