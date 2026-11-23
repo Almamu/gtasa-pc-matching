@@ -6158,16 +6158,22 @@ bool8 CVehicle::DoTailLightEffect(int32 lightId, CMatrix &matVehicle, bool8 isRi
         // declared at 10777, zeroed here: libGTASA's colR constant-0 range starts at +0x1f2, right after the inlined
         // Sqrt (10788), and colG/colB are const 0. An r15c splice gives that offset and libGTASA's DIE order (colR,
         // colG, colB ahead of lightIntensity) only with this chain after the Sqrt; initialisers at 10777 start at
-        // +0x194, before the Sqrt at +0x1f8, and a chain the other way round or three statements list colB first
+        // +0x194, before the Sqrt at +0x1f8, and a chain the other way round or three statements list colB first. The
+        // arms' `colG = 0; colB = 0;` are Android's: without them the splice is two movs off at +0x236 (the fall-through
+        // zeroes swap), and Android's else would put lines between 10806 (colR = 96 ...) and the call at 10811 (aud34)
         colR = colG = colB = 0;
         if (m_fBrakePedal > 0.0f && !m_nVehicleFlags.bIsHandbrakeOn && pDriver)
         {
             colR = 128 * lightIntensity;
+            colG = 0;
+            colB = 0;
             isLightOn = true;
         }
         else if (lightsOn)
         {
             colR = 96 * lightIntensity;
+            colG = 0;
+            colB = 0;
             isLightOn = true;
         }
         CCoronas::RegisterCorona(lightFxId, this, colR, colG, colB, 128, lightPos, lightSize,

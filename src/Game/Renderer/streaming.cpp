@@ -345,14 +345,13 @@ void CStreaming::UpdateMemoryUsed()
 void CStreaming::Update()
 {
     bool bOnSubway = false;  // the DWARF's const 0 (unused)
-    float height;
 
     g_LoadMonitor.SetTimeForThisFrame(eNumStreamingRequests, ms_numModelsRequested);
 
     if (TIMER_PAUSED)
         return;
 
-    height = TheCamera.CalculateGroundHeight(0);
+    float height = TheCamera.CalculateGroundHeight(0);
     height = TheCamera.GetPosition().z - height;
 
     if (!ms_disableStreaming && !CRenderer::IsLoadingPriority())

@@ -955,11 +955,9 @@ RpGeometry *CClothesBuilder::CopyGeometry(RpClump *pClump, const char *pName1, c
 
     for (i = 0; i < 2; i++)
     {
-        RpMorphTarget *pMT;
-        RpSkin *pSkin;
         morphTargets[i] = RpAtomicGetGeometry(atomics[i]);
-        pMT = RpGeometryGetMorphTarget(morphTargets[i], 0);
-        pSkin = RpSkinGeometryGetSkin(morphTargets[i]);
+        RpMorphTarget *pMT = RpGeometryGetMorphTarget(morphTargets[i], 0);
+        RpSkin *pSkin = RpSkinGeometryGetSkin(morphTargets[i]);
         mtVerts[i] = RpMorphTargetGetVertices(pMT);
         mtNormals[i] = pMT->normals;
         mtTexCoords[i] = RpGeometryGetVertexTexCoords(morphTargets[i], rwTEXTURECOORDINATEINDEX0);
@@ -999,11 +997,9 @@ RpGeometry *CClothesBuilder::CopyGeometry(RpClump *pClump, const char *pName1, c
 
     for (i = 0; i < 2; i++)
     {
-        RpMorphTarget *pMT;
-        RpSkin *pSkin;
         morphTargets[i] = RpAtomicGetGeometry(atomics[i]);
-        pMT = RpGeometryGetMorphTarget(morphTargets[i], 0);
-        pSkin = RpSkinGeometryGetSkin(morphTargets[i]);
+        RpMorphTarget *pMT = RpGeometryGetMorphTarget(morphTargets[i], 0);
+        RpSkin *pSkin = RpSkinGeometryGetSkin(morphTargets[i]);
         mtVerts[i] = RpMorphTargetGetVertices(pMT);
         mtNormals[i] = pMT->normals;
         mtTexCoords[i] = RpGeometryGetVertexTexCoords(morphTargets[i], rwTEXTURECOORDINATEINDEX0);

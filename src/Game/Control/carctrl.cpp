@@ -6198,11 +6198,9 @@ void CCarCtrl::GenerateEmergencyServicesCar()
 // makes the function 3 bytes shorter, which also merges the two epilogues' tails differently.
 bool CCarCtrl::ScriptGenerateOneEmergencyServicesCar(UInt32 ModelIndex, CVector TargetCoors)
 {
-    CAutomobile *pNewCar;
-
     if (CStreaming::HasModelLoaded(ModelIndex))
     {
-        pNewCar = GenerateOneEmergencyServicesCar(ModelIndex, TargetCoors);
+        CAutomobile *pNewCar = GenerateOneEmergencyServicesCar(ModelIndex, TargetCoors);
 
         if (pNewCar)
         {
