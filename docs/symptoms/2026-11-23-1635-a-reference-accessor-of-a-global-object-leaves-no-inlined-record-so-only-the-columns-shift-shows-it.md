@@ -21,7 +21,7 @@ bytes, and an r15c splice of the accessor gave libGTASA's columns in each:
   `*` at :80 and `+` at :87. Three tabs in, `xCoor[i] = TheCamera.GetPosition().x + TheCamera.GetMatrix().GetForward().x
   * 6.0f +` gives exactly those. `m_cameraMatrix` is three characters longer than `GetMatrix()`, so the member would
   put the last three at 81, 83 and 90. Rows 1604 and 1605 also have :78, :80 and :87.
-- occlusion.cpp's two `CalcScreenCoors` (:50, :72) and `COccluder::ProcessLineSegment` (:258-273). Row 68 has :11 and
+- occlusion.cpp's two `CalcScreenCoors` (:51, :73) and `COccluder::ProcessLineSegment` (:259-274). Row 68 has :11 and
   :39. One tab in, `*pResult = TheCamera.GetViewMatrix() * In;` puts the `=` at 11 and the `*` at 39, and
   `m_viewMatrix` would put the `*` at 36. Row 821 has :50, :52, :74 and :76. Two tabs in, `Diff1 =
   CMaths::Abs((TheCamera.GetViewMatrix() * gOccluderCoors[Pnt1]).z - 1.1f);` gives the `*`, `gOccluderCoors`, the `z`
