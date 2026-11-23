@@ -34,7 +34,7 @@ everything: MagnitudeSqr's inlined call, both time-step multiplies (1119:50 and 
 branch (1119:5, the condition's first bracket). The local's location starts at the second product. Declared on its own line and assigned inside the
 test, the line fits these columns exactly:
 `if((fStepDistSqr = m_vecMoveSpeed.MagnitudeSqr()*CTimer::GetTimeStep()*CTimer::GetTimeStep()) >= ...` with one tab.
-So the code is now (Vehicle.cpp:3034-3035):
+So the code is now (Vehicle.cpp:3036-3037):
 
 ```cpp
 float fStepDistSqr;
@@ -51,8 +51,9 @@ bytes from +fd.
   declaration line has no code. Five sites landed with the same bytes:
   - `CTaskSimpleUseGun::RemoveStanceAnims` (61e8e0) has five such tests, at rows TaskAttack.cpp:3236, 3240, 3244, 3248
     and 3252. In 3236 the branch is at :5, the `RpAnimBlendClumpGetAssociation` call at :14, which is 5 +
-    `len("(pAnim = ")`, and the `m_pRwObject` load at :61. That is `\tif((pAnim = ...((RpClump *)pPed->m_pRwObject`,
-    with DWARF pAnim at 3233 and no code. Ours is TaskAttack.cpp:1271 on.
+    `len("(pAnim = ")`, and the `m_pRwObject` load at :61. That is `\tif((pAnim = ...((RpClump*)pPed->m_pRwObject`,
+    with DWARF pAnim at 3233 and no code. The load is at the member's column, so the cast has no space before its `*`
+    (`(RpClump *)` would put it at :62), as cst2 found for script11's `(CHeli*)`. Ours is TaskAttack.cpp:1271 on.
   - `CAERadioTrackManager::IsVehicleRadioActive` (4e9800): 3421:5 is the test and 3421:18 the call, 13 columns on
     (`(pSettings = `). The DWARF puts pSettings at 3419. Ours is AERadioTrackManager.cpp:1093.
   - `FxManager_c::LoadFxProject` (5c2420): fxLoad.cpp:86:6 is the `cmp` and :16 `OpenFile`, 10 columns on
@@ -69,7 +70,7 @@ bytes from +fd.
   loop's two `fopen` calls (5b38ae and 5b38da) are both at PostEffects.cpp:3107:18, and the branch is at 3107:5. With
   four tabs, `\t\t\t\twhile ((fp = fopen(` puts `while` at 5 and `fopen` at 18. fp's declaration line (DWARF 3106) has
   no code. clang rotated the loop, which made the two calls, and cl 13 gives the same bytes for this form as for the old
-  assignment before the loop and again at the end of its body. Ours is PostEffects.cpp:1944.
+  assignment before the loop and again at the end of its body. Ours is PostEffects.cpp:1945.
 
 ait left six reverse leads unsettled: `CAEExplosionAudioEntity::UpdateParameters` above (its getter is inlined, so
 row 126 has no column to measure the gap from), `CTaskSimpleGunControl::ProcessPed`, LoadObjectPool, FillBoatList,
