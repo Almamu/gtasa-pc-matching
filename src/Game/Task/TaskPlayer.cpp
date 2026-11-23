@@ -1337,22 +1337,22 @@ void CTaskSimplePlayerOnFoot::PlayerControlZelda(CPlayerPed *pPlayerPed, const b
     if (pPad->DuckJustDown() && CTaskSimpleDuck::CanPedDuck(pPlayerPed) && !bMoveOnly)
         pPlayerPed->GetPedIntelligence()->SetTaskDuckSecondary(0);
 
+    // one test: libGTASA has the camera modes on a leading-&& line of this if (1523:2, the || chain at 1524:2) and
+    // ClearWeaponTarget at depth 2 (1530:15)
     if (!bMoveOnly && !pPlayerPed->m_nPedFlags.bIsInTheAir &&
         !CWeaponInfo::GetWeaponInfo(pPlayerPed->GetWeapon()->GetWeaponType(), WEAPONSKILL_STD)->IsWeaponFlagSet(WEAPONINFO_HEAVY) &&
-        pPad->JumpJustDown() && !pPad->GetTarget() && !pPlayerPed->m_pAttachToEntity)
+        pPad->JumpJustDown() && !pPad->GetTarget() && !pPlayerPed->m_pAttachToEntity &&
+        !(TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_SNIPER ||
+          TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER ||
+          TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_HS ||
+          TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_M16_1STPERSON ||
+          TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_HELICANNON_1STPERSON ||
+          TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_CAMERA))
     {
-        if (!(TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_SNIPER ||
-              TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER ||
-              TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_HS ||
-              TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_M16_1STPERSON ||
-              TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_HELICANNON_1STPERSON ||
-              TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_CAMERA))
-        {
-            pPlayerPed->ClearWeaponTarget();
-            if (pPlayerPed->GetPedIntelligence()->GetTaskActive() &&
-                pPlayerPed->GetPedIntelligence()->GetTaskActive()->GetTaskType() != CTaskTypes::TASK_COMPLEX_JUMP)
-                pPlayerPed->GetPedIntelligence()->AddTaskPrimary(new CTaskComplexJump(0), false);
-        }
+        pPlayerPed->ClearWeaponTarget();
+        if (pPlayerPed->GetPedIntelligence()->GetTaskActive() &&
+            pPlayerPed->GetPedIntelligence()->GetTaskActive()->GetTaskType() != CTaskTypes::TASK_COMPLEX_JUMP)
+            pPlayerPed->GetPedIntelligence()->AddTaskPrimary(new CTaskComplexJump(0), false);
     }
 
     PlayIdleAnimations(pPlayerPed);
