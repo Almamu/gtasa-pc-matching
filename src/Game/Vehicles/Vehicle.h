@@ -615,7 +615,9 @@ public:
 #include "../Core/Stats.h"
 
 // PC's: no test of the strap3 script, and the damage halved once the game is all done. libGTASA defines it inline in
-// Vehicle.cpp (line 2034); PC's Automobile.cpp inlines it into VehicleDamage too, so its body is here
+// Vehicle.cpp (line 2034). No unit calls it: the original has no copy of it, so Automobile.cpp and Vehicle.cpp write
+// the halving out as boat.cpp and Bike.cpp do (#3901). Taking the body away moves LoadHandlingData (5bd830) and
+// 5f8180 out of their count windows (4 and 9 bytes), so it stays until a backed change pays for it
 inline void CVehicle::ReduceVehicleDamage(float &fDamage)
 {
     if (GetStatus() != STATUS_PLAYER)

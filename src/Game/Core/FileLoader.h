@@ -5,6 +5,12 @@
 #include <rpworld.h>
 #include "dma.h"
 
+// a line LoadLine gave that's to be skipped: empty or a comment (IplStore.cpp's and FileLoader_overlay.cpp's). libGTASA
+// has the whole test (the load, both compares and the branch) at ONE column, the condition's, where the same text
+// written out gets a second column at the second `==` (#2777).
+// real name unknown: named from what it tests
+#define LINE_IS_EMPTY_OR_COMMENT(pLine) (*(pLine) == '\0' || *(pLine) == '#')
+
 class CEntity;
 
 class CFileObjectInstance

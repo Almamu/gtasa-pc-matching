@@ -1814,7 +1814,9 @@ RwInt32 *CPad::EditCodesForControls(RwInt32 *pRwKeyCode, Int32 MaxCodeLength)
 
     for (Int32 C = 0; C < 12; C++)
     {
-        if (GetPad(0)->GetFunctionKeyJustDown(C))
+        // the test written out as the ascii keys' is above, where Android's calls GetPad(0)->GetFunctionKeyJustDown:
+        // the original has no copy of that inline (#3901)
+        if (NewKeyState.kFunc[C] && !OldKeyState.kFunc[C])
             *pRwKeyCode = rsF1 + C;
     }
 

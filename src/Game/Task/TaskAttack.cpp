@@ -2220,9 +2220,9 @@ CTask *CTaskComplexReactToAttack::CreateSubTask(int iSubTaskType)
         break;
     case CTaskTypes::TASK_SIMPLE_BE_HIT:
         if (m_pInflictor && m_pInflictor->GetIsTypePed())
-            pSubTask = new CTaskSimpleBeHit((CPed *)m_pInflictor, m_eHitZone, m_iPedHitDir, (int)m_fDamage);
+            pSubTask = new CTaskSimpleBeHit((CPed *)m_pInflictor, m_eHitZone, m_iPedHitDir, m_fDamage);
         else
-            pSubTask = new CTaskSimpleBeHit(NULL, m_eHitZone, m_iPedHitDir, (int)m_fDamage);
+            pSubTask = new CTaskSimpleBeHit(NULL, m_eHitZone, m_iPedHitDir, m_fDamage);
         break;
     case CTaskTypes::TASK_NONE:
         pSubTask = new CTaskSimpleNone();

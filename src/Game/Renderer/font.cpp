@@ -437,7 +437,8 @@ void CFont::PrintStringFromBottom(float x, float Bottomy, char *pCharacters)
 
     NumberLines = GetNumberLines(x, Bottomy, pCharacters);
 
-    Bottomy -= NumberLines * GetHeight();
+    // the line's height written out, where Android's calls GetHeight: the original has no copy of font.h's inline (#3901)
+    Bottomy -= NumberLines * (HALF_GLYPH_HEIGHT(Details.ScaleY, 32.0f) + Details.ScaleY * 2.0f);
 
     if (Details.Slope != 0.0f)
         Bottomy -= Details.Slope * (Details.SlopeRefX - x) + Details.SlopeRefY;
@@ -508,7 +509,8 @@ void CFont::GetTextRect(CRect *pRect, float x, float y, char *pCharacters)
     }
 
     pRect->top = y - 4.0f;
-    pRect->bottom = y + GetHeight() * NumberLines + 4.0f;
+    // the line's height written out, where Android's calls GetHeight: the original has no copy of font.h's inline (#3901)
+    pRect->bottom = y + (HALF_GLYPH_HEIGHT(Details.ScaleY, 32.0f) + Details.ScaleY * 2.0f) * NumberLines + 4.0f;
 }
 
 char *CFont::GetNextSpace(char *pCharacters)
@@ -1284,7 +1286,8 @@ Int16 CFont::ProcessCurrentString(bool8 PrintTheString, float x, float y, char *
 
             NewLine = false;
 
-            fCurrentY += GetHeight();
+            // the line's height written out, where Android's calls GetHeight: the original has no copy of font.h's inline (#3901)
+            fCurrentY += HALF_GLYPH_HEIGHT(Details.ScaleY, 32.0f) + Details.ScaleY * 2.0f;
 
             if (Details.Centre || Details.RightJustify)
                 fCurrentX = 0.0f;

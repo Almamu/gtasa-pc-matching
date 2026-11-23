@@ -484,10 +484,6 @@ CVector CTaskComplexSeekEntity<T>::ComputeSeekPos(const CPed *pPed) const
     return vSeekPos;
 }
 
-// Android's MI_GANG_DRINK and MI_GANG_SMOKE: these are the binary's names for them
-#define MI_GANG_DRINK miCjBearBottle
-#define MI_GANG_SMOKE miCjCiggy
-
 ///////////////////////////////////////////////////////////////////////////////
 // CTaskComplexGangLeader
 
