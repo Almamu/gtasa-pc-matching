@@ -986,7 +986,7 @@ void CPostEffects::DarknessFilter(Int32 alpha)
 
 void CPostEffects::CCTV()
 {
-    Int32 lineY, lineHeight, numLines;
+    Int32 lineY;
 
     RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void *)rwTEXTUREADDRESSCLAMP);
     RwCameraEndUpdate(Scene.camera);
@@ -996,8 +996,8 @@ void CPostEffects::CCTV()
     RsCameraBeginUpdate(Scene.camera);
 
     lineY = 0;
-    lineHeight = SCREEN_SCALE_Y(2.0f);
-    numLines = RsGlobal.screenHeight / (lineHeight * 2);
+    Int32 lineHeight = SCREEN_SCALE_Y(2.0f);
+    Int32 numLines = RsGlobal.screenHeight / (lineHeight * 2);
 
     RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERNEAREST);
     RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
