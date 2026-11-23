@@ -51,8 +51,6 @@
 #include <string.h>
 #include "../Core/ModelIds.h"
 
-#define strcasecmp stricmp
-
 typedef struct
 {
     uint8 r;

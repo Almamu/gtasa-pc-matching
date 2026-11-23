@@ -41,10 +41,6 @@
 // defined in Globals.cpp in Android's
 extern float gfLaRiotsLightMult;
 
-// PC's scaling: Android's RsGlobal.screenWidth / 640.0f * (a) folds the two constants together
-#define SCREEN_SCALE_X(a) ((a) * ((float)RsGlobal.screenWidth / 640.0f))
-#define SCREEN_SCALE_Y(a) ((a) * ((float)RsGlobal.screenHeight / 448.0f))
-
 // the globals set at startup (their static initialisers)
 float CPostEffects::m_fNightVisionSwitchOnFXCount = m_fNightVisionSwitchOnFXTime;
 Int32 CPostEffects::m_HeatHazeFXScanSizeX = SCREEN_SCALE_X(24.0f);

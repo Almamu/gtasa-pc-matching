@@ -73,8 +73,6 @@
 #include "../skeleton/skeleton.h"
 #include "../Core/ModelIds.h"
 
-#define strcasecmp stricmp
-
 // libGTASA puts both operations of each degrees/radians conversion here at one column, the right-hand side's or the
 // argument's start (ProcessCommands1800To1899 rows 1453:17, 2435:34, 3286:101; ProcessCommands1900To1999 4557:17,
 // 6422:24): Maths.h's one-column DEGTORAD and RADTODEG. cl folds each into PC's one multiply by PI / 180 (or 180 / PI)

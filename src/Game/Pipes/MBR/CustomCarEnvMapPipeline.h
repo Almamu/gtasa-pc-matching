@@ -149,6 +149,15 @@ public:
     static RpAtomic *CustomPipeAtomicSetup(RpAtomic *pAtomic);
 };
 
+// name ours, not the original's (unconfirmed): the material's slot in the env map plugin (CustomCarEnvMapPipeline.cpp,
+// CustomBuildingPipeline.cpp and CustomBuildingDNPipeline.cpp read it, each of Android's three defining its own)
+#define ENVMAPPIPEDATAPTRPTR(_material) \
+    ((CustomEnvMapPipeMaterialData **)((uint8 *)(_material) + CCustomCarEnvMapPipeline::ms_envMapPluginOffset))
+// the material's data itself. libGTASA's rows put all of a `*ENVMAPPIPEDATAPTRPTR(m)` read (the slot's address and its
+// load) at one column, the dereference's, where the two written out have a column each: a macro (#2777). real name
+// unknown: named after the slot's macro
+#define ENVMAPPIPEDATAPTR(_material) (*ENVMAPPIPEDATAPTRPTR(_material))
+
 // 0x5DA640 and 0x5DA6A0, in CustomPipelinesCommon.cpp: PC's D3D9 drawing of one mesh, without lighting and with
 // the prelit colours. Not in Android's source, so they keep the asm's names; CCustomBuildingPipeline::CustomPipeRenderCB
 // calls them

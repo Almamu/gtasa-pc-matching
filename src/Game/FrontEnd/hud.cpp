@@ -63,11 +63,6 @@ public:
 // defined in Camera.cpp
 extern "C" int32 gbCineyCamProcessedOnFrame;
 
-// a size on a 640x448 screen scaled to this one: the names are ours, and the original's code reads like this (the
-// constant first, then the scale, which keeps cl from folding them)
-#define HUD_X(a) ((a) * (RsGlobal.screenWidth / 640.0f))
-#define HUD_Y(a) ((a) * (RsGlobal.screenHeight / 448.0f))
-
 // The file's .bss, defined last to first of the original's (baa388-bab213), as the precompiled header lays out the
 // last defined first
 CSprite2d CHud::Sprites[HUD_END];

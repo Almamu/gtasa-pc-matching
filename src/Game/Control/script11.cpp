@@ -60,8 +60,6 @@
 #include "../Vehicles/handlingMgr.h"
 #include "../Vehicles/train.h"
 
-#define strcasecmp stricmp
-
 // Maths.h's DEGTORAD: its outer brackets change how cl schedules the product, and the original's conversions in this
 // file need them; libGTASA's rows 3794:10, 4333:54, 4334:58, 5548:37 and 2207:24 put the multiply and the divide in one
 // column (was `x * (PI / 180.0f)` in 2000To2099's heading)

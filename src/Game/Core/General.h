@@ -4,6 +4,11 @@
 #include <string.h>
 #include "dma.h"
 
+// Android's calls strcasecmp, the POSIX name. Here it's the CRT's old name, which OLDNAMES gives: the original's files
+// before AnimManager.cpp, its first direct reference to _stricmp, call it so (#3752), and the files after it call
+// _stricmp itself
+#define strcasecmp stricmp
+
 inline int32 align4bytes(int32 value)
 {
     return (value + 3) & ~3;

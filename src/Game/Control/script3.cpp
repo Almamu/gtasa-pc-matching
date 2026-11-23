@@ -46,7 +46,6 @@
 #include "../Weapons/Weapon.h"
 #include "../Core/ModelIds.h"
 
-#define strcasecmp stricmp
 // SIN/COS commands go through Maths.h's DEGTORAD: libGTASA's rows 5907:26 and 5922:26 put the multiply and the divide
 // in one column (was `x * (PI / 180.0f)`)
 
