@@ -3948,6 +3948,47 @@ doesn't name, so `--compare` finds them by their bytes
 in the first object that has it, which stands in for sources in the original's order: no bytes change. The equal bytes
 stay low (.text 4% either way, .data 96%, mostly zeros) as everything after the first drift has other addresses in its operands.
 
+**Where LINK's image stops agreeing** (lnk4, #3736, 2026-11-23 on e98214455's objects with `--emulate-order`):
+`--compare` runs postlink.py's passes but the header on a copy of LINK's link and counts, for each of the
+original's sections, the bytes of the reference link's input sections that LINK's image has at the original's
+address, pointers aside (`section_drift`), and the first input that isn't there:
+
+| section | before lnk4's pull request | after |
+|-|-|-|
+| .text | 1.57%, from 40ede0 (ColBox.cpp's first function, 0x70 late) | 5.32%, from 4207a0 (carctrl.cpp's copy of `asinf`) |
+| .rdata (the IAT apart) | 11.52%, from 8583c0 (Building.cpp's `.rdata`) | 15.12%, from 859c60 (replay.cpp's `replay.rep`, 4 early) |
+| .data | 3.88%, from 8a5a80 (streaming.cpp's first `.data`) | 73.04%, from 8d21f8 (asm/'s data in PedFight.cpp's run) |
+| _rwcseg, _TEXT_HA, _rwdseg, .rsrc | 100% | 100% |
+| IAT slots out of the dump's order | 55 | 7 |
+
+The sections now start at the original's addresses (.text is 0x455f1a bytes, under the original's 0x456000 once
+`--emulate-order` puts each object's functions in order). What moved: asm/'s data-only objects were ordered by
+ld's list of discarded sections (all at 0), so all of them came ahead of the game's `.rdata` and `.data`
+(`reference_map` leaves that list out now); LINK's own bytes in asm/ (above); the weak externals' place
+(above); and streaming.cpp's `CStreamingInfo::SetNext` and `SetPrev`, which Android has for a function PC hasn't
+and the original has nowhere, as `/OPT:NOREF` keeps every function an object emits
+([symptom](symptoms/2026-11-23-0429-under-opt-noref-every-function-an-object-emits-stays-so-a-definition-the-original-lacks-moves-everything-after-it.md)).
+What's left, by kind, with the first of each:
+
+- *.text, functions the original hasn't*: 15 functions, 0x180 bytes, each written out by cl with nothing calling it
+  (carctrl.cpp's `CMaths::Clamp`, 0x30 at the end of its run, and the symptom's list); each moves what follows.
+- *.text, inline copies from another object* (kind 2, 7 COMDATs): from 4207a0, where carctrl.cpp's run of copies
+  (`asinf`, `CMatrix::GetUp`, `CTimer::GetTimeStepInSeconds`) differs from the original's, LINK takes a copy from
+  another object than the one the original has it among; the same at `powf` (46fff0), `CPad`'s `DPad*JustDown`
+  (53ee60), `CTimer::GetTimeStepInSecondsNonClipped` (5328a0) and `CWeaponInfo::GetAnimLoopStart` (608f00).
+- *.text, the import thunks*: in the IAT's order, so KERNEL32's and USER32's follow the 7 slots.
+- *.rdata, an item no input has*: 4 zero bytes at 859c5c, between replay.cpp's `GtaSA29` and `replay.rep` (the
+  reference link's fill); everything after it is 4 early until the next 8-aligned item, and small shifts of 4 to
+  0x18 (an 8-aligned constant's phase, kind 5) follow through script*.cpp, tag.cpp and the audio files.
+- *.rdata, order inside an object*: AEUserRadioTrackManager.cpp's wmsdkidl.h GUIDs (85f440-860178) in 10 runs in
+  another order than the original's, 0x8e0 bytes apart at most.
+- *.rdata and .data, asm/'s data inside an object's run*: 00862f98 (`aSelected`, in Camera.cpp's), 0086d9c0
+  (TaskAttack.cpp's), 008d21f8 and 008d2218 (PedFight.cpp's), and 00884c39 and 0088df44 among the libraries' (an
+  object always goes ahead of the library members). Each is where its object's own data has to come from
+  (docs/data-left.md).
+- *.rdata, a GUID from a library*: GUID_NULL, which asm/rdata/00859150 has and LINK takes from Uuid.lib's
+  `cguid_i.obj` too (16 bytes more, at 88819c).
+
 **What stops LINK, by kind:**
 
 1. *Function order in an object.* cl emits a file's functions in an order of its own (inline copies ahead of their
@@ -4025,9 +4066,19 @@ stay low (.text 4% either way, .data 96%, mostly zeros) as everything after the 
    (0x37c); the original's header is the dump's (PE header at 0x80, no Rich header, checksum dc5bea, IAT 0x378), so
    fix-pe-header.py stays. Its IAT holds the dumping machine's addresses, which stay a patch (asm/imports' values) over
    LINK's: `tools/iat.py`, which first checks that each of LINK's slots is the import the dump has there. Today it
-   refuses: KERNEL32's and USER32's imports (55 slots) are in another order than the original's, as a DLL's IAT is in
-   the order LINK pulls its import members, which the objects' references decide. LINK's delay-load hint/name table
-   pads an odd-length name with its own byte (`R` where the original has `d` and `l`), which nothing writes over yet. The import directory (0xc8), the delay-load directory (0xa0) and the resources (0x520) are LINK's sizes,
+   refuses: 7 of KERNEL32's and USER32's slots are in another order than the original's (55 before lnk4's #3736 pull
+   request). A DLL's IAT is in the order LINK pulls its import members, which is the order it met their names, each
+   object's in its symbol table's order: HASP4's three thunks came late while their weak externals were all after
+   every object, and come in the original's order with each weak external right after the first object that asks for
+   its name, HASP4's 77 objects as one (`placed_aliases`). The 7 left are AEPCTrackLoader.cpp's `lstrcpyA` and
+   `lstrcatA` and osw.cpp's `GetWindowRect`, which those objects ask for in another order than the original's did
+   ([symptom](symptoms/2026-11-23-0429-link-meets-an-objects-names-in-its-symbol-tables-order-and-a-dlls-iat-follows-where-each-was-first-met.md)).
+   LINK's delay-load hint/name table pads an odd-length name with a byte from its buffer (`R` in one link, `*` in
+   another, where the original has `d` and `l`): postlink.py's delay names pass writes asm/'s over it. LINK writes
+   itself what asm/'s 00858378 (the IAT's last zero and the `.rdata` group's alignment), 008a1fa4 (that table) and
+   008a5a4c (the gap before the `.data` group) have, so link7.py leaves those out
+   ([symptom](symptoms/2026-11-23-0429-three-runs-of-zeros-asm-keeps-and-the-delay-load-names-padding-are-the-linkers-own.md)).
+   The import directory (0xc8), the delay-load directory (0xa0) and the resources (0x520) are LINK's sizes,
    and `/FIXED` gives no `.reloc`, as the original has none. ld's `.bss` in the file, which build.py truncates, LINK
    doesn't write.
 7. *The SecuROM pass* only rewrites the linked exe's slots with ML's re-assembly and asm/securom/'s bytes: it needs
