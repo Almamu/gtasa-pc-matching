@@ -41,6 +41,8 @@
 
 // Android's DEGTORAD, as its PedIK.cpp and TaskJumpFall.cpp define it. Its parentheses are what GenerateAmbientPeds
 // needs (#1735). AddOne's prot conversion goes through it too: libGTASA has both its operations at one column
+// real name unknown: a one-column macro, as libGTASA's rows 548:25, 1355:24, 1363:29 and 1509:44 put the multiply and
+// the divide in one column; named as Android names it (was written out, `x * PI / 180.0f`)
 #define DEGTORAD(x) ((x) * PI / 180.0f)
 #include "../Task/TaskSecondary.h"
 #include "../Text/text.h"

@@ -77,6 +77,8 @@
 #include <string.h>
 #include "../Core/ModelIds.h"
 // SET_CAR_HEADING's conversion has its operations at one column (1789), a macro
+// real name unknown: a one-column macro, as libGTASA's row 1789:25 puts the multiply and the divide in one column;
+// named as Android names it (was NewHeading * PI / 180.0f)
 #define DEGTORAD(x) ((x) * PI / 180.0f)
 
 // Camera.cpp

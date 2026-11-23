@@ -70,3 +70,42 @@ were contradicted), Vehicle.cpp's `KillPedsGettingInVehicle`, TaskTypes.cpp's `I
 `CHeli *`. TaskGoTo.cpp's non-const event casts, PedGroup's two reference casts and AEPedAudioEntity's `CAutomobile *`
 are still open. A cast of ours with no DIE in the unit (`FindPlayerTrain`'s `(CTrain *)`, cheat.cpp's
 `(CBmx *)`) is a downcast the code needs, so it can't simply go.
+
+**The spelling, the arms and the spacing (cst2, #3890).** cst2 added three rules:
+
+- **A cast spelled through a typedef leaves a DIE named after the typedef.** The DIE is a pointer to the
+  `DW_TAG_typedef`, not to the class. TaskGoTo.cpp's unit has an unreferenced `TTaskComplexSeekEntityFixedPos *`, and
+  an r15c splice of `((TTaskComplexSeekEntityFixedPos *)p)->SetEntitySeekPosCalculator(...)` adds exactly that DIE.
+  So `CTaskComplexInvestigateDisturbance::CreateNextSubTask` is written that way now (TaskGoTo.cpp:4568). The typedef
+  is TaskSeekEntity.h:812 in the DWARF and TaskSeekEntity.h:219 in ours. A cast spelled with the template's arguments
+  gets a DIE named after the instance instead, such as `CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard> *`.
+  Either way the DIE's name pins the spelling. A scanner keyed on the bare template (`CTaskComplexSeekEntity<T> *`)
+  never matches, so the missing DIEs for the Clone casts in script9/10, TaskGangs and TaskGoTo aren't evidence. A
+  cast's spelling costs nothing, but a new typedef does: one symbol in each of the 16 units that include the header
+  (PedGroup, EventHandler, TaskAttack and others). cst2 priced it with try-func and cwprobe.
+- **Arms that clang tail-merges leave one inlined call but one DIE per cast.** `CPedIntelligence::IsInACarOrEnteringOne`
+  (601cc0) has no `CTaskComplexEnterCar *`, only unreferenced `...AsDriver *` and `...AsPassenger *` DIEs. Its tests
+  are at rows PedIntelligence.cpp:4892:6, 4897:6 and 4902:6, but `GetTargetVehicle` is inlined only once, at call line
+  4894. clang merged the passenger arm's identical return into the driver arm's. So PC's form, one cast per arm
+  (PedIntelligence.cpp:1316-1329), is the original's, and Android's one-site form doesn't fit the rows. In
+  `CVehicle::KillPedsGettingInVehicle` (6d82f0) the second arm shows in two places. The test rows are Vehicle.cpp:2847:8
+  and 2855:9, so the second `if (pTask)` is one tab deeper than the first. The second `FindTaskActiveByType` is inlined
+  at call line 2854, and the AsPassenger local is at 2857, in a block of its own. So the AsDriver task gets its own
+  `if (pTask) { CTaskComplexEnterCarAsDriver *pTaskEnterCar = ...; }` arm, and the passenger search sits in its `else`
+  (Vehicle.cpp:5169-5183). Read a merged second arm off its `if`'s indentation and its call line, not off a second
+  inlined call.
+- **A constant store's row is at the column where the right-hand side starts**, so one column off from our spelling is
+  the cast's spacing. In `ProcessCommands2000To2099`, SET_HELI_BLADES_FULL_SPEED stores 0.22f at row
+  script11.cpp:3095:53 (the `movw` at 3371e0). `\t\t\t((CHeli*)pVehicle)->m_aWheelAngularVelocity[1] = 0.22f;` puts
+  the constant at 53, `(CHeli *)` puts it at 54, and Android's type, `(CAutomobile*)`, puts it at 59. The plane
+  arm's 3097:42 fits `(CPlane*)` the same way. That author wrote no space before the `*`. Ours keeps the file's
+  `(CHeli *)` (script11.cpp:2429), as the column only settles the type. The same count tells const from non-const in
+  `CUpsideDownCarCheck::IsCarUpsideDown`. Rows script.cpp:1544:58 and 1546:52 put each `nNoOfContactWheels` right
+  after `((CAutomobile *)pVehicleToCheck)->` and `((CBike *)pVehicleToCheck)->` with two tabs, and the const forms
+  would give 64 and 58. That agrees with the unit having no `const CAutomobile *` or `const CBike *` (script.cpp:254,
+  256).
+
+cst2's other landings follow the const rules above. `CTaskCategories::IsFleePedTask` initialises the DWARF's const
+local (133) from a non-const cast. `CRunningScript::GivePedScriptedTask` casts to `const CEventScriptCommand *`, as
+the unit has only an unreferenced const one. The rest of cst's two lists are header inline casts, mobile-only or
+PC-only code, or template instances (`~/.cache/gtasa-pc/fm/cst2-result.txt`).

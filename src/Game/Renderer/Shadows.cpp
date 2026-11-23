@@ -719,6 +719,8 @@ void CShadows::StoreRealTimeShadow(CPhysical *pPhysical, float ShadowDisplacemen
 
         CalcPedShadowValues(dir, &ShadowFrontX, &ShadowFrontY, &ShadowSideX, &ShadowSideY,
                             &ShadowDisplacementX, &ShadowDisplacementY);
+        // FAKEMATCH (#3818): libGTASA's row 1336 has no bracket here (its multiply at 39, 23 columns after the `-=` at
+        // 16, as on the y line's 1337, and as Android writes it); without it cl 13 gives 9 other bytes
         ShadowPos.x -= (ShadowDisplacementX * 2.5f);
         ShadowPos.y -= ShadowDisplacementY * 2.5f;
 
