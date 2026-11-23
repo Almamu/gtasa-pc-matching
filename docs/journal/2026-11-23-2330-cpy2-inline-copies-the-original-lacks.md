@@ -26,6 +26,16 @@ emitted, keeping the bytes. lnk6's drift list (journal 2026-11-23-2018-lnk6-*) i
   bytes). libGTASA's DWARF has `const CMatrix &` (6618), the one form here against it.
 - *DotProductUnbracketed (#1985).* The roll test written out (three orders, `xx`/`yx`/`zx`, bracketed terms) is 13
   bytes off at +873; the forward speed written out with the roll test on the header's DotProduct, 918 from +b. Left.
+- *GetAnimLoopStart/End (608f00).* The 2026-11-23-0709 symptom says a member read for one of the minigun
+  condition's accessors gives the 10 bytes back, but that was try-func ignoring access. With m_fCurrentTime and
+  m_fTimeStep public (scratch) and try-func now refusing private reads: both calls plus `pAnim->m_fCurrentTime` in
+  either test, 10 bytes at +a3f as with the calls alone; plus `pAnim->m_fTimeStep`, 13 from +199. Left.
+- *SetCamDirectlyBehind (52cd90).* Process_FollowPed_SA's two calls written out, either one alone or both: 19 bytes at
+  +754 each time (unc's). Even the second, after +754 in the text, moves it, so it's the inline's symbols. libGTASA's
+  locals missing from ours are mobile (bTouchInputX/Y, the touch block's static fPedTargetBeta/Alpha), so there's no
+  backed declaration to pay with. Left.
+- *Shadows.cpp's H (#2834).* `CMaths::MultNorm(..., 0.5f)` (a by-value inline the original has a copy of, 5530f0),
+  either argument order: 1114 bytes from +a8. Left.
 
 ## Done (PR 1)
 
@@ -49,6 +59,13 @@ emitted, keeping the bytes. lnk6's drift list (journal 2026-11-23-2018-lnk6-*) i
 Gone: 502720 (GetID), 652ed0 (const GetRight), 6f00d0 (CosTabelUnbracketed), 728a90 (Sin/CosTabelInTableUnits),
 7d34f0 (png_mmx_support). One row is new, 7bb77c (x3d_quat.obj, +0xb0 to +0x80): an aligned input absorbing part of
 the running shift, like the LIBCMT rows at 835932-8370d0, not a copy.
+
+## Left
+
+- 460630 ScaleAllForced (#2781), 474540 GetCurrentTime (the include question: 21 more units would need windows.h
+  first), 4cd360 rwD3D9RasterGetTopRaster (#2892), 52cd90 SetCamDirectlyBehind, 57c330 KeepIt (#2970),
+  608f00/61c0f0 GetAnimLoopStart/End, 6b5750 DotProductUnbracketed (#1985), 70cdd0 H (#2834). The 46a610 pair (two
+  names at one address in the reference) and the 7bb77c/LIBCMT rows are not copies.
 
 ## Learned
 
