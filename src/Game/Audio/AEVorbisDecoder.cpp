@@ -71,7 +71,7 @@ CAEVorbisDecoder::~CAEVorbisDecoder()
 
 int CAEVorbisDecoder::GetStreamID()
 {
-    return m_pDataStream->GetID();
+    return m_pDataStream->m_ID;
 }
 
 long CAEVorbisDecoder::FillBuffer(void *pBuffer, unsigned long size)

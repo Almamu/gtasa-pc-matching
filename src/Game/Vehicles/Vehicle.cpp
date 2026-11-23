@@ -751,7 +751,8 @@ Bool8 CVehicle::IsOnItsSide() const
     CVector vCarUp;
     CVector vCarRight;
 
-    vCarRight = GetMatrix().GetRight();
+    // through m_pMat: the original has no copy of CMatrix's const GetRight, which GetMatrix() would call here (#3901)
+    vCarRight = m_pMat->GetRight();
     if (vCarRight.z >= 0.8f || vCarRight.z <= -0.8f)
         return true;
     return false;

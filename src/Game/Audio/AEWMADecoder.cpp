@@ -54,7 +54,7 @@ CAEWMADecoder::CAEWMADecoder(CAEDataStream *dataStream) : CAEStreamingDecoder(da
 
 int CAEWMADecoder::GetStreamID()
 {
-    return m_pStream->GetID();
+    return m_pStream->m_ID;
 }
 
 CAEWMADecoder::~CAEWMADecoder()
