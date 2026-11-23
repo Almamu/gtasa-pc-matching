@@ -17,11 +17,6 @@
 #include "../Core/Camera.h"
 #include "../Vehicles/handlingMgr.h"
 
-// a time or key stored as 8.8 fixed point. libGTASA's rows put all of each `x / 256.0f` (the load, the conversion and
-// the multiply) at one column, where written out the division has its own: a macro (#2777). real name unknown: named
-// from what it does
-#define FX_DIV256(x) ((x) / 256.0f)
-
 RpHAnimHierarchy *GetAnimHierarchyFromSkinClump(RpClump *pClump);
 
 FxSphere_c::FxSphere_c()

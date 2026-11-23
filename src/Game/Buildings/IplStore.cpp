@@ -38,11 +38,6 @@
 
 #include <string.h>
 
-// a loaded line to skip: empty or a comment. libGTASA has the whole test (the load, both compares and the branch) at
-// ONE column, the condition's, where the same text written out gets a second column at the second `==` (#2777).
-// real name unknown: named from what it tests
-#define LINE_IS_EMPTY_OR_COMMENT(pLine) (*(pLine) == '\0' || *(pLine) == '#')
-
 // Android's definitions, with ppEntityIndexArray ahead of numEntityIndexArrays: the original's .bss (8e3ef8-8e3fdc) is
 // the plain ones reversed, entityAreaCode to ms_pPool, then m_onlyBB (8e3fb4), the header constants and gIplPosn.
 // m_onlyBB's `= false` stands for that: under /Yu, a zero-initialised global comes after the plain ones

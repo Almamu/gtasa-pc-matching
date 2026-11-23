@@ -2,10 +2,6 @@
 
 #include <stddef.h>
 
-// a time or key stored as 8.8 fixed point. libGTASA's rows put all of each `x / 256.0f` (the load, the conversion and
-// the multiply) at one column, where written out the division has its own: a macro (#2777). real name unknown: named
-// from what it does
-#define FX_DIV256(x) ((x) / 256.0f)
 // libGTASA's rows put all of FxInterpInfoU255_c::GetVal's interpolation `a + d * (b - a)` at one column: a macro
 // (#2777). real name unknown: named from what it does
 #define FX_LERP(a, b, t) ((a) + (t) * ((b) - (a)))
