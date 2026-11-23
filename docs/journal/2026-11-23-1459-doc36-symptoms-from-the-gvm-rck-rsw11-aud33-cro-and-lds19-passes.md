@@ -19,7 +19,7 @@ New files, all in locals:
 - [11-23-1432, a constant initialiser whose range starts at the declaration is free unless the address escapes](../symptoms/2026-11-23-1432-a-constant-initialiser-whose-range-libgtasa-starts-at-the-declaration-is-free-under-cl-13-unless-the-locals-address-escapes.md)
   is cro's scan. It covers the 14 functions it landed, the program-point check (Process_M16, DIEs 5905/5906 from
   +0x2a), the two sscanf RV notes, and ChooseModel's `Gang`, where equal offsets didn't separate the forms.
-- [11-23-1432, a const_value 0 on a flag assigned a call's result is a dropped range](../symptoms/2026-11-23-1432-a-const-value-0-on-a-flag-assigned-a-calls-result-is-clang-dropping-the-range-and-a-0-then-1-list-is-a-literal-true-store.md)
+- [11-23-1432, a const_value 0 on a flag assigned a call's result is a dropped range](../symptoms/2026-11-23-1432-a-const-value-0-on-a-flag-assigned-a-calls-result-is-clang-dropping-the-range-and-a-0-then-1-list-can-be-a-literal-true-store-or-b-equals-x-or-y-so-splice-before-converting.md)
   is rck's FreeUpParticle. It qualifies 11-15-1519's "a single const_value means never set".
 - [11-23-1432, the DWARF can put a script command's address-passed local where cl 13's frame can't have it](../symptoms/2026-11-23-1432-libgtasas-dwarf-can-put-a-script-commands-address-passed-local-in-an-inner-block-where-cl-13s-frame-needs-it-at-the-cases-top.md)
   is lds19's two #3818 tags. They show that 11-13-1426's frame forms match but aren't the original's text.

@@ -1037,8 +1037,9 @@ CCheckpoint *CCheckpoints::PlaceMarker(uint32 nIdentifier, uint16 nType, CVector
     float dist;
     int32 i;
 
-    float fCamRange = CMaths::Sqrt(((vecPosition.x - vecTempPlayerPos.x) * (vecPosition.x - vecTempPlayerPos.x) +
-                                    (vecPosition.y - vecTempPlayerPos.y) * (vecPosition.y - vecTempPlayerPos.y)));
+    float fCamRange = (vecPosition.x - vecTempPlayerPos.x) * (vecPosition.x - vecTempPlayerPos.x) +
+                      (vecPosition.y - vecTempPlayerPos.y) * (vecPosition.y - vecTempPlayerPos.y);
+    fCamRange = CMaths::Sqrt(fCamRange);
 
     for (i = 0; i < 32; i++)
     {
@@ -1048,8 +1049,9 @@ CCheckpoint *CCheckpoints::PlaceMarker(uint32 nIdentifier, uint16 nType, CVector
 
             if (nType == CHECKPOINT_TORUS || nType == CHECKPOINT_TORUSROT || nType == CHECKPOINT_TORUS_UPDOWN)
             {
-                dist = CMaths::Sqrt((vecPosition.x - FindPlayerCoors().x) * (vecPosition.x - FindPlayerCoors().x) +
-                                    (vecPosition.y - FindPlayerCoors().y) * (vecPosition.y - FindPlayerCoors().y));
+                dist = (vecPosition.x - FindPlayerCoors().x) * (vecPosition.x - FindPlayerCoors().x) +
+                       (vecPosition.y - FindPlayerCoors().y) * (vecPosition.y - FindPlayerCoors().y);
+                dist = CMaths::Sqrt(dist);
 
                 if (dist < 2.0f)
                 {
@@ -2014,8 +2016,9 @@ C3dMarker *C3dMarkers::PlaceMarker(uint32 nIdentifier, uint16 nType, CVector &ve
     float fWaterLevel;
     Bool8 bFoundWaterHeight = false;
 
-    float fCamRange = CMaths::Sqrt((vecPosition.x - vecTempPlayerPos.x) * (vecPosition.x - vecTempPlayerPos.x) +
-                                   (vecPosition.y - vecTempPlayerPos.y) * (vecPosition.y - vecTempPlayerPos.y));
+    float fCamRange = (vecPosition.x - vecTempPlayerPos.x) * (vecPosition.x - vecTempPlayerPos.x) +
+                      (vecPosition.y - vecTempPlayerPos.y) * (vecPosition.y - vecTempPlayerPos.y);
+    fCamRange = CMaths::Sqrt(fCamRange);
 
     if (nType == MARKER3D_TUBE)
         fCamRange *= 0.25f;

@@ -869,11 +869,13 @@ void CCarCtrl::FlyAIPlaneInCertainDirection(CPlane *pPlane)
         bTakingOff = true;
     }
 
+    // libGTASA's HeightDiff (DWARF 10579) holds 50.0f from before the take-off test on both paths, which the initialiser
+    // gives. Android's `HeightDiff = 50.0f;` at the top of the take-off arm adds nothing to that list and has no row, and
+    // libGTASA's 10583:7 (`if (Speed < TakeOffSpeed)`) is four lines after the DIE, which this layout gives
     float HeightDiff = 50.0f;
 
     if (bTakingOff)
     {
-        HeightDiff = 50.0f;
         if (Speed < TakeOffSpeed)
         {
             pPlane->m_fPitchControl = 0.0f;
@@ -7335,9 +7337,9 @@ float CCarCtrl::FindAngleToWeaveThroughTraffic(CVehicle *pVehicle, CPhysical *pE
     MaxY = pVehicle->GetPosition().y + SpeedMult * 12.0f * CheckDistMult;
 
     nLeft = MAX((Int32)CMaths::Floor(MinX / 50.0f + 60.0f), 0);
-    nTop = MAX((Int32)CMaths::Floor(MinY / 50.0f + 60.0f), 0);
+    nBottom = MAX((Int32)CMaths::Floor(MinY / 50.0f + 60.0f), 0);
     nRight = MIN((Int32)CMaths::Floor(MaxX / 50.0f + 60.0f), 119);
-    nBottom = MIN((Int32)CMaths::Floor(MaxY / 50.0f + 60.0f), 119);
+    nTop = MIN((Int32)CMaths::Floor(MaxY / 50.0f + 60.0f), 119);
 
     LeftAngle = RightAngle = Direction;
 
@@ -7351,7 +7353,7 @@ float CCarCtrl::FindAngleToWeaveThroughTraffic(CVehicle *pVehicle, CPhysical *pE
         LeftAngleOld = LeftAngle;
         RightAngleOld = RightAngle;
 
-        for (LoopY = nTop; LoopY <= nBottom; LoopY++)
+        for (LoopY = nBottom; LoopY <= nTop; LoopY++)
         {
             for (LoopX = nLeft; LoopX <= nRight; LoopX++)
             {

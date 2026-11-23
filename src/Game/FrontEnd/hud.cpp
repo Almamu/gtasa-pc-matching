@@ -979,12 +979,14 @@ void CHud::DrawVehicleName()
 //   (docs/symptoms/2026-11-13-0922-a-named-byte-local-*).
 // - The fade is `200.0f * (m_HelpMessageTimer * 0.001f)`, as DrawFadeState writes its own: without the brackets cl
 //   folds the two constants into one 0.2f, and the original multiplies twice.
-// - FAKEMATCH (#1766): the brackets round the bar charts' `((155.0f - textBoxYOffset) * 0.6f)`. They leave the one
-//   more pseudo-instruction the scheduler needs in the cycle of `fmul 28.0` and `push eax`, so that the GREEN arm's
-//   `faddp` comes ahead of its `push ecx` as in the original (3 bytes without them; the RED arm is the same either
-//   way and has them too, as one would write both alike). A (float) cast there does the same; brackets round the
-//   whole sum, round the difference or round SCREEN_SCALE_Y(28.0f), the product's or the sum's terms the other way round and
-//   a double 0.6 don't.
+// - Accepted as the original's (PC-only brackets, class B, #3296, maintainer 2026-11-20; was FAKEMATCH #1766):
+//   libGTASA's DrawHelpText is only a CWidgetHelpText call, so no column can exist here. The brackets round the bar
+//   charts' `((155.0f - textBoxYOffset) * 0.6f)` leave the one more pseudo-instruction the scheduler needs in the cycle
+//   of `fmul 28.0` and `push eax`, so that the GREEN arm's `faddp` comes ahead of its `push ecx` as in the original
+//   (without them 3 bytes when ch17 matched it, 47 instructions from +86 under today's precompiled header; the RED arm
+//   has them too, as one would write both alike). A (float) cast there does the same; brackets round the whole sum,
+//   round the difference or round SCREEN_SCALE_Y(28.0f), the product's or the sum's terms the other way round and a
+//   double 0.6 don't.
 void CHud::DrawHelpText()
 {
     if (m_HelpMessage[0])
@@ -2450,8 +2452,11 @@ void CHud::DrawSubtitles()
                 CFont::SetScaleLang(SCREEN_SCALE_X(0.58f) * 0.8f, SCREEN_SCALE_Y(1.22f));
                 CFont::SetCentreSize(
                     (RsGlobal.screenWidth - SCREEN_SCALE_X(20.0f) - SCREEN_SCALE_X(8.0f) - (SCREEN_SCALE_X(140.0f) + SCREEN_SCALE_X(8.0f))) * 0.8f);
-                // FAKEMATCH (#1766): the brackets round the other branch's x keep its sum ahead of SCREEN_SCALE_X(40.0f), as the
-                // original adds them; without them cl adds the 40 first and shares the last fadd with the other branch
+                // Accepted as the original's (PC-only brackets, class B, #3296, maintainer 2026-11-20;
+                // was FAKEMATCH #1766): libGTASA's DrawSubtitles has no vital stats branch, so no
+                // column can exist here. The brackets round the other branch's x keep its sum ahead of
+                // SCREEN_SCALE_X(40.0f), as the original adds them; without them cl adds the 40 first
+                // and shares the last fadd with the other branch
                 CFont::PrintString(
                     ((RsGlobal.screenWidth - SCREEN_SCALE_X(20.0f) - SCREEN_SCALE_X(8.0f) - (SCREEN_SCALE_X(140.0f) + SCREEN_SCALE_X(8.0f))) * 0.5f +
                         (SCREEN_SCALE_X(140.0f) + SCREEN_SCALE_X(8.0f))) +

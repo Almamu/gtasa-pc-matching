@@ -43,10 +43,10 @@ the column in Android's file (IsEntityBlockingTarget's `(radius * 0.5f)` gives 2
 `(radius*0.5f)` give the original's 25; tagged #3460, as cl needs a bracket).
 
 **Indent the candidates with tabs, and compare absolute columns (lds9 #3723, sel #3732).** libGTASA's source is
-tab-indented (a tab is one column), so a candidate spliced with tabs gives the original's columns exactly, not just
-its code and line offsets, and the comparison can be rows plus columns. lds9's and sel's kits (`fm/lds9/kit/var.py`,
-`fm/sel/kit/var.py`) write each candidate tab-indented into Android's file. FindSector's two overloads (libGTASA's 98 and 134 bytes) came out with
-every row and column of libGTASA's, and so did each of sel's eight if/else sites
+tab-indented (a tab is one column), so a candidate spliced with tabs gives the original's columns exactly, not just its
+code and line offsets, and the comparison can be rows plus columns. lds9's and sel's kits (`fm/lds9/kit/var.py`,
+`fm/sel/kit/var.py`) write each candidate tab-indented into Android's file. FindSector's two overloads (libGTASA's 98
+and 134 bytes) came out with every row and column of libGTASA's, and so did each of sel's eight if/else sites
 ([11-21-1958](2026-11-21-1958-a-selects-row-and-column-give-the-source-shape-ternary-if-else-braced-or-not-init-then-if-or-switch.md)).
 Where a line's own whitespace is mixed
 ([11-19-2311](2026-11-19-2311-a-column-that-stays-put-whatever-the-blocks-depth-is-the-lines-own-mixed-whitespace.md)),
@@ -60,10 +60,38 @@ is constant 0 from +0x1f2, `colG` and `colB` are `const_value 0`, and the DIE or
 its code is 0/712, because two `movs` swap at +0x236 (the fall-through's zeroes). aud34 then tried the two pieces
 apart. The arm stores alone give 712/712, and so does an else with the three zeroes. An else with only `isLightOn =
 false` gives 0/712. The arm stores are from Android's own passes (#835, #2337, #2359), not a PC-forms wave, so they
-went in (Vehicle.cpp:6162-6176), with cl 13's bytes unchanged. The else stays out, because only a line count fits it
+went in (Vehicle.cpp:6175-6189), with cl 13's bytes unchanged. The else stays out, because only a line count fits it
 to libGTASA's rows (`colR = 96 ...` on 10806, the call on 10811), and that is the weakest evidence. The same re-splice
 confirmed rck's `FxManager_c::FreeUpParticle`. The landed `if (...FreePrtFromSystem(pFxSys)) done = true;` gives 62/62
 bytes and libGTASA's lists: `done` constant 0 over [+0x4,+0x10) and 1 over [+0x10,+0x3e), with `pFxSys` in the loop's
 block. Range starts need a word-for-word splice too: objects from `tools/line-diff.py --keep` shift them by a few
 bytes (cro3, #3966,
 [11-23-1432](2026-11-23-1432-a-constant-initialiser-whose-range-libgtasa-starts-at-the-declaration-is-free-under-cl-13-unless-the-locals-address-escapes.md)).
+
+**Splice the parent's text too, and bridge names around the function (spl, after #3960).** spl re-spliced the exact
+landed text of every splice-backed change in #3935, #3944, #3951, #3954, #3956, #3957 and #3960, and spliced each PR's
+parent text the same way. Comparing the two splices with libGTASA shows what the PR changed: the site's lists go from
+DIFFERS to SAME, and no instruction diff region sits on the site's lines. Every site held on main. The one that
+differed was rck's own DoTailLightEffect text, which #3959 had already fixed. Four things make this work (kit
+`~/.cache/gtasa-pc/fm/spl/r23/kit/`, `splx.py` and README.txt):
+
+- **Bridge a name Android's file lacks with a `#define`/`#undef` pair around the function, never by editing its body.**
+  The body's columns then stay ours. Declarations of PC-only statics and helpers go before the function.
+- **Where PC-only code can't compile in Android's file, splice the exact region instead.** In
+  `CCam::Process_M16_1stPerson` the PC body's mouse and sniper code can't compile there, and in `CCam::Process`
+  (526fc0) spl spliced only our declaration lines, keeping Android's `Multiplier` line, which PC has none of.
+  libGTASA's `Length`, `SpeedX` and `SpeedY` (DIEs on 515 and 516) are 0 from +0x5a. The landed declarations give
+  that, and the parent's didn't (Camera.cpp:12339-12341).
+- **Where mobile or PC code elsewhere in the function makes the bytes differ, map libGTASA's offsets onto ours
+  through the instruction alignment**, and judge the first constant range's start by the statement in front of it, not
+  by its raw offset.
+- **A list that comes out the same without the site's change doesn't back it.** `CTaskSimpleSwim::ProcessControlInput`'s
+  `fReturnRate` gives libGTASA's list with and without `= 0.95f`, because the store is dead on PC and mobile edited
+  the region. The initialiser rests on Android's own text, which no PC-forms wave touched (TaskPlayer.cpp:1726).
+
+brc's prelude/postlude can be added the same way without moving any of the function's lines: cro4's `sx4.py` `#include`s
+them on a blank line above the definition and on a new line after it (cro4, #3973, in
+[11-23-1432](2026-11-23-1432-a-constant-initialiser-whose-range-libgtasa-starts-at-the-declaration-is-free-under-cl-13-unless-the-locals-address-escapes.md)).
+spl's leads are in `~/.cache/gtasa-pc/fm/spl-result.txt`. Several have since been settled by lds20 (#3976). One it left
+undetermined is `CEntity::SetupLighting`, whose call on `LightMult`'s declaration line is at :24 in libGTASA and :21 in
+ours, which no token form found explains.
