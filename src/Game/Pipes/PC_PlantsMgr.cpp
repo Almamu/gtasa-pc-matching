@@ -218,10 +218,10 @@ static bool _IsLocTriVisible(CPlantLocTri *pLocTri)
 {
     float radius = pLocTri->m_SphereRadius;
 
-    if (TheCamera.IsSphereVisible(pLocTri->m_Center, radius, &TheCamera.m_matInverse))
+    if (TheCamera.IsSphereVisible(pLocTri->m_Center, radius, &TheCamera.GetInverseMatrix()))
         return true;
 
-    if (TheCamera.m_bMirrorActive && TheCamera.IsSphereVisible(pLocTri->m_Center, radius, &TheCamera.m_matMirrorInverse))
+    if (TheCamera.m_bMirrorActive && TheCamera.IsSphereVisible(pLocTri->m_Center, radius, &TheCamera.GetMirrorInverseMatrix()))
         return true;
 
     return false;
