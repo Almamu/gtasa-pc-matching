@@ -38,9 +38,16 @@ public:
     static uint32 GetPPPreviousTimeInMilliseconds() { return m_snPPPreviousTimeInMilliseconds; }
     static uint32 GetPPPPreviousTimeInMilliseconds() { return m_snPPPPreviousTimeInMilliseconds; }
     static uint32 GetPreviousTimeInMillisecondsNonClipped() { return m_snPreviousTimeInMillisecondsNonClipped; }
-    static uint32 GetTimeElapsedInMilliseconds() { return GetTimeStepInSeconds() * 1000.0f; }
+    // through GetTimeStep: carai.cpp's run has this copy (41bd30) and GetTimeStep's (41bd50) but no
+    // GetTimeStepInSeconds (the first is carctrl.cpp's, 420b00). Android's `ms_fTimeStep / 50.0f * 1000.0f` folds the
+    // constants another way (gangwars.cpp), and with the member in brackets CTaskSimpleGunControl::ProcessPed's later
+    // MagnitudeSqr keeps other operands: the inline call is part of what it spends (#3751)
+    static uint32 GetTimeElapsedInMilliseconds() { return (GetTimeStep() / 50.0f) * 1000.0f; }
     static float GetTimeElapsedInSeconds() { return GetTimeElapsedInMilliseconds() / 1000.0f; }
-    static uint32 GetTimeElapsedInMillisecondsNonClipped() { return GetTimeStepInSecondsNonClipped() * 1000.0f; }
+    // the member, as Android's: script.cpp's run has this copy (4633b0) and no GetTimeStepInSecondsNonClipped (the
+    // first is 5328a0), and the original has no GetTimeStepNonClipped at all. Without the brackets 4633b0 differs
+    // (inl4, #3751)
+    static uint32 GetTimeElapsedInMillisecondsNonClipped() { return (ms_fTimeStepNonClipped / 50.0f) * 1000.0f; }
     static void SetTimeScale(float fTimeScale) { ms_fTimeScale = fTimeScale; }
     static float GetTimeScale() { return ms_fTimeScale; }
     static float GetTimeStep() { return ms_fTimeStep; }
