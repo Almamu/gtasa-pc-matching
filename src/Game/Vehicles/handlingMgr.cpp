@@ -43,6 +43,7 @@ char VehicleNames[VT_MAX][MAX_KEYWORD_LENGTH] = {
     "RCBARON",  "RCGOBLIN", "RCRAIDER"};
 
 // The last test is `!bfound`: with `if (bfound) return index;` cl gives nWidth edx instead of ecx
+// `strncmp(...) == 0`: libGTASA's compare is at the `==` (:39) and the call at :7, one column left of a `!` form's
 int cHandlingDataMgr::FindExactWord(char *szLine, char *szArray, int nWidth, int nMaxCount)
 {
     bool bfound = false;
@@ -55,7 +56,7 @@ int cHandlingDataMgr::FindExactWord(char *szLine, char *szArray, int nWidth, int
         len = strlen(ptrArray);
         strncpy(szKeyword, ptrArray, len);
 
-        if (!strncmp(szLine, szKeyword, len))
+        if (strncmp(szLine, szKeyword, len) == 0)
             bfound = true;
         else
             index++;
