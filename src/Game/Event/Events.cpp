@@ -3093,11 +3093,12 @@ void CEventDamage::ProcessDamage(CPed *pPed) const
 
 void CEventDamage::ComputeDeathAnim(CPed *pPed, bool bAtGenerateEventStage)
 {
-    float fKnockDownForce = 0.0f;
     m_nAnimGroup = ANIM_STD_PED;
     m_nAnimId = ANIM_STD_KO_FRONT;
     m_fAnimBlendSpeed = 4.0f;
     m_fAnimPlaySpeed = 1.0f;
+    float fKnockDownForce = 0.0f;
+
     if (pPed->m_nPedFlags.bInVehicle)
     {
         m_nAnimId = ANIM_STD_NUM;
