@@ -3107,8 +3107,9 @@ and 51b120's `gHandShaker` window and 5f8180's single bucket were mapped first i
   matched row, label, alias, data row or object symbol; LINK 7.0's /OPT:NOREF keeps every function the original's
   objects emitted, so a non-inline function its source defined is in the exe) can be taken out to pay for a change, as
   #3258's KeyFramesInBlock was with 63 of them ahead of weather.h. The journal lists the 61 left ahead of weather.h (the
-  reserve for the next change there) and the 44 after the audio headers. Template members (Pool.h, LinkList.h) cost
-  once per instance, so their price differs by unit: leave them out of a payment.
+  reserve for the next change there) and the 44 after the audio headers (since taken out for the hdrstop change, hdr3).
+  Template members (Pool.h, LinkList.h) cost once per instance, so their price differs by unit: leave them out of a
+  payment.
 - **Camera.cpp**, mapped jointly over 4,096 compiles ([11-14-2140](symptoms/2026-11-14-2140-camera-cpps-three-windows-mapped-jointly-arrestcamone-on-thetext-and-busted-helichasecam-on-ghcm-and-ghandshaker.md)):
   CamMan (51b120) needs `gHandShaker` S at 21-63; Heli (51a740) `gHCM` H at 0-2 or 7-19 while S is 25 or more (S - 1 at
   the top with S at 8-24); Arrest (518500) `TheText` T and `"BUSTED"` B together (T 45-62: B at 0 or 8-62; T 8-44: B at
@@ -3692,10 +3693,12 @@ through it precompile that file's text instead of the empty one; for experiments
   StencilShadows.cpp's 710d50 (hdr), and nothing PC-plausible is left after it, so that extern, ours alone (Android
   declares it in Sprite.h, which every user includes), went: the key is in StencilShadows.cpp's own text now, the
   `.pch` is 19 short, to be paid after weather.h's audio headers (col's limit for 4e6f60). Only declarations of things PC
-  has count (maintainer, 2026-11-23), and there that's weather.h's five `Stored_` statics (10) and loadingscreen.h's
-  `bLoadingScene` (1). At 8 short, 52fe10, 5bd830 and 5f8180 differ, so the change is held (hdr2, journal
-  2026-11-23-1400-hdr2-*, which lists every candidate looked at). A key in the precompiled header
-  that no payment can reach can be taken out of it by moving its declaration home.
+  has count (maintainer, 2026-11-23), and PC has nothing more there (hdr2, journal 2026-11-23-1400-hdr2-*), so it's paid
+  the other way, 64 - 19 = 45 symbols of declarations PC doesn't have (hdr3, journal 2026-11-23-2015-hdr3-*): the 44
+  after the audio headers (rmd's list, journal 2026-11-23-1420-rmd-*: sprite2d.h 32, entryexits.h 9, ColStore.h 2,
+  shopping.h 1) and Camera.h's `CCamera::ProcessTestBed` (1), which only Camera.cpp's 51a740 and gangwars.cpp's 443de0
+  needed, both reading Camera.h ahead of their keys. A key in the precompiled header that no payment can reach can be
+  taken out of it by moving its declaration home.
 - **The headers the original's order says were precompiled** (their inlines' statics aren't at the end of the file's
   plain globals): Streaming.h, AnimManager.h, PC_PlantsMgr.h, specialfx.h, shopping.h, Renderer.h, CutsceneMgr.h,
   pointlights.h, tag.h, weather.h, loadingscreen.h, FileMgr.h, entryexits.h, CustomCarEnvMapPipeline.h, Timer.h,

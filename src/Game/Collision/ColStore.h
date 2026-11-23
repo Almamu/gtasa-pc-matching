@@ -37,7 +37,6 @@ public:
     static int32 AddColSlot(const char *pName);
     static void RemoveColSlot(int32 index);
     static bool IsValidSlot(int32 index) { return ms_pColPool->GetSlot(index) != NULL; }
-    static const char *GetColName(int32);
     static int32 FindColSlot(const char *pName);
     static void AddRef(int32 index);
     static void RemoveRef(int32 index);

@@ -4,11 +4,6 @@
 #include "../Core/dma.h"
 #include "../Renderer/sprite2d.h"
 
-// defined in streaming.cpp (Android's is extern "C"; PC's is ?bLoadingScene@@3_NA). Here, where Android's header has
-// it, as part of the count paid when the precompiled header came to be made through #pragma hdrstop (#3750: weather.h
-// has the rest)
-extern bool bLoadingScene;
-
 class CLoadingScreen
 {
     static volatile bool m_bActive;
