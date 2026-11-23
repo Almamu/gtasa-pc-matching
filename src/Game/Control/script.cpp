@@ -14,6 +14,7 @@
 #include "replay.h"
 #include "restart.h"
 #include "roadblocks.h"
+#include "shopping.h"
 #include "../Buildings/IplStore.h"
 #include "../Collision/ColStore.h"
 #include "../Core/Debug.h"
@@ -3064,8 +3065,11 @@ void CMissionCleanup::Process()
 
     CEventGunShot::ms_fGunShotSenseRangeForRiot2 = -1.0f;
 
-    // unused: libGTASA's DWARF pShopName (1240), between this function's GunShot (1238) and lights-off (1242) rows
-    const char *pShopName;
+    // unused: libGTASA's DWARF pShopName (1240), between this function's GunShot (1238) and lights-off (1242) rows.
+    // Initialised from CShopping::GetShopLoaded(), whose inlined read leaves no code: the original's script.cpp has a
+    // copy of the inline (463710, among its other copies) and no other code of the unit reads ms_shopLoaded, and cl
+    // writes out every inline a unit calls
+    const char *pShopName = CShopping::GetShopLoaded();
 
     textBoxWidth = 200.0f;
 
