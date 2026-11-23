@@ -99,7 +99,7 @@ are still open. A cast of ours with no DIE in the unit (`FindPlayerTrain`'s `(CT
   script11.cpp:3095:53 (the `movw` at 3371e0). `\t\t\t((CHeli*)pVehicle)->m_aWheelAngularVelocity[1] = 0.22f;` puts
   the constant at 53, `(CHeli *)` puts it at 54, and Android's type, `(CAutomobile*)`, puts it at 59. The plane
   arm's 3097:42 fits `(CPlane*)` the same way. That author wrote no space before the `*`. Ours keeps the file's
-  `(CHeli *)` (script11.cpp:2433), as the column only settles the type. The same count tells const from non-const in
+  `(CHeli *)` (script11.cpp:2431), as the column only settles the type. The same count tells const from non-const in
   `CUpsideDownCarCheck::IsCarUpsideDown`. Rows script.cpp:1544:58 and 1546:52 put each `nNoOfContactWheels` right
   after `((CAutomobile *)pVehicleToCheck)->` and `((CBike *)pVehicleToCheck)->` with two tabs, and the const forms
   would give 64 and 58. That agrees with the unit having no `const CAutomobile *` or `const CBike *` (script.cpp:254,
@@ -124,10 +124,10 @@ PC-only code, or template instances (`~/.cache/gtasa-pc/fm/cst2-result.txt`).
 - **A local of the base type with a cast at each use.** `TASK_CHAR_SLIDE_TO_COORD_AND_PLAY_ANIM` in
   `CRunningScript::ProcessCommands2000To2099` (472310) has a DWARF `pTask` of type `CTask *` (2248). Its
   `new CTaskComplexSequence` is on 2250, a line apart from the declaration. The unit has an unreferenced
-  `CTaskComplexSequence *` (0x00611366), and an r15c compile of Android's text doesn't make one. The three `AddTask`
+  `CTaskComplexSequence *` (0x00611386), and an r15c compile of Android's text doesn't make one. The three `AddTask`
   call columns (2251:36, 2255:45-49, 2259:49) fit `((CTaskComplexSequence *)pTask)->AddTask(` at two and three tabs.
   So the code is now `CTask *pTask;`, then `pTask = new CTaskComplexSequence;`, then the cast at each of the three
-  `AddTask` calls (script11.cpp:2099-2102 on). Same bytes.
+  `AddTask` calls (script11.cpp:2097-2100 on). Same bytes.
 - **A template's cast leaves its DIE in every unit that instantiates it.** cst2 found unreferenced
   `CTaskComplexSequence *` DIEs with no site in TaskGangs, TaskPolice, TaskSeekEntity and savegame_overlay. Each of
   those units instantiates `CTaskComplexSeekEntity<T>::CreateSubTask`, whose sequence arm casts

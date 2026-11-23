@@ -22,7 +22,7 @@ PR, `~/.cache/gtasa-pc/fm/aud29-result.txt`). Each row below was re-read for thi
 
     With one tab, `\tfloat Added_Tags = 10 * CTagManager::GetPercentageTagged();` puts `10` at 21, `*` at 24 and
     `CTagManager` at 26. So 21 is where the whole product starts, which is the value that gets converted. Ours is
-    Stats.cpp:1515. Android writes `GetPercentageTagged() * 10`.
+    Stats.cpp:1521. Android writes `GetPercentageTagged() * 10`.
   - `CGlass::GeneratePanesForWindow` (libGTASA 5ac0f4), row glass.cpp:713:
     - `SideIndex`'s `vcvt.f32.u32` (5ac332) is at :22, where `SideIndex` starts.
     - The `vmul` (5ac33a) is at :32.
@@ -36,13 +36,15 @@ PR, `~/.cache/gtasa-pc/fm/aud29-result.txt`). Each row below was re-read for thi
   takes its column. A member load that doesn't widen anything stays at the member's name
   ([11-20-2353](2026-11-20-2353-a-member-loads-column-shows-which-pointer-it-was-read-through.md)). Here the `*` is at
   63 in both orders. The load after it is what puts `pInfo->numGroups` second, as ours has it
-  (BreakObject.cpp:81-82). Android writes `pInfo->numGroups * sizeof(Name32_t)`.
+  (BreakObject.cpp:77-78). Android writes `pInfo->numGroups * sizeof(Name32_t)`.
 
 So a conversion or a widening load gives the row one more column. It can place an operand where no operator column
 does. Check the instruction there as well as the column. In `CStats::BuildStatLine` (PC 559230), row Stats.cpp:1534
-has `inum1`'s int-to-float conversion (419d00) and the `vmul` (419d08) together at :45, and the float-to-int `vcvt`
-(419d0c) at :43. So the column of the `*` holds a conversion, not the multiply. `0.4536f * inum1` (Stats.cpp:1141) is
-the only order that puts anything at 45. But the float-to-int conversion means the original's argument was an int,
-which a `float` passed to `sprintf` can't be without a cast. Android's `(Int32)(inum1 * 0.4536f)` fits no column, so
-the form is still open. Both orders give the same bytes. Extend the operator-order test with these anchors, and with
-fused multiply-adds, before going back to opo's 108 rows.
+has `inum1`'s int-to-float conversion (419d00), the 0.4536 load (419cf8) and the `vmul` (419d08) together at :45,
+and the float-to-int `vcvt` (419d0c) at :43. No written-out product puts its multiply, its constant and its
+conversion at one column: cvc (#3911) compiled `(Int32)(inum1 * 0.4536f)` (:42/:49/:43) and
+`(Int32)(0.4536f * inum1)` (:42/:51/:53) with r15c, and only a one-column macro behind an int cast fits. So the row
+can't show the product's order. PC's code (`fild`/`fmul`/`fstp qword`, 5593d4-5593e1) passes the float, so the int
+conversion is mobile's, and Stats.cpp:1147 keeps Android's `inum1 * 0.4536f` with an RV note.
+Extend the operator-order test with these anchors, and with fused multiply-adds, before going back to opo's 108
+rows.
