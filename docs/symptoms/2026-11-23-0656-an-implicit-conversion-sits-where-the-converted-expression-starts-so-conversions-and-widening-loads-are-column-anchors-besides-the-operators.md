@@ -69,7 +69,7 @@ column alone can't.
 
 cvc landed 15 statements in 9 files with these anchors, all with the same bytes. Each column's instructions now match
 libGTASA's at the row's pinned offset. Some of them (re-read with `lines.py --cols` for this file; our lines as on main
-5af605d2c):
+2ce0a7146; dpos2's #3929, merged before this file, moved specialfx.cpp's from 1488):
 
 | ours | function | change | libGTASA's row |
 |---|---|---|---|
@@ -78,7 +78,7 @@ libGTASA's at the row's pinned offset. Some of them (re-read with `lines.py --co
 | Ropes.cpp:222 | `CRope::UpdateWeightInRope` 5561b0 | `Diff * (float)(i - FixedAtNode)` to `Diff * (i - FixedAtNode)` | 383: the `subs` and `vcvt.f32.s32` at :34, the bracket; `FixedAtNode`'s `ldrb` at :39 |
 | streaming.cpp:259 | `CStreaming::IsInitialised` 407600 | `return (bool)ms_bIsInitialised;` to `return ms_bIsInitialised;` | 457: `ldr`/`cmp`/`movne` at :9, right after `return ` |
 | Transmission.cpp:33 | `cTransmission::InitGearRatios` 6d0460 | `1.0f / m_nNumberOfGears` to `1.0f / (float)m_nNumberOfGears` | 57: `vdiv` at :29, the `ldrb` and `vcvt.f32.u32` at :38, 7 (`(float)`) after the operand's start |
-| specialfx.cpp:1488 | `CBulletTraces::Render` 723c10 | `(float)lifeTime / (float)...` loses its first cast only | 1369: `lifeTime`'s `vcvt.f32.u32` at :22, `vdiv` at :31, `LifeTime`'s at :40 |
+| specialfx.cpp:1491 | `CBulletTraces::Render` 723c10 | `(float)lifeTime / (float)...` loses its first cast only | 1369: `lifeTime`'s `vcvt.f32.u32` at :22, `vdiv` at :31, `LifeTime`'s at :40 |
 
 The rest are `CTaskComplexReactToAttack::CreateSubTask`'s two `(int)m_fDamage` (TaskAttack.cpp:2235/2237, rows
 5069/5071) and the six `= (float)ScriptParams[n]` of CREATE_BIRDS in script11.cpp's `ProcessCommands2100To2199`.
