@@ -21,14 +21,14 @@ public:
 
 extern CControllerConfigManager ControlsManager;
 // defined in hud.cpp (PC's has 7, libGTASA's float[8])
-extern float BigMessageInUse[7];
+extern float BigMessageInUse[NUM_BIG_MESSAGE_ROWS];
 
 // Android's (messages.cpp:13-14; libGTASA, messages.cpp:22 and :31): .data 8d3000-8d3038, which nothing in this
 // build reads
 UInt32 TextColourTable[7] = {0xffb0b0b0, 0xffff0000, 0xff00ff00, 0xff3979a0, 0xffff00ff, 0xffffff00, 0xff000000};
 UInt32 BrightTextColourTable[7] = {0xffffffff, 0xffff8080, 0xff80ff80, 0xff8080ff, 0xffff80ff, 0xffffff80, 0xff808080};
 
-CQueuedMessage CMessages::BIGMessages[7][MAX_NUM_BIG_MESSAGES];
+CQueuedMessage CMessages::BIGMessages[NUM_BIG_MESSAGE_ROWS][MAX_NUM_BIG_MESSAGES];
 CQueuedMessage CMessages::BriefMessages[MAX_NUM_BRIEF_MESSAGES];
 CPreviousMessage CMessages::PreviousBriefs[20];
 
@@ -36,7 +36,7 @@ void CMessages::Init()
 {
     Int16 C, Counter2;
 
-    for (C = 0; C < 7; C++)
+    for (C = 0; C < NUM_BIG_MESSAGE_ROWS; C++)
     {
         for (Counter2 = 0; Counter2 < MAX_NUM_BIG_MESSAGES; Counter2++)
         {
@@ -119,7 +119,7 @@ void CMessages::Process()
     Int16 CopyIndex;
     UInt16 BigMessageRow;
 
-    for (BigMessageRow = 0; BigMessageRow < 7; BigMessageRow++)
+    for (BigMessageRow = 0; BigMessageRow < NUM_BIG_MESSAGE_ROWS; BigMessageRow++)
     {
         if (BIGMessages[BigMessageRow][0].pMessage != NULL)
         {
@@ -179,7 +179,7 @@ void CMessages::Display(Bool8 bBeforeFade)
 
     if (bBeforeFade)
     {
-        for (BigMessageRow = 0; BigMessageRow < 7; BigMessageRow++)
+        for (BigMessageRow = 0; BigMessageRow < NUM_BIG_MESSAGE_ROWS; BigMessageRow++)
         {
             InsertNumberInString(
                 BIGMessages[BigMessageRow][0].pMessage, BIGMessages[BigMessageRow][0].NumberToInsert,
@@ -309,7 +309,7 @@ void CMessages::ClearMessages(bool8 bIgnoreMissionTitle)
 {
     Int16 C, Counter2;
 
-    for (C = 0; C < 7; C++)
+    for (C = 0; C < NUM_BIG_MESSAGE_ROWS; C++)
     {
         if (!bIgnoreMissionTitle || (C != BIG_MESSAGE_TITLE && C != BIG_MESSAGE_5))
         {

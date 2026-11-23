@@ -27,7 +27,6 @@ bool RpGeometryReplaceOldMaterialWithNewMaterial(RpGeometry *pGeometry, RpMateri
                                                  RpMaterial *pNewMaterial);
 RwTexture *RwTexDictionaryFindHashNamedTexture(RwTexDictionary *pTxd, uint32 hashKey);
 RpClump *RpClumpGetBoundingSphere(RpClump *pClump, RwSphere *pSphere, bool bUseLTM);
-void SkinGetBonePositions(RpClump *pClump);
 
 RwBool RwIm2DRenderPrimitive_BUGFIX(RwPrimitiveType primType, RwIm2DVertex *vertices, RwInt32 numVertices);
 RwBool RwIm2DRenderIndexedPrimitive_BUGFIX(RwPrimitiveType primType, RwIm2DVertex *vertices, RwInt32 numVertices,
