@@ -933,11 +933,15 @@ void CAEPedSpeechAudioEntity::StopCurrentSpeech()
         ((CTaskComplexFacial *)((CPed *)m_pGameEntity)->GetPedIntelligence()->GetTaskSecondaryFacialComplex())
             ->StopAll();
 
-    if (s_PedSpeechSlots[m_PedSpeechSlotID].GetInUse() == SPEECH_SLOT_PLAYING)
+    // a switch on the qualified slot: libGTASA's compare is at the keyword's column, the slot at :10 and its index at
+    // :52 (1614), the body two levels deeper (1634:8)
+    switch (CAEPedSpeechAudioEntity::s_PedSpeechSlots[m_PedSpeechSlotID].GetInUse())
     {
+    case SPEECH_SLOT_PLAYING:
         if (m_pSound)
             m_pSound->StopSoundAndForget();
         m_pSound = NULL;
+        break;
     }
 
     if (s_PedSpeechSlots[m_PedSpeechSlotID].GetReservedForPedConversation())
@@ -2214,19 +2218,23 @@ void CAEPedlessSpeechAudioEntity::StopCurrentSpeech()
     if (!b_Initialised)
         return;
 
-    if (m_bPlayingSpeech)
-    {
-        if (s_PedSpeechSlots[m_PedSpeechSlotID].GetInUse() == SPEECH_SLOT_PLAYING)
-        {
-            if (m_pSound)
-                m_pSound->StopSoundAndForget();
-            m_pSound = NULL;
-        }
+    // an early return and a switch, as CAEPedSpeechAudioEntity's: libGTASA's 3205:6/:7 is `if (!m_bPlayingSpeech)`,
+    // the rest is at depth 1 (3237:2, 3239:19, 3240:20) and the slot test is 1614's (3209:2/:10/:52, body 3230:8)
+    if (!m_bPlayingSpeech)
+        return;
 
-        s_PedSpeechSlots[m_PedSpeechSlotID].Initialise();
-        m_bPlayingSpeech = false;
-        m_PedSpeechSlotID = -1;
+    switch (CAEPedSpeechAudioEntity::s_PedSpeechSlots[m_PedSpeechSlotID].GetInUse())
+    {
+    case SPEECH_SLOT_PLAYING:
+        if (m_pSound)
+            m_pSound->StopSoundAndForget();
+        m_pSound = NULL;
+        break;
     }
+
+    s_PedSpeechSlots[m_PedSpeechSlotID].Initialise();
+    m_bPlayingSpeech = false;
+    m_PedSpeechSlotID = -1;
 }
 
 CAEPedSpeechAudioEntity::CAEPedSpeechAudioEntity()

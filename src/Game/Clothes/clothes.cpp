@@ -186,42 +186,42 @@ void CClothes::LoadClothesFile()
 
                 ms_clothesRules[ms_numRuleTags++] = rule;
 
+                pToken1 = strtok(NULL, whitespace);
                 pToken2 = strtok(NULL, whitespace);
-                pToken3 = strtok(NULL, whitespace);
 
                 switch (rule)
                 {
                 case CUTSCENE_REPLACE:
+                    ms_clothesRules[ms_numRuleTags++] = CKeyGen::GetUppercaseKey(pToken1);
                     ms_clothesRules[ms_numRuleTags++] = CKeyGen::GetUppercaseKey(pToken2);
-                    ms_clothesRules[ms_numRuleTags++] = CKeyGen::GetUppercaseKey(pToken3);
                     break;
                 case CLOTHES_REPLACE:
+                    pToken3 = strtok(NULL, whitespace);
                     pToken4 = strtok(NULL, whitespace);
-                    pToken1 = strtok(NULL, whitespace);
-                    ms_clothesRules[ms_numRuleTags++] = CKeyGen::GetUppercaseKey(pToken2);
-                    ms_clothesRules[ms_numRuleTags++] = GetClothesModelFromName(pToken3);
+                    ms_clothesRules[ms_numRuleTags++] = CKeyGen::GetUppercaseKey(pToken1);
+                    ms_clothesRules[ms_numRuleTags++] = GetClothesModelFromName(pToken2);
+                    if (strcmp("-", pToken3))
+                        ms_clothesRules[ms_numRuleTags++] = CKeyGen::GetUppercaseKey(pToken3);
+                    else
+                        ms_clothesRules[ms_numRuleTags++] = 0;
                     if (strcmp("-", pToken4))
                         ms_clothesRules[ms_numRuleTags++] = CKeyGen::GetUppercaseKey(pToken4);
                     else
                         ms_clothesRules[ms_numRuleTags++] = 0;
-                    if (strcmp("-", pToken1))
-                        ms_clothesRules[ms_numRuleTags++] = CKeyGen::GetUppercaseKey(pToken1);
-                    else
-                        ms_clothesRules[ms_numRuleTags++] = 0;
                     break;
                 case HIDE_CLOTHES:
-                    ms_clothesRules[ms_numRuleTags++] = CKeyGen::GetUppercaseKey(pToken2);
-                    ms_clothesRules[ms_numRuleTags++] = GetClothesModelFromName(pToken3);
+                    ms_clothesRules[ms_numRuleTags++] = CKeyGen::GetUppercaseKey(pToken1);
+                    ms_clothesRules[ms_numRuleTags++] = GetClothesModelFromName(pToken2);
                     break;
                 case CLOTHES_TEXTURE:
+                    ms_clothesRules[ms_numRuleTags++] = CKeyGen::GetUppercaseKey(pToken1);
                     ms_clothesRules[ms_numRuleTags++] = CKeyGen::GetUppercaseKey(pToken2);
-                    ms_clothesRules[ms_numRuleTags++] = CKeyGen::GetUppercaseKey(pToken3);
                     break;
                 case IGNORE_REMOVE:
                 case IGNORE_ADD:
                 case EXCLUSIVE_REMOVE:
                 case EXCLUSIVE_ADD:
-                    ms_clothesRules[ms_numRuleTags++] = CKeyGen::GetUppercaseKey(pToken2);
+                    ms_clothesRules[ms_numRuleTags++] = CKeyGen::GetUppercaseKey(pToken1);
                     break;
                 }
             }

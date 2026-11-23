@@ -53,12 +53,10 @@ void CColAccel::endCache()
     if (m_iCacheState == STATE_SAVING)
     {
         int32 fd = CFileMgr::OpenFileForWriting(mp_cCacheName);
-        int32 writeSize;
-        int32 outputSize;
 
         CFileMgr::Write(fd, (char *)&m_iNumColItems, sizeof(int32));
-        writeSize = m_iNumColItems * sizeof(CColAccelItem);
-        outputSize = CFileMgr::Write(fd, (char *)mp_caccColItems, writeSize);
+        int32 writeSize = m_iNumColItems * sizeof(CColAccelItem);
+        int32 outputSize = CFileMgr::Write(fd, (char *)mp_caccColItems, writeSize);
 
         CFileMgr::Write(fd, (char *)&m_iNumSections, sizeof(int32));
         writeSize = m_iNumSections * sizeof(int32);

@@ -1020,7 +1020,8 @@ void CVehicleModelInfo::SetVehicleComponentFlags(RwFrame *pFrame, uint32 flags)
 
 void CVehicleModelInfo::GetWheelPosn(int32 num, CVector &posn, bool bSkipTransforms)
 {
-    RwFrame *pFrame = CClumpModelInfo::GetFrameFromId((RpClump *)m_pRwObject, wheelIds[num]);
+    RwFrame *pFrame;
+    pFrame = CClumpModelInfo::GetFrameFromId((RpClump *)m_pRwObject, wheelIds[num]);
 
     if (m_vehicleType == VEHICLE_TYPE_PLANE && !bSkipTransforms)
     {
@@ -1045,7 +1046,8 @@ void CVehicleModelInfo::GetWheelPosn(int32 num, CVector &posn, bool bSkipTransfo
 
 bool CVehicleModelInfo::GetOriginalCompPosition(CVector &posn, int32 nId)
 {
-    RwFrame *pFrame = CClumpModelInfo::GetFrameFromId((RpClump *)m_pRwObject, nId);
+    RwFrame *pFrame;
+    pFrame = CClumpModelInfo::GetFrameFromId((RpClump *)m_pRwObject, nId);
 
     if (pFrame)
     {
