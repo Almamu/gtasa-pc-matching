@@ -22,7 +22,8 @@ I re-read every location list and DIE order with a batch form of vlt's `vloc.py`
 an out-of-line inline copy's `DW_AT_abstract_origin` to its declaration, which vloc's lookup misses. The two Slerp
 copies' `fAlpha` ranges came from there, and so did shp's, rol2's and cro3's DIEs, FreeUpParticle and
 DoTailLightEffect. Android's Camera.h:932/935 and its `git log -L` were read for aud35's accessor rule. Every line of
-ours is cited as it stands on main 7a1c52697, with the enclosing function checked.
+ours is cited as it stands on main 33adbefa1, which is merged in, with the enclosing function checked. That merge moved
+two cites (carctrl.cpp by -2, AEVehicleAudioEntity.cpp by +11), and both are re-pointed.
 
 New files:
 
@@ -39,8 +40,9 @@ Extended:
 
 - 11-23-1635 (same-typed locals) got rol2's rules: a float in `D<n>` is `s<2n>`, script switches reuse locals case by
   case, and in `X = f(...)` the call's column moves with X. It also got the six renames and the leads left.
-- 11-23-1635 (switch keyword's column) got swi2's leading-`||` rule, the six switches, the qualifier column, and R*'s
-  case indentation. Its earlier reading of Explode as a two-case switch is marked wrong.
+- 11-23-1635 (switch keyword's column, which aud36's #3969 renamed while I worked) got swi2's leading-`||` rule, the
+  six switches, the qualifier column, and R*'s case indentation. Its earlier reading of Explode as a two-case switch is
+  marked wrong. aud36's darkel correction and my addition merged without conflict.
 - 11-23-1432 (constant initialisers) got cro3's round: line-diff `--keep` shifts range starts, the word-for-word
   splice, and the seventeen locals.
 - 11-19-2311 (the splice test) got aud34's exact-landed-text rule, with DoTailLightEffect's variants and
@@ -48,9 +50,10 @@ Extended:
 - 11-23-0422 (citing) got aud34's rule for an inlined copy's locals, with the two Slerp copies.
 - 11-21-0401 (accessibility) got the Camera.h lines for the IsSphereVisible inline, and a link to the new calls file.
 
-**Learned:** two of the passes' claims needed rewording once checked against the DWARF. rol2 said `pToken4` has no
-range, but its list has `DW_OP_reg13 SP` entries. None of them starts at a `strtok` result, which is what the argument
-needs. cro3 argued for moving `requiredGangs` above the early return from "5648 < 5654". In libGTASA the early return's
+**Learned:** three of the passes' claims needed rewording once checked against the DWARF and rows. rol2, and aud36
+after it, said `pToken4` has no range. But the fifth word's `str r0, [sp]` on 330:16 ends at +0x1c6, where
+`pToken4`'s first entry starts. clang wrote that entry as `DW_OP_reg13 SP`, where `pToken3`'s `[sp, #0x8]` slot is
+`DW_OP_breg13 SP+8`, so it looks like the `[sp]` slot, and the def row names `pToken4` directly. cro3 argued for moving `requiredGangs` above the early return from "5648 < 5654". In libGTASA the early return's
 test is on 5643 (its `bxeq lr` on 5753:1), `requiredGangs`' zero store is on 5648:8 after it, and 5654 is the first
 gang loop. The argument is unclear, so I left it out. shp's `AffectsPed` columns :9/:117 hold only for the collision one, and the other two have :8/:114.
 
@@ -63,5 +66,11 @@ gang loop. The argument is unclear, so I left it out. shp's `AffectsPed` columns
 - tal gets its own file and links lbl's, because lbl's is about labels.
 - aud35's rule is about where an inline body may live, so it goes under calls, next to the inline-copy rows.
 
-**Next:** nothing from these seven is left. The leads stay in each pass's result file: shp's 31 splits, tal's 24 A
-runs, swi2's EXECUTIVE/POORFAMILY switch, and cro3's 128 functions that don't compile in Android's file.
+- tal's two leads (Create, ProcessNitro) landed in tal2 #3971 while I worked. The tal file says so in one sentence
+  and leaves the details to the next pass. aud36's confirmation of shp's "no row on D" check went into the shp file.
+
+**Next:** for the next docs pass, aud36 #3969 (darkel's braced if/else is already in the swi file, but not its other
+confirmations), rol3 #3970 (the fixed checker run tree-wide, ImproveNearClip, and a new #3818 tag) and tal2 #3971
+(Create's guard arms, ProcessNitro's arm copies, DrawControllerSetupScreen's store order). The leads stay in each
+pass's result file: shp's 31 splits, swi2's EXECUTIVE/POORFAMILY switch, and cro3's 128 functions that don't compile in
+Android's file.

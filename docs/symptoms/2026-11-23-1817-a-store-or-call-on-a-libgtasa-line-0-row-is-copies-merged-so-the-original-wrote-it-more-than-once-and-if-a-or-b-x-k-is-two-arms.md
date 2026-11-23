@@ -43,8 +43,8 @@ libGTASA's two). The `else if` gives libGTASA's code and rows exactly, and cl 13
 `CEventDamage::ComputeDamageAnim` (4b3fc0)'s in-vehicle `m_bFallDown` test is the same split: the melee test is on
 3119, `GetWeaponDamage() > 50` on 3121:11, and `orr r0, r0, #0x2` stores on 0:11 (Events.cpp:3336-3340).
 
-Two leads stay. `CShadowCamera::Create`'s `Destroy(); return NULL;` is line 0, so the original repeats it for each
-failure, but the file's columns are 4-space with odd offsets (70:8, 77:7), so the arms' layout can't be read.
-`CAEVehicleAudioEntity::ProcessNitro`'s two closing stores are line 0 too, and where their copies sit is undetermined.
-tal didn't check the 24 runs where ours is line 0 and libGTASA has a real line. Many of those are hoisted spills or
-loop rotation.
+tal left two leads. `CShadowCamera::Create`'s `Destroy(); return NULL;` is line 0 (`blx Destroy; movs r0, #0x0` on
+0:1, between two copies of the 102:1 epilogue), so the original repeats it for each failure, but where the copies sit
+wasn't read. `CAEVehicleAudioEntity::ProcessNitro`'s two closing stores are line 0 too. tal2 (#3971) has since landed
+both, and checked many of the 24 runs where ours is line 0 and libGTASA has a real line. Those weren't checked by tal,
+and many turned out to be inlining or mobile revisions rather than source shapes.

@@ -96,7 +96,7 @@ splice lacks libGTASA's range and the landed text's splice reproduces the whole 
 - `AnimatePedColModelSkinned` (4c6f70) and `AnimatePedColModelSkinnedWorld` (4c7170): `nBone` is -1 over
   [+0x2a,+0x126) and [+0x34,+0x94) (PedModelInfo.cpp:167, 217).
 - `CAEVehicleAudioEntity::ProcessDummyStateTransition` (4fca10): `Volume` (-100.0f) and `Frequency` (1.0f) are both
-  constant from +0xe (AEVehicleAudioEntity.cpp:5037-5038).
+  constant from +0xe (AEVehicleAudioEntity.cpp:5048-5049).
 - `CWeapon::FireM16_1stPerson` (741c00): `fCameraShakeMult` (DIE 2682) is 0 over [+0x2a4,+0x2ba), the switch's
   fall-through value (Weapon.cpp:2829).
 - `CStreaming::StreamZoneModels_Gangs` (40aa10): `requiredGangCars` (DIE 5649) is 0 over [+0x22,+0xbe)

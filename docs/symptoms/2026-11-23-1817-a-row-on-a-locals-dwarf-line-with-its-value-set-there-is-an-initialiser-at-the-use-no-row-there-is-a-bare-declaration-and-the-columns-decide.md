@@ -43,7 +43,9 @@ Two limits came out of it:
 - **A copy initialiser emits nothing on its own line.** `T x = y;`, and a cast of `y`, give no instruction on D, so a
   missing row on D says nothing about the form. `CClothesBuilder::PreprocessClothesDesc`'s `compToChange` (DIE 490)
   has no row on 490, and the next row is 491:7, an `if(`. Ours, `int32 compToChange = k;` (ClothesBuilder.cpp:489),
-  already fits.
+  already fits. So the "no row on D" reading needs check 1: aud36 (#3969) confirmed that for cheat's `i`,
+  IsAtomicVisible's `sphere` and AddProjectile's `TempActiveCam`, Android's initialisers do put a row on D under r15c,
+  so the missing row there is evidence.
 - **R-D from a splice is necessary but not sufficient.** The columns decide. Three `AffectsPed` functions in Events.cpp
   fit R-D for `pTask`/`pTask2`, but libGTASA's D+1 holds two calls: 1340:9 and :117 in
   `CEventPedCollisionWithPed::AffectsPed`, and :8 and :114 on the same line in the sexy-ped and walk-into-ped ones

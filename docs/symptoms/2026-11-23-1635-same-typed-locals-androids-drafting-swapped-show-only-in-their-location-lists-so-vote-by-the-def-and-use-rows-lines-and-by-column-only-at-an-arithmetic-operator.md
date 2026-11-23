@@ -94,9 +94,11 @@ of it:
 
 `CClothes::LoadClothesFile` (5a7b30) shows the def rows on their own. The second word's `strtok` result (`mov r11,
 r0`, 316:15) starts `pToken1`'s R11 range. The third's (`mov r5, r0`, 317:15) starts `pToken2`'s, and
-CLOTHES_REPLACE's fourth (`str r0, [sp, #0x8]`, 329:16) starts `pToken3`'s. `pToken4`'s list has only `DW_OP_reg13 SP`
-entries, none of them starting at a `strtok` result. The fifth word can't be `pToken1`, which still holds the live
-second word, so it is `pToken4` (clothes.cpp:189-200).
+CLOTHES_REPLACE's fourth (`str r0, [sp, #0x8]`, 329:16) starts `pToken3`'s, written `DW_OP_breg13 SP+8`. The fifth
+is stored with `str r0, [sp]` on 330:16, and `pToken4`'s first entry starts right after that store, at +0x1c6. clang
+wrote that entry as `DW_OP_reg13 SP`, the register form, and rol2 and aud36 (#3969) both reported no range for it. It
+looks like the `[sp]` slot, so the def row gives `pToken4` directly. The fifth word couldn't be `pToken1` anyway,
+because that still holds the live second word (clothes.cpp:189-200).
 
 What stays undecidable: copy-coalesced pairs (`a = b;` leaves one register named after one of them, as with CBmx's
 frames above), per-case script `const int`s that share one `ldrd` row, and merged sector loop indices. Three leads
