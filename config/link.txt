@@ -24149,9 +24149,6 @@ data/008d21dc_unk_8d21dc.asm
 data/008d21e0_unk_8d21e0.asm
 data/008d21e4_unk_8d21e4.asm
 data/008d21f0_unk_8d21f0.asm
-data/008d21f8_aSs_33s_33.asm
-data/008d220c.asm
-data/008d2218.asm
 data/008d22a0_unk_8d22a0.asm
 data/008d2358_unk_8d2358.asm
 data/008d239c_unk_8d239c.asm
