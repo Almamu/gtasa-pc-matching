@@ -78,8 +78,11 @@ void CClock::NormaliseGameClock()
 
 uint32 CClock::GetGameClockMinutesUntil(uint8 nHours, uint8 nMinutes)
 {
-    uint32 nCurrentTimeInMinutes = ms_nGameClockHours * 60 + ms_nGameClockMinutes;
-    uint32 nTargetTimeInMinutes = nHours * 60 + nMinutes;
+    uint32 nCurrentTimeInMinutes;
+    uint32 nTargetTimeInMinutes;
+
+    nCurrentTimeInMinutes = (ms_nGameClockHours * 60) + ms_nGameClockMinutes;
+    nTargetTimeInMinutes = (nHours * 60) + nMinutes;
     if (nTargetTimeInMinutes < nCurrentTimeInMinutes)
         nTargetTimeInMinutes += 24 * 60;
     return nTargetTimeInMinutes - nCurrentTimeInMinutes;

@@ -548,11 +548,16 @@ Int8 CRunningScript::ProcessCommands600To699(Int32 CurrCommand)
         return 0;
     case COMMAND_CREATE_OBJECT_NO_OFFSET:
     {
+        Int32 ModelIndex;
+
         CollectParameters(4);
-        Int32 ModelIndex = ScriptParams[0];
+
+        ModelIndex = ScriptParams[0];
+
         if (ModelIndex < 0)
         {
             ArrayIndex = -ModelIndex;
+
             ModelIndex = CTheScripts::UsedObjectArray[ArrayIndex].Index;
         }
         CBaseModelInfo *pModel = CModelInfo::GetModelInfo(ModelIndex);
