@@ -338,8 +338,14 @@ uint8 CDarkel::CalcFade(UInt32 Time, UInt32 Start, UInt32 End)
 void CDarkel::DealWithWeaponChangeAtEndOfFrenzy()
 {
     eWeaponType RealWeaponType = WeaponType;
-    if (RealWeaponType == WEAPONTYPE_UZI_DRIVEBY)
+    // A switch with one case, as libGTASA's row 903 shows: the compare and its select at the keyword (:2), where an
+    // `if` puts them at the condition's start (which of the two equal operands it reads, the rows can't tell)
+    switch (RealWeaponType)
+    {
+    case WEAPONTYPE_UZI_DRIVEBY:
         RealWeaponType = WEAPONTYPE_MICRO_UZI;
+        break;
+    }
 
     if (RealWeaponType < WEAPONTYPE_LAST_WEAPONTYPE && InterruptedWeaponType)
         CModelInfo::GetModelInfo(CWeaponInfo::GetWeaponInfo(InterruptedWeaponType, WEAPONSKILL_STD)->GetModelId())->RemoveRef();

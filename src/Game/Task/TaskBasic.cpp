@@ -2891,9 +2891,9 @@ CTaskComplexInWater::~CTaskComplexInWater()
 CTask *CTaskComplexInWater::CreateNextSubTask(CPed *pPed)
 {
     CTask *pNextSubTask = NULL;
-    switch (m_pSubTask->GetTaskType())
-    {
-    case CTaskTypes::TASK_SIMPLE_SWIM:
+    // An if, as libGTASA's row 6248 shows: the subtask's load and the compare together at the condition's start (:5,
+    // `if(`) and the GetTaskType call at :17, pTaskSwim two lines down; a switch puts the compare at the keyword
+    if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_SWIM)
     {
         CTaskSimpleSwim *pTaskSwim = (CTaskSimpleSwim *)m_pSubTask;
         if (pTaskSwim->m_pClimbEnt)
@@ -2905,8 +2905,6 @@ CTask *CTaskComplexInWater::CreateNextSubTask(CPed *pPed)
             pNextSubTask = new CTaskSimpleClimb(pTaskSwim->m_pClimbEnt, pTaskSwim->m_vecEdge, pTaskSwim->m_fEdgeHeading,
                                                 pTaskSwim->m_nEdgeSurfaceType, nHeight, false);
         }
-        break;
-    }
     }
     return pNextSubTask;
 }

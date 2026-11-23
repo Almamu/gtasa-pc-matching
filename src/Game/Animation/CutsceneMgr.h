@@ -136,7 +136,7 @@ public:
     static void LoadEverythingBecauseCutsceneDeletedAllOfIt();
     static void StartCutscene();
     static void SetupCutsceneToStart();
-    static void ProcessCutscene();
+    // Android's ProcessCutscene() is left out: PC's CutsceneMgr.cpp doesn't define it (no matched row or symbol)
     static void Update();
     static void SkipCutscene();
     static void FinishCutscene();
