@@ -54,14 +54,6 @@ public:
     void SetFlag(uint32 flag) { m_bitsFlag |= flag; }
     void ClearFlag(uint32 flag) { m_bitsFlag &= ~flag; }
     bool IsFlagSet(uint32 flag) { return (m_bitsFlag & flag) ? true : false; }
-    // FAKEMATCH (#3258): libGTASA's CAnimBlendSequence has no such member; the DWARF and Android's text test
-    // IsFlagSet(ABS_FLAG_DOESNT_OWN_KEYMEM) in place, as every other caller now does. CAnimBlendHierarchy::MoveMemory
-    // (4cf800) alone still needs it: IsFlagSet there (with or without `i` at the top, as libGTASA declares it) is
-    // 57 bytes off and the bitfield read in place 40, both in the copy loop's registers. Its body is in
-    // AnimBlendHierarchy.cpp, its one user: in the class it cost every unit 2 more symbols, which with the precompiled
-    // header's 2 put PedGroup.cpp's CTaskComplexSequence constructor out of 5f8180's window
-    // (docs/journal/2026-11-18-1806-*)
-    bool KeyFramesInBlock();
     void SetName(const char *pName);
     void SetNumFrames(int32 iNumKeyFrames, bool bHasTranslation, bool bCompressed, uint8 *pKeyMem);
     uint32 GetNameHashKey() { return m_nameHashKey; }

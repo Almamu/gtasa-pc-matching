@@ -3375,9 +3375,9 @@ uint8 CTaskSimpleFight::FightStrike(CPed *pPed, CVector &vec)
         if (pCloseEntity == NULL)
             continue;
 
-        fSphereDist = currentCombo.aRadius[m_nCurrentMove] + pCloseEntity->GetBoundRadius();
+        fTempDist = currentCombo.aRadius[m_nCurrentMove] + pCloseEntity->GetBoundRadius();
         if (pHitPed && currentCombo.aHitLevel[m_nCurrentMove] >= MHIT_LEVEL_HIGH_LONG)
-            fSphereDist += currentCombo.aRadius[m_nCurrentMove] * 0.5f;
+            fTempDist += currentCombo.aRadius[m_nCurrentMove] * 0.5f;
 
         if ((pHitPed && (pHitPed->GetUsesCollision() || pHitPed->IsAlive() == false ||
                          (pHitPed->m_nPedFlags.bInVehicle && pHitPed->m_pMyVehicle &&
@@ -3389,7 +3389,7 @@ uint8 CTaskSimpleFight::FightStrike(CPed *pPed, CVector &vec)
             else
                 fBoundCentreDist = (pCloseEntity->GetBoundCentre() - vec).MagnitudeSqr();
 
-            if (fBoundCentreDist < fSphereDist * fSphereDist)
+            if (fBoundCentreDist < fTempDist * fTempDist)
             {
                 if (pHitPed)
                 {
@@ -3403,10 +3403,10 @@ uint8 CTaskSimpleFight::FightStrike(CPed *pPed, CVector &vec)
                         for (int j = 0; j < pColData->m_nNoOfSpheres; j++)
                         {
                             vecDelta = pColData->m_pSphereArray[j].m_vecCentre - vec;
-                            fTempDist = vecDelta.MagnitudeSqr();
-                            fSphereDist = pColData->m_pSphereArray[j].m_fRadius + currentCombo.aRadius[m_nCurrentMove];
-                            fSphereDist *= fSphereDist;
-                            if (fTempDist < fSphereDist)
+                            fSphereDist = vecDelta.MagnitudeSqr();
+                            fTempDist = pColData->m_pSphereArray[j].m_fRadius + currentCombo.aRadius[m_nCurrentMove];
+                            fTempDist *= fTempDist;
+                            if (fSphereDist < fTempDist)
                             {
                                 nColPieceType = PED_SPHERE_CHEST;
                                 CPed *pTempPed = FightHitPed(pPed, pHitPed, vec, vecDelta, nColPieceType);

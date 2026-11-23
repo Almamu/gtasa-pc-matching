@@ -2826,9 +2826,11 @@ void CEventScanner::ScanForEventsNow(const CPed &ped, const int iScanType)
 {
     CPedIntelligence *pPedIntelligence = ped.GetPedIntelligence();
 
-    // only VEHICLE_POTENTIAL_COLLISION_SCAN is acted on
-    if (iScanType == 0)
+    // only VEHICLE_POTENTIAL_COLLISION_SCAN is acted on: a switch with one case, as libGTASA's row 3711 shows (the
+    // compare at the keyword, :2; an `if` puts it at the condition's start), ResetTimer three lines further down
+    switch (iScanType)
     {
+    case 0:
         m_vehicleCollisionScanner.ResetTimer();
 
         m_vehicleCollisionScanner.ScanForVehiclePotentialCollisionEvents(ped, pPedIntelligence->GetNearbyVehicles(),

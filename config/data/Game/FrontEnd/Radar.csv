@@ -60,7 +60,7 @@ address,source,symbol,size,fill
 866930,src/Game/FrontEnd/Radar.cpp,??_C@_0O@LHIBBNBO@radar_airYard?$AA@,16,00
 866940,src/Game/FrontEnd/Radar.cpp,??_C@_0M@GDILJGNP@radar_north?$AA@,12,00
 86694c,src/Game/FrontEnd/Radar.cpp,??_C@_0N@HKGIMFLC@radar_centre?$AA@,16,00
-86695c,src/Game/FrontEnd/Radar.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
+86695c,src/Game/FrontEnd/Radar.cpp,_MAX_HORIZ_MOUSE_ACCEL,16,00
 866970,src/Game/FrontEnd/Radar.cpp,??_C@_05OEKGLJOI@LG_56?$AA@,8,00
 866978,src/Game/FrontEnd/Radar.cpp,??_C@_05MPILOKCL@LG_55?$AA@,8,00
 866980,src/Game/FrontEnd/Radar.cpp,??_C@_05NGJANLGK@LG_54?$AA@,8,00

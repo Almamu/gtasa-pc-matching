@@ -327,12 +327,13 @@ void CTrafficLights::DisplayActualLight(CEntity *pEntity)
     }
 
     CVector V1, V2;
-    bool bPedLights = true;
+    bool bPedLights = false;
 
     if (pEntity->GetModelIndex() == MI_TRAFFICLIGHTS_4 || pEntity->GetModelIndex() == MI_TRAFFICLIGHTS_GAY)
     {
         V1 = CVector(-0.141f, -0.157f, 1.607f);
         V2 = CVector(0.189f, -0.157f, 1.848f);
+        bPedLights = true;
     }
     else if (pEntity->GetModelIndex() == MI_TRAFFICLIGHTS_5)
     {
@@ -340,6 +341,7 @@ void CTrafficLights::DisplayActualLight(CEntity *pEntity)
         static CVector tV2(0.222f, -0.261f, 1.867f);
         V1 = tV1;
         V2 = tV2;
+        bPedLights = true;
     }
     else if (pEntity->GetModelIndex() == MI_TRAFFICLIGHTS)
     {
@@ -347,16 +349,18 @@ void CTrafficLights::DisplayActualLight(CEntity *pEntity)
         static CVector ttV2(2.673f, 0.713f, -0.127f);
         V1 = ttV1;
         V2 = ttV2;
+        bPedLights = true;
     }
-    else
-        bPedLights = false;
 
     if (bPedLights)
     {
-        // FAKEMATCH (#2808): the DWARF has no PedLight; libGTASA switches on LightForPeds() straight (inlined at 719,
-        // the switch's line). Android's switch: 880 bytes differ; LightForPeds() in both tests: 775
-        Int32 PedLight = LightForPeds();
-        if (PedLight == LIGHT_RED)
+        // libGTASA's rows put the inlined LightForPeds on 719 and the test on 720:7 (an `if (` at this depth), where a
+        // switch puts both on its one line (r15c, Android's text); its DWARF has no new local, so the result goes to a
+        // function-scope one (T: ThisLight gives the same bytes and the same DWARF; Android's switch is 880 bytes off).
+        // bPedLights starts false (its DIE is const 0, Android's true gives const 1), and the flash test is an early
+        // return at the else block's depth (733:8), followed by green's draw (734:4)
+        LightState = LightForPeds();
+        if (LightState == LIGHT_RED)
         {
             CShinyTexts::RegisterOne(pEntity->GetMatrix() * CVector(V1.x, V1.y, V2.z),
                                      pEntity->GetMatrix() * CVector((V1.x + V2.x) * 0.5f, (V1.y + V2.y) * 0.5f, V2.z),
@@ -364,9 +368,11 @@ void CTrafficLights::DisplayActualLight(CEntity *pEntity)
                                      pEntity->GetMatrix() * CVector((V1.x + V2.x) * 0.5f, (V1.y + V2.y) * 0.5f, V1.z),
                                      0.5f, 0.0f, 0.0f, 0.0f, 0.5f, 1.0f, 0.0f, 1.0f, 1, 255, 0, 0, 60.0f);
         }
-        // yellow: the walk sign flashes, drawn as green's every other 256 ms
-        else if (PedLight == LIGHT_GREEN || (CTimer::GetTimeInMilliseconds() & 0x100))
+        else
         {
+            // yellow: the walk sign flashes, drawn as green's every other 256 ms
+            if (LightState != LIGHT_GREEN && !(CTimer::GetTimeInMilliseconds() & 0x100))
+                return;
             CShinyTexts::RegisterOne(pEntity->GetMatrix() * CVector((V1.x + V2.x) * 0.5f, (V1.y + V2.y) * 0.5f, V2.z),
                                      pEntity->GetMatrix() * CVector(V2.x, V2.y, V2.z),
                                      pEntity->GetMatrix() * CVector((V1.x + V2.x) * 0.5f, (V1.y + V2.y) * 0.5f, V1.z),

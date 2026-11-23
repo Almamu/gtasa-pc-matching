@@ -92,10 +92,10 @@ void CTheScripts::DrawScriptSpheres()
     {
         if (ScriptSphereArray[loop].bUsed)
         {
-            // COLMISSIONMARKER's red, green and blue
             C3dMarkers::PlaceMarkerSet(ScriptSphereArray[loop].UniqueId, MARKER3D_CYLINDER2,
-                                       ScriptSphereArray[loop].Centre, ScriptSphereArray[loop].Radius, 255, 0, 0, 228,
-                                       2048, 0.1f, 0);
+                                       ScriptSphereArray[loop].Centre, ScriptSphereArray[loop].Radius,
+                                       COLMISSIONMARKER.red, COLMISSIONMARKER.green, COLMISSIONMARKER.blue, 228, 2048,
+                                       0.1f, 0);
         }
     }
 }
@@ -1466,9 +1466,9 @@ Int8 CRunningScript::ProcessCommands900To999(Int32 CurrCommand)
         if (NewZ <= -100.0f)
             NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
         TempCoors = CVector(NewX, NewY, NewZ);
-        // COLMISSIONMARKER's red, green and blue
         C3dMarkers::PlaceMarkerSet((UInt32)this + (UInt32)PCPointer, MARKER3D_CYLINDER2, TempCoors,
-                                   *(float *)&ScriptParams[3], 255, 0, 0, 228, 2048, 0.1f, 0);
+                                   *(float *)&ScriptParams[3], COLMISSIONMARKER.red, COLMISSIONMARKER.green,
+                                   COLMISSIONMARKER.blue, 228, 2048, 0.1f, 0);
         return 0;
     case COMMAND_SET_CAR_STATUS:
         CollectParameters(2);

@@ -544,7 +544,11 @@ int32 FxSystem_c::ForAllParticles(particleCB particleCB, void *userPtr)
 
 void FxSystem_c::UpdateBoundingBoxCB(Particle_c *prtPtr, int32 type, void **userPtr)
 {
-    if (type == 0)
+    // A switch with one case, as libGTASA's row 1085 shows: the compare at the keyword (:2), where an `if` puts it
+    // at the condition's start; the first test 4 lines down, one level deeper (a braced case)
+    switch (type)
+    {
+    case 0:
     {
         if (((FxEmitterPrt_c *)prtPtr)->m_pos.x < ((FxBox_c *)*userPtr)->minX)
             ((FxBox_c *)*userPtr)->minX = ((FxEmitterPrt_c *)prtPtr)->m_pos.x;
@@ -563,6 +567,8 @@ void FxSystem_c::UpdateBoundingBoxCB(Particle_c *prtPtr, int32 type, void **user
 
         if (((FxEmitterPrt_c *)prtPtr)->m_pos.z > ((FxBox_c *)*userPtr)->maxZ)
             ((FxBox_c *)*userPtr)->maxZ = ((FxEmitterPrt_c *)prtPtr)->m_pos.z;
+        break;
+    }
     }
 }
 

@@ -58,8 +58,5 @@ public:
     static void RemoveLightsAffectingObject();
     static float GetLightMultiplier(const CVector *pCoors);
     static void RenderFogEffect();
-    // libGTASA's DWARF declares this (PointLights.h:60); no libGTASA unit defines it: the precompiled header's payment
-    // (carai)
-    static void RenderSmogEffect();
     static bool ProcessVerticalLineUsingCache(CVector Coors, float *pResult);
 };

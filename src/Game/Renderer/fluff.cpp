@@ -317,12 +317,12 @@ void CEscalator::AddThisOne(const CVector &ArgPoint1, const CVector &ArgPoint2, 
     Point3.z -= ZShift;
     Point4.z -= ZShift;
 
-    LengthB = (Point1 - Point2).Magnitude();
-    LengthA = (Point2 - Point3).Magnitude();
+    LengthA = (Point1 - Point2).Magnitude();
+    LengthB = (Point2 - Point3).Magnitude();
     LengthC = (Point3 - Point4).Magnitude();
 
-    NumNormalStepsNeeded = LengthA / 0.4f + 1.0f;
-    NumBiggerStepsNeeded1 = 1 + (Int32)(LengthB / 3.2f);
+    NumNormalStepsNeeded = 1 + LengthB / 0.4f;
+    NumBiggerStepsNeeded1 = 1 + (Int32)(LengthA / 3.2f);
     NumBiggerStepsNeeded2 = 1 + (Int32)(LengthC / 3.2f);
 
     Forward = ArgPoint1 - ArgPoint2;
