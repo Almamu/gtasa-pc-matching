@@ -3754,6 +3754,18 @@ accessors neither touched their statics first nor made their callers wait, and t
 cl 13 as build.py runs it gives a precompiled inline both properties at once, whatever its kind
 ([symptom](symptoms/2026-11-23-0053-the-order-and-the-bss-disagree-on-every-class-header-of-the-precompiled-header.md)).
 
+**It isn't the end of the unit, and the two don't disagree** (pch3): a precompiled inline reaches C2 once the unit's
+own IL (its functions and the inline bodies of its own headers, called or not) has caught up with the inline's place in
+the precompiled header's IL. Under `/Od`, which holds no caller, the header's first accessor comes after 13 one-line
+functions; inline bodies ahead of it in the header delay it, and anything after it doesn't. Small units end first,
+so everything there looked held to the end. The class headers are early in the list and the maths headers' bodies
+late, which is the split above: our units wait more than the original's because they have less IL of their own ahead
+of their calls (fewer includes, functions still in asm or in another file). credits.cpp comes out Start, Stop with
+General.h, Pad.h or handy.h included as well; 30 unused inline functions given to every unit gives 818 functions out of
+place, the units Timer.h out gives, with no `.bss` symbol moved
+([symptom](symptoms/2026-11-23-0222-a-precompiled-inline-reaches-the-back-end-once-the-unit-has-compiled-as-much-as-comes-before-it-in-the-header.md)).
+So for a function held back by a precompiled inline, look for what the original's unit had ahead of it, not at the list.
+
 ## Inline copies and function order
 
 The out-of-line copies cl emits of inline functions sit ahead of each file's own functions, so they say which file a
