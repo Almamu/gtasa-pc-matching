@@ -76,10 +76,8 @@
 #include <stdio.h>
 #include <string.h>
 #include "../Core/ModelIds.h"
-// SET_CAR_HEADING's conversion has its operations at one column (1789), a macro
-// real name unknown: a one-column macro, as libGTASA's row 1789:25 puts the multiply and the divide in one column;
-// named as Android names it (was NewHeading * PI / 180.0f)
-#define DEGTORAD(x) ((x) * PI / 180.0f)
+// Maths.h's DEGTORAD: libGTASA's row 1789:25 puts SET_CAR_HEADING's multiply and divide in one column (was
+// NewHeading * PI / 180.0f)
 
 // Camera.cpp
 extern "C" bool gAllowScriptedFixedCameraCollision;
@@ -1019,8 +1017,10 @@ void CTheScripts::DrawScriptSpritesAndRectangles(Bool8 bBeforeFade)
                 x1 += CentreX;
                 y1 += CentreY;
 
-                x2 = Width * cos_float + Height * sin_float;
-                y2 = Width * sin_float - Height * cos_float;
+                // The brackets round the first products are libGTASA's (rows 3063/3064: the `+`/`-` one column
+                // after where the bare sum puts it, the `*` where it is)
+                x2 = (Width * cos_float) + Height * sin_float;
+                y2 = (Width * sin_float) - Height * cos_float;
                 x2 += CentreX;
                 y2 += CentreY;
 

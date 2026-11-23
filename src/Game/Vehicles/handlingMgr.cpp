@@ -6,14 +6,9 @@
 #include <string.h>
 
 // libGTASA puts both operations of each of ConvertBikeDataToWorldUnits' and ConvertBikeDataToGameUnits' conversions
-// at one column, the right-hand side's or Sin's argument's start (rows 461-464, 469-472): one-column macros. cl folds
-// them into PC's one multiply by 180 / PI or PI / 180
-// real name unknown: one-column macros, as libGTASA's rows 461-464 and 469-472 put the multiply and the divide in one
-// column; named as Android names them (gamelogic.cpp, PedIK.cpp, TaskJumpFall.cpp) (was `x * (180.0f / PI)` and
+// at one column, the right-hand side's or Sin's argument's start (rows 461-464, 469-472): Maths.h's one-column
+// DEGTORAD and RADTODEG. cl folds them into PC's one multiply by 180 / PI or PI / 180 (was `x * (180.0f / PI)` and
 // `x * (PI / 180.0f)`)
-#define DEGTORAD(x) ((x) * PI / 180.0f)
-#undef RADTODEG
-#define RADTODEG(x) ((x) * 180.0f / PI)
 
 
 // real name unknown: nothing in the original refers to c2b9a8-c2b9ab, the start of the file's .bss, ahead of the

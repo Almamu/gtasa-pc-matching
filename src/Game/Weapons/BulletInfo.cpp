@@ -26,12 +26,8 @@
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
 
-// Android's function-like RADTODEG (gamelogic.cpp, PedIK.cpp and TaskJumpFall.cpp define it so; Maths.h's is a
-// constant): libGTASA has every operation of Update's fAngleOfIncidence at the right-hand side's first column
-// real name unknown: a one-column macro, as libGTASA's row 393:33 puts the multiply and the divide in one column; named
-// as Android names it (was `CMaths::ASin(-fDotP) * 180.0f / PI`)
-#undef RADTODEG
-#define RADTODEG(x) ((x) * 180.0f / PI)
+// Update's fAngleOfIncidence is Maths.h's RADTODEG: libGTASA's row 393:33 puts every operation at the right-hand side's
+// first column (was `CMaths::ASin(-fDotP) * 180.0f / PI`)
 
 static CBulletInfo gaBulletInfo[8];
 // Android's (BulletInfo.cpp:28), the original's .data at 8d60e8 with its strings at 872b18-872b4c; nothing on PC reads it

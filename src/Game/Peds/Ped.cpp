@@ -82,14 +82,10 @@
 #include "../Core/ModelIds.h"
 #include "../Control/replay.h"
 
-// Android's DEGTORAD: libGTASA has CanSeeEntity's conversion at one column (Ped.cpp:935)
-#define DEGTORAD(x) ((x) * PI / 180.0f)
-// and its RADTODEG (Maths.h's is a constant): PreRenderAfterTest's minigun spin has the time step's multiply, the
-// multiply by 180 and the divide by PI all at one column (7154:23), the right-hand side's start
-// real name unknown: a one-column macro, as libGTASA's row 7154:23 puts the multiply and the divide in one column;
-// named as Android names it (was CTimer::GetTimeStep() * m_fGunSpinSpeed * Maths.h's constant RADTODEG)
-#undef RADTODEG
-#define RADTODEG(x) ((x) * 180.0f / PI)
+// Maths.h's DEGTORAD and RADTODEG: libGTASA has CanSeeEntity's conversion at one column (Ped.cpp:935), and
+// PreRenderAfterTest's minigun spin has the time step's multiply, the multiply by 180 and the divide by PI all at one
+// column (7154:23), the right-hand side's start (was CTimer::GetTimeStep() * m_fGunSpinSpeed * Maths.h's old constant
+// RADTODEG)
 
 int32 CPed::nCloseBlockedLosWaitTime = 1500;
 int32 CPed::nFarBlockedLosWaitTime = 3000;

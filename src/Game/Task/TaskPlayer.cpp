@@ -385,11 +385,8 @@ bool CTaskSimpleSwim::MakeAbortable(CPed *pPed, const int iPriority, const CEven
 
 // TheCamera's byte at 0x20 (_pad1f[1]) is unnamed: a new declaration in the headers moves Stats.cpp's #1259 pad and
 // Init_overlay.cpp's #1600 pad
-// Android's DEGTORAD (its PedIK.cpp and TaskJumpFall.cpp define it so): libGTASA has ProcessSwimAnims' dive-angle
-// conversion at one column, a macro's
-// real name unknown: a one-column macro, as libGTASA's row 2475:22 puts the multiply and the divide in one column;
-// named as Android names it (was `SWIM_DIVE_UNDER_ANGLE * PI / 180.0f`)
-#define DEGTORAD(x) ((x) * PI / 180.0f)
+// ProcessSwimAnims' dive-angle conversion is Maths.h's DEGTORAD: libGTASA's row 2475:22 puts the multiply and the
+// divide in one column (was `SWIM_DIVE_UNDER_ANGLE * PI / 180.0f`)
 
 // Written from Android's source and the asm. PC has no crosshair test, no target vehicle and no magnetize target: the
 // melee code finds its target from the lock-on target, or the mouse's recruit ped. Android's GetEnterTargeting is

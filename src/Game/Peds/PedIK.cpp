@@ -15,11 +15,6 @@
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (851360-851400, #383)
 #include "../Vehicles/handlingMgr.h"
 
-// unconfirmed: where the original defines these (BoneNode.cpp has its own DEGTORAD); this form gives the
-// original's constants
-#define DEGTORAD(x) ((x) * PI / 180.0f)
-#define RADTODEG(x) ((x) * 180.0f / PI)
-
 LimbMovementInfo CPedIK::ms_headInfo = {DEGTORAD(90.0f), DEGTORAD(-90.0f), DEGTORAD(15.0f),
                                         DEGTORAD(45.0f), DEGTORAD(-45.0f), DEGTORAD(8.0f)};
 LimbMovementInfo CPedIK::ms_headRestoreInfo = {DEGTORAD(90.0f), DEGTORAD(-90.0f), DEGTORAD(10.0f),

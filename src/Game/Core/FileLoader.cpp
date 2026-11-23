@@ -25,11 +25,8 @@
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (84dcf0-84dd90, #383)
 #include "../Vehicles/handlingMgr.h"
 
-// Android's RADTODEG, as its PedIK.cpp and TaskJumpFall.cpp define it (Maths.h's is a constant); its parentheses are
-// what LoadCarGenerator needs
-// real name unknown: a one-column macro, as libGTASA's row 1703:16 puts the multiply and the divide in one column;
-// named as Android names it (was `(pFileCarGen->m_r) * 180.0f / PI`)
-#define RADTODEG(x) ((x) * 180.0f / PI)
+// Maths.h's RADTODEG: its parentheses are what LoadCarGenerator needs, and libGTASA's row 1703:16 puts the multiply
+// and the divide in one column (was `(pFileCarGen->m_r) * 180.0f / PI`)
 
 extern int32 PC_Scratch[4096];
 const char *GetFrameNodeName(RwFrame *pFrame);

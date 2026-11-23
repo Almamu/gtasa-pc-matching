@@ -62,11 +62,9 @@
 
 #define strcasecmp stricmp
 
-// Android's macro (Camera.cpp, Ped.cpp, PedIK.cpp...): its outer brackets change how cl schedules the product, and
-// the original's conversions in this file need them
-// real name unknown: a one-column macro, as libGTASA's rows 3794:10, 4333:54, 4334:58, 5548:37 and 2207:24 put the
-// multiply and the divide in one column; named as Android names it (was `x * (PI / 180.0f)` in 2000To2099's heading)
-#define DEGTORAD(x) ((x) * PI / 180.0f)
+// Maths.h's DEGTORAD: its outer brackets change how cl schedules the product, and the original's conversions in this
+// file need them; libGTASA's rows 3794:10, 4333:54, 4334:58, 5548:37 and 2207:24 put the multiply and the divide in one
+// column (was `x * (PI / 180.0f)` in 2000To2099's heading)
 
 
 // declared in PedIntelligence.h (libGTASA's line 1480, returning uint8) and RecordEventForScript's counterpart. Its
@@ -2096,19 +2094,23 @@ Int8 CRunningScript::ProcessCommands2000To2099(Int32 CurrCommand)
             bRunInSequence = true;
         }
         CVector v(x, y, z);
-        CTaskComplexSequence *pTask = new CTaskComplexSequence;
-        pTask->AddTask(new CTaskComplexGoToPointAndStandStill(
+        CTask *pTask;
+
+        pTask = new CTaskComplexSequence;
+        ((CTaskComplexSequence *)pTask)->AddTask(new CTaskComplexGoToPointAndStandStill(
             PEDMOVE_WALK, v, CTaskComplexGoToPointAndStandStill::ms_fTargetRadius,
             CTaskComplexGoToPointAndStandStill::ms_fSlowDownDistance, false, false));
         if (iTime > 0)
         {
-            pTask->AddTask(new CTaskSimpleSlideToCoord(v, heading, speed, AnimName, AnimGroupName, flags, fBlendDelta,
-                                                       bRunInSequence, iTime));
+            ((CTaskComplexSequence *)pTask)
+                ->AddTask(new CTaskSimpleSlideToCoord(v, heading, speed, AnimName, AnimGroupName, flags, fBlendDelta,
+                                                      bRunInSequence, iTime));
         }
         else
         {
-            pTask->AddTask(new CTaskSimpleSlideToCoord(v, heading, speed, AnimName, AnimGroupName, flags, fBlendDelta,
-                                                       bRunInSequence, -1));
+            ((CTaskComplexSequence *)pTask)
+                ->AddTask(new CTaskSimpleSlideToCoord(v, heading, speed, AnimName, AnimGroupName, flags, fBlendDelta,
+                                                      bRunInSequence, -1));
         }
         GivePedScriptedTask(iPedID, pTask, CurrCommand);
         return 0;

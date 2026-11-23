@@ -418,14 +418,9 @@ CEntity::~CEntity()
     ResolveReferences();
 }
 
-// Android's function-like RADTODEG (gamelogic.cpp, PedIK.cpp and TaskJumpFall.cpp define it so; Maths.h's is a
-// constant). libGTASA has both operations of each heading conversion in CreateEffects at one column, a macro's, and its
-// outer brackets are what cl 13 needs: without them it adds the rotations right after the fmuls instead of just before
-// each is stored
-// real name unknown: a one-column macro, as libGTASA's rows 352:79 and 354:51 put the multiply and the divide in one
-// column; named as Android names it (was `(GetHeading() * 180.0f / PI)`)
-#undef RADTODEG
-#define RADTODEG(x) ((x) * 180.0f / PI)
+// Maths.h's RADTODEG: libGTASA's rows 352:79 and 354:51 put both operations of each heading conversion in
+// CreateEffects in one column, and its outer brackets are what cl 13 needs: without them it adds the rotations right
+// after the fmuls instead of just before each is stored (was `(GetHeading() * 180.0f / PI)`)
 
 void CEntity::CreateEffects()
 {

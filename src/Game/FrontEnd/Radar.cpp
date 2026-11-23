@@ -142,9 +142,8 @@ CSprite2d CRadar::RadarBlipSprites[MAX_RADAR_SPRITE_BLIPS];
 // the radar's size and position are given for a 640 x 448 screen
 #define HUD_X(v) ((v) * (RsGlobal.screenWidth / 640.0f))
 #define HUD_Y(v) ((v) * (RsGlobal.screenHeight / 448.0f))
-// real name unknown: a one-column macro, as libGTASA's rows 1169:38 and 1325:98 put the multiply and the divide in one
-// column; named as Android names it (was written out, `x * PI / 180.0f`)
-#define DEGTORAD(x) ((x) * PI / 180.0f)
+// Maths.h's DEGTORAD: libGTASA's rows 1169:38 and 1325:98 put the multiply and the divide in one column (was written
+// out, `x * PI / 180.0f`)
 
 void CRadar::DrawRadarMask()
 {
@@ -1901,7 +1900,7 @@ void CRadar::DrawRadarMap()
 
         float horizon = CMaths::ATan2(-FindPlayerVehicle()->GetMatrix().GetForward().z,
                                       FindPlayerVehicle()->GetMatrix().GetUp().z) *
-                        RADTODEG;
+                        (180.0f / PI);
 
         DrawAreaOnRadar(CRect(vec2Pheight.x - 1000.0f, vec2Pheight.y - horizon * 2.0f, vec2Pheight.x + 1000.0f,
                               vec2Pheight.y + 2000.0f),

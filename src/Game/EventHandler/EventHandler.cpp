@@ -1000,8 +1000,10 @@ void CEventHandler::ComputeWaterCannonResponse(CEvent *pEvent, CTask *pTaskActiv
 
     m_pPed->ApplyMoveForce(CVector(0.0f, 0.0f, CTimer::GetTimeStep() * 2.0f));
 
-    m_pPed->m_vecMoveSpeed.x = (m_pPed->m_vecMoveSpeed.x + vVel.x * 0.6f) * 0.5f;
-    m_pPed->m_vecMoveSpeed.y = (m_pPed->m_vecMoveSpeed.y + vVel.y * 0.6f) * 0.5f;
+    // The brackets round the products are libGTASA's (rows 6059/6060: the `*` and its operands one column later, the
+    // `* 0.5f` two)
+    m_pPed->m_vecMoveSpeed.x = (m_pPed->m_vecMoveSpeed.x + (vVel.x * 0.6f)) * 0.5f;
+    m_pPed->m_vecMoveSpeed.y = (m_pPed->m_vecMoveSpeed.y + (vVel.y * 0.6f)) * 0.5f;
 
     const float fTempMag2d = m_pPed->m_vecMoveSpeed.Magnitude2D();
     if (fTempMag2d > 0.2f)
