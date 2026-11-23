@@ -390,6 +390,8 @@ void CWeapon::DoWeaponEffect(CVector shotOrigin, CVector shotVector)
 // DoBulletImpact's two) and of Fire's fShotHeading at the right-hand side's first column, so the original wrote them
 // through a macro. In DoBulletImpact its outer brackets are the scheduler node that puts the fmul ahead of the
 // argument's push ecx.
+// real name unknown: a one-column macro, as libGTASA's rows put the multiply and the divide in one column; named as
+// Android names it (FireAreaEffect's was Maths.h's constant, pEntity->GetHeading() * RADTODEG)
 #undef RADTODEG
 #define RADTODEG(x) ((x) * 180.0f / PI)
 // DoDriveByAutoAiming's fDistanceLimit has its multiply and divide at one column too (3178:32), the argument's start

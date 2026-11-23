@@ -6941,6 +6941,8 @@ void CCamera::AvoidTheGeometry(const CVector &TheCamPos, const CVector &TheTarge
 
     int32 nCountLoop = 0;
     CVector vecTest;
+    // libGTASA's row 8873 has the conversion at 35 and the half's multiply at 34, the `*` just left of the macro: the
+    // half comes first, as an r15c splice of `0.5f*DEGTORAD(fFOV)` gives (37/38; DEGTORAD(fFOV) * 0.5f gives 33/48)
     float fTanFOV = CMaths::Tan(0.5f * DEGTORAD(fFOV));
     if (FrontEndMenuManager.m_PrefsUseWideScreen)
         fTanFOV = fTanFOV * CDraw::GetAspectRatio() * fAvoidTweakFOV;
@@ -7644,6 +7646,7 @@ void CCam::Process_FollowPedWithMouse(const CVector &ThisCamsTarget, float Targe
 
     int32 nCountLoop = 0;
     CVector vecTest;
+    // the half first, as AvoidTheGeometry's: rows 5804:34/35 and 5831:48/49
     float fTanFOV = CMaths::Tan(0.5f * DEGTORAD(FOV));
     if (FrontEndMenuManager.m_PrefsUseWideScreen)
         fTanFOV = fTanFOV * CDraw::GetAspectRatio() * fTweakFOV;
