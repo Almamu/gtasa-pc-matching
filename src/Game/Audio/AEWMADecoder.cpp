@@ -7,7 +7,7 @@
 #include "AEStreamingDecoder.h"
 
 // the Windows Media Format 9 SDK's: the original's file has drmexternals.h's 28 g_wszWMDRM_* pointers as its .data
-// (8cc208), and its GUIDs are UserTracks.cpp's, the first file to define them
+// (8cc208), and its GUIDs are AEUserRadioTrackManager.cpp's, the first file to define them
 #include "../../../deps/wmfsdk9/sdk/include/wmsdk.h"
 
 typedef HRESULT(STDMETHODCALLTYPE *WMCreateSyncReaderFunc)(IUnknown *pUnkCert, DWORD dwRights,

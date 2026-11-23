@@ -1835,13 +1835,12 @@ bool CWeapon::TakePhotograph(CEntity *pEntity, CVector *cameraPos)
 
     CPedPool &pool = CPools::GetPedPool();
     CPed *pPed;
-    int32 i;
+    int32 i = pool.GetSize();
     float Distance, ScaleX, ScaleY;
     RwV3d ScreenCoors, PedCoors, ObjectCoors;
     CColPoint colPoint;
     CEntity *pHitEntity;
 
-    i = pool.GetSize();
     while (i--)
     {
         pPed = pool.GetSlot(i);

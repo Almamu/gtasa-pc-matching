@@ -93,8 +93,8 @@ void CAnimManager::RemoveFromUncompressedCache(CAnimBlendHierarchy *pAnim)
 
 // Android's two direct strcasecmp calls (here and in GetFirstAssocGroup) are _stricmp, not the old name the files
 // before this one use: the original's LIBCMT has stricmp.obj between VehicleModelInfo.cpp's _ctype.obj and
-// UserTracks.cpp's memmove.obj, so an object between those two asked for __stricmp, and this is the only one there that
-// calls it other than through CGeneral::faststricmp (#3752)
+// AEUserRadioTrackManager.cpp's memmove.obj, so an object between those two asked for __stricmp, and this is the only
+// one there that calls it other than through CGeneral::faststricmp (#3752)
 CAnimBlock *CAnimManager::GetAnimationBlock(const char *pName)
 {
     for (int32 i = 0; i < ms_numAnimBlocks; i++)

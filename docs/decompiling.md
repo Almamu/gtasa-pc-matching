@@ -3499,8 +3499,8 @@ in the function's section after its code (8804 references), so they're placed al
   once (a wide string that ends another, as `L"Play"` ends `L"ActionAllowed.Play"`, or GUIDs of one value, as
   `WMMEDIASUBTYPE_WMAudioV2`, `V7` and `V8` are) is taken where its object's section before it of the same name ends,
   if its bytes are there (since hd60). A COMDAT two objects have is placed from the first in link order that has a
-  placed function (AEWMADecoder.cpp before UserTracks.cpp for the Windows Media GUIDs and strings, though the original
-  had UserTracks.cpp's); a placed section of the other that points at it, as UserTracks.cpp's `.data` does at the
+  placed function (AEWMADecoder.cpp before AEUserRadioTrackManager.cpp for the Windows Media GUIDs and strings, though the original
+  had AEUserRadioTrackManager.cpp's); a placed section of the other that points at it, as AEUserRadioTrackManager.cpp's `.data` does at the
   strings, needs an alias row for each name (`??_C@_1...,aPlay`), or the build sends it to its own copy, and build.py
   says so by not matching.
 - **Where `.rdata` is (2026-11-18, hd39):** data-rows.py placed 6,402 sections (0x277fb bytes), library-data.py
@@ -3684,7 +3684,7 @@ through it precompile that file's text instead of the empty one; for experiments
     PopCycle.cpp, VisibilityPlugins.cpp) redefine the precompiled ones. Including the real headers instead compiles to
     the same code.
   - GenericGameStorage.h brings windows.h in (Pools.cpp's `CPools::GetObject` becomes `GetObjectA`), FileMgr.h's
-    `GetCurrentDirectory` meets windows.h's macro in UserTracks.cpp, and rwcore.h precompiled ahead of TexturePool.cpp's
+    `GetCurrentDirectory` meets windows.h's macro in AEUserRadioTrackManager.cpp, and rwcore.h precompiled ahead of TexturePool.cpp's
     d3d9.h leaves it without `_RwD3DDevice`.
   - The count-fragile functions move ([count-fragile functions](#count-fragile-functions)): Streaming.h alone breaks
     Camera.cpp's 518500, 51a740 and 51b850 (all four of its fragile functions match together only at a shift of -13),
@@ -3938,7 +3938,7 @@ members, all in the original's order: the game called `stricmp`, `strnicmp`, `st
 last), libcpmt was the first default library (Building.cpp, the first object, read a C++ header; LIBCPMT's `newaop.obj`
 and `newop.obj` are at 821195, where LIBCMT's `new2.obj` was thought to be), and AEWMADecoder.cpp's duration is an
 unsigned division (`__aulldiv`), and AnimManager.cpp, the one object between VehicleModelInfo's `isdigit` and
-UserTracks' `memmove` that calls it directly, called `_stricmp`
+AEUserRadioTrackManager's `memmove` that calls it directly, called `_stricmp`
 ([symptom](symptoms/2026-11-22-2106-libcmts-pull-order-says-which-crt-names-the-game-spelled-the-old-way-and-that-libcpmt-came-first.md)).
 DINPUT8's two members are pulled in the original's order too: their code is only static tables, which LINK's map
 doesn't name, so `--compare` finds them by their bytes
@@ -4018,7 +4018,7 @@ stay low (.text 4% either way, .data 96%, mostly zeros) as everything after the 
    218, `.bss` 239 of 241, and build/link7/data-layout.txt lists the rest, with the symbols the original has among
    another object's (displaced). Of `.rdata`'s, most follow the section table's order (the function order, kind 1, and
    inline copies' vtables), and the rest are data in another object (a function in another file than the original's,
-   as ConvertBoneTag2BoneName was; GUIDs the original's osw.cpp, UserTracks.cpp and others defined under `INITGUID`
+   as ConvertBoneTag2BoneName was; GUIDs the original's osw.cpp, AEUserRadioTrackManager.cpp and others defined under `INITGUID`
    that come from the GUID libraries here), asm/'s data, and an 8-aligned item's alignment phase
    ([journal](journal/2026-11-23-0119-dat-data-layout-under-link-70-by-input-section-group.md)).
 6. *The image.* LINK writes a Rich header (PE header at 0x128), a zero checksum and the IAT's size with its last zero
