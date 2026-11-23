@@ -49,11 +49,11 @@ file `config/libraries.csv` names against its sha256 before taking its members.
   formats (`dilib5.obj`, `dilib4.obj`), which the linker put in `.text` after `DirectInput8Create`'s thunk, and
   their `c_dfDIMouse2` and `c_dfDIJoystick2` data formats in `.rdata` (885660-885a6c).
 - **The Windows Media Format 9 Series SDK** (`deps/wmfsdk9`, Microsoft's `WMFormatSDK.exe` from the Wayback Machine):
-  not from `wmvcore.lib`, which has none of it, but from its headers, which UserTracks.cpp and AEWMADecoder.cpp
+  not from `wmvcore.lib`, which has none of it, but from its headers, which AEUserRadioTrackManager.cpp and AEWMADecoder.cpp
   include (`#include "../../../deps/wmfsdk9/sdk/include/wmsdk.h"`). `wmsdkidl.h`'s 139 GUIDs (85f440-860178) are
   `EXTERN_GUID`'s `selectany` definitions (RpcNdr.h's, `<initguid.h>` isn't needed), each a COMDAT placed one by
   one, and between them are `drmexternals.h`'s 28 `g_wszWMDRM_*` strings, last defined first; its `static const WCHAR *`
-  pointers to them are each file's own `.data` (UserTracks.cpp's at 8cbab8, AEWMADecoder.cpp's at 8cc208). The
+  pointers to them are each file's own `.data` (AEUserRadioTrackManager.cpp's at 8cbab8, AEWMADecoder.cpp's at 8cc208). The
   `g_wszWM*` arrays of `wmsdkidl.h` are unreferenced `static const WCHAR[]` and dropped.
 - **The DirectX 9.0b SDK's `dxguid.lib` and `strmiids.lib`, and the Platform SDK's `Uuid.Lib`** (`deps/dx90bsdk`,
   `deps/vc7`): the GUIDs in `.rdata`, one 16-byte section each, in their members' section order (`cguid_i.obj`'s

@@ -348,6 +348,9 @@
     <ClCompile Include="..\..\src\Game\Audio\AETwinLoopSoundManager.cpp">
       <Filter>src\Game\Audio</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\src\Game\Audio\AEUserRadioTrackManager.cpp">
+      <Filter>src\Game\Audio</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\src\Game\Audio\AEVehicleAudioEntity.cpp">
       <Filter>src\Game\Audio</Filter>
     </ClCompile>
@@ -379,9 +382,6 @@
       <Filter>src\Game\Audio</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\Game\Audio\audiozones.cpp">
-      <Filter>src\Game\Audio</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\src\Game\Audio\UserTracks.cpp">
       <Filter>src\Game\Audio</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\Game\Bugstar\BugstarInterface.cpp">

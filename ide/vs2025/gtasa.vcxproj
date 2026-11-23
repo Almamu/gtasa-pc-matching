@@ -106,6 +106,7 @@
     <ClCompile Include="..\..\src\Game\Audio\AEStreamThread.cpp" />
     <ClCompile Include="..\..\src\Game\Audio\AEStreamTransformer.cpp" />
     <ClCompile Include="..\..\src\Game\Audio\AETwinLoopSoundManager.cpp" />
+    <ClCompile Include="..\..\src\Game\Audio\AEUserRadioTrackManager.cpp" />
     <ClCompile Include="..\..\src\Game\Audio\AEVehicleAudioEntity.cpp" />
     <ClCompile Include="..\..\src\Game\Audio\AEVorbisDecoder.cpp" />
     <ClCompile Include="..\..\src\Game\Audio\AEWaterCannonAudioEntity.cpp" />
@@ -117,7 +118,6 @@
     <ClCompile Include="..\..\src\Game\Audio\AudioEngineInit_overlay.cpp" />
     <ClCompile Include="..\..\src\Game\Audio\AudioFileQT.cpp" />
     <ClCompile Include="..\..\src\Game\Audio\audiozones.cpp" />
-    <ClCompile Include="..\..\src\Game\Audio\UserTracks.cpp" />
     <ClCompile Include="..\..\src\Game\Bugstar\BugstarInterface.cpp" />
     <ClCompile Include="..\..\src\Game\Bugstar\BugstarPC.cpp" />
     <ClCompile Include="..\..\src\Game\Buildings\Building.cpp" />

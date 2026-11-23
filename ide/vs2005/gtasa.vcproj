@@ -493,6 +493,10 @@
 						>
 					</File>
 					<File
+						RelativePath="..\..\src\Game\Audio\AEUserRadioTrackManager.cpp"
+						>
+					</File>
+					<File
 						RelativePath="..\..\src\Game\Audio\AEVehicleAudioEntity.cpp"
 						>
 					</File>
@@ -586,10 +590,6 @@
 					</File>
 					<File
 						RelativePath="..\..\src\Game\Audio\ScriptAudioEvents.h"
-						>
-					</File>
-					<File
-						RelativePath="..\..\src\Game\Audio\UserTracks.cpp"
 						>
 					</File>
 				</Filter>

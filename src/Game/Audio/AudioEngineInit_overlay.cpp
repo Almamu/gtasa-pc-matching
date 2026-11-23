@@ -270,8 +270,9 @@ void CAEAudioUtility::StaticInitialise()
     StartTimeInMilliseconds = GetCurrentTimeInMilliseconds();
 }
 
-// Neither is in Android: PC sets the radio mode from this object (the asm's userTracksStuff, of UserTracks.cpp's class)
-// and its function at 4f3330, which returns a byte of FrontEndMenuManager (the class was unk_b6b970 here)
+// Neither is in Android: PC sets the radio mode from this object (the asm's userTracksStuff, of
+// AEUserRadioTrackManager.cpp's class) and its function at 4f3330, which returns a byte of FrontEndMenuManager (the class
+// was unk_b6b970 here)
 class CUserTracksStuff
 {
 public:
