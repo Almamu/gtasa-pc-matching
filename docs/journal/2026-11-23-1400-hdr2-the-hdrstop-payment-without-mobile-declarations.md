@@ -30,3 +30,20 @@ statics, check whether PC has m_nChunksToLoad, and re-pay with PC-plausible back
   68986). The precompiled header's symbols after weather.h move by the running total (CPool's GetSlot +14, CRect's
   +14, CSprite2d's +13, bLoadingScene +13, CLoadingScreen::Pause +8, CShopping +12, CTagManager +12, CWeather::Init +6).
 - try-func on all 14 fragile units: 0 failed each, 710d50 included.
+- Gates on 8845dffc6 (main 2c8ed268d merged): build.py `matches` (23343eaae1b8ec10, the patched exe's sha256 equal),
+  try-func --all 0 failed, `--nonmatching --link-only` built, check-relocation 0 bytes differ with no pointer to
+  explain them, `link7.py --nonmatching --check` exit 0, gen-ide.py --check exit 0, check-build-tools 0 problems.
+  `link7.py --compare`: 807 of 11810 functions out of place in 146 objects, `.bss` 239 of 241 objects as the
+  original's, COMDATs from a misplaced run 7: all as hdr's payment had them.
+
+**unc's GetCurrentTime** (journal 2026-11-23-0606-unc-*): the hdrstop arrangement doesn't bear on it. `/Yc` through
+the pragma changes when the pool members get instantiated, not what the precompiled header holds or in what order:
+both ways AnimBlendAssociation.h comes in through AnimManager.h with no windows.h ahead of it, as precompiled.h leaves
+GenericGameStorage.h (and so windows.h) out because windows.h's MoveMemory macro breaks MemoryMgr.h's. What would
+give every unit replay.cpp's `GetTickCount` name is windows.h ahead of AnimManager.h in the precompiled header, which
+is a header-list change of thousands of symbols in every unit and needs the MoveMemory clash solved first: not free,
+so not done here.
+- Fragile map on 8845dffc6 (`count-windows.py --shifts -16:15`, against its own matching build): every function
+  matches at 0. Room: 4e6f60 -0..+7, 430050 -8..+15, 51a740 -12..+0, 52fe10 -1..+1, 5bd830 -2..+15, 55a780 -0..+1,
+  5f8180 -1..+4, 710d50 -16..+5 (hdr's payment: -16..+3), 4e4840 -16..+14; 41da30, 42f3c0, 49b6a0, 518500, 51b120,
+  51b850, 4c2610, 4087e0, 6f8170 and 4e6c30 -16..+15. All as hdr's map but 710d50, which has two more.
