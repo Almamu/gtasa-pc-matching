@@ -27,9 +27,13 @@ frame nor its registers in any of them.
 - The others are `PruneReferences`, `DeleteCP`, `TestRoomForDummyObject`, `RenderEntity`'s `bResetColours`,
   `AddReplacementUpgrade`, and four plain reorders. dpos's table is in `~/.cache/gtasa-pc/fm/dpos-result.txt`.
 
-**One declaration's DIE order is no evidence.** libGTASA lists Slerp's `fAlpha` DIE ahead of `fBeta`'s. But r15c
-emitted `fBeta` first for `float fAlpha, fBeta;`, for `float fBeta, fAlpha;` and for Android's in-block form alike,
-so no text reproduces the order and it can't choose one. Only the lines and the scopes count. Several locals on one
+**One declaration's DIE order doesn't choose the declarator order.** libGTASA lists Slerp's `fAlpha` DIE ahead of
+`fBeta`'s. r15c lists whichever local holds the end weight first: `fAlpha, fBeta` and `fBeta, fAlpha` give the same
+DIE order, and so does Android's in-block `fStartWeight, fEndWeight`. So the order can't pick a declarator order,
+and only the lines and the scopes count for that. It does follow the roles, though. dpos ran its splices with ren's
+names (#3920), which were the wrong way round, so they listed `fBeta` first and seemed to reproduce nothing.
+libGTASA's location lists have `fAlpha` in d0, the value that multiplies quatEnd, and `fBeta` in d1, the value that
+multiplies quatStart. With those names, every r15c splice lists `fAlpha` first, as libGTASA does (aud32). Several locals on one
 `decl_line` with no row there were one declaration
 ([11-20-0710](2026-11-20-0710-an-inlined-calls-call-line-places-an-assignment-and-locals-on-one-declaration-line-are-one-declaration.md)).
 

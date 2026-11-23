@@ -1804,8 +1804,8 @@ char *CPad::EditString(char *pString, Int32 MaxStringLength)
 
 RwInt32 *CPad::EditCodesForControls(RwInt32 *pRwKeyCode, Int32 MaxCodeLength)
 {
-    *pRwKeyCode = rsNULL;
     Int32 Key;
+    *pRwKeyCode = rsNULL;
 
     for (Key = 0; Key < 255; Key++)
     {

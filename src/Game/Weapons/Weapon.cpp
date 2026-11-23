@@ -1268,8 +1268,9 @@ void CWeapon::DoTankDoomAiming(CEntity *pTankEntity, CEntity *pDriverEntity, CVe
     CWorld::FindObjectsInRange(*pShotOrigin, (*pShotTarget - *pShotOrigin).Magnitude(), true, &nNum, 15, ppResults,
                                false, true, false, false, false);
 
-    // FAKEMATCH (#3818): Android initialises BestDist in its declaration with Dist (libGTASA's DWARF line 3027); with
-    // the initialiser there cl 13 is 64 bytes off from +52
+    // BestDist is set here, not in its declaration as Android has it: libGTASA's location list gives it the constant
+    // from +0x8a, the first instruction after this FindObjectsInRange call, which an r15c splice of this assignment
+    // reproduces (Android's initialiser starts it at +0x16)
     BestDist = 10000.0f;
     ShotGoingUpPerMeter = (pShotTarget->z - pShotOrigin->z) / vecShot.Magnitude();
 
@@ -1340,8 +1341,9 @@ void CWeapon::DoDriveByAutoAiming(CEntity *pEntity, CVehicle *pVehicle, CVector 
 
     nNum = nNumPeds + nNumVehicles;
 
-    // FAKEMATCH (#3818): Android initialises BestDist in its declaration with Dist (libGTASA's DWARF line 3106); with
-    // the initialiser there cl 13 is 133 bytes off from +33
+    // BestDist is set here, not in its declaration as Android has it: libGTASA's location list gives it the constant
+    // from +0xc8, right after the nNum sum, which an r15c splice of this assignment reproduces (Android's initialiser
+    // starts it at +0x22)
     BestDist = 10000.0f;
     for (i = 0; i < nNum; i++)
     {
