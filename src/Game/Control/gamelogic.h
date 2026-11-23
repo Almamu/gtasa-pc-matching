@@ -67,12 +67,16 @@ public:
     static void StopPlayerMovingFromDirection(Int32 Player, CVector VecToOther);
     static bool IsPlayerAllowedToGoInThisDirection(CPlayerPed *pPlayerPed, CVector Dir, float fExtraDist);
     static Bool8 IsPlayerUse2PlayerControls(CPlayerPed *pPlayerPed);
+    // libGTASA's DWARF declares this (GameLogic.h:104); no libGTASA unit defines it
+    static float FindNearestLegalDirection(CPlayerPed *, float);
     static bool IsCoopGameGoingOn();
     static bool IsScriptCoopGameGoingOn();
     static void Remove2ndPlayerIfPresent();
     static bool Disable2ndControllerForDebug();
     static void SortOutStreamingAndMemory(const CVector &posn, float heading);
     static void RestorePlayerStuffDuringResurrection(CPlayerPed *pPlayerPed, CVector NewCoors, float NewHeading);
+    // libGTASA's DWARF declares this (GameLogic.h:124); no libGTASA unit defines it
+    static void PlayerFailedCriticalMission();
     static void UpdateSkip();
     static void ResetStuffUponResurrection();
     static void PassTime(UInt32 GameMinutes);

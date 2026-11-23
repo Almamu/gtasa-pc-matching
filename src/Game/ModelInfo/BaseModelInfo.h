@@ -57,6 +57,8 @@ protected:
 public:
     CBaseModelInfo();
     uint32 GetHashKey() { return m_hashKey; }
+    // libGTASA's DWARF declares this (BaseModelInfo.h:87); no libGTASA unit defines it
+    const char *GetModelName();
     void SetModelName(const char *pName) { m_hashKey = CKeyGen::GetUppercaseKey(pName); }
     uint8 GetAlpha() { return m_alpha; }
     void SetAlpha(uint8 alpha) { m_alpha = alpha; }
@@ -112,6 +114,8 @@ public:
         else
             m_alpha = 255;
     }
+    // libGTASA's DWARF declares this (BaseModelInfo.h:100); no libGTASA unit defines it
+    uint16 GetFlags();
     uint32 GetHasBeenPreRendered() { return m_flags & MI_HAS_BEEN_PRERENDERED; }
     void SetHasBeenPreRendered(uint32 preRender)
     {

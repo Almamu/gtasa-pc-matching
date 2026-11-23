@@ -151,6 +151,8 @@ public:
     virtual CDamageAtomicModelInfo *AsDamageAtomicModelInfoPtr() { return this; }
     virtual void Init();
     void SetDamagedAtomic(RpAtomic *pAtomic);
+    // libGTASA's DWARF declares this (AtomicModelInfo.h:136); no libGTASA unit defines it
+    RpAtomic *GetDamagedAtomic();
     virtual RwObject *CreateInstance();
     virtual RwObject *CreateInstance(RwMatrix *pMatrix);
     virtual void DeleteRwObject();

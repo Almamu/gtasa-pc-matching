@@ -29,6 +29,8 @@ public:
         m_translate.y = y;
         m_translate.z = z;
     }
+    // libGTASA's DWARF declares this (Placeable.h:25); no libGTASA unit defines it
+    void SetTranslate(const CVector &);
     CVector &GetTranslate() { return m_translate; }
     float GetHeading() const { return m_heading; }
     // the DWARF's (Placeable.h:28), as are CPlaceable's GetReverseHeading and SetPitch and CMatrixLinkList's
@@ -101,6 +103,8 @@ public:
         else
             m_transform.SetHeading(az);
     }
+    // libGTASA's DWARF declares this (Placeable.h:79); no libGTASA unit defines it
+    void SetOrientation(const CVector &);
     CVector GetForward() const
     {
         if (m_pMat)

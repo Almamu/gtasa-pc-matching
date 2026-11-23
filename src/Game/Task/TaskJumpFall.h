@@ -45,6 +45,8 @@ public:
     bool HasPedGotUp() const { return m_bHasPedGotUp; }
     CAnimBlendAssociation *GetAnim() { return m_pAnim; }
     static void FinishAnimGetUpCB(CAnimBlendAssociation *pAnim, void *pData);
+    // libGTASA's DWARF declares this (TaskJumpFall.h:50); no libGTASA unit defines it
+    static CTask *CreateTask();
 private:
     bool StartAnim(CPed *pPed);
 };
@@ -59,6 +61,8 @@ public:
     virtual CTask *CreateNextSubTask(CPed *pPed);  // vtable 10
     virtual CTask *CreateFirstSubTask(CPed *pPed);  // vtable 11
     virtual CTask *ControlSubTask(CPed *pPed);  // vtable 12
+    // libGTASA's DWARF declares this (TaskJumpFall.h:91); no libGTASA unit defines it
+    static CTask *CreateTask();
 private:
     CTask *CreateSubTask(const int iSubTaskType);
 };
@@ -229,6 +233,8 @@ public:
     bool HasPedJumped() const { return m_bHasPedJumped; }
     bool HasPedHitHead() const { return m_bHasHitHead; }
     CEntity *HasPedFoundEdge() const { return m_pClimbEnt; }
+    // libGTASA's DWARF declares this (TaskJumpFall.h:564); no libGTASA unit defines it
+    static CTask *CreateTask();
 private:
     bool StartLaunchAnim(CPed *pPed);
     void Launch(CPed *pPed);
@@ -385,6 +391,8 @@ public:
     virtual CTask *CreateFirstSubTask(CPed *pPed);  // vtable 11
     virtual CTask *ControlSubTask(CPed *pPed);  // vtable 12
     void SetUsePlayerLaunchForce(const bool b) { m_bUsePlayerLaunchForce = b; }
+    // libGTASA's DWARF declares this (TaskJumpFall.h:632); no libGTASA unit defines it
+    static CTask *CreateTask();
 private:
     CTask *CreateSubTask(const int iSubTaskType, CPed *pPed);
 };
@@ -492,6 +500,8 @@ public:
     virtual CTask *CreateNextSubTask(CPed *pPed);  // vtable 10
     virtual CTask *CreateFirstSubTask(CPed *pPed);  // vtable 11
     virtual CTask *ControlSubTask(CPed *pPed);  // vtable 12
+    // libGTASA's DWARF declares this (TaskJumpFall.h:916); no libGTASA unit defines it
+    static CTask *CreateTask();
 private:
     CTask *CreateSubTask(const int iSubTaskType, CPed *pPed);
 };

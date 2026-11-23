@@ -170,6 +170,8 @@ public:
     }
     virtual int GetTaskType() const { return m_iTaskType; }
     virtual bool ProcessPed(CPed *pPed);
+    // libGTASA's DWARF declares this (TaskAnims.h:281); no libGTASA unit defines it
+    static CTask *CreateTask();
 protected:
     void StartAnim(CPed *pPed);
 };

@@ -54,7 +54,13 @@ public:
     static CVehicleModelInfo *AddVehicleModel(int32 index);
     static CPedModelInfo *AddPedModel(int32 index);
     static void PrintModelInfoStoreUsage();
+    // libGTASA's DWARF declares this (ModelInfo.h:75); no libGTASA unit defines it
+    static void ConstructMloClumps();
     static void SetModelInfo(int32 index, CBaseModelInfo *pModelInfo) { ms_modelInfoPtrs[index] = pModelInfo; }
+    // libGTASA's DWARF declares this (ModelInfo.h:103 private); no libGTASA unit defines it
+private:
+    static void RemoveModelInfo(int32);
+public:
     static Bool8 IsCarModel(int32 index);
     static Bool8 IsHeliModel(int32 index);
     static Bool8 IsPlaneModel(int32 index);
