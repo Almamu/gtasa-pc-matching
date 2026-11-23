@@ -3107,8 +3107,9 @@ and 51b120's `gHandShaker` window and 5f8180's single bucket were mapped first i
   matched row, label, alias, data row or object symbol; LINK 7.0's /OPT:NOREF keeps every function the original's
   objects emitted, so a non-inline function its source defined is in the exe) can be taken out to pay for a change, as
   #3258's KeyFramesInBlock was with 63 of them ahead of weather.h. The journal lists the 61 left ahead of weather.h (the
-  reserve for the next change there) and the 44 after the audio headers. Template members (Pool.h, LinkList.h) cost
-  once per instance, so their price differs by unit: leave them out of a payment.
+  reserve for the next change there) and the 44 after the audio headers (since taken out for the hdrstop change, hdr3).
+  Template members (Pool.h, LinkList.h) cost once per instance, so their price differs by unit: leave them out of a
+  payment.
 - **Camera.cpp**, mapped jointly over 4,096 compiles ([11-14-2140](symptoms/2026-11-14-2140-camera-cpps-three-windows-mapped-jointly-arrestcamone-on-thetext-and-busted-helichasecam-on-ghcm-and-ghandshaker.md)):
   CamMan (51b120) needs `gHandShaker` S at 21-63; Heli (51a740) `gHCM` H at 0-2 or 7-19 while S is 25 or more (S - 1 at
   the top with S at 8-24); Arrest (518500) `TheText` T and `"BUSTED"` B together (T 45-62: B at 0 or 8-62; T 8-44: B at
@@ -3677,6 +3678,27 @@ through it precompile that file's text instead of the empty one; for experiments
   original has Camera.h's and handlingMgr.h's six in all 285 units that include Camera.h, read or not (Clock.cpp's), so
   neither header was in its precompiled header, nor BaseModelInfo.h, ModelInfo.h or VehicleModelInfo.h, which include
   Camera.h.
+- **It's made through `#pragma hdrstop`, not through the header's name** (tpl, #3750). `/Yc` of a header name
+  (`/Ycprecompiled.h`) compiles the class templates' members its inlines use (entryexits.h's `GetEntryExit` makes
+  CPool<CEntryExit>::GetSlot, ColStore.h's and TxdStore.h's their pools') into the `.pch`, and a unit then has them as
+  soon as its IL has passed the header's, so its later callers don't wait for the end. `/Yc` with no name, of a unit
+  that stops at `#pragma hdrstop`, leaves them for each unit to compile at its end, with the unit's other instances,
+  which is what the original's objects show: entryexits.cpp's, ColStore.cpp's and streaming.cpp's end-of-pass batches
+  of CPool copies have GetSlot in them (43ee20, 410570, 4081d0), and savegame_overlay.cpp holds CRadar::Load and
+  CEntryExitManager::Load to its second pass. Nothing else differs between the two: the accessors' timing and the
+  `.bss` are the same in a scratch pair, and every function's bytes in the game
+  ([symptom](symptoms/2026-11-23-0700-a-pool-member-a-precompiled-inline-uses-is-instantiated-in-the-pch-and-its-callers-stop-waiting-where-the-originals-wait.md)).
+  The instances' 18 symbols were the last of the `.pch` made through the name, so each unit's numbers went 18 down.
+  At most 7 could be paid ahead of sprite2d.h's `TempBufferRenderIndexList`, then the precompiled-header key of
+  StencilShadows.cpp's 710d50 (hdr), and nothing PC-plausible is left after it, so that extern, ours alone (Android
+  declares it in Sprite.h, which every user includes), went: the key is in StencilShadows.cpp's own text now, the
+  `.pch` is 19 short, to be paid after weather.h's audio headers (col's limit for 4e6f60). Only declarations of things PC
+  has count (maintainer, 2026-11-23), and PC has nothing more there (hdr2, journal 2026-11-23-1400-hdr2-*), so it's paid
+  the other way, 64 - 19 = 45 symbols of declarations PC doesn't have (hdr3, journal 2026-11-23-2015-hdr3-*): the 44
+  after the audio headers (rmd's list, journal 2026-11-23-1420-rmd-*: sprite2d.h 32, entryexits.h 9, ColStore.h 2,
+  shopping.h 1) and Camera.h's `CCamera::ProcessTestBed` (1), which only Camera.cpp's 51a740 and gangwars.cpp's 443de0
+  needed, both reading Camera.h ahead of their keys. A key in the precompiled header that no payment can reach can be
+  taken out of it by moving its declaration home.
 - **The headers the original's order says were precompiled** (their inlines' statics aren't at the end of the file's
   plain globals): Streaming.h, AnimManager.h, PC_PlantsMgr.h, specialfx.h, shopping.h, Renderer.h, CutsceneMgr.h,
   pointlights.h, tag.h, weather.h, loadingscreen.h, FileMgr.h, entryexits.h, CustomCarEnvMapPipeline.h, Timer.h,

@@ -155,6 +155,13 @@ with open(os.path.join(ROOT, "src", "Game", "precompiled.h")) as f:
 if os.environ.get("GTASA_PCH_FILE"):
     with open(os.environ["GTASA_PCH_FILE"]) as f:
         PCH_HEADER = f.read()
+# the unit /Yc makes it from: /Yc with no name, through #pragma hdrstop, not /Yc of the header's name. Through the name,
+# cl compiles the class templates' members the header's inlines use (CPool<CEntryExit>::GetSlot, for entryexits.h's
+# GetEntryExit) into the .pch, and a unit's later callers stop waiting for them; through the pragma each unit compiles
+# them at its end with its own instances, as the original's objects show (entryexits.cpp's, ColStore.cpp's and
+# streaming.cpp's end-of-pass batches of CPool copies have GetSlot in them). Nothing else changes: the same bytes and
+# .bss (docs/symptoms/2026-11-23-0700-*)
+PCH_UNIT = '#include "{name}"\n#pragma hdrstop\n'
 _pch = {}
 _pch_lock = threading.Lock()
 # hand-written asm in src/, for the few functions that were assembly in the original, assembled as asm/ is
@@ -661,9 +668,9 @@ _pch_digest = []
 
 
 def pch_digest():
-    """The precompiled header by what it is: its text and everything of src/ its includes reach."""
+    """The precompiled header by what it is: its text, everything of src/ its includes reach, and how it's made."""
     if not _pch_digest:
-        digest = hashlib.sha256(PCH_HEADER.encode())
+        digest = hashlib.sha256(PCH_HEADER.encode() + PCH_UNIT.encode())
         for name in re.findall(r'^\s*#\s*include\s+"([^"]+)"', PCH_HEADER, re.M):
             digest.update(inputs_digest(os.path.join(INCLUDES[0], name)))
         _pch_digest.append(digest.hexdigest())
@@ -674,7 +681,8 @@ def pch_flags(toolchain, flags, source):
     """Unless GTASA_PCH is 0 (build.py --no-pch), what the game's cl 13 files are compiled with on top of flags to use
     the precompiled header, as the original was built with one (#2746: it's what gives a file's .bss the original's
     order): /FI and /Yu of PCH_HEADER's text, made by /Yc with the same flags (cl ignores an /Od that the header wasn't
-    made with), once per set of flags and language (a C file can't use C++'s), into build/pch. They're in the cache key
+    made with) of PCH_UNIT, through its #pragma hdrstop, once per set of flags and language (a C file can't use C++'s),
+    into build/pch. They're in the cache key
     (compile_key). Nothing for RenderWare's VC6 files."""
     if not pch_enabled() or toolchain != vc7.VC7:
         return []
@@ -701,11 +709,11 @@ def pch_flags(toolchain, flags, source):
                         f.write(PCH_HEADER)
                     os.replace(os.path.join(work, name), header)
                 with open(os.path.join(work, "empty" + language), "w") as f:
-                    f.write(f'#include "{name}"\n')
+                    f.write(PCH_UNIT.format(name=name))
                 made = os.path.join(work, "empty.pch")
                 for _ in range(LAUNCH_ATTEMPTS):
                     result = vc7.run("CL.EXE", list(flags) + [f"/I{vc7.winpath(PCH_FOLDER)}"] + [f"/I{vc7.winpath(path)}" for path in INCLUDES]
-                                     + [f"/Yc{name}",
+                                     + ["/Yc",
                                      f"/Fp{vc7.winpath(made)}", "/Foempty.obj", "empty" + language], work)
                     if LAUNCH_FAILURE not in result.stdout + result.stderr:
                         break

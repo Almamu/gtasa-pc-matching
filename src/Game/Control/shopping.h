@@ -103,7 +103,6 @@ public:
     static const char *GetShopLoaded() { return ms_shopLoaded; }
     static void RemoveLoadedShop();
     static void RemoveLoadedPrices();
-    static int32 GetPricesLoaded();
     static int32 GetPriceSectionFromName(const char *pSectionName);
     // inline: its users' copies are at shopping.h:103
     static const char *GetPriceSectionName(int32 i) { return ms_sectionNames[i]; }
