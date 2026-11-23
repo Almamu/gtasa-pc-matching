@@ -1,7 +1,6 @@
 #include <windows.h>
 #include <prerelease/ddraw.h>
 #include <prerelease/dsound.h>
-#include <prerelease/control.h>
 #include <prerelease/evcode.h>
 #include <string.h>
 #include <stdlib.h>
@@ -40,6 +39,14 @@
 // MAX_HORIZ_MOUSE_ACCEL (874738). After the game's headers, as the precompiled header writes the file's data last
 // defined first. Nothing reads it
 #include "../../../deps/dx90bsdk/sdk/Include/strmif.h"
+// The original's file defines control.h's 18 GUIDs and uuids.h's 370 (ksuuids.h's among them) at 872ef8-874738,
+// between its AppClassName string and IID_IAMFilterGraphCallback, in its .rdata's run: the DirectX 9.0b SDK's
+// control.h and uuids.h read under INITGUID after strmif.h give exactly those, in that order (cl writes the last
+// defined first, so control.h's come last), and uuids.h leaves out its DirectDraw GUIDs as ddraw.h came in first.
+// strmiids.lib has the same GUIDs, which LINK would pull and put among the libraries' data
+#include <initguid.h>
+#include "../../../deps/dx90bsdk/sdk/Include/control.h"
+#include "../../../deps/dx90bsdk/sdk/Include/uuids.h"
 
 extern "C" RwBool RwD3D9DeviceSupportsDXTTexture();
 extern "C" void *RwD3D9GetCurrentD3DDevice();
@@ -2106,7 +2113,7 @@ BOOL CALLBACK diPadEnum(LPCDIDEVICEINSTANCEA instance, LPVOID context)
     return DIENUM_CONTINUE;
 }
 
-// the filter graph manager as strmiids.lib names the GUID the original reads (873ee8): CLSID_FilgraphManager has the same
+// the filter graph manager as uuids.h names the GUID the original reads (873ee8): CLSID_FilgraphManager has the same
 // value, at 874668
 extern "C" const CLSID CLSID_FilterGraph;
 extern "C" const GUID IID_IGraphBuilder;

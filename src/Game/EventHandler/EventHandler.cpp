@@ -434,7 +434,7 @@ void CEventHandler::ComputeReviveResponse(CEvent *pEvent, CTask *pTaskActive, CT
 
 void CEventHandler::ComputeChatPartnerResponse(CEvent *pEvent, CTask *pTaskActive, CTask *pTaskActiveSimplest)
 {
-    const CEventChatPartner *pEventChatPartner = (const CEventChatPartner *)pEvent;
+    const CEventChatPartner *pEventChatPartner = (CEventChatPartner *)pEvent;
     if (pEventChatPartner == NULL)
     {
         return;
@@ -489,7 +489,7 @@ void CEventHandler::ComputeSexyVehicleResponse(CEvent *pEvent, CTask *pTaskActiv
 
 void CEventHandler::ComputePedToFleeResponse(CEvent *pEvent, CTask *pTaskActive, CTask *pTaskActiveSimplest)
 {
-    const CEventPedToFlee *pEventPedToFlee = (CEventPedToFlee *)pEvent;
+    const CEventPedToFlee *pEventPedToFlee = (const CEventPedToFlee *)pEvent;
     CPed *pPedToFlee = pEventPedToFlee->GetPedToFlee();
     if (pPedToFlee)
     {
