@@ -143,6 +143,12 @@ const float BIKE_RIDING_SKILL_LIMIT = 1000.0f;
 
 extern "C" bool8 g_bUsingAnimViewer;  // Core/Main.cpp
 
+// defined in Entity.cpp and Vehicle.cpp; which headers declare them isn't in the DWARF
+bool IsEntityPointerValid(CEntity *pEntity);
+bool IsVehiclePointerValid(CVehicle *pVeh);
+
+static CColPoint aTempPedColPts[32];
+
 void CPed::Initialise()
 {
     CPedType::Initialise();
@@ -2560,6 +2566,36 @@ void CPed::GetBonePosition(RwV3d &posn, uint32 boneTag, bool bCalledFromCamera)
     posn = *RwMatrixGetPos(pMatrix);
 }
 
+CEntity *CPed::GiveObjectToPedToHold(int32 modelIndex, bool8 dropCurrentObj)
+{
+    CTaskSimpleHoldEntity *pTask =
+        (CTaskSimpleHoldEntity *)GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_SIMPLE_HOLD_ENTITY);
+    bool8 giveObject = false;
+
+    if (GetEntityThatThisPedIsHolding() && dropCurrentObj)
+    {
+        DropEntityThatThisPedIsHolding(true);
+        giveObject = true;
+    }
+
+    if (pTask && !giveObject)
+        return NULL;
+    else
+    {
+        CEntity *pEntity = new CObject(modelIndex, false);
+        pEntity->SetPosition(GetPosition());
+        CWorld::Add(pEntity);
+
+        CVector offset(0.0f, 0.0f, 0.0f);
+        GetPedIntelligence()->AddTaskSecondary(new CTaskSimpleHoldEntity(pEntity, &offset, PED_HANDR, 16,
+                                                                         ANIM_STD_NUM,
+                                                                         ANIM_STD_PED, true),
+                                               TASK_SECONDARY_PARTIAL_ANIM);
+
+        return pEntity;
+    }
+}
+
 // Dress inlines it
 void CPed::SetPedState(const ePedState pedState)
 {
@@ -4057,10 +4093,6 @@ void CPed::Render()
         RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void *)alphaTestRef);
 }
 
-// defined in Entity.cpp and Vehicle.cpp; which headers declare them isn't in the DWARF
-bool IsEntityPointerValid(CEntity *pEntity);
-bool IsVehiclePointerValid(CVehicle *pVeh);
-
 // an if chain, where Android has a switch: cl gives a switch on these states a jump table, and the original compares
 // one value at a time, in this order
 void CPed::SetIdle()
@@ -4709,36 +4741,6 @@ void CPed::GiveWeaponWhenJoiningGang()
     }
 }
 
-CEntity *CPed::GiveObjectToPedToHold(int32 modelIndex, bool8 dropCurrentObj)
-{
-    CTaskSimpleHoldEntity *pTask =
-        (CTaskSimpleHoldEntity *)GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_SIMPLE_HOLD_ENTITY);
-    bool8 giveObject = false;
-
-    if (GetEntityThatThisPedIsHolding() && dropCurrentObj)
-    {
-        DropEntityThatThisPedIsHolding(true);
-        giveObject = true;
-    }
-
-    if (pTask && !giveObject)
-        return NULL;
-    else
-    {
-        CEntity *pEntity = new CObject(modelIndex, false);
-        pEntity->SetPosition(GetPosition());
-        CWorld::Add(pEntity);
-
-        CVector offset(0.0f, 0.0f, 0.0f);
-        GetPedIntelligence()->AddTaskSecondary(new CTaskSimpleHoldEntity(pEntity, &offset, PED_HANDR, 16,
-                                                                         ANIM_STD_NUM,
-                                                                         ANIM_STD_PED, true),
-                                               TASK_SECONDARY_PARTIAL_ANIM);
-
-        return pEntity;
-    }
-}
-
 void CPed::DropEntityThatThisPedIsHolding(bool8 deleteObj)
 {
     CTaskSimpleHoldEntity *pTaskHold = GetHoldingTask();
@@ -4761,8 +4763,6 @@ void CPed::DropEntityThatThisPedIsHolding(bool8 deleteObj)
         }
     }
 }
-
-static CColPoint aTempPedColPts[32];
 
 // PC returns at once for its own flag (bUnknown117), tests the move speed against a double, has no haptics, and its
 // Pow and gun flash timers are the PC ones. Its !bIsStanding block clears only bHeadStuckInCollision, through

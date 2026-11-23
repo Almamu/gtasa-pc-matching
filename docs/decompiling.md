@@ -4042,7 +4042,10 @@ What's left, by kind, with the first of each:
    so it fits a model of that to the file's object compiled with `/Zd` and searches with it
    ([symptom](symptoms/2026-11-22-0113-the-order-search-takes-seconds-when-seeded-and-limited-to-a-functions-neighbours.md)).
    Only whole function definitions move, with the comments above them; it doesn't move one past a mid-file
-   `#include`, `#define`, constant or prototype it needs, nor a prototype-less free function below its users. Each
+   `#include`, `#define`, constant or prototype it needs, nor a prototype-less free function below its users (a
+   prototype in any header the unit reads counts, and `X::operator delete` is a member, not a free `delete`: before
+   #3750's ord fix, these two pinned Events.cpp's Flush functions and Ped.cpp's IsPedPointerValid users). A mid-file
+   `#include` stops every move past it, so move it up to the file's own list first (Vehicle.cpp's six: 41 to 18). Each
    order it tries has to be a permutation of the file's lines and has to pass `try-func.py SOURCE`, and it keeps the
    one that compiles to the fewest functions out of place, if that's fewer than before. It renames the config/data/
    rows of the function-static guards the move renumbers (`?$S16@?4??DrawBustedWastedMessage@CHud@@SAXXZ@4IA` to

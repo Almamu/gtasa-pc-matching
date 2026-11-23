@@ -84,6 +84,12 @@
 #include "../Core/PtrList.h"
 #include "../Renderer/Sprite.h"
 #include "../Core/ModelIds.h"
+#include "Boat.h"
+#include "Floater.h"
+#include "WaterLevel.h"
+#include "Bike.h"
+#include "../Renderer/skidmarks.h"
+#include "../Core/TimeCycle.h"
 
 // The file's own .rdata (871d88-871e30): its constants in the order the original defines them, after the header
 // constants (MAX_HORIZ_MOUSE_ACCEL, HEADER_CONST_3_6, HEADER_CONST_50). cl writes them in definition order; that
@@ -683,6 +689,51 @@ void CVehicle::SetDriver(CPed *pPed)
                        pPed->GetMatrix().GetTranslate().y - GetMatrix().GetTranslate().y, 0.0f);
 }
 
+void CVehicle::RemoveDriver(bool bDontTurnOffEngine)
+{
+    SetStatus(STATUS_ABANDONED);
+    if (!bDontTurnOffEngine)
+    {
+        if (pDriver == NULL || !pDriver->IsPlayer())
+            m_nVehicleFlags.bEngineOn = false;
+    }
+
+    if (pDriver == FindPlayerPed())
+    {
+        switch (GetModelIndex())
+        {
+        case MODEL_COPCARLA:
+        case MODEL_COPCARSF:
+        case MODEL_COPCARVG:
+        case MODEL_COPCARRU:
+            if (CStreaming::HasModelLoaded(MODEL_CHROMEGUN))
+            {
+                if (m_nVehicleFlags.bFreebies)
+                {
+                    if (((CPlayerPed *)pDriver)->DoesPlayerWantNewWeapon(WEAPONTYPE_SHOTGUN, true))
+                        pDriver->GiveWeapon(WEAPONTYPE_SHOTGUN, 5, true);
+                    else
+                        pDriver->GrantAmmo(WEAPONTYPE_SHOTGUN, 5);
+                    m_nVehicleFlags.bFreebies = false;
+                }
+                CStreaming::SetModelIsDeletable(MODEL_CHROMEGUN);
+            }
+            break;
+        case MODEL_CADDY:
+            if (CStreaming::HasModelLoaded(MODEL_GOLFCLUB))
+            {
+                if (((CPlayerPed *)pDriver)->DoesPlayerWantNewWeapon(WEAPONTYPE_GOLFCLUB, true))
+                    pDriver->GiveWeapon(WEAPONTYPE_GOLFCLUB, 1, true);
+                CStreaming::SetModelIsDeletable(MODEL_GOLFCLUB);
+            }
+            break;
+        }
+    }
+
+    CLEAR_REFERENCE(pDriver);
+    pDriver = NULL;
+}
+
 CPed *CVehicle::SetUpDriver(Int32 CarRating, bool bMustBeMale, bool bCriminal)
 {
     if (pDriver)
@@ -693,6 +744,62 @@ CPed *CVehicle::SetUpDriver(Int32 CarRating, bool bMustBeMale, bool bCriminal)
         return pDriver;
     }
     return NULL;
+}
+
+CPed *CVehicle::SetupPassenger(int32 seat_num, Int32 CarRating, bool bMustBeMale, bool bCriminal)
+{
+    CPed *pNewPassenger = NULL;
+
+    if (pPassengers[seat_num])
+        return pPassengers[seat_num];
+
+    bool bIsTaxi = false;
+    if (GetModelIndex() == MODEL_TAXI || GetModelIndex() == MODEL_CABBIE)  // taxi, cabbie
+        bIsTaxi = true;
+
+    bool bIsLimo = false;
+    if (GetModelIndex() == MODEL_STRETCH)
+        bIsLimo = true;
+
+    if ((bIsTaxi || bIsLimo) && seat_num == 0)
+    {
+        RemovePassenger(pPassengers[seat_num]);
+    }
+    else
+    {
+        pNewPassenger = CPopulation::AddPedInCar(this, false, CarRating, seat_num, bMustBeMale, bCriminal);
+
+        const int iModelIndex = pNewPassenger->GetModelIndex();
+
+        if (pNewPassenger->GetPedType() != PEDTYPE_MEDIC && pNewPassenger->GetPedType() != PEDTYPE_FIRE &&
+            pNewPassenger->GetPedType() != PEDTYPE_COP &&
+            !(pNewPassenger->GetPedType() >= PEDTYPE_GANG1 && pNewPassenger->GetPedType() <= PEDTYPE_GANG10) &&
+            !(pNewPassenger->GetPedType() == PEDTYPE_CRIMINAL && CarRating >= 14 && CarRating <= 23))
+        {
+            if (pDriver && pDriver->GetModelIndex() == iModelIndex)
+            {
+                RemovePassenger(pNewPassenger);
+                CPopulation::RemovePed(pNewPassenger);
+                pNewPassenger = NULL;
+            }
+            else
+            {
+                int k;
+                for (k = 0; k < seat_num; k++)
+                {
+                    CPed *pk = pPassengers[k];
+                    if (pk && pNewPassenger && pk != pNewPassenger && pk->GetModelIndex() == iModelIndex)
+                    {
+                        RemovePassenger(pNewPassenger);
+                        CPopulation::RemovePed(pNewPassenger);
+                        pNewPassenger = NULL;
+                    }
+                }
+            }
+        }
+    }
+
+    return pNewPassenger;
 }
 
 bool CVehicle::IsPassenger(const CPed *pPed) const
@@ -734,6 +841,28 @@ bool CVehicle::IsDriver(int iModelIndex) const
     if (pDriver && pDriver->GetModelIndex() == iModelIndex)
         return true;
     return false;
+}
+
+void CVehicle::KillPedsInVehicle()
+{
+    if (pDriver)
+    {
+        if (!CGameLogic::IsCoopGameGoingOn())
+            CDarkel::RegisterKillByPlayer(pDriver, WEAPONTYPE_EXPLOSION, false, 0);
+        CEventVehicleDied event(this);
+        pDriver->GetPedIntelligence()->AddEvent(event, false);
+    }
+
+    for (Int32 Pass = 0; Pass < m_nMaxPassengers; Pass++)
+    {
+        if (pPassengers[Pass])
+        {
+            if (!CGameLogic::IsCoopGameGoingOn())
+                CDarkel::RegisterKillByPlayer(pPassengers[Pass], WEAPONTYPE_EXPLOSION, false, 0);
+            CEventVehicleDied event(this);
+            pPassengers[Pass]->GetPedIntelligence()->AddEvent(event, false);
+        }
+    }
 }
 
 Bool8 CVehicle::IsUpsideDown() const
@@ -811,6 +940,77 @@ bool CVehicle::CanPedStepOutCar(bool bIgnoreSpeedCheck) const
     return true;
 }
 
+// PC's has no damping on the bike's or the ordinary car's way out (Android slows them down by 0.9 before saying no)
+bool CVehicle::CanPedJumpOutCar(CPed *pPed) const
+{
+    if (GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
+    {
+        if (pPassengers[0] && pPed != pPassengers[0])
+            return false;
+
+        float fSpeedSqr = m_vecMoveSpeed.x * m_vecMoveSpeed.x + m_vecMoveSpeed.y * m_vecMoveSpeed.y;
+        if (!(fSpeedSqr < 0.07f))
+            return true;
+        return false;
+    }
+    else
+    {
+        float fSpeedSqr = m_vecMoveSpeed.x * m_vecMoveSpeed.x + m_vecMoveSpeed.y * m_vecMoveSpeed.y;
+        if (GetVehicleType() == VEHICLE_TYPE_PLANE || GetVehicleType() == VEHICLE_TYPE_HELI ||
+            (GetBaseVehicleType() == VEHICLE_TYPE_CAR && GetMatrix().GetUp().z < 0.3f &&
+             m_LastCollisionTime > CTimer::GetTimeInMilliseconds() - 1000))
+        {
+            if (fSpeedSqr < 0.1f)
+            {
+                if (!CanPedStepOutCar(false))
+                {
+                    ((CVehicle *)this)->m_vecTurnSpeed *= 0.9f;
+                    float fTempVelMagSqr = m_vecMoveSpeed.MagnitudeSqr();
+                    if (0.01f * fTempVelMagSqr > 0.008f * 0.008f * CTimer::GetTimeStep() * CTimer::GetTimeStep())
+                    {
+                        ((CVehicle *)this)->m_vecMoveSpeed *= 0.9f;
+                        return false;
+                    }
+                    float fTempVelMag = CMaths::Sqrt(fTempVelMagSqr);
+                    ((CVehicle *)this)->m_vecMoveSpeed *=
+                        CMaths::Max(0.0f, 1.0f - 0.016f * CTimer::GetTimeStep() / fTempVelMag);
+                }
+                return false;
+            }
+            return true;
+        }
+
+        if (!(fSpeedSqr < 0.1f || fSpeedSqr > 0.5f))
+            return true;
+    }
+    return false;
+}
+
+void DestroyVehicleAndDriverAndPassengers(CVehicle *pVehicle)
+{
+    Int32 Passenger;
+
+    if (pVehicle->pDriver)
+    {
+        if (!CGameLogic::IsCoopGameGoingOn())
+            CDarkel::RegisterKillByPlayer(pVehicle->pDriver, WEAPONTYPE_UNIDENTIFIED, false, 0);
+        pVehicle->pDriver->FlagToDestroyWhenNextProcessed();
+    }
+
+    for (Passenger = 0; Passenger < pVehicle->m_nMaxPassengers; Passenger++)
+    {
+        if (pVehicle->pPassengers[Passenger])
+        {
+            if (!CGameLogic::IsCoopGameGoingOn())
+                CDarkel::RegisterKillByPlayer(pVehicle->pPassengers[Passenger], WEAPONTYPE_UNIDENTIFIED, false, 0);
+            pVehicle->pPassengers[Passenger]->FlagToDestroyWhenNextProcessed();
+        }
+    }
+
+    CWorld::Remove(pVehicle);
+    delete pVehicle;
+}
+
 bool CVehicle::IsVehicleNormal() const
 {
     CVehicleModelInfo *pModelInfo;
@@ -881,77 +1081,6 @@ void CVehicle::SetupUpgradesAfterLoad()
             m_upgrades[i] = -1;
             AddVehicleUpgrade(upgrade);
         }
-    }
-}
-
-// PC's siren toggles on a tap of the horn, read from the pad's horn history (field_111, the frame's slot in
-// field_116): released this frame, held the frame before and not five frames ago. Held for three frames, it's the horn.
-// Android reads the touch interface's horn widget instead
-void CVehicle::ProcessSirenAndHorn(bool bHornAvailable)
-{
-    if (UsesSiren())
-    {
-        // ME (#3296): libGTASA's pWidgetHorn is mobile's horn widget, whose tap-hold time switches the siren (Android's
-        // text); PC reads pad 0's horn history (rvn2, 2026-11-21)
-        if (!Pads[0].field_111[Pads[0].field_116])
-        {
-            if (Pads[0].field_111[(Pads[0].field_116 + 4) % 5] && !Pads[0].field_111[(Pads[0].field_116 + 1) % 5])
-            {
-                m_cHorn = 0;
-                if (m_nVehicleFlags.bSirenOrAlarm)
-                    m_nVehicleFlags.bSirenOrAlarm = false;
-                else
-                    m_nVehicleFlags.bSirenOrAlarm = true;
-                return;
-            }
-        }
-        else if (Pads[0].field_111[(Pads[0].field_116 + 4) % 5] && Pads[0].field_111[(Pads[0].field_116 + 3) % 5])
-        {
-            m_cHorn = 1;
-            return;
-        }
-        m_cHorn = 0;
-    }
-    else if (bHornAvailable)
-    {
-        if (!IsAlarmActivated())
-            m_cHorn = Pads[0].GetHorn() != false;
-    }
-}
-
-bool CVehicle::UsesSiren() const
-{
-    switch (GetModelIndex())
-    {
-    case MODEL_FIRETRUK:
-    case MODEL_AMBULAN:
-    case MODEL_MRWHOOP:
-        return true;
-    case MODEL_RHINO:
-        return false;
-    }
-    return IsLawEnforcementVehicle();
-}
-
-Bool8 CVehicle::IsLawEnforcementVehicle() const
-{
-    switch (GetModelIndex())
-    {
-    case MODEL_ENFORCER:
-    case MODEL_PREDATOR:
-    case MODEL_RHINO:
-    case MODEL_BARRACKS:
-    case MODEL_FBIRANCH:
-    case MODEL_COPBIKE:
-    case MODEL_FBITRUCK:
-    case MODEL_COPCARLA:
-    case MODEL_COPCARSF:
-    case MODEL_COPCARVG:
-    case MODEL_COPCARRU:
-    case MODEL_SWATVAN:
-        return true;
-    default:
-        return false;
     }
 }
 
@@ -1558,11 +1687,6 @@ RpAtomic *CVehicle::CreateUpgradeAtomic(CBaseModelInfo *pUpgradeModel, const Upg
     return pAtomic;
 }
 
-void CVehicle::RemoveUpgrade(int32 upgrade)
-{
-    RpClumpForAllAtomics((RpClump *)m_pRwObject, RemoveUpgradeCB, (void *)upgrade);
-}
-
 int32 CVehicle::GetUpgrade(int32 upgrade)
 {
     RwObjectIdAssoc upgradeAssoc;
@@ -1587,77 +1711,6 @@ int32 CVehicle::GetUpgrade(int32 upgrade)
         break;
     }
     return -1;
-}
-
-RpAtomic *CVehicle::CreateReplacementAtomic(CBaseModelInfo *pUpgradeModel, RwFrame *pParentFrame, int32 flags,
-                                            bool bDamaged, bool bCreateFrame)
-{
-    if (bDamaged)
-        CDamageAtomicModelInfo::SetCreateDamagedVersion(true);
-    RpAtomic *pAtomic = (RpAtomic *)pUpgradeModel->CreateInstance();
-    pUpgradeModel->AddRef();
-    RwFrame *pFrame = RpAtomicGetFrame(pAtomic);
-    RpClumpAddAtomic((RpClump *)m_pRwObject, pAtomic);
-    if (bCreateFrame)
-    {
-        RwMatrix *pMatrix = RwFrameGetMatrix(pFrame);
-        RwMatrixSetIdentityMacro(pMatrix);
-        RwMatrixUpdate(pMatrix);
-        CVisibilityPlugins::SetFrameHierarchyId(pFrame, 0);
-        RwFrameAddChild(pParentFrame, pFrame);
-    }
-    else
-    {
-        RpAtomicSetFrame(pAtomic, pParentFrame);
-        RwFrameDestroy(pFrame);
-    }
-    CVisibilityPlugins::SetAtomicId(pAtomic, flags & ~VEHICLE_ATOMIC_MASK);
-    if (bDamaged)
-        CVisibilityPlugins::SetAtomicFlag(pAtomic, VEHICLE_ATOMIC_DAMAGED);
-    else
-        CVisibilityPlugins::SetAtomicFlag(pAtomic, VEHICLE_ATOMIC_OK);
-    bool hasAlpha = false;
-    RpGeometryForAllMaterials(RpAtomicGetGeometry(pAtomic), CVehicleModelInfo::HasAlphaMaterialCB, &hasAlpha);
-    if (hasAlpha)
-        CVisibilityPlugins::SetAtomicRenderCallback(pAtomic, CVisibilityPlugins::RenderVehicleHiDetailAlphaCB);
-    else
-        CVisibilityPlugins::SetAtomicRenderCallback(pAtomic, CVisibilityPlugins::RenderVehicleHiDetailCB);
-    CVehicleModelInfo::SetRenderPipelinesCB(pAtomic, NULL);
-    CDamageAtomicModelInfo::SetCreateDamagedVersion(false);
-    return pAtomic;
-}
-
-void CVehicle::AddReplacementUpgrade(int32 modelId, int32 component)
-{
-    RwFrame *pParentFrame = CClumpModelInfo::GetFrameFromId((RpClump *)m_pRwObject, component);
-    int32 flags = 0;
-    RemoveObjectsCB(pParentFrame, &flags);
-    CBaseModelInfo *pUpgradeModel = CModelInfo::GetModelInfo(modelId);
-    CreateReplacementAtomic(pUpgradeModel, pParentFrame, flags, false, false);
-    if (component == CAR_EXHAUST)
-    {
-        if (pHandling->mFlags & MF_DOUBLE_EXHAUST)
-        {
-            RpAtomic *pExtraAtomic = CreateReplacementAtomic(pUpgradeModel, pParentFrame, flags, false, true);
-            RwFrame *pFrame = RpAtomicGetFrame(pExtraAtomic);
-            RwMatrix *pMatrix = RwFrameGetMatrix(pFrame);
-            float xOffset = RwFrameGetMatrix(pParentFrame)->pos.x;
-            pMatrix->pos.x = xOffset * -2.0f;
-            RwMatrixUpdate(pMatrix);
-        }
-    }
-    else if (component == CAR_BUMPFRONT || component == CAR_BUMPREAR)  // the number plates
-    {
-        CVehicleModelInfo *pVehicleModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(m_nModelIndex);
-        CCustomCarPlateMgr::SetupClumpAfterVehicleUpgrade(
-            (RpClump *)m_pRwObject, pVehicleModelInfo->GetCustomPlateMaterial(), pVehicleModelInfo->nCarplateDesign);
-    }
-    if (pUpgradeModel->AsDamageAtomicModelInfoPtr())
-    {
-        CreateReplacementAtomic(pUpgradeModel, pParentFrame, flags, true, false);
-        if (pParentFrame)
-            SetComponentVisibility(pParentFrame, VEHICLE_ATOMIC_OK);
-    }
 }
 
 void CVehicle::RemoveReplacementUpgrade(int32 component)
@@ -1690,104 +1743,6 @@ void CVehicle::RemoveAllUpgrades()
         m_upgrades[i] = -1;
 }
 
-int32 CVehicle::AddVehicleUpgrade(int32 modelId)
-{
-    CAtomicModelInfo *pUpgradeInfo = (CAtomicModelInfo *)CModelInfo::GetModelInfo(modelId);
-    int32 replacing = -1;
-
-    if (!SetVehicleUpgradeFlags(modelId, pUpgradeInfo->GetUpgradeId(), replacing))
-    {
-        int32 modelId2 = CVehicleModelInfo::ms_linkedUpgrades.FindOtherUpgrade(modelId);
-        int32 id = pUpgradeInfo->GetUpgradeId();
-        if (pUpgradeInfo->GetIsReplacementUpgrade())
-        {
-            replacing = GetReplacementUpgrade(id);
-            AddReplacementUpgrade(modelId, id);
-            if (id == 2)
-            {
-                CVehicleModelInfo *pVehicleModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex());
-                m_wheelScale = pVehicleModelInfo->m_wheelScale;
-                AddReplacementUpgrade(modelId, CAR_WHEEL_LF);
-                AddReplacementUpgrade(modelId, CAR_WHEEL_RR);
-                AddReplacementUpgrade(modelId, CAR_WHEEL_LR);
-                if (GetVehicleType() == VEHICLE_TYPE_CAR)
-                {
-                    CAutomobile *pCar = (CAutomobile *)this;
-                    if (modelId == MI_OFFROAD_WHEEL)
-                        pCar->hFlagsLocal |= HF_OFFROAD_ABILITIES;
-                    else if (!(pCar->pHandling->hFlags & HF_OFFROAD_ABILITIES))
-                        pCar->hFlagsLocal &= ~HF_OFFROAD_ABILITIES;
-                }
-            }
-        }
-        else
-        {
-            replacing = GetUpgrade(id);
-            AddUpgrade(modelId, id);
-        }
-        if (modelId2 != -1)
-        {
-            pUpgradeInfo = (CAtomicModelInfo *)CModelInfo::GetModelInfo(modelId2);
-            id = pUpgradeInfo->GetUpgradeId();
-            if (pUpgradeInfo->GetIsReplacementUpgrade())
-                AddReplacementUpgrade(modelId2, id);
-            else
-                AddUpgrade(modelId2, id);
-        }
-    }
-
-    for (int32 i = 0; i < 15; i++)
-    {
-        if (m_upgrades[i] == replacing)
-            m_upgrades[i] = -1;
-        if (m_upgrades[i] == -1)
-        {
-            m_upgrades[i] = modelId;
-            modelId = -1;
-        }
-    }
-    return replacing;
-}
-
-void CVehicle::RemoveVehicleUpgrade(int32 modelId)
-{
-    CAtomicModelInfo *pUpgradeInfo = (CAtomicModelInfo *)CModelInfo::GetModelInfo(modelId);
-
-    if (ClearVehicleUpgradeFlags(modelId, pUpgradeInfo->GetUpgradeId()))
-        return;
-
-    int32 modelId2 = CVehicleModelInfo::ms_linkedUpgrades.FindOtherUpgrade(modelId);
-    int32 id = pUpgradeInfo->GetUpgradeId();
-    if (pUpgradeInfo->GetIsReplacementUpgrade())
-    {
-        RemoveReplacementUpgrade(id);
-        if (id == CAR_WHEEL_RF)
-        {
-            m_wheelScale = 1.0f;
-            RemoveReplacementUpgrade(CAR_WHEEL_LF);
-            RemoveReplacementUpgrade(CAR_WHEEL_RR);
-            RemoveReplacementUpgrade(CAR_WHEEL_LR);
-        }
-    }
-    else
-        RemoveUpgrade(id);
-    if (modelId2 != -1)
-    {
-        pUpgradeInfo = (CAtomicModelInfo *)CModelInfo::GetModelInfo(modelId2);
-        id = pUpgradeInfo->GetUpgradeId();
-        if (pUpgradeInfo->GetIsReplacementUpgrade())
-            RemoveReplacementUpgrade(id);
-        else
-            RemoveUpgrade(id);
-    }
-
-    for (int32 i = 0; i < 15; i++)
-    {
-        if (m_upgrades[i] == modelId)
-            m_upgrades[i] = -1;
-    }
-}
-
 void CVehicle::ProcessCarAlarm()
 {
     if (CarAlarmState == 0 || CarAlarmState == 0xffff)
@@ -1800,38 +1755,6 @@ void CVehicle::ProcessCarAlarm()
     }
     else
         CarAlarmState -= CTimer::GetTimeElapsedInMilliseconds();
-}
-
-bool CVehicle::IsSphereTouchingVehicle(float CenterX, float CenterY, float CenterZ, float Radius)
-{
-    CVector Delta;
-    float RelCoor;
-
-    Delta.x = CenterX - GetPosition().x;
-    Delta.y = CenterY - GetPosition().y;
-    Delta.z = CenterZ - GetPosition().z;
-
-    CColModel &colModel = GetColModel();
-
-    RelCoor = DotProduct(Delta, GetMatrix().GetRight());
-    if (RelCoor < colModel.GetBoundBoxMin().x - Radius)
-        return false;
-    if (RelCoor > colModel.GetBoundBox().m_vecMax.x + Radius)
-        return false;
-
-    RelCoor = DotProduct(Delta, GetMatrix().GetForward());
-    if (RelCoor < colModel.GetBoundBoxMin().y - Radius)
-        return false;
-    if (RelCoor > colModel.GetBoundBox().m_vecMax.y + Radius)
-        return false;
-
-    RelCoor = DotProduct(Delta, GetMatrix().GetUp());
-    if (RelCoor < colModel.GetBoundBoxMin().z - Radius)
-        return false;
-    if (RelCoor > colModel.GetBoundBox().m_vecMax.z + Radius)
-        return false;
-
-    return true;
 }
 
 bool CVehicle::GetSpecialColModel()
@@ -1883,30 +1806,6 @@ void CVehicle::PreRender()
     float envMapCoeff = GetLightingFromCol(false) * 0.4f;
     CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(m_nModelIndex);
     pModelInfo->SetEnvMapCoeff(envMapCoeff);
-}
-
-void CVehicle::DoHeadLightReflectionTwin(CMatrix &matVehicle)
-{
-    CVector lightPosFront =
-        ((CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex()))->GetPosnOnVehicle(VEHICLE_HEADLIGHTS_POSN);
-    CVector groundPos = GetPosition();
-    float frontX = matVehicle.GetForward().x;
-    float frontY = matVehicle.GetForward().y;
-    float lengthR = frontX * frontX + frontY * frontY;
-    if (lengthR != 0.0f)
-        lengthR = CMaths::RecipSqrt(lengthR);
-    frontX *= lengthR;
-    frontY *= lengthR;
-
-    float lightWidth = lightPosFront.x * 4.0f, lightDepth = lightWidth * 2.0f, lightShift = lightDepth + 1.0f;
-    RwTexture *pTexture = gpShadowHeadLightsTex;
-
-    groundPos.x += (lightPosFront.y + lightShift) * frontX;
-    groundPos.y += (lightPosFront.y + lightShift) * frontY;
-    groundPos.z += 2.0f;
-
-    CShadows::StoreCarLightShadow(this, (uintptr_t)this + 22, pTexture, &groundPos, frontX * lightDepth,
-                                  frontY * lightDepth, lightWidth * frontY, -lightWidth * frontX, 45, 45, 45, 7.0f);
 }
 
 // PC negates the angle and adds PI for a front axle, where Android takes it from PI there and negates it otherwise
@@ -1965,6 +1864,32 @@ void CVehicle::SetHasslePosId(int32 posId, bool used)
 void CVehicle::InitWinch(Int32 ArgWinchType)
 {
     WinchType = ArgWinchType;
+}
+
+void CVehicle::UpdateWinch()
+{
+    if (WinchType == WINCHTYPE_NONE)
+        return;
+
+    UInt32 RopeID = (UInt32)this + 29;
+    UInt32 FixedAtNode = 0;
+
+    float RopeZOffset;
+    if (WinchType == WINCHTYPE_RCHELI)
+        RopeZOffset = -0.2f;
+    else
+        RopeZOffset = -0.6f;
+
+    Int32 RopeIndex = CRopes::FindRope(RopeID);
+    if (RopeIndex >= 0)
+    {
+        RopeZOffset += CRopes::aRopes[RopeIndex].m_fWinchHeight * CRopes::aRopes[RopeIndex].m_RopeLength -
+                       (float)((Int32)(CRopes::aRopes[RopeIndex].m_fWinchHeight * 32.0f)) *
+                           CRopes::aRopes[RopeIndex].m_SegmentLength;
+        FixedAtNode = (UInt32)(CRopes::aRopes[RopeIndex].m_fWinchHeight * 32.0f);
+    }
+    CVector RopeBase = GetMatrix() * CVector(0.0f, 0.0f, RopeZOffset);
+    CRopes::RegisterRope(RopeID, WinchType, RopeBase, false, FixedAtNode, true, this, 20000);
 }
 
 void CVehicle::RemoveWinch()
@@ -2486,6 +2411,146 @@ void CVehicle::SelectPlaneWeapon(bool bFireGun, eOrdnanceType iFireOrdnance)
     }
 }
 
+void CVehicle::DoPlaneGunFireFX(CWeapon *weapon, CVector &gunOffset, CVector &wsFirePos, int fxIndex)
+{
+    CVector offset(0.0f, 0.0f, 0.0f);
+
+    if (GetVehicleType() == VEHICLE_TYPE_PLANE)
+    {
+        CPlane *plane = (CPlane *)this;
+        if (plane->m_GunflashFxPtrs == NULL)
+        {
+            plane->m_GunflashFxPtrs = new FxSystem_c *[GetPlaneNumGuns()];
+            for (int i = 0; i < GetPlaneNumGuns(); i++)
+                plane->m_GunflashFxPtrs[i] = NULL;
+        }
+        if (plane->m_GunflashFxPtrs)
+        {
+            if (plane->m_GunflashFxPtrs[fxIndex] == NULL)
+                plane->m_GunflashFxPtrs[fxIndex] = g_fxMan.CreateFxSystem("gunflash", &offset, GetRwMatrix(), false);
+
+            if (plane->m_GunflashFxPtrs[fxIndex])
+            {
+                plane->m_GunflashFxPtrs[fxIndex]->SetOffsetPos(&gunOffset);
+                plane->m_GunflashFxPtrs[fxIndex]->Play();
+            }
+        }
+    }
+    else if (GetVehicleType() == VEHICLE_TYPE_HELI)
+    {
+        CHeli *heli = (CHeli *)this;
+        if (heli->m_GunflashFxPtrs == NULL)
+        {
+            heli->m_GunflashFxPtrs = new FxSystem_c *[GetPlaneNumGuns()];
+            for (int i = 0; i < GetPlaneNumGuns(); i++)
+                heli->m_GunflashFxPtrs[i] = NULL;
+        }
+        if (heli->m_GunflashFxPtrs)
+        {
+            if (heli->m_GunflashFxPtrs[fxIndex] == NULL)
+                heli->m_GunflashFxPtrs[fxIndex] = g_fxMan.CreateFxSystem("gunflash", &offset, GetRwMatrix(), false);
+
+            if (heli->m_GunflashFxPtrs[fxIndex])
+            {
+                heli->m_GunflashFxPtrs[fxIndex]->SetOffsetPos(&gunOffset);
+                heli->m_GunflashFxPtrs[fxIndex]->Play();
+            }
+        }
+    }
+    else
+        return;
+
+    if (s_bPlaneGunsEjectShellCasings)
+        weapon->AddGunshell(this, wsFirePos, CVector2D(0.0f, 0.1f), 0.5f);
+
+    CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, wsFirePos, CVector(0.0f, 0.0f, 0.0f), 3.0f, 0.5f, 0.4f,
+                           0.0f, CPointLights::FOGEFF_OFF, false, NULL);
+}
+
+void CVehicle::FirePlaneGuns()
+{
+    if (GetPlaneNumGuns() != 0 && CTimer::GetTimeInMilliseconds() > TimeOfLastShotFired + GetPlaneGunsRateOfFire())
+    {
+        eWeaponType iWeaponType;
+        bool bDualCannons;
+        bool bSimultaneousFire = true;  // unused: libGTASA's DWARF (9781, const 1)
+        int iShakeFreq;
+
+        // each case sets all three here (the original has no defaults set before the switch)
+        switch (GetModelIndex())
+        {
+        case MODEL_HUNTER:
+        case MODEL_CARGOBOB:
+            bDualCannons = false;
+            iShakeFreq = 160;
+            iWeaponType = WEAPONTYPE_MINIGUN;
+            break;
+        case MODEL_SEASPAR:  // Sea Sparrow
+        case MODEL_RCBARON:  // RC Baron
+        case MODEL_MAVERICK:
+        case MODEL_POLMAV:  // Police Maverick
+            iWeaponType = WEAPONTYPE_M4;
+            bDualCannons = false;
+            iShakeFreq = 92;
+            break;
+        case MODEL_RUSTLER:
+            iWeaponType = WEAPONTYPE_M4;
+            bDualCannons = true;
+            iShakeFreq = 224;
+            m_GunsCycleIndex++;
+            if (m_GunsCycleIndex > 2)
+                m_GunsCycleIndex = 0;
+            break;
+        case MODEL_HYDRA:
+        case MODEL_TORNADO:
+            bDualCannons = true;
+            iShakeFreq = 128;
+            iWeaponType = WEAPONTYPE_MINIGUN;
+            break;
+        default:
+            return;
+        }
+
+        CMatrix &mat = GetMatrix();
+        CWeapon tempWeapon(iWeaponType, 5000);
+        CVector gunOffset = GetPlaneGunsPosition(m_GunsCycleIndex);
+        CVector vecFirePos = mat * gunOffset + m_vecMoveSpeed * CTimer::GetTimeStep();
+        tempWeapon.FireInstantHit(this, &vecFirePos, &vecFirePos, NULL, NULL, NULL, false, false);
+
+        if (bDualCannons)
+        {
+            DoPlaneGunFireFX(&tempWeapon, gunOffset, vecFirePos, m_GunsCycleIndex * 2);
+
+            gunOffset = GetPlaneGunsPosition(m_GunsCycleIndex);
+            gunOffset.x = -gunOffset.x;
+
+            vecFirePos = mat * gunOffset + m_vecMoveSpeed * CTimer::GetTimeStep();
+            tempWeapon.FireInstantHit(this, &vecFirePos, &vecFirePos, NULL, NULL, NULL, false, false);
+
+            DoPlaneGunFireFX(&tempWeapon, gunOffset, vecFirePos, m_GunsCycleIndex * 2 + 1);
+        }
+        else
+            DoPlaneGunFireFX(&tempWeapon, gunOffset, vecFirePos, m_GunsCycleIndex);
+
+        if (GetStatus() == STATUS_PLAYER_REMOTE)
+            CPad::GetPad(0)->StartShake(240, iShakeFreq, 0);
+        else if (pDriver && pDriver->IsPlayer())
+        {
+            if (pDriver->GetPedType() == PEDTYPE_PLAYER1)
+                CPad::GetPad(0)->StartShake(240, iShakeFreq, 0);
+            else if (pDriver->GetPedType() == PEDTYPE_PLAYER2)
+                CPad::GetPad(1)->StartShake(240, iShakeFreq, 0);
+        }
+
+        if (iWeaponType == WEAPONTYPE_MINIGUN)
+            iWeaponType = WEAPONTYPE_M4;
+
+        AudioEngine.ReportWeaponEvent(AUDIO_EVENT_WEAPON_FIRE_PLANE, iWeaponType, this);
+
+        TimeOfLastShotFired = CTimer::GetTimeInMilliseconds();
+    }
+}
+
 void CVehicle::FireUnguidedMissile(eOrdnanceType iType, bool bUseFiringRate)
 {
     uint32 iLastTime = iType == ORDNANCE_TYPE_PRIMARY ? m_LastTimePrimaryFired : m_LastTimeSecondaryFired;
@@ -2604,6 +2669,12 @@ bool8 CVehicle::GetVehicleLightsStatus()
         CPopCycle::m_bCurrentZoneIsGangArea)
         return false;
     return lightsOn;
+}
+
+// empty, as Android's; nothing calls it (6d56a0)
+void CVehicle::DoReverseLightEffect(int32 lightId, CMatrix &matVehicle, bool8 isRight, bool8 forcedOff,
+                                    uint32 nLightFlags, bool8 lightsOn)
+{
 }
 
 float CVehicle::GetDooorAngleOpenRatio(const eDoors doorId) const
@@ -2889,6 +2960,116 @@ void CVehicle::SetupRender()
     CVehicleModelInfo::SetEditableMaterials((RpClump *)GetRwObject());
 }
 
+void CVehicle::SpecialEntityPreCollisionStuff(CPhysical *pPhysical, bool bDoingShift, bool &bSkipTestEntirely,
+                                              bool &bSkipCol, bool &bForceBuildingCol, bool &bForceSoftCol)
+{
+    if (pPhysical->GetIsTypePed() && ((CPed *)pPhysical)->m_nPedFlags.bKnockedOffBike &&
+        ((CPed *)pPhysical)->m_pMyVehicle == this)
+    {
+        bSkipTestEntirely = true;
+    }
+    else if (m_nPhysicalFlags.bFlyer && GetStatus() != STATUS_PLAYER && GetStatus() != STATUS_PLAYER_REMOTE &&
+             pPhysical->DoesNotCollideWithFlyers())
+    {
+        bSkipTestEntirely = true;
+    }
+    else if (m_pNOCollisionVehicle == pPhysical || pPhysical->m_pNOCollisionVehicle == this)
+    {
+        bSkipCol = true;
+        m_nPhysicalFlags.bSkipLineCol = true;
+    }
+    else if (m_pAttachToEntity == pPhysical)
+    {
+        bSkipCol = true;
+    }
+    else if (pPhysical->m_pAttachToEntity == this)
+    {
+        bSkipTestEntirely = true;
+        m_nPhysicalFlags.bSkipLineCol = true;
+    }
+    else if (m_nPhysicalFlags.bInfiniteMass && pPhysical->m_nPhysicalFlags.bInfiniteMass)
+    {
+        bSkipTestEntirely = true;
+    }
+    else if (GetIsStuck() && pPhysical->GetIsTypeVehicle() && pPhysical->m_nPhysicalFlags.bInfiniteMass &&
+             !pPhysical->m_nPhysicalFlags.bInfiniteMassFixed)
+    {
+        bSkipCol = true;
+        m_nPhysicalFlags.bSkipLineCol = true;
+    }
+    else if (pPhysical->m_nPhysicalFlags.bDoorPhysics || pPhysical->m_nPhysicalFlags.bHangingPhysics ||
+             pPhysical->m_nPhysicalFlags.bPoolBallPhysics)
+    {
+        if (bDoingShift)
+            bSkipCol = true;
+        else if (GetIsStuck() || pPhysical->GetIsStuck())
+            bForceSoftCol = true;
+    }
+    else if (pPhysical->GetIsTypeObject())
+    {
+        CObject *pObject = (CObject *)pPhysical;
+
+        if (pObject->m_nObjectFlags.bLampPostCollision && pObject->GetMatrix().GetUp().z < 0.66f)
+        {
+            bSkipTestEntirely = true;
+            pObject->m_pNOCollisionVehicle = this;
+        }
+        else if (pObject->GetModelIndex() >= 374 && pObject->GetModelIndex() <= 381)
+        {
+            bSkipTestEntirely = true;
+        }
+        else if (pObject->ObjectCreatedBy == TEMP_OBJECT || pObject->m_nObjectFlags.bHasExploded ||
+                 !pObject->GetIsStatic())
+        {
+            if (GetModelIndex() == MODEL_DUMPER || GetModelIndex() == MODEL_DOZER || GetModelIndex() == MODEL_FORKLIFT)
+            {
+                if (GetIsStuck() || pObject->GetIsStuck())
+                    bForceSoftCol = true;
+            }
+            else if (pObject->m_nCollisionDamageEffect < D_EFFECT_SMASH_COMPLETELY &&
+                     GetBaseVehicleType() != VEHICLE_TYPE_BIKE)
+            {
+                CColModel &objCol = pObject->GetColModel();
+                if (objCol.GetBoundBoxMax().x < 1.0f && objCol.GetBoundBoxMax().y < 1.0f &&
+                    objCol.GetBoundBoxMax().z < 1.0f)
+                {
+                    CMatrix matInv;
+                    CVector vecCentre = objCol.GetBoundBoxMax() - objCol.GetBoundBoxMin();
+                    vecCentre = pObject->GetMatrix() * vecCentre;
+                    if (GetPosition().z > vecCentre.z)
+                        bSkipCol = true;
+                    else
+                    {
+                        matInv = Invert(GetMatrix(), matInv);
+                        if ((matInv * vecCentre).z < 0.0f)
+                            bSkipCol = true;
+                    }
+                }
+            }
+        }
+
+        if (!bSkipCol && !bSkipTestEntirely && !bForceSoftCol && pObject->GetIsStuck())
+            bForceBuildingCol = true;
+    }
+    else if (pPhysical->GetModelIndex() == MODEL_RCBANDIT || pPhysical->GetModelIndex() == MODEL_RCTIGER ||
+             pPhysical->GetModelIndex() == MODEL_RCCAM ||
+             ((GetModelIndex() == MODEL_RCBANDIT || GetModelIndex() == MODEL_RCTIGER || GetModelIndex() == MODEL_RCCAM) &&
+              (pPhysical->GetIsTypeVehicle() || pPhysical->GetIsTypePed())))
+    {
+        bSkipCol = true;
+        m_nPhysicalFlags.bSkipLineCol = true;
+    }
+    else if (pPhysical == m_pTowingVehicle || pPhysical == m_pVehicleBeingTowed)
+    {
+        m_nPhysicalFlags.bSkipLineCol = true;
+        bForceSoftCol = true;
+    }
+    else if (pPhysical->GetIsStuck())
+    {
+        bForceBuildingCol = true;
+    }
+}
+
 void CVehicle::SetModelIndex(uint32 index)
 {
     CEntity::SetModelIndex(index);
@@ -2928,6 +3109,191 @@ void CVehicle::SetModelIndex(uint32 index)
     case MODEL_TORNADO:
         m_SelectedWeapon = SELECTEDWEAPON_HSMISSILES;
         break;
+    }
+}
+
+// fMassRot's second quotient and the traction loss's factor are in parentheses (as in ProcessBikeWheel, they decide
+// the x87 scheduling round ApplyMoveForce's argument and the order of the second DotProduct's products). PC differs
+// from Android in: both stop speeds start at 0.0f with no else arms setting them; bDriving is set by an if/else on
+// bBraking (Android's `!bBraking && ...` puts this in ebp and pWheelState in ebx, the other way round); -fBurstTyreMod
+// is fBurstTyreMod * -1.0f; the stop speed test takes the forward one first; the normalising test is <= 0.0f with the
+// 1.0f arm first; fMassRot divides by m_fMass itself.
+void CVehicle::ProcessWheel(CVector &vecForward, CVector &vecRight, CVector &vecSpeed, CVector &vecOffset,
+                            int32 nNoOfContactWheels, float fDriveAcceleration, float fDriveDeceleration,
+                            float fAdhesiveLimit, char WheelNum, float *pWheelPitchIncrement, tWheelState *pWheelState,
+                            uint16 nWheelDamage)
+{
+    static bool bAlreadySkidding = false;
+    static bool bBraking = false;
+    static bool bDriving = false;
+    float fStopSpeedAlongForward = 0.0f, fStopSpeedAlongRight = 0.0f;
+
+    float fSpeedAlongForward = DotProduct(vecSpeed, vecForward);
+
+    bBraking = fDriveDeceleration != 0.0f;
+
+    if (bBraking)
+        bDriving = false;
+    else
+        bDriving = fDriveAcceleration != 0.0f;
+
+    fAdhesiveLimit *= CTimer::GetTimeStep();
+
+    if (*pWheelState != WS_ROLLING)
+    {
+        bAlreadySkidding = true;
+        fAdhesiveLimit *= pHandling->fTractionLoss;
+        if (*pWheelState == WS_SPINNING && (GetStatus() == STATUS_PLAYER || GetStatus() == STATUS_PLAYER_REMOTE))
+        {
+            fAdhesiveLimit *= (1.0f - CMaths::Abs(m_fGasPedal) * WS_ALREADY_SPINNING_LOSS);
+        }
+    }
+
+    *pWheelState = WS_ROLLING;
+
+    float fSpeedAlongRight = DotProduct(vecSpeed, vecRight);
+    if (fSpeedAlongRight != 0.0f)
+    {
+        fStopSpeedAlongRight = -fSpeedAlongRight / nNoOfContactWheels;
+
+        if (nWheelDamage == 1)
+            fStopSpeedAlongRight += MIN(fSpeedAlongForward, fBurstSpeedMax) *
+                                    CGeneral::GetRandomNumberInRange(fBurstTyreMod * -1.0f, fBurstTyreMod);
+    }
+
+    if (bDriving)
+    {
+        fStopSpeedAlongForward = fDriveAcceleration;
+
+        if (fStopSpeedAlongRight > 0.0f)
+        {
+            if (fStopSpeedAlongRight > fAdhesiveLimit)
+                fStopSpeedAlongRight = fAdhesiveLimit;
+        }
+        else
+        {
+            if (fStopSpeedAlongRight < -fAdhesiveLimit)
+                fStopSpeedAlongRight = -fAdhesiveLimit;
+        }
+    }
+    else if (fSpeedAlongForward != 0.0f)
+    {
+        fStopSpeedAlongForward = -fSpeedAlongForward / nNoOfContactWheels;
+
+        if (!bBraking && CMaths::Abs(GetGasPedal()) < 0.01f)
+        {
+            if (GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
+                fDriveDeceleration = mod_HandlingManager.m_fWheelFriction * 0.6f / (pHandling->fMass + 200.0f);
+            else if (GetVehicleType() == VEHICLE_TYPE_PLANE)
+                fDriveDeceleration = 0.0f;
+            else if (pHandling->fMass < 500.0f)
+                fDriveDeceleration = mod_HandlingManager.m_fWheelFriction * 0.1f / pHandling->fMass;
+            else if (GetModelIndex() == MODEL_RCBANDIT)
+                fDriveDeceleration = mod_HandlingManager.m_fWheelFriction * 0.2f / pHandling->fMass;
+            else
+                fDriveDeceleration = mod_HandlingManager.m_fWheelFriction / pHandling->fMass;
+        }
+
+        if (fDriveDeceleration <= fAdhesiveLimit)
+        {
+            if (fStopSpeedAlongForward > 0.0f)
+            {
+                if (fStopSpeedAlongForward > fDriveDeceleration)
+                    fStopSpeedAlongForward = fDriveDeceleration;
+            }
+            else
+            {
+                if (fStopSpeedAlongForward < -fDriveDeceleration)
+                    fStopSpeedAlongForward = -fDriveDeceleration;
+            }
+        }
+        else
+        {
+            if (CMaths::Abs(fSpeedAlongForward) > 0.005f)
+                *pWheelState = WS_LOCKED;
+        }
+    }
+
+    float fAdhesiveLimitSqr = CMaths::Sqr(fAdhesiveLimit);
+    float fMagnitudeSqr = CMaths::Sqr(fStopSpeedAlongRight) + CMaths::Sqr(fStopSpeedAlongForward);
+
+    if (fMagnitudeSqr > fAdhesiveLimitSqr)
+    {
+        if (*pWheelState != WS_LOCKED)
+        {
+            float fSpinupLimit = WS_TRAC_FRAC_LIMIT;
+            if (fSpeedAlongForward > 0.15f && (WheelNum == 0 || WheelNum == 2))
+                fSpinupLimit *= 2.0f;
+
+            if (bDriving && CMaths::Abs(fStopSpeedAlongForward) > fAdhesiveLimit * fSpinupLimit)
+                *pWheelState = WS_SPINNING;
+            else
+                *pWheelState = WS_SKIDDING;
+        }
+
+        float fPercentageUsed = pHandling->fTractionLoss;
+        if (bAlreadySkidding)
+            fPercentageUsed = 1.0f;
+        else if (*pWheelState == WS_SPINNING && (GetStatus() == STATUS_PLAYER || GetStatus() == STATUS_PLAYER_REMOTE))
+            fPercentageUsed *= 1.0f - CMaths::Abs(m_fGasPedal) * WS_ALREADY_SPINNING_LOSS;
+
+        float fMagnitude = fAdhesiveLimit / CMaths::Sqrt(fMagnitudeSqr) * fPercentageUsed;
+        fStopSpeedAlongForward *= fMagnitude;
+        fStopSpeedAlongRight *= fMagnitude;
+    }
+
+    if (fStopSpeedAlongForward != 0.0f || fStopSpeedAlongRight != 0.0f)
+    {
+        CVector vecSpeed = vecRight * fStopSpeedAlongRight + vecForward * fStopSpeedAlongForward;
+        CVector vecRotSpeed = vecSpeed;
+        bool bUseAltRotSpeed = false;
+
+        if (pHandling->fSuspensionAntiDive > 0.0f)
+        {
+            if (bBraking)
+            {
+                bUseAltRotSpeed = true;
+                vecRotSpeed -= fStopSpeedAlongForward * (vecForward * pHandling->fSuspensionAntiDive);
+            }
+            else if (bDriving)
+            {
+                bUseAltRotSpeed = true;
+                vecRotSpeed -= fStopSpeedAlongForward * (vecForward * (pHandling->fSuspensionAntiDive * 0.5f));
+            }
+        }
+
+        CVector vecNormalisedSpeed = vecSpeed;
+        CVector vecNormalisedRotSpeed = vecRotSpeed;
+
+        float fSpeedAlongNormal = vecSpeed.Magnitude();
+        float fRotSpeedAlongNormal = fSpeedAlongNormal;
+        if (bUseAltRotSpeed)
+            fRotSpeedAlongNormal = vecRotSpeed.Magnitude();
+
+        if (fSpeedAlongNormal <= 0.0f)
+            vecNormalisedSpeed.x = 1.0f;
+        else
+            vecNormalisedSpeed = vecNormalisedSpeed / fSpeedAlongNormal;
+
+        if (!bUseAltRotSpeed)
+            vecNormalisedRotSpeed = vecNormalisedSpeed;
+        else if (fRotSpeedAlongNormal <= 0.0f)
+            vecNormalisedRotSpeed.x = 1.0f;
+        else
+            vecNormalisedRotSpeed = vecNormalisedRotSpeed / fRotSpeedAlongNormal;
+
+        float fMass = m_fMass;
+        float fMassRot =
+            1.0f / (1.0f / m_fMass + CrossProduct(vecOffset, vecNormalisedRotSpeed).MagnitudeSqr() / m_fTurnMass);
+
+        float fImpulseMagnitude = fSpeedAlongNormal * fMass;
+        float fImpulseMagnitudeRot = fRotSpeedAlongNormal * fMassRot;
+
+        CVector vecForce = vecNormalisedSpeed * fImpulseMagnitude;
+        CVector vecForceRot = vecNormalisedRotSpeed * fImpulseMagnitudeRot;
+
+        ApplyMoveForce(vecForce);
+        ApplyTurnForce(vecForceRot, vecOffset);
     }
 }
 
@@ -3184,134 +3550,6 @@ void CVehicle::SetComponentRotation(RwFrame *pFrame, int32 nAxis, float fAngle, 
     matrix.UpdateRW();
 }
 
-void CVehicle::AddUpgrade(int32 modelId, int32 upgrade)
-{
-    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex());
-    CBaseModelInfo *pUpgradeModel = CModelInfo::GetModelInfo(modelId);
-    UpgradePosnDesc *pUpgradeDesc = &pModelInfo->GetUpgradeDescriptor((VehicleUpgradePosn)upgrade);
-    RwFrame *pParentFrame = CClumpModelInfo::GetFrameFromId((RpClump *)m_pRwObject, pUpgradeDesc->parentCompId);
-
-    RemoveUpgrade(upgrade);
-    CreateUpgradeAtomic(pUpgradeModel, pUpgradeDesc, pParentFrame, false);
-
-    if (pUpgradeDesc->parentCompId == 1)
-        return;
-
-    if (upgrade == VEH_UPGRADE_BONNET &&
-        pModelInfo->GetUpgradeDescriptor(VEH_UPGRADE_BONNET_DAMAGED).parentCompId != -1)
-        pUpgradeDesc = &pModelInfo->GetUpgradeDescriptor(VEH_UPGRADE_BONNET_DAMAGED);
-    else if (upgrade == VEH_UPGRADE_BONNET_LEFT &&
-             pModelInfo->GetUpgradeDescriptor(VEH_UPGRADE_BONNET_LEFT_DAMAGED).parentCompId != -1)
-        pUpgradeDesc = &pModelInfo->GetUpgradeDescriptor(VEH_UPGRADE_BONNET_LEFT_DAMAGED);
-    else if (upgrade == VEH_UPGRADE_BONNET_RIGHT &&
-             pModelInfo->GetUpgradeDescriptor(VEH_UPGRADE_BONNET_RIGHT_DAMAGED).parentCompId != -1)
-        pUpgradeDesc = &pModelInfo->GetUpgradeDescriptor(VEH_UPGRADE_BONNET_RIGHT_DAMAGED);
-    else if (upgrade == VEH_UPGRADE_SPOILER &&
-             pModelInfo->GetUpgradeDescriptor(VEH_UPGRADE_SPOILER_DAMAGED).parentCompId != -1)
-        pUpgradeDesc = &pModelInfo->GetUpgradeDescriptor(VEH_UPGRADE_SPOILER_DAMAGED);
-    else if (upgrade == VEH_UPGRADE_FRONTLIGHTS &&
-             pModelInfo->GetUpgradeDescriptor(VEH_UPGRADE_FRONTLIGHTS_DAMAGED).parentCompId != -1)
-        pUpgradeDesc = &pModelInfo->GetUpgradeDescriptor(VEH_UPGRADE_FRONTLIGHTS_DAMAGED);
-    CreateUpgradeAtomic(pUpgradeModel, pUpgradeDesc, pParentFrame, true);
-
-    if (pParentFrame)
-        SetComponentVisibility(pParentFrame, 1);
-
-    CVehicleModelInfo *pVehicleModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex());
-    CCustomCarPlateMgr::SetupClumpAfterVehicleUpgrade(
-        (RpClump *)m_pRwObject, pVehicleModelInfo->GetCustomPlateMaterial(), pVehicleModelInfo->nCarplateDesign);
-}
-
-void CVehicle::PossiblyDropFreeFallBombForPlayer(eOrdnanceType iType, bool bUseFiringRate)
-{
-    uint32 iLastTime = iType == ORDNANCE_TYPE_PRIMARY ? m_LastTimePrimaryFired : m_LastTimeSecondaryFired;
-    if (!bUseFiringRate || CTimer::GetTimeInMilliseconds() > iLastTime + GetPlaneOrdnanceRateOfFire(iType))
-    {
-        CVector vecFirePos = GetPosition();
-        CVector vecOffset = GetPlaneOrdnancePosition(iType);
-        if (m_OrdnanceCycleIndex)
-            vecOffset.x = -vecOffset.x;
-        m_OrdnanceCycleIndex = m_OrdnanceCycleIndex == 0;
-        vecFirePos += vecOffset;
-        CProjectileInfo::AddProjectile(this, WEAPONTYPE_FREEFALL_BOMB, vecFirePos, 0.0f, &GetMatrix().GetForward(),
-                                       NULL);
-        int iShakeFreq = 160;
-        if (pDriver && pDriver->IsPlayer())
-        {
-            if (pDriver->GetPedType() == PEDTYPE_PLAYER1)
-                CPad::GetPad(0)->StartShake(240, iShakeFreq, 0);
-            else if (pDriver->GetPedType() == PEDTYPE_PLAYER2)
-                CPad::GetPad(1)->StartShake(240, iShakeFreq, 0);
-        }
-        if (iType == ORDNANCE_TYPE_PRIMARY)
-            m_LastTimePrimaryFired = CTimer::GetTimeInMilliseconds();
-        else
-            m_LastTimeSecondaryFired = CTimer::GetTimeInMilliseconds();
-    }
-}
-
-void CVehicle::DoHeadLightReflectionSingle(CMatrix &matVehicle, bool8 isRight)
-{
-    CVector lightPos =
-        ((CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex()))->GetPosnOnVehicle(VEHICLE_HEADLIGHTS_POSN);
-    if (!isRight)
-        lightPos.x = -lightPos.x;
-
-    CVector groundPos = GetPosition();
-    float frontX = matVehicle.GetForward().x;
-    float frontY = matVehicle.GetForward().y;
-    float lengthR = frontX * frontX + frontY * frontY;
-    if (lengthR != 0.0f)
-        lengthR = CMaths::RecipSqrt(lengthR);
-    frontX *= lengthR;
-    frontY *= lengthR;
-
-    float rightX = matVehicle.GetRight().x;
-    float rightY = matVehicle.GetRight().y;
-    lengthR = rightX * rightX + rightY * rightY;
-    if (lengthR != 0.0f)
-        lengthR = CMaths::RecipSqrt(lengthR);
-    rightX *= lengthR;
-    rightY *= lengthR;
-
-    float lightWidth, lightDepth, lightShift;
-    RwTexture *pTexture = gpShadowHeadLightsTex2;
-    lightWidth = CMaths::Abs(lightPos.x) * 4.0f;
-    if (GetVehicleType() == VEHICLE_TYPE_BIKE || GetModelIndex() == MODEL_QUAD)
-        lightWidth = 1.25f;
-    lightDepth = lightWidth * 2.0f;
-    lightShift = lightDepth + 1.0f;
-
-    groundPos.x += (lightPos.y + lightShift) * frontX;
-    groundPos.y += (lightPos.y + lightShift) * frontY;
-    groundPos.z += 2.0f;
-    groundPos.x += lightPos.x * rightX;
-    groundPos.y += lightPos.x * rightY;
-
-    CShadows::StoreCarLightShadow(this, (uintptr_t)this + 22, pTexture, &groundPos, frontX * lightDepth,
-                                  frontY * lightDepth, frontY * lightWidth, -lightWidth * frontX, 45, 45, 45, 7.0f);
-}
-
-void CVehicle::DoHeadLightReflection(CMatrix &matVehicle, uint32 nLightFlags, bool8 doLeft, bool8 doRight)
-{
-    if (nLightFlags & 1)
-    {
-        if (doLeft && doRight)
-            DoHeadLightReflectionTwin(matVehicle);
-        else if (doLeft)
-            DoHeadLightReflectionSingle(matVehicle, false);
-        else if (doRight)
-            DoHeadLightReflectionSingle(matVehicle, true);
-    }
-    else
-    {
-        if (GetModelIndex() == MODEL_COMBINE)
-            DoHeadLightReflectionTwin(matVehicle);
-        else
-            DoHeadLightReflectionSingle(matVehicle, true);
-    }
-}
-
 bool IsVehiclePointerValid(CVehicle *pVeh)
 {
     if (!IsVehiclePointerValid_NotInWorld(pVeh))
@@ -3413,88 +3651,6 @@ void CVehicle::ProcessWeapons()
     }
 }
 
-// The original reads CPlane's 31-bit LOS time as a flag and stores `now > 1` into it, as Android has it: the read is a
-// `< 1` (cmp 1 / sbb / neg; `== 0` gives neg / sbb / inc) with the 0 set in an else
-CEntity *CVehicle::ScanAndMarkTargetForHeatSeekingMissile(CEntity *pPreferredExistingTarget)
-{
-    CEntity *pTarget = CWeapon::PickTargetForHeatSeekingMissile(GetPosition(), GetMatrix().GetForward(), 1.2f, this,
-                                                                true, pPreferredExistingTarget);
-    uint32 iLastLosTime;
-    CPlane *plane = NULL;
-    if (GetVehicleType() == VEHICLE_TYPE_PLANE)
-    {
-        plane = (CPlane *)this;
-        iLastLosTime = plane->m_LastHSMissileLOSTime < 1;
-    }
-    else
-        iLastLosTime = 0;
-    bool bLOS = true;
-    if (pTarget && CTimer::GetTimeInMilliseconds() - iLastLosTime > 1000)
-    {
-        bool bThisUsesCollision = m_nFlags.bUsesCollision;
-        bool bTargetUsesCollision = pTarget->m_nFlags.bUsesCollision;
-        m_nFlags.bUsesCollision = false;
-        pTarget->m_nFlags.bUsesCollision = false;
-        bLOS = CWorld::GetIsLineOfSightClear(GetPosition(), pTarget->GetPosition(), true, true, false, true, false,
-                                             true, false);
-        m_nFlags.bUsesCollision = bThisUsesCollision;
-        pTarget->m_nFlags.bUsesCollision = bTargetUsesCollision;
-        if (plane)
-        {
-            plane->m_LastHSMissileLOSTime = CTimer::GetTimeInMilliseconds() > 1;
-            plane->m_bLastHSMissileLOS = bLOS;
-        }
-    }
-    else
-    {
-        if (plane)
-            bLOS = plane->m_bLastHSMissileLOS;
-    }
-
-    if (!bLOS)
-        pTarget = NULL;
-
-    if (pTarget && GetStatus() == STATUS_PLAYER)
-    {
-        CWeaponEffects::MarkTarget(0, pTarget->GetPosition(), 255, 255, 255, 100, 1.3f, TARGET_FLIGHT);
-    }
-    else
-    {
-        CWeaponEffects::ClearCrossHairImmediately(0);
-    }
-    return pTarget;
-}
-
-void CVehicle::FireHeatSeakingMissile(CEntity *pTarget, eOrdnanceType iType, bool bUseFiringRate)
-{
-    uint32 iLastTime = iType == ORDNANCE_TYPE_PRIMARY ? m_LastTimePrimaryFired : m_LastTimeSecondaryFired;
-    if (!bUseFiringRate || CTimer::GetTimeInMilliseconds() > iLastTime + GetPlaneOrdnanceRateOfFire(iType))
-    {
-        CVector vecFirePos = GetPosition();
-        CVector vecOffset = GetPlaneOrdnancePosition(iType);
-        if (m_OrdnanceCycleIndex)
-            vecOffset.x = -vecOffset.x;
-        m_OrdnanceCycleIndex = m_OrdnanceCycleIndex == 0;
-        vecOffset += MAX(0.0f, DotProduct(m_vecMoveSpeed, GetMatrix().GetForward())) * GetMatrix().GetForward() *
-                     CTimer::GetTimeStep();
-        vecFirePos += vecOffset;
-        CVector fireDir = GetMatrix().GetForward();
-        CProjectileInfo::AddProjectile(this, WEAPONTYPE_ROCKET_HS, vecFirePos, 0.0f, &fireDir, pTarget);
-        int iShakeFreq = 160;
-        if (pDriver && pDriver->IsPlayer())
-        {
-            if (pDriver->GetPedType() == PEDTYPE_PLAYER1)
-                CPad::GetPad(0)->StartShake(240, iShakeFreq, 0);
-            else if (pDriver->GetPedType() == PEDTYPE_PLAYER2)
-                CPad::GetPad(1)->StartShake(240, iShakeFreq, 0);
-        }
-        if (iType == ORDNANCE_TYPE_PRIMARY)
-            m_LastTimePrimaryFired = CTimer::GetTimeInMilliseconds();
-        else
-            m_LastTimeSecondaryFired = CTimer::GetTimeInMilliseconds();
-    }
-}
-
 void *CVehicle::operator new(size_t nSize)
 {
     return CPools::GetVehiclePool().New();
@@ -3520,555 +3676,6 @@ bool IsVehiclePointerValid_NotInWorld(CVehicle *pVeh)
     return CPools::GetVehiclePool().IsValidPtr(pVeh);
 }
 
-void DestroyVehicleAndDriverAndPassengers(CVehicle *pVehicle)
-{
-    Int32 Passenger;
-
-    if (pVehicle->pDriver)
-    {
-        if (!CGameLogic::IsCoopGameGoingOn())
-            CDarkel::RegisterKillByPlayer(pVehicle->pDriver, WEAPONTYPE_UNIDENTIFIED, false, 0);
-        pVehicle->pDriver->FlagToDestroyWhenNextProcessed();
-    }
-
-    for (Passenger = 0; Passenger < pVehicle->m_nMaxPassengers; Passenger++)
-    {
-        if (pVehicle->pPassengers[Passenger])
-        {
-            if (!CGameLogic::IsCoopGameGoingOn())
-                CDarkel::RegisterKillByPlayer(pVehicle->pPassengers[Passenger], WEAPONTYPE_UNIDENTIFIED, false, 0);
-            pVehicle->pPassengers[Passenger]->FlagToDestroyWhenNextProcessed();
-        }
-    }
-
-    CWorld::Remove(pVehicle);
-    delete pVehicle;
-}
-
-// PC sets the model to 0 before the big ped's clothes and tests for the model not being loaded first
-void CVehicle::FillVehicleWithPeds(bool bBigPeds)
-{
-    CPed *pNewPed;
-    int32 i;
-    bool bAddOne;
-    int32 MI;
-    CPlayerPed *pPlayer = CWorld::Players[0].pPed;
-    if (bBigPeds)
-    {
-        MI = 0;
-        CStats::SetStatValue(FAT, 1000.0f);
-        pPlayer->GetPlayerData()->m_pClothes->SetModel("afro", CLOTHES_HEAD);
-        CClothes::RebuildPlayer(pPlayer, false);
-    }
-    else
-        MI = MODEL_WMOST;
-    for (i = -1; i < m_nMaxPassengers; i++)
-    {
-        // starts false, as libGTASA's DWARF has it (const 0; Android's `= true` then `= false` gives const 1), with
-        // libGTASA's rows: the slot test alone (11113), the driver test two lines on with `!(` ahead of its pDriver
-        // (11115:10, the `&&` at 18), and the else's store before the next test (11123, eight lines on)
-        bAddOne = false;
-        if (i == -1)
-        {
-            if (!(pDriver && pDriver == pPlayer))
-                bAddOne = true;
-        }
-        else
-            bAddOne = true;
-
-        if (bAddOne)
-        {
-            if (!CStreaming::HasModelLoaded(MI))
-                CStreaming::RequestModel(MI, STRFLAG_FORCE_LOAD);
-            else
-            {
-                pNewPed = CPopulation::AddPed(PEDTYPE_CIVFEMALE, MI, GetPosition(), false);
-                if (i == -1)
-                {
-                    if (pDriver)
-                        delete pDriver;
-                    CCarEnterExit::SetPedInCarDirect(pNewPed, this, 0, true);
-                }
-                else
-                {
-                    if (pPassengers[i])
-                        delete pPassengers[i];
-                    int door = CCarEnterExit::ComputeTargetDoorToEnterAsPassenger(*this, i);
-                    CCarEnterExit::SetPedInCarDirect(pNewPed, this, door, false);
-                }
-            }
-        }
-    }
-}
-
-void CVehicle::AddWaterSplashParticles()
-{
-    CVector vec = TheCamera.GetPosition() - GetPosition();
-    if (vec.MagnitudeSqr() > 100.0)
-        return;
-
-    CVehicleModelInfo *pModelInfo;
-    CColModel *pColModel = &GetColModel();
-    CCollisionData *pColData = pColModel->GetCollisionData();
-    int32 numTr = pColData->m_nNoOfTriangles;
-    for (int32 i = 0; i < numTr; i++)
-    {
-        CVector v1, v2, v3;
-        pColData->GetTrianglePoint(v1, pColData->m_pTriangleArray[i].m_nIndex1);
-        CVector p1 = GetMatrix() * v1;
-        pColData->GetTrianglePoint(v2, pColData->m_pTriangleArray[i].m_nIndex2);
-        CVector p2 = GetMatrix() * v2;
-        pColData->GetTrianglePoint(v3, pColData->m_pTriangleArray[i].m_nIndex3);
-        CVector p3 = GetMatrix() * v3;
-
-        FxPrtMult_c fxMults(1.0f, 1.0f, 1.0f, 0.35f, 0.02f, 0.0f, 0.03f);
-
-        CVector p12 = p2 - p1;
-        CVector p23 = p3 - p2;
-        // The count includes the 1 (cl 13 turns `1 + ftol(Rain * 2)` into the original's `1 - ftol(Rain * -2)`), where
-        // Android tests j <= splashCount. libGTASA's row for this line has the conversion 30 characters in and the
-        // multiply at 45, as `1 + int32(` puts them (clang folds the add into the loop test, so it has no column).
-        int32 splashCount = 1 + int32(CWeather::Rain * 2.0f);
-        for (int32 j = 0; j < splashCount; j++)
-        {
-            float alpha = CGeneral::GetRandomNumberInRange(0.0f, 1.0f);
-            float beta = CGeneral::GetRandomNumberInRange(0.0f, alpha);
-            CVector pos = p1 + alpha * p12 + beta * p23;
-            RwV3d zeroVec = {0.0f, 0.0f, 0.0f};
-            g_fx.m_fxSysSplash->AddParticle(&pos, &zeroVec, 0.0f, &fxMults, -1.0f, 1.2f, 0.6f, false);
-        }
-    }
-}
-
-void CVehicle::DoPlaneGunFireFX(CWeapon *weapon, CVector &gunOffset, CVector &wsFirePos, int fxIndex)
-{
-    CVector offset(0.0f, 0.0f, 0.0f);
-
-    if (GetVehicleType() == VEHICLE_TYPE_PLANE)
-    {
-        CPlane *plane = (CPlane *)this;
-        if (plane->m_GunflashFxPtrs == NULL)
-        {
-            plane->m_GunflashFxPtrs = new FxSystem_c *[GetPlaneNumGuns()];
-            for (int i = 0; i < GetPlaneNumGuns(); i++)
-                plane->m_GunflashFxPtrs[i] = NULL;
-        }
-        if (plane->m_GunflashFxPtrs)
-        {
-            if (plane->m_GunflashFxPtrs[fxIndex] == NULL)
-                plane->m_GunflashFxPtrs[fxIndex] = g_fxMan.CreateFxSystem("gunflash", &offset, GetRwMatrix(), false);
-
-            if (plane->m_GunflashFxPtrs[fxIndex])
-            {
-                plane->m_GunflashFxPtrs[fxIndex]->SetOffsetPos(&gunOffset);
-                plane->m_GunflashFxPtrs[fxIndex]->Play();
-            }
-        }
-    }
-    else if (GetVehicleType() == VEHICLE_TYPE_HELI)
-    {
-        CHeli *heli = (CHeli *)this;
-        if (heli->m_GunflashFxPtrs == NULL)
-        {
-            heli->m_GunflashFxPtrs = new FxSystem_c *[GetPlaneNumGuns()];
-            for (int i = 0; i < GetPlaneNumGuns(); i++)
-                heli->m_GunflashFxPtrs[i] = NULL;
-        }
-        if (heli->m_GunflashFxPtrs)
-        {
-            if (heli->m_GunflashFxPtrs[fxIndex] == NULL)
-                heli->m_GunflashFxPtrs[fxIndex] = g_fxMan.CreateFxSystem("gunflash", &offset, GetRwMatrix(), false);
-
-            if (heli->m_GunflashFxPtrs[fxIndex])
-            {
-                heli->m_GunflashFxPtrs[fxIndex]->SetOffsetPos(&gunOffset);
-                heli->m_GunflashFxPtrs[fxIndex]->Play();
-            }
-        }
-    }
-    else
-        return;
-
-    if (s_bPlaneGunsEjectShellCasings)
-        weapon->AddGunshell(this, wsFirePos, CVector2D(0.0f, 0.1f), 0.5f);
-
-    CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, wsFirePos, CVector(0.0f, 0.0f, 0.0f), 3.0f, 0.5f, 0.4f,
-                           0.0f, CPointLights::FOGEFF_OFF, false, NULL);
-}
-
-void CVehicle::FirePlaneGuns()
-{
-    if (GetPlaneNumGuns() != 0 && CTimer::GetTimeInMilliseconds() > TimeOfLastShotFired + GetPlaneGunsRateOfFire())
-    {
-        eWeaponType iWeaponType;
-        bool bDualCannons;
-        bool bSimultaneousFire = true;  // unused: libGTASA's DWARF (9781, const 1)
-        int iShakeFreq;
-
-        // each case sets all three here (the original has no defaults set before the switch)
-        switch (GetModelIndex())
-        {
-        case MODEL_HUNTER:
-        case MODEL_CARGOBOB:
-            bDualCannons = false;
-            iShakeFreq = 160;
-            iWeaponType = WEAPONTYPE_MINIGUN;
-            break;
-        case MODEL_SEASPAR:  // Sea Sparrow
-        case MODEL_RCBARON:  // RC Baron
-        case MODEL_MAVERICK:
-        case MODEL_POLMAV:  // Police Maverick
-            iWeaponType = WEAPONTYPE_M4;
-            bDualCannons = false;
-            iShakeFreq = 92;
-            break;
-        case MODEL_RUSTLER:
-            iWeaponType = WEAPONTYPE_M4;
-            bDualCannons = true;
-            iShakeFreq = 224;
-            m_GunsCycleIndex++;
-            if (m_GunsCycleIndex > 2)
-                m_GunsCycleIndex = 0;
-            break;
-        case MODEL_HYDRA:
-        case MODEL_TORNADO:
-            bDualCannons = true;
-            iShakeFreq = 128;
-            iWeaponType = WEAPONTYPE_MINIGUN;
-            break;
-        default:
-            return;
-        }
-
-        CMatrix &mat = GetMatrix();
-        CWeapon tempWeapon(iWeaponType, 5000);
-        CVector gunOffset = GetPlaneGunsPosition(m_GunsCycleIndex);
-        CVector vecFirePos = mat * gunOffset + m_vecMoveSpeed * CTimer::GetTimeStep();
-        tempWeapon.FireInstantHit(this, &vecFirePos, &vecFirePos, NULL, NULL, NULL, false, false);
-
-        if (bDualCannons)
-        {
-            DoPlaneGunFireFX(&tempWeapon, gunOffset, vecFirePos, m_GunsCycleIndex * 2);
-
-            gunOffset = GetPlaneGunsPosition(m_GunsCycleIndex);
-            gunOffset.x = -gunOffset.x;
-
-            vecFirePos = mat * gunOffset + m_vecMoveSpeed * CTimer::GetTimeStep();
-            tempWeapon.FireInstantHit(this, &vecFirePos, &vecFirePos, NULL, NULL, NULL, false, false);
-
-            DoPlaneGunFireFX(&tempWeapon, gunOffset, vecFirePos, m_GunsCycleIndex * 2 + 1);
-        }
-        else
-            DoPlaneGunFireFX(&tempWeapon, gunOffset, vecFirePos, m_GunsCycleIndex);
-
-        if (GetStatus() == STATUS_PLAYER_REMOTE)
-            CPad::GetPad(0)->StartShake(240, iShakeFreq, 0);
-        else if (pDriver && pDriver->IsPlayer())
-        {
-            if (pDriver->GetPedType() == PEDTYPE_PLAYER1)
-                CPad::GetPad(0)->StartShake(240, iShakeFreq, 0);
-            else if (pDriver->GetPedType() == PEDTYPE_PLAYER2)
-                CPad::GetPad(1)->StartShake(240, iShakeFreq, 0);
-        }
-
-        if (iWeaponType == WEAPONTYPE_MINIGUN)
-            iWeaponType = WEAPONTYPE_M4;
-
-        AudioEngine.ReportWeaponEvent(AUDIO_EVENT_WEAPON_FIRE_PLANE, iWeaponType, this);
-
-        TimeOfLastShotFired = CTimer::GetTimeInMilliseconds();
-    }
-}
-
-#include "Boat.h"
-#include "Floater.h"
-#include "WaterLevel.h"
-
-void CVehicle::SpecialEntityPreCollisionStuff(CPhysical *pPhysical, bool bDoingShift, bool &bSkipTestEntirely,
-                                              bool &bSkipCol, bool &bForceBuildingCol, bool &bForceSoftCol)
-{
-    if (pPhysical->GetIsTypePed() && ((CPed *)pPhysical)->m_nPedFlags.bKnockedOffBike &&
-        ((CPed *)pPhysical)->m_pMyVehicle == this)
-    {
-        bSkipTestEntirely = true;
-    }
-    else if (m_nPhysicalFlags.bFlyer && GetStatus() != STATUS_PLAYER && GetStatus() != STATUS_PLAYER_REMOTE &&
-             pPhysical->DoesNotCollideWithFlyers())
-    {
-        bSkipTestEntirely = true;
-    }
-    else if (m_pNOCollisionVehicle == pPhysical || pPhysical->m_pNOCollisionVehicle == this)
-    {
-        bSkipCol = true;
-        m_nPhysicalFlags.bSkipLineCol = true;
-    }
-    else if (m_pAttachToEntity == pPhysical)
-    {
-        bSkipCol = true;
-    }
-    else if (pPhysical->m_pAttachToEntity == this)
-    {
-        bSkipTestEntirely = true;
-        m_nPhysicalFlags.bSkipLineCol = true;
-    }
-    else if (m_nPhysicalFlags.bInfiniteMass && pPhysical->m_nPhysicalFlags.bInfiniteMass)
-    {
-        bSkipTestEntirely = true;
-    }
-    else if (GetIsStuck() && pPhysical->GetIsTypeVehicle() && pPhysical->m_nPhysicalFlags.bInfiniteMass &&
-             !pPhysical->m_nPhysicalFlags.bInfiniteMassFixed)
-    {
-        bSkipCol = true;
-        m_nPhysicalFlags.bSkipLineCol = true;
-    }
-    else if (pPhysical->m_nPhysicalFlags.bDoorPhysics || pPhysical->m_nPhysicalFlags.bHangingPhysics ||
-             pPhysical->m_nPhysicalFlags.bPoolBallPhysics)
-    {
-        if (bDoingShift)
-            bSkipCol = true;
-        else if (GetIsStuck() || pPhysical->GetIsStuck())
-            bForceSoftCol = true;
-    }
-    else if (pPhysical->GetIsTypeObject())
-    {
-        CObject *pObject = (CObject *)pPhysical;
-
-        if (pObject->m_nObjectFlags.bLampPostCollision && pObject->GetMatrix().GetUp().z < 0.66f)
-        {
-            bSkipTestEntirely = true;
-            pObject->m_pNOCollisionVehicle = this;
-        }
-        else if (pObject->GetModelIndex() >= 374 && pObject->GetModelIndex() <= 381)
-        {
-            bSkipTestEntirely = true;
-        }
-        else if (pObject->ObjectCreatedBy == TEMP_OBJECT || pObject->m_nObjectFlags.bHasExploded ||
-                 !pObject->GetIsStatic())
-        {
-            if (GetModelIndex() == MODEL_DUMPER || GetModelIndex() == MODEL_DOZER || GetModelIndex() == MODEL_FORKLIFT)
-            {
-                if (GetIsStuck() || pObject->GetIsStuck())
-                    bForceSoftCol = true;
-            }
-            else if (pObject->m_nCollisionDamageEffect < D_EFFECT_SMASH_COMPLETELY &&
-                     GetBaseVehicleType() != VEHICLE_TYPE_BIKE)
-            {
-                CColModel &objCol = pObject->GetColModel();
-                if (objCol.GetBoundBoxMax().x < 1.0f && objCol.GetBoundBoxMax().y < 1.0f &&
-                    objCol.GetBoundBoxMax().z < 1.0f)
-                {
-                    CMatrix matInv;
-                    CVector vecCentre = objCol.GetBoundBoxMax() - objCol.GetBoundBoxMin();
-                    vecCentre = pObject->GetMatrix() * vecCentre;
-                    if (GetPosition().z > vecCentre.z)
-                        bSkipCol = true;
-                    else
-                    {
-                        matInv = Invert(GetMatrix(), matInv);
-                        if ((matInv * vecCentre).z < 0.0f)
-                            bSkipCol = true;
-                    }
-                }
-            }
-        }
-
-        if (!bSkipCol && !bSkipTestEntirely && !bForceSoftCol && pObject->GetIsStuck())
-            bForceBuildingCol = true;
-    }
-    else if (pPhysical->GetModelIndex() == MODEL_RCBANDIT || pPhysical->GetModelIndex() == MODEL_RCTIGER ||
-             pPhysical->GetModelIndex() == MODEL_RCCAM ||
-             ((GetModelIndex() == MODEL_RCBANDIT || GetModelIndex() == MODEL_RCTIGER || GetModelIndex() == MODEL_RCCAM) &&
-              (pPhysical->GetIsTypeVehicle() || pPhysical->GetIsTypePed())))
-    {
-        bSkipCol = true;
-        m_nPhysicalFlags.bSkipLineCol = true;
-    }
-    else if (pPhysical == m_pTowingVehicle || pPhysical == m_pVehicleBeingTowed)
-    {
-        m_nPhysicalFlags.bSkipLineCol = true;
-        bForceSoftCol = true;
-    }
-    else if (pPhysical->GetIsStuck())
-    {
-        bForceBuildingCol = true;
-    }
-}
-
-// empty, as Android's; nothing calls it (6d56a0)
-void CVehicle::DoReverseLightEffect(int32 lightId, CMatrix &matVehicle, bool8 isRight, bool8 forcedOff,
-                                    uint32 nLightFlags, bool8 lightsOn)
-{
-}
-
-void CVehicle::RemoveDriver(bool bDontTurnOffEngine)
-{
-    SetStatus(STATUS_ABANDONED);
-    if (!bDontTurnOffEngine)
-    {
-        if (pDriver == NULL || !pDriver->IsPlayer())
-            m_nVehicleFlags.bEngineOn = false;
-    }
-
-    if (pDriver == FindPlayerPed())
-    {
-        switch (GetModelIndex())
-        {
-        case MODEL_COPCARLA:
-        case MODEL_COPCARSF:
-        case MODEL_COPCARVG:
-        case MODEL_COPCARRU:
-            if (CStreaming::HasModelLoaded(MODEL_CHROMEGUN))
-            {
-                if (m_nVehicleFlags.bFreebies)
-                {
-                    if (((CPlayerPed *)pDriver)->DoesPlayerWantNewWeapon(WEAPONTYPE_SHOTGUN, true))
-                        pDriver->GiveWeapon(WEAPONTYPE_SHOTGUN, 5, true);
-                    else
-                        pDriver->GrantAmmo(WEAPONTYPE_SHOTGUN, 5);
-                    m_nVehicleFlags.bFreebies = false;
-                }
-                CStreaming::SetModelIsDeletable(MODEL_CHROMEGUN);
-            }
-            break;
-        case MODEL_CADDY:
-            if (CStreaming::HasModelLoaded(MODEL_GOLFCLUB))
-            {
-                if (((CPlayerPed *)pDriver)->DoesPlayerWantNewWeapon(WEAPONTYPE_GOLFCLUB, true))
-                    pDriver->GiveWeapon(WEAPONTYPE_GOLFCLUB, 1, true);
-                CStreaming::SetModelIsDeletable(MODEL_GOLFCLUB);
-            }
-            break;
-        }
-    }
-
-    CLEAR_REFERENCE(pDriver);
-    pDriver = NULL;
-}
-
-void CVehicle::KillPedsInVehicle()
-{
-    if (pDriver)
-    {
-        if (!CGameLogic::IsCoopGameGoingOn())
-            CDarkel::RegisterKillByPlayer(pDriver, WEAPONTYPE_EXPLOSION, false, 0);
-        CEventVehicleDied event(this);
-        pDriver->GetPedIntelligence()->AddEvent(event, false);
-    }
-
-    for (Int32 Pass = 0; Pass < m_nMaxPassengers; Pass++)
-    {
-        if (pPassengers[Pass])
-        {
-            if (!CGameLogic::IsCoopGameGoingOn())
-                CDarkel::RegisterKillByPlayer(pPassengers[Pass], WEAPONTYPE_EXPLOSION, false, 0);
-            CEventVehicleDied event(this);
-            pPassengers[Pass]->GetPedIntelligence()->AddEvent(event, false);
-        }
-    }
-}
-
-CPed *CVehicle::SetupPassenger(int32 seat_num, Int32 CarRating, bool bMustBeMale, bool bCriminal)
-{
-    CPed *pNewPassenger = NULL;
-
-    if (pPassengers[seat_num])
-        return pPassengers[seat_num];
-
-    bool bIsTaxi = false;
-    if (GetModelIndex() == MODEL_TAXI || GetModelIndex() == MODEL_CABBIE)  // taxi, cabbie
-        bIsTaxi = true;
-
-    bool bIsLimo = false;
-    if (GetModelIndex() == MODEL_STRETCH)
-        bIsLimo = true;
-
-    if ((bIsTaxi || bIsLimo) && seat_num == 0)
-    {
-        RemovePassenger(pPassengers[seat_num]);
-    }
-    else
-    {
-        pNewPassenger = CPopulation::AddPedInCar(this, false, CarRating, seat_num, bMustBeMale, bCriminal);
-
-        const int iModelIndex = pNewPassenger->GetModelIndex();
-
-        if (pNewPassenger->GetPedType() != PEDTYPE_MEDIC && pNewPassenger->GetPedType() != PEDTYPE_FIRE &&
-            pNewPassenger->GetPedType() != PEDTYPE_COP &&
-            !(pNewPassenger->GetPedType() >= PEDTYPE_GANG1 && pNewPassenger->GetPedType() <= PEDTYPE_GANG10) &&
-            !(pNewPassenger->GetPedType() == PEDTYPE_CRIMINAL && CarRating >= 14 && CarRating <= 23))
-        {
-            if (pDriver && pDriver->GetModelIndex() == iModelIndex)
-            {
-                RemovePassenger(pNewPassenger);
-                CPopulation::RemovePed(pNewPassenger);
-                pNewPassenger = NULL;
-            }
-            else
-            {
-                int k;
-                for (k = 0; k < seat_num; k++)
-                {
-                    CPed *pk = pPassengers[k];
-                    if (pk && pNewPassenger && pk != pNewPassenger && pk->GetModelIndex() == iModelIndex)
-                    {
-                        RemovePassenger(pNewPassenger);
-                        CPopulation::RemovePed(pNewPassenger);
-                        pNewPassenger = NULL;
-                    }
-                }
-            }
-        }
-    }
-
-    return pNewPassenger;
-}
-
-// PC's has no damping on the bike's or the ordinary car's way out (Android slows them down by 0.9 before saying no)
-bool CVehicle::CanPedJumpOutCar(CPed *pPed) const
-{
-    if (GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
-    {
-        if (pPassengers[0] && pPed != pPassengers[0])
-            return false;
-
-        float fSpeedSqr = m_vecMoveSpeed.x * m_vecMoveSpeed.x + m_vecMoveSpeed.y * m_vecMoveSpeed.y;
-        if (!(fSpeedSqr < 0.07f))
-            return true;
-        return false;
-    }
-    else
-    {
-        float fSpeedSqr = m_vecMoveSpeed.x * m_vecMoveSpeed.x + m_vecMoveSpeed.y * m_vecMoveSpeed.y;
-        if (GetVehicleType() == VEHICLE_TYPE_PLANE || GetVehicleType() == VEHICLE_TYPE_HELI ||
-            (GetBaseVehicleType() == VEHICLE_TYPE_CAR && GetMatrix().GetUp().z < 0.3f &&
-             m_LastCollisionTime > CTimer::GetTimeInMilliseconds() - 1000))
-        {
-            if (fSpeedSqr < 0.1f)
-            {
-                if (!CanPedStepOutCar(false))
-                {
-                    ((CVehicle *)this)->m_vecTurnSpeed *= 0.9f;
-                    float fTempVelMagSqr = m_vecMoveSpeed.MagnitudeSqr();
-                    if (0.01f * fTempVelMagSqr > 0.008f * 0.008f * CTimer::GetTimeStep() * CTimer::GetTimeStep())
-                    {
-                        ((CVehicle *)this)->m_vecMoveSpeed *= 0.9f;
-                        return false;
-                    }
-                    float fTempVelMag = CMaths::Sqrt(fTempVelMagSqr);
-                    ((CVehicle *)this)->m_vecMoveSpeed *=
-                        CMaths::Max(0.0f, 1.0f - 0.016f * CTimer::GetTimeStep() / fTempVelMag);
-                }
-                return false;
-            }
-            return true;
-        }
-
-        if (!(fSpeedSqr < 0.1f || fSpeedSqr > 0.5f))
-            return true;
-    }
-    return false;
-}
-
 bool8 CVehicle::CustomCarPlate_TextureCreate(CVehicleModelInfo *pModelInfo)
 {
     pCustomPlateTexture = NULL;
@@ -4092,160 +3699,6 @@ bool8 CVehicle::CustomCarPlate_TextureCreate(CVehicleModelInfo *pModelInfo)
         return true;
     }
     return false;
-}
-
-void CVehicle::UpdateWinch()
-{
-    if (WinchType == WINCHTYPE_NONE)
-        return;
-
-    UInt32 RopeID = (UInt32)this + 29;
-    UInt32 FixedAtNode = 0;
-
-    float RopeZOffset;
-    if (WinchType == WINCHTYPE_RCHELI)
-        RopeZOffset = -0.2f;
-    else
-        RopeZOffset = -0.6f;
-
-    Int32 RopeIndex = CRopes::FindRope(RopeID);
-    if (RopeIndex >= 0)
-    {
-        RopeZOffset += CRopes::aRopes[RopeIndex].m_fWinchHeight * CRopes::aRopes[RopeIndex].m_RopeLength -
-                       (float)((Int32)(CRopes::aRopes[RopeIndex].m_fWinchHeight * 32.0f)) *
-                           CRopes::aRopes[RopeIndex].m_SegmentLength;
-        FixedAtNode = (UInt32)(CRopes::aRopes[RopeIndex].m_fWinchHeight * 32.0f);
-    }
-    CVector RopeBase = GetMatrix() * CVector(0.0f, 0.0f, RopeZOffset);
-    CRopes::RegisterRope(RopeID, WinchType, RopeBase, false, FixedAtNode, true, this, 20000);
-}
-
-// PC's: the Hunter and the Tornado fire rockets on the gun's just-down state 1, the Hydra its flares on 1 and its
-// missiles on 2, and the remote detonation goes by the mouse camera (Android's goes by a keyboard, and has haptics)
-CEntity *CVehicle::GetPlaneWeaponFiringStatus(bool &bFireGun, eOrdnanceType &iFireOrdnance)
-{
-    int32 playerindex = CWorld::FindPlayerSlotWithVehiclePointer(this);
-    CPad *pad = CPad::GetPad(playerindex);
-
-    switch (GetModelIndex())
-    {
-    case MODEL_RUSTLER:
-        if (pad->GetCarGunFired() == 2)
-            bFireGun = true;
-        iFireOrdnance = ORDNANCE_TYPE_NONE;
-        break;
-    case MODEL_HUNTER:
-    case MODEL_TORNADO:
-        if (pad->GetCarGunFired() == 2)
-        {
-            bFireGun = true;
-            return NULL;
-        }
-        if (pad->CarGunJustDown() == 1)
-        {
-            iFireOrdnance = ORDNANCE_TYPE_PRIMARY;
-            return NULL;
-        }
-        bFireGun = false;
-        iFireOrdnance = ORDNANCE_TYPE_NONE;
-        break;
-    case MODEL_HYDRA:
-    {
-        iFireOrdnance = ORDNANCE_TYPE_NONE;
-        uint32 time_ms = CTimer::GetTimeInMilliseconds();
-        CPlane *plane = (CPlane *)this;
-
-        if (pad->CarGunJustDown() == 1 && CTimer::GetTimeInMilliseconds() > TimeOfLastShotFired + 2000)
-        {
-            CVector vecFirePos = GetPosition();
-            CVector vecOffset;
-            vecOffset = GetMatrix().GetForward() * -2.5f;
-            vecOffset += GetMatrix().GetUp() * -1.0f;
-            vecFirePos += vecOffset;
-            CProjectileInfo::AddProjectile(this, WEAPONTYPE_FLARE, vecFirePos, 0.0f, &GetMatrix().GetForward(), NULL);
-            TimeOfLastShotFired = CTimer::GetTimeInMilliseconds();
-        }
-
-        if (pad->CarGunJustDown() == 2)
-        {
-            if (CWeaponEffects::IsLockedOn(0) && plane->m_FireMissilePressedTime)
-            {
-                CEntity *pTarget = ScanAndMarkTargetForHeatSeekingMissile(plane->m_pLastMissileTarget);
-                uint32 delta_ms = time_ms - plane->m_FireMissilePressedTime;
-                if (pTarget && pTarget == plane->m_pLastMissileTarget && delta_ms > 1500)
-                {
-                    iFireOrdnance = ORDNANCE_TYPE_SECONDARY;
-                    gCrossHair[0].m_red = 255;
-                    gCrossHair[0].m_green = 0;
-                    gCrossHair[0].m_blue = 0;
-                    gCrossHair[0].m_bLockedOn = 1.0f;
-                    gCrossHair[0].clearTargetTimer = 0;
-                    return pTarget;
-                }
-            }
-            iFireOrdnance = ORDNANCE_TYPE_PRIMARY;
-            return NULL;
-        }
-
-        if (pad->TargetJustDown())
-        {
-            plane->m_FireMissilePressedTime = time_ms;
-            plane->m_pLastMissileTarget = NULL;
-        }
-        else if (pad->GetTarget())
-        {
-            if (plane->m_FireMissilePressedTime == 0)
-                plane->m_FireMissilePressedTime = time_ms;
-
-            CEntity *pTarget = ScanAndMarkTargetForHeatSeekingMissile(plane->m_pLastMissileTarget);
-            if (pTarget == NULL || pTarget != plane->m_pLastMissileTarget)
-                plane->m_FireMissilePressedTime = time_ms;
-
-            uint32 delta_ms = time_ms - plane->m_FireMissilePressedTime;
-            if (delta_ms > 1500)
-            {
-                gCrossHair[0].m_red = 255;
-                gCrossHair[0].m_green = 0;
-                gCrossHair[0].m_blue = 0;
-                gCrossHair[0].m_bLockedOn = 1.0f;
-                gCrossHair[0].clearTargetTimer = 0;
-            }
-            else
-            {
-                gCrossHair[0].m_red = 255;
-                gCrossHair[0].m_green = 255;
-                gCrossHair[0].m_blue = 255;
-                gCrossHair[0].m_bLockedOn = 0.0f;
-                gCrossHair[0].clearTargetTimer = 0;
-            }
-            plane->m_pLastMissileTarget = pTarget;
-        }
-        else
-        {
-            plane->m_FireMissilePressedTime = 0;
-            plane->m_pLastMissileTarget = NULL;
-        }
-        break;
-    }
-    case MODEL_SEASPAR:
-    case MODEL_RCBARON:
-    case MODEL_MAVERICK:
-    case MODEL_POLMAV:
-    case MODEL_CARGOBOB:
-        if (pad->GetCarGunFired() == 2)
-            bFireGun = true;
-
-        if (GetModelIndex() == MODEL_RCBARON && bDisableRemoteDetonation && CCamera::m_bUseMouse3rdPerson &&
-            pad->GetCarGunFired() == 1)
-            bFireGun = true;
-        iFireOrdnance = ORDNANCE_TYPE_NONE;
-        break;
-    default:
-        bFireGun = false;
-        iFireOrdnance = ORDNANCE_TYPE_NONE;
-        break;
-    }
-    return NULL;
 }
 
 void CVehicle::InflictDamage(CEntity *pInflictor, eWeaponType WeaponUsed, float damage, CVector Pos)
@@ -4483,6 +3936,74 @@ void CVehicle::KillPedsGettingInVehicle()
             }
         }
     }
+}
+
+bool CVehicle::UsesSiren() const
+{
+    switch (GetModelIndex())
+    {
+    case MODEL_FIRETRUK:
+    case MODEL_AMBULAN:
+    case MODEL_MRWHOOP:
+        return true;
+    case MODEL_RHINO:
+        return false;
+    }
+    return IsLawEnforcementVehicle();
+}
+
+Bool8 CVehicle::IsLawEnforcementVehicle() const
+{
+    switch (GetModelIndex())
+    {
+    case MODEL_ENFORCER:
+    case MODEL_PREDATOR:
+    case MODEL_RHINO:
+    case MODEL_BARRACKS:
+    case MODEL_FBIRANCH:
+    case MODEL_COPBIKE:
+    case MODEL_FBITRUCK:
+    case MODEL_COPCARLA:
+    case MODEL_COPCARSF:
+    case MODEL_COPCARVG:
+    case MODEL_COPCARRU:
+    case MODEL_SWATVAN:
+        return true;
+    default:
+        return false;
+    }
+}
+
+bool CVehicle::IsSphereTouchingVehicle(float CenterX, float CenterY, float CenterZ, float Radius)
+{
+    CVector Delta;
+    float RelCoor;
+
+    Delta.x = CenterX - GetPosition().x;
+    Delta.y = CenterY - GetPosition().y;
+    Delta.z = CenterZ - GetPosition().z;
+
+    CColModel &colModel = GetColModel();
+
+    RelCoor = DotProduct(Delta, GetMatrix().GetRight());
+    if (RelCoor < colModel.GetBoundBoxMin().x - Radius)
+        return false;
+    if (RelCoor > colModel.GetBoundBox().m_vecMax.x + Radius)
+        return false;
+
+    RelCoor = DotProduct(Delta, GetMatrix().GetForward());
+    if (RelCoor < colModel.GetBoundBoxMin().y - Radius)
+        return false;
+    if (RelCoor > colModel.GetBoundBox().m_vecMax.y + Radius)
+        return false;
+
+    RelCoor = DotProduct(Delta, GetMatrix().GetUp());
+    if (RelCoor < colModel.GetBoundBoxMin().z - Radius)
+        return false;
+    if (RelCoor > colModel.GetBoundBox().m_vecMax.z + Radius)
+        return false;
+
+    return true;
 }
 
 // PC's differs from Android's in many statements, read off the asm (ch11, free3, asm20, mA, f6d and earlier notes in
@@ -5697,6 +5218,684 @@ void CVehicle::ProcessBoatControl(tBoatHandlingData *pBoatHandling, float &fPrev
         pBoat->m_nBoatFlags.bBoatInWater = bBoatInWater;
 }
 
+// PC differs from Android in: no CTimer::m_FrameCounter % 3 test; alpha is mult * 128.0f; velL and velR are assigned
+// after their declarations.
+void CVehicle::DoBoatSplashes(float fForceMag)
+{
+    float fMoveSpeed = m_vecMoveSpeed.MagnitudeSqr();
+
+    // FAKEMATCH (#1691): the cruise test compared `== true` weighs operator- and Magnitude for camToBoat at 92 against
+    // inlT 74, so they're called out of line as in the original; Android's plain test weighs them at 66
+    if (fMoveSpeed > 0.05f * 0.05f && GetMatrix().GetUp().z > 0.0f && !TheCamera.GetLookingForwardFirstPerson() &&
+        IsVisible() && (AutoPilot.Mission != CAutoPilot::MISSION_CRUISE || !(CTimer::m_FrameCounter & 2)) == true)
+    {
+        CVector camToBoat = GetPosition() - TheCamera.GetPosition();
+        camToBoat.z = 0.0f;
+        float distToBoat = camToBoat.Magnitude();
+
+        if (distToBoat < 80.0f)
+        {
+            fForceMag *= CMaths::Sqrt(fMoveSpeed) * BOAT_SPLASH_FORCE_MULT;
+
+            if (GetModelIndex() == MODEL_SKIMMER)
+            {
+                fForceMag *= SEAPLANE_SPLASH_FORCE_MULT;
+                if (fForceMag > SEAPLANE_SPLASH_FORCE_CAP)
+                    fForceMag = SEAPLANE_SPLASH_FORCE_CAP;
+            }
+            else
+            {
+                if (fForceMag > BOAT_SPLASH_FORCE_CAP)
+                    fForceMag = BOAT_SPLASH_FORCE_CAP;
+            }
+
+            if (fForceMag > 0.15f)
+            {
+                float mult = fForceMag * 0.75f;
+
+                if (AutoPilot.Mission == CAutoPilot::MISSION_CRUISE)
+                    mult = MIN(mult * 2.0f, 1.0f);
+
+                uint8 alpha = mult * 128.0f;
+                alpha = MIN(alpha, 64);
+                float size = 0.75f + mult * 10.0f;
+                float life = 0.3f + mult * 2.0f;
+                life *= CGeneral::GetRandomNumberInRange(0.8f, 1.2f);
+
+                if (distToBoat > 50.0f)
+                {
+                    float fade = (80.0f - distToBoat) / 30.0f;
+                    alpha = alpha * fade;
+                }
+
+                FxPrtMult_c fxMults(1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 0.0f, 1.0f);
+                fxMults.m_alpha = MIN(alpha / 255.0f, 1.0f);
+                fxMults.m_size = MIN(size * 0.1f, 1.0f);
+                fxMults.m_life = MIN(life * 0.2f, 1.0f);
+
+                CVector bbMin = GetColModel().GetBoundBoxMin();
+                CVector bbMax = GetColModel().GetBoundBoxMax();
+                float fSidePosMultX = 0.7f;
+                float fSidePosMultZ = 0.0f;
+                if (GetModelIndex() == MODEL_SKIMMER)
+                {
+                    static float SEAPLANE_SPLASH_SIDE_POS_MULT_X = 0.25f;
+                    static float SEAPLANE_SPLASH_SIDE_POS_MULT_Z = 0.85f;
+                    fSidePosMultX = SEAPLANE_SPLASH_SIDE_POS_MULT_X;
+                    fSidePosMultZ = SEAPLANE_SPLASH_SIDE_POS_MULT_Z;
+                }
+
+                CVector splashPosL(bbMin.x * fSidePosMultX, bbMax.y * 0.5f, bbMin.z * fSidePosMultZ);
+                splashPosL = GetMatrix() * splashPosL;
+
+                CVector velL;
+                velL = -GetMatrix().GetForward() * CGeneral::GetRandomNumberInRange(0.8f, 1.2f);
+                velL -= GetMatrix().GetRight() * CGeneral::GetRandomNumberInRange(0.3f, 0.7f);
+                velL += GetMatrix().GetUp() * CGeneral::GetRandomNumberInRange(0.8f, 1.2f);
+                velL *= mult * 10.0f;
+
+                g_fx.m_fxSysBoatSplash->AddParticle(&splashPosL, &velL, 0.0f, &fxMults, -1.0f, 1.2f, 0.6f, false);
+
+                CVector splashPosR(bbMax.x * fSidePosMultX, bbMax.y * 0.5f, bbMin.z * fSidePosMultZ);
+                splashPosR = GetMatrix() * splashPosR;
+
+                CVector velR;
+                velR = -GetMatrix().GetForward() * CGeneral::GetRandomNumberInRange(0.8f, 1.2f);
+                velR += GetMatrix().GetRight() * CGeneral::GetRandomNumberInRange(0.3f, 0.7f);
+                velR += GetMatrix().GetUp() * CGeneral::GetRandomNumberInRange(0.8f, 1.2f);
+                velR *= mult * 10.0f;
+
+                g_fx.m_fxSysBoatSplash->AddParticle(&splashPosR, &velR, 0.0f, &fxMults, -1.0f, 1.2f, 0.6f, false);
+            }
+        }
+    }
+}
+
+// The vertex decompressions' quotients are in parentheses, as DecompressTranslationVector's are: without them two of
+// them load their second short before copying the first float out and one `inc ebp` sits a line earlier (44 bytes).
+// Android's `Length * ToSunVector` is called out of line here (the logging compiler weighs it and the `+` at 103,
+// against inlT 74), where the original inlines both: the product written out per component inlines them and gives the
+// original's frame. TranglesDone is 0 from its declaration, as the original clears edi before the vectors' first use
+// and pushes edi only after the early returns. Both 2D vectors are filled before either is normalised (the original
+// copies ToCamVector's y and x ahead of the first Normalise call). PC differs from Android in: the collision vertices
+// are compressed (1/128 to a unit) and each is decompressed into a temporary that's copied; CenterCoors is declared
+// where it's built.
+void CVehicle::DoSunGlare()
+{
+    if (m_nPhysicalFlags.bRenderScorched)
+        return;
+    if (GetMatrix().GetUp().z < 0.0f)
+        return;
+    if (GetVehicleAppearance() != APR_CAR)
+        return;
+
+    if (CWeather::SunGlare > 0.0f)
+    {
+        CVector Coors;
+        CVector SunCoors, ToSunVector, ToCamVector;
+        CVector TriangleCoors[4];
+        Int32 TriangleIndices[4], TestIndex;
+        Int32 TranglesDone = 0, PointsNotShared;
+        float DistToCar;
+        float Length;
+        UInt8 ColourR, ColourG, ColourB;
+
+        ToCamVector = TheCamera.GetPosition() - GetPosition();
+        DistToCar = ToCamVector.Magnitude();
+        ToCamVector *= (2.0f / DistToCar);
+        SunCoors = CTimeCycle::m_VectorToSun[CTimeCycle::m_CurrentStoredValue] + ToCamVector;
+        ToSunVector.x = DotProduct(GetMatrix().GetRight(), SunCoors);
+        ToSunVector.y = DotProduct(GetMatrix().GetForward(), SunCoors);
+        ToSunVector.z = 0.0f;
+        ToSunVector.Normalise();
+
+        CVector2D Vec1, Vec2;
+        Vec1.x = GetMatrix().GetForward().x;
+        Vec1.y = GetMatrix().GetForward().y;
+        Vec2.x = ToCamVector.x;
+        Vec2.y = ToCamVector.y;
+        Vec1.Normalise();
+        Vec2.Normalise();
+        float Strength = ABS(Vec1.x * Vec2.x + Vec1.y * Vec2.y);
+        if (Strength > 0.995f)
+            Strength = 1.0f;
+        else if (Strength > 0.99f)
+            Strength = (Strength - 0.99f) * 200.0f;
+        else
+            return;
+
+        if (DistToCar > 30.0f)
+        {
+        }
+        else if (DistToCar > 13.0f)
+            Strength *= (DistToCar - 13.0f) / 17.0f;
+        else
+            return;
+
+        Strength *= 0.8f;
+
+        ColourR = Strength * CWeather::SunGlare * (CTimeCycle::GetSunCoreRed() + 2 * 255) / 3.0f;
+        ColourG = Strength * CWeather::SunGlare * (CTimeCycle::GetSunCoreGreen() + 2 * 255) / 3.0f;
+        ColourB = Strength * CWeather::SunGlare * (CTimeCycle::GetSunCoreBlue() + 2 * 255) / 3.0f;
+
+        CColModel *pColModel = &GetColModel();
+        CCollisionData *pColData = pColModel->GetCollisionData();
+
+        CCollision::CalculateTrianglePlanes(pColData);
+
+        for (; TranglesDone <= pColData->m_nNoOfTriangles - 2; TranglesDone += 2)
+        {
+            TriangleIndices[0] = pColData->m_pTriangleArray[TranglesDone].m_nIndex1;
+            TriangleCoors[0] = CVector((pColData->m_pTriCompressedVectorArray[TriangleIndices[0]].x / 128.0f), (pColData->m_pTriCompressedVectorArray[TriangleIndices[0]].y / 128.0f), (pColData->m_pTriCompressedVectorArray[TriangleIndices[0]].z / 128.0f));
+
+            if (TriangleCoors[0].z > 0.0f)
+            {
+                TriangleIndices[1] = pColData->m_pTriangleArray[TranglesDone].m_nIndex2;
+                TriangleCoors[1] = CVector((pColData->m_pTriCompressedVectorArray[TriangleIndices[1]].x / 128.0f), (pColData->m_pTriCompressedVectorArray[TriangleIndices[1]].y / 128.0f), (pColData->m_pTriCompressedVectorArray[TriangleIndices[1]].z / 128.0f));
+                TriangleIndices[2] = pColData->m_pTriangleArray[TranglesDone].m_nIndex3;
+                TriangleCoors[2] = CVector((pColData->m_pTriCompressedVectorArray[TriangleIndices[2]].x / 128.0f), (pColData->m_pTriCompressedVectorArray[TriangleIndices[2]].y / 128.0f), (pColData->m_pTriCompressedVectorArray[TriangleIndices[2]].z / 128.0f));
+
+                PointsNotShared = 0;
+                TestIndex = pColData->m_pTriangleArray[TranglesDone + 1].m_nIndex1;
+                if (TestIndex != TriangleIndices[0] && TestIndex != TriangleIndices[1] &&
+                    TestIndex != TriangleIndices[2])
+                {
+                    TriangleCoors[3] = CVector((pColData->m_pTriCompressedVectorArray[TestIndex].x / 128.0f), (pColData->m_pTriCompressedVectorArray[TestIndex].y / 128.0f), (pColData->m_pTriCompressedVectorArray[TestIndex].z / 128.0f));
+                    PointsNotShared++;
+                }
+                TestIndex = pColData->m_pTriangleArray[TranglesDone + 1].m_nIndex2;
+                if (TestIndex != TriangleIndices[0] && TestIndex != TriangleIndices[1] &&
+                    TestIndex != TriangleIndices[2])
+                {
+                    TriangleCoors[3] = CVector((pColData->m_pTriCompressedVectorArray[TestIndex].x / 128.0f), (pColData->m_pTriCompressedVectorArray[TestIndex].y / 128.0f), (pColData->m_pTriCompressedVectorArray[TestIndex].z / 128.0f));
+                    PointsNotShared++;
+                }
+                TestIndex = pColData->m_pTriangleArray[TranglesDone + 1].m_nIndex3;
+                if (TestIndex != TriangleIndices[0] && TestIndex != TriangleIndices[1] &&
+                    TestIndex != TriangleIndices[2])
+                {
+                    TriangleCoors[3] = CVector((pColData->m_pTriCompressedVectorArray[TestIndex].x / 128.0f), (pColData->m_pTriCompressedVectorArray[TestIndex].y / 128.0f), (pColData->m_pTriCompressedVectorArray[TestIndex].z / 128.0f));
+                    PointsNotShared++;
+                }
+
+                if (PointsNotShared == 1)
+                {
+                    // FAKEMATCH (#2933): declared here; libGTASA's DWARF has CenterCoors with Coors (5570), and
+                    // declared there it's 242 bytes off
+                    CVector CenterCoors =
+                        (TriangleCoors[0] + TriangleCoors[1] + TriangleCoors[2] + TriangleCoors[3]) * 0.25f;
+                    Length =
+                        1.4f * MIN(ABS(CenterCoors.x - TriangleCoors[0].x), ABS(CenterCoors.y - TriangleCoors[0].y));
+                    if (Length > 0.6f)
+                    {
+                        // FAKEMATCH (#2524): the DWARF inlines operator*(float, CVector) here (5696), Android's
+                        // CenterCoors + Length * ToSunVector, which is 1736 bytes off
+                        Coors = GetMatrix() * (CenterCoors + CVector(Length * ToSunVector.x, Length * ToSunVector.y,
+                                                                     Length * ToSunVector.z));
+                        Coors += ToCamVector;
+                        CCoronas::RegisterCorona((uint32)this + 27 + TranglesDone, NULL, ColourR, ColourG, ColourB,
+                                                 255, Coors, CWeather::SunGlare * 0.9f, 90.0f,
+                                                 CCoronas::CORONATYPE_SHINYSTAR, CCoronas::FLARETYPE_NONE,
+                                                 CCoronas::CORREFL_NONE, CCoronas::LOSCHECK_OFF, CCoronas::TRAIL_OFF,
+                                                 0.0f, false, 1.5f, false, 15.0f, false, false);
+                    }
+                }
+            }
+        }
+    }
+}
+
+void CVehicle::AddWaterSplashParticles()
+{
+    CVector vec = TheCamera.GetPosition() - GetPosition();
+    if (vec.MagnitudeSqr() > 100.0)
+        return;
+
+    CVehicleModelInfo *pModelInfo;
+    CColModel *pColModel = &GetColModel();
+    CCollisionData *pColData = pColModel->GetCollisionData();
+    int32 numTr = pColData->m_nNoOfTriangles;
+    for (int32 i = 0; i < numTr; i++)
+    {
+        CVector v1, v2, v3;
+        pColData->GetTrianglePoint(v1, pColData->m_pTriangleArray[i].m_nIndex1);
+        CVector p1 = GetMatrix() * v1;
+        pColData->GetTrianglePoint(v2, pColData->m_pTriangleArray[i].m_nIndex2);
+        CVector p2 = GetMatrix() * v2;
+        pColData->GetTrianglePoint(v3, pColData->m_pTriangleArray[i].m_nIndex3);
+        CVector p3 = GetMatrix() * v3;
+
+        FxPrtMult_c fxMults(1.0f, 1.0f, 1.0f, 0.35f, 0.02f, 0.0f, 0.03f);
+
+        CVector p12 = p2 - p1;
+        CVector p23 = p3 - p2;
+        // The count includes the 1 (cl 13 turns `1 + ftol(Rain * 2)` into the original's `1 - ftol(Rain * -2)`), where
+        // Android tests j <= splashCount. libGTASA's row for this line has the conversion 30 characters in and the
+        // multiply at 45, as `1 + int32(` puts them (clang folds the add into the loop test, so it has no column).
+        int32 splashCount = 1 + int32(CWeather::Rain * 2.0f);
+        for (int32 j = 0; j < splashCount; j++)
+        {
+            float alpha = CGeneral::GetRandomNumberInRange(0.0f, 1.0f);
+            float beta = CGeneral::GetRandomNumberInRange(0.0f, alpha);
+            CVector pos = p1 + alpha * p12 + beta * p23;
+            RwV3d zeroVec = {0.0f, 0.0f, 0.0f};
+            g_fx.m_fxSysSplash->AddParticle(&pos, &zeroVec, 0.0f, &fxMults, -1.0f, 1.2f, 0.6f, false);
+        }
+    }
+}
+
+void CVehicle::AddExhaustParticles()
+{
+    // statics of this function (Android's fDoExtraGasCar is a local): the original has them among the functions'
+    // statics, between DoBoatSplashes' and DoHeadLightEffect's (8d367c, 8d3680), not in the file's own .data
+    static float fDoExtraGasCar = 0.5f;
+    static float fDoExhaustLimitCar = 2.5f;
+
+    if (m_nFlags.bOffscreen)
+        return;
+
+    CVector vec = TheCamera.GetPosition() - GetPosition();
+    float distSqr = vec.MagnitudeSqr();
+    if (distSqr > 256.0f)
+        return;
+    if (distSqr > 64.0f && !((CTimer::m_FrameCounter + GetModelIndex()) & 1))
+        return;
+
+    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex());
+    CVector exhaustPos = pModelInfo->GetPosnOnVehicle(VEHICLE_EXHAUST_POSN);
+    CVector exhaustPos2 = exhaustPos;
+    exhaustPos2.x *= -1.0f;
+    CMatrix matrix(GetMatrix());
+
+    bool bDoubleExhausts = (pHandling->mFlags & MF_DOUBLE_EXHAUST) != 0;
+
+    if (GetVehicleType() == VEHICLE_TYPE_BIKE)
+    {
+        ((CBike *)this)->CalculateLeanMatrix();
+        matrix = ((CBike *)this)->m_LeanMatrix;
+
+        if (GetModelIndex() == MODEL_FCR900)  // FCR-900
+        {
+            if (m_comp1 == 1 || m_comp1 == 2)
+                bDoubleExhausts = true;
+        }
+        else if (GetModelIndex() == MODEL_NRG500)  // NRG-500
+        {
+            if (m_comp1 == 0 || m_comp1 == 1)
+                exhaustPos2 = pModelInfo->GetPosnOnVehicle(VEHICLE_MISC_C_POSN);
+        }
+        else if (GetModelIndex() == MODEL_BF400)  // BF-400
+        {
+            if (m_comp1 == 2)
+                bDoubleExhausts = true;
+        }
+    }
+
+    if (exhaustPos != CVector(0.0f, 0.0f, 0.0f))
+    {
+        CVector prtVel;
+        prtVel.z = 0.0f;
+
+        if (DotProduct(m_vecMoveSpeed, GetMatrix().GetForward()) < 0.05f)
+        {
+            static float speed = CGeneral::GetRandomNumberInRange(-1.8f, -0.9f);
+            prtVel.x = GetMatrix().GetForward().x * speed;
+            prtVel.y = GetMatrix().GetForward().y * speed;
+        }
+        else
+        {
+            prtVel.x = m_vecMoveSpeed.x * 30.0f;
+            prtVel.y = m_vecMoveSpeed.y * 30.0f;
+        }
+
+        CVector pos1 = matrix * exhaustPos;
+        CVector pos2;
+
+        bool8 inWater1 = false;
+        bool8 inWater2 = false;
+        if (m_nPhysicalFlags.bForceFullWaterCheck)
+        {
+            float waterLevel;
+            if (CWaterLevel::GetWaterLevel(pos1.x, pos1.y, pos1.z, &waterLevel, true, NULL))
+            {
+                if (waterLevel >= pos1.z)
+                    inWater1 = true;
+            }
+        }
+
+        if (bDoubleExhausts)
+        {
+            pos2 = matrix * exhaustPos2;
+            if (m_nPhysicalFlags.bForceFullWaterCheck)
+            {
+                float waterLevel;
+                if (CWaterLevel::GetWaterLevel(pos2.x, pos2.y, pos2.z, &waterLevel, true, NULL))
+                {
+                    if (waterLevel >= pos2.z)
+                        inWater2 = true;
+                }
+            }
+        }
+
+        if ((GetGasPedal() + 1.1f) * CGeneral::GetRandomNumberInRange(1.0f, 3.0f) > fDoExhaustLimitCar)
+        {
+            float fSpeed = m_vecMoveSpeed.Magnitude();
+            float alpha = MAX(0.0f, 0.25f - fSpeed * 0.5f);
+            float life = MAX(0.0f, 0.2f - fSpeed * 0.5f);
+
+            FxPrtMult_c fxMults(0.9f, 0.9f, 1.0f, alpha, 0.2f, 1.0f, life);
+
+            for (int i = 0; i < 2; i++)
+            {
+                if (inWater1)
+                {
+                    fxMults.m_alpha = alpha * 0.5f;
+                    fxMults.m_size = 0.6f;
+                    g_fx.m_fxSysBubble->AddParticle(&pos1, &prtVel, 0.0f, &fxMults, -1.0f, m_lightingFromCollision,
+                                                    0.6f, false);
+                }
+                else
+                    g_fx.m_fxSysSmoke2->AddParticle(&pos1, &prtVel, 0.0f, &fxMults, -1.0f, m_lightingFromCollision,
+                                                    0.6f, false);
+
+                if (bDoubleExhausts)
+                {
+                    if (inWater2)
+                    {
+                        fxMults.m_alpha = alpha * 0.5f;
+                        fxMults.m_size = 0.6f;
+                        g_fx.m_fxSysBubble->AddParticle(&pos2, &prtVel, 0.0f, &fxMults, -1.0f, m_lightingFromCollision,
+                                                        0.6f, false);
+                    }
+                    else
+                        g_fx.m_fxSysSmoke2->AddParticle(&pos2, &prtVel, 0.0f, &fxMults, -1.0f, m_lightingFromCollision,
+                                                        0.6f, false);
+                }
+
+                if (GetGasPedal() > fDoExtraGasCar && m_nCurrentGear < 3)
+                {
+                    if (CGeneral::GetRandomNumber() & 1)
+                    {
+                        if (inWater1)
+                        {
+                            fxMults.m_alpha = alpha * 0.5f;
+                            fxMults.m_size = 0.6f;
+                            g_fx.m_fxSysBubble->AddParticle(&pos1, &prtVel, 0.0f, &fxMults, -1.0f,
+                                                            m_lightingFromCollision, 0.6f, false);
+                        }
+                        else
+                            g_fx.m_fxSysSmoke2->AddParticle(&pos1, &prtVel, 0.0f, &fxMults, -1.0f,
+                                                            m_lightingFromCollision, 0.6f, false);
+                    }
+                    else if (bDoubleExhausts)
+                    {
+                        if (inWater2)
+                        {
+                            fxMults.m_alpha = alpha * 0.5f;
+                            fxMults.m_size = 0.6f;
+                            g_fx.m_fxSysBubble->AddParticle(&pos2, &prtVel, 0.0f, &fxMults, -1.0f,
+                                                            m_lightingFromCollision, 0.6f, false);
+                        }
+                        else
+                            g_fx.m_fxSysSmoke2->AddParticle(&pos2, &prtVel, 0.0f, &fxMults, -1.0f,
+                                                            m_lightingFromCollision, 0.6f, false);
+                    }
+                }
+            }
+        }
+    }
+}
+
+// Matched (ch15, 2026-11-13) from the 24-byte draft. Two things:
+// - The three colour stores of the WS_SPINNING case were each one place late (ch13's and tri's notes). The scheduler
+//   issues two nodes a cycle at most, and here `fstp vel.z` shared its cycle with the GetRandomNumberInRange call, so
+//   `fst m_blue` came a cycle later, behind `mov edx, m_lightingFromCollision`. One more pseudo-instruction ahead of
+//   the fstp fills that cycle, the call moves to the next and takes the fst with it: brackets round vel.z's whole
+//   right-hand side leave it (docs/symptoms/2026-11-13-0932-stores-after-a-call-*). Android's `+ 0.0f` is back in, as it
+//   adds nothing either way.
+// - `fSusRatio >= 1.0f` reads its 1.0f from 871d94, a constant of this file between HEADER_CONST_50 and
+//   PLANE_STALL_ANGLE, where the function's other 1.0f come from the shared literal: VEHICLE_BILLS_EXTENSION_LIMIT above.
+// SecuROM patched its first six bytes (config/rewritten.csv), and cl's bytes are the compact exe's there too.
+// PC differs from Android in: the distance test is `distSqr > 64.0f || !pPlayerVehicle`; the spark test is
+// `fSpeed > 0.1f || nWheelState == WS_SPINNING`; 2.5f is added to the spark velocity's z in each arm and sparkDir is a
+// plain copy of it; the slow spark velocity is GetForward() * GetGasPedal() * -12.0f (the out-of-line vector-by-float
+// twice); the type tests take BIKE before QUADBIKE; the particle count is MAX(1, ...).
+// The type tests are an (RV) form: libGTASA's columns put QUADBIKE first, as Android's text has it, but cl 13 emits an
+// `||` of two tests in the order they're written, and PC's code compares BIKE first at all three (QUADBIKE first is 2
+// bytes off at each: +999, +704, +4ce), so PC's text had BIKE first (fmv, #3403)
+uint32 CVehicle::AddSingleWheelParticles(tWheelState nWheelState, uint32 nWheelStatus, float fSusRatio, float fSpeed,
+                                         CColPoint *pColPoint, CVector *pVecPos, float fOutsideVec, int32 nWheelIndex,
+                                         uint32 nSkidmarkType, bool *pBloody, uint32 nOptionFlags)
+{
+    CVehicle *pPlayerVehicle = FindPlayerVehicle();
+
+    if (m_nFlags.bOffscreen)
+        return 0;
+
+    CVector vec = TheCamera.GetPosition() - GetPosition();
+    float distSqr = vec.MagnitudeSqr();
+    if (distSqr > 625.0f && !m_nVehicleFlags.bAlwaysSkidMarks)
+        return 0;
+
+    bool8 doRubberParticles = true;
+    if (distSqr > 400.0f)
+    {
+        if ((CTimer::m_FrameCounter + GetModelIndex()) & 3)
+            doRubberParticles = false;
+    }
+    else if (distSqr > 64.0f || !pPlayerVehicle)
+    {
+        if ((CTimer::m_FrameCounter + GetModelIndex()) & 1)
+            doRubberParticles = false;
+    }
+
+    if (fSusRatio >= VEHICLE_BILLS_EXTENSION_LIMIT)
+        return 0;
+
+    bool8 wheelInWater = false;
+    if (g_surfaceInfos.IsWater(pColPoint->GetSurfaceTypeB()))
+        wheelInWater = true;
+    else if (m_nPhysicalFlags.bForceFullWaterCheck)
+    {
+        float waterLevel;
+        if (CWaterLevel::GetWaterLevel(pVecPos->x, pVecPos->y, pVecPos->z, &waterLevel, true, NULL))
+        {
+            if (waterLevel >= pVecPos->z)
+                wheelInWater = true;
+        }
+    }
+
+    bool bProduceWheelDrops = fSpeed < 1.0f;
+
+    if (nWheelStatus == DT_WHEEL_BURST && (fSpeed > 0.1f || nWheelState == WS_SPINNING) &&
+        g_surfaceInfos.GetFrictionEffect(pColPoint->GetSurfaceTypeB()) == FRICTION_FX_SPARKS)
+    {
+        CVector sparkVel = m_vecMoveSpeed * -50.0f;
+        sparkVel.z += 2.5f;
+        float numParticles = fSpeed * 32.0f;
+        if (nWheelState == WS_SPINNING && fSpeed < 0.2f)
+        {
+            sparkVel = GetMatrix().GetForward() * GetGasPedal() * -12.0f;
+            sparkVel.z += 2.5f;
+            numParticles = 10.0f;
+        }
+        CVector sparkDir = sparkVel;
+        float sparkSpeed = sparkDir.NormaliseAndMag();
+        g_fx.AddSparks(*pVecPos, sparkDir, sparkSpeed, (int32)numParticles, m_vecMoveSpeed, true, 0.1f, 0.3f);
+        AudioEngine.ReportCollision(this, FindPlayerPed(0), pColPoint->GetSurfaceTypeA(),
+                                    pColPoint->GetSurfaceTypeB(), *pVecPos, NULL, 1.0f, 1.0f, false, true);
+    }
+
+    MakeDirty(*pColPoint);
+
+    switch (nWheelState)
+    {
+    case WS_SPINNING:
+        if (AddWheelDirtAndWater(*pColPoint, bProduceWheelDrops, true, wheelInWater) && doRubberParticles)
+        {
+            FxPrtMult_c fxMults(0.9f, 0.9f, 1.0f, 0.5f, 1.0f, 1.0f, 0.5f);
+            if (m_vecMoveSpeed.Magnitude() > 0.15f)
+            {
+                fxMults.m_alpha = 0.3f;
+                fxMults.m_size = 0.5f;
+            }
+            int32 vehicleType = GetVehicleType();
+            if (vehicleType == VEHICLE_TYPE_BIKE || vehicleType == VEHICLE_TYPE_QUADBIKE)
+                fxMults.m_size *= 0.5f;
+            else if (vehicleType == VEHICLE_TYPE_BMX)
+            {
+                fxMults.m_size *= 0.2f;
+                fxMults.m_life *= 0.3f;
+            }
+            float absGasPedal = CMaths::Abs(m_fGasPedal);
+            RwV3d vel;
+            vel.x = CGeneral::GetRandomNumberInRange(0.0f, m_vecMoveSpeed.x * absGasPedal * -30.0f);
+            vel.y = CGeneral::GetRandomNumberInRange(0.0f, m_vecMoveSpeed.y * absGasPedal * -30.0f);
+            // the macro's inner pair of brackets keeps the two factors apart, and its outer pair leaves the
+            // pseudo-instruction that puts the three colour stores below a cycle ahead of the integer instructions they
+            // share cycles with
+            vel.z = UNK_MACRO_6DE880(0.0f, 0.8f);
+            fxMults.m_blue = CGeneral::GetRandomNumberInRange(0.5f, 1.0f);
+            fxMults.m_red = fxMults.m_green = fxMults.m_blue * 0.9f;
+            g_fx.m_fxSysSmoke2->AddParticle(pVecPos, &vel, 0.0f, &fxMults, -1.0f, m_lightingFromCollision, 0.6f, false);
+        }
+        if (nWheelStatus != DT_WHEEL_BURST)
+        {
+            CVector wheelPos = *pVecPos;
+            if (GetModelIndex() == MODEL_QUAD)
+            {
+                if (nWheelIndex < 2)
+                    wheelPos += GetMatrix().GetRight() * 0.15f;
+                else
+                    wheelPos -= GetMatrix().GetRight() * 0.15f;
+            }
+            if (!wheelInWater)
+                CSkidmarks::RegisterOne((uint32)this + nWheelIndex, wheelPos, GetMatrix().GetForward().x,
+                                        GetMatrix().GetForward().y, (eSkidmarkType)nSkidmarkType, pBloody,
+                                        FindWheelWidth(nWheelIndex & 1));
+        }
+        break;
+    case WS_SKIDDING:
+        if (nOptionFlags & 4)
+            break;
+        if (fSpeed > 0.03f && AddWheelDirtAndWater(*pColPoint, bProduceWheelDrops, false, wheelInWater) &&
+            doRubberParticles)
+        {
+            FxPrtMult_c fxMults(0.9f, 0.9f, 1.0f, 0.5f, 0.7f, 1.0f, 0.3f);
+            RwV3d vel = {0.0f, 0.0f, 0.5f};
+            float particlesPerMeter = 2.0f;
+            int32 vehicleType = GetVehicleType();
+            if (vehicleType == VEHICLE_TYPE_BIKE || vehicleType == VEHICLE_TYPE_QUADBIKE)
+            {
+                fxMults.m_size *= 0.5f;
+                particlesPerMeter = 3.0f;
+            }
+            else if (vehicleType == VEHICLE_TYPE_BMX)
+            {
+                fxMults.m_size *= 0.2f;
+                fxMults.m_life *= 0.3f;
+                particlesPerMeter = 3.0f;
+            }
+            CVector moveVec = m_vecMoveSpeed * CTimer::GetTimeStep();
+            float vehSpeed = moveVec.Magnitude();
+            int32 numParticles = MAX(1, (int32)(particlesPerMeter * vehSpeed));
+            for (int32 i = 0; i < numParticles; i++)
+            {
+                fxMults.m_blue = CGeneral::GetRandomNumberInRange(0.5f, 1.0f);
+                fxMults.m_red = fxMults.m_green = fxMults.m_blue * 0.9f;
+                CVector pos = *pVecPos - moveVec * (1.0f - (float)i / (float)numParticles);
+                g_fx.m_fxSysSmoke2->AddParticle(&pos, &vel, 0.3f, &fxMults, -1.0f, m_lightingFromCollision, 0.6f,
+                                                false);
+            }
+        }
+        if (nWheelStatus != DT_WHEEL_BURST)
+        {
+            CVector wheelPos = *pVecPos;
+            if (GetModelIndex() == MODEL_QUAD)
+            {
+                if (nWheelIndex < 2)
+                    wheelPos += GetMatrix().GetRight() * 0.15f;
+                else
+                    wheelPos -= GetMatrix().GetRight() * 0.15f;
+            }
+            if (!wheelInWater)
+                CSkidmarks::RegisterOne((uint32)this + nWheelIndex, wheelPos, GetMatrix().GetForward().x,
+                                        GetMatrix().GetForward().y, (eSkidmarkType)nSkidmarkType, pBloody,
+                                        FindWheelWidth(nWheelIndex & 1));
+        }
+        break;
+    case WS_LOCKED:
+        if (fSpeed > 0.03f && AddWheelDirtAndWater(*pColPoint, bProduceWheelDrops, false, wheelInWater) &&
+            doRubberParticles)
+        {
+            FxPrtMult_c fxMults(0.9f, 0.9f, 1.0f, 0.5f, 0.7f, 1.0f, 0.3f);
+            RwV3d vel = {0.0f, 0.0f, 0.5f};
+            float particlesPerMeter = 2.0f;
+            int32 vehicleType = GetVehicleType();
+            if (vehicleType == VEHICLE_TYPE_BIKE || vehicleType == VEHICLE_TYPE_QUADBIKE)
+            {
+                fxMults.m_size *= 0.5f;
+                particlesPerMeter = 3.0f;
+            }
+            else if (vehicleType == VEHICLE_TYPE_BMX)
+            {
+                fxMults.m_size *= 0.2f;
+                fxMults.m_life *= 0.3f;
+                particlesPerMeter = 3.0f;
+            }
+            CVector moveVec = m_vecMoveSpeed * CTimer::GetTimeStep();
+            float vehSpeed = moveVec.Magnitude();
+            int32 numParticles = MAX(1, (int32)(particlesPerMeter * vehSpeed));
+            for (int32 i = 0; i < numParticles; i++)
+            {
+                fxMults.m_blue = CGeneral::GetRandomNumberInRange(0.5f, 1.0f);
+                fxMults.m_red = fxMults.m_green = fxMults.m_blue * 0.9f;
+                CVector pos = *pVecPos - moveVec * (1.0f - (float)i / (float)numParticles);
+                g_fx.m_fxSysSmoke2->AddParticle(&pos, &vel, 0.3f, &fxMults, -1.0f, m_lightingFromCollision, 0.6f,
+                                                false);
+            }
+        }
+        if (nWheelStatus != DT_WHEEL_BURST)
+        {
+            CVector wheelPos = *pVecPos;
+            if (GetModelIndex() == MODEL_QUAD)
+            {
+                if (nWheelIndex < 2)
+                    wheelPos += GetMatrix().GetRight() * 0.15f;
+                else
+                    wheelPos -= GetMatrix().GetRight() * 0.15f;
+            }
+            if (!wheelInWater)
+                CSkidmarks::RegisterOne((uint32)this + nWheelIndex, wheelPos, GetMatrix().GetForward().x,
+                                        GetMatrix().GetForward().y, (eSkidmarkType)nSkidmarkType, pBloody,
+                                        FindWheelWidth(nWheelIndex & 1));
+        }
+        break;
+    default:
+        if (fSpeed > 0.03f)
+            AddWheelDirtAndWater(*pColPoint, bProduceWheelDrops, false, wheelInWater);
+        if (((m_nVehicleFlags.bAlwaysSkidMarks && (nWheelIndex & 1) && m_vecMoveSpeed.Magnitude2D() > 0.04f) ||
+             *pBloody || (nOptionFlags & 2)) &&
+            nWheelStatus != DT_WHEEL_BURST)
+        {
+            CVector wheelPos = *pVecPos;
+            if (GetModelIndex() == MODEL_QUAD)
+            {
+                if (nWheelIndex < 2)
+                    wheelPos += GetMatrix().GetRight() * 0.15f;
+                else
+                    wheelPos -= GetMatrix().GetRight() * 0.15f;
+            }
+            if (!wheelInWater)
+                CSkidmarks::RegisterOne((uint32)this + nWheelIndex, wheelPos, GetMatrix().GetForward().x,
+                                        GetMatrix().GetForward().y, (eSkidmarkType)nSkidmarkType, pBloody,
+                                        FindWheelWidth(nWheelIndex & 1));
+        }
+        break;
+    }
+    return 0;
+}
+
 // PC's has three driving skill levels (bad below 50, standard below 100, pro), where Android's has two
 void CVehicle::ProcessDrivingAnims(CPed *pPed, bool8 playRadioAnim)
 {
@@ -5849,6 +6048,88 @@ void CVehicle::ProcessDrivingAnims(CPed *pPed, bool8 playRadioAnim)
     }
 }
 
+void CVehicle::RemoveVehicleUpgrade(int32 modelId)
+{
+    CAtomicModelInfo *pUpgradeInfo = (CAtomicModelInfo *)CModelInfo::GetModelInfo(modelId);
+
+    if (ClearVehicleUpgradeFlags(modelId, pUpgradeInfo->GetUpgradeId()))
+        return;
+
+    int32 modelId2 = CVehicleModelInfo::ms_linkedUpgrades.FindOtherUpgrade(modelId);
+    int32 id = pUpgradeInfo->GetUpgradeId();
+    if (pUpgradeInfo->GetIsReplacementUpgrade())
+    {
+        RemoveReplacementUpgrade(id);
+        if (id == CAR_WHEEL_RF)
+        {
+            m_wheelScale = 1.0f;
+            RemoveReplacementUpgrade(CAR_WHEEL_LF);
+            RemoveReplacementUpgrade(CAR_WHEEL_RR);
+            RemoveReplacementUpgrade(CAR_WHEEL_LR);
+        }
+    }
+    else
+        RemoveUpgrade(id);
+    if (modelId2 != -1)
+    {
+        pUpgradeInfo = (CAtomicModelInfo *)CModelInfo::GetModelInfo(modelId2);
+        id = pUpgradeInfo->GetUpgradeId();
+        if (pUpgradeInfo->GetIsReplacementUpgrade())
+            RemoveReplacementUpgrade(id);
+        else
+            RemoveUpgrade(id);
+    }
+
+    for (int32 i = 0; i < 15; i++)
+    {
+        if (m_upgrades[i] == modelId)
+            m_upgrades[i] = -1;
+    }
+}
+
+void CVehicle::AddUpgrade(int32 modelId, int32 upgrade)
+{
+    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex());
+    CBaseModelInfo *pUpgradeModel = CModelInfo::GetModelInfo(modelId);
+    UpgradePosnDesc *pUpgradeDesc = &pModelInfo->GetUpgradeDescriptor((VehicleUpgradePosn)upgrade);
+    RwFrame *pParentFrame = CClumpModelInfo::GetFrameFromId((RpClump *)m_pRwObject, pUpgradeDesc->parentCompId);
+
+    RemoveUpgrade(upgrade);
+    CreateUpgradeAtomic(pUpgradeModel, pUpgradeDesc, pParentFrame, false);
+
+    if (pUpgradeDesc->parentCompId == 1)
+        return;
+
+    if (upgrade == VEH_UPGRADE_BONNET &&
+        pModelInfo->GetUpgradeDescriptor(VEH_UPGRADE_BONNET_DAMAGED).parentCompId != -1)
+        pUpgradeDesc = &pModelInfo->GetUpgradeDescriptor(VEH_UPGRADE_BONNET_DAMAGED);
+    else if (upgrade == VEH_UPGRADE_BONNET_LEFT &&
+             pModelInfo->GetUpgradeDescriptor(VEH_UPGRADE_BONNET_LEFT_DAMAGED).parentCompId != -1)
+        pUpgradeDesc = &pModelInfo->GetUpgradeDescriptor(VEH_UPGRADE_BONNET_LEFT_DAMAGED);
+    else if (upgrade == VEH_UPGRADE_BONNET_RIGHT &&
+             pModelInfo->GetUpgradeDescriptor(VEH_UPGRADE_BONNET_RIGHT_DAMAGED).parentCompId != -1)
+        pUpgradeDesc = &pModelInfo->GetUpgradeDescriptor(VEH_UPGRADE_BONNET_RIGHT_DAMAGED);
+    else if (upgrade == VEH_UPGRADE_SPOILER &&
+             pModelInfo->GetUpgradeDescriptor(VEH_UPGRADE_SPOILER_DAMAGED).parentCompId != -1)
+        pUpgradeDesc = &pModelInfo->GetUpgradeDescriptor(VEH_UPGRADE_SPOILER_DAMAGED);
+    else if (upgrade == VEH_UPGRADE_FRONTLIGHTS &&
+             pModelInfo->GetUpgradeDescriptor(VEH_UPGRADE_FRONTLIGHTS_DAMAGED).parentCompId != -1)
+        pUpgradeDesc = &pModelInfo->GetUpgradeDescriptor(VEH_UPGRADE_FRONTLIGHTS_DAMAGED);
+    CreateUpgradeAtomic(pUpgradeModel, pUpgradeDesc, pParentFrame, true);
+
+    if (pParentFrame)
+        SetComponentVisibility(pParentFrame, 1);
+
+    CVehicleModelInfo *pVehicleModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex());
+    CCustomCarPlateMgr::SetupClumpAfterVehicleUpgrade(
+        (RpClump *)m_pRwObject, pVehicleModelInfo->GetCustomPlateMaterial(), pVehicleModelInfo->nCarplateDesign);
+}
+
+void CVehicle::RemoveUpgrade(int32 upgrade)
+{
+    RpClumpForAllAtomics((RpClump *)m_pRwObject, RemoveUpgradeCB, (void *)upgrade);
+}
+
 // Android's UpdateTrailerLink (sub_6dfc50, called where Android calls it). The squared length and the time step's Max
 // are taken into locals ahead of the test: only then does cl keep the Max on the x87 stack and multiply
 // TOW_TRAILER_MAX_POS_DIFF into it there, as the original does (Android's single test leaves it nowhere to keep it).
@@ -5949,6 +6230,151 @@ void CVehicle::UpdateTractorLink(bool bApplyFullVelocityAtHookUp, bool bApplyDis
     ApplyForce(vecDeltaV * fMass, vecTowBarPos, true);
 
     m_nNoOfStaticFrames = 0;
+}
+
+// The original reads CPlane's 31-bit LOS time as a flag and stores `now > 1` into it, as Android has it: the read is a
+// `< 1` (cmp 1 / sbb / neg; `== 0` gives neg / sbb / inc) with the 0 set in an else
+CEntity *CVehicle::ScanAndMarkTargetForHeatSeekingMissile(CEntity *pPreferredExistingTarget)
+{
+    CEntity *pTarget = CWeapon::PickTargetForHeatSeekingMissile(GetPosition(), GetMatrix().GetForward(), 1.2f, this,
+                                                                true, pPreferredExistingTarget);
+    uint32 iLastLosTime;
+    CPlane *plane = NULL;
+    if (GetVehicleType() == VEHICLE_TYPE_PLANE)
+    {
+        plane = (CPlane *)this;
+        iLastLosTime = plane->m_LastHSMissileLOSTime < 1;
+    }
+    else
+        iLastLosTime = 0;
+    bool bLOS = true;
+    if (pTarget && CTimer::GetTimeInMilliseconds() - iLastLosTime > 1000)
+    {
+        bool bThisUsesCollision = m_nFlags.bUsesCollision;
+        bool bTargetUsesCollision = pTarget->m_nFlags.bUsesCollision;
+        m_nFlags.bUsesCollision = false;
+        pTarget->m_nFlags.bUsesCollision = false;
+        bLOS = CWorld::GetIsLineOfSightClear(GetPosition(), pTarget->GetPosition(), true, true, false, true, false,
+                                             true, false);
+        m_nFlags.bUsesCollision = bThisUsesCollision;
+        pTarget->m_nFlags.bUsesCollision = bTargetUsesCollision;
+        if (plane)
+        {
+            plane->m_LastHSMissileLOSTime = CTimer::GetTimeInMilliseconds() > 1;
+            plane->m_bLastHSMissileLOS = bLOS;
+        }
+    }
+    else
+    {
+        if (plane)
+            bLOS = plane->m_bLastHSMissileLOS;
+    }
+
+    if (!bLOS)
+        pTarget = NULL;
+
+    if (pTarget && GetStatus() == STATUS_PLAYER)
+    {
+        CWeaponEffects::MarkTarget(0, pTarget->GetPosition(), 255, 255, 255, 100, 1.3f, TARGET_FLIGHT);
+    }
+    else
+    {
+        CWeaponEffects::ClearCrossHairImmediately(0);
+    }
+    return pTarget;
+}
+
+void CVehicle::FireHeatSeakingMissile(CEntity *pTarget, eOrdnanceType iType, bool bUseFiringRate)
+{
+    uint32 iLastTime = iType == ORDNANCE_TYPE_PRIMARY ? m_LastTimePrimaryFired : m_LastTimeSecondaryFired;
+    if (!bUseFiringRate || CTimer::GetTimeInMilliseconds() > iLastTime + GetPlaneOrdnanceRateOfFire(iType))
+    {
+        CVector vecFirePos = GetPosition();
+        CVector vecOffset = GetPlaneOrdnancePosition(iType);
+        if (m_OrdnanceCycleIndex)
+            vecOffset.x = -vecOffset.x;
+        m_OrdnanceCycleIndex = m_OrdnanceCycleIndex == 0;
+        vecOffset += MAX(0.0f, DotProduct(m_vecMoveSpeed, GetMatrix().GetForward())) * GetMatrix().GetForward() *
+                     CTimer::GetTimeStep();
+        vecFirePos += vecOffset;
+        CVector fireDir = GetMatrix().GetForward();
+        CProjectileInfo::AddProjectile(this, WEAPONTYPE_ROCKET_HS, vecFirePos, 0.0f, &fireDir, pTarget);
+        int iShakeFreq = 160;
+        if (pDriver && pDriver->IsPlayer())
+        {
+            if (pDriver->GetPedType() == PEDTYPE_PLAYER1)
+                CPad::GetPad(0)->StartShake(240, iShakeFreq, 0);
+            else if (pDriver->GetPedType() == PEDTYPE_PLAYER2)
+                CPad::GetPad(1)->StartShake(240, iShakeFreq, 0);
+        }
+        if (iType == ORDNANCE_TYPE_PRIMARY)
+            m_LastTimePrimaryFired = CTimer::GetTimeInMilliseconds();
+        else
+            m_LastTimeSecondaryFired = CTimer::GetTimeInMilliseconds();
+    }
+}
+
+void CVehicle::PossiblyDropFreeFallBombForPlayer(eOrdnanceType iType, bool bUseFiringRate)
+{
+    uint32 iLastTime = iType == ORDNANCE_TYPE_PRIMARY ? m_LastTimePrimaryFired : m_LastTimeSecondaryFired;
+    if (!bUseFiringRate || CTimer::GetTimeInMilliseconds() > iLastTime + GetPlaneOrdnanceRateOfFire(iType))
+    {
+        CVector vecFirePos = GetPosition();
+        CVector vecOffset = GetPlaneOrdnancePosition(iType);
+        if (m_OrdnanceCycleIndex)
+            vecOffset.x = -vecOffset.x;
+        m_OrdnanceCycleIndex = m_OrdnanceCycleIndex == 0;
+        vecFirePos += vecOffset;
+        CProjectileInfo::AddProjectile(this, WEAPONTYPE_FREEFALL_BOMB, vecFirePos, 0.0f, &GetMatrix().GetForward(),
+                                       NULL);
+        int iShakeFreq = 160;
+        if (pDriver && pDriver->IsPlayer())
+        {
+            if (pDriver->GetPedType() == PEDTYPE_PLAYER1)
+                CPad::GetPad(0)->StartShake(240, iShakeFreq, 0);
+            else if (pDriver->GetPedType() == PEDTYPE_PLAYER2)
+                CPad::GetPad(1)->StartShake(240, iShakeFreq, 0);
+        }
+        if (iType == ORDNANCE_TYPE_PRIMARY)
+            m_LastTimePrimaryFired = CTimer::GetTimeInMilliseconds();
+        else
+            m_LastTimeSecondaryFired = CTimer::GetTimeInMilliseconds();
+    }
+}
+
+// PC's siren toggles on a tap of the horn, read from the pad's horn history (field_111, the frame's slot in
+// field_116): released this frame, held the frame before and not five frames ago. Held for three frames, it's the horn.
+// Android reads the touch interface's horn widget instead
+void CVehicle::ProcessSirenAndHorn(bool bHornAvailable)
+{
+    if (UsesSiren())
+    {
+        // ME (#3296): libGTASA's pWidgetHorn is mobile's horn widget, whose tap-hold time switches the siren (Android's
+        // text); PC reads pad 0's horn history (rvn2, 2026-11-21)
+        if (!Pads[0].field_111[Pads[0].field_116])
+        {
+            if (Pads[0].field_111[(Pads[0].field_116 + 4) % 5] && !Pads[0].field_111[(Pads[0].field_116 + 1) % 5])
+            {
+                m_cHorn = 0;
+                if (m_nVehicleFlags.bSirenOrAlarm)
+                    m_nVehicleFlags.bSirenOrAlarm = false;
+                else
+                    m_nVehicleFlags.bSirenOrAlarm = true;
+                return;
+            }
+        }
+        else if (Pads[0].field_111[(Pads[0].field_116 + 4) % 5] && Pads[0].field_111[(Pads[0].field_116 + 3) % 5])
+        {
+            m_cHorn = 1;
+            return;
+        }
+        m_cHorn = 0;
+    }
+    else if (bHornAvailable)
+    {
+        if (!IsAlarmActivated())
+            m_cHorn = Pads[0].GetHorn() != false;
+    }
 }
 
 bool8 CVehicle::DoHeadLightEffect(int32 lightId, CMatrix &matVehicle, bool8 isRight, bool8 forcedOff)
@@ -6130,6 +6556,92 @@ void CVehicle::DoHeadLightBeam(int32 lightId, CMatrix &matVehicle, bool8 isRight
     RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
     RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)FALSE);
     RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLBACK);
+}
+
+void CVehicle::DoHeadLightReflectionSingle(CMatrix &matVehicle, bool8 isRight)
+{
+    CVector lightPos =
+        ((CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex()))->GetPosnOnVehicle(VEHICLE_HEADLIGHTS_POSN);
+    if (!isRight)
+        lightPos.x = -lightPos.x;
+
+    CVector groundPos = GetPosition();
+    float frontX = matVehicle.GetForward().x;
+    float frontY = matVehicle.GetForward().y;
+    float lengthR = frontX * frontX + frontY * frontY;
+    if (lengthR != 0.0f)
+        lengthR = CMaths::RecipSqrt(lengthR);
+    frontX *= lengthR;
+    frontY *= lengthR;
+
+    float rightX = matVehicle.GetRight().x;
+    float rightY = matVehicle.GetRight().y;
+    lengthR = rightX * rightX + rightY * rightY;
+    if (lengthR != 0.0f)
+        lengthR = CMaths::RecipSqrt(lengthR);
+    rightX *= lengthR;
+    rightY *= lengthR;
+
+    float lightWidth, lightDepth, lightShift;
+    RwTexture *pTexture = gpShadowHeadLightsTex2;
+    lightWidth = CMaths::Abs(lightPos.x) * 4.0f;
+    if (GetVehicleType() == VEHICLE_TYPE_BIKE || GetModelIndex() == MODEL_QUAD)
+        lightWidth = 1.25f;
+    lightDepth = lightWidth * 2.0f;
+    lightShift = lightDepth + 1.0f;
+
+    groundPos.x += (lightPos.y + lightShift) * frontX;
+    groundPos.y += (lightPos.y + lightShift) * frontY;
+    groundPos.z += 2.0f;
+    groundPos.x += lightPos.x * rightX;
+    groundPos.y += lightPos.x * rightY;
+
+    CShadows::StoreCarLightShadow(this, (uintptr_t)this + 22, pTexture, &groundPos, frontX * lightDepth,
+                                  frontY * lightDepth, frontY * lightWidth, -lightWidth * frontX, 45, 45, 45, 7.0f);
+}
+
+void CVehicle::DoHeadLightReflectionTwin(CMatrix &matVehicle)
+{
+    CVector lightPosFront =
+        ((CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex()))->GetPosnOnVehicle(VEHICLE_HEADLIGHTS_POSN);
+    CVector groundPos = GetPosition();
+    float frontX = matVehicle.GetForward().x;
+    float frontY = matVehicle.GetForward().y;
+    float lengthR = frontX * frontX + frontY * frontY;
+    if (lengthR != 0.0f)
+        lengthR = CMaths::RecipSqrt(lengthR);
+    frontX *= lengthR;
+    frontY *= lengthR;
+
+    float lightWidth = lightPosFront.x * 4.0f, lightDepth = lightWidth * 2.0f, lightShift = lightDepth + 1.0f;
+    RwTexture *pTexture = gpShadowHeadLightsTex;
+
+    groundPos.x += (lightPosFront.y + lightShift) * frontX;
+    groundPos.y += (lightPosFront.y + lightShift) * frontY;
+    groundPos.z += 2.0f;
+
+    CShadows::StoreCarLightShadow(this, (uintptr_t)this + 22, pTexture, &groundPos, frontX * lightDepth,
+                                  frontY * lightDepth, lightWidth * frontY, -lightWidth * frontX, 45, 45, 45, 7.0f);
+}
+
+void CVehicle::DoHeadLightReflection(CMatrix &matVehicle, uint32 nLightFlags, bool8 doLeft, bool8 doRight)
+{
+    if (nLightFlags & 1)
+    {
+        if (doLeft && doRight)
+            DoHeadLightReflectionTwin(matVehicle);
+        else if (doLeft)
+            DoHeadLightReflectionSingle(matVehicle, false);
+        else if (doRight)
+            DoHeadLightReflectionSingle(matVehicle, true);
+    }
+    else
+    {
+        if (GetModelIndex() == MODEL_COMBINE)
+            DoHeadLightReflectionTwin(matVehicle);
+        else
+            DoHeadLightReflectionSingle(matVehicle, true);
+    }
 }
 
 bool8 CVehicle::DoTailLightEffect(int32 lightId, CMatrix &matVehicle, bool8 isRight, bool8 forcedOff,
@@ -6467,6 +6979,62 @@ void CVehicle::DoVehicleLights(CMatrix &matVehicle, uint32 nLightFlags)
     }
 }
 
+// PC sets the model to 0 before the big ped's clothes and tests for the model not being loaded first
+void CVehicle::FillVehicleWithPeds(bool bBigPeds)
+{
+    CPed *pNewPed;
+    int32 i;
+    bool bAddOne;
+    int32 MI;
+    CPlayerPed *pPlayer = CWorld::Players[0].pPed;
+    if (bBigPeds)
+    {
+        MI = 0;
+        CStats::SetStatValue(FAT, 1000.0f);
+        pPlayer->GetPlayerData()->m_pClothes->SetModel("afro", CLOTHES_HEAD);
+        CClothes::RebuildPlayer(pPlayer, false);
+    }
+    else
+        MI = MODEL_WMOST;
+    for (i = -1; i < m_nMaxPassengers; i++)
+    {
+        // starts false, as libGTASA's DWARF has it (const 0; Android's `= true` then `= false` gives const 1), with
+        // libGTASA's rows: the slot test alone (11113), the driver test two lines on with `!(` ahead of its pDriver
+        // (11115:10, the `&&` at 18), and the else's store before the next test (11123, eight lines on)
+        bAddOne = false;
+        if (i == -1)
+        {
+            if (!(pDriver && pDriver == pPlayer))
+                bAddOne = true;
+        }
+        else
+            bAddOne = true;
+
+        if (bAddOne)
+        {
+            if (!CStreaming::HasModelLoaded(MI))
+                CStreaming::RequestModel(MI, STRFLAG_FORCE_LOAD);
+            else
+            {
+                pNewPed = CPopulation::AddPed(PEDTYPE_CIVFEMALE, MI, GetPosition(), false);
+                if (i == -1)
+                {
+                    if (pDriver)
+                        delete pDriver;
+                    CCarEnterExit::SetPedInCarDirect(pNewPed, this, 0, true);
+                }
+                else
+                {
+                    if (pPassengers[i])
+                        delete pPassengers[i];
+                    int door = CCarEnterExit::ComputeTargetDoorToEnterAsPassenger(*this, i);
+                    CCarEnterExit::SetPedInCarDirect(pNewPed, this, door, false);
+                }
+            }
+        }
+    }
+}
+
 // Almamu's (#22, his 09:07 claim): here only so that the destructor below inlines it, as the original does
 CVehicle::~CVehicle()
 {
@@ -6557,833 +7125,260 @@ void CVehicle::DeleteRwObject()
     CEntity::DeleteRwObject();
 }
 
-#include "Bike.h"
-#include "WaterLevel.h"
-
-// PC differs from Android in: no CTimer::m_FrameCounter % 3 test; alpha is mult * 128.0f; velL and velR are assigned
-// after their declarations.
-void CVehicle::DoBoatSplashes(float fForceMag)
+int32 CVehicle::AddVehicleUpgrade(int32 modelId)
 {
-    float fMoveSpeed = m_vecMoveSpeed.MagnitudeSqr();
+    CAtomicModelInfo *pUpgradeInfo = (CAtomicModelInfo *)CModelInfo::GetModelInfo(modelId);
+    int32 replacing = -1;
 
-    // FAKEMATCH (#1691): the cruise test compared `== true` weighs operator- and Magnitude for camToBoat at 92 against
-    // inlT 74, so they're called out of line as in the original; Android's plain test weighs them at 66
-    if (fMoveSpeed > 0.05f * 0.05f && GetMatrix().GetUp().z > 0.0f && !TheCamera.GetLookingForwardFirstPerson() &&
-        IsVisible() && (AutoPilot.Mission != CAutoPilot::MISSION_CRUISE || !(CTimer::m_FrameCounter & 2)) == true)
+    if (!SetVehicleUpgradeFlags(modelId, pUpgradeInfo->GetUpgradeId(), replacing))
     {
-        CVector camToBoat = GetPosition() - TheCamera.GetPosition();
-        camToBoat.z = 0.0f;
-        float distToBoat = camToBoat.Magnitude();
-
-        if (distToBoat < 80.0f)
+        int32 modelId2 = CVehicleModelInfo::ms_linkedUpgrades.FindOtherUpgrade(modelId);
+        int32 id = pUpgradeInfo->GetUpgradeId();
+        if (pUpgradeInfo->GetIsReplacementUpgrade())
         {
-            fForceMag *= CMaths::Sqrt(fMoveSpeed) * BOAT_SPLASH_FORCE_MULT;
-
-            if (GetModelIndex() == MODEL_SKIMMER)
+            replacing = GetReplacementUpgrade(id);
+            AddReplacementUpgrade(modelId, id);
+            if (id == 2)
             {
-                fForceMag *= SEAPLANE_SPLASH_FORCE_MULT;
-                if (fForceMag > SEAPLANE_SPLASH_FORCE_CAP)
-                    fForceMag = SEAPLANE_SPLASH_FORCE_CAP;
-            }
-            else
-            {
-                if (fForceMag > BOAT_SPLASH_FORCE_CAP)
-                    fForceMag = BOAT_SPLASH_FORCE_CAP;
-            }
-
-            if (fForceMag > 0.15f)
-            {
-                float mult = fForceMag * 0.75f;
-
-                if (AutoPilot.Mission == CAutoPilot::MISSION_CRUISE)
-                    mult = MIN(mult * 2.0f, 1.0f);
-
-                uint8 alpha = mult * 128.0f;
-                alpha = MIN(alpha, 64);
-                float size = 0.75f + mult * 10.0f;
-                float life = 0.3f + mult * 2.0f;
-                life *= CGeneral::GetRandomNumberInRange(0.8f, 1.2f);
-
-                if (distToBoat > 50.0f)
+                CVehicleModelInfo *pVehicleModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex());
+                m_wheelScale = pVehicleModelInfo->m_wheelScale;
+                AddReplacementUpgrade(modelId, CAR_WHEEL_LF);
+                AddReplacementUpgrade(modelId, CAR_WHEEL_RR);
+                AddReplacementUpgrade(modelId, CAR_WHEEL_LR);
+                if (GetVehicleType() == VEHICLE_TYPE_CAR)
                 {
-                    float fade = (80.0f - distToBoat) / 30.0f;
-                    alpha = alpha * fade;
+                    CAutomobile *pCar = (CAutomobile *)this;
+                    if (modelId == MI_OFFROAD_WHEEL)
+                        pCar->hFlagsLocal |= HF_OFFROAD_ABILITIES;
+                    else if (!(pCar->pHandling->hFlags & HF_OFFROAD_ABILITIES))
+                        pCar->hFlagsLocal &= ~HF_OFFROAD_ABILITIES;
                 }
-
-                FxPrtMult_c fxMults(1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 0.0f, 1.0f);
-                fxMults.m_alpha = MIN(alpha / 255.0f, 1.0f);
-                fxMults.m_size = MIN(size * 0.1f, 1.0f);
-                fxMults.m_life = MIN(life * 0.2f, 1.0f);
-
-                CVector bbMin = GetColModel().GetBoundBoxMin();
-                CVector bbMax = GetColModel().GetBoundBoxMax();
-                float fSidePosMultX = 0.7f;
-                float fSidePosMultZ = 0.0f;
-                if (GetModelIndex() == MODEL_SKIMMER)
-                {
-                    static float SEAPLANE_SPLASH_SIDE_POS_MULT_X = 0.25f;
-                    static float SEAPLANE_SPLASH_SIDE_POS_MULT_Z = 0.85f;
-                    fSidePosMultX = SEAPLANE_SPLASH_SIDE_POS_MULT_X;
-                    fSidePosMultZ = SEAPLANE_SPLASH_SIDE_POS_MULT_Z;
-                }
-
-                CVector splashPosL(bbMin.x * fSidePosMultX, bbMax.y * 0.5f, bbMin.z * fSidePosMultZ);
-                splashPosL = GetMatrix() * splashPosL;
-
-                CVector velL;
-                velL = -GetMatrix().GetForward() * CGeneral::GetRandomNumberInRange(0.8f, 1.2f);
-                velL -= GetMatrix().GetRight() * CGeneral::GetRandomNumberInRange(0.3f, 0.7f);
-                velL += GetMatrix().GetUp() * CGeneral::GetRandomNumberInRange(0.8f, 1.2f);
-                velL *= mult * 10.0f;
-
-                g_fx.m_fxSysBoatSplash->AddParticle(&splashPosL, &velL, 0.0f, &fxMults, -1.0f, 1.2f, 0.6f, false);
-
-                CVector splashPosR(bbMax.x * fSidePosMultX, bbMax.y * 0.5f, bbMin.z * fSidePosMultZ);
-                splashPosR = GetMatrix() * splashPosR;
-
-                CVector velR;
-                velR = -GetMatrix().GetForward() * CGeneral::GetRandomNumberInRange(0.8f, 1.2f);
-                velR += GetMatrix().GetRight() * CGeneral::GetRandomNumberInRange(0.3f, 0.7f);
-                velR += GetMatrix().GetUp() * CGeneral::GetRandomNumberInRange(0.8f, 1.2f);
-                velR *= mult * 10.0f;
-
-                g_fx.m_fxSysBoatSplash->AddParticle(&splashPosR, &velR, 0.0f, &fxMults, -1.0f, 1.2f, 0.6f, false);
             }
         }
+        else
+        {
+            replacing = GetUpgrade(id);
+            AddUpgrade(modelId, id);
+        }
+        if (modelId2 != -1)
+        {
+            pUpgradeInfo = (CAtomicModelInfo *)CModelInfo::GetModelInfo(modelId2);
+            id = pUpgradeInfo->GetUpgradeId();
+            if (pUpgradeInfo->GetIsReplacementUpgrade())
+                AddReplacementUpgrade(modelId2, id);
+            else
+                AddUpgrade(modelId2, id);
+        }
     }
+
+    for (int32 i = 0; i < 15; i++)
+    {
+        if (m_upgrades[i] == replacing)
+            m_upgrades[i] = -1;
+        if (m_upgrades[i] == -1)
+        {
+            m_upgrades[i] = modelId;
+            modelId = -1;
+        }
+    }
+    return replacing;
 }
 
-// fMassRot's second quotient and the traction loss's factor are in parentheses (as in ProcessBikeWheel, they decide
-// the x87 scheduling round ApplyMoveForce's argument and the order of the second DotProduct's products). PC differs
-// from Android in: both stop speeds start at 0.0f with no else arms setting them; bDriving is set by an if/else on
-// bBraking (Android's `!bBraking && ...` puts this in ebp and pWheelState in ebx, the other way round); -fBurstTyreMod
-// is fBurstTyreMod * -1.0f; the stop speed test takes the forward one first; the normalising test is <= 0.0f with the
-// 1.0f arm first; fMassRot divides by m_fMass itself.
-void CVehicle::ProcessWheel(CVector &vecForward, CVector &vecRight, CVector &vecSpeed, CVector &vecOffset,
-                            int32 nNoOfContactWheels, float fDriveAcceleration, float fDriveDeceleration,
-                            float fAdhesiveLimit, char WheelNum, float *pWheelPitchIncrement, tWheelState *pWheelState,
-                            uint16 nWheelDamage)
+// PC's: the Hunter and the Tornado fire rockets on the gun's just-down state 1, the Hydra its flares on 1 and its
+// missiles on 2, and the remote detonation goes by the mouse camera (Android's goes by a keyboard, and has haptics)
+CEntity *CVehicle::GetPlaneWeaponFiringStatus(bool &bFireGun, eOrdnanceType &iFireOrdnance)
 {
-    static bool bAlreadySkidding = false;
-    static bool bBraking = false;
-    static bool bDriving = false;
-    float fStopSpeedAlongForward = 0.0f, fStopSpeedAlongRight = 0.0f;
+    int32 playerindex = CWorld::FindPlayerSlotWithVehiclePointer(this);
+    CPad *pad = CPad::GetPad(playerindex);
 
-    float fSpeedAlongForward = DotProduct(vecSpeed, vecForward);
-
-    bBraking = fDriveDeceleration != 0.0f;
-
-    if (bBraking)
-        bDriving = false;
-    else
-        bDriving = fDriveAcceleration != 0.0f;
-
-    fAdhesiveLimit *= CTimer::GetTimeStep();
-
-    if (*pWheelState != WS_ROLLING)
+    switch (GetModelIndex())
     {
-        bAlreadySkidding = true;
-        fAdhesiveLimit *= pHandling->fTractionLoss;
-        if (*pWheelState == WS_SPINNING && (GetStatus() == STATUS_PLAYER || GetStatus() == STATUS_PLAYER_REMOTE))
+    case MODEL_RUSTLER:
+        if (pad->GetCarGunFired() == 2)
+            bFireGun = true;
+        iFireOrdnance = ORDNANCE_TYPE_NONE;
+        break;
+    case MODEL_HUNTER:
+    case MODEL_TORNADO:
+        if (pad->GetCarGunFired() == 2)
         {
-            fAdhesiveLimit *= (1.0f - CMaths::Abs(m_fGasPedal) * WS_ALREADY_SPINNING_LOSS);
+            bFireGun = true;
+            return NULL;
         }
-    }
-
-    *pWheelState = WS_ROLLING;
-
-    float fSpeedAlongRight = DotProduct(vecSpeed, vecRight);
-    if (fSpeedAlongRight != 0.0f)
-    {
-        fStopSpeedAlongRight = -fSpeedAlongRight / nNoOfContactWheels;
-
-        if (nWheelDamage == 1)
-            fStopSpeedAlongRight += MIN(fSpeedAlongForward, fBurstSpeedMax) *
-                                    CGeneral::GetRandomNumberInRange(fBurstTyreMod * -1.0f, fBurstTyreMod);
-    }
-
-    if (bDriving)
-    {
-        fStopSpeedAlongForward = fDriveAcceleration;
-
-        if (fStopSpeedAlongRight > 0.0f)
+        if (pad->CarGunJustDown() == 1)
         {
-            if (fStopSpeedAlongRight > fAdhesiveLimit)
-                fStopSpeedAlongRight = fAdhesiveLimit;
+            iFireOrdnance = ORDNANCE_TYPE_PRIMARY;
+            return NULL;
         }
-        else
-        {
-            if (fStopSpeedAlongRight < -fAdhesiveLimit)
-                fStopSpeedAlongRight = -fAdhesiveLimit;
-        }
-    }
-    else if (fSpeedAlongForward != 0.0f)
+        bFireGun = false;
+        iFireOrdnance = ORDNANCE_TYPE_NONE;
+        break;
+    case MODEL_HYDRA:
     {
-        fStopSpeedAlongForward = -fSpeedAlongForward / nNoOfContactWheels;
+        iFireOrdnance = ORDNANCE_TYPE_NONE;
+        uint32 time_ms = CTimer::GetTimeInMilliseconds();
+        CPlane *plane = (CPlane *)this;
 
-        if (!bBraking && CMaths::Abs(GetGasPedal()) < 0.01f)
+        if (pad->CarGunJustDown() == 1 && CTimer::GetTimeInMilliseconds() > TimeOfLastShotFired + 2000)
         {
-            if (GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
-                fDriveDeceleration = mod_HandlingManager.m_fWheelFriction * 0.6f / (pHandling->fMass + 200.0f);
-            else if (GetVehicleType() == VEHICLE_TYPE_PLANE)
-                fDriveDeceleration = 0.0f;
-            else if (pHandling->fMass < 500.0f)
-                fDriveDeceleration = mod_HandlingManager.m_fWheelFriction * 0.1f / pHandling->fMass;
-            else if (GetModelIndex() == MODEL_RCBANDIT)
-                fDriveDeceleration = mod_HandlingManager.m_fWheelFriction * 0.2f / pHandling->fMass;
+            CVector vecFirePos = GetPosition();
+            CVector vecOffset;
+            vecOffset = GetMatrix().GetForward() * -2.5f;
+            vecOffset += GetMatrix().GetUp() * -1.0f;
+            vecFirePos += vecOffset;
+            CProjectileInfo::AddProjectile(this, WEAPONTYPE_FLARE, vecFirePos, 0.0f, &GetMatrix().GetForward(), NULL);
+            TimeOfLastShotFired = CTimer::GetTimeInMilliseconds();
+        }
+
+        if (pad->CarGunJustDown() == 2)
+        {
+            if (CWeaponEffects::IsLockedOn(0) && plane->m_FireMissilePressedTime)
+            {
+                CEntity *pTarget = ScanAndMarkTargetForHeatSeekingMissile(plane->m_pLastMissileTarget);
+                uint32 delta_ms = time_ms - plane->m_FireMissilePressedTime;
+                if (pTarget && pTarget == plane->m_pLastMissileTarget && delta_ms > 1500)
+                {
+                    iFireOrdnance = ORDNANCE_TYPE_SECONDARY;
+                    gCrossHair[0].m_red = 255;
+                    gCrossHair[0].m_green = 0;
+                    gCrossHair[0].m_blue = 0;
+                    gCrossHair[0].m_bLockedOn = 1.0f;
+                    gCrossHair[0].clearTargetTimer = 0;
+                    return pTarget;
+                }
+            }
+            iFireOrdnance = ORDNANCE_TYPE_PRIMARY;
+            return NULL;
+        }
+
+        if (pad->TargetJustDown())
+        {
+            plane->m_FireMissilePressedTime = time_ms;
+            plane->m_pLastMissileTarget = NULL;
+        }
+        else if (pad->GetTarget())
+        {
+            if (plane->m_FireMissilePressedTime == 0)
+                plane->m_FireMissilePressedTime = time_ms;
+
+            CEntity *pTarget = ScanAndMarkTargetForHeatSeekingMissile(plane->m_pLastMissileTarget);
+            if (pTarget == NULL || pTarget != plane->m_pLastMissileTarget)
+                plane->m_FireMissilePressedTime = time_ms;
+
+            uint32 delta_ms = time_ms - plane->m_FireMissilePressedTime;
+            if (delta_ms > 1500)
+            {
+                gCrossHair[0].m_red = 255;
+                gCrossHair[0].m_green = 0;
+                gCrossHair[0].m_blue = 0;
+                gCrossHair[0].m_bLockedOn = 1.0f;
+                gCrossHair[0].clearTargetTimer = 0;
+            }
             else
-                fDriveDeceleration = mod_HandlingManager.m_fWheelFriction / pHandling->fMass;
-        }
-
-        if (fDriveDeceleration <= fAdhesiveLimit)
-        {
-            if (fStopSpeedAlongForward > 0.0f)
             {
-                if (fStopSpeedAlongForward > fDriveDeceleration)
-                    fStopSpeedAlongForward = fDriveDeceleration;
+                gCrossHair[0].m_red = 255;
+                gCrossHair[0].m_green = 255;
+                gCrossHair[0].m_blue = 255;
+                gCrossHair[0].m_bLockedOn = 0.0f;
+                gCrossHair[0].clearTargetTimer = 0;
             }
-            else
-            {
-                if (fStopSpeedAlongForward < -fDriveDeceleration)
-                    fStopSpeedAlongForward = -fDriveDeceleration;
-            }
+            plane->m_pLastMissileTarget = pTarget;
         }
         else
         {
-            if (CMaths::Abs(fSpeedAlongForward) > 0.005f)
-                *pWheelState = WS_LOCKED;
-        }
-    }
-
-    float fAdhesiveLimitSqr = CMaths::Sqr(fAdhesiveLimit);
-    float fMagnitudeSqr = CMaths::Sqr(fStopSpeedAlongRight) + CMaths::Sqr(fStopSpeedAlongForward);
-
-    if (fMagnitudeSqr > fAdhesiveLimitSqr)
-    {
-        if (*pWheelState != WS_LOCKED)
-        {
-            float fSpinupLimit = WS_TRAC_FRAC_LIMIT;
-            if (fSpeedAlongForward > 0.15f && (WheelNum == 0 || WheelNum == 2))
-                fSpinupLimit *= 2.0f;
-
-            if (bDriving && CMaths::Abs(fStopSpeedAlongForward) > fAdhesiveLimit * fSpinupLimit)
-                *pWheelState = WS_SPINNING;
-            else
-                *pWheelState = WS_SKIDDING;
-        }
-
-        float fPercentageUsed = pHandling->fTractionLoss;
-        if (bAlreadySkidding)
-            fPercentageUsed = 1.0f;
-        else if (*pWheelState == WS_SPINNING && (GetStatus() == STATUS_PLAYER || GetStatus() == STATUS_PLAYER_REMOTE))
-            fPercentageUsed *= 1.0f - CMaths::Abs(m_fGasPedal) * WS_ALREADY_SPINNING_LOSS;
-
-        float fMagnitude = fAdhesiveLimit / CMaths::Sqrt(fMagnitudeSqr) * fPercentageUsed;
-        fStopSpeedAlongForward *= fMagnitude;
-        fStopSpeedAlongRight *= fMagnitude;
-    }
-
-    if (fStopSpeedAlongForward != 0.0f || fStopSpeedAlongRight != 0.0f)
-    {
-        CVector vecSpeed = vecRight * fStopSpeedAlongRight + vecForward * fStopSpeedAlongForward;
-        CVector vecRotSpeed = vecSpeed;
-        bool bUseAltRotSpeed = false;
-
-        if (pHandling->fSuspensionAntiDive > 0.0f)
-        {
-            if (bBraking)
-            {
-                bUseAltRotSpeed = true;
-                vecRotSpeed -= fStopSpeedAlongForward * (vecForward * pHandling->fSuspensionAntiDive);
-            }
-            else if (bDriving)
-            {
-                bUseAltRotSpeed = true;
-                vecRotSpeed -= fStopSpeedAlongForward * (vecForward * (pHandling->fSuspensionAntiDive * 0.5f));
-            }
-        }
-
-        CVector vecNormalisedSpeed = vecSpeed;
-        CVector vecNormalisedRotSpeed = vecRotSpeed;
-
-        float fSpeedAlongNormal = vecSpeed.Magnitude();
-        float fRotSpeedAlongNormal = fSpeedAlongNormal;
-        if (bUseAltRotSpeed)
-            fRotSpeedAlongNormal = vecRotSpeed.Magnitude();
-
-        if (fSpeedAlongNormal <= 0.0f)
-            vecNormalisedSpeed.x = 1.0f;
-        else
-            vecNormalisedSpeed = vecNormalisedSpeed / fSpeedAlongNormal;
-
-        if (!bUseAltRotSpeed)
-            vecNormalisedRotSpeed = vecNormalisedSpeed;
-        else if (fRotSpeedAlongNormal <= 0.0f)
-            vecNormalisedRotSpeed.x = 1.0f;
-        else
-            vecNormalisedRotSpeed = vecNormalisedRotSpeed / fRotSpeedAlongNormal;
-
-        float fMass = m_fMass;
-        float fMassRot =
-            1.0f / (1.0f / m_fMass + CrossProduct(vecOffset, vecNormalisedRotSpeed).MagnitudeSqr() / m_fTurnMass);
-
-        float fImpulseMagnitude = fSpeedAlongNormal * fMass;
-        float fImpulseMagnitudeRot = fRotSpeedAlongNormal * fMassRot;
-
-        CVector vecForce = vecNormalisedSpeed * fImpulseMagnitude;
-        CVector vecForceRot = vecNormalisedRotSpeed * fImpulseMagnitudeRot;
-
-        ApplyMoveForce(vecForce);
-        ApplyTurnForce(vecForceRot, vecOffset);
-    }
-}
-
-void CVehicle::AddExhaustParticles()
-{
-    // statics of this function (Android's fDoExtraGasCar is a local): the original has them among the functions'
-    // statics, between DoBoatSplashes' and DoHeadLightEffect's (8d367c, 8d3680), not in the file's own .data
-    static float fDoExtraGasCar = 0.5f;
-    static float fDoExhaustLimitCar = 2.5f;
-
-    if (m_nFlags.bOffscreen)
-        return;
-
-    CVector vec = TheCamera.GetPosition() - GetPosition();
-    float distSqr = vec.MagnitudeSqr();
-    if (distSqr > 256.0f)
-        return;
-    if (distSqr > 64.0f && !((CTimer::m_FrameCounter + GetModelIndex()) & 1))
-        return;
-
-    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex());
-    CVector exhaustPos = pModelInfo->GetPosnOnVehicle(VEHICLE_EXHAUST_POSN);
-    CVector exhaustPos2 = exhaustPos;
-    exhaustPos2.x *= -1.0f;
-    CMatrix matrix(GetMatrix());
-
-    bool bDoubleExhausts = (pHandling->mFlags & MF_DOUBLE_EXHAUST) != 0;
-
-    if (GetVehicleType() == VEHICLE_TYPE_BIKE)
-    {
-        ((CBike *)this)->CalculateLeanMatrix();
-        matrix = ((CBike *)this)->m_LeanMatrix;
-
-        if (GetModelIndex() == MODEL_FCR900)  // FCR-900
-        {
-            if (m_comp1 == 1 || m_comp1 == 2)
-                bDoubleExhausts = true;
-        }
-        else if (GetModelIndex() == MODEL_NRG500)  // NRG-500
-        {
-            if (m_comp1 == 0 || m_comp1 == 1)
-                exhaustPos2 = pModelInfo->GetPosnOnVehicle(VEHICLE_MISC_C_POSN);
-        }
-        else if (GetModelIndex() == MODEL_BF400)  // BF-400
-        {
-            if (m_comp1 == 2)
-                bDoubleExhausts = true;
-        }
-    }
-
-    if (exhaustPos != CVector(0.0f, 0.0f, 0.0f))
-    {
-        CVector prtVel;
-        prtVel.z = 0.0f;
-
-        if (DotProduct(m_vecMoveSpeed, GetMatrix().GetForward()) < 0.05f)
-        {
-            static float speed = CGeneral::GetRandomNumberInRange(-1.8f, -0.9f);
-            prtVel.x = GetMatrix().GetForward().x * speed;
-            prtVel.y = GetMatrix().GetForward().y * speed;
-        }
-        else
-        {
-            prtVel.x = m_vecMoveSpeed.x * 30.0f;
-            prtVel.y = m_vecMoveSpeed.y * 30.0f;
-        }
-
-        CVector pos1 = matrix * exhaustPos;
-        CVector pos2;
-
-        bool8 inWater1 = false;
-        bool8 inWater2 = false;
-        if (m_nPhysicalFlags.bForceFullWaterCheck)
-        {
-            float waterLevel;
-            if (CWaterLevel::GetWaterLevel(pos1.x, pos1.y, pos1.z, &waterLevel, true, NULL))
-            {
-                if (waterLevel >= pos1.z)
-                    inWater1 = true;
-            }
-        }
-
-        if (bDoubleExhausts)
-        {
-            pos2 = matrix * exhaustPos2;
-            if (m_nPhysicalFlags.bForceFullWaterCheck)
-            {
-                float waterLevel;
-                if (CWaterLevel::GetWaterLevel(pos2.x, pos2.y, pos2.z, &waterLevel, true, NULL))
-                {
-                    if (waterLevel >= pos2.z)
-                        inWater2 = true;
-                }
-            }
-        }
-
-        if ((GetGasPedal() + 1.1f) * CGeneral::GetRandomNumberInRange(1.0f, 3.0f) > fDoExhaustLimitCar)
-        {
-            float fSpeed = m_vecMoveSpeed.Magnitude();
-            float alpha = MAX(0.0f, 0.25f - fSpeed * 0.5f);
-            float life = MAX(0.0f, 0.2f - fSpeed * 0.5f);
-
-            FxPrtMult_c fxMults(0.9f, 0.9f, 1.0f, alpha, 0.2f, 1.0f, life);
-
-            for (int i = 0; i < 2; i++)
-            {
-                if (inWater1)
-                {
-                    fxMults.m_alpha = alpha * 0.5f;
-                    fxMults.m_size = 0.6f;
-                    g_fx.m_fxSysBubble->AddParticle(&pos1, &prtVel, 0.0f, &fxMults, -1.0f, m_lightingFromCollision,
-                                                    0.6f, false);
-                }
-                else
-                    g_fx.m_fxSysSmoke2->AddParticle(&pos1, &prtVel, 0.0f, &fxMults, -1.0f, m_lightingFromCollision,
-                                                    0.6f, false);
-
-                if (bDoubleExhausts)
-                {
-                    if (inWater2)
-                    {
-                        fxMults.m_alpha = alpha * 0.5f;
-                        fxMults.m_size = 0.6f;
-                        g_fx.m_fxSysBubble->AddParticle(&pos2, &prtVel, 0.0f, &fxMults, -1.0f, m_lightingFromCollision,
-                                                        0.6f, false);
-                    }
-                    else
-                        g_fx.m_fxSysSmoke2->AddParticle(&pos2, &prtVel, 0.0f, &fxMults, -1.0f, m_lightingFromCollision,
-                                                        0.6f, false);
-                }
-
-                if (GetGasPedal() > fDoExtraGasCar && m_nCurrentGear < 3)
-                {
-                    if (CGeneral::GetRandomNumber() & 1)
-                    {
-                        if (inWater1)
-                        {
-                            fxMults.m_alpha = alpha * 0.5f;
-                            fxMults.m_size = 0.6f;
-                            g_fx.m_fxSysBubble->AddParticle(&pos1, &prtVel, 0.0f, &fxMults, -1.0f,
-                                                            m_lightingFromCollision, 0.6f, false);
-                        }
-                        else
-                            g_fx.m_fxSysSmoke2->AddParticle(&pos1, &prtVel, 0.0f, &fxMults, -1.0f,
-                                                            m_lightingFromCollision, 0.6f, false);
-                    }
-                    else if (bDoubleExhausts)
-                    {
-                        if (inWater2)
-                        {
-                            fxMults.m_alpha = alpha * 0.5f;
-                            fxMults.m_size = 0.6f;
-                            g_fx.m_fxSysBubble->AddParticle(&pos2, &prtVel, 0.0f, &fxMults, -1.0f,
-                                                            m_lightingFromCollision, 0.6f, false);
-                        }
-                        else
-                            g_fx.m_fxSysSmoke2->AddParticle(&pos2, &prtVel, 0.0f, &fxMults, -1.0f,
-                                                            m_lightingFromCollision, 0.6f, false);
-                    }
-                }
-            }
-        }
-    }
-}
-
-#include "../Renderer/skidmarks.h"
-
-// Matched (ch15, 2026-11-13) from the 24-byte draft. Two things:
-// - The three colour stores of the WS_SPINNING case were each one place late (ch13's and tri's notes). The scheduler
-//   issues two nodes a cycle at most, and here `fstp vel.z` shared its cycle with the GetRandomNumberInRange call, so
-//   `fst m_blue` came a cycle later, behind `mov edx, m_lightingFromCollision`. One more pseudo-instruction ahead of
-//   the fstp fills that cycle, the call moves to the next and takes the fst with it: brackets round vel.z's whole
-//   right-hand side leave it (docs/symptoms/2026-11-13-0932-stores-after-a-call-*). Android's `+ 0.0f` is back in, as it
-//   adds nothing either way.
-// - `fSusRatio >= 1.0f` reads its 1.0f from 871d94, a constant of this file between HEADER_CONST_50 and
-//   PLANE_STALL_ANGLE, where the function's other 1.0f come from the shared literal: VEHICLE_BILLS_EXTENSION_LIMIT above.
-// SecuROM patched its first six bytes (config/rewritten.csv), and cl's bytes are the compact exe's there too.
-// PC differs from Android in: the distance test is `distSqr > 64.0f || !pPlayerVehicle`; the spark test is
-// `fSpeed > 0.1f || nWheelState == WS_SPINNING`; 2.5f is added to the spark velocity's z in each arm and sparkDir is a
-// plain copy of it; the slow spark velocity is GetForward() * GetGasPedal() * -12.0f (the out-of-line vector-by-float
-// twice); the type tests take BIKE before QUADBIKE; the particle count is MAX(1, ...).
-// The type tests are an (RV) form: libGTASA's columns put QUADBIKE first, as Android's text has it, but cl 13 emits an
-// `||` of two tests in the order they're written, and PC's code compares BIKE first at all three (QUADBIKE first is 2
-// bytes off at each: +999, +704, +4ce), so PC's text had BIKE first (fmv, #3403)
-uint32 CVehicle::AddSingleWheelParticles(tWheelState nWheelState, uint32 nWheelStatus, float fSusRatio, float fSpeed,
-                                         CColPoint *pColPoint, CVector *pVecPos, float fOutsideVec, int32 nWheelIndex,
-                                         uint32 nSkidmarkType, bool *pBloody, uint32 nOptionFlags)
-{
-    CVehicle *pPlayerVehicle = FindPlayerVehicle();
-
-    if (m_nFlags.bOffscreen)
-        return 0;
-
-    CVector vec = TheCamera.GetPosition() - GetPosition();
-    float distSqr = vec.MagnitudeSqr();
-    if (distSqr > 625.0f && !m_nVehicleFlags.bAlwaysSkidMarks)
-        return 0;
-
-    bool8 doRubberParticles = true;
-    if (distSqr > 400.0f)
-    {
-        if ((CTimer::m_FrameCounter + GetModelIndex()) & 3)
-            doRubberParticles = false;
-    }
-    else if (distSqr > 64.0f || !pPlayerVehicle)
-    {
-        if ((CTimer::m_FrameCounter + GetModelIndex()) & 1)
-            doRubberParticles = false;
-    }
-
-    if (fSusRatio >= VEHICLE_BILLS_EXTENSION_LIMIT)
-        return 0;
-
-    bool8 wheelInWater = false;
-    if (g_surfaceInfos.IsWater(pColPoint->GetSurfaceTypeB()))
-        wheelInWater = true;
-    else if (m_nPhysicalFlags.bForceFullWaterCheck)
-    {
-        float waterLevel;
-        if (CWaterLevel::GetWaterLevel(pVecPos->x, pVecPos->y, pVecPos->z, &waterLevel, true, NULL))
-        {
-            if (waterLevel >= pVecPos->z)
-                wheelInWater = true;
-        }
-    }
-
-    bool bProduceWheelDrops = fSpeed < 1.0f;
-
-    if (nWheelStatus == DT_WHEEL_BURST && (fSpeed > 0.1f || nWheelState == WS_SPINNING) &&
-        g_surfaceInfos.GetFrictionEffect(pColPoint->GetSurfaceTypeB()) == FRICTION_FX_SPARKS)
-    {
-        CVector sparkVel = m_vecMoveSpeed * -50.0f;
-        sparkVel.z += 2.5f;
-        float numParticles = fSpeed * 32.0f;
-        if (nWheelState == WS_SPINNING && fSpeed < 0.2f)
-        {
-            sparkVel = GetMatrix().GetForward() * GetGasPedal() * -12.0f;
-            sparkVel.z += 2.5f;
-            numParticles = 10.0f;
-        }
-        CVector sparkDir = sparkVel;
-        float sparkSpeed = sparkDir.NormaliseAndMag();
-        g_fx.AddSparks(*pVecPos, sparkDir, sparkSpeed, (int32)numParticles, m_vecMoveSpeed, true, 0.1f, 0.3f);
-        AudioEngine.ReportCollision(this, FindPlayerPed(0), pColPoint->GetSurfaceTypeA(),
-                                    pColPoint->GetSurfaceTypeB(), *pVecPos, NULL, 1.0f, 1.0f, false, true);
-    }
-
-    MakeDirty(*pColPoint);
-
-    switch (nWheelState)
-    {
-    case WS_SPINNING:
-        if (AddWheelDirtAndWater(*pColPoint, bProduceWheelDrops, true, wheelInWater) && doRubberParticles)
-        {
-            FxPrtMult_c fxMults(0.9f, 0.9f, 1.0f, 0.5f, 1.0f, 1.0f, 0.5f);
-            if (m_vecMoveSpeed.Magnitude() > 0.15f)
-            {
-                fxMults.m_alpha = 0.3f;
-                fxMults.m_size = 0.5f;
-            }
-            int32 vehicleType = GetVehicleType();
-            if (vehicleType == VEHICLE_TYPE_BIKE || vehicleType == VEHICLE_TYPE_QUADBIKE)
-                fxMults.m_size *= 0.5f;
-            else if (vehicleType == VEHICLE_TYPE_BMX)
-            {
-                fxMults.m_size *= 0.2f;
-                fxMults.m_life *= 0.3f;
-            }
-            float absGasPedal = CMaths::Abs(m_fGasPedal);
-            RwV3d vel;
-            vel.x = CGeneral::GetRandomNumberInRange(0.0f, m_vecMoveSpeed.x * absGasPedal * -30.0f);
-            vel.y = CGeneral::GetRandomNumberInRange(0.0f, m_vecMoveSpeed.y * absGasPedal * -30.0f);
-            // the macro's inner pair of brackets keeps the two factors apart, and its outer pair leaves the
-            // pseudo-instruction that puts the three colour stores below a cycle ahead of the integer instructions they
-            // share cycles with
-            vel.z = UNK_MACRO_6DE880(0.0f, 0.8f);
-            fxMults.m_blue = CGeneral::GetRandomNumberInRange(0.5f, 1.0f);
-            fxMults.m_red = fxMults.m_green = fxMults.m_blue * 0.9f;
-            g_fx.m_fxSysSmoke2->AddParticle(pVecPos, &vel, 0.0f, &fxMults, -1.0f, m_lightingFromCollision, 0.6f, false);
-        }
-        if (nWheelStatus != DT_WHEEL_BURST)
-        {
-            CVector wheelPos = *pVecPos;
-            if (GetModelIndex() == MODEL_QUAD)
-            {
-                if (nWheelIndex < 2)
-                    wheelPos += GetMatrix().GetRight() * 0.15f;
-                else
-                    wheelPos -= GetMatrix().GetRight() * 0.15f;
-            }
-            if (!wheelInWater)
-                CSkidmarks::RegisterOne((uint32)this + nWheelIndex, wheelPos, GetMatrix().GetForward().x,
-                                        GetMatrix().GetForward().y, (eSkidmarkType)nSkidmarkType, pBloody,
-                                        FindWheelWidth(nWheelIndex & 1));
+            plane->m_FireMissilePressedTime = 0;
+            plane->m_pLastMissileTarget = NULL;
         }
         break;
-    case WS_SKIDDING:
-        if (nOptionFlags & 4)
-            break;
-        if (fSpeed > 0.03f && AddWheelDirtAndWater(*pColPoint, bProduceWheelDrops, false, wheelInWater) &&
-            doRubberParticles)
-        {
-            FxPrtMult_c fxMults(0.9f, 0.9f, 1.0f, 0.5f, 0.7f, 1.0f, 0.3f);
-            RwV3d vel = {0.0f, 0.0f, 0.5f};
-            float particlesPerMeter = 2.0f;
-            int32 vehicleType = GetVehicleType();
-            if (vehicleType == VEHICLE_TYPE_BIKE || vehicleType == VEHICLE_TYPE_QUADBIKE)
-            {
-                fxMults.m_size *= 0.5f;
-                particlesPerMeter = 3.0f;
-            }
-            else if (vehicleType == VEHICLE_TYPE_BMX)
-            {
-                fxMults.m_size *= 0.2f;
-                fxMults.m_life *= 0.3f;
-                particlesPerMeter = 3.0f;
-            }
-            CVector moveVec = m_vecMoveSpeed * CTimer::GetTimeStep();
-            float vehSpeed = moveVec.Magnitude();
-            int32 numParticles = MAX(1, (int32)(particlesPerMeter * vehSpeed));
-            for (int32 i = 0; i < numParticles; i++)
-            {
-                fxMults.m_blue = CGeneral::GetRandomNumberInRange(0.5f, 1.0f);
-                fxMults.m_red = fxMults.m_green = fxMults.m_blue * 0.9f;
-                CVector pos = *pVecPos - moveVec * (1.0f - (float)i / (float)numParticles);
-                g_fx.m_fxSysSmoke2->AddParticle(&pos, &vel, 0.3f, &fxMults, -1.0f, m_lightingFromCollision, 0.6f,
-                                                false);
-            }
-        }
-        if (nWheelStatus != DT_WHEEL_BURST)
-        {
-            CVector wheelPos = *pVecPos;
-            if (GetModelIndex() == MODEL_QUAD)
-            {
-                if (nWheelIndex < 2)
-                    wheelPos += GetMatrix().GetRight() * 0.15f;
-                else
-                    wheelPos -= GetMatrix().GetRight() * 0.15f;
-            }
-            if (!wheelInWater)
-                CSkidmarks::RegisterOne((uint32)this + nWheelIndex, wheelPos, GetMatrix().GetForward().x,
-                                        GetMatrix().GetForward().y, (eSkidmarkType)nSkidmarkType, pBloody,
-                                        FindWheelWidth(nWheelIndex & 1));
-        }
-        break;
-    case WS_LOCKED:
-        if (fSpeed > 0.03f && AddWheelDirtAndWater(*pColPoint, bProduceWheelDrops, false, wheelInWater) &&
-            doRubberParticles)
-        {
-            FxPrtMult_c fxMults(0.9f, 0.9f, 1.0f, 0.5f, 0.7f, 1.0f, 0.3f);
-            RwV3d vel = {0.0f, 0.0f, 0.5f};
-            float particlesPerMeter = 2.0f;
-            int32 vehicleType = GetVehicleType();
-            if (vehicleType == VEHICLE_TYPE_BIKE || vehicleType == VEHICLE_TYPE_QUADBIKE)
-            {
-                fxMults.m_size *= 0.5f;
-                particlesPerMeter = 3.0f;
-            }
-            else if (vehicleType == VEHICLE_TYPE_BMX)
-            {
-                fxMults.m_size *= 0.2f;
-                fxMults.m_life *= 0.3f;
-                particlesPerMeter = 3.0f;
-            }
-            CVector moveVec = m_vecMoveSpeed * CTimer::GetTimeStep();
-            float vehSpeed = moveVec.Magnitude();
-            int32 numParticles = MAX(1, (int32)(particlesPerMeter * vehSpeed));
-            for (int32 i = 0; i < numParticles; i++)
-            {
-                fxMults.m_blue = CGeneral::GetRandomNumberInRange(0.5f, 1.0f);
-                fxMults.m_red = fxMults.m_green = fxMults.m_blue * 0.9f;
-                CVector pos = *pVecPos - moveVec * (1.0f - (float)i / (float)numParticles);
-                g_fx.m_fxSysSmoke2->AddParticle(&pos, &vel, 0.3f, &fxMults, -1.0f, m_lightingFromCollision, 0.6f,
-                                                false);
-            }
-        }
-        if (nWheelStatus != DT_WHEEL_BURST)
-        {
-            CVector wheelPos = *pVecPos;
-            if (GetModelIndex() == MODEL_QUAD)
-            {
-                if (nWheelIndex < 2)
-                    wheelPos += GetMatrix().GetRight() * 0.15f;
-                else
-                    wheelPos -= GetMatrix().GetRight() * 0.15f;
-            }
-            if (!wheelInWater)
-                CSkidmarks::RegisterOne((uint32)this + nWheelIndex, wheelPos, GetMatrix().GetForward().x,
-                                        GetMatrix().GetForward().y, (eSkidmarkType)nSkidmarkType, pBloody,
-                                        FindWheelWidth(nWheelIndex & 1));
-        }
+    }
+    case MODEL_SEASPAR:
+    case MODEL_RCBARON:
+    case MODEL_MAVERICK:
+    case MODEL_POLMAV:
+    case MODEL_CARGOBOB:
+        if (pad->GetCarGunFired() == 2)
+            bFireGun = true;
+
+        if (GetModelIndex() == MODEL_RCBARON && bDisableRemoteDetonation && CCamera::m_bUseMouse3rdPerson &&
+            pad->GetCarGunFired() == 1)
+            bFireGun = true;
+        iFireOrdnance = ORDNANCE_TYPE_NONE;
         break;
     default:
-        if (fSpeed > 0.03f)
-            AddWheelDirtAndWater(*pColPoint, bProduceWheelDrops, false, wheelInWater);
-        if (((m_nVehicleFlags.bAlwaysSkidMarks && (nWheelIndex & 1) && m_vecMoveSpeed.Magnitude2D() > 0.04f) ||
-             *pBloody || (nOptionFlags & 2)) &&
-            nWheelStatus != DT_WHEEL_BURST)
-        {
-            CVector wheelPos = *pVecPos;
-            if (GetModelIndex() == MODEL_QUAD)
-            {
-                if (nWheelIndex < 2)
-                    wheelPos += GetMatrix().GetRight() * 0.15f;
-                else
-                    wheelPos -= GetMatrix().GetRight() * 0.15f;
-            }
-            if (!wheelInWater)
-                CSkidmarks::RegisterOne((uint32)this + nWheelIndex, wheelPos, GetMatrix().GetForward().x,
-                                        GetMatrix().GetForward().y, (eSkidmarkType)nSkidmarkType, pBloody,
-                                        FindWheelWidth(nWheelIndex & 1));
-        }
+        bFireGun = false;
+        iFireOrdnance = ORDNANCE_TYPE_NONE;
         break;
     }
-    return 0;
+    return NULL;
 }
 
-#include "../Core/TimeCycle.h"
-
-// The vertex decompressions' quotients are in parentheses, as DecompressTranslationVector's are: without them two of
-// them load their second short before copying the first float out and one `inc ebp` sits a line earlier (44 bytes).
-// Android's `Length * ToSunVector` is called out of line here (the logging compiler weighs it and the `+` at 103,
-// against inlT 74), where the original inlines both: the product written out per component inlines them and gives the
-// original's frame. TranglesDone is 0 from its declaration, as the original clears edi before the vectors' first use
-// and pushes edi only after the early returns. Both 2D vectors are filled before either is normalised (the original
-// copies ToCamVector's y and x ahead of the first Normalise call). PC differs from Android in: the collision vertices
-// are compressed (1/128 to a unit) and each is decompressed into a temporary that's copied; CenterCoors is declared
-// where it's built.
-void CVehicle::DoSunGlare()
+void CVehicle::AddReplacementUpgrade(int32 modelId, int32 component)
 {
-    if (m_nPhysicalFlags.bRenderScorched)
-        return;
-    if (GetMatrix().GetUp().z < 0.0f)
-        return;
-    if (GetVehicleAppearance() != APR_CAR)
-        return;
-
-    if (CWeather::SunGlare > 0.0f)
+    RwFrame *pParentFrame = CClumpModelInfo::GetFrameFromId((RpClump *)m_pRwObject, component);
+    int32 flags = 0;
+    RemoveObjectsCB(pParentFrame, &flags);
+    CBaseModelInfo *pUpgradeModel = CModelInfo::GetModelInfo(modelId);
+    CreateReplacementAtomic(pUpgradeModel, pParentFrame, flags, false, false);
+    if (component == CAR_EXHAUST)
     {
-        CVector Coors;
-        CVector SunCoors, ToSunVector, ToCamVector;
-        CVector TriangleCoors[4];
-        Int32 TriangleIndices[4], TestIndex;
-        Int32 TranglesDone = 0, PointsNotShared;
-        float DistToCar;
-        float Length;
-        UInt8 ColourR, ColourG, ColourB;
-
-        ToCamVector = TheCamera.GetPosition() - GetPosition();
-        DistToCar = ToCamVector.Magnitude();
-        ToCamVector *= (2.0f / DistToCar);
-        SunCoors = CTimeCycle::m_VectorToSun[CTimeCycle::m_CurrentStoredValue] + ToCamVector;
-        ToSunVector.x = DotProduct(GetMatrix().GetRight(), SunCoors);
-        ToSunVector.y = DotProduct(GetMatrix().GetForward(), SunCoors);
-        ToSunVector.z = 0.0f;
-        ToSunVector.Normalise();
-
-        CVector2D Vec1, Vec2;
-        Vec1.x = GetMatrix().GetForward().x;
-        Vec1.y = GetMatrix().GetForward().y;
-        Vec2.x = ToCamVector.x;
-        Vec2.y = ToCamVector.y;
-        Vec1.Normalise();
-        Vec2.Normalise();
-        float Strength = ABS(Vec1.x * Vec2.x + Vec1.y * Vec2.y);
-        if (Strength > 0.995f)
-            Strength = 1.0f;
-        else if (Strength > 0.99f)
-            Strength = (Strength - 0.99f) * 200.0f;
-        else
-            return;
-
-        if (DistToCar > 30.0f)
+        if (pHandling->mFlags & MF_DOUBLE_EXHAUST)
         {
-        }
-        else if (DistToCar > 13.0f)
-            Strength *= (DistToCar - 13.0f) / 17.0f;
-        else
-            return;
-
-        Strength *= 0.8f;
-
-        ColourR = Strength * CWeather::SunGlare * (CTimeCycle::GetSunCoreRed() + 2 * 255) / 3.0f;
-        ColourG = Strength * CWeather::SunGlare * (CTimeCycle::GetSunCoreGreen() + 2 * 255) / 3.0f;
-        ColourB = Strength * CWeather::SunGlare * (CTimeCycle::GetSunCoreBlue() + 2 * 255) / 3.0f;
-
-        CColModel *pColModel = &GetColModel();
-        CCollisionData *pColData = pColModel->GetCollisionData();
-
-        CCollision::CalculateTrianglePlanes(pColData);
-
-        for (; TranglesDone <= pColData->m_nNoOfTriangles - 2; TranglesDone += 2)
-        {
-            TriangleIndices[0] = pColData->m_pTriangleArray[TranglesDone].m_nIndex1;
-            TriangleCoors[0] = CVector((pColData->m_pTriCompressedVectorArray[TriangleIndices[0]].x / 128.0f), (pColData->m_pTriCompressedVectorArray[TriangleIndices[0]].y / 128.0f), (pColData->m_pTriCompressedVectorArray[TriangleIndices[0]].z / 128.0f));
-
-            if (TriangleCoors[0].z > 0.0f)
-            {
-                TriangleIndices[1] = pColData->m_pTriangleArray[TranglesDone].m_nIndex2;
-                TriangleCoors[1] = CVector((pColData->m_pTriCompressedVectorArray[TriangleIndices[1]].x / 128.0f), (pColData->m_pTriCompressedVectorArray[TriangleIndices[1]].y / 128.0f), (pColData->m_pTriCompressedVectorArray[TriangleIndices[1]].z / 128.0f));
-                TriangleIndices[2] = pColData->m_pTriangleArray[TranglesDone].m_nIndex3;
-                TriangleCoors[2] = CVector((pColData->m_pTriCompressedVectorArray[TriangleIndices[2]].x / 128.0f), (pColData->m_pTriCompressedVectorArray[TriangleIndices[2]].y / 128.0f), (pColData->m_pTriCompressedVectorArray[TriangleIndices[2]].z / 128.0f));
-
-                PointsNotShared = 0;
-                TestIndex = pColData->m_pTriangleArray[TranglesDone + 1].m_nIndex1;
-                if (TestIndex != TriangleIndices[0] && TestIndex != TriangleIndices[1] &&
-                    TestIndex != TriangleIndices[2])
-                {
-                    TriangleCoors[3] = CVector((pColData->m_pTriCompressedVectorArray[TestIndex].x / 128.0f), (pColData->m_pTriCompressedVectorArray[TestIndex].y / 128.0f), (pColData->m_pTriCompressedVectorArray[TestIndex].z / 128.0f));
-                    PointsNotShared++;
-                }
-                TestIndex = pColData->m_pTriangleArray[TranglesDone + 1].m_nIndex2;
-                if (TestIndex != TriangleIndices[0] && TestIndex != TriangleIndices[1] &&
-                    TestIndex != TriangleIndices[2])
-                {
-                    TriangleCoors[3] = CVector((pColData->m_pTriCompressedVectorArray[TestIndex].x / 128.0f), (pColData->m_pTriCompressedVectorArray[TestIndex].y / 128.0f), (pColData->m_pTriCompressedVectorArray[TestIndex].z / 128.0f));
-                    PointsNotShared++;
-                }
-                TestIndex = pColData->m_pTriangleArray[TranglesDone + 1].m_nIndex3;
-                if (TestIndex != TriangleIndices[0] && TestIndex != TriangleIndices[1] &&
-                    TestIndex != TriangleIndices[2])
-                {
-                    TriangleCoors[3] = CVector((pColData->m_pTriCompressedVectorArray[TestIndex].x / 128.0f), (pColData->m_pTriCompressedVectorArray[TestIndex].y / 128.0f), (pColData->m_pTriCompressedVectorArray[TestIndex].z / 128.0f));
-                    PointsNotShared++;
-                }
-
-                if (PointsNotShared == 1)
-                {
-                    // FAKEMATCH (#2933): declared here; libGTASA's DWARF has CenterCoors with Coors (5570), and
-                    // declared there it's 242 bytes off
-                    CVector CenterCoors =
-                        (TriangleCoors[0] + TriangleCoors[1] + TriangleCoors[2] + TriangleCoors[3]) * 0.25f;
-                    Length =
-                        1.4f * MIN(ABS(CenterCoors.x - TriangleCoors[0].x), ABS(CenterCoors.y - TriangleCoors[0].y));
-                    if (Length > 0.6f)
-                    {
-                        // FAKEMATCH (#2524): the DWARF inlines operator*(float, CVector) here (5696), Android's
-                        // CenterCoors + Length * ToSunVector, which is 1736 bytes off
-                        Coors = GetMatrix() * (CenterCoors + CVector(Length * ToSunVector.x, Length * ToSunVector.y,
-                                                                     Length * ToSunVector.z));
-                        Coors += ToCamVector;
-                        CCoronas::RegisterCorona((uint32)this + 27 + TranglesDone, NULL, ColourR, ColourG, ColourB,
-                                                 255, Coors, CWeather::SunGlare * 0.9f, 90.0f,
-                                                 CCoronas::CORONATYPE_SHINYSTAR, CCoronas::FLARETYPE_NONE,
-                                                 CCoronas::CORREFL_NONE, CCoronas::LOSCHECK_OFF, CCoronas::TRAIL_OFF,
-                                                 0.0f, false, 1.5f, false, 15.0f, false, false);
-                    }
-                }
-            }
+            RpAtomic *pExtraAtomic = CreateReplacementAtomic(pUpgradeModel, pParentFrame, flags, false, true);
+            RwFrame *pFrame = RpAtomicGetFrame(pExtraAtomic);
+            RwMatrix *pMatrix = RwFrameGetMatrix(pFrame);
+            float xOffset = RwFrameGetMatrix(pParentFrame)->pos.x;
+            pMatrix->pos.x = xOffset * -2.0f;
+            RwMatrixUpdate(pMatrix);
         }
     }
+    else if (component == CAR_BUMPFRONT || component == CAR_BUMPREAR)  // the number plates
+    {
+        CVehicleModelInfo *pVehicleModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(m_nModelIndex);
+        CCustomCarPlateMgr::SetupClumpAfterVehicleUpgrade(
+            (RpClump *)m_pRwObject, pVehicleModelInfo->GetCustomPlateMaterial(), pVehicleModelInfo->nCarplateDesign);
+    }
+    if (pUpgradeModel->AsDamageAtomicModelInfoPtr())
+    {
+        CreateReplacementAtomic(pUpgradeModel, pParentFrame, flags, true, false);
+        if (pParentFrame)
+            SetComponentVisibility(pParentFrame, VEHICLE_ATOMIC_OK);
+    }
+}
+
+RpAtomic *CVehicle::CreateReplacementAtomic(CBaseModelInfo *pUpgradeModel, RwFrame *pParentFrame, int32 flags,
+                                            bool bDamaged, bool bCreateFrame)
+{
+    if (bDamaged)
+        CDamageAtomicModelInfo::SetCreateDamagedVersion(true);
+    RpAtomic *pAtomic = (RpAtomic *)pUpgradeModel->CreateInstance();
+    pUpgradeModel->AddRef();
+    RwFrame *pFrame = RpAtomicGetFrame(pAtomic);
+    RpClumpAddAtomic((RpClump *)m_pRwObject, pAtomic);
+    if (bCreateFrame)
+    {
+        RwMatrix *pMatrix = RwFrameGetMatrix(pFrame);
+        RwMatrixSetIdentityMacro(pMatrix);
+        RwMatrixUpdate(pMatrix);
+        CVisibilityPlugins::SetFrameHierarchyId(pFrame, 0);
+        RwFrameAddChild(pParentFrame, pFrame);
+    }
+    else
+    {
+        RpAtomicSetFrame(pAtomic, pParentFrame);
+        RwFrameDestroy(pFrame);
+    }
+    CVisibilityPlugins::SetAtomicId(pAtomic, flags & ~VEHICLE_ATOMIC_MASK);
+    if (bDamaged)
+        CVisibilityPlugins::SetAtomicFlag(pAtomic, VEHICLE_ATOMIC_DAMAGED);
+    else
+        CVisibilityPlugins::SetAtomicFlag(pAtomic, VEHICLE_ATOMIC_OK);
+    bool hasAlpha = false;
+    RpGeometryForAllMaterials(RpAtomicGetGeometry(pAtomic), CVehicleModelInfo::HasAlphaMaterialCB, &hasAlpha);
+    if (hasAlpha)
+        CVisibilityPlugins::SetAtomicRenderCallback(pAtomic, CVisibilityPlugins::RenderVehicleHiDetailAlphaCB);
+    else
+        CVisibilityPlugins::SetAtomicRenderCallback(pAtomic, CVisibilityPlugins::RenderVehicleHiDetailCB);
+    CVehicleModelInfo::SetRenderPipelinesCB(pAtomic, NULL);
+    CDamageAtomicModelInfo::SetCreateDamagedVersion(false);
+    return pAtomic;
 }
