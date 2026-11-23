@@ -38,9 +38,10 @@ float gMaxXInOccluder;
 float gMinYInOccluder;
 float gMaxYInOccluder;
 
-// FAKEMATCH (#3962): a CCamera inline body outside Camera.h/Camera.cpp (CONTRIBUTING, #3045), as Sprite.cpp's. The
-// getter is backed: m_viewMatrix is protected in libGTASA's DWARF, and libGTASA's columns at every read here (68,
-// 93, 821, 822, 837, 838) are 3 to the right of the member spelling's. Camera.h declares it with no body (#3259)
+// FAKEMATCH (#3962): a CCamera inline body outside Camera.h/Camera.cpp (CONTRIBUTING, #3045); Sprite.cpp's copy is
+// tagged the same. The getter is backed: m_viewMatrix is protected in libGTASA's DWARF, and libGTASA's columns at every
+// read here (68, 93, 821, 822, 837, 838) are 3 to the right of the member spelling's. Camera.h declares it with no body
+// (#3259)
 inline const CMatrix &CCamera::GetViewMatrix() const
 {
     return m_viewMatrix;
