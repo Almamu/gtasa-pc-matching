@@ -1862,7 +1862,7 @@ void CPlayerPed::EvaluateTarget(CEntity *pTarget, CEntity **ppOldTarget, float *
             while (fOrientationDiff < -PI)
                 fOrientationDiff += TWOPI;
 
-            float fTestTargetValue = 1.0f - ABS(fOrientationDiff * RADTODEG) / WiderTargetAngleCone;
+            float fTestTargetValue = 1.0f - ABS(fOrientationDiff * (180.0f / PI)) / WiderTargetAngleCone;
 
             if (fPedDistance > 1.0f)
                 fTestTargetValue = fTestTargetValue / CMaths::Sqrt(CMaths::Sqrt(fPedDistance));

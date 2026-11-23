@@ -385,19 +385,12 @@ void CWeapon::DoWeaponEffect(CVector shotOrigin, CVector shotVector)
         StopWeaponEffect();
 }
 
-// Android's function-like RADTODEG (gamelogic.cpp, PedIK.cpp and TaskJumpFall.cpp define it so). libGTASA puts every
-// operation of FireAreaEffect's fShotHeading (2204:18), of the fAngleOfIncidence lines (FireOneInstantHitRound,
-// DoBulletImpact's two) and of Fire's fShotHeading at the right-hand side's first column, so the original wrote them
-// through a macro. In DoBulletImpact its outer brackets are the scheduler node that puts the fmul ahead of the
-// argument's push ecx.
-// real name unknown: a one-column macro, as libGTASA's rows put the multiply and the divide in one column; named as
-// Android names it (FireAreaEffect's was Maths.h's constant, pEntity->GetHeading() * RADTODEG)
-#undef RADTODEG
-#define RADTODEG(x) ((x) * 180.0f / PI)
-// DoDriveByAutoAiming's fDistanceLimit has its multiply and divide at one column too (3178:32), the argument's start
-// real name unknown: a one-column macro, as libGTASA's row 3178:32 puts the multiply and the divide in one column;
-// named as Android names it (was fAutoAimAngle * PI / 180.0f)
-#define DEGTORAD(x) ((x) * PI / 180.0f)
+// Maths.h's RADTODEG: libGTASA puts every operation of FireAreaEffect's fShotHeading (2204:18), of the
+// fAngleOfIncidence lines (FireOneInstantHitRound, DoBulletImpact's two) and of Fire's fShotHeading at the right-hand
+// side's first column, so the original wrote them through a macro. In DoBulletImpact its outer brackets are the
+// scheduler node that puts the fmul ahead of the argument's push ecx (FireAreaEffect's was Maths.h's old constant,
+// pEntity->GetHeading() * RADTODEG). DoDriveByAutoAiming's fDistanceLimit is Maths.h's DEGTORAD, its multiply and
+// divide at one column too (3178:32), the argument's start (was fAutoAimAngle * PI / 180.0f)
 
 bool CWeapon::FireAreaEffect(CEntity *pEntity, CVector *pPosn, CEntity *pTargetEnt, CVector *pTargetPosn)
 {

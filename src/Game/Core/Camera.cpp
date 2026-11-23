@@ -105,8 +105,8 @@ extern float gCurDistForCam;
 bool gbFirstPersonRunThisFrame = false;
 CHandShaker gHandShaker[6];
 
-// Android's Camera.cpp macro: its parentheses keep `FOV * 0.5f` apart from PI / 180, as the original multiplies twice
-#define DEGTORAD(x) ((x) * PI / 180.0f)
+// Maths.h's DEGTORAD, which Android's Camera.cpp defines itself: its parentheses keep `FOV * 0.5f` apart from PI / 180,
+// as the original multiplies twice
 
 // Android defines it right after gIdleCam; its bare `ret` (509a20) follows ~CIdleCam's copy (509a10)
 void CheckValidCam()

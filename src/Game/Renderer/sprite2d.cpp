@@ -547,10 +547,8 @@ static inline float CosTabelInTableUnits(float Arg)
     return CMaths::ms_SinTable[(Int32)(Arg + SIN_TABLE_SIZE / 4) & 0xff];
 }
 
-// real name unknown: a one-column macro, as libGTASA's row 969:16 puts the multiply and the divide in one column; named
-// as Android names it (was the pre-folded `((x) * (PI / 180.0f))`, which has no divide; Android's body gives the same
-// bytes)
-#define DEGTORAD(x) ((x) * PI / 180.0f)
+// Maths.h's DEGTORAD: libGTASA's row 969:16 puts the multiply and the divide in one column (was the pre-folded
+// `((x) * (PI / 180.0f))`, which has no divide; Android's body gives the same bytes)
 
 // The angle is DEGTORAD's radians scaled to the table once, not a second macro round DEGTORAD: each pair of brackets
 // that keeps a float product from being re-associated is a pseudo-instruction in cl's scheduler, and its regions are

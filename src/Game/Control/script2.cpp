@@ -34,12 +34,9 @@
 #include "../Vehicles/cargen.h"
 #include "../Weapons/WeaponInfo.h"
 #include <string.h>
-// the heading commands: each conversion's operations sit at one column (1975, 1994, 2036), a macro
-// real name unknown: one-column macros, as libGTASA's rows 1975:31, 2036:25 and 2096:21 put the multiply and the divide
-// in one column, and RADTODEG's multiply sits at the macro's column at 1994:15 and 2052:15 (its divide is in a merged
-// tail); named as Android names them (was written out, `x * PI / 180.0f` and `x * 180.0f / PI`)
-#define DEGTORAD(x) ((x) * PI / 180.0f)
-#define RADTODEG(x) ((x) * 180.0f / PI)
+// the heading commands go through Maths.h's DEGTORAD and RADTODEG: libGTASA's rows 1975:31, 2036:25 and 2096:21 put
+// the multiply and the divide in one column, and RADTODEG's multiply sits at the macro's column at 1994:15 and 2052:15
+// (its divide is in a merged tail) (was written out, `x * PI / 180.0f` and `x * 180.0f / PI`)
 
 Int8 CRunningScript::ProcessCommands300To399(Int32 CurrCommand)
 {

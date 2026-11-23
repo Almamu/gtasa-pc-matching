@@ -60,9 +60,8 @@
 #include "../../../deps/dx90bsdk/sdk/Include/d3d9.h"
 #include "../../../deps/dx90bsdk/sdk/Include/ddraw.h"
 
-#define DEGTORAD(x) ((x) * PI / 180.0f)
-// Android's, as this file defines it (Maths.h's is a constant): libGTASA puts both of its operations at one column
-#define RADTODEG(x) ((x) * 180.0f / PI)
+// Maths.h's DEGTORAD and RADTODEG, which Android's file defines itself: libGTASA puts both of RADTODEG's operations at
+// one column
 
 extern bool gbLARiots;
 

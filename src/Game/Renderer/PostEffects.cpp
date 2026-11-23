@@ -1379,10 +1379,8 @@ static float gfFogAngle = 0.0f;
 int32 postEffectsUnreferencedWord = 0;
 static float gfFogRadius = 0.0f;
 
-// real name unknown: a one-column macro, as libGTASA's row 5839:28 puts the multiply and the divide in one column (and
-// 5854:28 the divide of Fog's negated angle); named as Android names it (was written out,
-// `(...) * 3.1415927f / 180.0f`)
-#define DEGTORAD(x) ((x) * PI / 180.0f)
+// Maths.h's DEGTORAD: libGTASA's row 5839:28 puts the multiply and the divide in one column (and 5854:28 the divide of
+// Fog's negated angle) (was written out, `(...) * 3.1415927f / 180.0f`)
 
 // Android's is an inline that only clamps below; PC's is this, out of line (700be0)
 void CPostEffects::SpeedFXManualSpeedForThisFrame(float fSpeed)
