@@ -1108,10 +1108,6 @@ void CMenuManager::PrintStats()
 // all sites at once (alone and in pairs): 658 bytes at best, the same 115-odd instructions off.
 // (asm2, 2026-11-15) 1 to 24 identity inline probes (KeepIt(InOptionsMenu) or KeepIt(true)) at the end of the section test
 // change the code (13 to 178 masked).
-// FAKEMATCH (#2970): an identity inline for the probes in the section loop, as carai.cpp's (#2674). Not a template
-// (tpl, #3750): cl compiles a function template's instance at the end of the unit and holds PrintMap for it, where the
-// original has PrintMap in place (575130); the same bytes either way
-inline Int32 KeepIt(Int32 x) { return x; }
 void CMenuManager::PrintMap()
 {
     static bool8 status;
@@ -1213,8 +1209,11 @@ void CMenuManager::PrintMap()
                         yyy + StretchY(SECTION_SCALE) * (j + 1) < max_s + StretchY(SECTION_SCALE))
                     {
                         // FAKEMATCH (#2970): a probe (no code) for the test's and the CRect's last $Ts; it was
-                        // seven, but one is now the fewest that matches (pads, 2026-11-18: 1 to 6 match, 0 doesn't)
-                        KeepIt(i);
+                        // seven, but one is now the fewest that matches (pads, 2026-11-18: 1 to 6 match, 0 doesn't).
+                        // It was a call of an identity inline of the file's own (KeepIt), which left LINK 7.0 a copy
+                        // the original hasn't (57c330); ModelInfo.h's GetModelInfo, whose copy the original has
+                        // from an earlier object (403da0), probes the same (cpy3, 2026-11-24)
+                        CModelInfo::GetModelInfo(i);
                         CRadar::DrawRadarSectionMap(
                             i, j,
                             CRect(xxx + StretchX(SECTION_SCALE) * i, yyy + StretchY(SECTION_SCALE) * j,

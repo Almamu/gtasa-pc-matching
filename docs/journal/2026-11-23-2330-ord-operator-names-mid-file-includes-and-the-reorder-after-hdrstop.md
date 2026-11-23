@@ -68,6 +68,23 @@ check-build-tools 0 problems. None of the units touched has a count-fragile func
   WaterLevel.cpp, PlayerPed.cpp, TaskAttack.cpp, carai.cpp, PedGroup.cpp, Frontend.cpp, AEPCBankLoader.cpp, Shadows.cpp,
   sprite2d.cpp) and the files of open pull requests #3985 and #3989 (carctrl.cpp, pathfind.cpp, Camera.cpp,
   Renderer.cpp, hud.cpp, specialfx.cpp).
+- After this branch was opened, the same sweep (with both fixes) over the files #3985 and #3989 had held back,
+  now on main: Camera.cpp (31, `--time 300`), carctrl.cpp 17, TaskCollisionResponse.cpp 17, specialfx.cpp 8,
+  pathfind.cpp 6, Renderer.cpp 4 and hud.cpp 3 find no better order. A `--dry-run` of cpy2's TaskAttack.cpp (40),
+  Automobile.cpp (10), PlayerPed.cpp (6) and WaterLevel.cpp (5) finds none either, nor does replay.cpp (5) with its
+  five mid-file includes moved up, so nothing there waits for cpy2.
+- Tried and dropped: Maths.h, Vector.h, Vector2D.h and matrix.h first in the precompiled header (GTASA_PCH_FILE,
+  scratch). The bytes still match, but main goes from 611 to 653 out of place. PedIntelligence.cpp's seven
+  scanner GetTimer inlines moved ahead of its first function change nothing (16). A compile search that puts each
+  other function with a `delete` (one the original has later) just ahead of a held function with a `delete`, the
+  0709 symptom's fix, finds nothing in TaskGoTo.cpp, TaskCar.cpp, TaskPolice.cpp or taskallocator.cpp.
+- **What's left, by cause** (565 on this branch). Summed over the swept units, reorder.py's model counts 441 functions
+  that wait on their own (the lesser of "waiting on their own" and "out of place now" for each unit), out of the 505
+  it counts out of place there. Those 441 are the precompiled header's timing (pch3), with a few
+  first-delete and class-template waits. About 64 are where the model and the compiles disagree and no order is found
+  (Population.cpp, pickups.cpp, TaskBasic.cpp, TaskFlee.cpp, taskallocator.cpp, Vehicle.cpp's last 15). RenderWare's
+  VC6 files have 13 (baimage.c 5, batextur.c 3, palquant.c 3, bageomet.c 2), where moving a callee changes its
+  callers' bytes. cpy2's files have 68, TaskAttack.cpp's 40 among them, with no better order (above).
 - Everything else reorder.py finds no better order for. Its model says most of those functions wait on their own,
   and the ones checked (TaskCollisionResponse.cpp's batch at 105-111 of 133, taskallocator.cpp's AllocateTasks chain
   on CTaskTimer and CTimer) come out right after the precompiled maths and timer inlines arrive: pch3's timing.
