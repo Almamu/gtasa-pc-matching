@@ -120,8 +120,8 @@ void CBirds::CreateNumberOfBirds(CVector CreationCoors, CVector TargetCoors, Int
                     pBird->DesiredSpeed = FlightDir * (RandomSpeed * 0.02f + 5.0f);
                     pBird->Speed = pBird->DesiredSpeed;
                     // PC: 128 to 255, where Android ORs in 128
-                    pBird->R = pBird->G = pBird->B = (CGeneral::GetRandomNumber() & 127) + 128;
-                    pBird->WingR = pBird->WingG = pBird->WingB = (CGeneral::GetRandomNumber() & 127) + 128;
+                    pBird->R = pBird->G = pBird->B = 128 + (CGeneral::GetRandomNumber() & 127);
+                    pBird->WingR = pBird->WingG = pBird->WingB = 128 + (CGeneral::GetRandomNumber() & 127);
                     pBird->Scale = CGeneral::GetRandomNumberInRange(0.5f, 0.6f);
                     pBird->FlapTime = 500 - 6 * RandomSpeed;
                     break;

@@ -2096,19 +2096,23 @@ Int8 CRunningScript::ProcessCommands2000To2099(Int32 CurrCommand)
             bRunInSequence = true;
         }
         CVector v(x, y, z);
-        CTaskComplexSequence *pTask = new CTaskComplexSequence;
-        pTask->AddTask(new CTaskComplexGoToPointAndStandStill(
+        CTask *pTask;
+
+        pTask = new CTaskComplexSequence;
+        ((CTaskComplexSequence *)pTask)->AddTask(new CTaskComplexGoToPointAndStandStill(
             PEDMOVE_WALK, v, CTaskComplexGoToPointAndStandStill::ms_fTargetRadius,
             CTaskComplexGoToPointAndStandStill::ms_fSlowDownDistance, false, false));
         if (iTime > 0)
         {
-            pTask->AddTask(new CTaskSimpleSlideToCoord(v, heading, speed, AnimName, AnimGroupName, flags, fBlendDelta,
-                                                       bRunInSequence, iTime));
+            ((CTaskComplexSequence *)pTask)
+                ->AddTask(new CTaskSimpleSlideToCoord(v, heading, speed, AnimName, AnimGroupName, flags, fBlendDelta,
+                                                      bRunInSequence, iTime));
         }
         else
         {
-            pTask->AddTask(new CTaskSimpleSlideToCoord(v, heading, speed, AnimName, AnimGroupName, flags, fBlendDelta,
-                                                       bRunInSequence, -1));
+            ((CTaskComplexSequence *)pTask)
+                ->AddTask(new CTaskSimpleSlideToCoord(v, heading, speed, AnimName, AnimGroupName, flags, fBlendDelta,
+                                                      bRunInSequence, -1));
         }
         GivePedScriptedTask(iPedID, pTask, CurrCommand);
         return 0;
