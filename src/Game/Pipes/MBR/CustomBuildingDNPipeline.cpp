@@ -28,8 +28,13 @@ extern "C" RwRGBAReal AmbientSaturated;
     ((CDNGeomExtension *)((uint8 *)(_geometry) + CCustomBuildingDNPipeline::ms_extraVertColourPluginOffset))
 // the geometry's night colour table. libGTASA's rows put all of GetExtraVertColourPtr's and
 // pluginExtraVertColourStreamWriteCB's read of it (the slot's address and the load) at one column, after an 8-character
-// cast: a macro (#2777). real name unknown: named from what it reads
+// cast: a macro (#2777), as are pluginExtraVertColourDestructorCB's load (its row's whole read at the macro's column) and
+// its NULL store (the address at the lvalue's first column, the store at the `=`). real name unknown: named from what it
+// reads
 #define DNGEOMNIGHTCOLTABLE(_geometry) (DNGEOMEXTENSION(_geometry)->m_pNightColTable)
+// the geometry's day colour table: pluginExtraVertColourDestructorCB's load and NULL store, as the night table's (#2777).
+// real name unknown: named from what it reads (was DNGEOMEXTENSION(pGeom)->m_pDayColTable)
+#define DNGEOMDAYCOLTABLE(_geometry) (DNGEOMEXTENSION(_geometry)->m_pDayColTable)
 
 int32 CCustomBuildingDNPipeline::ms_extraVertColourPluginOffset = -1;
 float CCustomBuildingDNPipeline::m_fDNBalanceParam = 1.0f;
@@ -538,18 +543,18 @@ void *CCustomBuildingDNPipeline::pluginExtraVertColourDestructorCB(void *object,
 {
     RpGeometry *pGeom = (RpGeometry *)object;
 
-    RwRGBA *pTable = DNGEOMEXTENSION(pGeom)->m_pNightColTable;
+    RwRGBA *pTable = DNGEOMNIGHTCOLTABLE(pGeom);
     if (pTable)
     {
         CMemoryMgr::Free(pTable);
-        DNGEOMEXTENSION(pGeom)->m_pNightColTable = NULL;
+        DNGEOMNIGHTCOLTABLE(pGeom) = NULL;
     }
 
-    pTable = DNGEOMEXTENSION(pGeom)->m_pDayColTable;
+    pTable = DNGEOMDAYCOLTABLE(pGeom);
     if (pTable)
     {
         CMemoryMgr::Free(pTable);
-        DNGEOMEXTENSION(pGeom)->m_pDayColTable = NULL;
+        DNGEOMDAYCOLTABLE(pGeom) = NULL;
     }
 
     return object;

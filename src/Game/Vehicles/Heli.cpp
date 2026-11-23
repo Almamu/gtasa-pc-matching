@@ -441,7 +441,7 @@ void CHeli::ProcessFlyingCarStuff()
 
         if (m_aWheelAngularVelocity[1] > 0.15f * 0.1f && m_aCarNodes[HELI_STATIC_ROTOR])
         {
-            float fRotorRadius;
+            float fRotorRadius = 0.0f;
             CMatrix matRotor;
             matRotor.Attach(RwFrameGetMatrix(m_aCarNodes[HELI_STATIC_ROTOR]), false);
 

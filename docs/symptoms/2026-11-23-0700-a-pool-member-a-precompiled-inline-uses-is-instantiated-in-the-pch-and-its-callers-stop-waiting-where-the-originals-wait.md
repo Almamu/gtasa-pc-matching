@@ -44,6 +44,8 @@ where a `.pch` instance would leave them out or put them first.
 a template member that an inline of the precompiled header also uses. A pad at the end of the precompiled header
 isolates the effect, as nothing but the template instances comes after it; it's a measurement, not a fix. A change in
 how the `.pch` is made that moves every unit's symbol numbers by the same amount is paid once, in the precompiled
-header, with backed declarations (tpl's 18: loadingscreen.h's, weather.h's and tag.h's from Android's headers), but
-not all of it: with every named symbol back at main's number, StencilShadows.cpp's 710d50 still moved and wants a
-payment of its own (branch tpl-pch-hdrstop-wip, journal 2026-11-23-0930-tpl-*).
+header, with backed declarations, and at the place the symbols left: the end of the `.pch`. tpl's first payment
+(loadingscreen.h's, weather.h's and tag.h's from Android's headers) gave every unit its 18 back, but 11 of it sat ahead
+of loadingscreen.h's sprite2d.h, whose `TempBufferRenderIndexList` is StencilShadows.cpp's 710d50's key, and 710d50
+differed. With 4 ahead of it (weather.h) and 14 after it (loadingscreen.h's, Android's `Pump` among them) it matches
+(hdr, journal 2026-11-23-1130-hdr-*).

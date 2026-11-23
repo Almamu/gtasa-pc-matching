@@ -241,20 +241,21 @@ bool CTaskSimpleGoToPoint::ProcessPed(CPed *pPed)
                 }
                 else
                 {
-                    bool bCanSprint = true;
-                    if (CWeaponInfo::GetWeaponInfo(pPed->GetWeapon()->GetWeaponType(), WEAPONSKILL_STD)
-                            ->IsWeaponFlagSet(WEAPONINFO_HEAVY) ||
-                        (pPed->GetPedIntelligence()->GetTaskHold(false) &&
-                         pPed->GetPedIntelligence()->GetTaskHold(false)->GetIsAnimPlaying()))
-                        bCanSprint = false;
-                    else
+                    // starts false and is set where every test passes: libGTASA's DWARF has bCanSprint const 0 (r15c
+                    // gives that for this form; Android's `= true` with `= false` in the arms gives const 1), and the
+                    // first test's row (322) has the `!` and the call one column apart
+                    bool bCanSprint = false;
+                    if (!CWeaponInfo::GetWeaponInfo(pPed->GetWeapon()->GetWeaponType(), WEAPONSKILL_STD)
+                             ->IsWeaponFlagSet(WEAPONINFO_HEAVY) &&
+                        !(pPed->GetPedIntelligence()->GetTaskHold(false) &&
+                          pPed->GetPedIntelligence()->GetTaskHold(false)->GetIsAnimPlaying()))
                     {
                         CAnimBlendAssocGroup *pAssocGroup = CAnimManager::GetAnimBlendAssoc(pPed->m_motionAnimGroup);
-                        if (pPed->GetPlayerData()->m_bPlayerSprintDisabled ||
-                            g_surfaceInfos.CantSprintOn(pPed->m_LastMaterialToHaveBeenStandingOn) ||
-                            pAssocGroup->GetAnimation(ANIM_STD_RUN)->GetAnimHierarchy() ==
+                        if (!pPed->GetPlayerData()->m_bPlayerSprintDisabled &&
+                            !g_surfaceInfos.CantSprintOn(pPed->m_LastMaterialToHaveBeenStandingOn) &&
+                            pAssocGroup->GetAnimation(ANIM_STD_RUN)->GetAnimHierarchy() !=
                                 pAssocGroup->GetAnimation(ANIM_STD_RUNFAST)->GetAnimHierarchy())
-                            bCanSprint = false;
+                            bCanSprint = true;
                     }
                     if (bCanSprint && ((CPlayerPed *)pPed)->ControlButtonSprint(SPRINT_ON_FOOT) >= 1.0f)
                         pPed->SetMoveState(PEDMOVE_SPRINT);

@@ -308,9 +308,11 @@ bool RpAtomicConvertGeometryToTS(RpAtomic *pAtomic)
 
 static RpAtomic *atomicConvertToTLcb(RpAtomic *atomic, void *pData)
 {
+    bool *pretval = (bool *)pData;
+
     if (!RpAtomicConvertGeometryToTL(atomic))
     {
-        *(bool *)pData = false;
+        *pretval = false;
     }
 
     return atomic;
@@ -326,9 +328,11 @@ bool RpClumpConvertGeometryToTL(RpClump *pClump)
 
 static RpAtomic *atomicConvertToTScb(RpAtomic *atomic, void *pData)
 {
+    bool *pretval = (bool *)pData;
+
     if (!RpAtomicConvertGeometryToTS(atomic))
     {
-        *(bool *)pData = false;
+        *pretval = false;
     }
 
     return atomic;

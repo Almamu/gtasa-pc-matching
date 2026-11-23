@@ -4900,9 +4900,9 @@ void CHandShaker::Process(float degree)
     vel += rDelta;
 
     float timeExpiredScale = CTimer::GetTimeElapsedInMillisecondsNonClipped() / 33.333333f;
-    int32 twitch = CGeneral::GetRandomNumberInRange(1, (int32)(timeExpiredScale * twitchFreq));
+    int32 twitch = twitchFreq*timeExpiredScale;
 
-    if (twitch == 2)
+    if (CGeneral::GetRandomNumberInRange(1, twitch) == 2)
     {
         vel += CVector(CGeneral::GetRandomNumberInRange(-twitchVel, twitchVel),
                        CGeneral::GetRandomNumberInRange(-twitchVel, twitchVel),
@@ -5133,10 +5133,7 @@ void CCamera::ImproveNearClip(CVehicle *pVehicle, CPed *pPed, CVector *pSource, 
             // round to a hundredth
             nearestDist *= 100.0f;
             int32 nd = nearestDist;
-            // FAKEMATCH (#3818): libGTASA's row 17314 has the conversion at :25 and the divide at :28, which
-            // `nearestDist = (float)nd / 100.0f;` gives under r15c (this form gives :18/:21). The cast costs Camera.cpp
-            // one symbol, and with no upward count room Process_DW_HeliChaseCam (51a740) is then 4 bytes off at +430
-            nearestDist = nd / 100.0f;
+            nearestDist = (float)nd / 100.0f;
 
             RwCameraSetNearClipPlane(Scene.camera, nearestDist);
         }
@@ -12400,6 +12397,10 @@ void CCam::Process()
                 SpeedVarDesired = -MIN(0.5f, CMaths::Sqrt(SpeedX * SpeedX + SpeedY * SpeedY) / 1.8f);
             }
 
+            // FAKEMATCH (#3818): libGTASA's DWARF declares Multiplier with Length (515; const 0, then const 0.895f from
+            // +4dc), and Android's own text has `float Multiplier = 0.0f, Length = 0.0f;` and `Multiplier = 0.895f;
+            // SpeedVar = (1.0f - Multiplier) * SpeedVarDesired + Multiplier * SpeedVar;`. Under cl 13 that form puts
+            // 0.105f ahead of 0.895f in .rdata and swaps the two loads (17 bytes from +2e6), so the literals stay
             SpeedVar = (1.0f - 0.895f) * SpeedVarDesired + 0.895f * SpeedVar;
 
             if (DirectionWasLooking != LOOKING_FORWARD &&

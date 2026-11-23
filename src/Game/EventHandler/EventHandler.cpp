@@ -353,6 +353,9 @@ void CEventHandler::ComputeDeadPedResponse(CEvent *pEvent, CTask *pTaskActive, C
     else
     {
         const int iTaskType = pEventDeadPed->GetResponseTaskType();
+        // PC's own switch (RV): libGTASA's dispatch row is 4026:6, past an `if(` at this depth rather than at a switch's
+        // keyword, so mobile's text is an if chain clang folded into a switch; PC's dispatch is a tree split at 600
+        // (cmp 0x258; jg; je), where cl 13 tests an if chain in its written order (184 bytes off)
         switch (iTaskType)
         {
         case CTaskTypes::TASK_NONE:

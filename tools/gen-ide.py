@@ -275,12 +275,13 @@ FROM_VS2002 = UP
 # on the command line instead of the installed Visual Studio's directories, so the DirectX 9 SDK's stay last
 VS2002_INCLUDES = [r"src", r"deps\rw36\RW36\Graphics\rwsdk\include\d3d9", r"deps\vc7\INCLUDE",
                    r"deps\vc7\PLATFORMSDK\Include", r"deps\dx90bsdk\sdk\Include"]
-# the precompiled header as build.py makes it (pch_flags): /Yc of an empty unit through the forced include, one for
-# C++ and one for C, and /FI and /Yu of it in every other game file
+# the precompiled header as build.py makes it (pch_flags): /Yc with no name of a unit that stops at #pragma hdrstop
+# right after the forced include (build.PCH_UNIT), one for C++ and one for C, and /FI and /Yu of it in every other game
+# file
 PCH_THROUGH = "Game/precompiled.h"
 PCH_UNITS = {".cpp": ("precompiled.cpp", "gtasa.pch"), ".c": ("precompiled_c.c", "gtasa_c.pch")}
-PCH_UNIT_TEXT = ("// What VS.NET 2002 makes the game's precompiled header from (/Yc through the forced include {through}),"
-                 " as\n// tools/build.py does with an empty unit (pch_flags). Written by tools/gen-ide.py.\n")
+PCH_UNIT_TEXT = ("// What VS.NET 2002 makes the game's precompiled header from (/Yc of the forced include {through}, through"
+                 " the\n// pragma), as tools/build.py does (pch_flags). Written by tools/gen-ide.py.\n#pragma hdrstop\n")
 VC6_CL = r"deps\vc6\BIN\CL.EXE"
 
 
@@ -409,8 +410,9 @@ def vs2002(paths):
         lower = path.lower()
         for extension, (unit, pch) in PCH_UNITS.items():
             if path == f"ide\\vs2002\\{unit}":
-                # /Yc, into the C++ or the C precompiled header
+                # /Yc with no name (through the unit's #pragma hdrstop), into the C++ or the C precompiled header
                 return [([], [("VCCLCompilerTool", [("UsePrecompiledHeader", "1"),
+                                                    ("PrecompiledHeaderThrough", ""),
                                                     ("PrecompiledHeaderFile", "$(IntDir)/" + pch)])])]
         if lower.endswith(".c"):
             return [([], [("VCCLCompilerTool", [("PrecompiledHeaderFile", "$(IntDir)/" + PCH_UNITS[".c"][1])])])]

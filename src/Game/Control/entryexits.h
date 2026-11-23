@@ -88,7 +88,6 @@ public:
     static CQuadTreeNode *mp_QuadTree;
     static CEntryExitPool *mp_poolEntryExits;
     static CEntryExit *mp_Active;
-    static CEntryExit *mp_CurrentWarpEntryExit;
     static CEntryExit *ms_entryExitStack[4];
     static int32 ms_entryExitStackPosn;
     static CEntity *ms_visibleEntityList[32];
@@ -101,7 +100,6 @@ public:
     static void Shutdown();
     static void ShutdownForRestart();
     static void Update();
-    static void Render();
     static int32 AddOne(float px, float py, float pz, float prot, float wx, float wy, float wz, float spawnx,
                         float spawny, float spawnz, float spawnrot, int32 areacode, int32 flags, int32 extracol,
                         int32 openTime, int32 shutTime, Int32 ArgNumRandomPedsToCreate, const char *p_cTitle);
@@ -118,7 +116,6 @@ public:
     static void PostEntryExitsCreation();
     static void LinkEntryExit(CEntryExit *pEntryExit);
     static bool WeAreInInteriorTransition();
-    static CEntryExit *GetActive();
     static void AddEntryExitToStack(CEntryExit *pEE);
     static void ClearEntryExitStack() { ms_entryExitStackPosn = 0; }
     static void GetPositionRelativeToOutsideWorld(CVector &posn);
@@ -127,7 +124,6 @@ public:
     static CEntryExitPool &GetEntryExitPool() { return *mp_poolEntryExits; }
     static bool Save();
     static bool Load();
-    static void FindNearestDoorSectorList(CPtrList &, const CVector &, float *, CEntity **);
     static void SetAreaCodeForVisibleObjects();
     static void ResetAreaCodeForVisibleObjects();
     static void GotoEntryExit(CEntryExit *pEE);
