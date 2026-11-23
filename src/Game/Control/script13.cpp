@@ -60,11 +60,8 @@
 #include "../Weapons/Weapon.h"
 #include "../skeleton/skeleton.h"
 
-// libGTASA puts RequestObjectsInDirection's heading conversion (row 1356:55) at one column, the argument's start: a
-// one-column macro. cl folds it into PC's one multiply by PI / 180
-// real name unknown: a one-column macro, as libGTASA's row 1356:55 puts the multiply and the divide in one column;
-// named as Android names it (was fHeading * PI / 180.0f)
-#define DEGTORAD(x) ((x) * PI / 180.0f)
+// libGTASA puts RequestObjectsInDirection's heading conversion (row 1356:55) at one column, the argument's start:
+// Maths.h's one-column DEGTORAD. cl folds it into PC's one multiply by PI / 180 (was fHeading * PI / 180.0f)
 
 // Camera.cpp
 extern "C" bool gAllowScriptedFixedCameraCollision;

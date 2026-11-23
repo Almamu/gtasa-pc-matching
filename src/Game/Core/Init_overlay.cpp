@@ -1919,7 +1919,9 @@ void CCamera::Init()
     m_uiTimeWeEnteredIdle = 0;
 
     LODDistMultiplier = 1.0f;
-    SetCamDirectlyBehind(false);
+    // written out, where Android's calls SetCamDirectlyBehind: the original has no copy of that inline (#3901)
+    m_bCamDirectlyBehind = false;
+    m_bCamDirectlyInFront = false;
 
     m_motionBlur = 0;
     m_bGarageFixedCamPositionSet = false;

@@ -105,8 +105,8 @@ extern float gCurDistForCam;
 bool gbFirstPersonRunThisFrame = false;
 CHandShaker gHandShaker[6];
 
-// Android's Camera.cpp macro: its parentheses keep `FOV * 0.5f` apart from PI / 180, as the original multiplies twice
-#define DEGTORAD(x) ((x) * PI / 180.0f)
+// Maths.h's DEGTORAD, which Android's Camera.cpp defines itself: its parentheses keep `FOV * 0.5f` apart from PI / 180,
+// as the original multiplies twice
 
 // Android defines it right after gIdleCam; its bare `ret` (509a20) follows ~CIdleCam's copy (509a10)
 void CheckValidCam()
@@ -2554,7 +2554,8 @@ void CCamera::SetCameraDirectlyBehindForFollowPed_ForAPed_CamOnAString(CPed *pPe
 {
     if (pPed)
     {
-        SetCamDirectlyBehind(true);
+        // written out, where Android's calls SetCamDirectlyBehind: the original has no copy of that inline (#3901)
+        m_bCamDirectlyBehind = true;
         m_bLookingAtPlayer = false;
 
         TheCamera.pTargetEntity = pPed;
@@ -7694,7 +7695,9 @@ void CCam::Process_FollowPedWithMouse(const CVector &ThisCamsTarget, float Targe
             RwCameraSetNearClipPlane(Scene.camera, MAX(PlayCamDistWithCol, 0.1f));
     }
 
-    TheCamera.SetCamDirectlyBehind(false);
+    // written out, where Android's calls SetCamDirectlyBehind: the original has no copy of that inline (#3901)
+    TheCamera.m_bCamDirectlyBehind = false;
+    TheCamera.m_bCamDirectlyInFront = false;
     GetVectorsReadyForRW();
 
     if (TheCamera.GetFadingDirection() == FADING_IN && CDraw::FadeValue > 128)
@@ -10616,7 +10619,9 @@ void CCam::Process_AimWeapon(const CVector &ThisCamsTarget, float TargetOrientat
         TheCamera.ImproveNearClip(NULL, pPed, &Source, &vecTargetCoords);
     }
 
-    TheCamera.SetCamDirectlyBehind(false);
+    // written out, where Android's calls SetCamDirectlyBehind: the original has no copy of that inline (#3901)
+    TheCamera.m_bCamDirectlyBehind = false;
+    TheCamera.m_bCamDirectlyInFront = false;
 
     if (FIGHT_AIM_TOWARD_TARGET > 0.0f && pPed->GetWeaponLockOnTarget())
     {
@@ -11156,6 +11161,9 @@ void CCam::Process_FollowPed_SA(const CVector &ThisCamsTarget, float TargetOrien
 
     GetVectorsReadyForRW();
 
+    // still Camera.h's inline, which the original has no copy of (#3901): written out here and below, as the file's other
+    // calls are, a Magnitude at +754 sums its three squares in another order (19 bytes; the same with the inline's
+    // `if` written out at both, and with 1 to 4 more locals): what the original had here isn't known
     TheCamera.SetCamDirectlyBehind(false);
 
     Source = vecTargetCoords - fCamDistance * Front;
@@ -11200,6 +11208,7 @@ void CCam::Process_FollowPed_SA(const CVector &ThisCamsTarget, float TargetOrien
         VecTrunc(&Source, 4);
     }
 
+    // still the inline (above)
     TheCamera.SetCamDirectlyBehind(false);
 
     VecTrunc(&Source, 4);
@@ -11748,7 +11757,9 @@ void CCam::Process_FollowCar_SA(const CVector &ThisCamsTarget, float TargetOrien
 
     VecTrunc(&Source, 4);
     GetVectorsReadyForRW();
-    TheCamera.SetCamDirectlyBehind(false);
+    // written out, where Android's calls SetCamDirectlyBehind: the original has no copy of that inline (#3901)
+    TheCamera.m_bCamDirectlyBehind = false;
+    TheCamera.m_bCamDirectlyInFront = false;
 
     Source = vecTargetCoords - fCamDistance * Front;
     fTargetAlpha += fCamAlpha;
@@ -11786,7 +11797,9 @@ void CCam::Process_FollowCar_SA(const CVector &ThisCamsTarget, float TargetOrien
         VecTrunc(&Source, 4);
     }
 
-    TheCamera.SetCamDirectlyBehind(false);
+    // written out, where Android's calls SetCamDirectlyBehind: the original has no copy of that inline (#3901)
+    TheCamera.m_bCamDirectlyBehind = false;
+    TheCamera.m_bCamDirectlyInFront = false;
     VecTrunc(&Source, 4);
     GetVectorsReadyForRW();
     gTargetCoordsForLookingBehind = vecTargetCoords;
@@ -12379,7 +12392,8 @@ void CCam::Process()
                 !(CPad::GetPad(0)->GetLookBehindForCar() && !CPad::GetPad(0)->GetLookLeft() &&
                   !CPad::GetPad(0)->GetLookRight()))
             {
-                TheCamera.SetCamDirectlyBehind(true);
+                // written out, where Android's calls SetCamDirectlyBehind: the original has no copy of that inline (#3901)
+                TheCamera.m_bCamDirectlyBehind = true;
             }
         }
         else

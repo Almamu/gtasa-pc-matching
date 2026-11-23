@@ -662,11 +662,7 @@ void CShadows::StoreShadowForPedObject(CEntity *pPed, float ShadowDisplacementX,
 }
 
 // libGTASA puts both operations of each of StoreRealTimeShadow's angle conversions (rows 1326:22, 1327:23) at one
-// column, the right-hand side's start: Android's function-like RADTODEG (Maths.h's is a constant)
-// real name unknown: a one-column macro, as libGTASA's rows 1326:22 and 1327:23 put the multiply and the divide in one
-// column; named as Android names it (was its expansion, `((x) * 180.0f / PI)`, written out)
-#undef RADTODEG
-#define RADTODEG(x) ((x) * 180.0f / PI)
+// column, the right-hand side's start: Maths.h's RADTODEG (was its expansion, `((x) * 180.0f / PI)`, written out)
 
 // PC's returns nothing (it never sets al), so it's void here. The angles go through RADTODEG's brackets, and with the
 // parentheses round the first 2.5 product they give the scheduling round CalcPedShadowValues; the scale is a literal

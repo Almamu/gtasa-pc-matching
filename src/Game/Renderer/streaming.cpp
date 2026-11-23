@@ -256,7 +256,7 @@ void CStreamingInfo::SetCdPosnAndSize(uint32 posn, uint32 size)
 
 bool CStreaming::IsInitialised()
 {
-    return (bool)ms_bIsInitialised;
+    return ms_bIsInitialised;
 }
 
 void CStreaming::InitImageList()

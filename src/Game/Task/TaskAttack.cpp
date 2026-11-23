@@ -1324,7 +1324,6 @@ void CTaskSimpleUseGun::RemoveStanceAnims(CPed *pPed, float fBlendDelta)
 
 // the pistol aim limits ahead of FIRE_GUN_TWEAK_SHOTPOS_Z, as libGTASA's DWARF declares them (PISTOL_AIM_LEFT_LIMIT on
 // line 2302, FIRE_GUN_TWEAK_SHOTPOS_Z on 3296), which is the original's .rdata order (86d61c-86d628)
-#define DEGTORAD(x) ((x) * PI / 180.0f)
 static const float PISTOL_AIM_LEFT_LIMIT = DEGTORAD(115.0f);
 static const float PISTOL_AIM_RIGHT_LIMIT = -DEGTORAD(130.0f);
 static const float PISTOL_AIM_DEAD_TARGET = DEGTORAD(40.0f);
@@ -2221,9 +2220,9 @@ CTask *CTaskComplexReactToAttack::CreateSubTask(int iSubTaskType)
         break;
     case CTaskTypes::TASK_SIMPLE_BE_HIT:
         if (m_pInflictor && m_pInflictor->GetIsTypePed())
-            pSubTask = new CTaskSimpleBeHit((CPed *)m_pInflictor, m_eHitZone, m_iPedHitDir, (int)m_fDamage);
+            pSubTask = new CTaskSimpleBeHit((CPed *)m_pInflictor, m_eHitZone, m_iPedHitDir, m_fDamage);
         else
-            pSubTask = new CTaskSimpleBeHit(NULL, m_eHitZone, m_iPedHitDir, (int)m_fDamage);
+            pSubTask = new CTaskSimpleBeHit(NULL, m_eHitZone, m_iPedHitDir, m_fDamage);
         break;
     case CTaskTypes::TASK_NONE:
         pSubTask = new CTaskSimpleNone();

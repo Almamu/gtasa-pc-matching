@@ -1508,12 +1508,9 @@ bool CAutomobile::IsDoorReady(uint32 iDoorIndex) const
     return b;
 }
 
-// GetCarRoll's conversion has its operations at one column (11795), a macro (Maths.h's is a constant). Its DWARF has
-// one local, fRoll, declared at 11791 with the inlined Magnitude2D call, so fRoll holds the magnitude first
-#define RADTODEG(x) ((x) * 180.0f / PI)
-// unconfirmed: where the original defines it; the form PedIK.cpp has. ProcessControlInputs' and ProcessControl's
-// steering lock conversions have both operations at one column (8538, 5622), a macro's
-#define DEGTORAD(x) ((x) * PI / 180.0f)
+// GetCarRoll's conversion has its operations at one column (11795), Maths.h's RADTODEG. Its DWARF has one local,
+// fRoll, declared at 11791 with the inlined Magnitude2D call, so fRoll holds the magnitude first. ProcessControlInputs'
+// and ProcessControl's steering lock conversions have both operations at one column (8538, 5622), Maths.h's DEGTORAD
 
 bool CAutomobile::IsDoorFullyOpen(uint32 iDoorIndex) const
 {
@@ -4134,8 +4131,8 @@ void CAutomobile::ProcessCarOnFireAndExplode(bool8 forceExplode)
    car's speed before calling FindPlayerVehicle, where the original calls it first and keeps it in ebp. The health
    loss is Android's if/else, with the player's arm an if/else too (`?:` there gives it its own subtraction), which
    matches the original's shared `fsubr [m_nHealth]`.
-   Everything else is PC's: it tests fImpulse == 0.0f first, inlines a ReduceVehicleDamage with no strap3 test, swaps the
-   arguments of its MIN and MAX and doesn't make the rc vehicles' test an else */
+   Everything else is PC's: it tests fImpulse == 0.0f first, halves the player's damage once the game is done (no
+   ReduceVehicleDamage, and no strap3 test), swaps the arguments of its MIN and MAX and doesn't make the rc vehicles' test an else */
 void CAutomobile::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDamageEntity, CVector *pVecDamagePos,
                                 CVector *pVecDamageNormal, eWeaponType weaponType)
 {
@@ -4226,7 +4223,10 @@ void CAutomobile::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDam
             return;
     }
 
-    ReduceVehicleDamage(fImpulse);
+    // the player's damage halved once the game is all done, as boat.cpp and Bike.cpp write it, where Android's calls
+    // ReduceVehicleDamage: the original has no copy of an inline of that name (#3901)
+    if (GetStatus() == STATUS_PLAYER && CStats::GetPercentageProgress() >= 100.0f)
+        fImpulse *= 0.5f;
 
     CVector DamagePosition;
     UInt32 LightDamage[4];

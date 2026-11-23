@@ -219,7 +219,7 @@ bool CRope::UpdateWeightInRope(CVector WeightCoors, float RelativeWeight, CVecto
     {
         Diff.Normalise();
         Diff *= m_SegmentLength;
-        aCoors[i] = RopeBase + Diff * (float)(i - FixedAtNode);
+        aCoors[i] = RopeBase + Diff * (i - FixedAtNode);
     }
     return true;
 }

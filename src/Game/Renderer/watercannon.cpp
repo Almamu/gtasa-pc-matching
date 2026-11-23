@@ -21,9 +21,6 @@
 #include "../Vehicles/Automobile.h"
 #include "../Core/ModelIds.h"
 
-// Android's, as this file defines it (its watercannon.cpp:24; the original's macro name isn't in the DWARF)
-#define DEGTORAD(x) ((x) * PI / 180.0f)
-
 CWaterCannon CWaterCannons::aCannons[NUM_WATERCANNONS];
 // Android's statics, in libGTASA's order (DWARF: WaterCannonIndexList 39, WaterCannonVertices 40; Android's text has them
 // reversed); the original's .bss has the vertices first (c80550) and the indices after them (c80700-c80723)

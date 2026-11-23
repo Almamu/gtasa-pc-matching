@@ -2156,15 +2156,6 @@ void CMenuManager::DrawControllerSetupScreen()
     CFont::PrintString(StretchX(33.0f), RsGlobal.screenHeight - StretchY(38.0f), TheText.Get("FEDS_TB"));
 }
 
-// declared in Pad.h with no body, as Android's is: PC's is inlined and reads the keyboard state, and only a branching
-// body gives the test after GetPad's call (a `return NewKeyState.kLEFT != 0;` loads and setnes ahead of it)
-inline bool CPad::GetLeftArrow()
-{
-    if (NewKeyState.kLEFT)
-        return true;
-    return false;
-}
-
 void CMenuManager::UserInput()
 {
     if (DisplayWarningScreenForUserTrackScanning || DisplayWarningScreenForUnboundControls)
@@ -2375,10 +2366,9 @@ void CMenuManager::UserInput()
     }
 
     // the original calls GetPad(0) twice for the walk input, as calling the static GetPad through a pad does.
-    // Android calls LIB_KeyboardIsDown for the arrow keys here.
-    // FAKEMATCH (#811): the right arrow is read through GetPad(0), standing in for the GetLeftArrow twin Android doesn't
-    // declare; a GetRightArrow declaration in Pad.h moves Camera.cpp's gHCM out of Process_DW_HeliChaseCam's window
-    if (CPad::GetPad(0)->GetLeftArrow() || CPad::GetPad(0)->GetPad(0)->GetPedWalkLeftRight() < 0 ||
+    // Android calls LIB_KeyboardIsDown for the arrow keys here. Both arrows are read through GetPad(0), as
+    // ControllerConfig.cpp reads the keys: the original has no copy of an inline CPad::GetLeftArrow (#3901, #811)
+    if (CPad::GetPad(0)->NewKeyState.kLEFT || CPad::GetPad(0)->GetPad(0)->GetPedWalkLeftRight() < 0 ||
         CPad::GetPad(0)->DPadLeftDown())
     {
         static UInt32 LastKeyPress;

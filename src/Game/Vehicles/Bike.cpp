@@ -58,10 +58,8 @@
 #include <stdio.h>
 #include "../Core/ModelIds.h"
 
-// Android's DEGTORAD: libGTASA has each conversion's operations at one column (Bike.cpp:180, 4232, 4706)
-// real name unknown: a one-column macro, as libGTASA's rows 4232:40 and 4706:26 put the multiply and the divide in one
-// column; named as Android names it (was written out, `x * PI / 180.0f`)
-#define DEGTORAD(x) ((x) * PI / 180.0f)
+// Maths.h's DEGTORAD: libGTASA has each conversion's operations at one column (Bike.cpp:180, 4232:40, 4706:26) (was
+// written out, `x * PI / 180.0f`)
 
 
 // Android's tweak constants, in .rdata here in Android's order (from 871288), with this binary's values

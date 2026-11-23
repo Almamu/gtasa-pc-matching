@@ -59,10 +59,8 @@
 #include "../Weapons/Weapon.h"
 #include "../Weapons/explosion.h"
 #include "../Core/ModelIds.h"
-// each conversion's operations sit at one column (1038, 1697), a macro
-// real name unknown: a one-column macro, as libGTASA's rows 1038:18 and 1697:19 put the multiply and the divide in one
-// column; named as Android names it (was written out, `x * PI / 180.0f`)
-#define DEGTORAD(x) ((x) * PI / 180.0f)
+// Maths.h's DEGTORAD: libGTASA's rows 1038:18 and 1697:19 put the multiply and the divide in one column (was written
+// out, `x * PI / 180.0f`)
 
 // hud.cpp's, with an invented name: PRINT_HELP_FOREVER_WITH_NUMBER's help message with a number in it
 void SetHelpMessageWithNumber(char *pText, Int32 Number, bool bQuick, bool bPermanent);

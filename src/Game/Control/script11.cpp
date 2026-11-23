@@ -60,11 +60,9 @@
 #include "../Vehicles/handlingMgr.h"
 #include "../Vehicles/train.h"
 
-// Android's macro (Camera.cpp, Ped.cpp, PedIK.cpp...): its outer brackets change how cl schedules the product, and
-// the original's conversions in this file need them
-// real name unknown: a one-column macro, as libGTASA's rows 3794:10, 4333:54, 4334:58, 5548:37 and 2207:24 put the
-// multiply and the divide in one column; named as Android names it (was `x * (PI / 180.0f)` in 2000To2099's heading)
-#define DEGTORAD(x) ((x) * PI / 180.0f)
+// Maths.h's DEGTORAD: its outer brackets change how cl schedules the product, and the original's conversions in this
+// file need them; libGTASA's rows 3794:10, 4333:54, 4334:58, 5548:37 and 2207:24 put the multiply and the divide in one
+// column (was `x * (PI / 180.0f)` in 2000To2099's heading)
 
 
 // declared in PedIntelligence.h (libGTASA's line 1480, returning uint8) and RecordEventForScript's counterpart. Its
@@ -1147,12 +1145,12 @@ Int8 CRunningScript::ProcessCommands2100To2199(Int32 CurrCommand)
         return 0;
     case COMMAND_CREATE_BIRDS:
         CollectParameters(8);
-        NewX = (float)ScriptParams[0];
-        NewY = (float)ScriptParams[1];
-        NewZ = (float)ScriptParams[2];
-        XComponent = (float)ScriptParams[3];
-        YComponent = (float)ScriptParams[4];
-        ZComponent = (float)ScriptParams[5];
+        NewX = ScriptParams[0];
+        NewY = ScriptParams[1];
+        NewZ = ScriptParams[2];
+        XComponent = ScriptParams[3];
+        YComponent = ScriptParams[4];
+        ZComponent = ScriptParams[5];
         TempVec = CVector(NewX, NewY, NewZ);
         vecTarget = CVector(XComponent, YComponent, ZComponent);
         CBirds::CreateNumberOfBirds(TempVec, vecTarget, ScriptParams[6], ScriptParams[7], false);
