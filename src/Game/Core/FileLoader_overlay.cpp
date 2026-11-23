@@ -2626,7 +2626,10 @@ void CFileLoader::LoadScene(const char *pFilename)
                     break;
                 }
 
-                // "path" sections aren't read here: the first line of one ends the file
+                // "path" sections aren't read here: the first line of one ends the file. Android has a
+                // `case LOADING_IGNORE: goto done;` (its own note calls the goto a reconstruction), which puts the case
+                // in the jump table. PC's table starts at LOADING_INSTANCES (5b8916) and tests IGNORE here (5b8a09),
+                // so PC's code rules that form out (RV)
                 if (status == LOADING_IGNORE)
                     break;
             }
