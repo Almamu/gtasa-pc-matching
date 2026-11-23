@@ -1005,7 +1005,10 @@ void CObject::Explode()
     Coors.z += 0.5f;
     CExplosion::AddExplosion(this, FindPlayerPed(), EXP_TYPE_OBJECT, Coors, 100, true, -1.0f, false);
 
-    if (m_nCollisionDamageEffect == D_EFFECT_BREAKABLE_REMOVE || m_nCollisionDamageEffect == D_EFFECT_BREAKABLE)
+    // the `||` leads the second line at the if's column: clang folds the two tests into one compare at the `||`,
+    // which libGTASA has at 1893:2 (a switch would give that too, but not the `else if` at 1899:10)
+    if (m_nCollisionDamageEffect == D_EFFECT_BREAKABLE_REMOVE
+    || m_nCollisionDamageEffect == D_EFFECT_BREAKABLE)
     {
         Coors.z -= 1.0f;
         CVector vecUp(0.0f, 0.0f, 1.0f);
