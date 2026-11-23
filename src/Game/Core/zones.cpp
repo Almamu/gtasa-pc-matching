@@ -280,6 +280,7 @@ void CTheZones::Init()
     TotalNumberOfNavigationZones = 1;
     TotalNumberOfZoneInfos = 1;
 
+    MaxZCoord = 2000.0f;
     ZonesRevealed = 0;
 
     for (int32 i = 0; i < 10; i++)
@@ -289,8 +290,6 @@ void CTheZones::Init()
             ZonesVisited[i][j] = false;
         }
     }
-
-    MaxZCoord = 2000.0f;
 
     strcpy((char *)&NavigationZoneArray[0].InfoLabel, "SAN_AND");
     strcpy((char *)&NavigationZoneArray[0].TextLabel, "SAN_AND");

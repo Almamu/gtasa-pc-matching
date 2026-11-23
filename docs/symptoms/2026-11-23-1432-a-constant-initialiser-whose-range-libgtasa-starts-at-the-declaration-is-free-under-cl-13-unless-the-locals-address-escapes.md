@@ -73,3 +73,41 @@ is the same program point, and cro2 found the same for the streaming `radius` lo
 `CCoronas::Update`. Those stay undetermined. Where a splice of Android's initialiser doesn't give libGTASA's list
 (`WeaponReload`'s `SoundID`, whose body in libGTASA is mobile's, `IsRespondingToEvent`'s `b` at +0xa against +0x14,
 `PlayIdleAnimations`' `bFoundAnim`), nothing was changed.
+
+**The third round (cro3, #3966): ranges that start later than the declaration.** cro3 took cro2's 509 locals whose
+constant range starts after the declaration's own program point (416 outside Vehicles/, in about 311 functions). It
+found first that the tool it began with moves the starts. `tools/line-diff.py --keep` compiles our body under `#line`
+directives with joined statements, and its objects put constant range starts a few bytes away from a plain compile's.
+`CTheScripts::AddToListOfConnectedLodObjects`' `free_index` (DIE 782) is -1 from +0x1c in libGTASA. line-diff's
+object starts it at +0x8, but a word-for-word splice of our text into Android's file gives +0x1c, so ours was right
+already (script11.cpp:550). Read range starts only from such a splice: the function's text in place of Android's
+definition, compiled with r15c (`~/.cache/gtasa-pc/fm/cro3/kit/sx.py`). Of the 311 functions, 128 don't compile in
+Android's file (PC-only names and signatures). In 127 locals ours already gives libGTASA's list. 61 differ where our
+r15c code isn't libGTASA's, and 57 differ with identical code, which was the worklist.
+
+Seventeen locals in eleven functions got libGTASA's initialiser, each with the same bytes. In each, the old text's
+splice lacks libGTASA's range and the landed text's splice reproduces the whole list:
+
+- `CRenderer::ScanSectorList_ListModels` (5535d0): `i` (DIE 2533) goes 5, 4, 3, 4, 3 from +0x12. Our `for` loop gave 0
+  from +0x8c. It is now `int32 i = 5; ... while (i--)`, the form `ScanSectorList_ListModelsVisible` already had
+  (Renderer.cpp:303, 310).
+- `CPedType::LoadPedData` (608b30): `nHates`, `nDislikes`, `nLikes` and `nRespects` (DIEs 124-127) are all 0 from
+  +0x16, so each got `= 0`, and the resets in the branches stay (PedType.cpp:44-47).
+- `AnimatePedColModelSkinned` (4c6f70) and `AnimatePedColModelSkinnedWorld` (4c7170): `nBone` is -1 over
+  [+0x2a,+0x126) and [+0x34,+0x94) (PedModelInfo.cpp:167, 217).
+- `CAEVehicleAudioEntity::ProcessDummyStateTransition` (4fca10): `Volume` (-100.0f) and `Frequency` (1.0f) are both
+  constant from +0xe (AEVehicleAudioEntity.cpp:5048-5049).
+- `CWeapon::FireM16_1stPerson` (741c00): `fCameraShakeMult` (DIE 2682) is 0 over [+0x2a4,+0x2ba), the switch's
+  fall-through value (Weapon.cpp:2829).
+- `CStreaming::StreamZoneModels_Gangs` (40aa10): `requiredGangCars` (DIE 5649) is 0 over [+0x22,+0xbe)
+  (streaming.cpp:3116).
+
+The others are `DrawTriPlants`' `farDist`, `FindTargetOnGround`'s `fHeading`/`fHeadingDiff`,
+`LoadPlatecharsetDat`'s `tokenCount`, whose loop reset stays, and `FxManager_c::Render`'s `brightness`. So a
+constant range that libGTASA starts before any assignment our text has, and that a word-for-word splice of `T x = k;`
+reproduces exactly, is an initialiser, and cl 13 drops the dead store. One site stays a lead.
+`CCarEnterExit::GetPositionToOpenCarDoor`'s `fWideVehicleXBlendOffset` (DIE 782) is 0 only from +0xf2, in the
+bike/tandem branch, where ours starts it at +0x18 (TaskCarUtils.cpp:196). Dropping our initialiser loses the range
+altogether, so which form the original had is unknown. The other leads are in `~/.cache/gtasa-pc/fm/cro3-result.txt`:
+loops where ours folds the local to a `const_value`, starts a statement apart, extra later constants, and
+`PreprocessClothesDesc`'s `j` and `k`, whose lists are each other's.

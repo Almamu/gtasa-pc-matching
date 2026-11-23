@@ -47,21 +47,27 @@ RwCamera *CShadowCamera::Create(RwInt32 res)
             RwRaster *raster;
             raster = RwRasterCreate(size, size, 0, rwRASTERTYPECAMERATEXTURE);
 
-            if (raster)
+            // libGTASA's Destroy(); return NULL; is a line-0 row (copies merged): one per failure, in the four-line gaps
+            // after the raster and texture tests
+            if (!raster)
             {
-                RwCameraSetRaster(m_pShadowCamera, raster);
-
-                m_pShadowTexture = RwTextureCreate(raster);
-                if (m_pShadowTexture)
-                {
-                    RwTextureSetAddressing(m_pShadowTexture, rwTEXTUREADDRESSCLAMP);
-                    RwTextureSetFilterMode(m_pShadowTexture, rwFILTERLINEAR);
-
-                    RwCameraSetProjection(m_pShadowCamera, rwPARALLEL);
-
-                    return m_pShadowCamera;
-                }
+                Destroy();
+                return NULL;
             }
+            RwCameraSetRaster(m_pShadowCamera, raster);
+
+            m_pShadowTexture = RwTextureCreate(raster);
+            if (!m_pShadowTexture)
+            {
+                Destroy();
+                return NULL;
+            }
+            RwTextureSetAddressing(m_pShadowTexture, rwTEXTUREADDRESSCLAMP);
+            RwTextureSetFilterMode(m_pShadowTexture, rwFILTERLINEAR);
+
+            RwCameraSetProjection(m_pShadowCamera, rwPARALLEL);
+
+            return m_pShadowCamera;
         }
     }
 

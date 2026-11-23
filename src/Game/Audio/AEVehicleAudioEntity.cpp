@@ -2866,8 +2866,8 @@ void CAEVehicleAudioEntity::ProcessVehicleFlatTyre(cVehicleParams &VehicleParams
 // Android adds the 0.75 in the same statement, which cl schedules later, and adds the grass offset the other way round
 void CAEVehicleAudioEntity::ProcessVehicleRoadNoise(cVehicleParams &VehicleParams)
 {
-    float fLinearVolume;
-    float fMaxVolume;
+    float fLinearVolume = 0.0f;
+    float fMaxVolume = -100.0f;
     float fAbsVel;
     float fRatio;
     UInt8 NumContactWheels;
@@ -4043,14 +4043,17 @@ void CAEVehicleAudioEntity::ProcessNitro(cVehicleParams &vp)
 
         m_bNitroOnLastFrame = TRUE;
     }
+    // libGTASA's two stores below are line-0 rows (copies merged) and its test is at `else if (`'s column: each arm
+    // has its own copy
+    else if (m_bNitroOnLastFrame)
+    {
+        StopGenericEngineSound(AE_SOUND_NITRO1);
+        StopGenericEngineSound(AE_SOUND_NITRO2);
+        m_bNitroOnLastFrame = FALSE;
+        m_CurrentNitroRatio = -1.0f;
+    }
     else
     {
-        if (m_bNitroOnLastFrame)
-        {
-            StopGenericEngineSound(AE_SOUND_NITRO1);
-            StopGenericEngineSound(AE_SOUND_NITRO2);
-        }
-
         m_bNitroOnLastFrame = FALSE;
         m_CurrentNitroRatio = -1.0f;
     }
