@@ -7,6 +7,12 @@
 #include <stdlib.h>
 #include <string.h>
 
+// libGTASA puts Process_FlyBy's two RollValue conversions (rows 425:13, 462:13) at one column, the right-hand side's
+// start: a one-column macro. cl folds it into PC's one multiply by PI / 180
+// real name unknown: a one-column macro, as libGTASA's rows 425:13 and 462:13 put the multiply and the divide in one
+// column; named as Android names it (was RollValue * PI / 180.0f)
+#define DEGTORAD(x) ((x) * PI / 180.0f)
+
 // The floats per point of a spline (the DWARF's constants, cutscenecamera.cpp:14-15). A vector path's point is its time,
 // its position and the Bezier control points before and after it; a float path's point is its time, its value and the
 // control values before and after it. Each path starts with its number of points.
@@ -328,10 +334,10 @@ void CCam::Process_FlyBy(const CVector &ThisCamsTarget, float TargetOrientation,
             }
             FindSplinePathPositionFloat(&RollValue, TheCamera.m_arrPathArray[SPLINE_UP].m_arr_PathData, Timer,
                                         ArrayMarkerUp);
-            // Android stores the angle back in RollValue (RollValue = RollValue * PI / 180.0f, then + HALFPI), which
+            // Android stores the angle back in RollValue (RollValue = DEGTORAD(RollValue), then + HALFPI), which
             // has to go through memory here, as its address is taken: the original keeps it on the FPU stack
-            Up.x = CMaths::Cos(RollValue * PI / 180.0f + HALFPI);
-            Up.z = CMaths::Sin(RollValue * PI / 180.0f + HALFPI);
+            Up.x = CMaths::Cos(DEGTORAD(RollValue) + HALFPI);
+            Up.z = CMaths::Sin(DEGTORAD(RollValue) + HALFPI);
 
             while ((TheCamera.m_arrPathArray[SPLINE_FOV].m_arr_PathData[ArrayMarkerFOV] -
                     TheCamera.m_arrPathArray[SPLINE_FOV].m_arr_PathData[1]) *
@@ -370,8 +376,8 @@ void CCam::Process_FlyBy(const CVector &ThisCamsTarget, float TargetOrientation,
                                          ArrayMarkerFront);
             FindSplinePathPositionFloat(&RollValue, TheCamera.m_arrPathArray[SPLINE_UP].m_arr_PathData, Timer,
                                         ArrayMarkerUp);
-            Up.x = CMaths::Cos(RollValue * PI / 180.0f + HALFPI);
-            Up.z = CMaths::Sin(RollValue * PI / 180.0f + HALFPI);
+            Up.x = CMaths::Cos(DEGTORAD(RollValue) + HALFPI);
+            Up.z = CMaths::Sin(DEGTORAD(RollValue) + HALFPI);
             FindSplinePathPositionFloat(&PsuedoFOV, TheCamera.m_arrPathArray[SPLINE_FOV].m_arr_PathData, Timer,
                                         ArrayMarkerFOV);
 

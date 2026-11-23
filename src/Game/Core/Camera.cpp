@@ -6941,7 +6941,7 @@ void CCamera::AvoidTheGeometry(const CVector &TheCamPos, const CVector &TheTarge
 
     int32 nCountLoop = 0;
     CVector vecTest;
-    float fTanFOV = CMaths::Tan((fFOV * (PI / 180.0f)) * 0.5f);
+    float fTanFOV = CMaths::Tan(0.5f * DEGTORAD(fFOV));
     if (FrontEndMenuManager.m_PrefsUseWideScreen)
         fTanFOV = fTanFOV * CDraw::GetAspectRatio() * fAvoidTweakFOV;
     else
@@ -7644,7 +7644,7 @@ void CCam::Process_FollowPedWithMouse(const CVector &ThisCamsTarget, float Targe
 
     int32 nCountLoop = 0;
     CVector vecTest;
-    float fTanFOV = CMaths::Tan((FOV * (PI / 180.0f)) * 0.5f);
+    float fTanFOV = CMaths::Tan(0.5f * DEGTORAD(FOV));
     if (FrontEndMenuManager.m_PrefsUseWideScreen)
         fTanFOV = fTanFOV * CDraw::GetAspectRatio() * fTweakFOV;
     else
@@ -7671,7 +7671,7 @@ void CCam::Process_FollowPedWithMouse(const CVector &ThisCamsTarget, float Targe
             Source = Source + 0.3f * (vecTargetCoords - Source);
 
         fNearClip = RwCameraGetNearClipPlane(Scene.camera);
-        fNearClipWidth = fNearClip * CMaths::Tan((FOV * (PI / 180.0f)) * 0.5f) * CDraw::GetAspectRatio() * fTweakFOV;
+        fNearClipWidth = fNearClip * CMaths::Tan(0.5f * DEGTORAD(FOV)) * CDraw::GetAspectRatio() * fTweakFOV;
         pFindEntity = CWorld::TestSphereAgainstWorld(Source + fNearClip * Front, fNearClipWidth, NULL, true, true,
                                                      false, true, false, false);
 

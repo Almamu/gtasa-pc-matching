@@ -1152,7 +1152,7 @@ void CGameLogic::UpdateSkip()
             {
                 CTheScripts::ClearSpaceForMissionEntity(SkipDestination, FindPlayerVehicle());
                 FindPlayerVehicle()->Teleport(SkipDestination, false);
-                FindPlayerVehicle()->SetHeading(SkipDestinationOrientation * (PI / 180.0f));
+                FindPlayerVehicle()->SetHeading(DEGTORAD(SkipDestinationOrientation));
                 if (FindPlayerVehicle()->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
                 {
                     ((CBike *)FindPlayerVehicle())->PlaceOnRoadProperly();
