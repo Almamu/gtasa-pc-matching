@@ -15,7 +15,7 @@ name,label
 ?gFireManager@@3VCFireManager@@A,gFireManager
 ?m_FrameCounter@CTimer@@2IA,_ZN6CTimer14m_FrameCounterE
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
-?ms_afRandTable@CShotInfo@@2PAMA,unk_c89628
+?ms_afRandTable@CShotInfo@@0PAMA,unk_c89628
 ?ms_fTimeStep@CTimer@@2MA,_ZN6CTimer12ms_fTimeStepE
 _AudioEngine,AudioEngine
 __real@00000000,fZero

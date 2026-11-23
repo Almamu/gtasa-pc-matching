@@ -129,16 +129,20 @@ void AddVehicleRemapTxd(const char *pName, int32 txdIndex);
 
 class CVehicleModelInfo : public CClumpModelInfo
 {
-public:
+private:
     RpMaterial *pCustomPlateMaterial;  // 0x24
     char tabCustomPlateText[9];  // 0x28
     uint8 nCarplateDesign;  // 0x31
     char m_gameName[8];  // 0x32
     int32 m_vehicleType;  // 0x3c
+public:
     float m_wheelScale;  // 0x40
     float m_wheelScaleRear;  // 0x44
+private:
     int16 m_wheelId;  // 0x48
+public:
     int16 m_handlingId;  // 0x4a
+private:
     int8 m_numDoors;  // 0x4c
     int8 m_inList;  // 0x4d
     int8 m_flags;  // 0x4e
@@ -148,6 +152,7 @@ public:
     uint32 m_compRules;  // 0x54
     float m_steerAngle;  // 0x58
 
+public:
     // no LOD atomics here, where Android has an array of them after m_pXtraAtomic
     class CVehicleStructure
     {
@@ -164,6 +169,7 @@ public:
         static void operator delete(void *pVoid) { m_pInfoPool->Delete((CVehicleModelInfo::CVehicleStructure *)pVoid); }
     };
 
+private:
     CVehicleStructure *m_pStructure;  // 0x5c
     RpMaterial *m_firstColour[49];  // 0x60
     RpMaterial *m_secondColour[33];  // 0x124
@@ -191,6 +197,7 @@ public:
     static RwTexture *ms_pRemapTexture;
     static int8 ms_compsUsed[2];
     static int8 ms_compsToUse[2];
+public:
     // ms_lightsOn's indices: the DWARF's anonymous enum in the class (VehicleModelInfo.h:274)
     enum
     {
@@ -199,7 +206,9 @@ public:
         REAR_LEFT_LIGHT,
         REAR_RIGHT_LIGHT,
     };
+private:
     static bool ms_lightsOn[4];
+public:
     static void SetComponentsToUse(int8 comp1, int8 comp2)
     {
         ms_compsToUse[0] = comp1;
@@ -217,6 +226,12 @@ public:
         int16 FindOtherUpgrade(int16 modelId) const;
     };
 
+    // pCustomPlateMaterial, nCarplateDesign and ms_linkedUpgrades are private in libGTASA's DWARF, which has no friend
+    // records. CVehicle's plate and upgrade functions read them directly, and Android's VehicleModelInfo.h makes
+    // CVehicle a friend. ms_linkedUpgrades stays public: CRunningScript's ProcessCommands1700To1799 reads it too, and
+    // Android's other friend here, `friend class CRunningScript;`, is a name more in every unit reading this header
+    // (+1 on Stats.cpp's keys, which have no room)
+    friend class CVehicle;
     static CLinkedUpgradeList ms_linkedUpgrades;
 
     CVehicleModelInfo();

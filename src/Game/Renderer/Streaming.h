@@ -93,6 +93,9 @@ struct CStreamingFile
 
 class CStreaming
 {
+    // ms_files is private in libGTASA's DWARF, which has no friend records: CStreamingInfo::GetCdPosn and
+    // GetCdPosnAndSize read it directly, and Android's Streaming.h makes CStreamingInfo a friend
+    friend class CStreamingInfo;
 public:
     enum Status
     {
@@ -269,8 +272,11 @@ public:
     static void StreamVehiclesAndPeds_Always(const CVector &posn);
     static void StreamVehiclesAndPeds();
     static bool AddToLoadedVehiclesList(int32 MI);
+private:
     static bool ms_disableStreaming;
+public:
     static CStreamingInfo ms_aInfoForModel[NUM_RESOURCE_IDS];
+private:
     static uint32 ms_imageOffsets[6];
     static uint32 ms_imageSizes[6];
     static uint32 ms_interiorImageOffsets[2];
@@ -302,6 +308,7 @@ public:
     static CLinkList<CEntity *> ms_rwObjectInstances;
     static CStreamingFile ms_files[8];
     static bool m_bBoatsNeeded;
+public:
     static int32 ms_numPedsLoaded;
     static Int32 ms_NextPedToLoadFromGroup[18];
     static Int32 ms_pedsLoaded[8];

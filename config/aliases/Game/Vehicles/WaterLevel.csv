@@ -67,7 +67,7 @@ name,label
 ?m_aVertices@CWaterLevel@@2PAUCWaterVertex@@A,_ZN11CWaterLevel11m_aVerticesE
 ?m_bWaterFog@CWaterLevel@@2_NA,unk_8d37d4
 ?m_bWaterFogScript@CWaterLevel@@2_NA,_ZN11CWaterLevel17m_bWaterFogScriptE
-?m_fWaterFXStartUnderWaterness@CPostEffects@@2MA,_ZN12CPostEffects29m_fWaterFXStartUnderWaternessE
+?m_fWaterFXStartUnderWaterness@CPostEffects@@0MA,_ZN12CPostEffects29m_fWaterFXStartUnderWaternessE
 ?m_fWaterFogHeight@CWaterLevel@@2MA,unk_8d37e4
 ?m_fWaterFogInsideFadeSpeed@CWaterLevel@@2MA,unk_8d37f0
 ?m_nNumOfWaterQuads@CWaterLevel@@2HA,_ZN11CWaterLevel18m_nNumOfWaterQuadsE

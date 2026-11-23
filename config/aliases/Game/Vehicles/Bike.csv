@@ -145,7 +145,7 @@ name,label
 ?g_fxMan@@3VFxManager_c@@A,g_fxMan
 ?g_surfaceInfos@@3VSurfaceInfos_c@@A,g_surfaceInfos
 ?m_CurrentColours@CTimeCycle@@2VCColourSet@@A,_ZN10CTimeCycle16m_CurrentColoursE
-?m_aCheatsActive@CCheat@@2PAEA,_ZN6CCheat15m_aCheatsActiveE
+?m_aCheatsActive@CCheat@@1PAEA,_ZN6CCheat15m_aCheatsActiveE
 ?m_bEnableMouseSteering@CVehicle@@2_NA,_ZN8CVehicle22m_bEnableMouseSteeringE
 ?m_bUseMouse3rdPerson@CCamera@@2_NA,_ZN7CCamera20m_bUseMouse3rdPersonE
 ?m_nLastControlInput@CVehicle@@2HA,unk_c1cc04

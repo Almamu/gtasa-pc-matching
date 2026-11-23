@@ -200,7 +200,7 @@ name,label
 ?m_bUseMouse3rdPerson@CCamera@@2_NA,_ZN7CCamera20m_bUseMouse3rdPersonE
 ?m_fMouseAccelHorzntl@CCamera@@2MA,_ZN7CCamera20m_fMouseAccelHorzntlE
 ?m_snTimeInMillisecondsPauseMode@CTimer@@2IA,_ZN6CTimer31m_snTimeInMillisecondsPauseModeE
-?ms_lodDistScale@CRenderer@@2MA,_ZN9CRenderer15ms_lodDistScaleE
+?ms_lodDistScale@CRenderer@@1MA,_ZN9CRenderer15ms_lodDistScaleE
 ?setGamma@CGamma@@QAEXM_N@Z,_CGamma__setGamma
 _AudioEngine,AudioEngine
 _CSettings__SetCurrentVideoMode,CSettings__SetCurrentVideoMode

@@ -4,7 +4,7 @@ name,label
 ?NormaliseGameClock@CClock@@SAXXZ,_ZN6CClock18NormaliseGameClockEv
 ?bClockHasBeenStored@CClock@@2_NA,_ZN6CClock19bClockHasBeenStoredE
 ?daysInMonth@CClock@@2PAEA,_ZN6CClock11daysInMonthE
-?m_aCheatsActive@CCheat@@2PAEA,_ZN6CCheat15m_aCheatsActiveE
+?m_aCheatsActive@CCheat@@1PAEA,_ZN6CCheat15m_aCheatsActiveE
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?ms_Stored_nGameClockDays@CClock@@2EA,_ZN6CClock24ms_Stored_nGameClockDaysE
 ?ms_Stored_nGameClockHours@CClock@@2EA,CClock__ms_Stored_nGameClockHours
