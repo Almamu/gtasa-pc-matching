@@ -484,8 +484,8 @@ void CCamera::SetNearClipScript(float NearClipValue)
 // Android has expanded. Its sum and product are `(a) + E * ((b) - (a))`: spliced into Android's file with r15c, that
 // body gives libGTASA's rows for both track/move functions exactly, where `((b) - (a)) * E` leaves the smooth y and the
 // linear x and y lines without rows (16930, 16935, 16936) and `E * ((b) - (a)) + (a)` gathers the linear rows onto the
-// smooth x line and puts a row on ProcessFOVLerp's line after its ease (mbo). The ease's own operand orders show in no
-// row
+// smooth x line and keeps rows on ProcessFOVLerp's written-out linear line, whose code libGTASA merges away (mbo). The
+// ease's own operand orders show in no row
 #define UNK_MACRO_51B850(a, b, t) ((a) + ((CMaths::Sin((270.0f - (t) * 180.0f) * PI / 180.0f) + 1.0f) * 0.5f) * ((b) - (a)))
 
 // a lerp from a to b (placeholder name): libGTASA's rows put each of the source lerp's subtraction, multiply and add at
