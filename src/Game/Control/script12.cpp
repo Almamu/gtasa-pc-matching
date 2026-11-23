@@ -1856,8 +1856,8 @@ bool IsVecIn2dAngledArea(CVector &vecPos, float TargetX1, float TargetY1, float 
         RadiansBetweenPoints1and4 -= TWOPI;
 
     // PC negates the cosine and adds (one fchs, shared by both), where Android subtracts
-    float TargetX3 = TargetX2 + (DistanceFrom1To4 * CMaths::Sin(RadiansBetweenPoints1and4));
-    float TargetY3 = TargetY2 + (DistanceFrom1To4 * -CMaths::Cos(RadiansBetweenPoints1and4));
+    float TargetX3 = (DistanceFrom1To4 * CMaths::Sin(RadiansBetweenPoints1and4)) + TargetX2;
+    float TargetY3 = (DistanceFrom1To4 * -CMaths::Cos(RadiansBetweenPoints1and4)) + TargetY2;
 
     float TargetX4 = TargetX1 + (DistanceFrom1To4 * CMaths::Sin(RadiansBetweenPoints1and4));
     float TargetY4 = TargetY1 + (DistanceFrom1To4 * -CMaths::Cos(RadiansBetweenPoints1and4));

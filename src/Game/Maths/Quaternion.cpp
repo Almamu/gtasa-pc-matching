@@ -28,7 +28,7 @@ void CQuaternion::Get(float *pax, float *pay, float *paz) const
     float saz = CMaths::Sin(*paz);
     float caz = CMaths::Cos(*paz);
 
-    *pax = CMaths::ATan2(-mat.at.y, mat.right.y * saz + mat.up.y * caz);
+    *pax = CMaths::ATan2(-mat.at.y, mat.up.y * caz + mat.right.y * saz);
     if (*pax < 0.0f)
         *pax += TWOPI;
 
@@ -95,8 +95,8 @@ void CQuaternion::Set(const RwMatrix &mat)
         rs = CMaths::Sqrt(t + 1.0f);
         w = rs * 0.5f;
         rs = 0.5f / rs;
-        x = rs * (mat.up.z - mat.at.y);
-        y = rs * (mat.at.x - mat.right.z);
+        x = (mat.up.z - mat.at.y) * rs;
+        y = (mat.at.x - mat.right.z) * rs;
         z = rs * (mat.right.y - mat.up.x);
     }
     else if ((t = mat.right.x - mat.up.y - mat.at.z) >= 0.0f)
@@ -104,17 +104,17 @@ void CQuaternion::Set(const RwMatrix &mat)
         rs = CMaths::Sqrt(t + 1.0f);
         x = rs * 0.5f;
         rs = 0.5f / rs;
-        y = rs * (mat.up.x + mat.right.y);
-        z = rs * (mat.at.x + mat.right.z);
-        w = rs * (mat.up.z - mat.at.y);
+        y = (mat.up.x + mat.right.y) * rs;
+        z = (mat.at.x + mat.right.z) * rs;
+        w = (mat.up.z - mat.at.y) * rs;
     }
     else if ((t = -mat.right.x + mat.up.y - mat.at.z) >= 0.0f)
     {
         rs = CMaths::Sqrt(t + 1.0f);
         y = rs * 0.5f;
         rs = 0.5f / rs;
-        w = rs * (mat.at.x - mat.right.z);
-        x = rs * (mat.up.x - mat.right.y);
+        w = (mat.at.x - mat.right.z) * rs;
+        x = (mat.up.x - mat.right.y) * rs;
         z = rs * (mat.at.y + mat.up.z);
     }
     else
@@ -122,9 +122,9 @@ void CQuaternion::Set(const RwMatrix &mat)
         rs = CMaths::Sqrt(-mat.right.x - mat.up.y + mat.at.z + 1.0f);
         z = rs * 0.5f;
         rs = 0.5f / rs;
-        w = rs * (mat.right.y - mat.up.x);
-        x = rs * (mat.at.x + mat.right.z);
-        y = rs * (mat.at.y + mat.up.z);
+        w = (mat.right.y - mat.up.x) * rs;
+        x = (mat.at.x + mat.right.z) * rs;
+        y = (mat.at.y + mat.up.z) * rs;
     }
 }
 
@@ -144,7 +144,7 @@ void CQuaternion::Set(float ax, float ay, float az)
     float cxsy = cx * sy;
 
     w = cz * cxcy + sz * sxsy;
-    x = cxcy * sz - cz * sxsy;
+    x = sz * cxcy - cz * sxsy;
     y = cz * sxcy + sz * cxsy;
     z = cz * cxsy - sxcy * sz;
 }

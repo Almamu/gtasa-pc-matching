@@ -22,7 +22,8 @@ python3 tools/build.py --nonmatching
 The build needs VS.NET 2002 and the SDKs in `deps/` (`tools/extract-deps.sh`, or the zip from `tools/package-deps.py`),
 which it runs directly on Windows and through wine elsewhere, and `i686-w64-mingw32-ld` from binutils on the `PATH`. It
 doesn't need the game. zlib, libpng and libjpeg aren't in `deps/`: their releases' files are committed in `thirdparty/`
-([docs/third-party.md](docs/third-party.md)).
+([docs/third-party.md](docs/third-party.md)). Of `tools/`, the build runs only the 16 tools in
+[tools/README.md](tools/README.md)'s first group; the rest are for decompiling and checking.
 
 From Visual Studio 2005, 2010 or any later one, open `ide/vs2005/`, `ide/vs2010/` or `ide/vs2025/`'s `gtasa.sln`: its
 Matching and NonMatching configurations run these builds, with errors in the IDE's error list

@@ -1753,7 +1753,7 @@ Int8 CRunningScript::ProcessCommands0To99(Int32 CurrCommand)
         return 0;
     case COMMAND_SHAKE_CAM:
         CollectParameters(1);
-        CamShakeNoPos(&TheCamera, ScriptParams[0] * 0.001f);
+        CamShakeNoPos(&TheCamera, 0.001f * ScriptParams[0]);
         return 0;
     case COMMAND_SET_VAR_INT:
         pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);

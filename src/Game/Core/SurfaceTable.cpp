@@ -56,8 +56,8 @@ void SurfaceInfos_c::LoadAdhesiveLimits()
             while (*pLine != ' ' && *pLine != '\t' && *pLine != '\0')
                 pLine++;
 
-            m_adhesiveLimitTable[j * NUM_ADHESION_GROUPS + i] = fAdhesiveLimit;
-            m_adhesiveLimitTable[i * NUM_ADHESION_GROUPS + j] = fAdhesiveLimit;
+            m_adhesiveLimitTable[i + j * NUM_ADHESION_GROUPS] = fAdhesiveLimit;
+            m_adhesiveLimitTable[j + i * NUM_ADHESION_GROUPS] = fAdhesiveLimit;
         }
         j++;
     }

@@ -336,7 +336,7 @@ void CWeaponEffects::Render()
                     {
                         if (increFlag[C])
                         {
-                            increment[C] += gCrossHair[C].m_fScale * 2.0f;
+                            increment[C] += 2.0f * gCrossHair[C].m_fScale;
                             if (increment[C] > gCrossHair[C].m_fScale * 20.0f)
                                 increFlag[C] = false;
                         }

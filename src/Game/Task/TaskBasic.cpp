@@ -472,7 +472,7 @@ CTask *CTaskComplexDie::CreateFirstSubTask(CPed *pPed)
 {
     CTask *pFirstSubTask = NULL;
     SayDeathSample(pPed);
-    if (m_eMeansOfDeath == WEAPONTYPE_DROWNING && pPed->m_nPedFlags.bInVehicle && !pPed->m_nPedFlags.bForceDieInCar &&
+    if (WEAPONTYPE_DROWNING == m_eMeansOfDeath && pPed->m_nPedFlags.bInVehicle && !pPed->m_nPedFlags.bForceDieInCar &&
         (!pPed->m_pMyVehicle || (pPed->m_pMyVehicle->GetVehicleType() != VEHICLE_TYPE_PLANE &&
                                  pPed->m_pMyVehicle->GetVehicleType() != VEHICLE_TYPE_HELI)))
         pFirstSubTask = new CTaskComplexLeaveCar(pPed->m_pMyVehicle, 0, 0, false, true);

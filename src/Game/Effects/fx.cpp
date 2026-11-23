@@ -701,8 +701,8 @@ void Fx_c::AddWheelSand(CVehicle *pVeh, CVector pos, bool8 bWheelsSpinning, floa
         for (int32 i = 0; i < numParticles; i++)
         {
             RwV3d vel;
-            vel.x = CGeneral::GetRandomNumberInRange(0.0f, absGasPedal * pVeh->m_vecMoveSpeed.x * -40.0f);
-            vel.y = CGeneral::GetRandomNumberInRange(0.0f, absGasPedal * pVeh->m_vecMoveSpeed.y * -40.0f);
+            vel.x = CGeneral::GetRandomNumberInRange(0.0f, pVeh->m_vecMoveSpeed.x * absGasPedal * -40.0f);
+            vel.y = CGeneral::GetRandomNumberInRange(0.0f, pVeh->m_vecMoveSpeed.y * absGasPedal * -40.0f);
             vel.z = CGeneral::GetRandomNumberInRange(0.2f, ratio + 0.8f);
 
             CVector pos2 = pos - moveVec * FxStepBackFraction(i, numParticles);
@@ -792,8 +792,8 @@ void Fx_c::AddWheelDust(CVehicle *pVeh, CVector pos, bool8 bWheelsSpinning, floa
         for (int32 i = 0; i < numParticles; i++)
         {
             RwV3d vel;
-            vel.x = CGeneral::GetRandomNumberInRange(0.0f, absGasPedal * pVeh->m_vecMoveSpeed.x * -40.0f);
-            vel.y = CGeneral::GetRandomNumberInRange(0.0f, absGasPedal * pVeh->m_vecMoveSpeed.y * -40.0f);
+            vel.x = CGeneral::GetRandomNumberInRange(0.0f, pVeh->m_vecMoveSpeed.x * absGasPedal * -40.0f);
+            vel.y = CGeneral::GetRandomNumberInRange(0.0f, pVeh->m_vecMoveSpeed.y * absGasPedal * -40.0f);
             vel.z = CGeneral::GetRandomNumberInRange(0.2f, ratio + 0.8f);
 
             CVector pos2 = pos - moveVec * FxStepBackFraction(i, numParticles);

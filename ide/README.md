@@ -112,6 +112,7 @@ the link and runs the rest, for measuring a link that doesn't match yet. Today's
   it: MSYS2's `pacman -S mingw-w64-cross-mingw32-binutils`, which puts it in `C:\msys64\opt\bin`. `ide.py` finds it
   there by itself (with `C:\msys64\usr\bin` for its `msys-2.0.dll`), or anywhere on the `PATH`.
 
+Of `tools/`, the projects run only the build's tools, the first group of [tools/README.md](../tools/README.md).
 Nothing else: no compiler is installed, and the project files have no paths of anyone's machine in them.
 
 ## Keeping them current

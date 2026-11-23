@@ -273,8 +273,8 @@ void CClouds::Render()
     for (int32 C = 0; C < 12; C++)
     {
         CVector Coors = TheCamera.GetPosition();
-        Coors.x += LowCloudsX[C] * 800.0f;
-        Coors.y += LowCloudsY[C] * 800.0f;
+        Coors.x += 800.0f * LowCloudsX[C];
+        Coors.y += 800.0f * LowCloudsY[C];
         Coors.z = LowCloudsZ[C] * 60.0f + 40.0f;
 
         if (CSprite::CalcScreenCoors(Coors, &ScreenCoors, &ScaleX, &ScaleY, false, true))

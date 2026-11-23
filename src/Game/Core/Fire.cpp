@@ -828,8 +828,8 @@ void CFire::ProcessFire()
                     {
                         FindPlayerPed()->DoStuffToGoOnFire();
                         gFireManager.StartFire(FindPlayerPed(), m_pEntityStartedFire, 0.8f, true, 7000, 100);
-                        pVehicle->BurstTyre(pVehicle->FindTyreNearestPoint(m_vLocation.x, m_vLocation.y) +
-                                                COLPOINT_PIECETYPE_FRONTLEFTWHEEL,
+                        pVehicle->BurstTyre(COLPOINT_PIECETYPE_FRONTLEFTWHEEL +
+                                                pVehicle->FindTyreNearestPoint(m_vLocation.x, m_vLocation.y),
                                             false);
                     }
                     else

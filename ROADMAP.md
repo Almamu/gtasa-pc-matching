@@ -78,6 +78,10 @@ generated linker script, and several post-link passes. The goal is a build that 
   What's left needs LINK to match first.
 - Keep `tools/build.py` as the reference build and the checker until the new build matches on its own.
 - Separate the tools that are only for decompiling (try-func, data-rows, data-map, …) from the ones the build needs.
+  **Done (2026-11-23, #3738; [tools/README.md](tools/README.md)):** the build needs 16 of the 64 files of `tools/`
+  (build.py, link7.py, ide.py, gen-ide.py, postlink.py, iat.py, the SecuROM pass's two, fix-pe-header.py, imports.py,
+  thunks.py, libraries.py, libsource.py, archives.py, coff.py, vc7.py), traced and read. They stay where they are,
+  listed as tools/README.md's first group, and `tools/check-build-tools.py` fails if one imports or runs any other.
 
 ## Phase 3: IDE project files
 
