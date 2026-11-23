@@ -46,7 +46,7 @@ char VehicleNames[VT_MAX][MAX_KEYWORD_LENGTH] = {
 int cHandlingDataMgr::FindExactWord(char *szLine, char *szArray, int nWidth, int nMaxCount)
 {
     char szKeyword[20];
-    bool bFound = false;
+    bool bfound = false;
     int nCount = 0;
 
     while (true)
@@ -55,19 +55,19 @@ int cHandlingDataMgr::FindExactWord(char *szLine, char *szArray, int nWidth, int
         strncpy(szKeyword, szArray, nLength);
 
         if (!strncmp(szLine, szKeyword, nLength))
-            bFound = true;
+            bfound = true;
         else
             nCount++;
 
-        if (!bFound)
+        if (!bfound)
             szArray += nWidth;
-        if (bFound)
+        if (bfound)
             break;
         if (nCount >= nMaxCount)
             break;
     }
 
-    if (!bFound)
+    if (!bfound)
         return nMaxCount;
 
     return nCount;

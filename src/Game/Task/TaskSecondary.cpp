@@ -222,9 +222,9 @@ CTask *CTaskComplexFacial::CreateNextSubTask(CPed *pPed)
 
     if (m_request2 != -1)
     {
-        int32 request = m_request2;
+        int32 requestId = m_request2;
         m_request2 = -1;
-        return new CTaskSimpleFacial(request, m_request2Time);
+        return new CTaskSimpleFacial(requestId, m_request2Time);
     }
 
     if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_FACIAL)
@@ -1365,11 +1365,11 @@ bool CTaskSimpleDuck::ControlDuckMove(CVector2D vecMove)
     if (m_vecMoveCommand.x == 1.0f || m_vecMoveCommand.x == -1.0f)
         return true;
 
-    float fStep = CTimer::GetTimeStep() * 0.07f;
-    if (vecMove.y - m_vecMoveCommand.y > fStep)
-        m_vecMoveCommand.y += fStep;
-    else if (vecMove.y - m_vecMoveCommand.y < -fStep)
-        m_vecMoveCommand.y -= fStep;
+    float maxAccel = CTimer::GetTimeStep() * 0.07f;
+    if (vecMove.y - m_vecMoveCommand.y > maxAccel)
+        m_vecMoveCommand.y += maxAccel;
+    else if (vecMove.y - m_vecMoveCommand.y < -maxAccel)
+        m_vecMoveCommand.y -= maxAccel;
     else
         m_vecMoveCommand.y = vecMove.y;
 

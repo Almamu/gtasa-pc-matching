@@ -49,14 +49,14 @@ Int16 CAEAudioHardware::AllocateChannels(UInt16 NumChannels)
     // the <= 0 into an unsigned 16-bit test and reads the element again for the step
     for (int Channel = 0; Channel < 64;)
     {
-        int ChannelsInUse = m_ClientChannelAllocationList[Channel];
-        if (ChannelsInUse <= 0)
+        int ChannelsAllocated = m_ClientChannelAllocationList[Channel];
+        if (ChannelsAllocated <= 0)
         {
             m_ClientChannelAllocationList[Channel] = NumChannels;
             m_nAvailableChannels -= NumChannels;
             return Channel;
         }
-        Channel += ChannelsInUse;
+        Channel += ChannelsAllocated;
     }
 
     return -1;
