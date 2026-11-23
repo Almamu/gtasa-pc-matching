@@ -3671,6 +3671,16 @@ through it precompile that file's text instead of the empty one; for experiments
   original has Camera.h's and handlingMgr.h's six in all 285 units that include Camera.h, read or not (Clock.cpp's), so
   neither header was in its precompiled header, nor BaseModelInfo.h, ModelInfo.h or VehicleModelInfo.h, which include
   Camera.h.
+- **It's made through `#pragma hdrstop`, not through the header's name** (tpl, #3750). `/Yc` of a header name
+  (`/Ycprecompiled.h`) compiles the class templates' members its inlines use (entryexits.h's `GetEntryExit` makes
+  CPool<CEntryExit>::GetSlot, ColStore.h's and TxdStore.h's their pools') into the `.pch`, and a unit then has them as
+  soon as its IL has passed the header's, so its later callers don't wait for the end. `/Yc` with no name, of a unit
+  that stops at `#pragma hdrstop`, leaves them for each unit to compile at its end, with the unit's other instances,
+  which is what the original's objects show: entryexits.cpp's, ColStore.cpp's and streaming.cpp's end-of-pass batches
+  of CPool copies have GetSlot in them (43ee20, 410570, 4081d0), and savegame_overlay.cpp holds CRadar::Load and
+  CEntryExitManager::Load to its second pass. Nothing else differs between the two: the accessors' timing and the
+  `.bss` are the same in a scratch pair, and every function's bytes in the game
+  ([symptom](symptoms/2026-11-23-0700-a-pool-member-a-precompiled-inline-uses-is-instantiated-in-the-pch-and-its-callers-stop-waiting-where-the-originals-wait.md)).
 - **The headers the original's order says were precompiled** (their inlines' statics aren't at the end of the file's
   plain globals): Streaming.h, AnimManager.h, PC_PlantsMgr.h, specialfx.h, shopping.h, Renderer.h, CutsceneMgr.h,
   pointlights.h, tag.h, weather.h, loadingscreen.h, FileMgr.h, entryexits.h, CustomCarEnvMapPipeline.h, Timer.h,
