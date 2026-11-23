@@ -2855,7 +2855,7 @@ Int8 CRunningScript::ProcessCommands1800To1899(Int32 CurrCommand)
         if (pObj->m_pRwObject)
         {
             if (!RpAnimBlendClumpIsInitialized((RpClump *)pObj->m_pRwObject))
-                RpAnimBlendClumpInit((RpClump *)pObj->m_pRwObject);
+                RpAnimBlendClumpInit((RpClump *)pObj->GetRwObject());
             CAnimManager::BlendAnimation((RpClump *)pObj->m_pRwObject, pAnimHierarchy, Flags, fBlendDelta);
             LatestCmpFlagResult = TRUE;
         }
