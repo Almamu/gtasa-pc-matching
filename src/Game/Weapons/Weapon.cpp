@@ -1251,7 +1251,7 @@ void CWeapon::DoTankDoomAiming(CEntity *pTankEntity, CEntity *pDriverEntity, CVe
 {
     CEntity *ppResults[16];
     int16 nNum, i, BestOne;
-    float Dist;
+    float BestDist, Dist;
     float ShotDist, TargetDist, TargetZ;
     float HorizontalDist, VerticalDist;
     float ShotGoingUpPerMeter;
@@ -1268,7 +1268,9 @@ void CWeapon::DoTankDoomAiming(CEntity *pTankEntity, CEntity *pDriverEntity, CVe
     CWorld::FindObjectsInRange(*pShotOrigin, (*pShotTarget - *pShotOrigin).Magnitude(), true, &nNum, 15, ppResults,
                                false, true, false, false, false);
 
-    float BestDist = 10000.0f;
+    // FAKEMATCH (#3818): Android initialises BestDist in its declaration with Dist (libGTASA's DWARF line 3027); with
+    // the initialiser there cl 13 is 64 bytes off from +52
+    BestDist = 10000.0f;
     ShotGoingUpPerMeter = (pShotTarget->z - pShotOrigin->z) / vecShot.Magnitude();
 
     for (i = 0; i < nNum; i++)
@@ -1320,7 +1322,7 @@ void CWeapon::DoDriveByAutoAiming(CEntity *pEntity, CVehicle *pVehicle, CVector 
 {
     CEntity *ppResults[32];
     int16 nNum, nNumPeds = 0, nNumVehicles = 0, i, BestOne;
-    float Dist;
+    float BestDist, Dist;
     float fAutoAimAngle, fDistanceLimit, ShotLength, LengthToTarget;
 
     float radius = (*pShotTarget - *pShotOrigin).Magnitude();
@@ -1338,8 +1340,9 @@ void CWeapon::DoDriveByAutoAiming(CEntity *pEntity, CVehicle *pVehicle, CVector 
 
     nNum = nNumPeds + nNumVehicles;
 
-    // BestDist is declared here, where Android declares it with the others
-    float BestDist = 10000.0f;
+    // FAKEMATCH (#3818): Android initialises BestDist in its declaration with Dist (libGTASA's DWARF line 3106); with
+    // the initialiser there cl 13 is 133 bytes off from +33
+    BestDist = 10000.0f;
     for (i = 0; i < nNum; i++)
     {
         if (pEntity != ppResults[i])

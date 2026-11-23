@@ -319,8 +319,7 @@ float CEventGlobalGroup::GetSoundLevel(CEntity *pCause, CVector &vecPos)
     float fEventNoise;
     for (int i = 0; i < m_iNoOfEvents; i++)
     {
-        CEntity *pSource = m_events[i]->GetSourceEntity();
-        if (pSource == pCause || !pCause)
+        if (m_events[i]->GetSourceEntity() == pCause || !pCause)
         {
             fEventNoise = m_events[i]->GetSoundLevel(pCause, vecPos);
             if (fEventNoise > 0.0f)

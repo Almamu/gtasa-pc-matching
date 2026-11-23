@@ -1898,6 +1898,8 @@ void CWaterLevel::SetUpWaterFog(Int32 minX, Int32 minY, Int32 maxX, Int32 maxY)
     // case3 first: cl sorts `case2 + case1 + case3` by symbol number (the first referred to is the lowest), and the
     // original adds case2, case1, case3, so case3 was set before the other two. The bracketed fog top is the paren a
     // named float local would also give: without it the fcomp waits out the fadd's latency, and the clears move ahead
+    // FAKEMATCH (#3818): libGTASA's DWARF declares case1, case2, case3 on consecutive lines (5185-5187); in that order
+    // cl 13 is 6 bytes off from +9c
     Int32 case3 = 0;
     Int32 case1 = 0;
     Int32 case2 = 0;

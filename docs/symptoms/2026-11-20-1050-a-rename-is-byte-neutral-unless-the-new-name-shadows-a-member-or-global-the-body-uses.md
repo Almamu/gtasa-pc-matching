@@ -22,3 +22,7 @@ In the original the parameter has that name, so the member must have been writte
 takes `this->tx = tx;` there. For `SetRotate`, where the DWARF's products `xx ... wz` hide CMatrix's `xx/xy/...`, it
 writes through `GetRight().x = ...` instead. Its r15c splice puts that form at libGTASA's columns, which `this->xx =`
 doesn't. So a shadowing rename needs a change to the body as well, and the columns choose which change.
+
+How to tell which DWARF local one of ours is, when the names differ, is in
+[11-23-1015](2026-11-23-1015-pair-a-local-with-a-differently-named-dwarf-local-by-declaration-line-block-type-and-the-use-rows-columns-and-rename-only-where-one-candidate-is-left.md)
+(ren, #3920: 29 more renames, same bytes and counts).

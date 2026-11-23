@@ -51,3 +51,7 @@ CTheZones::GetLevelPlayerIsIn();` (streaming.cpp:2936/2964, 5399/5432). lds14 (#
 mp_poolStuntJumps->New();` after a separate pool test in `CStuntJumpManager::AddOne` (49cb40, stuntjump.cpp:264-267).
 icl's comparison tool, and the other kinds of mismatch it finds, are in
 [11-22-2235](2026-11-22-2235-libgtasas-inlined-call-lines-place-statements-line-diff-cant-and-icls-kit-compares-them-for-every-function.md).
+
+The order of the DIEs that share one such line is no evidence of the declarators' order: r15c lists them in the same
+order whichever way they're written (dpos, #3925,
+[11-23-1015](2026-11-23-1015-declare-locals-in-the-order-and-place-libgtasas-decl-lines-and-scopes-show-not-in-the-die-order-of-a-one-line-declaration.md)).

@@ -6153,6 +6153,8 @@ bool8 CVehicle::DoTailLightEffect(int32 lightId, CMatrix &matVehicle, bool8 isRi
             lightIntensity = MIN(1.0f, lightIntensity * 3.0f);
             lightSize *= 4.0f;
         }
+        // FAKEMATCH (#3818): libGTASA's DWARF declares colR, colG, colB (10777) right before lightIntensity (10778); there
+        // cl 13 is 68 bytes off from +1a0
         int32 colR = 0, colG = 0, colB = 0;  // colG and colB: libGTASA's DWARF (10777, const 0)
         dotProd = CMaths::Sqrt(dotProd);
         if (m_fBrakePedal > 0.0f && !m_nVehicleFlags.bIsHandbrakeOn && pDriver)

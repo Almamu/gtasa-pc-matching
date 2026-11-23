@@ -2390,9 +2390,9 @@ bool CCarEnterExit::GetNearestCarPassengerDoor(const CPed &ped, const CVehicle &
                                                const bool bRequireSeatNotBeingUsed, const bool bRequireDoorNotBeingUsed,
                                                const bool bRequireDoorNotBlocked)
 {
+    CVector vDoorPositionFrontRight;
     CVector vDoorPositionBackLeft;
     CVector vDoorPositionBackRight;
-    CVector vDoorPositionFrontRight;
 
     CVector2D v2DToFrontRight(999.0f, 999.0f);
     CVector2D v2DToBackLeft(999.0f, 999.0f);

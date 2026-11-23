@@ -2482,6 +2482,8 @@ void CAutomobile::SetupSuspensionLines()
                 // Android has fMinMult first and fMaxMult = 1.0f - fMinMult. The original's fxch after the fsub needs a
                 // third value on the x87 stack besides the two multipliers: the product's common-subexpression
                 // temporary, which only the product written twice makes (`x87 node ... tv -> stack` ahead of both)
+                // FAKEMATCH (#3818): libGTASA's DWARF declares fMinMult (737, its initialiser's row) before fMaxMult
+                // (738); in that order cl 13 is 256 bytes off from +3cd
                 float fMaxMult = 1.0f - (nLine + 1) * 0.2f;
                 float fMinMult = (nLine + 1) * 0.2f;
                 pColData->m_pLineArray[4 + nSide * 4 + nLine].m_vecStart =

@@ -24,3 +24,13 @@ subprogram that holds it first. In `llvm-dwarfdump` output that is the `DW_TAG_s
 lexical blocks and inlined calls sit in between). That DIE's `DW_AT_specification` or `DW_AT_abstract_origin` gives the
 mangled name, which tells the overloads apart. Do that before
 citing the local's `decl_line` for a function whose name is overloaded.
+
+**Our own line numbers go stale between writing and merging (aud31, #3919).** libGTASA's lines never move, but ours
+do. doc33 (#3912) cited our lines as they stood on main 633808be6. #3908 and #3910 merged before it and #3913 after
+it, and those PRs removed defines and wrote out inlines file by file. aud31 sampled 25 of doc33's cites and found 8 stale
+at merge and 1 wrong. One was Stats.cpp 1515, which was 1521 by then. The cvc form at Stats.cpp 1141 had moved to
+1147 and changed too. aud30's three Vehicle.cpp/PostEffects.cpp/script11.cpp cites shifted the same way after #3909.
+Since then the `#3750` reorder PRs (#3921, #3924) have moved whole functions, so a cite can jump by hundreds of lines.
+`CBulletTraces::Render`'s line went from specialfx.cpp:1318 to 1488 between cvc and this note. Before a PR goes up,
+merge the latest main and re-grep every line you cite in our tree. A function's name and the libGTASA row are the
+parts of a cite that stay true.
