@@ -2567,7 +2567,7 @@ float CAEVehicleAudioEntity::GetFreqForPlayerEngineSound(cVehicleParams &vp, Int
 {
     static float GearFreqAdj[6] = {0.4f, 0.22f, 0.13f, 0.075f, 0.0f, -0.075f};
     float Freq;
-    float PitchWithHeightAdj;
+    float PitchWithHeightAdj = 0.0f;
     float BikePitchAdj = 0.0f;
     Bool8 bBackwards;
     float LeanAngle;
