@@ -47,3 +47,14 @@ so not done here.
   matches at 0. Room: 4e6f60 -0..+7, 430050 -8..+15, 51a740 -12..+0, 52fe10 -1..+1, 5bd830 -2..+15, 55a780 -0..+1,
   5f8180 -1..+4, 710d50 -16..+5 (hdr's payment: -16..+3), 4e4840 -16..+14; 41da30, 42f3c0, 49b6a0, 518500, 51b120,
   51b850, 4c2610, 4087e0, 6f8170 and 4e6c30 -16..+15. All as hdr's map but 710d50, which has two more.
+- Merged main again (739d45ce6: def's #3913, cvc's #3911, unc's #3910, docs) and ran every gate on that tree
+  (471fe7e40): build.py `matches` (23343eaae1b8ec10, patched exe's sha256 equal), try-func --all 0 failed,
+  `--nonmatching --link-only` built, check-relocation 0 unexplained, link7 --nonmatching --check exit 0, gen-ide.py
+  --check exit 0, check-build-tools 0 problems; `link7.py --compare` 807 of 11810 out of place in 146 objects, `.bss`
+  239 of 241, COMDATs 7 (main itself not rebuilt here for its own count).
+
+**Learned:** when a precompiled-header key sits where no backed payment can reach, look at whether the key's own
+declaration is ours alone. sprite2d.h's extern was a convenience from #666; moving it to Android's home (Sprite.h)
+took 710d50's key out of the `.pch`, cost one symbol more, and let the payment sit anywhere after weather.h's audio
+headers. il-dump by name against the matching branch, unit by unit, shows it at once: every unit +0, the one that
+owns the moved symbol +1 on its own text, and only the precompiled header's symbols after the payment moved.
