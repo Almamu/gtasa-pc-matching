@@ -3091,15 +3091,18 @@ void CCam::Process_Editor(const CVector &ThisCamsTarget, float TargetOrientation
     XValues = CPad::GetPad(1)->GetLeftStickX();
     YValues = CPad::GetPad(1)->GetLeftStickY();
 
-    // the degree and the 1/50 are two multiplies, as are 1.5 degrees and the 1/19: something bracketed each product.
-    // DEGTORAD does for Alpha's (Android's `YValues * 0.017453292f / 50.0f` is one multiply here)
-    // FAKEMATCH (#1766): DEGTORAD(YValues) too: the original's row has an 11-character constant first (below)
-    Alpha += DEGTORAD(YValues) / 50.0f;
-    // FAKEMATCH (#1766): the brackets; DEGTORAD(XValues * 1.5f) is three multiplies. libGTASA's 5276-5277 are at
-    // column 1, `Alpha += <11 characters> * YValues / 50.0f;` and `Beta += <15> * XValues / 19.0f;` (one bracket
-    // more than `DEGTORAD(1.5f)`, `(DEGTORAD(1.5f) * XValues / 19.0f)` fits): that and `DEGTORAD(1) * YValues` are
-    // 477 and 489 bytes off
-    Beta += (XValues * 0.02617994f) / 19.0f;
+    // libGTASA's rows 5276-5277 have both statements at column 1 (`+=` at 7 and 6), each with its constant first:
+    // Alpha's `*` at 22, YValues at 24 and `/` at 32 are `DEGTORAD(1) * YValues / 50.0f`, and Beta's `*` at 25 is
+    // one past `DEGTORAD(1.5f) * `, a `(` ahead of the macro, with XValues at 27 and `/` at 35, the bracket closed
+    // against it: `(DEGTORAD(1.5f) * XValues)/ 19.0f` (the other placement the row allows, `(DEGTORAD(1.5f) *
+    // XValues / 19.0f)`, is 477 bytes off). cl 13 needs each product bracketed, or it folds the 1/50 and the 1/19
+    // into the degree (one multiply each, 175 and 171 instructions off; the original multiplies twice). Alpha's
+    // bracket is one the columns can't see: `+=(DEGTORAD(1) * YValues)/` puts the `*`, YValues and `/` where the
+    // plain text does (accepted as the original's, class UB, #3296, maintainer 2026-11-20; was FAKEMATCH #1766, as
+    // was Beta's, and both were written `DEGTORAD(YValues) / 50.0f` and `(XValues * 0.02617994f) / 19.0f`, the
+    // variable first)
+    Alpha += (DEGTORAD(1) * YValues) / 50.0f;
+    Beta += (DEGTORAD(1.5f) * XValues) / 19.0f;
 
     if (CamTargetEntity)
     {
