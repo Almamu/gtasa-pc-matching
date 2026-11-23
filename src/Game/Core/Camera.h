@@ -997,7 +997,6 @@ public:
     bool RayCastForNastyCollisionRightAboveCar(CVector *, CVector *);
     bool IsCamShakeScriptRunning();
     bool IsFOVScriptRunning();
-    void ProcessTestBed();
     void CameraRunFOVLockOnLerp(CVector *);
     void CameraSetupFOVLockOn(CVector *, CVector *, float, float, bool);
     void ProcessFOVLockOnCam(CVector *, float, float, bool);

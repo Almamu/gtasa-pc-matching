@@ -57,6 +57,7 @@
 					<Tool
 						Name="VCCLCompilerTool"
 						UsePrecompiledHeader="1"
+						PrecompiledHeaderThrough=""
 						PrecompiledHeaderFile="$(IntDir)/gtasa.pch"/>
 				</FileConfiguration>
 			</File>
@@ -67,6 +68,7 @@
 					<Tool
 						Name="VCCLCompilerTool"
 						UsePrecompiledHeader="1"
+						PrecompiledHeaderThrough=""
 						PrecompiledHeaderFile="$(IntDir)/gtasa_c.pch"/>
 				</FileConfiguration>
 			</File>
