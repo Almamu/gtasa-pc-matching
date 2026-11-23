@@ -85,8 +85,6 @@ CPlantMgr::~CPlantMgr()
 
 void CPlantMgr::Shutdown()
 {
-    UInt32 grassTxdId;
-
     {
         CPlantColEntEntry *pEntry = m_CloseColEntListHead;
         while (pEntry)
@@ -113,7 +111,7 @@ void CPlantMgr::Shutdown()
         SAFE_DESTROY_TEXTURE(PC_PlantTextureTab3[i]);
     }
 
-    grassTxdId = CTxdStore::FindTxdSlot("grass_pc");
+    UInt32 grassTxdId = CTxdStore::FindTxdSlot("grass_pc");
     if (grassTxdId != -1)
         CTxdStore::RemoveTxdSlot(grassTxdId);
 }

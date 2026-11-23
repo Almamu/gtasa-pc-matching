@@ -838,18 +838,21 @@ void C3dMarkers::Update()
 
 RpClump *C3dMarkers::LoadMarker(const char *name)
 {
-    int index;
+    RpAtomic *pAtomic;
+    RpClump *pClump;
+    RwFrame *pFrame;
 
+    int index;
     CBaseModelInfo *pModelInfo = CModelInfo::GetModelInfo(name, &index);
     CStreaming::RequestModel(index, STRFLAG_DONTDELETE);
     CStreaming::LoadAllRequestedModels(false);
 
-    RpAtomic *pAtomic = (RpAtomic *)pModelInfo->CreateInstance();
+    pAtomic = (RpAtomic *)pModelInfo->CreateInstance();
     pModelInfo->AddRef();
 
-    RpClump *pClump = RpClumpCreate();
+    pClump = RpClumpCreate();
 
-    RwFrame *pFrame = RpAtomicGetFrame(pAtomic);
+    pFrame = RpAtomicGetFrame(pAtomic);
 
     RwFrameSetIdentity(pFrame);
 

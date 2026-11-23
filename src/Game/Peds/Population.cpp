@@ -2028,8 +2028,8 @@ void CPopulation::PopulateInterior(Int32 NumPeds, CVector Coors)
 CPed *CPopulation::AddPed(ePedType PedType, UInt32 PedOcc, const CVector &vecPosition, bool bGiveDefaultTask)
 {
     CPed *pPed;
-    eWeaponType weaponType;
     Int32 RandomInt;
+    eWeaponType weaponType;
 
     switch (PedType)
     {

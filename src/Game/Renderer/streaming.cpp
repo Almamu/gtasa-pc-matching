@@ -2056,8 +2056,8 @@ bool CStreaming::DeleteLeastUsedEntityRwObject(bool bVisibleOnly, uint32 ignoreF
             if (pEntity->m_nFlags.bIsBIGBuilding)
                 lodDist *= CRenderer::GetLowLodDistanceScale();
 
-            CEntity *pLod = pEntity->GetLod();
             CVector distV;
+            CEntity *pLod = pEntity->GetLod();
             if (pLod)
                 distV = pLod->GetPosition();
             else

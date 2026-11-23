@@ -1566,9 +1566,9 @@ void CPed::UpdatePosition()
 
 void CPed::ProcessBuoyancy()
 {
+    float fBuoyancyConstant = 1.1f;
     CVector CentreOfBuoyancy;
     CVector BuoyancyForce;
-    float fBuoyancyConstant = 1.1f;
 
     static uint32 nGenerateRaindrops = 0;
 

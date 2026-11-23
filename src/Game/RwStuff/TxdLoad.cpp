@@ -112,7 +112,6 @@ RwTexDictionary *RwTexDictionaryGtaStreamRead(RwStream *pStream)
     RwUInt32 size, version;
     rwStreamTexDictionary binTexDict;
     RwTexDictionary *texDict;
-    RwTexture *pTexture;
 
     if (!RwStreamFindChunk(pStream, rwID_STRUCT, &size, &version))
     {
@@ -132,7 +131,7 @@ RwTexDictionary *RwTexDictionaryGtaStreamRead(RwStream *pStream)
 
     while (binTexDict.numTextures--)
     {
-        pTexture = RwTextureGtaStreamRead(pStream);
+        RwTexture *pTexture = RwTextureGtaStreamRead(pStream);
 
         if (!pTexture)
         {
@@ -152,7 +151,6 @@ RwTexDictionary *RwTexDictionaryGtaStreamRead1(RwStream *pStream)
     RwUInt32 size, version;
     rwStreamTexDictionary binTexDict;
     RwTexDictionary *texDict;
-    RwTexture *pTexture;
 
     numberTextures = 0;
 
@@ -176,7 +174,7 @@ RwTexDictionary *RwTexDictionaryGtaStreamRead1(RwStream *pStream)
 
     while (binTexDict.numTextures > numberTextures)
     {
-        pTexture = RwTextureGtaStreamRead(pStream);
+        RwTexture *pTexture = RwTextureGtaStreamRead(pStream);
 
         if (!pTexture)
         {

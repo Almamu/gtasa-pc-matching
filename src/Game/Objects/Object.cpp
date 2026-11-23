@@ -844,6 +844,7 @@ void CObject::ObjectDamage(float fImpulse, CVector *colPos, CVector *colNormal, 
 
     if (GetModelIndex() == miImySmashWall)
     {
+        CPed *pPedResponsible;
         CVehicle *pVehicleResponsible = NULL;
 
         if (pEntityResponsible == NULL)
@@ -851,7 +852,7 @@ void CObject::ObjectDamage(float fImpulse, CVector *colPos, CVector *colNormal, 
 
         if (pEntityResponsible->GetIsTypePed())
         {
-            CPed *pPedResponsible = (CPed *)pEntityResponsible;
+            pPedResponsible = (CPed *)pEntityResponsible;
             if (pPedResponsible->m_nPedFlags.bInVehicle && pPedResponsible->m_pMyVehicle)
                 pVehicleResponsible = pPedResponsible->m_pMyVehicle;
             else
