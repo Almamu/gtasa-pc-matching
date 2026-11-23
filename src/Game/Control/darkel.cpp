@@ -678,7 +678,7 @@ void CDarkel::RegisterKillByPlayer(const CPed *pKilledPed, eWeaponType WeaponUse
     if (pKilledPed->m_nPedFlags.bChrisCriminal)
         CStats::PedsKilledOfThisType[PEDTYPE_CRIMINAL]++;
     else
-        CStats::PedsKilledOfThisType[pKilledPed->GetPedType()]++;
+        CStats::PedsKilledOfThisType[pKilledPed->m_nPedType]++;
 
     if (bHeadShot)
         CStats::IncrementStat(HEADS_POPPED, 1.0f);
@@ -687,7 +687,7 @@ void CDarkel::RegisterKillByPlayer(const CPed *pKilledPed, eWeaponType WeaponUse
     if (PlayerNo == 0 && !CWorld::Players[PlayerNo].pPed->m_nPedFlags.bInVehicle)
         CGangWars::AddKillToProvocation(pKilledPed->GetPedType());
 
-    if (pKilledPed->m_nPedType >= PEDTYPE_DEALER)
+    if (pKilledPed->GetPedType() >= PEDTYPE_DEALER)
         CPopCycle::PlayerKilledADealer();
 }
 
