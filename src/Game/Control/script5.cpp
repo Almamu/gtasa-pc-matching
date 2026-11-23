@@ -848,13 +848,16 @@ void CTheScripts::ClearSpaceForMissionEntity(const CVector &Coors, CEntity *pEnt
             if (pCurrentEnt != pEnt)
             {
                 // 3 is ENTITY_TYPE_PED: the original spelled the entity types as numbers here (the unit's DWARF has
-                // no entity type enum)
-                if (pCurrentEnt->GetType() == 3)
+                // no entity type enum). A switch: libGTASA's compare is at the keyword's column (6065:5) and the
+                // body one level deeper (6071:11, 6073:29)
+                switch (pCurrentEnt->GetType())
                 {
+                case 3:
                     pPed = (CPed *)pCurrentEnt;
 
                     if (pPed->m_nPedFlags.bInVehicle)
                         pCollidingEnts[loop] = NULL;
+                    break;
                 }
             }
         }

@@ -2826,7 +2826,7 @@ bool CWeapon::FireM16_1stPerson(CPed *pEntity)
 
     if (pEntity->GetPedType() == PEDTYPE_PLAYER1 || pEntity->GetPedType() == PEDTYPE_PLAYER2)
     {
-        float fCameraShakeMult;
+        float fCameraShakeMult = 0.0f;
         // a switch here, where Android has an if chain
         switch (m_eWeaponType)
         {

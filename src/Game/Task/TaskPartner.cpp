@@ -386,18 +386,24 @@ void CTaskComplexPartner::StreamRequiredAnims()
         return;
     }
 
-    if (strcmp(m_animString, "") != 0)
+    if (strcmp(m_animString, "") == 0)
+    {
+        m_animsReferenced = true;
+    }
+    else
     {
         int32 blockIndex = CAnimManager::GetAnimationBlockIndex(m_animString);
         CAnimBlock *pAnimBlock = &CAnimManager::ms_aAnimBlocks[blockIndex];
         if (pAnimBlock->m_loaded != true)
         {
             CStreaming::RequestAnimations(blockIndex, STRFLAG_FORCE_LOAD);
-            return;
         }
-        CAnimManager::AddAnimBlockRef(blockIndex);
+        else
+        {
+            CAnimManager::AddAnimBlockRef(blockIndex);
+            m_animsReferenced = true;
+        }
     }
-    m_animsReferenced = true;
 }
 
 void CTaskComplexPartner::RemoveStreamedAnims()
