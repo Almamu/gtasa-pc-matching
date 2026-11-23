@@ -597,8 +597,10 @@ bool CTaskSimpleFight::FindTargetOnGround(CPed *pPed)
                 bPedOnGround = true;
             else if (((CPed *)m_pTargetEntity)->m_nPedFlags.bIsDucking)
             {
-                bPedOnGround = true;
+                // the subtract first: libGTASA's row for it (1707) is two lines past the else if's (1705), and only this
+                // order gives bPedOnGround libGTASA's const 0 DIE under r15c (the store's dbg.value is then dropped)
                 fGroundRangeFwd -= 0.4f;
+                bPedOnGround = true;
             }
 
             if (bPedOnGround)
