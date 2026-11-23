@@ -392,13 +392,13 @@ void CEntryExitManager::GotoEntryExitVC(const char *pName)
 
 void CEntryExitManager::GotoNextEntryExit()
 {
-    CEntryExit *pNext = gpEntryExitCycle;
+    CEntryExit *pNext;
     int32 index;
 
-    if (pNext == NULL)
+    if (gpEntryExitCycle == NULL)
         index = 0;
     else
-        index = mp_poolEntryExits->GetJustIndex(pNext);
+        index = mp_poolEntryExits->GetJustIndex(gpEntryExitCycle);
 
     do
     {
@@ -415,13 +415,13 @@ void CEntryExitManager::GotoNextEntryExit()
 
 void CEntryExitManager::GotoPreviousEntryExit()
 {
-    CEntryExit *pNext = gpEntryExitCycle;
+    CEntryExit *pNext;
     int32 index;
 
-    if (pNext == NULL)
+    if (gpEntryExitCycle == NULL)
         index = 0;
     else
-        index = mp_poolEntryExits->GetJustIndex(pNext);
+        index = mp_poolEntryExits->GetJustIndex(gpEntryExitCycle);
 
     do
     {
