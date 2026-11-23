@@ -70,7 +70,7 @@ bytes from +fd.
   loop's two `fopen` calls (5b38ae and 5b38da) are both at PostEffects.cpp:3107:18, and the branch is at 3107:5. With
   four tabs, `\t\t\t\twhile ((fp = fopen(` puts `while` at 5 and `fopen` at 18. fp's declaration line (DWARF 3106) has
   no code. clang rotated the loop, which made the two calls, and cl 13 gives the same bytes for this form as for the old
-  assignment before the loop and again at the end of its body. Ours is PostEffects.cpp:1945.
+  assignment before the loop and again at the end of its body. Ours is PostEffects.cpp:1941.
 
 ait left six reverse leads unsettled: `CAEExplosionAudioEntity::UpdateParameters` above (its getter is inlined, so
 row 126 has no column to measure the gap from), `CTaskSimpleGunControl::ProcessPed`, LoadObjectPool, FillBoatList,
@@ -94,7 +94,7 @@ leads and found two more rules:
   TaskAttack.cpp:3666:6 and the `GetTaskUseGun` call (4de186) at :49. That is 43 columns, where the single-bracket
   form's r15c table gives 42 ([13 55]). The file writes `if(` with no space, so every test is at its depth's column
   minus one. The code is now `if ((pTaskUseGun = pPed->GetPedIntelligence()->GetTaskUseGun()))`
-  (TaskAttack.cpp:3838). Same bytes.
+  (TaskAttack.cpp:3837). Same bytes.
 
 The other leads:
 

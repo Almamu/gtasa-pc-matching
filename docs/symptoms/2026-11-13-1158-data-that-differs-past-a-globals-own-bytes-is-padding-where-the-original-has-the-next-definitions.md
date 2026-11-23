@@ -20,4 +20,4 @@ The same function's `data at 8cc4c0 differs` showed sixteen equal bytes, as only
 AIMWEAPON_SETTINGS's rows 1 and 2 end in 0x3f1c61aa and 0x3f9c61aa, one ulp under Android's `0.6108653f` and
 `1.2217306f`. `DEGTORAD(35.0f)` and `DEGTORAD(70.0f)` give the original's bytes: cl folds the macro in double and
 rounds once, where the decimal literal read off another binary's float is the neighbour. When a table of angles is
-one ulp out, write the angle in degrees through the file's macro.
+one ulp out, write the angle in degrees through `DEGTORAD` (Maths.h's since #3908).
