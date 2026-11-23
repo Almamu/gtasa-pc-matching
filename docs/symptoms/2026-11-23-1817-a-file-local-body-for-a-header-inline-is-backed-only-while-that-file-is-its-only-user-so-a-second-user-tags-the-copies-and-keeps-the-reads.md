@@ -9,17 +9,19 @@ defines the body for itself, with a note that it is the only user. A later chang
 **Try:** keep the second file's calls, and tag both copies FAKEMATCH, rather than going back to the member reads.
 Camera.h declares `CCamera::GetViewMatrix()` with no body, as Android's does, and libGTASA has no out-of-line copy.
 #3259 put the body in Sprite.cpp because Sprite.cpp was its only user, and Sprite.cpp has a copy of its own at 70cdd0
-(Sprite.cpp:24-27). acc (#3950) then found the getter in occlusion.cpp. libGTASA's rows 68 and 93 (:11, :39) and 821,
+(Sprite.cpp:26-29). acc (#3950) then found the getter in occlusion.cpp. libGTASA's rows 68 and 93 (:11, :39) and 821,
 822, 837 and 838 (:50, :52, :74, :76) are exact for `TheCamera.GetViewMatrix()` at tab depth, and the member would put
 them 3 columns to the left
 ([11-23-1635](2026-11-23-1635-a-reference-accessor-of-a-global-object-leaves-no-inlined-record-so-only-the-columns-shift-shows-it.md)).
 So acc gave occlusion.cpp a second file-local body. aud35 (#3963) found that this breaks CONTRIBUTING's rule that an
 inline body lives in its class's own .h or .cpp (maintainer, #3045). Sprite.cpp being the only user was what let it
 sit there, and that no longer holds. Going back to `m_viewMatrix` would trade a form the columns back for one they
-contradict, so aud35 kept the six getter reads, tagged occlusion.cpp's body #3962 (occlusion.cpp:41-47), and made
+contradict, so aud35 kept the six getter reads, tagged occlusion.cpp's body #3962 (occlusion.cpp:41-48), and made
 Camera.h's comment above the declaration name both copies (Camera.h:780). The body costs 3 symbols in occlusion.cpp's
 own stream, and no count-fragile unit compiles occlusion.cpp. #3962 says how to pay it off: the body goes in-class in
-Camera.h and both file-local copies go. Camera has no upward count room, so that needs a backed payment.
+Camera.h and both file-local copies go. Camera has no upward count room, so that needs a backed payment. aud37
+(#3981) has since tagged Sprite.cpp's copy #3962 too (Sprite.cpp:23-29), as #3259's only-user reason no longer
+covers it either.
 
 The same audit set a rule for accessor choices with no libGTASA copy of the site. The access level alone doesn't back
 one, because libGTASA's DWARF has no friend records. The class's own mobile code does, through inlined-call records,

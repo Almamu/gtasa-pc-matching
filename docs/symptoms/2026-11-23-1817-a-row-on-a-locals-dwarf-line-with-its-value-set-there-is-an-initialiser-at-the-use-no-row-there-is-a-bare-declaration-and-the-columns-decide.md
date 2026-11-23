@@ -58,9 +58,8 @@ This is the tree-wide form of vlt's first rule, which found a separate assignmen
 Declaration order and place are in
 [11-23-1015](2026-11-23-1015-declare-locals-in-the-order-and-place-libgtasas-decl-lines-and-scopes-show-not-in-the-die-order-of-a-one-line-declaration.md).
 
-**Round 3 (shp3, #3974, still open when this was written; cited from its head 1d357a4e5).** shp3 took the leads shp2
-(#3968) left and spliced each candidate with the exact text it then landed. Five locals in five functions changed,
-all with the same cl 13 bytes:
+**Round 3 (shp3, #3974).** shp3 took the leads shp2 (#3968) left and spliced each candidate with the exact text it then
+landed. Five locals in five functions changed, all with the same cl 13 bytes:
 
 - `CAnimManager::AddAnimationAndSync` (4d3b30): `pAnimBlendClump` (DIE 404, no row on 404) has its load on 410:20.
   `pAnimBlendClump = RPANIMBLENDCLUMPDATAPTR(pClump);` one tab in puts the macro at :20, and the initialiser at :41.

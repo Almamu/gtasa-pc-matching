@@ -119,21 +119,20 @@ the `vdiv.f32 s0` result on 17314:28 that `vmov r1, s0` passes to RwCameraSetNea
 only [+0x2b2,+0x2c4) D1. That range starts after its product on 17271:56, covers the 17302:8 compare, and ends at
 17304, where `vorr d1, d0, d0` overwrites d1. Row 17312:16 is `nearestDist *=` at three tabs, and `furthestClip *=`
 would put the operator at :17. The rows go from the clamp (17308) straight to the `*=` (17312), with no line for
-`furthestClip = nearestDist;`. So the tail now rounds `nearestDist` and that copy is gone (Camera.cpp:5134-5141). A
+`furthestClip = nearestDist;`. So the tail now rounds `nearestDist` and that copy is gone (Camera.cpp:5134-5138). A
 tab-indented splice of the exact landed text gives 1064/1064 bytes, `furthestClip`'s list exactly and `nearestDist`'s
 tail exactly. The old text gave `furthestClip` three ranges and `nearestDist` no tail, and cl 13 gives the same bytes
 for both.
 
-The divide stays tagged `FAKEMATCH (#3818)` (Camera.cpp:5136-5139). Row 17314 has the int-to-float conversion
-(`vcvt.f32.s32`) at :25 and the `vdiv` at :28. `nearestDist = (float)nd / 100.0f;` gives exactly those columns under
-r15c, because the conversion sits at its operand `nd`, not at the cast's bracket. Ours, `nearestDist = nd / 100.0f;`,
-gives :18 and :21. rol3 measured the cast at this site in cl 13: it costs Camera.cpp one symbol, and Camera has no
-upward count room, so Process_DW_HeliChaseCam (51a740) is 4 bytes off at +0x430. That is one site's measurement.
-crX's table also prices a cast in a body at 1
-([11-22-1158](2026-11-22-1158-what-each-declaration-costs-in-symbol-numbers-measured-so-cwpredict-counts-classes-enumerators-and-redeclarations-right.md)),
-but whether every cast costs one isn't settled here. Two leads are left in this function. In libGTASA the loop's
-`nearestDist` moves from D0 [+0x26c,+0x2a6) to D3 [+0x2a6,+0x2c4), and no splice reproduces that. And
-`nearestMinClipDist`'s DIE is on 17300, two lines above the 17302 test.
+rol3 left the divide tagged `FAKEMATCH (#3818)`. Row 17314 has the int-to-float conversion (`vcvt.f32.s32`) at :25 and
+the `vdiv` at :28. `nearestDist = (float)nd / 100.0f;` gives exactly those columns under r15c, because the conversion
+sits at its operand `nd`, not at the cast's bracket. `nearestDist = nd / 100.0f;` gives :18 and :21. rol3 measured the
+cast at this one site in cl 13: it cost Camera.cpp one symbol, and with no upward count room Process_DW_HeliChaseCam
+(51a740) was 4 bytes off at +0x430. That is one site's measurement, not a rule about casts. cpy (#3979, merged while
+this was being written) has since landed the cast, paid for by a cast libGTASA doesn't back elsewhere in Camera.cpp, and
+removed the tag (Camera.cpp:5136). Its measurements of casts in general are for the next write-up. Two leads are left in
+this function. In libGTASA the loop's `nearestDist` moves from D0 [+0x26c,+0x2a6) to D3 [+0x2a6,+0x2c4), and no splice
+reproduces that. And `nearestMinClipDist`'s DIE is on 17300, two lines above the 17302 test.
 
 Everything else rol3 flagged was an artefact, of three kinds. Read each with `view.py` before renaming anything:
 

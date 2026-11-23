@@ -25,7 +25,7 @@ many line-0 rows as libGTASA's:
   the pair. Ours had one copy after the if/else (Frontend.cpp:235-236, 259-260).
 - `CTaskComplexPartner::StreamRequiredAnims` (682310): `strb.w r0, [r4, #0x6e]` (`m_animsReferenced = true`) is on
   0:5, after `AddAnimBlockRef` on 630:5 and before the `pop` on 635:1. Ours wrote the store once, after an `if
-  (strcmp(...) != 0) {...}` that wrapped the rest of the function (TaskPartner.cpp:382-407).
+  (strcmp(...) != 0) {...}` that wrapped the rest of the function.
 
 **A line-0 row says the copies were merged, not where they were.** Only a splice of each candidate shape settles that,
 and the shape must also keep the DWARF's scopes. StreamRequiredAnims' `blockIndex` (622) and `pAnimBlock` (623) are in
@@ -33,7 +33,10 @@ a lexical block. Android's text, with the empty-string test storing and returnin
 gives libGTASA's one line-0 row, but it contradicts the block. An outer `else { ... }` around our inner `return;`
 merges the epilogue's `pop` too, so that goes to line 0, where libGTASA has it on 635. An outer `else` around Android's
 inner `if (...) { Request } else { Add; store }` gives no run, one line-0 row, and the locals in a block, so that
-landed. Check the lexical blocks before moving a declaration out of an arm.
+landed. Check the lexical blocks before moving a declaration out of an arm. aud37 (#3981) later found that the first
+test wraps the rest: libGTASA has `m_animsReferenced`'s compare on 614:6 and its load on 614:7, which is `if
+(!m_animsReferenced)`, and the rows after it sit a tab deeper than an early return puts them (616:7, 624:8). So the
+outer `else` became that `if`'s body, with tal's arms and block inside it unchanged (TaskPartner.cpp:384-407).
 
 **`if (A || B) x = k;` with A and B on different lines and the store on line 0 is `if (A) x = k; else if (B) x = k;`.**
 `CTaskComplexWander::ScanForBlockedNodes` (674560) has the call test on 3291:9, then the inlined node compare, then
