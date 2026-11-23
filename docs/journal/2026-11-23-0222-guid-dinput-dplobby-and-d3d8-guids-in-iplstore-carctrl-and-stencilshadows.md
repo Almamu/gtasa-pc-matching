@@ -24,12 +24,9 @@ osw.cpp's `_GUID_SysMouse` alias goes, as the name is defined now). No byte of t
 In each, `<windows.h>` is read ahead of `<initguid.h>`: windows.h under INITGUID defines CommDlg.h's two GUIDs and
 WinIoCtl.h's 12, which none of these runs has. Both SDKs' dinput.h, dplobby.h and d3d8.h define the same lists.
 
-`link7.py --compare`, origin/main a1c948765 / this PR alone on it; and origin/main e08babae1 (with #3875) / this PR:
-- by input section group: `.rdata` 269 / 270 of 336, and 271 / 272 of 336; `.data` 216 of 218 and `.bss` 239 of
-  241 throughout;
-- by output section: .rdata (0003) 273 / 274 of 346, and 275 / 276 of 346;
-- with #3878 (Building.cpp) as well: `.rdata` 274 of 336 and .rdata (0003) 277 of 346, build.py `matches`, and
-  dxguid.lib has no rows left.
+`link7.py --compare`, origin/main a1c948765 / this PR:
+- by input section group: `.rdata` 269 of 336 / 270 of 336; `.data` 216 of 218 and `.bss` 239 of 241 either way;
+- by output section: .rdata (0003) 273 of 346 / 274 of 346.
 
 **Learned:** see #3875's symptom file (a GUID run's order names the SDK's headers). A file's plain `.rdata` moves past a
 header's GUIDs when the header comes before the last header constant's definition, so where a run sits relative to
