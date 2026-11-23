@@ -314,12 +314,12 @@ Int8 CRunningScript::ProcessCommands1400To1499(Int32 CurrCommand)
         pObj = CPools::GetObjectPool().GetAt(ScriptParams[0]);
         {
             const CVector &TempVel = pObj->GetMoveSpeed();
-            XComponent = TempVel.x * 50.0f;
-            *(float *)&ScriptParams[0] = XComponent;
-            YComponent = TempVel.y * 50.0f;
-            *(float *)&ScriptParams[1] = YComponent;
-            ZComponent = TempVel.z * 50.0f;
-            *(float *)&ScriptParams[2] = ZComponent;
+            temp_float = TempVel.x * 50.0f;
+            *(float *)&ScriptParams[0] = temp_float;
+            temp_float = TempVel.y * 50.0f;
+            *(float *)&ScriptParams[1] = temp_float;
+            temp_float = TempVel.z * 50.0f;
+            *(float *)&ScriptParams[2] = temp_float;
         }
         StoreParameters(3);
         return 0;
@@ -404,10 +404,10 @@ Int8 CRunningScript::ProcessCommands1400To1499(Int32 CurrCommand)
         temp_float7 = *(float *)&ScriptParams[6];
         temp_float8 = *(float *)&ScriptParams[7];
 
-        bottom1 = temp_float2 - temp_float4 * 0.5;
-        bottom2 = temp_float6 - temp_float8 * 0.5;
-        top1 = temp_float2 + temp_float4 * 0.5;
-        top2 = temp_float6 + temp_float8 * 0.5;
+        top1 = temp_float2 - temp_float4 * 0.5;
+        top2 = temp_float6 - temp_float8 * 0.5;
+        bottom1 = temp_float2 + temp_float4 * 0.5;
+        bottom2 = temp_float6 + temp_float8 * 0.5;
 
         left1 = temp_float1 - temp_float3 * 0.5;
         left2 = temp_float5 - temp_float7 * 0.5;
@@ -415,9 +415,9 @@ Int8 CRunningScript::ProcessCommands1400To1499(Int32 CurrCommand)
         right2 = temp_float5 + temp_float7 * 0.5;
 
         LatestCmpFlagResult = TRUE;
-        if (top1 < bottom2)
+        if (bottom1 < top2)
             LatestCmpFlagResult = FALSE;
-        if (bottom1 > top2)
+        if (top1 > bottom2)
             LatestCmpFlagResult = FALSE;
         if (right1 < left2)
             LatestCmpFlagResult = FALSE;
@@ -430,12 +430,12 @@ Int8 CRunningScript::ProcessCommands1400To1499(Int32 CurrCommand)
         pObj = CPools::GetObjectPool().GetAt(ScriptParams[0]);
         TempVec = pObj->GetTurnSpeed();
         TempVec = Multiply3x3(TempVec, pObj->GetMatrix());
-        XComponent = TempVec.x * 50.0f;
-        *(float *)&ScriptParams[0] = XComponent;
-        YComponent = TempVec.y * 50.0f;
-        *(float *)&ScriptParams[1] = YComponent;
-        ZComponent = TempVec.z * 50.0f;
-        *(float *)&ScriptParams[2] = ZComponent;
+        temp_float = TempVec.x * 50.0f;
+        *(float *)&ScriptParams[0] = temp_float;
+        temp_float = TempVec.y * 50.0f;
+        *(float *)&ScriptParams[1] = temp_float;
+        temp_float = TempVec.z * 50.0f;
+        *(float *)&ScriptParams[2] = temp_float;
         StoreParameters(3);
         return 0;
     case COMMAND_ADD_VELOCITY_RELATIVE_TO_OBJECT_VELOCITY:
@@ -476,8 +476,8 @@ Int8 CRunningScript::ProcessCommands1400To1499(Int32 CurrCommand)
     case COMMAND_GET_OBJECT_SPEED:
         CollectParameters(1);
         pObj = CPools::GetObjectPool().GetAt(ScriptParams[0]);
-        fResult = pObj->GetMoveSpeed().Magnitude() * 50.0f;
-        *(float *)&ScriptParams[0] = fResult;
+        temp_float = pObj->GetMoveSpeed().Magnitude() * 50.0f;
+        *(float *)&ScriptParams[0] = temp_float;
         StoreParameters(1);
         return 0;
     case COMMAND_SET_VAR_TEXT_LABEL:
@@ -1458,8 +1458,8 @@ Int8 CRunningScript::ProcessCommands1500To1599(Int32 CurrCommand)
         return 0;
     case COMMAND_OPEN_SEQUENCE_TASK:
     {
-        UniqueID = CollectNextParameterWithoutIncreasingPC();
-        ActualIndex = CTheScripts::GetActualScriptThingIndex(UniqueID, SCRIPT_THING_SEQUENCE_TASK);
+        SequenceTaskID = CollectNextParameterWithoutIncreasingPC();
+        ActualIndex = CTheScripts::GetActualScriptThingIndex(SequenceTaskID, SCRIPT_THING_SEQUENCE_TASK);
         const int iTaskID = CTaskSequences::GetAvailableSlot(IsThisAMissionScript);
         if (iTaskID >= 0 && iTaskID < CTaskSequences::MAX_NUM_SEQUENCE_TASKS)
         {
@@ -1522,12 +1522,12 @@ Int8 CRunningScript::ProcessCommands1500To1599(Int32 CurrCommand)
     case COMMAND_CLEAR_SEQUENCE_TASK:
         CollectParameters(1);
         UniqueID = ScriptParams[0];
-        SequenceTaskID = CTheScripts::GetActualScriptThingIndex(UniqueID, SCRIPT_THING_SEQUENCE_TASK);
-        if (SequenceTaskID >= 0 && SequenceTaskID < CTaskSequences::MAX_NUM_SEQUENCE_TASKS)
+        ActualIndex = CTheScripts::GetActualScriptThingIndex(UniqueID, SCRIPT_THING_SEQUENCE_TASK);
+        if (ActualIndex >= 0 && ActualIndex < CTaskSequences::MAX_NUM_SEQUENCE_TASKS)
         {
-            CTaskSequences::ms_bIsOpened[SequenceTaskID] = false;
-            CTaskSequences::ms_taskSequence[SequenceTaskID].SetCanBeEmptied(true);
-            CTheScripts::ScriptSequenceTaskArray[SequenceTaskID].bUsed = false;
+            CTaskSequences::ms_bIsOpened[ActualIndex] = false;
+            CTaskSequences::ms_taskSequence[ActualIndex].SetCanBeEmptied(true);
+            CTheScripts::ScriptSequenceTaskArray[ActualIndex].bUsed = false;
         }
         if (IsThisAMissionScript)
             CTheScripts::MissionCleanUp.RemoveEntityFromList(UniqueID, CLEANUP_SEQUENCE_TASK);

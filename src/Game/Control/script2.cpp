@@ -255,10 +255,10 @@ Int8 CRunningScript::ProcessCommands300To399(Int32 CurrCommand)
         NewY = *(float *)&ScriptParams[1];
         NewZ = *(float *)&ScriptParams[2];
         NewHeading = *(float *)&ScriptParams[3];
-        BlipIndex = ScriptParams[4];
+        ActualIndex = ScriptParams[4];
         if (NewZ <= -100.0f)
             NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
-        CRestart::AddHospitalRestartPoint(CVector(NewX, NewY, NewZ), NewHeading, BlipIndex);
+        CRestart::AddHospitalRestartPoint(CVector(NewX, NewY, NewZ), NewHeading, ActualIndex);
         return 0;
     case COMMAND_ADD_POLICE_RESTART:
         CollectParameters(5);
@@ -266,10 +266,10 @@ Int8 CRunningScript::ProcessCommands300To399(Int32 CurrCommand)
         NewY = *(float *)&ScriptParams[1];
         NewZ = *(float *)&ScriptParams[2];
         NewHeading = *(float *)&ScriptParams[3];
-        BlipIndex = ScriptParams[4];
+        ActualIndex = ScriptParams[4];
         if (NewZ <= -100.0f)
             NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
-        CRestart::AddPoliceRestartPoint(CVector(NewX, NewY, NewZ), NewHeading, BlipIndex);
+        CRestart::AddPoliceRestartPoint(CVector(NewX, NewY, NewZ), NewHeading, ActualIndex);
         return 0;
     case COMMAND_OVERRIDE_NEXT_RESTART:
         CollectParameters(4);
