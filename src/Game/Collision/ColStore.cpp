@@ -26,13 +26,6 @@
 
 #include <string.h>
 
-// FAKEMATCH (#2103): ColModel.cpp's DecompressTranslationFloat's twin (411580): see there
-// (copies13)
-inline CollisionFloat CompressTranslationFloat(const float f)
-{
-    return f * 128.0f;
-}
-
 #define strcasecmp stricmp
 #define strncasecmp strnicmp
 

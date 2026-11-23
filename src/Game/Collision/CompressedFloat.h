@@ -52,6 +52,19 @@ inline float DecompressTranslationFloat8(const CompressedFloat8 i)
 typedef CompressedVector CollisionVector;
 typedef CompressedFloat CollisionFloat;
 
+// PC compresses collision vectors, 1/128 to a unit, and these are a CollisionFloat's pair. Android's CollisionFloat is a
+// float, so neither text has them; PC's out-of-line copies are ColModel.cpp's (40ef90) and ColStore.cpp's (411580), the
+// units that call them. Real names unknown: named after AnimBlendSequence.h's CompressAnimTranslationFloat pair
+inline CollisionFloat CompressTranslationFloat(const float f)
+{
+    return f * 128.0f;
+}
+
+inline float DecompressTranslationFloat(const CollisionFloat i)
+{
+    return i / 128.0f;
+}
+
 inline void CompressTranslationVector(CollisionVector &cv, const CVector &v)
 {
     cv.x = v.x * 128.0f;
