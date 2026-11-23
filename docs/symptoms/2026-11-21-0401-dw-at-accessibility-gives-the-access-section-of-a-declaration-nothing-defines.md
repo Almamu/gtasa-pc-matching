@@ -63,8 +63,8 @@ radius)` inline of Android's Camera.h.
 
 The other 290 forbidden accesses stay as they are, and `final.tsv` in the same folder lists them all. In 101
 `m_cameraMatrix` sites no column lies right of the member, so nothing shows its length. `CScriptedBrainTaskStoreEntry`'s
-DWARF class has no accessor at all. Where PC's bytes rule the accessor out, the site gets an RV note. `CPed::m_eMoveState`
-has no attribute in libGTASA's `DW_TAG_class_type` CPed (Ped.h:679, at 0x450), so it is private on mobile. But PC's
+DWARF class has no accessor at all. At some sites PC's bytes rule the accessor out (RV). `CPed::m_eMoveState` has no
+attribute in libGTASA's `DW_TAG_class_type` CPed (Ped.h:679, at 0x450), so it is private on mobile. But PC's
 `CPed::SetMoveState` is out of line (5dec00), and PC's 20 stores to the member are direct, so on PC they can't have
-gone through the setter. acc also listed 282 members that our headers declare at another level than the DWARF
-(`final-hdr.tsv`) and changed none of them.
+gone through the setter (the existing comments at phones.cpp:66 and PlayerPed.cpp:861 say so). acc also listed 282
+members that our headers declare at another level than the DWARF (`final-hdr.tsv`) and changed none of them.

@@ -27,7 +27,8 @@ out of it:
   from +0xa, and `ReverseSoundID` is a `const_value -1`, so the ranges can't order them. The abstract DIE lists
   `Volume` (5311), `Frequency` (5310) and `ReverseSoundID` (5309). The concrete one lists `ReverseSoundID`,
   `Frequency` and `Volume`. Only bare declarations in decl-line order followed by `Volume = -100.0f; Frequency = 1.0f;
-  ReverseSoundID = -1;` give both orders. Android's initialisers give the reverse of each (AEVehicleAudioEntity.cpp:2955-2961).
+  ReverseSoundID = -1;` give both orders. Android's initialisers give the reverse of each
+  (AEVehicleAudioEntity.cpp:2955-2961).
 - **A pointer with no location before a test, where `T *p = q;` would give one, was copied in an else arm.** In
   `CRenderer::GetObjectsInFrustum` (554c60), `pMatrix2` (2617) is only R3 over [+0xd0,+0xd0) and [+0x10e,+0x132).
   Android's `RwMatrix *pMatrix2 = pMatrix;` adds [+0xa,+0xd0). A bare declaration, the frame's matrix in the `if
