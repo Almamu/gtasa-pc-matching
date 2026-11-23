@@ -74,6 +74,12 @@ Anyone should be able to build a matching executable from their IDE (decided 202
 - **VS.NET 2002: a native solution.** The game, RenderWare (as a static library) and the libraries as projects, compiled
   by cl 13 and linked by VS.NET 2002's own `LINK.EXE` 7.0, as the original was, with the SecuROM step as a post-build
   step. It may assume VS.NET 2002 is installed on the machine. This depends on Phase 2's linker work.
+  **NonMatching written (2026-11-23, #3739; [ide/README.md](ide/README.md#vsnet-2002-vs2002-3739)), not yet tried in
+  VS.NET 2002:** `ide/vs2002/gtasa.sln` (formats 7.00) with `game` (a static library VS.NET 2002's cl 13 compiles
+  with build.py's flags and precompiled header), `renderware` (VC6 from `deps/` as a custom build step per file) and
+  `gtasa`, a Makefile project whose NonMatching links their objects with LINK 7.0 by `link7.py --nonmatching
+  --compiled`. Its **Matching is temporary**: it runs the matching build (`build.py`, GNU ld) until LINK 7.0 links
+  the matching exe (#3736), when it becomes the game's and RenderWare's Matching compiles and a native link.
 - **VS2005, VS2010 and VS2025: NMake (Makefile) projects.** Build, rebuild and clean call the matching build, and its
   errors show in the IDE. They need no installed old compilers or complex setup: they use the portable copies of cl 13,
   VC6 and ML 7 in `deps/`, as the build does today. **Written (2026-11-23, #3740; [ide/README.md](ide/README.md)),

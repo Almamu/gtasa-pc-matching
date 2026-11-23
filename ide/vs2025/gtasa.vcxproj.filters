@@ -2423,9 +2423,6 @@
     <ClInclude Include="..\..\src\Game\Renderer\mblur.h">
       <Filter>src\Game\Renderer</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\src\Game\Renderer\Occlusion.h">
-      <Filter>src\Game\Renderer</Filter>
-    </ClInclude>
     <ClInclude Include="..\..\src\Game\Renderer\occlusion.h">
       <Filter>src\Game\Renderer</Filter>
     </ClInclude>

@@ -181,9 +181,6 @@ public:
     void ResetBoundingSphere();
     void SetZTestEnable(bool8 on);
     void SetMustCreatePrts(bool8 on);
-    // libGTASA's DWARF declares these (FxSystem.h:371, :372); no libGTASA unit defines them
-    CEntity *GetBoneEntity();
-    void ClearParentMat();
 private:
     bool8 Init(FxSystemBP_c *fxSysBPPtr, RwMatrix *offsetMat, RwMatrix *parentMat);
     void Exit();
