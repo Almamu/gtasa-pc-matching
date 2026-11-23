@@ -39,6 +39,11 @@ differs.
   430050 -8..+15, 51a740 -12..+0, 52fe10 -1..+1, 5bd830 -2..+15, 55a780 -0..+1, 5f8180 -1..+4, 710d50 -16..+3,
   4e4840 -16..+14; 41da30, 42f3c0, 49b6a0, 518500, 51b120, 51b850, 4c2610, 4087e0, 6f8170 and 4e6c30 -16..+15.
   gen-ide.py --check passes (the VS.NET 2002 project generates as committed); VS.NET 2002 itself can't be run here.
+- Merged main again (cba3f7108, lnk5's #3902, which touches carctrl.cpp and Camera.cpp; then bf09f3f3c, docs only) and
+  ran every gate on that tree: build.py `matches` (23343eaae1b8ec10, the patched exe's sha256 equal), try-func --all 0
+  failed, `--nonmatching --link-only` built, check-relocation 0 unexplained, link7 --nonmatching --check exit 0,
+  gen-ide.py --check exit 0, check-build-tools 0 problems. `link7.py --compare`: 807 of 11810 out of place in 146
+  objects (lnk5's main not built here for its own count).
 
 **Not needed:** ColTriangle.h's CSerializedColTriangle (tpl's try), Android's Sprite.h `~CSprite()` and any include
 for StencilShadows.cpp (Android has no StencilShadows.cpp, and libGTASA's DWARF no line table for it): what moved
