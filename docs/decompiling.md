@@ -4042,8 +4042,8 @@ What's left, by kind, with the first of each:
    can't use, so each needs its source to define what's there. They're all defined now (#3754 and #3749): each was a
    member or a file's own copy reached by a name of its own, as `g_fx.m_fxSysWake`, TheCamera's `m_WideScreenOn`,
    Trailer.cpp's `G_fGravity`, `TempVertexBuffer.m_2d` and PsGlobal's mouse, or an array LINK couldn't see (the static
-   `aStdAnimDescs`), and `m_colDiamond` is named in asm/'s data file that still holds it. link7.py links with 0
-   absolute symbols.
+   `aStdAnimDescs`), and `m_colDiamond` was named in asm/'s data file that held it (specialfx.cpp defines it since dat3,
+   as an RwRGBA). link7.py links with 0 absolute symbols.
 4. *Libraries.* RenderWare, libpng and zlib are libraries again (#3752): `tools/archives.py` builds them with LIB.EXE
    7.0 by `config/archives.csv` (the SDK's split and member order) into build/lib/, or link7.py into
    build/link7/archives/ from the objects it links, and link7.py gives them and the other libraries in the original's

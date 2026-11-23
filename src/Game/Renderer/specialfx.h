@@ -251,7 +251,9 @@ public:
     static RpClump *m_pRpClumpArray[MARKER3D_NUM];
     static C3dMarker m_aMarkerArray[32];
     static int32 NumActiveMarkers;
-    static CRGBA m_colDiamond;
+    // Android's is a CRGBA (specialfx.h:266), but PC holds it as static data, the first of specialfx.cpp's .data, which
+    // CRGBA's out-of-line constructor can't give (RV: libGTASA's CRGBA is mobile's form)
+    static RwRGBA m_colDiamond;
     static float m_angleDiamond;
     static void Init();
     static void Shutdown();
