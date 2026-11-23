@@ -15,6 +15,9 @@ static const char rcsid[] = "@@@@(#)$Id: //RenderWare/RW36Active/rwsdk/world/pip
 /* The ambient light, summed from the world's ambient lights (D3D9lights.c's) */
 extern RwRGBAReal AmbientSaturated;
 
+/* d3d9rendst.c's, not in the SDK's headers */
+RwBool _rwD3D9RenderStateVertexAlphaEnable(RwBool enable);
+
 
 /* Static in the SDK's object. A draft, compiled in the matching build too, though not linked, so that VC6 emits the
    static D3D9VertexElementSortCB it calls; the matched code reaches the asm's copy through an alias */

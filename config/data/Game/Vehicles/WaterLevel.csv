@@ -29,4 +29,4 @@ address,source,symbol,size,fill
 c1f950,src/Game/Vehicles/WaterLevel.cpp,_CameraRangeMaxY,32656,00
 c278e0,src/Game/Vehicles/WaterLevel.cpp,?bSkipThis@?BI@??RenderHighDetailWaterRectangle_OneLayer@CWaterLevel@@SAXHHHHVCRenPar@@000HHHHH@Z@4_NA,4,00
 c278e4,src/Game/Vehicles/WaterLevel.cpp,?prevBeachBallCreatedPos@?1??HandleBeachToysStuff@CWaterLevel@@SAXXZ@4VCVector@@A,12,00
-c278f0,src/Game/Vehicles/WaterLevel.cpp,?$S15@?1??HandleBeachToysStuff@CWaterLevel@@SAXXZ@4IA,8,00
+c278f0,src/Game/Vehicles/WaterLevel.cpp,?$S17@?1??HandleBeachToysStuff@CWaterLevel@@SAXXZ@4IA,8,00

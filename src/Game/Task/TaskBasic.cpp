@@ -2669,14 +2669,16 @@ void CTaskComplexUseMobilePhone::RemovePhoneModel(CPed *pPed)
 
 bool CTaskComplexUseMobilePhone::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
 {
-    // FAKEMATCH (#3818): returns from each branch, where libGTASA has Android's `bool rt = false;` at function scope
-    // (DWARF, const 0), `rt = m_pSubTask->MakeAbortable(...)` (row 5950:20) and one `return rt;`. That form, with PC's
-    // constant priority and store order kept, is 241 bytes off (0x111 against 0x110). The original passes the priority
-    // as the constant and loads iPriority before `this`; it also clears bUsingMobilePhone (0x478) before
-    // bDontAcceptIKLookAts (0x474)
+    // libGTASA's form, which Android's text doesn't quite have (fmt, 2026-11-23; was FAKEMATCH #3818): rt at function
+    // scope (5947), `rt = ...MakeAbortable(...)` (5950:20) and the immediate block's own `return rt;`, as the pause
+    // test is a plain `if` at depth 1 (5961:5, the keyword's column, where an `else if` puts it five on). The pause
+    // block returns true itself: rt's DIE is DW_AT_const_value 0, which an r15c compile of this text gives too, where
+    // Android's `rt = true;` gives a location list with a const 1 range. The flags are cleared in libGTASA's order
+    // (bUsingMobilePhone on 5953, bDontAcceptIKLookAts on 5954), the other way round from Android's text
+    bool rt = false;
     if (iPriority == ABORT_PRIORITY_IMMEDIATE)
     {
-        bool rt = m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_IMMEDIATE, pEvent);
+        rt = m_pSubTask->MakeAbortable(pPed, iPriority, pEvent);
         if (rt)
         {
             pPed->m_nPedFlags.bUsingMobilePhone = false;
@@ -2686,7 +2688,7 @@ bool CTaskComplexUseMobilePhone::MakeAbortable(CPed *pPed, const int iPriority, 
         }
         return rt;
     }
-    else if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_PAUSE)
+    if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_PAUSE)
     {
         pPed->m_nPedFlags.bUsingMobilePhone = false;
         pPed->m_nPedFlags.bDontAcceptIKLookAts = false;
@@ -2703,8 +2705,8 @@ bool CTaskComplexUseMobilePhone::MakeAbortable(CPed *pPed, const int iPriority, 
         m_timer.Set(CTimer::GetTimeInMilliseconds(), m_iDuration);
         if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_PHONE_OUT)
             m_pSubTask->MakeAbortable(pPed, iPriority, pEvent);
-        return false;
     }
+    return rt;
 }
 
 void CTaskComplexUseMobilePhone::Stop(CPed *pPed)

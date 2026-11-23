@@ -706,15 +706,15 @@ def head_object(source, original, folder):
     result = subprocess.run(["git", "show", "HEAD:" + source], cwd=ROOT, capture_output=True)
     head = result.stdout.decode("latin-1") if result.returncode == 0 else original
     path = os.path.join(ROOT, source)
-    if head != original:
-        with open(path, "w", encoding="latin-1", newline="") as f:
-            f.write(head)
+    # always written: the search leaves its last candidate on disk (the address order's, say), not the original, and
+    # that candidate's object may have the new numbering already (WaterLevel.cpp's HandleBeachToysStuff guard, ord5)
+    with open(path, encoding="latin-1", newline="") as f:
+        on_disk = f.read()
+    write_file(path, head)
     try:
         line, obj, _ = compile_source(source, os.path.join(folder, "head"))
     finally:
-        if head != original:
-            with open(path, "w", encoding="latin-1", newline="") as f:
-                f.write(original)
+        write_file(path, on_disk)
     if not obj:
         raise ValueError(f"HEAD's text didn't compile: {line}")
     return shutil.copy(obj, os.path.join(folder, "head.obj"))

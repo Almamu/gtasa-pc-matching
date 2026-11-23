@@ -116,6 +116,9 @@ Anyone should be able to build a matching executable from their IDE (decided 202
   match: the game is relocatable (`tools/check-relocation.py` proves it), so code can grow, shrink or change and the
   rest still links and runs. Later, newer IDEs can also offer a non-matching build with their own modern compiler, for
   native debugging.
+  **First step (2026-11-23, #3741; [ide/README.md](ide/README.md#a-modern-compiler-3741)):** `tools/modern.py`
+  compiles all 467 game and RenderWare files with clang 21 for Windows x86 against deps/'s headers (385 did before the
+  fixes), with nothing VC7's LIBCMT lacks; nothing links them yet.
 
 The matching build will always need the original compilers: cl 13.00.9466 (game), VC6 SP5 with the Processor Pack
 (RenderWare) and ML 7 (the SecuROM slots). VC10 is only for checking `dual` functions against the Steam exe, not for

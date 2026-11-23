@@ -1671,7 +1671,12 @@ void CheckCodeSum() // real name unknown: named from what it does (PC only) (was
     startLabel:
         push eax
         push ebx
+#if defined(__clang__)
+        // clang leaves `offset label` an undefined __MSASMLABEL_ symbol; lea gives it the same address
+        lea eax, startLabel
+#else
         mov eax, offset startLabel
+#endif
         lea ebx, range[0]
         mov dword ptr [ebx], eax
         pop ebx
@@ -1700,7 +1705,11 @@ void CheckCodeSum() // real name unknown: named from what it does (PC only) (was
     endLabel:
         push eax
         push ebx
+#if defined(__clang__)
+        lea eax, endLabel
+#else
         mov eax, offset endLabel
+#endif
         lea ebx, range[4]
         mov dword ptr [ebx], eax
         pop ebx

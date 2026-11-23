@@ -1205,10 +1205,10 @@ bool CTrain::IsNextStationAllowed(CTrain *pTrain)
     pEngine = FindEngine(pTrain);
     PosOnTrack = pEngine->PositionOnTrack;
     FindNextStationPositionInDirection(pEngine->m_nTrainFlags.bDirection, PosOnTrack, &PosOnTrack, &Station);
-    // FAKEMATCH (#3324): libGTASA's DWARF declares Level an eLevelName (line 3095); with eLevelName the function is 36
-    // bytes off
-    float Level = CTheZones::GetLevelFromPosition(&aStationCoors[Station]);
-    if (CStats::GetStatValue(CITIES_PASSED) + 1.0f >= Level)
+    // libGTASA's DWARF declares Level an eLevelName (3095), and 3097's columns put it first, converted where it starts
+    // (:6), with GetStatValue at :15 and the `<=` at :12 (was FAKEMATCH #3324, a float Level compared last)
+    eLevelName Level = CTheZones::GetLevelFromPosition(&aStationCoors[Station]);
+    if (Level <= CStats::GetStatValue(CITIES_PASSED) + 1.0f)
         return true;
     return false;
 }
@@ -1224,10 +1224,10 @@ void CTrain::SkipToNextAllowedStation(CTrain *pTrain)
     while (true)
     {
         FindNextStationPositionInDirection(pEngine->m_nTrainFlags.bDirection, PosOnTrack, &PosOnTrack, &Station);
-        // FAKEMATCH (#3324): libGTASA's DWARF declares Level an eLevelName (line 3127), as in IsNextStationAllowed
-        // (eLevelName is 144 bytes off)
-        float Level = CTheZones::GetLevelFromPosition(&aStationCoors[Station]);
-        if (CStats::GetStatValue(CITIES_PASSED) + 1.0f >= Level)
+        // libGTASA's DWARF declares Level an eLevelName (3127), and 3129's columns put it first, converted where it
+        // starts (:7), with GetStatValue at :16, as in IsNextStationAllowed (was FAKEMATCH #3324)
+        eLevelName Level = CTheZones::GetLevelFromPosition(&aStationCoors[Station]);
+        if (Level <= CStats::GetStatValue(CITIES_PASSED) + 1.0f)
             break;
     }
 
