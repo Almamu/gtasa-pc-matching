@@ -2676,7 +2676,9 @@ void CAEVehicleAudioEntity::PlaySkidSound(Int16 SurfaceSoundID, float Frequency,
 void CAEVehicleAudioEntity::PlayRoadNoiseSound(Int16 RoadNoiseSoundID, float Frequency, float VehicleRelativeVolume)
 {
     CAESound LocalSound;
-    float Volume = m_fEventVolume + VehicleRelativeVolume;
+    float Volume;
+
+    Volume = VehicleRelativeVolume + m_fEventVolume;
 
     if (m_RoadNoiseSoundID == RoadNoiseSoundID)
     {
@@ -2711,7 +2713,9 @@ void CAEVehicleAudioEntity::PlayRoadNoiseSound(Int16 RoadNoiseSoundID, float Fre
 void CAEVehicleAudioEntity::PlayFlatTyreSound(Int16 FlatTyreSoundID, float Frequency, float VehicleRelativeVolume)
 {
     CAESound LocalSound;
-    float Volume = m_fEventVolume + VehicleRelativeVolume;
+    float Volume;
+
+    Volume = VehicleRelativeVolume + m_fEventVolume;
 
     if (m_FlatTyreSoundID == FlatTyreSoundID)
     {

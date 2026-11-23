@@ -8077,7 +8077,9 @@ void CCarCtrl::GenerateRandomCars()
 void CCarCtrl::SetCoordsOfScriptCar(CVehicle *pVehicle, float NewX, float NewY, float NewZ, Bool8 bClearCarOrientation,
                                     Bool8 bAddOffset)
 {
-    Int32 VehicleIndex = CPools::GetVehiclePool().GetIndex(pVehicle);
+    Int32 VehicleIndex;
+
+    VehicleIndex = CPools::GetVehiclePool().GetIndex(pVehicle);
 
     if (NewZ <= -100.0f)
     {
