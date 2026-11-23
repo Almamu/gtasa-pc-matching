@@ -42,7 +42,7 @@ and changing case isn't backed.
 objects; COMDATs from another object 7 of 16173; `.text` objects laid out as the original's 659 of 880; by input section
 group `.rdata` 269 of 336, `.data` 216 of 218, `.bss` 239 of 241. `reorder.py --dry-run --quick` on the nine files with
 code: 38 of 253 out of place (savegame_overlay.cpp 27 of 77, AudioEngineInit_overlay.cpp 4, FileLoader_overlay.cpp,
-Init_overlay.cpp and PC_PlantsMgr_overlay.cpp 2 each, CutsceneMgr_overlay.cpp 1), no better order.
+Init_overlay.cpp and PC_PlantsMgr_overlay.cpp 2 each, CutsceneMgr_overlay.cpp 1), no better order; the full search (600 s) on savegame_overlay.cpp and AudioEngineInit_overlay.cpp finds none either.
 
 **Learned:** the object order is plain ASCII within a folder (decompiling.md's rule already says so; inl3's symptom says
 case-insensitive, which its own slot doesn't distinguish): 33 breaks against 49, and every ASCII break is a folder's edge
