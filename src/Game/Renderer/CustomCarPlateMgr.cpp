@@ -542,6 +542,8 @@ RpMaterial *CCustomCarPlateMgr::SetupMaterialPlateTexture(RpMaterial *pMaterial,
 
 static RpMaterial *SetCarPlateMatCB(RpMaterial *pMaterial, void *pData)
 {
+    char *pText = (char *)pData;
+
     RwTexture *pTexture = RpMaterialGetTexture(pMaterial);
     char *pName;
     if (pTexture && (pName = RwTextureGetName(pTexture)) != NULL)
@@ -550,7 +552,7 @@ static RpMaterial *SetCarPlateMatCB(RpMaterial *pMaterial, void *pData)
         if (!_stricmp("carplate", pName))
         {
             pPlateMaterial = pMaterial;
-            CCustomCarPlateMgr::SetupMaterialPlateTexture(pMaterial, (char *)pData, currentCarPlateDesign);
+            CCustomCarPlateMgr::SetupMaterialPlateTexture(pMaterial, pText, currentCarPlateDesign);
         }
         else if (!_stricmp("carpback", pName))
         {

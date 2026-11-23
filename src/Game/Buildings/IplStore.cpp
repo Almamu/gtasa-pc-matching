@@ -645,16 +645,16 @@ void CIplStore::SetIplsRequired(const CVector &posn, int32 areaCode)
     {
         CPlayerPed *pPlayer = FindPlayerPed();
         if (pPlayer)
-            areaCode = pPlayer->GetAreaCode();
+            entityAreaCode = pPlayer->GetAreaCode();
         else
-            areaCode = CGame::currArea;
+            entityAreaCode = CGame::currArea;
     }
+    else
+        entityAreaCode = areaCode;
 
-    entityAreaCode = areaCode;
-
-    if (areaCode != AREA_MAIN_MAP && posn.z >= 900.0f)
+    if (entityAreaCode != AREA_MAIN_MAP && posn.z >= 900.0f)
         ms_pQuadTree->ForAllMatching(CVector2D(posn), SetIfInteriorIplIsRequired);
-    else if (areaCode == CGame::currArea)
+    else if (entityAreaCode == CGame::currArea)
         ms_pQuadTree->ForAllMatching(CVector2D(posn), SetIfIplIsRequired);
     else
         ms_pQuadTree->ForAllMatching(CVector2D(posn), SetIfIplIsRequiredReducedBB);
