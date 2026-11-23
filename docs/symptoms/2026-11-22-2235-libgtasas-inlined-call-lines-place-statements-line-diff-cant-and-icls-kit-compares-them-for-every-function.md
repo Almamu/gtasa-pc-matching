@@ -63,3 +63,8 @@ as a dropped statement
 Nothing differs there. tgrA found it in `CPedGeometryAnalyser::ComputeRouteRoundEntityBoundingBox` (5f3dd0), whose
 `fRadiusBlockage1` and `fRadiusBlockage2` are wrapped on both sides (PedGeometryAnalyser.cpp:1216-1219). Before reading
 a `decl` hit as an initialiser that came later, check whether our own call is on the declaration's next line too.
+
+**The `miss` and `extra` kinds (wro, #3931).** A `miss` or `extra` is a helper call against a written-out body only where
+our text and Android's differ at the mapped line. wro's filter left 458 of about 2,000 records to read by hand, and
+icl's scripts default to `.wt/icl`, so pass `WT=<your worktree>`
+([11-23-1237](2026-11-23-1237-an-icl-miss-or-extra-record-is-a-helper-call-against-a-written-out-body-only-where-the-two-texts-differ-at-the-mapped-line-and-cl-13-gave-both-the-same-bytes-at-eleven-sites.md)).

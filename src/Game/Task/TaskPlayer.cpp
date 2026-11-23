@@ -1720,7 +1720,7 @@ void CTaskSimpleSwim::ProcessControlInput(CPlayerPed *pPlayerPed)
     }
     }
 
-    float fReturnRate;
+    float fReturnRate = 0.95f;
     if (m_nSwimState != SWIM_UNDERWATER && m_nSwimState != SWIM_CRAWL)
         fReturnRate = SWIM_TRANSITION_RETURN_RATE;
     else

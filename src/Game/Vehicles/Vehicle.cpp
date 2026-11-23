@@ -6996,6 +6996,9 @@ void CVehicle::AddExhaustParticles()
 // `fSpeed > 0.1f || nWheelState == WS_SPINNING`; 2.5f is added to the spark velocity's z in each arm and sparkDir is a
 // plain copy of it; the slow spark velocity is GetForward() * GetGasPedal() * -12.0f (the out-of-line vector-by-float
 // twice); the type tests take BIKE before QUADBIKE; the particle count is MAX(1, ...).
+// The type tests are an (RV) form: libGTASA's columns put QUADBIKE first, as Android's text has it, but cl 13 emits an
+// `||` of two tests in the order they're written, and PC's code compares BIKE first at all three (QUADBIKE first is 2
+// bytes off at each: +999, +704, +4ce), so PC's text had BIKE first (fmv, #3403)
 uint32 CVehicle::AddSingleWheelParticles(tWheelState nWheelState, uint32 nWheelStatus, float fSusRatio, float fSpeed,
                                          CColPoint *pColPoint, CVector *pVecPos, float fOutsideVec, int32 nWheelIndex,
                                          uint32 nSkidmarkType, bool *pBloody, uint32 nOptionFlags)

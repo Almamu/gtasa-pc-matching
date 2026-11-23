@@ -35,3 +35,10 @@ ranges) nor both stores in each branch (const 1) gives it. In all eleven functio
 change, and the new declarations (bNewZone, fAlpha, fDropRandom, the two `fail`s) moved no function in their units;
 where a dead store is one symbol off a count-fragile form it can decide one (ReportCollision's `bBottomedOut`,
 [11-20-0048](2026-11-20-0048-a-dead-store-in-a-location-list-is-a-symbol-cl-counts.md)).
+
+A range that starts at the first instruction after a call is the same case without the line-0 row. CWeapon's
+DoTankDoomAiming and DoDriveByAutoAiming have `BestDist` constant from +0x8a and +0xc8, after FindObjectsInRange and the
+`nNum` sum. The assignment there gives those offsets, and Android's initialiser gives +0x16 and +0x22, so two #3818 tags
+became plain notes (aud32, #3932). CVehicle::DoTailLightEffect's `colR` starts right after an inlined Sqrt, and rck
+(#3935) took that tag off the same way
+([11-23-1015](2026-11-23-1015-declare-locals-in-the-order-and-place-libgtasas-decl-lines-and-scopes-show-not-in-the-die-order-of-a-one-line-declaration.md)).

@@ -3270,6 +3270,8 @@ void CCam::Process_M16_1stPerson(const CVector &ThisCamsTarget, float TargetOrie
     {
         float MaxRotationUp = 1.04719758f;
         float MaxRotationDown = 1.49225652f;
+        float StickBetaOffset = 0.0f;
+        float StickAlphaOffset = 0.0f;
         float HeightToNose = 0.1f;
         float DistBack = 0.3f;
 
@@ -3410,8 +3412,6 @@ void CCam::Process_M16_1stPerson(const CVector &ThisCamsTarget, float TargetOrie
 
         float fStickX;
         float fStickY;
-        float StickBetaOffset;
-        float StickAlphaOffset;
 
         RwV2d vecMouseMovement = CPad::GetPad(0)->GetAmountMouseMoved();
         bool bUsingMouse = false;
@@ -12337,9 +12337,9 @@ void CCam::Process()
 
     CVector ThisCamsTarget;
     float SpeedVarDesired = 0.0f;
-    float Length;
+    float Length = 0.0f;
     // FrontX and FrontY are unused: libGTASA's DWARF (516, location lists of the constant 0)
-    float FrontX = 0.0f, FrontY = 0.0f, SpeedX, SpeedY;
+    float FrontX = 0.0f, FrontY = 0.0f, SpeedX = 0.0f, SpeedY = 0.0f;
     float TargetOrientation = 0.0f;
 
     if (CamTargetEntity == NULL)

@@ -1356,7 +1356,7 @@ void CControllerConfigManager::AffectPadFromKeyBoard()
 void CControllerConfigManager::AffectPadFromMouse()
 {
     int ActionNumber;
-    RwInt32 KeyFromArrayMouse;
+    RwInt32 KeyFromArrayMouse = 0;
     bool ProcessMouseDown = false;
 
     if (!CPad::GetMapPadOneToPadTwo())

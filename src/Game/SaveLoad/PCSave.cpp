@@ -89,7 +89,7 @@ void C_PcSave::PopulateSlotInfo()
     char FileToOpen[260];
     char SaveDateTime[70];
     int SlotIndex;
-    int32 FileHandle;
+    int32 FileHandle = 0;
     char *MonthName = NULL;
     bool FileDataNotCorrupt = true;  // unused: libGTASA's DWARF (202, const 1)
     char *TempCorruptedMessage;  // the original's DWARF names it and declares it here

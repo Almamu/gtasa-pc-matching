@@ -531,7 +531,7 @@ void CTrailer::PreRender()
 
     if (GetModelIndex() == MODEL_FARMTR1)
     {
-        float fRotCarbAngle;
+        float fRotCarbAngle = 0.0f;
 
         if (PropRotate > TWOPI)
         {
