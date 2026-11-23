@@ -7,8 +7,6 @@
 #include "../Maths/Rect.h"
 #include "../Maths/Vector2D.h"
 
-extern RwImVertexIndex TempBufferRenderIndexList[];
-
 class CSprite2d
 {
 public:

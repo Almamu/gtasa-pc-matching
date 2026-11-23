@@ -46,5 +46,8 @@ public:
     static bool Load();
 private:
     static void SetAlpha(RpAtomic *pAtomic, uint8 alpha);
+    // Android's and the DWARF's (tag.h:51), which no unit defines, here as part of the count paid for the hdrstop
+    // precompiled header (#3750, weather.h's Stored_ statics say more)
+    static RpAtomic *RenderCB(RpAtomic *);
     static CTagManager::TagDesc *FindTagDesc(CEntity *pEntity);
 };

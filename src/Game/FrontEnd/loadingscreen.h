@@ -4,10 +4,10 @@
 #include "../Core/dma.h"
 #include "../Renderer/sprite2d.h"
 
-// defined in streaming.cpp (Android's is extern "C"; PC's is ?bLoadingScene@@3_NA)
+// defined in streaming.cpp (Android's is extern "C"; PC's is ?bLoadingScene@@3_NA). Here, where Android's header has
+// it, as part of the count paid when the precompiled header came to be made through #pragma hdrstop (#3750: weather.h
+// has the rest)
 extern bool bLoadingScene;
-// defined in Main.cpp
-void Pump_SwapBuffers();
 
 class CLoadingScreen
 {
@@ -34,21 +34,13 @@ class CLoadingScreen
     static volatile bool m_bSignalDelete;
     static bool m_bReadyToDelete;
     static int m_numChunksLoaded;
-    // Android's header has m_nChunksToLoad, IsPaused, Paused, Pump and SetChunksToLoad (and bLoadingScene and
-    // Pump_SwapBuffers ahead of the class), here as part of the count paid when the precompiled header came to be made
-    // through #pragma hdrstop (tpl and hdr, #3750): its CPool instances' 18 symbols left the end of the .pch, and
-    // these 14 and weather.h's 4 give them back to every unit. They come after sprite2d.h, whose
-    // TempBufferRenderIndexList is StencilShadows.cpp's 710d50's key and may move by 7 at most
-    static int m_nChunksToLoad;
     static int m_chunkBarAppeared;
     static float m_timeSinceLastScreen;
 public:
     static bool IsActive() { return m_bActive; }
-    static bool IsPaused();
     static void LoadSplashes(bool8 use_splash_id, uint8 id);
     static void Init(bool bLegalScreen, bool dont_reload);
     static void Shutdown(bool bForce);
-    static bool Paused();
     static void Pause();
     static void Continue();
     static void SetLoadingBarMsg(const char *pMsg, const char *pMsg2);
@@ -56,15 +48,6 @@ public:
     static void DisplayNextSplash();
     static void RenderSplash();
     static void NewChunkLoaded();
-    // the DWARF's loadingscreen.h has it here, Android's header has the body
-    static void Pump()
-    {
-        if (m_bActive)
-            DisplayPCScreen();
-        else if (bLoadingScene)
-            Pump_SwapBuffers();
-    }
-    static void SetChunksToLoad(int num, bool AddTo);
     static void DoPCTitleFadeIn();
     static void DoPCTitleFadeOut();
     // PC's takes one argument: every caller pushes one, and the body has no other
