@@ -3754,6 +3754,18 @@ accessors neither touched their statics first nor made their callers wait, and t
 cl 13 as build.py runs it gives a precompiled inline both properties at once, whatever its kind
 ([symptom](symptoms/2026-11-23-0053-the-order-and-the-bss-disagree-on-every-class-header-of-the-precompiled-header.md)).
 
+**It isn't the end of the unit, and the two don't disagree** (pch3): a precompiled inline reaches C2 once the unit's
+own IL (its functions and the inline bodies of its own headers, called or not) has caught up with the inline's place in
+the precompiled header's IL. Under `/Od`, which holds no caller, the header's first accessor comes after 13 one-line
+functions; inline bodies ahead of it in the header delay it, and anything after it doesn't. Small units end first,
+so everything there looked held to the end. The class headers are early in the list and the maths headers' bodies
+late, which is the split above: our units wait more than the original's because they have less IL of their own ahead
+of their calls (fewer includes, functions still in asm or in another file). credits.cpp comes out Start, Stop with
+General.h, Pad.h or handy.h included as well; 30 unused inline functions given to every unit gives 818 functions out of
+place, the units Timer.h out gives, with no `.bss` symbol moved
+([symptom](symptoms/2026-11-23-0222-a-precompiled-inline-reaches-the-back-end-once-the-unit-has-compiled-as-much-as-comes-before-it-in-the-header.md)).
+So for a function held back by a precompiled inline, look for what the original's unit had ahead of it, not at the list.
+
 ## Inline copies and function order
 
 The out-of-line copies cl emits of inline functions sit ahead of each file's own functions, so they say which file a
@@ -4000,7 +4012,15 @@ stay low (.text 4% either way, .data 96%, mostly zeros) as everything after the 
 5. *Data.* A file's own `.data`, `.rdata` and `.bss` are cl's, the original's where config/data/ places them; LINK puts
    them in object order, so they follow the code's fixes. Strings, `__real@` constants and vtables are COMDATs: they
    come from the first object that has them, as inline copies do. What's left of asm/'s data goes in as ML objects at
-   its place in the object order.
+   its place in the object order. `--compare` counts the data by LINK's input section group (`.rdata`, `.data`, `.bss`), as LINK lays out
+   each group object by object and an object's `.data` and `.bss` are two runs: counted by output section, 111 of the
+   113 objects 0004 put out of place were only that. By group (dat, 2026-11-23): `.rdata` 268 of 337, `.data` 216 of
+   218, `.bss` 239 of 241, and build/link7/data-layout.txt lists the rest, with the symbols the original has among
+   another object's (displaced). Of `.rdata`'s, most follow the section table's order (the function order, kind 1, and
+   inline copies' vtables), and the rest are data in another object (a function in another file than the original's,
+   as ConvertBoneTag2BoneName was; GUIDs the original's osw.cpp, UserTracks.cpp and others defined under `INITGUID`
+   that come from the GUID libraries here), asm/'s data, and an 8-aligned item's alignment phase
+   ([journal](journal/2026-11-23-0119-dat-data-layout-under-link-70-by-input-section-group.md)).
 6. *The image.* LINK writes a Rich header (PE header at 0x128), a zero checksum and the IAT's size with its last zero
    (0x37c); the original's header is the dump's (PE header at 0x80, no Rich header, checksum dc5bea, IAT 0x378), so
    fix-pe-header.py stays. Its IAT holds the dumping machine's addresses, which stay a patch (asm/imports' values) over
