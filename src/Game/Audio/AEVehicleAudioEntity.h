@@ -198,8 +198,8 @@ private:
     float m_fFadeOut;  // 0x240
     Bool8 m_bNitroOnLastFrame;  // 0x244
     float m_CurrentNitroRatio;  // 0x248
-public:
     static Bool8 s_HelicoptorsDisabled;
+public:
     CAEVehicleAudioEntity();
     ~CAEVehicleAudioEntity()
     {

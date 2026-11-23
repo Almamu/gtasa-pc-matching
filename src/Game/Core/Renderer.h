@@ -19,7 +19,9 @@ public:
     static float ms_fFarClipPlane;
     static bool ms_bRenderOutsideTunnels;
     static bool ms_bRenderTunnels;
+protected:
     static float ms_lodDistScale;
+public:
     static void SetLodDistanceScale(float scale) { ms_lodDistScale = scale; }
     static float GetLodDistanceScale() { return ms_lodDistScale; }
 protected:
@@ -31,7 +33,6 @@ protected:
     static CEntity *ms_aVisibleLodPtrs[1000];
     static CEntity *ms_aVisibleSuperLodPtrs[50];
     static CEntity *ms_aInVisibleEntityPtrs[150];
-public:
     static bool m_loadingPriority;
 protected:
     static bool ms_bInTheSky;

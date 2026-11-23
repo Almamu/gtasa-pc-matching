@@ -21,11 +21,14 @@ typedef struct
 
 class CTxdStore
 {
-public:
+private:
     static CPool<TxdDef, TxdDef> *ms_pTxdPool;
+public:
     static RwTexDictionary *ms_pStoredTxd;
+private:
     static int32 ms_lastSlotFound;
 
+public:
     static void Initialise();
     static void Shutdown();
     static void GameShutdown();

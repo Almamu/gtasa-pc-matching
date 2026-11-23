@@ -668,13 +668,16 @@ public:
     bool m_bMirrorActive;  // 0x970
     bool m_bResetOldMatrix;  // 0x971
     CMatrix m_cameraMatrix;  // 0x974
+protected:
     CMatrix m_cameraMatrixOld;  // 0x9bc
     CMatrix m_viewMatrix;  // 0xa04
     CMatrix m_matInverse;  // 0xa4c
     CMatrix m_matMirrorInverse;  // 0xa94
     CMatrix m_matMirror;  // 0xadc: SetCameraUpForMirror
     CVector m_vecFrustumNormals[4];  // 0xb24
+public:
     CVector m_vecFrustumWorldNormals[4];  // 0xb54
+protected:
     CVector m_vecFrustumWorldNormals_Mirror[4];  // 0xb84
     float m_fFrustumPlaneOffsets[4];  // 0xbb4
     float m_fFrustumPlaneOffsets_Mirror[4];  // 0xbc4
@@ -702,6 +705,7 @@ public:
     Int16 m_iTypeOfSwitch;  // 0xc3c
     UInt32 m_uiFadeTimeStarted;  // 0xc40
     UInt32 m_uiFadeTimeStartedMusic;  // 0xc44
+public:
     int32 m_numExtrasEntitysToIgnore;  // 0xc48
     CEntity *m_pExtrasEntitysToIgnore[2];  // 0xc4c
     float m_duckZMod;  // 0xc54

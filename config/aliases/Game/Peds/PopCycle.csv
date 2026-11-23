@@ -30,7 +30,7 @@ name,label
 ?m_NumOther_Peds@CPopCycle@@2MA,unk_c0bc40
 ?m_PedGroups@CPopulation@@2PAY0BF@GA,unk_c0f358
 ?m_TranslationArray@CPopulation@@2PAY02IA,CPopulation__m_TranslationArray
-?m_aCheatsActive@CCheat@@2PAEA,_ZN6CCheat15m_aCheatsActiveE
+?m_aCheatsActive@CCheat@@1PAEA,_ZN6CCheat15m_aCheatsActiveE
 ?m_bCurrentZoneIsGangArea@CPopCycle@@2_NA,unk_c0bc5c
 ?m_bDontCreateRandomCops@CPopulation@@2_NA,_ZN11CPopulation23m_bDontCreateRandomCopsE
 ?m_bDontCreateRandomGangMembers@CPopulation@@2_NA,_ZN11CPopulation30m_bDontCreateRandomGangMembersE
@@ -45,7 +45,7 @@ name,label
 ?m_nCurrentZoneType@CPopCycle@@2HA,_ZN9CPopCycle18m_nCurrentZoneTypeE
 ?m_nMaxNumCars@CPopCycle@@2PAY11BE@EA,unk_c0e5b8
 ?m_nMaxNumPeds@CPopCycle@@2PAY11BE@EA,unk_c0e798
-?m_nNumPedsInGroup@CPopulation@@2PAFA,unk_c0ecc0
+?m_nNumPedsInGroup@CPopulation@@0PAFA,unk_c0ecc0
 ?m_nPercCops@CPopCycle@@2PAY11BE@EA,unk_c0e018
 ?m_nPercDealers@CPopCycle@@2PAY11BE@EA,unk_c0e3d8
 ?m_nPercGang@CPopCycle@@2PAY11BE@EA,unk_c0e1f8

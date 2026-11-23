@@ -458,7 +458,6 @@ private:
     uint8 m_EventPriorities[ENumCategories];  // 0x060
     uint16 m_EventDurations[ENumCategories];  // 0x07e
     uint32 m_NextTimeToAcceptEvents[ENumCategories];  // 0x0b8
-public:
     uint8 m_bIsActive : 1;  // 0x12c
 private:
     uint8 m_bIgnoreEventsBehindPlayer : 1;
@@ -484,6 +483,7 @@ public:
     void SetIgnoreEventsBehindPlayer(bool);
     float GetEventRadius();
     void SetEventRadius(float);
+private:
     static const uint32 ms_iScanFrequency;
 };
 
@@ -985,6 +985,7 @@ public:
     void RemoveAllInterestingEntities();
     friend class CDecisionMakerTypes;
     bool IsInSeeingRange(CEntity *entity) const;
+private:
     static const uint32 ms_iNumCollisionFramesTolerance;
     static const float ms_iStaticCountColPosToleranceSqr;
 private:

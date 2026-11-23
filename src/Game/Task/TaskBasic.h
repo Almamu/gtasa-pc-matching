@@ -1310,7 +1310,9 @@ class CScriptedBrainTaskStoreEntry
 {
 public:
     CPed *m_pPed;
+private:
     char m_name[8];
+public:
     CTask *m_pTask;
     CScriptedBrainTaskStoreEntry()
         : m_pPed(NULL),

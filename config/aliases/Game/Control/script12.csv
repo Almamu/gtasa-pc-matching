@@ -95,7 +95,7 @@ name,label
 ?m_nCurrentZoneType@CPopCycle@@2HA,_ZN9CPopCycle18m_nCurrentZoneTypeE
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?ms_aInfoForModel@CStreaming@@2PAVCStreamingInfo@@A,_ZN10CStreaming16ms_aInfoForModelE
-?ms_bDisabled@CEntryExitManager@@2_NA,_ZN17CEntryExitManager12ms_bDisabledE
+?ms_bDisabled@CEntryExitManager@@0_NA,_ZN17CEntryExitManager12ms_bDisabledE
 ?ms_cutsceneOffset@CCutsceneMgr@@0VCVector@@A,_ZN12CCutsceneMgr17ms_cutsceneOffsetE
 ?ms_entryExitStackPosn@CEntryExitManager@@2HA,_ZN17CEntryExitManager21ms_entryExitStackPosnE
 ?ms_fGunShotSenseRangeForRiot2@CEventGunShot@@2MA,_ZN13CEventGunShot29ms_fGunShotSenseRangeForRiot2E

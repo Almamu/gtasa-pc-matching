@@ -8,7 +8,7 @@ class CEntity;
 
 class CShotInfo
 {
-public:
+private:
     eWeaponType m_eShotType;
     CVector m_vecShotPosition;
     CVector m_vecShotVelocity;
@@ -18,6 +18,7 @@ public:
     bool m_bShotActive;
     bool m_bSprayPaintDone;
     static float ms_afRandTable[20];
+public:
     static void Initialise();
     static void Shutdown();
     static bool AddShot(CEntity *pEntShotOwner, eWeaponType eShotType, CVector vecInitialPosition,
