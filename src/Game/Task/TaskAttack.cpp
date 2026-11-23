@@ -3547,7 +3547,9 @@ int16 CTaskSimpleFight::ChooseAttackPlayer(CPed *pPed)
                         nChosenMove = MATTACK_GROUND;
                     }
                 }
-                return nChosenMove;
+                // libGTASA has one return (its epilogue on 1647:2, the last line), so this arm clears the flag where
+                // Android's text returns; bLookForTarget stays the DWARF's const 1 either way
+                bLookForTarget = false;
             }
             else
             {
@@ -3583,16 +3585,8 @@ int16 CTaskSimpleFight::ChooseAttackPlayer(CPed *pPed)
                 }
             }
         }
-        // FAKEMATCH (#3818): a return in the store's branch and one after it, where libGTASA has one
-        // `return nChosenMove;` (its epilogue on 1647:2) after Android's `if (fBestHeading > -10.0f)
-        // pPed->m_fDesiredHeading = fBestHeading;`, which is 23 bytes off from +1ac. The original sets ax before the
-        // test and gives the store its own epilogue
         if (fBestHeading > -10.0f)
-        {
             pPed->m_fDesiredHeading = fBestHeading;
-            return nChosenMove;
-        }
-        return nChosenMove;
     }
     return nChosenMove;
 }
