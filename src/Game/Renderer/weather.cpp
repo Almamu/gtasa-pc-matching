@@ -450,7 +450,11 @@ void CWeather::Update()
     WindDir.y = WindClipped * 0.7f;
     WindDir.z = 0.0f;
 
-    // FAKEMATCH (#3324): libGTASA's DWARF declares VarIndex Int32 (line 794); with Int32 the function is 793 bytes off
+    // Accepted as the original's: RV, PC's own code excludes mobile's form
+    // (maintainer, 2026-11-20, #3296; was FAKEMATCH #3324).
+    // libGTASA's DWARF declares VarIndex Int32 (line 794); the original reduces `(VarIndex + n) % 16` with a plain
+    // `and 0xf`, an unsigned remainder, where an Int32 gives cl's signed one (`and 0x8000000f; jns; dec; or -16; inc`,
+    // the form this function uses for its signed `% 64` earlier) and is 793 bytes off
     UInt32 VarIndex;
     float VarInterp, Erratic;
 
