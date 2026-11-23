@@ -5,7 +5,7 @@
     tools/line-diff-fixup.py --failing JSON [--out DIR] [-j N]     the ones a `line-diff.py --json` run couldn't compile
 
 line-diff.py compiles our definition in Android's copy of the unit, where PC-only names (unk_* globals, file statics,
-HUD_X, CReplay, PC's CPad and CCamera members) and PC's spellings (char * for GxtChar *, an int for an enum, a missing
+SCREEN_SCALE_X, CReplay, PC's CPad and CCamera members) and PC's spellings (char * for GxtChar *, an int for an enum, a missing
 bCheckWidget) don't compile. This loops over clang's errors, up to ITER rounds, and
   - declares an undeclared name in a prelude (line-diff's --prelude): its declaration from our own source file (file
     scope, or an extern "C"/namespace block), an enumerator of our headers as its value, an extern or #define of our

@@ -733,7 +733,7 @@ void RenderEffects()
     CPostEffects::Render();
 }
 
-// the scaled sizes go through HUD_X and HUD_Y: written out as `h / 2 + 170.0f * (h / 448.0f)`, cl does each sum's fiadd
+// the scaled sizes go through SCREEN_SCALE_X and SCREEN_SCALE_Y: written out as `h / 2 + 170.0f * (h / 448.0f)`, cl does each sum's fiadd
 // after the first argument's push, and the macro's brackets round the product put it where the original has it
 void Render2dStuff()
 {
@@ -776,25 +776,25 @@ void Render2dStuff()
         if (weaponType == WEAPONTYPE_ROCKET)
         {
             CSprite2d::DrawRect(CRect(0.0f, 0.0f, RsGlobal.screenWidth,
-                                      RsGlobal.screenHeight / 2 - HUD_Y(180.0f)),
+                                      RsGlobal.screenHeight / 2 - SCREEN_SCALE_Y(180.0f)),
                                 black);
-            CSprite2d::DrawRect(CRect(0.0f, RsGlobal.screenHeight / 2 + HUD_Y(170.0f),
+            CSprite2d::DrawRect(CRect(0.0f, RsGlobal.screenHeight / 2 + SCREEN_SCALE_Y(170.0f),
                                       RsGlobal.screenWidth, RsGlobal.screenHeight),
                                 black);
         }
         else
         {
             CSprite2d::DrawRect(CRect(0.0f, 0.0f, RsGlobal.screenWidth,
-                                      RsGlobal.screenHeight / 2 - HUD_Y(210.0f)),
+                                      RsGlobal.screenHeight / 2 - SCREEN_SCALE_Y(210.0f)),
                                 black);
-            CSprite2d::DrawRect(CRect(0.0f, RsGlobal.screenHeight / 2 + HUD_Y(210.0f),
+            CSprite2d::DrawRect(CRect(0.0f, RsGlobal.screenHeight / 2 + SCREEN_SCALE_Y(210.0f),
                                       RsGlobal.screenWidth, RsGlobal.screenHeight),
                                 black);
         }
-        CSprite2d::DrawRect(CRect(0.0f, 0.0f, RsGlobal.screenWidth / 2 - HUD_X(210.0f),
+        CSprite2d::DrawRect(CRect(0.0f, 0.0f, RsGlobal.screenWidth / 2 - SCREEN_SCALE_X(210.0f),
                                   RsGlobal.screenHeight),
                             black);
-        CSprite2d::DrawRect(CRect(RsGlobal.screenWidth / 2 + HUD_X(210.0f), 0.0f,
+        CSprite2d::DrawRect(CRect(RsGlobal.screenWidth / 2 + SCREEN_SCALE_X(210.0f), 0.0f,
                                   RsGlobal.screenWidth, RsGlobal.screenHeight),
                             black);
     }

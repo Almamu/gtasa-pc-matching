@@ -85,13 +85,9 @@ struct RsGlobalType
 
 extern RsGlobalType RsGlobal;
 
-// A size on a 640 x 448 screen scaled to this one, the constant first, then the scale, which keeps cl from folding
-// them. The names are ours (hud.cpp, darkel.cpp, Main.cpp and Radar.cpp read them), and the original's code reads like
-// this
-#define HUD_X(a) ((a) * (RsGlobal.screenWidth / 640.0f))
-#define HUD_Y(a) ((a) * (RsGlobal.screenHeight / 448.0f))
-// The same scale by Android's name (its PostEffects.cpp's, which PostEffects.cpp and Frontend.cpp read), in PC's operand
-// order: Android's RsGlobal.screenWidth / 640.0f * (a) folds the two constants together
+// A size on a 640 x 448 screen scaled to this one, by Android's name (its PostEffects.cpp's; hud.cpp, Radar.cpp,
+// darkel.cpp, Main.cpp, PostEffects.cpp and Frontend.cpp read it), in PC's operand order: the constant first, then the
+// scale, which keeps cl from folding them. Android's RsGlobal.screenWidth / 640.0f * (a) folds the two constants together
 #define SCREEN_SCALE_X(a) ((a) * ((float)RsGlobal.screenWidth / 640.0f))
 #define SCREEN_SCALE_Y(a) ((a) * ((float)RsGlobal.screenHeight / 448.0f))
 

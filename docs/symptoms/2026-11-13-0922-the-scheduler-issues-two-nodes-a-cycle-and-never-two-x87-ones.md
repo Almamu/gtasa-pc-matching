@@ -18,6 +18,6 @@ an x87 instruction and an integer one pushes the integer one to the next cycle, 
 in 109. The original has the faddp first, which needs `push eax` in 107: one more node ready in 106, and the only
 instruction issued in 105 is the `fld` of the shared `screenHeight / 448.0f`, so a pseudo-instruction right after that
 load. **Unconfirmed**, as no source form gave that node: a second pair of brackets round the scale and a `(float)` cast
-leave none after the load, and the sum's terms the other way round changes nothing. HUD_X/HUD_Y as inline functions, or
+leave none after the load, and the sum's terms the other way round changes nothing. SCREEN_SCALE_X/SCREEN_SCALE_Y as inline functions, or
 with the scale through an inline function, fold constants the original keeps apart and break matched functions of the file (8 of them as functions, 15 more
 `DIFFERS` lines with the scale function), so the macros' shape stands.

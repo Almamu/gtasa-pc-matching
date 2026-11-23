@@ -12,6 +12,6 @@ pushes. A single bracket anywhere gave 11-16 masked, none exact.
 the next region, then score the grid (`tools/rank-drafts.py`, about 3 s per variant). 58a330 needed exactly k1 = 3 and
 k2 = 5. With k2 = 4, 6 or 7 it still failed. Only how many nodes sit in each region mattered, not where: every 3 + 5
 placement tried matched. Brackets past the last cut (the fourth quarter) change nothing. Brackets round a bare
-`RsGlobal.screenHeight - HUD_Y(104.0f)` prefix added no node, because it's a shared temp. From the sched log, read
+`RsGlobal.screenHeight - SCREEN_SCALE_Y(104.0f)` prefix added no node, because it's a shared temp. From the sched log, read
 which quarter's nodes fall in which region before you choose the places. Tag the brackets unless something backs them
 (#2776).
