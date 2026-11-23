@@ -883,3 +883,9 @@ unk_b7342f,__placed_db72cb0,1919
 unk_b73430,__placed_db72cb0,1920
 unk_b73431,__placed_db72cb0,1921
 unk_b73432,__placed_db72cb0,1922
+CPad__DPadDownJustDown,__placed_f53eea0,0
+CPad__DPadLeftJustDown,__placed_f53eee0,0
+CPad__DPadUpJustDown,__placed_f53ee60,0
+loc_53ee74,__placed_f53ee60,20
+loc_53eeb4,__placed_f53eea0,20
+loc_53eef4,__placed_f53eee0,20
