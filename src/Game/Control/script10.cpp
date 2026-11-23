@@ -81,31 +81,13 @@
 // DamageMgr.cpp
 extern const float DAMAGE_THESHOLD;
 
+const float default_object_activation_range = 5.0f;
+
 void CTheScripts::ClearAllSuppressedCarModels()
 {
     UInt8 loop;
     for (loop = 0; loop < 40; loop++)
         SuppressedVehicleModels[loop] = -1;
-}
-
-void CTheScripts::RemoveFromWaitingForScriptBrainArray(CEntity *pEntity, Int16 ScriptBrainToLoad)
-{
-    Int16 loop;
-
-    for (loop = 0; loop < 150; loop++)
-    {
-        if (EntitiesWaitingForScriptBrain[loop].pEntity == pEntity)
-        {
-            // PC has no IsMissionLoad test here, as Android has
-            if (EntitiesWaitingForScriptBrain[loop].ScriptBrainIndex == ScriptBrainToLoad)
-            {
-                // PC tests and calls through the entry, where Android uses pEntity
-                CLEAR_REFERENCE(EntitiesWaitingForScriptBrain[loop].pEntity);
-                EntitiesWaitingForScriptBrain[loop].pEntity = NULL;
-                EntitiesWaitingForScriptBrain[loop].ScriptBrainIndex = -1;
-            }
-        }
-    }
 }
 
 void CRunningScript::ScriptTaskPickUpObject(Int32 CurrCommand)
@@ -284,8 +266,6 @@ CScriptsForBrains::CScriptsForBrains()
 {
     Init();
 }
-
-const float default_object_activation_range = 5.0f;
 
 void CScriptsForBrains::Init()
 {
@@ -523,64 +503,22 @@ void CScriptsForBrains::CheckIfNewEntityNeedsScript(CEntity *pNewEntity, Int8 Br
     }
 }
 
-void CScriptsForBrains::StartOrRequestNewStreamedScriptBrain(UInt8 ScriptBrainIndex, CEntity *pEntity, Int8 BrainType,
-                                                             Bool8 bFirstTime)
+void CTheScripts::RemoveFromWaitingForScriptBrainArray(CEntity *pEntity, Int16 ScriptBrainToLoad)
 {
-    if (bFirstTime)
-    {
-        if (!ScriptBrainArray[ScriptBrainIndex].bBrainActive)
-            return;
+    Int16 loop;
 
-        switch (BrainType)
-        {
-        case PED_STREAMED:
-        case CODE_PED:
-            if (((CPed *)pEntity)->m_nPedFlags.bHasAScriptBrain ||
-                ((CPed *)pEntity)->m_nPedFlags.bWaitingForScriptBrainToLoad)
-                return;
-            break;
-        case OBJECT_STREAMED:
-        case CODE_OBJECT:
-            if (((CObject *)pEntity)->m_nObjectFlags.ScriptBrainStatus != CObject::OBJECT_DOESNT_USE_SCRIPT_BRAIN)
-                return;
-            break;
-        }
-    }
-
-    if (BrainType == OBJECT_STREAMED)
+    for (loop = 0; loop < 150; loop++)
     {
-        if (bFirstTime)
+        if (EntitiesWaitingForScriptBrain[loop].pEntity == pEntity)
         {
-            ((CObject *)pEntity)->StreamedScriptBrainToLoad = ScriptBrainIndex;
-            ((CObject *)pEntity)->m_nObjectFlags.ScriptBrainStatus = CObject::OBJECT_SCRIPT_BRAIN_NOT_LOADED;
-            CTheScripts::AddToWaitingForScriptBrainArray(pEntity, ScriptBrainIndex);
-        }
-        else
-        {
-            ((CObject *)pEntity)->m_nObjectFlags.ScriptBrainStatus = CObject::OBJECT_WAITING_FOR_SCRIPT_BRAIN_TO_LOAD;
-        }
-    }
-
-    if (CStreaming::HasScriptLoaded(ScriptBrainArray[ScriptBrainIndex].StreamedScriptIndex))
-    {
-        StartNewStreamedScriptBrain(ScriptBrainIndex, pEntity, false);
-    }
-    else
-    {
-        CStreaming::RequestScript(ScriptBrainArray[ScriptBrainIndex].StreamedScriptIndex, STRFLAG_MISSION_REQUIRED);
-
-        switch (BrainType)
-        {
-        case PED_STREAMED:
-        case CODE_PED:
-        case CODE_OBJECT:  // original bug: an object brain written to as a ped (the switch above treats it as an object)
-            if (bFirstTime)
+            // PC has no IsMissionLoad test here, as Android has
+            if (EntitiesWaitingForScriptBrain[loop].ScriptBrainIndex == ScriptBrainToLoad)
             {
-                ((CPed *)pEntity)->StreamedScriptBrainToLoad = ScriptBrainIndex;
-                ((CPed *)pEntity)->m_nPedFlags.bWaitingForScriptBrainToLoad = true;
-                CTheScripts::AddToWaitingForScriptBrainArray(pEntity, ScriptBrainIndex);
+                // PC tests and calls through the entry, where Android uses pEntity
+                CLEAR_REFERENCE(EntitiesWaitingForScriptBrain[loop].pEntity);
+                EntitiesWaitingForScriptBrain[loop].pEntity = NULL;
+                EntitiesWaitingForScriptBrain[loop].ScriptBrainIndex = -1;
             }
-            break;
         }
     }
 }
@@ -611,16 +549,6 @@ void CScriptsForBrains::StartNewStreamedScriptBrain(UInt8 ScriptBrainIndex, CEnt
         ((CObject *)pEntity)->m_nObjectFlags.ScriptBrainStatus = CObject::OBJECT_RUNNING_SCRIPT_BRAIN;
         break;
     }
-}
-
-void CScriptsForBrains::StartOrRequestNewStreamedScriptBrainWithThisName(const Char *pScriptName, CEntity *pEntity,
-                                                                         Int8 BrainType)
-{
-    Int16 ScriptBrainIndex;
-
-    ScriptBrainIndex = GetIndexOfScriptBrainWithThisName(pScriptName, BrainType);
-    if (ScriptBrainIndex >= 0)
-        StartOrRequestNewStreamedScriptBrain(ScriptBrainIndex, pEntity, BrainType, true);
 }
 
 void CScriptsForBrains::StartAttractorScriptBrainWithThisName(const Char *pScriptName, CEntity *pEntity,
@@ -1942,6 +1870,78 @@ Int8 CRunningScript::ProcessCommands1900To1999(Int32 CurrCommand)
         return 0;
     }
     return -1;
+}
+
+void CScriptsForBrains::StartOrRequestNewStreamedScriptBrain(UInt8 ScriptBrainIndex, CEntity *pEntity, Int8 BrainType,
+                                                             Bool8 bFirstTime)
+{
+    if (bFirstTime)
+    {
+        if (!ScriptBrainArray[ScriptBrainIndex].bBrainActive)
+            return;
+
+        switch (BrainType)
+        {
+        case PED_STREAMED:
+        case CODE_PED:
+            if (((CPed *)pEntity)->m_nPedFlags.bHasAScriptBrain ||
+                ((CPed *)pEntity)->m_nPedFlags.bWaitingForScriptBrainToLoad)
+                return;
+            break;
+        case OBJECT_STREAMED:
+        case CODE_OBJECT:
+            if (((CObject *)pEntity)->m_nObjectFlags.ScriptBrainStatus != CObject::OBJECT_DOESNT_USE_SCRIPT_BRAIN)
+                return;
+            break;
+        }
+    }
+
+    if (BrainType == OBJECT_STREAMED)
+    {
+        if (bFirstTime)
+        {
+            ((CObject *)pEntity)->StreamedScriptBrainToLoad = ScriptBrainIndex;
+            ((CObject *)pEntity)->m_nObjectFlags.ScriptBrainStatus = CObject::OBJECT_SCRIPT_BRAIN_NOT_LOADED;
+            CTheScripts::AddToWaitingForScriptBrainArray(pEntity, ScriptBrainIndex);
+        }
+        else
+        {
+            ((CObject *)pEntity)->m_nObjectFlags.ScriptBrainStatus = CObject::OBJECT_WAITING_FOR_SCRIPT_BRAIN_TO_LOAD;
+        }
+    }
+
+    if (CStreaming::HasScriptLoaded(ScriptBrainArray[ScriptBrainIndex].StreamedScriptIndex))
+    {
+        StartNewStreamedScriptBrain(ScriptBrainIndex, pEntity, false);
+    }
+    else
+    {
+        CStreaming::RequestScript(ScriptBrainArray[ScriptBrainIndex].StreamedScriptIndex, STRFLAG_MISSION_REQUIRED);
+
+        switch (BrainType)
+        {
+        case PED_STREAMED:
+        case CODE_PED:
+        case CODE_OBJECT:  // original bug: an object brain written to as a ped (the switch above treats it as an object)
+            if (bFirstTime)
+            {
+                ((CPed *)pEntity)->StreamedScriptBrainToLoad = ScriptBrainIndex;
+                ((CPed *)pEntity)->m_nPedFlags.bWaitingForScriptBrainToLoad = true;
+                CTheScripts::AddToWaitingForScriptBrainArray(pEntity, ScriptBrainIndex);
+            }
+            break;
+        }
+    }
+}
+
+void CScriptsForBrains::StartOrRequestNewStreamedScriptBrainWithThisName(const Char *pScriptName, CEntity *pEntity,
+                                                                         Int8 BrainType)
+{
+    Int16 ScriptBrainIndex;
+
+    ScriptBrainIndex = GetIndexOfScriptBrainWithThisName(pScriptName, BrainType);
+    if (ScriptBrainIndex >= 0)
+        StartOrRequestNewStreamedScriptBrain(ScriptBrainIndex, pEntity, BrainType, true);
 }
 
 void CTheScripts::ProcessWaitingForScriptBrainArray()

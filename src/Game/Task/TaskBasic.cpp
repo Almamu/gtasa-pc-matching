@@ -59,6 +59,36 @@
 // Android's, the first of the file's own .rdata after the header constants (86db24)
 const int CTaskSimpleStandStill::ms_iStandStillTime = 20000;
 
+const int CTaskComplexSitDownThenIdleThenStandUp::ms_iDuration = 20000;
+
+const float CTaskSimpleWaitForBus::ms_fBoardBusThresholdSpeed = 0.005f;
+
+// libGTASA's rows put all of CreateFirstSubTask's test (TaskBasic.cpp:6368) at one column, the condition's start, where a
+// written-out `&&` has a row at the `&&` for its second compare: a macro (placeholder name). Android writes it as a `&`,
+// which cl compiles to both compares and an and; PC's bytes are the `&&`'s branches
+#define UNK_MACRO_6354D0(progress, task) ((progress) != -1 && (task) != NULL)
+
+// Android's, right before ms_taskSequence (its TaskBasic.cpp:2237): the file's one plain zero global, so it opens the
+// file's .bss (c17898), ahead of the header constants
+bool CTaskSequences::ms_bIsOpened[MAX_NUM_SEQUENCE_TASKS];
+// ahead of ms_entries, as the original has it first (c178f0); its constructor makes it a dynamically initialised
+// one, which come in the order they were first met
+CTaskComplexSequence CTaskSequences::ms_taskSequence[MAX_NUM_SEQUENCE_TASKS];
+CScriptedBrainTaskStoreEntry CScriptedBrainTaskStore::ms_entries[MAX_SCRIPTED_BRAIN_STORE_SIZE];
+
+const int CTaskSimpleWaitForPizza::ms_iPizzaWaitTime = 2000;
+
+int CTaskSequences::ms_iActiveSequence = -1;
+
+// Android's: nothing on PC reads it, but the original's .rdata has it (86db34)
+const int CTaskComplexUsePairedAttractor::ms_iUseAttractorAloneTime = 10000;
+
+const int CTaskComplexOnFire::ms_iMaxFleeTime = 100000;
+const float CTaskComplexOnFire::ms_fSafeDistance = 1000.0f;
+const float CTaskComplexOnFire::ms_fHealthRate = 500.0f;
+
+const int CTaskSimplePlayerOnFire::ms_iOnFireTime = 5000;
+
 CTaskSimpleStandStill::CTaskSimpleStandStill(const int iDuration, const bool bForever, const bool bTillStopped,
                                              float fIdleBlendDelta)
     : m_iDuration(iDuration),
@@ -968,8 +998,6 @@ CTask *CTaskComplexObserveTrafficLights::ControlSubTask(CPed *pPed)
     return m_pSubTask;
 }
 
-const int CTaskComplexSitDownThenIdleThenStandUp::ms_iDuration = 20000;
-
 CTaskComplexObserveTrafficLightsAndAchieveHeading::CTaskComplexObserveTrafficLightsAndAchieveHeading(
     const int iDuration, const float fTargetHeading)
     : m_iDuration(iDuration),
@@ -1497,6 +1525,33 @@ CTaskSimpleWaitForBus::~CTaskSimpleWaitForBus()
 {
 }
 
+bool CTaskSimpleWaitForBus::ProcessPed(CPed *pPed)
+{
+    CEntity **pVehicles = pPed->GetPedIntelligence()->GetNearbyVehicles();
+    const int N = CEntityScanner::MAX_NUM_ENTITIES;
+    int i = 0;
+    for (i = 0; i < N; i++)
+    {
+        CEntity *p = pVehicles[i];
+        if (p)
+        {
+            CVehicle *pVehicle = (CVehicle *)p;
+            if (pVehicle->m_nVehicleFlags.bIsBus)
+            {
+                // a bus that has (nearly) stopped, with a seat free
+                CVehicle *pBus = pVehicle;
+                if (pBus->m_vecMoveSpeed.MagnitudeSqr() < ms_fBoardBusThresholdSpeed * ms_fBoardBusThresholdSpeed &&
+                    pBus->m_nNumPassengers < pBus->m_nMaxPassengers - 1)
+                {
+                    m_pBus = pBus;
+                    return true;
+                }
+            }
+        }
+    }
+    return false;
+}
+
 CTaskSimpleWaitForPizza::CTaskSimpleWaitForPizza()
     : m_timer()
 {
@@ -1504,6 +1559,13 @@ CTaskSimpleWaitForPizza::CTaskSimpleWaitForPizza()
 
 CTaskSimpleWaitForPizza::~CTaskSimpleWaitForPizza()
 {
+}
+
+bool CTaskSimpleWaitForPizza::ProcessPed(CPed *pPed)
+{
+    if (!m_timer.IsSet())
+        m_timer.Set(CTimer::GetTimeInMilliseconds(), ms_iPizzaWaitTime);
+    return m_timer.IsOutOfTime();
 }
 
 CTaskComplexSequence::CTaskComplexSequence()
@@ -1620,6 +1682,59 @@ void CTaskComplexSequence::AddTask(const int index, CTask *pTask)
         delete pTask;
 }
 
+void CTaskSequences::Init()
+{
+    ms_iActiveSequence = -1;
+    int i;
+    for (i = 0; i < MAX_NUM_SEQUENCE_TASKS; i++)
+    {
+        ms_bIsOpened[i] = false;
+        ms_taskSequence[i].Flush();
+    }
+}
+
+void CTaskSequences::CleanUpForShutdown()
+{
+    int i;
+    for (i = 0; i < MAX_NUM_SEQUENCE_TASKS; i++)
+    {
+        ms_bIsOpened[i] = false;
+        ms_taskSequence[i].Flush();
+    }
+}
+
+int32 CTaskSequences::GetAvailableSlot(Bool8 bSequenceForMission)
+{
+    int32 iSequenceID = -1;
+    int32 i;
+    int32 StartIndex, EndIndex;
+    // the first half of the slots is for ambient sequences, the second for missions'
+    if (bSequenceForMission)
+    {
+        StartIndex = MAX_NUM_SEQUENCE_TASKS / 2;
+        EndIndex = MAX_NUM_SEQUENCE_TASKS;
+    }
+    else
+    {
+        StartIndex = 0;
+        EndIndex = MAX_NUM_SEQUENCE_TASKS / 2;
+    }
+
+    for (i = StartIndex; i < EndIndex; i++)
+    {
+        if (!ms_bIsOpened[i])
+        {
+            const CTaskComplexSequence &sequence = ms_taskSequence[i];
+            if (sequence.IsEmpty())
+            {
+                iSequenceID = i;
+                break;
+            }
+        }
+    }
+    return iSequenceID;
+}
+
 CTaskComplexBeInGroup::CTaskComplexBeInGroup(const int iGroupID, const bool bIsLeader)
     : m_iGroupID(iGroupID),
       m_bIsLeader(bIsLeader),
@@ -1670,35 +1785,6 @@ CTask *CTaskComplexBeInGroup::CreateNextSubTask(CPed *pPed)
     m_pTaskMainGroup = NULL;
     m_iTaskMainGroupType = CTaskTypes::TASK_NONE;
     return NULL;
-}
-
-const float CTaskSimpleWaitForBus::ms_fBoardBusThresholdSpeed = 0.005f;
-
-bool CTaskSimpleWaitForBus::ProcessPed(CPed *pPed)
-{
-    CEntity **pVehicles = pPed->GetPedIntelligence()->GetNearbyVehicles();
-    const int N = CEntityScanner::MAX_NUM_ENTITIES;
-    int i = 0;
-    for (i = 0; i < N; i++)
-    {
-        CEntity *p = pVehicles[i];
-        if (p)
-        {
-            CVehicle *pVehicle = (CVehicle *)p;
-            if (pVehicle->m_nVehicleFlags.bIsBus)
-            {
-                // a bus that has (nearly) stopped, with a seat free
-                CVehicle *pBus = pVehicle;
-                if (pBus->m_vecMoveSpeed.MagnitudeSqr() < ms_fBoardBusThresholdSpeed * ms_fBoardBusThresholdSpeed &&
-                    pBus->m_nNumPassengers < pBus->m_nMaxPassengers - 1)
-                {
-                    m_pBus = pBus;
-                    return true;
-                }
-            }
-        }
-    }
-    return false;
 }
 
 CTask *CTaskComplexBeInGroup::CreateFirstSubTask(CPed *pPed)
@@ -1897,6 +1983,45 @@ CTaskComplexOnFire::~CTaskComplexOnFire()
 {
 }
 
+// libGTASA's braced form: its DWARF puts pInflictor, fDamage and damageResponseCalculator in a block (4773-4781, block
+// from 4775), and the body's rows are one tab deeper (4775:7/:13, 4782:28, the block's `}` at 4783:2), as an r15c
+// splice of this form into Android's file gives them. The test is a bit-field (4771:5, one column): `!` and `== false`
+// give the same rows, so the spelling is undetermined
+void CTaskComplexOnFire::ComputeFireDamage(CPed *pPed, CPedDamageResponse &damageResponse)
+{
+    if (!pPed->m_nPhysicalFlags.bNotDamagedByFlames)
+    {
+        CEntity *pInflictor = NULL;
+        if (pPed->m_pFire)
+            pInflictor = pPed->m_pFire->m_pEntityStartedFire;
+        const float fDamage = CTimer::GetTimeStep() * pPed->FireDamageMultiplier * ms_fHealthRate / 1000.0f;
+        CPedDamageResponseCalculator damageResponseCalculator(pInflictor, fDamage, WEAPONTYPE_FLAMETHROWER,
+                                                              PED_SPHERE_CHEST, false);
+        damageResponseCalculator.ComputeDamageResponse(pPed, damageResponse, false);
+    }
+}
+
+CTask *CTaskComplexOnFire::CreateSubTask(const int iSubTaskType) const
+{
+    CTask *pSubTask = NULL;
+    switch (iSubTaskType)
+    {
+    case CTaskTypes::TASK_COMPLEX_SMART_FLEE_ENTITY:
+        pSubTask = new CTaskComplexSmartFleeEntity(FindPlayerPed(), false, ms_fSafeDistance, ms_iMaxFleeTime,
+                                                   CTaskComplexSmartFleeEntity::ms_iEntityPosCheckPeriod,
+                                                   CTaskComplexSmartFleeEntity::ms_fEntityPosChangeThreshold);
+        break;
+    case CTaskTypes::TASK_COMPLEX_DIE:
+        pSubTask = new CTaskComplexDie(WEAPONTYPE_UNARMED, ANIM_STD_PED, ANIM_STD_KO_FRONT, 4.0f, 0.0f, false, false, 0,
+                                       false);
+        break;
+    case CTaskTypes::TASK_FINISHED:
+        pSubTask = NULL;
+        break;
+    }
+    return pSubTask;
+}
+
 CTaskSimplePlayerOnFire::CTaskSimplePlayerOnFire()
     : m_timer(),
       m_bAddedDamageEvent(false)
@@ -1905,6 +2030,51 @@ CTaskSimplePlayerOnFire::CTaskSimplePlayerOnFire()
 
 CTaskSimplePlayerOnFire::~CTaskSimplePlayerOnFire()
 {
+}
+
+bool CTaskSimplePlayerOnFire::ProcessPed(CPed *pPed)
+{
+    if (!m_timer.IsSet())
+        m_timer.Set(CTimer::GetTimeInMilliseconds(), ms_iOnFireTime);
+
+    if (!pPed->m_pFire)
+        return true;
+
+    if (m_timer.IsOutOfTime() || pPed->GetPedIntelligence()->GetTaskSwim())
+    {
+        pPed->m_pFire->Extinguish();
+        return true;
+    }
+
+    if (CWorld::Players[0].pPed == pPed && CWorld::Players[0].FireProof)
+        return false;
+    else
+    {
+        CPedDamageResponse damageResponse;
+        CTaskComplexOnFire::ComputeFireDamage(pPed, damageResponse);
+        if (damageResponse.m_bKilled)
+        {
+            if (!m_bAddedDamageEvent)
+            {
+                if (CLocalisation::PedsOnFire())
+                    pPed->Say(CONTEXT_GLOBAL_PAIN_ON_FIRE, 0, 0.1f, false, false, false);
+                CEventDamage event(NULL, CTimer::GetTimeInMilliseconds(), WEAPONTYPE_FLAMETHROWER, PED_SPHERE_CHEST, 0,
+                                   false, pPed->m_nPedFlags.bInVehicle);
+                event.m_pedDamageResponse = damageResponse;
+                pPed->GetPedIntelligence()->AddEvent(event, false);
+                m_bAddedDamageEvent = true;
+                return false;
+            }
+            else
+                return true;
+        }
+        else
+        {
+            if (CLocalisation::PedsOnFire())
+                pPed->Say(CONTEXT_GLOBAL_PAIN_ON_FIRE, 0, 0.1f, false, false, false);
+        }
+    }
+    return false;
 }
 
 bool CTaskSimpleTogglePedThreatScanner::ProcessPed(CPed *pPed)
@@ -2086,14 +2256,93 @@ void CTaskSimpleIKChain::BlendOut(int32 blendOutTime)
     m_isBlendingOut = true;
 }
 
-// libGTASA's rows put all of CreateFirstSubTask's test (TaskBasic.cpp:6368) at one column, the condition's start, where a
-// written-out `&&` has a row at the `&&` for its second compare: a macro (placeholder name). Android writes it as a `&`,
-// which cl compiles to both compares and an and; PC's bytes are the `&&`'s branches
-#define UNK_MACRO_6354D0(progress, task) ((progress) != -1 && (task) != NULL)
-
 IKChain_c *CTaskSimpleIKChain::GetIKChain()
 {
     return m_pIKChain;
+}
+
+bool CTaskSimpleIKChain::ProcessPed(CPed *pPed)
+{
+    int32 currTime = CTimer::GetTimeInMilliseconds();
+    int32 timeStep = (int32)(CTimer::GetTimeStepInSeconds() * 1000.0f);
+
+    if (m_pIKChain == NULL)
+    {
+        if (m_nonNullEntity && m_pEntity == NULL)
+            return true;
+        if (!CreateIKChain(pPed))
+            return true;
+        int32 currTime = CTimer::GetTimeInMilliseconds();
+        // FAKEMATCH (#2515): the original's rows for this test (TaskBasic.cpp:5207, columns 6 and 10) are those of
+        // Android's `m_endTime = m_time; if (m_time != -1) m_endTime += currTime;`, where this if/else gives one row at
+        // the condition; that form, and a ternary, are 243 bytes off, as cl stores m_endTime in each arm here
+        if (m_time == -1)
+            m_endTime = m_time;
+        else
+            m_endTime = m_time + currTime;
+        m_targetBlend = 1.0f;
+        m_targetTime = currTime + m_blendTime;
+        m_pIKChain->SetBlend(m_blend);
+    }
+    else
+    {
+        if (m_time != -1 && currTime > m_endTime)
+        {
+            g_ikChainMan.RemoveIKChain(m_pIKChain);
+            m_pIKChain = NULL;
+            return true;
+        }
+        if (m_nonNullEntity && m_pEntity == NULL)
+        {
+            m_nonNullEntity = false;
+            m_pIKChain->UpdateTarget(false);
+            BlendOut(250);
+        }
+        if (m_time != -1 && currTime >= m_endTime - m_blendTime)
+        {
+            m_targetBlend = 0.0f;
+            m_targetTime = m_endTime;
+        }
+        if (currTime > m_targetTime)
+        {
+            m_blend = m_targetBlend;
+        }
+        else
+        {
+            float d = (float)(timeStep) / (float)(m_targetTime - currTime - timeStep);
+            if (d > 1.0f)
+                d = 1.0f;
+            m_blend += (m_targetBlend - m_blend) * d;
+        }
+        m_pIKChain->SetBlend(m_blend);
+    }
+    return false;
+}
+
+CTaskSimpleIKLookAt::CTaskSimpleIKLookAt(char *idString, CEntity *pEntity, int32 time, int32 offsetBoneTag,
+                                         RwV3d offsetPos, bool8 useTorso, float speed, int32 blendTime, int32 priority)
+{
+    RwV3d dir = {0.0f, 0.05f, 0.0f};
+    m_pIKChain = NULL;
+    m_time = time;
+    m_blendTime = blendTime;
+    m_effectorBoneTag = BONETAG_HEAD;
+    m_effectorVec = dir;
+    m_pEntity = pEntity;
+    m_offsetBoneTag = offsetBoneTag;
+    m_offsetPos = offsetPos;
+    m_speed = speed;
+    m_useTorso = useTorso;
+    m_blend = 0.0f;
+    m_priority = priority;
+    m_isBlendingOut = false;
+    if (m_pEntity)
+    {
+        REGISTER_REFERENCE(m_pEntity, &m_pEntity);
+        m_nonNullEntity = true;
+    }
+    else
+        m_nonNullEntity = false;
 }
 
 CTaskSimpleIKLookAt::~CTaskSimpleIKLookAt()
@@ -2127,6 +2376,41 @@ bool8 CTaskSimpleIKLookAt::CreateIKChain(CPed *pPed)
     return true;
 }
 
+void CTaskSimpleIKLookAt::UpdateLookAtInfo(char *idString, CPed *pPed, CEntity *pEntity, int32 time,
+                                           int32 offsetBoneTag, RwV3d offsetPos, bool8 useTorso, float speed,
+                                           int32 blendTime, int32 priority)
+{
+    if (m_pEntity)
+        CLEAN_UP_REFERENCE(m_pEntity, &m_pEntity);
+    m_pEntity = pEntity;
+    if (pEntity)
+    {
+        REGISTER_REFERENCE(pEntity, &m_pEntity);
+        m_nonNullEntity = true;
+    }
+    else
+        m_nonNullEntity = false;
+    m_offsetBoneTag = offsetBoneTag;
+    m_offsetPos = offsetPos;
+    m_speed = speed;
+    m_useTorso = useTorso;
+    m_time = time;
+    m_blendTime = blendTime;
+
+    int32 currTime = CTimer::GetTimeInMilliseconds();
+    m_endTime = currTime + m_time;
+    m_targetBlend = 1.0f;
+    m_targetTime = currTime + m_blendTime;
+    m_isBlendingOut = false;
+
+    if (m_pIKChain)
+    {
+        m_pIKChain->UpdateEntity(m_pEntity);
+        m_pIKChain->UpdateOffset(m_offsetBoneTag, m_offsetPos);
+        m_pIKChain->UpdateTarget(true);
+    }
+}
+
 CEntity *CTaskSimpleIKLookAt::GetLookAtEntity()
 {
     return m_pEntity;
@@ -2137,58 +2421,38 @@ CVector CTaskSimpleIKLookAt::GetLookAtOffset()
     return CVector(m_offsetPos);
 }
 
-CTaskSimpleIKPointArm::~CTaskSimpleIKPointArm()
+CTaskSimpleIKPointArm::CTaskSimpleIKPointArm(char *idString, int32 armId, CEntity *pEntity, int32 offsetBoneTag,
+                                             RwV3d offsetPos, float speed, int32 blendTime)
 {
-}
+    RwV3d dir = {0.05f, 0.0f, 0.0f};
 
-// Android's, right before ms_taskSequence (its TaskBasic.cpp:2237): the file's one plain zero global, so it opens the
-// file's .bss (c17898), ahead of the header constants
-bool CTaskSequences::ms_bIsOpened[MAX_NUM_SEQUENCE_TASKS];
-// ahead of ms_entries, as the original has it first (c178f0); its constructor makes it a dynamically initialised
-// one, which come in the order they were first met
-CTaskComplexSequence CTaskSequences::ms_taskSequence[MAX_NUM_SEQUENCE_TASKS];
-CScriptedBrainTaskStoreEntry CScriptedBrainTaskStore::ms_entries[MAX_SCRIPTED_BRAIN_STORE_SIZE];
+    m_armId = armId;
 
-void CTaskSequences::CleanUpForShutdown()
-{
-    int i;
-    for (i = 0; i < MAX_NUM_SEQUENCE_TASKS; i++)
+    m_pIKChain = NULL;
+    m_blendTime = blendTime;
+    if (m_armId == 0)
+        m_effectorBoneTag = BONETAG_R_HAND;
+    else
+        m_effectorBoneTag = BONETAG_L_HAND;
+    m_effectorVec = dir;
+    m_pEntity = pEntity;
+    m_offsetBoneTag = offsetBoneTag;
+    m_offsetPos = offsetPos;
+    m_speed = speed;
+    m_blend = 0.0f;
+    m_time = 999999;
+    m_isBlendingOut = false;
+    if (m_pEntity)
     {
-        ms_bIsOpened[i] = false;
-        ms_taskSequence[i].Flush();
-    }
-}
-
-int32 CTaskSequences::GetAvailableSlot(Bool8 bSequenceForMission)
-{
-    int32 iSequenceID = -1;
-    int32 i;
-    int32 StartIndex, EndIndex;
-    // the first half of the slots is for ambient sequences, the second for missions'
-    if (bSequenceForMission)
-    {
-        StartIndex = MAX_NUM_SEQUENCE_TASKS / 2;
-        EndIndex = MAX_NUM_SEQUENCE_TASKS;
+        REGISTER_REFERENCE(m_pEntity, &m_pEntity);
+        m_nonNullEntity = true;
     }
     else
-    {
-        StartIndex = 0;
-        EndIndex = MAX_NUM_SEQUENCE_TASKS / 2;
-    }
+        m_nonNullEntity = false;
+}
 
-    for (i = StartIndex; i < EndIndex; i++)
-    {
-        if (!ms_bIsOpened[i])
-        {
-            const CTaskComplexSequence &sequence = ms_taskSequence[i];
-            if (sequence.IsEmpty())
-            {
-                iSequenceID = i;
-                break;
-            }
-        }
-    }
-    return iSequenceID;
+CTaskSimpleIKPointArm::~CTaskSimpleIKPointArm()
+{
 }
 
 CTask *CTaskSimpleIKPointArm::Clone() const
@@ -2218,6 +2482,36 @@ bool8 CTaskSimpleIKPointArm::CreateIKChain(CPed *pPed)
     if (m_pIKChain == NULL)
         return false;
     return true;
+}
+
+void CTaskSimpleIKPointArm::UpdatePointArmInfo(char *idString, CEntity *pEntity, int32 offsetBoneTag, RwV3d offsetPos,
+                                               float speed, int32 blendTime)
+{
+    if (m_pEntity)
+        CLEAN_UP_REFERENCE(m_pEntity, &m_pEntity);
+    m_pEntity = pEntity;
+    if (pEntity)
+    {
+        REGISTER_REFERENCE(pEntity, &m_pEntity);
+        m_nonNullEntity = true;
+    }
+    else
+        m_nonNullEntity = false;
+    m_offsetBoneTag = offsetBoneTag;
+    m_offsetPos = offsetPos;
+    m_speed = speed;
+    m_blendTime = blendTime;
+    int32 currTime = CTimer::GetTimeInMilliseconds();
+    m_endTime = currTime + 999999;
+    m_targetBlend = 1.0f;
+    m_targetTime = currTime + blendTime;
+    m_isBlendingOut = false;
+    if (m_pIKChain)
+    {
+        m_pIKChain->UpdateEntity(m_pEntity);
+        m_pIKChain->UpdateOffset(m_offsetBoneTag, m_offsetPos);
+        m_pIKChain->UpdateTarget(true);
+    }
 }
 
 CEntity *CTaskSimpleIKPointArm::GetPointAtEntity()
@@ -2284,15 +2578,6 @@ bool CTaskSimpleTriggerLookAt::ProcessPed(CPed *pPed)
 
 CTaskSimpleClearLookAt::CTaskSimpleClearLookAt()
 {
-}
-
-const int CTaskSimpleWaitForPizza::ms_iPizzaWaitTime = 2000;
-
-bool CTaskSimpleWaitForPizza::ProcessPed(CPed *pPed)
-{
-    if (!m_timer.IsSet())
-        m_timer.Set(CTimer::GetTimeInMilliseconds(), ms_iPizzaWaitTime);
-    return m_timer.IsOutOfTime();
 }
 
 CTaskSimpleClearLookAt::~CTaskSimpleClearLookAt()
@@ -2419,19 +2704,6 @@ bool CTaskComplexUseMobilePhone::MakeAbortable(CPed *pPed, const int iPriority, 
         if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_PHONE_OUT)
             m_pSubTask->MakeAbortable(pPed, iPriority, pEvent);
         return false;
-    }
-}
-
-int CTaskSequences::ms_iActiveSequence = -1;
-
-void CTaskSequences::Init()
-{
-    ms_iActiveSequence = -1;
-    int i;
-    for (i = 0; i < MAX_NUM_SEQUENCE_TASKS; i++)
-    {
-        ms_bIsOpened[i] = false;
-        ms_taskSequence[i].Flush();
     }
 }
 
@@ -2605,9 +2877,6 @@ CTask *CTaskComplexUseGoggles::ControlSubTask(CPed *pPed)
     }
     return pReturnTask;
 }
-
-// Android's: nothing on PC reads it, but the original's .rdata has it (86db34)
-const int CTaskComplexUsePairedAttractor::ms_iUseAttractorAloneTime = 10000;
 
 CTaskComplexInWater::CTaskComplexInWater()
 {
@@ -2960,275 +3229,6 @@ CTask *CTaskComplexUseAttractor::Clone() const
 CTask *CTaskComplexUsePairedAttractor::Clone() const
 {
     return new CTaskComplexUsePairedAttractor(m_pPedAttractor);
-}
-
-const int CTaskComplexOnFire::ms_iMaxFleeTime = 100000;
-const float CTaskComplexOnFire::ms_fSafeDistance = 1000.0f;
-const float CTaskComplexOnFire::ms_fHealthRate = 500.0f;
-
-// libGTASA's braced form: its DWARF puts pInflictor, fDamage and damageResponseCalculator in a block (4773-4781, block
-// from 4775), and the body's rows are one tab deeper (4775:7/:13, 4782:28, the block's `}` at 4783:2), as an r15c
-// splice of this form into Android's file gives them. The test is a bit-field (4771:5, one column): `!` and `== false`
-// give the same rows, so the spelling is undetermined
-void CTaskComplexOnFire::ComputeFireDamage(CPed *pPed, CPedDamageResponse &damageResponse)
-{
-    if (!pPed->m_nPhysicalFlags.bNotDamagedByFlames)
-    {
-        CEntity *pInflictor = NULL;
-        if (pPed->m_pFire)
-            pInflictor = pPed->m_pFire->m_pEntityStartedFire;
-        const float fDamage = CTimer::GetTimeStep() * pPed->FireDamageMultiplier * ms_fHealthRate / 1000.0f;
-        CPedDamageResponseCalculator damageResponseCalculator(pInflictor, fDamage, WEAPONTYPE_FLAMETHROWER,
-                                                              PED_SPHERE_CHEST, false);
-        damageResponseCalculator.ComputeDamageResponse(pPed, damageResponse, false);
-    }
-}
-
-CTask *CTaskComplexOnFire::CreateSubTask(const int iSubTaskType) const
-{
-    CTask *pSubTask = NULL;
-    switch (iSubTaskType)
-    {
-    case CTaskTypes::TASK_COMPLEX_SMART_FLEE_ENTITY:
-        pSubTask = new CTaskComplexSmartFleeEntity(FindPlayerPed(), false, ms_fSafeDistance, ms_iMaxFleeTime,
-                                                   CTaskComplexSmartFleeEntity::ms_iEntityPosCheckPeriod,
-                                                   CTaskComplexSmartFleeEntity::ms_fEntityPosChangeThreshold);
-        break;
-    case CTaskTypes::TASK_COMPLEX_DIE:
-        pSubTask = new CTaskComplexDie(WEAPONTYPE_UNARMED, ANIM_STD_PED, ANIM_STD_KO_FRONT, 4.0f, 0.0f, false, false, 0,
-                                       false);
-        break;
-    case CTaskTypes::TASK_FINISHED:
-        pSubTask = NULL;
-        break;
-    }
-    return pSubTask;
-}
-
-bool CTaskSimpleIKChain::ProcessPed(CPed *pPed)
-{
-    int32 currTime = CTimer::GetTimeInMilliseconds();
-    int32 timeStep = (int32)(CTimer::GetTimeStepInSeconds() * 1000.0f);
-
-    if (m_pIKChain == NULL)
-    {
-        if (m_nonNullEntity && m_pEntity == NULL)
-            return true;
-        if (!CreateIKChain(pPed))
-            return true;
-        int32 currTime = CTimer::GetTimeInMilliseconds();
-        // FAKEMATCH (#2515): the original's rows for this test (TaskBasic.cpp:5207, columns 6 and 10) are those of
-        // Android's `m_endTime = m_time; if (m_time != -1) m_endTime += currTime;`, where this if/else gives one row at
-        // the condition; that form, and a ternary, are 243 bytes off, as cl stores m_endTime in each arm here
-        if (m_time == -1)
-            m_endTime = m_time;
-        else
-            m_endTime = m_time + currTime;
-        m_targetBlend = 1.0f;
-        m_targetTime = currTime + m_blendTime;
-        m_pIKChain->SetBlend(m_blend);
-    }
-    else
-    {
-        if (m_time != -1 && currTime > m_endTime)
-        {
-            g_ikChainMan.RemoveIKChain(m_pIKChain);
-            m_pIKChain = NULL;
-            return true;
-        }
-        if (m_nonNullEntity && m_pEntity == NULL)
-        {
-            m_nonNullEntity = false;
-            m_pIKChain->UpdateTarget(false);
-            BlendOut(250);
-        }
-        if (m_time != -1 && currTime >= m_endTime - m_blendTime)
-        {
-            m_targetBlend = 0.0f;
-            m_targetTime = m_endTime;
-        }
-        if (currTime > m_targetTime)
-        {
-            m_blend = m_targetBlend;
-        }
-        else
-        {
-            float d = (float)(timeStep) / (float)(m_targetTime - currTime - timeStep);
-            if (d > 1.0f)
-                d = 1.0f;
-            m_blend += (m_targetBlend - m_blend) * d;
-        }
-        m_pIKChain->SetBlend(m_blend);
-    }
-    return false;
-}
-
-CTaskSimpleIKLookAt::CTaskSimpleIKLookAt(char *idString, CEntity *pEntity, int32 time, int32 offsetBoneTag,
-                                         RwV3d offsetPos, bool8 useTorso, float speed, int32 blendTime, int32 priority)
-{
-    RwV3d dir = {0.0f, 0.05f, 0.0f};
-    m_pIKChain = NULL;
-    m_time = time;
-    m_blendTime = blendTime;
-    m_effectorBoneTag = BONETAG_HEAD;
-    m_effectorVec = dir;
-    m_pEntity = pEntity;
-    m_offsetBoneTag = offsetBoneTag;
-    m_offsetPos = offsetPos;
-    m_speed = speed;
-    m_useTorso = useTorso;
-    m_blend = 0.0f;
-    m_priority = priority;
-    m_isBlendingOut = false;
-    if (m_pEntity)
-    {
-        REGISTER_REFERENCE(m_pEntity, &m_pEntity);
-        m_nonNullEntity = true;
-    }
-    else
-        m_nonNullEntity = false;
-}
-
-void CTaskSimpleIKLookAt::UpdateLookAtInfo(char *idString, CPed *pPed, CEntity *pEntity, int32 time,
-                                           int32 offsetBoneTag, RwV3d offsetPos, bool8 useTorso, float speed,
-                                           int32 blendTime, int32 priority)
-{
-    if (m_pEntity)
-        CLEAN_UP_REFERENCE(m_pEntity, &m_pEntity);
-    m_pEntity = pEntity;
-    if (pEntity)
-    {
-        REGISTER_REFERENCE(pEntity, &m_pEntity);
-        m_nonNullEntity = true;
-    }
-    else
-        m_nonNullEntity = false;
-    m_offsetBoneTag = offsetBoneTag;
-    m_offsetPos = offsetPos;
-    m_speed = speed;
-    m_useTorso = useTorso;
-    m_time = time;
-    m_blendTime = blendTime;
-
-    int32 currTime = CTimer::GetTimeInMilliseconds();
-    m_endTime = currTime + m_time;
-    m_targetBlend = 1.0f;
-    m_targetTime = currTime + m_blendTime;
-    m_isBlendingOut = false;
-
-    if (m_pIKChain)
-    {
-        m_pIKChain->UpdateEntity(m_pEntity);
-        m_pIKChain->UpdateOffset(m_offsetBoneTag, m_offsetPos);
-        m_pIKChain->UpdateTarget(true);
-    }
-}
-
-CTaskSimpleIKPointArm::CTaskSimpleIKPointArm(char *idString, int32 armId, CEntity *pEntity, int32 offsetBoneTag,
-                                             RwV3d offsetPos, float speed, int32 blendTime)
-{
-    RwV3d dir = {0.05f, 0.0f, 0.0f};
-
-    m_armId = armId;
-
-    m_pIKChain = NULL;
-    m_blendTime = blendTime;
-    if (m_armId == 0)
-        m_effectorBoneTag = BONETAG_R_HAND;
-    else
-        m_effectorBoneTag = BONETAG_L_HAND;
-    m_effectorVec = dir;
-    m_pEntity = pEntity;
-    m_offsetBoneTag = offsetBoneTag;
-    m_offsetPos = offsetPos;
-    m_speed = speed;
-    m_blend = 0.0f;
-    m_time = 999999;
-    m_isBlendingOut = false;
-    if (m_pEntity)
-    {
-        REGISTER_REFERENCE(m_pEntity, &m_pEntity);
-        m_nonNullEntity = true;
-    }
-    else
-        m_nonNullEntity = false;
-}
-
-void CTaskSimpleIKPointArm::UpdatePointArmInfo(char *idString, CEntity *pEntity, int32 offsetBoneTag, RwV3d offsetPos,
-                                               float speed, int32 blendTime)
-{
-    if (m_pEntity)
-        CLEAN_UP_REFERENCE(m_pEntity, &m_pEntity);
-    m_pEntity = pEntity;
-    if (pEntity)
-    {
-        REGISTER_REFERENCE(pEntity, &m_pEntity);
-        m_nonNullEntity = true;
-    }
-    else
-        m_nonNullEntity = false;
-    m_offsetBoneTag = offsetBoneTag;
-    m_offsetPos = offsetPos;
-    m_speed = speed;
-    m_blendTime = blendTime;
-    int32 currTime = CTimer::GetTimeInMilliseconds();
-    m_endTime = currTime + 999999;
-    m_targetBlend = 1.0f;
-    m_targetTime = currTime + blendTime;
-    m_isBlendingOut = false;
-    if (m_pIKChain)
-    {
-        m_pIKChain->UpdateEntity(m_pEntity);
-        m_pIKChain->UpdateOffset(m_offsetBoneTag, m_offsetPos);
-        m_pIKChain->UpdateTarget(true);
-    }
-}
-
-const int CTaskSimplePlayerOnFire::ms_iOnFireTime = 5000;
-
-bool CTaskSimplePlayerOnFire::ProcessPed(CPed *pPed)
-{
-    if (!m_timer.IsSet())
-        m_timer.Set(CTimer::GetTimeInMilliseconds(), ms_iOnFireTime);
-
-    if (!pPed->m_pFire)
-        return true;
-
-    if (m_timer.IsOutOfTime() || pPed->GetPedIntelligence()->GetTaskSwim())
-    {
-        pPed->m_pFire->Extinguish();
-        return true;
-    }
-
-    if (CWorld::Players[0].pPed == pPed && CWorld::Players[0].FireProof)
-        return false;
-    else
-    {
-        CPedDamageResponse damageResponse;
-        CTaskComplexOnFire::ComputeFireDamage(pPed, damageResponse);
-        if (damageResponse.m_bKilled)
-        {
-            if (!m_bAddedDamageEvent)
-            {
-                if (CLocalisation::PedsOnFire())
-                    pPed->Say(CONTEXT_GLOBAL_PAIN_ON_FIRE, 0, 0.1f, false, false, false);
-                CEventDamage event(NULL, CTimer::GetTimeInMilliseconds(), WEAPONTYPE_FLAMETHROWER, PED_SPHERE_CHEST, 0,
-                                   false, pPed->m_nPedFlags.bInVehicle);
-                event.m_pedDamageResponse = damageResponse;
-                pPed->GetPedIntelligence()->AddEvent(event, false);
-                m_bAddedDamageEvent = true;
-                return false;
-            }
-            else
-                return true;
-        }
-        else
-        {
-            if (CLocalisation::PedsOnFire())
-                pPed->Say(CONTEXT_GLOBAL_PAIN_ON_FIRE, 0, 0.1f, false, false, false);
-        }
-    }
-    return false;
 }
 
 CTask *CTaskComplexUseScriptedAttractor::Clone() const

@@ -24,6 +24,79 @@ CScriptedEffectPairs CScripted2dEffects::ms_effectPairs[MAX_NUM_SCRIPTED_EFFECTS
 bool CScripted2dEffects::ms_useAgainFlags[MAX_NUM_SCRIPTED_EFFECTS];
 float CScripted2dEffects::ms_radii[MAX_NUM_SCRIPTED_EFFECTS];
 
+typedef struct
+{
+    RwRGBA m_colour;
+    float m_lodDistance;
+    float m_size;
+    float m_coronaSize;
+    float m_shadowSize;
+    uint8 m_flashiness;
+    uint8 m_reflectionType;
+    uint8 m_lensFlareType;
+    uint8 m_shadowAlpha;
+    uint8 m_flags;
+    char m_coronaTex[24];
+    char m_shadowTex[24];
+    uint8 m_shadowDepth;
+    uint8 m_extraFlags;
+} OldLightAttrFileStructure;
+
+typedef struct
+{
+    RwRGBA m_colour;
+    float m_lodDistance;
+    float m_size;
+    float m_coronaSize;
+    float m_shadowSize;
+    uint8 m_flashiness;
+    uint8 m_reflectionType;
+    uint8 m_lensFlareType;
+    uint8 m_shadowAlpha;
+    uint8 m_flags;
+    char m_coronaTex[24];
+    char m_shadowTex[24];
+    uint8 m_shadowDepth;
+    uint8 m_extraFlags;
+    int8 m_lightDirX;
+    int8 m_lightDirY;
+    int8 m_lightDirZ;
+} LightAttrFileStructure;
+
+typedef struct
+{
+    char m_name[24];
+} ParticleAttrFileStructure;
+
+typedef struct
+{
+    int32 type;
+    float dx;
+    float dy;
+    float dz;
+    float dx2;
+    float dy2;
+    float dz2;
+    float dx3;
+    float dy3;
+    float dz3;
+    char cScriptName[8];
+    int32 interest;
+    int16 lookAt;
+    int16 flags;
+} PedQueueAttrFileStructure;
+
+struct RoadsignAttrFileStructure
+{
+    float width;
+    float height;
+    float rotX;
+    float rotY;
+    float rotZ;
+    uint16 flags;
+    char textTabPtr[64];
+};
+
 CScriptedEffectPair::~CScriptedEffectPair()
 {
 }
@@ -100,116 +173,6 @@ static void *RpGeometry2dEffectCopy(void *pGeometry, const void *pOtherGeometry,
     *RWPLUGINOFFSET(void *, pGeometry, g2dEffectPluginOffset) = NULL;
     return pGeometry;
 }
-
-static RwStream *RpGeometry2dEffectStreamWrite(RwStream *pStream, RwInt32 len, const void *pData, RwInt32 offset,
-                                               RwInt32 size)
-{
-    return pStream;
-}
-
-static RwInt32 RpGeometry2dEffectStreamGetSize(const void *pData, RwInt32 offset, RwInt32 size)
-{
-    return -1;
-}
-
-// The roadsign flags' 2-bit fields: lines 1-4 (0 means 4), letters per line 2, 4, 8 or 16 (0 means 16), and the
-// palette
-uint16 C2dEffect::Roadsign_GetNumLinesFromFlags(CRoadsignAttrFlags rsFlags)
-{
-    uint16 numLines;
-
-    switch (rsFlags.nNumLines)
-    {
-    case 1:
-        numLines = 1;
-        break;
-    case 2:
-        numLines = 2;
-        break;
-    case 3:
-        numLines = 3;
-        break;
-    case 0:
-    default:
-        numLines = 4;
-        break;
-    }
-
-    return numLines;
-}
-
-typedef struct
-{
-    RwRGBA m_colour;
-    float m_lodDistance;
-    float m_size;
-    float m_coronaSize;
-    float m_shadowSize;
-    uint8 m_flashiness;
-    uint8 m_reflectionType;
-    uint8 m_lensFlareType;
-    uint8 m_shadowAlpha;
-    uint8 m_flags;
-    char m_coronaTex[24];
-    char m_shadowTex[24];
-    uint8 m_shadowDepth;
-    uint8 m_extraFlags;
-} OldLightAttrFileStructure;
-
-typedef struct
-{
-    RwRGBA m_colour;
-    float m_lodDistance;
-    float m_size;
-    float m_coronaSize;
-    float m_shadowSize;
-    uint8 m_flashiness;
-    uint8 m_reflectionType;
-    uint8 m_lensFlareType;
-    uint8 m_shadowAlpha;
-    uint8 m_flags;
-    char m_coronaTex[24];
-    char m_shadowTex[24];
-    uint8 m_shadowDepth;
-    uint8 m_extraFlags;
-    int8 m_lightDirX;
-    int8 m_lightDirY;
-    int8 m_lightDirZ;
-} LightAttrFileStructure;
-
-typedef struct
-{
-    char m_name[24];
-} ParticleAttrFileStructure;
-
-typedef struct
-{
-    int32 type;
-    float dx;
-    float dy;
-    float dz;
-    float dx2;
-    float dy2;
-    float dz2;
-    float dx3;
-    float dy3;
-    float dz3;
-    char cScriptName[8];
-    int32 interest;
-    int16 lookAt;
-    int16 flags;
-} PedQueueAttrFileStructure;
-
-struct RoadsignAttrFileStructure
-{
-    float width;
-    float height;
-    float rotX;
-    float rotY;
-    float rotZ;
-    uint16 flags;
-    char textTabPtr[64];
-};
 
 static RwStream *RpGeometry2dEffectStreamRead(RwStream *pStream, RwInt32 len, void *pData, RwInt32 offset, RwInt32 size)
 {
@@ -478,6 +441,43 @@ static RwStream *RpGeometry2dEffectStreamRead(RwStream *pStream, RwInt32 len, vo
     }
 
     return pStream;
+}
+
+static RwStream *RpGeometry2dEffectStreamWrite(RwStream *pStream, RwInt32 len, const void *pData, RwInt32 offset,
+                                               RwInt32 size)
+{
+    return pStream;
+}
+
+static RwInt32 RpGeometry2dEffectStreamGetSize(const void *pData, RwInt32 offset, RwInt32 size)
+{
+    return -1;
+}
+
+// The roadsign flags' 2-bit fields: lines 1-4 (0 means 4), letters per line 2, 4, 8 or 16 (0 means 16), and the
+// palette
+uint16 C2dEffect::Roadsign_GetNumLinesFromFlags(CRoadsignAttrFlags rsFlags)
+{
+    uint16 numLines;
+
+    switch (rsFlags.nNumLines)
+    {
+    case 1:
+        numLines = 1;
+        break;
+    case 2:
+        numLines = 2;
+        break;
+    case 3:
+        numLines = 3;
+        break;
+    case 0:
+    default:
+        numLines = 4;
+        break;
+    }
+
+    return numLines;
 }
 
 uint16 C2dEffect::Roadsign_GetNumLettersFromFlags(CRoadsignAttrFlags rsFlags)

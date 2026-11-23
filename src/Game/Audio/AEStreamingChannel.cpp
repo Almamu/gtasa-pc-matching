@@ -10,6 +10,14 @@
 
 // Android's is written for OpenAL: PC's is DirectSound's, so these are reversed from this binary, with Android's names.
 
+// The two DirectSound parametric EQ bands of each BassEQMode, in order of the effects SetFX adds. Not in Android
+// real name unknown: named from its use in CAEStreamingChannel::InitialiseEQ (was unk_8cba70)
+DSFXParamEq aBassEqParams[3][2] = {
+    {{0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f}},
+    {{80.0f, 30.0f, 4.0f}, {180.0f, 30.0f, 1.5f}},
+    {{80.0f, 36.0f, -15.0f}, {80.0f, 36.0f, -15.0f}},
+};
+
 // Android's, with PC's DirectSound and no numBuffered
 CAEStreamingChannel::CAEStreamingChannel(IDirectSound *pDirectSound, UInt16 channelID)
     : CAEAudioChannel(pDirectSound, channelID, 48000, 16),
@@ -42,92 +50,6 @@ long CAEStreamingChannel::GetLength()
         return -1;
     return m_pCurrentStream->GetStreamLengthMs();
 }
-
-// PC's: within a second of the last update, the play time moves on by the clock rather than being read again
-long CAEStreamingChannel::GetPlayTime()
-{
-    if (m_trackStatus == STREAM_STATUS_STARTING || m_trackStatus == STREAM_STATUS_PLAYING)
-    {
-        if (CAEAudioUtility::GetCurrentTimeInMilliseconds() - m_timeLastUpdate < 1000)
-            return m_lPlayTime + (long)(CAEAudioUtility::GetCurrentTimeInMilliseconds() - m_timeLastUpdate);
-        return UpdatePlayTime();
-    }
-    return m_trackStatus;
-}
-
-int CAEStreamingChannel::GetActiveTrackID()
-{
-    if (m_pCurrentStream)
-        return m_pCurrentStream->GetStreamID();
-    return -1;
-}
-
-int CAEStreamingChannel::GetPlayingTrackID()
-{
-    if (m_pCurrentStream && (m_trackStatus == STREAM_STATUS_PLAYING || m_trackStatus == STREAM_STATUS_STARVED ||
-                             m_trackStatus == STREAM_STATUS_STARTING || m_trackStatus == STREAM_STATUS_STOPPING))
-        return m_pCurrentStream->GetStreamID();
-    return -1;
-}
-
-void CAEStreamingChannel::Stop(bool bUpdateState)
-{
-    if (!AESmoothFadeThread.RequestFade(m_pDirectSoundBuffer, -100.0f, 35, true))
-        m_pDirectSoundBuffer->Stop();
-
-    if (bUpdateState)
-    {
-        m_trackStatus = STREAM_STATUS_STOPPING;
-        m_lStoppingFrameCount = 0;
-    }
-}
-
-void CAEStreamingChannel::RemoveEQ()
-{
-    bool bWasPlaying = false;
-
-    if (m_dwBufferStatus & DSBSTATUS_PLAYING)
-    {
-        m_pDirectSoundBuffer->Stop();
-        bWasPlaying = true;
-    }
-
-    ((IDirectSoundBuffer8 *)m_pDirectSoundBuffer)->SetFX(0, NULL, NULL);
-
-    if (bWasPlaying)
-        m_pDirectSoundBuffer->Play(0, 0, DSBPLAY_LOOPING);
-
-    m_bEQEnabled = false;
-}
-
-void CAEStreamingChannel::InitialiseSilence()
-{
-    DSBUFFERDESC desc;
-    desc.guid3DAlgorithm = GUID_NULL;
-    desc.lpwfxFormat = &m_WaveFormat;
-    desc.dwBufferBytes = 0x8000;
-    desc.dwReserved = 0;
-    desc.dwSize = sizeof(DSBUFFERDESC);
-    desc.dwFlags = DSBCAPS_LOCSOFTWARE | DSBCAPS_GLOBALFOCUS;
-
-    if (m_pDirectSound->CreateSoundBuffer(&desc, &m_pSilenceBuffer, NULL) >= 0)
-    {
-        void *pAudio;
-        DWORD dwBytes;
-        m_pSilenceBuffer->Lock(0, 0, &pAudio, &dwBytes, NULL, NULL, DSBLOCK_ENTIREBUFFER);
-        memset(pAudio, 0, dwBytes);
-        m_pSilenceBuffer->Unlock(pAudio, dwBytes, NULL, 0);
-        m_pSilenceBuffer->Play(0, 0, DSBPLAY_LOOPING);
-    }
-}
-
-// The two DirectSound parametric EQ bands of each BassEQMode, in order of the effects SetFX adds. Not in Android
-// real name unknown: named from its use in CAEStreamingChannel::InitialiseEQ (was unk_8cba70)
-DSFXParamEq aBassEqParams[3][2] = {
-    {{0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f}},
-    {{80.0f, 30.0f, 4.0f}, {180.0f, 30.0f, 1.5f}},
-    {{80.0f, 36.0f, -15.0f}, {80.0f, 36.0f, -15.0f}},
-};
 
 long CAEStreamingChannel::UpdatePlayTime()
 {
@@ -170,6 +92,45 @@ long CAEStreamingChannel::UpdatePlayTime()
     m_lPlayTime = m_lPlayTime > 0 ? m_lPlayTime : 0;
     m_timeLastUpdate = CAEAudioUtility::GetCurrentTimeInMilliseconds();
     return m_lPlayTime < 0 ? 0 : m_lPlayTime;
+}
+
+// PC's: within a second of the last update, the play time moves on by the clock rather than being read again
+long CAEStreamingChannel::GetPlayTime()
+{
+    if (m_trackStatus == STREAM_STATUS_STARTING || m_trackStatus == STREAM_STATUS_PLAYING)
+    {
+        if (CAEAudioUtility::GetCurrentTimeInMilliseconds() - m_timeLastUpdate < 1000)
+            return m_lPlayTime + (long)(CAEAudioUtility::GetCurrentTimeInMilliseconds() - m_timeLastUpdate);
+        return UpdatePlayTime();
+    }
+    return m_trackStatus;
+}
+
+int CAEStreamingChannel::GetActiveTrackID()
+{
+    if (m_pCurrentStream)
+        return m_pCurrentStream->GetStreamID();
+    return -1;
+}
+
+int CAEStreamingChannel::GetPlayingTrackID()
+{
+    if (m_pCurrentStream && (m_trackStatus == STREAM_STATUS_PLAYING || m_trackStatus == STREAM_STATUS_STARVED ||
+                             m_trackStatus == STREAM_STATUS_STARTING || m_trackStatus == STREAM_STATUS_STOPPING))
+        return m_pCurrentStream->GetStreamID();
+    return -1;
+}
+
+void CAEStreamingChannel::Stop(bool bUpdateState)
+{
+    if (!AESmoothFadeThread.RequestFade(m_pDirectSoundBuffer, -100.0f, 35, true))
+        m_pDirectSoundBuffer->Stop();
+
+    if (bUpdateState)
+    {
+        m_trackStatus = STREAM_STATUS_STOPPING;
+        m_lStoppingFrameCount = 0;
+    }
 }
 
 bool CAEStreamingChannel::InitialiseEQ()
@@ -216,6 +177,45 @@ bool CAEStreamingChannel::InitialiseEQ()
 
     m_bEQEnabled = true;
     return true;
+}
+
+void CAEStreamingChannel::RemoveEQ()
+{
+    bool bWasPlaying = false;
+
+    if (m_dwBufferStatus & DSBSTATUS_PLAYING)
+    {
+        m_pDirectSoundBuffer->Stop();
+        bWasPlaying = true;
+    }
+
+    ((IDirectSoundBuffer8 *)m_pDirectSoundBuffer)->SetFX(0, NULL, NULL);
+
+    if (bWasPlaying)
+        m_pDirectSoundBuffer->Play(0, 0, DSBPLAY_LOOPING);
+
+    m_bEQEnabled = false;
+}
+
+void CAEStreamingChannel::InitialiseSilence()
+{
+    DSBUFFERDESC desc;
+    desc.guid3DAlgorithm = GUID_NULL;
+    desc.lpwfxFormat = &m_WaveFormat;
+    desc.dwBufferBytes = 0x8000;
+    desc.dwReserved = 0;
+    desc.dwSize = sizeof(DSBUFFERDESC);
+    desc.dwFlags = DSBCAPS_LOCSOFTWARE | DSBCAPS_GLOBALFOCUS;
+
+    if (m_pDirectSound->CreateSoundBuffer(&desc, &m_pSilenceBuffer, NULL) >= 0)
+    {
+        void *pAudio;
+        DWORD dwBytes;
+        m_pSilenceBuffer->Lock(0, 0, &pAudio, &dwBytes, NULL, NULL, DSBLOCK_ENTIREBUFFER);
+        memset(pAudio, 0, dwBytes);
+        m_pSilenceBuffer->Unlock(pAudio, dwBytes, NULL, 0);
+        m_pSilenceBuffer->Play(0, 0, DSBPLAY_LOOPING);
+    }
 }
 
 void CAEStreamingChannel::Play(Int16 StartOffsetMs, Int8 SoundFlags, float freqFac)

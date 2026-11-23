@@ -86,6 +86,32 @@ static float TotalLengthOfTrack[TTYPE_NUMBEROFTHEM];
 
 void TrainHitStuff(CPtrList &list, CEntity *pException);
 
+
+// The DWARF's file-scope constant (train.cpp:2053): peds farther than 25 m don't board
+const float fMaxBoardingDistanceSqr = 625.0f;
+
+// Each configuration's model indices, engine first, zero-terminated: the random trains on the main track take
+// configurations 0-7 in turn, San Fierro's tram tracks 8 or 9 (449, the tram); 538 is the passenger engine (with
+// 570's carriages), 537 the freight one (569's).
+static Int32 TrainConfigs[16][16] = {
+    {537, 569, 569, 569, 569},
+    {538, 570, 570},
+    {538, 570, 570},
+    {537, 569, 569, 569},
+    {538, 570, 570},
+    {538, 570, 570, 570},
+    {537, 569, 569},
+    {538, 570, 570},
+    {449, 449},
+    {449},
+    {537, 569},
+    {538, 570, 570},
+    {537, 569, 569, 569, 537},
+    {537, 569, 569, 569, 569, 569},
+    {449},
+    {538},
+};
+
 CTrain::CTrain(int nModelIndex, UInt8 CreatedBy)
     : CVehicle(CreatedBy)
 {
@@ -210,6 +236,82 @@ void CTrain::PreRender()
 void CTrain::Render()
 {
     CVehicle::Render();
+}
+
+void CTrain::ReadAndInterpretTrackFile(char *pFileName, CTrainNode **ppTrackNodes, Int32 *pNumTrackNodes,
+                                       float *pTotalLengthOfTrack, Int32 TrackType)
+{
+    Int32 nFileSize;
+    Int32 Node, NumStations;
+    float RunningLength, Length;
+    Int32 C;
+    int32 pos, fpos;
+    CVector TempVec, VectorToNext, VectorPerp, FirstVector;
+    CColPoint TestColPoint;
+    bool bFreshFile, bProcessed;
+    UInt8 *pFileBuffer;
+
+    bFreshFile = false;
+    bProcessed = false;
+    NumStations = 0;
+    if (*ppTrackNodes == NULL)
+    {
+        bFreshFile = true;
+        pFileBuffer = new UInt8[46384];
+        CFileMgr::LoadFile(pFileName, pFileBuffer, 46384, "rb");
+
+        fpos = 0;
+        pos = 0;
+        while (pFileBuffer[fpos] != '\n')
+            gString[pos++] = pFileBuffer[fpos++];
+        gString[pos] = 0;
+        fpos++;
+
+        if (!strcmp("processed", gString))
+        {
+            pos = 0;
+            while (pFileBuffer[fpos] != '\n')
+                gString[pos++] = pFileBuffer[fpos++];
+            gString[pos] = 0;
+            fpos++;
+        }
+
+        sscanf(gString, "%d", pNumTrackNodes);
+        *ppTrackNodes = new CTrainNode[*pNumTrackNodes];
+
+        for (Node = 0; Node < *pNumTrackNodes; Node++)
+        {
+            pos = 0;
+            while (pFileBuffer[fpos] != '\n')
+                gString[pos++] = pFileBuffer[fpos++];
+            fpos++;
+
+            float X, Y, Z;
+            Int32 Station;
+            sscanf(gString, "%f %f %f %d", &X, &Y, &Z, &Station);
+            (*ppTrackNodes)[Node].SetCoorsX(X);
+            (*ppTrackNodes)[Node].SetCoorsY(Y);
+            (*ppTrackNodes)[Node].SetCoorsZ(Z);
+            if (TrackType == TTYPE_MAIN && Station)
+            {
+                aStationCoors[NumStations++] = CVector(X, Y, Z);
+            }
+        }
+        delete[] pFileBuffer;
+    }
+
+    RunningLength = 0.0f;
+    for (C = 0; C < *pNumTrackNodes; C++)
+    {
+        (*ppTrackNodes)[C].SetLengthFromStart(RunningLength);
+        Length =
+            CMaths::Sqrt(((*ppTrackNodes)[C].GetCoorsX() - (*ppTrackNodes)[(C + 1) % *pNumTrackNodes].GetCoorsX()) *
+                             ((*ppTrackNodes)[C].GetCoorsX() - (*ppTrackNodes)[(C + 1) % *pNumTrackNodes].GetCoorsX()) +
+                         ((*ppTrackNodes)[C].GetCoorsY() - (*ppTrackNodes)[(C + 1) % *pNumTrackNodes].GetCoorsY()) *
+                             ((*ppTrackNodes)[C].GetCoorsY() - (*ppTrackNodes)[(C + 1) % *pNumTrackNodes].GetCoorsY()));
+        RunningLength += Length;
+    }
+    *pTotalLengthOfTrack = RunningLength;
 }
 
 void CTrain::Shutdown()
@@ -622,10 +724,6 @@ void CTrain::RemoveAllTrains()
     }
 }
 
-
-// The DWARF's file-scope constant (train.cpp:2053): peds farther than 25 m don't board
-const float fMaxBoardingDistanceSqr = 625.0f;
-
 void CTrain::ReleaseMissionTrains()
 {
     CVehiclePool &VehiclePool = CPools::GetVehiclePool();
@@ -656,28 +754,6 @@ void CTrain::ReleaseOneMissionTrain(CTrain *pEngine)
         pEngine = pEngine->pLinkedToBackward;
     }
 }
-
-// Each configuration's model indices, engine first, zero-terminated: the random trains on the main track take
-// configurations 0-7 in turn, San Fierro's tram tracks 8 or 9 (449, the tram); 538 is the passenger engine (with
-// 570's carriages), 537 the freight one (569's).
-static Int32 TrainConfigs[16][16] = {
-    {537, 569, 569, 569, 569},
-    {538, 570, 570},
-    {538, 570, 570},
-    {537, 569, 569, 569},
-    {538, 570, 570},
-    {538, 570, 570, 570},
-    {537, 569, 569},
-    {538, 570, 570},
-    {449, 449},
-    {449},
-    {537, 569},
-    {538, 570, 570},
-    {537, 569, 569, 569, 537},
-    {537, 569, 569, 569, 569, 569},
-    {449},
-    {538},
-};
 
 void CTrain::SetTrainSpeed(CTrain *pTrain, float NewSpeed)
 {
@@ -1233,82 +1309,6 @@ uint8 CTrainNode::GetLightingFromCollision()
         return lighting;
     }
     return 72;
-}
-
-void CTrain::ReadAndInterpretTrackFile(char *pFileName, CTrainNode **ppTrackNodes, Int32 *pNumTrackNodes,
-                                       float *pTotalLengthOfTrack, Int32 TrackType)
-{
-    Int32 nFileSize;
-    Int32 Node, NumStations;
-    float RunningLength, Length;
-    Int32 C;
-    int32 pos, fpos;
-    CVector TempVec, VectorToNext, VectorPerp, FirstVector;
-    CColPoint TestColPoint;
-    bool bFreshFile, bProcessed;
-    UInt8 *pFileBuffer;
-
-    bFreshFile = false;
-    bProcessed = false;
-    NumStations = 0;
-    if (*ppTrackNodes == NULL)
-    {
-        bFreshFile = true;
-        pFileBuffer = new UInt8[46384];
-        CFileMgr::LoadFile(pFileName, pFileBuffer, 46384, "rb");
-
-        fpos = 0;
-        pos = 0;
-        while (pFileBuffer[fpos] != '\n')
-            gString[pos++] = pFileBuffer[fpos++];
-        gString[pos] = 0;
-        fpos++;
-
-        if (!strcmp("processed", gString))
-        {
-            pos = 0;
-            while (pFileBuffer[fpos] != '\n')
-                gString[pos++] = pFileBuffer[fpos++];
-            gString[pos] = 0;
-            fpos++;
-        }
-
-        sscanf(gString, "%d", pNumTrackNodes);
-        *ppTrackNodes = new CTrainNode[*pNumTrackNodes];
-
-        for (Node = 0; Node < *pNumTrackNodes; Node++)
-        {
-            pos = 0;
-            while (pFileBuffer[fpos] != '\n')
-                gString[pos++] = pFileBuffer[fpos++];
-            fpos++;
-
-            float X, Y, Z;
-            Int32 Station;
-            sscanf(gString, "%f %f %f %d", &X, &Y, &Z, &Station);
-            (*ppTrackNodes)[Node].SetCoorsX(X);
-            (*ppTrackNodes)[Node].SetCoorsY(Y);
-            (*ppTrackNodes)[Node].SetCoorsZ(Z);
-            if (TrackType == TTYPE_MAIN && Station)
-            {
-                aStationCoors[NumStations++] = CVector(X, Y, Z);
-            }
-        }
-        delete[] pFileBuffer;
-    }
-
-    RunningLength = 0.0f;
-    for (C = 0; C < *pNumTrackNodes; C++)
-    {
-        (*ppTrackNodes)[C].SetLengthFromStart(RunningLength);
-        Length =
-            CMaths::Sqrt(((*ppTrackNodes)[C].GetCoorsX() - (*ppTrackNodes)[(C + 1) % *pNumTrackNodes].GetCoorsX()) *
-                             ((*ppTrackNodes)[C].GetCoorsX() - (*ppTrackNodes)[(C + 1) % *pNumTrackNodes].GetCoorsX()) +
-                         ((*ppTrackNodes)[C].GetCoorsY() - (*ppTrackNodes)[(C + 1) % *pNumTrackNodes].GetCoorsY()) *
-                             ((*ppTrackNodes)[C].GetCoorsY() - (*ppTrackNodes)[(C + 1) % *pNumTrackNodes].GetCoorsY()));
-        RunningLength += Length;
-    }
-    *pTotalLengthOfTrack = RunningLength;
 }
 
 void CTrain::InitTrains()

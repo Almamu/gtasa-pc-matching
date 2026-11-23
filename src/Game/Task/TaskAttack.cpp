@@ -65,6 +65,50 @@ CColSphere CTaskSimpleFight::m_sStrikeSpheres[1];
 // In .data here (8d2e3c), so not const as in Android
 static uint32 AE_DOUBLE_HIT_DELAYS_MS[3] = {300, 400, 500};
 
+// libGTASA's DWARF declares it on line 1517, ahead of FIGHT_CONTROL_TIME_TO_IDLE (1972), and the original's .data has it
+// ahead of DEFAULT_FIGHT_ATTACK_PERIOD (8d2e48)
+int CHAIN_COUNT_LIMIT = 2;
+
+uint32 CTaskSimpleFightingControl::DEFAULT_FIGHT_ATTACK_PERIOD = 2000;
+
+float FIGHT_CONTROL_TIME_TO_IDLE = 60000.0f;
+float FIGHT_CONTROL_BLOCK_CHANCE = 2.0f;
+int FIGHT_CONTROL_BLOCK_MINTIME = 500;
+int FIGHT_CONTROL_BLOCK_MAXTIME = 2000;
+
+float FIGHTING_MAX_HEADING_DIFF = PI / 12.0f;
+
+float CTaskSimpleUseGun::WEAPON_RE_AIM_RATE = 0.96f;
+
+float USE_GUN_REQ_PISTOL_WHIP_RANGE = 1.0f;
+float USE_GUN_REQ_PISTOL_WHIP_ANGLE_TAN = 0.5773f;
+
+// the pistol aim limits ahead of FIRE_GUN_TWEAK_SHOTPOS_Z, as libGTASA's DWARF declares them (PISTOL_AIM_LEFT_LIMIT on
+// line 2302, FIRE_GUN_TWEAK_SHOTPOS_Z on 3296), which is the original's .rdata order (86d61c-86d628)
+static const float PISTOL_AIM_LEFT_LIMIT = DEGTORAD(115.0f);
+static const float PISTOL_AIM_RIGHT_LIMIT = -DEGTORAD(130.0f);
+static const float PISTOL_AIM_DEAD_TARGET = DEGTORAD(40.0f);
+
+// .rdata, among this file's vtables: Android's is a TweakFloat
+static const float FIRE_GUN_TWEAK_SHOTPOS_Z = 0.15f;
+
+float ARM_IK_AIM_RATE = 0.5f;
+int32 ARM_IK_AIM_BLEND_TIME = 250;
+
+uint32 CTaskSimpleGunControl::DEFAULT_GUN_ATTACK_PERIOD = 2000;
+
+float CTaskSimpleGangDriveBy::ANIM_LOOP_START = 0.2667f;
+float CTaskSimpleGangDriveBy::ANIM_LOOP_END = 0.4333f;
+float CTaskSimpleGangDriveBy::ANIM_LOOP_FIRE = 0.3f;
+
+static const uint32 GANG_DRIVEBY_LOS_CHECK_TIME = 2000;
+
+const uint32 CTaskComplexKillPedOnFoot::ms_iCheckRoomToLeaveCarFreq = 2000;
+
+static const float STEALTH_KILL_RANGE_OFFSET = 1.0f;
+static const float STEALTH_KILL_RANGE_ERROR = 0.02f;
+static const float STEALTH_KILL_RANGE_MOVERATE = 0.05f;
+
 CTaskSimpleFight::CTaskSimpleFight(CEntity *pTargetEntity, int nCommand, uint32 nIdlePeriod)
     : CTaskSimple(),
       m_bIsFinished(false),
@@ -308,76 +352,6 @@ void CTaskSimpleFight::SetPlayerMoveAnim(CPlayerPed *pPlayerPed)
     m_nLastCommand = m_nNextCommand;
     m_nNextCommand = MCOMMAND_IDLE;
 }
-
-// libGTASA's DWARF declares it on line 1517, ahead of FIGHT_CONTROL_TIME_TO_IDLE (1972), and the original's .data has it
-// ahead of DEFAULT_FIGHT_ATTACK_PERIOD (8d2e48)
-int CHAIN_COUNT_LIMIT = 2;
-
-uint32 CTaskSimpleFightingControl::DEFAULT_FIGHT_ATTACK_PERIOD = 2000;
-
-float FIGHT_CONTROL_TIME_TO_IDLE = 60000.0f;
-float FIGHT_CONTROL_BLOCK_CHANCE = 2.0f;
-int FIGHT_CONTROL_BLOCK_MINTIME = 500;
-int FIGHT_CONTROL_BLOCK_MAXTIME = 2000;
-
-void CTaskSimpleFight::FinishMeleeAnimCB(CAnimBlendAssociation *pAnim, void *pData)
-{
-    CTaskSimpleFight *pFightTask = (CTaskSimpleFight *)pData;
-    if (pFightTask->m_pAnim == pAnim)
-        pFightTask->m_pAnim = NULL;
-    else if (pFightTask->m_pIdleAnim == pAnim)
-        pFightTask->m_pIdleAnim = NULL;
-    if (pAnim->GetAnimId() == ANIM_STD_FIGHT_2IDLE)
-        pFightTask->m_bIsFinished = true;
-    if (pFightTask->m_pIdleAnim == NULL &&
-        (pFightTask->m_nLastCommand == MCOMMAND_END_RUNAWAY || pFightTask->m_nLastCommand == MCOMMAND_END_SPRINTAWAY ||
-         pFightTask->m_nLastCommand == MCOMMAND_END_QUICK || pFightTask->m_nLastCommand == MCOMMAND_END_SLOW))
-        pFightTask->m_bIsFinished = true;
-}
-
-eMeleeCombo CTaskSimpleFight::GetComboType(char *pComboName)
-{
-    if (!strcmp(pComboName, "UNARMED"))
-        return MCOMBO_UNARMED_1;
-    if (!strcmp(pComboName, "BBALLBAT"))
-        return MCOMBO_BBALLBAT;
-    if (!strcmp(pComboName, "KNIFE"))
-        return MCOMBO_KNIFE;
-    if (!strcmp(pComboName, "GOLFCLUB"))
-        return MCOMBO_GOLFCLUB;
-    if (!strcmp(pComboName, "SWORD"))
-        return MCOMBO_SWORD;
-    if (!strcmp(pComboName, "CHAINSAW"))
-        return MCOMBO_CHAINSAW;
-    if (!strcmp(pComboName, "DILDO"))
-        return MCOMBO_DILDO;
-    if (!strcmp(pComboName, "FLOWERS"))
-        return MCOMBO_FLOWERS;
-    return MCOMBO_UNARMED_1;
-}
-
-CTaskSimpleFightingControl::CTaskSimpleFightingControl(CEntity *pTargetEntity, float fAngle, float fRange)
-    : CTaskSimple(),
-      m_bIsFinished(false),
-      m_nComboSet(0),
-      m_pTargetEntity(pTargetEntity)
-{
-    if (m_pTargetEntity)
-        REGISTER_REFERENCE(m_pTargetEntity, &m_pTargetEntity);
-    m_fAttackAngle = fAngle;
-    m_fAttackRange = fRange;
-    m_fAttackFreq = 1.0f;
-    m_nNextAttackTime = 0;
-    m_nBlockCounter = 0;
-}
-
-CTaskSimpleFightingControl::~CTaskSimpleFightingControl()
-{
-    if (m_pTargetEntity)
-        m_pTargetEntity->CleanUpOldReference(&m_pTargetEntity);
-}
-
-float FIGHTING_MAX_HEADING_DIFF = PI / 12.0f;
 
 CPed *CTaskSimpleFight::FightHitPed(CPed *pPed, CPed *pHitPed, CVector &vecHitPoint, CVector &vecDelta,
                                     int16 nColPieceType)
@@ -708,6 +682,63 @@ bool CTaskSimpleFight::FindTargetOnGround(CPed *pPed)
     return false;
 }
 
+void CTaskSimpleFight::FinishMeleeAnimCB(CAnimBlendAssociation *pAnim, void *pData)
+{
+    CTaskSimpleFight *pFightTask = (CTaskSimpleFight *)pData;
+    if (pFightTask->m_pAnim == pAnim)
+        pFightTask->m_pAnim = NULL;
+    else if (pFightTask->m_pIdleAnim == pAnim)
+        pFightTask->m_pIdleAnim = NULL;
+    if (pAnim->GetAnimId() == ANIM_STD_FIGHT_2IDLE)
+        pFightTask->m_bIsFinished = true;
+    if (pFightTask->m_pIdleAnim == NULL &&
+        (pFightTask->m_nLastCommand == MCOMMAND_END_RUNAWAY || pFightTask->m_nLastCommand == MCOMMAND_END_SPRINTAWAY ||
+         pFightTask->m_nLastCommand == MCOMMAND_END_QUICK || pFightTask->m_nLastCommand == MCOMMAND_END_SLOW))
+        pFightTask->m_bIsFinished = true;
+}
+
+eMeleeCombo CTaskSimpleFight::GetComboType(char *pComboName)
+{
+    if (!strcmp(pComboName, "UNARMED"))
+        return MCOMBO_UNARMED_1;
+    if (!strcmp(pComboName, "BBALLBAT"))
+        return MCOMBO_BBALLBAT;
+    if (!strcmp(pComboName, "KNIFE"))
+        return MCOMBO_KNIFE;
+    if (!strcmp(pComboName, "GOLFCLUB"))
+        return MCOMBO_GOLFCLUB;
+    if (!strcmp(pComboName, "SWORD"))
+        return MCOMBO_SWORD;
+    if (!strcmp(pComboName, "CHAINSAW"))
+        return MCOMBO_CHAINSAW;
+    if (!strcmp(pComboName, "DILDO"))
+        return MCOMBO_DILDO;
+    if (!strcmp(pComboName, "FLOWERS"))
+        return MCOMBO_FLOWERS;
+    return MCOMBO_UNARMED_1;
+}
+
+CTaskSimpleFightingControl::CTaskSimpleFightingControl(CEntity *pTargetEntity, float fAngle, float fRange)
+    : CTaskSimple(),
+      m_bIsFinished(false),
+      m_nComboSet(0),
+      m_pTargetEntity(pTargetEntity)
+{
+    if (m_pTargetEntity)
+        REGISTER_REFERENCE(m_pTargetEntity, &m_pTargetEntity);
+    m_fAttackAngle = fAngle;
+    m_fAttackRange = fRange;
+    m_fAttackFreq = 1.0f;
+    m_nNextAttackTime = 0;
+    m_nBlockCounter = 0;
+}
+
+CTaskSimpleFightingControl::~CTaskSimpleFightingControl()
+{
+    if (m_pTargetEntity)
+        m_pTargetEntity->CleanUpOldReference(&m_pTargetEntity);
+}
+
 // The collision block is written out for each of the three event types, each reading its own class's normal (all at
 // the same offset), where Android has one `if` with the tests joined by `||` and one body that casts to
 // CEventVehicleCollision. With one body `this` is referenced once after entry, the allocator colours it last (-5
@@ -767,6 +798,34 @@ bool CTaskSimpleFightingControl::MakeAbortable(CPed *pPed, const int iPriority, 
     if (pPed->GetPedIntelligence()->GetTaskFighting())
         return pPed->GetPedIntelligence()->GetTaskSecondaryAttack()->MakeAbortable(pPed, iPriority, pEvent);
     return true;
+}
+
+CTaskSimpleUseGun::CTaskSimpleUseGun(CEntity *pTargetEntity, CVector vecTarget, int8 nCommand, int16 nBurstLength,
+                                     bool8 bAimImmediate)
+    : CTaskSimple()
+{
+    m_bIsFinished = false;
+    m_bIsInControl = true;
+    m_bMoveControl = false;
+    m_bFiredGun = false;
+    m_bBlockedLOS = false;
+    m_nFireGunThisFrame = 0;
+    m_bSkipAim = false;
+    m_nNextCommand = nCommand;
+    m_nLastCommand = -1;
+    m_vecMoveCommand = CVector2D(0.0f, 0.0f);
+    m_pTargetEntity = pTargetEntity;
+    if (m_pTargetEntity)
+        REGISTER_REFERENCE(m_pTargetEntity, &m_pTargetEntity);
+    m_vecCoords = vecTarget;
+    m_pAnim = NULL;
+    m_pWeaponInfo = NULL;
+    m_nBurstLength = nBurstLength;
+    m_nBurstShots = 0;
+    m_nCountDownFrames = 0xff;
+    m_armIkInUse = false;
+    m_lookIkInUse = false;
+    m_bAimImmediate = bAimImmediate;
 }
 
 int CTaskSimpleUseGun::GetTaskType() const
@@ -831,84 +890,6 @@ bool CTaskSimpleUseGun::PlayerPassiveControlGun()
     return false;
 }
 
-// CTaskSimpleUseGun's StartCountDown (sub_61E160): CTaskSimpleGunControl inlines it, so its body comes first
-void CTaskSimpleUseGun::StartCountDown(uint8 nNumIdleFrames, bool bMax)
-{
-    if (bMax)
-        m_nCountDownFrames = m_nCountDownFrames < nNumIdleFrames ? m_nCountDownFrames : nNumIdleFrames;
-    else
-        m_nCountDownFrames = nNumIdleFrames;
-    m_bFiredGun = false;
-}
-
-void CTaskSimpleUseGun::FinishGunAnimCB(CAnimBlendAssociation *pAnim, void *pData)
-{
-    CTaskSimpleUseGun *pFightTask = (CTaskSimpleUseGun *)pData;
-    if (pFightTask->m_nBurstShots > 0 &&
-        (pAnim->GetAnimId() == ANIM_WEAPON_RELOAD || pAnim->GetAnimId() == ANIM_WEAPON_RELOAD_CROUCH) &&
-        pFightTask->m_nLastCommand == GCOMMAND_RELOAD)
-    {
-        if (pFightTask->m_nNextCommand < GCOMMAND_END_LEISURE)
-            pFightTask->m_nNextCommand = GCOMMAND_RELOAD;
-    }
-    if (pFightTask->m_pAnim == pAnim)
-        pFightTask->m_pAnim = NULL;
-}
-
-CTaskSimpleGunControl::~CTaskSimpleGunControl()
-{
-    if (m_pTargetEntity)
-        m_pTargetEntity->CleanUpOldReference(&m_pTargetEntity);
-}
-
-bool CTaskSimpleGunControl::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
-{
-    if (iPriority == ABORT_PRIORITY_URGENT && pEvent &&
-        (pEvent->GetEventPriority() < 22 || (pEvent->GetEventType() >= CEventTypes::EVENT_VEHICLE_COLLISION &&
-                                             pEvent->GetEventType() <= CEventTypes::EVENT_BUILDING_COLLISION)))
-        return false;
-    if (pPed->GetPedIntelligence()->GetTaskUseGun())
-    {
-        uint8 nFrames = 10;
-        if (iPriority == ABORT_PRIORITY_URGENT)
-            nFrames = 2;
-        ((CTaskSimpleUseGun *)pPed->GetPedIntelligence()->GetTaskSecondaryAttack())->StartCountDown(nFrames, false);
-    }
-    if (pPed->m_nPedFlags.bIsDucking && pPed->GetPedIntelligence()->GetTaskDuck(true))
-        pPed->GetPedIntelligence()->GetTaskDuck(true)->ForceStopMove();
-    return true;
-}
-
-float CTaskSimpleUseGun::WEAPON_RE_AIM_RATE = 0.96f;
-
-CTaskSimpleUseGun::CTaskSimpleUseGun(CEntity *pTargetEntity, CVector vecTarget, int8 nCommand, int16 nBurstLength,
-                                     bool8 bAimImmediate)
-    : CTaskSimple()
-{
-    m_bIsFinished = false;
-    m_bIsInControl = true;
-    m_bMoveControl = false;
-    m_bFiredGun = false;
-    m_bBlockedLOS = false;
-    m_nFireGunThisFrame = 0;
-    m_bSkipAim = false;
-    m_nNextCommand = nCommand;
-    m_nLastCommand = -1;
-    m_vecMoveCommand = CVector2D(0.0f, 0.0f);
-    m_pTargetEntity = pTargetEntity;
-    if (m_pTargetEntity)
-        REGISTER_REFERENCE(m_pTargetEntity, &m_pTargetEntity);
-    m_vecCoords = vecTarget;
-    m_pAnim = NULL;
-    m_pWeaponInfo = NULL;
-    m_nBurstLength = nBurstLength;
-    m_nBurstShots = 0;
-    m_nCountDownFrames = 0xff;
-    m_armIkInUse = false;
-    m_lookIkInUse = false;
-    m_bAimImmediate = bAimImmediate;
-}
-
 bool CTaskSimpleUseGun::ControlGunMove(CVector2D *pMoveVec)
 {
     float maxAccel = 0.07f * CTimer::GetTimeStep();
@@ -930,6 +911,16 @@ bool CTaskSimpleUseGun::ControlGunMove(CVector2D *pMoveVec)
     return true;
 }
 
+// CTaskSimpleUseGun's StartCountDown (sub_61E160): CTaskSimpleGunControl inlines it, so its body comes first
+void CTaskSimpleUseGun::StartCountDown(uint8 nNumIdleFrames, bool bMax)
+{
+    if (bMax)
+        m_nCountDownFrames = m_nCountDownFrames < nNumIdleFrames ? m_nCountDownFrames : nNumIdleFrames;
+    else
+        m_nCountDownFrames = nNumIdleFrames;
+    m_bFiredGun = false;
+}
+
 void CTaskSimpleUseGun::ClearAnim(CPed *pPed)
 {
     if (m_pAnim && m_pAnim->GetBlendAmount() > 0.0f && m_pAnim->GetBlendDelta() >= 0.0f)
@@ -940,137 +931,6 @@ void CTaskSimpleUseGun::ClearAnim(CPed *pPed)
     if (m_nLastCommand < GCOMMAND_END_LEISURE)
         m_nLastCommand = GCOMMAND_NONE;
     AbortIK(pPed);
-}
-
-void CTaskSimpleGunControl::ChangeFiringTask(int8 nFiringTask, CEntity *pTargetEntity, CVector *pTargetPos,
-                                             CVector *pMoveTarget)
-{
-    if (nFiringTask != m_nFiringTask)
-    {
-        m_nFiringTask = nFiringTask;
-        m_nNextAttackTime = 0;
-    }
-    if (pTargetEntity)
-    {
-        if (m_pTargetEntity && m_pTargetEntity != pTargetEntity)
-            m_pTargetEntity->CleanUpOldReference(&m_pTargetEntity);
-        m_pTargetEntity = pTargetEntity;
-        REGISTER_REFERENCE(m_pTargetEntity, &m_pTargetEntity);
-    }
-    if (pTargetPos)
-        m_vecTargetPos = *pTargetPos;
-    if (pMoveTarget)
-        m_vecMoveTarget = *pMoveTarget;
-}
-
-CTaskSimpleThrowProjectile::CTaskSimpleThrowProjectile(CEntity *pTargetEntity, CVector vecTargetPos)
-    : CTaskSimple(),
-      m_bIsFinished(false),
-      m_bStartThrowFinished(false),
-      m_bButtonReleased(false),
-      m_pAnim(NULL),
-      m_pTargetEntity(pTargetEntity),
-      m_vecTargetPos(vecTargetPos)
-{
-    if (m_pTargetEntity)
-        REGISTER_REFERENCE(m_pTargetEntity, &m_pTargetEntity);
-    m_nButtonCounter = CTimer::GetTimeInMilliseconds();
-}
-
-CTaskSimpleThrowProjectile::~CTaskSimpleThrowProjectile()
-{
-    if (m_pAnim)
-    {
-        m_pAnim->SetFinishCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
-        m_pAnim = NULL;
-    }
-    if (m_pTargetEntity)
-        m_pTargetEntity->CleanUpOldReference(&m_pTargetEntity);
-}
-
-bool CTaskSimpleThrowProjectile::ControlThrow(bool bButtonReleased, CEntity *pEntity, CVector *pVecCoords)
-{
-    if (m_bIsFinished)
-        return true;
-    if (bButtonReleased && !m_bButtonReleased)
-    {
-        m_nButtonCounter = CTimer::GetTimeInMilliseconds() - m_nButtonCounter;
-        m_bButtonReleased = true;
-    }
-    if (pEntity && pEntity != m_pTargetEntity)
-    {
-        if (m_pTargetEntity)
-            m_pTargetEntity->CleanUpOldReference(&m_pTargetEntity);
-        m_pTargetEntity = pEntity;
-        REGISTER_REFERENCE(m_pTargetEntity, &m_pTargetEntity);
-    }
-    if (pVecCoords)
-        m_vecTargetPos = *pVecCoords;
-    return false;
-}
-
-void CTaskSimpleThrowProjectile::FinishAnimThrowProjectileCB(CAnimBlendAssociation *pAnim, void *pData)
-{
-    CTaskSimpleThrowProjectile *pTask = (CTaskSimpleThrowProjectile *)pData;
-    if (!pTask->m_bStartThrowFinished)
-        pTask->m_bStartThrowFinished = true;
-    else
-        pTask->m_bIsFinished = true;
-    pTask->m_pAnim = NULL;
-}
-
-CTaskSimpleThrowControl::~CTaskSimpleThrowControl()
-{
-    if (m_pTargetEntity)
-        m_pTargetEntity->CleanUpOldReference(&m_pTargetEntity);
-}
-
-float USE_GUN_REQ_PISTOL_WHIP_RANGE = 1.0f;
-float USE_GUN_REQ_PISTOL_WHIP_ANGLE_TAN = 0.5773f;
-
-bool CTaskSimpleUseGun::RequirePistolWhip(CPed *pPed, CEntity *pTargetEnt)
-{
-    CPed *pTestPed = NULL;
-    CEntity **ppClosePeds = pPed->GetPedIntelligence()->GetNearbyPeds();
-    int i = 0;
-    if (pTargetEnt && pTargetEnt->GetIsTypePed())
-    {
-        // only the given target: one pass of the loop
-        pTestPed = (CPed *)pTargetEnt;
-        i = CEntityScanner::MAX_NUM_ENTITIES - 1;
-    }
-
-    CTaskSimpleUseGun *pTaskUseGun = pPed->GetPedIntelligence()->GetTaskUseGun();
-    if (pTaskUseGun && pTaskUseGun->GetCurrentCommand() == GCOMMAND_PISTOLWHIP)
-        return false;
-
-    for (; i < CEntityScanner::MAX_NUM_ENTITIES; i++)
-    {
-        if (pTestPed == NULL && ppClosePeds[i])
-            pTestPed = (CPed *)ppClosePeds[i];
-        if (pTestPed)
-        {
-            CVector vecHeadPos;
-            pTestPed->GetBonePosition(vecHeadPos, BONETAG_HEAD, false);
-            if (pTestPed->IsAlive() && vecHeadPos.z > pPed->GetPosition().z &&
-                vecHeadPos.z < pPed->GetPosition().z + 1.5f &&
-                (!pTestPed->m_nPedFlags.bFallenDown ||
-                 pPed->GetPedIntelligence()->GetTaskActiveSimplest()->GetTaskType() == CTaskTypes::TASK_SIMPLE_GET_UP))
-            {
-                // the target must be in front (fFwd) and within the whip's range and angle
-                float fFwd = DotProduct(pTestPed->GetPosition() - pPed->GetPosition(), pPed->m_pMat->GetForward());
-                if (fFwd > 0.0f &&
-                    (pTestPed->GetPosition() - pPed->GetPosition()).Magnitude2D() < USE_GUN_REQ_PISTOL_WHIP_RANGE)
-                {
-                    float fRight = DotProduct(pTestPed->GetPosition() - pPed->GetPosition(), pPed->m_pMat->GetRight());
-                    if (CMaths::Abs(fRight) / fFwd < USE_GUN_REQ_PISTOL_WHIP_ANGLE_TAN)
-                        return true;
-                }
-            }
-        }
-        pTestPed = NULL;
-    }
-    return false;
 }
 
 // Android's code with PC's differences (the duck test's three commands, the 0.16 and 0.02 multiplies, the reciprocal
@@ -1253,6 +1113,239 @@ void CTaskSimpleUseGun::SetMoveAnim(CPed *pPed)
     m_bMoveControl = false;
 }
 
+void CTaskSimpleUseGun::FinishGunAnimCB(CAnimBlendAssociation *pAnim, void *pData)
+{
+    CTaskSimpleUseGun *pFightTask = (CTaskSimpleUseGun *)pData;
+    if (pFightTask->m_nBurstShots > 0 &&
+        (pAnim->GetAnimId() == ANIM_WEAPON_RELOAD || pAnim->GetAnimId() == ANIM_WEAPON_RELOAD_CROUCH) &&
+        pFightTask->m_nLastCommand == GCOMMAND_RELOAD)
+    {
+        if (pFightTask->m_nNextCommand < GCOMMAND_END_LEISURE)
+            pFightTask->m_nNextCommand = GCOMMAND_RELOAD;
+    }
+    if (pFightTask->m_pAnim == pAnim)
+        pFightTask->m_pAnim = NULL;
+}
+
+CTaskSimpleGunControl::CTaskSimpleGunControl(CEntity *pTargetEntity, const CVector *pTargetPos,
+                                             const CVector *pMoveTarget, int8 nFiringTask, int16 nBurstLength,
+                                             int32 nMaxDuration)
+    : CTaskSimple(),
+      m_pTargetEntity(NULL),
+      m_vecTargetPos(0.0f, 0.0f, 0.0f),
+      m_vecMoveTarget(0.0f, 0.0f, 0.0f)
+{
+    m_bIsFinished = false;
+    m_pTargetEntity = pTargetEntity;
+    if (m_pTargetEntity)
+        REGISTER_REFERENCE(m_pTargetEntity, &m_pTargetEntity);
+    if (pTargetPos)
+        m_vecTargetPos = *pTargetPos;
+    if (pMoveTarget)
+        m_vecMoveTarget = *pMoveTarget;
+    m_nFiringTask = nFiringTask;
+    m_nBurstLength = nBurstLength;
+    m_fAttackFreq = 1.0f;
+    m_nNextAttackTime = 0;
+    m_nDuration = nMaxDuration;
+    m_bFirstTime = true;
+    m_bBlockedLOS = false;
+}
+
+CTaskSimpleGunControl::~CTaskSimpleGunControl()
+{
+    if (m_pTargetEntity)
+        m_pTargetEntity->CleanUpOldReference(&m_pTargetEntity);
+}
+
+bool CTaskSimpleGunControl::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
+{
+    if (iPriority == ABORT_PRIORITY_URGENT && pEvent &&
+        (pEvent->GetEventPriority() < 22 || (pEvent->GetEventType() >= CEventTypes::EVENT_VEHICLE_COLLISION &&
+                                             pEvent->GetEventType() <= CEventTypes::EVENT_BUILDING_COLLISION)))
+        return false;
+    if (pPed->GetPedIntelligence()->GetTaskUseGun())
+    {
+        uint8 nFrames = 10;
+        if (iPriority == ABORT_PRIORITY_URGENT)
+            nFrames = 2;
+        ((CTaskSimpleUseGun *)pPed->GetPedIntelligence()->GetTaskSecondaryAttack())->StartCountDown(nFrames, false);
+    }
+    if (pPed->m_nPedFlags.bIsDucking && pPed->GetPedIntelligence()->GetTaskDuck(true))
+        pPed->GetPedIntelligence()->GetTaskDuck(true)->ForceStopMove();
+    return true;
+}
+
+void CTaskSimpleGunControl::ChangeFiringTask(int8 nFiringTask, CEntity *pTargetEntity, CVector *pTargetPos,
+                                             CVector *pMoveTarget)
+{
+    if (nFiringTask != m_nFiringTask)
+    {
+        m_nFiringTask = nFiringTask;
+        m_nNextAttackTime = 0;
+    }
+    if (pTargetEntity)
+    {
+        if (m_pTargetEntity && m_pTargetEntity != pTargetEntity)
+            m_pTargetEntity->CleanUpOldReference(&m_pTargetEntity);
+        m_pTargetEntity = pTargetEntity;
+        REGISTER_REFERENCE(m_pTargetEntity, &m_pTargetEntity);
+    }
+    if (pTargetPos)
+        m_vecTargetPos = *pTargetPos;
+    if (pMoveTarget)
+        m_vecMoveTarget = *pMoveTarget;
+}
+
+CTaskSimpleThrowProjectile::CTaskSimpleThrowProjectile(CEntity *pTargetEntity, CVector vecTargetPos)
+    : CTaskSimple(),
+      m_bIsFinished(false),
+      m_bStartThrowFinished(false),
+      m_bButtonReleased(false),
+      m_pAnim(NULL),
+      m_pTargetEntity(pTargetEntity),
+      m_vecTargetPos(vecTargetPos)
+{
+    if (m_pTargetEntity)
+        REGISTER_REFERENCE(m_pTargetEntity, &m_pTargetEntity);
+    m_nButtonCounter = CTimer::GetTimeInMilliseconds();
+}
+
+CTaskSimpleThrowProjectile::~CTaskSimpleThrowProjectile()
+{
+    if (m_pAnim)
+    {
+        m_pAnim->SetFinishCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
+        m_pAnim = NULL;
+    }
+    if (m_pTargetEntity)
+        m_pTargetEntity->CleanUpOldReference(&m_pTargetEntity);
+}
+
+bool CTaskSimpleThrowProjectile::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
+{
+    if (iPriority == ABORT_PRIORITY_IMMEDIATE)
+    {
+        if (m_pAnim)
+        {
+            m_pAnim->SetFinishCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
+            m_pAnim->SetBlendDelta(-1000.0f);
+            m_pAnim = NULL;
+        }
+        return true;
+    }
+    if (pEvent && pEvent->GetEventType() == CEventTypes::EVENT_DAMAGE)
+    {
+        if (((CEventDamage *)pEvent)->HasKilledPed() || ((CEventDamage *)pEvent)->GetFallDown())
+        {
+            if (m_pAnim)
+            {
+                m_pAnim->SetFinishCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
+                m_pAnim->SetBlendDelta(-4.0f);
+                m_pAnim = NULL;
+            }
+            m_bIsFinished = true;
+        }
+    }
+    return true;
+}
+
+bool CTaskSimpleThrowProjectile::ControlThrow(bool bButtonReleased, CEntity *pEntity, CVector *pVecCoords)
+{
+    if (m_bIsFinished)
+        return true;
+    if (bButtonReleased && !m_bButtonReleased)
+    {
+        m_nButtonCounter = CTimer::GetTimeInMilliseconds() - m_nButtonCounter;
+        m_bButtonReleased = true;
+    }
+    if (pEntity && pEntity != m_pTargetEntity)
+    {
+        if (m_pTargetEntity)
+            m_pTargetEntity->CleanUpOldReference(&m_pTargetEntity);
+        m_pTargetEntity = pEntity;
+        REGISTER_REFERENCE(m_pTargetEntity, &m_pTargetEntity);
+    }
+    if (pVecCoords)
+        m_vecTargetPos = *pVecCoords;
+    return false;
+}
+
+void CTaskSimpleThrowProjectile::FinishAnimThrowProjectileCB(CAnimBlendAssociation *pAnim, void *pData)
+{
+    CTaskSimpleThrowProjectile *pTask = (CTaskSimpleThrowProjectile *)pData;
+    if (!pTask->m_bStartThrowFinished)
+        pTask->m_bStartThrowFinished = true;
+    else
+        pTask->m_bIsFinished = true;
+    pTask->m_pAnim = NULL;
+}
+
+CTaskSimpleThrowControl::CTaskSimpleThrowControl(CEntity *pTargetEntity, const CVector *pTargetPos)
+    : CTaskSimple(),
+      m_pTargetEntity(pTargetEntity),
+      m_vecTargetPos(0.0f, 0.0f, 0.0f)
+{
+    m_bIsFinished = false;
+    m_bStartedThrowTask = false;
+
+    if (m_pTargetEntity)
+        REGISTER_REFERENCE(m_pTargetEntity, &m_pTargetEntity);
+    if (pTargetPos)
+        m_vecTargetPos = *pTargetPos;
+}
+
+CTaskSimpleThrowControl::~CTaskSimpleThrowControl()
+{
+    if (m_pTargetEntity)
+        m_pTargetEntity->CleanUpOldReference(&m_pTargetEntity);
+}
+
+bool CTaskSimpleUseGun::RequirePistolWhip(CPed *pPed, CEntity *pTargetEnt)
+{
+    CPed *pTestPed = NULL;
+    CEntity **ppClosePeds = pPed->GetPedIntelligence()->GetNearbyPeds();
+    int i = 0;
+    if (pTargetEnt && pTargetEnt->GetIsTypePed())
+    {
+        // only the given target: one pass of the loop
+        pTestPed = (CPed *)pTargetEnt;
+        i = CEntityScanner::MAX_NUM_ENTITIES - 1;
+    }
+
+    CTaskSimpleUseGun *pTaskUseGun = pPed->GetPedIntelligence()->GetTaskUseGun();
+    if (pTaskUseGun && pTaskUseGun->GetCurrentCommand() == GCOMMAND_PISTOLWHIP)
+        return false;
+
+    for (; i < CEntityScanner::MAX_NUM_ENTITIES; i++)
+    {
+        if (pTestPed == NULL && ppClosePeds[i])
+            pTestPed = (CPed *)ppClosePeds[i];
+        if (pTestPed)
+        {
+            CVector vecHeadPos;
+            pTestPed->GetBonePosition(vecHeadPos, BONETAG_HEAD, false);
+            if (pTestPed->IsAlive() && vecHeadPos.z > pPed->GetPosition().z &&
+                vecHeadPos.z < pPed->GetPosition().z + 1.5f &&
+                (!pTestPed->m_nPedFlags.bFallenDown ||
+                 pPed->GetPedIntelligence()->GetTaskActiveSimplest()->GetTaskType() == CTaskTypes::TASK_SIMPLE_GET_UP))
+            {
+                // the target must be in front (fFwd) and within the whip's range and angle
+                float fFwd = DotProduct(pTestPed->GetPosition() - pPed->GetPosition(), pPed->m_pMat->GetForward());
+                if (fFwd > 0.0f &&
+                    (pTestPed->GetPosition() - pPed->GetPosition()).Magnitude2D() < USE_GUN_REQ_PISTOL_WHIP_RANGE)
+                {
+                    float fRight = DotProduct(pTestPed->GetPosition() - pPed->GetPosition(), pPed->m_pMat->GetRight());
+                    if (CMaths::Abs(fRight) / fFwd < USE_GUN_REQ_PISTOL_WHIP_ANGLE_TAN)
+                        return true;
+                }
+            }
+        }
+        pTestPed = NULL;
+    }
+    return false;
+}
+
 void CTaskSimpleUseGun::RemoveStanceAnims(CPed *pPed, float fBlendDelta)
 {
     if (m_pAnim && !m_pAnim->IsFlagSet(ABA_FLAG_ISPLAYING) && m_pAnim->GetCurrentTime() < m_pAnim->GetTotalTime())
@@ -1322,15 +1415,6 @@ void CTaskSimpleUseGun::RemoveStanceAnims(CPed *pPed, float fBlendDelta)
     }
 }
 
-// the pistol aim limits ahead of FIRE_GUN_TWEAK_SHOTPOS_Z, as libGTASA's DWARF declares them (PISTOL_AIM_LEFT_LIMIT on
-// line 2302, FIRE_GUN_TWEAK_SHOTPOS_Z on 3296), which is the original's .rdata order (86d61c-86d628)
-static const float PISTOL_AIM_LEFT_LIMIT = DEGTORAD(115.0f);
-static const float PISTOL_AIM_RIGHT_LIMIT = -DEGTORAD(130.0f);
-static const float PISTOL_AIM_DEAD_TARGET = DEGTORAD(40.0f);
-
-// .rdata, among this file's vtables: Android's is a TweakFloat
-static const float FIRE_GUN_TWEAK_SHOTPOS_Z = 0.15f;
-
 void CTaskSimpleUseGun::FireGun(CPed *pPed, bool bLHand)
 {
     CVector vecShotPos(0.0f, 0.0f, 0.0f);
@@ -1390,9 +1474,6 @@ bool CTaskSimpleThrowControl::MakeAbortable(CPed *pPed, const int iPriority, con
         return pPed->GetPedIntelligence()->GetTaskSecondaryAttack()->MakeAbortable(pPed, iPriority, pEvent);
     return true;
 }
-
-float ARM_IK_AIM_RATE = 0.5f;
-int32 ARM_IK_AIM_BLEND_TIME = 250;
 
 void CTaskSimpleUseGun::AimGun(CPed *pPed)
 {
@@ -1533,73 +1614,6 @@ void CTaskSimpleUseGun::AimGun(CPed *pPed)
         g_ikChainMan.AbortPointArm(1, pPed, 250);
 }
 
-CTaskSimpleGunControl::CTaskSimpleGunControl(CEntity *pTargetEntity, const CVector *pTargetPos,
-                                             const CVector *pMoveTarget, int8 nFiringTask, int16 nBurstLength,
-                                             int32 nMaxDuration)
-    : CTaskSimple(),
-      m_pTargetEntity(NULL),
-      m_vecTargetPos(0.0f, 0.0f, 0.0f),
-      m_vecMoveTarget(0.0f, 0.0f, 0.0f)
-{
-    m_bIsFinished = false;
-    m_pTargetEntity = pTargetEntity;
-    if (m_pTargetEntity)
-        REGISTER_REFERENCE(m_pTargetEntity, &m_pTargetEntity);
-    if (pTargetPos)
-        m_vecTargetPos = *pTargetPos;
-    if (pMoveTarget)
-        m_vecMoveTarget = *pMoveTarget;
-    m_nFiringTask = nFiringTask;
-    m_nBurstLength = nBurstLength;
-    m_fAttackFreq = 1.0f;
-    m_nNextAttackTime = 0;
-    m_nDuration = nMaxDuration;
-    m_bFirstTime = true;
-    m_bBlockedLOS = false;
-}
-
-bool CTaskSimpleThrowProjectile::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
-{
-    if (iPriority == ABORT_PRIORITY_IMMEDIATE)
-    {
-        if (m_pAnim)
-        {
-            m_pAnim->SetFinishCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
-            m_pAnim->SetBlendDelta(-1000.0f);
-            m_pAnim = NULL;
-        }
-        return true;
-    }
-    if (pEvent && pEvent->GetEventType() == CEventTypes::EVENT_DAMAGE)
-    {
-        if (((CEventDamage *)pEvent)->HasKilledPed() || ((CEventDamage *)pEvent)->GetFallDown())
-        {
-            if (m_pAnim)
-            {
-                m_pAnim->SetFinishCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
-                m_pAnim->SetBlendDelta(-4.0f);
-                m_pAnim = NULL;
-            }
-            m_bIsFinished = true;
-        }
-    }
-    return true;
-}
-
-CTaskSimpleThrowControl::CTaskSimpleThrowControl(CEntity *pTargetEntity, const CVector *pTargetPos)
-    : CTaskSimple(),
-      m_pTargetEntity(pTargetEntity),
-      m_vecTargetPos(0.0f, 0.0f, 0.0f)
-{
-    m_bIsFinished = false;
-    m_bStartedThrowTask = false;
-
-    if (m_pTargetEntity)
-        REGISTER_REFERENCE(m_pTargetEntity, &m_pTargetEntity);
-    if (pTargetPos)
-        m_vecTargetPos = *pTargetPos;
-}
-
 bool CTaskSimpleThrowControl::ProcessPed(CPed *pPed)
 {
     if (m_bIsFinished)
@@ -1657,8 +1671,6 @@ CTaskSimpleBeKickedOnGround::~CTaskSimpleBeKickedOnGround()
         m_pAnim->SetFinishCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
     }
 }
-
-uint32 CTaskSimpleGunControl::DEFAULT_GUN_ATTACK_PERIOD = 2000;
 
 bool CTaskSimpleBeKickedOnGround::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
 {
@@ -2471,6 +2483,39 @@ bool CTaskComplexKillPedOnFootArmed::LineOfSightClearForAttack(CPed *pPed)
     }
 }
 
+CTaskSimpleGangDriveBy::CTaskSimpleGangDriveBy(CEntity *pTargetEntity, const CVector *pVecTarget, float fAbortRange,
+                                               int8 FrequencyPercentage, int8 nDrivebyStyle, bool bSeatRHS)
+    : CTaskSimple(),
+      m_bIsFinished(false),
+      m_bAnimsReferenced(false),
+      m_bSeatRHS(bSeatRHS),
+      m_bInRangeToShoot(false),
+      m_bInWeaponRange(false),
+      m_bReachedAbortRange(false),
+      m_bFromScriptCommand(false),
+      m_fAbortRange(fAbortRange),
+      m_nFrequencyPercentage(FrequencyPercentage),
+      m_nDrivebyStyle(nDrivebyStyle),
+      m_pTargetEntity(pTargetEntity),
+      m_vecCoords(0.0f, 0.0f, 0.0f)
+{
+    m_nLastCommand = GCOMMAND_NONE;
+    m_nNextCommand = GCOMMAND_AIM;
+    m_nBurstShots = -1;
+    m_nFakeShootDirn = -1;
+    m_nAttackTimer = -1;
+    m_nLOSCheckTime = 0;
+    m_nLOSBlocked = true;
+    m_pAnim = NULL;
+    m_nRequiredAnim = ANIM_STD_NUM;
+    m_nRequiredAnimGroup = ANIM_STD_PED;
+    m_pWeaponInfo = NULL;
+    if (m_pTargetEntity)
+        REGISTER_REFERENCE(m_pTargetEntity, &m_pTargetEntity);
+    if (pVecTarget)
+        m_vecCoords = *pVecTarget;
+}
+
 CTaskSimpleGangDriveBy::~CTaskSimpleGangDriveBy()
 {
     if (m_bAnimsReferenced)
@@ -2517,10 +2562,49 @@ CTaskComplexDestroyCar::~CTaskComplexDestroyCar()
         m_pTargetVehicle->CleanUpOldReference((CEntity **)&m_pTargetVehicle);
 }
 
+CTaskComplexDestroyCarMelee::CTaskComplexDestroyCarMelee(CVehicle *pTargetVehicle)
+    : CTaskComplex(),
+      m_bAbortAtLeisure(false),
+      m_bNewTarget(false),
+      m_pTargetVehicle(pTargetVehicle),
+      m_vecTargetPos(0.0f, 0.0f, 0.0f),
+      m_fAttackRange(0.0f),
+      m_fArriveRange(0.0f),
+      m_nLastAttackTime(0),
+      m_pauseTimer(-1)
+{
+    if (m_pTargetVehicle)
+        REGISTER_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
+}
+
 CTaskComplexDestroyCarMelee::~CTaskComplexDestroyCarMelee()
 {
     if (m_pTargetVehicle)
         m_pTargetVehicle->CleanUpOldReference((CEntity **)&m_pTargetVehicle);
+}
+
+CTaskComplexDestroyCarArmed::CTaskComplexDestroyCarArmed(CVehicle *pTargetVehicle, uint32 nDuckingConditions,
+                                                         uint32 nTimeToDuck, uint32 nPercentageDuckChance)
+    : CTaskComplex(),
+      m_pTargetVehicle(pTargetVehicle),
+      m_vecAttackerPos(0.0f, 0.0f, 0.0f),
+      m_vecTargetPos(0.0f, 0.0f, 0.0f),
+      m_vecToTarget(0.0f, 0.0f, 0.0f),
+      m_fAttackRange(0.0f),
+      m_nShootTimer(0),
+      m_fArriveRange(0.0f),
+      m_nLastAttackTime(0),
+      m_fDistanceToTarget(0.0f),
+      m_fDistanceToAttackPoint(0.0f),
+      m_bUsingAttackPoint(false),
+      m_nAttackPointIndex(-1),
+      m_nDuckingConditions(nDuckingConditions),
+      m_nTimeToDuck(nTimeToDuck),
+      m_nPercentageDuckChance(nPercentageDuckChance)
+{
+    // the original registers the argument's address, not the member's
+    if (pTargetVehicle)
+        REGISTER_REFERENCE(pTargetVehicle, (CEntity **)&pTargetVehicle);
 }
 
 CTaskComplexDestroyCarArmed::~CTaskComplexDestroyCarArmed()
@@ -2642,43 +2726,6 @@ CTaskSimpleStealthKill::CTaskSimpleStealthKill(bool bAttacker, CPed *pPed, Assoc
         REGISTER_REFERENCE(m_pOtherPed, (CEntity **)&m_pOtherPed);
 }
 
-float CTaskSimpleGangDriveBy::ANIM_LOOP_START = 0.2667f;
-float CTaskSimpleGangDriveBy::ANIM_LOOP_END = 0.4333f;
-float CTaskSimpleGangDriveBy::ANIM_LOOP_FIRE = 0.3f;
-
-CTaskSimpleGangDriveBy::CTaskSimpleGangDriveBy(CEntity *pTargetEntity, const CVector *pVecTarget, float fAbortRange,
-                                               int8 FrequencyPercentage, int8 nDrivebyStyle, bool bSeatRHS)
-    : CTaskSimple(),
-      m_bIsFinished(false),
-      m_bAnimsReferenced(false),
-      m_bSeatRHS(bSeatRHS),
-      m_bInRangeToShoot(false),
-      m_bInWeaponRange(false),
-      m_bReachedAbortRange(false),
-      m_bFromScriptCommand(false),
-      m_fAbortRange(fAbortRange),
-      m_nFrequencyPercentage(FrequencyPercentage),
-      m_nDrivebyStyle(nDrivebyStyle),
-      m_pTargetEntity(pTargetEntity),
-      m_vecCoords(0.0f, 0.0f, 0.0f)
-{
-    m_nLastCommand = GCOMMAND_NONE;
-    m_nNextCommand = GCOMMAND_AIM;
-    m_nBurstShots = -1;
-    m_nFakeShootDirn = -1;
-    m_nAttackTimer = -1;
-    m_nLOSCheckTime = 0;
-    m_nLOSBlocked = true;
-    m_pAnim = NULL;
-    m_nRequiredAnim = ANIM_STD_NUM;
-    m_nRequiredAnimGroup = ANIM_STD_PED;
-    m_pWeaponInfo = NULL;
-    if (m_pTargetEntity)
-        REGISTER_REFERENCE(m_pTargetEntity, &m_pTargetEntity);
-    if (pVecTarget)
-        m_vecCoords = *pVecTarget;
-}
-
 void CTaskSimpleGangDriveBy::PlayerTarget(CPed *pPed)
 {
     if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_AIMWEAPON_FROMCAR ||
@@ -2741,23 +2788,6 @@ void CTaskSimpleGangDriveBy::PlayerTarget(CPed *pPed)
         ((CPlayerPed *)pPed)->GetPlayerInfoForThisPlayerPed()->bCanDoDriveBy = false;
 }
 
-CTaskComplexDestroyCarMelee::CTaskComplexDestroyCarMelee(CVehicle *pTargetVehicle)
-    : CTaskComplex(),
-      m_bAbortAtLeisure(false),
-      m_bNewTarget(false),
-      m_pTargetVehicle(pTargetVehicle),
-      m_vecTargetPos(0.0f, 0.0f, 0.0f),
-      m_fAttackRange(0.0f),
-      m_fArriveRange(0.0f),
-      m_nLastAttackTime(0),
-      m_pauseTimer(-1)
-{
-    if (m_pTargetVehicle)
-        REGISTER_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
-}
-
-static const uint32 GANG_DRIVEBY_LOS_CHECK_TIME = 2000;
-
 bool CTaskSimpleGangDriveBy::LineOfSightClearForAttack(CPed *pPed, CVector &vecTarget)
 {
     if (CTimer::GetTimeInMilliseconds() > m_nLOSCheckTime)
@@ -2819,30 +2849,6 @@ bool CTaskComplexDestroyCarMelee::MakeAbortable(CPed *pPed, const int iPriority,
         m_bAbortAtLeisure = true;
         return false;
     }
-}
-
-CTaskComplexDestroyCarArmed::CTaskComplexDestroyCarArmed(CVehicle *pTargetVehicle, uint32 nDuckingConditions,
-                                                         uint32 nTimeToDuck, uint32 nPercentageDuckChance)
-    : CTaskComplex(),
-      m_pTargetVehicle(pTargetVehicle),
-      m_vecAttackerPos(0.0f, 0.0f, 0.0f),
-      m_vecTargetPos(0.0f, 0.0f, 0.0f),
-      m_vecToTarget(0.0f, 0.0f, 0.0f),
-      m_fAttackRange(0.0f),
-      m_nShootTimer(0),
-      m_fArriveRange(0.0f),
-      m_nLastAttackTime(0),
-      m_fDistanceToTarget(0.0f),
-      m_fDistanceToAttackPoint(0.0f),
-      m_bUsingAttackPoint(false),
-      m_nAttackPointIndex(-1),
-      m_nDuckingConditions(nDuckingConditions),
-      m_nTimeToDuck(nTimeToDuck),
-      m_nPercentageDuckChance(nPercentageDuckChance)
-{
-    // the original registers the argument's address, not the member's
-    if (pTargetVehicle)
-        REGISTER_REFERENCE(pTargetVehicle, (CEntity **)&pTargetVehicle);
 }
 
 CPed *CTaskComplexKillPedGroupOnFoot::ComputeNearestLivingGroupPed(const CPed &ped, const bool bFlag) const
@@ -4505,8 +4511,6 @@ void CTaskSimpleGangDriveBy::LookForTarget(CPed *pPed)
         break;
     }
 }
-
-const uint32 CTaskComplexKillPedOnFoot::ms_iCheckRoomToLeaveCarFreq = 2000;
 
 CTask *CTaskComplexKillPedOnFoot::ControlSubTask(CPed *pPed)
 {
@@ -7421,10 +7425,6 @@ CTask *CTaskComplexRoadRage::ControlSubTask(CPed *pPed)
     }
     return pNewSubTask;
 }
-
-static const float STEALTH_KILL_RANGE_OFFSET = 1.0f;
-static const float STEALTH_KILL_RANGE_ERROR = 0.02f;
-static const float STEALTH_KILL_RANGE_MOVERATE = 0.05f;
 
 // The body after the anim tests is one block under `if (m_pAnim || !m_bAnimAdded)`, as the original's DWARF has it
 // (vecDelta is declared in a lexical block, and line 10260's columns are the `||` and m_bAnimAdded), not an early

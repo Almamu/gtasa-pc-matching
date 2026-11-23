@@ -27,6 +27,14 @@ static RwFreeList _rwImageFormatFreeList;
 
 static RwModuleInfo imageModule;
 
+static const RwChar *ImagePathForAllFullNames(const RwChar *filename, RwInt32 extraBytes, rwPathCallBack *callBack,
+                                              void *data);
+static RwChar *ImageAttempRead(RwChar *pathname, void *data);
+
+static RwUInt8 *ImageGetScratchMem(RwInt32 size);
+
+static RwChar *ImageDetermineExtender(RwChar *pathname, void *data);
+
 void RwImageSetFreeListCreateParams(RwInt32 blockSize, RwInt32 numBlocksToPrealloc)
 {
     _rwImageFreeListBlockSize = blockSize;
@@ -37,67 +45,6 @@ void RwImageFormatSetFreeListCreateParams(RwInt32 blockSize, RwInt32 numBlocksTo
 {
     _rwImageFormatFreeListBlockSize = blockSize;
     _rwImageFormatFreeListPreallocBlocks = numBlocksToPrealloc;
-}
-
-/* Original bug, as in Android: the image formats' free list takes the images' block size */
-void *_rwImageOpen(void *instance, RwInt32 offset, RwInt32 size)
-{
-    imageModule.globalsOffset = offset;
-
-    RWIMAGEGLOBAL(imageFreeList) = RwFreeListCreateAndPreallocateSpace(
-        imageTKList.sizeOfStruct, _rwImageFreeListBlockSize, sizeof(RwUInt32), _rwImageFreeListPreallocBlocks,
-        &_rwImageFreeList, rwID_IMAGE | rwMEMHINTDUR_GLOBAL);
-    if (!RWIMAGEGLOBAL(imageFreeList))
-    {
-        return NULL;
-    }
-
-    RWIMAGEGLOBAL(imageFormatFreeList) = RwFreeListCreateAndPreallocateSpace(
-        sizeof(rwImageFormat), _rwImageFreeListBlockSize, sizeof(RwUInt32), _rwImageFormatFreeListPreallocBlocks,
-        &_rwImageFormatFreeList, rwID_IMAGEMODULE | rwMEMHINTDUR_GLOBAL);
-    if (!RWIMAGEGLOBAL(imageFormatFreeList))
-    {
-        RwFreeListDestroy(RWIMAGEGLOBAL(imageFreeList));
-        RWIMAGEGLOBAL(imageFreeList) = NULL;
-        return NULL;
-    }
-
-    RWIMAGEGLOBAL(imagePathSize) = 256;
-    RWIMAGEGLOBAL(imagePath) = (RwChar *)RwMalloc(RWIMAGEGLOBAL(imagePathSize),
-                                                  rwID_IMAGEMODULE | rwMEMHINTDUR_GLOBAL | rwMEMHINTFLAG_RESIZABLE);
-    if (!RWIMAGEGLOBAL(imagePath))
-    {
-        RwFreeListDestroy(RWIMAGEGLOBAL(imageFormatFreeList));
-        RWIMAGEGLOBAL(imageFormatFreeList) = NULL;
-        RwFreeListDestroy(RWIMAGEGLOBAL(imageFreeList));
-        RWIMAGEGLOBAL(imageFreeList) = NULL;
-        return NULL;
-    }
-
-    RWIMAGEGLOBAL(imagePath)[0] = '\0';
-
-    imageModule.numInstances++;
-
-    RwImageSetGamma((RwReal)1);
-
-    RWIMAGEGLOBAL(imageFormats) = NULL;
-
-    RWIMAGEGLOBAL(scratchMemSize) = 256;
-    RWIMAGEGLOBAL(scratchMem) = (RwUInt8 *)RwMalloc(RWIMAGEGLOBAL(scratchMemSize),
-                                                    rwID_IMAGE | rwMEMHINTDUR_GLOBAL | rwMEMHINTFLAG_RESIZABLE);
-    if (!RWIMAGEGLOBAL(scratchMem))
-    {
-        RwFree(RWIMAGEGLOBAL(imagePath));
-        RWIMAGEGLOBAL(imagePath) = NULL;
-        RWIMAGEGLOBAL(imagePathSize) = 0;
-        RwFreeListDestroy(RWIMAGEGLOBAL(imageFormatFreeList));
-        RWIMAGEGLOBAL(imageFormatFreeList) = NULL;
-        RwFreeListDestroy(RWIMAGEGLOBAL(imageFreeList));
-        RWIMAGEGLOBAL(imageFreeList) = NULL;
-        return NULL;
-    }
-
-    return instance;
 }
 
 void *_rwImageClose(void *instance, RwInt32 offset, RwInt32 size)
@@ -197,19 +144,6 @@ RwImage *RwImageCreate(RwInt32 width, RwInt32 height, RwInt32 depth)
     return image;
 }
 
-RwBool RwImageDestroy(RwImage *image)
-{
-    if (image->flags & rwIMAGEALLOCATED)
-    {
-        RwImageFreePixels(image);
-    }
-
-    _rwPluginRegistryDeInitObject(&imageTKList, image);
-    RwFreeListFree(RWIMAGEGLOBAL(imageFreeList), image);
-
-    return TRUE;
-}
-
 RwImage *RwImageAllocatePixels(RwImage *image)
 {
     RwBool hasPalette;
@@ -246,6 +180,19 @@ RwImage *RwImageFreePixels(RwImage *image)
     image->flags &= ~rwIMAGEALLOCATED;
 
     return image;
+}
+
+RwBool RwImageDestroy(RwImage *image)
+{
+    if (image->flags & rwIMAGEALLOCATED)
+    {
+        RwImageFreePixels(image);
+    }
+
+    _rwPluginRegistryDeInitObject(&imageTKList, image);
+    RwFreeListFree(RWIMAGEGLOBAL(imageFreeList), image);
+
+    return TRUE;
 }
 
 RwImage *RwImageResize(RwImage *image, RwInt32 width, RwInt32 height)
@@ -383,104 +330,6 @@ RwImage *RwImageMakeMask(RwImage *image)
     return image;
 }
 
-RwImage *RwImageApplyMask(RwImage *image, const RwImage *mask)
-{
-    if ((image->width != mask->width) || (image->height != mask->height))
-    {
-        RWERRORCORE((E_RW_INVIMAGEMASK));
-        return NULL;
-    }
-
-    switch (image->depth)
-    {
-    case 4:
-    case 8:
-    {
-        RwImage *tempImage;
-
-        tempImage = RwImageCreate(image->width, image->height, image->depth);
-        if (!tempImage)
-        {
-            return NULL;
-        }
-
-        if (!RwImageAllocatePixels(tempImage))
-        {
-            RwImageDestroy(tempImage);
-            return NULL;
-        }
-
-        RwImageCopy(tempImage, image);
-
-        if (image->flags & rwIMAGEALLOCATED)
-        {
-            RwImageFreePixels(image);
-        }
-
-        image->depth = 32;
-        RwImageAllocatePixels(image);
-
-        RwImageCopy(image, tempImage);
-
-        RwImageFreePixels(tempImage);
-        RwImageDestroy(tempImage);
-    }
-    case 32:
-    {
-        RwInt32 i, j;
-        const RwUInt8 *cpSrc = mask->cpPixels;
-        const RwRGBA *rpPal = mask->palette;
-        RwUInt8 *cpDst = image->cpPixels;
-
-        for (i = 0; i < image->height; i++)
-        {
-            RwRGBA *dstRGB = (RwRGBA *)cpDst;
-
-            switch (mask->depth)
-            {
-            case 4:
-            case 8:
-            {
-                const RwUInt8 *srcInd = cpSrc;
-
-                for (j = 0; j < image->width; j++)
-                {
-                    dstRGB->alpha = rpPal[*srcInd].alpha;
-                    srcInd++;
-                    dstRGB++;
-                }
-
-                break;
-            }
-            case 32:
-            {
-                const RwRGBA *srcRGB = (const RwRGBA *)cpSrc;
-
-                for (j = 0; j < image->width; j++)
-                {
-                    dstRGB->alpha = srcRGB->alpha;
-                    srcRGB++;
-                    dstRGB++;
-                }
-
-                break;
-            }
-            }
-
-            cpDst += image->stride;
-            cpSrc += mask->stride;
-        }
-
-        return image;
-    }
-    default:
-    {
-        RWERRORCORE((E_RW_INVIMAGEFORMAT));
-        return NULL;
-    }
-    }
-}
-
 const RwChar *RwImageSetPath(const RwChar *path)
 {
     RwInt32 size = rwstrlen(path) + 1;
@@ -517,6 +366,213 @@ void _rwImageSwapPath(RwChar **path, RwInt32 *size)
     *size = RWIMAGEGLOBAL(imagePathSize);
     RWIMAGEGLOBAL(imagePath) = *path;
     RWIMAGEGLOBAL(imagePathSize) = *size;
+}
+
+RwImage *RwImageRead(const RwChar *imageName)
+{
+    const RwChar *lastSeparator;
+    const RwChar *testSeparator;
+    const RwChar *extender;
+
+    lastSeparator = imageName;
+    testSeparator = rwstrrchr(imageName, ':');
+    if (testSeparator)
+    {
+        lastSeparator = testSeparator;
+    }
+
+    testSeparator = rwstrrchr(lastSeparator, '/');
+    lastSeparator = testSeparator ? testSeparator : lastSeparator;
+
+    testSeparator = rwstrrchr(lastSeparator, '\\');
+    lastSeparator = testSeparator ? testSeparator : lastSeparator;
+
+    extender = rwstrrchr(lastSeparator, '.');
+    if (extender)
+    {
+        rwImageFormat *imageFormat = RWIMAGEGLOBAL(imageFormats);
+
+        while (imageFormat)
+        {
+            if (!rwstrcmp(imageFormat->lcExtension, extender) || !rwstrcmp(imageFormat->ucExtension, extender))
+            {
+                if (imageFormat->readImage)
+                {
+                    imageReadData imageData;
+
+                    imageData.readImage = imageFormat->readImage;
+                    imageData.image = NULL;
+
+                    ImagePathForAllFullNames(imageName, 5, ImageAttempRead, &imageData);
+
+                    return imageData.image;
+                }
+
+                return NULL;
+            }
+
+            imageFormat = imageFormat->nextFormat;
+        }
+    }
+
+    return NULL;
+}
+
+/* Compiled in the matching build, so that it and ImageGetScratchMem can be static. Android's order, the single-name
+   case first and then the path loop: VC6 numbers a function's locals in the order of their first use (its parameters
+   last to first ahead of them), and an add puts the higher-numbered operand first. With the loop first, fullname is
+   used last and `fullname + pathElementLength` becomes a lea after the memcpy; with the single-name case first, fullname
+   is used before pathElementLength, so the sum is `pathElementLength + fullname`, an add into pathElementLength's
+   register inside the inlined memcpy, as in the original (sdkreg) */
+static const RwChar *ImagePathForAllFullNames(const RwChar *filename, RwInt32 extraBytes, rwPathCallBack *callBack,
+                                              void *data)
+{
+    RwInt32 pathsize;
+    RwChar *fullname;
+    RwChar *pathElement;
+
+    pathElement = RWIMAGEGLOBAL(imagePath);
+
+    /* PC returns filename where Android returns NULL, except when the scratch memory can't be had */
+    if (_rwpathisabsolute(filename) || !pathElement || !pathElement[0])
+    {
+        pathsize = (RwInt32)rwstrlen(filename) + extraBytes;
+
+        fullname = (RwChar *)ImageGetScratchMem(pathsize);
+        if (!fullname)
+        {
+            return NULL;
+        }
+
+        rwstrcpy(fullname, filename);
+        callBack(fullname, data);
+
+        return filename;
+    }
+
+    while (pathElement && pathElement[0])
+    {
+        RwChar *nextPathElement;
+        RwInt32 pathElementLength;
+
+        /* searched twice (a leftover; both calls are in the original) */
+        nextPathElement = rwstrchr(pathElement, ';');
+        nextPathElement = rwstrchr(pathElement, ';');
+        if (nextPathElement)
+        {
+            pathElementLength = nextPathElement - pathElement;
+            nextPathElement++;
+        }
+        else
+        {
+            pathElementLength = rwstrlen(pathElement);
+        }
+
+        pathsize = (RwInt32)rwstrlen(filename) + pathElementLength + extraBytes;
+
+        fullname = (RwChar *)ImageGetScratchMem(pathsize);
+        if (!fullname)
+        {
+            return NULL;
+        }
+
+        memcpy(fullname, pathElement, pathElementLength);
+        rwstrcpy(&fullname[pathElementLength], filename);
+
+        if (!callBack(fullname, data))
+        {
+            return filename;
+        }
+
+        pathElement = nextPathElement;
+    }
+
+    return filename;
+}
+
+static RwUInt8 *ImageGetScratchMem(RwInt32 size)
+{
+    if (size > RWIMAGEGLOBAL(scratchMemSize))
+    {
+        RwUInt8 *newBuf;
+
+        if (RWIMAGEGLOBAL(scratchMem))
+        {
+            newBuf = (RwUInt8 *)RwRealloc(RWIMAGEGLOBAL(scratchMem), size,
+                                          rwID_IMAGE | rwMEMHINTDUR_GLOBAL | rwMEMHINTFLAG_RESIZABLE);
+        }
+        else
+        {
+            newBuf = (RwUInt8 *)RwMalloc(size, rwID_IMAGE | rwMEMHINTDUR_GLOBAL | rwMEMHINTFLAG_RESIZABLE);
+        }
+
+        if (!newBuf)
+        {
+            RWERRORCORE((E_RW_NOMEM, size));
+            return NULL;
+        }
+
+        RWIMAGEGLOBAL(scratchMem) = newBuf;
+        RWIMAGEGLOBAL(scratchMemSize) = size;
+    }
+
+    return RWIMAGEGLOBAL(scratchMem);
+}
+
+static RwChar *ImageAttempRead(RwChar *pathname, void *data)
+{
+    imageReadData *imageData = (imageReadData *)data;
+
+    if (RWSRCGLOBAL(fileFuncs).rwfexist(pathname))
+    {
+        imageData->image = imageData->readImage(pathname);
+        if (imageData->image)
+        {
+            return NULL;
+        }
+    }
+
+    return pathname;
+}
+
+const RwChar *RwImageFindFileType(const RwChar *imageName)
+{
+    RwChar *extender = NULL;
+
+    ImagePathForAllFullNames(imageName, 20, ImageDetermineExtender, &extender);
+
+    return extender;
+}
+
+static RwChar *ImageDetermineExtender(RwChar *pathname, void *data)
+{
+    RwChar **extender = (RwChar **)data;
+    rwImageFormat *imageFormat;
+    RwChar *extPos;
+
+    extPos = pathname + rwstrlen(pathname);
+    imageFormat = RWIMAGEGLOBAL(imageFormats);
+
+    while (imageFormat)
+    {
+        rwstrcpy(extPos, imageFormat->lcExtension);
+        if (RWSRCGLOBAL(fileFuncs).rwfexist(pathname))
+        {
+            *extender = imageFormat->lcExtension;
+            return NULL;
+        }
+
+        rwstrcpy(extPos, imageFormat->ucExtension);
+        if (RWSRCGLOBAL(fileFuncs).rwfexist(pathname))
+        {
+            *extender = imageFormat->ucExtension;
+            return NULL;
+        }
+
+        imageFormat = imageFormat->nextFormat;
+    }
+
+    return pathname;
 }
 
 RwBool RwImageRegisterImageFormat(const RwChar *extension, RwImageCallBackRead imageRead,
@@ -605,47 +661,6 @@ RwImage *RwImageWrite(RwImage *image, const RwChar *imageName)
     }
 
     return NULL;
-}
-
-RwImage *RwImageReadMaskedImage(const RwChar *imageName, const RwChar *maskName)
-{
-    RwImage *image;
-
-    image = RwImageRead(imageName);
-    if (!image)
-    {
-        return NULL;
-    }
-
-    if (maskName && maskName[0])
-    {
-        RwImage *mask;
-
-        mask = RwImageRead(maskName);
-        if (!mask)
-        {
-            RwImageDestroy(image);
-            return NULL;
-        }
-
-        if (!RwImageMakeMask(mask))
-        {
-            RwImageDestroy(image);
-            RwImageDestroy(mask);
-            return NULL;
-        }
-
-        if (!RwImageApplyMask(image, mask))
-        {
-            RwImageDestroy(image);
-            RwImageDestroy(mask);
-            return NULL;
-        }
-
-        RwImageDestroy(mask);
-    }
-
-    return image;
 }
 
 RwUInt32 RwRGBAToPixel(RwRGBA *rgbIn, RwInt32 rasterFormat)
@@ -779,225 +794,149 @@ RwImage *RwImageCopy(RwImage *destImage, const RwImage *sourceImage)
     return destImage;
 }
 
+RwImage *RwImageApplyMask(RwImage *image, const RwImage *mask)
+{
+    if ((image->width != mask->width) || (image->height != mask->height))
+    {
+        RWERRORCORE((E_RW_INVIMAGEMASK));
+        return NULL;
+    }
+
+    switch (image->depth)
+    {
+    case 4:
+    case 8:
+    {
+        RwImage *tempImage;
+
+        tempImage = RwImageCreate(image->width, image->height, image->depth);
+        if (!tempImage)
+        {
+            return NULL;
+        }
+
+        if (!RwImageAllocatePixels(tempImage))
+        {
+            RwImageDestroy(tempImage);
+            return NULL;
+        }
+
+        RwImageCopy(tempImage, image);
+
+        if (image->flags & rwIMAGEALLOCATED)
+        {
+            RwImageFreePixels(image);
+        }
+
+        image->depth = 32;
+        RwImageAllocatePixels(image);
+
+        RwImageCopy(image, tempImage);
+
+        RwImageFreePixels(tempImage);
+        RwImageDestroy(tempImage);
+    }
+    case 32:
+    {
+        RwInt32 i, j;
+        const RwUInt8 *cpSrc = mask->cpPixels;
+        const RwRGBA *rpPal = mask->palette;
+        RwUInt8 *cpDst = image->cpPixels;
+
+        for (i = 0; i < image->height; i++)
+        {
+            RwRGBA *dstRGB = (RwRGBA *)cpDst;
+
+            switch (mask->depth)
+            {
+            case 4:
+            case 8:
+            {
+                const RwUInt8 *srcInd = cpSrc;
+
+                for (j = 0; j < image->width; j++)
+                {
+                    dstRGB->alpha = rpPal[*srcInd].alpha;
+                    srcInd++;
+                    dstRGB++;
+                }
+
+                break;
+            }
+            case 32:
+            {
+                const RwRGBA *srcRGB = (const RwRGBA *)cpSrc;
+
+                for (j = 0; j < image->width; j++)
+                {
+                    dstRGB->alpha = srcRGB->alpha;
+                    srcRGB++;
+                    dstRGB++;
+                }
+
+                break;
+            }
+            }
+
+            cpDst += image->stride;
+            cpSrc += mask->stride;
+        }
+
+        return image;
+    }
+    default:
+    {
+        RWERRORCORE((E_RW_INVIMAGEFORMAT));
+        return NULL;
+    }
+    }
+}
+
+RwImage *RwImageReadMaskedImage(const RwChar *imageName, const RwChar *maskName)
+{
+    RwImage *image;
+
+    image = RwImageRead(imageName);
+    if (!image)
+    {
+        return NULL;
+    }
+
+    if (maskName && maskName[0])
+    {
+        RwImage *mask;
+
+        mask = RwImageRead(maskName);
+        if (!mask)
+        {
+            RwImageDestroy(image);
+            return NULL;
+        }
+
+        if (!RwImageMakeMask(mask))
+        {
+            RwImageDestroy(image);
+            RwImageDestroy(mask);
+            return NULL;
+        }
+
+        if (!RwImageApplyMask(image, mask))
+        {
+            RwImageDestroy(image);
+            RwImageDestroy(mask);
+            return NULL;
+        }
+
+        RwImageDestroy(mask);
+    }
+
+    return image;
+}
+
 RwInt32 RwImageRegisterPlugin(RwInt32 size, RwUInt32 pluginID, RwPluginObjectConstructor constructCB,
                               RwPluginObjectDestructor destructCB, RwPluginObjectCopy copyCB)
 {
     return _rwPluginRegistryAddPlugin(&imageTKList, size, pluginID, constructCB, destructCB, copyCB);
-}
-
-static const RwChar *ImagePathForAllFullNames(const RwChar *filename, RwInt32 extraBytes, rwPathCallBack *callBack,
-                                              void *data);
-static RwChar *ImageAttempRead(RwChar *pathname, void *data);
-
-RwImage *RwImageRead(const RwChar *imageName)
-{
-    const RwChar *lastSeparator;
-    const RwChar *testSeparator;
-    const RwChar *extender;
-
-    lastSeparator = imageName;
-    testSeparator = rwstrrchr(imageName, ':');
-    if (testSeparator)
-    {
-        lastSeparator = testSeparator;
-    }
-
-    testSeparator = rwstrrchr(lastSeparator, '/');
-    lastSeparator = testSeparator ? testSeparator : lastSeparator;
-
-    testSeparator = rwstrrchr(lastSeparator, '\\');
-    lastSeparator = testSeparator ? testSeparator : lastSeparator;
-
-    extender = rwstrrchr(lastSeparator, '.');
-    if (extender)
-    {
-        rwImageFormat *imageFormat = RWIMAGEGLOBAL(imageFormats);
-
-        while (imageFormat)
-        {
-            if (!rwstrcmp(imageFormat->lcExtension, extender) || !rwstrcmp(imageFormat->ucExtension, extender))
-            {
-                if (imageFormat->readImage)
-                {
-                    imageReadData imageData;
-
-                    imageData.readImage = imageFormat->readImage;
-                    imageData.image = NULL;
-
-                    ImagePathForAllFullNames(imageName, 5, ImageAttempRead, &imageData);
-
-                    return imageData.image;
-                }
-
-                return NULL;
-            }
-
-            imageFormat = imageFormat->nextFormat;
-        }
-    }
-
-    return NULL;
-}
-
-static RwUInt8 *ImageGetScratchMem(RwInt32 size);
-
-/* Compiled in the matching build, so that it and ImageGetScratchMem can be static. Android's order, the single-name
-   case first and then the path loop: VC6 numbers a function's locals in the order of their first use (its parameters
-   last to first ahead of them), and an add puts the higher-numbered operand first. With the loop first, fullname is
-   used last and `fullname + pathElementLength` becomes a lea after the memcpy; with the single-name case first, fullname
-   is used before pathElementLength, so the sum is `pathElementLength + fullname`, an add into pathElementLength's
-   register inside the inlined memcpy, as in the original (sdkreg) */
-static const RwChar *ImagePathForAllFullNames(const RwChar *filename, RwInt32 extraBytes, rwPathCallBack *callBack,
-                                              void *data)
-{
-    RwInt32 pathsize;
-    RwChar *fullname;
-    RwChar *pathElement;
-
-    pathElement = RWIMAGEGLOBAL(imagePath);
-
-    /* PC returns filename where Android returns NULL, except when the scratch memory can't be had */
-    if (_rwpathisabsolute(filename) || !pathElement || !pathElement[0])
-    {
-        pathsize = (RwInt32)rwstrlen(filename) + extraBytes;
-
-        fullname = (RwChar *)ImageGetScratchMem(pathsize);
-        if (!fullname)
-        {
-            return NULL;
-        }
-
-        rwstrcpy(fullname, filename);
-        callBack(fullname, data);
-
-        return filename;
-    }
-
-    while (pathElement && pathElement[0])
-    {
-        RwChar *nextPathElement;
-        RwInt32 pathElementLength;
-
-        /* searched twice (a leftover; both calls are in the original) */
-        nextPathElement = rwstrchr(pathElement, ';');
-        nextPathElement = rwstrchr(pathElement, ';');
-        if (nextPathElement)
-        {
-            pathElementLength = nextPathElement - pathElement;
-            nextPathElement++;
-        }
-        else
-        {
-            pathElementLength = rwstrlen(pathElement);
-        }
-
-        pathsize = (RwInt32)rwstrlen(filename) + pathElementLength + extraBytes;
-
-        fullname = (RwChar *)ImageGetScratchMem(pathsize);
-        if (!fullname)
-        {
-            return NULL;
-        }
-
-        memcpy(fullname, pathElement, pathElementLength);
-        rwstrcpy(&fullname[pathElementLength], filename);
-
-        if (!callBack(fullname, data))
-        {
-            return filename;
-        }
-
-        pathElement = nextPathElement;
-    }
-
-    return filename;
-}
-
-static RwUInt8 *ImageGetScratchMem(RwInt32 size)
-{
-    if (size > RWIMAGEGLOBAL(scratchMemSize))
-    {
-        RwUInt8 *newBuf;
-
-        if (RWIMAGEGLOBAL(scratchMem))
-        {
-            newBuf = (RwUInt8 *)RwRealloc(RWIMAGEGLOBAL(scratchMem), size,
-                                          rwID_IMAGE | rwMEMHINTDUR_GLOBAL | rwMEMHINTFLAG_RESIZABLE);
-        }
-        else
-        {
-            newBuf = (RwUInt8 *)RwMalloc(size, rwID_IMAGE | rwMEMHINTDUR_GLOBAL | rwMEMHINTFLAG_RESIZABLE);
-        }
-
-        if (!newBuf)
-        {
-            RWERRORCORE((E_RW_NOMEM, size));
-            return NULL;
-        }
-
-        RWIMAGEGLOBAL(scratchMem) = newBuf;
-        RWIMAGEGLOBAL(scratchMemSize) = size;
-    }
-
-    return RWIMAGEGLOBAL(scratchMem);
-}
-
-static RwChar *ImageAttempRead(RwChar *pathname, void *data)
-{
-    imageReadData *imageData = (imageReadData *)data;
-
-    if (RWSRCGLOBAL(fileFuncs).rwfexist(pathname))
-    {
-        imageData->image = imageData->readImage(pathname);
-        if (imageData->image)
-        {
-            return NULL;
-        }
-    }
-
-    return pathname;
-}
-
-static RwChar *ImageDetermineExtender(RwChar *pathname, void *data);
-
-const RwChar *RwImageFindFileType(const RwChar *imageName)
-{
-    RwChar *extender = NULL;
-
-    ImagePathForAllFullNames(imageName, 20, ImageDetermineExtender, &extender);
-
-    return extender;
-}
-
-static RwChar *ImageDetermineExtender(RwChar *pathname, void *data)
-{
-    RwChar **extender = (RwChar **)data;
-    rwImageFormat *imageFormat;
-    RwChar *extPos;
-
-    extPos = pathname + rwstrlen(pathname);
-    imageFormat = RWIMAGEGLOBAL(imageFormats);
-
-    while (imageFormat)
-    {
-        rwstrcpy(extPos, imageFormat->lcExtension);
-        if (RWSRCGLOBAL(fileFuncs).rwfexist(pathname))
-        {
-            *extender = imageFormat->lcExtension;
-            return NULL;
-        }
-
-        rwstrcpy(extPos, imageFormat->ucExtension);
-        if (RWSRCGLOBAL(fileFuncs).rwfexist(pathname))
-        {
-            *extender = imageFormat->ucExtension;
-            return NULL;
-        }
-
-        imageFormat = imageFormat->nextFormat;
-    }
-
-    return pathname;
 }
 
 RwInt32 RwImageGetPluginOffset(RwUInt32 pluginID)
@@ -1201,4 +1140,65 @@ RwBool RwImageSetGamma(RwReal gammaValue)
     }
 
     return TRUE;
+}
+
+/* Original bug, as in Android: the image formats' free list takes the images' block size */
+void *_rwImageOpen(void *instance, RwInt32 offset, RwInt32 size)
+{
+    imageModule.globalsOffset = offset;
+
+    RWIMAGEGLOBAL(imageFreeList) = RwFreeListCreateAndPreallocateSpace(
+        imageTKList.sizeOfStruct, _rwImageFreeListBlockSize, sizeof(RwUInt32), _rwImageFreeListPreallocBlocks,
+        &_rwImageFreeList, rwID_IMAGE | rwMEMHINTDUR_GLOBAL);
+    if (!RWIMAGEGLOBAL(imageFreeList))
+    {
+        return NULL;
+    }
+
+    RWIMAGEGLOBAL(imageFormatFreeList) = RwFreeListCreateAndPreallocateSpace(
+        sizeof(rwImageFormat), _rwImageFreeListBlockSize, sizeof(RwUInt32), _rwImageFormatFreeListPreallocBlocks,
+        &_rwImageFormatFreeList, rwID_IMAGEMODULE | rwMEMHINTDUR_GLOBAL);
+    if (!RWIMAGEGLOBAL(imageFormatFreeList))
+    {
+        RwFreeListDestroy(RWIMAGEGLOBAL(imageFreeList));
+        RWIMAGEGLOBAL(imageFreeList) = NULL;
+        return NULL;
+    }
+
+    RWIMAGEGLOBAL(imagePathSize) = 256;
+    RWIMAGEGLOBAL(imagePath) = (RwChar *)RwMalloc(RWIMAGEGLOBAL(imagePathSize),
+                                                  rwID_IMAGEMODULE | rwMEMHINTDUR_GLOBAL | rwMEMHINTFLAG_RESIZABLE);
+    if (!RWIMAGEGLOBAL(imagePath))
+    {
+        RwFreeListDestroy(RWIMAGEGLOBAL(imageFormatFreeList));
+        RWIMAGEGLOBAL(imageFormatFreeList) = NULL;
+        RwFreeListDestroy(RWIMAGEGLOBAL(imageFreeList));
+        RWIMAGEGLOBAL(imageFreeList) = NULL;
+        return NULL;
+    }
+
+    RWIMAGEGLOBAL(imagePath)[0] = '\0';
+
+    imageModule.numInstances++;
+
+    RwImageSetGamma((RwReal)1);
+
+    RWIMAGEGLOBAL(imageFormats) = NULL;
+
+    RWIMAGEGLOBAL(scratchMemSize) = 256;
+    RWIMAGEGLOBAL(scratchMem) = (RwUInt8 *)RwMalloc(RWIMAGEGLOBAL(scratchMemSize),
+                                                    rwID_IMAGE | rwMEMHINTDUR_GLOBAL | rwMEMHINTFLAG_RESIZABLE);
+    if (!RWIMAGEGLOBAL(scratchMem))
+    {
+        RwFree(RWIMAGEGLOBAL(imagePath));
+        RWIMAGEGLOBAL(imagePath) = NULL;
+        RWIMAGEGLOBAL(imagePathSize) = 0;
+        RwFreeListDestroy(RWIMAGEGLOBAL(imageFormatFreeList));
+        RWIMAGEGLOBAL(imageFormatFreeList) = NULL;
+        RwFreeListDestroy(RWIMAGEGLOBAL(imageFreeList));
+        RWIMAGEGLOBAL(imageFreeList) = NULL;
+        return NULL;
+    }
+
+    return instance;
 }

@@ -43,6 +43,15 @@ const float CPedGeometryAnalyser::ms_fInAirOffset = 1.5f;
 const float CPedGeometryAnalyser::ms_fClearTargetSearchDistance = 5.0f;
 float CPedGeometryAnalyser::ms_fPedNominalRadius = 0.35f;
 
+// The four brackets are libGTASA's columns: is_tall's line (372) has its first load at column 46 and `-` at 48, the
+// second load at 76 and `>` at 79, so two `(` open before the first operand and one `)` follows the second; each
+// LengthProj line (454-456) has its loads and `*`s one column right of the unbracketed text. They move C2's late
+// temporaries (the sphere array's pointer goes from 0 to 1 mod 4 and becomes the base of `[edx + ebx]`) and the join
+// block's scheduler region edge (center's `lea` lands next to its `push`). The operand orders are Android's, which
+// the columns back. The 6.0f is a constant of the file (86c6a8), right after ms_fClearTargetSearchDistance; Android
+// folds it, and libGTASA's DWARF names it ms_EntityIsTall (a const float of 6.0).
+static const float ms_EntityIsTall = 6.0f;
+
 // Android's, empty there too and at the same place: the file's first function, with no callers (5f13e0)
 void ResetDebugPedAICounters()
 {
@@ -188,66 +197,12 @@ int CPedGeometryAnalyser::ComputeBuildingHitPoints(const CVector &vStart, const 
     return iNoOfHitPoints;
 }
 
-int CPedGeometryAnalyser::ComputePedHitSide(const CPed &ped, const CVector &vHitVel)
-{
-    CVector vPhysicalDir;
-    vPhysicalDir.FromMultiply(vHitVel, -1.0f);
-    vPhysicalDir.Normalise();
-
-    CVector vPedDirs[4];
-    ComputeEntityDirs(ped, vPedDirs);
-
-    float fBestDot = -1.0f;
-    // Class RV (#3296, 2026-11-20): libGTASA's iDir is const_value 0 (Android's `int iDir = 0;`), but PC's code has no
-    // initialiser: when the first test fails it copies iDir's stack slot unassigned (mov ecx,[esp+44h] at 5f1ef5, the
-    // slot cl shares with fDot, stored at 5f1eda), and `= 0` gives other code under cl. PC's revision declares it bare.
-    int iDir;
-    int i;
-    for (i = 0; i < 4; i++)
-    {
-        const float fDot = DotProduct(vPhysicalDir, vPedDirs[i]);
-        if (fDot >= fBestDot)
-        {
-            fBestDot = fDot;
-            iDir = i;
-        }
-    }
-    return iDir;
-}
-
-void CPedGeometryAnalyser::ComputeEntityBoundingBoxPlanesUncachedAll(const float fHeight, CEntity &entity,
-                                                                     CVector *out_normals, float *out_ds)
-{
-    CVector corners[4];
-    ComputeEntityBoundingBoxCornersUncached(fHeight, entity, corners);
-    ComputeEntityBoundingBoxPlanesUncached(fHeight, corners, out_normals, out_ds);
-}
-
-void CPedGeometryAnalyser::ComputeEntityBoundingBoxSegmentPlanesUncachedAll(const float fHeight, CEntity &entity,
-                                                                            CVector *normals, float *ds)
-{
-    CVector corners[4];
-    ComputeEntityBoundingBoxCornersUncached(fHeight, entity, corners);
-    CVector vCenter;
-    ComputeEntityBoundingBoxCentreUncached(fHeight, corners, vCenter);
-    ComputeEntityBoundingBoxSegmentPlanesUncached(corners, vCenter, normals, ds);
-}
-
 bool CPedGeometryAnalyser::GetIsLineOfSightClear(const CVector &vStart, const CVector &vTarget, CEntity &entity)
 {
     CColLine line(vStart, vTarget);
     return !CCollision::TestLineOfSight(line, entity.GetMatrix(), CModelInfo::GetColModel(entity.GetModelIndex()),
                                         false, false);
 }
-
-// The four brackets are libGTASA's columns: is_tall's line (372) has its first load at column 46 and `-` at 48, the
-// second load at 76 and `>` at 79, so two `(` open before the first operand and one `)` follows the second; each
-// LengthProj line (454-456) has its loads and `*`s one column right of the unbracketed text. They move C2's late
-// temporaries (the sphere array's pointer goes from 0 to 1 mod 4 and becomes the base of `[edx + ebx]`) and the join
-// block's scheduler region edge (center's `lea` lands next to its `push`). The operand orders are Android's, which
-// the columns back. The 6.0f is a constant of the file (86c6a8), right after ms_fClearTargetSearchDistance; Android
-// folds it, and libGTASA's DWARF names it ms_EntityIsTall (a const float of 6.0).
-static const float ms_EntityIsTall = 6.0f;
 
 void CPedGeometryAnalyser::ComputeEntityBoundingBoxPlanesUncached(const float fHeight, const CVector *in_corners,
                                                                   CVector *out_normals, float *out_ds)
@@ -333,6 +288,51 @@ bool CPedGeometryAnalyser::IsInAir(const CPed &ped)
         }
         return !bGetGround;
     }
+}
+
+int CPedGeometryAnalyser::ComputePedHitSide(const CPed &ped, const CVector &vHitVel)
+{
+    CVector vPhysicalDir;
+    vPhysicalDir.FromMultiply(vHitVel, -1.0f);
+    vPhysicalDir.Normalise();
+
+    CVector vPedDirs[4];
+    ComputeEntityDirs(ped, vPedDirs);
+
+    float fBestDot = -1.0f;
+    // Class RV (#3296, 2026-11-20): libGTASA's iDir is const_value 0 (Android's `int iDir = 0;`), but PC's code has no
+    // initialiser: when the first test fails it copies iDir's stack slot unassigned (mov ecx,[esp+44h] at 5f1ef5, the
+    // slot cl shares with fDot, stored at 5f1eda), and `= 0` gives other code under cl. PC's revision declares it bare.
+    int iDir;
+    int i;
+    for (i = 0; i < 4; i++)
+    {
+        const float fDot = DotProduct(vPhysicalDir, vPedDirs[i]);
+        if (fDot >= fBestDot)
+        {
+            fBestDot = fDot;
+            iDir = i;
+        }
+    }
+    return iDir;
+}
+
+void CPedGeometryAnalyser::ComputeEntityBoundingBoxPlanesUncachedAll(const float fHeight, CEntity &entity,
+                                                                     CVector *out_normals, float *out_ds)
+{
+    CVector corners[4];
+    ComputeEntityBoundingBoxCornersUncached(fHeight, entity, corners);
+    ComputeEntityBoundingBoxPlanesUncached(fHeight, corners, out_normals, out_ds);
+}
+
+void CPedGeometryAnalyser::ComputeEntityBoundingBoxSegmentPlanesUncachedAll(const float fHeight, CEntity &entity,
+                                                                            CVector *normals, float *ds)
+{
+    CVector corners[4];
+    ComputeEntityBoundingBoxCornersUncached(fHeight, entity, corners);
+    CVector vCenter;
+    ComputeEntityBoundingBoxCentreUncached(fHeight, corners, vCenter);
+    ComputeEntityBoundingBoxSegmentPlanesUncached(corners, vCenter, normals, ds);
 }
 
 bool CPedGeometryAnalyser::ComputeClosestSurfacePoint(const CVector &pos, const CVector *corners,

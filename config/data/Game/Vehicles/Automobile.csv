@@ -66,4 +66,4 @@ c1bfd0,src/Game/Vehicles/Automobile.cpp,?m_sAllTaxiLights@CAutomobile@@2EA,580,0
 c1c214,src/Game/Vehicles/Automobile.cpp,?TEST_CAR_LINE_COL_SUB_CHANGE@?FC@??ProcessEntityCollision@CAutomobile@@UAEHPAVCEntity@@PAVCColPoint@@@Z@4MA,4,00
 c1c218,src/Game/Vehicles/Automobile.cpp,?fSteerSquared@?1??ProcessControlInputs@CAutomobile@@UAEXE@Z@4MA,8,00
 c1c220,src/Game/Vehicles/Automobile.cpp,?matW2B@?1??RcbanditCheck1CarWheels@CAutomobile@@QBEGAAVCPtrList@@@Z@4VCMatrix@@A,72,00
-c1c268,src/Game/Vehicles/Automobile.cpp,?$S17@?1??RcbanditCheck1CarWheels@CAutomobile@@QBEGAAVCPtrList@@@Z@4IA,4,00
+c1c268,src/Game/Vehicles/Automobile.cpp,?$S27@?1??RcbanditCheck1CarWheels@CAutomobile@@QBEGAAVCPtrList@@@Z@4IA,4,00

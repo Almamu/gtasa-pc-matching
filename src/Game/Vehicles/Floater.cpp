@@ -19,11 +19,44 @@
 #include "../Peds/PedIntelligence.h"
 #include "../Core/ModelIds.h"
 
-cBuoyancy::cBuoyancy()
-{
-}
+// unused tweak values
+float fTweakLimitMaxY = 1.2f;
+float fTweakLimitMinY = 0.87f;
+float fTweakLimitMinZ = 0.2f;
 
-cBuoyancy::~cBuoyancy()
+float fVolMultiplier = 1.0f;
+
+float fBoatVolumeDistribution[3][3] = {
+    {0.75f, 0.9f, 0.75f},
+    {0.95f, 1.0f, 0.95f},
+    {0.4f, 0.7f, 0.4f},
+};
+float fBoatVolumeDistributionCat[3][3] = {
+    {0.9f, 0.3f, 0.9f},
+    {1.0f, 0.5f, 1.0f},
+    {0.95f, 0.4f, 0.95f},
+};
+float fBoatVolumeDistributionSail[3][3] = {
+    {0.55f, 0.95f, 0.55f},
+    {0.75f, 1.1f, 0.75f},
+    {0.3f, 0.8f, 0.3f},
+};
+float fBoatVolumeDistributionDinghy[3][3] = {
+    {0.65f, 0.85f, 0.65f},
+    {0.85f, 1.1f, 0.85f},
+    {0.65f, 0.95f, 0.65f},
+};
+float fBoatVolumeDistributionSpeed[3][3] = {
+    {0.7f, 0.9f, 0.7f},
+    {0.95f, 1.0f, 0.95f},
+    {0.6f, 0.7f, 0.6f},
+};
+
+float BOAT_BUOYANCY_DAMPING = 3.5f;
+
+cBuoyancy mod_Buoyancy;
+
+cBuoyancy::cBuoyancy()
 {
 }
 
@@ -83,11 +116,6 @@ bool cBuoyancy::ProcessBuoyancy(CPhysical *pPhysical, float fBouyConst, CVector 
 
     return false;
 }
-
-// unused tweak values
-float fTweakLimitMaxY = 1.2f;
-float fTweakLimitMinY = 0.87f;
-float fTweakLimitMinZ = 0.2f;
 
 void cBuoyancy::PreCalcSetup(CPhysical *pPhysical, float fBouyConst)
 {
@@ -282,8 +310,6 @@ void cBuoyancy::FindWaterLevelNorm(const CVector &ShipPos, CVector *pWaterLevelL
     }
 }
 
-float fVolMultiplier = 1.0f;
-
 void cBuoyancy::SimpleCalcBuoyancy(CPhysical *pPhysical)
 {
     tWaterLevel WaterLevelStatus;
@@ -389,33 +415,9 @@ float cBuoyancy::SimpleSumBuoyancyData(CVector &WaterLevelLocation, tWaterLevel 
     return fThisVolume;
 }
 
-float fBoatVolumeDistribution[3][3] = {
-    {0.75f, 0.9f, 0.75f},
-    {0.95f, 1.0f, 0.95f},
-    {0.4f, 0.7f, 0.4f},
-};
-float fBoatVolumeDistributionCat[3][3] = {
-    {0.9f, 0.3f, 0.9f},
-    {1.0f, 0.5f, 1.0f},
-    {0.95f, 0.4f, 0.95f},
-};
-float fBoatVolumeDistributionSail[3][3] = {
-    {0.55f, 0.95f, 0.55f},
-    {0.75f, 1.1f, 0.75f},
-    {0.3f, 0.8f, 0.3f},
-};
-float fBoatVolumeDistributionDinghy[3][3] = {
-    {0.65f, 0.85f, 0.65f},
-    {0.85f, 1.1f, 0.85f},
-    {0.65f, 0.95f, 0.65f},
-};
-float fBoatVolumeDistributionSpeed[3][3] = {
-    {0.7f, 0.9f, 0.7f},
-    {0.95f, 1.0f, 0.95f},
-    {0.6f, 0.7f, 0.6f},
-};
-
-float BOAT_BUOYANCY_DAMPING = 3.5f;
+cBuoyancy::~cBuoyancy()
+{
+}
 
 bool cBuoyancy::ProcessBuoyancyBoat(CVehicle *pVehicle, float fBouyConst, CVector *pCentreOfBuoyancy,
                                     CVector *pBuoyancyForce, bool bCollidingWithMap)
@@ -592,5 +594,3 @@ void cBuoyancy::AddSplashParticles(CPhysical *pPhysical, CVector pos1, CVector p
         AudioEngine.ReportWaterSplash(pPhysical, -100.0f, false);
     }
 }
-
-cBuoyancy mod_Buoyancy;

@@ -89,6 +89,41 @@ bool bUnusedC0BC14;
 // only written, in the constructor
 int playerIdlesAnimBlock;
 
+float TargetAngleCone = 90.0f;
+float WiderTargetAngleCone = 140.0f;
+float ConeShift = 3.0f;
+int nTestPlayerWeaponAccuracy = 95;
+float fTestPlayerWeaponReAimRate = 0.94f;
+float PLAYER_SPRINT_TAPADD = 4.0f;
+float PLAYER_SPRINT_HOLDSUB = 0.7f;
+float PLAYER_SPRINT_RELEASESUB = 0.2f;
+float PLAYER_SPRINT_THRESHOLD = 5.0f;
+
+struct SprintControlData
+{
+    float fTapAdd;
+    float fHoldSub;
+    float fReleaseSub;
+    float fThreshhold;
+    float fMaxLimit;
+    float fEnergyRateStd;
+    float fEnergyRateBashing;
+    float fResultMult;
+};
+
+SprintControlData PLAYER_SPRINT_SET[4] = {
+    {4.0f, 0.7f, 0.2f, 5.0f, 10.0f, 1.0f, 0.5f, 0.3f},
+    {4.0f, 0.7f, 0.2f, 5.0f, 10.0f, 0.0f, 0.4f, 1.0f},
+    {4.0f, 0.7f, 0.2f, 5.0f, 10.0f, 1.0f, 0.3f, 0.3f},
+    {4.0f, 0.7f, 0.2f, 5.0f, 10.0f, 0.0f, 0.0f, 1.0f},
+};
+
+bool abTempNeverLeavesGroup[8];
+
+static const float CHAINGUN_SPINUP_RATE = 0.025f;
+static const float CHAINGUN_SPINDOWN_RATE = 0.003f;
+static const float CHAINGUN_SPIN_MAXSPEED = 0.45f;
+
 CPlayerPed::~CPlayerPed()
 {
     if (GetPlayerData()->m_MeleeWeaponAnimReferenced)
@@ -172,6 +207,15 @@ Bool8 CPlayerPed::CanPlayerStartMission()
 bool CPlayerPed::IsHidden() const
 {
     return !m_nPedFlags.bInVehicle && GetLightingTotal() <= 0.05f;
+}
+
+
+// PC-only stubs with no name or use in any source (was FAKEMATCH #2887; closed as unimprovable, maintainer 2026-11-19)
+// PlayerPedReturnMinusOne and EmptyPlayerPedFunction are written as free functions with invented names. Nothing in
+// the exe refers to either, so their class, names and parameter are unknown, and only their address puts them here.
+float PlayerPedReturnMinusOne() // real name unknown: named from what it does; nothing calls it (was sub_6096F0)
+{
+    return -1.0f;
 }
 
 void CPlayerPed::ReApplyMoveAnims()
@@ -487,55 +531,6 @@ bool CPlayerPed::MovementDisabledBecauseOfTargeting()
     return false;
 }
 
-void CPlayerPed::Clear3rdPersonMouseTarget()
-{
-    if (m_pMouseLockOnRecruitPed)
-    {
-        CLEAN_UP_REFERENCE(m_pMouseLockOnRecruitPed, (CEntity **)&m_pMouseLockOnRecruitPed);
-        m_pMouseLockOnRecruitPed = NULL;
-    }
-}
-
-float TargetAngleCone = 90.0f;
-float WiderTargetAngleCone = 140.0f;
-float ConeShift = 3.0f;
-int nTestPlayerWeaponAccuracy = 95;
-float fTestPlayerWeaponReAimRate = 0.94f;
-float PLAYER_SPRINT_TAPADD = 4.0f;
-float PLAYER_SPRINT_HOLDSUB = 0.7f;
-float PLAYER_SPRINT_RELEASESUB = 0.2f;
-float PLAYER_SPRINT_THRESHOLD = 5.0f;
-
-struct SprintControlData
-{
-    float fTapAdd;
-    float fHoldSub;
-    float fReleaseSub;
-    float fThreshhold;
-    float fMaxLimit;
-    float fEnergyRateStd;
-    float fEnergyRateBashing;
-    float fResultMult;
-};
-
-SprintControlData PLAYER_SPRINT_SET[4] = {
-    {4.0f, 0.7f, 0.2f, 5.0f, 10.0f, 1.0f, 0.5f, 0.3f},
-    {4.0f, 0.7f, 0.2f, 5.0f, 10.0f, 0.0f, 0.4f, 1.0f},
-    {4.0f, 0.7f, 0.2f, 5.0f, 10.0f, 1.0f, 0.3f, 0.3f},
-    {4.0f, 0.7f, 0.2f, 5.0f, 10.0f, 0.0f, 0.0f, 1.0f},
-};
-
-bool abTempNeverLeavesGroup[8];
-
-
-// PC-only stubs with no name or use in any source (was FAKEMATCH #2887; closed as unimprovable, maintainer 2026-11-19)
-// PlayerPedReturnMinusOne and EmptyPlayerPedFunction are written as free functions with invented names. Nothing in
-// the exe refers to either, so their class, names and parameter are unknown, and only their address puts them here.
-float PlayerPedReturnMinusOne() // real name unknown: named from what it does; nothing calls it (was sub_6096F0)
-{
-    return -1.0f;
-}
-
 float CPlayerPed::FindTargetPriority(CEntity *pTarget)
 {
     float fPriority = 0.1f;
@@ -571,6 +566,15 @@ float CPlayerPed::FindTargetPriority(CEntity *pTarget)
     }
     }
     return fPriority;
+}
+
+void CPlayerPed::Clear3rdPersonMouseTarget()
+{
+    if (m_pMouseLockOnRecruitPed)
+    {
+        CLEAN_UP_REFERENCE(m_pMouseLockOnRecruitPed, (CEntity **)&m_pMouseLockOnRecruitPed);
+        m_pMouseLockOnRecruitPed = NULL;
+    }
 }
 
 void CPlayerPed::Busted()
@@ -2410,10 +2414,6 @@ bool CPlayerPed::FindWeaponLockOnTarget()
         return FALSE;
     }
 }
-
-static const float CHAINGUN_SPINUP_RATE = 0.025f;
-static const float CHAINGUN_SPINDOWN_RATE = 0.003f;
-static const float CHAINGUN_SPIN_MAXSPEED = 0.45f;
 
 bool CPlayerPed::FindNextWeaponLockOnTarget(CEntity *pOldTarget, bool bDirection)
 {

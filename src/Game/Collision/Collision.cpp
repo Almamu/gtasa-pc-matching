@@ -75,24 +75,31 @@ UInt8 Reds[1] = {255};
 UInt8 Greens[1] = {255};
 UInt8 Blues[1] = {255};
 
+// libGTASA's DWARF const variables (Collision.cpp:2759-2760), in that order: the file's last two named constants
+// (858c0c, 858c10, after the headers' three), so both are defined ahead of their first use here.
+// DISK_MOVEMENT_HIT: ProcessColModels takes a disk's line hit when its ratio moved by more than this share of the radius
+static const float DISK_MOVEMENT_HIT = 0.35f;
+// DISK_NORM_DOTPROD_LIM: a disk hits as a wheel only where the normal is this far off its axis
+static const float DISK_NORM_DOTPROD_LIM = 0.77f;
+
+// One component of a collision vertex, which is 1/128 of a unit here (Android's vertices are floats). libGTASA's rows put
+// all of each such read in TestLineTriangle and ProcessLineTriangle, the triangle's index load and the vertex's load,
+// at one column, where `aVectors[triangle.m_nIndex1].y` written out has a column for each: a macro (#2777). real name
+// unknown: named from what it does
+#define DECOMPRESS_COL_COORD(i) ((i) / 128.0f)
+
+float gLimitPrecisionOfBinarySearch = 0.001f;
+bool CCollision::bCamCollideWithVehicles = true;
+bool CCollision::bCamCollideWithObjects = true;
+bool CCollision::bCamCollideWithBuildings = true;
+bool CCollision::bCamCollideWithPeds = true;
+float CCollision::relVelCamCollisionVehiclesSqr = 0.1f * 0.1f;
+
 void CCollision::Init()
 {
     ms_colModelCache.Init(50);
     ms_collisionInMemory = LEVEL_GENERIC;
     CColStore::Initialise();
-}
-
-void CCollision::Shutdown()
-{
-    CLink<CCollisionData *> *pNextLink = ms_colModelCache.GetLast()->GetPrevious();
-    while (pNextLink != ms_colModelCache.GetFirst())
-    {
-        if (pNextLink->item)
-            pNextLink->item->RemoveTrianglePlanes();
-        pNextLink = pNextLink->GetPrevious();
-    }
-    ms_colModelCache.Shutdown();
-    CColStore::Shutdown();
 }
 
 void CCollision::Update()
@@ -792,13 +799,6 @@ bool CCollision::Test2DLineAgainst2DLine(float Start1X, float Start1Y, float Del
     return true;
 }
 
-// libGTASA's DWARF const variables (Collision.cpp:2759-2760), in that order: the file's last two named constants
-// (858c0c, 858c10, after the headers' three), so both are defined ahead of their first use here.
-// DISK_MOVEMENT_HIT: ProcessColModels takes a disk's line hit when its ratio moved by more than this share of the radius
-static const float DISK_MOVEMENT_HIT = 0.35f;
-// DISK_NORM_DOTPROD_LIM: a disk hits as a wheel only where the normal is this far off its axis
-static const float DISK_NORM_DOTPROD_LIM = 0.77f;
-
 bool ProcessDiscCollision(CColPoint &tempTriCol, const CMatrix &matBA, const CColDisk &disk, CColPoint &colPoint,
                           bool &lineCollision, float &lineRatio, CColPoint &lineColPoint)
 {
@@ -837,12 +837,6 @@ bool ProcessDiscCollision(CColPoint &tempTriCol, const CMatrix &matBA, const CCo
     }
     return bCollided;
 }
-
-// One component of a collision vertex, which is 1/128 of a unit here (Android's vertices are floats). libGTASA's rows put
-// all of each such read in TestLineTriangle and ProcessLineTriangle, the triangle's index load and the vertex's load,
-// at one column, where `aVectors[triangle.m_nIndex1].y` written out has a column for each: a macro (#2777). real name
-// unknown: named from what it does
-#define DECOMPRESS_COL_COORD(i) ((i) / 128.0f)
 
 // The macro's parentheses round each vertex's quotient in the switch give the original's scheduling: without them cl
 // copies fInterA and fInterB after the third vertex's loads, where the original does it between the second and third
@@ -1368,13 +1362,6 @@ bool CCollision::IsStoredPolyStillValidVerticalLine(const CVector &vecStart, flo
     return false;
 }
 
-float gLimitPrecisionOfBinarySearch = 0.001f;
-bool CCollision::bCamCollideWithVehicles = true;
-bool CCollision::bCamCollideWithObjects = true;
-bool CCollision::bCamCollideWithBuildings = true;
-bool CCollision::bCamCollideWithPeds = true;
-float CCollision::relVelCamCollisionVehiclesSqr = 0.1f * 0.1f;
-
 void CCollision::GetBoundingBoxFromTwoSpheres(CColBox *pBox, CColSphere *pA, CColSphere *pB)
 {
     CVector *pPosA = &pA->m_vecCentre;
@@ -1757,11 +1744,17 @@ bool CCollision::SphereCastVersusVsPoly(CColSphere *pA, CColSphere *pB, CColTria
     return ClosestSquaredDistanceBetweenFiniteLines(&a, &V[0], &V[2], v, v2) < r;
 }
 
-void CCollision::CalculateTrianglePlanes(CColModel *pModel)
+void CCollision::Shutdown()
 {
-    CCollisionData *pColData = pModel->GetCollisionData();
-    if (pColData)
-        CalculateTrianglePlanes(pColData);
+    CLink<CCollisionData *> *pNextLink = ms_colModelCache.GetLast()->GetPrevious();
+    while (pNextLink != ms_colModelCache.GetFirst())
+    {
+        if (pNextLink->item)
+            pNextLink->item->RemoveTrianglePlanes();
+        pNextLink = pNextLink->GetPrevious();
+    }
+    ms_colModelCache.Shutdown();
+    CColStore::Shutdown();
 }
 
 void CCollision::CalculateTrianglePlanes(CCollisionData *pColData)
@@ -1790,13 +1783,6 @@ void CCollision::CalculateTrianglePlanes(CCollisionData *pColData)
         pColData->CalculateTrianglePlanes();
         pColData->SetLinkPtr(pLink);
     }
-}
-
-void CCollision::RemoveTrianglePlanes(CColModel *pModel)
-{
-    CCollisionData *pColData = pModel->GetCollisionData();
-    if (pColData)
-        RemoveTrianglePlanes(pColData);
 }
 
 void CCollision::RemoveTrianglePlanes(CCollisionData *pColData)
@@ -2378,6 +2364,234 @@ bool CCollision::ProcessVerticalLine(const CColLine &Line, const CMatrix &mat, C
         return true;
     }
     return false;
+}
+
+// Equivalent: defined after ProcessLineOfSight and ProcessVerticalLine (at 417730, before them), so that its static matrix
+// doesn't renumber their statics' guards and atexit thunks between the two builds
+// every instruction is the original's but four surface-type loads, where the original has base and index the
+// other way round (movzx eax, [edi + edx + 0x10] for cl's [edx + edi + 0x10]). The cracked exe
+// (deps/game/gta_sa.exe) starts this function with a jmp into .HOODLUM and has other bytes at each of the four, so
+// they were put back by hand and no source change fixes them
+bool CCollision::TestLineOfSight(const CColLine &line, const CMatrix &mat, CColModel &colModel, bool bSeeThroughStuff,
+                                 bool bShootThroughStuff)
+{
+    CCollisionData *pColData = colModel.GetCollisionData();
+    if (pColData == NULL)
+        return false;
+
+    static CMatrix matTransform;
+
+    Invert(mat, matTransform);
+
+    CColLine lineTransform(matTransform * line.m_vecStart, matTransform * line.m_vecEnd);
+
+    if (!TestLineBox(lineTransform, colModel.GetBoundBox()))
+        return false;
+
+    for (int32 i = 0; i < pColData->m_nNoOfSpheres; i++)
+    {
+        if (bSeeThroughStuff && g_surfaceInfos.IsSeeThrough(pColData->m_pSphereArray[i].m_data.m_nSurfaceType))
+            continue;
+        if (bShootThroughStuff && g_surfaceInfos.IsShootThrough(pColData->m_pSphereArray[i].m_data.m_nSurfaceType))
+            continue;
+
+        if (TestLineSphere(lineTransform, pColData->m_pSphereArray[i]))
+            return true;
+    }
+
+    for (int32 i = 0; i < pColData->m_nNoOfBoxes; i++)
+    {
+        if ((bSeeThroughStuff && g_surfaceInfos.IsSeeThrough(pColData->m_pBoxArray[i].m_data.m_nSurfaceType)) ||
+            (bShootThroughStuff && g_surfaceInfos.IsShootThrough(pColData->m_pBoxArray[i].m_data.m_nSurfaceType)))
+            continue;
+
+        if (TestLineBox(lineTransform, pColData->m_pBoxArray[i]))
+            return true;
+    }
+
+    CalculateTrianglePlanes(pColData);
+
+    for (int32 i = 0; i < pColData->m_nNoOfTriangles; i++)
+    {
+        if ((bSeeThroughStuff && g_surfaceInfos.IsSeeThrough(pColData->m_pTriangleArray[i].m_nSurfaceType)) ||
+            (bShootThroughStuff && g_surfaceInfos.IsShootThrough(pColData->m_pTriangleArray[i].m_nSurfaceType)))
+            continue;
+
+        if (TestLineTriangle(lineTransform, pColData->m_pTriCompressedVectorArray, pColData->m_pTriangleArray[i],
+                             pColData->m_pTrianglePlaneArray[i]))
+            return true;
+    }
+    return false;
+}
+
+bool CCollision::SphereCastVsSphere(CColSphere *pA, CColSphere *pB, CColSphere *pS)
+{
+    if (TestSphereSphere(*pA, *pS))
+        return true;
+
+    if (TestSphereSphere(*pB, *pS))
+        return true;
+
+    CColLine line(pA->m_vecCentre, pB->m_vecCentre);
+    CColSphere sph = *pS;
+    sph.m_fRadius += pA->m_fRadius;
+
+    if (TestLineSphere(line, sph))
+        return true;
+    return false;
+}
+
+void CCollision::ClosestPointOnLine(CVector *pP, CVector *pS, CVector *pE, CVector *pClosest)
+{
+    CVector c = *pP - *pS;
+    CVector d = *pE - *pS;
+    float l = d.Magnitude();
+    d /= l;
+
+    float t = DotProduct(d, c);
+    if (t < 0.0f)
+        *pClosest = *pS;
+    else if (t > l)
+        *pClosest = *pE;
+    else
+        *pClosest = *pS + d * t;
+}
+
+void CCollision::ClosestPointsOnPoly(CColTriangle *pP, CVector *pV, CVector *pClosest, CVector *pVec)
+{
+    ClosestPointOnLine(pClosest, &pV[1], &pV[0], &pVec[0]);
+    ClosestPointOnLine(pClosest, &pV[2], &pV[1], &pVec[1]);
+    ClosestPointOnLine(pClosest, &pV[0], &pV[2], &pVec[2]);
+}
+
+void CCollision::ClosestPointOnPoly(CColTriangle *pP, CVector *pVerts, CVector *pClosest)
+{
+    CVector cpol[3];
+    ClosestPointsOnPoly(pP, pVerts, pClosest, cpol);
+    Closest3(cpol, pClosest);
+}
+
+// The original has no NULL initialisers for the locals and works the reversed triangle's index out once, as this
+// does. Testing pT->pEnt before copying it (rather than Android's copy, then test) makes cl's loop pointer
+// &pTest[i].pEnt, as the original's is
+bool CCollision::SphereCastVsCaches(CColSphere *pA, CVector *pVel, int32 numTest, CColCacheEntry *pTest,
+                                    int32 *pNumWrite, CColCacheEntry *pWrite)
+{
+    CColSphere sphA = *pA;
+    CColSphere sphB;
+    sphB.m_vecCentre = pA->m_vecCentre + *pVel;
+    sphB.m_fRadius = pA->m_fRadius;
+    CColSphere sphOrigA = sphA;
+    CColSphere sphOrigB = sphB;
+
+    CollisionVector *pVertices;
+    CColTrianglePlane *pPlanes;
+    CColTriangle *pTriangles;
+    CColModel *pColModel;
+    CCollisionData *pColData;
+    CMatrix *pMat;
+    CEntity *pNewEntity;
+
+    for (int32 i = 0; i < numTest; i++)
+    {
+        CColCacheEntry *pT = &pTest[i];
+
+        if (pT->pEnt)
+        {
+            pNewEntity = pT->pEnt;
+            sphA = sphOrigA;
+            sphB = sphOrigB;
+            pMat = &pNewEntity->GetMatrix();
+            pColModel = &pNewEntity->GetColModel();
+            pColData = pColModel->GetCollisionData();
+            if (pColData == NULL)
+                continue;
+
+            pVertices = pColData->m_pTriCompressedVectorArray;
+            pPlanes = pColData->m_pTrianglePlaneArray;
+            pTriangles = pColData->m_pTriangleArray;
+
+            CMatrix matTransform;
+            Invert(*pMat, matTransform);
+            CColLine line(sphA.m_vecCentre, sphB.m_vecCentre);
+            CColLine lineTransform(matTransform * line.m_vecStart, matTransform * line.m_vecEnd);
+            sphA.m_vecCentre = lineTransform.m_vecStart;
+            sphB.m_vecCentre = lineTransform.m_vecEnd;
+
+            pWrite[*pNumWrite].AddNewEnt(pNewEntity);
+        }
+
+        switch (pT->type)
+        {
+        case COL_CACHE_TYPE_TRI:
+        {
+            uint16 triId = pT->triId;
+
+            // a triangle hit from behind (SphereCastVsEntity's double-sided test) is stored as 0xffff - its index,
+            // and tested from behind again
+            if (triId < 0x7fff)
+            {
+                CColTriangle *pTriangle = &pTriangles[triId];
+                CColTrianglePlane *pPlane = &pPlanes[triId];
+                if (SphereCastVersusVsPoly(&sphA, &sphB, pTriangle, pPlane, pVertices))
+                {
+                    pWrite[(*pNumWrite)++].AddNewTri(triId);
+                    pWrite[*pNumWrite].AddNewEnt(NULL);
+                }
+            }
+            else
+            {
+                triId = 0xffff - triId;
+                CColTriangle *pTriangle = &pTriangles[triId];
+                CColTrianglePlane *pPlane = &pPlanes[triId];
+                if (SphereCastVersusVsPoly(&sphB, &sphA, pTriangle, pPlane, pVertices))
+                {
+                    pWrite[(*pNumWrite)++].AddNewTri(0xffff - triId);
+                    pWrite[*pNumWrite].AddNewEnt(NULL);
+                }
+            }
+            break;
+        }
+        case COL_CACHE_TYPE_SPHERE:
+        {
+            uint16 sphId = pT->sphId;
+            CColSphere &colSphere = pColData->GetSphere(sphId);
+            if (SphereCastVsSphere(&sphA, &sphB, &colSphere))
+            {
+                pWrite[(*pNumWrite)++].AddNewSph(sphId);
+                pWrite[*pNumWrite].AddNewEnt(NULL);
+            }
+            break;
+        }
+        case COL_CACHE_TYPE_BOX:
+        {
+            uint16 boxId = pT->boxId;
+            CColBox *pBox = &pColData->m_pBoxArray[boxId];
+            if (SphereCastVsBBox(&sphA, &sphB, pBox))
+            {
+                pWrite[(*pNumWrite)++].AddNewBox(boxId);
+                pWrite[*pNumWrite].AddNewEnt(NULL);
+            }
+            break;
+        }
+        }
+    }
+
+    return *pNumWrite > 0;
+}
+
+void CCollision::CalculateTrianglePlanes(CColModel *pModel)
+{
+    CCollisionData *pColData = pModel->GetCollisionData();
+    if (pColData)
+        CalculateTrianglePlanes(pColData);
+}
+
+void CCollision::RemoveTrianglePlanes(CColModel *pModel)
+{
+    CCollisionData *pColData = pModel->GetCollisionData();
+    if (pColData)
+        RemoveTrianglePlanes(pColData);
 }
 
 // Defined before TestLineOfSight (a draft with a static of its own), so that its statics' guard ($S6) and atexit
@@ -2967,220 +3181,6 @@ int32 CCollision::ProcessColModels(const CMatrix &matA, CColModel &colModelA, co
     }
 
     return nNoOfCollisions;
-}
-
-// Equivalent: defined after ProcessLineOfSight and ProcessVerticalLine (at 417730, before them), so that its static matrix
-// doesn't renumber their statics' guards and atexit thunks between the two builds
-// every instruction is the original's but four surface-type loads, where the original has base and index the
-// other way round (movzx eax, [edi + edx + 0x10] for cl's [edx + edi + 0x10]). The cracked exe
-// (deps/game/gta_sa.exe) starts this function with a jmp into .HOODLUM and has other bytes at each of the four, so
-// they were put back by hand and no source change fixes them
-bool CCollision::TestLineOfSight(const CColLine &line, const CMatrix &mat, CColModel &colModel, bool bSeeThroughStuff,
-                                 bool bShootThroughStuff)
-{
-    CCollisionData *pColData = colModel.GetCollisionData();
-    if (pColData == NULL)
-        return false;
-
-    static CMatrix matTransform;
-
-    Invert(mat, matTransform);
-
-    CColLine lineTransform(matTransform * line.m_vecStart, matTransform * line.m_vecEnd);
-
-    if (!TestLineBox(lineTransform, colModel.GetBoundBox()))
-        return false;
-
-    for (int32 i = 0; i < pColData->m_nNoOfSpheres; i++)
-    {
-        if (bSeeThroughStuff && g_surfaceInfos.IsSeeThrough(pColData->m_pSphereArray[i].m_data.m_nSurfaceType))
-            continue;
-        if (bShootThroughStuff && g_surfaceInfos.IsShootThrough(pColData->m_pSphereArray[i].m_data.m_nSurfaceType))
-            continue;
-
-        if (TestLineSphere(lineTransform, pColData->m_pSphereArray[i]))
-            return true;
-    }
-
-    for (int32 i = 0; i < pColData->m_nNoOfBoxes; i++)
-    {
-        if ((bSeeThroughStuff && g_surfaceInfos.IsSeeThrough(pColData->m_pBoxArray[i].m_data.m_nSurfaceType)) ||
-            (bShootThroughStuff && g_surfaceInfos.IsShootThrough(pColData->m_pBoxArray[i].m_data.m_nSurfaceType)))
-            continue;
-
-        if (TestLineBox(lineTransform, pColData->m_pBoxArray[i]))
-            return true;
-    }
-
-    CalculateTrianglePlanes(pColData);
-
-    for (int32 i = 0; i < pColData->m_nNoOfTriangles; i++)
-    {
-        if ((bSeeThroughStuff && g_surfaceInfos.IsSeeThrough(pColData->m_pTriangleArray[i].m_nSurfaceType)) ||
-            (bShootThroughStuff && g_surfaceInfos.IsShootThrough(pColData->m_pTriangleArray[i].m_nSurfaceType)))
-            continue;
-
-        if (TestLineTriangle(lineTransform, pColData->m_pTriCompressedVectorArray, pColData->m_pTriangleArray[i],
-                             pColData->m_pTrianglePlaneArray[i]))
-            return true;
-    }
-    return false;
-}
-
-bool CCollision::SphereCastVsSphere(CColSphere *pA, CColSphere *pB, CColSphere *pS)
-{
-    if (TestSphereSphere(*pA, *pS))
-        return true;
-
-    if (TestSphereSphere(*pB, *pS))
-        return true;
-
-    CColLine line(pA->m_vecCentre, pB->m_vecCentre);
-    CColSphere sph = *pS;
-    sph.m_fRadius += pA->m_fRadius;
-
-    if (TestLineSphere(line, sph))
-        return true;
-    return false;
-}
-
-void CCollision::ClosestPointOnLine(CVector *pP, CVector *pS, CVector *pE, CVector *pClosest)
-{
-    CVector c = *pP - *pS;
-    CVector d = *pE - *pS;
-    float l = d.Magnitude();
-    d /= l;
-
-    float t = DotProduct(d, c);
-    if (t < 0.0f)
-        *pClosest = *pS;
-    else if (t > l)
-        *pClosest = *pE;
-    else
-        *pClosest = *pS + d * t;
-}
-
-void CCollision::ClosestPointsOnPoly(CColTriangle *pP, CVector *pV, CVector *pClosest, CVector *pVec)
-{
-    ClosestPointOnLine(pClosest, &pV[1], &pV[0], &pVec[0]);
-    ClosestPointOnLine(pClosest, &pV[2], &pV[1], &pVec[1]);
-    ClosestPointOnLine(pClosest, &pV[0], &pV[2], &pVec[2]);
-}
-
-void CCollision::ClosestPointOnPoly(CColTriangle *pP, CVector *pVerts, CVector *pClosest)
-{
-    CVector cpol[3];
-    ClosestPointsOnPoly(pP, pVerts, pClosest, cpol);
-    Closest3(cpol, pClosest);
-}
-
-// The original has no NULL initialisers for the locals and works the reversed triangle's index out once, as this
-// does. Testing pT->pEnt before copying it (rather than Android's copy, then test) makes cl's loop pointer
-// &pTest[i].pEnt, as the original's is
-bool CCollision::SphereCastVsCaches(CColSphere *pA, CVector *pVel, int32 numTest, CColCacheEntry *pTest,
-                                    int32 *pNumWrite, CColCacheEntry *pWrite)
-{
-    CColSphere sphA = *pA;
-    CColSphere sphB;
-    sphB.m_vecCentre = pA->m_vecCentre + *pVel;
-    sphB.m_fRadius = pA->m_fRadius;
-    CColSphere sphOrigA = sphA;
-    CColSphere sphOrigB = sphB;
-
-    CollisionVector *pVertices;
-    CColTrianglePlane *pPlanes;
-    CColTriangle *pTriangles;
-    CColModel *pColModel;
-    CCollisionData *pColData;
-    CMatrix *pMat;
-    CEntity *pNewEntity;
-
-    for (int32 i = 0; i < numTest; i++)
-    {
-        CColCacheEntry *pT = &pTest[i];
-
-        if (pT->pEnt)
-        {
-            pNewEntity = pT->pEnt;
-            sphA = sphOrigA;
-            sphB = sphOrigB;
-            pMat = &pNewEntity->GetMatrix();
-            pColModel = &pNewEntity->GetColModel();
-            pColData = pColModel->GetCollisionData();
-            if (pColData == NULL)
-                continue;
-
-            pVertices = pColData->m_pTriCompressedVectorArray;
-            pPlanes = pColData->m_pTrianglePlaneArray;
-            pTriangles = pColData->m_pTriangleArray;
-
-            CMatrix matTransform;
-            Invert(*pMat, matTransform);
-            CColLine line(sphA.m_vecCentre, sphB.m_vecCentre);
-            CColLine lineTransform(matTransform * line.m_vecStart, matTransform * line.m_vecEnd);
-            sphA.m_vecCentre = lineTransform.m_vecStart;
-            sphB.m_vecCentre = lineTransform.m_vecEnd;
-
-            pWrite[*pNumWrite].AddNewEnt(pNewEntity);
-        }
-
-        switch (pT->type)
-        {
-        case COL_CACHE_TYPE_TRI:
-        {
-            uint16 triId = pT->triId;
-
-            // a triangle hit from behind (SphereCastVsEntity's double-sided test) is stored as 0xffff - its index,
-            // and tested from behind again
-            if (triId < 0x7fff)
-            {
-                CColTriangle *pTriangle = &pTriangles[triId];
-                CColTrianglePlane *pPlane = &pPlanes[triId];
-                if (SphereCastVersusVsPoly(&sphA, &sphB, pTriangle, pPlane, pVertices))
-                {
-                    pWrite[(*pNumWrite)++].AddNewTri(triId);
-                    pWrite[*pNumWrite].AddNewEnt(NULL);
-                }
-            }
-            else
-            {
-                triId = 0xffff - triId;
-                CColTriangle *pTriangle = &pTriangles[triId];
-                CColTrianglePlane *pPlane = &pPlanes[triId];
-                if (SphereCastVersusVsPoly(&sphB, &sphA, pTriangle, pPlane, pVertices))
-                {
-                    pWrite[(*pNumWrite)++].AddNewTri(0xffff - triId);
-                    pWrite[*pNumWrite].AddNewEnt(NULL);
-                }
-            }
-            break;
-        }
-        case COL_CACHE_TYPE_SPHERE:
-        {
-            uint16 sphId = pT->sphId;
-            CColSphere &colSphere = pColData->GetSphere(sphId);
-            if (SphereCastVsSphere(&sphA, &sphB, &colSphere))
-            {
-                pWrite[(*pNumWrite)++].AddNewSph(sphId);
-                pWrite[*pNumWrite].AddNewEnt(NULL);
-            }
-            break;
-        }
-        case COL_CACHE_TYPE_BOX:
-        {
-            uint16 boxId = pT->boxId;
-            CColBox *pBox = &pColData->m_pBoxArray[boxId];
-            if (SphereCastVsBBox(&sphA, &sphB, pBox))
-            {
-                pWrite[(*pNumWrite)++].AddNewBox(boxId);
-                pWrite[*pNumWrite].AddNewEnt(NULL);
-            }
-            break;
-        }
-        }
-    }
-
-    return *pNumWrite > 0;
 }
 
 

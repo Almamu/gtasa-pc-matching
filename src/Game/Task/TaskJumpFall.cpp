@@ -127,6 +127,110 @@ bool IsVehiclePointerValid(CVehicle *pVeh);
 
 static CColPoint aTempPedColPts[32];
 
+const float CTaskSimpleFall::ms_fFallingLoopStart = 0.0f;
+const float CTaskSimpleFall::ms_fFallingLoopEnd = 0.667f;
+
+// the player's shortened pause: libGTASA's DWARF has the file's static MAX_PLAYER_DOWNTIME (TaskJumpFall.cpp:398, a
+// uint32, with no location), where Android's text has the literal; PC reads it from .data (was nConst_8d2ef4)
+static uint32 MAX_PLAYER_DOWNTIME = 500;
+
+int CTaskSimpleInAir::ms_iNumStuckFallingFramesBeforeQuitting = 10;
+float CTaskSimpleInAir::ms_fMaxStuckVelocity = -0.05f;
+
+static TweakFloat IN_AIR_PUSH_FRAC = 0.5f;
+static TweakFloat IN_AIR_FALLTODEATH_ANIMSTART_VEL = 0.0f;
+static TweakFloat IN_AIR_PRETEND_GRAB_UP_FORCE = 0.35f;
+
+float CTaskComplexFallToDeath::ms_NearEdgeDist = 1.5f;
+float CTaskComplexFallToDeath::ms_FallVerticalDistance = 4.0f;
+float CTaskComplexFallToDeath::ms_PedChestHeightOffset = 0.375f;
+float CTaskComplexFallToDeath::ms_PedShinHeightOffset = 0.5f;
+float CTaskComplexFallToDeath::ms_NoRailingVerticalForce = 4.5f;
+float CTaskComplexFallToDeath::ms_OverRailingVerticalForce = 9.0f;
+float CTaskComplexFallToDeath::ms_LateralForceMagnitude = 6.0f;
+
+const float CTaskSimpleJump::ms_fMinJumpSpeed = 0.1f;
+const float CTaskSimpleJump::ms_fRunJumpSpeed = 0.17f;
+const float CTaskSimpleJump::ms_fSprintJumpSpeed = 0.22f;
+const float CTaskSimpleJump::ms_fPedJumpForce = 4.5f;
+const float CTaskSimpleJump::ms_fPlayerPedJumpForce = 8.5f;
+
+CColModel CTaskSimpleClimb::ms_ClimbColModel;
+CColModel CTaskSimpleClimb::ms_StandupColModel;
+CColModel CTaskSimpleClimb::ms_VaultColModel;
+CColModel CTaskSimpleClimb::ms_FindEdgeColModel;
+
+float CTaskSimpleClimb::ms_fHangingOffsetHorz = -0.4f;
+float CTaskSimpleClimb::ms_fHangingOffsetVert = -1.1f;
+float CTaskSimpleClimb::ms_fAtEdgeOffsetHorz = -0.4f;
+float CTaskSimpleClimb::ms_fAtEdgeOffsetVert = 0.0f;
+float CTaskSimpleClimb::ms_fStandUpOffsetHorz = 0.15f;
+float CTaskSimpleClimb::ms_fStandUpOffsetVert = 1.0f;
+float CTaskSimpleClimb::ms_fVaultOffsetHorz = 0.5f;
+float CTaskSimpleClimb::ms_fVaultOffsetVert = 0.0f;
+// defined after the offsets (the DWARF's order), first used in CTaskSimpleInAir::ProcessPed: it starts .data
+float CTaskSimpleClimb::ms_fMinForStretchGrab = 1.4f;
+
+static TweakFloat CLIMB_VAULT_STAND_DESIRED_ALPHA = -0.1f;
+static TweakFloat CLIMB_VAULT_DROP_DESIRED_ALPHA = -0.6f;
+static TweakFloat CLIMB_VAULT_DROP_STICK_X_RATE = -0.05f;
+static TweakFloat CLIMB_VAULT_DROP_STICK_X_CAP = -0.05f;
+static TweakFloat CLIMB_HOLD_IDLE_BETA_RATE = 0.02f;
+
+float CTaskSimpleJetPack::THRUST_NOMINAL = 0.8f;
+float CTaskSimpleJetPack::THRUST_FULL = 0.6f;
+float CTaskSimpleJetPack::THRUST_STRAFE = 0.3f;
+float CTaskSimpleJetPack::THRUST_STOP = 0.5f;
+float CTaskSimpleJetPack::THRUST_MAX_ANGLE = DEGTORAD(75.0f);
+float CTaskSimpleJetPack::THRUST_MOVE_DAMPING = 0.02f;
+float CTaskSimpleJetPack::JETPACK_TURN_RATE = -0.05f;
+float CTaskSimpleJetPack::JETPACK_ANGLE_RATE = 0.9f;
+float CTaskSimpleJetPack::LEG_SWING_MAX_ANGLE = DEGTORAD(45.0f);
+float CTaskSimpleJetPack::LEG_SWING_DELTA_V_MULT = -0.2f;
+float CTaskSimpleJetPack::LEG_SWING_GRAVITY_MULT = 0.01f;
+float CTaskSimpleJetPack::LEG_SWING_DAMP_FRAC = 0.98f;
+RwV3d JETPACK_POS_OFFSET = {0.1f, 0.08f, 0.0f};
+RwV3d JETPACK_ROT_AXIS = {0.0f, 1.0f, 0.0f};
+
+static TweakFloat JETPACK_HEIGHT_LIMIT_ABOVE_GROUND = 100.0f;
+static TweakFloat JETPACK_LIMIT_Z_VEC = 0.75f;
+
+CTask *CTaskComplexStuckInAir::CreateSubTask(const int iSubTaskType, CPed *pPed)
+{
+    CTask *pSubTask = NULL;
+    switch (iSubTaskType)
+    {
+    case CTaskTypes::TASK_SIMPLE_STAND_STILL:
+        pPed->SetIsStanding(true);
+        pSubTask = new CTaskSimpleStandStill(5000, false, false, 8.0f);
+        break;
+    case CTaskTypes::TASK_COMPLEX_FALL_AND_GET_UP:
+        pPed->GetPedIntelligence()->ClearPedStuckInAir();
+        pSubTask = new CTaskComplexFallAndGetUp(ANIM_STD_HIGHIMPACT_BACK, ANIM_STD_PED, 1000);
+        break;
+    case CTaskTypes::TASK_COMPLEX_JUMP:
+        pPed->SetIsStanding(true);
+        pPed->GetPedIntelligence()->ClearPedStuckInAir();
+        pSubTask = new CTaskComplexJump(CTaskComplexJump::CLIMB_DISABLE);
+        break;
+    case CTaskTypes::TASK_COMPLEX_FLEE_POINT:
+    {
+        pPed->SetIsStanding(true);
+        CVector vecFleePos = pPed->GetPosition() - 0.5f * pPed->GetMatrix().GetForward();
+        if (CGeneral::GetRandomNumber() & 1)
+            vecFleePos += 0.5f * pPed->GetMatrix().GetRight();
+        else
+            vecFleePos -= 0.5f * pPed->GetMatrix().GetRight();
+        pSubTask = new CTaskComplexFleePoint(vecFleePos, false, 5.0f, 10000);
+        break;
+    }
+    case CTaskTypes::TASK_FINISHED:  // PC's
+        pSubTask = NULL;
+        break;
+    }
+    return pSubTask;
+}
+
 CTaskSimpleGetUp::CTaskSimpleGetUp()
     : CTaskSimple(),
       m_bHasPedGotUp(false),
@@ -341,9 +445,6 @@ CTask *CTaskComplexGetUpAndStandStill::ControlSubTask(CPed *pPed)
     return m_pSubTask;
 }
 
-const float CTaskSimpleFall::ms_fFallingLoopStart = 0.0f;
-const float CTaskSimpleFall::ms_fFallingLoopEnd = 0.667f;
-
 CTaskSimpleFall::CTaskSimpleFall(const AnimationId animID, const AssocGroupId animGroup, uint32 nPauseTime)
     : CTaskSimple(),
       m_bIsFinished(false),
@@ -406,10 +507,6 @@ bool CTaskSimpleFall::MakeAbortable(CPed *pPed, const int iPriority, const CEven
     }
     return false;
 }
-
-// the player's shortened pause: libGTASA's DWARF has the file's static MAX_PLAYER_DOWNTIME (TaskJumpFall.cpp:398, a
-// uint32, with no location), where Android's text has the literal; PC reads it from .data (was nConst_8d2ef4)
-static uint32 MAX_PLAYER_DOWNTIME = 500;
 
 bool CTaskSimpleFall::ProcessPed(CPed *pPed)
 {
@@ -867,9 +964,6 @@ CTask *CTaskComplexInAirAndLand::ControlSubTask(CPed *pPed)
     return pNewSubtask;
 }
 
-int CTaskSimpleInAir::ms_iNumStuckFallingFramesBeforeQuitting = 10;
-float CTaskSimpleInAir::ms_fMaxStuckVelocity = -0.05f;
-
 CTaskSimpleInAir::CTaskSimpleInAir(bool bJump, bool bFallingToDeath, bool bTumbleWhilstFalling)
     : CTaskSimple(),
       m_pAnim(NULL),
@@ -922,10 +1016,6 @@ bool CTaskSimpleInAir::MakeAbortable(CPed *pPed, const int iPriority, const CEve
         return true;
     }
 }
-
-static TweakFloat IN_AIR_PUSH_FRAC = 0.5f;
-static TweakFloat IN_AIR_FALLTODEATH_ANIMSTART_VEL = 0.0f;
-static TweakFloat IN_AIR_PRETEND_GRAB_UP_FORCE = 0.35f;
 
 bool CTaskSimpleInAir::ProcessPed(CPed *pPed)
 {
@@ -1222,14 +1312,6 @@ bool8 CTaskSimpleLand::LeftFootLanded()
     return m_pAnim->GetCurrentTime() >= landingTime && m_pAnim->GetCurrentTime() - m_pAnim->GetTimeStep() < landingTime;
 }
 
-float CTaskComplexFallToDeath::ms_NearEdgeDist = 1.5f;
-float CTaskComplexFallToDeath::ms_FallVerticalDistance = 4.0f;
-float CTaskComplexFallToDeath::ms_PedChestHeightOffset = 0.375f;
-float CTaskComplexFallToDeath::ms_PedShinHeightOffset = 0.5f;
-float CTaskComplexFallToDeath::ms_NoRailingVerticalForce = 4.5f;
-float CTaskComplexFallToDeath::ms_OverRailingVerticalForce = 9.0f;
-float CTaskComplexFallToDeath::ms_LateralForceMagnitude = 6.0f;
-
 CTaskComplexFallToDeath::CTaskComplexFallToDeath(const int iNudgeDir, const CVector &vNudgeVec, bool over_railing,
                                                  bool tumble)
     : CTaskComplex(),
@@ -1475,12 +1557,6 @@ bool CTaskComplexFallToDeath::CalcFall(CPed *pPed, int &iFallDir, bool &bOverRai
     }
     return false;
 }
-
-const float CTaskSimpleJump::ms_fMinJumpSpeed = 0.1f;
-const float CTaskSimpleJump::ms_fRunJumpSpeed = 0.17f;
-const float CTaskSimpleJump::ms_fSprintJumpSpeed = 0.22f;
-const float CTaskSimpleJump::ms_fPedJumpForce = 4.5f;
-const float CTaskSimpleJump::ms_fPlayerPedJumpForce = 8.5f;
 
 CTaskSimpleJump::CTaskSimpleJump(const bool bForceEdgeSearch)
     : CTaskSimple(),
@@ -1896,22 +1972,6 @@ CTask *CTaskComplexJump::CreateSubTask(const int iSubTaskType, CPed *pPed)
     }
     return pSubTask;
 }
-
-CColModel CTaskSimpleClimb::ms_ClimbColModel;
-CColModel CTaskSimpleClimb::ms_StandupColModel;
-CColModel CTaskSimpleClimb::ms_VaultColModel;
-CColModel CTaskSimpleClimb::ms_FindEdgeColModel;
-
-float CTaskSimpleClimb::ms_fHangingOffsetHorz = -0.4f;
-float CTaskSimpleClimb::ms_fHangingOffsetVert = -1.1f;
-float CTaskSimpleClimb::ms_fAtEdgeOffsetHorz = -0.4f;
-float CTaskSimpleClimb::ms_fAtEdgeOffsetVert = 0.0f;
-float CTaskSimpleClimb::ms_fStandUpOffsetHorz = 0.15f;
-float CTaskSimpleClimb::ms_fStandUpOffsetVert = 1.0f;
-float CTaskSimpleClimb::ms_fVaultOffsetHorz = 0.5f;
-float CTaskSimpleClimb::ms_fVaultOffsetVert = 0.0f;
-// defined after the offsets (the DWARF's order), first used in CTaskSimpleInAir::ProcessPed: it starts .data
-float CTaskSimpleClimb::ms_fMinForStretchGrab = 1.4f;
 
 CTaskSimpleClimb::CTaskSimpleClimb(CEntity *pClimbEnt, const CVector &vecTarget, float fHeading, uint8 nSurfaceType,
                                    int8 nHeight, const bool bForceClimb)
@@ -2398,12 +2458,6 @@ void CTaskSimpleClimb::GetCameraTargetPos(CPed *pPed, CVector &vecTarget)
     }
 }
 
-static TweakFloat CLIMB_VAULT_STAND_DESIRED_ALPHA = -0.1f;
-static TweakFloat CLIMB_VAULT_DROP_DESIRED_ALPHA = -0.6f;
-static TweakFloat CLIMB_VAULT_DROP_STICK_X_RATE = -0.05f;
-static TweakFloat CLIMB_VAULT_DROP_STICK_X_CAP = -0.05f;
-static TweakFloat CLIMB_HOLD_IDLE_BETA_RATE = 0.02f;
-
 void CTaskSimpleClimb::GetCameraStickModifier(CPed *pPed, float &fAlpha, float &fBeta, float &fStickAlpha,
                                               float &fStickBeta)
 {
@@ -2849,21 +2903,6 @@ bool CTaskSimpleClimb::CreateColModel()
     return true;
 }
 
-float CTaskSimpleJetPack::THRUST_NOMINAL = 0.8f;
-float CTaskSimpleJetPack::THRUST_FULL = 0.6f;
-float CTaskSimpleJetPack::THRUST_STRAFE = 0.3f;
-float CTaskSimpleJetPack::THRUST_STOP = 0.5f;
-float CTaskSimpleJetPack::THRUST_MAX_ANGLE = DEGTORAD(75.0f);
-float CTaskSimpleJetPack::THRUST_MOVE_DAMPING = 0.02f;
-float CTaskSimpleJetPack::JETPACK_TURN_RATE = -0.05f;
-float CTaskSimpleJetPack::JETPACK_ANGLE_RATE = 0.9f;
-float CTaskSimpleJetPack::LEG_SWING_MAX_ANGLE = DEGTORAD(45.0f);
-float CTaskSimpleJetPack::LEG_SWING_DELTA_V_MULT = -0.2f;
-float CTaskSimpleJetPack::LEG_SWING_GRAVITY_MULT = 0.01f;
-float CTaskSimpleJetPack::LEG_SWING_DAMP_FRAC = 0.98f;
-RwV3d JETPACK_POS_OFFSET = {0.1f, 0.08f, 0.0f};
-RwV3d JETPACK_ROT_AXIS = {0.0f, 1.0f, 0.0f};
-
 CTaskSimpleJetPack::CTaskSimpleJetPack(const CVector *pVecTargetPos, float fCruiseHeight, int32 nHoverTime,
                                        CEntity *pTargetEnt)
     : CTaskSimple(),
@@ -3196,9 +3235,6 @@ void CTaskSimpleJetPack::ProcessControlAI(CPed *pPed)
 {
 }
 
-static TweakFloat JETPACK_HEIGHT_LIMIT_ABOVE_GROUND = 100.0f;
-static TweakFloat JETPACK_LIMIT_Z_VEC = 0.75f;
-
 void CTaskSimpleJetPack::ProcessThrust(CPed *pPed)
 {
     CVector vecPreThrustSpeed = pPed->GetMoveSpeed();
@@ -3501,42 +3537,6 @@ CTaskComplexStuckInAir::CTaskComplexStuckInAir()
 
 CTaskComplexStuckInAir::~CTaskComplexStuckInAir()
 {
-}
-
-CTask *CTaskComplexStuckInAir::CreateSubTask(const int iSubTaskType, CPed *pPed)
-{
-    CTask *pSubTask = NULL;
-    switch (iSubTaskType)
-    {
-    case CTaskTypes::TASK_SIMPLE_STAND_STILL:
-        pPed->SetIsStanding(true);
-        pSubTask = new CTaskSimpleStandStill(5000, false, false, 8.0f);
-        break;
-    case CTaskTypes::TASK_COMPLEX_FALL_AND_GET_UP:
-        pPed->GetPedIntelligence()->ClearPedStuckInAir();
-        pSubTask = new CTaskComplexFallAndGetUp(ANIM_STD_HIGHIMPACT_BACK, ANIM_STD_PED, 1000);
-        break;
-    case CTaskTypes::TASK_COMPLEX_JUMP:
-        pPed->SetIsStanding(true);
-        pPed->GetPedIntelligence()->ClearPedStuckInAir();
-        pSubTask = new CTaskComplexJump(CTaskComplexJump::CLIMB_DISABLE);
-        break;
-    case CTaskTypes::TASK_COMPLEX_FLEE_POINT:
-    {
-        pPed->SetIsStanding(true);
-        CVector vecFleePos = pPed->GetPosition() - 0.5f * pPed->GetMatrix().GetForward();
-        if (CGeneral::GetRandomNumber() & 1)
-            vecFleePos += 0.5f * pPed->GetMatrix().GetRight();
-        else
-            vecFleePos -= 0.5f * pPed->GetMatrix().GetRight();
-        pSubTask = new CTaskComplexFleePoint(vecFleePos, false, 5.0f, 10000);
-        break;
-    }
-    case CTaskTypes::TASK_FINISHED:  // PC's
-        pSubTask = NULL;
-        break;
-    }
-    return pSubTask;
 }
 
 // the cases in the original's order (the line table): stand still, jump, then the fall and the flee

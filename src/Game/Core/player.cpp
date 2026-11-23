@@ -58,11 +58,59 @@
 #include "ModelIds.h"
 
 
+static CVector NullVec(0.0f, 0.0f, 0.0f);
+
+// How high above the ground a flying vehicle must be for the player to need a parachute: Android's TweakFloat, a
+// constant in this file's .rdata here
+static const float PLAYER_GET_PARACHUTE_HEIGHT = 50.0f;
+
+// Android's statics (its player.cpp:1502-1504); the precompiled header lays the file's zero statics out last defined
+// first, so OldTime (b9b8f8), OldTargetY (b9b920), OldTargetX (b9b948), then NullVec
+static float OldTargetX[2][5];
+static float OldTargetY[2][5];
+static UInt32 OldTime[2][5];
+
 CPlayerInfo::CPlayerInfo()
 {
     m_pSkinTexture = NULL;
     m_bParachuteReferenced = false;
     m_nRequireParachuteTimer = 0;
+}
+
+void CPlayerInfo::StreamParachuteWeapon(bool bAllowParachute)
+{
+    if (CGameLogic::IsCoopGameGoingOn() && bAllowParachute)
+        return;
+
+    if (bAllowParachute)
+    {
+        if (pPed && pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle &&
+            (pPed->m_pMyVehicle->GetVehicleType() == VEHICLE_TYPE_PLANE ||
+             pPed->m_pMyVehicle->GetVehicleType() == VEHICLE_TYPE_HELI))
+        {
+            if (m_nRequireParachuteTimer > CTimer::GetTimeElapsedInMilliseconds())
+                m_nRequireParachuteTimer -= CTimer::GetTimeElapsedInMilliseconds();
+            else if (pPed->m_pMyVehicle->GetPosition().z - TheCamera.CalculateGroundHeight(0) >
+                     PLAYER_GET_PARACHUTE_HEIGHT)
+                m_nRequireParachuteTimer = 5000;
+            else
+                m_nRequireParachuteTimer = 0;
+        }
+
+        if (m_nRequireParachuteTimer > 0)
+        {
+            CStreaming::RequestModel(MODEL_GUN_PARA, STRFLAG_MISSION_REQUIRED);
+            m_bParachuteReferenced = true;
+            return;
+        }
+    }
+
+    if (m_bParachuteReferenced)
+    {
+        CStreaming::SetModelIsDeletable(MODEL_GUN_PARA);
+        m_bParachuteReferenced = false;
+        m_nRequireParachuteTimer = 0;
+    }
 }
 
 void CPlayerInfo::Clear()
@@ -418,8 +466,6 @@ const CVector &FindPlayerCentreOfWorld(Int32 Player)
     return CWorld::Players[Player].pPed->GetPosition();
 }
 
-static CVector NullVec(0.0f, 0.0f, 0.0f);
-
 const CVector &FindPlayerCentreOfWorld_NoSniperShift(Int32 Player)
 {
     if (CCarCtrl::bCarsGeneratedAroundCamera)
@@ -665,46 +711,6 @@ void CPlayerInfo::AddHealth(Int32 Amount)
     pPed->m_nHealth = MAX(pPed->m_nHealth, MIN(pPed->m_nHealth + Amount, (float)MaxHealth));
 }
 
-// How high above the ground a flying vehicle must be for the player to need a parachute: Android's TweakFloat, a
-// constant in this file's .rdata here
-static const float PLAYER_GET_PARACHUTE_HEIGHT = 50.0f;
-
-void CPlayerInfo::StreamParachuteWeapon(bool bAllowParachute)
-{
-    if (CGameLogic::IsCoopGameGoingOn() && bAllowParachute)
-        return;
-
-    if (bAllowParachute)
-    {
-        if (pPed && pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle &&
-            (pPed->m_pMyVehicle->GetVehicleType() == VEHICLE_TYPE_PLANE ||
-             pPed->m_pMyVehicle->GetVehicleType() == VEHICLE_TYPE_HELI))
-        {
-            if (m_nRequireParachuteTimer > CTimer::GetTimeElapsedInMilliseconds())
-                m_nRequireParachuteTimer -= CTimer::GetTimeElapsedInMilliseconds();
-            else if (pPed->m_pMyVehicle->GetPosition().z - TheCamera.CalculateGroundHeight(0) >
-                     PLAYER_GET_PARACHUTE_HEIGHT)
-                m_nRequireParachuteTimer = 5000;
-            else
-                m_nRequireParachuteTimer = 0;
-        }
-
-        if (m_nRequireParachuteTimer > 0)
-        {
-            CStreaming::RequestModel(MODEL_GUN_PARA, STRFLAG_MISSION_REQUIRED);
-            m_bParachuteReferenced = true;
-            return;
-        }
-    }
-
-    if (m_bParachuteReferenced)
-    {
-        CStreaming::SetModelIsDeletable(MODEL_GUN_PARA);
-        m_bParachuteReferenced = false;
-        m_nRequireParachuteTimer = 0;
-    }
-}
-
 void CPlayerInfo::GivePlayerParachute()
 {
     if (m_nRequireParachuteTimer > 0 && CStreaming::HasModelLoaded(MODEL_GUN_PARA))
@@ -758,12 +764,6 @@ void CPlayerCrossHair::Update(Int32 PlayerIndex, CPad *pPad)
         CWorld::Players[PlayerIndex].pPed->m_nPedFlags.bDoomAim = bTemp;
     }
 }
-
-// Android's statics (its player.cpp:1502-1504); the precompiled header lays the file's zero statics out last defined
-// first, so OldTime (b9b8f8), OldTargetY (b9b920), OldTargetX (b9b948), then NullVec
-static float OldTargetX[2][5];
-static float OldTargetY[2][5];
-static UInt32 OldTime[2][5];
 
 // PC draws the sprites at a depth of 100, not 10
 void CPlayerCrossHair::Render(Int32 PlayerIndex)

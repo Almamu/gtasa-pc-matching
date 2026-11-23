@@ -124,6 +124,188 @@ DWORD DXVersion;
 }
 int windowsVersion;
 
+// Not on the include path: as much of the DirectX 9 SDK's d3d9.h as this file uses
+struct D3DDISPLAYMODE
+{
+    UINT Width;
+    UINT Height;
+    UINT RefreshRate;
+    UINT Format;
+};
+
+struct IDirect3D9
+{
+    virtual HRESULT __stdcall QueryInterface(REFIID riid, void **ppvObj) = 0;
+    virtual ULONG __stdcall AddRef() = 0;
+    virtual ULONG __stdcall Release() = 0;
+    virtual HRESULT __stdcall RegisterSoftwareDevice(void *pInitializeFunction) = 0;
+    virtual UINT __stdcall GetAdapterCount() = 0;
+    virtual HRESULT __stdcall GetAdapterIdentifier(UINT Adapter, DWORD Flags, void *pIdentifier) = 0;
+    virtual UINT __stdcall GetAdapterModeCount(UINT Adapter, UINT Format) = 0;
+    virtual HRESULT __stdcall EnumAdapterModes(UINT Adapter, UINT Format, UINT Mode, D3DDISPLAYMODE *pMode) = 0;
+};
+
+extern "C" IDirect3D9 *__stdcall Direct3DCreate9(UINT SDKVersion);
+
+#define D3D_SDK_VERSION 31
+#define D3DFMT_R8G8B8 20
+#define D3DFMT_A8R8G8B8 21
+#define D3DFMT_X8R8G8B8 22
+#define D3DFMT_R5G6B5 23
+
+// more of the DirectX 9 SDK's d3d9.h, d3d9types.h and d3d9caps.h that this file uses
+#define D3DPOOL_SYSTEMMEM 2
+#define D3DLOCK_READONLY 0x00000010L
+#define D3DSGR_CALIBRATE 0x00000001L
+#define D3DCAPS2_FULLSCREENGAMMA 0x00020000L
+#define D3DCAPS2_CANCALIBRATEGAMMA 0x00100000L
+
+struct D3DLOCKED_RECT
+{
+    INT Pitch;
+    void *pBits;
+};
+
+struct IDirect3DSurface9
+{
+    virtual HRESULT __stdcall QueryInterface(REFIID riid, void **ppvObj) = 0;
+    virtual ULONG __stdcall AddRef() = 0;
+    virtual ULONG __stdcall Release() = 0;
+    virtual HRESULT __stdcall GetDevice(void **ppDevice) = 0;
+    virtual HRESULT __stdcall SetPrivateData(REFGUID refguid, const void *pData, DWORD SizeOfData, DWORD Flags) = 0;
+    virtual HRESULT __stdcall GetPrivateData(REFGUID refguid, void *pData, DWORD *pSizeOfData) = 0;
+    virtual HRESULT __stdcall FreePrivateData(REFGUID refguid) = 0;
+    virtual DWORD __stdcall SetPriority(DWORD PriorityNew) = 0;
+    virtual DWORD __stdcall GetPriority() = 0;
+    virtual void __stdcall PreLoad() = 0;
+    virtual UINT __stdcall GetType() = 0;
+    virtual HRESULT __stdcall GetContainer(REFIID riid, void **ppContainer) = 0;
+    virtual HRESULT __stdcall GetDesc(void *pDesc) = 0;
+    virtual HRESULT __stdcall LockRect(D3DLOCKED_RECT *pLockedRect, const RECT *pRect, DWORD Flags) = 0;
+};
+
+struct IDirect3DDevice9
+{
+    virtual HRESULT __stdcall QueryInterface(REFIID riid, void **ppvObj) = 0;
+    virtual ULONG __stdcall AddRef() = 0;
+    virtual ULONG __stdcall Release() = 0;
+    virtual HRESULT __stdcall TestCooperativeLevel() = 0;
+    virtual UINT __stdcall GetAvailableTextureMem() = 0;
+    virtual HRESULT __stdcall EvictManagedResources() = 0;
+    virtual HRESULT __stdcall GetDirect3D(void **ppD3D9) = 0;
+    virtual HRESULT __stdcall GetDeviceCaps(void *pCaps) = 0;
+    virtual HRESULT __stdcall GetDisplayMode(UINT iSwapChain, D3DDISPLAYMODE *pMode) = 0;
+    virtual void __stdcall slot9() = 0;
+    virtual void __stdcall slot10() = 0;
+    virtual void __stdcall slot11() = 0;
+    virtual void __stdcall slot12() = 0;
+    virtual void __stdcall slot13() = 0;
+    virtual void __stdcall slot14() = 0;
+    virtual void __stdcall slot15() = 0;
+    virtual void __stdcall slot16() = 0;
+    virtual void __stdcall slot17() = 0;
+    virtual void __stdcall slot18() = 0;
+    virtual void __stdcall slot19() = 0;
+    virtual void __stdcall slot20() = 0;
+    virtual void __stdcall SetGammaRamp(UINT iSwapChain, DWORD Flags, const D3DGAMMARAMP *pRamp) = 0;
+    virtual void __stdcall GetGammaRamp(UINT iSwapChain, D3DGAMMARAMP *pRamp) = 0;
+    virtual void __stdcall slot23() = 0;
+    virtual void __stdcall slot24() = 0;
+    virtual void __stdcall slot25() = 0;
+    virtual void __stdcall slot26() = 0;
+    virtual void __stdcall slot27() = 0;
+    virtual void __stdcall slot28() = 0;
+    virtual void __stdcall slot29() = 0;
+    virtual void __stdcall slot30() = 0;
+    virtual void __stdcall slot31() = 0;
+    virtual void __stdcall slot32() = 0;
+    virtual HRESULT __stdcall GetFrontBufferData(UINT iSwapChain, IDirect3DSurface9 *pDestSurface) = 0;
+    virtual void __stdcall slot34() = 0;
+    virtual void __stdcall slot35() = 0;
+    virtual HRESULT __stdcall CreateOffscreenPlainSurface(UINT Width, UINT Height, UINT Format, UINT Pool,
+                                                          IDirect3DSurface9 **ppSurface, HANDLE *pSharedHandle) = 0;
+};
+
+struct D3DCAPS9
+{
+    UINT DeviceType;  // 0x0
+    UINT AdapterOrdinal;  // 0x4
+    DWORD Caps;  // 0x8
+    DWORD Caps2;  // 0xc
+    BYTE _pad10[0x24 - 0x10];
+    DWORD RasterCaps;  // 0x24
+    BYTE _pad28[0xec - 0x28];
+    DWORD m_fieldec;  // 0xec
+    BYTE _padf0[0x130 - 0xf0];
+};
+
+extern CJoySticks AllValidWinJoys;
+
+// osw.cpp's .data (8d6214-8d624c), in the original's order
+int nCodeCheckEnabled = 32; // real name unknown: named from its use in CheckCodeSum (was unk_8d6214)
+RwBool videoModeNotSelected = TRUE;
+RwBool ForegroundApp = TRUE;
+static RwInt32 GcurSelVM = -1;
+extern "C" char *AppClassName = "Grand theft auto San Andreas";
+RwMemoryFunctions memFuncs = {CMemoryMgr::Malloc, CMemoryMgr::Free, CMemoryMgr::Realloc, CMemoryMgr::Calloc};
+// real name unknown: named from GetCPUVendor, which cpuid fills (was cpuVendor)
+extern "C" char cpuVendor[16] = "UnknownVendr";
+RwInt32 nVideoModeListSubSystem = -1; // real name unknown: named from its use in FreeVideoModeList (was unk_8d6248)
+
+#define PSDINPUT ((LPDIRECTINPUT8A)PSGLOBAL(m_field18))
+#define PSMOUSE ((LPDIRECTINPUTDEVICE8A)PSGLOBAL(m_field1c))
+
+extern "C" bool8 anisotropySupported;
+
+class CGamma
+{
+public:
+    int32 m_field0;  // 0x0: whether the device can do it
+    float m_field4;  // 0x4
+    float m_field8;  // 0x8: the last gamma set
+    float m_fieldc;  // 0xc: the last gamma asked for
+    // nothing in it, but gamma's initialiser (855fc0) hands atexit a bare ret (856c80), which only a destructor gives.
+    // cl emits a copy of each, as of every inline the file uses: 747160 and 747170, just ahead of init
+    CGamma() {}
+    ~CGamma() {}
+    void init();
+    void setGamma(float fGamma, bool bApply);
+};
+
+CGamma gamma;
+
+void *operator new[](size_t size);
+void operator delete[](void *memory);
+
+// after the constructor, which its static initialiser (855fd0) inlines
+CJoySticks AllValidWinJoys;
+
+// the filter graph manager as uuids.h names the GUID the original reads (873ee8): CLSID_FilgraphManager has the same
+// value, at 874668
+extern "C" const CLSID CLSID_FilterGraph;
+extern "C" const GUID IID_IGraphBuilder;
+extern "C" const GUID IID_IMediaSeeking;
+extern "C" const GUID IID_IMediaControl;
+extern "C" const GUID IID_IMediaEventEx;
+extern "C" const GUID IID_IVideoWindow;
+
+struct IGraphBuilderSlots : public IUnknown
+{
+    virtual void __stdcall slot3() = 0;
+    virtual void __stdcall slot4() = 0;
+    virtual void __stdcall slot5() = 0;
+    virtual void __stdcall slot6() = 0;
+    virtual void __stdcall slot7() = 0;
+    virtual void __stdcall slot8() = 0;
+    virtual void __stdcall slot9() = 0;
+    virtual void __stdcall slot10() = 0;
+    virtual void __stdcall slot11() = 0;
+    virtual void __stdcall slot12() = 0;
+    virtual HRESULT __stdcall RenderFile(LPCWSTR lpcwstrFile, LPCWSTR lpcwstrPlayList) = 0;
+};
+
+void InitialiseGame();
+
 // PC-only function with no name or use in any source (was FAKEMATCH #2950; closed as unimprovable, maintainer
 // 2026-11-19)
 // GetFirstByte is the copy of a thiscall getter of an unknown class's first byte (`mov al, [ecx]`),
@@ -358,123 +540,6 @@ RwUInt32 psTimer()
     return time;
 }
 
-// Not on the include path: as much of the DirectX 9 SDK's d3d9.h as this file uses
-struct D3DDISPLAYMODE
-{
-    UINT Width;
-    UINT Height;
-    UINT RefreshRate;
-    UINT Format;
-};
-
-struct IDirect3D9
-{
-    virtual HRESULT __stdcall QueryInterface(REFIID riid, void **ppvObj) = 0;
-    virtual ULONG __stdcall AddRef() = 0;
-    virtual ULONG __stdcall Release() = 0;
-    virtual HRESULT __stdcall RegisterSoftwareDevice(void *pInitializeFunction) = 0;
-    virtual UINT __stdcall GetAdapterCount() = 0;
-    virtual HRESULT __stdcall GetAdapterIdentifier(UINT Adapter, DWORD Flags, void *pIdentifier) = 0;
-    virtual UINT __stdcall GetAdapterModeCount(UINT Adapter, UINT Format) = 0;
-    virtual HRESULT __stdcall EnumAdapterModes(UINT Adapter, UINT Format, UINT Mode, D3DDISPLAYMODE *pMode) = 0;
-};
-
-extern "C" IDirect3D9 *__stdcall Direct3DCreate9(UINT SDKVersion);
-
-#define D3D_SDK_VERSION 31
-#define D3DFMT_R8G8B8 20
-#define D3DFMT_A8R8G8B8 21
-#define D3DFMT_X8R8G8B8 22
-#define D3DFMT_R5G6B5 23
-
-// more of the DirectX 9 SDK's d3d9.h, d3d9types.h and d3d9caps.h that this file uses
-#define D3DPOOL_SYSTEMMEM 2
-#define D3DLOCK_READONLY 0x00000010L
-#define D3DSGR_CALIBRATE 0x00000001L
-#define D3DCAPS2_FULLSCREENGAMMA 0x00020000L
-#define D3DCAPS2_CANCALIBRATEGAMMA 0x00100000L
-
-struct D3DLOCKED_RECT
-{
-    INT Pitch;
-    void *pBits;
-};
-
-struct IDirect3DSurface9
-{
-    virtual HRESULT __stdcall QueryInterface(REFIID riid, void **ppvObj) = 0;
-    virtual ULONG __stdcall AddRef() = 0;
-    virtual ULONG __stdcall Release() = 0;
-    virtual HRESULT __stdcall GetDevice(void **ppDevice) = 0;
-    virtual HRESULT __stdcall SetPrivateData(REFGUID refguid, const void *pData, DWORD SizeOfData, DWORD Flags) = 0;
-    virtual HRESULT __stdcall GetPrivateData(REFGUID refguid, void *pData, DWORD *pSizeOfData) = 0;
-    virtual HRESULT __stdcall FreePrivateData(REFGUID refguid) = 0;
-    virtual DWORD __stdcall SetPriority(DWORD PriorityNew) = 0;
-    virtual DWORD __stdcall GetPriority() = 0;
-    virtual void __stdcall PreLoad() = 0;
-    virtual UINT __stdcall GetType() = 0;
-    virtual HRESULT __stdcall GetContainer(REFIID riid, void **ppContainer) = 0;
-    virtual HRESULT __stdcall GetDesc(void *pDesc) = 0;
-    virtual HRESULT __stdcall LockRect(D3DLOCKED_RECT *pLockedRect, const RECT *pRect, DWORD Flags) = 0;
-};
-
-struct IDirect3DDevice9
-{
-    virtual HRESULT __stdcall QueryInterface(REFIID riid, void **ppvObj) = 0;
-    virtual ULONG __stdcall AddRef() = 0;
-    virtual ULONG __stdcall Release() = 0;
-    virtual HRESULT __stdcall TestCooperativeLevel() = 0;
-    virtual UINT __stdcall GetAvailableTextureMem() = 0;
-    virtual HRESULT __stdcall EvictManagedResources() = 0;
-    virtual HRESULT __stdcall GetDirect3D(void **ppD3D9) = 0;
-    virtual HRESULT __stdcall GetDeviceCaps(void *pCaps) = 0;
-    virtual HRESULT __stdcall GetDisplayMode(UINT iSwapChain, D3DDISPLAYMODE *pMode) = 0;
-    virtual void __stdcall slot9() = 0;
-    virtual void __stdcall slot10() = 0;
-    virtual void __stdcall slot11() = 0;
-    virtual void __stdcall slot12() = 0;
-    virtual void __stdcall slot13() = 0;
-    virtual void __stdcall slot14() = 0;
-    virtual void __stdcall slot15() = 0;
-    virtual void __stdcall slot16() = 0;
-    virtual void __stdcall slot17() = 0;
-    virtual void __stdcall slot18() = 0;
-    virtual void __stdcall slot19() = 0;
-    virtual void __stdcall slot20() = 0;
-    virtual void __stdcall SetGammaRamp(UINT iSwapChain, DWORD Flags, const D3DGAMMARAMP *pRamp) = 0;
-    virtual void __stdcall GetGammaRamp(UINT iSwapChain, D3DGAMMARAMP *pRamp) = 0;
-    virtual void __stdcall slot23() = 0;
-    virtual void __stdcall slot24() = 0;
-    virtual void __stdcall slot25() = 0;
-    virtual void __stdcall slot26() = 0;
-    virtual void __stdcall slot27() = 0;
-    virtual void __stdcall slot28() = 0;
-    virtual void __stdcall slot29() = 0;
-    virtual void __stdcall slot30() = 0;
-    virtual void __stdcall slot31() = 0;
-    virtual void __stdcall slot32() = 0;
-    virtual HRESULT __stdcall GetFrontBufferData(UINT iSwapChain, IDirect3DSurface9 *pDestSurface) = 0;
-    virtual void __stdcall slot34() = 0;
-    virtual void __stdcall slot35() = 0;
-    virtual HRESULT __stdcall CreateOffscreenPlainSurface(UINT Width, UINT Height, UINT Format, UINT Pool,
-                                                          IDirect3DSurface9 **ppSurface, HANDLE *pSharedHandle) = 0;
-};
-
-struct D3DCAPS9
-{
-    UINT DeviceType;  // 0x0
-    UINT AdapterOrdinal;  // 0x4
-    DWORD Caps;  // 0x8
-    DWORD Caps2;  // 0xc
-    BYTE _pad10[0x24 - 0x10];
-    DWORD RasterCaps;  // 0x24
-    BYTE _pad28[0xec - 0x28];
-    DWORD m_fieldec;  // 0xec
-    BYTE _padf0[0x130 - 0xf0];
-};
-
-extern CJoySticks AllValidWinJoys;
-
 // here, after psTimer, as the original has it (7452b0, ahead of psMouseSetVisibility): cl lists a function's imports
 // after it, so defined here osw.cpp asks for GetWindowRect between MessageBoxA and ShowCursor, the original's IAT
 // order (#3736)
@@ -575,17 +640,6 @@ RwChar *psPathnameCreate(const RwChar *srcBuffer)
 
     return dstBuffer;
 }
-
-// osw.cpp's .data (8d6214-8d624c), in the original's order
-int nCodeCheckEnabled = 32; // real name unknown: named from its use in CheckCodeSum (was unk_8d6214)
-RwBool videoModeNotSelected = TRUE;
-RwBool ForegroundApp = TRUE;
-static RwInt32 GcurSelVM = -1;
-extern "C" char *AppClassName = "Grand theft auto San Andreas";
-RwMemoryFunctions memFuncs = {CMemoryMgr::Malloc, CMemoryMgr::Free, CMemoryMgr::Realloc, CMemoryMgr::Calloc};
-// real name unknown: named from GetCPUVendor, which cpuid fills (was cpuVendor)
-extern "C" char cpuVendor[16] = "UnknownVendr";
-RwInt32 nVideoModeListSubSystem = -1; // real name unknown: named from its use in FreeVideoModeList (was unk_8d6248)
 
 void psPathnameDestroy(RwChar *buffer)
 {
@@ -1380,9 +1434,6 @@ RwBool noXRef_MultiMonitorRelated(RwInt32 subSystem, RwInt32 videoMode)
     return TRUE;
 }
 
-#define PSDINPUT ((LPDIRECTINPUT8A)PSGLOBAL(m_field18))
-#define PSMOUSE ((LPDIRECTINPUTDEVICE8A)PSGLOBAL(m_field1c))
-
 static char **CommandLineToArgv(char *cmdLine, int *argCount)
 {
     int numArgs = 0;
@@ -1700,6 +1751,11 @@ RwBool isAlreadyRunning()
     return FALSE;
 }
 
+void isAnisotropySupported()
+{
+    anisotropySupported = (((D3DCAPS9 *)RwD3D9GetCaps())->RasterCaps >> 17) & 1;
+}
+
 HRESULT unused_DiCreate8()
 {
     HRESULT hr;
@@ -1715,13 +1771,6 @@ HRESULT unused_DiCreate8()
     }
 
     return S_OK;
-}
-
-extern "C" bool8 anisotropySupported;
-
-void isAnisotropySupported()
-{
-    anisotropySupported = (((D3DCAPS9 *)RwD3D9GetCaps())->RasterCaps >> 17) & 1;
 }
 
 HRESULT DInput_InitMouseDevice(bool exclusive)
@@ -1990,23 +2039,6 @@ HRESULT diPadSetRanges(LPDIRECTINPUTDEVICE8A pad, DWORD padNum)
     return 0;
 }
 
-class CGamma
-{
-public:
-    int32 m_field0;  // 0x0: whether the device can do it
-    float m_field4;  // 0x4
-    float m_field8;  // 0x8: the last gamma set
-    float m_fieldc;  // 0xc: the last gamma asked for
-    // nothing in it, but gamma's initialiser (855fc0) hands atexit a bare ret (856c80), which only a destructor gives.
-    // cl emits a copy of each, as of every inline the file uses: 747160 and 747170, just ahead of init
-    CGamma() {}
-    ~CGamma() {}
-    void init();
-    void setGamma(float fGamma, bool bApply);
-};
-
-CGamma gamma;
-
 HRESULT DInput8_GetMouseState(DIMOUSESTATE2 *state)
 {
     HRESULT hr;
@@ -2047,9 +2079,6 @@ void DIReleaseMouse()
     }
 }
 
-void *operator new[](size_t size);
-void operator delete[](void *memory);
-
 void ReleaseInputDevices() // real name unknown: named from what it does (PC only) (was sub_746FA0)
 {
     if (PSGLOBAL(m_field20))
@@ -2075,9 +2104,6 @@ void diRelease()
         PSGLOBAL(m_field18) = NULL;
     }
 }
-
-// after the constructor, which its static initialiser (855fd0) inlines
-CJoySticks AllValidWinJoys;
 
 BOOL CALLBACK diPadEnum(LPCDIDEVICEINSTANCEA instance, LPVOID context)
 {
@@ -2115,30 +2141,6 @@ BOOL CALLBACK diPadEnum(LPCDIDEVICEINSTANCEA instance, LPVOID context)
 
     return DIENUM_CONTINUE;
 }
-
-// the filter graph manager as uuids.h names the GUID the original reads (873ee8): CLSID_FilgraphManager has the same
-// value, at 874668
-extern "C" const CLSID CLSID_FilterGraph;
-extern "C" const GUID IID_IGraphBuilder;
-extern "C" const GUID IID_IMediaSeeking;
-extern "C" const GUID IID_IMediaControl;
-extern "C" const GUID IID_IMediaEventEx;
-extern "C" const GUID IID_IVideoWindow;
-
-struct IGraphBuilderSlots : public IUnknown
-{
-    virtual void __stdcall slot3() = 0;
-    virtual void __stdcall slot4() = 0;
-    virtual void __stdcall slot5() = 0;
-    virtual void __stdcall slot6() = 0;
-    virtual void __stdcall slot7() = 0;
-    virtual void __stdcall slot8() = 0;
-    virtual void __stdcall slot9() = 0;
-    virtual void __stdcall slot10() = 0;
-    virtual void __stdcall slot11() = 0;
-    virtual void __stdcall slot12() = 0;
-    virtual HRESULT __stdcall RenderFile(LPCWSTR lpcwstrFile, LPCWSTR lpcwstrPlayList) = 0;
-};
 
 
 // real name unknown: named from what it does (PC only) (was sub_7470C0)
@@ -2856,8 +2858,6 @@ extern "C" void gtaTranslateShiftKey(RsKeyCodes *ck, int down)
         RsKeyboardEventHandler(rsKEYUP, ck);
     }
 }
-
-void InitialiseGame();
 
 void SetGamma(float fGamma) // real name unknown: named from what it does (PC only) (was sub_747DB0)
 {
