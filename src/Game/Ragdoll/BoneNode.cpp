@@ -5,7 +5,6 @@
 #include <rtslerp.h>
 #include <math.h>
 
-#define RADTODEG(x) (((x) * 180.0f) / PI)
 #define DEGTORAD(x) (((x) * PI) / 180.0f)
 
 BoneNode_c::BoneNode_c()

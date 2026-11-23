@@ -114,6 +114,8 @@ void CWeaponEffects::ClearAllCrosshairs()
 #include "Weapon.h"
 #include "WeaponInfo.h"
 
+// real name unknown: a one-column macro, as libGTASA's rows 477:66, 479:66 and 481:66 put the multiply and the divide
+// in one column; named as Android names it (was written out, `(i * 120.0f) * PI / 180.0f`)
 #define DEGTORAD(x) ((x) * PI / 180.0f)
 
 // PC differs from Android in: the screen test calls CalcScreenCoors with false, false; the three triangles' angles are
