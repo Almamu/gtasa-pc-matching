@@ -12400,6 +12400,10 @@ void CCam::Process()
                 SpeedVarDesired = -MIN(0.5f, CMaths::Sqrt(SpeedX * SpeedX + SpeedY * SpeedY) / 1.8f);
             }
 
+            // FAKEMATCH (#3818): libGTASA's DWARF declares Multiplier with Length (515; const 0, then const 0.895f from
+            // +4dc), and Android's own text has `float Multiplier = 0.0f, Length = 0.0f;` and `Multiplier = 0.895f;
+            // SpeedVar = (1.0f - Multiplier) * SpeedVarDesired + Multiplier * SpeedVar;`. Under cl 13 that form puts
+            // 0.105f ahead of 0.895f in .rdata and swaps the two loads (17 bytes from +2e6), so the literals stay
             SpeedVar = (1.0f - 0.895f) * SpeedVarDesired + 0.895f * SpeedVar;
 
             if (DirectionWasLooking != LOOKING_FORWARD &&
