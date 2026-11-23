@@ -232,6 +232,8 @@ void CMenuManager::SwapTexturesRound(bool8 loadMap)
             FrontEndSprites[Counter].SetTexture(FrontEndFilenames[Counter][0], FrontEndFilenames[Counter][1]);
             FrontEndSprites[Counter].SetAddressing(rwTEXTUREADDRESSCLAMP);
         }
+        CTxdStore::PopCurrentTxd();
+        CStreaming::IHaveUsedStreamingMemory();
     }
     else
     {
@@ -254,9 +256,9 @@ void CMenuManager::SwapTexturesRound(bool8 loadMap)
             FrontEndSprites[Counter].SetTexture(FrontEndFilenames[Counter][0], FrontEndFilenames[Counter][1]);
             FrontEndSprites[Counter].SetAddressing(rwTEXTUREADDRESSCLAMP);
         }
+        CTxdStore::PopCurrentTxd();
+        CStreaming::IHaveUsedStreamingMemory();
     }
-    CTxdStore::PopCurrentTxd();
-    CStreaming::IHaveUsedStreamingMemory();
 }
 
 void CMenuManager::InitialiseChangedLanguageSettings(bool ReInitControls)

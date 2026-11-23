@@ -3333,9 +3333,10 @@ void CEventDamage::ComputeDamageAnim(CPed *pPed, bool bAtGenerateEventStage)
     if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle)
     {
         CWeaponInfo *pWeaponInfo = CWeaponInfo::GetWeaponInfo(m_eWeaponUsed, WEAPONSKILL_STD);
-        if ((pWeaponInfo->GetWeaponFireType() == FIRETYPE_MELEE && m_eWeaponUsed != WEAPONTYPE_UNARMED &&
-             m_eWeaponUsed != WEAPONTYPE_BRASSKNUCKLE && m_eWeaponUsed != WEAPONTYPE_PARACHUTE) ||
-            pWeaponInfo->GetWeaponDamage() > 50)
+        if (pWeaponInfo->GetWeaponFireType() == FIRETYPE_MELEE && m_eWeaponUsed != WEAPONTYPE_UNARMED &&
+            m_eWeaponUsed != WEAPONTYPE_BRASSKNUCKLE && m_eWeaponUsed != WEAPONTYPE_PARACHUTE)
+            m_bFallDown = true;
+        else if (pWeaponInfo->GetWeaponDamage() > 50)
             m_bFallDown = true;
         m_nAnimId = ANIM_STD_NUM;
         return;
