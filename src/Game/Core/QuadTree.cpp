@@ -64,10 +64,13 @@ CQuadTreeNode::~CQuadTreeNode()
 
 void CQuadTreeNode::GetAll(CPtrListSingleLink &Matches)
 {
-    CPtrNode *p_LinkNode;
+    CPtrNode *p_LinkNode = m_DataItems.GetHeadPtr();
 
-    for (p_LinkNode = m_DataItems.GetHeadPtr(); p_LinkNode; p_LinkNode = p_LinkNode->GetNextPtr())
+    while (p_LinkNode)
+    {
         Matches.Add(p_LinkNode->GetPtr());
+        p_LinkNode = p_LinkNode->GetNextPtr();
+    }
 
     for (Int32 i = 0; i < NUM_CHILDREN; i++)
     {
@@ -78,10 +81,13 @@ void CQuadTreeNode::GetAll(CPtrListSingleLink &Matches)
 
 void CQuadTreeNode::GetAllMatching(const CRect &bb, CPtrListSingleLink &Matches)
 {
-    CPtrNode *p_LinkNode;
+    CPtrNode *p_LinkNode = m_DataItems.GetHeadPtr();
 
-    for (p_LinkNode = m_DataItems.GetHeadPtr(); p_LinkNode; p_LinkNode = p_LinkNode->GetNextPtr())
+    while (p_LinkNode)
+    {
         Matches.Add(p_LinkNode->GetPtr());
+        p_LinkNode = p_LinkNode->GetNextPtr();
+    }
 
     for (int32 i = 0; i < NUM_CHILDREN; i++)
     {
@@ -111,10 +117,13 @@ void CQuadTreeNode::GetAllMatching(const CVector2D &position, CPtrListSingleLink
 
 void CQuadTreeNode::ForAllMatching(const CRect &bb, void (*fn)(const CRect &, void *))
 {
-    CPtrNode *p_LinkNode;
+    CPtrNode *p_LinkNode = m_DataItems.GetHeadPtr();
 
-    for (p_LinkNode = m_DataItems.GetHeadPtr(); p_LinkNode; p_LinkNode = p_LinkNode->GetNextPtr())
+    while (p_LinkNode)
+    {
         fn(bb, p_LinkNode->GetPtr());
+        p_LinkNode = p_LinkNode->GetNextPtr();
+    }
 
     for (int32 i = 0; i < NUM_CHILDREN; i++)
     {
@@ -274,16 +283,17 @@ void CQuadTreeNode::AddItem(void *p_vData, const CRect &bb)
 
 void CQuadTreeNode::DeleteItem(void *p_vData)
 {
-    CPtrNode *p_LinkNode;
+    CPtrNode *p_LinkNode = m_DataItems.GetHeadPtr();
     bool bFound = false;
 
-    for (p_LinkNode = m_DataItems.GetHeadPtr(); p_LinkNode; p_LinkNode = p_LinkNode->GetNextPtr())
+    while (p_LinkNode)
     {
         if (p_LinkNode->GetPtr() == p_vData)
         {
             bFound = true;
             break;
         }
+        p_LinkNode = p_LinkNode->GetNextPtr();
     }
 
     if (bFound)
@@ -298,16 +308,17 @@ void CQuadTreeNode::DeleteItem(void *p_vData)
 
 void CQuadTreeNode::DeleteItem(void *p_vData, const CRect &bb)
 {
-    CPtrNode *p_LinkNode;
+    CPtrNode *p_LinkNode = m_DataItems.GetHeadPtr();
     bool bFound = false;
 
-    for (p_LinkNode = m_DataItems.GetHeadPtr(); p_LinkNode; p_LinkNode = p_LinkNode->GetNextPtr())
+    while (p_LinkNode)
     {
         if (p_LinkNode->GetPtr() == p_vData)
         {
             bFound = true;
             break;
         }
+        p_LinkNode = p_LinkNode->GetNextPtr();
     }
 
     if (bFound)

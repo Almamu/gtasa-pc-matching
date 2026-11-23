@@ -257,14 +257,10 @@ void CTaskSimpleFight::SetPlayerMoveAnim(CPlayerPed *pPlayerPed)
     if ((m_nNextCommand == MCOMMAND_IDLE && m_nComboSet == MCOMBO_IDLE) ||
         pPlayerPed->GetPlayerData()->m_vecFightMovement.Magnitude() < 0.1f)
     {
-        if (pAnimFwd)
-            pAnimFwd->SetBlendDelta(-8.0f);
-        if (pAnimLeft)
-            pAnimLeft->SetBlendDelta(-8.0f);
-        if (pAnimBack)
-            pAnimBack->SetBlendDelta(-8.0f);
-        if (pAnimRight)
-            pAnimRight->SetBlendDelta(-8.0f);
+        if (pAnimFwd) pAnimFwd->SetBlendDelta(-8.0f);
+        if (pAnimLeft) pAnimLeft->SetBlendDelta(-8.0f);
+        if (pAnimBack) pAnimBack->SetBlendDelta(-8.0f);
+        if (pAnimRight) pAnimRight->SetBlendDelta(-8.0f);
         m_nComboSet = MCOMBO_IDLE;
         m_nLastCommand = m_nNextCommand = MCOMMAND_IDLE;
         return;
@@ -1828,9 +1824,9 @@ void CTaskSimpleBeHitWhileMoving::StartAnim(CPed *pPed)
                     if (pAnim)
                     {
                         pAnim->SetCurrentTime(0.0f);
-                        pAnim->SetFlag(ABA_FLAG_ISPLAYING);
                         pAnim->SetBlendAmount(0.0f);
                         pAnim->SetBlendDelta(8.0f);
+                        pAnim->SetFlag(ABA_FLAG_ISPLAYING);
                     }
                     else
                         m_pAnim = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED, nAnim, 8.0f);
@@ -3889,9 +3885,11 @@ bool CTaskSimpleGunControl::ProcessPed(CPed *pPed)
         pWeaponInfo = pTaskUseGun->GetWeaponInfo();
     else
         pWeaponInfo = CWeaponInfo::GetWeaponInfo(pPed->GetWeapon()->GetWeaponType(), pPed->GetWeaponSkill());
-    // FAKEMATCH (#2814): m_eState where Android and libGTASA (GetWeaponState inlined at 3743) call the getter;
-    // GetWeaponState() here is 6 bytes off, and with Android's `m_nFlags & WEAPONINFO_RELOAD` too, more
-    if (pPed->GetWeapon()->m_eState == WEAPONSTATE_RELOADING && pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_RELOAD))
+    // GetWeaponState() as Android and libGTASA (inlined at 3743) have it, and the flag test through GetReloadAnim()
+    // where Android reads `m_nFlags & WEAPONINFO_RELOAD`: the original has CWeaponInfo::GetReloadAnim's copy (61c180)
+    // among this file's, so this file used it, and this is the one test of that flag here (#3751). With the flag read
+    // as IsWeaponFlagSet, the getter was 6 bytes off (was FAKEMATCH #2814)
+    if (pPed->GetWeapon()->GetWeaponState() == WEAPONSTATE_RELOADING && pWeaponInfo->GetReloadAnim())
         nCommand = GCOMMAND_RELOAD;
     else
     {
@@ -5000,34 +4998,6 @@ CTask *CTaskComplexDestroyCar::ControlSubTask(CPed *pPed)
         return pNewSubTask;
     }
     return m_pSubTask;
-}
-
-CTask *CTaskComplexDestroyCar::CreateSubTask(int iSubTaskType, CPed *pPed)
-{
-    CTask *pSubTask = NULL;
-    switch (iSubTaskType)
-    {
-    case CTaskTypes::TASK_COMPLEX_LEAVE_CAR:
-        pSubTask = new CTaskComplexLeaveCar(pPed->m_pMyVehicle, 0, 0, true, false);
-        break;
-    case CTaskTypes::TASK_COMPLEX_DESTROY_CAR_MELEE:
-        pSubTask = new CTaskComplexDestroyCarMelee(m_pTargetVehicle);
-        break;
-    case CTaskTypes::TASK_COMPLEX_DESTROY_CAR_ARMED:
-        pSubTask = new CTaskComplexDestroyCarArmed(m_pTargetVehicle, m_nDuckingConditions, m_nTimeToDuck,
-                                                   m_nPercentageDuckChance);
-        break;
-    case CTaskTypes::TASK_FINISHED:
-        pSubTask = NULL;
-        break;
-    // Accepted as the original's: class U, maintainer 2026-11-20 on #3296 (was FAKEMATCH #3418). Android has
-    // no default, but spliced into Android's file under r15c it gives libGTASA's code, location lists and rows (its
-    // store has no row of its own), so libGTASA can't tell; without it cl lowers the switch to a sub chain
-    default:
-        pSubTask = NULL;
-        break;
-    }
-    return pSubTask;
 }
 
 void CTaskComplexDestroyCarMelee::CalculateSearchPositionAndRanges(CPed *pPed)
@@ -7052,6 +7022,34 @@ CTask *CTaskComplexDestroyCar::CreateNextSubTask(CPed *pPed)
         break;
     }
     return p;
+}
+
+CTask *CTaskComplexDestroyCar::CreateSubTask(int iSubTaskType, CPed *pPed)
+{
+    CTask *pSubTask = NULL;
+    switch (iSubTaskType)
+    {
+    case CTaskTypes::TASK_COMPLEX_LEAVE_CAR:
+        pSubTask = new CTaskComplexLeaveCar(pPed->m_pMyVehicle, 0, 0, true, false);
+        break;
+    case CTaskTypes::TASK_COMPLEX_DESTROY_CAR_MELEE:
+        pSubTask = new CTaskComplexDestroyCarMelee(m_pTargetVehicle);
+        break;
+    case CTaskTypes::TASK_COMPLEX_DESTROY_CAR_ARMED:
+        pSubTask = new CTaskComplexDestroyCarArmed(m_pTargetVehicle, m_nDuckingConditions, m_nTimeToDuck,
+                                                   m_nPercentageDuckChance);
+        break;
+    case CTaskTypes::TASK_FINISHED:
+        pSubTask = NULL;
+        break;
+    // Accepted as the original's: class U, maintainer 2026-11-20 on #3296 (was FAKEMATCH #3418). Android has
+    // no default, but spliced into Android's file under r15c it gives libGTASA's code, location lists and rows (its
+    // store has no row of its own), so libGTASA can't tell; without it cl lowers the switch to a sub chain
+    default:
+        pSubTask = NULL;
+        break;
+    }
+    return pSubTask;
 }
 
 CTask *CTaskComplexKillPedOnFoot::CreateSubTask(int iSubTaskType, CPed *pPed)

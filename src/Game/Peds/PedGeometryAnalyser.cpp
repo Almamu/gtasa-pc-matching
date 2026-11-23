@@ -791,7 +791,8 @@ bool CPedGeometryAnalyser::LiesInsideBoundingBox(const CPed &ped, const CVector 
         CVector normals[4];
         float ds[4];
         ComputeEntityBoundingBoxPlanes(ped.GetPosition().z, entity, normals, ds);
-        for (int i = 0; i < 4; i++)
+        int i;
+        for (i = 0; i < 4; i++)
         {
             const float f = DotProduct(vPos, normals[i]) + ds[i];
             if (f < 0.0f)

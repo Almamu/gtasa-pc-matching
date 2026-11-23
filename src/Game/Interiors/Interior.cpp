@@ -782,7 +782,7 @@ CEntity *Interior_c::PlaceObject(bool8 isStealable, Furniture_c *pFurn, float x,
         CMatrix entityMat(&m_mat, false);
         CMatrix objMat, finalMat;
         objMat.SetUnity();
-        objMat.RotateZ(rot * 3.1415927f / 180.0f);
+        objMat.RotateZ(rot * PI / 180.0f);
         objMat.Translate(pos.x, pos.y, pos.z);
         finalMat = entityMat * objMat;
 

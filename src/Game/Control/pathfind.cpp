@@ -767,12 +767,13 @@ void CPathFind::RemoveInterior(UInt32 ID)
 
                             if (bRemovedOne && !bStillOneLeft)
                             {
-                                for (Int32 k = 0; k < PF_DYNAMIC_LINK_BLOCK_SIZE; k++)
+                                Int32 k;
+                                for (k = 0; k < PF_DYNAMIC_LINK_BLOCK_SIZE; k++)
                                 {
                                     pAdjacentNodes[Region][pNode->IndexAdjacentNodes + k].SetEmpty();
                                 }
 
-                                for (Int32 k = 0; k < MAX_NUM_DYNAMIC_LINKS; k++)
+                                for (k = 0; k < MAX_NUM_DYNAMIC_LINKS; k++)
                                 {
                                     if (NewAdjNodeIndex[Region][k] == pNode->IndexAdjacentNodes)
                                     {

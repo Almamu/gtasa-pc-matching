@@ -704,7 +704,8 @@ inline bool CDecisionMaker::HasResponse(const int index) const
 
 inline void CDecisionMaker::SetDefault()
 {
-    for (int i = 0; i < MAX_NUM_DECISIONS; i++)
+    int i;
+    for (i = 0; i < MAX_NUM_DECISIONS; i++)
     {
         m_decisions[i].SetDefault();
     }
@@ -712,7 +713,8 @@ inline void CDecisionMaker::SetDefault()
 
 inline void CDecisionMaker::From(const CDecisionMaker &src)
 {
-    for (int i = 0; i < MAX_NUM_DECISIONS; i++)
+    int i;
+    for (i = 0; i < MAX_NUM_DECISIONS; i++)
     {
         m_decisions[i] = src.m_decisions[i];
     }

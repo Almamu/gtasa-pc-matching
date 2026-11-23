@@ -58,3 +58,27 @@ CPointRoute, CPatrolRoute, CEffectUserList and CEscalator. Nobody has spliced an
 check, so measure it too. fin (#3838) applied the rule to four functions with the same bytes, among them
 CGame::InitialiseWhenRestarting and CWanted::Update, the second the other way round (`for (uint8 j = i; ...)` from the
 declaration on the for's line). It left the unrolled loops and the header inlines as leads (its PR body lists them).
+
+**Where depth can't decide, the declaration line can (fin, #3838).** fin's scan (`~/.cache/gtasa-pc/fm/fin/scan.py`)
+went over 1,824 functions with a counter in a for-init or in `for (x =`. It found 86 with a counter-depth mismatch,
+about 40 of them false positives (mobile-edited bodies, a wrong overload, or a depth mismatch from another level).
+Two rules settle the cases that depth alone can't:
+
+- **A counter declared on a line of its own, ahead of another local of the same block, isn't a for-init.** The
+  for-init form would put it after that local. In `CGame::InitialiseWhenRestarting` (53c680) libGTASA declares `i` at
+  1367, flat in the else block, before `WaitLoopNumIterations` (1368), with the loop at 1369. That gives `int i;
+  const int WaitLoopNumIterations = 50; for (i = 0; ...)` (Game.cpp:856-858). `CPedShelterAttractor::BroadcastDeparture`
+  (5ef570) declares its second `i` at 627 ahead of `N` (628), the same way (PedAttractor.cpp:1126-1128).
+  `CTaskAllocatorKillThreatsDriveby::AllocateTasks` (69cc30) declares both `i`s one line before their loops (916/917
+  and 965/966), so it has `int i; for (i = 0; ...)` twice (taskallocator.cpp:629-630 and 655-656). All three kept
+  the bytes.
+- **In an r15c splice, how far the block starts below the counter's declaration tells the forms apart.** A for-init
+  counter's block starts 2 lines after its declaration: the for's line, then Allman's `{`, then the first statement. A
+  counter declared on its own line, flat in an if's body, has its block 3 lines after the declaration. In
+  `CWanted::Update` (562c90) `j` is declared on the for's line (254) and its block starts at 256. The condition's row
+  is at column 21, 10 characters after `for (`. So the original was `for (uint8 j = i; ...)` (Wanted.cpp:176).
+  Android's `uint8 j;` plus `for (j = i; ...)` gives 3 lines and puts the condition 3 columns earlier, though the
+  depth is the same either way. Same bytes.
+
+fin left one row lead. AllocateTasks' loop condition puts `i++` at column 51, where ours (`i < 8`) gives 23, so the
+bound was a 29-character name, not `8`.

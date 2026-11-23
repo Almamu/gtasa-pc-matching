@@ -221,7 +221,6 @@ void CDarkel::StartFrenzy(eWeaponType ArgWeaponType, Int32 ArgTimeLimit, UInt16 
                           GxtChar *pArgStartMessage, Int32 Arg2ndModelToKill, Int32 Arg3rdModelToKill,
                           Int32 Arg4thModelToKill, bool ArgStandardSoundAndMessages, bool bArgNeedHeadShot)
 {
-    Int32 Player;
     eWeaponType RealWeaponType;
 
     CGameLogic::ClearSkip(false);
@@ -277,7 +276,7 @@ void CDarkel::StartFrenzy(eWeaponType ArgWeaponType, Int32 ArgTimeLimit, UInt16 
         if (InterruptedWeaponType)
             CModelInfo::GetModelInfo(CWeaponInfo::GetWeaponInfo(InterruptedWeaponType, WEAPONSKILL_STD)->GetModelId())->AddRef();
 
-        for (Player = 0; Player < 2; Player++)
+        for (Int32 Player = 0; Player < 2; Player++)
         {
             if (FindPlayerPed(Player))
             {

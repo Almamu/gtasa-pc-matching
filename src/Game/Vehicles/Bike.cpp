@@ -519,6 +519,9 @@ bool CBike::DamageKnockOffRider(CVehicle *pVehicle, float fImpulse, uint16 nPiec
                                          fFallImpulse * BIKE_FALL_DAMAGE_MULT, WEAPONTYPE_RAMMEDBYCAR, dirOffset, 0,
                                          NULL, false, false);
                 pVehicle->pPassengers[0]->GetPedIntelligence()->AddEvent(event, false);
+                // RV: libGTASA declares a third CEventKnockOffBike event here (DWARF line 782, for a driver who is the
+                // player); declared, it calls PC's out-of-line CEventKnockOffBike constructor (4afcf0), and PC's
+                // function makes two such calls, both above, so PC's source didn't have it
             }
 
             return true;
@@ -1894,9 +1897,9 @@ bool CBike::ProcessAI(uint32 &nProcContFlags)
 
         if (m_nVehicleFlags.bIsBeingCarJacked)
         {
-            SetIsHandbrakeOn(true);
             SetGasPedal(0.0f);
             SetBrakePedal(1.0f);
+            SetIsHandbrakeOn(true);
         }
         else
             m_nBikeFlags.bGettingPickedUp = false;
@@ -1920,9 +1923,9 @@ bool CBike::ProcessAI(uint32 &nProcContFlags)
 
         if (m_nVehicleFlags.bIsBeingCarJacked)
         {
-            SetIsHandbrakeOn(true);
             SetGasPedal(0.0f);
             SetBrakePedal(1.0f);
+            SetIsHandbrakeOn(true);
         }
         break;
     case STATUS_PLAYER_DISABLED:
@@ -1993,8 +1996,8 @@ void CBike::ProcessControlCollisionCheck(bool bDoMovement)
         SetUsesCollision(bUsesCollision);
     }
 
-    SetIsStuck(false);
     SetIsInSafePosition(true);
+    SetIsStuck(false);
 }
 
 void CBike::Teleport(CVector NewCoors, Bool8 bClearOrientation)
@@ -2015,13 +2018,14 @@ void CBike::Teleport(CVector NewCoors, Bool8 bClearOrientation)
 
 void CBike::ResetSuspension()
 {
-    for (int32 i = 0; i < 2; i++)
+    int32 i;
+    for (i = 0; i < 2; i++)
     {
         m_aWheelPitchAngles[i] = 0.0f;
         m_aWheelState[i] = WS_ROLLING;
     }
 
-    for (int32 i = 0; i < 4; i++)
+    for (i = 0; i < 4; i++)
     {
         m_aWheelRatios[i] = 1.0f;
         m_aWheelCounts[i] = 0.0f;
@@ -2453,6 +2457,9 @@ int32 CBike::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
 // NewMouseControllerState.m_AmountMoved directly loads the products' operands the other way round
 void CBike::ProcessControlInputs(uint8 CtrlNum)
 {
+    // RV: libGTASA declares two CEventKnockOffBike event locals at the top of this function (DWARF lines 4608 and 4620,
+    // mobile's stoppie and drowning knock-offs); declared, each calls PC's out-of-line CEventKnockOffBike constructor
+    // (4afcf0), and PC's function makes no such call, so PC's source didn't have them
     float Forwardness;
     float fSpeed = DotProduct(m_vecMoveSpeed, GetMatrix().GetForward());
 

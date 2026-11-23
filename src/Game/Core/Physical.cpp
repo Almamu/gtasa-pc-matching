@@ -511,13 +511,16 @@ void CPhysical::ApplyFrictionForce(CVector vecForce, CVector vecOffset)
     }
 }
 
+// SetWasPostponed(false) here and in ProcessControl, where Android clears the bit itself: the original has
+// CEntity::SetWasPostponed's copy (542020) among this file's, between GetIsInSafePosition's and SetHasHitWall's, and
+// these two are the only places this file writes the bit (#3751)
 void CPhysical::SkipPhysics()
 {
     if (!GetIsTypePed() && m_info.nType != ENTITY_TYPE_VEHICLE)
         m_nPhysicalFlags.bIsInWater = false;
     SetHasContacted(false);
     m_nFlags.bIsInSafePosition = false;
-    m_nFlags.bWasPostponed = false;
+    SetWasPostponed(false);
     SetHasHitWall(false);
 
     if (m_info.nStatus != STATUS_SIMPLE)
@@ -2279,7 +2282,7 @@ void CPhysical::ProcessControl()
         m_nPhysicalFlags.bIsInWater = false;
     SetHasContacted(false);
     m_nFlags.bIsInSafePosition = false;
-    m_nFlags.bWasPostponed = false;
+    SetWasPostponed(false);
     SetHasHitWall(false);
 
     if (m_info.nStatus != STATUS_SIMPLE)
@@ -4284,8 +4287,8 @@ void CPhysical::ProcessShift()
     {
         if (m_nPhysicalFlags.bDoorPhysics || m_nPhysicalFlags.bHangingPhysics || m_nPhysicalFlags.bPoolBallPhysics)
             m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
-        SetIsInSafePosition(true);
         SetIsStuck(false);
+        SetIsInSafePosition(true);
         RemoveAndAdd();
         return;
     }
@@ -4582,19 +4585,20 @@ void CPhysical::ProcessCollision()
 
         if (GetIsTypeVehicle())
         {
+            uint16 j;
             if (((CVehicle *)this)->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
             {
-                for (uint16 j = 0; j < 4; j++)
+                for (j = 0; j < 4; j++)
                     ((CAutomobile *)this)->m_aWheelRatios[j] = 1.0f;
             }
             else if (((CVehicle *)this)->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
             {
-                for (uint16 j = 0; j < 4; j++)
+                for (j = 0; j < 4; j++)
                     ((CBike *)this)->m_aWheelRatios[j] = 1.0f;
             }
             else if (((CVehicle *)this)->GetBaseVehicleType() == VEHICLE_TYPE_TRAILER)
             {
-                for (uint16 j = 0; j < 3; j++)
+                for (j = 0; j < 3; j++)
                     ((CAutomobile *)this)->m_aWheelRatios[j] = 1.0f;
             }
         }
