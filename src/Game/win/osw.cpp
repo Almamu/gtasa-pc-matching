@@ -20,6 +20,8 @@
 #include "../skeleton/platform.h"
 #include "../Core/controllerconfig.h"
 #include "../Core/Pad.h"
+// libGTASA's line table for osw.cpp names Ped.h
+#include "../Peds/Ped.h"
 #include "../FrontEnd/Frontend.h"
 #include "../FrontEnd/loadingscreen.h"
 #include "../RwStuff/MemoryMgr.h"
