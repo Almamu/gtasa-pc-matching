@@ -44,11 +44,27 @@ RpHAnimHierarchy *GetAnimHierarchyFromSkinClump(RpClump *pClump);
 // first so that it comes last
 int32 unk_c09898;
 RpClump *pNastyClump;
-// Android's (PedFight.cpp:34-36, libGTASA's DWARF with the same values), unread on PC as on mobile: the file's .data
-// (8d220c), ahead of KillPedWithCar's statics
+// The file's .data (8d21f8, 8-aligned as cl aligns an array), ahead of KillPedWithCar's statics. LINK lays out an
+// object's .data in one run, and the original has these between Ped.cpp's and PedGeometryAnalyser.cpp's, around
+// gArse1, so they're this file's. Nothing reads the two arrays, and neither Android nor libGTASA has them.
+// real name unknown: named from its place among PedFight.cpp's unread globals (was aSs_33s_33)
+float gaUnusedFightFloats[5] = {1.2f, 0.95f, 1.4f, 2.0f, 2.7f};
+// Android's (PedFight.cpp:34-36, libGTASA's DWARF with the same values), unread on PC as on mobile
 float gArse1 = 0.35f;
 float gOldArse = 300.0f;
 float gArse2 = 30.0f;
+// real name unknown: named from its values, the fight and weapon group anims and the fight and weapon moves, without
+// ANIM_STD_DETONATE and ANIM_STD_WEAPON_2IDLE (was unk_8d2218). One array: the second row has no padding ahead of it
+int32 gaUnusedFightAnims[2][17] = {
+    {ANIM_MELEE_ATTACK_1, ANIM_MELEE_ATTACK_2, ANIM_MELEE_ATTACK_3, ANIM_MELEE_GROUND, ANIM_MELEE_RUNNING,
+     ANIM_MELEE_HIT_1, ANIM_MELEE_HIT_2, ANIM_MELEE_HIT_3, ANIM_MELEE_BLOCK, ANIM_MELEE_IDLE, ANIM_WEAPON_ATTACK,
+     ANIM_WEAPON_ATTACK_CROUCH, ANIM_WEAPON_RELOAD, ANIM_WEAPON_RELOAD_CROUCH, ANIM_WEAPON_THROW_START,
+     ANIM_WEAPON_THROW_LO, ANIM_WEAPON_THROW_HI},
+    {ANIM_STD_MELEE_FWD, ANIM_STD_MELEE_LEFT, ANIM_STD_MELEE_BACK, ANIM_STD_MELEE_RIGHT, ANIM_STD_FIGHT_SHUFFLE_F,
+     ANIM_STD_FIGHT_SHUFFLE_B, ANIM_STD_FIGHT_2IDLE, ANIM_STD_WEAPON_STANCE, ANIM_STD_WEAPON_FWD, ANIM_STD_WEAPON_LEFT,
+     ANIM_STD_WEAPON_BACK, ANIM_STD_WEAPON_RIGHT, ANIM_STD_WEAPON_CROUCH, ANIM_STD_WEAPON_CROUCH_FWD,
+     ANIM_STD_WEAPON_CROUCH_LEFT, ANIM_STD_WEAPON_CROUCH_BACK, ANIM_STD_WEAPON_CROUCH_RIGHT},
+};
 
 // PC-only stub with no name or use in any source (was FAKEMATCH #2921; closed as unimprovable, maintainer 2026-11-19)
 // nullsub_388 is written as a free function with its placeholder name: nothing in the
