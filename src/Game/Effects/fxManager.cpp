@@ -125,7 +125,7 @@ void FxManager_c::Update(RwCamera *camPtr, float deltaTime)
 
 void FxManager_c::Render(RwCamera *camPtr, bool8 doHeatHaze)
 {
-    float brightness;
+    float brightness = 1.0f;
 
     brightness = 1.0f - cbrGetDayNightBalanceParam();
     brightness = brightness * 0.6f + 0.4f;

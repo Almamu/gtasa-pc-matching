@@ -1931,7 +1931,9 @@ void CPhysical::PositionAttachedEntity()
 
     if (m_pAttachToEntity->GetIsTypeVehicle() && (GetIsTypeObject() || GetIsTypeVehicle()))
     {
-        if (m_pAttachToEntity->GetModelIndex() == MODEL_DUMPER || m_pAttachToEntity->GetModelIndex() == MODEL_FORKLIFT)
+        // the `||` leads the second line at the if's column (libGTASA's two compares at 5810:3)
+        if (m_pAttachToEntity->GetModelIndex() == MODEL_DUMPER
+        || m_pAttachToEntity->GetModelIndex() == MODEL_FORKLIFT)
         {
             CAutomobile *pParentCar = (CAutomobile *)m_pAttachToEntity;
             bool bForceDetach = false;
