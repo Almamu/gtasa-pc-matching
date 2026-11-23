@@ -63,13 +63,13 @@ count-fragile.
 **Round 2 (swi2, #3965): a leading `||` also puts the compare at the keyword's column.** swi2 worked swi's leads,
 splicing each candidate with the exact text it then landed. When an `||` or `&&` starts a continuation line at the
 `if`'s own column, clang folds the two tests into one compare and gives it the operator's column. The `if(` line above
-then has no row of its own. `CObject::Explode` (5a1340) has `orr r0, r0, #0x2; cmp r0, #0xca; bne` on 1893:2, the
-`||`. A switch splice also gives :2, but libGTASA's `else if(` on 1899:10, at depth 1 six lines down, leaves no room
-for one. Android's one-line `if` gives :53. `if (... \n|| ...)` gives 1893:2 and every other row exactly
-(Object.cpp:1008-1011). `CPhysical::PositionAttachedEntity` (546ff0) is the same: `movw; cmp; it ne; cmpne.w` on
-5810:3, where the one-line `if` gives :49 (Physical.cpp:1935-1936). So a compare at the keyword's column is a switch
-only if the line above has code of its own, or if the body's depth or the else layout rules out an `if`. Both sites
-stay `if`s and only their layout changed. swi's lead above, which read Explode's compare as a two-case switch, was wrong.
+then has no row of its own. `CObject::Explode` (5a1340) has `orr r0, r0, #0x2; cmp r0, #0xca; bne` on 1893:2, the `||`.
+A switch splice also gives :2, but libGTASA's `else if(` on 1899:10, at depth 1 six lines down, leaves no room for one.
+Android's one-line `if` gives :53. `if (... \n|| ...)` gives 1893:2 and every other row exactly (Object.cpp:1008-1011).
+`CPhysical::PositionAttachedEntity` (546ff0) is the same: `movw; cmp; it ne; cmpne.w` on 5810:3, where the one-line `if`
+gives :49 (Physical.cpp:1935-1936). So a compare at the keyword's column is a switch only if the line above has code of
+its own, or if the body's depth or the else layout rules out an `if`. Both sites stay `if`s and only their layout
+changed. swi's lead above, which read Explode's compare as a two-case switch, was wrong.
 
 Six tests became switches, all with the same bytes. In each, the case body is a level deeper than an `if`'s:
 

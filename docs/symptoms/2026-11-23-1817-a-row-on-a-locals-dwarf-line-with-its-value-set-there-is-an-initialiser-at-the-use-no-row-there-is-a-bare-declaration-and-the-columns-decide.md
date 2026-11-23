@@ -49,9 +49,9 @@ Two limits came out of it:
 - **R-D from a splice is necessary but not sufficient.** The columns decide. Three `AffectsPed` functions in Events.cpp
   fit R-D for `pTask`/`pTask2`, but libGTASA's D+1 holds two calls: 1340:9 and :117 in
   `CEventPedCollisionWithPed::AffectsPed`, and :8 and :114 on the same line in the sexy-ped and walk-into-ped ones
-  (4295, 4028). That's one statement holding both lookups, a control-flow form and not a local's shape. 31 more splits reproduce "no row on D, later range" but not
-  libGTASA's R-D. Placing those means reading each row between D and R, and they are left as leads in
-  `~/.cache/gtasa-pc/fm/shp/out/splice.jsonl`.
+  (4295, 4028). That's one statement holding both lookups, a control-flow form and not a local's shape. 31 more splits
+  reproduce "no row on D, later range" but not libGTASA's R-D. Placing those means reading each row between D and R, and
+  they are left as leads in `~/.cache/gtasa-pc/fm/shp/out/splice.jsonl`.
 
 This is the tree-wide form of vlt's first rule, which found a separate assignment from an expression-only row
 ([11-23-1635](2026-11-23-1635-libgtasas-ranges-rows-and-die-orders-give-a-locals-statement-shape-a-separate-assignment-the-order-first-set-a-copy-in-an-else-arm-or-an-if-not-a-ternary.md)).

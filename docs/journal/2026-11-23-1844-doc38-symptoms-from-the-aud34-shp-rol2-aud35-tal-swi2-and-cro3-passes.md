@@ -50,12 +50,13 @@ Extended:
 - 11-23-0422 (citing) got aud34's rule for an inlined copy's locals, with the two Slerp copies.
 - 11-21-0401 (accessibility) got the Camera.h lines for the IsSphereVisible inline, and a link to the new calls file.
 
-**Learned:** three of the passes' claims needed rewording once checked against the DWARF and rows. rol2, and aud36
-after it, said `pToken4` has no range. But the fifth word's `str r0, [sp]` on 330:16 ends at +0x1c6, where
-`pToken4`'s first entry starts. clang wrote that entry as `DW_OP_reg13 SP`, where `pToken3`'s `[sp, #0x8]` slot is
-`DW_OP_breg13 SP+8`, so it looks like the `[sp]` slot, and the def row names `pToken4` directly. cro3 argued for moving `requiredGangs` above the early return from "5648 < 5654". In libGTASA the early return's
-test is on 5643 (its `bxeq lr` on 5753:1), `requiredGangs`' zero store is on 5648:8 after it, and 5654 is the first
-gang loop. The argument is unclear, so I left it out. shp's `AffectsPed` columns :9/:117 hold only for the collision one, and the other two have :8/:114.
+**Learned:** three of the passes' claims needed rewording once checked against the DWARF and rows. rol2, and aud36 after
+it, said `pToken4` has no range. But the fifth word's `str r0, [sp]` on 330:16 ends at +0x1c6, where `pToken4`'s first
+entry starts. clang wrote that entry as `DW_OP_reg13 SP`, where `pToken3`'s `[sp, #0x8]` slot is `DW_OP_breg13 SP+8`, so
+it looks like the `[sp]` slot, and the def row names `pToken4` directly. cro3 argued for moving `requiredGangs` above
+the early return from "5648 < 5654". In libGTASA the early return's test is on 5643 (its `bxeq lr` on 5753:1),
+`requiredGangs`' zero store is on 5648:8 after it, and 5654 is the first gang loop. The argument is unclear, so I left
+it out. shp's `AffectsPed` columns :9/:117 hold only for the collision one, and the other two have :8/:114.
 
 **Decided:**
 

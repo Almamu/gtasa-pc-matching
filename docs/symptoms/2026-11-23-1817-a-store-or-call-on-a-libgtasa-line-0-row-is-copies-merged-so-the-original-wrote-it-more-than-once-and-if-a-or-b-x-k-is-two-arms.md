@@ -21,8 +21,8 @@ many line-0 rows as libGTASA's:
   So the `branches < 2` arm, whose lines 169-176 Android's comment says "leave no code", has its own `ms_level--;
   return;`. Ours had an empty arm and an else (OctTree.cpp:116-129).
 - `CMenuManager::SwapTexturesRound` (5730a0): the `PopCurrentTxd` call and the `b.w` to `IHaveUsedStreamingMemory`'s
-  PLT stub have no real-line row. They are on 0:4, merged with both arms' last loop iteration. Each arm now ends with the pair. Ours had
-  one copy after the if/else (Frontend.cpp:235-236, 259-260).
+  PLT stub have no real-line row. They are on 0:4, merged with both arms' last loop iteration. Each arm now ends with
+  the pair. Ours had one copy after the if/else (Frontend.cpp:235-236, 259-260).
 - `CTaskComplexPartner::StreamRequiredAnims` (682310): `strb.w r0, [r4, #0x6e]` (`m_animsReferenced = true`) is on
   0:5, after `AddAnimBlockRef` on 630:5 and before the `pop` on 635:1. Ours wrote the store once, after an `if
   (strcmp(...) != 0) {...}` that wrapped the rest of the function (TaskPartner.cpp:382-407).
