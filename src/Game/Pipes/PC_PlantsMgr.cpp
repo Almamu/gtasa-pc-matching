@@ -411,32 +411,37 @@ bool8 CPlantMgr::_ColEntityCache_Update(const CVector &camPos, bool8 bQuickUpdat
                         if (pEntity->m_nFlags.bIsProcObject)
                             continue;
 
-                        if (pEntity->GetScanCode() == CWorld::GetCurrentScanCode())
-                            continue;
-                        pEntity->SetScanCode(CWorld::GetCurrentScanCode());
-
-                        if (!pEntity->IsInCurrentArea())
-                            continue;
-
-                        CBaseModelInfo *pBaseModelInfo = CModelInfo::GetModelInfo(pEntity->GetModelIndex());
-
-                        // FAKEMATCH (#3818): DWARF local pAtomicModelInfo at line 783, Android's `CAtomicModelInfo
-                        // *pAtomicModelInfo = pBaseModelInfo->GetModelType() == MI_TYPE_ATOMIC ? (CAtomicModelInfo
-                        // *)pBaseModelInfo : NULL; if (pAtomicModelInfo && pAtomicModelInfo->GetIsPlantFriendly())`
-                        // (row 784:27; the test's columns 792:11/28/31 fit `pAtomicModelInfo &&`); declared there it
-                        // is 143 bytes off at +25a
-                        if (pBaseModelInfo->GetModelType() == MI_TYPE_ATOMIC &&
-                            ((CAtomicModelInfo *)pBaseModelInfo)->GetIsPlantFriendly())
+                        if (pEntity->GetScanCode() != CWorld::GetCurrentScanCode())
                         {
-                            CPlantColEntEntry *pEntry = _ColEntityCache_FindInCache(pEntity);
-                            if (!pEntry)
+                            pEntity->SetScanCode(CWorld::GetCurrentScanCode());
+
+                            if (!pEntity->IsInCurrentArea())
+                                continue;
+
+                            CBaseModelInfo *pBaseModelInfo = CModelInfo::GetModelInfo(pEntity->GetModelIndex());
+
+                            // libGTASA's DWARF has pBaseModelInfo and pAtomicModelInfo in a block from SetScanCode on (+0x20a), and its
+                            // rows put this test and the IsInCurrentArea one a column deeper than the scan-code test (779:11, 792:11);
+                            // pAtomicModelInfo shares pBaseModelInfo's range (r6 from +0x224), which an r15c splice gives for this if, not
+                            // for Android's ?: (no location). An else arm and a NULL initialiser give the same DWARF and bytes
+                            CAtomicModelInfo *pAtomicModelInfo;
+                            if (pBaseModelInfo->GetModelType() == MI_TYPE_ATOMIC)
+                                pAtomicModelInfo = (CAtomicModelInfo *)pBaseModelInfo;
+                            else
+                                pAtomicModelInfo = NULL;
+
+                            if (pAtomicModelInfo && pAtomicModelInfo->GetIsPlantFriendly())
                             {
-                                const float distSqr = _CalcDistanceSqrToEntity(pEntity, camPos);
-                                if (distSqr <= 340.0f * 340.0f)
+                                CPlantColEntEntry *pEntry = _ColEntityCache_FindInCache(pEntity);
+                                if (!pEntry)
                                 {
-                                    _ColEntityCache_Add(pEntity, false);
-                                    if (!m_UnusedColEntListHead)
-                                        return false;
+                                    const float distSqr = _CalcDistanceSqrToEntity(pEntity, camPos);
+                                    if (distSqr <= 340.0f * 340.0f)
+                                    {
+                                        _ColEntityCache_Add(pEntity, false);
+                                        if (!m_UnusedColEntListHead)
+                                            return false;
+                                    }
                                 }
                             }
                         }
