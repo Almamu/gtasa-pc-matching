@@ -60,16 +60,15 @@ generated linker script, and several post-link passes. The goal is a build that 
       LIBCMT's 214 of 215.
   - The PE header and the IAT's values are the dump's, so they stay post-link passes whatever links. The SecuROM pass
     is a file rewrite that can run after LINK.
-  - **How far LINK is from the matching exe, function order aside (2026-11-23, lnk4, #3736;
+  - **How far LINK is from the matching exe, function order aside (2026-11-23, lnk4 and lnk5, #3736;
     [docs/decompiling.md](docs/decompiling.md#linking-with-link-70)):** with `--emulate-order` standing in for #3750
     and postlink.py's passes run on it, `link7.py --compare` counts each section's bytes that are at the original's
-    address with its bytes, pointers aside: .text 5.3% (to 4207a0), .rdata 15.1% (to 859c60), .data 73.0% (to
+    address with its bytes, pointers aside: .text 9.1% (to 4207a0), .rdata 15.2% (to 859f2c), .data 73.0% (to
     8d21f8), and `_rwcseg`, `_TEXT_HA`, `_rwdseg` and `.rsrc` all of theirs; the sections start where the
-    original's do. 7 IAT slots of 55 are left out of the dump's order. What's left is what the inputs have or lack,
-    not anything found of LINK's own: functions cl writes out that the original hasn't (15, 0x180 bytes), inline
-    copies kept from another object (7), 4 bytes the original has in replay.cpp's `.rdata` that no input does, GUIDs
-    in another order in AEUserRadioTrackManager.cpp, asm/'s data inside an object's run, and the order two objects
-    ask for their imports in.
+    original's do. 2 IAT slots of 55 are left out of the dump's order. What's left is what the inputs have or lack,
+    not anything found of LINK's own: inlines cl writes out that the original's units never called (19, 0x210 bytes,
+    #3901), inline copies kept from another object (7), asm/'s data inside an object's run, and AEPCTrackLoader.cpp's
+    ReadTrackHeader held to the end of its unit (the IAT's last 2 slots).
   - The non-matching configuration links with LINK: `tools/link7.py --nonmatching` (plain object order, nothing
     placed, no SecuROM pass, no unresolved names), and `--check` compares it with ld's non-matching exe (#3749): every
     input section the same but for pointers that moved, which is a check before each pull request (#3757).

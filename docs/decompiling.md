@@ -3953,13 +3953,13 @@ stay low (.text 4% either way, .data 96%, mostly zeros) as everything after the 
 original's sections, the bytes of the reference link's input sections that LINK's image has at the original's
 address, pointers aside (`section_drift`), and the first input that isn't there:
 
-| section | before lnk4's pull request | after |
-|-|-|-|
-| .text | 1.57%, from 40ede0 (ColBox.cpp's first function, 0x70 late) | 5.32%, from 4207a0 (carctrl.cpp's copy of `asinf`) |
-| .rdata (the IAT apart) | 11.52%, from 8583c0 (Building.cpp's `.rdata`) | 15.12%, from 859c60 (replay.cpp's `replay.rep`, 4 early) |
-| .data | 3.88%, from 8a5a80 (streaming.cpp's first `.data`) | 73.04%, from 8d21f8 (asm/'s data in PedFight.cpp's run) |
-| _rwcseg, _TEXT_HA, _rwdseg, .rsrc | 100% | 100% |
-| IAT slots out of the dump's order | 55 | 7 |
+| section | before lnk4's pull request | after | after lnk5's |
+|-|-|-|-|
+| .text | 1.57%, from 40ede0 (ColBox.cpp's first function, 0x70 late) | 5.32%, from 4207a0 (carctrl.cpp's copy of `asinf`) | 9.06%, from 4207a0 |
+| .rdata (the IAT apart) | 11.52%, from 8583c0 (Building.cpp's `.rdata`) | 15.12%, from 859c60 (replay.cpp's `replay.rep`, 4 early) | 15.21%, from 859f2c (asm/'s) |
+| .data | 3.88%, from 8a5a80 (streaming.cpp's first `.data`) | 73.04%, from 8d21f8 (asm/'s data in PedFight.cpp's run) | 73.04%, the same |
+| _rwcseg, _TEXT_HA, _rwdseg, .rsrc | 100% | 100% | 100% |
+| IAT slots out of the dump's order | 55 | 7 | 2 |
 
 The sections now start at the original's addresses (.text is 0x455f1a bytes, under the original's 0x456000 once
 `--emulate-order` puts each object's functions in order). What moved: asm/'s data-only objects were ordered by
@@ -3970,22 +3970,26 @@ and the original has nowhere, as `/OPT:NOREF` keeps every function an object emi
 ([symptom](symptoms/2026-11-23-0429-under-opt-noref-every-function-an-object-emits-stays-so-a-definition-the-original-lacks-moves-everything-after-it.md)).
 What's left, by kind, with the first of each:
 
-- *.text, functions the original hasn't*: 15 functions, 0x180 bytes, each written out by cl with nothing calling it
-  (carctrl.cpp's `CMaths::Clamp`, 0x30 at the end of its run, and the symptom's list); each moves what follows.
+- *.text, functions the original hasn't*: 20 of the game's, 0x240 bytes (lnk5's count; lnk4's 15 and libpng's
+  `png_mmx_support`), each an inline cl wrote out with nothing calling it. cl 13 writes out every inline a unit calls,
+  inlined or not, and the original has the copies of those its units called, so an inline it has no copy of was never
+  called by any of its units ([symptom](symptoms/2026-11-23-0537-cl-writes-out-every-inline-a-unit-calls-so-one-the-original-has-no-copy-of-was-never-called.md)).
+  `CMaths::Clamp` (carctrl.cpp, Camera.cpp) is gone since lnk5's #3736 pull request; 19 are left (0x210), ten of
+  them FAKEMATCH helpers and the rest inlines of the headers (#3901 lists them).
 - *.text, inline copies from another object* (kind 2, 7 COMDATs): from 4207a0, where carctrl.cpp's run of copies
   (`asinf`, `CMatrix::GetUp`, `CTimer::GetTimeStepInSeconds`) differs from the original's, LINK takes a copy from
   another object than the one the original has it among; the same at `powf` (46fff0), `CPad`'s `DPad*JustDown`
   (53ee60), `CTimer::GetTimeStepInSecondsNonClipped` (5328a0) and `CWeaponInfo::GetAnimLoopStart` (608f00).
-- *.text, the import thunks*: in the IAT's order, so KERNEL32's and USER32's follow the 7 slots.
-- *.rdata, an item no input has*: 4 zero bytes at 859c5c, between replay.cpp's `GtaSA29` and `replay.rep` (the
-  reference link's fill); everything after it is 4 early until the next 8-aligned item, and small shifts of 4 to
-  0x18 (an 8-aligned constant's phase, kind 5) follow through script*.cpp, tag.cpp and the audio files.
-- *.rdata, order inside an object*: AEUserRadioTrackManager.cpp's wmsdkidl.h GUIDs (85f440-860178) in 10 runs in
-  another order than the original's, 0x8e0 bytes apart at most.
-- *.rdata and .data, asm/'s data inside an object's run*: 00862f98 (`aSelected`, in Camera.cpp's), 0086d9c0
-  (TaskAttack.cpp's), 008d21f8 and 008d2218 (PedFight.cpp's), and 00884c39 and 0088df44 among the libraries' (an
-  object always goes ahead of the library members). Each is where its object's own data has to come from
-  (docs/data-left.md).
+- *.text, the import thunks*: in the IAT's order, so KERNEL32's follow the 2 slots left.
+- *.rdata, an item no input has*: none since lnk5's #3736 pull request. The 4 zero bytes at 859c5c were replay.cpp's
+  own: its literal is `"GtaSA29\0"`, 9 to 12 bytes, not 8
+  ([symptom](symptoms/2026-11-23-0537-zeros-after-a-string-literal-that-nothing-points-at-are-the-literals-own.md)).
+  The first `.rdata` that isn't in place is asm/'s 00859f2c. Small shifts of 4 to 0x18 (an 8-aligned constant's
+  phase, kind 5) follow through script*.cpp, tag.cpp and the audio files.
+- *.rdata, order inside an object*: none known. AEUserRadioTrackManager.cpp's wmsdkidl.h GUIDs (85f440-860178)
+  were in the original's order in cl's object all along (wmsdkidl.h's, last first): config/data gave them to
+  AEWMADecoder.cpp, whose selectany copies ld placed, so `--emulate-order` had no place for the first object's,
+  which LINK keeps. The rows are AEUserRadioTrackManager.cpp's since lnk5's pull request.
 - *.rdata, a GUID from a library*: GUID_NULL, which asm/rdata/00859150 has and LINK takes from Uuid.lib's
   `cguid_i.obj` too (16 bytes more, at 88819c).
 
@@ -4066,12 +4070,16 @@ What's left, by kind, with the first of each:
    (0x37c); the original's header is the dump's (PE header at 0x80, no Rich header, checksum dc5bea, IAT 0x378), so
    fix-pe-header.py stays. Its IAT holds the dumping machine's addresses, which stay a patch (asm/imports' values) over
    LINK's: `tools/iat.py`, which first checks that each of LINK's slots is the import the dump has there. Today it
-   refuses: 7 of KERNEL32's and USER32's slots are in another order than the original's (55 before lnk4's #3736 pull
-   request). A DLL's IAT is in the order LINK pulls its import members, which is the order it met their names, each
+   refuses: 2 of KERNEL32's slots are in another order than the original's (55 before lnk4's #3736 pull request, 7
+   before lnk5's). A DLL's IAT is in the order LINK pulls its import members, which is the order it met their names, each
    object's in its symbol table's order: HASP4's three thunks came late while their weak externals were all after
    every object, and come in the original's order with each weak external right after the first object that asks for
-   its name, HASP4's 77 objects as one (`placed_aliases`). The 7 left are AEPCTrackLoader.cpp's `lstrcpyA` and
-   `lstrcatA` and osw.cpp's `GetWindowRect`, which those objects ask for in another order than the original's did
+   its name, HASP4's 77 objects as one (`placed_aliases`). An object's names are in the order cl emits its functions,
+   each function's new externals after it, last used first
+   ([symptom](symptoms/2026-11-23-0537-cl-lists-a-functions-new-externals-after-it-last-used-first-so-the-iat-follows-function-order.md)):
+   osw.cpp's `GetWindowRect` came late as psGrabScreen was defined after psSelectDevice, not after psTimer as the
+   original has it (lnk5). The 2 left are AEPCTrackLoader.cpp's `lstrcpyA` and `lstrcatA`: its ReadTrackHeader is held
+   to the end of the unit for the IL of `??_GCAEDataStream`, which it inlines, where the original has it fifth
    ([symptom](symptoms/2026-11-23-0429-link-meets-an-objects-names-in-its-symbol-tables-order-and-a-dlls-iat-follows-where-each-was-first-met.md)).
    LINK's delay-load hint/name table pads an odd-length name with a byte from its buffer (`R` in one link, `*` in
    another, where the original has `d` and `l`): postlink.py's delay names pass writes asm/'s over it. LINK writes
