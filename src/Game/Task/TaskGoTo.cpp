@@ -4565,8 +4565,7 @@ CTask *CTaskComplexInvestigateDisturbance::CreateNextSubTask(CPed *pPed)
                 CTaskComplexSeekEntity<CEntitySeekPosCalculatorFixedPos>::ms_fFollowNodeThresholdHeightChange, true,
                 true);
             CEntitySeekPosCalculatorFixedPos seekPosCalculator(m_vTargetPos);
-            ((CTaskComplexSeekEntity<CEntitySeekPosCalculatorFixedPos> *)p)
-                ->SetEntitySeekPosCalculator(seekPosCalculator);
+            ((TTaskComplexSeekEntityFixedPos *)p)->SetEntitySeekPosCalculator(seekPosCalculator);
         }
         else
         {

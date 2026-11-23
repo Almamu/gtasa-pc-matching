@@ -1315,12 +1315,12 @@ CVehicle *CPedIntelligence::IsInACarOrEnteringOne()
 
     if ((pTask = FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER)) != NULL)
     {
-        return ((CTaskComplexEnterCar *)pTask)->GetTargetVehicle();
+        return ((CTaskComplexEnterCarAsDriver *)pTask)->GetTargetVehicle();
     }
 
     if ((pTask = FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER)) != NULL)
     {
-        return ((CTaskComplexEnterCar *)pTask)->GetTargetVehicle();
+        return ((CTaskComplexEnterCarAsPassenger *)pTask)->GetTargetVehicle();
     }
 
     if ((pTask = FindTaskActiveByType(CTaskTypes::TASK_SIMPLE_CAR_DRIVE)) != NULL)
