@@ -1843,21 +1843,18 @@ bool CEventGunAimedAt::TakesPriorityOver(const CEvent &otherEvent) const
     if (m_pAggressorPed && m_pAggressorPed->IsPlayer())
     {
         const CEntity *pOtherEventSource = otherEvent.GetSourceEntity();
-        // FAKEMATCH (#3489): libGTASA's DWARF has iOtherEventType in a block inside the source test (Android's
-        // `if (pOtherEventSource != m_pAggressorPed) { ... }` falling through to the one return); that form is 80
-        // bytes off with cl
+        // The returns are PC's (RV): PC has three copies of CEvent::TakesPriorityOver (inlined at 4b083a and 4b087a,
+        // called at 4b0869), one per return here, where libGTASA has one, inlined at 5629 after Android's nested
+        // tests. The type test is libGTASA's || chain, not a switch: its row is 5615:50, the first `||` of
+        // `if(iOtherEventType==CEventTypes::EVENT_DAMAGE || ...` at depth 3 (a switch's row is at its keyword)
         if (pOtherEventSource == m_pAggressorPed)
             return CEvent::TakesPriorityOver(otherEvent);
         const int iOtherEventType = otherEvent.GetEventType();
-        switch (iOtherEventType)
-        {
-        case CEventTypes::EVENT_DAMAGE:
-        case CEventTypes::EVENT_ACQUAINTANCE_PED_HATE:
-        case CEventTypes::EVENT_ACQUAINTANCE_PED_RESPECT:
+        if (iOtherEventType == CEventTypes::EVENT_DAMAGE ||
+            iOtherEventType == CEventTypes::EVENT_ACQUAINTANCE_PED_HATE ||
+            iOtherEventType == CEventTypes::EVENT_ACQUAINTANCE_PED_RESPECT)
             return true;
-        default:
-            return CEvent::TakesPriorityOver(otherEvent);
-        }
+        return CEvent::TakesPriorityOver(otherEvent);
     }
     return CEvent::TakesPriorityOver(otherEvent);
 }
@@ -2598,9 +2595,11 @@ bool CEventPlayerCommandToGroup::TakesPriorityOver(const CEvent &otherEvent) con
 
 bool CEventPlayerCommandToGroupAttack::AffectsPedGroup(CPedGroup *pPedGroup) const
 {
-    // FAKEMATCH (#3489): libGTASA's DWARF has `const bool b` (no location) holding the base call's result, with the
-    // loop under `if (b)` (Android's form); that form is 54 bytes off with cl
-    if (!CEventPlayerCommandToGroup::AffectsPedGroup(pPedGroup))
+    // libGTASA's const bool b (no location) on its own row (7379), tested at the function's depth (7380:5) before
+    // pMembership's declaration (7386), and the loop at that depth too: its body's test is at 7391:6, the file's `if(`
+    // at depth 2, where Android's `if (b) { for ... }` puts it at depth 3
+    const bool b = CEventPlayerCommandToGroup::AffectsPedGroup(pPedGroup);
+    if (!b)
         return false;
     CPedGroupMembership *pMembership = pPedGroup->GetGroupMembership();
     int i;
