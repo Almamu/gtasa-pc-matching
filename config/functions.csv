@@ -4365,8 +4365,8 @@ address,size,name,unit
 4d47f0,3552,ZN12CAnimManager12LoadAnimFileEP8RwStreambPA32_Kc,Game/Animation/AnimManager.cpp
 4d55d0,80,ZN12CAnimManager12LoadAnimFileEPKc,Game/Animation/AnimManager.cpp
 4d5620,208,ZN12CAnimManager13LoadAnimFilesEv,Game/Animation/AnimManager.cpp
-4d56f0,432,sub_4d56f0,Game/Animation/AnimManager.cpp
-4d58a0,208,sub_4d58a0,Game/Animation/AnimManager.cpp
+4d56f0,432,sub_4d56f0,Game/Animation/AnimManagerData.cpp
+4d58a0,208,sub_4d58a0,Game/Animation/AnimManagerData.cpp
 4d5970,16,sub_4D5970,Game/Animation/CutsceneMgr.cpp
 4d5980,48,CPad__isEnterJustPressed,Game/Animation/CutsceneMgr.cpp
 4d59b0,48,CPad__isStandardKeyJustPressed,Game/Animation/CutsceneMgr.cpp

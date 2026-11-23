@@ -76,7 +76,10 @@ Anyone should be able to build a matching executable from their IDE (decided 202
   step. It may assume VS.NET 2002 is installed on the machine. This depends on Phase 2's linker work.
 - **VS2005, VS2010 and VS2025: NMake (Makefile) projects.** Build, rebuild and clean call the matching build, and its
   errors show in the IDE. They need no installed old compilers or complex setup: they use the portable copies of cl 13,
-  VC6 and ML 7 in `deps/`, as the build does today.
+  VC6 and ML 7 in `deps/`, as the build does today. **Written (2026-11-23, #3740; [ide/README.md](ide/README.md)),
+  not yet tried on Windows:** `ide/vs2005/`, `ide/vs2010/` and `ide/vs2025/` (2012 and later), written by
+  `tools/gen-ide.py` from the file list, running `ide/ide.cmd` → `tools/ide.py`. They still need GNU ld (MSYS2's)
+  besides Python and `deps/`, and NonMatching needs a Matching build's map first, until LINK 7.0 links on its own.
 - **A non-matching build in every IDE from the start**, so modders can use the code right away. Every project has a
   `Matching` and a `NonMatching` configuration. `NonMatching` builds the same source without requiring the bytes to
   match: the game is relocatable (`tools/check-relocation.py` proves it), so code can grow, shrink or change and the

@@ -1,0 +1,20 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 11.00
+# Visual Studio 2010
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "gtasa", "gtasa.vcxproj", "{7720DF1F-96C7-52EE-95F7-9F21E43EFEB6}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Matching|Win32 = Matching|Win32
+		NonMatching|Win32 = NonMatching|Win32
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{7720DF1F-96C7-52EE-95F7-9F21E43EFEB6}.Matching|Win32.ActiveCfg = Matching|Win32
+		{7720DF1F-96C7-52EE-95F7-9F21E43EFEB6}.Matching|Win32.Build.0 = Matching|Win32
+		{7720DF1F-96C7-52EE-95F7-9F21E43EFEB6}.NonMatching|Win32.ActiveCfg = NonMatching|Win32
+		{7720DF1F-96C7-52EE-95F7-9F21E43EFEB6}.NonMatching|Win32.Build.0 = NonMatching|Win32
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal

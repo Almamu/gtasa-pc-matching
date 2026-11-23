@@ -162,6 +162,8 @@ public:
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
     virtual bool ProcessPed(CPed *pPed);
     static void FinishAnimShakeFistCB(CAnimBlendAssociation *pAnim, void *pData);
+    // libGTASA's DWARF declares this (TaskSecondary.h:171); no libGTASA unit defines it
+    static CTask *CreateTask();
 private:
     void StartAnim(CPed *pPed);
 };
@@ -219,6 +221,8 @@ public:
     virtual CTask *ControlSubTask(CPed *pPed);
     void SetRequest(int32 type, int32 time, int32 type2, int32 time2);
     void StopAll();
+    // libGTASA's DWARF declares this (TaskSecondary.h:278); no libGTASA unit defines it
+    static CTask *CreateTask();
 
 protected:
     CTask *CreateSubTask(const int) const;
@@ -287,6 +291,8 @@ public:
     virtual bool ProcessPed(CPed *pPed);
     bool ControlDuckMove(CVector2D vecMove);
     bool GetIsFinished() const { return m_bIsFinished; }
+    // libGTASA's DWARF declares this (TaskSecondary.h:592); no libGTASA unit defines it
+    bool GetIsAborting() const;
     bool GetIsAborting() { return m_bIsAborting; }
     void ForceStopMove();
     // libGTASA's DWARF declares this (TaskSecondary.h:586, between ForceStopMove's 585 and StopAimGun's 587); no
@@ -323,6 +329,8 @@ public:
     virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_DUCK_WHILE_SHOTS_WHIZZING; }
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
     virtual bool ProcessPed(CPed *pPed);
+    // libGTASA's DWARF declares this (TaskSecondary.h:660); no libGTASA unit defines it
+    static CTask *CreateTask();
 };
 
 class CTaskComplexGoPickUpEntity : public CTaskComplex

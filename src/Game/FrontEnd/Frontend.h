@@ -337,7 +337,13 @@ public:
     // libGTASA's DWARF declares this (Frontend.h:458); no libGTASA unit defines it: a payment (#3499)
     void DoGameResume();
     void LoadSettings();
+    // libGTASA's DWARF declares this (Frontend.h:322); no libGTASA unit defines it
+    void ReinitControls();
     void SetDefaultPreferences(int8 ScreenToDefault);
+    // libGTASA's DWARF declares this (Frontend.h:461 private); no libGTASA unit defines it
+private:
+    void RenderHeadingOptionsMenu(bool8);
+public:
     bool8 CheckFrontEndUpInput();
     bool8 CheckFrontEndDownInput();
     bool8 CheckFrontEndLeftInput();

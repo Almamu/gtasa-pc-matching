@@ -24,6 +24,10 @@ which it runs directly on Windows and through wine elsewhere, and `i686-w64-ming
 doesn't need the game. zlib, libpng and libjpeg aren't in `deps/`: their releases' files are committed in `thirdparty/`
 ([docs/third-party.md](docs/third-party.md)).
 
+From Visual Studio 2005, 2010 or any later one, open `ide/vs2005/`, `ide/vs2010/` or `ide/vs2025/`'s `gtasa.sln`: its
+Matching and NonMatching configurations run these builds, with errors in the IDE's error list
+([ide/README.md](ide/README.md)).
+
 `tools/check-relocation.py` proves the game can move, and `tools/playtest.py` plays a build with scripted keys. Check what
 it shows: a byte match can't tell whether moved code still works, and a build can look fine with no faults.
 

@@ -22,20 +22,19 @@ RpHAnimHierarchy *GetAnimHierarchyFromSkinClump(RpClump *pClump);
 RpHAnimHierarchy *GetAnimHierarchyFromFrame(RwFrame *pFrame);
 RpHAnimHierarchy *GetAnimHierarchyFromClump(RpClump *pClump);
 RpAtomic *AtomicRemoveAnimFromSkinCB(RpAtomic *pAtomic, void *data);
-bool RpClumpConvertGeometryToTL(RpClump *pClump);
-bool RpClumpConvertGeometryToTS(RpClump *pClump);
 bool SetFilterModeOnAtomicsTextures(RpAtomic *pAtomic, RwTextureFilterMode filterMode);
 bool RpGeometryReplaceOldMaterialWithNewMaterial(RpGeometry *pGeometry, RpMaterial *pOldMaterial,
                                                  RpMaterial *pNewMaterial);
 RwTexture *RwTexDictionaryFindHashNamedTexture(RwTexDictionary *pTxd, uint32 hashKey);
 RpClump *RpClumpGetBoundingSphere(RpClump *pClump, RwSphere *pSphere, bool bUseLTM);
-void SkinGetBonePositions(RpClump *pClump);
-void SkinGetBonePositionsToTable(RpClump *pClump, RwV3d *TransTable);
 
 RwBool RwIm2DRenderPrimitive_BUGFIX(RwPrimitiveType primType, RwIm2DVertex *vertices, RwInt32 numVertices);
 RwBool RwIm2DRenderIndexedPrimitive_BUGFIX(RwPrimitiveType primType, RwIm2DVertex *vertices, RwInt32 numVertices,
                                            RwImVertexIndex *indices, RwInt32 numIndices);
 RwBool RwIm2DRenderLine_BUGFIX(RwIm2DVertex *vertices, RwInt32 numVertices, RwInt32 vert1, RwInt32 vert2);
+// RpClumpConvertGeometryToTL/TS and SkinGetBonePositionsToTable aren't declared here either: Android's handy.h declares
+// none of them; handy.cpp defines the first two before any use, and RpAnimBlendClump.cpp declares the third itself, as
+// Android's RpAnimBlendClump.cpp:17 does
 // RwIm2DRenderTriangle_BUGFIX isn't declared here: Android's handy.h declares the other three and not it (handy.cpp
 // defines it, as libGTASA's DWARF has it), and nothing outside handy.cpp calls it
 

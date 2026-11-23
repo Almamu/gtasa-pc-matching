@@ -58,8 +58,8 @@ landed blk2's four count-blocked items, all DWARF-backed: Frontend.h's gallery m
 (+4, in the PCH). It paid for them with Placeable.h's two `TransformVector` declarations (-7; Placeable.cpp defines both
 before any use, as Android's does), Camera.h's `CameraObscuredByWaterLevel` (-1) and handy.h's
 `SetFilterModeOnClumpsTextures` (-3) and `SkinSetBonePositions` (-2). The net was 0 for Camera's 51a740 and
-LoadHandlingData's 5bd830. handy.h still has more unused unbacked ones (`ObrsPrintfString` 4,
-`RpClumpConvertGeometryToTL/TS` 2+2, `SkinGetBonePositions` 2). They are kept for whoever pays Init_overlay, as only
+LoadHandlingData's 5bd830. handy.h still has more unused unbacked ones (`ObrsPrintfString` 4, which dod spent in
+#3850, `RpClumpConvertGeometryToTL/TS` 2+2, `SkinGetBonePositions` 2). They are kept for whoever pays Init_overlay, as only
 Camera.cpp and Init_overlay.cpp read handy.h ahead of a key. A declaration that only one other file uses (Object.h's
 `IsObjectPointerValid`, VehicleModelInfo.h's `AddVehicleRemapTxd`) can't go without an equally unbacked prototype in
 that file.
@@ -75,3 +75,23 @@ with four DWARF-only members, net 0: `static Int32 NumFreeCoronas();` (Coronas.h
 DWARF member with no accessibility attribute in a `class` is private), and `RenderEntityInGlass(CEntity *)` (glass.h:54,
 DWARF :116, +2). Spares priced and left: cranes.h's six (DWARF :99-115) and cargen.h's four, 1-3 symbols each, both
 read by carctrl too. LoadHandlingData (5bd830) keeps at 0..+48 and at an isolated +50 (that is, -14), and nowhere else.
+
+**Where every window allows, they go in for their own sake, and a header the PCH or a 0..0 unit reads takes none (dod,
+#3850).** dod listed each game-header class's member declaration DIEs in libGTASA's DWARF
+(`~/.cache/gtasa-pc/enum/dod/bin/classdecls.py`, `miss.py`, `plan.py`) and kept those with no libGTASA symbol and no PC
+function. The classes our headers define lack 251 of them (1,574 more belong to classes we don't define). dod landed 99
+in 32 headers, in the DWARF's `decl_line` order with its accessibility and the DWARF line in a comment, taking
+parameter names only from the same class in Android's header (Route.h's `Insert`/`SetSize`/`Remove`, carctrl.h's
+`RemoveDistantCarsSectorList`, AEAudioHardware.h's private `InitialiseReverb`, and so on). It excluded 49: mobile pipeline
+and network (`CMsg*`) APIs, copy constructors and `operator=` (they replace the implicit ones), `CMatrixSerialize`, and
+overloads ours already has. Boat.h's two (+2) and Heli.h's one (+1) in Camera were paid with handy.h's unused
+`ObrsPrintfString` (-4), same bytes. 103 stay leads, and most are blocked by where they are, not by what they cost: a
+header that ControllerConfig.cpp reads ahead of 52fe10's key (room 0..0), or the precompiled header, which every unit
+reads first, moves a fragile function by any non-zero amount, so a declaration there needs a backed removal in the
+same stream to pay it. 18 of the leads are in PCH headers (matrix.h, Rect.h, TxdStore.h, tag.h, loadingscreen.h,
+PC_PlantsMgr.h, AnimBlendAssocGroup.h). cnm's `NUM_BIG_MESSAGE_ROWS` (#3858) is the same case for an enumerator:
+messages.h, +1 for 52fe10, blocked. Others need a type the header can't see (`CSector`, `SArray`, `ePedType`, a
+`CLinkList<...>` parameter), and garages.h's `FindDoorsEntitiesSectorList(CPtrList &, bool)` broke VC10's compile
+([11-23-0047](2026-11-23-0047-try-func-alls-vc10-side-compiles-without-the-precompiled-header-so-a-header-must-declare-every-parameter-type-it-uses-itself.md)).
+The full table is `~/.cache/gtasa-pc/enum/dod-result.txt`. Rooms after #3850 (rsw8's cwprobe): Camera -10..+2,
+PedGroup -5..+0, Stats -5..+0, ControllerConfig 0..0, carctrl -7..+27, Init_overlay -1..+32, EventHandler -31..+1.

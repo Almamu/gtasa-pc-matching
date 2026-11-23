@@ -45,11 +45,14 @@ It also landed one split, `CWorld::FindObjectsIntersectingAngledCollisionBox` (5
 locals on one declaration line, assigned on the next four lines.
 
 Most of the other kinds are leads. The `anchor` hits in carai's GetCarToGoToCoors* functions put SetStatus on the
-GetStatus test's line, which suggests one-line ifs like `if (pVehicle->GetStatus() != STATUS_GHOST)
-pVehicle->SetStatus(STATUS_PHYSICS);`. The `order` hits are mostly a for-step written as the body's last statement
+GetStatus test's line: one-line ifs, which icl2 (#3852) landed there and at 20 more sites
+([11-23-0047](2026-11-23-0047-an-inlined-call-whose-call-line-is-its-ifs-row-line-was-a-one-line-if.md)). The `order` hits are mostly a for-step written as the body's last statement
 ([11-20-0711](2026-11-20-0711-a-for-whose-counter-step-is-a-statement-at-the-bodys-end-in-libgtasa-was-a-while-and-cl-takes-it.md)),
 as in CheckCameraCollisionPeds/Buildings/Vehicles/Objects. The `decl split` and `rowsplit` hits are mostly wrapped
 initialisers and conditions, which are layout. icl's PR body lists the loop-form leads, `T p = GetHeadPtr();` on the
-declaration line where ours has `for (p = ...;`. Weigh a record our text lacks against PC's bytes before treating it
+declaration line where ours has `for (p = ...;`; icl2 landed eight of them with the same bytes
+([11-23-0047](2026-11-23-0047-cl-13-gives-the-same-bytes-for-a-for-or-a-while-loop-head-and-for-swapped-independent-inline-setters-but-not-two-stores-to-one-object-or-swapped-and-operands.md)).
+`dwcmp --inlined` doesn't print the inlined records that match, so compare a splice's call lines with icl2's `icmp.py`
+(`~/.cache/gtasa-pc/fm/icl2/kit/`), which runs dwtree on the spliced object. Weigh a record our text lacks against PC's bytes before treating it
 as a dropped statement
 ([11-22-1124](2026-11-22-1124-a-libgtasa-inlined-call-our-text-lacks-can-be-a-statement-mobile-added-so-check-pcs-bytes-before-calling-it-a-payment.md)).

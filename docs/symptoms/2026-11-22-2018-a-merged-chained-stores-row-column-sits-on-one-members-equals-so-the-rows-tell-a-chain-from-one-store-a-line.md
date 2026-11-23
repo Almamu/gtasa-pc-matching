@@ -45,6 +45,8 @@ In CPed::CPed that order is Attack, Look, TimeOfDeath. Android's order is 2 byte
 rows 6789 [8 26~ 28] and 6790 [8 26]. The store at 6789:26 is `m_fCurrentHeading`'s (mobile's 0x55c), so that line
 has the expression. 6790 stores `m_fDesiredHeading` (0x560) with no column for a right-hand side, so it is
 `= pPed->m_fCurrentHeading`. Two statements in that order (TaskGoTo.cpp:3990-3991) make 6790 exact, with the same
-bytes. 6789 keeps one hunk of ours alone. libGTASA has a single column (28) for the whole `spawnrot * PI / 180.0f`,
-which looks like a macro (Android's gamelogic.cpp has `DEGTORAD(x)`). PC's code folds the constant, though (one
-fmul, `* (PI / 180.0f)`), so the macro's PC body and name are unknown and the expression stayed as it was.
+bytes. 6789 kept one hunk of ours alone. libGTASA has a single column (28) for the whole `spawnrot * PI / 180.0f`,
+which looks like a macro (Android's gamelogic.cpp has `DEGTORAD(x)`). PC's code folds the constant (one fmul), and
+lds14 left the expression as it was. rsw8 (#3853) then showed cl folds the macro to that same multiply, so the fold
+isn't evidence against it, and wrote `DEGTORAD(m_pSpawnEE->spawnrot)` with the name marked as unknown
+([11-23-0047](2026-11-23-0047-cl-13-folds-x-times-pi-over-180-into-one-multiply-so-the-folded-spelling-is-never-pc-evidence-and-libgtasas-columns-decide.md)).

@@ -1,7 +1,9 @@
 // The animation groups' definitions and the arrays of names and descriptors they point to, as Android's
-// AnimManagerData.cpp has them, in the original's .data order (8a7788-8ac158). The unit has no code here: PC's
-// ConvertBoneTag2BoneName and ConvertPedNode2BoneTag are in AnimManager.cpp's run. The values are the original's:
-// the 118 definitions are Android's, but PC's arrays aren't in Android's order, and seven arrays no definition uses
+// AnimManagerData.cpp has them, in the original's .data order (8a7788-8ac158), then ConvertBoneTag2BoneName and
+// ConvertPedNode2BoneTag, as Android's file ends. Their code (4d56f0, 4d58a0) follows AnimManager.cpp's, where this
+// object's would go, and their strings (85ed68-85eea4) follow this file's own string COMDATs (85c728-85ed66): LINK
+// lays an object's .rdata out in one run, so the original's object that emitted them is this one. The values are the
+// original's: the 118 definitions are Android's, but PC's arrays aren't in Android's order, and seven arrays no definition uses
 // have no Android counterpart. Every array but aStdAnimDescs is static, as libGTASA's are: cl emits them in definition
 // order whether anything reads them or not. aStdAnimDescs is libGTASA's one external array (AnimManagerData.cpp:16),
 // which Init_overlay.cpp reads.
@@ -3059,3 +3061,141 @@ int32 aBONETAG_ENUM_TAB[32] = {
     BONETAG_L_HAND,   BONETAG_L_FINGERS, BONETAG_L_FINGER01, BONETAG_L_THIGH,    BONETAG_L_CALF,     BONETAG_L_FOOT,
     BONETAG_L_TOE,    BONETAG_R_THIGH,   BONETAG_R_CALF,     BONETAG_R_FOOT,     BONETAG_R_TOE,      BONETAG_L_BREAST,
     BONETAG_R_BREAST, BONETAG_BELLY};
+
+const char *ConvertBoneTag2BoneName(int32 boneTag)
+{
+    switch (boneTag)
+    {
+    case 5:
+        return "Head";
+    case 4:
+        return "Neck";
+    case 3:
+        return "Spine1";
+    case 2:
+        return "Spine";
+    case 1:
+        return "Pelvis";
+    case 0:
+        return "Root";
+    case 6:
+        return "L Brow";
+    case 7:
+        return "R Brow";
+    case 8:
+        return "Jaw";
+    case 21:
+        return "Bip01 R Clavicle";
+    case 22:
+        return "R UpperArm";
+    case 23:
+        return "R Forearm";
+    case 24:
+        return "R Hand";
+    case 25:
+        return "R Fingers";
+    case 26:
+        return "R Finger01";
+    case 31:
+        return "Bip01 L Clavicle";
+    case 32:
+        return "L UpperArm";
+    case 33:
+        return "L Forearm";
+    case 34:
+        return "L Hand";
+    case 35:
+        return "L Fingers";
+    case 36:
+        return "L Finger01";
+    case 41:
+        return "L Thigh";
+    case 42:
+        return "L Calf";
+    case 43:
+        return "L Foot";
+    case 44:
+        return "L Toe";
+    case 51:
+        return "R Thigh";
+    case 52:
+        return "R Calf";
+    case 53:
+        return "R Foot";
+    case 54:
+        return "R Toe";
+    case 302:
+        return "L Breast";
+    case 301:
+        return "R Breast";
+    case 201:
+        return "Belly";
+    }
+
+    return NULL;
+}
+
+int32 ConvertPedNode2BoneTag(int32 nPedNode)
+{
+    int32 nBoneTag = -1;
+
+    switch (nPedNode)
+    {
+    case 1:
+        nBoneTag = 3;
+        break;
+    case 2:
+        nBoneTag = 5;
+        break;
+    case 3:
+        nBoneTag = 32;
+        break;
+    case 4:
+        nBoneTag = 22;
+        break;
+    case 5:
+        nBoneTag = 34;
+        break;
+    case 6:
+        nBoneTag = 24;
+        break;
+    case 7:
+        nBoneTag = 41;
+        break;
+    case 8:
+        nBoneTag = 51;
+        break;
+    case 9:
+        nBoneTag = 43;
+        break;
+    case 10:
+        nBoneTag = 53;
+        break;
+    case 12:
+        nBoneTag = 42;
+        break;
+    case 11:
+        nBoneTag = 52;
+        break;
+    case 13:
+        nBoneTag = 33;
+        break;
+    case 14:
+        nBoneTag = 23;
+        break;
+    case 15:
+        nBoneTag = 31;
+        break;
+    case 16:
+        nBoneTag = 21;
+        break;
+    case 17:
+        nBoneTag = 4;
+        break;
+    case 18:
+        nBoneTag = 8;
+        break;
+    }
+
+    return nBoneTag;
+}
