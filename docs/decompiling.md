@@ -3681,6 +3681,11 @@ through it precompile that file's text instead of the empty one; for experiments
   CEntryExitManager::Load to its second pass. Nothing else differs between the two: the accessors' timing and the
   `.bss` are the same in a scratch pair, and every function's bytes in the game
   ([symptom](symptoms/2026-11-23-0700-a-pool-member-a-precompiled-inline-uses-is-instantiated-in-the-pch-and-its-callers-stop-waiting-where-the-originals-wait.md)).
+  The instances' 18 symbols were the last of the `.pch` made through the name, so each unit's numbers went 18 down,
+  paid in the precompiled header at the end it left from: 14 in loadingscreen.h after its sprite2d.h (Android's
+  `bLoadingScene`, `Pump_SwapBuffers`, `Pump`, `m_nChunksToLoad`, `IsPaused`, `Paused`, `SetChunksToLoad`) and 4 in weather.h
+  (Android's first two `Stored_` statics). No more than 7 can come ahead of sprite2d.h's `TempBufferRenderIndexList`,
+  the precompiled-header key of StencilShadows.cpp's 710d50 (hdr, journal 2026-11-23-1130-hdr-*).
 - **The headers the original's order says were precompiled** (their inlines' statics aren't at the end of the file's
   plain globals): Streaming.h, AnimManager.h, PC_PlantsMgr.h, specialfx.h, shopping.h, Renderer.h, CutsceneMgr.h,
   pointlights.h, tag.h, weather.h, loadingscreen.h, FileMgr.h, entryexits.h, CustomCarEnvMapPipeline.h, Timer.h,

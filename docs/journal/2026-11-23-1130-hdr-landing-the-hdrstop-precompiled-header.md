@@ -28,3 +28,24 @@ differs.
   CreateTagPipeline out. il-dump: `TempVertexBuffer` 68985 as main's, `TempBufferRenderIndexList` 13244 (+4).
   `bLoadingScene` is plain `extern bool` here: PC's is `?bLoadingScene@@3_NA`, C++ linkage, and our streaming.cpp
   defines it so.
+- Every fragile function in that state (`count-windows.py --shifts -8:8`, against main's matching build, nothing
+  rebuilt): all match at 0. Room: 52fe10 -1..+1, 55a780 -0..+1, 5f8180 -1..+4, 4e6f60 -0..+7, 51a740 -8..+0, 5bd830
+  -2..+8, 710d50 -8..+3; the other eleven (41da30, 42f3c0, 430050, 49b6a0, 518500, 51b120, 51b850, 4c2610, 4087e0,
+  6f8170, 4e4840, 4e6c30) -8..+8.
+- Merged main again (b1d93f854, with tpl's #3896 docs: the symptom's last paragraph now says where the 18 went).
+  build.py `matches`; `link7.py --compare` 808 of 11810 functions out of place in 146 objects (main 811 in 147),
+  `.bss` 239 of 241 objects laid out as the original's, as main; COMDATs 7, as main.
+- The final tree's fragile map (`count-windows.py --shifts -16:15`): every function matches at 0. Room: 4e6f60 -0..+7,
+  430050 -8..+15, 51a740 -12..+0, 52fe10 -1..+1, 5bd830 -2..+15, 55a780 -0..+1, 5f8180 -1..+4, 710d50 -16..+3,
+  4e4840 -16..+14; 41da30, 42f3c0, 49b6a0, 518500, 51b120, 51b850, 4c2610, 4087e0, 6f8170 and 4e6c30 -16..+15.
+  gen-ide.py --check passes (the VS.NET 2002 project generates as committed); VS.NET 2002 itself can't be run here.
+
+**Not needed:** ColTriangle.h's CSerializedColTriangle (tpl's try), Android's Sprite.h `~CSprite()` and any include
+for StencilShadows.cpp (Android has no StencilShadows.cpp, and libGTASA's DWARF no line table for it): what moved
+710d50 was the precompiled-header key, not its own symbols, which tpl's payment had already put back.
+
+**Learned:** before looking for a unit's own payment, il-dump the unit on main and on the branch and diff by name:
+il-dump lists the precompiled header's symbols too, and here the only named ones that differed were four, all in the
+header the move's key lives in. "Every named symbol has main's number" has to include those. And a symbol loss at the
+end of the `.pch` is paid at the end of the `.pch`: only the last header's (here loadingscreen.h's) declarations after
+its includes are fully next to the move.
