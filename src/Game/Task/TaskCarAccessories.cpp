@@ -2676,8 +2676,8 @@ CTask *CTaskComplexCarSlowBeDraggedOut::ControlSubTask(CPed *pPed)
 
 void CTaskComplexCarSlowBeDraggedOut::CreateTaskUtilityLineUpPedWithCar(CPed *pPed)
 {
-    const int iBlendTime = 0;
     const CVector vInitialBlendVector(0.0f, 0.0f, 0.0f);
+    const int iBlendTime = 0;
     m_pTaskUtilityLineUpPedWithCar =
         new CTaskUtilityLineUpPedWithCar(vInitialBlendVector, iBlendTime, 0, m_iTargetDoor);
 }

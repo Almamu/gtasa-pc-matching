@@ -60,11 +60,12 @@ void CQuaternion::Multiply(const CQuaternion &quat1, const CQuaternion &quat2)
 void CQuaternion::Slerp(const CQuaternion &quatStart, const CQuaternion &quatEnd, float fTheta, float fOOSinTheta,
                         float fInterpValue)
 {
+    float fAlpha, fBeta;
+
     if (fTheta == 0.0f)
         Copy(quatEnd);
     else
     {
-        float fAlpha, fBeta;
         if (fTheta > PI / 2.0f)
         {
             fTheta = PI - fTheta;

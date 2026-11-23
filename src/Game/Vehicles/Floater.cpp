@@ -313,8 +313,8 @@ void cBuoyancy::FindWaterLevelNorm(const CVector &ShipPos, CVector *pWaterLevelL
 void cBuoyancy::SimpleCalcBuoyancy(CPhysical *pPhysical)
 {
     tWaterLevel WaterLevelStatus;
-    float x, y;
     CVector WaterLoc;
+    float x, y;
     int16 i, j;
 
     CVector waterValues[3][3];

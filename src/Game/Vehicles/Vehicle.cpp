@@ -1639,9 +1639,8 @@ void CVehicle::AddReplacementUpgrade(int32 modelId, int32 component)
         {
             RpAtomic *pExtraAtomic = CreateReplacementAtomic(pUpgradeModel, pParentFrame, flags, false, true);
             RwFrame *pFrame = RpAtomicGetFrame(pExtraAtomic);
-            // the parent's x is loaded before the extra atomic's matrix is worked out, and multiplied after
-            float xOffset = RwFrameGetMatrix(pParentFrame)->pos.x;
             RwMatrix *pMatrix = RwFrameGetMatrix(pFrame);
+            float xOffset = RwFrameGetMatrix(pParentFrame)->pos.x;
             pMatrix->pos.x = xOffset * -2.0f;
             RwMatrixUpdate(pMatrix);
         }
