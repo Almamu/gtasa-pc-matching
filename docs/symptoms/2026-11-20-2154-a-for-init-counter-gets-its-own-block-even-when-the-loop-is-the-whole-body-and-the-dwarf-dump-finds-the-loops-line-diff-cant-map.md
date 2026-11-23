@@ -75,10 +75,11 @@ Two rules settle the cases that depth alone can't:
 - **In an r15c splice, how far the block starts below the counter's declaration tells the forms apart.** A for-init
   counter's block starts 2 lines after its declaration: the for's line, then Allman's `{`, then the first statement. A
   counter declared on its own line, flat in an if's body, has its block 3 lines after the declaration. In
-  `CWanted::Update` (562c90) `j` is declared on the for's line (254) and its block starts at 256. The condition's row
-  is at column 21, 10 characters after `for (`. So the original was `for (uint8 j = i; ...)` (Wanted.cpp:176).
-  Android's `uint8 j;` plus `for (j = i; ...)` gives 3 lines and puts the condition 3 columns earlier, though the
-  depth is the same either way. Same bytes.
+  `CWanted::Update` (562c90) `j` is declared on the for's line (254) and its block starts at 256, 2 lines later. So
+  the original was `for (uint8 j = i; ...)` (Wanted.cpp:176). Android's `uint8 j;` plus `for (j = i; ...)` declares
+  `j` a line above the loop and puts the block 3 lines after it. Same bytes. The row columns don't settle the
+  spelling: a re-splice (aud26, #3851) gives ours 24/50/26, Android's 18/44/20 and libGTASA 21/42/22. So neither
+  text's loop line is the original's: its init, condition or bound text differs by a few characters (a lead).
 
 fin left one row lead. AllocateTasks' loop condition puts `i++` at column 51, where ours (`i < 8`) gives 23, so the
 bound was a 29-character name, not `8`.
