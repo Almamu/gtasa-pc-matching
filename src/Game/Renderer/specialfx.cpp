@@ -1749,6 +1749,7 @@ void CBrightLights::RegisterOne(CVector Coors, CVector Up, CVector Side, CVector
 
 void CShinyTexts::Render()
 {
+    UInt8 Red, Green, Blue;  // at function level, as libGTASA's DWARF (2247)
     Int32 CurrentText;
     RwTexture *pCurrentTex = NULL;
 
@@ -1768,9 +1769,9 @@ void CShinyTexts::Render()
         if (TempBufferIndicesStored > TEMPBUFFERINDEXSIZE - 64 || TempBufferVerticesStored > TEMPBUFFERVERTSIZE - 64)
             RenderOutGeometryBuffer();
 
-        UInt8 Red = aShinyTexts[CurrentText].Red;
-        UInt8 Green = aShinyTexts[CurrentText].Green;
-        UInt8 Blue = aShinyTexts[CurrentText].Blue;
+        Red = aShinyTexts[CurrentText].Red;
+        Green = aShinyTexts[CurrentText].Green;
+        Blue = aShinyTexts[CurrentText].Blue;
 
         switch (aShinyTexts[CurrentText].Type)
         {
