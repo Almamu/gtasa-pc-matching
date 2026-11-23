@@ -40,4 +40,32 @@ unless the exe has them, re-verify rmd's 44 removals after weather.h's audio hea
   parameterless declarations PC lacks by the same checks (no config row in either form, no object symbol, no caller in
   src/; Camera.cpp's 296 functions.csv rows are all matched but six eh_unwind funclets). `CCamera::ProcessTestBed()`
   (cost 1; Android's Camera.h:1021 and the DWARF's, but no PC function) taken out: try-func on the 15 units, 0 failed
-  each.
+  each. PedGroup.cpp's key 47809 (main 47873: -64).
+- CAESound::SetHeadroom stays (absent too, but ahead of 4e6f60's keys, as rmd found).
+- `count-windows.py --shifts -8:8`, this tree: every function matches at 0, the same windows as main's but 4e6f60's
+  (-0..+6, main -0..+7) and 710d50's (-8..+4, main -8..+6): 52fe10 -1..+1, 55a780 -0..+1, 51a740 -8..+0, 5f8180
+  -1..+4, 5bd830 -2..+8, the other twelve -8..+8.
+- `link7.py --compare`: 611 of 11810 functions out of place in 138 objects (main 945ca6c57: 614 in 139); `.bss` 239
+  of 241 objects as the original's, COMDATs from a misplaced run 3 of 16173, as main's.
+- Merged origin/main again (8fc5426d7). Gates on that tree: build.py `matches` (23343eaae1b8ec10, the patched exe's
+  sha256 equal), try-func --all 0 failed, `--nonmatching --link-only` built, check-relocation 0 bytes differ with no
+  pointer to explain them, `link7.py --nonmatching --check` exit 0, gen-ide.py --check exit 0, check-build-tools 0
+  problems.
+
+## Learned
+
+- A post-precompiled-header shift can be tried without touching src/: GTASA_PCH_FILE with `extern int`s appended
+  to the precompiled header's text moves every unit after all of it, which tells whether a payment's last few symbols
+  can come from any header the failing units read ahead of their keys.
+- When the precompiled header runs out, the last symbols of a payment can come from a header outside it that only the
+  units still off read (here Camera.h for Camera.cpp and gangwars.cpp): every other fragile unit's window held 0 and
+  +1 both, so the ones that also read it didn't care.
+- Restoring a header from the branch brings back whatever the branch had in it: check `git diff` before building.
+
+## Next
+
+- Camera.h's DWARF block still has 14 parameterless declarations PC lacks (GetCamDirectlyBehind, CanWeBeInIdleMode,
+  GetMotionBlur, FindCamOrientation, GetFrustumNormals, GetCutsceneBarHeight, IsTargetingActive/0,
+  Process_Train_Camera_Control, NoTrainNodeFoundDefaults, FindCamFrontVector, GetFadeTimeLeftMS,
+  IsCamShakeScriptRunning, IsFOVScriptRunning, and CCam's in its own block): a reserve for changes after the
+  precompiled header in Camera.h's readers.
