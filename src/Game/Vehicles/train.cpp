@@ -1222,7 +1222,8 @@ uint8 CTrainNode::GetLightingFromCollision()
 
     TestCoors.x = CoorX / 8.0f;
     TestCoors.y = CoorY / 8.0f;
-    TestCoors.z = CoorZ / 8.0f + 1.0f;
+    // The bracket round the divide is libGTASA's (row 110: the `/` at 23 and the `+` at 31, one and two columns later)
+    TestCoors.z = (CoorZ / 8.0f) + 1.0f;
     ReturnValue = CWorld::ProcessVerticalLine(TestCoors, -1000.0f, TestColPoint, TestEntity, true, false, false, false,
                                               false, false, NULL);
     if (ReturnValue)
