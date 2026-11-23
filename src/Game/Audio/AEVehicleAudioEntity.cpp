@@ -2834,6 +2834,7 @@ void CAEVehicleAudioEntity::ProcessVehicleFlatTyre(cVehicleParams &VehicleParams
     {
         fRatio = MIN(1.0f, CMaths::Abs(VehicleParams.fSpeed) / (VehicleParams.pTransmission->m_fMaxVelocity * 0.3f));
         RoadNoiseSoundID = SND_GENRL_VEHICLE_GEN_FLATTIRELP;
+        // a double 1.0: PC adds a qword; libGTASA's row 5176 is one column longer (1.0f)
         Frequency = 1.0 + fRatio * AE_CAR_FLAT_TYRE_FREQ_RANGE;
         if (fRatio > 0.0)
             Volume = 20.0f * CAEAudioUtility::AudioLog10(fRatio) + AE_FLAT_TYRE_NOISE_MAX_VOL;
@@ -5367,7 +5368,7 @@ void CAEVehicleAudioEntity::ProcessPlayerProp(cVehicleParams &vp)
     if (vp.ThisBrake > 0)
         FreqAdd -= 0.05f;
 
-    FrontLinearVolume = (1.0f - AE_AIRCRAFT_FRONT_TO_REAR_LEAKAGE * xy_normalised) * fSpinNormVol;
+    FrontLinearVolume = (1.0f - xy_normalised * AE_AIRCRAFT_FRONT_TO_REAR_LEAKAGE) * fSpinNormVol;
     FrontVolume = 20.0f * CAEAudioUtility::AudioLog10(FrontLinearVolume) + 8.0f;
 
     RearLinearVolume = (0.5f + (0.5f * xy_normalised)) * fSpinNormVol;
@@ -5573,7 +5574,7 @@ void CAEVehicleAudioEntity::ProcessDummyProp(cVehicleParams &vp)
     if (vp.ThisBrake > 0)
         FreqAdd -= 0.05f;
 
-    FrontLinearVolume = (1.0f - AE_AIRCRAFT_FRONT_TO_REAR_LEAKAGE * xy_normalised) * fSpinNormVol;
+    FrontLinearVolume = (1.0f - xy_normalised * AE_AIRCRAFT_FRONT_TO_REAR_LEAKAGE) * fSpinNormVol;
     FrontVolume = 20.0f * CAEAudioUtility::AudioLog10(FrontLinearVolume) + 8.0f;
 
     RearLinearVolume = (0.5f + (0.5f * xy_normalised)) * fSpinNormVol;
@@ -5872,7 +5873,7 @@ void CAEVehicleAudioEntity::ProcessPlayerHeli(cVehicleParams &vp)
     if (vp.ThisBrake > 0)
         FreqAdd -= 0.05f;
 
-    FrontLinearVolume = (1.0f - AE_AIRCRAFT_FRONT_TO_REAR_LEAKAGE * xy_normalised) * fSpinNormVol;
+    FrontLinearVolume = (1.0f - xy_normalised * AE_AIRCRAFT_FRONT_TO_REAR_LEAKAGE) * fSpinNormVol;
     FrontVolume = 20.0f * CAEAudioUtility::AudioLog10(FrontLinearVolume) + 8.0f;
 
     RearLinearVolume = (0.5f + (0.5f * xy_normalised)) * fSpinNormVol;
@@ -5989,7 +5990,7 @@ void CAEVehicleAudioEntity::ProcessDummyHeli(cVehicleParams &vp)
     if (fSpinNorm > 1.0f)
         fSpinNorm = 1.0f;
 
-    FrontLinearVolume = (1.0f - AE_AIRCRAFT_FRONT_TO_REAR_LEAKAGE * xy_normalised) * fSpinNormVol;
+    FrontLinearVolume = (1.0f - xy_normalised * AE_AIRCRAFT_FRONT_TO_REAR_LEAKAGE) * fSpinNormVol;
     FrontVolume = 20.0f * CAEAudioUtility::AudioLog10(FrontLinearVolume) + 8.0f;
 
     RearLinearVolume = (0.5f + (0.5f * xy_normalised)) * fSpinNormVol;
@@ -6455,7 +6456,7 @@ void CAEVehicleAudioEntity::ProcessGenericJet(Bool8 bEngineOn, cVehicleParams &v
     if (fBrakeRatio > 0.0f)
         FreqAdd -= 0.05f;
 
-    FrontLinearVolume = (1.0f - AE_AIRCRAFT_FRONT_TO_REAR_LEAKAGE * xy_normalised) * fEngineSpeed;
+    FrontLinearVolume = (1.0f - xy_normalised * AE_AIRCRAFT_FRONT_TO_REAR_LEAKAGE) * fEngineSpeed;
     FrontVolume = 20.0f * CAEAudioUtility::AudioLog10(FrontLinearVolume) + fFrontMaxVol;
 
     RearLinearVolume = (0.5f + (0.5f * xy_normalised)) * fEngineSpeed;

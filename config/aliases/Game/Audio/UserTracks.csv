@@ -66,9 +66,7 @@ name,label
 ?unloadWmvcore@@YAXXZ,_unloadWmvcore
 ?writeSaUtraxDat@CUserTracksStuff@@QAEHPADPAV?$vector@PAUtUserTrackInfo@@V?$allocator@PAUtUserTrackInfo@@@std@@@std@@HPAHH@Z,_writeSaUtraxDat
 ?writeUtraxThread@@YGKPAX@Z,_writeUtraxThread
-_CLSID_ShellLink,CLSID_ShellLink
 _IID_IPersistFile,unk_887a1c
-_IID_IShellLinkA,IID_IShellLinkA
 __CT??_R0?AVexception@@@8??0exception@@QAE@ABV0@@Z12,__CT??_R0?AVexception@@@8_822DE5
 __CT??_R0?AVlength_error@std@@@8??0length_error@std@@QAE@ABV01@@Z40,__CT??_R0?AVlength_error@std@@@8_4F42A0
 __CT??_R0?AVlogic_error@std@@@8??0logic_error@std@@QAE@ABV01@@Z40,__CT??_R0?AVlogic_error@std@@@8_4F4230

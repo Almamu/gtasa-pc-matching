@@ -16,8 +16,8 @@ enum
     VEHICLE_MODINFO_FLAGS_STREAM_OUT_QUICKLY,  // streamed out again soon after a car of it is created
 };
 
-// Android has it here, as VehicleType
-enum eVehicleType
+// The DWARF's VehicleType (VehicleModelInfo.h:104), where Android has it
+enum VehicleType
 {
     VEHICLE_TYPE_NONE = -1,
     VEHICLE_TYPE_CAR,

@@ -5,6 +5,16 @@
 
 #include <string.h>
 
+// libGTASA puts both operations of each of ConvertBikeDataToWorldUnits' and ConvertBikeDataToGameUnits' conversions
+// at one column, the right-hand side's or Sin's argument's start (rows 461-464, 469-472): one-column macros. cl folds
+// them into PC's one multiply by 180 / PI or PI / 180
+// real name unknown: one-column macros, as libGTASA's rows 461-464 and 469-472 put the multiply and the divide in one
+// column; named as Android names them (gamelogic.cpp, PedIK.cpp, TaskJumpFall.cpp) (was `x * (180.0f / PI)` and
+// `x * (PI / 180.0f)`)
+#define DEGTORAD(x) ((x) * PI / 180.0f)
+#undef RADTODEG
+#define RADTODEG(x) ((x) * 180.0f / PI)
+
 
 // real name unknown: nothing in the original refers to c2b9a8-c2b9ab, the start of the file's .bss, ahead of the
 // header constants (was unk_c2b9a8)
@@ -163,18 +173,18 @@ void cHandlingDataMgr::ConvertDataToGameUnits(tHandlingData *pHand)
 
 void cHandlingDataMgr::ConvertBikeDataToWorldUnits(tBikeHandlingData *pBikeHand)
 {
-    pBikeHand->fMaxBankAngle = CMaths::ASin(pBikeHand->fMaxBankAngle) * (180.0f / PI);
-    pBikeHand->fFullAnimAngle = pBikeHand->fFullAnimAngle * (180.0f / PI);
-    pBikeHand->fWheelieBalancePoint = CMaths::ASin(pBikeHand->fWheelieBalancePoint) * (180.0f / PI);
-    pBikeHand->fStoppieBalancePoint = CMaths::ASin(pBikeHand->fStoppieBalancePoint) * (180.0f / PI);
+    pBikeHand->fMaxBankAngle = RADTODEG(CMaths::ASin(pBikeHand->fMaxBankAngle));
+    pBikeHand->fFullAnimAngle = RADTODEG(pBikeHand->fFullAnimAngle);
+    pBikeHand->fWheelieBalancePoint = RADTODEG(CMaths::ASin(pBikeHand->fWheelieBalancePoint));
+    pBikeHand->fStoppieBalancePoint = RADTODEG(CMaths::ASin(pBikeHand->fStoppieBalancePoint));
 }
 
 void cHandlingDataMgr::ConvertBikeDataToGameUnits(tBikeHandlingData *pBikeHand)
 {
-    pBikeHand->fMaxBankAngle = CMaths::Sin(pBikeHand->fMaxBankAngle * (PI / 180.0f));
-    pBikeHand->fFullAnimAngle = pBikeHand->fFullAnimAngle * (PI / 180.0f);
-    pBikeHand->fWheelieBalancePoint = CMaths::Sin(pBikeHand->fWheelieBalancePoint * (PI / 180.0f));
-    pBikeHand->fStoppieBalancePoint = CMaths::Sin(pBikeHand->fStoppieBalancePoint * (PI / 180.0f));
+    pBikeHand->fMaxBankAngle = CMaths::Sin(DEGTORAD(pBikeHand->fMaxBankAngle));
+    pBikeHand->fFullAnimAngle = DEGTORAD(pBikeHand->fFullAnimAngle);
+    pBikeHand->fWheelieBalancePoint = CMaths::Sin(DEGTORAD(pBikeHand->fWheelieBalancePoint));
+    pBikeHand->fStoppieBalancePoint = CMaths::Sin(DEGTORAD(pBikeHand->fStoppieBalancePoint));
 }
 
 // Equivalent: only the lea's registers are the other way round: the original has [ecx + eax + 7b24h], with this as the base, where

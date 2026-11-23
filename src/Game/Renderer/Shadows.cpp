@@ -661,9 +661,16 @@ void CShadows::StoreShadowForPedObject(CEntity *pPed, float ShadowDisplacementX,
     }
 }
 
-// PC's returns nothing (it never sets al), so it's void here. The angles are bracketed as Android's RADTODEG(x) macro,
-// ((x) * 180.0f / PI), and with the parentheses round the first 2.5 product they give the scheduling round
-// CalcPedShadowValues; the scale is a literal 1.5f on PC
+// libGTASA puts both operations of each of StoreRealTimeShadow's angle conversions (rows 1326:22, 1327:23) at one
+// column, the right-hand side's start: Android's function-like RADTODEG (Maths.h's is a constant)
+// real name unknown: a one-column macro, as libGTASA's rows 1326:22 and 1327:23 put the multiply and the divide in one
+// column; named as Android names it (was its expansion, `((x) * 180.0f / PI)`, written out)
+#undef RADTODEG
+#define RADTODEG(x) ((x) * 180.0f / PI)
+
+// PC's returns nothing (it never sets al), so it's void here. The angles go through RADTODEG's brackets, and with the
+// parentheses round the first 2.5 product they give the scheduling round CalcPedShadowValues; the scale is a literal
+// 1.5f on PC
 void CShadows::StoreRealTimeShadow(CPhysical *pPhysical, float ShadowDisplacementX, float ShadowDisplacementY,
                                    float ShadowFrontX, float ShadowFrontY, float ShadowSideX, float ShadowSideY)
 {
@@ -703,8 +710,8 @@ void CShadows::StoreRealTimeShadow(CPhysical *pPhysical, float ShadowDisplacemen
         CVector sunVec = -CTimeCycle::m_VectorToSun[CTimeCycle::m_CurrentStoredValue];
         // ME (#3296): libGTASA's modLength is mobile's limit on the sun's elevation here (Android's text), which PC
         // doesn't have (rvn2, 2026-11-21)
-        float azimuth = ((CMaths::ATan2(sunVec.x, sunVec.y)) * 180.0f / PI);
-        float elevation = ((CMaths::ATan2(sunVec.y, sunVec.z)) * 180.0f / PI);
+        float azimuth = RADTODEG(CMaths::ATan2(sunVec.x, sunVec.y));
+        float elevation = RADTODEG(CMaths::ATan2(sunVec.y, sunVec.z));
         RwFrame *pLightFrame = pRealTimeShadow->SetLightProperties(azimuth, -elevation, true);
 
         CVector dir(RwFrameGetMatrix(pLightFrame)->at);
