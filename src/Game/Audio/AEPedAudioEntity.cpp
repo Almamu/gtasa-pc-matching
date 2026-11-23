@@ -1010,7 +1010,7 @@ void CAEPedAudioEntity::HandlePedHit(tAudioEvent AudioEvent, CPhysical *pTargetP
 
 void CAEPedAudioEntity::HandlePedJacked(tAudioEvent AudioEvent)
 {
-    short AttackedSoundID, AttackingSoundID;
+    short AttackedSoundID, AttackingSoundID = -1;
     float fEventVolume;
     UInt32 LandTimeMs, HitTimeMs;
 

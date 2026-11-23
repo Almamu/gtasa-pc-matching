@@ -1118,6 +1118,10 @@ Int8 CRunningScript::ProcessCommands1600To1699(Int32 CurrCommand)
         const int iPedID = ScriptParams[0];
         pPed = CPools::GetPedPool().GetAt(iPedID);
 
+        // FAKEMATCH (#3818): libGTASA's location list starts iProgress at a constant -1 right after its declaration
+        // (1634, +0x16b6), which Android's `int iProgress = -1;` with a single `iStage !=` test reproduces under r15c;
+        // this if/else gives no constant range there. That form (without mobile's null test) is 4848 bytes off from
+        // +0x33 under cl 13
         int iProgress;
         const int iStage = CPedScriptedTaskRecord::GetStatus(pPed, COMMAND_PERFORM_SEQUENCE_TASK);
         // past the event stage, the ped's primary task is the sequence; original bug (unconfirmed): a ped with no

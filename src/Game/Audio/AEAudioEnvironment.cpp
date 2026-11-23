@@ -296,7 +296,7 @@ void CAEAudioEnvironment::GetReverbEnvironmentAndDepth(Int8 *pEnvironment, Int32
         return;
     }
 
-    Int16 AudioZoneSound;
+    Int16 AudioZoneSound = -1;
 
     if (CAudioZones::m_NumActiveSpheres > 0)
         AudioZoneSound = CAudioZones::m_aSpheres[CAudioZones::m_aActiveSpheres[0]].m_Sound;
