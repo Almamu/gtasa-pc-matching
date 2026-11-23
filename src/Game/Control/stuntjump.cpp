@@ -231,7 +231,9 @@ void CStuntJumpManager::Update()
 
             AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_PART_MISSION_COMPLETE, 0.0f, 1.0f);
 
-            GxtChar *pString = TheText.Get("USJ");
+            GxtChar *pString;
+
+            pString = TheText.Get("USJ");
             if (pString)
                 CMessages::AddBigMessageQ(pString, 5000, 4);
 

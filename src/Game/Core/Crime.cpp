@@ -33,7 +33,7 @@ float CCrime::FindImmediateDetectionRange(eCrimeType CrimeType)
 void CCrime::ReportCrime(eCrimeType CrimeType, CEntity *pVictim, CPed *pCommitedby)
 {
     bool bPoliceDontCare = false;
-    CPlayerPed *pPlayerPed;
+    CPlayerPed *pPlayerPed = (CPlayerPed *)pCommitedby;
     if (!pCommitedby)
         return;
     if (pCommitedby->GetPedType() != PEDTYPE_PLAYER1 && pCommitedby->GetPedType() != PEDTYPE_PLAYER2)
@@ -56,7 +56,6 @@ void CCrime::ReportCrime(eCrimeType CrimeType, CEntity *pVictim, CPed *pCommited
     }
     if (CrimeType == CRIME_NONE)
         return;
-    pPlayerPed = (CPlayerPed *)pCommitedby;
     {
         CVector Temp = pPlayerPed->GetPosition();
         if (FindPlayerPed()->GetPlayerData()->m_Wanted->m_fMultiplier >= 0.0f)

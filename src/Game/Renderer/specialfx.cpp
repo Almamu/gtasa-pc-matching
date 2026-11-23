@@ -2012,7 +2012,7 @@ C3dMarker *C3dMarkers::PlaceMarker(uint32 nIdentifier, uint16 nType, CVector &ve
     C3dMarker *pMarker = NULL;
 
     float fWaterLevel;
-    Bool8 bFoundWaterHeight;
+    Bool8 bFoundWaterHeight = false;
 
     float fCamRange = CMaths::Sqrt((vecPosition.x - vecTempPlayerPos.x) * (vecPosition.x - vecTempPlayerPos.x) +
                                    (vecPosition.y - vecTempPlayerPos.y) * (vecPosition.y - vecTempPlayerPos.y));
