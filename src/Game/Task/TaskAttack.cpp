@@ -2369,7 +2369,7 @@ CTaskComplexKillPedOnFootArmed::~CTaskComplexKillPedOnFootArmed()
 bool CTaskComplexKillPedOnFootArmed::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
 {
     if (iPriority == ABORT_PRIORITY_URGENT && pEvent && pEvent->GetEventType() == CEventTypes::EVENT_GUN_AIMED_AT &&
-        ((const CEventGunAimedAt *)pEvent)->GetAggressorPed() == m_pTargetPed)
+        ((CEventGunAimedAt *)pEvent)->GetAggressorPed() == m_pTargetPed)
         return false;
     if (iPriority == ABORT_PRIORITY_URGENT || iPriority == ABORT_PRIORITY_IMMEDIATE)
         return m_pSubTask->MakeAbortable(pPed, iPriority, pEvent);
