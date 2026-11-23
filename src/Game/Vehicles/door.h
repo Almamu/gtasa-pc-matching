@@ -23,12 +23,17 @@ public:
     float m_fPrevTrans;
     float m_fTransVel;
     void Open(float fRatio);
+    // libGTASA's DWARF declares this (door.h:65); no libGTASA unit defines it
+    float RetDoorTransVel() const;
     float RetDoorTrans() const { return m_fTrans; }
     float RetTranslationWhenClosed() const;
     float RetTranslationWhenOpen() const;
     bool IsClosed() const;
     bool IsFullyOpen() const;
     bool IsInUse();
+    // libGTASA's DWARF declares these (door.h:72, :73); no libGTASA unit defines them
+    uint8 RetAxes() const;
+    UInt8 RetDoorState() const;
 };
 
 // CDoor's swing: names ours, not the original's (unconfirmed); none is in the DWARF, so they're defines (an enum would

@@ -268,6 +268,8 @@ public:
     static bool IsTaskValid(CPed *pProzzyPed, CPed *pPunterPed);
     static void GetRidOfPlayerProstitute();
     bool IsInSexCamMode() { return m_bSexCamModeEnabled; }
+    // libGTASA's DWARF declares this (TaskGangs.h:888); no libGTASA unit defines it
+    static CTask *CreateTask();
 private:
     CTask *CreateSubTask(const int iSubTaskType, CPed *pPed);
     void SetHadEnough()
@@ -292,6 +294,8 @@ public:
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
+    // libGTASA's DWARF declares this (TaskGangs.h:763); no libGTASA unit defines it
+    static CTask *CreateTask();
 };
 
 class CTaskComplexGangFollower : public CTaskComplex

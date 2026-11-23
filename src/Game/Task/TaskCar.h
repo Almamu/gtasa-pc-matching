@@ -136,6 +136,8 @@ public:
     CVehicle *GetVehicle() const;
     void TriggerIK(CPed *pPed);
     void AbortIK(CPed *pPed);
+    // libGTASA's DWARF declares this (TaskCar.h:1297); no libGTASA unit defines it
+    static CTask *CreateTask();
     void StartAnimDoorCloseRolling(const CPed *pPed);
     static void FinishAnimCloseDoorRollingCB(CAnimBlendAssociation *pAnim, void *pData);
 private:
@@ -213,6 +215,8 @@ public:
     virtual CTask *CreateFirstSubTask(CPed *pPed);  // vtable 9
     virtual CTask *ControlSubTask(CPed *pPed);  // vtable 10
     CVehicle *GetTargetVehicle() const;
+    // libGTASA's DWARF declares this (TaskCar.h:687); no libGTASA unit defines it
+    static CTask *CreateTask();
 private:
     CTask *CreateSubTask(const int iTaskType, CPed *pPed) const;
     CPed *GetNextPassengerToLeave() const;
@@ -232,6 +236,8 @@ public:
     virtual CTask *CreateFirstSubTask(CPed *pPed);  // vtable 9
     virtual CTask *ControlSubTask(CPed *pPed);  // vtable 10
     CVehicle *GetTargetVehicle() const { return m_pTargetVehicle; }
+    // libGTASA's DWARF declares this (TaskCar.h:767); no libGTASA unit defines it
+    static CTask *CreateTask();
     CTaskComplexEnterBoatAsDriver(CVehicle *);
 private:
     CTask *CreateSubTask(const int iSubTaskType) const;
@@ -255,6 +261,8 @@ public:
     virtual CTask *CreateFirstSubTask(CPed *pPed);  // vtable 9
     virtual CTask *ControlSubTask(CPed *pPed);  // vtable 10
     CVehicle *GetTargetVehicle() const { return m_pTargetVehicle; }
+    // libGTASA's DWARF declares this (TaskCar.h:815); no libGTASA unit defines it
+    static CTask *CreateTask();
 private:
     CTask *CreateSubTask(const int iSubTaskType, CPed *pPed);
 };
@@ -487,6 +495,8 @@ public:
     virtual CTask *CreateNextSubTask(CPed *pPed);  // vtable 8
     virtual CTask *CreateFirstSubTask(CPed *pPed);  // vtable 9
     virtual CTask *ControlSubTask(CPed *pPed);  // vtable 10
+    // libGTASA's DWARF declares this (TaskCar.h:1849); no libGTASA unit defines it
+    static CTask *CreateTask();
 };
 
 // 0x2c bytes
@@ -507,6 +517,8 @@ public:
     virtual CTask *CreateNextSubTask(CPed *pPed);  // vtable 8
     virtual CTask *CreateFirstSubTask(CPed *pPed);  // vtable 9
     virtual CTask *ControlSubTask(CPed *pPed);  // vtable 10
+    // libGTASA's DWARF declares this (TaskCar.h:1881); no libGTASA unit defines it
+    static CTask *CreateTask();
 private:
     CTask *CreateSubTask(const int iSubTaskType, CPed *pPed);
     void CreateTaskUtilityLineUpPedWithCar(CPed *pPed);
@@ -591,6 +603,8 @@ public:
         return p;
     }
     virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER; }  // vtable 4
+    // libGTASA's DWARF declares this (TaskCar.h:309); no libGTASA unit defines it
+    static CTask *CreateTask();
 };
 
 class CTaskComplexEnterCarAsPassenger : public CTaskComplexEnterCar
@@ -622,6 +636,8 @@ public:
     virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_CAR_OPEN_DRIVER_DOOR; }  // vtable 4
     // PC's copies (68b5f0, 68b600, 61c3b0) return the bit negated, as its callers test it
     bool AchievedOpenDriverDoor() const { return !m_bQuitAfterOpeningDoor; }
+    // libGTASA's DWARF declares this (TaskCar.h:390); no libGTASA unit defines it
+    static CTask *CreateTask();
 };
 
 class CTaskComplexOpenPassengerDoor : public CTaskComplexEnterCar
@@ -686,6 +702,8 @@ public:
     virtual CTask *ControlSubTask(CPed *pPed);  // vtable 10
     virtual void StopTimer(const CEvent *pEvent);  // vtable 5
     CVehicle *GetVehicle();
+    // libGTASA's DWARF declares this (TaskCar.h:524); no libGTASA unit defines it
+    static CTask *CreateTask();
 };
 
 // 0x2c bytes

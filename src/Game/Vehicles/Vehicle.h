@@ -389,6 +389,8 @@ public:
     virtual float FindWheelWidth(bool bRear);  // vtable 63
     virtual bool Save();  // vtable 64
     virtual bool Load();  // vtable 65
+    // libGTASA's DWARF declares this (Vehicle.h:779); no libGTASA unit defines it
+    static CEntity *GetTappedGasTankVehicle();
 
     int32 GetBaseVehicleType() const { return m_baseVehicleType; }
     void RenderDriverAndPassengers();
