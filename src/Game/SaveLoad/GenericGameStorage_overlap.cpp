@@ -517,7 +517,7 @@ bool CGenericGameStorage::SaveWorkBuffer(bool bWithChecksum)
     return true;
 }
 
-bool CGenericGameStorage::_LoadDataFromWorkBuffer(void *pData, int32 SizeOfData)
+bool CGenericGameStorage::LoadDataFromWorkBuffer(void *pData, int32 SizeOfData)
 {
     if (ms_bFailed)
         return false;
@@ -529,7 +529,7 @@ bool CGenericGameStorage::_LoadDataFromWorkBuffer(void *pData, int32 SizeOfData)
     {
         int32 bufferSpaceLeft = SAVE_WORK_BUFFER_SIZE - ms_WorkBufferPos;
 
-        if (!_LoadDataFromWorkBuffer(pData, bufferSpaceLeft))
+        if (!LoadDataFromWorkBuffer(pData, bufferSpaceLeft))
             return false;
 
         SizeOfData -= bufferSpaceLeft;

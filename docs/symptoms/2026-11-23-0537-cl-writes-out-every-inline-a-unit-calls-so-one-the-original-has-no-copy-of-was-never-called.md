@@ -20,3 +20,12 @@ the form the file's other code or Android's text has: Camera.cpp's `CMaths::Clam
 Android's Camera.cpp has; carctrl.cpp's boat steering is two tests (Android's `MAX` and `MIN` compare the other way).
 An invented inline helper (a FAKEMATCH) is ruled out as a function by this, which its cleanup issue should be told.
 The 20 found on 73a51dc49 are in lnk5's journal entry.
+
+**Limits** (unc, #3901): a plain `static` function, not declared `inline`, that cl inlines at every call is written out
+too (a scratch unit's `static float H(float)`), so only a macro or the body at the call leaves nothing. The proof is by
+name: an inline the unit called under a name the original has a copy of (another object's, which LINK kept) leaves only
+a duplicate COMDAT, so it says nothing against calling that one. Bodies that differ only in brackets compile to the same
+copy (`CosTabelUnbracketed` is 4a1360's `CMaths::CosTabel`, `DotProductUnbracketed` is 40fdb0's `DotProduct`), so a
+missing `static` helper rules out the helper, not a call of the real function against another header's body. Before
+taking a missing copy as proof, check that every game function of the original's `.text` is matched (all are, on
+cba3f7108): a copy compiled from other text would otherwise hide among the asm.

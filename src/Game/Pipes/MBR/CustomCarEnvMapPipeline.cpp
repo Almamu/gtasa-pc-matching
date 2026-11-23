@@ -697,14 +697,6 @@ RwBool SetSurfacePropertiesWithSpecular(const RwSurfaceProperties *pSurfaceProps
                                         float fSpecular, float fPower);
 void RestoreSurfaceProperties();
 
-// FAKEMATCH (#3470): an invented helper (libGTASA's DWARF has no such function; Android tests geometry flags in place).
-// bEnvMap2's test written in place, `(geometryFlags & rpGEOMETRYTEXTURED2)` with or without `!= 0`, is 951 bytes off
-// from +f3 (0x673 against 0x680): only the helper's inlined parameter gives the original's code (inl, 2026-11-18)
-inline bool IsGeometryFlagSet(RwUInt32 flags, RwUInt32 flag)
-{
-    return (flags & flag) != 0;
-}
-
 // inl2 (2026-11-12, inline cost): D3D9RenderNotLit (early 77, weighted 57) and RestoreSurfaceProperties (early 20, weighted 20)
 // probably aren't in this file in the original: cl emits a caller after every callee it can see, wherever the callee is
 // defined (moving the four helpers below CustomPipeAtomicSetup still puts their sections ahead of this function), yet
@@ -833,7 +825,10 @@ void CCustomCarEnvMapPipeline::CustomPipeRenderCB(RwResEntry *repEntry, void *ob
         uint32 passMask = CARFX_GET_PASS_CFG(pMaterial);
         CustomEnvMapPipeMaterialData *pEnvMatData = ENVMAPPIPEDATAPTR(pMaterial);
         bool bEnvMap1 = (passMask & CARFX_ENVMAP1_PASS_BIT) && !bNoExtraPasses;
-        bool bEnvMap2 = (passMask & CARFX_ENVMAP2_PASS_BIT) && !bNoExtraPasses && IsGeometryFlagSet(geometryFlags, rpGEOMETRYTEXTURED2);
+        // the flag's test as a `?:` (or a bool cast): its `shr 7; test dl, 1` is the original's, where `!= 0` and the bare
+        // `&` give a `test al, al; js` 13 bytes shorter (#3470; no copy of an inline helper is in the original)
+        bool bEnvMap2 = (passMask & CARFX_ENVMAP2_PASS_BIT) && !bNoExtraPasses &&
+                        ((geometryFlags & rpGEOMETRYTEXTURED2) ? true : false);
         bool bSpecMap;
         float fSpecular;
         float fPower;
