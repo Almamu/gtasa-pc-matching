@@ -147,9 +147,9 @@ void CWaterCannon::Render()
 
                     Diff = aPoints[NextIndex] - aPoints[Index];
                     Offset[0] = CrossProduct(Diff, TheCamera.GetMatrix().GetForward());
-                    bOffsetCalculated = true;
                     Length = Offset[0].Magnitude();
                     Offset[0] *= 0.05f / Length;
+                    bOffsetCalculated = true;
 
                     Offset[1].x = CGeneral::GetRandomNumberInRange(0.0f, 1.0f);
                     Offset[1].y = CGeneral::GetRandomNumberInRange(0.0f, 1.0f);

@@ -1263,9 +1263,9 @@ bool CTaskSimpleKillPedWithCar::ProcessPed(CPed *pPed)
         const float fCarLength = fForwardSpeed > 0.0f ? fCarLengthToFront : fCarLengthToBack;
         if (CMaths::Abs(fDistLong) < CMaths::Abs(fCarLength * 0.85f))
         {
-            eHitType = WEAPONTYPE_RUNOVERBYCAR;
             pPed->m_vecMoveSpeed = m_pVehicle->m_vecMoveSpeed * 0.9f;
             pPed->m_vecMoveSpeed.z = 0.0f;
+            eHitType = WEAPONTYPE_RUNOVERBYCAR;
             if (CLocalisation::KnockDownPeds())
                 m_pVehicle->m_VehicleAudioEntity.AddAudioEvent(AUDIO_EVENT_PED_CRUNCH, 0.0f);
             if (iPedHitSide == 1 || iPedHitSide == 3)

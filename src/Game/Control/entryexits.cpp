@@ -1054,11 +1054,11 @@ void CEntryExit::WarpGangWithPlayer(CPed *pPed)
 
         if (pMember && pMember != pPed && iOffset < CFollowLeaderOffSets::MAX_NUM_OFFSETS)
         {
-            bool bCanWarp = false;
-
             vOffset = CTaskComplexFollowLeaderInFormation::ms_offsets.GetOffSet(iOffset);
             posn = pPed->GetPosition() + CVector(vOffset.x, vOffset.y, 0.0f);
             iOffset++;
+
+            bool bCanWarp = false;
             if (IsTeleportPointValid(pPed->GetPosition(), posn))
             {
                 bCanWarp = true;
