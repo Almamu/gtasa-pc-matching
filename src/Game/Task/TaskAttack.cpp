@@ -626,8 +626,8 @@ bool CTaskSimpleFight::FindTargetOnGround(CPed *pPed)
         // bDeadPed and bLivePed are unused: libGTASA's DWARF (1734/1735, const 0)
         bool8 bDeadPed = false;
         bool8 bLivePed = false;
-        float fHeading;
-        float fHeadingDiff;
+        float fHeading = 0.0f;
+        float fHeadingDiff = 0.0f;
         CVector vecDelta;
         CPed *pTestPed;
         CPed *pStoredPed = NULL;

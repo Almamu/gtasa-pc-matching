@@ -5034,8 +5034,8 @@ void CAEVehicleAudioEntity::ProcessPlayerVehicleEngine(cVehicleParams &vp)
 
 void CAEVehicleAudioEntity::ProcessDummyStateTransition(Int16 NewState, float fRatio, cVehicleParams &vp)
 {
-    float Volume;
-    float Frequency;
+    float Volume = -100.0f;
+    float Frequency = 1.0f;
 
     m_TimeLastServiced = CTimer::GetTimeInMilliseconds();
 

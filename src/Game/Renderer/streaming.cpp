@@ -3113,7 +3113,7 @@ void CStreaming::StreamZoneModels_Gangs(const CVector &posn)
         return;
 
     int32 requiredGangs = 0;
-    int32 requiredGangCars;
+    int32 requiredGangCars = 0;
 
     // ped and car groups 18 to 27: the gangs (unnamed)
     for (i = 0; i < 10; i++)
