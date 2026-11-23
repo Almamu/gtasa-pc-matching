@@ -886,8 +886,8 @@ SET_LAST:
 void CTaskSimplePlayerOnFoot::PlayerControlFighter(CPlayerPed *pPlayerPed)
 {
     // FAKEMATCH (#3818): libGTASA reads this through GetPedIntelligence() (inlined record at 1022; its only row is
-    // GetTaskFighting's, 1022:67, where an r15c splice of the member adds the load at 45); with the getter cl 13 is
-    // 1131 bytes off from +20
+    // GetTaskFighting's, 1022:67, where an r15c splice of the member adds the load at 45; its DWARF declares
+    // CPed::m_pPedIntelligence protected, Ped.h:670); with the getter cl 13 is 1131 bytes off from +20
     CTaskSimpleFight *pFightTask = pPlayerPed->m_pPedIntelligence->GetTaskFighting();
     if (pFightTask == NULL)
         return;
@@ -949,9 +949,9 @@ void CTaskSimplePlayerOnFoot::PlayerControlFighter(CPlayerPed *pPlayerPed)
     }
 
     // FAKEMATCH (#3818): libGTASA calls GetWeaponLockOnTarget() here (inlined record at 1093, no main-file row at the
-    // member's column; an r15c splice of the member adds one); with the getter here, or at any subset of the three
-    // tagged reads below, cl 13 is 6 bytes off at +56c: the break-fight MagnitudeSqr sum loads its terms in another
-    // order
+    // member's column; an r15c splice of the member adds one); with the getter here, or at any one, any pair or all
+    // of the three tagged reads below, cl 13 is 6 bytes off at +56c: the break-fight MagnitudeSqr sum loads its
+    // terms in another order
     if (pPlayerPed->m_pEntLockOnTarget || (CCamera::m_bUseMouse3rdPerson && pPad->GetTarget()))
     {
         diff = vec2dStickVector.y - pPlayerPed->GetPlayerData()->m_vecFightMovement.y;
