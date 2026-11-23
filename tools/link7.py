@@ -59,7 +59,8 @@ one of the checks before a pull request (#3757).
 --compare prints, against build/gta_sa_original.exe and the reference link's map: each section's share of equal
 bytes, how many objects' symbols are where the original has them relative to each other, the order of the library
 members' code in LINK's and the original's, all together and by library (RenderWare's objects as the members of its
-archives they are, D3DX's, libpng's and zlib's by their library wherever they are), and what the sources would need
+archives they are, D3DX's, libpng's and zlib's by their library wherever they are; a member whose code has no public
+name, as DirectInput's data-format tables, found by its bytes: unnamed_code), and what the sources would need
 for LINK (source_order): the objects whose own functions cl emits in another order than the original's, and the
 COMDATs LINK would take from another object than the original's. It all goes to build/link7/: link.rsp (the command
 line), objects.txt (the order), archives/ (RenderWare's), members.txt (what each of their members is), aliases.obj,
@@ -610,6 +611,8 @@ def compare():
     text_end = FUNCLETS
     per = collections.defaultdict(list)
     members = []
+    # the libraries LINK was given as archives, by their labels
+    archived_labels = set()
     origin = member_origins()
     with open(OUTPUT[:-4] + ".map", errors="replace") as f:
         for text_line in f:
@@ -623,8 +626,11 @@ def compare():
             original = theirs.get(name, theirs.get(name[1:]) if name.startswith("_") else None)
             if original is not None:
                 per[obj, m[1]].append((address, original))
-            if ":" in obj and m[1] == "0001" and address < text_end:
+            if ":" in obj:
                 archive, member = obj.split(":", 1)
+                archived_labels.add(origin.get((archive.lower(), member.lower()), (archive.upper(),))[0])
+            if ":" in obj and m[1] == "0001" and address < text_end and not obj.lower().endswith(".dll"):
+                # an import library's .dll member is the import tables LINK writes itself, not a member's code
                 members.append((address,) + origin.get((archive.lower(), member.lower()), (archive.upper(), member.lower())))
     total, kept, placed = collections.Counter(), collections.Counter(), collections.Counter()
     for (obj, section), found in per.items():
@@ -649,6 +655,7 @@ def compare():
         if section == ".text" and address < FUNCLETS and path.startswith("build/src/") and stem in archived:
             first[stem] = min(first.get(stem, address), address)
     theirs_members += [(address, RENDERWARE, archived[stem]) for stem, address in first.items()]
+    members += unnamed_code(new, new_sections, rows, {(l, m) for _, l, m in members}, archived_labels, text_end)
 
     def unique(items):
         seen, out = set(), []
@@ -673,6 +680,44 @@ def compare():
         if not b:
             continue
         print(f"  {library}: the original has {len(a)} members' code, LINK pulled {len(b)}, {in_order(a, b)} in the original's order")
+
+
+def unnamed_code(new, new_sections, rows, seen, linked, text_end):
+    """[(address, library, member)] of the library members' code that LINK's map can't name: a member whose code
+    section holds only static data has no line there (dinput8.lib's dilib5.obj and dilib4.obj, whose .text is the
+    static `c_rgodfDIMouse2` and `c_rgodfDIJoy2` that their `c_dfDIMouse2` and `c_dfDIJoystick2` in .rdata point at).
+    For each code slot of config/libraries/ of a library LINK was given as an archive (linked: libjpeg's objects are
+    the project's own) whose member isn't among those seen, the member's section is looked for in LINK's .text by its
+    bytes, its relocations' four bytes left out; it counts where it's found exactly once."""
+    text = next(s for s in new_sections if s[0] == ".text")
+    body = read_at(new, new_sections, text[1], text_end - text[1])
+    wanted = {}
+    for start, (library, member, section, *_rest) in libraries.slots(rows).items():
+        short = member.replace(chr(92), "/").rsplit("/", 1)[-1].lower()
+        if (start < FUNCLETS and rows[start]["kind"] == libraries.CODE and library.upper() in linked
+                and (library.upper(), short) not in seen):
+            wanted.setdefault(library, {})[member] = (section, short)
+    found = []
+    table = libraries.libraries()
+    for library, by_member in wanted.items():
+        for name, data in libraries.library_members(table[library], set(by_member)):
+            if name not in by_member:
+                continue
+            section, short = by_member[name]
+            # the COFF section header: SizeOfRawData, PointerToRawData, PointerToRelocations, PointerToLinenumbers and
+            # NumberOfRelocations, from its 16th byte
+            header = 20 + (section - 1) * 40
+            size, raw, relocations, _, number = struct.unpack_from("<IIIIH", data, header + 16)
+            chunk = data[raw:raw + size]
+            masked = set()
+            for i in range(number):
+                offset = struct.unpack_from("<I", data, relocations + i * 10)[0]
+                masked.update(range(offset, offset + 4))
+            pattern = re.compile(b"".join(b"." if i in masked else re.escape(chunk[i:i + 1]) for i in range(size)), re.S)
+            hits = [m.start() for m in pattern.finditer(body)]
+            if len(hits) == 1:
+                found.append((text[1] + hits[0], library.upper(), short))
+    return found
 
 
 def member_origins():
