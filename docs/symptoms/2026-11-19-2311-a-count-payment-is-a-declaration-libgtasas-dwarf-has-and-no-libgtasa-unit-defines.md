@@ -93,5 +93,13 @@ PC_PlantsMgr.h, AnimBlendAssocGroup.h). cnm's `NUM_BIG_MESSAGE_ROWS` (#3858) is 
 messages.h, +1 for 52fe10, blocked. Others need a type the header can't see (`CSector`, `SArray`, `ePedType`, a
 `CLinkList<...>` parameter), and garages.h's `FindDoorsEntitiesSectorList(CPtrList &, bool)` broke VC10's compile
 ([11-23-0047](2026-11-23-0047-try-func-alls-vc10-side-compiles-without-the-precompiled-header-so-a-header-must-declare-every-parameter-type-it-uses-itself.md)).
-The full table is `~/.cache/gtasa-pc/enum/dod-result.txt`. Rooms after #3850 (rsw8's cwprobe): Camera -10..+2,
+The full table is `~/.cache/gtasa-pc/enum/dod-result.txt`. Of the 49 exclusions, 18 are these PCH and template
+leads, counted again among the 103 (aud27).
+
+"Nothing points back" has to include inline definitions (aud27). Two of dod's 99, `FxSystem_c::GetBoneEntity` and
+`ClearParentMat` (FxSystem.h:371/372), have no symbol and no concrete definition. But an abstract DIE (`DW_AT_inline`)
+names each declaration DIE by `DW_AT_specification`, and script5.cpp:6899/6900 inlines both. Android's fxSystem.h
+gives them bodies, and their only user is mobile's loop over `ScriptEffectSystemArray` in `RemoveThisPed`, which PC
+lacks. So they are mobile additions, and aud27 took them out of fxSystem.h again (-2, PedGroup only). Collect every
+`DW_AT_specification` and `DW_AT_abstract_origin` target in the dump before calling a declaration DWARF-only. Rooms after #3850 (rsw8's cwprobe): Camera -10..+2,
 PedGroup -5..+0, Stats -5..+0, ControllerConfig 0..0, carctrl -7..+27, Init_overlay -1..+32, EventHandler -31..+1.

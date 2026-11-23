@@ -75,6 +75,16 @@
 
 #define strcasecmp stricmp
 
+// libGTASA puts both operations of each degrees/radians conversion here at one column, the right-hand side's or the
+// argument's start (ProcessCommands1800To1899 rows 1453:17, 2435:34, 3286:101; ProcessCommands1900To1999 4557:17,
+// 6422:24): a one-column macro. cl folds it into PC's one multiply by PI / 180 (or 180 / PI)
+// real name unknown: one-column macros, as libGTASA's rows put the multiply and the divide in one column; named as
+// Android names them (gamelogic.cpp, PedIK.cpp, TaskJumpFall.cpp) (was `x * PI / 180.0f`, `x * (PI / 180.0f)` and
+// Maths.h's constant RADTODEG, `x * (180.0f / PI)`)
+#define DEGTORAD(x) ((x) * PI / 180.0f)
+#undef RADTODEG
+#define RADTODEG(x) ((x) * 180.0f / PI)
+
 // DamageMgr.cpp
 extern const float DAMAGE_THESHOLD;
 
@@ -1219,7 +1229,7 @@ Int8 CRunningScript::ProcessCommands1900To1999(Int32 CurrCommand)
     case COMMAND_GET_CAR_PITCH:
         CollectParameters(1);
         pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
-        temp_float = ((CAutomobile *)pVehicle)->GetCarPitch() * RADTODEG;
+        temp_float = RADTODEG(((CAutomobile *)pVehicle)->GetCarPitch());
         if (temp_float < 0.0f)
             temp_float += 360.0f;
         if (temp_float > 360.0f)
@@ -1861,7 +1871,7 @@ Int8 CRunningScript::ProcessCommands1900To1999(Int32 CurrCommand)
         const float x = *(float *)&ScriptParams[1];
         const float y = *(float *)&ScriptParams[2];
         const float z = *(float *)&ScriptParams[3];
-        const float heading = *(float *)&ScriptParams[4] * (PI / 180.0f);
+        const float heading = DEGTORAD(*(float *)&ScriptParams[4]);
         float speed = *(float *)&ScriptParams[5];
         if (speed < 0.0f)
             speed = 0.1f;
@@ -2104,7 +2114,7 @@ Int8 CRunningScript::ProcessCommands1800To1899(Int32 CurrCommand)
         CollectParameters(4);
         pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
         fDirection = *(float *)&ScriptParams[1];
-        fDirection = fDirection * PI / 180.0f;
+        fDirection = DEGTORAD(fDirection);
         fMinHeightAboveTerrain = *(float *)&ScriptParams[2];
         fLowestFlightHeight = *(float *)&ScriptParams[3];
         pVehicle->AutoPilot.SetMission(CAutoPilot::MISSION_PLANE_FLYINDIRECTION);
@@ -2437,7 +2447,7 @@ Int8 CRunningScript::ProcessCommands1800To1899(Int32 CurrCommand)
         TempVec = pVehicle->GetPosition();
         fHeading = pVehicle->GetHeading();
         pVehicle->GetMatrix().SetRotateZ(fHeading);
-        pVehicle->GetMatrix().RotateY(temp_float * PI / 180.0f);
+        pVehicle->GetMatrix().RotateY(DEGTORAD(temp_float));
         pVehicle->GetMatrix().Translate(TempVec);
         return 0;
     case COMMAND_SUPPRESS_CAR_MODEL:
@@ -2731,7 +2741,7 @@ Int8 CRunningScript::ProcessCommands1800To1899(Int32 CurrCommand)
         CTheScripts::IntroRectangles[CTheScripts::NumberOfIntroRectanglesThisFrame].ScriptRectMaxY =
             ((CentreY + Height) * (RsGlobal.screenHeight * (1.0f / 448.0f)));
         CTheScripts::IntroRectangles[CTheScripts::NumberOfIntroRectanglesThisFrame].ScriptRectRotation =
-            *(float *)&ScriptParams[5] * PI / 180.0f;
+            DEGTORAD(*(float *)&ScriptParams[5]);
         CTheScripts::IntroRectangles[CTheScripts::NumberOfIntroRectanglesThisFrame].ScriptRectColour =
             CRGBA(ScriptParams[6], ScriptParams[7], ScriptParams[8], ScriptParams[9]);
         CTheScripts::IntroRectangles[CTheScripts::NumberOfIntroRectanglesThisFrame].pTitle[0] = '\0';

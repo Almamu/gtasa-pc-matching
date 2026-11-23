@@ -16,6 +16,12 @@
 #include "../Peds/PlayerPed.h"
 #include "../Task/TaskTypes.h"
 
+// libGTASA puts ProcessAI's steering-lock conversion (row 288:86) at one column, its start: a one-column macro. cl
+// folds it into PC's one multiply by PI / 180
+// real name unknown: a one-column macro, as libGTASA's row 288:86 puts the multiply and the divide in one column;
+// named as Android names it (was pHandling->fSteeringLock * (PI / 180.0f))
+#define DEGTORAD(x) ((x) * PI / 180.0f)
+
 class CBike
 {
 public:
@@ -330,7 +336,7 @@ bool CQuadBike::ProcessAI(uint32 &nProcContFlags)
             float fLeanRateOfChange = CMaths::Pow(pBikeHandling->fDesLeanReturnFrac, CTimer::GetTimeStep());
             RideAnimData.m_fLeanAngle = fLeanRateOfChange * RideAnimData.m_fLeanAngle -
                                         (1.0f - fLeanRateOfChange) * (pBikeHandling->fFullAnimAngle * m_fSteerAngle /
-                                                                      (pHandling->fSteeringLock * (PI / 180.0f)));
+                                                                      DEGTORAD(pHandling->fSteeringLock));
 
             DoDriveByShootings();
 

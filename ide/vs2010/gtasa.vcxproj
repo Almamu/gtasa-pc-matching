@@ -797,7 +797,6 @@
     <ClInclude Include="..\..\src\Game\Renderer\HierarchyIds.h" />
     <ClInclude Include="..\..\src\Game\Renderer\Lines.h" />
     <ClInclude Include="..\..\src\Game\Renderer\mblur.h" />
-    <ClInclude Include="..\..\src\Game\Renderer\Occlusion.h" />
     <ClInclude Include="..\..\src\Game\Renderer\occlusion.h" />
     <ClInclude Include="..\..\src\Game\Renderer\PlayerSkin.h" />
     <ClInclude Include="..\..\src\Game\Renderer\pointlights.h" />

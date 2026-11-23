@@ -591,7 +591,9 @@ Int8 CRunningScript::ProcessCommands800To899(Int32 CurrCommand)
             }
             else
             {
-                pObj->SetHeading(fHeading * (PI / 180.0f));
+                // no row of its own in libGTASA: clang reuses the value of the SetRotateZ conversion above (row
+                // 1398:26, one column), which it can only do for the same expression
+                pObj->SetHeading(DEGTORAD(fHeading));
                 pObj->UpdateRwMatrix();
                 pObj->UpdateRwFrame();
                 if (fHeading == TargetRotation)
@@ -1741,7 +1743,7 @@ Int8 CRunningScript::ProcessCommands900To999(Int32 CurrCommand)
                 NewZ += pNewVehicle->GetHeightAboveRoad();
                 TempCoors = CVector(NewX, NewY, NewZ);
                 pNewVehicle->SetPosition(TempCoors);
-                pNewVehicle->SetHeading(*(float *)&ScriptParams[3] * (PI / 180.0f));
+                pNewVehicle->SetHeading(DEGTORAD(*(float *)&ScriptParams[3]));
                 CTheScripts::ClearSpaceForMissionEntity(TempCoors, pNewVehicle);
                 pNewVehicle->SetStatus(STATUS_ABANDONED);
                 pNewVehicle->m_nVehicleFlags.bIsLocked = false;

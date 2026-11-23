@@ -31,7 +31,7 @@ aud25's #3837):
   CustomRoadsignMgr.cpp:668 (`matColor`), PostEffects.cpp:1670 (`col`, `col2`), RealTimeShadow.cpp:180 and 217
   (`bgColor`, both overloads) and specialfx.cpp:1835 (`ClearColor`). It also noted locals of an out-of-line type that
   our text lacks altogether: Main.cpp:319 (`clearColor`), Automobile.cpp:6586 (CAutomobile::ProcessBuoyancy),
-  Explosion.cpp:275 (AddExplosion) and Bike.cpp:2459 (ProcessControlInputs' two CEventKnockOffBike events, with no call
+  Explosion.cpp:275 (AddExplosion) and Bike.cpp:2460 (ProcessControlInputs' two CEventKnockOffBike events, with no call
   to 4afcf0). It noted one more in Bike.cpp:522, where `CBike::DamageKnockOffRider` (6b5a10) calls 4afcf0 twice
   (6b5e47 and 6b5ec8). Those two calls are our two events, and the DWARF's third event (782) has none.
 
