@@ -2151,7 +2151,9 @@ void CTaskComplexWander::ScanForBlockedNodes(CPed *pPed)
         CNodeAddress nextNode = m_NextNode;
         uint8 iDir = m_iDir;
         UpdatePathNodes(pPed, iDir, lastNode, nextNode, iDir);
-        if (ScanForBlockedNode(pPed, nextNode) || nextNode == m_LastNode)
+        if (ScanForBlockedNode(pPed, nextNode))
+            m_bAllNodesBlocked = true;
+        else if (nextNode == m_LastNode)
             m_bAllNodesBlocked = true;
     }
 }

@@ -113,17 +113,17 @@ void COctTree::ReduceTree()
         }
     }
 
-    // an empty first branch: written as `if (branches >= 2)` the compare comes out differently
+    // libGTASA's ms_level-- is a line-0 row (two copies merged), so this arm has its own copy
     if (branches < 2)
     {
+        ms_level--;
+        return;
     }
-    else
+
+    if (children < octNumber || octReducible == NULL)
     {
-        if (children < octNumber || octReducible == NULL)
-        {
-            octNumber = children;
-            octReducible = this;
-        }
+        octNumber = children;
+        octReducible = this;
     }
 
     ms_level--;
