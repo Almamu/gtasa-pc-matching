@@ -14,7 +14,7 @@
 #include "../Maths/Maths.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
-#include "../Renderer/Occlusion.h"
+#include "../Renderer/occlusion.h"
 #include "Automobile.h"
 #include "Bike.h"
 #include "Bmx.h"

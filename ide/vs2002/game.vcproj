@@ -1775,9 +1775,6 @@
 				RelativePath="..\..\src\Game\Renderer\occlusion.cpp">
 			</File>
 			<File
-				RelativePath="..\..\src\Game\Renderer\Occlusion.h">
-			</File>
-			<File
 				RelativePath="..\..\src\Game\Renderer\occlusion.h">
 			</File>
 			<File
