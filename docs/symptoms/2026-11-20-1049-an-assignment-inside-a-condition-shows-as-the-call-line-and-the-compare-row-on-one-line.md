@@ -70,7 +70,7 @@ bytes from +fd.
   loop's two `fopen` calls (5b38ae and 5b38da) are both at PostEffects.cpp:3107:18, and the branch is at 3107:5. With
   four tabs, `\t\t\t\twhile ((fp = fopen(` puts `while` at 5 and `fopen` at 18. fp's declaration line (DWARF 3106) has
   no code. clang rotated the loop, which made the two calls, and cl 13 gives the same bytes for this form as for the old
-  assignment before the loop and again at the end of its body. Ours is PostEffects.cpp:1947.
+  assignment before the loop and again at the end of its body. Ours is PostEffects.cpp:1945.
 
 ait left six reverse leads unsettled: `CAEExplosionAudioEntity::UpdateParameters` above (its getter is inlined, so
 row 126 has no column to measure the gap from), `CTaskSimpleGunControl::ProcessPed`, LoadObjectPool, FillBoatList,

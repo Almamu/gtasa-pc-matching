@@ -32,11 +32,11 @@ Read the instruction at each column, not just the column set:
   swapping the `*`'s operands or the `+`'s moves one column to the same place. Row Vehicle.cpp:5397 has the `vadd`
   (589e6e) at :24 and the `vmul` (589e5e) at :31. The `+` comes first, so the line is `0.75f + mult * 10.0f`
   (Vehicle.cpp:6565). `CShadows::AffectColourWithLighting` (707850) is the same case. Row Shadows.cpp:4788 has the
-  `vadd` at :31 and the `vmul` at :54, which gives `0.4f + dayNightLightingMult * 0.6f` (Shadows.cpp:2344). Row 4791
-  (`vadd` at :27, `vmul` at :46) gives Shadows.cpp:2346 the same way. `../gtasa-android/tools/lines.py ... --cols`
+  `vadd` at :31 and the `vmul` at :54, which gives `0.4f + dayNightLightingMult * 0.6f` (Shadows.cpp:2340). Row 4791
+  (`vadd` at :27, `vmul` at :46) gives Shadows.cpp:2342 the same way. `../gtasa-android/tools/lines.py ... --cols`
   gives the instruction at each column.
 - **clang turns `2.0f * x` into `x + x`.** Row WeaponEffects.cpp:541 of `CWeaponEffects::Render` (742cf0) has
-  `vadd.f32 s2, s0, s0` (5e349c) at :29, the `*` column of `2.0f * gCrossHair[C].m_fScale` (WeaponEffects.cpp:341). A
+  `vadd.f32 s2, s0, s0` (5e349c) at :29, the `*` column of `2.0f * gCrossHair[C].m_fScale` (WeaponEffects.cpp:340). A
   `vadd` at a `*` column is that multiply, not an addition.
 
 **VC6 too, and a three-term sum (oprt, #3897).** oprt re-tested 13 tags whose invented part looked like an

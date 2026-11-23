@@ -45,7 +45,7 @@ edit into Android's file). Read the DIEs this way:
   EVENT_SHOT_FIRED_WHIZZED_BY.
 - **Const and non-const casts leave different types.** TaskAttack.cpp has an unreferenced non-const
   `CEventGunAimedAt *` (0x00e372b4), so `CTaskComplexKillPedOnFootArmed::MakeAbortable` casts without const
-  (TaskAttack.cpp:2372). EventHandler.cpp's `CEventChatPartner *` (0x007aa025) is the same case
+  (TaskAttack.cpp:2371). EventHandler.cpp's `CEventChatPartner *` (0x007aa025) is the same case
   (`ComputeChatPartnerResponse`, EventHandler.cpp:437, where the local stays const as the DWARF has it).
 - **A const cast to a type a local already has leaves nothing new (aud28, #3888).** The type is the local's DIE, now
   referenced. So the evidence for a const cast is that the non-const type is missing. EventHandler.cpp's only
@@ -76,7 +76,7 @@ are still open. A cast of ours with no DIE in the unit (`FindPlayerTrain`'s `(CT
 - **A cast spelled through a typedef leaves a DIE named after the typedef.** The DIE is a pointer to the
   `DW_TAG_typedef`, not to the class. TaskGoTo.cpp's unit has an unreferenced `TTaskComplexSeekEntityFixedPos *`, and
   an r15c splice of `((TTaskComplexSeekEntityFixedPos *)p)->SetEntitySeekPosCalculator(...)` adds exactly that DIE.
-  So `CTaskComplexInvestigateDisturbance::CreateNextSubTask` is written that way now (TaskGoTo.cpp:4568). The typedef
+  So `CTaskComplexInvestigateDisturbance::CreateNextSubTask` is written that way now (TaskGoTo.cpp:4564). The typedef
   is TaskSeekEntity.h:812 in the DWARF and TaskSeekEntity.h:219 in ours. A cast spelled with the template's arguments
   gets a DIE named after the instance instead, such as `CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard> *`.
   Either way the DIE's name pins the spelling. A scanner keyed on the bare template (`CTaskComplexSeekEntity<T> *`)
@@ -99,11 +99,11 @@ are still open. A cast of ours with no DIE in the unit (`FindPlayerTrain`'s `(CT
   script11.cpp:3095:53 (the `movw` at 3371e0). `\t\t\t((CHeli*)pVehicle)->m_aWheelAngularVelocity[1] = 0.22f;` puts
   the constant at 53, `(CHeli *)` puts it at 54, and Android's type, `(CAutomobile*)`, puts it at 59. The plane
   arm's 3097:42 fits `(CPlane*)` the same way. That author wrote no space before the `*`. Ours keeps the file's
-  `(CHeli *)` (script11.cpp:2435), as the column only settles the type. The same count tells const from non-const in
+  `(CHeli *)` (script11.cpp:2433), as the column only settles the type. The same count tells const from non-const in
   `CUpsideDownCarCheck::IsCarUpsideDown`. Rows script.cpp:1544:58 and 1546:52 put each `nNoOfContactWheels` right
   after `((CAutomobile *)pVehicleToCheck)->` and `((CBike *)pVehicleToCheck)->` with two tabs, and the const forms
-  would give 64 and 58. That agrees with the unit having no `const CAutomobile *` or `const CBike *` (script.cpp:256,
-  258).
+  would give 64 and 58. That agrees with the unit having no `const CAutomobile *` or `const CBike *` (script.cpp:254,
+  256).
 
 cst2's other landings follow the const rules above. `CTaskCategories::IsFleePedTask` initialises the DWARF's const
 local (133) from a non-const cast. `CRunningScript::GivePedScriptedTask` casts to `const CEventScriptCommand *`, as
