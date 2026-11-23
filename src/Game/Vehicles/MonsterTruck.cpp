@@ -211,13 +211,13 @@ void CMonsterTruck::PreRender()
     CMatrix matrix;
     CVector wheelPosn, posn;
 
-    pModelInfo->GetWheelPosn(0, posn, false);
+    pModelInfo->GetWheelPosn(0, wheelPosn, false);
     SetTransmissionRotation(m_aCarNodes[TRUCK_TRANSMISSION_F], m_aWheelSuspensionHeights[0],
-                            m_aWheelSuspensionHeights[2], posn, true);
+                            m_aWheelSuspensionHeights[2], wheelPosn, true);
 
-    pModelInfo->GetWheelPosn(1, posn, false);
+    pModelInfo->GetWheelPosn(1, wheelPosn, false);
     SetTransmissionRotation(m_aCarNodes[TRUCK_TRANSMISSION_R], m_aWheelSuspensionHeights[1],
-                            m_aWheelSuspensionHeights[3], posn, false);
+                            m_aWheelSuspensionHeights[3], wheelPosn, false);
 
     if (GetModelIndex() == MODEL_DUMPER && m_aCarNodes[TRUCK_MISC_A])
     {
