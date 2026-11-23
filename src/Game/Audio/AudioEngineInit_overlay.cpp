@@ -449,7 +449,7 @@ signed char *CAEAudioEntity::m_pAudioEventVolumes;
 Bool8 CAudioEngine::Initialise()
 {
     int32 hFile = 0;
-    int BytesRead;
+    int BytesRead = 0;
 
     CLoadingScreen::Pause();
 
