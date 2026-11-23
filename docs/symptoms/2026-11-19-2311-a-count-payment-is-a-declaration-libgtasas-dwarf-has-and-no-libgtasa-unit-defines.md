@@ -135,3 +135,30 @@ Still blocked after dod2:
   left in its stream.
 - **About 40 declarations in headers Stats.cpp reads late**, which are UNKNOWN for its 55a780
   ([11-21-0444](2026-11-21-0444-a-diffs-count-cost-per-fragile-unit-is-predicted-from-one-logging-compile-per-unit-and-a-64-shift-map.md)).
+
+**PedGroup's +59..+64 was a full round trip, without the PCH (dod3, #3883).** dod3 landed the first two of those
+blocked groups, and #3791's `ABORT_PRIORITY_*`, as one combination of 78 items with no filler. They are 77 DWARF-only
+member declarations, from the Stats-read headers, TaskBasic.h's 20 `CreateTask`, TaskAttack.h's six,
+VisibilityPlugins.h's one and Camera's task headers (TaskCar.h's nine, TaskGangs.h's two, TaskJumpFall.h's five,
+TaskAnims.h's one). The 78th is Task.h's three `#define`s, now the anonymous enum in CTask (Task.h:13-18). libGTASA's
+DWARF has that enum in every CTask DIE with children (Task.h:195), and Android's Task.h:15 writes it. The 24 uses
+outside CTask's subclasses take Android's `CTask::` qualification. A shift of exactly 64 on every key of a function
+gives the same release order (keys sort by their value mod 64), so it keeps like 0. PedGroup's 5f8180 moved +62, inside
+its -5..+0 room, with the non-PCH groups that reach it at their maximum. Camera's 51a740 and 51b120 moved exactly +64.
+Where a function's keys moved apart, a fixed +64 says nothing, and each split was measured instead
+([11-21-0444](2026-11-21-0444-a-diffs-count-cost-per-fragile-unit-is-predicted-from-one-logging-compile-per-unit-and-a-64-shift-map.md)):
+51b850's own keys went +64 with its PCH key still, and 518500's three went (64, 59, 4). Both keep. The PCH headers
+weren't needed, which kept 4e6f60's, 710d50's and 51b850's PCH keys where they were. The PCH items are still blocked:
+any of them adds to both Camera (now at exactly +64) and PedGroup (+62), with no room left. So are Camera-side
+Collision.h's `ProcessSphereSphere`, door.h's `Init`/`Process`, Pad.h's `SetLeftAndRightInverted` and TaskJumpFall.h's
+`CTaskSimpleLand::CreateTask`. Rooms after #3883: Camera -11..+0, PedGroup -1..+4, Stats 0..+1, ControllerConfig -1..+1,
+carctrl -8..+32, gangwars -31..+0 (no upward room now), shopping -31..+16, Init_overlay -2..+32, EventHandler
+-18..+32, train -16..+32, TaskPolice -22..+32, TaskAttack -30..+31, AEPoliceScanner 0..+7, StencilShadows -17..+7,
+AEPedSpeech -31..+14, SurfaceTable -31..+16 (aud28's cwprobe on 31935e787 agrees, with StencilShadows -31..+6).
+Everything dod3 searched and measured is in `~/.cache/gtasa-pc/enum/dod3/` (`bin/gsearch3.py`, `bin/meas.py`,
+`../dod3-result.txt`).
+
+dod3 checked its items, and dod2's 22, against aud27's inline rule above. `CLoadingScreen::Pump` was a lead until then.
+libGTASA has three inline abstract DIEs (0x0015139d, 0x0099dd55, 0x00bba1b3) whose `DW_AT_specification` names a
+`Pump` declaration (LoadingScreen.h:53), so it's an inline definition, not a DWARF-only declaration. No DIE points at
+any of dod2's 22.

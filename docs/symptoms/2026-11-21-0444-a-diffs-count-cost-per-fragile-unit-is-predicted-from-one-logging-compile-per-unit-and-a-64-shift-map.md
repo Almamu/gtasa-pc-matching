@@ -109,3 +109,34 @@ a literal at +2. cwpredict said UNKNOWN for both, and a whole-file try-func of e
 UNKNOWN before giving a lead up as count-blocked. It is one compile per unit. dod2 left about 40 Stats-late declarations
 unmeasured: they move only 55a780's 48 literals, and cwpredict calls that order UNKNOWN. They are leads for try-func on
 Stats.cpp (`~/.cache/gtasa-pc/enum/dod2-result.txt`).
+
+**Measure a split with cost-0 hooks, one compile per point (dod3, #3883).** An UNKNOWN is a key-shift vector no sweep
+made, and editing real declarations to reach each one is slow. dod3's `meas.py` (`~/.cache/gtasa-pc/enum/dod3/bin/`)
+appends 63 hooks to the end of one header per group of keys that move together, and removes them afterwards:
+
+```cpp
+#if DOD3H0 >= 1
+extern int zzDod3H01;
+#endif
+// ... up to 63
+```
+
+An unset macro is 0 in `#if`, so the hooks cost nothing until `try-func.py <unit> --flags "/DDOD3H0=7 /DDOD3H1=33"`
+sets how many symbols each header adds, which gives any split in one compile. It runs the points in parallel and keeps
+the verdicts in `meas.json`. A header's end moves exactly the keys after it, so that is a group boundary, and the
+groups have to nest (meas.py checks it). It measured:
+
+- **Stats' 55a780 with only its 48 literals moving** (its 8 list keys fixed), at L = 1..63. That is what a Stats-late
+  header gives, and cwpredict calls it UNKNOWN. It agrees with the uniform top-of-file map at every L except 22-24,
+  26-29 and 33: it keeps at 22 and 29, where the uniform map breaks, and breaks at 23, 24, 26-28 and 33, where the uniform
+  map keeps (meas.json against `probe-full-base.txt` on 078818b57). dod3's summary, "the uniform map except at 22..28",
+  leaves out 29 and 33.
+- **ControllerConfig's 52fe10 with its 37 keys moving and the odd one at 0 or +2**: the uniform map except at L 59 and
+  60.
+- **carctrl's 430050** at ten (k1, k2) points from (40, 7) to (48, 14), and **Camera's 518500** at 21 (k1, k2, k3)
+  points with k1 61..64, k2 52..62 and k3 4: all keep.
+
+`gsearch3.py` then searched dod2's groups with these tables standing in for cwpredict's UNKNOWNs, and found the
+78-item combination with every fragile function KEEP. try-func and cwprobe on the real tree agreed. The landed points
+were Stats' literals +51, ControllerConfig +24 with the odd key at 0, carctrl (45, 11) and 518500 (64, 59, 4). Don't run
+meas.py beside other try-func runs on the same worktree: it edits the headers in place while it runs.
