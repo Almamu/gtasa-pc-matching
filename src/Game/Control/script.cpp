@@ -456,7 +456,9 @@ Int32 *CRunningScript::GetPointerToLocalVariable(UInt32 VarIndex)
 
 Int32 *CRunningScript::GetPointerToLocalArrayElement(UInt32 BaseAddress, UInt16 ElementNumber, UInt8 SizeOfEachElement)
 {
-    UInt32 VarIndex = BaseAddress + ElementNumber * SizeOfEachElement;
+    UInt32 VarIndex;
+
+    VarIndex = BaseAddress + ElementNumber * SizeOfEachElement;
 
     if (ThisMustBeTheOnlyMissionRunning)
     {

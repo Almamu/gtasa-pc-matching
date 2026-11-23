@@ -2654,7 +2654,9 @@ float CAEVehicleAudioEntity::GetFreqForPlayerEngineSound(cVehicleParams &vp, Int
 void CAEVehicleAudioEntity::PlaySkidSound(Int16 SurfaceSoundID, float Frequency, float VehicleRelativeVolume)
 {
     CAESound LocalSound;
-    float Volume = m_fEventVolume + VehicleRelativeVolume;
+    float Volume;
+
+    Volume = VehicleRelativeVolume + m_fEventVolume;
 
     if (m_SurfaceSoundID == SurfaceSoundID)
     {
@@ -2750,7 +2752,9 @@ void CAEVehicleAudioEntity::PlayFlatTyreSound(Int16 FlatTyreSoundID, float Frequ
 void CAEVehicleAudioEntity::PlayReverseSound(Int16 ReverseSoundID, float Frequency, float VehicleRelativeVolume)
 {
     CAESound LocalSound;
-    float Volume = m_fEventVolume + VehicleRelativeVolume;
+    float Volume;
+
+    Volume = VehicleRelativeVolume + m_fEventVolume;
 
     if (m_ReverseSoundID == ReverseSoundID)
     {
