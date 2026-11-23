@@ -47,4 +47,5 @@ tal left two leads. `CShadowCamera::Create`'s `Destroy(); return NULL;` is line 
 0:1, between two copies of the 102:1 epilogue), so the original repeats it for each failure, but where the copies sit
 wasn't read. `CAEVehicleAudioEntity::ProcessNitro`'s two closing stores are line 0 too. tal2 (#3971) has since landed
 both, and checked many of the 24 runs where ours is line 0 and libGTASA has a real line. Those weren't checked by tal,
-and many turned out to be inlining or mobile revisions rather than source shapes.
+and many turned out to be inlining or mobile revisions rather than source shapes. How tal2 placed the copies is in
+[11-23-2046](2026-11-23-2046-a-line-0-tails-copies-go-where-the-rows-leave-exactly-their-lines-one-guard-per-test-both-arms-for-a-store-the-false-path-runs-and-an-ours-only-line-0-store-is-statement-order.md).

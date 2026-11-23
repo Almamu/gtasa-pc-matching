@@ -77,7 +77,7 @@ the bytes and were tagged `FAKEMATCH (#3818)`:
   `while (!done) { ...; if (!m_mustCreatePrts) done = ...; }` (rows 946:2, 953:7, 955:16) is 44 bytes off at +0, where
   `push ebx/esi` replaces `esi/edi`. rck (#3935) later landed the flag with `if (...FreePrtFromSystem(pFxSys)) done =
   true;`, which the location list backs and cl 13 gives PC's bytes for
-  ([11-23-1432](2026-11-23-1432-a-const-value-0-on-a-flag-assigned-a-calls-result-is-clang-dropping-the-range-and-a-0-then-1-list-is-a-literal-true-store.md)).
+  ([11-23-1432](2026-11-23-1432-a-const-value-0-on-a-flag-assigned-a-calls-result-is-clang-dropping-the-range-and-a-0-then-1-list-can-be-a-literal-true-store-or-b-equals-x-or-y-so-splice-before-converting.md)).
 
 One was ruled out by PC's bytes, and got an RV note: CFileLoader::LoadCollisionFile's `uint16 index16` (538440, DWARF
 680, FileLoader.cpp:370-373). PC loads it with `movzx` into an int and compares signed (`jge`, 0x4e20). The uint16

@@ -69,7 +69,12 @@ Android's one-line `if` gives :53. `if (... \n|| ...)` gives 1893:2 and every ot
 `CPhysical::PositionAttachedEntity` (546ff0) is the same: `movw; cmp; it ne; cmpne.w` on 5810:3, where the one-line `if`
 gives :49 (Physical.cpp:1935-1936). So a compare at the keyword's column is a switch only if the line above has code of
 its own, or if the body's depth or the else layout rules out an `if`. Both sites stay `if`s and only their layout
-changed. swi's lead above, which read Explode's compare as a two-case switch, was wrong.
+changed. swi's lead above, which read Explode's compare as a two-case switch, was wrong. aud36 (#3969) checked swi's six
+keyword-column sites against this reading, and it fits none of them. Each has a single equality compare: boat 415:2
+`cmp.w r0, #0x1e4`, SetDownTime 597:2 #0xcf, Dive 2653:2 #0x386, ScanForEventsNow 3711:2 #0, darkel 903:2 #0x34 and fx
+1085:2 #0. There is nothing for a second test to fold into, and no `||` line under an `if(` line: ScanForEventsNow's and
+fx's compares are their functions' first rows, Dive's follows the prologue, and SetDownTime and Dive have the operand's
+load and call on the compare's own line, at :9 and :21. (darkel's turned out to be a braced if/else, as above.)
 
 Six tests became switches, all with the same bytes. In each, the case body is a level deeper than an `if`'s:
 
