@@ -39,7 +39,7 @@ Read the instruction at each column, not just the column set:
   `vadd.f32 s2, s0, s0` (5e349c) at :29, the `*` column of `2.0f * gCrossHair[C].m_fScale` (WeaponEffects.cpp:339). A
   `vadd` at a `*` column is that multiply, not an addition.
 
-**VC6 too, and a three-term sum (oprt, #3897, open).** oprt re-tested 13 tags whose invented part looked like an
+**VC6 too, and a three-term sum (oprt, #3897).** oprt re-tested 13 tags whose invented part looked like an
 operand order:
 
 - VC6 sorts a single `+`/`*` pair by rank as well. Swapping product operands, adjacent terms or volatile products
@@ -49,7 +49,7 @@ operand order:
 - Under cl 13 a three-term float sum of plain locals' members is free in term order as well, and so is a bracket round
   the whole sum. `CRope::Update` (557530, #454) gives the same bytes with its `DotPr` written y x z, x y z or z x y,
   with either operand of each product first. #3897 writes it as DotProduct's own body, `Diff.x * WeightSpeed.x +
-  Diff.y * WeightSpeed.y + Diff.z * WeightSpeed.z` (Ropes.cpp:674 on its branch), which drops the invented y-first
+  Diff.y * WeightSpeed.y + Diff.z * WeightSpeed.z` (Ropes.cpp:674), which drops the invented y-first
   order. A bracket round two of the terms changes the result, and so does the same sum through the inlined
   `DotProduct`, in either argument order. Either one is 11 bytes off at +8b9, with the last two terms the other way
   round, so the tag stays on "written out instead of called".
