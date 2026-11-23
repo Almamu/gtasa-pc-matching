@@ -193,7 +193,7 @@ void CPlantMgr::UpdateAmbientColor()
 float CPlantMgr::CalculateWindBending()
 {
     static uint32 RandomSeed = CGeneral::GetRandomNumber();
-    float bending;
+    float bending = 0.0f;
 
     if (CWeather::Wind < 0.5f)
     {

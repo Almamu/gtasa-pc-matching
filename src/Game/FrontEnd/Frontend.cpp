@@ -139,7 +139,7 @@ void EmptyFrontendFunction2() // real name unknown: an empty function nothing ca
 
 void CMenuManager::LoadAllTextures()
 {
-    int32 FrontEndTxdId;
+    int32 FrontEndTxdId = -1;
 
     if (TexturesLoaded)
         return;

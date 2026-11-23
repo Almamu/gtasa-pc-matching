@@ -632,7 +632,7 @@ bool CTaskSimpleDead::ProcessPed(CPed *pPed)
     if (CLocalisation::Blood() && !m_bHasDrowned)
     {
         UInt32 TimeSinceDeath = CTimer::GetTimeInMilliseconds() - m_iTimeOfDeath;
-        float fBloodRadius;
+        float fBloodRadius = 0.0f;
         if (TimeSinceDeath < 2000)
             fBloodRadius = 0.0f;
         else if (TimeSinceDeath > 7000)
@@ -3585,7 +3585,7 @@ CTask *CTaskComplexUseAttractor::CreateFirstSubTask(CPed *pPed)
     g_InterestingEvents.Add(CInterestingEvents::EPedUsingAttractor, pPed);
 
     CTask *pFirstSubTask = NULL;
-    int32 timeToDo;
+    int32 timeToDo = 0;
 
     switch (m_pAttractor->GetType())
     {

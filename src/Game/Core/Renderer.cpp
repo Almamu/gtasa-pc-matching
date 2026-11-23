@@ -1023,7 +1023,7 @@ CRenderer::VisibilityState CRenderer::SetupBigBuildingVisibility(CEntity *pEntit
 
 void CRenderer::ScanSectorList(Int32 BlockX, Int32 BlockY)
 {
-    int32 i;
+    int32 i = 5;
     float DiffX, DiffY;
     VisibilityState visState;
     CPtrNode *pNode;
@@ -1048,7 +1048,6 @@ void CRenderer::ScanSectorList(Int32 BlockX, Int32 BlockY)
     ConstructPtrList(BlockX, BlockY);
 
     CPtrList **ppPtrListArray = (CPtrList **)PC_Scratch;
-    i = 5;
     while (i--)
     {
         if (*ppPtrListArray != NULL)
