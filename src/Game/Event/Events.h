@@ -1039,15 +1039,16 @@ class CEventAcquaintancePedHateBadlyLit : public CEventAcquaintancePed
     int m_iTimeSpotted;
     CVector m_vTargetPosAtSpotTime;
 public:
-    CEventAcquaintancePedHateBadlyLit(CPed *pPed, const int iTimeSpotted, const CVector &vTargetPos)
-        : CEventAcquaintancePed(pPed)
+    CEventAcquaintancePedHateBadlyLit(CPed *pAcquaintancePed, const int iTimeSpotted,
+                                      const CVector &vTargetPosAtSpotTime)
+        : CEventAcquaintancePed(pAcquaintancePed)
     {
         m_iTimeSpotted = iTimeSpotted;
-        m_vTargetPosAtSpotTime = vTargetPos;
+        m_vTargetPosAtSpotTime = vTargetPosAtSpotTime;
         if (m_iTimeSpotted == -1)
         {
             m_iTimeSpotted = CTimer::GetTimeInMilliseconds();
-            m_vTargetPosAtSpotTime = pPed->GetPosition();
+            m_vTargetPosAtSpotTime = pAcquaintancePed->GetPosition();
         }
     }
     virtual int GetEventType() const { return CEventTypes::EVENT_ACQUAINTANCE_PED_HATE_BADLY_LIT; }  // vtable 1
@@ -1067,8 +1068,8 @@ public:
 class CEventSeenCop : public CEventAcquaintancePed
 {
 public:
-    CEventSeenCop(CPed *pCop)
-        : CEventAcquaintancePed(pCop)
+    CEventSeenCop(CPed *pAcquaintancePed)
+        : CEventAcquaintancePed(pAcquaintancePed)
     {
     }
     virtual bool AffectsPed(CPed *pPed) const;  // vtable 5
@@ -1778,12 +1779,13 @@ class CEventSoundQuiet : public CEventEditableResponse
     int m_iTimeHeard;
     CVector m_vTargetPosAtHeardTime;
 public:
-    CEventSoundQuiet(CEntity *pEntityMakingSound, float fVolume, const int iTimeHeard, const CVector &vTargetPos)
+    CEventSoundQuiet(CEntity *pEntityMakingSound, float Volume, const int iTimeHeard,
+                     const CVector &vTargetPosAtHeardTime)
     {
         m_pEntityMakingSound = pEntityMakingSound;
-        m_Volume = fVolume;
+        m_Volume = Volume;
         m_iTimeHeard = iTimeHeard;
-        m_vTargetPosAtHeardTime = vTargetPos;
+        m_vTargetPosAtHeardTime = vTargetPosAtHeardTime;
         if (m_pEntityMakingSound)
             REGISTER_REFERENCE(m_pEntityMakingSound, &m_pEntityMakingSound);
         if (m_iTimeHeard == -1)

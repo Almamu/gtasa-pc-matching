@@ -21,8 +21,8 @@ public:
     {
     }
     ~CAccident() {}
-    CAccident(CPed *pPed)
-        : m_pInjuredPed(pPed),
+    CAccident(CPed *pInjuredPed)
+        : m_pInjuredPed(pInjuredPed),
           m_bBeingDealtWith(false),
           m_bHealed(false)
     {
