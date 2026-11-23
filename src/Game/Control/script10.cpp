@@ -426,9 +426,8 @@ void CScriptsForBrains::RequestAttractorScriptBrainWithThisName(const Char *pScr
 
     CTheScripts::StreamedScripts.SetNumUsersOfStreamedScript(
         ScriptBrainArray[ScriptBrainIndex].StreamedScriptIndex,
-        CTheScripts::StreamedScripts.GetNumUsersOfStreamedScript(
-            ScriptBrainArray[ScriptBrainIndex].StreamedScriptIndex) +
-            1);
+        1 + CTheScripts::StreamedScripts.GetNumUsersOfStreamedScript(
+                ScriptBrainArray[ScriptBrainIndex].StreamedScriptIndex));
 }
 
 void CScriptsForBrains::MarkAttractorScriptBrainWithThisNameAsNoLongerNeeded(const Char *pScriptName)

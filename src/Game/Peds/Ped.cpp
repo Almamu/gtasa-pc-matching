@@ -1493,8 +1493,8 @@ void CPed::UpdatePosition()
             vecGroundVelocity = m_pGroundPhysical->GetSpeed(m_vecGroundOffset);
         }
 
-        vecChange.x = vecGroundVelocity.x + m_vecCurrentVelocity.x - m_vecMoveSpeed.x;
-        vecChange.y = vecGroundVelocity.y + m_vecCurrentVelocity.y - m_vecMoveSpeed.y;
+        vecChange.x = m_vecCurrentVelocity.x + vecGroundVelocity.x - m_vecMoveSpeed.x;
+        vecChange.y = m_vecCurrentVelocity.y + vecGroundVelocity.y - m_vecMoveSpeed.y;
 
         m_fCurrentHeading += m_pGroundPhysical->m_vecTurnSpeed.z * CTimer::GetTimeStep();
         m_fDesiredHeading += m_pGroundPhysical->m_vecTurnSpeed.z * CTimer::GetTimeStep();
@@ -2631,7 +2631,7 @@ void CPed::SetModelIndex(uint32 index)
 
     if (CPopCycle::IsPedInGroup(GetModelIndex(), POPCYCLE_GROUP_BUSINESS) ||
         CPopCycle::IsPedInGroup(GetModelIndex(), POPCYCLE_GROUP_CASUAL_RICH))
-        m_MoneyCarried = CGeneral::GetRandomNumber() % 50 + 20;
+        m_MoneyCarried = 20 + CGeneral::GetRandomNumber() % 50;
     else
         m_MoneyCarried = CGeneral::GetRandomNumber() % 25;
 
@@ -4970,7 +4970,7 @@ void CPed::ProcessControl()
         if ((CTimer::m_FrameCounter & 3) == 0 && (GetPosition() - TheCamera.GetPosition()).MagnitudeSqr() < 2500.0f)
         {
             CVector vecTemp;
-            float fSize = (CGeneral::GetRandomNumber() & 127) * 0.0015f + 0.15f;
+            float fSize = 0.15f + (CGeneral::GetRandomNumber() & 127) * 0.0015f;
             vecTemp.x = GetMatrix().tx + ((CGeneral::GetRandomNumber() & 127) - 64) * 0.007f;
             vecTemp.y = GetMatrix().ty + ((CGeneral::GetRandomNumber() & 127) - 64) * 0.007f;
             vecTemp.z = GetMatrix().tz + 1.0f;

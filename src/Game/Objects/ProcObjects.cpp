@@ -290,7 +290,7 @@ int32 ProcSurfaceInfo_c::AddObjects(CPlantLocTri *pLocTri)
     else
     {
         float triArea = normal.Magnitude() * 0.5f;
-        float numObjects = m_density * triArea;
+        float numObjects = triArea * m_density;
 
         float seedF = (pLocTri->m_V1.x + pLocTri->m_V1.y + pLocTri->m_V1.z) +
                       (pLocTri->m_V2.x + pLocTri->m_V2.y + pLocTri->m_V2.z) +

@@ -2271,7 +2271,7 @@ bool CTaskSimpleCarSlowDragPedOut::ProcessPed(CPed *pPed)
         return true;
     if (m_pTargetVehicle->pHandling->AnimGroup + ANIM_VEH_STD == ANIM_VEH_TANK)
         return true;
-    if (m_iTargetDoor == CAR_DOOR_RF && m_pTargetVehicle->pHandling->AnimGroup + ANIM_VEH_STD == ANIM_VEH_BUS)
+    if (CAR_DOOR_RF == m_iTargetDoor && m_pTargetVehicle->pHandling->AnimGroup + ANIM_VEH_STD == ANIM_VEH_BUS)
         return true;
     if (!m_pAnim)
     {

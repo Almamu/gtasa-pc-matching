@@ -412,9 +412,9 @@ bool8 FxEmitterBP_c::UpdateParticle(float deltaTime, FxEmitterPrt_c *prtPtr)
         return true;
     }
 
-    prtPtr->m_pos.x += deltaTime * prtPtr->m_vel.x;
-    prtPtr->m_pos.y += deltaTime * prtPtr->m_vel.y;
-    prtPtr->m_pos.z += deltaTime * prtPtr->m_vel.z;
+    prtPtr->m_pos.x += prtPtr->m_vel.x * deltaTime;
+    prtPtr->m_pos.y += prtPtr->m_vel.y * deltaTime;
+    prtPtr->m_pos.z += prtPtr->m_vel.z * deltaTime;
 
     MovementInfo_t movementInfo;
     movementInfo.pos = prtPtr->m_pos;

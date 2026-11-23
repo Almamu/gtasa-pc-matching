@@ -76,14 +76,17 @@ python3 tools/link7.py --nonmatching --check   # LINK 7.0 links the same objects
 python3 tools/check-relocation.py      # if you added drafts: the game still moves
 python3 tools/report.py --summary
 python3 tools/gen-ide.py --check       # if you added, removed or renamed a file of src/: run it without --check
+python3 tools/check-build-tools.py     # if you changed tools/
 ```
 
 What each says:
 
-- `build.py` links the game twice. `build/gta_sa_original.exe` has every dual and equivalent function from `src/`
+- `build.py` makes two exes. `build/gta_sa_original.exe` has every dual and equivalent function from `src/`
   through the SecuROM pass and has to be the compact exe (`config/gta_sa.sha256`); `build/gta_sa.exe` has the dual
   functions `config/dual-patch.csv` has bytes for compiled from `src/`, the equivalent ones through the pass, and has to
-  be the compact exe with that patch applied (`config/gta_sa_patched.sha256`). It only
+  be the compact exe with that patch applied (`config/gta_sa_patched.sha256`). Both place the same functions from
+  `src/`, so ld links them once (`build/obj/gta_sa.exe`) and `tools/postlink.py`'s passes make the two of it, which
+  differ only in what the SecuROM pass rewrites; a second link is made only if they ever place different ones. It only
   ends in `matches` if both are, and fails before linking if the patch is out of date with `config/matched/`
   ([patching dual functions in](decompiling.md#patching-dual-functions-in)). `build.py --original` links only the
   first, and leaves it in `build/gta_sa.exe` as well, so its sha256 is the compact exe's.
@@ -98,6 +101,8 @@ What each says:
 - `gen-ide.py --check` says whether the IDE projects in `ide/` list `src/`'s files as they are now
   ([ide/README.md](../ide/README.md)). A file missing from them can't be browsed in the IDE, and VS.NET 2002's
   NonMatching link (`ide/vs2002/`, which compiles them) stops at it; tools/build.py doesn't read them.
+- `check-build-tools.py` says whether every file of `tools/` is in one group of [tools/README.md](../tools/README.md),
+  and whether the build's tools (its first group) still import and run only each other.
 
 If you recorded a dual function, `try-func.py --dual` will have made the patch again (`tools/make-patch.py`, which needs
 the compact exe): commit `config/dual-patch.csv` and `config/gta_sa_patched.sha256` with it. Two pull requests that

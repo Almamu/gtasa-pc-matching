@@ -2426,7 +2426,7 @@ Int8 CRunningScript::ProcessCommands2000To2099(Int32 CurrCommand)
         if (pVehicle->GetVehicleType() == VEHICLE_TYPE_HELI)
         {
             // a heli keeps its rotor speed in m_aWheelAngularVelocity[1]
-            ((CAutomobile *)pVehicle)->m_aWheelAngularVelocity[1] = 0.22f;
+            ((CHeli *)pVehicle)->m_aWheelAngularVelocity[1] = 0.22f;
         }
         else if (pVehicle->GetVehicleType() == VEHICLE_TYPE_PLANE)
         {

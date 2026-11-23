@@ -437,7 +437,7 @@ void CFont::PrintStringFromBottom(float x, float Bottomy, char *pCharacters)
 
     NumberLines = GetNumberLines(x, Bottomy, pCharacters);
 
-    Bottomy -= GetHeight() * NumberLines;
+    Bottomy -= NumberLines * GetHeight();
 
     if (Details.Slope != 0.0f)
         Bottomy -= Details.Slope * (Details.SlopeRefX - x) + Details.SlopeRefY;

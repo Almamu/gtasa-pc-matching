@@ -2054,12 +2054,12 @@ bool CCollision::ProcessSphereTriangle(const CColSphere &sphere, const Collision
     bool bWithin2 = false;
     bool bWithin3 = false;
 
-    if ((fCoorVec1A * fCoorPointB - fCoorPointA * fCoorVec1B) >= 0.0f)
+    if ((fCoorVec1A * fCoorPointB - fCoorVec1B * fCoorPointA) >= 0.0f)
     {
         nNoOfEdgesWithin++;
         bWithin1 = true;
     }
-    if ((fCoorPointA * fCoorVec2B - fCoorVec2A * fCoorPointB) >= 0.0f)
+    if ((fCoorVec2B * fCoorPointA - fCoorVec2A * fCoorPointB) >= 0.0f)
     {
         nNoOfEdgesWithin++;
         bWithin2 = true;

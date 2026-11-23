@@ -1347,7 +1347,7 @@ void CBulletTraces::Render()
             RwIm3DVertexSetRGBA(&traceVertices[4], 255, 255, 128, 0);
             RwIm3DVertexSetRGBA(&traceVertices[5], 255, 255, 128, 0);
 
-            float traceSize = invLifeRatio * aTraces[i].Size;
+            float traceSize = aTraces[i].Size * invLifeRatio;
             CVector scaledOffsetVec = offsetVec * traceSize;
 
             CVector newStartPos = aTraces[i].End - traceVec * traceLength * invLifeRatio;
