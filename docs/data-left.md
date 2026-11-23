@@ -24,7 +24,7 @@ evidence each one has, or why it has none:
 | rdata/0086d9c0 (TaskAttack) | left | no backed form, as lds10 and dsg found: the DWARF has only `minSpeed` (a const float with no location) |
 | data/008d21f8, 008d2218 (PedFight) | placed (dat, 2026-11-23) | PedFight.cpp's `gaUnusedFightFloats[5]` and `gaUnusedFightAnims[2][17]` around gArse1: LINK lays out an object's `.data` in one run, and these are inside PedFight.cpp's, after Ped.cpp's |
 | bss/00c0afe0 (CDecisionMakerTypes) | left | PedIntelligence.h declares the three arrays now, so the definitions cost no symbol. But Android's order after `m_pPedDecisionTypes` only comes out right with PedIntelligence.h (and player.h, for carai's and carctrl's counts) in the precompiled header, as the inline constructor reads the arrays first (crS's 2026-11-21-0831). That's a change to the header list, and only the counts back the player.h part of it |
-| rdata/00882cd4, 00884c39, 00858378, 00858380, 0085eedc, 0088df44, 008a1fa4; data/008a5a4c | left | libraries and linker padding (docs/third-party.md) |
+| rdata/00884c39, 00858378, 00858380, 0085eedc, 0088df44, 008a1fa4; data/008a5a4c | left | libraries and linker padding (docs/third-party.md); 00882cd4 is skind3d9.c's (dat, 2026-11-23) |
 
 ## dat14, 2026-11-21
 
@@ -57,6 +57,6 @@ specialfx.h colours, and script.h's and PedIntelligence.h's statics.
 | data/008d2218 | 0x88 | PedFight.cpp | placed (dat) | two `int[17]` (anim ids 214-230, and 41-59 without 48 and 54) after gArse2, unread; no Android or DWARF counterpart |
 | rdata/0086d9c0 | 0x4 | TaskAttack.cpp | left: form | MakeAbortable's own 0.0225 (the shared `__real@` is Object.cpp's, at 866fc0); `static const float minSpeed = 0.15f * 0.15f` gives it, but Android's value is 0.15f and rvn measured Android's form as differing, so no backed form gives it |
 | rdata/00859150 | 0x10 | conversations.cpp (by place) | left: unknown | 16 zeros the audio files read as GUID_NULL, just ahead of dsound.h's 52 GUIDs. Those are conversations.cpp's since dsg's PR: `<windows.h>`, `<initguid.h>` and the DirectX 9.0b SDK's dsound.h after its game headers (the Platform SDK's prerelease one has another IID_IDirectSoundCaptureFXAec). No SDK header defines GUID_NULL as data |
-| rdata/00882cd4 | 0xc | rpskin.c or skind3d9plain.c | left: unknown | {0, 1.0f, 0}, unread; no libGTASA match, and the SDK's objects are reference only |
+| rdata/00882cd4 | 0xc | skind3d9.c | placed (dat): the SDK's skind3d9.obj has these bytes as `rcsid` (one zero byte), `One` and `Zero`, and LINK pulls it right after rpskin.obj | {0, 1.0f, 0}, unread; no libGTASA match, and the SDK's objects are reference only |
 | rdata/00884c39 | 0x7 | the linker (delay-load DLL name) | left: library | the byte after "d3d9.dll" is 0x96, not zero: the linker's padding, as at 8a1fa4 |
 | rdata/00858378, 00858380, 0085eedc, 0088df44, 008a1fa4; data/008a5a4c | 0x8, 0x1c, 0xc0, 0x6c, 0x40, 0x34 | libraries | left: library | lib12's exceptions in docs/third-party.md |

@@ -23905,7 +23905,6 @@ rdata/00875410_g_Targets.asm
 rdata/00882c00_a____IdRenderwareRw_4.asm
 rdata/00882c48_a____IdRenderwareRw_5.asm
 rdata/00882c90_a____IdRenderwareRw_6.asm
-rdata/00882cd4.asm
 rdata/00882ce0_a____IdRenderwareDevRwsdkPluginSkin2D3d9Skind3d9pla.asm
 rdata/00882d74_unk_882d74.asm
 rdata/00882d90.asm

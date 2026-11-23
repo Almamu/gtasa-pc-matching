@@ -10,6 +10,12 @@
 #include "../skin.h"
 #include "skind3d9.h"
 
+/* The file's RCS id and two constants nothing reads, as the SDK's skind3d9.obj has them (its rcsid is one zero byte):
+   the file's .rdata at 882cd4, right after rpskin.c's, where LINK puts the member it pulls after rpskin.obj */
+static const char rcsid[] = "";
+static const RwReal One = 1.0f;
+static const RwReal Zero = 0.0f;
+
 /* The skin plugin's D3D9 platform code (the SDK's plugin/skin2/d3d9/skind3d9.obj in rpskin.lib, which has the game's
    bytes). Android's mbr/skinmbr.cpp is its OpenGL driver's, so only the names and signatures come from it, and the
    bodies come from the asm. */
