@@ -341,8 +341,6 @@ void BoneNode_c::ClampLimitsCurrent(bool8 xAxis, bool8 yAxis, bool8 zAxis)
 void BoneNode_c::Limit(float blend)
 {
     RwV3d angles;
-    float fTempMinY, fTempMaxY;
-    float fTempMinZ, fTempMaxZ;
 
     QuatToEuler(&m_keyFrameQuat, &angles);
 
@@ -351,16 +349,16 @@ void BoneNode_c::Limit(float blend)
     if (angles.x > m_maxLimit.x)
         angles.x = m_maxLimit.x;
 
-    fTempMinY = m_minLimit.y;
-    fTempMaxY = m_maxLimit.y;
+    float fTempMinY = m_minLimit.y;
+    float fTempMaxY = m_maxLimit.y;
 
     if (angles.y < fTempMinY)
         angles.y = fTempMinY;
     if (angles.y > fTempMaxY)
         angles.y = fTempMaxY;
 
-    fTempMinZ = m_minLimit.z;
-    fTempMaxZ = m_maxLimit.z;
+    float fTempMinZ = m_minLimit.z;
+    float fTempMaxZ = m_maxLimit.z;
 
     if (m_boneTag == BONETAG_HEAD)
     {

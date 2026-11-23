@@ -537,9 +537,8 @@ void *CCustomBuildingDNPipeline::pluginExtraVertColourConstructorCB(void *object
 void *CCustomBuildingDNPipeline::pluginExtraVertColourDestructorCB(void *object, RwInt32 offset, RwInt32 size)
 {
     RpGeometry *pGeom = (RpGeometry *)object;
-    RwRGBA *pTable;
 
-    pTable = DNGEOMEXTENSION(pGeom)->m_pNightColTable;
+    RwRGBA *pTable = DNGEOMEXTENSION(pGeom)->m_pNightColTable;
     if (pTable)
     {
         CMemoryMgr::Free(pTable);
