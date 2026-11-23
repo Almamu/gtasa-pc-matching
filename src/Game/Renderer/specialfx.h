@@ -157,14 +157,6 @@ public:
                             UInt8 Red, UInt8 Green, UInt8 Blue, float Range);
 };
 
-// Android's specialfx.h:165-168 (the DWARF's :176-179). Android's are CRGBAs, but PC's are destructor-less aggregates:
-// each unit that reads one has its own copy in .rdata, with no initialiser (RV: libGTASA's CRGBA is mobile's form).
-// PC's tube has an alpha of 32 where Android's has 100 (script9.cpp's checkpoints). Nothing on PC reads the arrow
-static const RwRGBA COLMISSIONMARKER = {255, 0, 0, 255};
-static const RwRGBA COLMISSIONARROW = {255, 255, 0, 255};
-static const RwRGBA COLMISSIONTUBE = {255, 0, 0, 32};
-static const RwRGBA COLMISSIONTORUS = {255, 0, 0, 255};
-
 // C3dMarker::m_nType's values (and C3dMarkers::m_pRpClumpArray's slots): the DWARF's anonymous enum (specialfx.h:183).
 // A free marker has type 257
 enum
@@ -262,7 +254,6 @@ public:
     // Android's is a CRGBA (specialfx.h:266), but PC holds it as static data, the first of specialfx.cpp's .data, which
     // CRGBA's out-of-line constructor can't give (RV: libGTASA's CRGBA is mobile's form)
     static RwRGBA m_colDiamond;
-    static CRGBA m_colDiamondMat;  // Android's specialfx.h:267 and the DWARF's: neither defines it, and PC doesn't
     static float m_angleDiamond;
     static void Init();
     static void Shutdown();
@@ -330,8 +321,9 @@ public:
     static void DeleteCP(uint32 nIdentifier, uint16 nType);
 };
 
-// Android's specialfx.h:335-371 and libGTASA's DWARF (specialfx.h:269-302), where their home is: no libGTASA unit
-// defines their functions, and PC has none. specialfx.cpp defines CLightFxs' data
+// Android's specialfx.h:335-357 and libGTASA's DWARF (specialfx.h:269-289), where its home is: no libGTASA unit defines
+// its functions, and PC has none. specialfx.cpp defines CLightFxs::m_aLightFxArray. CLightFxs (Android's :359-371, the
+// DWARF's :291-302) belongs here too, but its 32 symbols in every unit are left for a later count payment
 class CLightFx
 {
 public:
@@ -354,22 +346,6 @@ public:
                   UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8,
                   UInt8);
     void Render();
-};
-
-class CLightFxs
-{
-public:
-    static CLightFx m_aLightFxArray[32];
-    // Nothing on PC reads these two, but the original's .bss has a dword for each, at c7c6d0 (after StreakIndexList)
-    // and c7c708 (after IgnoreRenderLimit); which is which isn't known, as both are zero and unread
-    static int32 NumActiveLightFxs;
-    static RwRaster *backBufferRas;
-    static void Init();
-    static void Render();
-    static void Update();
-    static void Shutdown();
-    static void RegisterOne(CVector, CVector, CVector, CVector, UInt8, UInt8, UInt8, UInt8, float, float, float, float,
-                            float, float);
 };
 
 class CSpecialFX
@@ -406,7 +382,6 @@ public:
 
     static RwRaster *pBuffer;
     static RwRaster *pZBuffer;
-    static RwRaster *reflBuffer[2];  // Android's specialfx.h:407 and the DWARF's: PC doesn't define it
     static float MirrorV;
     static CVector MirrorNormal;
     static Int32 TypeOfMirror;
@@ -417,12 +392,10 @@ public:
     static void ShutDown();
     static void BeforeConstructRenderList();
     static void BeforeMainRender();
-    static void RenderReflections();  // Android's specialfx.h:418 and the DWARF's: libGTASA's, not PC's
     static void CreateBuffer();
     static void RenderMirrorBuffer();  // PC's takes no withZ
     static void BuildCameraMatrixForScreens(CMatrix *pCamMatrix);
     static void BuildCamMatrix(CMatrix *pCamMatrix, CVector Source, CVector Dest);
-    static void RenderReflBuffer(bool hidden);  // Android's specialfx.h:423 and the DWARF's: libGTASA's, not PC's
 };
 
 struct CScreenDefinition

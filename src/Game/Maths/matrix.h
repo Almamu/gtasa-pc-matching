@@ -7,8 +7,6 @@
 
 class CQuaternion;
 
-typedef uint32 fakePtr;  // Android's matrix.h:11 and the DWARF's: nothing on PC uses it
-
 class CMatrix
 {
 public:
@@ -58,7 +56,6 @@ public:
     void ResetOrientation();
     void SetScale(float s);
     void SetScale(float sx, float sy, float sz);
-    void SetScale(const CVector &);  // Android's matrix.h:77 and the DWARF's (with SetRotate's and Scale's): PC has none
     void SetTranslate(float tx, float ty, float tz);
     void SetTranslate(const CVector &v) { SetTranslate(v.x, v.y, v.z); }
     void SetTranslateOnly(float tx, float ty, float tz);
@@ -70,7 +67,6 @@ public:
     void SetRotateY(float a);
     void SetRotateZ(float a);
     void SetRotate(float ax, float ay, float az);
-    void SetRotate(const CVector &);  // Android's matrix.h:89
     void SetRotate(const CQuaternion &q);
 
     // Loops over the three axes (right, forward, up), scaling each one's x, y and z. The row index steps by 4 up to 12,
@@ -96,7 +92,6 @@ public:
             (&xx)[i + 2] *= sz;
         }
     }
-    void Scale(const CVector &);  // Android's matrix.h:113
     // Scale's loop over all four rows, position included: an inline, as replay.cpp's copy of it (45af40) sits before
     // that file's functions and its callers keep registers across the call
     void ScaleAll(float s)
@@ -165,12 +160,4 @@ public:
 
     void DecompressIntoFullMatrix(CMatrix &Matrix);
     void CompressFromFullMatrix(CMatrix &Matrix);
-};
-
-// Android's matrix.h:174 and the DWARF's: nothing on PC uses it (its save structures have the unaligned one)
-class CCompressedMatrix : public CCompressedMatrixNotAligned
-{
-public:
-    Int8 Pad1;
-    Int8 Pad2;
 };
