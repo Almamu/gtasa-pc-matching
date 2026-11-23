@@ -1,0 +1,44 @@
+# 2026-11-23: symptoms from the dpos2, wro and aud32 passes (doc35)
+
+**Done:** I wrote up the rules from dpos2 #3929, wro #3931 (with its update after review) and aud32 #3932 that no
+symptoms file had yet. I re-read every libGTASA row I cite with `tools/lines.py --cols` in ../gtasa-android, every
+DWARF line and location list with `llvm-dwarfdump`, and every inlined record in icl's `lib-tree.json`. Our own lines
+are cited as they are on main f1934ded3, with #3932 merged.
+
+New files, both in calls:
+
+- [11-23-1237, a getter against a member read is settled by a main-file row at the member's load column](../symptoms/2026-11-23-1237-a-getter-against-a-member-read-is-settled-by-a-main-file-row-at-the-members-load-column-not-by-a-missing-inlined-record.md).
+  This holds wro's update: PhonePickUpCB 59:56/62:57, CBoat::Render's switch 595:9 against the skimmer test's
+  Entity.h:239:40 load with its record at 577, and the coast-guard test at 694:9, which is undetermined. It also
+  covers CSE (a pure getter's missing record proves nothing, a store's does: ProcessEntityCollision 4055).
+- [11-23-1237, an icl miss or extra record is a helper call against a written-out body only where the texts differ](../symptoms/2026-11-23-1237-an-icl-miss-or-extra-record-is-a-helper-call-against-a-written-out-body-only-where-the-two-texts-differ-at-the-mapped-line-and-cl-13-gave-both-the-same-bytes-at-eleven-sites.md).
+  This holds wro's triage: 458 records read by hand, four functions landed (records 119/120/122, 2694, 838 and 1902),
+  and the table of the 11 byte-neutral swaps.
+
+Extended rather than duplicated:
+
+- 11-23-1015 (ren's pairing file). Its four checks didn't catch Slerp's swapped weights, so I added aud32's
+  correction. fAlpha is D0 over [450850,4508a0) and multiplies quatEnd at 278:36. fBeta is D1 and multiplies
+  quatStart at 278:13. The 278 columns fit only the right names. I also added EditCodesForControls' `Key`, which goes
+  ahead of the store (DIE 4461, row 4462:13), and dpos2's ControlSubTask d2/diff2 swap (D2/D0, 336:59, 341). The
+  located-DIE rule from dpos2 was already there, from doc34's update.
+- 11-23-1015 (dpos's declare-locals file) got dpos2's round 2. Its 12 moves that left every value in place kept their
+  bytes. DrawCircleAtNearClip's one-column row 969:16 sits on the `=`. Three initialiser moves cost bytes (256, 68 and
+  6) and are tagged #3818. The file also got aud32's BestDist rule: the constant range starts at 5e1bd6 (+0x8a) and at
+  5dfc48 (+0xc8), right after a call and a sum, so the two #3818 tags became notes. aud32's two leads went in too.
+- 11-19-2311 (records name the helper) got a paragraph saying a pure getter's missing record needs the columns.
+  11-22-2235 (icl's kit), 11-21-1958 (plain reorders) and 11-20-0306 (constant range after the declarations) each got
+  a few lines that link the new text.
+
+**Learned:** wro's result file gives PhonePickUpCB's rows as 31:56/34:57 and CBoat::Render's as 26:9. Those numbers
+count from the function's first line. The absolute rows are 59:56, 62:57 and 595:9. Convert before citing anything
+from a splice report. Two of wro's three leads already had RV notes measuring the call form: DoCheats at cheat.cpp:866
+and EditCodesForControls at Pad.cpp:1812. Only CreateFirstSubTask's record at 1501 is still open.
+
+**Decided:** I put the getter-against-member rule in a file of its own and only linked it from 11-19-2311. That file's
+"no record means a direct read" bullet is what the rule qualifies, so a reader who lands there needs the warning.
+I put BestDist in the declare-locals file, where the initialiser questions are, and linked it from 11-20-0306.
+
+**Next:** DropEntity's `m_vecMoveSpeed = CVector(0, 0, 0)` against three member stores, CreateFirstSubTask's
+GetWantedLevel (tagged, count-fragile), CShinyTexts::Render's colours at function level (2247), and
+CalculateFadingAtomicAlpha's `ratio` (852).
