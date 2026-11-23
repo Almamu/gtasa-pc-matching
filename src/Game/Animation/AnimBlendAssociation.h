@@ -5,6 +5,12 @@
 #include "AnimBlendHierarchy.h"
 #include "../Core/dma.h"
 
+// windows.h defines this as a macro, and a file can include it before this header (replay.cpp, through
+// controllerconfig.h): the original has one copy of GetCurrentTime, so every unit named it alike
+#ifdef GetCurrentTime
+#undef GetCurrentTime
+#endif
+
 struct RpClump;
 
 class CAnimBlendAssociation;
