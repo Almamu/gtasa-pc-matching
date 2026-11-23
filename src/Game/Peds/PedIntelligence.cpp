@@ -63,8 +63,8 @@ inline int CPedIntelligence::GetPedDecisionMakerTypeInGroup() const
     return m_iDecisionMakerTypeInGroup;
 }
 
-// Android's calls strcasecmp, which the PC build links as _stricmp
-#define strcasecmp _stricmp
+// Android's strcasecmp calls, by the CRT's own name: General.h's strcasecmp is the old name, which only the
+// original's files before AnimManager.cpp, its first direct reference, call (#3752)
 
 // The file's .rdata (86c8a8-86c948), after the headers' constants: the scanners' constants in the exe's order, which is
 // libGTASA's (its .rodata and DIE order) and Android's PedIntelligence.cpp:57-76 and 1014-1019. The original defined
@@ -456,7 +456,7 @@ bool CAttractorScanner::GetClosestAttractorOfType(const CVector &pos, const floa
                 if (pEffect->attr.q.m_type != queueType)
                     continue;
 
-                if (pTriggeredScriptName && strcasecmp(pTriggeredScriptName, pEffect->attr.q.m_scriptName) != 0)
+                if (pTriggeredScriptName && _stricmp(pTriggeredScriptName, pEffect->attr.q.m_scriptName) != 0)
                     continue;
 
                 if (!bMustBeFree || GetPedAttractorManager()->HasEmptySlot(pEffect, pNearEntities[i]))
@@ -1016,7 +1016,7 @@ bool CPedIntelligence::GetUsingParachute() const
             RpAnimBlendClumpGetFirstAssociation((RpClump *)m_pPed->m_pRwObject, ABA_FLAG_ISPARTIAL);
         for (; pAnim; pAnim = RpAnimBlendGetNextAssociation(pAnim))
         {
-            if (!strcasecmp(CAnimManager::GetAnimationBlock(pAnim->GetAnimHierarchy()->GetAnimBlock())->m_name,
+            if (!_stricmp(CAnimManager::GetAnimationBlock(pAnim->GetAnimHierarchy()->GetAnimBlock())->m_name,
                             "parachute"))
                 return true;
         }

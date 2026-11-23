@@ -139,9 +139,7 @@ int32 CRadar::airstrip_blip;
 uint8 CRadar::airstrip_location;
 CSprite2d CRadar::RadarBlipSprites[MAX_RADAR_SPRITE_BLIPS];
 
-// the radar's size and position are given for a 640 x 448 screen
-#define HUD_X(v) ((v) * (RsGlobal.screenWidth / 640.0f))
-#define HUD_Y(v) ((v) * (RsGlobal.screenHeight / 448.0f))
+// the radar's size and position are given for a 640 x 448 screen (skeleton.h's HUD_X and HUD_Y)
 // Maths.h's DEGTORAD: libGTASA's rows 1169:38 and 1325:98 put the multiply and the divide in one column (was written
 // out, `x * PI / 180.0f`)
 

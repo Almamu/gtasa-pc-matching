@@ -26,7 +26,7 @@
 
 #include <string.h>
 
-#define strcasecmp stricmp
+// Android's strncasecmp, as the CRT's old name (General.h has strcasecmp)
 #define strncasecmp strnicmp
 
 // Android's order but for m_onlyBB, which the original has after ms_pColPool (965564)

@@ -5,47 +5,9 @@
 #include "CustomCarEnvMapPipeline.h"
 #include "CustomPipelinesCommon.h"
 
-// What these use of D3D9, as the DirectX 9 SDK's d3d9types.h declares it (it isn't on the include path)
-#define D3DRS_AMBIENT 139
-#define D3DRS_COLORVERTEX 141
-#define D3DRS_AMBIENTMATERIALSOURCE 147
-#define D3DRS_EMISSIVEMATERIALSOURCE 148
-
-#define D3DMCS_MATERIAL 0
-#define D3DMCS_COLOR1 1
-
-#define D3DTSS_COLOROP 1
-#define D3DTSS_COLORARG1 2
-#define D3DTSS_COLORARG2 3
-#define D3DTSS_ALPHAOP 4
-#define D3DTSS_ALPHAARG1 5
-#define D3DTSS_ALPHAARG2 6
-
-#define D3DTOP_SELECTARG2 3
-#define D3DTOP_MODULATE 4
-
-#define D3DTA_DIFFUSE 0x00000000
-#define D3DTA_TEXTURE 0x00000002
-
-#define D3DCOLOR_ARGB(a, r, g, b) \
-    ((RwUInt32)((((a) & 0xff) << 24) | (((r) & 0xff) << 16) | (((g) & 0xff) << 8) | ((b) & 0xff)))
-
-typedef struct _D3DCOLORVALUE
-{
-    float r;
-    float g;
-    float b;
-    float a;
-} D3DCOLORVALUE;
-
-typedef struct _D3DMATERIAL9
-{
-    D3DCOLORVALUE Diffuse;
-    D3DCOLORVALUE Ambient;
-    D3DCOLORVALUE Specular;
-    D3DCOLORVALUE Emissive;
-    float Power;
-} D3DMATERIAL9;
+// The DirectX 9.0b SDK's d3d9.h (#3339's way to deps), as CustomBuildingDNPipeline.cpp reads it; the original's file has
+// none of its IIDs (no <initguid.h>)
+#include "../../../deps/dx90bsdk/sdk/Include/d3d9.h"
 
 // RenderWare's D3D9 driver; not in the SDK's headers
 extern "C" RwBool RwD3D9SetMaterial(const void *material);

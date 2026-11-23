@@ -81,8 +81,6 @@
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (84a960-84aa00, #383)
 #include "../Vehicles/handlingMgr.h"
 
-#define strcasecmp stricmp
-
 // Maths.h's DEGTORAD: its outer brackets change how cl schedules the product, and the original's conversions in this
 // file need them; libGTASA's rows 3380:16, 3381:16, 3382:16 and 3712:17 put the multiply and the divide in one column
 // (was written out, `x * PI / 180.0f`)

@@ -31,10 +31,6 @@
 #include "../Weapons/WeaponInfo.h"
 #include "../Core/ModelIds.h"
 
-// a size on a 640x448 screen scaled to this one, as in hud.cpp: the names are ours
-#define HUD_X(a) ((a) * (RsGlobal.screenWidth / 640.0f))
-#define HUD_Y(a) ((a) * (RsGlobal.screenHeight / 448.0f))
-
 uint16 CDarkel::Status;
 eWeaponType CDarkel::WeaponType;
 int32 CDarkel::ModelToKill;
