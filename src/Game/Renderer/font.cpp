@@ -927,12 +927,11 @@ void CFont::SetOrientation(uint8 orientation)
 
 uint8 CFont::RemapCharacterWithoutGraphic(uint8 Character)
 {
-    uint8 c = Character;
     if (Character == 145)
-        c = 64;
+        Character = 64;
     else if (Character > 155)
-        c = 0;
-    return c;
+        Character = 0;
+    return Character;
 }
 
 void RenderFontBuffer()
