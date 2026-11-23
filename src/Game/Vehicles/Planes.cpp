@@ -45,10 +45,8 @@
 #include "../Renderer/specialfx.h"
 #include "../Core/ModelIds.h"
 
-// Android's DEGTORAD: libGTASA has each conversion's operations at one column (Planes.cpp:438, 1845)
-// real name unknown: a one-column macro, as libGTASA's row 1845:17 puts the multiply and the divide in one column;
-// named as Android names it (was written out, `x * PI / 180.0f`)
-#define DEGTORAD(x) ((x) * PI / 180.0f)
+// Maths.h's DEGTORAD: libGTASA has each conversion's operations at one column (Planes.cpp:438, 1845:17) (was written
+// out, `x * PI / 180.0f`)
 
 bool CPlane::GenPlane_Active = true;
 float CPlane::ANDROM_COL_ANGLE_MULT = 0.00015f;

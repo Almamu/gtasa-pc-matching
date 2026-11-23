@@ -49,9 +49,8 @@
 #include "../skeleton/skeleton.h"
 #include <stdio.h>
 #include <string.h>
-// real name unknown: a one-column macro, as libGTASA's rows 3216:9, 3823:19 and 4210:61 put the multiply and the divide
-// in one column; named as Android names it (was written out, `x * PI / 180.0f`)
-#define DEGTORAD(x) ((x) * PI / 180.0f)
+// Maths.h's DEGTORAD: libGTASA's rows 3216:9, 3823:19 and 4210:61 put the multiply and the divide in one column (was
+// written out, `x * PI / 180.0f`)
 
 // MiamiViceFlag is unused: San Andreas has no Miami Vice cops
 bool CRunningScript::ThisIsAValidRandomCop(uint32 PedModelIndex, Int32 CopFlag, Int32 SwatFlag, Int32 FBIFlag,

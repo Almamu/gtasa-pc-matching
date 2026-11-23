@@ -1508,12 +1508,9 @@ bool CAutomobile::IsDoorReady(uint32 iDoorIndex) const
     return b;
 }
 
-// GetCarRoll's conversion has its operations at one column (11795), a macro (Maths.h's is a constant). Its DWARF has
-// one local, fRoll, declared at 11791 with the inlined Magnitude2D call, so fRoll holds the magnitude first
-#define RADTODEG(x) ((x) * 180.0f / PI)
-// unconfirmed: where the original defines it; the form PedIK.cpp has. ProcessControlInputs' and ProcessControl's
-// steering lock conversions have both operations at one column (8538, 5622), a macro's
-#define DEGTORAD(x) ((x) * PI / 180.0f)
+// GetCarRoll's conversion has its operations at one column (11795), Maths.h's RADTODEG. Its DWARF has one local,
+// fRoll, declared at 11791 with the inlined Magnitude2D call, so fRoll holds the magnitude first. ProcessControlInputs'
+// and ProcessControl's steering lock conversions have both operations at one column (8538, 5622), Maths.h's DEGTORAD
 
 bool CAutomobile::IsDoorFullyOpen(uint32 iDoorIndex) const
 {

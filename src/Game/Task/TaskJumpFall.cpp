@@ -123,9 +123,6 @@
 // windows.h's macro would turn CAnimBlendAssociation::GetCurrentTime into GetTickCount
 #undef GetCurrentTime
 
-#define DEGTORAD(x) ((x) * PI / 180.0f)
-#define RADTODEG(x) ((x) * 180.0f / PI)
-
 bool IsVehiclePointerValid(CVehicle *pVeh);
 
 static CColPoint aTempPedColPts[32];

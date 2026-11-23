@@ -77,13 +77,8 @@
 
 // libGTASA puts both operations of each degrees/radians conversion here at one column, the right-hand side's or the
 // argument's start (ProcessCommands1800To1899 rows 1453:17, 2435:34, 3286:101; ProcessCommands1900To1999 4557:17,
-// 6422:24): a one-column macro. cl folds it into PC's one multiply by PI / 180 (or 180 / PI)
-// real name unknown: one-column macros, as libGTASA's rows put the multiply and the divide in one column; named as
-// Android names them (gamelogic.cpp, PedIK.cpp, TaskJumpFall.cpp) (was `x * PI / 180.0f`, `x * (PI / 180.0f)` and
-// Maths.h's constant RADTODEG, `x * (180.0f / PI)`)
-#define DEGTORAD(x) ((x) * PI / 180.0f)
-#undef RADTODEG
-#define RADTODEG(x) ((x) * 180.0f / PI)
+// 6422:24): Maths.h's one-column DEGTORAD and RADTODEG. cl folds each into PC's one multiply by PI / 180 (or 180 / PI)
+// (was `x * PI / 180.0f`, `x * (PI / 180.0f)` and Maths.h's old constant RADTODEG, `x * (180.0f / PI)`)
 
 // DamageMgr.cpp
 extern const float DAMAGE_THESHOLD;
