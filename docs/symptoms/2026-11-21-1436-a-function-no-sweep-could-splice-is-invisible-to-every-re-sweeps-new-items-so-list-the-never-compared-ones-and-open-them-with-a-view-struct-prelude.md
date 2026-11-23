@@ -117,3 +117,32 @@ text between `::operator` and `(` is the wanted one and gives a free operator a 
 `CMatrix::operator+=` compared again (ratio 1.0), and the free `operator*(CMatrix, CMatrix)` (59be30), `operator+`
 (59bfa0) and `operator*(CMatrix, CVector)` (59c890) compared for the first time (1.0, no local items).
 `tools/line-diff.py` itself is unchanged.
+
+**Per-job shims (lds17, #3899).** lds17 opened the six functions rsw9's sweep couldn't compile with per-job shims. Each job had its own
+`pre-<addr>.h` and `post-<addr>.h`, plus rewrite rows in one `rw.json`, in `~/.cache/gtasa-pc/fm/lds17/`. Some
+patterns were new:
+
+- **A macro the file redefines, pushed and popped round our body.** 900To999 (483bd0) and 1900To1999 (46b460) use
+  the function-like `DEGTORAD`/`RADTODEG`. The prelude does `#pragma push_macro`, `#undef` and `#define`, and the
+  postlude `#undef`s and `#pragma pop_macro`s, so Android's later text keeps its own definitions.
+- **A PC-only member as an Android member of the same shape.** It is a load for a load. 900To999's
+  `m_field5c`/`m_field5f` became Android's `bool8` `m_bEnteredViaGallery`/`m_bFakeEnteredViaGallery`.
+- **PC's file statics and a PC header inline in the prelude.** `CHud::ReInitialise` and `GetRidOfAllHudMessages`
+  (588880, 588a50) got the help-message state as `extern` globals of the same types (hud.h:144-146). The prelude for
+  `RemoveLeastUsedModel` (40cfd0) defines Streaming.h's `RemoveTxd` inline.
+- **Rewrite rows for a return type and a PC-only implicit conversion.**
+  - StoreRealTimeShadow (707ca0) gets `void CShadows` to `bool CShadows` and `return;` to `return false;` (our lines
+    674 and 679 at the time).
+  - 1900To1999 gets `SetMatrix(&temp_matrix)` to `SetMatrix(CMatrix(&temp_matrix, false))` (1813, 1834).
+  - DrawContollerScreenExtraText (57d8d0) gets `char *` to `GxtChar *` (821, 897).
+
+  A call's column is its name's, so text added inside the argument list leaves the call's own row where it was.
+
+Only StoreRealTimeShadow's comparison turned anything up. Its x line's bracket is contradicted by the rows, so it
+became a #3818 tag
+([11-23-0659](2026-11-23-0659-a-bracket-libgtasas-columns-can-see-is-evidence-not-class-ub-cl-13-ignored-it-at-twelve-sites-and-every-placement-must-be-tried.md)).
+Each job's line-diff ratio, with Android's own ratio in brackets:
+
+- StoreRealTimeShadow: 0.517 (1.0);
+- the two CHud functions: 0.601 and 0.84 (both 1.0). Mobile reorganised the help messages.
+- RemoveLeastUsedModel: 0.87 (1.0). PC's txd branch is PC's own.

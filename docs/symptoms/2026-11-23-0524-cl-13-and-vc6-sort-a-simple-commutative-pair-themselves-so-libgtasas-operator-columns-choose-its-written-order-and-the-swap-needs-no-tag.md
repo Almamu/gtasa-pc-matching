@@ -24,7 +24,20 @@ opo accepted a swap only when the moved columns equalled libGTASA's at the funct
 offset of its fitting lines with the same indentation) and ours fitted at no offset. It confirmed each swap with an r15c
 splice. It didn't use 152 rows where one length change (another name or spacing) explains the columns just as well,
 nor the rows whose offset isn't pinned. The kit is in `~/.cache/gtasa-pc/fm/opo/kit/`: `opscan.py` scans, `verify.py`
-splices and `insck.py` prints libGTASA's instructions per column.
+splices and `insck.py` prints libGTASA's instructions per column. None of those 152 has landed since. lds18's
+operator-order test (#3904) can't separate them, and the conversion and load columns are the next thing to read
+([11-23-0656](2026-11-23-0656-an-implicit-conversion-sits-where-the-converted-expression-starts-so-conversions-and-widening-loads-are-column-anchors-besides-the-operators.md)).
+
+opo's scan also skipped rows whose only column on the right-hand side is the operator's, but such a column still
+gives the order. In `CBirds::CreateNumberOfBirds` (711ef0), the pigeon colour rows birds.cpp:1030 and 1031 have:
+
+- the chained stores at the three `=` columns (16/27/38 and 20/35/50);
+- one `orr r0, r0, #0x80` (59d892, 59d8a6) at :44 and :56.
+
+Those `orr` columns are where the right-hand side starts plus 4, the operator of `128 + (`. Ours had
+`(CGeneral::GetRandomNumber() & 127) + 128`, which puts the `+` about 40 columns later. The lines are now
+`128 + (CGeneral::GetRandomNumber() & 127)` (birds.cpp:123-124, aud29's lead, landed by lds18), with the same bytes.
+The "PC: 128 to 255" note stays.
 
 Read the instruction at each column, not just the column set:
 

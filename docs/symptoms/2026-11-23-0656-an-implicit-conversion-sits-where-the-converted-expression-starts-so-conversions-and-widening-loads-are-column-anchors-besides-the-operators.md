@@ -1,0 +1,48 @@
+# An implicit conversion sits where the converted expression starts, so conversions and widening loads are column anchors besides the operators
+
+Family: order
+
+**Symptom:** you want to know which way round the original wrote an operation, but its operator columns don't settle
+it. The row may have one operator, or operators of one kind, so a swap leaves their order as it was. Or the swap that
+the operator columns choose needs a second check. lds18 (#3904) ran an operator-order test over opo's 152 rows that
+one length change also fits, and it decided none of them. In 108, a swap keeps the operator order. In the other 44,
+the row has no two operator columns of a single kind to order (fused or mixed rows). The kit is
+`~/.cache/gtasa-pc/fm/lds18/kit/altck.py`, with its output in `altck.txt`.
+
+**Try:** read the conversion and load instructions at each column too
+(`../gtasa-android/tools/lines.py ... --cols`). aud29 found these anchors while re-checking opo's (#3889) swaps (no
+PR, `~/.cache/gtasa-pc/fm/aud29-result.txt`). Each row below was re-read for this file:
+
+- **An implicit conversion is at the column where the converted expression starts.** It isn't at the operator's
+  column.
+  - `CStats::UpdateRespectStat` (PC 55bc50, libGTASA 41a678), row Stats.cpp:2187:
+    - The `GetPercentageTagged` call (41a778) is at :26.
+    - The integer multiply by 10 (`add.w r0, r0, r0, lsl #2` at 41a77c, `lsls` at 41a788) is at :24.
+    - The int-to-float `vmov`/`vcvt.f32.s32` (41a78a, 41a790) is at :21.
+
+    With one tab, `\tfloat Added_Tags = 10 * CTagManager::GetPercentageTagged();` puts `10` at 21, `*` at 24 and
+    `CTagManager` at 26. So 21 is where the whole product starts, which is the value that gets converted. Ours is
+    Stats.cpp:1515. Android writes `GetPercentageTagged() * 10`.
+  - `CGlass::GeneratePanesForWindow` (libGTASA 5ac0f4), row glass.cpp:713:
+    - `SideIndex`'s `vcvt.f32.u32` (5ac332) is at :22, where `SideIndex` starts.
+    - The `vmul` (5ac33a) is at :32.
+    - The `vdiv` (5ac342) is at :45.
+
+    Ours is glass.cpp:449.
+- **A load that widens its member can be at the base pointer's column.** In `BreakableStreamWrite` (PC 59cde0,
+  libGTASA 450e70), row BreakObject.cpp:279 has the `lsls r2, r0, #0x5` of `sizeof(Name32_t) *` (450ef0) at :63. The
+  `ldrh` of `numGroups` (450eec) is at :65. That is where `pInfo` starts after `* `, not where `numGroups` starts.
+  `numGroups` is a `uint16` (BreakObject.h:26) widened for the multiply, so the `ldrh` also does the conversion and
+  takes its column. A member load that doesn't widen anything stays at the member's name
+  ([11-20-2353](2026-11-20-2353-a-member-loads-column-shows-which-pointer-it-was-read-through.md)). Here the `*` is at
+  63 in both orders. The load after it is what puts `pInfo->numGroups` second, as ours has it
+  (BreakObject.cpp:81-82). Android writes `pInfo->numGroups * sizeof(Name32_t)`.
+
+So a conversion or a widening load gives the row one more column. It can place an operand where no operator column
+does. Check the instruction there as well as the column. In `CStats::BuildStatLine` (PC 559230), row Stats.cpp:1534
+has `inum1`'s int-to-float conversion (419d00) and the `vmul` (419d08) together at :45, and the float-to-int `vcvt`
+(419d0c) at :43. So the column of the `*` holds a conversion, not the multiply. `0.4536f * inum1` (Stats.cpp:1141) is
+the only order that puts anything at 45. But the float-to-int conversion means the original's argument was an int,
+which a `float` passed to `sprintf` can't be without a cast. Android's `(Int32)(inum1 * 0.4536f)` fits no column, so
+the form is still open. Both orders give the same bytes. Extend the operator-order test with these anchors, and with
+fused multiply-adds, before going back to opo's 108 rows.
