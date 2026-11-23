@@ -643,7 +643,9 @@ bool CCarEnterExit::IsPlayerToQuitCarEnter(const CPed &ped, const CVehicle &vehi
         case CTaskTypes::TASK_SIMPLE_CAR_SET_PED_IN_AS_DRIVER:
         case CTaskTypes::TASK_SIMPLE_CAR_SET_PED_OUT:
         case CTaskTypes::TASK_SIMPLE_WAIT_UNTIL_PED_OUT_CAR:
-            if (DotProduct(ped.GetPosition() - vehicle.GetPosition(), vehicle.GetMatrix().GetRight()) > 0.0f)
+            // through m_pMat: the original has no copy of CMatrix's const GetRight, which the const vehicle's
+            // GetMatrix() would call (#3901); so in GetNearestCarDoor
+            if (DotProduct(ped.GetPosition() - vehicle.GetPosition(), vehicle.m_pMat->GetRight()) > 0.0f)
                 fTaskHeading = (PI / 2.0f) + vehicle.GetHeading();
             else
                 fTaskHeading = -(PI / 2.0f) + vehicle.GetHeading();
@@ -2521,7 +2523,7 @@ bool CCarEnterExit::GetNearestCarDoor(const CPed &ped, const CVehicle &vehicle, 
 
         if (ped.GetPedIntelligence()->GetTaskActive()->GetTaskType() !=
                 CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER &&
-            CMaths::Abs(vehicle.GetMatrix().GetRight().z) < 0.1f)
+            CMaths::Abs(vehicle.m_pMat->GetRight().z) < 0.1f)
         {
             CVector vecTemp = ped.GetPosition() - vehicle.GetPosition();
             float f2PedHeading = CMaths::ATan2(-vecTemp.x, vecTemp.y);
