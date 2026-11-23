@@ -7,7 +7,10 @@ What no linker gives, each by its own tool; this only runs them in order:
 
 1. **iat** (iat.py): the dump's IAT, asm/imports' values, over the linker's, each slot checked to be the same import.
    ld's matching link has asm/imports' IAT already, so it changes nothing there.
-2. **securom** (securom.py): SecuROM's re-encoding of the dual and equivalent functions config/securom.csv passes
+2. **delay names** (delay_names): asm/'s padding of the delay-load hint/name table, the two bytes after the
+   odd-length names, which are what was in the original's linker's buffer (LINK 7.0 writes `R` or `*`). ld's link
+   has asm/'s table already, so it changes nothing there.
+3. **securom** (securom.py): SecuROM's re-encoding of the dual and equivalent functions config/securom.csv passes
    (all of them, or with --patched those config/dual-patch.csv has no bytes for, as build.py's patched exe takes the
    others from src/ as cl gives them). It needs each one's address and how much of its slot is cl's code. ld's map
    has its `.f<address>` section. LINK's map only has its symbol and object, so the size is its COMDAT's code
@@ -16,10 +19,10 @@ What no linker gives, each by its own tool; this only runs them in order:
    (game:File.obj). A public function is taken from whichever object LINK kept its COMDAT from, another file's
    inline copy too. Where the map has a function elsewhere than its original address, the pass rewrites it there, as
    for check-relocation.py's moved link. It reads the linker's own section table, so it runs before the header.
-3. **header** (fix-pe-header.py): the game's headers, config/pe-header.bin, which the dump has and no linker writes.
+4. **header** (fix-pe-header.py): the game's headers, config/pe-header.bin, which the dump has and no linker writes.
    They describe the original's layout: where the link's sections aren't at the same addresses, it says so, as the
    result can't be the game's.
-4. **truncate**: the file ends where the game's headers say its last section does, which drops the uninitialised data
+5. **truncate**: the file ends where the game's headers say its last section does, which drops the uninitialised data
    ld writes into the file. LINK doesn't write it.
 
 --compact compares each rewritten slot with deps/compact/gta_sa_compact.exe's, when it's there, so a wrong one is
@@ -46,6 +49,8 @@ import coff  # noqa: E402
 import iat  # noqa: E402
 
 ROOT = build.ROOT
+# asm/'s delay-load hint/name table, whose padding bytes no linker gives (delay_names)
+DELAY_NAMES = os.path.join(ROOT, "asm", "rdata", "008a1fa4_unk_8a1fa4.asm")
 # a symbol of LINK's map: section:offset, name, address, f for a function, and the object (or lib:member)
 LINK_SYMBOL = re.compile(r"^ [0-9a-f]{4}:[0-9a-f]{8}\s+(\S+)\s+([0-9a-f]{8}) (?:f )?(?:i )?\s*(\S+)$")
 
@@ -139,10 +144,52 @@ def truncate(output):
         f.truncate(max(ends))
 
 
-def run(linked, path_map, output, rewritten, compact=None, folders=(), log=print, keep_going=False):
+def delay_names(output):
+    """Writes asm/'s delay-load hint/name table's padding over the link's (#3736). The table (d3d9's, DINPUT8's and
+    DDRAW's names; DSOUND's are by ordinal) pads each odd-length entry to an even length with one byte the linker
+    doesn't set: the original has `d` and `l` there, LINK 7.0 `R` in one link and `*` in another, so it's what was in
+    the linker's buffer, not anything an input says. ld's link takes the table from asm/ and is left as it is.
+    Returns what it did; exits if the link's table isn't asm/'s but for those bytes, or isn't there once."""
+    data, pads, inside = bytearray(), set(), False
+    with open(DELAY_NAMES) as f:
+        for line in f:
+            line = line.strip()
+            if line.startswith(".rdata segment"):
+                inside = True
+            elif line == ".rdata ends":
+                inside = False
+            elif inside and line.startswith("db "):
+                data += bytes(int(value.rstrip("hH"), 16) for value in line[3:].split(","))
+    # each entry is a 2-byte hint and the name with its zero, then a pad byte where that's odd; the zeros left after
+    # the last are the table's alignment
+    at = 0
+    while at + 2 < len(data) and data[at + 2]:
+        end = data.index(0, at + 2) + 1
+        if (end - at) % 2:
+            pads.add(end)
+            end += 1
+        at = end
+    with open(output, "rb") as f:
+        image = bytearray(f.read())
+    pattern = re.compile(b"".join(b"." if i in pads else re.escape(data[i:i + 1]) for i in range(len(data))), re.S)
+    found = [m.start() for m in pattern.finditer(image)]
+    if len(found) != 1:
+        sys.exit(f"delay names: the delay-load hint/name table is in the link {len(found)} times, not once")
+    at = found[0]
+    if image[at:at + len(data)] == data:
+        return "the delay-load names' padding is asm/'s already"
+    image[at:at + len(data)] = data
+    with open(output, "wb") as f:
+        f.write(image)
+    return f"wrote asm/'s padding of the delay-load names at file offset {at:#x} ({len(pads)} bytes)"
+
+
+def run(linked, path_map, output, rewritten, compact=None, folders=(), log=print, keep_going=False, header=True):
     """The passes, from linked (with its map) to output. rewritten has the SecuROM pass's rows by address (empty, or
     None, for none). Returns why the pass couldn't rewrite a function, for those it couldn't. A pass that refuses the
-    link stops it, or with keep_going is left out and said so."""
+    link stops it, or with keep_going is left out and said so. Without header, the link keeps its own headers and
+    length (the header and truncate passes are left out), so a link with another layout can be compared by address:
+    link7.py --compare does that."""
     import securom
 
     try:
@@ -152,6 +199,9 @@ def run(linked, path_map, output, rewritten, compact=None, folders=(), log=print
             raise
         log(f"iat: {e.code}")
         shutil.copyfile(linked, output)
+    result = delay_names(output)
+    if not result.endswith("already"):
+        log(result)
     failed = {}
     if rewritten:
         if is_link_map(path_map):
@@ -164,6 +214,8 @@ def run(linked, path_map, output, rewritten, compact=None, folders=(), log=print
                                    sizes=sizes)
         else:
             failed = securom.apply(output, path_map, rewritten, securom.function_sizes(), compact)
+    if not header:
+        return failed
     differences = layout_differences(output)
     if differences:
         log("the game's headers don't describe this link's layout: " + "; ".join(differences))

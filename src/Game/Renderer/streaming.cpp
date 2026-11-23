@@ -221,21 +221,8 @@ CStreamingInfo *CStreamingInfo::GetPrev()
     return &ms_pArrayBase[m_prevIndex];
 }
 
-void CStreamingInfo::SetNext(CStreamingInfo *info)
-{
-    if (info == NULL)
-        m_nextIndex = -1;
-    else
-        m_nextIndex = info - ms_pArrayBase;
-}
-
-void CStreamingInfo::SetPrev(CStreamingInfo *info)
-{
-    if (info == NULL)
-        m_prevIndex = -1;
-    else
-        m_prevIndex = info - ms_pArrayBase;
-}
+// Android defines CStreamingInfo::SetNext and SetPrev here for SortRequests (its streaming.cpp:1594), which
+// PC hasn't: the original has neither, and LINK 7.0's /OPT:NOREF keeps every function an object emits (#3736)
 
 bool CStreamingInfo::InList()
 {
