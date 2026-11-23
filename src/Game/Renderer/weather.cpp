@@ -507,25 +507,20 @@ void CWeather::Update()
 
     AddRain();
 
-    // Accepted as the original's: RV, PC's own code excludes mobile's form
-    // (maintainer, 2026-11-20, #3296; was FAKEMATCH #3489).
-    // libGTASA's DWARF local here is bPlayerInAir (856), which holds the NEGATION of this one (1
-    // with no task or a task other than CLIMB, tested as `!bPlayerInAir`). PC's code sets this from 0 to 1 only for
-    // CLIMB (xor bl, bl / mov bl, 1), and cl gives other bytes for the two forms with libGTASA's sense tried so far
-    // (`= true; if (task && == CLIMB) = false;`, and Android's `== NULL || != CLIMB` initialiser, with `!bPlayerInAir`
-    // in the test). Neither is libGTASA's own form: its location list is =0 then =1, the declaration is alone on 856
-    // and the test spans 857-858; no r15c splice so far reproduces that (aud7)
-    // real name unknown: named from its use (was bPlayerInAir, the name of libGTASA's negated local)
-    bool bPlayerClimbing = false;
-    if (FindPlayerPed()->GetPedIntelligence()->GetTaskActiveSimplest() &&
-        FindPlayerPed()->GetPedIntelligence()->GetTaskActiveSimplest()->GetTaskType() ==
-            CTaskTypes::TASK_SIMPLE_CLIMB)
-        bPlayerClimbing = true;
+    // (rvs) libGTASA's bPlayerInAir (DWARF 856) is set when the player is climbing, as PC's code has it: under r15c
+    // this text gives libGTASA's instructions (the cbz at 858:2, the `&&` leading the second line at the if's column;
+    // the select at 858:82, one column left of ours, `)==`) and its location list (const 0 for 0x34 bytes from the
+    // first call, then const 1). Was an RV note (aud7; maintainer 2026-11-20, #3296) that took the select's register
+    // for the local, so read the local as its negation
+    bool bPlayerInAir = false;
+    if (FindPlayerPed()->GetPedIntelligence()->GetTaskActiveSimplest()
+    && FindPlayerPed()->GetPedIntelligence()->GetTaskActiveSimplest()->GetTaskType() == CTaskTypes::TASK_SIMPLE_CLIMB)
+        bPlayerInAir = true;
 
     if ((IsSunny(NewWeatherType) || IsExtraSunny(NewWeatherType)) && CGame::currArea == AREA_MAIN_MAP &&
         !CCutsceneMgr::IsCutsceneRunning())
     {
-        if (!(CTimer::m_FrameCounter & 7) && bPlayerClimbing)
+        if (!(CTimer::m_FrameCounter & 7) && bPlayerInAir)
             FindPlayerPed();
     }
 
