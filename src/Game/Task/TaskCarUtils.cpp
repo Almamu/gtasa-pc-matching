@@ -618,7 +618,7 @@ int CCarEnterExit::ComputePassengerIndexFromCarDoor(const CVehicle &vehicle, con
 bool CCarEnterExit::IsPlayerToQuitCarEnter(const CPed &ped, const CVehicle &vehicle, const int iEnterCarStartTime,
                                            CTask *pSubTask)
 {
-    CPad *pPad = ((CPlayerPed &)ped).GetPadFromPlayer();
+    CPad *pPad = ((CPlayerPed *)&ped)->GetPadFromPlayer();
     float fTaskHeading = ped.GetCurrentHeading();
     bool bResult = false;
     bool bAtTheCar = false;

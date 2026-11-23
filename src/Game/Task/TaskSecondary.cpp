@@ -1166,7 +1166,7 @@ bool CTaskSimpleDuck::MakeAbortable(CPed *pPed, const int iPriority, const CEven
     {
         if (iPriority == ABORT_PRIORITY_URGENT && m_nShotWhizzingCounter > -1 && pEvent &&
             pEvent->GetEventType() == CEventTypes::EVENT_SHOT_FIRED_WHIZZED_BY &&
-            ((CEventEditableResponse *)pEvent)->GetResponseTaskType() ==
+            ((CEventGunShotWhizzedBy *)pEvent)->GetResponseTaskType() ==
                 CTaskTypes::TASK_SIMPLE_DUCK_WHILE_SHOTS_WHIZZING &&
             pEvent->GetSourceEntity())
         {
