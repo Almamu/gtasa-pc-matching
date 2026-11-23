@@ -856,6 +856,9 @@ LOOK_AT:
                 g_ikChainMan.LookAt("ProcPlyrWeapon", pPlayerPed, currTarget, 9999999, boneTag, NULL, false, 0.25f, 500,
                                     3, false);
             }
+            // the original's goto, not Android's `m_lastLookAtEntity = currTarget; return;` (an r15c splice): libGTASA
+            // has one store row, on a real line (895:21), which a single store gives; Android's two stores merge into
+            // a line-0 row. Android's form is also 3 bytes longer under cl
             goto SET_LAST;
         }
     }
