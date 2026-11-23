@@ -58,6 +58,8 @@
 
 // Android's macro (Camera.cpp, Ped.cpp, PedIK.cpp...): its outer brackets change how cl schedules the product, and
 // the original's conversions in this file need them
+// real name unknown: a one-column macro, as libGTASA's rows 4018:16, 5369:19 and 5370:20 put the multiply and the
+// divide in one column; named as Android names it (was written out, `x * PI / 180.0f`)
 #define DEGTORAD(x) ((x) * PI / 180.0f)
 
 // CTaskComplexSeekEntity's members, from Android's TaskSeekEntity.h: this file's copies of the

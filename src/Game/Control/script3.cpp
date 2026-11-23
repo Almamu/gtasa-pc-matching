@@ -48,6 +48,8 @@
 
 #define strcasecmp stricmp
 // SIN/COS commands: each line's operations sit at one column (5907, 5922), a macro
+// real name unknown: a one-column macro, as libGTASA's rows 5907:26 and 5922:26 put the multiply and the divide in one
+// column; named as Android names it (was `x * (PI / 180.0f)`)
 #define DEGTORAD(x) ((x) * PI / 180.0f)
 
 Int8 CRunningScript::ProcessCommands500To599(Int32 CurrCommand)

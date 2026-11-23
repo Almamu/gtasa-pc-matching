@@ -35,6 +35,8 @@
 #include "../Core/ModelIds.h"
 
 // Android's DEGTORAD: libGTASA has each conversion's operations at one column (boat.cpp:782)
+// real name unknown: a one-column macro, as libGTASA's row 782:25 puts the multiply and the divide in one column; named
+// as Android names it (was `(pHandling->fSteeringLock * PI / 180.0f)`)
 #define DEGTORAD(x) ((x) * PI / 180.0f)
 
 

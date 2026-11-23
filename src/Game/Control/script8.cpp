@@ -51,6 +51,9 @@
 #include "../Task/TaskAttack.h"
 #include <string.h>
 #include "../Core/ModelIds.h"
+// real name unknown: one-column macros, as libGTASA's rows 3767:42, 5558:20 and 5568:21 (DEGTORAD) and 1542:14 and
+// 4921:17 (RADTODEG) put the multiply and the divide in one column; named as Android names them (was
+// `x * (PI / 180.0f)`, `x * PI / 180.0f`, `x * 180.0f / PI` and Maths.h's constant, `temp_float * RADTODEG`)
 #define DEGTORAD(x) ((x) * PI / 180.0f)
 #define RADTODEG(x) ((x) * 180.0f / PI)
 

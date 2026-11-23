@@ -666,9 +666,12 @@ void CRope::Update()
                     bool bDebug = false;
                     if (bDebug)
                         DistToCam = WeightSpeed.y + WeightSpeed.x + Diff.y + WeightSpeed.z + Diff.z;
-                    // FAKEMATCH (#454): DotProduct(WeightSpeed, Diff) written out with the y term first, as in
-                    // CColSphere::IntersectRay
-                    float DotPr = WeightSpeed.y * Diff.y + WeightSpeed.x * Diff.x + WeightSpeed.z * Diff.z;
+                    // FAKEMATCH (#454): Android's DotProduct(Diff, WeightSpeed) written out (its body, Vector.h's
+                    // x, y, z order). The written term and operand order is free here (cl ranks them: y x z, x y z,
+                    // z x y and either operand first all give these bytes, oprt 2026-11-23); the inlined call (either
+                    // argument order) sums the last two terms the other way round (11 bytes at +8b9), and a bracket
+                    // round the first two terms is 11 bytes off too
+                    float DotPr = Diff.x * WeightSpeed.x + Diff.y * WeightSpeed.y + Diff.z * WeightSpeed.z;
                     if (DotPr > 0.0f)
                         WeightSpeed -= DotPr * Diff;
                     WeightSpeed += RopeBaseSpeed;
