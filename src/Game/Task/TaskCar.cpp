@@ -214,11 +214,12 @@ void CTaskComplexEnterCar::GetCameraStickModifier(CPed *pPed, float fCamDist, fl
 
 // The vehicle the camera has to keep clear of, while the ped is at or in it.
 // libGTASA's rows: an early `return NULL` for each of m_pTargetVehicle and GetSubTask() (1981:5, 1984:5), nSubTaskType
-// declared at function scope (1987:21), the test on 1990 and the vehicle's return 16 lines on (2006:10), as one
-// condition a line gives it. RV (#3296): libGTASA's test is a jump table at the keyword's column (1990:2), as Android's
-// switch is, but PC compares the types one by one in this order, which cl 13 never gives a switch (it sorts the cases
-// into a tree), so PC's is the `||` chain; r15c puts that chain's row at another column of the line (fmt, 2026-11-23;
-// was FAKEMATCH #3818, an invented bAvoid flag)
+// declared at function scope (1987:21), and one condition a line. PC compares the types one by one in this order,
+// which cl 13 never gives a switch (it sorts the cases into a tree), so PC's is the `||` chain (fmt, 2026-11-23; was
+// FAKEMATCH #3818, an invented bAvoid flag). (rvs) libGTASA's jump table sits at 1990:2: clang puts a chain it folds
+// into a switch at its first `||`, here leading the second line at the if's column. The braced return (2006:10) and
+// the closing brace (2010:1) place the rest; an r15c splice of this text gives every row. Was an RV note (fmt): with
+// the `||` at the line ends, the row was at the first one's column on the if's line
 CVehicle *CTaskComplexEnterCar::GetCameraAvoidVehicle()
 {
     if (m_pTargetVehicle == NULL)
@@ -229,23 +230,25 @@ CVehicle *CTaskComplexEnterCar::GetCameraAvoidVehicle()
 
     int nSubTaskType = GetSubTask()->GetTaskType();
 
-    if (nSubTaskType == CTaskTypes::TASK_COMPLEX_LEAVE_CAR ||
-        nSubTaskType == CTaskTypes::TASK_SIMPLE_CAR_OPEN_DOOR_FROM_OUTSIDE ||
-        nSubTaskType == CTaskTypes::TASK_SIMPLE_CAR_OPEN_LOCKED_DOOR_FROM_OUTSIDE ||
-        nSubTaskType == CTaskTypes::TASK_SIMPLE_BIKE_PICK_UP ||
-        nSubTaskType == CTaskTypes::TASK_SIMPLE_STAND_STILL ||
-        nSubTaskType == CTaskTypes::TASK_SIMPLE_CAR_QUICK_DRAG_PED_OUT ||
-        nSubTaskType == CTaskTypes::TASK_SIMPLE_CAR_SLOW_DRAG_PED_OUT ||
-        nSubTaskType == CTaskTypes::TASK_SIMPLE_CAR_SET_PED_OUT ||
-        nSubTaskType == CTaskTypes::TASK_COMPLEX_ENTER_BOAT_AS_DRIVER ||
-        nSubTaskType == CTaskTypes::TASK_SIMPLE_CAR_DRIVE_TIMED ||
-        nSubTaskType == CTaskTypes::TASK_SIMPLE_CAR_GET_IN ||
-        nSubTaskType == CTaskTypes::TASK_SIMPLE_CAR_CLOSE_DOOR_FROM_INSIDE ||
-        nSubTaskType == CTaskTypes::TASK_SIMPLE_CAR_SHUFFLE ||
-        nSubTaskType == CTaskTypes::TASK_SIMPLE_CAR_ALIGN ||
-        nSubTaskType == CTaskTypes::TASK_SIMPLE_CAR_SET_PED_IN_AS_DRIVER ||
-        nSubTaskType == CTaskTypes::TASK_SIMPLE_CAR_SET_PED_IN_AS_PASSENGER)
+    if (nSubTaskType == CTaskTypes::TASK_COMPLEX_LEAVE_CAR
+    || nSubTaskType == CTaskTypes::TASK_SIMPLE_CAR_OPEN_DOOR_FROM_OUTSIDE
+    || nSubTaskType == CTaskTypes::TASK_SIMPLE_CAR_OPEN_LOCKED_DOOR_FROM_OUTSIDE
+    || nSubTaskType == CTaskTypes::TASK_SIMPLE_BIKE_PICK_UP
+    || nSubTaskType == CTaskTypes::TASK_SIMPLE_STAND_STILL
+    || nSubTaskType == CTaskTypes::TASK_SIMPLE_CAR_QUICK_DRAG_PED_OUT
+    || nSubTaskType == CTaskTypes::TASK_SIMPLE_CAR_SLOW_DRAG_PED_OUT
+    || nSubTaskType == CTaskTypes::TASK_SIMPLE_CAR_SET_PED_OUT
+    || nSubTaskType == CTaskTypes::TASK_COMPLEX_ENTER_BOAT_AS_DRIVER
+    || nSubTaskType == CTaskTypes::TASK_SIMPLE_CAR_DRIVE_TIMED
+    || nSubTaskType == CTaskTypes::TASK_SIMPLE_CAR_GET_IN
+    || nSubTaskType == CTaskTypes::TASK_SIMPLE_CAR_CLOSE_DOOR_FROM_INSIDE
+    || nSubTaskType == CTaskTypes::TASK_SIMPLE_CAR_SHUFFLE
+    || nSubTaskType == CTaskTypes::TASK_SIMPLE_CAR_ALIGN
+    || nSubTaskType == CTaskTypes::TASK_SIMPLE_CAR_SET_PED_IN_AS_DRIVER
+    || nSubTaskType == CTaskTypes::TASK_SIMPLE_CAR_SET_PED_IN_AS_PASSENGER)
+    {
         return m_pTargetVehicle;
+    }
 
     return NULL;
 }

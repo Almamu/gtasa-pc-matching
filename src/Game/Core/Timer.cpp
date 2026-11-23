@@ -165,13 +165,20 @@ void CTimer::Suspend()
 
 void CTimer::Resume()
 {
-    if (gTimerRunning)
-    {
-        // RV (#3296): libGTASA's `time` local gives other bytes here: `UInt32 time = timerDef.GetTime();` ahead of the
-        // sum makes cl order the subtraction otherwise (rvn, 2026-11-21)
-        if (--gSuspendDepth == 0)
-            oldTimerValue = timerDef.GetTime() - suspendTimerValue + oldTimerValue;
-    }
+    if (!gTimerRunning)
+        return;
+
+    gSuspendDepth--;
+    if (gSuspendDepth != 0)
+        return;
+
+    // (rvs) libGTASA's rows: the decrement on its own line (414:15), the depth test's return at the closing brace
+    // (421:1), `time` (DWARF 419, a uint64) set at 419:16/25 and `+= time - suspendTimerValue` at 420:16/24/26, all at
+    // depth 1. An r15c splice of this text into Android's file gives those columns (the first test's one to the right:
+    // `if(`) and libGTASA's bytes. Was an RV note (rvn), whose trial declared `time` a UInt32; as the DWARF's uint64 it
+    // gives PC's bytes
+    uint64 time = timerDef.GetTime();
+    oldTimerValue += time - suspendTimerValue;
 }
 
 uint32 CTimer::GetCyclesPerMillisecond()

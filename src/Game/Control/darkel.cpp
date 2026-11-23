@@ -221,10 +221,18 @@ void CDarkel::StartFrenzy(eWeaponType ArgWeaponType, Int32 ArgTimeLimit, UInt16 
 
     CGameLogic::ClearSkip(false);
 
-    // RV (#3296): libGTASA's select (718:2) sits at a statement column, which only `RealWeaponType = ArgWeaponType;
-    // switch (ArgWeaponType) { case WEAPONTYPE_UZI_DRIVEBY: ... }` gives, but that switch gives other bytes on PC
-    // (43d3b0 differs) (sel2, 2026-11-21)
-    RealWeaponType = ArgWeaponType == WEAPONTYPE_UZI_DRIVEBY ? WEAPONTYPE_MICRO_UZI : ArgWeaponType;
+    // (rvs) libGTASA's compare and select sit at 718:2, the then-arm's closing brace, and RealWeaponType's range starts
+    // after the select ([+32,+80) R4): set in both arms. An r15c splice of this text into Android's file gives both;
+    // the old `?:` put the compare at the condition's column, Android's `= ArgWeaponType` + `if` starts the range at
+    // +0xa. Was an RV note (sel2): only a switch was known to give 718:2, and the switch isn't PC's bytes
+    if (ArgWeaponType == WEAPONTYPE_UZI_DRIVEBY)
+    {
+        RealWeaponType = WEAPONTYPE_MICRO_UZI;
+    }
+    else
+    {
+        RealWeaponType = ArgWeaponType;
+    }
 
     if (CGameLogic::IsCoopGameGoingOn())
     {
