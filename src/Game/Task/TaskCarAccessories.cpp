@@ -1173,7 +1173,7 @@ bool CTaskSimpleCarGetIn::ProcessPed(CPed *pPed)
          m_pAnim->GetAnimId() == ANIM_VEH_GETIN_REAR_LHS || m_pAnim->GetAnimId() == ANIM_VEH_GETIN_REAR_RHS) &&
         m_pAnim->GetCurrentTime() > BMX_PUSHOFF_START_FRAME / 30.0f)
     {
-        float fPushForce;
+        float fPushForce = 1.0f;
         fPushForce = BMX_PUSHOFF_FORCE_MULT * m_pTargetVehicle->m_fMass * CTimer::GetTimeStep();
         m_pTargetVehicle->ApplyMoveForce(fPushForce * m_pTargetVehicle->GetMatrix().GetForward());
     }
