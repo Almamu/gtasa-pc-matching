@@ -28,7 +28,9 @@ asm/securom/, data at the offsets the table has (securom_bytes.py). The patched 
 and any dual one the patch has no bytes for, through the pass as well, as these functions have no other asm. No game
 exe is read to build: deps/compact/gta_sa_compact.exe only says where a build differs, when it's there, down to the
 slot for what the pass writes.
---original only does the second, and leaves it in build/gta_sa.exe as well.
+--original only does the second, and leaves it in build/gta_sa.exe as well. What's done to each linked exe after ld (the
+dump's IAT, the SecuROM pass, the game's headers, the file's end) is tools/postlink.py's run(), which is also the
+post-build step for a link by LINK 7.0.
 
 --nonmatching links everything in src/, matching or not, with NONMATCHING defined, wherever it ends up, so what moves
 things around has to work: the import tables come from import libraries instead of asm/imports, the header is the linker's own, and there's nothing
@@ -1152,21 +1154,14 @@ def link_with_ld(files, output, placed, fixed, padded, extra=(), name="", as_mat
         sys.exit("link failed")
 
 
-def link(files, placed, linked, output, name=""):
-    """A matching build: linked, and given the game's headers."""
+def link(files, placed, linked, output, name="", rewritten=None, compact=None):
+    """A matching build: linked, and given what no linker gives by tools/postlink.py's passes (the dump's IAT, the
+    SecuROM pass over rewritten's functions, the game's headers, the file's end). Returns why the SecuROM pass couldn't
+    rewrite a function, for those it couldn't."""
+    import postlink
+
     link_with_ld(files, linked, placed, True, True, ["-s"], name)
-    subprocess.run([sys.executable, os.path.join(ROOT, "tools", "fix-pe-header.py"), linked, HEADER, output], check=True)
-    # ld keeps the uninitialised data, which the game's headers don't say the file has
-    pe = struct.unpack_from("<I", open(HEADER, "rb").read(), 0x3c)[0]
-    with open(output, "rb+") as f:
-        header = f.read(0x1000)
-        count = struct.unpack_from("<H", header, pe + 6)[0]
-        table = pe + 24 + struct.unpack_from("<H", header, pe + 20)[0]
-        ends = []
-        for i in range(count):
-            size, raw = struct.unpack_from("<II", header, table + i * 40 + 16)
-            ends.append(raw + size)
-        f.truncate(max(ends))
+    return postlink.run(linked, linked[:-4] + ".map", output, rewritten, compact)
 
 
 def import_libraries():
@@ -1298,8 +1293,7 @@ def main():
     if "--link-only" not in sys.argv:
         assemble(common)
     compact = read_original()
-    link(files, placed, REFERENCE_LINK, REFERENCE)
-    failed = securom.apply(REFERENCE, REFERENCE_LINK[:-4] + ".map", rewritten, securom.function_sizes(), compact)
+    failed = link(files, placed, REFERENCE_LINK, REFERENCE, rewritten=rewritten, compact=compact)
     for address, why in sorted(failed.items()):
         print(f"the SecuROM pass can't rewrite {address:x}: {why}")
     matches = compare(REFERENCE, TARGET, read_original) and not failed
@@ -1308,8 +1302,7 @@ def main():
     if original_only:
         shutil.copyfile(REFERENCE, OUTPUT)
     else:
-        link(files, patched_placed, PATCHED_LINK, OUTPUT, "patched")
-        failed = securom.apply(OUTPUT, PATCHED_LINK[:-4] + ".map", patched_rewritten, securom.function_sizes(), compact)
+        failed = link(files, patched_placed, PATCHED_LINK, OUTPUT, "patched", patched_rewritten, compact)
         for address, why in sorted(failed.items()):
             print(f"the SecuROM pass can't rewrite {address:x} in the patched build: {why}")
         if not compare(OUTPUT, PATCHED_TARGET, patched_original) or failed:

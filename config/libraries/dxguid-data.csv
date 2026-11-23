@@ -1,13 +1,1 @@
 address,label,member,section,symbol,size,fill
-858438,,obj\i386\dxguid.obj,253,_IID_IDirectPlay,16,00
-858448,,obj\i386\dxguid.obj,254,_DPSPGUID_MODEM,16,00
-858458,,obj\i386\dxguid.obj,255,_DPSPGUID_SERIAL,16,00
-858468,,obj\i386\dxguid.obj,256,_DPSPGUID_TCPIP,16,00
-858478,,obj\i386\dxguid.obj,257,_DPSPGUID_IPX,16,00
-858488,,obj\i386\dxguid.obj,258,_CLSID_DirectPlay,16,00
-858498,,obj\i386\dxguid.obj,259,_IID_IDirectPlay4A,16,00
-8584a8,,obj\i386\dxguid.obj,260,_IID_IDirectPlay4,16,00
-8584b8,,obj\i386\dxguid.obj,261,_IID_IDirectPlay3A,16,00
-8584c8,,obj\i386\dxguid.obj,262,_IID_IDirectPlay3,16,00
-8584d8,,obj\i386\dxguid.obj,263,_IID_IDirectPlay2A,16,00
-8584e8,,obj\i386\dxguid.obj,264,_IID_IDirectPlay2,16,00

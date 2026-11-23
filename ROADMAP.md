@@ -64,6 +64,18 @@ generated linker script, and several post-link passes. The goal is a build that 
     placed, no SecuROM pass, no unresolved names), and `--check` compares it with ld's non-matching exe (#3749): every
     input section the same but for pointers that moved, which is a check before each pull request (#3757).
 - Reduce the post-link passes (the SecuROM step, the import table) to what an IDE can run as a post-build step.
+  **Done as one step (2026-11-23, #3737; [ide/README.md](ide/README.md#the-post-build-step)):** `tools/postlink.py
+  IN_EXE MAP OUT_EXE [--patched]` runs the passes in order on any linked exe and its map, ld's or LINK's: the dump's
+  IAT (`tools/iat.py`), the SecuROM pass, the game's headers, and the file's end. `build.py` calls it, and one link
+  gives both exes, the compact one without `--patched` and the patched one with it. On LINK's output (`link7.py`,
+  plain) today:
+  - The SecuROM pass rewrites all 204 functions where LINK put them (185 elsewhere than the original's address),
+    sizing cl's code from the objects. 41 slots come out as the compact exe's bytes, where none were before the pass.
+  - The header pass applies, but the game's headers describe another layout: LINK's sections start 0x1000 later than the original's from `_rwcseg` on, 0x3000 from `.data`.
+  - The IAT pass refuses the link: KERNEL32's imports and USER32's (55 slots) come in another order than the
+    original's. A DLL's IAT is in the order LINK pulls its import members, so that follows the objects' references, as
+    the library members' order does.
+  What's left needs LINK to match first.
 - Keep `tools/build.py` as the reference build and the checker until the new build matches on its own.
 - Separate the tools that are only for decompiling (try-func, data-rows, data-map, …) from the ones the build needs.
 
