@@ -5164,15 +5164,24 @@ void CVehicle::KillPedsGettingInVehicle()
             if (!pPed->m_nPedFlags.bInVehicle && !pPed->GetUsesCollision())
             {
                 CVehicle *pVehicle = NULL;
+                // the driver's task has its own arm and cast: libGTASA's unit has an unreferenced
+                // CTaskComplexEnterCarAsDriver * DIE, and its rows put the passenger arm's test one level deeper
                 CTask *pTask =
                     pPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER);
-                if (pTask == NULL)
-                    pTask = pPed->GetPedIntelligence()->FindTaskActiveByType(
-                        CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER);
                 if (pTask)
                 {
-                    CTaskComplexEnterCarAsPassenger *pTaskEnterCar = (CTaskComplexEnterCarAsPassenger *)pTask;
+                    CTaskComplexEnterCarAsDriver *pTaskEnterCar = (CTaskComplexEnterCarAsDriver *)pTask;
                     pVehicle = pTaskEnterCar->GetTargetVehicle();
+                }
+                else
+                {
+                    pTask = pPed->GetPedIntelligence()->FindTaskActiveByType(
+                        CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER);
+                    if (pTask)
+                    {
+                        CTaskComplexEnterCarAsPassenger *pTaskEnterCar = (CTaskComplexEnterCarAsPassenger *)pTask;
+                        pVehicle = pTaskEnterCar->GetTargetVehicle();
+                    }
                 }
 
                 if (pVehicle == this)
