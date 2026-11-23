@@ -265,9 +265,9 @@ class CTaskComplexLeaveAnyCar : public CTaskComplex
     bool m_bSensibleLeaveCar;
     bool m_bForcePedOut;
 public:
-    CTaskComplexLeaveAnyCar(const int iDelayTime, const bool bSensibleLeaveCar, const bool bForcePedOut)
+    CTaskComplexLeaveAnyCar(const int iDelayTime, const bool bLeaveSensibly, const bool bForcePedOut)
         : m_iDelayTime(iDelayTime),
-          m_bSensibleLeaveCar(bSensibleLeaveCar),
+          m_bSensibleLeaveCar(bLeaveSensibly),
           m_bForcePedOut(bForcePedOut)
     {
     }
@@ -740,8 +740,8 @@ class CTaskComplexCarDriveMissionKillPed : public CTaskComplexCarDriveMission
 {
 public:
     // inline, as in Android, with a copy that the bigger callers call
-    CTaskComplexCarDriveMissionKillPed(CVehicle *pVehicle, CEntity *pTargetEntity)
-        : CTaskComplexCarDriveMission(pVehicle, pTargetEntity, CAutoPilot::MISSION_KILLPED_FARAWAY,
+    CTaskComplexCarDriveMissionKillPed(CVehicle *pVehicle, CEntity *pTargetPed)
+        : CTaskComplexCarDriveMission(pVehicle, pTargetPed, CAutoPilot::MISSION_KILLPED_FARAWAY,
                                       CAutoPilot::DRIVINGMODE_PLOUGHTHROUGH, 40.0f)
     {
     }
