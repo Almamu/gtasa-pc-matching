@@ -31,9 +31,6 @@ public:
     static void InitCdSystem();
     static void InitCd();
     static int GetErrorReadWrite(int32 FileHandle);
-    // libGTASA's DWARF declares it (fileMgr.h:102) and no unit of libGTASA defines it; it pays for the count-fragile
-    // units' header moves (#3499)
-    static char *GetRootDirectory();
     static int32 GetCdError();
     static const char *GetCdErrorString(int32 err);
     static bool GetCdFile(const char *pFilename, uint32 &posn, uint32 &size);
