@@ -3835,7 +3835,7 @@ bool CTaskSimpleGunControl::ProcessPed(CPed *pPed)
     CTaskSimpleUseGun *pTaskUseGun;
     if (m_bIsFinished)
     {
-        if (pTaskUseGun = pPed->GetPedIntelligence()->GetTaskUseGun())
+        if ((pTaskUseGun = pPed->GetPedIntelligence()->GetTaskUseGun()))
             pTaskUseGun->StartCountDown(4, true);
         if (pPed->m_nPedFlags.bIsDucking && pPed->GetPedIntelligence()->GetTaskDuck(true))
             pPed->GetPedIntelligence()->GetTaskDuck(true)->ForceStopMove();

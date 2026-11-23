@@ -66,8 +66,7 @@ bool8 InteriorManager_c::GetBoundingBox(CEntity *pEntity, CVector *pCorners)
         {
             if (pInteriorGroup->m_pInteriors[i])
             {
-                pFurnEntity = pInteriorGroup->m_pInteriors[i]->GetFurnitureEntity(pEntity);
-                if (pFurnEntity)
+                if ((pFurnEntity = pInteriorGroup->m_pInteriors[i]->GetFurnitureEntity(pEntity)))
                     return pInteriorGroup->m_pInteriors[i]->GetBoundingBox(pFurnEntity, pCorners);
             }
         }
