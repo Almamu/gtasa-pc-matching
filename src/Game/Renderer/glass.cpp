@@ -446,7 +446,7 @@ void CGlass::GeneratePanesForWindow(UInt32 TypeOfAccident, CVector BaseCoors, CV
         for (SideIndex = 0; SideIndex < SideRepetitions; SideIndex++)
         {
             UpAlongVector = UpLength * UpIndex / UpRepetitions;
-            SideAlongVector = SideLength * SideIndex / SideRepetitions;
+            SideAlongVector = SideIndex * SideLength / SideRepetitions;
 
             for (Segment = 0; Segment < 5; Segment++)
             {

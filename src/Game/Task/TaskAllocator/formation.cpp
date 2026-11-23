@@ -440,7 +440,7 @@ void CFormation::DistributeDestinations_CoverPoints(CPedList *pPedList, CVector 
                 if (PointDistToTarget <= PedDistToTarget + 1.0f)
                 {
                     float DistFromPedToPoint = (pPed->GetPosition() - m_Destinations.m_aPoints[Point]).Magnitude2D();
-                    float Wastage = (PointDistToTarget + DistFromPedToPoint - PedDistToTarget) / PedDistToTarget;
+                    float Wastage = (DistFromPedToPoint + PointDistToTarget - PedDistToTarget) / PedDistToTarget;
                     float Suitability = 1.0f - Wastage;
 
                     if (Suitability > BestSuitability)

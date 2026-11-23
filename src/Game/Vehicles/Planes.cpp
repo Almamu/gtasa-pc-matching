@@ -1612,7 +1612,7 @@ void CPlane::FindPlaneCreationCoors(CVector *pCoors, CVector *pTargetCoors, floa
         pCoors->y += CreateDist * CMaths::Sin(RandomAngle);
         pCoors->z = *pFlightHeight + pCoors->z;
         *pTargetCoors = FindPlayerCoors();
-        *pTargetCoors += ((CGeneral::GetRandomNumber() & 31) + 20.0f) * TheCamera.m_cameraMatrix.GetForward();
+        *pTargetCoors += (20.0f + (CGeneral::GetRandomNumber() & 31)) * TheCamera.m_cameraMatrix.GetForward();
         pTargetCoors->z += *pFlightHeight;
         *pPlaneOrientation = CGeneral::GetATanOfXY(pTargetCoors->x - pCoors->x, pTargetCoors->y - pCoors->y);
 

@@ -1783,7 +1783,7 @@ void CRunningScript::CharInAngledAreaCheckCommand(Int32 CurrCommand)
     while (RadiansBetweenPoints1and4 > TWOPI)
         RadiansBetweenPoints1and4 -= TWOPI;
 
-    TargetX3 = TargetX2 + (DistanceFrom1To4 * CMaths::Sin(RadiansBetweenPoints1and4));
+    TargetX3 = (DistanceFrom1To4 * CMaths::Sin(RadiansBetweenPoints1and4)) + TargetX2;
     TargetY3 = TargetY2 + (-DistanceFrom1To4 * CMaths::Cos(RadiansBetweenPoints1and4));
 
     TargetX4 = TargetX1 + (DistanceFrom1To4 * CMaths::Sin(RadiansBetweenPoints1and4));
@@ -1964,7 +1964,7 @@ void CRunningScript::ObjectInAngledAreaCheckCommand(Int32 CurrCommand)
     while (RadiansBetweenPoints1and4 > TWOPI)
         RadiansBetweenPoints1and4 -= TWOPI;
 
-    TargetX3 = TargetX2 + (DistanceFrom1To4 * CMaths::Sin(RadiansBetweenPoints1and4));
+    TargetX3 = (DistanceFrom1To4 * CMaths::Sin(RadiansBetweenPoints1and4)) + TargetX2;
     TargetY3 = TargetY2 + (-DistanceFrom1To4 * CMaths::Cos(RadiansBetweenPoints1and4));
 
     TargetX4 = TargetX1 + (DistanceFrom1To4 * CMaths::Sin(RadiansBetweenPoints1and4));
@@ -2108,7 +2108,7 @@ void CRunningScript::FlameInAngledAreaCheckCommand(Int32 CurrCommand)
     while (RadiansBetweenPoints1and4 > TWOPI)
         RadiansBetweenPoints1and4 -= TWOPI;
 
-    TargetX3 = TargetX2 + (DistanceFrom1To4 * CMaths::Sin(RadiansBetweenPoints1and4));
+    TargetX3 = (DistanceFrom1To4 * CMaths::Sin(RadiansBetweenPoints1and4)) + TargetX2;
     TargetY3 = TargetY2 + (-DistanceFrom1To4 * CMaths::Cos(RadiansBetweenPoints1and4));
 
     TargetX4 = TargetX1 + (DistanceFrom1To4 * CMaths::Sin(RadiansBetweenPoints1and4));

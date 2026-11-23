@@ -5037,7 +5037,7 @@ void CVehicle::InflictDamage(CEntity *pInflictor, eWeaponType WeaponUsed, float 
 
             if (WeaponUsed == WEAPONTYPE_EXPLOSION)
             {
-                DelayedExplosion = (CGeneral::GetRandomNumber() & 2047) + 1000;
+                DelayedExplosion = 1000 + (CGeneral::GetRandomNumber() & 2047);
                 pDelayedExplosionInflictor = pInflictor;
                 if (pInflictor)
                     pInflictor->RegisterReference(&pDelayedExplosionInflictor);
@@ -6551,7 +6551,7 @@ void CVehicle::DoBoatSplashes(float fForceMag)
 
                 uint8 alpha = mult * 128.0f;
                 alpha = MIN(alpha, 64);
-                float size = mult * 10.0f + 0.75f;
+                float size = 0.75f + mult * 10.0f;
                 float life = 0.3f + mult * 2.0f;
                 life *= CGeneral::GetRandomNumberInRange(0.8f, 1.2f);
 
@@ -7060,8 +7060,8 @@ uint32 CVehicle::AddSingleWheelParticles(tWheelState nWheelState, uint32 nWheelS
             }
             float absGasPedal = CMaths::Abs(m_fGasPedal);
             RwV3d vel;
-            vel.x = CGeneral::GetRandomNumberInRange(0.0f, absGasPedal * m_vecMoveSpeed.x * -30.0f);
-            vel.y = CGeneral::GetRandomNumberInRange(0.0f, absGasPedal * m_vecMoveSpeed.y * -30.0f);
+            vel.x = CGeneral::GetRandomNumberInRange(0.0f, m_vecMoveSpeed.x * absGasPedal * -30.0f);
+            vel.y = CGeneral::GetRandomNumberInRange(0.0f, m_vecMoveSpeed.y * absGasPedal * -30.0f);
             // the macro's inner pair of brackets keeps the two factors apart, and its outer pair leaves the
             // pseudo-instruction that puts the three colour stores below a cycle ahead of the integer instructions they
             // share cycles with

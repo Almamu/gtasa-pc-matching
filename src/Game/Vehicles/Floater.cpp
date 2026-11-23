@@ -566,7 +566,7 @@ void cBuoyancy::AddSplashParticles(CPhysical *pPhysical, CVector pos1, CVector p
 
             CVector forward = pPhysical->GetMatrix().GetForward();
             float angle = CGeneral::GetAngleBetweenPoints(forward.x, forward.y, 0.0f, 0.0f);
-            angle = CGeneral::LimitAngle(angle) + 180.0f;
+            angle = 180.0f + CGeneral::LimitAngle(angle);
 
             FxPrtMult_c fxMultsWake(1.0f, 1.0f, 1.0f, 0.2f, 0.4f, 0.0f, 0.5f);
             CVector velWake(0.0f, 0.0f, 0.0f);

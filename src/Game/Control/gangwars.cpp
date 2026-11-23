@@ -1111,7 +1111,7 @@ bool CGangWars::CreateDefendingGroup(Int32 Ferocity)
                                                                 CreationCoors.z + 2.0f, NULL, NULL) +
                                   1.0f;
 
-                CPed *pPed = new CCivilianPed((ePedType)(Gang1 + PEDTYPE_GANG1), MI);
+                CPed *pPed = new CCivilianPed((ePedType)(PEDTYPE_GANG1 + Gang1), MI);
                 pPed->SetPosition(CreationCoors);
                 float Heading = Enemy * TWOPI / EnemyPedsInAttack;
                 pPed->SetDesiredHeading(Heading);
@@ -1192,7 +1192,7 @@ bool CGangWars::CreateDefendingGroup(Int32 Ferocity)
         PickupCoors.x += CGeneral::GetRandomNumberInRange(-2.0f, 2.0f);
         PickupCoors.y += CGeneral::GetRandomNumberInRange(-2.0f, 2.0f);
         PickupCoors.z =
-            CWorld::FindGroundZFor3DCoord(PickupCoors.x, PickupCoors.y, PickupCoors.z + 1.0f, NULL, NULL) + 0.75f;
+            0.75f + CWorld::FindGroundZFor3DCoord(PickupCoors.x, PickupCoors.y, PickupCoors.z + 1.0f, NULL, NULL);
         CPickups::GenerateNewOne(PickupCoors,
                                  (CGeneral::GetRandomNumber() & 1) ? MI_PICKUP_HEALTH : MI_PICKUP_BODYARMOUR, 5, 0, 0,
                                  false, NULL);

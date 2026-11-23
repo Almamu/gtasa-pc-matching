@@ -1088,7 +1088,7 @@ bool CGarage::IsEntityEntirelyOutside(CEntity *pEntity, float Margin)
         {
             Center = pEntity->GetMatrix() * pColData->GetSphere(ColSphere).m_vecCentre;
 
-            if (IsPointInsideGarage(Center, pColData->GetSphere(ColSphere).m_fRadius + Margin))
+            if (IsPointInsideGarage(Center, Margin + pColData->GetSphere(ColSphere).m_fRadius))
                 return false;
         }
     }
@@ -1154,7 +1154,7 @@ bool CGarage::EntityHasASphereWayOutsideGarage(CEntity *pEntity, float Margin)
     {
         Center = pEntity->GetMatrix() * pColData->GetSphere(ColSphere).m_vecCentre;
 
-        if (!IsPointInsideGarage(Center, pColData->GetSphere(ColSphere).m_fRadius + Margin))
+        if (!IsPointInsideGarage(Center, Margin + pColData->GetSphere(ColSphere).m_fRadius))
             return true;
     }
     return false;
@@ -1649,8 +1649,8 @@ void CGarage::FindDoorsWithGarage(CObject **ppDoor1, CObject **ppDoor2)
     float Dist1 = 99999.9f;
     float Dist2 = 99999.9f;
     CVector TestCoors = CVector(BaseX, BaseY, BaseZ);
-    TestCoors += CVector(Delta1X, Delta1Y, 0.0f) * (Delta1Length * 0.5f);
-    TestCoors += CVector(Delta2X, Delta2Y, 0.0f) * (Delta2Length * 0.5f);
+    TestCoors += CVector(Delta1X, Delta1Y, 0.0f) * (0.5f * Delta1Length);
+    TestCoors += CVector(Delta2X, Delta2Y, 0.0f) * (0.5f * Delta2Length);
 
     CObjectPool &ObjectPool = CPools::GetObjectPool();
     CObject *pObj;

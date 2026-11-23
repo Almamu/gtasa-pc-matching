@@ -94,8 +94,8 @@ void CBirds::CreateNumberOfBirds(CVector CreationCoors, CVector TargetCoors, Int
                 case SEAGULL:
                     pBird->DesiredSpeed = FlightDir * (RandomSpeed * 0.02f + 4.0f);
                     pBird->Speed = pBird->DesiredSpeed;
-                    pBird->R = pBird->G = pBird->B = (CGeneral::GetRandomNumber() & 63) + 80;
-                    pBird->WingR = pBird->WingG = pBird->WingB = (CGeneral::GetRandomNumber() & 63) + 180;
+                    pBird->R = pBird->G = pBird->B = 80 + (CGeneral::GetRandomNumber() & 63);
+                    pBird->WingR = pBird->WingG = pBird->WingB = 180 + (CGeneral::GetRandomNumber() & 63);
                     pBird->Scale = CGeneral::GetRandomNumberInRange(0.8f, 1.2f);
                     pBird->FlapTime = 1000 - 12 * RandomSpeed;
                     break;
