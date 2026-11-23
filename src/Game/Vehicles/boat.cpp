@@ -709,7 +709,7 @@ void CBoat::Render()
     }
 
     bool bDoSecondPoly = false;  // unused
-    if (m_nModelIndex == MODEL_COASTG)
+    if (GetModelIndex() == MODEL_COASTG)
     {
         RwIm3DVertexSetPos(&KeepWaterOutVertices[0], -1.087f, 0.831f, 0.381f);
         RwIm3DVertexSetPos(&KeepWaterOutVertices[1], 1.087f, 0.831f, 0.381f);
