@@ -59,7 +59,11 @@ accessor for the member: `_IsLocTriVisible`'s `GetInverseMatrix()`/`GetMirrorInv
 224) and `LoadSettings`' `CRenderer::SetLodDistanceScale` (Frontend_PC.cpp:330). aud35 (#3963) found more for both.
 libGTASA's own CMenuManager writes `ms_lodDistScale` through the setter, with inlined `SetLodDistanceScale` records at
 Frontend.cpp:2203 and 2637. The two-test idiom in `_IsLocTriVisible` is the one in the `CCamera::IsSphereVisible(posn,
-radius)` inline of Android's Camera.h.
+radius)` inline of Android's Camera.h. That inline (Android's Camera.h:932, 935) passes `&GetInverseMatrix()` and
+`&GetMirrorInverseMatrix()`, and came in with d5c3ecf, "IsSphereVisible as the DWARF shows it". So the access level
+alone doesn't back a PC-only accessor. The class's own mobile code using it, or a DWARF-backed inline of that class
+using it for that member, does
+([11-23-1817](2026-11-23-1817-a-file-local-body-for-a-header-inline-is-backed-only-while-that-file-is-its-only-user-so-a-second-user-tags-the-copies-and-keeps-the-reads.md)).
 
 The other 290 forbidden accesses stay as they are, and `final.tsv` in the same folder lists them all. In 101
 `m_cameraMatrix` sites no column lies right of the member, so nothing shows its length. `CScriptedBrainTaskStoreEntry`'s
