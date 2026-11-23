@@ -2315,17 +2315,17 @@ void RenderBuffer::RenderStuffInBuffer()
     ClearRenderBuffer();
 }
 
-// PC writes out MAX(ForwardX, -SideY) at each call, where Android keeps it in Size, and has COLMISSIONMARKER's
-// values as constants
+// PC writes out MAX(ForwardX, -SideY) at each call, where Android keeps it in Size
 void CShadows::RenderIndicatorShadow(UInt32 ID, UInt8 Type, RwTexture *pTexture, CVector *pCoors, float ForwardX,
                                      float ForwardY, float SideX, float SideY, Int16 Brightness)
 {
     CVector Pos = *pCoors;
-    C3dMarkers::PlaceMarkerSet(ID, MARKER3D_CYLINDER2, Pos, MAX(ForwardX, -SideY) * 0.8f, 255, 0, 0, 255, 2048, 0.2f,
-                               0);
-    C3dMarkers::PlaceMarkerSet(ID, MARKER3D_CYLINDER2, Pos, MAX(ForwardX, -SideY) * 0.9f, 255, 0, 0, 255, 2048, 0.2f,
-                               0);
-    C3dMarkers::PlaceMarkerSet(ID, MARKER3D_CYLINDER2, Pos, MAX(ForwardX, -SideY), 255, 0, 0, 255, 2048, 0.2f, 0);
+    C3dMarkers::PlaceMarkerSet(ID, MARKER3D_CYLINDER2, Pos, MAX(ForwardX, -SideY) * 0.8f, COLMISSIONMARKER.red,
+                               COLMISSIONMARKER.green, COLMISSIONMARKER.blue, 255, 2048, 0.2f, 0);
+    C3dMarkers::PlaceMarkerSet(ID, MARKER3D_CYLINDER2, Pos, MAX(ForwardX, -SideY) * 0.9f, COLMISSIONMARKER.red,
+                               COLMISSIONMARKER.green, COLMISSIONMARKER.blue, 255, 2048, 0.2f, 0);
+    C3dMarkers::PlaceMarkerSet(ID, MARKER3D_CYLINDER2, Pos, MAX(ForwardX, -SideY), COLMISSIONMARKER.red,
+                               COLMISSIONMARKER.green, COLMISSIONMARKER.blue, 255, 2048, 0.2f, 0);
 }
 
 void CShadows::AffectColourWithLighting(uint8 shadowType, uint8 lightingMult, uint8 origR, uint8 origG, uint8 origB,
