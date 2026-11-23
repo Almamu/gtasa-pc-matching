@@ -13,7 +13,7 @@ address,source,symbol,size,fill
 859c44,src/Game/Control/replay.cpp,__real@3cc8f5c3,4,00
 859c48,src/Game/Control/replay.cpp,__real@3903126f,4,00
 859c4c,src/Game/Control/replay.cpp,??_C@_06HKLMGKGE@REPLAY?$AA@,8,00
-859c54,src/Game/Control/replay.cpp,??_C@_07BHHKPFKC@GtaSA29?$AA@,12,00
+859c54,src/Game/Control/replay.cpp,??_C@_08DIMPLIDB@GtaSA29?$AA?$AA@,12,00
 859c60,src/Game/Control/replay.cpp,??_C@_0L@KNBHIOCD@replay?4rep?$AA@,12,00
 88eb6c,src/Game/Control/replay.cpp,?Extract@CPacketVehicleUpdate@@QAEXPAVCVehicle@@M@Z,44,00
 88eb98,src/Game/Control/replay.cpp,?ProcessPedUpdate@CReplay@@SAXPAVCPed@@MPAVCAddressInReplayBuffer@@@Z,44,00
