@@ -926,7 +926,8 @@ void CVisibilityPlugins::SetRenderWareCamera(RwCamera *pCamera)
 
 RwBool CVisibilityPlugins::IsAtomicVisible(RpAtomic *pAtomic)
 {
-    RwSphere sphere = *RpAtomicGetBoundingSphere(pAtomic);
+    RwSphere sphere;
+    sphere = *RpAtomicGetBoundingSphere(pAtomic);
     RwV3dTransformPoints(&sphere.center, &sphere.center, 1, RwFrameGetMatrix(RpAtomicGetFrame(pAtomic)));
     return RwCameraFrustumTestSphere(ms_pCamera, &sphere) != rwSPHEREOUTSIDE;
 }
