@@ -1313,7 +1313,7 @@ void CBulletTraces::Render()
             offsetVec.Normalise();
 
             uint32 lifeTime = CTimer::GetTimeInMilliseconds() - aTraces[i].TimeCreated;
-            float lifeRatio = (float)lifeTime / (float)aTraces[i].LifeTime;
+            float lifeRatio = lifeTime / (float)aTraces[i].LifeTime;
             float invLifeRatio = 1.0f - lifeRatio;
 
             float traceAlpha = aTraces[i].Opaqueness * invLifeRatio;

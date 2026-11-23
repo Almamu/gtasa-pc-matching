@@ -1147,12 +1147,12 @@ Int8 CRunningScript::ProcessCommands2100To2199(Int32 CurrCommand)
         return 0;
     case COMMAND_CREATE_BIRDS:
         CollectParameters(8);
-        NewX = (float)ScriptParams[0];
-        NewY = (float)ScriptParams[1];
-        NewZ = (float)ScriptParams[2];
-        XComponent = (float)ScriptParams[3];
-        YComponent = (float)ScriptParams[4];
-        ZComponent = (float)ScriptParams[5];
+        NewX = ScriptParams[0];
+        NewY = ScriptParams[1];
+        NewZ = ScriptParams[2];
+        XComponent = ScriptParams[3];
+        YComponent = ScriptParams[4];
+        ZComponent = ScriptParams[5];
         TempVec = CVector(NewX, NewY, NewZ);
         vecTarget = CVector(XComponent, YComponent, ZComponent);
         CBirds::CreateNumberOfBirds(TempVec, vecTarget, ScriptParams[6], ScriptParams[7], false);

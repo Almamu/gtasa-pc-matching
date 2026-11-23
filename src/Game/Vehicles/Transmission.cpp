@@ -30,7 +30,7 @@ void cTransmission::InitGearRatios()
 
     memset(m_GearRatio, 0, sizeof(m_GearRatio));
 
-    float fGearFraction = 1.0f / m_nNumberOfGears;
+    float fGearFraction = 1.0f / (float)m_nNumberOfGears;
 
     // libGTASA's DWARF lists it before `this`: a function-local static (L60)
     static float FIRST_GEAR_EXTRA_VEL = 0.5f;
