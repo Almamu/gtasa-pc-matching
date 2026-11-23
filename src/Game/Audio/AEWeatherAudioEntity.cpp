@@ -106,15 +106,17 @@ void CAEWeatherAudioEntity::Service()
         fNewRainVolume = -100.0f;
     else
     {
-        m_sfRainVolume = m_sfRainVolume > -50.0f ? m_sfRainVolume : -50.0f;
+        // MAX and MIN as macros here and at the two steps below: libGTASA's rows 205, 217 and 219 have no column for
+        // the compare (written out, each compare adds one)
+        m_sfRainVolume = MAX(m_sfRainVolume, -50.0f);
         fNewRainVolume = m_pAudioEventVolumes[AUDIO_EVENT_RAIN] +
                          CMaths::Log10((CWeather::Rain - 0.2f > 0.0f ? CWeather::Rain - 0.2f : 0.0f) / 0.8f) * 20.0f;
     }
 
     if (fNewRainVolume < m_sfRainVolume)
-        m_sfRainVolume = m_sfRainVolume - 0.5f > fNewRainVolume ? m_sfRainVolume - 0.5f : fNewRainVolume;
+        m_sfRainVolume = MAX(m_sfRainVolume - 0.5f, fNewRainVolume);
     else if (fNewRainVolume > m_sfRainVolume)
-        m_sfRainVolume = m_sfRainVolume + 0.5f < fNewRainVolume ? m_sfRainVolume + 0.5f : fNewRainVolume;
+        m_sfRainVolume = MIN(m_sfRainVolume + 0.5f, fNewRainVolume);
 
     if (fNewRainVolume == -100.0f && m_sfRainVolume <= -50.0f)
     {
@@ -275,7 +277,8 @@ void CAEWeatherAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
                 CMaths::Log10(fLinearVolume + (1.0f - fLinearVolume) * (PlayTime - FadeInMs) / 200.0f) * 20.0f);
         }
         else
-            pSound->SetEmittedVolume(fEventVolume < 0.0f ? fEventVolume : 0.0f);
+            // MIN: libGTASA's row 365 has one column (written out, the compare adds one)
+            pSound->SetEmittedVolume(MIN(fEventVolume, 0.0f));
         return;
     }
     else if (pSound->GetAudioEvent() == AE_WEATHER_SOUND_WIND_LEFT ||

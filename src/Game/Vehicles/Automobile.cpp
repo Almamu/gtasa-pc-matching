@@ -6061,9 +6061,11 @@ void CAutomobile::DoHeliDustEffect(float power, float radiusMult)
                 playTime = playTime * playTime;
 
                 if (playTime > m_heliDustRatio)
-                    m_heliDustRatio = m_heliDustRatio + 0.04f < playTime ? m_heliDustRatio + 0.04f : playTime;
+                    // MIN and MAX: libGTASA's rows 11922 and 11926 have one column each (written out, the compare adds
+                    // one)
+                    m_heliDustRatio = MIN(m_heliDustRatio + 0.04f, playTime);
                 else if (playTime < m_heliDustRatio)
-                    m_heliDustRatio = m_heliDustRatio - 0.04f > playTime ? m_heliDustRatio - 0.04f : playTime;
+                    m_heliDustRatio = MAX(m_heliDustRatio - 0.04f, playTime);
 
                 m_fxSysHeliDust->SetConstTime(true, m_heliDustRatio);
 

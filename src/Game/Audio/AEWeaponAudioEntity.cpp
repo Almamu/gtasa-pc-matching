@@ -714,7 +714,9 @@ void CAEWeaponAudioEntity::PlayGunSounds(CPhysical *pParentPhysical, Int16 DryFi
         fNormalisedDistance = vRelativePosition.Magnitude() / fTailRolloffFactor;
         fTailVolume = fEventVolume - 20.0f + CAEAudioEnvironment::GetDistanceAttenuation(fNormalisedDistance);
 
-        ScratchSound.Initialise(SND_BANK_SLOT_WEAPON_GEN, TailID, this, vLeft, fTailVolume < 0.0f ? fTailVolume : 0.0f,
+        // MIN: libGTASA's row 1005 has no column for the compare (3, 16, 74, as the macro gives; written out, the
+        // compare adds one). The vRight call below reuses the value, so its row can't tell the two apart
+        ScratchSound.Initialise(SND_BANK_SLOT_WEAPON_GEN, TailID, this, vLeft, MIN(fTailVolume, 0.0f),
                                 fTailRolloffFactor,
                                 fFrequencyScalingFactorL, 1.0f, 0, 0x1405, 0.0f, 0);
         if (AudioEvent == AUDIO_EVENT_WEAPON_FIRE_MINIGUN_AMMO)

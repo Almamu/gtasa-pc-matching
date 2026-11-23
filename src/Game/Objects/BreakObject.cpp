@@ -411,23 +411,27 @@ void BreakObject_c::SetBreakInfo(BreakInfo_t *pInfo, int32 breakStyle)
             lastNonFXAmbB = AmbientLightColourForFrame.blue * 255.0f;
         }
 
-        m_groups[groupId].m_tris[triId].m_col[0].red = CMaths::Min(255.0f, lastNonFXAmbR + matR * pInfo->preLitCols[v1 * 4 + 0]);
+        // MIN, not CMaths::Min (all nine): libGTASA's DWARF has no inlined call in this function, and each of its rows
+        // (876-886) has the load, multiply, add, vmin and conversion at one column (59). That column is 7 to the right
+        // of where the value starts, so something 7 characters long, such as a cast, comes before the macro there; what
+        // it is can't be told
+        m_groups[groupId].m_tris[triId].m_col[0].red = MIN(255.0f, lastNonFXAmbR + matR * pInfo->preLitCols[v1 * 4 + 0]);
         m_groups[groupId].m_tris[triId].m_col[0].green =
-            CMaths::Min(255.0f, lastNonFXAmbG + matG * pInfo->preLitCols[v1 * 4 + 1]);
+            MIN(255.0f, lastNonFXAmbG + matG * pInfo->preLitCols[v1 * 4 + 1]);
         m_groups[groupId].m_tris[triId].m_col[0].blue =
-            CMaths::Min(255.0f, lastNonFXAmbB + matB * pInfo->preLitCols[v1 * 4 + 2]);
+            MIN(255.0f, lastNonFXAmbB + matB * pInfo->preLitCols[v1 * 4 + 2]);
 
-        m_groups[groupId].m_tris[triId].m_col[1].red = CMaths::Min(255.0f, lastNonFXAmbR + matR * pInfo->preLitCols[v2 * 4 + 0]);
+        m_groups[groupId].m_tris[triId].m_col[1].red = MIN(255.0f, lastNonFXAmbR + matR * pInfo->preLitCols[v2 * 4 + 0]);
         m_groups[groupId].m_tris[triId].m_col[1].green =
-            CMaths::Min(255.0f, lastNonFXAmbG + matG * pInfo->preLitCols[v2 * 4 + 1]);
+            MIN(255.0f, lastNonFXAmbG + matG * pInfo->preLitCols[v2 * 4 + 1]);
         m_groups[groupId].m_tris[triId].m_col[1].blue =
-            CMaths::Min(255.0f, lastNonFXAmbB + matB * pInfo->preLitCols[v2 * 4 + 2]);
+            MIN(255.0f, lastNonFXAmbB + matB * pInfo->preLitCols[v2 * 4 + 2]);
 
-        m_groups[groupId].m_tris[triId].m_col[2].red = CMaths::Min(255.0f, lastNonFXAmbR + matR * pInfo->preLitCols[v3 * 4 + 0]);
+        m_groups[groupId].m_tris[triId].m_col[2].red = MIN(255.0f, lastNonFXAmbR + matR * pInfo->preLitCols[v3 * 4 + 0]);
         m_groups[groupId].m_tris[triId].m_col[2].green =
-            CMaths::Min(255.0f, lastNonFXAmbG + matG * pInfo->preLitCols[v3 * 4 + 1]);
+            MIN(255.0f, lastNonFXAmbG + matG * pInfo->preLitCols[v3 * 4 + 1]);
         m_groups[groupId].m_tris[triId].m_col[2].blue =
-            CMaths::Min(255.0f, lastNonFXAmbB + matB * pInfo->preLitCols[v3 * 4 + 2]);
+            MIN(255.0f, lastNonFXAmbB + matB * pInfo->preLitCols[v3 * 4 + 2]);
 
         m_groups[groupId].m_tris[triId].m_texCoords[0].u = pInfo->texCoords[v1 * 2 + 0];
         m_groups[groupId].m_tris[triId].m_texCoords[0].v = pInfo->texCoords[v1 * 2 + 1];
