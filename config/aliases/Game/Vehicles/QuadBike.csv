@@ -102,7 +102,7 @@ name,label
 ?VehicleDamage@CAutomobile@@UAEXMGPAVCEntity@@PAVCVector@@1W4eWeaponType@@@Z,_ZN11CAutomobile13VehicleDamageEftP7CEntityP7CVectorS3_11eWeaponType
 ?bDoQuadDamping@@3_NA,unk_8d3450
 ?bUseCarAI@CVehicleRecording@@2PA_NA,_ZN17CVehicleRecording9bUseCarAIE
-?m_aCheatsActive@CCheat@@2PAEA,_ZN6CCheat15m_aCheatsActiveE
+?m_aCheatsActive@CCheat@@1PAEA,_ZN6CCheat15m_aCheatsActiveE
 ?m_bEnableMouseSteering@CVehicle@@2_NA,_ZN8CVehicle22m_bEnableMouseSteeringE
 ?m_bUseMouse3rdPerson@CCamera@@2_NA,_ZN7CCamera20m_bUseMouse3rdPersonE
 ?m_nLastControlInput@CVehicle@@2HA,unk_c1cc04

@@ -96,9 +96,10 @@ struct CIPLFileBinaryHeader
 
 class CFileLoader
 {
-public:
+private:
     static char ms_line[512];
 
+public:
     static void LoadObjectTypes(const char *pFilename);
     static void ReloadObjectTypes(const char *pFilename);
     static void ReloadPaths(const char *pFilename);

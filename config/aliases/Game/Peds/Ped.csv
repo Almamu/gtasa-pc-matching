@@ -134,7 +134,7 @@ name,label
 ?m_CurrentColours@CTimeCycle@@2VCColourSet@@A,_ZN10CTimeCycle16m_CurrentColoursE
 ?m_CurrentStoredValue@CTimeCycle@@2IA,_ZN10CTimeCycle20m_CurrentStoredValueE
 ?m_FrameCounter@CTimer@@2IA,_ZN6CTimer14m_FrameCounterE
-?m_aCheatsActive@CCheat@@2PAEA,_ZN6CCheat15m_aCheatsActiveE
+?m_aCheatsActive@CCheat@@1PAEA,_ZN6CCheat15m_aCheatsActiveE
 ?m_bInfraredVision@CPostEffects@@2_NA,_ZN12CPostEffects17m_bInfraredVisionE
 ?m_bNightVision@CPostEffects@@2_NA,_ZN12CPostEffects14m_bNightVisionE
 ?m_fDNBalanceParam@CCustomBuildingDNPipeline@@0MA,_ZN25CCustomBuildingDNPipeline17m_fDNBalanceParamE

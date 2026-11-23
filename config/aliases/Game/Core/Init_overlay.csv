@@ -232,7 +232,7 @@ name,label
 ?currArea@CGame@@2HA,_ZN5CGame8currAreaE
 ?currLevel@CGame@@2W4eLevelName@@A,_ZN5CGame9currLevelE
 ?d3dRestored@CMirrors@@2_NA,_ZN8CMirrors11d3dRestoredE
-?desiredNumVehiclesLoaded@CStreaming@@2HA,_ZN10CStreaming24desiredNumVehiclesLoadedE
+?desiredNumVehiclesLoaded@CStreaming@@0HA,_ZN10CStreaming24desiredNumVehiclesLoadedE
 ?D3DPoolsSetEnabled@@YAXH@Z,dummy_730AC0
 ?gPlayerPedVisible@@3_NA,unk_8cc380
 ?g_boneNodeMan@@3VBoneNodeManager_c@@A,g_boneNodeMan
@@ -244,7 +244,7 @@ name,label
 ?g_realTimeShadowMan@@3VCRealTimeShadowManager@@A,g_realTimeShadowMan
 ?g_surfaceInfos@@3VSurfaceInfos_c@@A,g_surfaceInfos
 ?g_waterCreatureMan@@3VWaterCreatureManager_c@@A,g_waterCreatureMan
-?m_CarGroups@CPopulation@@2PAY0BH@GA,unk_c0ed38
+?m_CarGroups@CPopulation@@0PAY0BH@GA,unk_c0ed38
 ?m_FogReduction@CTimeCycle@@2HA,unk_b79e48
 ?m_PedGroups@CPopulation@@2PAY0BF@GA,unk_c0f358
 ?m_aComboData@CTaskSimpleFight@@2PAUtMeleeComboSet@@A,_ZN16CTaskSimpleFight12m_aComboDataE
@@ -297,8 +297,8 @@ name,label
 ?m_nLowCloudsRed@CTimeCycle@@2PAY0BH@EA,unk_b7aef0
 ?m_nMaxNumCars@CPopCycle@@2PAY11BE@EA,unk_c0e5b8
 ?m_nMaxNumPeds@CPopCycle@@2PAY11BE@EA,unk_c0e798
-?m_nNumCarsInGroup@CPopulation@@2PAFA,unk_c0ec78
-?m_nNumPedsInGroup@CPopulation@@2PAFA,unk_c0ecc0
+?m_nNumCarsInGroup@CPopulation@@0PAFA,unk_c0ec78
+?m_nNumPedsInGroup@CPopulation@@0PAFA,unk_c0ecc0
 ?m_nPercCops@CPopCycle@@2PAY11BE@EA,unk_c0e018
 ?m_nPercDealers@CPopCycle@@2PAY11BE@EA,unk_c0e3d8
 ?m_nPercGang@CPopCycle@@2PAY11BE@EA,unk_c0e1f8
