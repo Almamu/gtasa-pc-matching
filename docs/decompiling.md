@@ -3811,7 +3811,13 @@ sources that make cl emit what the original's did, in its order. Today's sources
   only then DELAYIMP and LIBCMT. LINK searches each library once a pass, the default libraries after the command
   line's, so a library with `d3d9dxttex.obj` was on the command line again after the system ones (the same path
   twice is searched once, two paths twice;
-  [symptom](symptoms/2026-11-22-1209-link-70-pulls-library-members-in-symbol-order-not-member-order.md)).
+  [symptom](symptoms/2026-11-22-1209-link-70-pulls-library-members-in-symbol-order-not-member-order.md)). The exe
+  bears that out (lib3, #3752): with rwcore.lib given once, LINK pulls `d3d9dxttex.obj` in its second pass, among
+  LIBCMT's last run (after `strnicmp.obj`, the OLDNAMES names), as rwcore was already searched when rpmatfx asked.
+  The original has it ahead of DELAYIMP's member and LIBCMT's first, so a library holding it was searched in the first
+  pass after the system libraries. It wasn't a default library either: the first of those was libcpmt, which the
+  first object (Building.cpp) names, and its members come after. Only rwcore.lib holds it in the SDK, and nothing in
+  the image tells a second rwcore.lib from another library with that member.
 - *Member order* doesn't decide the pull order: LINK walks the names still unresolved, so rwcore.lib in the SDK's
   order, reversed or sorted pulls its members in the same order. It only decides which of two members defining one
   name wins, and no two of RenderWare's do.
@@ -3851,17 +3857,25 @@ pulled `cpslegacyprogram.obj` and `cfxlprogram.obj` among rpworld's own, and is 
 members LINK seemed to miss had only inline copies in config/libraries/d3dx9.csv, named after another member that
 has the same COMDAT (psgpmesh.obj's, cpudetect.obj's and arraymath.obj's, each just ahead of that member's own code;
 [symptom](symptoms/2026-11-22-2106-a-library-row-can-name-the-wrong-member-of-an-inline-copy-and-its-member-looks-unpulled.md)).
-In rwcore, `bapipe` and `baerr` come a few members later than the original's (after `batkreg` and
-`baresour`, and after `babincam`): which names are unresolved when is set by the objects' references. It isn't the
-names only config/aliases/ joins, which aliases.obj asks for after every object: renaming each in the objects that ask
-for it (what a fixed declaration gives) and linking with no weak externals pulls every library member in the same
-order. LIBCMT's pull follows the game's references, which since lib2's #3752 pull requests give 215 of its 215 members,
-214 in the original's order (210 without D3DX's, #3843): the game called `stricmp`, `strnicmp`, `strlwr`, `strupr`,
+RenderWare's 96 members all come in the original's order since lib3's #3752 pull request: rwcore's `bapipe` and
+`baerr` came a few members late (after `batkreg` and `baresour`, and after `babincam`) as baclump.c defined its
+functions in an order of its own, which made its object ask for rwcore's names in another order. In Android's order
+(the statics first; VC6 emits each after the first function that needs it out of line) its functions and undefined
+names come out as the RW 3.6 SDK's baclump.obj has them
+([symptom](symptoms/2026-11-22-2336-vc6-emits-a-static-after-its-first-out-of-line-user-so-androids-order-gives-the-sdk-objects.md)).
+The names only config/aliases/ joins, which aliases.obj asks for after every object, don't move the pull: renaming
+each in the objects that ask for it (what a fixed declaration gives) and linking with no weak externals pulls every
+library member in the same order. LIBCMT's pull follows the game's references, which since lib2's and lib3's #3752 pull requests give 215 of its 215
+members, all in the original's order: the game called `stricmp`, `strnicmp`, `strlwr`, `strupr`,
 `getcwd` and `chdir` by their old names (OLDNAMES.lib, searched after LIBCMT, sends them on, so their members come
 last), libcpmt was the first default library (Building.cpp, the first object, read a C++ header; LIBCPMT's `newaop.obj`
 and `newop.obj` are at 821195, where LIBCMT's `new2.obj` was thought to be), and AEWMADecoder.cpp's duration is an
-unsigned division (`__aulldiv`;
-[symptom](symptoms/2026-11-22-2106-libcmts-pull-order-says-which-crt-names-the-game-spelled-the-old-way-and-that-libcpmt-came-first.md)).
+unsigned division (`__aulldiv`), and AnimManager.cpp, the one object between VehicleModelInfo's `isdigit` and
+UserTracks' `memmove` that calls it directly, called `_stricmp`
+([symptom](symptoms/2026-11-22-2106-libcmts-pull-order-says-which-crt-names-the-game-spelled-the-old-way-and-that-libcpmt-came-first.md)).
+DINPUT8's two members are pulled in the original's order too: their code is only static tables, which LINK's map
+doesn't name, so `--compare` finds them by their bytes
+([symptom](symptoms/2026-11-22-2351-a-library-member-whose-code-is-only-static-data-has-no-line-in-links-map-and-looks-unpulled.md)).
 
 `--emulate-order` reorders each object's section table to the original's order and gives a COMDAT the original's place
 in the first object that has it, which stands in for sources in the original's order: no bytes change. The equal bytes
