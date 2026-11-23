@@ -82,7 +82,10 @@ bool CSpecialFX::bLiftCam;
 bool CSpecialFX::bVideoCam;
 RwRaster *CLightFxs::backBufferRas;
 bool8 C3dMarkers::IgnoreRenderLimit;
-// C3dMarkers::m_colDiamond(255, 255, 255, 255) isn't defined here either: CRGBA's constructor isn't inline
+// The file's .data (8d5d88-8d5e44) is in Android's definition order: m_colDiamond (Android's specialfx.cpp:61, PC's as
+// an RwRGBA, see specialfx.h), TrafficLights*, Screens8Track, MirrorIndex. The 4 zeros at 8d5dd4 are cl's padding
+// ahead of Screens8Track, which it puts on an 8-byte boundary
+RwRGBA C3dMarkers::m_colDiamond = {255, 255, 255, 255};
 float C3dMarkers::m_angleDiamond;
 Int32 CBrightLights::NumBrightLights;
 Int32 CShinyTexts::NumShinyTexts;
@@ -1108,11 +1111,6 @@ void CCheckpoints::DeleteCP(uint32 nIdentifier, uint16 nType)
     }
 }
 
-CScreenDefinition Screens8Track[2] = {{-1333.453f, -221.898f, 1079.141f, -1333.453f, -189.898f, 1079.141f, -1333.453f,
-                                       -189.898f, 1067.141f, -1333.453f, -221.898f, 1067.141f},
-                                      {-1477.845f, -189.969f, 1079.141f, -1477.845f, -221.969f, 1079.141f, -1477.845f,
-                                       -221.969f, 1067.141f, -1477.845f, -189.969f, 1067.141f}};
-
 CVector CMirrors::MirrorNormal;
 
 void CMirrors::ShutDown()
@@ -1848,6 +1846,12 @@ void CMirrors::BeforeMainRender()
 float TrafficLightsSide[6] = {-0.09f, 0.09f, 0.162f, 0.09f, -0.09f, -0.162f};
 float TrafficLightsUp[6] = {0.162f, 0.162f, 0.0f, -0.162f, -0.162f, 0.0f};
 UInt16 TrafficLightIndices[12] = {0, 1, 5, 1, 2, 3, 1, 3, 4, 1, 4, 5};
+
+// after TrafficLights*, as Android defines it (its specialfx.cpp:2286) and the exe has it
+CScreenDefinition Screens8Track[2] = {{-1333.453f, -221.898f, 1079.141f, -1333.453f, -189.898f, 1079.141f, -1333.453f,
+                                       -189.898f, 1067.141f, -1333.453f, -221.898f, 1067.141f},
+                                      {-1477.845f, -189.969f, 1079.141f, -1477.845f, -221.969f, 1079.141f, -1477.845f,
+                                       -221.969f, 1067.141f, -1477.845f, -189.969f, 1067.141f}};
 
 
 // (fm-2733, 2026-11-18) Matches with the camera rows read through TheCamera.GetMatrix() (CCamera's inline getter of

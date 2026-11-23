@@ -51,7 +51,6 @@ name,label
 ?Scale@CMatrix@@QAEXM@Z,sub_459350
 ?Scale@CMatrix@@QAEXMMM@Z,sub_5a2e60
 ?Scene@@3UGlobalSceneTag@@A,Scene
-?Screens8Track@@3PAUCScreenDefinition@@A,unk_8d5dd4 + 4
 ?SetAtomicRenderCallback@CVisibilityPlugins@@SAXPAURpAtomic@@P6APAU2@0@Z@Z,_ZN18CVisibilityPlugins23SetAtomicRenderCallbackEP8RpAtomicPFS1_S1_E
 ?SetCameraUpForMirror@CCamera@@QAEXXZ,sub_51a560
 ?SnapShotFrames@CSpecialFX@@2IA,_ZN10CSpecialFX14SnapShotFramesE
@@ -60,9 +59,6 @@ name,label
 ?TempBufferVerticesStored@@3HA,TempBufferVerticesStored
 ?TempVertexBuffer@@3UVertexBuffer@@A,TempVertexBuffer
 ?TheCamera@@3VCCamera@@A,TheCamera
-?TrafficLightIndices@@3PAGA,unk_8d5dbc
-?TrafficLightsSide@@3PAMA,unk_8d5d8c
-?TrafficLightsUp@@3PAMA,unk_8d5da4
 ?TypeOfMirror@CMirrors@@2HA,unk_c7c724
 ?Update@CCheckpoints@@SAXXZ,_ZN12CCheckpoints6UpdateEv
 ?aBrightLights@CBrightLights@@2PAVCBrightLight@@A,_ZN13CBrightLights13aBrightLightsE
@@ -107,7 +103,6 @@ _RpClumpForAllAtomics,_Z20RpClumpForAllAtomicsP7RpClumpPFP8RpAtomicS2_PvES3_
 _RpClumpRender,_Z13RpClumpRenderP7RpClump
 _RwFrameDestroy,_Z14RwFrameDestroyP7RwFrame
 _RwTextureRead,_Z13RwTextureReadPKcS0_
-__local_src_Game_Renderer_specialfx__MirrorIndex,indices
 __real@00000000,fZero
 __real@0000000000000000,unk_859ef8
 __real@38000100,unk_858c7c
