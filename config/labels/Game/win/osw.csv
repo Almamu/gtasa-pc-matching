@@ -656,3 +656,14 @@ unk_8d623c,__placed_d8d6214,40
 unk_8d6240,__placed_d8d6214,44
 unk_8d6248,__placed_d8d6214,52
 aGrandTheftAuto,__placed_d872ed8,0
+CODECAPI_CURRENTCHANGELIST,__placed_d872ef8,0
+CLSID_MPEG1Doc,__placed_d873ec8,0
+CLSID_FilterGraphNoThread,__placed_d873ed8,0
+CLSID_FilterMapper,__placed_d873ef8,0
+CLSID_SystemClock,__placed_d873f08,0
+MEDIASUBTYPE_DssVideo,__placed_d873f78,0
+MEDIASUBTYPE_SPDIF_TAG_241h,__placed_d873f88,0
+a7a44,__placed_d8742a8,0
+IID_IVideoWindow,__placed_d8746b8,0
+IID_IMediaEventEx,__placed_d8746e8,0
+IID_IMediaControl,__placed_d874708,0
