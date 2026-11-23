@@ -39,7 +39,7 @@ void CQuaternion::Get(float *pax, float *pay, float *paz) const
 
 void CQuaternion::Get(RwV3d *pVec, float *fRotation) const
 {
-    *fRotation = CMaths::ACos(w * 2.0f);
+    *fRotation = CMaths::ACos(2.0f * w);
     float fOOSinRotation = 1.0f / CMaths::Sin(*fRotation);
     pVec->x = x * fOOSinRotation;
     pVec->y = y * fOOSinRotation;
