@@ -771,6 +771,9 @@ private:
     int m_iRefCount;
 };
 
+// CountTasks's parameter type (CTaskSequences's and CScriptedBrainTaskStore's), declared as TaskManager.h declares it
+template <class T> class SArray;
+
 class CTaskSequences
 {
 public:
@@ -786,6 +789,8 @@ public:
     static void CleanUpForShutdown();
     static void Init();
     static int32 GetAvailableSlot(Bool8 bSequenceForMission);
+    // libGTASA's DWARF declares this (TaskBasic.h:2247); no libGTASA unit defines it
+    static int CountTasks(SArray<CTask *> &);
     // libGTASA's DWARF declares this (TaskBasic.h:2248); no libGTASA unit defines it
     static int CountEvents();
 };
@@ -1291,6 +1296,8 @@ public:
     static void Clear(CTask *pTask);
     static void Clear(CPed *pPed);
     static CTask *GetTask(const CPed *pPed);
+    // libGTASA's DWARF declares this (TaskBasic.h:3402); no libGTASA unit defines it
+    static int CountTasks(SArray<CTask *> &);
     static CTask *SetTask(CPed *pPed, CTask *pTask);
 };
 

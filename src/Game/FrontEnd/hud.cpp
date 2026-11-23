@@ -50,7 +50,8 @@
 
 // Android has eight big-message rows where this build has seven (messages.h has BIG_MESSAGE_5 to 7): its BIG_MESSAGE_8
 // is a row of its own (drawn at the top of the screen), while this build's row 6 is its BIG_MESSAGE_7 (value 6 in
-// libGTASA's DWARF, messages.h:67, and drawn the same way at y 60). So NUM_BIG_MESSAGE_ROWS stays a number
+// libGTASA's DWARF, messages.h:67, and drawn the same way at y 60). NUM_BIG_MESSAGE_ROWS follows BIG_MESSAGE_7 here,
+// so it is 7 (messages.h)
 
 // a bool here, as its callers test al (darkel.h's returns int32, for its draft)
 class CDarkel
@@ -77,8 +78,8 @@ char *CHud::m_pZoneName;
 char *CHud::m_pLastZoneName;
 char *CHud::m_ZoneToPrint;
 char CHud::m_Message[400];
-char CHud::m_BigMessage[7][128];
-char LastBigMessage[7][128];
+char CHud::m_BigMessage[NUM_BIG_MESSAGE_ROWS][128];
+char LastBigMessage[NUM_BIG_MESSAGE_ROWS][128];
 Int32 CHud::m_ZoneNameTimer;
 Int32 CHud::m_ZoneFadeTimer;
 Int32 CHud::m_ZoneState;
@@ -126,9 +127,9 @@ bool8 CHud::bScriptDontDisplayRadar;
 bool8 CHud::bScriptForceDisplayWithCounters;
 bool8 CHud::bScriptDontDisplayVehicleName;
 bool8 CHud::bScriptDontDisplayAreaName;
-float BigMessageInUse[7];
-float BigMessageX[7];
-float BigMessageAlpha[7];
+float BigMessageInUse[NUM_BIG_MESSAGE_ROWS];
+float BigMessageX[NUM_BIG_MESSAGE_ROWS];
+float BigMessageAlpha[NUM_BIG_MESSAGE_ROWS];
 Int16 OddJob2Timer;
 float OddJob2XOffset;
 float OddJob2OffTimer;
@@ -200,7 +201,7 @@ void CHud::ReInitialise()
     memset(m_Message, 0, sizeof(m_Message));
     memset(m_BigMessage, 0, sizeof(m_BigMessage));
 
-    for (Counter = 0; Counter < 7; Counter++)
+    for (Counter = 0; Counter < NUM_BIG_MESSAGE_ROWS; Counter++)
         BigMessageInUse[Counter] = 0.0f;
 
     for (Counter = 0; Counter < 4; Counter++)
@@ -275,7 +276,7 @@ void CHud::GetRidOfAllHudMessages(bool8 bIgnoreMissionTitle)
     for (Counter = 0; Counter < 400; Counter++)
         m_Message[Counter] = 0;
 
-    for (Counter = 0; Counter < 7; Counter++)
+    for (Counter = 0; Counter < NUM_BIG_MESSAGE_ROWS; Counter++)
     {
         if (BigMessageInUse[Counter] == 0.0f &&
             (!bIgnoreMissionTitle || (Counter != BIG_MESSAGE_TITLE && Counter != BIG_MESSAGE_5)))

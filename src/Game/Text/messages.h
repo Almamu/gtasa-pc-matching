@@ -36,7 +36,9 @@ public:
 };
 
 // the rows CHud draws big messages in (CMessages's Row), the first seven of Android's (libGTASA's DWARF, messages.h:67): PC
-// has seven rows where Android has eight (hud.cpp says why BIG_MESSAGE_8 and NUM_BIG_MESSAGE_ROWS aren't here)
+// has seven rows where Android has eight (hud.cpp says why BIG_MESSAGE_8 isn't here). NUM_BIG_MESSAGE_ROWS is the
+// DWARF's enumerator after them (8 there, after BIG_MESSAGE_8; 7 here): libGTASA's row for Display's loop puts its `++`
+// exactly as far right of ours as NUM_BIG_MESSAGE_ROWS is longer than `7`, with the `<` where ours is
 enum
 {
     BIG_MESSAGE_COMPLETE,
@@ -46,6 +48,7 @@ enum
     BIG_MESSAGE_5,
     BIG_MESSAGE_6,
     BIG_MESSAGE_7,
+    NUM_BIG_MESSAGE_ROWS,
 };
 
 class CMessages
@@ -59,7 +62,7 @@ public:
     {
         MAX_NUM_BIG_MESSAGES = 4
     };
-    static CQueuedMessage BIGMessages[7][MAX_NUM_BIG_MESSAGES];
+    static CQueuedMessage BIGMessages[NUM_BIG_MESSAGE_ROWS][MAX_NUM_BIG_MESSAGES];
     static CQueuedMessage BriefMessages[MAX_NUM_BRIEF_MESSAGES];
     static CPreviousMessage PreviousBriefs[20];
 

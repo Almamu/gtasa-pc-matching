@@ -30,6 +30,7 @@ class CHeli;
 class CPhysical;
 class CPlane;
 class CPtrList;
+class CSector;  // RemoveDistantCarsSector's parameter (Android's carctrl.h declares it)
 class CVector;
 class CVehicle;
 
@@ -144,6 +145,8 @@ public:
     static void RemoveDistantCars();
     static void PossiblyRemoveVehicle(CVehicle *pVehicle);
     static void RemoveCarsIfThePoolGetsFull();
+    // libGTASA's DWARF declares this (carctrl.h:166); no libGTASA unit defines it
+    static void RemoveDistantCarsSector(CSector &);
     // libGTASA's DWARF declares this (carctrl.h:168); no libGTASA unit defines it
     static void RemoveDistantCarsSectorList(CPtrList &);
     // libGTASA's DWARF declares this (carctrl.h:172); no libGTASA unit defines it: a payment (#3499)
