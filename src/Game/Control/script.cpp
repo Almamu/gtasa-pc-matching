@@ -1011,9 +1011,11 @@ void CTheScripts::DrawScriptSpritesAndRectangles(Bool8 bBeforeFade)
                 sin_float = CMaths::Sin(IntroRectangles[loop].ScriptRectRotation);
 
                 // the parentheses keep -Width * cos_float and -Width * sin_float whole, so each is worked out once and
-                // added, as the original does: without them cl turns the additions into subtractions
-                x1 = (-Width * cos_float) + Height * sin_float;
-                y1 = (-Width * sin_float) - Height * cos_float;
+                // added, as the original does: without them cl turns the additions into subtractions. The second
+                // products' brackets are libGTASA's too (rows 3058/3059: their vmul at :42, one column after the bare
+                // product's `*`)
+                x1 = (-Width * cos_float) + (Height * sin_float);
+                y1 = (-Width * sin_float) - (Height * cos_float);
                 x1 += CentreX;
                 y1 += CentreY;
 

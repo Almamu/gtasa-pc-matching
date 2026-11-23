@@ -558,7 +558,7 @@ void CSprite2d::DrawCircleAtNearClip(const CVector2D &CenterOfCircle, float Radi
                                      int NumOfSectionsToCircle)
 {
     int counter;
-    float AngleWeAreAt;
+    float AngleWeAreAt = 0.0f;
     float NumDegreesEachSection = 0.0f;
 
     RwIm2DVertexSetScreenX(&maVertices[0], CenterOfCircle.x);

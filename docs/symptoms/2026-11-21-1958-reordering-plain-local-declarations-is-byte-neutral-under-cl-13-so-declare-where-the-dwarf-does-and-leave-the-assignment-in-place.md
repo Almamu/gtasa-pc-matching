@@ -35,3 +35,9 @@ Block changes are another matter: a scalar moved into or out of a block is free
 and scp landed `CVehicleModelInfo::ChooseVehicleColour`'s `pPlayerVehicle` in a block (2396:30, depth 2, under 2392:5),
 but a block that changes the control flow isn't: `IsPlayerInPositionForConversation` (43ac40, DotPr at function scope
 with no else block) and `CPedAttractor::DeRegisterPed` (5ec5b0, `it2` as a for-init, 151 bytes off) stay ours.
+
+dpos2 (#3929) found three more moves that take an initialiser along, and tagged them #3818: `SetupSuspensionLines` (256
+bytes), `DoTailLightEffect` (68) and `SetUpWaterFog` (6). rck (#3935) later took DoTailLightEffect's tag off, because
+its location list backs a bare declaration with the zeroes assigned further down. dpos2's 12 moves that left every value
+in place all kept their bytes
+([11-23-1015](2026-11-23-1015-declare-locals-in-the-order-and-place-libgtasas-decl-lines-and-scopes-show-not-in-the-die-order-of-a-one-line-declaration.md)).

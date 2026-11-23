@@ -1872,7 +1872,7 @@ bool CPedStuckChecker::TestPedStuck(CPed *pPed, CEventGroup *pEventGroup)
     else
     {
         CColPoint cCol1, cCol2;
-        float fZ2, fZ1;
+        float fZ2 = 0.0f, fZ1 = 0.0f;
         CVector vecMoveDelta(0.0f, 0.0f, 0.0f);
         CVector vecCheckDelta;
         pEntity = NULL;

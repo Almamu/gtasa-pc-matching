@@ -30,18 +30,12 @@ public:
     void DestroyAssociations();
     CAnimBlendStaticAssociation *GetAnimation(const char *pName);
     CAnimBlendAssociation *CopyAnimation(const char *pName);
-    // libGTASA's DWARF declares this (AnimBlendAssocGroup.h:41); no libGTASA unit defines it: a payment (#3499)
-    void SetRequiredAnimations(char **, int32);
     CAnimBlendStaticAssociation *GetAnimation(uint32 id);
     CAnimBlendAssociation *CopyAnimation(uint32 id);
     uint32 GetAnimationId(const char *pName);
     // The inline bodies aren't in the DWARF; from their uses (CAnimManager)
     void SetGroupId(int32 grpId) { m_grpId = grpId; }
-    // libGTASA's DWARF declares this (AnimBlendAssocGroup.h:26); no libGTASA unit defines it: a payment (#2103)
-    int32 GetGroupId();
     void SetIdOffset(int32 offset) { m_idOffset = offset; }
-    // libGTASA's DWARF declares this (AnimBlendAssocGroup.h:28); no libGTASA unit defines it: a payment (#3499)
-    int32 GetIdOffset();
     bool IsCreated() { return m_aAssociationArray != NULL; }
     int32 GetNumAnimations() { return m_numAssociations; }
     CAnimBlock *GetAnimBlock() { return m_pAnimBlock; }

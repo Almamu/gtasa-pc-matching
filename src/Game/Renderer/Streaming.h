@@ -81,7 +81,6 @@ public:
     int16 GetNextModelOnCd() { return m_nextModelOnCd; }
     void SetNextModelOnCd(int16 next) { m_nextModelOnCd = next; }
     void SetCdImage(int32 image) { m_image = image; }
-    uint8 GetCdImage();
     static void SetArrayBase(CStreamingInfo *pBase) { ms_pArrayBase = pBase; }
 };
 
@@ -126,12 +125,8 @@ public:
     static void DisableStreaming() { ms_disableStreaming = true; }
     static void EnableStreaming() { ms_disableStreaming = false; }
     static bool IsStreamingDisabled() { return ms_disableStreaming; }
-    static bool IsModelRequested(int32);
     static bool HasModelLoaded(int32 index) { return ms_aInfoForModel[index].GetStatus() == STRINFO_LOADED; }
     static uint32 GetModelFlags(int32 index) { return ms_aInfoForModel[index].GetFlags(); }
-    static int32 GetModelSize(int32);
-    static const char *GetModelCDName(int32 index);
-    static void SetModelFlag(int32, uint32);
     static bool IsObjectInCdImage(int32 index);
     static int32 GetNumberModelsRequested() { return ms_numModelsRequested; }
     static int32 GetMemoryUsed();
@@ -140,17 +135,14 @@ public:
     // PC's returns the size in bytes, the shift that Android's ClothesBuilder.cpp writes after the call: its copy
     // (5a4120, in ClothesBuilder.cpp's run) is mov eax, [ms_streamingBufferSize] / shl eax, 0Ch
     static int32 GetStreamingBufferSize() { return ms_streamingBufferSize << 12; }
-    static const char *GetObjectName(int32);
     static bool IsVeryBusy();
     static void DeleteFarAwayRwObjects(const CVector &posn);
-    static void DeleteVeryFarAwayRwObjects(const CVector &);
     static void DeleteAllRwObjects();
     static void DeleteRwObjectsAfterDeath(const CVector &posn);
     static void AddModelsToRequestList(const CVector &posn, uint32 reqFlag);
     static void AddLodsToRequestList(const CVector &posn, uint32 reqFlag);
     static void InstanceLoadedModels(const CVector &posn);
     static void RequestModel(int32 index, int32 flags);
-    static void LoadModel(int32, int32);
     static void RemoveModel(int32 index);
     static void RemoveAllUnusedModels();
     static void RemoveUnusedModelsInLoadedList();
@@ -173,18 +165,13 @@ public:
     static void UpdateMemoryUsed();
     static void RemoveBigBuildings();
     static void RequestBigBuildings(const CVector &posn);
-    static void InstanceBigBuildings(const CVector &);
     static void RemoveBuildingsNotInArea(int32 area);
     static void RequestAllModels();
     static void RequestModelStream(int32 ch);
-    static bool CheckImageSize(int32);
-    static void AssertImageSize(int32);
     static void PurgeRequestList();
-    static void EnableRequestListPurge(bool);
     static int32 GetDefaultCopModel();
     static int32 GetDefaultCopCarModel(Bool bNoBikes);
     static void StreamCopModels(int32 level);
-    static void RemoveMotorcycleCopModels();
     static void DisableCopBikes(bool disable);
     static int32 GetDefaultMedicModel();
     static int32 GetDefaultAmbulanceModel();
@@ -229,8 +216,6 @@ public:
     {
         SetMissionDoesntRequireModel(index + RESOURCE_ID_IFP);
     }
-    static void RequestCarRecording(int32, int32);
-    static void RemoveCarRecording(int32);
     static void RequestScript(int32 index, int32 flags) { RequestModel(index + RESOURCE_ID_SCM, flags); }
     static void RemoveScript(int32 index) { RemoveModel(index + RESOURCE_ID_SCM); }
     static bool HasScriptLoaded(int32 index) { return HasModelLoaded(index + RESOURCE_ID_SCM); }
@@ -256,7 +241,6 @@ public:
     static void LoadCdDirectory();
     static void LoadCdDirectory(const char *pDirName, int32 imgIndex);
     static void DeleteRwObjectsInSectorList(CPtrList &list, Int32 x = -1, Int32 y = -1);
-    static void DeleteRwObjectsInOverlapSectorList(CPtrList &, int32, int32);
     static void ProcessEntitiesInSectorList(CPtrList &list, float CenterX, float CenterY, float MinX, float MinY,
                                             float MaxX, float MaxY, float radius, uint32 reqFlag);
     static void ProcessEntitiesInSectorList(CPtrList &list, uint32 reqFlag);
@@ -285,7 +269,6 @@ public:
     static void StreamVehiclesAndPeds_Always(const CVector &posn);
     static void StreamVehiclesAndPeds();
     static bool AddToLoadedVehiclesList(int32 MI);
-    static void RemoveFromLoadedVehiclesList(int32);
     static bool ms_disableStreaming;
     static CStreamingInfo ms_aInfoForModel[NUM_RESOURCE_IDS];
     static uint32 ms_imageOffsets[6];

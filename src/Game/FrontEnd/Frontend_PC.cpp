@@ -327,7 +327,7 @@ void CMenuManager::LoadSettings()
                 if (Check1 == 0x54 && Check2 == 0x1d && Check3 == 0x5f)
                 {
                     CCamera::m_bUseMouse3rdPerson = m_ControlMethod == 0;
-                    CRenderer::ms_lodDistScale = m_PrefsLOD;
+                    CRenderer::SetLodDistanceScale(m_PrefsLOD);
                     g_fx.SetFxQuality((FxQuality_e)FxQuality);
                     gamma.setGamma(m_field3c / 512.0f, true);
                     m_PrefsAntiAliasing = m_PrefsAntiAliasingDisp;

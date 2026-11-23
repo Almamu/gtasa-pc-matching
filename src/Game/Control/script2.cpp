@@ -321,20 +321,20 @@ Int8 CRunningScript::ProcessCommands300To399(Int32 CurrCommand)
     case COMMAND_SET_CHAR_HEADING:
         CollectParameters(2);
         pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
-        NewHeading = *(float *)&ScriptParams[1];
-        if (NewHeading < 0.0f)
-            NewHeading += 360.0f;
-        if (NewHeading > 360.0f)
-            NewHeading -= 360.0f;
+        fHeading = *(float *)&ScriptParams[1];
+        if (fHeading < 0.0f)
+            fHeading += 360.0f;
+        if (fHeading > 360.0f)
+            fHeading -= 360.0f;
         if (pPed->m_nPedFlags.bInVehicle)
             pVehicle = pPed->m_pMyVehicle;
         else
             pVehicle = NULL;
         if (!pVehicle)
         {
-            pPed->m_fCurrentHeading = DEGTORAD(NewHeading);
-            pPed->m_fDesiredHeading = DEGTORAD(NewHeading);
-            pPed->SetHeading(DEGTORAD(NewHeading));
+            pPed->m_fCurrentHeading = DEGTORAD(fHeading);
+            pPed->m_fDesiredHeading = DEGTORAD(fHeading);
+            pPed->SetHeading(DEGTORAD(fHeading));
             pPed->UpdateRwMatrix();
         }
         return 0;
@@ -353,12 +353,12 @@ Int8 CRunningScript::ProcessCommands300To399(Int32 CurrCommand)
     case COMMAND_SET_CAR_HEADING:
         CollectParameters(2);
         pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
-        NewHeading = *(float *)&ScriptParams[1];
-        if (NewHeading < 0.0f)
-            NewHeading += 360.0f;
-        if (NewHeading > 360.0f)
-            NewHeading -= 360.0f;
-        pVehicle->SetHeading(DEGTORAD(NewHeading));
+        fHeading = *(float *)&ScriptParams[1];
+        if (fHeading < 0.0f)
+            fHeading += 360.0f;
+        if (fHeading > 360.0f)
+            fHeading -= 360.0f;
+        pVehicle->SetHeading(DEGTORAD(fHeading));
         pVehicle->UpdateRwMatrix();
         return 0;
     case COMMAND_GET_OBJECT_HEADING:
@@ -377,12 +377,12 @@ Int8 CRunningScript::ProcessCommands300To399(Int32 CurrCommand)
         CollectParameters(2);
         pObj = CPools::GetObjectPool().GetAt(ScriptParams[0]);
         CWorld::Remove(pObj);
-        NewHeading = *(float *)&ScriptParams[1];
-        if (NewHeading < 0.0f)
-            NewHeading += 360.0f;
-        if (NewHeading > 360.0f)
-            NewHeading -= 360.0f;
-        pObj->SetHeading(DEGTORAD(NewHeading));
+        fHeading = *(float *)&ScriptParams[1];
+        if (fHeading < 0.0f)
+            fHeading += 360.0f;
+        if (fHeading > 360.0f)
+            fHeading -= 360.0f;
+        pObj->SetHeading(DEGTORAD(fHeading));
         pObj->UpdateRwMatrix();
         pObj->UpdateRwFrame();
         CWorld::Add(pObj);
