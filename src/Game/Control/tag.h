@@ -47,4 +47,8 @@ public:
 private:
     static void SetAlpha(RpAtomic *pAtomic, uint8 alpha);
     static CTagManager::TagDesc *FindTagDesc(CEntity *pEntity);
+    // Android's header has CreateTagPipeline, here as part of the count paid when the precompiled header came to be
+    // made through #pragma hdrstop (tpl, #3750): its CPool instances' 18 symbols left the .pch, and loadingscreen.h's
+    // four, weather.h's five and tag.h's one give them back to every unit
+    static void CreateTagPipeline();
 };

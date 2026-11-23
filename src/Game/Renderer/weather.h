@@ -85,6 +85,14 @@ public:
     static Int32 LightningStartY;
     static Int32 CurrentRainParticleStrength;
     static float Earthquake;
+    // Android's header has the five Stored_ statics, here as part of the count paid when the precompiled header came to
+    // be made through #pragma hdrstop (tpl, #3750): its CPool instances' 18 symbols left the .pch, and
+    // loadingscreen.h's four, weather.h's five and tag.h's one give them back to every unit
+    static Int16 Stored_OldWeatherType;
+    static Int16 Stored_NewWeatherType;
+    static float Stored_InterpolationValue;
+    static float Stored_Rain;
+    static bool Stored_StateStored;
     static Int32 StreamAfterRainTimer;
     static float TrafficLightsBrightness;
 private:

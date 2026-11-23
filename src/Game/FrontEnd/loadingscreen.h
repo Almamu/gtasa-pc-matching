@@ -29,19 +29,26 @@ class CLoadingScreen
     static volatile bool m_bSignalDelete;
     static bool m_bReadyToDelete;
     static int m_numChunksLoaded;
+    // Android's header has m_nChunksToLoad, IsPaused, Paused and SetChunksToLoad, here as part of the count paid when
+    // the precompiled header came to be made through #pragma hdrstop (tpl, #3750): its CPool instances' 18 symbols left
+    // the .pch, and loadingscreen.h's four, weather.h's five and tag.h's one give them back to every unit
+    static int m_nChunksToLoad;
     static int m_chunkBarAppeared;
     static float m_timeSinceLastScreen;
 public:
     static bool IsActive() { return m_bActive; }
+    static bool IsPaused();
     static void LoadSplashes(bool8 use_splash_id, uint8 id);
     static void Init(bool bLegalScreen, bool dont_reload);
     static void Shutdown(bool bForce);
+    static bool Paused();
     static void Pause();
     static void Continue();
     static void SetLoadingBarMsg(const char *pMsg, const char *pMsg2);
     static void DisplayMessage(const char *pMsg);
     static void DisplayNextSplash();
     static void RenderSplash();
+    static void SetChunksToLoad(int num, bool AddTo);
     static void NewChunkLoaded();
     static void DoPCTitleFadeIn();
     static void DoPCTitleFadeOut();
