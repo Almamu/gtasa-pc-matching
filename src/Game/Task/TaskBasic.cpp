@@ -3381,9 +3381,9 @@ bool CTaskSimpleSitIdle::ProcessPed(CPed *pPed)
                 float dot = DotProduct(pedToPed, pPed->GetForward());
                 if (dot > 0.2f && CGeneral::GetRandomNumberInRange(0, 100) < 25)
                 {
+                    triggeredLookAt = true;
                     g_ikChainMan.LookAt("TaskSitIdle", pPed, pClosestPed, (int32)timeToLook, BONETAG_HEAD, NULL, false,
                                         0.25f, 750, 3, false);
-                    triggeredLookAt = true;
                 }
             }
             if (!triggeredLookAt)

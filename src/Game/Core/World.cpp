@@ -607,7 +607,7 @@ void CWorld::CallOffChaseForAreaSectorListVehicles(CPtrList &list, float MinX, f
     CPtrNode *pNode = list.GetHeadPtr();
     CEntity *pEntity;
     CVehicle *pVehicle;
-    bool bTouching = false;
+    bool bTouching;
     Int32 ColSphere;
     CColModel *pColModel;
     CCollisionData *pColData;

@@ -867,7 +867,7 @@ void CCarCtrl::FlyAIPlaneInCertainDirection(CPlane *pPlane)
         bTakingOff = true;
     }
 
-    float HeightDiff;
+    float HeightDiff = 50.0f;
 
     if (bTakingOff)
     {
@@ -1824,7 +1824,8 @@ void CCarCtrl::WeaveForPed(CEntity *pEntity, CVehicle *pVehicle, float *pLeftAng
     if (Distance < 1.0f)
         return;
 
-    ProjectedSize = CModelInfo::GetColModel(pVehicle->GetModelIndex()).GetBoundBoxMax().x * 2.4f + 0.8f;
+    ProjectedSize = 0.8f;
+    ProjectedSize += CModelInfo::GetColModel(pVehicle->GetModelIndex()).GetBoundBoxMax().x * 2.4f;
 
     // the angle (roughly, in radians) the ped blocks at this distance: push the free angles out of it
     BlockedRange = ProjectedSize / Distance;
@@ -1916,7 +1917,8 @@ void CCarCtrl::WeaveForObject(CEntity *pEntity, CVehicle *pVehicle, float *pLeft
 
     Distance = CMaths::Sqrt(DiffX * DiffX + DiffY * DiffY);
 
-    ProjectedSize = CModelInfo::GetColModel(pVehicle->GetModelIndex()).GetBoundBoxMax().x * 2.4f + 0.3f;
+    ProjectedSize = 0.3f;
+    ProjectedSize += CModelInfo::GetColModel(pVehicle->GetModelIndex()).GetBoundBoxMax().x * 2.4f;
 
     BlockedRange = ProjectedSize / Distance;
 
@@ -6108,10 +6110,10 @@ UInt8 CCarCtrl::JoinCarWithRoadSystemGotoCoors(CVehicle *pVehicle, const CVector
     }
 }
 
-// SearchDist is libGTASA's DWARF local (12142, const 30.0f throughout) and Android's; nothing reads it
+// SearchDist is libGTASA's DWARF local (12142) and Android's; nothing reads it. Its const 30.0f starts at the accident block
 void CCarCtrl::GenerateEmergencyServicesCar()
 {
-    float SearchDist = 30.0f;
+    float SearchDist;
     CAccident *pAccident;
     CFire *pFire;
 
@@ -6138,6 +6140,7 @@ void CCarCtrl::GenerateEmergencyServicesCar()
         // Check whether there are any accidents for an ambulance to go to
         if (GetAccidentManager()->ComputeNoOfFreeAccidents() >= 2)
         {
+            SearchDist = 30.0f;
             pAccident = GetAccidentManager()->GetNearestFreeAccident(FindPlayerCoors(), false);
 
             if (pAccident)

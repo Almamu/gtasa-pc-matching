@@ -2866,8 +2866,8 @@ void CAEVehicleAudioEntity::ProcessVehicleFlatTyre(cVehicleParams &VehicleParams
 // Android adds the 0.75 in the same statement, which cl schedules later, and adds the grass offset the other way round
 void CAEVehicleAudioEntity::ProcessVehicleRoadNoise(cVehicleParams &VehicleParams)
 {
-    float fLinearVolume;
-    float fMaxVolume;
+    float fLinearVolume = 0.0f;
+    float fMaxVolume = -100.0f;
     float fAbsVel;
     float fRatio;
     UInt8 NumContactWheels;
