@@ -2300,7 +2300,8 @@ void CPopulation::PlaceCouple(const ePedType malePedType, const Int32 iMaleOccup
             CPedPlacement::IsPositionClearForPed(vWomanPos,
                                                  CModelInfo::GetColModel(iFemaleOccupation).GetBoundRadius(), 3,
                                                  pHitObjects, true, true, true);
-            for (int k = 0; k < 3; k++)
+            int k;
+            for (k = 0; k < 3; k++)
             {
                 CEntity *pHitEntity = pHitObjects[k];
                 if (pHitEntity && pHitEntity != pManPed && pHitEntity != pWomanPed)
@@ -2758,7 +2759,8 @@ bool CPopulation::AddToPopulation(float fMinRad, float fMaxRad, float fMinRadClo
                                                                              true, true))
                                     {
                                         bool bHit;  // in the DWARF, unused
-                                        for (int k = 0; k < NumHitPeds; k++)
+                                        int k;
+                                        for (k = 0; k < NumHitPeds; k++)
                                         {
                                             if (hitPeds[k] && hitPeds[k] != pThisPed)
                                                 bIsSunbather = false;

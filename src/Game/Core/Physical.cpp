@@ -29,6 +29,7 @@
 #include "../Renderer/HierarchyIds.h"
 #include "../Vehicles/Automobile.h"
 #include "../Vehicles/Bike.h"
+#include "../Vehicles/Trailer.h"
 #include "../Renderer/zonecull.h"
 #include "Game.h"
 #include "TimeCycle.h"
@@ -4599,7 +4600,7 @@ void CPhysical::ProcessCollision()
             else if (((CVehicle *)this)->GetBaseVehicleType() == VEHICLE_TYPE_TRAILER)
             {
                 for (j = 0; j < 3; j++)
-                    ((CAutomobile *)this)->m_aWheelRatios[j] = 1.0f;
+                    ((CTrailer *)this)->m_aWheelRatios[j] = 1.0f;
             }
         }
     }
