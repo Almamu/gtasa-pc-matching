@@ -626,7 +626,7 @@ void CBmx::PreRender()
     if (m_aWheelCounts[0] > 0.0f || m_aWheelCounts[1] > 0.0f)
     {
         vecWheelOffset.x = 0.0f;
-        vecWheelOffset.y = (pColData->m_pLineArray[0].m_vecStart.y + pColData->m_pLineArray[1].m_vecStart.y) * 0.5f;
+        vecWheelOffset.y = 0.5f * (pColData->m_pLineArray[0].m_vecStart.y + pColData->m_pLineArray[1].m_vecStart.y);
         vecWheelOffset.z = pColData->m_pLineArray[0].m_vecStart.z -
                            MIN(m_aRatioHistory[0], m_aRatioHistory[1]) * m_fSuspensionLength[0] -
                            pModelInfo->m_wheelScale * 0.5f;
@@ -640,7 +640,7 @@ void CBmx::PreRender()
     if (m_aWheelCounts[2] > 0.0f || m_aWheelCounts[3] > 0.0f)
     {
         vecWheelOffset.x = 0.0f;
-        vecWheelOffset.y = (pColData->m_pLineArray[2].m_vecStart.y + pColData->m_pLineArray[3].m_vecStart.y) * 0.5f;
+        vecWheelOffset.y = 0.5f * (pColData->m_pLineArray[2].m_vecStart.y + pColData->m_pLineArray[3].m_vecStart.y);
         vecWheelOffset.z = pColData->m_pLineArray[2].m_vecStart.z -
                            MIN(m_aRatioHistory[2], m_aRatioHistory[3]) * m_fSuspensionLength[2] -
                            pModelInfo->m_wheelScale * 0.5f;

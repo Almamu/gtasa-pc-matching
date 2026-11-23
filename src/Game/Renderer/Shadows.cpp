@@ -2243,8 +2243,8 @@ void CShadows::RenderExtraPlayerShadows()
                         pVeh->GetColModel().GetBoundBoxMax().x - pVeh->GetColModel().GetBoundBoxMin().x;
 
                     const float Displace = ShadowLength * 0.5f - pVeh->GetColModel().GetBoundBoxMax().y;
-                    ShadowPos.x -= Displace * pVeh->GetMatrix().GetForward().x;
-                    ShadowPos.y -= Displace * pVeh->GetMatrix().GetForward().y;
+                    ShadowPos.x -= pVeh->GetMatrix().GetForward().x * Displace;
+                    ShadowPos.y -= pVeh->GetMatrix().GetForward().y * Displace;
 
                     if (pVeh->GetMatrix().GetUp().z > 0.0f)
                     {
@@ -2339,9 +2339,9 @@ void CShadows::AffectColourWithLighting(uint8 shadowType, uint8 lightingMult, ui
     else
     {
         float dayNightLightingMult = 1.0f - cbrGetDayNightBalanceParam();
-        dayNightLightingMult = dayNightLightingMult * 0.6f + 0.4f;
+        dayNightLightingMult = 0.4f + dayNightLightingMult * 0.6f;
         float polyLightingMult = CColTriangle::CalculateLighting(lightingMult, 0.5f);
-        polyLightingMult = polyLightingMult * 0.7f + 0.3f;
+        polyLightingMult = 0.3f + polyLightingMult * 0.7f;
         colMult = MIN(dayNightLightingMult, polyLightingMult);
     }
     *r = origR * colMult;

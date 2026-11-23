@@ -1170,7 +1170,7 @@ void CGameLogic::UpdateSkip()
                 CTheScripts::ClearSpaceForMissionEntity(SkipDestination, FindPlayerPed());
                 FindPlayerPed()->Teleport(SkipDestination, false);
                 FindPlayerPed()->GetPosition().z =
-                    CWorld::FindGroundZForCoord(SkipDestination.x, SkipDestination.y) + 1.0f;
+                    1.0f + CWorld::FindGroundZForCoord(SkipDestination.x, SkipDestination.y);
             }
 
             SkipTimer = CTimer::GetTimeInMilliseconds() + 1500;

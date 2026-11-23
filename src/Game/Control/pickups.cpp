@@ -1762,10 +1762,10 @@ void CPickups::CreateSomeMoney(CVector PickUpCoors, Int32 Amount)
 
     for (i = 0; i < Number; i++)
     {
-        PickUpCoors.x += CMaths::Sin((CGeneral::GetRandomNumber() & 255) * (TWOPI / 256.0f)) * 1.5f;
-        PickUpCoors.y += CMaths::Cos((CGeneral::GetRandomNumber() & 255) * (TWOPI / 256.0f)) * 1.5f;
+        PickUpCoors.x += 1.5f * CMaths::Sin((CGeneral::GetRandomNumber() & 255) * (TWOPI / 256.0f));
+        PickUpCoors.y += 1.5f * CMaths::Cos((CGeneral::GetRandomNumber() & 255) * (TWOPI / 256.0f));
         PickUpCoors.z =
-            CWorld::FindGroundZFor3DCoord(PickUpCoors.x, PickUpCoors.y, PickUpCoors.z, &bOnGround, NULL) + 0.5f;
+            0.5f + CWorld::FindGroundZFor3DCoord(PickUpCoors.x, PickUpCoors.y, PickUpCoors.z, &bOnGround, NULL);
 
         if (bOnGround)
         {

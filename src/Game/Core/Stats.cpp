@@ -1138,7 +1138,7 @@ void CStats::BuildStatLine(char *TEXT, void *NumberPtr, Int32 bNumberIsFloat, vo
             case NUMBER_IS_WEIGHT:
                 inum1 = *(Int32 *)NumberPtr;
                 if (CLocalisation::Metric())
-                    sprintf(gString2, "%dkgs", inum1 * 0.4536f);
+                    sprintf(gString2, "%dkgs", 0.4536f * inum1);
                 else
                     sprintf(gString2, "%dlbs", inum1);
                 break;
@@ -1503,7 +1503,7 @@ void CStats::UpdateRespectStat(bool8 reset)
     float Added_Territory = CMaths::Max(0.0f, CGangWars::GetTerritoryUnderControlPercentage() - 0.2f) * 1000.0f / 0.8f;
     Respect_Total += Added_Territory * 0.05f;
 
-    float Added_Money = CMaths::Min(1.0f, CWorld::Players[CWorld::PlayerInFocus].Score / 10000000.0f) * 1000.0f;
+    float Added_Money = 1000.0f * CMaths::Min(1.0f, CWorld::Players[CWorld::PlayerInFocus].Score / 10000000.0f);
     Respect_Total += Added_Money * 0.05f;
 
     float Added_Muscle = GetStatValue(BODY_MUSCLE);
@@ -1512,7 +1512,7 @@ void CStats::UpdateRespectStat(bool8 reset)
     float Added_Clothes = GetStatValue(RESPECT_CLOTHES);
     Respect_Total += Added_Clothes * 0.03f;
 
-    float Added_Tags = CTagManager::GetPercentageTagged() * 10;
+    float Added_Tags = 10 * CTagManager::GetPercentageTagged();
     Respect_Total += Added_Tags * 0.05f;
 
     if (Respect_Total < 0.0f)

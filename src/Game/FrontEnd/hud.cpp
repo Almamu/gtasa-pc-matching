@@ -1587,7 +1587,7 @@ void CHud::DrawMissionTitle()
 
             if (RsGlobal.screenWidth - 20 > BigMessageX[BIG_MESSAGE_TITLE])
             {
-                BigMessageX[BIG_MESSAGE_TITLE] += CTimer::GetTimeElapsedInMilliseconds() * 0.3f;
+                BigMessageX[BIG_MESSAGE_TITLE] += 0.3f * CTimer::GetTimeElapsedInMilliseconds();
                 BigMessageAlpha[BIG_MESSAGE_TITLE] = 255.0f;
             }
             else

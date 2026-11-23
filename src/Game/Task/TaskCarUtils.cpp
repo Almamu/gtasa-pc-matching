@@ -2402,7 +2402,7 @@ bool CCarEnterExit::GetNearestCarPassengerDoor(const CPed &ped, const CVehicle &
 
     bool bFreeDoor = false;
 
-    if (vehicle.pHandling->AnimGroup + ANIM_VEH_STD == ANIM_VEH_COACH ||
+    if (ANIM_VEH_COACH == vehicle.pHandling->AnimGroup + ANIM_VEH_STD ||
         vehicle.pHandling->AnimGroup + ANIM_VEH_STD == ANIM_VEH_BUS)
     {
         if ((!bRequireDoorNotBeingUsed || !(vehicle.m_nGettingInFlags & 4)) &&
