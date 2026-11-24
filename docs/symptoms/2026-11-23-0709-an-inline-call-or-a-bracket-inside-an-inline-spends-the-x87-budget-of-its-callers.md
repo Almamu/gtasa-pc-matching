@@ -13,7 +13,8 @@ same body with two pairs of brackets, `((ms_fTimeStep / 50.0f)) * 1000.0f`, keep
 functions). In CPlayerPed::ProcessControl (60ea90), `GetAnimLoopEnd(false)` and `GetAnimLoopStart(false)` for the minigun's
 `m_animLoopEnd`/`m_animLoopStart` make the later 2D speed magnitude pop y. Any one of the condition's other accessor
 calls written as its member read gives the budget back (`pAnim->m_fCurrentTime` for `GetCurrentTime()`, or
-`m_fTimeStep` for `GetTimeStep()`).
+`m_fTimeStep` for `GetTimeStep()`). That was try-func compiling private members as accessible: with both members
+public, `pAnim->m_fCurrentTime` keeps the 10 bytes and `pAnim->m_fTimeStep` is 13 from +199 (cpy2, 2026-11-23).
 
 **Try:** count an inline's nested calls and its brackets as part of what it costs its callers. Choose between same-code
 bodies by the large callers that read them (try-func the units that use the inline, not just its own copy). Then

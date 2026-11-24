@@ -972,18 +972,6 @@ inline float FindWaveMultiplierFromDistToCam(float DistToCam)
     return Result;
 }
 
-// FAKEMATCH (#2968): CMaths::CosTabel as this unit was built against it, taking radians as Android's does but without
-// the brackets round the product that libGTASA's columns (Maths.h:93) and fxEmitter.cpp's RotateVecAboutVec (4a1780)
-// have: CalculateWavesForCoordinate (6e6ef0) is Android's text against it, and 7 bytes off against the bracketed one
-// (#3322). Which header the original's WaterLevel.obj saw isn't known. libGTASA inlines CMaths::CosTabel at all three
-// waves (2591, 2598, 2604), and one unit has one body, so all three use this one: CMaths::CosTabel at the first or
-// second wave differs, and the third matches with either body (lev2, 2026-11-21), so its bytes don't choose one (aud12).
-// Real name unknown, named after the body
-static inline float CosTabelUnbracketed(float Arg)
-{
-    return CMaths::ms_SinTable[(Int32)(Arg * SIN_TABLE_SIZE / TWOPI + SIN_TABLE_SIZE / 4) & 0xff];
-}
-
 // (src9, 2026-11-13) Matches, and so does its caller RenderHighDetailWaterTriangle_OneLayer (6e8780) with this body in
 // the file. cl 13 notes what a function does with each pointer parameter and uses it in its callers: one that's only
 // stored through (`*p = ...`) lets the caller treat its local as a plain one after the call, so 6e8780 dropped the
@@ -1011,22 +999,28 @@ void CWaterLevel::CalculateWavesForCoordinate(Int32 X, Int32 Y, float BigWavesAm
 
     Mult *= CWeather::Wavyness;
 
+    // The cosines are the table read a quarter turn on, written out: the original has no copy of an inline doing it
+    // (#3901), and CMaths::CosTabel's bracketed product is 7 bytes off here (#3322). The bracket round the read keeps
+    // it a factor of its own, as an inlined call's result is, so the products are taken onto it
     ArgToSinus = ((CTimer::GetTimeInMilliseconds() - m_nWaterTimeOffset) % 5000) * (TWOPI / 5000.0f) +
                  X * (TWOPI / 64.0f) + Y * (TWOPI / 64.0f);
     *pResultHeight += Mult * BigWavesMult * BigWavesAmpl * CMaths::SinTabel(ArgToSinus);
-    CalculatedCos = Mult * BigWavesMult * BigWavesAmpl * (TWOPI / 64.0f) * CosTabelUnbracketed(ArgToSinus);
+    CalculatedCos = Mult * BigWavesMult * BigWavesAmpl * (TWOPI / 64.0f) *
+                    (CMaths::ms_SinTable[(Int32)(ArgToSinus * SIN_TABLE_SIZE / TWOPI + SIN_TABLE_SIZE / 4) & 0xff]);
     *pNormal = CVector(-CalculatedCos, -CalculatedCos, 1.0f);
 
     ArgToSinus = ((CTimer::GetTimeInMilliseconds() - m_nWaterTimeOffset) % 3500) * (TWOPI / 3500.0f) +
                  X * (TWOPI / 26.0f) + Y * (TWOPI / 52.0f);
     *pResultHeight += Mult * SmallWavesMult1 * SmallWavesAmpl * CMaths::SinTabel(ArgToSinus);
-    CalculatedCos = Mult * SmallWavesMult1 * SmallWavesAmpl * (TWOPI / 26.0f) * CosTabelUnbracketed(ArgToSinus);
+    CalculatedCos = Mult * SmallWavesMult1 * SmallWavesAmpl * (TWOPI / 26.0f) *
+                    (CMaths::ms_SinTable[(Int32)(ArgToSinus * SIN_TABLE_SIZE / TWOPI + SIN_TABLE_SIZE / 4) & 0xff]);
     *pNormal += CVector(CalculatedCos, CalculatedCos, 0.0f);
 
     ArgToSinus =
         ((CTimer::GetTimeInMilliseconds() - m_nWaterTimeOffset) % 3000) * (TWOPI / 3000.0f) + Y * (TWOPI / 20.0f);
     *pResultHeight += Mult * SmallWavesMult2 * SmallWavesAmpl * CMaths::SinTabel(ArgToSinus);
-    CalculatedCos = Mult * SmallWavesMult2 * SmallWavesAmpl * (TWOPI / 20.0f) * CosTabelUnbracketed(ArgToSinus);
+    CalculatedCos = Mult * SmallWavesMult2 * SmallWavesAmpl * (TWOPI / 20.0f) *
+                    (CMaths::ms_SinTable[(Int32)(ArgToSinus * SIN_TABLE_SIZE / TWOPI + SIN_TABLE_SIZE / 4) & 0xff]);
     *pNormal += CVector(CalculatedCos, 0.0f, 0.0f);
 
     pNormal->Normalise();

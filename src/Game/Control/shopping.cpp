@@ -476,7 +476,9 @@ int32 CShopping::GetPrice(uint32 key)
 
 const char *CShopping::GetNameTag(uint32 key)
 {
-    return ms_prices[FindItem(key)].nameTag;
+    int32 item = FindItem(key);
+
+    return ms_prices[item].nameTag;
 }
 
 int32 CShopping::GetExtraInfo(uint32 key, int32 index)
@@ -928,7 +930,9 @@ void CShopping::RestoreVehicleMods()
 
 bool CShopping::HasPlayerBought(uint32 key)
 {
-    return ms_bHasBought[GetItemIndex(key)];
+    int32 index = GetItemIndex(key);
+
+    return ms_bHasBought[index];
 }
 
 void CShopping::SetPlayerHasBought(uint32 key)

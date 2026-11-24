@@ -3869,6 +3869,7 @@ CTask *CTaskComplexGotoDoorAndOpen::CreateFirstSubTask(CPed *pPed)
         CVector forward = m_pDoor->GetMatrix().GetForward();
         bool bGoingIn;
         bGoingIn = DotProduct(forward, posn - pPed->GetPosition()) > 0.0f;
+        CVector vec;  // unused: libGTASA's DWARF declares it here, with no location
         posn += right * offsetFromDoorHinge;
         if (bGoingIn)
         {

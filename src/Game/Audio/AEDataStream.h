@@ -12,7 +12,13 @@ class CAEDataStream : public IStream
     unsigned int m_cur;  // 0x10
     unsigned int m_start;  // 0x14
     unsigned int m_size;  // 0x18
+
+public:
+    // public, which Android's isn't: the decoders' GetStreamID read it themselves, as the original has no copy of
+    // GetID (each call would leave one)
     int m_ID;  // 0x1c
+
+private:
     bool m_bEncrypted;  // 0x20
     long m_cRefs;  // 0x24
 

@@ -503,6 +503,7 @@ void CVehicleThreatScanner::ScanForVehicleThreatEvents(const CPed &ped, const CV
                                                        CEntity **ppNearbyVehicles, const int iMaxNumVehicles,
                                                        CEventGroup *pEventGroup) const
 {
+    int i;  // unused: libGTASA's DWARF declares it here, with no location
 }
 
 void CDecision::SetDefault()
@@ -3344,6 +3345,7 @@ void CObjectPotentialCollisionScanner::ScanForObjectPotentialCollisionEvents(con
                 objectScanner.ScanForObjectsInRange(ped);
 
                 CObject *pObject = objectScanner.GetClosestObjectInRange();
+                CEntity *entity = pObject;  // unused: libGTASA's DWARF declares it here, with no location
 
                 if (pObject && !pObject->m_nObjectFlags.bHasBeenShattered && !pObject->m_nObjectFlags.bIsPickUp &&
                     pObject->GetUsesCollision())

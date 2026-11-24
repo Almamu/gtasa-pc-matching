@@ -2929,6 +2929,9 @@ int32 CStreaming::GetDefaultFireEngineModel()
 bool CStreaming::StreamAmbulanceAndMedic(bool bInMemory)
 {
     int32 level = CTheZones::GetLevelPlayerIsIn();
+    // medic and ambulance are unused: libGTASA's DWARF declares them here, with no location
+    int32 medic;
+    int32 ambulance;
 
     SetModelIsDeletable(gMedicList[1]);
     SetModelTxdIsDeletable(gMedicList[1]);
@@ -2957,6 +2960,9 @@ bool CStreaming::StreamAmbulanceAndMedic(bool bInMemory)
 bool CStreaming::StreamFireEngineAndFireman(bool bInMemory)
 {
     int32 level = CTheZones::GetLevelPlayerIsIn();
+    // medic and ambulance are unused: libGTASA's DWARF declares them here, with no location
+    int32 medic;
+    int32 ambulance;
 
     SetModelIsDeletable(gFiremanList[1]);
     SetModelTxdIsDeletable(gFiremanList[1]);

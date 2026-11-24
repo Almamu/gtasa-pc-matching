@@ -302,6 +302,7 @@ void CTaskComplexSmartFleePoint::SetDefaultTaskWanderDir(CPed *pPed) const
 
 UINT8 CTaskComplexSmartFleePoint::ComputeFleeDir(CPed *pPed) const
 {
+    UINT8 iFleeDir;  // unused: libGTASA's DWARF declares it here, with no location
     return CGeneral::GetNodeHeadingFromVector(pPed->GetPosition().x - m_vFleePos.x,
                                               pPed->GetPosition().y - m_vFleePos.y);
 }

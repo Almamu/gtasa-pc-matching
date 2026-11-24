@@ -1558,6 +1558,7 @@ void CWorld::SetPedsChoking(float CenterX, float CenterY, float CenterZ, float R
             if (ABS(pPed->GetPosition().z - CenterZ) < 5.0f && ABS(pPed->GetPosition().x - CenterX) < Radius &&
                 ABS(pPed->GetPosition().y - CenterY) < Radius)
             {
+                CVector teargasPos;  // unused: libGTASA's DWARF declares it here, with no location
                 int32 dir = pPed->GetLocalDirection(CVector2D(pPed->GetPosition() - CVector(CenterX, CenterY, CenterZ)));
                 CWeapon::GenerateDamageEvent(pPed, pCulprit, WEAPONTYPE_TEARGAS, 1, PED_SPHERE_CHEST, dir);
             }

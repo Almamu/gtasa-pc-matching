@@ -132,6 +132,21 @@ CInformFriendsEvent::CInformFriendsEvent()
     m_informTime = -1;
 }
 
+void CInformFriendsEvent::Flush()
+{
+    if (m_pPedToInform)
+    {
+        CLEAN_UP_REFERENCE(m_pPedToInform, (CEntity **)&m_pPedToInform);
+        m_pPedToInform = NULL;
+    }
+    if (m_pEvent)
+    {
+        delete m_pEvent;
+        m_pEvent = NULL;
+    }
+    m_informTime = -1;
+}
+
 void CInformFriendsEvent::Set(CPed *pPed, CEvent *pEvent, const int iTime)
 {
     m_pPedToInform = pPed;
@@ -139,6 +154,21 @@ void CInformFriendsEvent::Set(CPed *pPed, CEvent *pEvent, const int iTime)
         REGISTER_REFERENCE(pPed, (CEntity **)&m_pPedToInform);
     m_pEvent = pEvent;
     m_informTime = CTimer::GetTimeInMilliseconds() + iTime;
+}
+
+void CInformGroupEvent::Flush()
+{
+    if (m_pPedWhoInformed)
+    {
+        CLEAN_UP_REFERENCE(m_pPedWhoInformed, (CEntity **)&m_pPedWhoInformed);
+        m_pPedWhoInformed = NULL;
+    }
+    if (m_pEvent)
+    {
+        delete m_pEvent;
+        m_pEvent = NULL;
+    }
+    m_informTime = -1;
 }
 
 void CInformFriendsEvent::Process()
@@ -245,6 +275,37 @@ CEventEditableResponse::~CEventEditableResponse()
 bool CEventEditableResponse::WillRespond() const
 {
     return m_iTaskType != CTaskTypes::TASK_NONE;
+}
+
+bool CEventEditableResponse::InformVehicleOccupants(CPed *pPed) const
+{
+    if (pPed->m_nPedFlags.bInVehicle && DoInformVehicleOccupants(pPed) && m_bWitnessedFirstHand)
+    {
+        CVehicle *pVehicle = pPed->m_pMyVehicle;
+        CPed *pDriver = pVehicle->pDriver;
+        if (pDriver && pDriver != pPed)
+        {
+            CEventEditableResponse *pCopy = (CEventEditableResponse *)Clone();
+            pCopy->m_iTaskType = CTaskTypes::TASK_NONE;
+            pCopy->m_bWitnessedFirstHand = false;
+            pDriver->GetPedIntelligence()->AddEvent(*pCopy, false);
+            delete pCopy;
+        }
+        int i;
+        for (i = 0; i < pVehicle->m_nMaxPassengers; i++)
+        {
+            CPed *pPassenger = pVehicle->pPassengers[i];
+            if (pPassenger && pPassenger != pPed)
+            {
+                CEventEditableResponse *pCopy = (CEventEditableResponse *)Clone();
+                pCopy->m_iTaskType = CTaskTypes::TASK_NONE;
+                pCopy->m_bWitnessedFirstHand = false;
+                pPassenger->GetPedIntelligence()->AddEvent(*pCopy, false);
+                delete pCopy;
+            }
+        }
+    }
+    return true;
 }
 
 bool CEventEditableResponse::TriggerLookAt(CPed *pPed) const
@@ -746,6 +807,27 @@ CEventDamage::~CEventDamage()
         m_pInflictor->CleanUpOldReference(&m_pInflictor);
 }
 
+void CEventDamage::From(const CEventDamage &src)
+{
+    m_pInflictor = src.m_pInflictor;
+    if (m_pInflictor)
+        REGISTER_REFERENCE(m_pInflictor, &m_pInflictor);
+    m_nDamageTime = src.m_nDamageTime;
+    m_eWeaponUsed = src.m_eWeaponUsed;
+    m_eHitZone = src.m_eHitZone;
+    m_iPedHitDir = src.m_iPedHitDir;
+    m_bJumpedOutOfMovingCar = src.m_bJumpedOutOfMovingCar;
+    m_pedDamageResponse = src.m_pedDamageResponse;
+    m_nAnimGroup = src.m_nAnimGroup;
+    m_nAnimId = src.m_nAnimId;
+    m_fAnimBlendSpeed = src.m_fAnimBlendSpeed;
+    m_fAnimPlaySpeed = src.m_fAnimPlaySpeed;
+    m_bAnimAdded = src.m_bAnimAdded;
+    m_bFallDown = src.m_bFallDown;
+    m_bWitnessedInVehicle = src.m_bWitnessedInVehicle;
+    m_bStealthMode = src.m_bStealthMode;
+}
+
 CEntity *CEventDamage::GetSourceEntity() const
 {
     if (m_pInflictor && m_pInflictor->GetType() == ENTITY_TYPE_VEHICLE && ((CVehicle *)m_pInflictor)->pDriver)
@@ -787,7 +869,8 @@ bool CEventDamage::TakesPriorityOver(const CEvent &otherEvent) const
     if (m_pInflictor && m_pInflictor->GetIsTypePed() && ((CPed *)m_pInflictor)->IsPlayer() &&
         otherEvent.GetEventType() == CEventTypes::EVENT_DAMAGE)
     {
-        if (otherEvent.GetSourceEntity() != m_pInflictor)
+        const CEntity *pOtherEventSource = otherEvent.GetSourceEntity();
+        if (pOtherEventSource != m_pInflictor)
             return true;
         if (HasKilledPed())
             return true;
@@ -975,6 +1058,13 @@ CEventGroupEvent::CEventGroupEvent(CPed *pDistressedPed, CEvent *pEvent)
     m_pEvent = pEvent;
     if (m_pDistressedPed)
         REGISTER_REFERENCE(m_pDistressedPed, (CEntity **)&m_pDistressedPed);
+}
+
+CEventGroupEvent::~CEventGroupEvent()
+{
+    if (m_pDistressedPed)
+        m_pDistressedPed->CleanUpOldReference((CEntity **)&m_pDistressedPed);
+    delete m_pEvent;
 }
 
 bool CEventGroupEvent::AffectsPed(CPed *pPed) const
@@ -1900,6 +1990,11 @@ CEventScriptCommand::CEventScriptCommand(const int iTaskPriority, CTask *pTask, 
     m_bAcceptWhenDead = bAcceptWhenDead;
 }
 
+CEventScriptCommand::~CEventScriptCommand()
+{
+    delete m_pTask;
+}
+
 CTask *CEventScriptCommand::CloneScriptTask() const
 {
     CTask *p = NULL;
@@ -2725,6 +2820,63 @@ void CInformGroupEventQueue::Process()
         ms_informGroupEvents[i].Process();
 }
 
+bool CEventEditableResponse::InformRespectedFriends(CPed *pPed) const
+{
+    if (!m_bWitnessedFirstHand)
+        return false;
+    const int iMaxNumToInform = pPed->GetPedIntelligence()->GetMaxNumRespectedFriendsToInform();
+    const float fMaxDist = pPed->GetPedIntelligence()->GetMaxInformRespectedFriendDistance();
+    if (iMaxNumToInform == 0)
+        return false;
+    int iNumInformed = 0;
+    const int32 nRespected = pPed->m_acquaintances.GetAcquaintances(ACQUAINTANCE_TYPE_PED_RESPECT);
+    int i = 0;
+    const int N = CEntityScanner::MAX_NUM_ENTITIES;
+    CEntity **ppNearbyPeds = pPed->GetPedIntelligence()->GetNearbyPeds();
+    while (i < N && iNumInformed < iMaxNumToInform)
+    {
+        CPed *pNextPed = (CPed *)ppNearbyPeds[i];
+        if (pNextPed)
+        {
+            int32 informFriends = false;
+            if (pPed->GetPedType() == PEDTYPE_COP)
+            {
+                if (pNextPed->GetPedType() == PEDTYPE_COP)
+                {
+                    if (FindPlayerPed(0)->GetWantedLevel() == 0)
+                        informFriends = true;
+                }
+            }
+            else if (pPed->IsPlayer())
+            {
+                const int32 nRespectedNext = pNextPed->m_acquaintances.GetAcquaintances(ACQUAINTANCE_TYPE_PED_RESPECT);
+                informFriends = CPedType::GetPedFlag(pPed->GetPedType()) & nRespectedNext;
+            }
+            else
+            {
+                informFriends = CPedType::GetPedFlag(pNextPed->GetPedType()) & nRespected;
+            }
+            if (informFriends)
+            {
+                CVector vDiff;
+                vDiff.FromSubtract(pPed->GetPosition(), pNextPed->GetPosition());
+                if (vDiff.MagnitudeSqr() < fMaxDist * fMaxDist)
+                {
+                    CEventEditableResponse *pCopy = (CEventEditableResponse *)Clone();
+                    pCopy->m_iTaskType = CTaskTypes::TASK_NONE;
+                    pCopy->m_bWitnessedFirstHand = false;
+                    if (CInformFriendsEventQueue::Add(pNextPed, pCopy))
+                        iNumInformed++;
+                    else
+                        delete pCopy;
+                }
+            }
+        }
+        i++;
+    }
+    return iNumInformed;
+}
+
 bool CEventGunShot::AffectsPed(CPed *pPed) const
 {
     if (!m_pFiringEntity)
@@ -2927,27 +3079,6 @@ CEventDamage &CEventDamage::operator=(const CEventDamage &src)
     return *this;
 }
 
-void CEventDamage::From(const CEventDamage &src)
-{
-    m_pInflictor = src.m_pInflictor;
-    if (m_pInflictor)
-        REGISTER_REFERENCE(m_pInflictor, &m_pInflictor);
-    m_nDamageTime = src.m_nDamageTime;
-    m_eWeaponUsed = src.m_eWeaponUsed;
-    m_eHitZone = src.m_eHitZone;
-    m_iPedHitDir = src.m_iPedHitDir;
-    m_bJumpedOutOfMovingCar = src.m_bJumpedOutOfMovingCar;
-    m_pedDamageResponse = src.m_pedDamageResponse;
-    m_nAnimGroup = src.m_nAnimGroup;
-    m_nAnimId = src.m_nAnimId;
-    m_fAnimBlendSpeed = src.m_fAnimBlendSpeed;
-    m_fAnimPlaySpeed = src.m_fAnimPlaySpeed;
-    m_bAnimAdded = src.m_bAnimAdded;
-    m_bFallDown = src.m_bFallDown;
-    m_bWitnessedInVehicle = src.m_bWitnessedInVehicle;
-    m_bStealthMode = src.m_bStealthMode;
-}
-
 void CEventDamage::ReportCriminalEvent(CPed *pPed) const
 {
     if (IsCriminalEvent() && m_pInflictor)
@@ -3068,6 +3199,7 @@ bool CEventDamage::AffectsPedGroup(CPedGroup *pPedGroup) const
             {
                 CVector vDiff;
                 vDiff.FromSubtract(((CEntity *)m_pInflictor)->GetPosition(), pPed->GetPosition());
+                const float fDist = vDiff.Magnitude();  // unused: libGTASA's DWARF declares it here, with no location
                 vDiff.Normalise();
                 float fLightLevel = pPed->GetPedIntelligence()->CanSeeEntityWithLights(m_pInflictor, false);
                 if (fLightLevel > 0.0f && DotProduct(pPed->GetMatrix().GetForward(), vDiff) >
@@ -3093,11 +3225,12 @@ void CEventDamage::ProcessDamage(CPed *pPed) const
 
 void CEventDamage::ComputeDeathAnim(CPed *pPed, bool bAtGenerateEventStage)
 {
-    float fKnockDownForce = 0.0f;
     m_nAnimGroup = ANIM_STD_PED;
     m_nAnimId = ANIM_STD_KO_FRONT;
     m_fAnimBlendSpeed = 4.0f;
     m_fAnimPlaySpeed = 1.0f;
+    float fKnockDownForce = 0.0f;
+
     if (pPed->m_nPedFlags.bInVehicle)
     {
         m_nAnimId = ANIM_STD_NUM;
@@ -3911,136 +4044,6 @@ void *CEvent::operator new(size_t nSize)
 void CEvent::operator delete(void *pVoid)
 {
     CPools::GetEventPool().Delete((CEvent *)pVoid);
-}
-
-void CInformFriendsEvent::Flush()
-{
-    if (m_pPedToInform)
-    {
-        CLEAN_UP_REFERENCE(m_pPedToInform, (CEntity **)&m_pPedToInform);
-        m_pPedToInform = NULL;
-    }
-    if (m_pEvent)
-    {
-        delete m_pEvent;
-        m_pEvent = NULL;
-    }
-    m_informTime = -1;
-}
-
-void CInformGroupEvent::Flush()
-{
-    if (m_pPedWhoInformed)
-    {
-        CLEAN_UP_REFERENCE(m_pPedWhoInformed, (CEntity **)&m_pPedWhoInformed);
-        m_pPedWhoInformed = NULL;
-    }
-    if (m_pEvent)
-    {
-        delete m_pEvent;
-        m_pEvent = NULL;
-    }
-    m_informTime = -1;
-}
-
-bool CEventEditableResponse::InformVehicleOccupants(CPed *pPed) const
-{
-    if (pPed->m_nPedFlags.bInVehicle && DoInformVehicleOccupants(pPed) && m_bWitnessedFirstHand)
-    {
-        CVehicle *pVehicle = pPed->m_pMyVehicle;
-        CPed *pDriver = pVehicle->pDriver;
-        if (pDriver && pDriver != pPed)
-        {
-            CEventEditableResponse *pCopy = (CEventEditableResponse *)Clone();
-            pCopy->m_iTaskType = CTaskTypes::TASK_NONE;
-            pCopy->m_bWitnessedFirstHand = false;
-            pDriver->GetPedIntelligence()->AddEvent(*pCopy, false);
-            delete pCopy;
-        }
-        int i;
-        for (i = 0; i < pVehicle->m_nMaxPassengers; i++)
-        {
-            CPed *pPassenger = pVehicle->pPassengers[i];
-            if (pPassenger && pPassenger != pPed)
-            {
-                CEventEditableResponse *pCopy = (CEventEditableResponse *)Clone();
-                pCopy->m_iTaskType = CTaskTypes::TASK_NONE;
-                pCopy->m_bWitnessedFirstHand = false;
-                pPassenger->GetPedIntelligence()->AddEvent(*pCopy, false);
-                delete pCopy;
-            }
-        }
-    }
-    return true;
-}
-
-CEventGroupEvent::~CEventGroupEvent()
-{
-    if (m_pDistressedPed)
-        m_pDistressedPed->CleanUpOldReference((CEntity **)&m_pDistressedPed);
-    delete m_pEvent;
-}
-
-CEventScriptCommand::~CEventScriptCommand()
-{
-    delete m_pTask;
-}
-
-bool CEventEditableResponse::InformRespectedFriends(CPed *pPed) const
-{
-    if (!m_bWitnessedFirstHand)
-        return false;
-    const int iMaxNumToInform = pPed->GetPedIntelligence()->GetMaxNumRespectedFriendsToInform();
-    const float fMaxDist = pPed->GetPedIntelligence()->GetMaxInformRespectedFriendDistance();
-    if (iMaxNumToInform == 0)
-        return false;
-    int iNumInformed = 0;
-    const int32 nRespected = pPed->m_acquaintances.GetAcquaintances(ACQUAINTANCE_TYPE_PED_RESPECT);
-    int i = 0;
-    const int N = CEntityScanner::MAX_NUM_ENTITIES;
-    CEntity **ppNearbyPeds = pPed->GetPedIntelligence()->GetNearbyPeds();
-    while (i < N && iNumInformed < iMaxNumToInform)
-    {
-        CPed *pNextPed = (CPed *)ppNearbyPeds[i];
-        if (pNextPed)
-        {
-            int32 informFriends = false;
-            if (pPed->GetPedType() == PEDTYPE_COP)
-            {
-                if (pNextPed->GetPedType() == PEDTYPE_COP)
-                {
-                    if (FindPlayerPed(0)->GetWantedLevel() == 0)
-                        informFriends = true;
-                }
-            }
-            else if (pPed->IsPlayer())
-            {
-                const int32 nRespectedNext = pNextPed->m_acquaintances.GetAcquaintances(ACQUAINTANCE_TYPE_PED_RESPECT);
-                informFriends = CPedType::GetPedFlag(pPed->GetPedType()) & nRespectedNext;
-            }
-            else
-            {
-                informFriends = CPedType::GetPedFlag(pNextPed->GetPedType()) & nRespected;
-            }
-            if (informFriends)
-            {
-                CVector vDiff;
-                vDiff.FromSubtract(pPed->GetPosition(), pNextPed->GetPosition());
-                if (vDiff.MagnitudeSqr() < fMaxDist * fMaxDist)
-                {
-                    CEventEditableResponse *pCopy = (CEventEditableResponse *)Clone();
-                    pCopy->m_iTaskType = CTaskTypes::TASK_NONE;
-                    pCopy->m_bWitnessedFirstHand = false;
-                    if (CInformFriendsEventQueue::Add(pNextPed, pCopy))
-                        iNumInformed++;
-                    else
-                        delete pCopy;
-                }
-            }
-        }
-        i++;
-    }
-    return iNumInformed;
 }
 
 void CEventEditableResponse::ComputeResponseTaskType(CPed *pPed, const bool bUseInGroupDecisionMaker)
