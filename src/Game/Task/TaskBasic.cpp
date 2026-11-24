@@ -430,7 +430,8 @@ CTaskComplexDie::CTaskComplexDie(const eWeaponType eMeansOfDeath, const AssocGro
                                  const AnimationId animID, const float fBlendDelta, const float fAnimSpeed,
                                  const bool bBeingKilledByStealth, const bool bFallingToDeath,
                                  const int iFallToDeathDir, const bool bFallToDeathOverRailing)
-    : m_eMeansOfDeath(eMeansOfDeath),
+    : CTaskComplex(),
+      m_eMeansOfDeath(eMeansOfDeath),
       m_animGroup(animGroup),
       m_animID(animID),
       m_fBlendDelta(fBlendDelta),
@@ -1007,7 +1008,8 @@ CTask *CTaskComplexObserveTrafficLights::ControlSubTask(CPed *pPed)
 
 CTaskComplexObserveTrafficLightsAndAchieveHeading::CTaskComplexObserveTrafficLightsAndAchieveHeading(
     const int iDuration, const float fTargetHeading)
-    : m_iDuration(iDuration),
+    : CTaskComplex(),
+      m_iDuration(iDuration),
       m_fTargetHeading(fTargetHeading)
 {
 }
@@ -1930,7 +1932,8 @@ void CTaskComplexUsePairedAttractor::ClearPartnership()
 
 CTaskComplexAttractorPartnerWait::CTaskComplexAttractorPartnerWait(const bool bIsLeader,
                                                                    const CScriptedEffectPair *pCurrentPair)
-    : m_bIsLeader(bIsLeader),
+    : CTaskComplex(),
+      m_bIsLeader(bIsLeader),
       m_pCurrentPair(pCurrentPair)
 {
 }
@@ -1951,7 +1954,8 @@ CTask *CTaskComplexAttractorPartnerWait::ControlSubTask(CPed *pPed)
 
 CTaskComplexUseAttractorPartner::CTaskComplexUseAttractorPartner(const bool bIsLeader,
                                                                  const CScriptedEffectPair *pCurrentPair)
-    : m_bIsLeader(bIsLeader),
+    : CTaskComplex(),
+      m_bIsLeader(bIsLeader),
       m_pCurrentPair(pCurrentPair)
 {
 }

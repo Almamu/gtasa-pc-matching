@@ -645,7 +645,8 @@ float CTaskComplexPresentIDToCop::ComputeTargetHeading(const CPed &ped) const
 // CTaskComplexDriveFireTruck
 
 CTaskComplexDriveFireTruck::CTaskComplexDriveFireTruck(CVehicle *pVehicle, CPed *pColleague, const bool bIsDriver)
-    : m_pVehicle(pVehicle),
+    : CTaskComplex(),
+      m_pVehicle(pVehicle),
       m_pColleague(pColleague),
       m_bIsDriver(bIsDriver),
       m_pNearestFire(NULL)

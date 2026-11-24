@@ -329,7 +329,8 @@ void CTaskSimpleEvasiveDive::FinishAnimEvasiveDiveCB(CAnimBlendAssociation *pAni
 
 CTaskComplexEvasiveDiveAndGetUp::CTaskComplexEvasiveDiveAndGetUp(CVehicle *pTargetVehicle, const int iUnconsciousTime,
                                                                  const CVector &vDiveDir, bool bAchieveHeadingFirst)
-    : m_pTargetVehicle(pTargetVehicle),
+    : CTaskComplex(),
+      m_pTargetVehicle(pTargetVehicle),
       m_iUnconsciousTime(iUnconsciousTime),
       m_vDiveDir(vDiveDir),
       m_bAchieveHeadingFirst(bAchieveHeadingFirst)
@@ -714,7 +715,8 @@ const bool CTaskComplexWalkRoundCar::GoingForDoor() const
 CTaskComplexWalkRoundBuildingAttempt::CTaskComplexWalkRoundBuildingAttempt(const int iMoveState, const CVector &vTarget,
                                                                            const CVector &vPos, const CVector &vNormal,
                                                                            const bool bIsHeadOnCollision)
-    : m_iMoveState(iMoveState),
+    : CTaskComplex(),
+      m_iMoveState(iMoveState),
       m_vTarget(vTarget),
       m_TargetEntity(NULL),
       m_vPos(vPos),
@@ -742,7 +744,8 @@ CTaskComplexWalkRoundBuildingAttempt::CTaskComplexWalkRoundBuildingAttempt(const
                                                                            const CVector &offset_vector, const CVector &vPos,
                                                                            const CVector &vNormal,
                                                                            const bool bIsHeadOnCollision)
-    : m_iMoveState(iMoveState),
+    : CTaskComplex(),
+      m_iMoveState(iMoveState),
       m_TargetEntity(target_entity),
       m_OffsetVector(offset_vector),
       m_vPos(vPos),

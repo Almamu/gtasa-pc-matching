@@ -1745,7 +1745,8 @@ CEventKnockOffBike::CEventKnockOffBike(CVehicle *pVehicle, const CVector &vecSpe
                                        float fImpulse, float fPedDamage, eWeaponType nWeaponType,
                                        int8 nDirn, const int nDownTime, CPed *pDraggingPed, const bool bWasDriver,
                                        const bool bForce)
-    : m_pVehicle(pVehicle),
+    : CEvent(),
+      m_pVehicle(pVehicle),
       m_vecColSpeed(vecSpeed),
       m_vecColNormal(vecNorm),
       m_fCollisionImpulse(fImpulse),
