@@ -3879,7 +3879,7 @@ sources that make cl emit what the original's did, in its order. Today's sources
   8a1db4), the delay-load tables and the import directory (8a2004), which is LINK's grouping (its map lists `.idata$5`,
   `.rdata`, `.rdata$r`, `.rtc$*`, `.xdata$x`, `.didat$*`, `.idata$2-6`). `.data` is `.CRT$X*`, `.data` and `.bss`
   merged at its end (8e3ee0), with C's commons at the end of `.bss` (RenderWare's from c9bc40; LINK puts them there too,
-  in another order).
+  in the original's order since bapipe.c's `_rxPipelineGlobalsOffset` is one, as the original's was: lnk7, #3736).
 - *Sections.* LINK orders output sections by their first object, code first: .text, _rwcseg, .rdata, .data, _TEXT_HA,
   _rwdseg, .rsrc comes out as the original's once HASP4's `_TEXT_HA` object is ahead of RenderWare's `baprocfp.asm`.
 - *`/OPT:NOREF`.* Game functions nothing calls are there (the unreferenced stubs), and LINK 7.0's `/OPT:REF` removes
