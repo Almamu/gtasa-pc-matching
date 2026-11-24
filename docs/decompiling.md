@@ -4097,6 +4097,11 @@ event.cpp's `.bss` from source (docs/data-left.md; the original's section starts
   MIN, 1_50, 100_3_6, GA, G_fGravity, GV. The original's GA, MIN, 1_50, 100_3_6, GV, G_fGravity is what event.cpp
   gives without it (crS, docs/symptoms/2026-11-21-0831), and the build has no per-file setting for that.
   `LastFiveKeyPresses` alone can't move either: it would share event.obj's one `.bss` section with the constants.
+- *fluff.cpp's 8 bytes (c6e980, fin):* fluff.cpp's unread placeholder is `int32 fluffUnreferencedWords[3]` now, c6e980-c6e98b,
+  and its row starts at c6e980 (credits.cpp's room is 8). credits.cpp can't hold them: under the precompiled header its
+  `CCredits::bCreditsGoing` comes last in its `.bss` whatever is defined around it, where the original has it at
+  c6e97c, right after `CreditsStartTime`. Under `--emulate-order --emulate-copies` the `.bss` is the original's up to
+  event.cpp's.
 - *LNK4078 on replay.obj* (`multiple '.text'/'.debug' sections found with different attributes`) is `--emulate-copies`'
   own: it marks `ScaleAllForced`'s COMDAT and its associative `.debug$F` `IMAGE_SCN_LNK_REMOVE` (0x800), so their
   flags differ from the object's other `.text` and `.debug$F`. The real objects' flags all agree, a plain link and

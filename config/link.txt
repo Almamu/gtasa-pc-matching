@@ -24515,7 +24515,6 @@ bss/00c6a8a0_unk_c6a8a0.asm
 bss/00c6aa58_unk_c6aa58.asm
 bss/00c6e954_unk_c6e954.asm
 bss/00c6e978_ZN8CCredits16CreditsStartTimeE.asm
-bss/00c6e988_unk_c6e988.asm
 bss/00c716a8_unk_c716a8.asm
 bss/00c71b18_unk_c71b18.asm
 bss/00c72fa8_unk_c72fa8.asm
