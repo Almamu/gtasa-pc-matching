@@ -6,25 +6,11 @@
 #include "balight.h"
 #include "baworobj.h"
 #include "pipe/p2/mbr/wrldpipe.h"
+/* RWERROR: rpdbgerr.h's release one, with the world plugin's ID from this folder's rpplugin.h */
+#include <rpdbgerr.h>
 
 /* The file's RCS id, which the exe holds with these bytes */
 static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/world/baworld.c#2 $";
-
-/* RenderWare's release RWERROR (rpdbgerr.h, which needs an rpplugin.h the SDK doesn't ship), with the world plugin's ID,
- * as in bamatlst.c */
-#define rwPLUGIN_ID rwID_WORLDPLUGIN
-
-#define RWERROR(ecode)                                  \
-do                                                      \
-{                                                       \
-    RwError _rwErrorCode;                               \
-                                                        \
-    _rwErrorCode.pluginID = rwPLUGIN_ID;                \
-    _rwErrorCode.errorCode = _rwerror ecode;            \
-                                                        \
-    RwErrorSet(&_rwErrorCode);                          \
-}                                                       \
-while (0)
 
 /* Android's (bamateri.h, baclump.h, baworld.h): not in the SDK's headers */
 typedef struct rpMaterialGlobals rpMaterialGlobals;

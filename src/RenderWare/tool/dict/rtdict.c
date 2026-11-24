@@ -1,27 +1,14 @@
 #include <rwcore.h>
 #include <rpcriter.h>
 #include <rtdict.h>
+/* RWERROR: rpdbgerr.h's release one, with the dictionary toolkit's ID from this folder's rpplugin.h */
+#include <rpdbgerr.h>
 
 /* The file's RCS id, which the exe holds with these bytes (a path but no revision) */
 static const char rcsid[] = "@@@@(#)$Id: //RenderWare/dev/rwsdk/plugin/uvanim/dict.c";
 
 /* The dictionary toolkit (the SDK's tool/dict/rtdict.obj in rtdict.lib, which has the game's bytes). Its functions were
    filed under rtbmp's chunk (#355), as they follow rtbmp.obj in the game. */
-
-/* RenderWare's release RWERROR (rpdbgerr.h, which needs an rpplugin.h the SDK doesn't ship), with the toolkit's ID */
-#define rwPLUGIN_ID rwID_DICTTOOLKIT
-
-#define RWERROR(ecode)                                  \
-do                                                      \
-{                                                       \
-    RwError _rwErrorCode;                               \
-                                                        \
-    _rwErrorCode.pluginID = rwPLUGIN_ID;                \
-    _rwErrorCode.errorCode = _rwerror ecode;            \
-                                                        \
-    RwErrorSet(&_rwErrorCode);                          \
-}                                                       \
-while (0)
 
 typedef union _rwPtrDictEntry _rwPtrDictEntry;
 union _rwPtrDictEntry

@@ -4,27 +4,14 @@
 #include <rwcore.h>
 #include <rpcriter.h>
 #include <rtpng.h>
+/* RWERROR: rpdbgerr.h's release one, with the PNG toolkit's ID from this folder's rpplugin.h */
+#include <rpdbgerr.h>
 
 /* The file's RCS id, which the exe holds with these bytes */
 static const char rcsid[] = "@@@@(#)$Id: //RenderWare/RW36Active/rwsdk/tool/png/rtpng.c#1 $";
 
 /* The PNG toolkit (the SDK's tool/png/rtpng.obj in rtpng.lib, which has the game's bytes). Its functions were filed
    under rtbmp's chunk (#355). */
-
-/* RenderWare's release RWERROR (rpdbgerr.h, which needs an rpplugin.h the SDK doesn't ship), with the toolkit's ID */
-#define rwPLUGIN_ID rwID_PNGIMAGEPLUGIN
-
-#define RWERROR(ecode)                                  \
-do                                                      \
-{                                                       \
-    RwError _rwErrorCode;                               \
-                                                        \
-    _rwErrorCode.pluginID = rwPLUGIN_ID;                \
-    _rwErrorCode.errorCode = _rwerror ecode;            \
-                                                        \
-    RwErrorSet(&_rwErrorCode);                          \
-}                                                       \
-while (0)
 
 /* The toolkit is built on libpng 1.0.12 (the version string rtpng.obj passes). Its source is under thirdparty/ (built by
    tools/libsource.py), but its png.h can't be included here: it includes "zlib.h", which isn't on a RenderWare unit's

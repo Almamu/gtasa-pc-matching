@@ -31,9 +31,6 @@
 #include "../Vehicles/Vehicle.h"
 #include "../Control/replay.h"
 
-#define WEATHER_MAX(a, b) ((a) > (b) ? (a) : (b))
-#define WEATHER_MIN(a, b) ((a) < (b) ? (a) : (b))
-
 // Names ours, not the original's (unconfirmed)
 #define WEATHER_LIST_LENGTH 64  // a region's weather list: one entry per game hour, so a cycle of 64 hours
 #define NUM_RAIN_STREAKS 32  // Android's has 128
@@ -188,7 +185,7 @@ void CWeather::Update()
             if ((CGeneral::GetRandomNumber() & 255) < 24)
             {
                 LightningBurst = false;
-                LightningDuration = WEATHER_MIN(20u, CTimer::m_FrameCounter - LightningStart);
+                LightningDuration = MIN(20u, CTimer::m_FrameCounter - LightningStart);
                 WhenToPlayLightningSound = CTimer::GetTimeInMilliseconds() + (20 - LightningDuration) * 150;
                 LightningFlash = false;
             }
@@ -328,8 +325,8 @@ void CWeather::Update()
     if (SunGlare > 0.0f)
     {
         float SunHeight = CTimeCycle::m_VectorToSun[CTimeCycle::m_CurrentStoredValue].z;
-        SunGlare *= WEATHER_MIN(1.0f, SunHeight * 7.0f);
-        SunGlare = WEATHER_MIN(1.0f, WEATHER_MAX(0.0f, SunGlare));
+        SunGlare *= MIN(1.0f, SunHeight * 7.0f);
+        SunGlare = MIN(1.0f, MAX(0.0f, SunGlare));
 
         if (!CSpecialFX::bSnapShotActive)
             SunGlare *= 1.0f - (CGeneral::GetRandomNumber() & 31) * 0.007f;
@@ -439,7 +436,7 @@ void CWeather::Update()
     NewWindyness = Windyness[NewWeatherType];
     Wind = (1.0f - InterpolationValue) * OldWindyness + InterpolationValue * NewWindyness;
 
-    WindClipped = WEATHER_MIN(1.0f, Wind);
+    WindClipped = MIN(1.0f, Wind);
 
     static float WindVariation[16] = {0.5f,  -0.3f, 0.8f, 0.0f, -0.4f, -0.8f, 0.3f, -0.1f,
                                       -0.9f, -0.5f, 0.7f, 0.7f, 0.3f,  0.7f,  0.0f, -0.5f};
@@ -488,9 +485,9 @@ void CWeather::Update()
     VarInterp = 0.5f - 0.5f * CMaths::Cos(VarInterp * PI);
     WindDir *= DyingDown[VarIndex] * (1.0f - VarInterp) + DyingDown[(VarIndex + 1) % 16] * VarInterp;
 
-    Wavyness = WEATHER_MIN(1.0f, WindClipped + 0.3f);
+    Wavyness = MIN(1.0f, WindClipped + 0.3f);
 
-    Rain = WEATHER_MIN(Rain, 1.0f - UnderWaterness);
+    Rain = MIN(Rain, 1.0f - UnderWaterness);
 
     if (CClock::GetGameClockHours() > 20)
         TrafficLightsBrightness = 1.0f;
@@ -503,11 +500,11 @@ void CWeather::Update()
     else
         TrafficLightsBrightness = 1.0f;
 
-    HeadLightsSpectrum = WEATHER_MIN(1.0f, WEATHER_MAX(Foggyness, Rain));
+    HeadLightsSpectrum = MIN(1.0f, MAX(Foggyness, Rain));
 
-    TrafficLightsBrightness = WEATHER_MAX(TrafficLightsBrightness, WetRoads);
-    TrafficLightsBrightness = WEATHER_MAX(TrafficLightsBrightness, Foggyness);
-    TrafficLightsBrightness = WEATHER_MAX(TrafficLightsBrightness, Rain);
+    TrafficLightsBrightness = MAX(TrafficLightsBrightness, WetRoads);
+    TrafficLightsBrightness = MAX(TrafficLightsBrightness, Foggyness);
+    TrafficLightsBrightness = MAX(TrafficLightsBrightness, Rain);
 
     AddRain();
 
@@ -677,7 +674,7 @@ void CWeather::AddRain()
         // RV: libGTASA declares unused CRGBA dummyCol (DWARF line 1208); declared, it calls PC's out-of-line
         // CRGBA::CRGBA(r, g, b, a) (7170c0), and PC's code here makes no such call, so PC's source didn't have it
         const int32 NumOfRainDrop = Rain * 5.0f;
-        const float range = WEATHER_MAX(40.0f, Rain * 10.0f);
+        const float range = MAX(40.0f, Rain * 10.0f);
         const int32 Splash_Num = 15 + (int32)(CWeather::Rain * 2.0f);
         Int32 i, j;
         Int16 Random;
@@ -729,10 +726,10 @@ void CWeather::AddRain()
                 rainAlpha += 0.0025f;
             if (rainAlpha > Rain * 0.2f)
                 rainAlpha -= 0.0025f;
-            rainAlpha = WEATHER_MAX(0.0f, rainAlpha);
+            rainAlpha = MAX(0.0f, rainAlpha);
 
             static float rainAlphaMult = 1.0f;
-            rainAlpha = WEATHER_MIN(1.0f, rainAlpha * rainAlphaMult);
+            rainAlpha = MIN(1.0f, rainAlpha * rainAlphaMult);
 
             FxPrtMult_c fxMults(0.9f, 0.9f, 1.0f, rainAlpha, 1.0f, 0.0f, 0.2f);
 
@@ -767,7 +764,7 @@ void CWeather::RenderRainStreaks()
         CurrentRainParticleStrength++;
     if (CurrentRainParticleStrength > RainStrength)
         CurrentRainParticleStrength--;
-    CurrentRainParticleStrength = WEATHER_MAX(0, CurrentRainParticleStrength);
+    CurrentRainParticleStrength = MAX(0, CurrentRainParticleStrength);
     if (CurrentRainParticleStrength == 0)
         return;
 

@@ -1,5 +1,9 @@
+/* Direct3D 9's C interfaces (the DirectX 9 SDK's), first as in d3d9dxttex.c */
+#include "../../../../../../deps/dx90bsdk/sdk/Include/d3d9.h"
 #include <rwcore.h>
 #include <rpworld.h>
+/* RWERROR: rpdbgerr.h's release one, with the world plugin's ID from this folder's rpplugin.h */
+#include <rpdbgerr.h>
 
 /* The file's RCS id, which the exe holds with these bytes */
 static const char rcsid[] = "@@@@(#)$Id: //RenderWare/RW36Active/rwsdk/world/pipe/p2/d3d9/native.c#2 $";
@@ -7,123 +11,6 @@ static const char rcsid[] = "@@@@(#)$Id: //RenderWare/RW36Active/rwsdk/world/pip
 /* PC's native geometry and world sector streaming, the D3D9 driver's (the SDK's world/pipe/p2/d3d9/native.obj in
    rpworld.lib, which has the game's bytes). Android's native.cpp is its OpenGL driver's, so only the names and signatures
    come from it, and the bodies come from the asm. */
-
-/* RenderWare's release RWERROR (rpdbgerr.h, which needs an rpplugin.h the SDK doesn't ship), with the world plugin's ID */
-#define rwPLUGIN_ID rwID_WORLDPLUGIN
-
-#define RWERROR(ecode)                                  \
-do                                                      \
-{                                                       \
-    RwError _rwErrorCode;                               \
-                                                        \
-    _rwErrorCode.pluginID = rwPLUGIN_ID;                \
-    _rwErrorCode.errorCode = _rwerror ecode;            \
-                                                        \
-    RwErrorSet(&_rwErrorCode);                          \
-}                                                       \
-while (0)
-
-/* What this file uses of D3D9's C interfaces, as the DirectX 9 SDK's d3d9.h and d3d9types.h declare them (they aren't on
-   the include path) */
-typedef struct _D3DVERTEXELEMENT9
-{
-    RwUInt16 Stream;
-    RwUInt16 Offset;
-    RwUInt8 Type;
-    RwUInt8 Method;
-    RwUInt8 Usage;
-    RwUInt8 UsageIndex;
-} D3DVERTEXELEMENT9;
-
-/* only DevCaps2 is used here */
-typedef struct _D3DCAPS9
-{
-    RwUInt8 pad[0xd4];
-    RwUInt32 DevCaps2;
-} D3DCAPS9;
-
-#define D3DDEVCAPS2_STREAMOFFSET 0x00000001L
-
-#define D3DLOCK_DISCARD 0x00002000L
-#define D3DLOCK_NOSYSLOCK 0x00000800L
-
-#define D3D_OK 0
-
-typedef long HRESULT;
-
-typedef struct IDirect3DVertexDeclaration9 IDirect3DVertexDeclaration9;
-
-typedef struct IDirect3DVertexDeclaration9Vtbl
-{
-    void *QueryInterface;
-    void *AddRef;
-    void *Release;
-    void *GetDevice;
-    HRESULT (__stdcall *GetDeclaration)(IDirect3DVertexDeclaration9 *This, D3DVERTEXELEMENT9 *pElement,
-                                        RwUInt32 *pNumElements);
-} IDirect3DVertexDeclaration9Vtbl;
-
-struct IDirect3DVertexDeclaration9
-{
-    const IDirect3DVertexDeclaration9Vtbl *lpVtbl;
-};
-
-/* IDirect3DVertexBuffer9 and IDirect3DIndexBuffer9 have the same methods up to Unlock */
-typedef struct IDirect3DVertexBuffer9 IDirect3DVertexBuffer9;
-
-typedef struct IDirect3DVertexBuffer9Vtbl
-{
-    void *QueryInterface;
-    void *AddRef;
-    void *Release;
-    void *GetDevice;
-    void *SetPrivateData;
-    void *GetPrivateData;
-    void *FreePrivateData;
-    void *SetPriority;
-    void *GetPriority;
-    void *PreLoad;
-    void *GetType;
-    HRESULT (__stdcall *Lock)(IDirect3DVertexBuffer9 *This, RwUInt32 OffsetToLock, RwUInt32 SizeToLock, void **ppbData,
-                              RwUInt32 Flags);
-    HRESULT (__stdcall *Unlock)(IDirect3DVertexBuffer9 *This);
-} IDirect3DVertexBuffer9Vtbl;
-
-struct IDirect3DVertexBuffer9
-{
-    const IDirect3DVertexBuffer9Vtbl *lpVtbl;
-};
-
-typedef struct IDirect3DIndexBuffer9 IDirect3DIndexBuffer9;
-
-typedef struct IDirect3DIndexBuffer9Vtbl
-{
-    void *QueryInterface;
-    void *AddRef;
-    void *Release;
-    void *GetDevice;
-    void *SetPrivateData;
-    void *GetPrivateData;
-    void *FreePrivateData;
-    void *SetPriority;
-    void *GetPriority;
-    void *PreLoad;
-    void *GetType;
-    HRESULT (__stdcall *Lock)(IDirect3DIndexBuffer9 *This, RwUInt32 OffsetToLock, RwUInt32 SizeToLock, void **ppbData,
-                              RwUInt32 Flags);
-    HRESULT (__stdcall *Unlock)(IDirect3DIndexBuffer9 *This);
-} IDirect3DIndexBuffer9Vtbl;
-
-struct IDirect3DIndexBuffer9
-{
-    const IDirect3DIndexBuffer9Vtbl *lpVtbl;
-};
-
-#define IDirect3DVertexDeclaration9_GetDeclaration(p, a, b) (p)->lpVtbl->GetDeclaration(p, a, b)
-#define IDirect3DVertexBuffer9_Lock(p, a, b, c, d) (p)->lpVtbl->Lock(p, a, b, c, d)
-#define IDirect3DVertexBuffer9_Unlock(p) (p)->lpVtbl->Unlock(p)
-#define IDirect3DIndexBuffer9_Lock(p, a, b, c, d) (p)->lpVtbl->Lock(p, a, b, c, d)
-#define IDirect3DIndexBuffer9_Unlock(p) (p)->lpVtbl->Unlock(p)
 
 /* defined in the D3D9 driver, still in asm */
 extern D3DCAPS9 _RwD3D9DeviceCaps;

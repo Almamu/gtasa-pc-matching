@@ -24,6 +24,8 @@
 #include "../Core/Renderer.h"
 
 
+// FAKEMATCH (#4061): a macro copy of Maths.h's CMaths::Sqr (Android's file has the same SQR): with CMaths::Sqr,
+// SetRenderWareCamera, RenderPedCB and VehicleVisibilityCB differ
 #define SQR(x) ((x) * (x))
 
 #define rwID_VISIBILITYATOMIC 0x0253F200

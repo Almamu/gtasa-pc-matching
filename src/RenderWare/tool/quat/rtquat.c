@@ -3,27 +3,14 @@
 #include <rwcore.h>
 #include <rpcriter.h>
 #include <rtquat.h>
+/* RWERROR: rpdbgerr.h's release one, with the quaternion toolkit's ID from this folder's rpplugin.h */
+#include <rpdbgerr.h>
 
 /* The file's RCS id, which the exe holds with these bytes */
 static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/tool/quat/rtquat.c#1 $";
 
 /* The quaternion toolkit (the SDK's tool/quat/rtquat.obj in rtquat.lib, which has the game's bytes). Its functions
    were filed under rtbmp's chunk (#355). */
-
-/* RenderWare's release RWERROR (rpdbgerr.h, which needs an rpplugin.h the SDK doesn't ship), with the toolkit's ID */
-#define rwPLUGIN_ID rwID_QUATPLUGIN
-
-#define RWERROR(ecode)                                  \
-do                                                      \
-{                                                       \
-    RwError _rwErrorCode;                               \
-                                                        \
-    _rwErrorCode.pluginID = rwPLUGIN_ID;                \
-    _rwErrorCode.errorCode = _rwerror ecode;            \
-                                                        \
-    RwErrorSet(&_rwErrorCode);                          \
-}                                                       \
-while (0)
 
 typedef RtQuat *(*RwQuatFromDiagDomMatrixFunc)(RtQuat *const, const RwMatrix *const);
 
