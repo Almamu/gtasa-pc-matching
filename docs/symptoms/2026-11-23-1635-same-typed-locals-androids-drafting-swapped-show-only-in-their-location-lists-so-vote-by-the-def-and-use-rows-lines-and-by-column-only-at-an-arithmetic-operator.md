@@ -132,7 +132,7 @@ cpy (#3979) has since measured every cast form: each C-style or named cast costs
 parsed, and a functional `T(x)` costs none
 ([11-23-2320](2026-11-23-2320-every-c-style-or-named-cast-costs-its-unit-one-symbol-wherever-its-parsed-a-functional-cast-costs-none-and-libgtasas-conversion-column-shows-whether-the-cast-was-written.md)).
 cpy landed this cast, paid for by removing CHandShaker::Process's `(int32)`, which libGTASA's columns don't back, and
-took the tag off (Camera.cpp:5139 on main 29d863e4f). Two leads are left in
+took the tag off (Camera.cpp:5139 on main f59f53209). Two leads are left in
 this function. In libGTASA the loop's `nearestDist` moves from D0 [+0x26c,+0x2a6) to D3 [+0x2a6,+0x2c4), and no splice
 reproduces that. And `nearestMinClipDist`'s DIE is on 17300, two lines above the 17302 test.
 

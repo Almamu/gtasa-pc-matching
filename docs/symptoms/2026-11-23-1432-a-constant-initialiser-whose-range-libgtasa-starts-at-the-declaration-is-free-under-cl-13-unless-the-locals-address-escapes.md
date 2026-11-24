@@ -104,7 +104,7 @@ splice lacks libGTASA's range and the landed text's splice reproduces the whole 
 - `CAEVehicleAudioEntity::ProcessDummyStateTransition` (4fca10): `Volume` (-100.0f) and `Frequency` (1.0f) are both
   constant from +0xe (AEVehicleAudioEntity.cpp:5054-5055).
 - `CWeapon::FireM16_1stPerson` (741c00): `fCameraShakeMult` (DIE 2682) is 0 over [+0x2a4,+0x2ba), the switch's
-  fall-through value (Weapon.cpp:2829).
+  fall-through value (Weapon.cpp:2832).
 - `CStreaming::StreamZoneModels_Gangs` (40aa10): `requiredGangCars` (DIE 5649) is 0 over [+0x22,+0xbe)
   (streaming.cpp:3122).
 
@@ -167,7 +167,7 @@ The plain initialisers were `FlyAIPlaneInCertainDirection`'s `HeightDiff = 50.0f
 `ProcessVehicleRoadNoise`'s `fLinearVolume = 0.0f` and `fMaxVolume = -100.0f` (5200 and 5201, both from +0xe),
 `C3dMarkers::PlaceMarker`'s `bFoundWaterHeight = false` (3237, 0 from +0x20) and `CWeapon::FireAreaEffect`'s
 `fShotHeading = 0.0f` (2198, 0 over [+0x26,+0x2b4)) (carctrl.cpp:1021, roadblocks.cpp:332,
-AEVehicleAudioEntity.cpp:2873-2874, specialfx.cpp:2018, Weapon.cpp:1745). `fMaxVolume`'s last range (-12.0f) starts
+AEVehicleAudioEntity.cpp:2873-2874, specialfx.cpp:2018, Weapon.cpp:1748). `fMaxVolume`'s last range (-12.0f) starts
 at +0x1ce in libGTASA and 12 bytes later in the splice with or without the change, so that entry stays apart. The
 leads are in `~/.cache/gtasa-pc/fm/cro4-result.txt`. `ReportCollision` (4dba10) is tagged #3547, and there
 libGTASA's `bBottomedOut` = 1 and `SurfaceB` = 0x43 both start at +0x22c, so a placement that gives both might pay that

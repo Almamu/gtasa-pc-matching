@@ -70,5 +70,6 @@ exact splice's lexical blocks with libGTASA's, with the same bytes each time. Ea
 - **And where neither fits, a tag.** `CConversationForPed::IsPlayerInPositionForConversation` (43ac40) has `DotPr` at
   function scope and every later test at depth 1, which is Android's flat text. The flat form lays out the distance
   test differently under cl 13 (133 bytes), so the else arm stays, tagged FAKEMATCH (#3818). The function already
-  had a #3818 tag in the comment above it (conversations.cpp:847), so it now carries two (847 and 858). Grep the whole
-  function, and the comment block above it, before adding a tag.
+  had that #3818 tag in the comment above it (conversations.cpp:847), and l0m's second copy inside it reached main,
+  because the fix landed on the branch after the squash. aud41 (#4032) removed the copy. Grep the whole function, and
+  the comment block above it, before adding a tag.

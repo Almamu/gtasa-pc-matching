@@ -2,14 +2,14 @@
 
 **Done:** I wrote up the rules from our aud38 #3993, acc2 #3994, cro5 #3996, lds21 #4000, aud39 #4002, gnr #4004, lcl
 #4008, ord2 #4012, llx #4013 and l0m #4015, and from hdi #4018 and opx #4020, which merged while I wrote this. doc40's
-#4019 had merged before I started, so the branch started from main 8a7ce301d, and origin/main 29d863e4f is merged in. Almamu's own passes aren't
+#4019 had merged before I started, so the branch started from main 8a7ce301d, and origin/main f59f53209 is merged in. Almamu's own passes aren't
 here. swm was written up by doc40; tgr3 opened no PR and found no new rule (below); spl's results were written up by
 earlier passes.
 
 I re-read every libGTASA row I cite with Android's `tools/lines.py --cols` (outputs in
 `~/.cache/gtasa-pc/fm/doc41/lines/`), and every location list and DIE with doc38's batch `bvloc.py`. GetPedFlag's
 abstract DIE (PedType.cpp:336, only `nPedType`) came from the DWARF dump itself. Every line of ours I cite is as it is
-on main 29d863e4f. The cites doc40 wrote against dfa9bbb28 in the files I touched were re-pointed with doc40's
+on main f59f53209. The cites doc40 wrote against dfa9bbb28 in the files I touched were re-pointed with doc40's
 `repoint.py` and the moved ones checked by hand.
 
 New files:
@@ -50,10 +50,10 @@ Extended:
 
 **Learned:**
 
-- l0m's duplicate tag is still on main. The brief says the coordinator removed it (c14eb9340), but that commit is only
-  on the `fakematch-line0blocks-zsrv` branch: #4015's squash ea59164c5 has both `FAKEMATCH (#3818)` comments in
-  `CConversationForPed::IsPlayerInPositionForConversation` (conversations.cpp:847 above the function, 858 inside it).
-  The wrapping-block file states it as it is on main. Removing one is a source change, so it's not in this PR.
+- l0m's duplicate tag was on main until aud41's #4032, which merged while I wrote this. The coordinator's c14eb9340
+  had dropped it on the branch after #4015 was squashed, so the squash ea59164c5 carried both `FAKEMATCH (#3818)`
+  comments in `CConversationForPed::IsPlayerInPositionForConversation` (above the function and on the `else`). The
+  wrapping-block file says what happened.
 - RsDestroyPresetViews' 1046:9 only reads as `if (` at depth 1 with four-space indentation, which the `PresetViews =
   NULL;` and `NumPresetViews = 0;` stores at 1061:17 and 1062:20 confirm. With tabs the condition would be at :6.
 - tgr3 re-tested all 263 FAKEMATCH lines with the newer methods and landed nothing. Its findings confirm existing

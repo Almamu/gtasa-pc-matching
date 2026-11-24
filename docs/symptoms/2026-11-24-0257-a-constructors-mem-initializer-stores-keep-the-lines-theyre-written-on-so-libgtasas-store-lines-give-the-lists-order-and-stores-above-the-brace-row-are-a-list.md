@@ -35,6 +35,14 @@ list has two more lines than our entries) and `CEventGroup::CEventGroup` (its lo
 `~/.cache/gtasa-pc/fm/ord2/` (`ordx.py` finds the inversions, `prop.py` reorders a list, `conv.py` moves body stores
 into one), and the table is `~/.cache/gtasa-pc/fm/ord2-result.txt`.
 
+**The base class's call places an explicit base initializer (aud41, #4032).** With an implicit base initializer,
+r15c puts the `bl` to the base constructor on the signature line. Where libGTASA has it at column 3 on the list's
+first line, the list started with an explicit `CTaskSimple()` or `CTaskComplex()`. `CTaskSimpleSitIdle` (631160) has
+it at -4:3 and `CTaskComplexWalkRoundCar` (6541b0) at -8:3, so both lists now start with the base, and a `CTaskTimer`
+member's explicit default initializer gave up its line (the member gets the same constructor call either way). mil
+(#4028) put 40 more constructors' stores where the rows put them, and aud41 left seven more base-call constructors as
+leads (`~/.cache/gtasa-pc/fm/aud41-result.txt`).
+
 This is the cheapest backed order fix there is: it costs no byte and no symbol. Most of the sweep's other "order" flags
 weren't real, as
 [the rsw12 caveats](2026-11-24-0257-rsw12s-sweep-classes-over-report-line-0-is-the-first-rows-line-order-flags-come-from-androids-inlined-callees-and-e-is-no-list-not-no-location.md)
