@@ -782,7 +782,7 @@ public:
     bool GetLookingLRBFirstPerson();
     bool GetLookingForwardFirstPerson();
     operator RwCamera *() { return m_pRwCamera; }
-    // Android declares it with no body, and libGTASA has none: Sprite.cpp (copy 70cdd0) and occlusion.cpp (#3962)
+    // Android declares it with no body; its inline body is below the class (#3962)
     const CMatrix &GetViewMatrix() const;
     void UpdateViewMatrix() { m_viewMatrix.Update(); }
     CVector *GetGameCamPosition();
@@ -1006,6 +1006,14 @@ public:
     void CameraSetupFOVLockOn(CVector *, CVector *, float, float, bool);
     void ProcessFOVLockOnCam(CVector *, float, float, bool);
 };
+
+// libGTASA inlines every read, and PC's out-of-line copy 70cdd0 lands among Sprite.cpp's functions. Defined here,
+// after the class, it costs every unit reading Camera.h 3 symbols (in the class, 2: gangwars' 443de0 and Stats'
+// 55a780 then differ; #3962)
+inline const CMatrix &CCamera::GetViewMatrix() const
+{
+    return m_viewMatrix;
+}
 
 // gCurCamColVars, the camera collision settings in use: the DWARF's anonymous enum (camera.h:1146); the first ten
 // are the player's on foot
