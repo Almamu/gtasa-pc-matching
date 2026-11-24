@@ -8,6 +8,8 @@
 #include <rwcore.h>
 #include <rwplcore.h>
 #include <stdio.h>
+// Direct3D 9 (the DirectX 9.0b SDK's), ahead of <initguid.h> below so that its IIDs are only declared
+#include "../../../deps/dx90bsdk/sdk/Include/d3d9.h"
 
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (855f00-855fa0, #383); Camera.h first
 // for MIN_HORIZONTAL_ACCEL's place among them
@@ -56,13 +58,6 @@ class CPostEffects
 {
 public:
     static void SetupBackBufferVertex();
-};
-
-struct D3DGAMMARAMP
-{
-    WORD red[256];
-    WORD green[256];
-    WORD blue[256];
 };
 
 // The file's .bss (c8cf68-c92164). Under the precompiled header its plain globals come out in the reverse of the order
@@ -123,125 +118,6 @@ extern "C"
 DWORD DXVersion;
 }
 int windowsVersion;
-
-// FAKEMATCH (#4061): as much of the DirectX 9 SDK's d3d9.h as this file uses, copied: its defines below
-// (D3D_SDK_VERSION, D3DFMT_*, D3DPOOL_SYSTEMMEM, D3DLOCK_READONLY, D3DSGR_CALIBRATE, D3DCAPS2_*) and stand-ins for its
-// structs and interfaces (D3DGAMMARAMP above; slots for the methods it doesn't call, D3DCAPS9's fields by offset).
-// <d3d9.h> would replace them all (native.c's did, same bytes), included ahead of <initguid.h> so that its IIDs
-// aren't made: not tried yet
-struct D3DDISPLAYMODE
-{
-    UINT Width;
-    UINT Height;
-    UINT RefreshRate;
-    UINT Format;
-};
-
-struct IDirect3D9
-{
-    virtual HRESULT __stdcall QueryInterface(REFIID riid, void **ppvObj) = 0;
-    virtual ULONG __stdcall AddRef() = 0;
-    virtual ULONG __stdcall Release() = 0;
-    virtual HRESULT __stdcall RegisterSoftwareDevice(void *pInitializeFunction) = 0;
-    virtual UINT __stdcall GetAdapterCount() = 0;
-    virtual HRESULT __stdcall GetAdapterIdentifier(UINT Adapter, DWORD Flags, void *pIdentifier) = 0;
-    virtual UINT __stdcall GetAdapterModeCount(UINT Adapter, UINT Format) = 0;
-    virtual HRESULT __stdcall EnumAdapterModes(UINT Adapter, UINT Format, UINT Mode, D3DDISPLAYMODE *pMode) = 0;
-};
-
-extern "C" IDirect3D9 *__stdcall Direct3DCreate9(UINT SDKVersion);
-
-#define D3D_SDK_VERSION 31
-#define D3DFMT_R8G8B8 20
-#define D3DFMT_A8R8G8B8 21
-#define D3DFMT_X8R8G8B8 22
-#define D3DFMT_R5G6B5 23
-
-// more of the DirectX 9 SDK's d3d9.h, d3d9types.h and d3d9caps.h that this file uses
-#define D3DPOOL_SYSTEMMEM 2
-#define D3DLOCK_READONLY 0x00000010L
-#define D3DSGR_CALIBRATE 0x00000001L
-#define D3DCAPS2_FULLSCREENGAMMA 0x00020000L
-#define D3DCAPS2_CANCALIBRATEGAMMA 0x00100000L
-
-struct D3DLOCKED_RECT
-{
-    INT Pitch;
-    void *pBits;
-};
-
-struct IDirect3DSurface9
-{
-    virtual HRESULT __stdcall QueryInterface(REFIID riid, void **ppvObj) = 0;
-    virtual ULONG __stdcall AddRef() = 0;
-    virtual ULONG __stdcall Release() = 0;
-    virtual HRESULT __stdcall GetDevice(void **ppDevice) = 0;
-    virtual HRESULT __stdcall SetPrivateData(REFGUID refguid, const void *pData, DWORD SizeOfData, DWORD Flags) = 0;
-    virtual HRESULT __stdcall GetPrivateData(REFGUID refguid, void *pData, DWORD *pSizeOfData) = 0;
-    virtual HRESULT __stdcall FreePrivateData(REFGUID refguid) = 0;
-    virtual DWORD __stdcall SetPriority(DWORD PriorityNew) = 0;
-    virtual DWORD __stdcall GetPriority() = 0;
-    virtual void __stdcall PreLoad() = 0;
-    virtual UINT __stdcall GetType() = 0;
-    virtual HRESULT __stdcall GetContainer(REFIID riid, void **ppContainer) = 0;
-    virtual HRESULT __stdcall GetDesc(void *pDesc) = 0;
-    virtual HRESULT __stdcall LockRect(D3DLOCKED_RECT *pLockedRect, const RECT *pRect, DWORD Flags) = 0;
-};
-
-struct IDirect3DDevice9
-{
-    virtual HRESULT __stdcall QueryInterface(REFIID riid, void **ppvObj) = 0;
-    virtual ULONG __stdcall AddRef() = 0;
-    virtual ULONG __stdcall Release() = 0;
-    virtual HRESULT __stdcall TestCooperativeLevel() = 0;
-    virtual UINT __stdcall GetAvailableTextureMem() = 0;
-    virtual HRESULT __stdcall EvictManagedResources() = 0;
-    virtual HRESULT __stdcall GetDirect3D(void **ppD3D9) = 0;
-    virtual HRESULT __stdcall GetDeviceCaps(void *pCaps) = 0;
-    virtual HRESULT __stdcall GetDisplayMode(UINT iSwapChain, D3DDISPLAYMODE *pMode) = 0;
-    virtual void __stdcall slot9() = 0;
-    virtual void __stdcall slot10() = 0;
-    virtual void __stdcall slot11() = 0;
-    virtual void __stdcall slot12() = 0;
-    virtual void __stdcall slot13() = 0;
-    virtual void __stdcall slot14() = 0;
-    virtual void __stdcall slot15() = 0;
-    virtual void __stdcall slot16() = 0;
-    virtual void __stdcall slot17() = 0;
-    virtual void __stdcall slot18() = 0;
-    virtual void __stdcall slot19() = 0;
-    virtual void __stdcall slot20() = 0;
-    virtual void __stdcall SetGammaRamp(UINT iSwapChain, DWORD Flags, const D3DGAMMARAMP *pRamp) = 0;
-    virtual void __stdcall GetGammaRamp(UINT iSwapChain, D3DGAMMARAMP *pRamp) = 0;
-    virtual void __stdcall slot23() = 0;
-    virtual void __stdcall slot24() = 0;
-    virtual void __stdcall slot25() = 0;
-    virtual void __stdcall slot26() = 0;
-    virtual void __stdcall slot27() = 0;
-    virtual void __stdcall slot28() = 0;
-    virtual void __stdcall slot29() = 0;
-    virtual void __stdcall slot30() = 0;
-    virtual void __stdcall slot31() = 0;
-    virtual void __stdcall slot32() = 0;
-    virtual HRESULT __stdcall GetFrontBufferData(UINT iSwapChain, IDirect3DSurface9 *pDestSurface) = 0;
-    virtual void __stdcall slot34() = 0;
-    virtual void __stdcall slot35() = 0;
-    virtual HRESULT __stdcall CreateOffscreenPlainSurface(UINT Width, UINT Height, UINT Format, UINT Pool,
-                                                          IDirect3DSurface9 **ppSurface, HANDLE *pSharedHandle) = 0;
-};
-
-struct D3DCAPS9
-{
-    UINT DeviceType;  // 0x0
-    UINT AdapterOrdinal;  // 0x4
-    DWORD Caps;  // 0x8
-    DWORD Caps2;  // 0xc
-    BYTE _pad10[0x24 - 0x10];
-    DWORD RasterCaps;  // 0x24
-    BYTE _pad28[0xec - 0x28];
-    DWORD m_fieldec;  // 0xec
-    BYTE _padf0[0x130 - 0xf0];
-};
 
 extern CJoySticks AllValidWinJoys;
 
@@ -1243,7 +1119,7 @@ RwInt32 GetRefreshRate(RwUInt32 width, RwUInt32 height, RwUInt32 depth)
 {
     IDirect3D9 *d3d = Direct3DCreate9(D3D_SDK_VERSION);
     RwUInt32 refreshRate = 0x7fffffff;
-    UINT format;
+    D3DFORMAT format;
     D3DDISPLAYMODE mode;
 
     if (depth == 32)
@@ -2239,9 +2115,9 @@ void CGamma::init()
 
     D3DCAPS9 *deviceCaps = (D3DCAPS9 *)RwD3D9GetCaps();
 
-    if (deviceCaps->m_fieldec & 0x80)
+    if (deviceCaps->DeclTypes & D3DDTCAPS_DEC3N)
     {
-        deviceCaps->m_fieldec &= ~0x80;
+        deviceCaps->DeclTypes &= ~D3DDTCAPS_DEC3N;
     }
 
     if (caps.Caps2 & D3DCAPS2_FULLSCREENGAMMA)

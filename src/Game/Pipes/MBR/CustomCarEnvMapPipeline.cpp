@@ -5,178 +5,14 @@
 #include "../../../RenderWare/plugin/matfx/effectPipes.h"
 #include <math.h>
 #include <string.h>
+// Direct3D 9 (the DirectX 9.0b SDK's)
+#include "../../../../deps/dx90bsdk/sdk/Include/d3d9.h"
 // the original's file works out Camera.h's constants at startup (8507e0, #383)
 #include "../../Core/Camera.h"
 #include "../../Effects/fx.h"
 #include "../../ModelInfo/VehicleModelInfo.h"
 #include "../../Renderer/clouds.h"
 #include "../../RwStuff/lights.h"
-
-// What this file uses of D3D9, as the DirectX 9 SDK's d3d9.h and d3d9types.h declare it; the interfaces in their C
-// form, as native.c had them before it included d3d9.h
-typedef struct _D3DVERTEXELEMENT9
-{
-    RwUInt16 Stream;
-    RwUInt16 Offset;
-    RwUInt8 Type;
-    RwUInt8 Method;
-    RwUInt8 Usage;
-    RwUInt8 UsageIndex;
-} D3DVERTEXELEMENT9;
-
-typedef struct _D3DVECTOR
-{
-    float x;
-    float y;
-    float z;
-} D3DVECTOR;
-
-typedef struct _D3DCOLORVALUE
-{
-    float r;
-    float g;
-    float b;
-    float a;
-} D3DCOLORVALUE;
-
-typedef enum _D3DLIGHTTYPE
-{
-    D3DLIGHT_POINT = 1,
-    D3DLIGHT_SPOT = 2,
-    D3DLIGHT_DIRECTIONAL = 3,
-    D3DLIGHT_FORCE_DWORD = 0x7fffffff, /* force 32-bit size enum */
-} D3DLIGHTTYPE;
-
-typedef struct _D3DLIGHT9
-{
-    D3DLIGHTTYPE Type;
-    D3DCOLORVALUE Diffuse;
-    D3DCOLORVALUE Specular;
-    D3DCOLORVALUE Ambient;
-    D3DVECTOR Position;
-    D3DVECTOR Direction;
-    float Range;
-    float Falloff;
-    float Attenuation0;
-    float Attenuation1;
-    float Attenuation2;
-    float Theta;
-    float Phi;
-} D3DLIGHT9;
-
-// d3d9caps.h's DWORD MaxTextureBlendStages is compared signed in IsEnvirinmentMappingSupprted (`cmp [eax+94h], 1;
-// jle`), so the SDK's own header can't stand in for these: as much of the struct as that function reads
-typedef struct _D3DCAPS9
-{
-    UInt8 pad0[0x38];
-    UInt32 ShadeCaps;  // 0x38
-    UInt8 pad3c[0x54];
-    UInt32 TextureOpCaps;  // 0x90
-    Int32 MaxTextureBlendStages;  // 0x94: compared signed
-    UInt32 MaxSimultaneousTextures;  // 0x98
-} D3DCAPS9;
-
-typedef long HRESULT;
-
-typedef struct IDirect3DVertexDeclaration9 IDirect3DVertexDeclaration9;
-
-typedef struct IDirect3DVertexDeclaration9Vtbl
-{
-    void *QueryInterface;
-    void *AddRef;
-    void *Release;
-    void *GetDevice;
-    HRESULT (__stdcall *GetDeclaration)(IDirect3DVertexDeclaration9 *This, D3DVERTEXELEMENT9 *pElement,
-                                        RwUInt32 *pNumElements);
-} IDirect3DVertexDeclaration9Vtbl;
-
-struct IDirect3DVertexDeclaration9
-{
-    const IDirect3DVertexDeclaration9Vtbl *lpVtbl;
-};
-
-typedef struct IDirect3DVertexBuffer9 IDirect3DVertexBuffer9;
-
-typedef struct IDirect3DVertexBuffer9Vtbl
-{
-    void *QueryInterface;
-    void *AddRef;
-    void *Release;
-    void *GetDevice;
-    void *SetPrivateData;
-    void *GetPrivateData;
-    void *FreePrivateData;
-    void *SetPriority;
-    void *GetPriority;
-    void *PreLoad;
-    void *GetType;
-    HRESULT (__stdcall *Lock)(IDirect3DVertexBuffer9 *This, RwUInt32 OffsetToLock, RwUInt32 SizeToLock, void **ppbData,
-                              RwUInt32 Flags);
-    HRESULT (__stdcall *Unlock)(IDirect3DVertexBuffer9 *This);
-} IDirect3DVertexBuffer9Vtbl;
-
-struct IDirect3DVertexBuffer9
-{
-    const IDirect3DVertexBuffer9Vtbl *lpVtbl;
-};
-
-// FAKEMATCH (#4061): copies of the DirectX 9 SDK's defines and enumerators (d3d9types.h; D3DCOLOR_ARGB's cast is
-// RwUInt32 where the SDK's is D3DCOLOR), with the stand-ins above for its structs and interfaces. <d3d9.h> would
-// replace them all (native.c's did, same bytes), but this C++ file calls the interfaces through lpVtbl and reads
-// D3DCAPS9's MaxTextureBlendStages signed, so it needs those rewritten too: not tried yet
-#define D3DLOCK_NOSYSLOCK 0x00000800L
-
-#define D3DDECLTYPE_FLOAT2 1
-#define D3DDECLTYPE_FLOAT3 2
-#define D3DDECLTYPE_D3DCOLOR 4
-#define D3DDECLTYPE_UNUSED 17
-#define D3DDECLMETHOD_DEFAULT 0
-#define D3DDECLUSAGE_POSITION 0
-#define D3DDECLUSAGE_NORMAL 3
-#define D3DDECLUSAGE_TEXCOORD 5
-#define D3DDECLUSAGE_COLOR 10
-
-#define D3DRS_TEXTUREFACTOR 60
-#define D3DRS_LIGHTING 137
-
-#define D3DTSS_COLOROP 1
-#define D3DTSS_COLORARG1 2
-#define D3DTSS_COLORARG2 3
-#define D3DTSS_ALPHAOP 4
-#define D3DTSS_ALPHAARG1 5
-#define D3DTSS_ALPHAARG2 6
-#define D3DTSS_TEXCOORDINDEX 11
-#define D3DTSS_TEXTURETRANSFORMFLAGS 24
-#define D3DTSS_COLORARG0 26
-
-#define D3DTOP_DISABLE 1
-#define D3DTOP_SELECTARG1 2
-#define D3DTOP_SELECTARG2 3
-#define D3DTOP_MULTIPLYADD 25
-
-#define D3DTA_CURRENT 0x00000001
-#define D3DTA_TEXTURE 0x00000002
-#define D3DTA_TFACTOR 0x00000003
-
-#define D3DTSS_TCI_CAMERASPACENORMAL 0x00010000
-#define D3DTTFF_DISABLE 0
-
-#define D3DCOLOR_ARGB(a, r, g, b) \
-    ((RwUInt32)((((a) & 0xff) << 24) | (((r) & 0xff) << 16) | (((g) & 0xff) << 8) | ((b) & 0xff)))
-
-#define D3DRS_SPECULARENABLE 29
-#define D3DRS_LOCALVIEWER 142
-#define D3DRS_SPECULARMATERIALSOURCE 146
-
-#define D3DMCS_MATERIAL 0
-
-#define D3DTS_TEXTURE1 17
-
-#define D3DTOP_BLENDFACTORALPHA 14
-
-#define D3DTTFF_COUNT2 2
-#define D3DTTFF_COUNT3 3
-#define D3DTTFF_PROJECTED 256
 
 // RenderWare's D3D9 driver; not in the SDK's headers
 extern "C" void _rwD3D9RenderStateVertexAlphaEnable(RwBool enable);
@@ -396,7 +232,7 @@ RwBool CustomCarPipeInstanceD3D9CB(void *object, RxD3D9ResEntryHeader *resEntryH
     {
         RwUInt32 numElements = 0;
         IDirect3DVertexDeclaration9 *vertexDeclaration = (IDirect3DVertexDeclaration9 *)resEntryHeader->vertexDeclaration;
-        vertexDeclaration->lpVtbl->GetDeclaration(vertexDeclaration, declaration, &numElements);
+        vertexDeclaration->GetDeclaration(declaration, &numElements);
     }
 
     lockedVertexBuffer = NULL;
@@ -405,9 +241,8 @@ RwBool CustomCarPipeInstanceD3D9CB(void *object, RxD3D9ResEntryHeader *resEntryH
         lockFlags = rpGEOMETRYLOCKALL;
         vertexStream = &resEntryHeader->vertexStream[0];
         vertexBuffer = (IDirect3DVertexBuffer9 *)vertexStream->vertexBuffer;
-        vertexBuffer->lpVtbl->Lock(vertexBuffer, vertexStream->offset,
-                                   vertexStream->stride * resEntryHeader->totalNumVertex, (void **)&lockedVertexBuffer,
-                                   D3DLOCK_NOSYSLOCK);
+        vertexBuffer->Lock(vertexStream->offset, vertexStream->stride * resEntryHeader->totalNumVertex,
+                           (void **)&lockedVertexBuffer, D3DLOCK_NOSYSLOCK);
     }
     else
     {
@@ -416,9 +251,8 @@ RwBool CustomCarPipeInstanceD3D9CB(void *object, RxD3D9ResEntryHeader *resEntryH
         if (lockFlags == rpGEOMETRYLOCKALL || (lockFlags & vertexStream->geometryFlags))
         {
             vertexBuffer = (IDirect3DVertexBuffer9 *)vertexStream->vertexBuffer;
-            vertexBuffer->lpVtbl->Lock(vertexBuffer, vertexStream->offset,
-                                       vertexStream->stride * resEntryHeader->totalNumVertex,
-                                       (void **)&lockedVertexBuffer, D3DLOCK_NOSYSLOCK);
+            vertexBuffer->Lock(vertexStream->offset, vertexStream->stride * resEntryHeader->totalNumVertex,
+                               (void **)&lockedVertexBuffer, D3DLOCK_NOSYSLOCK);
         }
     }
 
@@ -480,7 +314,7 @@ RwBool CustomCarPipeInstanceD3D9CB(void *object, RxD3D9ResEntryHeader *resEntryH
     if (lockedVertexBuffer != NULL)
     {
         vertexBuffer = (IDirect3DVertexBuffer9 *)vertexStream->vertexBuffer;
-        vertexBuffer->lpVtbl->Unlock(vertexBuffer);
+        vertexBuffer->Unlock();
     }
 
     return TRUE;
@@ -1120,7 +954,8 @@ RwBool IsEnvirinmentMappingSupprted()
 
     struct { UInt8 a, b, c; } f;
     UInt8 ok = FALSE;
-    if (pCaps->MaxTextureBlendStages > 1)
+    // d3d9caps.h's MaxTextureBlendStages is a DWORD, and this test is signed (`cmp [eax+94h], 1; jle`)
+    if ((Int32)pCaps->MaxTextureBlendStages > 1)
     {
         f.a = pCaps->MaxSimultaneousTextures >= 2;
         f.b = (pCaps->TextureOpCaps >> 24) & 1;
