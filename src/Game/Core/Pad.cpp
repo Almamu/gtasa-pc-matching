@@ -512,12 +512,13 @@ void CPad::StartShake_Distance(Int16 Duration, UInt8 Frequency, float X, float Y
     }
 }
 
-// FAKEMATCH (#2518): one unused valued local (1 to 7 match); without it the squared distance's x term loads its
-// factors the other way round. PC only, so there's no Android text or DWARF for it
+// PC only, so there's no Android text or DWARF for it. The vibration setting is read into a local: with the test on the
+// member, the squared distance's x term loads its factors the other way round (was FAKEMATCH #2518's unused local,
+// unr 2026-11-24)
 void CPad::StartShake_Train(float X, float Y)
 {
-    Int32 nUnused = 0;
-    if (!FrontEndMenuManager.m_PrefsUseVibration)
+    bool8 bVibration = FrontEndMenuManager.m_PrefsUseVibration;
+    if (!bVibration)
         return;
     if (CCutsceneMgr::IsCutsceneRunning())
         return;

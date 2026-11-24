@@ -191,8 +191,9 @@ uint8 CPed::IsPedHeadAbovePos(float fTestHeight)
 // ahead of vecImpact with no brackets. In the knocked-up arm the height the ped must rise to is kept in fVehicleTop and
 // the distance in fVehicleRear, where Android keeps them in fPedRelativeHeight and fVehicleFront: the original's stack
 // slots say so (docs/symptoms/2026-11-13-0726-a-local-*).
-// FAKEMATCH (#2518): one unused valued local (1 or 2 match); without it the run-over arm's distance loads its factors
-// the other way round. The knock-down arm's bAffectsPed is libGTASA's DWARF flag (declared in that arm's block, beside
+// The destroy-car test's squared speed is kept in fSpeedSqr: tested directly, the run-over arm's distance loads its
+// factors the other way round (was FAKEMATCH #2518's unused local, which did the same; unr 2026-11-24). The knock-down
+// arm's bAffectsPed is libGTASA's DWARF flag (declared in that arm's block, beside
 // event, with a location list of const 0 then const 1), as Android writes it; it doesn't pay for the pad (jnt2,
 // 2026-11-20: with it, 0 and 3-9 unused locals leave 4 bytes at +df8, 1 and 2 match; Android's `== true` test leaves 3
 // or 7 bytes at +bca whatever the count). The fScale statics are declared in the DWARF's order (741-744, as Android has
@@ -204,7 +205,6 @@ uint8 CPed::IsPedHeadAbovePos(float fTestHeight)
 // (the scalars' scheduling), with or without the pad.
 void CPed::KillPedWithCar(CVehicle *pVehicle, float fImpulse, bool bAddAnims)
 {
-    Int32 nUnused = 0;
     int nActiveTaskType = CTaskTypes::TASK_NONE;
     if (GetPedIntelligence()->GetTaskActiveSimplest())
         nActiveTaskType = GetPedIntelligence()->GetTaskActiveSimplest()->GetTaskType();
@@ -237,7 +237,8 @@ void CPed::KillPedWithCar(CVehicle *pVehicle, float fImpulse, bool bAddAnims)
         if (taskDestroyCar->GetVehicle() == pVehicle)
         {
             CVector moveSpeed = pVehicle->m_vecMoveSpeed;
-            if (moveSpeed.MagnitudeSqr() < 0.0225f)
+            float fSpeedSqr = moveSpeed.MagnitudeSqr();
+            if (fSpeedSqr < 0.0225f)
                 return;
         }
     }
