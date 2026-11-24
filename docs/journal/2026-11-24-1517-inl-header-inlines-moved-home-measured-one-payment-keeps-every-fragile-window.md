@@ -21,7 +21,7 @@ laid out as the original's. ord7's scratch `sweep.py` (raw, before any reorder):
 | in the class in our home header already | 2995 |
 | `inline` after the class in our home header already | 52 |
 | not home | 132 |
-| of those, Android's inline is another overload (by parameter count 25, by type 8: CAutomobile's five `eDoors` door functions, CVehicle::GetDooorAngleOpenRatio(eDoors), the CMatrix copy constructor, FromMultiply(CMatrix, CVector), GetPedStatInfo(char *), GetAnimationBlock(char *), Save/LoadDataFromWorkBuffer(void *, int)) | 33 |
+| of those, Android's inline is another overload (by parameter count 25, by type 12: CAutomobile's five `eDoors` door functions, CVehicle::GetDooorAngleOpenRatio(eDoors), the CMatrix copy constructor, FromMultiply(CMatrix, CVector), GetPedStatInfo(char *), GetAnimationBlock(char *), SaveDataToWorkBuffer and LoadDataFromWorkBuffer(void *, int)) | 37 |
 | of those, already home in another row's overload | 5 |
 | Android's explicit `virtual ~X() {}` where ours, and PC's copy, is the implicit one (no vtable store): CAEAudioHardware, CAEWeaponAudioEntity, CAEPedWeaponAudioEntity, CTaskSimpleSetCharDecisionMaker, CTaskSimpleSetCharIgnoreWeaponRangeFlag, CTaskSimpleRunNamedAnim, CTaskComplexGoToPointShooting, CTaskSimplePickUpEntity, CTaskSimplePutDownEntity | 9 |
 | **really defined outside their header** | **81** |
@@ -102,7 +102,7 @@ exits 0, `gen-ide.py --check` 0.
   stale header comments that say PC has these out of line. In batches, each batch would need its own payment, because
   the windows move with the total. Only this combination has been checked.
 - **Skip:** SetInputOccured and InputHowLongAgo (PC's are out of line), the 9 implicit destructors, Android's
-  GetHeightAboveRoad body, and the 33 other-overload rows.
+  GetHeightAboveRoad body, and the 37 other-overload rows.
 - The zero initialisers are a form (#3296's class K), not a declaration. They're on main already elsewhere, but say so
   in the PR.
 
