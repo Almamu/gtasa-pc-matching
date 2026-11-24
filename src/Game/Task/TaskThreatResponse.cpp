@@ -5,6 +5,7 @@
 #include "../Core/General.h"
 #include "../Core/Timer.h"
 #include "../Peds/Ped.h"
+#include "../Peds/PedIntelligence.h"
 #include "../Peds/PedType.h"
 #include "../Weapons/WeaponInfo.h"
 #include "TaskAnims.h"
@@ -25,12 +26,6 @@ public:
 };
 
 extern IKChainManager_c g_ikChainMan;
-
-class CNearbyFireScanner
-{
-public:
-    static const float ms_fNearbyFireRange;
-};
 
 const int CTaskComplexInvestigateDeadPed::ms_iMaxSeekTime = 10000;
 const int CTaskComplexInvestigateDeadPed::ms_iMinLookTime = 5000;
