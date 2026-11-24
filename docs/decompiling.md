@@ -4419,11 +4419,14 @@ matches (the function order, #3750):
   the script's assignments, each assignment where it comes, a name assigned twice twice. ld's `*fill*` rows and
   `FILL mask` lines are there (`FILL(0x0)` shows as `00`, `FILL(0)` as `00000000`), and each output section's size as
   ld gives it, its contents' rounded up to the file alignment (0x200), but `.bss`'s.
-  - *Measured* on one tree (acc58dfc6): the layout of the ld build's script is ld's map line for line, but for ld's 17
-    own names (`__image_base__`, `__dll__` ...; `___ImageBase`, which LINK defines too, is there), the 10 empty
-    `COMMON` rows ld adds at `.bss`'s end for the objects with commons, and its `.reloc`. Every map reader of tools/ gets the same from both but for those 17 names, and
+  - *Measured* (acc58dfc6, again on 0aa71846b): the layout of the ld build's script is ld's memory map line for
+    line, but for ld's 17 own names (`__image_base__`, `__dll__` ...; `___ImageBase`, which LINK defines too, is
+    there), the 10 empty `COMMON` rows ld adds at `.bss`'s end for the objects with commons, and its `.reloc`; ld's
+    list of discarded input sections before it isn't there either (`ld_inputs` reads it, as rows of no output
+    section, which its callers skip). Every map reader of tools/ gets the same from both but for those, and
     try-func.py `--all`, check-relocation.py, data-coverage.py, bss-order.py and link7.py `--nonmatching --check` and
-    `--compare` print the same with either file. `build.py --link7`'s layout map is the same file byte for byte.
+    `--emulate-order --emulate-copies --compare` print the same with either file. `build.py --link7`'s layout map is
+    the same file byte for byte.
 - *The non-matching build.* `build.py --nonmatching --link7` is `link7.py --nonmatching`'s link
   (build/link7/gta_sa_nonmatching.exe), which takes its object order from the matching build's layout map, so a
   matching build (either link's) has to have been made first; the non-matching link doesn't touch that map.
