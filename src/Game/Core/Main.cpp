@@ -36,6 +36,7 @@
 #include "../Renderer/clouds.h"
 #include "../Collision/CollisionPlugin.h"
 #include "../Renderer/Coronas.h"
+#include "../Renderer/credits.h"
 #include "../Pipes/CustomBuildingRenderer.h"
 #include "../Control/darkel.h"
 #include "Debug.h"
@@ -63,8 +64,6 @@ public:
 };
 #include "../Renderer/skidmarks.h"
 #include "../Control/script.h"
-// after Heli.h and script.h: the original emits their inline copies first
-#include "../Renderer/credits.h"
 #include "user.h"
 #include "../Control/record.h"
 #include "../RwStuff/VisibilityPlugins.h"
@@ -108,7 +107,6 @@ class CWorldPeds { public: };
 extern "C" D3DGAMMARAMP savedGamma;
 // defined in osw.cpp
 extern bool8 bGammaSaved;
-
 
 RwBool NodeNamePluginAttach();
 RwBool RpAnimBlendPluginAttach();

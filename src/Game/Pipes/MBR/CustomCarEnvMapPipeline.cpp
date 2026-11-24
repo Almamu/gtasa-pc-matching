@@ -16,8 +16,6 @@
 
 // RenderWare's D3D9 driver; not in the SDK's headers
 extern "C" void _rwD3D9RenderStateVertexAlphaEnable(RwBool enable);
-extern "C" RwBool RwD3D9SetLight(RwInt32 index, const void *light);
-extern "C" RwBool RwD3D9EnableLight(RwInt32 index, RwBool enable);
 
 #include "../../RwStuff/VisibilityPlugins.h"
 

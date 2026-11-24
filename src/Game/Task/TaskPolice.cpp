@@ -32,35 +32,7 @@
 #include "TaskCarAccessories.h"
 #include "TaskCarUtils.h"
 #include "TaskJumpFall.h"
-
-// FAKEMATCH (#4061): a stand-in for TaskSeekEntity.h's class, which lacks Android's AchievedSeekEntity() (Android's
-// TaskSeekEntity.h:241); including the header needs that inline added there first
-class CEntitySeekPosCalculatorStandard;
-
-template <typename T>
-class CTaskComplexSeekEntity : public CTaskComplex
-{
-    uint8 _pad0c[0x48 - 0xc];
-    uint8 m_bPlayTiredAnim : 1;  // 0x48
-    uint8 m_bFaceEntityWhenDone : 1;
-    uint8 m_bAchievedSeekEntity : 1;
-public:
-    CTaskComplexSeekEntity(CEntity *pEntity, const int iMaxSeekTime, const int iPeriod, const float fTargetRadius,
-                           const float fSlowDownDistance, const float fFollowNodeThresholdHeightChange,
-                           const bool8 bPlayTiredAnim, const bool8 bFaceEntityWhenDone = true);
-    virtual ~CTaskComplexSeekEntity();
-    virtual CTask *Clone() const;
-    virtual int GetTaskType() const;
-    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
-    virtual CTask *CreateNextSubTask(CPed *pPed);
-    virtual CTask *CreateFirstSubTask(CPed *pPed);
-    virtual CTask *ControlSubTask(CPed *pPed);
-    bool AchievedSeekEntity() const { return m_bAchievedSeekEntity; }
-    static const float ms_fSlowDownDistance;
-    static const float ms_fFollowNodeThresholdHeightChange;
-};
-
-typedef class CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard> TTaskComplexSeekEntityStandard;
+#include "TaskSeekEntity.h"
 
 CTaskSimpleArrestPed::CTaskSimpleArrestPed(CPed *pArrestedPed)
     : CTaskSimple(),
