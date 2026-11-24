@@ -561,8 +561,8 @@ void CRope::Update()
 
         // the rope is 32 points hanging from aCoors[0] (the points up to FixedAtNode don't move): each free point gets
         // a little random sway, its parent's speed blended in and gravity, is pulled back to m_SegmentLength from its
-        // parent, and keeps what it actually moved as its speed. fSwayY, fParentShare, fFallDist and fMinZ name values the
-        // loop computes: without them RopeBaseSpeed's y and z get numbers below the 2048 wrap and `WeightSpeed +=
+        // parent, and keeps what it actually moved as its speed. fSwayY, fParentShare, fFallDist and fMinZ name values
+        // the loop computes: without them RopeBaseSpeed's y and z get numbers below the 2048 wrap and `WeightSpeed +=
         // RopeBaseSpeed` loads its operands the other way round. They replace FAKEMATCH #2739's eight dead
         // SetMoveSpeed calls (pad2, 2026-11-24)
         for (Point = FixedAtNode + 1; Point < 32; Point++)
