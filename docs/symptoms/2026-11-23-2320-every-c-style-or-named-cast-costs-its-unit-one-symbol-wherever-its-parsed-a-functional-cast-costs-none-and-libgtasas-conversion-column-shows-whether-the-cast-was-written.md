@@ -69,7 +69,7 @@ cpy listed 1,086 casts in the 15 fragile units and classified the 157 that aren'
 cpy landed the backed `(float)nd` and took the tag off it. It paid for it by removing CHandShaker's `(int32)`: no
 Camera.cpp key lies between the two (gHandShaker is declared above both, and ArrestCamOne's `"BUSTED"` literal is below
 both), so Camera's keys don't move. It also removed train.cpp's three unbacked casts, all with the same bytes
-(Camera.cpp:4906, 4908, 5139; train.cpp:767, 1715, 1729 on main f59f53209). crX's cwprobe kept every fragile
+(Camera.cpp:4908, 4910, 5141; train.cpp:767, 1716, 1730 on main 4365b7fd8). crX's cwprobe kept every fragile
 function at 0, and Camera's room stayed -12..+0.
 
 cpy left one lead, and it turned out the other way. General.h's int `GetRandomNumberInRange` had `return min +
@@ -90,3 +90,24 @@ cast costs +1 as well; a cold run's first-time costs hide it, so calibrate warm.
 
 cpy's table of every cast in the 15 fragile units is `~/.cache/gtasa-pc/fm/cpy/casts.jsonl`, and the verdicts are in
 `cls-cam.jsonl` and `cls-rest.jsonl` there.
+
+**A cast in a header inline is paid in every unit that reads the header (cpy2, #4043).** cpy2 redid cpy's inventory
+with crY2's counter and added the 78 cast lines in header inlines that the fragile units read. Six were unbacked, and
+removing them gave the same bytes. libGTASA's headers are tab-indented, so each one-line inline was read by its token
+starts at one offset (re-read):
+
+- train.h's `CTrainNode::SetCoorsX/Y/Z` have, on train.h:44-46, the member's address at :57, the `strh` at the `=`
+  :63, the conversion at the operand :65 and the `vmul` at :70. In `\tvoid SetCoorsX(float Coor) { CoorX = Coor *
+  8.0f; }`-shaped text those are gaps of 6, 2 and 5, which is the cast-free line. With `(Int16)(Coor * 8.0f)` the
+  operand is 10 columns after the `=`. `SetLengthFromStart` has the `=`, the operand and the `*` at train.h:51 :103,
+  :105 and :112, again 2 columns from `=` to operand (train.h:26-28, 33).
+- WaterLevel.h's `CRenPar` constructor stores `m_FlowX`/`m_FlowY` with their `=`, operand and `*` at 112/113 :20,
+  :22 and :28 in `CWaterLevel::WaterLevelInitialise`'s inlined copies, which is `m_FlowX = FlowX * 64.0f;` at one
+  offset. The `(Int8)` form gives 9, 17 and 24 (WaterLevel.h:69-70).
+
+Each removed cast was one symbol fewer in every unit that reads the header after it. Camera.cpp's keys are all in its
+own body, so the six gave Camera 6 symbols of upward room (-12..+0 became -6..+6), and train and Init_overlay moved
+too. carctrl didn't, as its keys come before train.h. cpy2's `kit/hcast.py` lists a unit's header casts with their
+place in its include stream, so you can see which keys a header cast is in front of. The rest of the 78 are backed
+(cargen.h's SetX/Y/Z at +1, General.h's, Vehicle.h's `GetBodyDirtLevelUInt8`) or undetermined, where libGTASA's line
+has another shape.

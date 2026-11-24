@@ -54,7 +54,7 @@ exact splice's lexical blocks with libGTASA's, with the same bytes each time. Ea
 - **No block, so an early return.** `CCarCtrl::ScriptGenerateOneEmergencyServicesCar` (42fbc0) has `pNewCar` (12405)
   at function scope, and its rows are at depth 1: the test at 12403:6, the call at 12405:25 and `if (pNewCar)` at
   12407:6. `if (!CStreaming::HasModelLoaded(ModelIndex)) return false;` and then the declaration give that
-  (carctrl.cpp:6206-6208). The splice's column mismatches went from 18 of 28 to none.
+  (carctrl.cpp:6209-6211). The splice's column mismatches went from 18 of 28 to none.
   `CPopulation::PlaceMallPedsAsStationaryGroup` (613cd0) went back to Android's early return the same way, as its four
   locals are at function scope.
 - **Blocks, so wrapping `if`s instead of `continue`s.** `CTimeCycle::FindTimeCycleBox` (55ffd0) has the loop's `i` in
@@ -66,10 +66,31 @@ exact splice's lexical blocks with libGTASA's, with the same bytes each time. Ea
   CreateFirstSubTask` (640660) has `pTask` (3905) in a block [+0x10,+0xa8), and the `m_iTime` test at 3901:6, a depth
   below the vehicle test's 3895:5 (the file writes `if(`). Android wraps the body in `if (m_pTargetVehicle) {...}`,
   which gives the block but moves PC's NULL return (138 bytes differ under cl 13). An early `return NULL;` followed by
-  `else { ... }` gives the same block and PC's bytes (TaskCar.cpp:1505-1515).
+  `else { ... }` gives the same block and PC's bytes (TaskCar.cpp:1506-1516).
 - **And where neither fits, a tag.** `CConversationForPed::IsPlayerInPositionForConversation` (43ac40) has `DotPr` at
   function scope and every later test at depth 1, which is Android's flat text. The flat form lays out the distance
   test differently under cl 13 (133 bytes), so the else arm stays, tagged FAKEMATCH (#3818). The function already
   had that #3818 tag in the comment above it (conversations.cpp:847), and l0m's second copy inside it reached main,
   because the fix landed on the branch after the squash. aud41 (#4032) removed the copy. Grep the whole function, and
   the comment block above it, before adding a tag.
+
+Since the maintainer's 2026-11-24 "Readable is enough" ruling ([CONTRIBUTING.md](../../CONTRIBUTING.md)), a readable
+form like that else arm needs no FAKEMATCH tag even where libGTASA differs. The tags named here are history, and the
+depth and scope readings are ways to read the original, not reasons to tag.
+
+**A bare block LLVM drops, and a spelling pinned before reading depth (lds22, #4034).** Each scope and row below was
+re-read:
+
+- **LLVM drops a lexical block that holds no variables, however many blocks it holds.** In
+  `CPlantMgr::_ColEntityCache_Update`, libGTASA's DWARF has the first loop's block [+0x1e,+0x38), the second loop's
+  `pEntry` block [+0x38,+0x7a) and the grid's block from +0x86 as siblings at depth 1. Ours nested the grid inside the
+  else arm. A bare `{ }` round the else arm's loop gives libGTASA's tree exactly, as the variable-less else block drops
+  out, and its rows move a tab deeper, to libGTASA's (the `while` at :4). Column mismatches went from 84 to 72
+  (PC_PlantsMgr.cpp:362-366).
+- **Pin the file's `if(` or `if (` on a test of known depth first.** `CWeaponInfo::GetWeaponReloadTime` (743d70) has
+  its depth-1 tests at 198:5 and 205:10, which is `\tif(` and `\telse if(`, so this file writes `if(`. Its chain's
+  tests at 210:6 and 212:11 are then a tab deeper, depth 2, and the DWARF has a block [+0x12,+0x70) holding
+  `nMaxReloadSampleTime` (209) and the four inlined `GetReloadSampleTimeA/B` calls (210, 212, 214, 216). Read as
+  `if (`, 210:6 looked like depth 1. The declaration, the chain and the return are now in an `else { }` block, and
+  every row sits at our `if (` spelling's uniform +1, where the old text mixed 0 and +1 (WeaponInfo.cpp:110-128). The
+  rows can't tell `else {` from a bare `{`, and the comment says so.

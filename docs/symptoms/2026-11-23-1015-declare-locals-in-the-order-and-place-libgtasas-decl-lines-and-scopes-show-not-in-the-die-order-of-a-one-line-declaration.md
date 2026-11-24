@@ -49,7 +49,7 @@ chain's direction, where the range start (below) picked its place. `vloc.py OBJ 
 **Where the initialisers go, the code size can settle.** `CFormation::FindNearestAvailableDestination` (548b54 in
 libGTASA, 184 bytes) has `Int32 NearestDest, Dest` on 635 and `float NearestDistance, Distance` on 636, two
 declarations of two. With the initialisers inside those declarations, r15c gives 180 bytes. Android's text, which
-ours has (formation.cpp:313-316: NearestDistance initialised first, four declarations), gives 184. So the size rules
+ours has (formation.cpp:312-315: NearestDistance initialised first, four declarations), gives 184. So the size rules
 the first spelling out, but no spelling that fits both the lines and the size was found, and it stays a lead. dpos's 62
 other order candidates are in `~/.cache/gtasa-pc/fm/dpos/leads.txt`. A function-local static's order moves data
 placement, so it's out of this rule's reach.
@@ -72,7 +72,7 @@ starts at a constant 0 from +0x28, as Android's text gives
 Three moves that would take an initialiser along gave other bytes, and dpos2 tagged them #3818 with the DWARF's lines in
 the comment. aud32 (#3932) re-ran all three and got the same counts. `CAutomobile::SetupSuspensionLines` declares
 `fMinMult` (737, its initialiser's row) before `fMaxMult` (738), and that order is 256 bytes off from +3cd
-(Automobile.cpp:2485). `CWaterLevel::SetUpWaterFog` declares `case1, case2, case3 = 0` on 5185-5187, which is 6 bytes
+(Automobile.cpp:2483). `CWaterLevel::SetUpWaterFog` declares `case1, case2, case3 = 0` on 5185-5187, which is 6 bytes
 off from +9c (WaterLevel.cpp:2022). Both tags stay. This is
 [11-21-1958](2026-11-21-1958-reordering-plain-local-declarations-is-byte-neutral-under-cl-13-so-declare-where-the-dwarf-does-and-leave-the-assignment-in-place.md)'s
 rule again: a constant or computed initialiser that moves with its declaration can cost cl 13 bytes, and a bare
@@ -114,7 +114,7 @@ bytes. That's AngleWeAreAt's rule above, found from the other side: a constant r
 and a space is a declaration the original didn't have on that line.
 
 **Round 3: two plain moves, and a splice that contradicts a DIE line (lds19, #3946).** `CPed::PlayFootSteps`
-(5e57f0) got `float fVolume;` right before the surface switch (Ped.cpp:3079). Its DIE is 4894, in the switch's
+(5e57f0) got `float fVolume;` right before the surface switch (Ped.cpp:3081). Its DIE is 4894, in the switch's
 enclosing block, and the switch's row is 4895. `CREATE_CAR_GENERATOR_WITH_PLATE`'s `CarGeneratorIndex` moved to its
 inner block's top. Both kept the bytes. The same command's buffer couldn't move
 ([11-23-1432](2026-11-23-1432-libgtasas-dwarf-can-put-a-script-commands-address-passed-local-in-an-inner-block-where-cl-13s-frame-needs-it-at-the-cases-top.md)).
@@ -123,3 +123,7 @@ A DIE line alone isn't always enough to move a declaration. `CFont::ProcessCurre
 compile of Android's text with only that move, two registers (sl and fp) swap against libGTASA. With Android's early
 declaration they don't. So Android's text differs from the original somewhere else in the function, and the move
 waits until that difference is found. lds19 left it as a lead.
+
+Since the maintainer's 2026-11-24 "Readable is enough" ruling ([CONTRIBUTING.md](../../CONTRIBUTING.md)), a readable
+form that libGTASA or Android contradicts needs no FAKEMATCH tag, and the tags here that rest only on that are
+history. The evidence is still how to read what the original wrote.

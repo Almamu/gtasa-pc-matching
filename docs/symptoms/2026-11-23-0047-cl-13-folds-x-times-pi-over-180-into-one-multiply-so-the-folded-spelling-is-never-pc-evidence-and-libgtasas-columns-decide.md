@@ -61,3 +61,7 @@ measured difference.
 
 Skipped: script2's GET_CHAR_HEADING and script9's DETACH cases (mobile converts elsewhere), and script9's ATTACH cases,
 whose three conversions are cross-jumped into one tail with row 0.
+
+Since the maintainer's 2026-11-24 "Readable is enough" ruling ([CONTRIBUTING.md](../../CONTRIBUTING.md)), a readable
+form that libGTASA or Android contradicts needs no FAKEMATCH tag, and the tags here that rest only on that are
+history. The evidence is still how to read what the original wrote.

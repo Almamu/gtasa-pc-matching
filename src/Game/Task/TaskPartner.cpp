@@ -28,6 +28,7 @@ const float CTaskComplexWalkAlongsidePed::ms_fTargetSlowDownDist = 5.0f;
 
 CTaskComplexPartner::CTaskComplexPartner(char *idString, CPed *pPartner, bool8 isLeader, float meetDist, bool8 fineTune,
                                          int32 numLoops, CVector targetPos)
+    : CTaskComplex()
 {
     m_pPartner = pPartner;
     m_isLeader = isLeader;
@@ -717,6 +718,7 @@ CTask *CTaskComplexPartnerChat::GetPartnerSequence()
 }
 
 CTaskComplexChat::CTaskComplexChat(bool8 isChatter, CPed *pPartner, int32 stage, Int16 GlobalSpeechContext)
+    : CTaskComplex()
 {
     m_isChatter = isChatter;
     m_pPartner = pPartner;
@@ -888,7 +890,8 @@ CTask *CTaskComplexPartnerShove::GetPartnerSequence()
 }
 
 CTaskComplexWalkAlongsidePed::CTaskComplexWalkAlongsidePed(CPed *pPed, float giveUpDist)
-    : m_pTargetPed(pPed),
+    : CTaskComplex(),
+      m_pTargetPed(pPed),
       m_giveUpDist(giveUpDist),
       m_Offset(0.0f, 0.0f, 0.0f)
 {
@@ -1141,6 +1144,7 @@ CTask *CTaskComplexWalkAlongsidePed::ControlSubTask(CPed *pPed)
 }
 
 CTaskComplexWaitForPed::CTaskComplexWaitForPed(CPed *pPed, float targetDist, int32 timeout, bool8 lookAtPed)
+    : CTaskComplex()
 {
     m_pPed = pPed;
     m_targetDist = targetDist;
@@ -1237,6 +1241,7 @@ CTask *CTaskComplexWaitForPed::ControlSubTask(CPed *pPed)
 
 CTaskComplexBeInCouple::CTaskComplexBeInCouple(CPed *pPed, bool8 isLeader, bool8 holdHands, bool8 lookAtEachOther,
                                                float giveUpDist)
+    : CTaskComplex()
 {
     m_pPed = pPed;
     m_isLeader = isLeader;
