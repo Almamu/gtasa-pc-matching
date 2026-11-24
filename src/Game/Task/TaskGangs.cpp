@@ -969,7 +969,6 @@ CPed *CTaskComplexGangLeader::TryToPassObject(CPed *pPed, CPedGroup *pPedGroup)
 
 CTaskComplexGangFollower::CTaskComplexGangFollower(CPedGroup *pPedGroup, CPed *pLeader, uint8 groupMembershipIndex,
                                                    CVector offsetPos, float targetRadius)
-    : CTaskComplex()
 {
     m_pPedGroup = pPedGroup;
     m_pLeader = pLeader;

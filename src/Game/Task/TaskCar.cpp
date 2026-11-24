@@ -2042,8 +2042,7 @@ CTask *CTaskComplexStealCar::CreateSubTask(const int iSubTaskType, CPed *pPed)
 
 CTaskComplexLeaveCar::CTaskComplexLeaveCar(CVehicle *pTargetVehicle, const int iTargetDoor, const int iDelayTime,
                                            const bool bSensibleLeaveCar, const bool bForceGetOut)
-    : CTaskComplex(),
-      m_pTargetVehicle(pTargetVehicle),
+    : m_pTargetVehicle(pTargetVehicle),
       m_iTargetDoor(iTargetDoor),
       m_pTaskUtilityLineUpPedWithCar(NULL),
       m_iDelayTime(iDelayTime),
@@ -2611,8 +2610,7 @@ CTask *CTaskComplexLeaveAnyCar::ControlSubTask(CPed *pPed)
 
 CTaskComplexLeaveCarAndWander::CTaskComplexLeaveCarAndWander(CVehicle *pTargetVehicle, const int iTargetDoor,
                                                              const int iDelayTime, const bool bSensibleLeaveCar)
-    : CTaskComplex(),
-      m_pTargetVehicle(pTargetVehicle),
+    : m_pTargetVehicle(pTargetVehicle),
       m_iTargetDoor(iTargetDoor),
       m_iDelayTime(iDelayTime),
       m_bSensibleLeaveCar(bSensibleLeaveCar)
@@ -2681,8 +2679,7 @@ CTask *CTaskComplexLeaveCarAndWander::CreateSubTask(const int iSubTaskType) cons
 CTaskComplexLeaveCarAndFlee::CTaskComplexLeaveCarAndFlee(CVehicle *pTargetVehicle, const CVector &vFleePoint,
                                                          const int iTargetDoor, const int iDelayTime,
                                                          bool bWaitUntilSlowedDown)
-    : CTaskComplex(),
-      m_pTargetVehicle(pTargetVehicle),
+    : m_pTargetVehicle(pTargetVehicle),
       m_vFleePoint(vFleePoint),
       m_iTargetDoor(iTargetDoor),
       m_iDelayTime(iDelayTime),
@@ -4075,7 +4072,6 @@ CTask *CTaskComplexDrivePointRoute::ControlSubTask(CPed *pPed)
 }
 
 CTaskComplexEnterAnyCarAsDriver::CTaskComplexEnterAnyCarAsDriver()
-    : CTaskComplex()
 {
 }
 
