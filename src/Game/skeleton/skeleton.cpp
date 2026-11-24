@@ -392,15 +392,21 @@ RwBool RsDestroyPresetViews()
 {
     PresetView *view, *ptr;
 
-    view = PresetViews;
-
-    while (view)
+    // libGTASA loads PresetViews and tests it at 1046:9 (an if at depth 1), the loop's latch is at 1049:9 (depth 2) and
+    // its body at depth 3, with the description's Free at depth 4 (1054:17)
+    if (PresetViews)
     {
-        ptr = view->next;
-        if (view->description)
-            CMemoryMgr::Free(view->description);
-        CMemoryMgr::Free(view);
-        view = ptr;
+        view = PresetViews;
+        while (view)
+        {
+            ptr = view->next;
+            if (view->description)
+            {
+                CMemoryMgr::Free(view->description);
+            }
+            CMemoryMgr::Free(view);
+            view = ptr;
+        }
     }
 
     PresetViews = NULL;

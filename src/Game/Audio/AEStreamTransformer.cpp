@@ -1,7 +1,4 @@
 #include "AEStreamTransformer.h"
-// for MIN_HORIZONTAL_ACCEL and handling.cfg's units: the original's file works them out at startup (84c430)
-#include "../Core/Camera.h"
-#include "../Vehicles/handlingMgr.h"
 
 void CAEStreamTransformer::Initialise()
 {
