@@ -506,7 +506,7 @@ void CTaskSimpleCarAlign::StartAnim(const CPed *pPed)
     // Android's MAX(fHeight, 0.0f) tests fHeight > 0, where PC tests fHeight < 0
     if (fHeight < 0.0f)
         fHeight = 0.0f;
-    if (m_iTargetDoor == CAR_DOOR_LF || m_iTargetDoor == CAR_DOOR_LR)
+    if (CAR_DOOR_LF == m_iTargetDoor || m_iTargetDoor == CAR_DOOR_LR)
     {
         if (fHeight > ms_fMinHeightForJump)
             animID = ANIM_VEH_ALIGNHI_LHS;

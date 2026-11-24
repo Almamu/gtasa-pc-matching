@@ -457,7 +457,7 @@ void CPointLights::AddLight(UInt8 Type, CVector Coors, CVector Dir, float Range,
                     aLights[NumLights].bCastsShadowFromPlayerCarAndPed = bCastsShadowFromPlayerCarAndPed;
                     aLights[NumLights].pCastingEntity = pArgCastingEntity;
 
-                    if (Distance < (Range + 15.0f) * 0.75f)
+                    if (Distance < 0.75f * (Range + 15.0f))
                     {
                         aLights[NumLights].Red = Red;
                         aLights[NumLights].Green = Green;

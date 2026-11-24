@@ -1684,7 +1684,7 @@ void CPopulation::CreateWaitingCoppers(CVector SpawnCoors, float SpawnOrientatio
             Angle += SpawnOrientation;
 
             PedCoors = SpawnCoors;
-            PedCoors.x += CMaths::Sin(Angle) * Distance;
+            PedCoors.x += Distance * CMaths::Sin(Angle);
             PedCoors.y += Distance * CMaths::Cos(Angle);
 
             if (CWorld::GetIsLineOfSightClear(SpawnCoors, PedCoors, true, true, false, true, false, false, false))

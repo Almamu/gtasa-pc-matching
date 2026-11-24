@@ -2229,7 +2229,7 @@ void CPhysical::ApplySpeed()
             if (CMaths::Abs(fAfterHeading) < 0.001f)
                 fAfterHeading = 0.0f;
 
-            if (fCurrentHeading * fAfterHeading < 0.0f)
+            if (fAfterHeading * fCurrentHeading < 0.0f)
                 m_vecTurnSpeed.z = 0.0f;
         }
         return;
