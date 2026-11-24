@@ -3259,7 +3259,8 @@ CTask *CTaskComplexGoToAttractor::ControlSubTask(CPed *pPed)
 }
 
 CTaskSimpleSlideToCoord::CTaskSimpleSlideToCoord(const CVector &vPos, const float fHeading, const float fSpeed)
-    : m_vPos(vPos),
+    : CTaskSimpleRunNamedAnim(),
+      m_vPos(vPos),
       m_fHeading(fHeading),
       m_fSpeed(fSpeed),
       m_bRunningAnim(false),
@@ -4511,7 +4512,8 @@ CVector CTaskComplexSeekEntity<T>::ComputeSeekPos(const CPed *pPed) const
 
 CTaskComplexInvestigateDisturbance::CTaskComplexInvestigateDisturbance(const CVector &vTargetPos,
                                                                        CEntity *pSourceEntity)
-    : m_vTargetPos(vTargetPos),
+    : CTaskComplex(),
+      m_vTargetPos(vTargetPos),
       m_pSourceEntity(pSourceEntity)
 {
     if (m_pSourceEntity)

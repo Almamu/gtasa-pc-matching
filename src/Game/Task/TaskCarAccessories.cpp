@@ -696,7 +696,8 @@ void CTaskSimpleCarOpenDoorFromOutside::FinishAnimCarOpenDoorFromOutsideCB(CAnim
 CTaskSimpleCarOpenLockedDoorFromOutside::CTaskSimpleCarOpenLockedDoorFromOutside(CVehicle *pTargetVehicle,
                                                                                  const int iTargetDoor,
                                                                                  CTaskUtilityLineUpPedWithCar *pUtility)
-    : m_bIsFinished(false),
+    : CTaskSimple(),
+      m_bIsFinished(false),
       m_pAnim(NULL),
       m_pTargetVehicle(pTargetVehicle),
       m_iTargetDoor(iTargetDoor),
@@ -765,7 +766,8 @@ void CTaskSimpleCarOpenLockedDoorFromOutside::FinishAnimCarOpenLockedDoorFromOut
 
 CTaskSimplePickUpBike::CTaskSimplePickUpBike(CVehicle *pTargetVehicle, const int iTargetDoor,
                                              CTaskUtilityLineUpPedWithCar *pUtility)
-    : m_bIsFinished(false),
+    : CTaskSimple(),
+      m_bIsFinished(false),
       m_pAnim(NULL),
       m_pTargetVehicle(pTargetVehicle),
       m_iTargetDoor(iTargetDoor),
@@ -854,7 +856,8 @@ void CTaskSimplePickUpBike::FinishAnimPickUpBikeCB(CAnimBlendAssociation *pAnim,
 
 CTaskSimpleCarCloseDoorFromInside::CTaskSimpleCarCloseDoorFromInside(CVehicle *pTargetVehicle, const int iTargetDoor,
                                                                      CTaskUtilityLineUpPedWithCar *pUtility)
-    : m_bIsFinished(false),
+    : CTaskSimple(),
+      m_bIsFinished(false),
       m_pAnim(NULL),
       m_pTargetVehicle(pTargetVehicle),
       m_iTargetDoor(iTargetDoor),
@@ -969,7 +972,8 @@ void CTaskSimpleCarCloseDoorFromInside::FinishAnimCarCloseDoorFromInsideCB(CAnim
 
 CTaskSimpleCarCloseDoorFromOutside::CTaskSimpleCarCloseDoorFromOutside(CVehicle *pTargetVehicle, const int iTargetDoor,
                                                                        CTaskUtilityLineUpPedWithCar *pUtility)
-    : m_bIsFinished(false),
+    : CTaskSimple(),
+      m_bIsFinished(false),
       m_pAnim(NULL),
       m_pTargetVehicle(pTargetVehicle),
       m_iTargetDoor(iTargetDoor),
@@ -1118,7 +1122,8 @@ void CTaskSimpleCarCloseDoorFromOutside::FinishAnimCarCloseDoorFromOutsideCB(CAn
 
 CTaskSimpleCarGetIn::CTaskSimpleCarGetIn(CVehicle *pTargetVehicle, const int iTargetDoor,
                                          CTaskUtilityLineUpPedWithCar *pUtility)
-    : m_bIsFinished(false),
+    : CTaskSimple(),
+      m_bIsFinished(false),
       m_pAnim(NULL),
       m_pTargetVehicle(pTargetVehicle),
       m_iTargetDoor(iTargetDoor),
@@ -1240,7 +1245,8 @@ void CTaskSimpleCarGetIn::FinishAnimCarGetInCB(CAnimBlendAssociation *pAnim, voi
 
 CTaskSimpleCarShuffle::CTaskSimpleCarShuffle(CVehicle *pTargetVehicle, const int iTargetDoor,
                                              CTaskUtilityLineUpPedWithCar *pUtility)
-    : m_bIsFinished(false),
+    : CTaskSimple(),
+      m_bIsFinished(false),
       m_pAnim(NULL),
       m_pTargetVehicle(pTargetVehicle),
       m_iTargetDoor(iTargetDoor),
@@ -1313,7 +1319,8 @@ void CTaskSimpleCarShuffle::FinishAnimCarShuffleCB(CAnimBlendAssociation *pAnim,
 }
 
 CTaskSimpleCarWaitToSlowDown::CTaskSimpleCarWaitToSlowDown(CVehicle *pTargetVehicle, const int iSlowType)
-    : m_pTargetVehicle(pTargetVehicle),
+    : CTaskSimple(),
+      m_pTargetVehicle(pTargetVehicle),
       m_iSlowType(iSlowType)
 {
     if (m_pTargetVehicle)
@@ -1493,7 +1500,8 @@ void CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse::ComputeTarget(CVector &vT
 
 CTaskSimpleCarSetPedInAsPassenger::CTaskSimpleCarSetPedInAsPassenger(CVehicle *pTargetVehicle, const int iTargetDoor,
                                                                      CTaskUtilityLineUpPedWithCar *pUtility)
-    : m_bIsFinished(false),
+    : CTaskSimple(),
+      m_bIsFinished(false),
       m_pAnim(NULL),
       m_pTargetVehicle(pTargetVehicle),
       m_iTargetDoor(iTargetDoor),
@@ -1591,7 +1599,8 @@ bool CTaskSimpleCarSetPedInAsPassenger::ProcessPed(CPed *pPed)
 
 CTaskSimpleCarSetPedInAsDriver::CTaskSimpleCarSetPedInAsDriver(CVehicle *pTargetVehicle,
                                                                CTaskUtilityLineUpPedWithCar *pUtility)
-    : m_bIsFinished(false),
+    : CTaskSimple(),
+      m_bIsFinished(false),
       m_pAnim(NULL),
       m_pTargetVehicle(pTargetVehicle),
       m_pUtility(pUtility),
@@ -1695,7 +1704,8 @@ bool CTaskSimpleCarSetPedInAsDriver::ProcessPed(CPed *pPed)
 
 CTaskSimpleCarGetOut::CTaskSimpleCarGetOut(CVehicle *pTargetVehicle, const int iTargetDoor,
                                            CTaskUtilityLineUpPedWithCar *pUtility)
-    : m_bIsFinished(false),
+    : CTaskSimple(),
+      m_bIsFinished(false),
       m_bHasDoorToOpen(false),
       m_pAnim(NULL),
       m_bIsUpsideDown(false),
@@ -1844,7 +1854,8 @@ void CTaskSimpleCarGetOut::FinishAnimCarGetOutCB(CAnimBlendAssociation *pAnim, v
 
 CTaskSimpleCarJumpOut::CTaskSimpleCarJumpOut(CVehicle *pTargetVehicle, const int iTargetDoor,
                                              CTaskUtilityLineUpPedWithCar *pUtility)
-    : m_bIsFinished(false),
+    : CTaskSimple(),
+      m_bIsFinished(false),
       m_pAnim(NULL),
       m_pTargetVehicle(pTargetVehicle),
       m_fStartCarSpeed(0.0f),
@@ -2024,7 +2035,8 @@ void CTaskSimpleCarJumpOut::FinishAnimCarJumpOutCB(CAnimBlendAssociation *pAnim,
 }
 
 CTaskSimpleCarForcePedOut::CTaskSimpleCarForcePedOut(CVehicle *pTargetVehicle, const int iTargetDoor)
-    : m_pTargetVehicle(pTargetVehicle),
+    : CTaskSimple(),
+      m_pTargetVehicle(pTargetVehicle),
       m_iTargetDoor(iTargetDoor)
 {
     if (m_pTargetVehicle)
@@ -2222,7 +2234,8 @@ bool CTaskSimpleCarSetPedOut::ProcessPed(CPed *pPed)
 CTaskSimpleCarSlowDragPedOut::CTaskSimpleCarSlowDragPedOut(CVehicle *pTargetVehicle, const int iTargetDoor,
                                                            CTaskUtilityLineUpPedWithCar *pUtility,
                                                            const bool bQuitAfterDraggingPedOut)
-    : m_bIsFinished(false),
+    : CTaskSimple(),
+      m_bIsFinished(false),
       m_pAnim(NULL),
       m_pTargetVehicle(pTargetVehicle),
       m_iTargetDoor(iTargetDoor),
@@ -2502,7 +2515,8 @@ void CTaskSimpleCarSlowBeDraggedOut::FinishAnimCarSlowBeDraggedOutCB(CAnimBlendA
 }
 
 CTaskSimpleCarSetPedSlowDraggedOut::CTaskSimpleCarSetPedSlowDraggedOut(CVehicle *pTargetVehicle, const int iTargetDoor)
-    : m_pTargetVehicle(pTargetVehicle),
+    : CTaskSimple(),
+      m_pTargetVehicle(pTargetVehicle),
       m_iTargetDoor(iTargetDoor)
 {
     if (m_pTargetVehicle)
@@ -2578,7 +2592,8 @@ bool CTaskSimpleCarSetPedSlowDraggedOut::ProcessPed(CPed *pPed)
 
 CTaskComplexCarSlowBeDraggedOut::CTaskComplexCarSlowBeDraggedOut(CVehicle *pTargetVehicle, const int iTargetDoor,
                                                                  const bool bDraggedBySelf)
-    : m_pTargetVehicle(pTargetVehicle),
+    : CTaskComplex(),
+      m_pTargetVehicle(pTargetVehicle),
       m_iTargetDoor(iTargetDoor),
       m_bDraggedBySelf(bDraggedBySelf),
       m_pTaskUtilityLineUpPedWithCar(NULL)
@@ -2702,7 +2717,8 @@ void CTaskComplexCarSlowBeDraggedOut::PreparePedForVehicleExit(CPed *pPed)
 
 CTaskComplexCarSlowBeDraggedOutAndStandUp::CTaskComplexCarSlowBeDraggedOutAndStandUp(CVehicle *pTargetVehicle,
                                                                                      const int iTargetDoor)
-    : m_pTargetVehicle(pTargetVehicle),
+    : CTaskComplex(),
+      m_pTargetVehicle(pTargetVehicle),
       m_iTargetDoor(iTargetDoor)
 {
     if (m_pTargetVehicle)
@@ -2960,7 +2976,8 @@ void CTaskSimpleBikeJacked::FinishAnimBikeHitCB(CAnimBlendAssociation *pAnim, vo
 
 CTaskSimpleCarFallOut::CTaskSimpleCarFallOut(CVehicle *pTargetVehicle, const int iTargetDoor,
                                              CTaskUtilityLineUpPedWithCar *pUtility)
-    : m_pTargetVehicle(pTargetVehicle),
+    : CTaskSimple(),
+      m_pTargetVehicle(pTargetVehicle),
       m_iTargetDoor(iTargetDoor),
       m_pUtility(pUtility),
       m_bIsFinished(false),
@@ -3093,7 +3110,8 @@ bool CTaskSimpleSetPedAsAutoDriver::ProcessPed(CPed *pPed)
 }
 
 CTaskComplexGoToBoatSteeringWheel::CTaskComplexGoToBoatSteeringWheel(CVehicle *pVehicle)
-    : m_pTargetVehicle(pVehicle),
+    : CTaskComplex(),
+      m_pTargetVehicle(pVehicle),
       m_bAchievedPoint(false),
       m_iStartTime(0)
 {
@@ -3182,7 +3200,8 @@ void CTaskComplexGoToBoatSteeringWheel::ComputeTargetPos()
 }
 
 CTaskComplexGetOnBoatSeat::CTaskComplexGetOnBoatSeat(CVehicle *pVehicle)
-    : m_pTargetVehicle(pVehicle)
+    : CTaskComplex(),
+      m_pTargetVehicle(pVehicle)
 {
     if (m_pTargetVehicle)
         REGISTER_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
@@ -3220,7 +3239,8 @@ CTask *CTaskComplexGetOnBoatSeat::ControlSubTask(CPed *pPed)
 }
 
 CTaskSimpleCreateCarAndGetIn::CTaskSimpleCreateCarAndGetIn(const CVector &vPedPos, const int iDesiredCarModel)
-    : m_vPedPos(vPedPos),
+    : CTaskSimple(),
+      m_vPedPos(vPedPos),
       m_iDesiredCarModel(iDesiredCarModel),
       m_pVehicle(NULL)
 {
@@ -3289,7 +3309,8 @@ bool CTaskSimpleCreateCarAndGetIn::ProcessPed(CPed *pPed)
 }
 
 CTaskSimpleWaitUntilPedIsOutCar::CTaskSimpleWaitUntilPedIsOutCar(CPed *pTargetPed, const CVector &vDir)
-    : m_pTargetPed(pTargetPed),
+    : CTaskSimple(),
+      m_pTargetPed(pTargetPed),
       m_vDir(vDir),
       m_bFirstTime(true)
 {
@@ -3322,7 +3343,8 @@ bool CTaskSimpleWaitUntilPedIsOutCar::ProcessPed(CPed *pPed)
 }
 
 CTaskSimpleWaitUntilPedIsInCar::CTaskSimpleWaitUntilPedIsInCar(CPed *pTargetPed)
-    : m_pTargetPed(pTargetPed),
+    : CTaskSimple(),
+      m_pTargetPed(pTargetPed),
       m_bIsWalkingToDoor(false)
 {
     if (m_pTargetPed)

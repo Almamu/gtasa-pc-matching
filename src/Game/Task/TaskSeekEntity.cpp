@@ -301,7 +301,8 @@ CTask *CTaskComplexFollowLeaderInFormation::CreateSubTask(const int iSubTaskType
 
 CTaskComplexFollowLeaderAnyMeans::CTaskComplexFollowLeaderAnyMeans(CPedGroup *pPedGroup, CPed *pLeader,
                                                                    const CVector &vOffset)
-    : m_pPedGroup(pPedGroup),
+    : CTaskComplex(),
+      m_pPedGroup(pPedGroup),
       m_pLeader(pLeader),
       m_vOffset(vOffset)
 {
@@ -397,7 +398,8 @@ CTask *CTaskComplexFollowLeaderAnyMeans::CreateSubTask(const int iSubTaskType, c
 
 CTaskComplexSeekEntityAiming::CTaskComplexSeekEntityAiming(CEntity *pEntity, const float fSeekRadius,
                                                            const float fAimRadius)
-    : m_pTargetEntity(pEntity),
+    : CTaskComplex(),
+      m_pTargetEntity(pEntity),
       m_fSeekRadius(fSeekRadius),
       m_fAimRadius(fAimRadius)
 {
@@ -514,7 +516,8 @@ CTask *CTaskComplexSeekEntityAiming::ControlSubTask(CPed *pPed)
 }
 
 CTaskComplexFollowPedFootsteps::CTaskComplexFollowPedFootsteps(CPed *pTargetPed)
-    : m_pTargetPed(pTargetPed),
+    : CTaskComplex(),
+      m_pTargetPed(pTargetPed),
       m_MoveState(PEDMOVE_WALK),
       m_LastTime(CTimer::GetTimeInMilliseconds()),
       m_LastLosTime(0),

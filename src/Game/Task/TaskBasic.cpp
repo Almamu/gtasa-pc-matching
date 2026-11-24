@@ -263,7 +263,8 @@ CTask *CTaskComplexBeStill::ControlSubTask(CPed *pPed)
 
 CTaskSimpleDie::CTaskSimpleDie(const AssocGroupId animGroup, const AnimationId animID, const float fBlendDelta,
                                const float fAnimSpeed)
-    : m_animGroup(animGroup),
+    : CTaskSimple(),
+      m_animGroup(animGroup),
       m_animID(animID),
       m_pAnimHierarchy(NULL),
       m_flags(0),
@@ -277,7 +278,8 @@ CTaskSimpleDie::CTaskSimpleDie(const AssocGroupId animGroup, const AnimationId a
 
 CTaskSimpleDie::CTaskSimpleDie(const char *pAnimName, const char *pAnimGroupName, const int32 flags,
                                const float fBlendDelta, const float fAnimSpeed)
-    : m_animGroup(ANIM_STD_PED),
+    : CTaskSimple(),
+      m_animGroup(ANIM_STD_PED),
       m_animID(ANIM_STD_KO_FRONT),
       m_pAnimHierarchy(NULL),
       m_flags(flags),
@@ -293,7 +295,8 @@ CTaskSimpleDie::CTaskSimpleDie(const char *pAnimName, const char *pAnimGroupName
 
 CTaskSimpleDie::CTaskSimpleDie(CAnimBlendHierarchy *pAnimHierarchy, const int32 flags, const float fBlendDelta,
                                const float fAnimSpeed)
-    : m_animGroup(ANIM_STD_PED),
+    : CTaskSimple(),
+      m_animGroup(ANIM_STD_PED),
       m_animID(ANIM_STD_KO_FRONT),
       m_pAnimHierarchy(pAnimHierarchy),
       m_flags(flags),
@@ -402,6 +405,7 @@ CTaskSimpleDrown::~CTaskSimpleDrown()
 }
 
 CTaskSimpleDrownInCar::CTaskSimpleDrownInCar()
+    : CTaskSimple()
 {
 }
 
@@ -732,7 +736,8 @@ bool CTaskSimpleTired::MakeAbortable(CPed *pPed, const int iPriority, const CEve
 }
 
 CTaskSimpleSitDown::CTaskSimpleSitDown(bool8 sitOnStep)
-    : m_bIsFinished(false),
+    : CTaskSimple(),
+      m_bIsFinished(false),
       m_pAnim(NULL),
       m_sitOnStep(sitOnStep)
 {
@@ -829,7 +834,8 @@ void CTaskSimpleSitIdle::StartAnim(CPed *pPed)
 }
 
 CTaskSimpleStandUp::CTaskSimpleStandUp(bool8 sitOnStep)
-    : m_bIsFinished(false),
+    : CTaskSimple(),
+      m_bIsFinished(false),
       m_pAnim(NULL),
       m_sitOnStep(sitOnStep)
 {
@@ -1056,7 +1062,8 @@ CTask *CTaskComplexObserveTrafficLightsAndAchieveHeading::ControlSubTask(CPed *p
 
 CTaskComplexCrossRoadLookAndAchieveHeading::CTaskComplexCrossRoadLookAndAchieveHeading(const int iDuration,
                                                                                        const float fTargetHeading)
-    : m_iDuration(iDuration),
+    : CTaskComplex(),
+      m_iDuration(iDuration),
       m_fTargetHeading(fTargetHeading)
 {
 }
@@ -1110,7 +1117,8 @@ CTask *CTaskComplexCrossRoadLookAndAchieveHeading::ControlSubTask(CPed *pPed)
 }
 
 CTaskSimpleTurn180::CTaskSimpleTurn180()
-    : m_pAnim(NULL),
+    : CTaskSimple(),
+      m_pAnim(NULL),
       m_bIsFinished(false)
 {
 }
@@ -1129,7 +1137,8 @@ void CTaskSimpleTurn180::FinishAnimTurn180CB(CAnimBlendAssociation *pAnim, void 
 }
 
 CTaskComplexHitResponse::CTaskComplexHitResponse(const int iHitSide)
-    : m_iHitSide(iHitSide)
+    : CTaskComplex(),
+      m_iHitSide(iHitSide)
 {
 }
 
@@ -1148,7 +1157,8 @@ CTask *CTaskComplexHitResponse::ControlSubTask(CPed *pPed)
 }
 
 CTaskComplexHitByGunResponse::CTaskComplexHitByGunResponse(const int iHitSide)
-    : m_iHitSide(iHitSide)
+    : CTaskComplex(),
+      m_iHitSide(iHitSide)
 {
 }
 
@@ -1257,7 +1267,8 @@ bool CTaskComplexSunbathe::ShouldLoadSunbatheAnims()
 }
 
 CTaskComplexUseEffect::CTaskComplexUseEffect(C2dEffect *pEffect, CEntity *pEntity)
-    : m_pEffect(pEffect),
+    : CTaskComplex(),
+      m_pEffect(pEffect),
       m_pEntity(pEntity),
       m_pAttractor(NULL),
       m_pPed(NULL),
@@ -1373,7 +1384,8 @@ CTask *CTaskComplexUseEffect::ControlSubTask(CPed *pPed)
 }
 
 CTaskComplexWaitAtAttractor::CTaskComplexWaitAtAttractor(CPedAttractor *pAttractor, const int iSlot)
-    : m_pAttractor(pAttractor),
+    : CTaskComplex(),
+      m_pAttractor(pAttractor),
       m_iSlot(iSlot)
 {
 }
@@ -1403,7 +1415,8 @@ CTask *CTaskComplexWaitAtAttractor::ControlSubTask(CPed *pPed)
 }
 
 CTaskComplexUseAttractor::CTaskComplexUseAttractor(CPedAttractor *pAttractor)
-    : m_pAttractor(pAttractor)
+    : CTaskComplex(),
+      m_pAttractor(pAttractor)
 {
 }
 
@@ -1474,7 +1487,8 @@ CTask *CTaskComplexWaitForDryWeather::ControlSubTask(CPed *pPed)
 }
 
 CTaskComplexWaitForBus::CTaskComplexWaitForBus()
-    : m_pBus(NULL)
+    : CTaskComplex(),
+      m_pBus(NULL)
 {
 }
 
@@ -1519,7 +1533,8 @@ CTask *CTaskComplexWaitForBus::ControlSubTask(CPed *pPed)
 }
 
 CTaskSimpleWaitForBus::CTaskSimpleWaitForBus()
-    : m_pBus(NULL)
+    : CTaskSimple(),
+      m_pBus(NULL)
 {
 }
 
@@ -1571,7 +1586,8 @@ bool CTaskSimpleWaitForPizza::ProcessPed(CPed *pPed)
 }
 
 CTaskComplexSequence::CTaskComplexSequence()
-    : m_iProgress(0),
+    : CTaskComplex(),
+      m_iProgress(0),
       m_iRepeatMode(REPEAT_NOT),
       m_iRepeatProgress(0),
       m_bCanBeEmptied(false),
@@ -1738,7 +1754,8 @@ int32 CTaskSequences::GetAvailableSlot(Bool8 bSequenceForMission)
 }
 
 CTaskComplexBeInGroup::CTaskComplexBeInGroup(const int iGroupID, const bool bIsLeader)
-    : m_iGroupID(iGroupID),
+    : CTaskComplex(),
+      m_iGroupID(iGroupID),
       m_bIsLeader(bIsLeader),
       m_pPed(NULL),
       m_pTaskMainGroup(NULL),
@@ -1954,7 +1971,8 @@ CTask *CTaskComplexUseAttractorPartner::ControlSubTask(CPed *pPed)
 }
 
 CTaskComplexUseScriptedAttractor::CTaskComplexUseScriptedAttractor(const CPedAttractor *pPedAttractor)
-    : m_pPedAttractor(pPedAttractor)
+    : CTaskComplex(),
+      m_pPedAttractor(pPedAttractor)
 {
 }
 
@@ -1978,6 +1996,7 @@ CTask *CTaskComplexUseScriptedAttractor::ControlSubTask(CPed *pPed)
 }
 
 CTaskComplexOnFire::CTaskComplexOnFire()
+    : CTaskComplex()
 {
 }
 
@@ -2602,7 +2621,8 @@ bool CTaskSimpleClearLookAt::ProcessPed(CPed *pPed)
 }
 
 CTaskComplexUseClosestFreeScriptedAttractor::CTaskComplexUseClosestFreeScriptedAttractor(const bool bUseCoverNodesOnly)
-    : m_iMoveState(PEDMOVE_WALK)
+    : CTaskComplex(),
+      m_iMoveState(PEDMOVE_WALK)
 {
 }
 
@@ -2886,6 +2906,7 @@ CTask *CTaskComplexUseGoggles::ControlSubTask(CPed *pPed)
 }
 
 CTaskComplexInWater::CTaskComplexInWater()
+    : CTaskComplex()
 {
 }
 
@@ -2951,7 +2972,8 @@ bool CTaskSimpleSetCharDecisionMaker::ProcessPed(CPed *pPed)
 }
 
 CTaskComplexUseSequence::CTaskComplexUseSequence(const int id)
-    : m_id(id),
+    : CTaskComplex(),
+      m_id(id),
       m_iProgress1(0),
       m_iProgress2(-1),
       m_iRepeatProgress(0)
@@ -3141,7 +3163,8 @@ void CScriptedBrainTaskStore::Clear(CPed *pPed)
 }
 
 CTaskComplexUseScriptedBrain::CTaskComplexUseScriptedBrain(const char *pName)
-    : m_bIsAborting(false),
+    : CTaskComplex(),
+      m_bIsAborting(false),
       m_pTaskBeingPerformed(NULL)
 {
     strcpy(m_name, pName);

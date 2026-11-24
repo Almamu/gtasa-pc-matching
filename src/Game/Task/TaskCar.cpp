@@ -1744,7 +1744,8 @@ CTask *CTaskComplexEnterCarAsPassengerWait::CreateSubTask(const int iSubTaskType
 }
 
 CTaskComplexLeaveCarAsPassengerWait::CTaskComplexLeaveCarAsPassengerWait(CVehicle *pTargetVehicle)
-    : m_pTargetVehicle(pTargetVehicle)
+    : CTaskComplex(),
+      m_pTargetVehicle(pTargetVehicle)
 {
     if (m_pTargetVehicle)
         REGISTER_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
@@ -1861,7 +1862,8 @@ void CTaskComplexLeaveCarAsPassengerWait::SetPedInZerothPassengerSeat(CPed *pPed
 }
 
 CTaskComplexEnterBoatAsDriver::CTaskComplexEnterBoatAsDriver(CVehicle *pVehicle)
-    : m_pTargetVehicle(pVehicle)
+    : CTaskComplex(),
+      m_pTargetVehicle(pVehicle)
 {
     if (m_pTargetVehicle)
         REGISTER_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
