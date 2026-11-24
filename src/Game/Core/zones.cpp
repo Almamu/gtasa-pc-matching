@@ -12,11 +12,7 @@
 #include <string.h>
 
 #include "../Text/text.h"
-
-// defined in Peds/Gangs.cpp
-extern UInt8 gaGangColoursR[10];
-extern UInt8 gaGangColoursG[10];
-extern UInt8 gaGangColoursB[10];
+#include "../Peds/Gangs.h"
 
 CZone CTheZones::NavigationZoneArray[380];
 UInt16 CTheZones::TotalNumberOfNavigationZones;

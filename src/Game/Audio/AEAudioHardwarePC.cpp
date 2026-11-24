@@ -4,6 +4,7 @@
 #include "AEAudioEnvironment.h"
 #include "AEAudioUtility.h"
 #include "AEMP3BankLoader.h"
+#include "AETrackLoader.h"
 #include "AESmoothFadeThread.h"
 #include "AEStreamingChannel.h"
 #include "AEStaticChannel.h"
@@ -23,26 +24,7 @@ extern "C" __declspec(dllimport) HRESULT WINAPI EAXDirectSoundCreate8(GUID *pGui
 extern const GUID EAX_GUIDS;
 extern const GUID EAXPROPERTYID_EAX40_FXSlot0;
 
-// PC only, not in Android (the asm's userTracksStuff, b6b970): the user track player. The names are the labels'
-class CUserTracksStuff
-{
-public:
-    uint8 _pad00[0x18];
-    int32 m_field18;  // 0x18: the media scan's result, 1 while it runs, 2 when it worked and 3 when it failed
-    // the copy at 4d83b0, the scan's result, cleared once it's read as finished; PC only, and nothing names it, so the
-    // name follows #3299's rule and needs no tag, nor does the class (CONTRIBUTING.md; #2977)
-    // real name unknown: named from what it does: the media scan's result, cleared once read as finished (was sub_4D83B0)
-    int32 GetScanResult()
-    {
-        int32 Result = m_field18;
-        if (Result >= 2 && Result <= 3)
-            m_field18 = 0;
-        return Result;
-    }
-    bool startUtraxThread();
-    void InitializeUtrax();
-};
-extern CUserTracksStuff userTracksStuff;
+#include "AEUserRadioTrackManager.h"
 
 CAEAudioHardware AEAudioHardware;
 CAESmoothFadeThread AESmoothFadeThread;

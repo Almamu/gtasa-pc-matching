@@ -108,29 +108,9 @@ enum eTalkRadioShows
 // CStats's stat index for the mission Truth 2 being passed
 #define STAT_PASSED_TRUTH2 338
 
-// PC only, not in Android (the asm's userTracksStuff, b6b970): the user track player, as AudioEngine.cpp and
-// Frontend.cpp declare it. 4f3250 picks the next user track by the play mode, 4f3330 returns the play mode
-// (FrontEndMenuManager.m_PrefsPlayMode) and 4f3340 takes the track playing now.
-struct tUserTrackInfo;
-class CUserTracksStuff
-{
-public:
-    tUserTrackInfo *m_pTrackInfo;  // 0x00
-    bool m_bTracksLoaded;  // 0x04
-    bool m_bInitialised;  // 0x05
-    UInt16 m_nNumTracks;  // 0x06
-
-    // the copies at 4e7f60 and 4e7f70, the track count and whether there are any; PC only, and nothing names them, so
-    // the names follow #3299's rule and need no tag (#2977). The second calling the first is what emits both
-    // real name unknown: named from what it does (CUserTracksStuff is PC only) (was sub_4E7F60)
-    Int32 GetNumTracks() { return m_nNumTracks; }
-    // real name unknown: named from what it does (CUserTracksStuff is PC only) (was sub_4E7F70)
-    bool HasTracks() { return GetNumTracks() > 0; }
-    Int32 GetNextTrackID();
-    Int8 GetPlayMode();
-    void SetLastTrackID(Int32 TrackID);
-};
-extern CUserTracksStuff userTracksStuff;
+// PC only, not in Android: the user track player. 4f3250 picks the next user track by the play mode, 4f3330 returns the
+// play mode (FrontEndMenuManager.m_PrefsPlayMode) and 4f3340 takes the track playing now.
+#include "AEUserRadioTrackManager.h"
 
 // the talk shows' lengths and each station's restricted adverts and news, from Android: the original's .data has them
 // after RadioLookup.h's tables

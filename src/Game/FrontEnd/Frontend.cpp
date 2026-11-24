@@ -40,21 +40,12 @@
 #include "../Text/text.h"
 #include "../Vehicles/Vehicle.h"
 #include "../skeleton/skeleton.h"
+#include "../win/osw.h"
+#include "../RwStuff/TexturePool.h"
 #include <stdio.h>
 #include <string.h>
 #include "../Control/replay.h"
 
-// defined in RwCam.cpp (PC only: invented names)
-void D3DPoolsReleaseTextures(int32);
-void D3DPoolsReleaseIndexBuffers(int32);
-
-// PC only, not in Android: the names are the asm's labels
-class CGamma
-{
-public:
-    void setGamma(float fGamma, bool bApply);
-};
-extern CGamma gamma;
 extern "C" void CSettings__SetCurrentVideoMode(RwInt32 Mode);
 
 // the asm's labels; the names are PC's (osw.cpp)
@@ -70,16 +61,7 @@ void DoRWStuffEndOfFrame();
 // Android's strcasecmp calls, by the CRT's own name: General.h's strcasecmp is the old name, which only the
 // original's files before AnimManager.cpp, its first direct reference, call (#3752)
 
-// PC only, not in Android (the asm's userTracksStuff, b6b970): the user track player. The names are the labels'
-class CUserTracksStuff
-{
-public:
-    uint8 _pad00[0x18];
-    int32 m_field18;  // 0x18: the media scan's result, 2 when it worked and 3 when it failed
-    bool startUtraxThread();
-    void InitializeUtrax();
-};
-extern CUserTracksStuff userTracksStuff;
+#include "../Audio/AEUserRadioTrackManager.h"
 
 // Android defines MousePointerStateHelper here, ahead of FrontEndMenuManager (the original's .bss has them in that order).
 // Its empty constructor's copy is 574330.
@@ -1798,9 +1780,9 @@ void CMenuManager::DrawBackground()
             if (GETTIMEINMILLISECONDS() - LastFrame > 3000 || CPad::GetPad(CurrentPadInUse)->GetEscapeJustDown())
             {
                 // the scan's result is read and cleared twice, as by an inline of the user track player's
-                int32 ScanResult = userTracksStuff.m_field18;
+                int32 ScanResult = userTracksStuff.m_nScanState;
                 if (ScanResult >= 2 && ScanResult <= 3)
-                    userTracksStuff.m_field18 = 0;
+                    userTracksStuff.m_nScanState = 0;
                 if (ScanResult == 2 && !CPad::GetPad(CurrentPadInUse)->GetEscapeJustDown())
                 {
                     userTracksStuff.InitializeUtrax();
@@ -1810,9 +1792,9 @@ void CMenuManager::DrawBackground()
                 }
                 else
                 {
-                    ScanResult = userTracksStuff.m_field18;
+                    ScanResult = userTracksStuff.m_nScanState;
                     if (ScanResult >= 2 && ScanResult <= 3)
-                        userTracksStuff.m_field18 = 0;
+                        userTracksStuff.m_nScanState = 0;
                     if (ScanResult == 3 || CPad::GetPad(CurrentPadInUse)->GetEscapeJustDown())
                     {
                         DisplayWarningScreenForUserTrackScanning = false;

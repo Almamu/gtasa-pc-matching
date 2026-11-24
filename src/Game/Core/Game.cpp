@@ -114,6 +114,8 @@
 #include "../Vehicles/cranes.h"
 #include "../Vehicles/train.h"
 #include "../Weapons/WeaponEffects.h"
+#include "../IOP/cdstream/CdStream.h"
+#include "../RwStuff/TexturePool.h"
 
 // FAKEMATCH (#4061): this body lives here, not on TaskAttack.h's declaration (Android's header has it in the class):
 // there it's +2 symbols in every reader, which breaks Camera.cpp's 51a740
@@ -123,19 +125,11 @@ inline void CTaskSimpleFight::Shutdown()
     m_sStrikeColModel.m_pColData = NULL;
 }
 
-bool CdStreamInit(int32 numChannels);
-void CdStreamShutdown();
-void CdStreamRemoveImages();
 void CameraDestroy(RwCamera *pCamera);
 void LoadingScreen(const char *pMsg1, const char *pMsg2, const char *pMsg3);
 void InitUnknownRenderingSubsystem();
 void MessageLoop();
 bool replayNotInProgress();
-void D3DPoolsSetEnabled(int32);
-void D3DPoolsReleaseTextures(int32);
-void D3DPoolsReleaseIndexBuffers(int32);
-void D3DPoolsShutdown();
-void D3DPoolsClear();
 void ShutdownStencilShadows();
 void CStencilShadows__Process(const CVector &);
 bool SetStencilShadowLightDirection(const CVector &);

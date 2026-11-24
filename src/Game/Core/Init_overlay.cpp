@@ -152,11 +152,10 @@ void CameraDestroy(RwCamera *camera);
 // defined in RwCam.cpp
 void CameraSize(RwCamera *camera, RwRect *rect, RwReal viewWindow, RwReal aspectRatio);
 #include "../RwStuff/handy.h"
-void D3DPoolsInitialise();  // PC only: called before CTxdStore::Initialise
+#include "../RwStuff/TexturePool.h"
 RwCamera *CameraCreate(RwInt32 width, RwInt32 height, RwBool zBuffer);
 RpWorld *LightsCreate(RpWorld *world);
 void InitModelIndices();
-void D3DPoolsSetEnabled(int);
 // defined in WeaponInfo.cpp
 extern CWeaponInfo aWeaponInfo[80];
 // defined in Camera.cpp

@@ -27,6 +27,7 @@ const int32 SETTINGS_FILE_VERSION = 6;
 #include "../Vehicles/Vehicle.h"
 #include "../skeleton/skeleton.h"
 #include "../win/win.h"
+#include "../win/osw.h"
 #include "../Core/Renderer.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -41,13 +42,6 @@ void DoRWStuffEndOfFrame();
 // defined in Game.cpp
 void MessageLoop();
 
-// PC only, not in Android: the names are the asm's labels
-class CGamma
-{
-public:
-    void setGamma(float fGamma, bool bApply);
-};
-extern CGamma gamma;
 extern "C" char **GetVideoModeStringArray_();
 // Game/win/osw.cpp's: it only jumps to RwEngineGetNumVideoModes, and this file goes through it
 RwInt32 j__RwEngineGetNumVideoModes();

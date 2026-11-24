@@ -37,6 +37,9 @@
 // after AETwinLoopSoundManager.cpp's .rdata and before this file's Windows Media GUIDs, and its store, b6b96c, right
 // before userTracksStuff
 #include "../Core/Camera.h"
+#include "AEUserRadioTrackManager.h"
+#include "AEVorbisDecoder.h"
+#include "AudioFileQT.h"
 
 // PC only, the DLLs of the decoders that need them: wmvcore.dll for Windows Media and QuickTime's
 bool loadWmvcore();
@@ -44,38 +47,7 @@ void unloadWmvcore();
 bool loadQuickTime();
 void unloadQuickTime();
 
-// 0x28 bytes, as AEStreamThread.cpp declares it
-class CAEVorbisDecoder : public CAEStreamingDecoder
-{
-    uint8 _pad8[0x20];  // not declared yet
-public:
-    CAEVorbisDecoder(CAEDataStream *dataStream, bool bStream);
-    virtual bool Initialise();
-    virtual long FillBuffer(void *, unsigned long);
-    virtual long GetStreamLengthMs();
-    virtual long GetStreamPlayTimeMs();
-    virtual void SetCursor(unsigned long);
-    virtual long GetSampleRate();
-    virtual ~CAEVorbisDecoder();
-    virtual int GetStreamID();
-};
-
-// PC only: the decoders that go through QuickTime (0xc4 bytes) and Windows Media (0x20038 bytes)
-class CAudioFileQT : public CAEStreamingDecoder
-{
-    uint8 _pad8[0xc4 - 8];  // not declared yet
-public:
-    CAudioFileQT(char *pPath, Int32 TrackID);
-    virtual bool Initialise();
-    virtual long FillBuffer(void *, unsigned long);
-    virtual long GetStreamLengthMs();
-    virtual long GetStreamPlayTimeMs();
-    virtual void SetCursor(unsigned long);
-    virtual long GetSampleRate();
-    virtual ~CAudioFileQT();
-    virtual int GetStreamID();
-};
-
+// PC only: the decoder that goes through Windows Media (0x20038 bytes)
 class CAudioFileWindowsMedia : public CAEStreamingDecoder
 {
     uint8 _pad8[0x20038 - 8];  // not declared yet
@@ -91,35 +63,6 @@ public:
     virtual int GetStreamID();
 };
 
-// the types a track's extension gives
-enum
-{
-    USER_TRACK_NONE,
-    USER_TRACK_OGG,
-    USER_TRACK_WAV,
-    USER_TRACK_WMA,
-    USER_TRACK_QUICKTIME,
-    NUM_USER_TRACK_TYPES,
-};
-
-// real name unknown: named from its use in CUserTracksStuff::startUtraxThread and writeUtraxThread, m_nScanState's
-// values (was 0, 1, 2 and 3)
-enum
-{
-    USER_TRACKS_SCAN_IDLE,
-    USER_TRACKS_SCAN_RUNNING,
-    USER_TRACKS_SCAN_DONE,
-    USER_TRACKS_SCAN_FAILED,
-};
-
-// one of sa-utrax.dat's: where a track's path is in sa-ufiles.dat, and its type
-struct tUserTrackInfo
-{
-    Int32 m_nPathOffset;
-    Int32 m_nPathLength;
-    Int32 m_nType;
-};
-
 struct tUserTrackFileType
 {
     char m_Extension[8];
@@ -131,41 +74,6 @@ tUserTrackFileType audioFileTypes[8] = {
     {".ogg", USER_TRACK_OGG},       {".mp3", USER_TRACK_QUICKTIME}, {".wav", USER_TRACK_WAV},
     {".wma", USER_TRACK_WMA},       {".wmv", USER_TRACK_WMA},       {".aac", USER_TRACK_QUICKTIME},
     {".m4a", USER_TRACK_QUICKTIME}, {".mov", USER_TRACK_QUICKTIME},
-};
-
-class CUserTracksStuff
-{
-public:
-    tUserTrackInfo *m_pTrackInfo;  // 0x00: sa-utrax.dat
-    bool m_bTracksLoaded;  // 0x04
-    bool m_bInitialised;  // 0x05
-    UInt16 m_nNumTracks;  // 0x06
-    bool m_bDecoderAvailable[NUM_USER_TRACK_TYPES];  // 0x08
-    DWORD m_ThreadID;  // 0x10
-    HANDLE m_hThread;  // 0x14
-    Int32 m_nScanState;  // 0x18: 1 while the scan runs, 2 when it worked and 3 when it failed
-
-    CUserTracksStuff();
-    ~CUserTracksStuff();
-    void SetScanState(Int32 state);
-    void Func4f2fb0();
-    bool readSaUtraxDat();
-    char *GetTrackPath(Int32 TrackID);
-    char *RetrievePathFromShortcutFile(const char *pShortcut);
-    Int32 getAudioFileTypeByName(const char *pName);
-    // real name unknown: named from what it does: the next track by the play mode (PC only) (was sub_4f3250)
-    Int32 GetNextTrackID();
-    bool IsShortcutFile(const char *pName);
-    void CancelScan();
-    // real name unknown: named from what it does: the front end's play mode (PC only) (was sub_4F3330)
-    Int8 GetPlayMode();
-    void SetLastTrackID(Int32 TrackID); // real name unknown: named from what it does (PC only) (was sub_4F3340)
-    bool InitializeUtrax();
-    // real name unknown: named from what it does: a decoder for one of the tracks (PC only) (was sub_4f35f0)
-    CAEStreamingDecoder *CreateDecoder(Int32 TrackID);
-    Int32 writeSaUtraxDat(char *pPath, std::vector<tUserTrackInfo *> *pTracks, Int32 file, Int32 *pOffset,
-                          Int32 depth);
-    bool startUtraxThread();
 };
 
 void CUserTracksStuff::SetScanState(Int32 state)

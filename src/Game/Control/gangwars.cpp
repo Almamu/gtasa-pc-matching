@@ -42,10 +42,7 @@
 #include "../Vehicles/Heli.h"
 #include <string.h>
 #include "../Core/ModelIds.h"
-
-extern UInt8 gaGangColoursR[10];
-extern UInt8 gaGangColoursG[10];
-extern UInt8 gaGangColoursB[10];
+#include "../Peds/Gangs.h"
 
 // Android's definitions, in Android's order. The original's .bss (96ab28-96abd4) is the plain ones reversed, then
 // bGangWarsActive, bTrainingMission, bPlayerIsCloseby, bCanTriggerGangWarWhenOnAMission, NumSpecificZones, RadarBlip,

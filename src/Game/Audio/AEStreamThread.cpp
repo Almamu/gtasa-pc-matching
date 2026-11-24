@@ -3,30 +3,9 @@
 #include "AEStreamingChannel.h"
 #include "AETrackLoader.h"
 #include "AEStreamingDecoder.h"
+#include "AEVorbisDecoder.h"
 
-// 0x28 bytes (Service's new). PC decodes Ogg Vorbis where Android has CAEMP3Decoder
-class CAEVorbisDecoder : public CAEStreamingDecoder
-{
-    uint8 _pad8[0x20];  // not declared yet
-public:
-    CAEVorbisDecoder(CAEDataStream *dataStream, bool bStream);
-    virtual bool Initialise();
-    virtual long FillBuffer(void *, unsigned long);
-    virtual long GetStreamLengthMs();
-    virtual long GetStreamPlayTimeMs();
-    virtual void SetCursor(unsigned long);
-    virtual long GetSampleRate();
-    virtual ~CAEVorbisDecoder();
-    virtual int GetStreamID();
-};
-
-// PC's user track player (the asm's userTracksStuff, b6b970); not in Android
-class CUserTracksStuff
-{
-public:
-    CAEStreamingDecoder *CreateDecoder(unsigned int TrackID);  // a decoder for one of the user's tracks
-};
-extern CUserTracksStuff userTracksStuff;
+#include "AEUserRadioTrackManager.h"
 
 // win/osw.cpp's (Android's has IsForegroundApp in its place)
 bool IsForeground();

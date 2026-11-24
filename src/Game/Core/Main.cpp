@@ -21,7 +21,6 @@
 #include "../Renderer/sprite2d.h"
 #include "../RwStuff/setup.h"
 #include "../skeleton/skeleton.h"
-#include "../Templates/LinkList.h"
 #include "../Control/replay.h"
 #include "../FrontEnd/loadingscreen.h"
 #include "../Renderer/specialfx.h"

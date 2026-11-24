@@ -19,14 +19,7 @@
 #include "../Core/Timer.h"
 #include "../Core/player.h"
 
-// Not in Android: what's at this label and what Shutdown calls on it are both unknown
-class CUserTracksStuff
-{
-public:
-    void Func4f2fb0();
-};
-
-extern CUserTracksStuff userTracksStuff;
+#include "AEUserRadioTrackManager.h"
 
 CAudioEngine AudioEngine;
 

@@ -61,21 +61,8 @@
 #include "../Vehicles/Vehicle.h"
 #include "weather.h"
 #include "../Core/ModelIds.h"
-
-// defined in eecdstream_osw.cpp
-extern char gCdImageNames[32][64];
-int32 CdStreamOpen(const char *pFilename, bool bLock);
-int32 CdStreamRead(int32 ch, void *pBuffer, uint32 posn, uint32 size);
-int32 CdStreamGetStatus(int32 ch);
-// CdStreamGetStatus's codes. Real names unknown: named from their use in CdStreamGetStatus, as eecdstream_osw.cpp and
-// Android's streaming.cpp name them (was 255 and 250)
-#define CDSTREAM_STATUS_READING 255
-#define CDSTREAM_STATUS_QUEUED 250
-int32 CdStreamSync(int32 ch);
-int32 CdStreamGetLastPosn();
-
-// defined in ClumpLoad.cpp
-void RpClumpGtaCancelStream();
+#include "../IOP/cdstream/CdStream.h"
+#include "../RwStuff/ClumpLoad.h"
 
 // FAKEMATCH (#4061): a copy of replay.h's REPLAY_MODE_PLAYBACK and of its CReplay, with an inline the header lacks.
 // With replay.h included and IsPlayingBack in its CReplay, streaming.cpp matches, but the body costs every replay.h

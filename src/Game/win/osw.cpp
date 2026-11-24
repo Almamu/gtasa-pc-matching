@@ -50,10 +50,6 @@
 #include "../../../deps/dx90bsdk/sdk/Include/control.h"
 #include "../../../deps/dx90bsdk/sdk/Include/uuids.h"
 
-extern "C" RwBool RwD3D9DeviceSupportsDXTTexture();
-extern "C" void *RwD3D9GetCurrentD3DDevice();
-extern "C" RwBool RwD3D9ChangeVideoMode(RwInt32 modeIndex);
-
 #include "../Renderer/PostEffects.h"
 
 // The file's .bss (c8cf68-c92164). Under the precompiled header its plain globals come out in the reverse of the order
@@ -132,21 +128,6 @@ RwInt32 nVideoModeListSubSystem = -1; // real name unknown: named from its use i
 #define PSMOUSE ((LPDIRECTINPUTDEVICE8A)PSGLOBAL(m_field1c))
 
 extern "C" bool8 anisotropySupported;
-
-class CGamma
-{
-public:
-    int32 m_field0;  // 0x0: whether the device can do it
-    float m_field4;  // 0x4
-    float m_field8;  // 0x8: the last gamma set
-    float m_fieldc;  // 0xc: the last gamma asked for
-    // nothing in it, but gamma's initialiser (855fc0) hands atexit a bare ret (856c80), which only a destructor gives.
-    // cl emits a copy of each, as of every inline the file uses: 747160 and 747170, just ahead of init
-    CGamma() {}
-    ~CGamma() {}
-    void init();
-    void setGamma(float fGamma, bool bApply);
-};
 
 CGamma gamma;
 

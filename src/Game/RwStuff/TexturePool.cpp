@@ -3,6 +3,7 @@
 // CameraSize and CameraDestroy.
 #include "../../../deps/dx90bsdk/sdk/Include/d3d9.h"
 #include <rwcore.h>
+#include "TexturePool.h"
 
 // FAKEMATCH (#4061): a copy of a RenderWare declaration. rwcore.h declares the device only if d3d9.h came before it,
 // which a precompiled rwcore.h hasn't seen; this is the declaration RenderWare's own D3D9 driver has (d3d9rendst.h, a C

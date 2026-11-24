@@ -12,10 +12,7 @@
 #include "AEAudioUtility.h"
 #include "../Core/FileMgr.h"
 #include "../RwStuff/MemoryMgr.h"
-
-int32 CdStreamOpen(const char *pFilename, bool bLocked);
-int32 CdStreamGetStatus(int32 Channel);
-int32 CdStreamRead(int32 Channel, void *pBuffer, UInt32 Sector, UInt32 NumSectors);
+#include "../IOP/cdstream/CdStream.h"
 
 CAEBankLoader::CAEBankLoader()
 {

@@ -4,6 +4,11 @@
 #include "PedType.h"
 #include "../Weapons/WeaponInfo.h"
 
+// Android's (its Gangs.cpp:7-9, which zones.cpp and gangwars.cpp declare for themselves): each gang's colour
+extern UInt8 gaGangColoursR[10];
+extern UInt8 gaGangColoursG[10];
+extern UInt8 gaGangColoursB[10];
+
 class CGangInfo
 {
 public:

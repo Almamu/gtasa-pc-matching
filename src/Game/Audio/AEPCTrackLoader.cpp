@@ -2,7 +2,7 @@
 // and .rdata (85f178-85f1cc) come right after AEPCBankLoader.cpp's, where that unit sorts among the folder's objects
 // (#3751, docs/symptoms/2026-11-22-0700-*). The class keeps this tree's name, as PC's isn't known: Android's build has
 // CAEMP3TrackLoader in its place.
-#include "AEMP3BankLoader.h"
+#include "AETrackLoader.h"
 #include "../Core/FileMgr.h"
 #include "../RwStuff/MemoryMgr.h"
 #include "AEDataStream.h"

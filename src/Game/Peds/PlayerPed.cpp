@@ -51,10 +51,7 @@
 #include "../Task/TaskPlayer.h"
 
 #include "../Task/TaskBasic.h"
-
-extern UInt8 gaGangColoursR[];
-extern UInt8 gaGangColoursG[];
-extern UInt8 gaGangColoursB[];
+#include "Gangs.h"
 
 bool CPlayerPed::bHasDisplayedPlayerQuitEnterCarHelpText;
 // nothing in the original refers to c0bc14, between playerIdlesAnimBlock and bHasDisplayedPlayerQuitEnterCarHelpText in .bss:

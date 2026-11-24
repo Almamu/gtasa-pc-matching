@@ -40,15 +40,9 @@
 extern LARGE_INTEGER Frequency;
 extern uint64 StartTimeInMilliseconds;
 
-// Neither is in Android: PC sets the radio mode from this object (the asm's userTracksStuff, of
-// AEUserRadioTrackManager.cpp's class) and its function at 4f3330, which returns a byte of FrontEndMenuManager (the class
-// was unk_b6b970 here)
-class CUserTracksStuff
-{
-public:
-    int8 GetPlayMode();
-};
-extern CUserTracksStuff userTracksStuff;
+// Not in Android: PC sets the radio mode from the user track player (the asm's userTracksStuff) and its function at
+// 4f3330, which returns a byte of FrontEndMenuManager
+#include "AEUserRadioTrackManager.h"
 
 #include "PC/ModelToVoice.h"
 
