@@ -19,6 +19,8 @@ struct rpClumpGlobals
 };
 
 /* functions (defined in baclump.c) that other files use, not in the SDK's headers */
+void *_rpClumpClose(void *instance, RwInt32 offset, RwInt32 size);
+void *_rpClumpOpen(void *instance, RwInt32 offset, RwInt32 size);
 RwBool _rpClumpRegisterExtensions(void);
 
 #endif

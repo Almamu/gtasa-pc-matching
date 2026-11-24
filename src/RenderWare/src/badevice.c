@@ -29,15 +29,6 @@ static const RwChar _rwBuildDateTime[] = "\nCore built at Sep  4 2003 06:48:34\n
 #include "plcore/rwgrp.h"
 #include "plcore/baresour.h"
 
-/* FAKEMATCH (#4061): declared here, not in their homes plcore/bamatrix.h and batextur.h. bamatrix.c and baclump.c read
- * bamatrix.h, where these two (8 symbols, on top of _rwMatrixSetMultFn's 2) break _rwMatrixOpen (7f16c0, room -31..+5)
- * and RpClumpClone (749f70, room -15..+8); batextur.c reads batextur.h, where the other two break _rwTextureOpen
- * (7f3ea0, a byte at +0xd2; measured with and without textureTKList/texDictTKList's externs there) */
-void *_rwMatrixOpen(void *instance, RwInt32 offset, RwInt32 size);
-void *_rwMatrixClose(void *instance, RwInt32 offset, RwInt32 size);
-void *_rwTextureOpen(void *instance, RwInt32 offset, RwInt32 size);
-void *_rwTextureClose(void *instance, RwInt32 offset, RwInt32 size);
-
 /* Set to 0, as RwEngineInstance is: the original's .bss has the two after staticGlobals, in this order (c97b20,
    c97b24), which VC6 gives only to definitions with an initialiser (symptom 2026-11-19-2241) */
 static RwUInt32 engineInstancesOpened = 0;

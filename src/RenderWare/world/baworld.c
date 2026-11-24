@@ -47,12 +47,6 @@ struct rpWorldGlobals
 #include "babinwor.h"
 #include "pipe/p2/bapipew.h"
 
-/* FAKEMATCH (#4061): declared here, not in their home baclump.h. baclump.c reads baclump.h, where these two (8
- * symbols) break RpClumpClone (749f70, room -15..+8, of which baclump.h's _rpClumpRegisterExtensions, bamatrix.h's
- * _rwMatrixSetMultFn and baworobj.h's _rpWorldObjRegisterExtensions use 6) */
-void *_rpClumpOpen(void *instance, RwInt32 offset, RwInt32 size);
-void *_rpClumpClose(void *instance, RwInt32 offset, RwInt32 size);
-
 /* RenderWare's (not in the DWARF) */
 #define RWWORLDGLOBAL(var) (RWPLUGINOFFSET(rpWorldGlobals, RwEngineInstance, worldModule.globalsOffset)->var)
 

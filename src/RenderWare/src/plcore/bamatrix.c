@@ -1,5 +1,8 @@
+/* Android's bamatrix.cpp's includes, in its order, those of them this tree has (balibtyp.h and batype.h it doesn't
+   yet) */
 #include "bamatrix.h"
 #include "baerr.h"
+#include "bavector.h"
 
 #include <math.h>
 
