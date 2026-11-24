@@ -23,17 +23,6 @@ void CDummy::operator delete(void *pVoid)
     CPools::GetDummyPool().Delete((CDummy *)pVoid);
 }
 
-bool IsDummyPointerValid_NotInWorld(CDummy *pDummy)
-{
-    Int32 Index;
-
-    if (!pDummy)
-        return false;
-
-    Index = CPools::GetDummyPool().GetJustIndex(pDummy);
-    return Index >= 0 && Index <= CPools::GetDummyPool().GetSize();
-}
-
 // original bug: both checks accept GetSize() itself, one slot past the pool (<= rather than <)
 bool IsDummyPointerValid(CDummy *pDummy)
 {
@@ -43,4 +32,15 @@ bool IsDummyPointerValid(CDummy *pDummy)
     if (!IsDummyPointerValid_NotInWorld(pDummy))
         return false;
     return true;
+}
+
+bool IsDummyPointerValid_NotInWorld(CDummy *pDummy)
+{
+    Int32 Index;
+
+    if (!pDummy)
+        return false;
+
+    Index = CPools::GetDummyPool().GetJustIndex(pDummy);
+    return Index >= 0 && Index <= CPools::GetDummyPool().GetSize();
 }

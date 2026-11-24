@@ -127,10 +127,10 @@ name,label
 ?WeaponCheat3@CCheat@@SAXXZ,_ZN6CCheat12WeaponCheat3Ev
 ?WeaponSkillsCheat@CCheat@@SAXXZ,_ZN6CCheat17WeaponSkillsCheatEv
 ?Wind@CWeather@@2MA,_ZN8CWeather4WindE
-?m_CheatString@CCheat@@2PADA,_ZN6CCheat13m_CheatStringE
-?m_aCheatFunctions@CCheat@@2PAP6AXXZA,_ZN6CCheat17m_aCheatFunctionsE
-?m_aCheatHashKeys@CCheat@@2PAIA,_ZN6CCheat16m_aCheatHashKeysE
-?m_aCheatsActive@CCheat@@2PAEA,_ZN6CCheat15m_aCheatsActiveE
+?m_CheatString@CCheat@@1PADA,_ZN6CCheat13m_CheatStringE
+?m_aCheatFunctions@CCheat@@1PAP6AXXZA,_ZN6CCheat17m_aCheatFunctionsE
+?m_aCheatHashKeys@CCheat@@1PAIA,_ZN6CCheat16m_aCheatHashKeysE
+?m_aCheatsActive@CCheat@@1PAEA,_ZN6CCheat15m_aCheatsActiveE
 ?m_bHasPlayerCheated@CCheat@@2EA,_ZN6CCheat19m_bHasPlayerCheatedE
 ?m_bHeatHazeFX@CPostEffects@@2_NA,_ZN12CPostEffects13m_bHeatHazeFXE
 ?m_bOnlyCreateRandomGangMembers@CPopulation@@2_NA,_ZN11CPopulation30m_bOnlyCreateRandomGangMembersE

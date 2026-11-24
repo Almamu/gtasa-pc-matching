@@ -773,6 +773,8 @@ RpAtomic *CVehicleModelInfo::HideDamagedAtomicCB(RpAtomic *pAtomic, void *pData)
 
 RpAtomic *CVehicleModelInfo::HideAllComponentsAtomicCB(RpAtomic *pAtomic, void *pData)
 {
+    RwFrame *pFrame = RpAtomicGetFrame(pAtomic);  // unused: libGTASA's DWARF declares it here, with no location
+
     if (CVisibilityPlugins::GetAtomicId(pAtomic) & (uint32)pData)
         rwObjectSetFlags(pAtomic, 0);
     else

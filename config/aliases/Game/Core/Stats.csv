@@ -179,7 +179,7 @@ name,label
 ?m_SwimUnderWaterCounter@CStats@@2IA,_ZN6CStats23m_SwimUnderWaterCounterE
 ?m_ThisStatIsABarChart@CStats@@2GA,_ZN6CStats21m_ThisStatIsABarChartE
 ?m_WeaponCounter@CStats@@2IA,_ZN6CStats15m_WeaponCounterE
-?m_aCheatsActive@CCheat@@2PAEA,_ZN6CCheat15m_aCheatsActiveE
+?m_aCheatsActive@CCheat@@1PAEA,_ZN6CCheat15m_aCheatsActiveE
 ?m_bHasPlayerCheated@CCheat@@2EA,_ZN6CCheat19m_bHasPlayerCheatedE
 ?m_byteB794D4@CStats@@2EA,unk_b794d4
 ?m_iNumJumps@CStuntJumpManager@@0HA,_ZN17CStuntJumpManager11m_iNumJumpsE

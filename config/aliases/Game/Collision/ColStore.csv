@@ -42,7 +42,7 @@ name,label
 ?TheCamera@@3VCCamera@@A,TheCamera
 ?currArea@CGame@@2HA,_ZN5CGame8currAreaE
 ?ms_aInfoForModel@CStreaming@@2PAVCStreamingInfo@@A,_ZN10CStreaming16ms_aInfoForModelE
-?ms_disableStreaming@CStreaming@@2_NA,_ZN10CStreaming19ms_disableStreamingE
+?ms_disableStreaming@CStreaming@@0_NA,_ZN10CStreaming19ms_disableStreamingE
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
 ?ms_pColPool@CColStore@@0PAV?$CPool@UColDef@@U1@@@A,_ZN9CColStore11ms_pColPoolE
 ?ms_pPedPool@CPools@@2PAV?$CPool@VCPed@@VCCopPed@@@@A,_ZN6CPools11ms_pPedPoolE

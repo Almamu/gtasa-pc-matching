@@ -81,11 +81,12 @@ void CAnimBlendHierarchy::RemoveQuaternionFlips()
 
 uint8 *CAnimBlendHierarchy::AllocSequenceBlock(bool bAsCompressed)
 {
-    int32 size = 0;
-    for (int32 i = 0; i < m_NumSequences; i++)
-        size += m_pSequences[i].GetDataSize(bAsCompressed);
+    uint32 uiSize = 0;
 
-    uint8 *pData = (uint8 *)CMemoryMgr::Malloc(size, 0);
+    for (int32 i = 0; i < m_NumSequences; i++)
+        uiSize += m_pSequences[i].GetDataSize(bAsCompressed);
+
+    uint8 *pData = (uint8 *)CMemoryMgr::Malloc(uiSize, 0);
     return pData;
 }
 

@@ -167,12 +167,17 @@ The plain initialisers were `FlyAIPlaneInCertainDirection`'s `HeightDiff = 50.0f
 `ProcessVehicleRoadNoise`'s `fLinearVolume = 0.0f` and `fMaxVolume = -100.0f` (5200 and 5201, both from +0xe),
 `C3dMarkers::PlaceMarker`'s `bFoundWaterHeight = false` (3237, 0 from +0x20) and `CWeapon::FireAreaEffect`'s
 `fShotHeading = 0.0f` (2198, 0 over [+0x26,+0x2b4)) (carctrl.cpp:872, roadblocks.cpp:332,
+<<<<<<< HEAD
 AEVehicleAudioEntity.cpp:2869-2870, specialfx.cpp:2017, Weapon.cpp:1745). `fMaxVolume`'s last range (-12.0f) starts
+=======
+AEVehicleAudioEntity.cpp:2869-2870, specialfx.cpp:2015, Weapon.cpp:1745). `fMaxVolume`'s last range (-12.0f) starts
+>>>>>>> origin/main
 at +0x1ce in libGTASA and 12 bytes later in the splice with or without the change, so that entry stays apart. The
 leads are in `~/.cache/gtasa-pc/fm/cro4-result.txt`. `ReportCollision` (4dba10) is tagged #3547, and there
 libGTASA's `bBottomedOut` = 1 and `SurfaceB` = 0x43 both start at +0x22c, so a placement that gives both might pay that
 tag. `StreamZoneModels`' `i`, garages' `C` and `NumCarsInGarage`, `DrawFadeState`'s `state` and `timer`,
 `CalculateNewVelocity`'s `fRate` and the CustomBuilding pipelines' `passMask` stay undetermined.
+<<<<<<< HEAD
 
 **The fifth round (flt, #3982, and lds20, #3976): mobile bodies matched by instruction.** flt took the constant
 initialisers the earlier rounds skipped in the fleet's folders (Vehicles, Task, Peds). In a function whose r15c code
@@ -206,3 +211,5 @@ second store
 ([11-19-2311](2026-11-19-2311-the-splice-test-compiles-one-candidate-at-a-time-in-androids-file-and-reads-code-rows-and-dwarf.md)).
 Only the line count speaks against it, which is weak evidence on its own. The bare-declaration locals flt landed are in
 [11-23-1817](2026-11-23-1817-a-row-on-a-locals-dwarf-line-with-its-value-set-there-is-an-initialiser-at-the-use-no-row-there-is-a-bare-declaration-and-the-columns-decide.md).
+=======
+>>>>>>> origin/main

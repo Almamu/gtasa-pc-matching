@@ -1381,29 +1381,31 @@ bool CAutomobile::SetUpWheelColModel(CColModel *pColModel)
     CMatrix matrix;
 
     matrix.Attach(RwFrameGetMatrix(m_aCarNodes[CAR_WHEEL_LF]), false);
-    pColData2->m_pSphereArray[0].Set(pModelInfo->m_wheelScale * 0.5f, matrix.GetTranslate(), SURFACE_TYPE_RUBBER,
+    // 0.5f first: libGTASA's multiplies are four columns into the argument (9141:39 to 9151:39; 9157:40 and 9160:40
+    // in the if)
+    pColData2->m_pSphereArray[0].Set(0.5f * pModelInfo->m_wheelScale, matrix.GetTranslate(), SURFACE_TYPE_RUBBER,
                                      COLPOINT_PIECETYPE_FRONTLEFTWHEEL, 255);
 
     matrix.Attach(RwFrameGetMatrix(m_aCarNodes[CAR_WHEEL_LR]), false);
-    pColData2->m_pSphereArray[1].Set(pModelInfo->m_wheelScaleRear * 0.5f, matrix.GetTranslate(), SURFACE_TYPE_RUBBER,
+    pColData2->m_pSphereArray[1].Set(0.5f * pModelInfo->m_wheelScaleRear, matrix.GetTranslate(), SURFACE_TYPE_RUBBER,
                                      COLPOINT_PIECETYPE_REARLEFTWHEEL, 255);
 
     matrix.Attach(RwFrameGetMatrix(m_aCarNodes[CAR_WHEEL_RF]), false);
-    pColData2->m_pSphereArray[2].Set(pModelInfo->m_wheelScale * 0.5f, matrix.GetTranslate(), SURFACE_TYPE_RUBBER,
+    pColData2->m_pSphereArray[2].Set(0.5f * pModelInfo->m_wheelScale, matrix.GetTranslate(), SURFACE_TYPE_RUBBER,
                                      COLPOINT_PIECETYPE_FRONTRIGHTWHEEL, 255);
 
     matrix.Attach(RwFrameGetMatrix(m_aCarNodes[CAR_WHEEL_RR]), false);
-    pColData2->m_pSphereArray[3].Set(pModelInfo->m_wheelScaleRear * 0.5f, matrix.GetTranslate(), SURFACE_TYPE_RUBBER,
+    pColData2->m_pSphereArray[3].Set(0.5f * pModelInfo->m_wheelScaleRear, matrix.GetTranslate(), SURFACE_TYPE_RUBBER,
                                      COLPOINT_PIECETYPE_REARRIGHTWHEEL, 255);
 
     if (m_aCarNodes[CAR_WHEEL_LM] && m_aCarNodes[CAR_WHEEL_RM])
     {
         matrix.Attach(RwFrameGetMatrix(m_aCarNodes[CAR_WHEEL_LM]), false);
-        pColData2->m_pSphereArray[4].Set(pModelInfo->m_wheelScaleRear * 0.5f, matrix.GetTranslate(),
+        pColData2->m_pSphereArray[4].Set(0.5f * pModelInfo->m_wheelScaleRear, matrix.GetTranslate(),
                                          SURFACE_TYPE_RUBBER, COLPOINT_PIECETYPE_REARLEFTWHEEL, 255);
 
         matrix.Attach(RwFrameGetMatrix(m_aCarNodes[CAR_WHEEL_RM]), false);
-        pColData2->m_pSphereArray[5].Set(pModelInfo->m_wheelScaleRear * 0.5f, matrix.GetTranslate(),
+        pColData2->m_pSphereArray[5].Set(0.5f * pModelInfo->m_wheelScaleRear, matrix.GetTranslate(),
                                          SURFACE_TYPE_RUBBER, COLPOINT_PIECETYPE_REARRIGHTWHEEL, 255);
 
         pColData2->m_nNoOfSpheres = 6;
@@ -3639,15 +3641,6 @@ void CAutomobile::ProcessBuoyancy()
     }
 }
 
-// FAKEMATCH (#1985): DotProduct without the parentheses round Vector.h's return, for the roll test below: with them
-// the rhino's wheel loop loads aWheelRatios[i] before m_fLineLength[i] in -aWheelRatios[i] * m_fLineLength[i], where
-// the original loads the member first (any one of the function's two dot products unbracketed gives it). The rest is
-// Android's text: the DWARF's bRealWheel (11352) and GetMatrix() in fForwardSpeed, which match together
-inline float DotProductUnbracketed(const CVector &v1, const CVector &v2)
-{
-    return v1.x * v2.x + v1.y * v2.y + v1.z * v2.z;
-}
-
 void CAutomobile::ProcessHarvester()
 {
     if (GetStatus() != STATUS_PLAYER)
@@ -3656,7 +3649,9 @@ void CAutomobile::ProcessHarvester()
     // make sure the harvester's body parts are streamed in
     CStreaming::m_bStreamHarvesterModelsThisFrame = true;
 
-    const CMatrix &mat = GetMatrix();
+    // not const, as libGTASA's DWARF has it (6618): the original has no copy of CMatrix's const GetRight, so PC's
+    // unit didn't call it (#3901); a const mat with GetMatrix().GetRight() or m_pMat->GetRight() moves the frame
+    CMatrix &mat = GetMatrix();
     if (m_vecMoveSpeed.Magnitude2D() > 0.01f)
     {
         if (CTimer::m_FrameCounter & 1)
@@ -5985,7 +5980,18 @@ void CAutomobile::ProcessSuspension()
     if (fRoll != -1111.1f)
     {
         CVector vecTempRight = CrossProduct(GetMatrix().GetForward(), CVector(0.0f, 0.0f, 1.0f));
-        if (CMaths::Abs(DotProductUnbracketed(GetMatrix().GetRight(), vecTempRight)) < 0.6f)
+        // FAKEMATCH (#1985): stands in for Android's `DotProduct(GetMatrix().GetRight(), vecTempRight)`, written out as an
+        // inlined call's expansion (its two references in a block of their own) without the parentheses round Vector.h's
+        // return: with them the rhino's wheel loop loads aWheelRatios[i] before m_fLineLength[i] in -aWheelRatios[i] *
+        // m_fLineLength[i], where the original loads the member first; an unbracketed inline of its own would leave a copy
+        // the original lacks. The rest is Android's text: the DWARF's bRealWheel (11352) and GetMatrix() in fForwardSpeed
+        float fDot;
+        {
+            const CVector &v1 = GetMatrix().GetRight();
+            const CVector &v2 = vecTempRight;
+            fDot = v1.x * v2.x + v1.y * v2.y + v1.z * v2.z;
+        }
+        if (CMaths::Abs(fDot) < 0.6f)
         {
             CVector vecRollForce = fRollForce * fRoll * m_fTurnMass * GetMatrix().GetUp();
             CVector vecRollPoint =

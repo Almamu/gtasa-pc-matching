@@ -46,7 +46,7 @@ name,label
 ?gFireManager@@3VCFireManager@@A,gFireManager
 ?gpCoronaTexture@@3PAPAURwTexture@@A,gpCoronaTexture
 ?m_FrameCounter@CTimer@@2IA,_ZN6CTimer14m_FrameCounterE
-?m_aCheatsActive@CCheat@@2PAEA,_ZN6CCheat15m_aCheatsActiveE
+?m_aCheatsActive@CCheat@@1PAEA,_ZN6CCheat15m_aCheatsActiveE
 ?m_snPreviousTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer30m_snPreviousTimeInMillisecondsE
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?ms_aInfoForModel@CStreaming@@2PAVCStreamingInfo@@A,_ZN10CStreaming16ms_aInfoForModelE

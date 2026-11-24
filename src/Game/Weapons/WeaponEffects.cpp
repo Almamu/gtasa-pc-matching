@@ -5,6 +5,17 @@
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (855c60-855d00, #383)
 #include "../Core/Camera.h"
 #include "../Vehicles/handlingMgr.h"
+#include "../Core/World.h"
+#include "../Core/player.h"
+#include "../Control/gamelogic.h"
+#include "../Maths/Maths.h"
+#include "../Maths/Vector2D.h"
+#include "../Peds/PlayerPed.h"
+#include "../Vehicles/Vehicle.h"
+#include "../Renderer/Sprite.h"
+#include "../skeleton/skeleton.h"
+#include "Weapon.h"
+#include "WeaponInfo.h"
 
 CWeaponEffects gCrossHair[2];
 RwTexture *gpCrossHairTex;
@@ -101,18 +112,6 @@ void CWeaponEffects::ClearAllCrosshairs()
     for (Int32 C = 0; C < 2; C++)
         ClearCrossHairImmediately(C);
 }
-
-#include "../Core/World.h"
-#include "../Core/player.h"
-#include "../Control/gamelogic.h"
-#include "../Maths/Maths.h"
-#include "../Maths/Vector2D.h"
-#include "../Peds/PlayerPed.h"
-#include "../Vehicles/Vehicle.h"
-#include "../Renderer/Sprite.h"
-#include "../skeleton/skeleton.h"
-#include "Weapon.h"
-#include "WeaponInfo.h"
 
 // Maths.h's DEGTORAD: libGTASA's rows 477:66, 479:66 and 481:66 put the multiply and the divide in one column (was
 // written out, `(i * 120.0f) * PI / 180.0f`)

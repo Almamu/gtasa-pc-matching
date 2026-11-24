@@ -34,9 +34,10 @@ enum
 class CColPoint
 {
 public:
-    // public: CPointLights::RenderFogEffect reads it directly (no CColPoint accessor among its inlined calls in
-    // libGTASA's DWARF). A friend declaration here would be a name more in every unit including this (#2512's
-    // CShopping::LoadStats fails at it)
+    // public, where libGTASA's DWARF has it private (with no friend records): CCarCtrl::GenerateOneRandomCar and
+    // CPed::ProcessEntityCollision read it directly. Android's ColPoint.h makes both friends, but `friend class
+    // CCarCtrl;` is a name more in every unit including this (+1 on Stats.cpp's keys, which have no room; #2512's
+    // CShopping::LoadStats failed at one too)
     CVector m_vecPosition;
 private:
     float pad;

@@ -14,7 +14,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 45b070,src/Game/Control/replay.cpp,?SetBlendAmount@CAnimBlendAssociation@@QAEXM@Z,matching,16,90,,,,
 45b080,src/Game/Control/replay.cpp,?SetSpeed@CAnimBlendAssociation@@QAEXM@Z,matching,16,90,,,,
 45b090,src/Game/Control/replay.cpp,?GetSpeed@CAnimBlendAssociation@@QBEMXZ,matching,16,90,,,,
-45b0a0,src/Game/Control/replay.cpp,?GetTickCount@CAnimBlendAssociation@@QAEMXZ,matching,16,90,,,,
+45b0a0,src/Game/Control/replay.cpp,?GetCurrentTime@CAnimBlendAssociation@@QAEMXZ,matching,16,90,,,,
 45b0b0,src/Game/Control/replay.cpp,?GetAnimId@CAnimBlendAssociation@@QAEHXZ,matching,16,90,,,,
 45b0c0,src/Game/Control/replay.cpp,?GetAnimGrp@CAnimBlendAssociation@@QAEHXZ,matching,16,90,,,,
 45b0d0,src/Game/Control/replay.cpp,?ClearCallback@CAnimBlendAssociation@@QAEXXZ,matching,16,90,,,,

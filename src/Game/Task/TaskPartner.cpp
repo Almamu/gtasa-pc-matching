@@ -406,6 +406,8 @@ void CTaskComplexPartner::StreamRequiredAnims()
     }
 }
 
+// an else arm, not a return: libGTASA's RemoveAnimBlockRef is at 653:4 (three tabs, as the blockIndex line on 652) and
+// both arms' stores merge at 0:4, with the closing brace at 657
 void CTaskComplexPartner::RemoveStreamedAnims()
 {
     if (m_animsReferenced)
@@ -413,11 +415,13 @@ void CTaskComplexPartner::RemoveStreamedAnims()
         if (strcmp(m_animString, "") == 0)
         {
             m_animsReferenced = false;
-            return;
         }
-        int32 blockIndex = CAnimManager::GetAnimationBlockIndex(m_animString);
-        CAnimManager::RemoveAnimBlockRef(blockIndex);
-        m_animsReferenced = false;
+        else
+        {
+            int32 blockIndex = CAnimManager::GetAnimationBlockIndex(m_animString);
+            CAnimManager::RemoveAnimBlockRef(blockIndex);
+            m_animsReferenced = false;
+        }
     }
 }
 

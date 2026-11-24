@@ -12,7 +12,9 @@ class CPostEffects
 {
 public:
     static RwRGBAReal m_fInfraredVisionHeatObjectCol;
+private:
     static float m_fWaterFXStartUnderWaterness;
+public:
     static void ImmediateModeRenderStatesStore();
     static void ImmediateModeRenderStatesSet();
     static void ImmediateModeRenderStatesReStore();
@@ -128,10 +130,14 @@ public:
     static float m_fNightVisionSwitchOnFXTime;
     static float m_fNightVisionSwitchOnFXCount;
     static float m_VisionFXDayNightBalance;
+private:
     static RwRaster *pRasterFrontBuffer;
+public:
     // PC only: the grain texture Initialise makes and Close destroys
     static RwRaster *m_pGrainRaster;
+private:
     static bool m_bRainEnable;
+public:
     static Int32 m_HeatHazeFXType;
     static Int32 m_HeatHazeFXTypeLast;
     static Int32 m_HeatHazeFXIntensity;
@@ -158,7 +164,9 @@ public:
     static bool m_bFog;
     static float m_colour1Multiplier;
     static float m_colour2Multiplier;
+private:
     static bool m_bColorEnable;
+public:
     static Int32 m_DarknessFilterRadiosityIntensityLimit;
     static bool m_bSpeedFX;
     static bool m_bSpeedFXUserFlag;
@@ -178,6 +186,7 @@ public:
     static Int32 m_RadiosityFilterPasses;
     static Int32 m_RadiosityRenderPasses;
     static Int32 m_RadiosityIntensity;
+private:
     static bool m_bGrainEnable;
     static int32 m_grainStrength;
     static bool m_bWaterDepthDarkness;
@@ -188,13 +197,16 @@ public:
     static float m_waterFreq;
     static float m_xoffset;
     static float m_yoffset;
+public:
     // Android's, which PC's code doesn't read: the original has their values in PostEffects.cpp's .data
     static bool m_bSeamRemover;
     static Int32 m_SeamRemoverMode;
     static Int32 m_SeamRemoverShiftBottomRight;
+private:
     static int32 m_hilightStrength;
     static int32 m_hilightScale;
     static int32 m_hilightOffset;
+public:
     static int32 m_smokeyStrength;
     static int32 m_smokeyDistance;
     // Android's too, unused on PC, declared for the count-fragile functions of Camera.cpp and Init_overlay.cpp, which
@@ -221,16 +233,21 @@ public:
     static bool m_bSeamRemoverSeamSearchMode;
     static bool m_bSeamRemoverDebugMode;
     static Int32 m_SeamRemoverShiftTopLeft;
+private:
     static bool m_bHilightEnable;
     static bool m_hilightMblur;
+public:
     static bool m_smokeyEnable;
+private:
     static int32 m_defScreenXPosn;
     // Android's, unread on PC: PostEffects.cpp defines them for the original's .bss. When they came in (#3593) they
     // took the place of four payments (#3499): RainDropFilter, GetZBufferRasterInfo, InitDMAPkt and
     // SetUpVideoModeForEngine, as two static data members cost Camera.cpp's 51a740 four. #3685 declared those four
     // again above, as #2103's payment
     static int32 m_defScreenYPosn;
+public:
     // libGTASA's DWARF declares this (PostEffects.h:689); no libGTASA unit defines it: a payment (#2103)
     static void SetDMAPkt(RwUInt128 *);
+private:
     static RwUInt128 *m_pDmaPkt;
 };

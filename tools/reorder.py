@@ -25,7 +25,9 @@ compile decides:
    declarations, directives, classes, `extern "C" {` blocks). Only the functions move; everything else keeps its
    place (but see 5.), and a function with no row in config/matched/ moves with the function above it. A function
    isn't moved above a non-function item declaring a name it uses (a mid-file `#include`, `#define`, constant or
-   prototype), nor a prototype-less free function above its definition.
+   prototype), nor a prototype-less free function above its definition. A free function the unit's headers declare
+   (at the start of a line, in any header its quoted includes reach or the precompiled header) has a prototype, and
+   an operator is named by all of it (`CEvent::operator delete` is a member, not a free `delete`).
 2. The search starts from the model's best of the current order and the address order, and tries each function just
    before or after its callers, callees and two neighbours by address on each side, and swaps with them, while the
    predicted count goes down, then for fewer functions moved at the same count (docs/symptoms/2026-11-22-0113-*). A
@@ -207,10 +209,59 @@ def declared(text):
     return set(DECLARED.findall(text)) - KEYWORDS
 
 
+INCLUDE = re.compile(r'^\s*#\s*include\s+"([^"]+)"', re.M)
+# the free functions the unit's headers declare (search_orders sets it): their users may go above their definitions
+PROTOTYPED = set()
+
+
+def header_prototypes(source):
+    """The names of the free functions declared (`name(...);`) in the headers a unit's quoted includes reach, and in
+    the precompiled header."""
+    src = os.path.join(ROOT, "src")
+    index = {}
+    for folder, _, names in os.walk(src):
+        for name in names:
+            index[os.path.join(folder, name).lower()] = os.path.join(folder, name)
+    path = os.path.join(ROOT, source)
+    seen, todo, names = set(), [os.path.join(src, "Game", "precompiled.h")], set()
+    with open(path, encoding="latin-1") as f:
+        unit = f.read()
+    for include in INCLUDE.findall(unit):
+        for base in (os.path.dirname(path), src):
+            found = index.get(os.path.normpath(os.path.join(base, include)).lower())
+            if found:
+                todo.append(found)
+                break
+    while todo:
+        header = todo.pop()
+        if header.lower() in seen or not os.path.exists(header):
+            continue
+        seen.add(header.lower())
+        with open(header, encoding="latin-1") as f:
+            code = f.read()
+        for include in INCLUDE.findall(code):
+            for base in (os.path.dirname(header), src):
+                found = index.get(os.path.normpath(os.path.join(base, include)).lower())
+                if found:
+                    todo.append(found)
+                    break
+        # at the start of a line: a class's members are indented
+        names |= set(re.findall(r"^(?:[A-Za-z_][\w\s*&:<>,]*?[\s*&])?(\w+)\s*\([^;{}()]*(?:\([^;{}()]*\)[^;{}()]*)*\)\s*;",
+                                strip(code), re.M))
+    return names
+
+
 def function_name(text):
     """A function item's name as written (`CFoo::Bar`, `Baz`), or ''."""
     head = strip(text).lstrip()
-    return head.split("(")[0].split()[-1].lstrip("*&") if "(" in head else ""
+    if "(" not in head:
+        return ""
+    before = head.split("(")[0]
+    # an operator's name is more than its last word: `CEvent::operator delete` is a member, not a free `delete`
+    m = re.search(r"((?:[\w~]+\s*::\s*)*operator\b.*)$", before)
+    if m:
+        return re.sub(r"\s+", " ", m[1]).strip()
+    return before.split()[-1].lstrip("*&")
 
 
 def hoist(text, stop_line):
@@ -233,7 +284,7 @@ def hoist(text, stop_line):
         directive = directive[1] if directive else None
         if kind == "f":
             name = function_name(text[s:e])
-            if name and "::" not in name:
+            if name and "::" not in name and name not in PROTOTYPED:
                 free.add(name)
             if target is None:
                 target = k
@@ -511,7 +562,7 @@ class Model:
         self.after = [set() for _ in groups]
         for gi, g in enumerate(groups):
             name = function_name(text[its[g[0]][0]:its[g[0]][1]])
-            if not name or "::" in name or name in declared_any:
+            if not name or "::" in name or name in declared_any or name in PROTOTYPED:
                 continue
             for gj in range(len(groups)):
                 if gj != gi and name in self.used[gj]:
@@ -775,6 +826,8 @@ def reorder(source, options, log):
 def search_orders(source, path, original, options, log):
     """reorder()'s work: ((before, after, total, renamed), the text the file is to be left with). It may leave any
     text in the file: reorder() writes the one returned, and original when it raises."""
+    global PROTOTYPED
+    PROTOTYPED = header_prototypes(source)
     rows = {r["symbol"]: int(r["address"], 16) for r in build.read_rows(build.MATCHED) if r["source"] == source}
     folder = build.private_folder("reorder")
     line, zd_object, _ = compile_source(source, os.path.join(folder, "zd"), "/Zd")

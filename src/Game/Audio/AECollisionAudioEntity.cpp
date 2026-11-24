@@ -763,7 +763,7 @@ void CAECollisionAudioEntity::PlayLoopingCollisionSound(CEntity *pEntityA, CEnti
                                                         Bool8 bForceLooping)
 {
     short SoundID;
-    float fRelSpeed = 0.0f, fScalingFactor = 0.0f, fVolume = -100.0f, fRelativeFrequency;
+    float fRelSpeed = 0.0f, fScalingFactor = 0.0f, fVolume = -100.0f, fRelativeFrequency = 0.0f;
     CAESound newSound;
     CAESound *pSound;
 

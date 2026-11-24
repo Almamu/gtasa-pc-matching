@@ -464,6 +464,10 @@ bool CStreamedScripts::LoadStreamedScript(RwStream *pStream, int32 StreamedScrip
         return false;
     }
 
+    // FAKEMATCH (#3818): libGTASA's DWARF has `streamed_script_struct *pScript` (no location) and no pMemory, and an
+    // exact r15c splice of Android's `pScript = &ScriptStructures[StreamedScriptIndex]` form (pScript->SizeInBytes,
+    // pScript->pStreamedScriptMemory) gives libGTASA's bytes and DIE set, but under cl 13 it changes this function's
+    // bytes, which don't rule it out
     UInt8 *pMemory = new UInt8[ScriptStructures[StreamedScriptIndex].SizeInBytes];
     ScriptStructures[StreamedScriptIndex].pStreamedScriptMemory = pMemory;
     RwStreamRead(pStream, pMemory, ScriptStructures[StreamedScriptIndex].SizeInBytes);

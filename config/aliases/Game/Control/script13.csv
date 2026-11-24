@@ -32,7 +32,7 @@ name,label
 ?g_LoadMonitor@@3VCLoadMonitor@@A,g_LoadMonitor
 ?m_HelpMessageToPrint@CHud@@2PADA,_ZN4CHud20m_HelpMessageToPrintE
 ?m_SpecialPlateHandler@CTheCarGenerators@@2VCSpecialPlateHandler@@A,unk_c279d8
-?m_aCheatsActive@CCheat@@2PAEA,_ZN6CCheat15m_aCheatsActiveE
+?m_aCheatsActive@CCheat@@1PAEA,_ZN6CCheat15m_aCheatsActiveE
 ?m_bIsActive@CDecisionMakerTypes@@2PA_NA,unk_c0b01c
 ?m_bSavePhotoFromScript@CPostEffects@@2_NA,_ZN12CPostEffects22m_bSavePhotoFromScriptE
 ?ms_bTakePhoto@CWeapon@@2_NA,_ZN7CWeapon13ms_bTakePhotoE

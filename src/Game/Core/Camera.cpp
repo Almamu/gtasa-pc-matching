@@ -11175,10 +11175,16 @@ void CCam::Process_FollowPed_SA(const CVector &ThisCamsTarget, float TargetOrien
 
     GetVectorsReadyForRW();
 
-    // still Camera.h's inline, which the original has no copy of (#3901): written out here and below, as the file's other
-    // calls are, a Magnitude at +754 sums its three squares in another order (19 bytes; the same with the inline's
-    // `if` written out at both, and with 1 to 4 more locals): what the original had here isn't known
-    TheCamera.SetCamDirectlyBehind(false);
+    // FAKEMATCH (#3901): stands in for TheCamera.SetCamDirectlyBehind(false), here and below, written out as the
+    // inline's expansion (its `this` as a local, its test on the argument), as the original has no copy of the inline.
+    // Written as the file's other sites are, a Magnitude at +754 sums its three squares in another order (19 bytes)
+    {
+        CCamera *pCam = &TheCamera;
+        bool bCamBehind = false;
+        pCam->m_bCamDirectlyBehind = bCamBehind;
+        if (!bCamBehind)
+            pCam->m_bCamDirectlyInFront = false;
+    }
 
     Source = vecTargetCoords - fCamDistance * Front;
 
@@ -11222,8 +11228,14 @@ void CCam::Process_FollowPed_SA(const CVector &ThisCamsTarget, float TargetOrien
         VecTrunc(&Source, 4);
     }
 
-    // still the inline (above)
-    TheCamera.SetCamDirectlyBehind(false);
+    // FAKEMATCH (#3901): SetCamDirectlyBehind(false) written out (above)
+    {
+        CCamera *pCam = &TheCamera;
+        bool bCamBehind = false;
+        pCam->m_bCamDirectlyBehind = bCamBehind;
+        if (!bCamBehind)
+            pCam->m_bCamDirectlyInFront = false;
+    }
 
     VecTrunc(&Source, 4);
 

@@ -2580,7 +2580,7 @@ void CPlayerPed::ProcessControl()
         CAnimBlendAssociation *pAnim;
         if (GetPedIntelligence()->GetTaskUseGun() &&
             (pAnim = GetPedIntelligence()->GetTaskUseGun()->GetAnim()) != NULL &&
-            pAnim->GetCurrentTime() - pAnim->GetTimeStep() < pWeaponInfo->m_animLoopEnd)
+            pAnim->GetCurrentTime() - pAnim->GetTimeStep() < pWeaponInfo->GetAnimLoopEnd(false))
         {
             if (GetPlayerData()->m_fGunSpinSpeed < CHAINGUN_SPIN_MAXSPEED)
             {
@@ -2590,7 +2590,7 @@ void CPlayerPed::ProcessControl()
             }
 
             if (pPad->GetWeapon(this) && GetWeapon()->m_nAmmoTotal > 0 &&
-                pAnim->GetCurrentTime() >= pWeaponInfo->m_animLoopStart)
+                pAnim->GetCurrentTime() >= pWeaponInfo->GetAnimLoopStart(false))
                 m_PedWeaponAudioEntity.AddAudioEvent(AUDIO_EVENT_WEAPON_FIRE_MINIGUN_AMMO);
             else
                 m_PedWeaponAudioEntity.AddAudioEvent(AUDIO_EVENT_WEAPON_FIRE_MINIGUN_NO_AMMO);
@@ -2780,7 +2780,10 @@ void CPlayerPed::ProcessControl()
         }
 
         CVector2D vec2DMoveSpeed = CVector2D::ConvertTo2D(m_vecMoveSpeed);
-        if (vec2DMoveSpeed.Magnitude() < 0.1f)
+        // FAKEMATCH (#4006): stands in for Android's `vec2DMoveSpeed.Magnitude()`, written out with the y term first:
+        // with the minigun's GetAnimLoopStart/End calls above (the original's, by its copies at 608f00/61c0f0), the call
+        // pops y first here (10 bytes at +a3f), and this order gives the original's
+        if (CMaths::Sqrt(vec2DMoveSpeed.y * vec2DMoveSpeed.y + vec2DMoveSpeed.x * vec2DMoveSpeed.x) < 0.1f)
         {
             if (GetPlayerData()->m_nStandStillTimer == 0)
                 GetPlayerData()->m_nStandStillTimer = CTimer::GetTimeInMilliseconds() + 500;

@@ -405,8 +405,8 @@ void CPedIK::PitchForSlope()
                 RtQuatRotate(&iFrame->q, &ZaxisIK, RADTODEG(-m_fSlopePitch) * IK_APPLY_ROT_UPPERBODY_MULT, rwCOMBINEPRECONCAT);
                 m_pPed->m_nPedFlags.bUpdateMatricesRequired = true;
 
-                float fHipAngle;
-                float fApplyAngle;
+                float fHipAngle = 0.0f;
+                float fApplyAngle = 0.0f;
                 // the DWARF has it as this function's static (its DIE is the function's, its line, :504, in this
                 // block), PC reads it from memory; Android has a local constant
                 static bool TEST_ABS_FOR_HIPS;

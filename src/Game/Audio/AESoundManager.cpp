@@ -254,6 +254,8 @@ void CAESound::StopSoundAndForget()
 
 void CAESound::SetPosition(CVector position)
 {
+    CVector PositionRelativeToCamera;  // unused: libGTASA's DWARF declares it here, with no location
+
     if (m_FramePositionLastUpdated == 0)
     {
         m_PositionLastFrame = position;

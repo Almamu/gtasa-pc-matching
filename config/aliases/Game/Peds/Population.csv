@@ -120,7 +120,7 @@ name,label
 ?m_NumDealers_Peds@CPopCycle@@2MA,unk_c0e978
 ?m_NumGangs_Peds@CPopCycle@@2MA,unk_c0bc48
 ?m_NumOther_Peds@CPopCycle@@2MA,unk_c0bc40
-?m_aCheatsActive@CCheat@@2PAEA,_ZN6CCheat15m_aCheatsActiveE
+?m_aCheatsActive@CCheat@@1PAEA,_ZN6CCheat15m_aCheatsActiveE
 ?m_bDontCreateRandomCops@CPopulation@@2_NA,_ZN11CPopulation23m_bDontCreateRandomCopsE
 ?m_bDontCreateRandomGangMembers@CPopulation@@2_NA,_ZN11CPopulation30m_bDontCreateRandomGangMembersE
 ?m_bIsHospital@CPopulation@@2_NA,_ZN11CPopulation13m_bIsHospitalE

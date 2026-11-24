@@ -39,7 +39,7 @@ name,label
 ?UpdateRwMatrix@CMatrix@@QBEXPAURwMatrixTag@@@Z,_ZNK7CMatrix14UpdateRwMatrixEP11RwMatrixTag
 ?UpdateRwMatrix@CSimpleTransform@@QBEXPAURwMatrixTag@@@Z,_ZNK16CSimpleTransform14UpdateRwMatrixEP11RwMatrixTag
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
-?ms_pTxdPool@CTxdStore@@2PAV?$CPool@UTxdDef@@U1@@@A,_ZN9CTxdStore11ms_pTxdPoolE
+?ms_pTxdPool@CTxdStore@@0PAV?$CPool@UTxdDef@@U1@@@A,_ZN9CTxdStore11ms_pTxdPoolE
 _RpHAnimHierarchyGetMatrixArray,_Z30RpHAnimHierarchyGetMatrixArrayP16RpHAnimHierarchy
 _RpHAnimIDGetIndex,_Z17RpHAnimIDGetIndexP16RpHAnimHierarchyi
 __real@3d800000,unk_858620

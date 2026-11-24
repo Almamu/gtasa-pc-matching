@@ -11,8 +11,9 @@ typedef struct
 
 class cTransmission
 {
-public:
+private:
     tGearRatio m_GearRatio[6];
+public:
     char m_nDriveType;
     char m_nEngineType;
     uint8 m_nNumberOfGears;
