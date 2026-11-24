@@ -10,6 +10,23 @@
 #include "../Core/Camera.h"
 #include "../Vehicles/handlingMgr.h"
 
+// FAKEMATCH (#3382): GenericGameStorage.h's (libGTASA's DWARF has them there), out of it so that GenericGameStorage.cpp's
+// .bss has the original's order
+inline int CGenericGameStorage::GetSlot(int32 i)
+{
+    return ms_Slots[i];
+}
+
+inline int32 *CGenericGameStorage::GetSlotPC(int slotNum)
+{
+    return &ms_Slots[slotNum];
+}
+
+inline char *CGenericGameStorage::GetSlotFileNamePC(int slotNum)
+{
+    return ms_SlotFileName[slotNum];
+}
+
 // not in Android: PC calls it where Android calls CFileMgr::SetDirMyDocuments (asm label InitUserDirectories)
 char *InitUserDirectories();
 

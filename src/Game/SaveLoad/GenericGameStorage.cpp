@@ -49,6 +49,13 @@ char CGenericGameStorage::ms_SaveFileNameJustSaved[260];
 char CGenericGameStorage::ms_LoadFileName[100];
 char CGenericGameStorage::ms_LoadFileNameWithPath[100];
 
+// FAKEMATCH (#3382): GenericGameStorage.h's (libGTASA's DWARF has it there), out of it so that GenericGameStorage.cpp's
+// .bss has the original's order
+inline char *CGenericGameStorage::GetSlotSaveDatePC(int slotNum)
+{
+    return ms_SlotSaveDate[slotNum];
+}
+
 // libGTASA's DWARF has the call to GetSlotSaveDatePC here (line 109), where Android's text reads the array
 char *GetSavedGameDateAndTime(int SlotNumber)
 {

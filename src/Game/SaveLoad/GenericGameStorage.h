@@ -73,20 +73,19 @@ public:
     static char *GetNameOfSavedGame(int SlotNumber);
     // inline (GenericGameStorage.h:140): by value, as Android's; Frontend.cpp's out-of-line copy is 572eb0 (PCSave.cpp's
     // 619020 returns &ms_Slots[i] and is another accessor, not this one)
-    // GetSlot, GetSlotPC, GetSlotFileNamePC and GetSlotSaveDatePC have their bodies here, in their own header, as
-    // libGTASA's DWARF has them; under the real precompiled header (#3573) GenericGameStorage.cpp's .bss keeps the
-    // original's order with them here (they were copies in Frontend.cpp, GenericGameStorage.cpp and PCSave.cpp, FAKEMATCH
-    // #3382; unr, 2026-11-24)
-    static int GetSlot(int32 i) { return ms_Slots[i]; }
+    // FAKEMATCH (#3382): the bodies of GetSlot, GetSlotPC, GetSlotFileNamePC and GetSlotSaveDatePC are in the files that
+    // read them, as an inline here touches the statics before GenericGameStorage.cpp's definitions, which puts them last
+    // of its .bss
+    static int GetSlot(int32 i);
     // libGTASA's DWARF declares this (GenericGameStorage.h:141); no libGTASA unit defines it
     static char *GetValidSaveName();
     // inline (GenericGameStorage.h:202, int32 *); PCSave.cpp's out-of-line copy is 619020
-    static int32 *GetSlotPC(int slotNum) { return &ms_Slots[slotNum]; }
+    static int32 *GetSlotPC(int slotNum);
     // inline (GenericGameStorage.h:203)
-    static char *GetSlotFileNamePC(int slotNum) { return ms_SlotFileName[slotNum]; }
+    static char *GetSlotFileNamePC(int slotNum);
     // inline (GenericGameStorage.h:204): libGTASA's GetSavedGameDateAndTime inlines it (GenericGameStorage.cpp:109),
     // and GenericGameStorage.cpp's out-of-line copy is 618cf0
-    static char *GetSlotSaveDatePC(int slotNum) { return ms_SlotSaveDate[slotNum]; }
+    static char *GetSlotSaveDatePC(int slotNum);
     static bool RestoreForStartLoad();
     static void InitNewSettingsAfterLoad();
     static void DoGameSpecificStuffBeforeSave();
