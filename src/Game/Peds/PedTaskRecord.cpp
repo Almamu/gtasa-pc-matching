@@ -7,12 +7,12 @@
 #include "../Vehicles/handlingMgr.h"
 
 CPedScriptedTaskRecordData::CPedScriptedTaskRecordData()
+    : m_iCommandType(-1),
+      m_pEvent(NULL),
+      m_pTask(NULL),
+      m_pPed(NULL),
+      m_iStage(VACANT_STAGE)
 {
-    m_iCommandType = -1;
-    m_pEvent = NULL;
-    m_pTask = NULL;
-    m_pPed = NULL;
-    m_iStage = VACANT_STAGE;
 }
 
 CPedScriptedTaskRecordData CPedScriptedTaskRecord::ms_scriptedTasks[MAX_NUM_SCRIPTED_TASKS];

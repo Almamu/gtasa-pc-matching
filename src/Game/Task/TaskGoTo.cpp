@@ -398,12 +398,12 @@ CTaskComplexGoToPointAndStandStill::CTaskComplexGoToPointAndStandStill(const int
                                                                        const bool bMustOvershootTarget,
                                                                        const bool bStopExactly)
     : CTaskComplex(),
-      m_iMoveState(iMoveState)
+      m_iMoveState(iMoveState),
+      m_bMustOverShootTarget(bMustOvershootTarget),
+      m_bStopExactly(bStopExactly),
+      m_bTrackingEntity(false),
+      m_bWasSuccessful(false)
 {
-    m_bMustOverShootTarget = bMustOvershootTarget;
-    m_bStopExactly = bStopExactly;
-    m_bTrackingEntity = false;
-    m_bWasSuccessful = false;
     SetTarget(vTarget, fTargetRadius, fSlowDownDistance);
     if (m_bStopExactly)
     {
@@ -1990,13 +1990,13 @@ CTaskComplexWander::CTaskComplexWander(const int iMoveState, const UINT8 iDir, c
     : CTaskComplex(),
       m_iMoveState(iMoveState),
       m_iDir(iDir),
+      m_bWanderSensibly(bWanderSensibly),
+      m_bNewDir(false),
+      m_bNewNodes(false),
       m_targetRadius(targetRadius),
-      m_lastUpdateDirFrameCount(0)
+      m_lastUpdateDirFrameCount(0),
+      m_bAllNodesBlocked(false)
 {
-    m_bWanderSensibly = bWanderSensibly;
-    m_bNewDir = false;
-    m_bNewNodes = false;
-    m_bAllNodesBlocked = false;
 }
 
 CTaskComplexWander::~CTaskComplexWander()
@@ -2254,9 +2254,9 @@ void CTaskComplexWander::ComputeTargetPos(const CPed *pPed, CVector &vTargetPos,
 
 CTaskComplexWanderGang::CTaskComplexWanderGang(const int iMoveState, const UINT8 iDir, int32 minWanderTime,
                                                const bool bWanderSensibly, float targetRadius)
-    : CTaskComplexWander(iMoveState, iDir, bWanderSensibly, targetRadius),
-      m_minWanderTime(minWanderTime)
+    : CTaskComplexWander(iMoveState, iDir, bWanderSensibly, targetRadius)
 {
+    m_minWanderTime = minWanderTime;
     m_timer.Set(CTimer::GetTimeInMilliseconds(), m_minWanderTime);
 }
 
@@ -3466,10 +3466,10 @@ CTaskComplexTurnToFaceEntityOrCoord::CTaskComplexTurnToFaceEntityOrCoord(const C
     : CTaskComplex(),
       m_pEntity(NULL),
       m_bFacingEntity(false),
-      m_vTarget(vTarget),
-      m_fHeadingChangeRateFrac(fHeadingChangeRateFrac),
-      m_fHeadingTolerance(fHeadingTolerance)
+      m_vTarget(vTarget)
 {
+    m_fHeadingChangeRateFrac = fHeadingChangeRateFrac;
+    m_fHeadingTolerance = fHeadingTolerance;
 }
 
 CTaskComplexTurnToFaceEntityOrCoord::~CTaskComplexTurnToFaceEntityOrCoord()

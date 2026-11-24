@@ -514,10 +514,10 @@ CTaskComplexCopInCar::CTaskComplexCopInCar(CVehicle *pCopVehicle, CPed *pColleag
     : CTaskComplex(),
       m_pCopVehicle(pCopVehicle),
       m_pColleague(pColleague),
-      m_pTargetPed(pTargetPed)
+      m_pTargetPed(pTargetPed),
+      m_bIsDriver(bIsDriver),
+      m_bFirstTimeStoppedVehicle(true)
 {
-    m_bIsDriver = bIsDriver;
-    m_bFirstTimeStoppedVehicle = true;
     if (m_pCopVehicle)
         REGISTER_REFERENCE(m_pCopVehicle, (CEntity **)&m_pCopVehicle);
     if (m_pColleague)

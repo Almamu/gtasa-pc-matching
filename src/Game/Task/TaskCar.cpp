@@ -77,12 +77,12 @@ CTaskComplexEnterCar::CTaskComplexEnterCar(CVehicle *pTargetVehicle, const bool 
       m_iTargetSeat(0),
       m_iDraggedPedDownTime(0),
       m_iMoveState(PEDMOVE_RUN),
-      m_nNumGettingInSet(0),
-      m_nCamMovementChoice(GETIN_ROT_SLOW),
       m_pTaskUtilityLineUpPedWithCar(NULL),
       m_bIsAborting(false),
       m_pDraggedPed(NULL),
       m_nDoorFlagsSet(0),
+      m_nNumGettingInSet(0),
+      m_nCamMovementChoice(GETIN_ROT_SLOW),
       m_fCruiseSpeed(-1.0f)
 {
     if (m_pTargetVehicle)
@@ -2042,13 +2042,13 @@ CTaskComplexLeaveCar::CTaskComplexLeaveCar(CVehicle *pTargetVehicle, const int i
     : CTaskComplex(),
       m_pTargetVehicle(pTargetVehicle),
       m_iTargetDoor(iTargetDoor),
+      m_pTaskUtilityLineUpPedWithCar(NULL),
       m_iDelayTime(iDelayTime),
       m_bSensibleLeaveCar(bSensibleLeaveCar),
       m_bForceGetOut(bForceGetOut),
-      m_bDie(false),
-      m_pTaskUtilityLineUpPedWithCar(NULL),
       m_nDoorFlagsSet(0),
       m_nNumGettingInSet(0),
+      m_bDie(false),
       m_dieAnim(ANIM_STD_KO_FRONT),
       m_fDieAnimBlendDelta(4.0f),
       m_fDieAnimSpeed(1.0f),
@@ -2904,10 +2904,10 @@ CTaskSimpleCarDrive::CTaskSimpleCarDrive(CVehicle *pTargetVehicle, CTaskUtilityL
       m_pAnimCloseDoor(NULL),
       m_pUtility(NULL),
       m_passengerTimer(),
+      m_bSetGettingInFlag(false),
       m_bDriveAnyCar(bDriveAnyCar),
       m_bFirstTime(true),
       m_bAddedPassengerAnim(false),
-      m_bSetGettingInFlag(false),
       m_nUpsideDownCounter(0),
       m_broadcastStolenCarTimer()
 {

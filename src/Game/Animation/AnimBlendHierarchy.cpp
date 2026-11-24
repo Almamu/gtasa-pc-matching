@@ -4,14 +4,14 @@
 #include "../RwStuff/MemoryMgr.h"
 
 CAnimBlendHierarchy::CAnimBlendHierarchy()
+    : m_NumSequences(0),
+      m_pSequences(NULL),
+      m_bIsCompressed(false),
+      m_animBlock(-1),
+      m_bRunCompressed(false),
+      m_fTotalTime(0.0f),
+      m_pLink(NULL)
 {
-    m_pSequences = NULL;
-    m_NumSequences = 0;
-    m_bIsCompressed = false;
-    m_bRunCompressed = false;
-    m_animBlock = -1;
-    m_fTotalTime = 0.0f;
-    m_pLink = NULL;
 }
 
 CAnimBlendSequence *CAnimBlendHierarchy::FindSequence(char *pName)

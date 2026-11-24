@@ -1321,10 +1321,10 @@ bool8 CTaskSimpleLand::LeftFootLanded()
 CTaskComplexFallToDeath::CTaskComplexFallToDeath(const int iNudgeDir, const CVector &vNudgeVec, bool over_railing,
                                                  bool tumble)
     : CTaskComplex(),
-      m_NudgeVec(vNudgeVec),
       m_KnockedBackAnimID((AnimationId)-1),
       m_DeathAnimID((AnimationId)-1),
       m_NudgeDir(iNudgeDir),
+      m_NudgeVec(vNudgeVec),
       m_bReadyToDie(false),
       m_bDying(false),
       m_bLandedWithImpact(false),
