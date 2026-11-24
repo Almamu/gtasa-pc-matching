@@ -41,3 +41,12 @@ against `(iDoor == 0)`, a line with one row), the line was left alone. lds23 (#4
 and settled none. aud42 (#4047) re-read all 66 by code offset. In Population.cpp's `IsCorrectTimeOfDayForEffect` the
 gap rules out only `== 0`, as libGTASA's function is 17 lines against our 9. neg's scanner is
 `~/.cache/gtasa-pc/fm/neg/kit/negscan.py`, and its leads are in `fm/neg/leads.txt`.
+
+**The load-to-branch distance tells the three spellings apart, whatever the indentation (lds24, #4051).** On one line,
+`x == 0` puts the operand's load and the branch at the same column, `!x` puts the load one column right of the branch,
+and `0 == x` five right. `CTaskComplexFollowPatrolRoute::CreateFirstSubTask` (670e20) has `ldr r0, [r4, #0x1c]` and
+the `cmp`/`beq` both at TaskGoTo.cpp:6393:8, so it's `if (m_pRoute->GetSize() == 0)` (TaskGoTo.cpp:3726), changed
+from our `0 ==`. The literal is still our text's: the rows can't tell it from `NULL` or `false`, and `<= 0` and `< 1`
+change r15c's bytes. Its sister `GetSubTaskType` (670a70) loads at 6227:11 and branches at :8, three columns apart.
+That rules out `== 0` and `!` and fits `0 ==` up to spacing, so our `if (0 == m_pRoute->GetSize())` stays
+(TaskGoTo.cpp:3583).
