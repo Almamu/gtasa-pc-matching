@@ -62,10 +62,8 @@
 #include "../Maths/matrix.h"
 #include "../Control/replay.h"
 
-// FAKEMATCH (#4061): declared here, not in its home Frontend.h: Camera.cpp reads it, and a new symbol there breaks its
-// 51a740/51b850 (no upward room)
-// Frontend.cpp's, which no header declares yet
-extern bool gbModelViewer;
+// gbModelViewer
+#include "../FrontEnd/Frontend.h"
 
 CVector CTrain::aStationCoors[6] = {
     CVector(1741.0f, -1954.0f, 15.0f), CVector(1297.0f, -1898.0f, 3.0f), CVector(-1945.0f, 128.0f, 29.0f),

@@ -145,7 +145,9 @@ static const float CAM_UNUSED_DIST_2_FROM_GROUND = 5.85f - MIN_REAL_GROUND_DIST;
 
 // FAKEMATCH (#4061): VehicleNames, aWeaponInfo, gPlayerPedVisible, gameTxdSlot, bDontBuildPaths and aStdAnimDescs are
 // declared here, not in their homes (handlingMgr.h, WeaponInfo.h, Camera.h, Game.h, pathfind.h, AnimManagerData.h):
-// Camera.cpp reads all six, and a new symbol in them breaks its 51a740/51b850 (no upward room)
+// Camera.cpp defines gPlayerPedVisible between gHandShaker and gHCM, so its extern in Camera.h moves gHandShaker
+// past persistantLampPostPosBirdy (51b850 differs), and the other five externs (+5 in EventHandler.cpp) put
+// EventHandler's 4c2610 out of its window with #4061's other homes in (cmk)
 // defined in handlingMgr.cpp (Android's place: Init_overlay.cpp:134, extern "C" there; here as handlingMgr.cpp defines it)
 extern char VehicleNames[210][14];
 #include "Main.h"

@@ -10,11 +10,6 @@
 #include "../Core/Camera.h"
 
 #include "../Core/controllerconfig.h"
-// FAKEMATCH (#4061): declared here, not in its home hud.h: Camera.cpp reads it, and a new symbol there breaks its
-// 51a740/51b850 (no upward room)
-// defined in hud.cpp (PC's has 7, libGTASA's float[8])
-extern float BigMessageInUse[NUM_BIG_MESSAGE_ROWS];
-
 // Android's (messages.cpp:13-14; libGTASA, messages.cpp:22 and :31): .data 8d3000-8d3038, which nothing in this
 // build reads
 UInt32 TextColourTable[7] = {0xffb0b0b0, 0xffff0000, 0xff00ff00, 0xff3979a0, 0xffff00ff, 0xffffff00, 0xff000000};

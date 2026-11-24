@@ -45,9 +45,6 @@
 #include "Dummy.h"
 #include "ModelIds.h"
 
-// FAKEMATCH (#4061): declared here, not in its home Vehicle.h: Camera.cpp reads it, and a new symbol there breaks its
-// 51a740/51b850 (no upward room)
-bool IsVehiclePointerValid(CVehicle *pVehicle);
 // RenderWare's UV animation and MatFX plugins
 #include <rpuvanim.h>
 #include <rpmatfx.h>
@@ -1139,29 +1136,6 @@ bool CEntity::GetIsOnScreen()
     CVector centre;
     GetBoundCentre(centre);
     return TheCamera.IsSphereVisible(centre, GetBoundRadius());
-}
-
-// declared in Camera.h with no body, as Android's are (copies 532860 to 532890)
-// FAKEMATCH (#4061): inline bodies outside their class's header (Camera.h): in the class they cost every Camera.h
-// reader 8 symbols, which Camera.cpp's 51a740 has no room for
-inline const CVector *CCamera::GetFrustumWorldNormals() const
-{
-    return m_vecFrustumWorldNormals;
-}
-
-inline const CVector *CCamera::GetFrustumWorldNormals_Mirror() const
-{
-    return m_vecFrustumWorldNormals_Mirror;
-}
-
-inline const float *CCamera::GetFrustumPlaneOffsets() const
-{
-    return m_fFrustumPlaneOffsets;
-}
-
-inline const float *CCamera::GetFrustumPlaneOffsets_Mirror() const
-{
-    return m_fFrustumPlaneOffsets_Mirror;
 }
 
 bool CEntity::GetIsBoundingBoxOnScreen()

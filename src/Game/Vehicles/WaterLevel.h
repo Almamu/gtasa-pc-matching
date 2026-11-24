@@ -260,3 +260,6 @@ public:
     static void RenderWaterFog();
     static void ScriptWaterFogToggle(bool n) { m_bWaterFogScript = n; }
 };
+
+// WaterLevel.cpp's (C linkage, as WaterLevel.cpp defines it): gpWaterTex's raster, which the boats draw with
+extern "C" RwRaster *gpWaterRaster;

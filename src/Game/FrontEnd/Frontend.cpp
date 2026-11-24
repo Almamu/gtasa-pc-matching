@@ -2374,19 +2374,6 @@ void CMenuManager::ProcessMenuOptions(int8 LeftRight, bool8 *GoBackOneMenu, bool
 // Android's handles only the brief. PC's also saves the stats (S) and has the map's controls, which Android's
 // Menu_MapUpdate (MobileMenuMap.cpp) took over, hence its names: zooming, moving the map and the cursor (MAP_AREA,
 // m_field70) with the keys, the pad or the mouse, the waypoint and the legend's blip menu
-// declared in Pad.h with no body, as Android's are: PC's calls are inlined, the wheel's state this frame
-// FAKEMATCH (#4061): inline bodies outside their class's header (Pad.h): in the class they cost every Pad.h reader 4
-// symbols, which Camera.cpp's 51a740 and ControllerConfig.cpp's 52fe10 have no room for
-inline bool8 CPad::GetMsWheelForward()
-{
-    return NewMouseControllerState.m_bWheelMovedUp;
-}
-
-inline bool8 CPad::GetMsWheelBackward()
-{
-    return NewMouseControllerState.m_bWheelMovedDown;
-}
-
 void CMenuManager::CheckSliderMovement(int8 LeftRight)
 {
     switch (aScreens[CurrentScreen].m_aEntries[CurrentOption].m_nAction)

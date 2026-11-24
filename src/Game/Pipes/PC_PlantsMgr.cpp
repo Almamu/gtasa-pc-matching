@@ -29,11 +29,6 @@
 #include "../VU/CustomGrassPipe/PlantSurfPropMgr.h"
 #include <stdio.h>
 
-// FAKEMATCH (#4061): declared here, not in its home Entity.h: Camera.cpp reads it, and a new symbol there breaks its
-// 51a740/51b850 (no upward room)
-// Defined in Entity.cpp; which header declares it isn't in the DWARF
-extern float WindTabel[16];
-
 // Android's definitions in Android's order. The original's .bss (c03980-c09168) has the plain ones in that order, not
 // reversed, from m_scanCode to PC_PlantModelSlotTab, then the header constants and the constructed ones. The zero
 // initialisers stand for that: under /Yu, a zero-initialised global comes after the plain ones, in definition order

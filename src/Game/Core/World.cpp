@@ -86,8 +86,9 @@ CColPoint CWorld::m_aTempColPts[32];
 int FilledColPointIndex = 0;
 
 
-// FAKEMATCH (#4061): declared here, not in its home Camera.h: Camera.cpp reads it, and a new symbol there breaks its
-// 51a740/51b850 (no upward room)
+// FAKEMATCH (#4061): declared here, not in its home Camera.h: an extern there is +1 in every reader, and with #4061's
+// other homes in (cmk) Camera.h's three (gbFirstPersonRunThisFrame, gCurCamColVars, gCurDistForCam) put
+// EventHandler.cpp's ComputePotentialPedCollideResponse (4c2610) out of its window
 extern uint8 gCurCamColVars;
 
 

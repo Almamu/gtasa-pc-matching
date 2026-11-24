@@ -386,3 +386,5 @@ public:
 };
 
 extern CMenuManager FrontEndMenuManager;
+// Frontend.cpp's
+extern bool gbModelViewer;

@@ -37,3 +37,8 @@ enum
     BONETAG_R_BREAST = 301,
     BONETAG_L_BREAST = 302,
 };
+
+// AnimManagerData.cpp's bone tag lookup, and AnimManagerData_overlay.cpp's animation names (C linkage, as that file
+// defines them)
+const char *ConvertBoneTag2BoneName(int32 boneTag);
+extern "C" const char *aStdAnimations[191];

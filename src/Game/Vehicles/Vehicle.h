@@ -630,3 +630,7 @@ inline void CVehicle::ReduceVehicleDamage(float &fDamage)
     if (CStats::GetPercentageProgress() >= 100.0f)
         fDamage *= 0.5f;
 }
+
+// Vehicle.cpp's
+bool IsVehiclePointerValid(CVehicle *pVeh);
+void DestroyVehicleAndDriverAndPassengers(CVehicle *pVehicle);

@@ -100,10 +100,8 @@ float CMirrors::MirrorV;
 UInt32 CMirrors::MirrorFlags;
 static RwIm2DVertex MirrorVertex[4];
 
-// FAKEMATCH (#4061): declared here, not in its home Pad.h: Camera.cpp reads Pad.h, and a new symbol there breaks its
-// 51a740/51b850 (no upward room)
-// defined in Pad.cpp
-void LittleTest();
+// LittleTest
+#include "../Core/Pad.h"
 #include "../Text/text.h"
 #include "../Core/Main.h"
 #include "StencilShadows.h"

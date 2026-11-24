@@ -68,10 +68,6 @@ void GetNameAndDamage(const char *pName, char *pObjName, bool &bDamage);
 #include "Main.h"
 
 void MatchAllModelStrings();
-// FAKEMATCH (#4061): declared here, not in its home VehicleModelInfo.h: Camera.cpp reads it, and a new symbol there
-// breaks its 51a740/51b850 (no upward room)
-// defined in VehicleModelInfo.cpp
-extern RwTexDictionary *vehicleTxd;
 
 const char *GetFilename(const char *pPath)
 {
