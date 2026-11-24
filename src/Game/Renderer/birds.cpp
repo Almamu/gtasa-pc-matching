@@ -218,6 +218,9 @@ void CBirds::Update()
                 // Android passes these to the constructor, whose arguments cl reads right to left, so CamPosn.y would
                 // be referenced before CamPosn.x and the range test below would square x first; the original squares y
                 // first, which by docs/symptoms/2026-11-12-1732 (5) means x was referenced first: stored one by one
+                // FAKEMATCH (#3818): libGTASA constructs it: an inlined CVector::CVector(float, float, float) whose call
+                // line is the Sin line, with the Cos argument on the next one. An r15c splice of that constructor form
+                // gives libGTASA's bytes and records; under cl 13 it changes 2 bytes at +325 (the range test's y/x order)
                 CVector CreationCoors;
                 CreationCoors.x = CamPosn.x + Range * CMaths::Sin(Angle);
                 CreationCoors.y = CamPosn.y + Range * CMaths::Cos(Angle);

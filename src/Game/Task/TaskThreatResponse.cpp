@@ -247,6 +247,8 @@ CTask *CTaskComplexInvestigateDeadPed::CreateFirstSubTask(CPed *pPed)
     return CreateSubTask(CTaskTypes::TASK_SIMPLE_STAND_STILL, pPed);
 }
 
+// f2: libGTASA's holds MagnitudeSqr's result (a register range; MagnitudeSqr is inlined on its line), as in
+// GetNearestFire; whether the 1.0f it's tested against was written as a product, the rows don't show
 CTask *CTaskComplexInvestigateDeadPed::ControlSubTask(CPed *pPed)
 {
     if (m_pDeadPed == NULL)
@@ -264,8 +266,8 @@ CTask *CTaskComplexInvestigateDeadPed::ControlSubTask(CPed *pPed)
             ComputeTargetPos(pPed, vNewTargetPos);
             CVector vDiff;
             vDiff.FromSubtract(vNewTargetPos, vLastTargetPos);
-            const float f2 = 1.0f;
-            if (vDiff.MagnitudeSqr() > f2 * f2)
+            const float f2 = vDiff.MagnitudeSqr();
+            if (f2 > 1.0f)
             {
                 m_vTargetPos = vNewTargetPos;
                 p->SetTarget(m_vTargetPos, CTaskComplexGoToPointAndStandStill::ms_fTargetRadius,
