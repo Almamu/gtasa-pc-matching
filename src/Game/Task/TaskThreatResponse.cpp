@@ -361,11 +361,12 @@ CTask *CTaskComplexWaitForBackup::CreateNextSubTask(CPed *pPed)
     case CTaskTypes::TASK_SIMPLE_GUN_CTRL:
         if (m_pBackupPed && m_pBackupPed->IsAlive() && !m_timer.IsOutOfTime())
         {
+            float DistSquaredToDisPed;
             CVector vDiff;
             vDiff.FromSubtract(pPed->GetPosition(), m_pBackupPed->GetPosition());
             vDiff.z = 0;
-            const float f2 = m_fWaitDistance;
-            if (vDiff.MagnitudeSqr() < f2 * f2)
+            DistSquaredToDisPed = vDiff.MagnitudeSqr();
+            if (DistSquaredToDisPed < m_fWaitDistance * m_fWaitDistance)
                 pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
             else
                 pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_ACHIEVE_HEADING, pPed);

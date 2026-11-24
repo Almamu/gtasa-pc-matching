@@ -2169,7 +2169,8 @@ float CAutomobile::GetCarRoll()
     if (GetMatrix().GetUp().z < 0.0f)
         fRoll *= -1.0f;
 
-    fRoll = RADTODEG(CMaths::ATan2(GetMatrix().GetRight().z, fRoll));
+    fRoll = CMaths::ATan2(GetMatrix().GetRight().z, fRoll);
+    fRoll = RADTODEG(fRoll);
 
     return fRoll;
 }
@@ -3639,15 +3640,6 @@ void CAutomobile::ProcessBuoyancy()
             }
         }
     }
-}
-
-// FAKEMATCH (#1985): DotProduct without the parentheses round Vector.h's return, for the roll test below: with them
-// the rhino's wheel loop loads aWheelRatios[i] before m_fLineLength[i] in -aWheelRatios[i] * m_fLineLength[i], where
-// the original loads the member first (any one of the function's two dot products unbracketed gives it). The rest is
-// Android's text: the DWARF's bRealWheel (11352) and GetMatrix() in fForwardSpeed, which match together
-inline float DotProductUnbracketed(const CVector &v1, const CVector &v2)
-{
-    return v1.x * v2.x + v1.y * v2.y + v1.z * v2.z;
 }
 
 void CAutomobile::ProcessHarvester()
@@ -5989,7 +5981,18 @@ void CAutomobile::ProcessSuspension()
     if (fRoll != -1111.1f)
     {
         CVector vecTempRight = CrossProduct(GetMatrix().GetForward(), CVector(0.0f, 0.0f, 1.0f));
-        if (CMaths::Abs(DotProductUnbracketed(GetMatrix().GetRight(), vecTempRight)) < 0.6f)
+        // FAKEMATCH (#1985): stands in for Android's `DotProduct(GetMatrix().GetRight(), vecTempRight)`, written out as an
+        // inlined call's expansion (its two references in a block of their own) without the parentheses round Vector.h's
+        // return: with them the rhino's wheel loop loads aWheelRatios[i] before m_fLineLength[i] in -aWheelRatios[i] *
+        // m_fLineLength[i], where the original loads the member first; an unbracketed inline of its own would leave a copy
+        // the original lacks. The rest is Android's text: the DWARF's bRealWheel (11352) and GetMatrix() in fForwardSpeed
+        float fDot;
+        {
+            const CVector &v1 = GetMatrix().GetRight();
+            const CVector &v2 = vecTempRight;
+            fDot = v1.x * v2.x + v1.y * v2.y + v1.z * v2.z;
+        }
+        if (CMaths::Abs(fDot) < 0.6f)
         {
             CVector vecRollForce = fRollForce * fRoll * m_fTurnMass * GetMatrix().GetUp();
             CVector vecRollPoint =
@@ -6919,13 +6922,13 @@ bool16 CAutomobile::RcbanditCheckHitWheels() const
     MaxY = GetPosition().y + 2.0f;
 
     nLeft = MAX((Int32)CMaths::Floor(MinX / 50.0f + 60.0f), 0);
-    nTop = MAX((Int32)CMaths::Floor(MinY / 50.0f + 60.0f), 0);
+    nBottom = MAX((Int32)CMaths::Floor(MinY / 50.0f + 60.0f), 0);
     nRight = MIN((Int32)CMaths::Floor(MaxX / 50.0f + 60.0f), 119);
-    nBottom = MIN((Int32)CMaths::Floor(MaxY / 50.0f + 60.0f), 119);
+    nTop = MIN((Int32)CMaths::Floor(MaxY / 50.0f + 60.0f), 119);
 
     CWorld::AdvanceCurrentScanCode();
 
-    for (LoopY = nTop; LoopY <= nBottom; LoopY++)
+    for (LoopY = nBottom; LoopY <= nTop; LoopY++)
     {
         for (LoopX = nLeft; LoopX <= nRight; LoopX++)
         {
@@ -8636,13 +8639,13 @@ void CPed::DeadPedMakesTyresBloody()
     MaxY = GetPosition().y + 2.0f;
 
     nLeft = MAX((Int32)CMaths::Floor(MinX / 50.0f + 60.0f), 0);
-    nTop = MAX((Int32)CMaths::Floor(MinY / 50.0f + 60.0f), 0);
+    nBottom = MAX((Int32)CMaths::Floor(MinY / 50.0f + 60.0f), 0);
     nRight = MIN((Int32)CMaths::Floor(MaxX / 50.0f + 60.0f), 119);
-    nBottom = MIN((Int32)CMaths::Floor(MaxY / 50.0f + 60.0f), 119);
+    nTop = MIN((Int32)CMaths::Floor(MaxY / 50.0f + 60.0f), 119);
 
     CWorld::AdvanceCurrentScanCode();
 
-    for (LoopY = nTop; LoopY <= nBottom; LoopY++)
+    for (LoopY = nBottom; LoopY <= nTop; LoopY++)
     {
         for (LoopX = nLeft; LoopX <= nRight; LoopX++)
         {

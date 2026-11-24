@@ -1126,6 +1126,7 @@ void CRenderer::ScanBigBuildingList(Int32 BlockX, Int32 BlockY)
         CPtrList *pList = &CWorld::GetLodPtrList(BlockX, BlockY);
         VisibilityState visState;
         CPtrNode *pNode = pList->GetHeadPtr();
+        int32 time;  // unused: libGTASA's DWARF declares it here, with no location
         float distance;
         bool bPrioritySector = false;
 
@@ -1157,7 +1158,10 @@ void CRenderer::ScanBigBuildingList(Int32 BlockX, Int32 BlockY)
             {
             case ENTITY_STREAM_MODEL:
                 if (!CStreaming::IsStreamingDisabled() && bPrioritySector)
+                {
+                    bool bPriorityEntity;  // unused: libGTASA's DWARF declares it here, with no location
                     CStreaming::RequestModel(pEntity->GetModelIndex(), 0);
+                }
                 break;
             case ENTITY_VISIBLE:
                 AddEntityToRenderList(pEntity, distance + 0.01f);

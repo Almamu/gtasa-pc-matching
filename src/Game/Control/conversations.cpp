@@ -1096,7 +1096,7 @@ void CCurves::CalcCurvePoint(const CVector &startCoors, const CVector &endCoors,
     Time = MIN(Time, 1.0f);
 
     float StraightDist1, StraightDist2, BendDist, BendDist_Time, CurrentDist_Time, Interpol,
-          TotalDist_Time;
+          TotalDist_Time, OurTime;
     float BendDistOneSegment;
     CVector CoorsOnLine1, CoorsOnLine2;
 

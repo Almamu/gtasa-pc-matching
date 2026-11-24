@@ -1123,6 +1123,10 @@ float CAEVehicleAudioEntity::GetFrequencyForDummyRev(float fRatio, float fFadeRa
         fFrequency *= AE_DROWNING_FREQ_FACTOR;
     }
 
+    // FAKEMATCH (#3818): libGTASA's fFrequency has no location after the drowning multiply, and an exact r15c splice
+    // of `return fFrequency * fFadeFreq;` (no store back) reproduces its list and the return row; under cl 13 that
+    // form folds the drowning product into the return (fmulp) where PC stores fFrequency first, so the separate
+    // assignment stays for PC's bytes
     fFrequency *= fFadeFreq;
 
     return fFrequency;
@@ -3634,6 +3638,7 @@ void CAEVehicleAudioEntity::ProcessTrainTrackSound(cVehicleParams &VehicleParams
     float fRatio;
     float fLinearVolume, fVolume;
     float fFrequency;
+    float fAntiPhasingFreq;
     Int16 CurrentCarriageNumber;
 
     float fMaxTrackVolume;
@@ -3688,9 +3693,10 @@ void CAEVehicleAudioEntity::ProcessTrainTrackSound(cVehicleParams &VehicleParams
         CurrentCarriageNumber++;
     }
 
+    fAntiPhasingFreq = gfCarriageFrequencyVariations[CurrentCarriageNumber % 5];
     fFrequency = fRatio * fTrackFrequencyRange;
     fFrequency += fMinTrackFrequency;
-    fFrequency *= gfCarriageFrequencyVariations[CurrentCarriageNumber % 5];
+    fFrequency *= fAntiPhasingFreq;
 
     UpdateTrainSound(AE_SOUND_TRAIN_TRACK, m_DummySlot, AE_TRAIN_TRACK, fFrequency, fVolume);
 }
