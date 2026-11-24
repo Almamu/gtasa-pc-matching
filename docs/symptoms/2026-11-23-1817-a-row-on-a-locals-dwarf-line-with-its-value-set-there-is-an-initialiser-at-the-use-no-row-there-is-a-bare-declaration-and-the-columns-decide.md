@@ -30,7 +30,7 @@ Eighteen locals in twelve functions changed, all with the same bytes. Some examp
   and 159:22 for `int32 outputSize = CFileMgr::Write(` (ColAccel.cpp:58-59).
 - **Bare declaration, then an assignment.** `CVehicleModelInfo::GetWheelPosn` (4c7d20) has `pFrame` on 1569 with no
   row, and the call on 1570:11. Only `pFrame = CClumpModelInfo::GetFrameFromId(` puts the call at :11. The
-  initialiser puts it at :20 on D. `GetOriginalCompPosition` (4c7dd0) is the same (VehicleModelInfo.cpp:1023-1024,
+  initialiser puts it at :20 on D. `GetOriginalCompPosition` (4c7dd0) is the same (VehicleModelInfo.cpp:1025-1026,
   1049-1050). `CVisibilityPlugins::IsAtomicVisible` (732990) has `sphere` on 1527 with no row, and 1528:9/:12, which
   is `sphere = *RpAtomicGetBoundingSphere(pAtomic);` exactly (VisibilityPlugins.cpp:932-933).
   `CCheat::EverybodyAttacksPlayerCheat` (439c70) has `i` on 1817 with no row and the inlined `GetSize` at 1818, so it
@@ -64,7 +64,7 @@ landed. Five locals in five functions changed, all with the same cl 13 bytes:
 - `CAnimManager::AddAnimationAndSync` (4d3b30): `pAnimBlendClump` (DIE 404, no row on 404) has its load on 410:20.
   `pAnimBlendClump = RPANIMBLENDCLUMPDATAPTR(pClump);` one tab in puts the macro at :20, and the initialiser at :41.
   The range is [+0x30,+0x70) in r6 either way, so the column decided, and the split went in before the sync test
-  (AnimManager.cpp:249-251).
+  (AnimManager.cpp:250-252).
 - `List_c::RemoveHead` (4a8e70): `returnPtr` (312, no row there) is r0 over the whole function, [+0x4,+0x2c).
   `m_head`'s load and test are on 314:6, `m_head == m_tail` on 318:7 and :17, and `m_head->m_next` on 326:21. Both
   `bx lr` are on the closing brace, 343:1. `ListItem_c *returnPtr = NULL;`, then `if (m_head) { returnPtr = m_head;
@@ -102,3 +102,19 @@ false;` at the top of the else arm) gives that list, the 84 bytes and the rows (
 list isn't always a literal `= true` store, and
 [11-23-1432](2026-11-23-1432-a-const-value-0-on-a-flag-assigned-a-calls-result-is-clang-dropping-the-range-and-a-0-then-1-list-can-be-a-literal-true-store-or-b-equals-x-or-y-so-splice-before-converting.md)
 now says how to tell.
+
+**Round 4 (flt, #3982): bare declarations in the fleet's folders.** flt re-ran shp's fleet candidates (shp's
+`differ.json`, 30 of them) through shp's splice with tab indents. Five gave libGTASA's R-D exactly, and two landed, each
+now a bare declaration and an assignment on the next line, with the same bytes (rows and lists re-read):
+
+- `CAutomobile::ProcessControl` (6b1880): `fWheelRatioDiff`'s DIE is 5725, with no row there, and its range starts
+  after the `vsub.f32 s21` on 5726:40. Row 5726 has :21, :40 and :42, which two tabs in is `fWheelRatioDiff =
+  m_aRatioHistory[i] - m_aWheelRatios[i];`. An initialiser would put the row on D, at :27, :46 and :48
+  (Automobile.cpp:8218-8219).
+- `CPed::PlayFootSteps` (5e57f0): `taskPtr`'s DIE is 5126, with no row there. The inlined `GetPedIntelligence` and
+  `GetTaskActiveSimplest` are called from 5127, and the `if` is on 5128 (:16 the `GetTaskType` call, :7 the compare).
+  An initialiser would put the inlined calls on D and the `if` on D+1 (Ped.cpp:3284-3286).
+
+The other three (`RequirePistolWhip`'s `pTaskUseGun`, `PreRender`'s `fAutomobileSpeed`, `ConvertToRealObject`'s
+`pObject`) have columns no spelling of the split fits, or need a control-flow change, and are leads in
+`~/.cache/gtasa-pc/fm/flt-result.txt`.

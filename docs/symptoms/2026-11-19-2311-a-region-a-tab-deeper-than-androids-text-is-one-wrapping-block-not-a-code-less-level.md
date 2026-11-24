@@ -32,3 +32,14 @@ lexical block. `BreakObject_c::Init`'s pAtomic to objPos are in one, and Android
 bFoundGround, fGroundZ, z, pManPed and pWomanPed are at function level, so #3417's `if (couple) { ... }` (6 scope
 differences) went back to #2958's early return, same cl bytes. The block added ahead of the statics renamed them
 (`?HD@` to `?HE@`), as in [11-16-2352](2026-11-16-2352-a-new-block-renumbers-a-functions-static-locals-and-only-the-full-link-sees-it.md).
+
+**An early return against a wrapping `if (!x)` (aud37, #3981).** The two give cl 13 the same bytes, and a whole body one
+tab deeper is the wrap's mark. The test's own row shows it too: the wrap puts the compare at the `!` and the member's
+load one column right of it. `CTaskComplexPartner::StreamRequiredAnims` (682310) has `ldrb.w r0, [r4, #0x6e]` at 614:7
+and `cmp r0, #0x0` at 614:6, which is `\tif (!m_animsReferenced)`. Every later row is a tab deeper than tal's early
+`if (m_animsReferenced) return;` puts it (616:7, 624:8 and :20, 630:5, against :6, :7 and :19, :4), and the
+lines from 630 to the closing brace at 635 hold the store and four `}`. The same file's
+`CTaskComplexPartnerDeal::StreamRequiredAnims` and `CTaskComplexPartnerGreet::StreamRequiredAnims` already wrapped,
+with the same split at 711:7/:6 and 812:7/:6. aud37 spliced the wrapped form: every offset and column but one
+(`GetAnimationBlockIndex` at :23 against 622:24) is libGTASA's, the lists are the same and there is one lexical block,
+and whole-file try-func kept 682310. It's now `if (!m_animsReferenced) { ... }` (TaskPartner.cpp:384-407).

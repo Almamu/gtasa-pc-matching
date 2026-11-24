@@ -15,11 +15,14 @@
 // values and the file's compiled-out blur, which drew quads (was 8d5d50)
 static RwImVertexIndex BlurIndices[6] = {0, 1, 2, 0, 2, 3};
 bool CMBlur::BlurOn = true;
-// real name unknown: nothing in the original refers to c73c5c-c73c5f, between Drunkness and the header constants, so
-// it's defined first, as the precompiled header lays out the last defined first (was unk_c73c5c)
-int32 mblurUnreferencedWord;
+// Android's mblur.cpp:6-9, defined in the order the precompiled header lays out last first: the original's .bss has
+// ms_bJustInitialised at c73c50, pFrontBuffer, Drunkness, then pBufVertCount at c73c5c (was unk_c73c5c) ahead of the
+// header constants. Nothing on PC reads ms_bJustInitialised or pBufVertCount; their slots are where LINK 7.0 needs
+// them (#3736)
+int32 CMBlur::pBufVertCount;
 float CMBlur::Drunkness;
 RwRaster *CMBlur::pFrontBuffer;
+bool CMBlur::ms_bJustInitialised;
 
 static RwRGBA drunkColor = {128, 128, 128, 255};
 // real name unknown: nothing reads it, and its type is only its size; named from its place after drunkColor (was

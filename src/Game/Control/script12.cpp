@@ -247,7 +247,7 @@ Int8 CRunningScript::ProcessCommands2200To2299(Int32 CurrCommand)
                         if (((CPedModelInfo *)CModelInfo::GetModelInfo(pPed->GetModelIndex()))
                                 ->GetFlag(PED_MINFO_FLAG_BUYSDRUGS))
                         {
-                            if (CPedGroups::GetPedsGroup(pPed) == NULL)
+                            if (!CPedGroups::GetPedsGroup(pPed))
                             {
                                 TempVec = pPed->GetPosition();
                                 VecDiff = TempVec - CentreVec;

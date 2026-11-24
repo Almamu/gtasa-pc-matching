@@ -78,7 +78,7 @@ libGTASA's at the row's pinned offset. Some of them (re-read with `lines.py --co
 | Ropes.cpp:222 | `CRope::UpdateWeightInRope` 5561b0 | `Diff * (float)(i - FixedAtNode)` to `Diff * (i - FixedAtNode)` | 383: the `subs` and `vcvt.f32.s32` at :34, the bracket; `FixedAtNode`'s `ldrb` at :39 |
 | streaming.cpp:259 | `CStreaming::IsInitialised` 407600 | `return (bool)ms_bIsInitialised;` to `return ms_bIsInitialised;` | 457: `ldr`/`cmp`/`movne` at :9, right after `return ` |
 | Transmission.cpp:33 | `cTransmission::InitGearRatios` 6d0460 | `1.0f / m_nNumberOfGears` to `1.0f / (float)m_nNumberOfGears` | 57: `vdiv` at :29, the `ldrb` and `vcvt.f32.u32` at :38, 7 (`(float)`) after the operand's start |
-| specialfx.cpp:1491 | `CBulletTraces::Render` 723c10 | `(float)lifeTime / (float)...` loses its first cast only | 1369: `lifeTime`'s `vcvt.f32.u32` at :22, `vdiv` at :31, `LifeTime`'s at :40 |
+| specialfx.cpp:1494 | `CBulletTraces::Render` 723c10 | `(float)lifeTime / (float)...` loses its first cast only | 1369: `lifeTime`'s `vcvt.f32.u32` at :22, `vdiv` at :31, `LifeTime`'s at :40 |
 
 The rest are `CTaskComplexReactToAttack::CreateSubTask`'s two `(int)m_fDamage` (TaskAttack.cpp:2235/2237, rows
 5069/5071) and the six `= (float)ScriptParams[n]` of CREATE_BIRDS in script11.cpp's `ProcessCommands2100To2199`.
@@ -90,3 +90,11 @@ explain every column. In 21 the swap is ruled out. The remaining 13 fit neither,
 or `vmls` needs no special case at this level, as each column's set of instructions carries it. Casts whose shift fits
 more than one spelling stayed leads: PostEffects.cpp's `DrawQuadSetPixelUVs` (row 280, +8), zonecull.cpp's corner
 lines (+6), fxEmitter.cpp's `m_zRot` and InteriorShop.cpp rows 161/207.
+
+**An explicit cast's conversion is at its operand too (cpy, #3979).** r15c puts the conversion of `(T)x` at `x`'s
+column, not at the cast's bracket. So a written-out cast moves every column after it right by its own length, and
+libGTASA's columns show whether the cast was there. `CCamera::ImproveNearClip`'s row 17314 has the `vcvt.f32.s32` at
+:25 and the `vdiv` at :28, which only `nearestDist = (float)nd / 100.0f;` gives, and `CTrain::SetTrainCruiseSpeed`'s
+`vcvt.u32.f32` at 2579:34 rules its `(UInt8)` out. cpy's table of what each cast form costs, and its verdicts for the
+fragile units' casts, are in
+[11-23-2320](2026-11-23-2320-every-c-style-or-named-cast-costs-its-unit-one-symbol-wherever-its-parsed-a-functional-cast-costs-none-and-libgtasas-conversion-column-shows-whether-the-cast-was-written.md).

@@ -251,7 +251,7 @@ void CQuadTreeNode::AddItem(void *p_vData, const CRect &bb)
         {
             if (InSector(bb, i))
             {
-                if (mp_Children[i] == NULL)
+                if (!mp_Children[i])
                 {
                     CRect newBB = m_rect;
                     switch (i)

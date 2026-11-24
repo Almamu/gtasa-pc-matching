@@ -594,7 +594,7 @@ void FxSystem_c::GetBoundingBox(FxBox_c *bBox)
 
 bool8 FxSystem_c::GetBoundingSphereWld(FxSphere_c *bSphere)
 {
-    if (m_boundingSphere == NULL)
+    if (!m_boundingSphere)
         return false;
 
     RwMatrix *pCompositeMat = g_fxMan.FxRwMatrixCreate();
@@ -610,7 +610,7 @@ bool8 FxSystem_c::GetBoundingSphereWld(FxSphere_c *bSphere)
 
 bool8 FxSystem_c::GetBoundingSphereLcl(FxSphere_c *bSphere)
 {
-    if (m_boundingSphere == NULL)
+    if (!m_boundingSphere)
         return false;
 
     *bSphere = *m_boundingSphere;

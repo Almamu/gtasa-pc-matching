@@ -10,7 +10,9 @@ What no linker gives, each by its own tool; this only runs them in order:
 2. **delay names** (delay_names): asm/'s padding of the delay-load hint/name table, the two bytes after the
    odd-length names, which are what was in the original's linker's buffer (LINK 7.0 writes `R` or `*`). ld's link
    has asm/'s table already, so it changes nothing there.
-3. **securom** (securom.py): SecuROM's re-encoding of the dual and equivalent functions config/securom.csv passes
+3. **debug records** (debug_records): LINK 7.0's /DEBUG records, the debug directory and the CodeView record, zeroed
+   as the original's are. ld's link has none, so it changes nothing there.
+4. **securom** (securom.py): SecuROM's re-encoding of the dual and equivalent functions config/securom.csv passes
    (all of them, or with --patched those config/dual-patch.csv has no bytes for, as build.py's patched exe takes the
    others from src/ as cl gives them). It needs each one's address and how much of its slot is cl's code. ld's map
    has its `.f<address>` section. LINK's map only has its symbol and object, so the size is its COMDAT's code
@@ -19,10 +21,10 @@ What no linker gives, each by its own tool; this only runs them in order:
    (game:File.obj). A public function is taken from whichever object LINK kept its COMDAT from, another file's
    inline copy too. Where the map has a function elsewhere than its original address, the pass rewrites it there, as
    for check-relocation.py's moved link. It reads the linker's own section table, so it runs before the header.
-4. **header** (fix-pe-header.py): the game's headers, config/pe-header.bin, which the dump has and no linker writes.
+5. **header** (fix-pe-header.py): the game's headers, config/pe-header.bin, which the dump has and no linker writes.
    They describe the original's layout: where the link's sections aren't at the same addresses, it says so, as the
    result can't be the game's.
-5. **truncate**: the file ends where the game's headers say its last section does, which drops the uninitialised data
+6. **truncate**: the file ends where the game's headers say its last section does, which drops the uninitialised data
    ld writes into the file. LINK doesn't write it.
 
 --compact compares each rewritten slot with deps/compact/gta_sa_compact.exe's, when it's there, so a wrong one is
@@ -184,6 +186,40 @@ def delay_names(output):
     return f"wrote asm/'s padding of the delay-load names at file offset {at:#x} ({len(pads)} bytes)"
 
 
+def debug_records(output):
+    """Zeroes the link's /DEBUG records, as the original's are (#3736): the debug directory, which LINK 7.0 puts first
+    in the .rdata group (858380, 0x1c bytes), and what its entries point to, the CodeView record (RSDS, the GUID, the
+    age and the PDB's path, 88df44, 0x6c with its padding). The header pass gives the game's data directory, which has
+    no debug directory. ld's link has none, so it changes nothing there. Returns what it did."""
+    with open(output, "rb") as f:
+        image = bytearray(f.read())
+    pe = struct.unpack_from("<I", image, 0x3c)[0]
+    count = struct.unpack_from("<H", image, pe + 6)[0]
+    optional = pe + 24
+    table = optional + struct.unpack_from("<H", image, pe + 20)[0]
+    rva, size = struct.unpack_from("<II", image, optional + 96 + 8 * 6)
+    if not size:
+        return "no debug directory"
+
+    def offset(address):
+        for i in range(count):
+            virtual_size, virtual, raw_size, raw = struct.unpack_from("<IIII", image, table + i * 40 + 8)
+            if virtual <= address < virtual + max(virtual_size, raw_size):
+                return address - virtual + raw
+        sys.exit(f"debug records: {address:#x} isn't in any section")
+
+    at = offset(rva)
+    records = 0
+    for entry in range(at, at + size, 28):
+        length, _, pointer = struct.unpack_from("<III", image, entry + 16)
+        image[pointer : pointer + length] = bytes(length)
+        records += length
+    image[at : at + size] = bytes(size)
+    with open(output, "wb") as f:
+        f.write(image)
+    return f"zeroed the debug directory ({size:#x} bytes) and its records ({records:#x} bytes)"
+
+
 def run(linked, path_map, output, rewritten, compact=None, folders=(), log=print, keep_going=False, header=True):
     """The passes, from linked (with its map) to output. rewritten has the SecuROM pass's rows by address (empty, or
     None, for none). Returns why the pass couldn't rewrite a function, for those it couldn't. A pass that refuses the
@@ -201,6 +237,9 @@ def run(linked, path_map, output, rewritten, compact=None, folders=(), log=print
         shutil.copyfile(linked, output)
     result = delay_names(output)
     if not result.endswith("already"):
+        log(result)
+    result = debug_records(output)
+    if not result.startswith("no "):
         log(result)
     failed = {}
     if rewritten:

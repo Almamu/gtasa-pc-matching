@@ -447,7 +447,7 @@ const float TEXELOFFSET = 0.5f;
 
 RwRaster *CShadowCamera::RasterResample(RwRaster *pSourceRaster)
 {
-    if (m_pShadowCamera == NULL)
+    if (!m_pShadowCamera)
         return NULL;
 
     RwRaster *destRaster = GetRwRenderRaster();

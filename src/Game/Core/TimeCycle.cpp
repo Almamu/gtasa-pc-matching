@@ -331,49 +331,49 @@ void CTimeCycle::FindTimeCycleBox(CVector vec, CTimeCycleBox **ppCurrentTCB, flo
             continue;
         if (bFarClip && pTestTCBox->m_farClip == 0)
             continue;
-        if (pTestTCBox == pAlreadyFoundBox)
-            continue;
-
-        float range = pTestTCBox->m_range;
-        if (!(pTestTCBox->m_bBox.m_vecMin.x - range <= vec.x && pTestTCBox->m_bBox.m_vecMin.y - range <= vec.y &&
-              pTestTCBox->m_bBox.m_vecMin.z - range / 3.0f <= vec.z && pTestTCBox->m_bBox.m_vecMax.x + range >= vec.x &&
-              pTestTCBox->m_bBox.m_vecMax.y + range >= vec.y && pTestTCBox->m_bBox.m_vecMax.z + range / 3.0f >= vec.z))
-            continue;
-
-        float DistX, DistY, DistZ;
-        if (vec.x > pTestTCBox->m_bBox.m_vecMax.x)
-            DistX = vec.x - pTestTCBox->m_bBox.m_vecMax.x;
-        else if (vec.x < pTestTCBox->m_bBox.m_vecMin.x)
-            DistX = pTestTCBox->m_bBox.m_vecMin.x - vec.x;
-        else
-            DistX = 0.0f;
-        if (vec.y > pTestTCBox->m_bBox.m_vecMax.y)
-            DistY = vec.y - pTestTCBox->m_bBox.m_vecMax.y;
-        else if (vec.y < pTestTCBox->m_bBox.m_vecMin.y)
-            DistY = pTestTCBox->m_bBox.m_vecMin.y - vec.y;
-        else
-            DistY = 0.0f;
-        if (vec.z > pTestTCBox->m_bBox.m_vecMax.z)
-            DistZ = vec.z - pTestTCBox->m_bBox.m_vecMax.z;
-        else if (vec.z < pTestTCBox->m_bBox.m_vecMin.z)
-            DistZ = pTestTCBox->m_bBox.m_vecMin.z - vec.z;
-        else
-            DistZ = 0.0f;
-        DistZ *= 3.0f;
-
-        float Distance = CMaths::Sqrt(DistX * DistX + DistY * DistY + DistZ * DistZ);
-        if (Distance <= 0.0f)
+        if (pTestTCBox != pAlreadyFoundBox)
         {
-            *ppCurrentTCB = pTestTCBox;
-            *pBoxStrength = 1.0f;
-        }
-        else
-        {
-            float Strength = 1.0f - Distance / range;
-            if (Strength > *pBoxStrength)
+            float range = pTestTCBox->m_range;
+            if (pTestTCBox->m_bBox.m_vecMin.x - range <= vec.x && pTestTCBox->m_bBox.m_vecMin.y - range <= vec.y &&
+                pTestTCBox->m_bBox.m_vecMin.z - range / 3.0f <= vec.z && pTestTCBox->m_bBox.m_vecMax.x + range >= vec.x &&
+                pTestTCBox->m_bBox.m_vecMax.y + range >= vec.y && pTestTCBox->m_bBox.m_vecMax.z + range / 3.0f >= vec.z)
             {
-                *ppCurrentTCB = pTestTCBox;
-                *pBoxStrength = Strength;
+                float DistX, DistY, DistZ;
+                if (vec.x > pTestTCBox->m_bBox.m_vecMax.x)
+                    DistX = vec.x - pTestTCBox->m_bBox.m_vecMax.x;
+                else if (vec.x < pTestTCBox->m_bBox.m_vecMin.x)
+                    DistX = pTestTCBox->m_bBox.m_vecMin.x - vec.x;
+                else
+                    DistX = 0.0f;
+                if (vec.y > pTestTCBox->m_bBox.m_vecMax.y)
+                    DistY = vec.y - pTestTCBox->m_bBox.m_vecMax.y;
+                else if (vec.y < pTestTCBox->m_bBox.m_vecMin.y)
+                    DistY = pTestTCBox->m_bBox.m_vecMin.y - vec.y;
+                else
+                    DistY = 0.0f;
+                if (vec.z > pTestTCBox->m_bBox.m_vecMax.z)
+                    DistZ = vec.z - pTestTCBox->m_bBox.m_vecMax.z;
+                else if (vec.z < pTestTCBox->m_bBox.m_vecMin.z)
+                    DistZ = pTestTCBox->m_bBox.m_vecMin.z - vec.z;
+                else
+                    DistZ = 0.0f;
+                DistZ *= 3.0f;
+
+                float Distance = CMaths::Sqrt(DistX * DistX + DistY * DistY + DistZ * DistZ);
+                if (Distance <= 0.0f)
+                {
+                    *ppCurrentTCB = pTestTCBox;
+                    *pBoxStrength = 1.0f;
+                }
+                else
+                {
+                    float Strength = 1.0f - Distance / range;
+                    if (Strength > *pBoxStrength)
+                    {
+                        *ppCurrentTCB = pTestTCBox;
+                        *pBoxStrength = Strength;
+                    }
+                }
             }
         }
     }

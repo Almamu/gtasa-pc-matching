@@ -1,4 +1,4 @@
 address,source,symbol,size,fill
 870e08,src/Game/Task/cover.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
 8a5430,src/Game/Task/cover.cpp,_$S2,28,00
-c197a4,src/Game/Task/cover.cpp,?m_NumPoints@CCover@@2HA,2844,00
+c197a0,src/Game/Task/cover.cpp,?bRenderCoverPoints@CCover@@2_NA,2848,00
