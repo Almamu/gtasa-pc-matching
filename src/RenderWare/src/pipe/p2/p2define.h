@@ -67,8 +67,5 @@ void *StalacTiteAlloc(RwUInt32 size);
 void *StalacMiteAlloc(RwUInt32 size);
 RwUInt32 PipelineCalcNumUniqueClusters(RxPipeline *pipeline);
 
-/* defined in p2core.c */
-RxPipelineNode *PipelineNodeDestroy(RxPipelineNode *node, RxPipeline *pipeline);
-
 /* defined in p2dep.c */
 RwUInt32 _rxChaseDependencies(RxPipeline *pipeline);

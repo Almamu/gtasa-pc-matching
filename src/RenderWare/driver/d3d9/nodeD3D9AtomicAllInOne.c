@@ -1,4 +1,5 @@
 #include "D3D9pipe.h"
+#include "d3d9vertexshader.h"
 #include <rpcriter.h>
 
 /* The file's RCS id, which the exe holds with these bytes */
