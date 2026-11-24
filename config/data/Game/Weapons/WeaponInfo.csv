@@ -44,4 +44,4 @@ address,source,symbol,size,fill
 872e94,src/Game/Weapons/WeaponInfo.cpp,??_C@_0N@GIGIKEED@BRASSKNUCKLE?$AA@,16,00
 8a59bc,src/Game/Weapons/WeaponInfo.cpp,_$S2,28,00
 8d6150,src/Game/Weapons/WeaponInfo.cpp,?ms_aWeaponNames@CWeaponInfo@@2PAPADA,196,00
-c8a8a8,src/Game/Weapons/WeaponInfo.cpp,?ms_aWeaponAimOffsets@CWeaponInfo@@2PAUtAnimAimOffsets@@A,9492,00
+c8a8a8,src/Game/Weapons/WeaponInfo.cpp,?ms_aWeaponAimOffsets@CWeaponInfo@@2PAUtAnimAimOffsets@@A,9488,00

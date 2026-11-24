@@ -1,3 +1,7 @@
+#pragma hdrstop
+// the game's "Create Precompiled Header" file: /Yc with no name makes the precompiled header (the forced include) at
+// the pragma above and compiles the rest of this file without it, which gives its .bss the original's order
+// (tools/build.py's PCH_CREATOR, docs/decompiling.md#linking-with-link-70)
 #include "../skeleton/skeleton.h"
 #include "../Core/Pad.h"
 #include "../Core/controllerconfig.h"
@@ -7,6 +11,9 @@
 // WeaponInfo.cpp's initialisers and these; protCheck.cpp, next in link order, reads neither header, as in Android's
 #include "../Vehicles/handlingMgr.h"
 #include "../FrontEnd/Frontend.h"
+
+// Android's (event.cpp:6); nothing on PC reads it
+RwInt32 LastFiveKeyPresses[5];
 
 // PC's, not in Android's event.cpp: a key goes into CPad::TempKeyState, and with pad one mapped to pad two the letter
 // keys drive pad two's PCTempKeyState. Not static, as KeyboardHandler calls them with the standard convention.

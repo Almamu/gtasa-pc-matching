@@ -2732,6 +2732,9 @@
     <ClInclude Include="..\..\src\RenderWare\plugin\skin2\bsplit.h">
       <Filter>src\RenderWare\plugin\skin2</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\src\RenderWare\plugin\skin2\d3d9\rpplugin.h">
+      <Filter>src\RenderWare\plugin\skin2\d3d9</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\src\RenderWare\plugin\skin2\d3d9\skind3d9.h">
       <Filter>src\RenderWare\plugin\skin2\d3d9</Filter>
     </ClInclude>
@@ -2798,8 +2801,26 @@
     <ClInclude Include="..\..\src\RenderWare\src\plcore\resmem.h">
       <Filter>src\RenderWare\src\plcore</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\src\RenderWare\tool\anim\rpplugin.h">
+      <Filter>src\RenderWare\tool\anim</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\src\RenderWare\tool\anim\rtanim.h">
       <Filter>src\RenderWare\tool\anim</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\RenderWare\tool\bmp\rpplugin.h">
+      <Filter>src\RenderWare\tool\bmp</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\RenderWare\tool\dict\rpplugin.h">
+      <Filter>src\RenderWare\tool\dict</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\RenderWare\tool\png\rpplugin.h">
+      <Filter>src\RenderWare\tool\png</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\RenderWare\tool\quat\rpplugin.h">
+      <Filter>src\RenderWare\tool\quat</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\RenderWare\tool\slerp\rpplugin.h">
+      <Filter>src\RenderWare\tool\slerp</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\RenderWare\world\baclump.h">
       <Filter>src\RenderWare\world</Filter>
@@ -2810,8 +2831,14 @@
     <ClInclude Include="..\..\src\RenderWare\world\baworobj.h">
       <Filter>src\RenderWare\world</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\src\RenderWare\world\pipe\p2\mbr\rpplugin.h">
+      <Filter>src\RenderWare\world\pipe\p2\mbr</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\src\RenderWare\world\pipe\p2\mbr\wrldpipe.h">
       <Filter>src\RenderWare\world\pipe\p2\mbr</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\RenderWare\world\rpplugin.h">
+      <Filter>src\RenderWare\world</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

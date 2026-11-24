@@ -3791,7 +3791,7 @@ pch2 measured both for each header (on e157a57f5): every game unit compiled unde
 (or in), given by `GTASA_PCH_FILE`; its own functions out of place as `link7.py --compare` counts them, with each unit
 that comes out worse given `reorder.py --dry-run` under that list; and its `.bss` symbols against the matching build's
 map. The current list has 827 functions out of place in the game's units, 215 units in order and 2 `.bss` symbols
-out of place (event.cpp's).
+out of place (event.cpp's, since from source as the `/Yc` unit's: yc, 2026-11-24).
 
 | header out | functions out of place (best orders) | `.bss` out of place | order says | `.bss` says |
 |-|-|-|-|-|
@@ -3869,7 +3869,7 @@ and `/FI` all give bucket order.
   relocations, 3649 of them. Out of place: 1521 in 267 units without `/Yu`, 85 with an empty precompiled header, 40
   with the list.
 - **The header constants.** Camera.h's and handlingMgr.h's six are in include order in 229 of the 230 units that have
-  them, which only `/Yu` gives. Only event.cpp has the bucket order.
+  them, which only `/Yu` gives. Only event.cpp has the bucket order: it's the unit that makes the header (`/Yc`).
 - **The function order.** It's the same with no precompiled header as with an empty one, in every unit, and so are
   the inline copies. It says which headers' inlines were held back, never whether `/Yu` was used.
 
@@ -4123,7 +4123,7 @@ passes, the header's too (build/link7/gta_sa_full.exe):
 | IAT, delay names and SecuROM passes | the dump's IAT applies; 2 padding bytes; 204 of 204 functions rewritten |
 | `.text` | the original's to 8370d0 (LIBCMT's mbtoupr.obj, 2 early), then the last thunks; the funclets 0x10 early (since pad's stand-in LIBCMT, all of it the original's, below) |
 | `.rdata`, `.data` | every input the original's, pointers aside (the EH tables' to the funclets, `.CRT$X*`'s to the initialisers) |
-| `.bss` | the original's but for fluff.cpp's -8 (c6e988) and asm/'s event.cpp data (c8cdbc -0xc, protCheck.cpp +0x10 after it) |
+| `.bss` | the original's but for fluff.cpp's -8 (c6e988) and asm/'s event.cpp data (c8cdbc -0xc, protCheck.cpp +0x10 after it); both from source since (fin, yc), every `.bss` object at the original's address |
 | `_rwcseg`, `_TEXT_HA`, `_rwdseg`, `.rsrc` | the original's |
 | `.reloc`, TLS, load configuration, debug | none, as the original's |
 
@@ -4151,7 +4151,7 @@ event.cpp's `.bss` from source (docs/data-left.md; the original's section starts
   on the machine defines `__mbctoupper` (the installer's ATLMINCRT.LIB and SDKNAMES.LIB don't; neither does
   QuickTime's library). What fits is a mbtoupr.obj whose `.text` is 4- to 16-aligned: another build of the member
   than the VS.NET 2002 installer's.
-- *event.cpp's `.bss`* can't come from source yet. Under the precompiled header, cl orders its six header constants
+- *event.cpp's `.bss`* can't come from source yet (it does since: event.cpp is the `/Yc` unit, below). Under the precompiled header, cl orders its six header constants
   MIN, 1_50, 100_3_6, GA, G_fGravity, GV. The original's GA, MIN, 1_50, 100_3_6, GV, G_fGravity is what event.cpp
   gives without it (crS, docs/symptoms/2026-11-21-0831), and the build has no per-file setting for that.
   `LastFiveKeyPresses` alone can't move either: it would share event.obj's one `.bss` section with the constants.
@@ -4182,7 +4182,7 @@ event.cpp's `.bss` from source (docs/data-left.md; the original's section starts
     file "Create Precompiled Header" (`/Yc`) and every other "Use" (`/Yu`). It is a property of that file in the
     .vcproj, but every project with a precompiled header has exactly one, and build.py's today is a unit of its own
     (`PCH_UNIT`, ide/vs2002/precompiled.cpp). Nothing says why the original's was event.cpp.
-  - *Proposed, for the maintainer:* build.py makes the game's C++ precompiled header from src/Game/win/event.cpp,
+  - *Proposed, for the maintainer (decided 2026-11-24, landed by yc: see below):* build.py makes the game's C++ precompiled header from src/Game/win/event.cpp,
     with `#pragma hdrstop` as its first line, by `/Yc` with no name, and that compile is event.obj. The C header
     stays made from build.py's own unit. gen-ide's vs2002 game.vcproj then gives event.cpp "Create" in place of
     precompiled.cpp. Then event.cpp's `.bss` comes from source as above. If the precompiled header's cache key
@@ -4190,6 +4190,32 @@ event.cpp's `.bss` from source (docs/data-left.md; the original's section starts
     shared one from `PCH_UNIT` and compile event.cpp `/Yc` into a header of its own, the same text with the same
     result. The measurement is the branch `fin-event-yc`, which has no pull request: it compiles event.cpp `/Yc`
     through an environment variable, for the measurement only.
+- *event.cpp is the game's "Create Precompiled Header" file (maintainer, 2026-11-24; yc, #3736).* One project-wide
+  setting, as every VS precompiled-header project has exactly one create file, not a per-file flag.
+  - *build.py:* `PCH_CREATOR` is src/Game/win/event.cpp. It's compiled with `/FI` of the header, `/Yc` with no name
+    and `/Fp` into its own folder, through the `#pragma hdrstop` that is its first line, and that compile is
+    event.obj: `compile_source` moves the `.pch` it makes into build/pch, and when a `/Yu` unit needs a header
+    that isn't there yet, `pch_flags` gets it by compiling event.cpp (whose object goes into the compile cache, so
+    the build's event.obj is that compile's). Every compile that makes a header holds `pch_lock` (a thread lock and
+    a lock on build/pch/pch.lock, for every process of the worktree): event.cpp compiles one at a time, in a folder
+    of its own (`compile_creator`), and a `.pch` goes into build/pch only if none is there, never replacing one a
+    cl may have open (Windows can't). `PCH_UNIT` only makes the C header now (a C file can't use C++'s;
+    `#ifdef __cplusplus` leaves it empty), and bss-order.py's experiments.
+  - *The cache key* of the C++ header (`pch_digest(".cpp")`) is the header's text, what its includes reach and
+    event.cpp up to its `#pragma hdrstop` line (with what that part includes): `/Yc` snapshots the compile at the
+    pragma, so editing the rest of event.cpp recompiles event.cpp only. Measured: a header made from a unit with
+    another body after the pragma gives PedGroup.cpp, entryexits.cpp, ColStore.cpp, Camera.cpp, Clock.cpp, osw.cpp
+    and Stats.cpp the build's sections and symbols, debug sections aside (the `.pch` bytes themselves differ from one
+    compile to the next, so they can't be compared). C's key is what it was.
+  - *Source:* Android's `RwInt32 LastFiveKeyPresses[5]` after the includes, asm/'s bss/00c8cdbc file, its
+    config/link.txt line and event.csv's six `__local_` aliases gone, a config/data row at c8cdb8 (48 bytes, the
+    whole of event.obj's `.bss`), WeaponInfo.cpp's room 9488. event.obj's `.bss` (bss-order.py): LastFiveKeyPresses,
+    GA, MIN, 1_50, 100_3_6, GV, G_fGravity, the original's.
+  - *Under LINK* (`link7.py --emulate-order --emulate-copies --compare`): `.bss` 240 of 240 objects laid out as the
+    original's, 0 displaced, and the only drift point is MD5Init's first row.
+  - *IDE:* gen-ide.py's vs2002 game.vcproj gives src\Game\win\event.cpp "Create Precompiled Header" (`/Yc` with no
+    name, into gtasa.pch) and has no precompiled.cpp; precompiled_c.c stays the C header's. The NMake projects run
+    build.py, so they follow it.
 - *LIBCMT's 2 bytes, what would give them (fin).* strupr.obj's and mbtoupr.obj's `.text` are COMDATs (LIBCMT is
   built `/Gy`): flags 60101020, 1-aligned. strupr.obj's code ends at 8370ce, which is 2-aligned, so mbtoupr.obj's
   code comes at 8370d0 only if its `.text` is 4-, 8- or 16-aligned, or if something with an empty `.text` aligned

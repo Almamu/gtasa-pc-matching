@@ -332,6 +332,9 @@
 				<Filter
 					Name="d3d9">
 					<File
+						RelativePath="..\..\src\RenderWare\plugin\skin2\d3d9\rpplugin.h">
+					</File>
+					<File
 						RelativePath="..\..\src\RenderWare\plugin\skin2\d3d9\skind3d9.c">
 						<FileConfiguration
 							Name="NonMatching|Win32">
@@ -1015,6 +1018,9 @@
 			<Filter
 				Name="anim">
 				<File
+					RelativePath="..\..\src\RenderWare\tool\anim\rpplugin.h">
+				</File>
+				<File
 					RelativePath="..\..\src\RenderWare\tool\anim\rtanim.c">
 					<FileConfiguration
 						Name="NonMatching|Win32">
@@ -1032,6 +1038,9 @@
 			<Filter
 				Name="bmp">
 				<File
+					RelativePath="..\..\src\RenderWare\tool\bmp\rpplugin.h">
+				</File>
+				<File
 					RelativePath="..\..\src\RenderWare\tool\bmp\rtbmp.c">
 					<FileConfiguration
 						Name="NonMatching|Win32">
@@ -1045,6 +1054,9 @@
 			</Filter>
 			<Filter
 				Name="dict">
+				<File
+					RelativePath="..\..\src\RenderWare\tool\dict\rpplugin.h">
+				</File>
 				<File
 					RelativePath="..\..\src\RenderWare\tool\dict\rtdict.c">
 					<FileConfiguration
@@ -1060,6 +1072,9 @@
 			<Filter
 				Name="png">
 				<File
+					RelativePath="..\..\src\RenderWare\tool\png\rpplugin.h">
+				</File>
+				<File
 					RelativePath="..\..\src\RenderWare\tool\png\rtpng.c">
 					<FileConfiguration
 						Name="NonMatching|Win32">
@@ -1074,6 +1089,9 @@
 			<Filter
 				Name="quat">
 				<File
+					RelativePath="..\..\src\RenderWare\tool\quat\rpplugin.h">
+				</File>
+				<File
 					RelativePath="..\..\src\RenderWare\tool\quat\rtquat.c">
 					<FileConfiguration
 						Name="NonMatching|Win32">
@@ -1087,6 +1105,9 @@
 			</Filter>
 			<Filter
 				Name="slerp">
+				<File
+					RelativePath="..\..\src\RenderWare\tool\slerp\rpplugin.h">
+				</File>
 				<File
 					RelativePath="..\..\src\RenderWare\tool\slerp\rtslerp.c">
 					<FileConfiguration
@@ -1118,6 +1139,9 @@
 									CommandLine="&quot;..\..\deps\vc6\BIN\CL.EXE&quot; /nologo /c /O2 /Gy /GX /MT /G5 /Ob2 /DNONMATCHING /X /I&quot;..\..\src&quot; /I&quot;..\..\deps\rw36\RW36\Graphics\rwsdk\include\d3d9&quot; /I&quot;..\..\deps\vc7\INCLUDE&quot; /I&quot;..\..\deps\vc7\PLATFORMSDK\Include&quot; /I&quot;..\..\deps\dx90bsdk\sdk\Include&quot; /Fo&quot;$(IntDir)\src_RenderWare_world_pipe_p2_mbr_native.obj&quot; &quot;$(InputPath)&quot;"
 									Outputs="$(IntDir)\src_RenderWare_world_pipe_p2_mbr_native.obj"/>
 							</FileConfiguration>
+						</File>
+						<File
+							RelativePath="..\..\src\RenderWare\world\pipe\p2\mbr\rpplugin.h">
 						</File>
 						<File
 							RelativePath="..\..\src\RenderWare\world\pipe\p2\mbr\wrldpipe.c">
@@ -1276,6 +1300,9 @@
 			</File>
 			<File
 				RelativePath="..\..\src\RenderWare\world\baworobj.h">
+			</File>
+			<File
+				RelativePath="..\..\src\RenderWare\world\rpplugin.h">
 			</File>
 		</Filter>
 	</Files>

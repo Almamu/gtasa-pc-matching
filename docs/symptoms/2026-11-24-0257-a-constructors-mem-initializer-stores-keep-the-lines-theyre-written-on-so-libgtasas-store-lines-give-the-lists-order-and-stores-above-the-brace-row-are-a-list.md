@@ -12,20 +12,20 @@ the original's text order of the list, and a store on a line above the `{` row (
 also sits) can only be a list entry. ord2 (#4012) put 89 constructors in that order, all with the same bytes. Each row
 below was re-read:
 
-- **A list in another order.** `CTaskSimpleSitDown::CTaskSimpleSitDown` (631030) has the
-  base constructor at 1307:3, then `m_bIsFinished` (`strb [r0, #9]`) at 1308:3, `m_pAnim` (`str [r0, #0xc]`) at 1309:3
-  and `m_sitOnStep` (`strb [r0, #8]`) at 1310:3, with the vtable store on the `{` row 1311:1. The members are declared
-  `m_sitOnStep, m_bIsFinished, m_pAnim`, so the list's text order is the only thing the lines can show. It's now
-  `m_bIsFinished(false), m_pAnim(NULL), m_sitOnStep(sitOnStep)` (TaskBasic.cpp:734-738). 47 lists were reordered like
-  this, in 13 Task files and PedAttractor.cpp.
+- **A list in another order.** `CTaskSimpleSitDown::CTaskSimpleSitDown` (631030) has the base constructor at 1307:3,
+  then `m_bIsFinished` (`strb [r0, #9]`) at 1308:3, `m_pAnim` (`str [r0, #0xc]`) at 1309:3 and `m_sitOnStep` (`strb [r0,
+  #8]`) at 1310:3, with the vtable store on the `{` row 1311:1. The members are declared `m_sitOnStep, m_bIsFinished,
+  m_pAnim`, so the list's text order is the only thing the lines can show. It's now `m_bIsFinished(false),
+  m_pAnim(NULL), m_sitOnStep(sitOnStep)` (TaskBasic.cpp:738-743, after bse put the base first). 47 lists were reordered
+  like this, in 13 Task files and PedAttractor.cpp.
 - **Body stores that were a list.** `CEventVehicleCollision::CEventVehicleCollision` has its eight member stores on
   1043:3 to 1050:3, all above the `{` row at 1051:1, and CEvent's inlined constructor's two stores on 48:3 and 49:3.
-  So both are lists (Events.cpp:102-105, 376-387). 42 constructors' leading body stores moved into a list this way:
+  So both are lists (Events.cpp:102-105, 378-389). 42 constructors' leading body stores moved into a list this way:
   CEvent and 34 more in Events.cpp, and seven Task constructors. Moving them changed no cl 13 byte in any of the 42,
   bit-fields included.
 - **A body store at the list's end.** `CTaskComplexAvoidEntity::CTaskComplexAvoidEntity` has its stores on 4060 to 4065
   and `{` on 4066. The last line, 4065:3, is the store our body made, `m_bDoingIK = false;`, so it joined the list as
-  the last entry (TaskGoTo.cpp:2630-2637).
+  the last entry (TaskGoTo.cpp:2536-2543).
 
 Entries with no row of their own, because their stores merged or there are none, take the list's free lines in our
 existing order. Their order isn't evidenced either way. A list whose rows fall outside the lines just above the `{`, or
@@ -74,3 +74,21 @@ inlined base's call line, and mil2 (#4042) found the `{ Init(); }` bodies. Both 
 mil2 also landed aud41's seven base-call leads and mil's three waiting on #4017 (ProstituteSolicit's 19 body stores
 into the list, Facial's two list entries into the body, HoldEntity's list order). Use rsw12's whole-definition splice
 for any list form: splx.py and splxf.py splice only the body, so the list stays Android's (aud41).
+
+**Byte-different splices still give the lines: pair the stores by member offset (mil3, #4055).** Where the splice's
+bytes differ from libGTASA's (a PC-only value, a mobile edit), the rows can't be paired by code offset. mil3 aligned
+the two instruction streams on their equal runs and then paired each store by its `[reg, #imm]`, the member's offset.
+An `stm` or `strd` that merges two members hides one of them, so read those from the listing by hand. mil3 landed four
+constructors this way, all with the same cl 13 bytes:
+
+- `CColModel::CColModel` (40fb60, decl 406) stores `m_pColData` (`str [r0, #0x2c]`) at 407:2, `m_level` (`strb [r0,
+  #0x28]`) at 408:2 and reads the bit-field byte at 409:2, all above the `{` at 411. So those three are a list, and
+  `m_useSingleAlloc` takes the free line 410. `m_deleteUncompressed` stays in the body, as libGTASA's row at 413:23
+  is that line's `=`. PC sets it to `true` where mobile clears it, which is why the bytes differ (ColModel.cpp:474-482).
+- `CAEDataStream`, `CTaskSimpleClimb` and `CTaskSimpleSwim` lists now follow libGTASA's store lines
+  (AEDataStream.cpp:190-200). libGTASA's extra last line in CAEDataStream is mobile's `m_pHeader`.
+
+The other 15 byte-different splices were already in libGTASA's order. `CTaskComplexWander` and `CPed`, left as leads
+above, are settled by their inlined constructors' call lines, in
+[the inlined constructors file](2026-11-24-0551-an-inlined-constructors-call-line-shows-how-a-constructor-was-written-decl-plus-0-is-an-implicit-base-a-list-line-an-explicit-one-and-a-same-class-init-at-decl-plus-2-a-body-of-init.md).
+mil3's kit is `~/.cache/gtasa-pc/fm/mil3/kit/` (`alscan.py` does the alignment and pairing).

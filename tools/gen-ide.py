@@ -13,7 +13,7 @@ Build, Rebuild and Clean run ide/ide.cmd, which runs tools/ide.py. All have a Ma
   the installed Visual Studio's own platform toolset, which an NMake project only needs to load);
 - ide/vs2002/: VS.NET 2002's native solution (#3739), formats 7.00 as its installer's samples and wizards have them:
   gtasa.sln, game.vcproj (a static library VS.NET 2002's cl 13 compiles with build.py's flags and precompiled
-  header, whose units precompiled.cpp and precompiled_c.c it writes too), renderware.vcproj (a Utility project, VC6
+  header, made by event.cpp for C++ and by precompiled_c.c, which it writes too, for C), renderware.vcproj (a Utility project, VC6
   from deps/ as a custom build step per file) and gtasa.vcproj (a Makefile project: link7.py links their objects in
   NonMatching; Matching is the matching build for now, #3736).
 
@@ -276,10 +276,12 @@ FROM_VS2002 = UP
 VS2002_INCLUDES = [r"src", r"deps\rw36\RW36\Graphics\rwsdk\include\d3d9", r"deps\vc7\INCLUDE",
                    r"deps\vc7\PLATFORMSDK\Include", r"deps\dx90bsdk\sdk\Include"]
 # the precompiled header as build.py makes it (pch_flags): /Yc with no name of a unit that stops at #pragma hdrstop
-# right after the forced include (build.PCH_UNIT), one for C++ and one for C, and /FI and /Yu of it in every other game
-# file
+# right after the forced include, and /FI and /Yu of it in every other game file. C++'s unit is event.cpp, the game's
+# "Create Precompiled Header" file (build.PCH_CREATOR); C's is one this writes (build.PCH_UNIT's), as a C file can't
+# use C++'s
 PCH_THROUGH = "Game/precompiled.h"
-PCH_UNITS = {".cpp": ("precompiled.cpp", "gtasa.pch"), ".c": ("precompiled_c.c", "gtasa_c.pch")}
+PCH_CREATOR = ("src\\Game\\win\\event.cpp", "gtasa.pch")
+PCH_UNITS = {".c": ("precompiled_c.c", "gtasa_c.pch")}
 PCH_UNIT_TEXT = ("// What VS.NET 2002 makes the game's precompiled header from (/Yc of the forced include {through}, through"
                  " the\n// pragma), as tools/build.py does (pch_flags). Written by tools/gen-ide.py.\n#pragma hdrstop\n")
 VC6_CL = r"deps\vc6\BIN\CL.EXE"
@@ -394,7 +396,7 @@ def vs2002(paths):
         ("EnableFunctionLevelLinking", "TRUE"),  # /Gy
         ("UsePrecompiledHeader", "3"),  # /Yu
         ("PrecompiledHeaderThrough", PCH_THROUGH),
-        ("PrecompiledHeaderFile", "$(IntDir)/" + PCH_UNITS[".cpp"][1]),
+        ("PrecompiledHeaderFile", "$(IntDir)/" + PCH_CREATOR[1]),
         ("ForcedIncludeFiles", PCH_THROUGH),  # /FI
         ("SuppressStartupBanner", "TRUE"),  # /nologo
         ("DebugInformationFormat", "0"),
@@ -408,8 +410,9 @@ def vs2002(paths):
 
     def game_file(path):
         lower = path.lower()
-        for extension, (unit, pch) in PCH_UNITS.items():
-            if path == f"ide\\vs2002\\{unit}":
+        creators = [(PCH_CREATOR[0], PCH_CREATOR[1])] + [(f"ide\\vs2002\\{unit}", pch) for unit, pch in PCH_UNITS.values()]
+        for unit, pch in creators:
+            if path == unit:
                 # /Yc with no name (through the unit's #pragma hdrstop), into the C++ or the C precompiled header
                 return [([], [("VCCLCompilerTool", [("UsePrecompiledHeader", "1"),
                                                     ("PrecompiledHeaderThrough", ""),

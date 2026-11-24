@@ -306,6 +306,9 @@ def compile_logged(options):
             with open(os.path.join(work, "pch.cpp"), "w") as f:
                 f.write(build.PCH_UNIT.format(name="pch.h"))
             pch = ["/FIpch.h", "/Yupch.h", "/Fppch.pch"]
+            if build.is_pch_creator(options.source):
+                # the unit that makes the precompiled header (build.PCH_CREATOR) is compiled /Yc, as the build does
+                pch = [f"/FI{vc7.winpath(os.path.join(work, 'pch.h'))}", "/Yc", "/Fporder.pch"]
         command = [os.path.join(copy, "CL.EXE")] + flags + includes + pch + ["/Foorder.obj", vc7.winpath(os.path.abspath(options.source))]
         first = [os.path.join(copy, "CL.EXE")] + flags + includes + ["/Yc", "/Fppch.pch", "/Fopch.obj", "pch.cpp"]
         if not vc7.WINDOWS:
