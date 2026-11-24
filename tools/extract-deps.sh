@@ -11,10 +11,12 @@ unzip -q -o deps/rw36/RW36.zip -d deps/rw36
 # only the C/C++ toolchain, setup isn't needed
 vs="PROGRAM FILES/MICROSOFT VISUAL STUDIO .NET"
 7zz x -y -bso0 -bsp0 -odeps/vsnet2002/image deps/vsnet2002/en_vs.net_pro_full.exe \
-  "$vs/VC7/BIN/*" "$vs/VC7/INCLUDE/*" "$vs/VC7/LIB/*" "$vs/VC7/PLATFORMSDK/*" "$vs/COMMON7/IDE/MSPDB70.DLL" "$vs/COMMON7/IDE/MSOBJ70.DLL"
+  "$vs/VC7/BIN/*" "$vs/VC7/INCLUDE/*" "$vs/VC7/LIB/*" "$vs/VC7/PLATFORMSDK/*" "$vs/COMMON7/IDE/MSPDB70.DLL" "$vs/COMMON7/IDE/MSOBJ10.DLL"
 7zz e -y -bso0 -bsp0 -odeps/vsnet2002/image/runtime deps/vsnet2002/en_vs.net_pro_full.exe "WIN/SYSTEM/MSVCR70.DLL" "WIN/SYSTEM/MSVCP70.DLL"
 bin="deps/vsnet2002/image/$vs/VC7/BIN"
-cp -f deps/vsnet2002/image/runtime/*.DLL "deps/vsnet2002/image/$vs/COMMON7/IDE/MSPDB70.DLL" "$bin/"
+# LINK's /DEBUG needs MSOBJ10.DLL as well as MSPDB70.DLL (link7.py links with it, as the original was)
+cp -f deps/vsnet2002/image/runtime/*.DLL "deps/vsnet2002/image/$vs/COMMON7/IDE/MSPDB70.DLL" \
+  "deps/vsnet2002/image/$vs/COMMON7/IDE/MSOBJ10.DLL" "$bin/"
 
 7zz e -y -bso0 -bsp0 -odeps/vsnet2002/image/msi deps/vsnet2002/en_vs.net_pro_full.exe VS_SETUP.MSI
 python tools/extract-psdk.py deps/vsnet2002/image/msi/VS_SETUP.MSI "deps/vsnet2002/image/$vs/VC7/PLATFORMSDK"

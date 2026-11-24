@@ -2418,7 +2418,7 @@ void CVehicle::DoPlaneGunFireFX(CWeapon *weapon, CVector &gunOffset, CVector &ws
     if (GetVehicleType() == VEHICLE_TYPE_PLANE)
     {
         CPlane *plane = (CPlane *)this;
-        if (plane->m_GunflashFxPtrs == NULL)
+        if (!plane->m_GunflashFxPtrs)
         {
             plane->m_GunflashFxPtrs = new FxSystem_c *[GetPlaneNumGuns()];
             for (int i = 0; i < GetPlaneNumGuns(); i++)
@@ -2426,7 +2426,7 @@ void CVehicle::DoPlaneGunFireFX(CWeapon *weapon, CVector &gunOffset, CVector &ws
         }
         if (plane->m_GunflashFxPtrs)
         {
-            if (plane->m_GunflashFxPtrs[fxIndex] == NULL)
+            if (!plane->m_GunflashFxPtrs[fxIndex])
                 plane->m_GunflashFxPtrs[fxIndex] = g_fxMan.CreateFxSystem("gunflash", &offset, GetRwMatrix(), false);
 
             if (plane->m_GunflashFxPtrs[fxIndex])
@@ -2439,7 +2439,7 @@ void CVehicle::DoPlaneGunFireFX(CWeapon *weapon, CVector &gunOffset, CVector &ws
     else if (GetVehicleType() == VEHICLE_TYPE_HELI)
     {
         CHeli *heli = (CHeli *)this;
-        if (heli->m_GunflashFxPtrs == NULL)
+        if (!heli->m_GunflashFxPtrs)
         {
             heli->m_GunflashFxPtrs = new FxSystem_c *[GetPlaneNumGuns()];
             for (int i = 0; i < GetPlaneNumGuns(); i++)
@@ -2447,7 +2447,7 @@ void CVehicle::DoPlaneGunFireFX(CWeapon *weapon, CVector &gunOffset, CVector &ws
         }
         if (heli->m_GunflashFxPtrs)
         {
-            if (heli->m_GunflashFxPtrs[fxIndex] == NULL)
+            if (!heli->m_GunflashFxPtrs[fxIndex])
                 heli->m_GunflashFxPtrs[fxIndex] = g_fxMan.CreateFxSystem("gunflash", &offset, GetRwMatrix(), false);
 
             if (heli->m_GunflashFxPtrs[fxIndex])

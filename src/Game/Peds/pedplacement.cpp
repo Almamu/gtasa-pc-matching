@@ -34,40 +34,6 @@ CEntity *CPedPlacement::IsPositionClearOfCars(const CVector *pCoors)
     return CWorld::TestSphereAgainstWorld(*pCoors, 0.25f, NULL, false, true, false, false, false, false);
 }
 
-CEntity *CPedPlacement::IsPositionClearOfCars(const CPed *pPed)
-{
-    CEntity *p =
-        CWorld::TestSphereAgainstWorld(pPed->GetPosition(), 0.25f, NULL, false, true, false, false, false, false);
-    if (p)
-    {
-        CVehicle *pVehicle = (CVehicle *)p;
-
-        // the sphere test is enough for an ordinary car; anything else, or a big car, must also really collide with
-        // the ped's col model
-        if (pVehicle->GetVehicleType() != VEHICLE_TYPE_CAR)
-        {
-            if (CCollision::ProcessColModels(pPed->GetMatrix(), CModelInfo::GetColModel(pPed->GetModelIndex()),
-                                             pVehicle->GetMatrix(), CModelInfo::GetColModel(pVehicle->GetModelIndex()),
-                                             aTempPedColPts, NULL, NULL, false) == 0)
-                return NULL;
-            else
-                return p;
-        }
-        else if (pVehicle->m_nVehicleFlags.bIsBig)
-        {
-            if (CCollision::ProcessColModels(pPed->GetMatrix(), CModelInfo::GetColModel(pPed->GetModelIndex()),
-                                             pVehicle->GetMatrix(), CModelInfo::GetColModel(pVehicle->GetModelIndex()),
-                                             aTempPedColPts, NULL, NULL, false) == 0)
-                return NULL;
-            else
-                return p;
-        }
-        return p;
-    }
-
-    return NULL;
-}
-
 bool CPedPlacement::FindZCoorForPed(CVector *pCoors)
 {
     CColPoint TestColPoint;
@@ -101,4 +67,38 @@ bool CPedPlacement::FindZCoorForPed(CVector *pCoors)
     }
 
     return false;
+}
+
+CEntity *CPedPlacement::IsPositionClearOfCars(const CPed *pPed)
+{
+    CEntity *p =
+        CWorld::TestSphereAgainstWorld(pPed->GetPosition(), 0.25f, NULL, false, true, false, false, false, false);
+    if (p)
+    {
+        CVehicle *pVehicle = (CVehicle *)p;
+
+        // the sphere test is enough for an ordinary car; anything else, or a big car, must also really collide with
+        // the ped's col model
+        if (pVehicle->GetVehicleType() != VEHICLE_TYPE_CAR)
+        {
+            if (CCollision::ProcessColModels(pPed->GetMatrix(), CModelInfo::GetColModel(pPed->GetModelIndex()),
+                                             pVehicle->GetMatrix(), CModelInfo::GetColModel(pVehicle->GetModelIndex()),
+                                             aTempPedColPts, NULL, NULL, false) == 0)
+                return NULL;
+            else
+                return p;
+        }
+        else if (pVehicle->m_nVehicleFlags.bIsBig)
+        {
+            if (CCollision::ProcessColModels(pPed->GetMatrix(), CModelInfo::GetColModel(pPed->GetModelIndex()),
+                                             pVehicle->GetMatrix(), CModelInfo::GetColModel(pVehicle->GetModelIndex()),
+                                             aTempPedColPts, NULL, NULL, false) == 0)
+                return NULL;
+            else
+                return p;
+        }
+        return p;
+    }
+
+    return NULL;
 }

@@ -7,9 +7,9 @@
 
 
 CBaseModelInfo::CBaseModelInfo()
+    : m_numRefs(0),
+      m_txdIndex(-1)
 {
-    m_numRefs = 0;
-    m_txdIndex = -1;
 }
 
 void CBaseModelInfo::Init()

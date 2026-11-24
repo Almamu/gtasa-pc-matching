@@ -396,7 +396,7 @@ void CAEFrontendAudioEntity::Initialise()
 
     m_nLoadingTrackIndex = CAEAudioUtility::GetRandomNumberInRange(0, 3);
     // the loading screen music borrows the collision and weapon slots
-    AEAudioHardware.LoadSound(SND_BANK_GENRL_LOADING, 2 * m_nLoadingTrackIndex, SND_BANK_SLOT_COLLISIONS);
+    AEAudioHardware.LoadSound(SND_BANK_GENRL_LOADING, m_nLoadingTrackIndex * 2, SND_BANK_SLOT_COLLISIONS);
     AEAudioHardware.LoadSound(SND_BANK_GENRL_LOADING, 2 * m_nLoadingTrackIndex + 1, SND_BANK_SLOT_WEAPON_GEN);
 }
 

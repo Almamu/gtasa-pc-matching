@@ -834,7 +834,7 @@ bool CConversations::IsConversationAtNode(char *pName, CPed *pPed)
         return false;
 
     MakeUpperCase(pName);
-    return strcmp(pName, m_aNodes[pConv->m_CurrentNode].m_Name) == 0;
+    return !strcmp(pName, m_aNodes[pConv->m_CurrentNode].m_Name);
 }
 
 // the bytes are right but for the padding, 3 nops in the original where cl gives lea ecx, [ecx]

@@ -158,7 +158,7 @@ Int32 CAEAudioUtility::ConvertFromMSToBytes(UInt32 NumMilliseconds, UInt32 Sampl
 
     ReturnVal = (Int32)CMaths::Floor(NumMilliseconds * (SamplesPerSecond * NumChannels * 0.002f));
 
-    ReturnVal += ReturnVal % (NumChannels * 2);
+    ReturnVal += ReturnVal % (2 * NumChannels);
 
     return ReturnVal;
 }

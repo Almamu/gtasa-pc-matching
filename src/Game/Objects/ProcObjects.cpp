@@ -35,7 +35,7 @@ bool8 ProcSurfaceInfo_c::Init(char *surfaceName, char *objName, float spacing, f
 {
     m_surfaceId = g_surfaceInfos.GetSurfaceIdFromName(surfaceName);
 
-    if (CModelInfo::GetModelInfo(objName, &m_modelIndex) == NULL)
+    if (!CModelInfo::GetModelInfo(objName, &m_modelIndex))
         return false;
 
     if (minDist > 80.0f)

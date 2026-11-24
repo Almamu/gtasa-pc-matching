@@ -284,24 +284,24 @@ void CFont::LoadFontValues()
 
         sscanf(pLine, "%s", title);
 
-        if (strcmp(title, "[TOTAL_FONTS]") == 0)
+        if (!strcmp(title, "[TOTAL_FONTS]"))
         {
             pLine = CFileLoader::LoadLine(fid);
             sscanf(pLine, "%d", &num[0]);
         }
-        else if (strcmp(title, "[FONT_ID]") == 0)
+        else if (!strcmp(title, "[FONT_ID]"))
         {
             pLine = CFileLoader::LoadLine(fid);
             sscanf(pLine, "%d", &num[0]);
             font_number_in_use = num[0];
         }
-        else if (strcmp(title, "[REPLACEMENT_SPACE_CHAR]") == 0)
+        else if (!strcmp(title, "[REPLACEMENT_SPACE_CHAR]"))
         {
             pLine = CFileLoader::LoadLine(fid);
             sscanf(pLine, "%d", &num[0]);
             Size[font_number_in_use].x[208] = num[0];
         }
-        else if (strcmp(title, "[PROP]") == 0)
+        else if (!strcmp(title, "[PROP]"))
         {
             for (uint16 char_num = 0; char_num < 208; char_num += 8)
             {
@@ -312,7 +312,7 @@ void CFont::LoadFontValues()
                     Size[font_number_in_use].x[char_num + c] = num[c];
             }
         }
-        else if (strcmp(title, "[UNPROP]") == 0)
+        else if (!strcmp(title, "[UNPROP]"))
         {
             pLine = CFileLoader::LoadLine(fid);
             sscanf(pLine, "%d", &num[0]);
