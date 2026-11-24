@@ -71,13 +71,9 @@ void _rwProcessorRelease(void);
 void _rwD3D9RasterClose(void);
 void _rwD3D9VertexBufferManagerClose(void);
 void _rwD3D9Im2DRenderClose(void);
-RwBool _rwD3D9RGBToPixel(void *out, void *inOut, RwInt32 in);
-RwBool _rwD3D9PixelToRGB(void *out, void *inOut, RwInt32 in);
-RwBool _rwD3D9RasterSetFromImage(void *raster, void *image, RwInt32 flags);
-RwBool _rwD3D9ImageGetFromRaster(void *image, void *raster, RwInt32 flags);
+#include "d3d9convrt.h"
 RwBool _rwD3D9RasterDestroy(void *out, void *raster, RwInt32 in);
 RwBool _rwD3D9RasterCreate(void *out, void *raster, RwInt32 flags);
-RwBool _rwD3D9ImageFindRasterFormat(void *raster, void *image, RwInt32 flags);
 RwBool _rwD3D9TextureSetRaster(void *texture, void *raster, RwInt32 in);
 RwBool _rwD3D9RasterLock(void *pixels, void *raster, RwInt32 accessMode);
 RwBool _rwD3D9RasterUnlock(void *out, void *raster, RwInt32 in);
@@ -101,8 +97,7 @@ RwBool _rwCPUHaveSSE(void);
 RwBool _rwCPUHaveSSE2(void);
 RwBool _rwCPUHave3DNow(void);
 RwBool _rwMatrixSetMultFn(rwMatrixMultFn multMat);
-RwBool _rwVectorSetMultFn(rwVectorMultFn multPoint, rwVectorsMultFn multPoints, rwVectorMultFn multVector,
-                          rwVectorsMultFn multVectors);
+#include "../../src/plcore/bavector.h"
 void _rwIntelx86AsmMatrixMultiply(RwMatrix *dstMat, const RwMatrix *matA, const RwMatrix *matB);
 RwV3d *_rwIntelx86AsmV3dTransformPoint(RwV3d *pointOut, const RwV3d *pointIn, const RwMatrix *matrix);
 RwV3d *_rwIntelx86AsmV3dTransformPoints(RwV3d *pointsOut, const RwV3d *pointsIn, RwInt32 numPoints,
