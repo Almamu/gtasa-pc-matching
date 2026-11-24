@@ -971,20 +971,12 @@ void CPlane::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDamageEn
 // (batch3, 2026-11-18) The propeller step and the second aileron's flap offset have Android's operand orders, as
 // libGTASA's columns give them (1001: m_fEngineSpeed first; 1095: PLANE_FLAPS_MOVE_FLAP_DIST first); same bytes. With
 // them the pad is still exactly 10 (0-9 and 11-14 leave 19-1161 bytes) and the bracket still 8 bytes at +aea.
+// (unr, 2026-11-24) The pad's ten unused locals (FAKEMATCH #2371) are gone: ten values are held in used locals instead
+// (wheelRatio, fPitch, fPropStep, nModelIndex, fGearDownLiftMult, fThrottle, fUpSpeed, fAbsDotProd, fStreakAlpha,
+// nStreakId), which number the skirt DotProducts' argument temporaries as the pad did. Same bytes.
 void CPlane::PreRender()
 {
     int32 alpha = 255;
-    // FAKEMATCH (#2371): unused locals that number the skirt DotProducts' argument temporaries
-    int32 nUnused0 = 0;
-    int32 nUnused1 = 0;
-    int32 nUnused2 = 0;
-    int32 nUnused3 = 0;
-    int32 nUnused4 = 0;
-    int32 nUnused5 = 0;
-    int32 nUnused6 = 0;
-    int32 nUnused7 = 0;
-    int32 nUnused8 = 0;
-    int32 nUnused9 = 0;
     CQuaternion quat;
     CMatrix matrix;
     CVector posn;
@@ -1009,7 +1001,8 @@ void CPlane::PreRender()
         for (int32 i = 0; i < 4; i++)
         {
             float ratio = 1.0f - m_fSuspensionLength[i] / m_fLineLength[i];
-            ratio = (m_aWheelRatios[i] - ratio) / (1.0f - ratio);
+            float wheelRatio = m_aWheelRatios[i];
+            ratio = (wheelRatio - ratio) / (1.0f - ratio);
 
             pModelInfo->GetWheelPosn(i, posn, true);
             float fHeight = posn.z + pHandling->fSuspensionUpperLimit;
@@ -1028,7 +1021,8 @@ void CPlane::PreRender()
                 if (m_aWheelRatios[i] < 1.0f)
                 {
                     float fGroundNormalFwd = DotProduct(m_aWheelColPoints[i].GetNormal(), GetMatrix().GetForward());
-                    m_aWheelPitchAngles[i] = -CMaths::ASin(MIN(1.0f, MAX(-1.0f, fGroundNormalFwd)));
+                    float fPitch = CMaths::ASin(MIN(1.0f, MAX(-1.0f, fGroundNormalFwd)));
+                    m_aWheelPitchAngles[i] = -fPitch;
                 }
                 else
                     m_aWheelPitchAngles[i] *= 0.95f;
@@ -1044,7 +1038,8 @@ void CPlane::PreRender()
         nWheelOptions = 3;
     UpdateWheelMatrix(CAR_WHEEL_LF, nWheelOptions);
 
-    m_fPropellerAngle += m_fEngineSpeed * CTimer::GetTimeStep();
+    float fPropStep = m_fEngineSpeed * CTimer::GetTimeStep();
+    m_fPropellerAngle += fPropStep;
     while (m_fPropellerAngle > TWOPI)
         m_fPropellerAngle -= TWOPI;
 
@@ -1080,7 +1075,8 @@ void CPlane::PreRender()
         {
             float fExtendFlapsMult = 1.0f;
             float fExtendFlapAngle = 0.0f;
-            if (pFlyingHandling->fGearDownLiftMult > 1.0f && CMaths::Abs(m_fLGearAngle) < 1.0f &&
+            float fGearDownLiftMult = pFlyingHandling->fGearDownLiftMult;
+            if (fGearDownLiftMult > 1.0f && CMaths::Abs(m_fLGearAngle) < 1.0f &&
                 (m_aCarNodes[PLANE_GEAR_L] || m_aCarNodes[PLANE_GEAR_R]))
             {
                 fExtendFlapsMult = 1.0f + PLANE_FLAPS_LENGTH_MULT * (1.0f - CMaths::Abs(m_fLGearAngle));
@@ -1217,7 +1213,8 @@ void CPlane::PreRender()
     float fRetractAngleR = 0.0f;
     float fSecondRetractAngleL = 0.0f;
     float fSecondRetractAngleR = 0.0f;
-    switch (GetModelIndex())
+    int32 nModelIndex = GetModelIndex();
+    switch (nModelIndex)
     {
     case MODEL_RUSTLER:
         nMainGearAxis = ROT_AXIS_Y;
@@ -1285,7 +1282,8 @@ void CPlane::PreRender()
 
         if (m_nVehicleFlags.bEngineOn)
         {
-            float thrust = (m_fThrottleControl + 1.0f) * 0.5f;
+            float fThrottle = m_fThrottleControl + 1.0f;
+            float thrust = fThrottle * 0.5f;
 
             if (m_nSuspensionHydraulics >= HARRIER_NOZZLE_SWITCH_LIMIT)
                 DoHeliDustEffect(thrust, 2.0f);
@@ -1462,10 +1460,12 @@ void CPlane::PreRender()
 
     if (!m_nVehicleFlags.bIsDrowning && GetModelIndex() != MODEL_VORTEX && GetModelIndex() != MODEL_RCBARON)
     {
-        float dotProd = DotProduct(m_vecMoveSpeed, GetMatrix().GetUp()) * pFlyingHandling->fAttackLiftMult * 6400.0f;
-        dotProd = CMaths::Abs(dotProd) - 32.0f;
-        dotProd = MAX(0.0f, dotProd);
-        uint8 alpha = dotProd;
+        float fUpSpeed = DotProduct(m_vecMoveSpeed, GetMatrix().GetUp());
+        float dotProd = fUpSpeed * pFlyingHandling->fAttackLiftMult * 6400.0f;
+        float fAbsDotProd = CMaths::Abs(dotProd);
+        dotProd = fAbsDotProd - 32.0f;
+        float fStreakAlpha = MAX(0.0f, dotProd);
+        uint8 alpha = fStreakAlpha;
 
         CVector wingOffset = pModelInfo->GetPosnOnVehicle(VEHICLE_MISC_D_POSN);
         CVector wingOffset2 = wingOffset;
@@ -1473,7 +1473,8 @@ void CPlane::PreRender()
 
         CVector wingPos1 = GetMatrix() * wingOffset;
         CVector wingPos2 = GetMatrix() * wingOffset2;
-        CMotionBlurStreaks::RegisterStreak((uint32)this, 255, 255, 255, alpha, wingPos1, wingPos2);
+        uint32 nStreakId = (uint32)this;
+        CMotionBlurStreaks::RegisterStreak(nStreakId, 255, 255, 255, alpha, wingPos1, wingPos2);
 
         wingOffset.x = -wingOffset.x;
         wingOffset2.x = -wingOffset2.x;
