@@ -1123,7 +1123,8 @@ float CAEVehicleAudioEntity::GetFrequencyForDummyRev(float fRatio, float fFadeRa
         fFrequency *= AE_DROWNING_FREQ_FACTOR;
     }
 
-    // FAKEMATCH (#3818): libGTASA's fFrequency has no location after the drowning multiply, and an exact r15c splice
+    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3818).
+    // libGTASA's fFrequency has no location after the drowning multiply, and an exact r15c splice
     // of `return fFrequency * fFadeFreq;` (no store back) reproduces its list and the return row; under cl 13 that
     // form folds the drowning product into the return (fmulp) where PC stores fFrequency first, so the separate
     // assignment stays for PC's bytes
@@ -6206,7 +6207,8 @@ void CAEVehicleAudioEntity::ProcessAIHeli(cVehicleParams &vp)
     {
         if (m_PlayerEngineBank == SND_BANK_GENRL_APACHE)
         {
-            // FAKEMATCH (#2302): the bracket's node puts the frequency's push after AE_DUMMY_APACHE_VOLUME's load
+            // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2302).
+            // the bracket's node puts the frequency's push after AE_DUMMY_APACHE_VOLUME's load
             FrontVolume = (20.0f * CAEAudioUtility::AudioLog10(fSpinNormVol)) + 8.0f;
             PlayAircraftSound(AE_SOUND_AIRCRAFT_FRONT, SND_BANK_SLOT_COP_HELI, SND_GENRL_APACHE_D_APACHEDUMMY,
                               FrontVolume + AE_DUMMY_APACHE_VOLUME, Frequency);
@@ -6738,7 +6740,8 @@ void CAEVehicleAudioEntity::ProcessBoatEngine(cVehicleParams &VehicleParams)
     if (bPlayer)
         GetAccelAndBrake(VehicleParams);
 
-    // FAKEMATCH (#3473): libGTASA's DWARF has no CMaths::Min here (the vmin's rows, 8984-8985, have no inlined call);
+    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3473).
+    // libGTASA's DWARF has no CMaths::Min here (the vmin's rows, 8984-8985, have no inlined call);
     // Android's `fAngle = 1.0f - DotProduct(...);` then `fAngle = MIN(fAngle, 1.0f);` is 474 bytes off, one MIN() 498
     fAngle =
         CMaths::Min(1.0f - DotProduct(VehicleParams.pVehicle->GetMatrix().GetUp(), CVector(0.0f, 0.0f, 1.0f)), 1.0f);
@@ -6890,7 +6893,8 @@ void CAEVehicleAudioEntity::ProcessPlayerTrainBrakes(cVehicleParams &VehiclePara
 
     CTrain *pTrain = (CTrain *)VehicleParams.pVehicle;
 
-    // FAKEMATCH (#3818): libGTASA's location list starts fLinearSpeed at a constant 0 from +0x20, which Android's `float
+    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3818).
+    // libGTASA's location list starts fLinearSpeed at a constant 0 from +0x20, which Android's `float
     // fLinearSpeed = 0.0f;` with no else reproduces under r15c; this if/else gives no constant range there. Android's
     // form is 29 bytes off from +0xf under cl 13
     float fLinearSpeed;
@@ -7231,7 +7235,8 @@ void CAEVehicleAudioEntity::ProcessDummyVehicleEngine(cVehicleParams &VehiclePar
     ProcessDummyStateTransition(NewState, fRatio, VehicleParams);
 }
 
-// FAKEMATCH (#2329): the ratios' casts are bracketed: each pair is a scheduler node between the fild and the fmul,
+// Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2329).
+// the ratios' casts are bracketed: each pair is a scheduler node between the fild and the fmul,
 // which then issue a cycle apart, so the bool's `xor eax, eax` goes out ahead of the brake ratio's fmul and its `and`
 // ahead of the accel ratio's fstp, as in the original (14 bytes off without them; bracketing the quotients instead is
 // worse).
@@ -7352,7 +7357,8 @@ void CAEVehicleAudioEntity::ProcessPlayerJet(cVehicleParams &vp)
                       ((float)vp.ThisBrake) / 255.0f, fStalledVolume, fStalledFreqFactor);
 }
 
-// FAKEMATCH (#2329): the ratios' casts are bracketed as in ProcessPlayerJet: the scheduler node between the fild and
+// Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2329).
+// the ratios' casts are bracketed as in ProcessPlayerJet: the scheduler node between the fild and
 // the fmul lets the accel value's store (movsx edx, di; mov [esp+24h], edx) go out ahead of the brake ratio's fmul (6
 // bytes without).
 void CAEVehicleAudioEntity::ProcessDummyJet(cVehicleParams &vp)

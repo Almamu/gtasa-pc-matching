@@ -548,7 +548,7 @@ void CAESoundManager::PauseManually(Bool8 On)
 // `test byte ptr [m], 10h`.
 // The start-percentage loop's `GetPlayTime() * m_VirtualChannelSoundLengths[i]` multiplies two walking pointers whose
 // commute ranks are (tv number mod 4) * 4000h; unused locals move tv numbers only by 32, so it takes two float paren
-// nodes anywhere in the function (FAKEMATCH #2340) to put the lengths pointer first, as the original does.
+// nodes anywhere in the function (was FAKEMATCH #2340) to put the lengths pointer first, as the original does.
 // (solo33, 2026-11-14) Android's and the DWARF's m_ListenerVolume in place of GetListenerVolume() at the PlaySound
 // block and both arms of the last loop gives the original's order with no brackets (three paren nodes fewer), but the
 // getter's bracketed return is what copies the volume through the x87 into SetChannelVolume's argument: read directly,
@@ -779,7 +779,8 @@ void CAESoundManager::Service()
             {
                 if (m_PhysicallyPlayingSoundList[NextPotentialPhysicalSlot].m_SoundReference == -1)
                 {
-                    // FAKEMATCH (#3473): libGTASA's DWARF has SetSoundReference inlined only at 1083 and 1315, not
+                    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3473).
+                    // libGTASA's DWARF has SetSoundReference inlined only at 1083 and 1315, not
                     // here; Android's member store is 5 bytes off at +143
                     m_PhysicallyPlayingSoundList[NextPotentialPhysicalSlot].SetSoundReference(
                         m_PrioritisedSoundList[i]);
@@ -827,7 +828,8 @@ void CAESoundManager::Service()
                     if (pTempSound->GetUnpausable())
                     {
                         AEAudioHardware.SetChannelVolume(m_AudioHardwareHandle, i, pTempSound->GetListenerVolume(), FALSE);
-                        // FAKEMATCH (#2340): brackets round this product and the unpaused arm's, for C2's numbering.
+                        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2340).
+                        // brackets round this product and the unpaused arm's, for C2's numbering.
                         // (tvapply, 2026-11-15) #2579's late-temp log: the lengths pointer (tv2701 bare) is an unroller
                         // induction expression of the start-percentage loop and the sound's (tv2782) a strength
                         // reduction temp of the same loop, always 81 apart, so the original's order needs only the first
@@ -856,7 +858,7 @@ void CAESoundManager::Service()
                 else
                 {
                     AEAudioHardware.SetChannelVolume(m_AudioHardwareHandle, i, pTempSound->GetListenerVolume(), FALSE);
-                    // FAKEMATCH (#2340): see the unpausable arm
+                    // see the unpausable arm (was FAKEMATCH #2340)
                     AEAudioHardware.SetChannelFrequencyScalingFactor(
                         m_AudioHardwareHandle, i,
                         (pTempSound->GetRelativePlaybackFrequencyWithDoppler() *
