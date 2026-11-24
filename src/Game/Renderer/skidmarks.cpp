@@ -112,7 +112,7 @@ void CSkidmarks::Update()
     }
 }
 
-// Matched (asm9, 2026-11-16) with an invented part, tagged FAKEMATCH (#2732). The draft was 5 bytes off: the loop's
+// Matched (asm9, 2026-11-16); its dead block was dropped by c2t (below). The draft was 5 bytes off: the loop's
 // latch steps came SidesX, aPoints, vertex where the original has SidesX, vertex, aPoints (the steps follow each
 // stride's last address computation, so the second vertex's address has to be computed before the second SetPos reads
 // aPoints), and every form that did that (`vert + 1`, `&vert[1]`, a second pointer, `vert` reassigned) made cl unroll
@@ -126,6 +126,11 @@ void CSkidmarks::Update()
 // The cases are in the original's order (bloody, muddy, sandy, default; Android's reads the colours crossed); the
 // alpha is stored back into the Int16 Brightness before packing, and the other members are read through Android's
 // pSkidmark.
+// (c2t, 2026-11-24) The dead block is gone: the first vertex's U, stored live by index after its V (Android's
+// address form for the second vertex), keeps the loop rolled, and the latch steps and the x sum's operands come out
+// as the original's. Stored by index in its usual place (before V) it's 4 bytes longer; the second vertex's U by
+// index instead is 30-44 bytes off in every setter order (the latch), and the first vertex set wholly by index
+// differs in every order.
 void CSkidmarks::Render()
 {
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
@@ -203,8 +208,12 @@ void CSkidmarks::Render()
                 RwIm3DVertexSetPos(vert, pSkidmark->aPoints[Point].x + pSkidmark->SidesX[Point],
                                    pSkidmark->aPoints[Point].y + pSkidmark->SidesY[Point],
                                    pSkidmark->aPoints[Point].z + 0.1f);
-                RwIm3DVertexSetU(vert, 0.0f);
                 RwIm3DVertexSetV(vert, Point * 5.01f);
+                // the first vertex's U is stored by index, as Android addresses its second vertex: cl's unroller keeps
+                // a loop rolled when it stores a constant through an address computed from the counter, and through
+                // `vert` alone it copies this loop four times (c2t, 2026-11-24; was a dead debug block, FAKEMATCH
+                // #2732)
+                RwIm3DVertexSetU(&TempVertexBuffer.m_3d[Point * 2], 0.0f);
 
                 // The DWARF's one `vert` (line 506) moves on to the second vertex: libGTASA's rows for its setters
                 // (515, 516-518, 519, 520) are laid out as the first vertex's (507, 508-510, 511, 512), one line for
@@ -219,15 +228,6 @@ void CSkidmarks::Render()
                                    pSkidmark->aPoints[Point].z + 0.1f);
                 RwIm3DVertexSetU(vert, 1.0f);
                 RwIm3DVertexSetV(vert, Point * 5.01f);
-                // FAKEMATCH (#2732): a dead debug block, no code; its constant store addressed from the counter keeps
-                // cl's unroller from copying the loop four times (either vertex's store alone matches, epsites)
-                {
-                    bool bDebug = false;
-                    if (bDebug)
-                    {
-                        RwIm3DVertexSetU(&TempVertexBuffer.m_3d[Point * 2 + 1], 1.0f);
-                    }
-                }
             }
 
             LittleTest();
