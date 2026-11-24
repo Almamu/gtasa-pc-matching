@@ -544,6 +544,8 @@ const CPed *CPedGeometryAnalyser::GetNearestPed(const CVector &vPos)
 // the bottom, cl keeps bClear in bl and swaps vStart's and the counters' registers through the whole function. The
 // fRadius local loads the radius once, as the original does
 // declared in PedIntelligence.h with no body, as Android's is
+// FAKEMATCH (#4061): an inline body outside its class's header (PedIntelligence.h): with the other three such
+// getters in the class, every PedIntelligence.h reader gets 8 symbols, which Camera.cpp's 51a740 has no room for
 inline int CPedIntelligence::GetMaxNumVehiclesInRange() const
 {
     return CEntityScanner::MAX_NUM_ENTITIES;

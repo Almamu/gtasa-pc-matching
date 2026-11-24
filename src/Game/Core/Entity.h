@@ -183,8 +183,8 @@ public:
     void SetHasHitWall(bool bHitWall) { m_nFlags.bHasHitWall = bHitWall; }
     bool GetHasHitWall() const { return m_nFlags.bHasHitWall; }
     void SetCollisionProcessed(bool bCollisionProcessed) { m_nFlags.bCollisionProcessed = bCollisionProcessed; }
-    // Android declares it with no body, and libGTASA has none: Ped.cpp, which emits its copy (5de760), defines it
-    bool GetCollisionProcessed() const;
+    // Android declares it with no body; PC's out-of-line copy is Ped.cpp's (5de760)
+    bool GetCollisionProcessed() const { return m_nFlags.bCollisionProcessed; }
     void SetUsesCollision(bool bUsesCollision) { m_nFlags.bUsesCollision = bUsesCollision; }
     bool GetUsesCollision() const { return m_nFlags.bUsesCollision; }
     bool GetIsStatic() const { return m_nFlags.bIsStatic || m_nFlags.bIsStaticWaitingForCollision; }

@@ -44,13 +44,6 @@
 #include <string.h>
 #include "../Control/replay.h"
 
-// FAKEMATCH (#3382): GenericGameStorage.h's (libGTASA's DWARF has it there), out of it so that GenericGameStorage.cpp's
-// .bss has the original's order
-inline int CGenericGameStorage::GetSlot(int32 i)
-{
-    return ms_Slots[i];
-}
-
 // defined in RwCam.cpp (PC only: invented names)
 void D3DPoolsReleaseTextures(int32);
 void D3DPoolsReleaseIndexBuffers(int32);
@@ -2033,6 +2026,8 @@ void CMenuManager::ProcessMenuOptions(int8 LeftRight, bool8 *GoBackOneMenu, bool
 // Menu_MapUpdate (MobileMenuMap.cpp) took over, hence its names: zooming, moving the map and the cursor (MAP_AREA,
 // m_field70) with the keys, the pad or the mouse, the waypoint and the legend's blip menu
 // declared in Pad.h with no body, as Android's are: PC's calls are inlined, the wheel's state this frame
+// FAKEMATCH (#4061): inline bodies outside their class's header (Pad.h): in the class they cost every Pad.h reader 4
+// symbols, which Camera.cpp's 51a740 and ControllerConfig.cpp's 52fe10 have no room for
 inline bool8 CPad::GetMsWheelForward()
 {
     return NewMouseControllerState.m_bWheelMovedUp;

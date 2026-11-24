@@ -1691,12 +1691,6 @@ void CPed::ProcessBuoyancy()
 // magnitude's y*y-first order), and vecNormal.Normalise() comes once after the head-stuck test, as Android has it:
 // written in each arm it's the same code (cl merges the two calls) with one more reference to vecNormal, which is what
 // sorted the 20-byte vector slot ahead of the 8-byte one (docs/symptoms/2026-11-13-0710-code-cl-merges-*).
-// Its out-of-line copy of CEntity::GetCollisionProcessed (5de760) is emitted here.
-inline bool CEntity::GetCollisionProcessed() const
-{
-    return m_nFlags.bCollisionProcessed;
-}
-
 int32 CPed::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
 {
     float aLegLineRatios[2] = {1.0f, 1.0f};

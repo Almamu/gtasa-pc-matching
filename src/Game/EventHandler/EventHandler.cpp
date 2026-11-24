@@ -55,6 +55,8 @@
 
 // Android's PedIntelligence.h declares it with no body and libGTASA has none anywhere (line 1343), so its only user
 // defines it, where its copy is (4b85d0)
+// FAKEMATCH (#4061): an inline body outside its class's header (PedIntelligence.h): with the other three such
+// getters in the class, every PedIntelligence.h reader gets 8 symbols, which Camera.cpp's 51a740 has no room for
 inline CTask *CPedIntelligence::GetTempTaskEventResponse() const
 {
     return m_taskManager.GetTask(TASK_PRIORITY_EVENT_RESPONSE_TEMP);
