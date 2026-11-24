@@ -67,7 +67,8 @@ enum eMovementChoices
 CTaskComplexEnterCar::CTaskComplexEnterCar(CVehicle *pTargetVehicle, const bool bAsDriver,
                                            const bool bQuitAfterOpeningDoor, const bool bQuitAfterDraggingPedOut,
                                            const bool bCarryOnAfterFallingOff)
-    : m_pTargetVehicle(pTargetVehicle),
+    : CTaskComplex(),
+      m_pTargetVehicle(pTargetVehicle),
       m_bAsDriver(bAsDriver),
       m_bQuitAfterOpeningDoor(bQuitAfterOpeningDoor),
       m_bQuitAfterDraggingPedOut(bQuitAfterDraggingPedOut),
