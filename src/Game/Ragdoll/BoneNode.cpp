@@ -7,7 +7,8 @@
 
 // FAKEMATCH (#4061): a variant of Maths.h's DEGTORAD (Android's BoneNode.cpp has one of its own, with another body):
 // its bracket round the product keeps cl from folding the 1/180 into tx's 0.5f, and EulerToQuat (6171f0) needs that
-// bracket and the call sites' (four levels in all: Maths.h's body is 218 bytes off, written out with fewer brackets 8-14)
+// bracket and the call sites' (four levels in all: with Maths.h's body it's 218 bytes off, and written out with fewer
+// brackets 8 to 14)
 #undef DEGTORAD
 #define DEGTORAD(x) (((x) * PI) / 180.0f)
 

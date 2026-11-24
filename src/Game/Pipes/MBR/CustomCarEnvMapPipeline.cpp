@@ -121,9 +121,9 @@ struct IDirect3DVertexBuffer9
 };
 
 // FAKEMATCH (#4061): copies of the DirectX 9 SDK's defines and enumerators (d3d9types.h; D3DCOLOR_ARGB's cast is
-// RwUInt32 where the SDK's is D3DCOLOR), with the stand-ins above for its structs and interfaces. <d3d9.h> would replace
-// them all (native.c's did, same bytes), but this C++ file calls the interfaces through lpVtbl and reads D3DCAPS9's
-// MaxTextureBlendStages signed, so it needs those rewritten too: not tried yet
+// RwUInt32 where the SDK's is D3DCOLOR), with the stand-ins above for its structs and interfaces. <d3d9.h> would
+// replace them all (native.c's did, same bytes), but this C++ file calls the interfaces through lpVtbl and reads
+// D3DCAPS9's MaxTextureBlendStages signed, so it needs those rewritten too: not tried yet
 #define D3DLOCK_NOSYSLOCK 0x00000800L
 
 #define D3DDECLTYPE_FLOAT2 1
