@@ -63,7 +63,7 @@ the two row lists by position, misaligned in 23 of 141 functions, wherever the r
   row marks where the argument starts. Only `20.0f * CMaths::Log10(...)` puts the `*` there
   (AEWeatherAudioEntity.cpp:484).
 - `CPostEffects::SpeedFX` (7030a0) converts `shift` at 6393:26, left of the `*` at :36 and the `fFrontBufferU2` load
-  at :45, so `shift` comes first: `shift * ms_imf.fFrontBufferU2 / fShiftTweak` (PostEffects.cpp:1075-1076, with the
+  at :45, so `shift` comes first: `shift * ms_imf.fFrontBufferU2 / fShiftTweak` (PostEffects.cpp:1689-1690, with the
   DWARF's `fShiftTweak`, in
   [the DWARF locals file](2026-11-24-0257-a-dwarf-local-our-text-lacks-goes-at-its-dies-scope-and-androids-assigned-form-of-it-often-gives-a-range-libgtasa-lacks-where-an-unused-declaration-doesnt.md)).
   The `*`, the load and the `/` land at one offset, +12, and the conversion at +8. No spelling lds24 tried closed that

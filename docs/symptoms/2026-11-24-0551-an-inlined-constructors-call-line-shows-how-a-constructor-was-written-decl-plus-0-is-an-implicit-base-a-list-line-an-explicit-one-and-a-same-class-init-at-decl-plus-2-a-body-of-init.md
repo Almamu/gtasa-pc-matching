@@ -15,7 +15,7 @@ row below was re-read:
   (4af010) is declared at 4319, inlines `CEvent::CEvent` at call line 4320, stores `m_pSexyVehicle` at 4321:3 and has
   its `{` row at 4322:1. Our implicit base put the call on the decl line. aud42 (#4047) wrote `: CEvent(),` there and
   in nine more Events.cpp constructors, which moved every splice's call line to decl+1 with the same ARM and cl 13
-  bytes (Events.cpp:1429-1432). The control is `CEventCopCarBeingStolen` (4b1740): declared at 6671 with `CEvent` at
+  bytes (Events.cpp:2655-2658). The control is `CEventCopCarBeingStolen` (4b1740): declared at 6671 with `CEvent` at
   6671, so it keeps its implicit base. aud41's out-of-line rule (#4032, in
   [the mem-initializer file](2026-11-24-0257-a-constructors-mem-initializer-stores-keep-the-lines-theyre-written-on-so-libgtasas-store-lines-give-the-lists-order-and-stores-above-the-brace-row-are-a-list.md))
   only read `bl` rows, so it couldn't see these.
@@ -62,15 +62,15 @@ cl 13 gave the same bytes for explicit and implicit in all 147 constructors bse 
   base there and in six more (TaskCar.cpp:2040). `CTaskComplexUseMobilePhone` (6348a0) calls its base at 5914:29, its
   decl line and name column, and inlines `CTaskTimer::CTaskTimer` at call line 5914 too (TaskBasic.cpp:2677). `CPed`
   computes `this + 0x4ec` for `m_acquaintances` at 207:7, again its decl line and name column, so mil3 dropped our
-  explicit `m_acquaintances()` (Ped.cpp:4282-4288).
+  explicit `m_acquaintances()` (Ped.cpp:4270-4276).
 - **Explicit: a list line.** `CEventInAir` (4b0cb0) is declared at 5872 and inlines `CEvent::CEvent` at 5873, so it's
-  `: CEvent()` (Events.cpp:2105-2108). 133 constructors gained an explicit first entry this way: all 38 of aud42's
+  `: CEvent()` (Events.cpp:3458-3461). 133 constructors gained an explicit first entry this way: all 38 of aud42's
   Events.cpp leads, 94 Task constructors whose base `bl` is on a list line, and SlideToCoord. In 18 of them libGTASA's
   own signature wraps, so count from the decl line or the `{`, as above.
 - **A list on the signature line: the column after `) : `.** `CCopPed` (5ddc60) calls `CPed::CPed` at 87:38,
   its decl line, which is `CCopPed::CCopPed(eCopType CopType) : CPed(PEDTYPE_COP)` (CopPed.cpp:19). `CHeli` calls
   `CAutomobile::CAutomobile` at 68:50 (decl 68), which fits `CHeli::CHeli(int nModelIndex, UInt8 CreatedBy) :
-  CAutomobile(...)` (Heli.cpp:64). bse moved seven lists onto the signature line, with the splices on these columns.
+  CAutomobile(...)` (Heli.cpp:63). bse moved seven lists onto the signature line, with the splices on these columns.
 - **mil3's member entries.** An explicit `m_member()` whose type has a constructor puts the inlined call on its own
   list line, and an implicit one on the decl line. `CTaskComplexWander` (66f450, decl 3000) has its base at 3001:3 and
   inlines `CNodeAddress::CNodeAddress` at 3005 and 3006, list lines, so `m_LastNode(), m_NextNode()` are now written

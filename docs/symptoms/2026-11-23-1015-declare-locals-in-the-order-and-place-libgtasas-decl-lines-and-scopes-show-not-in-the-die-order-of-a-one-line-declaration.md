@@ -73,7 +73,7 @@ Three moves that would take an initialiser along gave other bytes, and dpos2 tag
 the comment. aud32 (#3932) re-ran all three and got the same counts. `CAutomobile::SetupSuspensionLines` declares
 `fMinMult` (737, its initialiser's row) before `fMaxMult` (738), and that order is 256 bytes off from +3cd
 (Automobile.cpp:2483). `CWaterLevel::SetUpWaterFog` declares `case1, case2, case3 = 0` on 5185-5187, which is 6 bytes
-off from +9c (WaterLevel.cpp:2022). Both tags stay. This is
+off from +9c (WaterLevel.cpp:3005). Both tags stay. This is
 [11-21-1958](2026-11-21-1958-reordering-plain-local-declarations-is-byte-neutral-under-cl-13-so-declare-where-the-dwarf-does-and-leave-the-assignment-in-place.md)'s
 rule again: a constant or computed initialiser that moves with its declaration can cost cl 13 bytes, and a bare
 declaration never did. The third, `CVehicle::DoTailLightEffect`, has `colR, colG, colB = 0` on 10777 before

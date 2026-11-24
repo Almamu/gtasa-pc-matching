@@ -16,7 +16,7 @@ same holds for the two other copies of the test. The next line's test, `TimeSinc
 has its `&&` at the same column (315:35). Two lines that share the first operand put their `&&` at one column only if
 the first operand is the same text. Android's `OldTimeSinceEvent <= 3000 && ...` would put the first line's `&&` 4
 columns right of the second's. So PC's order is libGTASA's, and the note became a note of that evidence
-(gamelogic.cpp:221-227).
+(gamelogic.cpp:218-224).
 
 Our columns are 6 to the left of libGTASA's on all six of these lines, as if the first operand were spelt 6 characters
 longer. Nothing explains that yet, and it doesn't change the order. The note marks it.

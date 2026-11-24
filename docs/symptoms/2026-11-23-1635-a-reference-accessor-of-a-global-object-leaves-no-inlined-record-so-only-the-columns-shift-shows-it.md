@@ -17,7 +17,7 @@ from the member's, and every column to the right of it on that row moves by the 
 **Try:** count the row's columns for both spellings. acc (#3950) changed three functions this way, all with the same
 bytes, and an r15c splice of the accessor gave libGTASA's columns in each:
 
-- `CWeather::RenderRainStreaks` (weather.cpp:816-820). libGTASA's row 1603 has `=` at :13, `+` at :41, `.x` at :78,
+- `CWeather::RenderRainStreaks` (weather.cpp:813-817). libGTASA's row 1603 has `=` at :13, `+` at :41, `.x` at :78,
   `*` at :80 and `+` at :87. Three tabs in, `xCoor[i] = TheCamera.GetPosition().x + TheCamera.GetMatrix().GetForward().x
   * 6.0f +` gives exactly those. `m_cameraMatrix` is three characters longer than `GetMatrix()`, so the member would
   put the last three at 81, 83 and 90. Rows 1604 and 1605 also have :78, :80 and :87.
@@ -44,4 +44,4 @@ acc also took back the member read that
 [11-14-2039](2026-11-14-2039-a-reference-getter-leaves-no-inlined-entry-in-libgtasas-dwarf.md) (folded) landed in
 `CPointLights::RenderFogEffect` (7002d0). `TestColPoint.m_vecPosition` is private, and Android's from-source text has
 `GetPosition().z`. On current main the getter gives the same bytes, so the line is `WorldCoors.z =
-TestColPoint.GetPosition().z + 1.3f;` again (PointLights.cpp:299).
+TestColPoint.GetPosition().z + 1.3f;` again (PointLights.cpp:298).

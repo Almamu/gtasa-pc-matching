@@ -17,7 +17,7 @@ come last of the plain globals. Zero-initialised globals come after the plain on
 Together they give any order where the touched statics sit just before the zero-initialised run.
 
 inl (#4063) moved `CGenericGameStorage::GetSlot`, `GetSlotPC`, `GetSlotFileNamePC` and `GetSlotSaveDatePC` into the
-class in GenericGameStorage.h (GenericGameStorage.h:76-85), where libGTASA's DWARF declares them (its lines 140 and
+class in GenericGameStorage.h (GenericGameStorage.h:82-91), where libGTASA's DWARF declares them (its lines 140 and
 202-204), and dropped the copies in Frontend.cpp, PCSave.cpp and GenericGameStorage.cpp. That closes #3382.
 GenericGameStorage.h isn't in src/Game/precompiled.h, whose comment says why. The bodies touch `ms_Slots`,
 `ms_SlotFileName` and `ms_SlotSaveDate` first. The original's `.bss` (c15f60-c16f18) has `ms_SlotSaveDate` and

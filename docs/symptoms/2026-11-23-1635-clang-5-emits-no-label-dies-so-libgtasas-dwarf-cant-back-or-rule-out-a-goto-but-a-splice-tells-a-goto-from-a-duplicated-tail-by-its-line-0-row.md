@@ -18,7 +18,7 @@ settled by libGTASA's rows and PC's bytes:
   into Android's file, and both give libGTASA's 5364 bytes. The two copies of Android's store merge into one store row
   on line 0 (`TaskPlayer_android.cpp:0:22`). The goto's single store keeps its real line (`TaskPlayer_goto.cpp:730:24`),
   and so does libGTASA's: `str.w r5, [r11, #0x30]` is on 895:21, the `=` one tab in. So the goto is backed, and its
-  comment says so (TaskPlayer.cpp:859-862, label at 869). Android's form is also 3 bytes longer under cl. Merged
+  comment says so (TaskPlayer.cpp:747-750, label at 869). Android's form is also 3 bytes longer under cl. Merged
   identical tails show the same way for calls
   ([11-20-1048](2026-11-20-1048-a-tail-call-on-line-0-is-two-calls-merged-and-x-equals-call-return-x-keeps-the-epilogue-on-the-return-row.md)).
 - **PC's bytes can rule out a label form of Android's (RV).** In `CEventDamage::ComputeDeathAnim` (4b3a60), Android
@@ -31,7 +31,7 @@ settled by libGTASA's rows and PC's bytes:
   bytes off from +0x2e, 0x3c0 bytes against 0x3d0.
 - **PC-only code has no evidence either way.** `RestorePedAnimations` (45b4d0, replay.cpp) has no libGTASA copy, so
   nothing backed its `goto partial;`, which came from #1069's by-offset draft. lbl replaced it with `else pAnim =
-  NULL;`, which gives the same bytes because cl threads the NULL into the `if (pAnim)` test (replay.cpp:307). That form
+  NULL;`, which gives the same bytes because cl threads the NULL into the `if (pAnim)` test (replay.cpp:306). That form
   is no better backed than the goto, but it has no label. lbl had found no Steam pair. aud36 (#3969) found Steam's
   copy by hand at 45fb50, next to the pair of 45b730 (Steam's 45fdc0), and VC10 gives Steam's bytes for both forms. So
   even that weak evidence can't choose, and the change stays.

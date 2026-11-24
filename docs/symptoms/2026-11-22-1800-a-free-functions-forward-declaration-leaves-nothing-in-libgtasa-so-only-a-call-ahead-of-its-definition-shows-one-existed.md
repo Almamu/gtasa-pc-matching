@@ -23,3 +23,10 @@ pay14 (#3833) closed #3824. It removed the five declarations and their tag (-6) 
 declarations in headers that, of the fragile units, only Init_overlay reads
 ([11-19-2311](2026-11-19-2311-a-count-payment-is-a-declaration-libgtasas-dwarf-has-and-no-libgtasa-unit-defines.md)).
 Init_overlay.cpp now defines `Initialise3D` at :172 with no prototype ahead of it.
+
+The same test works the other way, as a payment. A prototype that Android lacks and that no call before the definition
+needs is unbacked, so removing it is a backed negative payment of 1 plus its parameters. c51 (#4076) removed
+Camera.cpp's `WellBufferMe` prototype for -7, one plus six parameters. Android defines the function with no prototype
+ahead of it (its line 753), and ours is defined at Camera.cpp:707 with its first call at Camera.cpp:1106. That paid for
+WeaponInfo.h's IsThrowWeapon body in Camera.cpp; see [11-24-1405 (window
+math)](2026-11-24-1405-two-fragile-functions-whose-keys-move-together-can-want-disjoint-windows-so-write-each-window-as-a-range-of-one-keys-number-and-solve-for-the-payment.md).

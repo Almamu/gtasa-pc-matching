@@ -32,7 +32,7 @@ below was re-read:
   [+0xc74,+0xca8), 0x34 bytes from the first call, and const 1 from there. aud7 took r1 for the local and wrote the
   local as its negation. `bool bPlayerInAir = false;`, then `if (` the task and `&& ... ==
   CTaskTypes::TASK_SIMPLE_CLIMB) bPlayerInAir = true;` gives the `cbz`, the select and the list, with the same sense as
-  PC's code. The negated forms give `cmp`/`bne` and a 0x36-byte const 0 range (weather.cpp:519-522).
+  PC's code. The negated forms give `cmp`/`bne` and a 0x36-byte const 0 range (weather.cpp:516-519).
 - **`CCarCtrl::SetUpDriverAndPassengersForVehicle` (4217c0).** `f`'s DIE is on 1930, in a lexical block, and its range
   is [+0x7a,+0x8c) in D0, from the compare. The compare and the conditional increment (`vcmpe.f32 s0, s20; ...; it lt;
   addlt r5, #0x1`) are at 1931:15, which is the `+=`: `const float f = CGeneral::GetRandomNumberInRange(0.0f, 1.0f);`

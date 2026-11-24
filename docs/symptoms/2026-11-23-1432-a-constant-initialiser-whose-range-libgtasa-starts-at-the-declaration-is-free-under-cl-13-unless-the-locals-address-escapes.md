@@ -12,22 +12,22 @@ compiled all 269 of Android's units with r15c and compared each local's constant
 text gives the same entries for 2,832 of them and different ones for 817. cro added `= k` in 14 functions, all with
 the same bytes. These include `CAESoundManager::Service`'s `ContenderSoundVolume` (AESoundManager.cpp:565),
 `CTimeCycle::CalcColoursForPoint`'s `AmbientMult = 1.0f` (TimeCycle.cpp:841),
-`CEntryExit::GenerateAmbientPeds`' `PedsToSpawn = 5` (entryexits.cpp:930), `C_PcSave::PopulateSlotInfo`'s `FileHandle`
-(PCSave.cpp:92) and `CTaskSimpleSwim::ProcessControlInput`'s `fReturnRate = 0.95f` (TaskPlayer.cpp:1734). cl 13 drops
+`CEntryExit::GenerateAmbientPeds`' `PedsToSpawn = 5` (entryexits.cpp:1021), `C_PcSave::PopulateSlotInfo`'s `FileHandle`
+(PCSave.cpp:92) and `CTaskSimpleSwim::ProcessControlInput`'s `fReturnRate = 0.95f` (TaskPlayer.cpp:1663). cl 13 drops
 a constant store that nothing reads, as long as the local's address doesn't escape.
 
 - **Check the program point first.** The initialiser starts the range at libGTASA's offset only when the declaration
   sits where the DIE's `decl_line` puts it. In `CCam::Process_M16_1stPerson` (5105c0), `StickBetaOffset` and
   `StickAlphaOffset` are DIEs 5905 and 5906, right after `MaxRotationDown` (5904). All three are constant from +0x2a.
   Ours declared the two offsets about 140 lines further down. cro moved them up behind `MaxRotationDown` with `= 0.0f`
-  (Camera.cpp:3278-3279).
+  (Camera.cpp:3320-3321).
 - **An escaping address keeps the store, so PC's bytes can rule the initialiser out.** In
   `CFileLoader::LoadVehicleObject` (5b6f30), `wheelId` is constant 0 from +0x12, and `wheelScale` and `wheelScaleRear`
   are 1.0f from +0x2a and +0x2e. After that all three are on the stack. Android's `int32 wheelId = 0; float wheelScale
   = 1.0f, wheelScaleRear = 1.0f;` reproduces those entries under r15c. Their addresses go to `sscanf`, so cl 13 keeps
   the three stores and is 1064 bytes off from +0x15. PC has none of them. `CTimeCycle::Initialise`'s `fDirLightMult`
   (DIE 3614) is 1.28f from +0x1e. With the initialiser, cl 13 is 953 bytes off from +0xf and needs a 1.28f constant
-  that PC's .rdata doesn't have. Both sites are RV notes (FileLoader_overlay.cpp:1795, Init_overlay.cpp:1574), because
+  that PC's .rdata doesn't have. Both sites are RV notes (FileLoader_overlay.cpp:1795, Init_overlay.cpp:1571), because
   PC's own text has no initialiser there.
 - **Equal offsets don't separate the forms.** When the constant's first use comes right after, clang starts the range
   at that use wherever the store is. `CCarCtrl::ChooseModel` (424ce0) has `Gang` constant 0 over [+0x1ce,+0x1ea). An
@@ -60,15 +60,15 @@ Two more locals are tagged #3818, because the backed form changes bytes that PC'
 
 - `CAEVehicleAudioEntity::ProcessPlayerTrainBrakes`' `fLinearSpeed` (DIE 9543) is 0 over [+0x20,+0x42). That is
   Android's `= 0.0f` with no else, and ours sets it in an if/else, which gives no such range. Android's form is 29 bytes
-  off from +0xf (AEVehicleAudioEntity.cpp:6895-6899). aud36 (#3969) re-ran the trial and saw why: cl 13 loads the
+  off from +0xf (AEVehicleAudioEntity.cpp:6925-6929). aud36 (#3969) re-ran the trial and saw why: cl 13 loads the
   0.0 constant at the top, an `fld` of it after the GetPad call. That is scheduling, not a store PC's bytes leave out,
   so the tag is right and an RV note would not be
   ([11-22-1800](2026-11-22-1800-pcs-bytes-rule-a-dwarf-local-out-only-when-cl-13-would-keep-it-at-every-place-its-scope-allows.md)).
 - `COMMAND_GET_SEQUENCE_PROGRESS`' `iProgress` (1634) is -1 over [+0x16b6,+0x16d2). That is Android's `int iProgress =
-  -1;` with a single `!=` test, and it is 4848 bytes off from +0x33 (script9.cpp:1124-1129).
+  -1;` with a single `!=` test, and it is 4848 bytes off from +0x33 (script9.cpp:1116-1121).
 
 One more escaping address got an RV note. `CFont::ProcessCurrentString`'s `PreviousColourTokenUsed` (1526) is 0 from
-+0x3c, and its address goes to `ParseToken`. As an initialiser it is 716 bytes off from +0x11 (font.cpp:1207-1210).
++0x3c, and its address goes to `ParseToken`. As an initialiser it is 716 bytes off from +0x11 (font.cpp:1202-1205).
 aud36 (#3969) re-ran that trial: the initialiser's store joins the zero stores at the top, ahead of the colour copy.
 PC stores `mov byte [esp+0xf], 0` at 71a24c, after the colour copy and FirstWord's `mov bl, 1`, beside
 LastWordEndx's zero. The slot is the same, so what PC's bytes show is the store's place, and the RV note is right. The
@@ -102,7 +102,7 @@ splice lacks libGTASA's range and the landed text's splice reproduces the whole 
 - `AnimatePedColModelSkinned` (4c6f70) and `AnimatePedColModelSkinnedWorld` (4c7170): `nBone` is -1 over
   [+0x2a,+0x126) and [+0x34,+0x94) (PedModelInfo.cpp:167, 217).
 - `CAEVehicleAudioEntity::ProcessDummyStateTransition` (4fca10): `Volume` (-100.0f) and `Frequency` (1.0f) are both
-  constant from +0xe (AEVehicleAudioEntity.cpp:5055-5056).
+  constant from +0xe (AEVehicleAudioEntity.cpp:2897-2898).
 - `CWeapon::FireM16_1stPerson` (741c00): `fCameraShakeMult` (DIE 2682) is 0 over [+0x2a4,+0x2ba), the switch's
   fall-through value (Weapon.cpp:2836).
 - `CStreaming::StreamZoneModels_Gangs` (40aa10): `requiredGangCars` (DIE 5649) is 0 over [+0x22,+0xbe)
@@ -140,18 +140,18 @@ list for the local. Four shapes came out of the ranges:
   which gave a `DW_AT_const_value`. It is now `float SearchDist;` and `SearchDist = 30.0f;` first in the block
   (carctrl.cpp:6132, 6159). The other way round, `CWorld::CallOffChaseForAreaSectorListVehicles` (563a80) has
   `bTouching` (5268) at 0 from +0xf6, the inner `bTouching = false;`, and 1 from +0x15c. Our top-level `= false`
-  started the 0 at +0x12, so the initialiser was dropped (World.cpp:610, 643).
+  started the 0 at +0x12, so the initialiser was dropped (World.cpp:592, 625).
 - **`if (x < k) x = k; return x;` leaves a constant k range from the select to the end, and `return x < k ? k : x;`
   none.** `CPlayerPed::GetWeaponRadiusOnScreen` (609cd0) has `fScopeSizeMult` (2352) at 0.2f over [+0x78,+0x98), from
   the 0.2f load on 2374:20 (the `<`), just before the `vmax.f32` on 2374:5, to the end. The ternary gave no constant
-  range, and the if-clamp gives it exactly (PlayerPed.cpp:517-520).
+  range, and the if-clamp gives it exactly (PlayerPed.cpp:490-493).
 - **A range that starts a statement apart from ours places the statement.** cro4 moved each assignment or declaration
   to where libGTASA's rows leave room and the splice's start equals libGTASA's.
   - `CTheZones::Init` (572670): `MaxZCoord` (94) is 2000.0f from +0x74. Only `MaxZCoord = 2000.0f;` right after
     `TotalNumberOfZoneInfos = 1;` gives +0x74; after `ZonesRevealed` it gives +0x62, and our old place after the
-    loops +0x56 (zones.cpp:281-283).
+    loops +0x56 (zones.cpp:271-273).
   - `CEntryExit::WarpGangWithPlayer` (43f1f0): `bCanWarp`'s DIE is on 1681, between the 1679 and 1684 rows, and its
-    range starts at +0xd0. Ours declared it before `iOffset++;` and started it at +0x90 (entryexits.cpp:1060-1062).
+    range starts at +0xd0. Ours declared it before `iOffset++;` and started it at +0x90 (entryexits.cpp:1151-1153).
   - `CCollision::SphereCastVsEntity` (419f00): the DIEs are `bTryDoubleSided` 7891, `zTolDoubleSided` 7892 and
     `pVertices` 7894, with the inlined `CalculateTrianglePlanes` called on 7893. `zTolDoubleSided`'s range starts at
     +0x21e, just before that call, so the declaration went ahead of it (Collision.cpp:3251-3253).
@@ -196,7 +196,7 @@ gives no range, the initialiser is backed. Each list and start instruction below
   and :67) say mobile spells that assignment another way, so it wasn't touched.
 - lds20 settled spl's lead in `CAudioEngine::Initialise` (5b9c60): `BytesRead` (68) is const 0 over [+0xe,+0x108), from
   the first call after the prologue (71:2), and then R6. The splice of `int BytesRead = 0;` gives that list and the
-  parent's text doesn't (AudioEngineInit_overlay.cpp:452).
+  parent's text doesn't (AudioEngineInit_overlay.cpp:442).
 
 **The sixth round (cro5, #3996): range starts mapped by instruction diff.** cro5 took the 147 locals cro3 and cro4
 had set aside because the r15c code isn't libGTASA's, and made flt's method automatic. `al.py` and `al2.py`
@@ -209,7 +209,7 @@ with the same bytes, each re-spliced with the exact landed text. Each list below
 - **A range that starts at the same instruction as a sibling's is an assignment next to it.**
   `CAEVehicleAudioEntity::ProcessPlayerProp` (4fd290) has `fStalledVolume` (6288) const 0 from +0x3a0, the same
   instruction where `fStalledFreqFactor` (6287) becomes const 1.0f. So `fStalledVolume = 0.0f;` goes right after
-  `fStalledFreqFactor = 1.0f;` (AEVehicleAudioEntity.cpp:5434-5435, and 5640-5641 and 7289-7290 for
+  `fStalledFreqFactor = 1.0f;` (AEVehicleAudioEntity.cpp:4781-4782, and 5640-5641 and 7289-7290 for
   `ProcessDummyProp` and `ProcessPlayerJet`). Android's initialiser starts it at +0x12, the function's top, so it's
   ruled out.
 - **A declaration after the stores it follows.** `CEventDamage::ComputeDeathAnim` (4b3a60) has `fKnockDownForce`

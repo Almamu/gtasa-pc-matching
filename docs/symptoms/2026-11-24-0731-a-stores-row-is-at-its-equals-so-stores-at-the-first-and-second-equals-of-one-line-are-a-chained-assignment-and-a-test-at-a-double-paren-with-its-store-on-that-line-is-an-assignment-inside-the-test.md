@@ -17,18 +17,18 @@ Each row below was re-read:
   further right is the inner one, made first. `CTimer::Stop` (561aa0) stores at Timer.cpp:461:138, :102, :67 and :33,
   in that order, which is a four-target chain, now `m_snPreviousTimeInMilliseconds = m_snPPreviousTimeInMilliseconds =
   ... = m_snTimeInMilliseconds;` (Timer.cpp:202-203, wrapped at 120). `CPathFind::RemoveInterior` (44e1a0) stores at
-  6841:67 then :38 (`NewAdjNodeIndex[Region][k] = OldAdjNodeIndex[Region][k] = -1;`, pathfind.cpp:786), and
-  `CPlayerPed::FindPedToAttack` (60c5f0) at 4802:22 then :11 (`Point1.z = Point2.z = 0.0f;`, PlayerPed.cpp:1557).
+  6841:67 then :38 (`NewAdjNodeIndex[Region][k] = OldAdjNodeIndex[Region][k] = -1;`, pathfind.cpp:2886), and
+  `CPlayerPed::FindPedToAttack` (60c5f0) at 4802:22 then :11 (`Point1.z = Point2.z = 0.0f;`, PlayerPed.cpp:1530).
 - **An increment's place.** The operator's column shows prefix or postfix, and the test's row shows the line it's on.
   `CTimer::Suspend` (5619d0) increments at 401:15, the `++` after `\tgSuspendDepth`, and compares at 402:5, so it's
   `gSuspendDepth++;` and then `if (gSuspendDepth <= 1)` (Timer.cpp:161-162). `CPedList::FillUpHoles` (699e20) has the
   `++` at 193:23 and the store at :27 (`m_aMembers[WritePos++] = m_aMembers[ReadPos];`, formation.cpp:156).
   `CRunningScript::Process` (469f00) stores at 4473:14, loads at :16 and decrements at :24, all on one line
-  (`PCPointer = PCStack[--StackDepth];`, script.cpp:3913).
+  (`PCPointer = PCStack[--StackDepth];`, script.cpp:3915).
 - **An assignment inside the test.** The test's row is at the inner `(` of `((` and the right-hand side's row is on
   the same line. `CAERadioTrackManager::CheckForMissionStatsChanges` has `cmp r1, #0x1` at 1568:6, the store at :29 and
   the `GetStatValue` call at :31. That's `\t\tif((m_nStatsPassedCasino3 = CStats::GetStatValue(...)) == 1)`, now
-  written `if ((m_nStatsPassedCasino3 = CStats::GetStatValue(PASSED_CASINO3)) == 1)` (AERadioTrackManager.cpp:462)
+  written `if ((m_nStatsPassedCasino3 = CStats::GetStatValue(PASSED_CASINO3)) == 1)` (AERadioTrackManager.cpp:1035)
   and at 21 more stats. The one libGTASA puts on two lines, with the store at 1555:24 and the test on 1556, stays two
   statements. `CAECollisionAudioEntity::GetCollisionSoundStatus` loads the status at 1079:59 and compares at :7
   (AECollisionAudioEntity.cpp:483).
