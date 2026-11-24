@@ -20,7 +20,7 @@ a constant store that nothing reads, as long as the local's address doesn't esca
   sits where the DIE's `decl_line` puts it. In `CCam::Process_M16_1stPerson` (5105c0), `StickBetaOffset` and
   `StickAlphaOffset` are DIEs 5905 and 5906, right after `MaxRotationDown` (5904). All three are constant from +0x2a.
   Ours declared the two offsets about 140 lines further down. cro moved them up behind `MaxRotationDown` with `= 0.0f`
-  (Camera.cpp:3273-3274).
+  (Camera.cpp:3276-3277).
 - **An escaping address keeps the store, so PC's bytes can rule the initialiser out.** In
   `CFileLoader::LoadVehicleObject` (5b6f30), `wheelId` is constant 0 from +0x12, and `wheelScale` and `wheelScaleRear`
   are 1.0f from +0x2a and +0x2e. After that all three are on the stack. Android's `int32 wheelId = 0; float wheelScale
@@ -167,9 +167,42 @@ The plain initialisers were `FlyAIPlaneInCertainDirection`'s `HeightDiff = 50.0f
 `ProcessVehicleRoadNoise`'s `fLinearVolume = 0.0f` and `fMaxVolume = -100.0f` (5200 and 5201, both from +0xe),
 `C3dMarkers::PlaceMarker`'s `bFoundWaterHeight = false` (3237, 0 from +0x20) and `CWeapon::FireAreaEffect`'s
 `fShotHeading = 0.0f` (2198, 0 over [+0x26,+0x2b4)) (carctrl.cpp:872, roadblocks.cpp:332,
-AEVehicleAudioEntity.cpp:2869-2870, specialfx.cpp:2015, Weapon.cpp:1745). `fMaxVolume`'s last range (-12.0f) starts
+AEVehicleAudioEntity.cpp:2869-2870, specialfx.cpp:2017, Weapon.cpp:1745). `fMaxVolume`'s last range (-12.0f) starts
 at +0x1ce in libGTASA and 12 bytes later in the splice with or without the change, so that entry stays apart. The
 leads are in `~/.cache/gtasa-pc/fm/cro4-result.txt`. `ReportCollision` (4dba10) is tagged #3547, and there
 libGTASA's `bBottomedOut` = 1 and `SurfaceB` = 0x43 both start at +0x22c, so a placement that gives both might pay that
 tag. `StreamZoneModels`' `i`, garages' `C` and `NumCarsInGarage`, `DrawFadeState`'s `state` and `timer`,
 `CalculateNewVelocity`'s `fRate` and the CustomBuilding pipelines' `passMask` stay undetermined.
+
+**The fifth round (flt, #3982, and lds20, #3976): mobile bodies matched by instruction.** flt took the constant
+initialisers the earlier rounds skipped in the fleet's folders (Vehicles, Task, Peds). In a function whose r15c code
+isn't libGTASA's, because mobile edited the body, the range's start offset can't be compared directly. Map it by
+instruction instead. flt's `ctx.py` (`~/.cache/gtasa-pc/fm/flt/kit/`) prints the instructions round a range's start in
+the exact landed-text splice and in libGTASA. If the range starts at the same instruction in both, and the old text
+gives no range, the initialiser is backed. Each list and start instruction below was re-read:
+
+- `CAutomobile::VehicleDamage` (6a7650): `fSideForce` (2917) and `fSideOffset` (2918) are const 0 from +0x59a, the
+  `sub.w r0, r8, #0x1` that starts the switch on 2921:4. The splice of `= 0.0f` on both starts them at the same
+  instruction (+0x592 there), and the old text gave no constant range (Automobile.cpp:2939-2940). libGTASA's body is
+  3,860 bytes and the splice's 3,764.
+- `CBike::ProcessAI` (6bc930): `fLeanForce` (3409) is const 0 from +0x2d8, the `addw r2, r4, #0x664` on 3410:21 right
+  after the `ProcessControlInputs` call. The splice of `= 0.0f` starts it at the same instruction (+0x3d2 there),
+  though the bodies are 1,504 and 1,512 bytes (Bike.cpp:1995).
+- Where the body compiles the same, the offsets match outright: `CHeli::ProcessFlyingCarStuff` (6c4e60) has
+  `fRotorRadius` (723) const 0 over [+0x1b6,+0x1f6) and then D0, and the splice of `= 0.0f` gives that list and
+  1248/1248 bytes (Heli.cpp:444). `CTaskSimpleCarGetIn::ProcessPed` (64db30) has `fPushForce` (1984) const 1.0f over
+  [+0xac,+0xd2) and then D0, and `= 1.0f` gives it with 268/268 bytes. The assignment after it stays
+  (TaskCarAccessories.cpp:1176-1177). Its columns (libGTASA 1985:20, :42, :61 and :68 against the splice's :16, :39, :59
+  and :67) say mobile spells that assignment another way, so it wasn't touched.
+- lds20 settled spl's lead in `CAudioEngine::Initialise` (5b9c60): `BytesRead` (68) is const 0 over [+0xe,+0x108), from
+  the first call after the prologue (71:2), and then R6. The splice of `int BytesRead = 0;` gives that list and the
+  parent's text doesn't (AudioEngineInit_overlay.cpp:452).
+
+flt also left a lead on cro4's `FlyAIPlaneInCertainDirection` (423000). `HeightDiff` (10579) is 50.0f over
+[+0x300,+0x33e), and the first row after the DIE is the `vcmpe` of `Speed < TakeOffSpeed` at 10583:7, four lines down.
+Ours has that test five lines after the declaration, with `HeightDiff = 50.0f;` again at the top of the takeoff arm
+(carctrl.cpp:872-877). A splice with the arm's assignment dropped gives the same list, so the list doesn't back that
+second store
+([11-19-2311](2026-11-19-2311-the-splice-test-compiles-one-candidate-at-a-time-in-androids-file-and-reads-code-rows-and-dwarf.md)).
+Only the line count speaks against it, which is weak evidence on its own. The bare-declaration locals flt landed are in
+[11-23-1817](2026-11-23-1817-a-row-on-a-locals-dwarf-line-with-its-value-set-there-is-an-initialiser-at-the-use-no-row-there-is-a-bare-declaration-and-the-columns-decide.md).

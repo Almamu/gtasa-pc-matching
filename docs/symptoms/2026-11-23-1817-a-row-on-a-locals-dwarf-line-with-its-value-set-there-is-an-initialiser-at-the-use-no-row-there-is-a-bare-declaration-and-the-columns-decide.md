@@ -102,3 +102,19 @@ false;` at the top of the else arm) gives that list, the 84 bytes and the rows (
 list isn't always a literal `= true` store, and
 [11-23-1432](2026-11-23-1432-a-const-value-0-on-a-flag-assigned-a-calls-result-is-clang-dropping-the-range-and-a-0-then-1-list-can-be-a-literal-true-store-or-b-equals-x-or-y-so-splice-before-converting.md)
 now says how to tell.
+
+**Round 4 (flt, #3982): bare declarations in the fleet's folders.** flt re-ran shp's fleet candidates (shp's
+`differ.json`, 30 of them) through shp's splice with tab indents. Five gave libGTASA's R-D exactly, and two landed, each
+now a bare declaration and an assignment on the next line, with the same bytes (rows and lists re-read):
+
+- `CAutomobile::ProcessControl` (6b1880): `fWheelRatioDiff`'s DIE is 5725, with no row there, and its range starts
+  after the `vsub.f32 s21` on 5726:40. Row 5726 has :21, :40 and :42, which two tabs in is `fWheelRatioDiff =
+  m_aRatioHistory[i] - m_aWheelRatios[i];`. An initialiser would put the row on D, at :27, :46 and :48
+  (Automobile.cpp:8212-8213).
+- `CPed::PlayFootSteps` (5e57f0): `taskPtr`'s DIE is 5126, with no row there. The inlined `GetPedIntelligence` and
+  `GetTaskActiveSimplest` are called from 5127, and the `if` is on 5128 (:16 the `GetTaskType` call, :7 the compare).
+  An initialiser would put the inlined calls on D and the `if` on D+1 (Ped.cpp:3248-3250).
+
+The other three (`RequirePistolWhip`'s `pTaskUseGun`, `PreRender`'s `fAutomobileSpeed`, `ConvertToRealObject`'s
+`pObject`) have columns no spelling of the split fits, or need a control-flow change, and are leads in
+`~/.cache/gtasa-pc/fm/flt-result.txt`.

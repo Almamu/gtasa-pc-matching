@@ -53,3 +53,9 @@ One wasn't neutral. `RwUInt16` for `RwInt32` on a `while (numMeshes-- > 0)` coun
 `CustomPipeRenderCB`s (CustomBuildingPipeline.cpp:419/457, the DN and car env map copies). The DWARF's type there is
 the MBR/OpenGL header's, so they stay `RwInt32`. `CalcColoursForPoint`'s `brightnessSetting` stays too: the DWARF's
 `int` holds mobile's `MobileSettings::Get`, and `int` with PC's `< 256` differs.
+
+**A trial with the wrong type can wrongly rule a form out (rvs, #3980).** `CTimer::Resume` (561a00) had an RV note
+because rvn's trial of libGTASA's statement shape gave other bytes. That trial declared `time` as a `UInt32`. The
+DWARF's `time` (decl_line 419) is a `uint64`, and with that type the same shape gives PC's bytes, so the note went
+(Timer.cpp:180-181). Take the type from the DWARF before you call a form ruled out
+([11-23-2320](2026-11-23-2320-an-rv-note-whose-premise-is-a-statement-form-holds-only-for-the-forms-tried-so-re-splice-it-with-the-dwarfs-type-and-both-senses-of-a-select.md)).

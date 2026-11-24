@@ -104,4 +104,8 @@ The three-lines-down body row held at every landed site. One check went the othe
 compare 4 to the left. libGTASA's R* source indents `case` one level inside its `switch`, so its case bodies sit a tab
 deeper than ours (4813:8 against our :7). That's whitespace only, and the repo's case-at-switch-level style stays. The
 leads left are in `~/.cache/gtasa-pc/fm/swi2-result.txt`, among them GenerateOneRandomCar's EXECUTIVE/POORFAMILY test
-inside the new `default:`, which Android writes as a switch.
+inside the new `default:`, which Android writes as a switch. lds20 (#3976) settled it as an if-chain: libGTASA has the
+operand's load and the first compare together at the condition's column (1211:13), and a switch splits the two. A real
+switch also puts its later compares on line 0, so line 0 doesn't separate them, and only the first compare's place
+against the load does
+([11-23-2320](2026-11-23-2320-a-merged-if-chain-keeps-its-first-compare-with-the-operands-load-at-the-conditions-column-a-switch-splits-the-two-and-line-0-for-the-later-compares-shows-neither.md)).

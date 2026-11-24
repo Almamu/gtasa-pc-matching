@@ -24,3 +24,13 @@ column. A negated test needs its own macro: the rows put its code at the conditi
 `!TIMER_PAUSED` has it one column on (after the `!`). Under cl 13 the macro forms kept the bytes at all ~110 sites,
 `!A && !B` for `!(A || B)` and the x87 Fx divides included. The names are invented and marked "real name unknown". One
 macro's expansion having one column is [11-14-0248](2026-11-14-0248-a-macros-expansion-has-one-column-a-written-out-sum-has-one-per-operator.md).
+
+**A store through such a macro (lds20, #3976).** `CCustomBuildingDNPipeline::pluginExtraVertColourDestructorCB`
+(5d6d30) reads the geometry's night and day colour tables. libGTASA has each read's whole load, the plugin offset's
+global and the slot, at one column: 422:19, after `\tRwRGBA *pTable = `, and 428:11, after `\tpTable = `. Through the
+existing `DNGEOMNIGHTCOLTABLE` and a new file-local `DNGEOMDAYCOLTABLE` (named under #3299 and marked "real name
+unknown"), r15c gives :19 and :11, where the written-out `DNGEOMEXTENSION(pGeom)->m_p...` gave :43 and :35. The NULL
+stores through the same macros put the slot's address at the macro's column and the `str` at the `=`. libGTASA has the
+`=` at 425:31 and 431:29, one column right of ours (:30 and :28): a macro or argument name one character longer
+would give that, and the original's names aren't known. `pTable`'s list is the same, and cl 13 gives the same bytes
+(CustomBuildingDNPipeline.cpp:34-37, 546-557).

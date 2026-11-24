@@ -36,3 +36,13 @@ tab-indented 1894; HasQueueTailArrivedAtSlot's 1147:9 from 4 spaces against 1079
 (#3457, #3465) counted only evidence that doesn't use columns: code, DWARF scopes, location lists and line order.
 Mixed tabs and spaces between lines are [11-14-0429](2026-11-14-0429-the-originals-files-mix-tabs-and-spaces-so-check-a-columns-depth-on-a-neighbour.md);
 this is the same thing inside one line's indent.
+
+**Relative columns still work in such a function (aud37, #3981).** Where the indent can't be read, the gap between two
+columns on one row still can, as it doesn't depend on the line's whitespace. `x == NULL` puts its compare at the `==`,
+the operand's length plus one to the right of the operand. `!x` puts it at the `!`, left of the operand. In
+`CShadowCamera::Create` (705b60), whose original lines mix tab and space indents, the raster test's `cbz r0` is at 77:7
+and the texture test's `cmp r0, #0x0` at 85:16. As `raster == NULL` the compare would sit 7 columns right of where
+`raster` starts, and as `m_pShadowTexture == NULL` 17 right of where the member starts, so their operands would have
+to start at column 0 or less. So both tests are `!x` whatever the indentation (RealTimeShadow.cpp:52, 60). The depth
+after both tests checks out the same way: tab lines (82:4, 84:21 and :23) and space lines (90:13, 91:13, 93:13 and :35)
+both put the statements at depth 3, where a nested form would need 4 or 5.
