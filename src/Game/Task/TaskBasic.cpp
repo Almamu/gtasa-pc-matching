@@ -348,8 +348,8 @@ CTaskSimpleDieInCar::~CTaskSimpleDieInCar()
 }
 
 CTaskComplexDieInCar::CTaskComplexDieInCar(const eWeaponType eMeansOfDeath)
-    : m_eMeansOfDeath(eMeansOfDeath),
-      m_pauseTimer()
+    : CTaskComplex(),
+      m_eMeansOfDeath(eMeansOfDeath)
 {
 }
 
@@ -702,8 +702,8 @@ bool CTaskSimpleDead::ProcessPed(CPed *pPed)
 }
 
 CTaskSimpleTired::CTaskSimpleTired(const int iDuration)
-    : m_iDuration(iDuration),
-      m_timer(),
+    : CTaskSimple(),
+      m_iDuration(iDuration),
       m_pAnim(NULL)
 {
 }
@@ -961,7 +961,7 @@ CTask *CTaskComplexSitDownThenIdleThenStandUp::ControlSubTask(CPed *pPed)
 }
 
 CTaskComplexObserveTrafficLights::CTaskComplexObserveTrafficLights()
-    : m_timer()
+    : CTaskComplex()
 {
 }
 
@@ -1553,7 +1553,7 @@ bool CTaskSimpleWaitForBus::ProcessPed(CPed *pPed)
 }
 
 CTaskSimpleWaitForPizza::CTaskSimpleWaitForPizza()
-    : m_timer()
+    : CTaskSimple()
 {
 }
 
@@ -2023,7 +2023,7 @@ CTask *CTaskComplexOnFire::CreateSubTask(const int iSubTaskType) const
 }
 
 CTaskSimplePlayerOnFire::CTaskSimplePlayerOnFire()
-    : m_timer(),
+    : CTaskSimple(),
       m_bAddedDamageEvent(false)
 {
 }
