@@ -1846,7 +1846,8 @@ void CInterestingEvents::InvalidateNonVisibleEvents()
 // The `!(... < ...)` is the original's test, a `<` on the line's hit plus one against the ped's height.
 bool CPedStuckChecker::TestPedStuck(CPed *pPed, CEventGroup *pEventGroup)
 {
-    // FAKEMATCH (#1067): at function scope, so the store in the stand-for-jump branch stays, as the scope goes on past
+    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #1067).
+    // at function scope, so the store in the stand-for-jump branch stays, as the scope goes on past
     // the calls after it. libGTASA's DWARF declares pEntity in the else block (line 100, after vecCheckDelta);
     // `CEntity *pEntity = NULL;` there is 6 masked instructions off (fscope, 2026-11-16)
     CEntity *pEntity;

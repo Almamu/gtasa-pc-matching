@@ -959,7 +959,8 @@ void CFireManager::Update()
 
             CVector camToPt = Coors - TheCamera.GetPosition();
             camToPt.Normalise();
-            // FAKEMATCH (#3473): contradicted: libGTASA's DWARF inlines DotProduct and CPlaceable::GetForward here
+            // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3473).
+            // contradicted: libGTASA's DWARF inlines DotProduct and CPlaceable::GetForward here
             // (Fire.cpp:250) and has no Forward local, as Android's DotProduct(camToPt, TheCamera.GetForward()) has
             // it. That text (either argument order) is 6 bytes off on d86537224: the sum loads y, x where the original
             // loads z, y. The sum written out (#1261): with members read only inside inlines, C2 splits both vectors

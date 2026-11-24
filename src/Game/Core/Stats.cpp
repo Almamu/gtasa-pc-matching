@@ -1972,7 +1972,8 @@ float CStats::GetFatAndMuscleModifier(eStatModAbilities nAbility)
         fModifier += (GetStatValue(BODY_MUSCLE) - BASE_MUSCLE_LEVEL) * FIGHT_MUSCLE_MULT / (1000.0f - BASE_MUSCLE_LEVEL);
         if (fModifier < 0.8f)
             fModifier = 0.8f;
-        // FAKEMATCH (#3818): libGTASA puts every epilogue on 3042:2, a one-tab `return fModifier;`, so the original
+        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3818).
+        // libGTASA puts every epilogue on 3042:2, a one-tab `return fModifier;`, so the original
         // returns once; `break;` here is 46 bytes off from +10b (this case's tail lands after the next case's code)
         return fModifier;
     }

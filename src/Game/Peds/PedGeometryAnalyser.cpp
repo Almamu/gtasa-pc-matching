@@ -913,7 +913,8 @@ int CPedGeometryAnalyser::ComputeRouteRoundEntityBoundingBox(const CPed &ped, co
     CVector seg_normals[4];
     float seg_ds[4];
     ComputeEntityBoundingBoxSegmentPlanes(ped.GetPosition().z, entity, seg_normals, seg_ds);
-    // FAKEMATCH (#2151): Android compares the two calls directly. Named as the function's end names iSide0 and
+    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2151).
+    // Android compares the two calls directly. Named as the function's end names iSide0 and
     // iSide2, they're two of the three locals more than Android's that the function's float operand orders want
     const int iStartSide = ComputeEntityHitSide(vStartPos, seg_normals, seg_ds);
     const int iTargetSide = ComputeEntityHitSide(vTargetPos, seg_normals, seg_ds);
@@ -1100,7 +1101,8 @@ int CPedGeometryAnalyser::ComputeRouteRoundEntityBoundingBox(const CPed &ped, co
                             }
                             else
                             {
-                                // FAKEMATCH (#2151): Android tests the product in the `else if`, as the second path
+                                // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2151).
+                                // Android tests the product in the `else if`, as the second path
                                 // does below; named here, in one of the two loops only, it's the one more local and
                                 // the one more temporary of C2's that the dot products' operand order wants
                                 const float fDir = DotProduct(v1 - v0, pHitEntity1->GetMatrix().GetForward());
@@ -1407,7 +1409,8 @@ void CPedGeometryAnalyser::ComputeClearTarget(const CPed &ped, const CVector &vT
     CVector wInitial;
     wInitial.FromSubtract(vStart, vClearTarget);
     wInitial.Normalise();
-    // FAKEMATCH (#2387): fRadius isn't in the DWARF; `wInitial *= ms_fPedNominalRadius` differs
+    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2387).
+    // fRadius isn't in the DWARF; `wInitial *= ms_fPedNominalRadius` differs
     const float fRadius = ms_fPedNominalRadius;
     wInitial *= fRadius;
     int nCountLoops = 0;

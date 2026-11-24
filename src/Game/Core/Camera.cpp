@@ -1156,7 +1156,8 @@ Bool8 CCamera::GetFading()
     return m_bFading;
 }
 
-// FAKEMATCH (#3818): libGTASA tests a bare m_bFading first (one column, 11296:6) with the direction test inside it
+// Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3818).
+// libGTASA tests a bare m_bFading first (one column, 11296:6) with the direction test inside it
 // (11300:11/:29, one line, no row for either return), whose form the rows don't show; Android's nested if/else, the
 // form tried, is 21 bytes off from +5 and Process_DW_HeliChaseCam (51a740) differs. Inlined into
 // Process_FollowPedWithMouse, a ?: left a sete and a compare with FADING_IN where the original tests
@@ -3110,7 +3111,8 @@ void CCam::Process_Editor(const CVector &ThisCamsTarget, float TargetOrientation
     }
     else
     {
-        // FAKEMATCH (#2524): written out member by member, where libGTASA inlines CVector::operator+= in this arm
+        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2524).
+        // written out member by member, where libGTASA inlines CVector::operator+= in this arm
         // (DWARF call_line 5297; the operator's are the arm's only rows), Android's `TargetCoors = Source;
         // TargetCoors += CVector(0.0f, 0.0f, 0.0f);`, is 260 bytes off (from +e6), and with the copy written per member
         // ahead of the operator, 468
@@ -6283,7 +6285,8 @@ void CCam::Process_Cam_TwoPlayer_InCarAndShooting()
     CVector VecDistance;
     float DistMagnitude = 0.0f;
 
-    // FAKEMATCH (#3324): Android's original text reads `pVehicle->GetPosition()` (its current text is a PC-forms copy of
+    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3324).
+    // Android's original text reads `pVehicle->GetPosition()` (its current text is a PC-forms copy of
     // this, #2447). The exe loads the vehicle once (ebx) and only reads its matrix pointer again; a second object
     // expression is what stops cl sharing that read (the note above the function), and through pVehicle it's 2425
     // bytes off
@@ -10100,7 +10103,8 @@ void CCam::Process_AimWeapon(const CVector &ThisCamsTarget, float TargetOrientat
     static CVector vecWeaponTargetPos(0.0f, 0.0f, 0.0f);
     CVector vecTargetCoords, vecIdealSource;
     float fStickX, fStickY;
-    // FAKEMATCH (#2216): the zero, which Android doesn't have and nothing reads: it numbers StickAlphaOffset early, and
+    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2216).
+    // the zero, which Android doesn't have and nothing reads: it numbers StickAlphaOffset early, and
     // that turns AlphaSpeed's blend round (14 bytes without it). libGTASA's location lists start both offsets at
     // DW_OP_constu 0 from the first statement (Android's text compiled gives none), so the original zeroes both; with
     // StickBetaOffset's zero too it's far off (311 lines of --diff), so Beta's missing zero is what's still unbacked
@@ -10225,7 +10229,8 @@ void CCam::Process_AimWeapon(const CVector &ThisCamsTarget, float TargetOrientat
     else
     {
         float fScreenAngle, fScreenPosMult;
-        // FAKEMATCH (#3818): DEGTORAD(FOV * 0.5f): libGTASA's row puts the half's multiply, the multiply and the divide
+        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3818).
+        // DEGTORAD(FOV * 0.5f): libGTASA's row puts the half's multiply, the multiply and the divide
         // at one column (1968:18), Android's macro. With it (or DEGTORAD(0.5f * FOV)) cl commutes the two products of a
         // sum further down: 14 bytes off from +ee4
         fScreenAngle = (PI / 180.0f) * (FOV * 0.5f);
@@ -10317,7 +10322,8 @@ void CCam::Process_AimWeapon(const CVector &ThisCamsTarget, float TargetOrientat
     MOVED_Z = vecTargetCoords.z - MOVED_Z;
 
     float fSide = 0.2f;
-    // FAKEMATCH (#2625): Android tests `m_nFlags & WEAPONINFO_AIMWITHARM` here, and libGTASA's rows agree (no WeaponInfo.h
+    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2625).
+    // Android tests `m_nFlags & WEAPONINFO_AIMWITHARM` here, and libGTASA's rows agree (no WeaponInfo.h
     // row), but PC's shr/test needs a bool, and that form tests the dword
     if (!pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_AIMWITHARM) && pPed->GetPlayerData()->m_pClothes->HasVisibleNewHairCut(1))
         fSide = 0.3f;
@@ -10518,7 +10524,8 @@ void CCam::Process_AimWeapon(const CVector &ThisCamsTarget, float TargetOrientat
             else
                 fTargetBeta = ACQUIRED_FREEAIM_PEDHEADING;
 
-            // FAKEMATCH (#2625): Android tests `m_nFlags & WEAPONINFO_AIMWITHARM` here, and libGTASA's rows agree (no
+            // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2625).
+            // Android tests `m_nFlags & WEAPONINFO_AIMWITHARM` here, and libGTASA's rows agree (no
             // WeaponInfo.h row), but PC's shr/test needs a bool, and that form tests the dword
             if (!pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_AIMWITHARM) && pWeaponInfo->GetWeaponFireType() != FIRETYPE_MELEE)
             {
@@ -10647,7 +10654,8 @@ void CCam::Process_AimWeapon(const CVector &ThisCamsTarget, float TargetOrientat
 
     GetVectorsReadyForRW();
 
-    // FAKEMATCH (#2625): Android tests `m_nFlags & WEAPONINFO_AIMWITHARM` here, and libGTASA's rows agree (no WeaponInfo.h
+    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2625).
+    // Android tests `m_nFlags & WEAPONINFO_AIMWITHARM` here, and libGTASA's rows agree (no WeaponInfo.h
     // row), but PC's shr/test needs a bool, and that form tests the dword
     if ((!pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_AIMWITHARM) || pPed->m_nPedFlags.bIsDucking) &&
         pWeaponInfo->GetWeaponFireType() != FIRETYPE_MELEE && !pPed->m_nPedFlags.bInVehicle)
@@ -11175,7 +11183,8 @@ void CCam::Process_FollowPed_SA(const CVector &ThisCamsTarget, float TargetOrien
 
     GetVectorsReadyForRW();
 
-    // FAKEMATCH (#3901): stands in for TheCamera.SetCamDirectlyBehind(false), here and below, written out as the
+    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3901).
+    // stands in for TheCamera.SetCamDirectlyBehind(false), here and below, written out as the
     // inline's expansion (its `this` as a local, its test on the argument), as the original has no copy of the inline.
     // Written as the file's other sites are, a Magnitude at +754 sums its three squares in another order (19 bytes)
     {
@@ -11228,7 +11237,8 @@ void CCam::Process_FollowPed_SA(const CVector &ThisCamsTarget, float TargetOrien
         VecTrunc(&Source, 4);
     }
 
-    // FAKEMATCH (#3901): SetCamDirectlyBehind(false) written out (above)
+    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3901).
+    // SetCamDirectlyBehind(false) written out (above)
     {
         CCamera *pCam = &TheCamera;
         bool bCamBehind = false;
@@ -11576,7 +11586,8 @@ void CCam::Process_FollowCar_SA(const CVector &ThisCamsTarget, float TargetOrien
     StickAlphaOffset = CMaths::Abs(StickAlphaOffset) * (fFOVScale * (0.6f / 14.0f)) * StickAlphaOffset * AIMWEAPON_STICK_SENS * AIMWEAPON_STICK_SENS;
 
     bool bFixAlphaAngle = true;
-    // FAKEMATCH (#3324): libGTASA's DWARF declares ModelIndex uint32 (line 4436); with uint32 the function is 1975 bytes
+    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3324).
+    // libGTASA's DWARF declares ModelIndex uint32 (line 4436); with uint32 the function is 1975 bytes
     // off
     int16 ModelIndex = pVehicle->GetModelIndex();
     if (ModelIndex == MODEL_PACKER || ModelIndex == MODEL_DOZER || ModelIndex == MODEL_DUMPER ||
@@ -12412,7 +12423,8 @@ void CCam::Process()
                 SpeedVarDesired = -MIN(0.5f, CMaths::Sqrt(SpeedX * SpeedX + SpeedY * SpeedY) / 1.8f);
             }
 
-            // FAKEMATCH (#3818): libGTASA's DWARF declares Multiplier with Length (515; const 0, then const 0.895f from
+            // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3818).
+            // libGTASA's DWARF declares Multiplier with Length (515; const 0, then const 0.895f from
             // +4dc), and Android's own text has `float Multiplier = 0.0f, Length = 0.0f;` and `Multiplier = 0.895f;
             // SpeedVar = (1.0f - Multiplier) * SpeedVarDesired + Multiplier * SpeedVar;`. Under cl 13 that form puts
             // 0.105f ahead of 0.895f in .rdata and swaps the two loads (17 bytes from +2e6), so the literals stay
@@ -15023,7 +15035,8 @@ void CCamera::Process()
         CWeather::UnderWaterness = 0.0f;
 }
 
-// FAKEMATCH (#4010): the movie tool's 26 names, which a header's unread `static char *[26]` table points to (its three
+// Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #4010).
+// the movie tool's 26 names, which a header's unread `static char *[26]` table points to (its three
 // copies in .data, this file's, Game.cpp's or General.cpp's and Main.cpp's or LoadMonitor.cpp's, are in asm/data). They
 // stand in for the table's string literals, which the original has right after this file's own .rdata constants (at
 // 862f98, the last name first): defined here, at the end of the file, they come out there and cost the count-fragile
