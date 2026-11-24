@@ -6332,44 +6332,6 @@ CTask *CTaskComplexDestroyCar::CreateFirstSubTask(CPed *pPed)
     return pFirstSubTask;
 }
 
-CTask *CTaskComplexDestroyCarMelee::CreateNextSubTask(CPed *pPed)
-{
-    CTask *p = NULL;
-    if (m_bAbortAtLeisure)
-        return NULL;
-    switch (m_pSubTask->GetTaskType())
-    {
-    case CTaskTypes::TASK_SIMPLE_PAUSE:
-    case CTaskTypes::TASK_SIMPLE_FIGHT_CTRL:
-        if (!pPed->m_nPedFlags.bStayInSamePlace)
-        {
-            CalculateSearchPositionAndRanges(pPed);
-            p = CreateSubTask(CTaskTypes::TASK_COMPLEX_SEEK_ENTITY, pPed);
-        }
-        else if (m_pauseTimer != -1 && CTimer::GetTimeInMilliseconds() - m_pauseTimer > 3000)
-            p = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);  // paused 3 s: finish
-        else
-            p = CreateSubTask(CTaskTypes::TASK_SIMPLE_PAUSE, pPed);
-        break;
-    case CTaskTypes::TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL:
-        CalculateSearchPositionAndRanges(pPed);
-        if ((m_pTargetVehicle->GetPosition() - pPed->GetPosition()).MagnitudeSqr() < m_fAttackRange * m_fAttackRange)
-            p = CreateSubTask(CTaskTypes::TASK_SIMPLE_FIGHT_CTRL, pPed);
-        else if (!pPed->m_nPedFlags.bStayInSamePlace)
-            p = CreateSubTask(CTaskTypes::TASK_COMPLEX_SEEK_ENTITY, pPed);
-        else
-            p = CreateSubTask(CTaskTypes::TASK_SIMPLE_PAUSE, pPed);
-        break;
-    case CTaskTypes::TASK_COMPLEX_SEEK_ENTITY:
-        p = CreateSubTask(CTaskTypes::TASK_SIMPLE_FIGHT_CTRL, pPed);
-        break;
-    case CTaskTypes::TASK_FINISHED:
-        p = NULL;
-        break;
-    }
-    return p;
-}
-
 CTask *CTaskComplexDestroyCar::CreateSubTask(int iSubTaskType, CPed *pPed)
 {
     CTask *pSubTask = NULL;
@@ -6536,6 +6498,44 @@ CTask *CTaskComplexDestroyCarMelee::CreateFirstSubTask(CPed *pPed)
         pFirstSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_FIGHT_CTRL, pPed);
     }
     return pFirstSubTask;
+}
+
+CTask *CTaskComplexDestroyCarMelee::CreateNextSubTask(CPed *pPed)
+{
+    CTask *p = NULL;
+    if (m_bAbortAtLeisure)
+        return NULL;
+    switch (m_pSubTask->GetTaskType())
+    {
+    case CTaskTypes::TASK_SIMPLE_PAUSE:
+    case CTaskTypes::TASK_SIMPLE_FIGHT_CTRL:
+        if (!pPed->m_nPedFlags.bStayInSamePlace)
+        {
+            CalculateSearchPositionAndRanges(pPed);
+            p = CreateSubTask(CTaskTypes::TASK_COMPLEX_SEEK_ENTITY, pPed);
+        }
+        else if (m_pauseTimer != -1 && CTimer::GetTimeInMilliseconds() - m_pauseTimer > 3000)
+            p = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);  // paused 3 s: finish
+        else
+            p = CreateSubTask(CTaskTypes::TASK_SIMPLE_PAUSE, pPed);
+        break;
+    case CTaskTypes::TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL:
+        CalculateSearchPositionAndRanges(pPed);
+        if ((m_pTargetVehicle->GetPosition() - pPed->GetPosition()).MagnitudeSqr() < m_fAttackRange * m_fAttackRange)
+            p = CreateSubTask(CTaskTypes::TASK_SIMPLE_FIGHT_CTRL, pPed);
+        else if (!pPed->m_nPedFlags.bStayInSamePlace)
+            p = CreateSubTask(CTaskTypes::TASK_COMPLEX_SEEK_ENTITY, pPed);
+        else
+            p = CreateSubTask(CTaskTypes::TASK_SIMPLE_PAUSE, pPed);
+        break;
+    case CTaskTypes::TASK_COMPLEX_SEEK_ENTITY:
+        p = CreateSubTask(CTaskTypes::TASK_SIMPLE_FIGHT_CTRL, pPed);
+        break;
+    case CTaskTypes::TASK_FINISHED:
+        p = NULL;
+        break;
+    }
+    return p;
 }
 
 CTask *CTaskComplexDestroyCarMelee::ControlSubTask(CPed *pPed)
