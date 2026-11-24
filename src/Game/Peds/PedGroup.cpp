@@ -19,7 +19,6 @@
 #include "../ModelInfo/ModelInfo.h"
 #include "pedplacement.h"
 #include "population.h"
-#include "../RwStuff/VisibilityPlugins.h"
 #include "../Effects/fxSystem.h"
 #include "../Control/script.h"
 #include "../Event/EventTypes.h"
@@ -35,6 +34,9 @@
 #include "../Task/TaskAllocator/formation.h"
 #include "../Task/TaskAllocator/taskallocator.h"
 #include "../Task/TaskBasic.h"
+// VisibilityPlugins.h after TaskBasic.h, where Android's file has it after population.h: with Entity.h's
+// GetCollisionProcessed body that keeps AllocateDefaultTasks' (5f8180) symbol numbers in its window
+#include "../RwStuff/VisibilityPlugins.h"
 #include "../Task/TaskCarAccessories.h"
 #include "../Task/TaskCar.h"
 #include "../Task/TaskCarUtils.h"
