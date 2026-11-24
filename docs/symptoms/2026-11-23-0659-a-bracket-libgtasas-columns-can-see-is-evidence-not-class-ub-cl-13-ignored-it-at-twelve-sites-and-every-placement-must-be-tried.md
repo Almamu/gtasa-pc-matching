@@ -88,3 +88,16 @@ copied it. aud31 fixed both. aud31 re-checked brk's twelve sites with every row 
 exactly one placement. ProcessOpenDoor (6d56c0) has five more `fCurrTime > ... &&` tests, rows 11187:42, 11215:43,
 11241:42, 11292:43 and 11411:48. At the pinned depth, each puts the `&&` two after the bare text, as the two that
 landed do. But each row has only the `&&` column, so `(a > b) &&` and `a > (b) &&` fit them alike, and they stay leads.
+
+Since the maintainer's 2026-11-24 "Readable is enough" ruling ([CONTRIBUTING.md](../../CONTRIBUTING.md)), brackets are
+a readable form and need no FAKEMATCH tag where libGTASA differs, so the bracket tag above is history. The columns
+are still how to read where the original's brackets were.
+
+**A bracketed first test puts the condition-start rows on its `(` (lds23, #4048).** `CAERadioTrackManager::IsRadioOn`
+(4e8350) loads `m_nRadioStatus` at 1211:6, and its final `cmpeq`/`beq` at 1211:5 and the `movs r0, #0x1` after it
+(line 0, column 5) sit one column left of that load (re-read). `\tif((m_nRadioStatus == RADIO_STOPPED)` puts the inner
+`(` at :5 and the member at :6. Without the bracket the branch would sit at the load's column. The next `&&` at :95
+leaves no room for `!m_nRetunesPending` in place of `(m_nRetunesPending == 0)`. lds23 landed
+`if ((m_nRadioStatus == RADIO_STOPPED) && !m_bStationChangePending && (m_nRetunesPending == 0) &&` and
+`(m_nPreviousRetunesPending == 0))` with our `if (` spelling (AERadioTrackManager.cpp:388-389): the first line's rows
+sit at one +1 offset and the second line's are exact.

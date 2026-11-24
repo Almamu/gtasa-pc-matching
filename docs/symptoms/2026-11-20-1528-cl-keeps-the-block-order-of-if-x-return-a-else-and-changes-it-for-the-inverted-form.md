@@ -102,3 +102,7 @@ text: 43). Our early return, with the locals at function scope, matches. The tes
 unlike the inverted forms above, so the `else` is what moves the block. In erf's four functions the same `else` was
 free. So try it, and keep it only if the bytes do. rct2 tagged the site `FAKEMATCH (#3818)` (World.cpp:604-605),
 since the rows contradict ours and PC's bytes don't rule Android's form out.
+
+Since the maintainer's 2026-11-24 "Readable is enough" ruling ([CONTRIBUTING.md](../../CONTRIBUTING.md)), a readable
+form that libGTASA or Android contradicts needs no FAKEMATCH tag, and the tags here that rest only on that are
+history. The evidence is still how to read what the original wrote.

@@ -16,7 +16,7 @@ constant and 21 addresses. nol6 declared 59 unused constant locals in 36 files a
 initialised to its constant
 ([11-21-1657](2026-11-21-1657-an-unused-locals-constant-dwarf-location-is-its-initialiser-when-nothing-else-assigns-it.md)),
 and 59 of 60 tries kept the bytes under cl 13 (`TimeForFlash = 1500` at Frontend_PC.cpp:854 and :1443,
-`bDrawFXAsStrips = true` at PostEffects.cpp:1397, `bSimultaneousFire = true` at Vehicle.cpp:3575, ...). The one that
+`bDrawFXAsStrips = true` at PostEffects.cpp:1398, `bSimultaneousFire = true` at Vehicle.cpp:3575, ...). The one that
 didn't: CWeaponEffects::Render's `float m_fSpread = 1.0f` (DWARF 385) at its else block's start is 10 bytes off from
 +a10, so a declared local can still renumber cl's symbols in a big function. nol6 left a plain note there, which
 rct (#3820) made a FAKEMATCH (#3818) tag: PC's bytes don't exclude the local, so it isn't RV (WeaponEffects.cpp:214).
@@ -45,7 +45,7 @@ leads in `~/.cache/gtasa-pc/fm/nol8-result.txt`. Of the rest, nol8 declared 32 i
 - **with Android's use where the use is shared code:** ModelInfoAccel's `sizeRead`/`sizeWrite` (const 41100) passed as
   the count (ModelInfoAccel.cpp:35-36), DoTailLightEffect's `colG`/`colB` passed to RegisterCorona, and
   CTheScripts::Process's `bBreakOutDueToSingleStep` in Android's `while (pCurrent != NULL &&
-  !bBreakOutDueToSingleStep)` (script.cpp:3976, 3987);
+  !bBreakOutDueToSingleStep)` (script.cpp:3975, 3986);
 - **DWARF-only** (Android doesn't have them either): UpdateCameraWeaponModes' `CurrentPlayerWeapon`,
   GetMapRegionPlateDesign's `plateDesign` and StartAttractorScriptBrainWithThisName's `loop`.
 
@@ -55,3 +55,7 @@ with no store added, so it's tagged `FAKEMATCH (#3818)` (pickups.cpp:593), not R
 ([11-22-1800](2026-11-22-1800-pcs-bytes-rule-a-dwarf-local-out-only-when-cl-13-would-keep-it-at-every-place-its-scope-allows.md)).
 An empty-range list is another trap
 ([11-21-1657](2026-11-21-1657-an-unused-locals-constant-dwarf-location-is-its-initialiser-when-nothing-else-assigns-it.md)).
+
+Since the maintainer's 2026-11-24 "Readable is enough" ruling ([CONTRIBUTING.md](../../CONTRIBUTING.md)), a readable
+form that libGTASA or Android contradicts needs no FAKEMATCH tag, and the tags here that rest only on that are
+history. The evidence is still how to read what the original wrote.

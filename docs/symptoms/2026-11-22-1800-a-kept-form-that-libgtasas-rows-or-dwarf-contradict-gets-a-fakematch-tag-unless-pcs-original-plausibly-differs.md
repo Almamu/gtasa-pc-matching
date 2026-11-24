@@ -18,7 +18,7 @@ the same meaning is debt, so it's tagged. rct (#3820) applied this to ten sites,
 | CTaskComplexUseMobilePhone::MakeAbortable (634930, TaskBasic.cpp:2387) | `bool rt` at function scope, one return | a return per branch | 241 bytes |
 | CStats::GetFatAndMuscleModifier (559af0, Stats.cpp:1962) | every epilogue on 3042:2, one `return fModifier;` | FIGHT_SPEED returns | 46 bytes from +10b |
 | UpdateVehicleEngineSound / ProcessReverseGear (4f56d0 / 4f8df0, AEVehicleAudioEntity.cpp:1177, 2946) | DWARF order pS 3950, Volume 3951 (Frequency 5310, Volume 5311) | Volume first | 12 bytes from +9 / 6 from +1c |
-| CPathFind::GeneratePedCreationCoors (44e790, pathfind.cpp:987) | `Tries` stepped as a statement (2777:8) in a `while` | a `for` | 2 bytes at +214 |
+| CPathFind::GeneratePedCreationCoors (44e790, pathfind.cpp:986) | `Tries` stepped as a statement (2777:8) in a `while` | a `for` | 2 bytes at +214 |
 
 The two plain notes show the other side. CPedAttractor::DeRegisterPed's `it2` (PedAttractor.cpp:649) is ME: Android's
 loop indexes mobile's own array class, where PC walks a std::vector. Interior_c::CalcMatrix (Interior.cpp:217) is RV:
@@ -40,3 +40,7 @@ because the backed form gave other bytes under cl: the switch-against-if-chain s
 `fHipYaw` zero. By the rule above those would be tags. The question is on
 [#3818](https://github.com/Almamu/gtasa-pc-matching/issues/3818) for the maintainer, and nothing is re-marked until
 it's answered. rct's full table, with the sites it left alone and why, is in `~/.cache/gtasa-pc/fm/rct-result.txt`.
+
+Since the maintainer's 2026-11-24 "Readable is enough" ruling ([CONTRIBUTING.md](../../CONTRIBUTING.md)), a readable
+form that libGTASA or Android contradicts needs no FAKEMATCH tag, and the tags here that rest only on that are
+history. The evidence is still how to read what the original wrote.

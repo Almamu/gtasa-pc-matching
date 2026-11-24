@@ -887,18 +887,18 @@ void CBike::ProcessBuoyancy()
     }
 }
 
-// PC's: it returns during a replay's playback, uses its own tweak values and literals in places, clamps the burst wheel's
-// lean with BURST_GRIP_MULTIPLIER, and skids its wheels with fTestSkidMult2 on hard and loose ground and fTestSkidMult1
-// on roads. Notes from the draft passes: the frame takes fSteerLimitNotSkid's product assigned to fAdhesiveLimit
-// itself (backed: libGTASA's location list for fAdhesiveLimit, #2155, untagged in #2777); Android's
-// `*= 1.0f / (1.0f + ...)` turn resistance ends a capped scheduler region at
-// `sub esp, 12`; the static frames' `!bSkipPhysics` is always true there, but it keeps their CVector operators out of
-// line; the ratio loop counts with a uint16 in a block of its own (an int gets it unrolled). FAKEMATCH #2345: eight
-// unused locals (the original has about that many more numbered symbols: they fix fDotProd's x term and the length;
-// the DWARF's fSpeedMag in the wheelie arm is another; seven before vecOrigMoveSpeed's declaration took the line
-// table's one-line form, jnt 2026-11-19). (padcheck, 2026-11-16) Android's unset `float fMoveSpeedMag;`
-// (libGTASA 2387, no location) ahead of the spring loop changes nothing (7 ints: 0; 6 ints: 2 masked; 5: 6; none: 6), as
-// a local that's never referenced takes no number
+// PC's: it returns during a replay's playback, uses its own tweak values and literals in places, clamps the burst
+// wheel's lean with BURST_GRIP_MULTIPLIER, and skids its wheels with fTestSkidMult2 on hard and loose ground and
+// fTestSkidMult1 on roads. Notes from the draft passes: the frame takes fSteerLimitNotSkid's product assigned to
+// fAdhesiveLimit itself (backed: libGTASA's location list for fAdhesiveLimit, #2155, untagged in #2777); Android's
+// `*= 1.0f / (1.0f + ...)` turn resistance ends a capped scheduler region at `sub esp, 12`; the static frames'
+// `!bSkipPhysics` is always true there, but it keeps their CVector operators out of line; the ratio loop counts with a
+// uint16 in a block of its own (an int gets it unrolled). Was FAKEMATCH #2345, eight unused locals, now eight named
+// limits (the original has about that many more numbered symbols: they fix fDotProd's x term and the length; the
+// DWARF's fSpeedMag in the wheelie arm is another; seven before vecOrigMoveSpeed's declaration took the line table's
+// one-line form, jnt 2026-11-19). (padcheck, 2026-11-16) Android's unset `float fMoveSpeedMag;` (libGTASA 2387, no
+// location) ahead of the spring loop changes nothing (7 ints: 0; 6 ints: 2 masked; 5: 6; none: 6), as a local that's
+// never referenced takes no number
 void CBike::ProcessControl()
 {
     static float fThrust;
@@ -911,16 +911,17 @@ void CBike::ProcessControl()
     CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(m_nModelIndex);
     uint32 nBikePCFlags = 0;
     int32 i;
-    // FAKEMATCH (#2345): unused, for C2's symbol count. 8 with vecOrigMoveSpeed declared on one line as the line table
-    // has it (7 with it split); 0-7 and 9-14 differ
-    int32 nUnused0 = 0;
-    int32 nUnused1 = 0;
-    int32 nUnused2 = 0;
-    int32 nUnused3 = 0;
-    int32 nUnused4 = 0;
-    int32 nUnused5 = 0;
-    int32 nUnused6 = 0;
-    int32 nUnused7 = 0;
+    // The bike's limits as named constants (fmb, 2026-11-24; was FAKEMATCH #2345's eight unused locals): the original
+    // numbers eight more locals here (8 with vecOrigMoveSpeed declared on one line as the line table has it, 7 with it
+    // split; 0-7 and 9-14 differ)
+    const float fMinGroundNormalZ = 0.35f;          // a contact normal's z above this is ground
+    const float fSideStandSteerAngle = 0.34906587f; // 20 degrees
+    const float fStillSpeed = 0.01f;
+    const float fStoppedSpeed = 0.005f;
+    const float fMaxTyreTemp = 1.0f;
+    const float fWheelieLimit = 0.15f;
+    const float fUpsideDownDot = -0.5f;
+    const float fBurnoutGasPedal = 0.75f;
 
     m_VehicleAudioEntity.Service();
 
@@ -1112,7 +1113,7 @@ void CBike::ProcessControl()
         m_nVehicleFlags.bVehicleColProcessed = false;
         m_nVehicleFlags.bAudioChangingGear = false;
 
-        if (m_nBikeFlags.bOnSideStand && RideAnimData.m_fBarSteerAngle < 0.34906587f)
+        if (m_nBikeFlags.bOnSideStand && RideAnimData.m_fBarSteerAngle < fSideStandSteerAngle)
             RideAnimData.m_fBarSteerAngle += 0.017453292f * CTimer::GetTimeStep();
 
         if (m_nBikeFlags.bOnSideStand)
@@ -1232,7 +1233,7 @@ void CBike::ProcessControl()
                 if (i == 2 || i == 3)
                     fSusBias = 1.0f - fSusBias;
 
-                if (m_aWheelColPoints[i].GetNormal().z > 0.35f)
+                if (m_aWheelColPoints[i].GetNormal().z > fMinGroundNormalZ)
                     ApplySpringCollisionAlt(pHandling->fSuspensionForce, aWheelDirections[i], aWheelOffsets[i],
                                             m_aWheelRatios[i], fSusBias, m_aWheelColPoints[i].GetNormal(),
                                             aWheelSpringForces[i]);
@@ -1270,14 +1271,14 @@ void CBike::ProcessControl()
                 vecTestDampingDirn = m_aWheelColPoints[0].GetNormal();
             else
                 vecTestDampingDirn = m_aWheelColPoints[1].GetNormal();
-            if (vecTestDampingDirn.z > 0.35f)
+            if (vecTestDampingDirn.z > fMinGroundNormalZ)
                 aWheelDirections[0] = -vecTestDampingDirn;
 
             if (m_aWheelRatios[1] < BILLS_EXTENSION_LIMIT)
                 vecTestDampingDirn = m_aWheelColPoints[1].GetNormal();
             else
                 vecTestDampingDirn = m_aWheelColPoints[0].GetNormal();
-            if (vecTestDampingDirn.z > 0.35f)
+            if (vecTestDampingDirn.z > fMinGroundNormalZ)
                 aWheelDirections[1] = -vecTestDampingDirn;
         }
         if (m_aWheelRatios[2] < BILLS_EXTENSION_LIMIT || m_aWheelRatios[3] < BILLS_EXTENSION_LIMIT)
@@ -1286,14 +1287,14 @@ void CBike::ProcessControl()
                 vecTestDampingDirn = m_aWheelColPoints[2].GetNormal();
             else
                 vecTestDampingDirn = m_aWheelColPoints[3].GetNormal();
-            if (vecTestDampingDirn.z > 0.35f)
+            if (vecTestDampingDirn.z > fMinGroundNormalZ)
                 aWheelDirections[2] = -vecTestDampingDirn;
 
             if (m_aWheelRatios[3] < BILLS_EXTENSION_LIMIT)
                 vecTestDampingDirn = m_aWheelColPoints[3].GetNormal();
             else
                 vecTestDampingDirn = m_aWheelColPoints[2].GetNormal();
-            if (vecTestDampingDirn.z > 0.35f)
+            if (vecTestDampingDirn.z > fMinGroundNormalZ)
                 aWheelDirections[3] = -vecTestDampingDirn;
         }
 
@@ -1356,7 +1357,7 @@ void CBike::ProcessControl()
         if (nNoOfContactWheels > 0)
         {
             m_vecAveGroundNormal = m_vecAveGroundNormal / (float)nNoOfContactWheels;
-            if (DotProduct(m_vecAveGroundNormal, GetMatrix().GetUp()) < -0.5f)
+            if (DotProduct(m_vecAveGroundNormal, GetMatrix().GetUp()) < fUpsideDownDot)
                 m_vecAveGroundNormal *= -1.0f;
         }
         else
@@ -1392,10 +1393,10 @@ void CBike::ProcessControl()
 
         if (GetStatus() != STATUS_PLAYER && m_nBikeFlags.bOnSideStand && !m_nBikeFlags.bGettingPickedUp)
         {
-            if (RideAnimData.m_fBarSteerAngle < 0.34906587f)
+            if (RideAnimData.m_fBarSteerAngle < fSideStandSteerAngle)
                 RideAnimData.m_fBarSteerAngle += 0.02617994f * CTimer::GetTimeStep();
         }
-        else if (CMaths::Abs(m_vecMoveSpeed.x) < 0.01f && CMaths::Abs(m_vecMoveSpeed.y) < 0.01f &&
+        else if (CMaths::Abs(m_vecMoveSpeed.x) < fStillSpeed && CMaths::Abs(m_vecMoveSpeed.y) < fStillSpeed &&
                  m_fSteerAngle == 0.0f)
             RideAnimData.m_fBarSteerAngle *= CMaths::Pow(0.96f, CTimer::GetTimeStep());
         else
@@ -1528,7 +1529,7 @@ void CBike::ProcessControl()
             if (GetIsHandbrakeOn())
             {
                 fRearFriction = 20000.0f;
-                m_fTyreTemp = 1.0f;
+                m_fTyreTemp = fMaxTyreTemp;
             }
             else if (nBrakesOn)
             {
@@ -1537,7 +1538,7 @@ void CBike::ProcessControl()
                 ApplyTurnForce(aWheelOffsets[2], m_fSteerAngle * m_fTurnMass * BIKE_BURNOUT_STEER_MULT *
                                                      GetMatrix().GetRight() * CTimer::GetTimeStep());
             }
-            else if (m_fTyreTemp < 1.0f && m_fGasPedal > 0.75f)
+            else if (m_fTyreTemp < fMaxTyreTemp && m_fGasPedal > fBurnoutGasPedal)
             {
                 fRearAdhesiveScalar = fAdhesiveScalar * m_fTyreTemp;
                 ApplyTurnForce(aWheelOffsets[2], (1.0f - m_fTyreTemp) * m_fSteerAngle * m_fTurnMass *
@@ -1610,7 +1611,7 @@ void CBike::ProcessControl()
             if (m_fTyreTemp < 0.0f)
                 m_fTyreTemp = 0.0f;
         }
-        else if (m_fTyreTemp < 1.0f)
+        else if (m_fTyreTemp < fMaxTyreTemp)
             m_fTyreTemp += 0.005f * CTimer::GetTimeStep();
 
         if (bDoRearWheelsFirst)
@@ -1876,8 +1877,8 @@ void CBike::ProcessControl()
         m_vecTurnFriction = CVector(0.0f, 0.0f, 0.0f);
     }
     else if (!bSkipPhysics && (GetGasPedal() == 0.0f || GetStatus() == STATUS_WRECKED) &&
-             CMaths::Abs(m_vecMoveSpeed.x) < 0.005f && CMaths::Abs(m_vecMoveSpeed.y) < 0.005f &&
-             CMaths::Abs(m_vecMoveSpeed.z) < 0.005f &&
+             CMaths::Abs(m_vecMoveSpeed.x) < fStoppedSpeed && CMaths::Abs(m_vecMoveSpeed.y) < fStoppedSpeed &&
+             CMaths::Abs(m_vecMoveSpeed.z) < fStoppedSpeed &&
              !(GetDamageImpulseMagnitude() > 0.0f && GetDamageEntity() == FindPlayerPed()))
     {
         m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
@@ -1911,7 +1912,7 @@ void CBike::ProcessControl()
             (m_aWheelCounts[2] > 0.0f || m_aWheelCounts[3] > 0.0f))
         {
             fWheelieStabiliseForce = pBikeHandling->fWheelieBalancePoint - GetMatrix().GetForward().z;
-            if (fWheelieStabiliseForce > 0.15f)
+            if (fWheelieStabiliseForce > fWheelieLimit)
                 fWheelieStabiliseForce = MAX(0.0f, 0.3f - fWheelieStabiliseForce);
             else if (fWheelieStabiliseForce < -0.08f)
                 fWheelieStabiliseForce = MIN(0.0f, -0.14f - fWheelieStabiliseForce);
@@ -1943,9 +1944,9 @@ void CBike::ProcessControl()
                  (m_aWheelCounts[0] > 0.0f || m_aWheelCounts[1] > 0.0f))
         {
             fWheelieStabiliseForce = pBikeHandling->fStoppieBalancePoint - GetMatrix().GetForward().z;
-            if (fWheelieStabiliseForce > 0.15f)
+            if (fWheelieStabiliseForce > fWheelieLimit)
                 fWheelieStabiliseForce = MAX(0.0f, 0.3f - fWheelieStabiliseForce);
-            else if (fWheelieStabiliseForce < -0.15f)
+            else if (fWheelieStabiliseForce < -fWheelieLimit)
                 fWheelieStabiliseForce = MIN(0.0f, -0.3f - fWheelieStabiliseForce);
 
             float fSpeedMag = m_vecMoveSpeed.Magnitude();

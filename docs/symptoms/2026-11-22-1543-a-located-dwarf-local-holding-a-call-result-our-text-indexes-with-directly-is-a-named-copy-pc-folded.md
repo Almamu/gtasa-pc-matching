@@ -47,7 +47,7 @@ backed declaration changed the bytes, at every position the DWARF scope allows, 
   (TaskCollisionResponse.cpp:1719).
 
 The opposite case is a DWARF local with no location: DoPathSearch's `CandidateLink` (1714) has none. Android's form
-without it is 522 bytes off from +1d8, so our copy stays, tagged (pathfind.cpp:2303). A missing location doesn't
+without it is 522 bytes off from +1d8, so our copy stays, tagged (pathfind.cpp:2302). A missing location doesn't
 mean the local was never set: `CandidateNode` (1713) has none either and is assigned on row 1850:19 (aud25, #3837). What
 backs the tag is the rows. The index's load sits on the if's row 1863:11 (IsRegionLoaded inlined at 1863,
 FindLinkPointer at 1865), and no row marks an assignment of `CandidateLink`.
@@ -82,3 +82,7 @@ the bytes and were tagged `FAKEMATCH (#3818)`:
 One was ruled out by PC's bytes, and got an RV note: CFileLoader::LoadCollisionFile's `uint16 index16` (538440, DWARF
 680, FileLoader.cpp:373-376). PC loads it with `movzx` into an int and compares signed (`jge`, 0x4e20). The uint16
 gives `mov ax`, `cmp ax`, `jae`, which aud25 measured as 326 bytes from +27.
+
+Since the maintainer's 2026-11-24 "Readable is enough" ruling ([CONTRIBUTING.md](../../CONTRIBUTING.md)), a readable
+form that libGTASA or Android contradicts needs no FAKEMATCH tag, and the tags here that rest only on that are
+history. The evidence is still how to read what the original wrote.

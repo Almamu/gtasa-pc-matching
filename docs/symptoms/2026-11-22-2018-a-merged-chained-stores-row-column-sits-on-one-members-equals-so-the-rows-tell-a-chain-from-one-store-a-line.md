@@ -50,3 +50,7 @@ which looks like a macro (Android's gamelogic.cpp has `DEGTORAD(x)`). PC's code 
 lds14 left the expression as it was. rsw8 (#3853) then showed cl folds the macro to that same multiply, so the fold
 isn't evidence against it, and wrote `DEGTORAD(m_pSpawnEE->spawnrot)` with the name marked as unknown
 ([11-23-0047](2026-11-23-0047-cl-13-folds-x-times-pi-over-180-into-one-multiply-so-the-folded-spelling-is-never-pc-evidence-and-libgtasas-columns-decide.md)).
+
+Since the maintainer's 2026-11-24 "Readable is enough" ruling ([CONTRIBUTING.md](../../CONTRIBUTING.md)), a readable
+form that libGTASA or Android contradicts needs no FAKEMATCH tag, and the tags here that rest only on that are
+history. The evidence is still how to read what the original wrote.

@@ -5412,9 +5412,6 @@ bool CCarCtrl::IsThisAnAppropriateNode(CVehicle *pVehicle, CNodeAddress VeryOldN
 // `this` at the link's ldrh) and of `FromNode != NewNode`. The found link stays in TempLink after the break (one
 // variable from the loops to the tail: TempLink's slot [esp+58h] reloaded into bp), where Android copies it to
 // FoundNewLink in each success block; FoundNewLink is Android's declaration, unused here but still counted.
-// pCurrNode, bTryNotToTurn, bAppropriate, TimeNow and pOldNode hold values the text would otherwise read in place:
-// with five locals fewer, the long-link test's GetCoors().y fields move down a pool and its sum takes the y term
-// first. They replace FAKEMATCH #3014's five unused locals (unr, 2026-11-24).
 void CCarCtrl::PickNextNodeRandomly(CVehicle *pVehicle)
 {
     Int32 Loop;
@@ -5425,6 +5422,14 @@ void CCarCtrl::PickNextNodeRandomly(CVehicle *pVehicle)
     UInt8 AllowedDirs, PathDirection;
     bool bComingOutOfOneWayStreet, bSharpTurn, bGoingIntoOneWayStreet, GoingAgainstTraffic;
     float OldLaneOffset, NewLaneOffset;
+    // Named limits (fmb, 2026-11-24; was FAKEMATCH #3014's five locals the DWARF doesn't have): five more symbols
+    // here move the long-link test's GetCoors().y fields up a pool, so its sum takes the x term first, as the original
+    // does (5 to 13 match, 0 to 4 don't)
+    const Int32 MinLanesForTurnsOnly = 3;    // from three lanes up the middle ones don't turn
+    const Int32 DeliveryWaitTime = 10000;    // ms at a deliveries node
+    const float LongLinkSqr = 16.0f * 16.0f; // links longer than 16 change lanes now and then
+    const Int32 MinLaneChangeCounter = 4;
+    const Int32 MinTimeToGetToNextLink = 10; // ms
 
     bComingOutOfOneWayStreet = false;
     if (pVehicle->ForcedRandomSeed)
@@ -5439,8 +5444,7 @@ void CCarCtrl::PickNextNodeRandomly(CVehicle *pVehicle)
     FromNode = pVehicle->AutoPilot.OldNode;
     CurrNode = pVehicle->AutoPilot.NewNode;
 
-    CPathNode *pCurrNode = ThePaths.FindNodePointer(CurrNode);
-    Neighbours = pCurrNode->NumberAdjNodes;
+    Neighbours = ThePaths.FindNodePointer(CurrNode)->NumberAdjNodes;
 
     // are we coming out of a one way street? and how many lanes does the link we're on have?
     if (ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->Node1 == CurrNode)
@@ -5463,14 +5467,13 @@ void CCarCtrl::PickNextNodeRandomly(CVehicle *pVehicle)
         AllowedDirs |= PATHDIR_LEFT;
     if (pVehicle->AutoPilot.NewLane == LanesToChooseFrom - 1)
         AllowedDirs |= PATHDIR_RIGHT;
-    if (LanesToChooseFrom < 3 || AllowedDirs == 0)
+    if (LanesToChooseFrom < MinLanesForTurnsOnly || AllowedDirs == 0)
         AllowedDirs |= PATHDIR_STRAIGHT;
 
     pVehicle->AutoPilot.VeryOldNode = pVehicle->AutoPilot.OldNode;
     pVehicle->AutoPilot.OldNode = pVehicle->AutoPilot.NewNode;
 
-    bool bTryNotToTurn = ThisVehicleShouldTryNotToTurn(pVehicle);
-    if (bTryNotToTurn)
+    if (ThisVehicleShouldTryNotToTurn(pVehicle))
         AllowedDirs = PATHDIR_STRAIGHT;
 
     InitSequence(Neighbours);
@@ -5518,10 +5521,9 @@ void CCarCtrl::PickNextNodeRandomly(CVehicle *pVehicle)
                         bGoingIntoOneWayStreet = true;
                 }
 
-                bool bAppropriate = IsThisAnAppropriateNode(pVehicle, FromNode, CurrNode, pVehicle->AutoPilot.NewNode,
-                                                            GoingAgainstTraffic, bGoingIntoOneWayStreet);
-                if (bAppropriate && (PathDirection & AllowedDirs) &&
-                    (!bComingOutOfOneWayStreet || !bGoingIntoOneWayStreet))
+                if (IsThisAnAppropriateNode(pVehicle, FromNode, CurrNode, pVehicle->AutoPilot.NewNode,
+                                            GoingAgainstTraffic, bGoingIntoOneWayStreet) &&
+                    (PathDirection & AllowedDirs) && (!bComingOutOfOneWayStreet || !bGoingIntoOneWayStreet))
                 {
                     bHappyWithNode = true;
                     break;
@@ -5635,8 +5637,7 @@ void CCarCtrl::PickNextNodeRandomly(CVehicle *pVehicle)
         break;
     case CPathNode::SPECIAL_DELIVERIES_UNLOAD:
         pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_WAIT;
-        UInt32 TimeNow = CTimer::GetTimeInMilliseconds();
-        pVehicle->AutoPilot.TempActionFinish = TimeNow + 10000;
+        pVehicle->AutoPilot.TempActionFinish = CTimer::GetTimeInMilliseconds() + DeliveryWaitTime;
         if (pVehicle->GetStatus() == STATUS_SIMPLE)
         {
             pVehicle->AutoPilot.ModifySpeed(0.0f);
@@ -5644,8 +5645,7 @@ void CCarCtrl::PickNextNodeRandomly(CVehicle *pVehicle)
         break;
     }
 
-    CPathNode *pOldNode = ThePaths.FindNodePointer(pVehicle->AutoPilot.OldNode);
-    if (pOldNode->SpecialFunction ==
+    if (ThePaths.FindNodePointer(pVehicle->AutoPilot.OldNode)->SpecialFunction ==
         CPathNode::SPECIAL_DRIVE_THROUGH_WINDOW)
     {
         // stop at the drive through window (not mission cars)
@@ -5711,13 +5711,13 @@ void CCarCtrl::PickNextNodeRandomly(CVehicle *pVehicle)
                  ThePaths.FindNodePointer(pVehicle->AutoPilot.OldNode)->GetCoors().y) *
                     (ThePaths.FindNodePointer(pVehicle->AutoPilot.NewNode)->GetCoors().y -
                      ThePaths.FindNodePointer(pVehicle->AutoPilot.OldNode)->GetCoors().y) >
-            16.0f * 16.0f)
+            LongLinkSqr)
         {
             pVehicle->AutoPilot.LaneChangeCounter--;
 
             if (pVehicle->AutoPilot.LaneChangeCounter == 0)
             {
-                pVehicle->AutoPilot.LaneChangeCounter = (CGeneral::GetRandomNumber() & 3) + 4;
+                pVehicle->AutoPilot.LaneChangeCounter = (CGeneral::GetRandomNumber() & 3) + MinLaneChangeCounter;
 
                 if (CGeneral::GetRandomTrueFalse())
                     pVehicle->AutoPilot.NewLane++;
@@ -5762,7 +5762,7 @@ void CCarCtrl::PickNextNodeRandomly(CVehicle *pVehicle)
                     pVehicle->AutoPilot.InvertDirNewLink) *
             (1000.0f / pVehicle->AutoPilot.ActualSpeed);
 
-        pVehicle->AutoPilot.TimeToGetToNextLink = MAX(pVehicle->AutoPilot.TimeToGetToNextLink, 10);
+        pVehicle->AutoPilot.TimeToGetToNextLink = MAX(pVehicle->AutoPilot.TimeToGetToNextLink, MinTimeToGetToNextLink);
     }
 }
 
