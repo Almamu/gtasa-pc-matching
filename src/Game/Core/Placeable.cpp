@@ -113,35 +113,6 @@ void PrintNumMatrices(char *pChar)
             gMatrixList.GetNumUsed2());
 }
 
-void CSimpleTransform::UpdateRwMatrix(RwMatrix *pMatrix) const
-{
-    float c = CMaths::Cos(m_heading);
-    float s = CMaths::Sin(m_heading);
-    pMatrix->right.x = c;
-    pMatrix->right.y = s;
-    pMatrix->right.z = 0.0f;
-    pMatrix->up.x = -s;
-    pMatrix->up.y = c;
-    pMatrix->up.z = 0.0f;
-    pMatrix->at.x = 0.0f;
-    pMatrix->at.y = 0.0f;
-    pMatrix->at.z = 1.0f;
-    pMatrix->pos.x = m_translate.x;
-    pMatrix->pos.y = m_translate.y;
-    pMatrix->pos.z = m_translate.z;
-    RwMatrixUpdate(pMatrix);
-}
-
-void CSimpleTransform::Invert(const CSimpleTransform &orig)
-{
-    float c = CMaths::Cos(orig.m_heading);
-    float s = CMaths::Sin(orig.m_heading);
-    m_translate.x = -c * orig.m_translate.x - s * orig.m_translate.y;
-    m_translate.y = s * orig.m_translate.x - c * orig.m_translate.y;
-    m_translate.z = -orig.m_translate.z;
-    m_heading = -orig.m_heading;
-}
-
 void CPlaceable::ShutdownMatrixArray()
 {
     gMatrixList.Shutdown();
@@ -388,4 +359,33 @@ void TransformPoints(RwV3d *pResult, int32 num, const CMatrix &m, const RwV3d *p
         pResult++;
         pSource++;
     }
+}
+
+void CSimpleTransform::UpdateRwMatrix(RwMatrix *pMatrix) const
+{
+    float c = CMaths::Cos(m_heading);
+    float s = CMaths::Sin(m_heading);
+    pMatrix->right.x = c;
+    pMatrix->right.y = s;
+    pMatrix->right.z = 0.0f;
+    pMatrix->up.x = -s;
+    pMatrix->up.y = c;
+    pMatrix->up.z = 0.0f;
+    pMatrix->at.x = 0.0f;
+    pMatrix->at.y = 0.0f;
+    pMatrix->at.z = 1.0f;
+    pMatrix->pos.x = m_translate.x;
+    pMatrix->pos.y = m_translate.y;
+    pMatrix->pos.z = m_translate.z;
+    RwMatrixUpdate(pMatrix);
+}
+
+void CSimpleTransform::Invert(const CSimpleTransform &orig)
+{
+    float c = CMaths::Cos(orig.m_heading);
+    float s = CMaths::Sin(orig.m_heading);
+    m_translate.x = -c * orig.m_translate.x - s * orig.m_translate.y;
+    m_translate.y = s * orig.m_translate.x - c * orig.m_translate.y;
+    m_translate.z = -orig.m_translate.z;
+    m_heading = -orig.m_heading;
 }

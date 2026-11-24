@@ -3794,6 +3794,19 @@ place, the units Timer.h out gives, with no `.bss` symbol moved
 ([symptom](symptoms/2026-11-23-0222-a-precompiled-inline-reaches-the-back-end-once-the-unit-has-compiled-as-much-as-comes-before-it-in-the-header.md)).
 So for a function held back by a precompiled inline, look for what the original's unit had ahead of it, not at the list.
 
+**The list's order is the other lever** (ord2, journal 2026-11-24-*-ord2-*). The `.bss` says which headers were in
+it, not in what order, and the order decides how much IL is ahead of each inline. Measured by precompiling one header at
+a time (`GTASA_PCH_FILE`) for a few units with waits (player.cpp, Matrix.cpp, Collision.cpp): no precompiled header
+gives player.cpp 1 out of place, the list 12. Each class header alone gives no wait; `<math.h>` alone does (through
+rwplcore.h, so TxdStore.h and tag.h alone do), and Maths.h precompiled with it lifts it; matrix.h alone gives none,
+but after Streaming.h and AnimManager.h (where specialfx.h brought it in, the 10th header) it gives player.cpp's 12.
+With matrix.h moved just ahead of TxdStore.h, whole-game sweeps with each worse unit's `reorder.py --dry-run` came to
+519 against 552; earlier (first, or after Timer.h, Clock.h or FileMgr.h) or with Quaternion.h, Rect.h or Vector2D.h
+moved up with it, or with all the maths headers first, worse. Timer.h last is 45 worse (TaskBasic.cpp, TaskCar.cpp,
+messages.cpp), so its accessors being first is evidenced too. Moving a header within the list keeps every unit's
+symbol count, and here every count-fragile function still matches at a shift of 0 (`count-windows.py`), so nothing
+was paid.
+
 ## Inline copies and function order
 
 The out-of-line copies cl emits of inline functions sit ahead of each file's own functions, so they say which file a
