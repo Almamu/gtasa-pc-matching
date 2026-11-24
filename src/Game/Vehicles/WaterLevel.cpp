@@ -127,6 +127,8 @@ extern "C"
 bool IsOnScreen(const CVector &In, float Radius, bool ClipFarPlane);
 
 #include "../RwStuff/handy.h"
+// FAKEMATCH (#4061): declared here, not in its home Pad.h: Camera.cpp reads it, and a new symbol there breaks its
+// 51a740/51b850 (no upward room)
 // defined in Pad.cpp; where the original declared it is unknown
 void LittleTest();
 

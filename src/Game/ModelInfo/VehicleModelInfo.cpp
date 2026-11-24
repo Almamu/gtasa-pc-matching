@@ -21,8 +21,7 @@
 #include <math.h>
 #include <string.h>
 
-// defined in NodeNamePlugin.cpp; which header declares it isn't in the DWARF
-const char *GetFrameNodeName(RwFrame *pFrame);
+#include "../RwStuff/NodeNamePlugin.h"
 
 extern "C" RpMaterialList *_rpMaterialListDeinitialize(RpMaterialList *matList);
 extern "C" RwInt32 _rpMaterialListAppendMaterial(RpMaterialList *matList, RpMaterial *material);

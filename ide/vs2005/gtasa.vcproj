@@ -553,6 +553,10 @@
 						>
 					</File>
 					<File
+						RelativePath="..\..\src\Game\Audio\AEWMADecoder.h"
+						>
+					</File>
+					<File
 						RelativePath="..\..\src\Game\Audio\AudioCollisionTypes.h"
 						>
 					</File>
@@ -1209,6 +1213,10 @@
 						>
 					</File>
 					<File
+						RelativePath="..\..\src\Game\Core\Globals.h"
+						>
+					</File>
+					<File
 						RelativePath="..\..\src\Game\Core\inifile.cpp"
 						>
 					</File>
@@ -1218,6 +1226,10 @@
 					</File>
 					<File
 						RelativePath="..\..\src\Game\Core\Init_overlay.cpp"
+						>
+					</File>
+					<File
+						RelativePath="..\..\src\Game\Core\Init_overlay.h"
 						>
 					</File>
 					<File
@@ -1246,6 +1258,10 @@
 					</File>
 					<File
 						RelativePath="..\..\src\Game\Core\Main.cpp"
+						>
+					</File>
+					<File
+						RelativePath="..\..\src\Game\Core\Main.h"
 						>
 					</File>
 					<File
@@ -1881,6 +1897,10 @@
 						>
 					</File>
 					<File
+						RelativePath="..\..\src\Game\Network\NetMessages.h"
+						>
+					</File>
+					<File
 						RelativePath="..\..\src\Game\Network\network.cpp"
 						>
 					</File>
@@ -2441,6 +2461,10 @@
 						>
 					</File>
 					<File
+						RelativePath="..\..\src\Game\Renderer\StencilShadows.h"
+						>
+					</File>
+					<File
 						RelativePath="..\..\src\Game\Renderer\streaming.cpp"
 						>
 					</File>
@@ -2537,6 +2561,10 @@
 						>
 					</File>
 					<File
+						RelativePath="..\..\src\Game\RwStuff\NodeNamePlugin.h"
+						>
+					</File>
+					<File
 						RelativePath="..\..\src\Game\RwStuff\PipelinePlugin.cpp"
 						>
 					</File>
@@ -2546,6 +2574,10 @@
 					</File>
 					<File
 						RelativePath="..\..\src\Game\RwStuff\RwCam.cpp"
+						>
+					</File>
+					<File
+						RelativePath="..\..\src\Game\RwStuff\RwCam.h"
 						>
 					</File>
 					<File
@@ -2562,6 +2594,10 @@
 					</File>
 					<File
 						RelativePath="..\..\src\Game\RwStuff\TxdLoad.cpp"
+						>
+					</File>
+					<File
+						RelativePath="..\..\src\Game\RwStuff\TxdLoad.h"
 						>
 					</File>
 					<File
@@ -3157,6 +3193,10 @@
 						>
 					</File>
 					<File
+						RelativePath="..\..\src\Game\win\event.h"
+						>
+					</File>
+					<File
 						RelativePath="..\..\src\Game\win\GameState.h"
 						>
 					</File>
@@ -3178,6 +3218,10 @@
 					</File>
 					<File
 						RelativePath="..\..\src\Game\win\protCheck.cpp"
+						>
+					</File>
+					<File
+						RelativePath="..\..\src\Game\win\protCheck.h"
 						>
 					</File>
 					<File

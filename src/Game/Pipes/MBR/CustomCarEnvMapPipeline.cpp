@@ -519,10 +519,6 @@ static bool CalculateEnvMapTransScale(RpAtomic *pAtomic, CustomEnvMapPipeMateria
     return true;
 }
 
-// 0x5DA790 and 0x5DAAC0, in CustomPipelinesCommon.cpp with the two render helpers (CustomCarEnvMapPipeline.h)
-RwBool SetSurfacePropertiesWithSpecular(const RwSurfaceProperties *pSurfaceProps, const RwRGBA *pColor, RwUInt32 flags,
-                                        float fSpecular, float fPower);
-void RestoreSurfaceProperties();
 
 // inl2 (2026-11-12, inline cost): D3D9RenderNotLit (early 77, weighted 57) and RestoreSurfaceProperties (early 20, weighted 20)
 // probably aren't in this file in the original: cl emits a caller after every callee it can see, wherever the callee is

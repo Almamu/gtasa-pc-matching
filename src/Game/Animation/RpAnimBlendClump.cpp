@@ -11,11 +11,14 @@
 
 #include "../RwStuff/VisibilityPlugins.h"
 
+// FAKEMATCH (#4061): ConvertBoneTag2BoneName, ConvertPedNode2BoneTag and SkinGetBonePositionsToTable are declared here,
+// not in their homes (AnimManagerData.h, handy.h): Camera.cpp reads both, and a new symbol there breaks its
+// 51a740/51b850 (no upward room)
 // defined in AnimManagerData.cpp (its header isn't in the DWARF)
 const char *ConvertBoneTag2BoneName(int32 boneTag);
 int32 ConvertPedNode2BoneTag(int32 nPedNode);
-// defined in RwStuff/NodeNamePlugin.cpp and handy.cpp
-const char *GetFrameNodeName(RwFrame *pFrame);
+#include "../RwStuff/NodeNamePlugin.h"
+// defined in handy.cpp
 void SkinGetBonePositionsToTable(RpClump *pClump, RwV3d *pBoneTable);
 
 static AnimBlendFrameData *pFrameDataFound;

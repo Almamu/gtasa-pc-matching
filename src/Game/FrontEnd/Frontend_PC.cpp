@@ -35,10 +35,7 @@ const int32 SETTINGS_FILE_VERSION = 6;
 #include <time.h>
 #include <windows.h>
 
-// defined in Main.cpp
-bool DoRWStuffStartOfFrame(Int16 TopRed, Int16 TopGreen, Int16 TopBlue, Int16 BottomRed, Int16 BottomGreen,
-                           Int16 BottomBlue, Int16 alpha);
-void DoRWStuffEndOfFrame();
+#include "../Core/Main.h"
 
 
 

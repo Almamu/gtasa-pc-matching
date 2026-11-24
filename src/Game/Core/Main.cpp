@@ -105,14 +105,13 @@ class CWorldPeds { public: };
 // savedGamma, the gamma ramp that was in use before the game changed it, and bGammaSaved, whether it has
 #include "../win/osw.h"
 
-RwBool NodeNamePluginAttach();
-RwBool RpAnimBlendPluginAttach();
-RwBool BreakablePluginAttach();
-RwBool Initialise3D(void *param);
-RwBool AttachInputDevices();
-void CameraSize(RwCamera *pCamera, RwRect *pRect, float ViewWindow, float AspectRatio);
-void SecuromStateDisplay();
-void RenderStencilShadows();
+#include "../RwStuff/NodeNamePlugin.h"
+#include "../Animation/RpAnimBlend.h"
+#include "Init_overlay.h"
+#include "../win/event.h"
+#include "../RwStuff/RwCam.h"
+#include "../win/protCheck.h"
+#include "../Renderer/StencilShadows.h"
 
 // Android's order (Main.cpp:112-125); under the precompiled header cl writes them last defined first, which is where
 // the original has them (b72c28-b72c88)
@@ -127,10 +126,7 @@ CRGBA gColourTop;
 CRGBA gColourBottom;
 uint16 version_number;
 char version_name[64];
-extern uint32 TimeToStayFadedBeforeFadeOut;
-extern bool JustLoadedDontFadeInYet;
-extern bool StillToFadeOut;
-extern uint32 TimeStartedCountingForFade;
+#include "../SaveLoad/GenericGameStorage.h"
 
 bool DoRWStuffStartOfFrame_Horizon(Int16 TopRed, Int16 TopGreen, Int16 TopBlue, Int16 BottomRed, Int16 BottomGreen,
                                    Int16 BottomBlue, Int16 alpha);

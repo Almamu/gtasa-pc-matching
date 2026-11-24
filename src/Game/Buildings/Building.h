@@ -23,3 +23,6 @@ public:
     virtual void ProcessCollision() { SetIsInSafePosition(true); }  // vtable 11
     virtual void PreRender();  // vtable 17
 };
+
+// Building.cpp's: whether a building pointer points at a live building in its pool
+bool IsBuildingPointerValid(CBuilding *pBuilding);

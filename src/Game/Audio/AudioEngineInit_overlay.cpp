@@ -36,10 +36,6 @@
 #include "../FrontEnd/loadingscreen.h"
 #include "../Maths/Maths.h"
 
-// Invented names, as in AEAudioUtility.cpp: Android asks its OS layer for the time
-extern LARGE_INTEGER Frequency;
-extern uint64 StartTimeInMilliseconds;
-
 // Not in Android: PC sets the radio mode from the user track player (the asm's userTracksStuff) and its function at
 // 4f3330, which returns a byte of FrontEndMenuManager
 #include "AEUserRadioTrackManager.h"

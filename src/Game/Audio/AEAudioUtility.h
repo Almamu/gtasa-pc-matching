@@ -6,6 +6,11 @@
 
 class CVehicle;
 
+// AEAudioUtility.cpp's timer state (names invented there: Android asks its OS layer for the time); LARGE_INTEGER by
+// its tag, so the header needs no <windows.h>
+extern union _LARGE_INTEGER Frequency;
+extern uint64 StartTimeInMilliseconds;
+
 class CAEAudioUtility
 {
     static float m_sfLogLookup[50][2];

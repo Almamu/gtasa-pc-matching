@@ -1775,6 +1775,9 @@
     <ClInclude Include="..\..\src\Game\Audio\AEWeatherAudioEntity.h">
       <Filter>src\Game\Audio</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\src\Game\Audio\AEWMADecoder.h">
+      <Filter>src\Game\Audio</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\src\Game\Audio\AudioCollisionTypes.h">
       <Filter>src\Game\Audio</Filter>
     </ClInclude>
@@ -2048,7 +2051,13 @@
     <ClInclude Include="..\..\src\Game\Core\General.h">
       <Filter>src\Game\Core</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\src\Game\Core\Globals.h">
+      <Filter>src\Game\Core</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\src\Game\Core\inifile.h">
+      <Filter>src\Game\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\Game\Core\Init_overlay.h">
       <Filter>src\Game\Core</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\Game\Core\KeyGen.h">
@@ -2058,6 +2067,9 @@
       <Filter>src\Game\Core</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\Game\Core\localisation.h">
+      <Filter>src\Game\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\Game\Core\Main.h">
       <Filter>src\Game\Core</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\Game\Core\ModelIds.h">
@@ -2276,6 +2288,9 @@
     <ClInclude Include="..\..\src\Game\ModelInfo\WeaponModelInfo.h">
       <Filter>src\Game\ModelInfo</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\src\Game\Network\NetMessages.h">
+      <Filter>src\Game\Network</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\src\Game\Network\NetworkPC.h">
       <Filter>src\Game\Network</Filter>
     </ClInclude>
@@ -2468,6 +2483,9 @@
     <ClInclude Include="..\..\src\Game\Renderer\sprite2d.h">
       <Filter>src\Game\Renderer</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\src\Game\Renderer\StencilShadows.h">
+      <Filter>src\Game\Renderer</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\src\Game\Renderer\Streaming.h">
       <Filter>src\Game\Renderer</Filter>
     </ClInclude>
@@ -2498,13 +2516,22 @@
     <ClInclude Include="..\..\src\Game\RwStuff\MemoryMgr.h">
       <Filter>src\Game\RwStuff</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\src\Game\RwStuff\NodeNamePlugin.h">
+      <Filter>src\Game\RwStuff</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\src\Game\RwStuff\PipelinePlugin.h">
+      <Filter>src\Game\RwStuff</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\Game\RwStuff\RwCam.h">
       <Filter>src\Game\RwStuff</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\Game\RwStuff\setup.h">
       <Filter>src\Game\RwStuff</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\Game\RwStuff\TexturePool.h">
+      <Filter>src\Game\RwStuff</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\Game\RwStuff\TxdLoad.h">
       <Filter>src\Game\RwStuff</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\Game\RwStuff\TxdStore.h">
@@ -2717,10 +2744,16 @@
     <ClInclude Include="..\..\src\Game\Weapons\WeaponInfo.h">
       <Filter>src\Game\Weapons</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\src\Game\win\event.h">
+      <Filter>src\Game\win</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\src\Game\win\GameState.h">
       <Filter>src\Game\win</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\Game\win\osw.h">
+      <Filter>src\Game\win</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\Game\win\protCheck.h">
       <Filter>src\Game\win</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\Game\win\win.h">

@@ -107,3 +107,6 @@ private:
 #define BREAK_REST_AXIS_AT 2
 
 extern BreakManager_c g_breakMan;
+
+// the breakable object plugin (BreakObject.cpp)
+RwBool BreakablePluginAttach();

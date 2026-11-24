@@ -9,6 +9,12 @@
 // the 560 bytes of it and 2080 of ms_SlotFileName hold 8 slots, not Android's 9
 char *GetSavedGameDateAndTime(int SlotNumber);
 
+// the fade after a load (GenericGameStorage.cpp), which Main.cpp's frame loop runs
+extern UInt32 TimeToStayFadedBeforeFadeOut;
+extern bool JustLoadedDontFadeInYet;
+extern bool StillToFadeOut;
+extern uint32 TimeStartedCountingForFade;
+
 // the work buffer's size: a save is written and read in pieces this big. PC's is 0xc800 (51200), Android's 65000.
 // Name ours, as Android's, not the original's (unconfirmed)
 #define SAVE_WORK_BUFFER_SIZE 0xc800

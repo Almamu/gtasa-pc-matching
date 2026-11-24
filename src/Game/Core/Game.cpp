@@ -125,15 +125,14 @@ inline void CTaskSimpleFight::Shutdown()
     m_sStrikeColModel.m_pColData = NULL;
 }
 
-void CameraDestroy(RwCamera *pCamera);
-void LoadingScreen(const char *pMsg1, const char *pMsg2, const char *pMsg3);
-void InitUnknownRenderingSubsystem();
+#include "../RwStuff/RwCam.h"
+#include "Main.h"
+#include "../Renderer/StencilShadows.h"
 // MessageLoop
 #include "../win/osw.h"
+// FAKEMATCH (#4061): declared here, not in its home replay.h (replay.cpp's, which returns bool8): Camera.cpp reads
+// replay.h, and a new symbol there breaks its 51a740/51b850 (no upward room)
 bool replayNotInProgress();
-void ShutdownStencilShadows();
-void CStencilShadows__Process(const CVector &);
-bool SetStencilShadowLightDirection(const CVector &);
 
 class CAutomobile;
 class CBoat;

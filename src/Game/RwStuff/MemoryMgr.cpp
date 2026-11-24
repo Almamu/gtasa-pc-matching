@@ -7,7 +7,7 @@
 #include "../Core/Camera.h"
 
 // defined in osw.cpp (no header of theirs is known)
-extern int32 PC_Scratch[4096];
+#include "../win/osw.h"
 
 // the largest block the small heap takes (Android's name, which its text marks as its own and not confirmed)
 #define SMALL_HEAP_MAX_ALLOC 2048

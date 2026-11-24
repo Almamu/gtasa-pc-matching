@@ -27,6 +27,8 @@
 #include "../Vehicles/Vehicle.h"
 #include "../Core/ModelIds.h"
 
+// FAKEMATCH (#4061): declared here, not in its home Pad.h: Camera.cpp reads it, and a new symbol there breaks its
+// 51a740/51b850 (no upward room)
 // defined in Pad.cpp
 void LittleTest();
 

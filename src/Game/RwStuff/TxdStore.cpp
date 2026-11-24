@@ -9,10 +9,7 @@
 
 #define rwID_TXDPARENTPLUGIN 0x0253F2F5
 
-// defined in TxdLoad.cpp, which has no header yet
-RwTexDictionary *RwTexDictionaryGtaStreamRead(RwStream *pStream);
-RwTexDictionary *RwTexDictionaryGtaStreamRead1(RwStream *pStream);
-RwTexDictionary *RwTexDictionaryGtaStreamRead2(RwStream *pStream, RwTexDictionary *texDict);
+#include "TxdLoad.h"
 
 static RwInt32 ms_txdPluginOffset;
 int32 CTxdStore::ms_lastSlotFound;
