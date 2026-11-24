@@ -2169,7 +2169,8 @@ float CAutomobile::GetCarRoll()
     if (GetMatrix().GetUp().z < 0.0f)
         fRoll *= -1.0f;
 
-    fRoll = RADTODEG(CMaths::ATan2(GetMatrix().GetRight().z, fRoll));
+    fRoll = CMaths::ATan2(GetMatrix().GetRight().z, fRoll);
+    fRoll = RADTODEG(fRoll);
 
     return fRoll;
 }
@@ -6921,13 +6922,13 @@ bool16 CAutomobile::RcbanditCheckHitWheels() const
     MaxY = GetPosition().y + 2.0f;
 
     nLeft = MAX((Int32)CMaths::Floor(MinX / 50.0f + 60.0f), 0);
-    nTop = MAX((Int32)CMaths::Floor(MinY / 50.0f + 60.0f), 0);
+    nBottom = MAX((Int32)CMaths::Floor(MinY / 50.0f + 60.0f), 0);
     nRight = MIN((Int32)CMaths::Floor(MaxX / 50.0f + 60.0f), 119);
-    nBottom = MIN((Int32)CMaths::Floor(MaxY / 50.0f + 60.0f), 119);
+    nTop = MIN((Int32)CMaths::Floor(MaxY / 50.0f + 60.0f), 119);
 
     CWorld::AdvanceCurrentScanCode();
 
-    for (LoopY = nTop; LoopY <= nBottom; LoopY++)
+    for (LoopY = nBottom; LoopY <= nTop; LoopY++)
     {
         for (LoopX = nLeft; LoopX <= nRight; LoopX++)
         {
@@ -8638,13 +8639,13 @@ void CPed::DeadPedMakesTyresBloody()
     MaxY = GetPosition().y + 2.0f;
 
     nLeft = MAX((Int32)CMaths::Floor(MinX / 50.0f + 60.0f), 0);
-    nTop = MAX((Int32)CMaths::Floor(MinY / 50.0f + 60.0f), 0);
+    nBottom = MAX((Int32)CMaths::Floor(MinY / 50.0f + 60.0f), 0);
     nRight = MIN((Int32)CMaths::Floor(MaxX / 50.0f + 60.0f), 119);
-    nBottom = MIN((Int32)CMaths::Floor(MaxY / 50.0f + 60.0f), 119);
+    nTop = MIN((Int32)CMaths::Floor(MaxY / 50.0f + 60.0f), 119);
 
     CWorld::AdvanceCurrentScanCode();
 
-    for (LoopY = nTop; LoopY <= nBottom; LoopY++)
+    for (LoopY = nBottom; LoopY <= nTop; LoopY++)
     {
         for (LoopX = nLeft; LoopX <= nRight; LoopX++)
         {

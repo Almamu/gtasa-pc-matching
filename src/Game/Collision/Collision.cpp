@@ -1120,20 +1120,10 @@ bool CCollision::ProcessVerticalLineTriangle(const CColLine &line, const Collisi
         vecInter.z += ZDelta * t;
 
         float fInterA, fInterB;
-        float fVertex1A, fVertex1B, fVertex3A, fVertex3B, fVertex2A, fVertex2B;
+        float fVertex1A, fVertex1B, fVertex2A, fVertex2B, fVertex3A, fVertex3B;
         switch (plane.m_nPrincipalAxis)
         {
         case COLTRIANGLE_AXIS_POSX:
-            fVertex1A = vec1.y;
-            fVertex1B = vec1.z;
-            fVertex2A = vec2.y;
-            fVertex2B = vec2.z;
-            fVertex3A = vec3.y;
-            fVertex3B = vec3.z;
-            fInterA = vecInter.y;
-            fInterB = vecInter.z;
-            break;
-        case COLTRIANGLE_AXIS_NEGX:
             fVertex1A = vec1.y;
             fVertex1B = vec1.z;
             fVertex3A = vec2.y;
@@ -1143,17 +1133,17 @@ bool CCollision::ProcessVerticalLineTriangle(const CColLine &line, const Collisi
             fInterA = vecInter.y;
             fInterB = vecInter.z;
             break;
-        case COLTRIANGLE_AXIS_POSY:
-            fVertex1A = vec1.z;
-            fVertex1B = vec1.x;
-            fVertex2A = vec2.z;
-            fVertex2B = vec2.x;
-            fVertex3A = vec3.z;
-            fVertex3B = vec3.x;
-            fInterA = vecInter.z;
-            fInterB = vecInter.x;
+        case COLTRIANGLE_AXIS_NEGX:
+            fVertex1A = vec1.y;
+            fVertex1B = vec1.z;
+            fVertex2A = vec2.y;
+            fVertex2B = vec2.z;
+            fVertex3A = vec3.y;
+            fVertex3B = vec3.z;
+            fInterA = vecInter.y;
+            fInterB = vecInter.z;
             break;
-        case COLTRIANGLE_AXIS_NEGY:
+        case COLTRIANGLE_AXIS_POSY:
             fVertex1A = vec1.z;
             fVertex1B = vec1.x;
             fVertex3A = vec2.z;
@@ -1163,17 +1153,17 @@ bool CCollision::ProcessVerticalLineTriangle(const CColLine &line, const Collisi
             fInterA = vecInter.z;
             fInterB = vecInter.x;
             break;
-        case COLTRIANGLE_AXIS_POSZ:
-            fVertex1A = vec1.x;
-            fVertex1B = vec1.y;
-            fVertex2A = vec2.x;
-            fVertex2B = vec2.y;
-            fVertex3A = vec3.x;
-            fVertex3B = vec3.y;
-            fInterA = vecInter.x;
-            fInterB = vecInter.y;
+        case COLTRIANGLE_AXIS_NEGY:
+            fVertex1A = vec1.z;
+            fVertex1B = vec1.x;
+            fVertex2A = vec2.z;
+            fVertex2B = vec2.x;
+            fVertex3A = vec3.z;
+            fVertex3B = vec3.x;
+            fInterA = vecInter.z;
+            fInterB = vecInter.x;
             break;
-        case COLTRIANGLE_AXIS_NEGZ:
+        case COLTRIANGLE_AXIS_POSZ:
             fVertex1A = vec1.x;
             fVertex1B = vec1.y;
             fVertex3A = vec2.x;
@@ -1183,13 +1173,23 @@ bool CCollision::ProcessVerticalLineTriangle(const CColLine &line, const Collisi
             fInterA = vecInter.x;
             fInterB = vecInter.y;
             break;
+        case COLTRIANGLE_AXIS_NEGZ:
+            fVertex1A = vec1.x;
+            fVertex1B = vec1.y;
+            fVertex2A = vec2.x;
+            fVertex2B = vec2.y;
+            fVertex3A = vec3.x;
+            fVertex3B = vec3.y;
+            fInterA = vecInter.x;
+            fInterB = vecInter.y;
+            break;
         }
 
-        if (((fVertex3A - fVertex1A) * (fInterB - fVertex1B) - (fVertex3B - fVertex1B) * (fInterA - fVertex1A)) < 0.0f)
+        if (((fVertex2A - fVertex1A) * (fInterB - fVertex1B) - (fVertex2B - fVertex1B) * (fInterA - fVertex1A)) < 0.0f)
             return false;
-        if (((fVertex2A - fVertex1A) * (fInterB - fVertex1B) - (fVertex2B - fVertex1B) * (fInterA - fVertex1A)) > 0.0f)
+        if (((fVertex3A - fVertex1A) * (fInterB - fVertex1B) - (fVertex3B - fVertex1B) * (fInterA - fVertex1A)) > 0.0f)
             return false;
-        if (((fVertex2A - fVertex3A) * (fInterB - fVertex3B) - (fVertex2B - fVertex3B) * (fInterA - fVertex3A)) < 0.0f)
+        if (((fVertex3A - fVertex2A) * (fInterB - fVertex2B) - (fVertex3B - fVertex2B) * (fInterA - fVertex2A)) < 0.0f)
             return false;
 
         if (t < fCollisionRatio)
@@ -1276,20 +1276,10 @@ bool CCollision::IsStoredPolyStillValidVerticalLine(const CVector &vecStart, flo
         CVector vecInter = line.m_vecStart + vecDelta * t;
 
         float fInterA, fInterB;
-        float fVertex1A, fVertex1B, fVertex3A, fVertex3B, fVertex2A, fVertex2B;
+        float fVertex1A, fVertex1B, fVertex2A, fVertex2B, fVertex3A, fVertex3B;
         switch (nPrincipalAxis)
         {
         case COLTRIANGLE_AXIS_POSX:
-            fVertex1A = pStoredPoly->V1.y;
-            fVertex1B = pStoredPoly->V1.z;
-            fVertex2A = pStoredPoly->V2.y;
-            fVertex2B = pStoredPoly->V2.z;
-            fVertex3A = pStoredPoly->V3.y;
-            fVertex3B = pStoredPoly->V3.z;
-            fInterA = vecInter.y;
-            fInterB = vecInter.z;
-            break;
-        case COLTRIANGLE_AXIS_NEGX:
             fVertex1A = pStoredPoly->V1.y;
             fVertex1B = pStoredPoly->V1.z;
             fVertex3A = pStoredPoly->V2.y;
@@ -1299,17 +1289,17 @@ bool CCollision::IsStoredPolyStillValidVerticalLine(const CVector &vecStart, flo
             fInterA = vecInter.y;
             fInterB = vecInter.z;
             break;
-        case COLTRIANGLE_AXIS_POSY:
-            fVertex1A = pStoredPoly->V1.z;
-            fVertex1B = pStoredPoly->V1.x;
-            fVertex2A = pStoredPoly->V2.z;
-            fVertex2B = pStoredPoly->V2.x;
-            fVertex3A = pStoredPoly->V3.z;
-            fVertex3B = pStoredPoly->V3.x;
-            fInterA = vecInter.z;
-            fInterB = vecInter.x;
+        case COLTRIANGLE_AXIS_NEGX:
+            fVertex1A = pStoredPoly->V1.y;
+            fVertex1B = pStoredPoly->V1.z;
+            fVertex2A = pStoredPoly->V2.y;
+            fVertex2B = pStoredPoly->V2.z;
+            fVertex3A = pStoredPoly->V3.y;
+            fVertex3B = pStoredPoly->V3.z;
+            fInterA = vecInter.y;
+            fInterB = vecInter.z;
             break;
-        case COLTRIANGLE_AXIS_NEGY:
+        case COLTRIANGLE_AXIS_POSY:
             fVertex1A = pStoredPoly->V1.z;
             fVertex1B = pStoredPoly->V1.x;
             fVertex3A = pStoredPoly->V2.z;
@@ -1319,17 +1309,17 @@ bool CCollision::IsStoredPolyStillValidVerticalLine(const CVector &vecStart, flo
             fInterA = vecInter.z;
             fInterB = vecInter.x;
             break;
-        case COLTRIANGLE_AXIS_POSZ:
-            fVertex1A = pStoredPoly->V1.x;
-            fVertex1B = pStoredPoly->V1.y;
-            fVertex2A = pStoredPoly->V2.x;
-            fVertex2B = pStoredPoly->V2.y;
-            fVertex3A = pStoredPoly->V3.x;
-            fVertex3B = pStoredPoly->V3.y;
-            fInterA = vecInter.x;
-            fInterB = vecInter.y;
+        case COLTRIANGLE_AXIS_NEGY:
+            fVertex1A = pStoredPoly->V1.z;
+            fVertex1B = pStoredPoly->V1.x;
+            fVertex2A = pStoredPoly->V2.z;
+            fVertex2B = pStoredPoly->V2.x;
+            fVertex3A = pStoredPoly->V3.z;
+            fVertex3B = pStoredPoly->V3.x;
+            fInterA = vecInter.z;
+            fInterB = vecInter.x;
             break;
-        case COLTRIANGLE_AXIS_NEGZ:
+        case COLTRIANGLE_AXIS_POSZ:
             fVertex1A = pStoredPoly->V1.x;
             fVertex1B = pStoredPoly->V1.y;
             fVertex3A = pStoredPoly->V2.x;
@@ -1339,19 +1329,29 @@ bool CCollision::IsStoredPolyStillValidVerticalLine(const CVector &vecStart, flo
             fInterA = vecInter.x;
             fInterB = vecInter.y;
             break;
+        case COLTRIANGLE_AXIS_NEGZ:
+            fVertex1A = pStoredPoly->V1.x;
+            fVertex1B = pStoredPoly->V1.y;
+            fVertex2A = pStoredPoly->V2.x;
+            fVertex2B = pStoredPoly->V2.y;
+            fVertex3A = pStoredPoly->V3.x;
+            fVertex3B = pStoredPoly->V3.y;
+            fInterA = vecInter.x;
+            fInterB = vecInter.y;
+            break;
         }
 
-        if (((fVertex3A - fVertex1A) * (fInterB - fVertex1B) - (fVertex3B - fVertex1B) * (fInterA - fVertex1A)) < 0.0f)
+        if (((fVertex2A - fVertex1A) * (fInterB - fVertex1B) - (fVertex2B - fVertex1B) * (fInterA - fVertex1A)) < 0.0f)
         {
             pStoredPoly->bValidPolyStored = false;
             return false;
         }
-        if (((fVertex2A - fVertex1A) * (fInterB - fVertex1B) - (fVertex2B - fVertex1B) * (fInterA - fVertex1A)) > 0.0f)
+        if (((fVertex3A - fVertex1A) * (fInterB - fVertex1B) - (fVertex3B - fVertex1B) * (fInterA - fVertex1A)) > 0.0f)
         {
             pStoredPoly->bValidPolyStored = false;
             return false;
         }
-        if (((fVertex2A - fVertex3A) * (fInterB - fVertex3B) - (fVertex2B - fVertex3B) * (fInterA - fVertex3A)) < 0.0f)
+        if (((fVertex3A - fVertex2A) * (fInterB - fVertex2B) - (fVertex3B - fVertex2B) * (fInterA - fVertex2A)) < 0.0f)
         {
             pStoredPoly->bValidPolyStored = false;
             return false;

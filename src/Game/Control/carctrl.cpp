@@ -5029,14 +5029,14 @@ void CCarCtrl::ScanForPedDanger(CVehicle *pVehicle)
     MaxY = pVehicle->GetPosition().y + fAvoidBlockSize;
 
     nLeft = MAX((Int32)CMaths::Floor(MinX / 50.0f + 60.0f), 0);
-    nTop = MAX((Int32)CMaths::Floor(MinY / 50.0f + 60.0f), 0);
+    nBottom = MAX((Int32)CMaths::Floor(MinY / 50.0f + 60.0f), 0);
     nRight = MIN((Int32)CMaths::Floor(MaxX / 50.0f + 60.0f), 119);
-    nBottom = MIN((Int32)CMaths::Floor(MaxY / 50.0f + 60.0f), 119);
+    nTop = MIN((Int32)CMaths::Floor(MaxY / 50.0f + 60.0f), 119);
 
     CWorld::AdvanceCurrentScanCode();
 
     MaxSpeed = pVehicle->AutoPilot.CruiseSpeed;
-    for (LoopY = nTop; LoopY <= nBottom; LoopY++)
+    for (LoopY = nBottom; LoopY <= nTop; LoopY++)
     {
         for (LoopX = nLeft; LoopX <= nRight; LoopX++)
         {
@@ -7707,7 +7707,8 @@ void CCarCtrl::SteerAICarWithPhysicsHeadingForTarget(CVehicle *pVehicle, CPhysic
 
     SpeedVector = pVehicle->GetMoveSpeed();
 
-    Speed = SpeedVector.Magnitude() * 60.0f;
+    Speed = SpeedVector.Magnitude();
+    Speed *= 60.0f;
 
     SpeedDiff = ReqSpeed - Speed;
 
@@ -7863,7 +7864,8 @@ void CCarCtrl::SteerAICarTowardsPointInEscort(CVehicle *pCar, CVehicle *pTargetC
     }
 
     SpeedVector = pCar->GetMoveSpeed();
-    Speed = SpeedVector.Magnitude() * 60.0f;
+    Speed = SpeedVector.Magnitude();
+    Speed *= 60.0f;
     SpeedDiff = ReqSpeed - Speed;
 
     *pBrakePedal = 0.0f;
@@ -8147,14 +8149,14 @@ float CCarCtrl::FindMaximumSpeedForThisCarInTraffic(CVehicle *pVehicle)
     MaxY = pVehicle->GetPosition().y + 14.0f;
 
     nLeft = MAX((Int32)CMaths::Floor(MinX / 50.0f + 60.0f), 0);
-    nTop = MAX((Int32)CMaths::Floor(MinY / 50.0f + 60.0f), 0);
+    nBottom = MAX((Int32)CMaths::Floor(MinY / 50.0f + 60.0f), 0);
     nRight = MIN((Int32)CMaths::Floor(MaxX / 50.0f + 60.0f), 119);
-    nBottom = MIN((Int32)CMaths::Floor(MaxY / 50.0f + 60.0f), 119);
+    nTop = MIN((Int32)CMaths::Floor(MaxY / 50.0f + 60.0f), 119);
 
     CWorld::AdvanceCurrentScanCode();
 
     MaxSpeed = pVehicle->AutoPilot.CruiseSpeed * pVehicle->AutoPilot.SpeedMultiplier;
-    for (LoopY = nTop; LoopY <= nBottom; LoopY++)
+    for (LoopY = nBottom; LoopY <= nTop; LoopY++)
     {
         for (LoopX = nLeft; LoopX <= nRight; LoopX++)
         {
@@ -8594,7 +8596,8 @@ void CCarCtrl::SteerAICarWithPhysicsFollowPath_Racing(CVehicle *pVehicle, float 
         return;
 
     // speed along the car's heading
-    Speed = DotProduct(pVehicle->GetMoveSpeed(), pVehicle->GetMatrix().GetForward()) * 60.0f;
+    Speed = DotProduct(pVehicle->GetMoveSpeed(), pVehicle->GetMatrix().GetForward());
+    Speed *= 60.0f;
 
     CarDirX = pVehicle->GetMatrix().GetForward().x;
     CarDirY = pVehicle->GetMatrix().GetForward().y;

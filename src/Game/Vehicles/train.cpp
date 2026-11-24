@@ -457,13 +457,13 @@ void MarkSurroundingEntitiesForCollisionWithTrain(CVector CenterPoint, float Siz
     MaxY = CenterPoint.y + Size;
 
     nLeft = MAX((Int32)CMaths::Floor(MinX / 50.0f + 60.0f), 0);
-    nTop = MAX((Int32)CMaths::Floor(MinY / 50.0f + 60.0f), 0);
+    nBottom = MAX((Int32)CMaths::Floor(MinY / 50.0f + 60.0f), 0);
     nRight = MIN((Int32)CMaths::Floor(MaxX / 50.0f + 60.0f), 119);
-    nBottom = MIN((Int32)CMaths::Floor(MaxY / 50.0f + 60.0f), 119);
+    nTop = MIN((Int32)CMaths::Floor(MaxY / 50.0f + 60.0f), 119);
 
     CWorld::AdvanceCurrentScanCode();
 
-    for (LoopY = nTop; LoopY <= nBottom; LoopY++)
+    for (LoopY = nBottom; LoopY <= nTop; LoopY++)
     {
         for (LoopX = nLeft; LoopX <= nRight; LoopX++)
         {
@@ -1114,7 +1114,8 @@ void CTrain::FindPositionOnTrackFromCoors()
         TrainCoors.z = 0.0f;
 
         Length = (Coors1 - Coors2).Magnitude();
-        DistAlongSegment = DotProduct(TrainCoors - Coors1, Coors2 - Coors1) / (Length * Length);
+        DistAlongSegment = DotProduct(TrainCoors - Coors1, Coors2 - Coors1);
+        DistAlongSegment /= Length * Length;
         if (DistAlongSegment > 0.001f && DistAlongSegment < 1.001f)
         {
             PointOnLine = Coors1 + (Coors2 - Coors1) * DistAlongSegment;
