@@ -87,8 +87,7 @@ void CCoronas::RenderOutGeometryBufferForReflections()
             RwIm3DEnd();
         }
 
-        TempBufferVerticesStored = 0;
-        TempBufferIndicesStored = 0;
+        TempBufferIndicesStored = TempBufferVerticesStored = 0;
     }
 }
 

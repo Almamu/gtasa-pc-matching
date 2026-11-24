@@ -1503,10 +1503,13 @@ bool CTaskSimpleDuck::ProcessPed(CPed *pPed)
     }
     else
     {
-        if (m_nCountDownFrames-- == 0 && MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
+        if (m_nCountDownFrames-- == 0)
         {
-            pPed->m_nPedFlags.bIsDucking = false;
-            return true;
+            if (MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
+            {
+                pPed->m_nPedFlags.bIsDucking = false;
+                return true;
+            }
         }
         return false;
     }

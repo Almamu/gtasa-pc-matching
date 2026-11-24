@@ -783,8 +783,7 @@ void CPathFind::RemoveInterior(UInt32 ID)
                                     if (NewAdjNodeIndex[Region][k] == pNode->IndexAdjacentNodes)
                                     {
                                         pNode->IndexAdjacentNodes = OldAdjNodeIndex[Region][k];
-                                        OldAdjNodeIndex[Region][k] = -1;
-                                        NewAdjNodeIndex[Region][k] = -1;
+                                        NewAdjNodeIndex[Region][k] = OldAdjNodeIndex[Region][k] = -1;
                                         break;
                                     }
                                 }

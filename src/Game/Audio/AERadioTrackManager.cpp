@@ -459,8 +459,7 @@ void CAERadioTrackManager::CheckForMissionStatsChanges()
 
     if (CStats::GetStatValue(PASSED_CASINO3) > m_nStatsPassedCasino3)
     {
-        m_nStatsPassedCasino3 = CStats::GetStatValue(PASSED_CASINO3);
-        if (m_nStatsPassedCasino3 == 1)
+        if ((m_nStatsPassedCasino3 = CStats::GetStatValue(PASSED_CASINO3)) == 1)
         {
             m_nStatsLastHitGameClockDays = CClock::GetGameClockDays();
             m_nStatsLastHitGameClockHours = CClock::GetGameClockHours();
@@ -472,8 +471,7 @@ void CAERadioTrackManager::CheckForMissionStatsChanges()
 
     if (CStats::GetStatValue(PASSED_CASINO6) > m_nStatsPassedCasino6)
     {
-        m_nStatsPassedCasino6 = CStats::GetStatValue(PASSED_CASINO6);
-        if (m_nStatsPassedCasino6 == 1)
+        if ((m_nStatsPassedCasino6 = CStats::GetStatValue(PASSED_CASINO6)) == 1)
         {
             m_nStatsLastHitGameClockDays = CClock::GetGameClockDays();
             m_nStatsLastHitGameClockHours = CClock::GetGameClockHours();
@@ -485,8 +483,7 @@ void CAERadioTrackManager::CheckForMissionStatsChanges()
 
     if (CStats::GetStatValue(PASSED_CASINO10) > m_nStatsPassedCasino10)
     {
-        m_nStatsPassedCasino10 = CStats::GetStatValue(PASSED_CASINO10);
-        if (m_nStatsPassedCasino10 == 1)
+        if ((m_nStatsPassedCasino10 = CStats::GetStatValue(PASSED_CASINO10)) == 1)
         {
             m_nStatsLastHitGameClockDays = CClock::GetGameClockDays();
             m_nStatsLastHitGameClockHours = CClock::GetGameClockHours();
@@ -498,8 +495,7 @@ void CAERadioTrackManager::CheckForMissionStatsChanges()
 
     if (CStats::GetStatValue(PASSED_CAT1) > m_nStatsPassedCat1)
     {
-        m_nStatsPassedCat1 = CStats::GetStatValue(PASSED_CAT1);
-        if (m_nStatsPassedCat1 == 1)
+        if ((m_nStatsPassedCat1 = CStats::GetStatValue(PASSED_CAT1)) == 1)
         {
             m_nStatsLastHitGameClockDays = CClock::GetGameClockDays();
             m_nStatsLastHitGameClockHours = CClock::GetGameClockHours();
@@ -511,8 +507,7 @@ void CAERadioTrackManager::CheckForMissionStatsChanges()
 
     if (CStats::GetStatValue(PASSED_DESERT1) > m_nStatsPassedDesert1)
     {
-        m_nStatsPassedDesert1 = CStats::GetStatValue(PASSED_DESERT1);
-        if (m_nStatsPassedDesert1 == 1)
+        if ((m_nStatsPassedDesert1 = CStats::GetStatValue(PASSED_DESERT1)) == 1)
         {
             m_nStatsLastHitGameClockDays = CClock::GetGameClockDays();
             m_nStatsLastHitGameClockHours = CClock::GetGameClockHours();
@@ -524,8 +519,7 @@ void CAERadioTrackManager::CheckForMissionStatsChanges()
 
     if (CStats::GetStatValue(PASSED_DESERT3) > m_nStatsPassedDesert3)
     {
-        m_nStatsPassedDesert3 = CStats::GetStatValue(PASSED_DESERT3);
-        if (m_nStatsPassedDesert3 == 1)
+        if ((m_nStatsPassedDesert3 = CStats::GetStatValue(PASSED_DESERT3)) == 1)
         {
             m_nStatsLastHitGameClockDays = CClock::GetGameClockDays();
             m_nStatsLastHitGameClockHours = CClock::GetGameClockHours();
@@ -537,8 +531,7 @@ void CAERadioTrackManager::CheckForMissionStatsChanges()
 
     if (CStats::GetStatValue(PASSED_DESERT5) > m_nStatsPassedDesert5)
     {
-        m_nStatsPassedDesert5 = CStats::GetStatValue(PASSED_DESERT5);
-        if (m_nStatsPassedDesert5 == 1)
+        if ((m_nStatsPassedDesert5 = CStats::GetStatValue(PASSED_DESERT5)) == 1)
         {
             m_nStatsLastHitGameClockDays = CClock::GetGameClockDays();
             m_nStatsLastHitGameClockHours = CClock::GetGameClockHours();
@@ -550,8 +543,7 @@ void CAERadioTrackManager::CheckForMissionStatsChanges()
 
     if (CStats::GetStatValue(PASSED_DESERT8) > m_nStatsPassedDesert8)
     {
-        m_nStatsPassedDesert8 = CStats::GetStatValue(PASSED_DESERT8);
-        if (m_nStatsPassedDesert8 == 1)
+        if ((m_nStatsPassedDesert8 = CStats::GetStatValue(PASSED_DESERT8)) == 1)
         {
             m_nStatsLastHitGameClockDays = CClock::GetGameClockDays();
             m_nStatsLastHitGameClockHours = CClock::GetGameClockHours();
@@ -563,8 +555,7 @@ void CAERadioTrackManager::CheckForMissionStatsChanges()
 
     if (CStats::GetStatValue(PASSED_DESERT10) > m_nStatsPassedDesert10)
     {
-        m_nStatsPassedDesert10 = CStats::GetStatValue(PASSED_DESERT10);
-        if (m_nStatsPassedDesert10 == 1)
+        if ((m_nStatsPassedDesert10 = CStats::GetStatValue(PASSED_DESERT10)) == 1)
         {
             m_nStatsLastHitGameClockDays = CClock::GetGameClockDays();
             m_nStatsLastHitGameClockHours = CClock::GetGameClockHours();
@@ -576,8 +567,7 @@ void CAERadioTrackManager::CheckForMissionStatsChanges()
 
     if (CStats::GetStatValue(PASSED_FARLIE3) > m_nStatsPassedFarlie3)
     {
-        m_nStatsPassedFarlie3 = CStats::GetStatValue(PASSED_FARLIE3);
-        if (m_nStatsPassedFarlie3 == 1)
+        if ((m_nStatsPassedFarlie3 = CStats::GetStatValue(PASSED_FARLIE3)) == 1)
         {
             m_nStatsLastHitGameClockDays = CClock::GetGameClockDays();
             m_nStatsLastHitGameClockHours = CClock::GetGameClockHours();
@@ -589,8 +579,7 @@ void CAERadioTrackManager::CheckForMissionStatsChanges()
 
     if (CStats::GetStatValue(PASSED_LAFIN2) > m_nStatsPassedLAFin2)
     {
-        m_nStatsPassedLAFin2 = CStats::GetStatValue(PASSED_LAFIN2);
-        if (m_nStatsPassedLAFin2 == 1)
+        if ((m_nStatsPassedLAFin2 = CStats::GetStatValue(PASSED_LAFIN2)) == 1)
         {
             m_nStatsLastHitGameClockDays = CClock::GetGameClockDays();
             m_nStatsLastHitGameClockHours = CClock::GetGameClockHours();
@@ -602,8 +591,7 @@ void CAERadioTrackManager::CheckForMissionStatsChanges()
 
     if (CStats::GetStatValue(PASSED_MANSION2) > m_nStatsPassedMansion2)
     {
-        m_nStatsPassedMansion2 = CStats::GetStatValue(PASSED_MANSION2);
-        if (m_nStatsPassedMansion2 == 1)
+        if ((m_nStatsPassedMansion2 = CStats::GetStatValue(PASSED_MANSION2)) == 1)
         {
             m_nStatsLastHitGameClockDays = CClock::GetGameClockDays();
             m_nStatsLastHitGameClockHours = CClock::GetGameClockHours();
@@ -615,8 +603,7 @@ void CAERadioTrackManager::CheckForMissionStatsChanges()
 
     if (CStats::GetStatValue(PASSED_RYDER2) > m_nStatsPassedRyder2)
     {
-        m_nStatsPassedRyder2 = CStats::GetStatValue(PASSED_RYDER2);
-        if (m_nStatsPassedRyder2 == 1)
+        if ((m_nStatsPassedRyder2 = CStats::GetStatValue(PASSED_RYDER2)) == 1)
         {
             m_nStatsLastHitGameClockDays = CClock::GetGameClockDays();
             m_nStatsLastHitGameClockHours = CClock::GetGameClockHours();
@@ -628,8 +615,7 @@ void CAERadioTrackManager::CheckForMissionStatsChanges()
 
     if (CStats::GetStatValue(PASSED_RIOT1) > m_nStatsPassedRiot1)
     {
-        m_nStatsPassedRiot1 = CStats::GetStatValue(PASSED_RIOT1);
-        if (m_nStatsPassedRiot1 == 1)
+        if ((m_nStatsPassedRiot1 = CStats::GetStatValue(PASSED_RIOT1)) == 1)
         {
             m_nStatsLastHitGameClockDays = CClock::GetGameClockDays();
             m_nStatsLastHitGameClockHours = CClock::GetGameClockHours();
@@ -641,8 +627,7 @@ void CAERadioTrackManager::CheckForMissionStatsChanges()
 
     if (CStats::GetStatValue(PASSED_SCRASH1) > m_nStatsPassedSCrash1)
     {
-        m_nStatsPassedSCrash1 = CStats::GetStatValue(PASSED_SCRASH1);
-        if (m_nStatsPassedSCrash1 == 1)
+        if ((m_nStatsPassedSCrash1 = CStats::GetStatValue(PASSED_SCRASH1)) == 1)
         {
             m_nStatsLastHitGameClockDays = CClock::GetGameClockDays();
             m_nStatsLastHitGameClockHours = CClock::GetGameClockHours();
@@ -654,8 +639,7 @@ void CAERadioTrackManager::CheckForMissionStatsChanges()
 
     if (CStats::GetStatValue(PASSED_STRAP4) > m_nStatsPassedStrap4)
     {
-        m_nStatsPassedStrap4 = CStats::GetStatValue(PASSED_STRAP4);
-        if (m_nStatsPassedStrap4 == 1)
+        if ((m_nStatsPassedStrap4 = CStats::GetStatValue(PASSED_STRAP4)) == 1)
         {
             m_nStatsLastHitGameClockDays = CClock::GetGameClockDays();
             m_nStatsLastHitGameClockHours = CClock::GetGameClockHours();
@@ -667,8 +651,7 @@ void CAERadioTrackManager::CheckForMissionStatsChanges()
 
     if (CStats::GetStatValue(PASSED_SWEET2) > m_nStatsPassedSweet2)
     {
-        m_nStatsPassedSweet2 = CStats::GetStatValue(PASSED_SWEET2);
-        if (m_nStatsPassedSweet2 == 1)
+        if ((m_nStatsPassedSweet2 = CStats::GetStatValue(PASSED_SWEET2)) == 1)
         {
             m_nStatsLastHitGameClockDays = CClock::GetGameClockDays();
             m_nStatsLastHitGameClockHours = CClock::GetGameClockHours();
@@ -680,8 +663,7 @@ void CAERadioTrackManager::CheckForMissionStatsChanges()
 
     if (CStats::GetStatValue(PASSED_TRUTH2) > m_nStatsPassedTruth2)
     {
-        m_nStatsPassedTruth2 = CStats::GetStatValue(PASSED_TRUTH2);
-        if (m_nStatsPassedTruth2 == 1)
+        if ((m_nStatsPassedTruth2 = CStats::GetStatValue(PASSED_TRUTH2)) == 1)
         {
             m_nStatsLastHitGameClockDays = CClock::GetGameClockDays();
             m_nStatsLastHitGameClockHours = CClock::GetGameClockHours();
@@ -693,8 +675,7 @@ void CAERadioTrackManager::CheckForMissionStatsChanges()
 
     if (CStats::GetStatValue(PASSED_VCRASH2) > m_nStatsPassedVCrash2)
     {
-        m_nStatsPassedVCrash2 = CStats::GetStatValue(PASSED_VCRASH2);
-        if (m_nStatsPassedVCrash2 == 1)
+        if ((m_nStatsPassedVCrash2 = CStats::GetStatValue(PASSED_VCRASH2)) == 1)
         {
             m_nStatsLastHitGameClockDays = CClock::GetGameClockDays();
             m_nStatsLastHitGameClockHours = CClock::GetGameClockHours();
@@ -706,8 +687,7 @@ void CAERadioTrackManager::CheckForMissionStatsChanges()
 
     if (CStats::GetStatValue(STARTED_BADLANDS) > m_nStatsStartedBadlands)
     {
-        m_nStatsStartedBadlands = CStats::GetStatValue(STARTED_BADLANDS);
-        if (m_nStatsStartedBadlands == 1)
+        if ((m_nStatsStartedBadlands = CStats::GetStatValue(STARTED_BADLANDS)) == 1)
         {
             m_nStatsLastHitGameClockDays = CClock::GetGameClockDays();
             m_nStatsLastHitGameClockHours = CClock::GetGameClockHours();
@@ -719,8 +699,7 @@ void CAERadioTrackManager::CheckForMissionStatsChanges()
 
     if (CStats::GetStatValue(STARTED_CAT2) > m_nStatsStartedCat2)
     {
-        m_nStatsStartedCat2 = CStats::GetStatValue(STARTED_CAT2);
-        if (m_nStatsStartedCat2 == 1)
+        if ((m_nStatsStartedCat2 = CStats::GetStatValue(STARTED_CAT2)) == 1)
         {
             m_nStatsLastHitGameClockDays = CClock::GetGameClockDays();
             m_nStatsLastHitGameClockHours = CClock::GetGameClockHours();
@@ -732,8 +711,7 @@ void CAERadioTrackManager::CheckForMissionStatsChanges()
 
     if (CStats::GetStatValue(STARTED_CRASH1) > m_nStatsStartedCrash1)
     {
-        m_nStatsStartedCrash1 = CStats::GetStatValue(STARTED_CRASH1);
-        if (m_nStatsStartedCrash1 == 1)
+        if ((m_nStatsStartedCrash1 = CStats::GetStatValue(STARTED_CRASH1)) == 1)
         {
             m_nStatsLastHitGameClockDays = CClock::GetGameClockDays();
             m_nStatsLastHitGameClockHours = CClock::GetGameClockHours();
