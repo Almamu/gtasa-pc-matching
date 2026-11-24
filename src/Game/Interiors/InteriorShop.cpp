@@ -73,7 +73,7 @@ int32 Interior_c::Shop_PlaceEdgeUnits(int32 type, int32 x, int32 y, int32 dir)
     if (space <= 1)
         return 1;
 
-    int32 len = CGeneral::GetRandomNumberInRange(2, 5);
+    int32 len = 2 + CGeneral::GetRandomNumberInRange(0, 3);
 
     if (space == 3)
     {

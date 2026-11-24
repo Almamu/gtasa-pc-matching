@@ -1071,8 +1071,9 @@ void CPostEffects::SpeedFX(float speed)
         fV2Rand = fV1Rand;
     }
 
-    float fShiftU = ms_imf.fFrontBufferU2 * shift / 400.0f;
-    float fShiftV = ms_imf.fFrontBufferV2 * shift / 400.0f;
+    float fShiftTweak = 400.0f;
+    float fShiftU = shift * ms_imf.fFrontBufferU2 / fShiftTweak;
+    float fShiftV = shift * ms_imf.fFrontBufferV2 / fShiftTweak;
     float fv1uShift = fShiftU;
     float fv1vShift = fShiftV;
     float fv2uShift = -fShiftU;

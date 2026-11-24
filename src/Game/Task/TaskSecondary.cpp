@@ -806,7 +806,7 @@ CTask *CTaskSimpleDuck::RestartTask(CPed *pPed)
     }
     m_nStartTime = CTimer::GetTimeInMilliseconds();
     if (m_nShotWhizzingCounter > -1)
-        m_nShotWhizzingCounter = CGeneral::GetRandomNumberInRange(0, 1500) + 1000;
+        m_nShotWhizzingCounter = CGeneral::GetRandomNumberInRange(1000, 2500);
     return this;
 }
 
@@ -1502,10 +1502,13 @@ bool CTaskSimpleDuck::ProcessPed(CPed *pPed)
     }
     else
     {
-        if (m_nCountDownFrames-- == 0 && MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
+        if (m_nCountDownFrames-- == 0)
         {
-            pPed->m_nPedFlags.bIsDucking = false;
-            return true;
+            if (MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
+            {
+                pPed->m_nPedFlags.bIsDucking = false;
+                return true;
+            }
         }
         return false;
     }
