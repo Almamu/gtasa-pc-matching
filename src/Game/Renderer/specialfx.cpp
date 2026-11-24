@@ -1685,7 +1685,8 @@ void CBrightLights::Render()
                 // Size first in both, where Android has it last: libGTASA's 2035 has the multiply at 23, Vertex's
                 // conversion at 37 and the angle's multiply at 44 (`\tfloat X = Size * CMaths::Sin(Vertex * (PI /`
                 // at the loop body's depth, 7 tabs), and 2036 its one row at 23.
-                // FAKEMATCH (#2206): the bracket round X's Sin call, which puts those two columns one further on. Its
+                // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2206).
+                // the bracket round X's Sin call, which puts those two columns one further on. Its
                 // paren node is one more of C2's late temporaries, which the big light's member pointers above are
                 // ranked by (number mod 4), so they load Up or Side first as the original does (#2579); without it
                 // (and with Size first) the function differs
