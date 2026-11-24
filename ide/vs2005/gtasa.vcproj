@@ -3248,7 +3248,15 @@
 							>
 						</File>
 						<File
+							RelativePath="..\..\src\RenderWare\driver\common\baprocfp.h"
+							>
+						</File>
+						<File
 							RelativePath="..\..\src\RenderWare\driver\common\cpuext.c"
+							>
+						</File>
+						<File
+							RelativePath="..\..\src\RenderWare\driver\common\cpuext.h"
 							>
 						</File>
 						<File
@@ -3260,11 +3268,23 @@
 							>
 						</File>
 						<File
+							RelativePath="..\..\src\RenderWare\driver\common\ssematml.h"
+							>
+						</File>
+						<File
 							RelativePath="..\..\src\RenderWare\driver\common\x86matml.asm"
 							>
 						</File>
 						<File
+							RelativePath="..\..\src\RenderWare\driver\common\x86matml.h"
+							>
+						</File>
+						<File
 							RelativePath="..\..\src\RenderWare\driver\common\x86matvc.asm"
+							>
+						</File>
+						<File
+							RelativePath="..\..\src\RenderWare\driver\common\x86matvc.h"
 							>
 						</File>
 					</Filter>
@@ -3273,6 +3293,10 @@
 						>
 						<File
 							RelativePath="..\..\src\RenderWare\driver\d3d9\d3d92drend.c"
+							>
+						</File>
+						<File
+							RelativePath="..\..\src\RenderWare\driver\d3d9\d3d92drend.h"
 							>
 						</File>
 						<File
@@ -3300,6 +3324,10 @@
 							>
 						</File>
 						<File
+							RelativePath="..\..\src\RenderWare\driver\d3d9\D3D9lights.h"
+							>
+						</File>
+						<File
 							RelativePath="..\..\src\RenderWare\driver\d3d9\D3D9pipe.c"
 							>
 						</File>
@@ -3320,11 +3348,23 @@
 							>
 						</File>
 						<File
+							RelativePath="..\..\src\RenderWare\driver\d3d9\d3d9texdic.h"
+							>
+						</File>
+						<File
 							RelativePath="..\..\src\RenderWare\driver\d3d9\d3d9usage.c"
 							>
 						</File>
 						<File
+							RelativePath="..\..\src\RenderWare\driver\d3d9\d3d9usage.h"
+							>
+						</File>
+						<File
 							RelativePath="..\..\src\RenderWare\driver\d3d9\d3d9vertexbuffer.c"
+							>
+						</File>
+						<File
+							RelativePath="..\..\src\RenderWare\driver\d3d9\d3d9vertexbuffer.h"
 							>
 						</File>
 						<File
@@ -3333,6 +3373,10 @@
 						</File>
 						<File
 							RelativePath="..\..\src\RenderWare\driver\d3d9\d3d9vertexshader.c"
+							>
+						</File>
+						<File
+							RelativePath="..\..\src\RenderWare\driver\d3d9\d3d9vertexshader.h"
 							>
 						</File>
 						<File
@@ -3345,6 +3389,10 @@
 						</File>
 						<File
 							RelativePath="..\..\src\RenderWare\driver\d3d9\nodeD3D9SubmitNoLight.c"
+							>
+						</File>
+						<File
+							RelativePath="..\..\src\RenderWare\driver\d3d9\nodeD3D9SubmitNoLight.h"
 							>
 						</File>
 						<File
@@ -3419,6 +3467,10 @@
 								>
 							</File>
 							<File
+								RelativePath="..\..\src\RenderWare\plugin\skin2\d3d9\skind3d9generic.h"
+								>
+							</File>
+							<File
 								RelativePath="..\..\src\RenderWare\plugin\skin2\d3d9\skind3d9instance.c"
 								>
 							</File>
@@ -3435,7 +3487,15 @@
 								>
 							</File>
 							<File
+								RelativePath="..\..\src\RenderWare\plugin\skin2\d3d9\ssematbl.h"
+								>
+							</File>
+							<File
 								RelativePath="..\..\src\RenderWare\plugin\skin2\d3d9\x86matbl.c"
+								>
+							</File>
+							<File
+								RelativePath="..\..\src\RenderWare\plugin\skin2\d3d9\x86matbl.h"
 								>
 							</File>
 						</Filter>
@@ -3490,6 +3550,10 @@
 								RelativePath="..\..\src\RenderWare\src\os\win\osintf.c"
 								>
 							</File>
+							<File
+								RelativePath="..\..\src\RenderWare\src\os\win\osintf.h"
+								>
+							</File>
 						</Filter>
 					</Filter>
 					<Filter
@@ -3532,6 +3596,10 @@
 							</File>
 							<File
 								RelativePath="..\..\src\RenderWare\src\pipe\p2\p2core.c"
+								>
+							</File>
+							<File
+								RelativePath="..\..\src\RenderWare\src\pipe\p2\p2core.h"
 								>
 							</File>
 							<File
@@ -3580,6 +3648,10 @@
 							>
 						</File>
 						<File
+							RelativePath="..\..\src\RenderWare\src\plcore\bacolor.h"
+							>
+						</File>
+						<File
 							RelativePath="..\..\src\RenderWare\src\plcore\badevice.h"
 							>
 						</File>
@@ -3624,6 +3696,10 @@
 							>
 						</File>
 						<File
+							RelativePath="..\..\src\RenderWare\src\plcore\baresour.h"
+							>
+						</File>
+						<File
 							RelativePath="..\..\src\RenderWare\src\plcore\bastream.c"
 							>
 						</File>
@@ -3661,6 +3737,10 @@
 						</File>
 						<File
 							RelativePath="..\..\src\RenderWare\src\plcore\rwgrp.c"
+							>
+						</File>
+						<File
+							RelativePath="..\..\src\RenderWare\src\plcore\rwgrp.h"
 							>
 						</File>
 						<File
@@ -3842,6 +3922,10 @@
 									>
 								</File>
 								<File
+									RelativePath="..\..\src\RenderWare\world\pipe\p2\mbr\native.h"
+									>
+								</File>
+								<File
 									RelativePath="..\..\src\RenderWare\world\pipe\p2\mbr\rpplugin.h"
 									>
 								</File>
@@ -3858,10 +3942,18 @@
 								RelativePath="..\..\src\RenderWare\world\pipe\p2\bapipew.c"
 								>
 							</File>
+							<File
+								RelativePath="..\..\src\RenderWare\world\pipe\p2\bapipew.h"
+								>
+							</File>
 						</Filter>
 					</Filter>
 					<File
 						RelativePath="..\..\src\RenderWare\world\babinwor.c"
+						>
+					</File>
+					<File
+						RelativePath="..\..\src\RenderWare\world\babinwor.h"
 						>
 					</File>
 					<File
@@ -3877,6 +3969,10 @@
 						>
 					</File>
 					<File
+						RelativePath="..\..\src\RenderWare\world\bageomet.h"
+						>
+					</File>
+					<File
 						RelativePath="..\..\src\RenderWare\world\balight.c"
 						>
 					</File>
@@ -3886,6 +3982,10 @@
 					</File>
 					<File
 						RelativePath="..\..\src\RenderWare\world\bamateri.c"
+						>
+					</File>
+					<File
+						RelativePath="..\..\src\RenderWare\world\bamateri.h"
 						>
 					</File>
 					<File
@@ -3902,6 +4002,10 @@
 					</File>
 					<File
 						RelativePath="..\..\src\RenderWare\world\basector.c"
+						>
+					</File>
+					<File
+						RelativePath="..\..\src\RenderWare\world\basector.h"
 						>
 					</File>
 					<File
