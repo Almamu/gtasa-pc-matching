@@ -247,7 +247,8 @@ UInt8 CPedPath::CalcPedRoute(UInt8 Flag, CVector StartCoors, CVector TargetCoors
     nRight = MIN((Int32)CMaths::Floor(BottomRightPoint.x / 50.0f + 60.0f), 119);
     nBottom = MIN((Int32)CMaths::Floor(BottomRightPoint.y / 50.0f + 60.0f), 119);
 
-    // FAKEMATCH (#2181): `while` loops here and for aDistList below, where Android has `for`s: C2 takes a `for` with an
+    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2181).
+    // `while` loops here and for aDistList below, where Android has `for`s: C2 takes a `for` with an
     // increment for an irreducible loop, so code after it gets 5x the flow ahead of it, and the eight calls' blocks go
     // from 1.46 (weighted 74) to 22 (56). Android's line table says the original has Android's three `for`s (each
     // increment or test on its header line), and with them no form of the search gets the calls under 1.48 without

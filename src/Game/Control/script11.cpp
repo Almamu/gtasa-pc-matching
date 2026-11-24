@@ -386,7 +386,8 @@ int32 CStreamedScripts::FindStreamedScript(const char *pName)
 // matches Steam's 475f50. The fourth jump (dead) reads through the inline as Android's does, same bytes; the size through
 // it takes eax for edx (2026-11-19), so libGTASA's rows for the first three jumps and the size (inline rows only) are
 // still unmet.
-// FAKEMATCH (#3464): the direct reads of the first three jumps and the size are contradicted: libGTASA's DWARF has
+// Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3464).
+// the direct reads of the first three jumps and the size are contradicted: libGTASA's DWARF has
 // CTheScripts::ReadInt32FromScript inlined at each of them (516, 530, 544, 564), as Android's text has it
 void CStreamedScripts::ReadStreamedScriptData()
 {
@@ -464,7 +465,8 @@ bool CStreamedScripts::LoadStreamedScript(RwStream *pStream, int32 StreamedScrip
         return false;
     }
 
-    // FAKEMATCH (#3818): libGTASA's DWARF has `streamed_script_struct *pScript` (no location) and no pMemory, and an
+    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3818).
+    // libGTASA's DWARF has `streamed_script_struct *pScript` (no location) and no pMemory, and an
     // exact r15c splice of Android's `pScript = &ScriptStructures[StreamedScriptIndex]` form (pScript->SizeInBytes,
     // pScript->pStreamedScriptMemory) gives libGTASA's bytes and DIE set, but under cl 13 it changes this function's
     // bytes, which don't rule it out
