@@ -74,7 +74,8 @@ generated linker script, and several post-link passes. The goal is a build that 
     file after every one of postlink.py's passes has the original's length, headers, `.rdata`, `.data` and EH tables
     (pointers aside), and its IAT, delay-load and SecuROM passes all apply. What's left before `link7.py` can replace
     GNU ld: the function order (#3750), `ScaleAllForced` (#2781) and `rwD3D9RasterGetTopRaster` (#2892), 2 bytes
-    between LIBCMT's strupr.obj and mbtoupr.obj (8370ce) that move the funclets and initialisers 0x10, fluff.cpp's 8
+    between LIBCMT's strupr.obj and mbtoupr.obj (8370ce) that move the funclets and initialisers 0x10 (since pad,
+    link7.py links a copy of LIBCMT with mbtoupr.obj's `.text` 4-aligned, which gives them), fluff.cpp's 8
     unread `.bss` bytes and event.cpp's `.bss` (docs/data-left.md). The link mode is `link7.py --matching` (lnk8: the
     real objects, postlink.py's passes, both exes held to their sha256); ld stays build.py's link until it matches.
   - **Switching build.py to LINK 7.0 (fin, 2026-11-24, #3736): the plan.** The default stays GNU ld until the
