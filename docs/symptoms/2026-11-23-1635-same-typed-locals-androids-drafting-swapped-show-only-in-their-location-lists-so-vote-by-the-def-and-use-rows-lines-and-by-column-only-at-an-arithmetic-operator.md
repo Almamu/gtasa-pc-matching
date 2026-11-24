@@ -132,7 +132,7 @@ cpy (#3979) has since measured every cast form: each C-style or named cast costs
 parsed, and a functional `T(x)` costs none
 ([11-23-2320](2026-11-23-2320-every-c-style-or-named-cast-costs-its-unit-one-symbol-wherever-its-parsed-a-functional-cast-costs-none-and-libgtasas-conversion-column-shows-whether-the-cast-was-written.md)).
 cpy landed this cast, paid for by removing CHandShaker::Process's `(int32)`, which libGTASA's columns don't back, and
-took the tag off (Camera.cpp:5139 on main dfa9bbb28). Two leads are left in
+took the tag off (Camera.cpp:5139 on main 8a7ce301d). Two leads are left in
 this function. In libGTASA the loop's `nearestDist` moves from D0 [+0x26c,+0x2a6) to D3 [+0x2a6,+0x2c4), and no splice
 reproduces that. And `nearestMinClipDist`'s DIE is on 17300, two lines above the 17302 test.
 
@@ -160,6 +160,32 @@ and then lives at SP+28. `nBottom` (4083) starts at +0x12c in R4, from the `movl
 and then lives at SP+36. So `nBottom` is the `MAX(..., 0)` of `MinY` and `nTop` the `MIN(..., 119)` of `MaxY`, the other
 way round from ours. The columns agree. One tab in, 4102:10, 4103:12, 4104:11 and 4105:9 are the macro's column after
 `nLeft = `, `nBottom = `, `nRight = ` and `nTop = `. The splice with the two names swapped gives every list and the DIE
-order, and cl 13 gives the same bytes. Only the names changed (carctrl.cpp:7340-7342), and crX's cwprobe kept
+order, and cl 13 gives the same bytes. Only the names changed (carctrl.cpp:7339-7341), and crX's cwprobe kept
 carctrl's fragile function at 0. The parameter rules from the same scan are in
 [11-23-2320](2026-11-23-2320-a-parameters-location-list-says-whether-the-original-reassigned-it-copied-it-or-only-reused-its-register.md).
+
+**More crossed lists (llx, #4013).** llx's `cross.py` (`~/.cache/gtasa-pc/fm/llx/kit/`) looks for pairs whose lists
+cross between libGTASA and an exact splice of ours. Each landed with the same bytes:
+
+- `nTop`/`nBottom` in six more functions with FindAngleToWeave's cell clamps: `CCarCtrl::ScanForPedDanger` (42ce40,
+  carctrl.cpp:5019-5034) and `FindMaximumSpeedForThisCarInTraffic` (434400), `CGlass::HasGlassBeenShatteredAtCoors`
+  (71cb70), `MarkSurroundingEntitiesForCollisionWithTrain` (6f6640), `CPed::DeadPedMakesTyresBloody` (6b4200) and
+  `CAutomobile::RcbanditCheckHitWheels` (6b45e0). Only the uses swap; the declaration line stays.
+- **A crossed pair can need its declaration renamed too.** `CCollision::ProcessVerticalLineTriangle` (4147e0) has
+  its six vertex floats on one DIE line (5564) in the order `fVertex2B, fVertex3B, fVertex2A, fVertex3A, fVertex1B,
+  fVertex1A` (re-read), with ours crossed between the 2 and 3 pairs. Renaming only the uses changed r15c's bytes,
+  because the register choice follows the declaration order. Renaming the declaration as well, so it now reads 1, 2, 3
+  (Collision.cpp:1123, and 1279 for `IsStoredPolyStillValidVerticalLine`), gives libGTASA's bytes and all four lists.
+- **Between a zeroed accumulator and a by-reference output, the located one is the output.** In
+  `FrameUpdateCallBackSkinned` (4d2b90), libGTASA's `quat` (625) and `vec` (624) live at SP+12 and SP+28, the locals
+  `Update()` writes through, and `tempTrans` and `tempQuat` have no location (re-read). Ours had the names the other way
+  round, so it's now a rename: the zero-initialised accumulators are `tempTrans` and `tempQuat`
+  (AnimBlendUpdate.cpp:253-254, and the same in `FrameUpdateCallBackCompressedSkinned`). `CMonsterTruck::PreRender`
+  (6c7de0) is the same kind: libGTASA's `wheelPosn` holds the list and `posn` none, so the two calls use `wheelPosn`.
+
+`CWindModifiers::FindWindModifier` (72c950) crossed another way: libGTASA's `Factor` holds the range our `Mult` had
+(D8 over [+0xda,+0xe8), then D7), and its `Mult` only the last random scale ([+0x12c,+0x138) in D0). The loop scales
+`Factor` itself, `Factor *= 0.2f * HeightFactor;` with `*=` at :14 and `*` at :22, and dX and dY read `Factor`
+(windmodifiers.cpp:61). `CPopulation::LoadPedGroups`' `pedsingroup` holds the ranges our `i` had, so the loop is `for
+(; pedsingroup < 21; pedsingroup++)`. llx's table, with the leads (CustomCarPlateMgr's block-scoped `pName`, which
+PC's bytes don't allow), is `~/.cache/gtasa-pc/fm/llx-result.txt`.

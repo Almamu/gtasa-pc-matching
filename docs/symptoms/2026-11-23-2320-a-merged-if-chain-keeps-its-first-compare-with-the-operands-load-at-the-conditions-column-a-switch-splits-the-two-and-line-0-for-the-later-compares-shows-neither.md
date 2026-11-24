@@ -14,7 +14,7 @@ what each source form leaves:
 - **A merged if-chain** keeps the operand's load and the first compare together, at the first `if`'s condition column.
   The later compares are on line 0 at that same column. `CCarCtrl::GenerateOneRandomCar` (430050) has `ldr r4, [sp,
   #0xe8]; cmp r4, #0x1; beq` on 1211:13 and `cmp r4, #0x3; bne` on 0:13 for its EXECUTIVE/POORFAMILY test. That's the
-  pattern of our if/else-if (carctrl.cpp:6641-6644): lds20's splice of it puts the same two compares at :11 and 0:11,
+  pattern of our if/else-if (carctrl.cpp:6640-6643): lds20's splice of it puts the same two compares at :11 and 0:11,
   two columns left of libGTASA's in the same pattern, so it stays. Android writes a switch, which would put the compare
   at the keyword, left of the operand's load. lds20 left the if-chain as it was.
 - **A real switch** puts the operand's load at the operand, 7 right of the keyword for `switch(` and 8 for `switch (`,
@@ -58,7 +58,11 @@ switches, and were left as leads for layout:
 - `CPhysical::ApplyCollisionAlt` (544d50): `cmp r1, #0x5` at 2761:5, the continuation line of a bike-and-status test;
 - `CTaskSimplePlayerOnFoot::PlayerControlZelda` (6883d0): one `if` with leading `&&` lines from 1520 to 1523, whose
   camera-mode `||` chain is the jump table at 1524:2 (`subs r0, #0x7; cmp r0, #0x2c; bhi`). lds21 (#4000) has since
-  made it one test, the camera modes joined to the jump test's condition (TaskPlayer.cpp:1342-1350).
+  made it one test, the camera modes joined to the jump test's condition (TaskPlayer.cpp:1342-1350). What showed it was
+  the body: ClearWeaponTarget at 1530:15, one tab shallower than a nested `if` would put it, and AddTaskPrimary at
+  1534:53 and :57. A body row a tab shallower than a nested test puts it, with a leading `&&` line before that test,
+  means the test is part of the outer condition. The splice then gives the camera loads at :30, :5 and :41 (they were
+  :34, :9 and :45), and leading against trailing `&&` is layout.
 
 swm's kit and outputs are in `~/.cache/gtasa-pc/fm/swm/` (`kit/scanm.py`, `view.py`, `rows.py`, `README.txt`;
 `scanm.tsv`). lds20's #3976 body says that a real switch splits the load from the compares, while the merged chain
