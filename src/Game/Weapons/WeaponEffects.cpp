@@ -1,3 +1,4 @@
+#include "../Peds/PlayerPed.h"
 #include "WeaponEffects.h"
 
 #include "../Core/Timer.h"
@@ -10,7 +11,6 @@
 #include "../Control/gamelogic.h"
 #include "../Maths/Maths.h"
 #include "../Maths/Vector2D.h"
-#include "../Peds/PlayerPed.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Renderer/Sprite.h"
 #include "../skeleton/skeleton.h"

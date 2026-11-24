@@ -1,3 +1,4 @@
+#include "../Collision/ColPoint.h"
 #include "Camera.h"
 #include "Physical.h"
 #include "EntryInfoList.h"
@@ -9,7 +10,6 @@
 #include "../Maths/Maths.h"
 #include "../Maths/Rect.h"
 #include "../Maths/matrix.h"
-#include "../Collision/ColPoint.h"
 #include "../Objects/Object.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/WeaponInfo.h"
