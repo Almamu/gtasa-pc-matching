@@ -74,3 +74,14 @@ renumber statics as well; neither was landed.
 (config/data/Game/Weapons/ProjectileInfo.csv:9-10). Both moved by three. The full build names the row it can't
 place, and try-func's `__local_src_` lines give the new name. aud25 (#3837) confirmed try-func maps both renamed
 rows (8d33a0, 8d6104/8d6108).
+
+**Braces put round an unbraced arm to hold a new local renumber them too (pad2, #4067).** Paying a pad with used
+locals
+([11-24-0813](2026-11-24-0813-an-incremented-local-pad-can-yield-to-one-used-bool-holding-a-compare-and-a-dead-temporary-or-dead-calls-to-a-few-used-locals.md))
+can need a local inside a single-statement `if` arm, and the declaration needs braces round the arm. pad2's `fMinZ`
+in CRope::Update's `if (bSitOnGround)` arm (Ropes.cpp:579-580) matched under whole-file try-func, which said 0 failed.
+But the new block comes ahead of the static `RelHookWeightHook` (Ropes.cpp:637), whose data row still has
+`?RelHookWeightHook@?CN@??Update@CRope@@QAEXXZ@4MA` (config/data/Game/Core/Ropes.csv:13). build.py stopped at its
+data step: "isn't in a data section". The arm was already an `if`'s, so the braces themselves, with the declaration
+inside, added the scope. pad2 kept to brace-free locals instead. After a payment that adds braces, run the full
+build, or rename the rows from try-func's `__local_src_` lines.

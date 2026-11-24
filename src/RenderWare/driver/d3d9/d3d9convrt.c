@@ -2,6 +2,9 @@
 
 #include <string.h>
 
+/* RWERRORCORE: RenderWare's release RWERROR with the core's plugin ID, as PC's core sets it */
+#include "../../src/plcore/baerr.h"
+
 /* The file's RCS id, which the exe holds with these bytes */
 static const char rcsid[] = "@@@@(#)$Id: //RenderWare/RW36Active/rwsdk/driver/d3d9/d3d9convrt.c#1 $";
 
@@ -13,16 +16,6 @@ static const char rcsid[] = "@@@@(#)$Id: //RenderWare/RW36Active/rwsdk/driver/d3
    so they stay compiled for the static D3D9SelectConvertFn and D3D9Image32GetFromD3D9Raster, which only they call, and
    the draft converters, which those refer to. What's compiled but not accepted isn't linked: the asm's copy is still the
    one that's used */
-
-/* RenderWare's release RWERROR, with the core's plugin ID as PC's core sets it */
-#define RWERROR(ecode) \
-    do \
-    { \
-        RwError _rwErrorCode; \
-        _rwErrorCode.pluginID = rwID_COREPLUGIN; \
-        _rwErrorCode.errorCode = _rwerror ecode; \
-        RwErrorSet(&_rwErrorCode); \
-    } while (0)
 
 /* The luminance of a colour, as the driver weighs it */
 #define D3D9LUMINANCE(rgba) (((rgba)->red * 30 + (rgba)->green * 59 + (rgba)->blue * 11) / 100)
@@ -160,7 +153,7 @@ _rwD3D9RGBToPixel(void *pixelOut, void *colIn, RwInt32 format)
         break;
 
     default:
-        RWERROR((E_RW_INVRASTERFORMAT));
+        RWERRORCORE((E_RW_INVRASTERFORMAT));
         return FALSE;
     }
 
@@ -256,7 +249,7 @@ _rwD3D9PixelToRGB(void *rgbOut, void *pixelIn, RwInt32 format)
         break;
 
     default:
-        RWERROR((E_RW_INVRASTERFORMAT));
+        RWERRORCORE((E_RW_INVRASTERFORMAT));
         return FALSE;
     }
 
@@ -275,7 +268,7 @@ _rwD3D9ImageGetFromRaster(void *imageIn, void *rasterIn, RwInt32 flags)
 
     if (RASTEREXTFROMRASTER(raster)->compressed)
     {
-        RWERROR((E_RW_DEVICEERROR, "Conversion from compressed rasters is not supported."));
+        RWERRORCORE((E_RW_DEVICEERROR, "Conversion from compressed rasters is not supported."));
         return FALSE;
     }
 
@@ -333,12 +326,12 @@ _rwD3D9ImageGetFromRaster(void *imageIn, void *rasterIn, RwInt32 flags)
         }
         else
         {
-            RWERROR((E_RW_DEVICEERROR, "Conversion from non palettised rasters to 8bit images is not supported"));
+            RWERRORCORE((E_RW_DEVICEERROR, "Conversion from non palettised rasters to 8bit images is not supported"));
         }
     }
     else
     {
-        RWERROR((E_RW_DEVICEERROR, "Conversion from rasters to 4bit images is not supported"));
+        RWERRORCORE((E_RW_DEVICEERROR, "Conversion from rasters to 4bit images is not supported"));
     }
 
     if (unlockPalette == TRUE)
@@ -593,7 +586,7 @@ D3D9Image32GetFromRaster(RwImage *image, RwRaster *raster)
         break;
 
     default:
-        RWERROR((E_RW_INVRASTERDEPTH));
+        RWERRORCORE((E_RW_INVRASTERDEPTH));
         break;
     }
 }
@@ -903,7 +896,7 @@ D3D9Image32GetFromD3D9Raster(RwImage *image, RwRaster *raster)
         break;
 
     default:
-        RWERROR((E_RW_INVRASTERDEPTH));
+        RWERRORCORE((E_RW_INVRASTERDEPTH));
         break;
     }
 }
@@ -1050,7 +1043,7 @@ _rwD3D9ImageFindRasterFormat(void *rasterIn, void *imageIn, RwInt32 flags)
         return _rwD3D9CheckRasterFormat(raster, flags);
 
     default:
-        RWERROR((E_RW_INVRASTERFORMAT));
+        RWERRORCORE((E_RW_INVRASTERFORMAT));
         return FALSE;
     }
 }
@@ -1295,7 +1288,7 @@ _rwD3D9RasterSetFromImage(void *rasterIn, void *imageIn, RwInt32 flags)
 
     if (RASTEREXTFROMRASTER(raster)->compressed)
     {
-        RWERROR((E_RW_DEVICEERROR, "Conversion to compressed rasters is not supported."));
+        RWERRORCORE((E_RW_DEVICEERROR, "Conversion to compressed rasters is not supported."));
         return FALSE;
     }
 
@@ -1379,7 +1372,7 @@ _rwD3D9RasterSetFromImage(void *rasterIn, void *imageIn, RwInt32 flags)
         break;
 
     default:
-        RWERROR((E_RW_INVRASTERDEPTH));
+        RWERRORCORE((E_RW_INVRASTERDEPTH));
         break;
     }
 

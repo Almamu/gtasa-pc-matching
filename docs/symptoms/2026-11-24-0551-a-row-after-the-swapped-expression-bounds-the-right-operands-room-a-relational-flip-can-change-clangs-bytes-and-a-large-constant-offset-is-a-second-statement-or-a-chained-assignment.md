@@ -39,7 +39,7 @@ gives no inversion to settle it.
 Two more classes came out clean. `A = B + A;` against `A += B;`: `UpdateBoatSound`'s line 9063 has the
 `m_fEventVolume` load at :12 and the `vadd` at :9, which is `\tVolume += m_fEventVolume;` and not `\tVolume =
 m_fEventVolume + Volume;` (load at :11). Two more `Volume` lines and `FindAngleToWeaveThroughTraffic`'s `Direction +=
-OrientationDiff * 0.5f;` went the same way (AEVehicleAudioEntity.cpp:3495, 3587, 3903; carctrl.cpp:7385). And
+OrientationDiff * 0.5f;` went the same way (AEVehicleAudioEntity.cpp:3495, 3587, 3903; carctrl.cpp:7394). And
 `#define LANEWIDTH 5.4f` in Route.cpp became carctrl.h's `LANE_WIDTH` (a 10-character name puts every row at offset
 0), with a `real name unknown` note, since a macro has no DWARF name. cl 13 gave the same bytes for every swap, the
 compound assignments and the chained CVector assignment.

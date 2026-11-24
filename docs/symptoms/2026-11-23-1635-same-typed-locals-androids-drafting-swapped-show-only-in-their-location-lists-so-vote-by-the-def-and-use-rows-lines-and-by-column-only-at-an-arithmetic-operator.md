@@ -160,7 +160,7 @@ and then lives at SP+28. `nBottom` (4083) starts at +0x12c in R4, from the `movl
 and then lives at SP+36. So `nBottom` is the `MAX(..., 0)` of `MinY` and `nTop` the `MIN(..., 119)` of `MaxY`, the other
 way round from ours. The columns agree. One tab in, 4102:10, 4103:12, 4104:11 and 4105:9 are the macro's column after
 `nLeft = `, `nBottom = `, `nRight = ` and `nTop = `. The splice with the two names swapped gives every list and the DIE
-order, and cl 13 gives the same bytes. Only the names changed (carctrl.cpp:7339-7341), and crX's cwprobe kept
+order, and cl 13 gives the same bytes. Only the names changed (carctrl.cpp:7348-7350), and crX's cwprobe kept
 carctrl's fragile function at 0. The parameter rules from the same scan are in
 [11-23-2320](2026-11-23-2320-a-parameters-location-list-says-whether-the-original-reassigned-it-copied-it-or-only-reused-its-register.md).
 
@@ -168,7 +168,7 @@ carctrl's fragile function at 0. The parameter rules from the same scan are in
 cross between libGTASA and an exact splice of ours. Each landed with the same bytes:
 
 - `nTop`/`nBottom` in six more functions with FindAngleToWeave's cell clamps: `CCarCtrl::ScanForPedDanger` (42ce40,
-  carctrl.cpp:4677-4692) and `FindMaximumSpeedForThisCarInTraffic` (434400), `CGlass::HasGlassBeenShatteredAtCoors`
+  carctrl.cpp:4686-4701) and `FindMaximumSpeedForThisCarInTraffic` (434400), `CGlass::HasGlassBeenShatteredAtCoors`
   (71cb70), `MarkSurroundingEntitiesForCollisionWithTrain` (6f6640), `CPed::DeadPedMakesTyresBloody` (6b4200) and
   `CAutomobile::RcbanditCheckHitWheels` (6b45e0). Only the uses swap; the declaration line stays.
 - **A crossed pair can need its declaration renamed too.** `CCollision::ProcessVerticalLineTriangle` (4147e0) has

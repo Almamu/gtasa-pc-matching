@@ -4,6 +4,8 @@
 #include <rpcriter.h>
 #include <rtquat.h>
 #include <rtslerp.h>
+/* RWERROR: rpdbgerr.h's release one, with the slerp toolkit's ID from this folder's rpplugin.h */
+#include <rpdbgerr.h>
 
 /* The file's RCS id, which the exe holds with these bytes */
 static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/tool/slerp/rtslerp.c#1 $";
@@ -11,21 +13,6 @@ static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/tool/slerp/
 /* The slerp toolkit (the SDK's tool/slerp/rtslerp.obj in rtslerp.lib, which has the game's bytes). Its seven functions
    were filed under rtbmp's chunk (#355) as sub_7ebd50 to sub_7ec5e0: rtslerp.obj's functions have the same sizes in the
    same order, and Android's rtslerp.cpp has the same seven in that order, which gives them their names. */
-
-/* RenderWare's release RWERROR (rpdbgerr.h, which needs an rpplugin.h the SDK doesn't ship), with the toolkit's ID */
-#define rwPLUGIN_ID rwID_SLERPPLUGIN
-
-#define RWERROR(ecode)                                  \
-do                                                      \
-{                                                       \
-    RwError _rwErrorCode;                               \
-                                                        \
-    _rwErrorCode.pluginID = rwPLUGIN_ID;                \
-    _rwErrorCode.errorCode = _rwerror ecode;            \
-                                                        \
-    RwErrorSet(&_rwErrorCode);                          \
-}                                                       \
-while (0)
 
 RtSlerp *RtSlerpCreate(RwInt32 nMatRefMask)
 {

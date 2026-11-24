@@ -64,3 +64,14 @@ jobs:
         with:
           name: compact_report
           path: build/report.json
+
+      # LINK 7.0's links (#3736), which replace ld's once build.py --link7 matches (the function order, #3750):
+      # allowed to fail until then, and after the report, as build.py --link7 leaves build/ as a build that doesn't
+      # match. When build.py's LINK7_BY_DEFAULT goes True, the steps above are LINK's and these two go
+      - name: Link the non-matching build with LINK 7.0
+        continue-on-error: true
+        run: tools/ci-slot.sh nix-shell nix/ci-shell.nix --run 'python3 tools/build.py --nonmatching --link7'
+
+      - name: Link with LINK 7.0
+        continue-on-error: true
+        run: tools/ci-slot.sh nix-shell nix/ci-shell.nix --run 'python3 tools/build.py --link-only --link7'

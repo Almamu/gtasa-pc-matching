@@ -21,6 +21,10 @@
 #include "../src/plcore/bastream.h"
 #include "../src/plcore/batkreg.h"
 #include "../src/plcore/bavector.h"
+/* RWERROR: rpdbgerr.h's release one, with the world plugin's ID from this folder's rpplugin.h, in place of baerr.h's
+   (the core's) */
+#undef RWERROR
+#include <rpdbgerr.h>
 
 /* The file's RCS id, which the exe holds with these bytes */
 static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/world/baclump.c#1 $";
@@ -91,24 +95,6 @@ struct rpAtomicBinary
     RwInt32 flags;
     RwInt32 unused;
 };
-
-/* RenderWare's release RWERROR, with the world plugin's ID, as in bageomet.c */
-#define rwPLUGIN_ID rwID_WORLDPLUGIN
-
-/* in place of baerr.h's, which has the core's ID */
-#undef RWERROR
-
-#define RWERROR(ecode)                                  \
-do                                                      \
-{                                                       \
-    RwError _rwErrorCode;                               \
-                                                        \
-    _rwErrorCode.pluginID = rwPLUGIN_ID;                \
-    _rwErrorCode.errorCode = _rwerror ecode;            \
-                                                        \
-    RwErrorSet(&_rwErrorCode);                          \
-}                                                       \
-while (0)
 
 /* The file's .data (8d624c-8d628c: these two and the free lists' parameters below), the SDK's values (sizeof(RpAtomic)
  * and sizeof(RpClump) are the original's 0x70 and 0x2c). Declared in libGTASA's DWARF order: the plugin registries,

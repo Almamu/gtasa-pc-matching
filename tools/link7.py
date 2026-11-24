@@ -64,7 +64,9 @@ build.py --link7 (off by default) links with this in ld's place: it writes its s
 link() takes the layout from the script (script_reference) instead of ld's map: the objects' order, the library members
 linked, and for the names only config/aliases/ joins, where the script sends them and what the objects define there.
 The script gives the same link as the map, the same command line, weak externals and image but for its time stamps
-(#3736). build.py then runs postlink.py's passes on LINK's exe and compares both exes, as --matching does.
+(#3736). build.py then runs postlink.py's passes on LINK's exe and compares both exes, as --matching does. In place of
+ld's map, it writes the script's layout as ld's map has it (write_layout) to build/obj/gta_sa.map, which this reads
+as ever, as do try-func.py and the other tools; build.py --nonmatching --link7 is this --nonmatching's link.
 
 --order-file writes build/link7/order.txt, an /ORDER file of every function's COMDAT in the original's order, and
 links with it: LINK puts what it names first, in that order, and everything else after, and it won't take a static
@@ -141,6 +143,13 @@ SCRIPT_INPUT = re.compile(r'^\s+"([^"]+)"\(([^)]+)\)$')
 SCRIPT_MOVE = re.compile(r"^\s+(?:FILL\([^)]*\); )?\. = (__placed_[fxd][0-9a-f]+) \+ (\d+);")
 SCRIPT_AT_PLACED = re.compile(r'^"([^"]+)" = (__placed_[fxd][0-9a-f]+) \+ (\d+);$')
 SCRIPT_AT_NAME = re.compile(r'^"([^"]+)" = "([^"]+)"(?: \+ (\d+))?;$')
+# write_layout's: a room's start, its end with the FILL around it, a common's room, a name the script sets, and its value
+SCRIPT_ROOM_START = re.compile(r"^\s+(__placed_\S+) = \.;$")
+SCRIPT_FILL = re.compile(r"^\s+FILL\(([^)]*)\); \. = (__placed_\S+) \+ (\d+); FILL\(([^)]*)\);$")
+SCRIPT_ROOM = re.compile(r"^\s+\. = (__placed_\S+) \+ (\d+);$")
+SCRIPT_ASSIGNMENT = re.compile(r'^"?([^"=\s]+)"? = (.+);$')
+SCRIPT_VALUE = re.compile(r'^"?([^"+\s]+)"?(?: \+ (\d+))?$')
+FILE_ALIGNMENT = 0x200
 ASM_OBJECT = re.compile(r"^build/obj/([0-9a-f]{8})[_.]")
 CODE = (".text", "_rwcseg")
 # what check_nonmatching compares: the code and data of every input, but for the import tables and the resources
@@ -361,6 +370,139 @@ def script_reference(path=build.SCRIPT):
             break
         later = left
     return [c for c in found if c[2] and c[0] is not None], names, by_address
+
+
+def fill_text(expression):
+    """What ld's map shows of a script's FILL(): a hex number's bytes as written (0x0 is 00), a decimal one's 4."""
+    if expression.startswith("0x"):
+        digits = expression[2:]
+        return digits.rjust(len(digits) + len(digits) % 2, "0")
+    return f"{int(expression):08x}"
+
+
+def write_layout(script=build.SCRIPT, output=MAP):
+    """The layout of build.py's script as ld's map of its link has it, from the script and the objects it names (and
+    its response file's for the LOAD lines), with no link: build.py --link7 writes it where ld's map would be
+    (build/obj/gta_sa.map), so that every tool that reads that map works after either link (sw, #3736). Each input
+    section is where script_reference puts it, with the names its object defines there but those the script sets,
+    which ld lists with the script's assignments, each where it comes; ld's alignment and FILL padding as *fill*
+    rows, and each output section's size as ld gives it, a multiple of the file alignment but for .bss's. On the same
+    build, every map reader of tools/ gets from it what it gets from ld's map, but for ld's own names (__image_base__
+    and the like, but ___ImageBase, which LINK defines too) and the empty COMMON rows ld adds for the objects with
+    commons. Returns how many of the script's
+    assignments it couldn't work out, which it leaves out."""
+    objects = {}
+    rows = []
+    out, start, here, placed, fill = None, 0, 0, {}, ""
+    names, later, discarded, header = {}, [], [], None
+    # a name the script sets is the script's, not its object's
+    with open(script) as f:
+        assigned = {m[1] for m in map(SCRIPT_ASSIGNMENT.match, f) if m}
+
+    def close():
+        size = here - start if out == ".bss" else (here - start + FILE_ALIGNMENT - 1) // FILE_ALIGNMENT * FILE_ALIGNMENT
+        rows[header] = rows[header].format(size=size)
+
+    def gap(to):
+        nonlocal here
+        if to > here:
+            rows.append(f" *fill*         0x{here:08x} {to - here:#10x} {fill}" if fill else
+                        f" *fill*         0x{here:08x} {to - here:#10x} ")
+        here = to
+
+    def assignment(name, value, text):
+        rows.append(f"                0x{value:08x}                        {name} = {text}")
+
+    with open(script) as f:
+        for line in f:
+            line = line.rstrip("\n")
+            m = SCRIPT_BLOCK.match(line)
+            if m:
+                if out is not None:
+                    close()
+                out, start = m[1], int(m[2], 16)
+                here, fill, header = start, "", len(rows) + 1
+                rows += ["", f"{out:<15} 0x{start:08x} {{size:#10x}}"]
+                continue
+            m = SCRIPT_ROOM_START.match(line)
+            if m:
+                placed[m[1]] = names[m[1]] = here
+                assignment(m[1], here, ".")
+                continue
+            m = SCRIPT_FILL.match(line)
+            if m:
+                fill = fill_text(m[1])
+                rows.append(f" FILL mask 0x{fill}")
+                assignment(".", placed[m[2]] + int(m[3]), f"({m[2]} + {int(m[3]):#x})")
+                gap(placed[m[2]] + int(m[3]))
+                fill = fill_text(m[4])
+                rows.append(f" FILL mask 0x{fill}")
+                continue
+            m = SCRIPT_ROOM.match(line)
+            if m:
+                assignment(".", placed[m[1]] + int(m[2]), f"({m[1]} + {int(m[2]):#x})")
+                gap(placed[m[1]] + int(m[2]))
+                continue
+            m = SCRIPT_INPUT.match(line)
+            if m:
+                path, name = m[1], m[2]
+                rows.append(f" {path}({name})")
+                asm = ASM_OBJECT.match(path)
+                if asm and not PLACED.match(name):
+                    here = int(asm[1], 16)
+                if path not in objects:
+                    objects[path] = coff.Object(os.path.join(ROOT, path))
+                obj = objects[path]
+                for index, section in enumerate(obj.sections):
+                    if section["name"] != name:
+                        continue
+                    bits = (section["flags"] >> 20) & 0xf
+                    align = 1 << (bits - 1) if bits else 16
+                    gap((here + align - 1) // align * align)
+                    rows.append(f" {name:<14} 0x{here:08x} {len(section['data']):#10x} {path}")
+                    found = []
+                    for i, s in obj.symbols.items():
+                        if s["storage"] == coff.EXTERNAL and s["section"] - 1 == index and s["name"] not in assigned:
+                            # ld's map gives an object's name without its first underscore
+                            found.append((here + s["value"], i, s["name"][1:] if s["name"].startswith("_") else s["name"]))
+                            names.setdefault(s["name"], here + s["value"])
+                    rows += [f"                0x{address:08x}                {shown}" for address, _, shown in sorted(found)]
+                    here += len(section["data"])
+                continue
+            if line.startswith("  /DISCARD/"):
+                close()
+                out = None
+                discarded = re.findall(r"\*\([^)]*\)", line)
+                continue
+            m = SCRIPT_ASSIGNMENT.match(line)
+            if m:
+                later.append((m[1], m[2]))
+    rows += ["", "/DISCARD/"] + [f" {pattern}" for pattern in discarded]
+    # the script's names, each assignment where it comes: one set to another may be set later in the script
+    values = [None] * len(later)
+    progress = True
+    while progress:
+        progress = False
+        for i, (name, expression) in enumerate(later):
+            m = SCRIPT_VALUE.match(expression)
+            if values[i] is not None or not m or not (m[1].isdigit() or m[1] in names):
+                continue
+            if m[1].isdigit():
+                values[i] = (int(m[1]), f"{int(m[1]):#x}")
+            else:
+                values[i] = (names[m[1]] + int(m[2] or 0), f"({m[1]} + {int(m[2]):#x})" if m[2] else m[1])
+            names[name] = values[i][0]
+            progress = True
+    for (name, _), value in zip(later, values):
+        if value is not None:
+            assignment(name, *value)
+    with open(script[:-3] + ".rsp") as f:
+        rows += [""] + [f"LOAD {path.strip()}" for path in f if path.strip()]
+    # of ld's own names, the one LINK defines too, as its map lists it (link_symbols, compare)
+    image_base = f"                0x{IMAGE_BASE:08x}                        ___ImageBase = {IMAGE_BASE:#x}"
+    with open(output, "w") as f:
+        f.write("Linker script and memory map\n\n" + image_base + "\n" + "\n".join(rows) + "\n")
+    return values.count(None)
 
 
 def section_names(data):

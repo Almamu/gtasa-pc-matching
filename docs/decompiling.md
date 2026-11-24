@@ -4405,6 +4405,37 @@ non-matching ld link as in the matching one (#3757: it had none, and their confi
 next, [symptom](symptoms/2026-11-21-2049-nonmatching-ld-link-sends-labels-of-unplaced-data-to-the-next-thing.md)).
 `/FIXED:NO` would give it a `.reloc`.
 
+**build.py with LINK in ld's place (sw, 2026-11-24, #3736)** is `build.py --link7` (fin), off by default until it
+matches (the function order, #3750):
+- *The layout map.* The tools read ld's map, build/obj/gta_sa.map: try-func.py (the labels by address and the
+  script's names), check-relocation.py (the reference link's symbols and asm/'s files), bss-order.py (the original's
+  address of each symbol), data-coverage.py (output and input sections, names, the LOAD lines of the readied objects),
+  link7.py (`reference_map`'s object order and names, `ld_rooms`) and ide.py (NonMatching's prerequisite). LINK's map
+  can't stand in for it: it lists the publics by address with their objects, not the input sections, and it's LINK's
+  layout, not the script's, until the function order is in. So `--link7` writes that file itself, before LINK links:
+  `link7.write_layout` gives the script's layout as ld's map of the link would, from the script, its objects and its
+  response file. Each input section is where `script_reference` puts it, with the names its object defines there,
+  but those the script sets: ld lists a name the script assigns (an alias over an object's own definition) only with
+  the script's assignments, each assignment where it comes, a name assigned twice twice. ld's `*fill*` rows and
+  `FILL mask` lines are there (`FILL(0x0)` shows as `00`, `FILL(0)` as `00000000`), and each output section's size as
+  ld gives it, its contents' rounded up to the file alignment (0x200), but `.bss`'s.
+  - *Measured* (acc58dfc6, again on 0aa71846b): the layout of the ld build's script is ld's memory map line for
+    line, but for ld's 17 own names (`__image_base__`, `__dll__` ...; `___ImageBase`, which LINK defines too, is
+    there), the 10 empty `COMMON` rows ld adds at `.bss`'s end for the objects with commons, and its `.reloc`; ld's
+    list of discarded input sections before it isn't there either (`ld_inputs` reads it, as rows of no output
+    section, which its callers skip). Every map reader of tools/ gets the same from both but for those, and
+    try-func.py `--all`, check-relocation.py, data-coverage.py, bss-order.py and link7.py `--nonmatching --check` and
+    `--emulate-order --emulate-copies --compare` print the same with either file. `build.py --link7`'s layout map is
+    the same file byte for byte.
+- *The non-matching build.* `build.py --nonmatching --link7` is `link7.py --nonmatching`'s link
+  (build/link7/gta_sa_nonmatching.exe), which takes its object order from the matching build's layout map, so a
+  matching build (either link's) has to have been made first; the non-matching link doesn't touch that map.
+- *The switch* is `LINK7_BY_DEFAULT = True` in build.py; `--ld` links with ld then. ide.py follows it: its NonMatching
+  is `build.py --nonmatching` alone and needs no GNU ld. Tools that link through build.py for their own trials
+  (securom.py, make-patch.py, check-relocation.py's moved link) call `link_with_ld` or `link()` without `main()`, so
+  they keep ld; binutils stay for them. report.yml runs `build.py --nonmatching --link7` and `build.py --link-only
+  --link7` after the report on main, allowed to fail, until the switch, when they go.
+
 ## What can't be checked yet
 
 - **The end of a vtable.** Entries are followed as far as the class declares them, so a class with fewer virtuals than

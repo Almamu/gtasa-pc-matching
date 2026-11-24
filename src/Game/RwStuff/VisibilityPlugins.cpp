@@ -24,6 +24,9 @@
 #include "../Core/Renderer.h"
 
 
+// The file's own square macro, as Android's VisibilityPlugins.cpp has it (since its first draft), not a stand-in for
+// Maths.h's CMaths::Sqr, which libGTASA inlines in no VisibilityPlugins.cpp function. With CMaths::Sqr,
+// SetRenderWareCamera, RenderPedCB and VehicleVisibilityCB differ
 #define SQR(x) ((x) * (x))
 
 #define rwID_VISIBILITYATOMIC 0x0253F200

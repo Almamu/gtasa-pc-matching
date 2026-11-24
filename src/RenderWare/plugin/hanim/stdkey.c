@@ -18,9 +18,10 @@ static const char rcsid[] = "@@@@(#)$Id: //RenderWare/RW36Active/rwsdk/plugin/ha
         (result) = ((RwReal)1) / ((x) + v * (_RW_S1 + z * r));                                                \
     }
 
-/* rtquat.h's RtQuatNegate (through rphanim.h) negates the real part first, which gives VC6 other code in
-   RpHAnimKeyFrameInterpolate and RpHAnimKeyFrameBlend; the SDK object negates the imaginary part first, so the
-   file redefines it in that order */
+/* FAKEMATCH (#4061): a variant of rtquat.h's RtQuatNegate (Android's stdkey_hanim.cpp has the same one). rtquat.h's
+   (through rphanim.h) negates the real part first, which gives VC6 other code in RpHAnimKeyFrameInterpolate and
+   RpHAnimKeyFrameBlend (8 bytes each); the SDK object negates the imaginary part first, so the file redefines it in
+   that order */
 #define RtQuatNegate(o, i)                                                                                    \
     {                                                                                                         \
         (o)->imag.x = -(i)->imag.x;                                                                           \

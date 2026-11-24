@@ -5,8 +5,10 @@
 #include <rtslerp.h>
 #include <math.h>
 
-// this file's own DEGTORAD, not Maths.h's, as Android's BoneNode.cpp defines one of its own (with another body): the
-// brackets round the product are a node in cl's scheduler, and with Maths.h's body EulerToQuat (6171f0) differs
+// FAKEMATCH (#4061): a variant of Maths.h's DEGTORAD (Android's BoneNode.cpp has one of its own, with another body):
+// its bracket round the product keeps cl from folding the 1/180 into tx's 0.5f, and EulerToQuat (6171f0) needs that
+// bracket and the call sites' (four levels in all: with Maths.h's body it's 218 bytes off, and written out with fewer
+// brackets 8 to 14)
 #undef DEGTORAD
 #define DEGTORAD(x) (((x) * PI) / 180.0f)
 

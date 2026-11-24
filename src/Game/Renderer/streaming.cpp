@@ -77,7 +77,9 @@ int32 CdStreamGetLastPosn();
 // defined in ClumpLoad.cpp
 void RpClumpGtaCancelStream();
 
-// replay.h's name (real name unknown there, #3299); this file declares its own CReplay, so it has its own copy
+// FAKEMATCH (#4061): a copy of replay.h's REPLAY_MODE_PLAYBACK and of its CReplay, with an inline the header lacks.
+// With replay.h included and IsPlayingBack in its CReplay, streaming.cpp matches, but the body costs every replay.h
+// reader 2 symbols and Camera.cpp's 51a740 (room -11..+1) differs
 #define REPLAY_MODE_PLAYBACK 1
 
 class CReplay
