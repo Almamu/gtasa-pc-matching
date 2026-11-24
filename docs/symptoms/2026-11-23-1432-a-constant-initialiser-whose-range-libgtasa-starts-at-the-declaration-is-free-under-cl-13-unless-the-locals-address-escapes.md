@@ -32,7 +32,7 @@ a constant store that nothing reads, as long as the local's address doesn't esca
 - **Equal offsets don't separate the forms.** When the constant's first use comes right after, clang starts the range
   at that use wherever the store is. `CCarCtrl::ChooseModel` (424ce0) has `Gang` constant 0 over [+0x1ce,+0x1ea). An
   initialiser, a later `Gang = 0;` and Android's form all give that list, so ours (`Int32 Gang = 0;`,
-  carctrl.cpp:4295) is undetermined, not backed.
+  carctrl.cpp:2114) is undetermined, not backed.
 
 This extends [11-15-1519](2026-11-15-1519-what-libgtasas-location-lists-settle-and-what-they-dont.md): a range that
 starts at the declaration comes only from the initialiser. It works the same way as
@@ -132,7 +132,7 @@ list for the local. Four shapes came out of the ranges:
   `CCarCtrl::WeaveForObject` (426bc0), `ProjectedSize` (DIE 4743) is 0.3f over [+0x158,+0x17a), and the `vadd` that
   ends it is on 4807:16, the `+=` one tab in. In `WeaveForPed` (426970) it is 0.8f over [+0x9c,+0xc0), with the
   `vadd` on 4656:16. A one-statement `ProjectedSize = 0.3f + ...` puts the `vadd` at the `+`, far to the right. clang
-  puts the constant on the right either way, and cl 13 gives the same bytes (carctrl.cpp:1831-1832, 1924-1925).
+  puts the constant on the right either way, and cl 13 gives the same bytes (carctrl.cpp:5123-5124, 5240-5241).
 - **A bare top-level DIE whose constant range starts at an inner block's first instruction is an assignment at the
   top of that block.** `CCarCtrl::GenerateEmergencyServicesCar` (42f9c0) has `SearchDist` (DIE 12142, nothing reads it)
   constant 30.0f over [+0xa4,+0x208). +0xa4 is the accident block's first instruction, the `GetAccidentManager` call on
@@ -166,7 +166,7 @@ The plain initialisers were `FlyAIPlaneInCertainDirection`'s `HeightDiff = 50.0f
 `GenerateRoadBlockPedsForCar`'s `weaponType = WEAPONTYPE_UNARMED` (502, 0 over [+0x56c,+0x5a0)),
 `ProcessVehicleRoadNoise`'s `fLinearVolume = 0.0f` and `fMaxVolume = -100.0f` (5200 and 5201, both from +0xe),
 `C3dMarkers::PlaceMarker`'s `bFoundWaterHeight = false` (3237, 0 from +0x20) and `CWeapon::FireAreaEffect`'s
-`fShotHeading = 0.0f` (2198, 0 over [+0x26,+0x2b4)) (carctrl.cpp:875, roadblocks.cpp:332,
+`fShotHeading = 0.0f` (2198, 0 over [+0x26,+0x2b4)) (carctrl.cpp:1021, roadblocks.cpp:332,
 AEVehicleAudioEntity.cpp:2873-2874, specialfx.cpp:2018, Weapon.cpp:1745). `fMaxVolume`'s last range (-12.0f) starts
 at +0x1ce in libGTASA and 12 bytes later in the splice with or without the change, so that entry stays apart. The
 leads are in `~/.cache/gtasa-pc/fm/cro4-result.txt`. `ReportCollision` (4dba10) is tagged #3547, and there
@@ -234,7 +234,7 @@ TakeOffSpeed` at 10583:7, four lines down. Ours had that test five lines after t
 list never backed that second store
 ([11-19-2311](2026-11-19-2311-the-splice-test-compiles-one-candidate-at-a-time-in-androids-file-and-reads-code-rows-and-dwarf.md)).
 It has no row either, and only the layout without it puts the test four lines down, so aud38 dropped it with the same
-bytes (carctrl.cpp:875-879). A store of the value the local already holds on that path leaves no trace in the list or
+bytes (carctrl.cpp:1021-1025). A store of the value the local already holds on that path leaves no trace in the list or
 the rows, so Android's text for one backs nothing unless nothing else explains the range it was read from. The
 bare-declaration locals flt landed are in
 [11-23-1817](2026-11-23-1817-a-row-on-a-locals-dwarf-line-with-its-value-set-there-is-an-initialiser-at-the-use-no-row-there-is-a-bare-declaration-and-the-columns-decide.md).

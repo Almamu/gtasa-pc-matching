@@ -23,8 +23,8 @@ then past it). Two of the linker's files are now known to be /DEBUG's:
 Every file left was looked at again with the methods added since dat14: a GUID run's order under INITGUID (guid's
 2026-11-23-0222, dat's 0350), a header-constant-only object's slot (nam's 0346), and backed count payments (pls's
 2026-11-22-1500, fmc's 2026-11-23-0600). Two went (specialfx.cpp's `.data`, the unused 8a6161 file). What's left after
-them is 0x217 bytes of `.data` in 6 files, 0x3a3 of `.rdata` in 11 (col2 placed three COLMISSION copies) and 0xb8 of `.bss` in 3. For the rest, the new
-evidence each one has, or why it has none:
+them is 0x217 bytes of `.data` in 6 files, 0x3a3 of `.rdata` in 11 (col2 placed three COLMISSION copies) and 0xb8 of
+`.bss` in 3. For the rest, the new evidence each one has, or why it has none:
 
 | file | outcome | why |
 |-|-|-|

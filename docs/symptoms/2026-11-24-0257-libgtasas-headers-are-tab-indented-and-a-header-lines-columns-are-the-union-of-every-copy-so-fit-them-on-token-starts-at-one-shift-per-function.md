@@ -25,10 +25,10 @@ token start of our line.
 
 hdi spliced 2,824 header functions this way (2,753 paired) and found one form. `CEventVehicleHitAndRun::IsCriminalEvent`
 has Events.h:999 at :9, :25, :33 and :61 (re-read): the result's compare at :9, the `ldr.w r0, [r0, #0x464]` of
-`pDriver` at :25, its `cbz` at :33 and the `IsPlayer` call at :61. The offsets are 16, 8 and 28. Ours, `if
-(GetInflictor()->pDriver && m_pInflictor->pDriver->IsPlayer())` (Events.h:780), gives 16, 8 and 26, because
-`m_pInflictor` is 2 characters shorter than `GetInflictor()`. Reading the second operand through `GetInflictor()` too
-gives libGTASA's offsets at one shift, with the same ARM code and cl 13 bytes (#4018, open when this was written). It
+`pDriver` at :25, its `cbz` at :33 and the `IsPlayer` call at :61. The offsets are 16, 8 and 28. Ours was `if
+(GetInflictor()->pDriver && m_pInflictor->pDriver->IsPlayer())`, which gives 16, 8 and 26, because `m_pInflictor` is 2
+characters shorter than `GetInflictor()`. Reading the second operand through `GetInflictor()` too gives libGTASA's
+offsets at one shift, with the same ARM code and cl 13 bytes, and hdi landed that (Events.h:781). The second read
 has no inlined record of its own, because clang reuses the first load. Any text 2 characters longer fits the same, such
 as `(m_pInflictor)->`, so pick the form the same line already uses and say so.
 

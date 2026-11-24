@@ -23,7 +23,7 @@ are in Android's text too, so they came in with its drafting. Two of them show t
 - `CEscalator::AddThisOne` (717970). `LengthB` (3048) is D2 over [+0x11e,+0x12a), and `LengthA` is D0 over
   [+0x122,+0x12e). Row 3073:37's `vdiv.f32 s4, s4, s6` divides LengthB by 0.4, and 3074:46's `vdiv.f32 s0, s0, s8`
   divides LengthA by 3.2. Row 3073's other columns also give its operand order: the `+ 1.0` at :27, and the conversion
-  and store at :23 (the `=`). One tab in, that is `NumNormalStepsNeeded = 1 + LengthB / 0.4f;` (fluff.cpp:324). Ours
+  and store at :23 (the `=`). One tab in, that is `NumNormalStepsNeeded = 1 + LengthB / 0.4f;` (fluff.cpp:325). Ours
   had `LengthA / 0.4f + 1.0f`, which puts the `/` at :33 and the `+` at :40.
 
 The other three were `CRunningScript::ScriptTaskPickUpObject`'s `pTask`/`pTaskSecond`, the three SET_*_HEADING
@@ -78,8 +78,8 @@ of it:
   command, so both now use `ActualIndex` (script2.cpp:252-272). In `ProcessCommands2000To2099` (472310), the
   `SCOPE_LOCAL` result goes into r5 (`mov r5, r0`, 1065:16), which is `pLocalVar`'s DIE (931). The `SCOPE_GLOBAL`
   result stays in r0, which is `pGlobalVar` (930). The loads sit at 1068:28 (`*pGlobalVar`) and 1068:43 (`*pLocalVar`),
-  either side of the `cmp` at :40, so the compare is `*pGlobalVar == *pLocalVar` (script11.cpp:1526). The float
-  command's row 1079 has the same layout, :28 and :54 either side of the `vcmp` at :51 (script11.cpp:1532).
+  either side of the `cmp` at :40, so the compare is `*pGlobalVar == *pLocalVar` (script11.cpp:1542). The float
+  command's row 1079 has the same layout, :28 and :54 either side of the `vcmp` at :51 (script11.cpp:1548).
   `ProcessCommands1400To1499`'s `temp_float` (DIE 104) starts at each `* 50.0f` product, for example the `vmul.f32` on
   1403:28. So GET_OBJECT_VELOCITY, GET_OBJECT_ROTATION_VELOCITY and GET_OBJECT_SPEED use `temp_float`, not
   `XComponent` or `fResult` (script8.cpp:317-322, 433-438, 479). aud36 (#3969) checked GET_OBJECT_VELOCITY's z
@@ -132,7 +132,7 @@ cpy (#3979) has since measured every cast form: each C-style or named cast costs
 parsed, and a functional `T(x)` costs none
 ([11-23-2320](2026-11-23-2320-every-c-style-or-named-cast-costs-its-unit-one-symbol-wherever-its-parsed-a-functional-cast-costs-none-and-libgtasas-conversion-column-shows-whether-the-cast-was-written.md)).
 cpy landed this cast, paid for by removing CHandShaker::Process's `(int32)`, which libGTASA's columns don't back, and
-took the tag off (Camera.cpp:5139 on main 8a7ce301d). Two leads are left in
+took the tag off (Camera.cpp:5139 on main 29d863e4f). Two leads are left in
 this function. In libGTASA the loop's `nearestDist` moves from D0 [+0x26c,+0x2a6) to D3 [+0x2a6,+0x2c4), and no splice
 reproduces that. And `nearestMinClipDist`'s DIE is on 17300, two lines above the 17302 test.
 
@@ -168,7 +168,7 @@ carctrl's fragile function at 0. The parameter rules from the same scan are in
 cross between libGTASA and an exact splice of ours. Each landed with the same bytes:
 
 - `nTop`/`nBottom` in six more functions with FindAngleToWeave's cell clamps: `CCarCtrl::ScanForPedDanger` (42ce40,
-  carctrl.cpp:5019-5034) and `FindMaximumSpeedForThisCarInTraffic` (434400), `CGlass::HasGlassBeenShatteredAtCoors`
+  carctrl.cpp:4677-4692) and `FindMaximumSpeedForThisCarInTraffic` (434400), `CGlass::HasGlassBeenShatteredAtCoors`
   (71cb70), `MarkSurroundingEntitiesForCollisionWithTrain` (6f6640), `CPed::DeadPedMakesTyresBloody` (6b4200) and
   `CAutomobile::RcbanditCheckHitWheels` (6b45e0). Only the uses swap; the declaration line stays.
 - **A crossed pair can need its declaration renamed too.** `CCollision::ProcessVerticalLineTriangle` (4147e0) has

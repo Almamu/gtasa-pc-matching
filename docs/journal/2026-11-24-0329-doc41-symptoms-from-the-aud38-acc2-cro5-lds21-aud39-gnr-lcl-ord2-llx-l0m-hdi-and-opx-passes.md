@@ -1,15 +1,15 @@
 # 2026-11-24: symptoms from the aud38, acc2, cro5, lds21, aud39, gnr, lcl, ord2, llx, l0m, hdi and opx passes (doc41)
 
 **Done:** I wrote up the rules from our aud38 #3993, acc2 #3994, cro5 #3996, lds21 #4000, aud39 #4002, gnr #4004, lcl
-#4008, ord2 #4012, llx #4013 and l0m #4015, all merged, and from hdi #4018 and opx #4020, which were open when I wrote
-this. doc40's #4019 had merged before I started, so the branch is fresh from main 8a7ce301d. Almamu's own passes aren't
+#4008, ord2 #4012, llx #4013 and l0m #4015, and from hdi #4018 and opx #4020, which merged while I wrote this. doc40's
+#4019 had merged before I started, so the branch started from main 8a7ce301d, and origin/main 29d863e4f is merged in. Almamu's own passes aren't
 here. swm was written up by doc40; tgr3 opened no PR and found no new rule (below); spl's results were written up by
 earlier passes.
 
 I re-read every libGTASA row I cite with Android's `tools/lines.py --cols` (outputs in
 `~/.cache/gtasa-pc/fm/doc41/lines/`), and every location list and DIE with doc38's batch `bvloc.py`. GetPedFlag's
 abstract DIE (PedType.cpp:336, only `nPedType`) came from the DWARF dump itself. Every line of ours I cite is as it is
-on main 8a7ce301d. The cites doc40 wrote against dfa9bbb28 in the files I touched were re-pointed with doc40's
+on main 29d863e4f. The cites doc40 wrote against dfa9bbb28 in the files I touched were re-pointed with doc40's
 `repoint.py` and the moved ones checked by hand.
 
 New files:
@@ -60,8 +60,10 @@ Extended:
   tags (#983, #2238, #1118, #3473) or show a line-0 rule has nothing to read (#2686's switch, whose cases store phi
   constants on line-0 rows, and #2244), so no symptom file changes. Its #3547 measurement (seven TRUE-store placements,
   none giving SurfaceB's +0x22c start) is on #3547.
-- hdi's #4018 and opx's #4020 were open, so their files say so where they cite a line those PRs change
-  (Events.h:780, carctrl.cpp:707-708, Quaternion.cpp:160-162 are the old text on main).
+- hdi's #4018 and opx's #4020 merged after my first commit, together with Almamu's #4017, which reorders carctrl.cpp's
+  definitions. doc40's `repoint.py` maps lines through a difflib alignment, which can't follow a moved block, so I
+  re-pointed every cite by its text instead (`~/.cache/gtasa-pc/fm/doc41/kit/repoint2.py`: the cited block's unique
+  exact match in the new file), and kept libGTASA's own line numbers (Events.h:999) out of it.
 
 **Decided:**
 

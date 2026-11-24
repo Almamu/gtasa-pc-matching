@@ -33,8 +33,8 @@ candidate rewrite of a line: one commutative swap, a relational flip, two swaps,
 fits when every pair lands on libGTASA's column at one constant offset. It keeps a line only when exactly one candidate
 fits, at the original's indentation, and ours is ruled out by an inversion or by the rule above. Over 9,348 lines with
 row pairs it found 11 PROVEN, 27 by the rule and 43 relational flips; 203 lines are FIT-AMBIG, where a length change
-also explains ours and a second anchor (a load column, the operand's own row) is needed. opx's #4020 (open when this was
-written) changes the 50 statements it landed, among them carctrl.cpp:707-708 (FindIntersection2Lines) and
+also explains ours and a second anchor (a load column, the operand's own row) is needed. opx's #4020 changed the 50
+statements it landed, among them carctrl.cpp:707-708 (FindIntersection2Lines) and
 Quaternion.cpp:160-162 above. A per-line constant offset is spacing, and a line that more than one form fits stays as it
 is. The off-pin fits (Matrix.cpp's RotateX/RotateZ at +28, birds.cpp at +16) and the FIT-AMBIG lines are leads in
 `~/.cache/gtasa-pc/fm/opx/filter-out.txt`.

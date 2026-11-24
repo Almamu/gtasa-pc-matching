@@ -29,10 +29,11 @@ the fragile functions' rooms unchanged. Each list below was re-read:
 An unused scalar, or a local whose class has an inline constructor, changed no cl 13 byte in any of these functions,
 PedGroup.cpp's and shopping.cpp's fragile ones included. Two kinds don't land. A no-location DIE that comes before the
 formal parameters is a function-local static clang removed (#3549): `GetCdErrorString`'s `cdErrors` and
-`SetEnvironmentMapCB`'s `coeff`. And where Android's form reproduces libGTASA under r15c but changes cl 13's bytes, ours
-stays and is tagged: `LoadStreamedScript`'s `pScript` form, FAKEMATCH (#3818). Check first that the local is the
-function's own and not an inlined callee's: lcl walked libGTASA's DIEs including the inlined_subroutine scopes, and all
-44 are in the function's own scope
+`SetEnvironmentMapCB`'s `coeff`. aud40 (#4025) has since found one of lcl's own, `LoadCutsceneData`'s `cutsceneImageId`,
+to be such a static, and declared it `static`. And where Android's form reproduces libGTASA under r15c but changes cl
+13's bytes, ours stays and is tagged: `LoadStreamedScript`'s `pScript` form, FAKEMATCH (#3818). Check first that the
+local is the function's own and not an inlined callee's: lcl walked libGTASA's DIEs including the inlined_subroutine
+scopes, and all 44 are in the function's own scope
 ([11-19-2311](2026-11-19-2311-the-splice-test-compiles-one-candidate-at-a-time-in-androids-file-and-reads-code-rows-and-dwarf.md)).
 The kit is `~/.cache/gtasa-pc/fm/lcl/kit/` (`cand.py` splices one candidate, `inl.py` walks the scopes), and the leads
 are in `~/.cache/gtasa-pc/fm/lcl-result.txt`.
