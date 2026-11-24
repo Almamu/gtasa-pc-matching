@@ -85,3 +85,14 @@ But the new block comes ahead of the static `RelHookWeightHook` (Ropes.cpp:637),
 data step: "isn't in a data section". The arm was already an `if`'s, so the braces themselves, with the declaration
 inside, added the scope. pad2 kept to brace-free locals instead. After a payment that adds braces, run the full
 build, or rename the rows from try-func's `__local_src_` lines.
+
+**It also decides between two readable forms of a DWARF local (aud51, #4100).** cmk2 (#4098) added M16_1stPerson's
+`bZoomIn` (the DWARF's 5968, no location) as `bool bZoomIn;` and set it inside the test, `else if ((bZoomIn =
+CPad::GetPad(0)->SniperZoomIn()) && ...)` (Camera.cpp:3401, 3409), because PC calls SniperZoomIn only when not zooming
+out. aud51 tried the form that reads it by name, `else { bool bZoomIn = ...SniperZoomIn(); if (bZoomIn && ...) ... }`.
+try-func over Camera.cpp said 0 failed, but build.py stopped with "isn't in a data section". The new block comes
+ahead of the function's later statics (`M16_1STPERSON_STICK_RATE_UP`/`DOWN` at Camera.cpp:3530, `alphaLimHeliCam` at
+Camera.cpp:3732). The build named `alphaLimHeliCam`, whose row (config/data/Game/Core/Camera.csv:92) still had the
+`?KJ@` scopal2 had renamed it to. #4098's form opens no block, so it was the only same-bytes one found and
+it stays. So when you choose between forms that add a local, count the blocks each one opens ahead of the function's
+statics. Run build.py before you call a form same-bytes.

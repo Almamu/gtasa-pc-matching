@@ -35,3 +35,16 @@ call, which Android's include lists don't show: our units' include orders are al
 Android's line for line). A header moved to the top of a unit is invented, and moves the `.bss` of the units with
 dynamically initialised header constants. Check every include trial's `.bss` order as well as its count: script5.cpp's
 looked like a gain until the order was compared.
+
+**An Android include the unit doesn't need can still free a waiter, at the right place (ordz, #4101).** ordz added
+Android's includes that our units lacked, on 65 units with one to three functions out of place. Two moved:
+
+- In AudioEngine.cpp, Android's AEStreamingChannel.h and Physical.h right after Camera.h, ahead of AudioEngine.h
+  (AudioEngine.cpp:6-8), put `CAudioEngine::~CAudioEngine` in the original's place. No other position worked.
+- In font.cpp, Android's text.h after messages.h (font.cpp:16-18) did the same for ParseToken.
+
+Neither unit uses anything from the header it gained. What the include adds is the unit's own IL ahead of the header
+whose inline the held function waits on, as above. So an Android include is worth trying even when nothing in the unit
+needs it, but only ahead of the unit's own headers, at the place Android has it, one position at a time. Across the
+other units, `reorder.py --rounds 2`, all of Android's missing includes (28 units) and 166 trials removing includes
+Android lacks found nothing more (link7.py `--compare`: 294 to 292 out of place).

@@ -30,13 +30,13 @@ c51's payments, each backed:
 - **The three 2-player `static const uint32` constants** moved to the DWARF's place (its lines 7701-7703, just ahead of
   `CAM_2PLAYER_COLSWING_*` at 7705-7706; ours Camera.cpp:397-402), +3 ahead of gHCM. An integral `static const` is
   folded and leaves no data, so its definition can move to the DWARF's line without touching the data layout.
-- **ProcessDWBustedCam1's `bustedDWFOV2target`** static (Camera.cpp:4077), +2. Its DIE (7044) comes before the
+- **ProcessDWBustedCam1's `bustedDWFOV2target`** static (Camera.cpp:4083), +2. Its DIE (7044) comes before the
   formals with no location, so it's a function-local static clang removed (#3549), and Android has it (line 5634).
-- **SetCameraUpForMirror's `pMat`**, +1 (Camera.cpp:6575). c51 added it as unused, and aud46 (#4079) found the DWARF
+- **SetCameraUpForMirror's `pMat`**, +1 (Camera.cpp:6581). c51 added it as unused, and aud46 (#4079) found the DWARF
   local has a location and made it used; see
   [11-24-1405 (read the location)](2026-11-24-1405-read-a-dwarf-locals-location-before-calling-it-unused-one-with-a-range-is-used-and-the-rows-give-its-uses.md).
 - **No `WellBufferMe` prototype**, -7: Android defines it (its line 753) with no prototype, and no call came
-  between the prototype and the definition (Camera.cpp:712; the first call is Camera.cpp:1111); see
+  between the prototype and the definition (Camera.cpp:716; the first call is Camera.cpp:1115); see
   [11-22-1800](2026-11-22-1800-a-free-functions-forward-declaration-leaves-nothing-in-libgtasa-so-only-a-call-ahead-of-its-definition-shows-one-existed.md).
 
 3 + 2 + 1 - 7 = -1. Stats 55a780 and PedGroup 5f8180 also read WeaponInfo.h, and each was paid with an include

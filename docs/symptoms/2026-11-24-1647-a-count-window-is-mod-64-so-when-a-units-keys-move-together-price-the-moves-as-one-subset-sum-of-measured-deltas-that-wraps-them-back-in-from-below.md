@@ -31,7 +31,7 @@ searched for a subset that puts every key in its window at once. The table and t
 
 Together they are +54 on all three of Camera.cpp's keys. gHCM goes 19 to 9, and gHandShaker and
 persistantLampPostPosBirdy both go 43 to 33. 33 tags went with the same bytes, and Camera's room went from -12..+0 to
--2..+10 (Camera.cpp:465-468). Every other fragile unit the set reaches has to be in the sum too. The same set gives
+-2..+10 (Camera.cpp:465-466). Every other fragile unit the set reaches has to be in the sum too. The same set gives
 EventHandler +27, the top of its 0..27 window (it also keeps at 37..63), so the moves that would have pushed it into
 28..36 stayed out:
 
@@ -47,3 +47,10 @@ The next round's lead is in the same table. ConvertPedNode2BoneTag's home is a "
 With a backed +2 between gHandShaker and persistantLampPostPosBirdy, it fits, and so do the three Camera.h externs
 and Init_overlay's five: EventHandler lands on exactly 37, gHCM on 16, and gHandShaker and persistant both on 40. Only
 +1 of that payment is honest so far: M16_1stPerson's `bZoomIn`, a no-location local in the DWARF.
+
+cmk2 (#4098) landed that round with both halves paid: `bZoomIn` and ProcessDWBustedCam1's `bustedDWFOV2`, another
+DWARF local the file lacked
+([11-24-1647 (split)](2026-11-24-1647-a-home-for-a-global-the-unit-defines-between-two-of-its-keys-moves-only-the-keys-ahead-of-the-definition-and-cwpredict-misprices-it.md)).
+It also found the other units' maps have gaps. ControllerConfig, Stats and carctrl kept at +6, +14 and +10, outside
+their rooms, so the sum has to be tested against every shift of each map
+([11-24-2045 (gaps)](2026-11-24-2045-a-fragile-functions-keep-map-has-gaps-so-test-a-combined-move-against-all-64-shifts-not-only-the-room-round-0.md)).

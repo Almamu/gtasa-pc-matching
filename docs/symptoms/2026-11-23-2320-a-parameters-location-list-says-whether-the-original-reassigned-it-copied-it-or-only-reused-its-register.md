@@ -40,18 +40,18 @@ bytes, and each list was re-read:
 - **A local with exactly the parameter's list, never modified, is a plain copy `T l = p;`.**
   `CDamageManager::SetLightStatus` (6c2100) has `Status` and `lStatus` both R2 over [+0,+0xc). The shift's row is
   128:23 and the `|=` is at :11, which is `\tm_Lights |= (lStatus << Shift);`: `Status` would put the `<<` at :22. So
-  `uint32 lStatus = Status;` and `(lStatus << Shift)` (DamageMgr.cpp:73-81), and `SetPanelStatus` (6c2150) the same.
+  `uint32 lStatus = Status;` and `(lStatus << Shift)` (DamageMgr.cpp:72-80), and `SetPanelStatus` (6c2150) the same.
   `SetAeroplaneCompStatus` (6c22d0) also has `nCompIndex`, with no location, and the shift's row 278:27 is the `*` of
   `\tuint8 Shift = nCompIndex * 2;`. So `uint8 nCompIndex = CompID - 12;` went in ahead of it, in the DWARF's order
-  (DamageMgr.cpp:193-202).
+  (DamageMgr.cpp:192-201).
 - **A parameter that keeps its register while a DWARF local holds the computed value wasn't reassigned.**
   `CDamageManager::ApplyDamage` (6c24b0) has `fImpact` in R3 over the whole function, and `fDamageValue` (452) in D0
   from +0x70. The rows are 452:31 (`float fDamageValue = fImpact *`, the `vmul`), 455:16 (the `*=` of `0.6f`), and
   458:6 and :19 (the test of `fDamageValue >`). Ours had multiplied `fImpact` itself. It's now `float fDamageValue =
-  fImpact * G_aComponentDamage[ComponentGroup];` and the rest use the local (DamageMgr.cpp:299-304).
+  fImpact * G_aComponentDamage[ComponentGroup];` and the rest use the local (DamageMgr.cpp:298-303).
 - **A parameter with constant ranges is assigned itself.** `CFont::RemapCharacterWithoutGraphic` (719650) has
   `Character` const 0x40 over [+2,+8) and const 0 over [+8,+0x10), and libGTASA has no local `c`. So the arms assign
-  `Character` and return it (font.cpp:923-930).
+  `Character` and return it (font.cpp:925-932).
 
 Two things don't count as evidence. r15c gives no DIE for a swap's `temp` in an if-block with no code of its own,
 because the block is dropped, so its absence in libGTASA shows nothing (`IsVecIn3dAngledArea`). And pvl's leads where
@@ -59,7 +59,7 @@ libGTASA sets a parameter to a constant our text never assigns (`Office_PlaceDes
 `strength`, `RenderOneXLUSprite_Rotate_Aspect`'s `RecipZ`) are probably mobile's edits. They weren't changed.
 
 pvl2 also gave `CRenderer::RequestObjectsInFrustum` (555960) the DWARF's unused `uint32 camMode;` (2513, no location,
-after the parameters, so not a static) with a note (Renderer.cpp:1292). Names swapped between two locals show as two
+after the parameters, so not a static) with a note (Renderer.cpp:1287). Names swapped between two locals show as two
 lists crossing over
 ([11-23-1635](2026-11-23-1635-same-typed-locals-androids-drafting-swapped-show-only-in-their-location-lists-so-vote-by-the-def-and-use-rows-lines-and-by-column-only-at-an-arithmetic-operator.md)).
 A local that holds a sum before an inlined `Sqrt` is
