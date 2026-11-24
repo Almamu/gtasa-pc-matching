@@ -82,3 +82,7 @@ the bytes and were tagged `FAKEMATCH (#3818)`:
 One was ruled out by PC's bytes, and got an RV note: CFileLoader::LoadCollisionFile's `uint16 index16` (538440, DWARF
 680, FileLoader.cpp:373-376). PC loads it with `movzx` into an int and compares signed (`jge`, 0x4e20). The uint16
 gives `mov ax`, `cmp ax`, `jae`, which aud25 measured as 326 bytes from +27.
+
+Since the maintainer's 2026-11-24 "Readable is enough" ruling ([CONTRIBUTING.md](../../CONTRIBUTING.md)), a readable
+form that libGTASA or Android contradicts needs no FAKEMATCH tag, and the tags here that rest only on that are
+history. The evidence is still how to read what the original wrote.

@@ -123,3 +123,7 @@ A DIE line alone isn't always enough to move a declaration. `CFont::ProcessCurre
 compile of Android's text with only that move, two registers (sl and fp) swap against libGTASA. With Android's early
 declaration they don't. So Android's text differs from the original somewhere else in the function, and the move
 waits until that difference is found. lds19 left it as a lead.
+
+Since the maintainer's 2026-11-24 "Readable is enough" ruling ([CONTRIBUTING.md](../../CONTRIBUTING.md)), a readable
+form that libGTASA or Android contradicts needs no FAKEMATCH tag, and the tags here that rest only on that are
+history. The evidence is still how to read what the original wrote.

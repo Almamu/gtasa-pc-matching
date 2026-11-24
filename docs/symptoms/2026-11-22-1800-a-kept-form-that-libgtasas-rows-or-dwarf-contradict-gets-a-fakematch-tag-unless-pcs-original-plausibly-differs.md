@@ -40,3 +40,7 @@ because the backed form gave other bytes under cl: the switch-against-if-chain s
 `fHipYaw` zero. By the rule above those would be tags. The question is on
 [#3818](https://github.com/Almamu/gtasa-pc-matching/issues/3818) for the maintainer, and nothing is re-marked until
 it's answered. rct's full table, with the sites it left alone and why, is in `~/.cache/gtasa-pc/fm/rct-result.txt`.
+
+Since the maintainer's 2026-11-24 "Readable is enough" ruling ([CONTRIBUTING.md](../../CONTRIBUTING.md)), a readable
+form that libGTASA or Android contradicts needs no FAKEMATCH tag, and the tags here that rest only on that are
+history. The evidence is still how to read what the original wrote.

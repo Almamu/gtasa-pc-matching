@@ -43,3 +43,7 @@ store in place, written as a `CRGBA` constructor call, is the other case: a tag
 ([11-20-0306](2026-11-20-0306-a-dwarf-crgba-local-where-pc-stores-the-four-bytes-stays-tagged-as-pcs-crgba-constructor-is-out-of-line.md)).
 Where older RV notes stand on byte differences alone is still open on
 [#3818](https://github.com/Almamu/gtasa-pc-matching/issues/3818).
+
+Since the maintainer's 2026-11-24 "Readable is enough" ruling ([CONTRIBUTING.md](../../CONTRIBUTING.md)), a readable
+form that libGTASA or Android contradicts needs no FAKEMATCH tag, and the tags here that rest only on that are
+history. The evidence is still how to read what the original wrote.
