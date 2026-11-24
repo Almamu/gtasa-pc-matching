@@ -32,7 +32,7 @@ bytes, and each list was re-read:
   `cHandlingDataMgr::FindExactWord` (6f4f30) has `ptrArray` (282) R2 from +0xa inside `szArray`'s [+0,+0x16), so
   `char *ptrArray = szArray;` walks the copy and `szArray` is never reassigned. Its `index` and `len` (both 281) are
   const 0 from +0x28, the loop's head, and the declarations follow the DWARF's order: `bfound` 280, `index` and `len`
-  281, `ptrArray` 282, `szKeyword` 283 (handlingMgr.cpp:48-51).
+  281, `ptrArray` 282, `szKeyword` 283 (handlingMgr.cpp:49-52).
 - **A local that starts exactly where a parameter's range ends, in the same register, is register reuse, not a copy.**
   `freeAlignPC` (72f5c0) has `pMem` R0 over [+0,+4) and `pAddr` R0 over [+4,+8), and
   `CVisibilityPlugins::GetClumpModelInfo` (732ac0) has `pClump` R0 over [+0,+4) and `pFrame` R0 over [+4,+0xc).
@@ -59,7 +59,7 @@ libGTASA sets a parameter to a constant our text never assigns (`Office_PlaceDes
 `strength`, `RenderOneXLUSprite_Rotate_Aspect`'s `RecipZ`) are probably mobile's edits. They weren't changed.
 
 pvl2 also gave `CRenderer::RequestObjectsInFrustum` (555960) the DWARF's unused `uint32 camMode;` (2513, no location,
-after the parameters, so not a static) with a note (Renderer.cpp:1540). Names swapped between two locals show as two
+after the parameters, so not a static) with a note (Renderer.cpp:1544). Names swapped between two locals show as two
 lists crossing over
 ([11-23-1635](2026-11-23-1635-same-typed-locals-androids-drafting-swapped-show-only-in-their-location-lists-so-vote-by-the-def-and-use-rows-lines-and-by-column-only-at-an-arithmetic-operator.md)).
 A local that holds a sum before an inlined `Sqrt` is

@@ -13,9 +13,9 @@ the same bytes. pvl2 (#3989) found two sites, and each list was re-read:
   so it holds the sum that the `vadd` on 4221:6 left in s0. Then it's D9 (s18, the root) over [+0x6a,+0x210). The
   inlined `CMaths::Sqrt` is called from 4222, after the sum's two lines (4220-4221). `dist` (4217) is the same: its one
   range, D0 over [+0x120,+0x128), starts after the sum's `vadd` (4232:7) and runs through the `vsqrt.f32 s0, s0` to the
-  compare. `Sqrt` is called from 4233, the line after the sum (specialfx.cpp:1040-1042, 1052-1054).
+  compare. `Sqrt` is called from 4233, the line after the sum (specialfx.cpp:1041-1043, 1053-1055).
 - `C3dMarkers::PlaceMarker` (725120). `fCamRange` (3240) is D0 over [+0x4a,+0x4e), at the `vsqrt.f32 s24, s0`, and then
-  mostly D12 (s24). `Sqrt` is called from 3242, after the sum on 3240-3241 (specialfx.cpp:2019-2021).
+  mostly D12 (s24). `Sqrt` is called from 3242, after the sum on 3240-3241 (specialfx.cpp:2020-2022).
 
 The splices of the landed text were exact (552/552 and 1892/1892 bytes), and the statements after them fall on
 libGTASA's relative lines. The same scan's parameter rules are in

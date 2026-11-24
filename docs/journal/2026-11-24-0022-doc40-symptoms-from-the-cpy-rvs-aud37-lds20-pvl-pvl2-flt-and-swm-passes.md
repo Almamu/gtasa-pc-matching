@@ -2,14 +2,14 @@
 
 **Done:** I wrote up the rules from cpy #3979, rvs #3980, aud37 #3981, lds20 #3976, pvl #3975, pvl2 #3989 and flt
 #3982, all merged, and from swm's sweep, which opened no PR. doc39's #3990 was still open, so I merged its branch first
-and extended its files. Then I merged origin/main (last a116e1676, pvl2's #3989). Almamu's own passes (fmo2, fmo3,
-i3324, i3473, hdr, lnk6) are his to write up, so they aren't here.
+and extended its files. Then I merged origin/main twice: a116e1676 (pvl2's #3989), and at the end dfa9bbb28. Almamu's
+own passes (fmo2, fmo3, i3324, i3473, hdr, lnk6) are his to write up, so they aren't here.
 
 I re-read every libGTASA row I cite with Android's `tools/lines.py --cols` (outputs in
 `~/.cache/gtasa-pc/fm/doc40/lines/`), and every location list and DIE line with doc38's batch `bvloc.py`
 (`vloc-all.txt`). `CTimer::Resume`'s `time` type (`uint64`) came from the DWARF dump itself. Android's Multiplier lines
 and its `CVector vNewTarget, vDiff;` were checked with `git log -L` (its own drafting, not a PC-forms wave). Every line
-of ours I cite is as it is on main a116e1676.
+of ours I cite is as it is on main dfa9bbb28.
 
 New files:
 
@@ -57,9 +57,15 @@ Extended:
   1,512.
 - flt's result calls b7fa1ca Android's "first draft" of the vDiff line. Its subject is the second pass of the file.
   Either way it's Android's own drafting, so I wrote that.
-- Merging main a116e1676 moved Camera.cpp, specialfx.cpp and pathfind.cpp lines under doc39's cites by 2 or 3. I
-  re-pointed them in every file doc39 or I touched (Camera.cpp:3276-3277, 5137-5141, 12342-12344; specialfx.cpp:1493,
-  2017; pathfind.cpp:2299), with each old line's content checked at d2eb199e5 first.
+- Merging main moved lines under many cites, in doc39's text and in mine. I re-pointed every cite in the files doc39
+  or I touched, mapping each line through a diff of the two trees (`~/.cache/gtasa-pc/fm/doc40/kit/repoint.py`), and
+  checked by hand the ones whose line had changed: Events.cpp's `operator new` is now 4040-4041 and
+  GetSpareHasslePosId's `testBits`/`res` 1848-1849. Both were already off before this pass.
+- Three leads I first wrote as open had landed by the second merge: gnr (#4004) found General.h's int
+  `GetRandomNumberInRange` cast backed, the opposite of cpy's lead (the header is one tab in, and the cast-free text
+  makes the add a float one), aud38 (#3993) dropped FlyAIPlane's second `HeightDiff = 50.0f;`, and lds21 (#4000) made
+  PlayerControlZelda's jump test one `if`. The files say so. cro5 (#3996) extended flt's instruction matching, and is
+  for the next pass.
 
 **Decided:**
 
@@ -70,4 +76,5 @@ Extended:
 - The early-return rule went into the wrapping-block file, which already has the depth argument it refines. The
   relative-column rule went into the mixed-whitespace file.
 
-**Next:** for the next docs pass, any of our PRs merged after #3989.
+**Next:** for the next docs pass, our PRs merged after #3989: aud38 #3993, cro5 #3996, lds21 #4000, aud39 #4002, gnr
+#4004 and lcl #4008, among others.
