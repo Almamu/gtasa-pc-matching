@@ -483,7 +483,7 @@ void CWanted::ReportCrimeNow(eCrimeType CrimeType, const CVector &Coors, bool bP
         break;
     }
 
-    m_nWantedLevel = m_nWantedLevel > m_nWantedLevelBeforeParole ? m_nWantedLevel : m_nWantedLevelBeforeParole;
+    m_nWantedLevel = MAX(m_nWantedLevel, m_nWantedLevelBeforeParole);
 
     UpdateWantedLevel();
 

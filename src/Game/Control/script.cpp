@@ -3910,8 +3910,7 @@ Bool8 CRunningScript::Process()
 
         if (StackDepth == 1)
         {
-            StackDepth--;
-            PCPointer = PCStack[StackDepth];
+            PCPointer = PCStack[--StackDepth];
         }
     }
 

@@ -480,8 +480,7 @@ Int8 CAECollisionAudioEntity::GetCollisionSoundStatus(CEntity *pEntityA, CEntity
             (m_CollisionSoundList[CollisionIndex].pEntityA == pEntityB &&
              m_CollisionSoundList[CollisionIndex].pEntityB == pEntityA))
         {
-            SoundStatus = m_CollisionSoundList[CollisionIndex].SoundStatus;
-            if (SoundStatus == COLLISION_SOUND_LOOPING)
+            if ((SoundStatus = m_CollisionSoundList[CollisionIndex].SoundStatus) == COLLISION_SOUND_LOOPING)
                 break;
         }
     }

@@ -7943,8 +7943,7 @@ void CCarCtrl::SteerAICarParkParallel(CVehicle *pCar, float *pSteerAngle, float 
         if (Distance < 2.0f)
         {
             pCar->AutoPilot.Mission = CAutoPilot::MISSION_STOP_FOREVER;
-            pCar->m_nVehicleFlags.bEngineOn = false;
-            pCar->m_nVehicleFlags.bLightsOn = false;
+            pCar->m_nVehicleFlags.bLightsOn = pCar->m_nVehicleFlags.bEngineOn = false;
             if (pCar->pDriver)
             {
                 pCar->pDriver->GetPedIntelligence()->AddTaskPrimary(new CTaskComplexLeaveAnyCar(0, true, false), false);
@@ -8011,8 +8010,7 @@ void CCarCtrl::SteerAICarParkPerpendicular(CVehicle *pCar, float *pSteerAngle, f
     {
         pCar->AutoPilot.Mission = CAutoPilot::MISSION_STOP_FOREVER;
         pCar->AutoPilot.bCarHasToReverseFirst = true;
-        pCar->m_nVehicleFlags.bEngineOn = false;
-        pCar->m_nVehicleFlags.bLightsOn = false;
+        pCar->m_nVehicleFlags.bLightsOn = pCar->m_nVehicleFlags.bEngineOn = false;
         if (pCar->pDriver)
         {
             pCar->pDriver->GetPedIntelligence()->AddTaskPrimary(new CTaskComplexLeaveAnyCar(0, true, false), false);
