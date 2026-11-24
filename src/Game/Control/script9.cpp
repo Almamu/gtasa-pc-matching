@@ -961,18 +961,20 @@ int32 CTheScripts::AddScriptCheckpoint(float NewX, float NewY, float NewZ, float
     vecPointAt = CVector(PointAtX, PointAtY, PointAtZ);
 
     // types 0-2 are tubes, 3-8 tori (drawn more transparent). PC's tube is (255, 0, 0, 32), where Android's
-    // COLMISSIONTUBE has an alpha of 100. Android reads COLMISSIONTUBE and COLMISSIONTORUS here (its script9.cpp:652-665):
-    // that gives these bytes, but under the precompiled header cl puts the two copies in this file's .rdata torus first,
-    // where the original's (85a32c) has the tube first (without it, they come tube first), so the copies stay in asm/
+    // COLMISSIONTUBE has an alpha of 100
     switch (CheckpointType)
     {
     case 0:
     case 1:
     case 2:
-        red = 255;
-        green = 0;
-        blue = 0;
-        alpha = 32;
+        // FAKEMATCH (#4010): the tube's red, green and blue read from COLMISSIONTORUS (the same 255, 0, 0), where
+        // Android reads COLMISSIONTUBE's (its script9.cpp:652-665): under the precompiled header cl emits the copies
+        // in the reverse of their first reads, and this puts the tube's first in this file's .rdata, as the
+        // original's 85a32c has them
+        red = COLMISSIONTORUS.red;
+        green = COLMISSIONTORUS.green;
+        blue = COLMISSIONTORUS.blue;
+        alpha = COLMISSIONTUBE.alpha;
         break;
     case 3:
     case 4:
@@ -980,9 +982,9 @@ int32 CTheScripts::AddScriptCheckpoint(float NewX, float NewY, float NewZ, float
     case 6:
     case 7:
     case 8:
-        red = 255;
-        green = 0;
-        blue = 0;
+        red = COLMISSIONTORUS.red;
+        green = COLMISSIONTORUS.green;
+        blue = COLMISSIONTORUS.blue;
         alpha = 96;
         break;
     }

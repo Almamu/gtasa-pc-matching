@@ -23,9 +23,9 @@
 // CTaskSimpleGiveCPR
 
 CTaskSimpleGiveCPR::CTaskSimpleGiveCPR(CAccident *pAccident)
-    : m_bFirstTime(true),
+    : m_pAccident(pAccident),
       m_bIsFinished(false),
-      m_pAccident(pAccident),
+      m_bFirstTime(true),
       m_pAnim(NULL)
 {
 }
@@ -218,9 +218,9 @@ const float CTaskComplexMedicTreatInjuredPed::ms_fMaxTreatmentRadius = 1.0f;
 CTaskComplexMedicTreatInjuredPed::CTaskComplexMedicTreatInjuredPed(CVehicle *pAmbulance, CPed *pColleague,
                                                                    const bool bIsDriver)
     : m_pAmbulance(pAmbulance),
+      m_pAccident(NULL),
       m_pColleague(pColleague),
       m_bIsDriver(bIsDriver),
-      m_pAccident(NULL),
       m_bLeftAmbulance(false)
 {
     if (m_pAmbulance)
@@ -643,8 +643,8 @@ float CTaskComplexPresentIDToCop::ComputeTargetHeading(const CPed &ped) const
 
 CTaskComplexDriveFireTruck::CTaskComplexDriveFireTruck(CVehicle *pVehicle, CPed *pColleague, const bool bIsDriver)
     : m_pVehicle(pVehicle),
-      m_bIsDriver(bIsDriver),
       m_pColleague(pColleague),
+      m_bIsDriver(bIsDriver),
       m_pNearestFire(NULL)
 {
     if (m_pVehicle)
@@ -801,16 +801,16 @@ const float CTaskComplexUseSwatRope::ms_fAbseilTurnSpeed = -0.05f;
 CTaskComplexUseSwatRope::CTaskComplexUseSwatRope(const int iRopeID)
     : m_iRopeID(iRopeID),
       m_fPositionAlongRope(0.0f),
-      m_bAbseilingFromHeli(false),
-      m_pHeli(NULL)
+      m_pHeli(NULL),
+      m_bAbseilingFromHeli(false)
 {
 }
 
 CTaskComplexUseSwatRope::CTaskComplexUseSwatRope(const int iRopeID, CHeli *pHeli)
     : m_iRopeID(iRopeID),
       m_fPositionAlongRope(0.0f),
-      m_bAbseilingFromHeli(true),
-      m_pHeli(pHeli)
+      m_pHeli(pHeli),
+      m_bAbseilingFromHeli(true)
 {
     REGISTER_REFERENCE(m_pHeli, (CEntity **)&m_pHeli);
 }

@@ -15022,3 +15022,37 @@ void CCamera::Process()
     else
         CWeather::UnderWaterness = 0.0f;
 }
+
+// FAKEMATCH (#4010): the movie tool's 26 names, which a header's unread `static char *[26]` table points to (its three
+// copies in .data, this file's, Game.cpp's or General.cpp's and Main.cpp's or LoadMonitor.cpp's, are in asm/data). They
+// stand in for the table's string literals, which the original has right after this file's own .rdata constants (at
+// 862f98, the last name first): defined here, at the end of the file, they come out there and cost the count-fragile
+// functions above nothing, where the table at the top would cost them about 28 symbols. Each is its own array, as cl
+// aligns an object of 64 bytes or more to 8. Real names unknown: each named from its string (was aSelected and so on,
+// gszMovieToolGoto was aGoto_0)
+extern const char gszMovieToolSelected[] = "Selected";
+extern const char gszMovieToolAction[] = "Action";
+extern const char gszMovieToolEnd[] = "END";
+extern const char gszMovieToolPlayMovie[] = "Play Movie";
+extern const char gszMovieToolLoadMovie[] = "Load Movie";
+extern const char gszMovieToolSaveMovie[] = "Save Movie";
+extern const char gszMovieToolSelectCameraMode[] = "Select Camera Mode";
+extern const char gszMovieToolSetCameraTarget[] = "Set Camera Target";
+extern const char gszMovieToolPositionCamera[] = "Position Camera";
+extern const char gszMovieToolWait[] = "Wait";
+extern const char gszMovieToolFlee[] = "Flee";
+extern const char gszMovieToolKill[] = "Kill";
+extern const char gszMovieToolGetOutCar[] = "Get Out Car";
+extern const char gszMovieToolGetInCar[] = "Get In Car";
+extern const char gszMovieToolGotoWait[] = "Goto (wait)";
+extern const char gszMovieToolGoto[] = "Goto";
+extern const char gszMovieToolGiveWeapon[] = "Give Weapon";
+extern const char gszMovieToolDeleteVehicle[] = "Delete Vehicle";
+extern const char gszMovieToolSelectVehicle[] = "Select Vehicle";
+extern const char gszMovieToolMoveVehicle[] = "Move Vehicle";
+extern const char gszMovieToolNewVehicle[] = "New Vehicle";
+extern const char gszMovieToolDeleteActor[] = "Delete Actor";
+extern const char gszMovieToolSelectActor[] = "Select Actor";
+extern const char gszMovieToolMoveActor[] = "Move Actor";
+extern const char gszMovieToolNewActor[] = "New Actor";
+extern const char gszMovieToolDoNothing[] = "do-nothing";

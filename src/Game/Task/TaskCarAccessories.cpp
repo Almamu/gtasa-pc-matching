@@ -2372,9 +2372,9 @@ CTaskSimpleCarSlowBeDraggedOut::CTaskSimpleCarSlowBeDraggedOut(CVehicle *pTarget
       m_pAnim(NULL),
       m_pTargetVehicle(pTargetVehicle),
       m_iTargetDoor(iTargetDoor),
+      m_pUtility(pUtility),
       m_bDraggedBySelf(bDraggedBySelf),
-      m_bFrontAnim(false),
-      m_pUtility(pUtility)
+      m_bFrontAnim(false)
 {
     if (m_pTargetVehicle)
         REGISTER_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
@@ -2960,11 +2960,11 @@ void CTaskSimpleBikeJacked::FinishAnimBikeHitCB(CAnimBlendAssociation *pAnim, vo
 
 CTaskSimpleCarFallOut::CTaskSimpleCarFallOut(CVehicle *pTargetVehicle, const int iTargetDoor,
                                              CTaskUtilityLineUpPedWithCar *pUtility)
-    : m_bIsFinished(false),
-      m_pAnim(NULL),
-      m_pTargetVehicle(pTargetVehicle),
+    : m_pTargetVehicle(pTargetVehicle),
       m_iTargetDoor(iTargetDoor),
-      m_pUtility(pUtility)
+      m_pUtility(pUtility),
+      m_bIsFinished(false),
+      m_pAnim(NULL)
 {
     if (m_pTargetVehicle)
         REGISTER_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
@@ -3290,8 +3290,8 @@ bool CTaskSimpleCreateCarAndGetIn::ProcessPed(CPed *pPed)
 
 CTaskSimpleWaitUntilPedIsOutCar::CTaskSimpleWaitUntilPedIsOutCar(CPed *pTargetPed, const CVector &vDir)
     : m_pTargetPed(pTargetPed),
-      m_bFirstTime(true),
-      m_vDir(vDir)
+      m_vDir(vDir),
+      m_bFirstTime(true)
 {
     if (m_pTargetPed)
         REGISTER_REFERENCE(m_pTargetPed, (CEntity **)&m_pTargetPed);

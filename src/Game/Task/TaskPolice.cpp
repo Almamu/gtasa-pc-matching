@@ -63,8 +63,8 @@ typedef class CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard> TTaskComp
 
 CTaskSimpleArrestPed::CTaskSimpleArrestPed(CPed *pArrestedPed)
     : CTaskSimple(),
-      m_pArrestedPed(pArrestedPed),
       m_bIsFinished(false),
+      m_pArrestedPed(pArrestedPed),
       m_pAnim(NULL)
 {
     if (m_pArrestedPed)
