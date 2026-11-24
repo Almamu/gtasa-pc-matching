@@ -3,6 +3,14 @@
 #include <rwcore.h>
 #include <rpworld.h>
 
+/* the module's engine globals (Android's, and libGTASA's DWARF declares them here): not in the SDK's headers */
+typedef struct rpMaterialGlobals rpMaterialGlobals;
+
+struct rpMaterialGlobals
+{
+    RwFreeList *matFreeList;
+};
+
 /* functions (defined in bamateri.c) that other files use, not in the SDK's headers */
 void _rpMaterialSetDefaultSurfaceProperties(const RwSurfaceProperties *surfaceProps);
 void *_rpMaterialOpen(void *instance, RwInt32 offset, RwInt32 size);

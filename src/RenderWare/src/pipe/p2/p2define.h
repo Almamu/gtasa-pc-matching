@@ -5,27 +5,11 @@
 /* Android's p2define.h, as far as this file's functions need it. The functions themselves are declared in rwcore.h,
  * but for the ones below. */
 
-typedef struct P2MemoryLimits P2MemoryLimits;
-
-struct P2MemoryLimits
-{
-    RwUInt8 *StalacTiteBase;
-    RwUInt8 *StalacMiteBase;
-};
-
 /* Android's names, not RenderWare's (the macros aren't in the DWARF): the unlock's scratch allocations, and
  * _NodeClone's block parts, are rounded up to a pointer's size */
 #define rxSTALACUNIT sizeof(void *)
 #define rxSTALACMASK (rxSTALACUNIT - 1)
 #define rxP2ALIGN(_size) (((_size) + rxSTALACMASK) & ~rxSTALACMASK)
-
-typedef struct tagTopSortData TopSortData;
-
-struct tagTopSortData
-{
-    RxPipeline *pipeline;
-    RwUInt32 nodesArraySlot;
-};
 
 /* The dependency chase's types (Android's p2core.h): rwcore.h only names rxReq */
 typedef struct RwReqEntry RwReqEntry;

@@ -3442,6 +3442,10 @@
 								RelativePath="..\..\src\RenderWare\plugin\matfx\d3d9\effectPipesD3D9.c"
 								>
 							</File>
+							<File
+								RelativePath="..\..\src\RenderWare\plugin\matfx\d3d9\effectPipesD3D9.h"
+								>
+							</File>
 						</Filter>
 						<File
 							RelativePath="..\..\src\RenderWare\plugin\matfx\effectPipes.h"
@@ -3487,11 +3491,23 @@
 								>
 							</File>
 							<File
+								RelativePath="..\..\src\RenderWare\plugin\skin2\d3d9\skind3d9instance.h"
+								>
+							</File>
+							<File
 								RelativePath="..\..\src\RenderWare\plugin\skin2\d3d9\skind3d9pipesshared.c"
 								>
 							</File>
 							<File
+								RelativePath="..\..\src\RenderWare\plugin\skin2\d3d9\skind3d9pipesshared.h"
+								>
+							</File>
+							<File
 								RelativePath="..\..\src\RenderWare\plugin\skin2\d3d9\skind3d9plain.c"
+								>
+							</File>
+							<File
+								RelativePath="..\..\src\RenderWare\plugin\skin2\d3d9\skind3d9plain.h"
 								>
 							</File>
 							<File

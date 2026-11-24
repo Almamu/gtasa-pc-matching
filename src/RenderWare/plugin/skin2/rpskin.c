@@ -2,6 +2,8 @@
 
 #include "skin.h"
 #include "bsplit.h"
+#include "d3d9/skind3d9.h"
+#include "d3d9/skind3d9plain.h"
 
 /* The file's RCS id, which the exe holds with these bytes */
 static const char rcsid[] = "@@@@(#)$Id: //RenderWare/RW36Active/rwsdk/plugin/skin2/rpskin.c#1 $";

@@ -12,6 +12,27 @@ static const char rcsid[] = "@@@@(#)$Id: //RenderWare/RW36Active/rwsdk/src/baima
 
 #define RWIMAGEGLOBAL(var) (RWPLUGINOFFSET(rwImageGlobals, RwEngineInstance, imageModule.globalsOffset)->var)
 
+/* The file's own types (libGTASA's DWARF declares them in baimage.cpp; Android's baimage.h has them) */
+typedef RwChar *rwPathCallBack(RwChar *, void *);
+
+typedef struct _imageReadData imageReadData;
+
+struct _imageReadData
+{
+    RwImageCallBackRead readImage;
+    RwImage *image;
+};
+
+typedef struct __rwImage _rwImage;
+
+struct __rwImage
+{
+    RwInt32 width;
+    RwInt32 height;
+    RwInt32 depth;
+    RwInt32 stride;
+};
+
 /* sizeof(RwImage) is 0x1c here */
 static RwPluginRegistry imageTKList = {sizeof(RwImage), sizeof(RwImage), 0, 0, NULL, NULL};
 

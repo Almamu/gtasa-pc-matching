@@ -2816,6 +2816,9 @@
     <ClInclude Include="..\..\src\RenderWare\driver\d3d9\nodeD3D9SubmitNoLight.h">
       <Filter>src\RenderWare\driver\d3d9</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\src\RenderWare\plugin\matfx\d3d9\effectPipesD3D9.h">
+      <Filter>src\RenderWare\plugin\matfx\d3d9</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\src\RenderWare\plugin\matfx\effectPipes.h">
       <Filter>src\RenderWare\plugin\matfx</Filter>
     </ClInclude>
@@ -2832,6 +2835,15 @@
       <Filter>src\RenderWare\plugin\skin2\d3d9</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\RenderWare\plugin\skin2\d3d9\skind3d9generic.h">
+      <Filter>src\RenderWare\plugin\skin2\d3d9</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\RenderWare\plugin\skin2\d3d9\skind3d9instance.h">
+      <Filter>src\RenderWare\plugin\skin2\d3d9</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\RenderWare\plugin\skin2\d3d9\skind3d9pipesshared.h">
+      <Filter>src\RenderWare\plugin\skin2\d3d9</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\RenderWare\plugin\skin2\d3d9\skind3d9plain.h">
       <Filter>src\RenderWare\plugin\skin2\d3d9</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\RenderWare\plugin\skin2\d3d9\ssematbl.h">

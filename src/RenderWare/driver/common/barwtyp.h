@@ -16,5 +16,14 @@ struct RwRwDeviceGlobals
     RwMemoryFunctions *memFuncs;
 };
 
+/* What a driver's standard function table holds (libGTASA's DWARF declares it here too) */
+typedef struct RwStandard RwStandard;
+
+struct RwStandard
+{
+    RwInt32 nStandard;
+    RwStandardFunc fpStandard;
+};
+
 /* defined in d3d9device.c */
 extern RwRwDeviceGlobals dgGGlobals;

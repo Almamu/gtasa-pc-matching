@@ -47,6 +47,9 @@ extern D3DPRESENT_PARAMETERS Present;
 extern RwUInt32 _RwD3D9ZBufferDepth;
 extern HWND WindowHandle;
 
+/* The device's function table, which badevice.c reads (Android's driver/mbr/baintogl.h has it for its OpenGL driver) */
+RwDevice *_rwDeviceGetHandle(void);
+
 /* The Direct3D device (rwcore.h only declares it when d3d9.h comes before it) */
 extern LPDIRECT3DDEVICE9 _RwD3DDevice;
 
