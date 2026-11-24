@@ -95,7 +95,7 @@ Six tests became switches, all with the same bytes. In each, the case body is a 
   after it at depth 1 (3237:2, 3239:19, 3240:20) (AEPedSpeechAudioEntity.cpp:2223).
 - `CCarCtrl::GenerateOneRandomCar` (430050), both `CarRating != CARRATING_COPS` tests: 1165:7/:15 and 1525:7/:15,
   with the cops bodies three lines down (1168, 1528). Both are now `switch (CarRating)` with COPS, POLICEBOAT and
-  `default:` (carctrl.cpp:6602, 6965). The function is count-fragile, but a body change adds no symbols, and crX's
+  `default:` (carctrl.cpp:6611, 6974). The function is count-fragile, but a body change adds no symbols, and crX's
   cwprobe kept it at 0.
 
 The three-lines-down body row held at every landed site. One check went the other way.

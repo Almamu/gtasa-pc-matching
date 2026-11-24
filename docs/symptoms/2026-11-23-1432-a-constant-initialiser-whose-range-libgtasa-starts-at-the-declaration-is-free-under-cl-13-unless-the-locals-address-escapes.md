@@ -32,7 +32,7 @@ a constant store that nothing reads, as long as the local's address doesn't esca
 - **Equal offsets don't separate the forms.** When the constant's first use comes right after, clang starts the range
   at that use wherever the store is. `CCarCtrl::ChooseModel` (424ce0) has `Gang` constant 0 over [+0x1ce,+0x1ea). An
   initialiser, a later `Gang = 0;` and Android's form all give that list, so ours (`Int32 Gang = 0;`,
-  carctrl.cpp:2114) is undetermined, not backed.
+  carctrl.cpp:2123) is undetermined, not backed.
 
 This extends [11-15-1519](2026-11-15-1519-what-libgtasas-location-lists-settle-and-what-they-dont.md): a range that
 starts at the declaration comes only from the initialiser. It works the same way as
@@ -74,7 +74,7 @@ PC stores `mov byte [esp+0xf], 0` at 71a24c, after the colour copy and FirstWord
 LastWordEndx's zero. The slot is the same, so what PC's bytes show is the store's place, and the RV note is right. The
 range didn't pick a form there anyway. Under r15c, ours, an assignment after the colour copy, also starts it at
 +0x3c, as with `Gang` above. The same holds for `CCarCtrl::PickNextNodeRandomly`'s `bComingOutOfOneWayStreet` (5037,
-0 from +0x12 and then 1). Ours assigns `false` as the first statement after the declarations (carctrl.cpp:5422), which
+0 from +0x12 and then 1). Ours assigns `false` as the first statement after the declarations (carctrl.cpp:5431), which
 is the same program point, and cro2 found the same for the streaming `radius` locals, `CText::Load` and
 `CCoronas::Update`. Those stay undetermined. Where a splice of Android's initialiser doesn't give libGTASA's list
 (`WeaponReload`'s `SoundID`, whose body in libGTASA is mobile's, `IsRespondingToEvent`'s `b` at +0xa against +0x14,
@@ -132,13 +132,13 @@ list for the local. Four shapes came out of the ranges:
   `CCarCtrl::WeaveForObject` (426bc0), `ProjectedSize` (DIE 4743) is 0.3f over [+0x158,+0x17a), and the `vadd` that
   ends it is on 4807:16, the `+=` one tab in. In `WeaveForPed` (426970) it is 0.8f over [+0x9c,+0xc0), with the
   `vadd` on 4656:16. A one-statement `ProjectedSize = 0.3f + ...` puts the `vadd` at the `+`, far to the right. clang
-  puts the constant on the right either way, and cl 13 gives the same bytes (carctrl.cpp:5125-5126, 5242-5243).
+  puts the constant on the right either way, and cl 13 gives the same bytes (carctrl.cpp:5134-5135, 5251-5252).
 - **A bare top-level DIE whose constant range starts at an inner block's first instruction is an assignment at the
   top of that block.** `CCarCtrl::GenerateEmergencyServicesCar` (42f9c0) has `SearchDist` (DIE 12142, nothing reads it)
   constant 30.0f over [+0xa4,+0x208). +0xa4 is the accident block's first instruction, the `GetAccidentManager` call on
   12174:16, after the test on 12169. LLVM 5 then keeps the constant to the function's end. Ours had an initialiser,
   which gave a `DW_AT_const_value`. It is now `float SearchDist;` and `SearchDist = 30.0f;` first in the block
-  (carctrl.cpp:6123, 6150). The other way round, `CWorld::CallOffChaseForAreaSectorListVehicles` (563a80) has
+  (carctrl.cpp:6132, 6159). The other way round, `CWorld::CallOffChaseForAreaSectorListVehicles` (563a80) has
   `bTouching` (5268) at 0 from +0xf6, the inner `bTouching = false;`, and 1 from +0x15c. Our top-level `= false`
   started the 0 at +0x12, so the initialiser was dropped (World.cpp:610, 643).
 - **`if (x < k) x = k; return x;` leaves a constant k range from the select to the end, and `return x < k ? k : x;`
@@ -222,7 +222,7 @@ with the same bytes, each re-spliced with the exact landed text. Each list below
 - **In a count-fragile function an initialiser isn't free.** `CCarCtrl::GenerateOneRandomCar` (430050) has `DirX`
   (761) const 1.0f and `DirY` (762) const 0 from +0x10. `float DirX = 1.0f; float DirY = 0.0f;` reproduces both, but the
   float literals move the unit's count keys, and cl 13 then differs in 430050, 4341c0 and 435830. They stay bare
-  (carctrl.cpp:6359-6360), a lead for a paid change.
+  (carctrl.cpp:6368-6369), a lead for a paid change.
 
 cro5's leads are `AddAudioEvent`'s `fFrequency = 1.0f` at the PED_DRIVE_OVER block's top, script8's a/b/c/d line form
 (libGTASA's b and d are 1.0f) and `LoadMissionText`'s `bRead*` stores (`~/.cache/gtasa-pc/fm/cro5-result.txt`).

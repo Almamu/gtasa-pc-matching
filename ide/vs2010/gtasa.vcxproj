@@ -900,6 +900,7 @@
     <ClInclude Include="..\..\src\RenderWare\driver\d3d9\d3d9rendst.h" />
     <ClInclude Include="..\..\src\RenderWare\plugin\matfx\effectPipes.h" />
     <ClInclude Include="..\..\src\RenderWare\plugin\skin2\bsplit.h" />
+    <ClInclude Include="..\..\src\RenderWare\plugin\skin2\d3d9\rpplugin.h" />
     <ClInclude Include="..\..\src\RenderWare\plugin\skin2\d3d9\skind3d9.h" />
     <ClInclude Include="..\..\src\RenderWare\plugin\skin2\skin.h" />
     <ClInclude Include="..\..\src\RenderWare\src\bacamera.h" />
@@ -922,11 +923,19 @@
     <ClInclude Include="..\..\src\RenderWare\src\plcore\batkreg.h" />
     <ClInclude Include="..\..\src\RenderWare\src\plcore\bavector.h" />
     <ClInclude Include="..\..\src\RenderWare\src\plcore\resmem.h" />
+    <ClInclude Include="..\..\src\RenderWare\tool\anim\rpplugin.h" />
     <ClInclude Include="..\..\src\RenderWare\tool\anim\rtanim.h" />
+    <ClInclude Include="..\..\src\RenderWare\tool\bmp\rpplugin.h" />
+    <ClInclude Include="..\..\src\RenderWare\tool\dict\rpplugin.h" />
+    <ClInclude Include="..\..\src\RenderWare\tool\png\rpplugin.h" />
+    <ClInclude Include="..\..\src\RenderWare\tool\quat\rpplugin.h" />
+    <ClInclude Include="..\..\src\RenderWare\tool\slerp\rpplugin.h" />
     <ClInclude Include="..\..\src\RenderWare\world\baclump.h" />
     <ClInclude Include="..\..\src\RenderWare\world\balight.h" />
     <ClInclude Include="..\..\src\RenderWare\world\baworobj.h" />
+    <ClInclude Include="..\..\src\RenderWare\world\pipe\p2\mbr\rpplugin.h" />
     <ClInclude Include="..\..\src\RenderWare\world\pipe\p2\mbr\wrldpipe.h" />
+    <ClInclude Include="..\..\src\RenderWare\world\rpplugin.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="..\..\src\Game\win\gta_sa.ico" />

@@ -65,7 +65,7 @@ operand order:
 - Under cl 13 a three-term float sum of plain locals' members is free in term order as well, and so is a bracket round
   the whole sum. `CRope::Update` (557530, #454) gives the same bytes with its `DotPr` written y x z, x y z or z x y,
   with either operand of each product first. #3897 writes it as DotProduct's own body, `Diff.x * WeightSpeed.x +
-  Diff.y * WeightSpeed.y + Diff.z * WeightSpeed.z` (Ropes.cpp:674), which drops the invented y-first
+  Diff.y * WeightSpeed.y + Diff.z * WeightSpeed.z` (Ropes.cpp:681), which drops the invented y-first
   order. A bracket round two of the terms changes the result, and so does the same sum through the inlined
   `DotProduct`, in either argument order. Either one is 11 bytes off at +8b9, with the last two terms the other way
   round, so the tag stays on "written out instead of called".
