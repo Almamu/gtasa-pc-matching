@@ -2285,9 +2285,9 @@ void RenderBuffer::ClearRenderBuffer()
 void RenderBuffer::StartStoring(int32 IndicesWeNeed, int32 VerticesWeNeed, RwImVertexIndex **ppIndex,
                                 RwIm3DVertex **ppVertex)
 {
-    if (TempBufferIndicesStored + IndicesWeNeed >= 4096)
+    if (IndicesWeNeed + TempBufferIndicesStored >= 4096)
         RenderStuffInBuffer();
-    if (TempBufferVerticesStored + VerticesWeNeed >= 2048)
+    if (VerticesWeNeed + TempBufferVerticesStored >= 2048)
         RenderStuffInBuffer();
     *ppIndex = &TempBufferRenderIndexList[TempBufferIndicesStored];
     *ppVertex = &TempVertexBuffer.m_3d[TempBufferVerticesStored];

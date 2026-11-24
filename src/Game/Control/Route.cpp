@@ -78,8 +78,8 @@ void CAutoPilot::ModifySpeed(float NewSpeed)
     NewDirX = DIRB_TO_FLT(pNewLink->DirXb) * InvertDirNewLink;
     NewDirY = DIRB_TO_FLT(pNewLink->DirYb) * InvertDirNewLink;
 
-    float OldLaneOffset = (OldLane + ThePaths.FindLinkPointer(OldLink)->OneWayLaneOffset()) * LANEWIDTH;
-    float NewLaneOffset = (NewLane + ThePaths.FindLinkPointer(NewLink)->OneWayLaneOffset()) * LANEWIDTH;
+    float OldLaneOffset = LANEWIDTH * (OldLane + ThePaths.FindLinkPointer(OldLink)->OneWayLaneOffset());
+    float NewLaneOffset = LANEWIDTH * (NewLane + ThePaths.FindLinkPointer(NewLink)->OneWayLaneOffset());
 
     TimeToGetToNextLink = (1000.0f / ActualSpeed) *
                           CCurves::CalcSpeedScaleFactor(

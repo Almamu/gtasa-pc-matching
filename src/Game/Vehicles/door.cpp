@@ -231,7 +231,7 @@ bool CDoor::ProcessImpact(CVehicle *pVehicle, CVector &vecOldMoveSpeed, CVector 
 
     if (bPosOpenRotation && fAngVel > fLimit)
         return true;
-    else if (!bPosOpenRotation && -fLimit > fAngVel)
+    else if (!bPosOpenRotation && fAngVel < -fLimit)
         return true;
 
     return false;

@@ -891,9 +891,9 @@ CTaskComplexSitDownThenIdleThenStandUp::CTaskComplexSitDownThenIdleThenStandUp(c
                                                                                bool8 doInstantly)
     : m_iDuration(iDuration),
       m_sitOnStep(sitOnStep),
-      m_doInstantly(doInstantly),
-      m_animsReferenced(false)
+      m_doInstantly(doInstantly)
 {
+    m_animsReferenced = false;
 }
 
 CTaskComplexSitDownThenIdleThenStandUp::~CTaskComplexSitDownThenIdleThenStandUp()
@@ -1193,9 +1193,9 @@ CTaskComplexSunbathe::CTaskComplexSunbathe(CObject *pTowel, const bool bStartSta
       m_bBeachAnimsReferenced(false),
       m_bSunbatheAnimsReferenced(false),
       m_bAborted(false),
-      m_BathingTimer(),
-      m_pTowel(pTowel)
+      m_BathingTimer()
 {
+    m_pTowel = pTowel;
     if (m_pTowel)
     {
         REGISTER_REFERENCE(m_pTowel, (CEntity **)&m_pTowel);
