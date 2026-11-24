@@ -45,7 +45,9 @@ to compare against.
 
 The game's cl 13 files are compiled with a precompiled header (pch_flags), as the original was built with one (#2746):
 that's what gives a file's .bss the original's order. Its text is src/Game/precompiled.h's, the headers the original's
-.bss says were in it, which come ahead of each file's own includes in its symbol numbers too. --no-pch (or GTASA_PCH=0 for any tool that compiles through build.py) compiles them without it,
+.bss says were in it, which come ahead of each file's own includes in its symbol numbers too. It's made by compiling
+src/Game/win/event.cpp /Yc (PCH_CREATOR), the project's "Create Precompiled Header" file as the original's .bss says,
+and that compile is event.obj; C's is made from a unit of build.py's own (PCH_UNIT). --no-pch (or GTASA_PCH=0 for any tool that compiles through build.py) compiles them without it,
 for comparison only: that build doesn't match. GTASA_PCH_FILE=<header> makes the precompiled header that file's text
 instead, for experiments only (2026-11-20, pchbss): its `#include "..."` lines are found from src/, and what they reach
 of src/ is in the cache keys (pch_digest).
@@ -167,8 +169,19 @@ if os.environ.get("GTASA_PCH_FILE"):
 # streaming.cpp's end-of-pass batches of CPool copies have GetSlot in them). Nothing else changes: the same bytes and
 # .bss (docs/symptoms/2026-11-23-0700-*)
 PCH_UNIT = '#include "{name}"\n#pragma hdrstop\n'
+# the game's C++ precompiled header is made by compiling event.cpp /Yc with no name, through the #pragma hdrstop it
+# starts with, right after the forced include, and that compile is event.obj: it's the project's "Create Precompiled
+# Header" file, as a VS.NET 2002 project has one (maintainer, 2026-11-24, #3736). /Yc compiles the rest of the unit
+# without the precompiled header, which is what gives its .bss the original's order (GAME_ACCELERATION_CONST first,
+# c8cdb8 on: docs/decompiling.md#linking-with-link-70). The header it makes is the same as PCH_UNIT's, which still
+# makes the C one (a C file can't use C++'s). The compile writes it into its own folder (PCH_MADE), and compile_source
+# moves it into build/pch
+PCH_CREATOR = os.path.join(ROOT, "src", "Game", "win", "event.cpp")
+PCH_MADE = "created.pch"
+HDRSTOP_LINE = re.compile(r"^[ \t]*#[ \t]*pragma[ \t]+hdrstop\b.*$\n?", re.M)
 _pch = {}
-_pch_lock = threading.Lock()
+# taken again by compile_source as it makes the header for pch_flags
+_pch_lock = threading.RLock()
 # hand-written asm in src/, for the few functions that were assembly in the original, assembled as asm/ is
 ASM = ".asm"
 LINKER = "i686-w64-mingw32-ld"
@@ -649,7 +662,7 @@ def compile_key(source, nonmatching=False, extra=()):
     flags = flags + (["/DNONMATCHING"] if nonmatching else []) + extra
     pch = pch_flags(toolchain, flags, source)
     # the precompiled header by what it is, not where it is, so that a shared cache serves every checkout
-    keyed = flags + ([f"/Yu:{pch_digest()[:16]}"] if pch else [])
+    keyed = flags + ([f"{'/Yc' if '/Yc' in pch else '/Yu'}:{pch_digest(pch_language(source))[:16]}"] if pch else [])
     key = b"\0".join([os.path.basename(toolchain).encode(), " ".join(keyed).encode(), stem.encode(), inputs_digest(source, extra)])
     return toolchain, flags + pch, stem, cached_path(hashlib.sha256(key).hexdigest())
 
@@ -671,71 +684,136 @@ def pch_enabled():
     return os.environ.get(PCH_VARIABLE, "1") != "0"
 
 
-_pch_digest = []
+_pch_digest = {}
 
 
-def pch_digest():
-    """The precompiled header by what it is: its text, everything of src/ its includes reach, and how it's made."""
-    if not _pch_digest:
-        digest = hashlib.sha256(PCH_HEADER.encode() + PCH_UNIT.encode())
+def pch_language(source):
+    return ".c" if source.endswith(".c") else ".cpp"
+
+
+def is_pch_creator(source):
+    return os.path.normcase(os.path.abspath(source)) == os.path.normcase(PCH_CREATOR)
+
+
+def creator_prefix():
+    """PCH_CREATOR's text up to and including its #pragma hdrstop line: what of it goes into the precompiled header."""
+    with open(PCH_CREATOR, "rb") as f:
+        text = f.read().decode("utf-8", "replace").replace("\r\n", "\n")
+    stop = HDRSTOP_LINE.search(text)
+    if not stop:
+        sys.exit(f"{os.path.relpath(PCH_CREATOR, ROOT)} makes the precompiled header (/Yc) and needs a #pragma hdrstop")
+    return text[:stop.end()]
+
+
+def pch_digest(language=".cpp"):
+    """The precompiled header by what it is: its text, everything of src/ its includes reach, and how it's made: for C,
+    PCH_UNIT; for C++, PCH_CREATOR's text up to its #pragma hdrstop and what that part includes. The rest of
+    PCH_CREATOR isn't in the header (/Yc snapshots the compile at the pragma), so editing it doesn't recompile the game."""
+    if language not in _pch_digest:
+        made_from = PCH_UNIT if language == ".c" else creator_prefix()
+        digest = hashlib.sha256(PCH_HEADER.encode() + made_from.encode())
         for name in re.findall(r'^\s*#\s*include\s+"([^"]+)"', PCH_HEADER, re.M):
             digest.update(inputs_digest(os.path.join(INCLUDES[0], name)))
-        _pch_digest.append(digest.hexdigest())
-    return _pch_digest[0]
+        if language != ".c":
+            for name in re.findall(r'^\s*#\s*include\s+"([^"]+)"', made_from, re.M):
+                found = [os.path.join(folder, name) for folder in (os.path.dirname(PCH_CREATOR), INCLUDES[0])]
+                digest.update(inputs_digest(next((path for path in found if os.path.isfile(path)), found[0])))
+        _pch_digest[language] = digest.hexdigest()
+    return _pch_digest[language]
+
+
+def pch_header():
+    """build/pch's copy of PCH_HEADER's text, written if it isn't there or is another's: its path."""
+    # the build's header is precompiled.h; an experiment's (GTASA_PCH_FILE) is named by what it is
+    name = "precompiled.h" if not os.environ.get("GTASA_PCH_FILE") else f"pch-{hashlib.sha256(PCH_HEADER.encode()).hexdigest()[:16]}.h"
+    header = os.path.join(PCH_FOLDER, name)
+    with _pch_lock:
+        if not os.path.exists(header) or open(header).read() != PCH_HEADER:
+            os.makedirs(PCH_FOLDER, exist_ok=True)
+            handle, partial = tempfile.mkstemp(prefix=name + ".", dir=PCH_FOLDER)
+            with os.fdopen(handle, "w") as f:
+                f.write(PCH_HEADER)
+            os.replace(partial, header)
+    return header
+
+
+def pch_path(flags, language):
+    """Where build/pch keeps the precompiled header made with these flags (pch_flags) for this language."""
+    key = hashlib.sha256(" ".join(list(flags) + [language, pch_digest(language)]).encode()).hexdigest()[:16]
+    return os.path.join(PCH_FOLDER, key + ".pch")
+
+
+def install_pch(made, pch):
+    """Moves a precompiled header a compile made into build/pch, unless one is there: it only depends on its key, and
+    replacing it while another process's cl reads it fails on Windows."""
+    if not os.path.exists(pch):
+        try:
+            os.replace(made, pch)
+            return
+        except OSError:
+            # another process made it first and its cl has it open (Windows)
+            if not os.path.exists(pch):
+                raise
+    os.remove(made)
 
 
 def pch_flags(toolchain, flags, source):
     """Unless GTASA_PCH is 0 (build.py --no-pch), what the game's cl 13 files are compiled with on top of flags to use
     the precompiled header, as the original was built with one (#2746: it's what gives a file's .bss the original's
     order): /FI and /Yu of PCH_HEADER's text, made by /Yc with the same flags (cl ignores an /Od that the header wasn't
-    made with) of PCH_UNIT, through its #pragma hdrstop, once per set of flags and language (a C file can't use C++'s),
-    into build/pch. They're in the cache key
-    (compile_key). Nothing for RenderWare's VC6 files."""
+    made with), once per set of flags and language (a C file can't use C++'s), into build/pch. C++'s is made by
+    compiling PCH_CREATOR (compile_source), through its #pragma hdrstop, and C's from PCH_UNIT. PCH_CREATOR itself gets
+    /FI and /Yc, into PCH_MADE in the folder cl runs in. They're in the cache key (compile_key). Nothing for
+    RenderWare's VC6 files."""
     if not pch_enabled() or toolchain != vc7.VC7:
         return []
-    language = ".c" if source.endswith(".c") else ".cpp"
-    key = hashlib.sha256(" ".join(flags + [language, pch_digest()]).encode()).hexdigest()[:16]
-    # the build's header is precompiled.h; an experiment's (GTASA_PCH_FILE) is named by what it is
-    name = "precompiled.h" if not os.environ.get("GTASA_PCH_FILE") else f"pch-{pch_digest()[:16]}.h"
+    language = pch_language(source)
+    header = pch_header()
+    if language == ".cpp" and is_pch_creator(source):
+        return [f"/FI{vc7.winpath(header)}", "/Yc", f"/Fp{PCH_MADE}"]
+    pch = pch_path(flags, language)
+    key = os.path.basename(pch)
     with _pch_lock:
-        if key not in _pch and os.path.exists(os.path.join(PCH_FOLDER, key + ".pch")):
-            # made by an earlier run or another process: it only depends on its key, and replacing it while another
-            # process's cl reads it fails on Windows
-            header = os.path.join(PCH_FOLDER, name)
-            pch = os.path.join(PCH_FOLDER, key + ".pch")
-            if os.path.exists(header) and open(header).read() == PCH_HEADER:
-                _pch[key] = [f"/FI{vc7.winpath(header)}", f"/Yu{vc7.winpath(header)}", f"/Fp{vc7.winpath(pch)}"]
         if key not in _pch:
-            os.makedirs(PCH_FOLDER, exist_ok=True)
-            header = os.path.join(PCH_FOLDER, name)
-            pch = os.path.join(PCH_FOLDER, key + ".pch")
-            work = tempfile.mkdtemp(prefix="pch.", dir=PCH_FOLDER)
-            try:
-                if not os.path.exists(header) or open(header).read() != PCH_HEADER:
-                    with open(os.path.join(work, name), "w") as f:
-                        f.write(PCH_HEADER)
-                    os.replace(os.path.join(work, name), header)
-                with open(os.path.join(work, "empty" + language), "w") as f:
-                    f.write(PCH_UNIT.format(name=name))
-                made = os.path.join(work, "empty.pch")
-                for _ in range(LAUNCH_ATTEMPTS):
-                    result = vc7.run("CL.EXE", list(flags) + [f"/I{vc7.winpath(PCH_FOLDER)}"] + [f"/I{vc7.winpath(path)}" for path in INCLUDES]
-                                     + ["/Yc",
-                                     f"/Fp{vc7.winpath(made)}", "/Foempty.obj", "empty" + language], work)
-                    if LAUNCH_FAILURE not in result.stdout + result.stderr:
-                        break
-                if result.returncode or not os.path.exists(made):
-                    sys.exit(f"the precompiled header didn't compile: {tail(result.stdout, 2000)}")
-                try:
-                    os.replace(made, pch)
-                except OSError:
-                    # another process made it first and its cl has it open (Windows)
-                    if not os.path.exists(pch):
-                        raise
-            finally:
-                shutil.rmtree(work, ignore_errors=True)
+            if not os.path.exists(pch):
+                make_pch(flags, language, header, pch)
             _pch[key] = [f"/FI{vc7.winpath(header)}", f"/Yu{vc7.winpath(header)}", f"/Fp{vc7.winpath(pch)}"]
         return list(_pch[key])
+
+
+def make_pch(flags, language, header, pch):
+    """Makes the precompiled header for these flags: C++'s by compiling PCH_CREATOR with them (compile_source, which
+    moves it into build/pch and keeps the object in the compile cache, so that the build's object is that compile's),
+    C's by /Yc of PCH_UNIT."""
+    work = tempfile.mkdtemp(prefix="pch.", dir=PCH_FOLDER)
+    try:
+        if language == ".cpp":
+            # the flags are compiler()'s, NONMATCHING's and the extra ones, in that order (compile_key)
+            base = compiler(PCH_CREATOR)[1]
+            rest = list(flags[len(base):])
+            nonmatching = rest[:1] == ["/DNONMATCHING"]
+            extra = rest[1:] if nonmatching else rest
+            path = compile_source(PCH_CREATOR, nonmatching, extra, work, cache=False)
+            if path:
+                cached = compile_key(PCH_CREATOR, nonmatching, extra)[3]
+                if not os.path.exists(cached):
+                    store_in_cache(path, cached)
+            if not path or not os.path.exists(pch):
+                sys.exit(f"the precompiled header didn't compile: {os.path.relpath(PCH_CREATOR, ROOT)} didn't")
+            return
+        with open(os.path.join(work, "empty" + language), "w") as f:
+            f.write(PCH_UNIT.format(name=os.path.basename(header)))
+        made = os.path.join(work, "empty.pch")
+        for _ in range(LAUNCH_ATTEMPTS):
+            result = vc7.run("CL.EXE", list(flags) + [f"/I{vc7.winpath(PCH_FOLDER)}"] + [f"/I{vc7.winpath(path)}" for path in INCLUDES]
+                             + ["/Yc", f"/Fp{vc7.winpath(made)}", "/Foempty.obj", "empty" + language], work)
+            if LAUNCH_FAILURE not in result.stdout + result.stderr:
+                break
+        if result.returncode or not os.path.exists(made):
+            sys.exit(f"the precompiled header didn't compile: {tail(result.stdout, 2000)}")
+        install_pch(made, pch)
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
 
 
 def compile_folder(kind):
@@ -759,9 +837,10 @@ def compile_source(source, nonmatching=False, extra=(), output=None, cache=True)
     if cache and os.path.exists(cached):
         shutil.copyfile(cached, path)
         return path
-    # what's stored is what this compile made, never an object from before it
-    if os.path.exists(path):
-        os.remove(path)
+    # what's stored is what this compile made, never an object (or a precompiled header) from before it
+    for old in (path, os.path.join(output, PCH_MADE)):
+        if os.path.exists(old):
+            os.remove(old)
     # wine can fail to start it right as another of its programs is ending
     for _ in range(LAUNCH_ATTEMPTS):
         result = vc7.run("CL.EXE", flags + includes + [f"/Fo{stem}.obj", vc7.winpath(source)], output, toolchain)
@@ -775,6 +854,11 @@ def compile_source(source, nonmatching=False, extra=(), output=None, cache=True)
         return None
     if cache:
         store_in_cache(path, cached)
+    made = os.path.join(output, PCH_MADE)
+    if f"/Fp{PCH_MADE}" in flags and os.path.exists(made):
+        # PCH_CREATOR's compile made the precompiled header too (pch_flags)
+        base = compiler(source)[1] + (["/DNONMATCHING"] if nonmatching else []) + resolve_flags(extra)
+        install_pch(made, pch_path(base, ".cpp"))
     return path
 
 
