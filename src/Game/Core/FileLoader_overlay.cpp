@@ -171,6 +171,8 @@ RpAtomic *CFileLoader::FindRelatedModelInfoCB(RpAtomic *pAtomic, void *data)
         else
             pAtomicModel->SetAtomic(pAtomic);
 
+        RpGeometry *pGeom;  // unused: libGTASA's DWARF declares it here, with no location
+
         RpClumpRemoveAtomic(pClump, pAtomic);
         pNewFrame = RwFrameCreate();
         RpAtomicSetFrame(pAtomic, pNewFrame);

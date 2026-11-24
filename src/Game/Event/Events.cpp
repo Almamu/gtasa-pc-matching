@@ -869,7 +869,8 @@ bool CEventDamage::TakesPriorityOver(const CEvent &otherEvent) const
     if (m_pInflictor && m_pInflictor->GetIsTypePed() && ((CPed *)m_pInflictor)->IsPlayer() &&
         otherEvent.GetEventType() == CEventTypes::EVENT_DAMAGE)
     {
-        if (otherEvent.GetSourceEntity() != m_pInflictor)
+        const CEntity *pOtherEventSource = otherEvent.GetSourceEntity();
+        if (pOtherEventSource != m_pInflictor)
             return true;
         if (HasKilledPed())
             return true;
@@ -3198,6 +3199,7 @@ bool CEventDamage::AffectsPedGroup(CPedGroup *pPedGroup) const
             {
                 CVector vDiff;
                 vDiff.FromSubtract(((CEntity *)m_pInflictor)->GetPosition(), pPed->GetPosition());
+                const float fDist = vDiff.Magnitude();  // unused: libGTASA's DWARF declares it here, with no location
                 vDiff.Normalise();
                 float fLightLevel = pPed->GetPedIntelligence()->CanSeeEntityWithLights(m_pInflictor, false);
                 if (fLightLevel > 0.0f && DotProduct(pPed->GetMatrix().GetForward(), vDiff) >

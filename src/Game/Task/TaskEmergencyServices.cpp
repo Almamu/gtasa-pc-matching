@@ -347,6 +347,7 @@ CTask *CTaskComplexMedicTreatInjuredPed::CreateNextSubTask(CPed *pPed)
 
 CTask *CTaskComplexMedicTreatInjuredPed::CreateFirstSubTask(CPed *pPed)
 {
+    CTask *pFirstSubTask;  // unused: libGTASA's DWARF declares it here, with no location
     if (m_pAmbulance)
     {
         if (m_bIsDriver)
