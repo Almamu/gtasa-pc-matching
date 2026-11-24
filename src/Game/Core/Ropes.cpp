@@ -561,16 +561,25 @@ void CRope::Update()
 
         // the rope is 32 points hanging from aCoors[0] (the points up to FixedAtNode don't move): each free point gets
         // a little random sway, its parent's speed blended in and gravity, is pulled back to m_SegmentLength from its
-        // parent, and keeps what it actually moved as its speed
+        // parent, and keeps what it actually moved as its speed. fSwayY, fParentShare, fFallDist and fMinZ name values the
+        // loop computes: without them RopeBaseSpeed's y and z get numbers below the 2048 wrap and `WeightSpeed +=
+        // RopeBaseSpeed` loads its operands the other way round. They replace FAKEMATCH #2739's eight dead
+        // SetMoveSpeed calls (pad2, 2026-11-24)
         for (Point = FixedAtNode + 1; Point < 32; Point++)
         {
             OldCoors = aCoors[Point];
             aSpeeds[Point].x += ((CGeneral::GetRandomNumber() & 15) - 8) * 0.001f;
-            aSpeeds[Point].y += ((CGeneral::GetRandomNumber() & 15) - 8) * 0.001f;
-            aSpeeds[Point] = aSpeeds[Point - 1] * (1.0f - DampingFactor) + aSpeeds[Point] * DampingFactor;
-            aCoors[Point].z -= CTimer::GetTimeStep() * 0.15f;
+            float fSwayY = ((CGeneral::GetRandomNumber() & 15) - 8) * 0.001f;
+            aSpeeds[Point].y += fSwayY;
+            float fParentShare = 1.0f - DampingFactor;
+            aSpeeds[Point] = aSpeeds[Point - 1] * fParentShare + aSpeeds[Point] * DampingFactor;
+            float fFallDist = CTimer::GetTimeStep() * 0.15f;
+            aCoors[Point].z -= fFallDist;
             if (bSitOnGround)
-                aCoors[Point].z = MAX(aCoors[Point].z, GroundHeight + 0.3f);
+            {
+                float fMinZ = GroundHeight + 0.3f;
+                aCoors[Point].z = MAX(aCoors[Point].z, fMinZ);
+            }
             aCoors[Point] = aCoors[Point - 1] + (aCoors[Point] - aCoors[Point - 1]) *
                                                     (m_SegmentLength / (aCoors[Point] - aCoors[Point - 1]).Magnitude());
             aSpeeds[Point] = (aCoors[Point] - OldCoors) / CTimer::GetTimeStep();
@@ -970,20 +979,6 @@ void CRope::Update()
                 }
             }
         }
-            // FAKEMATCH (#2739): dead calls that raise RopeBaseSpeed.y/z's late numbers past the 2048 wrap for
-            // `WeightSpeed += RopeBaseSpeed`'s operand order (8 to 10 calls work)
-            bool bDebug2 = false;
-            if (bDebug2)
-            {
-                pWeightPhys->SetMoveSpeed(CVector(0.0f, 0.0f, 0.0f));
-                pWeightPhys->SetMoveSpeed(CVector(0.0f, 0.0f, 0.0f));
-                pWeightPhys->SetMoveSpeed(CVector(0.0f, 0.0f, 0.0f));
-                pWeightPhys->SetMoveSpeed(CVector(0.0f, 0.0f, 0.0f));
-                pWeightPhys->SetMoveSpeed(CVector(0.0f, 0.0f, 0.0f));
-                pWeightPhys->SetMoveSpeed(CVector(0.0f, 0.0f, 0.0f));
-                pWeightPhys->SetMoveSpeed(CVector(0.0f, 0.0f, 0.0f));
-                pWeightPhys->SetMoveSpeed(CVector(0.0f, 0.0f, 0.0f));
-            }
         if (!bUpdatedThisFrame && aCoors[0].z < -50.0f)
             Remove();
         bUpdatedThisFrame = false;
