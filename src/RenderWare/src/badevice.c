@@ -7,6 +7,7 @@
 #include "baimage.h"
 #include "baraster.h"
 #include "batextur.h"
+#include "../driver/d3d9/d3d9device.h"
 #include "plcore/baerr.h"
 #include "plcore/bafsys.h"
 #include "plcore/bamatrix.h"

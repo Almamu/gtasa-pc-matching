@@ -15,7 +15,7 @@ reference the matched name:
   now IOP/cdstream/CdStream.h's `void CdStreamInit(int numChannels);` (CdStream.h:19; hom, #4083). xpr's (#4086)
   copies of `InitUnknownRenderingSubsystem`, `CStencilShadows__Process` and `RenderStencilShadows` said `void`, where
   the definitions return `bool`. They're now StencilShadows.h's `bool` declarations (StencilShadows.h:8, 11-12), and
-  Game.cpp:220 and 497 and Main.cpp:636 call them the same way.
+  Game.cpp:219 and 497 and Main.cpp:636 call them the same way.
 - **An argument's or return's type.** CUserTracksStuff's seven copies had `CreateDecoder(unsigned int)` and
   `void InitializeUtrax()`. The home, Audio/AEUserRadioTrackManager.h (hom), has the definition's `Int32` and `bool`
   (AEUserRadioTrackManager.h:86, 88; AEUserRadioTrackManager.cpp:248, 263). Pad.cpp's `void CapturePad(UInt32)` is

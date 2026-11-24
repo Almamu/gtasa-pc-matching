@@ -30,7 +30,7 @@ Moving prototypes from mid-file blocks into headers read at the top cost VC6 not
 change. d3d9device.c's interleaved includes don't hold up its own bytes. Only the four count-fragile RW functions
 limit where a home's declarations can go:
 
-| function | home that breaks it | tagged copy |
+| function | home that broke it (on #4094) | tagged copy (gone since #4103) |
 |---|---|---|
 | _rwMatrixOpen 7f16c0 (bamatrix.c), RpClumpClone 749f70 (baclump.c) | _rwMatrixOpen/Close in bamatrix.h (+0x96, +0x170) | badevice.c:32-39 |
 | _rwTextureOpen 7f3ea0 (batextur.c) | _rwTextureOpen/Close in batextur.h (+0xd2) | badevice.c:32-39 |
@@ -39,8 +39,15 @@ limit where a home's declarations can go:
 
 One more tag, from the same PR, has nothing to do with VC6: D3D9RenderNotLit/PreLit stay in CustomCarEnvMapPipeline.h
 (CustomCarEnvMapPipeline.h:164), because that header is in the precompiled header and their home isn't. The move
-would be -6 in every unit, against Stats' -1..+1. RW rooms after #4094: d3d9convrt -31..+23, bamatrix -31..+2,
-baclump -22..+1, batextur -22..+8. The lead left is d3d9rendst.h, which still holds d3d9device.c's _RwD3DDevice and
-dgGGlobals (its own comment says they belong in d3d9device.h); measure d3d9convrt, which reads d3d9device.h. See
-also the rpdbgerr.h route
+would be -6 in every unit. The tag's comment blamed Stats' -1..+1 room, which was stale. cmk2 (#4098) measured that
+the unit it breaks is EventHandler, and rwm (#4103) found PedGroup too, and reworded the tag to say so. The three
+VC6 tags in the table went in #4103, each paid in its own unit
+([11-24-2113 (VC6)](2026-11-24-2113-vc6-count-windows-wrap-mod-64-too-so-measure-a-renderware-home-by-a-pad-sweep-at-the-home-header-with-the-move-applied.md)). RW
+rooms after #4094: d3d9convrt -31..+23, bamatrix -31..+2, baclump -22..+1, batextur -22..+8. The lead was
+d3d9rendst.h, which held d3d9device.c's `_RwD3DDevice` and `dgGGlobals`. dcl3 (#4099) moved both to the end of
+d3d9device.h's `extern "C"` block, and TexturePool.cpp's tagged copy of `_RwD3DDevice` went with them. That block is
++6 for d3d9convrt's 8001e0, whose room went to -31..+17. The other RW rooms didn't change. How dcl3 chose each home is
+in
+[11-24-2045 (homes)](2026-11-24-2045-a-declaration-scanner-row-is-home-in-androids-header-then-the-sdk-modules-then-the-definers-so-a-pc-only-name-in-its-definers-own-header-stays.md).
+See also the rpdbgerr.h route
 ([11-24-1405](2026-11-24-1405-the-sdks-rpdbgerr-h-can-be-included-with-a-one-line-rpplugin-h-in-the-including-files-folder-so-a-renderware-files-own-rwerror-copy-goes-home.md)).

@@ -11,14 +11,6 @@ struct rwStreamGlobals
     RwFreeList *streamFreeList;
 };
 
-typedef union _rwvoidptr _rwvoidptr;
-
-union _rwvoidptr
-{
-    const void *constvoidptr;
-    void *voidptr;
-};
-
 /* functions (defined in bastream.c) */
 void *_rwStreamModuleOpen(void *instance, RwInt32 offset, RwInt32 size);
 

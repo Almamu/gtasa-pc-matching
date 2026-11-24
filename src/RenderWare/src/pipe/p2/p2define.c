@@ -6,6 +6,23 @@
 
 #include "../../plcore/baerr.h"
 
+/* The file's own types (libGTASA's DWARF declares them in p2define.cpp; Android's p2define.h has them) */
+typedef struct P2MemoryLimits P2MemoryLimits;
+
+struct P2MemoryLimits
+{
+    RwUInt8 *StalacTiteBase;
+    RwUInt8 *StalacMiteBase;
+};
+
+typedef struct tagTopSortData TopSortData;
+
+struct tagTopSortData
+{
+    RxPipeline *pipeline;
+    RwUInt32 nodesArraySlot;
+};
+
 static P2MemoryLimits gMemoryLimits;
 
 static RxNodeDefinition *_NodeClone(RxPipelineNode *node, RxClusterDefinition *cluster2add);

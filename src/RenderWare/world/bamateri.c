@@ -8,13 +8,7 @@
 /* The file's RCS id, which the exe holds with these bytes */
 static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/world/bamateri.c#1 $";
 
-/* Android's (bamateri.h): not in the SDK's headers */
-typedef struct rpMaterialGlobals rpMaterialGlobals;
-
-struct rpMaterialGlobals
-{
-    RwFreeList *matFreeList;
-};
+#include "bamateri.h"
 
 /* RenderWare's (not in the DWARF) */
 #define RWMATERIALGLOBAL(var) (RWPLUGINOFFSET(rpMaterialGlobals, RwEngineInstance, materialModule.globalsOffset)->var)

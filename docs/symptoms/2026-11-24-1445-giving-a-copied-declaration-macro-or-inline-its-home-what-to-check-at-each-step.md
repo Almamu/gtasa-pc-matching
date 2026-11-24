@@ -49,3 +49,6 @@ of them home with the same bytes. Some stayed, tagged `FAKEMATCH (#4061)`.
 Leave the old copies' alias rows in config/aliases. Every pass above left them, as they're unused once the callers
 use the matched names. xpr's scanner (`~/.cache/gtasa-pc/fm/xpr/scan.py`) lists what's left: 82 game-unit rows after
 #4086, 50 of them next to a `#4061` tag and 32 RenderWare driver internals whose src/RenderWare homes lack them.
+After dcl3 (#4099) it lists 60, and each is home, tagged or a misread. Which header counts as a row's home, and why
+most header rows stay, is in
+[11-24-2045 (homes)](2026-11-24-2045-a-declaration-scanner-row-is-home-in-androids-header-then-the-sdk-modules-then-the-definers-so-a-pc-only-name-in-its-definers-own-header-stays.md).

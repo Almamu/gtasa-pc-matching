@@ -8,6 +8,8 @@
 
 #include "../skin.h"
 #include "skind3d9.h"
+#include "skind3d9instance.h"
+#include "skind3d9plain.h"
 
 /* The skin plugin's D3D9 instancing (the SDK's plugin/skin2/d3d9/skind3d9instance.obj in rpskin.lib, which has the
    game's bytes). Android's driver is OpenGL, so only the names come from it and the SDK object, and the bodies come from

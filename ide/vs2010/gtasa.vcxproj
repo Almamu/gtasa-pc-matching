@@ -928,12 +928,16 @@
     <ClInclude Include="..\..\src\RenderWare\driver\d3d9\d3d9vertexshader.h" />
     <ClInclude Include="..\..\src\RenderWare\driver\d3d9\nodeD3D9AtomicAllInOne.h" />
     <ClInclude Include="..\..\src\RenderWare\driver\d3d9\nodeD3D9SubmitNoLight.h" />
+    <ClInclude Include="..\..\src\RenderWare\plugin\matfx\d3d9\effectPipesD3D9.h" />
     <ClInclude Include="..\..\src\RenderWare\plugin\matfx\effectPipes.h" />
     <ClInclude Include="..\..\src\RenderWare\plugin\matfx\matfx.h" />
     <ClInclude Include="..\..\src\RenderWare\plugin\skin2\bsplit.h" />
     <ClInclude Include="..\..\src\RenderWare\plugin\skin2\d3d9\rpplugin.h" />
     <ClInclude Include="..\..\src\RenderWare\plugin\skin2\d3d9\skind3d9.h" />
     <ClInclude Include="..\..\src\RenderWare\plugin\skin2\d3d9\skind3d9generic.h" />
+    <ClInclude Include="..\..\src\RenderWare\plugin\skin2\d3d9\skind3d9instance.h" />
+    <ClInclude Include="..\..\src\RenderWare\plugin\skin2\d3d9\skind3d9pipesshared.h" />
+    <ClInclude Include="..\..\src\RenderWare\plugin\skin2\d3d9\skind3d9plain.h" />
     <ClInclude Include="..\..\src\RenderWare\plugin\skin2\d3d9\ssematbl.h" />
     <ClInclude Include="..\..\src\RenderWare\plugin\skin2\d3d9\x86matbl.h" />
     <ClInclude Include="..\..\src\RenderWare\plugin\skin2\skin.h" />

@@ -51,16 +51,10 @@ struct SkinVertexMaps
 };
 
 typedef struct SkinPlatformData SkinPlatformData;
+typedef struct SkinGlobalPlatform SkinGlobalPlatform;
 
-/* D3D9's is 8 bytes here (Android's OpenGL one has a single maxWeights). The SDK's headers don't have it, so the field
-   names are ours */
-struct SkinPlatformData
-{
-    /* how many bone matrices the vertex shader needs: the split data's boneLimit, or numUsedBones (_rxD3D9SkinInstance) */
-    RwUInt32 numShaderBones;
-    /* whether the atomic is skinned by the vertex shader (_rwD3D9SkinUseVertexShader, set by _rxD3D9SkinInstance) */
-    RwBool useVertexShader;
-};
+/* the platform's data and functions (Android's mbr/skinmbr.h, which libGTASA's DWARF gives for both structs) */
+#include "d3d9/skind3d9.h"
 
 typedef void *SkinUnaligned;
 
@@ -86,28 +80,6 @@ struct SkinMatrixCache
 {
     RwMatrix *aligned;
     SkinUnaligned unaligned;
-};
-
-typedef struct SkinGlobalPlatform SkinGlobalPlatform;
-
-/* D3D9's is 0x2c bytes here (Android's OpenGL one has its four pipelines and two more fields). The SDK's headers don't
-   have it, so the field names past the pipelines are ours */
-struct SkinGlobalPlatform
-{
-    /* indexed by RpSkinD3D9Pipeline - 1, as Android's are by its OpenGL one: _rpSkinPipelinesDestroy (7c86f0) clears
-       all four, c978c4-c978d3 */
-    RxPipeline *pipelines[rpSKIND3D9PIPELINEMAX - 1];
-
-    /* what the bone matrices in the cache were last prepared for (_rwD3D9SkinPrepareMatrix) */
-    const RpHAnimHierarchy *lastHierarchy;
-    RwUInt32 lastRenderFrame;
-    const RwFrame *lastFrame;
-
-    /* the device's capabilities, as _rpSkinD3D9CreatePlainPipe found them */
-    RwBool hardwareTL; /* D3DDEVCAPS_HWTRANSFORMANDLIGHT */
-    RwBool hardwareVS; /* vertex and pixel shaders 1.1 */
-    RwUInt32 maxNumBones; /* how many bone matrices fit in the vertex shader's constants */
-    RwUInt32 maxNumConstants; /* MaxVertexShaderConst */
 };
 
 typedef struct SkinGlobals SkinGlobals;
@@ -137,13 +109,5 @@ extern SkinGlobals _rpSkinGlobals;
 
 /* rpskin.c */
 extern RwMatrix *_rpSkinGetAlignedMatrixCache(void);
-
-/* the platform code (Android's mbr/skinmbr.h, the SDK's skind3d9*.obj here) */
-extern RwBool _rpSkinPipelinesCreate(RwUInt32 pipes);
-extern RwBool _rpSkinPipelinesDestroy(void);
-extern RpAtomic *_rpSkinPipelinesAttach(RpAtomic *atomic, RpSkinType type);
-extern RwInt32 _rpSkinGeometryNativeSize(const RpGeometry *geometry);
-extern RwStream *_rpSkinGeometryNativeWrite(RwStream *stream, const RpGeometry *geometry);
-extern RwStream *_rpSkinGeometryNativeRead(RwStream *stream, RpGeometry *geometry);
 
 #endif /* SKIN_H */

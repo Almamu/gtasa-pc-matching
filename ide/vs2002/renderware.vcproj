@@ -353,6 +353,9 @@
 								Outputs="$(IntDir)\src_RenderWare_plugin_matfx_d3d9_effectPipesD3D9.obj"/>
 						</FileConfiguration>
 					</File>
+					<File
+						RelativePath="..\..\src\RenderWare\plugin\matfx\d3d9\effectPipesD3D9.h">
+					</File>
 				</Filter>
 				<File
 					RelativePath="..\..\src\RenderWare\plugin\matfx\effectPipes.h">
@@ -419,6 +422,9 @@
 						</FileConfiguration>
 					</File>
 					<File
+						RelativePath="..\..\src\RenderWare\plugin\skin2\d3d9\skind3d9instance.h">
+					</File>
+					<File
 						RelativePath="..\..\src\RenderWare\plugin\skin2\d3d9\skind3d9pipesshared.c">
 						<FileConfiguration
 							Name="NonMatching|Win32">
@@ -430,6 +436,9 @@
 						</FileConfiguration>
 					</File>
 					<File
+						RelativePath="..\..\src\RenderWare\plugin\skin2\d3d9\skind3d9pipesshared.h">
+					</File>
+					<File
 						RelativePath="..\..\src\RenderWare\plugin\skin2\d3d9\skind3d9plain.c">
 						<FileConfiguration
 							Name="NonMatching|Win32">
@@ -439,6 +448,9 @@
 								CommandLine="&quot;..\..\deps\vc6\BIN\CL.EXE&quot; /nologo /c /O2 /Gy /GX /MT /G5 /Ob2 /DNONMATCHING /X /I&quot;..\..\src&quot; /I&quot;..\..\deps\rw36\RW36\Graphics\rwsdk\include\d3d9&quot; /I&quot;..\..\deps\vc7\INCLUDE&quot; /I&quot;..\..\deps\vc7\PLATFORMSDK\Include&quot; /I&quot;..\..\deps\dx90bsdk\sdk\Include&quot; /Fo&quot;$(IntDir)\src_RenderWare_plugin_skin2_d3d9_skind3d9plain.obj&quot; &quot;$(InputPath)&quot;"
 								Outputs="$(IntDir)\src_RenderWare_plugin_skin2_d3d9_skind3d9plain.obj"/>
 						</FileConfiguration>
+					</File>
+					<File
+						RelativePath="..\..\src\RenderWare\plugin\skin2\d3d9\skind3d9plain.h">
 					</File>
 					<File
 						RelativePath="..\..\src\RenderWare\plugin\skin2\d3d9\ssematbl.c">
