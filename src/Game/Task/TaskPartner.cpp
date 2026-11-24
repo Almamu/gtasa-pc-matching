@@ -1226,7 +1226,8 @@ CTask *CTaskComplexWaitForPed::ControlSubTask(CPed *pPed)
         pPed->SetDesiredHeading(heading);
     }
 
-    if (++m_frameCounter > 10)
+    m_frameCounter++;
+    if (m_frameCounter > 10)
     {
         m_frameCounter = 0;
     }

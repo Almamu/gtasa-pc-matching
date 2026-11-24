@@ -3719,7 +3719,7 @@ CTask *CTaskComplexFollowPatrolRoute::CreateFirstSubTask(CPed *pPed)
 {
     m_bNewRoute = false;
 
-    if (0 == m_pRoute->GetSize())
+    if (m_pRoute->GetSize() == 0)
         return CreateSubTask(CTaskTypes::TASK_NONE);
     else
     {

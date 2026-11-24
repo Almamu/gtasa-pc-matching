@@ -1423,8 +1423,8 @@ CTask *CTaskComplexUseAttractor::CreateNextSubTask(CPed *pPed)
     case QT_ATM:
     {
         // a withdrawal: 20 to 1000, in twenties
-        const int iRandom = CGeneral::GetRandomNumberInRange(0, 50);
-        const int iMoney = iRandom * 20 + 20;
+        const int iRandom = CGeneral::GetRandomNumberInRange(1, 51);
+        const int iMoney = iRandom * 20;
         pPed->m_MoneyCarried += iMoney;
         break;
     }

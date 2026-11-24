@@ -2057,7 +2057,8 @@ CTask *CTaskComplexWalkRoundFire::CreateFirstSubTask(CPed *pPed)
     m_vStartPos = pPed->GetPosition();
     CVector vDetourTarget;
     ComputeDetourTarget(*pPed, vDetourTarget);
-    return new CTaskSimpleGoToPoint(m_iMoveState, vDetourTarget, CTaskSimpleGoTo::ms_fTargetRadius, false, false);
+    CTask *p = new CTaskSimpleGoToPoint(m_iMoveState, vDetourTarget, CTaskSimpleGoTo::ms_fTargetRadius, false, false);
+    return p;
 }
 
 CTask *CTaskComplexWalkRoundFire::ControlSubTask(CPed *pPed)

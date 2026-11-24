@@ -463,7 +463,7 @@ bool CTaskSimplePlayHandSignalAnim::MakeAbortable(CPed *pPed, const int iPriorit
 
 void CTaskSimplePlayHandSignalAnim::StartAnim(CPed *pPed)
 {
-    AnimationId randBodyAnimId = (AnimationId)(CGeneral::GetRandomNumberInRange(0, 5) + ANIM_HANDSIGNAL1);
+    AnimationId randBodyAnimId = (AnimationId)(ANIM_HANDSIGNAL1 + CGeneral::GetRandomNumberInRange(0, 5));
 
     if (pPed->GetEntityThatThisPedIsHolding() || g_ikChainMan.IsArmPointing(0, pPed) ||
         pPed->GetWeapon()->GetWeaponType() != WEAPONTYPE_UNARMED)

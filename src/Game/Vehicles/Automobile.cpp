@@ -1052,8 +1052,7 @@ void CAutomobile::SetRandomDamage(bool bLotsOfDamage)
             door = -1;
             while (nonDamaged < rand && door < MAX_DOORS)
             {
-                door++;
-                if (!DamagedDoors[door])
+                if (!DamagedDoors[++door])
                     nonDamaged++;
             }
         }
@@ -1077,8 +1076,7 @@ void CAutomobile::SetRandomDamage(bool bLotsOfDamage)
         panel = -1;
         while (nonDamaged < rand && panel < MAX_PANELS)
         {
-            panel++;
-            if (!DamagedPanels[panel])
+            if (!DamagedPanels[++panel])
                 nonDamaged++;
         }
 

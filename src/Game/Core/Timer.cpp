@@ -158,7 +158,8 @@ void CTimer::Suspend()
 {
     if (gTimerRunning)
     {
-        if (++gSuspendDepth <= 1)
+        gSuspendDepth++;
+        if (gSuspendDepth <= 1)
             suspendTimerValue = timerDef.GetTime();
     }
 }
@@ -198,10 +199,8 @@ uint32 CTimer::GetCurrentTimeInCycles()
 
 void CTimer::Stop()
 {
-    m_snPPPPreviousTimeInMilliseconds = m_snTimeInMilliseconds;
-    m_snPPPreviousTimeInMilliseconds = m_snTimeInMilliseconds;
-    m_snPPreviousTimeInMilliseconds = m_snTimeInMilliseconds;
-    m_snPreviousTimeInMilliseconds = m_snTimeInMilliseconds;
+    m_snPreviousTimeInMilliseconds = m_snPPreviousTimeInMilliseconds = m_snPPPreviousTimeInMilliseconds =
+        m_snPPPPreviousTimeInMilliseconds = m_snTimeInMilliseconds;
     gTimerRunning = false;
     m_snPreviousTimeInMillisecondsNonClipped = m_snTimeInMillisecondsNonClipped;
 }

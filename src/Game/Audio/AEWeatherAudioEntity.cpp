@@ -481,7 +481,7 @@ void CAEWeatherAudioEntity::AddAudioEvent(tAudioEvent AudioEvent)
             else
             {
                 fEventVolume = m_pAudioEventVolumes[AUDIO_EVENT_THUNDER] +
-                               CMaths::Log10((CWeather::LightningDuration * 0.75f / 20.0f) + 0.25) * 20.0f;
+                               20.0f * CMaths::Log10((CWeather::LightningDuration * 0.75f / 20.0f) + 0.25);
 
                 ThunderFrequencyIndex = (m_nLastThunderFrequencyIndex + 1) % 3;
                 m_nLastThunderFrequencyIndex = ThunderFrequencyIndex;
