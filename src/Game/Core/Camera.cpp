@@ -5363,7 +5363,7 @@ void CIdleCam::ProcessTargetSelection()
         const TInterestingEvent *pLatestEvent = g_InterestingEvents.GetInterestingEvent();
         if (pLatestEvent == NULL)
         {
-            if (pTarget == NULL || !IsTargetValid(pTarget))
+            if (!pTarget || !IsTargetValid(pTarget))
             {
                 if (pTarget != pPlayer)
                 {
@@ -5398,7 +5398,7 @@ void CIdleCam::ProcessTargetSelection()
         }
     }
 
-    if (pTarget == NULL)
+    if (!pTarget)
     {
         bForceAZoomOut = true;
         pTarget = pPlayer;
@@ -5898,7 +5898,7 @@ bool CCam::ProcessArrestCamOne()
         else
             return false;
 
-        if (CHud::m_BigMessage[BIG_MESSAGE_WASTED][0] == 0)
+        if (!CHud::m_BigMessage[BIG_MESSAGE_WASTED][0])
         {
             char *pText = TheText.Get("BUSTED");
             CMessages::AddBigMessage(pText, 5000, BIG_MESSAGE_WASTED);

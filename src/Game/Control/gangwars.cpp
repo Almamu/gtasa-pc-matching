@@ -1349,7 +1349,7 @@ bool CGangWars::DoesPlayerControlThisZone(CZoneInfo *pZoneInfo)
     Int32 TotalEnemyStrength = pZoneInfo->aGangStrengths[2] + pZoneInfo->aGangStrengths[0];
     Int32 PlayerStrength = pZoneInfo->aGangStrengths[1];
 
-    if (PlayerStrength != 0 && PlayerStrength >= TotalEnemyStrength)
+    if (PlayerStrength && PlayerStrength >= TotalEnemyStrength)
         return true;
     return false;
 }

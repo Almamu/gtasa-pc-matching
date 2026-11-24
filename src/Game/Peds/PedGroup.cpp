@@ -2122,7 +2122,7 @@ CTaskAllocator *CGroupEventHandler::ComputeResponseDanger(const CEvent &rEvent, 
     const int iGroupTaskType = eventDanger.GetResponseTaskType();  // unused: the switch reads it again
     CEntity *pSourceEntity = eventDanger.GetSourceEntity();
 
-    if (pSourceEntity == NULL || !pSourceEntity->GetIsTypePed())
+    if (!pSourceEntity || !pSourceEntity->GetIsTypePed())
     {
         return NULL;
     }

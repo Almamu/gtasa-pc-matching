@@ -1082,7 +1082,7 @@ CCheckpoint *CCheckpoints::PlaceMarker(uint32 nIdentifier, uint16 nType, CVector
             {
                 if (fCamRange < m_aCheckPtArray[i].m_fCameraRange)
                 {
-                    if (pCP == NULL || m_aCheckPtArray[i].m_fCameraRange > pCP->m_fCameraRange)
+                    if (!pCP || m_aCheckPtArray[i].m_fCameraRange > pCP->m_fCameraRange)
                         pCP = &m_aCheckPtArray[i];
                 }
             }
@@ -2057,7 +2057,7 @@ C3dMarker *C3dMarkers::PlaceMarker(uint32 nIdentifier, uint16 nType, CVector &ve
                 (m_aMarkerArray[i].m_nType == 0 || m_aMarkerArray[i].m_nType == 3 ||
                  m_aMarkerArray[i].m_nType == 5 || m_aMarkerArray[i].m_nType == 6))
             {
-                if (pMarker == NULL || m_aMarkerArray[i].m_fCameraRange > pMarker->m_fCameraRange)
+                if (!pMarker || m_aMarkerArray[i].m_fCameraRange > pMarker->m_fCameraRange)
                     pMarker = &m_aMarkerArray[i];
             }
         }
@@ -2624,7 +2624,7 @@ void CSpecialFX::Init()
     CTxdStore::PushCurrentTxd();
     CTxdStore::SetCurrentTxd(CTxdStore::FindTxdSlot("particle"));
 
-    if (gpFinishFlagTex == NULL)
+    if (!gpFinishFlagTex)
     {
         gpFinishFlagTex = RwTextureRead("finishFlag", NULL);
     }

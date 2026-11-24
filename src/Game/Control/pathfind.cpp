@@ -2671,7 +2671,7 @@ void CPathFind::CompleteNewInterior(CNodeAddress *pNearestExteriorNode)
         pNearestExteriorNode->SetEmpty();
     }
 
-    if (NumNodesGiven == 0)
+    if (!NumNodesGiven)
     {
         bInteriorBeingBuilt = false;
         return;

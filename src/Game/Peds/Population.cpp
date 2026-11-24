@@ -649,7 +649,7 @@ void CPopulation::RemoveSpecificDriverModelsForCar(Int32 CarMI)
 bool CPopulation::IsCorrectTimeOfDayForEffect(const C2dEffect *pEffect)
 {
     // the attractor types are literals: the DWARF has no enum for them
-    if (pEffect->attr.q.m_type == 0 || pEffect->attr.q.m_type == 1 || pEffect->attr.q.m_type == 2 ||
+    if (!pEffect->attr.q.m_type || pEffect->attr.q.m_type == 1 || pEffect->attr.q.m_type == 2 ||
         pEffect->attr.q.m_type == 8)
     {
         const int iTime = CClock::GetGameClockHours();
