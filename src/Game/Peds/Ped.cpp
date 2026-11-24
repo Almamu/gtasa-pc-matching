@@ -4286,13 +4286,12 @@ void CPed::DettachPedFromEntity()
 
 // PC has no m_pEntMagnetizeTarget, and gives the fist with GenerateOldWeaponPickup set
 CPed::CPed(uint32 pedType)
-    : m_extractedVelocity(0.0f, 0.0f),
-      m_acquaintances(),
-      m_ik(this),
-      m_nHealth(100.0f),
+    : m_nPedType(pedType),
       m_nMaxHealth(100.0f),
+      m_nHealth(100.0f),
       m_nArmour(0.0f),
-      m_nPedType(pedType)
+      m_extractedVelocity(0.0f, 0.0f),
+      m_ik(this)
 {
     SetTypePed();
     m_nPhysicalFlags.bPedPhysics = true;

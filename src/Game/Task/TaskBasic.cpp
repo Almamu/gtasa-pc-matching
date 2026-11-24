@@ -92,7 +92,6 @@ const int CTaskSimplePlayerOnFire::ms_iOnFireTime = 5000;
 CTaskSimpleStandStill::CTaskSimpleStandStill(const int iDuration, const bool bForever, const bool bTillStopped,
                                              float fIdleBlendDelta)
     : m_iDuration(iDuration),
-      m_timer(),
       m_bForever(bForever),
       m_bTillStopped(bTillStopped),
       m_fIdleBlendDelta(fIdleBlendDelta)
@@ -2653,7 +2652,6 @@ CTask *CTaskComplexUseClosestFreeScriptedAttractor::ControlSubTask(CPed *pPed)
 
 CTaskComplexUseMobilePhone::CTaskComplexUseMobilePhone(const int iDuration)
     : m_iDuration(iDuration),
-      m_timer(),
       m_bIsAborting(false),
       m_bQuit(false)
 {

@@ -1402,8 +1402,7 @@ CTaskComplexEnterCarAsDriverTimed::CTaskComplexEnterCarAsDriverTimed(CVehicle *p
     : CTaskComplex(),
       m_pTargetVehicle(pTargetVehicle),
       m_iTime(iTime),
-      m_iMoveState(PEDMOVE_RUN),
-      m_timer()
+      m_iMoveState(PEDMOVE_RUN)
 {
     if (m_pTargetVehicle)
         REGISTER_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
@@ -1469,8 +1468,7 @@ CTaskComplexEnterCarAsPassengerTimed::CTaskComplexEnterCarAsPassengerTimed(CVehi
       m_iTime(iTime),
       m_iTargetSeat(iTargetSeat),
       m_bCarryOnAfterFallingOff(bCarryOnAfterFallingOff),
-      m_iMoveState(PEDMOVE_RUN),
-      m_timer()
+      m_iMoveState(PEDMOVE_RUN)
 {
     if (m_pTargetVehicle)
         REGISTER_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
@@ -1931,7 +1929,6 @@ CTask *CTaskComplexEnterBoatAsDriver::CreateSubTask(const int iSubTaskType) cons
 
 CTaskComplexStealCar::CTaskComplexStealCar(CVehicle *pTargetVehicle)
     : m_pTargetVehicle(pTargetVehicle),
-      m_timer(),
       m_pOriginalDriver(NULL)
 {
     if (m_pTargetVehicle)
@@ -2769,8 +2766,7 @@ CTask *CTaskComplexLeaveCarAndFlee::CreateSubTask(const int iSubTaskType) const
 CTaskComplexScreamInCarThenLeave::CTaskComplexScreamInCarThenLeave(CVehicle *pTargetVehicle, const int iTargetDoor)
     : CTaskComplex(),
       m_pTargetVehicle(pTargetVehicle),
-      m_iTargetDoor(iTargetDoor),
-      m_timer()
+      m_iTargetDoor(iTargetDoor)
 {
     if (m_pTargetVehicle)
         REGISTER_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
