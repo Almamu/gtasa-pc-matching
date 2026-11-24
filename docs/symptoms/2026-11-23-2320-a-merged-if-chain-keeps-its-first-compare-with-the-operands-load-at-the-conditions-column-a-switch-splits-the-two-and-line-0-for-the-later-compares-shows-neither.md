@@ -51,13 +51,14 @@ on a register operand in space-indented functions, with their case bodies to the
 if-chains has a real switch's layout either, apart from sites already worked or explained: GenerateOneRandomCar's 1165
 (swi2), GetCameraAvoidVehicle (above), IsEntityPointerValid (a switch on both sides, a false hit) and
 ScanToGrabSectorList's 3239 and 3289, which carry RV notes. Three hits are leading-operator continuation lines, not
-switches, and are leads for layout:
+switches, and were left as leads for layout:
 
 - `CAEPedAudioEntity::Service` (4e2ee0): a merged compare (`cmp r2, #0x9`) at 454:2, the start of a continuation
   line below 453;
 - `CPhysical::ApplyCollisionAlt` (544d50): `cmp r1, #0x5` at 2761:5, the continuation line of a bike-and-status test;
 - `CTaskSimplePlayerOnFoot::PlayerControlZelda` (6883d0): one `if` with leading `&&` lines from 1520 to 1523, whose
-  camera-mode `||` chain is the jump table at 1524:2 (`subs r0, #0x7; cmp r0, #0x2c; bhi`).
+  camera-mode `||` chain is the jump table at 1524:2 (`subs r0, #0x7; cmp r0, #0x2c; bhi`). lds21 (#4000) has since
+  made it one test, the camera modes joined to the jump test's condition (TaskPlayer.cpp:1342-1350).
 
 swm's kit and outputs are in `~/.cache/gtasa-pc/fm/swm/` (`kit/scanm.py`, `view.py`, `rows.py`, `README.txt`;
 `scanm.tsv`). lds20's #3976 body says that a real switch splits the load from the compares, while the merged chain

@@ -72,10 +72,16 @@ both), so Camera's keys don't move. It also removed train.cpp's three unbacked c
 (Camera.cpp:4906, 4908, 5139; train.cpp:767, 1714, 1728 on main a116e1676). crX's cwprobe kept every fragile
 function at 0, and Camera's room stayed -12..+0.
 
-A lead cpy didn't try is General.h's int `GetRandomNumberInRange`, `return min + (int32)(num * (max - min));`
-(General.h:43). In CHandShaker's inlined copy, libGTASA's general.h:145 has the `subs` of `max - min` at :28, its
-conversion at :23, the `vmul` at :21 and the float-to-int conversion at :16. Two tabs and `return min + ` put the
-bracket at 16, and with no cast the `*` at 21 and the `(` of `(max - min)` at 23. The cast would put each of those 7
-columns further right. Removing it would be -1 in every unit that reads General.h, a payment for every unit at once.
-It needs a splice of the header and a measurement of every unit first. cpy's table of every cast in the 15 fragile units
-is `~/.cache/gtasa-pc/fm/cpy/casts.jsonl`, and the verdicts are in `cls-cam.jsonl` and `cls-rest.jsonl` there.
+cpy left one lead, and it turned out the other way. General.h's int `GetRandomNumberInRange` had `return min +
+(int32)(num * (max - min));`. In CHandShaker's inlined copy, libGTASA's general.h:145 has the `subs` of `max - min` at
+:28, its conversion at :23, the `vmul` at :21 and the float-to-int conversion at :16 (re-read). cpy read those as the
+cast-free `min + (num * (max - min))` two tabs in, which would have made removing the cast a -1 payment in every unit
+that reads General.h. gnr (#4004) spliced each candidate into Android's General.h. The header is indented one tab, so
+:16 is the bracket after a 7-character cast in `\treturn (int32)(num * (max - min)) + min;`, and the cast-free text
+makes the add a float one (`vadd`, then `cmp #2`), which isn't libGTASA's code. So the cast is backed, and only its
+place changed: the return is now the cast first and `+ min` last (General.h:46), with the same symbols and bytes. Where
+dropping a cast changes the arithmetic, a column fit can't rule the cast out, so check the code as well. gnr fixed the
+`is_cast()` gap above in a private copy of the counter (crY2), not in tools/.
+
+cpy's table of every cast in the 15 fragile units is `~/.cache/gtasa-pc/fm/cpy/casts.jsonl`, and the verdicts are in
+`cls-cam.jsonl` and `cls-rest.jsonl` there.

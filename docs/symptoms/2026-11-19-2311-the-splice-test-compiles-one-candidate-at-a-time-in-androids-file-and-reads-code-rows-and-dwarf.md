@@ -81,11 +81,7 @@ differed was rck's own DoTailLightEffect text, which #3959 had already fixed. Fo
   `CCam::Process_M16_1stPerson` the PC body's mouse and sniper code can't compile there, and in `CCam::Process`
   (526fc0) spl spliced only our declaration lines, keeping Android's `Multiplier` line, which PC has none of.
   libGTASA's `Length`, `SpeedX` and `SpeedY` (DIEs on 515 and 516) are 0 from +0x5a. The landed declarations give
-<<<<<<< HEAD
   that, and the parent's didn't (Camera.cpp:12342-12344).
-=======
-  that, and the parent's didn't (Camera.cpp:12339-12341).
->>>>>>> origin/main
 - **Where mobile or PC code elsewhere in the function makes the bytes differ, map libGTASA's offsets onto ours
   through the instruction alignment**, and judge the first constant range's start by the statement in front of it, not
   by its raw offset.

@@ -167,17 +167,12 @@ The plain initialisers were `FlyAIPlaneInCertainDirection`'s `HeightDiff = 50.0f
 `ProcessVehicleRoadNoise`'s `fLinearVolume = 0.0f` and `fMaxVolume = -100.0f` (5200 and 5201, both from +0xe),
 `C3dMarkers::PlaceMarker`'s `bFoundWaterHeight = false` (3237, 0 from +0x20) and `CWeapon::FireAreaEffect`'s
 `fShotHeading = 0.0f` (2198, 0 over [+0x26,+0x2b4)) (carctrl.cpp:872, roadblocks.cpp:332,
-<<<<<<< HEAD
 AEVehicleAudioEntity.cpp:2869-2870, specialfx.cpp:2017, Weapon.cpp:1745). `fMaxVolume`'s last range (-12.0f) starts
-=======
-AEVehicleAudioEntity.cpp:2869-2870, specialfx.cpp:2015, Weapon.cpp:1745). `fMaxVolume`'s last range (-12.0f) starts
->>>>>>> origin/main
 at +0x1ce in libGTASA and 12 bytes later in the splice with or without the change, so that entry stays apart. The
 leads are in `~/.cache/gtasa-pc/fm/cro4-result.txt`. `ReportCollision` (4dba10) is tagged #3547, and there
 libGTASA's `bBottomedOut` = 1 and `SurfaceB` = 0x43 both start at +0x22c, so a placement that gives both might pay that
 tag. `StreamZoneModels`' `i`, garages' `C` and `NumCarsInGarage`, `DrawFadeState`'s `state` and `timer`,
 `CalculateNewVelocity`'s `fRate` and the CustomBuilding pipelines' `passMask` stay undetermined.
-<<<<<<< HEAD
 
 **The fifth round (flt, #3982, and lds20, #3976): mobile bodies matched by instruction.** flt took the constant
 initialisers the earlier rounds skipped in the fleet's folders (Vehicles, Task, Peds). In a function whose r15c code
@@ -203,13 +198,15 @@ gives no range, the initialiser is backed. Each list and start instruction below
   the first call after the prologue (71:2), and then R6. The splice of `int BytesRead = 0;` gives that list and the
   parent's text doesn't (AudioEngineInit_overlay.cpp:452).
 
-flt also left a lead on cro4's `FlyAIPlaneInCertainDirection` (423000). `HeightDiff` (10579) is 50.0f over
-[+0x300,+0x33e), and the first row after the DIE is the `vcmpe` of `Speed < TakeOffSpeed` at 10583:7, four lines down.
-Ours has that test five lines after the declaration, with `HeightDiff = 50.0f;` again at the top of the takeoff arm
-(carctrl.cpp:872-877). A splice with the arm's assignment dropped gives the same list, so the list doesn't back that
-second store
+cro5 (#3996) has since matched more mobile-body ranges by instruction (`fRelativeFrequency`, three `fStalledVolume`
+stores, `fKnockDownForce`, `RandomPedIndex`, `fPow` and `PitchForSlope`'s angles), and is for the next write-up.
+
+flt also left a lead on cro4's `FlyAIPlaneInCertainDirection` (423000), and aud38 (#3993) has since landed it.
+`HeightDiff` (10579) is 50.0f over [+0x300,+0x33e), and the first row after the DIE is the `vcmpe` of `Speed <
+TakeOffSpeed` at 10583:7, four lines down. Ours had that test five lines after the declaration, with `HeightDiff =
+50.0f;` again at the top of the take-off arm. A splice with the arm's assignment dropped gives the same list, so the
+list never backed that second store
 ([11-19-2311](2026-11-19-2311-the-splice-test-compiles-one-candidate-at-a-time-in-androids-file-and-reads-code-rows-and-dwarf.md)).
-Only the line count speaks against it, which is weak evidence on its own. The bare-declaration locals flt landed are in
+It has no row either, and only the layout without it puts the test four lines down, so aud38 dropped it with the same
+bytes (carctrl.cpp:875-879). The bare-declaration locals flt landed are in
 [11-23-1817](2026-11-23-1817-a-row-on-a-locals-dwarf-line-with-its-value-set-there-is-an-initialiser-at-the-use-no-row-there-is-a-bare-declaration-and-the-columns-decide.md).
-=======
->>>>>>> origin/main
