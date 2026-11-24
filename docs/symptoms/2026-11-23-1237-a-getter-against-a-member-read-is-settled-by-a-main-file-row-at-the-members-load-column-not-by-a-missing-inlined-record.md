@@ -30,7 +30,7 @@ way, all with the same bytes:
   is still a switch.
 
 A missing record is still evidence for a store, which can't disappear under CSE. `CPed::ProcessEntityCollision`
-(5e2530, Ped.cpp:2099): libGTASA's line 4055 has records for `GetPosition`, `operator*` and `operator-`, and none for
+(5e2530, Ped.cpp:2101): libGTASA's line 4055 has records for `GetPosition`, `operator*` and `operator-`, and none for
 `CColPoint::SetPosition`. Our `SetPosition(...)` added one, so the steep-slope store is written out as
 `aColPoints[nNoOfCollisions].m_vecPosition = ...`. The `GetNormal()` reads around it have only one record between
 them, at 4050. The rest are CSE drops, so those reads stay undetermined.
@@ -96,5 +96,5 @@ Vector.h row, with no Bike.cpp row at all. `CAutomobile::SetUpWheelColModel` (6a
 [r6, #92]`) five times, each on a line-0 row (Automobile.cpp:0:9 and 0:10). With `pModelInfo->m_wheelScale` the
 splice puts a load row at the member's column (Bike's :51 and :53), leaves an inlined-call residual, and misses
 Automobile's five line-0 rows. `0.5f*pModelInfo->GetWheelScale(true)` (and `false` for the rear) gives every row,
-line-0 row and inlined record of both functions, with the same bytes (Bike.cpp:2835, 2848; Automobile.cpp:1387). So
+line-0 row and inlined record of both functions, with the same bytes (Bike.cpp:2835, 2848; Automobile.cpp:1385). So
 a line with only the operator's row and line-0 rows on its repeated loads used the accessor.

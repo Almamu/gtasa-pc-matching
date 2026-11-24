@@ -14,13 +14,13 @@ is at :36 (gnr's order, in
 [the casts file](2026-11-23-2320-every-c-style-or-named-cast-costs-its-unit-one-symbol-wherever-its-parsed-a-functional-cast-costs-none-and-libgtasas-conversion-column-shows-whether-the-cast-was-written.md)).
 Each instance below was re-read:
 
-- **A nonzero `min` is the call's own, and its add is inside the inline.** `CTaskSimpleDuck::RestartTask` (692390)
-  has min 1000 and max 2500 on call line 1810, and its `add.w r0, r0, #0x3e8` is on general.h:145:36. So the call was
-  `GetRandomNumberInRange(1000, 2500)`, where ours is `GetRandomNumberInRange(0, 1500) + 1000` (TaskSecondary.cpp:809;
-  rnd changes it). `CStreaming::StreamPedsForInterior` (40bbb0) has min -3 and max 3 on call line 6513, the add inside
-  the inline, and the main-file subtract at 6513:36. acx (#4031) made ours `IndexHusband -
-  CGeneral::GetRandomNumberInRange(-3, 3)`, Android's text (streaming.cpp:3710). The old `IndexHusband + 3 - ...(0,
-  6)` put a main-file `+` where libGTASA has the inline's.
+- **A nonzero `min` is the call's own, and its add is inside the inline.** `CTaskSimpleDuck::RestartTask` (692390) has
+  min 1000 and max 2500 on call line 1810, and its `add.w r0, r0, #0x3e8` is on general.h:145:36. So the call was
+  `GetRandomNumberInRange(1000, 2500)`, which rnd wrote in place of our `GetRandomNumberInRange(0, 1500) + 1000`
+  (TaskSecondary.cpp:809). `CStreaming::StreamPedsForInterior` (40bbb0) has min -3 and max 3 on call line 6513, the add
+  inside the inline, and the main-file subtract at 6513:36. acx (#4031) made ours `IndexHusband -
+  CGeneral::GetRandomNumberInRange(-3, 3)`, Android's text (streaming.cpp:3710). The old `IndexHusband + 3 - ...(0, 6)`
+  put a main-file `+` where libGTASA has the inline's.
 - **`min` 0 where our call folds in a constant means the constant was added outside the call,** on a main-file row,
   and that row's column gives the order. `BreakObject_c::DoCollisionResponse` (59de40) has min 0 and max 32 on call
   line 1118, no add on general.h:145:36, and `adds r0, #0x20` at 1118:24 just before the store at 1118:19. That's
@@ -28,15 +28,15 @@ Each instance below was re-read:
   Ours had `(32, 64)`, and Android's `GetRandomNumberInRange(0, 32) + 32` puts the add at :70. rnd found four more
   this way:
   - `Interior_c::Shop_PlaceEdgeUnits` (599dc0): min 0, max 3, `adds r0, r1, #0x2` at 160:16, the line where `len`'s
-    DIE is. Only `\tint32 len = 2 + ` reaches :16 (ours is `GetRandomNumberInRange(2, 5)`, InteriorShop.cpp:76).
+    DIE is. Only `\tint32 len = 2 + ` reaches :16 (InteriorShop.cpp:76, which was `GetRandomNumberInRange(2, 5)`).
   - `WaterCreatureManager_c::GetRandomWaterCreatureId` (6e4040): min 0, max 2 on call line 639, `adds r0, #0x3` at
-    639:24, which is the 13 columns of `WC_JELLYFISH1` after `\t\treturn `. Ours is
+    639:24, which is the 13 columns of `WC_JELLYFISH1` after `\t\treturn `. It was
     `GetRandomNumberInRange(WC_JELLYFISH1, WC_TURTLE)` (WaterCreatures.cpp:401).
   - `CTaskSimplePlayHandSignalAnim::StartAnim` (61af60): min 0, max 5, `add.w r6, r0, #0x140` at 605:62, and the DWARF
     declares `randBodyAnimId` on 605. With `\tAnimationId randBodyAnimId = (AnimationId)(` in front, only
-    `ANIM_HANDSIGNAL1 + ...` puts the `+` at :62. Ours, call first, puts it at :84 (TaskAnims.cpp:466).
+    `ANIM_HANDSIGNAL1 + ...` puts the `+` at :62. Ours had the call first, which puts it at :84 (TaskAnims.cpp:466).
   - `CTaskComplexUseAttractor::CreateNextSubTask` (632730) goes the other way: min 1 and max 51 on call line 3278,
-    where ours is `GetRandomNumberInRange(0, 50)` and `iMoney = iRandom * 20 + 20` (TaskBasic.cpp:1426-1427). rnd's
+    where ours was `GetRandomNumberInRange(0, 50)` and `iMoney = iRandom * 20 + 20` (TaskBasic.cpp:1426-1427). rnd's
     `(1, 51)` and `iRandom * 20` give `iRandom` no location, as libGTASA's DIE on 3278 has none, and put the iMoney
     line at one offset.
 
@@ -57,5 +57,4 @@ original wrote. Leads that stay: `BreakObject_c::SetBreakInfo` (59d7f0) has min 
 20 columns after the store's `=` at :23, so the constant came first under a 20-character spelling nothing names (and
 its splice isn't byte-identical); `GeneratePlateText` has min 0 in all seven calls, with the add and store on the next
 line. rnd's scanner is `~/.cache/gtasa-pc/fm/rnd/scan/` (`dwinl.py`, `pair.py`), and its table is
-`~/.cache/gtasa-pc/fm/rnd-result.txt`. rnd's PR #4049 was still open when this was written, so the TaskSecondary,
-InteriorShop, WaterCreatures, TaskAnims and TaskBasic lines above still have our old forms on main.
+`~/.cache/gtasa-pc/fm/rnd-result.txt`. All six statements above changed with the same bytes.

@@ -183,7 +183,7 @@ gives no range, the initialiser is backed. Each list and start instruction below
 
 - `CAutomobile::VehicleDamage` (6a7650): `fSideForce` (2917) and `fSideOffset` (2918) are const 0 from +0x59a, the
   `sub.w r0, r8, #0x1` that starts the switch on 2921:4. The splice of `= 0.0f` on both starts them at the same
-  instruction (+0x592 there), and the old text gave no constant range (Automobile.cpp:2944-2945). libGTASA's body is
+  instruction (+0x592 there), and the old text gave no constant range (Automobile.cpp:2942-2943). libGTASA's body is
   3,860 bytes and the splice's 3,764.
 - `CBike::ProcessAI` (6bc930): `fLeanForce` (3409) is const 0 from +0x2d8, the `addw r2, r4, #0x664` on 3410:21 right
   after the `ProcessControlInputs` call. The splice of `= 0.0f` starts it at the same instruction (+0x3d2 there),

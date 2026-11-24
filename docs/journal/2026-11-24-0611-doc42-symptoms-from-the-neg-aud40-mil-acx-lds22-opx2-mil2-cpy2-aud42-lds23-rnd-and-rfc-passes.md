@@ -2,16 +2,18 @@
 
 **Done:** I wrote up the rules from our neg #4022, aud40 #4025, mil #4028, acx #4031, aud41 #4032 (its base
 initializer was already in doc41's file; aud42 refines it), lds22 #4034, opx2 #4037, mil2 #4042, cpy2 #4043, aud42
-#4047 and lds23 #4048, from rnd's #4049, which was still open, and from rfc, which opened no PR but fixed the splice
-kit. Almamu's own passes (fma's ruling conversions, fin's link7) aren't here. The branch is main 4365b7fd8.
+#4047 and lds23 #4048, from rnd's #4049, and from rfc, which opened no PR but fixed the splice
+kit. Almamu's own passes (fma's ruling conversions, fin's link7) aren't here. The branch started from main 4365b7fd8,
+and origin/main dbc567ae3 is merged in (#4049 to #4052). lds24's #4051, sjc's #4050 and cln's #4052 landed too late
+for this pass; only lds24's landing of opx2's leads is mentioned.
 
 I re-read every libGTASA row I cite with Android's `tools/lines.py --cols` (outputs in
 `~/.cache/gtasa-pc/fm/doc42/lines/`) and every location list, constant and DIE with doc38's `bvloc.py`. Constructor
 decl lines and the Trailer constants came from the DWARF dump itself, and the one inlined `CTaskSimpleStandStill`
-copy I cite was found with `llvm-addr2line -i`. Every line of ours I cite is as it is on main 4365b7fd8. In the files
+copy I cite was found with `llvm-addr2line -i`. Every line of ours I cite is as it is on main dbc567ae3. In the files
 doc41 had re-pointed to f59f53209, the older cites were moved with doc41's `repoint2.py`, and my own new cites were
-kept out of it. Two it couldn't map (comment blocks that fma's ruling commits changed) I moved by hand. rnd's five
-changed lines aren't on main yet, so its file says which lines still have the old forms.
+kept out of it. Two it couldn't map (comment blocks that fma's ruling commits changed) I moved by hand. After merging
+dbc567ae3, every cite in the touched files was moved again from 4365b7fd8, and rnd's landed lines were checked.
 
 New files:
 
@@ -56,7 +58,5 @@ line says such tags are history and the evidence is a way to read the original. 
   CTaskComplexReactToAttack's list has one `strd` for two members at 4914, which I didn't map to members.
 - The ProcessPlayerJet range that rfc's proper splices are compared with starts at +0xe6 in libGTASA, not doc41's
   +0x3a0, which belongs to another function.
-- No line of ours that I cite moved between this pass and main 4365b7fd8, except doc41's older cites above.
 
-**Next:** rnd's #4049 lines once it merges (TaskSecondary.cpp:809, InteriorShop.cpp:76, WaterCreatures.cpp:401,
-TaskAnims.cpp:466, TaskBasic.cpp:1426-1427). Then whatever our passes land next.
+**Next:** sjc's #4050, lds24's #4051 and cln's #4052, and whatever our passes land next.

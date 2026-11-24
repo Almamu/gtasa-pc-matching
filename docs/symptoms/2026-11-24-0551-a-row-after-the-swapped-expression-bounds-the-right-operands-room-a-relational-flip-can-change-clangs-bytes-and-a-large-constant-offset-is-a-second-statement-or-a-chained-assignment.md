@@ -47,6 +47,7 @@ compound assignments and the chained CVector assignment.
 What doesn't fit: of opx's 557 lines whose inversion fits no single rewrite, 150 are multi-line statements, 83 are
 `&&`/`||` chains where a later arm's branch row sits at the condition's start (codegen, not operand order), 55 have two
 or more calls, and 209 are other shapes. The one-column FIT-AMBIG swaps that spacing explains stay as they are. The
-leads (AEGlobalWeaponAudioEntity's `1.25f * gfRocketFrequencyVariations[...]`, AEWeather's line break, Ped's
-`CurrentHeading` return) are in `~/.cache/gtasa-pc/fm/opx2-result.txt`, and the kit (`amb.py`, `rows2.py`,
-`compound.py`) is `~/.cache/gtasa-pc/fm/opx2/kit/`.
+leads are in `~/.cache/gtasa-pc/fm/opx2-result.txt`, and the kit (`amb.py`, `rows2.py`, `compound.py`) is
+`~/.cache/gtasa-pc/fm/opx2/kit/`. lds24 (#4051) has since landed six of them (AEGlobalWeaponAudioEntity's `1.25f *
+gfRocketFrequencyVariations[...]`, AEWeather's `20.0f *` before its Log10, Ped's `CurrentHeading` return, Wanted's
+`MAX`, PostEffects' `fShiftTweak` and a TaskGoTo zero test).
