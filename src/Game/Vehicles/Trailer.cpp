@@ -89,11 +89,11 @@ void CTrailer::ProcessControl()
     {
         if (m_fSupportExtension > 0.1f)
         {
-            m_fSupportExtension = CMaths::Min(1.0f, m_fSupportExtension + CTimer::GetTimeStep() * TRAILER_SUPPORT_EXTENSION_RATE);
+            m_fSupportExtension = CMaths::Min(1.0f, m_fSupportExtension + TRAILER_SUPPORT_EXTENSION_RATE * CTimer::GetTimeStep());
         }
         else
         {
-            m_fSupportExtension += CTimer::GetTimeStep() * TRAILER_SUPPORT_WAIT_EXTENSION_RATE;
+            m_fSupportExtension += TRAILER_SUPPORT_WAIT_EXTENSION_RATE * CTimer::GetTimeStep();
         }
 
         m_nNoOfStaticFrames = 0;

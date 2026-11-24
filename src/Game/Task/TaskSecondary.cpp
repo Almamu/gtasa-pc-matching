@@ -124,10 +124,10 @@ AnimationId CTaskSimpleFacial::GetAnimId(int32 type)
 }
 
 CTaskComplexFacial::CTaskComplexFacial()
-    : CTaskComplex(),
-      m_request(-1),
-      m_request2(-1)
+    : CTaskComplex()
 {
+    m_request = -1;
+    m_request2 = -1;
     m_chews = CGeneral::GetRandomNumberInRange(0, 100) > 70;
     m_talkingLastFrame = false;
     m_stopAll = false;
@@ -300,18 +300,18 @@ CTaskSimpleHoldEntity::CTaskSimpleHoldEntity(CEntity *pEntity, const CVector *pV
                                              uint8 nOrientateFlags, AnimationId nAnimId, AssocGroupId nAnimGroup,
                                              bool bDontDropWhenAnimDone)
     : CTaskSimple(),
+      m_bIsFinished(false),
       m_pHoldEntity(pEntity),
       m_vecAttachOffset(0.0f, 0.0f, 0.0f),
       m_nBoneId(nBone),
       m_nOrientateFlags(nOrientateFlags),
       m_nAnimId(nAnimId),
       m_nAnimGroup(nAnimGroup),
-      m_pAnimBlock(NULL),
-      m_pAnimHierarchy(NULL),
-      m_bIsFinished(false),
-      m_bIsFirstTime(true),
       m_bDontDropWhenAnimDone(bDontDropWhenAnimDone),
-      m_pAnim(NULL)
+      m_pAnimHierarchy(NULL),
+      m_pAnimBlock(NULL),
+      m_pAnim(NULL),
+      m_bIsFirstTime(true)
 {
     if (pVecOffset)
         m_vecAttachOffset = *pVecOffset;

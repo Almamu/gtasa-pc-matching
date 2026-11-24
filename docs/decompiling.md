@@ -4160,6 +4160,52 @@ event.cpp's `.bss` from source (docs/data-left.md; the original's section starts
   precompiled header its `CCredits::bCreditsGoing` comes last in its `.bss` whatever is defined around it, where the
   original has it at c6e97c, right after `CreditsStartTime`. Under `--emulate-order --emulate-copies` the `.bss` is the
   original's up to event.cpp's.
+- *event.cpp's `.bss` is that of the unit that makes the precompiled header (fin).* `/Yc` compiles its own unit
+  without the precompiled header, so its `.bss` follows the buckets: event.cpp compiled `/Yc` gives GA, MIN, 1_50,
+  100_3_6, GV, G_fGravity, the original's. That holds for `/Yc` with no name through a `#pragma hdrstop` as its first
+  line (after the forced include, as build.py's own unit is) and for `/Yc` of the header's name.
+  - *No source arrangement under `/Yu` can give it.* event.cpp's initialisers (855e40-855ee0, matched) run in the
+    definition order MIN, 1_50, 100_3_6, GA, G_fGravity, GV, and `/Yu` lays the six out in their definition order.
+  - *Measured, not landed:* event.cpp compiled `/Yc`, Android's `RwInt32 LastFiveKeyPresses[5]` (event.cpp:6, libGTASA
+    a88780, unread) after its includes, asm/'s bss/00c8cdbc file and event.csv's six `__local_` aliases removed, a
+    config/data row at c8cdb8 (48 bytes, `?LastFiveKeyPresses@@3PAHA`), and WeaponInfo.cpp's room 9488. build.py
+    matches, and `link7.py --emulate-order --emulate-copies --compare` then has no drift point but MD5Init's first
+    row: `.bss` all of it at the original's addresses. The precompiled header event.cpp makes is the build's:
+    PedGroup.cpp, entryexits.cpp, ColStore.cpp, Clock.cpp, fluff.cpp and osw.cpp compiled `/Yu` of it have the same
+    sections as build.py's objects, debug sections aside.
+  - *It isn't a separate project.* event.obj is in the game's own run of objects, between WeaponInfo.obj and
+    protCheck.obj, with osw.obj after it (win/'s three, then RenderWare). LINK puts every object on its command line
+    ahead of every library member, so event.obj was one of the game link's own objects. A static library's would
+    be a member, pulled after all of them. Its neighbours were built `/Yu`, too: osw.cpp's 46 `.bss` symbols and
+    protCheck.cpp's say so (pch4).
+  - *What it fits is the one file of a project with a precompiled header that makes it.* VS.NET 2002 gives that
+    file "Create Precompiled Header" (`/Yc`) and every other "Use" (`/Yu`). It is a property of that file in the
+    .vcproj, but every project with a precompiled header has exactly one, and build.py's today is a unit of its own
+    (`PCH_UNIT`, ide/vs2002/precompiled.cpp). Nothing says why the original's was event.cpp.
+  - *Proposed, for the maintainer:* build.py makes the game's C++ precompiled header from src/Game/win/event.cpp,
+    with `#pragma hdrstop` as its first line, by `/Yc` with no name, and that compile is event.obj. The C header
+    stays made from build.py's own unit. gen-ide's vs2002 game.vcproj then gives event.cpp "Create" in place of
+    precompiled.cpp. Then event.cpp's `.bss` comes from source as above. If the precompiled header's cache key
+    shouldn't include event.cpp (an edit to it would recompile every game file), build.py can keep making the
+    shared one from `PCH_UNIT` and compile event.cpp `/Yc` into a header of its own, the same text with the same
+    result. The measurement is the branch `fin-event-yc`, which has no pull request: it compiles event.cpp `/Yc`
+    through an environment variable, for the measurement only.
+- *LIBCMT's 2 bytes, what would give them (fin).* strupr.obj's and mbtoupr.obj's `.text` are COMDATs (LIBCMT is
+  built `/Gy`): flags 60101020, 1-aligned. strupr.obj's code ends at 8370ce, which is 2-aligned, so mbtoupr.obj's
+  code comes at 8370d0 only if its `.text` is 4-, 8- or 16-aligned, or if something with an empty `.text` aligned
+  that way loads between the two. Neither can come from the game's side:
+  - LINK lays out every object of its command line ahead of every library member, so no object of the game's can
+    sit between two of LIBCMT's members.
+  - The two load in one search of LIBCMT: `_strupr` is in the unresolved list ahead of chdir.obj's `__mbctoupper`,
+    which chdir.obj (loaded just before) put at its end. For a member to load between them, a name between those two
+    in the list would have to be one LIBCMT defines in a member with an empty, 4- to 16-aligned `.text` and nothing
+    the original lacks. huge.obj and atlssup.obj are the only such members, and they're ruled out (lnk8).
+  - `/ORDER` takes COMDATs, but it puts what it names first in `.text`, not between two members. `/ALIGN`,
+    `/MERGE` and `/SECTION` work on output sections, not on input sections.
+  So what's needed is another build of a member: a mbtoupr.obj whose `.text` is 4- to 16-aligned (or a strupr.obj
+  with 2 more bytes in its section), from a LIBCMT that isn't the VS.NET 2002 installer's. The one stand-in that
+  would work in link7.py is a copy of LIBCMT.LIB with mbtoupr.obj's alignment bits set to 4. That's an edit of a
+  library, not a build of one, so it's for the maintainer to decide on.
 - *LNK4078 on replay.obj* (`multiple '.text'/'.debug' sections found with different attributes`) is `--emulate-copies`'
   own: it marks `ScaleAllForced`'s COMDAT and its associative `.debug$F` `IMAGE_SCN_LNK_REMOVE` (0x800), so their
   flags differ from the object's other `.text` and `.debug$F`. The real objects' flags all agree, a plain link and

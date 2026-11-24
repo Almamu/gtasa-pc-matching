@@ -681,7 +681,8 @@ Int8 CRunningScript::ProcessCommands2500To2599(Int32 CurrCommand)
         return 0;
     case COMMAND_CREATE_CAR_GENERATOR_WITH_PLATE:
     {
-        // FAKEMATCH (#3818): libGTASA's DWARF declares CustomPlateString (606) in the inner block, after the
+        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3818).
+        // libGTASA's DWARF declares CustomPlateString (606) in the inner block, after the
         // CreateCarGenerator call, as Android's text has it; declared there, cl 13's frame is 36 bytes off from +17
         Char CustomPlateString[9];
         CollectParameters(12);
