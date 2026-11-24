@@ -14,3 +14,7 @@ the build matches (the decompiling.md row on `build/doesnt-match`), and here it 
 declarations. Main's own Camera.cpp matched, so the
 Camera.cpp hunks were taken out of #3587 (crJ measured them later, #3596). A later `build.py` that matches writes the
 file again.
+
+acc2 (#3994) met it while measuring two friends that cost Stats.cpp a symbol. The build differed at 55a780 and 51a740,
+and a later try-func's "0 failed" compared against that failed build, so it meant nothing until the compact exe was
+copied back (or a build matched again).

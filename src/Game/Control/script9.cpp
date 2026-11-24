@@ -892,7 +892,8 @@ void CTheScripts::ProcessAllSearchLights()
     }
 }
 
-// FAKEMATCH (#2933): vecSearchLightSource is declared with the function's other locals, where libGTASA's DWARF has it in
+// Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2933).
+// vecSearchLightSource is declared with the function's other locals, where libGTASA's DWARF has it in
 // the pLightSource arm's block (script9.cpp:734, with the row's initialiser). Declared in that block, either with the
 // initialiser or declared and then assigned, cl stores its z before reading pLightSource's matrix pointer and x and y
 // after it (15 bytes, 5 masked instructions). The arms' order is the bytes' (libGTASA's rows put the pLightSource arm
@@ -1120,7 +1121,8 @@ Int8 CRunningScript::ProcessCommands1600To1699(Int32 CurrCommand)
         const int iPedID = ScriptParams[0];
         pPed = CPools::GetPedPool().GetAt(iPedID);
 
-        // FAKEMATCH (#3818): libGTASA's location list starts iProgress at a constant -1 right after its declaration
+        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3818).
+        // libGTASA's location list starts iProgress at a constant -1 right after its declaration
         // (1634, +0x16b6), which Android's `int iProgress = -1;` with a single `iStage !=` test reproduces under r15c;
         // this if/else gives no constant range there. That form (without mobile's null test) is 4848 bytes off from
         // +0x33 under cl 13

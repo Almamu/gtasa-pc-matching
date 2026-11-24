@@ -65,8 +65,8 @@ objects. ord3's `sweep.py` gives 516 in the game's 366 cl 13 units.
     100_3_6, GA, G, GV, MIN. With both headers precompiled, none of the six is in its `.bss`, because it reads none of
     them. No include order gives GA first and GV before G.
   - *Its `.bss`.* It holds only those six of ours, so nothing else in the unit can confirm it either way.
-  - *What it suggests.* The original's event.obj was compiled without the precompiled header. It's the
-    skeleton's event handler (RsEventStatus, skeleton.h) in win/. osw.cpp is in win/ too, and its 46 symbols do say `/Yu`.
+  - *What it suggests.* The original's event.obj was compiled without the precompiled header. It's the skeleton's event
+    handler (RsEventStatus, skeleton.h) in win/. osw.cpp is in win/ too, and its 46 symbols do say `/Yu`.
   - That's one object in 366, and the build won't get a per-file setting for it.
 - **The function order says less about the content, and nothing about `/Yu`.** *empty* comes out at 559 as the
   sources are, but the sources were ordered under the list. `reorder.py --dry-run` under *empty*, with try-func's

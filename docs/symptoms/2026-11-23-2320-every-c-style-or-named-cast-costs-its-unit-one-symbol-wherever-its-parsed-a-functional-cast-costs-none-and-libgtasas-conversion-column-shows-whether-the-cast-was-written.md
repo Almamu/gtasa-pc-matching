@@ -69,7 +69,7 @@ cpy listed 1,086 casts in the 15 fragile units and classified the 157 that aren'
 cpy landed the backed `(float)nd` and took the tag off it. It paid for it by removing CHandShaker's `(int32)`: no
 Camera.cpp key lies between the two (gHandShaker is declared above both, and ArrestCamOne's `"BUSTED"` literal is below
 both), so Camera's keys don't move. It also removed train.cpp's three unbacked casts, all with the same bytes
-(Camera.cpp:4906, 4908, 5139; train.cpp:767, 1714, 1728 on main dfa9bbb28). crX's cwprobe kept every fragile
+(Camera.cpp:4906, 4908, 5139; train.cpp:767, 1715, 1729 on main f59f53209). crX's cwprobe kept every fragile
 function at 0, and Camera's room stayed -12..+0.
 
 cpy left one lead, and it turned out the other way. General.h's int `GetRandomNumberInRange` had `return min +
@@ -81,7 +81,12 @@ that reads General.h. gnr (#4004) spliced each candidate into Android's General.
 makes the add a float one (`vadd`, then `cmp #2`), which isn't libGTASA's code. So the cast is backed, and only its
 place changed: the return is now the cast first and `+ min` last (General.h:46), with the same symbols and bytes. Where
 dropping a cast changes the arithmetic, a column fit can't rule the cast out, so check the code as well. gnr fixed the
-`is_cast()` gap above in a private copy of the counter (crY2), not in tools/.
+`is_cast()` gap above in a private copy of the counter, not in tools/: `~/.cache/gtasa-pc/research/crY2/`
+(README-crY2.txt). It reads the type names from the headers (src/, the RW SDK's d3d9 headers and the DX9, Platform SDK
+and CRT typedefs, 25,212 names) and from each file's own typedefs, and no longer counts `if (CClass::flag)` or an
+`if (`/`while (` bracket as a cast. That prices 1,741 more casts over src/, and its key moves were right on 80 of 80
+il-dump probes where crX's got two of four edits wrong. gnr's calibration also found that in VC6 (the RW .c files) a
+cast costs +1 as well; a cold run's first-time costs hide it, so calibrate warm.
 
 cpy's table of every cast in the 15 fragile units is `~/.cache/gtasa-pc/fm/cpy/casts.jsonl`, and the verdicts are in
 `cls-cam.jsonl` and `cls-rest.jsonl` there.

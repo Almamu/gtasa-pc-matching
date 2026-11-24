@@ -20,3 +20,13 @@ the same bytes. pvl2 (#3989) found two sites, and each list was re-read:
 The splices of the landed text were exact (552/552 and 1892/1892 bytes), and the statements after them fall on
 libGTASA's relative lines. The same scan's parameter rules are in
 [11-23-2320](2026-11-23-2320-a-parameters-location-list-says-whether-the-original-reassigned-it-copied-it-or-only-reused-its-register.md).
+
+**The same shape for any rescale (llx, #4013).** One short range right before the scaled value's range means the
+local held the value first and was then rescaled in place. `CCarCtrl::SteerAICarWithPhysicsHeadingForTarget` (433280)
+has `Speed` (9131) in D4 over [+0x274,+0x282) and in D3 from +0x282 (re-read): `Speed = SpeedVector.Magnitude();`
+then `Speed *= 60.0f;` (carctrl.cpp:7710-7711), and the same in `SteerAICarTowardsPointInEscort` and
+`SteerAICarWithPhysicsFollowPath_Racing` (carctrl.cpp:7868, 8600). In 433280 the rows on those lines now equal
+libGTASA's. llx landed three more with the same bytes: `CCarGenerator::CheckIfWithinRangeOfAnyPlayers`' `Distance =
+XDiff * XDiff + YDiff * YDiff;` then `Distance = CMaths::Sqrt(Distance);` (cargen.cpp:549),
+`CTrain::FindPositionOnTrackFromCoors`' `DistAlongSegment /= Length * Length;` after its `DotProduct` (train.cpp:1118),
+and `CAutomobile::GetCarRoll`'s `fRoll = CMaths::ATan2(...); fRoll = RADTODEG(fRoll);`, which is Android's text.

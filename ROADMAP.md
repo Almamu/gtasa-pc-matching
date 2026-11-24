@@ -77,6 +77,41 @@ generated linker script, and several post-link passes. The goal is a build that 
     between LIBCMT's strupr.obj and mbtoupr.obj (8370ce) that move the funclets and initialisers 0x10, fluff.cpp's 8
     unread `.bss` bytes and event.cpp's `.bss` (docs/data-left.md). The link mode is `link7.py --matching` (lnk8: the
     real objects, postlink.py's passes, both exes held to their sha256); ld stays build.py's link until it matches.
+  - **Switching build.py to LINK 7.0 (fin, 2026-11-24, #3736): the plan.** The default stays GNU ld until the
+    maintainer switches it.
+    1. *Before:* `link7.py --matching` has to print `matches`. Left: the function order (#3750), `ScaleAllForced`
+       (#2781) and `rwD3D9RasterGetTopRaster` (#2892), LIBCMT's 2 bytes at 8370ce, and event.cpp's `.bss`, which
+       comes from source once event.cpp is the unit that makes the precompiled header (`/Yc`, the maintainer's call;
+       docs/decompiling.md#linking-with-link-70).
+    2. *No ld for the layout.* link7.py reads ld's map (build/obj/gta_sa.map) for two things only: the objects'
+       order, with which library members are linked, and for the names only config/aliases/ joins, the address the
+       script sends each to and the names defined there. build.py's script (build/gta_sa.ld, written before ld
+       runs) has both: every input section in order, each `__placed_` name where `.` is, every alias, and asm/'s
+       objects at their files' addresses. `link7.script_reference` reads them from it (`build.py --link7`).
+    3. *build.py:* `--link7` (off by default) does everything as now up to the script, then links with
+       `link7.link()` instead of ld and runs postlink.py's passes on LINK's exe and map (with build/src for the
+       SecuROM pass's objects), for both exes, as `link7.py --matching` does, and compares them with their sha256.
+       It writes no ld map: the tools that read one need a normal build (step 4). Switching is making it the
+       default, keeping `--ld` for a while.
+    4. *The tools that read ld's map* (build/obj/gta_sa.map): try-func.py (the labels and names by address),
+       check-relocation.py, bss-order.py, data-coverage.py, link7.py's `--compare` and `--nonmatching` (the object
+       order), and ide.py (NonMatching's prerequisite). Each needs the same from `link7.script_reference` or from
+       LINK's own map (`/MAP` lists the publics by address with their objects, not the input sections), so build.py
+       should write the script's layout as a file of its own for them.
+    5. *NonMatching:* `build.py --nonmatching --link-only` links with ld, unplaced. `link7.py --nonmatching` links
+       the same objects with LINK and `--check` holds it to ld's (#3749); after the switch it's the link, its object
+       order from the matching script's layout (it can't be today's build/gta_sa.ld, which the non-matching link
+       overwrites), and `--check` goes, or compares with the last ld build.
+    6. *Linux and wine, Windows:* LINK.EXE runs as cl and LIB do (`vc7.run`): under wine on Linux, natively on
+       Windows. Nothing new is needed; MSYS2's binutils on Windows aren't once the non-matching link is LINK's too
+       (docs/decompiling.md's "On Windows, without devenv", ide.py's `LINKER` check).
+    7. *CI:* the runners' deps zip (package-deps.py) has deps/vc7/BIN (LINK.EXE, MSPDB70.DLL, MSOBJ10.DLL),
+       deps/vc7/LIB, the Platform SDK's and DirectX 9's libraries, the QuickTime SDK and the WMF SDK, which is all
+       link7.py links with. verify.yml's and report.yml's steps don't change (`build.py`, `try-func.py --all`,
+       `build.py --nonmatching --link-only`); nix/ci-shell.nix keeps binutils until step 5.
+    8. *IDE projects:* the NMake projects run build.py, so they follow its default. ide/vs2002's gtasa project's
+       Matching becomes its native link, as Phase 3 says, with postlink.py as the post-build step. gen-ide.py writes
+       those; check-build-tools.py needs nothing new, as link7.py is one of the build's tools already.
   - The non-matching configuration links with LINK: `tools/link7.py --nonmatching` (plain object order, nothing
     placed, no SecuROM pass, no unresolved names), and `--check` compares it with ld's non-matching exe (#3749): every
     input section the same but for pointers that moved, which is a check before each pull request (#3757).

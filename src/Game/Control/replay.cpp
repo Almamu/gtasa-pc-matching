@@ -1196,7 +1196,8 @@ void CReplay::ProcessLookAroundCam()
 {
     if (bAllowLookAroundCam)
     {
-        // FAKEMATCH (#2748): declared here for the frame, as address-taken locals are live from their block's start
+        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2748).
+        // declared here for the frame, as address-taken locals are live from their block's start
         CVector Forward;
         CVector Up;
         CVector Right;
@@ -1260,7 +1261,7 @@ void CReplay::ProcessLookAroundCam()
                 CVector Dir;
                 Dir = CVector(PlaybackCamTargetX, PlaybackCamTargetY, PlaybackCamTargetZ) - CamPos;
                 Dir.Normalise();
-                Dir *= 0.25f; // FAKEMATCH (#2748): the product's z in Dir.z, with the declarations above
+                Dir *= 0.25f; // the product's z in Dir.z, with the declarations above (was FAKEMATCH #2748)
                 CamPos += Dir;
             }
             Forward = CVector(PlaybackCamTargetX, PlaybackCamTargetY, PlaybackCamTargetZ) - CamPos;

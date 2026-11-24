@@ -55,8 +55,8 @@ counts 552 in the game's units (the other 13 are RenderWare's VC6 files).
   ord named; what's held there waits in the original's place too, before any release could come, so no definition order
   frees it. Not kept.
 - Under the new list, `reorder.py --dry-run --hoist --keep-sides --time 60` over the 69 units with 2 or more out of
-  place (Camera.cpp, PlayerPed.cpp and replay.cpp, which cpy4 has, and the ones already reordered aside): TaskJumpFall.cpp
-  7 to 6, TaskGangs.cpp 4 to 3, TaskSecondary.cpp 2 to 1, nothing else.
+  place (Camera.cpp, PlayerPed.cpp and replay.cpp, which cpy4 has, and the ones already reordered aside):
+  TaskJumpFall.cpp 7 to 6, TaskGangs.cpp 4 to 3, TaskSecondary.cpp 2 to 1, nothing else.
 
 ## Done
 
@@ -82,8 +82,8 @@ check-build-tools 0 problems, and every count-fragile function matches at a shif
 ## Left
 
 - player.cpp 12, Matrix.cpp 12, TaskAttack.cpp 40, Collision.cpp 10, Weapon.cpp 9, pickups.cpp 10, the AnimBlend*.cpp
-  files: they wait for something AnimManager.h's closure brings in after matrix.h, and AnimManager.h is in the list by the
-  `.bss`. What makes CompressedFloat.h (but not the same bodies without CVector) delay them is the next question.
+  files: they wait for something AnimManager.h's closure brings in after matrix.h, and AnimManager.h is in the list by
+  the `.bss`. What makes CompressedFloat.h (but not the same bodies without CVector) delay them is the next question.
 - Matrix.cpp is 8 to 12 under the new list and no order is found.
 
 ## Learned
