@@ -749,6 +749,9 @@ def compile_source(source, nonmatching=False, extra=(), output=None, cache=True)
     toolchain, flags, stem, cached = compile_key(source, nonmatching, extra)
     includes = [f"/I{vc7.winpath(path)}" for path in INCLUDES]
     path = os.path.join(output, stem + ".obj")
+    if os.environ.get("FIN_YC") and stem == "src_Game_win_event":  # fin experiment: event.cpp as the /Yc unit
+        flags = [("/Yc" if f.startswith("/Yu") else f"/Fp{vc7.winpath(os.path.join(output, 'fin-event.pch'))}" if f.startswith("/Fp") else f) for f in flags]
+        cache = False
     if cache and os.path.exists(cached):
         shutil.copyfile(cached, path)
         return path

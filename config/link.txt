@@ -24550,7 +24550,6 @@ bss/00c8a80c_unk_c8a80c.asm
 bss/00c8a810_gpCrossHairTexFlight.asm
 bss/00c8a890_unk_c8a890.asm
 bss/00c8a8a8_ZN11CWeaponInfo20ms_aWeaponAimOffsetsE.asm
-bss/00c8cdbc_unk_c8cdbc.asm
 bss/00c8cde8_trapDisplay.asm
 bss/00c8cf68_windowsVersion.asm
 bss/00c92470_unk_c92470.asm
