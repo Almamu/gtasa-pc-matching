@@ -72,3 +72,28 @@ attribute in libGTASA's `DW_TAG_class_type` CPed (Ped.h:679, at 0x450), so it is
 `CPed::SetMoveState` is out of line (5dec00), and PC's 20 stores to the member are direct, so on PC they can't have
 gone through the setter (the existing comments at phones.cpp:66 and PlayerPed.cpp:861 say so). acc also listed 282
 members that our headers declare at another level than the DWARF (`final-hdr.tsv`) and changed none of them.
+
+**The labels themselves (acc2, #3994).** acc2 put 257 of acc's 282 members at the DWARF's level (239 public to
+private or protected, and all 18 of `CGangWarsSaveStructure`'s private ones to public), changing only access labels:
+a label right above a run is rewritten or dropped, otherwise a new label goes above the member and its comment lines.
+No member moves, so the layout can't change, and `build.py` still matches. Three things came with it:
+
+- **A label costs 0 symbols, and a friend costs 1 until its class is declared.** With all 257 moves, every one of
+  Stats.cpp's 575 keys stayed put. `friend class X;` costs 1 where X isn't declared yet in that stream and 0 where it
+  is: in Stats.cpp's stream `friend class CCarCtrl;` (ColPoint.h) and `friend class CRunningScript;`
+  (VehicleModelInfo.h) are +1 each, and CPed, CVehicle, CEntity and CStreamingInfo cost 0, which fits the CPed friend
+  in [11-23-1300](2026-11-23-1300-a-declaration-costs-one-plus-its-parameters-named-or-not-and-keyframesinblocks-plus-one-fits-anywhere-ahead-of-weather-h.md).
+  Stats 55a780 has no upward room, so with that +2 the build differed at 55a780 and 51a740, and those two friends,
+  and the members they would have covered, were left out. libGTASA has no friend records, so a friend rests on
+  Android's header: acc2 added Android's `friend class CStreamingInfo;` (CStreaming), `friend class CVehicle;`
+  (CVehicleModelInfo) and `friend class CEntity;` (CCamera), each measured at 0 on the fragile streams first.
+- **A static data member's access is in its decorated name.** MSVC writes `@@2` for public, `@@1` for protected and
+  `@@0` for private, so moving 93 statics renamed them in 200 rows of `config/aliases/` and `config/data/` (75 files,
+  names only). A static that `config/matched/` names, such as an `_$E` dynamic-initialiser key, can't move:
+  `CAnimManager::ms_aAnimations` and `CExplosion::m_ExplosionAudioEntity` stay where they were.
+- **What stays.** 24 members kept our level: an outside reader with no Android friend (replay.cpp's 73
+  `m_cameraMatrix` reads, `CScriptedBrainTaskStoreEntry`'s members), a friend that costs Stats a symbol (`CColPoint::
+  m_vecPosition`, `ms_linkedUpgrades`), FAKEMATCH or RV sites (`m_pPedIntelligence`, `m_eMoveState`, `ms_SinTable`) and
+  the two `config/matched/` names. A `clang -fsyntax-only` pass in MSVC mode over every src/Game unit finds the outside
+  reads that a new label breaks. The tool is `~/.cache/gtasa-pc/fm/acc2/relabel.py`, and the table is in
+  `~/.cache/gtasa-pc/fm/acc2-result.txt`.

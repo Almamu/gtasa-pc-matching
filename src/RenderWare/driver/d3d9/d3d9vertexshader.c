@@ -1797,8 +1797,8 @@ _rxD3D9VertexShaderDefaultLightingCallBack(void *object, RwUInt32 type, RwV4d *s
 
                     cosAngle = (RwReal)RwCos(RpLightGetConeAngle(light));
 
-                    /* FAKEMATCH (#2975): the brackets round -cosAngle. z and w stored in each arm is plain
-                       (class O, #3296) */
+                    /* The brackets round -cosAngle order the loads (was FAKEMATCH #2975, accepted as readable,
+                       maintainer 2026-11-24) */
                     if (RpLightGetType(light) == rpLIGHTSPOT || cosAngle >= 0.999f)
                     {
                         shaderConstantPtr->x = 1.0f / 0.001f;

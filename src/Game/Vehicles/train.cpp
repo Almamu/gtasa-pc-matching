@@ -838,7 +838,8 @@ void CTrain::DoTrainGenerationAndRemoval()
     {
         float Dist;
         bPlayerNearStation = false;
-        // FAKEMATCH (#3489): libGTASA's DWARF has S (2709) in a block of its own, as Android's
+        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3489).
+        // libGTASA's DWARF has S (2709) in a block of its own, as Android's
         // `for (Int32 S = 0; S < 6; S++)` gives it; here it's in the if's block. With the for, cl inlines SetTrainSpeed
         // (792-813 bytes from +ba at 0-28 unused ints, jnt2 2026-11-20). A bare block round this while gives the
         // DWARF's scope too and matches at 20-24, but the unrolled loop's rows (2711, 2713) can't tell for from while

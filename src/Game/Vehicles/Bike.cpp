@@ -1189,7 +1189,8 @@ void CBike::ProcessControl()
 
         float ratio;
         // a 16-bit count in a block of its own, as the original's loop isn't unrolled and the next ones count with an int
-        // FAKEMATCH (#3489): libGTASA's DWARF has no counter here: its only uint16 i is the one declared below (2318),
+        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3489).
+        // libGTASA's DWARF has no counter here: its only uint16 i is the one declared below (2318),
         // ahead of the speeds loop, and ratio's loop counts with the function's i in Android's text. With that loop
         // (or with this counter in the for, no block) cl's code differs from +3f or +91 at 0-16 unused ints (jnt2)
         {
@@ -1709,7 +1710,8 @@ void CBike::ProcessControl()
                 fSideForce = m_fSteerAngle / (pHandling->fSteeringLock * PI / 180.0f) * CTimer::GetTimeStep() * -0.004f;
             else if (m_nPhysicalFlags.bInfiniteMass)
             {
-                // FAKEMATCH (#2443): split; libGTASA declares vecTempSpeed and inlines its operator- on one line
+                // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2443).
+                // split; libGTASA declares vecTempSpeed and inlines its operator- on one line
                 // (2894), Android's `CVector vecTempSpeed = vecOrigMoveSpeed - m_vecOldSpeedForPlayback;`. With it
                 // (and vecOrigMoveSpeed's one line): 0-14 unused ints all differ, the nearest 10 (8 bytes off at +1561),
                 // 9 15, 11 and 12 12, each an operand order

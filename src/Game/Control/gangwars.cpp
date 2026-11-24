@@ -411,7 +411,7 @@ bool CGangWars::PickStreamedInPedForThisGang(Int32 Gang, Int32 *pMI)
 {
     static Int32 ModelToTry;
 
-    for (Int32 C = 0; C < CPopulation::GetNumPedsInGroup(Gang + POPCYCLE_TYPEGROUPS, 0); C++)
+    for (Int32 C = 0; C < CPopulation::GetNumPedsInGroup(POPCYCLE_TYPEGROUPS + Gang, 0); C++)
     {
         ModelToTry = (ModelToTry + 1) % CPopulation::GetNumPedsInGroup(Gang + POPCYCLE_TYPEGROUPS, 0);
         *pMI = CPopulation::GetPedGroupPed(Gang + POPCYCLE_TYPEGROUPS, ModelToTry, 0);

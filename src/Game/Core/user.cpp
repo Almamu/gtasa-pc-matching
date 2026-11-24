@@ -101,8 +101,7 @@ void CUserDisplay::Init()
 
 CPlaceName::CPlaceName()
 {
-    pNavZone = NULL;
-    Timer = 0;
+    Init();
 }
 
 void CPlaceName::Process()
@@ -145,7 +144,7 @@ void CPlaceName::Process()
 
 CCurrentVehicle::CCurrentVehicle()
 {
-    pCurrentVehicle = NULL;
+    Init();
 }
 
 void CCurrentVehicle::Process()

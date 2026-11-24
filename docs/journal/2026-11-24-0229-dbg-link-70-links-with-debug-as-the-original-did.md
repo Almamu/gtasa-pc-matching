@@ -24,9 +24,10 @@ zeroed after the link, and that LINK 7.0 needs MSOBJ10.DLL for `/DEBUG`
 - *ide/.* The VS2002 project's gtasa.vcproj is a Makefile project that runs link7.py, so it gets `/DEBUG` from
   link7.py. There's no VCLinkerTool to change, and gen-ide.py's output is the same.
 
-`link7.py --emulate-order --compare` (origin/main 7e6e744a3 / with this, and again rebased on 8a7ce301d): the same, .text 9.17% (first drift 460630),
-.rdata 97.08% (first drift 88e498, TaskCar.cpp's EH table, #3750), .data 100%, everything else 100%. LINK's debug
-directory is at 858380, and the CodeView record (0x69 bytes) at 88df44. After the passes both are zeros.
+`link7.py --emulate-order --compare` (origin/main 7e6e744a3 / with this, and again rebased on 8a7ce301d): the same,
+.text 9.17% (first drift 460630), .rdata 97.08% (first drift 88e498, TaskCar.cpp's EH table, #3750), .data 100%,
+everything else 100%. LINK's debug directory is at 858380, and the CodeView record (0x69 bytes) at 88df44. After the
+passes both are zeros.
 
 **Left:** the deps zip must be packed again (`tools/package-deps.py`) and uploaded, so that a fresh unzip has
 MSOBJ10.DLL. Without it, link7.py stops and says so. Nothing in CI runs link7.py.
@@ -34,4 +35,6 @@ MSOBJ10.DLL. Without it, link7.py stops and says so. Nothing in CI runs link7.py
 **Learned:** LINK 7.0 has an undocumented `/PDBALTPATH`, and the CodeView record holds its string as given.
 Without it, a relative `/PDB` puts the full path in the record.
 
-**Gates:** all passed after the rebase on 8a7ce301d (build.py `matches`, original 23343eaae1b8ec10, patched equal, try-func --all 0 failed, --nonmatching --link-only built, check-relocation 0 unexplained, link7.py --nonmatching --check exit 0, gen-ide.py --check, check-build-tools.py 0 problems).
+**Gates:** all passed after the rebase on 8a7ce301d (build.py `matches`, original 23343eaae1b8ec10, patched equal,
+try-func --all 0 failed, --nonmatching --link-only built, check-relocation 0 unexplained, link7.py --nonmatching --check
+exit 0, gen-ide.py --check, check-build-tools.py 0 problems).

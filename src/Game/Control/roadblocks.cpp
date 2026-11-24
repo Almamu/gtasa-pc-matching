@@ -381,9 +381,9 @@ bool CRoadBlocks::GenerateRoadBlockPedsForCar(CVehicle *pVehicle, int nOrientati
     return true;
 }
 
-// Matched with the parts tagged FAKEMATCH (#2751): a dead flag block for the C1 numbers of OurMat's translation and
+// Matched with a dead flag block, tagged FAKEMATCH (#2751), for the C1 numbers of OurMat's translation and
 // TowardPlayerUnit's y, and the four car arms' RandomRot right-hand sides in brackets for the scheduler's nodes (the
-// barrier's has libGTASA's columns, see there). The cars' z
+// barrier's has libGTASA's columns, see there; the brackets were accepted as readable, 2026-11-24). The cars' z
 // adjustment is PC's `(z - min) + 0.3f`, as the compact exe computes it (Android and Steam's VC10 build add
 // `0.3f - min`). Other forms read off the asm, before it matched: ModelIndex == 433 before bGangRoadBlock, AlongLine +=
 // at the top of each placing branch so that both end in RotateZ, the random rotations in float ((... & 255) - 128.0f),
@@ -541,12 +541,12 @@ void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, 
 
             if (bGangRoadBlock)
             {
-                // FAKEMATCH (#2751): the brackets' scheduler node orders the shared RotateZ tail's loads
+                // the brackets' scheduler node orders the shared RotateZ tail's loads
                 RandomRot = (((CGeneral::GetRandomNumber() & 255) - 128.0f) * 0.004f);
             }
             else
             {
-                // FAKEMATCH (#2751): the brackets' scheduler node orders the shared RotateZ tail's loads
+                // the brackets' scheduler node orders the shared RotateZ tail's loads
                 RandomRot = (((CGeneral::GetRandomNumber() & 255) - 128.0f) * 0.002f);
             }
 
@@ -598,12 +598,12 @@ void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, 
 
             if (bGangRoadBlock)
             {
-                // FAKEMATCH (#2751): the brackets' scheduler node orders the shared RotateZ tail's loads
+                // the brackets' scheduler node orders the shared RotateZ tail's loads
                 RandomRot = (((CGeneral::GetRandomNumber() & 255) - 128.0f) * 0.006f);
             }
             else
             {
-                // FAKEMATCH (#2751): the brackets' scheduler node orders the shared RotateZ tail's loads
+                // the brackets' scheduler node orders the shared RotateZ tail's loads
                 RandomRot = (((CGeneral::GetRandomNumber() & 255) - 128.0f) * 0.003f);
             }
 

@@ -92,16 +92,14 @@ void CBirds::CreateNumberOfBirds(CVector CreationCoors, CVector TargetCoors, Int
                 switch (Type)
                 {
                 case SEAGULL:
-                    pBird->DesiredSpeed = FlightDir * (RandomSpeed * 0.02f + 4.0f);
-                    pBird->Speed = pBird->DesiredSpeed;
+                    pBird->Speed = pBird->DesiredSpeed = FlightDir * (4.0f + RandomSpeed * 0.02f);
                     pBird->R = pBird->G = pBird->B = 80 + (CGeneral::GetRandomNumber() & 63);
                     pBird->WingR = pBird->WingG = pBird->WingB = 180 + (CGeneral::GetRandomNumber() & 63);
                     pBird->Scale = CGeneral::GetRandomNumberInRange(0.8f, 1.2f);
                     pBird->FlapTime = 1000 - 12 * RandomSpeed;
                     break;
                 case VULTURE:
-                    pBird->DesiredSpeed = FlightDir * (RandomSpeed * 0.02f + 3.0f);
-                    pBird->Speed = pBird->DesiredSpeed;
+                    pBird->Speed = pBird->DesiredSpeed = FlightDir * (3.0f + RandomSpeed * 0.02f);
                     pBird->R = 30;
                     pBird->G = 15;
                     pBird->B = 10;
@@ -117,8 +115,7 @@ void CBirds::CreateNumberOfBirds(CVector CreationCoors, CVector TargetCoors, Int
                         pBird->bCircle = true;
                     break;
                 case PIGEON:
-                    pBird->DesiredSpeed = FlightDir * (RandomSpeed * 0.02f + 5.0f);
-                    pBird->Speed = pBird->DesiredSpeed;
+                    pBird->Speed = pBird->DesiredSpeed = FlightDir * (5.0f + RandomSpeed * 0.02f);
                     // PC: 128 to 255, where Android ORs in 128
                     pBird->R = pBird->G = pBird->B = 128 + (CGeneral::GetRandomNumber() & 127);
                     pBird->WingR = pBird->WingG = pBird->WingB = 128 + (CGeneral::GetRandomNumber() & 127);

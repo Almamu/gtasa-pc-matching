@@ -292,16 +292,16 @@ void CMatrix::RotateX(float a)
 {
     float ca = CMaths::Cos(a);
     float sa = CMaths::Sin(a);
-
+    // The original wrote two statements per line (402-405); the second one's products sit at columns 42 (sa) and 52 (ca)
     float tmp[8];
     tmp[0] = ca * yx - sa * zx;
-    tmp[1] = ca * zx + sa * yx;
+    tmp[1] = sa * yx + ca * zx;
     tmp[2] = ca * yy - sa * zy;
-    tmp[3] = ca * zy + sa * yy;
+    tmp[3] = sa * yy + ca * zy;
     tmp[4] = ca * yz - sa * zz;
-    tmp[5] = ca * zz + sa * yz;
+    tmp[5] = sa * yz + ca * zz;
     tmp[6] = ca * ty - sa * tz;
-    tmp[7] = ca * tz + sa * ty;
+    tmp[7] = sa * ty + ca * tz;
 
     yx = tmp[0];
     zx = tmp[1];
@@ -344,16 +344,16 @@ void CMatrix::RotateZ(float a)
 {
     float ca = CMaths::Cos(a);
     float sa = CMaths::Sin(a);
-
+    // The original wrote two statements per line (446-449); the second one's products sit at columns 42 (sa) and 52 (ca)
     float tmp[8];
     tmp[0] = ca * xx - sa * yx;
-    tmp[1] = ca * yx + sa * xx;
+    tmp[1] = sa * xx + ca * yx;
     tmp[2] = ca * xy - sa * yy;
-    tmp[3] = ca * yy + sa * xy;
+    tmp[3] = sa * xy + ca * yy;
     tmp[4] = ca * xz - sa * yz;
-    tmp[5] = ca * yz + sa * xz;
+    tmp[5] = sa * xz + ca * yz;
     tmp[6] = ca * tx - sa * ty;
-    tmp[7] = ca * ty + sa * tx;
+    tmp[7] = sa * tx + ca * ty;
 
     xx = tmp[0];
     yx = tmp[1];
