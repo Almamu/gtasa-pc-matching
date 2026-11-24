@@ -583,6 +583,7 @@
     <ClInclude Include="..\..\src\Game\Audio\AEWaveDecoder.h" />
     <ClInclude Include="..\..\src\Game\Audio\AEWeaponAudioEntity.h" />
     <ClInclude Include="..\..\src\Game\Audio\AEWeatherAudioEntity.h" />
+    <ClInclude Include="..\..\src\Game\Audio\AEWMADecoder.h" />
     <ClInclude Include="..\..\src\Game\Audio\AudioCollisionTypes.h" />
     <ClInclude Include="..\..\src\Game\Audio\AudioEngine.h" />
     <ClInclude Include="..\..\src\Game\Audio\AudioFileQT.h" />
@@ -674,10 +675,13 @@
     <ClInclude Include="..\..\src\Game\Core\Fire.h" />
     <ClInclude Include="..\..\src\Game\Core\Game.h" />
     <ClInclude Include="..\..\src\Game\Core\General.h" />
+    <ClInclude Include="..\..\src\Game\Core\Globals.h" />
     <ClInclude Include="..\..\src\Game\Core\inifile.h" />
+    <ClInclude Include="..\..\src\Game\Core\Init_overlay.h" />
     <ClInclude Include="..\..\src\Game\Core\KeyGen.h" />
     <ClInclude Include="..\..\src\Game\Core\LoadMonitor.h" />
     <ClInclude Include="..\..\src\Game\Core\localisation.h" />
+    <ClInclude Include="..\..\src\Game\Core\Main.h" />
     <ClInclude Include="..\..\src\Game\Core\ModelIds.h" />
     <ClInclude Include="..\..\src\Game\Core\ModelIndices.h" />
     <ClInclude Include="..\..\src\Game\Core\obrstr.h" />
@@ -750,6 +754,7 @@
     <ClInclude Include="..\..\src\Game\ModelInfo\TimeModelInfo.h" />
     <ClInclude Include="..\..\src\Game\ModelInfo\VehicleModelInfo.h" />
     <ClInclude Include="..\..\src\Game\ModelInfo\WeaponModelInfo.h" />
+    <ClInclude Include="..\..\src\Game\Network\NetMessages.h" />
     <ClInclude Include="..\..\src\Game\Network\NetworkPC.h" />
     <ClInclude Include="..\..\src\Game\Objects\BreakObject.h" />
     <ClInclude Include="..\..\src\Game\Objects\CutsceneObject.h" />
@@ -814,6 +819,7 @@
     <ClInclude Include="..\..\src\Game\Renderer\specialfx.h" />
     <ClInclude Include="..\..\src\Game\Renderer\Sprite.h" />
     <ClInclude Include="..\..\src\Game\Renderer\sprite2d.h" />
+    <ClInclude Include="..\..\src\Game\Renderer\StencilShadows.h" />
     <ClInclude Include="..\..\src\Game\Renderer\Streaming.h" />
     <ClInclude Include="..\..\src\Game\Renderer\watercannon.h" />
     <ClInclude Include="..\..\src\Game\Renderer\weather.h" />
@@ -824,9 +830,12 @@
     <ClInclude Include="..\..\src\Game\RwStuff\handy.h" />
     <ClInclude Include="..\..\src\Game\RwStuff\lights.h" />
     <ClInclude Include="..\..\src\Game\RwStuff\MemoryMgr.h" />
+    <ClInclude Include="..\..\src\Game\RwStuff\NodeNamePlugin.h" />
     <ClInclude Include="..\..\src\Game\RwStuff\PipelinePlugin.h" />
+    <ClInclude Include="..\..\src\Game\RwStuff\RwCam.h" />
     <ClInclude Include="..\..\src\Game\RwStuff\setup.h" />
     <ClInclude Include="..\..\src\Game\RwStuff\TexturePool.h" />
+    <ClInclude Include="..\..\src\Game\RwStuff\TxdLoad.h" />
     <ClInclude Include="..\..\src\Game\RwStuff\TxdStore.h" />
     <ClInclude Include="..\..\src\Game\RwStuff\VisibilityPlugins.h" />
     <ClInclude Include="..\..\src\Game\SaveLoad\GenericGameStorage.h" />
@@ -897,8 +906,10 @@
     <ClInclude Include="..\..\src\Game\Weapons\Weapon.h" />
     <ClInclude Include="..\..\src\Game\Weapons\WeaponEffects.h" />
     <ClInclude Include="..\..\src\Game\Weapons\WeaponInfo.h" />
+    <ClInclude Include="..\..\src\Game\win\event.h" />
     <ClInclude Include="..\..\src\Game\win\GameState.h" />
     <ClInclude Include="..\..\src\Game\win\osw.h" />
+    <ClInclude Include="..\..\src\Game\win\protCheck.h" />
     <ClInclude Include="..\..\src\Game\win\win.h" />
     <ClInclude Include="..\..\src\RenderWare\driver\d3d9\d3d9convrt.h" />
     <ClInclude Include="..\..\src\RenderWare\driver\d3d9\d3d9device.h" />
