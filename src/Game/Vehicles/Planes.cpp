@@ -661,7 +661,7 @@ void CPlane::ProcessFlyingCarStuff()
             }
         }
 
-        m_fEngineSpeed += (fDesEngineSpeed - m_fEngineSpeed) * CTimer::GetTimeStep() * PLANE_ROC_PROP_SPEED;
+        m_fEngineSpeed += (fDesEngineSpeed - m_fEngineSpeed)*PLANE_ROC_PROP_SPEED*CTimer::GetTimeStep();
 
         if (m_nVehicleFlags.bIsDrowning)
         {
