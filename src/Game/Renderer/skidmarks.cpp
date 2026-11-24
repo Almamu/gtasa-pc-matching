@@ -112,7 +112,8 @@ void CSkidmarks::Update()
     }
 }
 
-// Matched (asm9, 2026-11-16); its dead block was dropped by c2t (below). The draft was 5 bytes off: the loop's
+// Matched (asm9, 2026-11-16) with an invented part, tagged FAKEMATCH (#2732); its dead block was dropped by c2t
+// (below), and the by-index store that replaced it is tagged in its place. The draft was 5 bytes off: the loop's
 // latch steps came SidesX, aPoints, vertex where the original has SidesX, vertex, aPoints (the steps follow each
 // stride's last address computation, so the second vertex's address has to be computed before the second SetPos reads
 // aPoints), and every form that did that (`vert + 1`, `&vert[1]`, a second pointer, `vert` reassigned) made cl unroll
@@ -130,7 +131,9 @@ void CSkidmarks::Update()
 // address form for the second vertex), keeps the loop rolled, and the latch steps and the x sum's operands come out
 // as the original's. Stored by index in its usual place (before V) it's 4 bytes longer; the second vertex's U by
 // index instead is 30-44 bytes off in every setter order (the latch), and the first vertex set wholly by index
-// differs in every order.
+// differs in every order. (aud49, 2026-11-24) The store is live but still steers: the same vertex goes through `vert`
+// for its other three setters, Android sets it wholly through `vert` (U before V) and the DWARF has the one `vert`,
+// so the address form and the place are there only for cl's unroller, and the store stays tagged.
 void CSkidmarks::Render()
 {
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
@@ -209,10 +212,10 @@ void CSkidmarks::Render()
                                    pSkidmark->aPoints[Point].y + pSkidmark->SidesY[Point],
                                    pSkidmark->aPoints[Point].z + 0.1f);
                 RwIm3DVertexSetV(vert, Point * 5.01f);
-                // the first vertex's U is stored by index, as Android addresses its second vertex: cl's unroller keeps
-                // a loop rolled when it stores a constant through an address computed from the counter, and through
-                // `vert` alone it copies this loop four times (c2t, 2026-11-24; was a dead debug block, FAKEMATCH
-                // #2732)
+                // FAKEMATCH (#2732): the first vertex's U is stored by index, not through `vert`, and after its V: cl's
+                // unroller keeps a loop rolled when it stores a constant through an address computed from the counter,
+                // and through `vert` alone it copies this loop four times; before V it's 4 bytes longer (c2t,
+                // 2026-11-24; was a dead debug block)
                 RwIm3DVertexSetU(&TempVertexBuffer.m_3d[Point * 2], 0.0f);
 
                 // The DWARF's one `vert` (line 506) moves on to the second vertex: libGTASA's rows for its setters
