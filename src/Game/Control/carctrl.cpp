@@ -1,3 +1,4 @@
+#include "../Core/Pools.h"
 #include "carctrl.h"
 // player.h right after carctrl.h for FindPlayerCoors's symbol number (GetAIHeliToAttackPlayer, #1328); Android's
 // include list is sorted by path, so its order isn't evidence
@@ -27,7 +28,6 @@
 #include "../Core/Game.h"
 #include "../Core/General.h"
 #include "../Core/ModelIndices.h"
-#include "../Core/Pools.h"
 #include "../Core/Sector.h"
 #include "../Core/Timer.h"
 #include "../Core/Wanted.h"
