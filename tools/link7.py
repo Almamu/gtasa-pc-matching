@@ -2,7 +2,7 @@
 """Links the matching build's objects with VS.NET 2002's LINK.EXE 7.0 instead of GNU ld, and says how far that is from
 the original (ROADMAP.md, Phase 2; docs/decompiling.md#linking-with-link-70).
 
-usage: link7.py [--objects] [--emulate-order] [--order-file] [--compare]
+usage: link7.py [--objects] [--emulate-order [--emulate-copies]] [--order-file] [--compare]
        link7.py --nonmatching [--objects] [--check] [--compiled DIR]
 
 It's a measurement, not a build: run tools/build.py first (it has to end in `matches`), as this takes its objects and
@@ -44,6 +44,11 @@ that define their functions and data so that cl emits them as the original's did
 section table's order, so what's left different is what LINK itself does differently and what the sources still emit
 that the original's didn't (inline copies in another object).
 
+--emulate-copies (with --emulate-order) also leaves out of cl's objects the copies of inlines the original has
+nowhere (unplaced_copies: a code COMDAT the reference link placed nowhere, none of whose names the original has),
+marking them IMAGE_SCN_LNK_REMOVE: it stands for sources that don't write them out (#3901, #3751), so what's left
+different is everything else (#3736).
+
 --order-file writes build/link7/order.txt, an /ORDER file of every function's COMDAT in the original's order, and
 links with it: LINK puts what it names first, in that order, and everything else after, and it won't take a static
 function (LNK4037), so it can't give the original's order (the measurement is in the docs).
@@ -76,7 +81,11 @@ name, as DirectInput's data-format tables, found by its bytes: unnamed_code), an
 for LINK (source_order): the objects whose own functions cl emits in another order than the original's, and the
 COMDATs LINK would take from another object than the original's; and, after postlink.py's passes but the header
 on a copy (build/link7/gta_sa_passes.exe), how much of each of the original's sections LINK's image has at the
-original's address, and the first input section that isn't (section_drift, #3736). It all goes to build/link7/:
+original's address, and the first input section that isn't (section_drift, #3736); every place where LINK's address
+for a name, commons too, minus the original's changes (drift_points); and the whole file after every pass, the
+header's too (build/link7/gta_sa_full.exe), against the compact exe: its length, headers, LINK's own data
+directories where they aren't the game's, and each section's bytes that differ (whole_file). It all goes to
+build/link7/:
 link.rsp (the command line), objects.txt (the order), archives/ (RenderWare's), members.txt (what each of their
 members is), aliases.obj and aliases/ (the weak externals), gta_sa.exe and its map, and data-layout.txt.
 """
@@ -169,6 +178,15 @@ WEAK_EXTERNAL, SEARCH_ALIAS, ABSOLUTE = 105, 3, -1
 HASP4 = re.compile(r"build/obj/0040[1-3][0-9a-f]{3}_")
 # what section_drift reads as a pointer: an address from the image's first section to past its last
 IMAGE_BASE, IMAGE_END = 0x400000, 0xcb1000
+LNK_REMOVE = 0x800
+CODE_FLAG = 0x20  # IMAGE_SCN_CNT_CODE
+# LINK's link after every one of postlink.py's passes, the header's and the file's end too, for whole_file
+WHOLE = os.path.join(OUT, "gta_sa_full.exe")
+# a C common in LINK's map (drift_points)
+COMMON = re.compile(r"^ \S+\s+(\S+)\s+([0-9a-f]{8})\s+<common>")
+DIRECTORIES = ("export", "import", "resource", "exception", "security", "base relocation", "debug", "architecture",
+               "global pointer", "TLS", "load configuration", "bound import", "IAT", "delay-load import", "CLR",
+               "reserved")
 SECTION_RELOCATION = 0xa  # IMAGE_REL_I386_SECTION, the only 2-byte one
 # LINK's link after postlink.py's passes but the header (and truncate), for section_drift
 PASSED = os.path.join(OUT, "gta_sa_passes.exe")
@@ -293,11 +311,12 @@ def object_order(contributions):
     return sorted(rank, key=lambda path: (rank[path], path))
 
 
-def permute(raw, ready, output, extra):
+def permute(raw, ready, output, extra, drop=()):
     """The object with its section table in the order of the addresses the reference link put its sections at (those
     of ready, build.py's readied copy, whose sections are renamed .f/.x/.d<address>), and for a COMDAT of extra's at
     the address the original has the copy at. The rest keep their order, after those. Symbols and associative
-    COMDATs are renumbered; no section's bytes change."""
+    COMDATs are renumbered; no section's bytes change. The sections of drop are marked IMAGE_SCN_LNK_REMOVE, which
+    LINK leaves out of the image."""
     with open(raw, "rb") as f:
         data = bytearray(f.read())
     with open(ready, "rb") as f:
@@ -309,6 +328,9 @@ def permute(raw, ready, output, extra):
         keys.append((0, int(m[1], 16), i) if m else (0, extra[i], i) if i in extra else (1, 0, i))
     order = [i for _, _, i in sorted(keys)]
     position = {old: new for new, old in enumerate(order)}
+    for i in drop:
+        flags = struct.unpack_from("<I", data, 20 + i * 40 + 36)[0]
+        struct.pack_into("<I", data, 20 + i * 40 + 36, flags | LNK_REMOVE)
     headers = bytes(data[20:20 + count * 40])
     for new, old in enumerate(order):
         data[20 + new * 40:60 + new * 40] = headers[old * 40:old * 40 + 40]
@@ -373,9 +395,66 @@ def renamed_object(path, name):
     return output
 
 
-def raw_object(path, emulate, owned, addresses, compiled=None):
+def unplaced_copies(raw, ready, addresses):
+    """The code sections of cl's object (raw) that the reference link placed nowhere (build.py's readied copy, ready,
+    has them as .unused) and whose every name the original has nowhere either: the copies of inlines the original's
+    units never wrote out (#3901, #3751), which /OPT:NOREF keeps. With their associative sections, for --emulate-copies
+    to mark IMAGE_SCN_LNK_REMOVE."""
+    names = section_names(open(ready, "rb").read())
+    obj = coff.Object(raw)
+    drop = set()
+    for index, section in enumerate(obj.sections):
+        if names[index] != ".unused" or not section["flags"] & CODE_FLAG:
+            continue
+        named = [s["name"] for s in obj.symbols.values() if s["section"] == index + 1
+                 and not s["name"].startswith((".", "$"))]
+        if named and all(addresses.get(n, addresses.get(n[1:]) if n.startswith("_") else None) is None
+                         for n in named):
+            drop.add(index)
+            print(f"--emulate-copies leaves out {named[0]} of {os.path.relpath(raw, ROOT)}")
+    return drop | {i for i, section in enumerate(obj.sections) if section["parent"] in drop}
+
+
+def copy_children(raw, extra, cache={}):
+    """Where the original has the funclets (.text$x) and EH tables (.xdata$x) of the COMDATs extra gives the place of
+    another object's copy (#3736): cl makes them associative to their function, so LINK takes them with the copy it
+    keeps, and they go in its object's order. A funclet is keyed by its function's address, as build.py's readied
+    copies name it (.x<function>); an EH table by the address the reference link put the copy's at (the readied
+    copy's .d<address> that refers to the function's .x or .f<address>). Without this they'd come after the
+    object's others."""
+    if "owners" not in cache:
+        cache["owners"] = {isec: path for _, isec, _, _, path in ld_inputs(MAP) if isec.startswith(".f")}
+        cache["objects"] = {}
+    if not extra:
+        return {}
+    obj = coff.Object(raw)
+    found = {}
+    for index, address in extra.items():
+        owner = cache["owners"].get(f".f{address:06x}")
+        tables = []
+        if owner:
+            if owner not in cache["objects"]:
+                cache["objects"][owner] = coff.Object(os.path.join(ROOT, owner))
+            ready = cache["objects"][owner]
+            # the readied copy's EH table isn't associative any more: it's the .d<address> that refers to the
+            # function's funclets (.x<function>) or to the function
+            own = {i for i, s in enumerate(ready.sections) if s["name"] in (f".f{address:06x}", f".x{address:06x}")}
+            tables = sorted(int(s["name"][2:], 16) for s in ready.sections
+                            if s["name"].startswith(".d") and PLACED.match(s["name"])
+                            and any(ready.symbols[symbol]["section"] - 1 in own for _, symbol, _ in s["relocations"]))
+        for child, section in enumerate(obj.sections):
+            if section["parent"] != index or child in extra:
+                continue
+            if section["name"].startswith(".text$x"):
+                found[child] = address
+            elif section["name"].startswith(".xdata$x") and tables:
+                found[child] = tables.pop(0)
+    return found
+
+
+def raw_object(path, emulate, owned, addresses, compiled=None, copies=False):
     """What LINK is given for an input of the reference link; compiled has the non-matching build's objects of cl's
-    by stem, when it's that link."""
+    by stem, when it's that link. With copies (--emulate-copies), the copies unplaced_copies finds are left out."""
     base = os.path.basename(path)
     if path == os.path.relpath(build.RESOURCE_OBJECT, ROOT).replace(os.sep, "/"):
         return os.path.join(build.RESOURCE_FOLDER, "gta_sa.res")
@@ -404,8 +483,11 @@ def raw_object(path, emulate, owned, addresses, compiled=None):
         return raw
     with open(raw, "rb") as f:
         _, defines = section_symbols(f.read())
+    drop = unplaced_copies(raw, os.path.join(ROOT, path), addresses) if copies else set()
     extra = {}
     for index, name in defines.items():
+        if index in drop:
+            continue
         if name not in owned:
             owned.add(name)
             # ld's map gives a C name without its first underscore (`powf` for _powf), so a C function's copy, such
@@ -413,10 +495,11 @@ def raw_object(path, emulate, owned, addresses, compiled=None):
             address = addresses.get(name, addresses.get(name[1:]) if name.startswith("_") else None)
             if address is not None:
                 extra[index] = address
+    extra.update(copy_children(raw, extra))
     folder = os.path.join(OUT, "emulated")
     os.makedirs(folder, exist_ok=True)
     output = os.path.join(folder, stem + ".obj")
-    permute(raw, os.path.join(ROOT, path), output, extra)
+    permute(raw, os.path.join(ROOT, path), output, extra, drop)
     return output
 
 
@@ -624,7 +707,7 @@ def compiled_objects(sources, folder):
     return found
 
 
-def link(emulate=False, order_file=False, nonmatching=False, loose=False, compiled_folder=None):
+def link(emulate=False, order_file=False, nonmatching=False, loose=False, compiled_folder=None, copies=False):
     os.makedirs(OUT, exist_ok=True)
     compiled = nonmatching_objects(compiled_folder) if nonmatching else None
     contributions, symbols, by_address = reference_map()
@@ -649,7 +732,7 @@ def link(emulate=False, order_file=False, nonmatching=False, loose=False, compil
                     inputs.append(library_paths[path])
                 given[input_key(path)] = library_paths[path]
             continue
-        found = raw_object(path, emulate, owned, symbols, compiled)
+        found = raw_object(path, emulate, owned, symbols, compiled, copies)
         stem = os.path.basename(path).split(".")[0]
         if stem in archived:
             members[archived[stem]] = found
@@ -901,6 +984,73 @@ def section_drift(passed):
                 first = first or (address, input_section, path)
         where = f"; the first that isn't at {first[0]:x} ({first[1]} of {first[2]})" if first else ""
         print(f"  {name}: {same:#x} of {same + differ:#x} bytes in place ({same / max(same + differ, 1):.2%}){where}")
+
+
+def whole_file(path):
+    """The whole file LINK's link gives after all of postlink.py's passes, the header's and the file's end too
+    (gta_sa_full.exe), against the compact exe's (#3736): the file's length, the headers, LINK's own data directories
+    against the game's (the header pass writes the game's, so a table LINK put elsewhere is one the game's headers
+    point past), and each section's raw data: the bytes that differ and the first of them."""
+    new, old = open(path, "rb").read(), open(build.REFERENCE, "rb").read()
+    linked = open(OUTPUT, "rb").read()
+    print(f"the whole file after every pass ({os.path.relpath(path, ROOT)}): {len(new):#x} bytes, the original's "
+          f"{len(old):#x}; headers {sum(a != b for a, b in zip(new[:0x1000], old[:0x1000]))} bytes differ")
+    for i, name in enumerate(DIRECTORIES):
+        ours, theirs = directory(linked, i), directory(old, i)
+        if ours != theirs:
+            print(f"  LINK's {name} directory is {ours[0]:x}+{ours[1]:x}, the game's {theirs[0]:x}+{theirs[1]:x}")
+    _, sections = image(build.REFERENCE)
+    for name, address, _, raw_size, raw in sections:
+        a, b = new[raw:raw + raw_size], old[raw:raw + raw_size]
+        differ = [i for i in range(min(len(a), len(b))) if a[i] != b[i]]
+        where = f", the first at {address + differ[0]:x}" if differ else ""
+        print(f"  {name}: {len(differ):#x} of {raw_size:#x} bytes differ{where}")
+
+
+def directory(data, index):
+    pe = struct.unpack_from("<I", data, 0x3c)[0]
+    return struct.unpack_from("<II", data, pe + 24 + 96 + 8 * index)
+
+
+def drift_points(path_map):
+    """Every place where LINK's address for a name minus the original's changes, in the original's order (#3736):
+    each sits right after what LINK lays out differently (a copy the original lacks, a section of another size or
+    alignment). Both maps' names, the reference link's labels and aliases too, and C's commons, which LINK's map
+    lists as <common>; a name the reference link gives one address with another's (an alias) shows as a change and
+    its undoing at one address."""
+    link_names = link_symbols(path_map)
+    with open(path_map, errors="replace") as f:
+        for text in f:
+            m = COMMON.match(text)
+            if m:
+                link_names.setdefault(m[1], int(m[2], 16))
+                link_names.setdefault(m[1][1:], int(m[2], 16))
+    _, names, _ = reference_map()
+    by_address = collections.defaultdict(list)
+    for name, address in names.items():
+        if name in link_names and IMAGE_BASE < address < IMAGE_END:
+            by_address[address].append((link_names[name] - address, name))
+    # a name the reference link gives another's address (an alias, a label) can disagree with the rest there: the
+    # delta at an address is the one before it if any name there has it, else the commonest
+    each, previous = [], None
+    for address in sorted(by_address):
+        found = by_address[address]
+        deltas = collections.Counter(delta for delta, _ in found)
+        delta = previous if previous in deltas else deltas.most_common(1)[0][0]
+        each.append((address, delta, min(name for d, name in found if d == delta)))
+        previous = delta
+    # one address whose names alone disagree with both neighbours is a name the reference link puts elsewhere than
+    # its object does (a label of config/labels/ inside a library member's code), not a change of layout
+    each = [p for i, p in enumerate(each) if not (0 < i < len(each) - 1 and each[i - 1][1] == each[i + 1][1] != p[1])]
+    shown, previous = [], None
+    for address, delta, name in each:
+        if delta != previous:
+            shown.append((address, delta, name))
+            previous = delta
+    print(f"where LINK's address minus the original's changes, by {sum(map(len, by_address.values()))} names both maps have: "
+          f"{len(shown)} places")
+    for address, delta, name in shown:
+        print(f"  {address:x} {delta:+#x} {name}")
 
 
 def data_layout(per, laid_out):
@@ -1431,15 +1581,22 @@ def main():
         if "--check" in sys.argv and not check_nonmatching():
             sys.exit(1)
         return
-    link("--emulate-order" in sys.argv, "--order-file" in sys.argv, loose="--objects" in sys.argv)
+    copies = "--emulate-copies" in sys.argv
+    if copies and "--emulate-order" not in sys.argv:
+        sys.exit("--emulate-copies goes with --emulate-order: it leaves sections out of the objects that reorders")
+    link("--emulate-order" in sys.argv, "--order-file" in sys.argv, loose="--objects" in sys.argv, copies=copies)
     if "--compare" in sys.argv:
         compare()
         source_order()
         import postlink
         import securom
-        postlink.run(OUTPUT, OUTPUT[:-4] + ".map", PASSED, securom.linked(securom.read_table()),
-                     folders=[build.SRC_OBJ], keep_going=True, header=False)
+        rewritten = securom.linked(securom.read_table())
+        postlink.run(OUTPUT, OUTPUT[:-4] + ".map", PASSED, rewritten, folders=[build.SRC_OBJ], keep_going=True,
+                     header=False)
         section_drift(PASSED)
+        drift_points(OUTPUT[:-4] + ".map")
+        postlink.run(OUTPUT, OUTPUT[:-4] + ".map", WHOLE, rewritten, folders=[build.SRC_OBJ], keep_going=True)
+        whole_file(WHOLE)
 
 
 if __name__ == "__main__":
