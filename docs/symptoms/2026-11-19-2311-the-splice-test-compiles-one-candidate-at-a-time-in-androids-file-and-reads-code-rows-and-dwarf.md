@@ -60,7 +60,7 @@ is constant 0 from +0x1f2, `colG` and `colB` are `const_value 0`, and the DIE or
 its code is 0/712, because two `movs` swap at +0x236 (the fall-through's zeroes). aud34 then tried the two pieces
 apart. The arm stores alone give 712/712, and so does an else with the three zeroes. An else with only `isLightOn =
 false` gives 0/712. The arm stores are from Android's own passes (#835, #2337, #2359), not a PC-forms wave, so they
-went in (Vehicle.cpp:6688-6702), with cl 13's bytes unchanged. The else stays out, because only a line count fits it
+went in (Vehicle.cpp:6700-6714), with cl 13's bytes unchanged. The else stays out, because only a line count fits it
 to libGTASA's rows (`colR = 96 ...` on 10806, the call on 10811), and that is the weakest evidence. The same re-splice
 confirmed rck's `FxManager_c::FreeUpParticle`. The landed `if (...FreePrtFromSystem(pFxSys)) done = true;` gives 62/62
 bytes and libGTASA's lists: `done` constant 0 over [+0x4,+0x10) and 1 over [+0x10,+0x3e), with `pFxSys` in the loop's
@@ -81,13 +81,13 @@ differed was rck's own DoTailLightEffect text, which #3959 had already fixed. Fo
   `CCam::Process_M16_1stPerson` the PC body's mouse and sniper code can't compile there, and in `CCam::Process`
   (526fc0) spl spliced only our declaration lines, keeping Android's `Multiplier` line, which PC has none of.
   libGTASA's `Length`, `SpeedX` and `SpeedY` (DIEs on 515 and 516) are 0 from +0x5a. The landed declarations give
-  that, and the parent's didn't (Camera.cpp:12354-12356).
+  that, and the parent's didn't (Camera.cpp:12365-12367).
 - **Where mobile or PC code elsewhere in the function makes the bytes differ, map libGTASA's offsets onto ours
   through the instruction alignment**, and judge the first constant range's start by the statement in front of it, not
   by its raw offset.
 - **A list that comes out the same without the site's change doesn't back it.** `CTaskSimpleSwim::ProcessControlInput`'s
   `fReturnRate` gives libGTASA's list with and without `= 0.95f`, because the store is dead on PC and mobile edited
-  the region. The initialiser rests on Android's own text, which no PC-forms wave touched (TaskPlayer.cpp:1726).
+  the region. The initialiser rests on Android's own text, which no PC-forms wave touched (TaskPlayer.cpp:1734).
 
 brc's prelude/postlude can be added the same way without moving any of the function's lines: cro4's `sx4.py` `#include`s
 them on a blank line above the definition and on a new line after it (cro4, #3973, in
@@ -109,3 +109,24 @@ inlined_subroutine scopes (`~/.cache/gtasa-pc/fm/lcl/kit/inl.py`) to make sure e
 own. llx (#4013) found the same at the caller's end: `CDirectory::ReadDirFile` and `CPlayerInfo::KillPlayer` reproduce
 libGTASA's lists only with Android's mobile callees and types (`ReadEndian`, `GxtChar`), so the caller's text has
 nothing to change.
+
+**Check what the kit actually spliced (aud40, rfc, aud41).** Two splice kits fall back to HEAD without saying so.
+aud39's `splxf.py --ref file:PATH` uses PATH only when its basename equals the spliced source file's, and lds20's
+`splx.py` takes `file:PATH@SRC` only when SRC is the `--pc` string. Otherwise both splice the committed text and still
+print the `file:` ref in their header. aud40 (#4025) met it: its ProcessPlayerJet caveat ("Android's initialiser gives
+the same list too") was HEAD spliced twice. rfc re-spliced every landed `--ref file:` site on main and found all 20
+hold. The proper splices showed `float fStalledVolume = 0.0f;` and Android's two initialisers both start the list at
++0x10, where libGTASA's constant 0 starts at +0xe6 (re-read), so #3996's store form is better backed than #4025 said
+(corrected on #4025). rfc's `~/.cache/gtasa-pc/fm/rfc/kit/splx2.py` (README.txt there) takes a `file:` ref under any
+basename, errors on a missing file, a mismatched `@SRC` or a failed `git show`, and prints a `SPLICED-FROM` hash per
+ref. Read that hash, not the header. Two more traps: `--ref HEAD` is the committed text, so an uncommitted candidate in
+the worktree is never spliced; and splx/splxf splice only the function's body `{...}`, so a constructor's
+mem-initializer list stays Android's (aud41, #4032). Use rsw12's whole-definition sweep for lists.
+
+**Splice Android's own text too, before reading a residual as ours (acx, #4031).** Of the 184 functions in rsw12's
+accessor and constant-range classes, Android's own definition removed the residual at only 11 accessor and 19
+constant sites. The rest come out the same with Android's text, because Android's headers differ from libGTASA's
+(rect.h's `DoesIntersect`, entity.h's accessors, general.h's int `GetRandomNumberInRange`). Only a residual that
+Android's text removes is a lead for our text. And to check a same-file inline's copy in a caller, splice both
+definitions: rnd's `WaterCreatureManager_c::Update` keeps an inlined-call residual until the spliced file has the new
+`GetRandomWaterCreatureId` too (rnd's `kit/sweepx.py` with `QD=<Android include dir>`).

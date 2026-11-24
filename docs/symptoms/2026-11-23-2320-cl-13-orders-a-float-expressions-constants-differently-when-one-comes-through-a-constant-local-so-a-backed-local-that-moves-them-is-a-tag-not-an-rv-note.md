@@ -25,3 +25,7 @@ SpeedVarDesired + 0.895f * SpeedVar;` under a `FAKEMATCH (#3818)` comment that g
 text (Camera.cpp:12415-12419 on main dfa9bbb28). The tag is a comment only, so it costs Camera.cpp's count nothing.
 Where a constant local of this kind changes no order, write it, as cro's constant initialisers are
 ([11-23-1432](2026-11-23-1432-a-constant-initialiser-whose-range-libgtasa-starts-at-the-declaration-is-free-under-cl-13-unless-the-locals-address-escapes.md)).
+
+Since the maintainer's 2026-11-24 "Readable is enough" ruling ([CONTRIBUTING.md](../../CONTRIBUTING.md)), a readable
+form that libGTASA or Android contradicts needs no FAKEMATCH tag, and the tags here that rest only on that are
+history. The evidence is still how to read what the original wrote.

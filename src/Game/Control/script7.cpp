@@ -104,10 +104,17 @@ Int8 CRunningScript::ProcessCommands1200To1299(Int32 CurrCommand)
     CAnimBlock *pAnimBlock;
     int32 AnimBlockIndex;
     float fMinHeightAboveTerrain, fLowestFlightHeight;
-    // FAKEMATCH (#2351): eight more symbols turn 1289's two squares round (y's first, as in the original). There were
-    // nine until case 1208 set and read AmmoTotal, which libGTASA's location list backs (r1 at the ammo load)
-    Int32 nUnused0 = 0, nUnused1 = 0, nUnused2 = 0, nUnused3 = 0, nUnused4 = 0, nUnused5 = 0, nUnused6 = 0;
-    Int32 nUnused7 = 0;
+    // Named constants (fmb, 2026-11-24; was FAKEMATCH #2351's eight unused locals): eight more symbols here turn 1289's
+    // two squares round (y's first, as in the original); 8 to 10 match. There were nine until case 1208 set and read
+    // AmmoTotal, which libGTASA's location list backs (r1 at the ammo load)
+    const float NoGroundZ = -100.0f; // a script's z at or below this asks for the ground's
+    const Int32 AnimBlockNameLength = 16;
+    const Int32 TextLabelLength = 8;
+    const float NodeSearchDist = 999999.9f;
+    const float CoronaRange = 150.0f;
+    const float CoronaFadeSpeed = 15.0f;
+    const Int32 StandStillTime = 999999;
+    const float StandStillBlendDelta = 8.0f;
 
     switch (CurrCommand)
     {
@@ -302,7 +309,7 @@ Int8 CRunningScript::ProcessCommands1200To1299(Int32 CurrCommand)
         NewX = *(float *)&ScriptParams[0];
         NewY = *(float *)&ScriptParams[1];
         NewZ = *(float *)&ScriptParams[2];
-        if (NewZ <= -100.0f)
+        if (NewZ <= NoGroundZ)
             NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
         ActualIndex = CollectNextParameterWithoutIncreasingPC();
         CRadar::GetActualBlipArrayIndex(ActualIndex);
@@ -345,9 +352,9 @@ Int8 CRunningScript::ProcessCommands1200To1299(Int32 CurrCommand)
         NewX = *(float *)&ScriptParams[0];
         NewY = *(float *)&ScriptParams[1];
         NewZ = *(float *)&ScriptParams[2];
-        if (NewZ <= -100.0f)
+        if (NewZ <= NoGroundZ)
             NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
-        ResultNode = ThePaths.FindNthNodeClosestToCoors(CVector(NewX, NewY, NewZ), 0, 999999.9f, false,
+        ResultNode = ThePaths.FindNthNodeClosestToCoors(CVector(NewX, NewY, NewZ), 0, NodeSearchDist, false,
                                                         true, ScriptParams[3] - 1, false, false, NULL);
         bool bSuccess;
         CVector Temp = ThePaths.FindNodeCoorsForScript(ResultNode, &bSuccess);
@@ -375,12 +382,13 @@ Int8 CRunningScript::ProcessCommands1200To1299(Int32 CurrCommand)
         NewX = *(float *)&ScriptParams[0];
         NewY = *(float *)&ScriptParams[1];
         NewZ = *(float *)&ScriptParams[2];
-        if (NewZ <= -100.0f)
+        if (NewZ <= NoGroundZ)
             NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
         CCoronas::RegisterCorona((UInt32)this + (UInt32)PCPointer, NULL, ScriptParams[6], ScriptParams[7],
-                                 ScriptParams[8], 255, CVector(NewX, NewY, NewZ), *(float *)&ScriptParams[3], 150.0f,
-                                 ScriptParams[4], ScriptParams[5], CCoronas::CORREFL_SIMPLE, CCoronas::LOSCHECK_OFF,
-                                 CCoronas::TRAIL_OFF, 0.0f, false, 0.2f, false, 15.0f, false, false);
+                                 ScriptParams[8], 255, CVector(NewX, NewY, NewZ), *(float *)&ScriptParams[3],
+                                 CoronaRange, ScriptParams[4], ScriptParams[5], CCoronas::CORREFL_SIMPLE,
+                                 CCoronas::LOSCHECK_OFF, CCoronas::TRAIL_OFF, 0.0f, false, 0.2f, false, CoronaFadeSpeed,
+                                 false, false);
         return 0;
     case COMMAND_SET_ENABLE_RC_DETONATE_ON_CONTACT:
         CollectParameters(1);
@@ -485,13 +493,13 @@ Int8 CRunningScript::ProcessCommands1200To1299(Int32 CurrCommand)
         return 0;
     }
     case COMMAND_REQUEST_ANIMATION:
-        ReadTextLabelFromScript(AnimBlockName, 16);
+        ReadTextLabelFromScript(AnimBlockName, AnimBlockNameLength);
         AnimBlockIndex = CAnimManager::GetAnimationBlockIndex(AnimBlockName);
         CStreaming::RequestAnimations(AnimBlockIndex, STRFLAG_MISSION_REQUIRED);
         CTheScripts::ScriptResourceManager.AddToResourceManager(AnimBlockIndex, SCRIPT_RESOURCE_ANIMATION, this);
         return 0;
     case COMMAND_HAS_ANIMATION_LOADED:
-        ReadTextLabelFromScript(AnimBlockName, 16);
+        ReadTextLabelFromScript(AnimBlockName, AnimBlockNameLength);
         pAnimBlock = CAnimManager::GetAnimationBlock(AnimBlockName);
         LatestCmpFlagResult = false;
         if (pAnimBlock->m_loaded == true)
@@ -499,7 +507,7 @@ Int8 CRunningScript::ProcessCommands1200To1299(Int32 CurrCommand)
         UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
     case COMMAND_REMOVE_ANIMATION:
-        ReadTextLabelFromScript(AnimBlockName, 16);
+        ReadTextLabelFromScript(AnimBlockName, AnimBlockNameLength);
         AnimBlockIndex = CAnimManager::GetAnimationBlockIndex(AnimBlockName);
         if (CTheScripts::ScriptResourceManager.RemoveFromResourceManager(AnimBlockIndex, SCRIPT_RESOURCE_ANIMATION, this))
             CStreaming::SetMissionDoesntRequireAnimations(AnimBlockIndex);
@@ -534,7 +542,7 @@ Int8 CRunningScript::ProcessCommands1200To1299(Int32 CurrCommand)
     {
         UInt16 VarIndex = GetIndexOfGlobalVariable();
         CollectParameters(2);
-        ReadTextLabelFromScript(TextLabel, 8);
+        ReadTextLabelFromScript(TextLabel, TextLabelLength);
         pString = TheText.Get(TextLabel);
         CUserDisplay::OnscnTimer.AddCounter(VarIndex, ScriptParams[0], TextLabel, ScriptParams[1] - 1);
         return 0;
@@ -642,7 +650,8 @@ Int8 CRunningScript::ProcessCommands1200To1299(Int32 CurrCommand)
         CPedScriptedTaskRecord::ms_scriptedTasks[iVacantSlot].Set(pPed, CurrCommand, pTask);
         pPed->SetCharCreatedBy(MISSION_CHAR);
         pPed->m_nPedFlags.bAllowMedicsToReviveMe = false;
-        pPed->GetPedIntelligence()->AddTaskDefault(new CTaskSimpleStandStill(999999, true, false, 8.0f), false);
+        pPed->GetPedIntelligence()->AddTaskDefault(
+            new CTaskSimpleStandStill(StandStillTime, true, false, StandStillBlendDelta), false);
         CTheScripts::ClearSpaceForMissionEntity(TempCoors, pPed);
         if (IsThisAMissionScript)
             pPed->m_nFlags.bIsStaticWaitingForCollision = true;
@@ -706,7 +715,7 @@ Int8 CRunningScript::ProcessCommands1200To1299(Int32 CurrCommand)
         StoreParameters(1);
         return 0;
     case COMMAND_PRINT_HELP_FOREVER:
-        ReadTextLabelFromScript(TextLabel, 8);
+        ReadTextLabelFromScript(TextLabel, TextLabelLength);
         pString = TheText.Get(TextLabel);
         if (CTheScripts::bDisplayNonMiniGameHelpMessages || bIsThisAMiniGameScript || !CTheScripts::bMiniGameInProgress)
         {
@@ -717,7 +726,7 @@ Int8 CRunningScript::ProcessCommands1200To1299(Int32 CurrCommand)
         CTheScripts::bAddNextMessageToPreviousBriefs = true;
         return 0;
     case COMMAND_PRINT_HELP_FOREVER_WITH_NUMBER:
-        ReadTextLabelFromScript(TextLabel, 8);
+        ReadTextLabelFromScript(TextLabel, TextLabelLength);
         pString = TheText.Get(TextLabel);
         CollectParameters(1);
         if (CTheScripts::bDisplayNonMiniGameHelpMessages || bIsThisAMiniGameScript || !CTheScripts::bMiniGameInProgress)

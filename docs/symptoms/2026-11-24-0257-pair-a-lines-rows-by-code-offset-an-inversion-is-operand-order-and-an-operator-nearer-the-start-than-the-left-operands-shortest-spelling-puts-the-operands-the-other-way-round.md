@@ -19,10 +19,10 @@ columns. Two tests prove an order:
   `CBike::SetUpWheelColModel` (6b67e0) has the `vmul` by the 0.5f constant at 4901:38 and 4915:38, four columns into the
   `Set(` argument that starts at :34 (`\tpColData->m_pSphereArray[0].Set(`, the load at :12 and the call at :30). Only
   `0.5f*` reaches :38; `pModelInfo->m_wheelScale * 0.5f` puts it near :59. All eight calls in Bike.cpp and
-  Automobile.cpp are now `0.5f * pModelInfo->m_wheelScale(Rear)` (Bike.cpp:2832, 2845), and the splice's `*` at :39 is
-  the space after `0.5f`. `CCarCtrl::FindIntersection2Lines` (4226f0) has the `vadd` at 8885:23 and the `vmul` at :31, 8
-  columns after it. That fits `Center1X + Dir1X * AlongLine` (`*` at :31), and the 9-character `AlongLine` can't stand
-  before it.
+  Automobile.cpp became `0.5f * pModelInfo->m_wheelScale(Rear)` (and later the accessor, below), and the splice's `*` at
+  :39 is the space after `0.5f`. `CCarCtrl::FindIntersection2Lines` (4226f0) has the `vadd` at 8885:23 and the `vmul` at
+  :31, 8 columns after it. That fits `Center1X + Dir1X * AlongLine` (`*` at :31), and the 9-character `AlongLine` can't
+  stand before it.
 
 cl 13 gave the same bytes for every swap tried: `+` and `*` of floats, `|` with a shift, `==` with a constant, a
 relational flip (`a - f() < 3.0f` to `3.0f > a - f()`) and two swaps in one sum of products. opo's rule still decides
@@ -41,3 +41,12 @@ is. The off-pin fits (Matrix.cpp's RotateX/RotateZ at +28, birds.cpp at +16) and
 
 The same pairing settles a `!` against `== 0`
 ([11-24-0257](2026-11-24-0257-clang-puts-a-not-tests-compare-at-the-calls-column-and-an-equals-zero-tests-compare-at-the-equals.md)).
+
+Since then the eight wheel-scale calls have become `0.5f*pModelInfo->GetWheelScale(...)`, the accessor the rows ask
+for and the spacing that puts the `*` on :38 (lds23, #4048, in
+[the getter file](2026-11-23-1237-a-getter-against-a-member-read-is-settled-by-a-main-file-row-at-the-members-load-column-not-by-a-missing-inlined-record.md)).
+opx2 (#4037) settled the off-pin fits and some FIT-AMBIG lines with a second anchor
+([11-24-0551](2026-11-24-0551-a-row-after-the-swapped-expression-bounds-the-right-operands-room-a-relational-flip-can-change-clangs-bytes-and-a-large-constant-offset-is-a-second-statement-or-a-chained-assignment.md)).
+Pair by code offset, never by index: aud42 (#4047) found aud41's `rowtab.py`, `coltab.py` and `basechk.py`, which zip
+the two row lists by position, misaligned in 23 of 141 functions, wherever the row counts differ. Its `pairtab.py` and
+`coltab2.py` (`~/.cache/gtasa-pc/fm/aud42/`) pair by offset.

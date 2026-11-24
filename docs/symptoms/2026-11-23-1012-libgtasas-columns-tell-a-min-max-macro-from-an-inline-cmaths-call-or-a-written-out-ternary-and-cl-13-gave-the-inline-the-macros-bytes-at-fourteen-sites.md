@@ -45,3 +45,10 @@ call (row 1015 has only the call's column) and FixVertexOnToLine's other seven M
 column on both sides is the same, in PopCycle, `DoFade`, `LoadPlatecharsetDat`, `CreateNewMenu`, `GetStringWidth` and
 others. Leave these as they are. `IsWanderPathClear`'s lone column, 1602:31, fits neither form. mmx's
 undetermined and not-pursued lists are in `~/.cache/gtasa-pc/fm/mmx-result.txt`.
+
+**Inside a macro's argument the operand order is unreadable.** Every row of a `MIN`/`MAX` argument takes the macro's
+column, so the order of an add inside it can't be read. `Interior_c::Office_PlaceEdgeDesks`' `MIN(maxDesks, ...)` has
+two inlined `GetRandomNumberInRange(0, 2)` copies (the argument expanded twice), with both adds at 96:19, the `MIN`'s
+column, and `2 + ...` and `... + 2` give the same rows and bytes (rnd, #4049, in
+[the GetRandomNumberInRange file](2026-11-24-0551-libgtasas-dwarf-gives-each-inlined-getrandomnumberinrange-its-min-and-max-so-a-constant-folded-into-min-was-added-outside-and-the-adds-row-gives-the-form.md)).
+A doubled inlined-call record is still the macro's sign: a `CMaths::Min` call evaluates its argument once.

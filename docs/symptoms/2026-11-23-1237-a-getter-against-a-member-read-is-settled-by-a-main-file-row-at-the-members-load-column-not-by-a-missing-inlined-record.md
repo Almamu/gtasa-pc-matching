@@ -30,7 +30,7 @@ way, all with the same bytes:
   is still a switch.
 
 A missing record is still evidence for a store, which can't disappear under CSE. `CPed::ProcessEntityCollision`
-(5e2530, Ped.cpp:2099): libGTASA's line 4055 has records for `GetPosition`, `operator*` and `operator-`, and none for
+(5e2530, Ped.cpp:2101): libGTASA's line 4055 has records for `GetPosition`, `operator*` and `operator-`, and none for
 `CColPoint::SetPosition`. Our `SetPosition(...)` added one, so the steep-slope store is written out as
 `aColPoints[nNoOfCollisions].m_vecPosition = ...`. The `GetNormal()` reads around it have only one record between
 them, at 4050. The rest are CSE drops, so those reads stay undetermined.
@@ -83,3 +83,18 @@ line two columns (the call and the load) and no record. `pObj->GetRwObject()` gi
 the line. rsw11 landed it with the same bytes (script10.cpp:2858), so both spellings now sit in one command: the member
 at 2855, 2857 and 2859, and the getter at 2858. The sweeps' `sum.py` doesn't count miss or extra records, so list them
 separately ([11-23-1237's icl file](2026-11-23-1237-an-icl-miss-or-extra-record-is-a-helper-call-against-a-written-out-body-only-where-the-two-texts-differ-at-the-mapped-line-and-cl-13-gave-both-the-same-bytes-at-eleven-sites.md)).
+
+Since the maintainer's 2026-11-24 "Readable is enough" ruling ([CONTRIBUTING.md](../../CONTRIBUTING.md)), a getter or
+a member read is readable either way and needs no FAKEMATCH tag where libGTASA differs. The #3818 tags above are
+history. The rows still say which one the original wrote.
+
+**The other side: no load row, and line-0 rows on the repeated loads, mean the accessor (lds23, #4048).** A load
+inside an inlined accessor gets no main-file row of its own, and its CSE'd copies get line-0 rows, while a direct
+member read leaves a row at the member's column. `CBike::SetUpWheelColModel` (6b67e0) has the `vmul` at 4901:38, the
+`Set` call at :30 and the sphere array's load at :12, but the front wheel scale's `vldr s0, [r0, #88]` sits under a
+Vector.h row, with no Bike.cpp row at all. `CAutomobile::SetUpWheelColModel` (6a3060) loads the rear scale (`vldr s0,
+[r6, #92]`) five times, each on a line-0 row (Automobile.cpp:0:9 and 0:10). With `pModelInfo->m_wheelScale` the
+splice puts a load row at the member's column (Bike's :51 and :53), leaves an inlined-call residual, and misses
+Automobile's five line-0 rows. `0.5f*pModelInfo->GetWheelScale(true)` (and `false` for the rear) gives every row,
+line-0 row and inlined record of both functions, with the same bytes (Bike.cpp:2835, 2848; Automobile.cpp:1385). So
+a line with only the operator's row and line-0 rows on its repeated loads used the accessor.

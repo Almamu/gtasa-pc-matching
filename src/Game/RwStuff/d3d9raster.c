@@ -2821,7 +2821,8 @@ rwD3D9SetRasterFormat(RwRaster *raster, RwInt32 flags)
    (rt2670, 2026-11-18) These are hints, not evidence: that object is a different revision of this file built with
    VC6 (it calls RWERROR twice where the game's copy never calls RwErrorSet, has a 0x48 frame and a rectClear per
    case; r6b), while the game's copy is cl 13. Its counts and code describe that revision's text, so both #2670
-   parts below stay tagged. */
+   parts below stayed tagged. (fmb, 2026-11-24) With the format in a local, the two palette flags tested one at a time
+   (`!(format & rwRASTERFORMATPAL4) && !(format & rwRASTERFORMATPAL8)`) give the same bytes as the debug-flag join. */
 /* Gives every raster in video memory back what _rxD3D9VideoMemoryRasterListRelease took, after a device reset */
 RwBool
 _rxD3D9VideoMemoryRasterListRestore(void)
@@ -2844,14 +2845,10 @@ _rxD3D9VideoMemoryRasterListRestore(void)
             case rwRASTERTYPENORMAL:
             case rwRASTERTYPETEXTURE:
             {
-                /* FAKEMATCH (#2670): the format in a local and an invented debug flag's join between the shift and
-                   the palette test, which keeps the shifted format in a register (the SDK revision's labels count 9
-                   here to these 12: a hint, not evidence, see above) */
+                /* The format in a local, and the palette flags tested one at a time, keep the shifted format in a
+                   register (fmb, 2026-11-24; was FAKEMATCH #2670's invented debug-flag join) */
                 RwInt32 format = RwRasterGetFormat(raster);
-                RwBool bDebug = FALSE;
-                if (bDebug)
-                    format = 0;
-                if (!(format & (rwRASTERFORMATPAL4 | rwRASTERFORMATPAL8)))
+                if (!(format & rwRASTERFORMATPAL4) && !(format & rwRASTERFORMATPAL8))
                 {
                     /* Only depth textures were released */
                     if (rasExt->d3dFormat >= D3DFMT_D16_LOCKABLE && rasExt->d3dFormat <= D3DFMT_D16)

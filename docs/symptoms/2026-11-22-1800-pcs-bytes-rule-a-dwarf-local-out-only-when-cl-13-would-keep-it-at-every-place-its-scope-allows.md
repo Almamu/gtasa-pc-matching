@@ -19,9 +19,9 @@ contradict the declaration line:
   along with ool's (#3846) eleven further notes. nol7
   (#3823) noted six this way, on the coordinator's correction after first tagging them: CExplosion::Update's
   `dummyColor` (DWARF 1024, +14 bytes, Explosion.cpp:149), CPed::ProcessBuoyancy's `dummyColor` (2728, +210,
-  Ped.cpp:1622), CPed::PlayFootSteps' `colSand` (4877, +24, Ped.cpp:3065), CAutomobile::UpdateWheelMatrix's
-  `rgbaSplashWaterColor` (6917, +72, Automobile.cpp:5620), CPostEffects::Render's `fogcol` (2640, +11,
-  PostEffects.cpp:1680) and CWeather::AddRain's `dummyCol` (1208, +3, weather.cpp:678):
+  Ped.cpp:1624), CPed::PlayFootSteps' `colSand` (4877, +24, Ped.cpp:3067), CAutomobile::UpdateWheelMatrix's
+  `rgbaSplashWaterColor` (6917, +72, Automobile.cpp:5618), CPostEffects::Render's `fogcol` (2640, +11,
+  PostEffects.cpp:1681) and CWeather::AddRain's `dummyCol` (1208, +3, weather.cpp:678):
 
   ```cpp
         // RV: libGTASA declares unused CRGBA dummyColor (DWARF line 2728); declared, it calls PC's out-of-line
@@ -43,3 +43,7 @@ store in place, written as a `CRGBA` constructor call, is the other case: a tag
 ([11-20-0306](2026-11-20-0306-a-dwarf-crgba-local-where-pc-stores-the-four-bytes-stays-tagged-as-pcs-crgba-constructor-is-out-of-line.md)).
 Where older RV notes stand on byte differences alone is still open on
 [#3818](https://github.com/Almamu/gtasa-pc-matching/issues/3818).
+
+Since the maintainer's 2026-11-24 "Readable is enough" ruling ([CONTRIBUTING.md](../../CONTRIBUTING.md)), a readable
+form that libGTASA or Android contradicts needs no FAKEMATCH tag, and the tags here that rest only on that are
+history. The evidence is still how to read what the original wrote.
