@@ -777,7 +777,8 @@ public:
     virtual bool AffectsPed(CPed *pPed) const { return pPed->IsAlive(); }  // vtable 5
     virtual bool IsCriminalEvent() const  // vtable 7
     {
-        if (GetInflictor()->pDriver && m_pInflictor->pDriver->IsPlayer())
+        // both reads through GetInflictor(): libGTASA's Events.h:999 has IsPlayer 28 columns after the `&&` (16, 8, 28)
+        if (GetInflictor()->pDriver && GetInflictor()->pDriver->IsPlayer())
             return true;
         return false;
     }
