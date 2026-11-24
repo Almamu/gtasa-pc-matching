@@ -1729,7 +1729,7 @@ void CInterestingEvents::Add(CInterestingEvents::EType eType, CEntity *pEntity)
 
         bool bDurationExpired = iTimeMs > pEvent.m_iStartTime + m_EventDurations[pEvent.m_eType];
 
-        if (pEvent.m_pEntity == NULL)
+        if (!pEvent.m_pEntity)
         {
             pEvent.m_eType = ENone;
             pEvent.m_pEntity = NULL;

@@ -598,7 +598,7 @@ bool CTaskSimpleHoldEntity::SetPedPosition(CPed *pPed)
 {
     if (GetTaskType() == CTaskTypes::TASK_SIMPLE_PICKUP_ENTITY)
     {
-        if (m_pAnim == NULL || m_pAnim->GetCurrentTime() < ((CTaskSimplePickUpEntity *)this)->GetTimeToAttach())
+        if (!m_pAnim || m_pAnim->GetCurrentTime() < ((CTaskSimplePickUpEntity *)this)->GetTimeToAttach())
             return false;
     }
     else if (GetTaskType() == CTaskTypes::TASK_SIMPLE_PUTDOWN_ENTITY && !m_bIsFirstTime)
@@ -611,7 +611,7 @@ bool CTaskSimpleHoldEntity::SetPedPosition(CPed *pPed)
         }
     }
 
-    if (m_pHoldEntity == NULL)
+    if (!m_pHoldEntity)
     {
         MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL);
         return false;

@@ -288,7 +288,7 @@ CTask *CTaskComplexEnterCar::CreateFirstSubTask(CPed *pPed)
 {
     m_iEnterCarStartTime = CTimer::GetTimeInMilliseconds();
 
-    if (m_pTargetVehicle == NULL || m_pTargetVehicle->m_pFire || !CCarEnterExit::IsVehicleHealthy(*m_pTargetVehicle) ||
+    if (!m_pTargetVehicle || m_pTargetVehicle->m_pFire || !CCarEnterExit::IsVehicleHealthy(*m_pTargetVehicle) ||
         !CCarEnterExit::IsPedHealthy(*pPed))
         return CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
 

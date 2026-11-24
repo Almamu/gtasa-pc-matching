@@ -6170,7 +6170,7 @@ void CCarCtrl::GenerateEmergencyServicesCar()
         }
     }
 
-    if (NumFireTrucksOnDuty == 0)
+    if (!NumFireTrucksOnDuty)
     {
         // Check whether there are any fires for a fire engine to go to
         if (gFireManager.GetNumOfNonScriptFires() >= 3)
@@ -9204,11 +9204,11 @@ void CCarCtrl::SteerAICarWithPhysics(CVehicle *pVehicle)
     case CAutoPilot::MISSION_FOLLOWCAR_CLOSE:
     case CAutoPilot::MISSION_KILLPED_FARAWAY:
     case CAutoPilot::MISSION_KILLPED_CLOSE:
-        if (pVehicle->AutoPilot.pTargetEntity == NULL)
+        if (!pVehicle->AutoPilot.pTargetEntity)
             pVehicle->AutoPilot.Mission = CAutoPilot::MISSION_NONE;
         break;
     case CAutoPilot::MISSION_HELI_FOLLOW_ENTITY:
-        if (pVehicle->AutoPilot.pTargetEntity == NULL)
+        if (!pVehicle->AutoPilot.pTargetEntity)
             pVehicle->AutoPilot.Mission = CAutoPilot::MISSION_HELI_FLY_AWAY_FROM_PLAYER;
         break;
     }

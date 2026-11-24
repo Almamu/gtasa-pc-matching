@@ -657,7 +657,7 @@ void BreakObject_c::Render(bool8 renderAlphas)
                 RenderBegin(pRaster, NULL, rwIM3D_VERTEXUV);
             }
 
-            if (pNewRaster == NULL && pRaster == NULL)
+            if (!pNewRaster && pRaster == NULL)
             {
                 RenderEnd();
                 pRaster = NULL;
