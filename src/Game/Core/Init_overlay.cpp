@@ -151,8 +151,7 @@ void LoadingScreen(const char *pMsg, const char *pMsg2, const char *pSplashName)
 void CameraDestroy(RwCamera *camera);
 // defined in RwCam.cpp
 void CameraSize(RwCamera *camera, RwRect *rect, RwReal viewWindow, RwReal aspectRatio);
-// defined in handy.cpp
-void CreateDebugFont();
+#include "../RwStuff/handy.h"
 void D3DPoolsInitialise();  // PC only: called before CTxdStore::Initialise
 RwCamera *CameraCreate(RwInt32 width, RwInt32 height, RwBool zBuffer);
 RpWorld *LightsCreate(RpWorld *world);

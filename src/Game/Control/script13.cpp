@@ -66,14 +66,7 @@
 // Camera.cpp
 extern "C" bool gAllowScriptedFixedCameraCollision;
 
-// Android's TaskPlayer.h: only what's used here
-class CTaskSimpleSwim : public CTaskSimple
-{
-    uint8 _pad8[8];  // 0x8: not declared yet
-public:
-    float m_fControlSpeed;  // 0x10
-    void SetSwimSpeed(float fSpeed) { m_fControlSpeed = fSpeed; }
-};
+#include "../Task/TaskPlayer.h"
 
 
 Int8 CRunningScript::ProcessCommands2600To2699(Int32 CurrCommand)

@@ -11,8 +11,7 @@
 // the original's file works out Camera.h's constants at startup (850540, #383)
 #include "../Core/Camera.h"
 
-int32 OpenFile(const char *pFilename, const char *pReadString);
-int32 CloseFile(int32 id);
+#include "fxUtils.h"
 
 bool8 FxSystemBP_c::Load(char *filename, int32 fileId, int32 version)
 {

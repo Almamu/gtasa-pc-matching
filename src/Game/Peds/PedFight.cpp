@@ -34,13 +34,8 @@ inline CCollisionEventScanner *CPedIntelligence::GetCollisionScanner()
     return &m_collisionEventScanner;
 }
 
-class CVisibilityPlugins
-{
-public:
-    static void SetAtomicRenderCallback(RpAtomic *pAtomic, RpAtomicCallBackRender renderCB);
-};
-
-RpHAnimHierarchy *GetAnimHierarchyFromSkinClump(RpClump *pClump);
+#include "../RwStuff/VisibilityPlugins.h"
+#include "../RwStuff/handy.h"
 
 // nothing in the original refers to c09898-c0989b, after pNastyClump in .bss: a placeholder for what's there, defined
 // first so that it comes last

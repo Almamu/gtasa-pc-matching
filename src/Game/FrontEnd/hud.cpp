@@ -53,12 +53,7 @@
 // libGTASA's DWARF, messages.h:67, and drawn the same way at y 60). NUM_BIG_MESSAGE_ROWS follows BIG_MESSAGE_7 here,
 // so it is 7 (messages.h)
 
-// a bool here, as its callers test al (darkel.h's returns int32, for its draft)
-class CDarkel
-{
-public:
-    static bool FrenzyOnGoing();
-};
+#include "../Control/darkel.h"
 
 // defined in Camera.cpp
 extern "C" int32 gbCineyCamProcessedOnFrame;

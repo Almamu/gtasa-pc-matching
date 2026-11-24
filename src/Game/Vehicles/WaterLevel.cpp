@@ -126,8 +126,8 @@ extern "C"
 
 bool IsOnScreen(const CVector &In, float Radius, bool ClipFarPlane);
 
-// defined in RwStuff (DefinedState) and Pad.cpp (LittleTest); where the original declared them is unknown
-void DefinedState();
+#include "../RwStuff/handy.h"
+// defined in Pad.cpp; where the original declared it is unknown
 void LittleTest();
 
 

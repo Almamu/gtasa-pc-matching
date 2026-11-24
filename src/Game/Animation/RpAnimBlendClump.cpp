@@ -9,11 +9,7 @@
 #include <rtanim.h>
 #include <string.h>
 
-class CVisibilityPlugins
-{
-public:
-    static int32 GetFrameHierarchyId(RwFrame *pFrame);
-};
+#include "../RwStuff/VisibilityPlugins.h"
 
 // defined in AnimManagerData.cpp (its header isn't in the DWARF)
 const char *ConvertBoneTag2BoneName(int32 boneTag);

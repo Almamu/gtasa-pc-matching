@@ -14,19 +14,9 @@
 #include "../RwStuff/MemoryMgr.h"
 #include "handlingMgr.h"
 
-class CVehicleRecording
-{
-public:
-    static bool IsPlaybackGoingOnForCar(CVehicle *pCar);
-};
+#include "../Control/record.h"
 
-class CCollision
-{
-public:
-    static int32 ProcessColModels(const CMatrix &matA, CColModel &colModelA, const CMatrix &matB, CColModel &colModelB,
-                                  CColPoint *aColPoints, CColPoint *aLineColPoints, float *aLineRatios,
-                                  bool bReturnAllCollisions);
-};
+#include "../Collision/Collision.h"
 
 // Android has literals, but these are constants of this file: other files' 0.002f, 1.0f and so on are elsewhere, and two of
 // these hold the same value

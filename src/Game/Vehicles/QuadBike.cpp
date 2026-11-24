@@ -19,12 +19,7 @@
 // libGTASA puts ProcessAI's steering-lock conversion (row 288:86) at one column, its start: Maths.h's one-column
 // DEGTORAD. cl folds it into PC's one multiply by PI / 180 (was pHandling->fSteeringLock * (PI / 180.0f))
 
-class CBike
-{
-public:
-    static void ProcessRiderAnims(CPed *pPed, CVehicle *pVehicle, CRideAnimData *pRideAnimData,
-                                  tBikeHandlingData *pBikeHandling, int16 nSeatFlags);
-};
+#include "Bike.h"
 
 CQuadBike::CQuadBike(int nModelIndex, UInt8 CreatedBy)
     : CAutomobile(nModelIndex, CreatedBy, false)

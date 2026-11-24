@@ -47,7 +47,7 @@
 #include <initguid.h>
 #include "../../../deps/dx90bsdk/sdk/Include/dsound.h"
 
-void MakeUpperCase(char *pString);
+#include "../Renderer/font.h"
 
 // Android's definitions, with m_State first: the precompiled header lays out the last defined first, and the
 // original has it after the arrays (969a20)

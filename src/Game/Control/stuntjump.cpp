@@ -12,37 +12,10 @@
 #include "../Peds/PlayerPed.h"
 #include "../Vehicles/Vehicle.h"
 #include "replay.h"
-
-class CAudioEngine
-{
-public:
-    void ReportFrontendAudioEvent(tAudioEvent AudioEvent, float fVolumeOffsetdB, float fFrequencyScaling);
-};
-
-extern "C" CAudioEngine AudioEngine;
-
-class CHud
-{
-public:
-    // PC's has no label argument or delay, as the label here shows
-    static void SetHelpMessage(GxtChar *pHelpMsg, bool bQuick, bool bDisplayForever, bool bAddToBrief);
-};
-
-class CMessages
-{
-public:
-    static void AddBigMessageQ(GxtChar *pText, UInt32 Duration, UInt16 Row);
-    static void AddBigMessageWithNumber(GxtChar *pText, UInt32 Duration, UInt16 Row, Int32 NumToInsert, Int32 NumToInsert2,
-                                        Int32 NumToInsert3, Int32 NumToInsert4, Int32 NumToInsert5, Int32 NumToInsert6);
-};
-
-class CText
-{
-public:
-    GxtChar *Get(const char *key);
-};
-
-extern CText TheText;
+#include "../Audio/AudioEngine.h"
+#include "../FrontEnd/hud.h"
+#include "../Text/messages.h"
+#include "../Text/text.h"
 
 int32 CStuntJumpManager::m_iNumCompleted;
 int32 CStuntJumpManager::m_iNumJumps;
@@ -231,7 +204,7 @@ void CStuntJumpManager::Update()
 
             AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_PART_MISSION_COMPLETE, 0.0f, 1.0f);
 
-            GxtChar *pString;
+            char *pString;
 
             pString = TheText.Get("USJ");
             if (pString)

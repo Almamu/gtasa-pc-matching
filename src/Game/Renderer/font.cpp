@@ -18,12 +18,7 @@
 #include "../Core/Camera.h"
 #include "../Core/Debug.h"
 
-class CSprite
-{
-public:
-    static void InitSpriteBuffer();
-    static void FlushSpriteBuffer();
-};
+#include "Sprite.h"
 
 bool8 CFont::NewLine;
 uint8 CFont::PS2Symbol;

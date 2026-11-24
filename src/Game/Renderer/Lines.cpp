@@ -8,8 +8,7 @@
 // defined in Pad.cpp (no header of its own is known)
 void LittleTest();
 
-// defined in handy.cpp (734ec0): a tail call through the open device's Im2DRenderLine
-RwBool RwIm2DRenderLine_BUGFIX(RwIm2DVertex *vertices, RwInt32 numVertices, RwInt32 vert1, RwInt32 vert2);
+#include "../RwStuff/handy.h"
 
 RwIm3DVertex v[2];
 

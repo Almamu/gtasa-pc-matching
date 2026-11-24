@@ -9,17 +9,7 @@
 // the original's file works out Camera.h's constants at startup (853360, #383)
 #include "../Core/Camera.h"
 
-// Android's m_arrControllerActionName, which has the two joystick states before it here
-class CControllerConfigManager
-{
-public:
-    char _pad0[0x224];
-    char m_arrControllerActionName[59][40];
-
-    void GetGxtStringOfCommandKeys(UInt16 KeyIndex, char *pStringToFill, UInt16 MaximumLength);
-};
-
-extern CControllerConfigManager ControlsManager;
+#include "../Core/controllerconfig.h"
 // defined in hud.cpp (PC's has 7, libGTASA's float[8])
 extern float BigMessageInUse[NUM_BIG_MESSAGE_ROWS];
 

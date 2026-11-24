@@ -13,8 +13,7 @@
 #include "clouds.h"
 #include "weather.h"
 
-void AddAnExtraDirectionalLight(RpWorld *world, float DirX, float DirY, float DirZ, float R, float G, float B);
-void RemoveExtraDirectionalLights(RpWorld *world);
+#include "../RwStuff/lights.h"
 
 CRegisteredPointLight CPointLights::aLights[NUM_POINTLIGHTS];
 CVector CPointLights::aCachedMapReads[NUM_CACHED_MAP_READS];

@@ -63,9 +63,6 @@
 // Maths.h's DEGTORAD and RADTODEG, which Android's file defines itself: libGTASA puts both of RADTODEG's operations at
 // one column
 
-extern bool gbLARiots;
-
-
 // Android's definitions (its 63-90), in its order, which the original's .bss (96a840-96ab24) follows. Under the
 // precompiled header the plain ones come out last defined first (f2PlayerStartHeading at 96a840 to ActivePlayers at
 // 96a8b1), then those with a zero initialiser in definition order (bPlayersCannotTargetEachother at 96a8b2 to

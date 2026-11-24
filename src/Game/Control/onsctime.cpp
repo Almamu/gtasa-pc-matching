@@ -12,19 +12,9 @@
 #include "../Vehicles/handlingMgr.h"
 #include "replay.h"
 
-class CAudioEngine
-{
-public:
-    void ReportFrontendAudioEvent(int AudioEvent, float fVolumeOffsetdB, float fFrequencyScaling);
-};
+#include "../Audio/AudioEngine.h"
 
-extern "C" CAudioEngine AudioEngine;
-
-class CHud
-{
-public:
-    static bool m_Wants_To_Draw_Hud;
-};
+#include "../FrontEnd/hud.h"
 
 void COnscreenTimerEntry::ProcessForDisplayClock()
 {

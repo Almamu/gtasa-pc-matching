@@ -19,14 +19,7 @@
 #include "../Core/localisation.h"
 #include "../Peds/Ped.h"
 
-class CAEAmbienceTrackManager
-{
-public:
-    void PlaySpecialMissionAmbienceTrack(int TrackID);
-    void StopSpecialMissionAmbienceTrack();
-};
-
-extern CAEAmbienceTrackManager AEAmbienceTrackManager;
+#include "AEAmbienceTrackManager.h"
 
 void CAEScriptAudioEntity::AddAudioEvent(tAudioEvent AudioEvent)
 {

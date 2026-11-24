@@ -17,7 +17,7 @@
 #include "../Core/Camera.h"
 #include "../Vehicles/handlingMgr.h"
 
-RpHAnimHierarchy *GetAnimHierarchyFromSkinClump(RpClump *pClump);
+#include "../RwStuff/handy.h"
 
 FxSphere_c::FxSphere_c()
 {

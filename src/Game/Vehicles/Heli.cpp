@@ -47,8 +47,7 @@
 #include "../Renderer/Sprite.h"
 #include "../Core/ModelIds.h"
 
-// defined in Weapon.cpp (the DWARF declares it there)
-void FireOneInstantHitRound(CVector *pStart, CVector *pEnd, Int32 Damage);
+#include "../Weapons/Weapon.h"
 
 // the other way round from the original's .bss (c1c960-c1c974): the precompiled header lays out the last defined first
 bool CHeli::bHeliControlsCheat;

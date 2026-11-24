@@ -4,8 +4,9 @@
 #include "../../../deps/dx90bsdk/sdk/Include/d3d9.h"
 #include <rwcore.h>
 
-// rwcore.h declares the device only if d3d9.h came before it, which a precompiled rwcore.h hasn't seen; this is the
-// declaration RenderWare's own D3D9 driver has (d3d9rendst.h)
+// FAKEMATCH (#4061): a copy of a RenderWare declaration. rwcore.h declares the device only if d3d9.h came before it,
+// which a precompiled rwcore.h hasn't seen; this is the declaration RenderWare's own D3D9 driver has (d3d9rendst.h, a C
+// header that declares it without extern "C")
 extern "C" LPDIRECT3DDEVICE9 _RwD3DDevice;
 
 /* PC only: pools of the Direct3D textures and index buffers the game lets go of, which gtaD3D9CreateTexture and

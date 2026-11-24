@@ -37,11 +37,7 @@
 #include <rtquat.h>
 #include <rtslerp.h>
 
-class CCollision
-{
-public:
-    static bool TestLineSphere(const CColLine &line, const CColSphere &sphere);
-};
+#include "../Collision/Collision.h"
 
 // Android's (TaskCarUtils.cpp:38-42), the original's at 86f0f8-86f10c in this order: PC's code reads the last two
 const float CCarEnterExit::ms_fSmallTurnAmount = 0.01f;

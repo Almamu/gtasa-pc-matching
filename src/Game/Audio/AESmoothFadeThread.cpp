@@ -3,7 +3,7 @@
 #include "../Maths/Maths.h"
 #include <prerelease/dsound.h>
 
-extern int g_numSoundChannelsUsed;
+#include "AEAudioChannel.h"
 
 CAESmoothFadeThread::CAESmoothFadeThread()
     : m_Thread(INVALID_HANDLE_VALUE),

@@ -50,7 +50,7 @@ public:
 };
 extern CUserTracksStuff userTracksStuff;
 
-extern UInt32 gGlobalSpeechContextNextPlayTime[CONTEXT_GLOBAL_END];
+#include "PC/ModelToVoice.h"
 
 #define AUDIO_EVENT_VOLUMES_SIZE 45401
 
