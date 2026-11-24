@@ -861,17 +861,20 @@ const CTask *CPedGroupIntelligence::GetTaskMain(CPed *pPed) const
 
 const CTask *CPedGroupIntelligence::GetTaskSecondary(CPed *pPed) const
 {
-    return GetTask(pPed, m_secondaryPedTaskPairs);
+    CTask *pTask = GetTask(pPed, m_secondaryPedTaskPairs);
+    return pTask;
 }
 
 int CPedGroupIntelligence::GetTaskSecondarySlot(CPed *pPed) const
 {
-    return GetTaskSlot(pPed, m_secondaryPedTaskPairs);
+    const int iSlot = GetTaskSlot(pPed, m_secondaryPedTaskPairs);
+    return iSlot;
 }
 
 const CTask *CPedGroupIntelligence::GetTaskScriptCommand(CPed *pPed) const
 {
-    return GetTask(pPed, m_scriptCommandPedTaskPairs);
+    CTask *pTask = GetTask(pPed, m_scriptCommandPedTaskPairs);
+    return pTask;
 }
 
 const CTask *CPedGroupIntelligence::GetTaskDefault(CPed *pPed) const

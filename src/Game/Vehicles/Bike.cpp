@@ -321,6 +321,8 @@ void CBike::SetModelIndex(uint32 index)
 
 void CBike::SetupModelNodes()
 {
+    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex());  // unused: libGTASA's DWARF declares it here, with no location
+
     for (int32 i = 0; i < MAX_BIKE_NODES; i++)
         m_aBikeNodes[i] = NULL;
     CClumpModelInfo::FillFrameArray((RpClump *)m_pRwObject, m_aBikeNodes);
@@ -2759,6 +2761,7 @@ Bool8 CBike::GetAllWheelsOffGround()
 
 void CBike::DebugCode()
 {
+    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(m_nModelIndex);  // unused: libGTASA's DWARF declares it here, with no location
 }
 
 void CBike::BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene)

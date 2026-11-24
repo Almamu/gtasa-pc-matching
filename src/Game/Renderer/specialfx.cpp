@@ -472,6 +472,7 @@ void CBulletTraces::Init()
 
 void CBulletTrace::Update()
 {
+    CVector Diff;  // unused: libGTASA's DWARF declares it here, with no location
     UInt32 TimeOnTheGo;
     TimeOnTheGo = CTimer::GetTimeInMilliseconds() - TimeCreated;
 

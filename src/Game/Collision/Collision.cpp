@@ -474,7 +474,9 @@ bool CCollision::ProcessLineSphere(const CColLine &line, const CColSphere &spher
     float fMagnitudeSqr = vecDirection.MagnitudeSqr();
 
     CVector vec = sphere.m_vecCentre - line.m_vecStart;
-    float b = -DotProduct(vecDirection, vec);
+    float fDistance = DotProduct(vecDirection, vec);
+
+    float b = -fDistance;
     float c = vec.MagnitudeSqr() - CMaths::Sqr(sphere.m_fRadius);
     float d = CMaths::Sqr(b) - fMagnitudeSqr * c;
 

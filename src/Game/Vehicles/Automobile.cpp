@@ -3641,15 +3641,6 @@ void CAutomobile::ProcessBuoyancy()
     }
 }
 
-// FAKEMATCH (#1985): DotProduct without the parentheses round Vector.h's return, for the roll test below: with them
-// the rhino's wheel loop loads aWheelRatios[i] before m_fLineLength[i] in -aWheelRatios[i] * m_fLineLength[i], where
-// the original loads the member first (any one of the function's two dot products unbracketed gives it). The rest is
-// Android's text: the DWARF's bRealWheel (11352) and GetMatrix() in fForwardSpeed, which match together
-inline float DotProductUnbracketed(const CVector &v1, const CVector &v2)
-{
-    return v1.x * v2.x + v1.y * v2.y + v1.z * v2.z;
-}
-
 void CAutomobile::ProcessHarvester()
 {
     if (GetStatus() != STATUS_PLAYER)
@@ -5989,7 +5980,18 @@ void CAutomobile::ProcessSuspension()
     if (fRoll != -1111.1f)
     {
         CVector vecTempRight = CrossProduct(GetMatrix().GetForward(), CVector(0.0f, 0.0f, 1.0f));
-        if (CMaths::Abs(DotProductUnbracketed(GetMatrix().GetRight(), vecTempRight)) < 0.6f)
+        // FAKEMATCH (#1985): stands in for Android's `DotProduct(GetMatrix().GetRight(), vecTempRight)`, written out as an
+        // inlined call's expansion (its two references in a block of their own) without the parentheses round Vector.h's
+        // return: with them the rhino's wheel loop loads aWheelRatios[i] before m_fLineLength[i] in -aWheelRatios[i] *
+        // m_fLineLength[i], where the original loads the member first; an unbracketed inline of its own would leave a copy
+        // the original lacks. The rest is Android's text: the DWARF's bRealWheel (11352) and GetMatrix() in fForwardSpeed
+        float fDot;
+        {
+            const CVector &v1 = GetMatrix().GetRight();
+            const CVector &v2 = vecTempRight;
+            fDot = v1.x * v2.x + v1.y * v2.y + v1.z * v2.z;
+        }
+        if (CMaths::Abs(fDot) < 0.6f)
         {
             CVector vecRollForce = fRollForce * fRoll * m_fTurnMass * GetMatrix().GetUp();
             CVector vecRollPoint =

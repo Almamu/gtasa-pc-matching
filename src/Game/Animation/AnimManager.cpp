@@ -84,9 +84,10 @@ void CAnimManager::UncompressAnimation(CAnimBlendHierarchy *pAnim)
 
 void CAnimManager::RemoveFromUncompressedCache(CAnimBlendHierarchy *pAnim)
 {
-    if (pAnim->GetLinkPtr())
+    CLink<CAnimBlendHierarchy *> *pLink = pAnim->GetLinkPtr();
+    if (pLink)
     {
-        ms_animCache.Remove(pAnim->GetLinkPtr());
+        ms_animCache.Remove(pLink);
         pAnim->SetLinkPtr(NULL);
     }
 }
@@ -466,11 +467,13 @@ void CAnimManager::CreateAnimAssocGroups()
         if (ms_aAnimAssocGroups[i].IsCreated())
             continue;
 
+        CBaseModelInfo *pModelInfo;
         RpClump *pClump = NULL;
         int32 modelId = ms_aAnimAssocDefinitions[i].associatedClumpId;
         if (modelId != -1)
         {
-            pClump = (RpClump *)CModelInfo::GetModelInfo(modelId)->CreateInstance();
+            pModelInfo = CModelInfo::GetModelInfo(modelId);
+            pClump = (RpClump *)pModelInfo->CreateInstance();
             RpAnimBlendClumpInit(pClump);
         }
 

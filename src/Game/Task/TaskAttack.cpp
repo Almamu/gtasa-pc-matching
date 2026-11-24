@@ -115,16 +115,16 @@ CTaskSimpleFight::CTaskSimpleFight(CEntity *pTargetEntity, int nCommand, uint32 
       m_bIsInControl(true),
       m_bAnimsReferenced(false),
       m_nRequiredAnimGroup(ANIM_MELEE_UNARMED_1),
+      m_nComboSet(-1),
+      m_nCurrentMove(-1),
+      m_nLastCommand(MCOMMAND_IDLE),
+      m_nNextCommand(nCommand),
       m_nIdleCounter(0),
       m_nContinueStrike(0),
       m_nChainCounter(0),
       m_pTargetEntity(pTargetEntity),
       m_pAnim(NULL),
-      m_pIdleAnim(NULL),
-      m_nComboSet(-1),
-      m_nCurrentMove(-1),
-      m_nNextCommand(nCommand),
-      m_nLastCommand(MCOMMAND_IDLE)
+      m_pIdleAnim(NULL)
 {
     if (m_pTargetEntity)
         REGISTER_REFERENCE(m_pTargetEntity, &m_pTargetEntity);
@@ -1205,9 +1205,9 @@ CTaskSimpleThrowProjectile::CTaskSimpleThrowProjectile(CEntity *pTargetEntity, C
       m_bIsFinished(false),
       m_bStartThrowFinished(false),
       m_bButtonReleased(false),
-      m_pAnim(NULL),
       m_pTargetEntity(pTargetEntity),
-      m_vecTargetPos(vecTargetPos)
+      m_vecTargetPos(vecTargetPos),
+      m_pAnim(NULL)
 {
     if (m_pTargetEntity)
         REGISTER_REFERENCE(m_pTargetEntity, &m_pTargetEntity);
@@ -1661,8 +1661,8 @@ bool CTaskSimpleThrowControl::ProcessPed(CPed *pPed)
 
 CTaskSimpleBeKickedOnGround::CTaskSimpleBeKickedOnGround()
     : CTaskSimple(),
-      m_bIsFinished(false),
-      m_pAnim(NULL)
+      m_pAnim(NULL),
+      m_bIsFinished(false)
 {
 }
 
@@ -1925,8 +1925,8 @@ CTaskSimpleChoking::CTaskSimpleChoking(CPed *pAttacker, bool8 isTeargas)
     : CTaskSimple(),
       m_pAttacker(pAttacker),
       m_pAnim(NULL),
-      m_bIsTeargas(isTeargas),
-      m_bIsFinished(false)
+      m_bIsFinished(false),
+      m_bIsTeargas(isTeargas)
 {
     if (m_pAttacker)
         REGISTER_REFERENCE(m_pAttacker, (CEntity **)&m_pAttacker);
@@ -2822,14 +2822,15 @@ bool CTaskComplexDestroyCarMelee::MakeAbortable(CPed *pPed, const int iPriority,
             CEventVehicleCollision *pEventVehCol = (CEventVehicleCollision *)pEvent;
             if (m_pTargetVehicle && pEventVehCol->GetVehicle() == m_pTargetVehicle)
             {
-                // RV (#3296): libGTASA's minSpeed is a function-local static (DIE order, Android's text), but PC reads
-                // the folded 0.0225f literal, and `static const float` gives other bytes (rvn, 2026-11-21)
-                const float minSpeed = 0.15f;
+                // FAKEMATCH (#4010): libGTASA's minSpeed is a function-local static of 0.15 (DIE order, Android's
+                // text), read as `minSpeed * minSpeed`, which gives other bytes (rvn, 2026-11-21); PC reads a copy of
+                // 0.0225 of this unit's own (86d9c0), which a static of the square gives
+                static const float minSpeedSqr = 0.15f * 0.15f;
                 CVector moveSpeed = m_pTargetVehicle->m_vecMoveSpeed;
                 float m2 = moveSpeed.MagnitudeSqr();
                 if (m2 == 0.0f)
                     return false;
-                if (m2 < minSpeed * minSpeed)
+                if (m2 < minSpeedSqr)
                 {
                     moveSpeed.Normalise();
                     CVector vDiff = pPed->GetPosition() - m_pTargetVehicle->GetPosition();

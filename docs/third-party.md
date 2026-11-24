@@ -77,9 +77,9 @@ Counted on 2026-11-21 (lib12), with `string.obj`'s `_Iosb`/`_Locbase` constants 
 | HASP4 | `asm/text`, 77 files (401000-403d60) | 11,616 | no object of it under `deps/` (above) |
 | Import tables | `asm/imports/00858000` (the IAT) | 0x378 | the dump's IAT holds the loader's addresses, not the linker's (imports.py) |
 | Import tables | `asm/rdata/008a1fa4` (delay-load hint/names) | 0x40 | the padding after odd-length names is the linker's buffer, not zeros (imports.py) |
-| C runtime | `asm/rdata/0088df44` | 0x6c | zeros between `strupr.obj`'s scope table and the first `.rdata$r`; no section of LIBCMT, LIBCPMT or DELAYIMP has them |
+| The linker (/DEBUG) | `asm/rdata/0088df44` | 0x6c | the CodeView record, zeroed: LINK 7.0's `.rdata$debug`, between the `.rdata` group (`strupr.obj`'s scope table last) and `.rdata$r`. The cracked exe's moved debug directory gives it 0x69 bytes (RSDS, GUID, age and an 80-character PDB path), and the padding to 4 makes 0x6c. link7.py gives LINK the asm/ object as `.rdata$debug` (dat2, #3736) |
 | C runtime | `asm/data/008a5a4c` | 0x34 | zeros between `crt0init.obj`'s `__xt_z` (the last `.CRT$X*` entry) and the game's first `.data` (streaming.cpp's, 8a5a80); no section has them |
-| C runtime? | `asm/rdata/00858378`, `00858380` | 0x24 | zeros after the IAT, before `string.obj`'s `_Iosb<int>` constants (85839c); no linked member has a zero section there to account for them |
+| The linker | `asm/rdata/00858378`, `00858380` | 0x24 | zeros after the IAT, before `string.obj`'s `_Iosb<int>` constants (85839c): 858378's 8 are the IAT's terminating zero and the `.rdata` group's alignment (link7.py), and 858380's 0x1c the debug directory of a /DEBUG link, zeroed, which LINK 7.0 puts first in the `.rdata` group (dat2, #3736) |
 | EAX SDK | `asm/rdata/0085eedc` (85eedc-85f03c) | 0x160 | Creative's EAX GUIDs: there's no `eax.h` under `deps/`, so the EAX SDK has to be supplied first |
 
 Two runs of SDK GUIDs are the game's own, from its headers, as wmsdkidl.h's and d3dx9.h's are (#3339, #3504), and no

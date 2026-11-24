@@ -4,7 +4,9 @@
 ; _rwdseg, with the bytes this file gives. Names are the SDK's (the library's symbols, d3d9device.c's declarations).
 
         .686p
-        .model flat
+        ; FLAT without .model: ML 7 gives .model flat an empty .text and .data, 16-aligned, which the SDK's object
+        ; (ML 6.15) hasn't, and LINK aligns the next object's .data to them
+        assume cs:FLAT, ds:FLAT, es:FLAT, ss:FLAT, fs:nothing, gs:nothing
         option casemap:none
 
 ; of the control word: the precision control field, and the six exception masks

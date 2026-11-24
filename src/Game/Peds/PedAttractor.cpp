@@ -832,6 +832,7 @@ CPedAttractor::CPedAttractor(C2dEffect *pEffect, CEntity *pEntity, const int iMo
                              const float fDeltaHeading)
     : m_pEffect(pEffect),
       m_pEntity(pEntity),
+      m_iMoveState(iMoveState),
       m_iMaxNoOfPeds(iMaxNoOfPeds),
       m_fSpacing(fSpacing),
       m_fAchieveQueueTime(fAchieveQueueTime),
@@ -839,8 +840,7 @@ CPedAttractor::CPedAttractor(C2dEffect *pEffect, CEntity *pEntity, const int iMo
       m_fArriveRange(fArriveRange),
       m_fHeadingRange(fHeadingRange),
       m_fDeltaPos(fDeltaPos),
-      m_fDeltaHeading(fDeltaHeading),
-      m_iMoveState(iMoveState)
+      m_fDeltaHeading(fDeltaHeading)
 {
     if (m_pEntity)
         REGISTER_REFERENCE(m_pEntity, &m_pEntity);

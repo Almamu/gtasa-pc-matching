@@ -1542,9 +1542,9 @@ CTaskComplexEnterCarAsPassengerWait::CTaskComplexEnterCarAsPassengerWait(CVehicl
                                                                          const int iMoveState)
     : m_pTargetVehicle(pTargetVehicle),
       m_pWaitForPed(pWaitForPed),
-      m_iEnterCarFails(0),
       m_bForceFrontSeat(bForceFrontSeat),
       m_iMoveState(iMoveState),
+      m_iEnterCarFails(0),
       m_bPlayedSample(false)
 {
     if (m_pTargetVehicle)
@@ -2673,8 +2673,8 @@ CTaskComplexLeaveCarAndFlee::CTaskComplexLeaveCarAndFlee(CVehicle *pTargetVehicl
                                                          bool bWaitUntilSlowedDown)
     : CTaskComplex(),
       m_pTargetVehicle(pTargetVehicle),
-      m_iTargetDoor(iTargetDoor),
       m_vFleePoint(vFleePoint),
+      m_iTargetDoor(iTargetDoor),
       m_iDelayTime(iDelayTime),
       m_bWaitUntilCarHasSlowedDown(bWaitUntilSlowedDown)
 {
@@ -3572,8 +3572,8 @@ CTaskComplexCarDrive::CTaskComplexCarDrive(CVehicle *pVehicle, const float fCrui
       m_fCruiseSpeed(fCruiseSpeed),
       m_iDesiredCarModel(iDesiredCarModel),
       m_iDrivingStyle(iDrivingStyle),
-      m_bAsDriver(true),
-      m_bIsCarSetUp(false)
+      m_bIsCarSetUp(false),
+      m_bAsDriver(true)
 {
     if (m_pVehicle)
         REGISTER_REFERENCE(m_pVehicle, (CEntity **)&m_pVehicle);
@@ -3585,8 +3585,8 @@ CTaskComplexCarDrive::CTaskComplexCarDrive(CVehicle *pVehicle)
       m_fCruiseSpeed(0.0f),
       m_iDesiredCarModel(-1),
       m_iDrivingStyle(0),
-      m_bAsDriver(true),
-      m_bIsCarSetUp(false)
+      m_bIsCarSetUp(false),
+      m_bAsDriver(true)
 {
     if (m_pVehicle)
         REGISTER_REFERENCE(m_pVehicle, (CEntity **)&m_pVehicle);

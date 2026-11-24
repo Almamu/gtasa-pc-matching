@@ -575,7 +575,11 @@ void CPathFind::LoadSceneForPathNodes(CVector CenterCoors)
         for (RegionY = 0; RegionY < NUM_PATH_MAP_AREA_Y; RegionY++)
         {
             if (ToBeStreamed[RegionX][RegionY])
-                CStreaming::RequestPathRegion(RegionX + RegionY * NUM_PATH_MAP_AREA_X, 0);
+            {
+                Int32 RegionIndex = RegionX + RegionY * NUM_PATH_MAP_AREA_X;
+
+                CStreaming::RequestPathRegion(RegionIndex, 0);
+            }
         }
     }
 }

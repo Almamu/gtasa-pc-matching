@@ -96,8 +96,8 @@ CTaskComplexFollowLeaderInFormation::CTaskComplexFollowLeaderInFormation(CPedGro
                                                                          const float fMaxDistanceToLeader)
     : m_pPedGroup(pPedGroup),
       m_pLeader(pLeader),
-      m_vOffset(vOffset),
       m_iMoveState(PEDMOVE_WALK),
+      m_vOffset(vOffset),
       m_fMaxDistanceToLeader(fMaxDistanceToLeader)
 {
     if (m_pLeader)
