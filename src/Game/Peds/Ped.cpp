@@ -149,15 +149,100 @@ bool IsVehiclePointerValid(CVehicle *pVeh);
 
 static CColPoint aTempPedColPts[32];
 
+void *CPed::operator new(size_t nSize)
+{
+    return CPools::GetPedPool().New();
+}
+
+void *CPed::operator new(size_t nSize, int32 index)
+{
+    return CPools::GetPedPool().New(index);
+}
+
+void CPed::operator delete(void *pVoid)
+{
+    CPools::GetPedPool().Delete((CPed *)pVoid);
+}
+
+void CPed::operator delete(void *pVoid, int32 index)
+{
+    CPools::GetPedPool().Delete((CPed *)pVoid);
+}
+
 void CPed::Initialise()
 {
     CPedType::Initialise();
     CCarEnterExit::SetAnimOffsetForEnterOrExitVehicle();
 }
 
+// matches, but not accepted yet: the labels of SetHearingRange and SetSeeingRange (CPedIntelligence__setMeleeAccuracyA
+// and B) fail the name check until #55 compiles them
+void CPed::SetCharCreatedBy(const UInt8 a)
+{
+    CharCreatedBy = a;
+    SetPedDefaultDecisionMaker();
+    if (CharCreatedBy == MISSION_CHAR)
+    {
+        GetPedIntelligence()->SetSeeingRange(CPedIntelligence::ms_fSenseRangeOfMissionPeds);
+        GetPedIntelligence()->SetHearingRange(CPedIntelligence::ms_fSenseRangeOfMissionPeds);
+        if (!IsPlayer())
+            GetPedIntelligence()->SetInformRespectedFriends(0.0f, 0);
+    }
+}
+
+void CPed::SetModelIndex(uint32 index)
+{
+    m_nFlags.bIsVisible = true;
+
+    CEntity::SetModelIndex(index);
+
+    RpAnimBlendClumpInit((RpClump *)m_pRwObject);
+
+    RpAnimBlendClumpFillFrameArray((RpClump *)m_pRwObject, m_aPedFrames);
+
+    CPedModelInfo *pModelInfo = (CPedModelInfo *)CModelInfo::GetModelInfo(m_nModelIndex);
+    SetPedStats(pModelInfo->GetDefaultPedStats());
+    m_fHeadingChangeRate = m_pPedStats->m_fMaxHeadingChange;
+
+    SetPedDefaultDecisionMaker();
+
+    if (CPopCycle::IsPedInGroup(GetModelIndex(), POPCYCLE_GROUP_BUSINESS) ||
+        CPopCycle::IsPedInGroup(GetModelIndex(), POPCYCLE_GROUP_CASUAL_RICH))
+        m_MoneyCarried = 20 + CGeneral::GetRandomNumber() % 50;
+    else
+        m_MoneyCarried = CGeneral::GetRandomNumber() % 25;
+
+    if (CGeneral::GetRandomNumberInRange(0, 100) < 3)
+        m_MoneyCarried = 400;
+
+    m_motionAnimGroup = pModelInfo->GetMotionAnimGroup();
+    CAnimManager::AddAnimation((RpClump *)m_pRwObject, m_motionAnimGroup, ANIM_STD_IDLE);
+
+    if (!CanUseTorsoWhenLooking())
+        m_ik.SetFlag(PEDIK_TORSO_USED);
+
+    RPANIMBLENDCLUMPDATAPTR(m_pRwObject)->SetVelocityPtr(&m_extractedVelocity.x);
+
+    if (pModelInfo->GetHitColModel() == NULL)
+        pModelInfo->CreateHitColModelSkinned((RpClump *)m_pRwObject);
+
+    UpdateRpHAnim();
+}
+
 void CPed::SetPedStats(ePedStats nIndex)
 {
     m_pPedStats = CPedStats::GetPedStatInfo(nIndex);
+}
+
+void CPed::SetPedDefaultDecisionMaker()
+{
+    // the DWARF records an inlined GetPedIntelligence only for the last call
+    if (IsPlayer())
+        m_pPedIntelligence->SetPedDecisionMakerType(CDecisionMakerTypes::PLAYER_DECISION_MAKER);
+    else if (CharCreatedBy != MISSION_CHAR)
+        m_pPedIntelligence->SetPedDecisionMakerType(m_pPedStats->m_iDefaultDecisionMaker);
+    else
+        GetPedIntelligence()->SetPedDecisionMakerType(CDecisionMakerTypes::DEFAULT_DECISION_MAKER);
 }
 
 void CPed::Update()
@@ -167,807 +252,6 @@ void CPed::Update()
 void CPed::DeleteRwObject()
 {
     CEntity::DeleteRwObject();
-}
-
-void CPed::SetMoveState(eMoveState MoveState)
-{
-    m_eMoveState = MoveState;
-}
-
-// PC divides by 32767 where Android has 65535. Without the brackets, cl folds 0.4 and 1/32767 into one constant
-void CPed::SetMoveAnimSpeed(CAnimBlendAssociation *pAnim)
-{
-    if (CharCreatedBy == MISSION_CHAR)
-    {
-        pAnim->SetSpeed(1.0f + MAX(-0.3f, MIN(0.3f, m_ik.GetSlopeAngle())));
-    }
-    else
-    {
-        pAnim->SetSpeed(1.2f + MAX(-0.3f, MIN(0.3f, m_ik.GetSlopeAngle())) - (0.4f * RandomSeed) / 32767.0f);
-    }
-}
-
-void CPed::StopNonPartialAnims()
-{
-    CAnimBlendAssociation *pAnim = RpAnimBlendClumpGetFirstAssociation((RpClump *)m_pRwObject);
-    while (pAnim)
-    {
-        if (!pAnim->IsFlagSet(ABA_FLAG_ISPARTIAL))
-            pAnim->ClearFlag(ABA_FLAG_ISPLAYING);
-        pAnim = RpAnimBlendGetNextAssociation(pAnim);
-    }
-}
-
-void CPed::RestartNonPartialAnims()
-{
-    CAnimBlendAssociation *pAnim = RpAnimBlendClumpGetFirstAssociation((RpClump *)m_pRwObject);
-    while (pAnim)
-    {
-        if (!pAnim->IsFlagSet(ABA_FLAG_ISPARTIAL))
-            pAnim->SetFlag(ABA_FLAG_ISPLAYING);
-        pAnim = RpAnimBlendGetNextAssociation(pAnim);
-    }
-}
-
-bool CPed::CanUseTorsoWhenLooking()
-{
-    if (m_nPedState == PED_DRIVING || m_nPedState == PED_DRAGGED_FROM_CAR || m_nPedFlags.bIsDucking)
-        return false;
-    return true;
-}
-
-void CPed::SetLookFlag(float fLookHeading, bool isPersistant, bool bOverride)
-{
-    if (m_nLookTimer < CTimer::GetTimeInMilliseconds() || bOverride)
-    {
-        m_nPedFlags.bIsLooking = true;
-        m_nPedFlags.bIsRestoringLook = false;
-        m_fLookHeading = fLookHeading;
-        CLEAR_REFERENCE(m_pEntLookEntity);
-        m_pEntLookEntity = NULL;
-        m_nLookTimer = 0;
-
-        if (CanUseTorsoWhenLooking())
-            m_ik.ClearFlag(PEDIK_TORSO_USED);
-    }
-}
-
-void CPed::SetLookFlag(CEntity *pLookEntity, bool bIsPersistant, bool bOverride)
-{
-    if (m_nLookTimer < CTimer::GetTimeInMilliseconds() || bOverride)
-    {
-        m_nPedFlags.bIsLooking = true;
-        m_nPedFlags.bIsRestoringLook = false;
-        CLEAR_REFERENCE(m_pEntLookEntity);
-        m_pEntLookEntity = pLookEntity;
-        REGISTER_REFERENCE(m_pEntLookEntity, &m_pEntLookEntity);
-        m_fLookHeading = 999999.0f;
-        m_nLookTimer = 0;
-
-        if (CanUseTorsoWhenLooking())
-            m_ik.ClearFlag(PEDIK_TORSO_USED);
-    }
-}
-
-void CPed::SetAimFlag(CEntity *pLookEntity)
-{
-    m_nPedFlags.bIsAimingGun = true;
-    m_nPedFlags.bIsRestoringGun = false;
-    CLEAR_REFERENCE(m_pEntLookEntity);
-    m_pEntLookEntity = pLookEntity;
-    REGISTER_REFERENCE(m_pEntLookEntity, &m_pEntLookEntity);
-    m_nLookTimer = 0;
-}
-
-void CPed::ClearAimFlag()
-{
-    if (m_nPedFlags.bIsAimingGun)
-    {
-        m_nPedFlags.bIsAimingGun = false;
-        m_nPedFlags.bIsRestoringGun = true;
-        m_ik.ClearFlag(PEDIK_USE_ARM);
-        m_nLookTimer = 0;
-    }
-
-    if (GetPlayerData())
-        GetPlayerData()->m_fLookPitch = 0.0f;
-}
-
-int32 CPed::GetLocalDirection(const CVector2D &dir)
-{
-    float theta = CMaths::ATan2(-dir.x, dir.y);
-
-    float angle = theta - m_fCurrentHeading;
-
-    angle += PI / 4.0f;
-
-    while (angle < 0.0f)
-        angle += TWOPI;
-
-    int32 quadrant = angle / HALFPI;
-
-    while (quadrant > 3)
-        quadrant -= 4;
-
-    return quadrant;
-}
-
-bool CPed::IsPedShootable()
-{
-    if (m_nPedState <= PED_STATES_CAN_SHOOT)
-        return true;
-    return false;
-}
-
-bool CPed::UseGroundColModel()
-{
-    if (m_nPedState == PED_FALL || m_nPedState == PED_EVADE_DIVE || m_nPedState == PED_DIE || m_nPedState == PED_DEAD)
-        return true;
-    return false;
-}
-
-// PC only: nothing calls it, and Android has nothing between UseGroundColModel and CanSetPedState, so no name. True for
-// a state up to PED_STATES_NO_AI that isn't one of these six
-bool CPed::IsPedStateFreeForAI()
-{
-    if (m_nPedState > PED_STATES_NO_AI || m_nPedState == PED_AIMGUN || m_nPedState == PED_ATTACK ||
-        m_nPedState == PED_FIGHT || m_nPedState == PED_EVADE_STEP || m_nPedState == PED_SNIPER_MODE ||
-        m_nPedState == PED_LOOK_ENTITY)
-        return false;
-    return true;
-}
-
-bool CPed::CanSetPedState()
-{
-    if (m_nPedState == PED_DIE || m_nPedState == PED_DEAD || m_nPedState == PED_ARRESTED ||
-        m_nPedState == PED_ENTER_CAR || m_nPedState == PED_CARJACK || m_nPedState == PED_STEAL_CAR)
-        return false;
-    return true;
-}
-
-bool CPed::CanBeArrested()
-{
-    if (m_nPedState == PED_DIE || m_nPedState == PED_DEAD || m_nPedState == PED_ARRESTED ||
-        m_nPedState == PED_ENTER_CAR || m_nPedState == PED_EXIT_CAR)
-        return false;
-    return true;
-}
-
-bool CPed::CanStrafeOrMouseControl()
-{
-    if (m_nPedState == PED_IDLE || m_nPedState == PED_FLEE_ENTITY || m_nPedState == PED_FLEE_POSITION ||
-        m_nPedState == PED_NONE || m_nPedState == PED_AIMGUN || m_nPedState == PED_ATTACK || m_nPedState == PED_FIGHT ||
-        m_nPedState == PED_JUMP || m_nPedState == PED_ANSWER_MOBILE)
-        return true;
-    return false;
-}
-
-RwObject *SetAtomicVisibilityCB(RwObject *pObject, void *data)
-{
-    if (CVisibilityPlugins::GetAtomicId((RpAtomic *)pObject) == (int32)data)
-        RpAtomicSetFlags((RpAtomic *)pObject, rpATOMICRENDER);
-    else
-        RpAtomicSetFlags((RpAtomic *)pObject, 0);
-
-    return pObject;
-}
-
-// Android repeats CanBeDeletedEvenInVehicle's switch here as a Bool8 function; the original's code is that switch
-// inlined from a bool function, as its last case falls through to the shared `return false`
-Bool8 CPed::CanBeDeleted()
-{
-    if (m_nPedFlags.bInVehicle)
-        return false;
-
-    if (CPedGroups::ms_groups[FindPlayerPed()->GetPlayerData()->m_PlayerGroup].GetGroupMembership()->IsFollower(this))
-        return false;
-
-    return CanBeDeletedEvenInVehicle();
-}
-
-Bool8 CPed::CanBeDeletedEvenInVehicle()
-{
-    switch (CharCreatedBy)
-    {
-    case RANDOM_CHAR:
-        return true;
-    case MISSION_CHAR:
-        return false;
-    case REPLAY_CHAR:
-        return false;
-    default:
-        return true;
-    }
-}
-
-void CPed::RemoveGogglesModel()
-{
-    if (m_pGogglesClump)
-    {
-        CClumpModelInfo *pModelInfo = CVisibilityPlugins::GetClumpModelInfo(m_pGogglesClump);
-        pModelInfo->RemoveRef();
-
-        if (IsClumpSkinned(m_pGogglesClump))
-            RpClumpForAllAtomics(m_pGogglesClump, AtomicRemoveAnimFromSkinCB, NULL);
-
-        RpClumpDestroy(m_pGogglesClump);
-        m_pGogglesClump = NULL;
-
-        if (m_pbGogglesEffect)
-        {
-            *m_pbGogglesEffect = false;
-            m_pbGogglesEffect = NULL;
-        }
-    }
-}
-
-int32 CPed::GetWeaponSlot(eWeaponType weaponType)
-{
-    return CWeaponInfo::GetWeaponInfo(weaponType, WEAPONSKILL_STD)->m_nWeaponSlot;
-}
-
-void CPed::GrantAmmo(eWeaponType weaponType, UInt32 ammoQuantity)
-{
-    int32 slot = GetWeaponSlot(weaponType);
-
-    if (slot != -1)
-    {
-        m_WeaponSlots[slot].m_nAmmoTotal += ammoQuantity;
-        m_WeaponSlots[slot].m_nAmmoTotal = MIN(m_WeaponSlots[slot].m_nAmmoTotal, 99999);
-
-        if (m_WeaponSlots[slot].m_eState == WEAPONSTATE_OUT_OF_AMMO && m_WeaponSlots[slot].m_nAmmoTotal > 0)
-            m_WeaponSlots[slot].m_eState = WEAPONSTATE_READY;
-    }
-}
-
-void CPed::SetAmmo(eWeaponType weaponType, UInt32 ammoQuantity)
-{
-    int32 slot = GetWeaponSlot(weaponType);
-
-    if (slot != -1)
-    {
-        m_WeaponSlots[slot].m_nAmmoTotal = ammoQuantity;
-        m_WeaponSlots[slot].m_nAmmoTotal = MIN(m_WeaponSlots[slot].m_nAmmoTotal, 99999);
-
-        m_WeaponSlots[slot].m_nAmmoInClip = MIN(m_WeaponSlots[slot].m_nAmmoTotal, m_WeaponSlots[slot].m_nAmmoInClip);
-
-        if (m_WeaponSlots[slot].m_eState == WEAPONSTATE_OUT_OF_AMMO && m_WeaponSlots[slot].m_nAmmoTotal > 0)
-            m_WeaponSlots[slot].m_eState = WEAPONSTATE_READY;
-    }
-}
-
-bool CPed::DoWeHaveWeaponAvailable(eWeaponType weaponType)
-{
-    int32 slot = GetWeaponSlot(weaponType);
-
-    if (slot != -1 && m_WeaponSlots[slot].GetWeaponType() == weaponType)
-        return true;
-
-    return false;
-}
-
-bool CPed::DoGunFlash(int32 nDuration, bool bLHand)
-{
-    if (!m_pWeaponClump || !m_pWeaponFlashFrame)
-        return false;
-
-    if (bLHand)
-    {
-        m_nGunFlashBlendAmount2 = m_sGunFlashBlendStart;
-        m_nGunFlashBlendOutRate2 = m_sGunFlashBlendStart / nDuration;
-    }
-    else
-    {
-        m_nGunFlashBlendAmount = m_sGunFlashBlendStart;
-        m_nGunFlashBlendOutRate = m_sGunFlashBlendStart / nDuration;
-    }
-
-    {
-        float fAngle = CGeneral::GetRandomNumberInRange(-360.0f, 360.0f);
-        RwMatrix *pFlashMatrix = RwFrameGetMatrix(m_pWeaponFlashFrame);
-        RwV3d vPos;
-
-        RwMatrixRotate(pFlashMatrix, &CPedIK::XaxisIK, fAngle, rwCOMBINEPRECONCAT);
-    }
-
-    return true;
-}
-
-void CPed::SetGunFlashAlpha(bool bLHand)
-{
-    int16 nBlend = bLHand ? m_nGunFlashBlendAmount2 : m_nGunFlashBlendAmount;
-
-    if (m_pWeaponFlashFrame && (m_nGunFlashBlendAmount >= 0 || m_nGunFlashBlendAmount2 >= 0))
-    {
-        RpAtomic *pFlashAtomic = (RpAtomic *)GetFirstObject(m_pWeaponFlashFrame);
-        if (pFlashAtomic)
-        {
-            static int32 FLASH_BLEND_MULT = 350;
-            int32 nAlpha = CMaths::Min(255.0f, nBlend * FLASH_BLEND_MULT / m_sGunFlashBlendStart);
-
-            if (nBlend <= 0)
-                nAlpha = 0;
-
-            CVehicle::SetComponentAtomicAlpha(pFlashAtomic, nAlpha);
-
-            RpAtomicSetFlags(pFlashAtomic, rpATOMICRENDER);
-        }
-
-        if (!bLHand && m_nGunFlashBlendAmount == 0)
-            m_nGunFlashBlendAmount = -1;
-        else if (bLHand && m_nGunFlashBlendAmount2 == 0)
-            m_nGunFlashBlendAmount2 = -1;
-    }
-}
-
-void CPed::ResetGunFlashAlpha()
-{
-    if (m_pWeaponFlashFrame)
-    {
-        RpAtomic *pFlashAtomic = (RpAtomic *)GetFirstObject(m_pWeaponFlashFrame);
-        if (pFlashAtomic)
-        {
-            RpAtomicSetFlags(pFlashAtomic, 0);
-            CVehicle::SetComponentAtomicAlpha(pFlashAtomic, 0);
-        }
-    }
-}
-
-
-float CPed::GetBikeRidingSkill()
-{
-    float fBikeSkill = 0.0f;
-    if (GetPlayerData())
-        fBikeSkill = CMaths::Min(1.0f, CStats::GetStatValue(BIKE_SKILL) / BIKE_RIDING_SKILL_LIMIT);
-    else if (CharCreatedBy == MISSION_CHAR)
-        fBikeSkill = 1.0f;
-    return fBikeSkill;
-}
-
-void CPed::ShoulderBoneRotation(RpClump *pClump)
-{
-    RpHAnimHierarchy *pHierarchy = GetAnimHierarchyFromSkinClump(pClump);
-    RwMatrix *pMatrix;
-    int32 nBone;
-    const int32 rotationOrder = 21;
-    // halves the shoulders' x rotation while set (libGTASA halves rx unconditionally: clang folded the static, true).
-    // A static of this function: the original has it among the function statics after this file's .data, between
-    // SetGunFlashAlpha's and ProcessEntityCollision's. Its name and place are libGTASA's: the DWARF's one static of
-    // CPed::ShoulderBoneRotation is `bool bPlayerShoulderRotation` (7005, its DIE before the parameters, no location),
-    // after rotationOrder (7004) and before rx/ry/rz (7006); Android :3411 has it there as an unused plain local
-    static bool bPlayerShoulderRotation = true;
-    float rx, ry, rz;
-    RwMatrix *pMatrix2;
-
-    nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_L_BREAST);
-    pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
-    nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_L_UPPERARM);
-    pMatrix2 = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
-    *pMatrix = *pMatrix2;
-
-    CMatrix mat(pMatrix, false);
-
-    nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_L_CLAVICLE);
-    pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
-    CMatrix pedMat(pMatrix, false);
-    CMatrix invPedMat(Invert(pedMat));
-
-    mat = invPedMat * mat;
-    mat.ConvertToEulerAngles(rx, ry, rz, rotationOrder);
-
-    if (bPlayerShoulderRotation)
-        rx *= 0.5f;
-
-    mat.ConvertFromEulerAngles(rx, ry, rz, rotationOrder);
-    mat = pedMat * mat;
-    mat.UpdateRW();
-
-    nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_R_BREAST);
-    pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
-    nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_R_UPPERARM);
-    pMatrix2 = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
-    *pMatrix = *pMatrix2;
-
-    mat.Attach(pMatrix, false);
-
-    nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_R_CLAVICLE);
-    pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
-    pedMat.Attach(pMatrix, false);
-    invPedMat = Invert(pedMat);
-
-    mat = invPedMat * mat;
-    mat.ConvertToEulerAngles(rx, ry, rz, rotationOrder);
-
-    if (bPlayerShoulderRotation)
-        rx *= 0.5f;
-
-    mat.ConvertFromEulerAngles(rx, ry, rz, rotationOrder);
-    mat = pedMat * mat;
-    mat.UpdateRW();
-}
-
-void CPed::SetLookTimer(uint32 nTime)
-{
-    if (CTimer::GetTimeInMilliseconds() > m_nLookTimer)
-        m_nLookTimer = CTimer::GetTimeInMilliseconds() + nTime;
-}
-
-// PC returns during a replay's playback (Mode 1), and lowers a BMX's driver by the jump control rather than raising them
-// by its negation
-void CPed::SetPedPositionInCar()
-{
-    if (CReplay::Mode == REPLAY_MODE_PLAYBACK)
-        return;
-
-    CVector vecLocalSeatPosition;
-    CVector vecFinalPosition;
-    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(m_pMyVehicle->GetModelIndex());
-    bool bFoundOldAnim = false;  // unused: libGTASA's DWARF (8535, const 0)
-
-    CMatrix Matrix(m_pMyVehicle->GetMatrix());
-    CMatrix Matrix2;
-
-    if (this == m_pMyVehicle->pDriver)
-    {
-        vecLocalSeatPosition = pModelInfo->GetFrontSeatPosn();
-        if (m_pMyVehicle->GetBaseVehicleType() != VEHICLE_TYPE_BOAT &&
-            m_pMyVehicle->GetBaseVehicleType() != VEHICLE_TYPE_BIKE)
-            vecLocalSeatPosition.x = -vecLocalSeatPosition.x;
-
-        if (m_pMyVehicle->GetVehicleType() == VEHICLE_TYPE_BMX)
-            vecLocalSeatPosition.z -= CMaths::Abs(((CBmx *)m_pMyVehicle)->m_fControlJump) * 0.001f;
-    }
-    else if (this == m_pMyVehicle->pPassengers[0])
-    {
-        if (m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE ||
-            m_pMyVehicle->GetVehicleType() == VEHICLE_TYPE_QUADBIKE)
-            vecLocalSeatPosition = pModelInfo->GetBackSeatPosn();
-        else
-            vecLocalSeatPosition = pModelInfo->GetFrontSeatPosn();
-    }
-    else if (this == m_pMyVehicle->pPassengers[1])
-    {
-        vecLocalSeatPosition = pModelInfo->GetBackSeatPosn();
-        vecLocalSeatPosition.x = -vecLocalSeatPosition.x;
-    }
-    else if (this == m_pMyVehicle->pPassengers[2])
-    {
-        vecLocalSeatPosition = pModelInfo->GetBackSeatPosn();
-    }
-    else
-    {
-        vecLocalSeatPosition = pModelInfo->GetFrontSeatPosn();
-    }
-
-    if (m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
-    {
-        ((CBike *)m_pMyVehicle)->CalculateLeanMatrix();
-        Matrix = ((CBike *)m_pMyVehicle)->m_LeanMatrix;
-    }
-    // 532: a model index (no model ids in the DWARF); car node 1 (no names in the DWARF)
-    else if (m_pMyVehicle->GetModelIndex() == MODEL_COMBINE)
-    {
-        float fChassisZPos = 0.0f;
-        if (((CAutomobile *)m_pMyVehicle)->m_aCarNodes[1])
-        {
-            Matrix2.Attach(RwFrameGetMatrix(((CAutomobile *)m_pMyVehicle)->m_aCarNodes[1]), false);
-            fChassisZPos = Matrix2.GetTranslate().z;
-            Matrix2.Detach();
-        }
-
-        Matrix2.SetTranslate(0.0f, 0.0f, -fChassisZPos);
-        Matrix2.RotateY(((CAutomobile *)m_pMyVehicle)->GunOrientation);
-        Matrix2.Translate(0.0f, 0.0f, fChassisZPos);
-        Matrix *= Matrix2;
-    }
-
-    vecFinalPosition = Multiply3x3(Matrix, vecLocalSeatPosition);
-    Matrix.GetTranslate().x += vecFinalPosition.x;
-    Matrix.GetTranslate().y += vecFinalPosition.y;
-    Matrix.GetTranslate().z += vecFinalPosition.z;
-    Matrix2.SetUnity();
-
-    // the van's rear passengers sit sideways, facing out to either side
-    if (m_pMyVehicle->pHandling->AnimGroup + ANIM_VEH_STD == ANIM_VEH_VAN)
-    {
-        if (this == m_pMyVehicle->pPassengers[1])
-        {
-            m_fCurrentHeading = m_pMyVehicle->GetHeading() - HALFPI;
-            Matrix2.SetTranslate(0.0f, 0.0f, 0.0f);
-            Matrix2.RotateZ(-HALFPI);
-            Matrix2.Translate(0.0f, 0.6f, 0.0f);
-            Matrix *= Matrix2;
-        }
-        else if (this == m_pMyVehicle->pPassengers[2])
-        {
-            m_fCurrentHeading = m_pMyVehicle->GetHeading() + HALFPI;
-            Matrix2.SetTranslate(0.0f, 0.0f, 0.0f);
-            Matrix2.RotateZ(HALFPI);
-            Matrix *= Matrix2;
-        }
-        else
-        {
-            m_fCurrentHeading = m_pMyVehicle->GetHeading();
-        }
-    }
-    else
-    {
-        m_fCurrentHeading = m_pMyVehicle->GetHeading();
-    }
-
-    m_fDesiredHeading = m_fCurrentHeading;
-    SetMatrix(Matrix);
-}
-
-void RemoveAnimsFromAnimationBlock(RpClump *pClump, const char *pAnimBlock)
-{
-    CAnimBlock *pBlock = CAnimManager::GetAnimationBlock(pAnimBlock);
-
-    CAnimBlendAssociation *pAnim = RpAnimBlendClumpGetFirstAssociation(pClump);
-    while (pAnim)
-    {
-        CAnimBlendHierarchy *pHier = pAnim->GetAnimHierarchy();
-        int32 index = pHier - CAnimManager::ms_aAnimations;
-        if (index >= pBlock->m_animIndex && index < pBlock->m_animIndex + pBlock->m_numAnims)
-            pAnim->SetBlendDelta(-1000.0f);
-        pAnim = RpAnimBlendGetNextAssociation(pAnim);
-    }
-}
-
-void PlayRandomAnimationsFromAnimBlock(CPed *pPed, AssocGroupId grpId, uint32 animId, int32 numAnims)
-{
-}
-
-void CPed::RestoreHeadingRate()
-{
-    m_fHeadingChangeRate = m_pPedStats->m_fMaxHeadingChange;
-}
-
-void CPed::RestoreHeadingRateCB(CAnimBlendAssociation *pAnim, void *pData)
-{
-    ((CPed *)pData)->m_fHeadingChangeRate = ((CPed *)pData)->m_pPedStats->m_fMaxHeadingChange;
-}
-
-void CPed::SetRadioStation()
-{
-    CPedModelInfo *pModelInfo = (CPedModelInfo *)CModelInfo::GetModelInfo(GetModelIndex());
-
-    if (!IsPlayer() && m_pMyVehicle && m_pMyVehicle->pDriver == this)
-    {
-        if (CGeneral::GetRandomTrueFalse())
-            m_pMyVehicle->m_VehicleAudioEntity.m_VehicleAudioSetting.RadioStation = pModelInfo->GetFirstRadioStation();
-        else
-            m_pMyVehicle->m_VehicleAudioEntity.m_VehicleAudioSetting.RadioStation = pModelInfo->GetSecondRadioStation();
-    }
-}
-
-void CPed::PositionAttachedPed()
-{
-    if (!m_pAttachToEntity)
-        return;
-
-    CMatrix newMatrix, Matrix2;
-    CVector vecAttachOffset;
-
-    // 544: a model index (no model ids in the DWARF); 21: a car node (no names in the DWARF)
-    if (m_pAttachToEntity->GetModelIndex() == MODEL_FIRELA && ((CAutomobile *)m_pAttachToEntity)->m_aCarNodes[21] &&
-        m_vecAttachOffset.z < -900.0f)
-    {
-        newMatrix.Attach(RwFrameGetLTM(((CAutomobile *)m_pAttachToEntity)->m_aCarNodes[21]), false);
-        newMatrix.Detach();
-        vecAttachOffset = m_vecAttachOffset;
-        vecAttachOffset.z += 1000.0f;
-    }
-    else
-    {
-        newMatrix = m_pAttachToEntity->GetMatrix();
-        vecAttachOffset = m_vecAttachOffset;
-    }
-
-    CVector vecFinalPosition = Multiply3x3(newMatrix, vecAttachOffset) + newMatrix.GetTranslate();
-    newMatrix.tx = vecFinalPosition.x;
-    newMatrix.ty = vecFinalPosition.y;
-    newMatrix.tz = vecFinalPosition.z;
-
-    float fEntHeading = CMaths::ATan2(-newMatrix.GetForward().x, newMatrix.GetForward().y);
-
-    if (!IsPlayer())
-    {
-        float fAttachedHeading = fEntHeading;
-        switch (m_nAttachLookDirn)
-        {
-        case 0:
-            break;
-        case 1:
-            fAttachedHeading += HALFPI;
-            break;
-        case 2:
-            fAttachedHeading += PI;
-            break;
-        case 3:
-            fAttachedHeading -= HALFPI;
-            break;
-        }
-
-        fAttachedHeading = CGeneral::LimitRadianAngle(fAttachedHeading);
-        m_fCurrentHeading = CGeneral::LimitRadianAngle(m_fCurrentHeading);
-
-        float fHeadingDiff = m_fCurrentHeading - fAttachedHeading;
-
-        if (fHeadingDiff > PI)
-            fHeadingDiff -= TWOPI;
-        else if (fHeadingDiff < -PI)
-            fHeadingDiff += TWOPI;
-
-        if (fHeadingDiff > m_fAttachHeadingLimit)
-            m_fCurrentHeading = fAttachedHeading + m_fAttachHeadingLimit;
-        else if (fHeadingDiff < -m_fAttachHeadingLimit)
-            m_fCurrentHeading = fAttachedHeading - m_fAttachHeadingLimit;
-
-        m_fCurrentHeading = CGeneral::LimitRadianAngle(m_fCurrentHeading);
-    }
-
-    Matrix2.SetRotateZ(m_fCurrentHeading - fEntHeading);
-    newMatrix *= Matrix2;
-
-    SetMatrix(newMatrix);
-
-    if (m_pAttachToEntity->GetIsTypeVehicle() || m_pAttachToEntity->GetIsTypeObject())
-    {
-        m_vecMoveSpeed = ((CPhysical *)m_pAttachToEntity)->m_vecMoveSpeed;
-        m_vecTurnSpeed = ((CPhysical *)m_pAttachToEntity)->m_vecTurnSpeed;
-    }
-
-    m_pGroundPhysical = NULL;
-    SetIsStanding(true);
-}
-
-void CPed::Undress(char *ModelFilename)
-{
-    int32 modelId = GetModelIndex();
-
-    DeleteRwObject();
-
-    if (IsPlayer())
-        modelId = 0;
-
-    CStreaming::RequestSpecialModel(modelId, ModelFilename, STRFLAG_MISSION_REQUIRED | STRFLAG_FORCE_LOAD);
-
-    CWorld::Remove(this);
-}
-
-void CPed::Dress()
-{
-    int32 modelId;
-
-    modelId = m_nModelIndex;
-    m_nModelIndex = -1;
-    SetModelIndex(modelId);
-
-    if (m_nPedState != PED_DRIVING)
-        SetPedState(PED_IDLE);
-
-    CWorld::Add(this);
-
-    RestoreHeadingRate();
-}
-
-// PC-only stub with no name or use in any source (was FAKEMATCH #2920; closed as unimprovable, maintainer 2026-11-19)
-// nullsub_367 keeps its placeholder name: nothing in the exe refers to it. It sits between IsAlive
-// and UpdateStatEnteringVehicle, where Android's Ped.cpp has nothing, so it's taken for a CPed member clang dropped
-// from the DWARF as unused; its name and parameter are unknown
-void CPed::nullsub_367(int32)
-{
-}
-
-void CPed::UpdateStatEnteringVehicle()
-{
-}
-
-void CPed::UpdateStatLeavingVehicle()
-{
-}
-
-void CPed::GetTransformedBonePosition(RwV3d &posn, uint32 boneTag, bool bCalledFromCamera)
-{
-    RpHAnimHierarchy *pHierarchy;
-    int32 bone;
-    RwMatrix *pMatrix;
-
-    if (bCalledFromCamera)
-    {
-        if (!m_nPedFlags.bCalledPreRender)
-        {
-            UpdateRpHAnim();
-            m_nPedFlags.bCalledPreRender = true;
-        }
-    }
-    else if (!m_nPedFlags.bCalledPreRender)
-    {
-        *(CVector *)&posn = GetMatrix() * aStdBonePosisions[boneTag];
-        return;
-    }
-
-    pHierarchy = GetAnimHierarchyFromSkinClump((RpClump *)m_pRwObject);
-
-    bone = RpHAnimIDGetIndex(pHierarchy, boneTag);
-
-    pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[bone];
-
-    RwV3dTransformPoints(&posn, &posn, 1, pMatrix);
-}
-
-void CPed::ReleaseCoverPoint()
-{
-    if (m_pCoverPoint)
-    {
-        m_pCoverPoint->ReleaseCoverPointForPed(this);
-        m_pCoverPoint = NULL;
-    }
-}
-
-CTaskSimpleHoldEntity *CPed::GetHoldingTask()
-{
-    CTaskSimpleHoldEntity *pTask =
-        (CTaskSimpleHoldEntity *)GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_SIMPLE_HOLD_ENTITY);
-    if (pTask == NULL)
-    {
-        pTask =
-            (CTaskSimpleHoldEntity *)GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_SIMPLE_PICKUP_ENTITY);
-        if (pTask == NULL)
-            pTask = (CTaskSimpleHoldEntity *)GetPedIntelligence()->FindTaskActiveByType(
-                CTaskTypes::TASK_SIMPLE_PUTDOWN_ENTITY);
-    }
-    return pTask;
-}
-
-CEntity *CPed::GetEntityThatThisPedIsHolding()
-{
-    CTask *pTask = GetHoldingTask();
-    CEntity *pEntityBeingHeld = NULL;
-
-    if (pTask)
-    {
-        pEntityBeingHeld = ((CTaskSimpleHoldEntity *)pTask)->GetEntityBeingHeld();
-    }
-    else
-    {
-        pTask = GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_GO_PICKUP_ENTITY);
-        if (pTask)
-            pEntityBeingHeld = ((CTaskComplexGoPickUpEntity *)pTask)->GetEntityBeingHeld();
-    }
-
-    return pEntityBeingHeld;
-}
-
-bool8 CPed::CanThrowEntityThatThisPedIsHolding()
-{
-    CTaskSimpleHoldEntity *pTask = GetHoldingTask();
-
-    if (pTask)
-        return pTask->CanThrowEntity();
-
-    return false;
-}
-
-bool8 CPed::IsPlayingHandSignal()
-{
-    CTaskComplexPlayHandSignalAnim *pTask =
-        (CTaskComplexPlayHandSignalAnim *)GetPedIntelligence()->FindTaskActiveByType(
-            CTaskTypes::TASK_COMPLEX_HANDSIGNAL_ANIM);
-    if (pTask)
-        return true;
-
-    return false;
-}
-
-void CPed::StopPlayingHandSignal()
-{
-    CTaskComplexPlayHandSignalAnim *pTask =
-        (CTaskComplexPlayHandSignalAnim *)GetPedIntelligence()->FindTaskActiveByType(
-            CTaskTypes::TASK_COMPLEX_HANDSIGNAL_ANIM);
-    if (pTask)
-        pTask->MakeAbortable(this, CTask::ABORT_PRIORITY_URGENT, NULL);
 }
 
 bool CPed::CanSeeEntity(CEntity *pEntity, float viewAngle)
@@ -1000,33 +284,6 @@ bool CPed::CanSeeEntity(CEntity *pEntity, float viewAngle)
     if (AngleDiff < viewAngle || AngleDiff > TWOPI - viewAngle)
         return true;
     return false;
-}
-
-float CPed::GetWalkAnimSpeed()
-{
-    CAnimBlendStaticAssociation *pAnim = CAnimManager::GetAnimAssociation(m_motionAnimGroup, ANIM_STD_WALK);
-    CAnimBlendHierarchy *pAnimBlendHierarchy = pAnim->GetAnimHierarchy();
-    CAnimBlendSequence *pAnimBlendSequence = pAnimBlendHierarchy->GetAnimSequence(0);
-    CAnimBlendKeyFrame *pKF;
-
-    CAnimManager::UncompressAnimation(pAnimBlendHierarchy);
-
-    if (pAnimBlendSequence->GetNumKeyFrames() > 0)
-    {
-        float dist, time;
-
-        pKF = &pAnimBlendSequence->GetKeyFrame(pAnimBlendSequence->GetNumKeyFrames() - 1);
-        dist = pKF->m_vecTranslation.y;
-
-        pKF = &pAnimBlendSequence->GetKeyFrame(0);
-        dist -= pKF->m_vecTranslation.y;
-
-        time = pAnimBlendHierarchy->GetTotalTime();
-
-        return dist / time;
-    }
-
-    return 0.0f;
 }
 
 // PC lowers a bike's speed by 0.05 where Android sets it, and raises the vehicle's by 0.02 when it falls back on the
@@ -1396,6 +653,178 @@ void CPed::SortPeds(CPed **apPeds, int32 nStartIndex, int32 nEndIndex)
     }
 }
 
+void CPed::SetMoveState(eMoveState MoveState)
+{
+    m_eMoveState = MoveState;
+}
+
+void CPed::SetMoveAnim()
+{
+    CAnimBlendAssociation *pAnim = NULL;
+
+    if (m_nPedState == PED_DIE || m_nPedState == PED_DEAD)
+        return;
+
+    if (m_nPedFlags.bIsDucking || m_pAttachToEntity)
+        return;
+
+    if (m_eMoveStateAnim == m_eMoveState)
+    {
+        if (m_eMoveState >= PEDMOVE_WALK && (m_ik.GetSlopeAngle() > 0.01f || m_ik.GetSlopeAngle() < -0.01f))
+        {
+            AnimationId nAnim = ANIM_STD_WALK;
+            if (m_eMoveState == PEDMOVE_RUN)
+                nAnim = ANIM_STD_RUN;
+            else if (m_eMoveState == PEDMOVE_SPRINT)
+                nAnim = ANIM_STD_RUNFAST;
+
+            pAnim = RpAnimBlendClumpGetAssociation((RpClump *)m_pRwObject, nAnim);
+            if (pAnim && !m_nPedFlags.bMoveAnimSpeedHasBeenSetByTask)
+                SetMoveAnimSpeed(pAnim);
+        }
+        return;
+    }
+
+    if (m_eMoveState == PEDMOVE_NONE)
+    {
+        m_eMoveStateAnim = PEDMOVE_NONE;
+        return;
+    }
+
+    AssocGroupId MotionAnimGroup = m_motionAnimGroup;
+
+    m_eMoveStateAnim = m_eMoveState;
+
+    if (m_eMoveState == PEDMOVE_WALK || m_eMoveState == PEDMOVE_RUN || m_eMoveState == PEDMOVE_SPRINT)
+    {
+        CAnimBlendAssociation *pTempAnim =
+            RpAnimBlendClumpGetFirstAssociation((RpClump *)m_pRwObject, ABA_FLAG_ISPARTIAL);
+        while (pTempAnim)
+        {
+            // the DWARF's one inlined IsFlagSet has flag = const 8; SetBlendDelta is line 1736, SetFlag 1737
+            if (!pTempAnim->IsFlagSet(ABA_FLAG_ISFINISHAUTOREMOVE) && !pTempAnim->IsFlagSet(ABA_FLAG_USER3))
+            {
+                pTempAnim->SetBlendDelta(-2.0f);
+                pTempAnim->SetFlag(ABA_FLAG_ISBLENDAUTOREMOVE);
+            }
+            pTempAnim = RpAnimBlendGetNextAssociation(pTempAnim, ABA_FLAG_ISPARTIAL);
+        }
+
+        ClearAimFlag();
+        ClearLookFlag();
+    }
+
+    switch (m_eMoveState)
+    {
+    case PEDMOVE_STILL:
+        pAnim = CAnimManager::BlendAnimation((RpClump *)m_pRwObject, MotionAnimGroup, ANIM_STD_IDLE, 4.0f);
+        break;
+    case PEDMOVE_TURN_L:
+        pAnim = CAnimManager::BlendAnimation((RpClump *)m_pRwObject, ANIM_STD_PED, ANIM_STD_TURN_L, 16.0f);
+        break;
+    case PEDMOVE_TURN_R:
+        pAnim = CAnimManager::BlendAnimation((RpClump *)m_pRwObject, ANIM_STD_PED, ANIM_STD_TURN_R, 16.0f);
+        break;
+    case PEDMOVE_WALK:
+        pAnim = CAnimManager::BlendAnimation((RpClump *)m_pRwObject, MotionAnimGroup, ANIM_STD_WALK, 1.0f);
+        break;
+    case PEDMOVE_RUN:
+        if (m_nPedState == PED_FLEE_ENTITY)
+            pAnim = CAnimManager::BlendAnimation((RpClump *)m_pRwObject, MotionAnimGroup, ANIM_STD_RUN, 3.0f);
+        else
+            pAnim = CAnimManager::BlendAnimation((RpClump *)m_pRwObject, MotionAnimGroup, ANIM_STD_RUN, 1.0f);
+        break;
+    case PEDMOVE_SPRINT:
+        if (CPedGroups::IsInPlayersGroup(this) &&
+            CPedGroups::GetPedsGroup(this)->GetGroupMembership()->GetLeader() &&
+            CPedGroups::GetPedsGroup(this)->GetGroupMembership()->GetLeader()->GetMoveState() >= PEDMOVE_RUN)
+            pAnim = CAnimManager::BlendAnimation((RpClump *)m_pRwObject, ANIM_PLAYER_PED, ANIM_STD_RUNFAST, 1.0f);
+        else
+            pAnim = CAnimManager::BlendAnimation((RpClump *)m_pRwObject, MotionAnimGroup, ANIM_STD_RUNFAST, 1.0f);
+        break;
+    default:
+        break;
+    }
+
+    if (pAnim && !m_nPedFlags.bMoveAnimSpeedHasBeenSetByTask)
+        SetMoveAnimSpeed(pAnim);
+}
+
+// PC divides by 32767 where Android has 65535. Without the brackets, cl folds 0.4 and 1/32767 into one constant
+void CPed::SetMoveAnimSpeed(CAnimBlendAssociation *pAnim)
+{
+    if (CharCreatedBy == MISSION_CHAR)
+    {
+        pAnim->SetSpeed(1.0f + MAX(-0.3f, MIN(0.3f, m_ik.GetSlopeAngle())));
+    }
+    else
+    {
+        pAnim->SetSpeed(1.2f + MAX(-0.3f, MIN(0.3f, m_ik.GetSlopeAngle())) - (0.4f * RandomSeed) / 32767.0f);
+    }
+}
+
+void CPed::StopNonPartialAnims()
+{
+    CAnimBlendAssociation *pAnim = RpAnimBlendClumpGetFirstAssociation((RpClump *)m_pRwObject);
+    while (pAnim)
+    {
+        if (!pAnim->IsFlagSet(ABA_FLAG_ISPARTIAL))
+            pAnim->ClearFlag(ABA_FLAG_ISPLAYING);
+        pAnim = RpAnimBlendGetNextAssociation(pAnim);
+    }
+}
+
+void CPed::RestartNonPartialAnims()
+{
+    CAnimBlendAssociation *pAnim = RpAnimBlendClumpGetFirstAssociation((RpClump *)m_pRwObject);
+    while (pAnim)
+    {
+        if (!pAnim->IsFlagSet(ABA_FLAG_ISPARTIAL))
+            pAnim->SetFlag(ABA_FLAG_ISPLAYING);
+        pAnim = RpAnimBlendGetNextAssociation(pAnim);
+    }
+}
+
+bool CPed::CanUseTorsoWhenLooking()
+{
+    if (m_nPedState == PED_DRIVING || m_nPedState == PED_DRAGGED_FROM_CAR || m_nPedFlags.bIsDucking)
+        return false;
+    return true;
+}
+
+void CPed::SetLookFlag(float fLookHeading, bool isPersistant, bool bOverride)
+{
+    if (m_nLookTimer < CTimer::GetTimeInMilliseconds() || bOverride)
+    {
+        m_nPedFlags.bIsLooking = true;
+        m_nPedFlags.bIsRestoringLook = false;
+        m_fLookHeading = fLookHeading;
+        CLEAR_REFERENCE(m_pEntLookEntity);
+        m_pEntLookEntity = NULL;
+        m_nLookTimer = 0;
+
+        if (CanUseTorsoWhenLooking())
+            m_ik.ClearFlag(PEDIK_TORSO_USED);
+    }
+}
+
+void CPed::SetLookFlag(CEntity *pLookEntity, bool bIsPersistant, bool bOverride)
+{
+    if (m_nLookTimer < CTimer::GetTimeInMilliseconds() || bOverride)
+    {
+        m_nPedFlags.bIsLooking = true;
+        m_nPedFlags.bIsRestoringLook = false;
+        CLEAR_REFERENCE(m_pEntLookEntity);
+        m_pEntLookEntity = pLookEntity;
+        REGISTER_REFERENCE(m_pEntLookEntity, &m_pEntLookEntity);
+        m_fLookHeading = 999999.0f;
+        m_nLookTimer = 0;
+
+        if (CanUseTorsoWhenLooking())
+            m_ik.ClearFlag(PEDIK_TORSO_USED);
+    }
+}
+
 void CPed::ClearLookFlag()
 {
     if (m_nPedFlags.bIsLooking)
@@ -1415,6 +844,199 @@ void CPed::ClearLookFlag()
         if (m_nPedState == PED_LOOK_HEADING || m_nPedState == PED_LOOK_ENTITY)
             ClearLook();
     }
+}
+
+void CPed::SetAimFlag(CEntity *pLookEntity)
+{
+    m_nPedFlags.bIsAimingGun = true;
+    m_nPedFlags.bIsRestoringGun = false;
+    CLEAR_REFERENCE(m_pEntLookEntity);
+    m_pEntLookEntity = pLookEntity;
+    REGISTER_REFERENCE(m_pEntLookEntity, &m_pEntLookEntity);
+    m_nLookTimer = 0;
+}
+
+void CPed::SetAimFlag(float fLookHeading)
+{
+    m_nPedFlags.bIsAimingGun = true;
+    m_nPedFlags.bIsRestoringGun = false;
+    m_fLookHeading = fLookHeading;
+    m_nLookTimer = 0;
+    CLEAR_REFERENCE(m_pEntLookEntity);
+    m_pEntLookEntity = NULL;
+
+    if (m_nPedFlags.bIsDucking)
+        m_ik.ClearFlag(PEDIK_USE_ARM);
+
+    if (CWeaponInfo::GetWeaponInfo(GetWeapon()->GetWeaponType(), GetWeaponSkill())
+            ->IsWeaponFlagSet(WEAPONINFO_AIMWITHARM))
+        m_ik.SetFlag(PEDIK_USE_ARM);
+    else
+        m_ik.ClearFlag(PEDIK_USE_ARM);
+}
+
+void CPed::ClearAimFlag()
+{
+    if (m_nPedFlags.bIsAimingGun)
+    {
+        m_nPedFlags.bIsAimingGun = false;
+        m_nPedFlags.bIsRestoringGun = true;
+        m_ik.ClearFlag(PEDIK_USE_ARM);
+        m_nLookTimer = 0;
+    }
+
+    if (GetPlayerData())
+        GetPlayerData()->m_fLookPitch = 0.0f;
+}
+
+bool CPed::CanWeRunAndFireWithWeapon()
+{
+    if (CWeaponInfo::GetWeaponInfo(GetWeapon()->GetWeaponType(), GetWeaponSkill())
+            ->IsWeaponFlagSet(WEAPONINFO_AIMWITHARM))
+        return true;
+
+    return false;
+}
+
+// PC's differs from Android's in its constants: the tweak values are read from memory, the pitch blends with
+// (1 - PED_SLOPE_PITCH_RATE), and both returning rates are one value. It reads the heading rate through
+// GetHeadingChangeRate(): the member read straight schedules the degree constant's multiply and the forward dot
+// product's x term differently. Without the brackets cl moves the degree constant after the time step
+void CPed::CalculateNewVelocity()
+{
+    if (IsPedInControl())
+    {
+        float fBestHeading, fHeadingDiff;
+        float fMaxHeadingChange;
+        bool bReverseDir = false;  // unused
+
+        fBestHeading = m_fDesiredHeading;
+
+        fMaxHeadingChange = DEGTORAD(m_fHeadingChangeRate) * CTimer::GetTimeStep();
+        m_fCurrentHeading = CGeneral::LimitRadianAngle(m_fCurrentHeading);
+        fBestHeading = CGeneral::LimitRadianAngle(fBestHeading);
+
+        if (m_fCurrentHeading + PI < fBestHeading)
+            fBestHeading -= TWOPI;
+        else if (m_fCurrentHeading - PI > fBestHeading)
+            fBestHeading += TWOPI;
+
+        fHeadingDiff = fBestHeading - m_fCurrentHeading;
+
+        if (IsPlayer())
+            m_fHeadingChangeRateAccel = 1.0f;
+        else if (fHeadingDiff >= 0.0f && m_fHeadingChangeRateAccel < 0.0f)
+            m_fHeadingChangeRateAccel = PED_HEADING_RATE_ACCEL_MIN;
+        else if (fHeadingDiff < 0.0f && m_fHeadingChangeRateAccel > 0.0f)
+            m_fHeadingChangeRateAccel = -PED_HEADING_RATE_ACCEL_MIN;
+
+        bool bTurningAFAP = false;
+        if (fHeadingDiff > fMaxHeadingChange * CMaths::Abs(m_fHeadingChangeRateAccel))
+        {
+            m_fCurrentHeading += fMaxHeadingChange * CMaths::Abs(m_fHeadingChangeRateAccel);
+            m_fHeadingChangeRateAccel += CTimer::GetTimeStep() * PED_HEADING_RATE_ACCEL_ADD;
+            if (m_fHeadingChangeRateAccel > 1.0f)
+                m_fHeadingChangeRateAccel = 1.0f;
+            bTurningAFAP = true;
+        }
+        else if (fHeadingDiff < -1.0f * (fMaxHeadingChange * CMaths::Abs(m_fHeadingChangeRateAccel)))
+        {
+            m_fCurrentHeading -= fMaxHeadingChange * CMaths::Abs(m_fHeadingChangeRateAccel);
+            m_fHeadingChangeRateAccel -= CTimer::GetTimeStep() * PED_HEADING_RATE_ACCEL_ADD;
+            if (m_fHeadingChangeRateAccel < -1.0f)
+                m_fHeadingChangeRateAccel = -1.0f;
+            bTurningAFAP = true;
+        }
+        else if (!IsPlayer() && CMaths::Abs(fHeadingDiff) > PED_HEADING_RATE_ACCEL_MIN * fMaxHeadingChange)
+        {
+            m_fCurrentHeading += fHeadingDiff * 0.5f;
+            m_fHeadingChangeRateAccel *= 0.5f;
+        }
+        else
+        {
+            m_fCurrentHeading += fHeadingDiff;
+            m_fHeadingChangeRateAccel =
+                CMaths::Max(PED_HEADING_RATE_ACCEL_MIN, CMaths::Abs(fHeadingDiff) / fMaxHeadingChange);
+        }
+
+        if (!IsPlayer() && (GetMoveState() == PEDMOVE_STILL || GetMoveState() == PEDMOVE_NONE) && bTurningAFAP &&
+            GetPedIntelligence()->GetTaskUseGun() == NULL && GetPedIntelligence()->GetTaskFighting() == NULL)
+        {
+            if (fHeadingDiff > 0.0f)
+                SetMoveState(PEDMOVE_TURN_L);
+            else
+                SetMoveState(PEDMOVE_TURN_R);
+        }
+        else if (GetMoveState() == PEDMOVE_TURN_L || GetMoveState() == PEDMOVE_TURN_R)
+        {
+            SetMoveState(PEDMOVE_STILL);
+        }
+
+        m_ik.SetBodyRollAngle(0.0f);
+    }
+
+    float fGroundNormalFwd = DotProduct(m_vecGroundNormal, GetMatrix().GetForward());
+    float fGroundNormalRight = DotProduct(m_vecGroundNormal, GetMatrix().GetRight());
+
+    if (m_ik.IsFlagSet(PEDIK_SLOPE_PITCH))
+    {
+        float fRate = 0.0f;
+
+        if (GetPedState() == PED_DIE || m_nPedFlags.bFallenDown ||
+            (m_eMoveState >= PEDMOVE_WALK && !g_surfaceInfos.IsStairs(m_LastMaterialToHaveBeenStandingOn) &&
+             !m_nPedFlags.bPedHitWallLastFrame))
+        {
+            if (GetPedState() == PED_DIE || m_nPedFlags.bFallenDown)
+                m_ik.SetSlopeRollAngle(CMaths::ASin(
+                    MIN(1.0f, MAX(-1.0f, fGroundNormalRight))));
+            else
+                m_ik.SetSlopeRollAngle(0.0f);
+
+            {
+                float fAngle = CMaths::ASin(
+                    MIN(1.0f, MAX(-1.0f, fGroundNormalFwd)));
+                m_ik.SetSlopeAngle(fAngle * (1.0f - PED_SLOPE_PITCH_RATE) +
+                                   PED_SLOPE_PITCH_RATE * m_ik.GetSlopeAngle());
+            }
+        }
+        else
+        {
+            // a double 0: PC compares the slope angle with a qword, where Android's text has 0.0f
+            if (m_ik.GetSlopeAngle() != 0.0 || m_ik.GetSlopeRollAngle() != 0.0f)
+                fRate = CMaths::Pow(PED_SLOPE_RETURN_RATE, CTimer::GetTimeStep());
+
+            if (CMaths::Abs(m_ik.GetSlopeAngle()) > 0.01f)
+                m_ik.SetSlopeAngle(m_ik.GetSlopeAngle() * fRate);
+            else
+                m_ik.SetSlopeAngle(0.0f);
+
+            if (CMaths::Abs(m_ik.GetSlopeRollAngle()) > 0.02f)
+                m_ik.SetSlopeRollAngle(m_ik.GetSlopeRollAngle() * fRate);
+            else
+                m_ik.SetSlopeRollAngle(0.0f);
+        }
+    }
+    else if (GetMoveState() >= PEDMOVE_WALK && !IsPlayer())
+    {
+        if (CMaths::Abs(m_ik.GetSlopeRollAngle()) > 0.02f)
+        {
+            float fRate = CMaths::Pow(PED_SLOPE_RETURN_RATE, CTimer::GetTimeStep());
+            m_ik.SetSlopeRollAngle(m_ik.GetSlopeRollAngle() * fRate);
+        }
+        m_ik.SetSlopeRollAngle(0.0f);
+    }
+
+    fGroundNormalFwd = CMaths::Sqrt(CMaths::Max(0.0f, 1.0f - fGroundNormalFwd * fGroundNormalFwd));
+    fGroundNormalRight = CMaths::Sqrt(CMaths::Max(0.0f, 1.0f - fGroundNormalRight * fGroundNormalRight));
+
+    m_vecCurrentVelocity = CVector2D(0.0f, 0.0f);
+    m_vecCurrentVelocity += fGroundNormalFwd * m_extractedVelocity.y * GetMatrix().GetForward();
+    m_vecCurrentVelocity += fGroundNormalRight * m_extractedVelocity.x * GetMatrix().GetRight();
+
+    if (CTimer::GetTimeStep() < 0.01f && !CTimer::bSlowMotionActive)
+        m_vecCurrentVelocity *= 0.01f;
+    else
+        m_vecCurrentVelocity /= CTimer::GetTimeStep();
 }
 
 float CPed::WorkOutHeadingForMovingFirstPerson(float CurrentHeading)
@@ -1572,6 +1194,31 @@ void CPed::UpdatePosition()
     m_vecMoveSpeed.y += vecChange.y;
 }
 
+// PC returns during a replay's playback (Mode 1), which Android doesn't have
+void CPed::CalculateNewOrientation()
+{
+    if (CReplay::Mode == REPLAY_MODE_PLAYBACK)
+        return;
+
+    if (!IsPedInControl())
+        return;
+
+    SetOrientation(0.0f, 0.0f, m_fCurrentHeading);
+}
+
+void CPed::ClearAll()
+{
+    if (!IsPedInControl() && m_nPedState != PED_DEAD)
+        return;
+
+    SetPedState(PED_NONE);
+    m_eMoveState = PEDMOVE_NONE;
+    m_nPedFlags.bRenderPedInCar = true;
+    m_nPedFlags.bKnockedUpIntoAir = false;
+    m_nPedFlags.bKnockedOffBike = false;
+    m_pNOCollisionVehicle = NULL;
+}
+
 void CPed::ProcessBuoyancy()
 {
     float fBuoyancyConstant = 1.1f;
@@ -1709,6 +1356,245 @@ void CPed::ProcessBuoyancy()
         if (GetPedIntelligence()->GetTaskSwim())
             ((CTaskSimpleSwim *)GetPedIntelligence()->GetTaskActiveSimplest())->SetStopTimer(1000.0f);
     }
+}
+
+// PC returns at once for its own flag (bUnknown117), tests the move speed against a double, has no haptics, and its
+// Pow and gun flash timers are the PC ones. Its !bIsStanding block clears only bHeadStuckInCollision, through
+// GetIsStanding(): the bit field read straight gives other registers all through. bIsInWater's clear after
+// bFiringWeapon is the only place that gives the original's register for each flag word.
+void CPed::ProcessControl()
+{
+    m_PedAudioEntity.Service();
+
+    if (IsPlayer())
+    {
+        CWeapon *pWeapon = GetWeapon();
+        if (pWeapon->GetWeaponType() == WEAPONTYPE_MOLOTOV)
+        {
+            if (!m_nPedFlags.bDontRender && m_nFlags.bIsVisible &&
+                (!m_nPhysicalFlags.bIsInWater || !GetPedIntelligence()->GetTaskSwim()) && m_pWeaponClump)
+            {
+                if (pWeapon->m_pWeaponFxSys == NULL)
+                {
+                    RpHAnimHierarchy *pHierarchy = GetAnimHierarchyFromSkinClump((RpClump *)GetRwObject());
+                    int32 boneId = RpHAnimIDGetIndex(pHierarchy, BONETAG_R_HAND);
+                    RwMatrix *pPedHandMat = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[boneId];
+
+                    CVector offsetPos(0.0f, 0.0f, 0.0f);
+
+                    pWeapon->m_pWeaponFxSys = g_fxMan.CreateFxSystem("molotov_flame", &offsetPos, pPedHandMat, false);
+
+                    if (pWeapon->m_pWeaponFxSys)
+                    {
+                        pWeapon->m_pWeaponFxSys->SetLocalParticles(true);
+                        pWeapon->m_pWeaponFxSys->CopyParentMatrix();
+                        pWeapon->m_pWeaponFxSys->Play();
+                    }
+                }
+            }
+            else if (pWeapon->m_pWeaponFxSys)
+            {
+                g_fxMan.DestroyFxSystem(pWeapon->m_pWeaponFxSys);
+                pWeapon->m_pWeaponFxSys = NULL;
+            }
+        }
+    }
+
+    if (m_nPedFlags.bUnknown117)
+        return;
+
+    if (m_nPedFlags.bPartOfAttackWave && (CGame::currArea != AREA_MAIN_MAP || FindPlayerCoors().z > 950.0f))
+        return;
+
+    if (((CTimer::m_FrameCounter + RandomSeed) % 32) == 0)
+        PruneReferences();
+
+    int32 alpha = CVisibilityPlugins::GetClumpAlpha((RpClump *)GetRwObject());
+
+    if (m_nPedFlags.bFadeOut)
+    {
+        alpha -= 8;
+        if (alpha < 0)
+            alpha = 0;
+    }
+    else if (alpha < 255)
+    {
+        alpha += 16;
+        if (alpha > 255)
+            alpha = 255;
+    }
+
+    CVisibilityPlugins::SetClumpAlpha((RpClump *)GetRwObject(), alpha);
+
+    if (m_nPedFlags.bKnockedOffBike)
+    {
+        if ((GetIsStanding() || m_nPedFlags.bIsDrowning) && !m_pGroundPhysical && !m_nPedFlags.bHeadStuckInCollision &&
+            m_fHitHeadHeight == 99999.99f && m_vecMoveSpeed.MagnitudeSqr() < 0.01f)
+        {
+            if (m_pMyVehicle)
+            {
+                if (!CCollision::ProcessColModels(
+                        GetMatrix(), CModelInfo::GetColModel(GetModelIndex()), m_pMyVehicle->GetMatrix(),
+                        CModelInfo::GetColModel(m_pMyVehicle->GetModelIndex()), aTempPedColPts, NULL, NULL, false))
+                {
+                    m_nPedFlags.bKnockedOffBike = false;
+                    m_pNOCollisionVehicle = NULL;
+                }
+            }
+            else
+                m_nPedFlags.bKnockedOffBike = false;
+        }
+    }
+
+    if (m_nPedFlags.bHeadStuckInCollision && m_nPedFlags.bCheckColAboveHead &&
+        m_fHitHeadHeight > GetPosition().z + 1.5f)
+        m_nPedFlags.bHeadStuckInCollision = false;
+
+    m_nPedFlags.bWasStanding = false;
+    m_nPedFlags.bFiringWeapon = false;
+    m_nPhysicalFlags.bIsInWater = false;
+    m_nPedFlags.bIsDrowning = false;
+    m_nPedFlags.bDonePositionOutOfCollision = false;
+    m_nPedFlags.bPushOtherPeds = false;
+    m_nPedFlags.bCheckColAboveHead = false;
+    m_nPedFlags.bPedHitWallLastFrame = false;
+    m_nPedFlags.bTestForShotInVehicle = false;
+
+    m_fHitHeadHeight = 99999.99f;
+
+    if (m_nGunFlashBlendAmount > 0)
+    {
+        if (m_nGunFlashBlendAmount > m_nGunFlashBlendOutRate * CTimer::GetTimeElapsedInMilliseconds())
+            m_nGunFlashBlendAmount -= m_nGunFlashBlendOutRate * CTimer::GetTimeElapsedInMilliseconds();
+        else
+            m_nGunFlashBlendAmount = 0;
+    }
+
+    if (m_nGunFlashBlendAmount2 > 0)
+    {
+        if (m_nGunFlashBlendAmount2 > m_nGunFlashBlendOutRate2 * CTimer::GetTimeElapsedInMilliseconds())
+            m_nGunFlashBlendAmount2 -= m_nGunFlashBlendOutRate2 * CTimer::GetTimeElapsedInMilliseconds();
+        else
+            m_nGunFlashBlendAmount2 = 0;
+    }
+
+    if (!GetIsStanding())
+        m_nPedFlags.bHeadStuckInCollision = false;
+
+    if (GetCharCreatedBy() == MISSION_CHAR && FindPlayerPed() != this &&
+        CPedGroups::ms_groups[FindPlayerPed()->GetPlayerData()->m_PlayerGroup].GetGroupMembership()->IsMember(this))
+        m_nPedFlags.bCheckColAboveHead = false;
+
+    ProcessBuoyancy();
+
+    if (GetPlayerData())
+    {
+        if (m_nPhysicalFlags.bIsInWater && GetPlayerData()->m_waterCoverPerc > 50)
+        {
+            if (GetPlayerData()->m_wetness < 100)
+                GetPlayerData()->m_wetness++;
+        }
+        else
+        {
+            if (GetPlayerData()->m_wetness > 0)
+                GetPlayerData()->m_wetness--;
+        }
+    }
+
+    if (GetIsStanding() && !CWorld::bForceProcessControl && m_pGroundPhysical)
+    {
+        if (m_pGroundPhysical->GetIsInSafePosition() ||
+            (m_pGroundPhysical->GetIsTypeVehicle() &&
+             ((CVehicle *)m_pGroundPhysical)->GetVehicleType() == VEHICLE_TYPE_TRAIN))
+        {
+            SetWasPostponed(true);
+            return;
+        }
+    }
+
+    GetPedIntelligence()->ProcessFirst();
+
+    if (!GetIsStanding() && m_vecMoveSpeed.z > 0.25)
+    {
+        if (GetPlayerData())
+            m_vecMoveSpeed.z = 0.25f;
+        else
+            m_vecMoveSpeed = m_vecMoveSpeed * CMaths::Pow(0.95f, CTimer::GetTimeStep());
+    }
+
+    if (!IsPlayer() && GetIsStanding() && m_vecMoveSpeed.x == 0.0f && m_vecMoveSpeed.y == 0.0f &&
+        m_vecMoveSpeed.z == 0.0f && (GetMoveState() == PEDMOVE_STILL || GetMoveState() == PEDMOVE_NONE) &&
+        m_extractedVelocity.x == 0.0f && m_extractedVelocity.y == 0.0f && GetPedState() != PED_JUMP &&
+        !m_nPedFlags.bIsInTheAir && m_pGroundPhysical == NULL)
+    {
+        CPhysical::SkipPhysics();
+    }
+    else
+        CPhysical::ProcessControl();
+
+    RequestDelayedWeapon();
+
+    PlayFootSteps();
+
+    m_nPedFlags.bTestForBlockedPositions = false;
+    m_nPedFlags.bFallenDown = false;
+
+    GetPedIntelligence()->Process();
+
+    if (GetPedState() != PED_DEAD)
+        CalculateNewVelocity();
+
+    UpdatePosition();
+
+    SetMoveAnim();
+
+    m_nPedFlags.bRightArmBlocked = false;
+    m_nPedFlags.bLeftArmBlocked = false;
+    m_nPedFlags.bDuckRightArmBlocked = false;
+    m_nPedFlags.bMidriffBlockedForJump = false;
+
+    if ((m_nPedFlags.bPedIsBleeding || BleedingFrames) && CLocalisation::Blood() && !m_nPedFlags.bInVehicle)
+    {
+        if (BleedingFrames)
+            BleedingFrames--;
+
+        if ((CTimer::m_FrameCounter & 3) == 0 && (GetPosition() - TheCamera.GetPosition()).MagnitudeSqr() < 2500.0f)
+        {
+            CVector vecTemp;
+            float fSize = 0.15f + (CGeneral::GetRandomNumber() & 127) * 0.0015f;
+            vecTemp.x = GetMatrix().tx + ((CGeneral::GetRandomNumber() & 127) - 64) * 0.007f;
+            vecTemp.y = GetMatrix().ty + ((CGeneral::GetRandomNumber() & 127) - 64) * 0.007f;
+            vecTemp.z = GetMatrix().tz + 1.0f;
+            CShadows::AddPermanentShadow(SHAD_TYPE_DARK, gpBloodPoolTex, &vecTemp, fSize, 0.0f, 0.0f, -fSize, 255, 200,
+                                         0, 0, 4.0f, (CGeneral::GetRandomNumber() & 4095) + 2000, 1.0f);
+        }
+    }
+
+    if (m_nPedFlags.bInVehicle)
+    {
+        if (m_pMyVehicle == NULL)
+        {
+            m_nPedFlags.bInVehicle = false;
+        }
+        else
+        {
+            CPopulation::UpdatePedCount(this, 1);
+        }
+    }
+    else
+        CPopulation::UpdatePedCount(this, 0);
+
+    if (((CTimer::m_FrameCounter + RandomSeed) % 16384) == 0)
+    {
+        if (m_nPedFlags.bDruggedUp)
+            Say(CONTEXT_GLOBAL_DRUGGED_CHAT, 0, 1.0f, false, false, false);
+    }
+
+    if (GetWeapon()->GetWeaponType() == WEAPONTYPE_CHAINSAW && GetPedState() != PED_ATTACK && !m_nPedFlags.bInVehicle &&
+        !GetPedIntelligence()->GetTaskSwim())
+        m_PedWeaponAudioEntity.AddAudioEvent(AUDIO_EVENT_WEAPON_CHAINSAW_IDLE);
+
+    m_PedWeaponAudioEntity.Service();
 }
 
 
@@ -2116,6 +2002,25 @@ int32 CPed::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
     return nNoOfCollisions;
 }
 
+int32 CPed::GetLocalDirection(const CVector2D &dir)
+{
+    float theta = CMaths::ATan2(-dir.x, dir.y);
+
+    float angle = theta - m_fCurrentHeading;
+
+    angle += PI / 4.0f;
+
+    while (angle < 0.0f)
+        angle += TWOPI;
+
+    int32 quadrant = angle / HALFPI;
+
+    while (quadrant > 3)
+        quadrant -= 4;
+
+    return quadrant;
+}
+
 // libGTASA has the early return: its abstract DIE has vec, SPLASH_RADIUS and fxMults at function scope (4521-4534),
 // where r15c gives Android's braced form a block, and rows 4523:6 and 4534:14 are one tab deep. The test compares
 // with a literal (no `!`: its call is at 4516:14, the test at :6); `== false` and `!= true` give the same rows
@@ -2185,768 +2090,6 @@ static void particleProduceFootDust(CPed *ThePed, const CVector &Position, float
             }
         }
     }
-}
-
-bool CPed::IsPedInControl()
-{
-    if (m_nPedFlags.bIsInTheAir || m_nPedFlags.bIsLanding)
-        return false;
-
-    if (!IsAlive() || m_nPedState == PED_ARRESTED)
-        return false;
-
-    return true;
-}
-
-bool CPed::IsAlive() const
-{
-    return m_nPedState != PED_DIE && m_nPedState != PED_DEAD;
-}
-
-void CPed::RemoveWeaponModel(int32 weaponId)
-{
-    if (IsPlayer())
-    {
-        CWeapon *pWeapon = GetWeapon();
-        if (pWeapon->m_pWeaponFxSys)
-        {
-            g_fxMan.DestroyFxSystem(pWeapon->m_pWeaponFxSys);
-            pWeapon->m_pWeaponFxSys = NULL;
-        }
-    }
-
-    if (m_pWeaponClump)
-    {
-        if (weaponId == -1 ||
-            CVisibilityPlugins::GetClumpModelInfo(m_pWeaponClump) == CModelInfo::GetModelInfo(weaponId))
-        {
-            CClumpModelInfo *pModelInfo = CVisibilityPlugins::GetClumpModelInfo(m_pWeaponClump);
-            pModelInfo->RemoveRef();
-
-            if (IsClumpSkinned(m_pWeaponClump))
-                RpClumpForAllAtomics(m_pWeaponClump, AtomicRemoveAnimFromSkinCB, NULL);
-
-            RpClumpDestroy(m_pWeaponClump);
-            m_pWeaponClump = NULL;
-            m_pWeaponFlashFrame = NULL;
-        }
-    }
-
-    WeaponModelInHand = -1;
-    m_nGunFlashBlendAmount = 0;
-    m_nGunFlashBlendAmount2 = 0;
-}
-
-void CPed::AddGogglesModel(int32 weaponId, bool *pbEffectFlag)
-{
-    if (weaponId == -1)
-        return;
-
-    CBaseModelInfo *pModelInfo = CModelInfo::GetModelInfo(weaponId);
-
-    if (m_pGogglesClump)
-        RemoveGogglesModel();
-
-    m_pGogglesClump = (RpClump *)pModelInfo->CreateInstance();
-    pModelInfo->AddRef();
-
-    m_pbGogglesEffect = pbEffectFlag;
-    *pbEffectFlag = true;
-}
-
-void CPed::PutOnGoggles()
-{
-    CWeapon *pWeapon;
-    CWeaponInfo *pWepInfo = CWeaponInfo::GetWeaponInfo(WEAPONTYPE_INFRARED, WEAPONSKILL_STD);
-    int32 modelId;
-
-    pWeapon = &m_WeaponSlots[pWepInfo->m_nWeaponSlot];
-
-    if (pWeapon && (pWeapon->GetWeaponType() == WEAPONTYPE_INFRARED || pWeapon->GetWeaponType() == WEAPONTYPE_NIGHTVISION))
-    {
-        modelId = CWeaponInfo::GetWeaponInfo(pWeapon->GetWeaponType(), WEAPONSKILL_STD)->GetModelId();
-
-        if (pWeapon->GetWeaponType() == WEAPONTYPE_INFRARED)
-            AddGogglesModel(modelId, &CPostEffects::m_bInfraredVision);
-        else
-            AddGogglesModel(modelId, &CPostEffects::m_bNightVision);
-
-        pWeapon->m_bDontPlaceInHand = true;
-
-        if (pWeapon == GetWeapon())
-            RemoveWeaponModel(modelId);
-    }
-}
-
-int8 CPed::GetWeaponSkill(eWeaponType weaponType)
-{
-    if (weaponType >= WEAPONTYPE_PISTOL && weaponType <= WEAPONTYPE_TEC9)
-    {
-        if (IsPlayer())
-        {
-            int32 nWeaponStatIndex = CWeaponInfo::GetSkillStatIndex(weaponType);
-
-            if (CStats::GetStatValue(nWeaponStatIndex) >=
-                CWeaponInfo::GetRequiredSkillStat(weaponType, WEAPONSKILL_PRO))
-                return WEAPONSKILL_PRO;
-            else if (CStats::GetStatValue(nWeaponStatIndex) >=
-                     CWeaponInfo::GetRequiredSkillStat(weaponType, WEAPONSKILL_STD))
-                return WEAPONSKILL_STD;
-            else
-                return WEAPONSKILL_POOR;
-        }
-        else if (weaponType == WEAPONTYPE_PISTOL && m_nPedType == PEDTYPE_COP)
-        {
-            return WEAPONSKILL_SPECIAL;
-        }
-        else
-        {
-            return m_nWeaponSkill;
-        }
-    }
-
-    return WEAPONSKILL_STD;
-}
-
-void CPed::SetWeaponSkill(eWeaponType weaponType, int8 weaponSkill)
-{
-    if (!IsPlayer())
-        m_nWeaponSkill = weaponSkill;
-}
-
-void CPed::SpecialEntityPreCollisionStuff(CPhysical *pPhysical, bool bDoingShift, bool &bSkipTestEntirely,
-                                          bool &bSkipCol, bool &bForceBuildingCol, bool &bForceSoftCol)
-{
-    if (pPhysical->GetIsTypeVehicle() && m_nPedFlags.bKnockedOffBike && m_pMyVehicle == pPhysical)
-    {
-        bSkipTestEntirely = true;
-    }
-    else if (m_pNOCollisionVehicle == pPhysical || pPhysical->m_pNOCollisionVehicle == this)
-    {
-        bSkipCol = true;
-        if (!m_nPedFlags.bKnockedUpIntoAir || m_nPedFlags.bKnockedOffBike)
-            m_nPhysicalFlags.bSkipLineCol = true;
-    }
-    else if (m_pAttachToEntity == pPhysical || pPhysical->m_pAttachToEntity == this)
-    {
-        bSkipTestEntirely = true;
-    }
-    else if (m_pAttachToEntity && pPhysical->m_pAttachToEntity)
-    {
-        bSkipTestEntirely = true;
-    }
-    else if (pPhysical->m_nPhysicalFlags.bDoorPhysics)
-    {
-        if (pPhysical->m_nPhysicalFlags.bInfiniteMass || pPhysical->m_nPhysicalFlags.bDoorHitEndStop)
-            bForceBuildingCol = true;
-        else if (bDoingShift)
-            bSkipTestEntirely = true;
-        else if (GetIsStuck() || pPhysical->GetIsStuck())
-            bForceSoftCol = true;
-
-        m_nPhysicalFlags.bSkipLineCol = true;
-    }
-    else if (pPhysical->m_nPhysicalFlags.bHangingPhysics || pPhysical->m_nPhysicalFlags.bPoolBallPhysics)
-    {
-        if (bDoingShift)
-            bSkipCol = true;
-        else if (GetIsStuck() || pPhysical->GetIsStuck())
-            bForceSoftCol = true;
-
-        m_nPhysicalFlags.bSkipLineCol = true;
-    }
-    else if (pPhysical->GetIsTypeObject())
-    {
-        CObject *pObject = (CObject *)pPhysical;
-
-        if (pObject->m_nObjectFlags.bLampPostCollision && pObject->GetMatrix().GetUp().z < 0.66f)
-        {
-            bSkipCol = true;
-            m_nPhysicalFlags.bSkipLineCol = true;
-        }
-        // 342: a model index (no model ids in the DWARF)
-        else if (pObject->GetModelIndex() == MODEL_GRENADE &&
-                 pObject->GetMatrix().GetTranslate().z < GetMatrix().GetTranslate().z)
-        {
-            bSkipCol = true;
-            m_nPhysicalFlags.bSkipLineCol = true;
-        }
-        else if ((pObject->m_pObjectInfo->m_fUprootLimit > 0.0f || pPhysical->m_nPhysicalFlags.bInfiniteMass) &&
-                 CMaths::Abs(pPhysical->m_vecMoveSpeed.x) < 0.001f &&
-                 CMaths::Abs(pPhysical->m_vecMoveSpeed.y) < 0.001f && CMaths::Abs(pPhysical->m_vecMoveSpeed.z) < 0.001f)
-        {
-            bForceBuildingCol = true;
-        }
-        else if (pPhysical->GetIsStuck())
-        {
-            bForceBuildingCol = true;
-        }
-    }
-    // 441, 564, 594: model indices (no model ids in the DWARF), tested in that order on PC
-    else if (pPhysical->GetModelIndex() == MODEL_RCBANDIT || pPhysical->GetModelIndex() == MODEL_RCTIGER ||
-             pPhysical->GetModelIndex() == MODEL_RCCAM)
-    {
-        bSkipCol = true;
-        m_nPhysicalFlags.bSkipLineCol = true;
-    }
-    else if (pPhysical->GetIsStuck())
-    {
-        bForceBuildingCol = true;
-    }
-
-    if (IsPlayer() && GetPedIntelligence()->GetTaskClimb())
-        m_nPhysicalFlags.bSkipLineCol = true;
-}
-
-bool CPed::IsPlayer() const
-{
-    if (GetPedType() == PEDTYPE_PLAYER1 || GetPedType() == PEDTYPE_PLAYER2)
-        return true;
-    return false;
-}
-
-uint8 CPed::SpecialEntityCalcCollisionSteps(bool &bDoPreCheckAtFullSpeed, bool &bDoPreCheckAtHalfSpeed)
-{
-    uint8 nNumChecks = 1;
-
-    if (m_pAttachToEntity == NULL &&
-        (GetPlayerData() ||
-         m_vecMoveSpeed.MagnitudeSqr() * CTimer::GetTimeStep() * CTimer::GetTimeStep() >= 0.3f * 0.3f))
-    {
-        float fStepDist = m_vecMoveSpeed.Magnitude() * CTimer::GetTimeStep();
-
-        // Android's text (the two GetPlayerData() arms as Android writes them), and the third without Android's
-        // parentheses round `1.5f * fStepDist`: with them cl 13 multiplies by 1.5f and divides, without them it folds
-        // the chain into one multiply by 5.0f, as the original does. VC10 gives the Steam re-release's bytes (5ffbd0)
-        // for this text, and also with the parentheses; the earlier `fStepDist * (2.0f / 0.3f)` form is 71 masked
-        // instructions off Steam's (#2504)
-        if (GetPlayerData())
-        {
-            if (m_pGroundPhysical)
-                nNumChecks = MAX(4.0f, CMaths::Ceil(2.0f * fStepDist / 0.3f));
-            else
-                nNumChecks = MAX(2.0f, CMaths::Ceil(fStepDist / 0.3f));
-        }
-        else
-            nNumChecks = (uint8)CMaths::Ceil(1.5f * fStepDist / 0.3f);
-
-        if (!GetPlayerData())
-            m_fElasticity *= 2.0f;
-    }
-
-    return nNumChecks;
-}
-
-bool CPed::TurnBody()
-{
-    float fDesiredHeading, fCurrentHeadingDegrees;
-    bool rt = true;
-
-    if (m_pEntLookEntity)
-    {
-        m_fLookHeading = CGeneral::GetRadianAngleBetweenPoints(
-            m_pEntLookEntity->GetPosition().x, m_pEntLookEntity->GetPosition().y, GetPosition().x, GetPosition().y);
-    }
-
-    // The original stores the heading in a frame slot and pushes it from there with mov/push, the shape of a named
-    // local passed to the call (docs/symptoms/2026-11-13-0008-what-only-a-named-local-gives.md); Android passes the
-    // member straight in, which has no slot
-    fDesiredHeading = m_fLookHeading;
-    fDesiredHeading = CGeneral::LimitRadianAngle(fDesiredHeading);
-    fCurrentHeadingDegrees = m_fCurrentHeading;
-
-    if (fCurrentHeadingDegrees + PI < fDesiredHeading)
-    {
-        fDesiredHeading -= TWOPI;
-    }
-    else
-    {
-        if (fCurrentHeadingDegrees - PI > fDesiredHeading)
-        {
-            fDesiredHeading += TWOPI;
-        }
-    }
-
-    float fHeadingChange = fCurrentHeadingDegrees - fDesiredHeading;
-    m_fDesiredHeading = fDesiredHeading;
-
-    if (ABS(fHeadingChange) > 0.05f)
-    {
-        fCurrentHeadingDegrees -= fHeadingChange * 0.2f;
-        rt = false;
-    }
-
-    m_fCurrentHeading = fCurrentHeadingDegrees;
-    m_fLookHeading = fDesiredHeading;
-
-    return rt;
-}
-
-void CPed::ClearLook()
-{
-    ClearLookFlag();
-}
-
-void CPed::Teleport(CVector NewCoors, Bool8 bClearOrientation)
-{
-    // two flushes (merged; the line table has the task test on its own line, 19 lines below the player test, at
-    // depth 2): the player test isn't folded into a pedtype range check
-    if (IsPlayer())
-    {
-        GetPedIntelligence()->FlushImmediately(true);
-    }
-    else
-    {
-        if (GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_LEAVE_CAR))
-            GetPedIntelligence()->FlushImmediately(true);
-    }
-
-    CWorld::Remove(this);
-    SetPosition(NewCoors);
-    SetIsStanding(false);
-    CLEAR_REFERENCE(m_pDamageEntity);
-    m_pDamageEntity = NULL;
-    CWorld::Add(this);
-
-    SetMoveSpeed(0.0f, 0.0f, 0.0f);
-    SetTurnSpeed(0.0f, 0.0f, 0.0f);
-}
-
-bool CPed::IsPointerValid()
-{
-    int32 Index;
-
-    // GetIndex gives the handle (slot << 8 | reference); 140: the ped pool's size (no name in the DWARF)
-    Index = CPools::GetPedPool().GetIndex(this) >> 8;
-
-    if (Index < 0 || Index >= 140)
-        return false;
-
-    if (m_listEntryInfo.GetHeadPtr() == NULL && this != FindPlayerPed())
-        return false;
-
-    return true;
-}
-
-void CPed::GetBonePosition(RwV3d &posn, uint32 boneTag, bool bCalledFromCamera)
-{
-    RpHAnimHierarchy *pHierarchy;
-    int32 bone;
-    RwMatrix *pMatrix;
-
-    if (bCalledFromCamera)
-    {
-        if (!m_nPedFlags.bCalledPreRender)
-        {
-            UpdateRpHAnim();
-            m_nPedFlags.bCalledPreRender = true;
-        }
-    }
-    else if (!m_nPedFlags.bCalledPreRender)
-    {
-        *(CVector *)&posn = GetMatrix() * aStdBonePosisions[boneTag];
-        return;
-    }
-
-    pHierarchy = GetAnimHierarchyFromSkinClump((RpClump *)m_pRwObject);
-    if (pHierarchy == NULL)
-    {
-        *(CVector *)&posn = GetPosition();
-        return;
-    }
-
-    bone = RpHAnimIDGetIndex(pHierarchy, boneTag);
-
-    pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[bone];
-
-    posn = *RwMatrixGetPos(pMatrix);
-}
-
-CEntity *CPed::GiveObjectToPedToHold(int32 modelIndex, bool8 dropCurrentObj)
-{
-    CTaskSimpleHoldEntity *pTask =
-        (CTaskSimpleHoldEntity *)GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_SIMPLE_HOLD_ENTITY);
-    bool8 giveObject = false;
-
-    if (GetEntityThatThisPedIsHolding() && dropCurrentObj)
-    {
-        DropEntityThatThisPedIsHolding(true);
-        giveObject = true;
-    }
-
-    if (pTask && !giveObject)
-        return NULL;
-    else
-    {
-        CEntity *pEntity = new CObject(modelIndex, false);
-        pEntity->SetPosition(GetPosition());
-        CWorld::Add(pEntity);
-
-        CVector offset(0.0f, 0.0f, 0.0f);
-        GetPedIntelligence()->AddTaskSecondary(new CTaskSimpleHoldEntity(pEntity, &offset, PED_HANDR, 16,
-                                                                         ANIM_STD_NUM,
-                                                                         ANIM_STD_PED, true),
-                                               TASK_SECONDARY_PARTIAL_ANIM);
-
-        return pEntity;
-    }
-}
-
-// Dress inlines it
-void CPed::SetPedState(const ePedState pedState)
-{
-    if (pedState == PED_DEAD || pedState == PED_DIE)
-    {
-        ReleaseCoverPoint();
-
-        if (m_nPedFlags.bClearRadarBlipOnDeath)
-            CRadar::ClearBlipForEntity(BLIPTYPE_CHAR, CPools::GetPedPool().GetIndex(this));
-    }
-
-    m_nPedState = pedState;
-}
-
-void *CPed::operator new(size_t nSize)
-{
-    return CPools::GetPedPool().New();
-}
-
-void *CPed::operator new(size_t nSize, int32 index)
-{
-    return CPools::GetPedPool().New(index);
-}
-
-void CPed::operator delete(void *pVoid)
-{
-    CPools::GetPedPool().Delete((CPed *)pVoid);
-}
-
-void CPed::operator delete(void *pVoid, int32 index)
-{
-    CPools::GetPedPool().Delete((CPed *)pVoid);
-}
-
-// matches, but not accepted yet: the labels of SetHearingRange and SetSeeingRange (CPedIntelligence__setMeleeAccuracyA
-// and B) fail the name check until #55 compiles them
-void CPed::SetCharCreatedBy(const UInt8 a)
-{
-    CharCreatedBy = a;
-    SetPedDefaultDecisionMaker();
-    if (CharCreatedBy == MISSION_CHAR)
-    {
-        GetPedIntelligence()->SetSeeingRange(CPedIntelligence::ms_fSenseRangeOfMissionPeds);
-        GetPedIntelligence()->SetHearingRange(CPedIntelligence::ms_fSenseRangeOfMissionPeds);
-        if (!IsPlayer())
-            GetPedIntelligence()->SetInformRespectedFriends(0.0f, 0);
-    }
-}
-
-void CPed::SetModelIndex(uint32 index)
-{
-    m_nFlags.bIsVisible = true;
-
-    CEntity::SetModelIndex(index);
-
-    RpAnimBlendClumpInit((RpClump *)m_pRwObject);
-
-    RpAnimBlendClumpFillFrameArray((RpClump *)m_pRwObject, m_aPedFrames);
-
-    CPedModelInfo *pModelInfo = (CPedModelInfo *)CModelInfo::GetModelInfo(m_nModelIndex);
-    SetPedStats(pModelInfo->GetDefaultPedStats());
-    m_fHeadingChangeRate = m_pPedStats->m_fMaxHeadingChange;
-
-    SetPedDefaultDecisionMaker();
-
-    if (CPopCycle::IsPedInGroup(GetModelIndex(), POPCYCLE_GROUP_BUSINESS) ||
-        CPopCycle::IsPedInGroup(GetModelIndex(), POPCYCLE_GROUP_CASUAL_RICH))
-        m_MoneyCarried = 20 + CGeneral::GetRandomNumber() % 50;
-    else
-        m_MoneyCarried = CGeneral::GetRandomNumber() % 25;
-
-    if (CGeneral::GetRandomNumberInRange(0, 100) < 3)
-        m_MoneyCarried = 400;
-
-    m_motionAnimGroup = pModelInfo->GetMotionAnimGroup();
-    CAnimManager::AddAnimation((RpClump *)m_pRwObject, m_motionAnimGroup, ANIM_STD_IDLE);
-
-    if (!CanUseTorsoWhenLooking())
-        m_ik.SetFlag(PEDIK_TORSO_USED);
-
-    RPANIMBLENDCLUMPDATAPTR(m_pRwObject)->SetVelocityPtr(&m_extractedVelocity.x);
-
-    if (pModelInfo->GetHitColModel() == NULL)
-        pModelInfo->CreateHitColModelSkinned((RpClump *)m_pRwObject);
-
-    UpdateRpHAnim();
-}
-
-void CPed::SetPedDefaultDecisionMaker()
-{
-    // the DWARF records an inlined GetPedIntelligence only for the last call
-    if (IsPlayer())
-        m_pPedIntelligence->SetPedDecisionMakerType(CDecisionMakerTypes::PLAYER_DECISION_MAKER);
-    else if (CharCreatedBy != MISSION_CHAR)
-        m_pPedIntelligence->SetPedDecisionMakerType(m_pPedStats->m_iDefaultDecisionMaker);
-    else
-        GetPedIntelligence()->SetPedDecisionMakerType(CDecisionMakerTypes::DEFAULT_DECISION_MAKER);
-}
-
-void CPed::SetMoveAnim()
-{
-    CAnimBlendAssociation *pAnim = NULL;
-
-    if (m_nPedState == PED_DIE || m_nPedState == PED_DEAD)
-        return;
-
-    if (m_nPedFlags.bIsDucking || m_pAttachToEntity)
-        return;
-
-    if (m_eMoveStateAnim == m_eMoveState)
-    {
-        if (m_eMoveState >= PEDMOVE_WALK && (m_ik.GetSlopeAngle() > 0.01f || m_ik.GetSlopeAngle() < -0.01f))
-        {
-            AnimationId nAnim = ANIM_STD_WALK;
-            if (m_eMoveState == PEDMOVE_RUN)
-                nAnim = ANIM_STD_RUN;
-            else if (m_eMoveState == PEDMOVE_SPRINT)
-                nAnim = ANIM_STD_RUNFAST;
-
-            pAnim = RpAnimBlendClumpGetAssociation((RpClump *)m_pRwObject, nAnim);
-            if (pAnim && !m_nPedFlags.bMoveAnimSpeedHasBeenSetByTask)
-                SetMoveAnimSpeed(pAnim);
-        }
-        return;
-    }
-
-    if (m_eMoveState == PEDMOVE_NONE)
-    {
-        m_eMoveStateAnim = PEDMOVE_NONE;
-        return;
-    }
-
-    AssocGroupId MotionAnimGroup = m_motionAnimGroup;
-
-    m_eMoveStateAnim = m_eMoveState;
-
-    if (m_eMoveState == PEDMOVE_WALK || m_eMoveState == PEDMOVE_RUN || m_eMoveState == PEDMOVE_SPRINT)
-    {
-        CAnimBlendAssociation *pTempAnim =
-            RpAnimBlendClumpGetFirstAssociation((RpClump *)m_pRwObject, ABA_FLAG_ISPARTIAL);
-        while (pTempAnim)
-        {
-            // the DWARF's one inlined IsFlagSet has flag = const 8; SetBlendDelta is line 1736, SetFlag 1737
-            if (!pTempAnim->IsFlagSet(ABA_FLAG_ISFINISHAUTOREMOVE) && !pTempAnim->IsFlagSet(ABA_FLAG_USER3))
-            {
-                pTempAnim->SetBlendDelta(-2.0f);
-                pTempAnim->SetFlag(ABA_FLAG_ISBLENDAUTOREMOVE);
-            }
-            pTempAnim = RpAnimBlendGetNextAssociation(pTempAnim, ABA_FLAG_ISPARTIAL);
-        }
-
-        ClearAimFlag();
-        ClearLookFlag();
-    }
-
-    switch (m_eMoveState)
-    {
-    case PEDMOVE_STILL:
-        pAnim = CAnimManager::BlendAnimation((RpClump *)m_pRwObject, MotionAnimGroup, ANIM_STD_IDLE, 4.0f);
-        break;
-    case PEDMOVE_TURN_L:
-        pAnim = CAnimManager::BlendAnimation((RpClump *)m_pRwObject, ANIM_STD_PED, ANIM_STD_TURN_L, 16.0f);
-        break;
-    case PEDMOVE_TURN_R:
-        pAnim = CAnimManager::BlendAnimation((RpClump *)m_pRwObject, ANIM_STD_PED, ANIM_STD_TURN_R, 16.0f);
-        break;
-    case PEDMOVE_WALK:
-        pAnim = CAnimManager::BlendAnimation((RpClump *)m_pRwObject, MotionAnimGroup, ANIM_STD_WALK, 1.0f);
-        break;
-    case PEDMOVE_RUN:
-        if (m_nPedState == PED_FLEE_ENTITY)
-            pAnim = CAnimManager::BlendAnimation((RpClump *)m_pRwObject, MotionAnimGroup, ANIM_STD_RUN, 3.0f);
-        else
-            pAnim = CAnimManager::BlendAnimation((RpClump *)m_pRwObject, MotionAnimGroup, ANIM_STD_RUN, 1.0f);
-        break;
-    case PEDMOVE_SPRINT:
-        if (CPedGroups::IsInPlayersGroup(this) &&
-            CPedGroups::GetPedsGroup(this)->GetGroupMembership()->GetLeader() &&
-            CPedGroups::GetPedsGroup(this)->GetGroupMembership()->GetLeader()->GetMoveState() >= PEDMOVE_RUN)
-            pAnim = CAnimManager::BlendAnimation((RpClump *)m_pRwObject, ANIM_PLAYER_PED, ANIM_STD_RUNFAST, 1.0f);
-        else
-            pAnim = CAnimManager::BlendAnimation((RpClump *)m_pRwObject, MotionAnimGroup, ANIM_STD_RUNFAST, 1.0f);
-        break;
-    default:
-        break;
-    }
-
-    if (pAnim && !m_nPedFlags.bMoveAnimSpeedHasBeenSetByTask)
-        SetMoveAnimSpeed(pAnim);
-}
-
-// PC's differs from Android's in its constants: the tweak values are read from memory, the pitch blends with
-// (1 - PED_SLOPE_PITCH_RATE), and both returning rates are one value. It reads the heading rate through
-// GetHeadingChangeRate(): the member read straight schedules the degree constant's multiply and the forward dot
-// product's x term differently. Without the brackets cl moves the degree constant after the time step
-void CPed::CalculateNewVelocity()
-{
-    if (IsPedInControl())
-    {
-        float fBestHeading, fHeadingDiff;
-        float fMaxHeadingChange;
-        bool bReverseDir = false;  // unused
-
-        fBestHeading = m_fDesiredHeading;
-
-        fMaxHeadingChange = DEGTORAD(m_fHeadingChangeRate) * CTimer::GetTimeStep();
-        m_fCurrentHeading = CGeneral::LimitRadianAngle(m_fCurrentHeading);
-        fBestHeading = CGeneral::LimitRadianAngle(fBestHeading);
-
-        if (m_fCurrentHeading + PI < fBestHeading)
-            fBestHeading -= TWOPI;
-        else if (m_fCurrentHeading - PI > fBestHeading)
-            fBestHeading += TWOPI;
-
-        fHeadingDiff = fBestHeading - m_fCurrentHeading;
-
-        if (IsPlayer())
-            m_fHeadingChangeRateAccel = 1.0f;
-        else if (fHeadingDiff >= 0.0f && m_fHeadingChangeRateAccel < 0.0f)
-            m_fHeadingChangeRateAccel = PED_HEADING_RATE_ACCEL_MIN;
-        else if (fHeadingDiff < 0.0f && m_fHeadingChangeRateAccel > 0.0f)
-            m_fHeadingChangeRateAccel = -PED_HEADING_RATE_ACCEL_MIN;
-
-        bool bTurningAFAP = false;
-        if (fHeadingDiff > fMaxHeadingChange * CMaths::Abs(m_fHeadingChangeRateAccel))
-        {
-            m_fCurrentHeading += fMaxHeadingChange * CMaths::Abs(m_fHeadingChangeRateAccel);
-            m_fHeadingChangeRateAccel += CTimer::GetTimeStep() * PED_HEADING_RATE_ACCEL_ADD;
-            if (m_fHeadingChangeRateAccel > 1.0f)
-                m_fHeadingChangeRateAccel = 1.0f;
-            bTurningAFAP = true;
-        }
-        else if (fHeadingDiff < -1.0f * (fMaxHeadingChange * CMaths::Abs(m_fHeadingChangeRateAccel)))
-        {
-            m_fCurrentHeading -= fMaxHeadingChange * CMaths::Abs(m_fHeadingChangeRateAccel);
-            m_fHeadingChangeRateAccel -= CTimer::GetTimeStep() * PED_HEADING_RATE_ACCEL_ADD;
-            if (m_fHeadingChangeRateAccel < -1.0f)
-                m_fHeadingChangeRateAccel = -1.0f;
-            bTurningAFAP = true;
-        }
-        else if (!IsPlayer() && CMaths::Abs(fHeadingDiff) > PED_HEADING_RATE_ACCEL_MIN * fMaxHeadingChange)
-        {
-            m_fCurrentHeading += fHeadingDiff * 0.5f;
-            m_fHeadingChangeRateAccel *= 0.5f;
-        }
-        else
-        {
-            m_fCurrentHeading += fHeadingDiff;
-            m_fHeadingChangeRateAccel =
-                CMaths::Max(PED_HEADING_RATE_ACCEL_MIN, CMaths::Abs(fHeadingDiff) / fMaxHeadingChange);
-        }
-
-        if (!IsPlayer() && (GetMoveState() == PEDMOVE_STILL || GetMoveState() == PEDMOVE_NONE) && bTurningAFAP &&
-            GetPedIntelligence()->GetTaskUseGun() == NULL && GetPedIntelligence()->GetTaskFighting() == NULL)
-        {
-            if (fHeadingDiff > 0.0f)
-                SetMoveState(PEDMOVE_TURN_L);
-            else
-                SetMoveState(PEDMOVE_TURN_R);
-        }
-        else if (GetMoveState() == PEDMOVE_TURN_L || GetMoveState() == PEDMOVE_TURN_R)
-        {
-            SetMoveState(PEDMOVE_STILL);
-        }
-
-        m_ik.SetBodyRollAngle(0.0f);
-    }
-
-    float fGroundNormalFwd = DotProduct(m_vecGroundNormal, GetMatrix().GetForward());
-    float fGroundNormalRight = DotProduct(m_vecGroundNormal, GetMatrix().GetRight());
-
-    if (m_ik.IsFlagSet(PEDIK_SLOPE_PITCH))
-    {
-        float fRate = 0.0f;
-
-        if (GetPedState() == PED_DIE || m_nPedFlags.bFallenDown ||
-            (m_eMoveState >= PEDMOVE_WALK && !g_surfaceInfos.IsStairs(m_LastMaterialToHaveBeenStandingOn) &&
-             !m_nPedFlags.bPedHitWallLastFrame))
-        {
-            if (GetPedState() == PED_DIE || m_nPedFlags.bFallenDown)
-                m_ik.SetSlopeRollAngle(CMaths::ASin(
-                    MIN(1.0f, MAX(-1.0f, fGroundNormalRight))));
-            else
-                m_ik.SetSlopeRollAngle(0.0f);
-
-            {
-                float fAngle = CMaths::ASin(
-                    MIN(1.0f, MAX(-1.0f, fGroundNormalFwd)));
-                m_ik.SetSlopeAngle(fAngle * (1.0f - PED_SLOPE_PITCH_RATE) +
-                                   PED_SLOPE_PITCH_RATE * m_ik.GetSlopeAngle());
-            }
-        }
-        else
-        {
-            // a double 0: PC compares the slope angle with a qword, where Android's text has 0.0f
-            if (m_ik.GetSlopeAngle() != 0.0 || m_ik.GetSlopeRollAngle() != 0.0f)
-                fRate = CMaths::Pow(PED_SLOPE_RETURN_RATE, CTimer::GetTimeStep());
-
-            if (CMaths::Abs(m_ik.GetSlopeAngle()) > 0.01f)
-                m_ik.SetSlopeAngle(m_ik.GetSlopeAngle() * fRate);
-            else
-                m_ik.SetSlopeAngle(0.0f);
-
-            if (CMaths::Abs(m_ik.GetSlopeRollAngle()) > 0.02f)
-                m_ik.SetSlopeRollAngle(m_ik.GetSlopeRollAngle() * fRate);
-            else
-                m_ik.SetSlopeRollAngle(0.0f);
-        }
-    }
-    else if (GetMoveState() >= PEDMOVE_WALK && !IsPlayer())
-    {
-        if (CMaths::Abs(m_ik.GetSlopeRollAngle()) > 0.02f)
-        {
-            float fRate = CMaths::Pow(PED_SLOPE_RETURN_RATE, CTimer::GetTimeStep());
-            m_ik.SetSlopeRollAngle(m_ik.GetSlopeRollAngle() * fRate);
-        }
-        m_ik.SetSlopeRollAngle(0.0f);
-    }
-
-    fGroundNormalFwd = CMaths::Sqrt(CMaths::Max(0.0f, 1.0f - fGroundNormalFwd * fGroundNormalFwd));
-    fGroundNormalRight = CMaths::Sqrt(CMaths::Max(0.0f, 1.0f - fGroundNormalRight * fGroundNormalRight));
-
-    m_vecCurrentVelocity = CVector2D(0.0f, 0.0f);
-    m_vecCurrentVelocity += fGroundNormalFwd * m_extractedVelocity.y * GetMatrix().GetForward();
-    m_vecCurrentVelocity += fGroundNormalRight * m_extractedVelocity.x * GetMatrix().GetRight();
-
-    if (CTimer::GetTimeStep() < 0.01f && !CTimer::bSlowMotionActive)
-        m_vecCurrentVelocity *= 0.01f;
-    else
-        m_vecCurrentVelocity /= CTimer::GetTimeStep();
-}
-
-// PC returns during a replay's playback (Mode 1), which Android doesn't have
-void CPed::CalculateNewOrientation()
-{
-    if (CReplay::Mode == REPLAY_MODE_PLAYBACK)
-        return;
-
-    if (!IsPedInControl())
-        return;
-
-    SetOrientation(0.0f, 0.0f, m_fCurrentHeading);
-}
-
-void CPed::ClearAll()
-{
-    if (!IsPedInControl() && m_nPedState != PED_DEAD)
-        return;
-
-    SetPedState(PED_NONE);
-    m_eMoveState = PEDMOVE_NONE;
-    m_nPedFlags.bRenderPedInCar = true;
-    m_nPedFlags.bKnockedUpIntoAir = false;
-    m_nPedFlags.bKnockedOffBike = false;
-    m_pNOCollisionVehicle = NULL;
 }
 
 void CPed::DoFootLanded(bool left, bool8 doWobble)
@@ -3289,6 +2432,105 @@ void CPed::PlayFootSteps()
     }
 }
 
+bool CPed::IsPedInControl()
+{
+    if (m_nPedFlags.bIsInTheAir || m_nPedFlags.bIsLanding)
+        return false;
+
+    if (!IsAlive() || m_nPedState == PED_ARRESTED)
+        return false;
+
+    return true;
+}
+
+bool CPed::IsPedShootable()
+{
+    if (m_nPedState <= PED_STATES_CAN_SHOOT)
+        return true;
+    return false;
+}
+
+bool CPed::UseGroundColModel()
+{
+    if (m_nPedState == PED_FALL || m_nPedState == PED_EVADE_DIVE || m_nPedState == PED_DIE || m_nPedState == PED_DEAD)
+        return true;
+    return false;
+}
+
+// PC only: nothing calls it, and Android has nothing between UseGroundColModel and CanSetPedState, so no name. True for
+// a state up to PED_STATES_NO_AI that isn't one of these six
+bool CPed::IsPedStateFreeForAI()
+{
+    if (m_nPedState > PED_STATES_NO_AI || m_nPedState == PED_AIMGUN || m_nPedState == PED_ATTACK ||
+        m_nPedState == PED_FIGHT || m_nPedState == PED_EVADE_STEP || m_nPedState == PED_SNIPER_MODE ||
+        m_nPedState == PED_LOOK_ENTITY)
+        return false;
+    return true;
+}
+
+bool CPed::CanSetPedState()
+{
+    if (m_nPedState == PED_DIE || m_nPedState == PED_DEAD || m_nPedState == PED_ARRESTED ||
+        m_nPedState == PED_ENTER_CAR || m_nPedState == PED_CARJACK || m_nPedState == PED_STEAL_CAR)
+        return false;
+    return true;
+}
+
+bool CPed::CanBeArrested()
+{
+    if (m_nPedState == PED_DIE || m_nPedState == PED_DEAD || m_nPedState == PED_ARRESTED ||
+        m_nPedState == PED_ENTER_CAR || m_nPedState == PED_EXIT_CAR)
+        return false;
+    return true;
+}
+
+bool CPed::CanStrafeOrMouseControl()
+{
+    if (m_nPedState == PED_IDLE || m_nPedState == PED_FLEE_ENTITY || m_nPedState == PED_FLEE_POSITION ||
+        m_nPedState == PED_NONE || m_nPedState == PED_AIMGUN || m_nPedState == PED_ATTACK || m_nPedState == PED_FIGHT ||
+        m_nPedState == PED_JUMP || m_nPedState == PED_ANSWER_MOBILE)
+        return true;
+    return false;
+}
+
+RwObject *SetAtomicVisibilityCB(RwObject *pObject, void *data)
+{
+    if (CVisibilityPlugins::GetAtomicId((RpAtomic *)pObject) == (int32)data)
+        RpAtomicSetFlags((RpAtomic *)pObject, rpATOMICRENDER);
+    else
+        RpAtomicSetFlags((RpAtomic *)pObject, 0);
+
+    return pObject;
+}
+
+// Android repeats CanBeDeletedEvenInVehicle's switch here as a Bool8 function; the original's code is that switch
+// inlined from a bool function, as its last case falls through to the shared `return false`
+Bool8 CPed::CanBeDeleted()
+{
+    if (m_nPedFlags.bInVehicle)
+        return false;
+
+    if (CPedGroups::ms_groups[FindPlayerPed()->GetPlayerData()->m_PlayerGroup].GetGroupMembership()->IsFollower(this))
+        return false;
+
+    return CanBeDeletedEvenInVehicle();
+}
+
+Bool8 CPed::CanBeDeletedEvenInVehicle()
+{
+    switch (CharCreatedBy)
+    {
+    case RANDOM_CHAR:
+        return true;
+    case MISSION_CHAR:
+        return false;
+    case REPLAY_CHAR:
+        return false;
+    default:
+        return true;
+    }
+}
+
 void CPed::AddWeaponModel(int32 weaponId)
 {
     if (weaponId == -1)
@@ -3344,6 +2586,102 @@ void CPed::AddWeaponModel(int32 weaponId)
     }
 }
 
+void CPed::RemoveWeaponModel(int32 weaponId)
+{
+    if (IsPlayer())
+    {
+        CWeapon *pWeapon = GetWeapon();
+        if (pWeapon->m_pWeaponFxSys)
+        {
+            g_fxMan.DestroyFxSystem(pWeapon->m_pWeaponFxSys);
+            pWeapon->m_pWeaponFxSys = NULL;
+        }
+    }
+
+    if (m_pWeaponClump)
+    {
+        if (weaponId == -1 ||
+            CVisibilityPlugins::GetClumpModelInfo(m_pWeaponClump) == CModelInfo::GetModelInfo(weaponId))
+        {
+            CClumpModelInfo *pModelInfo = CVisibilityPlugins::GetClumpModelInfo(m_pWeaponClump);
+            pModelInfo->RemoveRef();
+
+            if (IsClumpSkinned(m_pWeaponClump))
+                RpClumpForAllAtomics(m_pWeaponClump, AtomicRemoveAnimFromSkinCB, NULL);
+
+            RpClumpDestroy(m_pWeaponClump);
+            m_pWeaponClump = NULL;
+            m_pWeaponFlashFrame = NULL;
+        }
+    }
+
+    WeaponModelInHand = -1;
+    m_nGunFlashBlendAmount = 0;
+    m_nGunFlashBlendAmount2 = 0;
+}
+
+void CPed::AddGogglesModel(int32 weaponId, bool *pbEffectFlag)
+{
+    if (weaponId == -1)
+        return;
+
+    CBaseModelInfo *pModelInfo = CModelInfo::GetModelInfo(weaponId);
+
+    if (m_pGogglesClump)
+        RemoveGogglesModel();
+
+    m_pGogglesClump = (RpClump *)pModelInfo->CreateInstance();
+    pModelInfo->AddRef();
+
+    m_pbGogglesEffect = pbEffectFlag;
+    *pbEffectFlag = true;
+}
+
+void CPed::RemoveGogglesModel()
+{
+    if (m_pGogglesClump)
+    {
+        CClumpModelInfo *pModelInfo = CVisibilityPlugins::GetClumpModelInfo(m_pGogglesClump);
+        pModelInfo->RemoveRef();
+
+        if (IsClumpSkinned(m_pGogglesClump))
+            RpClumpForAllAtomics(m_pGogglesClump, AtomicRemoveAnimFromSkinCB, NULL);
+
+        RpClumpDestroy(m_pGogglesClump);
+        m_pGogglesClump = NULL;
+
+        if (m_pbGogglesEffect)
+        {
+            *m_pbGogglesEffect = false;
+            m_pbGogglesEffect = NULL;
+        }
+    }
+}
+
+void CPed::PutOnGoggles()
+{
+    CWeapon *pWeapon;
+    CWeaponInfo *pWepInfo = CWeaponInfo::GetWeaponInfo(WEAPONTYPE_INFRARED, WEAPONSKILL_STD);
+    int32 modelId;
+
+    pWeapon = &m_WeaponSlots[pWepInfo->m_nWeaponSlot];
+
+    if (pWeapon && (pWeapon->GetWeaponType() == WEAPONTYPE_INFRARED || pWeapon->GetWeaponType() == WEAPONTYPE_NIGHTVISION))
+    {
+        modelId = CWeaponInfo::GetWeaponInfo(pWeapon->GetWeaponType(), WEAPONSKILL_STD)->GetModelId();
+
+        if (pWeapon->GetWeaponType() == WEAPONTYPE_INFRARED)
+            AddGogglesModel(modelId, &CPostEffects::m_bInfraredVision);
+        else
+            AddGogglesModel(modelId, &CPostEffects::m_bNightVision);
+
+        pWeapon->m_bDontPlaceInHand = true;
+
+        if (pWeapon == GetWeapon())
+            RemoveWeaponModel(modelId);
+    }
+}
+
 void CPed::TakeOffGoggles()
 {
     CWeapon *pWeapon;
@@ -3362,6 +2700,47 @@ void CPed::TakeOffGoggles()
 
         if (pWeapon == GetWeapon())
             AddWeaponModel(modelId);
+    }
+}
+
+// PC gives the weapon with GenerateOldWeaponPickup set
+void CPed::RequestDelayedWeapon()
+{
+    if (m_eDelayedWeapon == WEAPONTYPE_UNIDENTIFIED)
+        return;
+
+    int32 id = CWeaponInfo::GetWeaponInfo(m_eDelayedWeapon, WEAPONSKILL_STD)->GetModelId();
+    int32 id2 = CWeaponInfo::GetWeaponInfo(m_eDelayedWeapon, WEAPONSKILL_STD)->GetModelId2();
+
+    if (id != -1)
+        CStreaming::RequestModel(id, STRFLAG_FORCE_LOAD);
+    if (id2 != -1)
+        CStreaming::RequestModel(id2, STRFLAG_FORCE_LOAD);
+
+    if ((id == -1 || CStreaming::HasModelLoaded(id)) && (id2 == -1 || CStreaming::HasModelLoaded(id2)))
+    {
+        GiveWeapon(m_eDelayedWeapon, m_delayedAmmo, true);
+        m_eDelayedWeapon = WEAPONTYPE_UNIDENTIFIED;
+    }
+}
+
+void CPed::GiveDelayedWeapon(eWeaponType weaponType, UInt32 ammo)
+{
+    if (!IsPlayer())
+    {
+        CTaskSimpleHoldEntity *pTask = GetPedIntelligence()->GetTaskHold(false);
+
+        if (pTask && pTask->GetEntityBeingHeld() && pTask->GetBoneId() == PED_HANDR)
+        {
+            DropEntityThatThisPedIsHolding(true);
+        }
+    }
+
+    if (m_eDelayedWeapon == WEAPONTYPE_UNIDENTIFIED)
+    {
+        m_eDelayedWeapon = weaponType;
+        m_delayedAmmo = ammo;
+        RequestDelayedWeapon();
     }
 }
 
@@ -3411,6 +2790,11 @@ int32 CPed::GiveWeapon(eWeaponType weaponType, UInt32 ammoQuantity, bool Generat
     return nSlot;
 }
 
+int32 CPed::GetWeaponSlot(eWeaponType weaponType)
+{
+    return CWeaponInfo::GetWeaponInfo(weaponType, WEAPONSKILL_STD)->m_nWeaponSlot;
+}
+
 // PC has no removal of the unarmed model first, which Android's has
 void CPed::SetCurrentWeapon(int weaponSlot)
 {
@@ -3436,6 +2820,36 @@ void CPed::SetCurrentWeapon(eWeaponType weaponType)
 
     weaponSlot = GetWeaponSlot(weaponType);
     SetCurrentWeapon(weaponSlot);
+}
+
+void CPed::GrantAmmo(eWeaponType weaponType, UInt32 ammoQuantity)
+{
+    int32 slot = GetWeaponSlot(weaponType);
+
+    if (slot != -1)
+    {
+        m_WeaponSlots[slot].m_nAmmoTotal += ammoQuantity;
+        m_WeaponSlots[slot].m_nAmmoTotal = MIN(m_WeaponSlots[slot].m_nAmmoTotal, 99999);
+
+        if (m_WeaponSlots[slot].m_eState == WEAPONSTATE_OUT_OF_AMMO && m_WeaponSlots[slot].m_nAmmoTotal > 0)
+            m_WeaponSlots[slot].m_eState = WEAPONSTATE_READY;
+    }
+}
+
+void CPed::SetAmmo(eWeaponType weaponType, UInt32 ammoQuantity)
+{
+    int32 slot = GetWeaponSlot(weaponType);
+
+    if (slot != -1)
+    {
+        m_WeaponSlots[slot].m_nAmmoTotal = ammoQuantity;
+        m_WeaponSlots[slot].m_nAmmoTotal = MIN(m_WeaponSlots[slot].m_nAmmoTotal, 99999);
+
+        m_WeaponSlots[slot].m_nAmmoInClip = MIN(m_WeaponSlots[slot].m_nAmmoTotal, m_WeaponSlots[slot].m_nAmmoInClip);
+
+        if (m_WeaponSlots[slot].m_eState == WEAPONSTATE_OUT_OF_AMMO && m_WeaponSlots[slot].m_nAmmoTotal > 0)
+            m_WeaponSlots[slot].m_eState = WEAPONSTATE_READY;
+    }
 }
 
 void CPed::ClearWeapon(eWeaponType weaponType)
@@ -3468,6 +2882,16 @@ void CPed::ClearWeapons()
         m_WeaponSlots[i].Shutdown();
 
     SetCurrentWeapon(WEAPONTYPE_UNARMED);
+}
+
+bool CPed::DoWeHaveWeaponAvailable(eWeaponType weaponType)
+{
+    int32 slot = GetWeaponSlot(weaponType);
+
+    if (slot != -1 && m_WeaponSlots[slot].GetWeaponType() == weaponType)
+        return true;
+
+    return false;
 }
 
 // nVehicleType: 1 from the jet pack (CTaskSimpleJetPack), 0 from cars and the scripts
@@ -3557,9 +2981,191 @@ void CPed::ReplaceWeaponForScriptedCutscene()
     }
 }
 
+bool CPed::DoGunFlash(int32 nDuration, bool bLHand)
+{
+    if (!m_pWeaponClump || !m_pWeaponFlashFrame)
+        return false;
+
+    if (bLHand)
+    {
+        m_nGunFlashBlendAmount2 = m_sGunFlashBlendStart;
+        m_nGunFlashBlendOutRate2 = m_sGunFlashBlendStart / nDuration;
+    }
+    else
+    {
+        m_nGunFlashBlendAmount = m_sGunFlashBlendStart;
+        m_nGunFlashBlendOutRate = m_sGunFlashBlendStart / nDuration;
+    }
+
+    {
+        float fAngle = CGeneral::GetRandomNumberInRange(-360.0f, 360.0f);
+        RwMatrix *pFlashMatrix = RwFrameGetMatrix(m_pWeaponFlashFrame);
+        RwV3d vPos;
+
+        RwMatrixRotate(pFlashMatrix, &CPedIK::XaxisIK, fAngle, rwCOMBINEPRECONCAT);
+    }
+
+    return true;
+}
+
+void CPed::SetGunFlashAlpha(bool bLHand)
+{
+    int16 nBlend = bLHand ? m_nGunFlashBlendAmount2 : m_nGunFlashBlendAmount;
+
+    if (m_pWeaponFlashFrame && (m_nGunFlashBlendAmount >= 0 || m_nGunFlashBlendAmount2 >= 0))
+    {
+        RpAtomic *pFlashAtomic = (RpAtomic *)GetFirstObject(m_pWeaponFlashFrame);
+        if (pFlashAtomic)
+        {
+            static int32 FLASH_BLEND_MULT = 350;
+            int32 nAlpha = CMaths::Min(255.0f, nBlend * FLASH_BLEND_MULT / m_sGunFlashBlendStart);
+
+            if (nBlend <= 0)
+                nAlpha = 0;
+
+            CVehicle::SetComponentAtomicAlpha(pFlashAtomic, nAlpha);
+
+            RpAtomicSetFlags(pFlashAtomic, rpATOMICRENDER);
+        }
+
+        if (!bLHand && m_nGunFlashBlendAmount == 0)
+            m_nGunFlashBlendAmount = -1;
+        else if (bLHand && m_nGunFlashBlendAmount2 == 0)
+            m_nGunFlashBlendAmount2 = -1;
+    }
+}
+
+void CPed::ResetGunFlashAlpha()
+{
+    if (m_pWeaponFlashFrame)
+    {
+        RpAtomic *pFlashAtomic = (RpAtomic *)GetFirstObject(m_pWeaponFlashFrame);
+        if (pFlashAtomic)
+        {
+            RpAtomicSetFlags(pFlashAtomic, 0);
+            CVehicle::SetComponentAtomicAlpha(pFlashAtomic, 0);
+        }
+    }
+}
+
 int8 CPed::GetWeaponSkill()
 {
     return GetWeaponSkill(GetWeapon()->GetWeaponType());
+}
+
+int8 CPed::GetWeaponSkill(eWeaponType weaponType)
+{
+    if (weaponType >= WEAPONTYPE_PISTOL && weaponType <= WEAPONTYPE_TEC9)
+    {
+        if (IsPlayer())
+        {
+            int32 nWeaponStatIndex = CWeaponInfo::GetSkillStatIndex(weaponType);
+
+            if (CStats::GetStatValue(nWeaponStatIndex) >=
+                CWeaponInfo::GetRequiredSkillStat(weaponType, WEAPONSKILL_PRO))
+                return WEAPONSKILL_PRO;
+            else if (CStats::GetStatValue(nWeaponStatIndex) >=
+                     CWeaponInfo::GetRequiredSkillStat(weaponType, WEAPONSKILL_STD))
+                return WEAPONSKILL_STD;
+            else
+                return WEAPONSKILL_POOR;
+        }
+        else if (weaponType == WEAPONTYPE_PISTOL && m_nPedType == PEDTYPE_COP)
+        {
+            return WEAPONSKILL_SPECIAL;
+        }
+        else
+        {
+            return m_nWeaponSkill;
+        }
+    }
+
+    return WEAPONSKILL_STD;
+}
+
+void CPed::SetWeaponSkill(eWeaponType weaponType, int8 weaponSkill)
+{
+    if (!IsPlayer())
+        m_nWeaponSkill = weaponSkill;
+}
+
+
+float CPed::GetBikeRidingSkill()
+{
+    float fBikeSkill = 0.0f;
+    if (GetPlayerData())
+        fBikeSkill = CMaths::Min(1.0f, CStats::GetStatValue(BIKE_SKILL) / BIKE_RIDING_SKILL_LIMIT);
+    else if (CharCreatedBy == MISSION_CHAR)
+        fBikeSkill = 1.0f;
+    return fBikeSkill;
+}
+
+void CPed::ShoulderBoneRotation(RpClump *pClump)
+{
+    RpHAnimHierarchy *pHierarchy = GetAnimHierarchyFromSkinClump(pClump);
+    RwMatrix *pMatrix;
+    int32 nBone;
+    const int32 rotationOrder = 21;
+    // halves the shoulders' x rotation while set (libGTASA halves rx unconditionally: clang folded the static, true).
+    // A static of this function: the original has it among the function statics after this file's .data, between
+    // SetGunFlashAlpha's and ProcessEntityCollision's. Its name and place are libGTASA's: the DWARF's one static of
+    // CPed::ShoulderBoneRotation is `bool bPlayerShoulderRotation` (7005, its DIE before the parameters, no location),
+    // after rotationOrder (7004) and before rx/ry/rz (7006); Android :3411 has it there as an unused plain local
+    static bool bPlayerShoulderRotation = true;
+    float rx, ry, rz;
+    RwMatrix *pMatrix2;
+
+    nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_L_BREAST);
+    pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
+    nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_L_UPPERARM);
+    pMatrix2 = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
+    *pMatrix = *pMatrix2;
+
+    CMatrix mat(pMatrix, false);
+
+    nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_L_CLAVICLE);
+    pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
+    CMatrix pedMat(pMatrix, false);
+    CMatrix invPedMat(Invert(pedMat));
+
+    mat = invPedMat * mat;
+    mat.ConvertToEulerAngles(rx, ry, rz, rotationOrder);
+
+    if (bPlayerShoulderRotation)
+        rx *= 0.5f;
+
+    mat.ConvertFromEulerAngles(rx, ry, rz, rotationOrder);
+    mat = pedMat * mat;
+    mat.UpdateRW();
+
+    nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_R_BREAST);
+    pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
+    nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_R_UPPERARM);
+    pMatrix2 = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
+    *pMatrix = *pMatrix2;
+
+    mat.Attach(pMatrix, false);
+
+    nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_R_CLAVICLE);
+    pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
+    pedMat.Attach(pMatrix, false);
+    invPedMat = Invert(pedMat);
+
+    mat = invPedMat * mat;
+    mat.ConvertToEulerAngles(rx, ry, rz, rotationOrder);
+
+    if (bPlayerShoulderRotation)
+        rx *= 0.5f;
+
+    mat.ConvertFromEulerAngles(rx, ry, rz, rotationOrder);
+    mat = pedMat * mat;
+    mat.UpdateRW();
+}
+
+void CPed::PreRender()
+{
+    if (!DoesRenderAndPreRenderThroughVehicle())
+        PreRenderAfterTest();
 }
 
 // PC: the shadows go by the effects quality (no MobileSettings, area or vision test), the spin uses RADTODEG, the neck
@@ -4090,6 +3696,122 @@ void CPed::Render()
         RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void *)alphaTestRef);
 }
 
+void CPed::SpecialEntityPreCollisionStuff(CPhysical *pPhysical, bool bDoingShift, bool &bSkipTestEntirely,
+                                          bool &bSkipCol, bool &bForceBuildingCol, bool &bForceSoftCol)
+{
+    if (pPhysical->GetIsTypeVehicle() && m_nPedFlags.bKnockedOffBike && m_pMyVehicle == pPhysical)
+    {
+        bSkipTestEntirely = true;
+    }
+    else if (m_pNOCollisionVehicle == pPhysical || pPhysical->m_pNOCollisionVehicle == this)
+    {
+        bSkipCol = true;
+        if (!m_nPedFlags.bKnockedUpIntoAir || m_nPedFlags.bKnockedOffBike)
+            m_nPhysicalFlags.bSkipLineCol = true;
+    }
+    else if (m_pAttachToEntity == pPhysical || pPhysical->m_pAttachToEntity == this)
+    {
+        bSkipTestEntirely = true;
+    }
+    else if (m_pAttachToEntity && pPhysical->m_pAttachToEntity)
+    {
+        bSkipTestEntirely = true;
+    }
+    else if (pPhysical->m_nPhysicalFlags.bDoorPhysics)
+    {
+        if (pPhysical->m_nPhysicalFlags.bInfiniteMass || pPhysical->m_nPhysicalFlags.bDoorHitEndStop)
+            bForceBuildingCol = true;
+        else if (bDoingShift)
+            bSkipTestEntirely = true;
+        else if (GetIsStuck() || pPhysical->GetIsStuck())
+            bForceSoftCol = true;
+
+        m_nPhysicalFlags.bSkipLineCol = true;
+    }
+    else if (pPhysical->m_nPhysicalFlags.bHangingPhysics || pPhysical->m_nPhysicalFlags.bPoolBallPhysics)
+    {
+        if (bDoingShift)
+            bSkipCol = true;
+        else if (GetIsStuck() || pPhysical->GetIsStuck())
+            bForceSoftCol = true;
+
+        m_nPhysicalFlags.bSkipLineCol = true;
+    }
+    else if (pPhysical->GetIsTypeObject())
+    {
+        CObject *pObject = (CObject *)pPhysical;
+
+        if (pObject->m_nObjectFlags.bLampPostCollision && pObject->GetMatrix().GetUp().z < 0.66f)
+        {
+            bSkipCol = true;
+            m_nPhysicalFlags.bSkipLineCol = true;
+        }
+        // 342: a model index (no model ids in the DWARF)
+        else if (pObject->GetModelIndex() == MODEL_GRENADE &&
+                 pObject->GetMatrix().GetTranslate().z < GetMatrix().GetTranslate().z)
+        {
+            bSkipCol = true;
+            m_nPhysicalFlags.bSkipLineCol = true;
+        }
+        else if ((pObject->m_pObjectInfo->m_fUprootLimit > 0.0f || pPhysical->m_nPhysicalFlags.bInfiniteMass) &&
+                 CMaths::Abs(pPhysical->m_vecMoveSpeed.x) < 0.001f &&
+                 CMaths::Abs(pPhysical->m_vecMoveSpeed.y) < 0.001f && CMaths::Abs(pPhysical->m_vecMoveSpeed.z) < 0.001f)
+        {
+            bForceBuildingCol = true;
+        }
+        else if (pPhysical->GetIsStuck())
+        {
+            bForceBuildingCol = true;
+        }
+    }
+    // 441, 564, 594: model indices (no model ids in the DWARF), tested in that order on PC
+    else if (pPhysical->GetModelIndex() == MODEL_RCBANDIT || pPhysical->GetModelIndex() == MODEL_RCTIGER ||
+             pPhysical->GetModelIndex() == MODEL_RCCAM)
+    {
+        bSkipCol = true;
+        m_nPhysicalFlags.bSkipLineCol = true;
+    }
+    else if (pPhysical->GetIsStuck())
+    {
+        bForceBuildingCol = true;
+    }
+
+    if (IsPlayer() && GetPedIntelligence()->GetTaskClimb())
+        m_nPhysicalFlags.bSkipLineCol = true;
+}
+
+uint8 CPed::SpecialEntityCalcCollisionSteps(bool &bDoPreCheckAtFullSpeed, bool &bDoPreCheckAtHalfSpeed)
+{
+    uint8 nNumChecks = 1;
+
+    if (m_pAttachToEntity == NULL &&
+        (GetPlayerData() ||
+         m_vecMoveSpeed.MagnitudeSqr() * CTimer::GetTimeStep() * CTimer::GetTimeStep() >= 0.3f * 0.3f))
+    {
+        float fStepDist = m_vecMoveSpeed.Magnitude() * CTimer::GetTimeStep();
+
+        // Android's text (the two GetPlayerData() arms as Android writes them), and the third without Android's
+        // parentheses round `1.5f * fStepDist`: with them cl 13 multiplies by 1.5f and divides, without them it folds
+        // the chain into one multiply by 5.0f, as the original does. VC10 gives the Steam re-release's bytes (5ffbd0)
+        // for this text, and also with the parentheses; the earlier `fStepDist * (2.0f / 0.3f)` form is 71 masked
+        // instructions off Steam's (#2504)
+        if (GetPlayerData())
+        {
+            if (m_pGroundPhysical)
+                nNumChecks = MAX(4.0f, CMaths::Ceil(2.0f * fStepDist / 0.3f));
+            else
+                nNumChecks = MAX(2.0f, CMaths::Ceil(fStepDist / 0.3f));
+        }
+        else
+            nNumChecks = (uint8)CMaths::Ceil(1.5f * fStepDist / 0.3f);
+
+        if (!GetPlayerData())
+            m_fElasticity *= 2.0f;
+    }
+
+    return nNumChecks;
+}
+
 // an if chain, where Android has a switch: cl gives a switch on these states a jump table, and the original compares
 // one value at a time, in this order
 void CPed::SetIdle()
@@ -4121,14 +3843,265 @@ void CPed::SetLook(CEntity *pLookEntity)
     }
 }
 
+void CPed::SetLookTimer(uint32 nTime)
+{
+    if (CTimer::GetTimeInMilliseconds() > m_nLookTimer)
+        m_nLookTimer = CTimer::GetTimeInMilliseconds() + nTime;
+}
+
+void CPed::ClearLook()
+{
+    ClearLookFlag();
+}
+
 void CPed::Look()
 {
     TurnBody();
 }
 
+bool CPed::TurnBody()
+{
+    float fDesiredHeading, fCurrentHeadingDegrees;
+    bool rt = true;
+
+    if (m_pEntLookEntity)
+    {
+        m_fLookHeading = CGeneral::GetRadianAngleBetweenPoints(
+            m_pEntLookEntity->GetPosition().x, m_pEntLookEntity->GetPosition().y, GetPosition().x, GetPosition().y);
+    }
+
+    // The original stores the heading in a frame slot and pushes it from there with mov/push, the shape of a named
+    // local passed to the call (docs/symptoms/2026-11-13-0008-what-only-a-named-local-gives.md); Android passes the
+    // member straight in, which has no slot
+    fDesiredHeading = m_fLookHeading;
+    fDesiredHeading = CGeneral::LimitRadianAngle(fDesiredHeading);
+    fCurrentHeadingDegrees = m_fCurrentHeading;
+
+    if (fCurrentHeadingDegrees + PI < fDesiredHeading)
+    {
+        fDesiredHeading -= TWOPI;
+    }
+    else
+    {
+        if (fCurrentHeadingDegrees - PI > fDesiredHeading)
+        {
+            fDesiredHeading += TWOPI;
+        }
+    }
+
+    float fHeadingChange = fCurrentHeadingDegrees - fDesiredHeading;
+    m_fDesiredHeading = fDesiredHeading;
+
+    if (ABS(fHeadingChange) > 0.05f)
+    {
+        fCurrentHeadingDegrees -= fHeadingChange * 0.2f;
+        rt = false;
+    }
+
+    m_fCurrentHeading = fCurrentHeadingDegrees;
+    m_fLookHeading = fDesiredHeading;
+
+    return rt;
+}
+
+void CPed::Teleport(CVector NewCoors, Bool8 bClearOrientation)
+{
+    // two flushes (merged; the line table has the task test on its own line, 19 lines below the player test, at
+    // depth 2): the player test isn't folded into a pedtype range check
+    if (IsPlayer())
+    {
+        GetPedIntelligence()->FlushImmediately(true);
+    }
+    else
+    {
+        if (GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_LEAVE_CAR))
+            GetPedIntelligence()->FlushImmediately(true);
+    }
+
+    CWorld::Remove(this);
+    SetPosition(NewCoors);
+    SetIsStanding(false);
+    CLEAR_REFERENCE(m_pDamageEntity);
+    m_pDamageEntity = NULL;
+    CWorld::Add(this);
+
+    SetMoveSpeed(0.0f, 0.0f, 0.0f);
+    SetTurnSpeed(0.0f, 0.0f, 0.0f);
+}
+
+bool CPed::IsPlayer() const
+{
+    if (GetPedType() == PEDTYPE_PLAYER1 || GetPedType() == PEDTYPE_PLAYER2)
+        return true;
+    return false;
+}
+
+bool IsPedPointerValid(CPed *pPed)
+{
+    if (!IsPedPointerValid_NotInWorld(pPed))
+        return false;
+
+    if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle)
+        return IsEntityPointerValid(pPed->m_pMyVehicle);
+
+    return pPed->m_listEntryInfo.GetHeadPtr() || pPed == FindPlayerPed();
+}
+
 bool IsPedPointerValid_NotInWorld(CPed *pPed)
 {
     return CPools::GetPedPool().IsValidPtr(pPed);
+}
+
+bool CPed::IsPointerValid()
+{
+    int32 Index;
+
+    // GetIndex gives the handle (slot << 8 | reference); 140: the ped pool's size (no name in the DWARF)
+    Index = CPools::GetPedPool().GetIndex(this) >> 8;
+
+    if (Index < 0 || Index >= 140)
+        return false;
+
+    if (m_listEntryInfo.GetHeadPtr() == NULL && this != FindPlayerPed())
+        return false;
+
+    return true;
+}
+
+// PC returns during a replay's playback (Mode 1), and lowers a BMX's driver by the jump control rather than raising them
+// by its negation
+void CPed::SetPedPositionInCar()
+{
+    if (CReplay::Mode == REPLAY_MODE_PLAYBACK)
+        return;
+
+    CVector vecLocalSeatPosition;
+    CVector vecFinalPosition;
+    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(m_pMyVehicle->GetModelIndex());
+    bool bFoundOldAnim = false;  // unused: libGTASA's DWARF (8535, const 0)
+
+    CMatrix Matrix(m_pMyVehicle->GetMatrix());
+    CMatrix Matrix2;
+
+    if (this == m_pMyVehicle->pDriver)
+    {
+        vecLocalSeatPosition = pModelInfo->GetFrontSeatPosn();
+        if (m_pMyVehicle->GetBaseVehicleType() != VEHICLE_TYPE_BOAT &&
+            m_pMyVehicle->GetBaseVehicleType() != VEHICLE_TYPE_BIKE)
+            vecLocalSeatPosition.x = -vecLocalSeatPosition.x;
+
+        if (m_pMyVehicle->GetVehicleType() == VEHICLE_TYPE_BMX)
+            vecLocalSeatPosition.z -= CMaths::Abs(((CBmx *)m_pMyVehicle)->m_fControlJump) * 0.001f;
+    }
+    else if (this == m_pMyVehicle->pPassengers[0])
+    {
+        if (m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE ||
+            m_pMyVehicle->GetVehicleType() == VEHICLE_TYPE_QUADBIKE)
+            vecLocalSeatPosition = pModelInfo->GetBackSeatPosn();
+        else
+            vecLocalSeatPosition = pModelInfo->GetFrontSeatPosn();
+    }
+    else if (this == m_pMyVehicle->pPassengers[1])
+    {
+        vecLocalSeatPosition = pModelInfo->GetBackSeatPosn();
+        vecLocalSeatPosition.x = -vecLocalSeatPosition.x;
+    }
+    else if (this == m_pMyVehicle->pPassengers[2])
+    {
+        vecLocalSeatPosition = pModelInfo->GetBackSeatPosn();
+    }
+    else
+    {
+        vecLocalSeatPosition = pModelInfo->GetFrontSeatPosn();
+    }
+
+    if (m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
+    {
+        ((CBike *)m_pMyVehicle)->CalculateLeanMatrix();
+        Matrix = ((CBike *)m_pMyVehicle)->m_LeanMatrix;
+    }
+    // 532: a model index (no model ids in the DWARF); car node 1 (no names in the DWARF)
+    else if (m_pMyVehicle->GetModelIndex() == MODEL_COMBINE)
+    {
+        float fChassisZPos = 0.0f;
+        if (((CAutomobile *)m_pMyVehicle)->m_aCarNodes[1])
+        {
+            Matrix2.Attach(RwFrameGetMatrix(((CAutomobile *)m_pMyVehicle)->m_aCarNodes[1]), false);
+            fChassisZPos = Matrix2.GetTranslate().z;
+            Matrix2.Detach();
+        }
+
+        Matrix2.SetTranslate(0.0f, 0.0f, -fChassisZPos);
+        Matrix2.RotateY(((CAutomobile *)m_pMyVehicle)->GunOrientation);
+        Matrix2.Translate(0.0f, 0.0f, fChassisZPos);
+        Matrix *= Matrix2;
+    }
+
+    vecFinalPosition = Multiply3x3(Matrix, vecLocalSeatPosition);
+    Matrix.GetTranslate().x += vecFinalPosition.x;
+    Matrix.GetTranslate().y += vecFinalPosition.y;
+    Matrix.GetTranslate().z += vecFinalPosition.z;
+    Matrix2.SetUnity();
+
+    // the van's rear passengers sit sideways, facing out to either side
+    if (m_pMyVehicle->pHandling->AnimGroup + ANIM_VEH_STD == ANIM_VEH_VAN)
+    {
+        if (this == m_pMyVehicle->pPassengers[1])
+        {
+            m_fCurrentHeading = m_pMyVehicle->GetHeading() - HALFPI;
+            Matrix2.SetTranslate(0.0f, 0.0f, 0.0f);
+            Matrix2.RotateZ(-HALFPI);
+            Matrix2.Translate(0.0f, 0.6f, 0.0f);
+            Matrix *= Matrix2;
+        }
+        else if (this == m_pMyVehicle->pPassengers[2])
+        {
+            m_fCurrentHeading = m_pMyVehicle->GetHeading() + HALFPI;
+            Matrix2.SetTranslate(0.0f, 0.0f, 0.0f);
+            Matrix2.RotateZ(HALFPI);
+            Matrix *= Matrix2;
+        }
+        else
+        {
+            m_fCurrentHeading = m_pMyVehicle->GetHeading();
+        }
+    }
+    else
+    {
+        m_fCurrentHeading = m_pMyVehicle->GetHeading();
+    }
+
+    m_fDesiredHeading = m_fCurrentHeading;
+    SetMatrix(Matrix);
+}
+
+void RemoveAnimsFromAnimationBlock(RpClump *pClump, const char *pAnimBlock)
+{
+    CAnimBlock *pBlock = CAnimManager::GetAnimationBlock(pAnimBlock);
+
+    CAnimBlendAssociation *pAnim = RpAnimBlendClumpGetFirstAssociation(pClump);
+    while (pAnim)
+    {
+        CAnimBlendHierarchy *pHier = pAnim->GetAnimHierarchy();
+        int32 index = pHier - CAnimManager::ms_aAnimations;
+        if (index >= pBlock->m_animIndex && index < pBlock->m_animIndex + pBlock->m_numAnims)
+            pAnim->SetBlendDelta(-1000.0f);
+        pAnim = RpAnimBlendGetNextAssociation(pAnim);
+    }
+}
+
+void PlayRandomAnimationsFromAnimBlock(CPed *pPed, AssocGroupId grpId, uint32 animId, int32 numAnims)
+{
+}
+
+void CPed::RestoreHeadingRate()
+{
+    m_fHeadingChangeRate = m_pPedStats->m_fMaxHeadingChange;
+}
+
+void CPed::RestoreHeadingRateCB(CAnimBlendAssociation *pAnim, void *pData)
+{
+    ((CPed *)pData)->m_fHeadingChangeRate = ((CPed *)pData)->m_pPedStats->m_fMaxHeadingChange;
 }
 
 // PC's SetPedState also releases the cover point and the radar blip of a dying ped, which it inlines here
@@ -4164,6 +4137,19 @@ void CPed::FlagToDestroyWhenNextProcessed()
             SetPedState(PED_DEAD);
         else
             SetPedState(PED_NONE);
+    }
+}
+
+void CPed::SetRadioStation()
+{
+    CPedModelInfo *pModelInfo = (CPedModelInfo *)CModelInfo::GetModelInfo(GetModelIndex());
+
+    if (!IsPlayer() && m_pMyVehicle && m_pMyVehicle->pDriver == this)
+    {
+        if (CGeneral::GetRandomTrueFalse())
+            m_pMyVehicle->m_VehicleAudioEntity.m_VehicleAudioSetting.RadioStation = pModelInfo->GetFirstRadioStation();
+        else
+            m_pMyVehicle->m_VehicleAudioEntity.m_VehicleAudioSetting.RadioStation = pModelInfo->GetSecondRadioStation();
     }
 }
 
@@ -4575,90 +4561,305 @@ CPed::~CPed()
         m_pEntLookEntity->CleanUpOldReference(&m_pEntLookEntity);
 }
 
-void CPed::SetAimFlag(float fLookHeading)
+void CPed::PositionAttachedPed()
 {
-    m_nPedFlags.bIsAimingGun = true;
-    m_nPedFlags.bIsRestoringGun = false;
-    m_fLookHeading = fLookHeading;
-    m_nLookTimer = 0;
-    CLEAR_REFERENCE(m_pEntLookEntity);
-    m_pEntLookEntity = NULL;
+    if (!m_pAttachToEntity)
+        return;
 
-    if (m_nPedFlags.bIsDucking)
-        m_ik.ClearFlag(PEDIK_USE_ARM);
+    CMatrix newMatrix, Matrix2;
+    CVector vecAttachOffset;
 
-    if (CWeaponInfo::GetWeaponInfo(GetWeapon()->GetWeaponType(), GetWeaponSkill())
-            ->IsWeaponFlagSet(WEAPONINFO_AIMWITHARM))
-        m_ik.SetFlag(PEDIK_USE_ARM);
+    // 544: a model index (no model ids in the DWARF); 21: a car node (no names in the DWARF)
+    if (m_pAttachToEntity->GetModelIndex() == MODEL_FIRELA && ((CAutomobile *)m_pAttachToEntity)->m_aCarNodes[21] &&
+        m_vecAttachOffset.z < -900.0f)
+    {
+        newMatrix.Attach(RwFrameGetLTM(((CAutomobile *)m_pAttachToEntity)->m_aCarNodes[21]), false);
+        newMatrix.Detach();
+        vecAttachOffset = m_vecAttachOffset;
+        vecAttachOffset.z += 1000.0f;
+    }
     else
-        m_ik.ClearFlag(PEDIK_USE_ARM);
+    {
+        newMatrix = m_pAttachToEntity->GetMatrix();
+        vecAttachOffset = m_vecAttachOffset;
+    }
+
+    CVector vecFinalPosition = Multiply3x3(newMatrix, vecAttachOffset) + newMatrix.GetTranslate();
+    newMatrix.tx = vecFinalPosition.x;
+    newMatrix.ty = vecFinalPosition.y;
+    newMatrix.tz = vecFinalPosition.z;
+
+    float fEntHeading = CMaths::ATan2(-newMatrix.GetForward().x, newMatrix.GetForward().y);
+
+    if (!IsPlayer())
+    {
+        float fAttachedHeading = fEntHeading;
+        switch (m_nAttachLookDirn)
+        {
+        case 0:
+            break;
+        case 1:
+            fAttachedHeading += HALFPI;
+            break;
+        case 2:
+            fAttachedHeading += PI;
+            break;
+        case 3:
+            fAttachedHeading -= HALFPI;
+            break;
+        }
+
+        fAttachedHeading = CGeneral::LimitRadianAngle(fAttachedHeading);
+        m_fCurrentHeading = CGeneral::LimitRadianAngle(m_fCurrentHeading);
+
+        float fHeadingDiff = m_fCurrentHeading - fAttachedHeading;
+
+        if (fHeadingDiff > PI)
+            fHeadingDiff -= TWOPI;
+        else if (fHeadingDiff < -PI)
+            fHeadingDiff += TWOPI;
+
+        if (fHeadingDiff > m_fAttachHeadingLimit)
+            m_fCurrentHeading = fAttachedHeading + m_fAttachHeadingLimit;
+        else if (fHeadingDiff < -m_fAttachHeadingLimit)
+            m_fCurrentHeading = fAttachedHeading - m_fAttachHeadingLimit;
+
+        m_fCurrentHeading = CGeneral::LimitRadianAngle(m_fCurrentHeading);
+    }
+
+    Matrix2.SetRotateZ(m_fCurrentHeading - fEntHeading);
+    newMatrix *= Matrix2;
+
+    SetMatrix(newMatrix);
+
+    if (m_pAttachToEntity->GetIsTypeVehicle() || m_pAttachToEntity->GetIsTypeObject())
+    {
+        m_vecMoveSpeed = ((CPhysical *)m_pAttachToEntity)->m_vecMoveSpeed;
+        m_vecTurnSpeed = ((CPhysical *)m_pAttachToEntity)->m_vecTurnSpeed;
+    }
+
+    m_pGroundPhysical = NULL;
+    SetIsStanding(true);
 }
 
-bool CPed::CanWeRunAndFireWithWeapon()
+void CPed::Undress(char *ModelFilename)
 {
-    if (CWeaponInfo::GetWeaponInfo(GetWeapon()->GetWeaponType(), GetWeaponSkill())
-            ->IsWeaponFlagSet(WEAPONINFO_AIMWITHARM))
-        return true;
+    int32 modelId = GetModelIndex();
+
+    DeleteRwObject();
+
+    if (IsPlayer())
+        modelId = 0;
+
+    CStreaming::RequestSpecialModel(modelId, ModelFilename, STRFLAG_MISSION_REQUIRED | STRFLAG_FORCE_LOAD);
+
+    CWorld::Remove(this);
+}
+
+void CPed::Dress()
+{
+    int32 modelId;
+
+    modelId = m_nModelIndex;
+    m_nModelIndex = -1;
+    SetModelIndex(modelId);
+
+    if (m_nPedState != PED_DRIVING)
+        SetPedState(PED_IDLE);
+
+    CWorld::Add(this);
+
+    RestoreHeadingRate();
+}
+
+bool CPed::IsAlive() const
+{
+    return m_nPedState != PED_DIE && m_nPedState != PED_DEAD;
+}
+
+// PC-only stub with no name or use in any source (was FAKEMATCH #2920; closed as unimprovable, maintainer 2026-11-19)
+// nullsub_367 keeps its placeholder name: nothing in the exe refers to it. It sits between IsAlive
+// and UpdateStatEnteringVehicle, where Android's Ped.cpp has nothing, so it's taken for a CPed member clang dropped
+// from the DWARF as unused; its name and parameter are unknown
+void CPed::nullsub_367(int32)
+{
+}
+
+void CPed::UpdateStatEnteringVehicle()
+{
+}
+
+void CPed::UpdateStatLeavingVehicle()
+{
+}
+
+void CPed::GetTransformedBonePosition(RwV3d &posn, uint32 boneTag, bool bCalledFromCamera)
+{
+    RpHAnimHierarchy *pHierarchy;
+    int32 bone;
+    RwMatrix *pMatrix;
+
+    if (bCalledFromCamera)
+    {
+        if (!m_nPedFlags.bCalledPreRender)
+        {
+            UpdateRpHAnim();
+            m_nPedFlags.bCalledPreRender = true;
+        }
+    }
+    else if (!m_nPedFlags.bCalledPreRender)
+    {
+        *(CVector *)&posn = GetMatrix() * aStdBonePosisions[boneTag];
+        return;
+    }
+
+    pHierarchy = GetAnimHierarchyFromSkinClump((RpClump *)m_pRwObject);
+
+    bone = RpHAnimIDGetIndex(pHierarchy, boneTag);
+
+    pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[bone];
+
+    RwV3dTransformPoints(&posn, &posn, 1, pMatrix);
+}
+
+void CPed::GetBonePosition(RwV3d &posn, uint32 boneTag, bool bCalledFromCamera)
+{
+    RpHAnimHierarchy *pHierarchy;
+    int32 bone;
+    RwMatrix *pMatrix;
+
+    if (bCalledFromCamera)
+    {
+        if (!m_nPedFlags.bCalledPreRender)
+        {
+            UpdateRpHAnim();
+            m_nPedFlags.bCalledPreRender = true;
+        }
+    }
+    else if (!m_nPedFlags.bCalledPreRender)
+    {
+        *(CVector *)&posn = GetMatrix() * aStdBonePosisions[boneTag];
+        return;
+    }
+
+    pHierarchy = GetAnimHierarchyFromSkinClump((RpClump *)m_pRwObject);
+    if (pHierarchy == NULL)
+    {
+        *(CVector *)&posn = GetPosition();
+        return;
+    }
+
+    bone = RpHAnimIDGetIndex(pHierarchy, boneTag);
+
+    pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[bone];
+
+    posn = *RwMatrixGetPos(pMatrix);
+}
+
+void CPed::ReleaseCoverPoint()
+{
+    if (m_pCoverPoint)
+    {
+        m_pCoverPoint->ReleaseCoverPointForPed(this);
+        m_pCoverPoint = NULL;
+    }
+}
+
+CTaskSimpleHoldEntity *CPed::GetHoldingTask()
+{
+    CTaskSimpleHoldEntity *pTask =
+        (CTaskSimpleHoldEntity *)GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_SIMPLE_HOLD_ENTITY);
+    if (pTask == NULL)
+    {
+        pTask =
+            (CTaskSimpleHoldEntity *)GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_SIMPLE_PICKUP_ENTITY);
+        if (pTask == NULL)
+            pTask = (CTaskSimpleHoldEntity *)GetPedIntelligence()->FindTaskActiveByType(
+                CTaskTypes::TASK_SIMPLE_PUTDOWN_ENTITY);
+    }
+    return pTask;
+}
+
+CEntity *CPed::GetEntityThatThisPedIsHolding()
+{
+    CTask *pTask = GetHoldingTask();
+    CEntity *pEntityBeingHeld = NULL;
+
+    if (pTask)
+    {
+        pEntityBeingHeld = ((CTaskSimpleHoldEntity *)pTask)->GetEntityBeingHeld();
+    }
+    else
+    {
+        pTask = GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_GO_PICKUP_ENTITY);
+        if (pTask)
+            pEntityBeingHeld = ((CTaskComplexGoPickUpEntity *)pTask)->GetEntityBeingHeld();
+    }
+
+    return pEntityBeingHeld;
+}
+
+void CPed::DropEntityThatThisPedIsHolding(bool8 deleteObj)
+{
+    CTaskSimpleHoldEntity *pTaskHold = GetHoldingTask();
+    CEntity *pEntityBeingHeld;
+
+    if (pTaskHold)
+    {
+        pEntityBeingHeld = pTaskHold->GetEntityBeingHeld();
+        pTaskHold->DropEntity(this, true);
+
+        if (pEntityBeingHeld && deleteObj)
+        {
+            if (!(pEntityBeingHeld->GetIsTypeObject() &&
+                  ((CObject *)pEntityBeingHeld)->ObjectCreatedBy == MISSION_OBJECT))
+            {
+                pEntityBeingHeld->DeleteRwObject();
+                CWorld::Remove(pEntityBeingHeld);
+                delete pEntityBeingHeld;
+            }
+        }
+    }
+}
+
+bool8 CPed::CanThrowEntityThatThisPedIsHolding()
+{
+    CTaskSimpleHoldEntity *pTask = GetHoldingTask();
+
+    if (pTask)
+        return pTask->CanThrowEntity();
 
     return false;
 }
 
-// PC gives the weapon with GenerateOldWeaponPickup set
-void CPed::RequestDelayedWeapon()
+CEntity *CPed::GiveObjectToPedToHold(int32 modelIndex, bool8 dropCurrentObj)
 {
-    if (m_eDelayedWeapon == WEAPONTYPE_UNIDENTIFIED)
-        return;
+    CTaskSimpleHoldEntity *pTask =
+        (CTaskSimpleHoldEntity *)GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_SIMPLE_HOLD_ENTITY);
+    bool8 giveObject = false;
 
-    int32 id = CWeaponInfo::GetWeaponInfo(m_eDelayedWeapon, WEAPONSKILL_STD)->GetModelId();
-    int32 id2 = CWeaponInfo::GetWeaponInfo(m_eDelayedWeapon, WEAPONSKILL_STD)->GetModelId2();
-
-    if (id != -1)
-        CStreaming::RequestModel(id, STRFLAG_FORCE_LOAD);
-    if (id2 != -1)
-        CStreaming::RequestModel(id2, STRFLAG_FORCE_LOAD);
-
-    if ((id == -1 || CStreaming::HasModelLoaded(id)) && (id2 == -1 || CStreaming::HasModelLoaded(id2)))
+    if (GetEntityThatThisPedIsHolding() && dropCurrentObj)
     {
-        GiveWeapon(m_eDelayedWeapon, m_delayedAmmo, true);
-        m_eDelayedWeapon = WEAPONTYPE_UNIDENTIFIED;
-    }
-}
-
-void CPed::GiveDelayedWeapon(eWeaponType weaponType, UInt32 ammo)
-{
-    if (!IsPlayer())
-    {
-        CTaskSimpleHoldEntity *pTask = GetPedIntelligence()->GetTaskHold(false);
-
-        if (pTask && pTask->GetEntityBeingHeld() && pTask->GetBoneId() == PED_HANDR)
-        {
-            DropEntityThatThisPedIsHolding(true);
-        }
+        DropEntityThatThisPedIsHolding(true);
+        giveObject = true;
     }
 
-    if (m_eDelayedWeapon == WEAPONTYPE_UNIDENTIFIED)
+    if (pTask && !giveObject)
+        return NULL;
+    else
     {
-        m_eDelayedWeapon = weaponType;
-        m_delayedAmmo = ammo;
-        RequestDelayedWeapon();
+        CEntity *pEntity = new CObject(modelIndex, false);
+        pEntity->SetPosition(GetPosition());
+        CWorld::Add(pEntity);
+
+        CVector offset(0.0f, 0.0f, 0.0f);
+        GetPedIntelligence()->AddTaskSecondary(new CTaskSimpleHoldEntity(pEntity, &offset, PED_HANDR, 16,
+                                                                         ANIM_STD_NUM,
+                                                                         ANIM_STD_PED, true),
+                                               TASK_SECONDARY_PARTIAL_ANIM);
+
+        return pEntity;
     }
-}
-
-void CPed::PreRender()
-{
-    if (!DoesRenderAndPreRenderThroughVehicle())
-        PreRenderAfterTest();
-}
-
-bool IsPedPointerValid(CPed *pPed)
-{
-    if (!IsPedPointerValid_NotInWorld(pPed))
-        return false;
-
-    if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle)
-        return IsEntityPointerValid(pPed->m_pMyVehicle);
-
-    return pPed->m_listEntryInfo.GetHeadPtr() || pPed == FindPlayerPed();
 }
 
 void CPed::GiveWeaponAtStartOfFight()
@@ -4737,265 +4938,64 @@ void CPed::GiveWeaponWhenJoiningGang()
     }
 }
 
-void CPed::DropEntityThatThisPedIsHolding(bool8 deleteObj)
+bool8 CPed::IsPlayingHandSignal()
 {
-    CTaskSimpleHoldEntity *pTaskHold = GetHoldingTask();
-    CEntity *pEntityBeingHeld;
+    CTaskComplexPlayHandSignalAnim *pTask =
+        (CTaskComplexPlayHandSignalAnim *)GetPedIntelligence()->FindTaskActiveByType(
+            CTaskTypes::TASK_COMPLEX_HANDSIGNAL_ANIM);
+    if (pTask)
+        return true;
 
-    if (pTaskHold)
-    {
-        pEntityBeingHeld = pTaskHold->GetEntityBeingHeld();
-        pTaskHold->DropEntity(this, true);
-
-        if (pEntityBeingHeld && deleteObj)
-        {
-            if (!(pEntityBeingHeld->GetIsTypeObject() &&
-                  ((CObject *)pEntityBeingHeld)->ObjectCreatedBy == MISSION_OBJECT))
-            {
-                pEntityBeingHeld->DeleteRwObject();
-                CWorld::Remove(pEntityBeingHeld);
-                delete pEntityBeingHeld;
-            }
-        }
-    }
+    return false;
 }
 
-// PC returns at once for its own flag (bUnknown117), tests the move speed against a double, has no haptics, and its
-// Pow and gun flash timers are the PC ones. Its !bIsStanding block clears only bHeadStuckInCollision, through
-// GetIsStanding(): the bit field read straight gives other registers all through. bIsInWater's clear after
-// bFiringWeapon is the only place that gives the original's register for each flag word.
-void CPed::ProcessControl()
+void CPed::StopPlayingHandSignal()
 {
-    m_PedAudioEntity.Service();
+    CTaskComplexPlayHandSignalAnim *pTask =
+        (CTaskComplexPlayHandSignalAnim *)GetPedIntelligence()->FindTaskActiveByType(
+            CTaskTypes::TASK_COMPLEX_HANDSIGNAL_ANIM);
+    if (pTask)
+        pTask->MakeAbortable(this, CTask::ABORT_PRIORITY_URGENT, NULL);
+}
 
-    if (IsPlayer())
+// Dress inlines it
+void CPed::SetPedState(const ePedState pedState)
+{
+    if (pedState == PED_DEAD || pedState == PED_DIE)
     {
-        CWeapon *pWeapon = GetWeapon();
-        if (pWeapon->GetWeaponType() == WEAPONTYPE_MOLOTOV)
-        {
-            if (!m_nPedFlags.bDontRender && m_nFlags.bIsVisible &&
-                (!m_nPhysicalFlags.bIsInWater || !GetPedIntelligence()->GetTaskSwim()) && m_pWeaponClump)
-            {
-                if (pWeapon->m_pWeaponFxSys == NULL)
-                {
-                    RpHAnimHierarchy *pHierarchy = GetAnimHierarchyFromSkinClump((RpClump *)GetRwObject());
-                    int32 boneId = RpHAnimIDGetIndex(pHierarchy, BONETAG_R_HAND);
-                    RwMatrix *pPedHandMat = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[boneId];
+        ReleaseCoverPoint();
 
-                    CVector offsetPos(0.0f, 0.0f, 0.0f);
-
-                    pWeapon->m_pWeaponFxSys = g_fxMan.CreateFxSystem("molotov_flame", &offsetPos, pPedHandMat, false);
-
-                    if (pWeapon->m_pWeaponFxSys)
-                    {
-                        pWeapon->m_pWeaponFxSys->SetLocalParticles(true);
-                        pWeapon->m_pWeaponFxSys->CopyParentMatrix();
-                        pWeapon->m_pWeaponFxSys->Play();
-                    }
-                }
-            }
-            else if (pWeapon->m_pWeaponFxSys)
-            {
-                g_fxMan.DestroyFxSystem(pWeapon->m_pWeaponFxSys);
-                pWeapon->m_pWeaponFxSys = NULL;
-            }
-        }
+        if (m_nPedFlags.bClearRadarBlipOnDeath)
+            CRadar::ClearBlipForEntity(BLIPTYPE_CHAR, CPools::GetPedPool().GetIndex(this));
     }
 
-    if (m_nPedFlags.bUnknown117)
-        return;
+    m_nPedState = pedState;
+}
 
-    if (m_nPedFlags.bPartOfAttackWave && (CGame::currArea != AREA_MAIN_MAP || FindPlayerCoors().z > 950.0f))
-        return;
+float CPed::GetWalkAnimSpeed()
+{
+    CAnimBlendStaticAssociation *pAnim = CAnimManager::GetAnimAssociation(m_motionAnimGroup, ANIM_STD_WALK);
+    CAnimBlendHierarchy *pAnimBlendHierarchy = pAnim->GetAnimHierarchy();
+    CAnimBlendSequence *pAnimBlendSequence = pAnimBlendHierarchy->GetAnimSequence(0);
+    CAnimBlendKeyFrame *pKF;
 
-    if (((CTimer::m_FrameCounter + RandomSeed) % 32) == 0)
-        PruneReferences();
+    CAnimManager::UncompressAnimation(pAnimBlendHierarchy);
 
-    int32 alpha = CVisibilityPlugins::GetClumpAlpha((RpClump *)GetRwObject());
-
-    if (m_nPedFlags.bFadeOut)
+    if (pAnimBlendSequence->GetNumKeyFrames() > 0)
     {
-        alpha -= 8;
-        if (alpha < 0)
-            alpha = 0;
-    }
-    else if (alpha < 255)
-    {
-        alpha += 16;
-        if (alpha > 255)
-            alpha = 255;
-    }
+        float dist, time;
 
-    CVisibilityPlugins::SetClumpAlpha((RpClump *)GetRwObject(), alpha);
+        pKF = &pAnimBlendSequence->GetKeyFrame(pAnimBlendSequence->GetNumKeyFrames() - 1);
+        dist = pKF->m_vecTranslation.y;
 
-    if (m_nPedFlags.bKnockedOffBike)
-    {
-        if ((GetIsStanding() || m_nPedFlags.bIsDrowning) && !m_pGroundPhysical && !m_nPedFlags.bHeadStuckInCollision &&
-            m_fHitHeadHeight == 99999.99f && m_vecMoveSpeed.MagnitudeSqr() < 0.01f)
-        {
-            if (m_pMyVehicle)
-            {
-                if (!CCollision::ProcessColModels(
-                        GetMatrix(), CModelInfo::GetColModel(GetModelIndex()), m_pMyVehicle->GetMatrix(),
-                        CModelInfo::GetColModel(m_pMyVehicle->GetModelIndex()), aTempPedColPts, NULL, NULL, false))
-                {
-                    m_nPedFlags.bKnockedOffBike = false;
-                    m_pNOCollisionVehicle = NULL;
-                }
-            }
-            else
-                m_nPedFlags.bKnockedOffBike = false;
-        }
+        pKF = &pAnimBlendSequence->GetKeyFrame(0);
+        dist -= pKF->m_vecTranslation.y;
+
+        time = pAnimBlendHierarchy->GetTotalTime();
+
+        return dist / time;
     }
 
-    if (m_nPedFlags.bHeadStuckInCollision && m_nPedFlags.bCheckColAboveHead &&
-        m_fHitHeadHeight > GetPosition().z + 1.5f)
-        m_nPedFlags.bHeadStuckInCollision = false;
-
-    m_nPedFlags.bWasStanding = false;
-    m_nPedFlags.bFiringWeapon = false;
-    m_nPhysicalFlags.bIsInWater = false;
-    m_nPedFlags.bIsDrowning = false;
-    m_nPedFlags.bDonePositionOutOfCollision = false;
-    m_nPedFlags.bPushOtherPeds = false;
-    m_nPedFlags.bCheckColAboveHead = false;
-    m_nPedFlags.bPedHitWallLastFrame = false;
-    m_nPedFlags.bTestForShotInVehicle = false;
-
-    m_fHitHeadHeight = 99999.99f;
-
-    if (m_nGunFlashBlendAmount > 0)
-    {
-        if (m_nGunFlashBlendAmount > m_nGunFlashBlendOutRate * CTimer::GetTimeElapsedInMilliseconds())
-            m_nGunFlashBlendAmount -= m_nGunFlashBlendOutRate * CTimer::GetTimeElapsedInMilliseconds();
-        else
-            m_nGunFlashBlendAmount = 0;
-    }
-
-    if (m_nGunFlashBlendAmount2 > 0)
-    {
-        if (m_nGunFlashBlendAmount2 > m_nGunFlashBlendOutRate2 * CTimer::GetTimeElapsedInMilliseconds())
-            m_nGunFlashBlendAmount2 -= m_nGunFlashBlendOutRate2 * CTimer::GetTimeElapsedInMilliseconds();
-        else
-            m_nGunFlashBlendAmount2 = 0;
-    }
-
-    if (!GetIsStanding())
-        m_nPedFlags.bHeadStuckInCollision = false;
-
-    if (GetCharCreatedBy() == MISSION_CHAR && FindPlayerPed() != this &&
-        CPedGroups::ms_groups[FindPlayerPed()->GetPlayerData()->m_PlayerGroup].GetGroupMembership()->IsMember(this))
-        m_nPedFlags.bCheckColAboveHead = false;
-
-    ProcessBuoyancy();
-
-    if (GetPlayerData())
-    {
-        if (m_nPhysicalFlags.bIsInWater && GetPlayerData()->m_waterCoverPerc > 50)
-        {
-            if (GetPlayerData()->m_wetness < 100)
-                GetPlayerData()->m_wetness++;
-        }
-        else
-        {
-            if (GetPlayerData()->m_wetness > 0)
-                GetPlayerData()->m_wetness--;
-        }
-    }
-
-    if (GetIsStanding() && !CWorld::bForceProcessControl && m_pGroundPhysical)
-    {
-        if (m_pGroundPhysical->GetIsInSafePosition() ||
-            (m_pGroundPhysical->GetIsTypeVehicle() &&
-             ((CVehicle *)m_pGroundPhysical)->GetVehicleType() == VEHICLE_TYPE_TRAIN))
-        {
-            SetWasPostponed(true);
-            return;
-        }
-    }
-
-    GetPedIntelligence()->ProcessFirst();
-
-    if (!GetIsStanding() && m_vecMoveSpeed.z > 0.25)
-    {
-        if (GetPlayerData())
-            m_vecMoveSpeed.z = 0.25f;
-        else
-            m_vecMoveSpeed = m_vecMoveSpeed * CMaths::Pow(0.95f, CTimer::GetTimeStep());
-    }
-
-    if (!IsPlayer() && GetIsStanding() && m_vecMoveSpeed.x == 0.0f && m_vecMoveSpeed.y == 0.0f &&
-        m_vecMoveSpeed.z == 0.0f && (GetMoveState() == PEDMOVE_STILL || GetMoveState() == PEDMOVE_NONE) &&
-        m_extractedVelocity.x == 0.0f && m_extractedVelocity.y == 0.0f && GetPedState() != PED_JUMP &&
-        !m_nPedFlags.bIsInTheAir && m_pGroundPhysical == NULL)
-    {
-        CPhysical::SkipPhysics();
-    }
-    else
-        CPhysical::ProcessControl();
-
-    RequestDelayedWeapon();
-
-    PlayFootSteps();
-
-    m_nPedFlags.bTestForBlockedPositions = false;
-    m_nPedFlags.bFallenDown = false;
-
-    GetPedIntelligence()->Process();
-
-    if (GetPedState() != PED_DEAD)
-        CalculateNewVelocity();
-
-    UpdatePosition();
-
-    SetMoveAnim();
-
-    m_nPedFlags.bRightArmBlocked = false;
-    m_nPedFlags.bLeftArmBlocked = false;
-    m_nPedFlags.bDuckRightArmBlocked = false;
-    m_nPedFlags.bMidriffBlockedForJump = false;
-
-    if ((m_nPedFlags.bPedIsBleeding || BleedingFrames) && CLocalisation::Blood() && !m_nPedFlags.bInVehicle)
-    {
-        if (BleedingFrames)
-            BleedingFrames--;
-
-        if ((CTimer::m_FrameCounter & 3) == 0 && (GetPosition() - TheCamera.GetPosition()).MagnitudeSqr() < 2500.0f)
-        {
-            CVector vecTemp;
-            float fSize = 0.15f + (CGeneral::GetRandomNumber() & 127) * 0.0015f;
-            vecTemp.x = GetMatrix().tx + ((CGeneral::GetRandomNumber() & 127) - 64) * 0.007f;
-            vecTemp.y = GetMatrix().ty + ((CGeneral::GetRandomNumber() & 127) - 64) * 0.007f;
-            vecTemp.z = GetMatrix().tz + 1.0f;
-            CShadows::AddPermanentShadow(SHAD_TYPE_DARK, gpBloodPoolTex, &vecTemp, fSize, 0.0f, 0.0f, -fSize, 255, 200,
-                                         0, 0, 4.0f, (CGeneral::GetRandomNumber() & 4095) + 2000, 1.0f);
-        }
-    }
-
-    if (m_nPedFlags.bInVehicle)
-    {
-        if (m_pMyVehicle == NULL)
-        {
-            m_nPedFlags.bInVehicle = false;
-        }
-        else
-        {
-            CPopulation::UpdatePedCount(this, 1);
-        }
-    }
-    else
-        CPopulation::UpdatePedCount(this, 0);
-
-    if (((CTimer::m_FrameCounter + RandomSeed) % 16384) == 0)
-    {
-        if (m_nPedFlags.bDruggedUp)
-            Say(CONTEXT_GLOBAL_DRUGGED_CHAT, 0, 1.0f, false, false, false);
-    }
-
-    if (GetWeapon()->GetWeaponType() == WEAPONTYPE_CHAINSAW && GetPedState() != PED_ATTACK && !m_nPedFlags.bInVehicle &&
-        !GetPedIntelligence()->GetTaskSwim())
-        m_PedWeaponAudioEntity.AddAudioEvent(AUDIO_EVENT_WEAPON_CHAINSAW_IDLE);
-
-    m_PedWeaponAudioEntity.Service();
+    return 0.0f;
 }
 

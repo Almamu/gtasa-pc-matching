@@ -212,15 +212,6 @@ extern "C"
     CVector VecForWaterNormalCalculation;
 }
 
-void CWaterLevel::ChangeWaterConfiguration(Int32 NewWaterConfig)
-{
-    if (NewWaterConfig != m_nWaterConfiguration)
-    {
-        m_nWaterConfiguration = NewWaterConfig;
-        WaterLevelInitialise();
-    }
-}
-
 // unlike Android's, PC's retries opening the file until it succeeds, and keeps each texture's raster
 void CWaterLevel::WaterLevelInitialise()
 {
@@ -384,6 +375,50 @@ void CWaterLevel::FixVertexOnToLine(CWaterVertex *pVertex, CWaterVertex *pLineVe
     *pTotalChange += ABS(OldVal1 - pVertex->m_P.m_BigWaves) + ABS(OldVal2 - pVertex->m_P.m_SmallWaves);
 }
 
+void CWaterLevel::FillQuadsAndTrianglesList()
+{
+    float CoorsXMin, CoorsXMax, CoorsYMin, CoorsYMax;
+
+    for (Int32 BlockX = 0; BlockX < 12; BlockX++)
+    {
+        for (Int32 BlockY = 0; BlockY < 12; BlockY++)
+        {
+            CoorsXMin = BlockX * 500 + -3000.0f;
+            CoorsXMax = CoorsXMin + 500.0f;
+            CoorsYMin = BlockY * 500 + -3000.0f;
+            CoorsYMax = CoorsYMin + 500.0f;
+
+            for (Int32 Quad = 0; Quad < m_nNumOfWaterQuads; Quad++)
+            {
+                if (m_aVertices[m_aQuads[Quad].Index2].m_X > CoorsXMin &&
+                    m_aVertices[m_aQuads[Quad].Index1].m_X < CoorsXMax &&
+                    m_aVertices[m_aQuads[Quad].Index3].m_Y > CoorsYMin &&
+                    m_aVertices[m_aQuads[Quad].Index1].m_Y < CoorsYMax)
+                {
+                    AddToQuadsAndTrianglesList(BlockX, BlockY, Quad, QUADSTRIS_QUAD);
+                }
+            }
+
+            for (Int32 Tri = 0; Tri < m_nNumOfWaterTriangles; Tri++)
+            {
+                float MinX = m_aVertices[m_aTriangles[Tri].Index1].m_X;
+                float MaxX = m_aVertices[m_aTriangles[Tri].Index2].m_X;
+                float MinY = m_aVertices[m_aTriangles[Tri].Index1].m_Y < m_aVertices[m_aTriangles[Tri].Index3].m_Y
+                                 ? m_aVertices[m_aTriangles[Tri].Index1].m_Y
+                                 : m_aVertices[m_aTriangles[Tri].Index3].m_Y;
+                float MaxY = m_aVertices[m_aTriangles[Tri].Index1].m_Y > m_aVertices[m_aTriangles[Tri].Index3].m_Y
+                                 ? m_aVertices[m_aTriangles[Tri].Index1].m_Y
+                                 : m_aVertices[m_aTriangles[Tri].Index3].m_Y;
+
+                if (MaxX > CoorsXMin && MinX < CoorsXMax && MaxY > CoorsYMin && MinY < CoorsYMax)
+                {
+                    AddToQuadsAndTrianglesList(BlockX, BlockY, Tri, QUADSTRIS_TRI);
+                }
+            }
+        }
+    }
+}
+
 void CWaterLevel::AddToQuadsAndTrianglesList(Int32 BlockX, Int32 BlockY, Int32 Element, UInt32 Type)
 {
     if ((m_QuadsAndTrianglesInEachBlock[BlockX][BlockY] >> 14) == QUADSTRIS_EMPTY)
@@ -497,6 +532,172 @@ void CWaterLevel::Shutdown()
     }
 }
 
+
+// (tails2, 2026-11-14) MATCH: each arm of the three branches sets all three indices (ThirdIndex last in each arm, not
+// once after the inner if/else). Read with the jump-list hook (#2539): with a shared `ThirdIndex = Vtx3` after the first
+// branch's inner if, its then-arm jumps to that (empty) join first and is only threaded to the stores later, so the
+// jump optimiser's first pass sinks the LAST branch's `ThirdIndex = Vtx1` copies into one (`merge sunk` at its then-arm)
+// before the first branch's then-arm gets its turn. With the assignment in each arm the first branch's then-arm jumps
+// straight to the stores, its `sunk` runs first (instruction order) and takes the one instruction it shares with the
+// last branch's else arm, `SecondIndex = Vtx2` (mov edx, edi), sinking it to the end of that arm: the original's
+// First, Third, Second order there. The last branch's then-arm `sunk` then merges nothing (`-> 0`), so that arm keeps
+// its own `mov eax, esi`, as the original's does (cl adds no store the source lacks, so both arms of the last branch set
+// ThirdIndex). The second branch sets it in each arm too (it compiles the same
+// either way: the join was copied into the then-arm). Android sets ThirdIndex first in each branch (129 bytes here).
+void CWaterLevel::AddWaterLevelTriangle(Int32 X1, Int32 Y1, CRenPar P1, Int32 X2, Int32 Y2, CRenPar P2, Int32 X3,
+                                        Int32 Y3, CRenPar P3, UInt32 Flags)
+{
+    if (X1 == X2 && X1 == X3)
+        return;
+    if (Y1 == Y2 && Y1 == Y3)
+        return;
+
+    Int32 Vtx1 = AddWaterLevelVertex(X1, Y1, P1);
+    Int32 Vtx2 = AddWaterLevelVertex(X2, Y2, P2);
+    Int32 Vtx3 = AddWaterLevelVertex(X3, Y3, P3);
+
+    Int32 FirstIndex, SecondIndex, ThirdIndex;
+
+    if (m_aVertices[Vtx1].m_Y == m_aVertices[Vtx2].m_Y)
+    {
+        if (m_aVertices[Vtx1].m_X < m_aVertices[Vtx2].m_X)
+        {
+            FirstIndex = Vtx1;
+            SecondIndex = Vtx2;
+            ThirdIndex = Vtx3;
+        }
+        else
+        {
+            FirstIndex = Vtx2;
+            SecondIndex = Vtx1;
+            ThirdIndex = Vtx3;
+        }
+    }
+    else if (m_aVertices[Vtx1].m_Y == m_aVertices[Vtx3].m_Y)
+    {
+        if (m_aVertices[Vtx1].m_X < m_aVertices[Vtx3].m_X)
+        {
+            FirstIndex = Vtx1;
+            SecondIndex = Vtx3;
+            ThirdIndex = Vtx2;
+        }
+        else
+        {
+            FirstIndex = Vtx3;
+            SecondIndex = Vtx1;
+            ThirdIndex = Vtx2;
+        }
+    }
+    else
+    {
+        if (m_aVertices[Vtx2].m_X < m_aVertices[Vtx3].m_X)
+        {
+            FirstIndex = Vtx2;
+            SecondIndex = Vtx3;
+            ThirdIndex = Vtx1;
+        }
+        else
+        {
+            FirstIndex = Vtx3;
+            SecondIndex = Vtx2;
+            ThirdIndex = Vtx1;
+        }
+    }
+
+    m_aTriangles[m_nNumOfWaterTriangles].Index1 = FirstIndex;
+    m_aTriangles[m_nNumOfWaterTriangles].Index2 = SecondIndex;
+    m_aTriangles[m_nNumOfWaterTriangles].Index3 = ThirdIndex;
+    m_aTriangles[m_nNumOfWaterTriangles].bToBeRendered = false;
+    if (Flags & 1)
+    {
+        m_aTriangles[m_nNumOfWaterTriangles].bInvisible = false;
+    }
+    else
+    {
+        m_aTriangles[m_nNumOfWaterTriangles].bInvisible = true;
+    }
+    if (Flags & 2)
+    {
+        m_aTriangles[m_nNumOfWaterTriangles].bLimitedDepth = true;
+    }
+    else
+    {
+        m_aTriangles[m_nNumOfWaterTriangles].bLimitedDepth = false;
+    }
+    m_nNumOfWaterTriangles++;
+}
+
+void CWaterLevel::AddWaterLevelQuad(Int32 X1, Int32 Y1, CRenPar P1, Int32 X2, Int32 Y2, CRenPar P2, Int32 X3, Int32 Y3,
+                                    CRenPar P3, Int32 X4, Int32 Y4, CRenPar P4, UInt32 Flags)
+{
+    if (X1 == X2 && X1 == X3 && X1 == X4)
+        return;
+    if (Y1 == Y2 && Y1 == Y3 && Y1 == Y4)
+        return;
+
+    Int32 Vtces[4];
+    Vtces[0] = AddWaterLevelVertex(X1, Y1, P1);
+    Vtces[1] = AddWaterLevelVertex(X2, Y2, P2);
+    Vtces[2] = AddWaterLevelVertex(X3, Y3, P3);
+    Vtces[3] = AddWaterLevelVertex(X4, Y4, P4);
+
+    Int32 Indices[4], OfMin = 0, OfMax = 0;
+
+#define VY(n) m_aVertices[Vtces[n]].m_Y
+    Int16 MinY = (VY(0) < VY(1) ? VY(0) : VY(1)) < (VY(2) < VY(3) ? VY(2) : VY(3)) ? (VY(0) < VY(1) ? VY(0) : VY(1))
+                                                                                   : (VY(2) < VY(3) ? VY(2) : VY(3));
+
+    for (Int32 C = 0; C < 4; C++)
+    {
+        if (m_aVertices[Vtces[C]].m_Y == MinY)
+        {
+            Indices[OfMin] = Vtces[C];
+            OfMin++;
+        }
+        else
+        {
+            Indices[OfMax + 2] = Vtces[C];
+            OfMax++;
+        }
+    }
+
+    if (m_aVertices[Indices[0]].m_X > m_aVertices[Indices[1]].m_X)
+    {
+        Int16 Temp = Indices[0];
+        Indices[0] = Indices[1];
+        Indices[1] = Temp;
+    }
+    if (m_aVertices[Indices[2]].m_X > m_aVertices[Indices[3]].m_X)
+    {
+        Int16 Temp = Indices[2];
+        Indices[2] = Indices[3];
+        Indices[3] = Temp;
+    }
+
+    m_aQuads[m_nNumOfWaterQuads].Index1 = Indices[0];
+    m_aQuads[m_nNumOfWaterQuads].Index2 = Indices[1];
+    m_aQuads[m_nNumOfWaterQuads].Index3 = Indices[2];
+    m_aQuads[m_nNumOfWaterQuads].Index4 = Indices[3];
+    m_aQuads[m_nNumOfWaterQuads].bToBeRendered = false;
+    if (Flags & 1)
+    {
+        m_aQuads[m_nNumOfWaterQuads].bInvisible = false;
+    }
+    else
+    {
+        m_aQuads[m_nNumOfWaterQuads].bInvisible = true;
+    }
+    if (Flags & 2)
+    {
+        m_aQuads[m_nNumOfWaterQuads].bLimitedDepth = true;
+    }
+    else
+    {
+        m_aQuads[m_nNumOfWaterQuads].bLimitedDepth = false;
+    }
+    m_nNumOfWaterQuads++;
+}
+
 Int32 CWaterLevel::AddWaterLevelVertex(Int32 X, Int32 Y, CRenPar P)
 {
     if (X <= -3000.0f)
@@ -534,6 +735,137 @@ Int32 CWaterLevel::AddWaterLevelVertex(Int32 X, Int32 Y, CRenPar P)
     m_nNumOfWaterVertices++;
 
     return m_nNumOfWaterVertices - 1;
+}
+
+void CWaterLevel::AddWaveToResult(float x, float y, float *pWaterZ, float BigWavesAmpl, float SmallWavesAmpl,
+                                  CVector *pNormal)
+{
+    float Val1 = 0.0f, Val2 = 0.0f, Val3 = 0.0f;
+
+    float AlongX = x * 0.5f - CMaths::Floor(x * 0.5f);
+    float AlongY = y * 0.5f - CMaths::Floor(y * 0.5f);
+
+    Int32 BaseX = CMaths::Floor(x * 0.5f) * 2.0f;
+    Int32 BaseY = CMaths::Floor(y * 0.5f) * 2.0f;
+
+    if (pNormal)
+    {
+        if (AlongX + AlongY < 1.0f)
+        {
+            CalculateWavesOnlyForCoordinate(BaseX, BaseY, BigWavesAmpl, SmallWavesAmpl, &Val1);
+            CalculateWavesOnlyForCoordinate(BaseX + 2, BaseY, BigWavesAmpl, SmallWavesAmpl, &Val2);
+            CalculateWavesOnlyForCoordinate(BaseX, BaseY + 2, BigWavesAmpl, SmallWavesAmpl, &Val3);
+            *pWaterZ += Val1 + (Val2 - Val1) * AlongX + (Val3 - Val1) * AlongY;
+            *pNormal = CrossProduct(CVector(2.0f, 0.0f, Val2 - Val1), CVector(0.0f, 2.0f, Val3 - Val1));
+            pNormal->Normalise();
+        }
+        else
+        {
+            CalculateWavesOnlyForCoordinate(BaseX + 2, BaseY + 2, BigWavesAmpl, SmallWavesAmpl, &Val1);
+            CalculateWavesOnlyForCoordinate(BaseX, BaseY + 2, BigWavesAmpl, SmallWavesAmpl, &Val2);
+            CalculateWavesOnlyForCoordinate(BaseX + 2, BaseY, BigWavesAmpl, SmallWavesAmpl, &Val3);
+            *pWaterZ += Val1 + (Val2 - Val1) * (1.0f - AlongX) + (Val3 - Val1) * (1.0f - AlongY);
+            *pNormal = CrossProduct(CVector(-2.0f, 0.0f, Val2 - Val1), CVector(0.0f, -2.0f, Val3 - Val1));
+            pNormal->Normalise();
+        }
+    }
+    else
+    {
+        if (AlongX + AlongY < 1.0f)
+        {
+            CalculateWavesOnlyForCoordinate(BaseX, BaseY, BigWavesAmpl, SmallWavesAmpl, &Val1);
+            CalculateWavesOnlyForCoordinate(BaseX + 2, BaseY, BigWavesAmpl, SmallWavesAmpl, &Val2);
+            CalculateWavesOnlyForCoordinate(BaseX, BaseY + 2, BigWavesAmpl, SmallWavesAmpl, &Val3);
+            *pWaterZ += Val1 + (Val2 - Val1) * AlongX + (Val3 - Val1) * AlongY;
+        }
+        else
+        {
+            CalculateWavesOnlyForCoordinate(BaseX + 2, BaseY + 2, BigWavesAmpl, SmallWavesAmpl, &Val1);
+            CalculateWavesOnlyForCoordinate(BaseX, BaseY + 2, BigWavesAmpl, SmallWavesAmpl, &Val2);
+            CalculateWavesOnlyForCoordinate(BaseX + 2, BaseY, BigWavesAmpl, SmallWavesAmpl, &Val3);
+            *pWaterZ += Val1 + (Val2 - Val1) * (1.0f - AlongX) + (Val3 - Val1) * (1.0f - AlongY);
+        }
+    }
+}
+
+void CWaterLevel::AddWaveToResult(Int32 x, Int32 y, float *pWaterZ, float BigWavesAmpl, float SmallWavesAmpl)
+{
+    CalculateWavesOnlyForCoordinate(x, y, BigWavesAmpl, SmallWavesAmpl, pWaterZ);
+}
+
+bool CWaterLevel::GetWaterLevel(float x, float y, float z, float *pWaterZ, bool bForceResult, CVector *pNormal)
+{
+    float BigWavesAmpl, SmallWavesAmpl;
+
+    if (!GetWaterLevelNoWaves(x, y, z, pWaterZ, &BigWavesAmpl, &SmallWavesAmpl))
+    {
+        return false;
+    }
+
+    if (!bForceResult && *pWaterZ - z > 3.0f)
+    {
+        *pWaterZ = 0.0f;
+        return false;
+    }
+
+    AddWaveToResult(x, y, pWaterZ, BigWavesAmpl, SmallWavesAmpl, pNormal);
+    return true;
+}
+
+bool CWaterLevel::GetWaterLevelNoWaves(float x, float y, float z, float *pWaterZ, float *pBigWaves, float *pSmallWaves)
+{
+    Int32 BlockX = CMaths::Floor(WATER_BLOCK_COORD(x));
+    Int32 BlockY = CMaths::Floor(WATER_BLOCK_COORD(y));
+
+    if (BlockX < 0 || BlockX >= 12 || BlockY < 0 || BlockY >= 12)
+    {
+        *pWaterZ = 0.0f;
+        if (pBigWaves)
+            *pBigWaves = 1.0f;
+        if (pSmallWaves)
+            *pSmallWaves = 0.0f;
+        return true;
+    }
+
+    UInt16 Value = m_QuadsAndTrianglesInEachBlock[BlockX][BlockY];
+    Int32 Index;
+
+    // as in MarkQuadsAndPolysToBeRendered, anything else than the four kinds would walk the list from wherever Index is
+    switch (Value >> 14)
+    {
+    case QUADSTRIS_EMPTY:
+        return false;
+    case QUADSTRIS_QUAD:
+        if (TestQuadToGetWaterLevel(&m_aQuads[Value & 0x3fff], x, y, z, pWaterZ, pBigWaves, pSmallWaves))
+            return true;
+        return false;
+    case QUADSTRIS_TRI:
+        if (TestTriangleToGetWaterLevel(&m_aTriangles[Value & 0x3fff], x, y, z, pWaterZ, pBigWaves, pSmallWaves))
+            return true;
+        return false;
+    case QUADSTRIS_INDEX:
+        Index = Value & 0x3fff;
+        break;
+    }
+
+    while (m_QuadsAndTrianglesList[Index] >> 14)
+    {
+        Value = m_QuadsAndTrianglesList[Index];
+        switch (Value >> 14)
+        {
+        case QUADSTRIS_QUAD:
+            if (TestQuadToGetWaterLevel(&m_aQuads[Value & 0x3fff], x, y, z, pWaterZ, pBigWaves, pSmallWaves))
+                return true;
+            break;
+        case QUADSTRIS_TRI:
+            if (TestTriangleToGetWaterLevel(&m_aTriangles[Value & 0x3fff], x, y, z, pWaterZ, pBigWaves, pSmallWaves))
+                return true;
+            break;
+        }
+        Index++;
+    }
+
+    return false;
 }
 
 bool CWaterLevel::TestQuadToGetWaterLevel(CWaterQuad *pQuad, float x, float y, float z, float *pWaterZ,
@@ -820,6 +1152,50 @@ bool IsOnScreen(const CVector &In, float Radius, bool ClipFarPlane)
     return false;
 }
 
+void CWaterLevel::PreRenderWater()
+{
+    if (!CGame::CanSeeWaterFromCurrArea())
+        return;
+
+    ScanThroughBlocks();
+
+    if ((CTimer::m_FrameCounter & 31) == 29)
+    {
+        FindNearestWaterAndItsFlow();
+    }
+
+    float MaxChange = CTimer::GetTimeStep() * 0.001f;
+    float Diff = m_CurrentDesiredFlowX - m_CurrentFlowX;
+    if (ABS(Diff) < MaxChange)
+    {
+        m_CurrentFlowX = m_CurrentDesiredFlowX;
+    }
+    else if (Diff < 0.0f)
+    {
+        m_CurrentFlowX -= MaxChange;
+    }
+    else
+    {
+        m_CurrentFlowX += MaxChange;
+    }
+
+    Diff = m_CurrentDesiredFlowY - m_CurrentFlowY;
+    if (ABS(Diff) < MaxChange)
+    {
+        m_CurrentFlowY = m_CurrentDesiredFlowY;
+    }
+    else if (Diff < 0.0f)
+    {
+        m_CurrentFlowY -= MaxChange;
+    }
+    else
+    {
+        m_CurrentFlowY += MaxChange;
+    }
+
+    HandleBeachToysStuff();
+}
+
 void CWaterLevel::RenderSeaBedSegment(Int32 BlockX, Int32 BlockY, float MinX, float MaxX, float MinY, float MaxY)
 {
     RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 0], MinX * 8.0f);
@@ -907,1390 +1283,6 @@ void CWaterLevel::RenderDetailedSeaBedSegment(Int32 BlockX, Int32 BlockY, float 
             TempBufferIndicesStored += 6;
         }
     }
-}
-
-void CWaterLevel::BlockHit(Int32 BlockX, Int32 BlockY)
-{
-    if (BlockX >= 0 && BlockY >= 0 && BlockX < 12 && BlockY < 12)
-    {
-        MarkQuadsAndPolysToBeRendered(BlockX, BlockY, CGame::currArea != AREA_MAIN_MAP);
-    }
-
-    if (BlockX <= 0 || BlockY <= 0 || BlockX >= 11 || BlockY >= 11)
-    {
-        if (m_NumBlocksOutsideWorldToBeRendered < 70)
-        {
-            m_BlocksToBeRenderedOutsideWorldX[m_NumBlocksOutsideWorldToBeRendered] = BlockX;
-            m_BlocksToBeRenderedOutsideWorldY[m_NumBlocksOutsideWorldToBeRendered] = BlockY;
-            m_NumBlocksOutsideWorldToBeRendered++;
-        }
-    }
-}
-
-void CWaterLevel::ScanThroughBlocks()
-{
-    Int32 C;
-
-    m_NumBlocksOutsideWorldToBeRendered = 0;
-
-    const RwV2d *pVw = &TheCamera.m_pRwCamera->viewWindow;
-    float farPlane = RwCameraGetFarClipPlane(TheCamera.m_pRwCamera);
-    RwV3d frustumPoints[5] = {{-pVw->x * farPlane, pVw->y * farPlane, farPlane},
-                              {pVw->x * farPlane, pVw->y * farPlane, farPlane},
-                              {pVw->x * farPlane, -pVw->y * farPlane, farPlane},
-                              {-pVw->x * farPlane, -pVw->y * farPlane, farPlane},
-                              {0.0f, 0.0f, 0.0f}};
-
-    RwV2d FrustumPoints[5];
-    RwFrame *pFrame = RwCameraGetFrame(TheCamera.m_pRwCamera);
-    RwMatrix *pMatrix = RwFrameGetMatrix(pFrame);
-
-    RwV3dTransformPoints(frustumPoints, frustumPoints, 5, pMatrix);
-
-    for (C = 0; C < 5; C++)
-    {
-        FrustumPoints[C].x = WATER_BLOCK_COORD(frustumPoints[C].x);
-        FrustumPoints[C].y = WATER_BLOCK_COORD(frustumPoints[C].y);
-    }
-
-    CWorldScan::ScanWorld(FrustumPoints, 5, BlockHit);
-}
-
-inline float FindWaveMultiplierFromDistToCam(float DistToCam)
-{
-    float Result = 1.0f;  // full waves close to the camera, fading out over the last quarter of DETAILEDWATERDIST
-
-    DistToCam /= DETAILEDWATERDIST;
-
-    if (DistToCam > 1.0f)
-    {
-        Result = 0.0f;
-    }
-    else if (DistToCam > 0.75f)
-    {
-        Result = (1.0f - DistToCam) * 4.0f;
-    }
-
-    return Result;
-}
-
-// (src9, 2026-11-13) Matches, and so does its caller RenderHighDetailWaterTriangle_OneLayer (6e8780) with this body in
-// the file. cl 13 notes what a function does with each pointer parameter and uses it in its callers: one that's only
-// stored through (`*p = ...`) lets the caller treat its local as a plain one after the call, so 6e8780 dropped the
-// dead `Shading = 0.577f` store and packed its frame 4 bytes smaller (Shading sharing BigWaves's slot). Copying
-// pResultShading anywhere (a reference or a pointer local) or reading *pResultShading, even into a dead local, marks
-// it as more than stored through, and the caller keeps Shading in memory as the original does (fmy: a live read back
-// into the result changes this function's code; Android's unused Shad1/Shad2 take a dead one).
-// pResultHighLight is read back already (the second line), so it needs nothing. Before (tinyV, 2026-11-12): it matched
-// on its own with Android's highlight, DotProduct(CVector(0.577f, ...), *pNormal) (since Vector.h brackets
-// DotProduct's sum, #1988), but any body here moved the caller's frame.
-// (ntiny, 2026-11-12) The original reads 0.577 at 872004 in the file's own .rdata, which the shading's factored
-// multiply reads too.
-void CWaterLevel::CalculateWavesForCoordinate(Int32 X, Int32 Y, float BigWavesAmpl, float SmallWavesAmpl,
-                                              float *pResultHeight, float *pResultShading, float *pResultHighLight,
-                                              CVector *pNormal)
-{
-    float Mult, ArgToSinus, CalculatedCos;
-
-    if (X < 0)
-        X = -X;
-    if (Y < 0)
-        Y = -Y;
-
-    Mult = MultX[(X / 2) & 7] * MultY[(Y / 2) & 7];
-
-    Mult *= CWeather::Wavyness;
-
-    // The cosines are the table read a quarter turn on, written out: the original has no copy of an inline doing it
-    // (#3901), and CMaths::CosTabel's bracketed product is 7 bytes off here (#3322). The bracket round the read keeps
-    // it a factor of its own, as an inlined call's result is, so the products are taken onto it
-    ArgToSinus = ((CTimer::GetTimeInMilliseconds() - m_nWaterTimeOffset) % 5000) * (TWOPI / 5000.0f) +
-                 X * (TWOPI / 64.0f) + Y * (TWOPI / 64.0f);
-    *pResultHeight += Mult * BigWavesMult * BigWavesAmpl * CMaths::SinTabel(ArgToSinus);
-    CalculatedCos = Mult * BigWavesMult * BigWavesAmpl * (TWOPI / 64.0f) *
-                    (CMaths::ms_SinTable[(Int32)(ArgToSinus * SIN_TABLE_SIZE / TWOPI + SIN_TABLE_SIZE / 4) & 0xff]);
-    *pNormal = CVector(-CalculatedCos, -CalculatedCos, 1.0f);
-
-    ArgToSinus = ((CTimer::GetTimeInMilliseconds() - m_nWaterTimeOffset) % 3500) * (TWOPI / 3500.0f) +
-                 X * (TWOPI / 26.0f) + Y * (TWOPI / 52.0f);
-    *pResultHeight += Mult * SmallWavesMult1 * SmallWavesAmpl * CMaths::SinTabel(ArgToSinus);
-    CalculatedCos = Mult * SmallWavesMult1 * SmallWavesAmpl * (TWOPI / 26.0f) *
-                    (CMaths::ms_SinTable[(Int32)(ArgToSinus * SIN_TABLE_SIZE / TWOPI + SIN_TABLE_SIZE / 4) & 0xff]);
-    *pNormal += CVector(CalculatedCos, CalculatedCos, 0.0f);
-
-    ArgToSinus =
-        ((CTimer::GetTimeInMilliseconds() - m_nWaterTimeOffset) % 3000) * (TWOPI / 3000.0f) + Y * (TWOPI / 20.0f);
-    *pResultHeight += Mult * SmallWavesMult2 * SmallWavesAmpl * CMaths::SinTabel(ArgToSinus);
-    CalculatedCos = Mult * SmallWavesMult2 * SmallWavesAmpl * (TWOPI / 20.0f) *
-                    (CMaths::ms_SinTable[(Int32)(ArgToSinus * SIN_TABLE_SIZE / TWOPI + SIN_TABLE_SIZE / 4) & 0xff]);
-    *pNormal += CVector(CalculatedCos, 0.0f, 0.0f);
-
-    pNormal->Normalise();
-
-    // FAKEMATCH (#3489): libGTASA's DWARF lists Shad1/Shad2 (2614/2615) before the parameters with no location, so
-    // they're function-local statics there, not plain locals. Here they're plain locals read back from the results at
-    // the end: a dead read of *pResultShading is enough for the caller (see above), as FightHitPed's DWARF-only
-    // vecStrikePos is for FightStrike (#2321). As statics, the stores stay in this function (41 bytes off; cl 13 keeps
-    // a store to a static, and PC's function has none), and without the reads the caller loses its slot (5 failed).
-    float Shad1;
-    float Shad2;
-
-    // the macro, not Android's CMaths::Max: the original's DWARF has the DotProduct inlined on this line but no Max
-    *pResultShading = MAX(0.0f, DotProduct(CVector(0.577f, 0.577f, 0.577f), *pNormal)) * fShadingScale + fShadingOffset;
-    *pResultHighLight = DotProduct(CVector(0.577f, 0.577f, 0.577f), *pNormal);
-    const float Val1 = 8.0f;
-    const float Val2 = 5.0f;
-    *pResultHighLight = CWeather::SunGlare * MAX(0.0f, MIN(0.99f, *pResultHighLight * Val1 - Val2));
-    Shad1 = *pResultShading;
-    Shad2 = *pResultHighLight;
-}
-
-void CWaterLevel::CalculateWavesOnlyForCoordinate(Int32 X, Int32 Y, float BigWavesAmpl, float SmallWavesAmpl,
-                                                  float *pResultHeight)
-{
-    float Mult, ArgToSinus;
-
-    if (X < 0)
-        X = -X;
-    if (Y < 0)
-        Y = -Y;
-
-    Mult = MultX[(X / 2) & 7] * MultY[(Y / 2) & 7];
-
-    Mult *= CWeather::Wavyness;
-
-    ArgToSinus = ((CTimer::GetTimeInMilliseconds() - m_nWaterTimeOffset) % 5000) * (TWOPI / 5000.0f) +
-                 X * (TWOPI / 64.0f) + Y * (TWOPI / 64.0f);
-    *pResultHeight += Mult * BigWavesMult * BigWavesAmpl * CMaths::SinTabel(ArgToSinus);
-
-    ArgToSinus = ((CTimer::GetTimeInMilliseconds() - m_nWaterTimeOffset) % 3500) * (TWOPI / 3500.0f) +
-                 X * (TWOPI / 26.0f) + Y * (TWOPI / 52.0f);
-    *pResultHeight += Mult * SmallWavesMult1 * SmallWavesAmpl * CMaths::SinTabel(ArgToSinus);
-
-    ArgToSinus =
-        ((CTimer::GetTimeInMilliseconds() - m_nWaterTimeOffset) % 3000) * (TWOPI / 3000.0f) + Y * (TWOPI / 20.0f);
-    *pResultHeight += Mult * SmallWavesMult2 * SmallWavesAmpl * CMaths::SinTabel(ArgToSinus);
-}
-
-void CWaterLevel::SplitWaterRectangleAlongXLine(Int32 SplitX, Int32 MinX, Int32 MaxX, Int32 Y1, Int32 Y2, CRenPar P1,
-                                                CRenPar P2, CRenPar P3, CRenPar P4)
-{
-    float I = (float)(SplitX - MinX) / (float)(MaxX - MinX);
-
-    RenderWaterRectangle(MinX, SplitX, Y1, Y2, P1, CRenPar::Interpolate(P1, P2, I), P3,
-                         CRenPar::Interpolate(P3, P4, I));
-    RenderWaterRectangle(SplitX, MaxX, Y1, Y2, CRenPar::Interpolate(P1, P2, I), P2, CRenPar::Interpolate(P3, P4, I),
-                         P4);
-}
-
-inline void CWaterLevel::RenderAndEmptyRenderBuffer()
-{
-    if (TempBufferVerticesStored)
-    {
-        LittleTest();
-        if (RwIm3DTransform(TempVertexBuffer.m_3d, TempBufferVerticesStored, NULL, rwIM3D_VERTEXUV))
-        {
-            RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, TempBufferRenderIndexList, TempBufferIndicesStored);
-            RwIm3DEnd();
-        }
-    }
-
-    TempBufferVerticesStored = 0;
-    TempBufferIndicesStored = 0;
-}
-
-void CWaterLevel::RenderTransparentWater()
-{
-    if (!CGame::CanSeeWaterFromCurrArea())
-    {
-        return;
-    }
-
-    // unused: libGTASA's DWARF (4401, const 0)
-    bool bIgnorePosX = false, bIgnoreNegX = false, bIgnorePosY = false, bIgnoreNegY = false;
-}
-
-void CWaterLevel::SyncWater()
-{
-    m_nWaterTimeOffset = CTimer::GetTimeInMilliseconds();
-}
-
-bool CWaterLevel::IsLocationOutOfWorldBounds_WS(const CVector &pos, int32 nBorderValue)
-{
-    const int32 nSectorX = SECTOR_FROM_COORD(pos.x);
-    const int32 nSectorY = SECTOR_FROM_COORD(pos.y);
-
-    if (nSectorX < nBorderValue || nSectorX >= 120 - nBorderValue)
-    {
-        return true;
-    }
-
-    if (nSectorY < nBorderValue || nSectorY >= 120 - nBorderValue)
-    {
-        return true;
-    }
-
-    return false;
-}
-
-// unlike Android's, PC's inner loop has no n > 0 test around the buffer flush
-void CWaterLevel::RenderWaterFog()
-{
-    if (!m_bWaterFog || !m_bWaterFogScript)
-        return;
-
-    if (CWeather::UnderWaterness >= CPostEffects::GetWaterFXStartUnderWaterness())
-    {
-        gWaterFogIndex = 0;
-        return;
-    }
-
-    Int32 volumeDensity;
-
-    volumeDensity = CWeather::WaterFogFXControl * m_WaterFogDensity;
-
-    if (volumeDensity == 0)
-    {
-        gWaterFogIndex = 0;
-        return;
-    }
-
-    float fNextLayerHeightStep = m_fWaterFogHeight / volumeDensity;
-
-    Int32 numWaterFogVolumes = gWaterFogIndex;
-
-    gWaterFogIndex = 0;
-
-    if (gbPlayerIsInsideWaterFog)
-    {
-        fWaterFogInsideFader += m_fWaterFogInsideFadeSpeed * CTimer::GetTimeStep();
-        if (fWaterFogInsideFader > 1.0f)
-        {
-            fWaterFogInsideFader = 1.0f;
-        }
-        fWaterFogVolumeLeaveFadeWaitTimer = 40.0f;
-    }
-    else
-    {
-        fWaterFogVolumeLeaveFadeWaitTimer -= CTimer::GetTimeStep();
-        if (fWaterFogVolumeLeaveFadeWaitTimer <= 0.0f)
-        {
-            fWaterFogVolumeLeaveFadeWaitTimer = 0.0f;
-            fWaterFogInsideFader -= m_fWaterFogInsideFadeSpeed * CTimer::GetTimeStep();
-            if (fWaterFogInsideFader < 0.0f)
-            {
-                fWaterFogInsideFader = 0.0f;
-            }
-        }
-    }
-
-    gbPlayerIsInsideWaterFog = false;
-
-    if (fWaterFogInsideFader > 0.0f)
-    {
-        Int32 waterFogInsideAlpha = m_WaterFogInsideCol.alpha * fWaterFogInsideFader;
-
-        waterFogInsideAlpha = waterFogInsideAlpha * CWeather::WaterFogFXControl;
-
-        CPostEffects::ImmediateModeRenderStatesStore();
-        CPostEffects::ImmediateModeRenderStatesSet();
-
-        CPostEffects::DrawQuad(0.0f, 0.0f, RsGlobal.screenWidth, RsGlobal.screenHeight, m_WaterFogInsideCol.red,
-                               m_WaterFogInsideCol.green, m_WaterFogInsideCol.blue, waterFogInsideAlpha, NULL);
-
-        CPostEffects::ImmediateModeRenderStatesReStore();
-
-        if (fWaterFogInsideFader == 1.0f)
-            return;
-    }
-
-    CPostEffects::ImmediateModeRenderStatesStore();
-    CPostEffects::ImmediateModeRenderStatesSet();
-
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
-
-    Int32 n = 0;
-    RwUInt32 transformFlags = rwIM3D_VERTEXXYZ;
-    Int32 maxVertices = 2046;
-
-    const Int32 alpha = m_WaterFogCol.alpha;
-    volumeDensity = (1.0f - fWaterFogInsideFader) * volumeDensity;
-
-    for (Int32 i = 0; i < numWaterFogVolumes; i++)
-    {
-        Int32 minX = ms_WaterFog.minX[i];
-        Int32 minY = ms_WaterFog.minY[i];
-        Int32 maxX = ms_WaterFog.maxX[i];
-        Int32 maxY = ms_WaterFog.maxY[i];
-        float z = ms_WaterFog.z[i];
-
-        RwReal fx[6];
-        RwReal fy[6];
-
-        fx[0] = minX;
-        fy[0] = minY;
-
-        fx[1] = maxX;
-        fy[1] = minY;
-
-        fx[2] = maxX;
-        fy[2] = maxY;
-
-        fx[3] = minX;
-        fy[3] = minY;
-
-        fx[4] = maxX;
-        fy[4] = maxY;
-
-        fx[5] = minX;
-        fy[5] = maxY;
-
-        for (int32 d = 0; d < volumeDensity; d++)
-        {
-            for (int32 i = 0; i < 6; i++)
-            {
-                RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[n], fx[i], fy[i], z);
-                RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[n], m_WaterFogCol.red, m_WaterFogCol.green,
-                                    m_WaterFogCol.blue, alpha);
-                n++;
-
-                if (n == maxVertices)
-                {
-                    if (RwIm3DTransform(TempVertexBuffer.m_3d, maxVertices, NULL, transformFlags))
-                    {
-                        RwIm3DRenderPrimitive(rwPRIMTYPETRILIST);
-                        RwIm3DEnd();
-                    }
-                    n = 0;
-                }
-            }
-
-            z += fNextLayerHeightStep;
-        }
-    }
-
-    if (n > 0)
-    {
-        if (RwIm3DTransform(TempVertexBuffer.m_3d, n, NULL, transformFlags))
-        {
-            RwIm3DRenderPrimitive(rwPRIMTYPETRILIST);
-            RwIm3DEnd();
-        }
-    }
-
-    CPostEffects::ImmediateModeRenderStatesReStore();
-}
-
-void CWaterLevel::RenderShipsOnHorizon()
-{
-}
-
-void CWaterLevel::FillQuadsAndTrianglesList()
-{
-    float CoorsXMin, CoorsXMax, CoorsYMin, CoorsYMax;
-
-    for (Int32 BlockX = 0; BlockX < 12; BlockX++)
-    {
-        for (Int32 BlockY = 0; BlockY < 12; BlockY++)
-        {
-            CoorsXMin = BlockX * 500 + -3000.0f;
-            CoorsXMax = CoorsXMin + 500.0f;
-            CoorsYMin = BlockY * 500 + -3000.0f;
-            CoorsYMax = CoorsYMin + 500.0f;
-
-            for (Int32 Quad = 0; Quad < m_nNumOfWaterQuads; Quad++)
-            {
-                if (m_aVertices[m_aQuads[Quad].Index2].m_X > CoorsXMin &&
-                    m_aVertices[m_aQuads[Quad].Index1].m_X < CoorsXMax &&
-                    m_aVertices[m_aQuads[Quad].Index3].m_Y > CoorsYMin &&
-                    m_aVertices[m_aQuads[Quad].Index1].m_Y < CoorsYMax)
-                {
-                    AddToQuadsAndTrianglesList(BlockX, BlockY, Quad, QUADSTRIS_QUAD);
-                }
-            }
-
-            for (Int32 Tri = 0; Tri < m_nNumOfWaterTriangles; Tri++)
-            {
-                float MinX = m_aVertices[m_aTriangles[Tri].Index1].m_X;
-                float MaxX = m_aVertices[m_aTriangles[Tri].Index2].m_X;
-                float MinY = m_aVertices[m_aTriangles[Tri].Index1].m_Y < m_aVertices[m_aTriangles[Tri].Index3].m_Y
-                                 ? m_aVertices[m_aTriangles[Tri].Index1].m_Y
-                                 : m_aVertices[m_aTriangles[Tri].Index3].m_Y;
-                float MaxY = m_aVertices[m_aTriangles[Tri].Index1].m_Y > m_aVertices[m_aTriangles[Tri].Index3].m_Y
-                                 ? m_aVertices[m_aTriangles[Tri].Index1].m_Y
-                                 : m_aVertices[m_aTriangles[Tri].Index3].m_Y;
-
-                if (MaxX > CoorsXMin && MinX < CoorsXMax && MaxY > CoorsYMin && MinY < CoorsYMax)
-                {
-                    AddToQuadsAndTrianglesList(BlockX, BlockY, Tri, QUADSTRIS_TRI);
-                }
-            }
-        }
-    }
-}
-
-
-// (tails2, 2026-11-14) MATCH: each arm of the three branches sets all three indices (ThirdIndex last in each arm, not
-// once after the inner if/else). Read with the jump-list hook (#2539): with a shared `ThirdIndex = Vtx3` after the first
-// branch's inner if, its then-arm jumps to that (empty) join first and is only threaded to the stores later, so the
-// jump optimiser's first pass sinks the LAST branch's `ThirdIndex = Vtx1` copies into one (`merge sunk` at its then-arm)
-// before the first branch's then-arm gets its turn. With the assignment in each arm the first branch's then-arm jumps
-// straight to the stores, its `sunk` runs first (instruction order) and takes the one instruction it shares with the
-// last branch's else arm, `SecondIndex = Vtx2` (mov edx, edi), sinking it to the end of that arm: the original's
-// First, Third, Second order there. The last branch's then-arm `sunk` then merges nothing (`-> 0`), so that arm keeps
-// its own `mov eax, esi`, as the original's does (cl adds no store the source lacks, so both arms of the last branch set
-// ThirdIndex). The second branch sets it in each arm too (it compiles the same
-// either way: the join was copied into the then-arm). Android sets ThirdIndex first in each branch (129 bytes here).
-void CWaterLevel::AddWaterLevelTriangle(Int32 X1, Int32 Y1, CRenPar P1, Int32 X2, Int32 Y2, CRenPar P2, Int32 X3,
-                                        Int32 Y3, CRenPar P3, UInt32 Flags)
-{
-    if (X1 == X2 && X1 == X3)
-        return;
-    if (Y1 == Y2 && Y1 == Y3)
-        return;
-
-    Int32 Vtx1 = AddWaterLevelVertex(X1, Y1, P1);
-    Int32 Vtx2 = AddWaterLevelVertex(X2, Y2, P2);
-    Int32 Vtx3 = AddWaterLevelVertex(X3, Y3, P3);
-
-    Int32 FirstIndex, SecondIndex, ThirdIndex;
-
-    if (m_aVertices[Vtx1].m_Y == m_aVertices[Vtx2].m_Y)
-    {
-        if (m_aVertices[Vtx1].m_X < m_aVertices[Vtx2].m_X)
-        {
-            FirstIndex = Vtx1;
-            SecondIndex = Vtx2;
-            ThirdIndex = Vtx3;
-        }
-        else
-        {
-            FirstIndex = Vtx2;
-            SecondIndex = Vtx1;
-            ThirdIndex = Vtx3;
-        }
-    }
-    else if (m_aVertices[Vtx1].m_Y == m_aVertices[Vtx3].m_Y)
-    {
-        if (m_aVertices[Vtx1].m_X < m_aVertices[Vtx3].m_X)
-        {
-            FirstIndex = Vtx1;
-            SecondIndex = Vtx3;
-            ThirdIndex = Vtx2;
-        }
-        else
-        {
-            FirstIndex = Vtx3;
-            SecondIndex = Vtx1;
-            ThirdIndex = Vtx2;
-        }
-    }
-    else
-    {
-        if (m_aVertices[Vtx2].m_X < m_aVertices[Vtx3].m_X)
-        {
-            FirstIndex = Vtx2;
-            SecondIndex = Vtx3;
-            ThirdIndex = Vtx1;
-        }
-        else
-        {
-            FirstIndex = Vtx3;
-            SecondIndex = Vtx2;
-            ThirdIndex = Vtx1;
-        }
-    }
-
-    m_aTriangles[m_nNumOfWaterTriangles].Index1 = FirstIndex;
-    m_aTriangles[m_nNumOfWaterTriangles].Index2 = SecondIndex;
-    m_aTriangles[m_nNumOfWaterTriangles].Index3 = ThirdIndex;
-    m_aTriangles[m_nNumOfWaterTriangles].bToBeRendered = false;
-    if (Flags & 1)
-    {
-        m_aTriangles[m_nNumOfWaterTriangles].bInvisible = false;
-    }
-    else
-    {
-        m_aTriangles[m_nNumOfWaterTriangles].bInvisible = true;
-    }
-    if (Flags & 2)
-    {
-        m_aTriangles[m_nNumOfWaterTriangles].bLimitedDepth = true;
-    }
-    else
-    {
-        m_aTriangles[m_nNumOfWaterTriangles].bLimitedDepth = false;
-    }
-    m_nNumOfWaterTriangles++;
-}
-
-void CWaterLevel::AddWaterLevelQuad(Int32 X1, Int32 Y1, CRenPar P1, Int32 X2, Int32 Y2, CRenPar P2, Int32 X3, Int32 Y3,
-                                    CRenPar P3, Int32 X4, Int32 Y4, CRenPar P4, UInt32 Flags)
-{
-    if (X1 == X2 && X1 == X3 && X1 == X4)
-        return;
-    if (Y1 == Y2 && Y1 == Y3 && Y1 == Y4)
-        return;
-
-    Int32 Vtces[4];
-    Vtces[0] = AddWaterLevelVertex(X1, Y1, P1);
-    Vtces[1] = AddWaterLevelVertex(X2, Y2, P2);
-    Vtces[2] = AddWaterLevelVertex(X3, Y3, P3);
-    Vtces[3] = AddWaterLevelVertex(X4, Y4, P4);
-
-    Int32 Indices[4], OfMin = 0, OfMax = 0;
-
-#define VY(n) m_aVertices[Vtces[n]].m_Y
-    Int16 MinY = (VY(0) < VY(1) ? VY(0) : VY(1)) < (VY(2) < VY(3) ? VY(2) : VY(3)) ? (VY(0) < VY(1) ? VY(0) : VY(1))
-                                                                                   : (VY(2) < VY(3) ? VY(2) : VY(3));
-
-    for (Int32 C = 0; C < 4; C++)
-    {
-        if (m_aVertices[Vtces[C]].m_Y == MinY)
-        {
-            Indices[OfMin] = Vtces[C];
-            OfMin++;
-        }
-        else
-        {
-            Indices[OfMax + 2] = Vtces[C];
-            OfMax++;
-        }
-    }
-
-    if (m_aVertices[Indices[0]].m_X > m_aVertices[Indices[1]].m_X)
-    {
-        Int16 Temp = Indices[0];
-        Indices[0] = Indices[1];
-        Indices[1] = Temp;
-    }
-    if (m_aVertices[Indices[2]].m_X > m_aVertices[Indices[3]].m_X)
-    {
-        Int16 Temp = Indices[2];
-        Indices[2] = Indices[3];
-        Indices[3] = Temp;
-    }
-
-    m_aQuads[m_nNumOfWaterQuads].Index1 = Indices[0];
-    m_aQuads[m_nNumOfWaterQuads].Index2 = Indices[1];
-    m_aQuads[m_nNumOfWaterQuads].Index3 = Indices[2];
-    m_aQuads[m_nNumOfWaterQuads].Index4 = Indices[3];
-    m_aQuads[m_nNumOfWaterQuads].bToBeRendered = false;
-    if (Flags & 1)
-    {
-        m_aQuads[m_nNumOfWaterQuads].bInvisible = false;
-    }
-    else
-    {
-        m_aQuads[m_nNumOfWaterQuads].bInvisible = true;
-    }
-    if (Flags & 2)
-    {
-        m_aQuads[m_nNumOfWaterQuads].bLimitedDepth = true;
-    }
-    else
-    {
-        m_aQuads[m_nNumOfWaterQuads].bLimitedDepth = false;
-    }
-    m_nNumOfWaterQuads++;
-}
-
-void CWaterLevel::AddWaveToResult(float x, float y, float *pWaterZ, float BigWavesAmpl, float SmallWavesAmpl,
-                                  CVector *pNormal)
-{
-    float Val1 = 0.0f, Val2 = 0.0f, Val3 = 0.0f;
-
-    float AlongX = x * 0.5f - CMaths::Floor(x * 0.5f);
-    float AlongY = y * 0.5f - CMaths::Floor(y * 0.5f);
-
-    Int32 BaseX = CMaths::Floor(x * 0.5f) * 2.0f;
-    Int32 BaseY = CMaths::Floor(y * 0.5f) * 2.0f;
-
-    if (pNormal)
-    {
-        if (AlongX + AlongY < 1.0f)
-        {
-            CalculateWavesOnlyForCoordinate(BaseX, BaseY, BigWavesAmpl, SmallWavesAmpl, &Val1);
-            CalculateWavesOnlyForCoordinate(BaseX + 2, BaseY, BigWavesAmpl, SmallWavesAmpl, &Val2);
-            CalculateWavesOnlyForCoordinate(BaseX, BaseY + 2, BigWavesAmpl, SmallWavesAmpl, &Val3);
-            *pWaterZ += Val1 + (Val2 - Val1) * AlongX + (Val3 - Val1) * AlongY;
-            *pNormal = CrossProduct(CVector(2.0f, 0.0f, Val2 - Val1), CVector(0.0f, 2.0f, Val3 - Val1));
-            pNormal->Normalise();
-        }
-        else
-        {
-            CalculateWavesOnlyForCoordinate(BaseX + 2, BaseY + 2, BigWavesAmpl, SmallWavesAmpl, &Val1);
-            CalculateWavesOnlyForCoordinate(BaseX, BaseY + 2, BigWavesAmpl, SmallWavesAmpl, &Val2);
-            CalculateWavesOnlyForCoordinate(BaseX + 2, BaseY, BigWavesAmpl, SmallWavesAmpl, &Val3);
-            *pWaterZ += Val1 + (Val2 - Val1) * (1.0f - AlongX) + (Val3 - Val1) * (1.0f - AlongY);
-            *pNormal = CrossProduct(CVector(-2.0f, 0.0f, Val2 - Val1), CVector(0.0f, -2.0f, Val3 - Val1));
-            pNormal->Normalise();
-        }
-    }
-    else
-    {
-        if (AlongX + AlongY < 1.0f)
-        {
-            CalculateWavesOnlyForCoordinate(BaseX, BaseY, BigWavesAmpl, SmallWavesAmpl, &Val1);
-            CalculateWavesOnlyForCoordinate(BaseX + 2, BaseY, BigWavesAmpl, SmallWavesAmpl, &Val2);
-            CalculateWavesOnlyForCoordinate(BaseX, BaseY + 2, BigWavesAmpl, SmallWavesAmpl, &Val3);
-            *pWaterZ += Val1 + (Val2 - Val1) * AlongX + (Val3 - Val1) * AlongY;
-        }
-        else
-        {
-            CalculateWavesOnlyForCoordinate(BaseX + 2, BaseY + 2, BigWavesAmpl, SmallWavesAmpl, &Val1);
-            CalculateWavesOnlyForCoordinate(BaseX, BaseY + 2, BigWavesAmpl, SmallWavesAmpl, &Val2);
-            CalculateWavesOnlyForCoordinate(BaseX + 2, BaseY, BigWavesAmpl, SmallWavesAmpl, &Val3);
-            *pWaterZ += Val1 + (Val2 - Val1) * (1.0f - AlongX) + (Val3 - Val1) * (1.0f - AlongY);
-        }
-    }
-}
-
-void CWaterLevel::AddWaveToResult(Int32 x, Int32 y, float *pWaterZ, float BigWavesAmpl, float SmallWavesAmpl)
-{
-    CalculateWavesOnlyForCoordinate(x, y, BigWavesAmpl, SmallWavesAmpl, pWaterZ);
-}
-
-
-// (w12c, 2026-11-15) Matches with one invented part, the dead block ahead of CamPos (was FAKEMATCH #2712, accepted on
-// class K's footing). The original keeps its four Start*Waves copies in slots of their own (integer moves) and reads
-// those in the loop, while P1.m_Z and P4.m_Z are read from the parameters: by cl 13's copy propagation (#2623) the four
-// locals must escape and P1/P4 must not. `volatile` on them is 97 bytes off and every natural form propagates them
-// (nslot, frame2, copyprop). With the escape, the last 59 bytes were one scheduling window in the P4 block: the bracket
-// ours had round `1.0f / XSizeInPolys` (not Android's) made a #615 node that ended the first 81-instruction region one
-// node early. Steam's VC10 copy (7237b0) is evidence AGAINST the escape: VC10 gives Steam's frame without it (steamdr).
-void CWaterLevel::RenderHighDetailWaterRectangle_OneLayer(Int32 MinX, Int32 MaxX, Int32 Y1, Int32 Y2, CRenPar P1,
-                                                          CRenPar P2, CRenPar P3, CRenPar P4, Int32 WaterLayer,
-                                                          Int32 PolysNeeded, Int32 VerticesNeeded, Int32 XSizeInPolys,
-                                                          Int32 YSizeInPolys)
-{
-    TempColourBufferIndex = 0;
-
-    RenderAndEmptyRenderBuffer();
-
-    const int32 Corner1CoorsX = MinX;
-    const int32 Corner1CoorsY = Y1;
-    const float Corner1CoorsZ = P1.m_Z;
-
-    const float invXSizeInPolys = 1.0f / XSizeInPolys;
-    const float invYSizeInPolys = 1.0f / YSizeInPolys;
-
-    const int32 DeltaCoorsXDir1X = (MaxX - MinX) / XSizeInPolys;
-    const int32 DeltaCoorsYDir1Y = (Y2 - Y1) / YSizeInPolys;
-    const float DeltaCoorsXDir1Z = (P2.m_Z - P1.m_Z) * invXSizeInPolys;
-    const float DeltaCoorsYDir1Z = (P3.m_Z - P1.m_Z) * invYSizeInPolys;
-
-    const float StartBigWaves_1 = P1.GetBigWaves();
-    const float DeltaBigWavesXDir_1 = (P2.GetBigWaves() - P1.GetBigWaves()) * invXSizeInPolys;
-    const float DeltaBigWavesYDir_1 = (P3.GetBigWaves() - P1.GetBigWaves()) * invYSizeInPolys;
-
-    const float StartSmallWaves_1 = P1.GetSmallWaves();
-    const float DeltaSmallWavesXDir_1 = (P2.GetSmallWaves() - P1.GetSmallWaves()) * invXSizeInPolys;
-    const float DeltaSmallWavesYDir_1 = (P3.GetSmallWaves() - P1.GetSmallWaves()) * invYSizeInPolys;
-
-    const int32 Corner2CoorsX = MaxX;
-    const int32 Corner2CoorsY = Y2;
-    const float Corner2CoorsZ = P4.m_Z;
-
-    const int32 DeltaCoorsXDir2X = (MinX - MaxX) / XSizeInPolys;
-    const int32 DeltaCoorsYDir2Y = (Y1 - Y2) / YSizeInPolys;
-    const float DeltaCoorsXDir2Z = (P3.m_Z - P4.m_Z) * invXSizeInPolys;
-    const float DeltaCoorsYDir2Z = (P2.m_Z - P4.m_Z) * invYSizeInPolys;
-
-    const float StartBigWaves_2 = P4.GetBigWaves();
-    const float DeltaBigWavesXDir_2 = (P3.GetBigWaves() - P4.GetBigWaves()) * invXSizeInPolys;
-    const float DeltaBigWavesYDir_2 = (P2.GetBigWaves() - P4.GetBigWaves()) * invYSizeInPolys;
-
-    const float StartSmallWaves_2 = P4.GetSmallWaves();
-    const float DeltaSmallWavesXDir_2 = (P3.GetSmallWaves() - P4.GetSmallWaves()) * invXSizeInPolys;
-    const float DeltaSmallWavesYDir_2 = (P2.GetSmallWaves() - P4.GetSmallWaves()) * invYSizeInPolys;
-
-    uint8 Alpha;
-    float BaseTextureU, BaseTextureV;
-
-    switch (WaterLayer)
-    {
-    case WATERLAYER_MAIN:
-        BaseTextureU = MinX * 0.08f + TextureShiftU;
-        BaseTextureV = Y1 * 0.08f + TextureShiftV;
-        BaseTextureU = BaseTextureU - CMaths::Floor(BaseTextureU);
-        BaseTextureV = BaseTextureV - CMaths::Floor(BaseTextureV);
-        break;
-    case WATERLAYER_SECOND:
-        BaseTextureU = MinX * 0.04f + TextureShiftSecondU;
-        BaseTextureV = Y1 * 0.04f + TextureShiftSecondV;
-        BaseTextureU = BaseTextureU - CMaths::Floor(BaseTextureU);
-        BaseTextureV = BaseTextureV - CMaths::Floor(BaseTextureV);
-        break;
-    }
-
-    // Was FAKEMATCH #2712, accepted on class K's footing (#3296, 2026-11-20); EscapeWaveLocals is a guess: a stand-in
-    // for dead code that took the four Start*Waves locals' addresses, so that they escape and cl 13 keeps their copies
-    // (libGTASA's rows jump from 3495 to 3573 here, with no local declared in between).
-    if (0)
-    {
-        extern void EscapeWaveLocals(const float *, const float *, const float *, const float *);
-        EscapeWaveLocals(&StartBigWaves_1, &StartSmallWaves_1, &StartBigWaves_2, &StartSmallWaves_2);
-    }
-
-    const CVector CamPos = TheCamera.GetPosition();
-    int32 CalculatedCoorsX, CalculatedCoorsY;
-    float CalculatedCoorsZ, BigWaves, SmallWaves;
-
-    for (Int32 YLoop = 0; YLoop <= YSizeInPolys; YLoop++)
-    {
-        for (Int32 XLoop = 0; XLoop <= XSizeInPolys; XLoop++)
-        {
-            if (XLoop * invXSizeInPolys + YLoop * invYSizeInPolys < 1.0f)
-            {
-                CalculatedCoorsX = Corner1CoorsX + XLoop * DeltaCoorsXDir1X;
-                CalculatedCoorsY = Corner1CoorsY + YLoop * DeltaCoorsYDir1Y;
-                CalculatedCoorsZ = Corner1CoorsZ + XLoop * DeltaCoorsXDir1Z + YLoop * DeltaCoorsYDir1Z;
-                BigWaves = StartBigWaves_1 + XLoop * DeltaBigWavesXDir_1 + YLoop * DeltaBigWavesYDir_1;
-                SmallWaves = StartSmallWaves_1 + XLoop * DeltaSmallWavesXDir_1 + YLoop * DeltaSmallWavesYDir_1;
-            }
-            else
-            {
-                CalculatedCoorsX = Corner2CoorsX + (XSizeInPolys - XLoop) * DeltaCoorsXDir2X;
-                CalculatedCoorsY = Corner2CoorsY + (YSizeInPolys - YLoop) * DeltaCoorsYDir2Y;
-                CalculatedCoorsZ = Corner2CoorsZ + (XSizeInPolys - XLoop) * DeltaCoorsXDir2Z +
-                                   (YSizeInPolys - YLoop) * DeltaCoorsYDir2Z;
-                BigWaves = StartBigWaves_2 + (XSizeInPolys - XLoop) * DeltaBigWavesXDir_2 +
-                           (YSizeInPolys - YLoop) * DeltaBigWavesYDir_2;
-                SmallWaves = StartSmallWaves_2 + (XSizeInPolys - XLoop) * DeltaSmallWavesXDir_2 +
-                             (YSizeInPolys - YLoop) * DeltaSmallWavesYDir_2;
-            }
-
-            const float DistToCam = (CamPos - CVector(CalculatedCoorsX, CalculatedCoorsY, 0.0f)).Magnitude2D();
-            const float Amplitude = FindWaveMultiplierFromDistToCam(DistToCam);
-
-            float Shading, HighLight;
-
-            switch (WaterLayer)
-            {
-            case WATERLAYER_MAIN:
-                CalculateWavesForCoordinate(CalculatedCoorsX, CalculatedCoorsY, BigWaves * Amplitude,
-                                            SmallWaves * Amplitude, &CalculatedCoorsZ, &Shading, &HighLight,
-                                            &VecForWaterNormalCalculation);
-                RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStored],
-                                 BaseTextureU + XLoop * DeltaCoorsXDir1X * 0.08f);
-                RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStored],
-                                 BaseTextureV + YLoop * DeltaCoorsYDir1Y * 0.08f);
-                RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored], CalculatedCoorsX, CalculatedCoorsY,
-                                   CalculatedCoorsZ);
-                RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored], (UInt8)(Shading * WaterColor.red),
-                                    (UInt8)(Shading * WaterColor.green), (UInt8)(Shading * WaterColor.blue), AlphaMain);
-                TempColourBufferR[TempColourBufferIndex] = Shading * WaterColor.red;
-                TempColourBufferG[TempColourBufferIndex] = Shading * WaterColor.green;
-                TempColourBufferB[TempColourBufferIndex] = Shading * WaterColor.blue;
-                TempColourBufferIndex++;
-                break;
-            case WATERLAYER_SECOND:
-                RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStored],
-                                 BaseTextureU + XLoop * DeltaCoorsXDir1X * 0.04f);
-                RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStored],
-                                 BaseTextureV + YLoop * DeltaCoorsYDir1Y * 0.04f);
-                RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored],
-                                    TempColourBufferR[TempColourBufferIndex], TempColourBufferG[TempColourBufferIndex],
-                                    TempColourBufferB[TempColourBufferIndex], AlphaSecond);
-                TempColourBufferIndex++;
-                break;
-            }
-
-            // libGTASA's bSkipThis (WaterLevel.cpp:3677; Android's `bool bSkipThis;` at this spot): a static of this
-            // function, as its DIE comes ahead of the parameters (#3549), which clang folded, as nothing writes it. PC
-            // tests it (c278e0, ahead of HandleBeachToysStuff's statics)
-            static bool bSkipThis;
-
-            if (!bSkipThis)
-            {
-                if (YLoop != 0 && XLoop != 0)
-                {
-                    TempBufferRenderIndexList[TempBufferIndicesStored + 0] = TempBufferVerticesStored - XSizeInPolys - 2;
-                    TempBufferRenderIndexList[TempBufferIndicesStored + 1] = TempBufferVerticesStored - XSizeInPolys - 1;
-                    TempBufferRenderIndexList[TempBufferIndicesStored + 2] = TempBufferVerticesStored - 1;
-                    TempBufferIndicesStored += 3;
-                    TempBufferRenderIndexList[TempBufferIndicesStored + 0] = TempBufferVerticesStored;
-                    TempBufferRenderIndexList[TempBufferIndicesStored + 1] = TempBufferVerticesStored - XSizeInPolys - 1;
-                    TempBufferRenderIndexList[TempBufferIndicesStored + 2] = TempBufferVerticesStored - 1;
-                    TempBufferIndicesStored += 3;
-                }
-
-                TempBufferVerticesStored++;
-            }
-        }
-    }
-}
-
-void CWaterLevel::RenderFlatWaterRectangle_OneLayer(Int32 MinX, Int32 MaxX, Int32 Y1, Int32 Y2, CRenPar P1, CRenPar P2,
-                                                    CRenPar P3, CRenPar P4, Int32 WaterLayer)
-{
-    float BaseTextureU, BaseTextureV;
-    float HeightOffset, DiffTexture;
-    uint8 Alpha;
-
-    if (TempBufferIndicesStored >= TEMPBUFFERINDEXSIZE - 6 || TempBufferVerticesStored >= TEMPBUFFERVERTSIZE - 4)
-    {
-        RenderAndEmptyRenderBuffer();
-    }
-
-    switch (WaterLayer)
-    {
-    case WATERLAYER_MAIN:
-        BaseTextureU = MinX * 0.08f + TextureShiftU;
-        BaseTextureV = Y1 * 0.08f + TextureShiftV;
-        BaseTextureU = BaseTextureU - CMaths::Floor(BaseTextureU);
-        BaseTextureV = BaseTextureV - CMaths::Floor(BaseTextureV);
-        DiffTexture = 0.08f;
-        Alpha = AlphaMain;
-        HeightOffset = 0.0f;
-        break;
-    case WATERLAYER_SECOND:
-        BaseTextureU = MinX * 0.04f + TextureShiftSecondU;
-        BaseTextureV = Y1 * 0.04f + TextureShiftSecondV;
-        BaseTextureU = BaseTextureU - CMaths::Floor(BaseTextureU);
-        BaseTextureV = BaseTextureV - CMaths::Floor(BaseTextureV);
-        DiffTexture = 0.04f;
-        Alpha = AlphaSecond;
-        HeightOffset = 0.0f;
-        break;
-    }
-
-    const int32 Try = 7;
-    BaseTextureU -= Try;
-    if (Y2 - Y1 > 0)
-        BaseTextureV -= Try;
-    else
-        BaseTextureV += Try;
-
-    const float Shading = 0.577f;
-
-    RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 0], BaseTextureU);
-    RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 0], BaseTextureV);
-    RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 0], MinX, Y1, P1.m_Z + HeightOffset);
-    RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 0], (UInt8)(WaterColor.red * Shading),
-                        (UInt8)(WaterColor.green * Shading), (UInt8)(WaterColor.blue * Shading), Alpha);
-
-    RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 1], BaseTextureU + (MaxX - MinX) * DiffTexture);
-    RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 1], BaseTextureV);
-    RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 1], MaxX, Y1, P2.m_Z + HeightOffset);
-    RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 1], (UInt8)(WaterColor.red * Shading),
-                        (UInt8)(WaterColor.green * Shading), (UInt8)(WaterColor.blue * Shading), Alpha);
-
-    RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 2], BaseTextureU);
-    RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 2], BaseTextureV + (Y2 - Y1) * DiffTexture);
-    RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 2], MinX, Y2, P3.m_Z + HeightOffset);
-    RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 2], (UInt8)(WaterColor.red * Shading),
-                        (UInt8)(WaterColor.green * Shading), (UInt8)(WaterColor.blue * Shading), Alpha);
-
-    RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 3], BaseTextureU + (MaxX - MinX) * DiffTexture);
-    RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 3], BaseTextureV + (Y2 - Y1) * DiffTexture);
-    RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 3], MaxX, Y2, P4.m_Z + HeightOffset);
-    RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 3], (UInt8)(WaterColor.red * Shading),
-                        (UInt8)(WaterColor.green * Shading), (UInt8)(WaterColor.blue * Shading), Alpha);
-
-    TempBufferRenderIndexList[TempBufferIndicesStored + 0] = TempBufferVerticesStored + 0;
-    TempBufferRenderIndexList[TempBufferIndicesStored + 1] = TempBufferVerticesStored + 1;
-    TempBufferRenderIndexList[TempBufferIndicesStored + 2] = TempBufferVerticesStored + 2;
-    TempBufferRenderIndexList[TempBufferIndicesStored + 3] = TempBufferVerticesStored + 3;
-    TempBufferRenderIndexList[TempBufferIndicesStored + 4] = TempBufferVerticesStored + 1;
-    TempBufferRenderIndexList[TempBufferIndicesStored + 5] = TempBufferVerticesStored + 2;
-
-    TempBufferVerticesStored += 4;
-    TempBufferIndicesStored += 6;
-}
-
-
-void CWaterLevel::SetCameraRange()
-{
-    CameraRangeMinX = 2 * (Int32)CMaths::Floor((TheCamera.GetPosition().x - DETAILEDWATERDIST) * 0.5f);
-    CameraRangeMaxX = 2 * (Int32)CMaths::Ceil((TheCamera.GetPosition().x + DETAILEDWATERDIST) * 0.5f);
-    CameraRangeMinY = 2 * (Int32)CMaths::Floor((TheCamera.GetPosition().y - DETAILEDWATERDIST) * 0.5f);
-    CameraRangeMaxY = 2 * (Int32)CMaths::Ceil((TheCamera.GetPosition().y + DETAILEDWATERDIST) * 0.5f);
-}
-
-// PC's differs from Android's in three orders the asm shows: the camera's two fields are cleared DistanceToWater
-// first (Android's chain stores HeightOfNearestWater first), NearestDistFound is updated before the corners are compared, and Dist2 is tested against Dist3 first
-void CWaterLevel::FindNearestWaterAndItsFlow()
-{
-    float TestX = TheCamera.GetPosition().x;
-    float TestY = TheCamera.GetPosition().y;
-    float NearestDistFound = 10000000.0f;
-    float NearestDistFoundIgnoringFlatWater = 10000000.0f;
-    float HeightOfNearestWaterIgnoringFlatWater = 0.0f;
-    float XDist, YDist, Distance;
-
-    if (TestX <= -3000.0f || TestX >= 3000.0f || TestY <= -3000.0f || TestY >= 3000.0f)
-    {
-        // A (U) form (was FAKEMATCH #3818, a `HeightOfNearestWater = DistanceToWater = 0.0f` chain): libGTASA's rows
-        // show one store a line, DistanceToWater's first (4293:29, the two merged into one strd), and no row for
-        // HeightOfNearestWater's. r15c compiles this and `HeightOfNearestWater = 0.0f;` to the same object (code, rows
-        // and DWARF byte for byte), as the load is forwarded from the store and the stores merged; under cl 13 the
-        // second 0.0f is 4 bytes off in the quad loop's x87 order (+2e1), and this matches (fmv)
-        TheCamera.DistanceToWater = 0.0f;
-        TheCamera.HeightOfNearestWater = TheCamera.DistanceToWater;
-
-        m_CurrentDesiredFlowX = m_CurrentDesiredFlowY = 0.0f;
-        return;
-    }
-
-    for (Int32 Quads = 0; Quads < m_nNumOfWaterQuads; Quads++)
-    {
-        if (TestX < m_aVertices[m_aQuads[Quads].Index1].m_X)
-        {
-            XDist = m_aVertices[m_aQuads[Quads].Index1].m_X - TestX;
-        }
-        else if (TestX > m_aVertices[m_aQuads[Quads].Index2].m_X)
-        {
-            XDist = TestX - m_aVertices[m_aQuads[Quads].Index2].m_X;
-        }
-        else
-        {
-            XDist = 0.0f;
-        }
-
-        if (TestY < m_aVertices[m_aQuads[Quads].Index1].m_Y)
-        {
-            YDist = m_aVertices[m_aQuads[Quads].Index1].m_Y - TestY;
-        }
-        else if (TestY > m_aVertices[m_aQuads[Quads].Index3].m_Y)
-        {
-            YDist = TestY - m_aVertices[m_aQuads[Quads].Index3].m_Y;
-        }
-        else
-        {
-            YDist = 0.0f;
-        }
-
-        Distance = CMaths::Sqrt(XDist * XDist + YDist * YDist);
-
-        if (Distance < NearestDistFoundIgnoringFlatWater)
-        {
-            if (m_aVertices[m_aQuads[Quads].Index1].m_P.m_BigWaves != 0.0f ||
-                m_aVertices[m_aQuads[Quads].Index1].m_P.m_SmallWaves != 0.0f ||
-                m_aVertices[m_aQuads[Quads].Index2].m_P.m_BigWaves != 0.0f ||
-                m_aVertices[m_aQuads[Quads].Index2].m_P.m_SmallWaves != 0.0f ||
-                m_aVertices[m_aQuads[Quads].Index3].m_P.m_BigWaves != 0.0f ||
-                m_aVertices[m_aQuads[Quads].Index3].m_P.m_SmallWaves != 0.0f ||
-                m_aVertices[m_aQuads[Quads].Index4].m_P.m_BigWaves != 0.0f ||
-                m_aVertices[m_aQuads[Quads].Index4].m_P.m_SmallWaves != 0.0f)
-            {
-                NearestDistFoundIgnoringFlatWater = Distance;
-                HeightOfNearestWaterIgnoringFlatWater = m_aVertices[m_aQuads[Quads].Index1].m_P.m_Z;
-            }
-        }
-
-        if (Distance < NearestDistFound)
-        {
-            NearestDistFound = Distance;
-            float Dist1 =
-                (TestX - m_aVertices[m_aQuads[Quads].Index1].m_X) * (TestX - m_aVertices[m_aQuads[Quads].Index1].m_X) +
-                (TestY - m_aVertices[m_aQuads[Quads].Index1].m_Y) * (TestY - m_aVertices[m_aQuads[Quads].Index1].m_Y);
-            float Dist2 =
-                (TestX - m_aVertices[m_aQuads[Quads].Index2].m_X) * (TestX - m_aVertices[m_aQuads[Quads].Index2].m_X) +
-                (TestY - m_aVertices[m_aQuads[Quads].Index2].m_Y) * (TestY - m_aVertices[m_aQuads[Quads].Index2].m_Y);
-            float Dist3 =
-                (TestX - m_aVertices[m_aQuads[Quads].Index3].m_X) * (TestX - m_aVertices[m_aQuads[Quads].Index3].m_X) +
-                (TestY - m_aVertices[m_aQuads[Quads].Index3].m_Y) * (TestY - m_aVertices[m_aQuads[Quads].Index3].m_Y);
-            float Dist4 =
-                (TestX - m_aVertices[m_aQuads[Quads].Index4].m_X) * (TestX - m_aVertices[m_aQuads[Quads].Index4].m_X) +
-                (TestY - m_aVertices[m_aQuads[Quads].Index4].m_Y) * (TestY - m_aVertices[m_aQuads[Quads].Index4].m_Y);
-
-            if (Dist1 < Dist2 && Dist1 < Dist3 && Dist1 < Dist4)
-            {
-                m_CurrentDesiredFlowX = m_aVertices[m_aQuads[Quads].Index1].m_P.GetFlowX();
-                m_CurrentDesiredFlowY = m_aVertices[m_aQuads[Quads].Index1].m_P.GetFlowY();
-            }
-            else if (Dist2 < Dist3 && Dist2 < Dist4)
-            {
-                m_CurrentDesiredFlowX = m_aVertices[m_aQuads[Quads].Index2].m_P.GetFlowX();
-                m_CurrentDesiredFlowY = m_aVertices[m_aQuads[Quads].Index2].m_P.GetFlowY();
-            }
-            else if (Dist3 < Dist4)
-            {
-                m_CurrentDesiredFlowX = m_aVertices[m_aQuads[Quads].Index3].m_P.GetFlowX();
-                m_CurrentDesiredFlowY = m_aVertices[m_aQuads[Quads].Index3].m_P.GetFlowY();
-            }
-            else
-            {
-                m_CurrentDesiredFlowX = m_aVertices[m_aQuads[Quads].Index4].m_P.GetFlowX();
-                m_CurrentDesiredFlowY = m_aVertices[m_aQuads[Quads].Index4].m_P.GetFlowY();
-            }
-        }
-    }
-
-    TheCamera.DistanceToWater = NearestDistFoundIgnoringFlatWater;
-    TheCamera.HeightOfNearestWater = HeightOfNearestWaterIgnoringFlatWater;
-}
-
-bool CWaterLevel::GetGroundLevel(const CVector &pos, float *groundZ, ColData *pColData, float H)
-{
-    CColPoint TestColPoint;
-    CEntity *TestEntity;
-
-    if (CWorld::ProcessVerticalLine(pos + CVector(0.0f, 0.0f, H), -H, TestColPoint, TestEntity, true, false, false,
-                                    false, true, false, NULL))
-    {
-        *groundZ = TestColPoint.GetPosition().z;
-
-        if (pColData)
-        {
-            pColData->m_nSurfaceType = TestColPoint.GetSurfaceTypeB();
-            pColData->m_nPieceType = TestColPoint.GetPieceTypeB();
-        }
-
-        return true;
-    }
-
-    return false;
-}
-
-bool CWaterLevel::GetGroundLevel_WS(const CVector &pos, float *groundZ, ColData *pColData, float H)
-{
-    if (IsLocationOutOfWorldBounds_WS(pos, 0))
-    {
-        return false;
-    }
-
-    return GetGroundLevel(pos, groundZ, pColData, H);
-}
-
-bool CWaterLevel::GetWaterDepth(const CVector &pos, float *pWaterDepth, float *pWaterZ, float *pGroundZ)
-{
-    float waterZ, groundZ;
-
-    if (GetWaterLevelNoWaves(pos.x, pos.y, pos.z, &waterZ, NULL, NULL))
-    {
-        if (!GetGroundLevel(pos, &groundZ, NULL, 30.0f))
-        {
-            groundZ = -100.0f;
-        }
-
-        if (pWaterDepth)
-        {
-            *pWaterDepth = waterZ - groundZ;
-        }
-
-        if (pWaterZ)
-        {
-            *pWaterZ = waterZ;
-        }
-
-        if (pGroundZ)
-        {
-            *pGroundZ = groundZ;
-        }
-
-        return true;
-    }
-
-    return false;
-}
-
-
-void CWaterLevel::SetUpWaterFog(Int32 minX, Int32 minY, Int32 maxX, Int32 maxY)
-{
-    if (!m_bWaterFog)
-        return;
-
-    if (gWaterFogIndex >= 70)
-        return;
-
-    CVector posPlayer = FindPlayerCoors();
-
-    float z;
-    float bigWaves, smallWaves;
-    bool ok = GetWaterLevelNoWaves(minX, minY, 0.0f, &z, &bigWaves, &smallWaves);
-
-    if (!ok)
-    {
-        z = 0.0f;
-    }
-    else if (bigWaves == 0.0f && smallWaves == 0.0f)
-    {
-        return;
-    }
-
-    // case3 first: cl sorts `case2 + case1 + case3` by symbol number (the first referred to is the lowest), and the
-    // original adds case2, case1, case3, so case3 was set before the other two. The bracketed fog top is the paren a
-    // named float local would also give: without it the fcomp waits out the fadd's latency, and the clears move ahead
-    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3818).
-    // libGTASA's DWARF declares case1, case2, case3 on consecutive lines (5185-5187); in that order
-    // cl 13 is 6 bytes off from +9c
-    Int32 case3 = 0;
-    Int32 case1 = 0;
-    Int32 case2 = 0;
-    if (posPlayer.z < (z + m_fWaterFogHeight))
-        case3 = 1;
-    if (posPlayer.x >= minX && posPlayer.x <= maxX)
-        case1 = 1;
-    if (posPlayer.y >= minY && posPlayer.y <= maxY)
-        case2 = 1;
-
-    if (case2 + case1 + case3 == 3)
-    {
-        gbPlayerIsInsideWaterFog = true;
-    }
-
-    ms_WaterFog.minX[gWaterFogIndex] = minX;
-    ms_WaterFog.minY[gWaterFogIndex] = minY;
-    ms_WaterFog.maxX[gWaterFogIndex] = maxX;
-    ms_WaterFog.maxY[gWaterFogIndex] = maxY;
-    ms_WaterFog.z[gWaterFogIndex] = z;
-    gWaterFogIndex++;
-}
-
-void CWaterLevel::HandleBeachToysStuff()
-{
-    CVector PlayerPos = FindPlayerPed()->GetPosition();
-
-    // unused: libGTASA's DWARF lists it (6022) with prevBeachBallCreatedPos ahead of PlayerPos, which is declared
-    // earlier, so both are statics (a static's DIE comes before the plain locals')
-    static bool bIsFirstBall;
-    static CVector prevBeachBallCreatedPos = PlayerPos;
-}
-
-
-CObject *CWaterLevel::CreateBeachToy(const CVector &pos, eBeachToy beachToy)
-{
-    if (CObject::nNoTempObjects >= 150)
-        return NULL;
-
-    UInt16 ModelIndex = MI_BEACHBALL;
-    bool bObjectStatic = false;
-
-    switch (beachToy)
-    {
-    case BEACHTOY_BEACHTOWEL_ANY:
-    {
-        const int32 b = CGeneral::GetRandomNumber() & 7;
-        switch (b)
-        {
-        case 1:
-        case 7:
-            beachToy = BEACHTOY_BEACHTOWEL02;
-            break;
-        case 2:
-        case 6:
-            beachToy = BEACHTOY_BEACHTOWEL03;
-            break;
-        case 3:
-        case 5:
-            beachToy = BEACHTOY_BEACHTOWEL04;
-            break;
-        default:
-            beachToy = BEACHTOY_BEACHTOWEL01;
-            break;
-        }
-
-        if (CObject::nNoTempObjects >= 145)
-            return NULL;
-        break;
-    }
-    case BEACHTOY_LOUNGE_ANY:
-    {
-        const int32 l = CGeneral::GetRandomNumber() & 7;
-        switch (l)
-        {
-        case 1:
-        case 7:
-            beachToy = BEACHTOY_LOUNGE_WOOD_UP;
-            break;
-        case 3:
-        case 5:
-            beachToy = BEACHTOY_LOUNGE_WOOD_DN;
-            break;
-        case 2:  // the original's jump table has an entry for each case, so 2, 4 and 6 are listed
-        case 4:
-        case 6:
-            beachToy = BEACHTOY_LOUNGE_TOWEL_UP;
-            break;
-        default:
-            beachToy = BEACHTOY_LOUNGE_TOWEL_UP;
-            break;
-        }
-        break;
-    }
-    default:
-        break;
-    }
-
-    switch (beachToy)
-    {
-    case BEACHTOY_BEACHBALL:
-        ModelIndex = MI_BEACHBALL;
-        bObjectStatic = false;
-        break;
-    case BEACHTOY_LOUNGE_WOOD_UP:
-        ModelIndex = miLoungeWoodUp;
-        bObjectStatic = false;
-        break;
-    case BEACHTOY_LOUNGE_TOWEL_UP:
-        ModelIndex = miLoungeTowelUp;
-        bObjectStatic = false;
-        break;
-    case BEACHTOY_LOUNGE_WOOD_DN:
-        ModelIndex = miLoungeWoodDn;
-        bObjectStatic = false;
-        break;
-    case BEACHTOY_LOTION:
-        ModelIndex = miLotion;
-        bObjectStatic = true;
-        break;
-    case BEACHTOY_BEACHTOWEL01:
-        ModelIndex = MI_BEACHTOWEL01;
-        bObjectStatic = true;
-        break;
-    case BEACHTOY_BEACHTOWEL02:
-        ModelIndex = miBeachtowel02;
-        bObjectStatic = true;
-        break;
-    case BEACHTOY_BEACHTOWEL03:
-        ModelIndex = miBeachtowel03;
-        bObjectStatic = true;
-        break;
-    case BEACHTOY_BEACHTOWEL04:
-        ModelIndex = MI_BEACHTOWEL04;
-        bObjectStatic = true;
-        break;
-    }
-
-    CObject *pComponent = new CObject(ModelIndex, true);
-
-    if (!pComponent)
-        return NULL;
-
-    pComponent->SetPosition(pos);
-    pComponent->UpdateRwMatrix();
-    pComponent->m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
-    pComponent->SetTurnSpeed(0.0f, 0.0f, 0.0f);
-    pComponent->ObjectCreatedBy = TEMP_OBJECT;
-    pComponent->SetIsStatic(bObjectStatic);
-    CObject::nNoTempObjects++;
-    pComponent->m_nEndOfLifeTime = CTimer::GetTimeInMilliseconds() + 43200000;
-    CWorld::Add(pComponent);
-
-    return pComponent;
-}
-
-bool CWaterLevel::GetWaterLevel(float x, float y, float z, float *pWaterZ, bool bForceResult, CVector *pNormal)
-{
-    float BigWavesAmpl, SmallWavesAmpl;
-
-    if (!GetWaterLevelNoWaves(x, y, z, pWaterZ, &BigWavesAmpl, &SmallWavesAmpl))
-    {
-        return false;
-    }
-
-    if (!bForceResult && *pWaterZ - z > 3.0f)
-    {
-        *pWaterZ = 0.0f;
-        return false;
-    }
-
-    AddWaveToResult(x, y, pWaterZ, BigWavesAmpl, SmallWavesAmpl, pNormal);
-    return true;
-}
-
-bool CWaterLevel::GetWaterLevelNoWaves(float x, float y, float z, float *pWaterZ, float *pBigWaves, float *pSmallWaves)
-{
-    Int32 BlockX = CMaths::Floor(WATER_BLOCK_COORD(x));
-    Int32 BlockY = CMaths::Floor(WATER_BLOCK_COORD(y));
-
-    if (BlockX < 0 || BlockX >= 12 || BlockY < 0 || BlockY >= 12)
-    {
-        *pWaterZ = 0.0f;
-        if (pBigWaves)
-            *pBigWaves = 1.0f;
-        if (pSmallWaves)
-            *pSmallWaves = 0.0f;
-        return true;
-    }
-
-    UInt16 Value = m_QuadsAndTrianglesInEachBlock[BlockX][BlockY];
-    Int32 Index;
-
-    // as in MarkQuadsAndPolysToBeRendered, anything else than the four kinds would walk the list from wherever Index is
-    switch (Value >> 14)
-    {
-    case QUADSTRIS_EMPTY:
-        return false;
-    case QUADSTRIS_QUAD:
-        if (TestQuadToGetWaterLevel(&m_aQuads[Value & 0x3fff], x, y, z, pWaterZ, pBigWaves, pSmallWaves))
-            return true;
-        return false;
-    case QUADSTRIS_TRI:
-        if (TestTriangleToGetWaterLevel(&m_aTriangles[Value & 0x3fff], x, y, z, pWaterZ, pBigWaves, pSmallWaves))
-            return true;
-        return false;
-    case QUADSTRIS_INDEX:
-        Index = Value & 0x3fff;
-        break;
-    }
-
-    while (m_QuadsAndTrianglesList[Index] >> 14)
-    {
-        Value = m_QuadsAndTrianglesList[Index];
-        switch (Value >> 14)
-        {
-        case QUADSTRIS_QUAD:
-            if (TestQuadToGetWaterLevel(&m_aQuads[Value & 0x3fff], x, y, z, pWaterZ, pBigWaves, pSmallWaves))
-                return true;
-            break;
-        case QUADSTRIS_TRI:
-            if (TestTriangleToGetWaterLevel(&m_aTriangles[Value & 0x3fff], x, y, z, pWaterZ, pBigWaves, pSmallWaves))
-                return true;
-            break;
-        }
-        Index++;
-    }
-
-    return false;
-}
-
-void CWaterLevel::PreRenderWater()
-{
-    if (!CGame::CanSeeWaterFromCurrArea())
-        return;
-
-    ScanThroughBlocks();
-
-    if ((CTimer::m_FrameCounter & 31) == 29)
-    {
-        FindNearestWaterAndItsFlow();
-    }
-
-    float MaxChange = CTimer::GetTimeStep() * 0.001f;
-    float Diff = m_CurrentDesiredFlowX - m_CurrentFlowX;
-    if (ABS(Diff) < MaxChange)
-    {
-        m_CurrentFlowX = m_CurrentDesiredFlowX;
-    }
-    else if (Diff < 0.0f)
-    {
-        m_CurrentFlowX -= MaxChange;
-    }
-    else
-    {
-        m_CurrentFlowX += MaxChange;
-    }
-
-    Diff = m_CurrentDesiredFlowY - m_CurrentFlowY;
-    if (ABS(Diff) < MaxChange)
-    {
-        m_CurrentFlowY = m_CurrentDesiredFlowY;
-    }
-    else if (Diff < 0.0f)
-    {
-        m_CurrentFlowY -= MaxChange;
-    }
-    else
-    {
-        m_CurrentFlowY += MaxChange;
-    }
-
-    HandleBeachToysStuff();
 }
 
 // PC's texture shifts and water colour
@@ -2488,6 +1480,198 @@ void CWaterLevel::RenderWater()
 
     DefinedState();
 }
+
+void CWaterLevel::BlockHit(Int32 BlockX, Int32 BlockY)
+{
+    if (BlockX >= 0 && BlockY >= 0 && BlockX < 12 && BlockY < 12)
+    {
+        MarkQuadsAndPolysToBeRendered(BlockX, BlockY, CGame::currArea != AREA_MAIN_MAP);
+    }
+
+    if (BlockX <= 0 || BlockY <= 0 || BlockX >= 11 || BlockY >= 11)
+    {
+        if (m_NumBlocksOutsideWorldToBeRendered < 70)
+        {
+            m_BlocksToBeRenderedOutsideWorldX[m_NumBlocksOutsideWorldToBeRendered] = BlockX;
+            m_BlocksToBeRenderedOutsideWorldY[m_NumBlocksOutsideWorldToBeRendered] = BlockY;
+            m_NumBlocksOutsideWorldToBeRendered++;
+        }
+    }
+}
+
+void CWaterLevel::ScanThroughBlocks()
+{
+    Int32 C;
+
+    m_NumBlocksOutsideWorldToBeRendered = 0;
+
+    const RwV2d *pVw = &TheCamera.m_pRwCamera->viewWindow;
+    float farPlane = RwCameraGetFarClipPlane(TheCamera.m_pRwCamera);
+    RwV3d frustumPoints[5] = {{-pVw->x * farPlane, pVw->y * farPlane, farPlane},
+                              {pVw->x * farPlane, pVw->y * farPlane, farPlane},
+                              {pVw->x * farPlane, -pVw->y * farPlane, farPlane},
+                              {-pVw->x * farPlane, -pVw->y * farPlane, farPlane},
+                              {0.0f, 0.0f, 0.0f}};
+
+    RwV2d FrustumPoints[5];
+    RwFrame *pFrame = RwCameraGetFrame(TheCamera.m_pRwCamera);
+    RwMatrix *pMatrix = RwFrameGetMatrix(pFrame);
+
+    RwV3dTransformPoints(frustumPoints, frustumPoints, 5, pMatrix);
+
+    for (C = 0; C < 5; C++)
+    {
+        FrustumPoints[C].x = WATER_BLOCK_COORD(frustumPoints[C].x);
+        FrustumPoints[C].y = WATER_BLOCK_COORD(frustumPoints[C].y);
+    }
+
+    CWorldScan::ScanWorld(FrustumPoints, 5, BlockHit);
+}
+
+inline float FindWaveMultiplierFromDistToCam(float DistToCam)
+{
+    float Result = 1.0f;  // full waves close to the camera, fading out over the last quarter of DETAILEDWATERDIST
+
+    DistToCam /= DETAILEDWATERDIST;
+
+    if (DistToCam > 1.0f)
+    {
+        Result = 0.0f;
+    }
+    else if (DistToCam > 0.75f)
+    {
+        Result = (1.0f - DistToCam) * 4.0f;
+    }
+
+    return Result;
+}
+
+// (src9, 2026-11-13) Matches, and so does its caller RenderHighDetailWaterTriangle_OneLayer (6e8780) with this body in
+// the file. cl 13 notes what a function does with each pointer parameter and uses it in its callers: one that's only
+// stored through (`*p = ...`) lets the caller treat its local as a plain one after the call, so 6e8780 dropped the
+// dead `Shading = 0.577f` store and packed its frame 4 bytes smaller (Shading sharing BigWaves's slot). Copying
+// pResultShading anywhere (a reference or a pointer local) or reading *pResultShading, even into a dead local, marks
+// it as more than stored through, and the caller keeps Shading in memory as the original does (fmy: a live read back
+// into the result changes this function's code; Android's unused Shad1/Shad2 take a dead one).
+// pResultHighLight is read back already (the second line), so it needs nothing. Before (tinyV, 2026-11-12): it matched
+// on its own with Android's highlight, DotProduct(CVector(0.577f, ...), *pNormal) (since Vector.h brackets
+// DotProduct's sum, #1988), but any body here moved the caller's frame.
+// (ntiny, 2026-11-12) The original reads 0.577 at 872004 in the file's own .rdata, which the shading's factored
+// multiply reads too.
+void CWaterLevel::CalculateWavesForCoordinate(Int32 X, Int32 Y, float BigWavesAmpl, float SmallWavesAmpl,
+                                              float *pResultHeight, float *pResultShading, float *pResultHighLight,
+                                              CVector *pNormal)
+{
+    float Mult, ArgToSinus, CalculatedCos;
+
+    if (X < 0)
+        X = -X;
+    if (Y < 0)
+        Y = -Y;
+
+    Mult = MultX[(X / 2) & 7] * MultY[(Y / 2) & 7];
+
+    Mult *= CWeather::Wavyness;
+
+    // The cosines are the table read a quarter turn on, written out: the original has no copy of an inline doing it
+    // (#3901), and CMaths::CosTabel's bracketed product is 7 bytes off here (#3322). The bracket round the read keeps
+    // it a factor of its own, as an inlined call's result is, so the products are taken onto it
+    ArgToSinus = ((CTimer::GetTimeInMilliseconds() - m_nWaterTimeOffset) % 5000) * (TWOPI / 5000.0f) +
+                 X * (TWOPI / 64.0f) + Y * (TWOPI / 64.0f);
+    *pResultHeight += Mult * BigWavesMult * BigWavesAmpl * CMaths::SinTabel(ArgToSinus);
+    CalculatedCos = Mult * BigWavesMult * BigWavesAmpl * (TWOPI / 64.0f) *
+                    (CMaths::ms_SinTable[(Int32)(ArgToSinus * SIN_TABLE_SIZE / TWOPI + SIN_TABLE_SIZE / 4) & 0xff]);
+    *pNormal = CVector(-CalculatedCos, -CalculatedCos, 1.0f);
+
+    ArgToSinus = ((CTimer::GetTimeInMilliseconds() - m_nWaterTimeOffset) % 3500) * (TWOPI / 3500.0f) +
+                 X * (TWOPI / 26.0f) + Y * (TWOPI / 52.0f);
+    *pResultHeight += Mult * SmallWavesMult1 * SmallWavesAmpl * CMaths::SinTabel(ArgToSinus);
+    CalculatedCos = Mult * SmallWavesMult1 * SmallWavesAmpl * (TWOPI / 26.0f) *
+                    (CMaths::ms_SinTable[(Int32)(ArgToSinus * SIN_TABLE_SIZE / TWOPI + SIN_TABLE_SIZE / 4) & 0xff]);
+    *pNormal += CVector(CalculatedCos, CalculatedCos, 0.0f);
+
+    ArgToSinus =
+        ((CTimer::GetTimeInMilliseconds() - m_nWaterTimeOffset) % 3000) * (TWOPI / 3000.0f) + Y * (TWOPI / 20.0f);
+    *pResultHeight += Mult * SmallWavesMult2 * SmallWavesAmpl * CMaths::SinTabel(ArgToSinus);
+    CalculatedCos = Mult * SmallWavesMult2 * SmallWavesAmpl * (TWOPI / 20.0f) *
+                    (CMaths::ms_SinTable[(Int32)(ArgToSinus * SIN_TABLE_SIZE / TWOPI + SIN_TABLE_SIZE / 4) & 0xff]);
+    *pNormal += CVector(CalculatedCos, 0.0f, 0.0f);
+
+    pNormal->Normalise();
+
+    // FAKEMATCH (#3489): libGTASA's DWARF lists Shad1/Shad2 (2614/2615) before the parameters with no location, so
+    // they're function-local statics there, not plain locals. Here they're plain locals read back from the results at
+    // the end: a dead read of *pResultShading is enough for the caller (see above), as FightHitPed's DWARF-only
+    // vecStrikePos is for FightStrike (#2321). As statics, the stores stay in this function (41 bytes off; cl 13 keeps
+    // a store to a static, and PC's function has none), and without the reads the caller loses its slot (5 failed).
+    float Shad1;
+    float Shad2;
+
+    // the macro, not Android's CMaths::Max: the original's DWARF has the DotProduct inlined on this line but no Max
+    *pResultShading = MAX(0.0f, DotProduct(CVector(0.577f, 0.577f, 0.577f), *pNormal)) * fShadingScale + fShadingOffset;
+    *pResultHighLight = DotProduct(CVector(0.577f, 0.577f, 0.577f), *pNormal);
+    const float Val1 = 8.0f;
+    const float Val2 = 5.0f;
+    *pResultHighLight = CWeather::SunGlare * MAX(0.0f, MIN(0.99f, *pResultHighLight * Val1 - Val2));
+    Shad1 = *pResultShading;
+    Shad2 = *pResultHighLight;
+}
+
+void CWaterLevel::CalculateWavesOnlyForCoordinate(Int32 X, Int32 Y, float BigWavesAmpl, float SmallWavesAmpl,
+                                                  float *pResultHeight)
+{
+    float Mult, ArgToSinus;
+
+    if (X < 0)
+        X = -X;
+    if (Y < 0)
+        Y = -Y;
+
+    Mult = MultX[(X / 2) & 7] * MultY[(Y / 2) & 7];
+
+    Mult *= CWeather::Wavyness;
+
+    ArgToSinus = ((CTimer::GetTimeInMilliseconds() - m_nWaterTimeOffset) % 5000) * (TWOPI / 5000.0f) +
+                 X * (TWOPI / 64.0f) + Y * (TWOPI / 64.0f);
+    *pResultHeight += Mult * BigWavesMult * BigWavesAmpl * CMaths::SinTabel(ArgToSinus);
+
+    ArgToSinus = ((CTimer::GetTimeInMilliseconds() - m_nWaterTimeOffset) % 3500) * (TWOPI / 3500.0f) +
+                 X * (TWOPI / 26.0f) + Y * (TWOPI / 52.0f);
+    *pResultHeight += Mult * SmallWavesMult1 * SmallWavesAmpl * CMaths::SinTabel(ArgToSinus);
+
+    ArgToSinus =
+        ((CTimer::GetTimeInMilliseconds() - m_nWaterTimeOffset) % 3000) * (TWOPI / 3000.0f) + Y * (TWOPI / 20.0f);
+    *pResultHeight += Mult * SmallWavesMult2 * SmallWavesAmpl * CMaths::SinTabel(ArgToSinus);
+}
+
+// PC draws the second layer too, and counts the vertices from 1
+void CWaterLevel::RenderHighDetailWaterTriangle(Int32 X1, Int32 Y1, CRenPar P1, Int32 X2, Int32 Y2, CRenPar P2,
+                                                Int32 X3, Int32 Y3, CRenPar P3)
+{
+    CVector CenterPos = CVector((X1 + X2 + X3) * 0.3333333f, (Y1 + Y2 + Y3) * 0.3333333f, P1.m_Z);
+    if (!TheCamera.IsSphereVisible(CenterPos, (X2 - X1) * 0.71f))
+        return;
+
+    Int32 SizeInPolys = (X2 - X1) / 2;
+
+    Int32 PolysNeeded = SizeInPolys * SizeInPolys;
+    Int32 VerticesNeeded = 0;
+    for (Int32 C = 1; C <= SizeInPolys + 1; C++)
+    {
+        VerticesNeeded += C;
+    }
+
+    if (PolysNeeded * 3 >= TEMPBUFFERINDEXSIZE || VerticesNeeded >= TEMPBUFFERVERTSIZE)
+    {
+        SplitWaterTriangleAlongXLine(X1 + 2 * (SizeInPolys / 2), X1, Y1, P1, X2, Y2, P2, X3, Y3, P3);
+        return;
+    }
+
+    RenderHighDetailWaterTriangle_OneLayer(X1, Y1, P1, X2, Y2, P2, X3, Y3, P3, WATERLAYER_MAIN, PolysNeeded,
+                                           VerticesNeeded, SizeInPolys);
+    RenderHighDetailWaterTriangle_OneLayer(X1, Y1, P1, X2, Y2, P2, X3, Y3, P3, WATERLAYER_SECOND, PolysNeeded,
+                                           VerticesNeeded, SizeInPolys);
+}
 void CWaterLevel::RenderHighDetailWaterTriangle_OneLayer(Int32 X1, Int32 Y1, CRenPar P1, Int32 X2, Int32 Y2, CRenPar P2,
                                                          Int32 X3, Int32 Y3, CRenPar P3, Int32 WaterLayer,
                                                          Int32 PolysNeeded, Int32 VerticesNeeded, Int32 SizeInPolys)
@@ -2648,6 +1832,21 @@ void CWaterLevel::RenderHighDetailWaterTriangle_OneLayer(Int32 X1, Int32 Y1, CRe
     }
 }
 
+// PC draws the second layer too, and tests bSplitBigPolys first
+void CWaterLevel::RenderFlatWaterTriangle(Int32 X1, Int32 Y1, CRenPar P1, Int32 X2, Int32 Y2, CRenPar P2, Int32 X3,
+                                          Int32 Y3, CRenPar P3)
+{
+    if (bSplitBigPolys && X2 - X1 > 168)
+    {
+        Int32 SplitX = (X1 + X2) / 2;
+        SplitWaterTriangleAlongXLine(SplitX, X1, Y1, P1, X2, Y2, P2, X3, Y3, P3);
+        return;
+    }
+
+    RenderFlatWaterTriangle_OneLayer(X1, Y1, P1, X2, Y2, P2, X3, Y3, P3, WATERLAYER_MAIN);
+    RenderFlatWaterTriangle_OneLayer(X1, Y1, P1, X2, Y2, P2, X3, Y3, P3, WATERLAYER_SECOND);
+}
+
 void CWaterLevel::RenderFlatWaterTriangle_OneLayer(Int32 X1, Int32 Y1, CRenPar P1, Int32 X2, Int32 Y2, CRenPar P2,
                                                    Int32 X3, Int32 Y3, CRenPar P3, Int32 WaterLayer)
 {
@@ -2718,81 +1917,6 @@ void CWaterLevel::RenderFlatWaterTriangle_OneLayer(Int32 X1, Int32 Y1, CRenPar P
     TempBufferIndicesStored += 3;
 }
 
-// PC draws the second layer too, and counts the vertices from 1
-void CWaterLevel::RenderHighDetailWaterTriangle(Int32 X1, Int32 Y1, CRenPar P1, Int32 X2, Int32 Y2, CRenPar P2,
-                                                Int32 X3, Int32 Y3, CRenPar P3)
-{
-    CVector CenterPos = CVector((X1 + X2 + X3) * 0.3333333f, (Y1 + Y2 + Y3) * 0.3333333f, P1.m_Z);
-    if (!TheCamera.IsSphereVisible(CenterPos, (X2 - X1) * 0.71f))
-        return;
-
-    Int32 SizeInPolys = (X2 - X1) / 2;
-
-    Int32 PolysNeeded = SizeInPolys * SizeInPolys;
-    Int32 VerticesNeeded = 0;
-    for (Int32 C = 1; C <= SizeInPolys + 1; C++)
-    {
-        VerticesNeeded += C;
-    }
-
-    if (PolysNeeded * 3 >= TEMPBUFFERINDEXSIZE || VerticesNeeded >= TEMPBUFFERVERTSIZE)
-    {
-        SplitWaterTriangleAlongXLine(X1 + 2 * (SizeInPolys / 2), X1, Y1, P1, X2, Y2, P2, X3, Y3, P3);
-        return;
-    }
-
-    RenderHighDetailWaterTriangle_OneLayer(X1, Y1, P1, X2, Y2, P2, X3, Y3, P3, WATERLAYER_MAIN, PolysNeeded,
-                                           VerticesNeeded, SizeInPolys);
-    RenderHighDetailWaterTriangle_OneLayer(X1, Y1, P1, X2, Y2, P2, X3, Y3, P3, WATERLAYER_SECOND, PolysNeeded,
-                                           VerticesNeeded, SizeInPolys);
-}
-
-// PC draws the second layer too, and tests bSplitBigPolys first
-void CWaterLevel::RenderFlatWaterTriangle(Int32 X1, Int32 Y1, CRenPar P1, Int32 X2, Int32 Y2, CRenPar P2, Int32 X3,
-                                          Int32 Y3, CRenPar P3)
-{
-    if (bSplitBigPolys && X2 - X1 > 168)
-    {
-        Int32 SplitX = (X1 + X2) / 2;
-        SplitWaterTriangleAlongXLine(SplitX, X1, Y1, P1, X2, Y2, P2, X3, Y3, P3);
-        return;
-    }
-
-    RenderFlatWaterTriangle_OneLayer(X1, Y1, P1, X2, Y2, P2, X3, Y3, P3, WATERLAYER_MAIN);
-    RenderFlatWaterTriangle_OneLayer(X1, Y1, P1, X2, Y2, P2, X3, Y3, P3, WATERLAYER_SECOND);
-}
-
-void CWaterLevel::RenderFlatWaterRectangle(Int32 MinX, Int32 MaxX, Int32 Y1, Int32 Y2, CRenPar P1, CRenPar P2,
-                                           CRenPar P3, CRenPar P4)
-{
-    if (bSplitBigPolys)
-    {
-        if (MaxX - MinX > 168)
-        {
-            Int32 SplitX = (MinX + MaxX) / 2;
-            RenderFlatWaterRectangle(MinX, SplitX, Y1, Y2, P1, CRenPar::Interpolate(P1, P2, 0.5f), P3,
-                                     CRenPar::Interpolate(P3, P4, 0.5f));
-            RenderFlatWaterRectangle(SplitX, MaxX, Y1, Y2, CRenPar::Interpolate(P1, P2, 0.5f), P2,
-                                     CRenPar::Interpolate(P3, P4, 0.5f), P4);
-            return;
-        }
-
-        if (Y2 - Y1 > 168)
-        {
-            Int32 SplitY = (Y1 + Y2) / 2;
-            RenderFlatWaterRectangle(MinX, MaxX, Y1, SplitY, P1, P2, CRenPar::Interpolate(P1, P3, 0.5f),
-                                     CRenPar::Interpolate(P2, P4, 0.5f));
-            // The original passes P2 as the third corner (not P3): its tail-call loop carries the old P2 there.
-            RenderFlatWaterRectangle(MinX, MaxX, SplitY, Y2, CRenPar::Interpolate(P1, P3, 0.5f),
-                                     CRenPar::Interpolate(P2, P4, 0.5f), P2, P4);
-            return;
-        }
-    }
-
-    RenderFlatWaterRectangle_OneLayer(MinX, MaxX, Y1, Y2, P1, P2, P3, P4, WATERLAYER_MAIN);
-    RenderFlatWaterRectangle_OneLayer(MinX, MaxX, Y1, Y2, P1, P2, P3, P4, WATERLAYER_SECOND);
-}
-
 // PC draws the second layer too, counts the polys as triangles and splits at a whole number of polys; the visibility
 // test's locals are at function level, as libGTASA's DWARF has them (3315-3318). SplitWaterRectangleAlongYLine's
 // body is in place, calling CRenPar::Interpolate out of line, which cl gives with that function defined after this one
@@ -2844,6 +1968,295 @@ void CWaterLevel::RenderHighDetailWaterRectangle(Int32 MinX, Int32 MaxX, Int32 Y
         RenderHighDetailWaterRectangle_OneLayer(MinX, MaxX, Y1, Y2, P1, P2, P3, P4, WATERLAYER_SECOND, PolysNeeded,
                                                 VerticesNeeded, XSizeInPolys, YSizeInPolys);
     }
+}
+
+
+// (w12c, 2026-11-15) Matches with one invented part, the dead block ahead of CamPos (was FAKEMATCH #2712, accepted on
+// class K's footing). The original keeps its four Start*Waves copies in slots of their own (integer moves) and reads
+// those in the loop, while P1.m_Z and P4.m_Z are read from the parameters: by cl 13's copy propagation (#2623) the four
+// locals must escape and P1/P4 must not. `volatile` on them is 97 bytes off and every natural form propagates them
+// (nslot, frame2, copyprop). With the escape, the last 59 bytes were one scheduling window in the P4 block: the bracket
+// ours had round `1.0f / XSizeInPolys` (not Android's) made a #615 node that ended the first 81-instruction region one
+// node early. Steam's VC10 copy (7237b0) is evidence AGAINST the escape: VC10 gives Steam's frame without it (steamdr).
+void CWaterLevel::RenderHighDetailWaterRectangle_OneLayer(Int32 MinX, Int32 MaxX, Int32 Y1, Int32 Y2, CRenPar P1,
+                                                          CRenPar P2, CRenPar P3, CRenPar P4, Int32 WaterLayer,
+                                                          Int32 PolysNeeded, Int32 VerticesNeeded, Int32 XSizeInPolys,
+                                                          Int32 YSizeInPolys)
+{
+    TempColourBufferIndex = 0;
+
+    RenderAndEmptyRenderBuffer();
+
+    const int32 Corner1CoorsX = MinX;
+    const int32 Corner1CoorsY = Y1;
+    const float Corner1CoorsZ = P1.m_Z;
+
+    const float invXSizeInPolys = 1.0f / XSizeInPolys;
+    const float invYSizeInPolys = 1.0f / YSizeInPolys;
+
+    const int32 DeltaCoorsXDir1X = (MaxX - MinX) / XSizeInPolys;
+    const int32 DeltaCoorsYDir1Y = (Y2 - Y1) / YSizeInPolys;
+    const float DeltaCoorsXDir1Z = (P2.m_Z - P1.m_Z) * invXSizeInPolys;
+    const float DeltaCoorsYDir1Z = (P3.m_Z - P1.m_Z) * invYSizeInPolys;
+
+    const float StartBigWaves_1 = P1.GetBigWaves();
+    const float DeltaBigWavesXDir_1 = (P2.GetBigWaves() - P1.GetBigWaves()) * invXSizeInPolys;
+    const float DeltaBigWavesYDir_1 = (P3.GetBigWaves() - P1.GetBigWaves()) * invYSizeInPolys;
+
+    const float StartSmallWaves_1 = P1.GetSmallWaves();
+    const float DeltaSmallWavesXDir_1 = (P2.GetSmallWaves() - P1.GetSmallWaves()) * invXSizeInPolys;
+    const float DeltaSmallWavesYDir_1 = (P3.GetSmallWaves() - P1.GetSmallWaves()) * invYSizeInPolys;
+
+    const int32 Corner2CoorsX = MaxX;
+    const int32 Corner2CoorsY = Y2;
+    const float Corner2CoorsZ = P4.m_Z;
+
+    const int32 DeltaCoorsXDir2X = (MinX - MaxX) / XSizeInPolys;
+    const int32 DeltaCoorsYDir2Y = (Y1 - Y2) / YSizeInPolys;
+    const float DeltaCoorsXDir2Z = (P3.m_Z - P4.m_Z) * invXSizeInPolys;
+    const float DeltaCoorsYDir2Z = (P2.m_Z - P4.m_Z) * invYSizeInPolys;
+
+    const float StartBigWaves_2 = P4.GetBigWaves();
+    const float DeltaBigWavesXDir_2 = (P3.GetBigWaves() - P4.GetBigWaves()) * invXSizeInPolys;
+    const float DeltaBigWavesYDir_2 = (P2.GetBigWaves() - P4.GetBigWaves()) * invYSizeInPolys;
+
+    const float StartSmallWaves_2 = P4.GetSmallWaves();
+    const float DeltaSmallWavesXDir_2 = (P3.GetSmallWaves() - P4.GetSmallWaves()) * invXSizeInPolys;
+    const float DeltaSmallWavesYDir_2 = (P2.GetSmallWaves() - P4.GetSmallWaves()) * invYSizeInPolys;
+
+    uint8 Alpha;
+    float BaseTextureU, BaseTextureV;
+
+    switch (WaterLayer)
+    {
+    case WATERLAYER_MAIN:
+        BaseTextureU = MinX * 0.08f + TextureShiftU;
+        BaseTextureV = Y1 * 0.08f + TextureShiftV;
+        BaseTextureU = BaseTextureU - CMaths::Floor(BaseTextureU);
+        BaseTextureV = BaseTextureV - CMaths::Floor(BaseTextureV);
+        break;
+    case WATERLAYER_SECOND:
+        BaseTextureU = MinX * 0.04f + TextureShiftSecondU;
+        BaseTextureV = Y1 * 0.04f + TextureShiftSecondV;
+        BaseTextureU = BaseTextureU - CMaths::Floor(BaseTextureU);
+        BaseTextureV = BaseTextureV - CMaths::Floor(BaseTextureV);
+        break;
+    }
+
+    // Was FAKEMATCH #2712, accepted on class K's footing (#3296, 2026-11-20); EscapeWaveLocals is a guess: a stand-in
+    // for dead code that took the four Start*Waves locals' addresses, so that they escape and cl 13 keeps their copies
+    // (libGTASA's rows jump from 3495 to 3573 here, with no local declared in between).
+    if (0)
+    {
+        extern void EscapeWaveLocals(const float *, const float *, const float *, const float *);
+        EscapeWaveLocals(&StartBigWaves_1, &StartSmallWaves_1, &StartBigWaves_2, &StartSmallWaves_2);
+    }
+
+    const CVector CamPos = TheCamera.GetPosition();
+    int32 CalculatedCoorsX, CalculatedCoorsY;
+    float CalculatedCoorsZ, BigWaves, SmallWaves;
+
+    for (Int32 YLoop = 0; YLoop <= YSizeInPolys; YLoop++)
+    {
+        for (Int32 XLoop = 0; XLoop <= XSizeInPolys; XLoop++)
+        {
+            if (XLoop * invXSizeInPolys + YLoop * invYSizeInPolys < 1.0f)
+            {
+                CalculatedCoorsX = Corner1CoorsX + XLoop * DeltaCoorsXDir1X;
+                CalculatedCoorsY = Corner1CoorsY + YLoop * DeltaCoorsYDir1Y;
+                CalculatedCoorsZ = Corner1CoorsZ + XLoop * DeltaCoorsXDir1Z + YLoop * DeltaCoorsYDir1Z;
+                BigWaves = StartBigWaves_1 + XLoop * DeltaBigWavesXDir_1 + YLoop * DeltaBigWavesYDir_1;
+                SmallWaves = StartSmallWaves_1 + XLoop * DeltaSmallWavesXDir_1 + YLoop * DeltaSmallWavesYDir_1;
+            }
+            else
+            {
+                CalculatedCoorsX = Corner2CoorsX + (XSizeInPolys - XLoop) * DeltaCoorsXDir2X;
+                CalculatedCoorsY = Corner2CoorsY + (YSizeInPolys - YLoop) * DeltaCoorsYDir2Y;
+                CalculatedCoorsZ = Corner2CoorsZ + (XSizeInPolys - XLoop) * DeltaCoorsXDir2Z +
+                                   (YSizeInPolys - YLoop) * DeltaCoorsYDir2Z;
+                BigWaves = StartBigWaves_2 + (XSizeInPolys - XLoop) * DeltaBigWavesXDir_2 +
+                           (YSizeInPolys - YLoop) * DeltaBigWavesYDir_2;
+                SmallWaves = StartSmallWaves_2 + (XSizeInPolys - XLoop) * DeltaSmallWavesXDir_2 +
+                             (YSizeInPolys - YLoop) * DeltaSmallWavesYDir_2;
+            }
+
+            const float DistToCam = (CamPos - CVector(CalculatedCoorsX, CalculatedCoorsY, 0.0f)).Magnitude2D();
+            const float Amplitude = FindWaveMultiplierFromDistToCam(DistToCam);
+
+            float Shading, HighLight;
+
+            switch (WaterLayer)
+            {
+            case WATERLAYER_MAIN:
+                CalculateWavesForCoordinate(CalculatedCoorsX, CalculatedCoorsY, BigWaves * Amplitude,
+                                            SmallWaves * Amplitude, &CalculatedCoorsZ, &Shading, &HighLight,
+                                            &VecForWaterNormalCalculation);
+                RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStored],
+                                 BaseTextureU + XLoop * DeltaCoorsXDir1X * 0.08f);
+                RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStored],
+                                 BaseTextureV + YLoop * DeltaCoorsYDir1Y * 0.08f);
+                RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored], CalculatedCoorsX, CalculatedCoorsY,
+                                   CalculatedCoorsZ);
+                RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored], (UInt8)(Shading * WaterColor.red),
+                                    (UInt8)(Shading * WaterColor.green), (UInt8)(Shading * WaterColor.blue), AlphaMain);
+                TempColourBufferR[TempColourBufferIndex] = Shading * WaterColor.red;
+                TempColourBufferG[TempColourBufferIndex] = Shading * WaterColor.green;
+                TempColourBufferB[TempColourBufferIndex] = Shading * WaterColor.blue;
+                TempColourBufferIndex++;
+                break;
+            case WATERLAYER_SECOND:
+                RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStored],
+                                 BaseTextureU + XLoop * DeltaCoorsXDir1X * 0.04f);
+                RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStored],
+                                 BaseTextureV + YLoop * DeltaCoorsYDir1Y * 0.04f);
+                RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored],
+                                    TempColourBufferR[TempColourBufferIndex], TempColourBufferG[TempColourBufferIndex],
+                                    TempColourBufferB[TempColourBufferIndex], AlphaSecond);
+                TempColourBufferIndex++;
+                break;
+            }
+
+            // libGTASA's bSkipThis (WaterLevel.cpp:3677; Android's `bool bSkipThis;` at this spot): a static of this
+            // function, as its DIE comes ahead of the parameters (#3549), which clang folded, as nothing writes it. PC
+            // tests it (c278e0, ahead of HandleBeachToysStuff's statics)
+            static bool bSkipThis;
+
+            if (!bSkipThis)
+            {
+                if (YLoop != 0 && XLoop != 0)
+                {
+                    TempBufferRenderIndexList[TempBufferIndicesStored + 0] = TempBufferVerticesStored - XSizeInPolys - 2;
+                    TempBufferRenderIndexList[TempBufferIndicesStored + 1] = TempBufferVerticesStored - XSizeInPolys - 1;
+                    TempBufferRenderIndexList[TempBufferIndicesStored + 2] = TempBufferVerticesStored - 1;
+                    TempBufferIndicesStored += 3;
+                    TempBufferRenderIndexList[TempBufferIndicesStored + 0] = TempBufferVerticesStored;
+                    TempBufferRenderIndexList[TempBufferIndicesStored + 1] = TempBufferVerticesStored - XSizeInPolys - 1;
+                    TempBufferRenderIndexList[TempBufferIndicesStored + 2] = TempBufferVerticesStored - 1;
+                    TempBufferIndicesStored += 3;
+                }
+
+                TempBufferVerticesStored++;
+            }
+        }
+    }
+}
+
+void CWaterLevel::RenderFlatWaterRectangle(Int32 MinX, Int32 MaxX, Int32 Y1, Int32 Y2, CRenPar P1, CRenPar P2,
+                                           CRenPar P3, CRenPar P4)
+{
+    if (bSplitBigPolys)
+    {
+        if (MaxX - MinX > 168)
+        {
+            Int32 SplitX = (MinX + MaxX) / 2;
+            RenderFlatWaterRectangle(MinX, SplitX, Y1, Y2, P1, CRenPar::Interpolate(P1, P2, 0.5f), P3,
+                                     CRenPar::Interpolate(P3, P4, 0.5f));
+            RenderFlatWaterRectangle(SplitX, MaxX, Y1, Y2, CRenPar::Interpolate(P1, P2, 0.5f), P2,
+                                     CRenPar::Interpolate(P3, P4, 0.5f), P4);
+            return;
+        }
+
+        if (Y2 - Y1 > 168)
+        {
+            Int32 SplitY = (Y1 + Y2) / 2;
+            RenderFlatWaterRectangle(MinX, MaxX, Y1, SplitY, P1, P2, CRenPar::Interpolate(P1, P3, 0.5f),
+                                     CRenPar::Interpolate(P2, P4, 0.5f));
+            // The original passes P2 as the third corner (not P3): its tail-call loop carries the old P2 there.
+            RenderFlatWaterRectangle(MinX, MaxX, SplitY, Y2, CRenPar::Interpolate(P1, P3, 0.5f),
+                                     CRenPar::Interpolate(P2, P4, 0.5f), P2, P4);
+            return;
+        }
+    }
+
+    RenderFlatWaterRectangle_OneLayer(MinX, MaxX, Y1, Y2, P1, P2, P3, P4, WATERLAYER_MAIN);
+    RenderFlatWaterRectangle_OneLayer(MinX, MaxX, Y1, Y2, P1, P2, P3, P4, WATERLAYER_SECOND);
+}
+
+void CWaterLevel::RenderFlatWaterRectangle_OneLayer(Int32 MinX, Int32 MaxX, Int32 Y1, Int32 Y2, CRenPar P1, CRenPar P2,
+                                                    CRenPar P3, CRenPar P4, Int32 WaterLayer)
+{
+    float BaseTextureU, BaseTextureV;
+    float HeightOffset, DiffTexture;
+    uint8 Alpha;
+
+    if (TempBufferIndicesStored >= TEMPBUFFERINDEXSIZE - 6 || TempBufferVerticesStored >= TEMPBUFFERVERTSIZE - 4)
+    {
+        RenderAndEmptyRenderBuffer();
+    }
+
+    switch (WaterLayer)
+    {
+    case WATERLAYER_MAIN:
+        BaseTextureU = MinX * 0.08f + TextureShiftU;
+        BaseTextureV = Y1 * 0.08f + TextureShiftV;
+        BaseTextureU = BaseTextureU - CMaths::Floor(BaseTextureU);
+        BaseTextureV = BaseTextureV - CMaths::Floor(BaseTextureV);
+        DiffTexture = 0.08f;
+        Alpha = AlphaMain;
+        HeightOffset = 0.0f;
+        break;
+    case WATERLAYER_SECOND:
+        BaseTextureU = MinX * 0.04f + TextureShiftSecondU;
+        BaseTextureV = Y1 * 0.04f + TextureShiftSecondV;
+        BaseTextureU = BaseTextureU - CMaths::Floor(BaseTextureU);
+        BaseTextureV = BaseTextureV - CMaths::Floor(BaseTextureV);
+        DiffTexture = 0.04f;
+        Alpha = AlphaSecond;
+        HeightOffset = 0.0f;
+        break;
+    }
+
+    const int32 Try = 7;
+    BaseTextureU -= Try;
+    if (Y2 - Y1 > 0)
+        BaseTextureV -= Try;
+    else
+        BaseTextureV += Try;
+
+    const float Shading = 0.577f;
+
+    RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 0], BaseTextureU);
+    RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 0], BaseTextureV);
+    RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 0], MinX, Y1, P1.m_Z + HeightOffset);
+    RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 0], (UInt8)(WaterColor.red * Shading),
+                        (UInt8)(WaterColor.green * Shading), (UInt8)(WaterColor.blue * Shading), Alpha);
+
+    RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 1], BaseTextureU + (MaxX - MinX) * DiffTexture);
+    RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 1], BaseTextureV);
+    RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 1], MaxX, Y1, P2.m_Z + HeightOffset);
+    RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 1], (UInt8)(WaterColor.red * Shading),
+                        (UInt8)(WaterColor.green * Shading), (UInt8)(WaterColor.blue * Shading), Alpha);
+
+    RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 2], BaseTextureU);
+    RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 2], BaseTextureV + (Y2 - Y1) * DiffTexture);
+    RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 2], MinX, Y2, P3.m_Z + HeightOffset);
+    RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 2], (UInt8)(WaterColor.red * Shading),
+                        (UInt8)(WaterColor.green * Shading), (UInt8)(WaterColor.blue * Shading), Alpha);
+
+    RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 3], BaseTextureU + (MaxX - MinX) * DiffTexture);
+    RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 3], BaseTextureV + (Y2 - Y1) * DiffTexture);
+    RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 3], MaxX, Y2, P4.m_Z + HeightOffset);
+    RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 3], (UInt8)(WaterColor.red * Shading),
+                        (UInt8)(WaterColor.green * Shading), (UInt8)(WaterColor.blue * Shading), Alpha);
+
+    TempBufferRenderIndexList[TempBufferIndicesStored + 0] = TempBufferVerticesStored + 0;
+    TempBufferRenderIndexList[TempBufferIndicesStored + 1] = TempBufferVerticesStored + 1;
+    TempBufferRenderIndexList[TempBufferIndicesStored + 2] = TempBufferVerticesStored + 2;
+    TempBufferRenderIndexList[TempBufferIndicesStored + 3] = TempBufferVerticesStored + 3;
+    TempBufferRenderIndexList[TempBufferIndicesStored + 4] = TempBufferVerticesStored + 1;
+    TempBufferRenderIndexList[TempBufferIndicesStored + 5] = TempBufferVerticesStored + 2;
+
+    TempBufferVerticesStored += 4;
+    TempBufferIndicesStored += 6;
+}
+
+
+void CWaterLevel::SetCameraRange()
+{
+    CameraRangeMinX = 2 * (Int32)CMaths::Floor((TheCamera.GetPosition().x - DETAILEDWATERDIST) * 0.5f);
+    CameraRangeMaxX = 2 * (Int32)CMaths::Ceil((TheCamera.GetPosition().x + DETAILEDWATERDIST) * 0.5f);
+    CameraRangeMinY = 2 * (Int32)CMaths::Floor((TheCamera.GetPosition().y - DETAILEDWATERDIST) * 0.5f);
+    CameraRangeMaxY = 2 * (Int32)CMaths::Ceil((TheCamera.GetPosition().y + DETAILEDWATERDIST) * 0.5f);
 }
 
 
@@ -3058,6 +2471,33 @@ void CWaterLevel::SplitWaterTriangleAlongYLine(Int32 SplitY, Int32 X1, Int32 Y1,
     }
 }
 
+void CWaterLevel::SplitWaterRectangleAlongXLine(Int32 SplitX, Int32 MinX, Int32 MaxX, Int32 Y1, Int32 Y2, CRenPar P1,
+                                                CRenPar P2, CRenPar P3, CRenPar P4)
+{
+    float I = (float)(SplitX - MinX) / (float)(MaxX - MinX);
+
+    RenderWaterRectangle(MinX, SplitX, Y1, Y2, P1, CRenPar::Interpolate(P1, P2, I), P3,
+                         CRenPar::Interpolate(P3, P4, I));
+    RenderWaterRectangle(SplitX, MaxX, Y1, Y2, CRenPar::Interpolate(P1, P2, I), P2, CRenPar::Interpolate(P3, P4, I),
+                         P4);
+}
+
+inline void CWaterLevel::RenderAndEmptyRenderBuffer()
+{
+    if (TempBufferVerticesStored)
+    {
+        LittleTest();
+        if (RwIm3DTransform(TempVertexBuffer.m_3d, TempBufferVerticesStored, NULL, rwIM3D_VERTEXUV))
+        {
+            RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, TempBufferRenderIndexList, TempBufferIndicesStored);
+            RwIm3DEnd();
+        }
+    }
+
+    TempBufferVerticesStored = 0;
+    TempBufferIndicesStored = 0;
+}
+
 // nothing calls this copy (6ed6d0): RenderWaterRectangle and RenderHighDetailWaterRectangle have its body in place,
 // with CRenPar::Interpolate called out of line there. Defined after them, as Android has it, cl inlines it there before
 // compiling it (cost78=0), and leaves the Interpolates inside it as calls; defined before them, its cost with the
@@ -3071,6 +2511,131 @@ void CWaterLevel::SplitWaterRectangleAlongYLine(Int32 SplitY, Int32 MinX, Int32 
                          CRenPar::Interpolate(P2, P4, I));
     RenderWaterRectangle(MinX, MaxX, SplitY, Y2, CRenPar::Interpolate(P1, P3, I), CRenPar::Interpolate(P2, P4, I), P3,
                          P4);
+}
+
+// PC's differs from Android's in three orders the asm shows: the camera's two fields are cleared DistanceToWater
+// first (Android's chain stores HeightOfNearestWater first), NearestDistFound is updated before the corners are compared, and Dist2 is tested against Dist3 first
+void CWaterLevel::FindNearestWaterAndItsFlow()
+{
+    float TestX = TheCamera.GetPosition().x;
+    float TestY = TheCamera.GetPosition().y;
+    float NearestDistFound = 10000000.0f;
+    float NearestDistFoundIgnoringFlatWater = 10000000.0f;
+    float HeightOfNearestWaterIgnoringFlatWater = 0.0f;
+    float XDist, YDist, Distance;
+
+    if (TestX <= -3000.0f || TestX >= 3000.0f || TestY <= -3000.0f || TestY >= 3000.0f)
+    {
+        // A (U) form (was FAKEMATCH #3818, a `HeightOfNearestWater = DistanceToWater = 0.0f` chain): libGTASA's rows
+        // show one store a line, DistanceToWater's first (4293:29, the two merged into one strd), and no row for
+        // HeightOfNearestWater's. r15c compiles this and `HeightOfNearestWater = 0.0f;` to the same object (code, rows
+        // and DWARF byte for byte), as the load is forwarded from the store and the stores merged; under cl 13 the
+        // second 0.0f is 4 bytes off in the quad loop's x87 order (+2e1), and this matches (fmv)
+        TheCamera.DistanceToWater = 0.0f;
+        TheCamera.HeightOfNearestWater = TheCamera.DistanceToWater;
+
+        m_CurrentDesiredFlowX = m_CurrentDesiredFlowY = 0.0f;
+        return;
+    }
+
+    for (Int32 Quads = 0; Quads < m_nNumOfWaterQuads; Quads++)
+    {
+        if (TestX < m_aVertices[m_aQuads[Quads].Index1].m_X)
+        {
+            XDist = m_aVertices[m_aQuads[Quads].Index1].m_X - TestX;
+        }
+        else if (TestX > m_aVertices[m_aQuads[Quads].Index2].m_X)
+        {
+            XDist = TestX - m_aVertices[m_aQuads[Quads].Index2].m_X;
+        }
+        else
+        {
+            XDist = 0.0f;
+        }
+
+        if (TestY < m_aVertices[m_aQuads[Quads].Index1].m_Y)
+        {
+            YDist = m_aVertices[m_aQuads[Quads].Index1].m_Y - TestY;
+        }
+        else if (TestY > m_aVertices[m_aQuads[Quads].Index3].m_Y)
+        {
+            YDist = TestY - m_aVertices[m_aQuads[Quads].Index3].m_Y;
+        }
+        else
+        {
+            YDist = 0.0f;
+        }
+
+        Distance = CMaths::Sqrt(XDist * XDist + YDist * YDist);
+
+        if (Distance < NearestDistFoundIgnoringFlatWater)
+        {
+            if (m_aVertices[m_aQuads[Quads].Index1].m_P.m_BigWaves != 0.0f ||
+                m_aVertices[m_aQuads[Quads].Index1].m_P.m_SmallWaves != 0.0f ||
+                m_aVertices[m_aQuads[Quads].Index2].m_P.m_BigWaves != 0.0f ||
+                m_aVertices[m_aQuads[Quads].Index2].m_P.m_SmallWaves != 0.0f ||
+                m_aVertices[m_aQuads[Quads].Index3].m_P.m_BigWaves != 0.0f ||
+                m_aVertices[m_aQuads[Quads].Index3].m_P.m_SmallWaves != 0.0f ||
+                m_aVertices[m_aQuads[Quads].Index4].m_P.m_BigWaves != 0.0f ||
+                m_aVertices[m_aQuads[Quads].Index4].m_P.m_SmallWaves != 0.0f)
+            {
+                NearestDistFoundIgnoringFlatWater = Distance;
+                HeightOfNearestWaterIgnoringFlatWater = m_aVertices[m_aQuads[Quads].Index1].m_P.m_Z;
+            }
+        }
+
+        if (Distance < NearestDistFound)
+        {
+            NearestDistFound = Distance;
+            float Dist1 =
+                (TestX - m_aVertices[m_aQuads[Quads].Index1].m_X) * (TestX - m_aVertices[m_aQuads[Quads].Index1].m_X) +
+                (TestY - m_aVertices[m_aQuads[Quads].Index1].m_Y) * (TestY - m_aVertices[m_aQuads[Quads].Index1].m_Y);
+            float Dist2 =
+                (TestX - m_aVertices[m_aQuads[Quads].Index2].m_X) * (TestX - m_aVertices[m_aQuads[Quads].Index2].m_X) +
+                (TestY - m_aVertices[m_aQuads[Quads].Index2].m_Y) * (TestY - m_aVertices[m_aQuads[Quads].Index2].m_Y);
+            float Dist3 =
+                (TestX - m_aVertices[m_aQuads[Quads].Index3].m_X) * (TestX - m_aVertices[m_aQuads[Quads].Index3].m_X) +
+                (TestY - m_aVertices[m_aQuads[Quads].Index3].m_Y) * (TestY - m_aVertices[m_aQuads[Quads].Index3].m_Y);
+            float Dist4 =
+                (TestX - m_aVertices[m_aQuads[Quads].Index4].m_X) * (TestX - m_aVertices[m_aQuads[Quads].Index4].m_X) +
+                (TestY - m_aVertices[m_aQuads[Quads].Index4].m_Y) * (TestY - m_aVertices[m_aQuads[Quads].Index4].m_Y);
+
+            if (Dist1 < Dist2 && Dist1 < Dist3 && Dist1 < Dist4)
+            {
+                m_CurrentDesiredFlowX = m_aVertices[m_aQuads[Quads].Index1].m_P.GetFlowX();
+                m_CurrentDesiredFlowY = m_aVertices[m_aQuads[Quads].Index1].m_P.GetFlowY();
+            }
+            else if (Dist2 < Dist3 && Dist2 < Dist4)
+            {
+                m_CurrentDesiredFlowX = m_aVertices[m_aQuads[Quads].Index2].m_P.GetFlowX();
+                m_CurrentDesiredFlowY = m_aVertices[m_aQuads[Quads].Index2].m_P.GetFlowY();
+            }
+            else if (Dist3 < Dist4)
+            {
+                m_CurrentDesiredFlowX = m_aVertices[m_aQuads[Quads].Index3].m_P.GetFlowX();
+                m_CurrentDesiredFlowY = m_aVertices[m_aQuads[Quads].Index3].m_P.GetFlowY();
+            }
+            else
+            {
+                m_CurrentDesiredFlowX = m_aVertices[m_aQuads[Quads].Index4].m_P.GetFlowX();
+                m_CurrentDesiredFlowY = m_aVertices[m_aQuads[Quads].Index4].m_P.GetFlowY();
+            }
+        }
+    }
+
+    TheCamera.DistanceToWater = NearestDistFoundIgnoringFlatWater;
+    TheCamera.HeightOfNearestWater = HeightOfNearestWaterIgnoringFlatWater;
+}
+
+void CWaterLevel::RenderTransparentWater()
+{
+    if (!CGame::CanSeeWaterFromCurrArea())
+    {
+        return;
+    }
+
+    // unused: libGTASA's DWARF (4401, const 0)
+    bool bIgnorePosX = false, bIgnoreNegX = false, bIgnorePosY = false, bIgnoreNegY = false;
 }
 
 
@@ -3306,4 +2871,439 @@ void CWaterLevel::RenderBoatWakes()
     }
 
     RenderAndEmptyRenderBuffer();
+}
+
+void CWaterLevel::ChangeWaterConfiguration(Int32 NewWaterConfig)
+{
+    if (NewWaterConfig != m_nWaterConfiguration)
+    {
+        m_nWaterConfiguration = NewWaterConfig;
+        WaterLevelInitialise();
+    }
+}
+
+void CWaterLevel::SyncWater()
+{
+    m_nWaterTimeOffset = CTimer::GetTimeInMilliseconds();
+}
+
+bool CWaterLevel::GetGroundLevel(const CVector &pos, float *groundZ, ColData *pColData, float H)
+{
+    CColPoint TestColPoint;
+    CEntity *TestEntity;
+
+    if (CWorld::ProcessVerticalLine(pos + CVector(0.0f, 0.0f, H), -H, TestColPoint, TestEntity, true, false, false,
+                                    false, true, false, NULL))
+    {
+        *groundZ = TestColPoint.GetPosition().z;
+
+        if (pColData)
+        {
+            pColData->m_nSurfaceType = TestColPoint.GetSurfaceTypeB();
+            pColData->m_nPieceType = TestColPoint.GetPieceTypeB();
+        }
+
+        return true;
+    }
+
+    return false;
+}
+
+bool CWaterLevel::GetGroundLevel_WS(const CVector &pos, float *groundZ, ColData *pColData, float H)
+{
+    if (IsLocationOutOfWorldBounds_WS(pos, 0))
+    {
+        return false;
+    }
+
+    return GetGroundLevel(pos, groundZ, pColData, H);
+}
+
+bool CWaterLevel::IsLocationOutOfWorldBounds_WS(const CVector &pos, int32 nBorderValue)
+{
+    const int32 nSectorX = SECTOR_FROM_COORD(pos.x);
+    const int32 nSectorY = SECTOR_FROM_COORD(pos.y);
+
+    if (nSectorX < nBorderValue || nSectorX >= 120 - nBorderValue)
+    {
+        return true;
+    }
+
+    if (nSectorY < nBorderValue || nSectorY >= 120 - nBorderValue)
+    {
+        return true;
+    }
+
+    return false;
+}
+
+bool CWaterLevel::GetWaterDepth(const CVector &pos, float *pWaterDepth, float *pWaterZ, float *pGroundZ)
+{
+    float waterZ, groundZ;
+
+    if (GetWaterLevelNoWaves(pos.x, pos.y, pos.z, &waterZ, NULL, NULL))
+    {
+        if (!GetGroundLevel(pos, &groundZ, NULL, 30.0f))
+        {
+            groundZ = -100.0f;
+        }
+
+        if (pWaterDepth)
+        {
+            *pWaterDepth = waterZ - groundZ;
+        }
+
+        if (pWaterZ)
+        {
+            *pWaterZ = waterZ;
+        }
+
+        if (pGroundZ)
+        {
+            *pGroundZ = groundZ;
+        }
+
+        return true;
+    }
+
+    return false;
+}
+
+
+void CWaterLevel::SetUpWaterFog(Int32 minX, Int32 minY, Int32 maxX, Int32 maxY)
+{
+    if (!m_bWaterFog)
+        return;
+
+    if (gWaterFogIndex >= 70)
+        return;
+
+    CVector posPlayer = FindPlayerCoors();
+
+    float z;
+    float bigWaves, smallWaves;
+    bool ok = GetWaterLevelNoWaves(minX, minY, 0.0f, &z, &bigWaves, &smallWaves);
+
+    if (!ok)
+    {
+        z = 0.0f;
+    }
+    else if (bigWaves == 0.0f && smallWaves == 0.0f)
+    {
+        return;
+    }
+
+    // case3 first: cl sorts `case2 + case1 + case3` by symbol number (the first referred to is the lowest), and the
+    // original adds case2, case1, case3, so case3 was set before the other two. The bracketed fog top is the paren a
+    // named float local would also give: without it the fcomp waits out the fadd's latency, and the clears move ahead
+    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3818).
+    // libGTASA's DWARF declares case1, case2, case3 on consecutive lines (5185-5187); in that order
+    // cl 13 is 6 bytes off from +9c
+    Int32 case3 = 0;
+    Int32 case1 = 0;
+    Int32 case2 = 0;
+    if (posPlayer.z < (z + m_fWaterFogHeight))
+        case3 = 1;
+    if (posPlayer.x >= minX && posPlayer.x <= maxX)
+        case1 = 1;
+    if (posPlayer.y >= minY && posPlayer.y <= maxY)
+        case2 = 1;
+
+    if (case2 + case1 + case3 == 3)
+    {
+        gbPlayerIsInsideWaterFog = true;
+    }
+
+    ms_WaterFog.minX[gWaterFogIndex] = minX;
+    ms_WaterFog.minY[gWaterFogIndex] = minY;
+    ms_WaterFog.maxX[gWaterFogIndex] = maxX;
+    ms_WaterFog.maxY[gWaterFogIndex] = maxY;
+    ms_WaterFog.z[gWaterFogIndex] = z;
+    gWaterFogIndex++;
+}
+
+// unlike Android's, PC's inner loop has no n > 0 test around the buffer flush
+void CWaterLevel::RenderWaterFog()
+{
+    if (!m_bWaterFog || !m_bWaterFogScript)
+        return;
+
+    if (CWeather::UnderWaterness >= CPostEffects::GetWaterFXStartUnderWaterness())
+    {
+        gWaterFogIndex = 0;
+        return;
+    }
+
+    Int32 volumeDensity;
+
+    volumeDensity = CWeather::WaterFogFXControl * m_WaterFogDensity;
+
+    if (volumeDensity == 0)
+    {
+        gWaterFogIndex = 0;
+        return;
+    }
+
+    float fNextLayerHeightStep = m_fWaterFogHeight / volumeDensity;
+
+    Int32 numWaterFogVolumes = gWaterFogIndex;
+
+    gWaterFogIndex = 0;
+
+    if (gbPlayerIsInsideWaterFog)
+    {
+        fWaterFogInsideFader += m_fWaterFogInsideFadeSpeed * CTimer::GetTimeStep();
+        if (fWaterFogInsideFader > 1.0f)
+        {
+            fWaterFogInsideFader = 1.0f;
+        }
+        fWaterFogVolumeLeaveFadeWaitTimer = 40.0f;
+    }
+    else
+    {
+        fWaterFogVolumeLeaveFadeWaitTimer -= CTimer::GetTimeStep();
+        if (fWaterFogVolumeLeaveFadeWaitTimer <= 0.0f)
+        {
+            fWaterFogVolumeLeaveFadeWaitTimer = 0.0f;
+            fWaterFogInsideFader -= m_fWaterFogInsideFadeSpeed * CTimer::GetTimeStep();
+            if (fWaterFogInsideFader < 0.0f)
+            {
+                fWaterFogInsideFader = 0.0f;
+            }
+        }
+    }
+
+    gbPlayerIsInsideWaterFog = false;
+
+    if (fWaterFogInsideFader > 0.0f)
+    {
+        Int32 waterFogInsideAlpha = m_WaterFogInsideCol.alpha * fWaterFogInsideFader;
+
+        waterFogInsideAlpha = waterFogInsideAlpha * CWeather::WaterFogFXControl;
+
+        CPostEffects::ImmediateModeRenderStatesStore();
+        CPostEffects::ImmediateModeRenderStatesSet();
+
+        CPostEffects::DrawQuad(0.0f, 0.0f, RsGlobal.screenWidth, RsGlobal.screenHeight, m_WaterFogInsideCol.red,
+                               m_WaterFogInsideCol.green, m_WaterFogInsideCol.blue, waterFogInsideAlpha, NULL);
+
+        CPostEffects::ImmediateModeRenderStatesReStore();
+
+        if (fWaterFogInsideFader == 1.0f)
+            return;
+    }
+
+    CPostEffects::ImmediateModeRenderStatesStore();
+    CPostEffects::ImmediateModeRenderStatesSet();
+
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
+
+    Int32 n = 0;
+    RwUInt32 transformFlags = rwIM3D_VERTEXXYZ;
+    Int32 maxVertices = 2046;
+
+    const Int32 alpha = m_WaterFogCol.alpha;
+    volumeDensity = (1.0f - fWaterFogInsideFader) * volumeDensity;
+
+    for (Int32 i = 0; i < numWaterFogVolumes; i++)
+    {
+        Int32 minX = ms_WaterFog.minX[i];
+        Int32 minY = ms_WaterFog.minY[i];
+        Int32 maxX = ms_WaterFog.maxX[i];
+        Int32 maxY = ms_WaterFog.maxY[i];
+        float z = ms_WaterFog.z[i];
+
+        RwReal fx[6];
+        RwReal fy[6];
+
+        fx[0] = minX;
+        fy[0] = minY;
+
+        fx[1] = maxX;
+        fy[1] = minY;
+
+        fx[2] = maxX;
+        fy[2] = maxY;
+
+        fx[3] = minX;
+        fy[3] = minY;
+
+        fx[4] = maxX;
+        fy[4] = maxY;
+
+        fx[5] = minX;
+        fy[5] = maxY;
+
+        for (int32 d = 0; d < volumeDensity; d++)
+        {
+            for (int32 i = 0; i < 6; i++)
+            {
+                RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[n], fx[i], fy[i], z);
+                RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[n], m_WaterFogCol.red, m_WaterFogCol.green,
+                                    m_WaterFogCol.blue, alpha);
+                n++;
+
+                if (n == maxVertices)
+                {
+                    if (RwIm3DTransform(TempVertexBuffer.m_3d, maxVertices, NULL, transformFlags))
+                    {
+                        RwIm3DRenderPrimitive(rwPRIMTYPETRILIST);
+                        RwIm3DEnd();
+                    }
+                    n = 0;
+                }
+            }
+
+            z += fNextLayerHeightStep;
+        }
+    }
+
+    if (n > 0)
+    {
+        if (RwIm3DTransform(TempVertexBuffer.m_3d, n, NULL, transformFlags))
+        {
+            RwIm3DRenderPrimitive(rwPRIMTYPETRILIST);
+            RwIm3DEnd();
+        }
+    }
+
+    CPostEffects::ImmediateModeRenderStatesReStore();
+}
+
+void CWaterLevel::RenderShipsOnHorizon()
+{
+}
+
+void CWaterLevel::HandleBeachToysStuff()
+{
+    CVector PlayerPos = FindPlayerPed()->GetPosition();
+
+    // unused: libGTASA's DWARF lists it (6022) with prevBeachBallCreatedPos ahead of PlayerPos, which is declared
+    // earlier, so both are statics (a static's DIE comes before the plain locals')
+    static bool bIsFirstBall;
+    static CVector prevBeachBallCreatedPos = PlayerPos;
+}
+
+
+CObject *CWaterLevel::CreateBeachToy(const CVector &pos, eBeachToy beachToy)
+{
+    if (CObject::nNoTempObjects >= 150)
+        return NULL;
+
+    UInt16 ModelIndex = MI_BEACHBALL;
+    bool bObjectStatic = false;
+
+    switch (beachToy)
+    {
+    case BEACHTOY_BEACHTOWEL_ANY:
+    {
+        const int32 b = CGeneral::GetRandomNumber() & 7;
+        switch (b)
+        {
+        case 1:
+        case 7:
+            beachToy = BEACHTOY_BEACHTOWEL02;
+            break;
+        case 2:
+        case 6:
+            beachToy = BEACHTOY_BEACHTOWEL03;
+            break;
+        case 3:
+        case 5:
+            beachToy = BEACHTOY_BEACHTOWEL04;
+            break;
+        default:
+            beachToy = BEACHTOY_BEACHTOWEL01;
+            break;
+        }
+
+        if (CObject::nNoTempObjects >= 145)
+            return NULL;
+        break;
+    }
+    case BEACHTOY_LOUNGE_ANY:
+    {
+        const int32 l = CGeneral::GetRandomNumber() & 7;
+        switch (l)
+        {
+        case 1:
+        case 7:
+            beachToy = BEACHTOY_LOUNGE_WOOD_UP;
+            break;
+        case 3:
+        case 5:
+            beachToy = BEACHTOY_LOUNGE_WOOD_DN;
+            break;
+        case 2:  // the original's jump table has an entry for each case, so 2, 4 and 6 are listed
+        case 4:
+        case 6:
+            beachToy = BEACHTOY_LOUNGE_TOWEL_UP;
+            break;
+        default:
+            beachToy = BEACHTOY_LOUNGE_TOWEL_UP;
+            break;
+        }
+        break;
+    }
+    default:
+        break;
+    }
+
+    switch (beachToy)
+    {
+    case BEACHTOY_BEACHBALL:
+        ModelIndex = MI_BEACHBALL;
+        bObjectStatic = false;
+        break;
+    case BEACHTOY_LOUNGE_WOOD_UP:
+        ModelIndex = miLoungeWoodUp;
+        bObjectStatic = false;
+        break;
+    case BEACHTOY_LOUNGE_TOWEL_UP:
+        ModelIndex = miLoungeTowelUp;
+        bObjectStatic = false;
+        break;
+    case BEACHTOY_LOUNGE_WOOD_DN:
+        ModelIndex = miLoungeWoodDn;
+        bObjectStatic = false;
+        break;
+    case BEACHTOY_LOTION:
+        ModelIndex = miLotion;
+        bObjectStatic = true;
+        break;
+    case BEACHTOY_BEACHTOWEL01:
+        ModelIndex = MI_BEACHTOWEL01;
+        bObjectStatic = true;
+        break;
+    case BEACHTOY_BEACHTOWEL02:
+        ModelIndex = miBeachtowel02;
+        bObjectStatic = true;
+        break;
+    case BEACHTOY_BEACHTOWEL03:
+        ModelIndex = miBeachtowel03;
+        bObjectStatic = true;
+        break;
+    case BEACHTOY_BEACHTOWEL04:
+        ModelIndex = MI_BEACHTOWEL04;
+        bObjectStatic = true;
+        break;
+    }
+
+    CObject *pComponent = new CObject(ModelIndex, true);
+
+    if (!pComponent)
+        return NULL;
+
+    pComponent->SetPosition(pos);
+    pComponent->UpdateRwMatrix();
+    pComponent->m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
+    pComponent->SetTurnSpeed(0.0f, 0.0f, 0.0f);
+    pComponent->ObjectCreatedBy = TEMP_OBJECT;
+    pComponent->SetIsStatic(bObjectStatic);
+    CObject::nNoTempObjects++;
+    pComponent->m_nEndOfLifeTime = CTimer::GetTimeInMilliseconds() + 43200000;
+    CWorld::Add(pComponent);
+
+    return pComponent;
 }

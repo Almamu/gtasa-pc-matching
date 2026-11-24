@@ -212,6 +212,207 @@ RwRaster *CPostEffects::RasterCreatePostEffects(RwRect rect)
     return RwRasterCreate(rect.w, rect.h, RwRasterGetDepth(RwCameraGetRaster(Scene.camera)), rwRASTERTYPECAMERATEXTURE);
 }
 
+// PC's front buffer is the camera raster's size rounded up to the next power of two, where Android's is 64x64. The
+// quotients divide by rect.w and rect.h, not by w and h: cl converts each once and divides by its stack copy, as the
+// original does, where dividing by the float locals makes it take one reciprocal of each and multiply
+void CPostEffects::SetupBackBufferVertex()
+{
+    RwRect rect;
+    RwInt32 logWidth, logHeight;
+
+    rect.w = RwRasterGetWidth(RwCameraGetRaster(Scene.camera));
+    rect.h = RwRasterGetHeight(RwCameraGetRaster(Scene.camera));
+    logWidth = (RwUInt32)(log((float)rect.w) / log(2.0f));
+    rect.w = (RwUInt32)pow(2.0f, (float)(logWidth + 1));
+    logHeight = (RwUInt32)(log((float)rect.h) / log(2.0f));
+    rect.h = (RwUInt32)pow(2.0f, (float)(logHeight + 1));
+
+    if (pRasterFrontBuffer &&
+        (rect.w != RwRasterGetWidth(pRasterFrontBuffer) || rect.h != RwRasterGetHeight(pRasterFrontBuffer)))
+    {
+        RwRasterDestroy(pRasterFrontBuffer);
+        pRasterFrontBuffer = NULL;
+    }
+
+    if (!pRasterFrontBuffer)
+    {
+        rect.x = 0;
+        rect.y = 0;
+        pRasterFrontBuffer = RasterCreatePostEffects(rect);
+        if (!pRasterFrontBuffer)
+        {
+            printf("Error subrastering\n");
+            RwRasterDestroy(pRasterFrontBuffer);
+            pRasterFrontBuffer = NULL;
+        }
+    }
+
+    RwReal w = rect.w;
+    RwReal h = rect.h;
+    RwReal u, v, U, V;
+    V = (0.5f + h) / rect.h;
+    v = 0.5f / rect.h;
+    U = (w + 0.5f) / rect.w;
+    u = 0.5f / rect.w;
+    RwReal zero = 0.0f;
+
+    RwIm2DVertexSetScreenX(&pe_vertex[0], zero);
+    RwIm2DVertexSetScreenY(&pe_vertex[0], zero);
+    RwIm2DVertexSetScreenZ(&pe_vertex[0], RwIm2DGetNearScreenZ());
+    RwIm2DVertexSetRecipCameraZ(&pe_vertex[0], 1.0f / RwCameraGetNearClipPlane(Scene.camera));
+    RwIm2DVertexSetU(&pe_vertex[0], u, 1.0f / RwCameraGetNearClipPlane(Scene.camera));
+    RwIm2DVertexSetV(&pe_vertex[0], v, 1.0f / RwCameraGetNearClipPlane(Scene.camera));
+
+    RwIm2DVertexSetScreenX(&pe_vertex[1], zero);
+    RwIm2DVertexSetScreenY(&pe_vertex[1], h);
+    RwIm2DVertexSetScreenZ(&pe_vertex[1], RwIm2DGetNearScreenZ());
+    RwIm2DVertexSetRecipCameraZ(&pe_vertex[1], 1.0f / RwCameraGetNearClipPlane(Scene.camera));
+    RwIm2DVertexSetU(&pe_vertex[1], u, 1.0f / RwCameraGetNearClipPlane(Scene.camera));
+    RwIm2DVertexSetV(&pe_vertex[1], V, 1.0f / RwCameraGetNearClipPlane(Scene.camera));
+
+    RwIm2DVertexSetScreenX(&pe_vertex[2], w);
+    RwIm2DVertexSetScreenY(&pe_vertex[2], h);
+    RwIm2DVertexSetScreenZ(&pe_vertex[2], RwIm2DGetNearScreenZ());
+    RwIm2DVertexSetRecipCameraZ(&pe_vertex[2], 1.0f / RwCameraGetNearClipPlane(Scene.camera));
+    RwIm2DVertexSetU(&pe_vertex[2], U, 1.0f / RwCameraGetNearClipPlane(Scene.camera));
+    RwIm2DVertexSetV(&pe_vertex[2], V, 1.0f / RwCameraGetNearClipPlane(Scene.camera));
+
+    RwIm2DVertexSetScreenX(&pe_vertex[3], w);
+    RwIm2DVertexSetScreenY(&pe_vertex[3], zero);
+    RwIm2DVertexSetScreenZ(&pe_vertex[3], RwIm2DGetNearScreenZ());
+    RwIm2DVertexSetRecipCameraZ(&pe_vertex[3], 1.0f / RwCameraGetNearClipPlane(Scene.camera));
+    RwIm2DVertexSetU(&pe_vertex[3], U, 1.0f / RwCameraGetNearClipPlane(Scene.camera));
+    RwIm2DVertexSetV(&pe_vertex[3], v, 1.0f / RwCameraGetNearClipPlane(Scene.camera));
+
+    if (pRasterFrontBuffer)
+    {
+        ImmediateModeFilterStuffInitialize();
+        HeatHazeFXInit();
+    }
+}
+
+void CPostEffects::Initialise()
+{
+    SetupBackBufferVertex();
+    m_pGrainRaster = RwRasterCreate(256, 256, 32, rwRASTERTYPETEXTURE | rwRASTERFORMAT8888);
+    if (m_pGrainRaster)
+    {
+        RwUInt8 *pPixels = RwRasterLock(m_pGrainRaster, 0, rwRASTERLOCKWRITE);
+        for (Int32 i = 0; i < 256 * 256 * 4; i += 4)
+            pPixels[i] = pPixels[i + 1] = pPixels[i + 2] = pPixels[i + 3] = rand();
+        RwRasterUnlock(m_pGrainRaster);
+    }
+}
+
+void CPostEffects::Update()
+{
+    m_bRainEnable = CWeather::Rain > 0.0f;
+    if (!pRasterFrontBuffer)
+        SetupBackBufferVertex();
+}
+
+void CPostEffects::DoScreenModeDependentInitializations()
+{
+    ImmediateModeFilterStuffInitialize();
+    HeatHazeFXInit();
+}
+
+void CPostEffects::ImmediateModeFilterStuffInitialize()
+{
+    RwUInt8 r, g, b, a;
+
+    ms_imf.screenZ = RwIm2DGetNearScreenZ();
+    ms_imf.recipCameraZ = 1.0f / RwCameraGetNearClipPlane(Scene.camera);
+    ms_imf.uMinTri = 0.0f;
+    ms_imf.uMaxTri = 2.0f;
+    ms_imf.vMinTri = 0.0f;
+    ms_imf.vMaxTri = 2.0f;
+    ms_imf.pRasterDrawBuffer = pRasterFrontBuffer;
+    ms_imf.sizeDrawBufferX = RwRasterGetWidth(ms_imf.pRasterDrawBuffer);
+    ms_imf.sizeDrawBufferY = RwRasterGetHeight(ms_imf.pRasterDrawBuffer);
+
+    RwReal fScreenSizeX = (RwReal)ms_imf.sizeDrawBufferX;
+    RwReal fScreenSizeY = (RwReal)ms_imf.sizeDrawBufferY;
+    Int32 iScreenSizeX;
+    Int32 iScreenSizeY;
+
+    RwIm2DVertexSetScreenX(&ms_imf.triangle[0], 0.0f);
+    RwIm2DVertexSetScreenY(&ms_imf.triangle[0], 0.0f);
+    RwIm2DVertexSetScreenZ(&ms_imf.triangle[0], ms_imf.screenZ);
+    RwIm2DVertexSetU(&ms_imf.triangle[0], 0.0f, ms_imf.recipCameraZ);
+    RwIm2DVertexSetV(&ms_imf.triangle[0], 0.0f, ms_imf.recipCameraZ);
+    RwIm2DVertexSetRecipCameraZ(&ms_imf.triangle[0], ms_imf.recipCameraZ);
+
+    RwIm2DVertexSetScreenX(&ms_imf.triangle[1], 2.0f * fScreenSizeX);
+    RwIm2DVertexSetScreenY(&ms_imf.triangle[1], 0.0f);
+    RwIm2DVertexSetScreenZ(&ms_imf.triangle[1], ms_imf.screenZ);
+    RwIm2DVertexSetU(&ms_imf.triangle[1], 2.0f, ms_imf.recipCameraZ);
+    RwIm2DVertexSetV(&ms_imf.triangle[1], 0.0f, ms_imf.recipCameraZ);
+    RwIm2DVertexSetRecipCameraZ(&ms_imf.triangle[1], ms_imf.recipCameraZ);
+
+    RwIm2DVertexSetScreenX(&ms_imf.triangle[2], 0.0f);
+    RwIm2DVertexSetScreenY(&ms_imf.triangle[2], 2.0f * fScreenSizeY);
+    RwIm2DVertexSetScreenZ(&ms_imf.triangle[2], ms_imf.screenZ);
+    RwIm2DVertexSetU(&ms_imf.triangle[2], 0.0f, ms_imf.recipCameraZ);
+    RwIm2DVertexSetV(&ms_imf.triangle[2], 2.0f, ms_imf.recipCameraZ);
+    RwIm2DVertexSetRecipCameraZ(&ms_imf.triangle[2], ms_imf.recipCameraZ);
+
+    r = 0;
+    g = 200;
+    b = 0;
+    a = 255;
+
+    RwIm2DVertexSetScreenX(&ms_imf.quad[0], 0.0f);
+    RwIm2DVertexSetScreenY(&ms_imf.quad[0], 0.0f);
+    RwIm2DVertexSetScreenZ(&ms_imf.quad[0], ms_imf.screenZ);
+    RwIm2DVertexSetU(&ms_imf.quad[0], 0.0f, ms_imf.recipCameraZ);
+    RwIm2DVertexSetV(&ms_imf.quad[0], 0.0f, ms_imf.recipCameraZ);
+    RwIm2DVertexSetRecipCameraZ(&ms_imf.quad[0], ms_imf.recipCameraZ);
+    RwIm2DVertexSetIntRGBA(&ms_imf.quad[0], r, g, b, a);
+
+    RwIm2DVertexSetScreenX(&ms_imf.quad[1], 0.0f);
+    RwIm2DVertexSetScreenY(&ms_imf.quad[1], 0.0f);
+    RwIm2DVertexSetScreenZ(&ms_imf.quad[1], ms_imf.screenZ);
+    RwIm2DVertexSetU(&ms_imf.quad[1], 0.0f, ms_imf.recipCameraZ);
+    RwIm2DVertexSetV(&ms_imf.quad[1], 0.0f, ms_imf.recipCameraZ);
+    RwIm2DVertexSetRecipCameraZ(&ms_imf.quad[1], ms_imf.recipCameraZ);
+    RwIm2DVertexSetIntRGBA(&ms_imf.quad[1], r, g, b, a);
+
+    RwIm2DVertexSetScreenX(&ms_imf.quad[2], 0.0f);
+    RwIm2DVertexSetScreenY(&ms_imf.quad[2], 0.0f);
+    RwIm2DVertexSetScreenZ(&ms_imf.quad[2], ms_imf.screenZ);
+    RwIm2DVertexSetU(&ms_imf.quad[2], 0.0f, ms_imf.recipCameraZ);
+    RwIm2DVertexSetV(&ms_imf.quad[2], 0.0f, ms_imf.recipCameraZ);
+    RwIm2DVertexSetRecipCameraZ(&ms_imf.quad[2], ms_imf.recipCameraZ);
+    RwIm2DVertexSetIntRGBA(&ms_imf.quad[2], r, g, b, a);
+
+    RwIm2DVertexSetScreenX(&ms_imf.quad[3], 0.0f);
+    RwIm2DVertexSetScreenY(&ms_imf.quad[3], 0.0f);
+    RwIm2DVertexSetScreenZ(&ms_imf.quad[3], ms_imf.screenZ);
+    RwIm2DVertexSetU(&ms_imf.quad[3], 0.0f, ms_imf.recipCameraZ);
+    RwIm2DVertexSetV(&ms_imf.quad[3], 0.0f, ms_imf.recipCameraZ);
+    RwIm2DVertexSetRecipCameraZ(&ms_imf.quad[3], ms_imf.recipCameraZ);
+    RwIm2DVertexSetIntRGBA(&ms_imf.quad[3], r, g, b, a);
+
+    DrawQuadSetDefaultUVs();
+
+    RwRaster *pRaster = RwCameraGetRaster(Scene.camera);
+    iScreenSizeX = RwRasterGetWidth(pRaster);
+    iScreenSizeY = RwRasterGetHeight(pRaster);
+    RwInt32 logWidth, logHeight;
+    RwInt32 w;
+    RwInt32 h;
+    logWidth = (RwUInt32)(log((float)iScreenSizeX) / log(2.0f));
+    logHeight = (RwUInt32)(log((float)iScreenSizeY) / log(2.0f));
+    w = (RwUInt32)pow(2.0f, (float)(logWidth + 1));
+    h = (RwUInt32)pow(2.0f, (float)(logHeight + 1));
+
+    ms_imf.fFrontBufferU1 = 0.0f;
+    ms_imf.fFrontBufferV1 = 0.0f;
+    ms_imf.fFrontBufferU2 = (float)RsGlobal.screenWidth / (float)w;
+    ms_imf.fFrontBufferV2 = (float)RsGlobal.screenHeight / (float)h;
+}
+
 void CPostEffects::ImmediateModeRenderStatesStore()
 {
     RwRenderStateGet(rwRENDERSTATESRCBLEND, &ms_imf.blendSrc);
@@ -375,6 +576,320 @@ void CPostEffects::ScriptCCTVSwitch(bool n)
     m_bCCTV = n;
 }
 
+void CPostEffects::Render()
+{
+    if (m_bDisableAllPostEffect)
+        return;
+
+    RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void *)rwTEXTUREADDRESSCLAMP);
+    RwCameraEndUpdate(Scene.camera);
+    RwRasterPushContext(pRasterFrontBuffer);
+    RwRasterRenderFast(RwCameraGetRaster(Scene.camera), 0, 0);
+    RwRasterPopContext();
+    RsCameraBeginUpdate(Scene.camera);
+
+    static float extraMultiplierLocal = SCREEN_EXTRA_MULT_BASE_CAP;
+    static Int32 currentStrength;
+    float extraMultiplier = 1.0f;
+    float multiplier;
+
+    if (m_bFog)
+        Fog();
+
+    // RV: libGTASA declares col and col2 as CRGBAs (DWARF lines 2632 and 2636; Android's CRGBA col(...) and col2(...)
+    // from the PostFx colours); declared so, each calls PC's out-of-line CRGBA::CRGBA(r, g, b, a) (7170c0), and PC's
+    // function makes no such call, so PC's source didn't have them
+    RwRGBA col;
+    RwRGBA col2;
+    col.red = CTimeCycle::GetPostFx1Red();
+    col.green = CTimeCycle::GetPostFx1Green();
+    col.blue = CTimeCycle::GetPostFx1Blue();
+    col.alpha = CTimeCycle::GetPostFx1Alpha();
+    col2.red = CTimeCycle::GetPostFx2Red();
+    col2.green = CTimeCycle::GetPostFx2Green();
+    col2.blue = CTimeCycle::GetPostFx2Blue();
+    col2.alpha = CTimeCycle::GetPostFx2Alpha();
+    // RV: libGTASA declares unused CRGBA fogcol (DWARF line 2640); declared, it calls PC's out-of-line
+    // CRGBA::CRGBA(r, g, b, a) (7170c0), and PC's code here makes no such call, so PC's source didn't have it
+
+    if (m_bNightVision)
+    {
+        col.red = 64;
+        col.green = 64;
+        col.blue = 64;
+        col2.red = 64;
+        col2.green = 64;
+        col2.blue = 64;
+    }
+    if (m_bInfraredVision)
+    {
+        col.red = 64;
+        col.green = 64;
+        col.blue = 64;
+        col2.red = 64;
+        col2.green = 64;
+        col2.blue = 64;
+    }
+
+    col.red *= gfLaRiotsLightMult;
+    col.green *= gfLaRiotsLightMult;
+    col.blue *= gfLaRiotsLightMult;
+
+    if (FindPlayerPed())
+    {
+        float extraMultiplierChangeRate = SCREEN_EXTRA_MULT_CHANGE_RATE * CTimer::GetTimeStep();
+        if (CMaths::Abs(FindPlayerPed()->GetLightingFromCol(false) - extraMultiplierLocal) <
+            extraMultiplierChangeRate)
+            extraMultiplierLocal = FindPlayerPed()->GetLightingFromCol(false);
+        else if (FindPlayerPed()->GetLightingFromCol(false) > extraMultiplierLocal)
+            extraMultiplierLocal += extraMultiplierChangeRate;
+        else
+            extraMultiplierLocal -= extraMultiplierChangeRate;
+
+        if (extraMultiplierLocal > SCREEN_EXTRA_MULT_BASE_CAP)
+            extraMultiplierLocal = SCREEN_EXTRA_MULT_BASE_CAP;
+        extraMultiplier =
+            SCREEN_EXTRA_MULT_BASE_MULT * (1.0f - extraMultiplierLocal / SCREEN_EXTRA_MULT_BASE_CAP) + 1.0f;
+    }
+
+    multiplier = m_colour1Multiplier * extraMultiplier;
+    col.red = MAX(MIN(multiplier * col.red, 255.0f), 0.0f);
+    col.green = MAX(MIN(multiplier * col.green, 255.0f), 0.0f);
+    col.blue = MAX(MIN(multiplier * col.blue, 255.0f), 0.0f);
+    multiplier = m_colour2Multiplier * extraMultiplier;
+    col2.red = MAX(MIN(multiplier * col2.red, 255.0f), 0.0f);
+    col2.green = MAX(MIN(multiplier * col2.green, 255.0f), 0.0f);
+    col2.blue = MAX(MIN(multiplier * col2.blue, 255.0f), 0.0f);
+
+    col.red = MAX(MIN(col.red, 255.0f), 0.0f);
+    col.green = MAX(MIN(col.green, 255.0f), 0.0f);
+    col.blue = MAX(MIN(col.blue, 255.0f), 0.0f);
+    col2.red = MAX(MIN(col2.red, 255.0f), 0.0f);
+    col2.green = MAX(MIN(col2.green, 255.0f), 0.0f);
+    col2.blue = MAX(MIN(col2.blue, 255.0f), 0.0f);
+
+    if (m_bColorEnable)
+        ColourFilter(col, col2);
+
+    if (m_bDarknessFilter && !m_bNightVision && !m_bInfraredVision)
+    {
+        DarknessFilter(m_DarknessFilterAlpha);
+        Radiosity(m_DarknessFilterRadiosityIntensityLimit, 0, 2, 255);
+    }
+
+    if (m_bSpeedFXTestMode)
+        SpeedFXManualSpeedForThisFrame(1.0f);
+
+    if (m_bSpeedFX && m_bSpeedFXUserFlag && m_bSpeedFXUserFlagCurrentFrame)
+    {
+        CVehicle *pVehicle = FindPlayerVehicle();
+        bool bUseSpeedFX = true;
+
+        if (m_fSpeedFXManualSpeedCurrentFrame == 0.0f)
+        {
+            if (pVehicle)
+            {
+                Int32 vehicleType = pVehicle->GetVehicleType();
+                if (vehicleType == VEHICLE_TYPE_PLANE || vehicleType == VEHICLE_TYPE_HELI ||
+                    vehicleType == VEHICLE_TYPE_BOAT || vehicleType == VEHICLE_TYPE_TRAIN)
+                    bUseSpeedFX = false;
+                else if (vehicleType == VEHICLE_TYPE_CAR)
+                {
+                    CAutomobile *pCar = (CAutomobile *)pVehicle;
+                    if ((pVehicle->hFlagsLocal & HF_NOS_INSTALLED) && pCar->m_fTyreTemp < 0.0)
+                    {
+                        float fFwdSpeed = DotProduct(pCar->m_vecMoveSpeed, pCar->GetMatrix().GetForward());
+                        if (fFwdSpeed > 0.2f)
+                        {
+                            fFwdSpeed = fFwdSpeed * (pCar->GetGasPedal() + 1.0f) * 2.0f;
+                            if (fFwdSpeed > 1.0f)
+                                fFwdSpeed = 1.0f;
+                            SpeedFXManualSpeedForThisFrame(fFwdSpeed);
+                            goto manualSpeed;
+                        }
+                    }
+                }
+            }
+            else
+                bUseSpeedFX = false;
+            if (CCutsceneMgr::IsCutsceneRunning())
+                bUseSpeedFX = false;
+            if (bUseSpeedFX)
+                SpeedFX(FindPlayerSpeed().Magnitude());
+        }
+        else
+        {
+        manualSpeed:
+            SpeedFX(m_fSpeedFXManualSpeedCurrentFrame);
+        }
+    }
+
+    m_fSpeedFXManualSpeedCurrentFrame = 0.0f;
+    m_bSpeedFXUserFlagCurrentFrame = true;
+    m_bInCutscene = false;
+    if (CCutsceneMgr::IsCutsceneRunning() || CCutsceneMgr::IsCutsceneProcessing())
+        m_bInCutscene = true;
+
+    if (m_bNightVision)
+    {
+        if (!m_bInCutscene)
+        {
+            NightVision(m_NightVisionMainCol);
+            Grain(m_NightVisionGrainStrength, true);
+        }
+    }
+    else
+        m_fNightVisionSwitchOnFXCount = m_fNightVisionSwitchOnFXTime;
+
+    if (m_bInfraredVision && !m_bInCutscene)
+    {
+        InfraredVision(m_InfraredVisionCol, m_InfraredVisionMainCol);
+        Grain(m_InfraredVisionGrainStrength, true);
+    }
+
+    if (m_bRadiosity && !m_bDarknessFilter)
+    {
+        if (!m_bRadiosityBypassTimeCycleIntensityLimit)
+            Radiosity(CTimeCycle::GetHighLightMinIntensity(), m_RadiosityFilterPasses, m_RadiosityRenderPasses,
+                      m_RadiosityIntensity);
+        else
+            Radiosity(m_RadiosityIntensityLimit, m_RadiosityFilterPasses, m_RadiosityRenderPasses,
+                      m_RadiosityIntensity);
+    }
+
+    if (m_bRainEnable || currentStrength)
+    {
+        if (currentStrength < CWeather::Rain * 128.0f)
+            currentStrength++;
+        if (currentStrength > CWeather::Rain * 128.0f)
+            currentStrength--;
+        currentStrength = currentStrength < 0 ? 0 : currentStrength;
+        if (!CCullZones::CamNoRain() && !CCullZones::PlayerNoRain() && CWeather::UnderWaterness <= 0.0f &&
+            CGame::currArea == 0 && TheCamera.GetPosition().z <= 900.0f)
+            Grain(currentStrength / 4, true);
+    }
+
+    if (m_bGrainEnable)
+        Grain(m_grainStrength, true);
+
+    if (m_bHeatHazeFX || CWeather::HeatHaze > 0.0f || g_fxMan.m_foundHeatHazeInfo ||
+        CWeather::UnderWaterness >= GetWaterFXStartUnderWaterness())
+    {
+        if (m_bHeatHazeFX)
+            HeatHazeFX(1.0f, false);
+        else if (CWeather::UnderWaterness >= GetWaterFXStartUnderWaterness())
+            HeatHazeFX(1.0f, false);
+        else if (CWeather::HeatHaze > 0.0f)
+            HeatHazeFX(CWeather::HeatHazeFXControl, false);
+        else if (g_fxMan.m_foundHeatHazeInfo)
+            HeatHazeFX(1.0f, true);
+    }
+
+    static float gfWaterGreen;
+    float fWaterGreenMax = 24.0f;
+
+    if (m_waterEnable || CWeather::UnderWaterness >= GetWaterFXStartUnderWaterness())
+    {
+        float fDarknessMult = 1.0f;
+
+        if (m_bWaterDepthDarkness)
+        {
+            float fCurrentDepth = CWeather::WaterDepth;
+            if (fCurrentDepth > m_fWaterFullDarknessDepth)
+                fCurrentDepth = m_fWaterFullDarknessDepth;
+
+            fDarknessMult = 1.0f - fCurrentDepth / m_fWaterFullDarknessDepth;
+        }
+
+        RwRGBA col;
+        float fXoffsetFactor = 1.0f;
+        Int32 r = m_waterCol.red;
+        Int32 g = m_waterCol.green;
+        Int32 b = m_waterCol.blue;
+
+        Int32 plusR = 184;
+        Int32 plusG = 184 + gfWaterGreen;
+        Int32 plusB = 184;
+
+        r += plusR;
+        if (r > 255)
+            r = 255;
+        g += plusG;
+        if (g > 255)
+            g = 255;
+        b += plusB;
+        if (b > 255)
+            b = 255;
+
+        col.red = (float)r * fDarknessMult;
+        col.green = (float)g * fDarknessMult;
+        col.blue = (float)b * fDarknessMult;
+
+        gfWaterGreen += CTimer::GetTimeStep();
+        if (gfWaterGreen > fWaterGreenMax)
+            gfWaterGreen = fWaterGreenMax;
+
+        fXoffsetFactor = gfWaterGreen / fWaterGreenMax;
+
+        UnderWaterRipple(col, m_xoffset * fXoffsetFactor * (RsGlobal.screenWidth / 640.0f),
+                         m_yoffset * (RsGlobal.screenHeight / 448.0f), m_waterStrength, m_waterSpeed, m_waterFreq);
+    }
+    else
+        gfWaterGreen = 0.0f;
+
+    if (m_bCCTV)
+        CCTV();
+
+    static bool8 m_SavePhotoInGallery;
+    static bool8 done_wait_one_frame;
+    if (CWeapon::ms_bTakePhoto && FrontEndMenuManager.m_field5f)
+    {
+        CWeapon::ms_bTakePhoto = false;
+        m_bSavePhotoFromScript = false;
+    }
+    if (done_wait_one_frame == false)
+    {
+        if (CWeapon::ms_bTakePhoto)
+        {
+            if (FrontEndMenuManager.m_PrefsSavePhotosToGallery)
+                m_SavePhotoInGallery = true;
+            done_wait_one_frame = true;
+        }
+    }
+    else if (CWeapon::ms_bTakePhoto)
+    {
+        done_wait_one_frame = false;
+        CTimer::Suspend();
+        if (m_SavePhotoInGallery)
+        {
+            CVisibilityPlugins::RenderWeaponPedsForPC();
+            CVisibilityPlugins::ResetWeaponPedsForPC();
+            CFileMgr::SetDirMyDocuments();
+            uint32 file_count = 1;
+            sprintf(gString, "Gallery\\gallery%d.jpg", file_count);
+            // the file is opened in the `while` test, as libGTASA has it: fp's declaration line (DWARF 3106) has no
+            // code, and both of the loop's fopen calls sit on the test's row (3107:18, the test at :5)
+            FILE *fp;
+            while ((fp = fopen(gString, "r")))
+            {
+                file_count++;
+                sprintf(gString, "Gallery\\gallery%d.jpg", file_count);
+                fclose(fp);
+            }
+            JPegCompressScreenToFile(TheCamera, gString);
+            CFileMgr::SetDir("");
+        }
+        CTimer::Resume();
+        if (!FrontEndMenuManager.m_field33)
+        {
+            CSpecialFX::TriggerCameraFlash();
+        }
+        m_SavePhotoInGallery = false;
+        CWeapon::ms_bTakePhoto = false;
+        m_bSavePhotoFromScript = false;
+    }
+}
+
 void CPostEffects::NightVision(RwRGBA colour)
 {
     RwRaster *pDrawBuffer = ms_imf.pRasterDrawBuffer;
@@ -409,6 +924,47 @@ void CPostEffects::NightVisionSetLights()
 {
     if (m_bNightVision && !m_bInCutscene)
         SetLightsForNightVision();
+}
+
+void CPostEffects::InfraredVision(RwRGBA colour, RwRGBA colourMain)
+{
+    RwRaster *pDrawBuffer = ms_imf.pRasterDrawBuffer;
+
+    ImmediateModeRenderStatesStore();
+    ImmediateModeRenderStatesSet();
+
+    RwUInt8 r, g, b, a;
+    RwReal shift = m_fInfraredVisionFilterRadius;
+
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDONE);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
+
+    r = colour.red;
+    g = colour.green;
+    b = colour.blue;
+    a = 255;
+
+    for (Int32 i = 0; i < 4; i++)
+    {
+        DrawQuadSetUVs(ms_imf.fFrontBufferU1, ms_imf.fFrontBufferV1, ms_imf.fFrontBufferU2, ms_imf.fFrontBufferV1,
+                       ms_imf.fFrontBufferU2, ms_imf.fFrontBufferV2, ms_imf.fFrontBufferU1, ms_imf.fFrontBufferV2);
+        float n = i + 1;
+        float m = shift * 100.0f;
+        DrawQuad(-m * n, -m * n, m * n * 2.0f + RsGlobal.screenWidth, m * n * 2.0f + RsGlobal.screenHeight, r, g, b, a,
+                 ms_imf.pRasterDrawBuffer);
+    }
+
+    r = 255;
+    g = 64;
+    b = 255;
+
+    DrawQuadSetDefaultUVs();
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDZERO);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDSRCCOLOR);
+    DrawQuad(0.0f, 0.0f, RsGlobal.screenWidth, RsGlobal.screenHeight, r, g, b, a, NULL);
+    ImmediateModeRenderStatesReStore();
+
+    SetFilterMainColour(pDrawBuffer, colourMain);
 }
 
 void CPostEffects::InfraredVisionSetLightsForHeatObjects()
@@ -1020,6 +1576,65 @@ void CPostEffects::CCTV()
     ImmediateModeRenderStatesReStore();
 }
 
+void CPostEffects::Fog()
+{
+    RwRaster *pRaster = RwTextureGetRaster(CClouds::ms_vc.pTexture[CClouds::V_CLOUD_TEXTURE_1]);
+
+    ImmediateModeRenderStatesStore();
+    ImmediateModeRenderStatesSet();
+    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERLINEAR);
+
+    float cx = RsGlobal.screenWidth * 0.5f;
+    float cy = RsGlobal.screenHeight * 0.5f;
+    float sx = RsGlobal.screenWidth / 1.5f;
+    float sy = RsGlobal.screenHeight / 1.5f;
+    float fAlpha = 11.0f;  // unused (libGTASA's DWARF declares it, its location list 11.0f from here on)
+    float fSpeed = FindPlayerSpeed().Magnitude();
+    float fFadeSpeed;  // unused: the DWARF has it with no location (libGTASA inlines GetTimeStep at the += line)
+    float fMaxMoveRadius = 160.0f;
+
+    if (fSpeed > 0.06f)
+    {
+        gfFogRadius += CTimer::GetTimeStep() * 0.25f;
+        if (gfFogRadius > fMaxMoveRadius)
+            gfFogRadius = fMaxMoveRadius;
+    }
+    else
+    {
+        gfFogRadius -= CTimer::GetTimeStep() * 0.25f;
+        if (gfFogRadius < 0.0f)
+            gfFogRadius = 0.0f;
+    }
+
+    Int32 alpha = 11;
+    Int32 r = CTimeCycle::GetFogRed(), g = CTimeCycle::GetFogGreen(), b = CTimeCycle::GetFogBlue();
+    Int32 fxLoop = 10;
+
+    for (Int32 i = 0; i < fxLoop; i++)
+    {
+        float radX = cx * 0.5f + gfFogRadius;
+        float radY = cy * 0.5f + gfFogRadius;
+        float n = DEGTORAD(i * 36.0f + gfFogAngle);
+        float x = cx + radX * CMaths::Cos(n);
+        float y = cy + radY * CMaths::Sin(n);
+        DrawQuad(x - sx * 0.5f, y - sy * 0.5f, sx, sy, r, g, b, alpha, pRaster);
+    }
+
+    for (Int32 i = 0; i < fxLoop; i++)
+    {
+        float radX = cx * 0.7f + gfFogRadius;
+        float radY = cy * 0.7f + gfFogRadius;
+        float n = DEGTORAD(-(i * 36.0f + gfFogAngle));
+        float x = cx + radX * CMaths::Cos(n);
+        float y = cy + radY * CMaths::Sin(n);
+        DrawQuad(x - sx * 0.5f, y - sy * 0.5f, sx, sy, r, g, b, alpha, pRaster);
+    }
+
+    gfFogAngle += CTimer::GetTimeStep() / 6.0f;
+
+    ImmediateModeRenderStatesReStore();
+}
+
 void CPostEffects::SpeedFX(float speed)
 {
     bool bDrawFXAsStrips = true;  // unused: libGTASA's DWARF (5923, const 1)
@@ -1342,619 +1957,4 @@ void CPostEffects::UnderWaterRipple(RwRGBA col, float xoffset, float yoffset, in
 
 void CPostEffects::UnderWaterRippleFadeToFX()
 {
-}
-
-void CPostEffects::ImmediateModeFilterStuffInitialize()
-{
-    RwUInt8 r, g, b, a;
-
-    ms_imf.screenZ = RwIm2DGetNearScreenZ();
-    ms_imf.recipCameraZ = 1.0f / RwCameraGetNearClipPlane(Scene.camera);
-    ms_imf.uMinTri = 0.0f;
-    ms_imf.uMaxTri = 2.0f;
-    ms_imf.vMinTri = 0.0f;
-    ms_imf.vMaxTri = 2.0f;
-    ms_imf.pRasterDrawBuffer = pRasterFrontBuffer;
-    ms_imf.sizeDrawBufferX = RwRasterGetWidth(ms_imf.pRasterDrawBuffer);
-    ms_imf.sizeDrawBufferY = RwRasterGetHeight(ms_imf.pRasterDrawBuffer);
-
-    RwReal fScreenSizeX = (RwReal)ms_imf.sizeDrawBufferX;
-    RwReal fScreenSizeY = (RwReal)ms_imf.sizeDrawBufferY;
-    Int32 iScreenSizeX;
-    Int32 iScreenSizeY;
-
-    RwIm2DVertexSetScreenX(&ms_imf.triangle[0], 0.0f);
-    RwIm2DVertexSetScreenY(&ms_imf.triangle[0], 0.0f);
-    RwIm2DVertexSetScreenZ(&ms_imf.triangle[0], ms_imf.screenZ);
-    RwIm2DVertexSetU(&ms_imf.triangle[0], 0.0f, ms_imf.recipCameraZ);
-    RwIm2DVertexSetV(&ms_imf.triangle[0], 0.0f, ms_imf.recipCameraZ);
-    RwIm2DVertexSetRecipCameraZ(&ms_imf.triangle[0], ms_imf.recipCameraZ);
-
-    RwIm2DVertexSetScreenX(&ms_imf.triangle[1], 2.0f * fScreenSizeX);
-    RwIm2DVertexSetScreenY(&ms_imf.triangle[1], 0.0f);
-    RwIm2DVertexSetScreenZ(&ms_imf.triangle[1], ms_imf.screenZ);
-    RwIm2DVertexSetU(&ms_imf.triangle[1], 2.0f, ms_imf.recipCameraZ);
-    RwIm2DVertexSetV(&ms_imf.triangle[1], 0.0f, ms_imf.recipCameraZ);
-    RwIm2DVertexSetRecipCameraZ(&ms_imf.triangle[1], ms_imf.recipCameraZ);
-
-    RwIm2DVertexSetScreenX(&ms_imf.triangle[2], 0.0f);
-    RwIm2DVertexSetScreenY(&ms_imf.triangle[2], 2.0f * fScreenSizeY);
-    RwIm2DVertexSetScreenZ(&ms_imf.triangle[2], ms_imf.screenZ);
-    RwIm2DVertexSetU(&ms_imf.triangle[2], 0.0f, ms_imf.recipCameraZ);
-    RwIm2DVertexSetV(&ms_imf.triangle[2], 2.0f, ms_imf.recipCameraZ);
-    RwIm2DVertexSetRecipCameraZ(&ms_imf.triangle[2], ms_imf.recipCameraZ);
-
-    r = 0;
-    g = 200;
-    b = 0;
-    a = 255;
-
-    RwIm2DVertexSetScreenX(&ms_imf.quad[0], 0.0f);
-    RwIm2DVertexSetScreenY(&ms_imf.quad[0], 0.0f);
-    RwIm2DVertexSetScreenZ(&ms_imf.quad[0], ms_imf.screenZ);
-    RwIm2DVertexSetU(&ms_imf.quad[0], 0.0f, ms_imf.recipCameraZ);
-    RwIm2DVertexSetV(&ms_imf.quad[0], 0.0f, ms_imf.recipCameraZ);
-    RwIm2DVertexSetRecipCameraZ(&ms_imf.quad[0], ms_imf.recipCameraZ);
-    RwIm2DVertexSetIntRGBA(&ms_imf.quad[0], r, g, b, a);
-
-    RwIm2DVertexSetScreenX(&ms_imf.quad[1], 0.0f);
-    RwIm2DVertexSetScreenY(&ms_imf.quad[1], 0.0f);
-    RwIm2DVertexSetScreenZ(&ms_imf.quad[1], ms_imf.screenZ);
-    RwIm2DVertexSetU(&ms_imf.quad[1], 0.0f, ms_imf.recipCameraZ);
-    RwIm2DVertexSetV(&ms_imf.quad[1], 0.0f, ms_imf.recipCameraZ);
-    RwIm2DVertexSetRecipCameraZ(&ms_imf.quad[1], ms_imf.recipCameraZ);
-    RwIm2DVertexSetIntRGBA(&ms_imf.quad[1], r, g, b, a);
-
-    RwIm2DVertexSetScreenX(&ms_imf.quad[2], 0.0f);
-    RwIm2DVertexSetScreenY(&ms_imf.quad[2], 0.0f);
-    RwIm2DVertexSetScreenZ(&ms_imf.quad[2], ms_imf.screenZ);
-    RwIm2DVertexSetU(&ms_imf.quad[2], 0.0f, ms_imf.recipCameraZ);
-    RwIm2DVertexSetV(&ms_imf.quad[2], 0.0f, ms_imf.recipCameraZ);
-    RwIm2DVertexSetRecipCameraZ(&ms_imf.quad[2], ms_imf.recipCameraZ);
-    RwIm2DVertexSetIntRGBA(&ms_imf.quad[2], r, g, b, a);
-
-    RwIm2DVertexSetScreenX(&ms_imf.quad[3], 0.0f);
-    RwIm2DVertexSetScreenY(&ms_imf.quad[3], 0.0f);
-    RwIm2DVertexSetScreenZ(&ms_imf.quad[3], ms_imf.screenZ);
-    RwIm2DVertexSetU(&ms_imf.quad[3], 0.0f, ms_imf.recipCameraZ);
-    RwIm2DVertexSetV(&ms_imf.quad[3], 0.0f, ms_imf.recipCameraZ);
-    RwIm2DVertexSetRecipCameraZ(&ms_imf.quad[3], ms_imf.recipCameraZ);
-    RwIm2DVertexSetIntRGBA(&ms_imf.quad[3], r, g, b, a);
-
-    DrawQuadSetDefaultUVs();
-
-    RwRaster *pRaster = RwCameraGetRaster(Scene.camera);
-    iScreenSizeX = RwRasterGetWidth(pRaster);
-    iScreenSizeY = RwRasterGetHeight(pRaster);
-    RwInt32 logWidth, logHeight;
-    RwInt32 w;
-    RwInt32 h;
-    logWidth = (RwUInt32)(log((float)iScreenSizeX) / log(2.0f));
-    logHeight = (RwUInt32)(log((float)iScreenSizeY) / log(2.0f));
-    w = (RwUInt32)pow(2.0f, (float)(logWidth + 1));
-    h = (RwUInt32)pow(2.0f, (float)(logHeight + 1));
-
-    ms_imf.fFrontBufferU1 = 0.0f;
-    ms_imf.fFrontBufferV1 = 0.0f;
-    ms_imf.fFrontBufferU2 = (float)RsGlobal.screenWidth / (float)w;
-    ms_imf.fFrontBufferV2 = (float)RsGlobal.screenHeight / (float)h;
-}
-
-void CPostEffects::InfraredVision(RwRGBA colour, RwRGBA colourMain)
-{
-    RwRaster *pDrawBuffer = ms_imf.pRasterDrawBuffer;
-
-    ImmediateModeRenderStatesStore();
-    ImmediateModeRenderStatesSet();
-
-    RwUInt8 r, g, b, a;
-    RwReal shift = m_fInfraredVisionFilterRadius;
-
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDONE);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
-
-    r = colour.red;
-    g = colour.green;
-    b = colour.blue;
-    a = 255;
-
-    for (Int32 i = 0; i < 4; i++)
-    {
-        DrawQuadSetUVs(ms_imf.fFrontBufferU1, ms_imf.fFrontBufferV1, ms_imf.fFrontBufferU2, ms_imf.fFrontBufferV1,
-                       ms_imf.fFrontBufferU2, ms_imf.fFrontBufferV2, ms_imf.fFrontBufferU1, ms_imf.fFrontBufferV2);
-        float n = i + 1;
-        float m = shift * 100.0f;
-        DrawQuad(-m * n, -m * n, m * n * 2.0f + RsGlobal.screenWidth, m * n * 2.0f + RsGlobal.screenHeight, r, g, b, a,
-                 ms_imf.pRasterDrawBuffer);
-    }
-
-    r = 255;
-    g = 64;
-    b = 255;
-
-    DrawQuadSetDefaultUVs();
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDZERO);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDSRCCOLOR);
-    DrawQuad(0.0f, 0.0f, RsGlobal.screenWidth, RsGlobal.screenHeight, r, g, b, a, NULL);
-    ImmediateModeRenderStatesReStore();
-
-    SetFilterMainColour(pDrawBuffer, colourMain);
-}
-
-void CPostEffects::Fog()
-{
-    RwRaster *pRaster = RwTextureGetRaster(CClouds::ms_vc.pTexture[CClouds::V_CLOUD_TEXTURE_1]);
-
-    ImmediateModeRenderStatesStore();
-    ImmediateModeRenderStatesSet();
-    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERLINEAR);
-
-    float cx = RsGlobal.screenWidth * 0.5f;
-    float cy = RsGlobal.screenHeight * 0.5f;
-    float sx = RsGlobal.screenWidth / 1.5f;
-    float sy = RsGlobal.screenHeight / 1.5f;
-    float fAlpha = 11.0f;  // unused (libGTASA's DWARF declares it, its location list 11.0f from here on)
-    float fSpeed = FindPlayerSpeed().Magnitude();
-    float fFadeSpeed;  // unused: the DWARF has it with no location (libGTASA inlines GetTimeStep at the += line)
-    float fMaxMoveRadius = 160.0f;
-
-    if (fSpeed > 0.06f)
-    {
-        gfFogRadius += CTimer::GetTimeStep() * 0.25f;
-        if (gfFogRadius > fMaxMoveRadius)
-            gfFogRadius = fMaxMoveRadius;
-    }
-    else
-    {
-        gfFogRadius -= CTimer::GetTimeStep() * 0.25f;
-        if (gfFogRadius < 0.0f)
-            gfFogRadius = 0.0f;
-    }
-
-    Int32 alpha = 11;
-    Int32 r = CTimeCycle::GetFogRed(), g = CTimeCycle::GetFogGreen(), b = CTimeCycle::GetFogBlue();
-    Int32 fxLoop = 10;
-
-    for (Int32 i = 0; i < fxLoop; i++)
-    {
-        float radX = cx * 0.5f + gfFogRadius;
-        float radY = cy * 0.5f + gfFogRadius;
-        float n = DEGTORAD(i * 36.0f + gfFogAngle);
-        float x = cx + radX * CMaths::Cos(n);
-        float y = cy + radY * CMaths::Sin(n);
-        DrawQuad(x - sx * 0.5f, y - sy * 0.5f, sx, sy, r, g, b, alpha, pRaster);
-    }
-
-    for (Int32 i = 0; i < fxLoop; i++)
-    {
-        float radX = cx * 0.7f + gfFogRadius;
-        float radY = cy * 0.7f + gfFogRadius;
-        float n = DEGTORAD(-(i * 36.0f + gfFogAngle));
-        float x = cx + radX * CMaths::Cos(n);
-        float y = cy + radY * CMaths::Sin(n);
-        DrawQuad(x - sx * 0.5f, y - sy * 0.5f, sx, sy, r, g, b, alpha, pRaster);
-    }
-
-    gfFogAngle += CTimer::GetTimeStep() / 6.0f;
-
-    ImmediateModeRenderStatesReStore();
-}
-
-// PC's front buffer is the camera raster's size rounded up to the next power of two, where Android's is 64x64. The
-// quotients divide by rect.w and rect.h, not by w and h: cl converts each once and divides by its stack copy, as the
-// original does, where dividing by the float locals makes it take one reciprocal of each and multiply
-void CPostEffects::SetupBackBufferVertex()
-{
-    RwRect rect;
-    RwInt32 logWidth, logHeight;
-
-    rect.w = RwRasterGetWidth(RwCameraGetRaster(Scene.camera));
-    rect.h = RwRasterGetHeight(RwCameraGetRaster(Scene.camera));
-    logWidth = (RwUInt32)(log((float)rect.w) / log(2.0f));
-    rect.w = (RwUInt32)pow(2.0f, (float)(logWidth + 1));
-    logHeight = (RwUInt32)(log((float)rect.h) / log(2.0f));
-    rect.h = (RwUInt32)pow(2.0f, (float)(logHeight + 1));
-
-    if (pRasterFrontBuffer &&
-        (rect.w != RwRasterGetWidth(pRasterFrontBuffer) || rect.h != RwRasterGetHeight(pRasterFrontBuffer)))
-    {
-        RwRasterDestroy(pRasterFrontBuffer);
-        pRasterFrontBuffer = NULL;
-    }
-
-    if (!pRasterFrontBuffer)
-    {
-        rect.x = 0;
-        rect.y = 0;
-        pRasterFrontBuffer = RasterCreatePostEffects(rect);
-        if (!pRasterFrontBuffer)
-        {
-            printf("Error subrastering\n");
-            RwRasterDestroy(pRasterFrontBuffer);
-            pRasterFrontBuffer = NULL;
-        }
-    }
-
-    RwReal w = rect.w;
-    RwReal h = rect.h;
-    RwReal u, v, U, V;
-    V = (0.5f + h) / rect.h;
-    v = 0.5f / rect.h;
-    U = (w + 0.5f) / rect.w;
-    u = 0.5f / rect.w;
-    RwReal zero = 0.0f;
-
-    RwIm2DVertexSetScreenX(&pe_vertex[0], zero);
-    RwIm2DVertexSetScreenY(&pe_vertex[0], zero);
-    RwIm2DVertexSetScreenZ(&pe_vertex[0], RwIm2DGetNearScreenZ());
-    RwIm2DVertexSetRecipCameraZ(&pe_vertex[0], 1.0f / RwCameraGetNearClipPlane(Scene.camera));
-    RwIm2DVertexSetU(&pe_vertex[0], u, 1.0f / RwCameraGetNearClipPlane(Scene.camera));
-    RwIm2DVertexSetV(&pe_vertex[0], v, 1.0f / RwCameraGetNearClipPlane(Scene.camera));
-
-    RwIm2DVertexSetScreenX(&pe_vertex[1], zero);
-    RwIm2DVertexSetScreenY(&pe_vertex[1], h);
-    RwIm2DVertexSetScreenZ(&pe_vertex[1], RwIm2DGetNearScreenZ());
-    RwIm2DVertexSetRecipCameraZ(&pe_vertex[1], 1.0f / RwCameraGetNearClipPlane(Scene.camera));
-    RwIm2DVertexSetU(&pe_vertex[1], u, 1.0f / RwCameraGetNearClipPlane(Scene.camera));
-    RwIm2DVertexSetV(&pe_vertex[1], V, 1.0f / RwCameraGetNearClipPlane(Scene.camera));
-
-    RwIm2DVertexSetScreenX(&pe_vertex[2], w);
-    RwIm2DVertexSetScreenY(&pe_vertex[2], h);
-    RwIm2DVertexSetScreenZ(&pe_vertex[2], RwIm2DGetNearScreenZ());
-    RwIm2DVertexSetRecipCameraZ(&pe_vertex[2], 1.0f / RwCameraGetNearClipPlane(Scene.camera));
-    RwIm2DVertexSetU(&pe_vertex[2], U, 1.0f / RwCameraGetNearClipPlane(Scene.camera));
-    RwIm2DVertexSetV(&pe_vertex[2], V, 1.0f / RwCameraGetNearClipPlane(Scene.camera));
-
-    RwIm2DVertexSetScreenX(&pe_vertex[3], w);
-    RwIm2DVertexSetScreenY(&pe_vertex[3], zero);
-    RwIm2DVertexSetScreenZ(&pe_vertex[3], RwIm2DGetNearScreenZ());
-    RwIm2DVertexSetRecipCameraZ(&pe_vertex[3], 1.0f / RwCameraGetNearClipPlane(Scene.camera));
-    RwIm2DVertexSetU(&pe_vertex[3], U, 1.0f / RwCameraGetNearClipPlane(Scene.camera));
-    RwIm2DVertexSetV(&pe_vertex[3], v, 1.0f / RwCameraGetNearClipPlane(Scene.camera));
-
-    if (pRasterFrontBuffer)
-    {
-        ImmediateModeFilterStuffInitialize();
-        HeatHazeFXInit();
-    }
-}
-
-void CPostEffects::Initialise()
-{
-    SetupBackBufferVertex();
-    m_pGrainRaster = RwRasterCreate(256, 256, 32, rwRASTERTYPETEXTURE | rwRASTERFORMAT8888);
-    if (m_pGrainRaster)
-    {
-        RwUInt8 *pPixels = RwRasterLock(m_pGrainRaster, 0, rwRASTERLOCKWRITE);
-        for (Int32 i = 0; i < 256 * 256 * 4; i += 4)
-            pPixels[i] = pPixels[i + 1] = pPixels[i + 2] = pPixels[i + 3] = rand();
-        RwRasterUnlock(m_pGrainRaster);
-    }
-}
-
-void CPostEffects::Update()
-{
-    m_bRainEnable = CWeather::Rain > 0.0f;
-    if (!pRasterFrontBuffer)
-        SetupBackBufferVertex();
-}
-
-void CPostEffects::DoScreenModeDependentInitializations()
-{
-    ImmediateModeFilterStuffInitialize();
-    HeatHazeFXInit();
-}
-
-void CPostEffects::Render()
-{
-    if (m_bDisableAllPostEffect)
-        return;
-
-    RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void *)rwTEXTUREADDRESSCLAMP);
-    RwCameraEndUpdate(Scene.camera);
-    RwRasterPushContext(pRasterFrontBuffer);
-    RwRasterRenderFast(RwCameraGetRaster(Scene.camera), 0, 0);
-    RwRasterPopContext();
-    RsCameraBeginUpdate(Scene.camera);
-
-    static float extraMultiplierLocal = SCREEN_EXTRA_MULT_BASE_CAP;
-    static Int32 currentStrength;
-    float extraMultiplier = 1.0f;
-    float multiplier;
-
-    if (m_bFog)
-        Fog();
-
-    // RV: libGTASA declares col and col2 as CRGBAs (DWARF lines 2632 and 2636; Android's CRGBA col(...) and col2(...)
-    // from the PostFx colours); declared so, each calls PC's out-of-line CRGBA::CRGBA(r, g, b, a) (7170c0), and PC's
-    // function makes no such call, so PC's source didn't have them
-    RwRGBA col;
-    RwRGBA col2;
-    col.red = CTimeCycle::GetPostFx1Red();
-    col.green = CTimeCycle::GetPostFx1Green();
-    col.blue = CTimeCycle::GetPostFx1Blue();
-    col.alpha = CTimeCycle::GetPostFx1Alpha();
-    col2.red = CTimeCycle::GetPostFx2Red();
-    col2.green = CTimeCycle::GetPostFx2Green();
-    col2.blue = CTimeCycle::GetPostFx2Blue();
-    col2.alpha = CTimeCycle::GetPostFx2Alpha();
-    // RV: libGTASA declares unused CRGBA fogcol (DWARF line 2640); declared, it calls PC's out-of-line
-    // CRGBA::CRGBA(r, g, b, a) (7170c0), and PC's code here makes no such call, so PC's source didn't have it
-
-    if (m_bNightVision)
-    {
-        col.red = 64;
-        col.green = 64;
-        col.blue = 64;
-        col2.red = 64;
-        col2.green = 64;
-        col2.blue = 64;
-    }
-    if (m_bInfraredVision)
-    {
-        col.red = 64;
-        col.green = 64;
-        col.blue = 64;
-        col2.red = 64;
-        col2.green = 64;
-        col2.blue = 64;
-    }
-
-    col.red *= gfLaRiotsLightMult;
-    col.green *= gfLaRiotsLightMult;
-    col.blue *= gfLaRiotsLightMult;
-
-    if (FindPlayerPed())
-    {
-        float extraMultiplierChangeRate = SCREEN_EXTRA_MULT_CHANGE_RATE * CTimer::GetTimeStep();
-        if (CMaths::Abs(FindPlayerPed()->GetLightingFromCol(false) - extraMultiplierLocal) <
-            extraMultiplierChangeRate)
-            extraMultiplierLocal = FindPlayerPed()->GetLightingFromCol(false);
-        else if (FindPlayerPed()->GetLightingFromCol(false) > extraMultiplierLocal)
-            extraMultiplierLocal += extraMultiplierChangeRate;
-        else
-            extraMultiplierLocal -= extraMultiplierChangeRate;
-
-        if (extraMultiplierLocal > SCREEN_EXTRA_MULT_BASE_CAP)
-            extraMultiplierLocal = SCREEN_EXTRA_MULT_BASE_CAP;
-        extraMultiplier =
-            SCREEN_EXTRA_MULT_BASE_MULT * (1.0f - extraMultiplierLocal / SCREEN_EXTRA_MULT_BASE_CAP) + 1.0f;
-    }
-
-    multiplier = m_colour1Multiplier * extraMultiplier;
-    col.red = MAX(MIN(multiplier * col.red, 255.0f), 0.0f);
-    col.green = MAX(MIN(multiplier * col.green, 255.0f), 0.0f);
-    col.blue = MAX(MIN(multiplier * col.blue, 255.0f), 0.0f);
-    multiplier = m_colour2Multiplier * extraMultiplier;
-    col2.red = MAX(MIN(multiplier * col2.red, 255.0f), 0.0f);
-    col2.green = MAX(MIN(multiplier * col2.green, 255.0f), 0.0f);
-    col2.blue = MAX(MIN(multiplier * col2.blue, 255.0f), 0.0f);
-
-    col.red = MAX(MIN(col.red, 255.0f), 0.0f);
-    col.green = MAX(MIN(col.green, 255.0f), 0.0f);
-    col.blue = MAX(MIN(col.blue, 255.0f), 0.0f);
-    col2.red = MAX(MIN(col2.red, 255.0f), 0.0f);
-    col2.green = MAX(MIN(col2.green, 255.0f), 0.0f);
-    col2.blue = MAX(MIN(col2.blue, 255.0f), 0.0f);
-
-    if (m_bColorEnable)
-        ColourFilter(col, col2);
-
-    if (m_bDarknessFilter && !m_bNightVision && !m_bInfraredVision)
-    {
-        DarknessFilter(m_DarknessFilterAlpha);
-        Radiosity(m_DarknessFilterRadiosityIntensityLimit, 0, 2, 255);
-    }
-
-    if (m_bSpeedFXTestMode)
-        SpeedFXManualSpeedForThisFrame(1.0f);
-
-    if (m_bSpeedFX && m_bSpeedFXUserFlag && m_bSpeedFXUserFlagCurrentFrame)
-    {
-        CVehicle *pVehicle = FindPlayerVehicle();
-        bool bUseSpeedFX = true;
-
-        if (m_fSpeedFXManualSpeedCurrentFrame == 0.0f)
-        {
-            if (pVehicle)
-            {
-                Int32 vehicleType = pVehicle->GetVehicleType();
-                if (vehicleType == VEHICLE_TYPE_PLANE || vehicleType == VEHICLE_TYPE_HELI ||
-                    vehicleType == VEHICLE_TYPE_BOAT || vehicleType == VEHICLE_TYPE_TRAIN)
-                    bUseSpeedFX = false;
-                else if (vehicleType == VEHICLE_TYPE_CAR)
-                {
-                    CAutomobile *pCar = (CAutomobile *)pVehicle;
-                    if ((pVehicle->hFlagsLocal & HF_NOS_INSTALLED) && pCar->m_fTyreTemp < 0.0)
-                    {
-                        float fFwdSpeed = DotProduct(pCar->m_vecMoveSpeed, pCar->GetMatrix().GetForward());
-                        if (fFwdSpeed > 0.2f)
-                        {
-                            fFwdSpeed = fFwdSpeed * (pCar->GetGasPedal() + 1.0f) * 2.0f;
-                            if (fFwdSpeed > 1.0f)
-                                fFwdSpeed = 1.0f;
-                            SpeedFXManualSpeedForThisFrame(fFwdSpeed);
-                            goto manualSpeed;
-                        }
-                    }
-                }
-            }
-            else
-                bUseSpeedFX = false;
-            if (CCutsceneMgr::IsCutsceneRunning())
-                bUseSpeedFX = false;
-            if (bUseSpeedFX)
-                SpeedFX(FindPlayerSpeed().Magnitude());
-        }
-        else
-        {
-        manualSpeed:
-            SpeedFX(m_fSpeedFXManualSpeedCurrentFrame);
-        }
-    }
-
-    m_fSpeedFXManualSpeedCurrentFrame = 0.0f;
-    m_bSpeedFXUserFlagCurrentFrame = true;
-    m_bInCutscene = false;
-    if (CCutsceneMgr::IsCutsceneRunning() || CCutsceneMgr::IsCutsceneProcessing())
-        m_bInCutscene = true;
-
-    if (m_bNightVision)
-    {
-        if (!m_bInCutscene)
-        {
-            NightVision(m_NightVisionMainCol);
-            Grain(m_NightVisionGrainStrength, true);
-        }
-    }
-    else
-        m_fNightVisionSwitchOnFXCount = m_fNightVisionSwitchOnFXTime;
-
-    if (m_bInfraredVision && !m_bInCutscene)
-    {
-        InfraredVision(m_InfraredVisionCol, m_InfraredVisionMainCol);
-        Grain(m_InfraredVisionGrainStrength, true);
-    }
-
-    if (m_bRadiosity && !m_bDarknessFilter)
-    {
-        if (!m_bRadiosityBypassTimeCycleIntensityLimit)
-            Radiosity(CTimeCycle::GetHighLightMinIntensity(), m_RadiosityFilterPasses, m_RadiosityRenderPasses,
-                      m_RadiosityIntensity);
-        else
-            Radiosity(m_RadiosityIntensityLimit, m_RadiosityFilterPasses, m_RadiosityRenderPasses,
-                      m_RadiosityIntensity);
-    }
-
-    if (m_bRainEnable || currentStrength)
-    {
-        if (currentStrength < CWeather::Rain * 128.0f)
-            currentStrength++;
-        if (currentStrength > CWeather::Rain * 128.0f)
-            currentStrength--;
-        currentStrength = currentStrength < 0 ? 0 : currentStrength;
-        if (!CCullZones::CamNoRain() && !CCullZones::PlayerNoRain() && CWeather::UnderWaterness <= 0.0f &&
-            CGame::currArea == 0 && TheCamera.GetPosition().z <= 900.0f)
-            Grain(currentStrength / 4, true);
-    }
-
-    if (m_bGrainEnable)
-        Grain(m_grainStrength, true);
-
-    if (m_bHeatHazeFX || CWeather::HeatHaze > 0.0f || g_fxMan.m_foundHeatHazeInfo ||
-        CWeather::UnderWaterness >= GetWaterFXStartUnderWaterness())
-    {
-        if (m_bHeatHazeFX)
-            HeatHazeFX(1.0f, false);
-        else if (CWeather::UnderWaterness >= GetWaterFXStartUnderWaterness())
-            HeatHazeFX(1.0f, false);
-        else if (CWeather::HeatHaze > 0.0f)
-            HeatHazeFX(CWeather::HeatHazeFXControl, false);
-        else if (g_fxMan.m_foundHeatHazeInfo)
-            HeatHazeFX(1.0f, true);
-    }
-
-    static float gfWaterGreen;
-    float fWaterGreenMax = 24.0f;
-
-    if (m_waterEnable || CWeather::UnderWaterness >= GetWaterFXStartUnderWaterness())
-    {
-        float fDarknessMult = 1.0f;
-
-        if (m_bWaterDepthDarkness)
-        {
-            float fCurrentDepth = CWeather::WaterDepth;
-            if (fCurrentDepth > m_fWaterFullDarknessDepth)
-                fCurrentDepth = m_fWaterFullDarknessDepth;
-
-            fDarknessMult = 1.0f - fCurrentDepth / m_fWaterFullDarknessDepth;
-        }
-
-        RwRGBA col;
-        float fXoffsetFactor = 1.0f;
-        Int32 r = m_waterCol.red;
-        Int32 g = m_waterCol.green;
-        Int32 b = m_waterCol.blue;
-
-        Int32 plusR = 184;
-        Int32 plusG = 184 + gfWaterGreen;
-        Int32 plusB = 184;
-
-        r += plusR;
-        if (r > 255)
-            r = 255;
-        g += plusG;
-        if (g > 255)
-            g = 255;
-        b += plusB;
-        if (b > 255)
-            b = 255;
-
-        col.red = (float)r * fDarknessMult;
-        col.green = (float)g * fDarknessMult;
-        col.blue = (float)b * fDarknessMult;
-
-        gfWaterGreen += CTimer::GetTimeStep();
-        if (gfWaterGreen > fWaterGreenMax)
-            gfWaterGreen = fWaterGreenMax;
-
-        fXoffsetFactor = gfWaterGreen / fWaterGreenMax;
-
-        UnderWaterRipple(col, m_xoffset * fXoffsetFactor * (RsGlobal.screenWidth / 640.0f),
-                         m_yoffset * (RsGlobal.screenHeight / 448.0f), m_waterStrength, m_waterSpeed, m_waterFreq);
-    }
-    else
-        gfWaterGreen = 0.0f;
-
-    if (m_bCCTV)
-        CCTV();
-
-    static bool8 m_SavePhotoInGallery;
-    static bool8 done_wait_one_frame;
-    if (CWeapon::ms_bTakePhoto && FrontEndMenuManager.m_field5f)
-    {
-        CWeapon::ms_bTakePhoto = false;
-        m_bSavePhotoFromScript = false;
-    }
-    if (done_wait_one_frame == false)
-    {
-        if (CWeapon::ms_bTakePhoto)
-        {
-            if (FrontEndMenuManager.m_PrefsSavePhotosToGallery)
-                m_SavePhotoInGallery = true;
-            done_wait_one_frame = true;
-        }
-    }
-    else if (CWeapon::ms_bTakePhoto)
-    {
-        done_wait_one_frame = false;
-        CTimer::Suspend();
-        if (m_SavePhotoInGallery)
-        {
-            CVisibilityPlugins::RenderWeaponPedsForPC();
-            CVisibilityPlugins::ResetWeaponPedsForPC();
-            CFileMgr::SetDirMyDocuments();
-            uint32 file_count = 1;
-            sprintf(gString, "Gallery\\gallery%d.jpg", file_count);
-            // the file is opened in the `while` test, as libGTASA has it: fp's declaration line (DWARF 3106) has no
-            // code, and both of the loop's fopen calls sit on the test's row (3107:18, the test at :5)
-            FILE *fp;
-            while ((fp = fopen(gString, "r")))
-            {
-                file_count++;
-                sprintf(gString, "Gallery\\gallery%d.jpg", file_count);
-                fclose(fp);
-            }
-            JPegCompressScreenToFile(TheCamera, gString);
-            CFileMgr::SetDir("");
-        }
-        CTimer::Resume();
-        if (!FrontEndMenuManager.m_field33)
-        {
-            CSpecialFX::TriggerCameraFlash();
-        }
-        m_SavePhotoInGallery = false;
-        CWeapon::ms_bTakePhoto = false;
-        m_bSavePhotoFromScript = false;
-    }
 }

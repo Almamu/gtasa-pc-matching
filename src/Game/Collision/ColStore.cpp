@@ -39,66 +39,122 @@ static CVector gCollisionPosn;
 static bool gCheckCollisionPosn;
 static int32 entityAreaCode;
 
+void CColStore::Initialise()
+{
+    CRect worldBB(-3000.0f, -3000.0f, 3000.0f, 3000.0f);
+
+    gCheckCollisionPosn = false;
+    if (ms_pColPool == NULL)
+        ms_pColPool = new CPool<ColDef, ColDef>(NUM_COL_SLOTS, "CollisionFiles");
+
+    AddColSlot("generic");
+
+    ms_pQuadTree = new CQuadTreeNode(worldBB, 3);
+}
+
+void CColStore::Shutdown()
+{
+    for (int32 i = 0; i < GetSize(); i++)
+    {
+        if (IsValidSlot(i))
+            RemoveColSlot(i);
+    }
+
+    delete ms_pColPool;
+    ms_pColPool = NULL;
+
+    delete ms_pQuadTree;
+    ms_pQuadTree = NULL;
+}
+
+// CColTrianglePlane, Android's ColTriangle.cpp: this binary has it here, after ColStore.cpp's inline copies
+void CColTrianglePlane::Set(const CollisionVector *aVectors, CColTriangle &tri)
+{
+    CVector normal;
+    float normalOffset;
+
+    CVector vec1, vec2, vec3;
+    DecompressTranslationVector(vec1, aVectors[tri.m_nIndex1]);
+    DecompressTranslationVector(vec2, aVectors[tri.m_nIndex2]);
+    DecompressTranslationVector(vec3, aVectors[tri.m_nIndex3]);
+
+    normal = CrossProduct(vec3 - vec1, vec2 - vec1);
+    normal.Normalise();
+
+    // compressed, and the plane's offset worked out from the compressed normal, not from normal itself
+    m_compressedNormal.x = CompressNormalFloat(normal.x);
+    m_compressedNormal.y = CompressNormalFloat(normal.y);
+    m_compressedNormal.z = CompressNormalFloat(normal.z);
+    GetNormal(normal);
+    normalOffset = DotProduct(vec1, normal);
+    m_compressedNormalOffset = CompressTranslationFloat(normalOffset);
+
+    if (ABS(normal.x) > ABS(normal.y) && ABS(normal.x) > ABS(normal.z))
+    {
+        if (normal.x > 0.0f)
+            m_nPrincipalAxis = COLTRIANGLE_AXIS_POSX;
+        else
+            m_nPrincipalAxis = COLTRIANGLE_AXIS_NEGX;
+    }
+    else if (ABS(normal.y) > ABS(normal.z))
+    {
+        if (normal.y > 0.0f)
+            m_nPrincipalAxis = COLTRIANGLE_AXIS_POSY;
+        else
+            m_nPrincipalAxis = COLTRIANGLE_AXIS_NEGY;
+    }
+    else
+    {
+        if (normal.z > 0.0f)
+            m_nPrincipalAxis = COLTRIANGLE_AXIS_POSZ;
+        else
+            m_nPrincipalAxis = COLTRIANGLE_AXIS_NEGZ;
+    }
+}
+
+// Equivalent: the crack moved it, and only the forms it reassembled differ
+int32 CColStore::AddColSlot(const char *pName)
+{
+    ColDef *pColDef = ms_pColPool->New();
+
+    pColDef->loaded = false;
+    pColDef->required = false;
+    pColDef->inMemoryAlways = false;
+    pColDef->interior = false;
+    pColDef->bb.Init();
+    pColDef->firstModel = 32767;
+    pColDef->lastModel = -32768;
+    pColDef->refCount = 0;
+
+    if (!strcasecmp(pName, "procobj") || !strcasecmp(pName, "proc_int") || !strcasecmp(pName, "proc_int2"))
+        pColDef->inMemoryAlways = true;
+
+    if (!strncasecmp(pName, "int_la", 6) || !strncasecmp(pName, "int_sf", 6) || !strncasecmp(pName, "int_veg", 7) ||
+        !strncasecmp(pName, "int_cont", 8) || !strncasecmp(pName, "gen_int1", 8) ||
+        !strncasecmp(pName, "gen_int2", 8) || !strncasecmp(pName, "gen_int3", 8) ||
+        !strncasecmp(pName, "gen_int4", 8) || !strncasecmp(pName, "gen_int5", 8) ||
+        !strncasecmp(pName, "gen_intb", 8) || !strncasecmp(pName, "savehous", 8) || !strcasecmp(pName, "props") ||
+        !strcasecmp(pName, "props2") || !strncasecmp(pName, "levelmap", 8) || !strncasecmp(pName, "stadint", 7))
+        pColDef->interior = true;
+
+    return ms_pColPool->GetJustIndex(pColDef);
+}
+
+// Equivalent: 4 bytes: GetSlot gives cmp byte ptr [index + flags], where the original has [flags + index], a single byte of the SIB.
+void CColStore::RemoveColSlot(int32 index)
+{
+    ColDef *pColDef = ms_pColPool->GetSlot(index);
+
+    if (pColDef->loaded)
+        RemoveCol(index);
+
+    ms_pQuadTree->DeleteItem(ms_pColPool->GetSlot(index));
+    ms_pColPool->Delete(ms_pColPool->GetSlot(index));
+}
+
 int32 CColStore::FindColSlot(const char *pName)
 {
     return -1;
-}
-
-void CColStore::AddCollisionNeededAtPosn(const CVector &posn)
-{
-    gCheckCollisionPosn = true;
-    gCollisionPosn = posn;
-}
-
-void SetIfCollisionIsRequired(const CVector2D &posn, void *data)
-{
-    ColDef *pColDef = (ColDef *)data;
-
-    if ((entityAreaCode != 0 || !pColDef->interior) && pColDef->bb.IsInside(posn))
-        pColDef->required = true;
-}
-
-void SetIfInteriorCollisionIsRequired(const CVector2D &posn, void *data)
-{
-    ColDef *pColDef = (ColDef *)data;
-
-    if (pColDef->interior && pColDef->bb.IsInside(posn))
-        pColDef->required = true;
-}
-
-void SetIfCollisionIsRequiredReducedBB(const CVector2D &posn, void *data)
-{
-    ColDef *pColDef = (ColDef *)data;
-
-    if (pColDef->bb.DoesIntersect(posn, -80.0f) &&
-        ((entityAreaCode != AREA_MAIN_MAP && pColDef->interior) ||
-         (entityAreaCode == AREA_MAIN_MAP && !pColDef->interior)))
-        pColDef->required = true;
-}
-
-// the crack moved it: the original reaches the CVector2D at esp + 0 with no displacement, cl with a zero one, so it's
-// recorded as equivalent, and dual: VC10 gives Steam's 41b250.
-// Each branch sets entityAreaCode itself, and the test reads it, as libGTASA's line table has it: the area code's
-// assignments (lines 346 and 348) start their right-hand side at column 21, which under its tab indent is
-// "entityAreaCode = " (its call on line 344 is at column 25, "CPlayerPed *pPlayer = "), and line 355's
-// CGame::currArea is at column 30, after "if(entityAreaCode == CGame::". Android's source assigns areaCode.
-void CColStore::SetCollisionRequired(const CVector &posn, int32 areaCode)
-{
-    if (areaCode == -1)
-    {
-        CPlayerPed *pPlayer = FindPlayerPed();
-        if (pPlayer)
-            entityAreaCode = pPlayer->GetAreaCode();
-        else
-            entityAreaCode = CGame::currArea;
-    }
-    else
-        entityAreaCode = areaCode;
-
-    if (entityAreaCode == CGame::currArea)
-        ms_pQuadTree->ForAllMatching(CVector2D(posn), SetIfCollisionIsRequired);
-    else
-        ms_pQuadTree->ForAllMatching(CVector2D(posn), SetIfCollisionIsRequiredReducedBB);
 }
 
 void CColStore::LoadCol(int32 index, const char *pFilename)
@@ -187,6 +243,63 @@ void CColStore::IncludeModelIndex(int32 index, int32 modelIndex)
         pColDef->firstModel = modelIndex;
     if (modelIndex > pColDef->lastModel)
         pColDef->lastModel = modelIndex;
+}
+
+void CColStore::AddCollisionNeededAtPosn(const CVector &posn)
+{
+    gCheckCollisionPosn = true;
+    gCollisionPosn = posn;
+}
+
+void SetIfCollisionIsRequired(const CVector2D &posn, void *data)
+{
+    ColDef *pColDef = (ColDef *)data;
+
+    if ((entityAreaCode != 0 || !pColDef->interior) && pColDef->bb.IsInside(posn))
+        pColDef->required = true;
+}
+
+void SetIfInteriorCollisionIsRequired(const CVector2D &posn, void *data)
+{
+    ColDef *pColDef = (ColDef *)data;
+
+    if (pColDef->interior && pColDef->bb.IsInside(posn))
+        pColDef->required = true;
+}
+
+void SetIfCollisionIsRequiredReducedBB(const CVector2D &posn, void *data)
+{
+    ColDef *pColDef = (ColDef *)data;
+
+    if (pColDef->bb.DoesIntersect(posn, -80.0f) &&
+        ((entityAreaCode != AREA_MAIN_MAP && pColDef->interior) ||
+         (entityAreaCode == AREA_MAIN_MAP && !pColDef->interior)))
+        pColDef->required = true;
+}
+
+// the crack moved it: the original reaches the CVector2D at esp + 0 with no displacement, cl with a zero one, so it's
+// recorded as equivalent, and dual: VC10 gives Steam's 41b250.
+// Each branch sets entityAreaCode itself, and the test reads it, as libGTASA's line table has it: the area code's
+// assignments (lines 346 and 348) start their right-hand side at column 21, which under its tab indent is
+// "entityAreaCode = " (its call on line 344 is at column 25, "CPlayerPed *pPlayer = "), and line 355's
+// CGame::currArea is at column 30, after "if(entityAreaCode == CGame::". Android's source assigns areaCode.
+void CColStore::SetCollisionRequired(const CVector &posn, int32 areaCode)
+{
+    if (areaCode == -1)
+    {
+        CPlayerPed *pPlayer = FindPlayerPed();
+        if (pPlayer)
+            entityAreaCode = pPlayer->GetAreaCode();
+        else
+            entityAreaCode = CGame::currArea;
+    }
+    else
+        entityAreaCode = areaCode;
+
+    if (entityAreaCode == CGame::currArea)
+        ms_pQuadTree->ForAllMatching(CVector2D(posn), SetIfCollisionIsRequired);
+    else
+        ms_pQuadTree->ForAllMatching(CVector2D(posn), SetIfCollisionIsRequiredReducedBB);
 }
 
 void CColStore::LoadCollision(CVector posn, bool bLoadScene)
@@ -355,6 +468,14 @@ void CColStore::RemoveAllCollision()
     }
 }
 
+void CColStore::LoadAllBoundingBoxes()
+{
+    if (CColAccel::isCacheLoading())
+        CColAccel::cacheLoadCol();
+    else
+        LoadAllCollision();
+}
+
 // requested with no flags, where Android asks for a priority request
 void CColStore::LoadAllCollision()
 {
@@ -389,126 +510,5 @@ void CColStore::BoundingBoxesPostProcess()
 
             ms_pQuadTree->AddItem(pColDef, pColDef->bb);
         }
-    }
-}
-
-// Equivalent: the crack moved it, and only the forms it reassembled differ
-int32 CColStore::AddColSlot(const char *pName)
-{
-    ColDef *pColDef = ms_pColPool->New();
-
-    pColDef->loaded = false;
-    pColDef->required = false;
-    pColDef->inMemoryAlways = false;
-    pColDef->interior = false;
-    pColDef->bb.Init();
-    pColDef->firstModel = 32767;
-    pColDef->lastModel = -32768;
-    pColDef->refCount = 0;
-
-    if (!strcasecmp(pName, "procobj") || !strcasecmp(pName, "proc_int") || !strcasecmp(pName, "proc_int2"))
-        pColDef->inMemoryAlways = true;
-
-    if (!strncasecmp(pName, "int_la", 6) || !strncasecmp(pName, "int_sf", 6) || !strncasecmp(pName, "int_veg", 7) ||
-        !strncasecmp(pName, "int_cont", 8) || !strncasecmp(pName, "gen_int1", 8) ||
-        !strncasecmp(pName, "gen_int2", 8) || !strncasecmp(pName, "gen_int3", 8) ||
-        !strncasecmp(pName, "gen_int4", 8) || !strncasecmp(pName, "gen_int5", 8) ||
-        !strncasecmp(pName, "gen_intb", 8) || !strncasecmp(pName, "savehous", 8) || !strcasecmp(pName, "props") ||
-        !strcasecmp(pName, "props2") || !strncasecmp(pName, "levelmap", 8) || !strncasecmp(pName, "stadint", 7))
-        pColDef->interior = true;
-
-    return ms_pColPool->GetJustIndex(pColDef);
-}
-
-// Equivalent: 4 bytes: GetSlot gives cmp byte ptr [index + flags], where the original has [flags + index], a single byte of the SIB.
-void CColStore::RemoveColSlot(int32 index)
-{
-    ColDef *pColDef = ms_pColPool->GetSlot(index);
-
-    if (pColDef->loaded)
-        RemoveCol(index);
-
-    ms_pQuadTree->DeleteItem(ms_pColPool->GetSlot(index));
-    ms_pColPool->Delete(ms_pColPool->GetSlot(index));
-}
-
-void CColStore::LoadAllBoundingBoxes()
-{
-    if (CColAccel::isCacheLoading())
-        CColAccel::cacheLoadCol();
-    else
-        LoadAllCollision();
-}
-
-void CColStore::Initialise()
-{
-    CRect worldBB(-3000.0f, -3000.0f, 3000.0f, 3000.0f);
-
-    gCheckCollisionPosn = false;
-    if (ms_pColPool == NULL)
-        ms_pColPool = new CPool<ColDef, ColDef>(NUM_COL_SLOTS, "CollisionFiles");
-
-    AddColSlot("generic");
-
-    ms_pQuadTree = new CQuadTreeNode(worldBB, 3);
-}
-
-void CColStore::Shutdown()
-{
-    for (int32 i = 0; i < GetSize(); i++)
-    {
-        if (IsValidSlot(i))
-            RemoveColSlot(i);
-    }
-
-    delete ms_pColPool;
-    ms_pColPool = NULL;
-
-    delete ms_pQuadTree;
-    ms_pQuadTree = NULL;
-}
-
-// CColTrianglePlane, Android's ColTriangle.cpp: this binary has it here, after ColStore.cpp's inline copies
-void CColTrianglePlane::Set(const CollisionVector *aVectors, CColTriangle &tri)
-{
-    CVector normal;
-    float normalOffset;
-
-    CVector vec1, vec2, vec3;
-    DecompressTranslationVector(vec1, aVectors[tri.m_nIndex1]);
-    DecompressTranslationVector(vec2, aVectors[tri.m_nIndex2]);
-    DecompressTranslationVector(vec3, aVectors[tri.m_nIndex3]);
-
-    normal = CrossProduct(vec3 - vec1, vec2 - vec1);
-    normal.Normalise();
-
-    // compressed, and the plane's offset worked out from the compressed normal, not from normal itself
-    m_compressedNormal.x = CompressNormalFloat(normal.x);
-    m_compressedNormal.y = CompressNormalFloat(normal.y);
-    m_compressedNormal.z = CompressNormalFloat(normal.z);
-    GetNormal(normal);
-    normalOffset = DotProduct(vec1, normal);
-    m_compressedNormalOffset = CompressTranslationFloat(normalOffset);
-
-    if (ABS(normal.x) > ABS(normal.y) && ABS(normal.x) > ABS(normal.z))
-    {
-        if (normal.x > 0.0f)
-            m_nPrincipalAxis = COLTRIANGLE_AXIS_POSX;
-        else
-            m_nPrincipalAxis = COLTRIANGLE_AXIS_NEGX;
-    }
-    else if (ABS(normal.y) > ABS(normal.z))
-    {
-        if (normal.y > 0.0f)
-            m_nPrincipalAxis = COLTRIANGLE_AXIS_POSY;
-        else
-            m_nPrincipalAxis = COLTRIANGLE_AXIS_NEGY;
-    }
-    else
-    {
-        if (normal.z > 0.0f)
-            m_nPrincipalAxis = COLTRIANGLE_AXIS_POSZ;
-        else
-            m_nPrincipalAxis = COLTRIANGLE_AXIS_NEGZ;
     }
 }

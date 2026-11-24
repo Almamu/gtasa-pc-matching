@@ -623,8 +623,16 @@ private:
     CDecisionMaker m_defaultMissionPedGroupDecisionMaker;  // 0xe824
     static CDecisionMakerTypes *m_pPedDecisionTypes;
 public:
-    // Android's is inline; PC calls it out of line (004684f0, script.cpp's chunk)
-    static CDecisionMakerTypes *GetDecisionMakerTypes();
+    // Android's in-class body. cl 13 never inlines it (the new has an unwind funclet), so it's a COMDAT, and LINK keeps
+    // the copy of script.obj, its first caller in link order: 4684f0 in script.cpp's run. Its body calls the
+    // constructor, whose body comes later, so it's compiled at the end of each unit and its callers wait, as the
+    // original's Events.cpp ComputeResponseTaskType and ComputeResponseTaskOfType do (docs/symptoms/2026-11-24-1058-*)
+    static CDecisionMakerTypes *GetDecisionMakerTypes()
+    {
+        if (!m_pPedDecisionTypes)
+            m_pPedDecisionTypes = new CDecisionMakerTypes;
+        return m_pPedDecisionTypes;
+    }
     ~CDecisionMakerTypes();
     void Init();
     void Flush();

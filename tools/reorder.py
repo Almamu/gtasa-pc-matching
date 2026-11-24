@@ -32,7 +32,12 @@ compile decides:
    before or after its callers, callees and two neighbours by address on each side, and swaps with them, while the
    predicted count goes down, then for fewer functions moved at the same count (docs/symptoms/2026-11-22-0113-*). A
    second search adds every function at every place, and the plain address order is a third candidate: the model
-   isn't exact, so each of them is compiled (QuadTree.cpp comes out at 3 with the first, 2 with the second).
+   isn't exact, so each of them is compiled (QuadTree.cpp comes out at 3 with the first, 2 with the second). Where
+   Android has the file (../gtasa-android/src/Code, the same path or the same name), its definition order is a fourth
+   candidate (and again without 1.'s declarations rule, which can hold back a function that would compile: try-func
+   decides), a function Android lacks right after the one before it by address: the original
+   defined most files in Android's order, and its held functions come out in passes over that order (ord7, Events.cpp
+   15 to 3, docs/symptoms/2026-11-24-1400-*).
 3. Each candidate text has to be a permutation of the file's lines. It's written and `try-func.py SOURCE` has to end
    in `0 failed`; of those, the one whose object has the fewest functions out of place (then the fewest moved) is
    kept if it has fewer than before, and otherwise the file is put back. `--rounds` refits the model on the kept
@@ -600,6 +605,48 @@ class Model:
             slot += len(self.groups[g])
         return out
 
+    def android_order(self, android_text, declarations=True):
+        """Android's definition order of the groups, by each group's first function's name (overloads paired in
+        address order with Android's in text order), under the constraints as address_order has them; a group Android
+        lacks goes right after the one with the next lower address."""
+        found = {}
+        for m in ANDROID_HEAD.finditer(android_text):
+            name = re.sub(r"\s+", " ", m[1]).strip()
+            found.setdefault("::".join(name.replace(" ", "").split("::")[-2:]), []).append(m.start())
+        names = {}
+        for g in sorted(range(len(self.groups)), key=lambda g: (self.gaddr[g] < 0, self.gaddr[g])):
+            k = self.groups[g][0]
+            name = function_name(self.text[self.its[k][0]:self.its[k][1]]).replace(" ", "")
+            names.setdefault("::".join(name.split("::")[-2:]), []).append(g)
+        key = [None] * len(self.groups)
+        for name, gs in names.items():
+            for g, position in zip(gs, found.get(name, [])):
+                key[g] = (position, 0)
+        if not any(key):
+            return None
+        by_address = sorted(range(len(self.groups)), key=lambda g: (self.gaddr[g] < 0, self.gaddr[g], g))
+        last = (-1, 0)
+        for g in by_address:
+            if key[g] is None:
+                key[g] = (last[0], 1 + g)
+            else:
+                last = key[g]
+        # two overloads of a prototype-less free function each "use" the other's name: neither has to wait for it
+        group_name = [function_name(self.text[self.its[g[0]][0]:self.its[g[0]][1]]) for g in self.groups]
+        after = [{h for h in self.after[g] if group_name[h] != group_name[g]} for g in range(len(self.groups))]
+        out, placed, slot, left = [], set(), 0, list(self.current)
+        while left:
+            ready = [g for g in left if (self.lowest[g] <= slot or not declarations) and after[g] <= placed
+                     and self.on_its_side(g, placed)]
+            if not ready:
+                ready = [min(left, key=lambda g: self.lowest[g])]
+            g = min(ready, key=lambda g: (key[g], g))
+            out.append(g)
+            placed.add(g)
+            left.remove(g)
+            slot += len(self.groups[g])
+        return out
+
     def search(self, limit, full):
         best = min([self.current, self.address_order()], key=self.cost)
         cost = self.cost(best)
@@ -671,6 +718,38 @@ class Model:
             else:
                 out.append(self.text[s:e])
         return "".join(out)
+
+
+# --- Android's order ---------------------------------------------------------------------------------------------------
+
+ANDROID_HEAD = re.compile(r"^[A-Za-z_][\w \*&:<>,]*?\b((?:\w+::)+~?\w+|(?:\w+::)*operator\s*[\w=]+|\w+)\s*\([^;{]*\)\s*"
+                          r"(?:const)?\s*(?::[^{;]*)?\{", re.M)
+
+
+def android_source(source):
+    """The text of Android's file of the source (src/Code/ with the same path under src/Game/, or else the one file of
+    that name), or None."""
+    root = os.environ.get("GTASA_ANDROID")
+    if not root:
+        roots = [ROOT]
+        common = subprocess.run(["git", "-C", ROOT, "rev-parse", "--git-common-dir"], capture_output=True,
+                                text=True).stdout.strip()
+        if common:
+            roots.append(os.path.dirname(os.path.abspath(os.path.join(ROOT, common))))
+        root = next((p for p in (os.path.normpath(os.path.join(r, "..", "gtasa-android")) for r in roots)
+                     if os.path.isdir(p)), None)
+    if not root or not source.startswith("src/Game/"):
+        return None
+    code = os.path.join(root, "src", "Code")
+    path = os.path.join(code, source[len("src/Game/"):])
+    if not os.path.isfile(path):
+        base = os.path.basename(source).lower()
+        matches = [os.path.join(d, n) for d, _, files in os.walk(code) for n in files if n.lower() == base]
+        if len(matches) != 1:
+            return None
+        path = matches[0]
+    with open(path, encoding="latin-1") as f:
+        return f.read()
 
 
 # --- config/'s names --------------------------------------------------------------------------------------------------
@@ -847,9 +926,16 @@ def search_orders(source, path, original, options, log):
         if not options.quick:
             orders["full"] = lambda: model.search(options.time, True)
             orders["address"] = model.address_order
+            android = android_source(source)
+            if android:
+                orders["android"] = lambda: model.android_order(android)
+                # the declarations rule is a name match, so it can hold a function back that would compile
+                orders["android, past declarations"] = lambda: model.android_order(android, False)
         tried, found = set(), None
         for kind, make in orders.items():
             order = make()
+            if order is None:
+                continue
             candidate = model.write(order)
             if ending:
                 candidate = candidate[:-1]

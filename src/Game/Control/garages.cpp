@@ -120,6 +120,68 @@ void CGarages::Shutdown()
     }
 }
 
+void CGarages::Init_AfterRestart()
+{
+    for (Int32 Garage = 0; Garage < NumGarages; Garage++)
+    {
+        aGarages[Garage].Type = aGarages[Garage].OriginalType;
+        aGarages[Garage].InitDoorsAtStart();
+        aGarages[Garage].m_DoorAudioEntity.Reset();
+    }
+
+    NoResprays = false;
+
+    for (Int32 C = 0; C < 4; C++)
+    {
+        for (Int32 C2 = 0; C2 < 20; C2++)
+        {
+            aCarsInSafeHouse[C2][C].ModelIndex = 0;
+        }
+    }
+}
+
+void CGarages::Update()
+{
+    Int32 Index;
+    static UInt32 GarageToBeTidied = 0;
+
+    if (CReplay::Mode == REPLAY_MODE_PLAYBACK)
+        return;
+
+    if (CGameLogic::IsCoopGameGoingOn())
+        return;
+
+    bCamShouldBeOutside = false;
+    pOldToGarageWeAreIn = TheCamera.pToGarageWeAreIn;
+    TheCamera.pToGarageWeAreIn = NULL;
+    TheCamera.pToGarageWeAreInForHackAvoidFirstPerson = NULL;
+    for (Index = 0; Index < 50; Index++)
+    {
+        if (aGarages[Index].Type != CGarage::GARAGE_NONE)
+        {
+            aGarages[Index].Update(Index);
+        }
+    }
+
+    if ((CTimer::m_FrameCounter & 0xf) == 12)
+    {
+        if (++GarageToBeTidied >= 50)
+            GarageToBeTidied = 0;
+        if (aGarages[GarageToBeTidied].Type != CGarage::GARAGE_NONE)
+        {
+            if (ABS(TheCamera.GetPosition().x - aGarages[GarageToBeTidied].MinX) > 40.0f ||
+                ABS(TheCamera.GetPosition().y - aGarages[GarageToBeTidied].MinY) > 40.0f)
+            {
+                aGarages[GarageToBeTidied].TidyUpGarage();
+            }
+            else
+            {
+                aGarages[GarageToBeTidied].TidyUpGarageClose();
+            }
+        }
+    }
+}
+
 Int16 CGarages::AddOne(float BaseX, float BaseY, float BaseZ, float Point1X, float Point1Y, float Point2X,
                        float Point2Y, float CeilingZ, UInt8 Type, UInt32 ModelIndexToBeCollected, char *pName,
                        UInt32 FlagsFromMax)
@@ -236,1625 +298,6 @@ void CGarage::InitDoorsAtStart()
     }
 }
 
-// Equivalent: the original looks rewritten after compiling (docs/symptoms/2026-11-06-2358-some-of-the-original-isnt-what-cl-emits.md),
-// and the cracked exe (deps/game/gta_sa.exe) starts this function with a jmp into .HOODLUM, so it is one of the moved ones:
-// `or ax, -1` is 66 83 C8 FF here, where cl gives 66 0D FF FF: nothing else differs
-Int16 CGarages::FindGarageIndex(char *pName)
-{
-    Int16 C;
-
-    for (C = 0; C < NumGarages; C++)
-    {
-        if (!stricmp(pName, aGarages[C].Name))
-            return C;
-    }
-    return -1;
-}
-
-void CGarages::ChangeGarageType(Int16 NumGarage, UInt8 NewType, UInt32 ModelIndexToBeCollected)
-{
-    // the original's local: its DWARF declares CGarage *pGarage (garages.cpp:723), where Android indexes each time
-    CGarage *pGarage = &aGarages[NumGarage];
-
-    pGarage->Type = NewType;
-
-    switch (NewType)
-    {
-    case CGarage::GARAGE_BOMBSHOP1:
-    case CGarage::GARAGE_BOMBSHOP2:
-    case CGarage::GARAGE_BOMBSHOP3:
-    case CGarage::GARAGE_RESPRAY:
-        if (pGarage->GetState() == CGarage::GSTATE_CLOSED)
-        {
-            pGarage->SetState(CGarage::GSTATE_OPEN);
-            pGarage->Openness = 1.0f;
-        }
-        break;
-    case CGarage::GARAGE_CLOSE_WHEN_EMPTY:
-        break;
-    default:
-        pGarage->SetState(CGarage::GSTATE_CLOSED);
-        pGarage->Openness = 0.0f;
-        break;
-    }
-}
-
-bool CGarage::RightModTypeForThisGarage(CVehicle *pVeh)
-{
-    if (!pVeh)
-        return false;
-
-    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(pVeh->GetModelIndex());
-    int32 nHandlingIndex = pModelInfo->GetHandlingId();
-    tHandlingData *pHandling = mod_HandlingManager.GetPointer(nHandlingIndex);
-
-    switch (Type)
-    {
-    case GARAGE_OPEN_FOR_LOW_RIDERS:
-        if (pHandling->hFlags & HF_LOW_RIDER)
-            return true;
-        break;
-    case GARAGE_OPEN_FOR_STREET_RACERS:
-        if (pHandling->hFlags & HF_STREET_RACER)
-            return true;
-        break;
-    case GARAGE_OPEN_FOR_NORMAL_CARS:
-        if (!(pHandling->hFlags & (HF_LOW_RIDER | HF_STREET_RACER)))
-            return true;
-        break;
-    }
-    return false;
-}
-
-void CGarages::PrintMessages()
-{
-    if (CTimer::GetTimeInMilliseconds() >= MessageStartTime && CTimer::GetTimeInMilliseconds() < MessageEndTime)
-    {
-        // the original's DWARF declares pString here (Android's text nests TheText.Get in each call): cl evaluates
-        // arguments right to left, and the original calls Get before the numbers are pushed
-        char *pString;
-
-        CFont::SetScale(0.5f * (RsGlobal.screenWidth * (1.0f / 640.0f)), 1.4f * (RsGlobal.screenHeight * (1.0f / 448.0f)));
-        CFont::SetProportional(true);
-        CFont::SetBackground(false, false);
-        CFont::SetCentreSize(RsGlobal.screenWidth - 230.0f * (RsGlobal.screenWidth * (1.0f / 640.0f)));
-        CFont::SetOrientation(FO_CENTRE);
-        CFont::SetFontStyle(FO_FONT_STYLE_SPACEAGE);
-        CFont::SetColor(HudColour.GetRGBA(HUD_COLOUR_LIGHTBLUE));
-        CFont::SetEdge(2);
-        CFont::SetDropColor(CRGBA(0, 0, 0, 255));
-
-        if (MessageNumberInString2 >= 0)
-        {
-            pString = TheText.Get(MessageIDString);
-            CMessages::InsertNumberInString(pString, MessageNumberInString, MessageNumberInString2, -1, -1, -1, -1,
-                                            gGxtString);
-            CFont::PrintString(RsGlobal.screenWidth / 2, 155.0f * (RsGlobal.screenHeight * (1.0f / 448.0f)), gGxtString);
-        }
-        else if (MessageNumberInString >= 0)
-        {
-            pString = TheText.Get(MessageIDString);
-            CMessages::InsertNumberInString(pString, MessageNumberInString, -1, -1, -1, -1, -1, gGxtString);
-            CFont::PrintString(RsGlobal.screenWidth / 2, 155.0f * (RsGlobal.screenHeight * (1.0f / 448.0f)), gGxtString);
-        }
-        else
-        {
-            pString = TheText.Get(MessageIDString);
-            CFont::PrintString(RsGlobal.screenWidth / 2, 155.0f * (RsGlobal.screenHeight * (1.0f / 448.0f)), pString);
-        }
-    }
-    else
-    {
-        MessageIDString[0] = '\0';
-    }
-}
-
-bool CGarages::IsCarSprayable(CVehicle *pCar)
-{
-    if (pCar->IsLawEnforcementVehicle())
-        return false;
-
-    if (pCar->GetVehicleType() == VEHICLE_TYPE_BMX)
-        return false;
-
-    switch (pCar->GetModelIndex())
-    {
-    // model ids (the DWARF has no names for them): fire truck, ambulance, bus, coach
-    case MODEL_FIRETRUK:
-    case MODEL_AMBULAN:
-    case MODEL_BUS:
-    case MODEL_COACH:
-    case -2:  // the original compares with -2 as well
-        return false;
-    }
-    return true;
-}
-
-void CGarage::BuildRotatedDoorMatrix(CEntity *pDoor, float RotationAmount)
-{
-    float Rotation = RotationAmount * -HALFPI;
-    float SinRot = CMaths::Sin(Rotation);
-    float CosRot = CMaths::Cos(Rotation);
-
-    CVector UpVector(-SinRot * pDoor->GetMatrix().yy, SinRot * pDoor->GetMatrix().xy, CosRot);
-    CVector SideVector = CrossProduct(pDoor->GetMatrix().GetForward(), UpVector);
-
-    pDoor->GetMatrix().xx = SideVector.x;
-    pDoor->GetMatrix().yx = SideVector.y;
-    pDoor->GetMatrix().zx = SideVector.z;
-    pDoor->GetMatrix().xz = UpVector.x;
-    pDoor->GetMatrix().yz = UpVector.y;
-    pDoor->GetMatrix().zz = UpVector.z;
-}
-
-// Equivalent: the original looks rewritten after compiling (docs/symptoms/2026-11-06-2358-some-of-the-original-isnt-what-cl-emits.md),
-// and the cracked exe (deps/game/gta_sa.exe) starts this function with a jmp into .HOODLUM, so it is one of the moved ones:
-// the inlined strcmp's first `cmp al, bl` is 38 D8 here, where cl gives 3A C3: nothing else differs
-void CGarages::TriggerMessage(char *pMessageID, Int16 NumberInString, UInt16 Duration, Int16 NumberInString2)
-{
-    if (strcmp(pMessageID, MessageIDString) == 0 && CTimer::GetTimeInMilliseconds() >= MessageStartTime &&
-        CTimer::GetTimeInMilliseconds() <= MessageEndTime)
-    {
-        if (CTimer::GetTimeInMilliseconds() - MessageStartTime > 500)
-        {
-            MessageStartTime = CTimer::GetTimeInMilliseconds() - 500;
-            MessageEndTime = MessageStartTime + Duration;
-            MessageNumberInString = NumberInString;
-            MessageNumberInString2 = NumberInString2;
-        }
-    }
-    else
-    {
-        strcpy(MessageIDString, pMessageID);
-        MessageStartTime = CTimer::GetTimeInMilliseconds();
-        MessageEndTime = CTimer::GetTimeInMilliseconds() + Duration;
-        MessageNumberInString = NumberInString;
-        MessageNumberInString2 = NumberInString2;
-    }
-}
-
-void CGarages::SetTargetCarForMissionGarage(Int16 NumGarage, CAutomobile *pCar)
-{
-    if (pCar == NULL)
-    {
-        aGarages[NumGarage].pCarToCollect = NULL;
-    }
-    else
-    {
-        aGarages[NumGarage].pCarToCollect = pCar;
-        REGISTER_REFERENCE((CEntity *)pCar, (CEntity **)&aGarages[NumGarage].pCarToCollect);
-        if (aGarages[NumGarage].GetState() == CGarage::GSTATE_MISSIONCOMPLETED) aGarages[NumGarage].SetState(CGarage::GSTATE_CLOSED);
-    }
-}
-
-bool CGarages::HasCarBeenDroppedOffYet(Int16 NumGarage)
-{
-    return aGarages[NumGarage].GetState() == CGarage::GSTATE_MISSIONCOMPLETED;
-}
-
-void CGarages::DeActivateGarage(Int16 NumGarage)
-{
-    // the original's local: its DWARF declares CGarage *pGarage (garages.cpp:3484), where Android indexes each time
-    CGarage *pGarage = &aGarages[NumGarage];
-
-    pGarage->Flags.bDeActivated = true;
-}
-
-void CGarages::ActivateGarage(Int16 NumGarage)
-{
-    // the original's local: its DWARF declares CGarage *pGarage (garages.cpp:3500), where Android indexes each time
-    CGarage *pGarage = &aGarages[NumGarage];
-
-    pGarage->Flags.bDeActivated = false;
-
-    if (pGarage->Type == CGarage::GARAGE_FORCARTOCOMEOUTOF)
-    {
-        if (pGarage->GetState() == CGarage::GSTATE_CLOSED)
-            pGarage->SetState(CGarage::GSTATE_OPENING);
-    }
-}
-
-bool CGarages::IsGarageOpen(Int16 NumGarage)
-{
-    // the original's local: its DWARF declares CGarage *pGarage (garages.cpp:3648), where Android indexes each time
-    CGarage *pGarage = &aGarages[NumGarage];
-
-    if (pGarage->GetState() == CGarage::GSTATE_OPEN ||
-        pGarage->GetState() == CGarage::GSTATE_OPENEDWAITINGTOBEREACTIVATED)
-    {
-        return true;
-    }
-    return false;
-}
-
-bool CGarages::IsGarageClosed(Int16 NumGarage)
-{
-    CGarage *pGarage = &aGarages[NumGarage];
-
-    if (pGarage->GetState() == CGarage::GSTATE_CLOSED)
-    {
-        return true;
-    }
-    return false;
-}
-
-void CGarage::OpenThisGarage()
-{
-    if (State == GSTATE_CLOSED || State == GSTATE_CLOSING || State == GSTATE_MISSIONCOMPLETED)
-    {
-        SetState(GSTATE_OPENING);
-    }
-}
-
-void CGarage::CloseThisGarage()
-{
-    if (State == GSTATE_OPEN || State == GSTATE_OPENING)
-    {
-        SetState(GSTATE_CLOSING);
-    }
-}
-
-float CGarage::CalcDistToGarageRectangleSquared(float X, float Y)
-{
-    float DistX, DistY;
-
-    if (X < MinX)
-        DistX = X - MinX;
-    else if (X > MaxX)
-        DistX = X - MaxX;
-    else
-        DistX = 0.0f;
-
-    if (Y < MinY)
-        DistY = Y - MinY;
-    else if (Y > MaxY)
-        DistY = Y - MaxY;
-    else
-        DistY = 0.0f;
-
-    return DistX * DistX + DistY * DistY;
-}
-
-bool CGarages::HasResprayHappened(Int16 NumGarage)
-{
-    bool ReturnVal = aGarages[NumGarage].Flags.bResprayHappened;
-
-    aGarages[NumGarage].Flags.bResprayHappened = false;
-
-    return ReturnVal;
-}
-
-CVehicle *CStoredCar::RestoreCar()
-{
-    CVehicle *pNewVehicle;
-
-    CStreaming::RequestModel(ModelIndex, STRFLAG_FORCE_LOAD);
-
-    for (int32 i = 0; i < 15; i++)
-    {
-        if (CarMods[i] != -1)
-        {
-            CStreaming::RequestVehicleUpgrade(CarMods[i], 0);
-        }
-    }
-
-    if (CStreaming::HasModelLoaded(ModelIndex))
-    {
-        for (int32 i = 0; i < 15; i++)
-        {
-            if (CarMods[i] != -1 &&
-                !CStreaming::HasVehicleUpgradeLoaded(CarMods[i]))
-                return NULL;
-        }
-
-        CVehicleModelInfo::SetComponentsToUse(Comp1, Comp2);
-
-        switch (((CVehicleModelInfo *)CModelInfo::GetModelInfo(ModelIndex))->GetVehicleClass())
-        {
-        case VEHICLE_TYPE_MONSTERTRUCK:
-            pNewVehicle = new CMonsterTruck(ModelIndex, RANDOM_VEHICLE);
-            break;
-        case VEHICLE_TYPE_QUADBIKE:
-            pNewVehicle = new CQuadBike(ModelIndex, RANDOM_VEHICLE);
-            break;
-        case VEHICLE_TYPE_HELI:
-            pNewVehicle = new CHeli(ModelIndex, RANDOM_VEHICLE);
-            break;
-        case VEHICLE_TYPE_PLANE:
-            pNewVehicle = new CPlane(ModelIndex, RANDOM_VEHICLE);
-            break;
-        case VEHICLE_TYPE_BIKE:
-            pNewVehicle = new CBike(ModelIndex, RANDOM_VEHICLE);
-            ((CBike *)pNewVehicle)->m_nBikeFlags.bOnSideStand = true;
-            break;
-        case VEHICLE_TYPE_BMX:
-            pNewVehicle = new CBmx(ModelIndex, RANDOM_VEHICLE);
-            ((CBike *)pNewVehicle)->m_nBikeFlags.bOnSideStand = true;
-            break;
-        case VEHICLE_TYPE_TRAILER:
-            pNewVehicle = new CTrailer(ModelIndex, RANDOM_VEHICLE);
-            break;
-        case VEHICLE_TYPE_BOAT:
-            pNewVehicle = new CBoat(ModelIndex, RANDOM_VEHICLE);
-            break;
-        default:
-            pNewVehicle = new CAutomobile(ModelIndex, RANDOM_VEHICLE, true);
-            break;
-        }
-
-        pNewVehicle->SetPosition(CoorX, CoorY, CoorZ);
-        float FrontX = iFrontX / 100.0f;
-        float FrontY = iFrontY / 100.0f;
-        float FrontZ = iFrontZ / 100.0f;
-        pNewVehicle->GetMatrix().xy = FrontX;
-        pNewVehicle->GetMatrix().yy = FrontY;
-        pNewVehicle->GetMatrix().zy = FrontZ;
-        pNewVehicle->GetMatrix().xx = FrontY;
-        pNewVehicle->GetMatrix().yx = -FrontX;
-        pNewVehicle->GetMatrix().zx = 0.0f;
-
-        pNewVehicle->SetStatus(STATUS_ABANDONED);
-
-        pNewVehicle->GetMatrix().xz = 0.0f;
-        pNewVehicle->GetMatrix().yz = 0.0f;
-        pNewVehicle->GetMatrix().zz = 1.0f;
-        pNewVehicle->pDriver = NULL;
-        pNewVehicle->m_VehicleAudioEntity.m_VehicleAudioSetting.RadioStation = RadioStation;
-        pNewVehicle->hFlagsLocal = FlagsLocal;
-
-        pNewVehicle->m_nVehicleFlags.bFreebies = false;
-        pNewVehicle->m_nVehicleFlags.bHasBeenOwnedByPlayer = true;
-        pNewVehicle->m_eDoorLockState = CARLOCK_UNLOCKED;
-
-        if (pNewVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
-            pNewVehicle->BombOnBoard = BombOnBoard;
-
-        if (Bits & STOREDCAR_BULLETPROOF)
-            pNewVehicle->m_nPhysicalFlags.bNotDamagedByBullets = true;
-        if (Bits & STOREDCAR_FIREPROOF)
-            pNewVehicle->m_nPhysicalFlags.bNotDamagedByFlames = true;
-        if (Bits & STOREDCAR_EXPLOSIONPROOF)
-            pNewVehicle->m_nPhysicalFlags.bIgnoresExplosions = true;
-        if (Bits & STOREDCAR_COLLISIONPROOF)
-            pNewVehicle->m_nPhysicalFlags.bNotDamagedByCollisions = true;
-        if (Bits & STOREDCAR_MELEEPROOF)
-            pNewVehicle->m_nPhysicalFlags.bNotDamagedByMelee = true;
-        if (Bits & STOREDCAR_UPGRADED_STEREO)
-        {
-            pNewVehicle->m_nVehicleFlags.bUpgradedStereo = true;
-            pNewVehicle->m_VehicleAudioEntity.m_VehicleAudioSetting.BassSetting = BASS_BOOST;
-        }
-        if (Bits & STOREDCAR_HYDRAULICS)
-            pNewVehicle->hFlagsLocal |= HF_HYDRAULICS_INSTALLED;
-        if (Bits & STOREDCAR_NOS)
-            pNewVehicle->hFlagsLocal |= HF_NOS_INSTALLED;
-
-        for (int32 i = 0; i < 15; i++)
-            pNewVehicle->m_upgrades[i] = CarMods[i];
-        pNewVehicle->SetupUpgradesAfterLoad();
-        pNewVehicle->SetRemap(PaintJob);
-        pNewVehicle->m_nVehicleFlags.bEngineOn = false;
-        pNewVehicle->m_nNitroBoosts = m_nNitroBoosts;
-
-        pNewVehicle->m_colour1 = Colour1;
-        pNewVehicle->m_colour2 = Colour2;
-        pNewVehicle->m_colour3 = Colour3;
-        pNewVehicle->m_colour4 = Colour4;
-        pNewVehicle->m_nVehicleFlags.bDontSetColourWhenRemapping = true;
-
-        return pNewVehicle;
-    }
-
-    return NULL;
-}
-
-void CGarage::NeatlyLineUpStoredCars(CStoredCar *aStoredCars)
-{
-    Int32 Cars = 0;
-
-    CVector Offset, StartCoors, Front;
-
-    StartCoors = CVector(BaseX, BaseY, BaseZ + 0.5f);
-    StartCoors += CVector(Delta1X, Delta1Y, 0.0f) * Delta1Length * 0.5f;
-    StartCoors += CVector(Delta2X, Delta2Y, 0.0f) * Delta2Length * 0.5f;
-
-    Offset = CVector(Delta1X, Delta1Y, 0.0f);
-    Offset.Normalise();
-    Front.x = Offset.y;
-    Front.y = -Offset.x;
-    Front.z = 0.0f;
-    Offset *= 4.0f;
-    StartCoors -= Offset;
-
-    while (aStoredCars[Cars].ModelIndex && Cars < 3)
-    {
-        aStoredCars[Cars].CoorX = StartCoors.x + Offset.x * Cars;
-        aStoredCars[Cars].CoorY = StartCoors.y + Offset.y * Cars;
-        aStoredCars[Cars].CoorZ = StartCoors.z + Offset.z * Cars;
-        aStoredCars[Cars].iFrontX = Front.x * 100.0f;
-        aStoredCars[Cars].iFrontY = Front.y * 100.0f;
-        aStoredCars[Cars].iFrontZ = Front.z * 100.0f;
-
-        Cars++;
-    }
-}
-
-// Equivalent: the original looks rewritten after compiling (docs/symptoms/2026-11-06-2358-some-of-the-original-isnt-what-cl-emits.md),
-// and the cracked exe (deps/game/gta_sa.exe) starts this function with a jmp into .HOODLUM, so it is one of the moved ones:
-// the second loop's padding is a 2-byte `lea ecx, [ecx]`, where cl has a 3-byte one, which moves what follows, and there's junk after the last `ret`
-bool CGarage::RestoreCarsForThisHideOut(CStoredCar *aStoredCars)
-{
-    Int32 C;
-    CVehicle *pVehicle;
-
-    for (C = 0; C < 4; C++)
-    {
-        if (aStoredCars[C].ModelIndex)
-        {
-            pVehicle = aStoredCars[C].RestoreCar();
-
-            if (pVehicle)
-            {
-                pVehicle->m_nVehicleFlags.bImpounded = false;
-                CWorld::Add(pVehicle);
-                aStoredCars[C].ModelIndex = 0;
-            }
-        }
-    }
-
-    for (C = 0; C < 4; C++)
-    {
-        if (aStoredCars[C].ModelIndex)
-            return false;
-    }
-    return true;
-}
-
-bool CGarage::RestoreCarsForThisImpoundingGarage(CStoredCar *aStoredCars)
-{
-    Int32 C;
-    CVehicle *pVehicle;
-
-    for (C = 0; C < 3; C++)
-    {
-        if (aStoredCars[C].ModelIndex)
-        {
-            CVector Offset;  // unused: libGTASA's DWARF declares it here, with no location
-
-            pVehicle = aStoredCars[C].RestoreCar();
-
-            if (pVehicle)
-            {
-                pVehicle->m_nVehicleFlags.bImpounded = true;
-                CWorld::Add(pVehicle);
-                if (pVehicle->GetVehicleType() == VEHICLE_TYPE_CAR)
-                    ((CAutomobile *)pVehicle)->PlaceOnRoadProperly();
-                else if (pVehicle->GetVehicleType() == VEHICLE_TYPE_BIKE)
-                    ((CBike *)pVehicle)->PlaceOnRoadProperly();
-                aStoredCars[C].ModelIndex = 0;
-            }
-        }
-    }
-
-    for (C = 0; C < 3; C++)
-    {
-        if (aStoredCars[C].ModelIndex)
-            return false;
-    }
-    return true;
-}
-
-bool CGarages::CameraShouldBeOutside()
-{
-    return bCamShouldBeOutside;
-}
-
-// Equivalent: the original looks rewritten after compiling (docs/symptoms/2026-11-06-2358-some-of-the-original-isnt-what-cl-emits.md),
-// and the cracked exe (deps/game/gta_sa.exe) starts this function with a jmp into .HOODLUM, so it is one of the moved ones:
-// `mov [eax + esi + 5a4h], 0` has its base and index the other way round from cl's
-void CGarages::GivePlayerDetonator()
-{
-    CPlayerPed *pPlayerPed = FindPlayerPed();
-    int32 slot = CWeaponInfo::GetWeaponInfo(WEAPONTYPE_DETONATOR, WEAPONSKILL_STD)->m_nWeaponSlot;
-
-    pPlayerPed->GiveWeapon(WEAPONTYPE_DETONATOR, 1, true);
-    pPlayerPed->m_WeaponSlots[slot].m_eState = WEAPONSTATE_READY;
-    pPlayerPed->GetPlayerData()->m_nChosenWeapon = slot;
-
-    if (pPlayerPed->m_eStoredWeapon != WEAPONTYPE_UNIDENTIFIED)
-        pPlayerPed->m_eStoredWeapon = WEAPONTYPE_DETONATOR;
-}
-
-void CGarage::PlayerArrestedOrDied()
-{
-    switch (Type)
-    {
-    case GARAGE_BOMBSHOP1:
-    case GARAGE_BOMBSHOP2:
-    case GARAGE_BOMBSHOP3:
-    case GARAGE_RESPRAY:
-    case GARAGE_CRUSHER:
-        switch (State)
-        {
-        case GSTATE_CLOSED:
-        case GSTATE_CLOSING:
-        case GSTATE_OPENING:
-            SetState(GSTATE_OPENING);
-            break;
-        }
-        break;
-    case GARAGE_MISSION:
-    case GARAGE_COLLECTORSITEMS:
-    case GARAGE_COLLECTSPECIFICCARS:
-    case GARAGE_COLLECTCARS_1:
-    case GARAGE_COLLECTCARS_2:
-    case GARAGE_COLLECTCARS_3:
-    case GARAGE_FORCARTOCOMEOUTOF:
-    case GARAGE_60SECONDS:
-    case GARAGE_MISSION_KEEPCAR:
-    case GARAGE_FOR_SCRIPT_TO_OPEN:
-    case GARAGE_HIDEOUT_ONE:
-    case GARAGE_HIDEOUT_TWO:
-    case GARAGE_HIDEOUT_THREE:
-    case GARAGE_FOR_SCRIPT_TO_OPEN_AND_CLOSE:
-    case GARAGE_KEEPS_OPENING_FOR_SPECIFIC_CAR:
-    case GARAGE_MISSION_KEEPCAR_REMAINCLOSED:
-    case GARAGE_COLLECTCARS_4:
-    case GARAGE_FOR_SCRIPT_TO_OPEN_CLOSE_FOR_SPECIFIED_CAR:
-    case GARAGE_HIDEOUT_FOUR:
-    case GARAGE_HIDEOUT_FIVE:
-    case GARAGE_HIDEOUT_SIX:
-    case GARAGE_HIDEOUT_SEVEN:
-    case GARAGE_HIDEOUT_EIGHT:
-    case GARAGE_HIDEOUT_NINE:
-    case GARAGE_HIDEOUT_TEN:
-    case GARAGE_HIDEOUT_ELEVEN:
-    case GARAGE_HIDEOUT_TWELVE:
-    case GARAGE_POLICE_IMPOUND_LA:
-    case GARAGE_POLICE_IMPOUND_SF:
-    case GARAGE_POLICE_IMPOUND_LV:
-    case GARAGE_OPEN_FOR_LOW_RIDERS:
-    case GARAGE_OPEN_FOR_STREET_RACERS:
-    case GARAGE_OPEN_FOR_NORMAL_CARS:
-    case GARAGE_HIDEOUT_THIRTEEN:
-    case GARAGE_HIDEOUT_FOURTEEN:
-    case GARAGE_HIDEOUT_FIFTEEN:
-    case GARAGE_HIDEOUT_SIXTEEN:
-    case GARAGE_CLOSE_WHEN_EMPTY:
-    case GARAGE_HIDEOUT_SEVENTEEN:
-    case GARAGE_HIDEOUT_EIGHTEEN:
-        switch (GetState())
-        {
-        case GSTATE_OPEN:
-        case GSTATE_CLOSING:
-        case GSTATE_OPENING:
-            SetState(GSTATE_CLOSING);
-            break;
-        }
-        break;
-    }
-}
-
-bool CGarage::IsPointInsideGarage(CVector Point)
-{
-    float DotProd;
-
-    if (Point.z < BaseZ)
-        return false;
-    if (Point.z > CeilingZ)
-        return false;
-
-    DotProd = (Point.x - BaseX) * Delta1X + (Point.y - BaseY) * Delta1Y;
-    if (DotProd < 0.0f)
-        return false;
-    if (DotProd > Delta1Length)
-        return false;
-
-    DotProd = (Point.x - BaseX) * Delta2X + (Point.y - BaseY) * Delta2Y;
-    if (DotProd < 0.0f)
-        return false;
-    if (DotProd > Delta2Length)
-        return false;
-
-    return true;
-}
-
-bool CGarage::IsPointInsideGarage(CVector Point, float Margin)
-{
-    float DotProd;
-
-    if (Point.z < BaseZ - Margin)
-        return false;
-    if (Point.z > CeilingZ + Margin)
-        return false;
-
-    DotProd = (Point.x - BaseX) * Delta1X + (Point.y - BaseY) * Delta1Y;
-    if (DotProd < -Margin)
-        return false;
-    if (DotProd > Delta1Length + Margin)
-        return false;
-
-    DotProd = (Point.x - BaseX) * Delta2X + (Point.y - BaseY) * Delta2Y;
-    if (DotProd < -Margin)
-        return false;
-    if (DotProd > Delta2Length + Margin)
-        return false;
-
-    return true;
-}
-
-Int32 CGarage::FindMaxNumStoredCarsForGarage()
-{
-    if (Type == GARAGE_HIDEOUT_ONE)
-        return 2;
-    return 4;
-}
-
-void CGarages::StopCarFromBlowingUp(CAutomobile *pCar)
-{
-    pCar->m_BlowUpTimer = 0.0f;
-    pCar->m_nHealth = MAX(pCar->m_nHealth, 300.0f);
-    pCar->Damage.SetEngineStatus(MAX(275, pCar->Damage.GetEngineStatus()));
-}
-
-bool CGarages::IsPointWithinHideOutGarage(CVector &Point)
-{
-    Int32 Garage;
-
-    for (Garage = 0; Garage < 50; Garage++)
-    {
-        switch (aGarages[Garage].Type)
-        {
-        case CGarage::GARAGE_HIDEOUT_ONE:
-        case CGarage::GARAGE_HIDEOUT_TWO:
-        case CGarage::GARAGE_HIDEOUT_THREE:
-        case CGarage::GARAGE_HIDEOUT_FOUR:
-        case CGarage::GARAGE_HIDEOUT_FIVE:
-        case CGarage::GARAGE_HIDEOUT_SIX:
-        case CGarage::GARAGE_HIDEOUT_SEVEN:
-        case CGarage::GARAGE_HIDEOUT_EIGHT:
-        case CGarage::GARAGE_HIDEOUT_NINE:
-        case CGarage::GARAGE_HIDEOUT_TEN:
-        case CGarage::GARAGE_HIDEOUT_ELEVEN:
-        case CGarage::GARAGE_HIDEOUT_TWELVE:
-        case CGarage::GARAGE_HIDEOUT_THIRTEEN:
-        case CGarage::GARAGE_HIDEOUT_FOURTEEN:
-        case CGarage::GARAGE_HIDEOUT_FIFTEEN:
-        case CGarage::GARAGE_HIDEOUT_SIXTEEN:
-        case CGarage::GARAGE_HIDEOUT_EIGHTEEN:
-            if (aGarages[Garage].IsPointInsideGarage(Point))
-                return true;
-            break;
-        }
-    }
-    return false;
-}
-
-// Equivalent: the original looks rewritten after compiling (docs/symptoms/2026-11-06-2358-some-of-the-original-isnt-what-cl-emits.md),
-// and the cracked exe (deps/game/gta_sa.exe) starts this function with a jmp into .HOODLUM, so it is one of the moved ones:
-// the loop's padding is three `nop`s, where cl has a `lea ecx, [ecx]`
-bool CGarages::IsPointWithinAnyGarage(CVector &Point)
-{
-    Int32 Garage;
-
-    for (Garage = 0; Garage < 50; Garage++)
-    {
-        switch (aGarages[Garage].Type)
-        {
-        case CGarage::GARAGE_NONE:
-            break;
-        default:
-            if (aGarages[Garage].IsPointInsideGarage(Point))
-                return true;
-            break;
-        }
-    }
-    return false;
-}
-
-Int32 CGarages::FindSafeHouseIndexForGarageType(Int32 GarageType)
-{
-    switch (GarageType)
-    {
-    case CGarage::GARAGE_HIDEOUT_ONE:
-        return 0;
-    case CGarage::GARAGE_HIDEOUT_TWO:
-        return 1;
-    case CGarage::GARAGE_HIDEOUT_THREE:
-        return 2;
-    case CGarage::GARAGE_HIDEOUT_FOUR:
-        return 3;
-    case CGarage::GARAGE_HIDEOUT_FIVE:
-        return 4;
-    case CGarage::GARAGE_HIDEOUT_SIX:
-        return 5;
-    case CGarage::GARAGE_HIDEOUT_SEVEN:
-        return 6;
-    case CGarage::GARAGE_HIDEOUT_EIGHT:
-        return 7;
-    case CGarage::GARAGE_HIDEOUT_NINE:
-        return 8;
-    case CGarage::GARAGE_HIDEOUT_TEN:
-        return 9;
-    case CGarage::GARAGE_HIDEOUT_ELEVEN:
-        return 10;
-    case CGarage::GARAGE_HIDEOUT_TWELVE:
-        return 11;
-    case CGarage::GARAGE_POLICE_IMPOUND_LA:
-        return 12;
-    case CGarage::GARAGE_POLICE_IMPOUND_SF:
-        return 13;
-    case CGarage::GARAGE_POLICE_IMPOUND_LV:
-        return 14;
-    case CGarage::GARAGE_HIDEOUT_THIRTEEN:
-        return 15;
-    case CGarage::GARAGE_HIDEOUT_FOURTEEN:
-        return 16;
-    case CGarage::GARAGE_HIDEOUT_FIFTEEN:
-        return 17;
-    case CGarage::GARAGE_HIDEOUT_SIXTEEN:
-        return 18;
-    case CGarage::GARAGE_HIDEOUT_EIGHTEEN:
-        return 19;
-    }
-    return 0;
-}
-
-bool CGarages::IsModelIndexADoor(Int32 MI)
-{
-    if (MI >= 0)
-    {
-        CBaseModelInfo *pModelInfo = CModelInfo::GetModelInfo(MI);
-        if (pModelInfo)
-        {
-            if (pModelInfo->AsAtomicModelInfoPtr() && pModelInfo->AsAtomicModelInfoPtr()->GetIsGarageDoor())
-                return true;
-        }
-    }
-    return false;
-}
-
-void CGarages::AllRespraysCloseOrOpen(bool bOpen)
-{
-    for (Int32 Garage = 0; Garage < NumGarages; Garage++)
-    {
-        if (aGarages[Garage].Type == CGarage::GARAGE_RESPRAY)
-        {
-            if (bOpen)
-                aGarages[Garage].State = CGarage::GSTATE_OPEN;
-            else
-                aGarages[Garage].State = CGarage::GSTATE_CLOSED;
-        }
-    }
-}
-
-void CGarages::Init_AfterRestart()
-{
-    for (Int32 Garage = 0; Garage < NumGarages; Garage++)
-    {
-        aGarages[Garage].Type = aGarages[Garage].OriginalType;
-        aGarages[Garage].InitDoorsAtStart();
-        aGarages[Garage].m_DoorAudioEntity.Reset();
-    }
-
-    NoResprays = false;
-
-    for (Int32 C = 0; C < 4; C++)
-    {
-        for (Int32 C2 = 0; C2 < 20; C2++)
-        {
-            aCarsInSafeHouse[C2][C].ModelIndex = 0;
-        }
-    }
-}
-
-bool CGarage::IsEntityEntirelyInside3D(CEntity *pEntity, float Margin)
-{
-    if (pEntity->GetPosition().x < MinX - Margin || pEntity->GetPosition().x > MaxX + Margin ||
-        pEntity->GetPosition().y < MinY - Margin || pEntity->GetPosition().y > MaxY + Margin ||
-        pEntity->GetPosition().z < BaseZ - Margin || pEntity->GetPosition().z > CeilingZ + Margin)
-        return false;
-
-    Int16 ColSphere;
-    CColModel *pColModel = &pEntity->GetColModel();
-    CCollisionData *pColData = pColModel->GetCollisionData();
-    CVector Center;
-
-    if (pColData)
-    {
-        for (ColSphere = 0; ColSphere < pColData->GetNoOfSpheres(); ColSphere++)
-        {
-            Center = pEntity->GetMatrix() * pColData->GetSphere(ColSphere).m_vecCentre;
-
-            if (!IsPointInsideGarage(Center, Margin - pColData->GetSphere(ColSphere).m_fRadius))
-                return false;
-        }
-    }
-    return true;
-}
-
-bool CGarage::IsEntityEntirelyOutside(CEntity *pEntity, float Margin)
-{
-    if (pEntity->GetPosition().x > MinX - Margin && pEntity->GetPosition().x < MaxX + Margin &&
-        pEntity->GetPosition().y > MinY - Margin && pEntity->GetPosition().y < MaxY + Margin)
-        return false;
-
-    Int16 ColSphere;
-    CColModel *pColModel = &pEntity->GetColModel();
-    CCollisionData *pColData = pColModel->GetCollisionData();
-    CVector Center;
-
-    if (pColData)
-    {
-        for (ColSphere = 0; ColSphere < pColData->GetNoOfSpheres(); ColSphere++)
-        {
-            Center = pEntity->GetMatrix() * pColData->GetSphere(ColSphere).m_vecCentre;
-
-            if (IsPointInsideGarage(Center, Margin + pColData->GetSphere(ColSphere).m_fRadius))
-                return false;
-        }
-    }
-    return true;
-}
-
-bool CGarage::IsPlayerOutsideGarage(float Margin)
-{
-    if (FindPlayerVehicle())
-    {
-        return IsEntityEntirelyOutside(FindPlayerVehicle(), Margin);
-    }
-    else
-    {
-        return IsEntityEntirelyOutside(FindPlayerPed(), Margin);
-    }
-}
-
-bool CGarage::IsPlayerEntirelyInsideGarage()
-{
-    if (FindPlayerVehicle())
-    {
-        return IsEntityEntirelyInside3D(FindPlayerVehicle(), 0.0f);
-    }
-    else
-    {
-        return IsEntityEntirelyInside3D(FindPlayerPed(), 0.0f);
-    }
-}
-
-bool CGarage::IsEntityTouching3D(CEntity *pEntity)
-{
-    float Radius = pEntity->GetBoundRadius();
-
-    if (pEntity->GetPosition().x < MinX - Radius || pEntity->GetPosition().x > MaxX + Radius ||
-        pEntity->GetPosition().y < MinY - Radius || pEntity->GetPosition().y > MaxY + Radius ||
-        pEntity->GetPosition().z < BaseZ - Radius || pEntity->GetPosition().z > CeilingZ + Radius)
-        return false;
-
-    Int32 ColSphere;
-    CColModel *pColModel = &pEntity->GetColModel();
-    CCollisionData *pColData = pColModel->GetCollisionData();
-    CVector Center;
-
-    for (ColSphere = 0; ColSphere < pColData->GetNoOfSpheres(); ColSphere++)
-    {
-        Center = pEntity->GetMatrix() * pColData->GetSphere(ColSphere).m_vecCentre;
-
-        if (IsPointInsideGarage(Center, pColData->GetSphere(ColSphere).m_fRadius))
-            return true;
-    }
-    return false;
-}
-
-bool CGarage::EntityHasASphereWayOutsideGarage(CEntity *pEntity, float Margin)
-{
-    Int32 ColSphere;
-    CColModel *pColModel = &pEntity->GetColModel();
-    CCollisionData *pColData = pColModel->GetCollisionData();
-    CVector Center;
-
-    for (ColSphere = 0; ColSphere < pColData->GetNoOfSpheres(); ColSphere++)
-    {
-        Center = pEntity->GetMatrix() * pColData->GetSphere(ColSphere).m_vecCentre;
-
-        if (!IsPointInsideGarage(Center, Margin + pColData->GetSphere(ColSphere).m_fRadius))
-            return true;
-    }
-    return false;
-}
-
-// Equivalent: the original looks rewritten after compiling (docs/symptoms/2026-11-06-2358-some-of-the-original-isnt-what-cl-emits.md),
-// and the cracked exe (deps/game/gta_sa.exe) starts this function with a jmp into .HOODLUM, so it is one of the moved ones:
-// the same instructions, with the base and index of three references swapped, a 2-byte loop padding, one `je` short where cl has it long, and junk after the last `ret`
-bool CGarage::IsAnyOtherCarTouchingGarage(CVehicle *pException)
-{
-    CVehiclePool &pool = CPools::GetVehiclePool();
-    CVehicle *pVehicle;
-    int32 i = pool.GetSize();
-    while (i--)
-    {
-        pVehicle = pool.GetSlot(i);
-        if (pVehicle && pVehicle != pException && pVehicle->GetStatus() != STATUS_WRECKED)
-        {
-            if (IsEntityTouching3D(pVehicle))
-            {
-                Int32 ColSphere;
-                CColModel *pColModel = &pVehicle->GetColModel();
-                CCollisionData *pColData = pColModel->GetCollisionData();
-                CVector Center;
-
-                for (ColSphere = 0; ColSphere < pColData->GetNoOfSpheres(); ColSphere++)
-                {
-                    Center = pVehicle->GetMatrix() * pColData->GetSphere(ColSphere).m_vecCentre;
-
-                    if (IsPointInsideGarage(Center, pColData->GetSphere(ColSphere).m_fRadius))
-                        return true;
-                }
-            }
-        }
-    }
-    return false;
-}
-
-void CGarage::ThrowCarsNearDoorOutOfGarage(CVehicle *pException)
-{
-    CVehiclePool &pool = CPools::GetVehiclePool();
-    CVehicle *pVehicle;
-    int32 i = pool.GetSize();
-    while (i--)
-    {
-        pVehicle = pool.GetSlot(i);
-        if (pVehicle && pVehicle != pException)
-        {
-            if (IsEntityTouching3D(pVehicle))
-            {
-                Int32 ColSphere;
-                CColModel *pColModel = &pVehicle->GetColModel();
-                CCollisionData *pColData = pColModel->GetCollisionData();
-                CVector Center;
-
-                for (ColSphere = 0; ColSphere < pColData->GetNoOfSpheres(); ColSphere++)
-                {
-                    Center = pVehicle->GetMatrix() * pColData->GetSphere(ColSphere).m_vecCentre;
-
-                    if (!IsPointInsideGarage(Center, 0.0f))
-                    {
-                        CVector Diff;
-
-                        Diff.x = pVehicle->GetPosition().x - (MinX + MaxX) * 0.5f;
-                        Diff.y = pVehicle->GetPosition().y - (MinY + MaxY) * 0.5f;
-                        Diff.z = 0.0f;
-                        Diff.Normalise();
-                        pVehicle->SetMoveSpeed(pVehicle->GetMoveSpeed() + Diff * 0.02f * CTimer::GetTimeStep());
-                        ColSphere = pColData->GetNoOfSpheres();
-                    }
-                }
-            }
-        }
-    }
-}
-
-// Equivalent: the original looks rewritten after compiling (docs/symptoms/2026-11-06-2358-some-of-the-original-isnt-what-cl-emits.md),
-// and the cracked exe (deps/game/gta_sa.exe) starts this function with a jmp into .HOODLUM, so it is one of the moved ones:
-// the same instructions, with the base and index of some references swapped, a 2-byte loop padding, one `je` short where cl has it long, and junk after the last `ret`
-bool CGarage::IsAnyOtherPedTouchingGarage(CPed *pException)
-{
-    CPedPool &pool = CPools::GetPedPool();
-    CPed *pPed;
-    int32 i = pool.GetSize();
-    while (i--)
-    {
-        pPed = pool.GetSlot(i);
-        if (pPed && pPed != pException)
-        {
-            if (IsEntityTouching3D(pPed))
-            {
-                Int32 ColSphere;
-                CColModel *pColModel = &pPed->GetColModel();
-                CCollisionData *pColData = pColModel->GetCollisionData();
-                CVector Center;
-
-                for (ColSphere = 0; ColSphere < pColData->GetNoOfSpheres(); ColSphere++)
-                {
-                    Center = pPed->GetMatrix() * pColData->GetSphere(ColSphere).m_vecCentre;
-
-                    if (IsPointInsideGarage(Center, pColData->GetSphere(ColSphere).m_fRadius))
-                        return true;
-                }
-            }
-        }
-    }
-    return false;
-}
-
-// Equivalent: the original looks rewritten after compiling (docs/symptoms/2026-11-06-2358-some-of-the-original-isnt-what-cl-emits.md),
-// and the cracked exe (deps/game/gta_sa.exe) starts this function with a jmp into .HOODLUM, so it is one of the moved ones:
-// the pool flag read has its base and index the other way round from cl's: nothing else differs
-bool CGarage::IsAnyCarBlockingDoor()
-{
-    CVehiclePool &pool = CPools::GetVehiclePool();
-    CVehicle *pVehicle;
-    int32 i = pool.GetSize();
-    while (i--)
-    {
-        pVehicle = pool.GetSlot(i);
-        if (pVehicle)
-        {
-            if (IsEntityTouching3D(pVehicle))
-            {
-                Int32 ColSphere;
-                CColModel *pColModel = &pVehicle->GetColModel();
-                CCollisionData *pColData = pColModel->GetCollisionData();
-                CVector Center;
-
-                for (ColSphere = 0; ColSphere < pColData->GetNoOfSpheres(); ColSphere++)
-                {
-                    Center = pVehicle->GetMatrix() * pColData->GetSphere(ColSphere).m_vecCentre;
-
-                    if (!IsPointInsideGarage(Center, pColData->GetSphere(ColSphere).m_fRadius))
-                        return true;
-                }
-            }
-        }
-    }
-    return false;
-}
-
-// Equivalent: the original looks rewritten after compiling (docs/symptoms/2026-11-06-2358-some-of-the-original-isnt-what-cl-emits.md),
-// and the cracked exe (deps/game/gta_sa.exe) starts this function with a jmp into .HOODLUM, so it is one of the moved ones:
-// a 3-byte `lea esp, [esp]` as the loop's padding, where cl has a 7-byte one, and junk after the last `ret`
-Int32 CGarage::CountCarsWithCenterPointWithinGarage(CEntity *pException)
-{
-    CVehiclePool &pool = CPools::GetVehiclePool();
-    CVehicle *pVehicle;
-    int32 i = pool.GetSize();
-    Int32 Result = 0;
-    while (i--)
-    {
-        pVehicle = pool.GetSlot(i);
-        if (pVehicle && pVehicle != pException)
-        {
-            if (IsPointInsideGarage(pVehicle->GetPosition()))
-                Result++;
-        }
-    }
-    return Result;
-}
-
-void CGarage::RemoveCarsBlockingDoorNotInside()
-{
-    CVehiclePool &pool = CPools::GetVehiclePool();
-    CVehicle *pVehicle;
-    int32 i = pool.GetSize();
-    while (i--)
-    {
-        pVehicle = pool.GetSlot(i);
-        if (pVehicle)
-        {
-            if (IsEntityTouching3D(pVehicle))
-            {
-                if (!IsPointInsideGarage(pVehicle->GetPosition()))
-                {
-                    if (!pVehicle->m_nVehicleFlags.bIsLocked && pVehicle->CanBeDeleted())
-                    {
-                        CWorld::Remove(pVehicle);
-                        delete pVehicle;
-                        return;
-                    }
-                }
-            }
-        }
-    }
-}
-
-bool CGarages::IsThisCarWithinGarageArea(Int16 NumGarage, CEntity *pEntity)
-{
-    return aGarages[NumGarage].IsEntityEntirelyInside3D(pEntity, 0.0f);
-}
-
-void CStoredCar::StoreCar(CVehicle *pCar)
-{
-    ModelIndex = pCar->GetModelIndex();
-    CoorX = pCar->GetPosition().x;
-    CoorY = pCar->GetPosition().y;
-    CoorZ = pCar->GetPosition().z;
-    iFrontX = pCar->GetMatrix().GetForward().x * 100.0f;
-    iFrontY = pCar->GetMatrix().GetForward().y * 100.0f;
-    iFrontZ = pCar->GetMatrix().GetForward().z * 100.0f;
-    Colour1 = pCar->m_colour1;
-    Colour2 = pCar->m_colour2;
-    Colour3 = pCar->m_colour3;
-    Colour4 = pCar->m_colour4;
-    RadioStation = pCar->m_VehicleAudioEntity.m_VehicleAudioSetting.RadioStation;
-    FlagsLocal = pCar->hFlagsLocal;
-    Comp1 = pCar->m_comp1;
-    Comp2 = pCar->m_comp2;
-    Bits = 0;
-    if (pCar->m_nPhysicalFlags.bNotDamagedByBullets)
-        Bits |= STOREDCAR_BULLETPROOF;
-    if (pCar->m_nPhysicalFlags.bNotDamagedByFlames)
-        Bits |= STOREDCAR_FIREPROOF;
-    if (pCar->m_nPhysicalFlags.bIgnoresExplosions)
-        Bits |= STOREDCAR_EXPLOSIONPROOF;
-    if (pCar->m_nPhysicalFlags.bNotDamagedByCollisions)
-        Bits |= STOREDCAR_COLLISIONPROOF;
-    if (pCar->m_nPhysicalFlags.bNotDamagedByMelee)
-        Bits |= STOREDCAR_MELEEPROOF;
-    if (pCar->m_nVehicleFlags.bUpgradedStereo)
-        Bits |= STOREDCAR_UPGRADED_STEREO;
-    if (pCar->hFlagsLocal & HF_HYDRAULICS_INSTALLED)
-        Bits |= STOREDCAR_HYDRAULICS;
-    if (pCar->hFlagsLocal & HF_NOS_INSTALLED)
-        Bits |= STOREDCAR_NOS;
-
-    if (pCar->GetBaseVehicleType() == VEHICLE_TYPE_CAR || pCar->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
-    {
-        BombOnBoard = pCar->BombOnBoard;
-    }
-
-    for (int32 i = 0; i < 15; i++)
-        CarMods[i] = pCar->GetVehicleUpgradeArray()[i];
-    PaintJob = pCar->GetRemapIndex();
-
-    m_nNitroBoosts = pCar->m_nNitroBoosts;
-}
-
-void CGarage::StoreAndRemoveCarsForThisHideOut(CStoredCar *aStoredCars, Int32 MaxNumStored)
-{
-    Int32 C;
-
-    for (C = 0; C < 4; C++)
-    {
-        aStoredCars[C].ModelIndex = 0;
-    }
-
-    C = 0;
-
-    CVehiclePool &pool = CPools::GetVehiclePool();
-    CVehicle *pVehicle;
-    int32 i = pool.GetSize();
-    while (i--)
-    {
-        pVehicle = pool.GetSlot(i);
-        if (pVehicle && IsPointInsideGarage(pVehicle->GetPosition()))
-        {
-            // the vehicle created-by values have no enum in the DWARF: 2 is a mission vehicle
-            if (pVehicle->GetVehicleCreatedBy() != MISSION_VEHICLE)
-            {
-                if (C < MIN(MaxNumStored, 4) && !EntityHasASphereWayOutsideGarage(pVehicle, 1.0f))
-                {
-                    aStoredCars[C].StoreCar(pVehicle);
-                    C++;
-                }
-
-                CWorld::Players[CWorld::PlayerInFocus].CancelPlayerEnteringCars(pVehicle);
-
-                CWorld::Remove(pVehicle);
-                delete pVehicle;
-            }
-        }
-    }
-
-    for (; C < 4; C++)
-    {
-        aStoredCars[C].ModelIndex = 0;
-    }
-}
-
-void CGarage::StoreAndRemoveCarsForThisImpoundingGarage(CStoredCar *aStoredCars, Int32 MaxNumStored)
-{
-    Int32 C;
-
-    for (C = 0; C < 4; C++)
-    {
-        aStoredCars[C].ModelIndex = 0;
-    }
-
-    C = 0;
-
-    CVehiclePool &pool = CPools::GetVehiclePool();
-    CVehicle *pVehicle;
-    int32 i = pool.GetSize();
-    while (i--)
-    {
-        pVehicle = pool.GetSlot(i);
-        if (pVehicle && IsPointInsideGarage(pVehicle->GetPosition()))
-        {
-            // the vehicle created-by values have no enum in the DWARF: 2 is a mission vehicle
-            if (pVehicle->GetVehicleCreatedBy() != MISSION_VEHICLE)
-            {
-                if (C < MIN(MaxNumStored, 4) && !EntityHasASphereWayOutsideGarage(pVehicle, 1.0f))
-                {
-                    aStoredCars[C].StoreCar(pVehicle);
-                    C++;
-                }
-
-                CWorld::Players[CWorld::PlayerInFocus].CancelPlayerEnteringCars(pVehicle);
-
-                CWorld::Remove(pVehicle);
-                delete pVehicle;
-            }
-        }
-    }
-
-    for (; C < 4; C++)
-    {
-        aStoredCars[C].ModelIndex = 0;
-    }
-}
-
-bool CGarages::IsPointInAGarageCameraZone(CVector Coors)
-{
-    Int32 Index;
-
-    for (Index = 0; Index < 50; Index++)
-    {
-        switch (aGarages[Index].Type)
-        {
-        case CGarage::GARAGE_NONE:
-            break;
-        case CGarage::GARAGE_COLLECTCARS_1:
-        case CGarage::GARAGE_COLLECTCARS_2:
-        case CGarage::GARAGE_COLLECTCARS_3:
-        case CGarage::GARAGE_COLLECTCARS_4:
-            if (aGarages[Index].IsPointInsideGarage(Coors, 0.5f))
-                return true;
-            break;
-        default:
-            if (aGarages[Index].IsPointInsideGarage(Coors, 0.5f))
-                return true;
-            break;
-        }
-    }
-    return false;
-}
-
-float CGarages::FindDoorHeightForMI(UInt32 MI)
-{
-    return CModelInfo::GetColModel(MI).GetBoundBox().m_vecMax.z -
-           CModelInfo::GetModelInfo(MI)->GetColModel().GetBoundBox().m_vecMin.z - 0.1f;
-}
-
-void CGarage::TidyUpGarage()
-{
-    CVehiclePool &pool = CPools::GetVehiclePool();
-    CVehicle *pVeh;
-    int32 i = pool.GetSize();
-
-    while (--i)
-    {
-        pVeh = pool.GetSlot(i);
-        if (pVeh && (pVeh->GetBaseVehicleType() == VEHICLE_TYPE_CAR || pVeh->GetBaseVehicleType() == VEHICLE_TYPE_BIKE))
-        {
-            if (IsPointInsideGarage(pVeh->GetPosition()))
-            {
-                if (pVeh->GetStatus() == STATUS_WRECKED || pVeh->GetMatrix().GetUp().z < 0.5f)
-                {
-                    CWorld::Remove(pVeh);
-                    delete pVeh;
-                }
-            }
-        }
-    }
-}
-
-void CGarage::TidyUpGarageClose()
-{
-    CVehiclePool &pool = CPools::GetVehiclePool();
-    CVehicle *pVeh;
-    int32 i = pool.GetSize();
-    Int32 ColSphere;
-    CVector Center;
-    bool bRemove;
-
-    while (--i)
-    {
-        pVeh = pool.GetSlot(i);
-        if (pVeh &&
-            (pVeh->GetBaseVehicleType() == VEHICLE_TYPE_CAR || pVeh->GetBaseVehicleType() == VEHICLE_TYPE_BIKE) &&
-            pVeh->GetStatus() == STATUS_WRECKED)
-        {
-            if (IsEntityTouching3D(pVeh))
-            {
-                bRemove = false;
-
-                if (State != GSTATE_CLOSED)
-                {
-                    CColModel *pColModel = &pVeh->GetColModel();
-                    CCollisionData *pColData = pColModel->GetCollisionData();
-
-                    for (ColSphere = 0; ColSphere < pColData->GetNoOfSpheres(); ColSphere++)
-                    {
-                        Center = pVeh->GetMatrix() * pColData->GetSphere(ColSphere).m_vecCentre;
-
-                        if (!IsPointInsideGarage(Center, pColData->GetSphere(ColSphere).m_fRadius))
-                            bRemove = true;
-                    }
-                }
-                else
-                {
-                    bRemove = true;
-                }
-
-                if (bRemove)
-                {
-                    CWorld::Remove(pVeh);
-                    delete pVeh;
-                    // The original has a line here its closing braces don't need, and tests the call above with
-                    // `cmp r0, #1; bne`: SelectionDAG inverts a branch whose true successor comes next in the IR. This
-                    // continue's edge is the loop's oldest backedge, so LoopSimplify puts the backedge block after the
-                    // remove block rather than after the call's block.
-                    continue;
-                }
-            }
-        }
-    }
-}
-
-void CGarages::PlayerArrestedOrDied()
-{
-    Int32 Index;
-    // unused: libGTASA's DWARF lists it (4959, no location) before Index (4958, const 0), so it is a static (a plain
-    // local with no location would come after the ones with a value)
-    static UInt32 GarageToBeTidied;
-
-    for (Index = 0; Index < 50; Index++)
-    {
-        if (aGarages[Index].Type != CGarage::GARAGE_NONE)
-            aGarages[Index].PlayerArrestedOrDied();
-    }
-
-    MessageStartTime = MessageEndTime = 0;
-}
-
-void CGarage::CenterCarInGarage(CVehicle *pVehicle)
-{
-    CVector CenterPoint, Diff;
-    CVector OldCoors;
-    float Dist;
-
-    if (IsAnyOtherCarTouchingGarage(FindPlayerVehicle()))
-        return;
-    if (IsAnyOtherPedTouchingGarage(FindPlayerPed()))
-        return;
-
-    OldCoors = pVehicle->GetPosition();
-
-    CenterPoint = CVector((MinX + MaxX) * 0.5f, (MinY + MaxY) * 0.5f, (CeilingZ + BaseZ) * 0.5f);
-    CenterPoint.z = pVehicle->GetPosition().z;
-
-    Diff = CenterPoint - pVehicle->GetPosition();
-    Dist = Diff.Magnitude();
-
-    if (Dist < 0.4f)
-    {
-        pVehicle->GetMatrix().tx = CenterPoint.x;
-        pVehicle->GetMatrix().ty = CenterPoint.y;
-    }
-    else
-    {
-        pVehicle->GetMatrix().tx += Diff.x * (0.4f / Dist);
-        pVehicle->GetMatrix().ty += Diff.y * (0.4f / Dist);
-    }
-
-    if (!IsEntityEntirelyInside3D(pVehicle, 0.3f))
-    {
-        pVehicle->SetPosition(OldCoors);
-    }
-}
-
-void CGarage::FindDoorsWithGarage(CObject **ppDoor1, CObject **ppDoor2)
-{
-    *ppDoor1 = *ppDoor2 = NULL;
-
-    Int8 OurIndex = this - CGarages::aGarages;
-
-    float Dist1 = 99999.9f;
-    float Dist2 = 99999.9f;
-    CVector TestCoors = CVector(BaseX, BaseY, BaseZ);
-    TestCoors += CVector(Delta1X, Delta1Y, 0.0f) * (0.5f * Delta1Length);
-    TestCoors += CVector(Delta2X, Delta2Y, 0.0f) * (0.5f * Delta2Length);
-
-    CObjectPool &ObjectPool = CPools::GetObjectPool();
-    CObject *pObj;
-    Int32 i = ObjectPool.GetSize();
-
-    while (i--)
-    {
-        pObj = ObjectPool.GetSlot(i);
-
-        if (pObj && pObj->m_Garage == OurIndex)
-        {
-            float Dist = (TestCoors - pObj->GetPosition()).Magnitude2D();
-
-            if (*ppDoor1)
-            {
-                if (Dist < Dist1)
-                {
-                    *ppDoor2 = *ppDoor1;
-                    Dist2 = Dist1;
-                    *ppDoor1 = pObj;
-                    Dist1 = Dist;
-                }
-                // The null test comes first: line 5229's load is at the condition's start, its || 16 columns on (17 here:
-                // the exact spelling is unconfirmed).
-                else if (*ppDoor2 == NULL || Dist < Dist2)
-                {
-                    *ppDoor2 = pObj;
-                    Dist2 = Dist;
-                }
-            }
-            else
-            {
-                *ppDoor1 = pObj;
-                Dist1 = Dist;
-            }
-        }
-    }
-}
-
-void CGarages::CloseHideOutGaragesBeforeSave()
-{
-    Int32 Index;
-
-    for (Index = 0; Index < 50; Index++)
-    {
-        if (aGarages[Index].Type == CGarage::GARAGE_HIDEOUT_ONE || aGarages[Index].Type == CGarage::GARAGE_HIDEOUT_TWO ||
-            aGarages[Index].Type == CGarage::GARAGE_HIDEOUT_THREE || aGarages[Index].Type == CGarage::GARAGE_HIDEOUT_FOUR ||
-            aGarages[Index].Type == CGarage::GARAGE_HIDEOUT_FIVE || aGarages[Index].Type == CGarage::GARAGE_HIDEOUT_SIX ||
-            aGarages[Index].Type == CGarage::GARAGE_HIDEOUT_SEVEN || aGarages[Index].Type == CGarage::GARAGE_HIDEOUT_EIGHT ||
-            aGarages[Index].Type == CGarage::GARAGE_HIDEOUT_NINE || aGarages[Index].Type == CGarage::GARAGE_HIDEOUT_TEN ||
-            aGarages[Index].Type == CGarage::GARAGE_HIDEOUT_ELEVEN || aGarages[Index].Type == CGarage::GARAGE_HIDEOUT_TWELVE ||
-            aGarages[Index].Type == CGarage::GARAGE_HIDEOUT_THIRTEEN ||
-            aGarages[Index].Type == CGarage::GARAGE_HIDEOUT_FOURTEEN ||
-            aGarages[Index].Type == CGarage::GARAGE_HIDEOUT_FIFTEEN ||
-            aGarages[Index].Type == CGarage::GARAGE_HIDEOUT_SIXTEEN ||
-            aGarages[Index].Type == CGarage::GARAGE_HIDEOUT_EIGHTEEN)
-        {
-            if (aGarages[Index].GetState() != CGarage::GSTATE_CLOSED)
-            {
-                aGarages[Index].SetState(CGarage::GSTATE_CLOSED);
-                aGarages[Index].StoreAndRemoveCarsForThisHideOut(
-                    aCarsInSafeHouse[FindSafeHouseIndexForGarageType(aGarages[Index].Type)], 4);
-                aGarages[Index].RemoveCarsBlockingDoorNotInside();
-                aGarages[Index].Openness = 0.0f;
-            }
-        }
-    }
-}
-
-// Equivalent: the original looks rewritten after compiling (docs/symptoms/2026-11-06-2358-some-of-the-original-isnt-what-cl-emits.md),
-// and the cracked exe (deps/game/gta_sa.exe) starts this function with a jmp into .HOODLUM, so it is one of the moved ones:
-// a 2-byte `lea ecx, [ecx]` as the loop's padding, where cl has a 3-byte one
-Int32 CGarages::CountCarsInHideoutGarage(UInt8 Type)
-{
-    Int32 Result = 0, C;
-    for (C = 0; C < 4; C++)
-    {
-        if (aCarsInSafeHouse[FindSafeHouseIndexForGarageType(Type)][C].ModelIndex)
-            Result++;
-    }
-    return Result;
-}
-
-Int32 CGarages::FindGarageForObject(CObject *pObject)
-{
-    float ClosestDist = 99999.9f;
-    Int32 ClosestGarage = -1;
-
-    for (Int32 G = 0; G < NumGarages; G++)
-    {
-        if (aGarages[G].IsPointInsideGarage(pObject->GetPosition(), 7.0f))
-        {
-            CVector GarageCenter = CVector(aGarages[G].BaseX, aGarages[G].BaseY, aGarages[G].BaseZ);
-            GarageCenter += CVector(aGarages[G].Delta1X, aGarages[G].Delta1Y, 0.0f) * (aGarages[G].Delta1Length * 0.5f);
-            GarageCenter += CVector(aGarages[G].Delta2X, aGarages[G].Delta2Y, 0.0f) * (aGarages[G].Delta2Length * 0.5f);
-
-            float Dist = (pObject->GetPosition() - GarageCenter).Magnitude();
-
-            if (Dist < ClosestDist)
-            {
-                ClosestDist = Dist;
-                ClosestGarage = G;
-            }
-        }
-    }
-    return ClosestGarage;
-}
-
-void CGarages::StoreCarInNearestImpoundingGarage(CVehicle *pVeh)
-{
-    Int32 ClosestGarage = -1;
-    float ClosestDist = 99999.9f;
-
-    for (Int32 Garage = 0; Garage < NumGarages; Garage++)
-    {
-        switch (aGarages[Garage].Type)
-        {
-        case CGarage::GARAGE_POLICE_IMPOUND_LA:
-        case CGarage::GARAGE_POLICE_IMPOUND_SF:
-        case CGarage::GARAGE_POLICE_IMPOUND_LV:
-        {
-            float Dist =
-                (pVeh->GetPosition() - CVector(aGarages[Garage].BaseX, aGarages[Garage].BaseY, aGarages[Garage].BaseZ))
-                    .Magnitude2D();
-
-            if (Dist < ClosestDist)
-            {
-                ClosestDist = Dist;
-                ClosestGarage = Garage;
-            }
-            break;
-        }
-        }
-    }
-
-    if (ClosestGarage >= 0)
-    {
-        Int32 NumCarsInGarage = 0;
-        CStoredCar *aStoredCars = aCarsInSafeHouse[FindSafeHouseIndexForGarageType(aGarages[ClosestGarage].Type)];
-        for (Int32 C = 0; C < 3; C++)
-        {
-            if (aStoredCars[C].ModelIndex > 0)
-                NumCarsInGarage++;
-        }
-
-        if (NumCarsInGarage == 3)
-        {
-            for (Int32 C = 0; C < 2; C++)
-            {
-                aStoredCars[C] = aStoredCars[C + 1];
-            }
-            NumCarsInGarage = 2;
-        }
-
-        aStoredCars[NumCarsInGarage].StoreCar(pVeh);
-    }
-}
-
-void CObject::ProcessGarageDoorBehaviour()
-{
-    if (m_Garage < 0)
-    {
-        m_Garage = CGarages::FindGarageForObject(this);
-    }
-
-    if (m_Garage >= 0)
-    {
-        CVector BaseCoors = m_pRelatedDummy->GetPosition();
-        float DoorHeight = CGarages::FindDoorHeightForMI(GetModelIndex());
-
-        if (CGarages::aGarages[m_Garage].Flags.bRotatyDoor)
-        {
-            GetMatrix().tz = DoorHeight * CGarages::aGarages[m_Garage].Openness * 0.48f + BaseCoors.z;
-
-            float Angle = CGarages::aGarages[m_Garage].Openness;
-            if (CGarages::aGarages[m_Garage].Flags.bInvertRotation)
-                Angle = -Angle;
-            CGarage::BuildRotatedDoorMatrix(this, Angle);
-        }
-        else
-        {
-            if (CGarages::aGarages[m_Garage].Type == CGarage::GARAGE_HIDEOUT_SEVENTEEN)
-            {
-                GetMatrix().tz = BaseCoors.z - CGarages::aGarages[m_Garage].Openness * DoorHeight;
-            }
-            else if (CGarages::aGarages[m_Garage].Type == CGarage::GARAGE_HIDEOUT_EIGHTEEN)
-            {
-                GetMatrix().tx = BaseCoors.x + CGarages::aGarages[m_Garage].Openness * GetMatrix().xx * -14.0f;
-            }
-            else
-            {
-                GetMatrix().tz = DoorHeight * CGarages::aGarages[m_Garage].Openness / 1.1f + BaseCoors.z;
-            }
-        }
-
-        m_nFlags.bUsesCollision = CGarages::aGarages[m_Garage].Flags.bShouldDoorsHaveCollision;
-
-        UpdateRwMatrix();
-        UpdateRwFrame();
-    }
-}
-
 bool CGarage::SlideDoorOpen()
 {
     if (Type == GARAGE_HIDEOUT_SEVENTEEN)
@@ -1909,58 +352,47 @@ bool CGarage::SlideDoorClosed()
     return false;
 }
 
-bool CGarage::IsStaticPlayerCarEntirelyInside()
+// Equivalent: the original looks rewritten after compiling (docs/symptoms/2026-11-06-2358-some-of-the-original-isnt-what-cl-emits.md),
+// and the cracked exe (deps/game/gta_sa.exe) starts this function with a jmp into .HOODLUM, so it is one of the moved ones:
+// `or ax, -1` is 66 83 C8 FF here, where cl gives 66 0D FF FF: nothing else differs
+Int16 CGarages::FindGarageIndex(char *pName)
 {
-    float SpeedX, SpeedY, SpeedZ, SpeedSqr;
-    CAutomobile *pCar;
+    Int16 C;
 
-    if (!FindPlayerVehicle())
-        return false;
-    if (FindPlayerVehicle()->GetBaseVehicleType() != VEHICLE_TYPE_CAR &&
-        FindPlayerVehicle()->GetBaseVehicleType() != VEHICLE_TYPE_BIKE)
-        return false;
-
-    if (FindPlayerPed()->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_LEAVE_CAR))
-        return false;
-
-    pCar = (CAutomobile *)FindPlayerVehicle();
-
-    if (pCar->GetPosition().x < MinX || pCar->GetPosition().x > MaxX || pCar->GetPosition().y < MinY ||
-        pCar->GetPosition().y > MaxY)
-        return false;
-
-    SpeedX = ABS(pCar->m_vecMoveSpeed.x);
-    if (SpeedX > 0.01f)
-        return false;
-    SpeedY = ABS(pCar->m_vecMoveSpeed.y);
-    if (SpeedY > 0.01f)
-        return false;
-    SpeedZ = ABS(pCar->m_vecMoveSpeed.z);
-    if (SpeedZ > 0.01f)
-        return false;
-
-    SpeedSqr = SpeedX * SpeedX + SpeedY * SpeedY + SpeedZ * SpeedZ;
-
-    if (SpeedSqr > 0.0001f)
-        return false;
-
-    return IsEntityEntirelyInside3D(pCar, 0.0f);
+    for (C = 0; C < NumGarages; C++)
+    {
+        if (!stricmp(pName, aGarages[C].Name))
+            return C;
+    }
+    return -1;
 }
 
-bool CGarage::IsGarageEmpty()
+void CGarages::ChangeGarageType(Int16 NumGarage, UInt8 NewType, UInt32 ModelIndexToBeCollected)
 {
-    Int16 Num, C;
-    CEntity *apEnts[16];
+    // the original's local: its DWARF declares CGarage *pGarage (garages.cpp:723), where Android indexes each time
+    CGarage *pGarage = &aGarages[NumGarage];
 
-    CWorld::FindObjectsIntersectingCube(CVector(MinX, MinY, BaseZ), CVector(MaxX, MaxY, CeilingZ), &Num, 16, apEnts,
-                                        false, true, true, false, false);
+    pGarage->Type = NewType;
 
-    for (C = 0; C < Num; C++)
+    switch (NewType)
     {
-        if (IsEntityTouching3D(apEnts[C]))
-            return false;
+    case CGarage::GARAGE_BOMBSHOP1:
+    case CGarage::GARAGE_BOMBSHOP2:
+    case CGarage::GARAGE_BOMBSHOP3:
+    case CGarage::GARAGE_RESPRAY:
+        if (pGarage->GetState() == CGarage::GSTATE_CLOSED)
+        {
+            pGarage->SetState(CGarage::GSTATE_OPEN);
+            pGarage->Openness = 1.0f;
+        }
+        break;
+    case CGarage::GARAGE_CLOSE_WHEN_EMPTY:
+        break;
+    default:
+        pGarage->SetState(CGarage::GSTATE_CLOSED);
+        pGarage->Openness = 0.0f;
+        break;
     }
-    return true;
 }
 
 void CGarage::Update(Int32 MyIndex)
@@ -3010,44 +1442,1612 @@ void CGarage::Update(Int32 MyIndex)
     }
 }
 
-void CGarages::Update()
+bool CGarage::RightModTypeForThisGarage(CVehicle *pVeh)
 {
-    Int32 Index;
-    static UInt32 GarageToBeTidied = 0;
+    if (!pVeh)
+        return false;
 
-    if (CReplay::Mode == REPLAY_MODE_PLAYBACK)
-        return;
+    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(pVeh->GetModelIndex());
+    int32 nHandlingIndex = pModelInfo->GetHandlingId();
+    tHandlingData *pHandling = mod_HandlingManager.GetPointer(nHandlingIndex);
 
-    if (CGameLogic::IsCoopGameGoingOn())
-        return;
-
-    bCamShouldBeOutside = false;
-    pOldToGarageWeAreIn = TheCamera.pToGarageWeAreIn;
-    TheCamera.pToGarageWeAreIn = NULL;
-    TheCamera.pToGarageWeAreInForHackAvoidFirstPerson = NULL;
-    for (Index = 0; Index < 50; Index++)
+    switch (Type)
     {
-        if (aGarages[Index].Type != CGarage::GARAGE_NONE)
+    case GARAGE_OPEN_FOR_LOW_RIDERS:
+        if (pHandling->hFlags & HF_LOW_RIDER)
+            return true;
+        break;
+    case GARAGE_OPEN_FOR_STREET_RACERS:
+        if (pHandling->hFlags & HF_STREET_RACER)
+            return true;
+        break;
+    case GARAGE_OPEN_FOR_NORMAL_CARS:
+        if (!(pHandling->hFlags & (HF_LOW_RIDER | HF_STREET_RACER)))
+            return true;
+        break;
+    }
+    return false;
+}
+
+bool CGarage::IsStaticPlayerCarEntirelyInside()
+{
+    float SpeedX, SpeedY, SpeedZ, SpeedSqr;
+    CAutomobile *pCar;
+
+    if (!FindPlayerVehicle())
+        return false;
+    if (FindPlayerVehicle()->GetBaseVehicleType() != VEHICLE_TYPE_CAR &&
+        FindPlayerVehicle()->GetBaseVehicleType() != VEHICLE_TYPE_BIKE)
+        return false;
+
+    if (FindPlayerPed()->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_LEAVE_CAR))
+        return false;
+
+    pCar = (CAutomobile *)FindPlayerVehicle();
+
+    if (pCar->GetPosition().x < MinX || pCar->GetPosition().x > MaxX || pCar->GetPosition().y < MinY ||
+        pCar->GetPosition().y > MaxY)
+        return false;
+
+    SpeedX = ABS(pCar->m_vecMoveSpeed.x);
+    if (SpeedX > 0.01f)
+        return false;
+    SpeedY = ABS(pCar->m_vecMoveSpeed.y);
+    if (SpeedY > 0.01f)
+        return false;
+    SpeedZ = ABS(pCar->m_vecMoveSpeed.z);
+    if (SpeedZ > 0.01f)
+        return false;
+
+    SpeedSqr = SpeedX * SpeedX + SpeedY * SpeedY + SpeedZ * SpeedZ;
+
+    if (SpeedSqr > 0.0001f)
+        return false;
+
+    return IsEntityEntirelyInside3D(pCar, 0.0f);
+}
+
+bool CGarage::IsEntityEntirelyInside3D(CEntity *pEntity, float Margin)
+{
+    if (pEntity->GetPosition().x < MinX - Margin || pEntity->GetPosition().x > MaxX + Margin ||
+        pEntity->GetPosition().y < MinY - Margin || pEntity->GetPosition().y > MaxY + Margin ||
+        pEntity->GetPosition().z < BaseZ - Margin || pEntity->GetPosition().z > CeilingZ + Margin)
+        return false;
+
+    Int16 ColSphere;
+    CColModel *pColModel = &pEntity->GetColModel();
+    CCollisionData *pColData = pColModel->GetCollisionData();
+    CVector Center;
+
+    if (pColData)
+    {
+        for (ColSphere = 0; ColSphere < pColData->GetNoOfSpheres(); ColSphere++)
         {
-            aGarages[Index].Update(Index);
+            Center = pEntity->GetMatrix() * pColData->GetSphere(ColSphere).m_vecCentre;
+
+            if (!IsPointInsideGarage(Center, Margin - pColData->GetSphere(ColSphere).m_fRadius))
+                return false;
+        }
+    }
+    return true;
+}
+
+bool CGarage::IsEntityEntirelyOutside(CEntity *pEntity, float Margin)
+{
+    if (pEntity->GetPosition().x > MinX - Margin && pEntity->GetPosition().x < MaxX + Margin &&
+        pEntity->GetPosition().y > MinY - Margin && pEntity->GetPosition().y < MaxY + Margin)
+        return false;
+
+    Int16 ColSphere;
+    CColModel *pColModel = &pEntity->GetColModel();
+    CCollisionData *pColData = pColModel->GetCollisionData();
+    CVector Center;
+
+    if (pColData)
+    {
+        for (ColSphere = 0; ColSphere < pColData->GetNoOfSpheres(); ColSphere++)
+        {
+            Center = pEntity->GetMatrix() * pColData->GetSphere(ColSphere).m_vecCentre;
+
+            if (IsPointInsideGarage(Center, Margin + pColData->GetSphere(ColSphere).m_fRadius))
+                return false;
+        }
+    }
+    return true;
+}
+
+bool CGarage::IsGarageEmpty()
+{
+    Int16 Num, C;
+    CEntity *apEnts[16];
+
+    CWorld::FindObjectsIntersectingCube(CVector(MinX, MinY, BaseZ), CVector(MaxX, MaxY, CeilingZ), &Num, 16, apEnts,
+                                        false, true, true, false, false);
+
+    for (C = 0; C < Num; C++)
+    {
+        if (IsEntityTouching3D(apEnts[C]))
+            return false;
+    }
+    return true;
+}
+
+bool CGarage::IsPlayerOutsideGarage(float Margin)
+{
+    if (FindPlayerVehicle())
+    {
+        return IsEntityEntirelyOutside(FindPlayerVehicle(), Margin);
+    }
+    else
+    {
+        return IsEntityEntirelyOutside(FindPlayerPed(), Margin);
+    }
+}
+
+bool CGarage::IsPlayerEntirelyInsideGarage()
+{
+    if (FindPlayerVehicle())
+    {
+        return IsEntityEntirelyInside3D(FindPlayerVehicle(), 0.0f);
+    }
+    else
+    {
+        return IsEntityEntirelyInside3D(FindPlayerPed(), 0.0f);
+    }
+}
+
+bool CGarage::IsEntityTouching3D(CEntity *pEntity)
+{
+    float Radius = pEntity->GetBoundRadius();
+
+    if (pEntity->GetPosition().x < MinX - Radius || pEntity->GetPosition().x > MaxX + Radius ||
+        pEntity->GetPosition().y < MinY - Radius || pEntity->GetPosition().y > MaxY + Radius ||
+        pEntity->GetPosition().z < BaseZ - Radius || pEntity->GetPosition().z > CeilingZ + Radius)
+        return false;
+
+    Int32 ColSphere;
+    CColModel *pColModel = &pEntity->GetColModel();
+    CCollisionData *pColData = pColModel->GetCollisionData();
+    CVector Center;
+
+    for (ColSphere = 0; ColSphere < pColData->GetNoOfSpheres(); ColSphere++)
+    {
+        Center = pEntity->GetMatrix() * pColData->GetSphere(ColSphere).m_vecCentre;
+
+        if (IsPointInsideGarage(Center, pColData->GetSphere(ColSphere).m_fRadius))
+            return true;
+    }
+    return false;
+}
+
+bool CGarage::EntityHasASphereWayOutsideGarage(CEntity *pEntity, float Margin)
+{
+    Int32 ColSphere;
+    CColModel *pColModel = &pEntity->GetColModel();
+    CCollisionData *pColData = pColModel->GetCollisionData();
+    CVector Center;
+
+    for (ColSphere = 0; ColSphere < pColData->GetNoOfSpheres(); ColSphere++)
+    {
+        Center = pEntity->GetMatrix() * pColData->GetSphere(ColSphere).m_vecCentre;
+
+        if (!IsPointInsideGarage(Center, Margin + pColData->GetSphere(ColSphere).m_fRadius))
+            return true;
+    }
+    return false;
+}
+
+// Equivalent: the original looks rewritten after compiling (docs/symptoms/2026-11-06-2358-some-of-the-original-isnt-what-cl-emits.md),
+// and the cracked exe (deps/game/gta_sa.exe) starts this function with a jmp into .HOODLUM, so it is one of the moved ones:
+// the same instructions, with the base and index of three references swapped, a 2-byte loop padding, one `je` short where cl has it long, and junk after the last `ret`
+bool CGarage::IsAnyOtherCarTouchingGarage(CVehicle *pException)
+{
+    CVehiclePool &pool = CPools::GetVehiclePool();
+    CVehicle *pVehicle;
+    int32 i = pool.GetSize();
+    while (i--)
+    {
+        pVehicle = pool.GetSlot(i);
+        if (pVehicle && pVehicle != pException && pVehicle->GetStatus() != STATUS_WRECKED)
+        {
+            if (IsEntityTouching3D(pVehicle))
+            {
+                Int32 ColSphere;
+                CColModel *pColModel = &pVehicle->GetColModel();
+                CCollisionData *pColData = pColModel->GetCollisionData();
+                CVector Center;
+
+                for (ColSphere = 0; ColSphere < pColData->GetNoOfSpheres(); ColSphere++)
+                {
+                    Center = pVehicle->GetMatrix() * pColData->GetSphere(ColSphere).m_vecCentre;
+
+                    if (IsPointInsideGarage(Center, pColData->GetSphere(ColSphere).m_fRadius))
+                        return true;
+                }
+            }
+        }
+    }
+    return false;
+}
+
+void CGarage::ThrowCarsNearDoorOutOfGarage(CVehicle *pException)
+{
+    CVehiclePool &pool = CPools::GetVehiclePool();
+    CVehicle *pVehicle;
+    int32 i = pool.GetSize();
+    while (i--)
+    {
+        pVehicle = pool.GetSlot(i);
+        if (pVehicle && pVehicle != pException)
+        {
+            if (IsEntityTouching3D(pVehicle))
+            {
+                Int32 ColSphere;
+                CColModel *pColModel = &pVehicle->GetColModel();
+                CCollisionData *pColData = pColModel->GetCollisionData();
+                CVector Center;
+
+                for (ColSphere = 0; ColSphere < pColData->GetNoOfSpheres(); ColSphere++)
+                {
+                    Center = pVehicle->GetMatrix() * pColData->GetSphere(ColSphere).m_vecCentre;
+
+                    if (!IsPointInsideGarage(Center, 0.0f))
+                    {
+                        CVector Diff;
+
+                        Diff.x = pVehicle->GetPosition().x - (MinX + MaxX) * 0.5f;
+                        Diff.y = pVehicle->GetPosition().y - (MinY + MaxY) * 0.5f;
+                        Diff.z = 0.0f;
+                        Diff.Normalise();
+                        pVehicle->SetMoveSpeed(pVehicle->GetMoveSpeed() + Diff * 0.02f * CTimer::GetTimeStep());
+                        ColSphere = pColData->GetNoOfSpheres();
+                    }
+                }
+            }
+        }
+    }
+}
+
+// Equivalent: the original looks rewritten after compiling (docs/symptoms/2026-11-06-2358-some-of-the-original-isnt-what-cl-emits.md),
+// and the cracked exe (deps/game/gta_sa.exe) starts this function with a jmp into .HOODLUM, so it is one of the moved ones:
+// the same instructions, with the base and index of some references swapped, a 2-byte loop padding, one `je` short where cl has it long, and junk after the last `ret`
+bool CGarage::IsAnyOtherPedTouchingGarage(CPed *pException)
+{
+    CPedPool &pool = CPools::GetPedPool();
+    CPed *pPed;
+    int32 i = pool.GetSize();
+    while (i--)
+    {
+        pPed = pool.GetSlot(i);
+        if (pPed && pPed != pException)
+        {
+            if (IsEntityTouching3D(pPed))
+            {
+                Int32 ColSphere;
+                CColModel *pColModel = &pPed->GetColModel();
+                CCollisionData *pColData = pColModel->GetCollisionData();
+                CVector Center;
+
+                for (ColSphere = 0; ColSphere < pColData->GetNoOfSpheres(); ColSphere++)
+                {
+                    Center = pPed->GetMatrix() * pColData->GetSphere(ColSphere).m_vecCentre;
+
+                    if (IsPointInsideGarage(Center, pColData->GetSphere(ColSphere).m_fRadius))
+                        return true;
+                }
+            }
+        }
+    }
+    return false;
+}
+
+// Equivalent: the original looks rewritten after compiling (docs/symptoms/2026-11-06-2358-some-of-the-original-isnt-what-cl-emits.md),
+// and the cracked exe (deps/game/gta_sa.exe) starts this function with a jmp into .HOODLUM, so it is one of the moved ones:
+// the pool flag read has its base and index the other way round from cl's: nothing else differs
+bool CGarage::IsAnyCarBlockingDoor()
+{
+    CVehiclePool &pool = CPools::GetVehiclePool();
+    CVehicle *pVehicle;
+    int32 i = pool.GetSize();
+    while (i--)
+    {
+        pVehicle = pool.GetSlot(i);
+        if (pVehicle)
+        {
+            if (IsEntityTouching3D(pVehicle))
+            {
+                Int32 ColSphere;
+                CColModel *pColModel = &pVehicle->GetColModel();
+                CCollisionData *pColData = pColModel->GetCollisionData();
+                CVector Center;
+
+                for (ColSphere = 0; ColSphere < pColData->GetNoOfSpheres(); ColSphere++)
+                {
+                    Center = pVehicle->GetMatrix() * pColData->GetSphere(ColSphere).m_vecCentre;
+
+                    if (!IsPointInsideGarage(Center, pColData->GetSphere(ColSphere).m_fRadius))
+                        return true;
+                }
+            }
+        }
+    }
+    return false;
+}
+
+// Equivalent: the original looks rewritten after compiling (docs/symptoms/2026-11-06-2358-some-of-the-original-isnt-what-cl-emits.md),
+// and the cracked exe (deps/game/gta_sa.exe) starts this function with a jmp into .HOODLUM, so it is one of the moved ones:
+// a 3-byte `lea esp, [esp]` as the loop's padding, where cl has a 7-byte one, and junk after the last `ret`
+Int32 CGarage::CountCarsWithCenterPointWithinGarage(CEntity *pException)
+{
+    CVehiclePool &pool = CPools::GetVehiclePool();
+    CVehicle *pVehicle;
+    int32 i = pool.GetSize();
+    Int32 Result = 0;
+    while (i--)
+    {
+        pVehicle = pool.GetSlot(i);
+        if (pVehicle && pVehicle != pException)
+        {
+            if (IsPointInsideGarage(pVehicle->GetPosition()))
+                Result++;
+        }
+    }
+    return Result;
+}
+
+void CGarage::RemoveCarsBlockingDoorNotInside()
+{
+    CVehiclePool &pool = CPools::GetVehiclePool();
+    CVehicle *pVehicle;
+    int32 i = pool.GetSize();
+    while (i--)
+    {
+        pVehicle = pool.GetSlot(i);
+        if (pVehicle)
+        {
+            if (IsEntityTouching3D(pVehicle))
+            {
+                if (!IsPointInsideGarage(pVehicle->GetPosition()))
+                {
+                    if (!pVehicle->m_nVehicleFlags.bIsLocked && pVehicle->CanBeDeleted())
+                    {
+                        CWorld::Remove(pVehicle);
+                        delete pVehicle;
+                        return;
+                    }
+                }
+            }
+        }
+    }
+}
+
+void CGarages::PrintMessages()
+{
+    if (CTimer::GetTimeInMilliseconds() >= MessageStartTime && CTimer::GetTimeInMilliseconds() < MessageEndTime)
+    {
+        // the original's DWARF declares pString here (Android's text nests TheText.Get in each call): cl evaluates
+        // arguments right to left, and the original calls Get before the numbers are pushed
+        char *pString;
+
+        CFont::SetScale(0.5f * (RsGlobal.screenWidth * (1.0f / 640.0f)), 1.4f * (RsGlobal.screenHeight * (1.0f / 448.0f)));
+        CFont::SetProportional(true);
+        CFont::SetBackground(false, false);
+        CFont::SetCentreSize(RsGlobal.screenWidth - 230.0f * (RsGlobal.screenWidth * (1.0f / 640.0f)));
+        CFont::SetOrientation(FO_CENTRE);
+        CFont::SetFontStyle(FO_FONT_STYLE_SPACEAGE);
+        CFont::SetColor(HudColour.GetRGBA(HUD_COLOUR_LIGHTBLUE));
+        CFont::SetEdge(2);
+        CFont::SetDropColor(CRGBA(0, 0, 0, 255));
+
+        if (MessageNumberInString2 >= 0)
+        {
+            pString = TheText.Get(MessageIDString);
+            CMessages::InsertNumberInString(pString, MessageNumberInString, MessageNumberInString2, -1, -1, -1, -1,
+                                            gGxtString);
+            CFont::PrintString(RsGlobal.screenWidth / 2, 155.0f * (RsGlobal.screenHeight * (1.0f / 448.0f)), gGxtString);
+        }
+        else if (MessageNumberInString >= 0)
+        {
+            pString = TheText.Get(MessageIDString);
+            CMessages::InsertNumberInString(pString, MessageNumberInString, -1, -1, -1, -1, -1, gGxtString);
+            CFont::PrintString(RsGlobal.screenWidth / 2, 155.0f * (RsGlobal.screenHeight * (1.0f / 448.0f)), gGxtString);
+        }
+        else
+        {
+            pString = TheText.Get(MessageIDString);
+            CFont::PrintString(RsGlobal.screenWidth / 2, 155.0f * (RsGlobal.screenHeight * (1.0f / 448.0f)), pString);
+        }
+    }
+    else
+    {
+        MessageIDString[0] = '\0';
+    }
+}
+
+bool CGarages::IsCarSprayable(CVehicle *pCar)
+{
+    if (pCar->IsLawEnforcementVehicle())
+        return false;
+
+    if (pCar->GetVehicleType() == VEHICLE_TYPE_BMX)
+        return false;
+
+    switch (pCar->GetModelIndex())
+    {
+    // model ids (the DWARF has no names for them): fire truck, ambulance, bus, coach
+    case MODEL_FIRETRUK:
+    case MODEL_AMBULAN:
+    case MODEL_BUS:
+    case MODEL_COACH:
+    case -2:  // the original compares with -2 as well
+        return false;
+    }
+    return true;
+}
+
+void CGarage::BuildRotatedDoorMatrix(CEntity *pDoor, float RotationAmount)
+{
+    float Rotation = RotationAmount * -HALFPI;
+    float SinRot = CMaths::Sin(Rotation);
+    float CosRot = CMaths::Cos(Rotation);
+
+    CVector UpVector(-SinRot * pDoor->GetMatrix().yy, SinRot * pDoor->GetMatrix().xy, CosRot);
+    CVector SideVector = CrossProduct(pDoor->GetMatrix().GetForward(), UpVector);
+
+    pDoor->GetMatrix().xx = SideVector.x;
+    pDoor->GetMatrix().yx = SideVector.y;
+    pDoor->GetMatrix().zx = SideVector.z;
+    pDoor->GetMatrix().xz = UpVector.x;
+    pDoor->GetMatrix().yz = UpVector.y;
+    pDoor->GetMatrix().zz = UpVector.z;
+}
+
+// Equivalent: the original looks rewritten after compiling (docs/symptoms/2026-11-06-2358-some-of-the-original-isnt-what-cl-emits.md),
+// and the cracked exe (deps/game/gta_sa.exe) starts this function with a jmp into .HOODLUM, so it is one of the moved ones:
+// the inlined strcmp's first `cmp al, bl` is 38 D8 here, where cl gives 3A C3: nothing else differs
+void CGarages::TriggerMessage(char *pMessageID, Int16 NumberInString, UInt16 Duration, Int16 NumberInString2)
+{
+    if (strcmp(pMessageID, MessageIDString) == 0 && CTimer::GetTimeInMilliseconds() >= MessageStartTime &&
+        CTimer::GetTimeInMilliseconds() <= MessageEndTime)
+    {
+        if (CTimer::GetTimeInMilliseconds() - MessageStartTime > 500)
+        {
+            MessageStartTime = CTimer::GetTimeInMilliseconds() - 500;
+            MessageEndTime = MessageStartTime + Duration;
+            MessageNumberInString = NumberInString;
+            MessageNumberInString2 = NumberInString2;
+        }
+    }
+    else
+    {
+        strcpy(MessageIDString, pMessageID);
+        MessageStartTime = CTimer::GetTimeInMilliseconds();
+        MessageEndTime = CTimer::GetTimeInMilliseconds() + Duration;
+        MessageNumberInString = NumberInString;
+        MessageNumberInString2 = NumberInString2;
+    }
+}
+
+void CGarages::SetTargetCarForMissionGarage(Int16 NumGarage, CAutomobile *pCar)
+{
+    if (pCar == NULL)
+    {
+        aGarages[NumGarage].pCarToCollect = NULL;
+    }
+    else
+    {
+        aGarages[NumGarage].pCarToCollect = pCar;
+        REGISTER_REFERENCE((CEntity *)pCar, (CEntity **)&aGarages[NumGarage].pCarToCollect);
+        if (aGarages[NumGarage].GetState() == CGarage::GSTATE_MISSIONCOMPLETED) aGarages[NumGarage].SetState(CGarage::GSTATE_CLOSED);
+    }
+}
+
+bool CGarages::HasCarBeenDroppedOffYet(Int16 NumGarage)
+{
+    return aGarages[NumGarage].GetState() == CGarage::GSTATE_MISSIONCOMPLETED;
+}
+
+void CGarages::DeActivateGarage(Int16 NumGarage)
+{
+    // the original's local: its DWARF declares CGarage *pGarage (garages.cpp:3484), where Android indexes each time
+    CGarage *pGarage = &aGarages[NumGarage];
+
+    pGarage->Flags.bDeActivated = true;
+}
+
+void CGarages::ActivateGarage(Int16 NumGarage)
+{
+    // the original's local: its DWARF declares CGarage *pGarage (garages.cpp:3500), where Android indexes each time
+    CGarage *pGarage = &aGarages[NumGarage];
+
+    pGarage->Flags.bDeActivated = false;
+
+    if (pGarage->Type == CGarage::GARAGE_FORCARTOCOMEOUTOF)
+    {
+        if (pGarage->GetState() == CGarage::GSTATE_CLOSED)
+            pGarage->SetState(CGarage::GSTATE_OPENING);
+    }
+}
+
+bool CGarages::IsGarageOpen(Int16 NumGarage)
+{
+    // the original's local: its DWARF declares CGarage *pGarage (garages.cpp:3648), where Android indexes each time
+    CGarage *pGarage = &aGarages[NumGarage];
+
+    if (pGarage->GetState() == CGarage::GSTATE_OPEN ||
+        pGarage->GetState() == CGarage::GSTATE_OPENEDWAITINGTOBEREACTIVATED)
+    {
+        return true;
+    }
+    return false;
+}
+
+bool CGarages::IsGarageClosed(Int16 NumGarage)
+{
+    CGarage *pGarage = &aGarages[NumGarage];
+
+    if (pGarage->GetState() == CGarage::GSTATE_CLOSED)
+    {
+        return true;
+    }
+    return false;
+}
+
+void CGarage::OpenThisGarage()
+{
+    if (State == GSTATE_CLOSED || State == GSTATE_CLOSING || State == GSTATE_MISSIONCOMPLETED)
+    {
+        SetState(GSTATE_OPENING);
+    }
+}
+
+void CGarage::CloseThisGarage()
+{
+    if (State == GSTATE_OPEN || State == GSTATE_OPENING)
+    {
+        SetState(GSTATE_CLOSING);
+    }
+}
+
+float CGarage::CalcDistToGarageRectangleSquared(float X, float Y)
+{
+    float DistX, DistY;
+
+    if (X < MinX)
+        DistX = X - MinX;
+    else if (X > MaxX)
+        DistX = X - MaxX;
+    else
+        DistX = 0.0f;
+
+    if (Y < MinY)
+        DistY = Y - MinY;
+    else if (Y > MaxY)
+        DistY = Y - MaxY;
+    else
+        DistY = 0.0f;
+
+    return DistX * DistX + DistY * DistY;
+}
+
+bool CGarages::HasResprayHappened(Int16 NumGarage)
+{
+    bool ReturnVal = aGarages[NumGarage].Flags.bResprayHappened;
+
+    aGarages[NumGarage].Flags.bResprayHappened = false;
+
+    return ReturnVal;
+}
+
+bool CGarages::IsThisCarWithinGarageArea(Int16 NumGarage, CEntity *pEntity)
+{
+    return aGarages[NumGarage].IsEntityEntirelyInside3D(pEntity, 0.0f);
+}
+
+void CStoredCar::StoreCar(CVehicle *pCar)
+{
+    ModelIndex = pCar->GetModelIndex();
+    CoorX = pCar->GetPosition().x;
+    CoorY = pCar->GetPosition().y;
+    CoorZ = pCar->GetPosition().z;
+    iFrontX = pCar->GetMatrix().GetForward().x * 100.0f;
+    iFrontY = pCar->GetMatrix().GetForward().y * 100.0f;
+    iFrontZ = pCar->GetMatrix().GetForward().z * 100.0f;
+    Colour1 = pCar->m_colour1;
+    Colour2 = pCar->m_colour2;
+    Colour3 = pCar->m_colour3;
+    Colour4 = pCar->m_colour4;
+    RadioStation = pCar->m_VehicleAudioEntity.m_VehicleAudioSetting.RadioStation;
+    FlagsLocal = pCar->hFlagsLocal;
+    Comp1 = pCar->m_comp1;
+    Comp2 = pCar->m_comp2;
+    Bits = 0;
+    if (pCar->m_nPhysicalFlags.bNotDamagedByBullets)
+        Bits |= STOREDCAR_BULLETPROOF;
+    if (pCar->m_nPhysicalFlags.bNotDamagedByFlames)
+        Bits |= STOREDCAR_FIREPROOF;
+    if (pCar->m_nPhysicalFlags.bIgnoresExplosions)
+        Bits |= STOREDCAR_EXPLOSIONPROOF;
+    if (pCar->m_nPhysicalFlags.bNotDamagedByCollisions)
+        Bits |= STOREDCAR_COLLISIONPROOF;
+    if (pCar->m_nPhysicalFlags.bNotDamagedByMelee)
+        Bits |= STOREDCAR_MELEEPROOF;
+    if (pCar->m_nVehicleFlags.bUpgradedStereo)
+        Bits |= STOREDCAR_UPGRADED_STEREO;
+    if (pCar->hFlagsLocal & HF_HYDRAULICS_INSTALLED)
+        Bits |= STOREDCAR_HYDRAULICS;
+    if (pCar->hFlagsLocal & HF_NOS_INSTALLED)
+        Bits |= STOREDCAR_NOS;
+
+    if (pCar->GetBaseVehicleType() == VEHICLE_TYPE_CAR || pCar->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
+    {
+        BombOnBoard = pCar->BombOnBoard;
+    }
+
+    for (int32 i = 0; i < 15; i++)
+        CarMods[i] = pCar->GetVehicleUpgradeArray()[i];
+    PaintJob = pCar->GetRemapIndex();
+
+    m_nNitroBoosts = pCar->m_nNitroBoosts;
+}
+
+CVehicle *CStoredCar::RestoreCar()
+{
+    CVehicle *pNewVehicle;
+
+    CStreaming::RequestModel(ModelIndex, STRFLAG_FORCE_LOAD);
+
+    for (int32 i = 0; i < 15; i++)
+    {
+        if (CarMods[i] != -1)
+        {
+            CStreaming::RequestVehicleUpgrade(CarMods[i], 0);
         }
     }
 
-    if ((CTimer::m_FrameCounter & 0xf) == 12)
+    if (CStreaming::HasModelLoaded(ModelIndex))
     {
-        if (++GarageToBeTidied >= 50)
-            GarageToBeTidied = 0;
-        if (aGarages[GarageToBeTidied].Type != CGarage::GARAGE_NONE)
+        for (int32 i = 0; i < 15; i++)
         {
-            if (ABS(TheCamera.GetPosition().x - aGarages[GarageToBeTidied].MinX) > 40.0f ||
-                ABS(TheCamera.GetPosition().y - aGarages[GarageToBeTidied].MinY) > 40.0f)
+            if (CarMods[i] != -1 &&
+                !CStreaming::HasVehicleUpgradeLoaded(CarMods[i]))
+                return NULL;
+        }
+
+        CVehicleModelInfo::SetComponentsToUse(Comp1, Comp2);
+
+        switch (((CVehicleModelInfo *)CModelInfo::GetModelInfo(ModelIndex))->GetVehicleClass())
+        {
+        case VEHICLE_TYPE_MONSTERTRUCK:
+            pNewVehicle = new CMonsterTruck(ModelIndex, RANDOM_VEHICLE);
+            break;
+        case VEHICLE_TYPE_QUADBIKE:
+            pNewVehicle = new CQuadBike(ModelIndex, RANDOM_VEHICLE);
+            break;
+        case VEHICLE_TYPE_HELI:
+            pNewVehicle = new CHeli(ModelIndex, RANDOM_VEHICLE);
+            break;
+        case VEHICLE_TYPE_PLANE:
+            pNewVehicle = new CPlane(ModelIndex, RANDOM_VEHICLE);
+            break;
+        case VEHICLE_TYPE_BIKE:
+            pNewVehicle = new CBike(ModelIndex, RANDOM_VEHICLE);
+            ((CBike *)pNewVehicle)->m_nBikeFlags.bOnSideStand = true;
+            break;
+        case VEHICLE_TYPE_BMX:
+            pNewVehicle = new CBmx(ModelIndex, RANDOM_VEHICLE);
+            ((CBike *)pNewVehicle)->m_nBikeFlags.bOnSideStand = true;
+            break;
+        case VEHICLE_TYPE_TRAILER:
+            pNewVehicle = new CTrailer(ModelIndex, RANDOM_VEHICLE);
+            break;
+        case VEHICLE_TYPE_BOAT:
+            pNewVehicle = new CBoat(ModelIndex, RANDOM_VEHICLE);
+            break;
+        default:
+            pNewVehicle = new CAutomobile(ModelIndex, RANDOM_VEHICLE, true);
+            break;
+        }
+
+        pNewVehicle->SetPosition(CoorX, CoorY, CoorZ);
+        float FrontX = iFrontX / 100.0f;
+        float FrontY = iFrontY / 100.0f;
+        float FrontZ = iFrontZ / 100.0f;
+        pNewVehicle->GetMatrix().xy = FrontX;
+        pNewVehicle->GetMatrix().yy = FrontY;
+        pNewVehicle->GetMatrix().zy = FrontZ;
+        pNewVehicle->GetMatrix().xx = FrontY;
+        pNewVehicle->GetMatrix().yx = -FrontX;
+        pNewVehicle->GetMatrix().zx = 0.0f;
+
+        pNewVehicle->SetStatus(STATUS_ABANDONED);
+
+        pNewVehicle->GetMatrix().xz = 0.0f;
+        pNewVehicle->GetMatrix().yz = 0.0f;
+        pNewVehicle->GetMatrix().zz = 1.0f;
+        pNewVehicle->pDriver = NULL;
+        pNewVehicle->m_VehicleAudioEntity.m_VehicleAudioSetting.RadioStation = RadioStation;
+        pNewVehicle->hFlagsLocal = FlagsLocal;
+
+        pNewVehicle->m_nVehicleFlags.bFreebies = false;
+        pNewVehicle->m_nVehicleFlags.bHasBeenOwnedByPlayer = true;
+        pNewVehicle->m_eDoorLockState = CARLOCK_UNLOCKED;
+
+        if (pNewVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
+            pNewVehicle->BombOnBoard = BombOnBoard;
+
+        if (Bits & STOREDCAR_BULLETPROOF)
+            pNewVehicle->m_nPhysicalFlags.bNotDamagedByBullets = true;
+        if (Bits & STOREDCAR_FIREPROOF)
+            pNewVehicle->m_nPhysicalFlags.bNotDamagedByFlames = true;
+        if (Bits & STOREDCAR_EXPLOSIONPROOF)
+            pNewVehicle->m_nPhysicalFlags.bIgnoresExplosions = true;
+        if (Bits & STOREDCAR_COLLISIONPROOF)
+            pNewVehicle->m_nPhysicalFlags.bNotDamagedByCollisions = true;
+        if (Bits & STOREDCAR_MELEEPROOF)
+            pNewVehicle->m_nPhysicalFlags.bNotDamagedByMelee = true;
+        if (Bits & STOREDCAR_UPGRADED_STEREO)
+        {
+            pNewVehicle->m_nVehicleFlags.bUpgradedStereo = true;
+            pNewVehicle->m_VehicleAudioEntity.m_VehicleAudioSetting.BassSetting = BASS_BOOST;
+        }
+        if (Bits & STOREDCAR_HYDRAULICS)
+            pNewVehicle->hFlagsLocal |= HF_HYDRAULICS_INSTALLED;
+        if (Bits & STOREDCAR_NOS)
+            pNewVehicle->hFlagsLocal |= HF_NOS_INSTALLED;
+
+        for (int32 i = 0; i < 15; i++)
+            pNewVehicle->m_upgrades[i] = CarMods[i];
+        pNewVehicle->SetupUpgradesAfterLoad();
+        pNewVehicle->SetRemap(PaintJob);
+        pNewVehicle->m_nVehicleFlags.bEngineOn = false;
+        pNewVehicle->m_nNitroBoosts = m_nNitroBoosts;
+
+        pNewVehicle->m_colour1 = Colour1;
+        pNewVehicle->m_colour2 = Colour2;
+        pNewVehicle->m_colour3 = Colour3;
+        pNewVehicle->m_colour4 = Colour4;
+        pNewVehicle->m_nVehicleFlags.bDontSetColourWhenRemapping = true;
+
+        return pNewVehicle;
+    }
+
+    return NULL;
+}
+
+void CGarage::StoreAndRemoveCarsForThisHideOut(CStoredCar *aStoredCars, Int32 MaxNumStored)
+{
+    Int32 C;
+
+    for (C = 0; C < 4; C++)
+    {
+        aStoredCars[C].ModelIndex = 0;
+    }
+
+    C = 0;
+
+    CVehiclePool &pool = CPools::GetVehiclePool();
+    CVehicle *pVehicle;
+    int32 i = pool.GetSize();
+    while (i--)
+    {
+        pVehicle = pool.GetSlot(i);
+        if (pVehicle && IsPointInsideGarage(pVehicle->GetPosition()))
+        {
+            // the vehicle created-by values have no enum in the DWARF: 2 is a mission vehicle
+            if (pVehicle->GetVehicleCreatedBy() != MISSION_VEHICLE)
             {
-                aGarages[GarageToBeTidied].TidyUpGarage();
+                if (C < MIN(MaxNumStored, 4) && !EntityHasASphereWayOutsideGarage(pVehicle, 1.0f))
+                {
+                    aStoredCars[C].StoreCar(pVehicle);
+                    C++;
+                }
+
+                CWorld::Players[CWorld::PlayerInFocus].CancelPlayerEnteringCars(pVehicle);
+
+                CWorld::Remove(pVehicle);
+                delete pVehicle;
+            }
+        }
+    }
+
+    for (; C < 4; C++)
+    {
+        aStoredCars[C].ModelIndex = 0;
+    }
+}
+
+void CGarage::StoreAndRemoveCarsForThisImpoundingGarage(CStoredCar *aStoredCars, Int32 MaxNumStored)
+{
+    Int32 C;
+
+    for (C = 0; C < 4; C++)
+    {
+        aStoredCars[C].ModelIndex = 0;
+    }
+
+    C = 0;
+
+    CVehiclePool &pool = CPools::GetVehiclePool();
+    CVehicle *pVehicle;
+    int32 i = pool.GetSize();
+    while (i--)
+    {
+        pVehicle = pool.GetSlot(i);
+        if (pVehicle && IsPointInsideGarage(pVehicle->GetPosition()))
+        {
+            // the vehicle created-by values have no enum in the DWARF: 2 is a mission vehicle
+            if (pVehicle->GetVehicleCreatedBy() != MISSION_VEHICLE)
+            {
+                if (C < MIN(MaxNumStored, 4) && !EntityHasASphereWayOutsideGarage(pVehicle, 1.0f))
+                {
+                    aStoredCars[C].StoreCar(pVehicle);
+                    C++;
+                }
+
+                CWorld::Players[CWorld::PlayerInFocus].CancelPlayerEnteringCars(pVehicle);
+
+                CWorld::Remove(pVehicle);
+                delete pVehicle;
+            }
+        }
+    }
+
+    for (; C < 4; C++)
+    {
+        aStoredCars[C].ModelIndex = 0;
+    }
+}
+
+void CGarage::NeatlyLineUpStoredCars(CStoredCar *aStoredCars)
+{
+    Int32 Cars = 0;
+
+    CVector Offset, StartCoors, Front;
+
+    StartCoors = CVector(BaseX, BaseY, BaseZ + 0.5f);
+    StartCoors += CVector(Delta1X, Delta1Y, 0.0f) * Delta1Length * 0.5f;
+    StartCoors += CVector(Delta2X, Delta2Y, 0.0f) * Delta2Length * 0.5f;
+
+    Offset = CVector(Delta1X, Delta1Y, 0.0f);
+    Offset.Normalise();
+    Front.x = Offset.y;
+    Front.y = -Offset.x;
+    Front.z = 0.0f;
+    Offset *= 4.0f;
+    StartCoors -= Offset;
+
+    while (aStoredCars[Cars].ModelIndex && Cars < 3)
+    {
+        aStoredCars[Cars].CoorX = StartCoors.x + Offset.x * Cars;
+        aStoredCars[Cars].CoorY = StartCoors.y + Offset.y * Cars;
+        aStoredCars[Cars].CoorZ = StartCoors.z + Offset.z * Cars;
+        aStoredCars[Cars].iFrontX = Front.x * 100.0f;
+        aStoredCars[Cars].iFrontY = Front.y * 100.0f;
+        aStoredCars[Cars].iFrontZ = Front.z * 100.0f;
+
+        Cars++;
+    }
+}
+
+// Equivalent: the original looks rewritten after compiling (docs/symptoms/2026-11-06-2358-some-of-the-original-isnt-what-cl-emits.md),
+// and the cracked exe (deps/game/gta_sa.exe) starts this function with a jmp into .HOODLUM, so it is one of the moved ones:
+// the second loop's padding is a 2-byte `lea ecx, [ecx]`, where cl has a 3-byte one, which moves what follows, and there's junk after the last `ret`
+bool CGarage::RestoreCarsForThisHideOut(CStoredCar *aStoredCars)
+{
+    Int32 C;
+    CVehicle *pVehicle;
+
+    for (C = 0; C < 4; C++)
+    {
+        if (aStoredCars[C].ModelIndex)
+        {
+            pVehicle = aStoredCars[C].RestoreCar();
+
+            if (pVehicle)
+            {
+                pVehicle->m_nVehicleFlags.bImpounded = false;
+                CWorld::Add(pVehicle);
+                aStoredCars[C].ModelIndex = 0;
+            }
+        }
+    }
+
+    for (C = 0; C < 4; C++)
+    {
+        if (aStoredCars[C].ModelIndex)
+            return false;
+    }
+    return true;
+}
+
+bool CGarage::RestoreCarsForThisImpoundingGarage(CStoredCar *aStoredCars)
+{
+    Int32 C;
+    CVehicle *pVehicle;
+
+    for (C = 0; C < 3; C++)
+    {
+        if (aStoredCars[C].ModelIndex)
+        {
+            CVector Offset;  // unused: libGTASA's DWARF declares it here, with no location
+
+            pVehicle = aStoredCars[C].RestoreCar();
+
+            if (pVehicle)
+            {
+                pVehicle->m_nVehicleFlags.bImpounded = true;
+                CWorld::Add(pVehicle);
+                if (pVehicle->GetVehicleType() == VEHICLE_TYPE_CAR)
+                    ((CAutomobile *)pVehicle)->PlaceOnRoadProperly();
+                else if (pVehicle->GetVehicleType() == VEHICLE_TYPE_BIKE)
+                    ((CBike *)pVehicle)->PlaceOnRoadProperly();
+                aStoredCars[C].ModelIndex = 0;
+            }
+        }
+    }
+
+    for (C = 0; C < 3; C++)
+    {
+        if (aStoredCars[C].ModelIndex)
+            return false;
+    }
+    return true;
+}
+
+bool CGarages::IsPointInAGarageCameraZone(CVector Coors)
+{
+    Int32 Index;
+
+    for (Index = 0; Index < 50; Index++)
+    {
+        switch (aGarages[Index].Type)
+        {
+        case CGarage::GARAGE_NONE:
+            break;
+        case CGarage::GARAGE_COLLECTCARS_1:
+        case CGarage::GARAGE_COLLECTCARS_2:
+        case CGarage::GARAGE_COLLECTCARS_3:
+        case CGarage::GARAGE_COLLECTCARS_4:
+            if (aGarages[Index].IsPointInsideGarage(Coors, 0.5f))
+                return true;
+            break;
+        default:
+            if (aGarages[Index].IsPointInsideGarage(Coors, 0.5f))
+                return true;
+            break;
+        }
+    }
+    return false;
+}
+
+bool CGarages::CameraShouldBeOutside()
+{
+    return bCamShouldBeOutside;
+}
+
+// Equivalent: the original looks rewritten after compiling (docs/symptoms/2026-11-06-2358-some-of-the-original-isnt-what-cl-emits.md),
+// and the cracked exe (deps/game/gta_sa.exe) starts this function with a jmp into .HOODLUM, so it is one of the moved ones:
+// `mov [eax + esi + 5a4h], 0` has its base and index the other way round from cl's
+void CGarages::GivePlayerDetonator()
+{
+    CPlayerPed *pPlayerPed = FindPlayerPed();
+    int32 slot = CWeaponInfo::GetWeaponInfo(WEAPONTYPE_DETONATOR, WEAPONSKILL_STD)->m_nWeaponSlot;
+
+    pPlayerPed->GiveWeapon(WEAPONTYPE_DETONATOR, 1, true);
+    pPlayerPed->m_WeaponSlots[slot].m_eState = WEAPONSTATE_READY;
+    pPlayerPed->GetPlayerData()->m_nChosenWeapon = slot;
+
+    if (pPlayerPed->m_eStoredWeapon != WEAPONTYPE_UNIDENTIFIED)
+        pPlayerPed->m_eStoredWeapon = WEAPONTYPE_DETONATOR;
+}
+
+float CGarages::FindDoorHeightForMI(UInt32 MI)
+{
+    return CModelInfo::GetColModel(MI).GetBoundBox().m_vecMax.z -
+           CModelInfo::GetModelInfo(MI)->GetColModel().GetBoundBox().m_vecMin.z - 0.1f;
+}
+
+void CGarage::TidyUpGarage()
+{
+    CVehiclePool &pool = CPools::GetVehiclePool();
+    CVehicle *pVeh;
+    int32 i = pool.GetSize();
+
+    while (--i)
+    {
+        pVeh = pool.GetSlot(i);
+        if (pVeh && (pVeh->GetBaseVehicleType() == VEHICLE_TYPE_CAR || pVeh->GetBaseVehicleType() == VEHICLE_TYPE_BIKE))
+        {
+            if (IsPointInsideGarage(pVeh->GetPosition()))
+            {
+                if (pVeh->GetStatus() == STATUS_WRECKED || pVeh->GetMatrix().GetUp().z < 0.5f)
+                {
+                    CWorld::Remove(pVeh);
+                    delete pVeh;
+                }
+            }
+        }
+    }
+}
+
+void CGarage::TidyUpGarageClose()
+{
+    CVehiclePool &pool = CPools::GetVehiclePool();
+    CVehicle *pVeh;
+    int32 i = pool.GetSize();
+    Int32 ColSphere;
+    CVector Center;
+    bool bRemove;
+
+    while (--i)
+    {
+        pVeh = pool.GetSlot(i);
+        if (pVeh &&
+            (pVeh->GetBaseVehicleType() == VEHICLE_TYPE_CAR || pVeh->GetBaseVehicleType() == VEHICLE_TYPE_BIKE) &&
+            pVeh->GetStatus() == STATUS_WRECKED)
+        {
+            if (IsEntityTouching3D(pVeh))
+            {
+                bRemove = false;
+
+                if (State != GSTATE_CLOSED)
+                {
+                    CColModel *pColModel = &pVeh->GetColModel();
+                    CCollisionData *pColData = pColModel->GetCollisionData();
+
+                    for (ColSphere = 0; ColSphere < pColData->GetNoOfSpheres(); ColSphere++)
+                    {
+                        Center = pVeh->GetMatrix() * pColData->GetSphere(ColSphere).m_vecCentre;
+
+                        if (!IsPointInsideGarage(Center, pColData->GetSphere(ColSphere).m_fRadius))
+                            bRemove = true;
+                    }
+                }
+                else
+                {
+                    bRemove = true;
+                }
+
+                if (bRemove)
+                {
+                    CWorld::Remove(pVeh);
+                    delete pVeh;
+                    // The original has a line here its closing braces don't need, and tests the call above with
+                    // `cmp r0, #1; bne`: SelectionDAG inverts a branch whose true successor comes next in the IR. This
+                    // continue's edge is the loop's oldest backedge, so LoopSimplify puts the backedge block after the
+                    // remove block rather than after the call's block.
+                    continue;
+                }
+            }
+        }
+    }
+}
+
+void CGarages::PlayerArrestedOrDied()
+{
+    Int32 Index;
+    // unused: libGTASA's DWARF lists it (4959, no location) before Index (4958, const 0), so it is a static (a plain
+    // local with no location would come after the ones with a value)
+    static UInt32 GarageToBeTidied;
+
+    for (Index = 0; Index < 50; Index++)
+    {
+        if (aGarages[Index].Type != CGarage::GARAGE_NONE)
+            aGarages[Index].PlayerArrestedOrDied();
+    }
+
+    MessageStartTime = MessageEndTime = 0;
+}
+
+void CGarage::PlayerArrestedOrDied()
+{
+    switch (Type)
+    {
+    case GARAGE_BOMBSHOP1:
+    case GARAGE_BOMBSHOP2:
+    case GARAGE_BOMBSHOP3:
+    case GARAGE_RESPRAY:
+    case GARAGE_CRUSHER:
+        switch (State)
+        {
+        case GSTATE_CLOSED:
+        case GSTATE_CLOSING:
+        case GSTATE_OPENING:
+            SetState(GSTATE_OPENING);
+            break;
+        }
+        break;
+    case GARAGE_MISSION:
+    case GARAGE_COLLECTORSITEMS:
+    case GARAGE_COLLECTSPECIFICCARS:
+    case GARAGE_COLLECTCARS_1:
+    case GARAGE_COLLECTCARS_2:
+    case GARAGE_COLLECTCARS_3:
+    case GARAGE_FORCARTOCOMEOUTOF:
+    case GARAGE_60SECONDS:
+    case GARAGE_MISSION_KEEPCAR:
+    case GARAGE_FOR_SCRIPT_TO_OPEN:
+    case GARAGE_HIDEOUT_ONE:
+    case GARAGE_HIDEOUT_TWO:
+    case GARAGE_HIDEOUT_THREE:
+    case GARAGE_FOR_SCRIPT_TO_OPEN_AND_CLOSE:
+    case GARAGE_KEEPS_OPENING_FOR_SPECIFIC_CAR:
+    case GARAGE_MISSION_KEEPCAR_REMAINCLOSED:
+    case GARAGE_COLLECTCARS_4:
+    case GARAGE_FOR_SCRIPT_TO_OPEN_CLOSE_FOR_SPECIFIED_CAR:
+    case GARAGE_HIDEOUT_FOUR:
+    case GARAGE_HIDEOUT_FIVE:
+    case GARAGE_HIDEOUT_SIX:
+    case GARAGE_HIDEOUT_SEVEN:
+    case GARAGE_HIDEOUT_EIGHT:
+    case GARAGE_HIDEOUT_NINE:
+    case GARAGE_HIDEOUT_TEN:
+    case GARAGE_HIDEOUT_ELEVEN:
+    case GARAGE_HIDEOUT_TWELVE:
+    case GARAGE_POLICE_IMPOUND_LA:
+    case GARAGE_POLICE_IMPOUND_SF:
+    case GARAGE_POLICE_IMPOUND_LV:
+    case GARAGE_OPEN_FOR_LOW_RIDERS:
+    case GARAGE_OPEN_FOR_STREET_RACERS:
+    case GARAGE_OPEN_FOR_NORMAL_CARS:
+    case GARAGE_HIDEOUT_THIRTEEN:
+    case GARAGE_HIDEOUT_FOURTEEN:
+    case GARAGE_HIDEOUT_FIFTEEN:
+    case GARAGE_HIDEOUT_SIXTEEN:
+    case GARAGE_CLOSE_WHEN_EMPTY:
+    case GARAGE_HIDEOUT_SEVENTEEN:
+    case GARAGE_HIDEOUT_EIGHTEEN:
+        switch (GetState())
+        {
+        case GSTATE_OPEN:
+        case GSTATE_CLOSING:
+        case GSTATE_OPENING:
+            SetState(GSTATE_CLOSING);
+            break;
+        }
+        break;
+    }
+}
+
+void CGarage::CenterCarInGarage(CVehicle *pVehicle)
+{
+    CVector CenterPoint, Diff;
+    CVector OldCoors;
+    float Dist;
+
+    if (IsAnyOtherCarTouchingGarage(FindPlayerVehicle()))
+        return;
+    if (IsAnyOtherPedTouchingGarage(FindPlayerPed()))
+        return;
+
+    OldCoors = pVehicle->GetPosition();
+
+    CenterPoint = CVector((MinX + MaxX) * 0.5f, (MinY + MaxY) * 0.5f, (CeilingZ + BaseZ) * 0.5f);
+    CenterPoint.z = pVehicle->GetPosition().z;
+
+    Diff = CenterPoint - pVehicle->GetPosition();
+    Dist = Diff.Magnitude();
+
+    if (Dist < 0.4f)
+    {
+        pVehicle->GetMatrix().tx = CenterPoint.x;
+        pVehicle->GetMatrix().ty = CenterPoint.y;
+    }
+    else
+    {
+        pVehicle->GetMatrix().tx += Diff.x * (0.4f / Dist);
+        pVehicle->GetMatrix().ty += Diff.y * (0.4f / Dist);
+    }
+
+    if (!IsEntityEntirelyInside3D(pVehicle, 0.3f))
+    {
+        pVehicle->SetPosition(OldCoors);
+    }
+}
+
+void CGarage::FindDoorsWithGarage(CObject **ppDoor1, CObject **ppDoor2)
+{
+    *ppDoor1 = *ppDoor2 = NULL;
+
+    Int8 OurIndex = this - CGarages::aGarages;
+
+    float Dist1 = 99999.9f;
+    float Dist2 = 99999.9f;
+    CVector TestCoors = CVector(BaseX, BaseY, BaseZ);
+    TestCoors += CVector(Delta1X, Delta1Y, 0.0f) * (0.5f * Delta1Length);
+    TestCoors += CVector(Delta2X, Delta2Y, 0.0f) * (0.5f * Delta2Length);
+
+    CObjectPool &ObjectPool = CPools::GetObjectPool();
+    CObject *pObj;
+    Int32 i = ObjectPool.GetSize();
+
+    while (i--)
+    {
+        pObj = ObjectPool.GetSlot(i);
+
+        if (pObj && pObj->m_Garage == OurIndex)
+        {
+            float Dist = (TestCoors - pObj->GetPosition()).Magnitude2D();
+
+            if (*ppDoor1)
+            {
+                if (Dist < Dist1)
+                {
+                    *ppDoor2 = *ppDoor1;
+                    Dist2 = Dist1;
+                    *ppDoor1 = pObj;
+                    Dist1 = Dist;
+                }
+                // The null test comes first: line 5229's load is at the condition's start, its || 16 columns on (17 here:
+                // the exact spelling is unconfirmed).
+                else if (*ppDoor2 == NULL || Dist < Dist2)
+                {
+                    *ppDoor2 = pObj;
+                    Dist2 = Dist;
+                }
             }
             else
             {
-                aGarages[GarageToBeTidied].TidyUpGarageClose();
+                *ppDoor1 = pObj;
+                Dist1 = Dist;
             }
+        }
+    }
+}
+
+bool CGarage::IsPointInsideGarage(CVector Point)
+{
+    float DotProd;
+
+    if (Point.z < BaseZ)
+        return false;
+    if (Point.z > CeilingZ)
+        return false;
+
+    DotProd = (Point.x - BaseX) * Delta1X + (Point.y - BaseY) * Delta1Y;
+    if (DotProd < 0.0f)
+        return false;
+    if (DotProd > Delta1Length)
+        return false;
+
+    DotProd = (Point.x - BaseX) * Delta2X + (Point.y - BaseY) * Delta2Y;
+    if (DotProd < 0.0f)
+        return false;
+    if (DotProd > Delta2Length)
+        return false;
+
+    return true;
+}
+
+bool CGarage::IsPointInsideGarage(CVector Point, float Margin)
+{
+    float DotProd;
+
+    if (Point.z < BaseZ - Margin)
+        return false;
+    if (Point.z > CeilingZ + Margin)
+        return false;
+
+    DotProd = (Point.x - BaseX) * Delta1X + (Point.y - BaseY) * Delta1Y;
+    if (DotProd < -Margin)
+        return false;
+    if (DotProd > Delta1Length + Margin)
+        return false;
+
+    DotProd = (Point.x - BaseX) * Delta2X + (Point.y - BaseY) * Delta2Y;
+    if (DotProd < -Margin)
+        return false;
+    if (DotProd > Delta2Length + Margin)
+        return false;
+
+    return true;
+}
+
+void CGarages::CloseHideOutGaragesBeforeSave()
+{
+    Int32 Index;
+
+    for (Index = 0; Index < 50; Index++)
+    {
+        if (aGarages[Index].Type == CGarage::GARAGE_HIDEOUT_ONE || aGarages[Index].Type == CGarage::GARAGE_HIDEOUT_TWO ||
+            aGarages[Index].Type == CGarage::GARAGE_HIDEOUT_THREE || aGarages[Index].Type == CGarage::GARAGE_HIDEOUT_FOUR ||
+            aGarages[Index].Type == CGarage::GARAGE_HIDEOUT_FIVE || aGarages[Index].Type == CGarage::GARAGE_HIDEOUT_SIX ||
+            aGarages[Index].Type == CGarage::GARAGE_HIDEOUT_SEVEN || aGarages[Index].Type == CGarage::GARAGE_HIDEOUT_EIGHT ||
+            aGarages[Index].Type == CGarage::GARAGE_HIDEOUT_NINE || aGarages[Index].Type == CGarage::GARAGE_HIDEOUT_TEN ||
+            aGarages[Index].Type == CGarage::GARAGE_HIDEOUT_ELEVEN || aGarages[Index].Type == CGarage::GARAGE_HIDEOUT_TWELVE ||
+            aGarages[Index].Type == CGarage::GARAGE_HIDEOUT_THIRTEEN ||
+            aGarages[Index].Type == CGarage::GARAGE_HIDEOUT_FOURTEEN ||
+            aGarages[Index].Type == CGarage::GARAGE_HIDEOUT_FIFTEEN ||
+            aGarages[Index].Type == CGarage::GARAGE_HIDEOUT_SIXTEEN ||
+            aGarages[Index].Type == CGarage::GARAGE_HIDEOUT_EIGHTEEN)
+        {
+            if (aGarages[Index].GetState() != CGarage::GSTATE_CLOSED)
+            {
+                aGarages[Index].SetState(CGarage::GSTATE_CLOSED);
+                aGarages[Index].StoreAndRemoveCarsForThisHideOut(
+                    aCarsInSafeHouse[FindSafeHouseIndexForGarageType(aGarages[Index].Type)], 4);
+                aGarages[Index].RemoveCarsBlockingDoorNotInside();
+                aGarages[Index].Openness = 0.0f;
+            }
+        }
+    }
+}
+
+// Equivalent: the original looks rewritten after compiling (docs/symptoms/2026-11-06-2358-some-of-the-original-isnt-what-cl-emits.md),
+// and the cracked exe (deps/game/gta_sa.exe) starts this function with a jmp into .HOODLUM, so it is one of the moved ones:
+// a 2-byte `lea ecx, [ecx]` as the loop's padding, where cl has a 3-byte one
+Int32 CGarages::CountCarsInHideoutGarage(UInt8 Type)
+{
+    Int32 Result = 0, C;
+    for (C = 0; C < 4; C++)
+    {
+        if (aCarsInSafeHouse[FindSafeHouseIndexForGarageType(Type)][C].ModelIndex)
+            Result++;
+    }
+    return Result;
+}
+
+Int32 CGarage::FindMaxNumStoredCarsForGarage()
+{
+    if (Type == GARAGE_HIDEOUT_ONE)
+        return 2;
+    return 4;
+}
+
+void CGarages::StopCarFromBlowingUp(CAutomobile *pCar)
+{
+    pCar->m_BlowUpTimer = 0.0f;
+    pCar->m_nHealth = MAX(pCar->m_nHealth, 300.0f);
+    pCar->Damage.SetEngineStatus(MAX(275, pCar->Damage.GetEngineStatus()));
+}
+
+bool CGarages::IsPointWithinHideOutGarage(CVector &Point)
+{
+    Int32 Garage;
+
+    for (Garage = 0; Garage < 50; Garage++)
+    {
+        switch (aGarages[Garage].Type)
+        {
+        case CGarage::GARAGE_HIDEOUT_ONE:
+        case CGarage::GARAGE_HIDEOUT_TWO:
+        case CGarage::GARAGE_HIDEOUT_THREE:
+        case CGarage::GARAGE_HIDEOUT_FOUR:
+        case CGarage::GARAGE_HIDEOUT_FIVE:
+        case CGarage::GARAGE_HIDEOUT_SIX:
+        case CGarage::GARAGE_HIDEOUT_SEVEN:
+        case CGarage::GARAGE_HIDEOUT_EIGHT:
+        case CGarage::GARAGE_HIDEOUT_NINE:
+        case CGarage::GARAGE_HIDEOUT_TEN:
+        case CGarage::GARAGE_HIDEOUT_ELEVEN:
+        case CGarage::GARAGE_HIDEOUT_TWELVE:
+        case CGarage::GARAGE_HIDEOUT_THIRTEEN:
+        case CGarage::GARAGE_HIDEOUT_FOURTEEN:
+        case CGarage::GARAGE_HIDEOUT_FIFTEEN:
+        case CGarage::GARAGE_HIDEOUT_SIXTEEN:
+        case CGarage::GARAGE_HIDEOUT_EIGHTEEN:
+            if (aGarages[Garage].IsPointInsideGarage(Point))
+                return true;
+            break;
+        }
+    }
+    return false;
+}
+
+// Equivalent: the original looks rewritten after compiling (docs/symptoms/2026-11-06-2358-some-of-the-original-isnt-what-cl-emits.md),
+// and the cracked exe (deps/game/gta_sa.exe) starts this function with a jmp into .HOODLUM, so it is one of the moved ones:
+// the loop's padding is three `nop`s, where cl has a `lea ecx, [ecx]`
+bool CGarages::IsPointWithinAnyGarage(CVector &Point)
+{
+    Int32 Garage;
+
+    for (Garage = 0; Garage < 50; Garage++)
+    {
+        switch (aGarages[Garage].Type)
+        {
+        case CGarage::GARAGE_NONE:
+            break;
+        default:
+            if (aGarages[Garage].IsPointInsideGarage(Point))
+                return true;
+            break;
+        }
+    }
+    return false;
+}
+
+Int32 CGarages::FindSafeHouseIndexForGarageType(Int32 GarageType)
+{
+    switch (GarageType)
+    {
+    case CGarage::GARAGE_HIDEOUT_ONE:
+        return 0;
+    case CGarage::GARAGE_HIDEOUT_TWO:
+        return 1;
+    case CGarage::GARAGE_HIDEOUT_THREE:
+        return 2;
+    case CGarage::GARAGE_HIDEOUT_FOUR:
+        return 3;
+    case CGarage::GARAGE_HIDEOUT_FIVE:
+        return 4;
+    case CGarage::GARAGE_HIDEOUT_SIX:
+        return 5;
+    case CGarage::GARAGE_HIDEOUT_SEVEN:
+        return 6;
+    case CGarage::GARAGE_HIDEOUT_EIGHT:
+        return 7;
+    case CGarage::GARAGE_HIDEOUT_NINE:
+        return 8;
+    case CGarage::GARAGE_HIDEOUT_TEN:
+        return 9;
+    case CGarage::GARAGE_HIDEOUT_ELEVEN:
+        return 10;
+    case CGarage::GARAGE_HIDEOUT_TWELVE:
+        return 11;
+    case CGarage::GARAGE_POLICE_IMPOUND_LA:
+        return 12;
+    case CGarage::GARAGE_POLICE_IMPOUND_SF:
+        return 13;
+    case CGarage::GARAGE_POLICE_IMPOUND_LV:
+        return 14;
+    case CGarage::GARAGE_HIDEOUT_THIRTEEN:
+        return 15;
+    case CGarage::GARAGE_HIDEOUT_FOURTEEN:
+        return 16;
+    case CGarage::GARAGE_HIDEOUT_FIFTEEN:
+        return 17;
+    case CGarage::GARAGE_HIDEOUT_SIXTEEN:
+        return 18;
+    case CGarage::GARAGE_HIDEOUT_EIGHTEEN:
+        return 19;
+    }
+    return 0;
+}
+
+Int32 CGarages::FindGarageForObject(CObject *pObject)
+{
+    float ClosestDist = 99999.9f;
+    Int32 ClosestGarage = -1;
+
+    for (Int32 G = 0; G < NumGarages; G++)
+    {
+        if (aGarages[G].IsPointInsideGarage(pObject->GetPosition(), 7.0f))
+        {
+            CVector GarageCenter = CVector(aGarages[G].BaseX, aGarages[G].BaseY, aGarages[G].BaseZ);
+            GarageCenter += CVector(aGarages[G].Delta1X, aGarages[G].Delta1Y, 0.0f) * (aGarages[G].Delta1Length * 0.5f);
+            GarageCenter += CVector(aGarages[G].Delta2X, aGarages[G].Delta2Y, 0.0f) * (aGarages[G].Delta2Length * 0.5f);
+
+            float Dist = (pObject->GetPosition() - GarageCenter).Magnitude();
+
+            if (Dist < ClosestDist)
+            {
+                ClosestDist = Dist;
+                ClosestGarage = G;
+            }
+        }
+    }
+    return ClosestGarage;
+}
+
+void CGarages::StoreCarInNearestImpoundingGarage(CVehicle *pVeh)
+{
+    Int32 ClosestGarage = -1;
+    float ClosestDist = 99999.9f;
+
+    for (Int32 Garage = 0; Garage < NumGarages; Garage++)
+    {
+        switch (aGarages[Garage].Type)
+        {
+        case CGarage::GARAGE_POLICE_IMPOUND_LA:
+        case CGarage::GARAGE_POLICE_IMPOUND_SF:
+        case CGarage::GARAGE_POLICE_IMPOUND_LV:
+        {
+            float Dist =
+                (pVeh->GetPosition() - CVector(aGarages[Garage].BaseX, aGarages[Garage].BaseY, aGarages[Garage].BaseZ))
+                    .Magnitude2D();
+
+            if (Dist < ClosestDist)
+            {
+                ClosestDist = Dist;
+                ClosestGarage = Garage;
+            }
+            break;
+        }
+        }
+    }
+
+    if (ClosestGarage >= 0)
+    {
+        Int32 NumCarsInGarage = 0;
+        CStoredCar *aStoredCars = aCarsInSafeHouse[FindSafeHouseIndexForGarageType(aGarages[ClosestGarage].Type)];
+        for (Int32 C = 0; C < 3; C++)
+        {
+            if (aStoredCars[C].ModelIndex > 0)
+                NumCarsInGarage++;
+        }
+
+        if (NumCarsInGarage == 3)
+        {
+            for (Int32 C = 0; C < 2; C++)
+            {
+                aStoredCars[C] = aStoredCars[C + 1];
+            }
+            NumCarsInGarage = 2;
+        }
+
+        aStoredCars[NumCarsInGarage].StoreCar(pVeh);
+    }
+}
+
+void CObject::ProcessGarageDoorBehaviour()
+{
+    if (m_Garage < 0)
+    {
+        m_Garage = CGarages::FindGarageForObject(this);
+    }
+
+    if (m_Garage >= 0)
+    {
+        CVector BaseCoors = m_pRelatedDummy->GetPosition();
+        float DoorHeight = CGarages::FindDoorHeightForMI(GetModelIndex());
+
+        if (CGarages::aGarages[m_Garage].Flags.bRotatyDoor)
+        {
+            GetMatrix().tz = DoorHeight * CGarages::aGarages[m_Garage].Openness * 0.48f + BaseCoors.z;
+
+            float Angle = CGarages::aGarages[m_Garage].Openness;
+            if (CGarages::aGarages[m_Garage].Flags.bInvertRotation)
+                Angle = -Angle;
+            CGarage::BuildRotatedDoorMatrix(this, Angle);
+        }
+        else
+        {
+            if (CGarages::aGarages[m_Garage].Type == CGarage::GARAGE_HIDEOUT_SEVENTEEN)
+            {
+                GetMatrix().tz = BaseCoors.z - CGarages::aGarages[m_Garage].Openness * DoorHeight;
+            }
+            else if (CGarages::aGarages[m_Garage].Type == CGarage::GARAGE_HIDEOUT_EIGHTEEN)
+            {
+                GetMatrix().tx = BaseCoors.x + CGarages::aGarages[m_Garage].Openness * GetMatrix().xx * -14.0f;
+            }
+            else
+            {
+                GetMatrix().tz = DoorHeight * CGarages::aGarages[m_Garage].Openness / 1.1f + BaseCoors.z;
+            }
+        }
+
+        m_nFlags.bUsesCollision = CGarages::aGarages[m_Garage].Flags.bShouldDoorsHaveCollision;
+
+        UpdateRwMatrix();
+        UpdateRwFrame();
+    }
+}
+
+bool CGarages::IsModelIndexADoor(Int32 MI)
+{
+    if (MI >= 0)
+    {
+        CBaseModelInfo *pModelInfo = CModelInfo::GetModelInfo(MI);
+        if (pModelInfo)
+        {
+            if (pModelInfo->AsAtomicModelInfoPtr() && pModelInfo->AsAtomicModelInfoPtr()->GetIsGarageDoor())
+                return true;
+        }
+    }
+    return false;
+}
+
+void CGarages::AllRespraysCloseOrOpen(bool bOpen)
+{
+    for (Int32 Garage = 0; Garage < NumGarages; Garage++)
+    {
+        if (aGarages[Garage].Type == CGarage::GARAGE_RESPRAY)
+        {
+            if (bOpen)
+                aGarages[Garage].State = CGarage::GSTATE_OPEN;
+            else
+                aGarages[Garage].State = CGarage::GSTATE_CLOSED;
         }
     }
 }

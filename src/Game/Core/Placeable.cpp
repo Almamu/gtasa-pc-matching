@@ -23,6 +23,21 @@ void CMatrixLink::Remove()
     m_pPrev->m_pNext = m_pNext;
 }
 
+void CMatrixLinkList::Init(int32 size)
+{
+    m_pStore = new CMatrixLink[size];
+
+    m_firstLink1.m_pNext = &m_lastLink1;
+    m_lastLink1.m_pPrev = &m_firstLink1;
+    m_firstLink2.m_pNext = &m_lastLink2;
+    m_lastLink2.m_pPrev = &m_firstLink2;
+    m_firstFreeLink.m_pNext = &m_lastFreeLink;
+    m_lastFreeLink.m_pPrev = &m_firstFreeLink;
+
+    while (size--)
+        m_firstFreeLink.Insert(&m_pStore[size]);
+}
+
 void CMatrixLinkList::Shutdown()
 {
     delete[] m_pStore;
@@ -111,162 +126,6 @@ void PrintNumMatrices(char *pChar)
 {
     sprintf(pChar, "Free %d, Used %d, Used2 %d", gMatrixList.GetNumFree(), gMatrixList.GetNumUsed1(),
             gMatrixList.GetNumUsed2());
-}
-
-void CPlaceable::ShutdownMatrixArray()
-{
-    gMatrixList.Shutdown();
-}
-
-void CPlaceable::FreeStaticMatrix()
-{
-    CMatrixLink *pLink = (CMatrixLink *)m_pMat;
-
-    gMatrixList.MoveToList1(pLink);
-}
-
-void CMatrixLinkList::Init(int32 size)
-{
-    m_pStore = new CMatrixLink[size];
-
-    m_firstLink1.m_pNext = &m_lastLink1;
-    m_lastLink1.m_pPrev = &m_firstLink1;
-    m_firstLink2.m_pNext = &m_lastLink2;
-    m_lastLink2.m_pPrev = &m_firstLink2;
-    m_firstFreeLink.m_pNext = &m_lastFreeLink;
-    m_lastFreeLink.m_pPrev = &m_firstFreeLink;
-
-    while (size--)
-        m_firstFreeLink.Insert(&m_pStore[size]);
-}
-
-void CSimpleTransform::UpdateMatrix(CMatrix *pMatrix) const
-{
-    pMatrix->SetTranslate(m_translate);
-    pMatrix->SetRotateZOnly(m_heading);
-}
-
-CPlaceable::CPlaceable()
-{
-    m_pMat = NULL;
-}
-
-Bool8 CPlaceable::IsWithinArea(float x1, float y1, float x2, float y2) const
-{
-    float temp_float;
-    CVector posn = GetPosition();
-    if (x1 > x2)
-    {
-        temp_float = x1;
-        x1 = x2;
-        x2 = temp_float;
-    }
-    if (y1 > y2)
-    {
-        temp_float = y1;
-        y1 = y2;
-        y2 = temp_float;
-    }
-    return posn.x >= x1 && posn.x <= x2 && posn.y >= y1 && posn.y <= y2;
-}
-
-Bool8 CPlaceable::IsWithinArea(float x1, float y1, float z1, float x2, float y2, float z2) const
-{
-    float temp_float;
-    CVector posn = GetPosition();
-    if (x1 > x2)
-    {
-        temp_float = x1;
-        x1 = x2;
-        x2 = temp_float;
-    }
-    if (y1 > y2)
-    {
-        temp_float = y1;
-        y1 = y2;
-        y2 = temp_float;
-    }
-    if (z1 > z2)
-    {
-        temp_float = z1;
-        z1 = z2;
-        z2 = temp_float;
-    }
-    return posn.x >= x1 && posn.x <= x2 && posn.y >= y1 && posn.y <= y2 && posn.z >= z1 && posn.z <= z2;
-}
-
-void CPlaceable::InitMatrixArray()
-{
-    gMatrixList.Init(900);
-}
-
-void CPlaceable::RemoveMatrix()
-{
-    CMatrixLink *pLink = (CMatrixLink *)m_pMat;
-    m_transform = CSimpleTransform(*m_pMat);
-    m_pMat = NULL;
-    pLink->pPlaceable = NULL;
-    gMatrixList.MoveToFreeList(pLink);
-}
-
-CPlaceable::~CPlaceable()
-{
-    if (m_pMat)
-    {
-        RemoveMatrix();
-        numMatrices--;
-    }
-    m_pMat = &gDummyMatrix;
-}
-
-void CPlaceable::AllocateStaticMatrix()
-{
-    if (m_pMat)
-    {
-        gMatrixList.MoveToList2((CMatrixLink *)m_pMat);
-        return;
-    }
-    CMatrixLink *pLink = gMatrixList.AddToList2();
-    if (!pLink)
-    {
-        pLink = gMatrixList.GetLastInList1()->GetPrevious();
-        pLink->pPlaceable->RemoveMatrix();
-        pLink = gMatrixList.AddToList2();
-    }
-    pLink->pPlaceable = this;
-    m_pMat = &pLink->matrix;
-}
-
-// The early exit is libGTASA's (pLink at function scope, 552; one column on the test's row 548). Mobile edited the
-// function around it: it calls m_pMat->SetUnity() on both exits, which PC's bytes don't have (aud23)
-void CPlaceable::AllocateMatrix()
-{
-    if (m_pMat)
-        return;
-
-    CMatrixLink *pLink = gMatrixList.AddToList1();
-    if (!pLink)
-    {
-        pLink = gMatrixList.GetLastInList1()->GetPrevious();
-        pLink->pPlaceable->RemoveMatrix();
-        pLink = gMatrixList.AddToList1();
-    }
-    pLink->pPlaceable = this;
-    m_pMat = &pLink->matrix;
-}
-
-void CPlaceable::SetMatrix(const CMatrix &mat)
-{
-    if (!m_pMat)
-    {
-        if (mat.zz == 1.0f)
-        {
-            m_transform = CSimpleTransform(mat);
-            return;
-        }
-        AllocateMatrix();
-    }
-    *m_pMat = mat;
 }
 
 RwV3d TransformPoint(const CSimpleTransform &t, const RwV3d &v)
@@ -380,6 +239,17 @@ void CSimpleTransform::UpdateRwMatrix(RwMatrix *pMatrix) const
     RwMatrixUpdate(pMatrix);
 }
 
+void CSimpleTransform::UpdateMatrix(CMatrix *pMatrix) const
+{
+    pMatrix->SetTranslate(m_translate);
+    pMatrix->SetRotateZOnly(m_heading);
+}
+
+CPlaceable::CPlaceable()
+{
+    m_pMat = NULL;
+}
+
 void CSimpleTransform::Invert(const CSimpleTransform &orig)
 {
     float c = CMaths::Cos(orig.m_heading);
@@ -388,4 +258,134 @@ void CSimpleTransform::Invert(const CSimpleTransform &orig)
     m_translate.y = orig.m_translate.x * s - orig.m_translate.y * c;
     m_translate.z = -orig.m_translate.z;
     m_heading = -orig.m_heading;
+}
+
+void CPlaceable::SetMatrix(const CMatrix &mat)
+{
+    if (!m_pMat)
+    {
+        if (mat.zz == 1.0f)
+        {
+            m_transform = CSimpleTransform(mat);
+            return;
+        }
+        AllocateMatrix();
+    }
+    *m_pMat = mat;
+}
+
+Bool8 CPlaceable::IsWithinArea(float x1, float y1, float x2, float y2) const
+{
+    float temp_float;
+    CVector posn = GetPosition();
+    if (x1 > x2)
+    {
+        temp_float = x1;
+        x1 = x2;
+        x2 = temp_float;
+    }
+    if (y1 > y2)
+    {
+        temp_float = y1;
+        y1 = y2;
+        y2 = temp_float;
+    }
+    return posn.x >= x1 && posn.x <= x2 && posn.y >= y1 && posn.y <= y2;
+}
+
+Bool8 CPlaceable::IsWithinArea(float x1, float y1, float z1, float x2, float y2, float z2) const
+{
+    float temp_float;
+    CVector posn = GetPosition();
+    if (x1 > x2)
+    {
+        temp_float = x1;
+        x1 = x2;
+        x2 = temp_float;
+    }
+    if (y1 > y2)
+    {
+        temp_float = y1;
+        y1 = y2;
+        y2 = temp_float;
+    }
+    if (z1 > z2)
+    {
+        temp_float = z1;
+        z1 = z2;
+        z2 = temp_float;
+    }
+    return posn.x >= x1 && posn.x <= x2 && posn.y >= y1 && posn.y <= y2 && posn.z >= z1 && posn.z <= z2;
+}
+
+void CPlaceable::InitMatrixArray()
+{
+    gMatrixList.Init(900);
+}
+
+void CPlaceable::ShutdownMatrixArray()
+{
+    gMatrixList.Shutdown();
+}
+
+void CPlaceable::AllocateStaticMatrix()
+{
+    if (m_pMat)
+    {
+        gMatrixList.MoveToList2((CMatrixLink *)m_pMat);
+        return;
+    }
+    CMatrixLink *pLink = gMatrixList.AddToList2();
+    if (!pLink)
+    {
+        pLink = gMatrixList.GetLastInList1()->GetPrevious();
+        pLink->pPlaceable->RemoveMatrix();
+        pLink = gMatrixList.AddToList2();
+    }
+    pLink->pPlaceable = this;
+    m_pMat = &pLink->matrix;
+}
+
+// The early exit is libGTASA's (pLink at function scope, 552; one column on the test's row 548). Mobile edited the
+// function around it: it calls m_pMat->SetUnity() on both exits, which PC's bytes don't have (aud23)
+void CPlaceable::AllocateMatrix()
+{
+    if (m_pMat)
+        return;
+
+    CMatrixLink *pLink = gMatrixList.AddToList1();
+    if (!pLink)
+    {
+        pLink = gMatrixList.GetLastInList1()->GetPrevious();
+        pLink->pPlaceable->RemoveMatrix();
+        pLink = gMatrixList.AddToList1();
+    }
+    pLink->pPlaceable = this;
+    m_pMat = &pLink->matrix;
+}
+
+void CPlaceable::FreeStaticMatrix()
+{
+    CMatrixLink *pLink = (CMatrixLink *)m_pMat;
+
+    gMatrixList.MoveToList1(pLink);
+}
+
+void CPlaceable::RemoveMatrix()
+{
+    CMatrixLink *pLink = (CMatrixLink *)m_pMat;
+    m_transform = CSimpleTransform(*m_pMat);
+    m_pMat = NULL;
+    pLink->pPlaceable = NULL;
+    gMatrixList.MoveToFreeList(pLink);
+}
+
+CPlaceable::~CPlaceable()
+{
+    if (m_pMat)
+    {
+        RemoveMatrix();
+        numMatrices--;
+    }
+    m_pMat = &gDummyMatrix;
 }

@@ -104,7 +104,109 @@ void CPathFind::Init()
         InteriorID[C] = 0xffffffff;
 }
 
+void CPathFind::ReInit()
+{
+    ReleaseRequestedNodes();
+    NumNodeSwitches = 0;
+}
+
 void CPathFind::PreparePathData()
+{
+}
+
+void CPathFind::LoadPathFindData(Int32 Region)
+{
+    CTimer::Suspend();
+
+    sprintf(gString, "data\\paths\\nodes%d.dat", Region);
+    RwStream *pStream = RwStreamOpen(rwSTREAMFILENAME, rwSTREAMREAD, gString);
+
+    LoadPathFindData(pStream, Region);
+
+    RwStreamClose(pStream, NULL);
+
+    CTimer::Resume();
+}
+
+// Equivalent: differs only in forms of the original's bytes that were rewritten after compiling (the moved functions of
+// docs/decompiling.md; the cracked exe has a jmp at its start): three `nop`s for cl's 3-byte `lea ecx, [ecx]` padding,
+// and base and index the other way round from cl's in the two byte loads of the SwitchedOffOriginal loop and in `lea
+// eax, [esi + edi + 1544h]`. Otherwise the same.
+void CPathFind::LoadPathFindData(RwStream *pStream, Int32 Region)
+{
+    Int32 NodeSwitch;
+
+    RwStreamRead(pStream, &NumNodes[Region], 4);
+    RwStreamRead(pStream, &NumNodesCarNodes[Region], 4);
+    RwStreamRead(pStream, &NumNodesPedNodes[Region], 4);
+    RwStreamRead(pStream, &NumCarPathLinks[Region], 4);
+    RwStreamRead(pStream, &NumAdjNodesOnList[Region], 4);
+
+    if (NumNodes[Region])
+    {
+        pNodes[Region] = (CPathNode *)CMemoryMgr::Malloc(NumNodes[Region] * sizeof(CPathNode), 0);
+        RwStreamRead(pStream, pNodes[Region], NumNodes[Region] * sizeof(CPathNode));
+    }
+    else
+    {
+        pNodes[Region] = (CPathNode *)CMemoryMgr::Malloc(sizeof(CPathNode), 0);
+    }
+
+    if (NumCarPathLinks[Region])
+    {
+        pLinks[Region] = (CCarPathLink *)CMemoryMgr::Malloc(NumCarPathLinks[Region] * sizeof(CCarPathLink), 0);
+        RwStreamRead(pStream, pLinks[Region], NumCarPathLinks[Region] * sizeof(CCarPathLink));
+    }
+    else
+    {
+        pLinks[Region] = NULL;
+    }
+
+    if (NumAdjNodesOnList[Region])
+    {
+        pAdjacentNodes[Region] = (CNodeAddress *)CMemoryMgr::Malloc(
+            (NumAdjNodesOnList[Region] + PF_NUM_SPARE_ADJ_NODES) * sizeof(CNodeAddress), 0);
+        pAdjacentLinks[Region] =
+            (CLinkAddress *)CMemoryMgr::Malloc(NumAdjNodesOnList[Region] * sizeof(CLinkAddress), 0);
+        pAdjacentNodesDist[Region] = (UInt8 *)CMemoryMgr::Malloc(NumAdjNodesOnList[Region] + PF_NUM_SPARE_ADJ_NODES, 0);
+        pAdjacentNodesFlags[Region] =
+            (UInt8 *)CMemoryMgr::Malloc(NumAdjNodesOnList[Region] + PF_NUM_SPARE_ADJ_NODES, 0);
+
+        RwStreamRead(pStream, pAdjacentNodes[Region],
+                     (NumAdjNodesOnList[Region] + PF_NUM_SPARE_ADJ_NODES) * sizeof(CNodeAddress));
+        RwStreamRead(pStream, pAdjacentLinks[Region], NumAdjNodesOnList[Region] * sizeof(CLinkAddress));
+        RwStreamRead(pStream, pAdjacentNodesDist[Region], NumAdjNodesOnList[Region] + PF_NUM_SPARE_ADJ_NODES);
+        RwStreamRead(pStream, pAdjacentNodesFlags[Region], NumAdjNodesOnList[Region] + PF_NUM_SPARE_ADJ_NODES);
+    }
+    else
+    {
+        pAdjacentNodes[Region] = NULL;
+        pAdjacentLinks[Region] = NULL;
+        pAdjacentNodesDist[Region] = NULL;
+        pAdjacentNodesFlags[Region] = NULL;
+    }
+
+    for (Int32 N = 0; N < NumNodes[Region]; N++)
+    {
+        pNodes[Region][N].SwitchedOffOriginal = pNodes[Region][N].SwitchedOff;
+    }
+
+    for (NodeSwitch = 0; NodeSwitch < NumNodeSwitches; NodeSwitch++)
+    {
+        SwitchRoadsOffInAreaForOneRegion(NodeSwitches[NodeSwitch].MinX, NodeSwitches[NodeSwitch].MaxX,
+                                         NodeSwitches[NodeSwitch].MinY, NodeSwitches[NodeSwitch].MaxY,
+                                         NodeSwitches[NodeSwitch].MinZ, NodeSwitches[NodeSwitch].MaxZ,
+                                         NodeSwitches[NodeSwitch].bOff, NodeSwitches[NodeSwitch].bCars, Region, false);
+    }
+
+    for (Int32 C = 0; C < MAX_NUM_DYNAMIC_LINKS; C++)
+        OldAdjNodeIndex[Region][C] = NewAdjNodeIndex[Region][C] = -1;
+}
+
+// PC-only stub with no name or use in any source (was FAKEMATCH #2902; closed as unimprovable, maintainer 2026-11-19)
+// EmptyPathFindFunction is written as a free function with an invented name: nothing in
+// the exe refers to it, so its class, name and parameters are unknown, and only its address puts it here.
+void EmptyPathFindFunction() // real name unknown: an empty function nothing calls (was sub_452F90)
 {
 }
 
@@ -131,693 +233,259 @@ void CPathFind::UnLoadPathFindData(Int32 Region)
     pAdjacentNodesFlags[Region] = NULL;
 }
 
-void CPathFind::RemoveNodeFromList(CPathNode *pNode)
+void CPathFind::ComputeRoute(const UInt8 GraphType, const CVector &StartCoors, const CVector &TargetCoors,
+                             const CNodeAddress &StartNode, CNodeRoute &route)
 {
-    pNode->GetPrevious()->SetNext(pNode->GetNext());
-    if (pNode->GetNext())
-        pNode->GetNext()->SetPrevious(pNode->GetPrevious());
+    Int16 iPathSize = 0;
 
-    NodesOnListDuringPathfinding--;
+    CNodeAddress pathNodes[8];
+
+    DoPathSearch(GraphType, StartCoors, StartNode, TargetCoors, pathNodes, &iPathSize, 8, NULL, 999999.9f, NULL,
+                 999999.9f, false, EmptyNodeAddress, false, false);
+
+    int i;
+    route.Clear();
+    for (i = 0; i < iPathSize; i++)
+        route.Add(pathNodes[i]);
 }
 
-void CPathFind::AddNodeToList(CPathNode *pNode, Int32 Dist)
+// Android's, but for the hash table's clearing loop, the neighbour's address, link and distance read straight from the
+// arrays each time (Android's iRegionIndex, pNodeAddress and iNeighbourIndex locals swap ebp and edi), the link through
+// Android's otherwise unused CandidateLink (read once), and a plain truth test of bDontGoAgainstTraffic, not `== true`
+void CPathFind::DoPathSearch(UInt8 GraphType, CVector StartCoors, CNodeAddress StartNode, CVector TargetCoors,
+                             CNodeAddress *pNodeList, Int16 *pNumNodesGiven, Int32 NumNodesRequested, float *pDistance,
+                             float CutoffDistForNodeSearch, CNodeAddress *pGivenTargetNode, float MaxSearchDistance,
+                             bool bDontGoAgainstTraffic, CNodeAddress NodeToAvoid, bool bAmphibiousVehicle, bool bBoat)
 {
-    Int16 HashEntry = FindHashValue(Dist);
+    Int32 NumNodesToBeCleared;
+    Int32 CandidateDist, Node;
+    // CurrentRoughDist first (the DWARF lists it first): the loop's phis, and arm64's zeroing order, follow
+    Int32 CurrentRoughDist, CurrentHashValue, C;
+    Int32 Neighbours, LanesGoingOurWay;
+    Int32 dbgNodesProcessed;
+    bool bStartNodeFound, bDontConsiderThisNeighbour;
+    CPathNode *pCurrNode, *pCandidateNode, *pNeighbourNode, *pBacktrackNode;
+    CNodeAddress TargetNode, CandidateNode, NeighbourNode;
+    CLinkAddress CandidateLink;
+    CCarPathLink *pCandidateLink;
 
-    pNode->SetNext(apHashTable[HashEntry]);
-    pNode->SetPrevious((CPathNode *)&apHashTable[HashEntry]);
+    NodesOnListDuringPathfinding = 0;
+    dbgNodesProcessed = 0;
+    NumNodesToBeCleared = 0;
 
-    if (apHashTable[HashEntry])
-        apHashTable[HashEntry]->SetPrevious(pNode);
-
-    apHashTable[HashEntry] = pNode;
-
-    pNode->DistanceToTarget = Dist;
-
-    NodesOnListDuringPathfinding++;
-}
-
-// Equivalent: differs only in forms of the original's bytes that were rewritten after compiling (the moved functions of
-// docs/decompiling.md; the cracked exe has a jmp at its start): its loop padding is a 3-byte `lea esp, [esp]` where cl
-// gives 4 bytes, so the rest sits a byte early, with a stray `87` after the `ret`. Otherwise the same.
-bool CPathFind::These2NodesAreAdjacent(CNodeAddress Node1, CNodeAddress Node2)
-{
-    CPathNode *pNode = ThePaths.FindNodePointer(Node1);
-
-    for (Int32 Neighbour = 0; Neighbour < pNode->NumberAdjNodes; Neighbour++)
+    if (!pGivenTargetNode || pGivenTargetNode->IsEmpty() || !IsRegionLoaded(*pGivenTargetNode))
     {
-        if (ThePaths.pAdjacentNodes[Node1.GetRegion()][pNode->IndexAdjacentNodes + Neighbour] == Node2)
-        {
-            return true;
-        }
-    }
-    return false;
-}
-
-float CPathFind::FindNodeOrientationForCarPlacementFacingDestination(CNodeAddress CarNode, float DestX, float DestY,
-                                                                     bool bTowardsDest)
-{
-    return 0.0f;
-}
-
-void CPathFind::AllocatePathFindInfoMem()
-{
-}
-
-void CPathFind::StoreNodeInfoCar(Int16 ObjectNum, Int16 NodeNum, Int8 TypeOfNode, Int8 LinkedTo, Int16 X, Int16 Y,
-                                 Int16 Z, float Width, Int8 LanesIn, Int8 LanesOut, bool bSwitchedOff,
-                                 bool bBetweenLevels, UInt8 Speed, bool bRoadBlock, bool bWaterNode, UInt8 Density,
-                                 UInt8 SpecialFunction)
-{
-}
-
-void CPathFind::StoreNodeInfoPed(Int16 ObjectNum, Int16 NodeNum, Int8 TypeOfNode, Int8 LinkedTo, Int16 X, Int16 Y,
-                                 Int16 Z, float Width, bool OnRoad, UInt8 Density, bool bDontWanderHere,
-                                 UInt8 SpecialFunction)
-{
-}
-
-void CPathFind::StoreDetachedNodeInfoPed(Int32 NodeNumber, Int8 TypeOfNode, Int32 LinkedTo, float X, float Y, float Z,
-                                         float Width, bool OnRoad, bool bSwitchedOff, bool bBetweenLevels,
-                                         UInt8 Density, bool bDontWanderHere, UInt8 ArgSpecialFunction,
-                                         bool bInteriorNode)
-{
-}
-
-void CPathFind::StoreDetachedNodeInfoCar(Int32 NodeNumber, Int8 TypeOfNode, Int32 LinkedTo, float X, float Y, float Z,
-                                         float Width, Int8 LanesIn, Int8 LanesOut, bool bSwitchedOff,
-                                         bool bBetweenLevels, UInt8 Speed, bool bRoadBlock, bool bWaterNode,
-                                         UInt8 Density, bool bUnderBridge, UInt8 ArgSpecialFunction)
-{
-}
-
-void CPathFind::RegisterMarker(CVector *pCoors)
-{
-}
-
-// Equivalent: differs only in forms of the original's bytes that were rewritten after compiling (the moved functions of
-// docs/decompiling.md; the cracked exe has a jmp at its start): its loop padding is a 2-byte `lea ecx, [ecx]` where cl
-// gives 3 bytes, so the rest sits a byte early. Otherwise the same.
-// Follows the road from pFromNode on through pToNode for as long as it doesn't fork (parking and other special nodes
-// don't count as a way on): true if it ends.
-bool CPathFind::ThisNodeWillLeadIntoADeadEnd(CPathNode *pToNode, CPathNode *pFromNode)
-{
-    CPathNode *pSuccessFullCandidate;
-
-    while (1)
-    {
-        pSuccessFullCandidate = NULL;
-
-        for (Int32 Neighbour = 0; Neighbour < pToNode->NumberAdjNodes; Neighbour++)
-        {
-            CPathNode *pCandidate = NULL;
-            CNodeAddress Candidate =
-                ThePaths.pAdjacentNodes[pToNode->Address.GetRegion()][pToNode->IndexAdjacentNodes + Neighbour];
-
-            if (IsRegionLoaded(Candidate))
-            {
-                pCandidate = FindNodePointer(Candidate);
-                if (pCandidate && pCandidate != pFromNode)
-                {
-                    switch (pCandidate->SpecialFunction)
-                    {
-                    case CPathNode::SPECIAL_PARKING_PARALLEL:
-                    case CPathNode::SPECIAL_PARKING_PERPENDICULAR:
-                    case CPathNode::SPECIAL_VALET:
-                    case CPathNode::SPECIAL_NIGHTCLUB:
-                    case CPathNode::SPECIAL_DELIVERIES:
-                    case CPathNode::SPECIAL_VALET_UNLOAD:
-                    case CPathNode::SPECIAL_NIGHTCLUB_UNLOAD:
-                    case CPathNode::SPECIAL_DRIVE_THROUGH:
-                    case CPathNode::SPECIAL_DRIVE_THROUGH_WINDOW:
-                    case CPathNode::SPECIAL_DELIVERIES_UNLOAD:
-                        break;
-                    default:
-                        if (pSuccessFullCandidate)
-                            return false;
-                        pSuccessFullCandidate = pCandidate;
-                        break;
-                    }
-                }
-            }
-        }
-
-        if (pSuccessFullCandidate)
-        {
-            pFromNode = pToNode;
-            pToNode = pSuccessFullCandidate;
-        }
-        else
-        {
-            return true;
-        }
-    }
-}
-
-// Forgets the switched areas past the first 54, presumably the ones the game sets up before any mission
-void CPathFind::TidyUpNodeSwitchesAfterMission()
-{
-    NumNodeSwitches = MIN(NumNodeSwitches, 54);
-}
-
-void CPathFind::SwitchRoadsInAngledArea(float X1, float Y1, float Z1, float X2, float Y2, float Z2,
-                                        float DistanceFrom1To4, Bool8 bCarNodes, Bool8 bOnOrOff)
-{
-}
-
-bool CPathFind::ThisNodeHasToBeSwitchedOff(CPathNode *pNode)
-{
-    if (pNode->SpecialFunction == CPathNode::SPECIAL_PARKING_PARALLEL ||
-        pNode->SpecialFunction == CPathNode::SPECIAL_PARKING_PERPENDICULAR)
-        return false;
-    return true;
-}
-
-// Equivalent: differs only in forms of the original's bytes that were rewritten after compiling (the moved functions of
-// docs/decompiling.md; the cracked exe has a jmp at its start): `and [esi + eax + 19h], bl` has base and index the
-// other way round from cl's `[eax + esi + 19h]`. Otherwise the same.
-void CPathFind::UnMarkAllRoadNodesAsDontWander()
-{
-    for (Int32 Region = 0; Region < NUM_PATH_MAP_AREAS; Region++)
-    {
-        if (pNodes[Region])
-        {
-            for (Int32 Node = 0; Node < NumNodesCarNodes[Region]; Node++)
-            {
-                CPathNode *pNode = &pNodes[Region][Node];
-                pNode->DontWanderHere = false;
-            }
-        }
-    }
-}
-
-void CPathFind::MarkRoadsBetweenLevelsInArea(float MinX, float MaxX, float MinY, float MaxY, float MinZ, float MaxZ)
-{
-}
-
-void CPathFind::PedMarkRoadsBetweenLevelsInArea(float MinX, float MaxX, float MinY, float MaxY, float MinZ, float MaxZ)
-{
-}
-
-void CPathFind::MarkRoadsBetweenLevelsNodeAndNeighbours(Int32 Node)
-{
-}
-
-// Equivalent, and dual: only the crack's 3-byte `lea esp, [esp]` for cl's 7 and the junk after the `ret` differ
-bool CPathFind::TestForPedTrafficLight(CNodeAddress Node1, CNodeAddress Node2)
-{
-    Int16 Neighbours;
-
-    if (!IsRegionLoaded(Node1) || !IsRegionLoaded(Node2))
-        return false;
-
-    for (Neighbours = 0; Neighbours < FindNodePointer(Node1)->NumberAdjNodes; Neighbours++)
-    {
-        if (pAdjacentNodes[Node1.GetRegion()][FindNodePointer(Node1)->IndexAdjacentNodes + Neighbours] == Node2)
-        {
-            // Android returns the mask (`!= 0`, a test); `? true : false` gives the byte load, `shr al, 1` and `and al, 1`
-            // that both compilers make (#1503)
-            return pAdjacentNodesFlags[Node1.GetRegion()][FindNodePointer(Node1)->IndexAdjacentNodes + Neighbours] &
-                           ANFLAG_TRAFFICLIGHT
-                       ? true
-                       : false;
-        }
-    }
-    return false;
-}
-
-// Equivalent: differs only in forms of the original's bytes that were rewritten after compiling (the moved functions of
-// docs/decompiling.md; the cracked exe has a jmp at its start): base and index swapped in ten addresses, `66 83 FA FF`
-// for `cmp dx, -1` where cl has `66 81 FA FF FF`, and a `jmp` left after the `ret`. Otherwise the same.
-bool CAutomobile::HasCarStoppedBecauseOfLight() const
-{
-    if (GetStatus() == STATUS_SIMPLE || GetStatus() == STATUS_PHYSICS)
-    {
-        Int32 Neighbours;
-
-        if (ThePaths.IsRegionLoaded(AutoPilot.OldNode) && ThePaths.IsRegionLoaded(AutoPilot.NewNode))
-        {
-            for (Neighbours = 0; Neighbours < ThePaths.FindNodePointer(AutoPilot.OldNode)->NumberAdjNodes; Neighbours++)
-            {
-                if (ThePaths
-                        .pAdjacentNodes[AutoPilot.OldNode.GetRegion()]
-                                       [ThePaths.FindNodePointer(AutoPilot.OldNode)->IndexAdjacentNodes + Neighbours] ==
-                    AutoPilot.NewNode)
-                {
-                    CLinkAddress Link =
-                        ThePaths.pAdjacentLinks[AutoPilot.OldNode.GetRegion()]
-                                               [ThePaths.FindNodePointer(AutoPilot.OldNode)->IndexAdjacentNodes +
-                                                Neighbours];
-                    if (ThePaths.IsRegionLoaded(Link) && ThePaths.FindLinkPointer(Link)->TrafficLightsCycle)
-                        return true;
-                }
-            }
-
-            if (!AutoPilot.VeryOldNode.IsEmpty() && ThePaths.IsRegionLoaded(AutoPilot.VeryOldNode))
-            {
-                for (Neighbours = 0; Neighbours < ThePaths.FindNodePointer(AutoPilot.VeryOldNode)->NumberAdjNodes;
-                     Neighbours++)
-                {
-                    if (ThePaths.pAdjacentNodes[AutoPilot.VeryOldNode.GetRegion()]
-                                               [ThePaths.FindNodePointer(AutoPilot.VeryOldNode)->IndexAdjacentNodes +
-                                                Neighbours] == AutoPilot.OldNode)
-                    {
-                        CLinkAddress Link =
-                            ThePaths
-                                .pAdjacentLinks[AutoPilot.VeryOldNode.GetRegion()]
-                                               [ThePaths.FindNodePointer(AutoPilot.VeryOldNode)->IndexAdjacentNodes +
-                                                Neighbours];
-                        if (ThePaths.IsRegionLoaded(Link) && ThePaths.FindLinkPointer(Link)->TrafficLightsCycle)
-                            return true;
-                    }
-                }
-            }
-        }
-    }
-    return false;
-}
-
-// Equivalent, and dual: only the crack's 3-byte `lea esp, [esp]` for cl's 7 and the junk after the `ret` differ
-bool CPathFind::TestCrossesRoad(CNodeAddress Node1, CNodeAddress Node2)
-{
-    Int16 Neighbours;
-
-    if (!IsRegionLoaded(Node1) || !IsRegionLoaded(Node2))
-        return false;
-
-    for (Neighbours = 0; Neighbours < FindNodePointer(Node1)->NumberAdjNodes; Neighbours++)
-    {
-        if (pAdjacentNodes[Node1.GetRegion()][FindNodePointer(Node1)->IndexAdjacentNodes + Neighbours] == Node2)
-        {
-            // `? true : false` as in TestForPedTrafficLight (#1503)
-            return pAdjacentNodesFlags[Node1.GetRegion()][FindNodePointer(Node1)->IndexAdjacentNodes + Neighbours] &
-                           ANFLAG_CROSSESROAD
-                       ? true
-                       : false;
-        }
-    }
-    return false;
-}
-
-Int32 CPathFind::FindRegionForCoors(float X, float Y)
-{
-    Int32 ResultX = (X - -PATH_MAP_HALF_WIDTH) / PATH_MAP_AREA_SIZE;
-    ResultX = MAX(ResultX, 0);
-    ResultX = MIN(ResultX, NUM_PATH_MAP_AREA_X - 1);
-    Int32 ResultY = (Y - -PATH_MAP_HALF_WIDTH) / PATH_MAP_AREA_SIZE;
-    ResultY = MAX(ResultY, 0);
-    ResultY = MIN(ResultY, NUM_PATH_MAP_AREA_Y - 1);
-
-    return ResultX + ResultY * NUM_PATH_MAP_AREA_X;
-}
-
-Int32 CPathFind::FindXRegionForCoors(float X)
-{
-    Int32 ResultX = (X - -PATH_MAP_HALF_WIDTH) / PATH_MAP_AREA_SIZE;
-    ResultX = MAX(ResultX, 0);
-    ResultX = MIN(ResultX, NUM_PATH_MAP_AREA_X - 1);
-    return ResultX;
-}
-
-Int32 CPathFind::FindYRegionForCoors(float Y)
-{
-    Int32 ResultY = (Y - -PATH_MAP_HALF_WIDTH) / PATH_MAP_AREA_SIZE;
-    ResultY = MAX(ResultY, 0);
-    ResultY = MIN(ResultY, NUM_PATH_MAP_AREA_Y - 1);
-    return ResultY;
-}
-
-float CPathFind::FindXCoorsForRegion(Int32 Region)
-{
-    return Region * PATH_MAP_AREA_SIZE - PATH_MAP_HALF_WIDTH;
-}
-
-float CPathFind::FindYCoorsForRegion(Int32 Region)
-{
-    return Region * PATH_MAP_AREA_SIZE - PATH_MAP_HALF_WIDTH;
-}
-
-void CPathFind::FindStartPointOfRegion(Int32 RegionX, Int32 RegionY, float &ResultX, float &ResultY)
-{
-    ResultX = -PATH_MAP_HALF_WIDTH + RegionX * PATH_MAP_AREA_SIZE;
-    ResultY = -PATH_MAP_HALF_WIDTH + RegionY * PATH_MAP_AREA_SIZE;
-}
-
-void CPathFind::SetLinksBridgeLights(float MinX, float MaxX, float MinY, float MaxY, bool Value)
-{
-    Int32 Links;
-
-    for (Int32 Region = 0; Region < NUM_PATH_MAP_AREAS; Region++)
-    {
-        if (pNodes[Region])
-        {
-            for (Links = 0; Links < NumCarPathLinks[Region]; Links++)
-            {
-                CCarPathLink *pLink = &pLinks[Region][Links];
-                if (pLink->GetCoorsX() > MinX && pLink->GetCoorsX() < MaxX && pLink->GetCoorsY() > MinY &&
-                    pLink->GetCoorsY() < MaxY)
-                {
-                    pLink->BridgeLights = Value;
-                }
-            }
-        }
-    }
-}
-
-void CPathFind::TakeWidthIntoAccountForCoors(CNodeAddress Node1, CNodeAddress Node2, UInt16 RandomSeed, float *pX,
-                                             float *pY)
-{
-    if (Node1.IsEmpty() || !IsRegionLoaded(Node1)) return;
-    if (Node2.IsEmpty() || !IsRegionLoaded(Node2)) return;
-
-    CPathNode *pNode1 = FindNodePointer(Node1);
-    CPathNode *pNode2 = FindNodePointer(Node2);
-
-    *pX += (((Int16)RandomSeed & 15) - 7) * MIN(pNode1->Width, pNode2->Width) * 0.00775f;
-    *pY += ((((Int16)RandomSeed >> 4) & 15) - 7) * MIN(pNode1->Width, pNode2->Width) * 0.00775f;
-}
-
-float CCarPathLink::OneWayLaneOffset()
-{
-    if (LanesTo == 0)
-        return 0.5f - LanesFro * 0.5f;
-    if (LanesFro == 0)
-        return 0.5f - LanesTo * 0.5f;
-    return 0.5f + Width / 86.4f;
-}
-
-void CPathFind::MarkRegionsForCoors(CVector Coors, float Range)
-{
-    Int32 MinRegionX = MAX(0, FindXRegionForCoors(Coors.x - Range));
-    Int32 MaxRegionX = MIN(NUM_PATH_MAP_AREA_X - 1, FindXRegionForCoors(Coors.x + Range));
-    Int32 MinRegionY = MAX(0, FindXRegionForCoors(Coors.y - Range));  // FindXRegionForCoors in Android too (same sum)
-    Int32 MaxRegionY = MIN(NUM_PATH_MAP_AREA_Y - 1, FindYRegionForCoors(Coors.y + Range));
-
-    for (Int32 RegionX = MinRegionX; RegionX <= MaxRegionX; RegionX++)
-    {
-        for (Int32 RegionY = MinRegionY; RegionY <= MaxRegionY; RegionY++)
-        {
-            ToBeStreamed[RegionX][RegionY] = true;
-        }
-    }
-}
-
-void CPathFind::SetPathsNeededAtPosition(const CVector &posn)
-{
-    gPathPosn = posn;
-    gNeedExtraPaths = true;
-}
-
-void CPathFind::ReleaseRequestedNodes()
-{
-    bActiveRequestForRegions = false;
-}
-
-bool CPathFind::AreNodesLoadedForArea(float MinX, float MaxX, float MinY, float MaxY)
-{
-    Int32 BlockXMin, BlockYMin, BlockXMax, BlockYMax, LoopX, LoopY;
-
-    BlockXMin = FindXRegionForCoors(MinX);
-    BlockYMin = FindYRegionForCoors(MinY);
-    BlockXMax = FindXRegionForCoors(MaxX);
-    BlockYMax = FindYRegionForCoors(MaxY);
-
-    for (LoopX = BlockXMin; LoopX <= BlockXMax; LoopX++)
-    {
-        for (LoopY = BlockYMin; LoopY <= BlockYMax; LoopY++)
-        {
-            if (!pNodes[LoopX + LoopY * NUM_PATH_MAP_AREA_X])
-                return false;
-        }
-    }
-    return true;
-}
-
-// Equivalent: differs only in forms of the original's bytes that were rewritten after compiling (the moved functions of
-// docs/decompiling.md; the cracked exe has a jmp at its start): `cmp byte ptr [esi + ebx], 0` has base and index the
-// other way round from cl's `[ebx + esi]`. Otherwise the same (a static ToBeStreamed and no RegionIndex local changed
-// nothing).
-// Not dual (hd19, 2026-11-18): the logic is the same, but Steam's 451780 has MarkRegionsForCoors inlined (its 350.0
-// clamps, a memset of each row, then this loop), where VC10 calls it from this source (0x8d bytes against 0x1ad).
-// VC10 compiles MarkRegionsForCoors itself to Steam's out-of-line 4514f0 byte for byte, which three Steam calls
-// (4546b9, 4546f2, 454791) still go to. VC10 inlines it here only with __forceinline, which cl 13 follows too (1.0
-// calls 44db60); `inline`, or the definition below this function, leaves the call under both.
-void CPathFind::LoadSceneForPathNodes(CVector CenterCoors)
-{
-    Int32 RegionX, RegionY;
-
-    memset(ToBeStreamed, 0, sizeof(ToBeStreamed));
-
-    MarkRegionsForCoors(CenterCoors, 350.0f);
-
-    for (RegionX = 0; RegionX < NUM_PATH_MAP_AREA_X; RegionX++)
-    {
-        for (RegionY = 0; RegionY < NUM_PATH_MAP_AREA_Y; RegionY++)
-        {
-            if (ToBeStreamed[RegionX][RegionY])
-            {
-                Int32 RegionIndex = RegionX + RegionY * NUM_PATH_MAP_AREA_X;
-
-                CStreaming::RequestPathRegion(RegionIndex, 0);
-            }
-        }
-    }
-}
-
-void CPathFind::StartNewInterior(UInt32 ID)
-{
-    bInteriorBeingBuilt = true;
-    InteriorIDBeingBuilt = ID;
-    NumNodesGiven = 0;
-    NumLinksToExteriorNodes = 0;
-
-    NewInteriorSlot = 0;
-    while (InteriorID[NewInteriorSlot] != 0xffffffff)
-    {
-        NewInteriorSlot++;
-    }
-}
-
-// Equivalent: differs only in forms of the original's bytes that were rewritten after compiling (the moved functions of
-// docs/decompiling.md; the cracked exe has a jmp at its start): the six reads and writes of ConnectsToGiven have base
-// and index the other way round from cl's (`[ecx + eax + ...]` against `[eax + ecx + ...]`). Otherwise the same.
-void CPathFind::AddInteriorLink(Int32 Node1, Int32 Node2)
-{
-    Int32 FreeLink;
-
-    FreeLink = 0;
-    while (ConnectsToGiven[Node1][FreeLink] >= 0 && FreeLink < MAX_NUM_INTERIOR_NODE_LINKS)
-    {
-        FreeLink++;
-    }
-    ConnectsToGiven[Node1][FreeLink] = Node2;
-
-    FreeLink = 0;
-    while (ConnectsToGiven[Node2][FreeLink] >= 0 && FreeLink < MAX_NUM_INTERIOR_NODE_LINKS)
-    {
-        FreeLink++;
-    }
-    ConnectsToGiven[Node2][FreeLink] = Node1;
-}
-
-void CPathFind::AddInteriorLinkToExternalNode(Int32 Node, CNodeAddress ExternalNode)
-{
-    aInteriorNodeLinkedToExterior[NumLinksToExteriorNodes] = Node;
-    aExteriorNodeLinkedTo[NumLinksToExteriorNodes] = ExternalNode;
-
-    NumLinksToExteriorNodes++;
-}
-
-// Equivalent: differs only in forms of the original's bytes that were rewritten after compiling (the moved functions of
-// docs/decompiling.md; the cracked exe has a jmp at its start): the two ConnectsToGiven accesses have base and index
-// the other way round from cl's, and junk follows the `ret`. Otherwise the same.
-void CPathFind::RemoveInteriorLinks(Int32 Node)
-{
-    Int32 TestNode, Link;
-
-    for (TestNode = 0; TestNode < NumNodesGiven; TestNode++)
-    {
-        for (Link = 0; Link < MAX_NUM_INTERIOR_NODE_LINKS; Link++)
-        {
-            if (TestNode == Node || ConnectsToGiven[TestNode][Link] == Node)
-            {
-                ConnectsToGiven[TestNode][Link] = -1;
-            }
-        }
-    }
-}
-
-void MakeSureLinkExists(Int8 Node, Int8 LinkedTo)
-{
-    Int32 C;
-
-    for (C = 0; C < MAX_NUM_INTERIOR_NODE_LINKS; C++)
-    {
-        if (ConnectsToGiven[LinkedTo][C] == Node)
-            return;
-    }
-
-    for (C = 0; C < MAX_NUM_INTERIOR_NODE_LINKS; C++)
-    {
-        if (ConnectsToGiven[LinkedTo][C] < 0)
-        {
-            ConnectsToGiven[LinkedTo][C] = Node;
-            return;
-        }
-    }
-}
-
-// Equivalent: differs only in forms of the original's bytes that were rewritten after compiling (the moved functions of
-// docs/decompiling.md; the cracked exe has a jmp at its start): base and index swapped in ten addresses (with the
-// 4-byte `[ebp + edx + 0]` forms that brings), `66 83 3E FF` for `cmp word ptr [esi], -1` where cl has `66 81 3E FF
-// FF`, and junk after the `ret`. Otherwise the same.
-void CPathFind::AddDynamicLinkBetween2Nodes_For1Node(CNodeAddress Node, CNodeAddress LinkedToNode)
-{
-    CPathNode *pNode = &pNodes[Node.GetRegion()][Node.GetIndex()];
-    Int32 Region = Node.GetRegion();
-    Int32 FromIndex, ToIndex;
-
-    if (pNode->IndexAdjacentNodes < NumAdjNodesOnList[Region])
-    {
-        Int32 FreeBlock = 0;
-
-        while (!pAdjacentNodes[Region][NumAdjNodesOnList[Region] + FreeBlock * PF_DYNAMIC_LINK_BLOCK_SIZE].IsEmpty())
-        {
-            FreeBlock++;
-        }
-
-        FromIndex = pNode->IndexAdjacentNodes;
-        ToIndex = NumAdjNodesOnList[Region] + FreeBlock * PF_DYNAMIC_LINK_BLOCK_SIZE;
-
-        for (Int32 C = 0; C < pNode->NumberAdjNodes; C++)
-        {
-            pAdjacentNodes[Region][ToIndex + C] = pAdjacentNodes[Region][FromIndex + C];
-            pAdjacentNodesDist[Region][ToIndex + C] = pAdjacentNodesDist[Region][FromIndex + C];
-            pAdjacentNodesFlags[Region][ToIndex + C] = pAdjacentNodesFlags[Region][FromIndex + C];
-        }
-
-        if (Region < NUM_PATH_MAP_AREAS)
-        {
-            for (Int32 k = 0; k < MAX_NUM_DYNAMIC_LINKS; k++)
-            {
-                if (OldAdjNodeIndex[Region][k] < 0)
-                {
-                    OldAdjNodeIndex[Region][k] = pNode->IndexAdjacentNodes;
-                    NewAdjNodeIndex[Region][k] = ToIndex;
-                    break;
-                }
-            }
-        }
+        TargetNode =
+            FindNodeClosestToCoors(TargetCoors, GraphType, CutoffDistForNodeSearch, false, false, false, bBoat, false);
     }
     else
     {
-        ToIndex = pNode->IndexAdjacentNodes;
+        TargetNode = *pGivenTargetNode;
     }
 
-    pAdjacentNodes[Region][ToIndex + pNode->NumberAdjNodes] = LinkedToNode;
-    pAdjacentNodesDist[Region][ToIndex + pNode->NumberAdjNodes] = 5;
-    pAdjacentNodesFlags[Region][ToIndex + pNode->NumberAdjNodes] = 0;
-
-    pNode->NumberAdjNodes++;
-    pNode->IndexAdjacentNodes = ToIndex;
-}
-
-// Equivalent: differs only in forms of the original's bytes that were rewritten after compiling (the moved functions of
-// docs/decompiling.md; the cracked exe has a jmp at its start): base and index swapped in two addresses, and a `jmp`
-// left after the `ret`. Otherwise the same.
-void CPathFind::RemoveInterior(UInt32 ID)
-{
-    Int32 Slot;
-
-    for (Slot = 0; Slot < NUM_PATH_INTERIOR_AREAS; Slot++)
+    if (TargetNode.IsEmpty())
     {
-        if (InteriorID[Slot] == ID)
+        *pNumNodesGiven = 0;
+        if (pDistance)
+            *pDistance = 100000.0f;
+        return;
+    }
+
+    if (StartNode.IsEmpty() || !IsRegionLoaded(StartNode))
+    {
+        StartNode =
+            FindNodeClosestToCoors(StartCoors, GraphType, CutoffDistForNodeSearch, false, false, false, bBoat, false);
+    }
+
+    if (StartNode.IsEmpty())
+    {
+        *pNumNodesGiven = 0;
+        if (pDistance)
+            *pDistance = 100000.0f;
+        return;
+    }
+
+    if (StartNode == TargetNode)
+    {
+        *pNumNodesGiven = 0;
+        if (pDistance)
+            *pDistance = 0.0f;
+        return;
+    }
+
+    CPathNode *pTargetNode = FindNodePointer(TargetNode);
+    CPathNode *pStartNode = FindNodePointer(StartNode);
+
+    if (pTargetNode->Group != pStartNode->Group)
+    {
+        *pNumNodesGiven = 0;
+        if (pDistance)
+            *pDistance = 100000.0f;
+        return;
+    }
+
+    // a loop, where Android has memset (C is otherwise unused there): it compiles to the same `rep stosd`, and only with
+    // it is the AddNodeToList below inlined, as the original has it
+    for (C = 0; C < PF_HASH_TABLE_SIZE; C++)
+        apHashTable[C] = NULL;
+
+    AddNodeToList(pTargetNode, 0);
+    aNodesToBeCleared[0] = pTargetNode->Address;
+    NumNodesToBeCleared = 1;
+
+    CurrentHashValue = 0;
+    CurrentRoughDist = 0;
+
+    UInt16 dbgNumberOfLoops = 0;
+
+    bStartNodeFound = false;
+
+    while (!bStartNodeFound)
+    {
+        pCurrNode = apHashTable[CurrentHashValue];
+
+        while (pCurrNode)
         {
-            InteriorID[Slot] = -1;
-
-            for (Int32 Region = 0; Region < NUM_PATH_MAP_AREAS; Region++)
+            if (pCurrNode == pStartNode)
             {
-                if (pNodes[Region])
+                bStartNodeFound = true;
+            }
+
+            for (Neighbours = 0; Neighbours < pCurrNode->NumberAdjNodes; Neighbours++)
+            {
+                const int iRegionIndex = pCurrNode->Address.GetRegion();
+
+                CNodeAddress *pNodeAddress = pAdjacentNodes[iRegionIndex];
+
+                const int iNeighbourIndex = pCurrNode->IndexAdjacentNodes + Neighbours;
+
+                CandidateNode = pNodeAddress[iNeighbourIndex];
+
+                if (IsRegionLoaded(CandidateNode))
                 {
-                    for (Int32 Node = NumNodesCarNodes[Region]; Node < NumNodes[Region]; Node++)
+                    pCandidateNode = FindNodePointer(CandidateNode);
+
+                    bDontConsiderThisNeighbour = false;
+
+                    if (bDontGoAgainstTraffic)
                     {
-                        CPathNode *pNode = &pNodes[Region][Node];
+                        CLinkAddress *pLinkAddress = pAdjacentLinks[iRegionIndex];
+                        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3818).
+                        // libGTASA's rows back Android's form, pLinkAddress[iNeighbourIndex] passed
+                        // to IsRegionLoaded and FindLinkPointer without CandidateLink: the index's load sits on the
+                        // if's row 1863:11 (IsRegionLoaded inlined at 1863, FindLinkPointer at 1865), with no row for
+                        // an assignment where CandidateNode's has one (1850:19). The DWARF's CandidateLink (1714) has
+                        // no location, but neither has CandidateNode, which is set. Android's form is 522 bytes off at
+                        // +1d8
+                        CandidateLink = pLinkAddress[iNeighbourIndex];
 
-                        if (pNode->IndexAdjacentNodes >= NumAdjNodesOnList[Region])
+                        if (IsRegionLoaded(CandidateLink))
                         {
-                            bool bRemovedOne = false;
-                            bool bStillOneLeft = false;
+                            pCandidateLink = FindLinkPointer(CandidateLink);
 
-                            for (Int32 C = 0; C < pNode->NumberAdjNodes; C++)
+                            if (pCandidateLink->Node1 == CandidateNode)
                             {
-                                CNodeAddress TestNode = pAdjacentNodes[Region][pNode->IndexAdjacentNodes + C];
-
-                                if (TestNode.GetRegion() == Slot + NUM_PATH_MAP_AREAS)
-                                {
-                                    // the original shifts the region pointers, not the region's adjacent nodes
-                                    for (Int32 Clear = C; Clear < pNode->NumberAdjNodes - 1; Clear++)
-                                    {
-                                        pAdjacentNodes[pNode->IndexAdjacentNodes + Clear] =
-                                            pAdjacentNodes[pNode->IndexAdjacentNodes + Clear + 1];
-                                    }
-                                    pNode->NumberAdjNodes--;
-                                    C--;
-                                    bRemovedOne = true;
-                                }
-                                else if (TestNode.GetRegion() >= NUM_PATH_MAP_AREAS)
-                                {
-                                    bStillOneLeft = true;
-                                }
+                                LanesGoingOurWay = pCandidateLink->LanesFro;
+                            }
+                            else
+                            {
+                                LanesGoingOurWay = pCandidateLink->LanesTo;
                             }
 
-                            if (bRemovedOne && !bStillOneLeft)
-                            {
-                                Int32 k;
-                                for (k = 0; k < PF_DYNAMIC_LINK_BLOCK_SIZE; k++)
-                                {
-                                    pAdjacentNodes[Region][pNode->IndexAdjacentNodes + k].SetEmpty();
-                                }
+                            if (LanesGoingOurWay == 0)
+                                bDontConsiderThisNeighbour = true;
+                        }
+                    }
 
-                                for (k = 0; k < MAX_NUM_DYNAMIC_LINKS; k++)
-                                {
-                                    if (NewAdjNodeIndex[Region][k] == pNode->IndexAdjacentNodes)
-                                    {
-                                        pNode->IndexAdjacentNodes = OldAdjNodeIndex[Region][k];
-                                        NewAdjNodeIndex[Region][k] = OldAdjNodeIndex[Region][k] = -1;
-                                        break;
-                                    }
-                                }
+                    if (NodeToAvoid == CandidateNode)
+                        bDontConsiderThisNeighbour = true;
+
+                    if (pCandidateNode->WaterNode != pCurrNode->WaterNode && !bAmphibiousVehicle)
+                        bDontConsiderThisNeighbour = true;
+
+                    if (!bDontConsiderThisNeighbour)
+                    {
+                        CandidateDist = pCurrNode->DistanceToTarget +
+                                        pAdjacentNodesDist[pCurrNode->Address.GetRegion()]
+                                                          [pCurrNode->IndexAdjacentNodes + Neighbours];
+
+                        if (CandidateDist < pCandidateNode->DistanceToTarget)
+                        {
+                            if (pCandidateNode->DistanceToTarget != PF_DISTANCE_UNREACHED)
+                            {
+                                RemoveNodeFromList(pCandidateNode);
                             }
+
+                            if (pCandidateNode->DistanceToTarget == PF_DISTANCE_UNREACHED &&
+                                NumNodesToBeCleared < PF_MAXNUMNODES_INSEARCH)
+                            {
+                                aNodesToBeCleared[NumNodesToBeCleared++] = pCandidateNode->Address;
+                            }
+
+                            AddNodeToList(pCandidateNode, CandidateDist);
                         }
                     }
                 }
             }
 
-            CMemoryMgr::Free(pNodes[Slot + NUM_PATH_MAP_AREAS]);
-            pNodes[Slot + NUM_PATH_MAP_AREAS] = NULL;
+            RemoveNodeFromList(pCurrNode);
+            pCurrNode = pCurrNode->GetNext();
+        }
 
-            CMemoryMgr::Free(pAdjacentNodes[Slot + NUM_PATH_MAP_AREAS]);
-            pAdjacentNodes[Slot + NUM_PATH_MAP_AREAS] = NULL;
+        CurrentRoughDist++;
+        CurrentHashValue = CurrentRoughDist & (PF_HASH_TABLE_SIZE - 1);
 
-            CMemoryMgr::Free(pAdjacentNodesDist[Slot + NUM_PATH_MAP_AREAS]);
-            pAdjacentNodesDist[Slot + NUM_PATH_MAP_AREAS] = NULL;
+        if (NodesOnListDuringPathfinding == 0 || CurrentRoughDist > MaxSearchDistance ||
+            NumNodesToBeCleared >= PF_MAXNUMNODES_INSEARCH - 50)
+        {
+            *pNumNodesGiven = 0;
 
-            CMemoryMgr::Free(pAdjacentNodesFlags[Slot + NUM_PATH_MAP_AREAS]);
-            pAdjacentNodesFlags[Slot + NUM_PATH_MAP_AREAS] = NULL;
-
-            NumNodes[Slot + NUM_PATH_MAP_AREAS] = 0;
-            NumNodesCarNodes[Slot + NUM_PATH_MAP_AREAS] = 0;
-            NumNodesPedNodes[Slot + NUM_PATH_MAP_AREAS] = 0;
-            NumCarPathLinks[Slot + NUM_PATH_MAP_AREAS] = 0;
-            NumAdjNodesOnList[Slot + NUM_PATH_MAP_AREAS] = 0;
+            for (Node = 0; Node < NumNodesToBeCleared; Node++)
+            {
+                FindNodePointer(aNodesToBeCleared[Node])->DistanceToTarget = PF_DISTANCE_UNREACHED;
+            }
+            return;
         }
     }
-}
 
-void CPathFind::ReInit()
-{
-    ReleaseRequestedNodes();
-    NumNodeSwitches = 0;
+    pNumNodesGiven[0] = 0;
+    if (pDistance)
+        *pDistance = pStartNode->DistanceToTarget;
+
+    if (pNodeList)
+    {
+        pNodeList[(pNumNodesGiven[0])++] = pStartNode->Address;
+    }
+
+    pBacktrackNode = pStartNode;
+    while ((pNumNodesGiven[0] < NumNodesRequested) && (pBacktrackNode != pTargetNode))
+    {
+        for (Neighbours = 0; Neighbours < pBacktrackNode->NumberAdjNodes; Neighbours++)
+        {
+            NeighbourNode =
+                pAdjacentNodes[pBacktrackNode->Address.GetRegion()][pBacktrackNode->IndexAdjacentNodes + Neighbours];
+
+            if (IsRegionLoaded(NeighbourNode))
+            {
+                pNeighbourNode = FindNodePointer(NeighbourNode);
+
+                if (pBacktrackNode->DistanceToTarget -
+                        pAdjacentNodesDist[pBacktrackNode->Address.GetRegion()]
+                                          [pBacktrackNode->IndexAdjacentNodes + Neighbours] ==
+                    pNeighbourNode->DistanceToTarget)
+                {
+                    pBacktrackNode = pNeighbourNode;
+                    pNodeList[(pNumNodesGiven[0])++] = pBacktrackNode->Address;
+                    Neighbours = 29030;  // ends the loop: on to the next step
+                }
+            }
+        }
+    }
+
+    for (Node = 0; Node < NumNodesToBeCleared; Node++)
+    {
+        FindNodePointer(aNodesToBeCleared[Node])->DistanceToTarget = PF_DISTANCE_UNREACHED;
+    }
 }
 
 void CPathFind::RemoveBadStartNode(CVector StartCoors, CNodeAddress *pNodeList, Int16 *pNumNodes)
@@ -952,6 +620,151 @@ void CPathFind::CountFloodFillGroups(UInt8 GraphType)
 
 void CPathFind::CheckGrid()
 {
+}
+
+// Equivalent: differs only in one instruction rewritten after compiling: `cmp word ptr [esi], -1` is `66 83 3E FF` and a `nop`
+// where cl has the 5-byte `66 81 3E FF FF`, and the cracked exe has a jmp to a stub there instead (one of the single
+// instructions of docs/decompiling.md's moved functions). Otherwise the same. Not dual (#3153): with Android's
+// CMaths::Max, the if/else libGTASA's line table has (Maths.h 223:9, 224:3), VC10 loads the subtraction's x and y the
+// other way round from Steam's 4557c0 (2 bytes, +c7); only a ternary Max gives Steam's, which is probably the
+// re-release's header (docs/symptoms/2026-11-14-0927).
+void CPathFind::FindNextNodeWandering(UInt8 GraphType, CVector CurrentCoors, CNodeAddress *pCurrentNode,
+                                      CNodeAddress *pResultNode, UInt8 Direction, UInt8 *pDirectionFound)
+{
+    float DiffX, DiffY, Length, DirX, DirY;
+    float DotProd, HighestDotProd;
+    Int16 Neighbours;
+    CNodeAddress StartNode, AdjNode, OriginalNode;
+    CPathNode *pStartNode, *pAdjNode;
+    CVector vecStart, vecEnd;
+
+    if (pCurrentNode)
+    {
+        OriginalNode = *pCurrentNode;
+    }
+
+    if (pCurrentNode && !pCurrentNode->IsEmpty())
+    {
+        if (!IsRegionLoaded(*pCurrentNode))
+        {
+            pResultNode->SetEmpty();
+            *pDirectionFound = 0;
+            return;
+        }
+    }
+
+    // One test for both ways of needing the nearest node, as the original's line table has it: the call is at depth 2
+    // (2407:15) under a one-line condition at depth 1 (2405) whose ->Width operand starts 32 columns before Width
+    // (#1075). The re-tests of pCurrentNode are threaded away, so the near path reaches the IsEmpty test below directly
+    if (!pCurrentNode || pCurrentNode->IsEmpty() ||
+        (CurrentCoors - FindNodePointer(*pCurrentNode)->GetCoors()).Magnitude() >
+            CMaths::Max(7.0f, FindNodePointer(*pCurrentNode)->Width / 8.0f))
+        StartNode = FindNodeClosestToCoors(CurrentCoors, GraphType, 999999.9f, false, false, false, false, false);
+    else
+        StartNode = *pCurrentNode;
+
+    if (StartNode.IsEmpty() || !IsRegionLoaded(StartNode))
+    {
+        pResultNode->SetEmpty();
+        StartNode.SetEmpty();
+    }
+    else
+    {
+        pStartNode = FindNodePointer(StartNode);
+        DirX = CMaths::Sin(Direction * (PI / 4.0f));
+        DirY = CMaths::Cos(Direction * (PI / 4.0f));
+
+        pResultNode->SetEmpty();
+
+        HighestDotProd = -999999.0f;
+
+        for (Neighbours = 0; Neighbours < pStartNode->NumberAdjNodes; Neighbours++)
+        {
+            AdjNode = pAdjacentNodes[pStartNode->Address.GetRegion()][pStartNode->IndexAdjacentNodes + Neighbours];
+
+            if (IsRegionLoaded(AdjNode))
+            {
+                pAdjNode = FindNodePointer(AdjNode);
+
+                if ((pStartNode->SwitchedOff || !pAdjNode->SwitchedOff) &&
+                    (pStartNode->DontWanderHere || !pAdjNode->DontWanderHere))
+                {
+                    DiffX = pAdjNode->GetCoors().x - pStartNode->GetCoors().x;
+                    DiffY = pAdjNode->GetCoors().y - pStartNode->GetCoors().y;
+
+                    Length = CMaths::Sqrt(DiffX * DiffX + DiffY * DiffY);
+
+                    DiffX /= Length;
+                    DiffY /= Length;
+
+                    DotProd = DiffX * DirX + DiffY * DirY;
+                    if (DotProd >= HighestDotProd)
+                    {
+                        HighestDotProd = DotProd;
+                        *pResultNode = AdjNode;
+
+                        // the link's compass octant: 0 north (+y), clockwise to 7 north-west
+                        if (DiffX >= 0.0f)
+                        {
+                            if (DiffX > CMaths::Abs(DiffY) * 2.0f)
+                                *pDirectionFound = 2;
+                            else if (DiffY > DiffX * 2.0f)
+                                *pDirectionFound = 0;
+                            else if (DiffY < DiffX * -2.0f)
+                                *pDirectionFound = 4;
+                            else if (DiffY > 0.0f)
+                                *pDirectionFound = 1;
+                            else
+                                *pDirectionFound = 3;
+                        }
+                        else
+                        {
+                            if ((-DiffX) > CMaths::Abs(DiffY) * 2.0f)
+                                *pDirectionFound = 6;
+                            else if (DiffY > -DiffX * 2.0f)
+                                *pDirectionFound = 0;
+                            else if (DiffY < DiffX * 2.0f)
+                                *pDirectionFound = 4;
+                            else if (DiffY > 0.0f)
+                                *pDirectionFound = 7;
+                            else
+                                *pDirectionFound = 5;
+                        }
+                    }
+                }
+            }
+        }
+
+        *pCurrentNode = StartNode;
+    }
+
+    if (pResultNode->IsEmpty())
+    {
+        *pDirectionFound = 0;
+        *pResultNode = StartNode;
+    }
+
+    // The original's DWARF has IsEmpty and IsRegionLoaded inlined at one line (2518), inside the lexical block that
+    // holds pSourceNode, and its rows put that test at depth 2 (2518:7) and the for at depth 2 too (2524:3): one
+    // test with an early return, nested in the == test (2516:6). Android tests IsEmpty with the ==. Same code on both
+    // compilers
+    if (*pResultNode == OriginalNode)
+    {
+        if (OriginalNode.IsEmpty() || !IsRegionLoaded(OriginalNode))
+            return;
+
+        CPathNode *pSourceNode = FindNodePointer(OriginalNode);
+
+        for (Int32 N = 0; N < pSourceNode->NumberAdjNodes; N++)
+        {
+            AdjNode = pAdjacentNodes[pSourceNode->Address.GetRegion()][pSourceNode->IndexAdjacentNodes + N];
+            if (IsRegionLoaded(AdjNode))
+            {
+                *pResultNode = AdjNode;
+                return;
+            }
+        }
+    }
 }
 
 // PC: Tries = 0 before FindRegionForCoors, an `if (adj)` round the link loop, the random node from bit 6 up, and the
@@ -1153,6 +966,20 @@ bool CPathFind::GeneratePedCreationCoors_Interior(float CentreX, float CentreY, 
     return false;
 }
 
+bool CPathFind::TestCoorsCloseness(CVector Coors, UInt8 GraphType, CVector PlayerCoors)
+{
+    float Distance;
+    CNodeAddress Empty;
+
+    DoPathSearch(GraphType, PlayerCoors, Empty, Coors, NULL, &DummyResult2, 0, &Distance, 50.0f, NULL, 100.0f, false,
+                 EmptyNodeAddress, false, false);
+
+    if (Distance < 100.0f)
+        return true;
+    else
+        return false;
+}
+
 float CPathFind::CalcRoadDensity(float TestX, float TestY)
 {
     float DensityCount = 0.0f;
@@ -1200,6 +1027,32 @@ float CPathFind::CalcRoadDensity(float TestX, float TestY)
     }
 
     return DensityCount / 2500.0f;
+}
+
+void CPathFind::RemoveNodeFromList(CPathNode *pNode)
+{
+    pNode->GetPrevious()->SetNext(pNode->GetNext());
+    if (pNode->GetNext())
+        pNode->GetNext()->SetPrevious(pNode->GetPrevious());
+
+    NodesOnListDuringPathfinding--;
+}
+
+void CPathFind::AddNodeToList(CPathNode *pNode, Int32 Dist)
+{
+    Int16 HashEntry = FindHashValue(Dist);
+
+    pNode->SetNext(apHashTable[HashEntry]);
+    pNode->SetPrevious((CPathNode *)&apHashTable[HashEntry]);
+
+    if (apHashTable[HashEntry])
+        apHashTable[HashEntry]->SetPrevious(pNode);
+
+    apHashTable[HashEntry] = pNode;
+
+    pNode->DistanceToTarget = Dist;
+
+    NodesOnListDuringPathfinding++;
 }
 
 float CPathFind::CalcDistToAnyConnectingLinks(CPathNode *pNode, CVector SearchCoors)
@@ -1424,6 +1277,56 @@ CNodeAddress CPathFind::FindNthNodeClosestToCoors(CVector SearchCoors, UInt8 Gra
 
     return FindNodeClosestToCoors(SearchCoors, GraphType, CutoffDist, bIgnoreSwitchedOff, bIgnoreBetweenLevels, true,
                                   bWaterNode, false);
+}
+
+// Equivalent: differs only in forms of the original's bytes that were rewritten after compiling (the moved functions of
+// docs/decompiling.md; the cracked exe has a jmp at its start): `66 83 FB FF` and `66 83 3E FF` for the two `cmp ...,
+// -1` where cl has `66 81 FB FF FF` and `66 81 3E FF FF`, no padding before the loop, and junk after the last `ret`.
+// Otherwise the same.
+void CPathFind::Find2NodesForCarCreation(CVector SearchCoors, CNodeAddress *ClosestNode, CNodeAddress *OtherNode,
+                                         bool bIgnoreSwitchedOff)
+{
+    CNodeAddress aNodes[4];
+
+    RecordNodesClosestToCoors(SearchCoors, PFGRAPH_CARS, 4, aNodes, 999999.9f, bIgnoreSwitchedOff, false, false, true);
+
+    if (aNodes[0].IsEmpty())
+    {
+        ClosestNode->SetEmpty();
+        OtherNode->SetEmpty();
+        return;
+    }
+
+    *ClosestNode = aNodes[0];
+
+    for (Int32 C = 1; C < 4; C++)
+    {
+        if (!aNodes[C].IsEmpty())
+        {
+            if (!ThePaths.These2NodesAreAdjacent(aNodes[0], aNodes[C]))
+            {
+                *OtherNode = aNodes[C];
+                return;
+            }
+        }
+    }
+}
+
+// Equivalent: differs only in forms of the original's bytes that were rewritten after compiling (the moved functions of
+// docs/decompiling.md; the cracked exe has a jmp at its start): its loop padding is a 3-byte `lea esp, [esp]` where cl
+// gives 4 bytes, so the rest sits a byte early, with a stray `87` after the `ret`. Otherwise the same.
+bool CPathFind::These2NodesAreAdjacent(CNodeAddress Node1, CNodeAddress Node2)
+{
+    CPathNode *pNode = ThePaths.FindNodePointer(Node1);
+
+    for (Int32 Neighbour = 0; Neighbour < pNode->NumberAdjNodes; Neighbour++)
+    {
+        if (ThePaths.pAdjacentNodes[Node1.GetRegion()][pNode->IndexAdjacentNodes + Neighbour] == Node2)
+        {
+            return true;
+        }
+    }
+    return false;
 }
 
 void CPathFind::RecordNodesClosestToCoors(CVector SearchCoors, UInt8 GraphType, Int32 NoOfNodes,
@@ -1734,6 +1637,295 @@ float CPathFind::FindNodeOrientationForCarPlacement(CNodeAddress CarNode)
     return RADTODEG(CMaths::ATan2(-Diff.x, Diff.y));
 }
 
+float CPathFind::FindNodeOrientationForCarPlacementFacingDestination(CNodeAddress CarNode, float DestX, float DestY,
+                                                                     bool bTowardsDest)
+{
+    return 0.0f;
+}
+
+void CPathFind::AllocatePathFindInfoMem()
+{
+}
+
+void CPathFind::StoreNodeInfoCar(Int16 ObjectNum, Int16 NodeNum, Int8 TypeOfNode, Int8 LinkedTo, Int16 X, Int16 Y,
+                                 Int16 Z, float Width, Int8 LanesIn, Int8 LanesOut, bool bSwitchedOff,
+                                 bool bBetweenLevels, UInt8 Speed, bool bRoadBlock, bool bWaterNode, UInt8 Density,
+                                 UInt8 SpecialFunction)
+{
+}
+
+void CPathFind::StoreNodeInfoPed(Int16 ObjectNum, Int16 NodeNum, Int8 TypeOfNode, Int8 LinkedTo, Int16 X, Int16 Y,
+                                 Int16 Z, float Width, bool OnRoad, UInt8 Density, bool bDontWanderHere,
+                                 UInt8 SpecialFunction)
+{
+}
+
+void CPathFind::StoreDetachedNodeInfoPed(Int32 NodeNumber, Int8 TypeOfNode, Int32 LinkedTo, float X, float Y, float Z,
+                                         float Width, bool OnRoad, bool bSwitchedOff, bool bBetweenLevels,
+                                         UInt8 Density, bool bDontWanderHere, UInt8 ArgSpecialFunction,
+                                         bool bInteriorNode)
+{
+}
+
+void CPathFind::StoreDetachedNodeInfoCar(Int32 NodeNumber, Int8 TypeOfNode, Int32 LinkedTo, float X, float Y, float Z,
+                                         float Width, Int8 LanesIn, Int8 LanesOut, bool bSwitchedOff,
+                                         bool bBetweenLevels, UInt8 Speed, bool bRoadBlock, bool bWaterNode,
+                                         UInt8 Density, bool bUnderBridge, UInt8 ArgSpecialFunction)
+{
+}
+
+void CPathFind::RegisterMarker(CVector *pCoors)
+{
+}
+
+// Equivalent: differs only in forms of the original's bytes that were rewritten after compiling (the moved functions of
+// docs/decompiling.md; the cracked exe has a jmp at its start): its loop padding is a 2-byte `lea ecx, [ecx]` where cl
+// gives 3 bytes, so the rest sits a byte early. Otherwise the same.
+// Follows the road from pFromNode on through pToNode for as long as it doesn't fork (parking and other special nodes
+// don't count as a way on): true if it ends.
+bool CPathFind::ThisNodeWillLeadIntoADeadEnd(CPathNode *pToNode, CPathNode *pFromNode)
+{
+    CPathNode *pSuccessFullCandidate;
+
+    while (1)
+    {
+        pSuccessFullCandidate = NULL;
+
+        for (Int32 Neighbour = 0; Neighbour < pToNode->NumberAdjNodes; Neighbour++)
+        {
+            CPathNode *pCandidate = NULL;
+            CNodeAddress Candidate =
+                ThePaths.pAdjacentNodes[pToNode->Address.GetRegion()][pToNode->IndexAdjacentNodes + Neighbour];
+
+            if (IsRegionLoaded(Candidate))
+            {
+                pCandidate = FindNodePointer(Candidate);
+                if (pCandidate && pCandidate != pFromNode)
+                {
+                    switch (pCandidate->SpecialFunction)
+                    {
+                    case CPathNode::SPECIAL_PARKING_PARALLEL:
+                    case CPathNode::SPECIAL_PARKING_PERPENDICULAR:
+                    case CPathNode::SPECIAL_VALET:
+                    case CPathNode::SPECIAL_NIGHTCLUB:
+                    case CPathNode::SPECIAL_DELIVERIES:
+                    case CPathNode::SPECIAL_VALET_UNLOAD:
+                    case CPathNode::SPECIAL_NIGHTCLUB_UNLOAD:
+                    case CPathNode::SPECIAL_DRIVE_THROUGH:
+                    case CPathNode::SPECIAL_DRIVE_THROUGH_WINDOW:
+                    case CPathNode::SPECIAL_DELIVERIES_UNLOAD:
+                        break;
+                    default:
+                        if (pSuccessFullCandidate)
+                            return false;
+                        pSuccessFullCandidate = pCandidate;
+                        break;
+                    }
+                }
+            }
+        }
+
+        if (pSuccessFullCandidate)
+        {
+            pFromNode = pToNode;
+            pToNode = pSuccessFullCandidate;
+        }
+        else
+        {
+            return true;
+        }
+    }
+}
+
+void CPathFind::SwitchRoadsOffInArea(float MinX, float MaxX, float MinY, float MaxY, float MinZ, float MaxZ,
+                                     bool SwitchRoadsOff, bool bCars, bool bBackToOriginal)
+{
+    Int32 Region;
+    Int32 OldSwitch, ClearSwitch;
+
+    for (Region = 0; Region < NUM_PATH_MAP_AREAS; Region++)
+    {
+        SwitchRoadsOffInAreaForOneRegion(MinX, MaxX, MinY, MaxY, MinZ, MaxZ, SwitchRoadsOff, bCars, Region,
+                                         bBackToOriginal);
+    }
+
+    for (OldSwitch = 0; OldSwitch < NumNodeSwitches; OldSwitch++)
+    {
+        if (NodeSwitches[OldSwitch].MinX >= MinX && NodeSwitches[OldSwitch].MinY >= MinY &&
+            NodeSwitches[OldSwitch].MinZ >= MinZ && NodeSwitches[OldSwitch].MaxX <= MaxX &&
+            NodeSwitches[OldSwitch].MaxY <= MaxY && NodeSwitches[OldSwitch].MaxZ <= MaxZ)
+        {
+            for (ClearSwitch = OldSwitch; ClearSwitch < NumNodeSwitches - 1; ClearSwitch++)
+            {
+                // original bug: indexed by OldSwitch, not ClearSwitch, so it copies the same entry every time instead
+                // of closing the gap
+                NodeSwitches[OldSwitch] = NodeSwitches[OldSwitch + 1];
+            }
+            NumNodeSwitches--;
+            OldSwitch--;
+        }
+    }
+
+    if (!bBackToOriginal && NumNodeSwitches < MAX_NUM_NODE_SWITCHES)
+    {
+        NodeSwitches[NumNodeSwitches].MinX = MinX;
+        NodeSwitches[NumNodeSwitches].MaxX = MaxX;
+        NodeSwitches[NumNodeSwitches].MinY = MinY;
+        NodeSwitches[NumNodeSwitches].MaxY = MaxY;
+        NodeSwitches[NumNodeSwitches].MinZ = MinZ;
+        NodeSwitches[NumNodeSwitches].MaxZ = MaxZ;
+        NodeSwitches[NumNodeSwitches].bOff = SwitchRoadsOff;
+        NodeSwitches[NumNodeSwitches].bCars = bCars;
+        NumNodeSwitches++;
+    }
+}
+
+// Forgets the switched areas past the first 54, presumably the ones the game sets up before any mission
+void CPathFind::TidyUpNodeSwitchesAfterMission()
+{
+    NumNodeSwitches = MIN(NumNodeSwitches, 54);
+}
+
+void CPathFind::SwitchPedRoadsOffInArea(float MinX, float MaxX, float MinY, float MaxY, float MinZ, float MaxZ,
+                                        bool SwitchRoadsOff, bool bBackToOriginal)
+{
+    SwitchRoadsOffInArea(MinX, MaxX, MinY, MaxY, MinZ, MaxZ, SwitchRoadsOff, false, bBackToOriginal);
+}
+
+// A node switched in the box carries the change along the road on both sides of it, beyond the box, until a junction
+// (a node with more than two neighbours to switch).
+void CPathFind::SwitchRoadsOffInAreaForOneRegion(float MinX, float MaxX, float MinY, float MaxY, float MinZ, float MaxZ,
+                                                 bool SwitchRoadsOff, bool bCars, Int32 Region, bool bBackToOriginal)
+{
+    Int32 StartNode, EndNode, Node;
+
+    if (pNodes[Region])
+    {
+        if (bCars)
+        {
+            StartNode = 0;
+            EndNode = NumNodesCarNodes[Region];
+        }
+        else
+        {
+            StartNode = NumNodesCarNodes[Region];
+            EndNode = NumNodes[Region];
+        }
+
+        for (Node = StartNode; Node < EndNode; Node++)
+        {
+            CPathNode *pNode = &pNodes[Region][Node];
+
+            if (pNode->GetCoors().x >= MinX && pNode->GetCoors().x <= MaxX && pNode->GetCoors().y >= MinY &&
+                pNode->GetCoors().y <= MaxY && pNode->GetCoors().z >= MinZ && pNode->GetCoors().z <= MaxZ)
+            {
+                if (ThisNodeHasToBeSwitchedOff(pNode))
+                {
+                    bool bNeedsChanged = false;
+
+                    if (bBackToOriginal)
+                    {
+                        if (pNode->SwitchedOff != pNode->SwitchedOffOriginal)
+                            bNeedsChanged = true;
+                    }
+                    else
+                    {
+                        if (pNode->SwitchedOff != SwitchRoadsOff)
+                            bNeedsChanged = true;
+                    }
+
+                    if (bNeedsChanged)
+                    {
+                        CPathNode *pNextNodeToBeSwitchedOff1, *pNextNodeToBeSwitchedOff2;
+
+                        SwitchOffNodeAndNeighbours(pNode, &pNextNodeToBeSwitchedOff1, &pNextNodeToBeSwitchedOff2,
+                                                   SwitchRoadsOff, bBackToOriginal);
+
+                        CPathNode *pNodeToBeSwitchedOff = pNextNodeToBeSwitchedOff1;
+                        while (pNodeToBeSwitchedOff)
+                        {
+                            SwitchOffNodeAndNeighbours(pNodeToBeSwitchedOff, &pNextNodeToBeSwitchedOff1, NULL,
+                                                       SwitchRoadsOff, bBackToOriginal);
+                            pNodeToBeSwitchedOff = pNextNodeToBeSwitchedOff1;
+                        }
+
+                        pNodeToBeSwitchedOff = pNextNodeToBeSwitchedOff2;
+                        while (pNodeToBeSwitchedOff)
+                        {
+                            SwitchOffNodeAndNeighbours(pNodeToBeSwitchedOff, &pNextNodeToBeSwitchedOff2, NULL,
+                                                       SwitchRoadsOff, bBackToOriginal);
+                            pNodeToBeSwitchedOff = pNextNodeToBeSwitchedOff2;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+void CPathFind::SwitchRoadsInAngledArea(float X1, float Y1, float Z1, float X2, float Y2, float Z2,
+                                        float DistanceFrom1To4, Bool8 bCarNodes, Bool8 bOnOrOff)
+{
+}
+
+// Equivalent: differs only in forms of the original's bytes that were rewritten after compiling (the moved functions of
+// docs/decompiling.md; the cracked exe has a jmp at its start): `cmp dl, al` is `38 C2` where cl has `3A D0`. Otherwise
+// the same.
+void CPathFind::SwitchOffNodeAndNeighbours(CPathNode *pNode, CPathNode **ppNextNode1, CPathNode **ppNextNode2,
+                                           bool bWhatToSwitchTo, bool bBackToOriginal)
+{
+    Int32 Neighbour;
+    CNodeAddress NeighbourNode;
+
+    if (bBackToOriginal)
+    {
+        pNode->SwitchedOff = pNode->SwitchedOffOriginal;
+    }
+    else
+    {
+        pNode->SwitchedOff = bWhatToSwitchTo;
+    }
+
+    *ppNextNode1 = NULL;
+    if (ppNextNode2)
+        *ppNextNode2 = NULL;
+
+    if (CountNeighboursToBeSwitchedOff(pNode) < 3)
+    {
+        for (Neighbour = 0; Neighbour < pNode->NumberAdjNodes; Neighbour++)
+        {
+            NeighbourNode = pAdjacentNodes[pNode->Address.GetRegion()][pNode->IndexAdjacentNodes + Neighbour];
+            if (IsRegionLoaded(NeighbourNode))
+            {
+                CPathNode *pNeighbourNode = FindNodePointer(NeighbourNode);
+
+                if (ThisNodeHasToBeSwitchedOff(pNeighbourNode))
+                {
+                    bool bNeedsChanged = false;
+                    if (bBackToOriginal)
+                    {
+                        if (pNeighbourNode->SwitchedOff != pNeighbourNode->SwitchedOffOriginal)
+                            bNeedsChanged = true;
+                    }
+                    else
+                    {
+                        if (pNeighbourNode->SwitchedOff != bWhatToSwitchTo)
+                            bNeedsChanged = true;
+                    }
+
+                    if (bNeedsChanged && CountNeighboursToBeSwitchedOff(pNeighbourNode) < 3)
+                    {
+                        if (*ppNextNode1 == NULL)
+                            *ppNextNode1 = pNeighbourNode;
+                        else
+                            *ppNextNode2 = pNeighbourNode;
+                    }
+                }
+            }
+        }
+    }
+}
+
 // Equivalent: differs only in forms of the original's bytes that were rewritten after compiling (the moved functions of
 // docs/decompiling.md; the cracked exe has a jmp at its start): the loop padding is a 2-byte `lea ebx, [ebx]` where cl
 // gives 6 bytes, so the rest sits 4 bytes early, with junk after the `ret`. Otherwise the same.
@@ -1759,6 +1951,14 @@ Int32 CPathFind::CountNeighboursToBeSwitchedOff(CPathNode *pNode)
     return Result;
 }
 
+bool CPathFind::ThisNodeHasToBeSwitchedOff(CPathNode *pNode)
+{
+    if (pNode->SpecialFunction == CPathNode::SPECIAL_PARKING_PARALLEL ||
+        pNode->SpecialFunction == CPathNode::SPECIAL_PARKING_PERPENDICULAR)
+        return false;
+    return true;
+}
+
 // Equivalent: differs only in forms of the original's bytes that were rewritten after compiling (the moved functions of
 // docs/decompiling.md; the cracked exe has a jmp at its start): `66 83 F8 FF` for `cmp ax, -1` where cl has `66 3D FF
 // FF`, and base and index swapped in `lea eax, [edx + ecx + 19h]`. Otherwise the same.
@@ -1770,6 +1970,197 @@ void CPathFind::MarkRoadNodeAsDontWander(float NodeX, float NodeY, float NodeZ)
     if (!Node.IsEmpty())
     {
         FindNodePointer(Node)->DontWanderHere = true;
+    }
+}
+
+// Equivalent: differs only in forms of the original's bytes that were rewritten after compiling (the moved functions of
+// docs/decompiling.md; the cracked exe has a jmp at its start): `and [esi + eax + 19h], bl` has base and index the
+// other way round from cl's `[eax + esi + 19h]`. Otherwise the same.
+void CPathFind::UnMarkAllRoadNodesAsDontWander()
+{
+    for (Int32 Region = 0; Region < NUM_PATH_MAP_AREAS; Region++)
+    {
+        if (pNodes[Region])
+        {
+            for (Int32 Node = 0; Node < NumNodesCarNodes[Region]; Node++)
+            {
+                CPathNode *pNode = &pNodes[Region][Node];
+                pNode->DontWanderHere = false;
+            }
+        }
+    }
+}
+
+void CPathFind::MarkRoadsBetweenLevelsInArea(float MinX, float MaxX, float MinY, float MaxY, float MinZ, float MaxZ)
+{
+}
+
+void CPathFind::PedMarkRoadsBetweenLevelsInArea(float MinX, float MaxX, float MinY, float MaxY, float MinZ, float MaxZ)
+{
+}
+
+void CPathFind::MarkRoadsBetweenLevelsNodeAndNeighbours(Int32 Node)
+{
+}
+
+// Equivalent, and dual: only the crack's 3-byte `lea esp, [esp]` for cl's 7 and the junk after the `ret` differ
+bool CPathFind::TestForPedTrafficLight(CNodeAddress Node1, CNodeAddress Node2)
+{
+    Int16 Neighbours;
+
+    if (!IsRegionLoaded(Node1) || !IsRegionLoaded(Node2))
+        return false;
+
+    for (Neighbours = 0; Neighbours < FindNodePointer(Node1)->NumberAdjNodes; Neighbours++)
+    {
+        if (pAdjacentNodes[Node1.GetRegion()][FindNodePointer(Node1)->IndexAdjacentNodes + Neighbours] == Node2)
+        {
+            // Android returns the mask (`!= 0`, a test); `? true : false` gives the byte load, `shr al, 1` and `and al, 1`
+            // that both compilers make (#1503)
+            return pAdjacentNodesFlags[Node1.GetRegion()][FindNodePointer(Node1)->IndexAdjacentNodes + Neighbours] &
+                           ANFLAG_TRAFFICLIGHT
+                       ? true
+                       : false;
+        }
+    }
+    return false;
+}
+
+// Equivalent: differs only in forms of the original's bytes that were rewritten after compiling (the moved functions of
+// docs/decompiling.md; the cracked exe has a jmp at its start): base and index swapped in ten addresses, `66 83 FA FF`
+// for `cmp dx, -1` where cl has `66 81 FA FF FF`, and a `jmp` left after the `ret`. Otherwise the same.
+bool CAutomobile::HasCarStoppedBecauseOfLight() const
+{
+    if (GetStatus() == STATUS_SIMPLE || GetStatus() == STATUS_PHYSICS)
+    {
+        Int32 Neighbours;
+
+        if (ThePaths.IsRegionLoaded(AutoPilot.OldNode) && ThePaths.IsRegionLoaded(AutoPilot.NewNode))
+        {
+            for (Neighbours = 0; Neighbours < ThePaths.FindNodePointer(AutoPilot.OldNode)->NumberAdjNodes; Neighbours++)
+            {
+                if (ThePaths
+                        .pAdjacentNodes[AutoPilot.OldNode.GetRegion()]
+                                       [ThePaths.FindNodePointer(AutoPilot.OldNode)->IndexAdjacentNodes + Neighbours] ==
+                    AutoPilot.NewNode)
+                {
+                    CLinkAddress Link =
+                        ThePaths.pAdjacentLinks[AutoPilot.OldNode.GetRegion()]
+                                               [ThePaths.FindNodePointer(AutoPilot.OldNode)->IndexAdjacentNodes +
+                                                Neighbours];
+                    if (ThePaths.IsRegionLoaded(Link) && ThePaths.FindLinkPointer(Link)->TrafficLightsCycle)
+                        return true;
+                }
+            }
+
+            if (!AutoPilot.VeryOldNode.IsEmpty() && ThePaths.IsRegionLoaded(AutoPilot.VeryOldNode))
+            {
+                for (Neighbours = 0; Neighbours < ThePaths.FindNodePointer(AutoPilot.VeryOldNode)->NumberAdjNodes;
+                     Neighbours++)
+                {
+                    if (ThePaths.pAdjacentNodes[AutoPilot.VeryOldNode.GetRegion()]
+                                               [ThePaths.FindNodePointer(AutoPilot.VeryOldNode)->IndexAdjacentNodes +
+                                                Neighbours] == AutoPilot.OldNode)
+                    {
+                        CLinkAddress Link =
+                            ThePaths
+                                .pAdjacentLinks[AutoPilot.VeryOldNode.GetRegion()]
+                                               [ThePaths.FindNodePointer(AutoPilot.VeryOldNode)->IndexAdjacentNodes +
+                                                Neighbours];
+                        if (ThePaths.IsRegionLoaded(Link) && ThePaths.FindLinkPointer(Link)->TrafficLightsCycle)
+                            return true;
+                    }
+                }
+            }
+        }
+    }
+    return false;
+}
+
+// Equivalent, and dual: only the crack's 3-byte `lea esp, [esp]` for cl's 7 and the junk after the `ret` differ
+bool CPathFind::TestCrossesRoad(CNodeAddress Node1, CNodeAddress Node2)
+{
+    Int16 Neighbours;
+
+    if (!IsRegionLoaded(Node1) || !IsRegionLoaded(Node2))
+        return false;
+
+    for (Neighbours = 0; Neighbours < FindNodePointer(Node1)->NumberAdjNodes; Neighbours++)
+    {
+        if (pAdjacentNodes[Node1.GetRegion()][FindNodePointer(Node1)->IndexAdjacentNodes + Neighbours] == Node2)
+        {
+            // `? true : false` as in TestForPedTrafficLight (#1503)
+            return pAdjacentNodesFlags[Node1.GetRegion()][FindNodePointer(Node1)->IndexAdjacentNodes + Neighbours] &
+                           ANFLAG_CROSSESROAD
+                       ? true
+                       : false;
+        }
+    }
+    return false;
+}
+
+Int32 CPathFind::FindRegionForCoors(float X, float Y)
+{
+    Int32 ResultX = (X - -PATH_MAP_HALF_WIDTH) / PATH_MAP_AREA_SIZE;
+    ResultX = MAX(ResultX, 0);
+    ResultX = MIN(ResultX, NUM_PATH_MAP_AREA_X - 1);
+    Int32 ResultY = (Y - -PATH_MAP_HALF_WIDTH) / PATH_MAP_AREA_SIZE;
+    ResultY = MAX(ResultY, 0);
+    ResultY = MIN(ResultY, NUM_PATH_MAP_AREA_Y - 1);
+
+    return ResultX + ResultY * NUM_PATH_MAP_AREA_X;
+}
+
+Int32 CPathFind::FindXRegionForCoors(float X)
+{
+    Int32 ResultX = (X - -PATH_MAP_HALF_WIDTH) / PATH_MAP_AREA_SIZE;
+    ResultX = MAX(ResultX, 0);
+    ResultX = MIN(ResultX, NUM_PATH_MAP_AREA_X - 1);
+    return ResultX;
+}
+
+Int32 CPathFind::FindYRegionForCoors(float Y)
+{
+    Int32 ResultY = (Y - -PATH_MAP_HALF_WIDTH) / PATH_MAP_AREA_SIZE;
+    ResultY = MAX(ResultY, 0);
+    ResultY = MIN(ResultY, NUM_PATH_MAP_AREA_Y - 1);
+    return ResultY;
+}
+
+float CPathFind::FindXCoorsForRegion(Int32 Region)
+{
+    return Region * PATH_MAP_AREA_SIZE - PATH_MAP_HALF_WIDTH;
+}
+
+float CPathFind::FindYCoorsForRegion(Int32 Region)
+{
+    return Region * PATH_MAP_AREA_SIZE - PATH_MAP_HALF_WIDTH;
+}
+
+void CPathFind::FindStartPointOfRegion(Int32 RegionX, Int32 RegionY, float &ResultX, float &ResultY)
+{
+    ResultX = -PATH_MAP_HALF_WIDTH + RegionX * PATH_MAP_AREA_SIZE;
+    ResultY = -PATH_MAP_HALF_WIDTH + RegionY * PATH_MAP_AREA_SIZE;
+}
+
+void CPathFind::SetLinksBridgeLights(float MinX, float MaxX, float MinY, float MaxY, bool Value)
+{
+    Int32 Links;
+
+    for (Int32 Region = 0; Region < NUM_PATH_MAP_AREAS; Region++)
+    {
+        if (pNodes[Region])
+        {
+            for (Links = 0; Links < NumCarPathLinks[Region]; Links++)
+            {
+                CCarPathLink *pLink = &pLinks[Region][Links];
+                if (pLink->GetCoorsX() > MinX && pLink->GetCoorsX() < MaxX && pLink->GetCoorsY() > MinY &&
+                    pLink->GetCoorsY() < MaxY)
+                {
+                    pLink->BridgeLights = Value;
+                }
+            }
+        }
     }
 }
 
@@ -1891,6 +2282,50 @@ CVector CPathFind::TakeWidthIntoAccountForWandering(CNodeAddress Node, UInt16 Ra
     return Result;
 }
 
+void CPathFind::TakeWidthIntoAccountForCoors(CNodeAddress Node1, CNodeAddress Node2, UInt16 RandomSeed, float *pX,
+                                             float *pY)
+{
+    if (Node1.IsEmpty() || !IsRegionLoaded(Node1)) return;
+    if (Node2.IsEmpty() || !IsRegionLoaded(Node2)) return;
+
+    CPathNode *pNode1 = FindNodePointer(Node1);
+    CPathNode *pNode2 = FindNodePointer(Node2);
+
+    *pX += (((Int16)RandomSeed & 15) - 7) * MIN(pNode1->Width, pNode2->Width) * 0.00775f;
+    *pY += ((((Int16)RandomSeed >> 4) & 15) - 7) * MIN(pNode1->Width, pNode2->Width) * 0.00775f;
+}
+
+float CCarPathLink::OneWayLaneOffset()
+{
+    if (LanesTo == 0)
+        return 0.5f - LanesFro * 0.5f;
+    if (LanesFro == 0)
+        return 0.5f - LanesTo * 0.5f;
+    return 0.5f + Width / 86.4f;
+}
+
+void CPathFind::MarkRegionsForCoors(CVector Coors, float Range)
+{
+    Int32 MinRegionX = MAX(0, FindXRegionForCoors(Coors.x - Range));
+    Int32 MaxRegionX = MIN(NUM_PATH_MAP_AREA_X - 1, FindXRegionForCoors(Coors.x + Range));
+    Int32 MinRegionY = MAX(0, FindXRegionForCoors(Coors.y - Range));  // FindXRegionForCoors in Android too (same sum)
+    Int32 MaxRegionY = MIN(NUM_PATH_MAP_AREA_Y - 1, FindYRegionForCoors(Coors.y + Range));
+
+    for (Int32 RegionX = MinRegionX; RegionX <= MaxRegionX; RegionX++)
+    {
+        for (Int32 RegionY = MinRegionY; RegionY <= MaxRegionY; RegionY++)
+        {
+            ToBeStreamed[RegionX][RegionY] = true;
+        }
+    }
+}
+
+void CPathFind::SetPathsNeededAtPosition(const CVector &posn)
+{
+    gPathPosn = posn;
+    gNeedExtraPaths = true;
+}
+
 void CPathFind::UpdateStreaming(bool bForceLoad)
 {
     if (bForceLoad || gNeedExtraPaths ||
@@ -1997,9 +2432,65 @@ void CPathFind::MakeRequestForNodesToBeLoaded(float MinX, float MaxX, float MinY
     UpdateStreaming(true);
 }
 
+void CPathFind::ReleaseRequestedNodes()
+{
+    bActiveRequestForRegions = false;
+}
+
 bool CPathFind::HaveRequestedNodesBeenLoaded()
 {
     return AreNodesLoadedForArea(RequestMinX, RequestMaxX, RequestMinY, RequestMaxY);
+}
+
+bool CPathFind::AreNodesLoadedForArea(float MinX, float MaxX, float MinY, float MaxY)
+{
+    Int32 BlockXMin, BlockYMin, BlockXMax, BlockYMax, LoopX, LoopY;
+
+    BlockXMin = FindXRegionForCoors(MinX);
+    BlockYMin = FindYRegionForCoors(MinY);
+    BlockXMax = FindXRegionForCoors(MaxX);
+    BlockYMax = FindYRegionForCoors(MaxY);
+
+    for (LoopX = BlockXMin; LoopX <= BlockXMax; LoopX++)
+    {
+        for (LoopY = BlockYMin; LoopY <= BlockYMax; LoopY++)
+        {
+            if (!pNodes[LoopX + LoopY * NUM_PATH_MAP_AREA_X])
+                return false;
+        }
+    }
+    return true;
+}
+
+// Equivalent: differs only in forms of the original's bytes that were rewritten after compiling (the moved functions of
+// docs/decompiling.md; the cracked exe has a jmp at its start): `cmp byte ptr [esi + ebx], 0` has base and index the
+// other way round from cl's `[ebx + esi]`. Otherwise the same (a static ToBeStreamed and no RegionIndex local changed
+// nothing).
+// Not dual (hd19, 2026-11-18): the logic is the same, but Steam's 451780 has MarkRegionsForCoors inlined (its 350.0
+// clamps, a memset of each row, then this loop), where VC10 calls it from this source (0x8d bytes against 0x1ad).
+// VC10 compiles MarkRegionsForCoors itself to Steam's out-of-line 4514f0 byte for byte, which three Steam calls
+// (4546b9, 4546f2, 454791) still go to. VC10 inlines it here only with __forceinline, which cl 13 follows too (1.0
+// calls 44db60); `inline`, or the definition below this function, leaves the call under both.
+void CPathFind::LoadSceneForPathNodes(CVector CenterCoors)
+{
+    Int32 RegionX, RegionY;
+
+    memset(ToBeStreamed, 0, sizeof(ToBeStreamed));
+
+    MarkRegionsForCoors(CenterCoors, 350.0f);
+
+    for (RegionX = 0; RegionX < NUM_PATH_MAP_AREA_X; RegionX++)
+    {
+        for (RegionY = 0; RegionY < NUM_PATH_MAP_AREA_Y; RegionY++)
+        {
+            if (ToBeStreamed[RegionX][RegionY])
+            {
+                Int32 RegionIndex = RegionX + RegionY * NUM_PATH_MAP_AREA_X;
+
+                CStreaming::RequestPathRegion(RegionIndex, 0);
+            }
+        }
+    }
 }
 
 bool CPathFind::IsWaterNodeNearby(CVector Coors, float Range)
@@ -2025,6 +2516,20 @@ bool CPathFind::IsWaterNodeNearby(CVector Coors, float Range)
     return false;
 }
 
+void CPathFind::StartNewInterior(UInt32 ID)
+{
+    bInteriorBeingBuilt = true;
+    InteriorIDBeingBuilt = ID;
+    NumNodesGiven = 0;
+    NumLinksToExteriorNodes = 0;
+
+    NewInteriorSlot = 0;
+    while (InteriorID[NewInteriorSlot] != 0xffffffff)
+    {
+        NewInteriorSlot++;
+    }
+}
+
 CNodeAddress CPathFind::AddNodeToNewInterior(float X, float Y, float Z, bool bDontWander, Int8 ConnectsTo1,
                                              Int8 ConnectsTo2, Int8 ConnectsTo3, Int8 ConnectsTo4, Int8 ConnectsTo5,
                                              Int8 ConnectsTo6)
@@ -2047,6 +2552,55 @@ CNodeAddress CPathFind::AddNodeToNewInterior(float X, float Y, float Z, bool bDo
     return ReturnVal;
 }
 
+// Equivalent: differs only in forms of the original's bytes that were rewritten after compiling (the moved functions of
+// docs/decompiling.md; the cracked exe has a jmp at its start): the six reads and writes of ConnectsToGiven have base
+// and index the other way round from cl's (`[ecx + eax + ...]` against `[eax + ecx + ...]`). Otherwise the same.
+void CPathFind::AddInteriorLink(Int32 Node1, Int32 Node2)
+{
+    Int32 FreeLink;
+
+    FreeLink = 0;
+    while (ConnectsToGiven[Node1][FreeLink] >= 0 && FreeLink < MAX_NUM_INTERIOR_NODE_LINKS)
+    {
+        FreeLink++;
+    }
+    ConnectsToGiven[Node1][FreeLink] = Node2;
+
+    FreeLink = 0;
+    while (ConnectsToGiven[Node2][FreeLink] >= 0 && FreeLink < MAX_NUM_INTERIOR_NODE_LINKS)
+    {
+        FreeLink++;
+    }
+    ConnectsToGiven[Node2][FreeLink] = Node1;
+}
+
+void CPathFind::AddInteriorLinkToExternalNode(Int32 Node, CNodeAddress ExternalNode)
+{
+    aInteriorNodeLinkedToExterior[NumLinksToExteriorNodes] = Node;
+    aExteriorNodeLinkedTo[NumLinksToExteriorNodes] = ExternalNode;
+
+    NumLinksToExteriorNodes++;
+}
+
+// Equivalent: differs only in forms of the original's bytes that were rewritten after compiling (the moved functions of
+// docs/decompiling.md; the cracked exe has a jmp at its start): the two ConnectsToGiven accesses have base and index
+// the other way round from cl's, and junk follows the `ret`. Otherwise the same.
+void CPathFind::RemoveInteriorLinks(Int32 Node)
+{
+    Int32 TestNode, Link;
+
+    for (TestNode = 0; TestNode < NumNodesGiven; TestNode++)
+    {
+        for (Link = 0; Link < MAX_NUM_INTERIOR_NODE_LINKS; Link++)
+        {
+            if (TestNode == Node || ConnectsToGiven[TestNode][Link] == Node)
+            {
+                ConnectsToGiven[TestNode][Link] = -1;
+            }
+        }
+    }
+}
+
 CNodeAddress CPathFind::FindNearestExteriorNodeToInteriorNode(Int32 Node)
 {
     CNodeAddress NearestWorldNode =
@@ -2054,6 +2608,26 @@ CNodeAddress CPathFind::FindNearestExteriorNodeToInteriorNode(Int32 Node)
                                         3.0f, false, false, false, false, true);
 
     return NearestWorldNode;
+}
+
+void MakeSureLinkExists(Int8 Node, Int8 LinkedTo)
+{
+    Int32 C;
+
+    for (C = 0; C < MAX_NUM_INTERIOR_NODE_LINKS; C++)
+    {
+        if (ConnectsToGiven[LinkedTo][C] == Node)
+            return;
+    }
+
+    for (C = 0; C < MAX_NUM_INTERIOR_NODE_LINKS; C++)
+    {
+        if (ConnectsToGiven[LinkedTo][C] < 0)
+        {
+            ConnectsToGiven[LinkedTo][C] = Node;
+            return;
+        }
+    }
 }
 
 void SetOneAdjacentNodeForThisNode(Int32 Region, Int8 Node, Int32 AdjRegion, Int32 AdjNode, Int32 FreeSlot,
@@ -2068,604 +2642,6 @@ void SetOneAdjacentNodeForThisNode(Int32 Region, Int8 Node, Int32 AdjRegion, Int
     ThePaths.pAdjacentNodesFlags[FreeSlot + NUM_PATH_MAP_AREAS][CurrentAdjacentNode] = 0;
     ThePaths.pNodes[FreeSlot + NUM_PATH_MAP_AREAS][Node].NumberAdjNodes++;
     CurrentAdjacentNode++;
-}
-
-void CPathFind::AddDynamicLinkBetween2Nodes(CNodeAddress NodeAddress1, CNodeAddress NodeAddress2)
-{
-    AddDynamicLinkBetween2Nodes_For1Node(NodeAddress1, NodeAddress2);
-    AddDynamicLinkBetween2Nodes_For1Node(NodeAddress2, NodeAddress1);
-}
-
-CNodeAddress CPathFind::ReturnInteriorNodeIndex(UInt32 ID, Int32 Index)
-{
-    Int32 Slot;
-
-    for (Slot = 0; Slot < NUM_PATH_INTERIOR_AREAS; Slot++)
-    {
-        if (InteriorID[Slot] == ID)
-        {
-            // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3489).
-            // libGTASA's DWARF has one Node, at function scope (Android's), not one here and one
-            // after the loop; Android's single Node is 77 bytes off
-            CNodeAddress Node;
-            Node.Set(NUM_PATH_MAP_AREAS + Slot, Index);
-            return Node;
-        }
-    }
-
-    CNodeAddress Node;
-    return Node;
-}
-
-// Equivalent: differs only in forms of the original's bytes that were rewritten after compiling (the moved functions of
-// docs/decompiling.md; the cracked exe has a jmp at its start): `movsx esi, word ptr [eax + esi + 10h]` has base and
-// index the other way round from cl's `[esi + eax + 10h]`. Otherwise the same.
-CLinkAddress CPathFind::FindLinkBetweenNodes(CNodeAddress Node1, CNodeAddress Node2)
-{
-    CLinkAddress ReturnVal;
-
-    if (!IsRegionLoaded(Node1))
-        return ReturnVal;
-    if (!IsRegionLoaded(Node2))
-        return ReturnVal;
-
-    Int32 Link = 0;
-    while (ThePaths.pAdjacentNodes[Node1.GetRegion()][ThePaths.FindNodePointer(Node1)->IndexAdjacentNodes + Link] !=
-           Node2)
-    {
-        Link++;
-    }
-
-    ReturnVal = ThePaths.pAdjacentLinks[Node1.GetRegion()][ThePaths.FindNodePointer(Node1)->IndexAdjacentNodes + Link];
-
-    return ReturnVal;
-}
-
-CVector CPathFind::FindParkingNodeInArea(float MinX, float MaxX, float MinY, float MaxY, float MinZ, float MaxZ)
-{
-    Int32 Region, Index;
-    Int32 StartNode, Node, EndNode;
-    static Int32 LookingForIndex = 0;
-    CVector Found0, FoundIndex;
-    bool bFound0, bFoundIndex;
-
-    Index = 0;
-    bFound0 = false;
-    bFoundIndex = false;
-
-    for (Region = 0; Region < NUM_PATH_MAP_AREAS; Region++)
-    {
-        if (pNodes[Region])
-        {
-            StartNode = 0;
-            EndNode = NumNodesCarNodes[Region];
-
-            for (Node = StartNode; Node < EndNode; Node++)
-            {
-                CPathNode *pNode = &pNodes[Region][Node];
-
-                if (pNode->GetCoors().x > MinX && pNode->GetCoors().x < MaxX &&
-                    pNode->GetCoors().y > MinY && pNode->GetCoors().y < MaxY &&
-                    pNode->GetCoors().z > MinZ && pNode->GetCoors().z < MaxZ)
-                {
-                    if (pNode->SpecialFunction == CPathNode::SPECIAL_PARKING_PERPENDICULAR)
-                    {
-                        if (Index == 0)
-                        {
-                            Found0 = pNode->GetCoors();
-                            bFound0 = true;
-                        }
-                        if (Index == LookingForIndex)
-                        {
-                            FoundIndex = pNode->GetCoors();
-                            bFoundIndex = true;
-                        }
-                        Index++;
-                    }
-                }
-            }
-        }
-    }
-
-    LookingForIndex++;
-    if (LookingForIndex >= Index)
-        LookingForIndex = 0;
-
-    if (!bFound0)
-        return CVector(0.0f, 0.0f, 0.0f);
-
-    if (bFoundIndex)
-        return FoundIndex;
-    return Found0;
-}
-
-// Android's, but for the hash table's clearing loop, the neighbour's address, link and distance read straight from the
-// arrays each time (Android's iRegionIndex, pNodeAddress and iNeighbourIndex locals swap ebp and edi), the link through
-// Android's otherwise unused CandidateLink (read once), and a plain truth test of bDontGoAgainstTraffic, not `== true`
-void CPathFind::DoPathSearch(UInt8 GraphType, CVector StartCoors, CNodeAddress StartNode, CVector TargetCoors,
-                             CNodeAddress *pNodeList, Int16 *pNumNodesGiven, Int32 NumNodesRequested, float *pDistance,
-                             float CutoffDistForNodeSearch, CNodeAddress *pGivenTargetNode, float MaxSearchDistance,
-                             bool bDontGoAgainstTraffic, CNodeAddress NodeToAvoid, bool bAmphibiousVehicle, bool bBoat)
-{
-    Int32 NumNodesToBeCleared;
-    Int32 CandidateDist, Node;
-    // CurrentRoughDist first (the DWARF lists it first): the loop's phis, and arm64's zeroing order, follow
-    Int32 CurrentRoughDist, CurrentHashValue, C;
-    Int32 Neighbours, LanesGoingOurWay;
-    Int32 dbgNodesProcessed;
-    bool bStartNodeFound, bDontConsiderThisNeighbour;
-    CPathNode *pCurrNode, *pCandidateNode, *pNeighbourNode, *pBacktrackNode;
-    CNodeAddress TargetNode, CandidateNode, NeighbourNode;
-    CLinkAddress CandidateLink;
-    CCarPathLink *pCandidateLink;
-
-    NodesOnListDuringPathfinding = 0;
-    dbgNodesProcessed = 0;
-    NumNodesToBeCleared = 0;
-
-    if (!pGivenTargetNode || pGivenTargetNode->IsEmpty() || !IsRegionLoaded(*pGivenTargetNode))
-    {
-        TargetNode =
-            FindNodeClosestToCoors(TargetCoors, GraphType, CutoffDistForNodeSearch, false, false, false, bBoat, false);
-    }
-    else
-    {
-        TargetNode = *pGivenTargetNode;
-    }
-
-    if (TargetNode.IsEmpty())
-    {
-        *pNumNodesGiven = 0;
-        if (pDistance)
-            *pDistance = 100000.0f;
-        return;
-    }
-
-    if (StartNode.IsEmpty() || !IsRegionLoaded(StartNode))
-    {
-        StartNode =
-            FindNodeClosestToCoors(StartCoors, GraphType, CutoffDistForNodeSearch, false, false, false, bBoat, false);
-    }
-
-    if (StartNode.IsEmpty())
-    {
-        *pNumNodesGiven = 0;
-        if (pDistance)
-            *pDistance = 100000.0f;
-        return;
-    }
-
-    if (StartNode == TargetNode)
-    {
-        *pNumNodesGiven = 0;
-        if (pDistance)
-            *pDistance = 0.0f;
-        return;
-    }
-
-    CPathNode *pTargetNode = FindNodePointer(TargetNode);
-    CPathNode *pStartNode = FindNodePointer(StartNode);
-
-    if (pTargetNode->Group != pStartNode->Group)
-    {
-        *pNumNodesGiven = 0;
-        if (pDistance)
-            *pDistance = 100000.0f;
-        return;
-    }
-
-    // a loop, where Android has memset (C is otherwise unused there): it compiles to the same `rep stosd`, and only with
-    // it is the AddNodeToList below inlined, as the original has it
-    for (C = 0; C < PF_HASH_TABLE_SIZE; C++)
-        apHashTable[C] = NULL;
-
-    AddNodeToList(pTargetNode, 0);
-    aNodesToBeCleared[0] = pTargetNode->Address;
-    NumNodesToBeCleared = 1;
-
-    CurrentHashValue = 0;
-    CurrentRoughDist = 0;
-
-    UInt16 dbgNumberOfLoops = 0;
-
-    bStartNodeFound = false;
-
-    while (!bStartNodeFound)
-    {
-        pCurrNode = apHashTable[CurrentHashValue];
-
-        while (pCurrNode)
-        {
-            if (pCurrNode == pStartNode)
-            {
-                bStartNodeFound = true;
-            }
-
-            for (Neighbours = 0; Neighbours < pCurrNode->NumberAdjNodes; Neighbours++)
-            {
-                const int iRegionIndex = pCurrNode->Address.GetRegion();
-
-                CNodeAddress *pNodeAddress = pAdjacentNodes[iRegionIndex];
-
-                const int iNeighbourIndex = pCurrNode->IndexAdjacentNodes + Neighbours;
-
-                CandidateNode = pNodeAddress[iNeighbourIndex];
-
-                if (IsRegionLoaded(CandidateNode))
-                {
-                    pCandidateNode = FindNodePointer(CandidateNode);
-
-                    bDontConsiderThisNeighbour = false;
-
-                    if (bDontGoAgainstTraffic)
-                    {
-                        CLinkAddress *pLinkAddress = pAdjacentLinks[iRegionIndex];
-                        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3818).
-                        // libGTASA's rows back Android's form, pLinkAddress[iNeighbourIndex] passed
-                        // to IsRegionLoaded and FindLinkPointer without CandidateLink: the index's load sits on the
-                        // if's row 1863:11 (IsRegionLoaded inlined at 1863, FindLinkPointer at 1865), with no row for
-                        // an assignment where CandidateNode's has one (1850:19). The DWARF's CandidateLink (1714) has
-                        // no location, but neither has CandidateNode, which is set. Android's form is 522 bytes off at
-                        // +1d8
-                        CandidateLink = pLinkAddress[iNeighbourIndex];
-
-                        if (IsRegionLoaded(CandidateLink))
-                        {
-                            pCandidateLink = FindLinkPointer(CandidateLink);
-
-                            if (pCandidateLink->Node1 == CandidateNode)
-                            {
-                                LanesGoingOurWay = pCandidateLink->LanesFro;
-                            }
-                            else
-                            {
-                                LanesGoingOurWay = pCandidateLink->LanesTo;
-                            }
-
-                            if (LanesGoingOurWay == 0)
-                                bDontConsiderThisNeighbour = true;
-                        }
-                    }
-
-                    if (NodeToAvoid == CandidateNode)
-                        bDontConsiderThisNeighbour = true;
-
-                    if (pCandidateNode->WaterNode != pCurrNode->WaterNode && !bAmphibiousVehicle)
-                        bDontConsiderThisNeighbour = true;
-
-                    if (!bDontConsiderThisNeighbour)
-                    {
-                        CandidateDist = pCurrNode->DistanceToTarget +
-                                        pAdjacentNodesDist[pCurrNode->Address.GetRegion()]
-                                                          [pCurrNode->IndexAdjacentNodes + Neighbours];
-
-                        if (CandidateDist < pCandidateNode->DistanceToTarget)
-                        {
-                            if (pCandidateNode->DistanceToTarget != PF_DISTANCE_UNREACHED)
-                            {
-                                RemoveNodeFromList(pCandidateNode);
-                            }
-
-                            if (pCandidateNode->DistanceToTarget == PF_DISTANCE_UNREACHED &&
-                                NumNodesToBeCleared < PF_MAXNUMNODES_INSEARCH)
-                            {
-                                aNodesToBeCleared[NumNodesToBeCleared++] = pCandidateNode->Address;
-                            }
-
-                            AddNodeToList(pCandidateNode, CandidateDist);
-                        }
-                    }
-                }
-            }
-
-            RemoveNodeFromList(pCurrNode);
-            pCurrNode = pCurrNode->GetNext();
-        }
-
-        CurrentRoughDist++;
-        CurrentHashValue = CurrentRoughDist & (PF_HASH_TABLE_SIZE - 1);
-
-        if (NodesOnListDuringPathfinding == 0 || CurrentRoughDist > MaxSearchDistance ||
-            NumNodesToBeCleared >= PF_MAXNUMNODES_INSEARCH - 50)
-        {
-            *pNumNodesGiven = 0;
-
-            for (Node = 0; Node < NumNodesToBeCleared; Node++)
-            {
-                FindNodePointer(aNodesToBeCleared[Node])->DistanceToTarget = PF_DISTANCE_UNREACHED;
-            }
-            return;
-        }
-    }
-
-    pNumNodesGiven[0] = 0;
-    if (pDistance)
-        *pDistance = pStartNode->DistanceToTarget;
-
-    if (pNodeList)
-    {
-        pNodeList[(pNumNodesGiven[0])++] = pStartNode->Address;
-    }
-
-    pBacktrackNode = pStartNode;
-    while ((pNumNodesGiven[0] < NumNodesRequested) && (pBacktrackNode != pTargetNode))
-    {
-        for (Neighbours = 0; Neighbours < pBacktrackNode->NumberAdjNodes; Neighbours++)
-        {
-            NeighbourNode =
-                pAdjacentNodes[pBacktrackNode->Address.GetRegion()][pBacktrackNode->IndexAdjacentNodes + Neighbours];
-
-            if (IsRegionLoaded(NeighbourNode))
-            {
-                pNeighbourNode = FindNodePointer(NeighbourNode);
-
-                if (pBacktrackNode->DistanceToTarget -
-                        pAdjacentNodesDist[pBacktrackNode->Address.GetRegion()]
-                                          [pBacktrackNode->IndexAdjacentNodes + Neighbours] ==
-                    pNeighbourNode->DistanceToTarget)
-                {
-                    pBacktrackNode = pNeighbourNode;
-                    pNodeList[(pNumNodesGiven[0])++] = pBacktrackNode->Address;
-                    Neighbours = 29030;  // ends the loop: on to the next step
-                }
-            }
-        }
-    }
-
-    for (Node = 0; Node < NumNodesToBeCleared; Node++)
-    {
-        FindNodePointer(aNodesToBeCleared[Node])->DistanceToTarget = PF_DISTANCE_UNREACHED;
-    }
-}
-
-// Equivalent: differs only in one instruction rewritten after compiling: `cmp word ptr [esi], -1` is `66 83 3E FF` and a `nop`
-// where cl has the 5-byte `66 81 3E FF FF`, and the cracked exe has a jmp to a stub there instead (one of the single
-// instructions of docs/decompiling.md's moved functions). Otherwise the same. Not dual (#3153): with Android's
-// CMaths::Max, the if/else libGTASA's line table has (Maths.h 223:9, 224:3), VC10 loads the subtraction's x and y the
-// other way round from Steam's 4557c0 (2 bytes, +c7); only a ternary Max gives Steam's, which is probably the
-// re-release's header (docs/symptoms/2026-11-14-0927).
-void CPathFind::FindNextNodeWandering(UInt8 GraphType, CVector CurrentCoors, CNodeAddress *pCurrentNode,
-                                      CNodeAddress *pResultNode, UInt8 Direction, UInt8 *pDirectionFound)
-{
-    float DiffX, DiffY, Length, DirX, DirY;
-    float DotProd, HighestDotProd;
-    Int16 Neighbours;
-    CNodeAddress StartNode, AdjNode, OriginalNode;
-    CPathNode *pStartNode, *pAdjNode;
-    CVector vecStart, vecEnd;
-
-    if (pCurrentNode)
-    {
-        OriginalNode = *pCurrentNode;
-    }
-
-    if (pCurrentNode && !pCurrentNode->IsEmpty())
-    {
-        if (!IsRegionLoaded(*pCurrentNode))
-        {
-            pResultNode->SetEmpty();
-            *pDirectionFound = 0;
-            return;
-        }
-    }
-
-    // One test for both ways of needing the nearest node, as the original's line table has it: the call is at depth 2
-    // (2407:15) under a one-line condition at depth 1 (2405) whose ->Width operand starts 32 columns before Width
-    // (#1075). The re-tests of pCurrentNode are threaded away, so the near path reaches the IsEmpty test below directly
-    if (!pCurrentNode || pCurrentNode->IsEmpty() ||
-        (CurrentCoors - FindNodePointer(*pCurrentNode)->GetCoors()).Magnitude() >
-            CMaths::Max(7.0f, FindNodePointer(*pCurrentNode)->Width / 8.0f))
-        StartNode = FindNodeClosestToCoors(CurrentCoors, GraphType, 999999.9f, false, false, false, false, false);
-    else
-        StartNode = *pCurrentNode;
-
-    if (StartNode.IsEmpty() || !IsRegionLoaded(StartNode))
-    {
-        pResultNode->SetEmpty();
-        StartNode.SetEmpty();
-    }
-    else
-    {
-        pStartNode = FindNodePointer(StartNode);
-        DirX = CMaths::Sin(Direction * (PI / 4.0f));
-        DirY = CMaths::Cos(Direction * (PI / 4.0f));
-
-        pResultNode->SetEmpty();
-
-        HighestDotProd = -999999.0f;
-
-        for (Neighbours = 0; Neighbours < pStartNode->NumberAdjNodes; Neighbours++)
-        {
-            AdjNode = pAdjacentNodes[pStartNode->Address.GetRegion()][pStartNode->IndexAdjacentNodes + Neighbours];
-
-            if (IsRegionLoaded(AdjNode))
-            {
-                pAdjNode = FindNodePointer(AdjNode);
-
-                if ((pStartNode->SwitchedOff || !pAdjNode->SwitchedOff) &&
-                    (pStartNode->DontWanderHere || !pAdjNode->DontWanderHere))
-                {
-                    DiffX = pAdjNode->GetCoors().x - pStartNode->GetCoors().x;
-                    DiffY = pAdjNode->GetCoors().y - pStartNode->GetCoors().y;
-
-                    Length = CMaths::Sqrt(DiffX * DiffX + DiffY * DiffY);
-
-                    DiffX /= Length;
-                    DiffY /= Length;
-
-                    DotProd = DiffX * DirX + DiffY * DirY;
-                    if (DotProd >= HighestDotProd)
-                    {
-                        HighestDotProd = DotProd;
-                        *pResultNode = AdjNode;
-
-                        // the link's compass octant: 0 north (+y), clockwise to 7 north-west
-                        if (DiffX >= 0.0f)
-                        {
-                            if (DiffX > CMaths::Abs(DiffY) * 2.0f)
-                                *pDirectionFound = 2;
-                            else if (DiffY > DiffX * 2.0f)
-                                *pDirectionFound = 0;
-                            else if (DiffY < DiffX * -2.0f)
-                                *pDirectionFound = 4;
-                            else if (DiffY > 0.0f)
-                                *pDirectionFound = 1;
-                            else
-                                *pDirectionFound = 3;
-                        }
-                        else
-                        {
-                            if ((-DiffX) > CMaths::Abs(DiffY) * 2.0f)
-                                *pDirectionFound = 6;
-                            else if (DiffY > -DiffX * 2.0f)
-                                *pDirectionFound = 0;
-                            else if (DiffY < DiffX * 2.0f)
-                                *pDirectionFound = 4;
-                            else if (DiffY > 0.0f)
-                                *pDirectionFound = 7;
-                            else
-                                *pDirectionFound = 5;
-                        }
-                    }
-                }
-            }
-        }
-
-        *pCurrentNode = StartNode;
-    }
-
-    if (pResultNode->IsEmpty())
-    {
-        *pDirectionFound = 0;
-        *pResultNode = StartNode;
-    }
-
-    // The original's DWARF has IsEmpty and IsRegionLoaded inlined at one line (2518), inside the lexical block that
-    // holds pSourceNode, and its rows put that test at depth 2 (2518:7) and the for at depth 2 too (2524:3): one
-    // test with an early return, nested in the == test (2516:6). Android tests IsEmpty with the ==. Same code on both
-    // compilers
-    if (*pResultNode == OriginalNode)
-    {
-        if (OriginalNode.IsEmpty() || !IsRegionLoaded(OriginalNode))
-            return;
-
-        CPathNode *pSourceNode = FindNodePointer(OriginalNode);
-
-        for (Int32 N = 0; N < pSourceNode->NumberAdjNodes; N++)
-        {
-            AdjNode = pAdjacentNodes[pSourceNode->Address.GetRegion()][pSourceNode->IndexAdjacentNodes + N];
-            if (IsRegionLoaded(AdjNode))
-            {
-                *pResultNode = AdjNode;
-                return;
-            }
-        }
-    }
-}
-
-bool CPathFind::TestCoorsCloseness(CVector Coors, UInt8 GraphType, CVector PlayerCoors)
-{
-    float Distance;
-    CNodeAddress Empty;
-
-    DoPathSearch(GraphType, PlayerCoors, Empty, Coors, NULL, &DummyResult2, 0, &Distance, 50.0f, NULL, 100.0f, false,
-                 EmptyNodeAddress, false, false);
-
-    if (Distance < 100.0f)
-        return true;
-    else
-        return false;
-}
-
-// Equivalent: differs only in forms of the original's bytes that were rewritten after compiling (the moved functions of
-// docs/decompiling.md; the cracked exe has a jmp at its start): `66 83 FB FF` and `66 83 3E FF` for the two `cmp ...,
-// -1` where cl has `66 81 FB FF FF` and `66 81 3E FF FF`, no padding before the loop, and junk after the last `ret`.
-// Otherwise the same.
-void CPathFind::Find2NodesForCarCreation(CVector SearchCoors, CNodeAddress *ClosestNode, CNodeAddress *OtherNode,
-                                         bool bIgnoreSwitchedOff)
-{
-    CNodeAddress aNodes[4];
-
-    RecordNodesClosestToCoors(SearchCoors, PFGRAPH_CARS, 4, aNodes, 999999.9f, bIgnoreSwitchedOff, false, false, true);
-
-    if (aNodes[0].IsEmpty())
-    {
-        ClosestNode->SetEmpty();
-        OtherNode->SetEmpty();
-        return;
-    }
-
-    *ClosestNode = aNodes[0];
-
-    for (Int32 C = 1; C < 4; C++)
-    {
-        if (!aNodes[C].IsEmpty())
-        {
-            if (!ThePaths.These2NodesAreAdjacent(aNodes[0], aNodes[C]))
-            {
-                *OtherNode = aNodes[C];
-                return;
-            }
-        }
-    }
-}
-
-// Equivalent: differs only in forms of the original's bytes that were rewritten after compiling (the moved functions of
-// docs/decompiling.md; the cracked exe has a jmp at its start): `cmp dl, al` is `38 C2` where cl has `3A D0`. Otherwise
-// the same.
-void CPathFind::SwitchOffNodeAndNeighbours(CPathNode *pNode, CPathNode **ppNextNode1, CPathNode **ppNextNode2,
-                                           bool bWhatToSwitchTo, bool bBackToOriginal)
-{
-    Int32 Neighbour;
-    CNodeAddress NeighbourNode;
-
-    if (bBackToOriginal)
-    {
-        pNode->SwitchedOff = pNode->SwitchedOffOriginal;
-    }
-    else
-    {
-        pNode->SwitchedOff = bWhatToSwitchTo;
-    }
-
-    *ppNextNode1 = NULL;
-    if (ppNextNode2)
-        *ppNextNode2 = NULL;
-
-    if (CountNeighboursToBeSwitchedOff(pNode) < 3)
-    {
-        for (Neighbour = 0; Neighbour < pNode->NumberAdjNodes; Neighbour++)
-        {
-            NeighbourNode = pAdjacentNodes[pNode->Address.GetRegion()][pNode->IndexAdjacentNodes + Neighbour];
-            if (IsRegionLoaded(NeighbourNode))
-            {
-                CPathNode *pNeighbourNode = FindNodePointer(NeighbourNode);
-
-                if (ThisNodeHasToBeSwitchedOff(pNeighbourNode))
-                {
-                    bool bNeedsChanged = false;
-                    if (bBackToOriginal)
-                    {
-                        if (pNeighbourNode->SwitchedOff != pNeighbourNode->SwitchedOffOriginal)
-                            bNeedsChanged = true;
-                    }
-                    else
-                    {
-                        if (pNeighbourNode->SwitchedOff != bWhatToSwitchTo)
-                            bNeedsChanged = true;
-                    }
-
-                    if (bNeedsChanged && CountNeighboursToBeSwitchedOff(pNeighbourNode) < 3)
-                    {
-                        if (*ppNextNode1 == NULL)
-                            *ppNextNode1 = pNeighbourNode;
-                        else
-                            *ppNextNode2 = pNeighbourNode;
-                    }
-                }
-            }
-        }
-    }
 }
 
 void CPathFind::CompleteNewInterior(CNodeAddress *pNearestExteriorNode)
@@ -2785,234 +2761,258 @@ void CPathFind::CompleteNewInterior(CNodeAddress *pNearestExteriorNode)
     bInteriorBeingBuilt = false;
 }
 
-void CPathFind::ComputeRoute(const UInt8 GraphType, const CVector &StartCoors, const CVector &TargetCoors,
-                             const CNodeAddress &StartNode, CNodeRoute &route)
+void CPathFind::AddDynamicLinkBetween2Nodes(CNodeAddress NodeAddress1, CNodeAddress NodeAddress2)
 {
-    Int16 iPathSize = 0;
-
-    CNodeAddress pathNodes[8];
-
-    DoPathSearch(GraphType, StartCoors, StartNode, TargetCoors, pathNodes, &iPathSize, 8, NULL, 999999.9f, NULL,
-                 999999.9f, false, EmptyNodeAddress, false, false);
-
-    int i;
-    route.Clear();
-    for (i = 0; i < iPathSize; i++)
-        route.Add(pathNodes[i]);
+    AddDynamicLinkBetween2Nodes_For1Node(NodeAddress1, NodeAddress2);
+    AddDynamicLinkBetween2Nodes_For1Node(NodeAddress2, NodeAddress1);
 }
 
-// A node switched in the box carries the change along the road on both sides of it, beyond the box, until a junction
-// (a node with more than two neighbours to switch).
-void CPathFind::SwitchRoadsOffInAreaForOneRegion(float MinX, float MaxX, float MinY, float MaxY, float MinZ, float MaxZ,
-                                                 bool SwitchRoadsOff, bool bCars, Int32 Region, bool bBackToOriginal)
+// Equivalent: differs only in forms of the original's bytes that were rewritten after compiling (the moved functions of
+// docs/decompiling.md; the cracked exe has a jmp at its start): base and index swapped in ten addresses (with the
+// 4-byte `[ebp + edx + 0]` forms that brings), `66 83 3E FF` for `cmp word ptr [esi], -1` where cl has `66 81 3E FF
+// FF`, and junk after the `ret`. Otherwise the same.
+void CPathFind::AddDynamicLinkBetween2Nodes_For1Node(CNodeAddress Node, CNodeAddress LinkedToNode)
 {
-    Int32 StartNode, EndNode, Node;
+    CPathNode *pNode = &pNodes[Node.GetRegion()][Node.GetIndex()];
+    Int32 Region = Node.GetRegion();
+    Int32 FromIndex, ToIndex;
 
-    if (pNodes[Region])
+    if (pNode->IndexAdjacentNodes < NumAdjNodesOnList[Region])
     {
-        if (bCars)
+        Int32 FreeBlock = 0;
+
+        while (!pAdjacentNodes[Region][NumAdjNodesOnList[Region] + FreeBlock * PF_DYNAMIC_LINK_BLOCK_SIZE].IsEmpty())
+        {
+            FreeBlock++;
+        }
+
+        FromIndex = pNode->IndexAdjacentNodes;
+        ToIndex = NumAdjNodesOnList[Region] + FreeBlock * PF_DYNAMIC_LINK_BLOCK_SIZE;
+
+        for (Int32 C = 0; C < pNode->NumberAdjNodes; C++)
+        {
+            pAdjacentNodes[Region][ToIndex + C] = pAdjacentNodes[Region][FromIndex + C];
+            pAdjacentNodesDist[Region][ToIndex + C] = pAdjacentNodesDist[Region][FromIndex + C];
+            pAdjacentNodesFlags[Region][ToIndex + C] = pAdjacentNodesFlags[Region][FromIndex + C];
+        }
+
+        if (Region < NUM_PATH_MAP_AREAS)
+        {
+            for (Int32 k = 0; k < MAX_NUM_DYNAMIC_LINKS; k++)
+            {
+                if (OldAdjNodeIndex[Region][k] < 0)
+                {
+                    OldAdjNodeIndex[Region][k] = pNode->IndexAdjacentNodes;
+                    NewAdjNodeIndex[Region][k] = ToIndex;
+                    break;
+                }
+            }
+        }
+    }
+    else
+    {
+        ToIndex = pNode->IndexAdjacentNodes;
+    }
+
+    pAdjacentNodes[Region][ToIndex + pNode->NumberAdjNodes] = LinkedToNode;
+    pAdjacentNodesDist[Region][ToIndex + pNode->NumberAdjNodes] = 5;
+    pAdjacentNodesFlags[Region][ToIndex + pNode->NumberAdjNodes] = 0;
+
+    pNode->NumberAdjNodes++;
+    pNode->IndexAdjacentNodes = ToIndex;
+}
+
+// Equivalent: differs only in forms of the original's bytes that were rewritten after compiling (the moved functions of
+// docs/decompiling.md; the cracked exe has a jmp at its start): base and index swapped in two addresses, and a `jmp`
+// left after the `ret`. Otherwise the same.
+void CPathFind::RemoveInterior(UInt32 ID)
+{
+    Int32 Slot;
+
+    for (Slot = 0; Slot < NUM_PATH_INTERIOR_AREAS; Slot++)
+    {
+        if (InteriorID[Slot] == ID)
+        {
+            InteriorID[Slot] = -1;
+
+            for (Int32 Region = 0; Region < NUM_PATH_MAP_AREAS; Region++)
+            {
+                if (pNodes[Region])
+                {
+                    for (Int32 Node = NumNodesCarNodes[Region]; Node < NumNodes[Region]; Node++)
+                    {
+                        CPathNode *pNode = &pNodes[Region][Node];
+
+                        if (pNode->IndexAdjacentNodes >= NumAdjNodesOnList[Region])
+                        {
+                            bool bRemovedOne = false;
+                            bool bStillOneLeft = false;
+
+                            for (Int32 C = 0; C < pNode->NumberAdjNodes; C++)
+                            {
+                                CNodeAddress TestNode = pAdjacentNodes[Region][pNode->IndexAdjacentNodes + C];
+
+                                if (TestNode.GetRegion() == Slot + NUM_PATH_MAP_AREAS)
+                                {
+                                    // the original shifts the region pointers, not the region's adjacent nodes
+                                    for (Int32 Clear = C; Clear < pNode->NumberAdjNodes - 1; Clear++)
+                                    {
+                                        pAdjacentNodes[pNode->IndexAdjacentNodes + Clear] =
+                                            pAdjacentNodes[pNode->IndexAdjacentNodes + Clear + 1];
+                                    }
+                                    pNode->NumberAdjNodes--;
+                                    C--;
+                                    bRemovedOne = true;
+                                }
+                                else if (TestNode.GetRegion() >= NUM_PATH_MAP_AREAS)
+                                {
+                                    bStillOneLeft = true;
+                                }
+                            }
+
+                            if (bRemovedOne && !bStillOneLeft)
+                            {
+                                Int32 k;
+                                for (k = 0; k < PF_DYNAMIC_LINK_BLOCK_SIZE; k++)
+                                {
+                                    pAdjacentNodes[Region][pNode->IndexAdjacentNodes + k].SetEmpty();
+                                }
+
+                                for (k = 0; k < MAX_NUM_DYNAMIC_LINKS; k++)
+                                {
+                                    if (NewAdjNodeIndex[Region][k] == pNode->IndexAdjacentNodes)
+                                    {
+                                        pNode->IndexAdjacentNodes = OldAdjNodeIndex[Region][k];
+                                        NewAdjNodeIndex[Region][k] = OldAdjNodeIndex[Region][k] = -1;
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            CMemoryMgr::Free(pNodes[Slot + NUM_PATH_MAP_AREAS]);
+            pNodes[Slot + NUM_PATH_MAP_AREAS] = NULL;
+
+            CMemoryMgr::Free(pAdjacentNodes[Slot + NUM_PATH_MAP_AREAS]);
+            pAdjacentNodes[Slot + NUM_PATH_MAP_AREAS] = NULL;
+
+            CMemoryMgr::Free(pAdjacentNodesDist[Slot + NUM_PATH_MAP_AREAS]);
+            pAdjacentNodesDist[Slot + NUM_PATH_MAP_AREAS] = NULL;
+
+            CMemoryMgr::Free(pAdjacentNodesFlags[Slot + NUM_PATH_MAP_AREAS]);
+            pAdjacentNodesFlags[Slot + NUM_PATH_MAP_AREAS] = NULL;
+
+            NumNodes[Slot + NUM_PATH_MAP_AREAS] = 0;
+            NumNodesCarNodes[Slot + NUM_PATH_MAP_AREAS] = 0;
+            NumNodesPedNodes[Slot + NUM_PATH_MAP_AREAS] = 0;
+            NumCarPathLinks[Slot + NUM_PATH_MAP_AREAS] = 0;
+            NumAdjNodesOnList[Slot + NUM_PATH_MAP_AREAS] = 0;
+        }
+    }
+}
+
+CNodeAddress CPathFind::ReturnInteriorNodeIndex(UInt32 ID, Int32 Index)
+{
+    Int32 Slot;
+
+    for (Slot = 0; Slot < NUM_PATH_INTERIOR_AREAS; Slot++)
+    {
+        if (InteriorID[Slot] == ID)
+        {
+            // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3489).
+            // libGTASA's DWARF has one Node, at function scope (Android's), not one here and one
+            // after the loop; Android's single Node is 77 bytes off
+            CNodeAddress Node;
+            Node.Set(NUM_PATH_MAP_AREAS + Slot, Index);
+            return Node;
+        }
+    }
+
+    CNodeAddress Node;
+    return Node;
+}
+
+// Equivalent: differs only in forms of the original's bytes that were rewritten after compiling (the moved functions of
+// docs/decompiling.md; the cracked exe has a jmp at its start): `movsx esi, word ptr [eax + esi + 10h]` has base and
+// index the other way round from cl's `[esi + eax + 10h]`. Otherwise the same.
+CLinkAddress CPathFind::FindLinkBetweenNodes(CNodeAddress Node1, CNodeAddress Node2)
+{
+    CLinkAddress ReturnVal;
+
+    if (!IsRegionLoaded(Node1))
+        return ReturnVal;
+    if (!IsRegionLoaded(Node2))
+        return ReturnVal;
+
+    Int32 Link = 0;
+    while (ThePaths.pAdjacentNodes[Node1.GetRegion()][ThePaths.FindNodePointer(Node1)->IndexAdjacentNodes + Link] !=
+           Node2)
+    {
+        Link++;
+    }
+
+    ReturnVal = ThePaths.pAdjacentLinks[Node1.GetRegion()][ThePaths.FindNodePointer(Node1)->IndexAdjacentNodes + Link];
+
+    return ReturnVal;
+}
+
+CVector CPathFind::FindParkingNodeInArea(float MinX, float MaxX, float MinY, float MaxY, float MinZ, float MaxZ)
+{
+    Int32 Region, Index;
+    Int32 StartNode, Node, EndNode;
+    static Int32 LookingForIndex = 0;
+    CVector Found0, FoundIndex;
+    bool bFound0, bFoundIndex;
+
+    Index = 0;
+    bFound0 = false;
+    bFoundIndex = false;
+
+    for (Region = 0; Region < NUM_PATH_MAP_AREAS; Region++)
+    {
+        if (pNodes[Region])
         {
             StartNode = 0;
             EndNode = NumNodesCarNodes[Region];
-        }
-        else
-        {
-            StartNode = NumNodesCarNodes[Region];
-            EndNode = NumNodes[Region];
-        }
 
-        for (Node = StartNode; Node < EndNode; Node++)
-        {
-            CPathNode *pNode = &pNodes[Region][Node];
-
-            if (pNode->GetCoors().x >= MinX && pNode->GetCoors().x <= MaxX && pNode->GetCoors().y >= MinY &&
-                pNode->GetCoors().y <= MaxY && pNode->GetCoors().z >= MinZ && pNode->GetCoors().z <= MaxZ)
+            for (Node = StartNode; Node < EndNode; Node++)
             {
-                if (ThisNodeHasToBeSwitchedOff(pNode))
+                CPathNode *pNode = &pNodes[Region][Node];
+
+                if (pNode->GetCoors().x > MinX && pNode->GetCoors().x < MaxX &&
+                    pNode->GetCoors().y > MinY && pNode->GetCoors().y < MaxY &&
+                    pNode->GetCoors().z > MinZ && pNode->GetCoors().z < MaxZ)
                 {
-                    bool bNeedsChanged = false;
-
-                    if (bBackToOriginal)
+                    if (pNode->SpecialFunction == CPathNode::SPECIAL_PARKING_PERPENDICULAR)
                     {
-                        if (pNode->SwitchedOff != pNode->SwitchedOffOriginal)
-                            bNeedsChanged = true;
-                    }
-                    else
-                    {
-                        if (pNode->SwitchedOff != SwitchRoadsOff)
-                            bNeedsChanged = true;
-                    }
-
-                    if (bNeedsChanged)
-                    {
-                        CPathNode *pNextNodeToBeSwitchedOff1, *pNextNodeToBeSwitchedOff2;
-
-                        SwitchOffNodeAndNeighbours(pNode, &pNextNodeToBeSwitchedOff1, &pNextNodeToBeSwitchedOff2,
-                                                   SwitchRoadsOff, bBackToOriginal);
-
-                        CPathNode *pNodeToBeSwitchedOff = pNextNodeToBeSwitchedOff1;
-                        while (pNodeToBeSwitchedOff)
+                        if (Index == 0)
                         {
-                            SwitchOffNodeAndNeighbours(pNodeToBeSwitchedOff, &pNextNodeToBeSwitchedOff1, NULL,
-                                                       SwitchRoadsOff, bBackToOriginal);
-                            pNodeToBeSwitchedOff = pNextNodeToBeSwitchedOff1;
+                            Found0 = pNode->GetCoors();
+                            bFound0 = true;
                         }
-
-                        pNodeToBeSwitchedOff = pNextNodeToBeSwitchedOff2;
-                        while (pNodeToBeSwitchedOff)
+                        if (Index == LookingForIndex)
                         {
-                            SwitchOffNodeAndNeighbours(pNodeToBeSwitchedOff, &pNextNodeToBeSwitchedOff2, NULL,
-                                                       SwitchRoadsOff, bBackToOriginal);
-                            pNodeToBeSwitchedOff = pNextNodeToBeSwitchedOff2;
+                            FoundIndex = pNode->GetCoors();
+                            bFoundIndex = true;
                         }
+                        Index++;
                     }
                 }
             }
         }
     }
-}
 
-// Equivalent: differs only in forms of the original's bytes that were rewritten after compiling (the moved functions of
-// docs/decompiling.md; the cracked exe has a jmp at its start): three `nop`s for cl's 3-byte `lea ecx, [ecx]` padding,
-// and base and index the other way round from cl's in the two byte loads of the SwitchedOffOriginal loop and in `lea
-// eax, [esi + edi + 1544h]`. Otherwise the same.
-void CPathFind::LoadPathFindData(RwStream *pStream, Int32 Region)
-{
-    Int32 NodeSwitch;
+    LookingForIndex++;
+    if (LookingForIndex >= Index)
+        LookingForIndex = 0;
 
-    RwStreamRead(pStream, &NumNodes[Region], 4);
-    RwStreamRead(pStream, &NumNodesCarNodes[Region], 4);
-    RwStreamRead(pStream, &NumNodesPedNodes[Region], 4);
-    RwStreamRead(pStream, &NumCarPathLinks[Region], 4);
-    RwStreamRead(pStream, &NumAdjNodesOnList[Region], 4);
+    if (!bFound0)
+        return CVector(0.0f, 0.0f, 0.0f);
 
-    if (NumNodes[Region])
-    {
-        pNodes[Region] = (CPathNode *)CMemoryMgr::Malloc(NumNodes[Region] * sizeof(CPathNode), 0);
-        RwStreamRead(pStream, pNodes[Region], NumNodes[Region] * sizeof(CPathNode));
-    }
-    else
-    {
-        pNodes[Region] = (CPathNode *)CMemoryMgr::Malloc(sizeof(CPathNode), 0);
-    }
-
-    if (NumCarPathLinks[Region])
-    {
-        pLinks[Region] = (CCarPathLink *)CMemoryMgr::Malloc(NumCarPathLinks[Region] * sizeof(CCarPathLink), 0);
-        RwStreamRead(pStream, pLinks[Region], NumCarPathLinks[Region] * sizeof(CCarPathLink));
-    }
-    else
-    {
-        pLinks[Region] = NULL;
-    }
-
-    if (NumAdjNodesOnList[Region])
-    {
-        pAdjacentNodes[Region] = (CNodeAddress *)CMemoryMgr::Malloc(
-            (NumAdjNodesOnList[Region] + PF_NUM_SPARE_ADJ_NODES) * sizeof(CNodeAddress), 0);
-        pAdjacentLinks[Region] =
-            (CLinkAddress *)CMemoryMgr::Malloc(NumAdjNodesOnList[Region] * sizeof(CLinkAddress), 0);
-        pAdjacentNodesDist[Region] = (UInt8 *)CMemoryMgr::Malloc(NumAdjNodesOnList[Region] + PF_NUM_SPARE_ADJ_NODES, 0);
-        pAdjacentNodesFlags[Region] =
-            (UInt8 *)CMemoryMgr::Malloc(NumAdjNodesOnList[Region] + PF_NUM_SPARE_ADJ_NODES, 0);
-
-        RwStreamRead(pStream, pAdjacentNodes[Region],
-                     (NumAdjNodesOnList[Region] + PF_NUM_SPARE_ADJ_NODES) * sizeof(CNodeAddress));
-        RwStreamRead(pStream, pAdjacentLinks[Region], NumAdjNodesOnList[Region] * sizeof(CLinkAddress));
-        RwStreamRead(pStream, pAdjacentNodesDist[Region], NumAdjNodesOnList[Region] + PF_NUM_SPARE_ADJ_NODES);
-        RwStreamRead(pStream, pAdjacentNodesFlags[Region], NumAdjNodesOnList[Region] + PF_NUM_SPARE_ADJ_NODES);
-    }
-    else
-    {
-        pAdjacentNodes[Region] = NULL;
-        pAdjacentLinks[Region] = NULL;
-        pAdjacentNodesDist[Region] = NULL;
-        pAdjacentNodesFlags[Region] = NULL;
-    }
-
-    for (Int32 N = 0; N < NumNodes[Region]; N++)
-    {
-        pNodes[Region][N].SwitchedOffOriginal = pNodes[Region][N].SwitchedOff;
-    }
-
-    for (NodeSwitch = 0; NodeSwitch < NumNodeSwitches; NodeSwitch++)
-    {
-        SwitchRoadsOffInAreaForOneRegion(NodeSwitches[NodeSwitch].MinX, NodeSwitches[NodeSwitch].MaxX,
-                                         NodeSwitches[NodeSwitch].MinY, NodeSwitches[NodeSwitch].MaxY,
-                                         NodeSwitches[NodeSwitch].MinZ, NodeSwitches[NodeSwitch].MaxZ,
-                                         NodeSwitches[NodeSwitch].bOff, NodeSwitches[NodeSwitch].bCars, Region, false);
-    }
-
-    for (Int32 C = 0; C < MAX_NUM_DYNAMIC_LINKS; C++)
-        OldAdjNodeIndex[Region][C] = NewAdjNodeIndex[Region][C] = -1;
-}
-
-void CPathFind::SwitchRoadsOffInArea(float MinX, float MaxX, float MinY, float MaxY, float MinZ, float MaxZ,
-                                     bool SwitchRoadsOff, bool bCars, bool bBackToOriginal)
-{
-    Int32 Region;
-    Int32 OldSwitch, ClearSwitch;
-
-    for (Region = 0; Region < NUM_PATH_MAP_AREAS; Region++)
-    {
-        SwitchRoadsOffInAreaForOneRegion(MinX, MaxX, MinY, MaxY, MinZ, MaxZ, SwitchRoadsOff, bCars, Region,
-                                         bBackToOriginal);
-    }
-
-    for (OldSwitch = 0; OldSwitch < NumNodeSwitches; OldSwitch++)
-    {
-        if (NodeSwitches[OldSwitch].MinX >= MinX && NodeSwitches[OldSwitch].MinY >= MinY &&
-            NodeSwitches[OldSwitch].MinZ >= MinZ && NodeSwitches[OldSwitch].MaxX <= MaxX &&
-            NodeSwitches[OldSwitch].MaxY <= MaxY && NodeSwitches[OldSwitch].MaxZ <= MaxZ)
-        {
-            for (ClearSwitch = OldSwitch; ClearSwitch < NumNodeSwitches - 1; ClearSwitch++)
-            {
-                // original bug: indexed by OldSwitch, not ClearSwitch, so it copies the same entry every time instead
-                // of closing the gap
-                NodeSwitches[OldSwitch] = NodeSwitches[OldSwitch + 1];
-            }
-            NumNodeSwitches--;
-            OldSwitch--;
-        }
-    }
-
-    if (!bBackToOriginal && NumNodeSwitches < MAX_NUM_NODE_SWITCHES)
-    {
-        NodeSwitches[NumNodeSwitches].MinX = MinX;
-        NodeSwitches[NumNodeSwitches].MaxX = MaxX;
-        NodeSwitches[NumNodeSwitches].MinY = MinY;
-        NodeSwitches[NumNodeSwitches].MaxY = MaxY;
-        NodeSwitches[NumNodeSwitches].MinZ = MinZ;
-        NodeSwitches[NumNodeSwitches].MaxZ = MaxZ;
-        NodeSwitches[NumNodeSwitches].bOff = SwitchRoadsOff;
-        NodeSwitches[NumNodeSwitches].bCars = bCars;
-        NumNodeSwitches++;
-    }
-}
-
-void CPathFind::SwitchPedRoadsOffInArea(float MinX, float MaxX, float MinY, float MaxY, float MinZ, float MaxZ,
-                                        bool SwitchRoadsOff, bool bBackToOriginal)
-{
-    SwitchRoadsOffInArea(MinX, MaxX, MinY, MaxY, MinZ, MaxZ, SwitchRoadsOff, false, bBackToOriginal);
-}
-
-void CPathFind::LoadPathFindData(Int32 Region)
-{
-    CTimer::Suspend();
-
-    sprintf(gString, "data\\paths\\nodes%d.dat", Region);
-    RwStream *pStream = RwStreamOpen(rwSTREAMFILENAME, rwSTREAMREAD, gString);
-
-    LoadPathFindData(pStream, Region);
-
-    RwStreamClose(pStream, NULL);
-
-    CTimer::Resume();
-}
-
-// PC-only stub with no name or use in any source (was FAKEMATCH #2902; closed as unimprovable, maintainer 2026-11-19)
-// EmptyPathFindFunction is written as a free function with an invented name: nothing in
-// the exe refers to it, so its class, name and parameters are unknown, and only its address puts it here.
-void EmptyPathFindFunction() // real name unknown: an empty function nothing calls (was sub_452F90)
-{
+    if (bFoundIndex)
+        return FoundIndex;
+    return Found0;
 }
