@@ -8,7 +8,6 @@
 #include "restart.h"
 #include "../Animation/AnimManager.h"
 #include "../Animation/CutsceneMgr.h"
-#include "../Core/Camera.h"
 #include "../Core/Clock.h"
 #include "../Core/General.h"
 #include "../Core/Pad.h"
@@ -45,6 +44,7 @@
 #include "../Weapons/ProjectileInfo.h"
 #include "../Weapons/Weapon.h"
 #include "../Core/ModelIds.h"
+#include "../Core/Camera.h"
 
 // SIN/COS commands go through Maths.h's DEGTORAD: libGTASA's rows 5907:26 and 5922:26 put the multiply and the divide
 // in one column (was `x * (PI / 180.0f)`)
