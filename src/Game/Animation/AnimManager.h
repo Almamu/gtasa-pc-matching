@@ -630,7 +630,7 @@ public:
     static CAnimBlendAssociation *BlendAnimation(RpClump *pClump, CAnimBlendHierarchy *pHier, int32 flags, float delta);
     static const char *GetAnimGroupName(AssocGroupId groupId);
     static const char *GetAnimBlockName(AssocGroupId groupId);
-    static CAnimBlendAssocGroup *GetAnimBlendAssoc(AssocGroupId groupId);
+    static CAnimBlendAssocGroup *GetAnimBlendAssoc(AssocGroupId groupId) { return &ms_aAnimAssocGroups[groupId]; }
     static void UncompressAnimation(CAnimBlendHierarchy *pAnim);
     static void RemoveFromUncompressedCache(CAnimBlendHierarchy *pAnim);
     static CAnimBlendHierarchy *GetAnimation(int32 iAnimationNum) { return &ms_aAnimations[iAnimationNum]; }
@@ -658,8 +658,3 @@ protected:
     static int32 ms_numAnimAssocDefinitions;
     static CLinkList<CAnimBlendHierarchy *> ms_animCache;
 };
-
-inline CAnimBlendAssocGroup *CAnimManager::GetAnimBlendAssoc(AssocGroupId groupId)
-{
-    return &ms_aAnimAssocGroups[groupId];
-}

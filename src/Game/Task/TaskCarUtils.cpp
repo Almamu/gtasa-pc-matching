@@ -1110,6 +1110,126 @@ bool CCarEnterExit::SetPedInCarDirect(CPed *pPed, CVehicle *pVehicle, const int 
     return true;
 }
 
+bool CCarEnterExit::IsRoomForPedToLeaveCar(const CVehicle &vehicle, const int iDoor, CVector *pvecCarJackOffset)
+{
+    CVector vecLocalSeatPosition, Seat, ExitPoint, ExtendedExitPoint, AnimExitPoint, vecAnimPos, Diff;
+    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(vehicle.GetModelIndex());
+    CColPoint TestColPoint;
+    CEntity *TestEntity = NULL;
+    TestColPoint.SetPosition(0.0f, 0.0f, 0.0f);
+    float Length, ZCeiling, ZFloor;
+    bool bReturnValue = true;  // unused: libGTASA's DWARF (562, const 1)
+
+    if (vehicle.GetBaseVehicleType() == VEHICLE_TYPE_BIKE || vehicle.UsesTandemSeating())
+    {
+        if (iDoor == CAR_DOOR_LR || iDoor == CAR_DOOR_RR)
+            vecLocalSeatPosition = pModelInfo->GetBackSeatPosn();
+        else
+            vecLocalSeatPosition = pModelInfo->GetFrontSeatPosn();
+
+        if (iDoor == CAR_DOOR_LF || iDoor == CAR_DOOR_LR)
+            vecLocalSeatPosition.x = -vecLocalSeatPosition.x;
+    }
+    else
+    {
+        switch (iDoor)
+        {
+        case CAR_DOOR_LF:
+            vecLocalSeatPosition = pModelInfo->GetFrontSeatPosn();
+            vecLocalSeatPosition.x = -vecLocalSeatPosition.x;
+            break;
+        case CAR_DOOR_RF:
+            vecLocalSeatPosition = pModelInfo->GetFrontSeatPosn();
+            break;
+        case CAR_DOOR_LR:
+            vecLocalSeatPosition = pModelInfo->GetBackSeatPosn();
+            vecLocalSeatPosition.x = -vecLocalSeatPosition.x;
+            break;
+        case CAR_DOOR_RR:
+            vecLocalSeatPosition = pModelInfo->GetBackSeatPosn();
+            break;
+        default:
+            return false;
+        }
+    }
+
+    Seat = vehicle.GetMatrix() * vecLocalSeatPosition;
+    ExitPoint = GetPositionToOpenCarDoor(vehicle, iDoor);
+
+    if (pvecCarJackOffset)
+    {
+        vecAnimPos = *pvecCarJackOffset;
+        if (iDoor == CAR_DOOR_RF || iDoor == CAR_DOOR_RR)
+            vecAnimPos.x = -vecAnimPos.x;
+        AnimExitPoint = Multiply3x3(vehicle.GetMatrix(), vecAnimPos);
+        ExitPoint += AnimExitPoint;
+    }
+
+    if (vehicle.GetMatrix().GetUp().z < 0.0f)
+    {
+        Seat.z += 0.5f;
+        ExitPoint.z += 0.5f;
+    }
+
+    Diff = ExitPoint - Seat;
+    Diff.z = 0.0f;
+
+    if (vehicle.GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
+    {
+        ExitPoint.z += 0.2f;
+        ExtendedExitPoint = ExitPoint;
+        ExitPoint.z += 0.35f;
+    }
+    else
+    {
+        Length = Diff.Magnitude();
+        ExtendedExitPoint = Seat + Diff * ((Length + 0.35f) / Length);
+        ExtendedExitPoint.z = ExitPoint.z;
+    }
+
+    if (!CWorld::GetIsLineOfSightClear(Seat, ExtendedExitPoint, true, false, false, true, false, false, false))
+        return false;
+
+    bool bTestBuildings = true;
+    if (vehicle.GetBaseVehicleType() == VEHICLE_TYPE_TRAIN)
+        bTestBuildings = false;
+    CEntity *pHitEntity = CWorld::TestSphereAgainstWorld(ExitPoint, 0.35f, (CEntity *)&vehicle, bTestBuildings, true,
+                                                         false, true, false, false);
+    if (pHitEntity && !(pHitEntity->GetModelIndex() == MODEL_TUGSTAIR && vehicle.GetModelIndex() == MODEL_AT400))
+    {
+        if (pHitEntity != vehicle.m_pAttachToEntity)
+            return false;
+    }
+
+    // the call's result is kept in bHit and tested after the col point's z is read: the original loads ZFloor before
+    // its test (and pops it again with fstp st(0) on the return-false path), which cl only does in that statement
+    // order; testing the call straight in the if (Android) loads it after the test, 152-249 bytes off (#713)
+    bool bHit = CWorld::ProcessVerticalLine(ExitPoint, 1000.0f, TestColPoint, TestEntity, true, false, false, true,
+                                            false, false, NULL);
+    ZCeiling = TestColPoint.GetPosition().z;
+    if (bHit && ZCeiling > ExitPoint.z && ExitPoint.z + 0.6f > ZCeiling)
+        return false;
+
+    if (vehicle.GetBaseVehicleType() == VEHICLE_TYPE_BOAT || vehicle.GetModelIndex() == MODEL_SKIMMER ||
+        vehicle.GetModelIndex() == MODEL_VORTEX || vehicle.GetModelIndex() == MODEL_SEASPAR || vehicle.GetModelIndex() == MODEL_LEVIATHN)
+    {
+        ZFloor = ZCeiling - 1.0f;
+    }
+    else
+    {
+        bHit = CWorld::ProcessVerticalLine(ExitPoint, -1000.0f, TestColPoint, TestEntity, true, false, false, true, false,
+                                           false, NULL);
+        ZFloor = TestColPoint.GetPosition().z;
+        if (!bHit)
+            return false;
+    }
+
+    if (ZCeiling != 0.0f && ZCeiling < ZFloor)
+        return false;
+    else
+        return true;
+}
+
 // The factor's brackets give the original's scheduling (fld of vDir.y before the store of vDir.z).
 bool CCarEnterExit::IsClearToDriveAway(const CVehicle &vehicle)
 {
@@ -1140,6 +1260,127 @@ CVector CTaskUtilityLineUpPedWithCar::GetPositionToOpenCarDoor(CVehicle *pVehicl
     vecPositionOfCar = pVehicle->GetPosition();
     vecPositionToRunAnim += vecPositionOfCar;
     return vecPositionToRunAnim;
+}
+
+// The coach and bus block sets bFreeDoor and tests it once: with the door returned straight from the test, cl lays
+// out its `return false` ahead of the `return true`
+bool CCarEnterExit::GetNearestCarPassengerDoor(const CPed &ped, const CVehicle &vehicle, CVector &vDoorPos, int &iDoor,
+                                               const bool bRequireSeatNotBeingUsed, const bool bRequireDoorNotBeingUsed,
+                                               const bool bRequireDoorNotBlocked)
+{
+    CVector vDoorPositionFrontRight;
+    CVector vDoorPositionBackLeft;
+    CVector vDoorPositionBackRight;
+
+    CVector2D v2DToFrontRight(999.0f, 999.0f);
+    CVector2D v2DToBackLeft(999.0f, 999.0f);
+    CVector2D v2DToBackRight(999.0f, 999.0f);
+
+    CVector2D v2DToNearestDoor;
+
+    bool bFreeDoor = false;
+
+    if (ANIM_VEH_COACH == vehicle.pHandling->AnimGroup + ANIM_VEH_STD ||
+        vehicle.pHandling->AnimGroup + ANIM_VEH_STD == ANIM_VEH_BUS)
+    {
+        if ((!bRequireDoorNotBeingUsed || !(vehicle.m_nGettingInFlags & 4)) &&
+            (!bRequireDoorNotBlocked || IsRoomForPedToLeaveCar(vehicle, CAR_DOOR_RF, NULL)))
+            bFreeDoor = true;
+        if (bFreeDoor)
+        {
+            vDoorPos = GetPositionToOpenCarDoor(vehicle, CAR_DOOR_RF);
+            iDoor = CAR_DOOR_RF;
+            return true;
+        }
+        return false;
+    }
+
+    if (vehicle.GetBaseVehicleType() == VEHICLE_TYPE_BIKE || vehicle.UsesTandemSeating())
+    {
+        if (((bRequireSeatNotBeingUsed && !vehicle.pPassengers[0]) || !bRequireSeatNotBeingUsed) &&
+            (!bRequireDoorNotBeingUsed || !(vehicle.m_nGettingInFlags & 2)) &&
+            (!bRequireDoorNotBlocked || IsRoomForPedToLeaveCar(vehicle, CAR_DOOR_LR, NULL)))
+        {
+            vDoorPositionBackLeft = GetPositionToOpenCarDoor(vehicle, CAR_DOOR_LR);
+            v2DToBackLeft.x = vDoorPositionBackLeft.x - ped.GetPosition().x;
+            v2DToBackLeft.y = vDoorPositionBackLeft.y - ped.GetPosition().y;
+            bFreeDoor = true;
+        }
+
+        // the first test has bRequireSeatNotBeingUsed twice, as the original tests it again after the seat
+        if (((bRequireSeatNotBeingUsed && !vehicle.pPassengers[0]) || !bRequireSeatNotBeingUsed) &&
+            (!bRequireDoorNotBeingUsed || !(vehicle.m_nGettingInFlags & 8)) &&
+            (!bRequireDoorNotBlocked || IsRoomForPedToLeaveCar(vehicle, CAR_DOOR_RR, NULL)))
+        {
+            vDoorPositionBackRight = GetPositionToOpenCarDoor(vehicle, CAR_DOOR_RR);
+            v2DToBackRight.x = vDoorPositionBackRight.x - ped.GetPosition().x;
+            v2DToBackRight.y = vDoorPositionBackRight.y - ped.GetPosition().y;
+            bFreeDoor = true;
+        }
+    }
+    else
+    {
+        if ((!bRequireSeatNotBeingUsed || !vehicle.pPassengers[0]) &&
+            (!bRequireDoorNotBeingUsed || !(vehicle.m_nGettingInFlags & 4)) &&
+            (!bRequireDoorNotBlocked || IsRoomForPedToLeaveCar(vehicle, CAR_DOOR_RF, NULL)))
+        {
+            vDoorPositionFrontRight = GetPositionToOpenCarDoor(vehicle, CAR_DOOR_RF);
+            v2DToFrontRight.x = vDoorPositionFrontRight.x - ped.GetPosition().x;
+            v2DToFrontRight.y = vDoorPositionFrontRight.y - ped.GetPosition().y;
+            bFreeDoor = true;
+        }
+    }
+
+    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(vehicle.GetModelIndex());
+    if (pModelInfo->GetNumberOfDoors() > 2)
+    {
+        if (!(vehicle.pHandling->mFlags & MF_FORCE_DOORS_CHECK) ||
+            (vehicle.GetBaseVehicleType() == VEHICLE_TYPE_CAR && ((CAutomobile &)vehicle).m_aCarNodes[CAR_DOOR_LR]))
+        {
+            if ((!bRequireSeatNotBeingUsed || !vehicle.pPassengers[1]) &&
+                (!bRequireDoorNotBeingUsed || !(vehicle.m_nGettingInFlags & 2)) &&
+                (!bRequireDoorNotBlocked || IsRoomForPedToLeaveCar(vehicle, CAR_DOOR_LR, NULL)))
+            {
+                vDoorPositionBackLeft = GetPositionToOpenCarDoor(vehicle, CAR_DOOR_LR);
+                v2DToBackLeft.x = vDoorPositionBackLeft.x - ped.GetPosition().x;
+                v2DToBackLeft.y = vDoorPositionBackLeft.y - ped.GetPosition().y;
+                bFreeDoor = true;
+            }
+        }
+
+        if (!(vehicle.pHandling->mFlags & MF_FORCE_DOORS_CHECK) ||
+            (vehicle.GetBaseVehicleType() == VEHICLE_TYPE_CAR && ((CAutomobile &)vehicle).m_aCarNodes[CAR_DOOR_RR]))
+        {
+            if ((!bRequireSeatNotBeingUsed || !vehicle.pPassengers[2]) &&
+                (!bRequireDoorNotBeingUsed || !(vehicle.m_nGettingInFlags & 8)) &&
+                (!bRequireDoorNotBlocked || IsRoomForPedToLeaveCar(vehicle, CAR_DOOR_RR, NULL)))
+            {
+                vDoorPositionBackRight = GetPositionToOpenCarDoor(vehicle, CAR_DOOR_RR);
+                v2DToBackRight.x = vDoorPositionBackRight.x - ped.GetPosition().x;
+                v2DToBackRight.y = vDoorPositionBackRight.y - ped.GetPosition().y;
+                bFreeDoor = true;
+            }
+        }
+    }
+
+    vDoorPos = vDoorPositionFrontRight;
+    iDoor = CAR_DOOR_RF;
+    v2DToNearestDoor = v2DToFrontRight;
+
+    if (v2DToBackLeft.MagnitudeSqr() < v2DToNearestDoor.MagnitudeSqr())
+    {
+        iDoor = CAR_DOOR_LR;
+        v2DToNearestDoor = v2DToBackLeft;
+        vDoorPos = vDoorPositionBackLeft;
+    }
+
+    if (v2DToBackRight.MagnitudeSqr() < v2DToNearestDoor.MagnitudeSqr())
+    {
+        iDoor = CAR_DOOR_RR;
+        vDoorPos = vDoorPositionBackRight;
+    }
+
+    return bFreeDoor;
 }
 
 bool CCarEnterExit::IsVehicleStealable(const CVehicle &vehicleToSteal, const CPed &ped)
@@ -2260,247 +2501,6 @@ bool CTaskUtilityLineUpPedWithCar::ProcessPed(CPed *pPed, CVehicle *pVehicle, CA
     }
 
     return false;
-}
-
-bool CCarEnterExit::IsRoomForPedToLeaveCar(const CVehicle &vehicle, const int iDoor, CVector *pvecCarJackOffset)
-{
-    CVector vecLocalSeatPosition, Seat, ExitPoint, ExtendedExitPoint, AnimExitPoint, vecAnimPos, Diff;
-    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(vehicle.GetModelIndex());
-    CColPoint TestColPoint;
-    CEntity *TestEntity = NULL;
-    TestColPoint.SetPosition(0.0f, 0.0f, 0.0f);
-    float Length, ZCeiling, ZFloor;
-    bool bReturnValue = true;  // unused: libGTASA's DWARF (562, const 1)
-
-    if (vehicle.GetBaseVehicleType() == VEHICLE_TYPE_BIKE || vehicle.UsesTandemSeating())
-    {
-        if (iDoor == CAR_DOOR_LR || iDoor == CAR_DOOR_RR)
-            vecLocalSeatPosition = pModelInfo->GetBackSeatPosn();
-        else
-            vecLocalSeatPosition = pModelInfo->GetFrontSeatPosn();
-
-        if (iDoor == CAR_DOOR_LF || iDoor == CAR_DOOR_LR)
-            vecLocalSeatPosition.x = -vecLocalSeatPosition.x;
-    }
-    else
-    {
-        switch (iDoor)
-        {
-        case CAR_DOOR_LF:
-            vecLocalSeatPosition = pModelInfo->GetFrontSeatPosn();
-            vecLocalSeatPosition.x = -vecLocalSeatPosition.x;
-            break;
-        case CAR_DOOR_RF:
-            vecLocalSeatPosition = pModelInfo->GetFrontSeatPosn();
-            break;
-        case CAR_DOOR_LR:
-            vecLocalSeatPosition = pModelInfo->GetBackSeatPosn();
-            vecLocalSeatPosition.x = -vecLocalSeatPosition.x;
-            break;
-        case CAR_DOOR_RR:
-            vecLocalSeatPosition = pModelInfo->GetBackSeatPosn();
-            break;
-        default:
-            return false;
-        }
-    }
-
-    Seat = vehicle.GetMatrix() * vecLocalSeatPosition;
-    ExitPoint = GetPositionToOpenCarDoor(vehicle, iDoor);
-
-    if (pvecCarJackOffset)
-    {
-        vecAnimPos = *pvecCarJackOffset;
-        if (iDoor == CAR_DOOR_RF || iDoor == CAR_DOOR_RR)
-            vecAnimPos.x = -vecAnimPos.x;
-        AnimExitPoint = Multiply3x3(vehicle.GetMatrix(), vecAnimPos);
-        ExitPoint += AnimExitPoint;
-    }
-
-    if (vehicle.GetMatrix().GetUp().z < 0.0f)
-    {
-        Seat.z += 0.5f;
-        ExitPoint.z += 0.5f;
-    }
-
-    Diff = ExitPoint - Seat;
-    Diff.z = 0.0f;
-
-    if (vehicle.GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
-    {
-        ExitPoint.z += 0.2f;
-        ExtendedExitPoint = ExitPoint;
-        ExitPoint.z += 0.35f;
-    }
-    else
-    {
-        Length = Diff.Magnitude();
-        ExtendedExitPoint = Seat + Diff * ((Length + 0.35f) / Length);
-        ExtendedExitPoint.z = ExitPoint.z;
-    }
-
-    if (!CWorld::GetIsLineOfSightClear(Seat, ExtendedExitPoint, true, false, false, true, false, false, false))
-        return false;
-
-    bool bTestBuildings = true;
-    if (vehicle.GetBaseVehicleType() == VEHICLE_TYPE_TRAIN)
-        bTestBuildings = false;
-    CEntity *pHitEntity = CWorld::TestSphereAgainstWorld(ExitPoint, 0.35f, (CEntity *)&vehicle, bTestBuildings, true,
-                                                         false, true, false, false);
-    if (pHitEntity && !(pHitEntity->GetModelIndex() == MODEL_TUGSTAIR && vehicle.GetModelIndex() == MODEL_AT400))
-    {
-        if (pHitEntity != vehicle.m_pAttachToEntity)
-            return false;
-    }
-
-    // the call's result is kept in bHit and tested after the col point's z is read: the original loads ZFloor before
-    // its test (and pops it again with fstp st(0) on the return-false path), which cl only does in that statement
-    // order; testing the call straight in the if (Android) loads it after the test, 152-249 bytes off (#713)
-    bool bHit = CWorld::ProcessVerticalLine(ExitPoint, 1000.0f, TestColPoint, TestEntity, true, false, false, true,
-                                            false, false, NULL);
-    ZCeiling = TestColPoint.GetPosition().z;
-    if (bHit && ZCeiling > ExitPoint.z && ExitPoint.z + 0.6f > ZCeiling)
-        return false;
-
-    if (vehicle.GetBaseVehicleType() == VEHICLE_TYPE_BOAT || vehicle.GetModelIndex() == MODEL_SKIMMER ||
-        vehicle.GetModelIndex() == MODEL_VORTEX || vehicle.GetModelIndex() == MODEL_SEASPAR || vehicle.GetModelIndex() == MODEL_LEVIATHN)
-    {
-        ZFloor = ZCeiling - 1.0f;
-    }
-    else
-    {
-        bHit = CWorld::ProcessVerticalLine(ExitPoint, -1000.0f, TestColPoint, TestEntity, true, false, false, true, false,
-                                           false, NULL);
-        ZFloor = TestColPoint.GetPosition().z;
-        if (!bHit)
-            return false;
-    }
-
-    if (ZCeiling != 0.0f && ZCeiling < ZFloor)
-        return false;
-    else
-        return true;
-}
-
-// The coach and bus block sets bFreeDoor and tests it once: with the door returned straight from the test, cl lays
-// out its `return false` ahead of the `return true`
-bool CCarEnterExit::GetNearestCarPassengerDoor(const CPed &ped, const CVehicle &vehicle, CVector &vDoorPos, int &iDoor,
-                                               const bool bRequireSeatNotBeingUsed, const bool bRequireDoorNotBeingUsed,
-                                               const bool bRequireDoorNotBlocked)
-{
-    CVector vDoorPositionFrontRight;
-    CVector vDoorPositionBackLeft;
-    CVector vDoorPositionBackRight;
-
-    CVector2D v2DToFrontRight(999.0f, 999.0f);
-    CVector2D v2DToBackLeft(999.0f, 999.0f);
-    CVector2D v2DToBackRight(999.0f, 999.0f);
-
-    CVector2D v2DToNearestDoor;
-
-    bool bFreeDoor = false;
-
-    if (ANIM_VEH_COACH == vehicle.pHandling->AnimGroup + ANIM_VEH_STD ||
-        vehicle.pHandling->AnimGroup + ANIM_VEH_STD == ANIM_VEH_BUS)
-    {
-        if ((!bRequireDoorNotBeingUsed || !(vehicle.m_nGettingInFlags & 4)) &&
-            (!bRequireDoorNotBlocked || IsRoomForPedToLeaveCar(vehicle, CAR_DOOR_RF, NULL)))
-            bFreeDoor = true;
-        if (bFreeDoor)
-        {
-            vDoorPos = GetPositionToOpenCarDoor(vehicle, CAR_DOOR_RF);
-            iDoor = CAR_DOOR_RF;
-            return true;
-        }
-        return false;
-    }
-
-    if (vehicle.GetBaseVehicleType() == VEHICLE_TYPE_BIKE || vehicle.UsesTandemSeating())
-    {
-        if (((bRequireSeatNotBeingUsed && !vehicle.pPassengers[0]) || !bRequireSeatNotBeingUsed) &&
-            (!bRequireDoorNotBeingUsed || !(vehicle.m_nGettingInFlags & 2)) &&
-            (!bRequireDoorNotBlocked || IsRoomForPedToLeaveCar(vehicle, CAR_DOOR_LR, NULL)))
-        {
-            vDoorPositionBackLeft = GetPositionToOpenCarDoor(vehicle, CAR_DOOR_LR);
-            v2DToBackLeft.x = vDoorPositionBackLeft.x - ped.GetPosition().x;
-            v2DToBackLeft.y = vDoorPositionBackLeft.y - ped.GetPosition().y;
-            bFreeDoor = true;
-        }
-
-        // the first test has bRequireSeatNotBeingUsed twice, as the original tests it again after the seat
-        if (((bRequireSeatNotBeingUsed && !vehicle.pPassengers[0]) || !bRequireSeatNotBeingUsed) &&
-            (!bRequireDoorNotBeingUsed || !(vehicle.m_nGettingInFlags & 8)) &&
-            (!bRequireDoorNotBlocked || IsRoomForPedToLeaveCar(vehicle, CAR_DOOR_RR, NULL)))
-        {
-            vDoorPositionBackRight = GetPositionToOpenCarDoor(vehicle, CAR_DOOR_RR);
-            v2DToBackRight.x = vDoorPositionBackRight.x - ped.GetPosition().x;
-            v2DToBackRight.y = vDoorPositionBackRight.y - ped.GetPosition().y;
-            bFreeDoor = true;
-        }
-    }
-    else
-    {
-        if ((!bRequireSeatNotBeingUsed || !vehicle.pPassengers[0]) &&
-            (!bRequireDoorNotBeingUsed || !(vehicle.m_nGettingInFlags & 4)) &&
-            (!bRequireDoorNotBlocked || IsRoomForPedToLeaveCar(vehicle, CAR_DOOR_RF, NULL)))
-        {
-            vDoorPositionFrontRight = GetPositionToOpenCarDoor(vehicle, CAR_DOOR_RF);
-            v2DToFrontRight.x = vDoorPositionFrontRight.x - ped.GetPosition().x;
-            v2DToFrontRight.y = vDoorPositionFrontRight.y - ped.GetPosition().y;
-            bFreeDoor = true;
-        }
-    }
-
-    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(vehicle.GetModelIndex());
-    if (pModelInfo->GetNumberOfDoors() > 2)
-    {
-        if (!(vehicle.pHandling->mFlags & MF_FORCE_DOORS_CHECK) ||
-            (vehicle.GetBaseVehicleType() == VEHICLE_TYPE_CAR && ((CAutomobile &)vehicle).m_aCarNodes[CAR_DOOR_LR]))
-        {
-            if ((!bRequireSeatNotBeingUsed || !vehicle.pPassengers[1]) &&
-                (!bRequireDoorNotBeingUsed || !(vehicle.m_nGettingInFlags & 2)) &&
-                (!bRequireDoorNotBlocked || IsRoomForPedToLeaveCar(vehicle, CAR_DOOR_LR, NULL)))
-            {
-                vDoorPositionBackLeft = GetPositionToOpenCarDoor(vehicle, CAR_DOOR_LR);
-                v2DToBackLeft.x = vDoorPositionBackLeft.x - ped.GetPosition().x;
-                v2DToBackLeft.y = vDoorPositionBackLeft.y - ped.GetPosition().y;
-                bFreeDoor = true;
-            }
-        }
-
-        if (!(vehicle.pHandling->mFlags & MF_FORCE_DOORS_CHECK) ||
-            (vehicle.GetBaseVehicleType() == VEHICLE_TYPE_CAR && ((CAutomobile &)vehicle).m_aCarNodes[CAR_DOOR_RR]))
-        {
-            if ((!bRequireSeatNotBeingUsed || !vehicle.pPassengers[2]) &&
-                (!bRequireDoorNotBeingUsed || !(vehicle.m_nGettingInFlags & 8)) &&
-                (!bRequireDoorNotBlocked || IsRoomForPedToLeaveCar(vehicle, CAR_DOOR_RR, NULL)))
-            {
-                vDoorPositionBackRight = GetPositionToOpenCarDoor(vehicle, CAR_DOOR_RR);
-                v2DToBackRight.x = vDoorPositionBackRight.x - ped.GetPosition().x;
-                v2DToBackRight.y = vDoorPositionBackRight.y - ped.GetPosition().y;
-                bFreeDoor = true;
-            }
-        }
-    }
-
-    vDoorPos = vDoorPositionFrontRight;
-    iDoor = CAR_DOOR_RF;
-    v2DToNearestDoor = v2DToFrontRight;
-
-    if (v2DToBackLeft.MagnitudeSqr() < v2DToNearestDoor.MagnitudeSqr())
-    {
-        iDoor = CAR_DOOR_LR;
-        v2DToNearestDoor = v2DToBackLeft;
-        vDoorPos = vDoorPositionBackLeft;
-    }
-
-    if (v2DToBackRight.MagnitudeSqr() < v2DToNearestDoor.MagnitudeSqr())
-    {
-        iDoor = CAR_DOOR_RR;
-        vDoorPos = vDoorPositionBackRight;
-    }
-
-    return bFreeDoor;
 }
 
 bool CCarEnterExit::GetNearestCarDoor(const CPed &ped, const CVehicle &vehicle, CVector &vDoorPos, int &iDoor)

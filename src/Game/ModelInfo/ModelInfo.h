@@ -3,6 +3,7 @@
 
 #include "../Core/dma.h"
 #include "../Templates/Store.h"
+#include "BaseModelInfo.h"  // GetColModel's and GetBoundingBox's bodies in the class need CBaseModelInfo
 
 class C2dEffect;
 class CAtomicModelInfo;
@@ -37,7 +38,7 @@ class CModelInfo
 
 public:
     static void Initialise();
-    static CBaseModelInfo *GetModelInfo(int32 nModelIndex) { return ms_modelInfoPtrs[nModelIndex]; }
+    static CBaseModelInfo *GetModelInfo(int32 nModelIndex);  // defined after the class
     static void ResetModelInfoSearch() { ms_lastPositionSearched = 0; }
     static CBaseModelInfo *GetModelInfoUInt16(const char *pName, UInt16 *pIndex);
     static CBaseModelInfo *GetModelInfo(const char *pName, int32 *pIndex);
@@ -75,18 +76,13 @@ public:
     static int32 IsVehicleModelType(int32 index);
     static void ReInit2dEffects();
     static void ShutDown();
-    static CColModel &GetColModel(int32 i);  // defined after the class: needs CBaseModelInfo
-    static CBoundingBox &GetBoundingBox(int32 i);  // defined after the class: needs CBaseModelInfo
+    static CColModel &GetColModel(int32 i) { return GetModelInfo(i)->GetColModel(); }
+    static CBoundingBox &GetBoundingBox(int32 i) { return GetModelInfo(i)->GetBoundingBox(); }
 };
 
-#include "BaseModelInfo.h"
-
-inline CColModel &CModelInfo::GetColModel(int32 i)
+// after the class, where libGTASA's DWARF has it (ModelInfo.h:110), so GetColModel(int) and GetBoundingBox(int) in the
+// class (82 and 83) call it before its body: cl 13 compiles them, and every caller, at the end of the unit (#3750)
+inline CBaseModelInfo *CModelInfo::GetModelInfo(int32 nModelIndex)
 {
-    return GetModelInfo(i)->GetColModel();
-}
-
-inline CBoundingBox &CModelInfo::GetBoundingBox(int32 i)
-{
-    return GetModelInfo(i)->GetBoundingBox();
+    return ms_modelInfoPtrs[nModelIndex];
 }

@@ -119,13 +119,6 @@ void CPedGeometryAnalyser::ComputeEntityBoundingBoxCentreUncached(const float fH
     vCentre.y *= 0.25f;
 }
 
-bool CPedGeometryAnalyser::GetIsLineOfSightClear(const CVector &vStart, const CVector &vTarget, CEntity &entity)
-{
-    CColLine line(vStart, vTarget);
-    return !CCollision::TestLineOfSight(line, entity.GetMatrix(), CModelInfo::GetColModel(entity.GetModelIndex()),
-                                        false, false);
-}
-
 void CPedGeometryAnalyser::ComputeEntityBoundingBoxPlanesUncached(const float fHeight, const CVector *in_corners,
                                                                   CVector *out_normals, float *out_ds)
 {
@@ -285,6 +278,186 @@ int CPedGeometryAnalyser::ComputeBuildingHitPoints(const CVector &vStart, const 
     return iNoOfHitPoints;
 }
 
+bool CPedGeometryAnalyser::ComputeEntityBoundingBoxCornersUncached(const float fHeight, CEntity &entity,
+                                                                   CVector *corners)
+{
+    CVector bbmin, bbmax;
+    int i;
+
+    if (entity.GetType() == ENTITY_TYPE_BUILDING && entity.m_nFlags.bIsTempBuilding &&
+        g_interiorMan.GetBoundingBox(&entity, corners))
+    {
+        for (i = 0; i < 4; i++)
+            corners[i].z = fHeight;
+    }
+    else
+    {
+        const CMatrix &mat = entity.GetMatrix();
+        CColModel &colModel = CModelInfo::GetColModel(entity.GetModelIndex());
+        CCollisionData *pColData = colModel.GetCollisionData();
+
+        bool is_tall = ((colModel.GetBoundBox().m_vecMax.z - colModel.GetBoundBox().m_vecMin.z) > ms_EntityIsTall);
+
+        if (entity.GetType() != ENTITY_TYPE_OBJECT || pColData == NULL || !is_tall ||
+            (!pColData->m_nNoOfBoxes && !pColData->m_nNoOfSpheres))
+        {
+            bbmin = colModel.GetBoundBox().m_vecMin;
+            bbmax = colModel.GetBoundBox().m_vecMax;
+        }
+        else
+        {
+            // Accepted as the original's: class U, maintainer 2026-11-20 on #3296 (was FAKEMATCH #3005).
+            // The chained member stores only. The original stores the immediates straight into z, y,
+            // x, where Android copies CVector(FLT_MAX, ...) (2491 bytes off, here or after the declarations). The
+            // place is backed: libGTASA's DWARF has ped_base to i on 389-395 and the box loop on 396, so nothing
+            // follows the declarations, while 384-388 have no rows. Six separate stores in z, y, x order give the same
+            // bytes; x, y, z order or Set(FLT_MAX, ...) is 19 bytes off (the first store goes to x)
+            bbmin.x = bbmin.y = bbmin.z = FLT_MAX;
+            bbmax.x = bbmax.y = bbmax.z = -FLT_MAX;
+
+            float ped_base = fHeight - 1.0f;
+            float ped_top = fHeight + 1.0f;
+            CVector wld_min, wld_max;
+            CVector sphere_min, sphere_max;
+            int i;
+
+            for (i = 0; i < pColData->m_nNoOfBoxes; i++)
+            {
+                wld_min.FromMultiply(mat, pColData->m_pBoxArray[i].m_vecMin);
+                wld_max.FromMultiply(mat, pColData->m_pBoxArray[i].m_vecMax);
+
+                if (wld_min.z < ped_base && wld_max.z < ped_base)
+                    continue;
+                if (wld_min.z > ped_top && wld_max.z > ped_top)
+                    continue;
+
+                bbmin.x = CMaths::Min(bbmin.x, pColData->m_pBoxArray[i].m_vecMin.x);
+                bbmin.y = CMaths::Min(bbmin.y, pColData->m_pBoxArray[i].m_vecMin.y);
+                bbmin.z = CMaths::Min(bbmin.z, pColData->m_pBoxArray[i].m_vecMin.z);
+                bbmax.x = CMaths::Max(bbmax.x, pColData->m_pBoxArray[i].m_vecMax.x);
+                bbmax.y = CMaths::Max(bbmax.y, pColData->m_pBoxArray[i].m_vecMax.y);
+                bbmax.z = CMaths::Max(bbmax.z, pColData->m_pBoxArray[i].m_vecMax.z);
+            }
+
+            for (i = 0; i < pColData->m_nNoOfSpheres; i++)
+            {
+                sphere_min = pColData->m_pSphereArray[i].m_vecCentre;
+                sphere_min.x -= pColData->m_pSphereArray[i].m_fRadius;
+                sphere_min.y -= pColData->m_pSphereArray[i].m_fRadius;
+                sphere_min.z -= pColData->m_pSphereArray[i].m_fRadius;
+                sphere_max = pColData->m_pSphereArray[i].m_vecCentre;
+                sphere_max.x += pColData->m_pSphereArray[i].m_fRadius;
+                sphere_max.y += pColData->m_pSphereArray[i].m_fRadius;
+                sphere_max.z += pColData->m_pSphereArray[i].m_fRadius;
+
+                wld_min.FromMultiply(mat, sphere_min);
+                wld_max.FromMultiply(mat, sphere_max);
+
+                if (wld_min.z < ped_base && wld_max.z < ped_base)
+                    continue;
+                if (wld_min.z > ped_top && wld_max.z > ped_top)
+                    continue;
+
+                bbmin.x = CMaths::Min(bbmin.x, pColData->m_pSphereArray[i].m_vecCentre.x -
+                                                   pColData->m_pSphereArray[i].m_fRadius);
+                bbmin.y = CMaths::Min(bbmin.y, pColData->m_pSphereArray[i].m_vecCentre.y -
+                                                   pColData->m_pSphereArray[i].m_fRadius);
+                bbmin.z = CMaths::Min(bbmin.z, pColData->m_pSphereArray[i].m_vecCentre.z -
+                                                   pColData->m_pSphereArray[i].m_fRadius);
+                bbmax.x = CMaths::Max(bbmax.x, pColData->m_pSphereArray[i].m_vecCentre.x +
+                                                   pColData->m_pSphereArray[i].m_fRadius);
+                bbmax.y = CMaths::Max(bbmax.y, pColData->m_pSphereArray[i].m_vecCentre.y +
+                                                   pColData->m_pSphereArray[i].m_fRadius);
+                bbmax.z = CMaths::Max(bbmax.z, pColData->m_pSphereArray[i].m_vecCentre.z +
+                                                   pColData->m_pSphereArray[i].m_fRadius);
+            }
+        }
+
+        bbmin.x -= ms_fPedNominalRadius;
+        bbmin.y -= ms_fPedNominalRadius;
+        bbmin.z -= ms_fPedNominalRadius;
+        bbmax.x += ms_fPedNominalRadius;
+        bbmax.y += ms_fPedNominalRadius;
+        bbmax.z += ms_fPedNominalRadius;
+
+        float LengthXProj = (mat.xx * mat.xx + mat.yx * mat.yx);
+        float LengthYProj = (mat.xy * mat.xy + mat.yy * mat.yy);
+        float LengthZProj = (mat.xz * mat.xz + mat.yz * mat.yz);
+
+        float SizeBBX = (bbmax.x - bbmin.x) * 0.5f;
+        float SizeBBY = (bbmax.y - bbmin.y) * 0.5f;
+        float SizeBBZ = (bbmax.z - bbmin.z) * 0.5f;
+
+        CVector center = (bbmax + bbmin) * 0.5f;
+        CVector world_center;
+        world_center.FromMultiply(mat, center);
+
+        float TotalSizeX = LengthXProj * SizeBBX * 2.0f;
+        float TotalSizeY = LengthYProj * SizeBBY * 2.0f;
+        float TotalSizeZ = LengthZProj * SizeBBZ * 2.0f;
+
+        float OffsetLength, OffsetLength1, OffsetLength2;
+        float OffsetWidth, OffsetWidth1, OffsetWidth2;
+        CVector MainVec, MainVecPerp;
+        CVector HigherPoint, LowerPoint;
+
+        if (TotalSizeX > TotalSizeY && TotalSizeX > TotalSizeZ)
+        {
+            MainVec = CVector(mat.xx, mat.yx, 0.0f);
+            HigherPoint = world_center + SizeBBX * MainVec;
+            LowerPoint = world_center - SizeBBX * MainVec;
+            MainVec.Normalise();
+
+            OffsetLength1 = SizeBBY * (MainVec.y * mat.yy + MainVec.x * mat.xy);
+            OffsetWidth1 = SizeBBY * (MainVec.x * mat.yy - MainVec.y * mat.xy);
+            OffsetLength2 = SizeBBZ * (MainVec.y * mat.yz + MainVec.x * mat.xz);
+            OffsetWidth2 = SizeBBZ * (MainVec.x * mat.yz - MainVec.y * mat.xz);
+        }
+        else if (TotalSizeY > TotalSizeZ)
+        {
+            MainVec = CVector(mat.xy, mat.yy, 0.0f);
+            HigherPoint = world_center + SizeBBY * MainVec;
+            LowerPoint = world_center - SizeBBY * MainVec;
+            MainVec.Normalise();
+
+            OffsetLength1 = SizeBBX * (MainVec.y * mat.yx + MainVec.x * mat.xx);
+            OffsetWidth1 = SizeBBX * (MainVec.x * mat.yx - MainVec.y * mat.xx);
+            OffsetLength2 = SizeBBZ * (MainVec.y * mat.yz + MainVec.x * mat.xz);
+            OffsetWidth2 = SizeBBZ * (MainVec.x * mat.yz - MainVec.y * mat.xz);
+        }
+        else
+        {
+            MainVec = CVector(mat.xz, mat.yz, 0.0f);
+            HigherPoint = world_center + SizeBBZ * MainVec;
+            LowerPoint = world_center - SizeBBZ * MainVec;
+            MainVec.Normalise();
+
+            OffsetLength1 = SizeBBX * (MainVec.y * mat.yx + MainVec.x * mat.xx);
+            OffsetWidth1 = SizeBBX * (MainVec.x * mat.yx - MainVec.y * mat.xx);
+            OffsetLength2 = SizeBBY * (MainVec.y * mat.yy + MainVec.x * mat.xy);
+            OffsetWidth2 = SizeBBY * (MainVec.x * mat.yy - MainVec.y * mat.xy);
+        }
+
+        // Accepted as the original's: class U, maintainer 2026-11-20 on #3296 (was FAKEMATCH #3005).
+        // Ahead of the ABS sums, where Android has it after them (228 bytes off); libGTASA has no row
+        // for it, and cl doesn't move a statement across the blocks each ABS's `jp` makes. After the sums, Set, member
+        // stores (either order), a declaration there or `+=` sums are all 224-228 off; in each arm, 781 or 2272
+        MainVecPerp = CVector(MainVec.y, -MainVec.x, 0.0f);
+
+        OffsetLength = ABS(OffsetLength1) + ABS(OffsetLength2);
+        OffsetWidth = ABS(OffsetWidth1) + ABS(OffsetWidth2);
+
+        corners[0] = HigherPoint + OffsetLength * MainVec - OffsetWidth * MainVecPerp;
+        corners[1] = LowerPoint - OffsetLength * MainVec - OffsetWidth * MainVecPerp;
+        corners[2] = LowerPoint - OffsetLength * MainVec + OffsetWidth * MainVecPerp;
+        corners[3] = HigherPoint + OffsetLength * MainVec + OffsetWidth * MainVecPerp;
+
+        corners[0].z = corners[1].z = corners[2].z = corners[3].z = fHeight;
+    }
+
+    return true;
+}
+
 void CPedGeometryAnalyser::ComputeEntityBoundingBoxPlanesUncachedAll(const float fHeight, CEntity &entity,
                                                                      CVector *out_normals, float *out_ds)
 {
@@ -358,6 +531,13 @@ bool CPedGeometryAnalyser::ComputeClosestSurfacePoint(const CVector &pos, const 
     }
 
     return bFoundPoint;
+}
+
+bool CPedGeometryAnalyser::GetIsLineOfSightClear(const CVector &vStart, const CVector &vTarget, CEntity &entity)
+{
+    CColLine line(vStart, vTarget);
+    return !CCollision::TestLineOfSight(line, entity.GetMatrix(), CModelInfo::GetColModel(entity.GetModelIndex()),
+                                        false, false);
 }
 
 int CPedGeometryAnalyser::IsWanderPathClear(const CVector &vStart, const CVector &vEnd, const float fMaxHeightChange,
@@ -546,186 +726,6 @@ int CPedGeometryAnalyser::ComputePedHitSide(const CPed &ped, const CVector &vHit
 void CPedGeometryAnalyser::ComputeEntityBoundingBoxCorners(const float fHeight, CEntity &entity, CVector *corners)
 {
     ComputeEntityBoundingBoxCornersUncached(fHeight, entity, corners);
-}
-
-bool CPedGeometryAnalyser::ComputeEntityBoundingBoxCornersUncached(const float fHeight, CEntity &entity,
-                                                                   CVector *corners)
-{
-    CVector bbmin, bbmax;
-    int i;
-
-    if (entity.GetType() == ENTITY_TYPE_BUILDING && entity.m_nFlags.bIsTempBuilding &&
-        g_interiorMan.GetBoundingBox(&entity, corners))
-    {
-        for (i = 0; i < 4; i++)
-            corners[i].z = fHeight;
-    }
-    else
-    {
-        const CMatrix &mat = entity.GetMatrix();
-        CColModel &colModel = CModelInfo::GetColModel(entity.GetModelIndex());
-        CCollisionData *pColData = colModel.GetCollisionData();
-
-        bool is_tall = ((colModel.GetBoundBox().m_vecMax.z - colModel.GetBoundBox().m_vecMin.z) > ms_EntityIsTall);
-
-        if (entity.GetType() != ENTITY_TYPE_OBJECT || pColData == NULL || !is_tall ||
-            (!pColData->m_nNoOfBoxes && !pColData->m_nNoOfSpheres))
-        {
-            bbmin = colModel.GetBoundBox().m_vecMin;
-            bbmax = colModel.GetBoundBox().m_vecMax;
-        }
-        else
-        {
-            // Accepted as the original's: class U, maintainer 2026-11-20 on #3296 (was FAKEMATCH #3005).
-            // The chained member stores only. The original stores the immediates straight into z, y,
-            // x, where Android copies CVector(FLT_MAX, ...) (2491 bytes off, here or after the declarations). The
-            // place is backed: libGTASA's DWARF has ped_base to i on 389-395 and the box loop on 396, so nothing
-            // follows the declarations, while 384-388 have no rows. Six separate stores in z, y, x order give the same
-            // bytes; x, y, z order or Set(FLT_MAX, ...) is 19 bytes off (the first store goes to x)
-            bbmin.x = bbmin.y = bbmin.z = FLT_MAX;
-            bbmax.x = bbmax.y = bbmax.z = -FLT_MAX;
-
-            float ped_base = fHeight - 1.0f;
-            float ped_top = fHeight + 1.0f;
-            CVector wld_min, wld_max;
-            CVector sphere_min, sphere_max;
-            int i;
-
-            for (i = 0; i < pColData->m_nNoOfBoxes; i++)
-            {
-                wld_min.FromMultiply(mat, pColData->m_pBoxArray[i].m_vecMin);
-                wld_max.FromMultiply(mat, pColData->m_pBoxArray[i].m_vecMax);
-
-                if (wld_min.z < ped_base && wld_max.z < ped_base)
-                    continue;
-                if (wld_min.z > ped_top && wld_max.z > ped_top)
-                    continue;
-
-                bbmin.x = CMaths::Min(bbmin.x, pColData->m_pBoxArray[i].m_vecMin.x);
-                bbmin.y = CMaths::Min(bbmin.y, pColData->m_pBoxArray[i].m_vecMin.y);
-                bbmin.z = CMaths::Min(bbmin.z, pColData->m_pBoxArray[i].m_vecMin.z);
-                bbmax.x = CMaths::Max(bbmax.x, pColData->m_pBoxArray[i].m_vecMax.x);
-                bbmax.y = CMaths::Max(bbmax.y, pColData->m_pBoxArray[i].m_vecMax.y);
-                bbmax.z = CMaths::Max(bbmax.z, pColData->m_pBoxArray[i].m_vecMax.z);
-            }
-
-            for (i = 0; i < pColData->m_nNoOfSpheres; i++)
-            {
-                sphere_min = pColData->m_pSphereArray[i].m_vecCentre;
-                sphere_min.x -= pColData->m_pSphereArray[i].m_fRadius;
-                sphere_min.y -= pColData->m_pSphereArray[i].m_fRadius;
-                sphere_min.z -= pColData->m_pSphereArray[i].m_fRadius;
-                sphere_max = pColData->m_pSphereArray[i].m_vecCentre;
-                sphere_max.x += pColData->m_pSphereArray[i].m_fRadius;
-                sphere_max.y += pColData->m_pSphereArray[i].m_fRadius;
-                sphere_max.z += pColData->m_pSphereArray[i].m_fRadius;
-
-                wld_min.FromMultiply(mat, sphere_min);
-                wld_max.FromMultiply(mat, sphere_max);
-
-                if (wld_min.z < ped_base && wld_max.z < ped_base)
-                    continue;
-                if (wld_min.z > ped_top && wld_max.z > ped_top)
-                    continue;
-
-                bbmin.x = CMaths::Min(bbmin.x, pColData->m_pSphereArray[i].m_vecCentre.x -
-                                                   pColData->m_pSphereArray[i].m_fRadius);
-                bbmin.y = CMaths::Min(bbmin.y, pColData->m_pSphereArray[i].m_vecCentre.y -
-                                                   pColData->m_pSphereArray[i].m_fRadius);
-                bbmin.z = CMaths::Min(bbmin.z, pColData->m_pSphereArray[i].m_vecCentre.z -
-                                                   pColData->m_pSphereArray[i].m_fRadius);
-                bbmax.x = CMaths::Max(bbmax.x, pColData->m_pSphereArray[i].m_vecCentre.x +
-                                                   pColData->m_pSphereArray[i].m_fRadius);
-                bbmax.y = CMaths::Max(bbmax.y, pColData->m_pSphereArray[i].m_vecCentre.y +
-                                                   pColData->m_pSphereArray[i].m_fRadius);
-                bbmax.z = CMaths::Max(bbmax.z, pColData->m_pSphereArray[i].m_vecCentre.z +
-                                                   pColData->m_pSphereArray[i].m_fRadius);
-            }
-        }
-
-        bbmin.x -= ms_fPedNominalRadius;
-        bbmin.y -= ms_fPedNominalRadius;
-        bbmin.z -= ms_fPedNominalRadius;
-        bbmax.x += ms_fPedNominalRadius;
-        bbmax.y += ms_fPedNominalRadius;
-        bbmax.z += ms_fPedNominalRadius;
-
-        float LengthXProj = (mat.xx * mat.xx + mat.yx * mat.yx);
-        float LengthYProj = (mat.xy * mat.xy + mat.yy * mat.yy);
-        float LengthZProj = (mat.xz * mat.xz + mat.yz * mat.yz);
-
-        float SizeBBX = (bbmax.x - bbmin.x) * 0.5f;
-        float SizeBBY = (bbmax.y - bbmin.y) * 0.5f;
-        float SizeBBZ = (bbmax.z - bbmin.z) * 0.5f;
-
-        CVector center = (bbmax + bbmin) * 0.5f;
-        CVector world_center;
-        world_center.FromMultiply(mat, center);
-
-        float TotalSizeX = LengthXProj * SizeBBX * 2.0f;
-        float TotalSizeY = LengthYProj * SizeBBY * 2.0f;
-        float TotalSizeZ = LengthZProj * SizeBBZ * 2.0f;
-
-        float OffsetLength, OffsetLength1, OffsetLength2;
-        float OffsetWidth, OffsetWidth1, OffsetWidth2;
-        CVector MainVec, MainVecPerp;
-        CVector HigherPoint, LowerPoint;
-
-        if (TotalSizeX > TotalSizeY && TotalSizeX > TotalSizeZ)
-        {
-            MainVec = CVector(mat.xx, mat.yx, 0.0f);
-            HigherPoint = world_center + SizeBBX * MainVec;
-            LowerPoint = world_center - SizeBBX * MainVec;
-            MainVec.Normalise();
-
-            OffsetLength1 = SizeBBY * (MainVec.y * mat.yy + MainVec.x * mat.xy);
-            OffsetWidth1 = SizeBBY * (MainVec.x * mat.yy - MainVec.y * mat.xy);
-            OffsetLength2 = SizeBBZ * (MainVec.y * mat.yz + MainVec.x * mat.xz);
-            OffsetWidth2 = SizeBBZ * (MainVec.x * mat.yz - MainVec.y * mat.xz);
-        }
-        else if (TotalSizeY > TotalSizeZ)
-        {
-            MainVec = CVector(mat.xy, mat.yy, 0.0f);
-            HigherPoint = world_center + SizeBBY * MainVec;
-            LowerPoint = world_center - SizeBBY * MainVec;
-            MainVec.Normalise();
-
-            OffsetLength1 = SizeBBX * (MainVec.y * mat.yx + MainVec.x * mat.xx);
-            OffsetWidth1 = SizeBBX * (MainVec.x * mat.yx - MainVec.y * mat.xx);
-            OffsetLength2 = SizeBBZ * (MainVec.y * mat.yz + MainVec.x * mat.xz);
-            OffsetWidth2 = SizeBBZ * (MainVec.x * mat.yz - MainVec.y * mat.xz);
-        }
-        else
-        {
-            MainVec = CVector(mat.xz, mat.yz, 0.0f);
-            HigherPoint = world_center + SizeBBZ * MainVec;
-            LowerPoint = world_center - SizeBBZ * MainVec;
-            MainVec.Normalise();
-
-            OffsetLength1 = SizeBBX * (MainVec.y * mat.yx + MainVec.x * mat.xx);
-            OffsetWidth1 = SizeBBX * (MainVec.x * mat.yx - MainVec.y * mat.xx);
-            OffsetLength2 = SizeBBY * (MainVec.y * mat.yy + MainVec.x * mat.xy);
-            OffsetWidth2 = SizeBBY * (MainVec.x * mat.yy - MainVec.y * mat.xy);
-        }
-
-        // Accepted as the original's: class U, maintainer 2026-11-20 on #3296 (was FAKEMATCH #3005).
-        // Ahead of the ABS sums, where Android has it after them (228 bytes off); libGTASA has no row
-        // for it, and cl doesn't move a statement across the blocks each ABS's `jp` makes. After the sums, Set, member
-        // stores (either order), a declaration there or `+=` sums are all 224-228 off; in each arm, 781 or 2272
-        MainVecPerp = CVector(MainVec.y, -MainVec.x, 0.0f);
-
-        OffsetLength = ABS(OffsetLength1) + ABS(OffsetLength2);
-        OffsetWidth = ABS(OffsetWidth1) + ABS(OffsetWidth2);
-
-        corners[0] = HigherPoint + OffsetLength * MainVec - OffsetWidth * MainVecPerp;
-        corners[1] = LowerPoint - OffsetLength * MainVec - OffsetWidth * MainVecPerp;
-        corners[2] = LowerPoint - OffsetLength * MainVec + OffsetWidth * MainVecPerp;
-        corners[3] = HigherPoint + OffsetLength * MainVec + OffsetWidth * MainVecPerp;
-
-        corners[0].z = corners[1].z = corners[2].z = corners[3].z = fHeight;
-    }
-
-    return true;
 }
 
 void CPedGeometryAnalyser::ComputeEntityBoundingBoxPlanes(const float fHeight, CEntity &entity, CVector *out_normals,

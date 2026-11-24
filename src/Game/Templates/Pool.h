@@ -16,7 +16,25 @@ protected:
     int32 m_nFreeIndex;
     bool m_bOwnsArrays;
     bool m_bDealWithNoMemory;
+    // The flag accessors come first, ahead of the inlines that call them. libGTASA's DWARF has them in the class
+    // (Pool.h:80, 81, 93, 97), and New, Delete, Init, Empty, SetNotFreeAt and the rest after it (197-424), so nothing
+    // in the original calls an inline defined further down. Below their callers, cl 13 would compile each caller, and
+    // every function using one (a pooled class's operator new or delete), at the end of the unit (#3750)
+    void SetIsFree(int32 index, bool bIsFree)
+    {
+        if (bIsFree)
+            m_aFlags[index] |= 0x80;
+        else
+            m_aFlags[index] &= ~0x80;
+    }
+    void SetReference(int32 index, int32 nReference)
+    {
+        m_aFlags[index] = (m_aFlags[index] & 0x80) | (nReference & 0x7f);
+    }
 public:
+    // the original has mov al, [flags + index]; shr al, 7 in every pool
+    bool GetIsFree(int32 index) { return m_aFlags[index] >> 7; }
+    int32 GetReference(int32 index) { return m_aFlags[index] & 0x7f; }
     CPool(const char *pName)
     {
         m_aStorage = NULL;
@@ -163,9 +181,6 @@ public:
     void CopyBackFromMem(UInt8 **, UInt8 **);
     void RemoveTempMem(UInt8 **, UInt8 **);
     T *GetSlot(int32 index);
-    // the original has mov al, [flags + index]; shr al, 7 in every pool
-    bool GetIsFree(int32 index) { return m_aFlags[index] >> 7; }
-    int32 GetReference(int32 index) { return m_aFlags[index] & 0x7f; }
     UInt8 GetFlags(int32);
     bool IsValidPtr(T *pPtr)
     {
@@ -179,18 +194,6 @@ public:
         return true;
     }
     void SetCanDealWithNoMemory(bool b) { m_bDealWithNoMemory = b; }
-protected:
-    void SetIsFree(int32 index, bool bIsFree)
-    {
-        if (bIsFree)
-            m_aFlags[index] |= 0x80;
-        else
-            m_aFlags[index] &= ~0x80;
-    }
-    void SetReference(int32 index, int32 nReference)
-    {
-        m_aFlags[index] = (m_aFlags[index] & 0x80) | (nReference & 0x7f);
-    }
 };
 
 // The original's GetSlot is an if/return (libGTASA's rows Pool.h:349 col 5 and 352, no inlined call in it), which

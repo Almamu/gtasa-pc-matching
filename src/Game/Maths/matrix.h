@@ -103,12 +103,8 @@ public:
         }
     }
 
-    void Translate(float tx, float ty, float tz)
-    {
-        this->tx += tx;
-        this->ty += ty;
-        this->tz += tz;
-    }
+    // inline, defined after the class (see below)
+    void Translate(float tx, float ty, float tz);
     void Translate(const CVector &v) { Translate(v.x, v.y, v.z); }
     void RotateX(float a);
     void RotateY(float a);
@@ -141,6 +137,16 @@ inline CMatrix &CMatrix::operator*=(const CMatrix &m)
 {
     *this = *this * m;
     return *this;
+}
+
+// after the class, where libGTASA's DWARF has it (matrix.h:242). The in-class Translate(const CVector &) calls it before
+// its body, so cl 13 compiles that one, and every caller, at the end of the unit (#3750: CQuadBike::PreRender waits in
+// the original)
+inline void CMatrix::Translate(float tx, float ty, float tz)
+{
+    this->tx += tx;
+    this->ty += ty;
+    this->tz += tz;
 }
 
 class CCompressedMatrixNotAligned

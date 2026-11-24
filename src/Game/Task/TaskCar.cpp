@@ -3005,6 +3005,48 @@ bool CTaskSimpleCarDrive::MakeAbortable(CPed *pPed, const int iPriority, const C
     return !m_bSetGettingInFlag;
 }
 
+bool CTaskSimpleCarSetTempAction::ProcessPed(CPed *pPed)
+{
+    if (!m_pTargetVehicle)
+    {
+        m_pTargetVehicle = pPed->m_pMyVehicle;
+        if (m_pTargetVehicle)
+            REGISTER_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
+    }
+    const bool b = CTaskSimpleCarDrive::ProcessPed(pPed);
+    if (b && m_pTargetVehicle)
+    {
+        m_pTargetVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
+        m_pTargetVehicle->AutoPilot.TempActionFinish = CTimer::GetTimeInMilliseconds();
+        return true;
+    }
+    if (m_pTargetVehicle && m_iAction)
+    {
+        m_pTargetVehicle->AutoPilot.TempAction = m_iAction;
+        m_pTargetVehicle->AutoPilot.TempActionFinish = CTimer::GetTimeInMilliseconds() + m_iTime;
+        m_iAction = CAutoPilot::TEMPACT_NONE;
+        return false;
+    }
+    if (m_pTargetVehicle && m_pTargetVehicle->AutoPilot.TempAction == CAutoPilot::TEMPACT_NONE)
+        return true;
+    return false;
+}
+
+AnimationId aTestAnimList[12] = {
+    ANIM_VEH_GETIN_FRONT_LHS,
+    ANIM_VEH_GETIN_FRONT_RHS,
+    ANIM_VEH_GETIN_REAR_LHS,
+    ANIM_VEH_GETIN_REAR_RHS,
+    ANIM_VEH_GETIN_WINDOW,
+    ANIM_VEH_CLOSE_INSIDE_FRONT_LHS,
+    ANIM_VEH_CLOSE_INSIDE_FRONT_RHS,
+    ANIM_VEH_CLOSE_INSIDE_REAR_LHS,
+    ANIM_VEH_CLOSE_INSIDE_REAR_RHS,
+    ANIM_VEH_SHUFFLE_LHS,
+    ANIM_VEH_SHUFFLE_RHS,
+    ANIM_VEH_CLOSE_DOOR_ROLLING,
+};
+
 bool CTaskSimpleCarDrive::ProcessPed(CPed *pPed)
 {
     bool8 playRadioAnim = AudioEngine.HasRadioRetuneJustStarted();
@@ -3212,21 +3254,6 @@ bool CTaskSimpleCarDrive::ProcessPed(CPed *pPed)
     }
     return false;
 }
-
-AnimationId aTestAnimList[12] = {
-    ANIM_VEH_GETIN_FRONT_LHS,
-    ANIM_VEH_GETIN_FRONT_RHS,
-    ANIM_VEH_GETIN_REAR_LHS,
-    ANIM_VEH_GETIN_REAR_RHS,
-    ANIM_VEH_GETIN_WINDOW,
-    ANIM_VEH_CLOSE_INSIDE_FRONT_LHS,
-    ANIM_VEH_CLOSE_INSIDE_FRONT_RHS,
-    ANIM_VEH_CLOSE_INSIDE_REAR_LHS,
-    ANIM_VEH_CLOSE_INSIDE_REAR_RHS,
-    ANIM_VEH_SHUFFLE_LHS,
-    ANIM_VEH_SHUFFLE_RHS,
-    ANIM_VEH_CLOSE_DOOR_ROLLING,
-};
 
 bool CTaskSimpleCarDrive::SetPedPosition(CPed *pPed)
 {
@@ -3743,33 +3770,6 @@ CTask *CTaskComplexCarDrive::ControlSubTask(CPed *pPed)
         break;
     }
     return pReturnTask;
-}
-
-bool CTaskSimpleCarSetTempAction::ProcessPed(CPed *pPed)
-{
-    if (!m_pTargetVehicle)
-    {
-        m_pTargetVehicle = pPed->m_pMyVehicle;
-        if (m_pTargetVehicle)
-            REGISTER_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
-    }
-    const bool b = CTaskSimpleCarDrive::ProcessPed(pPed);
-    if (b && m_pTargetVehicle)
-    {
-        m_pTargetVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
-        m_pTargetVehicle->AutoPilot.TempActionFinish = CTimer::GetTimeInMilliseconds();
-        return true;
-    }
-    if (m_pTargetVehicle && m_iAction)
-    {
-        m_pTargetVehicle->AutoPilot.TempAction = m_iAction;
-        m_pTargetVehicle->AutoPilot.TempActionFinish = CTimer::GetTimeInMilliseconds() + m_iTime;
-        m_iAction = CAutoPilot::TEMPACT_NONE;
-        return false;
-    }
-    if (m_pTargetVehicle && m_pTargetVehicle->AutoPilot.TempAction == CAutoPilot::TEMPACT_NONE)
-        return true;
-    return false;
 }
 
 CTask *CTaskComplexCarDrive::CreateSubTask(const int iSubTaskType, CPed *pPed) const
