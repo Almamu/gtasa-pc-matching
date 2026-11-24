@@ -32,16 +32,16 @@ one of these
 **What the in-class body costs (ivm, on #3962; no PR).** ivm tried it on main 92e7fa2d1: the body in-class in Camera.h,
 both file-local copies dropped. An unused in-class inline still costs its whole body in every unit that reads the
 header, whether the unit calls it or not. Turning the declaration (1) into an in-class body (3) moved every count key
-after the declaration (Camera.h:786 now) by +2. That held in every fragile unit that reads Camera.h: AEPedSpeech, carctrl 430050, gangwars,
-shopping, Camera's four, Init_overlay, EventHandler, PedGroup, TaskAttack, TaskPolice and train. In Stats 55a780 and
-ControllerConfig 52fe10 some keys moved +2 and some didn't, and both differed even at shift 0. crX's cwpredict gave
-every key's move right, in 23 of 23 functions. The full build was 16 bytes off, all of them in 443de0 (6), 51a740 (4),
-52fe10 (3) and 55a780 (3). Sprite.cpp's own copy at 70cdd0 wasn't the obstacle: try-func on Sprite.cpp and occlusion.cpp
-gave 0 failed. Camera would need a payment in -2..-14, +45 or +50..+61, and gangwars one in -2 or +1..+61. Camera.h has
-nothing unbacked left to take out, Android's extra Camera.h declarations come to about +10, and the includes only
-Android's Camera.cpp and ControllerConfig.cpp have are mobile headers, which never pay. So #3962 stays tagged until a
-backed payment turns up. The measurements are on #3962 and in `~/.cache/gtasa-pc/fm/ivm/`. The costs of other
-declarations are in
+after the declaration (Camera.h:786 now) by +2. That held in every fragile unit that reads Camera.h: AEPedSpeech,
+carctrl 430050, gangwars, shopping, Camera's four, Init_overlay, EventHandler, PedGroup, TaskAttack, TaskPolice and
+train. In Stats 55a780 and ControllerConfig 52fe10 some keys moved +2 and some didn't, and both differed even at
+shift 0. crX's cwpredict gave every key's move right, in 23 of 23 functions. The full build was 16 bytes off, all of them in
+443de0 (6), 51a740 (4), 52fe10 (3) and 55a780 (3). Sprite.cpp's own copy at 70cdd0 wasn't the obstacle: try-func on
+Sprite.cpp and occlusion.cpp gave 0 failed. Camera would need a payment in -2..-14, +45 or +50..+61, and gangwars one in
+-2 or +1..+61. Camera.h has nothing unbacked left to take out, Android's extra Camera.h declarations come to about +10,
+and the includes only Android's Camera.cpp and ControllerConfig.cpp have are mobile headers, which never pay. So #3962
+stays tagged until a backed payment turns up. The measurements are on #3962 and in `~/.cache/gtasa-pc/fm/ivm/`. The
+costs of other declarations are in
 [11-22-1158](2026-11-22-1158-what-each-declaration-costs-in-symbol-numbers-measured-so-cwpredict-counts-classes-enumerators-and-redeclarations-right.md).
 
 **Paid off (cam, #4054).** Camera's count room grew after #4043, and cam spent it here, closing #3962. The body is now

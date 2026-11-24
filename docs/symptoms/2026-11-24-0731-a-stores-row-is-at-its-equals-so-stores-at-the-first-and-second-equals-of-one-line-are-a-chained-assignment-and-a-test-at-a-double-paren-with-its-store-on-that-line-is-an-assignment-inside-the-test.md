@@ -33,8 +33,9 @@ Each row below was re-read:
   statements. `CAECollisionAudioEntity::GetCollisionSoundStatus` loads the status at 1079:59 and compares at :7
   (AECollisionAudioEntity.cpp:483).
 - **Statements on one line are layout.** Where the columns step by exactly one statement's width, the original just
-  wrote several statements on a line. `CMatrix::SetUnity` has rows at :5 and :27 on each of Matrix.cpp:216-219, 22
-  columns apart, which is two `rx = 0.0f; ` widths. sjc left these, and CClock::Update's if/else, as they are.
+  wrote several statements on a line. `CMatrix::SetUnity` has rows at :5 and :27 on each of lines 216 to 219 of
+  libGTASA's Matrix.cpp. They're 22 columns apart, which is two `rx = 0.0f; ` widths. sjc left these, and
+  CClock::Update's if/else, as they are.
 
 All of these are plain forms. Under the maintainer's 2026-11-24 "Readable is enough" ruling
 ([CONTRIBUTING.md](../../CONTRIBUTING.md)) they're ways to read what the original wrote, not reasons to tag. cl 13

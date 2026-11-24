@@ -15,12 +15,11 @@ and not as a constant (5), and the call site's `early` goes up by 3
 does nothing: cl propagates it as a constant first.
 
 `CPlayerPed::ProcessControl` (60ea90) had #1208's `else if (GetMoveState() != PEDMOVE_SPRINT)` in the move-state
-switch's default arm, after `if (GetMoveState() == PEDMOVE_RUN || GetMoveState() == PEDMOVE_SPRINT)`, so the test
-can't fail (PlayerPed.cpp:2688-2699 before the change). stw (#4064) made it a plain `else` and passed
-`float fRecoverRate = 1.0f;` to both `HandleSprintEnergy(false, ...)` calls, the default's and NONE's. stw's logging
-compile shows the default's call going from early=22, weighted=72 to early=25, weighted=78. That's above inlT=74 at
-the plain `else`'s frequency, so the call stays out of line and still merges with NONE's call, as in the original. The
-bytes are the same.
+switch's default arm, after `if (GetMoveState() == PEDMOVE_RUN || GetMoveState() == PEDMOVE_SPRINT)`, so the test can't
+fail. stw (#4064) made it a plain `else` and passed `float fRecoverRate = 1.0f;` to both `HandleSprintEnergy(false,
+...)` calls, the default's and NONE's. stw's logging compile shows the default's call going from early=22, weighted=72
+to early=25, weighted=78 (PlayerPed.cpp:2688-2705). That's above inlT=74 at the plain `else`'s frequency, so the call
+stays out of line and still merges with NONE's call, as in the original. The bytes are the same.
 
 **What one argument can't pay.** stw measured six more steering tags and left them:
 

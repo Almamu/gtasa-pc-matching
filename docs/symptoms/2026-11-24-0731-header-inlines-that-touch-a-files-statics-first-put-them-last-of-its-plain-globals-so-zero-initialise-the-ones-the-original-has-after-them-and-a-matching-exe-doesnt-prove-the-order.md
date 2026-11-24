@@ -17,15 +17,15 @@ come last of the plain globals. Zero-initialised globals come after the plain on
 Together they give any order where the touched statics sit just before the zero-initialised run.
 
 inl (#4063) moved `CGenericGameStorage::GetSlot`, `GetSlotPC`, `GetSlotFileNamePC` and `GetSlotSaveDatePC` into the
-class in GenericGameStorage.h, where libGTASA's DWARF declares them (GenericGameStorage.h:140 and 202-204), and dropped
-the copies in Frontend.cpp, PCSave.cpp and GenericGameStorage.cpp. That closes #3382. GenericGameStorage.h isn't in
-src/Game/precompiled.h, whose comment says why. The bodies touch `ms_Slots`, `ms_SlotFileName` and `ms_SlotSaveDate`
-first. The original's `.bss` (c15f60-c16f18) has `ms_SlotSaveDate` and `ms_SlotFileName` right after the four
-untouched plain globals, then 14 more, from Android's `SlotSaveDate` through `ms_Slots` to `ms_bLoading`. Those 14
-now have zero initialisers, in that order, as plain notes (the maintainer's class K for zero initialisers the `.bss`
-layout needs, #3296). Fewer don't work: every global after the touched ones has to follow them. The object's `.bss` is
-the original's order and size (0xfb8 bytes), and the original's copies 572eb0, 619020, 619030 and 618cf0 still match.
-No count-fragile unit reads the header.
+class in GenericGameStorage.h (GenericGameStorage.h:76-85), where libGTASA's DWARF declares them (its lines 140 and
+202-204), and dropped the copies in Frontend.cpp, PCSave.cpp and GenericGameStorage.cpp. That closes #3382.
+GenericGameStorage.h isn't in src/Game/precompiled.h, whose comment says why. The bodies touch `ms_Slots`,
+`ms_SlotFileName` and `ms_SlotSaveDate` first. The original's `.bss` (c15f60-c16f18) has `ms_SlotSaveDate` and
+`ms_SlotFileName` right after the four untouched plain globals, then 14 more, from Android's `SlotSaveDate` through
+`ms_Slots` to `ms_bLoading`. Those 14 now have zero initialisers, in that order (GenericGameStorage.cpp:29-52), as plain
+notes (the maintainer's class K for zero initialisers the `.bss` layout needs, #3296). Fewer don't work: every global
+after the touched ones has to follow them. The object's `.bss` is the original's order and size (0xfb8 bytes), and the
+original's copies 572eb0, 619020, 619030 and 618cf0 still match. No count-fragile unit reads the header.
 
 **A matching exe doesn't prove a `.bss` order.** unr (#4058) tried the same move without the initialisers. build.py
 still said `matches`, but `try-func.py --all` failed `C_PcSave::PopulateSlotInfo` (619140): its `ms_SlotSaveDate`
