@@ -191,11 +191,12 @@ uint8 CPed::IsPedHeadAbovePos(float fTestHeight)
 // ahead of vecImpact with no brackets. In the knocked-up arm the height the ped must rise to is kept in fVehicleTop and
 // the distance in fVehicleRear, where Android keeps them in fPedRelativeHeight and fVehicleFront: the original's stack
 // slots say so (docs/symptoms/2026-11-13-0726-a-local-*).
-// FAKEMATCH (#2518): one unused valued local (1 or 2 match); without it the run-over arm's distance loads its factors
-// the other way round. The knock-down arm's bAffectsPed is libGTASA's DWARF flag (declared in that arm's block, beside
-// event, with a location list of const 0 then const 1), as Android writes it; it doesn't pay for the pad (jnt2,
-// 2026-11-20: with it, 0 and 3-9 unused locals leave 4 bytes at +df8, 1 and 2 match; Android's `== true` test leaves 3
-// or 7 bytes at +bca whatever the count). The fScale statics are declared in the DWARF's order (741-744, as Android has
+// The share of the car's speed a run-over ped is carried with is a named constant at the top (fmb, 2026-11-24; was
+// FAKEMATCH #2518's unused valued local): one symbol more there (1 or 2 match), or the run-over arm's distance loads
+// its factors the other way round. The knock-down arm's bAffectsPed is libGTASA's DWARF flag (declared in that arm's
+// block, beside event, with a location list of const 0 then const 1), as Android writes it; it doesn't pay for the
+// count (jnt2, 2026-11-20: with it, 0 and 3-9 unused locals leave 4 bytes at +df8, 1 and 2 match; Android's `== true`
+// test leaves 3 or 7 bytes at +bca whatever the count). The fScale statics are declared in the DWARF's order (741-744, as Android has
 // them); same bytes, and without the pad still 4 off.
 // (inlop, 2026-11-16) libGTASA inlines Android's overloads at both products: operator*(float, const CVector &) at 746
 // (`DotProduct(...) * vecTrainMove`) and operator*(const CVector &, float) at 552 (`vecImpact * (...)`). Here the
@@ -204,7 +205,7 @@ uint8 CPed::IsPedHeadAbovePos(float fTestHeight)
 // (the scalars' scheduling), with or without the pad.
 void CPed::KillPedWithCar(CVehicle *pVehicle, float fImpulse, bool bAddAnims)
 {
-    Int32 nUnused = 0;
+    const float fCarriedSpeedMult = 0.9f;
     int nActiveTaskType = CTaskTypes::TASK_NONE;
     if (GetPedIntelligence()->GetTaskActiveSimplest())
         nActiveTaskType = GetPedIntelligence()->GetTaskActiveSimplest()->GetTaskType();
@@ -275,7 +276,7 @@ void CPed::KillPedWithCar(CVehicle *pVehicle, float fImpulse, bool bAddAnims)
         {
             nUDLR = 2;
             nHitType = WEAPONTYPE_RUNOVERBYCAR;
-            m_vecMoveSpeed = pVehicle->m_vecMoveSpeed * 0.9f;
+            m_vecMoveSpeed = pVehicle->m_vecMoveSpeed * fCarriedSpeedMult;
             m_vecMoveSpeed.z = 0.0f;
             if (dirOffset == 1 || dirOffset == 3)
                 dirOffset = 2;
@@ -300,7 +301,7 @@ void CPed::KillPedWithCar(CVehicle *pVehicle, float fImpulse, bool bAddAnims)
                     pVehicle->GetColModel().GetBoundBox().m_vecMax.y * 0.85f)
                 {
                     nHitType = WEAPONTYPE_RUNOVERBYCAR;
-                    m_vecMoveSpeed = pVehicle->m_vecMoveSpeed * 0.9f;
+                    m_vecMoveSpeed = pVehicle->m_vecMoveSpeed * fCarriedSpeedMult;
                     m_vecMoveSpeed.z = 0.0f;
                     if (dirOffset == 1 || dirOffset == 3)
                         dirOffset = 2;
@@ -379,7 +380,7 @@ void CPed::KillPedWithCar(CVehicle *pVehicle, float fImpulse, bool bAddAnims)
             {
                 nUDLR = 2;
                 nHitType = WEAPONTYPE_RUNOVERBYCAR;
-                m_vecMoveSpeed = pVehicle->m_vecMoveSpeed * 0.9f;
+                m_vecMoveSpeed = pVehicle->m_vecMoveSpeed * fCarriedSpeedMult;
                 m_vecMoveSpeed.z = 0.0f;
                 if (dirOffset == 1 || dirOffset == 3)
                     dirOffset = 2;
