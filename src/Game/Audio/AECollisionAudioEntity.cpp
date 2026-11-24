@@ -480,8 +480,7 @@ Int8 CAECollisionAudioEntity::GetCollisionSoundStatus(CEntity *pEntityA, CEntity
             (m_CollisionSoundList[CollisionIndex].pEntityA == pEntityB &&
              m_CollisionSoundList[CollisionIndex].pEntityB == pEntityA))
         {
-            SoundStatus = m_CollisionSoundList[CollisionIndex].SoundStatus;
-            if (SoundStatus == COLLISION_SOUND_LOOPING)
+            if ((SoundStatus = m_CollisionSoundList[CollisionIndex].SoundStatus) == COLLISION_SOUND_LOOPING)
                 break;
         }
     }
@@ -933,7 +932,8 @@ void CAECollisionAudioEntity::ReportCollision(CEntity *pEntityA, CEntity *pEntit
                 DotProduct(*pvNormal, pVehicle->GetMatrix().GetUp()) > 0.6f &&
                 pVehicle->GetVehicleType() != VEHICLE_TYPE_BMX)
             {
-                // FAKEMATCH (#3547): the original has a dead TRUE store (location list =1), but not here: libGTASA's
+                // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3547).
+                // the original has a dead TRUE store (location list =1), but not here: libGTASA's
                 // rows leave no line between the block's brace (122) and the inner if (123), and its =1 starts at
                 // 0x3938f0 (row 135, after the inner tests), where this place starts it at the block's top under r15c.
                 // Where the original has it is unknown (after the block starts it 6 bytes late); the place is ours

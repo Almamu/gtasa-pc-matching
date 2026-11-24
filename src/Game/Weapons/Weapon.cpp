@@ -925,7 +925,8 @@ bool CWeapon::TakePhotograph(CEntity *pEntity, CVector *cameraPos)
         pPed = pool.GetSlot(i);
         if (pPed)
         {
-            // FAKEMATCH (#1164): Android's (ped - camera).Magnitude() sums y*y first here
+            // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #1164).
+            // Android's (ped - camera).Magnitude() sums y*y first here
             CVector vecDist = pPed->GetPosition() - TheCamera.GetPosition();
             Distance = CMaths::Sqrt(vecDist.x * vecDist.x + vecDist.y * vecDist.y + vecDist.z * vecDist.z);
 
@@ -970,7 +971,8 @@ bool CWeapon::TakePhotograph(CEntity *pEntity, CVector *cameraPos)
         if (pObject)
         {
             ObjectCoors = pObject->GetPosition();
-            // FAKEMATCH (#3489): libGTASA's DWARF has no vecObjectCoors (Android's `CVector(ObjectCoors) - ...` is a
+            // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3489).
+            // libGTASA's DWARF has no vecObjectCoors (Android's `CVector(ObjectCoors) - ...` is a
             // temporary). The original copies the coordinates before it reads the camera's position: cl evaluates
             // operator-'s arguments right to left, so Android's temporary is copied after it (the code differs from
             // +358)
@@ -1184,7 +1186,8 @@ void CWeapon::DoDoomAiming(CEntity *pEntity, CVector *pShotOrigin, CVector *pSho
     float ShotDist, TargetDist, TargetZ;
     float HorizontalDist, VerticalDist;
 
-    // FAKEMATCH (#2011): the fRange local and the brackets round its lone Magnitude() call. The DWARF has no such
+    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2011).
+    // the fRange local and the brackets round its lone Magnitude() call. The DWARF has no such
     // local, and libGTASA's operator- and Magnitude are inlined at 2964, FindObjectsInRange's line, so the original
     // passes the length straight. Passed straight, with or without the brackets, cl 13 computes HorizontalDist's ty
     // product before the tx one and gives the matrix pointers other stack slots; through the local without the
@@ -1265,7 +1268,8 @@ void CWeapon::DoTankDoomAiming(CEntity *pTankEntity, CEntity *pDriverEntity, CVe
     FlatTarget = *pShotTarget;
     FlatTarget.z = 0.0f;
 
-    // FAKEMATCH (#2808): the DWARF has no vecShot, only ShotLength (Magnitude inlined once, at its own line)
+    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2808).
+    // the DWARF has no vecShot, only ShotLength (Magnitude inlined once, at its own line)
     CVector vecShot = *pShotTarget - *pShotOrigin;
 
     CWorld::FindObjectsInRange(*pShotOrigin, (*pShotTarget - *pShotOrigin).Magnitude(), true, &nNum, 15, ppResults,

@@ -1972,7 +1972,8 @@ void CHud::DrawCrossHairs()
                     CRect(f3rdPersonAimX - 1.0f, f3rdPersonAimY - 1.0f, f3rdPersonAimX + 1.0f, f3rdPersonAimY + 1.0f),
                     CRGBA(255, 255, 255, 255));
 
-            // FAKEMATCH (#2197, #1766): the brackets round SCREEN_SCALE_X/SCREEN_SCALE_Y here and in the next branch only move the
+            // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2197, #1766).
+            // the brackets round SCREEN_SCALE_X/SCREEN_SCALE_Y here and in the next branch only move the
             // scheduler's region breaks, and ch_pos_x/ch_pos_y subtract the size's expression where Android has
             // ch_size_x/ch_size_y (that keeps the size on the x87 stack after its store)
             float ch_size_x = (SCREEN_SCALE_X(64.0f)) * fScopeSizeMult;
@@ -2036,7 +2037,8 @@ void CHud::DrawCrossHairs()
                 {
                     fSizex = SCREEN_SCALE_X(256.0f);
                     fSizey = SCREEN_SCALE_Y(192.0f);
-                    // FAKEMATCH (#2197): zeroed in each arm, not once after them: cl merges the two copies, but
+                    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2197).
+                    // zeroed in each arm, not once after them: cl merges the two copies, but
                     // only after the frame is packed, and the original's frame has 7 references to each offset
                     fOffsetx = fOffsety = 0.0f;
                 }

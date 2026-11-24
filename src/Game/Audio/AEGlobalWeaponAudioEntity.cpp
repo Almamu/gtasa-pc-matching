@@ -242,7 +242,8 @@ void CAEGlobalWeaponAudioEntity::ServiceAmbientGunFire()
             {
                 m_pGunFirePhysical->SetType(ENTITY_TYPE_NOTINPOOLS);
                 AudioEngine.ReportWeaponEvent(AUDIO_EVENT_WEAPON_FIRE, Weapon, m_pGunFirePhysical);
-                if (--GunShots == 0)
+                GunShots--;
+                if (GunShots == 0)
                 {
                     if (CGeneral::GetRandomNumberInRange(0, 100) < 40)
                         PickAmbientGunFire(GunShots, Weapon, Delay);
