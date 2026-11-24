@@ -36,6 +36,26 @@
 #include "../FrontEnd/loadingscreen.h"
 #include "../Maths/Maths.h"
 
+// Invented names, as in AEAudioUtility.cpp: Android asks its OS layer for the time
+extern LARGE_INTEGER Frequency;
+extern uint64 StartTimeInMilliseconds;
+
+// Neither is in Android: PC sets the radio mode from this object (the asm's userTracksStuff, of
+// AEUserRadioTrackManager.cpp's class) and its function at 4f3330, which returns a byte of FrontEndMenuManager (the class
+// was unk_b6b970 here)
+class CUserTracksStuff
+{
+public:
+    int8 GetPlayMode();
+};
+extern CUserTracksStuff userTracksStuff;
+
+extern UInt32 gGlobalSpeechContextNextPlayTime[CONTEXT_GLOBAL_END];
+
+#define AUDIO_EVENT_VOLUMES_SIZE 45401
+
+signed char *CAEAudioEntity::m_pAudioEventVolumes;
+
 Int16 CAEAudioHardware::AllocateChannels(UInt16 NumChannels)
 {
     int ChannelsAllocated;
@@ -63,224 +83,6 @@ Int16 CAEAudioHardware::AllocateChannels(UInt16 NumChannels)
 
     return -1;
 }
-
-Bool8 CAECutsceneTrackManager::Initialise(int HardwareClientHandle)
-{
-    m_nHardwareClientHandle = HardwareClientHandle;
-    m_nCutsceneStatus = CUTSCENE_STOPPED;
-    m_bStartCutscenePlayback = false;
-    m_bManuallyPauseTrack = false;
-    m_RequestedSettings.TrackFlags = 0;
-    m_RequestedSettings.TrackID = -1;
-    m_RequestedSettings.PlayingTrackID = -1;
-    m_RequestedSettings.PlayTime = 0;
-    m_RequestedSettings.TrackLengthMs = 0;
-    return true;
-}
-
-Bool8 CAEAmbienceTrackManager::Initialise(int HardwareClientHandle)
-{
-    m_nHardwareClientHandle = HardwareClientHandle;
-    m_nAmbienceStatus = AMBIENCE_STOPPED;
-    m_fAmbienceVolume = -100.0f;
-    m_fAmbienceFrequencyScalingFactor = 1.0f;
-    m_RequestedSettings.TrackFlags = 3;  // looped (STREAM_FLAG_LOOP), and bit 1 as the radio's
-    m_RequestedSettings.TrackID = -1;
-    m_RequestedSettings.PlayingTrackID = -1;
-    return true;
-}
-
-void CAEPedAudioEntity::StaticInitialise()
-{
-    AEAudioHardware.LoadSoundBank(SND_BANK_FEET_GENERIC, SND_BANK_SLOT_FOOTSTEPS_GENERIC);
-    AEAudioHardware.LoadSoundBank(SND_BANK_GENRL_SWIMMING, SND_BANK_SLOT_SWIMMING);
-}
-
-void CAEVehicleAudioEntity::StaticInitialise()
-{
-    Int16 i;
-
-    for (i = 0; i < 10; i++)
-    {
-        s_DummyEngineSlots[i].BankId = -1;
-        s_DummyEngineSlots[i].NumberOfUsers = 0;
-    }
-
-    AEAudioHardware.LoadSoundBank(SND_BANK_GENRL_VEHICLE_GEN, SND_BANK_SLOT_VEHICLE_GEN);
-    AEAudioHardware.LoadSoundBank(SND_BANK_GENRL_APACHE_D, SND_BANK_SLOT_COP_HELI);
-    AEAudioHardware.LoadSoundBank(SND_BANK_GENRL_HORN, SND_BANK_SLOT_HORN_AND_SIREN);
-
-    s_pVehicleAudioSettingsForRadio = NULL;
-    s_pPlayerAttachedForRadio = NULL;
-    s_pPlayerDriver = NULL;
-    s_NextDummyEngineSlot = 0;
-    s_HelicoptorsDisabled = false;
-}
-
-void CAEExplosionAudioEntity::StaticInitialise()
-{
-    AEAudioHardware.LoadSoundBank(SND_BANK_GENRL_EXPLOSIONS, SND_BANK_SLOT_EXPLOSIONS);
-}
-
-void CAEWeatherAudioEntity::StaticInitialise()
-{
-    AEAudioHardware.LoadSoundBank(SND_BANK_GENRL_RAIN, SND_BANK_SLOT_WEATHER);
-}
-
-void CAEDoorAudioEntity::StaticInitialise()
-{
-    AEAudioHardware.LoadSoundBank(SND_BANK_GENRL_DOORS, SND_BANK_SLOT_DOORS);
-}
-
-void CAEFireAudioEntity::StaticInitialise()
-{
-    AEAudioHardware.LoadSoundBank(SND_BANK_GENRL_EXPLOSIONS, SND_BANK_SLOT_EXPLOSIONS);
-}
-
-void CAEWaterCannonAudioEntity::StaticInitialise()
-{
-}
-
-void CAEFrontendAudioEntity::Initialise()
-{
-    m_LastPickupEventFrame = 0;
-    m_LastPartMissionCompleteEventFrame = 0;
-    m_LastBulletPassEventFrame = 0;
-    m_BulletPassCount = 0;
-    m_BulletPassBank = SND_BANK_GENRL_BULLET_PASS_1;
-    m_nLastRetuneSoundID = -1;
-    m_nResprayStartTimeMs = 0;
-    m_nLastFrontendTimerCountTimeMs = 0;
-    m_bWakeupAmplifierEventTriggered = false;
-    m_pWakeupAmplifierSound = NULL;
-
-    AEAudioHardware.LoadSoundBank(SND_BANK_GENRL_FRONTEND_MENU, SND_BANK_SLOT_FRONTEND_MENU);
-    AEAudioHardware.LoadSoundBank(SND_BANK_GENRL_FRONTEND_GAME, SND_BANK_SLOT_FRONTEND_GAME);
-    AEAudioHardware.LoadSoundBank(SND_BANK_GENRL_BULLET_PASS_1, SND_BANK_SLOT_BULLET_PASS);
-
-    m_nLoadingTrackIndex = CAEAudioUtility::GetRandomNumberInRange(0, 3);
-    // the loading screen music borrows the collision and weapon slots
-    AEAudioHardware.LoadSound(SND_BANK_GENRL_LOADING, 2 * m_nLoadingTrackIndex, SND_BANK_SLOT_COLLISIONS);
-    AEAudioHardware.LoadSound(SND_BANK_GENRL_LOADING, 2 * m_nLoadingTrackIndex + 1, SND_BANK_SLOT_WEAPON_GEN);
-}
-
-void CAEScriptAudioEntity::Initialise()
-{
-    for (int i = 0; i < 4; i++)
-    {
-        m_MissionSlotSettings[i].AudioEvent = -1;
-        m_MissionSlotSettings[i].BankID = -1;
-        m_MissionSlotSettings[i].SoundID = -1;
-        m_MissionSlotSettings[i].vAudioPosition = CVector(-1000.0f, -1000.0f, -1000.0f);
-        m_MissionSlotSettings[i].pAttachedPhysical = NULL;
-        m_MissionSlotSettings[i].pSound = NULL;
-    }
-}
-
-void CAECollisionAudioEntity::Initialise()
-{
-    int i;
-
-    m_nActiveCollisionSounds = 0;
-    for (i = 0; i < 300; i++)
-    {
-        m_CollisionSoundList[i].pEntityA = NULL;
-        m_CollisionSoundList[i].pEntityB = NULL;
-        m_CollisionSoundList[i].SurfaceA = AE_SURFACE_TYPE_LAST;
-        m_CollisionSoundList[i].SurfaceB = AE_SURFACE_TYPE_LAST;
-        m_CollisionSoundList[i].pSound = NULL;
-        m_CollisionSoundList[i].SoundStatus = COLLISION_SOUND_INACTIVE;
-        m_CollisionSoundList[i].LoopStopTimeMs = 0;
-    }
-
-    for (i = 0; i < AE_SURFACE_TYPE_LAST; i++)
-        m_CollisionSoundIDHistory[i] = -1;
-    m_nLastBulletHitSoundID = -1;
-}
-
-void CAEPoliceScannerAudioEntity::StaticInitialise()
-{
-    s_NextNewScannerDialogueTime = 0;
-    s_bScannerDisabled = false;
-    s_nScannerPlaybackState = 0;
-    s_pPSControlling = NULL;
-    s_pCurrentSlots = NULL;
-    s_fVolumeOffset = 0.0f;
-}
-
-Bool8 CAESoundManager::Initialise()
-{
-    UInt16 AvailableChannels;
-    Int16 i;
-
-    AvailableChannels = AEAudioHardware.GetNumAvailableChannels();
-    if (AvailableChannels <= 10)
-        return false;
-
-    m_AllocatedPhysicalChannels = AvailableChannels < MAX_VIRTUAL_SOUNDS ? AvailableChannels : MAX_VIRTUAL_SOUNDS;
-    m_AudioHardwareHandle = AEAudioHardware.AllocateChannels(m_AllocatedPhysicalChannels);
-    if (m_AudioHardwareHandle == -1)
-        return false;
-
-    m_PhysicallyPlayingSoundList = new CAEPhysicallyPlayingSound[m_AllocatedPhysicalChannels];
-    m_ChannelPosition = new Int16[m_AllocatedPhysicalChannels];
-    m_PrioritisedSoundList = new tSoundReference[m_AllocatedPhysicalChannels];
-
-    for (i = 0; i < MAX_VIRTUAL_SOUNDS; i++)
-    {
-        m_VirtuallyPlayingSoundList[i].SetCurrentlyInUse(false);
-        m_VirtuallyPlayingSoundList[i].SetPhysicallyPlaying(false);
-    }
-
-    for (i = 0; i < m_AllocatedPhysicalChannels; i++)
-        m_PhysicallyPlayingSoundList[i].SetSoundReference(-1);
-
-    m_TimeLastCalled = CTimer::GetTimeInMilliseconds();
-    m_GamePausedLastFrame = false;
-    m_TimeLastCalledUnpaused = 0;
-    m_bManualPause = false;
-
-    printf("Initialised SoundManager\n");
-
-    return true;
-}
-
-// Invented names, as in AEAudioUtility.cpp: Android asks its OS layer for the time
-extern LARGE_INTEGER Frequency;
-extern uint64 StartTimeInMilliseconds;
-
-void CAEAudioUtility::StaticInitialise()
-{
-    Int16 i;
-
-    m_sfLogLookup[0][0] = 0.0f;
-    m_sfLogLookup[0][1] = -100.0f;
-    m_sfLogLookup[1][0] = 0.00001f;
-    m_sfLogLookup[1][1] = -100.0f;
-
-    for (i = 2; i < 50; i++)
-    {
-        float fRatio = 10.0f / CMaths::Pow(1.2f, 49 - i);
-        m_sfLogLookup[i][0] = fRatio;
-        m_sfLogLookup[1][1] = CMaths::Log10(fRatio);
-    }
-
-    // PC times the audio with the performance counter
-    if (!QueryPerformanceFrequency(&Frequency))
-        GetLastError();
-    StartTimeInMilliseconds = 0;
-    StartTimeInMilliseconds = GetCurrentTimeInMilliseconds();
-}
-
-// Neither is in Android: PC sets the radio mode from this object (the asm's userTracksStuff, of
-// AEUserRadioTrackManager.cpp's class) and its function at 4f3330, which returns a byte of FrontEndMenuManager (the class
-// was unk_b6b970 here)
-class CUserTracksStuff
-{
-public:
-    int8 GetPlayMode();
-};
-extern CUserTracksStuff userTracksStuff;
 
 Bool8 CAERadioTrackManager::Initialise(int HardwareClientHandle)
 {
@@ -395,7 +197,97 @@ Bool8 CAERadioTrackManager::Initialise(int HardwareClientHandle)
     return true;
 }
 
-extern UInt32 gGlobalSpeechContextNextPlayTime[CONTEXT_GLOBAL_END];
+Bool8 CAECutsceneTrackManager::Initialise(int HardwareClientHandle)
+{
+    m_nHardwareClientHandle = HardwareClientHandle;
+    m_nCutsceneStatus = CUTSCENE_STOPPED;
+    m_bStartCutscenePlayback = false;
+    m_bManuallyPauseTrack = false;
+    m_RequestedSettings.TrackFlags = 0;
+    m_RequestedSettings.TrackID = -1;
+    m_RequestedSettings.PlayingTrackID = -1;
+    m_RequestedSettings.PlayTime = 0;
+    m_RequestedSettings.TrackLengthMs = 0;
+    return true;
+}
+
+Bool8 CAEAmbienceTrackManager::Initialise(int HardwareClientHandle)
+{
+    m_nHardwareClientHandle = HardwareClientHandle;
+    m_nAmbienceStatus = AMBIENCE_STOPPED;
+    m_fAmbienceVolume = -100.0f;
+    m_fAmbienceFrequencyScalingFactor = 1.0f;
+    m_RequestedSettings.TrackFlags = 3;  // looped (STREAM_FLAG_LOOP), and bit 1 as the radio's
+    m_RequestedSettings.TrackID = -1;
+    m_RequestedSettings.PlayingTrackID = -1;
+    return true;
+}
+
+Bool8 CAESoundManager::Initialise()
+{
+    UInt16 AvailableChannels;
+    Int16 i;
+
+    AvailableChannels = AEAudioHardware.GetNumAvailableChannels();
+    if (AvailableChannels <= 10)
+        return false;
+
+    m_AllocatedPhysicalChannels = AvailableChannels < MAX_VIRTUAL_SOUNDS ? AvailableChannels : MAX_VIRTUAL_SOUNDS;
+    m_AudioHardwareHandle = AEAudioHardware.AllocateChannels(m_AllocatedPhysicalChannels);
+    if (m_AudioHardwareHandle == -1)
+        return false;
+
+    m_PhysicallyPlayingSoundList = new CAEPhysicallyPlayingSound[m_AllocatedPhysicalChannels];
+    m_ChannelPosition = new Int16[m_AllocatedPhysicalChannels];
+    m_PrioritisedSoundList = new tSoundReference[m_AllocatedPhysicalChannels];
+
+    for (i = 0; i < MAX_VIRTUAL_SOUNDS; i++)
+    {
+        m_VirtuallyPlayingSoundList[i].SetCurrentlyInUse(false);
+        m_VirtuallyPlayingSoundList[i].SetPhysicallyPlaying(false);
+    }
+
+    for (i = 0; i < m_AllocatedPhysicalChannels; i++)
+        m_PhysicallyPlayingSoundList[i].SetSoundReference(-1);
+
+    m_TimeLastCalled = CTimer::GetTimeInMilliseconds();
+    m_GamePausedLastFrame = false;
+    m_TimeLastCalledUnpaused = 0;
+    m_bManualPause = false;
+
+    printf("Initialised SoundManager\n");
+
+    return true;
+}
+
+void CAEAudioUtility::StaticInitialise()
+{
+    Int16 i;
+
+    m_sfLogLookup[0][0] = 0.0f;
+    m_sfLogLookup[0][1] = -100.0f;
+    m_sfLogLookup[1][0] = 0.00001f;
+    m_sfLogLookup[1][1] = -100.0f;
+
+    for (i = 2; i < 50; i++)
+    {
+        float fRatio = 10.0f / CMaths::Pow(1.2f, 49 - i);
+        m_sfLogLookup[i][0] = fRatio;
+        m_sfLogLookup[1][1] = CMaths::Log10(fRatio);
+    }
+
+    // PC times the audio with the performance counter
+    if (!QueryPerformanceFrequency(&Frequency))
+        GetLastError();
+    StartTimeInMilliseconds = 0;
+    StartTimeInMilliseconds = GetCurrentTimeInMilliseconds();
+}
+
+void CAEPedAudioEntity::StaticInitialise()
+{
+    AEAudioHardware.LoadSoundBank(SND_BANK_FEET_GENERIC, SND_BANK_SLOT_FOOTSTEPS_GENERIC);
+    AEAudioHardware.LoadSoundBank(SND_BANK_GENRL_SWIMMING, SND_BANK_SLOT_SWIMMING);
+}
 
 void CAEPedSpeechAudioEntity::StaticInitialise()
 {
@@ -440,9 +332,117 @@ void CAEPedSpeechAudioEntity::StaticInitialise()
     s_nCJWellDressed = -1;
 }
 
-#define AUDIO_EVENT_VOLUMES_SIZE 45401
+void CAEVehicleAudioEntity::StaticInitialise()
+{
+    Int16 i;
 
-signed char *CAEAudioEntity::m_pAudioEventVolumes;
+    for (i = 0; i < 10; i++)
+    {
+        s_DummyEngineSlots[i].BankId = -1;
+        s_DummyEngineSlots[i].NumberOfUsers = 0;
+    }
+
+    AEAudioHardware.LoadSoundBank(SND_BANK_GENRL_VEHICLE_GEN, SND_BANK_SLOT_VEHICLE_GEN);
+    AEAudioHardware.LoadSoundBank(SND_BANK_GENRL_APACHE_D, SND_BANK_SLOT_COP_HELI);
+    AEAudioHardware.LoadSoundBank(SND_BANK_GENRL_HORN, SND_BANK_SLOT_HORN_AND_SIREN);
+
+    s_pVehicleAudioSettingsForRadio = NULL;
+    s_pPlayerAttachedForRadio = NULL;
+    s_pPlayerDriver = NULL;
+    s_NextDummyEngineSlot = 0;
+    s_HelicoptorsDisabled = false;
+}
+
+void CAEExplosionAudioEntity::StaticInitialise()
+{
+    AEAudioHardware.LoadSoundBank(SND_BANK_GENRL_EXPLOSIONS, SND_BANK_SLOT_EXPLOSIONS);
+}
+
+void CAEWeatherAudioEntity::StaticInitialise()
+{
+    AEAudioHardware.LoadSoundBank(SND_BANK_GENRL_RAIN, SND_BANK_SLOT_WEATHER);
+}
+
+void CAEDoorAudioEntity::StaticInitialise()
+{
+    AEAudioHardware.LoadSoundBank(SND_BANK_GENRL_DOORS, SND_BANK_SLOT_DOORS);
+}
+
+void CAEFireAudioEntity::StaticInitialise()
+{
+    AEAudioHardware.LoadSoundBank(SND_BANK_GENRL_EXPLOSIONS, SND_BANK_SLOT_EXPLOSIONS);
+}
+
+void CAEWaterCannonAudioEntity::StaticInitialise()
+{
+}
+
+void CAEFrontendAudioEntity::Initialise()
+{
+    m_LastPickupEventFrame = 0;
+    m_LastPartMissionCompleteEventFrame = 0;
+    m_LastBulletPassEventFrame = 0;
+    m_BulletPassCount = 0;
+    m_BulletPassBank = SND_BANK_GENRL_BULLET_PASS_1;
+    m_nLastRetuneSoundID = -1;
+    m_nResprayStartTimeMs = 0;
+    m_nLastFrontendTimerCountTimeMs = 0;
+    m_bWakeupAmplifierEventTriggered = false;
+    m_pWakeupAmplifierSound = NULL;
+
+    AEAudioHardware.LoadSoundBank(SND_BANK_GENRL_FRONTEND_MENU, SND_BANK_SLOT_FRONTEND_MENU);
+    AEAudioHardware.LoadSoundBank(SND_BANK_GENRL_FRONTEND_GAME, SND_BANK_SLOT_FRONTEND_GAME);
+    AEAudioHardware.LoadSoundBank(SND_BANK_GENRL_BULLET_PASS_1, SND_BANK_SLOT_BULLET_PASS);
+
+    m_nLoadingTrackIndex = CAEAudioUtility::GetRandomNumberInRange(0, 3);
+    // the loading screen music borrows the collision and weapon slots
+    AEAudioHardware.LoadSound(SND_BANK_GENRL_LOADING, 2 * m_nLoadingTrackIndex, SND_BANK_SLOT_COLLISIONS);
+    AEAudioHardware.LoadSound(SND_BANK_GENRL_LOADING, 2 * m_nLoadingTrackIndex + 1, SND_BANK_SLOT_WEAPON_GEN);
+}
+
+void CAEScriptAudioEntity::Initialise()
+{
+    for (int i = 0; i < 4; i++)
+    {
+        m_MissionSlotSettings[i].AudioEvent = -1;
+        m_MissionSlotSettings[i].BankID = -1;
+        m_MissionSlotSettings[i].SoundID = -1;
+        m_MissionSlotSettings[i].vAudioPosition = CVector(-1000.0f, -1000.0f, -1000.0f);
+        m_MissionSlotSettings[i].pAttachedPhysical = NULL;
+        m_MissionSlotSettings[i].pSound = NULL;
+    }
+}
+
+void CAECollisionAudioEntity::Initialise()
+{
+    int i;
+
+    m_nActiveCollisionSounds = 0;
+    for (i = 0; i < 300; i++)
+    {
+        m_CollisionSoundList[i].pEntityA = NULL;
+        m_CollisionSoundList[i].pEntityB = NULL;
+        m_CollisionSoundList[i].SurfaceA = AE_SURFACE_TYPE_LAST;
+        m_CollisionSoundList[i].SurfaceB = AE_SURFACE_TYPE_LAST;
+        m_CollisionSoundList[i].pSound = NULL;
+        m_CollisionSoundList[i].SoundStatus = COLLISION_SOUND_INACTIVE;
+        m_CollisionSoundList[i].LoopStopTimeMs = 0;
+    }
+
+    for (i = 0; i < AE_SURFACE_TYPE_LAST; i++)
+        m_CollisionSoundIDHistory[i] = -1;
+    m_nLastBulletHitSoundID = -1;
+}
+
+void CAEPoliceScannerAudioEntity::StaticInitialise()
+{
+    s_NextNewScannerDialogueTime = 0;
+    s_bScannerDisabled = false;
+    s_nScannerPlaybackState = 0;
+    s_pPSControlling = NULL;
+    s_pCurrentSlots = NULL;
+    s_fVolumeOffset = 0.0f;
+}
 
 // The handle is an int, as Android has it; AllocateChannels' early return and the cutscene manager's TrackFlags
 // stored before TrackID give their inlined copies the original's layout and order.

@@ -321,6 +321,8 @@ void CBike::SetModelIndex(uint32 index)
 
 void CBike::SetupModelNodes()
 {
+    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex());  // unused: libGTASA's DWARF declares it here, with no location
+
     for (int32 i = 0; i < MAX_BIKE_NODES; i++)
         m_aBikeNodes[i] = NULL;
     CClumpModelInfo::FillFrameArray((RpClump *)m_pRwObject, m_aBikeNodes);
@@ -2759,6 +2761,7 @@ Bool8 CBike::GetAllWheelsOffGround()
 
 void CBike::DebugCode()
 {
+    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(m_nModelIndex);  // unused: libGTASA's DWARF declares it here, with no location
 }
 
 void CBike::BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene)
@@ -2825,7 +2828,8 @@ bool CBike::SetUpWheelColModel(CColModel *pColModel)
         if (pFrame == pParentFrame)
             pFrame = NULL;
     }
-    pColData->m_pSphereArray[0].Set(pModelInfo->m_wheelScale * 0.5f, tempNodeMatrx.pos, SURFACE_TYPE_RUBBER, COLPOINT_PIECETYPE_FRONTLEFTWHEEL, 255);
+    // 0.5f first: libGTASA's multiply is four columns into the argument (4901:38, 4915:38)
+    pColData->m_pSphereArray[0].Set(0.5f * pModelInfo->m_wheelScale, tempNodeMatrx.pos, SURFACE_TYPE_RUBBER, COLPOINT_PIECETYPE_FRONTLEFTWHEEL, 255);
 
     pFrame = m_aBikeNodes[BIKE_WHEEL_R];
 
@@ -2838,7 +2842,7 @@ bool CBike::SetUpWheelColModel(CColModel *pColModel)
         if (pFrame == pParentFrame)
             pFrame = NULL;
     }
-    pColData->m_pSphereArray[1].Set(pModelInfo->m_wheelScaleRear * 0.5f, tempNodeMatrx.pos, SURFACE_TYPE_RUBBER, COLPOINT_PIECETYPE_REARLEFTWHEEL, 255);
+    pColData->m_pSphereArray[1].Set(0.5f * pModelInfo->m_wheelScaleRear, tempNodeMatrx.pos, SURFACE_TYPE_RUBBER, COLPOINT_PIECETYPE_REARLEFTWHEEL, 255);
     pColData->m_nNoOfSpheres = 2;
     return true;
 }

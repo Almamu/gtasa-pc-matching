@@ -3,6 +3,12 @@
 #include "AEStreamingChannel.h"
 #include "AudioTracks.h"
 #include "../Core/Timer.h"
+// for MIN_HORIZONTAL_ACCEL and handling.cfg's units, which the original's file works out at startup (84c430-84c4d0,
+// ahead of its own initialiser): in every section the original has their initialisers, .rdata (85f0b0), .CRT$XCU
+// entries (8a46a0) and .bss (b612c0) between AECollisionAudioEntity.cpp's and this file's own, where LINK puts this
+// object's. Android's file includes neither
+#include "../Core/Camera.h"
+#include "../Vehicles/handlingMgr.h"
 
 // from the DWARF (AECutsceneTrackManager.cpp:24): the cutscene track's one channel
 enum eCutsceneStreams

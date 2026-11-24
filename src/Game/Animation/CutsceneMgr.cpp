@@ -184,6 +184,8 @@ void CCutsceneMgr::Shutdown()
 
 void CCutsceneMgr::LoadCutsceneData(const char *pName)
 {
+    int32 cutsceneImageId;  // unused: libGTASA's DWARF declares it here, with no location
+
     BuildCutscenePlayer();
 
     if (ms_pCutsceneDir->IsEmpty())
