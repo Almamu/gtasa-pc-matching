@@ -817,11 +817,6 @@ bool ProcessDiscCollision(CColPoint &tempTriCol, const CMatrix &matBA, const CCo
         // the radius squared as a product (Android's CMaths::Sqr there): Sqr's argument temporaries are assigned ahead of
         // the expression, in argument order, and the x87 stack loads them in that order, so only the differences may
         // be Sqr's arguments for the original's dy, dx, radius loads (#957)
-        // FAKEMATCH (#3818): libGTASA has no Sqr records here; its rows (24:27/37, 25:4/21/38/55) are written-out
-        // products of 14-column operands, which an r15c splice of `vecTempColPt.x -= disk.m_vecCentre.x;` and
-        // `.y -= ...` lines then `disk.m_fRadius * disk.m_fRadius` / `- vecTempColPt.y * vecTempColPt.y -
-        // vecTempColPt.x * vecTempColPt.x;` reproduces byte for byte. Under cl 13 that changes 182 bytes, and products
-        // of the differences change 26 (the radius loads first)
         fWheelOffsetCalc = disk.m_fRadius * disk.m_fRadius - CMaths::Sqr(vecTempColPt.y - disk.m_vecCentre.y) -
                            CMaths::Sqr(vecTempColPt.x - disk.m_vecCentre.x);
         fWheelOffsetCalc = vecTempColPt.z + CMaths::Sqrt(fWheelOffsetCalc);
