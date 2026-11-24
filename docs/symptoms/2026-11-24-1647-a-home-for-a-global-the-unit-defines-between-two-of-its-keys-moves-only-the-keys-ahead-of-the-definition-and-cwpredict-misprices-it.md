@@ -14,13 +14,13 @@ extern and the definition together cost what the definition did. The keys betwee
 A copy of a declaration in the unit that a home header replaces works the same way, as its number moves earlier
 (cmk, #4095; xpr found the extern half on #4086,
 [11-24-1405](2026-11-24-1405-two-fragile-functions-whose-keys-move-together-can-want-disjoint-windows-so-write-each-window-as-a-range-of-one-keys-number-and-solve-for-the-payment.md)).
-In Camera.cpp, gHandShaker is at Camera.cpp:106, gHCM at Camera.cpp:7506 and persistantLampPostPosBirdy at
-Camera.cpp:8163. These moves were measured with il-dump:
+In Camera.cpp, gHandShaker is at Camera.cpp:106, gHCM at Camera.cpp:7507 and persistantLampPostPosBirdy at
+Camera.cpp:8164. These moves were measured with il-dump:
 
 | move | in Camera.cpp | gHandShaker | gHCM, persistant |
 |---|---|---|---|
 | Camera.h externs of gPlayerPedVisible, gbCineyCamMessageDisplayed, gAllowScriptedFixedCameraCollision, gbCineyCamProcessedOnFrame | defined at Camera.cpp:220, 221, 233, 296 | +4 | 0 |
-| AnimManagerData.h's ConvertPedNode2BoneTag | its copy at Camera.cpp:7234 | +2 | 0 |
+| AnimManagerData.h's ConvertPedNode2BoneTag | its copy, gone since #4098 | +2 | 0 |
 | Globals.h, for gbBigWhiteDebugLightSwitchedOn | its extern at Camera.cpp:428 | +3 | +2 |
 | Camera.h externs of gbFirstPersonRunThisFrame, gCurCamColVars, gCurDistForCam | ahead of gHandShaker: an extern each at Camera.cpp:93-94, a definition at 105 | 0 | 0 |
 
@@ -34,3 +34,16 @@ define them: handlingMgr.h's VehicleNames, Automobile.h's TOWTRUCK_HOIST_DOWN_LI
 DAMAGE_THESHOLD. So il-dump each move on the units that matter, before and after:
 `tools/il-dump.py src/Game/Core/Camera.cpp --grep 'gHCM@|gHandShaker@|persistantLampPostPosBirdy'`. cmk's
 `~/.cache/gtasa-pc/fm/cmk/meas.py` does it for every fragile unit at once.
+
+**Paying a split with backed symbols between the two keys (cmk2, #4098).** ConvertPedNode2BoneTag's home (+2 on
+gHandShaker alone) landed in the next round. It was paid by two DWARF locals that Camera.cpp's functions between
+gHandShaker and persistantLampPostPosBirdy lacked, each +1 on gHCM and persistant and 0 on gHandShaker: M16_1stPerson's
+`bZoomIn` (Camera.cpp:3401, 3409) and ProcessDWBustedCam1's `bustedDWFOV2` (Camera.cpp:4082)
+([11-20-0716](2026-11-20-0716-what-a-dwarf-function-local-static-costs-under-cl-13.md)). With the three externs of
+globals defined ahead of gHandShaker and Init_overlay.cpp's five homes, the keys went from gHCM 9 and gHandShaker =
+persistant = 33 to gHCM 16 and both 40 (Camera.cpp:465-472). aud51 (#4100) checked both locals as honest: each is the
+DWARF's name, holding the value its name says where that expression is. Camera.h's four externs (+4 on gHandShaker only)
+and Globals.h (+3/+2) are still tagged. They need 4 more backed symbols between the keys, and gHCM, at 16 of its 7..19
+window, leaves room for 3. The rest of the DWARF's locals there are mobile-only or change bytes. The only DWARF-only
+declaration left is the file static `CamModeToRestore` (the DWARF's 8959, no location), which nothing uses, so it
+doesn't count as an honest payment. EventHandler no longer blocks them: with #4098's set it has room to +54.

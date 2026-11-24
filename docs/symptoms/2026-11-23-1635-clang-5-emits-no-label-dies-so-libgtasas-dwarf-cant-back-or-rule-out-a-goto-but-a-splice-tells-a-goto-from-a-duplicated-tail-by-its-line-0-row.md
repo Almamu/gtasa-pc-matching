@@ -27,11 +27,11 @@ settled by libGTASA's rows and PC's bytes:
   fld/fadd/fstp and is 14 bytes longer (Events.cpp:3198-3213). In `CFileLoader::LoadScene` (5b8700), Android has
   `case LOADING_IGNORE: goto done;`, which puts that case in the jump table. PC's table starts at LOADING_INSTANCES
   (`lea ecx, [esi-2]` at 5b8916), and IGNORE is tested after the switch (`cmp esi, 1` at 5b8a09). Android's form is
-  105 bytes off (FileLoader_overlay.cpp:2626-2629). aud36 (#3969) re-ran that trial and got the same: 5b8700 is 105
+  105 bytes off (FileLoader_overlay.cpp:2622-2625). aud36 (#3969) re-ran that trial and got the same: 5b8700 is 105
   bytes off from +0x2e, 0x3c0 bytes against 0x3d0.
 - **PC-only code has no evidence either way.** `RestorePedAnimations` (45b4d0, replay.cpp) has no libGTASA copy, so
   nothing backed its `goto partial;`, which came from #1069's by-offset draft. lbl replaced it with `else pAnim =
-  NULL;`, which gives the same bytes because cl threads the NULL into the `if (pAnim)` test (replay.cpp:305). That form
+  NULL;`, which gives the same bytes because cl threads the NULL into the `if (pAnim)` test (replay.cpp:298). That form
   is no better backed than the goto, but it has no label. lbl had found no Steam pair. aud36 (#3969) found Steam's
   copy by hand at 45fb50, next to the pair of 45b730 (Steam's 45fdc0), and VC10 gives Steam's bytes for both forms. So
   even that weak evidence can't choose, and the change stays.

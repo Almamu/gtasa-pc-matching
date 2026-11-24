@@ -20,7 +20,7 @@ an r15c splice of each gave libGTASA's records:
 - `CEvent::CalcSoundLevelIncrement` (4ac050, Events.cpp:156-158): `CMaths::Pow` at 119 and 120 and `CMaths::Log10` at
   122, one record a line, which is our three statements. Android's one-statement text puts them all on one line.
   `powf`/`log10f` give no records.
-- `CRenderer::ShouldModelBeStreamed` (554eb0, Renderer.cpp:1240) and `CCover::ShouldThisBuildingHaveItsCoverPointsCreated`
+- `CRenderer::ShouldModelBeStreamed` (554eb0, Renderer.cpp:1235) and `CCover::ShouldThisBuildingHaveItsCoverPointsCreated`
   (699230, cover.cpp:427): a `CEntity::GetBoundRadius` record at 2694 and at 838, with the CModelInfo/CBoundingBox
   ones nested under it from Entity.h:520. So `pEntity->GetBoundRadius()` it is, where ours went through
   `CModelInfo::GetColModel(...)` (Renderer.cpp) or `GetModelInfo(...)->GetColModel()` (cover.cpp, where Android's

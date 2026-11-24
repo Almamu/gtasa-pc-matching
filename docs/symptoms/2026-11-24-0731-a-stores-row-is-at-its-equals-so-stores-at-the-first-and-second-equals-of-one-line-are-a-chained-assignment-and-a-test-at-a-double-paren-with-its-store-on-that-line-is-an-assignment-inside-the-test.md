@@ -24,7 +24,7 @@ Each row below was re-read:
   `gSuspendDepth++;` and then `if (gSuspendDepth <= 1)` (Timer.cpp:161-162). `CPedList::FillUpHoles` (699e20) has the
   `++` at 193:23 and the store at :27 (`m_aMembers[WritePos++] = m_aMembers[ReadPos];`, formation.cpp:156).
   `CRunningScript::Process` (469f00) stores at 4473:14, loads at :16 and decrements at :24, all on one line
-  (`PCPointer = PCStack[--StackDepth];`, script.cpp:3915).
+  (`PCPointer = PCStack[--StackDepth];`, script.cpp:3914).
 - **An assignment inside the test.** The test's row is at the inner `(` of `((` and the right-hand side's row is on
   the same line. `CAERadioTrackManager::CheckForMissionStatsChanges` has `cmp r1, #0x1` at 1568:6, the store at :29 and
   the `GetStatValue` call at :31. That's `\t\tif((m_nStatsPassedCasino3 = CStats::GetStatValue(...)) == 1)`, now

@@ -39,8 +39,13 @@ limit where a home's declarations can go:
 
 One more tag, from the same PR, has nothing to do with VC6: D3D9RenderNotLit/PreLit stay in CustomCarEnvMapPipeline.h
 (CustomCarEnvMapPipeline.h:164), because that header is in the precompiled header and their home isn't. The move
-would be -6 in every unit, against Stats' -1..+1. RW rooms after #4094: d3d9convrt -31..+23, bamatrix -31..+2,
-baclump -22..+1, batextur -22..+8. The lead left is d3d9rendst.h, which still holds d3d9device.c's _RwD3DDevice and
-dgGGlobals (its own comment says they belong in d3d9device.h); measure d3d9convrt, which reads d3d9device.h. See
-also the rpdbgerr.h route
+would be -6 in every unit. The tag's comment blames Stats' -1..+1 room, but that's stale. cmk2 (#4098) measured that
+the unit it breaks is EventHandler, which -6 lands on +4 (differs), and since #4098 Stats has -0..+3 (aud51). RW
+rooms after #4094: d3d9convrt -31..+23, bamatrix -31..+2, baclump -22..+1, batextur -22..+8. The lead was
+d3d9rendst.h, which held d3d9device.c's `_RwD3DDevice` and `dgGGlobals`. dcl3 (#4099) moved both to the end of
+d3d9device.h's `extern "C"` block, and TexturePool.cpp's tagged copy of `_RwD3DDevice` went with them. That block is
++6 for d3d9convrt's 8001e0, whose room went to -31..+17. The other RW rooms didn't change. How dcl3 chose each home is
+in
+[11-24-2045 (homes)](2026-11-24-2045-a-declaration-scanner-row-is-home-in-androids-header-then-the-sdk-modules-then-the-definers-so-a-pc-only-name-in-its-definers-own-header-stays.md).
+See also the rpdbgerr.h route
 ([11-24-1405](2026-11-24-1405-the-sdks-rpdbgerr-h-can-be-included-with-a-one-line-rpplugin-h-in-the-including-files-folder-so-a-renderware-files-own-rwerror-copy-goes-home.md)).
