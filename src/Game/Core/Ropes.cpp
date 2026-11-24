@@ -541,7 +541,8 @@ void CRope::Update()
     CVector EndOfRopeCoors, EndOfRopeSpeed, EndOfRopeCoorsLittleHigher, ObjUp;
     Int32 i;
 
-    float DistToCam = (TheCamera.GetPosition() - aCoors[0]).Magnitude2D();
+    CVector CamToRope = TheCamera.GetPosition() - aCoors[0];
+    float DistToCam = CamToRope.Magnitude2D();
     if (DistToCam < 200.0f)
     {
         if (!bUpdatedThisFrame && CTimer::GetTimeInMilliseconds() > TimeToBeKeptAliveTill)
@@ -561,10 +562,10 @@ void CRope::Update()
 
         // the rope is 32 points hanging from aCoors[0] (the points up to FixedAtNode don't move): each free point gets
         // a little random sway, its parent's speed blended in and gravity, is pulled back to m_SegmentLength from its
-        // parent, and keeps what it actually moved as its speed. fSwayY, fParentShare, fFallDist and fMinZ name values
-        // the loop computes: without them RopeBaseSpeed's y and z get numbers below the 2048 wrap and `WeightSpeed +=
-        // RopeBaseSpeed` loads its operands the other way round. They replace FAKEMATCH #2739's eight dead
-        // SetMoveSpeed calls (pad2, 2026-11-24)
+        // parent, and keeps what it actually moved as its speed. fSwayY, fParentShare, fFallDist and CamToRope (above)
+        // name values the function computes: without them RopeBaseSpeed's y and z get numbers below the 2048 wrap and
+        // `WeightSpeed += RopeBaseSpeed` loads its operands the other way round. They replace FAKEMATCH #2739's eight
+        // dead SetMoveSpeed calls (pad2, 2026-11-24)
         for (Point = FixedAtNode + 1; Point < 32; Point++)
         {
             OldCoors = aCoors[Point];
@@ -576,10 +577,7 @@ void CRope::Update()
             float fFallDist = CTimer::GetTimeStep() * 0.15f;
             aCoors[Point].z -= fFallDist;
             if (bSitOnGround)
-            {
-                float fMinZ = GroundHeight + 0.3f;
-                aCoors[Point].z = MAX(aCoors[Point].z, fMinZ);
-            }
+                aCoors[Point].z = MAX(aCoors[Point].z, GroundHeight + 0.3f);
             aCoors[Point] = aCoors[Point - 1] + (aCoors[Point] - aCoors[Point - 1]) *
                                                     (m_SegmentLength / (aCoors[Point] - aCoors[Point - 1]).Magnitude());
             aSpeeds[Point] = (aCoors[Point] - OldCoors) / CTimer::GetTimeStep();
