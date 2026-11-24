@@ -2807,6 +2807,9 @@
     <ClInclude Include="..\..\src\RenderWare\driver\d3d9\d3d9vertexshader.h">
       <Filter>src\RenderWare\driver\d3d9</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\src\RenderWare\driver\d3d9\nodeD3D9AtomicAllInOne.h">
+      <Filter>src\RenderWare\driver\d3d9</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\src\RenderWare\driver\d3d9\nodeD3D9SubmitNoLight.h">
       <Filter>src\RenderWare\driver\d3d9</Filter>
     </ClInclude>
