@@ -476,7 +476,7 @@ Int32 CPopCycle::GetCurrentPercOther_Peds()
     if (CDarkel::FrenzyOnGoing())
         fWeatherMultiplier = 1.0f;
 
-    Result = fWeatherMultiplier * Result;
+    Result = Result * fWeatherMultiplier;
 
     return Result;
 }

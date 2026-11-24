@@ -237,9 +237,9 @@ void CVehicleRecording::InterpolateInfoForCar(CVehicle *pCar, CVehicleStateEachF
 
     pCar->GetMatrix() = TempMatr + TempMatr2;
 
-    pCar->m_vecMoveSpeed.x = (1.0f - Interp) * pCar->m_vecMoveSpeed.x + pCarState->GetSpeedX() * Interp;
-    pCar->m_vecMoveSpeed.y = (1.0f - Interp) * pCar->m_vecMoveSpeed.y + pCarState->GetSpeedY() * Interp;
-    pCar->m_vecMoveSpeed.z = (1.0f - Interp) * pCar->m_vecMoveSpeed.z + pCarState->GetSpeedZ() * Interp;
+    pCar->m_vecMoveSpeed.x = Interp * pCarState->GetSpeedX() + (1.0f - Interp) * pCar->m_vecMoveSpeed.x;
+    pCar->m_vecMoveSpeed.y = Interp * pCarState->GetSpeedY() + (1.0f - Interp) * pCar->m_vecMoveSpeed.y;
+    pCar->m_vecMoveSpeed.z = Interp * pCarState->GetSpeedZ() + (1.0f - Interp) * pCar->m_vecMoveSpeed.z;
 }
 
 void CVehicleRecording::SkipForwardInRecording(CVehicle *pCar, float Dist)

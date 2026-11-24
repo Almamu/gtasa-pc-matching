@@ -724,9 +724,9 @@ static void FrameUpdateCallBackNonSkinned(AnimBlendFrameData *pFrameData, void *
     if (!(pFrameData->Flags & ANIMFRAME_IGNORE_TRANSLATION))
     {
         *RwMatrixGetPos(pMatrix) = tempTrans;
-        pMatrix->pos.x += (1.0f - blendWithTrans) * pFrameData->posn.x;
-        pMatrix->pos.y += (1.0f - blendWithTrans) * pFrameData->posn.y;
-        pMatrix->pos.z += (1.0f - blendWithTrans) * pFrameData->posn.z;
+        pMatrix->pos.x += pFrameData->posn.x * (1.0f - blendWithTrans);
+        pMatrix->pos.y += pFrameData->posn.y * (1.0f - blendWithTrans);
+        pMatrix->pos.z += pFrameData->posn.z * (1.0f - blendWithTrans);
     }
 
     RwMatrixUpdate(pMatrix);

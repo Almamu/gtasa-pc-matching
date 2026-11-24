@@ -833,15 +833,15 @@ CHeli *CHeli::GenerateHeli(CPed *pTargetPed, bool bNewsHeli)
     Coors = pTargetPed->GetPosition();
 
     Angle = (CGeneral::GetRandomNumber() & 255) * (6.28f / 256.0f);
-    Coors.x += CMaths::Cos(Angle) * 250.0f;
-    Coors.y += CMaths::Sin(Angle) * 250.0f;
+    Coors.x += 250.0f * CMaths::Cos(Angle);
+    Coors.y += 250.0f * CMaths::Sin(Angle);
 
     if (Coors.x < -3000.0f || Coors.x > 3000.0f || Coors.y < -3000.0f || Coors.y > 3000.0f)
     {
         Angle += PI;
         Coors = pTargetPed->GetPosition();
-        Coors.x += CMaths::Cos(Angle) * 250.0f;
-        Coors.y += CMaths::Sin(Angle) * 250.0f;
+        Coors.x += 250.0f * CMaths::Cos(Angle);
+        Coors.y += 250.0f * CMaths::Sin(Angle);
     }
 
     Coors.z += 50.0f;

@@ -646,7 +646,7 @@ Bool8 CTheScripts::IsEntityWithinAnySearchLight(CEntity *pEntityToCheck, Int32 *
         {
             if (IsPointWithinSearchLight(EntityPos, ArrayIndex))
             {
-                *pSearchLightIndex = (ScriptSearchLightArray[ArrayIndex].ReferenceIndex << 16) | ArrayIndex;
+                *pSearchLightIndex = ArrayIndex | (ScriptSearchLightArray[ArrayIndex].ReferenceIndex << 16);
                 return TRUE;
             }
         }

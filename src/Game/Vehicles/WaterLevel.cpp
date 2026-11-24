@@ -372,8 +372,8 @@ void CWaterLevel::FixVertexOnToLine(CWaterVertex *pVertex, CWaterVertex *pLineVe
 
         if (pVertex->m_X > MinX && pVertex->m_X < MaxX && pVertex->m_Y > MinY && pVertex->m_Y < MaxY)
         {
-            if ((pVertex->m_Y - pLineVertex1->m_Y) * (pLineVertex2->m_X - pLineVertex1->m_X) ==
-                (pVertex->m_X - pLineVertex1->m_X) * (pLineVertex2->m_Y - pLineVertex1->m_Y))
+            if ((pLineVertex2->m_X - pLineVertex1->m_X) * (pVertex->m_Y - pLineVertex1->m_Y) ==
+                (pLineVertex2->m_Y - pLineVertex1->m_Y) * (pVertex->m_X - pLineVertex1->m_X))
             {
                 pVertex->m_P = CRenPar::InterpolateAll(pLineVertex1->m_P, pLineVertex2->m_P,
                                                        ABS(pVertex->m_X - pLineVertex1->m_X) / (float)(MaxX - MinX));

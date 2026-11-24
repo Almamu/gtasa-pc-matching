@@ -157,9 +157,9 @@ void CQuaternion::Set(RwV3d *pVec, float fRotation)
     float fCosRotation = CMaths::Cos(fRotation * 0.5f);
     float fSinRotation = CMaths::Sin(fRotation * 0.5f);
 
-    x = fSinRotation * pVec->x;
-    y = fSinRotation * pVec->y;
-    z = fSinRotation * pVec->z;
+    x = pVec->x * fSinRotation;
+    y = pVec->y * fSinRotation;
+    z = pVec->z * fSinRotation;
     w = fCosRotation;
 }
 

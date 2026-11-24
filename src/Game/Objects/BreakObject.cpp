@@ -486,9 +486,9 @@ void BreakObject_c::DoCollisionResponse(BreakGroup_t *group, float timeStep, RwV
     inRay.z = group->m_vel.z;
     float twoCosTheta = 2.0f * RwV3dDotProduct(groundNormal, &inRay) * bounce;
 
-    inRay.x -= groundNormal->x * twoCosTheta;
-    inRay.y -= groundNormal->y * twoCosTheta;
-    inRay.z -= groundNormal->z * twoCosTheta;
+    inRay.x -= twoCosTheta * groundNormal->x;
+    inRay.y -= twoCosTheta * groundNormal->y;
+    inRay.z -= twoCosTheta * groundNormal->z;
 
     RwV3d randomVec;
     randomVec.x = CGeneral::GetRandomNumberInRange(-1.0f, 1.0f);
