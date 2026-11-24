@@ -3,10 +3,8 @@
 #include "Maths.h"
 #include "Quaternion.h"
 
-CMatrix::CMatrix(const CMatrix &m)
+CMatrix::CMatrix(const CMatrix &m) : m_pRwMat(NULL), m_owner(false)
 {
-    m_pRwMat = NULL;
-    m_owner = false;
     *this = m;
 }
 

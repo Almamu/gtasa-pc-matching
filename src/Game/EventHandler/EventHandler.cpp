@@ -601,7 +601,7 @@ void CEventHandler::ComputePedFriendResponse(CEvent *pEvent, CTask *pTaskActive,
     case CTaskTypes::TASK_COMPLEX_PROSTITUTE_SOLICIT:
         pExistingTask = (CTaskComplexProstituteSolicit *)m_pPed->GetPedIntelligence()->FindTaskByType(
             CTaskTypes::TASK_COMPLEX_PROSTITUTE_SOLICIT);
-        if (pExistingTask == NULL && !m_pPed->m_nPedFlags.bInVehicle)
+        if (!pExistingTask && !m_pPed->m_nPedFlags.bInVehicle)
         {
             CPed *pPunter = pPedAcquaintanceEvent->GetAcquaintancePed();
             m_pTaskEventResponse = new CTaskComplexProstituteSolicit(pPunter);

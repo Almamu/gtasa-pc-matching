@@ -148,7 +148,7 @@ ePedType CPopCycle::PickGangToCreateMembersOf()
 
 bool CPopCycle::FindNewPedType(ePedType *pNewPedType, Int32 *pNewPedMI, bool bNoGangs, bool bNoCops)
 {
-    if (m_pCurrZoneInfo == NULL)
+    if (!m_pCurrZoneInfo)
         return false;
 
     if (CPopulation::bInPoliceStation && CGeneral::GetRandomNumberInRange(0, 100) < 70)
@@ -565,7 +565,7 @@ void CPopCycle::UpdateIsGangArea()
 
 bool CPopCycle::PedIsAcceptableInCurrentZone(Int32 MI)
 {
-    if (m_pCurrZoneInfo == NULL)
+    if (!m_pCurrZoneInfo)
         return false;
 
     if (CCheat::IsPopulationCheatActive())

@@ -61,7 +61,7 @@ void CTaskSimpleGiveCPR::ReviveDeadPed(CPed *pPed) const
     if (pInjuredPed)
     {
         m_pAccident->m_bHealed = true;
-        if (pInjuredPed->m_nPedFlags.bRemoveHead == false)
+        if (!pInjuredPed->m_nPedFlags.bRemoveHead)
         {
             g_InterestingEvents.Add(CInterestingEvents::EPedRevived, pInjuredPed);
             CEventRevived event;

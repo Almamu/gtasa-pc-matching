@@ -616,7 +616,7 @@ CTask *CTaskComplexFollowPedFootsteps::CreateNextSubTask(CPed *pPed)
 
 CTask *CTaskComplexFollowPedFootsteps::CreateFirstSubTask(CPed *pPed)
 {
-    if (m_pTargetPed == NULL)
+    if (!m_pTargetPed)
         return CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
 
     CVector vDiff = m_pTargetPed->GetPosition() - pPed->GetPosition();

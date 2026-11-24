@@ -586,7 +586,7 @@ void CCover::RemoveCoverPointIfEntityLost(CCoverPoint *pPoint)
     case COVTYPE_OBJECT:
     case COVTYPE_VEHICLE:
     case COVTYPE_POINTONMAP:
-        if (pPoint->m_pEntity == NULL)
+        if (!pPoint->m_pEntity)
         {
             pPoint->m_Type = COVTYPE_NONE;
             m_NumPoints--;

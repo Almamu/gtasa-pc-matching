@@ -32,9 +32,8 @@ RwV3d CPedIK::ZaxisIK = {0.0f, 0.0f, 1.0f};
 
 float fTempTestTorsoRoll = 1.0f;
 
-CPedIK::CPedIK(CPed *pPed)
+CPedIK::CPedIK(CPed *pPed) : m_pPed(pPed)
 {
-    m_pPed = pPed;
     m_flags = 0;
     m_torsoOrien.yaw = 0.0f;
     m_torsoOrien.pitch = 0.0f;

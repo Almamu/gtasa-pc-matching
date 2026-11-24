@@ -4,11 +4,16 @@
 // whose case is the same, and without GenericGameStorage.h (its windows.h breaks MemoryMgr.h's MoveMemory), Camera.h,
 // handlingMgr.h and what includes them (their dynamically initialised constants are in every unit that includes them)
 // (docs/symptoms/2026-11-20-0421-*, 2026-11-20-0735-*). C files get none of it.
+// The order is the function order's: a precompiled inline reaches a unit's back end only once the unit's own IL has
+// caught up with the inline bodies ahead of it here (docs/symptoms/2026-11-23-0222-*). matrix.h (and through it
+// rwplcore.h's math.h, Vector.h and Maths.h) comes before TxdStore.h and its RenderWare headers, not with specialfx.h
+// (docs/journal/2026-11-24-*-ord2-*): its users then wait as little as the original's do.
 #ifdef __cplusplus
 #include "Game/Core/Timer.h"
 #include "Game/Core/Clock.h"
 #include "Game/Core/FileMgr.h"
 #include "Game/Renderer/Draw.h"
+#include "Game/Maths/matrix.h"
 #include "Game/RwStuff/TxdStore.h"
 #include "Game/Renderer/Streaming.h"
 #include "Game/Animation/AnimManager.h"
