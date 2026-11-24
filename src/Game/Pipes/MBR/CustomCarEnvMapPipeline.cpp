@@ -12,8 +12,8 @@
 #include "../../Renderer/clouds.h"
 #include "../../RwStuff/lights.h"
 
-// What this file uses of D3D9, as the DirectX 9 SDK's d3d9.h and d3d9types.h declare it (they aren't on the include
-// path); the interfaces as src/RenderWare/world/pipe/p2/mbr/native.c has them
+// What this file uses of D3D9, as the DirectX 9 SDK's d3d9.h and d3d9types.h declare it; the interfaces in their C
+// form, as native.c had them before it included d3d9.h
 typedef struct _D3DVERTEXELEMENT9
 {
     RwUInt16 Stream;
@@ -120,6 +120,10 @@ struct IDirect3DVertexBuffer9
     const IDirect3DVertexBuffer9Vtbl *lpVtbl;
 };
 
+// FAKEMATCH (#4061): copies of the DirectX 9 SDK's defines and enumerators (d3d9types.h; D3DCOLOR_ARGB's cast is
+// RwUInt32 where the SDK's is D3DCOLOR), with the stand-ins above for its structs and interfaces. <d3d9.h> would
+// replace them all (native.c's did, same bytes), but this C++ file calls the interfaces through lpVtbl and reads
+// D3DCAPS9's MaxTextureBlendStages signed, so it needs those rewritten too: not tried yet
 #define D3DLOCK_NOSYSLOCK 0x00000800L
 
 #define D3DDECLTYPE_FLOAT2 1

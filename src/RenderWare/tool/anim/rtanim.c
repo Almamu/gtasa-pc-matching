@@ -3,6 +3,8 @@
 #include <rwcore.h>
 #include <rpcriter.h>
 #include "RenderWare/tool/anim/rtanim.h"
+/* RWERROR: rpdbgerr.h's release one, with the animation toolkit's ID from this folder's rpplugin.h */
+#include <rpdbgerr.h>
 
 /* The file's RCS id, which the exe holds with these bytes */
 static const char rcsid[] = "@@@@(#)$Id: //RenderWare/RW36Active/rwsdk/tool/anim/rtanim.c#2 $";
@@ -18,21 +20,6 @@ void RtAnimAnimationFreeListCreateParams(RwInt32 blockSize, RwInt32 numBlocksToP
     _rtAnimAnimationFreeListBlockSize = blockSize;
     _rtAnimAnimationFreeListPreallocBlocks = numBlocksToPrealloc;
 }
-
-/* RenderWare's release RWERROR (rpdbgerr.h, which needs an rpplugin.h the SDK doesn't ship), with the toolkit's ID */
-#define rwPLUGIN_ID rwID_ANIMTOOLKIT
-
-#define RWERROR(ecode)                                  \
-do                                                      \
-{                                                       \
-    RwError _rwErrorCode;                               \
-                                                        \
-    _rwErrorCode.pluginID = rwPLUGIN_ID;                \
-    _rwErrorCode.errorCode = _rwerror ecode;            \
-                                                        \
-    RwErrorSet(&_rwErrorCode);                          \
-}                                                       \
-while (0)
 
 RwFreeList *RtAnimAnimationFreeList;
 RwFreeList RtAnimAnimationFreeListSpace;

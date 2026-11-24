@@ -9,6 +9,8 @@
 
 #include "../skin.h"
 #include "skind3d9.h"
+/* RWERROR: rpdbgerr.h's release one, with the skin plugin's ID from this folder's rpplugin.h */
+#include <rpdbgerr.h>
 
 /* The file's RCS id and two constants nothing reads, as the SDK's skind3d9.obj has them (its rcsid is one zero byte):
    the file's .rdata at 882cd4, right after rpskin.c's, where LINK puts the member it pulls after rpskin.obj */
@@ -19,21 +21,6 @@ static const RwReal Zero = 0.0f;
 /* The skin plugin's D3D9 platform code (the SDK's plugin/skin2/d3d9/skind3d9.obj in rpskin.lib, which has the game's
    bytes). Android's mbr/skinmbr.cpp is its OpenGL driver's, so only the names and signatures come from it, and the
    bodies come from the asm. */
-
-/* RenderWare's release RWERROR (rpdbgerr.h, which needs an rpplugin.h the SDK doesn't ship), with the skin plugin's ID */
-#define rwPLUGIN_ID rwID_SKINPLUGIN
-
-#define RWERROR(ecode)                                  \
-do                                                      \
-{                                                       \
-    RwError _rwErrorCode;                               \
-                                                        \
-    _rwErrorCode.pluginID = rwPLUGIN_ID;                \
-    _rwErrorCode.errorCode = _rwerror ecode;            \
-                                                        \
-    RwErrorSet(&_rwErrorCode);                          \
-}                                                       \
-while (0)
 
 /* A float compared by its bits: positive floats order as their bits do */
 #define FLOATASINT(f) (*((const RwInt32 *)&(f)))

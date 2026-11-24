@@ -114,6 +114,8 @@ CHandShaker gHandShaker[6];
 // Maths.h's DEGTORAD, which Android's Camera.cpp defines itself: its parentheses keep `FOV * 0.5f` apart from PI / 180,
 // as the original multiplies twice
 
+// FAKEMATCH (#4061): a macro copy of Maths.h's CMaths::Clamp (Android's file has the same CLAMP): with CMaths::Clamp,
+// the Process_DW_* cams that clamp (51a740, 51b120, 51b850, 51c250, ...) differ
 #define CLAMP(x, lo, hi) ((x) < (lo) ? (lo) : ((x) > (hi) ? (hi) : (x)))
 
 // an eased lerp from a to b, t's sine ease worked out in each (placeholder name): libGTASA's rows put all of

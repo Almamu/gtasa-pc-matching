@@ -2,26 +2,13 @@
 #include <rpworld.h>
 
 #include <string.h>
+/* RWERROR: rpdbgerr.h's release one, with the world plugin's ID from this folder's rpplugin.h */
+#include <rpdbgerr.h>
 
 /* The file's RCS id, which the exe holds with these bytes */
 static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/world/babinwor.c#2 $";
 
 /* Reversed from this binary, with the RW36 SDK's headers for the types; names from the SDK's babinwor.obj */
-
-/* RenderWare's release RWERROR, with the world plugin's ID, as in bamatlst.c */
-#define rwPLUGIN_ID rwID_WORLDPLUGIN
-
-#define RWERROR(ecode)                                  \
-do                                                      \
-{                                                       \
-    RwError _rwErrorCode;                               \
-                                                        \
-    _rwErrorCode.pluginID = rwPLUGIN_ID;                \
-    _rwErrorCode.errorCode = _rwerror ecode;            \
-                                                        \
-    RwErrorSet(&_rwErrorCode);                          \
-}                                                       \
-while (0)
 
 /* What the world keeps outside the SDK's headers: baworld.c, basector.c */
 void _rpWorldUnregisterWorld(RpWorld *world);

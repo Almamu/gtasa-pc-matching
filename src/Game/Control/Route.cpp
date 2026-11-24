@@ -5,6 +5,7 @@
 #include "../Core/Camera.h"
 #include "../Vehicles/handlingMgr.h"
 #include "curves.h"
+#include "carctrl.h"
 #include "../Maths/Maths.h"
 
 void *CPointRoute::operator new(size_t nSize)
@@ -49,9 +50,8 @@ void CNodeRoute::operator delete(void *pVoid)
 // CAutoPilot, Android's autopilot.cpp: this binary has its two functions here, after the routes' operator delete and
 // the inline copies that follow it
 
-// real name unknown: libGTASA's columns give ModifySpeed's two lane offsets a 10-character name (their `*` at column
-// 35), the length of carctrl.h's LANE_WIDTH, the same 5.4f (was Android's LANEWIDTH)
-#define LANE_WIDTH 5.4f
+// ModifySpeed's lane offsets use carctrl.h's LANE_WIDTH: libGTASA's columns give them a 10-character name (their `*`
+// at column 35), the length of LANE_WIDTH, the same 5.4f (was Android's LANEWIDTH)
 
 // As in the original, FindLinkPointer is called again for each OneWayLaneOffset. Unlike Android, each DirXb * 0.01f
 // goes through pathfind.h's link-direction macro, whose brackets cl needs (without them it multiplies by the Int8

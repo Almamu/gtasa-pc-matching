@@ -4,6 +4,8 @@
 #include <rpworld.h>
 #include "RenderWare/tool/anim/rtanim.h"
 #include <rphanim.h>
+/* RwFrameGetRootMacro */
+#include "RenderWare/src/baframe.h"
 
 /* The file's RCS id, which the exe holds with these bytes */
 static const char rcsid[] = "@@@@(#)$Id: //RenderWare/RW36Active/rwsdk/plugin/hanim/rphanim.c#1 $";
@@ -21,7 +23,6 @@ struct FrameLinkToHierarchyData
 #define FRAMEEXTCONST(frame) RWPLUGINOFFSETCONST(RpHAnimFrameExtension, frame, RpHAnimAtomicGlobals.engineOffset)
 
 #define rpHANIMMAXSTACKDEPTH 32
-#define RwFrameGetRootMacro(_f) ((_f)->root)
 
 RpHAnimAtomicGlobalVars RpHAnimAtomicGlobals;
 

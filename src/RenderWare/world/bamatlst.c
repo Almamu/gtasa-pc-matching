@@ -1,23 +1,10 @@
 #include <rwcore.h>
 #include <rpworld.h>
+/* RWERROR: rpdbgerr.h's release one, with the world plugin's ID from this folder's rpplugin.h */
+#include <rpdbgerr.h>
 
 /* The file's RCS id, which the exe holds with these bytes */
 static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/world/bamatlst.c#1 $";
-
-/* RenderWare's release RWERROR (rpdbgerr.h, which needs an rpplugin.h the SDK doesn't ship), with the world plugin's ID */
-#define rwPLUGIN_ID rwID_WORLDPLUGIN
-
-#define RWERROR(ecode)                                  \
-do                                                      \
-{                                                       \
-    RwError _rwErrorCode;                               \
-                                                        \
-    _rwErrorCode.pluginID = rwPLUGIN_ID;                \
-    _rwErrorCode.errorCode = _rwerror ecode;            \
-                                                        \
-    RwErrorSet(&_rwErrorCode);                          \
-}                                                       \
-while (0)
 
 /* how many entries a full material list grows by: name ours, not the original's (unconfirmed) */
 #define rpMATERIALLISTGRANULARITY 20

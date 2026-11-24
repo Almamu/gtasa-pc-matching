@@ -124,7 +124,11 @@ DWORD DXVersion;
 }
 int windowsVersion;
 
-// Not on the include path: as much of the DirectX 9 SDK's d3d9.h as this file uses
+// FAKEMATCH (#4061): as much of the DirectX 9 SDK's d3d9.h as this file uses, copied: its defines below
+// (D3D_SDK_VERSION, D3DFMT_*, D3DPOOL_SYSTEMMEM, D3DLOCK_READONLY, D3DSGR_CALIBRATE, D3DCAPS2_*) and stand-ins for its
+// structs and interfaces (D3DGAMMARAMP above; slots for the methods it doesn't call, D3DCAPS9's fields by offset).
+// <d3d9.h> would replace them all (native.c's did, same bytes), included ahead of <initguid.h> so that its IIDs
+// aren't made: not tried yet
 struct D3DDISPLAYMODE
 {
     UINT Width;
