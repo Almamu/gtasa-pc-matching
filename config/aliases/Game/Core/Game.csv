@@ -7,8 +7,6 @@ name,label
 ??_C@_0BB@BIEJAEKF@Loading?5the?5Game?$AA@,aLoadingTheGame
 ??_C@_0BB@NBGGOCCJ@DATA?2DEFAULT?4DAT?$AA@,aDataDefault_dat
 ??_C@_0N@NNCGNMFN@Start?5script?$AA@,aStartScript
-?CStencilShadows__Process@@YAXABVCVector@@@Z,CStencilShadows__Process
-?CdStreamInit@@YA_NH@Z,_Z12CdStreamIniti
 ?CdStreamRemoveImages@@YAXXZ,_Z20CdStreamRemoveImagesv
 ?CdStreamShutdown@@YAXXZ,_Z16CdStreamShutdownv
 ?CleanUpForShutDown@CPedGroups@@SAXXZ,_ZN10CPedGroups18CleanUpForShutDownEv
@@ -66,8 +64,6 @@ name,label
 ?Init@CVehicleRecording@@SAXXZ,_ZN17CVehicleRecording4InitEv
 ?Init@CWaterCannons@@SAXXZ,_ZN13CWaterCannons4InitEv
 ?Init@CWeather@@SAXXZ,_ZN8CWeather4InitEv
-?Init@ProcObjectMan_c@@QAEXXZ,_ZN15ProcObjectMan_c4InitEv
-?Init@WaterCreatureManager_c@@QAEXXZ,_ZN22WaterCreatureManager_c4InitEv
 ?InitAtStartOfGame@CGameLogic@@SAXXZ,_ZN10CGameLogic17InitAtStartOfGameEv
 ?InitAtStartOfGame@CGangWars@@SAXXZ,_ZN9CGangWars17InitAtStartOfGameEv
 ?InitForRestart@CTimeCycle@@SAXXZ,_ZN10CTimeCycle14InitForRestartEv
@@ -76,7 +72,6 @@ name,label
 ?InitPerFrame@CSprite2d@@SAXXZ,_ZN9CSprite2d12InitPerFrameEv
 ?InitPlaneGenerationAndRemoval@CPlane@@SAXXZ,_ZN6CPlane29InitPlaneGenerationAndRemovalEv
 ?InitTrains@CTrain@@SAXXZ,_ZN6CTrain10InitTrainsEv
-?InitUnknownRenderingSubsystem@@YAXXZ,InitUnknownRenderingSubsystem
 ?Init_AfterRestart@CGarages@@SAXXZ,_ZN8CGarages17Init_AfterRestartEv
 ?Initialise@CFileMgr@@SAXXZ,_ZN8CFileMgr10InitialiseEv
 ?Initialise@CMenuSystem@@SAXXZ,_ZN11CMenuSystem10InitialiseEv
