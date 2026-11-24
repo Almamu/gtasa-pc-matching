@@ -1123,6 +1123,10 @@ float CAEVehicleAudioEntity::GetFrequencyForDummyRev(float fRatio, float fFadeRa
         fFrequency *= AE_DROWNING_FREQ_FACTOR;
     }
 
+    // FAKEMATCH (#3818): libGTASA's fFrequency has no location after the drowning multiply, and an exact r15c splice
+    // of `return fFrequency * fFadeFreq;` (no store back) reproduces its list and the return row; under cl 13 that
+    // form folds the drowning product into the return (fmulp) where PC stores fFrequency first, so the separate
+    // assignment stays for PC's bytes
     fFrequency *= fFadeFreq;
 
     return fFrequency;
