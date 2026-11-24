@@ -1742,7 +1742,8 @@ CTask *CTaskComplexEnterCarAsPassengerWait::CreateSubTask(const int iSubTaskType
 }
 
 CTaskComplexLeaveCarAsPassengerWait::CTaskComplexLeaveCarAsPassengerWait(CVehicle *pTargetVehicle)
-    : m_pTargetVehicle(pTargetVehicle)
+    : CTaskComplex(),
+      m_pTargetVehicle(pTargetVehicle)
 {
     if (m_pTargetVehicle)
         REGISTER_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
@@ -1859,7 +1860,8 @@ void CTaskComplexLeaveCarAsPassengerWait::SetPedInZerothPassengerSeat(CPed *pPed
 }
 
 CTaskComplexEnterBoatAsDriver::CTaskComplexEnterBoatAsDriver(CVehicle *pVehicle)
-    : m_pTargetVehicle(pVehicle)
+    : CTaskComplex(),
+      m_pTargetVehicle(pVehicle)
 {
     if (m_pTargetVehicle)
         REGISTER_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
@@ -2037,8 +2039,7 @@ CTask *CTaskComplexStealCar::CreateSubTask(const int iSubTaskType, CPed *pPed)
 
 CTaskComplexLeaveCar::CTaskComplexLeaveCar(CVehicle *pTargetVehicle, const int iTargetDoor, const int iDelayTime,
                                            const bool bSensibleLeaveCar, const bool bForceGetOut)
-    : CTaskComplex(),
-      m_pTargetVehicle(pTargetVehicle),
+    : m_pTargetVehicle(pTargetVehicle),
       m_iTargetDoor(iTargetDoor),
       m_pTaskUtilityLineUpPedWithCar(NULL),
       m_iDelayTime(iDelayTime),
@@ -2606,8 +2607,7 @@ CTask *CTaskComplexLeaveAnyCar::ControlSubTask(CPed *pPed)
 
 CTaskComplexLeaveCarAndWander::CTaskComplexLeaveCarAndWander(CVehicle *pTargetVehicle, const int iTargetDoor,
                                                              const int iDelayTime, const bool bSensibleLeaveCar)
-    : CTaskComplex(),
-      m_pTargetVehicle(pTargetVehicle),
+    : m_pTargetVehicle(pTargetVehicle),
       m_iTargetDoor(iTargetDoor),
       m_iDelayTime(iDelayTime),
       m_bSensibleLeaveCar(bSensibleLeaveCar)
@@ -2676,8 +2676,7 @@ CTask *CTaskComplexLeaveCarAndWander::CreateSubTask(const int iSubTaskType) cons
 CTaskComplexLeaveCarAndFlee::CTaskComplexLeaveCarAndFlee(CVehicle *pTargetVehicle, const CVector &vFleePoint,
                                                          const int iTargetDoor, const int iDelayTime,
                                                          bool bWaitUntilSlowedDown)
-    : CTaskComplex(),
-      m_pTargetVehicle(pTargetVehicle),
+    : m_pTargetVehicle(pTargetVehicle),
       m_vFleePoint(vFleePoint),
       m_iTargetDoor(iTargetDoor),
       m_iDelayTime(iDelayTime),
@@ -4069,7 +4068,6 @@ CTask *CTaskComplexDrivePointRoute::ControlSubTask(CPed *pPed)
 }
 
 CTaskComplexEnterAnyCarAsDriver::CTaskComplexEnterAnyCarAsDriver()
-    : CTaskComplex()
 {
 }
 

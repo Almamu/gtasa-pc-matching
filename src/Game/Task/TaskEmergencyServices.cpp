@@ -116,7 +116,8 @@ bool CTaskSimpleGiveCPR::MakeAbortable(CPed *pPed, const int iPriority, const CE
 // CTaskComplexTreatAccident
 
 CTaskComplexTreatAccident::CTaskComplexTreatAccident(CAccident *pAccident)
-    : m_pAccident(pAccident)
+    : CTaskComplex(),
+      m_pAccident(pAccident)
 {
 }
 
@@ -217,7 +218,8 @@ const float CTaskComplexMedicTreatInjuredPed::ms_fMaxTreatmentRadius = 1.0f;
 
 CTaskComplexMedicTreatInjuredPed::CTaskComplexMedicTreatInjuredPed(CVehicle *pAmbulance, CPed *pColleague,
                                                                    const bool bIsDriver)
-    : m_pAmbulance(pAmbulance),
+    : CTaskComplex(),
+      m_pAmbulance(pAmbulance),
       m_pAccident(NULL),
       m_pColleague(pColleague),
       m_bIsDriver(bIsDriver),
@@ -569,7 +571,8 @@ CTask *CTaskComplexMedicTreatInjuredPed::CreateSubTask(const int iSubTaskType)
 
 
 CTaskComplexPresentIDToCop::CTaskComplexPresentIDToCop(CPed *pCop)
-    : m_pHassleCop(pCop)
+    : CTaskComplex(),
+      m_pHassleCop(pCop)
 {
     REGISTER_REFERENCE(m_pHassleCop, (CEntity **)&m_pHassleCop);
 }
@@ -642,7 +645,8 @@ float CTaskComplexPresentIDToCop::ComputeTargetHeading(const CPed &ped) const
 // CTaskComplexDriveFireTruck
 
 CTaskComplexDriveFireTruck::CTaskComplexDriveFireTruck(CVehicle *pVehicle, CPed *pColleague, const bool bIsDriver)
-    : m_pVehicle(pVehicle),
+    : CTaskComplex(),
+      m_pVehicle(pVehicle),
       m_pColleague(pColleague),
       m_bIsDriver(bIsDriver),
       m_pNearestFire(NULL)
@@ -799,7 +803,8 @@ const float CTaskComplexUseSwatRope::ms_fAbseilSpeed = -0.03f;
 const float CTaskComplexUseSwatRope::ms_fAbseilTurnSpeed = -0.05f;
 
 CTaskComplexUseSwatRope::CTaskComplexUseSwatRope(const int iRopeID)
-    : m_iRopeID(iRopeID),
+    : CTaskComplex(),
+      m_iRopeID(iRopeID),
       m_fPositionAlongRope(0.0f),
       m_pHeli(NULL),
       m_bAbseilingFromHeli(false)
@@ -807,7 +812,8 @@ CTaskComplexUseSwatRope::CTaskComplexUseSwatRope(const int iRopeID)
 }
 
 CTaskComplexUseSwatRope::CTaskComplexUseSwatRope(const int iRopeID, CHeli *pHeli)
-    : m_iRopeID(iRopeID),
+    : CTaskComplex(),
+      m_iRopeID(iRopeID),
       m_fPositionAlongRope(0.0f),
       m_pHeli(pHeli),
       m_bAbseilingFromHeli(true)
@@ -950,7 +956,8 @@ CTask *CTaskComplexUseSwatRope::ControlSubTask(CPed *pPed)
 // CTaskComplexUseWaterCannon
 
 CTaskComplexUseWaterCannon::CTaskComplexUseWaterCannon(CFire *pFire)
-    : m_pFire(pFire)
+    : CTaskComplex(),
+      m_pFire(pFire)
 {
 }
 
@@ -1000,7 +1007,8 @@ bool CTaskComplexUseWaterCannon::ExtinguishFire(CPed *pPed)
 // CTaskComplexExtinguishFireOnFoot
 
 CTaskComplexExtinguishFireOnFoot::CTaskComplexExtinguishFireOnFoot(const CVector &vFirePos)
-    : m_vFirePos(vFirePos)
+    : CTaskComplex(),
+      m_vFirePos(vFirePos)
 {
 }
 

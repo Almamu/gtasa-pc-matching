@@ -262,7 +262,8 @@ void CInformGroupEventQueue::Flush()
 }
 
 CEventEditableResponse::CEventEditableResponse()
-    : m_bWitnessedFirstHand(true),
+    : CEvent(),
+      m_bWitnessedFirstHand(true),
       m_iFacialTaskType(-1),
       m_iTaskType(CTaskTypes::TASK_NONE)
 {
@@ -324,7 +325,8 @@ bool CEventEditableResponse::TriggerLookAt(CPed *pPed) const
 }
 
 CEventGunShot::CEventGunShot(CEntity *pFiringEntity, CVector ShotOrigin, CVector ShotTarget, bool bSilent)
-    : m_pFiringEntity(pFiringEntity),
+    : CEventEditableResponse(),
+      m_pFiringEntity(pFiringEntity),
       m_vShotOrigin(ShotOrigin),
       m_vShotTarget(ShotTarget),
       m_bSilent(bSilent)
@@ -376,7 +378,8 @@ void CEventGunShot::ReportCriminalEvent(CPed *pPed) const
 CEventVehicleCollision::CEventVehicleCollision(const uint16 nPieceType, const float fImpulseMagnitude,
                                                const CVehicle *pVehicle, const CVector &vNormal, const CVector &vPos,
                                                const int iMoveState, uint16 nForceReaction)
-    : m_iPieceType(nPieceType),
+    : CEvent(),
+      m_iPieceType(nPieceType),
       m_fImpulseMagnitude(fImpulseMagnitude),
       m_pVehicle((CVehicle *)pVehicle),
       m_vNormal(vNormal),
@@ -403,7 +406,8 @@ bool CEventVehicleCollision::TakesPriorityOver(const CEvent &otherEvent) const
 CEventPedCollisionWithPed::CEventPedCollisionWithPed(const uint16 nPieceType, const float fImpulseMagnitude,
                                                      const CPed *pPed, const CVector &vNormal, const CVector &vPos,
                                                      const int iPedMoveState, const int iOtherPedMoveState)
-    : m_iPieceType(nPieceType),
+    : CEvent(),
+      m_iPieceType(nPieceType),
       m_fImpulseMagnitude(fImpulseMagnitude),
       m_pOtherPed((CPed *)pPed),
       m_vNormal(vNormal),
@@ -482,7 +486,8 @@ bool CEventPedCollisionWithPed::AffectsPed(CPed *pPed) const
 CEventObjectCollision::CEventObjectCollision(const uint16 nPieceType, const float fImpulseMagnitude,
                                              const CObject *pObject, const CVector &vNormal, const CVector &vPos,
                                              const int iMoveState)
-    : m_iPieceType(nPieceType),
+    : CEvent(),
+      m_iPieceType(nPieceType),
       m_fImpulseMagnitude(fImpulseMagnitude),
       m_pObject((CObject *)pObject),
       m_vNormal(vNormal),
@@ -529,7 +534,8 @@ bool CEventObjectCollision::TakesPriorityOver(const CEvent &otherEvent) const
 CEventBuildingCollision::CEventBuildingCollision(const uint16 nPieceType, const float fImpulseMagnitude,
                                                  const CBuilding *pBuilding, const CVector &vNormal,
                                                  const CVector &vPos, const int iMoveState)
-    : m_iPieceType(nPieceType),
+    : CEvent(),
+      m_iPieceType(nPieceType),
       m_fImpulseMagnitude(fImpulseMagnitude),
       m_pBuilding((CBuilding *)pBuilding),
       m_vNormal(vNormal),
@@ -607,7 +613,8 @@ bool CEventBuildingCollision::IsHeadOnCollision(const CPed &ped) const
 }
 
 CEventDraggedOutCar::CEventDraggedOutCar(const CVehicle *pVehicle, const CPed *pDraggingPed, const bool bIsDriver)
-    : m_pVehicle((CVehicle *)pVehicle),
+    : CEventEditableResponse(),
+      m_pVehicle((CVehicle *)pVehicle),
       m_pDraggingPed((CPed *)pDraggingPed),
       m_bWasDriver(bIsDriver)
 {
@@ -1018,13 +1025,15 @@ void CEventDamage::ComputeHeadShot(bool &bHeadShot) const
 }
 
 CEventDeath::CEventDeath(const bool bHasDrowned)
-    : m_bHasDrowned(bHasDrowned)
+    : CEvent(),
+      m_bHasDrowned(bHasDrowned)
 {
     m_iTimeOfDeath = CTimer::GetTimeInMilliseconds();
 }
 
 CEventDeath::CEventDeath(const bool bHasDrowned, const int iTimeOfDeath)
-    : m_bHasDrowned(bHasDrowned),
+    : CEvent(),
+      m_bHasDrowned(bHasDrowned),
       m_iTimeOfDeath(iTimeOfDeath)
 {
 }
@@ -1039,7 +1048,8 @@ CEventDeath::~CEventDeath()
 }
 
 CEventDeadPed::CEventDeadPed(CPed *pDeadPed, const bool bHasDrowned, const int iTimeOfDeath)
-    : m_pDeadPed(pDeadPed),
+    : CEventEditableResponse(),
+      m_pDeadPed(pDeadPed),
       m_bHasDrowned(bHasDrowned),
       m_iTimeOfDeath(iTimeOfDeath)
 {
@@ -1054,7 +1064,8 @@ CEventDeadPed::~CEventDeadPed()
 }
 
 CEventGroupEvent::CEventGroupEvent(CPed *pDistressedPed, CEvent *pEvent)
-    : m_pDistressedPed(pDistressedPed),
+    : CEvent(),
+      m_pDistressedPed(pDistressedPed),
       m_pEvent(pEvent)
 {
     if (m_pDistressedPed)
@@ -1106,7 +1117,8 @@ bool CEventGroupEvent::BaseEventTakesPriorityOverBaseEvent(const CEventGroupEven
 }
 
 CEventPotentialGetRunOver::CEventPotentialGetRunOver(CVehicle *pThreatVehicle)
-    : m_pThreatVehicle(pThreatVehicle)
+    : CEventEditableResponse(),
+      m_pThreatVehicle(pThreatVehicle)
 {
     if (m_pThreatVehicle)
         REGISTER_REFERENCE(m_pThreatVehicle, (CEntity **)&m_pThreatVehicle);
@@ -1134,7 +1146,8 @@ bool CEventPotentialGetRunOver::AffectsPed(CPed *pPed) const
 }
 
 CEventPotentialWalkIntoVehicle::CEventPotentialWalkIntoVehicle(CVehicle *pThreatVehicle, const int iMoveState)
-    : m_pThreatVehicle(pThreatVehicle),
+    : CEventEditableResponse(),
+      m_pThreatVehicle(pThreatVehicle),
       m_iMoveState(iMoveState)
 {
     if (m_pThreatVehicle)
@@ -1218,7 +1231,8 @@ bool CEventPotentialWalkIntoVehicle::TakesPriorityOver(const CEvent &otherEvent)
 }
 
 CEventPotentialWalkIntoObject::CEventPotentialWalkIntoObject(CObject *pObject, const int iMoveState)
-    : m_pObject(pObject),
+    : CEventEditableResponse(),
+      m_pObject(pObject),
       m_iMoveState(iMoveState)
 {
     if (m_pObject)
@@ -1237,7 +1251,8 @@ bool CEventPotentialWalkIntoObject::TakesPriorityOver(const CEvent &otherEvent) 
 }
 
 CEventPotentialWalkIntoPed::CEventPotentialWalkIntoPed(CPed *pOtherPed, const CVector &vTarget, const int iMoveState)
-    : m_pOtherPed(pOtherPed),
+    : CEventEditableResponse(),
+      m_pOtherPed(pOtherPed),
       m_vTarget(vTarget),
       m_iMoveState(iMoveState)
 {
@@ -1311,7 +1326,8 @@ CEventVehicleHitAndRun::~CEventVehicleHitAndRun()
 
 CEventPedEnteredMyVehicle::CEventPedEnteredMyVehicle(const CPed *pPedThatEnteredVehicle, const CVehicle *pVehicle,
                                                      const int iTargetDoor)
-    : m_pPedThatEnteredVehicle((CPed *)pPedThatEnteredVehicle),
+    : CEventEditableResponse(),
+      m_pPedThatEnteredVehicle((CPed *)pPedThatEnteredVehicle),
       m_pVehicle((CVehicle *)pVehicle),
       m_iTargetDoor(iTargetDoor)
 {
@@ -1335,6 +1351,7 @@ bool CEventPedEnteredMyVehicle::AffectsPed(CPed *pPed) const
 }
 
 CEventRevived::CEventRevived()
+    : CEvent()
 {
 }
 
@@ -1350,7 +1367,8 @@ bool CEventRevived::AffectsPed(CPed *pPed) const
 }
 
 CEventChatPartner::CEventChatPartner(const bool bIsLeader, CPed *pOtherPed)
-    : m_bIsLeader(bIsLeader),
+    : CEvent(),
+      m_bIsLeader(bIsLeader),
       m_pOtherPed(pOtherPed)
 {
     if (m_pOtherPed)
@@ -1371,7 +1389,8 @@ bool CEventChatPartner::AffectsPed(CPed *pPed) const
 }
 
 CEventSexyPed::CEventSexyPed(CPed *pSexyPed)
-    : m_pSexyPed(pSexyPed)
+    : CEventEditableResponse(),
+      m_pSexyPed(pSexyPed)
 {
     if (m_pSexyPed)
         REGISTER_REFERENCE(m_pSexyPed, (CEntity **)&m_pSexyPed);
@@ -1471,7 +1490,8 @@ bool CEventPedToFlee::AffectsPed(CPed *pPed) const
 }
 
 CEventAttractor::CEventAttractor(C2dEffect *pEffect, CEntity *pEntity, bool8 forceUse)
-    : m_pEffect(pEffect),
+    : CEventEditableResponse(),
+      m_pEffect(pEffect),
       m_pEntity(pEntity),
       m_forceUse(forceUse)
 {
@@ -1586,7 +1606,8 @@ bool CEventVehicleToSteal::AffectsPed(CPed *pPed) const
 }
 
 CEventAcquaintancePed::CEventAcquaintancePed(CPed *pAcquaintancePed)
-    : m_pAcquaintancePed(pAcquaintancePed)
+    : CEventEditableResponse(),
+      m_pAcquaintancePed(pAcquaintancePed)
 {
     if (m_pAcquaintancePed)
         REGISTER_REFERENCE(m_pAcquaintancePed, (CEntity **)&m_pAcquaintancePed);
@@ -1686,7 +1707,8 @@ bool CEventSeenCop::AffectsPed(CPed *pPed) const
 }
 
 CEventVehicleThreat::CEventVehicleThreat(CVehicle *pThreatVehicle)
-    : m_pThreatVehicle(pThreatVehicle)
+    : CEventEditableResponse(),
+      m_pThreatVehicle(pThreatVehicle)
 {
     if (m_pThreatVehicle)
         REGISTER_REFERENCE(m_pThreatVehicle, (CEntity **)&m_pThreatVehicle);
@@ -1706,7 +1728,8 @@ bool CEventVehicleThreat::AffectsPed(CPed *pPed) const
 }
 
 CEventKnockOffBike::CEventKnockOffBike()
-    : m_pVehicle(NULL),
+    : CEvent(),
+      m_pVehicle(NULL),
       m_fCollisionImpulse(0.0f),
       m_fPedDamage(0.0f),
       m_eWeaponUsed(0),
@@ -1722,7 +1745,8 @@ CEventKnockOffBike::CEventKnockOffBike(CVehicle *pVehicle, const CVector &vecSpe
                                        float fImpulse, float fPedDamage, eWeaponType nWeaponType,
                                        int8 nDirn, const int nDownTime, CPed *pDraggingPed, const bool bWasDriver,
                                        const bool bForce)
-    : m_pVehicle(pVehicle),
+    : CEvent(),
+      m_pVehicle(pVehicle),
       m_vecColSpeed(vecSpeed),
       m_vecColNormal(vecNorm),
       m_fCollisionImpulse(fImpulse),
@@ -1923,7 +1947,8 @@ bool CEventKnockOffBike::IsCriminalEvent() const
 }
 
 CEventGunAimedAt::CEventGunAimedAt(CPed *pAggressorPed)
-    : m_pAggressorPed(pAggressorPed)
+    : CEventEditableResponse(),
+      m_pAggressorPed(pAggressorPed)
 {
     if (m_pAggressorPed)
         REGISTER_REFERENCE(m_pAggressorPed, (CEntity **)&m_pAggressorPed);
@@ -1991,7 +2016,8 @@ void CEventGunAimedAt::ReportCriminalEvent(CPed *pPed) const
 }
 
 CEventScriptCommand::CEventScriptCommand(const int iTaskPriority, CTask *pTask, const bool bAcceptWhenDead)
-    : m_iTaskPriority(iTaskPriority),
+    : CEvent(),
+      m_iTaskPriority(iTaskPriority),
       m_pTask(pTask),
       m_bAcceptWhenDead(bAcceptWhenDead)
 {
@@ -2077,6 +2103,7 @@ bool CEventInAir::AffectsPed(CPed *pPed) const
 }
 
 CEventInAir::CEventInAir()
+    : CEvent()
 {
 }
 
@@ -2243,7 +2270,8 @@ bool CEventOnFire::AffectsPed(CPed *pPed) const
 }
 
 CEventVehicleOnFire::CEventVehicleOnFire(CVehicle *pVehicleOnFire)
-    : m_pVehicleOnFire(pVehicleOnFire)
+    : CEventEditableResponse(),
+      m_pVehicleOnFire(pVehicleOnFire)
 {
     if (m_pVehicleOnFire)
         REGISTER_REFERENCE(m_pVehicleOnFire, (CEntity **)&m_pVehicleOnFire);
@@ -2308,7 +2336,8 @@ bool CEventHitByWaterCannon::AffectsPed(CPed *pPed) const
 }
 
 CEventInWater::CEventInWater(float fBuoyancyFraction)
-    : m_fBuoyancyFraction(fBuoyancyFraction)
+    : CEvent(),
+      m_fBuoyancyFraction(fBuoyancyFraction)
 {
 }
 
@@ -2424,7 +2453,8 @@ bool CEventCopCarBeingStolen::AffectsPed(CPed *pPed) const
 }
 
 CEventVehicleDamage::CEventVehicleDamage(CVehicle *pVehicle, CEntity *pInflictor, const eWeaponType weaponUsed)
-    : m_pVehicle(pVehicle),
+    : CEventEditableResponse(),
+      m_pVehicle(pVehicle),
       m_pInflictor(pInflictor),
       m_eWeaponUsed(weaponUsed)
 {
@@ -2474,6 +2504,7 @@ bool CEventVehicleDamage::IsCriminalEvent() const
 }
 
 CEventSpecial::CEventSpecial()
+    : CEventEditableResponse()
 {
 }
 
@@ -2482,7 +2513,8 @@ CEventSpecial::~CEventSpecial()
 }
 
 CEventGotKnockedOverByCar::CEventGotKnockedOverByCar(CVehicle *pVehicle)
-    : m_pVehicle(pVehicle)
+    : CEventEditableResponse(),
+      m_pVehicle(pVehicle)
 {
     if (m_pVehicle)
         REGISTER_REFERENCE(m_pVehicle, (CEntity **)&m_pVehicle);
@@ -2542,7 +2574,8 @@ bool CEventCarUpsideDown::AffectsPed(CPed *pPed) const
 
 CEventPotentialWalkIntoFire::CEventPotentialWalkIntoFire(const CVector &vFirePos, const float fStrength,
                                                          const int iMoveState)
-    : m_vFirePos(vFirePos),
+    : CEventEditableResponse(),
+      m_vFirePos(vFirePos),
       m_fStrength(fStrength),
       m_iMoveState(iMoveState)
 {
@@ -2561,7 +2594,8 @@ CEventPotentialWalkIntoFire::~CEventPotentialWalkIntoFire()
 }
 
 CEventFireNearby::CEventFireNearby(const CVector &vFirePos)
-    : m_vFirePos(vFirePos)
+    : CEventEditableResponse(),
+      m_vFirePos(vFirePos)
 {
 }
 
@@ -2592,7 +2626,8 @@ CEventGunShotWhizzedBy::~CEventGunShotWhizzedBy()
 }
 
 CEventSeenPanickedPed::CEventSeenPanickedPed(CPed *pPanickedPed)
-    : m_pPanickedPed(pPanickedPed)
+    : CEventEditableResponse(),
+      m_pPanickedPed(pPanickedPed)
 {
     if (m_pPanickedPed)
         REGISTER_REFERENCE(m_pPanickedPed, (CEntity **)&m_pPanickedPed);
@@ -2668,7 +2703,8 @@ bool CEventLeaderEntryExit::AffectsPedGroup(CPedGroup *pPedGroup) const
 }
 
 CEventPlayerCommandToGroup::CEventPlayerCommandToGroup(const int iType, CPed *pPed)
-    : m_iType(iType),
+    : CEventEditableResponse(),
+      m_iType(iType),
       m_pPed(pPed)
 {
     if (m_pPed)
@@ -2737,7 +2773,8 @@ bool CEventEscalator::TakesPriorityOver(const CEvent &otherEvent) const
 }
 
 CEventDanger::CEventDanger(CEntity *pDangerousEntity, float dangerRadius)
-    : m_pDangerousEntity(pDangerousEntity)
+    : CEventEditableResponse(),
+      m_pDangerousEntity(pDangerousEntity)
 {
     if (m_pDangerousEntity)
         REGISTER_REFERENCE(m_pDangerousEntity, &m_pDangerousEntity);
@@ -3081,6 +3118,7 @@ void CPedDamageResponseCalculator::ComputeWillKillPed(CPed *pVictim, CPedDamageR
 }
 
 CEventDamage::CEventDamage(const CEventDamage &src)
+    : CEventEditableResponse()
 {
     From(src);
 }

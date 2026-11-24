@@ -16,8 +16,7 @@
 float fShootingRange[4] = {30.0f, 35.0f, 40.0f, 40.0f};
 
 // ped model ids: 283 is the rural cop, 284 the bike cop, 285 SWAT, 286 FBI, 287 army
-CCopPed::CCopPed(eCopType CopType)
-    : CPed(PEDTYPE_COP)
+CCopPed::CCopPed(eCopType CopType) : CPed(PEDTYPE_COP)
 {
     m_CopType = CopType;
     switch (CopType)

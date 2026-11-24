@@ -86,8 +86,7 @@ static const float HARRIER_UNDERCARRIGE_ANGLE_F2 = 130.0f * PI / 180.0f;
 static const float ANDROM_UNDERCARRIGE_ANGLE = 130.0f * PI / 180.0f;
 static const float NEVADA_UNDERCARRIGE_ANGLE = 75.0f * PI / 180.0f;
 
-CPlane::CPlane(int nModelIndex, UInt8 CreatedBy)
-    : CAutomobile(nModelIndex, CreatedBy, true)
+CPlane::CPlane(int nModelIndex, UInt8 CreatedBy) : CAutomobile(nModelIndex, CreatedBy, true)
 {
     CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(nModelIndex);
 

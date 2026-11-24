@@ -2818,8 +2818,7 @@ const float CPedIntelligence::ms_fSenseRangeOfGangPeds = 40.0f;
 const float CPedIntelligence::ms_fFollowNodeThresholdDistance = 30.0f;
 const int CPedIntelligence::ms_iStaticCounterStuckCount = 30;
 
-CEventScanner::CEventScanner()
-    : m_acquaintanceScanner(true, false, false)
+CEventScanner::CEventScanner() : m_acquaintanceScanner(true, false, false)
 {
     m_startTime = CTimer::GetTimeInMilliseconds() + CGeneral::GetRandomNumberInRange(0, 3000);
 }
