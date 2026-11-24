@@ -24,7 +24,7 @@ the fragile functions' rooms unchanged. Each list below was re-read:
   color = *matCol;` gives it (CustomRoadsignMgr.cpp:85-86).
 - **An invented local replaced.** `CTaskComplexWaitForBackup::CreateNextSubTask` had `const float f2 =
   m_fWaitDistance;`, which libGTASA lacks. Android's `DistSquaredToDisPed = vDiff.MagnitudeSqr();` gives libGTASA's list
-  (TaskThreatResponse.cpp:364-369).
+  (TaskThreatResponse.cpp:366-371).
 
 An unused scalar, or a local whose class has an inline constructor, changed no cl 13 byte in any of these functions,
 PedGroup.cpp's and shopping.cpp's fragile ones included. Two kinds don't land. A no-location DIE that comes before the
@@ -37,3 +37,33 @@ scopes, and all 44 are in the function's own scope
 ([11-19-2311](2026-11-19-2311-the-splice-test-compiles-one-candidate-at-a-time-in-androids-file-and-reads-code-rows-and-dwarf.md)).
 The kit is `~/.cache/gtasa-pc/fm/lcl/kit/` (`cand.py` splices one candidate, `inl.py` walks the scopes), and the leads
 are in `~/.cache/gtasa-pc/fm/lcl-result.txt`.
+
+Since the maintainer's 2026-11-24 "Readable is enough" ruling ([CONTRIBUTING.md](../../CONTRIBUTING.md)), a readable
+form that libGTASA contradicts needs no FAKEMATCH tag, so a backed local that changes cl 13's bytes is now just left
+out, untagged. `pScript`'s tag above is history.
+
+**lcl's leads, landed (lds22, #4034), and a real name with the wrong value (lds23, #4048).** Each DIE and row below was
+re-read:
+
+- **A local that only holds a `new` result costs cl 13 nothing, and the `new` column gives its type's length.**
+  `CTaskInteriorBeInHouse::Clone` has a `pTask` DIE on line 77, the line after the `{`, holding the new task from
+  +0xc, and the `new` at 77:34. That's `\tCTaskInteriorBeInHouse *pTask = new`, so it's `CTaskInteriorBeInHouse *pTask
+  = new CTaskInteriorBeInHouse(m_pInteriorGroup); return pTask;` (TaskInterior.cpp:74-75), and four more `Clone`s the
+  same. `SitAtDesk`, `SitInChair` and `LieInBed::ProcessPed` got their `pAnim` the same way, as a depth-1 local tested
+  right away.
+- **A declaration with no location, then the value in the next statement.** `CShopping::GetPrice` (49ad50) has `price`
+  with no location, the `.price` load at 642:32 and the return's `price`, `*` and `gPriceMultipliers` at 649:9, :15 and
+  :17. `int32 price = ms_prices[item].price;` and `return price * gPriceMultipliers[level];` give every column, and
+  dropped a cast in shopping.cpp, a fragile unit, at no cost (shopping.cpp:473-475). Android's `int32 price = ... *
+  ...; return price;` gives `price` a range libGTASA lacks. `CAnimManager::CreateAnimAssocGroups` (4d3cc0) has `pObj`
+  (780) with no location in the depth-3 block [+0xd8,+0xf0), after the formals, so it's not a static, and 784:35 fits
+  `pClump = (RpClump*)pModelInfo->CreateInstance();`, not Android's `RwObject *pObj = ...` (:33). So it's an unused
+  `RwObject *pObj;` at the start of that block (AnimManager.cpp:475).
+- **A DWARF name doesn't make our statement right: read its list.** aud40 (#4025) guessed that
+  TaskThreatResponse.cpp's two more `const float f2` locals were invented like WaitForBackup's. But `f2` is libGTASA's
+  name in both functions. In `CTaskComplexInvestigateDeadPed::ControlSubTask` (697a00) its DIE is on 139, in a block,
+  in D1 over [+0x118,+0x148), and `MagnitudeSqr` is inlined on 139 too. Ours and Android's `f2 = 1.0f; ...
+  MagnitudeSqr() > f2 * f2` gave it a constant 1.0 range instead. lds23 wrote `const float f2 = vDiff.MagnitudeSqr();
+  if (f2 > 1.0f)`, which gives libGTASA's range (TaskThreatResponse.cpp:269-270). Whether `1.0f` was `1.0f * 1.0f`
+  can't be told from the rows. `CTaskComplexExtinguishFires::GetNearestFire`'s `f2` (D0 over [+0x6a,+0x78)) was
+  already right (TaskThreatResponse.cpp:201).

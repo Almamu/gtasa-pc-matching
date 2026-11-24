@@ -29,8 +29,7 @@ CAnimBlendAssociation *RpAnimBlendClumpGetAssociation(RpClump *pClump, bool bSto
 int32 CTaskComplexPlayHandSignalAnim::ms_animBlock = -1;
 
 CTaskSimpleAnim::CTaskSimpleAnim(bool bHoldLastFrame)
-    : CTaskSimple(),
-      m_bIsFinished(false),
+    : m_bIsFinished(false),
       m_bDontInterrupt(false),
       m_bHoldLastFrame(bHoldLastFrame),
       m_pAnim(NULL)
@@ -571,7 +570,6 @@ void CTaskSimplePlayHandSignalAnim::StartAnim(CPed *pPed)
 }
 
 CTaskComplexPlayHandSignalAnim::CTaskComplexPlayHandSignalAnim(const AnimationId animId, const float fBlendDelta)
-    : CTaskComplex()
 {
     m_animId = animId;
     m_fBlendDelta = fBlendDelta;

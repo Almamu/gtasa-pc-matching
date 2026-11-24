@@ -5415,9 +5415,14 @@ void CCarCtrl::PickNextNodeRandomly(CVehicle *pVehicle)
     UInt8 AllowedDirs, PathDirection;
     bool bComingOutOfOneWayStreet, bSharpTurn, bGoingIntoOneWayStreet, GoingAgainstTraffic;
     float OldLaneOffset, NewLaneOffset;
-    // FAKEMATCH (#3014): five locals the DWARF doesn't have. They move the long-link test's GetCoors().y fields up a
-    // pool, so its sum takes the x term first, as the original does
-    Int32 nPad0 = 0, nPad1 = 0, nPad2 = 0, nPad3 = 0, nPad4 = 0;
+    // Named limits (fmb, 2026-11-24; was FAKEMATCH #3014's five locals the DWARF doesn't have): five more symbols
+    // here move the long-link test's GetCoors().y fields up a pool, so its sum takes the x term first, as the original
+    // does (5 to 13 match, 0 to 4 don't)
+    const Int32 MinLanesForTurnsOnly = 3;    // from three lanes up the middle ones don't turn
+    const Int32 DeliveryWaitTime = 10000;    // ms at a deliveries node
+    const float LongLinkSqr = 16.0f * 16.0f; // links longer than 16 change lanes now and then
+    const Int32 MinLaneChangeCounter = 4;
+    const Int32 MinTimeToGetToNextLink = 10; // ms
 
     bComingOutOfOneWayStreet = false;
     if (pVehicle->ForcedRandomSeed)
@@ -5455,7 +5460,7 @@ void CCarCtrl::PickNextNodeRandomly(CVehicle *pVehicle)
         AllowedDirs |= PATHDIR_LEFT;
     if (pVehicle->AutoPilot.NewLane == LanesToChooseFrom - 1)
         AllowedDirs |= PATHDIR_RIGHT;
-    if (LanesToChooseFrom < 3 || AllowedDirs == 0)
+    if (LanesToChooseFrom < MinLanesForTurnsOnly || AllowedDirs == 0)
         AllowedDirs |= PATHDIR_STRAIGHT;
 
     pVehicle->AutoPilot.VeryOldNode = pVehicle->AutoPilot.OldNode;
@@ -5625,7 +5630,7 @@ void CCarCtrl::PickNextNodeRandomly(CVehicle *pVehicle)
         break;
     case CPathNode::SPECIAL_DELIVERIES_UNLOAD:
         pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_WAIT;
-        pVehicle->AutoPilot.TempActionFinish = CTimer::GetTimeInMilliseconds() + 10000;
+        pVehicle->AutoPilot.TempActionFinish = CTimer::GetTimeInMilliseconds() + DeliveryWaitTime;
         if (pVehicle->GetStatus() == STATUS_SIMPLE)
         {
             pVehicle->AutoPilot.ModifySpeed(0.0f);
@@ -5699,13 +5704,13 @@ void CCarCtrl::PickNextNodeRandomly(CVehicle *pVehicle)
                  ThePaths.FindNodePointer(pVehicle->AutoPilot.OldNode)->GetCoors().y) *
                     (ThePaths.FindNodePointer(pVehicle->AutoPilot.NewNode)->GetCoors().y -
                      ThePaths.FindNodePointer(pVehicle->AutoPilot.OldNode)->GetCoors().y) >
-            16.0f * 16.0f)
+            LongLinkSqr)
         {
             pVehicle->AutoPilot.LaneChangeCounter--;
 
             if (pVehicle->AutoPilot.LaneChangeCounter == 0)
             {
-                pVehicle->AutoPilot.LaneChangeCounter = (CGeneral::GetRandomNumber() & 3) + 4;
+                pVehicle->AutoPilot.LaneChangeCounter = (CGeneral::GetRandomNumber() & 3) + MinLaneChangeCounter;
 
                 if (CGeneral::GetRandomTrueFalse())
                     pVehicle->AutoPilot.NewLane++;
@@ -5750,7 +5755,7 @@ void CCarCtrl::PickNextNodeRandomly(CVehicle *pVehicle)
                     pVehicle->AutoPilot.InvertDirNewLink) *
             (1000.0f / pVehicle->AutoPilot.ActualSpeed);
 
-        pVehicle->AutoPilot.TimeToGetToNextLink = MAX(pVehicle->AutoPilot.TimeToGetToNextLink, 10);
+        pVehicle->AutoPilot.TimeToGetToNextLink = MAX(pVehicle->AutoPilot.TimeToGetToNextLink, MinTimeToGetToNextLink);
     }
 }
 

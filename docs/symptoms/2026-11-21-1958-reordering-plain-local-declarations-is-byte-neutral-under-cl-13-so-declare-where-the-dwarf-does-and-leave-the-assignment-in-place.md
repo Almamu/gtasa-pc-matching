@@ -41,3 +41,7 @@ bytes), `DoTailLightEffect` (68) and `SetUpWaterFog` (6). rck (#3935) later took
 its location list backs a bare declaration with the zeroes assigned further down. dpos2's 12 moves that left every value
 in place all kept their bytes
 ([11-23-1015](2026-11-23-1015-declare-locals-in-the-order-and-place-libgtasas-decl-lines-and-scopes-show-not-in-the-die-order-of-a-one-line-declaration.md)).
+
+Since the maintainer's 2026-11-24 "Readable is enough" ruling ([CONTRIBUTING.md](../../CONTRIBUTING.md)), a readable
+form that libGTASA or Android contradicts needs no FAKEMATCH tag, and the tags here that rest only on that are
+history. The evidence is still how to read what the original wrote.

@@ -10,8 +10,7 @@ bool CivilianPedReturnFalse() // real name unknown: named from what it does; not
     return false;
 }
 
-CCivilianPed::CCivilianPed(ePedType PedType, UInt32 PedModelIndex)
-    : CPed(PedType)
+CCivilianPed::CCivilianPed(ePedType PedType, UInt32 PedModelIndex) : CPed(PedType)
 {
     SetModelIndex(PedModelIndex);
     m_PedSpeechAudioEntity.Initialise(this);

@@ -20,12 +20,12 @@ below was re-read:
   this, in 13 Task files and PedAttractor.cpp.
 - **Body stores that were a list.** `CEventVehicleCollision::CEventVehicleCollision` has its eight member stores on
   1043:3 to 1050:3, all above the `{` row at 1051:1, and CEvent's inlined constructor's two stores on 48:3 and 49:3.
-  So both are lists (Events.cpp:102-105, 375-386). 42 constructors' leading body stores moved into a list this way:
+  So both are lists (Events.cpp:102-105, 376-387). 42 constructors' leading body stores moved into a list this way:
   CEvent and 34 more in Events.cpp, and seven Task constructors. Moving them changed no cl 13 byte in any of the 42,
   bit-fields included.
 - **A body store at the list's end.** `CTaskComplexAvoidEntity::CTaskComplexAvoidEntity` has its stores on 4060 to 4065
   and `{` on 4066. The last line, 4065:3, is the store our body made, `m_bDoingIK = false;`, so it joined the list as
-  the last entry (TaskGoTo.cpp:2629-2636).
+  the last entry (TaskGoTo.cpp:2630-2637).
 
 Entries with no row of their own, because their stores merged or there are none, take the list's free lines in our
 existing order. Their order isn't evidenced either way. A list whose rows fall outside the lines just above the `{`, or
@@ -47,3 +47,30 @@ This is the cheapest backed order fix there is: it costs no byte and no symbol. 
 weren't real, as
 [the rsw12 caveats](2026-11-24-0257-rsw12s-sweep-classes-over-report-line-0-is-the-first-rows-line-order-flags-come-from-androids-inlined-callees-and-e-is-no-list-not-no-location.md)
 say.
+
+**mil's sweep of the other 553 constructors (#4028) added three readings.** It moved 40 constructors in 18 files, with
+the same bytes. Each row below was re-read:
+
+- **A row on the signature line, at the column after `) : `, is a list written on that line.** `CPedIK::CPedIK` (5fd8c0)
+  stores `m_pPed` at 49:30, on its decl line, which is `CPedIK::CPedIK(CPed *pPed) : m_pPed(pPed)` (PedIK.cpp:35).
+  `CMemoryHeap::CMemoryHeap` (72e860) has its only store at 128:30 and its `}` at 130:1 (MemoryHeap.cpp:87).
+  `CAEWaveDecoder` (503250) calls its base at 3:57, the decl line, so `: CAEStreamingDecoder(stream),` ends that line
+  and the two stores (4:3, 5:3) are list lines before the `{` at 6:1 (AEWaveDecoder.cpp:12). `CMatrix::CMatrix(const
+  CMatrix &)` (59bcf0) stores `m_pRwMat` at 31:38, inlines `operator=` on 33 and has its `}` at 34:1, which leaves no
+  body line for a second store, so the list holds both entries on the signature line (Matrix.cpp:6).
+- **A leaf constructor has no prologue row, so find its `{` by the vtable rows.** `CEventGroup::CEventGroup`
+  (4ab340) starts at the loop's 16:21, and its `{` row is the vtable load and store at 13:1, at the same code offsets
+  as our splice's `{` rows. The stores at 11:3 and 12:3 sit above it, so they're a list (EventGroup.cpp:10-13). ord2
+  had left it undetermined.
+- **An entry with no row of its own stays after its neighbour first.** That often fills libGTASA's free lines
+  exactly. `CTaskComplexReactToAttack` (620b00) calls its base at 4911:3, stores on 4912, 4913, 4914 (one `strd` for
+  two members), 4916 and 4917, and has its `{` at 4919:1. Keeping `m_iPedHitDir` and `m_bHasAborted` after their
+  neighbours puts them on the free lines 4915 and 4918 (TaskAttack.cpp:2195-2203). Where that would scatter them
+  (`CPedIntelligence`) or libGTASA's list has more or fewer lines than ours, only the rowed entries' order changed.
+
+Since then aud42 (#4047) gave twelve more constructors an explicit base initializer, ten of them read from an
+inlined base's call line, and mil2 (#4042) found the `{ Init(); }` bodies. Both are in
+[the inlined constructors file](2026-11-24-0551-an-inlined-constructors-call-line-shows-how-a-constructor-was-written-decl-plus-0-is-an-implicit-base-a-list-line-an-explicit-one-and-a-same-class-init-at-decl-plus-2-a-body-of-init.md).
+mil2 also landed aud41's seven base-call leads and mil's three waiting on #4017 (ProstituteSolicit's 19 body stores
+into the list, Facial's two list entries into the body, HoldEntity's list order). Use rsw12's whole-definition splice
+for any list form: splx.py and splxf.py splice only the body, so the list stays Android's (aud41).

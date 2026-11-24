@@ -29,3 +29,7 @@ would have made those calls in-place stores. libGTASA has it out of line too (co
 own four functions call it. On PC none of the four units calls it: PC stores the colour in place, so PC's own text
 differs from mobile's at these sites, most likely an `RwRGBA` as ours has it. decompiling.md's HeatHazeFX row has the
 `RwRGBA` match itself (#40); this file adds that the DWARF contradicts it at every site measured.
+
+Since the maintainer's 2026-11-24 "Readable is enough" ruling ([CONTRIBUTING.md](../../CONTRIBUTING.md)), a readable
+form that libGTASA or Android contradicts needs no FAKEMATCH tag, and the tags here that rest only on that are
+history. The evidence is still how to read what the original wrote.

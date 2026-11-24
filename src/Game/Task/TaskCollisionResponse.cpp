@@ -113,7 +113,8 @@ CTask *CTaskComplexHitPedWithCar::CreateSubTask(const int iSubTaskType)
 }
 
 CTaskSimpleHitHead::CTaskSimpleHitHead()
-    : m_bIsFinished(false),
+    : CTaskSimple(),
+      m_bIsFinished(false),
       m_pAnim(NULL)
 {
 }
@@ -155,7 +156,8 @@ void CTaskSimpleHitHead::FinishAnimHitHeadCB(CAnimBlendAssociation *pAnim, void 
 }
 
 CTaskSimpleEvasiveStep::CTaskSimpleEvasiveStep(CEntity *pTargetEntity)
-    : m_pTargetEntity(pTargetEntity),
+    : CTaskSimple(),
+      m_pTargetEntity(pTargetEntity),
       m_pAnim(NULL),
       m_bIsFinished(false)
 {
@@ -202,7 +204,8 @@ void CTaskSimpleEvasiveStep::FinishAnimEvasiveStepCB(CAnimBlendAssociation *pAni
 }
 
 CTaskComplexEvasiveStep::CTaskComplexEvasiveStep(CEntity *pTargetEntity, const CVector &vMoveDir)
-    : m_pTargetEntity(pTargetEntity),
+    : CTaskComplex(),
+      m_pTargetEntity(pTargetEntity),
       m_vMoveDir(vMoveDir)
 {
     if (m_pTargetEntity)
@@ -276,7 +279,8 @@ CTask *CTaskComplexEvasiveStep::ControlSubTask(CPed *pPed)
 }
 
 CTaskSimpleEvasiveDive::CTaskSimpleEvasiveDive(CVehicle *pTargetVehicle)
-    : m_bIsFinished(false),
+    : CTaskSimple(),
+      m_bIsFinished(false),
       m_pTargetVehicle(pTargetVehicle),
       m_pAnim(NULL)
 {
@@ -325,7 +329,8 @@ void CTaskSimpleEvasiveDive::FinishAnimEvasiveDiveCB(CAnimBlendAssociation *pAni
 
 CTaskComplexEvasiveDiveAndGetUp::CTaskComplexEvasiveDiveAndGetUp(CVehicle *pTargetVehicle, const int iUnconsciousTime,
                                                                  const CVector &vDiveDir, bool bAchieveHeadingFirst)
-    : m_pTargetVehicle(pTargetVehicle),
+    : CTaskComplex(),
+      m_pTargetVehicle(pTargetVehicle),
       m_iUnconsciousTime(iUnconsciousTime),
       m_vDiveDir(vDiveDir),
       m_bAchieveHeadingFirst(bAchieveHeadingFirst)
@@ -396,7 +401,8 @@ CTask *CTaskComplexEvasiveDiveAndGetUp::CreateSubTask(const int iSubTaskType) co
 }
 
 CTaskComplexHitPedWithCar::CTaskComplexHitPedWithCar(CVehicle *pVehicle, const float fImpulseMagnitude)
-    : m_pVehicle(pVehicle),
+    : CTaskComplex(),
+      m_pVehicle(pVehicle),
       m_fImpulseMagnitude(fImpulseMagnitude),
       m_iDownTime(ms_iDownTime)
 {
@@ -466,7 +472,8 @@ CVector CTaskComplexHitPedWithCar::ComputeEvasiveStepMoveDir(const CPed &ped, CV
 }
 
 CTaskSimpleKillPedWithCar::CTaskSimpleKillPedWithCar(CVehicle *pVehicle, const float fImpulseMagnitude)
-    : m_pVehicle(pVehicle),
+    : CTaskSimple(),
+      m_pVehicle(pVehicle),
       m_fImpulseMagnitude(fImpulseMagnitude)
 {
     if (m_pVehicle)
@@ -509,7 +516,8 @@ void CTaskSimpleKillPedWithCar::DamageCarBonnet(const CPed *pPed) const
 }
 
 CTaskSimpleHurtPedWithCar::CTaskSimpleHurtPedWithCar(CVehicle *pVehicle, const float fImpulseMagnitude)
-    : m_pVehicle(pVehicle),
+    : CTaskSimple(),
+      m_pVehicle(pVehicle),
       m_fImpulseMagnitude(fImpulseMagnitude),
       m_bWillKillPed(false)
 {
@@ -707,7 +715,8 @@ const bool CTaskComplexWalkRoundCar::GoingForDoor() const
 CTaskComplexWalkRoundBuildingAttempt::CTaskComplexWalkRoundBuildingAttempt(const int iMoveState, const CVector &vTarget,
                                                                            const CVector &vPos, const CVector &vNormal,
                                                                            const bool bIsHeadOnCollision)
-    : m_iMoveState(iMoveState),
+    : CTaskComplex(),
+      m_iMoveState(iMoveState),
       m_vTarget(vTarget),
       m_TargetEntity(NULL),
       m_vPos(vPos),
@@ -735,7 +744,8 @@ CTaskComplexWalkRoundBuildingAttempt::CTaskComplexWalkRoundBuildingAttempt(const
                                                                            const CVector &offset_vector, const CVector &vPos,
                                                                            const CVector &vNormal,
                                                                            const bool bIsHeadOnCollision)
-    : m_iMoveState(iMoveState),
+    : CTaskComplex(),
+      m_iMoveState(iMoveState),
       m_TargetEntity(target_entity),
       m_OffsetVector(offset_vector),
       m_vPos(vPos),
@@ -935,6 +945,7 @@ CTask *CTaskComplexWalkRoundObject::CreateSubTask(const int iSubTaskType, const 
 }
 
 CTaskComplexMoveBackAndJump::CTaskComplexMoveBackAndJump()
+    : CTaskComplex()
 {
 }
 
@@ -973,7 +984,8 @@ CTask *CTaskComplexMoveBackAndJump::CreateSubTask(const int iSubTaskType) const
 }
 
 CTaskComplexEvasiveCower::CTaskComplexEvasiveCower(CEntity *pTargetEntity, const CVector &vMoveDir)
-    : m_pTargetEntity(pTargetEntity),
+    : CTaskComplex(),
+      m_pTargetEntity(pTargetEntity),
       m_vMoveDir(vMoveDir)
 {
     if (m_pTargetEntity)
@@ -1069,7 +1081,8 @@ CTask *CTaskComplexDiveFromAttachedEntityAndGetUp::ControlSubTask(CPed *pPed)
 
 CTaskComplexWalkRoundFire::CTaskComplexWalkRoundFire(const int iMoveState, const CVector &vFirePos,
                                                      const float fFireRadius, const CVector &vTarget)
-    : m_iMoveState(iMoveState),
+    : CTaskComplex(),
+      m_iMoveState(iMoveState),
       m_vFirePos(vFirePos),
       m_fFireRadius(fFireRadius),
       m_vTarget(vTarget)

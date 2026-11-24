@@ -61,8 +61,7 @@ HeliSearchLight CHeli::HeliSearchLights[4];
 CVector CAutomobile::vecHunterGunPos(0.0f, 4.8f, -1.3f);
 bool CHeli::bPoliceHelisAllowed = true;
 
-CHeli::CHeli(int nModelIndex, UInt8 CreatedBy)
-    : CAutomobile(nModelIndex, CreatedBy, true)
+CHeli::CHeli(int nModelIndex, UInt8 CreatedBy) : CAutomobile(nModelIndex, CreatedBy, true)
 {
     m_vehicleType = VEHICLE_TYPE_HELI;
 

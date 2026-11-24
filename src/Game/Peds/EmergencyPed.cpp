@@ -9,8 +9,7 @@ void EmptyEmergencyPedFunction() // real name unknown: an empty function nothing
 {
 }
 
-CEmergencyPed::CEmergencyPed(uint32 pedType, uint32 pedModelId)
-    : CPed(pedType)
+CEmergencyPed::CEmergencyPed(uint32 pedType, uint32 pedModelId) : CPed(pedType)
 {
     SetModelIndex(pedModelId);
     m_PedSpeechAudioEntity.Initialise(this);

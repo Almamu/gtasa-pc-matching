@@ -916,8 +916,7 @@ bool CTaskSimpleDuck::CanPedDuck(CPed *pPed)
     return true;
 }
 
-CTaskSimpleDuckWhileShotsWhizzing::CTaskSimpleDuckWhileShotsWhizzing(const uint16 nLengthOfDuck)
-    : CTaskSimpleDuck(DUCK_STANDALONE, nLengthOfDuck, -1)
+CTaskSimpleDuckWhileShotsWhizzing::CTaskSimpleDuckWhileShotsWhizzing(const uint16 nLengthOfDuck) : CTaskSimpleDuck(DUCK_STANDALONE, nLengthOfDuck, -1)
 {
 }
 

@@ -27,3 +27,7 @@ local's place inside its own block doesn't. Elsewhere, moving a bare declaration
 ([11-21-1958](2026-11-21-1958-reordering-plain-local-declarations-is-byte-neutral-under-cl-13-so-declare-where-the-dwarf-does-and-leave-the-assignment-in-place.md)).
 So check every scope move in a script command with whole-file try-func before landing it. 11-13-1426's forms stay as
 the match, but they aren't the original's text.
+
+Since the maintainer's 2026-11-24 "Readable is enough" ruling ([CONTRIBUTING.md](../../CONTRIBUTING.md)), a readable
+form that libGTASA or Android contradicts needs no FAKEMATCH tag, and the tags here that rest only on that are
+history. The evidence is still how to read what the original wrote.
