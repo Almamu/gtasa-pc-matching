@@ -806,7 +806,7 @@ CTask *CTaskSimpleDuck::RestartTask(CPed *pPed)
     }
     m_nStartTime = CTimer::GetTimeInMilliseconds();
     if (m_nShotWhizzingCounter > -1)
-        m_nShotWhizzingCounter = CGeneral::GetRandomNumberInRange(0, 1500) + 1000;
+        m_nShotWhizzingCounter = CGeneral::GetRandomNumberInRange(1000, 2500);
     return this;
 }
 
