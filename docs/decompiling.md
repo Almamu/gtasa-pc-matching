@@ -3807,6 +3807,17 @@ messages.cpp), so its accessors being first is evidenced too. Moving a header wi
 symbol count, and here every count-fragile function still matches at a shift of 0 (`count-windows.py`), so nothing
 was paid.
 
+**Whether there was one at all: yes, game-wide** (pch4, #3750, journal 2026-11-24-0239-pch4-*). Of the flags tried on
+a scratch unit, only `/Yu` gives the reversed chain. No precompiled header, `/Zi`, `/Z7`, `/Gm`, `/FD`, `/YX`, `/Od`
+and `/FI` all give bucket order.
+- **The `.bss`.** The original's address of every `.bss` symbol a unit's matched code touches can be read through its
+  relocations, 3649 of them. Out of place: 1521 in 267 units without `/Yu`, 85 with an empty precompiled header, 40
+  with the list.
+- **The header constants.** Camera.h's and handlingMgr.h's six are in include order in 229 of the 230 units that have
+  them, which only `/Yu` gives. Only event.cpp has the bucket order.
+- **The function order.** It's the same with no precompiled header as with an empty one, in every unit, and so are
+  the inline copies. It says which headers' inlines were held back, never whether `/Yu` was used.
+
 ## Inline copies and function order
 
 The out-of-line copies cl emits of inline functions sit ahead of each file's own functions, so they say which file a
