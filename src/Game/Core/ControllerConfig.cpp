@@ -8,11 +8,13 @@
 #include "FileMgr.h"
 #include "../FrontEnd/Frontend.h"
 #include "../skeleton/skeleton.h"
-#include "../Text/text.h"
 #include "../Text/messages.h"
 #include "../win/win.h"
 #include "../Renderer/font.h"
 #include "Camera.h"
+// text.h after Camera.h, where Android's file has it before: with Camera.h's GetViewMatrix body (#3962) that keeps
+// GetControllerSettingTextKeyBoard's (52fe10) symbol numbers in its window
+#include "../Text/text.h"
 #include "player.h"
 #include "../Peds/PlayerPed.h"
 // for handling.cfg's units: the original's file works them out at startup after MIN_HORIZONTAL_ACCEL (84d880)
