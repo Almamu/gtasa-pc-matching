@@ -2762,6 +2762,9 @@
     <ClInclude Include="..\..\src\RenderWare\driver\common\baprocfp.h">
       <Filter>src\RenderWare\driver\common</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\src\RenderWare\driver\common\barwtyp.h">
+      <Filter>src\RenderWare\driver\common</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\src\RenderWare\driver\common\cpuext.h">
       <Filter>src\RenderWare\driver\common</Filter>
     </ClInclude>
@@ -2814,6 +2817,9 @@
       <Filter>src\RenderWare\driver\d3d9</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\RenderWare\plugin\matfx\effectPipes.h">
+      <Filter>src\RenderWare\plugin\matfx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\RenderWare\plugin\matfx\matfx.h">
       <Filter>src\RenderWare\plugin\matfx</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\RenderWare\plugin\skin2\bsplit.h">
