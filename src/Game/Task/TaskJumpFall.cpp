@@ -60,6 +60,7 @@
 // fHorz and fVert in CTaskSimpleClimb::ProcessPed aren't DWARF locals (the original reads two pointer tables).
 // The CreateTask functions are header inlines emitted elsewhere. The functions are defined in the DWARF's line order
 // (CTaskComplexFallAndStayDown::CreateNextSubTask calls CreateSubTask, which moves it up in .text).
+#include "../Peds/PedGroup.h"
 #include "TaskJumpFall.h"
 #include "TaskBasic.h"
 #include "TaskAnims.h"
@@ -112,7 +113,6 @@
 #include "../ModelInfo/PedModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Peds/Ped.h"
-#include "../Peds/PedGroup.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/pedplacement.h"

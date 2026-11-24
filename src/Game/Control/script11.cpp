@@ -68,6 +68,8 @@
 // declared in PedIntelligence.h (libGTASA's line 1480, returning uint8) and RecordEventForScript's counterpart. Its
 // out-of-line copy is this file's (470090), from COMMAND_GET_CHAR_HIGHEST_PRIORITY_EVENT. Android's header declares it
 // with no body and libGTASA has none anywhere, so its only user defines it
+// FAKEMATCH (#4061): an inline body outside its class's header (PedIntelligence.h): with the other three such
+// getters in the class, every PedIntelligence.h reader gets 8 symbols, which Camera.cpp's 51a740 has no room for
 inline uint8 CPedIntelligence::GetRecordedEventForScript() const
 {
     return m_iHighestPriorityEventType;

@@ -1,3 +1,4 @@
+#include "../Event/Events.h"
 #include "PlayerPed.h"
 #include "PedGroup.h"
 #include "PedIntelligence.h"
@@ -23,7 +24,6 @@
 #include "../Core/Timer.h"
 #include "../Core/World.h"
 #include "../Event/EventTypes.h"
-#include "../Event/Events.h"
 #include "../Maths/Maths.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/PedModelInfo.h"
@@ -209,15 +209,6 @@ bool CPlayerPed::IsHidden() const
     return !m_nPedFlags.bInVehicle && GetLightingTotal() <= 0.05f;
 }
 
-
-// PC-only stubs with no name or use in any source (was FAKEMATCH #2887; closed as unimprovable, maintainer 2026-11-19)
-// PlayerPedReturnMinusOne and EmptyPlayerPedFunction are written as free functions with invented names. Nothing in
-// the exe refers to either, so their class, names and parameter are unknown, and only their address puts them here.
-float PlayerPedReturnMinusOne() // real name unknown: named from what it does; nothing calls it (was sub_6096F0)
-{
-    return -1.0f;
-}
-
 void CPlayerPed::ReApplyMoveAnims()
 {
     AnimationId moveAnims[] = {ANIM_STD_WALK, ANIM_STD_RUN, ANIM_STD_RUNFAST, ANIM_STD_IDLE, ANIM_STD_STARTWALK};
@@ -242,6 +233,15 @@ void CPlayerPed::ReApplyMoveAnims()
             }
         }
     }
+}
+
+
+// PC-only stubs with no name or use in any source (was FAKEMATCH #2887; closed as unimprovable, maintainer 2026-11-19)
+// PlayerPedReturnMinusOne and EmptyPlayerPedFunction are written as free functions with invented names. Nothing in
+// the exe refers to either, so their class, names and parameter are unknown, and only their address puts them here.
+float PlayerPedReturnMinusOne() // real name unknown: named from what it does; nothing calls it (was sub_6096F0)
+{
+    return -1.0f;
 }
 
 void __stdcall EmptyPlayerPedFunction(int unused) // real name unknown: an empty function nothing calls (was sub_609700)
@@ -2685,8 +2685,9 @@ void CPlayerPed::ProcessControl()
         CWeaponEffects::MarkTarget(GetPedType(), vecDrawTargetPos, Red, Green, Blue, 255, dist, 0);
     }
 
-    // FAKEMATCH (#1208): the default-first switch and the always-true `!= PEDMOVE_SPRINT` are what keep the default's
-    // call out of line (inlined at weighted=72 otherwise) and merge it with the NONE case's, as the original has them
+    // both recovery calls take the rate from a local (was FAKEMATCH #1208, an always-true `!= PEDMOVE_SPRINT` test):
+    // a non-constant argument keeps the default's call out of line and merged with the NONE case's, as the original has
+    float fRecoverRate = 1.0f;
     switch (GetMoveState())
     {
     default:
@@ -2695,12 +2696,12 @@ void CPlayerPed::ProcessControl()
             if (GetMoveState() == PEDMOVE_RUN)
                 HandleSprintEnergy(false, 0.3f);
         }
-        else if (GetMoveState() != PEDMOVE_SPRINT)
-            HandleSprintEnergy(false, 1.0f);
+        else
+            HandleSprintEnergy(false, fRecoverRate);
         break;
     case PEDMOVE_NONE:
         if (m_nPedFlags.bInVehicle && m_pMyVehicle && m_pMyVehicle->GetVehicleType() != VEHICLE_TYPE_BMX)
-            HandleSprintEnergy(false, 1.0f);
+            HandleSprintEnergy(false, fRecoverRate);
         break;
     }
 

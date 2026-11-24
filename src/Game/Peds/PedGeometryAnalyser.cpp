@@ -1,7 +1,7 @@
 #include "PedGeometryAnalyser.h"
 #include <float.h>
-#include "Ped.h"
 #include "PedGroup.h"
+#include "Ped.h"
 #include "PedIntelligence.h"
 #include "copped.h"
 #include "../Collision/ColLine.h"
@@ -290,33 +290,6 @@ int CPedGeometryAnalyser::ComputeBuildingHitPoints(const CVector &vStart, const 
     return iNoOfHitPoints;
 }
 
-int CPedGeometryAnalyser::ComputePedHitSide(const CPed &ped, const CVector &vHitVel)
-{
-    CVector vPhysicalDir;
-    vPhysicalDir.FromMultiply(vHitVel, -1.0f);
-    vPhysicalDir.Normalise();
-
-    CVector vPedDirs[4];
-    ComputeEntityDirs(ped, vPedDirs);
-
-    float fBestDot = -1.0f;
-    // Class RV (#3296, 2026-11-20): libGTASA's iDir is const_value 0 (Android's `int iDir = 0;`), but PC's code has no
-    // initialiser: when the first test fails it copies iDir's stack slot unassigned (mov ecx,[esp+44h] at 5f1ef5, the
-    // slot cl shares with fDot, stored at 5f1eda), and `= 0` gives other code under cl. PC's revision declares it bare.
-    int iDir;
-    int i;
-    for (i = 0; i < 4; i++)
-    {
-        const float fDot = DotProduct(vPhysicalDir, vPedDirs[i]);
-        if (fDot >= fBestDot)
-        {
-            fBestDot = fDot;
-            iDir = i;
-        }
-    }
-    return iDir;
-}
-
 void CPedGeometryAnalyser::ComputeEntityBoundingBoxPlanesUncachedAll(const float fHeight, CEntity &entity,
                                                                      CVector *out_normals, float *out_ds)
 {
@@ -544,6 +517,8 @@ const CPed *CPedGeometryAnalyser::GetNearestPed(const CVector &vPos)
 // the bottom, cl keeps bClear in bl and swaps vStart's and the counters' registers through the whole function. The
 // fRadius local loads the radius once, as the original does
 // declared in PedIntelligence.h with no body, as Android's is
+// FAKEMATCH (#4061): an inline body outside its class's header (PedIntelligence.h): with the other three such
+// getters in the class, every PedIntelligence.h reader gets 8 symbols, which Camera.cpp's 51a740 has no room for
 inline int CPedIntelligence::GetMaxNumVehiclesInRange() const
 {
     return CEntityScanner::MAX_NUM_ENTITIES;
@@ -552,6 +527,33 @@ inline int CPedIntelligence::GetMaxNumVehiclesInRange() const
 int CPedGeometryAnalyser::ComputePedHitSide(const CPed &ped, const CPhysical &physical)
 {
     return ComputePedHitSide(ped, physical.m_vecMoveSpeed);
+}
+
+int CPedGeometryAnalyser::ComputePedHitSide(const CPed &ped, const CVector &vHitVel)
+{
+    CVector vPhysicalDir;
+    vPhysicalDir.FromMultiply(vHitVel, -1.0f);
+    vPhysicalDir.Normalise();
+
+    CVector vPedDirs[4];
+    ComputeEntityDirs(ped, vPedDirs);
+
+    float fBestDot = -1.0f;
+    // Class RV (#3296, 2026-11-20): libGTASA's iDir is const_value 0 (Android's `int iDir = 0;`), but PC's code has no
+    // initialiser: when the first test fails it copies iDir's stack slot unassigned (mov ecx,[esp+44h] at 5f1ef5, the
+    // slot cl shares with fDot, stored at 5f1eda), and `= 0` gives other code under cl. PC's revision declares it bare.
+    int iDir;
+    int i;
+    for (i = 0; i < 4; i++)
+    {
+        const float fDot = DotProduct(vPhysicalDir, vPedDirs[i]);
+        if (fDot >= fBestDot)
+        {
+            fBestDot = fDot;
+            iDir = i;
+        }
+    }
+    return iDir;
 }
 
 void CPedGeometryAnalyser::ComputeEntityBoundingBoxCorners(const float fHeight, CEntity &entity, CVector *corners)

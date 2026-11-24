@@ -1029,6 +1029,8 @@ void CTheScripts::RemoveScriptCheckpoint(int32 ScriptCheckpointIndex)
 // y's conversion differently from x's too, as -TempVec.y * PI / 180.0f); the GivePedScriptedTask calls pass
 // CurrCommand; a look time of -2 is 0x7fffffff ms, not 999999
 // declared in WeaponInfo.h with no body, as Android's is
+// FAKEMATCH (#4061): an inline body outside its class's header (WeaponInfo.h): in the class it costs every
+// WeaponInfo.h reader 2 symbols, which Camera.cpp's 51a740 has no room for
 inline bool CWeaponInfo::IsThrowWeapon()
 {
     return IsWeaponFlagSet(WEAPONINFO_THROW);

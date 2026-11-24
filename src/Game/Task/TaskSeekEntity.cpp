@@ -1,3 +1,4 @@
+#include "../Peds/PedGroup.h"
 #include "TaskSeekEntity.h"
 #include "../Core/General.h"
 #include "../Core/World.h"
@@ -7,7 +8,6 @@
 #include "../ModelInfo/ModelInfo.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedGeometryAnalyser.h"
-#include "../Peds/PedGroup.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Control/Route.h"
 #include "../Vehicles/Vehicle.h"

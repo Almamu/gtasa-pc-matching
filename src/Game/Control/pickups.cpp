@@ -1,3 +1,4 @@
+#include "../Core/Pad.h"
 #include "pickups.h"
 // ahead of what brings in handlingMgr.h, as the original's .bss has Camera.h's MIN_HORIZONTAL_ACCEL first
 #include "../Core/Camera.h"
@@ -17,7 +18,6 @@
 #include "../Core/localisation.h"
 #include "../Core/Pools.h"
 #include "../Core/Timer.h"
-#include "../Core/Pad.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Task/TaskTypes.h"
 #include "../Task/TaskJumpFall.h"
@@ -90,24 +90,6 @@ static WeaponPickupDisplay aWeaponDisplay[54] = {
     {69, 69, 69, 1.0f},    {69, 69, 69, 1.0f},    {255, 100, 100, 1.0f}, {128, 255, 128, 1.0f}, {100, 100, 255, 1.0f},
     {255, 255, 100, 1.0f}, {255, 100, 100, 1.0f}, {54, 104, 44, 1.0f},   {54, 104, 44, 1.0f}};
 
-void CPickup::ProcessGunShot(CVector *pStart, CVector *pEnd)
-{
-    CColLine TempLine(*pStart, *pEnd);
-    CColSphere TempSphere;
-
-    if (pObject)
-    {
-        TempSphere.m_vecCentre = pObject->GetPosition();
-        TempSphere.m_fRadius = 4.0f;
-
-        if (CCollision::TestLineSphere(TempLine, TempSphere))  // no == true here
-        {
-            CExplosion::AddExplosion(NULL, NULL, EXP_TYPE_MINE, pObject->GetPosition(), 0, true, -1.0f, false);
-            Remove();
-        }
-    }
-}
-
 void CPickup::Remove()
 {
     Int32 UniqueIndex, ActualIndex;
@@ -119,6 +101,189 @@ void CPickup::Remove()
     GetRidOfObjects();
     Type = PICKUP_NONE;
     State = PUSTATE_OFF;
+}
+
+// Android's bDoLightEffect (unused, though the DWARF has it as the constant true) is left out: with it as well as
+// bShine, cl swaps the operands of Distance's x term.
+void CPickups::DoPickUpEffects(CEntity *pEntity)
+{
+    CVector Coors;
+    Int16 Index;  // into aWeaponDisplay: a weapon type, or one of the slots past the weapons for the other pickups
+    float a, ca, sa;
+    float Distance;
+    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3818).
+    // libGTASA's DWARF declares an unused bool bDoLightEffect here (2147, const 1, between Distance
+    // and bShine), as Android's text has it. Declared here (the only position its line allows), or anywhere else among
+    // the locals, it is 8 bytes off from +258: a spill slot moves from [esp+0x10] to [esp+0x14] (no added store)
+    bool bShine = false;
+
+    CPickup *pPickUp = FindPickUpForThisObject((CObject *)pEntity);
+
+    if (pEntity->GetModelIndex() == MI_PICKUP_CAMERA)
+    {
+        if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_CAMERA)
+        {
+            ((CObject *)pEntity)->m_nObjectFlags.bDoPreRenderButDontRender = false;
+            bShine = true;
+        }
+        else
+        {
+            ((CObject *)pEntity)->m_nObjectFlags.bDoPreRenderButDontRender = true;
+
+            if (CClock::GetGameClockHours() < 5 || CPostEffects::IsVisionFXActive())
+            {
+                Int32 Colour = CGeneral::GetRandomNumberInRange(100, 150);
+                float Size = (CMaths::Sin((CTimer::GetTimeInMilliseconds() & 8191) * (6.28f / 8192.0f)) + 1.7f) * 3.7f;
+                // original bug: the corona's ID is the address of the local pPickUp, not of the pickup
+                CCoronas::RegisterCorona((UInt32)&pPickUp + 29, NULL, Colour, Colour * 0.7f, Colour * 0.7f, 255,
+                                         pEntity->GetPosition(), Size, 100.0f, CCoronas::CORONATYPE_HEADLIGHT,
+                                         CCoronas::FLARETYPE_NONE, CCoronas::CORREFL_NONE, CCoronas::LOSCHECK_OFF, 0,
+                                         0.0f, false, 1.5f, false, 15.0f, false, false);
+            }
+        }
+    }
+    else
+    {
+        ((CObject *)pEntity)->m_nObjectFlags.bDoPreRenderButDontRender = pPickUp->PickUpShouldBeInvisible();
+    }
+
+    if (((CObject *)pEntity)->m_nObjectFlags.bDoPreRenderButDontRender)
+        return;
+
+    // PC leaves Index unset for the bribe, info, kill frenzy, property and save game pickups, where Android sets it to 0
+    if (pEntity->GetModelIndex() == MI_PICKUP_ADRENALINE)
+    {
+        Index = WEAPONTYPE_LAST_WEAPONTYPE;  // the first slot past the weapons
+    }
+    else if (pEntity->GetModelIndex() == MI_PICKUP_BODYARMOUR)
+    {
+        Index = WEAPONTYPE_ARMOUR;
+    }
+    else if (pEntity->GetModelIndex() == MI_PICKUP_BRIBE)
+    {
+    }
+    else if (pEntity->GetModelIndex() == MI_PICKUP_INFO || pEntity->GetModelIndex() == MI_PICKUP_KILLFRENZY)
+    {
+    }
+    else if (pEntity->GetModelIndex() == MI_PICKUP_HEALTH || pEntity->GetModelIndex() == MI_PICKUP_BONUS)
+    {
+        Index = WEAPONTYPE_LAST_WEAPONTYPE;  // the first slot past the weapons
+    }
+    else if (pEntity->GetModelIndex() == MI_PICKUP_PROPERTY)
+    {
+    }
+    else if (pEntity->GetModelIndex() == MI_PICKUP_PROPERTY_FORSALE)
+    {
+        Index = WEAPONTYPE_LAST_WEAPONTYPE;  // the first slot past the weapons
+    }
+    else if (pEntity->GetModelIndex() == MI_PICKUP_REVENUE)
+    {
+        Index = 53;  // aWeaponDisplay's last slot
+    }
+    else if (pEntity->GetModelIndex() == MI_PICKUP_SAVEGAME)
+    {
+    }
+    else if (pEntity->GetModelIndex() == MI_PICKUP_CLOTHES)
+    {
+        Index = WEAPONTYPE_LAST_WEAPONTYPE;  // the first slot past the weapons
+    }
+    else
+    {
+        Index = WeaponForModel(pEntity->GetModelIndex());
+    }
+
+    if (((CObject *)pEntity)->m_nObjectFlags.bPickUpCostsMoney ||
+        ((CObject *)pEntity)->m_nObjectFlags.bPickUpOutOfStock || ((CObject *)pEntity)->ObjectMessage ||
+        ((CObject *)pEntity)->ObjectMessageAmount)
+    {
+        Distance = CMaths::Sqrt((TheCamera.GetPosition().x - pEntity->GetPosition().x) *
+                                    (TheCamera.GetPosition().x - pEntity->GetPosition().x) +
+                                (TheCamera.GetPosition().y - pEntity->GetPosition().y) *
+                                    (TheCamera.GetPosition().y - pEntity->GetPosition().y));
+        if (Distance < 14.0f)
+        {
+            if (NumMessages < NUMPICKUPMESSAGES)
+            {
+                RwV3d ScreenCoors, In;
+                float ScaleX, ScaleY;
+
+                In.x = pEntity->GetPosition().x;
+                In.y = pEntity->GetPosition().y;
+                In.z = pEntity->GetPosition().z + 0.7f;
+
+                if (CSprite::CalcScreenCoors(In, &ScreenCoors, &ScaleX, &ScaleY, true, true))
+                {
+                    aMessages[NumMessages].ScreenX = ScreenCoors.x;
+                    aMessages[NumMessages].ScreenY = ScreenCoors.y;
+                    aMessages[NumMessages].ScaleX = ScaleX;
+                    aMessages[NumMessages].ScaleY = ScaleY;
+                    aMessages[NumMessages].WeaponType = WeaponForModel(pEntity->GetModelIndex());
+                    aMessages[NumMessages].R = aWeaponDisplay[Index].r;
+                    aMessages[NumMessages].G = aWeaponDisplay[Index].g;
+                    aMessages[NumMessages].B = aWeaponDisplay[Index].b;
+                    aMessages[NumMessages].A = (1.0f - Distance / 14.0f) * 255.0f;
+                    if (((CObject *)pEntity)->m_nObjectFlags.bPickUpOutOfStock)
+                    {
+                        aMessages[NumMessages].bOutOfStock = true;
+                    }
+                    else
+                    {
+                        aMessages[NumMessages].bOutOfStock = false;
+                    }
+
+                    aMessages[NumMessages].MessageNumber = ((CObject *)pEntity)->ObjectMessage;
+                    aMessages[NumMessages].Amount = ((CObject *)pEntity)->ObjectMessageAmount * 5;
+
+                    if (pEntity->GetModelIndex() == MI_PICKUP_PROPERTY)
+                    {
+                        aMessages[NumMessages].pGxtString = TheText.Get(
+                            CPickup::FindStringForTextIndex(FindPickUpForThisObject((CObject *)pEntity)->TextIndex));
+                        aMessages[NumMessages].bInsertAmountInString = false;
+                    }
+                    else if (pEntity->GetModelIndex() == MI_PICKUP_PROPERTY_FORSALE)
+                    {
+                        aMessages[NumMessages].pGxtString = TheText.Get(
+                            CPickup::FindStringForTextIndex(FindPickUpForThisObject((CObject *)pEntity)->TextIndex));
+                        aMessages[NumMessages].bInsertAmountInString = true;
+                    }
+                    else
+                    {
+                        aMessages[NumMessages].pGxtString = NULL;
+                        aMessages[NumMessages].bInsertAmountInString = false;
+                    }
+
+                    NumMessages++;
+                }
+            }
+        }
+    }
+
+    float SizeX = CModelInfo::GetColModel(pEntity->GetModelIndex()).GetBoundBox().m_vecMax.x -
+                  CModelInfo::GetColModel(pEntity->GetModelIndex()).GetBoundBox().m_vecMin.x;
+    float SizeY = CModelInfo::GetColModel(pEntity->GetModelIndex()).GetBoundBox().m_vecMax.y -
+                  CModelInfo::GetColModel(pEntity->GetModelIndex()).GetBoundBox().m_vecMin.y;
+    float SizeZ = CModelInfo::GetColModel(pEntity->GetModelIndex()).GetBoundBox().m_vecMax.z -
+                  CModelInfo::GetColModel(pEntity->GetModelIndex()).GetBoundBox().m_vecMin.z;
+    float Size = MAX(SizeX, MAX(SizeY, SizeZ));
+
+    float Scale = (MAX(1.0f, 1.2f / Size) - 1.0f) * 0.6f + 1.0f;
+
+    if (pEntity->GetModelIndex() == MODEL_MINIGUN)
+        Scale = 1.2f;
+
+    a = (CTimer::GetTimeInMilliseconds() & 2047) * (6.26f / 2048.0f);
+    ca = CMaths::Cos(a) * Scale;
+    sa = CMaths::Sin(a) * Scale;
+
+    pEntity->GetMatrix().GetRight().x = ca;
+    pEntity->GetMatrix().GetRight().y = sa;
+    pEntity->GetMatrix().GetRight().z = 0.0f;
+    pEntity->GetMatrix().GetForward().x = -sa;
+    pEntity->GetMatrix().GetForward().y = ca;
+    pEntity->GetMatrix().GetForward().z = 0.0f;
+    pEntity->GetMatrix().GetUp().x = 0.0f;
+    pEntity->GetMatrix().GetUp().y = 0.0f;
+    pEntity->GetMatrix().GetUp().z = Scale;
 }
 
 void CPickups::Init()
@@ -584,189 +749,6 @@ void CPickups::UpdateMoneyPerDay(Int32 PickUpNum, UInt16 NewVal)
     if (ActualIndex == -1)
         return;
     aPickUps[ActualIndex].MoneyPerDay = NewVal;
-}
-
-// Android's bDoLightEffect (unused, though the DWARF has it as the constant true) is left out: with it as well as
-// bShine, cl swaps the operands of Distance's x term.
-void CPickups::DoPickUpEffects(CEntity *pEntity)
-{
-    CVector Coors;
-    Int16 Index;  // into aWeaponDisplay: a weapon type, or one of the slots past the weapons for the other pickups
-    float a, ca, sa;
-    float Distance;
-    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3818).
-    // libGTASA's DWARF declares an unused bool bDoLightEffect here (2147, const 1, between Distance
-    // and bShine), as Android's text has it. Declared here (the only position its line allows), or anywhere else among
-    // the locals, it is 8 bytes off from +258: a spill slot moves from [esp+0x10] to [esp+0x14] (no added store)
-    bool bShine = false;
-
-    CPickup *pPickUp = FindPickUpForThisObject((CObject *)pEntity);
-
-    if (pEntity->GetModelIndex() == MI_PICKUP_CAMERA)
-    {
-        if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_CAMERA)
-        {
-            ((CObject *)pEntity)->m_nObjectFlags.bDoPreRenderButDontRender = false;
-            bShine = true;
-        }
-        else
-        {
-            ((CObject *)pEntity)->m_nObjectFlags.bDoPreRenderButDontRender = true;
-
-            if (CClock::GetGameClockHours() < 5 || CPostEffects::IsVisionFXActive())
-            {
-                Int32 Colour = CGeneral::GetRandomNumberInRange(100, 150);
-                float Size = (CMaths::Sin((CTimer::GetTimeInMilliseconds() & 8191) * (6.28f / 8192.0f)) + 1.7f) * 3.7f;
-                // original bug: the corona's ID is the address of the local pPickUp, not of the pickup
-                CCoronas::RegisterCorona((UInt32)&pPickUp + 29, NULL, Colour, Colour * 0.7f, Colour * 0.7f, 255,
-                                         pEntity->GetPosition(), Size, 100.0f, CCoronas::CORONATYPE_HEADLIGHT,
-                                         CCoronas::FLARETYPE_NONE, CCoronas::CORREFL_NONE, CCoronas::LOSCHECK_OFF, 0,
-                                         0.0f, false, 1.5f, false, 15.0f, false, false);
-            }
-        }
-    }
-    else
-    {
-        ((CObject *)pEntity)->m_nObjectFlags.bDoPreRenderButDontRender = pPickUp->PickUpShouldBeInvisible();
-    }
-
-    if (((CObject *)pEntity)->m_nObjectFlags.bDoPreRenderButDontRender)
-        return;
-
-    // PC leaves Index unset for the bribe, info, kill frenzy, property and save game pickups, where Android sets it to 0
-    if (pEntity->GetModelIndex() == MI_PICKUP_ADRENALINE)
-    {
-        Index = WEAPONTYPE_LAST_WEAPONTYPE;  // the first slot past the weapons
-    }
-    else if (pEntity->GetModelIndex() == MI_PICKUP_BODYARMOUR)
-    {
-        Index = WEAPONTYPE_ARMOUR;
-    }
-    else if (pEntity->GetModelIndex() == MI_PICKUP_BRIBE)
-    {
-    }
-    else if (pEntity->GetModelIndex() == MI_PICKUP_INFO || pEntity->GetModelIndex() == MI_PICKUP_KILLFRENZY)
-    {
-    }
-    else if (pEntity->GetModelIndex() == MI_PICKUP_HEALTH || pEntity->GetModelIndex() == MI_PICKUP_BONUS)
-    {
-        Index = WEAPONTYPE_LAST_WEAPONTYPE;  // the first slot past the weapons
-    }
-    else if (pEntity->GetModelIndex() == MI_PICKUP_PROPERTY)
-    {
-    }
-    else if (pEntity->GetModelIndex() == MI_PICKUP_PROPERTY_FORSALE)
-    {
-        Index = WEAPONTYPE_LAST_WEAPONTYPE;  // the first slot past the weapons
-    }
-    else if (pEntity->GetModelIndex() == MI_PICKUP_REVENUE)
-    {
-        Index = 53;  // aWeaponDisplay's last slot
-    }
-    else if (pEntity->GetModelIndex() == MI_PICKUP_SAVEGAME)
-    {
-    }
-    else if (pEntity->GetModelIndex() == MI_PICKUP_CLOTHES)
-    {
-        Index = WEAPONTYPE_LAST_WEAPONTYPE;  // the first slot past the weapons
-    }
-    else
-    {
-        Index = WeaponForModel(pEntity->GetModelIndex());
-    }
-
-    if (((CObject *)pEntity)->m_nObjectFlags.bPickUpCostsMoney ||
-        ((CObject *)pEntity)->m_nObjectFlags.bPickUpOutOfStock || ((CObject *)pEntity)->ObjectMessage ||
-        ((CObject *)pEntity)->ObjectMessageAmount)
-    {
-        Distance = CMaths::Sqrt((TheCamera.GetPosition().x - pEntity->GetPosition().x) *
-                                    (TheCamera.GetPosition().x - pEntity->GetPosition().x) +
-                                (TheCamera.GetPosition().y - pEntity->GetPosition().y) *
-                                    (TheCamera.GetPosition().y - pEntity->GetPosition().y));
-        if (Distance < 14.0f)
-        {
-            if (NumMessages < NUMPICKUPMESSAGES)
-            {
-                RwV3d ScreenCoors, In;
-                float ScaleX, ScaleY;
-
-                In.x = pEntity->GetPosition().x;
-                In.y = pEntity->GetPosition().y;
-                In.z = pEntity->GetPosition().z + 0.7f;
-
-                if (CSprite::CalcScreenCoors(In, &ScreenCoors, &ScaleX, &ScaleY, true, true))
-                {
-                    aMessages[NumMessages].ScreenX = ScreenCoors.x;
-                    aMessages[NumMessages].ScreenY = ScreenCoors.y;
-                    aMessages[NumMessages].ScaleX = ScaleX;
-                    aMessages[NumMessages].ScaleY = ScaleY;
-                    aMessages[NumMessages].WeaponType = WeaponForModel(pEntity->GetModelIndex());
-                    aMessages[NumMessages].R = aWeaponDisplay[Index].r;
-                    aMessages[NumMessages].G = aWeaponDisplay[Index].g;
-                    aMessages[NumMessages].B = aWeaponDisplay[Index].b;
-                    aMessages[NumMessages].A = (1.0f - Distance / 14.0f) * 255.0f;
-                    if (((CObject *)pEntity)->m_nObjectFlags.bPickUpOutOfStock)
-                    {
-                        aMessages[NumMessages].bOutOfStock = true;
-                    }
-                    else
-                    {
-                        aMessages[NumMessages].bOutOfStock = false;
-                    }
-
-                    aMessages[NumMessages].MessageNumber = ((CObject *)pEntity)->ObjectMessage;
-                    aMessages[NumMessages].Amount = ((CObject *)pEntity)->ObjectMessageAmount * 5;
-
-                    if (pEntity->GetModelIndex() == MI_PICKUP_PROPERTY)
-                    {
-                        aMessages[NumMessages].pGxtString = TheText.Get(
-                            CPickup::FindStringForTextIndex(FindPickUpForThisObject((CObject *)pEntity)->TextIndex));
-                        aMessages[NumMessages].bInsertAmountInString = false;
-                    }
-                    else if (pEntity->GetModelIndex() == MI_PICKUP_PROPERTY_FORSALE)
-                    {
-                        aMessages[NumMessages].pGxtString = TheText.Get(
-                            CPickup::FindStringForTextIndex(FindPickUpForThisObject((CObject *)pEntity)->TextIndex));
-                        aMessages[NumMessages].bInsertAmountInString = true;
-                    }
-                    else
-                    {
-                        aMessages[NumMessages].pGxtString = NULL;
-                        aMessages[NumMessages].bInsertAmountInString = false;
-                    }
-
-                    NumMessages++;
-                }
-            }
-        }
-    }
-
-    float SizeX = CModelInfo::GetColModel(pEntity->GetModelIndex()).GetBoundBox().m_vecMax.x -
-                  CModelInfo::GetColModel(pEntity->GetModelIndex()).GetBoundBox().m_vecMin.x;
-    float SizeY = CModelInfo::GetColModel(pEntity->GetModelIndex()).GetBoundBox().m_vecMax.y -
-                  CModelInfo::GetColModel(pEntity->GetModelIndex()).GetBoundBox().m_vecMin.y;
-    float SizeZ = CModelInfo::GetColModel(pEntity->GetModelIndex()).GetBoundBox().m_vecMax.z -
-                  CModelInfo::GetColModel(pEntity->GetModelIndex()).GetBoundBox().m_vecMin.z;
-    float Size = MAX(SizeX, MAX(SizeY, SizeZ));
-
-    float Scale = (MAX(1.0f, 1.2f / Size) - 1.0f) * 0.6f + 1.0f;
-
-    if (pEntity->GetModelIndex() == MODEL_MINIGUN)
-        Scale = 1.2f;
-
-    a = (CTimer::GetTimeInMilliseconds() & 2047) * (6.26f / 2048.0f);
-    ca = CMaths::Cos(a) * Scale;
-    sa = CMaths::Sin(a) * Scale;
-
-    pEntity->GetMatrix().GetRight().x = ca;
-    pEntity->GetMatrix().GetRight().y = sa;
-    pEntity->GetMatrix().GetRight().z = 0.0f;
-    pEntity->GetMatrix().GetForward().x = -sa;
-    pEntity->GetMatrix().GetForward().y = ca;
-    pEntity->GetMatrix().GetForward().z = 0.0f;
-    pEntity->GetMatrix().GetUp().x = 0.0f;
-    pEntity->GetMatrix().GetUp().y = 0.0f;
-    pEntity->GetMatrix().GetUp().z = Scale;
 }
 
 void CPickups::DoCollectableEffects(CEntity *pEntity)
@@ -1755,6 +1737,24 @@ bool CPickup::Update(CPlayerPed *pPlayerPed, CVehicle *pPlayerVehicle, Int32 Pla
     }
 
     return ReturnValue;
+}
+
+void CPickup::ProcessGunShot(CVector *pStart, CVector *pEnd)
+{
+    CColLine TempLine(*pStart, *pEnd);
+    CColSphere TempSphere;
+
+    if (pObject)
+    {
+        TempSphere.m_vecCentre = pObject->GetPosition();
+        TempSphere.m_fRadius = 4.0f;
+
+        if (CCollision::TestLineSphere(TempLine, TempSphere))  // no == true here
+        {
+            CExplosion::AddExplosion(NULL, NULL, EXP_TYPE_MINE, pObject->GetPosition(), 0, true, -1.0f, false);
+            Remove();
+        }
+    }
 }
 
 void CPickups::CreateSomeMoney(CVector PickUpCoors, Int32 Amount)

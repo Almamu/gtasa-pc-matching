@@ -1,6 +1,5 @@
 #include "player.h"
 #include <string.h>
-#include "Camera.h"
 #include "Clock.h"
 #include "General.h"
 #include "Stats.h"
@@ -8,6 +7,7 @@
 #include "Fire.h"
 #include "Pad.h"
 #include "PtrList.h"
+#include "Camera.h"
 #include "World.h"
 #include "Game.h"
 #include "Renderer.h"
