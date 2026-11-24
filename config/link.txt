@@ -24465,7 +24465,7 @@ bss/00c195d8_unk_c195d8.asm
 bss/00c19634_unk_c19634.asm
 bss/00c19664_unk_c19664.asm
 bss/00c19688_unk_c19688.asm
-bss/00c197a4_ZN6CCover11m_NumPointsE.asm
+bss/00c197a0_ZN6CCover18bRenderCoverPointsE.asm
 bss/00c1a2c0_unk_c1a2c0.asm
 bss/00c1a554_unk_c1a554.asm
 bss/00c1a558_unk_c1a558.asm
@@ -24500,7 +24500,7 @@ bss/00c39ee0_ZN18CScripted2dEffects8ms_radiiE.asm
 bss/00c3e000_gpCoronaTexture.asm
 bss/00c3ef58_unk_c3ef58.asm
 bss/00c3ef5c_ZN18CCustomCarPlateMgr11pCharsetTexE.asm
-bss/00c3ef98_ZN5CDraw15ms_fLODDistanceE.asm
+bss/00c3ef90_gnNumMLO.asm
 bss/00c3efb8_unk_c3efb8.asm
 bss/00c3f03c_ZN11CPlayerSkin9m_txdSlotE.asm
 bss/00c3f050_unk_c3f050.asm
@@ -24521,7 +24521,7 @@ bss/00c71b18_unk_c71b18.asm
 bss/00c72fa8_unk_c72fa8.asm
 bss/00c72fb0_GridRefList.asm
 bss/00c73c4c_unk_c73c4c.asm
-bss/00c73c54_ZN6CMBlur12pFrontBufferEv.asm
+bss/00c73c50_ZN6CMBlur19ms_bJustInitialisedE.asm
 bss/00c73c64.asm
 bss/00c73ca0_unk_c73ca0.asm
 bss/00c799b0_unk_c799b0.asm
