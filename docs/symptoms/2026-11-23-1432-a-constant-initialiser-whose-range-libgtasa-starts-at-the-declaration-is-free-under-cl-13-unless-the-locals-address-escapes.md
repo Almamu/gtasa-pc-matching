@@ -68,7 +68,7 @@ Two more locals are tagged #3818, because the backed form changes bytes that PC'
   -1;` with a single `!=` test, and it is 4848 bytes off from +0x33 (script9.cpp:1116-1121).
 
 One more escaping address got an RV note. `CFont::ProcessCurrentString`'s `PreviousColourTokenUsed` (1526) is 0 from
-+0x3c, and its address goes to `ParseToken`. As an initialiser it is 716 bytes off from +0x11 (font.cpp:1202-1205).
++0x3c, and its address goes to `ParseToken`. As an initialiser it is 716 bytes off from +0x11 (font.cpp:1204-1207).
 aud36 (#3969) re-ran that trial: the initialiser's store joins the zero stores at the top, ahead of the colour copy.
 PC stores `mov byte [esp+0xf], 0` at 71a24c, after the colour copy and FirstWord's `mov bl, 1`, beside
 LastWordEndx's zero. The slot is the same, so what PC's bytes show is the store's place, and the RV note is right. The

@@ -17,7 +17,7 @@ Each row below was re-read:
   further right is the inner one, made first. `CTimer::Stop` (561aa0) stores at Timer.cpp:461:138, :102, :67 and :33,
   in that order, which is a four-target chain, now `m_snPreviousTimeInMilliseconds = m_snPPreviousTimeInMilliseconds =
   ... = m_snTimeInMilliseconds;` (Timer.cpp:202-203, wrapped at 120). `CPathFind::RemoveInterior` (44e1a0) stores at
-  6841:67 then :38 (`NewAdjNodeIndex[Region][k] = OldAdjNodeIndex[Region][k] = -1;`, pathfind.cpp:2886), and
+  6841:67 then :38 (`NewAdjNodeIndex[Region][k] = OldAdjNodeIndex[Region][k] = -1;`, pathfind.cpp:2885), and
   `CPlayerPed::FindPedToAttack` (60c5f0) at 4802:22 then :11 (`Point1.z = Point2.z = 0.0f;`, PlayerPed.cpp:1530).
 - **An increment's place.** The operator's column shows prefix or postfix, and the test's row shows the line it's on.
   `CTimer::Suspend` (5619d0) increments at 401:15, the `++` after `\tgSuspendDepth`, and compares at 402:5, so it's

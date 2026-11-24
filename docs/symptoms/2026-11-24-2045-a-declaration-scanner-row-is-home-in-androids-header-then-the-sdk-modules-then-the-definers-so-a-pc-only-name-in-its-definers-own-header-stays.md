@@ -21,7 +21,10 @@ somewhere the evidence doesn't.
    PipelineNodeDestroy moved from p2define.h to p2core.h, its definer's header and Android's home, and p2define.c
    now includes p2core.h.
 3. **The defining file's own header.** `_RwD3DDevice` and `dgGGlobals` moved from d3d9rendst.h to d3d9device.h, at
-   the end of its `extern "C"` block, so every d3d9rendst.h reader sees them in the same order. The vertex shader
+   the end of its `extern "C"` block, so every d3d9rendst.h reader sees them in the same order. For a type, check
+   libGTASA's decl_file first: aud52 (#4102) moved `dgGGlobals` and its type on to Android's barwtyp.h, which the
+   DWARF names
+   ([11-24-2113 (decl_file)](2026-11-24-2113-a-dwarf-decl-file-for-a-renderware-struct-or-typedef-names-its-home-header-ahead-of-the-definers-own-header.md)). The vertex shader
    constants moved from D3D9pipe.h to d3d9vertexshader.h. `_rwD3D9AtomicDefaultLightingCallback` moved from skind3d9.h
    to a new nodeD3D9AtomicAllInOne.h, named after its `.c` as rwd's headers are. TexturePool.cpp's tagged copy of
    `_RwD3DDevice` gave way to an include of d3d9device.h, and its #4061 tag went.
@@ -38,9 +41,10 @@ from 76 to 69. The whole table is in `~/.cache/gtasa-pc/fm/dcl3/classify.txt`.
 
 The moves were all same-bytes, and only one fragile function moved. d3d9device.h's moved block is +6 for d3d9convrt's
 `_rwD3D9RasterSetFromImage` (8001e0), which narrows its room from -31..+23 to -31..+17. Every cl 13 room stayed as
-it was after #4098. Two leads are left:
+it was after #4098. dcl3 left two leads:
 
 - effectPipes.h's six MatFX declarations. Android's home is the plugin's internal rpmatfx.h, whose name collides with
-  the SDK's public `<rpmatfx.h>`.
+  the SDK's public `<rpmatfx.h>`. aud52 (#4102) moved them to plugin/matfx/matfx.h, the header the DWARF and the SDK
+  name.
 - badevice.h's `_rwDeviceGetHandle`. Android's home is its OpenGL driver's header (baintogl.h), and PC's equivalent
-  is d3d9device.h.
+  is d3d9device.h. rwm (#4103) left it, since d3d9device.h would make the core badevice.c include d3d9.h.

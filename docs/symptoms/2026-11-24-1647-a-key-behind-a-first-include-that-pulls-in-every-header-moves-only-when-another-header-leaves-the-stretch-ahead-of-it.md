@@ -36,6 +36,6 @@ the stale "VisibilityPlugins.h after TaskBasic.h", which has been after taskallo
 `"CompPotPedCollResp"` literal, first used in ComputePotentialPedCollideResponse (EventHandler.cpp:4010), after all 54
 of the file's includes. Every header symbol is numbered ahead of it in any order, so only the total that its headers add
 moves it, mod 64. That's why #4098's set had to sum to a keep for EventHandler (+10, the first of its upper run), and
-why CustomCarEnvMapPipeline.h's PCH move (-6 everywhere) stays tagged: EventHandler would land on +4, which differs, and
-no include order in EventHandler.cpp can change that. Camera.cpp's gHCM and gHandShaker are the same kind of key
+why CustomCarEnvMapPipeline.h's PCH move (-6 everywhere) stays tagged: since #4098 EventHandler has no downward room,
+and no include order in EventHandler.cpp can change that. Camera.cpp's gHCM and gHandShaker are the same kind of key
 ([11-24-0731](2026-11-24-0731-an-inline-defined-after-its-class-costs-3-where-an-in-class-body-costs-2-and-an-include-move-pays-a-header-change-only-where-the-fragile-units-key-is-a-header-symbol.md)).

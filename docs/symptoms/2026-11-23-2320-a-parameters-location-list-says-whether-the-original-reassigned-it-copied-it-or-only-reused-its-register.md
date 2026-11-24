@@ -51,7 +51,7 @@ bytes, and each list was re-read:
   fImpact * G_aComponentDamage[ComponentGroup];` and the rest use the local (DamageMgr.cpp:298-303).
 - **A parameter with constant ranges is assigned itself.** `CFont::RemapCharacterWithoutGraphic` (719650) has
   `Character` const 0x40 over [+2,+8) and const 0 over [+8,+0x10), and libGTASA has no local `c`. So the arms assign
-  `Character` and return it (font.cpp:923-930).
+  `Character` and return it (font.cpp:925-932).
 
 Two things don't count as evidence. r15c gives no DIE for a swap's `temp` in an if-block with no code of its own,
 because the block is dropped, so its absence in libGTASA shows nothing (`IsVecIn3dAngledArea`). And pvl's leads where
