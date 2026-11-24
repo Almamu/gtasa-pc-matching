@@ -59,6 +59,12 @@ links once for both), so LINK's one link serves both too. It prints `matches` an
 it says where each differs (build.py's compare) or which pass refused the link, and exits 1. Until the function order
 (#3750) and the rest of #3736 are in the sources, it doesn't match.
 
+build.py --link7 (off by default) links with this in ld's place: it writes its script as ever but runs no ld, and
+link() takes the layout from the script (script_reference) instead of ld's map: the objects' order, the library members
+linked, and for the names only config/aliases/ joins, where the script sends them and what the objects define there.
+The script gives the same link as the map, the same command line, weak externals and image but for its time stamps
+(#3736). build.py then runs postlink.py's passes on LINK's exe and compares both exes, as --matching does.
+
 --order-file writes build/link7/order.txt, an /ORDER file of every function's COMDAT in the original's order, and
 links with it: LINK puts what it names first, in that order, and everything else after, and it won't take a static
 function (LNK4037), so it can't give the original's order (the measurement is in the docs).
@@ -127,6 +133,14 @@ NAME = re.compile(r"^ (\S+)$")
 TAIL = re.compile(r"^\s+0x([0-9a-f]+)\s+0x([0-9a-f]+) (\S+\.obj)$")
 SYMBOL = re.compile(r"^\s+0x([0-9a-f]{8})\s+(\S.*)$")
 PLACED = re.compile(r"^\.[fxd]([0-9a-f]{6})$")
+# build.py's script, as script_reference reads it
+SCRIPT_BLOCK = re.compile(r"^  (\S+) 0x([0-9a-f]+) : \{$")
+SCRIPT_PLACED = re.compile(r"^\s+(__placed_[fxd][0-9a-f]+) = \.;$")
+SCRIPT_INPUT = re.compile(r'^\s+"([^"]+)"\(([^)]+)\)$')
+SCRIPT_MOVE = re.compile(r"^\s+(?:FILL\([^)]*\); )?\. = (__placed_[fxd][0-9a-f]+) \+ (\d+);")
+SCRIPT_AT_PLACED = re.compile(r'^"([^"]+)" = (__placed_[fxd][0-9a-f]+) \+ (\d+);$')
+SCRIPT_AT_NAME = re.compile(r'^"([^"]+)" = "([^"]+)"(?: \+ (\d+))?;$')
+ASM_OBJECT = re.compile(r"^build/obj/([0-9a-f]{8})[_.]")
 CODE = (".text", "_rwcseg")
 # what check_nonmatching compares: the code and data of every input, but for the import tables and the resources
 CHECKED = (".text", "_rwcseg", ".rdata", ".data", "_TEXT_HA", "_rwdseg")
@@ -250,6 +264,88 @@ def reference_map(path=MAP):
         i += 1
     # ld's list of discarded input sections (.debug$S, .drectve ...) comes before the memory map, with no output
     # section: those aren't contributions, and an object with only data would be ordered by them (at 0)
+    return [c for c in found if c[2] and c[0] is not None], names, by_address
+
+
+def script_reference(path=build.SCRIPT):
+    """What reference_map gives, from build.py's script and the objects it names instead of ld's map of the link, so
+    that no ld link is needed: each input section where the script puts it (after a `__placed_` name, at the address
+    `.` has there; an object of asm/ at its file's address; each aligned as its object says, as ld does), the names
+    its objects define there, and the names the script sets. A name is as ld's map gives it, without its first
+    underscore. ld's own names (`__image_base__` ...) and the absolute symbols of library members nothing places
+    aren't in it, and where an object of asm/ or a library member has a COMDAT another object's copy of wins, both
+    are, the first first; neither is a name LINK asks for (fin, #3736)."""
+    objects = {}
+    found, names, by_address = [], {}, collections.defaultdict(list)
+    out, here, placed, later = None, 0, {}, []
+    # by the names the script uses, which are the objects' own: ld's map gives an object's names without their first
+    # underscore, and the script's as the script has them
+    script_names = {}
+
+    def define(name, address, shown=None):
+        script_names.setdefault(name, address)
+        shown = shown or name
+        names.setdefault(shown, address)
+        by_address[address].append(shown)
+
+    with open(path) as f:
+        for line in f:
+            line = line.rstrip("\n")
+            m = SCRIPT_BLOCK.match(line)
+            if m:
+                out, here = m[1], int(m[2], 16)
+                continue
+            m = SCRIPT_PLACED.match(line)
+            if m:
+                # a funclet's name is its function's address, not its own
+                placed[m[1]] = here
+                continue
+            m = SCRIPT_MOVE.match(line)
+            if m:
+                here = placed[m[1]] + int(m[2])
+                continue
+            m = SCRIPT_INPUT.match(line)
+            if m:
+                path_, name = m[1], m[2]
+                asm = ASM_OBJECT.match(path_)
+                if asm and not PLACED.match(name):
+                    here = int(asm[1], 16)
+                if path_ not in objects:
+                    objects[path_] = coff.Object(os.path.join(ROOT, path_))
+                obj = objects[path_]
+                index = {i for i, s in enumerate(obj.sections) if s["name"] == name}
+                if index:
+                    bits = (obj.sections[min(index)]["flags"] >> 20) & 0xf
+                    align = 1 << (bits - 1) if bits else 16
+                    here = (here + align - 1) // align * align
+                size = sum(len(obj.sections[i]["data"]) for i in index)
+                found.append((out, here, size, path_))
+                for s in obj.symbols.values():
+                    if s["storage"] != coff.EXTERNAL:
+                        continue
+                    shown = s["name"][1:] if s["name"].startswith("_") else s["name"]
+                    if s["section"] == -1:
+                        define(s["name"], s["value"], shown)
+                    elif s["section"] - 1 in index:
+                        define(s["name"], here + s["value"], shown)
+                here += size
+                continue
+            m = SCRIPT_AT_PLACED.match(line)
+            if m:
+                define(m[1], placed[m[2]] + int(m[3]))
+                continue
+            m = SCRIPT_AT_NAME.match(line)
+            if m:
+                later.append((m[1], m[2], int(m[3] or 0)))
+    # a name set to another name, which may be set later in the script
+    while later:
+        left = [row for row in later if row[1] not in script_names]
+        for name, other, offset in later:
+            if other in script_names:
+                define(name, script_names[other] + offset)
+        if len(left) == len(later):
+            break
+        later = left
     return [c for c in found if c[2] and c[0] is not None], names, by_address
 
 
@@ -719,13 +815,15 @@ def compiled_objects(sources, folder):
     return found
 
 
-def link(emulate=False, order_file=False, nonmatching=False, loose=False, compiled_folder=None, copies=False):
+def link(emulate=False, order_file=False, nonmatching=False, loose=False, compiled_folder=None, copies=False,
+         reference=None):
     if not os.path.exists(MSOBJ):
         sys.exit(f"{os.path.relpath(MSOBJ, ROOT)} is missing, which LINK's /DEBUG needs: run tools/extract-deps.sh again, "
                  "or unzip a deps zip that has it")
     os.makedirs(OUT, exist_ok=True)
     compiled = nonmatching_objects(compiled_folder) if nonmatching else None
-    contributions, symbols, by_address = reference_map()
+    # reference: what reference_map gives, from elsewhere (script_reference, for build.py --link7)
+    contributions, symbols, by_address = reference or reference_map()
     objects = object_order(contributions)
     with open(os.path.join(OUT, "objects.txt"), "w") as f:
         f.write("\n".join(objects) + "\n")
