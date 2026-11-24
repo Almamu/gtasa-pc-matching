@@ -439,7 +439,8 @@ RwD3D9SetSurfaceProperties(const RwSurfaceProperties *surfaceProps, const RwRGBA
     return SUCCEEDED(IDirect3DDevice9_SetMaterial(_RwD3DDevice, &material));
 }
 
-/* FAKEMATCH (#2167): this function's name, its extent and its `__inline` are inferred. _rwD3D9RenderStateOpen and
+/* Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2167). */
+/* This function's name, its extent and its `__inline` are inferred. _rwD3D9RenderStateOpen and
    _rwD3D9RenderStateReset both start with these statements, and VC6's inline budgets (docs/decompiling.md#vc6s-inliner)
    say they're a function of their own in the original: charged to each caller (237, off a budget of twice the caller's
    own size) it leaves Open room for the original's sixteen RwD3D9SetRenderState and one RwD3D9SetSamplerState, and Reset
@@ -1434,7 +1435,8 @@ rwD3D9RenderStateCullMode(RwCullMode cullMode)
    (a do/while takes three), the sizes above fit; this function is then the SDK object's, instruction for instruction.
    Two numbers still differ: from GetRenderState's first case to this function's switch, ours 322 against the SDK's 313,
    and between the two functions' jump tables (numbered when the back end compiles each) 209 against 177. */
-/* FAKEMATCH (#2462): an invented __forceinline copy of RwD3D9SetRenderState's body, used only by the fog type setter.
+/* Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2462). */
+/* An invented __forceinline copy of RwD3D9SetRenderState's body, used only by the fog type setter.
    VC6's inliner needs a callee there that is always expanded and free, and only __forceinline is both. The SDK
    headers, the SDK object and libGTASA (an OpenGL driver) show no such function, so its name and form are ours */
 static __forceinline void
