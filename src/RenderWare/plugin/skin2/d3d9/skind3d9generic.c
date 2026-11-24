@@ -24,7 +24,7 @@ void _rwD3D9MatrixMultiplyTranspose(D3DMATRIX *dstMat, const RwMatrix *matA, con
 static const RwReal One = (RwReal)1.0;
 
 /* A point and a normal through a transposed bone matrix, each sum unbracketed (a bracket round a whole sum is a
-   paren node to VC6's scheduler). FAKEMATCH (#2762): the brackets and the volatile reads in
+   paren node to VC6's scheduler; the brackets are accepted as readable). FAKEMATCH (#2762): the volatile reads in
    these four macros. VC6 orders each sum's terms and each product's operands by its address temporaries' ranks, not by
    the source; these texts, one per line and the same at all five places the general blend uses them, were found by
    compiling every bracketing, operand order and term order (and, for the normals, which operands are read through a
@@ -77,7 +77,7 @@ static const RwReal One = (RwReal)1.0;
    fourth bones only count when their weights are over 0. As in Android's x86matbl.cpp, the weights are read through
    &matrixWeightsMap[i] and the weighted arm tests originalNormals (the SDK object's tests read the register its
    products read through); the one-bone arm and the last store test normals, as the object's do. The sums' text is the
-   macros' (FAKEMATCH #2762, above). Earlier notes (rword, tri4): the term and operand orders don't follow the source */
+   macros' (volatile: #2762, above). Earlier notes (rword, tri4): the term and operand orders don't follow the source */
 void
 _rpD3D9SkinGenericMatrixBlend(RwInt32 numVertices, const RwMatrixWeights *matrixWeightsMap,
                               const RwUInt32 *matrixIndexMap, const D3DMATRIX *matrixArray, RwUInt8 *vertices,
@@ -179,7 +179,7 @@ _rpD3D9SkinGenericMatrixBlend1Weight(RwInt32 numVertices, const RwUInt32 *matrix
         const RwUInt32 matrixIndices = *matrixIndexMap++;
         const D3DMATRIX *matrix = &matrixArray[matrixIndices & 0xff];
 
-        /* FAKEMATCH (#2715): every bracket in these six sums, and the volatile read in the normal's y. Both move
+        /* FAKEMATCH (#2715): the volatile read in the normal's y (the brackets were accepted as readable). Both move
            VC6's ranks (its commute log; a product loads its higher-ranked operand and multiplies by the other). With
            a plain read the normal's y product ties, matrix->_21's temporary (1.4007) against originalNormals->x
            (1.4007), and a tie keeps the first pass's order, where the matrix read (level 102, an add) outranked
@@ -225,7 +225,7 @@ _rpD3D9SkinGenericMatrixBlend1Matrix(RwInt32 numVertices, const D3DMATRIX *matri
 {
     do
     {
-        /* FAKEMATCH (#2715): every bracket in these six sums */
+        /* The brackets in these six sums set VC6's operand order (was FAKEMATCH #2715, accepted as readable) */
         ((RwV3d *)vertices)->x = (matrix->_11 * originalVertices->x) + matrix->_12 * (originalVertices->y) +
                                  matrix->_13 * (originalVertices->z) + matrix->_14;
         ((RwV3d *)vertices)->y = ((matrix->_21 * originalVertices->x)) + matrix->_22 * (originalVertices->y) +
@@ -272,7 +272,7 @@ _rpD3D9SkinGenericMatrixBlend2Weights(RwInt32 numVertices, const RwMatrixWeights
         const D3DMATRIX *matrix0 = &matrixArray[matrixIndices & 0xff];
         const D3DMATRIX *matrix1 = &matrixArray[(matrixIndices >> 8) & 0xff];
 
-        /* FAKEMATCH (#2799): every bracket that changes nothing in C in the sums below, and every D3D9SKINVOLATILE.
+        /* FAKEMATCH (#2799): every D3D9SKINVOLATILE below (the C-neutral brackets were accepted as readable).
            Both are VC6 rank levers (crQ, 2026-11-21): a bracket adds a paren node and renumbers the temporaries
            (rank classes are their numbers mod 4), and a volatile read outranks every plain read, as in the one-bone
            blend's note; a (RwReal) cast or unary plus is the same node as a bracket, so neither is a plainer form */

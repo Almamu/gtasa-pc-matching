@@ -835,7 +835,8 @@ _rpD3D9VertexDeclarationInstV3dComp(RwUInt32 type, RwUInt8 *mem, const RpVertexN
    the original loads the scale product first and VC6 the invScaleK one in every case ([_src1+0] a007 against [_src2+0]
    8007, the same numbers in every case, so no uniform source form can tell the cases apart): bracketing the scale
    product in those three lines makes it a deeper tree (104.810c against 103.a2b0), which matches. Bracketing it in
-   every blend, every x blend or all three lines of those cases doesn't (64, 16 and 20 bytes): FAKEMATCH (#2265) */
+   every blend, every x blend or all three lines of those cases doesn't (64, 16 and 20 bytes). Accepted as
+   readable (maintainer, 2026-11-24; was FAKEMATCH #2265) */
 /* (rw4) 373 -> 90 instructions under VC6 with each loop walking a copy of mem (the original's form, as in
    _rpD3D9VertexDeclarationInstIndices). */
 /* The 9044 compiler: cl unrolls the plain copy loops, and keeps the temporaries of the inlined
@@ -1028,7 +1029,7 @@ _rpD3D9VertexDeclarationInstV3dMorph(RwUInt32 type, RwUInt8 *mem, const RwV3d *s
         dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            /* FAKEMATCH (#2265): only the bracket loads the scale product first */
+            /* the bracket loads the scale product first (see the note above the function) */
             ((RwUInt16 *)dst)[0] = (RwUInt16)RwFastRealToUInt32(invScaleK * src1->x + (scale * src2->x));
             ((RwUInt16 *)dst)[1] = (RwUInt16)RwFastRealToUInt32(invScaleK * src1->y + scale * src2->y);
 
@@ -1045,7 +1046,7 @@ _rpD3D9VertexDeclarationInstV3dMorph(RwUInt32 type, RwUInt8 *mem, const RwV3d *s
         dst = mem;
         for (i = 0; i < numVerts; i++)
         {
-            /* FAKEMATCH (#2265): only the bracket loads the scale product first */
+            /* the bracket loads the scale product first (see the note above the function) */
             ((RwUInt16 *)dst)[0] = (RwUInt16)RwFastRealToUInt32(invScaleK * src1->x + (scale * src2->x));
             ((RwUInt16 *)dst)[1] = (RwUInt16)RwFastRealToUInt32(invScaleK * src1->y + scale * src2->y);
             ((RwUInt16 *)dst)[2] = (RwUInt16)RwFastRealToUInt32(invScaleK * src1->z + scale * src2->z);
@@ -1083,7 +1084,7 @@ _rpD3D9VertexDeclarationInstV3dMorph(RwUInt32 type, RwUInt8 *mem, const RwV3d *s
         for (i = 0; i < numVerts; i++)
         {
             {
-                /* FAKEMATCH (#2265): only the bracket loads the scale product first */
+                /* the bracket loads the scale product first (see the note above the function) */
                 const RwUInt32 x = RwFastRealToUInt32(invScaleK * src1->x + (scale * src2->x));
                 const RwUInt32 y = RwFastRealToUInt32(invScaleK * src1->y + scale * src2->y);
                 const RwUInt32 z = RwFastRealToUInt32(invScaleK * src1->z + scale * src2->z);

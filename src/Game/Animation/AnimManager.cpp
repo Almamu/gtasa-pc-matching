@@ -472,6 +472,7 @@ void CAnimManager::CreateAnimAssocGroups()
         int32 modelId = ms_aAnimAssocDefinitions[i].associatedClumpId;
         if (modelId != -1)
         {
+            RwObject *pObj;
             pModelInfo = CModelInfo::GetModelInfo(modelId);
             pClump = (RpClump *)pModelInfo->CreateInstance();
             RpAnimBlendClumpInit(pClump);

@@ -245,7 +245,7 @@ void CTrain::ReadAndInterpretTrackFile(char *pFileName, CTrainNode **ppTrackNode
     Int32 Node, NumStations;
     float RunningLength, Length;
     Int32 C;
-    int32 pos, fpos;
+    int32 fpos, pos;
     CVector TempVec, VectorToNext, VectorPerp, FirstVector;
     CColPoint TestColPoint;
     bool bFreshFile, bProcessed;

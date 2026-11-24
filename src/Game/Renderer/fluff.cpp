@@ -62,9 +62,10 @@ RwImVertexIndex TrailIndices[32] = {0, 1, 1, 2,  2,  3,  3,  4,  4,  5,  5,  6, 
 CEscalator CEscalators::aArray[32];
 CPlaneTrail CPlaneTrails::aArray[3];
 bool deletingEscalator;
-// real name unknown: nothing in the original refers to c6e988-c6e98b, the start of the file's .bss ahead of
-// deletingEscalator, so it's defined after it, as the precompiled header lays out the last defined first (was unk_c6e988)
-int32 fluffUnreferencedWord;
+// real name unknown: nothing in the original refers to c6e980-c6e98b, the start of the file's .bss ahead of
+// deletingEscalator (credits.cpp's ends at c6e97d), so it's defined after it, as the precompiled header lays out the
+// last defined first (was unk_c6e988; c6e980-c6e987 had no placeholder)
+int32 fluffUnreferencedWords[3];
 
 void CMovingThings::Render_BeforeClouds()
 {

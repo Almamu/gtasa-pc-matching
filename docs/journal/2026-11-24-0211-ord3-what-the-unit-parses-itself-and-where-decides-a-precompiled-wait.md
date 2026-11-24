@@ -1,8 +1,8 @@
 # 2026-11-24: #3750 (ord3) what the unit parses itself, and where, decides a precompiled inline's wait
 
-**Asked:** the third pass on function order: the waits that AnimManager.h's closure brings (player.cpp 12, Matrix.cpp 12,
-TaskAttack.cpp 40, Collision.cpp 10, Weapon.cpp 9, pickups.cpp 10, the AnimBlend*.cpp files). Find why a header after
-the inline delays it (ord2's CompressedFloat.h lead), then apply the rule.
+**Asked:** the third pass on function order: the waits that AnimManager.h's closure brings (player.cpp 12, Matrix.cpp
+12, TaskAttack.cpp 40, Collision.cpp 10, Weapon.cpp 9, pickups.cpp 10, the AnimBlend*.cpp files). Find why a header
+after the inline delays it (ord2's CompressedFloat.h lead), then apply the rule.
 
 **Baseline:** #4017's tip (265c855a7, then on main as 39eb2fe3d), `matches`, `link7.py --compare` 529 of 11810 in 131
 objects; pch3's `sweep.py` 516 in the game's cl 13 units.
@@ -30,10 +30,10 @@ objects; pch3's `sweep.py` 516 in the game's cl 13 units.
   (WorkOutEnergyFromHunger, Render, SetInitialState) moved ahead of the waiters give 16, and Process (the last) defined
   first gives 12. So the wait is decided when Camera.h brings in Placeable.h: `CPlaceable::GetPosition` calls
   `CMatrix::GetTranslate` before that is ready, and everything using it waits.
-- AnimBlendHierarchy.cpp's FindSequence (2nd defined, 2nd in the original) waits for `CAnimBlendSequence::GetNameHashKey`.
-  With AnimManager.h first, after Timer.h, at 5 or at 6 in the list, the AnimBlend*.cpp files are unchanged (3, 4, 4,
-  1). Ahead of it in any order are math.h, Maths.h, Vector.h, CompressedFloat.h and Quaternion.h. The unit's own IL is
-  KeyGen.h and MemoryMgr.h.
+- AnimBlendHierarchy.cpp's FindSequence (2nd defined, 2nd in the original) waits for
+  `CAnimBlendSequence::GetNameHashKey`. With AnimManager.h first, after Timer.h, at 5 or at 6 in the list, the
+  AnimBlend*.cpp files are unchanged (3, 4, 4, 1). Ahead of it in any order are math.h, Maths.h, Vector.h,
+  CompressedFloat.h and Quaternion.h. The unit's own IL is KeyGen.h and MemoryMgr.h.
 - Whole-game sweeps against 516: an extra `/FI` of 8 unused bodies gives 510, 30 gives 500 (Matrix.cpp 12 to 2,
   carai.cpp 5 worse). No precompiled header gives 556, with the `.bss` 878 out of place. player.cpp (-11), Matrix.cpp
   (-10) and the AnimBlend*.cpp files (-3, -4) are better without it, and their `.bss` has nothing to say either way.

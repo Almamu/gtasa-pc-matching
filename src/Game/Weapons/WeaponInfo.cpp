@@ -107,19 +107,22 @@ int32 CWeaponInfo::GetWeaponReloadTime()
     }
     else if (IsWeaponFlagSet(WEAPONINFO_LONG_RELOAD))
         return 1000;
+    else
+    {
+        // The original's DWARF has this local, as nMaxReloadSampleTime (WeaponInfo.cpp:209), in a lexical block, and one
+        // inlined call per test on every other line (210, 212, 214, 216): an else-if chain storing into it, not
+        // Android's returns. Its tests sit one tab deeper than the `if(` / `else if(` tests at 198:5 and 205:10
+        // (210:6, 212:11), so the chain is in the block; the rows can't tell `else {` from a bare `{`
+        int32 nMaxReloadSampleTime = 400;
+        if (GetReloadSampleTimeA(false) + 100 > nMaxReloadSampleTime)
+            nMaxReloadSampleTime = GetReloadSampleTimeA(false) + 100;
+        else if (GetReloadSampleTimeA(true) + 100 > nMaxReloadSampleTime)
+            nMaxReloadSampleTime = GetReloadSampleTimeA(true) + 100;
+        else if (GetReloadSampleTimeB(false) + 100 > nMaxReloadSampleTime)
+            nMaxReloadSampleTime = GetReloadSampleTimeB(false) + 100;
+        else if (GetReloadSampleTimeB(true) + 100 > nMaxReloadSampleTime)
+            nMaxReloadSampleTime = GetReloadSampleTimeB(true) + 100;
 
-    // The original's DWARF has this local, as nMaxReloadSampleTime (WeaponInfo.cpp:209), and one inlined call per
-    // test on every other line (210, 212, 214, 216): an else-if chain storing into it, not Android's returns
-    int32 nMaxReloadSampleTime = 400;
-
-    if (GetReloadSampleTimeA(false) + 100 > nMaxReloadSampleTime)
-        nMaxReloadSampleTime = GetReloadSampleTimeA(false) + 100;
-    else if (GetReloadSampleTimeA(true) + 100 > nMaxReloadSampleTime)
-        nMaxReloadSampleTime = GetReloadSampleTimeA(true) + 100;
-    else if (GetReloadSampleTimeB(false) + 100 > nMaxReloadSampleTime)
-        nMaxReloadSampleTime = GetReloadSampleTimeB(false) + 100;
-    else if (GetReloadSampleTimeB(true) + 100 > nMaxReloadSampleTime)
-        nMaxReloadSampleTime = GetReloadSampleTimeB(true) + 100;
-
-    return nMaxReloadSampleTime;
+        return nMaxReloadSampleTime;
+    }
 }

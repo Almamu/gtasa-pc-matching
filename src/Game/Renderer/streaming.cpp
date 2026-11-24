@@ -3707,7 +3707,7 @@ void CStreaming::StreamPedsForInterior(Int32 InteriorType)
     case 0:
     {
         Int32 IndexHusband = CGeneral::GetRandomNumber() % CPopulation::GetNumPedsInGroup(31, POP_WORLD_ZONE_DEFAULT);
-        Int32 IndexWife = IndexHusband + 3 - CGeneral::GetRandomNumberInRange(0, 6);
+        Int32 IndexWife = IndexHusband - CGeneral::GetRandomNumberInRange(-3, 3);
         IndexWife = MAX(0, IndexWife);
         IndexWife = MIN(CPopulation::GetNumPedsInGroup(32, POP_WORLD_ZONE_DEFAULT) - 1, IndexWife);
         Int32 HusbandMI = CPopulation::GetPedGroupPed(31, IndexHusband, CPopulation::CurrentWorldZone);
