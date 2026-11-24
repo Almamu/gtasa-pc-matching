@@ -489,10 +489,10 @@ public:
     bool8 GetFirstXButtonMouseButtonOn();
     // libGTASA's DWARF declares this (Pad.h:603); no libGTASA unit defines it: a payment (#3499)
     bool8 GetSecondXButtonMouseButtonOn();
-    // Android declares these with no body, and libGTASA has none; PC's out-of-line copies are Frontend.cpp's (572e60,
-    // 572e50)
-    bool8 GetMsWheelForward() { return NewMouseControllerState.m_bWheelMovedUp; }
+    // Android declares these with no body, and libGTASA has none; PC's out-of-line copies are Frontend.cpp's (572e50,
+    // 572e60)
     bool8 GetMsWheelBackward() { return NewMouseControllerState.m_bWheelMovedDown; }
+    bool8 GetMsWheelForward() { return NewMouseControllerState.m_bWheelMovedUp; }
     float GetAmountWheelMoved() { return NewMouseControllerState.m_fWheelMoved; }
     bool8 GetLeftMouseButtonJustUp()
     {
