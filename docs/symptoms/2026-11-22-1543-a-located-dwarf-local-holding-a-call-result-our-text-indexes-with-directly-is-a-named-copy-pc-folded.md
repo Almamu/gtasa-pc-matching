@@ -29,7 +29,7 @@ declares and uses at most three times, outside the count-fragile units and mobil
 local only when whole-file try-func was identical and libGTASA backed it: the located DIE at that line and scope, plus a
 row at the declaration line or a use row whose columns fit the name. 20 landed in 17 functions, all the same bytes. A
 named copy of a call's result or a load folds away under cl 13, in tiny functions (`void *mem =
-CPools::GetEventPool().New(); return mem;`, Events.cpp:4030-4031, DWARF 73, `return mem;` on its own row 74:2;
+CPools::GetEventPool().New(); return mem;`, Events.cpp:4040-4041, DWARF 73, `return mem;` on its own row 74:2;
 HasRecordingFileBeenLoaded's `Index`, record.cpp:370-371, whose `!=` is at row 1298:47) and in a big one
 (DoPathSearch's four, iRegionIndex, pNodeAddress, iNeighbourIndex and pLinkAddress, DWARF 1841-1861). Three kinds of
 backed declaration changed the bytes, at every position the DWARF scope allows, and were tagged `FAKEMATCH (#3818)`:
@@ -40,14 +40,14 @@ backed declaration changed the bytes, at every position the DWARF scope allows, 
 - **a ternary written as Android's `if` block** is other code: EnsureIplsAreInMemory's `pPlayer` (4053f0, DWARF 1026,
   rows 1026:21, 1027:5, 1028:14) with `if (pPlayer) { ... }` is 177 bytes off from +c (IplStore.cpp:753), and
   GetObjectsInFrustum's `pFrame` (554c60, DWARF 2621) with `if (pMatrix == NULL) { ... }` is 378 bytes off from +37
-  (Renderer.cpp:1181). Our one-line ternaries stay;
+  (Renderer.cpp:1185). Our one-line ternaries stay;
 - **two float operands of one compare as named copies:** CTaskComplexDiveFromAttachedEntityAndGetUp::
   CreateFirstSubTask's `const float fDistLeft = ABS(...)` and `fDistRight` (657820, DWARF 2686/2687, the if's row
   2688:11) are 151 bytes off from +1a, where ours compares the two `CMaths::Abs` calls directly
-  (TaskCollisionResponse.cpp:1716).
+  (TaskCollisionResponse.cpp:1719).
 
 The opposite case is a DWARF local with no location: DoPathSearch's `CandidateLink` (1714) has none. Android's form
-without it is 522 bytes off from +1d8, so our copy stays, tagged (pathfind.cpp:2296). A missing location doesn't
+without it is 522 bytes off from +1d8, so our copy stays, tagged (pathfind.cpp:2303). A missing location doesn't
 mean the local was never set: `CandidateNode` (1713) has none either and is assigned on row 1850:19 (aud25, #3837). What
 backs the tag is the rows. The index's load sits on the if's row 1863:11 (IsRegionLoaded inlined at 1863,
 FindLinkPointer at 1865), and no row marks an assignment of `CandidateLink`.
@@ -61,8 +61,8 @@ inlined call whose call line is that line
 ([11-20-0710](2026-11-20-0710-an-inlined-calls-call-line-places-an-assignment-and-locals-on-one-declaration-line-are-one-declaration.md)),
 and whole-file try-func identical. It added four, same bytes: `CVehicle::Render`'s `pModelInfo` (6d0e60, DWARF 880,
 row 880:79; Android declares it ahead of mobile's FX-quality test, and PC's RemapDirt reads the same value),
-FindUpgradeCB's `upgrade`, GetSpareHasslePosId's `testBits`/`res` (Vehicle.cpp:1714-1715, rows 8470:21; `res` has no
-location, folded into `if (!res)`), and SetEnvMapCoeffCB's `(RwReal)coeff / 1000.0f` (VehicleModelInfo.cpp:1756, row
+FindUpgradeCB's `upgrade`, GetSpareHasslePosId's `testBits`/`res` (Vehicle.cpp:1848-1849, rows 8470:21; `res` has no
+location, folded into `if (!res)`), and SetEnvMapCoeffCB's `(RwReal)coeff / 1000.0f` (VehicleModelInfo.cpp:1758, row
 2697:58/64; without the cast `coeff` would be at 50, and aud25 notes `(float) coeff` fits as well). Three more changed
 the bytes and were tagged `FAKEMATCH (#3818)`:
 
@@ -80,5 +80,5 @@ the bytes and were tagged `FAKEMATCH (#3818)`:
   ([11-23-1432](2026-11-23-1432-a-const-value-0-on-a-flag-assigned-a-calls-result-is-clang-dropping-the-range-and-a-0-then-1-list-can-be-a-literal-true-store-or-b-equals-x-or-y-so-splice-before-converting.md)).
 
 One was ruled out by PC's bytes, and got an RV note: CFileLoader::LoadCollisionFile's `uint16 index16` (538440, DWARF
-680, FileLoader.cpp:370-373). PC loads it with `movzx` into an int and compares signed (`jge`, 0x4e20). The uint16
+680, FileLoader.cpp:373-376). PC loads it with `movzx` into an int and compares signed (`jge`, 0x4e20). The uint16
 gives `mov ax`, `cmp ax`, `jae`, which aud25 measured as 326 bytes from +27.

@@ -3081,22 +3081,6 @@ bool CTaskSimpleJetPack::ProcessAnims(CPed *pPed)
     return true;
 }
 
-void CTaskSimpleJetPack::DropJetPack(CPed *pPed)
-{
-    if (!m_bIsFinished)
-    {
-        CVector vecPickUpPos;
-        CPickups::CreatePickupCoorsCloseToCoors(pPed->GetPosition().x, pPed->GetPosition().y, pPed->GetPosition().z,
-                                                &vecPickUpPos.x, &vecPickUpPos.y, &vecPickUpPos.z);
-        CPickups::GenerateNewOne(vecPickUpPos, 370, PICKUP_ONCE_TIMEOUT_SLOW, 0, 0, true, NULL);
-    }
-
-    MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL);
-    m_nThrustStop = 0;
-    m_nThrustFwd = 0;
-    m_fThrustStrafe = 0.0f;
-}
-
 // PC's, written from the asm: Android's reads touch input. PC steers with the mouse when m_bUseMouse3rdPerson is
 // set, hovers with the look-behind button, strafes with the look buttons and drops the jet pack on the exit button
 void CTaskSimpleJetPack::ProcessControlInput(CPlayerPed *pPlayerPed)
@@ -3235,6 +3219,22 @@ void CTaskSimpleJetPack::ProcessControlInput(CPlayerPed *pPlayerPed)
     }
     else
         pPlayerPed->GetPlayerData()->m_moveBlendRatio = 0.0f;
+}
+
+void CTaskSimpleJetPack::DropJetPack(CPed *pPed)
+{
+    if (!m_bIsFinished)
+    {
+        CVector vecPickUpPos;
+        CPickups::CreatePickupCoorsCloseToCoors(pPed->GetPosition().x, pPed->GetPosition().y, pPed->GetPosition().z,
+                                                &vecPickUpPos.x, &vecPickUpPos.y, &vecPickUpPos.z);
+        CPickups::GenerateNewOne(vecPickUpPos, 370, PICKUP_ONCE_TIMEOUT_SLOW, 0, 0, true, NULL);
+    }
+
+    MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL);
+    m_nThrustStop = 0;
+    m_nThrustFwd = 0;
+    m_fThrustStrafe = 0.0f;
 }
 
 void CTaskSimpleJetPack::ProcessControlAI(CPed *pPed)

@@ -593,7 +593,7 @@ bool CTaskSimpleFight::FindTargetOnGround(CPed *pPed)
             ((CPed *)m_pTargetEntity)->GetBonePosition((RwV3d &)vecTorsoPos, BONETAG_SPINE1, false);
 
             bool bPedOnGround = false;
-            if (((CPed *)m_pTargetEntity)->IsAlive() == false || vecTorsoPos.z < pPed->GetPosition().z - 0.2f)
+            if (!((CPed *)m_pTargetEntity)->IsAlive() || vecTorsoPos.z < pPed->GetPosition().z - 0.2f)
                 bPedOnGround = true;
             else if (((CPed *)m_pTargetEntity)->m_nPedFlags.bIsDucking)
             {
@@ -1828,7 +1828,7 @@ void CTaskSimpleBeHitWhileMoving::StartAnim(CPed *pPed)
         if (bFall)
         {
             CAnimBlendAssociation *pAnim = NULL;
-            if (pPed->m_pAttachToEntity == NULL)
+            if (!pPed->m_pAttachToEntity)
             {
                 pPed->ClearLookFlag();
                 pPed->ClearAimFlag();
@@ -1871,7 +1871,7 @@ void CTaskSimpleBeHitWhileMoving::StartAnim(CPed *pPed)
         else
         {
             m_pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, nAnim);
-            if (m_pAnim == NULL || m_pAnim->GetBlendDelta() < 0.0f)
+            if (!m_pAnim || m_pAnim->GetBlendDelta() < 0.0f)
                 m_pAnim = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED, nAnim, 8.0f);
             m_pAnim->SetCurrentTime(0.0f);
             m_pAnim->SetFlag(ABA_FLAG_ISPLAYING);
@@ -1901,7 +1901,7 @@ void CTaskSimpleBeHitWhileMoving::StartAnim(CPed *pPed)
             break;
         }
         m_pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, iCurrentAnimId);
-        if (m_pAnim == NULL || m_pAnim->GetBlendDelta() < 0.0f)
+        if (!m_pAnim || m_pAnim->GetBlendDelta() < 0.0f)
             m_pAnim = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED,
                                                    (AnimationId)iCurrentAnimId, 8.0f);
         m_pAnim->SetCurrentTime(0.0f);
@@ -3189,7 +3189,7 @@ void CTaskSimpleFight::StartAnim(CPed *pPed, int nNewMove)
         if (pPed->GetMoveState() < PEDMOVE_WALK || !pPed->IsPlayer())
         {
             m_nComboSet = GetAvailableComboSet(pPed, MCOMMAND_IDLE);
-            if (m_pIdleAnim == NULL)
+            if (!m_pIdleAnim)
             {
                 m_pIdleAnim = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject,
                                                            m_aComboData[m_nComboSet - MCOMBO_UNARMED_1].nAnimGroup,
@@ -3383,7 +3383,7 @@ uint8 CTaskSimpleFight::FightStrike(CPed *pPed, CVector &vec)
         if (pHitPed && currentCombo.aHitLevel[m_nCurrentMove] >= MHIT_LEVEL_HIGH_LONG)
             fTempDist += currentCombo.aRadius[m_nCurrentMove] * 0.5f;
 
-        if ((pHitPed && (pHitPed->GetUsesCollision() || pHitPed->IsAlive() == false ||
+        if ((pHitPed && (pHitPed->GetUsesCollision() || !pHitPed->IsAlive() ||
                          (pHitPed->m_nPedFlags.bInVehicle && pHitPed->m_pMyVehicle &&
                           pHitPed->m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE))) ||
             (pHitCar && pHitCar->GetBaseVehicleType() == VEHICLE_TYPE_CAR) || (pHitObj && pHitObj->GetUsesCollision()))
@@ -3878,7 +3878,7 @@ bool CTaskSimpleGunControl::ProcessPed(CPed *pPed)
     {
         CAnimBlendAssociation *pSpecialIdle =
             RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_STD_GANG_WEAPON_IDLE);
-        if (pSpecialIdle == NULL || (pSpecialIdle->GetBlendAmount() < 1.0f && pSpecialIdle->GetBlendDelta() <= 0.0f))
+        if (!pSpecialIdle || (pSpecialIdle->GetBlendAmount() < 1.0f && pSpecialIdle->GetBlendDelta() <= 0.0f))
             CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_GANG_WEAPON_IDLE, 4.0f);
     }
     if (pTaskUseGun)
@@ -4068,7 +4068,7 @@ CTask *CTaskComplexReactToAttack::CreateFirstSubTask(CPed *pPed)
     if (pPed->IsPlayer() && m_eWeaponUsed > WEAPONTYPE_CHAINSAW)
     {
         CPad *pPad = CPad::GetPad(0);
-        if (pPad->DisablePlayerControls == 0 &&
+        if (!pPad->DisablePlayerControls &&
             (pPad->GetTarget() || pPad->GetLeftStickX() || pPad->GetLeftStickY() || pPad->GetDPadUp() ||
              pPad->GetDPadDown() || pPad->GetDPadLeft() || pPad->GetDPadRight()))
             return CreateSubTask(CTaskTypes::TASK_NONE);

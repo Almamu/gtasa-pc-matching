@@ -101,7 +101,7 @@ void CCoronas::Init()
 
     for (CoronaNum = 0; CoronaNum < 10; CoronaNum++)
     {
-        if (gpCoronaTexture[CoronaNum] == NULL)
+        if (!gpCoronaTexture[CoronaNum])
         {
             if (aCoronaSpriteNames[CoronaNum][0])
                 gpCoronaTexture[CoronaNum] =

@@ -1279,7 +1279,7 @@ bool CEventPotentialWalkIntoPed::AffectsPed(CPed *pPed) const
     if (killTask && ((CTaskComplexKillPedOnFoot *)killTask)->GetTargetPed() == m_pOtherPed)
         return false;
     pTask = pPed->GetPedIntelligence()->GetTaskActiveSimplest();
-    if (pTask == NULL || !CTask::IsGoToTask(pTask))
+    if (!pTask || !CTask::IsGoToTask(pTask))
         return false;
     return true;
 }
@@ -2740,7 +2740,7 @@ CEventDanger::~CEventDanger()
 
 CEntity *CEventDanger::GetSourceEntity() const
 {
-    if (m_pDangerousEntity == NULL)
+    if (!m_pDangerousEntity)
         return NULL;
     if (m_pDangerousEntity->GetIsTypePed())
         return m_pDangerousEntity;

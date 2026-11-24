@@ -559,7 +559,7 @@ bool CEntity::IsEntityOccluded()
     CVector Coors;
     GetBoundCentre(Coors);
 
-    if (COcclusion::NumActiveOccluders == 0)
+    if (!COcclusion::NumActiveOccluders)
         return false;
 
     if (CalcScreenCoors(Coors, &OnScreenCoors, &ScaleX, &ScaleY))
@@ -667,7 +667,7 @@ bool COcclusion::IsPositionOccluded(CVector Pos, float Radius)
     float ScaleX, ScaleY, Size;
     Int32 ActiveOcc;
 
-    if (NumActiveOccluders == 0)
+    if (!NumActiveOccluders)
         return false;
 
     // The original copies Pos to a temporary for the call, after the NumActiveOccluders test (it passes the

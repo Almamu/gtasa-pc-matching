@@ -40,20 +40,20 @@ columns. The sweep added four rules to aud33's:
   rvs (#3980) has since landed it in place of its RV note.
 - **The case body's row is a second check.** A one-case switch adds `{` and `case k:` lines, so its body's first row
   is three lines below the test, where an `if`'s is two. In `CEventScanner::ScanForEventsNow` (6053d0), the compare is
-  on 3711:2 and the timer reset's code starts on 3714:5 (PedIntelligence.cpp:2831-2834). In
+  on 3711:2 and the timer reset's code starts on 3714:5 (PedIntelligence.cpp:2832-2835). In
   `CTaskComplexDiveFromAttachedEntityAndGetUp::CreateNextSubTask` (6577f0), row 2653 has :2, :9 and :21, and the call
-  is on 2656 (TaskCollisionResponse.cpp:1690-1693). A braced case adds one more line. In
+  is on 2656 (TaskCollisionResponse.cpp:1693-1696). A braced case adds one more line. In
   `CTaskComplexFallAndGetUp::SetDownTime` (6787a0), the test is on 597 (:2, :9, :21) and the cast's row is 601. In
   `FxSystem_c::UpdateBoundingBoxCB` (4aa9a0), the compare is on 1085:2 and the first inner test is on 1089:8, a depth 3
   `if (` (TaskJumpFall.cpp:681-689, fxSystem.cpp:549-553).
 - **A pair 7 or 8 apart can be chance, so require the compare at the keyword.** In
   `CTaskComplexExtinguishFires::CreateNextSubTask` (698110), row 570 has the compare at :7 and `m_pFire`'s load at :14.
   That is 7 apart, but three tabs in, `if(pFire==m_pFire)` puts the condition's start at 7 and `m_pFire` at 14, and a
-  switch would put its compare at :4. Ours stays an `if` (TaskThreatResponse.cpp:409).
+  switch would put its compare at :4. Ours stays an `if` (TaskThreatResponse.cpp:410).
 
 The rule works the other way too. `CTaskComplexInWater::CreateNextSubTask` (635110) has the `m_pSubTask` load and the
 `cmp.w` together on 6248:5, which is `if(` one tab in. `GetTaskType` is at :17, and `pTaskSwim`'s declaration is two
-lines down (6250:51). A splice of Android's switch gives :2, :10 and :22, so it became an `if` (TaskBasic.cpp:2898). A
+lines down (6250:51). A splice of Android's switch gives :2, :10 and :22, so it became an `if` (TaskBasic.cpp:2899). A
 load at the keyword can't be read the same way. In 70 of the scanner's `switch` hits it came from a jump table, whose
 `ldr` also sits at the keyword. The leads swi didn't land are in `~/.cache/gtasa-pc/fm/swi-result.txt`. Among them are
 two-value tests at a keyword (`CObject::Explode`'s `orr; cmp; bne` on 1893:2, a two-case switch), `!=` tests at a
@@ -95,7 +95,7 @@ Six tests became switches, all with the same bytes. In each, the case body is a 
   after it at depth 1 (3237:2, 3239:19, 3240:20) (AEPedSpeechAudioEntity.cpp:2223).
 - `CCarCtrl::GenerateOneRandomCar` (430050), both `CarRating != CARRATING_COPS` tests: 1165:7/:15 and 1525:7/:15,
   with the cops bodies three lines down (1168, 1528). Both are now `switch (CarRating)` with COPS, POLICEBOAT and
-  `default:` (carctrl.cpp:6600, 6963). The function is count-fragile, but a body change adds no symbols, and crX's
+  `default:` (carctrl.cpp:6602, 6965). The function is count-fragile, but a body change adds no symbols, and crX's
   cwprobe kept it at 0.
 
 The three-lines-down body row held at every landed site. One check went the other way.
@@ -104,4 +104,8 @@ The three-lines-down body row held at every landed site. One check went the othe
 compare 4 to the left. libGTASA's R* source indents `case` one level inside its `switch`, so its case bodies sit a tab
 deeper than ours (4813:8 against our :7). That's whitespace only, and the repo's case-at-switch-level style stays. The
 leads left are in `~/.cache/gtasa-pc/fm/swi2-result.txt`, among them GenerateOneRandomCar's EXECUTIVE/POORFAMILY test
-inside the new `default:`, which Android writes as a switch.
+inside the new `default:`, which Android writes as a switch. lds20 (#3976) settled it as an if-chain: libGTASA has the
+operand's load and the first compare together at the condition's column (1211:13), and a switch splits the two. A real
+switch also puts its later compares on line 0, so line 0 doesn't separate them, and only the first compare's place
+against the load does
+([11-23-2320](2026-11-23-2320-a-merged-if-chain-keeps-its-first-compare-with-the-operands-load-at-the-conditions-column-a-switch-splits-the-two-and-line-0-for-the-later-compares-shows-neither.md)).

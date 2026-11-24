@@ -58,11 +58,11 @@ bool CWindModifiers::FindWindModifier(CVector Coors, float *pX, float *pY)
 
                     Factor *= Array[C].Multiplier;
 
-                    Mult = HeightFactor * 0.2f * Factor;
+                    Factor *= 0.2f * HeightFactor;
 
                     // pushed away from the source (the last one in range wins)
-                    dX = Diff.x * Mult / Dist;
-                    dY = Diff.y * Mult / Dist;
+                    dX = Diff.x * Factor / Dist;
+                    dY = Diff.y * Factor / Dist;
 
                     bSomeThingThere = true;
                 }

@@ -2855,7 +2855,7 @@ CTask *CTaskComplexUseGoggles::CreateFirstSubTask(CPed *pPed)
 {
     CTask *pReturnTask;
     pPed->GetPlayerData()->m_bDontAllowWeaponChange = true;
-    if (pPed->m_pGogglesClump == NULL)
+    if (!pPed->m_pGogglesClump)
         pReturnTask = new CTaskSimpleRunAnim(ANIM_ATTACK_GOGGLES, ANIM_WEAPON_ATTACK, 4.0f,
                                              CTaskTypes::TASK_SIMPLE_GOGGLES_ON, "GogglesOn", false);
     else
@@ -3054,7 +3054,7 @@ CTask *CScriptedBrainTaskStore::SetTask(CPed *pPed, CTask *pTask)
     int i;
     for (i = 0; i < MAX_SCRIPTED_BRAIN_STORE_SIZE; i++)
     {
-        if (ms_entries[i].m_pPed == NULL && iFreeSlot == -1)
+        if (!ms_entries[i].m_pPed && iFreeSlot == -1)
             iFreeSlot = i;
 
         if (ms_entries[i].m_pPed == pPed)

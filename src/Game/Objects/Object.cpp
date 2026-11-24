@@ -591,7 +591,7 @@ void CObject::SpecialEntityPreCollisionStuff(CPhysical *pPhysical, bool bDoingSh
         }
     }
 
-    if (bSkipCol == false && (bDoingShift || GetIsStuck()))
+    if (!bSkipCol && (bDoingShift || GetIsStuck()))
         bForceSoftCol = true;
 }
 
