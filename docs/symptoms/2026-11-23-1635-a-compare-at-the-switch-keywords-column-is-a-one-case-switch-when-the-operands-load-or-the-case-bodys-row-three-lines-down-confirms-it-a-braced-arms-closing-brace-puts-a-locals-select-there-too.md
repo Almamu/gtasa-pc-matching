@@ -80,7 +80,7 @@ Six tests became switches, all with the same bytes. In each, the case body is a 
 
 - `CWorld::RemoveEntityInsteadOfProcessingIt` (563a10): `cmp r0, #0x3` on 4810:2 with `GetType` inlined, and the ped
   test on 4813:8. It is now `switch (GetType())` with the ped case and a `default:`, in libGTASA's line order
-  (World.cpp:568-579). Ours had `!= ENTITY_TYPE_PED` first, standing in for cl 13's switch layout.
+  (World.cpp:563-574). Ours had `!= ENTITY_TYPE_PED` first, standing in for cl 13's switch layout.
 - `CStreaming::GetDiscInDrive` (40e9b0): the compare on 930:2 and `CdStreamRead` on 933:3, three lines down at depth 2.
   An `if` gives :5/:6 and depth 1 (streaming.cpp:478). libGTASA's closing brace is on 947, 13 lines further than
   ours, but the rows can't say what those lines hold, so nothing was added for them.

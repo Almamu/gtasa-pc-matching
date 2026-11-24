@@ -4,16 +4,20 @@
 #include <stddef.h>
 #include <string.h>
 
-/* Android's baclump.cpp's includes, in its order, those of them this tree has (bageomet.h, babincam.h, babinfrm.h,
-   batypehf.h, p2core.h, balibtyp.h, baresour.h and batype.h it doesn't yet). What they declare ahead of the TKLists
-   (159 symbols) is what lets DestroyClumpLight and DestroyClumpCamera sit at Android's place with RpClumpClone
-   matching: a sweep of scratch declarations there matched at 21 to 44 mod 64, and 159 is 31 (fmc2, #3856) */
+/* Android's baclump.cpp's includes, in its order, those of them this tree has (babincam.h, babinfrm.h, batypehf.h,
+   balibtyp.h and batype.h it doesn't yet). What they declare ahead of the TKLists is what lets DestroyClumpLight and
+   DestroyClumpCamera sit at Android's place with RpClumpClone matching (fmc2, #3856, swept it at 21 to 44 mod 64).
+   With bageomet.h and p2core.h here and the module's open and close functions in baclump.h and bamatrix.h,
+   RpClumpClone's room is -10..+13; baresour.h, which this file doesn't use, is left out, as with it RpClumpClone
+   differs (rwm) */
 #include "baclump.h"
+#include "bageomet.h"
 #include "balight.h"
 #include "baworobj.h"
 #include "../src/bacamera.h"
 #include "../src/baframe.h"
 #include "../src/pipe/p2/bapipe.h"
+#include "../src/pipe/p2/p2core.h"
 #include "../src/plcore/babinary.h"
 #include "../src/plcore/baerr.h"
 #include "../src/plcore/bamatrix.h"

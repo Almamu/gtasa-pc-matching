@@ -32,7 +32,7 @@ tables, in both directions. It changed 12 lines in 8 files, all with the same by
 | fxSystem.cpp:63 | `FxFrustumInfo_c::IsCollision` 4aa030 | removed: `... + i & 3` | 152: `add` (36deae) at :45, `and` at :49 |
 | InteriorLounge.cpp:279, 313 | `Interior_c::Lounge_AddChairInfo` 5974e0, `Lounge_AddSofaInfo` 5975c0 | removed: `wallId + 2 & 3` | 430, 468: `+` at :21, `&` at :25 |
 | carctrl.cpp:3054 | `CCarCtrl::GenerateCarCreationCoors2` 424210 | added: `((CGeneral::GetRandomNumber() & 15) == 4) && !bNoWater` | 385: `and` (2e7a94) at :36, `cmp r0, #0x4` (2e7a98) at :48 |
-| script.cpp:1022-1023 | `CTheScripts::DrawScriptSpritesAndRectangles` 464980 | added: `(Width * cos_float) + ...` | 3063, 3064: `vmul` at :18, `vadd`/`vsub` at :31, one and two after the bare form's |
+| script.cpp:1021-1022 | `CTheScripts::DrawScriptSpritesAndRectangles` 464980 | added: `(Width * cos_float) + ...` | 3063, 3064: `vmul` at :18, `vadd`/`vsub` at :31, one and two after the bare form's |
 | EventHandler.cpp:996-997 | `CEventHandler::ComputeWaterCannonResponse` 4bae30 | added: `(... + (vVel.x * 0.6f)) * 0.5f` | 6059, 6060: the last three columns +1, +1, +2 |
 | AEWeaponAudioEntity.cpp:697 | `CAEWeaponAudioEntity::PlayGunSounds` 503ce0 | added: `(TailID != -1) && ...` | 980: `!=` at :14, `&&` at :21 |
 | Vehicle.cpp:2432, 2461 | `CVehicle::ProcessOpenDoor` 6d56c0 | added: `(fCurrTime > fTimeToBeginOpenDoor) && ...` | 11358, 11402: first test +1, `&&` +2 |
@@ -79,7 +79,7 @@ lists are in `~/.cache/gtasa-pc/fm/brk/` (`README.txt`, `leads.txt`).
 
 **Pin the row's depth from a neighbouring row before reading a shift (aud31, #3919).** Work out the line's
 indentation from a row of the same block whose shape is fixed, then compute where the bare text's tokens fall at that
-depth. Don't take the offset from the row itself. In `DrawScriptSpritesAndRectangles`, the rows for script.cpp:1022-1023
+depth. Don't take the offset from the row itself. In `DrawScriptSpritesAndRectangles`, the rows for script.cpp:1021-1022
 are 3063 and 3064, with the `vmul` at :18 and the `vadd`/`vsub` at :31. The `x2 += CentreX;` row below them, 3065, has
 its `vadd` at :9, which puts the block at five tabs. At that depth the bare `x2 = Width * cos_float + ...` puts the
 `*` at 17 and the `+` at 29, so the bracket moves them by +1 and +2. brk's comment had pinned the row one column to

@@ -25,7 +25,7 @@ header is one line under a comment, such as world/rpplugin.h's `#define rwPLUGIN
 more:
 
 - **The file also includes baerr.h**, whose core `RWERROR` comes first. `#undef RWERROR` ahead of `<rpdbgerr.h>`
-  (baclump.c:24-27).
+  (baclump.c:28-31).
 - **The copy set the core's ID.** That's baerr.h's own `RWERRORCORE`. d3d9convrt.c now includes baerr.h
   (d3d9convrt.c:5-6) and calls `RWERRORCORE((E_RW_INVRASTERFORMAT))` (d3d9convrt.c:156), as d3d9dxttex.c and p2define.c
   next to it already did.

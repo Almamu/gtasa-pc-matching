@@ -21,9 +21,9 @@ the compare's column is the evidence, and the call's column alone can't tell `!f
 every accepted cl 13 function mapped to libGTASA word for word into Android's file and respelled each zero, null or
 false test one at a time. With clang, `if (x == NULL)` puts the operand's load and the `cbz` both at the condition's
 start, and `if (!x)` puts the branch at the `!` and the load one column right. `CIdleCam::ProcessTargetSelection`
-(517870) has `ldr r1, [r4]` at 2815:7 and `cbnz r1` at 2815:6, which is `\tif (!pTarget)` (Camera.cpp:5421). In an
+(517870) has `ldr r1, [r4]` at 2815:7 and `cbnz r1` at 2815:6, which is `\tif (!pTarget)` (Camera.cpp:5427). In an
 `||` chain the later columns move with the length too: line 2761 loads `pTarget` at :9, branches at the `||` at :17
-and calls `IsTargetValid` at :21, which is `\t\t\tif (!pTarget || !IsTargetValid(pTarget))` (Camera.cpp:5386), where
+and calls `IsTargetValid` at :21, which is `\t\t\tif (!pTarget || !IsTargetValid(pTarget))` (Camera.cpp:5392), where
 `pTarget == NULL ||` put them at :24 and :28. A returned compare works the same way: `CConversations::
 IsConversationAtNode` (43b000) has on line 491 only the operands' loads at :24 and :40 and the `strcmp` call at :10,
 with the `cmp`/`moveq` on the call's row. `\treturn !strcmp(` puts the call at :10, while `== 0` would give the compare

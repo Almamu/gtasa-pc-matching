@@ -36,7 +36,6 @@ class CTempExternalNode;
 // (96f014).
 CPathFind ThePaths;
 
-extern "C" bool bDontBuildPaths;
 bool bDontBuildPaths = false;
 
 CPathInfoForObject *DetachedInfoForTileCars = NULL;

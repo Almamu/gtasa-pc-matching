@@ -102,7 +102,7 @@ are still open. A cast of ours with no DIE in the unit (`FindPlayerTrain`'s `(CT
   `(CHeli *)` (script11.cpp:2431), as the column only settles the type. The same count tells const from non-const in
   `CUpsideDownCarCheck::IsCarUpsideDown`. Rows script.cpp:1544:58 and 1546:52 put each `nNoOfContactWheels` right
   after `((CAutomobile *)pVehicleToCheck)->` and `((CBike *)pVehicleToCheck)->` with two tabs, and the const forms
-  would give 64 and 58. That agrees with the unit having no `const CAutomobile *` or `const CBike *` (script.cpp:256,
+  would give 64 and 58. That agrees with the unit having no `const CAutomobile *` or `const CBike *` (script.cpp:255,
   256).
 
 cst2's other landings follow the const rules above. `CTaskCategories::IsFleePedTask` initialises the DWARF's const

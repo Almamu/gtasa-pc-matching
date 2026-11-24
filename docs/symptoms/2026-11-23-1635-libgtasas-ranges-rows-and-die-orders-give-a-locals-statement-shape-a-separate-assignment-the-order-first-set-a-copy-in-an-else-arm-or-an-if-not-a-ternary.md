@@ -32,7 +32,7 @@ out of it:
 - **A pointer with no location before a test, where `T *p = q;` would give one, was copied in an else arm.** In
   `CRenderer::GetObjectsInFrustum` (554c60), `pMatrix2` (2617) is only R3 over [+0xd0,+0xd0) and [+0x10e,+0x132).
   Android's `RwMatrix *pMatrix2 = pMatrix;` adds [+0xa,+0xd0). A bare declaration, the frame's matrix in the `if
-  (pMatrix == NULL)` arm and `else pMatrix2 = pMatrix;` give the ranges exactly (Renderer.cpp:1383-1391).
+  (pMatrix == NULL)` arm and `else pMatrix2 = pMatrix;` give the ranges exactly (Renderer.cpp:1378-1386).
 - **A local whose range is exactly another local's comes from an assignment in an if, not from a `?:`.** In
   `CPlantMgr::_ColEntityCache_Update` (5dc510), `pBaseModelInfo` and `pAtomicModelInfo` are both R6 over
   [+0x224,+0x230), in a block [+0x20a,+0x276) that starts at `SetScanCode`, and `pAtomicModelInfo`'s DIE comes second.
