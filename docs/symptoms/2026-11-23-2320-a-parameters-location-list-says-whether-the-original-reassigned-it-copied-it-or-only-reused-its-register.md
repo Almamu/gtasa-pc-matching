@@ -67,3 +67,11 @@ A local that holds a sum before an inlined `Sqrt` is
 The leads left are `CKeyGen::GetKey`'s `crc`/`data`, `DoPathSearch`, `PlayOneShotCollisionSound`,
 `CMemoryHeap::Malloc`'s `index`, and `CamShake`, which waits for Camera.cpp's count room. They're in
 `~/.cache/gtasa-pc/fm/pvl-result.txt` and `pvl2-result.txt`.
+
+**A copy's range start places the copy only once the source has left its register (aud38, #3993).** While the source
+stays in its entry register, a copy shares the range wherever it's written. In `atomicConvertToTLcb`, the copy placed
+inside the arm (`pretval = (bool *)pData; *pretval = false;`) and the split `bool *pretval; pretval = ...;` both give
+[+0x4,+0x1a) [+0x2c,+0x34) and the same 52 bytes. What places `pretval` is its DIE's line, two below the parameters'
+(878 against 876), so the initialiser is the plain reading, not a proven one. The other way, a copy written late,
+after calls, can lose its location altogether: `CCrime::ReportCrime`'s old later copy of `pCommitedby` gave
+`pPlayerPed` none. So a range that's there does rule out a copy that late.

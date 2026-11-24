@@ -993,7 +993,8 @@ UInt8 CPathFind::GeneratePedCreationCoors(float CentreX, float CentreY, float Mi
     Tries = 0;
     Region = FindRegionForCoors(CentreX, CentreY);
 
-    // FAKEMATCH (#3818): libGTASA steps Tries as a statement at the body's end (2777:8), with only the compare on the
+    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3818).
+    // libGTASA steps Tries as a statement at the body's end (2777:8), with only the compare on the
     // header's row (2671:2): `while (Tries < 300) { ... Tries++; }`. That and a step-less `for` are 2 bytes off at +214
     // (the DistNode2 term's temporaries, which the TestDistSqr brackets above order)
     for (; Tries < 300; Tries++)
@@ -2084,7 +2085,8 @@ CNodeAddress CPathFind::ReturnInteriorNodeIndex(UInt32 ID, Int32 Index)
     {
         if (InteriorID[Slot] == ID)
         {
-            // FAKEMATCH (#3489): libGTASA's DWARF has one Node, at function scope (Android's), not one here and one
+            // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3489).
+            // libGTASA's DWARF has one Node, at function scope (Android's), not one here and one
             // after the loop; Android's single Node is 77 bytes off
             CNodeAddress Node;
             Node.Set(NUM_PATH_MAP_AREAS + Slot, Index);
@@ -2299,7 +2301,8 @@ void CPathFind::DoPathSearch(UInt8 GraphType, CVector StartCoors, CNodeAddress S
                     if (bDontGoAgainstTraffic)
                     {
                         CLinkAddress *pLinkAddress = pAdjacentLinks[iRegionIndex];
-                        // FAKEMATCH (#3818): libGTASA's rows back Android's form, pLinkAddress[iNeighbourIndex] passed
+                        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3818).
+                        // libGTASA's rows back Android's form, pLinkAddress[iNeighbourIndex] passed
                         // to IsRegionLoaded and FindLinkPointer without CandidateLink: the index's load sits on the
                         // if's row 1863:11 (IsRegionLoaded inlined at 1863, FindLinkPointer at 1865), with no row for
                         // an assignment where CandidateNode's has one (1850:19). The DWARF's CandidateLink (1714) has

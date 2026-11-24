@@ -49,7 +49,9 @@ void CNodeRoute::operator delete(void *pVoid)
 // CAutoPilot, Android's autopilot.cpp: this binary has its two functions here, after the routes' operator delete and
 // the inline copies that follow it
 
-#define LANEWIDTH 5.4f
+// real name unknown: libGTASA's columns give ModifySpeed's two lane offsets a 10-character name (their `*` at column
+// 35), the length of carctrl.h's LANE_WIDTH, the same 5.4f (was Android's LANEWIDTH)
+#define LANE_WIDTH 5.4f
 
 // As in the original, FindLinkPointer is called again for each OneWayLaneOffset. Unlike Android, each DirXb * 0.01f
 // goes through pathfind.h's link-direction macro, whose brackets cl needs (without them it multiplies by the Int8
@@ -78,8 +80,8 @@ void CAutoPilot::ModifySpeed(float NewSpeed)
     NewDirX = DIRB_TO_FLT(pNewLink->DirXb) * InvertDirNewLink;
     NewDirY = DIRB_TO_FLT(pNewLink->DirYb) * InvertDirNewLink;
 
-    float OldLaneOffset = LANEWIDTH * (OldLane + ThePaths.FindLinkPointer(OldLink)->OneWayLaneOffset());
-    float NewLaneOffset = LANEWIDTH * (NewLane + ThePaths.FindLinkPointer(NewLink)->OneWayLaneOffset());
+    float OldLaneOffset = LANE_WIDTH * (OldLane + ThePaths.FindLinkPointer(OldLink)->OneWayLaneOffset());
+    float NewLaneOffset = LANE_WIDTH * (NewLane + ThePaths.FindLinkPointer(NewLink)->OneWayLaneOffset());
 
     TimeToGetToNextLink = (1000.0f / ActualSpeed) *
                           CCurves::CalcSpeedScaleFactor(

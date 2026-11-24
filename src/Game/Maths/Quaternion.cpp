@@ -149,7 +149,7 @@ void CQuaternion::Set(float ax, float ay, float az)
     w = cz * cxcy + sz * sxsy;
     x = sz * cxcy - cz * sxsy;
     y = cz * sxcy + sz * cxsy;
-    z = cz * cxsy - sxcy * sz;
+    z = cz * cxsy - sz * sxcy;
 }
 
 void CQuaternion::Set(RwV3d *pVec, float fRotation)

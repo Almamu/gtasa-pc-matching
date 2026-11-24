@@ -662,7 +662,8 @@ bool CWaterLevel::TestTriangleToGetWaterLevel(CWaterTriangle *pTriangle, float x
             {
                 if (AlongX >= AlongY)
                 {
-                    // FAKEMATCH (#2503): libGTASA's columns (1521: `*` at 91, the `-` of `1.0f - AlongX` at 99) put
+                    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2503).
+                    // libGTASA's columns (1521: `*` at 91, the `-` of `1.0f - AlongX` at 99) put
                     // `(1.0f - AlongX)` in place, after the difference, and the DWARF has no such local. The original
                     // computes it first and multiplies it in deep on the x87 stack (`fmul st(2)`, after the AlongY
                     // term), which only a named float local gives here (PR #2084's rule; in place it's 76 bytes off,
@@ -725,7 +726,8 @@ bool CWaterLevel::TestLineAgainstWater(CVector StartCoors, CVector EndCoors, CVe
             {
                 if (MinCoors.z < 0.0f && MaxCoors.z > 0.0f)
                 {
-                    // FAKEMATCH (#3464): fabsf is contradicted: libGTASA's DWARF has CMaths::Abs inlined here (1583),
+                    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3464).
+                    // fabsf is contradicted: libGTASA's DWARF has CMaths::Abs inlined here (1583),
                     // which moves cl's frame slots (from +127)
                     *pPenetrationPoint =
                         StartCoors + fabsf(StartCoors.z) / (MaxCoors.z - MinCoors.z) * (EndCoors - StartCoors);
@@ -2013,7 +2015,8 @@ void CWaterLevel::SetUpWaterFog(Int32 minX, Int32 minY, Int32 maxX, Int32 maxY)
     // case3 first: cl sorts `case2 + case1 + case3` by symbol number (the first referred to is the lowest), and the
     // original adds case2, case1, case3, so case3 was set before the other two. The bracketed fog top is the paren a
     // named float local would also give: without it the fcomp waits out the fadd's latency, and the clears move ahead
-    // FAKEMATCH (#3818): libGTASA's DWARF declares case1, case2, case3 on consecutive lines (5185-5187); in that order
+    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3818).
+    // libGTASA's DWARF declares case1, case2, case3 on consecutive lines (5185-5187); in that order
     // cl 13 is 6 bytes off from +9c
     Int32 case3 = 0;
     Int32 case1 = 0;

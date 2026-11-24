@@ -26,8 +26,9 @@ postlink.py's passes write. Then a list of what's left before link7.py can repla
   header pass writes the game's, so a table LINK put elsewhere is one the headers point past), and each section's
   differing bytes. section_drift only gave the first drift of each section.
 
-**Measured** (`link7.py --emulate-order --emulate-copies --compare`; before is aa32d6fe4's objects, after is
-11a01b0b7 with this pull request, #4014 (`.bss` statics) and #4016 (bapipe.c's common); #4005, #4007, #4009 and #4011 were merged in between):
+**Measured** (`link7.py --emulate-order --emulate-copies --compare`; before is aa32d6fe4's objects, after is 11a01b0b7
+with this pull request, #4014 (`.bss` statics) and #4016 (bapipe.c's common); #4005, #4007, #4009 and #4011 were merged
+in between):
 
 | | before | after |
 |-|-|-|

@@ -594,7 +594,8 @@ void CPickups::DoPickUpEffects(CEntity *pEntity)
     Int16 Index;  // into aWeaponDisplay: a weapon type, or one of the slots past the weapons for the other pickups
     float a, ca, sa;
     float Distance;
-    // FAKEMATCH (#3818): libGTASA's DWARF declares an unused bool bDoLightEffect here (2147, const 1, between Distance
+    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3818).
+    // libGTASA's DWARF declares an unused bool bDoLightEffect here (2147, const 1, between Distance
     // and bShine), as Android's text has it. Declared here (the only position its line allows), or anywhere else among
     // the locals, it is 8 bytes off from +258: a spill slot moves from [esp+0x10] to [esp+0x14] (no added store)
     bool bShine = false;
@@ -1737,7 +1738,8 @@ bool CPickup::Update(CPlayerPed *pPlayerPed, CVehicle *pPlayerVehicle, Int32 Pla
     }
     else if (CTimer::GetTimeInMilliseconds() > RegenerationTime)
     {
-        // FAKEMATCH (#3091): the brackets round the first `.x` order the calls and the GetCoorsX() stores as the original
+        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3091).
+        // the brackets round the first `.x` order the calls and the GetCoorsX() stores as the original
         DistanceSqr = ((FindPlayerCoors().x) - GetCoorsX()) * (FindPlayerCoors().x - GetCoorsX()) +
                       (FindPlayerCoors().y - GetCoorsY()) * (FindPlayerCoors().y - GetCoorsY());
 
