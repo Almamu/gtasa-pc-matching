@@ -50,3 +50,27 @@ opx2 (#4037) settled the off-pin fits and some FIT-AMBIG lines with a second anc
 Pair by code offset, never by index: aud42 (#4047) found aud41's `rowtab.py`, `coltab.py` and `basechk.py`, which zip
 the two row lists by position, misaligned in 23 of 141 functions, wherever the row counts differ. Its `pairtab.py` and
 `coltab2.py` (`~/.cache/gtasa-pc/fm/aud42/`) pair by offset.
+
+**An operator's row left of its operand's first row is an order, even with the line's indentation unknown (lds24,
+#4051).** lds24 settled opx2's leftover leads with exact splices, with the same bytes:
+
+- `CAEGlobalWeaponAudioEntity::ProjectileFire` (4df060) has the `*`'s rows at AEGlobalWeaponAudioEntity.cpp:138:43
+  and the array's load at :45, so the constant comes first: `1.25f * gfRocketFrequencyVariations[...]`
+  (AEGlobalWeaponAudioEntity.cpp:98). The landed rows sit at one offset, +28, which is the continuation line's own
+  indentation.
+- `CAEWeatherAudioEntity::AddAudioEvent` (506800) multiplies at 639:68, left of the `Log10` argument's first row at
+  :84. r15c puts the argument's `+ 0.25` add at the argument's first column, whichever way the add is written, so that
+  row marks where the argument starts. Only `20.0f * CMaths::Log10(...)` puts the `*` there
+  (AEWeatherAudioEntity.cpp:484).
+- `CPostEffects::SpeedFX` (7030a0) converts `shift` at 6393:26, left of the `*` at :36 and the `fFrontBufferU2` load
+  at :45, so `shift` comes first: `shift * ms_imf.fFrontBufferU2 / fShiftTweak` (PostEffects.cpp:1075-1076, with the
+  DWARF's `fShiftTweak`, in
+  [the DWARF locals file](2026-11-24-0257-a-dwarf-local-our-text-lacks-goes-at-its-dies-scope-and-androids-assigned-form-of-it-often-gives-a-range-libgtasa-lacks-where-an-unused-declaration-doesnt.md)).
+  The `*`, the load and the `/` land at one offset, +12, and the conversion at +8. No spelling lds24 tried closed that
+  gap of 4 columns.
+
+**A constant offset over a whole line can be a statement's prefix, not spacing.** In
+`CPed::WorkOutHeadingForMovingFirstPerson` (5e1a00), every row of our `return CGeneral::LimitRadianAngle(...);` was
++10 from libGTASA's (Ped.cpp:2458 :19, :61, :80), which is `CurrentHeading = ` against `return `. libGTASA has no
+local DIE for it, and the parameter `CurrentHeading`'s location list is the same either way. So it's an assignment to
+the parameter and then `return CurrentHeading;`, whose rows match exactly (Ped.cpp:1446-1448).

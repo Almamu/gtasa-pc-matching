@@ -81,8 +81,8 @@ generated linker script, and several post-link passes. The goal is a build that 
   - **Switching build.py to LINK 7.0 (fin, 2026-11-24, #3736): the plan.** The default stays GNU ld until the
     maintainer switches it.
     1. *Before:* `link7.py --matching` has to print `matches`. Left: the function order (#3750), `ScaleAllForced`
-       (#2781) and `rwD3D9RasterGetTopRaster` (#2892), LIBCMT's 2 bytes at 8370ce, and event.cpp's `.bss`, which
-       comes from source once event.cpp is the unit that makes the precompiled header (`/Yc`, the maintainer's call;
+       (#2781) and `rwD3D9RasterGetTopRaster` (#2892), LIBCMT's 2 bytes at 8370ce. event.cpp's `.bss` comes from
+       source since event.cpp is the unit that makes the precompiled header (`/Yc`, maintainer 2026-11-24, yc;
        docs/decompiling.md#linking-with-link-70).
     2. *No ld for the layout.* link7.py reads ld's map (build/obj/gta_sa.map) for two things only: the objects'
        order, with which library members are linked, and for the names only config/aliases/ joins, the address the

@@ -51,17 +51,6 @@
 		<Filter
 			Name="Precompiled header">
 			<File
-				RelativePath="precompiled.cpp">
-				<FileConfiguration
-					Name="NonMatching|Win32">
-					<Tool
-						Name="VCCLCompilerTool"
-						UsePrecompiledHeader="1"
-						PrecompiledHeaderThrough=""
-						PrecompiledHeaderFile="$(IntDir)/gtasa.pch"/>
-				</FileConfiguration>
-			</File>
-			<File
 				RelativePath="precompiled_c.c">
 				<FileConfiguration
 					Name="NonMatching|Win32">
@@ -2387,6 +2376,14 @@
 			Name="win">
 			<File
 				RelativePath="..\..\src\Game\win\event.cpp">
+				<FileConfiguration
+					Name="NonMatching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"
+						PrecompiledHeaderThrough=""
+						PrecompiledHeaderFile="$(IntDir)/gtasa.pch"/>
+				</FileConfiguration>
 			</File>
 			<File
 				RelativePath="..\..\src\Game\win\GameState.h">

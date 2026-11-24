@@ -44,3 +44,12 @@ gives other code in libGTASA. It landed with the same cl bytes and an invented n
 ...
         Gang = GANG_FOR_GROUP(Group);
 ```
+
+**A MAX ternary the same way, with its argument order from r15c's bytes (lds24, #4051).** `CWanted::ReportCrimeNow`
+(562120) loads `m_nWantedLevelBeforeParole`, compares and selects all at Wanted.cpp:948:19, the start of the right-hand
+side, and stores at :17. Our ternary put the load at :36. Spliced word for word, `MAX(m_nWantedLevel,
+m_nWantedLevelBeforeParole)` gave libGTASA's rows and r15c's bytes. `MAX(b, a)` and the three swapped ternaries
+(`b > a ? b : a`, `b < a ? a : b`, `a < b ? b : a`) each changed r15c's bytes. It landed with the same cl bytes as
+`m_nWantedLevel = MAX(m_nWantedLevel, m_nWantedLevelBeforeParole);` (Wanted.cpp:486), using Maths.h's `MAX`, which
+Wanted.cpp already used, so no symbol was added. Where every row of a two-operand macro sits on one column, r15c's
+bytes can still pick its argument order.
