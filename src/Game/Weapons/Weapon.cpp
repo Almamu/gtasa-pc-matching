@@ -869,7 +869,7 @@ void CWeapon::AddGunshell(CEntity *pEntity, const CVector &posGunshell, const CV
     CVector gunshellSpeed;
     gunshellSpeed.x = dirGunshell.x * 20.0f * 0.05f;
     gunshellSpeed.y = dirGunshell.y * 20.0f * 0.05f;
-    gunshellSpeed.z = CGeneral::GetRandomNumberInRange(0.02f, 0.08f) * 20.0f;
+    gunshellSpeed.z = 20.0f * CGeneral::GetRandomNumberInRange(0.02f, 0.08f);
 
     const int32 rot_spd = CGeneral::GetRandomNumberInRange(-20, 20);
 

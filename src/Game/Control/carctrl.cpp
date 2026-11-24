@@ -687,7 +687,7 @@ float CCarCtrl::FindPercDependingOnDistToLink(CVehicle *pVehicle, CLinkAddress L
     if (Distance < 5.0f)
         return 0.5f;
     else if (Distance < 15.0f)
-        return (Distance - 5.0f) * 0.5f / 10.0f + 0.5f;
+        return 0.5f + 0.5f * (Distance - 5.0f) / 10.0f;
     else
         return 1.0f;
 }
@@ -704,8 +704,8 @@ void CCarCtrl::FindIntersection2Lines(float Center1X, float Center1Y, float Dir1
     else
         AlongLine = 0.0f;
 
-    *pResultX = Center1X + AlongLine * Dir1X;
-    *pResultY = Center1Y + AlongLine * Dir1Y;
+    *pResultX = Center1X + Dir1X * AlongLine;
+    *pResultY = Center1Y + Dir1Y * AlongLine;
 }
 
 void CCarCtrl::ClipTargetOrientationToLink(CVehicle *pVehicle, CLinkAddress Link, Int8 InvertDirLink,
@@ -7828,7 +7828,7 @@ void CCarCtrl::SteerAICarTowardsPointInEscort(CVehicle *pCar, CVehicle *pTargetC
 
     CarToTarget = CGeneral::GetATanOfXY(TargetPoint.x - pCar->GetPosition().x, TargetPoint.y - pCar->GetPosition().y);
 
-    PastTarget = CarDirX * (TargetPoint.x - pCar->GetPosition().x) + CarDirY * (TargetPoint.y - pCar->GetPosition().y);
+    PastTarget = (TargetPoint.x - pCar->GetPosition().x) * CarDirX + (TargetPoint.y - pCar->GetPosition().y) * CarDirY;
     DistToTarget = CMaths::Sqrt((TargetPoint.x - pCar->GetPosition().x) * (TargetPoint.x - pCar->GetPosition().x) +
                                 (TargetPoint.y - pCar->GetPosition().y) * (TargetPoint.y - pCar->GetPosition().y));
 

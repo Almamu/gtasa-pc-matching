@@ -3691,7 +3691,7 @@ CTask *CTaskComplexFollowPatrolRoute::CreateSubTask(const int iTaskType)
 // keeps strcmp's int (sbb eax, eax / sbb eax, -1) here as the original does, and gives its copy (667460)
 CTask *CTaskComplexFollowPatrolRoute::CreateNextSubTask(CPed *pPed)
 {
-    if (CTaskTypes::TASK_COMPLEX_FOLLOW_NODE_ROUTE == m_pSubTask->GetTaskType())
+    if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_FOLLOW_NODE_ROUTE)
     {
         const int iSubTaskType = GetSubTaskType();
         return CreateSubTask(iSubTaskType);

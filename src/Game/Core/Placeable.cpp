@@ -385,7 +385,7 @@ void CSimpleTransform::Invert(const CSimpleTransform &orig)
     float c = CMaths::Cos(orig.m_heading);
     float s = CMaths::Sin(orig.m_heading);
     m_translate.x = -c * orig.m_translate.x - s * orig.m_translate.y;
-    m_translate.y = s * orig.m_translate.x - c * orig.m_translate.y;
+    m_translate.y = orig.m_translate.x * s - orig.m_translate.y * c;
     m_translate.z = -orig.m_translate.z;
     m_heading = -orig.m_heading;
 }
