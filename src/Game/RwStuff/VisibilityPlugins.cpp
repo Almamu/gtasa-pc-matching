@@ -24,7 +24,8 @@
 #include "../Core/Renderer.h"
 
 
-// FAKEMATCH (#4061): a macro copy of Maths.h's CMaths::Sqr (Android's file has the same SQR): with CMaths::Sqr,
+// The file's own square macro, as Android's VisibilityPlugins.cpp has it (since its first draft), not a stand-in for
+// Maths.h's CMaths::Sqr, which libGTASA inlines in no VisibilityPlugins.cpp function. With CMaths::Sqr,
 // SetRenderWareCamera, RenderPedCB and VehicleVisibilityCB differ
 #define SQR(x) ((x) * (x))
 

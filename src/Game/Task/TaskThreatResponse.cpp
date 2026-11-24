@@ -7,6 +7,7 @@
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PedType.h"
+#include "../Ragdoll/IKChain.h"
 #include "../Weapons/WeaponInfo.h"
 #include "TaskAnims.h"
 #include "TaskAttack.h"
@@ -17,15 +18,6 @@
 #include "TaskGoTo.h"
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (852f30-852fd0, #383)
 #include "../Vehicles/handlingMgr.h"
-
-class IKChainManager_c
-{
-public:
-    void LookAt(char *idString, CPed *pPed, CEntity *pEntity, int32 time, int32 offsetBoneTag, RwV3d *pOffsetPos,
-                bool8 useTorso, float speed, int32 blendTime, int32 priority, bool8 fromScript);
-};
-
-extern IKChainManager_c g_ikChainMan;
 
 const int CTaskComplexInvestigateDeadPed::ms_iMaxSeekTime = 10000;
 const int CTaskComplexInvestigateDeadPed::ms_iMinLookTime = 5000;
