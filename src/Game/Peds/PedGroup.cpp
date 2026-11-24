@@ -14,7 +14,7 @@
 #include "PedGroup.h"
 // TaskBasic.h right after PedGroup.h, where Android's file has it after taskallocator.h: with #4061's header bodies
 // and declarations (cmk, cmk2) that keeps AllocateDefaultTasks' (5f8180) CTaskComplexSequence constructor in its
-// window (after player.h, Camera.h, ModelInfo.h or pedplacement.h keeps it too)
+// window (after Events.h, General.h, player.h, Camera.h, ModelInfo.h or fxSystem.h keeps it too)
 #include "../Task/TaskBasic.h"
 #include "../Core/General.h"
 #include "../Core/player.h"
@@ -38,7 +38,7 @@
 #include "../Weapons/Weapon.h"
 #include "../Task/TaskAllocator/formation.h"
 #include "../Task/TaskAllocator/taskallocator.h"
-// VisibilityPlugins.h after TaskBasic.h, where Android's file has it after population.h: with Entity.h's
+// VisibilityPlugins.h after taskallocator.h, where Android's file has it after population.h: with Entity.h's
 // GetCollisionProcessed body that keeps AllocateDefaultTasks' (5f8180) symbol numbers in its window
 #include "../RwStuff/VisibilityPlugins.h"
 #include "../Task/TaskCarAccessories.h"
