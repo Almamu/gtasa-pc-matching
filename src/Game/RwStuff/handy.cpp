@@ -239,7 +239,7 @@ static void SkinGetBoneToSkinMatrix(RwMatrix *target, RpSkin *pSkin, RwInt32 ind
 
 RpAtomic *AtomicRemoveAnimFromSkinCB(RpAtomic *pAtomic, void *data)
 {
-    RpSkin *pSkin = GETSKINFROMATOMIC(pAtomic);
+    RpSkin *pSkin = RpSkinGeometryGetSkin(RpAtomicGetGeometry(pAtomic));
 
     if (pSkin)
     {
