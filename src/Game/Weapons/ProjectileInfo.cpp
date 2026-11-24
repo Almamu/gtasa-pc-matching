@@ -449,7 +449,8 @@ void CProjectileInfo::RemoveProjectile(CProjectileInfo *pProjInfo, CProjectile *
 
 // Updates every active projectile: the elasticity damping, the teargas, the rockets' smoke trail, the timeout and each
 // type's own movement and collision tests (an if chain where Android has a switch; PC's heat seeker is a projectile
-// type of its own with flare decoys). Matched with three invented parts (FAKEMATCH #2820):
+// type of its own with flare decoys). Matched with three invented parts (the first two accepted as readable on
+// 2026-11-24, the third FAKEMATCH #2820):
 // - the active test is Android's `pProjInfo->m_bProjectileActive`, which gives the loop top's i * 9 scaled by 4 in
 //   both addresses, but pProjInfo only gets its home slot at [esp+30h] (stored before the je, reloaded in the heat
 //   seeker's part) when the water test's FX removal also goes through pProjInfo, not Android's gaProjectileInfo[i];
@@ -503,7 +504,8 @@ void CProjectileInfo::Update()
                 pProj->m_fElasticity = 0.03f;
 
             {
-                // FAKEMATCH (#2820): the DWARF has vecTestPos = GetPosition() + m_vecMoveSpeed (line 819's column 56), and
+                // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2820).
+                // the DWARF has vecTestPos = GetPosition() + m_vecMoveSpeed (line 819's column 56), and
                 // fx, fy, fz = 0
                 CVector vecTestPos = pProj->GetPosition();
 

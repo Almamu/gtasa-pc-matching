@@ -708,7 +708,8 @@ void CAEWeaponAudioEntity::PlayGunSounds(CPhysical *pParentPhysical, Int16 DryFi
         }
 
         CAEAudioEnvironment::GetPositionRelativeToCamera(&vRelativePosition, pParentPhysical);
-        // FAKEMATCH (#3489): fTailRolloffFactor isn't in libGTASA's DWARF; Android writes 3.5f * fRolloffFactor at each
+        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3489).
+        // fTailRolloffFactor isn't in libGTASA's DWARF; Android writes 3.5f * fRolloffFactor at each
         // use
         float fTailRolloffFactor = fRolloffFactor * 3.5f;
         fNormalisedDistance = vRelativePosition.Magnitude() / fTailRolloffFactor;

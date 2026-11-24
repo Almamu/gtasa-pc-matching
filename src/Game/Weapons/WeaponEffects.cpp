@@ -211,7 +211,8 @@ void CWeaponEffects::Render()
             }
             else
             {
-                // FAKEMATCH (#3818): libGTASA's DWARF declares an unused float m_fSpread here (385, the block's
+                // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3818).
+                // libGTASA's DWARF declares an unused float m_fSpread here (385, the block's
                 // start, before the render-state rows from 387; its location list holds 1.0f), as Android's text
                 // has it. Declared here or after any of the next five statements, it makes 10 bytes differ from
                 // +a10; after the inner if/else or at the block's end it gives the same bytes, but the
