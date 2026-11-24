@@ -37,7 +37,8 @@ const int CTaskComplexInvestigateDeadPed::ms_iMinLookTime = 5000;
 const int CTaskComplexInvestigateDeadPed::ms_iMaxLookTime = 7000;
 
 CTaskComplexInvestigateDeadPed::CTaskComplexInvestigateDeadPed(CPed *pDeadPed)
-    : m_pDeadPed(pDeadPed),
+    : CTaskComplex(),
+      m_pDeadPed(pDeadPed),
       m_vTargetPos(0, 0, 0),
       m_fTargetHeading(0),
       m_vStartPos(0, 0, 0),
@@ -99,7 +100,8 @@ CTask *CTaskComplexInvestigateDeadPed::CreateSubTask(const int iSubTaskType, CPe
 }
 
 CTaskComplexReactToGunAimedAt::CTaskComplexReactToGunAimedAt(CPed *pAggressorPed)
-    : m_pAggressorPed(pAggressorPed)
+    : CTaskComplex(),
+      m_pAggressorPed(pAggressorPed)
 {
     if (m_pAggressorPed)
         REGISTER_REFERENCE(m_pAggressorPed, (CEntity **)&m_pAggressorPed);
@@ -112,7 +114,8 @@ CTaskComplexReactToGunAimedAt::~CTaskComplexReactToGunAimedAt()
 }
 
 CTaskComplexWaitForBackup::CTaskComplexWaitForBackup(CPed *pAggressorPed, CPed *pBackupPed, const float fWaitDistance)
-    : m_pAggressorPed(pAggressorPed),
+    : CTaskComplex(),
+      m_pAggressorPed(pAggressorPed),
       m_pBackupPed(pBackupPed),
       m_fWaitDistance(fWaitDistance)
 {
@@ -183,7 +186,8 @@ CTask *CTaskComplexWaitForBackup::CreateSubTask(const int iSubTaskType, CPed *pP
 }
 
 CTaskComplexExtinguishFires::CTaskComplexExtinguishFires()
-    : m_pFire(NULL)
+    : CTaskComplex(),
+      m_pFire(NULL)
 {
 }
 

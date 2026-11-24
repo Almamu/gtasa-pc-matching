@@ -828,7 +828,8 @@ CTaskComplexFollowPointRoute::CTaskComplexFollowPointRoute(const int iMoveState,
                                                            const float fSlowDownDistance,
                                                            const bool bMustOvershootTarget, const bool bUseBlending,
                                                            const bool bStandStillAfterMove)
-    : m_iMoveState(iMoveState),
+    : CTaskComplex(),
+      m_iMoveState(iMoveState),
       m_iMode(iMode),
       m_bMustOvershootTarget(bMustOvershootTarget),
       m_bUseBlending(bUseBlending),
@@ -1329,7 +1330,8 @@ CTaskComplexFollowNodeRoute::CTaskComplexFollowNodeRoute(const int iMoveState, c
                                                          const float fFollowNodeThresholdHeightChange,
                                                          const bool bKeepNodesHeadingAwayFromTarget, const int iTime,
                                                          const bool bUseBlending)
-    : m_vTarget(vTarget),
+    : CTaskComplex(),
+      m_vTarget(vTarget),
       m_iMoveState(iMoveState),
       m_fSlowDownDistance(fSlowDownDistance),
       m_fFollowNodeThresholdHeightChange(fFollowNodeThresholdHeightChange),
@@ -3261,7 +3263,8 @@ CTask *CTaskComplexGoToAttractor::ControlSubTask(CPed *pPed)
 }
 
 CTaskSimpleSlideToCoord::CTaskSimpleSlideToCoord(const CVector &vPos, const float fHeading, const float fSpeed)
-    : m_vPos(vPos),
+    : CTaskSimpleRunNamedAnim(),
+      m_vPos(vPos),
       m_fHeading(fHeading),
       m_fSpeed(fSpeed),
       m_bRunningAnim(false),
@@ -3534,7 +3537,8 @@ CPatrolRoute CTaskComplexFollowPatrolRoute::ms_patrolRoute;
 CTaskComplexFollowPatrolRoute::CTaskComplexFollowPatrolRoute(const int iMoveState, const CPatrolRoute &route,
                                                              const int iMode, const float fTargetRadius,
                                                              const float fSlowDownDistance)
-    : m_iMoveState(iMoveState),
+    : CTaskComplex(),
+      m_iMoveState(iMoveState),
       m_iMode(iMode),
       m_bIsAborting(false)
 {
@@ -4511,7 +4515,8 @@ CVector CTaskComplexSeekEntity<T>::ComputeSeekPos(const CPed *pPed) const
 
 CTaskComplexInvestigateDisturbance::CTaskComplexInvestigateDisturbance(const CVector &vTargetPos,
                                                                        CEntity *pSourceEntity)
-    : m_vTargetPos(vTargetPos),
+    : CTaskComplex(),
+      m_vTargetPos(vTargetPos),
       m_pSourceEntity(pSourceEntity)
 {
     if (m_pSourceEntity)
