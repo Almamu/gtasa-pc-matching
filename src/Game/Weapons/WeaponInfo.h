@@ -248,9 +248,9 @@ public:
         return IsWeaponFlagSet(WEAPONINFO_CROUCHFIRE) && IsWeaponFlagSet(WEAPONINFO_RELOAD) ? ANIM_WEAPON_RELOAD_CROUCH
                                                                                             : ANIM_STD_WALK;
     }
-    // libGTASA declares it (WeaponInfo.h:351) and defines it nowhere, and Android declares it with no body: script9.cpp,
-    // its only user, defines it (copy 492c80)
-    bool IsThrowWeapon();
+    // libGTASA declares it (WeaponInfo.h:351) and defines it nowhere, and Android declares it with no body; PC's
+    // out-of-line copy is script9.cpp's (492c80)
+    bool IsThrowWeapon() { return IsWeaponFlagSet(WEAPONINFO_THROW); }
     // libGTASA's DWARF declares this (WeaponInfo.h:352); no libGTASA unit defines it: a payment (#3499)
     static bool IsWeaponAGift(eWeaponType);
     int32 GetWeaponFiringRate() { return (m_animLoopEnd - m_animLoopStart) * 900.0f; }
