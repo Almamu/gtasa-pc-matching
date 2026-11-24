@@ -95,7 +95,7 @@ void CAEGlobalWeaponAudioEntity::ProjectileFire(eWeaponType WeaponType, CPhysica
 
         ScratchSound.Initialise(SND_BANK_SLOT_VEHICLE_GEN, SND_GENRL_VEHICLE_GEN_THRUST, this,
                                 pParentPhysical->GetPosition(), fEventVolume, 3.0f,
-                                gfRocketFrequencyVariations[MissileFrequencyIndex] * 1.25f, 1.0f, 0, 0x80, 0.02f, 0);
+                                1.25f * gfRocketFrequencyVariations[MissileFrequencyIndex], 1.0f, 0, 0x80, 0.02f, 0);
         ScratchSound.RegisterWithPhysicalEntity(pParentPhysical);
         AESoundManager.RequestNewSound(&ScratchSound);
         break;
