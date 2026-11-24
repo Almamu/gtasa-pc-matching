@@ -1224,8 +1224,10 @@ _rwD3D9RasterRenderScaled(void *rasterIn, void *rectIn, RwInt32 flags __RWUNUSED
     return rwD3D9RasterRenderGeneric((RwRaster *)rasterIn, (const RwRect *)rectIn, TRUE, TRUE);
 }
 
-/* Matched with two invented parts, each tagged FAKEMATCH (#2726): no text, rows or DWARF exist for the PC D3D9
-   driver, so only 1.0's bytes stand behind them. Two plain statements that were tagged too, minDistance and index set
+/* Matched with one invented part, tagged FAKEMATCH (#2726): no text, rows or DWARF exist for the PC D3D9 driver, so
+   only 1.0's bytes stand behind it. The normal/texture case's locked work sits in the lock's success block, so its
+   `if (result) return TRUE;` branches to the zbuffer case's TRUE exit as the original does (rwv, 2026-11-24: with the
+   early `return FALSE` on a failed lock, cl folds the same test into a setne; that took a goto). Two plain statements that were tagged too, minDistance and index set
    after the parent walk and raster read again after the palette search, are accepted as the original's under class
    P1 (maintainer 2026-11-20 on #3296): PC-only plain C, and every other form measured differs (rtg, 2026-11-20:
    both at their declarations or before the walk, 1105 bytes; without the re-read, 87 sequence lines). The original keeps the target in ebp from the lock to the unlock and
@@ -1320,119 +1322,116 @@ D3D9RasterClearGeneric(const RwRect *rect, RwInt32 packedColor)
 
         result = FALSE;
 
-        if (!_rwD3D9RasterLock(&pixels, _RwD3D9CurrentRasterTarget, rwRASTERLOCKWRITE))
+        if (_rwD3D9RasterLock(&pixels, _RwD3D9CurrentRasterTarget, rwRASTERLOCKWRITE))
         {
-            return FALSE;
-        }
-
-        raster = _RwD3D9CurrentRasterTarget;
-
-        if (raster->depth == 32)
-        {
-            RwInt32 x, y;
-
-            for (y = 0; y < rect->h; y++)
-            {
-                RwUInt32 *pixel = (RwUInt32 *)(pixels + (rect->y + y) * raster->stride) +
-                                  rect->x;
-
-                for (x = 0; x < rect->w; x++)
-                {
-                    *pixel++ = packedColor;
-                }
-            }
-
-            result = TRUE;
-        }
-        else if (raster->depth == 16)
-        {
-            RwInt32 x, y;
-
-            for (y = 0; y < rect->h; y++)
-            {
-                RwUInt16 *pixel = (RwUInt16 *)(pixels + (rect->y + y) * raster->stride) +
-                                  rect->x;
-
-                for (x = 0; x < rect->w; x++)
-                {
-                    *pixel++ = (RwUInt16)packedColor;
-                }
-            }
-
-            result = TRUE;
-        }
-        else if (raster->depth == 8)
-        {
-            RwRaster *topRaster;
-            const RwRGBA *palette;
-            const RwRGBA *packed = (const RwRGBA *)&packedColor;
-            RwUInt32 minDistance;
-            RwUInt8 index;
-            RwUInt32 i;
-            RwInt32 x, y;
-            RwUInt8 red = packed->red;
-            RwUInt8 green = packed->green;
-            RwUInt8 blue = packed->blue;
-            RwUInt8 alpha = packed->alpha;
-
-            topRaster = raster;
-            do
-            {
-                topRaster = topRaster->parent;
-            }
-            while (topRaster != topRaster->parent);
-
-            palette = (const RwRGBA *)RASTEREXTFROMRASTER(topRaster)->palette->entries;
-
-            /* Set after the walk, where the original sets them: class P1 (was FAKEMATCH #2726), see above */
-            minDistance = 0xFFFFFFFF;
-            index = 0;
-
-            /* The palette's entry nearest to the colour */
-            for (i = 0; i < 256; i++)
-            {
-                const RwRGBA *entry = &palette[i];
-                RwInt32 dr = entry->red - red;
-                RwInt32 dg = entry->green - green;
-                RwInt32 db = entry->blue - blue;
-                RwInt32 da = entry->alpha - alpha;
-                RwUInt32 distance = dr * dr + dg * dg + db * db + da * da;
-
-                if (distance < minDistance)
-                {
-                    index = (RwUInt8)i;
-                    minDistance = distance;
-
-                    if (distance == 0)
-                    {
-                        break;
-                    }
-                }
-            }
-
-            /* Read again, so raster isn't kept across the palette search: class P1 (was FAKEMATCH #2726) */
             raster = _RwD3D9CurrentRasterTarget;
 
-            for (y = 0; y < rect->h; y++)
+            if (raster->depth == 32)
             {
-                RwUInt8 *pixel = pixels + (rect->y + y) * raster->stride + rect->x;
+                RwInt32 x, y;
 
-                for (x = 0; x < rect->w; x++)
+                for (y = 0; y < rect->h; y++)
                 {
-                    *pixel++ = index;
+                    RwUInt32 *pixel = (RwUInt32 *)(pixels + (rect->y + y) * raster->stride) +
+                                      rect->x;
+
+                    for (x = 0; x < rect->w; x++)
+                    {
+                        *pixel++ = packedColor;
+                    }
                 }
+
+                result = TRUE;
+            }
+            else if (raster->depth == 16)
+            {
+                RwInt32 x, y;
+
+                for (y = 0; y < rect->h; y++)
+                {
+                    RwUInt16 *pixel = (RwUInt16 *)(pixels + (rect->y + y) * raster->stride) +
+                                      rect->x;
+
+                    for (x = 0; x < rect->w; x++)
+                    {
+                        *pixel++ = (RwUInt16)packedColor;
+                    }
+                }
+
+                result = TRUE;
+            }
+            else if (raster->depth == 8)
+            {
+                RwRaster *topRaster;
+                const RwRGBA *palette;
+                const RwRGBA *packed = (const RwRGBA *)&packedColor;
+                RwUInt32 minDistance;
+                RwUInt8 index;
+                RwUInt32 i;
+                RwInt32 x, y;
+                RwUInt8 red = packed->red;
+                RwUInt8 green = packed->green;
+                RwUInt8 blue = packed->blue;
+                RwUInt8 alpha = packed->alpha;
+
+                topRaster = raster;
+                do
+                {
+                    topRaster = topRaster->parent;
+                }
+                while (topRaster != topRaster->parent);
+
+                palette = (const RwRGBA *)RASTEREXTFROMRASTER(topRaster)->palette->entries;
+
+                /* Set after the walk, where the original sets them: class P1 (was FAKEMATCH #2726), see above */
+                minDistance = 0xFFFFFFFF;
+                index = 0;
+
+                /* The palette's entry nearest to the colour */
+                for (i = 0; i < 256; i++)
+                {
+                    const RwRGBA *entry = &palette[i];
+                    RwInt32 dr = entry->red - red;
+                    RwInt32 dg = entry->green - green;
+                    RwInt32 db = entry->blue - blue;
+                    RwInt32 da = entry->alpha - alpha;
+                    RwUInt32 distance = dr * dr + dg * dg + db * db + da * da;
+
+                    if (distance < minDistance)
+                    {
+                        index = (RwUInt8)i;
+                        minDistance = distance;
+
+                        if (distance == 0)
+                        {
+                            break;
+                        }
+                    }
+                }
+
+                /* Read again, so raster isn't kept across the palette search: class P1 (was FAKEMATCH #2726) */
+                raster = _RwD3D9CurrentRasterTarget;
+
+                for (y = 0; y < rect->h; y++)
+                {
+                    RwUInt8 *pixel = pixels + (rect->y + y) * raster->stride + rect->x;
+
+                    for (x = 0; x < rect->w; x++)
+                    {
+                        *pixel++ = index;
+                    }
+                }
+
+                result = TRUE;
             }
 
-            result = TRUE;
+            /* FAKEMATCH (#2726): the volatile read keeps pixels in its slot, read each row */
+            _rwD3D9RasterUnlock((*(RwUInt8 *volatile *)&pixels), raster, rwRASTERLOCKWRITE);
         }
 
-        /* FAKEMATCH (#2726): the volatile read keeps pixels in its slot, read each row */
-        _rwD3D9RasterUnlock((*(RwUInt8 *volatile *)&pixels), raster, rwRASTERLOCKWRITE);
-
-        /* FAKEMATCH (#2726): `return result` as a goto to the zbuffer case's TRUE exit */
         if (result)
         {
-            goto done;
+            return TRUE;
         }
 
         return FALSE;
@@ -1509,7 +1508,6 @@ D3D9RasterClearGeneric(const RwRect *rect, RwInt32 packedColor)
 
         _rwD3D9SetDepthStencilSurface(_RwD3D9DepthStencilSurface);
 
-    done:
         return TRUE;
     }
 
