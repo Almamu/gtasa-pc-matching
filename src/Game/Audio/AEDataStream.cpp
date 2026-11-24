@@ -188,13 +188,13 @@ ULONG CAEDataStream::Release()
 }
 
 CAEDataStream::CAEDataStream(int ID, char *file, int start, int size, bool encrypted)
-    : m_pFileName(file),
-      m_bInitialised(false),
-      m_cur(0),
+    : m_bInitialised(false),
+      m_pFileName(file),
+      m_ID(ID),
       m_start(start),
       m_size(size),
-      m_ID(ID),
-      m_bEncrypted(encrypted),
-      m_cRefs(1)
+      m_cur(0),
+      m_cRefs(1),
+      m_bEncrypted(encrypted)
 {
 }

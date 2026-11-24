@@ -562,8 +562,7 @@ CTaskComplexFleeShooting::CTaskComplexFleeShooting(CEntity *pFleeEntity, const b
     : CTaskComplexSmartFleeEntity(pFleeEntity, bScream, fSafeDistance, iFleeTime, iEntityPosCheckPeriod,
                                   fEntityPosChangeThreshold),
       m_iShootTime(iShootTime),
-      m_iShootRecoverTime(iShootRecoverTime),
-      m_gunTimer()
+      m_iShootRecoverTime(iShootRecoverTime)
 {
     if (m_pFleeEntity)
         REGISTER_REFERENCE(m_pFleeEntity, &m_pFleeEntity);
