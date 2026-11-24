@@ -139,7 +139,6 @@ extern "C" CAutomobile *gpCar;
 CAutomobile *gpCar = NULL;
 extern "C" CBoat *gpBoat;
 CBoat *gpBoat = NULL;
-extern "C" int32 gameTxdSlot;
 int32 gameTxdSlot;
 RwMatrix *CGame::m_pWorkingMatrix1 = NULL;
 RwMatrix *CGame::m_pWorkingMatrix2 = NULL;
