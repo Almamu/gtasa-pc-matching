@@ -7379,7 +7379,7 @@ float CCarCtrl::FindAngleToWeaveThroughTraffic(CVehicle *pVehicle, CPhysical *pE
         OrientationDiff += TWOPI;
     while (OrientationDiff > PI)
         OrientationDiff -= TWOPI;
-    Direction = Direction + OrientationDiff * 0.5f;
+    Direction += OrientationDiff * 0.5f;
     while (Direction < -PI)
         Direction += TWOPI;
     while (Direction > PI)
