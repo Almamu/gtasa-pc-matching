@@ -601,15 +601,11 @@ bool CPhysical::GetHasCollidedWithAnyObject()
     return false;
 }
 
+// fTurnTerm and the two fSpeedChange locals: without them the ped branch's dot product loads m_vecMoveSpeed.x and
+// multiplies by the normal's x, where the original loads the normal first (cl breaks that tie on the function's count
+// of locals). They replace FAKEMATCH #1153's three unused locals (unr, 2026-11-24).
 bool CPhysical::ApplyCollision(CEntity *pEntity, CColPoint &colPoint, float &fImpulseMagnitude)
 {
-    // FAKEMATCH (#1153): three unused locals. Without them the ped branch's dot product loads m_vecMoveSpeed.x and
-    // multiplies by the normal's x, where the original loads the normal first; cl breaks that tie on its numbering of
-    // the function's locals, and only three more (of one to seven) give the original's order
-    int nUnused0 = 0;
-    int nUnused1 = 0;
-    int nUnused2 = 0;
-
     if (m_nPhysicalFlags.bPedPhysics)
     {
         float fSpeedAlongNormal = DotProduct(m_vecMoveSpeed, colPoint.GetNormal());
@@ -621,9 +617,9 @@ bool CPhysical::ApplyCollision(CEntity *pEntity, CColPoint &colPoint, float &fIm
                 ApplyMoveForce(vecForce);
             }
 
+            float fSpeedChange = fImpulseMagnitude / m_fMass;
             AudioEngine.ReportCollision(this, pEntity, colPoint.GetSurfaceTypeA(), colPoint.GetSurfaceTypeB(),
-                                        colPoint.GetPosition(), &colPoint.GetNormal(), fImpulseMagnitude / m_fMass,
-                                        1.0f, false, false);
+                                        colPoint.GetPosition(), &colPoint.GetNormal(), fSpeedChange, 1.0f, false, false);
             return true;
         }
         return false;
@@ -637,8 +633,8 @@ bool CPhysical::ApplyCollision(CEntity *pEntity, CColPoint &colPoint, float &fIm
         if (fSpeedAlongNormal < 0.0f)
         {
             CVector vecCOM = Multiply3x3(GetMatrix(), m_vecCOM);
-            float fMass = 1.0f / (1.0f / m_fMass +
-                                  CrossProduct(vecOffset - vecCOM, vecCollisionNormal).MagnitudeSqr() / m_fTurnMass);
+            float fTurnTerm = CrossProduct(vecOffset - vecCOM, vecCollisionNormal).MagnitudeSqr() / m_fTurnMass;
+            float fMass = 1.0f / (1.0f / m_fMass + fTurnTerm);
             fImpulseMagnitude = -(1.0f + m_fElasticity) * fSpeedAlongNormal * fMass;
 
             CVector vecForce = vecCollisionNormal * fImpulseMagnitude;
@@ -648,9 +644,9 @@ bool CPhysical::ApplyCollision(CEntity *pEntity, CColPoint &colPoint, float &fIm
             if (!m_nPhysicalFlags.bInfiniteMass)
                 ApplyForce(vecForce, vecOffset, !GetIsTypeVehicle() || !CWorld::bNoMoreCollisionTorque);
 
+            float fSpeedChange = fImpulseMagnitude / fMass;
             AudioEngine.ReportCollision(this, pEntity, colPoint.GetSurfaceTypeA(), colPoint.GetSurfaceTypeB(),
-                                        colPoint.GetPosition(), &colPoint.GetNormal(), fImpulseMagnitude / fMass, 1.0f,
-                                        false, false);
+                                        colPoint.GetPosition(), &colPoint.GetNormal(), fSpeedChange, 1.0f, false, false);
             return true;
         }
         return false;

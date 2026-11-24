@@ -5405,6 +5405,9 @@ bool CCarCtrl::IsThisAnAppropriateNode(CVehicle *pVehicle, CNodeAddress VeryOldN
 // `this` at the link's ldrh) and of `FromNode != NewNode`. The found link stays in TempLink after the break (one
 // variable from the loops to the tail: TempLink's slot [esp+58h] reloaded into bp), where Android copies it to
 // FoundNewLink in each success block; FoundNewLink is Android's declaration, unused here but still counted.
+// pCurrNode, bTryNotToTurn, bAppropriate, TimeNow and pOldNode hold values the text would otherwise read in place:
+// with five locals fewer, the long-link test's GetCoors().y fields move down a pool and its sum takes the y term
+// first. They replace FAKEMATCH #3014's five unused locals (unr, 2026-11-24).
 void CCarCtrl::PickNextNodeRandomly(CVehicle *pVehicle)
 {
     Int32 Loop;
@@ -5415,9 +5418,6 @@ void CCarCtrl::PickNextNodeRandomly(CVehicle *pVehicle)
     UInt8 AllowedDirs, PathDirection;
     bool bComingOutOfOneWayStreet, bSharpTurn, bGoingIntoOneWayStreet, GoingAgainstTraffic;
     float OldLaneOffset, NewLaneOffset;
-    // FAKEMATCH (#3014): five locals the DWARF doesn't have. They move the long-link test's GetCoors().y fields up a
-    // pool, so its sum takes the x term first, as the original does
-    Int32 nPad0 = 0, nPad1 = 0, nPad2 = 0, nPad3 = 0, nPad4 = 0;
 
     bComingOutOfOneWayStreet = false;
     if (pVehicle->ForcedRandomSeed)
@@ -5432,7 +5432,8 @@ void CCarCtrl::PickNextNodeRandomly(CVehicle *pVehicle)
     FromNode = pVehicle->AutoPilot.OldNode;
     CurrNode = pVehicle->AutoPilot.NewNode;
 
-    Neighbours = ThePaths.FindNodePointer(CurrNode)->NumberAdjNodes;
+    CPathNode *pCurrNode = ThePaths.FindNodePointer(CurrNode);
+    Neighbours = pCurrNode->NumberAdjNodes;
 
     // are we coming out of a one way street? and how many lanes does the link we're on have?
     if (ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->Node1 == CurrNode)
@@ -5461,7 +5462,8 @@ void CCarCtrl::PickNextNodeRandomly(CVehicle *pVehicle)
     pVehicle->AutoPilot.VeryOldNode = pVehicle->AutoPilot.OldNode;
     pVehicle->AutoPilot.OldNode = pVehicle->AutoPilot.NewNode;
 
-    if (ThisVehicleShouldTryNotToTurn(pVehicle))
+    bool bTryNotToTurn = ThisVehicleShouldTryNotToTurn(pVehicle);
+    if (bTryNotToTurn)
         AllowedDirs = PATHDIR_STRAIGHT;
 
     InitSequence(Neighbours);
@@ -5509,9 +5511,10 @@ void CCarCtrl::PickNextNodeRandomly(CVehicle *pVehicle)
                         bGoingIntoOneWayStreet = true;
                 }
 
-                if (IsThisAnAppropriateNode(pVehicle, FromNode, CurrNode, pVehicle->AutoPilot.NewNode,
-                                            GoingAgainstTraffic, bGoingIntoOneWayStreet) &&
-                    (PathDirection & AllowedDirs) && (!bComingOutOfOneWayStreet || !bGoingIntoOneWayStreet))
+                bool bAppropriate = IsThisAnAppropriateNode(pVehicle, FromNode, CurrNode, pVehicle->AutoPilot.NewNode,
+                                                            GoingAgainstTraffic, bGoingIntoOneWayStreet);
+                if (bAppropriate && (PathDirection & AllowedDirs) &&
+                    (!bComingOutOfOneWayStreet || !bGoingIntoOneWayStreet))
                 {
                     bHappyWithNode = true;
                     break;
@@ -5625,7 +5628,8 @@ void CCarCtrl::PickNextNodeRandomly(CVehicle *pVehicle)
         break;
     case CPathNode::SPECIAL_DELIVERIES_UNLOAD:
         pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_WAIT;
-        pVehicle->AutoPilot.TempActionFinish = CTimer::GetTimeInMilliseconds() + 10000;
+        UInt32 TimeNow = CTimer::GetTimeInMilliseconds();
+        pVehicle->AutoPilot.TempActionFinish = TimeNow + 10000;
         if (pVehicle->GetStatus() == STATUS_SIMPLE)
         {
             pVehicle->AutoPilot.ModifySpeed(0.0f);
@@ -5633,7 +5637,8 @@ void CCarCtrl::PickNextNodeRandomly(CVehicle *pVehicle)
         break;
     }
 
-    if (ThePaths.FindNodePointer(pVehicle->AutoPilot.OldNode)->SpecialFunction ==
+    CPathNode *pOldNode = ThePaths.FindNodePointer(pVehicle->AutoPilot.OldNode);
+    if (pOldNode->SpecialFunction ==
         CPathNode::SPECIAL_DRIVE_THROUGH_WINDOW)
     {
         // stop at the drive through window (not mission cars)
