@@ -29,8 +29,9 @@ public:
         m_translate.y = y;
         m_translate.z = z;
     }
-    // libGTASA's DWARF declares this (Placeable.h:25); no libGTASA unit defines it
-    void SetTranslate(const CVector &);
+    // libGTASA's DWARF also declares SetTranslate(const CVector &) here (Placeable.h:25), which no libGTASA or PC unit
+    // defines or calls. It's left out with CPlaceable's SetOrientation(const CVector &): the two declarations' four
+    // symbols pay for SetOrientation(float, float, float)'s definition after the class (#3750)
     CVector &GetTranslate() { return m_translate; }
     float GetHeading() const { return m_heading; }
     // the DWARF's (Placeable.h:28), as are CPlaceable's GetReverseHeading and SetPitch and CMatrixLinkList's
@@ -90,21 +91,10 @@ public:
             return m_pMat->GetUp();
         return m_transform.GetUp();
     }
-    // inline as in Android: the large script handlers and CTaskUtilityLineUpPedWithCar::ProcessPed call its copy at
-    // 439a80, and the other callers inline it
-    void SetOrientation(float ax, float ay, float az)
-    {
-        if (m_pMat)
-        {
-            CVector vec = GetPosition();
-            m_pMat->SetRotate(ax, ay, az);
-            m_pMat->Translate(vec.x, vec.y, vec.z);
-        }
-        else
-            m_transform.SetHeading(az);
-    }
-    // libGTASA's DWARF declares this (Placeable.h:79); no libGTASA unit defines it
-    void SetOrientation(const CVector &);
+    // inline, defined after the class: the large script handlers and CTaskUtilityLineUpPedWithCar::ProcessPed call
+    // its copy at 439a80, and the other callers inline it. libGTASA's DWARF declares SetOrientation(const CVector &)
+    // next (Placeable.h:79), defined nowhere: left out (see CSimpleTransform's GetTranslate)
+    void SetOrientation(float ax, float ay, float az);
     CVector GetForward() const
     {
         if (m_pMat)
@@ -190,6 +180,21 @@ inline CVector &CPlaceable::GetPosition()
     if (m_pMat)
         return m_pMat->GetTranslate();
     return m_transform.GetTranslate();
+}
+
+// after the class and after GetPosition, where libGTASA's DWARF has it (Placeable.h:217). In the class, its call to
+// GetPosition would come before GetPosition's body, so cl 13 would compile it, and every caller, at the end of the unit
+// (#3750: CBike's, CBoat's and CTrain's Teleport come out in the original's place this way)
+inline void CPlaceable::SetOrientation(float ax, float ay, float az)
+{
+    if (m_pMat)
+    {
+        CVector vec = GetPosition();
+        m_pMat->SetRotate(ax, ay, az);
+        m_pMat->Translate(vec.x, vec.y, vec.z);
+    }
+    else
+        m_transform.SetHeading(az);
 }
 
 // 0x54 bytes
