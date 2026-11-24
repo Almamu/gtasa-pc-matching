@@ -69,6 +69,14 @@ generated linker script, and several post-link passes. The goal is a build that 
     not anything found of LINK's own: inlines cl writes out that the original's units never called (19, 0x210 bytes,
     #3901), inline copies kept from another object (7), asm/'s data inside an object's run, and AEPCTrackLoader.cpp's
     ReadTrackHeader held to the end of its unit (the IAT's last 2 slots).
+  - **End to end (2026-11-24, lnk7, #3736; [docs/decompiling.md](docs/decompiling.md#linking-with-link-70)):** with
+    function order and the two copies the original lacks emulated (`--emulate-order --emulate-copies`), the whole
+    file after every one of postlink.py's passes has the original's length, headers, `.rdata`, `.data` and EH tables
+    (pointers aside), and its IAT, delay-load and SecuROM passes all apply. What's left before `link7.py` can replace
+    GNU ld: the function order (#3750), `ScaleAllForced` (#2781) and `rwD3D9RasterGetTopRaster` (#2892), 2 bytes
+    between LIBCMT's strupr.obj and mbtoupr.obj (8370ce) that move the funclets and initialisers 0x10, fluff.cpp's 8
+    unread `.bss` bytes and event.cpp's `.bss` (docs/data-left.md), and a link mode that links the real objects and
+    checks the hash.
   - The non-matching configuration links with LINK: `tools/link7.py --nonmatching` (plain object order, nothing
     placed, no SecuROM pass, no unresolved names), and `--check` compares it with ld's non-matching exe (#3749): every
     input section the same but for pointers that moved, which is a check before each pull request (#3757).

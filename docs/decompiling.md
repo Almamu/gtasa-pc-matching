@@ -4026,6 +4026,32 @@ What's left, by kind, with the first of each:
 - *.rdata, a GUID from a library*: GUID_NULL, which asm/rdata/00859150 has and LINK takes from Uuid.lib's
   `cguid_i.obj` too (16 bytes more, at 88819c).
 
+**The whole image, end to end** (lnk7, #3736, 2026-11-24 on 11a01b0b7 with lnk7's `.bss` pull requests, #4014 and #4016;
+[journal](journal/2026-11-24-0230-lnk7-the-whole-image-end-to-end-under-link-70.md)). `--emulate-copies` (with
+`--emulate-order`) also leaves out the copies of inlines the original has nowhere, marked `IMAGE_SCN_LNK_REMOVE`, as
+`--emulate-order` stands in for the function order, and `--emulate-order` gives a copy's funclets and EH table the
+original's place too (they're associative to their function, so LINK takes them with the copy it keeps). `--compare`
+then also lists every drift point by name (commons too) and compares the whole file after every one of postlink.py's
+passes, the header's too (build/link7/gta_sa_full.exe):
+
+| | after every pass, function order and the two copies emulated |
+|-|-|
+| file length, section table, headers | the original's |
+| LINK's import and delay-load tables | where the game's headers point; its IAT directory counts the last zero (0x37c, the game's 0x378), which the header pass gives the game's |
+| IAT, delay names and SecuROM passes | the dump's IAT applies; 2 padding bytes; 204 of 204 functions rewritten |
+| `.text` | the original's to 8370d0 (LIBCMT's mbtoupr.obj, 2 early), then the last thunks; the funclets 0x10 early |
+| `.rdata`, `.data` | every input the original's, pointers aside (the EH tables' to the funclets, `.CRT$X*`'s to the initialisers) |
+| `.bss` | the original's but for fluff.cpp's -8 (c6e988) and asm/'s event.cpp data (c8cdbc -0xc, protCheck.cpp +0x10 after it) |
+| `_rwcseg`, `_TEXT_HA`, `_rwdseg`, `.rsrc` | the original's |
+| `.reloc`, TLS, load configuration, debug | none, as the original's |
+
+**What's left before link7.py can replace ld** for the matching build, as of then: the function order (#3750); the
+two copies (`ScaleAllForced`, #2781; `rwD3D9RasterGetTopRaster`, #2892); LIBCMT's 2 bytes at 8370ce (`cc cc` between
+strupr.obj's code and mbtoupr.obj's in the original, where deps/vc7's LIBCMT.LIB has both 1-aligned: everything after
+in `.text`, the funclets, the initialisers and the pointers to them follow); fluff.cpp's 8 unread bytes at c6e980 and
+event.cpp's `.bss` from source (docs/data-left.md; the original's section starts at c8cdb8, where Android's 20-byte
+`LastFiveKeyPresses` fits); and a link mode that links the real objects, runs postlink.py and checks the hash.
+
 **What stops LINK, by kind:**
 
 1. *Function order in an object.* cl emits a file's functions in an order of its own (inline copies ahead of their
