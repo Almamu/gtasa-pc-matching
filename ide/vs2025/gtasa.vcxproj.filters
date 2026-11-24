@@ -1754,7 +1754,13 @@
     <ClInclude Include="..\..\src\Game\Audio\AETwinLoopSoundManager.h">
       <Filter>src\Game\Audio</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\src\Game\Audio\AEUserRadioTrackManager.h">
+      <Filter>src\Game\Audio</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\src\Game\Audio\AEVehicleAudioEntity.h">
+      <Filter>src\Game\Audio</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\Game\Audio\AEVorbisDecoder.h">
       <Filter>src\Game\Audio</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\Game\Audio\AEWaterCannonAudioEntity.h">
@@ -1773,6 +1779,9 @@
       <Filter>src\Game\Audio</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\Game\Audio\AudioEngine.h">
+      <Filter>src\Game\Audio</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\Game\Audio\AudioFileQT.h">
       <Filter>src\Game\Audio</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\Game\Audio\AudioTracks.h">
@@ -2210,6 +2219,9 @@
     <ClInclude Include="..\..\src\Game\Interiors\InteriorManager.h">
       <Filter>src\Game\Interiors</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\src\Game\IOP\cdstream\CdStream.h">
+      <Filter>src\Game\IOP\cdstream</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\src\Game\jpeg\jpeg.h">
       <Filter>src\Game\jpeg</Filter>
     </ClInclude>
@@ -2490,6 +2502,9 @@
       <Filter>src\Game\RwStuff</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\Game\RwStuff\setup.h">
+      <Filter>src\Game\RwStuff</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\Game\RwStuff\TexturePool.h">
       <Filter>src\Game\RwStuff</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\Game\RwStuff\TxdStore.h">

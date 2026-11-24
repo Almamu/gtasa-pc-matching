@@ -574,13 +574,16 @@
     <ClInclude Include="..\..\src\Game\Audio\AEStreamTransformer.h" />
     <ClInclude Include="..\..\src\Game\Audio\AETrackLoader.h" />
     <ClInclude Include="..\..\src\Game\Audio\AETwinLoopSoundManager.h" />
+    <ClInclude Include="..\..\src\Game\Audio\AEUserRadioTrackManager.h" />
     <ClInclude Include="..\..\src\Game\Audio\AEVehicleAudioEntity.h" />
+    <ClInclude Include="..\..\src\Game\Audio\AEVorbisDecoder.h" />
     <ClInclude Include="..\..\src\Game\Audio\AEWaterCannonAudioEntity.h" />
     <ClInclude Include="..\..\src\Game\Audio\AEWaveDecoder.h" />
     <ClInclude Include="..\..\src\Game\Audio\AEWeaponAudioEntity.h" />
     <ClInclude Include="..\..\src\Game\Audio\AEWeatherAudioEntity.h" />
     <ClInclude Include="..\..\src\Game\Audio\AudioCollisionTypes.h" />
     <ClInclude Include="..\..\src\Game\Audio\AudioEngine.h" />
+    <ClInclude Include="..\..\src\Game\Audio\AudioFileQT.h" />
     <ClInclude Include="..\..\src\Game\Audio\AudioTracks.h" />
     <ClInclude Include="..\..\src\Game\Audio\audiozones.h" />
     <ClInclude Include="..\..\src\Game\Audio\IOPAudioRPC.h" />
@@ -726,6 +729,7 @@
     <ClInclude Include="..\..\src\Game\Interiors\Interior.h" />
     <ClInclude Include="..\..\src\Game\Interiors\InteriorGroup.h" />
     <ClInclude Include="..\..\src\Game\Interiors\InteriorManager.h" />
+    <ClInclude Include="..\..\src\Game\IOP\cdstream\CdStream.h" />
     <ClInclude Include="..\..\src\Game\jpeg\jpeg.h" />
     <ClInclude Include="..\..\src\Game\jpeg\jpeglib.h" />
     <ClInclude Include="..\..\src\Game\Maths\Maths.h" />
@@ -820,6 +824,7 @@
     <ClInclude Include="..\..\src\Game\RwStuff\MemoryMgr.h" />
     <ClInclude Include="..\..\src\Game\RwStuff\PipelinePlugin.h" />
     <ClInclude Include="..\..\src\Game\RwStuff\setup.h" />
+    <ClInclude Include="..\..\src\Game\RwStuff\TexturePool.h" />
     <ClInclude Include="..\..\src\Game\RwStuff\TxdStore.h" />
     <ClInclude Include="..\..\src\Game\RwStuff\VisibilityPlugins.h" />
     <ClInclude Include="..\..\src\Game\SaveLoad\GenericGameStorage.h" />
