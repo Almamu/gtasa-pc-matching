@@ -4065,6 +4065,32 @@ in `.text`, the funclets, the initialisers and the pointers to them follow); flu
 event.cpp's `.bss` from source (docs/data-left.md; the original's section starts at c8cdb8, where Android's 20-byte
 `LastFiveKeyPresses` fits); and a link mode that links the real objects, runs postlink.py and checks the hash.
 
+**Since then (2026-11-24, lnk8):**
+- *The link mode* is `link7.py --matching`: the real objects, no `--emulate-*`, then postlink.py's passes as build.py
+  runs them, for both exes (build/link7/gta_sa_original.exe and gta_sa_patched.exe), each held to its sha256. It prints
+  `matches` and exits 0 only when both are. build.py's two builds place the same functions, so one LINK link serves
+  both. ld stays build.py's link; switching is the maintainer's. Today it doesn't match (the function order first).
+- *LIBCMT's 2 bytes are still unexplained by anything in deps/.* LINK honours an empty section's alignment: an
+  OLDNAMES.LIB member's `.text` (size 0, no alignment bits, so 16) between two 1-aligned sections pads to 16 (a
+  three-object test link). That is where the original's 6 `cc` after setmode.obj's code (836aea-836af0) come from:
+  the OLDNAMES members for `stricmp`..`strupr` load there, between LIBCMT's two passes (`/VERBOSE`). The second pass
+  loads strlwr, getcwd, chdir, strupr and mbtoupr (chdir's `__mbctoupper`) in one search, then KERNEL32's
+  GetCurrentDirectoryA and SetCurrentDirectoryA thunks, which the original has right after mbtoupr.obj, so nothing
+  from another library sits between strupr.obj and mbtoupr.obj. In LIBCMT only huge.obj (an empty 4-aligned `.text`) and
+  atlssup.obj (16) could. But huge.obj's `.data` (`__HUGE`, 8e39b0) is among the first pass's, and nothing references
+  atlssup.obj's `__tls_array`. mbtoupr.obj's `.text` is 1-aligned in LIBC, LIBCMT and MSVCRT (9466), and nothing else
+  on the machine defines `__mbctoupper` (the installer's ATLMINCRT.LIB and SDKNAMES.LIB don't; neither does
+  QuickTime's library). What fits is a mbtoupr.obj whose `.text` is 4- to 16-aligned: another build of the member
+  than the VS.NET 2002 installer's.
+- *event.cpp's `.bss`* can't come from source yet. Under the precompiled header, cl orders its six header constants
+  MIN, 1_50, 100_3_6, GA, G_fGravity, GV. The original's GA, MIN, 1_50, 100_3_6, GV, G_fGravity is what event.cpp
+  gives without it (crS, docs/symptoms/2026-11-21-0831), and the build has no per-file setting for that.
+  `LastFiveKeyPresses` alone can't move either: it would share event.obj's one `.bss` section with the constants.
+- *LNK4078 on replay.obj* (`multiple '.text'/'.debug' sections found with different attributes`) is `--emulate-copies`'
+  own: it marks `ScaleAllForced`'s COMDAT and its associative `.debug$F` `IMAGE_SCN_LNK_REMOVE` (0x800), so their
+  flags differ from the object's other `.text` and `.debug$F`. The real objects' flags all agree, a plain link and
+  `--matching` print no LNK4078, and the original's replay.obj had no such copy to warn about.
+
 **What stops LINK, by kind:**
 
 1. *Function order in an object.* cl emits a file's functions in an order of its own (inline copies ahead of their
