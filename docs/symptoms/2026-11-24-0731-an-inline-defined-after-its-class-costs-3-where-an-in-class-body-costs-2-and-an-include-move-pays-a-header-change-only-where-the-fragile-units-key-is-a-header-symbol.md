@@ -42,5 +42,7 @@ progress. Not every misplaced inline can go home: `RequestTxd` in Streaming.h is
 (4087e0), where the original calls its copy at 407100. That's code, not count, so #3258 stays. A header inline whose
 body touches a file's statics also moves that file's `.bss`
 ([11-24-0731](2026-11-24-0731-header-inlines-that-touch-a-files-statics-first-put-them-last-of-its-plain-globals-so-zero-initialise-the-ones-the-original-has-after-them-and-a-matching-exe-doesnt-prove-the-order.md)).
-What other declarations cost is in
+Moving a body out of the class adds 1 plus one per parameter (GetViewMatrix has none, so +1; SetOrientation(float,
+float, float) +4), and it can change which of the unit's functions wait
+([11-24-2250 (cost)](2026-11-24-2250-moving-an-in-class-inline-body-after-its-class-costs-one-symbol-plus-one-per-parameter-in-every-reader-and-can-make-a-unit-that-relied-on-its-il-start-waiting.md)). What other declarations cost is in
 [11-22-1158](2026-11-22-1158-what-each-declaration-costs-in-symbol-numbers-measured-so-cwpredict-counts-classes-enumerators-and-redeclarations-right.md).

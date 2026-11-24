@@ -36,7 +36,7 @@ below was re-read:
 - **`CCarCtrl::SetUpDriverAndPassengersForVehicle` (4217c0).** `f`'s DIE is on 1930, in a lexical block, and its range
   is [+0x7a,+0x8c) in D0, from the compare. The compare and the conditional increment (`vcmpe.f32 s0, s20; ...; it lt;
   addlt r5, #0x1`) are at 1931:15, which is the `+=`: `const float f = CGeneral::GetRandomNumberInRange(0.0f, 1.0f);`
-  then `nPassengers += f < 0.125f;` (carctrl.cpp:272-273). Android's `if (f < 0.125f) nPassengers++;` puts them at the
+  then `nPassengers += f < 0.125f;` (carctrl.cpp:274-275). Android's `if (f < 0.125f) nPassengers++;` puts them at the
   condition's column (:7).
 - **`CTaskComplexEnterCar::GetCameraAvoidVehicle` (63a690).** Its `||` chain became a jump table at the first `||`
   line. Leading `||` lines and a braced return give that

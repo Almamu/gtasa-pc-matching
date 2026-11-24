@@ -168,7 +168,7 @@ carctrl's fragile function at 0. The parameter rules from the same scan are in
 cross between libGTASA and an exact splice of ours. Each landed with the same bytes:
 
 - `nTop`/`nBottom` in six more functions with FindAngleToWeave's cell clamps: `CCarCtrl::ScanForPedDanger` (42ce40,
-  carctrl.cpp:4686-4701) and `FindMaximumSpeedForThisCarInTraffic` (434400), `CGlass::HasGlassBeenShatteredAtCoors`
+  carctrl.cpp:4688-4703) and `FindMaximumSpeedForThisCarInTraffic` (434400), `CGlass::HasGlassBeenShatteredAtCoors`
   (71cb70), `MarkSurroundingEntitiesForCollisionWithTrain` (6f6640), `CPed::DeadPedMakesTyresBloody` (6b4200) and
   `CAutomobile::RcbanditCheckHitWheels` (6b45e0). Only the uses swap; the declaration line stays.
 - **A crossed pair can need its declaration renamed too.** `CCollision::ProcessVerticalLineTriangle` (4147e0) has

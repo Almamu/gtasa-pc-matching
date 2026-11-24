@@ -26,3 +26,6 @@ Both moves kept the same bytes. They moved d3d9convrt 8001e0's room from -31..+1
 (`scan_rw.py`: 69 to 70). Check a row against the decl_file before you count it as not home. The lead left is
 effectPipes.h's six `_rpMatFXPipelines*`/`_rpMatFXSetup*` declarations. d3d9/effectPipesD3D9.c defines them, and
 Android's home is mbr/effectPipesMBR.h, so on PC that would be a d3d9/effectPipesD3D9.h. The scanner misses them.
+rwh (#4105) took that lead and swept the rest of src/RenderWare the same way. The typedef and the body can have
+different decl_files, and a decl_file in a .cpp sends a type into its .c
+([11-24-2252 (platform header)](2026-11-24-2252-a-renderware-struct-whose-dwarf-body-is-in-libgtasas-platform-header-goes-to-pcs-d3d9-twin-included-right-after-its-typedef-and-a-decl-file-in-a-cpp-sends-a-type-back-into-its-c.md)).

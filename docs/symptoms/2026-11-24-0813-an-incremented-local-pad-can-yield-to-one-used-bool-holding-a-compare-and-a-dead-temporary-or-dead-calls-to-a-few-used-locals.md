@@ -18,7 +18,7 @@ pad2 (#4067) paid these with the same bytes:
   matched on its own, including `Int32 WantedLevel` for the wanted-level switch and
   `bool bRopeFinished = !m_SwatRopeActive[Rope];`. pad2 didn't measure the same bool without the `!= 0`.
 - In `CCarCtrl::PickNextNodeToFollowPath` the old pad was 11 unused locals and `nUnused0++`. The increment's part went
-  to `UInt32 TimeToLeaveLink = ... TimeToLeaveLink + ... TimeToGetToNextLink;` (carctrl.cpp:1770), with the member's
+  to `UInt32 TimeToLeaveLink = ... TimeToLeaveLink + ... TimeToGetToNextLink;` (carctrl.cpp:1772), with the member's
   own unsigned type. The same local as an Int32 gives the long-link test's other term order. The other ten locals
   there turned out to be a pad as well, so this one shows only how the conversion works. It isn't a payment (see
   [11-24-0813, a used-local payment](2026-11-24-0813-a-used-local-payment-is-still-a-pad-when-its-locals-are-there-only-to-be-counted-used-once-unknown-to-the-dwarf-and-noted-as-the-mechanism.md)).
