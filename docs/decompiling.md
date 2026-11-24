@@ -4121,7 +4121,7 @@ passes, the header's too (build/link7/gta_sa_full.exe):
 | file length, section table, headers | the original's |
 | LINK's import and delay-load tables | where the game's headers point; its IAT directory counts the last zero (0x37c, the game's 0x378), which the header pass gives the game's |
 | IAT, delay names and SecuROM passes | the dump's IAT applies; 2 padding bytes; 204 of 204 functions rewritten |
-| `.text` | the original's to 8370d0 (LIBCMT's mbtoupr.obj, 2 early), then the last thunks; the funclets 0x10 early |
+| `.text` | the original's to 8370d0 (LIBCMT's mbtoupr.obj, 2 early), then the last thunks; the funclets 0x10 early (since pad's stand-in LIBCMT, all of it the original's, below) |
 | `.rdata`, `.data` | every input the original's, pointers aside (the EH tables' to the funclets, `.CRT$X*`'s to the initialisers) |
 | `.bss` | the original's but for fluff.cpp's -8 (c6e988) and asm/'s event.cpp data (c8cdbc -0xc, protCheck.cpp +0x10 after it) |
 | `_rwcseg`, `_TEXT_HA`, `_rwdseg`, `.rsrc` | the original's |
@@ -4206,6 +4206,34 @@ event.cpp's `.bss` from source (docs/data-left.md; the original's section starts
   with 2 more bytes in its section), from a LIBCMT that isn't the VS.NET 2002 installer's. The one stand-in that
   would work in link7.py is a copy of LIBCMT.LIB with mbtoupr.obj's alignment bits set to 4. That's an edit of a
   library, not a build of one, so it's for the maintainer to decide on.
+- *LIBCMT's 2 bytes, the stand-in (pad, the maintainer's call, 2026-11-24).* Every link of link7.py (`--matching`,
+  `build.py --link7`, `--nonmatching`, the IDE projects' `--compiled`) now links a copy of deps' LIBCMT.LIB with
+  mbtoupr.obj's `.text` 4-aligned (`crt_library`): it stands in for the original's build of LIBCMT, an alignment the
+  RTM's and SP1's libraries don't have. If the original's LIBCMT ever turns up, it replaces the copy.
+  - *How.* link7.py writes build/link7/crt/LIBCMT.LIB at each link: deps/vc7/LIB/LIBCMT.LIB with one byte changed,
+    the alignment field of the `.text` section header of the member `build\intel\mt_obj\mbtoupr.obj` (60101020 to
+    60301020, `IMAGE_SCN_ALIGN_4BYTES`), and LIBCMT.PDB next to it (LINK's `/DEBUG` looks for it there, LNK4099
+    otherwise). The size is the same, so the archive's linker members, symbol offsets and every member's place stay.
+    LINK takes it through `/LIBPATH:build/link7/crt`, which it searches ahead of LIB's folders. The objects'
+    `/DEFAULTLIB:LIBCMT.LIB` still names it, so the libraries' order and LIBCMT's own search are as before: the
+    member pulled is the same one at the same place, strupr.obj's code before it, KERNEL32's two thunks after.
+    Extracting the member and giving it on the command line instead would load it with the objects, ahead of every
+    library member, not between strupr.obj and the thunks.
+  - *Which alignment.* 8370d0 is 16-aligned, so 2, 4, 8 and 16 all give the original's image: nothing in it tells
+    them apart. 4 is the maintainer's first choice, and the alignment of the RTM's own 4-aligned members.
+  - *Measured* (`link7.py --emulate-order --emulate-copies --compare`, dbc567ae3):
+
+    | | deps' LIBCMT | the copy |
+    |-|-|-|
+    | `.text` in place after the passes | 97.93%, the first out of place at 8370d0 (mbtoupr.obj) | 100.00% |
+    | `.text`, `.rdata`, `.data` bytes equal | 96.69%, 98.49%, 99.96% | 99.54%, 99.69%, 100.00% |
+    | whole file, bytes differing in `.text`, `.rdata`, `.data` | 0x21563, 0xe90, 0x706 | 0x1c47, 0x5, 0x14 |
+    | drift points by name | 5 (MD5Init, c8cdbc, `trapDisplay`, `d3dxtok_vs`, `__rxD3D9VertexShaderConstants`) | the same 5 |
+
+    What's left differing is pointers to `.bss` (event.cpp's at c8cdbc and what follows it, #4053), none to `.text`:
+    the funclets and initialisers are at the original's addresses and so are the EH tables' and `.CRT$X*`'s
+    pointers to them. In `--matching`'s exe, 8370ce-837170 is the original's byte for byte (`cc cc`, mbtoupr.obj,
+    the thunks); it still doesn't match, for the function order (#3750).
 - *LNK4078 on replay.obj* (`multiple '.text'/'.debug' sections found with different attributes`) is `--emulate-copies`'
   own: it marks `ScaleAllForced`'s COMDAT and its associative `.debug$F` `IMAGE_SCN_LNK_REMOVE` (0x800), so their
   flags differ from the object's other `.text` and `.debug$F`. The real objects' flags all agree, a plain link and
