@@ -847,8 +847,7 @@ void CGlass::BreakGlassPhysically(CVector Coors, float Radius)
     }
 
     Sphere.m_fRadius = Radius;
-    Sphere.m_data.m_nPieceType = 0;
-    Sphere.m_data.m_nSurfaceType = 0;
+    Sphere.m_data.m_nSurfaceType = Sphere.m_data.m_nPieceType = 0;
 
     while (i--)
     {

@@ -1554,8 +1554,7 @@ CPed *CPlayerPed::FindPedToAttack()
     CVector CoorsPoint;
     CVector Point1 = FindPlayerCoors();
     CVector Point2 = Point1 + TheCamera.m_cameraMatrix.GetForward() * 100.0f;
-    Point2.z = 0.0f;
-    Point1.z = 0.0f;
+    Point1.z = Point2.z = 0.0f;
 
     while (i--)
     {

@@ -153,8 +153,7 @@ void CPedList::FillUpHoles()
     {
         if (m_aMembers[ReadPos])
         {
-            m_aMembers[WritePos] = m_aMembers[ReadPos];
-            WritePos++;
+            m_aMembers[WritePos++] = m_aMembers[ReadPos];
         }
     }
 
