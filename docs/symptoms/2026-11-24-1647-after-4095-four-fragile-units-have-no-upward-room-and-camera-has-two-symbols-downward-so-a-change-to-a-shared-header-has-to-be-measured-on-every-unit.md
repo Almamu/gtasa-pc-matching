@@ -18,8 +18,13 @@ its room, or lands on a keep outside it
 ([11-24-2045 (gaps)](2026-11-24-2045-a-fragile-functions-keep-map-has-gaps-so-test-a-combined-move-against-all-64-shifts-not-only-the-room-round-0.md)).
 aud50 measured these rooms on #4095's tree (8398fd772; 1344 compiles), and they equal cmk's. aud51 measured them again
 on #4098's (62feace51), and they equal cmk2's. Only RW edits moved the RW rooms after that: dcl3 (#4099) and aud52
-(#4102) moved d3d9convrt, and rwm (#4103) the other three
-([11-24-2113 (VC6)](2026-11-24-2113-vc6-count-windows-wrap-mod-64-too-so-measure-a-renderware-home-by-a-pad-sweep-at-the-home-header-with-the-move-applied.md)):
+(#4102) moved d3d9convrt, rwm (#4103) the other three
+([11-24-2113 (VC6)](2026-11-24-2113-vc6-count-windows-wrap-mod-64-too-so-measure-a-renderware-home-by-a-pad-sweep-at-the-home-header-with-the-move-applied.md)),
+and rwh (#4105) all but batextur
+([11-24-2252 (platform header)](2026-11-24-2252-a-renderware-struct-whose-dwarf-body-is-in-libgtasas-platform-header-goes-to-pcs-d3d9-twin-included-right-after-its-typedef-and-a-decl-file-in-a-cpp-sends-a-type-back-into-its-c.md)).
+ordz (#4101), rwh and ordy (#4106) left the game's rooms as they were, by their own cwprobe `--full` and by aud54's
+and aud55's on #4105 and #4106. ordf's #4108, merged after them, moved carctrl to -16..+27 and AEPedSpeech to
+-8..+32, so carctrl has upward room again:
 
 | unit (function) | room after #4095 | room after #4098 (RW: after #4103) |
 |---|---|---|
@@ -40,8 +45,8 @@ on #4098's (62feace51), and they equal cmk2's. Only RW edits moved the RW rooms 
 | Init_overlay 5bd830 | -27..+21 | -31..+12 |
 | SurfaceTable 55d0e0 | -31..+14 | -31..+10 |
 | TaskPolice 68dc60 | -31..+21 | -31..+15 |
-| RW (VC6) d3d9convrt 8001e0 | -31..+23 | -31..+22 (-31..+17 after #4099) |
-| RW (VC6) batextur 7f3ea0, bamatrix 7f16c0, baclump 749f70 | -22..+8, -31..+2, -22..+1 | -9..+3, -16..+20, -10..+13 |
+| RW (VC6) d3d9convrt 8001e0 | -31..+23 | -31..+22 (-31..+17 after #4099; -31..+20 after #4105) |
+| RW (VC6) batextur 7f3ea0, bamatrix 7f16c0, baclump 749f70 | -22..+8, -31..+2, -22..+1 | -9..+3, -16..+20, -10..+13 (after #4105: -9..+3, -18..+17, -9..+14) |
 
 After #4098, the one-sided edges are different. carctrl, ControllerConfig and TaskAttack have no upward room, and
 Stats and EventHandler none downward. Camera has 3 upward with gHCM at 16 of 51a740's 7..19, and every other unit has

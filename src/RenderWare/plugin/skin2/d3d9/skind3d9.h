@@ -6,8 +6,10 @@
 #include <rphanim.h>
 #include <rpskin.h>
 
-/* The skin plugin's D3D9 header (skind3d9.c's; Android's mbr/skinmbr.h is its OpenGL counterpart, which skin.h
-   includes after naming the two platform structs, and where libGTASA's DWARF declares them) */
+/* The skin plugin's D3D9 header (skind3d9.c's; Android's mbr/skinmbr.h is its OpenGL counterpart, where libGTASA's
+   DWARF declares the two platform structs). Android's skin.h includes mbr/skinmbr.h in its include block (line 6),
+   before its own types; our skin.h includes this further down, right after its typedefs that name the two structs
+   (libGTASA's DWARF has those typedefs at skin.h:54/55), so it sits next to the types that use them */
 
 /* D3D9's is 8 bytes here (Android's OpenGL one has a single maxWeights). The SDK's headers don't have it, so the field
    names are ours */

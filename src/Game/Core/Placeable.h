@@ -34,7 +34,7 @@ public:
     // symbols pay for SetOrientation(float, float, float)'s definition after the class (#3750)
     CVector &GetTranslate() { return m_translate; }
     float GetHeading() const { return m_heading; }
-    // the DWARF's (Placeable.h:28), as are CPlaceable's GetReverseHeading and SetPitch and CMatrixLinkList's
+    // the DWARF's (Placeable.h:27), as are CPlaceable's GetReverseHeading and SetPitch and CMatrixLinkList's
     // GetFirstInList1, GetFirstInList2 and GetLastInList2; nothing here uses them
     float GetReverseHeading() const;
     void SetHeading(float heading) { m_heading = heading; }
@@ -91,9 +91,9 @@ public:
             return m_pMat->GetUp();
         return m_transform.GetUp();
     }
-    // inline, defined after the class: the large script handlers and CTaskUtilityLineUpPedWithCar::ProcessPed call
-    // its copy at 439a80, and the other callers inline it. libGTASA's DWARF declares SetOrientation(const CVector &)
-    // next (Placeable.h:79), defined nowhere: left out (see CSimpleTransform's GetTranslate)
+    // inline, defined after the class: cheat.cpp emits PC's copy (439a80), which every caller but
+    // CRoadBlocks::GenerateRoadBlockPedsForCar calls. libGTASA's DWARF declares SetOrientation(const CVector &) next
+    // (Placeable.h:79), defined nowhere: left out (see the note after CSimpleTransform's SetTranslate)
     void SetOrientation(float ax, float ay, float az);
     CVector GetForward() const
     {

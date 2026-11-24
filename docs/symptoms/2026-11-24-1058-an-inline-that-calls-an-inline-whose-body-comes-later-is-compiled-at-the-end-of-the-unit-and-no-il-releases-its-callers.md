@@ -47,3 +47,9 @@ definitions were ordered for the held state.
 **Try:** for a held function that no pad frees, look at the copies emitted just ahead of the end pass for an inline that
 calls a later one. Where our header's order or form differs from Android's or the DWARF's, test the other order. Judge
 it only after reordering the units it changes, by their total and their `.bss` order.
+
+**SetOrientation didn't wait in the original (ordy, #4106).** Of the census's six, CPlaceable::SetOrientation's
+comment cited the DWARF only for GetPosition's place after the class. libGTASA's DWARF defines SetOrientation after the
+class too, after GetPosition, so in the original its callers didn't wait. Defined there, 11 functions came out in
+place (281 of 11810 out of place, from 292). How to read each inline's definition line from the DWARF is in
+[11-24-2250 (DWARF lines)](2026-11-24-2250-libgtasas-specification-dies-give-each-header-inlines-definition-line-so-an-in-class-body-the-dwarf-has-after-the-class-shows-which-inlines-waited-in-the-original.md).

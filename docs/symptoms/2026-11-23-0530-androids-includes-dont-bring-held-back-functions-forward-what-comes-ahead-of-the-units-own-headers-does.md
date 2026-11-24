@@ -45,6 +45,14 @@ Android's includes that our units lacked, on 65 units with one to three function
 
 Neither unit uses anything from the header it gained. What the include adds is the unit's own IL ahead of the header
 whose inline the held function waits on, as above. So an Android include is worth trying even when nothing in the unit
-needs it, but only ahead of the unit's own headers, at the place Android has it, one position at a time. Across the
-other units, `reorder.py --rounds 2`, all of Android's missing includes (28 units) and 166 trials removing includes
-Android lacks found nothing more (link7.py `--compare`: 294 to 292 out of place).
+needs it, but only ahead of the unit's own headers, one position at a time. Across the other units, `reorder.py
+--rounds 2`, all of Android's missing includes (28 units) and 166 trials removing includes Android lacks found nothing
+more (link7.py `--compare`: 294 to 292 out of place). The search and the three units whose functions are Android's
+separate objects are in
+[11-24-2256 (objects)](2026-11-24-2256-a-held-function-android-defines-in-a-file-of-its-own-that-sits-where-that-files-object-would-sort-is-a-separate-object-so-no-order-or-include-in-its-unit-frees-it.md).
+
+Android's place isn't always the one that works (aud53, #4107). font.cpp's text.h is where Android has it, right
+after messages.h (Android's lines 15-16). In AudioEngine.cpp, Physical.h is right after Camera.h as in Android
+(Android's 17-18), but Android has AEStreamingChannel.h after AudioEngine.h, after AESoundManager.h (its line 12).
+There, with Physical.h after Camera.h, AudioEngine.cpp has 2 of 85 out of place, and so does either include alone.
+Only both together ahead of AudioEngine.h give 1. #4107 made the comment say so (AudioEngine.cpp:4-5).

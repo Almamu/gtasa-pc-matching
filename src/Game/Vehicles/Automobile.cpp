@@ -5675,6 +5675,59 @@ bool CAutomobile::GetTowHitchPos(CVector &vecResult, bool bGenericPosOk, CVehicl
     return false;
 }
 
+bool CAutomobile::GetTowBarPos(CVector &vecResult, bool bGenericPosOk, CVehicle *pVeh)
+{
+    if (GetModelIndex() == MODEL_TOWTRUCK || GetModelIndex() == MODEL_TRACTOR)  // towtruck, tractor
+    {
+        float fOffsetY = TOWTRUCK_OFFSET_Y;
+        if (GetModelIndex() == MODEL_TRACTOR)
+        {
+            if (pVeh && pVeh->GetVehicleType() == VEHICLE_TYPE_TRAILER && pVeh->GetModelIndex() != MODEL_FARMTR1)
+                return false;
+            fOffsetY = TRACTOR_OFFSET_Y;
+        }
+        else if (pVeh && pVeh->GetVehicleType() == VEHICLE_TYPE_TRAILER)
+            return false;
+
+        vecResult.x = 0.0f;
+        vecResult.y = fOffsetY + CModelInfo::GetColModel(GetModelIndex()).GetBoundBox().m_vecMin.y;
+        vecResult.z = TRACTOR_OFFSET_Z * (1.0f - (float)m_nSuspensionHydraulics / (float)TOWTRUCK_HOIST_DOWN_LIMIT) + 0.5f -
+                      m_fHeightAboveRoad;
+        vecResult = GetMatrix() * vecResult;
+        return true;
+    }
+    else
+    {
+        bool bUseMiscA = false;
+        if (GetModelIndex() == MODEL_PETRO || GetModelIndex() == MODEL_RDTRAIN || GetModelIndex() == MODEL_LINERUN || GetModelIndex() == MODEL_ARTICT3)
+            bUseMiscA = true;
+        else if (GetModelIndex() == MODEL_UTILITY && pVeh && pVeh->GetModelIndex() == MODEL_UTILTR1)
+            bUseMiscA = true;
+        else if (GetModelIndex() == MODEL_BAGGAGE || GetModelIndex() == MODEL_TUG || GetModelIndex() == MODEL_BAGBOXA || GetModelIndex() == MODEL_BAGBOXB)
+        {
+            if (pVeh && (pVeh->GetModelIndex() == MODEL_BAGBOXA || pVeh->GetModelIndex() == MODEL_BAGBOXB || pVeh->GetModelIndex() == MODEL_TUGSTAIR))
+                bUseMiscA = true;
+        }
+
+        if (bUseMiscA && m_aCarNodes[CAR_MISC_A])
+        {
+            vecResult = RwFrameGetLTM(m_aCarNodes[CAR_MISC_A])->pos;
+            return true;
+        }
+
+        if (bGenericPosOk)
+        {
+            vecResult.x = 0.0f;
+            vecResult.y = CAR_TOWBAR_OFFSET_Y + CModelInfo::GetColModel(GetModelIndex()).GetBoundBox().m_vecMin.y;
+            vecResult.z = 0.5f - m_fHeightAboveRoad;
+            vecResult = GetMatrix() * vecResult;
+            return true;
+        }
+    }
+
+    return false;
+}
+
 // Each second test has Android's two bodies (gcols: libGTASA's line table has them at line 0, merged by clang), with
 // bHeightFound set after the if/else rather than in the else: the two bodies are then the same and both compilers
 // merge them, the else's copy loading the new height itself where the Abs test's keeps it on the x87 stack. Steam's
@@ -5821,6 +5874,44 @@ void CAutomobile::PlaceOnRoadProperly()
         ((CPlane *)this)->m_TakeOffDirection =
             CGeneral::GetATanOfXY(GetMatrix().GetForward().x, GetMatrix().GetForward().y);
     }
+}
+
+void CAutomobile::PopBoot()
+{
+    switch (Damage.GetDoorStatus(BOOT))
+    {
+    case DT_DOOR_INTACT:
+    case DT_DOOR_BASHED:
+    {
+        Door[BOOT].m_fAngle = Door[BOOT].m_fOpenAngle;
+
+        CMatrix matrix(RwFrameGetMatrix(m_aCarNodes[CAR_BOOT]), false);
+        CVector posn = matrix.GetTranslate();
+        float orien[3] = {0.0f, 0.0f, 0.0f};
+
+        orien[Door[BOOT].RetAxes()] = Door[BOOT].RetDoorAngle();
+
+        matrix.SetRotate(orien[0], orien[1], orien[2]);
+        matrix.Translate(posn);
+        matrix.UpdateRW();
+        break;
+    }
+    }
+}
+
+void CAutomobile::CloseBoot()
+{
+    Door[BOOT].m_fAngle = Door[BOOT].m_fClosedAngle;
+
+    CMatrix matrix(RwFrameGetMatrix(m_aCarNodes[CAR_BOOT]), false);
+    CVector posn = matrix.GetTranslate();
+    float orien[3] = {0.0f, 0.0f, 0.0f};
+
+    orien[Door[BOOT].RetAxes()] = Door[BOOT].RetDoorAngle();
+
+    matrix.SetRotate(orien[0], orien[1], orien[2]);
+    matrix.Translate(posn);
+    matrix.UpdateRW();
 }
 
 /* PC's: the rhino's three passes are skipped during a replay; the hydraulics test checks its three flags one at a time,
@@ -6819,97 +6910,6 @@ void CAutomobile::SetupDamageAfterLoad()
         SetPanelDamage(FRONT_LEFT_PANEL, false);
     if (m_aCarNodes[CAR_WING_RF])
         SetPanelDamage(FRONT_RIGHT_PANEL, false);
-}
-
-void CAutomobile::PopBoot()
-{
-    switch (Damage.GetDoorStatus(BOOT))
-    {
-    case DT_DOOR_INTACT:
-    case DT_DOOR_BASHED:
-    {
-        Door[BOOT].m_fAngle = Door[BOOT].m_fOpenAngle;
-
-        CMatrix matrix(RwFrameGetMatrix(m_aCarNodes[CAR_BOOT]), false);
-        CVector posn = matrix.GetTranslate();
-        float orien[3] = {0.0f, 0.0f, 0.0f};
-
-        orien[Door[BOOT].RetAxes()] = Door[BOOT].RetDoorAngle();
-
-        matrix.SetRotate(orien[0], orien[1], orien[2]);
-        matrix.Translate(posn);
-        matrix.UpdateRW();
-        break;
-    }
-    }
-}
-
-void CAutomobile::CloseBoot()
-{
-    Door[BOOT].m_fAngle = Door[BOOT].m_fClosedAngle;
-
-    CMatrix matrix(RwFrameGetMatrix(m_aCarNodes[CAR_BOOT]), false);
-    CVector posn = matrix.GetTranslate();
-    float orien[3] = {0.0f, 0.0f, 0.0f};
-
-    orien[Door[BOOT].RetAxes()] = Door[BOOT].RetDoorAngle();
-
-    matrix.SetRotate(orien[0], orien[1], orien[2]);
-    matrix.Translate(posn);
-    matrix.UpdateRW();
-}
-
-bool CAutomobile::GetTowBarPos(CVector &vecResult, bool bGenericPosOk, CVehicle *pVeh)
-{
-    if (GetModelIndex() == MODEL_TOWTRUCK || GetModelIndex() == MODEL_TRACTOR)  // towtruck, tractor
-    {
-        float fOffsetY = TOWTRUCK_OFFSET_Y;
-        if (GetModelIndex() == MODEL_TRACTOR)
-        {
-            if (pVeh && pVeh->GetVehicleType() == VEHICLE_TYPE_TRAILER && pVeh->GetModelIndex() != MODEL_FARMTR1)
-                return false;
-            fOffsetY = TRACTOR_OFFSET_Y;
-        }
-        else if (pVeh && pVeh->GetVehicleType() == VEHICLE_TYPE_TRAILER)
-            return false;
-
-        vecResult.x = 0.0f;
-        vecResult.y = fOffsetY + CModelInfo::GetColModel(GetModelIndex()).GetBoundBox().m_vecMin.y;
-        vecResult.z = TRACTOR_OFFSET_Z * (1.0f - (float)m_nSuspensionHydraulics / (float)TOWTRUCK_HOIST_DOWN_LIMIT) + 0.5f -
-                      m_fHeightAboveRoad;
-        vecResult = GetMatrix() * vecResult;
-        return true;
-    }
-    else
-    {
-        bool bUseMiscA = false;
-        if (GetModelIndex() == MODEL_PETRO || GetModelIndex() == MODEL_RDTRAIN || GetModelIndex() == MODEL_LINERUN || GetModelIndex() == MODEL_ARTICT3)
-            bUseMiscA = true;
-        else if (GetModelIndex() == MODEL_UTILITY && pVeh && pVeh->GetModelIndex() == MODEL_UTILTR1)
-            bUseMiscA = true;
-        else if (GetModelIndex() == MODEL_BAGGAGE || GetModelIndex() == MODEL_TUG || GetModelIndex() == MODEL_BAGBOXA || GetModelIndex() == MODEL_BAGBOXB)
-        {
-            if (pVeh && (pVeh->GetModelIndex() == MODEL_BAGBOXA || pVeh->GetModelIndex() == MODEL_BAGBOXB || pVeh->GetModelIndex() == MODEL_TUGSTAIR))
-                bUseMiscA = true;
-        }
-
-        if (bUseMiscA && m_aCarNodes[CAR_MISC_A])
-        {
-            vecResult = RwFrameGetLTM(m_aCarNodes[CAR_MISC_A])->pos;
-            return true;
-        }
-
-        if (bGenericPosOk)
-        {
-            vecResult.x = 0.0f;
-            vecResult.y = CAR_TOWBAR_OFFSET_Y + CModelInfo::GetColModel(GetModelIndex()).GetBoundBox().m_vecMin.y;
-            vecResult.z = 0.5f - m_fHeightAboveRoad;
-            vecResult = GetMatrix() * vecResult;
-            return true;
-        }
-    }
-
-    return false;
 }
 
 bool16 CAutomobile::RcbanditCheckHitWheels() const

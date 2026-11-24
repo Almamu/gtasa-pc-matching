@@ -53,6 +53,12 @@ only two callers of `CModelInfo::GetColModel(int)`. Something on that path (Mode
 ColModel.h's GetBoundBoxMin) waited in the original's unit, though our headers have Android's order there.
 CEventPotentialWalkIntoFire::AffectsPed, in the original's second, comes out in our first.
 
+**Since:** ordz (#4101) took `link7.py --compare` from 294 to 292 with two of Android's includes, and ordy (#4106)
+to 281 of 11810 in 93 objects by defining CPlaceable::SetOrientation where libGTASA's DWARF has it
+([11-24-2250 (DWARF lines)](2026-11-24-2250-libgtasas-specification-dies-give-each-header-inlines-definition-line-so-an-in-class-body-the-dwarf-has-after-the-class-shows-which-inlines-waited-in-the-original.md)).
+ordf's include orders in carctrl.cpp and AEPedSpeechAudioEntity.cpp (#4108, merged as this was written) took it to
+278.
+
 **Try:** for a held function that calls nothing that waits, list Android's definitions with each one's PC address. If
 the original's order is Android's in passes, define the file in Android's order (reorder.py tries it) and look for
 what each pass's functions wait for there.

@@ -36,7 +36,7 @@ public:
     static void operator delete(void *pVoid);
     void Add(CPtrListSingleLink &list);
     void Remove(CPtrListSingleLink &list);
-    void Remove(CPtrListSingleLink &list, CPtrNodeSingleLink *pPrev);  // these three are defined after the lists
+    void Remove(CPtrListSingleLink &list, CPtrNodeSingleLink *pPrev);  // these three are defined after the lists'
 };
 
 class CPtrNodeDoubleLink : public CPtrNode
@@ -53,7 +53,7 @@ public:
     static void operator delete(void *pVoid);
     const CPtrNode *GetPreviousPtr() const;
     void Add(CPtrListDoubleLink &list);
-    void Remove(CPtrListDoubleLink &list);  // these two are defined after the lists
+    void Remove(CPtrListDoubleLink &list);  // these two are defined after the lists'
 };
 
 class CPtrList
@@ -82,7 +82,7 @@ public:
         pNode->Add(*this);
         return pNode;
     }
-    void Remove(void *pPtr);  // defined after the nodes' functions
+    void Remove(void *pPtr);  // defined after the class, ahead of the nodes' functions
 };
 
 class CPtrListDoubleLink : public CPtrList
@@ -99,8 +99,47 @@ public:
         pNode->Add(*this);
         return pNode;
     }
-    void Remove(void *pPtr);  // defined after the nodes' functions
+    void Remove(void *pPtr);  // defined after the class, ahead of the nodes' functions
 };
+
+// The lists' Remove come before the nodes' functions, as libGTASA's DWARF has them (PtrList.h:134 and 183, the nodes'
+// 218-279). They call the node's Remove before its body, so cl 13 compiles them, and every caller, at the end of the
+// unit, as the original does (#3750).
+// Both lists' copies record pNode at the body's top level (pNode then pPrev, PtrList.h:136-137 and 185), a loop at
+// 189 and an inlined GetPtr (CEntity::Remove, CEntity::DeleteRwObject)
+inline void CPtrListSingleLink::Remove(void *pPtr)
+{
+    CPtrNodeSingleLink *pNode = GetHeadPtr();
+    CPtrNodeSingleLink *pPrev = NULL;
+    while (pNode)
+    {
+        if (pNode->GetPtr() == pPtr)
+        {
+            CPtrNodeSingleLink *pOldNode = pNode;
+            pOldNode->Remove(*this, pPrev);
+            delete pOldNode;
+            return;
+        }
+        pPrev = pNode;
+        pNode = (CPtrNodeSingleLink *)pNode->m_pNext;
+    }
+}
+
+inline void CPtrListDoubleLink::Remove(void *pPtr)
+{
+    CPtrNodeDoubleLink *pNode = GetHeadPtr();
+    while (pNode)
+    {
+        if (pNode->GetPtr() == pPtr)
+        {
+            CPtrNodeDoubleLink *pOldNode = pNode;
+            pOldNode->Remove(*this);
+            delete pOldNode;
+            return;
+        }
+        pNode = (CPtrNodeDoubleLink *)pNode->m_pNext;
+    }
+}
 
 inline void CPtrNodeSingleLink::Add(CPtrListSingleLink &list)
 {
@@ -151,40 +190,4 @@ inline void CPtrNodeDoubleLink::Remove(CPtrListDoubleLink &list)
         m_pPrevious->m_pNext = m_pNext;
     if (m_pNext)
         ((CPtrNodeDoubleLink *)m_pNext)->m_pPrevious = m_pPrevious;
-}
-
-// Both lists' copies record pNode at the body's top level (pNode then pPrev, PtrList.h:136-137 and 185), a loop at
-// 189 and an inlined GetPtr (CEntity::Remove, CEntity::DeleteRwObject)
-inline void CPtrListSingleLink::Remove(void *pPtr)
-{
-    CPtrNodeSingleLink *pNode = GetHeadPtr();
-    CPtrNodeSingleLink *pPrev = NULL;
-    while (pNode)
-    {
-        if (pNode->GetPtr() == pPtr)
-        {
-            CPtrNodeSingleLink *pOldNode = pNode;
-            pOldNode->Remove(*this, pPrev);
-            delete pOldNode;
-            return;
-        }
-        pPrev = pNode;
-        pNode = (CPtrNodeSingleLink *)pNode->m_pNext;
-    }
-}
-
-inline void CPtrListDoubleLink::Remove(void *pPtr)
-{
-    CPtrNodeDoubleLink *pNode = GetHeadPtr();
-    while (pNode)
-    {
-        if (pNode->GetPtr() == pPtr)
-        {
-            CPtrNodeDoubleLink *pOldNode = pNode;
-            pOldNode->Remove(*this);
-            delete pOldNode;
-            return;
-        }
-        pNode = (CPtrNodeDoubleLink *)pNode->m_pNext;
-    }
 }

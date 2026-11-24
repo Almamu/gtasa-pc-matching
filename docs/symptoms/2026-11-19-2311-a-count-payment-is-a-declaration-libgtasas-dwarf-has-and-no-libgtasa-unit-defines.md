@@ -162,3 +162,12 @@ dod3 checked its items, and dod2's 22, against aud27's inline rule above. `CLoad
 libGTASA has three inline abstract DIEs (0x0015139d, 0x0099dd55, 0x00bba1b3) whose `DW_AT_specification` names a
 `Pump` declaration (LoadingScreen.h:53), so it's an inline definition, not a DWARF-only declaration. No DIE points at
 any of dod2's 22.
+
+**A DWARF-only declaration can be spent again for a backed move (ordy, #4106).** Defining
+`CPlaceable::SetOrientation(float, float, float)` after the class, where libGTASA's DWARF has it, cost +4 in every
+Placeable.h reader, and carctrl, ControllerConfig and Stats needed exactly -4. #4106 removed two of dod3's DWARF-only
+declarations, `CSimpleTransform::SetTranslate(const CVector &)` and `CPlaceable::SetOrientation(const CVector &)`, 2
+each. aud55 checked that no specification or abstract-origin DIE points at either. Both are backed, but they do
+nothing except count, while the definition's place freed 11 functions. ordy flagged the trade as the maintainer's call,
+and he merged it. Comments at both places say what was left out and why (Placeable.h:32-34, 94-96)
+([11-24-2250 (cost)](2026-11-24-2250-moving-an-in-class-inline-body-after-its-class-costs-one-symbol-plus-one-per-parameter-in-every-reader-and-can-make-a-unit-that-relied-on-its-il-start-waiting.md)).

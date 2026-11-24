@@ -2265,27 +2265,16 @@ CTaskComplexWanderGang::CTaskComplexWanderGang(const int iMoveState, const UINT8
     m_timer.Set(CTimer::GetTimeInMilliseconds(), m_minWanderTime);
 }
 
-void CTaskComplexAvoidEntity::ComputeAvoidSphere(const CPed &ped, CColSphere &sphere)
-{
-    CEntity *accountedEntities[CEntityScanner::MAX_NUM_ENTITIES];
-    accountedEntities[0] = m_pEntity;
-    int i;
-    for (i = 1; i < CEntityScanner::MAX_NUM_ENTITIES; i++)
-        accountedEntities[i] = NULL;
-    ComputeSphere(sphere, accountedEntities);
-    sphere.m_vecCentre.z = ped.GetPosition().z;
-}
-
-// 16 is CEntityScanner::MAX_NUM_ENTITIES: CEntityScanner isn't declared yet
-const float CTaskComplexAvoidOtherPedWhileWandering::ms_fPedAvoidRadius = 1.05f;
-const int CTaskComplexAvoidOtherPedWhileWandering::ms_iPeriod = 200;
-
 bool8 CTaskComplexWanderGang::CanJoinGang()
 {
     if (m_timer.IsOutOfTime())
         return true;
     return false;
 }
+
+// 16 is CEntityScanner::MAX_NUM_ENTITIES: CEntityScanner isn't declared yet
+const float CTaskComplexAvoidOtherPedWhileWandering::ms_fPedAvoidRadius = 1.05f;
+const int CTaskComplexAvoidOtherPedWhileWandering::ms_iPeriod = 200;
 
 // libGTASA's DWARF declares vecNext and vecLast at the function's top (3468, with distSqNext/distSqLast on 3469) and
 // inlines GetCoors, GetPosition and operator- on one line in each block (3473, 3483), MagnitudeSqr on the next. As
@@ -2522,9 +2511,6 @@ void CTaskComplexAvoidOtherPedWhileWandering::SetUpIK(CPed *pPed)
     }
 }
 
-const float CTaskComplexAvoidEntity::ms_fEntityAvoidRadius = 0.7f;
-const int CTaskComplexAvoidEntity::ms_iPeriod = 500;
-
 bool CTaskComplexAvoidOtherPedWhileWandering::ComputeDetourTarget(const CPed &ped)
 {
     CColSphere sphere;
@@ -2532,6 +2518,9 @@ bool CTaskComplexAvoidOtherPedWhileWandering::ComputeDetourTarget(const CPed &pe
     bool must_avoid = ComputeDetourTarget(ped, sphere);
     return must_avoid;
 }
+
+const float CTaskComplexAvoidEntity::ms_fEntityAvoidRadius = 0.7f;
+const int CTaskComplexAvoidEntity::ms_iPeriod = 500;
 
 CTaskComplexAvoidEntity::CTaskComplexAvoidEntity(const int iMoveState, CEntity *pEntity, const CVector &vTarget)
     : CTaskComplex(),
@@ -2641,6 +2630,17 @@ void CTaskComplexAvoidEntity::ComputeSphere(CColSphere &sphere, CEntity **accoun
     }
     float fMaxRadius = CMaths::Sqrt(fMaxRadius2);
     sphere.Set(fMaxRadius + ms_fEntityAvoidRadius, vCentre, 0, 0, 255);
+}
+
+void CTaskComplexAvoidEntity::ComputeAvoidSphere(const CPed &ped, CColSphere &sphere)
+{
+    CEntity *accountedEntities[CEntityScanner::MAX_NUM_ENTITIES];
+    accountedEntities[0] = m_pEntity;
+    int i;
+    for (i = 1; i < CEntityScanner::MAX_NUM_ENTITIES; i++)
+        accountedEntities[i] = NULL;
+    ComputeSphere(sphere, accountedEntities);
+    sphere.m_vecCentre.z = ped.GetPosition().z;
 }
 
 bool CTaskComplexAvoidEntity::ComputeDetourTarget(const CPed &ped, const CColSphere &sphere)

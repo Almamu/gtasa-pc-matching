@@ -25,10 +25,18 @@ was paid with Android's own include list or a declaration's place. bamatrix.c in
 baclump.c gets bageomet.h and p2core.h at their places in Android's baclump.cpp list. batextur.c declares its two
 static callbacks right before `_rwTextureOpen`, their first user. That removed all three RW #4061 tags, with the same
 bytes. The rooms after were bamatrix -16..+20, baclump -10..+13 and batextur -9..+3 (cwprobe `--full`). A payment can
-stop fitting when main moves. baclump.c also took baresour.h before #4099, but #4099's PipelineNodeDestroy in p2core.h
-added 3 symbols, so one of the three had to go. rwm measured each one dropped: without p2core.h -18..+5, without
-baresour.h -10..+13, without bageomet.h -8..+15. The unit doesn't use baresour.h, so that one went.
+stop fitting when main moves. baclump.c also took baresour.h before #4099 in rwm's trials, but #4099's
+PipelineNodeDestroy in p2core.h added 3 symbols, so one of the three had to go. rwm measured each one dropped: without
+p2core.h -18..+5, without baresour.h -10..+13, without bageomet.h -8..+15. The unit doesn't use baresour.h, so that one
+went. aud53 (#4107) checked that main's baclump.c never had baresour.h: the old comment listed it among the headers the
+tree didn't have yet, which went stale when #4094 added it. With it at Android's place, after bamemory.h, RpClumpClone
+(749f70) differs.
 
 Before calling a RenderWare home blocked, sweep it. Moving `<string.h>` to Android's place had no effect in batextur.c
-or baclump.c. The lead left is bamatrix.h's `_rwMatrixSetOptimizations`, which rwplcore.h's macro names and Android's
-bamatrix.h declares. It is +2 and fitted before #4099. Now it would use up baclump's upward room.
+or baclump.c. The lead left was bamatrix.h's `_rwMatrixSetOptimizations`, which rwplcore.h's macro names and Android's
+bamatrix.h declares. It is +2 and fitted before #4099. rwh landed it in #4105 with its other moves
+([11-24-2252 (platform header)](2026-11-24-2252-a-renderware-struct-whose-dwarf-body-is-in-libgtasas-platform-header-goes-to-pcs-d3d9-twin-included-right-after-its-typedef-and-a-decl-file-in-a-cpp-sends-a-type-back-into-its-c.md)), and the rooms after are bamatrix -18..+17 and baclump -9..+14.
+
+batextur.c's prototypes by their first user aren't tagged. aud53 checked that no binary could show where they went,
+so their place is a plain declaration order
+([11-24-2256 (prototype)](2026-11-24-2256-a-forward-declaration-of-a-static-just-before-its-first-user-is-a-plain-declaration-order-when-libgtasa-defines-the-static-above-its-user-and-android-declares-every-static-in-its-header.md)).
