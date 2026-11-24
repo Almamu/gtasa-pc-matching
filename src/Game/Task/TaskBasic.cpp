@@ -269,9 +269,9 @@ CTaskSimpleDie::CTaskSimpleDie(const AssocGroupId animGroup, const AnimationId a
       m_flags(0),
       m_fBlendDelta(fBlendDelta),
       m_fAnimSpeed(fAnimSpeed),
+      m_pAnim(NULL),
       m_bIsFinished(false),
-      m_bSentDeathEvent(false),
-      m_pAnim(NULL)
+      m_bSentDeathEvent(false)
 {
 }
 
@@ -283,9 +283,9 @@ CTaskSimpleDie::CTaskSimpleDie(const char *pAnimName, const char *pAnimGroupName
       m_flags(flags),
       m_fBlendDelta(fBlendDelta),
       m_fAnimSpeed(fAnimSpeed),
+      m_pAnim(NULL),
       m_bIsFinished(false),
-      m_bSentDeathEvent(false),
-      m_pAnim(NULL)
+      m_bSentDeathEvent(false)
 {
     CAnimBlock *pAnimBlock = CAnimManager::GetAnimationBlock(pAnimGroupName);
     m_pAnimHierarchy = CAnimManager::GetAnimation(pAnimName, pAnimBlock);
@@ -299,9 +299,9 @@ CTaskSimpleDie::CTaskSimpleDie(CAnimBlendHierarchy *pAnimHierarchy, const int32 
       m_flags(flags),
       m_fBlendDelta(fBlendDelta),
       m_fAnimSpeed(fAnimSpeed),
+      m_pAnim(NULL),
       m_bIsFinished(false),
-      m_bSentDeathEvent(false),
-      m_pAnim(NULL)
+      m_bSentDeathEvent(false)
 {
 }
 
@@ -392,9 +392,9 @@ CTask *CTaskComplexDieInCar::CreateSubTask(const int iSubTaskType, CPed *pPed) c
 }
 
 CTaskSimpleDrown::CTaskSimpleDrown()
-    : CTaskSimpleDie(ANIM_STD_PED, ANIM_STD_DROWN, 4.0f, 0.0f)
+    : CTaskSimpleDie(ANIM_STD_PED, ANIM_STD_DROWN, 4.0f, 0.0f),
+      m_bFirstTime(true)
 {
-    m_bFirstTime = true;
 }
 
 CTaskSimpleDrown::~CTaskSimpleDrown()
@@ -433,8 +433,8 @@ CTaskComplexDie::CTaskComplexDie(const eWeaponType eMeansOfDeath, const AssocGro
       m_fAnimSpeed(fAnimSpeed),
       m_bBeingKilledByStealth(bBeingKilledByStealth),
       m_bFallingToDeath(bFallingToDeath),
-      m_bFallToDeathOverRailing(bFallToDeathOverRailing),
-      m_iFallToDeathDir(iFallToDeathDir)
+      m_iFallToDeathDir(iFallToDeathDir),
+      m_bFallToDeathOverRailing(bFallToDeathOverRailing)
 {
 }
 
@@ -548,11 +548,11 @@ CTask *CTaskComplexDie::ControlSubTask(CPed *pPed)
 }
 
 CTaskSimpleDead::CTaskSimpleDead(const int iTimeOfDeath, const bool bHasDrowned)
-    : m_iTimeOfDeath(iTimeOfDeath)
+    : m_iTimeOfDeath(iTimeOfDeath),
+      m_bHasDrowned(bHasDrowned),
+      m_bFirstTime(true),
+      m_bBloodPuddleCreated(false)
 {
-    m_bFirstTime = true;
-    m_bHasDrowned = bHasDrowned;
-    m_bBloodPuddleCreated = false;
 }
 
 CTaskSimpleDead::~CTaskSimpleDead()
@@ -732,9 +732,9 @@ bool CTaskSimpleTired::MakeAbortable(CPed *pPed, const int iPriority, const CEve
 }
 
 CTaskSimpleSitDown::CTaskSimpleSitDown(bool8 sitOnStep)
-    : m_sitOnStep(sitOnStep),
-      m_bIsFinished(false),
-      m_pAnim(NULL)
+    : m_bIsFinished(false),
+      m_pAnim(NULL),
+      m_sitOnStep(sitOnStep)
 {
 }
 
@@ -781,10 +781,10 @@ void CTaskSimpleSitDown::FinishAnimSitDownCB(CAnimBlendAssociation *pAnim, void 
 }
 
 CTaskSimpleSitIdle::CTaskSimpleSitIdle(const int iDuration, bool8 sitOnStep)
-    : m_sitOnStep(sitOnStep),
+    : m_pAnim(NULL),
       m_iDuration(iDuration),
-      m_pAnim(NULL),
-      m_timer()
+      m_timer(),
+      m_sitOnStep(sitOnStep)
 {
 }
 
@@ -829,9 +829,9 @@ void CTaskSimpleSitIdle::StartAnim(CPed *pPed)
 }
 
 CTaskSimpleStandUp::CTaskSimpleStandUp(bool8 sitOnStep)
-    : m_sitOnStep(sitOnStep),
-      m_bIsFinished(false),
-      m_pAnim(NULL)
+    : m_bIsFinished(false),
+      m_pAnim(NULL),
+      m_sitOnStep(sitOnStep)
 {
 }
 
@@ -1109,8 +1109,8 @@ CTask *CTaskComplexCrossRoadLookAndAchieveHeading::ControlSubTask(CPed *pPed)
 }
 
 CTaskSimpleTurn180::CTaskSimpleTurn180()
-    : m_bIsFinished(false),
-      m_pAnim(NULL)
+    : m_pAnim(NULL),
+      m_bIsFinished(false)
 {
 }
 
