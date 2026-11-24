@@ -927,6 +927,7 @@
     <ClInclude Include="..\..\src\RenderWare\driver\d3d9\d3d9usage.h" />
     <ClInclude Include="..\..\src\RenderWare\driver\d3d9\d3d9vertexbuffer.h" />
     <ClInclude Include="..\..\src\RenderWare\driver\d3d9\d3d9vertexshader.h" />
+    <ClInclude Include="..\..\src\RenderWare\driver\d3d9\nodeD3D9AtomicAllInOne.h" />
     <ClInclude Include="..\..\src\RenderWare\driver\d3d9\nodeD3D9SubmitNoLight.h" />
     <ClInclude Include="..\..\src\RenderWare\plugin\matfx\effectPipes.h" />
     <ClInclude Include="..\..\src\RenderWare\plugin\skin2\bsplit.h" />
