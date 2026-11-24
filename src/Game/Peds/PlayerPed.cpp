@@ -259,7 +259,8 @@ bool CPlayerPed::DoesPlayerWantNewWeapon(eWeaponType newWeapon, bool bInCar)
     if (bInCar)
         return false;
 
-    // tests the flag twice, the second time negated (lines 1754-1756, an && on each); dead as written. FAKEMATCH (#2625):
+    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2625).
+    // tests the flag twice, the second time negated (lines 1754-1756, an && on each); dead as written. 
     // Android tests `m_nFlags & WEAPONINFO_AIMWITHARM` both times, and libGTASA's rows agree (no WeaponInfo.h row), but
     // PC's shr/test needs a bool, and that form tests the dword
     if (GetPedIntelligence()->GetTaskJetPack() && m_nCurrentWeapon == slot &&
@@ -609,7 +610,8 @@ void nullsub_224()
 
 bool CPlayerPed::CanIKReachThisTarget(CVector Target, CWeapon *pWeapon, bool bTestYaw)
 {
-    // FAKEMATCH (#2625): Android tests `m_nFlags & WEAPONINFO_AIMWITHARM` here, and libGTASA's rows agree (no WeaponInfo.h
+    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2625).
+    // Android tests `m_nFlags & WEAPONINFO_AIMWITHARM` here, and libGTASA's rows agree (no WeaponInfo.h
     // row), but PC's shr/test needs a bool, and that form tests the dword
     if (!CWeaponInfo::GetWeaponInfo(pWeapon->GetWeaponType(), GetWeaponSkill(pWeapon->GetWeaponType()))
              ->IsWeaponFlagSet(WEAPONINFO_AIMWITHARM))
@@ -2780,7 +2782,8 @@ void CPlayerPed::ProcessControl()
         }
 
         CVector2D vec2DMoveSpeed = CVector2D::ConvertTo2D(m_vecMoveSpeed);
-        // FAKEMATCH (#4006): stands in for Android's `vec2DMoveSpeed.Magnitude()`, written out with the y term first:
+        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #4006).
+        // stands in for Android's `vec2DMoveSpeed.Magnitude()`, written out with the y term first:
         // with the minigun's GetAnimLoopStart/End calls above (the original's, by its copies at 608f00/61c0f0), the call
         // pops y first here (10 bytes at +a3f), and this order gives the original's
         if (CMaths::Sqrt(vec2DMoveSpeed.y * vec2DMoveSpeed.y + vec2DMoveSpeed.x * vec2DMoveSpeed.x) < 0.1f)

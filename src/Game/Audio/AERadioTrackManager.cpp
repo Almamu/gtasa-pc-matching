@@ -385,8 +385,8 @@ void CAERadioTrackManager::InitialiseRadioStationID(Int8 Station)
 
 Bool8 CAERadioTrackManager::IsRadioOn()
 {
-    if (m_nRadioStatus == RADIO_STOPPED && !m_bStationChangePending && m_nRetunesPending == 0 &&
-        m_nPreviousRetunesPending == 0)
+    if ((m_nRadioStatus == RADIO_STOPPED) && !m_bStationChangePending && (m_nRetunesPending == 0) &&
+        (m_nPreviousRetunesPending == 0))
         return false;
     return true;
 }

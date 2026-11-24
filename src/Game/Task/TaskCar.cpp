@@ -67,7 +67,8 @@ enum eMovementChoices
 CTaskComplexEnterCar::CTaskComplexEnterCar(CVehicle *pTargetVehicle, const bool bAsDriver,
                                            const bool bQuitAfterOpeningDoor, const bool bQuitAfterDraggingPedOut,
                                            const bool bCarryOnAfterFallingOff)
-    : m_pTargetVehicle(pTargetVehicle),
+    : CTaskComplex(),
+      m_pTargetVehicle(pTargetVehicle),
       m_bAsDriver(bAsDriver),
       m_bQuitAfterOpeningDoor(bQuitAfterOpeningDoor),
       m_bQuitAfterDraggingPedOut(bQuitAfterDraggingPedOut),
@@ -2283,7 +2284,8 @@ CTask *CTaskComplexLeaveCar::CreateNextSubTask(CPed *pPed)
                 // Each case tests the seat and the flag in an `if`, where Android computes the bool: the original's
                 // line table has the seat's load, the flag's and the branch on one line (TaskCar.cpp:5072:39, :73 and
                 // :20), and the condition starts too far left to be an assignment's right-hand side.
-                // FAKEMATCH (#983): Android sets the door unconditionally; only the door in an else lets cl jump from
+                // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #983).
+                // Android sets the door unconditionally; only the door in an else lets cl jump from
                 // each case straight to the force-out block, as the original does
                 switch (m_iTargetDoor)
                 {

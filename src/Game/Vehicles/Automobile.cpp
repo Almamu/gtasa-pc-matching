@@ -1381,31 +1381,32 @@ bool CAutomobile::SetUpWheelColModel(CColModel *pColModel)
     CMatrix matrix;
 
     matrix.Attach(RwFrameGetMatrix(m_aCarNodes[CAR_WHEEL_LF]), false);
-    // 0.5f first: libGTASA's multiplies are four columns into the argument (9141:39 to 9151:39; 9157:40 and 9160:40
-    // in the if)
-    pColData2->m_pSphereArray[0].Set(0.5f * pModelInfo->m_wheelScale, matrix.GetTranslate(), SURFACE_TYPE_RUBBER,
+    // 0.5f first through GetWheelScale: libGTASA's multiplies are at the `*` four columns into the argument (9141:39
+    // to 9151:39; 9157:40 and 9160:40 in the if), with no row of the member's own and libGTASA's line-0 rows for the
+    // rear scale's loads
+    pColData2->m_pSphereArray[0].Set(0.5f*pModelInfo->GetWheelScale(true), matrix.GetTranslate(), SURFACE_TYPE_RUBBER,
                                      COLPOINT_PIECETYPE_FRONTLEFTWHEEL, 255);
 
     matrix.Attach(RwFrameGetMatrix(m_aCarNodes[CAR_WHEEL_LR]), false);
-    pColData2->m_pSphereArray[1].Set(0.5f * pModelInfo->m_wheelScaleRear, matrix.GetTranslate(), SURFACE_TYPE_RUBBER,
+    pColData2->m_pSphereArray[1].Set(0.5f*pModelInfo->GetWheelScale(false), matrix.GetTranslate(), SURFACE_TYPE_RUBBER,
                                      COLPOINT_PIECETYPE_REARLEFTWHEEL, 255);
 
     matrix.Attach(RwFrameGetMatrix(m_aCarNodes[CAR_WHEEL_RF]), false);
-    pColData2->m_pSphereArray[2].Set(0.5f * pModelInfo->m_wheelScale, matrix.GetTranslate(), SURFACE_TYPE_RUBBER,
+    pColData2->m_pSphereArray[2].Set(0.5f*pModelInfo->GetWheelScale(true), matrix.GetTranslate(), SURFACE_TYPE_RUBBER,
                                      COLPOINT_PIECETYPE_FRONTRIGHTWHEEL, 255);
 
     matrix.Attach(RwFrameGetMatrix(m_aCarNodes[CAR_WHEEL_RR]), false);
-    pColData2->m_pSphereArray[3].Set(0.5f * pModelInfo->m_wheelScaleRear, matrix.GetTranslate(), SURFACE_TYPE_RUBBER,
+    pColData2->m_pSphereArray[3].Set(0.5f*pModelInfo->GetWheelScale(false), matrix.GetTranslate(), SURFACE_TYPE_RUBBER,
                                      COLPOINT_PIECETYPE_REARRIGHTWHEEL, 255);
 
     if (m_aCarNodes[CAR_WHEEL_LM] && m_aCarNodes[CAR_WHEEL_RM])
     {
         matrix.Attach(RwFrameGetMatrix(m_aCarNodes[CAR_WHEEL_LM]), false);
-        pColData2->m_pSphereArray[4].Set(0.5f * pModelInfo->m_wheelScaleRear, matrix.GetTranslate(),
+        pColData2->m_pSphereArray[4].Set(0.5f*pModelInfo->GetWheelScale(false), matrix.GetTranslate(),
                                          SURFACE_TYPE_RUBBER, COLPOINT_PIECETYPE_REARLEFTWHEEL, 255);
 
         matrix.Attach(RwFrameGetMatrix(m_aCarNodes[CAR_WHEEL_RM]), false);
-        pColData2->m_pSphereArray[5].Set(0.5f * pModelInfo->m_wheelScaleRear, matrix.GetTranslate(),
+        pColData2->m_pSphereArray[5].Set(0.5f*pModelInfo->GetWheelScale(false), matrix.GetTranslate(),
                                          SURFACE_TYPE_RUBBER, COLPOINT_PIECETYPE_REARRIGHTWHEEL, 255);
 
         pColData2->m_nNoOfSpheres = 6;
@@ -2485,7 +2486,8 @@ void CAutomobile::SetupSuspensionLines()
                 // Android has fMinMult first and fMaxMult = 1.0f - fMinMult. The original's fxch after the fsub needs a
                 // third value on the x87 stack besides the two multipliers: the product's common-subexpression
                 // temporary, which only the product written twice makes (`x87 node ... tv -> stack` ahead of both)
-                // FAKEMATCH (#3818): libGTASA's DWARF declares fMinMult (737, its initialiser's row) before fMaxMult
+                // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3818).
+                // libGTASA's DWARF declares fMinMult (737, its initialiser's row) before fMaxMult
                 // (738); in that order cl 13 is 256 bytes off from +3cd
                 float fMaxMult = 1.0f - (nLine + 1) * 0.2f;
                 float fMinMult = (nLine + 1) * 0.2f;
@@ -3831,7 +3833,8 @@ void CAutomobile::ProcessSwingingDoor(int32 index, eDoors DoorID)
         {
             CMatrix matrix(RwFrameGetMatrix(m_aCarNodes[index]), false);
             CVector posn(matrix.GetTranslate());
-            // FAKEMATCH (#1640): Android's {0.0f, 0.0f, 0.0f} gives the same three stores, but the last DotProduct then
+            // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #1640).
+            // Android's {0.0f, 0.0f, 0.0f} gives the same three stores, but the last DotProduct then
             // loads m_vecMoveSpeed.x after the forward vector's x, where the original loads it first
             float orien[3];
             orien[0] = 0.0f;
@@ -5981,7 +5984,8 @@ void CAutomobile::ProcessSuspension()
     if (fRoll != -1111.1f)
     {
         CVector vecTempRight = CrossProduct(GetMatrix().GetForward(), CVector(0.0f, 0.0f, 1.0f));
-        // FAKEMATCH (#1985): stands in for Android's `DotProduct(GetMatrix().GetRight(), vecTempRight)`, written out as an
+        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #1985).
+        // stands in for Android's `DotProduct(GetMatrix().GetRight(), vecTempRight)`, written out as an
         // inlined call's expansion (its two references in a block of their own) without the parentheses round Vector.h's
         // return: with them the rhino's wheel loop loads aWheelRatios[i] before m_fLineLength[i] in -aWheelRatios[i] *
         // m_fLineLength[i], where the original loads the member first; an unbracketed inline of its own would leave a copy

@@ -954,8 +954,7 @@ D3D9Image32GetFromD3D9Raster(RwImage *image, RwRaster *raster)
    and height (symbol 14, the eleventh tracked) the fresh 19 after the ten freed numbers. Height loads first only with
    a range below 10, i.e. as the third or fourth tracked symbol (8 or 9). The helper's locals reordered (height first,
    the pointers first, i and the flag first, x and y first) leave the same 2. */
-/* Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2547). */
-/* A helper with no evidence the original had it. An inlined helper leaves no symbol in the SDK
+/* FAKEMATCH (#2547): a helper with no evidence the original had it. An inlined helper leaves no symbol in the SDK
    object, and libGTASA's driver is OpenGL, with no CU for this file; its texture readers have nothing like it (solo97,
    2026-11-15) */
 static __inline RwInt32

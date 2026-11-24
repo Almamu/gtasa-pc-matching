@@ -2873,7 +2873,8 @@ _rxD3D9VideoMemoryRasterListRestore(void)
             case rwRASTERTYPECAMERATEXTURE:
                 if (rasExt->texture == NULL)
                 {
-                    /* FAKEMATCH (#2670): the RwInt16 cast keeps the mipmap flag as the shifted format's sign bit
+                    /* Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2670). */
+                    /* the RwInt16 cast keeps the mipmap flag as the shifted format's sign bit
                        (the SDK revision's count and VC6 code fit it: a hint, not evidence, see above) */
                     const RwUInt32 levels = ((RwInt16)RwRasterGetFormat(raster) & rwRASTERFORMATMIPMAP) ? 0 : 1;
 

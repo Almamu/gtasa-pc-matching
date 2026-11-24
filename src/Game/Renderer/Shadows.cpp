@@ -715,7 +715,8 @@ void CShadows::StoreRealTimeShadow(CPhysical *pPhysical, float ShadowDisplacemen
 
         CalcPedShadowValues(dir, &ShadowFrontX, &ShadowFrontY, &ShadowSideX, &ShadowSideY,
                             &ShadowDisplacementX, &ShadowDisplacementY);
-        // FAKEMATCH (#3818): libGTASA's row 1336 has no bracket here (its multiply at 39, 23 columns after the `-=` at
+        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3818).
+        // libGTASA's row 1336 has no bracket here (its multiply at 39, 23 columns after the `-=` at
         // 16, as on the y line's 1337, and as Android writes it); without it cl 13 gives 9 other bytes
         ShadowPos.x -= (ShadowDisplacementX * 2.5f);
         ShadowPos.y -= ShadowDisplacementY * 2.5f;
@@ -798,7 +799,8 @@ void CShadows::SetRenderModeForShadowType(UInt8 ShadowType)
 
 // One corner of a quad on the water: U and V are worked out first, each with its own copy of the corner's offset from
 // the shadow's centre.
-// FAKEMATCH (#2834): U's functional cast `float(... + 1.0f) * 0.5f` is invented. U needs no bracket node (#615) between
+// Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2834).
+// U's functional cast `float(... + 1.0f) * 0.5f` is invented. U needs no bracket node (#615) between
 // its `+ 1.0f` and its `* 0.5f`, in all four corners: `(... + 1.0f) * 0.5f`, the C-style cast, a unary plus, U split in
 // two statements or in a block, `/ 2.0f` and 288 bracket shapes of U all keep it. A by-value inline halving it leaves
 // none either, but the original has no copy of one. The water pass is PC-only, so libGTASA has no rows for it either way.
@@ -826,7 +828,8 @@ void CShadows::RenderStoredShadows(bool renderAdditive)
     CVector ShadowPos;
     CColPoint TestColPoint;
     UInt8 lightingMult;
-    // FAKEMATCH (#2834): libGTASA's DWARF declares MaxDeltaX and MaxDeltaY inside the RenderShadowNum block (lines
+    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2834).
+    // libGTASA's DWARF declares MaxDeltaX and MaxDeltaY inside the RenderShadowNum block (lines
     // 1659/1660), and this contradicts it. Declared here they leave two locals-class symbols fewer ahead of the first
     // water corner, which gives its V dot product the original's term order. Dropping TestColPoint (DWARF line 1573,
     // function scope) does the same; that would remove a local the DWARF lists, so the scope move is kept.
@@ -1204,7 +1207,8 @@ void CShadows::CastRealTimeShadowSectorList(CPtrList &list, float XMin, float YM
     }
 }
 
-// (last2, 2026-11-15) MATCHED, with ten redundant brackets that only set C2's late-temporary numbers (FAKEMATCH #2735;
+// (last2, 2026-11-15) MATCHED, with ten redundant brackets that only set C2's late-temporary numbers (#2735: accepted
+// as readable 2026-11-24 but for the plane-z loop's nest of four, still FAKEMATCH;
 // rank arithmetic of #2727, tvhook): ForwardTX's and SideTX's right-hand sides (+1 each to the function walk ahead of the
 // plane read, so the plane's array pointer [tv+0] ranks above Tri*10's temp), the first product of the first two
 // closing cuts' Distance (+1 each after it, so the edges' net shift stays 0 mod 4), four in the plane-z loop (52
@@ -1470,7 +1474,7 @@ void CShadows::CastShadowEntityXY(CEntity *pEntity, float XMin, float YMin, floa
                                                     InOrOut = INOROUT_OUT;
                                                 }
                                             }
-                                            // FAKEMATCH (#2735): the brackets round the first product
+                                            // the brackets round the first product order the loads
                                             Distance =
                                                 ((pFromList[0].x - Vtx1.x) * DeltaY) - (pFromList[0].y - Vtx1.y) * DeltaX;
                                             if ((Distance > 0.0f && InOrOut == INOROUT_OUT) ||
@@ -1577,7 +1581,7 @@ void CShadows::CastShadowEntityXY(CEntity *pEntity, float XMin, float YMin, floa
                                                     InOrOut = INOROUT_OUT;
                                                 }
                                             }
-                                            // FAKEMATCH (#2735): the brackets round the first product
+                                            // the brackets round the first product order the loads
                                             Distance =
                                                 ((pFromList[0].x - Vtx2.x) * DeltaY) - (pFromList[0].y - Vtx2.y) * DeltaX;
                                             if ((Distance > 0.0f && InOrOut == INOROUT_OUT) ||
@@ -1593,7 +1597,7 @@ void CShadows::CastShadowEntityXY(CEntity *pEntity, float XMin, float YMin, floa
                                                 pToTexture[PointsOnToList].y =
                                                     pFromTexture[0].y * Interp +
                                                     pFromTexture[PointsOnFromList - 1].y * (1.0f - Interp);
-                                                // FAKEMATCH (#2735): the brackets round the x line's first product and the y line's second
+                                                // the brackets round the x line's first product and the y line's second order the loads
                                                 pToList[PointsOnToList].x =
                                                     (pFromList[0].x * Interp) +
                                                     pFromList[PointsOnFromList - 1].x * (1.0f - Interp);

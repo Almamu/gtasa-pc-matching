@@ -661,7 +661,7 @@ void CPlane::ProcessFlyingCarStuff()
             }
         }
 
-        m_fEngineSpeed += (fDesEngineSpeed - m_fEngineSpeed) * CTimer::GetTimeStep() * PLANE_ROC_PROP_SPEED;
+        m_fEngineSpeed += (fDesEngineSpeed - m_fEngineSpeed)*PLANE_ROC_PROP_SPEED*CTimer::GetTimeStep();
 
         if (m_nVehicleFlags.bIsDrowning)
         {
@@ -1183,7 +1183,8 @@ void CPlane::PreRender()
     {
         if (m_aCarNodes[nCompStatic])
         {
-            // FAKEMATCH (#2371): the bracket adds the C2 temporary that orders the hydraulics test's loads
+            // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2371).
+            // the bracket adds the C2 temporary that orders the hydraulics test's loads
             SetComponentRotation(m_aCarNodes[nCompStatic], ROT_AXIS_Y, (fRotationDirn * m_fPropellerAngle) * 2.0f,
                                  true);
 

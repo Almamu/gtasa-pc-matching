@@ -2195,7 +2195,8 @@ bool CCollision::TestLineSphere(const CColLine &line, const CColSphere &sphere)
     float fDistance = DotProduct(vecDirection, vec);
 
     float b = -2.0f * fDistance;
-    // FAKEMATCH (#3489): fMagSqr isn't in libGTASA's DWARF; Android squares fMagnitude in d's expression (171 bytes
+    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3489).
+    // fMagSqr isn't in libGTASA's DWARF; Android squares fMagnitude in d's expression (171 bytes
     // differ)
     float fMagSqr = CMaths::Sqr(fMagnitude);
     float c = sphere.m_vecCentre.MagnitudeSqr() + line.m_vecStart.MagnitudeSqr() -
@@ -2603,7 +2604,7 @@ void CCollision::RemoveTrianglePlanes(CColModel *pModel)
 // sections' and the second model's triangle tests read m_pTrianglePlaneArray, not pPlanesB. The first disk loop has a
 // counter of its own (with `i` the disk loops address pDiskArray[i] as [base + index] where the original has
 // [index + base]), the wheel test reads its 0.35 from a constant (a literal loads the radius first), and the wheel
-// offsets bracket their three products (FAKEMATCH #2344). The parentheses round TestSphereBox's sums give the inlined
+// offsets bracket their products (was FAKEMATCH #2344). The parentheses round TestSphereBox's sums give the inlined
 // copies' load order; the B-spheres copy's z sum also depends on how many C2 temporaries come before it (the order of
 // its two pointer temporaries goes by their numbers mod 4): the three in GetNormal's DecompressNormalFloat calls, plus
 // the products' and the wheel test's brackets, give the original's. Whether the callees' bodies
@@ -2874,7 +2875,8 @@ int32 CCollision::ProcessColModels(const CMatrix &matA, CColModel &colModelA, co
         CVector vecTempColPt, vecTempColNorm;
         float fWheelOffsetCalc;
 
-        // FAKEMATCH (#2443): the DWARF has no k, and the line's columns are `i = 0`'s; with i, an earlier fadd takes
+        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2443).
+        // the DWARF has no k, and the line's columns are `i = 0`'s; with i, an earlier fadd takes
         // its operands the other way round
         for (int32 k = 0; k < pColDataA->m_nNoOfDisks; k++)
             pColDataA->m_pDiskArray[k].m_vecCentre.z = aLineRatios[k];
@@ -2910,7 +2912,8 @@ int32 CCollision::ProcessColModels(const CMatrix &matA, CColModel &colModelA, co
 
                         vecTempColPt.y -= pColDataA->m_pDiskArray[i].m_vecCentre.y;
                         vecTempColPt.x -= pColDataA->m_pDiskArray[i].m_vecCentre.x;
-                        // FAKEMATCH (#2344): Android has no brackets on these products, and libGTASA's columns rule
+                        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2344).
+                        // Android has no brackets on these products, and libGTASA's columns rule
                         // them out; they only renumber C2 temporaries. (pads3, 2026-11-19) Two are the fewest now (it
                         // had these two and all three in the second copy): any two of the six but the same product in
                         // both copies match, as do some sets of three and five; none, one or the same pair differ

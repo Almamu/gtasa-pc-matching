@@ -1146,7 +1146,8 @@ void CMenuManager::PrintMap()
             NEW_MAP_SCALE -= ScreenPos.x - (MAP_OFFSET_X + 140.0f);
         else if (ScreenPos.y > MAP_OFFSET_Y + 140.0f)
             NEW_MAP_SCALE -= ScreenPos.y - (MAP_OFFSET_Y + 140.0f);
-        // FAKEMATCH (#2970): the two redundant (MAP_OFFSET_ - 140.0f) brackets are 2 of the late temps the section test needs
+        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2970).
+        // the two redundant (MAP_OFFSET_ - 140.0f) brackets are 2 of the late temps the section test needs
         else if (ScreenPos.x < MAP_OFFSET_X - 140.0f)
             NEW_MAP_SCALE -= (MAP_OFFSET_X - 140.0f) - ScreenPos.x;
         else if (ScreenPos.y < MAP_OFFSET_Y - 140.0f)
@@ -1155,7 +1156,8 @@ void CMenuManager::PrintMap()
             NEW_MAP_SCALE = 70.0f;
     }
 
-    // FAKEMATCH (#2970): the brackets round the two scales and xxx's argument are 3 more of the section test's late temps
+    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2970).
+    // the brackets round the two scales and xxx's argument are 3 more of the section test's late temps
     float SECTION_SCALE = (NEW_MAP_SCALE / 6.0f);
     float SECTION_BLANK_SCALE = (NEW_MAP_SCALE / 5.0f);
 
@@ -1246,7 +1248,8 @@ void CMenuManager::PrintMap()
         CRadar::DrawRadarGangOverlay(true);
         if (CTheZones::ZonesRevealed < 80)
         {
-            // FAKEMATCH (#2970): do-whiles for for loops (same bytes, 4 early temporaries fewer)
+            // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2970).
+            // do-whiles for for loops (same bytes, 4 early temporaries fewer)
             i = 0;
             do
             {
@@ -1322,7 +1325,8 @@ void CMenuManager::PrintMap()
 
                 Int32 y_position = StretchY(127.0f);
                 Int32 x_position = StretchX(160.0f);
-                // FAKEMATCH (#2970): a guarded do-while for the for loop (same bytes, early temporaries fewer)
+                // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2970).
+                // a guarded do-while for the for loop (same bytes, early temporaries fewer)
                 i = 0;
                 if (CRadar::MapLegendCounter > 0)
                 {

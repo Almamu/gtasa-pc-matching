@@ -351,7 +351,8 @@ bool CEventGunShot::TakesPriorityOver(const CEvent &otherEvent) const
             (otherGunShotEvent.m_pFiringEntity && otherGunShotEvent.m_pFiringEntity->GetType() == ENTITY_TYPE_PED)
                 ? ((CPed *)otherGunShotEvent.m_pFiringEntity)->IsPlayer()
                 : false;
-        // FAKEMATCH (#3464): contradicted: r15c gives libGTASA's code, and its epilogue on the test's row (881:16, the
+        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3464).
+        // contradicted: r15c gives libGTASA's code, and its epilogue on the test's row (881:16, the
         // `&&`), only with Android's `if (bIsPlayer && bIsOtherPlayer == false) return true; return false;`; this
         // form compiles to other code there. Kept for cl's sete, which none of 12 `&&` forms gives (#3403)
         if (bIsPlayer)
@@ -1292,7 +1293,8 @@ bool CEventPotentialWalkIntoPed::TakesPriorityOver(const CEvent &otherEvent) con
 }
 
 CEventVehicleHitAndRun::CEventVehicleHitAndRun(CPed *pKnockedDownPed, CVehicle *pInflictor)
-    : m_pKnockedDownPed(pKnockedDownPed),
+    : CEvent(),
+      m_pKnockedDownPed(pKnockedDownPed),
       m_pInflictor(pInflictor)
 {
     REGISTER_REFERENCE(m_pInflictor, (CEntity **)&m_pInflictor);
@@ -1406,7 +1408,8 @@ bool CEventSexyPed::AffectsPed(CPed *pPed) const
 }
 
 CEventSexyVehicle::CEventSexyVehicle(CVehicle *pSexyVehicle)
-    : m_pSexyVehicle(pSexyVehicle)
+    : CEvent(),
+      m_pSexyVehicle(pSexyVehicle)
 {
     if (m_pSexyVehicle)
         REGISTER_REFERENCE(m_pSexyVehicle, (CEntity **)&m_pSexyVehicle);
@@ -1426,7 +1429,8 @@ bool CEventSexyVehicle::AffectsPed(CPed *pPed) const
 }
 
 CEventPedToChase::CEventPedToChase(CPed *pPedToChase)
-    : m_pPedToChase(pPedToChase)
+    : CEvent(),
+      m_pPedToChase(pPedToChase)
 {
     if (m_pPedToChase)
         REGISTER_REFERENCE(m_pPedToChase, (CEntity **)&m_pPedToChase);
@@ -1446,7 +1450,8 @@ bool CEventPedToChase::AffectsPed(CPed *pPed) const
 }
 
 CEventPedToFlee::CEventPedToFlee(CPed *pPedToFlee)
-    : m_pPedToFlee(pPedToFlee)
+    : CEvent(),
+      m_pPedToFlee(pPedToFlee)
 {
     if (m_pPedToFlee)
         REGISTER_REFERENCE(m_pPedToFlee, (CEntity **)&m_pPedToFlee);
@@ -1539,7 +1544,8 @@ bool CEventAttractor::AffectsPed(CPed *pPed) const
 }
 
 CEventVehicleToSteal::CEventVehicleToSteal(CVehicle *pVehicle)
-    : m_pVehicle(pVehicle)
+    : CEvent(),
+      m_pVehicle(pVehicle)
 {
     if (m_pVehicle)
         REGISTER_REFERENCE(m_pVehicle, (CEntity **)&m_pVehicle);
@@ -1601,7 +1607,8 @@ bool CEventAcquaintancePed::TakesPriorityOver(const CEvent &otherEvent) const
         const bool bIsOtherPlayer = otherAcquaintanceEvent.m_pAcquaintancePed
                                         ? otherAcquaintanceEvent.m_pAcquaintancePed->IsPlayer()
                                         : false;
-        // FAKEMATCH (#3464): contradicted, as in CEventGunShot's: r15c gives libGTASA's code (epilogue on 4826:16, the
+        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3464).
+        // contradicted, as in CEventGunShot's: r15c gives libGTASA's code (epilogue on 4826:16, the
         // `&&`) only with Android's `if (bIsPlayer && bIsOtherPlayer == false) return true; return false;`. Kept for
         // cl's sete
         if (bIsPlayer)
@@ -2078,7 +2085,8 @@ CEventInAir::~CEventInAir()
 }
 
 CEventVehicleDied::CEventVehicleDied(CVehicle *pDeadVehicle)
-    : m_pDeadVehicle(pDeadVehicle),
+    : CEvent(),
+      m_pDeadVehicle(pDeadVehicle),
       m_bLeavingVehicle(false)
 {
     REGISTER_REFERENCE(m_pDeadVehicle, (CEntity **)&m_pDeadVehicle);
@@ -2279,7 +2287,8 @@ bool CEventPotentialWalkIntoBuilding::AffectsPed(CPed *pPed) const
 }
 
 CEventHitByWaterCannon::CEventHitByWaterCannon(const CVector &vPos, const CVector &vVel)
-    : m_vPos(vPos),
+    : CEvent(),
+      m_vPos(vPos),
       m_vVel(vVel)
 {
 }
@@ -2325,7 +2334,8 @@ bool CEventInWater::TakesPriorityOver(const CEvent &otherEvent) const
 }
 
 CEventStuckInAir::CEventStuckInAir(CPed *pPed)
-    : m_pPed(pPed)
+    : CEvent(),
+      m_pPed(pPed)
 {
     if (m_pPed)
         REGISTER_REFERENCE(m_pPed, (CEntity **)&m_pPed);
@@ -2499,7 +2509,8 @@ CEntity *CEventGotKnockedOverByCar::GetSourceEntity() const
 }
 
 CEventCarUpsideDown::CEventCarUpsideDown(CVehicle *pVehicle)
-    : m_pVehicle(pVehicle)
+    : CEvent(),
+      m_pVehicle(pVehicle)
 {
     if (m_pVehicle)
         REGISTER_REFERENCE(m_pVehicle, (CEntity **)&m_pVehicle);
@@ -2594,7 +2605,8 @@ CEventSeenPanickedPed::~CEventSeenPanickedPed()
 }
 
 CEventAreaCodes::CEventAreaCodes(CPed *pTargetPed)
-    : m_pTargetPed(pTargetPed)
+    : CEvent(),
+      m_pTargetPed(pTargetPed)
 {
     if (m_pTargetPed)
         REGISTER_REFERENCE(m_pTargetPed, (CEntity **)&m_pTargetPed);
