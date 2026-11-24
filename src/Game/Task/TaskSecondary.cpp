@@ -425,6 +425,7 @@ CTaskSimpleHoldEntity::CTaskSimpleHoldEntity(CEntity *pEntity, const CVector *pV
                                              uint8 nOrientateFlags, CAnimBlock *pAnimBlock,
                                              CAnimBlendHierarchy *pAnimHierarchy, int32 nFlags)
     : CTaskSimple(),
+      m_bIsFinished(false),
       m_pHoldEntity(pEntity),
       m_vecAttachOffset(0.0f, 0.0f, 0.0f),
       m_nBoneId(nBone),
@@ -432,10 +433,9 @@ CTaskSimpleHoldEntity::CTaskSimpleHoldEntity(CEntity *pEntity, const CVector *pV
       m_fHeadingOffset(0.0f),
       m_nAnimId(ANIM_STD_NUM),
       m_nAnimGroup(ANIM_STD_PED),
-      m_bIsFinished(false),
+      m_pAnim(NULL),
       m_bIsFirstTime(true),
-      m_bDontDropWhenAnimDone(false),
-      m_pAnim(NULL)
+      m_bDontDropWhenAnimDone(false)
 {
     if (pVecOffset)
         m_vecAttachOffset = *pVecOffset;

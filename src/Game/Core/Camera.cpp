@@ -11175,10 +11175,16 @@ void CCam::Process_FollowPed_SA(const CVector &ThisCamsTarget, float TargetOrien
 
     GetVectorsReadyForRW();
 
-    // still Camera.h's inline, which the original has no copy of (#3901): written out here and below, as the file's other
-    // calls are, a Magnitude at +754 sums its three squares in another order (19 bytes; the same with the inline's
-    // `if` written out at both, and with 1 to 4 more locals): what the original had here isn't known
-    TheCamera.SetCamDirectlyBehind(false);
+    // FAKEMATCH (#3901): stands in for TheCamera.SetCamDirectlyBehind(false), here and below, written out as the
+    // inline's expansion (its `this` as a local, its test on the argument), as the original has no copy of the inline.
+    // Written as the file's other sites are, a Magnitude at +754 sums its three squares in another order (19 bytes)
+    {
+        CCamera *pCam = &TheCamera;
+        bool bCamBehind = false;
+        pCam->m_bCamDirectlyBehind = bCamBehind;
+        if (!bCamBehind)
+            pCam->m_bCamDirectlyInFront = false;
+    }
 
     Source = vecTargetCoords - fCamDistance * Front;
 
@@ -11222,8 +11228,14 @@ void CCam::Process_FollowPed_SA(const CVector &ThisCamsTarget, float TargetOrien
         VecTrunc(&Source, 4);
     }
 
-    // still the inline (above)
-    TheCamera.SetCamDirectlyBehind(false);
+    // FAKEMATCH (#3901): SetCamDirectlyBehind(false) written out (above)
+    {
+        CCamera *pCam = &TheCamera;
+        bool bCamBehind = false;
+        pCam->m_bCamDirectlyBehind = bCamBehind;
+        if (!bCamBehind)
+            pCam->m_bCamDirectlyInFront = false;
+    }
 
     VecTrunc(&Source, 4);
 
@@ -15010,3 +15022,37 @@ void CCamera::Process()
     else
         CWeather::UnderWaterness = 0.0f;
 }
+
+// FAKEMATCH (#4010): the movie tool's 26 names, which a header's unread `static char *[26]` table points to (its three
+// copies in .data, this file's, Game.cpp's or General.cpp's and Main.cpp's or LoadMonitor.cpp's, are in asm/data). They
+// stand in for the table's string literals, which the original has right after this file's own .rdata constants (at
+// 862f98, the last name first): defined here, at the end of the file, they come out there and cost the count-fragile
+// functions above nothing, where the table at the top would cost them about 28 symbols. Each is its own array, as cl
+// aligns an object of 64 bytes or more to 8. Real names unknown: each named from its string (was aSelected and so on,
+// gszMovieToolGoto was aGoto_0)
+extern const char gszMovieToolSelected[] = "Selected";
+extern const char gszMovieToolAction[] = "Action";
+extern const char gszMovieToolEnd[] = "END";
+extern const char gszMovieToolPlayMovie[] = "Play Movie";
+extern const char gszMovieToolLoadMovie[] = "Load Movie";
+extern const char gszMovieToolSaveMovie[] = "Save Movie";
+extern const char gszMovieToolSelectCameraMode[] = "Select Camera Mode";
+extern const char gszMovieToolSetCameraTarget[] = "Set Camera Target";
+extern const char gszMovieToolPositionCamera[] = "Position Camera";
+extern const char gszMovieToolWait[] = "Wait";
+extern const char gszMovieToolFlee[] = "Flee";
+extern const char gszMovieToolKill[] = "Kill";
+extern const char gszMovieToolGetOutCar[] = "Get Out Car";
+extern const char gszMovieToolGetInCar[] = "Get In Car";
+extern const char gszMovieToolGotoWait[] = "Goto (wait)";
+extern const char gszMovieToolGoto[] = "Goto";
+extern const char gszMovieToolGiveWeapon[] = "Give Weapon";
+extern const char gszMovieToolDeleteVehicle[] = "Delete Vehicle";
+extern const char gszMovieToolSelectVehicle[] = "Select Vehicle";
+extern const char gszMovieToolMoveVehicle[] = "Move Vehicle";
+extern const char gszMovieToolNewVehicle[] = "New Vehicle";
+extern const char gszMovieToolDeleteActor[] = "Delete Actor";
+extern const char gszMovieToolSelectActor[] = "Select Actor";
+extern const char gszMovieToolMoveActor[] = "Move Actor";
+extern const char gszMovieToolNewActor[] = "New Actor";
+extern const char gszMovieToolDoNothing[] = "do-nothing";

@@ -719,6 +719,8 @@ bool CGarage::RestoreCarsForThisImpoundingGarage(CStoredCar *aStoredCars)
     {
         if (aStoredCars[C].ModelIndex)
         {
+            CVector Offset;  // unused: libGTASA's DWARF declares it here, with no location
+
             pVehicle = aStoredCars[C].RestoreCar();
 
             if (pVehicle)

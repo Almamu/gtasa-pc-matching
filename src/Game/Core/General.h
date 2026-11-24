@@ -37,10 +37,13 @@ public:
     }
     // Android's form, with PC's multiply. CPostEffects::HeatHazeFXInit's hpS needs it (#40): this used to subtract
     // num * (min - max) from min, which every caller accepted before also matches with
+    // The return's order is libGTASA's general.h:145: the conversion at :16, the multiply at :21 and (max - min) at
+    // :23/:28 put the cast first and `+ min` after it, as in the float overload. An exact r15c splice gives every
+    // column; `min + (int32)(...)` puts them 6 later, and dropping the cast makes the add a float one.
     static int32 GetRandomNumberInRange(int32 min, int32 max)
     {
         float num = GetRandomNumber16() * (1.0f / 32768.0f);
-        return min + (int32)(num * (max - min));
+        return (int32)(num * (max - min)) + min;
     }
     static float GetAngleBetweenPoints(float fX1, float fY1, float fX2, float fY2);
     static float GetRadianAngleBetweenPoints(float fX1, float fY1, float fX2, float fY2);

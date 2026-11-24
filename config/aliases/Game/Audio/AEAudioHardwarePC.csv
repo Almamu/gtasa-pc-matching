@@ -21,7 +21,6 @@ name,label
 ?InitialiseEAX@CAEAudioHardware@@AAEXXZ,sub_4d8490
 ?EAXPROPERTYID_EAX40_FXSlot0@@3U_GUID@@B,unk_85efdc
 ?userTracksStuff@@3VCUserTracksStuff@@A,userTracksStuff
-_GUID_NULL,unk_859150
 __real@00000000,fZero
 __real@38800200,unk_85f078
 __real@3c23d70a,unk_858c58

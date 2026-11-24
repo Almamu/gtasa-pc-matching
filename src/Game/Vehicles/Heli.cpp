@@ -1064,6 +1064,8 @@ void CHeli::BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene)
 
     TheCamera.CamShake(0.4f, GetPosition().x, GetPosition().y, GetPosition().z);
 
+    CVector Temp;  // unused: libGTASA's DWARF declares it here, with no location
+
     KillPedsInVehicle();
 
     m_nVehicleFlags.bEngineOn = false;

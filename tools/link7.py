@@ -157,6 +157,13 @@ RENDERWARE = "RENDERWARE"
 # LINK writes the name and its padding there itself, and asm/'s copy only put 7 bytes ahead of RenderWare's .rdata)
 SKIPPED = ("build/obj/import-thunks.obj", "build/obj/00858378.obj", "build/obj/008a1fa4_unk_8a1fa4.obj",
            "build/obj/008a5a4c.obj", "build/obj/00884c39_aC_1.obj")
+# what's left in asm/ of the original's /DEBUG, zeroed after the link: 858380's 0x1c zeros are the debug directory,
+# which LINK puts first in the .rdata group, and 88df44's 0x6c the CodeView record (RSDS, a GUID, the age and an
+# 80-character PDB path: the 0x69 bytes the cracked exe's moved debug directory gives, and its padding), which LINK
+# puts in .rdata$debug, between the .rdata group and .rdata$r. LINK 7.0 with /DEBUG and MSOBJ10.DLL puts them there
+# (dat2, #3736). 858380's object is the first on the command line, so it's in place as it is; 88df44's is given to
+# LINK as a section of that name, as the asm/ file's .rdata would put it ahead of RenderWare's
+DEBUG_SECTIONS = {"build/obj/0088df44.obj": ".rdata$debug"}
 WEAK_EXTERNAL, SEARCH_ALIAS, ABSOLUTE = 105, 3, -1
 # HASP4's functions, asm/'s objects of 401000-403d60 (placed_aliases)
 HASP4 = re.compile(r"build/obj/0040[1-3][0-9a-f]{3}_")
@@ -352,12 +359,28 @@ def write_weak(path, aliases, absolutes):
         f.write(struct.pack("<HHIIIHH", 0x14c, 0, 0, 20, count, 0, 0) + symbols + strings)
 
 
+def renamed_object(path, name):
+    """A copy of an asm/ object of one data section, under another section name (a long one, in the string table)."""
+    obj = coff.Object(os.path.join(ROOT, path))
+    (section,) = [s for s in obj.sections if s["name"] in (".rdata", ".data")]
+    length = struct.unpack_from("<I", obj.data, obj.strings)[0]
+    obj.data[section["header"] : section["header"] + 8] = f"/{length + len(obj.extra)}".encode().ljust(8, b"\0")
+    obj.extra += name.encode() + b"\0"
+    folder = os.path.join(OUT, "asm")
+    os.makedirs(folder, exist_ok=True)
+    output = os.path.join(folder, os.path.basename(path))
+    obj.save(output)
+    return output
+
+
 def raw_object(path, emulate, owned, addresses, compiled=None):
     """What LINK is given for an input of the reference link; compiled has the non-matching build's objects of cl's
     by stem, when it's that link."""
     base = os.path.basename(path)
     if path == os.path.relpath(build.RESOURCE_OBJECT, ROOT).replace(os.sep, "/"):
         return os.path.join(build.RESOURCE_FOLDER, "gta_sa.res")
+    if path in DEBUG_SECTIONS:
+        return renamed_object(path, DEBUG_SECTIONS[path])
     if not path.startswith("build/src/"):
         return os.path.join(ROOT, path)
     stem = base.split(".")[0]

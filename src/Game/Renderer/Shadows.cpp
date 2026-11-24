@@ -798,14 +798,14 @@ void CShadows::SetRenderModeForShadowType(UInt8 ShadowType)
 
 // One corner of a quad on the water: U and V are worked out first, each with its own copy of the corner's offset from
 // the shadow's centre.
-// FAKEMATCH (#2834): H is invented. U needs no bracket node (#615) between its `+ 1.0f` and its `* 0.5f`, in all four
-// corners, and only a by-value inline leaves none: `(... + 1.0f) * 0.5f`, U split in two statements, `/ 2.0f` and 288
-// bracket shapes of U all keep it. The water pass is PC-only, so libGTASA has no rows for it either way.
-static inline float H(float v) { return v * 0.5f; }
+// FAKEMATCH (#2834): U's functional cast `float(... + 1.0f) * 0.5f` is invented. U needs no bracket node (#615) between
+// its `+ 1.0f` and its `* 0.5f`, in all four corners: `(... + 1.0f) * 0.5f`, the C-style cast, a unary plus, U split in
+// two statements or in a block, `/ 2.0f` and 288 bracket shapes of U all keep it. A by-value inline halving it leaves
+// none either, but the original has no copy of one. The water pass is PC-only, so libGTASA has no rows for it either way.
 
 #define WATER_SHADOW_VERTEX(N, VX, VY) \
     { \
-        float U = H(DotProduct(CVector((float)(VX), (float)(VY), 0.0f) - asShadowsStored[ShadowNum].Coors, CVector(asShadowsStored[ShadowNum].SideX, asShadowsStored[ShadowNum].SideY, 0.0f)) * (1.0f / SideSqr) + 1.0f); \
+        float U = float(DotProduct(CVector((float)(VX), (float)(VY), 0.0f) - asShadowsStored[ShadowNum].Coors, CVector(asShadowsStored[ShadowNum].SideX, asShadowsStored[ShadowNum].SideY, 0.0f)) * (1.0f / SideSqr) + 1.0f) * 0.5f; \
         float V = 0.5f - DotProduct(CVector((float)(VX), (float)(VY), 0.0f) - asShadowsStored[ShadowNum].Coors, CVector(asShadowsStored[ShadowNum].ForwardX, asShadowsStored[ShadowNum].ForwardY, 0.0f)) * (1.0f / ForwardSqr) * 0.5f; \
         RwIm3DVertexSetRGBA(&pVertex[N], asShadowsStored[ShadowNum].Red, asShadowsStored[ShadowNum].Green, \
                             asShadowsStored[ShadowNum].Blue, (UInt8)(asShadowsStored[ShadowNum].Brightness * 0.6f)); \
@@ -814,10 +814,11 @@ static inline float H(float v) { return v * 0.5f; }
         RwIm3DVertexSetPos(&pVertex[N], (float)(VX), (float)(VY), Z + 0.06f); \
     }
 
-// Matches (a70, 2026-11-16) with the two parts s70 found (#2831), both tagged under #2834: H round U in the water
-// corners, and MaxDeltaX/MaxDeltaY declared at function scope. Without them it was 750 bytes off, all of it order in the
-// four corners: cl 13's scheduler cut corner 0's region a node early (U's inner #615), and corner 0's V dot product took
-// its x term first (its y members' $T numbers came two locals-class symbols too high). The main pass is Android's.
+// Matches (a70, 2026-11-16) with the two parts s70 found (#2831), both tagged under #2834: U's functional cast in the
+// water corners (an invented inline H round U until 2026-11-24), and MaxDeltaX/MaxDeltaY declared at function scope.
+// Without them it was 750 bytes off, all of it order in the four corners: cl 13's scheduler cut corner 0's region a
+// node early (U's inner #615), and corner 0's V dot product took its x term first (its y members' $T numbers came two
+// locals-class symbols too high). The main pass is Android's.
 // PC has no skipDraw or useFullAlpha: renderAdditive isn't read, every shadow is drawn and the list is always emptied.
 // It adds a pass that draws each shadow stored OnWater onto the water's waves, in 2 by 2 quads
 void CShadows::RenderStoredShadows(bool renderAdditive)
