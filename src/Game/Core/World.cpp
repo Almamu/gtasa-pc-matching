@@ -1,3 +1,4 @@
+#include "../Peds/copped.h"
 #include "World.h"
 #include <stdio.h>
 #include "Debug.h"
@@ -37,7 +38,6 @@
 #include "../Objects/CutsceneObject.h"
 #include "../Objects/Object.h"
 #include "../Objects/ObjectData.h"
-#include "../Peds/copped.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedGroup.h"
 #include "../Peds/PedIntelligence.h"
@@ -580,26 +580,6 @@ void CWorld::RemoveEntityInsteadOfProcessingIt(CEntity *pEntityToRemove)
     }
 }
 
-void CWorld::HandleCollisionZoneChange(eLevelName OldZone, eLevelName NewZone)
-{
-}
-
-void CWorld::DoZoneTestForChaser(CPhysical *pPhysical)
-{
-}
-
-Int32 CWorld::FindPlayerSlotWithPedPointer(void *pPlayersPed)
-{
-    Int32 C;
-
-    for (C = 0; C < 2; C++)
-    {
-        if (Players[C].pPed == pPlayersPed)
-            return C;
-    }
-    return -1;
-}
-
 void CWorld::CallOffChaseForAreaSectorListVehicles(CPtrList &list, float MinX, float MinY, float MaxX, float MaxY,
                                                    float BiggerMinX, float BiggerMinY, float BiggerMaxX,
                                                    float BiggerMaxY)
@@ -731,6 +711,26 @@ void CWorld::CallOffChaseForAreaSectorListPeds(CPtrList &list, float MinX, float
             }
         }
     }
+}
+
+void CWorld::HandleCollisionZoneChange(eLevelName OldZone, eLevelName NewZone)
+{
+}
+
+void CWorld::DoZoneTestForChaser(CPhysical *pPhysical)
+{
+}
+
+Int32 CWorld::FindPlayerSlotWithPedPointer(void *pPlayersPed)
+{
+    Int32 C;
+
+    for (C = 0; C < 2; C++)
+    {
+        if (Players[C].pPed == pPlayersPed)
+            return C;
+    }
+    return -1;
 }
 
 Int32 CWorld::FindPlayerSlotWithRemoteVehiclePointer(void *pRemote)

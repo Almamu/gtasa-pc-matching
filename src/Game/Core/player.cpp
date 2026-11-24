@@ -77,42 +77,6 @@ CPlayerInfo::CPlayerInfo()
     m_nRequireParachuteTimer = 0;
 }
 
-void CPlayerInfo::StreamParachuteWeapon(bool bAllowParachute)
-{
-    if (CGameLogic::IsCoopGameGoingOn() && bAllowParachute)
-        return;
-
-    if (bAllowParachute)
-    {
-        if (pPed && pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle &&
-            (pPed->m_pMyVehicle->GetVehicleType() == VEHICLE_TYPE_PLANE ||
-             pPed->m_pMyVehicle->GetVehicleType() == VEHICLE_TYPE_HELI))
-        {
-            if (m_nRequireParachuteTimer > CTimer::GetTimeElapsedInMilliseconds())
-                m_nRequireParachuteTimer -= CTimer::GetTimeElapsedInMilliseconds();
-            else if (pPed->m_pMyVehicle->GetPosition().z - TheCamera.CalculateGroundHeight(0) >
-                     PLAYER_GET_PARACHUTE_HEIGHT)
-                m_nRequireParachuteTimer = 5000;
-            else
-                m_nRequireParachuteTimer = 0;
-        }
-
-        if (m_nRequireParachuteTimer > 0)
-        {
-            CStreaming::RequestModel(MODEL_GUN_PARA, STRFLAG_MISSION_REQUIRED);
-            m_bParachuteReferenced = true;
-            return;
-        }
-    }
-
-    if (m_bParachuteReferenced)
-    {
-        CStreaming::SetModelIsDeletable(MODEL_GUN_PARA);
-        m_bParachuteReferenced = false;
-        m_nRequireParachuteTimer = 0;
-    }
-}
-
 void CPlayerInfo::Clear()
 {
     pPed = NULL;
@@ -712,6 +676,42 @@ void CPlayerInfo::DeletePlayerSkin()
 void CPlayerInfo::AddHealth(Int32 Amount)
 {
     pPed->m_nHealth = MAX(pPed->m_nHealth, MIN(pPed->m_nHealth + Amount, (float)MaxHealth));
+}
+
+void CPlayerInfo::StreamParachuteWeapon(bool bAllowParachute)
+{
+    if (CGameLogic::IsCoopGameGoingOn() && bAllowParachute)
+        return;
+
+    if (bAllowParachute)
+    {
+        if (pPed && pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle &&
+            (pPed->m_pMyVehicle->GetVehicleType() == VEHICLE_TYPE_PLANE ||
+             pPed->m_pMyVehicle->GetVehicleType() == VEHICLE_TYPE_HELI))
+        {
+            if (m_nRequireParachuteTimer > CTimer::GetTimeElapsedInMilliseconds())
+                m_nRequireParachuteTimer -= CTimer::GetTimeElapsedInMilliseconds();
+            else if (pPed->m_pMyVehicle->GetPosition().z - TheCamera.CalculateGroundHeight(0) >
+                     PLAYER_GET_PARACHUTE_HEIGHT)
+                m_nRequireParachuteTimer = 5000;
+            else
+                m_nRequireParachuteTimer = 0;
+        }
+
+        if (m_nRequireParachuteTimer > 0)
+        {
+            CStreaming::RequestModel(MODEL_GUN_PARA, STRFLAG_MISSION_REQUIRED);
+            m_bParachuteReferenced = true;
+            return;
+        }
+    }
+
+    if (m_bParachuteReferenced)
+    {
+        CStreaming::SetModelIsDeletable(MODEL_GUN_PARA);
+        m_bParachuteReferenced = false;
+        m_nRequireParachuteTimer = 0;
+    }
 }
 
 void CPlayerInfo::GivePlayerParachute()

@@ -779,24 +779,6 @@ bool CTaskSimpleDuck::MakeAbortable(CPed *pPed, const int iPriority, const CEven
     }
 }
 
-bool CTaskSimpleDuck::AbortBecauseOfOtherDuck(CPed *pPed)
-{
-    if (m_pDuckAnim)
-    {
-        m_pDuckAnim->SetFinishCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
-        m_pDuckAnim = NULL;
-    }
-    if (m_pMoveAnim)
-    {
-        m_pMoveAnim->SetBlendDelta(-8.0f);
-        m_pMoveAnim->SetFinishCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
-        m_pMoveAnim = NULL;
-    }
-    m_bNeedToSetDuckFlag = true;
-    m_bIsFinished = true;
-    return true;
-}
-
 CTask *CTaskSimpleDuck::RestartTask(CPed *pPed)
 {
     if (m_bNeedToSetDuckFlag)
@@ -1550,6 +1532,24 @@ bool CTaskSimpleDuck::ProcessPed(CPed *pPed)
         m_bIsInControl = false;
 
     return false;
+}
+
+bool CTaskSimpleDuck::AbortBecauseOfOtherDuck(CPed *pPed)
+{
+    if (m_pDuckAnim)
+    {
+        m_pDuckAnim->SetFinishCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
+        m_pDuckAnim = NULL;
+    }
+    if (m_pMoveAnim)
+    {
+        m_pMoveAnim->SetBlendDelta(-8.0f);
+        m_pMoveAnim->SetFinishCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
+        m_pMoveAnim = NULL;
+    }
+    m_bNeedToSetDuckFlag = true;
+    m_bIsFinished = true;
+    return true;
 }
 
 bool CTaskSimpleDuckWhileShotsWhizzing::ProcessPed(CPed *pPed)

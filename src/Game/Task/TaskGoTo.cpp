@@ -1,3 +1,4 @@
+#include "../Core/Pad.h"
 #include "../Collision/ColSphere.h"
 #include <float.h>
 #include "TaskGoTo.h"
@@ -20,7 +21,6 @@
 #include "../Control/entryexits.h"
 #include "../Control/gamelogic.h"
 #include "../Core/General.h"
-#include "../Core/Pad.h"
 #include "../Core/SurfaceTable.h"
 #include "../Core/Timer.h"
 #include "../Core/Wanted.h"
@@ -3262,16 +3262,6 @@ CTask *CTaskComplexGoToAttractor::ControlSubTask(CPed *pPed)
     return m_pSubTask;
 }
 
-CTaskSimpleSlideToCoord::CTaskSimpleSlideToCoord(const CVector &vPos, const float fHeading, const float fSpeed)
-    : CTaskSimpleRunNamedAnim(),
-      m_vPos(vPos),
-      m_fHeading(fHeading),
-      m_fSpeed(fSpeed),
-      m_bRunningAnim(false),
-      m_bFirstTime(true)
-{
-}
-
 CTask *CTaskComplexGoToAttractor::CreateFirstSubTask(CPed *pPed)
 {
     // peds run to a shelter (it's raining)
@@ -3294,11 +3284,6 @@ CTask *CTaskComplexGoToAttractor::CreateFirstSubTask(CPed *pPed)
     return pSeq;
 }
 
-// set from CTaskSimpleGoTo's by its own dynamic initialiser (852860), into this file's .bss (c18db4), where TaskCar.cpp
-// and script8.cpp read it: the original's .rdata has no 0.5f for it, Android's text has the constant
-const float CTaskComplexGoToPointAnyMeans::ms_fTargetRadius = CTaskSimpleGoTo::ms_fTargetRadius;
-const float CTaskComplexGoToPointAnyMeans::ms_fOnFootDistance = 50.0f;
-
 CTaskComplexGoToPointAnyMeans::CTaskComplexGoToPointAnyMeans(const int iMoveState, const CVector &vTarget,
                                                              const float fTargetRadius, const int iDesiredCarModel)
     : CTaskComplex(),
@@ -3309,6 +3294,11 @@ CTaskComplexGoToPointAnyMeans::CTaskComplexGoToPointAnyMeans(const int iMoveStat
       m_iDesiredCarModel(iDesiredCarModel)
 {
 }
+
+// set from CTaskSimpleGoTo's by its own dynamic initialiser (852860), into this file's .bss (c18db4), where TaskCar.cpp
+// and script8.cpp read it: the original's .rdata has no 0.5f for it, Android's text has the constant
+const float CTaskComplexGoToPointAnyMeans::ms_fTargetRadius = CTaskSimpleGoTo::ms_fTargetRadius;
+const float CTaskComplexGoToPointAnyMeans::ms_fOnFootDistance = 50.0f;
 
 CTaskComplexGoToPointAnyMeans::CTaskComplexGoToPointAnyMeans(const int iMoveState, const CVector &vTarget,
                                                              CVehicle *pTargetVehicle, const float fTargetRadius,
@@ -3530,10 +3520,6 @@ float CTaskComplexTurnToFaceEntityOrCoord::ComputeTargetHeading(CPed *pPed) cons
     return fTargetHeading;
 }
 
-const float CTaskComplexFollowPatrolRoute::ms_fTargetRadius = 0.5f;
-const float CTaskComplexFollowPatrolRoute::ms_fSlowDownDistance = 5.0f;
-CPatrolRoute CTaskComplexFollowPatrolRoute::ms_patrolRoute;
-
 CTaskComplexFollowPatrolRoute::CTaskComplexFollowPatrolRoute(const int iMoveState, const CPatrolRoute &route,
                                                              const int iMode, const float fTargetRadius,
                                                              const float fSlowDownDistance)
@@ -3545,6 +3531,10 @@ CTaskComplexFollowPatrolRoute::CTaskComplexFollowPatrolRoute(const int iMoveStat
     m_pRoute = new CPatrolRoute;
     SetRoute(route, fTargetRadius, fSlowDownDistance, true);
 }
+
+const float CTaskComplexFollowPatrolRoute::ms_fTargetRadius = 0.5f;
+const float CTaskComplexFollowPatrolRoute::ms_fSlowDownDistance = 5.0f;
+CPatrolRoute CTaskComplexFollowPatrolRoute::ms_patrolRoute;
 
 CTaskComplexFollowPatrolRoute::~CTaskComplexFollowPatrolRoute()
 {
@@ -3803,12 +3793,6 @@ CTask *CTaskComplexFollowPatrolRoute::ControlSubTask(CPed *pPed)
     return m_pSubTask;
 }
 
-// the door offsets, in .data rather than folded into literals: static, as no pointer can reach them then, so cl
-// lets CreateFirstSubTask's m_target1 stores wait for the second target (the original's order and shared tail)
-static float offsetFromDoorHinge = 0.75f;
-static float offsetBeforeOpen = -0.5f;
-static float offsetGoingIn = 2.0f;
-
 CTaskComplexGotoDoorAndOpen::CTaskComplexGotoDoorAndOpen(CObject *pDoor)
     : m_pDoor(pDoor),
       m_bDoor(true),
@@ -3819,6 +3803,12 @@ CTaskComplexGotoDoorAndOpen::CTaskComplexGotoDoorAndOpen(CObject *pDoor)
     if (m_pDoor)
         REGISTER_REFERENCE(m_pDoor, (CEntity **)&m_pDoor);
 }
+
+// the door offsets, in .data rather than folded into literals: static, as no pointer can reach them then, so cl
+// lets CreateFirstSubTask's m_target1 stores wait for the second target (the original's order and shared tail)
+static float offsetFromDoorHinge = 0.75f;
+static float offsetBeforeOpen = -0.5f;
+static float offsetGoingIn = 2.0f;
 
 CTaskComplexGotoDoorAndOpen::CTaskComplexGotoDoorAndOpen(const CVector &target1, const CVector &target2)
     : m_pDoor(NULL),
@@ -4004,6 +3994,16 @@ void CTaskComplexUseEntryExit::UseEntryExit(CPed *pPed)
     CWorld::Remove(pPed);
     pPed->m_nFlags.bIsStaticWaitingForCollision = true;
     CWorld::Add(pPed);
+}
+
+CTaskSimpleSlideToCoord::CTaskSimpleSlideToCoord(const CVector &vPos, const float fHeading, const float fSpeed)
+    : CTaskSimpleRunNamedAnim(),
+      m_vPos(vPos),
+      m_fHeading(fHeading),
+      m_fSpeed(fSpeed),
+      m_bRunningAnim(false),
+      m_bFirstTime(true)
+{
 }
 
 const float CTaskSimpleSlideToCoord::ms_fPosAccuracy = 0.05f;

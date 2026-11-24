@@ -853,6 +853,131 @@ void VecTrunc(CVector *pV, int digits)
     pV->z = FTrunc(pV->z, digits);
 }
 
+void CCam::Init()
+{
+    gIdleCam.Reset(true);
+
+    Mode = MODE_FOLLOWPED;
+
+    Front = CVector(0.0f, 0.0f, -1.0f);
+    Up = CVector(0.0f, 0.0f, 1.0f);
+
+    Rotating = false;
+    m_iDoCollisionChecksOnFrameNum = 1;
+    m_iDoCollisionCheckEveryNumOfFrames = 9;
+    m_iFrameNumWereAt = 0;
+    m_bCollisionChecksOn = true;
+    m_fRealGroundDist = 0.0f;
+    BetaSpeed = 0.0f;
+    AlphaSpeed = 0.0f;
+
+    m_fCameraHeightMultiplier = 0.75f;
+    field_2c = 2.0f * PI / 180.0f;
+    Distance = 30.0f;
+    DistanceSpeed = 0.0f;
+    m_pLastCarEntered = NULL;
+    m_pLastPedLookedAt = NULL;
+    ResetStatics = true;
+    Beta = 0.0f;
+    m_fTilt = 0.0f;
+    m_fTiltSpeed = 0.0f;
+    m_bFixingBeta = false;
+    CA_MIN_DISTANCE = 0.0f;
+    CA_MAX_DISTANCE = 0.0f;
+
+    LookingBehind = false;
+    LookingLeft = false;
+    LookingRight = false;
+    m_fPlayerInFrontSyphonAngleOffSet = 20.0f * PI / 180.0f;
+    m_fSyphonModeTargetZOffSet = 0.5f;
+    m_fRadiusForDead = 1.5f;
+    DirectionWasLooking = LOOKING_FORWARD;
+    LookBehindCamWasInFront = false;
+    field_30 = 0.0f;
+    field_34 = 0.0f;
+    m_fCloseInPedHeightOffset = 0.0f;
+    m_fCloseInPedHeightOffsetSpeed = 0.0f;
+    m_fCloseInCarHeightOffset = 0.0f;
+    m_fCloseInCarHeightOffsetSpeed = 0.0f;
+    field_7c = 0.0f;
+    field_8c = 0.0f;
+    field_48 = 0.0f;
+    field_4c = 0.0f;
+    field_50 = 0.0f;
+    field_6c = 0.0f;
+
+    Beta_Targeting = 0.0f;
+    // PC stores Y_Targetting before X_Targetting
+    Y_Targetting = 0.0f;
+    X_Targetting = 0.0f;
+    CarWeAreFocussingOn = 0;
+    CarWeAreFocussingOnI = 0.0f;
+    m_fCamBumpedHorz = 1.0f;
+    m_fCamBumpedVert = 0.0f;
+    m_nCamBumpedTime = 0;
+
+    for (int i = 0; i < 4; i++)
+    {
+        m_aTargetHistoryPos[i] = CVector(0.0f, 0.0f, 0.0f);
+        m_nTargetHistoryTime[i] = 0;
+    }
+    m_nCurrentHistoryPoints = 0;
+
+    gPlayerPedVisible = true;
+    gbCineyCamMessageDisplayed = 2;
+    DirectionIsLooking = LOOKING_FORWARD;
+    gLastCamMode = -1;
+
+    gLastTime2PlayerCameraWasOK = 0;
+    gLastTime2PlayerCameraCollided = 0;
+
+    TheCamera.m_bForceCinemaCam = false;
+}
+
+void CIdleCam::Reset(bool bResetControls)
+{
+    pTarget = NULL;
+    positionToSlerpFrom = CVector(0.0f, 0.0f, 0.0f);
+    lastIdlePos = CVector(0.0f, 0.0f, 0.0f);
+    timeSlerpStarted = -1.0f;
+    timeIdleCamStarted = -1.0f;
+    timeLastTargetSelected = -1.0f;
+
+    zoomState = ZOOMED_OUT;
+    zoomFrom = -1.0f;
+    zoomTo = -1.0f;
+    timeZoomStarted = -1.0f;
+
+    timeTargetEntityWasLastVisible = -1.0f;
+    bForceAZoomOut = false;
+    curFOV = 70.0f;
+
+    targetLOSCounter = 0;
+    bHasZoomedIn = false;
+
+    timeLastZoomIn = -1.0f;
+    slerpTime = 1.0f;
+
+    if (bResetControls)
+    {
+        CPad::GetPad(0)->LastTimeTouched = CTimer::GetTimeInMilliseconds();
+    }
+}
+
+
+void CIdleCam::ProcessIdleCamTicker()
+{
+    if (lastTimePadTouched == CPad::GetPad(0)->LastTimeTouched)
+    {
+        idleTickerFrames += CTimer::GetTimeElapsedInMilliseconds();
+    }
+    else
+    {
+        lastTimePadTouched = CPad::GetPad(0)->LastTimeTouched;
+        idleTickerFrames = 0;
+    }
+}
+
 // PC's has a body: idle for longer than timeControlsIdleForIdleToKickIn (Android's returns false)
 bool CIdleCam::IsItTimeForIdleCam()
 {
@@ -1802,20 +1927,6 @@ void CCamera::SetRwCamera(RwCamera *pRwCamera)
     m_viewMatrix.Attach(&pRwCamera->viewMatrix, false);
 
     CMBlur::MotionBlurOpen(m_pRwCamera);
-}
-
-
-void CIdleCam::ProcessIdleCamTicker()
-{
-    if (lastTimePadTouched == CPad::GetPad(0)->LastTimeTouched)
-    {
-        idleTickerFrames += CTimer::GetTimeElapsedInMilliseconds();
-    }
-    else
-    {
-        lastTimePadTouched = CPad::GetPad(0)->LastTimeTouched;
-        idleTickerFrames = 0;
-    }
 }
 
 void CCamera::SetWideScreenOn()
@@ -2861,87 +2972,6 @@ Int8 CCamera::ShouldPedControlsBeRelative()
 bool CCam::ProcessArrestCamTwo()
 {
     return true;
-}
-
-void CCam::Init()
-{
-    gIdleCam.Reset(true);
-
-    Mode = MODE_FOLLOWPED;
-
-    Front = CVector(0.0f, 0.0f, -1.0f);
-    Up = CVector(0.0f, 0.0f, 1.0f);
-
-    Rotating = false;
-    m_iDoCollisionChecksOnFrameNum = 1;
-    m_iDoCollisionCheckEveryNumOfFrames = 9;
-    m_iFrameNumWereAt = 0;
-    m_bCollisionChecksOn = true;
-    m_fRealGroundDist = 0.0f;
-    BetaSpeed = 0.0f;
-    AlphaSpeed = 0.0f;
-
-    m_fCameraHeightMultiplier = 0.75f;
-    field_2c = 2.0f * PI / 180.0f;
-    Distance = 30.0f;
-    DistanceSpeed = 0.0f;
-    m_pLastCarEntered = NULL;
-    m_pLastPedLookedAt = NULL;
-    ResetStatics = true;
-    Beta = 0.0f;
-    m_fTilt = 0.0f;
-    m_fTiltSpeed = 0.0f;
-    m_bFixingBeta = false;
-    CA_MIN_DISTANCE = 0.0f;
-    CA_MAX_DISTANCE = 0.0f;
-
-    LookingBehind = false;
-    LookingLeft = false;
-    LookingRight = false;
-    m_fPlayerInFrontSyphonAngleOffSet = 20.0f * PI / 180.0f;
-    m_fSyphonModeTargetZOffSet = 0.5f;
-    m_fRadiusForDead = 1.5f;
-    DirectionWasLooking = LOOKING_FORWARD;
-    LookBehindCamWasInFront = false;
-    field_30 = 0.0f;
-    field_34 = 0.0f;
-    m_fCloseInPedHeightOffset = 0.0f;
-    m_fCloseInPedHeightOffsetSpeed = 0.0f;
-    m_fCloseInCarHeightOffset = 0.0f;
-    m_fCloseInCarHeightOffsetSpeed = 0.0f;
-    field_7c = 0.0f;
-    field_8c = 0.0f;
-    field_48 = 0.0f;
-    field_4c = 0.0f;
-    field_50 = 0.0f;
-    field_6c = 0.0f;
-
-    Beta_Targeting = 0.0f;
-    // PC stores Y_Targetting before X_Targetting
-    Y_Targetting = 0.0f;
-    X_Targetting = 0.0f;
-    CarWeAreFocussingOn = 0;
-    CarWeAreFocussingOnI = 0.0f;
-    m_fCamBumpedHorz = 1.0f;
-    m_fCamBumpedVert = 0.0f;
-    m_nCamBumpedTime = 0;
-
-    for (int i = 0; i < 4; i++)
-    {
-        m_aTargetHistoryPos[i] = CVector(0.0f, 0.0f, 0.0f);
-        m_nTargetHistoryTime[i] = 0;
-    }
-    m_nCurrentHistoryPoints = 0;
-
-    gPlayerPedVisible = true;
-    gbCineyCamMessageDisplayed = 2;
-    DirectionIsLooking = LOOKING_FORWARD;
-    gLastCamMode = -1;
-
-    gLastTime2PlayerCameraWasOK = 0;
-    gLastTime2PlayerCameraCollided = 0;
-
-    TheCamera.m_bForceCinemaCam = false;
 }
 
 void CIdleCam::IdleCamGeneralProcess()
@@ -5196,36 +5226,6 @@ void CHandShaker::SetDefaults()
     twitchVel = 0.001f;
 
     Reset();
-}
-
-void CIdleCam::Reset(bool bResetControls)
-{
-    pTarget = NULL;
-    positionToSlerpFrom = CVector(0.0f, 0.0f, 0.0f);
-    lastIdlePos = CVector(0.0f, 0.0f, 0.0f);
-    timeSlerpStarted = -1.0f;
-    timeIdleCamStarted = -1.0f;
-    timeLastTargetSelected = -1.0f;
-
-    zoomState = ZOOMED_OUT;
-    zoomFrom = -1.0f;
-    zoomTo = -1.0f;
-    timeZoomStarted = -1.0f;
-
-    timeTargetEntityWasLastVisible = -1.0f;
-    bForceAZoomOut = false;
-    curFOV = 70.0f;
-
-    targetLOSCounter = 0;
-    bHasZoomedIn = false;
-
-    timeLastZoomIn = -1.0f;
-    slerpTime = 1.0f;
-
-    if (bResetControls)
-    {
-        CPad::GetPad(0)->LastTimeTouched = CTimer::GetTimeInMilliseconds();
-    }
 }
 
 // camId is the shot, MOVIECAM20 to MOVIECAMPLANE3. As in Android's, it's made an index with an unsigned subtraction, but
