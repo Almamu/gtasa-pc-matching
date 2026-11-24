@@ -50,19 +50,6 @@ extern HWND WindowHandle;
 /* The Direct3D device (rwcore.h only declares it when d3d9.h comes before it) */
 extern LPDIRECT3DDEVICE9 _RwD3DDevice;
 
-/* The driver's globals (dgGGlobals, unk_c9bcc0, 8 bytes in the SDK's d3d9device.obj), as Android's barwtyp.h has them: the
-   camera between rwD3D9CameraBeginUpdate and rwD3D9CameraEndUpdate, and the memory functions D3D9System's
-   rwDEVICESYSTEMREGISTER is given */
-typedef struct RwRwDeviceGlobals RwRwDeviceGlobals;
-
-struct RwRwDeviceGlobals
-{
-    RwCamera *curCamera;
-    RwMemoryFunctions *memFuncs;
-};
-
-extern RwRwDeviceGlobals dgGGlobals;
-
 #ifdef __cplusplus
 }
 #endif

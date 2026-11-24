@@ -23,8 +23,6 @@ static RwModuleInfo textureModule;
    module (c97b78), which VC6 gives only to a static with an initialiser (symptom 2026-11-19-2241) */
 static RwTexDictionary *dummyTexDict = NULL;
 
-static RwTexture *TextureDefaultFind(const RwChar *name);
-
 /* Still in asm, or drafts: static in the SDK's object */
 extern RwTexture *TextureDefaultRead(const RwChar *name, const RwChar *maskName);
 extern RwImage *TextureImageReadAndSize(const RwChar *name, const RwChar *maskName, RwInt32 format, RwInt32 *width,
@@ -32,7 +30,6 @@ extern RwImage *TextureImageReadAndSize(const RwChar *name, const RwChar *maskNa
 static RwTexture *TextureDefaultMipmapRead(const RwChar *name, const RwChar *maskName);
 extern RwBool PalettizeMipmaps(RwRGBA *MipPalette, RwImage *sourceImage, RwImage **mipArray, RwInt32 totalMipLevels,
                                RwInt32 depth);
-static RwRaster *TextureRasterDefaultBuildMipmaps(RwRaster *raster, RwImage *sourceImage);
 
 RwBool RwTextureSetFindCallBack(RwTextureCallBackFind fpCallBack)
 {
@@ -595,6 +592,12 @@ void RwTexDictionarySetFreeListCreateParams(RwInt32 blockSize, RwInt32 numBlocks
     _rwTexDictionaryFreeListBlockSize = blockSize;
     _rwTexDictionaryFreeListPreallocBlocks = numBlocksToPrealloc;
 }
+
+/* The default find and mipmap callbacks _rwTextureOpen installs, defined further down. Declared here, by their first
+   user: at the top of the file, with batextur.h declaring _rwTextureOpen and _rwTextureClose, the free lists' numbers
+   swap _rwTextureOpen's RwEngineInstance and module offset registers (#2045's lea, symptom 2026-11-12-1657) */
+static RwTexture *TextureDefaultFind(const RwChar *name);
+static RwRaster *TextureRasterDefaultBuildMipmaps(RwRaster *raster, RwImage *sourceImage);
 
 void *_rwTextureOpen(void *instance, RwInt32 offset, RwInt32 size)
 {

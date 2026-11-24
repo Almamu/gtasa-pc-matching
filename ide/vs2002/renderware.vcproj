@@ -35,6 +35,9 @@
 					RelativePath="..\..\src\RenderWare\driver\common\baprocfp.h">
 				</File>
 				<File
+					RelativePath="..\..\src\RenderWare\driver\common\barwtyp.h">
+				</File>
+				<File
 					RelativePath="..\..\src\RenderWare\driver\common\cpuext.c">
 					<FileConfiguration
 						Name="NonMatching|Win32">
@@ -353,6 +356,9 @@
 				</Filter>
 				<File
 					RelativePath="..\..\src\RenderWare\plugin\matfx\effectPipes.h">
+				</File>
+				<File
+					RelativePath="..\..\src\RenderWare\plugin\matfx\matfx.h">
 				</File>
 				<File
 					RelativePath="..\..\src\RenderWare\plugin\matfx\rpmatfx.c">
