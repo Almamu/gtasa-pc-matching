@@ -1443,7 +1443,7 @@ float CPed::WorkOutHeadingForMovingFirstPerson(float CurrentHeading)
         GetPlayerData()->m_fFPSMoveHeading = CGeneral::GetRadianAngleBetweenPoints(0.0f, 0.0f, -fStickX, fStickY);
     }
 
-    return CGeneral::LimitRadianAngle(GetPlayerData()->m_fFPSMoveHeading + CurrentHeading);
+    return CGeneral::LimitRadianAngle(CurrentHeading + GetPlayerData()->m_fFPSMoveHeading);
 }
 
 

@@ -3491,7 +3491,7 @@ void CAEVehicleAudioEntity::UpdateBoatSound(Int16 SoundType, Int16 SlotID, Int16
             return;
     }
 
-    Volume = m_fEventVolume + Volume;
+    Volume += m_fEventVolume;
 
     if (m_EngineSounds[SoundType].SoundPtr == NULL)
     {
@@ -3560,7 +3560,7 @@ void CAEVehicleAudioEntity::ProcessBoatMovingOverWater(cVehicleParams &VehiclePa
     else
     {
         if (m_VehicleAudioSetting.VehicleAudioType == AE_AIRCRAFT_SEAPLANE)
-            fVolume = CAEAudioUtility::AudioLog10(fLinearVolume) * 20.0f + AE_WATER_SKIM_VOLUME_SEAPLANE;
+            fVolume = 20.0f * CAEAudioUtility::AudioLog10(fLinearVolume) + AE_WATER_SKIM_VOLUME_SEAPLANE;
         else
             fVolume = CAEAudioUtility::AudioLog10(fLinearVolume) * 20.0f + AE_WATER_SKIM_VOLUME;
     }
@@ -3583,7 +3583,7 @@ void CAEVehicleAudioEntity::UpdateTrainSound(Int16 SoundType, Int16 SlotID, Int1
     if (m_DummySlot == -1)
         return;
 
-    Volume = m_fEventVolume + Volume;
+    Volume += m_fEventVolume;
 
     if (m_EngineSounds[SoundType].SoundPtr == NULL)
     {
@@ -3899,7 +3899,7 @@ void CAEVehicleAudioEntity::ProcessDummyRCHeli(cVehicleParams &vp)
 void CAEVehicleAudioEntity::UpdateGenericVehicleSound(Int16 SoundType, Int16 SlotID, Int16 BankID, Int16 SoundID,
                                                       float fFrequency, float fVolume, float fRollOff)
 {
-    fVolume = m_fEventVolume + fVolume;
+    fVolume += m_fEventVolume;
 
     if (m_EngineSounds[SoundType].SoundPtr == NULL)
     {

@@ -1519,7 +1519,7 @@ bool CEventAttractor::AffectsPed(CPed *pPed) const
     CTask *pTask = pPed->GetPedIntelligence()->GetTaskActive();
     if (pTask && !m_forceUse && pTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_USE_EFFECT)
         return false;
-    if (m_pEffect->attr.q.m_type == QT_SHELTER && !CWeather::IsRaining())
+    if (QT_SHELTER == m_pEffect->attr.q.m_type && !CWeather::IsRaining())
         return false;
     if (m_forceUse)
         return true;
