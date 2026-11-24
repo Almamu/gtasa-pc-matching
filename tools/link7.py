@@ -22,7 +22,8 @@ its link's results. What LINK is given is what the original's linker was given, 
   zlib, by config/archives.csv: rpworld.lib has D3DX in it and rwcore.lib d3d9.lib's imports, as the RW 3.6 SDK's
   do), then the rest in LIBRARY_ORDER's order: DirectInput, QuickTime and the GUID libraries from deps/, the import
   libraries (the Platform SDK's, DirectX 9's, and LIB /DEF of config/imports/), rwcore.lib a second time, DELAYIMP,
-  and the C runtime last (by the objects' /DEFAULTLIB). --objects gives RenderWare's objects and libpng's and zlib's
+  and the C runtime last (by the objects' /DEFAULTLIB; LIBCMT as crt_library's copy of deps', with mbtoupr.obj's
+  .text 4-aligned, standing in for the original's build of it, CRT_ALIGNED). --objects gives RenderWare's objects and libpng's and zlib's
   on the command line at their place instead, and d3dx9.lib as an archive of its own, as link7.py did before #3752.
 - **No import thunks, import tables or IAT from asm/**: LINK writes them from the import libraries and /DELAYLOAD.
 - **The names only config/aliases/ joins**: where an object asks for a name nothing defines (a C function declared
@@ -185,6 +186,19 @@ MSOBJ = os.path.join(vc7.VC7, "BIN", "MSOBJ10.DLL")
 LIBRARY_ORDER = ["d3dx9.lib", "WinMM.Lib", "dinput8.lib", "dsound.lib", "ddraw.lib", "vorbisfile.lib", "WS2_32.Lib",
                  "qtmlClient.lib", "eax.lib", "dxguid.lib", "strmiids.lib", "Kernel32.Lib", "User32.Lib", "Gdi32.Lib",
                  "AdvAPI32.Lib", "Ole32.Lib", "Uuid.Lib", "rwcore.lib", "DELAYIMP.LIB"]
+# LIBCMT's member whose .text the original's library aligns otherwise (#3736): the original has 2 `cc` at 8370ce,
+# between strupr.obj's code and mbtoupr.obj's (`__mbctoupper` at 8370d0, which chdir.obj calls), which one search of
+# LIBCMT loads one after the other. deps/vc7's LIBCMT.LIB (VS.NET 2002 RTM, and SP1's is the same) has mbtoupr.obj's
+# .text 1-aligned, so LINK puts it at 8370ce, and everything after it in .text (the KERNEL32 thunks, the funclets, the
+# initialisers) and every pointer to that is 2 or 0x10 early. Nothing in deps/ has a mbtoupr.obj aligned otherwise,
+# so crt_library stands in for the original's build of LIBCMT: a copy of deps' library under build/link7/crt/ with
+# that member's .text alignment field (IMAGE_SCN_ALIGN_*) raised and nothing else changed, which LINK finds through
+# /LIBPATH ahead of LIB's (the objects' /DEFAULTLIB:LIBCMT.LIB still names it, so the libraries' order and LIBCMT's
+# search are deps' library's). 8370d0 is 16-aligned, so 2, 4, 8 and 16 all give the original's image: 4 it is, the
+# alignment of the RTM's own 4-aligned members. If the original's LIBCMT ever turns up, it replaces the copy
+CRT = os.path.join(OUT, "crt")
+CRT_SOURCE = os.path.join(vc7.VC7, "LIB", "LIBCMT.LIB")
+CRT_ALIGNED = {"build\\intel\\mt_obj\\mbtoupr.obj": 4}
 # the non-matching link's: its own output, so the matching layout's measurement stays
 NONMATCHING_OUTPUT = os.path.join(OUT, "gta_sa_nonmatching.exe")
 NONMATCHING_FLAGS = {"/OUT:gta_sa.exe": "/OUT:gta_sa_nonmatching.exe", "/MAP:gta_sa.map": "/MAP:gta_sa_nonmatching.map",
@@ -672,6 +686,44 @@ def import_libraries():
     return found
 
 
+def crt_library():
+    """Writes CRT/LIBCMT.LIB, deps' LIBCMT.LIB with the .text of CRT_ALIGNED's members aligned as it says, and gives
+    the /LIBPATH that has LINK take it for the objects' /DEFAULTLIB:LIBCMT.LIB."""
+    with open(CRT_SOURCE, "rb") as f:
+        data = bytearray(f.read())
+    if data[:len(libraries.ARCHIVE)] != libraries.ARCHIVE:
+        sys.exit(f"{os.path.relpath(CRT_SOURCE, ROOT)} isn't an archive")
+    position, names, left = len(libraries.ARCHIVE), b"", dict(CRT_ALIGNED)
+    while position + libraries.MEMBER_HEADER <= len(data):
+        header = bytes(data[position:position + libraries.MEMBER_HEADER])
+        name = header[:16].rstrip()
+        size = int(header[48:58])
+        body = position + libraries.MEMBER_HEADER
+        if name == b"//":
+            names = bytes(data[body:body + size])
+        elif name[:1] == b"/" and name[1:].isdigit():
+            start = int(name[1:])
+            member = names[start:names.index(b"\0", start)].decode("latin-1")
+            if member in left:
+                count, optional = struct.unpack_from("<H", data, body + 2)[0], struct.unpack_from("<H", data, body + 16)[0]
+                texts = [body + 20 + optional + 40 * i for i in range(count)
+                         if data[body + 20 + optional + 40 * i:][:8].rstrip(b"\0") == b".text"]
+                if len(texts) != 1:
+                    sys.exit(f"{member} in {os.path.relpath(CRT_SOURCE, ROOT)} has {len(texts)} .text sections, not 1")
+                flags = struct.unpack_from("<I", data, texts[0] + 36)[0]
+                align = left.pop(member)
+                struct.pack_into("<I", data, texts[0] + 36, flags & ~0xf00000 | (align.bit_length() << 20))
+        position = body + size + (size & 1)
+    if left:
+        sys.exit(f"{os.path.relpath(CRT_SOURCE, ROOT)} has no {', '.join(left)}")
+    os.makedirs(CRT, exist_ok=True)
+    with open(os.path.join(CRT, "LIBCMT.LIB"), "wb") as f:
+        f.write(data)
+    # its members' debug information, which /DEBUG looks for next to the library (LNK4099 otherwise)
+    shutil.copyfile(CRT_SOURCE[:-4] + ".PDB", os.path.join(CRT, "LIBCMT.PDB"))
+    return f"/LIBPATH:{vc7.winpath(CRT)}"
+
+
 def run_link(inputs, flags):
     rsp = os.path.join(OUT, "link.rsp")
     with open(rsp, "w") as f:
@@ -866,7 +918,7 @@ def link(emulate=False, order_file=False, nonmatching=False, loose=False, compil
     with open(MEMBERS, "w") as f:
         f.write("".join(f"{archive}:{member}\t{source}\n" for archive, rows in ({} if loose else archives_.read()).items()
                         for member, source in rows if member))
-    flags = list(FLAGS)
+    flags = list(FLAGS) + [crt_library()]
     if nonmatching:
         flags = [NONMATCHING_FLAGS.get(flag, flag) for flag in flags]
     if order_file:
