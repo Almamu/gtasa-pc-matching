@@ -3,6 +3,7 @@
 the original (ROADMAP.md, Phase 2; docs/decompiling.md#linking-with-link-70).
 
 usage: link7.py [--objects] [--emulate-order [--emulate-copies]] [--order-file] [--compare]
+       link7.py --matching [--objects]
        link7.py --nonmatching [--objects] [--check] [--compiled DIR]
 
 It's a measurement, not a build: run tools/build.py first (it has to end in `matches`), as this takes its objects and
@@ -48,6 +49,15 @@ that the original's didn't (inline copies in another object).
 nowhere (unplaced_copies: a code COMDAT the reference link placed nowhere, none of whose names the original has),
 marking them IMAGE_SCN_LNK_REMOVE: it stands for sources that don't write them out (#3901, #3751), so what's left
 different is everything else (#3736).
+
+--matching is the link itself, as build.py would call it in ld's place: the real objects (no --emulate-*, which stand
+in for sources still to fix), then postlink.py's passes as build.py runs them on ld's link, for both exes:
+build/link7/gta_sa_original.exe (the SecuROM pass over every dual and equivalent function), held to
+config/gta_sa.sha256, and build/link7/gta_sa_patched.exe (the patch's dual functions from src/ as they are, the pass
+over the rest), held to config/gta_sa_patched.sha256. build.py's two builds place the same functions the same way (it
+links once for both), so LINK's one link serves both too. It prints `matches` and exits 0 only if both are; otherwise
+it says where each differs (build.py's compare) or which pass refused the link, and exits 1. Until the function order
+(#3750) and the rest of #3736 are in the sources, it doesn't match.
 
 --order-file writes build/link7/order.txt, an /ORDER file of every function's COMDAT in the original's order, and
 links with it: LINK puts what it names first, in that order, and everything else after, and it won't take a static
@@ -205,6 +215,9 @@ DIRECTORIES = ("export", "import", "resource", "exception", "security", "base re
 SECTION_RELOCATION = 0xa  # IMAGE_REL_I386_SECTION, the only 2-byte one
 # LINK's link after postlink.py's passes but the header (and truncate), for section_drift
 PASSED = os.path.join(OUT, "gta_sa_passes.exe")
+# --matching's two exes, held to config/gta_sa.sha256 and config/gta_sa_patched.sha256 as build.py's are
+MATCHING_ORIGINAL = os.path.join(OUT, "gta_sa_original.exe")
+MATCHING_PATCHED = os.path.join(OUT, "gta_sa_patched.exe")
 
 
 def reference_map(path=MAP):
@@ -1568,6 +1581,40 @@ def check_nonmatching():
     return not ours and not conflicting and not orphans
 
 
+def check_matching():
+    """--matching: postlink.py's passes over LINK's link of the real objects, as build.py's main runs them over ld's,
+    for both exes, each held to its sha256. Whether both match."""
+    import postlink
+    import securom
+
+    table = securom.read_table()
+    rewritten = securom.linked(table)
+    patch = build.read_patch()
+    patched_rewritten = securom.not_patched(rewritten, patch)
+    if build.read_placed(patch=patch, rewritten=patched_rewritten) != build.read_placed(rewritten=rewritten):
+        # build.py links the patched exe apart then, with asm/'s bytes for what the patch has; LINK has only src/'s
+        sys.exit("the patched build places other functions than the original's, which one LINK link can't give")
+    compact = build.read_original()
+    matches = True
+    for output, target, expected, passes in ((MATCHING_ORIGINAL, build.TARGET, build.read_original, rewritten),
+                                             (MATCHING_PATCHED, build.PATCHED_TARGET, build.patched_original,
+                                              patched_rewritten)):
+        try:
+            # folders: where link_layout finds the objects of the functions the SecuROM pass rewrites, as --compare
+            failed = postlink.run(OUTPUT, OUTPUT[:-4] + ".map", output, passes, compact, folders=[build.SRC_OBJ])
+        except SystemExit as e:
+            print(f"postlink.py refused LINK's link for {os.path.relpath(output, ROOT)}: {e.code}")
+            matches = False
+            continue
+        for address, why in sorted(failed.items()):
+            print(f"the SecuROM pass can't rewrite {address:x} in {os.path.relpath(output, ROOT)}: {why}")
+        if build.compare(output, target, expected) and not failed:
+            print(f"{os.path.relpath(output, ROOT)} matches {os.path.relpath(target, ROOT)}")
+        else:
+            matches = False
+    return matches
+
+
 def main():
     if not os.path.exists(MAP) or os.path.exists(build.DOESNT_MATCH):
         sys.exit("run tools/build.py first: this links its objects, and it has to match")
@@ -1582,6 +1629,15 @@ def main():
         link(nonmatching=True, loose="--objects" in sys.argv, compiled_folder=compiled)
         if "--check" in sys.argv and not check_nonmatching():
             sys.exit(1)
+        return
+    if "--matching" in sys.argv:
+        if any(flag in sys.argv for flag in ("--emulate-order", "--emulate-copies", "--order-file", "--compare")):
+            sys.exit("--matching links the real objects as they are: it takes none of the measurement's flags")
+        link(loose="--objects" in sys.argv)
+        if not check_matching():
+            print("doesn't match")
+            sys.exit(1)
+        print("matches")
         return
     copies = "--emulate-copies" in sys.argv
     if copies and "--emulate-order" not in sys.argv:
