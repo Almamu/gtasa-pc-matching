@@ -230,7 +230,8 @@ RwBool CGrassRenderer::DrawTriPlants(PPTriPlant *triPlants, RwInt32 numTriPlants
             pRwMatrix->at.z *= scaleZ;
 
             const float variationBend = pCurrTriPlant->wind_bend_var;
-            // FAKEMATCH (#3136): the bracket round the product makes the left factor the bigger operand, so it's computed
+            // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3136).
+            // the bracket round the product makes the left factor the bigger operand, so it's computed
             // first as the original's; with Android's text both are the same size and the hashes put the right first
             const float bending = (1.0f + (variationBend * CGeneral::GetRandomNumberInRange(0.0f, 1.0f))) *
                                   (m_windBending * pCurrTriPlant->wind_bend_scale);

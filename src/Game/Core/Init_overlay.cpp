@@ -1576,7 +1576,8 @@ void CTimeCycle::Initialise(bool bPalFile)
     // bytes off from +0xf, and a 1.28f constant PC's .rdata doesn't have), and PC has none (cro)
     float fDirLightMult;
     int32 fid;
-    // FAKEMATCH (#3324): libGTASA's DWARF declares i an int (line 3616); as an int the function is 906 bytes off (and the
+    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3324).
+    // libGTASA's DWARF declares i an int (line 3616); as an int the function is 906 bytes off (and the
     // file's next two functions move): cl indexes with the int itself (esi, `lea edi, [esi+esi]`), where the original
     // keeps two offsets and a down-counter from 23, as cl does for an Int16. PC never holds i's value, so its code
     // shows no width either way

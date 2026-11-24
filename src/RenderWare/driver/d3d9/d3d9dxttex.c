@@ -153,11 +153,10 @@ GetColorBlockColors(const DXTColBlock *pBlock, Color8888 *col_0, Color8888 *col_
     }
 }
 
-/* Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2547). */
 /* DXT1's copy of GetColorBlockColors, whose transparent colour is black and which says whether the block is a
    three-colour one with transparency: the original stores col_3 as four zero bytes where DXT3's is 00 ff ff 00, and
    tests the colours once, which VC6 gives from the returned constant on each path.
-   A helper with no evidence the original had it, so a placeholder name: an inlined helper leaves
+   FAKEMATCH (#2547): a helper with no evidence the original had it, so a placeholder name: an inlined helper leaves
    no symbol in the SDK object, and libGTASA's driver is OpenGL, with no CU for this file and no such function in its
    DXT readers. Written out in the caller with a flag set in each arm instead, 10 lines are off (col_2's and col_3's
    registers swapped, and col_1's shifts scheduled differently) (solo97, 2026-11-15) */

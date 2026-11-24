@@ -734,7 +734,8 @@ void CPedGroupIntelligence::SetEventResponseTaskAllocator(CTaskAllocator *p)
     m_pEventResponseTaskAllocator = p;
 }
 
-// FAKEMATCH (#3818): libGTASA has no else here: its DWARF has rEventGroupEvent (868), pSourceEntity (893), pBaseEvent
+// Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3818).
+// libGTASA has no else here: its DWARF has rEventGroupEvent (868), pSourceEntity (893), pBaseEvent
 // (910) and pReporter (911) at function scope, with no lexical block, and the tests are at depth 1 (rows 862:5, 871:5,
 // 880:5, 894:5, 912:5, an `if(` spelling); an r15c splice of the flat form gives its code and every scope (nst2). The
 // `else` after the first test's `return false` keeps that test's copy of the return, which the tests before the
@@ -1113,7 +1114,8 @@ void CPedGroupIntelligence::Process()
         m_pEventResponseTaskAllocator = NULL;
     }
 
-    // FAKEMATCH (#3489): libGTASA's DWARF has a loop counter i here and bResync constant 1 where it's live: Android's
+    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3489).
+    // libGTASA's DWARF has a loop counter i here and bResync constant 1 where it's live: Android's
     // for (i = 0; i < CPedGroupMembership::MAX_NUM_MEMBERS; i++) loop. cl unrolls that loop into these same eight
     // tests, but after the last store it tests bResync again (mov al, 1; cmp al, bl) where the original jumps past
     // the test: 11 bytes at +164
