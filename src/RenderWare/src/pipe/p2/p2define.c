@@ -1,4 +1,5 @@
 #include "p2define.h"
+#include "p2core.h"
 
 #include <stdarg.h>
 #include <string.h>

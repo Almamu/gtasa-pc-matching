@@ -1,5 +1,6 @@
 #include "D3D9pipe.h"
 #include "d3d9device.h"
+#include "d3d9vertexshader.h"
 
 #include <string.h>
 

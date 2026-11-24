@@ -32,9 +32,6 @@ struct _rxD3D9SkinInstanceNodeData
     _rxD3D9SkinVertexShaderNodeData vertexShaderNode;
 };
 
-/* The D3D9 world pipelines' default atomic lighting (nodeD3D9AtomicAllInOne.c) */
-void _rwD3D9AtomicDefaultLightingCallback(void *object);
-
 /* skind3d9.obj */
 RwBool _rwSkinD3D9AtomicAllInOneNode(RxPipelineNode *self, const RxPipelineNodeParam *params);
 void _rpD3D9SkinVertexShaderAtomicRender(_rxD3D9SkinVertexShaderNodeData *vertexShaderNode, RpAtomic *atomic,
