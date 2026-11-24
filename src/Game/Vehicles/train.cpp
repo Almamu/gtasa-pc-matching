@@ -1114,7 +1114,8 @@ void CTrain::FindPositionOnTrackFromCoors()
         TrainCoors.z = 0.0f;
 
         Length = (Coors1 - Coors2).Magnitude();
-        DistAlongSegment = DotProduct(TrainCoors - Coors1, Coors2 - Coors1) / (Length * Length);
+        DistAlongSegment = DotProduct(TrainCoors - Coors1, Coors2 - Coors1);
+        DistAlongSegment /= Length * Length;
         if (DistAlongSegment > 0.001f && DistAlongSegment < 1.001f)
         {
             PointOnLine = Coors1 + (Coors2 - Coors1) * DistAlongSegment;

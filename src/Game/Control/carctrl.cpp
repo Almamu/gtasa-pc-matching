@@ -7708,7 +7708,8 @@ void CCarCtrl::SteerAICarWithPhysicsHeadingForTarget(CVehicle *pVehicle, CPhysic
 
     SpeedVector = pVehicle->GetMoveSpeed();
 
-    Speed = SpeedVector.Magnitude() * 60.0f;
+    Speed = SpeedVector.Magnitude();
+    Speed *= 60.0f;
 
     SpeedDiff = ReqSpeed - Speed;
 
@@ -7864,7 +7865,8 @@ void CCarCtrl::SteerAICarTowardsPointInEscort(CVehicle *pCar, CVehicle *pTargetC
     }
 
     SpeedVector = pCar->GetMoveSpeed();
-    Speed = SpeedVector.Magnitude() * 60.0f;
+    Speed = SpeedVector.Magnitude();
+    Speed *= 60.0f;
     SpeedDiff = ReqSpeed - Speed;
 
     *pBrakePedal = 0.0f;
@@ -8595,7 +8597,8 @@ void CCarCtrl::SteerAICarWithPhysicsFollowPath_Racing(CVehicle *pVehicle, float 
         return;
 
     // speed along the car's heading
-    Speed = DotProduct(pVehicle->GetMoveSpeed(), pVehicle->GetMatrix().GetForward()) * 60.0f;
+    Speed = DotProduct(pVehicle->GetMoveSpeed(), pVehicle->GetMatrix().GetForward());
+    Speed *= 60.0f;
 
     CarDirX = pVehicle->GetMatrix().GetForward().x;
     CarDirY = pVehicle->GetMatrix().GetForward().y;

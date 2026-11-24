@@ -545,7 +545,8 @@ Bool8 CCarGenerator::CheckIfWithinRangeOfAnyPlayers()
     if (CMaths::Abs(ZDiff) > 50.0f)
         return false;
 
-    Distance = CMaths::Sqrt(XDiff * XDiff + YDiff * YDiff);
+    Distance = XDiff * XDiff + YDiff * YDiff;
+    Distance = CMaths::Sqrt(Distance);
 
     if (VisibleModel > 0 &&
         ((CVehicleModelInfo *)CModelInfo::GetModelInfo(VisibleModel))->GetVehicleClass() == VEHICLE_TYPE_BOAT &&
