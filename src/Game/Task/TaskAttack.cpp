@@ -2822,14 +2822,15 @@ bool CTaskComplexDestroyCarMelee::MakeAbortable(CPed *pPed, const int iPriority,
             CEventVehicleCollision *pEventVehCol = (CEventVehicleCollision *)pEvent;
             if (m_pTargetVehicle && pEventVehCol->GetVehicle() == m_pTargetVehicle)
             {
-                // RV (#3296): libGTASA's minSpeed is a function-local static (DIE order, Android's text), but PC reads
-                // the folded 0.0225f literal, and `static const float` gives other bytes (rvn, 2026-11-21)
-                const float minSpeed = 0.15f;
+                // FAKEMATCH (#4010): libGTASA's minSpeed is a function-local static of 0.15 (DIE order, Android's
+                // text), read as `minSpeed * minSpeed`, which gives other bytes (rvn, 2026-11-21); PC reads a copy of
+                // 0.0225 of this unit's own (86d9c0), which a static of the square gives
+                static const float minSpeedSqr = 0.15f * 0.15f;
                 CVector moveSpeed = m_pTargetVehicle->m_vecMoveSpeed;
                 float m2 = moveSpeed.MagnitudeSqr();
                 if (m2 == 0.0f)
                     return false;
-                if (m2 < minSpeed * minSpeed)
+                if (m2 < minSpeedSqr)
                 {
                     moveSpeed.Normalise();
                     CVector vDiff = pPed->GetPosition() - m_pTargetVehicle->GetPosition();

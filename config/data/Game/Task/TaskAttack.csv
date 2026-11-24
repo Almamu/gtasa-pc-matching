@@ -33,6 +33,7 @@ address,source,symbol,size,fill
 86d944,src/Game/Task/TaskAttack.cpp,??_7CTaskSimpleGangDriveBy@@6B@,36,00
 86d968,src/Game/Task/TaskAttack.cpp,??_7CTaskComplexDestroyCar@@6B@,44,00
 86d994,src/Game/Task/TaskAttack.cpp,??_7CTaskComplexDestroyCarMelee@@6B@,44,00
+86d9c0,src/Game/Task/TaskAttack.cpp,?minSpeedSqr@?O@??MakeAbortable@CTaskComplexDestroyCarMelee@@UAE_NPAVCPed@@HPBVCEvent@@@Z@4MB,4,00
 86d9c4,src/Game/Task/TaskAttack.cpp,??_7CTaskComplexDestroyCarArmed@@6B@,44,00
 86d9f0,src/Game/Task/TaskAttack.cpp,??_7CTaskComplexRoadRage@@6B@,44,00
 86da1c,src/Game/Task/TaskAttack.cpp,??_7CTaskComplexKillAllThreats@@6B@,44,00
