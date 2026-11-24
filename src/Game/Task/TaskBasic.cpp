@@ -889,7 +889,8 @@ void CTaskSimpleStandUp::StartAnim(CPed *pPed)
 
 CTaskComplexSitDownThenIdleThenStandUp::CTaskComplexSitDownThenIdleThenStandUp(const int iDuration, bool8 sitOnStep,
                                                                                bool8 doInstantly)
-    : m_iDuration(iDuration),
+    : CTaskComplex(),
+      m_iDuration(iDuration),
       m_sitOnStep(sitOnStep),
       m_doInstantly(doInstantly)
 {
