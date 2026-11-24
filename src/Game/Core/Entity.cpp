@@ -1147,6 +1147,8 @@ bool CEntity::GetIsOnScreen()
 }
 
 // declared in Camera.h with no body, as Android's are (copies 532860 to 532890)
+// FAKEMATCH (#4061): inline bodies outside their class's header (Camera.h): in the class they cost every Camera.h
+// reader 8 symbols, which Camera.cpp's 51a740 has no room for
 inline const CVector *CCamera::GetFrustumWorldNormals() const
 {
     return m_vecFrustumWorldNormals;
