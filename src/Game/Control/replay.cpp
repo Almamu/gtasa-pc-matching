@@ -2112,28 +2112,6 @@ void CReplay::Update()
 #include "../Vehicles/QuadBike.h"
 #include "../Vehicles/Trailer.h"
 
-// CMatrix::ScaleAll's loop forced inline, for the camera packet (5) of PlayBackThisFrameInterpolation, where the
-// original has both copies inlined and cl 13 can't inline ScaleAll by its own scores (see the comment there). Its rows
-// run to 12 inclusive: the original's copies end each row with `cmp eax, 0Ch; jle` (Steam's VC10 copies too), which
-// `i < 16` doesn't give (`cmp eax, 10h; jl`). Written in Matrix.h's ScaleAll, the same form leaves 45af40 as it is but
-// flips PedGroup.cpp's pad-tuned sub_5f7800 (9 bytes), so it stays here
-// FAKEMATCH (#2781): the helper itself (the original's two copies were forced or written out), and the references to
-// the row's first and third elements: the loop optimiser merges the three same-stride addresses into one walking
-// pointer, and on equal use counts the one numbered in the middle survives (C2 10742b27). Numbers follow where each
-// address is first worked out, so only this order of definitions makes the third element's address, the original's
-// &xx[i + 2], the middle one while the loads and stores stay in row order
-static __forceinline void ScaleAllForced(CMatrix &Matrix, float s)
-{
-    for (int32 i = 0; i <= 12; i += 4)
-    {
-        float &First = (&Matrix.xx)[i + 0];
-        float &Third = (&Matrix.xx)[i + 2];
-        First *= s;
-        (&Matrix.xx)[i + 1] *= s;
-        Third *= s;
-    }
-}
-
 // Reversed from the asm (Android's replay.cpp is empty), with every case in the original's order and the same calls.
 // The placement news take the pool handle from a variable, as DealWithNewPedPacket's PedRef does: the front end saves a
 // placement argument for the unwind funclet only when it's a variable or has a call in it, and works a plain expression
@@ -2151,10 +2129,10 @@ static __forceinline void ScaleAllForced(CMatrix &Matrix, float s)
 // - the packet read three times, in the test, for pPacket and in the switch: with one read, the buffer pointer's load
 //   is coalesced with pPacket (`mov esi, [ebx + 4]; mov al, [esi + ecx]; add esi, ecx` where the original has `mov
 //   eax, [ebx + 4]; mov ecx, [ebx]; lea esi, [ecx + eax]; mov al, [esi]`), and case 1's index then takes eax for ecx;
-// - the dead `if (bDebug)` block in case 5 (a probe of 34 terms and three locals): every late temporary has to be 160
-//   higher, and case 18's argument $T in a later pool, for the GetSlot flag tests' and the three
-//   `unk * (1 - Interpolation)` products' operand orders (f45);
-// - ScaleAllForced and its references (above).
+// - the dead `if (bDebug)` block in case 5 (a probe of 29 terms in one local and a GetSlot call): every late
+//   temporary has to be 160 higher, and case 18's argument $T in a later pool, for the GetSlot flag tests' and the
+//   three `unk * (1 - Interpolation)` products' operand orders (f45);
+// - case 5's camera matrix scaled row by row through CVector's operator*= (below).
 bool CReplay::PlayBackThisFrameInterpolation(CAddressInReplayBuffer *pAddress, float Interpolation,
                                              uint32 *pTimeAdvanced)
 {
@@ -2370,24 +2348,47 @@ bool CReplay::PlayBackThisFrameInterpolation(CAddressInReplayBuffer *pAddress, f
             break;
         case 5:
         {
-            // FAKEMATCH (#2781): a probe, a dead block folded away with no code. Its 34 terms open six more pools of
-            // early temporaries (one makes up for ScaleAllForced's references), so every late temporary is 160 higher
-            // (the GetSlot flag pointer -> tv1621, 1 - Interpolation -> tv2058), and its three locals put case 18's
-            // argument $T in a later pool (1084 -> 1280). (pad4, 2026-11-19) 34 to 39 terms match; none, and 3 to 33,
-            // differ (24 to 27 bytes), as do 40 to 43 (14)
+            // FAKEMATCH (#2781): a probe, a dead block folded away with no code. Its terms open more pools of early
+            // temporaries, so every late temporary is 160 higher (the GetSlot flag pointer -> tv1621, 1 - Interpolation
+            // -> tv2058), and its local and the GetSlot call's inlined body (numbered after case 2's GetSlot opens the
+            // locals' third pool, where the probe's terms come before it) keep the $Ts the original's: the second pool
+            // at 1152, and only case 18's Extract test in the third (1312). (cpy5, 2026-11-24) 29 terms match; 30 to
+            // 32 put the second pool at 1184 (cases 15 to 18 test the other way round), and without the call no term
+            // count gives both
             bool bDebug = false;
             if (bDebug)
             {
                 int32 Pad0 = pPacket[1] + pPacket[2] + pPacket[3] + pPacket[4] + pPacket[5] + pPacket[6] + pPacket[7] +
-                             pPacket[8] + pPacket[9] + pPacket[10] + pPacket[11];
-                int32 Pad1 = pPacket[12] + pPacket[13] + pPacket[14] + pPacket[15] + pPacket[16] + pPacket[17] +
-                             pPacket[18] + pPacket[19] + pPacket[20] + pPacket[21] + pPacket[22];
-                int32 Pad2 = pPacket[23] + pPacket[24] + pPacket[25] + pPacket[26] + pPacket[27] + pPacket[28] +
-                             pPacket[29] + pPacket[30] + pPacket[31] + pPacket[32] + pPacket[33] + pPacket[34];
+                             pPacket[8] + pPacket[9] + pPacket[10] + pPacket[11] + pPacket[12] + pPacket[13] +
+                             pPacket[14] + pPacket[15] + pPacket[16] + pPacket[17] + pPacket[18] + pPacket[19] +
+                             pPacket[20] + pPacket[21] + pPacket[22] + pPacket[23] + pPacket[24] + pPacket[25] +
+                             pPacket[26] + pPacket[27] + pPacket[28] + pPacket[29];
+                pVehicle = CPools::GetVehiclePool().GetSlot(VehicleRef);
             }
-            ScaleAllForced(TheCamera.m_cameraMatrix, 1.0f - Interpolation);
+            // CMatrix::ScaleAll's loop written out, rows 0 to 12 inclusive as the original's `cmp eax, 0Ch; jle`
+            // (`i < 16` gives `cmp eax, 10h; jl`); cl 13 can't inline ScaleAll here by its own scores (see above), and
+            // the original has no copy of a helper with this body, so the loops were written here.
+            // FAKEMATCH (#2781): the camera matrix's rows scaled through CVector's operator*= (an inline whose copy
+            // the unit has anyway): its body is numbered with the inlined calls, after case 2's GetSlot, as a forced
+            // helper's was, where the same loop written out element by element is numbered ahead of it and puts the
+            // second $T pool at 1184 for any probe; it also gives the original's walking pointer. NewMatrix's loop
+            // stays element by element, which keeps the original's indexed `[esp + eax * 4 + 4]`
+            float OldScale = 1.0f - Interpolation;
+            int32 i = 0;
+            while (i <= 12)
+            {
+                *(CVector *)&(&TheCamera.m_cameraMatrix.xx)[i] *= OldScale;
+                i += 4;
+            }
             CMatrix NewMatrix(((CPacketCamera *)pPacket)->m_Matrix);
-            ScaleAllForced(NewMatrix, Interpolation);
+            i = 0;
+            while (i <= 12)
+            {
+                (&NewMatrix.xx)[i + 0] *= Interpolation;
+                (&NewMatrix.xx)[i + 1] *= Interpolation;
+                (&NewMatrix.xx)[i + 2] *= Interpolation;
+                i += 4;
+            }
             TheCamera.m_cameraMatrix += NewMatrix;
             RwFrame *pFrame = RwCameraGetFrame(TheCamera.m_pRwCamera);
             RwFrameGetMatrix(pFrame)->pos.x = TheCamera.m_cameraMatrix.tx;
