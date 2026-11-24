@@ -1,4 +1,5 @@
 #include "d3d9rendst.h"
+#include "../common/barwtyp.h"
 
 #include <string.h>
 

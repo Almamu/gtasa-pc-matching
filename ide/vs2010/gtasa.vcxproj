@@ -910,6 +910,7 @@
     <ClInclude Include="..\..\src\Game\win\protCheck.h" />
     <ClInclude Include="..\..\src\Game\win\win.h" />
     <ClInclude Include="..\..\src\RenderWare\driver\common\baprocfp.h" />
+    <ClInclude Include="..\..\src\RenderWare\driver\common\barwtyp.h" />
     <ClInclude Include="..\..\src\RenderWare\driver\common\cpuext.h" />
     <ClInclude Include="..\..\src\RenderWare\driver\common\ssematml.h" />
     <ClInclude Include="..\..\src\RenderWare\driver\common\x86matml.h" />
@@ -928,6 +929,7 @@
     <ClInclude Include="..\..\src\RenderWare\driver\d3d9\nodeD3D9AtomicAllInOne.h" />
     <ClInclude Include="..\..\src\RenderWare\driver\d3d9\nodeD3D9SubmitNoLight.h" />
     <ClInclude Include="..\..\src\RenderWare\plugin\matfx\effectPipes.h" />
+    <ClInclude Include="..\..\src\RenderWare\plugin\matfx\matfx.h" />
     <ClInclude Include="..\..\src\RenderWare\plugin\skin2\bsplit.h" />
     <ClInclude Include="..\..\src\RenderWare\plugin\skin2\d3d9\rpplugin.h" />
     <ClInclude Include="..\..\src\RenderWare\plugin\skin2\d3d9\skind3d9.h" />

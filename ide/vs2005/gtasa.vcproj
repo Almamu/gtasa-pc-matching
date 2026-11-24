@@ -3252,6 +3252,10 @@
 							>
 						</File>
 						<File
+							RelativePath="..\..\src\RenderWare\driver\common\barwtyp.h"
+							>
+						</File>
+						<File
 							RelativePath="..\..\src\RenderWare\driver\common\cpuext.c"
 							>
 						</File>
@@ -3441,6 +3445,10 @@
 						</Filter>
 						<File
 							RelativePath="..\..\src\RenderWare\plugin\matfx\effectPipes.h"
+							>
+						</File>
+						<File
+							RelativePath="..\..\src\RenderWare\plugin\matfx\matfx.h"
 							>
 						</File>
 						<File

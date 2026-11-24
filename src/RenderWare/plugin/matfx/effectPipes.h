@@ -4,6 +4,7 @@
 #include <rwcore.h>
 #include <rpworld.h>
 #include <rpmatfx.h>
+#include "matfx.h"
 
 /* The material plugin's data, which the SDK headers don't declare. Android's effectPipes.h and effectPipesMBR.h, with
    sizes this build's RpMatFXMaterialGetEffects proves: it reads the flags at 0x30, after two 0x18-byte passes */
@@ -82,26 +83,6 @@ struct rpMatFXMaterialData
 extern "C"
 {
 #endif
-
-/* Android's matfx.h: the plugin's engine globals */
-typedef struct RwMatFXInfo RwMatFXInfo;
-
-struct RwMatFXInfo
-{
-    RwModuleInfo Module;
-    RwFreeList *MaterialData;
-};
-
-/* defined in rpmatfx.c (0xC9AB74) */
-extern RwInt32 MatFXMaterialDataOffset;
-/* defined in rpmatfx.c (0xC9AB78) */
-extern RwMatFXInfo MatFXInfo;
-
-/* rpmatfx.c */
-extern RwStream *_rpMatFXStreamWriteTexture(RwStream *stream, const RwTexture *texture);
-extern RwStream *_rpMatFXStreamReadTexture(RwStream *stream, RwTexture **texture);
-extern RwUInt32 _rpMatFXStreamSizeTexture(const RwTexture *texture);
-extern RwTexture *_rpMatFXTextureMaskCreate(const RwTexture *baseTexture, const RwTexture *maskTexture);
 
 /* the platform's pipelines (Android's effectPipesMBR.h; effectPipesD3D9 on PC) */
 extern RwBool _rpMatFXPipelinesCreate(void);
