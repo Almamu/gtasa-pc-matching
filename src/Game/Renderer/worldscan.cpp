@@ -16,7 +16,7 @@ float CalcNewDeltaVal(RwV2d *pStartPoint, RwV2d *pEndPoint)
     return (pEndPoint->x - pStartPoint->x) / (pEndPoint->y - pStartPoint->y);
 }
 
-// Matched (asm13, 2026-11-16) with brackets round the i == iHighestY arm's Floor argument (FAKEMATCH #2749): the
+// Matched (asm13, 2026-11-16) with brackets round the i == iHighestY arm's Floor argument (was FAKEMATCH #2749): the
 // bracket's pseudo-instruction stops that arm's sunk match at its fsub, so the outer else's two arms merge first and
 // this copy keeps its own fld/fsub, sharing only from `sub esp, 8` on, as near4 below found the original does.
 // (asm12, 2026-11-16) SecuROM patched one instruction here, `mov byte ptr [esp+38h], 0` at 72caf4 (a `jmp` to its stub
@@ -324,7 +324,7 @@ void CWorldScan::ScanWorld(RwV2d *Points, Int32 NumPoints, void (*HitFunc)(Int32
                 }
                 else
                 {
-                    // FAKEMATCH (#2749): the brackets keep this copy's fld/fsub out of the first sunk merge
+                    // the brackets keep this copy's fld/fsub out of the first sunk merge
                     tempLeftValue = CMaths::Floor((leftValue - leftDelta));
                 }
             }
