@@ -2389,12 +2389,10 @@ bool CPhysical::ApplyCollision(CPhysical *pPhysical, CColPoint &colPoint, float 
 
     CVector vecCOMa = Multiply3x3(GetMatrix(), m_vecCOM);
     CVector vecCOMb = Multiply3x3(pPhysical->GetMatrix(), pPhysical->m_vecCOM);
-    // FAKEMATCH (#2116): a dead temporary. Without it the x term of three DotProduct(m_vecMoveSpeed, normal) and one
-    // MagnitudeSqr's sum come out in another order (12 instructions, the tie of #1153): cl orders them on its count of
-    // the function's valued locals and temporaries (18 or 26 dead ints, mod 32, match too). TurnMassA and TurnMassB
-    // used as ApplySoftCollision(CPhysical *) uses them count two and fix the dot products without this, but leave
-    // the MagnitudeSqr's sum (6 instructions), so the statements below stay Android's
-    CVector(0.0f, 0.0f, 0.0f);
+    // bPhysicalStatic and fSmashImpulse below name values the text uses: without them the x term of three
+    // DotProduct(m_vecMoveSpeed, normal) and one MagnitudeSqr's sum come out in another order (cl orders them on its
+    // count of the function's valued locals and temporaries, as in #1153). They replace FAKEMATCH #2116's dead CVector
+    // temporary (pad2, 2026-11-24)
 
     if (m_nPhysicalFlags.bHangingPhysics)
         vecCOMa = CVector(0.0f, 0.0f, 0.0f);
@@ -2407,7 +2405,8 @@ bool CPhysical::ApplyCollision(CPhysical *pPhysical, CColPoint &colPoint, float 
         (pPhysical->GetIsTypeVehicle() && GetIsTypeObject() && ((CObject *)this)->m_nObjectFlags.bLampPostCollision))
         colPoint.GetNormal().z = 0.0f;
 
-    if (pPhysical->GetIsStatic() && !bPhysicalMovingInfiniteMass)
+    bool bPhysicalStatic = pPhysical->GetIsStatic();
+    if (bPhysicalStatic && !bPhysicalMovingInfiniteMass)
     {
         if (m_nPhysicalFlags.bPedPhysics)
         {
@@ -2488,7 +2487,8 @@ bool CPhysical::ApplyCollision(CPhysical *pPhysical, CColPoint &colPoint, float 
                     if (GetIsTypeVehicle() && ((CVehicle *)this)->GetVehicleType() == VEHICLE_TYPE_BIKE)
                         fSmashMult = 3.0f;
 
-                    if (pObject->m_nCollisionDamageEffect && fSmashMult * fImpulseMagnitudeA > 20.0f)
+                    float fSmashImpulse = fSmashMult * fImpulseMagnitudeA;
+                    if (pObject->m_nCollisionDamageEffect && fSmashImpulse > 20.0f)
                     {
                         pObject->ObjectDamage(fSmashMult * fImpulseMagnitudeA, &colPoint.GetPosition(),
                                               &colPoint.GetNormal(), this, WEAPONTYPE_UNIDENTIFIED);
