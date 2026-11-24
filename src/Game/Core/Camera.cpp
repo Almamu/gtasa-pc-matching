@@ -1475,7 +1475,7 @@ void CCamera::ProcessWideScreenOn()
     if (!m_bWantsToSwitchWidescreenOff)
     {
         // Android's sets these the other way round, the percentage first
-        m_fFOV_Wide_Screen = 0.3f * Cams[ActiveCam].FOV;
+        m_fFOV_Wide_Screen = Cams[ActiveCam].FOV * 0.3f;
         m_fWideScreenReductionAmount = 1.0f;
         m_ScreenReductionPercentage = 30.0f;
     }
@@ -4096,7 +4096,7 @@ void CCam::Process_Cam_TwoPlayer_CalcSource(float Beta, CVector *pSource, CVecto
     Vec1To2.z = 0.0f;
     Vec1To2.Normalise();
 
-    Player0Weight = 0.5f - DotProduct(Vec1To2, CamLookAtHor) * 0.25f;
+    Player0Weight = 0.5f - 0.25f * DotProduct(Vec1To2, CamLookAtHor);
 
     *pTarget = CWorld::Players[0].pPed->GetPosition() * Player0Weight +
                CWorld::Players[1].pPed->GetPosition() * (1.0f - Player0Weight);
@@ -4677,7 +4677,7 @@ void CCamera::UpdateSoundDistances()
     }
 
     Inter = (Count + 1) / 6.0f;
-    SoundDistUp = Inter * SoundDistUpAsRead + (1.0f - Inter) * SoundDistUpAsReadOld;
+    SoundDistUp = SoundDistUpAsRead * Inter + SoundDistUpAsReadOld * (1.0f - Inter);
 }
 
 bool CCam::GetLookOverShoulderPos(CEntity *pTargetEntity, CPed *pCopPed, CVector &vecTarget, CVector &vecSource)
@@ -5363,7 +5363,7 @@ void CIdleCam::ProcessTargetSelection()
         const TInterestingEvent *pLatestEvent = g_InterestingEvents.GetInterestingEvent();
         if (pLatestEvent == NULL)
         {
-            if (pTarget == NULL || !IsTargetValid(pTarget))
+            if (!pTarget || !IsTargetValid(pTarget))
             {
                 if (pTarget != pPlayer)
                 {
@@ -5398,7 +5398,7 @@ void CIdleCam::ProcessTargetSelection()
         }
     }
 
-    if (pTarget == NULL)
+    if (!pTarget)
     {
         bForceAZoomOut = true;
         pTarget = pPlayer;
@@ -5898,7 +5898,7 @@ bool CCam::ProcessArrestCamOne()
         else
             return false;
 
-        if (CHud::m_BigMessage[BIG_MESSAGE_WASTED][0] == 0)
+        if (!CHud::m_BigMessage[BIG_MESSAGE_WASTED][0])
         {
             char *pText = TheText.Get("BUSTED");
             CMessages::AddBigMessage(pText, 5000, BIG_MESSAGE_WASTED);

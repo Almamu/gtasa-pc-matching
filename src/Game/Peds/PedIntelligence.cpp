@@ -1729,7 +1729,7 @@ void CInterestingEvents::Add(CInterestingEvents::EType eType, CEntity *pEntity)
 
         bool bDurationExpired = iTimeMs > pEvent.m_iStartTime + m_EventDurations[pEvent.m_eType];
 
-        if (pEvent.m_pEntity == NULL)
+        if (!pEvent.m_pEntity)
         {
             pEvent.m_eType = ENone;
             pEvent.m_pEntity = NULL;
@@ -3662,16 +3662,16 @@ int CDecisionMakerTypes::CopyDecisionMaker(const int index, const int iType, con
 // ped's seeing range before its hearing range
 CPedIntelligence::CPedIntelligence(CPed *pPed)
     : m_pPed(pPed),
+      m_eventGroup(pPed),
       m_taskManager(pPed),
       m_eventHandler(pPed),
-      m_eventGroup(pPed),
       m_iDecisionMakerType(CDecisionMakerTypes::DEFAULT_DECISION_MAKER),
       m_iDecisionMakerTypeInGroup(CDecisionMakerTypes::DEFAULT_DECISION_MAKER),
       m_fHearingRange(ms_fSenseRange),
       m_fSeeingRange(ms_fSenseRange),
+      m_fFollowNodeThresholdDistance(ms_fFollowNodeThresholdDistance),
       m_iMaxNumFriendsToInform(3),
       m_fMaxInformFriendDistance(15.0f),
-      m_fFollowNodeThresholdDistance(ms_fFollowNodeThresholdDistance),
       m_iNextEventResponseSequence(-1),
       m_iHighestPriorityEventType(CEventTypes::EVENT_NONE),
       m_iHighestPriorityEventPriority(0),

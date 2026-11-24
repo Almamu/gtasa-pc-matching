@@ -662,13 +662,13 @@ CTaskComplexSmartFleeEntity::CTaskComplexSmartFleeEntity(CEntity *pFleeEntity, c
                                                          const float fEntityPosChangeThreshold)
     : CTaskComplex(),
       m_pFleeEntity(pFleeEntity),
-      m_iFleeTime(iFleeTime),
-      m_fSafeDistance(fSafeDistance),
       m_bScream(bScream),
+      m_fSafeDistance(fSafeDistance),
+      m_timer(),
+      m_iFleeTime(iFleeTime),
       m_iEntityPosCheckPeriod(iEntityPosCheckPeriod),
       m_fEntityPosChangeThreshold(fEntityPosChangeThreshold),
-      m_iMoveState(PEDMOVE_SPRINT),
-      m_timer()
+      m_iMoveState(PEDMOVE_SPRINT)
 {
     if (m_pFleeEntity)
         REGISTER_REFERENCE(m_pFleeEntity, &m_pFleeEntity);

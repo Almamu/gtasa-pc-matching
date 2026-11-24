@@ -891,9 +891,9 @@ CTaskComplexSitDownThenIdleThenStandUp::CTaskComplexSitDownThenIdleThenStandUp(c
                                                                                bool8 doInstantly)
     : m_iDuration(iDuration),
       m_sitOnStep(sitOnStep),
-      m_doInstantly(doInstantly),
-      m_animsReferenced(false)
+      m_doInstantly(doInstantly)
 {
+    m_animsReferenced = false;
 }
 
 CTaskComplexSitDownThenIdleThenStandUp::~CTaskComplexSitDownThenIdleThenStandUp()
@@ -1193,9 +1193,9 @@ CTaskComplexSunbathe::CTaskComplexSunbathe(CObject *pTowel, const bool bStartSta
       m_bBeachAnimsReferenced(false),
       m_bSunbatheAnimsReferenced(false),
       m_bAborted(false),
-      m_BathingTimer(),
-      m_pTowel(pTowel)
+      m_BathingTimer()
 {
+    m_pTowel = pTowel;
     if (m_pTowel)
     {
         REGISTER_REFERENCE(m_pTowel, (CEntity **)&m_pTowel);
@@ -2855,7 +2855,7 @@ CTask *CTaskComplexUseGoggles::CreateFirstSubTask(CPed *pPed)
 {
     CTask *pReturnTask;
     pPed->GetPlayerData()->m_bDontAllowWeaponChange = true;
-    if (pPed->m_pGogglesClump == NULL)
+    if (!pPed->m_pGogglesClump)
         pReturnTask = new CTaskSimpleRunAnim(ANIM_ATTACK_GOGGLES, ANIM_WEAPON_ATTACK, 4.0f,
                                              CTaskTypes::TASK_SIMPLE_GOGGLES_ON, "GogglesOn", false);
     else
@@ -3054,7 +3054,7 @@ CTask *CScriptedBrainTaskStore::SetTask(CPed *pPed, CTask *pTask)
     int i;
     for (i = 0; i < MAX_SCRIPTED_BRAIN_STORE_SIZE; i++)
     {
-        if (ms_entries[i].m_pPed == NULL && iFreeSlot == -1)
+        if (!ms_entries[i].m_pPed && iFreeSlot == -1)
             iFreeSlot = i;
 
         if (ms_entries[i].m_pPed == pPed)

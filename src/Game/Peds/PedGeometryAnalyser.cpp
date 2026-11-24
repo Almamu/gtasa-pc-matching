@@ -124,6 +124,45 @@ void CPedGeometryAnalyser::ComputeEntityBoundingBoxCentreUncached(const float fH
     vCentre.y *= 0.25f;
 }
 
+bool CPedGeometryAnalyser::GetIsLineOfSightClear(const CVector &vStart, const CVector &vTarget, CEntity &entity)
+{
+    CColLine line(vStart, vTarget);
+    return !CCollision::TestLineOfSight(line, entity.GetMatrix(), CModelInfo::GetColModel(entity.GetModelIndex()),
+                                        false, false);
+}
+
+void CPedGeometryAnalyser::ComputeEntityBoundingBoxPlanesUncached(const float fHeight, const CVector *in_corners,
+                                                                  CVector *out_normals, float *out_ds)
+{
+    CVector v0 = in_corners[3];
+    int i;
+    for (i = 0; i < 4; i++)
+    {
+        const CVector &v1 = in_corners[i];
+        CVector w = v1 - v0;
+        w.Normalise();
+        out_normals[i] = CVector(w.y, -w.x, 0.0f);
+        out_ds[i] = -DotProduct(v0, out_normals[i]);
+        v0 = v1;
+    }
+}
+
+void CPedGeometryAnalyser::ComputeEntityBoundingBoxSegmentPlanesUncached(const CVector *in_corners, CVector &in_center,
+                                                                         CVector *normals, float *ds)
+{
+    int i;
+    for (i = 0; i < 4; i++)
+    {
+        CVector vDir;
+        vDir.FromSubtract(in_corners[i], in_center);
+        normals[i] = CVector(-vDir.y, vDir.x, 0.0f);
+        // The corner second, where Android passes it first (#1092): DotProduct's argument temporaries are numbered in
+        // argument order ($T26638/$T26639 in the commute log), each product loads the higher-numbered one first, and
+        // the original loads the corner's components first
+        ds[i] = -DotProduct(normals[i], in_corners[i]);
+    }
+}
+
 bool CPedGeometryAnalyser::ComputeRouteRoundSphere(const CPed &ped, const CColSphere &sphere,
                                                    const CVector &vStartPoint, const CVector &vTarget,
                                                    CVector &vNewTarget, CVector &vDetourTarget)
@@ -187,55 +226,6 @@ bool CPedGeometryAnalyser::CanPedJumpObstacle(const CPed &ped, const CEntity &en
     return CWorld::GetIsLineOfSightClear(v1, v2, true, false, false, true, false, false, false);
 }
 
-int CPedGeometryAnalyser::ComputeBuildingHitPoints(const CVector &vStart, const CVector &vTarget)
-{
-    CColPoint colPointTmp;
-    CEntity *pHitEntityTmp;
-    CWorld::ProcessLineOfSight(vStart, vTarget, colPointTmp, pHitEntityTmp, true, false, false, false, true, false,
-                               false, false);
-    int iNoOfHitPoints = CWorld::ms_iProcessLineNumCrossings;
-    return iNoOfHitPoints;
-}
-
-bool CPedGeometryAnalyser::GetIsLineOfSightClear(const CVector &vStart, const CVector &vTarget, CEntity &entity)
-{
-    CColLine line(vStart, vTarget);
-    return !CCollision::TestLineOfSight(line, entity.GetMatrix(), CModelInfo::GetColModel(entity.GetModelIndex()),
-                                        false, false);
-}
-
-void CPedGeometryAnalyser::ComputeEntityBoundingBoxPlanesUncached(const float fHeight, const CVector *in_corners,
-                                                                  CVector *out_normals, float *out_ds)
-{
-    CVector v0 = in_corners[3];
-    int i;
-    for (i = 0; i < 4; i++)
-    {
-        const CVector &v1 = in_corners[i];
-        CVector w = v1 - v0;
-        w.Normalise();
-        out_normals[i] = CVector(w.y, -w.x, 0.0f);
-        out_ds[i] = -DotProduct(v0, out_normals[i]);
-        v0 = v1;
-    }
-}
-
-void CPedGeometryAnalyser::ComputeEntityBoundingBoxSegmentPlanesUncached(const CVector *in_corners, CVector &in_center,
-                                                                         CVector *normals, float *ds)
-{
-    int i;
-    for (i = 0; i < 4; i++)
-    {
-        CVector vDir;
-        vDir.FromSubtract(in_corners[i], in_center);
-        normals[i] = CVector(-vDir.y, vDir.x, 0.0f);
-        // The corner second, where Android passes it first (#1092): DotProduct's argument temporaries are numbered in
-        // argument order ($T26638/$T26639 in the commute log), each product loads the higher-numbered one first, and
-        // the original loads the corner's components first
-        ds[i] = -DotProduct(normals[i], in_corners[i]);
-    }
-}
-
 bool CPedGeometryAnalyser::CanPedTargetPoint(const CPed &ped, const CVector &vTarget, const bool bUseDirectionTest)
 {
     const CVector &vPedDir = ped.GetMatrix().GetForward();
@@ -288,6 +278,16 @@ bool CPedGeometryAnalyser::IsInAir(const CPed &ped)
         }
         return !bGetGround;
     }
+}
+
+int CPedGeometryAnalyser::ComputeBuildingHitPoints(const CVector &vStart, const CVector &vTarget)
+{
+    CColPoint colPointTmp;
+    CEntity *pHitEntityTmp;
+    CWorld::ProcessLineOfSight(vStart, vTarget, colPointTmp, pHitEntityTmp, true, false, false, false, true, false,
+                               false, false);
+    int iNoOfHitPoints = CWorld::ms_iProcessLineNumCrossings;
+    return iNoOfHitPoints;
 }
 
 int CPedGeometryAnalyser::ComputePedHitSide(const CPed &ped, const CVector &vHitVel)

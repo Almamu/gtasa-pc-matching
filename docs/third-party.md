@@ -42,7 +42,8 @@ These are SDK binaries whose licences don't allow committing them. `tools/fetch-
 `extract-deps.sh` unpacks them and `package-deps.py` packs them into the CI zip. `libraries.py` checks a library
 file `config/libraries.csv` names against its sha256 before taking its members.
 
-- **Visual Studio .NET 2002's C runtime** (`deps/vc7`), the game's own, with the compiler itself.
+- **Visual Studio .NET 2002's C runtime** (`deps/vc7`), the game's own, with the compiler itself, and the
+  MSOBJ10.DLL that LINK's /DEBUG loads (from the image's COMMON7/IDE, as MSPDB70.DLL is).
 - **The DirectX 9.0b SDK's `d3dx9.lib`** (`deps/dx90bsdk`): D3DX.
 - **The QuickTime 6 SDK's `qtmlClient.lib`** (`deps/qt6sdk`): QuickTime for Windows' glue.
 - **The DirectX 9.0b SDK's `dinput8.lib`** (`deps/dx90bsdk`): its `c_rgodfDIMouse2` and `c_rgodfDIJoy2` object
@@ -77,9 +78,9 @@ Counted on 2026-11-21 (lib12), with `string.obj`'s `_Iosb`/`_Locbase` constants 
 | HASP4 | `asm/text`, 77 files (401000-403d60) | 11,616 | no object of it under `deps/` (above) |
 | Import tables | `asm/imports/00858000` (the IAT) | 0x378 | the dump's IAT holds the loader's addresses, not the linker's (imports.py) |
 | Import tables | `asm/rdata/008a1fa4` (delay-load hint/names) | 0x40 | the padding after odd-length names is the linker's buffer, not zeros (imports.py) |
-| The linker (/DEBUG) | `asm/rdata/0088df44` | 0x6c | the CodeView record, zeroed: LINK 7.0's `.rdata$debug`, between the `.rdata` group (`strupr.obj`'s scope table last) and `.rdata$r`. The cracked exe's moved debug directory gives it 0x69 bytes (RSDS, GUID, age and an 80-character PDB path), and the padding to 4 makes 0x6c. link7.py gives LINK the asm/ object as `.rdata$debug` (dat2, #3736) |
+| The linker (/DEBUG) | `asm/rdata/0088df44` | 0x6c | the CodeView record, zeroed: LINK 7.0's `.rdata$debug`, between the `.rdata` group (`strupr.obj`'s scope table last) and `.rdata$r`. The cracked exe's moved debug directory gives it 0x69 bytes (RSDS, GUID, age and an 80-character PDB path), and the padding to 4 makes 0x6c. link7.py links with /DEBUG and a `/PDBALTPATH` of 80 characters, leaves the asm/ object out, and postlink.py zeroes the record (dat2, dbg, #3736); ld's link still takes the asm/ file |
 | C runtime | `asm/data/008a5a4c` | 0x34 | zeros between `crt0init.obj`'s `__xt_z` (the last `.CRT$X*` entry) and the game's first `.data` (streaming.cpp's, 8a5a80); no section has them |
-| The linker | `asm/rdata/00858378`, `00858380` | 0x24 | zeros after the IAT, before `string.obj`'s `_Iosb<int>` constants (85839c): 858378's 8 are the IAT's terminating zero and the `.rdata` group's alignment (link7.py), and 858380's 0x1c the debug directory of a /DEBUG link, zeroed, which LINK 7.0 puts first in the `.rdata` group (dat2, #3736) |
+| The linker | `asm/rdata/00858378`, `00858380` | 0x24 | zeros after the IAT, before `string.obj`'s `_Iosb<int>` constants (85839c): 858378's 8 are the IAT's terminating zero and the `.rdata` group's alignment (link7.py), and 858380's 0x1c the debug directory of a /DEBUG link, zeroed, which LINK 7.0 puts first in the `.rdata` group (dat2, #3736): link7.py leaves both out, and postlink.py zeroes LINK's directory (dbg) |
 | EAX SDK | `asm/rdata/0085eedc` (85eedc-85f03c) | 0x160 | Creative's EAX GUIDs: there's no `eax.h` under `deps/`, so the EAX SDK has to be supplied first |
 
 Two runs of SDK GUIDs are the game's own, from its headers, as wmsdkidl.h's and d3dx9.h's are (#3339, #3504), and no

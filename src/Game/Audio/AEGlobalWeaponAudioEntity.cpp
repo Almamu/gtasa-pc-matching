@@ -148,7 +148,7 @@ void CAEGlobalWeaponAudioEntity::ServiceAmbientGunFire()
                 m_pGunFirePhysical->SetPosition(TheCamera.GetPosition());
                 float Angle = CGeneral::GetRandomNumberInRange(0.0f, TWOPI);
                 float Dist = CGeneral::GetRandomNumberInRange(40.0f, 80.0f);
-                m_pGunFirePhysical->GetPosition().x += CMaths::Cos(Angle) * Dist;
+                m_pGunFirePhysical->GetPosition().x += Dist * CMaths::Cos(Angle);
                 m_pGunFirePhysical->GetPosition().y += Dist * CMaths::Sin(Angle);
                 m_pGunFirePhysical->GetPosition().z = CMaths::Min(m_pGunFirePhysical->GetPosition().z, 20.0f);
                 State = 1;

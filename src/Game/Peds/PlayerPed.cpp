@@ -1290,7 +1290,7 @@ void CPlayerPed::Compute3rdPersonMouseTarget(bool bUseCrosshair)
 
 void CPlayerPed::DrawTriangleForMouseRecruitPed() const
 {
-    if (m_pMouseLockOnRecruitPed == NULL)
+    if (!m_pMouseLockOnRecruitPed)
         return;
 
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
