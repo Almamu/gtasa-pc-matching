@@ -721,11 +721,11 @@ eMeleeCombo CTaskSimpleFight::GetComboType(char *pComboName)
 }
 
 CTaskSimpleFightingControl::CTaskSimpleFightingControl(CEntity *pTargetEntity, float fAngle, float fRange)
-    : CTaskSimple(),
-      m_bIsFinished(false),
-      m_nComboSet(0),
-      m_pTargetEntity(pTargetEntity)
+    : CTaskSimple()
 {
+    m_bIsFinished = false;
+    m_nComboSet = 0;
+    m_pTargetEntity = pTargetEntity;
     if (m_pTargetEntity)
         REGISTER_REFERENCE(m_pTargetEntity, &m_pTargetEntity);
     m_fAttackAngle = fAngle;
@@ -2192,13 +2192,13 @@ bool CTaskSimpleBeHit::ProcessPed(CPed *pPed)
 CTaskComplexReactToAttack::CTaskComplexReactToAttack(const eWeaponType eWeaponUsed, CEntity *pInflictor, float fDamage,
                                                      const int iPedHitDir, const ePedPieceTypes eHitZone)
     : CTaskComplex(),
-      m_bNewTarget(false),
-      m_bHasAborted(false),
       m_eWeaponUsed(eWeaponUsed),
       m_pInflictor(pInflictor),
       m_fDamage(fDamage),
       m_iPedHitDir(iPedHitDir),
-      m_eHitZone(eHitZone)
+      m_eHitZone(eHitZone),
+      m_bNewTarget(false),
+      m_bHasAborted(false)
 {
     if (m_pInflictor)
         REGISTER_REFERENCE(m_pInflictor, &m_pInflictor);
@@ -2353,20 +2353,20 @@ CTaskComplexKillPedOnFootArmed::CTaskComplexKillPedOnFootArmed(CPed *pTargetPed,
       m_pTargetPed(pTargetPed),
       m_nShootTimer(0),
       m_nLastAttackTime(0),
-      m_nTimeOfLastRoll(0),
       m_nDuckingConditions(nDuckingConditions),
       m_nTimeToDuck(nTimeToDuck),
       m_nPercentageDuckChance(nPercentageDuckChance),
       m_nDuckTimer(0),
-      m_nStrafeTimer(0),
-      m_nCompetence(nCompetence),
-      m_bStrafeBack(false),
       m_bShotFiredByPlayerFlag(false),
+      m_bStrafeBack(false),
+      m_nStrafeTimer(0),
       m_bNewTarget(false),
+      m_nCompetence(nCompetence),
+      m_nTimeOfLastRoll(0),
       m_bAimImmediate(false),
       m_vecLosBlockedOurPos(0.0f, 0.0f, -9999.0f),
-      m_vecLosBlockedTargetPos(0.0f, 0.0f, -9999.0f),
       m_nLosBlockedTime(0),
+      m_vecLosBlockedTargetPos(0.0f, 0.0f, -9999.0f),
       m_nLosClearTime(0),
       m_iNeedToMoveInCloserTime(0)
 {
@@ -2567,13 +2567,13 @@ CTaskComplexDestroyCar::~CTaskComplexDestroyCar()
 
 CTaskComplexDestroyCarMelee::CTaskComplexDestroyCarMelee(CVehicle *pTargetVehicle)
     : CTaskComplex(),
-      m_bAbortAtLeisure(false),
-      m_bNewTarget(false),
       m_pTargetVehicle(pTargetVehicle),
       m_vecTargetPos(0.0f, 0.0f, 0.0f),
       m_fAttackRange(0.0f),
       m_fArriveRange(0.0f),
       m_nLastAttackTime(0),
+      m_bAbortAtLeisure(false),
+      m_bNewTarget(false),
       m_pauseTimer(-1)
 {
     if (m_pTargetVehicle)
