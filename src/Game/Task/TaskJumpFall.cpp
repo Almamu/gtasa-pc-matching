@@ -1982,11 +1982,11 @@ CTask *CTaskComplexJump::CreateSubTask(const int iSubTaskType, CPed *pPed)
 CTaskSimpleClimb::CTaskSimpleClimb(CEntity *pClimbEnt, const CVector &vecTarget, float fHeading, uint8 nSurfaceType,
                                    int8 nHeight, const bool bForceClimb)
     : CTaskSimple(),
+      m_pClimbEnt(pClimbEnt),
       m_bIsFinished(false),
       m_bChangeAnimation(false),
       m_bChangePosition(false),
       m_bInvalidClimb(false),
-      m_pClimbEnt(pClimbEnt),
       m_pAnim(NULL)
 {
 

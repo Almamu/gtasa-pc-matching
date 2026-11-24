@@ -473,11 +473,11 @@ CBoundingBox::CBoundingBox()
 
 // the third bit starts set here, where Android's starts it clear
 CColModel::CColModel()
+    : m_pColData(NULL),
+      m_level(0),
+      m_hasCollisionVolumes(false),
+      m_useSingleAlloc(false)
 {
-    m_level = 0;
-    m_pColData = NULL;
-    m_hasCollisionVolumes = false;
-    m_useSingleAlloc = false;
     m_deleteUncompressed = true;
 }
 

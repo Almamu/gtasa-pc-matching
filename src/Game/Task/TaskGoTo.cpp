@@ -1992,6 +1992,8 @@ CTaskComplexWander::CTaskComplexWander(const int iMoveState, const UINT8 iDir, c
       m_iMoveState(iMoveState),
       m_iDir(iDir),
       m_bWanderSensibly(bWanderSensibly),
+      m_LastNode(),
+      m_NextNode(),
       m_bNewDir(false),
       m_bNewNodes(false),
       m_targetRadius(targetRadius),
@@ -3301,8 +3303,7 @@ CTaskComplexGoToPointAnyMeans::CTaskComplexGoToPointAnyMeans(const int iMoveStat
       m_iMoveState(iMoveState),
       m_fTargetRadius(fTargetRadius),
       m_pTargetVehicle(NULL),
-      m_iDesiredCarModel(iDesiredCarModel),
-      m_forceMakeCarTimer()
+      m_iDesiredCarModel(iDesiredCarModel)
 {
 }
 
@@ -3314,8 +3315,7 @@ CTaskComplexGoToPointAnyMeans::CTaskComplexGoToPointAnyMeans(const int iMoveStat
       m_iMoveState(iMoveState),
       m_fTargetRadius(fTargetRadius),
       m_pTargetVehicle(pTargetVehicle),
-      m_iDesiredCarModel(iDesiredCarModel),
-      m_forceMakeCarTimer()
+      m_iDesiredCarModel(iDesiredCarModel)
 {
     if (m_pTargetVehicle)
         REGISTER_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
