@@ -50,6 +50,82 @@ void CTaskComplexInvestigateDeadPed::ComputeTargetPos(CPed *pPed, CVector &vTarg
     vTargetPos = m_pDeadPed->GetPosition() + 2.0f * vec;
 }
 
+CTask *CTaskComplexInvestigateDeadPed::CreateNextSubTask(CPed *pPed)
+{
+    CTask *pNextSubTask = NULL;
+    switch (m_pSubTask->GetTaskType())
+    {
+    case CTaskTypes::TASK_SIMPLE_STAND_STILL:
+        pNextSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL, pPed);
+        break;
+    case CTaskTypes::TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL:
+        m_fTargetHeading = CGeneral::GetRadianAngleBetweenPoints(
+            m_pDeadPed->GetPosition().x, m_pDeadPed->GetPosition().y, pPed->GetPosition().x, pPed->GetPosition().y);
+        pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_ACHIEVE_HEADING, pPed);
+        break;
+    case CTaskTypes::TASK_SIMPLE_ACHIEVE_HEADING:
+        g_ikChainMan.LookAt("TaskInvDeadPed", pPed, m_pDeadPed, m_iLookTime, BONETAG_HEAD, NULL, false, 0.25f, 500, 3,
+                            false);
+        pNextSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_SIGNAL_AT_PED, pPed);
+        break;
+    case CTaskTypes::TASK_COMPLEX_SIGNAL_AT_PED:
+        pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_ANIM, pPed);
+        break;
+    case CTaskTypes::TASK_SIMPLE_ANIM:
+        pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_GO_TO_POINT, pPed);
+        break;
+    case CTaskTypes::TASK_SIMPLE_GO_TO_POINT:
+        pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+        break;
+    default:
+        break;
+    }
+    return pNextSubTask;
+}
+
+CTask *CTaskComplexInvestigateDeadPed::CreateFirstSubTask(CPed *pPed)
+{
+    m_vStartPos = pPed->GetPosition();
+    m_iLookTime = CGeneral::GetRandomNumberInRange(ms_iMinLookTime, ms_iMaxLookTime);
+    return CreateSubTask(CTaskTypes::TASK_SIMPLE_STAND_STILL, pPed);
+}
+
+// f2: libGTASA's holds MagnitudeSqr's result (a register range; MagnitudeSqr is inlined on its line), as in
+// GetNearestFire; whether the 1.0f it's tested against was written as a product, the rows don't show
+CTask *CTaskComplexInvestigateDeadPed::ControlSubTask(CPed *pPed)
+{
+    if (m_pDeadPed == NULL)
+        return CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+
+    if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL)
+    {
+        if (m_timer.IsOutOfTime())
+            return NULL;
+
+        {
+            CTaskComplexGoToPointAndStandStill *p = (CTaskComplexGoToPointAndStandStill *)m_pSubTask;
+            CVector vLastTargetPos = m_vTargetPos;
+            CVector vNewTargetPos;
+            ComputeTargetPos(pPed, vNewTargetPos);
+            CVector vDiff;
+            vDiff.FromSubtract(vNewTargetPos, vLastTargetPos);
+            const float f2 = vDiff.MagnitudeSqr();
+            if (f2 > 1.0f)
+            {
+                m_vTargetPos = vNewTargetPos;
+                p->SetTarget(m_vTargetPos, CTaskComplexGoToPointAndStandStill::ms_fTargetRadius,
+                             CTaskComplexGoToPointAndStandStill::ms_fSlowDownDistance);
+            }
+        }
+    }
+    else if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_ANIM)
+    {
+        pPed->Say(CONTEXT_GLOBAL_SHOCKED, 0, 1.0f, false, false, false);
+    }
+
+    return m_pSubTask;
+}
+
 CTask *CTaskComplexInvestigateDeadPed::CreateSubTask(const int iSubTaskType, CPed *pPed)
 {
     CTask *pSubTask = NULL;
@@ -128,101 +204,40 @@ CTaskComplexWaitForBackup::~CTaskComplexWaitForBackup()
     }
 }
 
-CTask *CTaskComplexWaitForBackup::ControlSubTask(CPed *pPed)
-{
-    return m_pSubTask;
-}
-
-CTask *CTaskComplexWaitForBackup::CreateSubTask(const int iSubTaskType, CPed *pPed)
-{
-    CTask *pSubTask = NULL;
-    switch (iSubTaskType)
-    {
-    case CTaskTypes::TASK_SIMPLE_PAUSE:
-    {
-        int iPauseTime = 0;
-        if (pPed->m_pMyVehicle && pPed->m_nPedFlags.bInVehicle)
-            iPauseTime = CGeneral::GetRandomNumberInRange(1000, 2000);
-        pSubTask = new CTaskSimplePause(iPauseTime);
-        break;
-    }
-    case CTaskTypes::TASK_COMPLEX_LEAVE_CAR:
-        pSubTask = new CTaskComplexLeaveCar(pPed->m_pMyVehicle, 0, 0, true, false);
-        break;
-    case CTaskTypes::TASK_SIMPLE_ACHIEVE_HEADING:
-    {
-        CVector vDir;
-        vDir.FromSubtract(m_pAggressorPed->GetPosition(), pPed->GetPosition());
-        float fDesiredHeading = CGeneral::GetRadianAngleBetweenPoints(vDir.x, vDir.y, 0.0f, 0.0f);
-        fDesiredHeading = CGeneral::LimitRadianAngle(fDesiredHeading);
-        pPed->SetDesiredHeading(fDesiredHeading);
-        pSubTask = new CTaskSimpleAchieveHeading(fDesiredHeading, CTaskSimpleAchieveHeading::ms_fHeadingChangeRateFrac,
-                                                 CTaskSimpleAchieveHeading::ms_fHeadingTolerance);
-        break;
-    }
-    case CTaskTypes::TASK_SIMPLE_GUN_CTRL:
-        pSubTask = new CTaskSimpleGunControl(m_pAggressorPed, NULL, NULL, FTASK_FIRE_1_BURST, 100, 2000);
-        break;
-    case CTaskTypes::TASK_FINISHED:
-        pSubTask = NULL;
-        break;
-    default:
-        break;
-    }
-    return pSubTask;
-}
-
-CTaskComplexExtinguishFires::CTaskComplexExtinguishFires()
-    : CTaskComplex(),
-      m_pFire(NULL)
-{
-}
-
-CTaskComplexExtinguishFires::~CTaskComplexExtinguishFires()
-{
-}
-
-CFire *CTaskComplexExtinguishFires::GetNearestFire(CPed *pPed) const
-{
-    CFire *pFire = gFireManager.FindNearestFire(pPed->GetPosition(), false, false);
-    if (pFire)
-    {
-        CVector vDiff;
-        vDiff.FromSubtract(pPed->GetPosition(), pFire->m_vLocation);
-        const float f2 = vDiff.MagnitudeSqr();
-        if (f2 > CNearbyFireScanner::ms_fNearbyFireRange * CNearbyFireScanner::ms_fNearbyFireRange)
-            pFire = NULL;
-    }
-    return pFire;
-}
-
-const int CTaskComplexWaitForBackup::ms_iTimer = 20000;
-
-CTask *CTaskComplexInvestigateDeadPed::CreateNextSubTask(CPed *pPed)
+CTask *CTaskComplexReactToGunAimedAt::CreateNextSubTask(CPed *pPed)
 {
     CTask *pNextSubTask = NULL;
     switch (m_pSubTask->GetTaskType())
     {
-    case CTaskTypes::TASK_SIMPLE_STAND_STILL:
-        pNextSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL, pPed);
+    case CTaskTypes::TASK_SIMPLE_PAUSE:
+        if (pPed->m_pMyVehicle && pPed->m_nPedFlags.bInVehicle)
+            pNextSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_LEAVE_CAR, pPed);
+        else
+            pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_ACHIEVE_HEADING, pPed);
         break;
-    case CTaskTypes::TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL:
-        m_fTargetHeading = CGeneral::GetRadianAngleBetweenPoints(
-            m_pDeadPed->GetPosition().x, m_pDeadPed->GetPosition().y, pPed->GetPosition().x, pPed->GetPosition().y);
+    case CTaskTypes::TASK_COMPLEX_LEAVE_CAR:
         pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_ACHIEVE_HEADING, pPed);
         break;
     case CTaskTypes::TASK_SIMPLE_ACHIEVE_HEADING:
-        g_ikChainMan.LookAt("TaskInvDeadPed", pPed, m_pDeadPed, m_iLookTime, BONETAG_HEAD, NULL, false, 0.25f, 500, 3,
-                            false);
-        pNextSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_SIGNAL_AT_PED, pPed);
+        if (pPed->m_pPedStats->m_nStatFlags & 0x80)
+            pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_COWER, pPed);
+        else
+        {
+            pPed->Say(CONTEXT_GLOBAL_GUN_COOL, 0, 1.0f, false, false, false);
+            pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_HANDS_UP, pPed);
+        }
         break;
-    case CTaskTypes::TASK_COMPLEX_SIGNAL_AT_PED:
-        pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_ANIM, pPed);
+    case CTaskTypes::TASK_SIMPLE_COWER:
+        pPed->Say(CONTEXT_GLOBAL_GUN_RUN, 0, 1.0f, false, false, false);
+        pNextSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_SMART_FLEE_ENTITY, pPed);
         break;
-    case CTaskTypes::TASK_SIMPLE_ANIM:
-        pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_GO_TO_POINT, pPed);
+    case CTaskTypes::TASK_SIMPLE_HANDS_UP:
+        pNextSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_WANDER, pPed);
         break;
-    case CTaskTypes::TASK_SIMPLE_GO_TO_POINT:
+    case CTaskTypes::TASK_COMPLEX_SMART_FLEE_ENTITY:
+        pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+        break;
+    case CTaskTypes::TASK_COMPLEX_WANDER:
         pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
         break;
     default:
@@ -231,47 +246,23 @@ CTask *CTaskComplexInvestigateDeadPed::CreateNextSubTask(CPed *pPed)
     return pNextSubTask;
 }
 
-CTask *CTaskComplexInvestigateDeadPed::CreateFirstSubTask(CPed *pPed)
+CTask *CTaskComplexReactToGunAimedAt::CreateFirstSubTask(CPed *pPed)
 {
-    m_vStartPos = pPed->GetPosition();
-    m_iLookTime = CGeneral::GetRandomNumberInRange(ms_iMinLookTime, ms_iMaxLookTime);
-    return CreateSubTask(CTaskTypes::TASK_SIMPLE_STAND_STILL, pPed);
+    return CreateSubTask(CTaskTypes::TASK_SIMPLE_PAUSE, pPed);
 }
 
-// f2: libGTASA's holds MagnitudeSqr's result (a register range; MagnitudeSqr is inlined on its line), as in
-// GetNearestFire; whether the 1.0f it's tested against was written as a product, the rows don't show
-CTask *CTaskComplexInvestigateDeadPed::ControlSubTask(CPed *pPed)
+const int CTaskComplexWaitForBackup::ms_iTimer = 20000;
+
+CTask *CTaskComplexReactToGunAimedAt::ControlSubTask(CPed *pPed)
 {
-    if (m_pDeadPed == NULL)
+    if (m_pAggressorPed == NULL)
         return CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
 
-    if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL)
-    {
-        if (m_timer.IsOutOfTime())
-            return NULL;
-
-        {
-            CTaskComplexGoToPointAndStandStill *p = (CTaskComplexGoToPointAndStandStill *)m_pSubTask;
-            CVector vLastTargetPos = m_vTargetPos;
-            CVector vNewTargetPos;
-            ComputeTargetPos(pPed, vNewTargetPos);
-            CVector vDiff;
-            vDiff.FromSubtract(vNewTargetPos, vLastTargetPos);
-            const float f2 = vDiff.MagnitudeSqr();
-            if (f2 > 1.0f)
-            {
-                m_vTargetPos = vNewTargetPos;
-                p->SetTarget(m_vTargetPos, CTaskComplexGoToPointAndStandStill::ms_fTargetRadius,
-                             CTaskComplexGoToPointAndStandStill::ms_fSlowDownDistance);
-            }
-        }
-    }
-    else if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_ANIM)
-    {
-        pPed->Say(CONTEXT_GLOBAL_SHOCKED, 0, 1.0f, false, false, false);
-    }
-
-    return m_pSubTask;
+    CTask *pReturnTask = m_pSubTask;
+    if (pReturnTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_WANDER && m_timer.IsOutOfTime() &&
+        m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
+        pReturnTask = NULL;
+    return pReturnTask;
 }
 
 CTask *CTaskComplexReactToGunAimedAt::CreateSubTask(const int iSubTaskType, CPed *pPed)
@@ -379,6 +370,60 @@ CTask *CTaskComplexWaitForBackup::CreateFirstSubTask(CPed *pPed)
     return CreateSubTask(CTaskTypes::TASK_SIMPLE_PAUSE, pPed);
 }
 
+CTask *CTaskComplexWaitForBackup::ControlSubTask(CPed *pPed)
+{
+    return m_pSubTask;
+}
+
+CTask *CTaskComplexWaitForBackup::CreateSubTask(const int iSubTaskType, CPed *pPed)
+{
+    CTask *pSubTask = NULL;
+    switch (iSubTaskType)
+    {
+    case CTaskTypes::TASK_SIMPLE_PAUSE:
+    {
+        int iPauseTime = 0;
+        if (pPed->m_pMyVehicle && pPed->m_nPedFlags.bInVehicle)
+            iPauseTime = CGeneral::GetRandomNumberInRange(1000, 2000);
+        pSubTask = new CTaskSimplePause(iPauseTime);
+        break;
+    }
+    case CTaskTypes::TASK_COMPLEX_LEAVE_CAR:
+        pSubTask = new CTaskComplexLeaveCar(pPed->m_pMyVehicle, 0, 0, true, false);
+        break;
+    case CTaskTypes::TASK_SIMPLE_ACHIEVE_HEADING:
+    {
+        CVector vDir;
+        vDir.FromSubtract(m_pAggressorPed->GetPosition(), pPed->GetPosition());
+        float fDesiredHeading = CGeneral::GetRadianAngleBetweenPoints(vDir.x, vDir.y, 0.0f, 0.0f);
+        fDesiredHeading = CGeneral::LimitRadianAngle(fDesiredHeading);
+        pPed->SetDesiredHeading(fDesiredHeading);
+        pSubTask = new CTaskSimpleAchieveHeading(fDesiredHeading, CTaskSimpleAchieveHeading::ms_fHeadingChangeRateFrac,
+                                                 CTaskSimpleAchieveHeading::ms_fHeadingTolerance);
+        break;
+    }
+    case CTaskTypes::TASK_SIMPLE_GUN_CTRL:
+        pSubTask = new CTaskSimpleGunControl(m_pAggressorPed, NULL, NULL, FTASK_FIRE_1_BURST, 100, 2000);
+        break;
+    case CTaskTypes::TASK_FINISHED:
+        pSubTask = NULL;
+        break;
+    default:
+        break;
+    }
+    return pSubTask;
+}
+
+CTaskComplexExtinguishFires::CTaskComplexExtinguishFires()
+    : CTaskComplex(),
+      m_pFire(NULL)
+{
+}
+
+CTaskComplexExtinguishFires::~CTaskComplexExtinguishFires()
+{
+}
+
 CTask *CTaskComplexExtinguishFires::CreateNextSubTask(CPed *pPed)
 {
     CTask *p = NULL;
@@ -459,61 +504,16 @@ CTask *CTaskComplexExtinguishFires::ControlSubTask(CPed *pPed)
     return m_pSubTask;
 }
 
-CTask *CTaskComplexReactToGunAimedAt::CreateNextSubTask(CPed *pPed)
+CFire *CTaskComplexExtinguishFires::GetNearestFire(CPed *pPed) const
 {
-    CTask *pNextSubTask = NULL;
-    switch (m_pSubTask->GetTaskType())
+    CFire *pFire = gFireManager.FindNearestFire(pPed->GetPosition(), false, false);
+    if (pFire)
     {
-    case CTaskTypes::TASK_SIMPLE_PAUSE:
-        if (pPed->m_pMyVehicle && pPed->m_nPedFlags.bInVehicle)
-            pNextSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_LEAVE_CAR, pPed);
-        else
-            pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_ACHIEVE_HEADING, pPed);
-        break;
-    case CTaskTypes::TASK_COMPLEX_LEAVE_CAR:
-        pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_ACHIEVE_HEADING, pPed);
-        break;
-    case CTaskTypes::TASK_SIMPLE_ACHIEVE_HEADING:
-        if (pPed->m_pPedStats->m_nStatFlags & 0x80)
-            pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_COWER, pPed);
-        else
-        {
-            pPed->Say(CONTEXT_GLOBAL_GUN_COOL, 0, 1.0f, false, false, false);
-            pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_HANDS_UP, pPed);
-        }
-        break;
-    case CTaskTypes::TASK_SIMPLE_COWER:
-        pPed->Say(CONTEXT_GLOBAL_GUN_RUN, 0, 1.0f, false, false, false);
-        pNextSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_SMART_FLEE_ENTITY, pPed);
-        break;
-    case CTaskTypes::TASK_SIMPLE_HANDS_UP:
-        pNextSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_WANDER, pPed);
-        break;
-    case CTaskTypes::TASK_COMPLEX_SMART_FLEE_ENTITY:
-        pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
-        break;
-    case CTaskTypes::TASK_COMPLEX_WANDER:
-        pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
-        break;
-    default:
-        break;
+        CVector vDiff;
+        vDiff.FromSubtract(pPed->GetPosition(), pFire->m_vLocation);
+        const float f2 = vDiff.MagnitudeSqr();
+        if (f2 > CNearbyFireScanner::ms_fNearbyFireRange * CNearbyFireScanner::ms_fNearbyFireRange)
+            pFire = NULL;
     }
-    return pNextSubTask;
-}
-
-CTask *CTaskComplexReactToGunAimedAt::CreateFirstSubTask(CPed *pPed)
-{
-    return CreateSubTask(CTaskTypes::TASK_SIMPLE_PAUSE, pPed);
-}
-
-CTask *CTaskComplexReactToGunAimedAt::ControlSubTask(CPed *pPed)
-{
-    if (m_pAggressorPed == NULL)
-        return CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
-
-    CTask *pReturnTask = m_pSubTask;
-    if (pReturnTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_WANDER && m_timer.IsOutOfTime() &&
-        m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
-        pReturnTask = NULL;
-    return pReturnTask;
+    return pFire;
 }

@@ -138,6 +138,97 @@ void CEntryExitManager::ShutdownForRestart()
     ms_entryExitStackPosn = 0;
 }
 
+void CEntryExitManager::Update()
+{
+    bool bDisabled = CCutsceneMgr::IsCutsceneProcessing() || CPad::GetPad(0)->IsDisabled() ||
+                     CGameLogic::IsCoopGameGoingOn() || CReplay::Mode == REPLAY_MODE_PLAYBACK || ms_bDisabled;
+
+    if (ms_exitEnterState == EE_DOING_NOTHING)
+    {
+        CPtrListSingleLink Found;
+        CRect rect(TheCamera.GetPosition() + 30.0f * TheCamera.GetMatrix().GetForward(), 30.0f);
+
+        mp_QuadTree->GetAllMatching(rect, Found);
+
+        CPtrNode *pLinkNode = Found.GetHeadPtr();
+        CEntryExit *pEntryExit;
+        bool bInEntryExit;
+
+        while (pLinkNode)
+        {
+            pEntryExit = (CEntryExit *)pLinkNode->GetPtr();
+            if ((pEntryExit->flags & EEFLAG_ENABLED) && ((pEntryExit->pLink && pEntryExit->areacode == CGame::currArea) ||
+                                                 (pEntryExit->pLink == NULL && pEntryExit->areacode != CGame::currArea)))
+            {
+                CVector posn;
+                pEntryExit->rect.GetCentre(posn.x, posn.y);
+                posn.z = pEntryExit->pz;
+
+                if (TheCamera.IsSphereVisible(posn, 1.0f) && !bDisabled &&
+                    CClock::GetIsTimeInRange(pEntryExit->openTime, pEntryExit->shutTime))
+                {
+                    CVector camToEE = posn - TheCamera.GetPosition();
+                    camToEE.z = 0.0f;
+                    if (camToEE.MagnitudeSqr() < 40.0f * 40.0f)
+                    {
+                        posn.z += 1.0f;
+                        C3dMarkers::PlaceMarkerCone((uint32)pEntryExit, posn, 2.0f, 255, 255, 0, 255, 1024, 1.0f, 5, 0);
+                    }
+                }
+            }
+            pLinkNode = pLinkNode->GetNextPtr();
+        }
+    }
+
+    CPed *pPlayerPed = FindPlayerPed();
+
+    if (mp_Active)
+    {
+        if (mp_Active->TransitionFinished(pPlayerPed))
+            mp_Active = NULL;
+    }
+    else
+    {
+        CPtrListSingleLink Found;
+        CVector Pos3D;
+
+        if (pPlayerPed->m_nPedFlags.bInVehicle)
+            Pos3D = pPlayerPed->m_pMyVehicle->GetPosition();
+        else
+            Pos3D = pPlayerPed->GetPosition();
+
+        mp_QuadTree->GetAllMatching(CVector2D(Pos3D), Found);
+
+        CPtrNode *pLinkNode = Found.GetHeadPtr();
+        CEntryExit *pEntryExit;
+        bool bInEntryExit = false;
+
+        while (pLinkNode)
+        {
+            pEntryExit = (CEntryExit *)pLinkNode->GetPtr();
+            if (pEntryExit->IsInArea(Pos3D) && (pEntryExit->flags & EEFLAG_ENABLED))
+            {
+                bInEntryExit = true;
+                if (!bDisabled && pEntryExit->TransitionStarted(pPlayerPed))
+                {
+                    mp_Active = pEntryExit;
+                    break;
+                }
+            }
+            pLinkNode = pLinkNode->GetNextPtr();
+        }
+
+        if (!bInEntryExit)
+        {
+            // the rows can't tell whether this if/else's arms were braced (sel)
+            if (ms_exitEnterState == EE_JUST_ENTERED)
+                ms_exitEnterState = EE_JUST_ENTERED2;
+            else
+                ms_exitEnterState = EE_DOING_NOTHING;
+        }
+    }
+}
+
 void CEntryExitManager::SetEnabledByName(const char *p_cName, bool enabled)
 {
     SetEntryExitFlag(p_cName, EEFLAG_ENABLED, enabled);
@@ -624,23 +715,6 @@ bool CEntryExit::TransitionStarted(CPed *pPed)
     return true;
 }
 
-CEntryExit *CEntryExit::GetEntryExitToDisplayNameOf()
-{
-    if (ms_spawnPoint->areacode && cTitle[0])
-    {
-        if (areacode == AREA_MAIN_MAP)
-            return this;
-
-        if (CEntryExitManager::ms_entryExitStackPosn > 1 &&
-            CEntryExitManager::ms_entryExitStack[CEntryExitManager::ms_entryExitStackPosn - 1] == ms_spawnPoint)
-            return CEntryExitManager::ms_entryExitStack[CEntryExitManager::ms_entryExitStackPosn - 2];
-
-        return this;
-    }
-
-    return NULL;
-}
-
 bool CEntryExit::TransitionFinished(CPed *pPed)
 {
     CVector spawn(ms_spawnPoint->spawnx, ms_spawnPoint->spawny, ms_spawnPoint->spawnz);
@@ -868,6 +942,23 @@ bool CEntryExit::TransitionFinished(CPed *pPed)
     return true;
 }
 
+CEntryExit *CEntryExit::GetEntryExitToDisplayNameOf()
+{
+    if (ms_spawnPoint->areacode && cTitle[0])
+    {
+        if (areacode == AREA_MAIN_MAP)
+            return this;
+
+        if (CEntryExitManager::ms_entryExitStackPosn > 1 &&
+            CEntryExitManager::ms_entryExitStack[CEntryExitManager::ms_entryExitStackPosn - 1] == ms_spawnPoint)
+            return CEntryExitManager::ms_entryExitStack[CEntryExitManager::ms_entryExitStackPosn - 2];
+
+        return this;
+    }
+
+    return NULL;
+}
+
 void CEntryExit::RequestObjectsInFrustum()
 {
     CVector spawn(ms_spawnPoint->spawnx, ms_spawnPoint->spawny, ms_spawnPoint->spawnz);
@@ -982,6 +1073,11 @@ void CEntryExit::GetPositionRelativeToOutsideWorld(CVector &posn)
     }
 }
 
+// the i-th of eight angles round a circle, as all four of FindValidTeleportPoint's Cos and Sin calls take it. Its own
+// parentheses keep cl from folding the constants into PI / 4 (#746)
+// real name unknown: named from its use in CEntryExit::FindValidTeleportPoint (was UNK_MACRO_43EAF0)
+#define EIGHTH_TURN_ANGLE(i) (((i) * PI * 2.0f) / 8.0f)
+
 bool IsTeleportPointValid(const CVector &initPosn, const CVector &posn)
 {
     if (!CWorld::TestSphereAgainstWorld(posn, 0.35f, NULL, true, true, true, true, true, false) &&
@@ -989,11 +1085,6 @@ bool IsTeleportPointValid(const CVector &initPosn, const CVector &posn)
         return true;
     return false;
 }
-
-// the i-th of eight angles round a circle, as all four of FindValidTeleportPoint's Cos and Sin calls take it. Its own
-// parentheses keep cl from folding the constants into PI / 4 (#746)
-// real name unknown: named from its use in CEntryExit::FindValidTeleportPoint (was UNK_MACRO_43EAF0)
-#define EIGHTH_TURN_ANGLE(i) (((i) * PI * 2.0f) / 8.0f)
 
 void CEntryExit::FindValidTeleportPoint(CVector &posn)
 {
@@ -1208,96 +1299,5 @@ void CEntryExitManager::ResetAreaCodeForVisibleObjects()
 {
     while (ms_numVisibleEntities--)
         ms_visibleEntityList[ms_numVisibleEntities]->SetAreaCode(ms_oldAreaCode);
-}
-
-void CEntryExitManager::Update()
-{
-    bool bDisabled = CCutsceneMgr::IsCutsceneProcessing() || CPad::GetPad(0)->IsDisabled() ||
-                     CGameLogic::IsCoopGameGoingOn() || CReplay::Mode == REPLAY_MODE_PLAYBACK || ms_bDisabled;
-
-    if (ms_exitEnterState == EE_DOING_NOTHING)
-    {
-        CPtrListSingleLink Found;
-        CRect rect(TheCamera.GetPosition() + 30.0f * TheCamera.GetMatrix().GetForward(), 30.0f);
-
-        mp_QuadTree->GetAllMatching(rect, Found);
-
-        CPtrNode *pLinkNode = Found.GetHeadPtr();
-        CEntryExit *pEntryExit;
-        bool bInEntryExit;
-
-        while (pLinkNode)
-        {
-            pEntryExit = (CEntryExit *)pLinkNode->GetPtr();
-            if ((pEntryExit->flags & EEFLAG_ENABLED) && ((pEntryExit->pLink && pEntryExit->areacode == CGame::currArea) ||
-                                                 (pEntryExit->pLink == NULL && pEntryExit->areacode != CGame::currArea)))
-            {
-                CVector posn;
-                pEntryExit->rect.GetCentre(posn.x, posn.y);
-                posn.z = pEntryExit->pz;
-
-                if (TheCamera.IsSphereVisible(posn, 1.0f) && !bDisabled &&
-                    CClock::GetIsTimeInRange(pEntryExit->openTime, pEntryExit->shutTime))
-                {
-                    CVector camToEE = posn - TheCamera.GetPosition();
-                    camToEE.z = 0.0f;
-                    if (camToEE.MagnitudeSqr() < 40.0f * 40.0f)
-                    {
-                        posn.z += 1.0f;
-                        C3dMarkers::PlaceMarkerCone((uint32)pEntryExit, posn, 2.0f, 255, 255, 0, 255, 1024, 1.0f, 5, 0);
-                    }
-                }
-            }
-            pLinkNode = pLinkNode->GetNextPtr();
-        }
-    }
-
-    CPed *pPlayerPed = FindPlayerPed();
-
-    if (mp_Active)
-    {
-        if (mp_Active->TransitionFinished(pPlayerPed))
-            mp_Active = NULL;
-    }
-    else
-    {
-        CPtrListSingleLink Found;
-        CVector Pos3D;
-
-        if (pPlayerPed->m_nPedFlags.bInVehicle)
-            Pos3D = pPlayerPed->m_pMyVehicle->GetPosition();
-        else
-            Pos3D = pPlayerPed->GetPosition();
-
-        mp_QuadTree->GetAllMatching(CVector2D(Pos3D), Found);
-
-        CPtrNode *pLinkNode = Found.GetHeadPtr();
-        CEntryExit *pEntryExit;
-        bool bInEntryExit = false;
-
-        while (pLinkNode)
-        {
-            pEntryExit = (CEntryExit *)pLinkNode->GetPtr();
-            if (pEntryExit->IsInArea(Pos3D) && (pEntryExit->flags & EEFLAG_ENABLED))
-            {
-                bInEntryExit = true;
-                if (!bDisabled && pEntryExit->TransitionStarted(pPlayerPed))
-                {
-                    mp_Active = pEntryExit;
-                    break;
-                }
-            }
-            pLinkNode = pLinkNode->GetNextPtr();
-        }
-
-        if (!bInEntryExit)
-        {
-            // the rows can't tell whether this if/else's arms were braced (sel)
-            if (ms_exitEnterState == EE_JUST_ENTERED)
-                ms_exitEnterState = EE_JUST_ENTERED2;
-            else
-                ms_exitEnterState = EE_DOING_NOTHING;
-        }
-    }
 }
 

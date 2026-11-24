@@ -177,415 +177,6 @@ enum
     SPECIAL_REPEAT,
 };
 
-void CCutsceneMgr::HideRequestedObjects()
-{
-    int32 iIndex;
-    int16 iNumFound;
-    CEntity *pFoundEnties[32];
-    int32 iNumToRemove = ms_iNumHiddenEntities;
-
-    ms_iNumHiddenEntities = 0;
-
-    for (int32 i = 0; i < iNumToRemove; i++)
-    {
-        if (CModelInfo::GetModelInfo(ms_crToHideItems[i].m_cObjectName, &iIndex))
-        {
-            CWorld::FindObjectsOfTypeInRange(
-                iIndex, CVector(ms_crToHideItems[i].m_fX, ms_crToHideItems[i].m_fY, ms_crToHideItems[i].m_fZ), 1.5f,
-                true, &iNumFound, 32, pFoundEnties, true, false, false, true, true);
-
-            for (int32 i = 0; i < iNumFound; i++)
-            {
-                if (pFoundEnties[i]->GetIsVisible())
-                {
-                    ms_pHiddenEntities[ms_iNumHiddenEntities] = pFoundEnties[i];
-                    REGISTER_REFERENCE(pFoundEnties[i], &ms_pHiddenEntities[ms_iNumHiddenEntities]);
-                    ms_pHiddenEntities[ms_iNumHiddenEntities]->SetIsVisible(false);
-                    ms_iNumHiddenEntities++;
-                }
-            }
-        }
-    }
-}
-
-void CCutsceneMgr::LoadCutsceneData_postload()
-{
-    uint32 size, posn;
-    RwStream *pStream;
-    int32 fid;
-
-    CMessages::ClearThisBigPrintNow(BIG_MESSAGE_COMPLETE);
-
-    CPopulation::PedDensityMultiplier = 0.0f;
-    CCarCtrl::CarDensityMultiplier = 0.0f;
-
-    CStreaming::EnableStreaming();
-
-    pStream = RwStreamOpen(rwSTREAMFILENAME, rwSTREAMREAD, "ANIM\\CUTS.IMG");
-
-    sprintf(gString, "%s.IFP", ms_cutsceneName);
-
-    // PC reads the animations straight from the image, where Android copies them to memory first
-    if (ms_pCutsceneDir->FindItem(gString, posn, size))
-    {
-        CStreaming::MakeSpaceFor(size << 10);
-
-        CStreaming::ImGonnaUseStreamingMemory();
-
-        RwStreamSkip(pStream, posn * 2048);
-
-        CAnimManager::LoadAnimFile(pStream, true, ms_aUncompressedCutsceneAnims);
-
-        ms_cutsceneAssociations.CreateAssociations(ms_cutsceneName, ms_cLoadAnimName[0], ms_cLoadObjectName[0], 32);
-
-        CStreaming::IHaveUsedStreamingMemory();
-
-        ms_animLoaded = true;
-    }
-    else
-    {
-        ms_animLoaded = false;
-    }
-
-    RwStreamClose(pStream, NULL);
-
-    fid = CFileMgr::OpenFile("ANIM\\CUTS.IMG", "rb");
-
-    sprintf(gString, "%s.DAT", ms_cutsceneName);
-
-    if (ms_pCutsceneDir->FindItem(gString, posn, size))
-    {
-        CStreaming::ImGonnaUseStreamingMemory();
-        CFileMgr::Seek(fid, posn * 2048, 0);
-        TheCamera.LoadPathSplines(fid);
-        CStreaming::IHaveUsedStreamingMemory();
-        bCameraAvailable = true;
-    }
-    else
-    {
-        bCameraAvailable = false;
-    }
-
-    CFileMgr::CloseFile(fid);
-
-    ms_cutsceneLoadStatus = CUTS_LOADED;
-    ms_cutsceneTimer = 0.0f;
-
-    CPlayerPed *pPlayerPed = FindPlayerPed();
-
-    pPlayerPed->GetPlayerWanted()->ClearQdCrimes();
-}
-
-void CCutsceneMgr::DeleteCutsceneData_overlay()
-{
-    int32 i;
-
-    if (ms_cutsceneLoadStatus == CUTS_NOTLOADED)
-        return;
-
-    CTimer::Suspend();
-
-    CPopulation::PedDensityMultiplier = m_fPrevPedDensity;
-    CCarCtrl::CarDensityMultiplier = m_fPrevCarDensity;
-
-    if (m_PrevExtraColourOn)
-        CTimeCycle::StartExtraColour(m_PrevExtraColour, false);
-    else
-        CTimeCycle::StopExtraColour(false);
-
-    for (i = 0; i < ms_iNumHiddenEntities; i++)
-    {
-        if (ms_pHiddenEntities[i])
-        {
-            CLEAN_UP_REFERENCE(ms_pHiddenEntities[i], &ms_pHiddenEntities[i]);
-            ms_pHiddenEntities[i]->SetIsVisible(true);
-        }
-    }
-
-    ms_iNumHiddenEntities = 0;
-
-    for (i = 0; i < ms_iNumParticleEffects; i++)
-    {
-        if (ms_pParticleEffects[i].mp_fxSystem)
-            g_fxMan.DestroyFxSystem(ms_pParticleEffects[i].mp_fxSystem);
-
-        ms_pParticleEffects[i].mp_fxSystem = NULL;
-    }
-
-    ms_iNumParticleEffects = 0;
-
-    CMessages::ClearMessages(false);
-    CRubbish::SetVisibility(true);
-
-    ms_cutsceneProcessing = false;
-    ms_useLodMultiplier = false;
-
-    ms_useCutsceneShadows = true;
-
-    while (ms_numCutsceneObjs--)
-    {
-        CWorld::Remove(ms_pCutsceneObjects[ms_numCutsceneObjs]);
-        ms_pCutsceneObjects[ms_numCutsceneObjs]->DeleteRwObject();
-        delete ms_pCutsceneObjects[ms_numCutsceneObjs];
-        ms_pCutsceneObjects[ms_numCutsceneObjs] = NULL;
-    }
-    ms_numCutsceneObjs = 0;
-
-    if (ms_animLoaded)
-        CAnimManager::RemoveLastAnimFile();
-    ms_animLoaded = false;
-
-    ms_cutsceneAssociations.DestroyAssociations();
-
-    ms_aUncompressedCutsceneAnims[0][0] = '\0';
-    ms_numUncompressedCutsceneAnims = 0;
-
-    if (bCameraAvailable)
-    {
-        TheCamera.RestoreWithJumpCut();
-        TheCamera.SetWideScreenOff();
-        TheCamera.DeleteCutSceneCamDataMemory();
-    }
-
-    CIplStore::ClearIplsNeededAtPosn();
-
-    ms_cutsceneLoadStatus = CUTS_NOTLOADED;
-    ms_running = false;
-
-    CPlayerPed *pPlayerPed = FindPlayerPed();
-    CPlayerInfo *pPlayer = &CWorld::Players[CWorld::PlayerInFocus];
-
-    pPlayerPed->m_nFlags.bIsVisible = true;
-    CPad::GetPad(0)->EnableControlsCutscenes();
-
-    pPlayer->MakePlayerSafe(false, 10000.0f);
-
-    if (CGeneral::faststricmp(ms_cutsceneName, "finale"))
-    {
-        AudioEngine.StopCutsceneTrack(true);
-        AudioEngine.EnableEffectsLoading();
-        CAEPedSpeechAudioEntity::EnableAllPedSpeech();
-    }
-
-    CStreaming::EnableStreaming();
-    CWorld::bProcessCutsceneOnly = false;
-
-    if (bCameraAvailable)
-    {
-        // 2: Android's DARK_SCREEN
-        if (TheCamera.GetScreenFadeStatus() == DARK_SCREEN)
-            CGame::DrasticTidyUpMemory(true);
-        else
-            CGame::DrasticTidyUpMemory(false);
-    }
-
-    CPad::GetPad(0)->Clear(false, false);
-
-    // PC's own: what LoadEverythingBecauseCutsceneDeletedAllOfIt does, with the initial vehicles too
-    if (bEverythingRemoved)
-    {
-        CStreaming::LoadInitialPeds();
-        CStreaming::LoadInitialWeapons();
-        CStreaming::LoadInitialVehicles();
-
-        bEverythingRemoved = false;
-
-        CPed *pPed = FindPlayerPed();
-        for (i = 0; i < gNumPlayerWeapons; i++)
-        {
-            int32 modelId = CWeaponInfo::GetWeaponInfo(gPlayerWeapons[i], 1)->GetModelId();
-            int32 flags = CStreaming::GetModelFlags(modelId);
-
-            CStreaming::RequestModel(modelId, STRFLAG_DONTDELETE);
-            CStreaming::LoadAllRequestedModels(false);
-
-            if (CWeaponInfo::GetWeaponInfo(gPlayerWeapons[i], 1)->GetModelId2() != -1)
-            {
-                CStreaming::RequestModel(CWeaponInfo::GetWeaponInfo(gPlayerWeapons[i], 1)->GetModelId2(), 0);
-                CStreaming::LoadAllRequestedModels(false);
-            }
-
-            if (!(flags & STRFLAG_DONTDELETE))
-                CStreaming::SetModelIsDeletable(modelId);
-
-            pPed->GiveWeapon(gPlayerWeapons[i], gPlayerAmmo[i], true);
-        }
-
-        gNumPlayerWeapons = 0;
-    }
-
-    for (int32 i = 0; i < ms_numLoadObjectNames; i++)
-    {
-        if (!CTheScripts::ScriptResourceManager.HasResourceBeenRequested(ms_iModelIndex[i], SCRIPT_RESOURCE_MODEL))
-            CStreaming::SetMissionDoesntRequireModel(ms_iModelIndex[i]);
-    }
-
-    CStreaming::SetMissionDoesntRequireModel(1);
-    CStreaming::StreamZoneModels(FindPlayerCoors());
-
-    CTimer::Resume();
-
-    CStreaming::ForceLayerToRead(1);
-}
-
-RpAtomic *CalculateBoundingSphereRadiusCB(RpAtomic *pAtomic, void *data)
-{
-    float *pRadius = (float *)data;
-    float radius = RpAtomicGetBoundingSphere(pAtomic)->radius;
-    RwV3d centre = RpAtomicGetBoundingSphere(pAtomic)->center;
-    RwFrame *pFrame = RpAtomicGetFrame(pAtomic);
-
-    while (RwFrameGetParent(pFrame))
-    {
-        RwMatrix *pMatrix = RwFrameGetMatrix(pFrame);
-        RwV3dTransformPoints(&centre, &centre, 1, pMatrix);
-        pFrame = RwFrameGetParent(pFrame);
-    }
-
-    radius += RwV3dLength(&centre);
-    if (radius > *pRadius)
-        *pRadius = radius;
-    return pAtomic;
-}
-
-void UpdateCutsceneObjectBoundingBox(RpClump *pClump, int32 modelIndex)
-{
-    float radius = CTempColModels::ms_colModelCutObj[modelIndex - 300].GetBoundRadius();
-    float limit = radius;
-
-    RpClumpForAllAtomics(pClump, CalculateBoundingSphereRadiusCB, &radius);
-
-    if (limit < 20.0f)
-        limit = 20.0f;
-
-    if (radius > limit)
-        radius = limit;
-
-    CTempColModels::ms_colModelCutObj[modelIndex - 300].SetBoundRadius(radius);
-    CTempColModels::ms_colModelCutObj[modelIndex - 300].SetBoundBoxMin(CVector(-radius, -radius, -radius));
-    CTempColModels::ms_colModelCutObj[modelIndex - 300].SetBoundBoxMax(CVector(radius, radius, radius));
-}
-
-CObject *CCutsceneMgr::CreateCutsceneObject(int32 id)
-{
-    CStreaming::ImGonnaUseStreamingMemory();
-
-    if (id >= 300 && id <= 319)
-    {
-        CModelInfo::GetModelInfo(id)->SetColModel(&CTempColModels::ms_colModelCutObj[id - 300], false);
-        RpClump *pClump = (RpClump *)CModelInfo::GetModelInfo(id)->GetRwObject();
-        float radius = 0.0f;
-        CTempColModels::ms_colModelCutObj[id - 300].SetBoundRadius(radius);
-        UpdateCutsceneObjectBoundingBox(pClump, id);
-    }
-
-    CCutsceneObject *pObj = new CCutsceneObject;
-
-    pObj->SetModelIndex(id);
-
-    ms_pCutsceneObjects[ms_numCutsceneObjs] = pObj;
-    ms_numCutsceneObjs++;
-
-    CStreaming::IHaveUsedStreamingMemory();
-
-    return pObj;
-}
-
-// sub_5B0380 to sub_5B04B0, but for AttachObjectToFrame: Android's, in its file's order between CreateCutsceneObject
-// and StartCutscene, each body fitting its signature
-CObject *CCutsceneMgr::AddCutsceneHead(CObject *pPed, int32 headId)
-{
-    return NULL;
-}
-
-void CCutsceneMgr::SetCutsceneAnim(const char *pName, CObject *pObject)
-{
-    RpClump *pClump = (RpClump *)pObject->m_pRwObject;
-    CAnimBlendClumpData *pAnimBlendClump;
-
-    CAnimBlendStaticAssociation *pAssoc = ms_cutsceneAssociations.GetAnimation(pName);
-    if (pAssoc == NULL)
-        return;
-
-    if (pAssoc->GetAnimHierarchy()->IsUncompressed() == false)
-        pAssoc->GetAnimHierarchy()->SetRunCompressed(true);
-
-    CStreaming::ImGonnaUseStreamingMemory();
-
-    CAnimBlendAssociation *pAnim = ms_cutsceneAssociations.CopyAnimation(pName);
-
-    CStreaming::IHaveUsedStreamingMemory();
-
-    pAnim->SetCurrentTime(0.0f);
-    pAnim->SetFlag(ABA_FLAG_CANEXTRACTVELOCITY);
-    pAnim->ClearFlag(ABA_FLAG_ISPLAYING);
-
-    pAnimBlendClump = RPANIMBLENDCLUMPDATAPTR(pClump);
-    AddListLink(pAnimBlendClump->GetList(), pAnim->GetList());
-
-    if (pAnim->GetAnimHierarchy()->IsRunningCompressed())
-        pAnimBlendClump->GetFrameDataArray()->Flags |= ANIMFRAME_COMPRESSED;
-}
-
-void CCutsceneMgr::SetCutsceneAnimToLoop(const char *pName)
-{
-    CAnimBlendStaticAssociation *pAnim = ms_cutsceneAssociations.GetAnimation(pName);
-    pAnim->SetFlag(ABA_FLAG_ISLOOPED);
-}
-
-void CCutsceneMgr::SetHeadAnim(const char *pName, CObject *pObject)
-{
-}
-
-void CCutsceneMgr::AttachObjectToBone(CObject *pObject, CObject *pParent, int32 boneId)
-{
-    RpClump *pClump = (RpClump *)pParent->GetRwObject();
-    RpHAnimHierarchy *pHierarchy = GetAnimHierarchyFromSkinClump(pClump);
-    int32 bone = RpHAnimIDGetIndex(pHierarchy, boneId);
-    ((CCutsceneObject *)pObject)->AttachToBone((CCutsceneObject *)pParent, bone);
-}
-
-void CCutsceneMgr::AttachObjectToFrame(CObject *pObject, CEntity *pParent, const char *pName)
-{
-    RpClump *pClump = (RpClump *)pParent->GetRwObject();
-    AnimBlendFrameData *pFrameData = RpAnimBlendClumpFindFrame(pClump, pName);
-    ((CCutsceneObject *)pObject)->AttachToFrame(pFrameData->pFrame);
-}
-
-void CCutsceneMgr::AttachObjectToParent(CObject *pObject, CEntity *pParent)
-{
-    RpClump *pClump = (RpClump *)pParent->GetRwObject();
-    ((CCutsceneObject *)pObject)->AttachToFrame(RpClumpGetFrame(pClump));
-}
-
-void CCutsceneMgr::FinishCutscene()
-{
-    if (bCameraAvailable)
-    {
-        ms_cutsceneTimer = TheCamera.GetCutSceneFinishTime() / 1000.0f;
-        TheCamera.FinishCutscene();
-    }
-
-    CPlayerPed *pPlayerPed = FindPlayerPed();
-    CPlayerInfo *pPlayer = &CWorld::Players[CWorld::PlayerInFocus];
-
-    pPlayerPed->m_nFlags.bIsVisible = true;
-
-    pPlayer->MakePlayerSafe(false, 10000.0f);
-}
-
-uint32 CCutsceneMgr::GetCutsceneTimeInMilleseconds()
-{
-    return ms_cutsceneTimer * 1000.0f;
-}
-
-bool CCutsceneMgr::HasCutsceneFinished()
-{
-    if (bCameraAvailable)
-        return TheCamera.GetPositionAlongSpline() == 1.0f;
-    return true;
-}
-
 void CCutsceneMgr::LoadCutsceneData_preload()
 {
     uint32 size, posn;
@@ -982,6 +573,105 @@ void CCutsceneMgr::LoadCutsceneData_preload()
     ms_cutsceneLoadStatus = CUTS_LOADING;
 }
 
+void CCutsceneMgr::HideRequestedObjects()
+{
+    int32 iIndex;
+    int16 iNumFound;
+    CEntity *pFoundEnties[32];
+    int32 iNumToRemove = ms_iNumHiddenEntities;
+
+    ms_iNumHiddenEntities = 0;
+
+    for (int32 i = 0; i < iNumToRemove; i++)
+    {
+        if (CModelInfo::GetModelInfo(ms_crToHideItems[i].m_cObjectName, &iIndex))
+        {
+            CWorld::FindObjectsOfTypeInRange(
+                iIndex, CVector(ms_crToHideItems[i].m_fX, ms_crToHideItems[i].m_fY, ms_crToHideItems[i].m_fZ), 1.5f,
+                true, &iNumFound, 32, pFoundEnties, true, false, false, true, true);
+
+            for (int32 i = 0; i < iNumFound; i++)
+            {
+                if (pFoundEnties[i]->GetIsVisible())
+                {
+                    ms_pHiddenEntities[ms_iNumHiddenEntities] = pFoundEnties[i];
+                    REGISTER_REFERENCE(pFoundEnties[i], &ms_pHiddenEntities[ms_iNumHiddenEntities]);
+                    ms_pHiddenEntities[ms_iNumHiddenEntities]->SetIsVisible(false);
+                    ms_iNumHiddenEntities++;
+                }
+            }
+        }
+    }
+}
+
+void CCutsceneMgr::LoadCutsceneData_postload()
+{
+    uint32 size, posn;
+    RwStream *pStream;
+    int32 fid;
+
+    CMessages::ClearThisBigPrintNow(BIG_MESSAGE_COMPLETE);
+
+    CPopulation::PedDensityMultiplier = 0.0f;
+    CCarCtrl::CarDensityMultiplier = 0.0f;
+
+    CStreaming::EnableStreaming();
+
+    pStream = RwStreamOpen(rwSTREAMFILENAME, rwSTREAMREAD, "ANIM\\CUTS.IMG");
+
+    sprintf(gString, "%s.IFP", ms_cutsceneName);
+
+    // PC reads the animations straight from the image, where Android copies them to memory first
+    if (ms_pCutsceneDir->FindItem(gString, posn, size))
+    {
+        CStreaming::MakeSpaceFor(size << 10);
+
+        CStreaming::ImGonnaUseStreamingMemory();
+
+        RwStreamSkip(pStream, posn * 2048);
+
+        CAnimManager::LoadAnimFile(pStream, true, ms_aUncompressedCutsceneAnims);
+
+        ms_cutsceneAssociations.CreateAssociations(ms_cutsceneName, ms_cLoadAnimName[0], ms_cLoadObjectName[0], 32);
+
+        CStreaming::IHaveUsedStreamingMemory();
+
+        ms_animLoaded = true;
+    }
+    else
+    {
+        ms_animLoaded = false;
+    }
+
+    RwStreamClose(pStream, NULL);
+
+    fid = CFileMgr::OpenFile("ANIM\\CUTS.IMG", "rb");
+
+    sprintf(gString, "%s.DAT", ms_cutsceneName);
+
+    if (ms_pCutsceneDir->FindItem(gString, posn, size))
+    {
+        CStreaming::ImGonnaUseStreamingMemory();
+        CFileMgr::Seek(fid, posn * 2048, 0);
+        TheCamera.LoadPathSplines(fid);
+        CStreaming::IHaveUsedStreamingMemory();
+        bCameraAvailable = true;
+    }
+    else
+    {
+        bCameraAvailable = false;
+    }
+
+    CFileMgr::CloseFile(fid);
+
+    ms_cutsceneLoadStatus = CUTS_LOADED;
+    ms_cutsceneTimer = 0.0f;
+
+    CPlayerPed *pPlayerPed = FindPlayerPed();
+
+    pPlayerPed->GetPlayerWanted()->ClearQdCrimes();
+}
+
 void CCutsceneMgr::LoadCutsceneData_loading()
 {
     int32 i;
@@ -1074,6 +764,288 @@ void CCutsceneMgr::LoadCutsceneData_overlay(const char *pName)
     CTimer::Resume();
 }
 
+void CCutsceneMgr::DeleteCutsceneData_overlay()
+{
+    int32 i;
+
+    if (ms_cutsceneLoadStatus == CUTS_NOTLOADED)
+        return;
+
+    CTimer::Suspend();
+
+    CPopulation::PedDensityMultiplier = m_fPrevPedDensity;
+    CCarCtrl::CarDensityMultiplier = m_fPrevCarDensity;
+
+    if (m_PrevExtraColourOn)
+        CTimeCycle::StartExtraColour(m_PrevExtraColour, false);
+    else
+        CTimeCycle::StopExtraColour(false);
+
+    for (i = 0; i < ms_iNumHiddenEntities; i++)
+    {
+        if (ms_pHiddenEntities[i])
+        {
+            CLEAN_UP_REFERENCE(ms_pHiddenEntities[i], &ms_pHiddenEntities[i]);
+            ms_pHiddenEntities[i]->SetIsVisible(true);
+        }
+    }
+
+    ms_iNumHiddenEntities = 0;
+
+    for (i = 0; i < ms_iNumParticleEffects; i++)
+    {
+        if (ms_pParticleEffects[i].mp_fxSystem)
+            g_fxMan.DestroyFxSystem(ms_pParticleEffects[i].mp_fxSystem);
+
+        ms_pParticleEffects[i].mp_fxSystem = NULL;
+    }
+
+    ms_iNumParticleEffects = 0;
+
+    CMessages::ClearMessages(false);
+    CRubbish::SetVisibility(true);
+
+    ms_cutsceneProcessing = false;
+    ms_useLodMultiplier = false;
+
+    ms_useCutsceneShadows = true;
+
+    while (ms_numCutsceneObjs--)
+    {
+        CWorld::Remove(ms_pCutsceneObjects[ms_numCutsceneObjs]);
+        ms_pCutsceneObjects[ms_numCutsceneObjs]->DeleteRwObject();
+        delete ms_pCutsceneObjects[ms_numCutsceneObjs];
+        ms_pCutsceneObjects[ms_numCutsceneObjs] = NULL;
+    }
+    ms_numCutsceneObjs = 0;
+
+    if (ms_animLoaded)
+        CAnimManager::RemoveLastAnimFile();
+    ms_animLoaded = false;
+
+    ms_cutsceneAssociations.DestroyAssociations();
+
+    ms_aUncompressedCutsceneAnims[0][0] = '\0';
+    ms_numUncompressedCutsceneAnims = 0;
+
+    if (bCameraAvailable)
+    {
+        TheCamera.RestoreWithJumpCut();
+        TheCamera.SetWideScreenOff();
+        TheCamera.DeleteCutSceneCamDataMemory();
+    }
+
+    CIplStore::ClearIplsNeededAtPosn();
+
+    ms_cutsceneLoadStatus = CUTS_NOTLOADED;
+    ms_running = false;
+
+    CPlayerPed *pPlayerPed = FindPlayerPed();
+    CPlayerInfo *pPlayer = &CWorld::Players[CWorld::PlayerInFocus];
+
+    pPlayerPed->m_nFlags.bIsVisible = true;
+    CPad::GetPad(0)->EnableControlsCutscenes();
+
+    pPlayer->MakePlayerSafe(false, 10000.0f);
+
+    if (CGeneral::faststricmp(ms_cutsceneName, "finale"))
+    {
+        AudioEngine.StopCutsceneTrack(true);
+        AudioEngine.EnableEffectsLoading();
+        CAEPedSpeechAudioEntity::EnableAllPedSpeech();
+    }
+
+    CStreaming::EnableStreaming();
+    CWorld::bProcessCutsceneOnly = false;
+
+    if (bCameraAvailable)
+    {
+        // 2: Android's DARK_SCREEN
+        if (TheCamera.GetScreenFadeStatus() == DARK_SCREEN)
+            CGame::DrasticTidyUpMemory(true);
+        else
+            CGame::DrasticTidyUpMemory(false);
+    }
+
+    CPad::GetPad(0)->Clear(false, false);
+
+    // PC's own: what LoadEverythingBecauseCutsceneDeletedAllOfIt does, with the initial vehicles too
+    if (bEverythingRemoved)
+    {
+        CStreaming::LoadInitialPeds();
+        CStreaming::LoadInitialWeapons();
+        CStreaming::LoadInitialVehicles();
+
+        bEverythingRemoved = false;
+
+        CPed *pPed = FindPlayerPed();
+        for (i = 0; i < gNumPlayerWeapons; i++)
+        {
+            int32 modelId = CWeaponInfo::GetWeaponInfo(gPlayerWeapons[i], 1)->GetModelId();
+            int32 flags = CStreaming::GetModelFlags(modelId);
+
+            CStreaming::RequestModel(modelId, STRFLAG_DONTDELETE);
+            CStreaming::LoadAllRequestedModels(false);
+
+            if (CWeaponInfo::GetWeaponInfo(gPlayerWeapons[i], 1)->GetModelId2() != -1)
+            {
+                CStreaming::RequestModel(CWeaponInfo::GetWeaponInfo(gPlayerWeapons[i], 1)->GetModelId2(), 0);
+                CStreaming::LoadAllRequestedModels(false);
+            }
+
+            if (!(flags & STRFLAG_DONTDELETE))
+                CStreaming::SetModelIsDeletable(modelId);
+
+            pPed->GiveWeapon(gPlayerWeapons[i], gPlayerAmmo[i], true);
+        }
+
+        gNumPlayerWeapons = 0;
+    }
+
+    for (int32 i = 0; i < ms_numLoadObjectNames; i++)
+    {
+        if (!CTheScripts::ScriptResourceManager.HasResourceBeenRequested(ms_iModelIndex[i], SCRIPT_RESOURCE_MODEL))
+            CStreaming::SetMissionDoesntRequireModel(ms_iModelIndex[i]);
+    }
+
+    CStreaming::SetMissionDoesntRequireModel(1);
+    CStreaming::StreamZoneModels(FindPlayerCoors());
+
+    CTimer::Resume();
+
+    CStreaming::ForceLayerToRead(1);
+}
+
+RpAtomic *CalculateBoundingSphereRadiusCB(RpAtomic *pAtomic, void *data)
+{
+    float *pRadius = (float *)data;
+    float radius = RpAtomicGetBoundingSphere(pAtomic)->radius;
+    RwV3d centre = RpAtomicGetBoundingSphere(pAtomic)->center;
+    RwFrame *pFrame = RpAtomicGetFrame(pAtomic);
+
+    while (RwFrameGetParent(pFrame))
+    {
+        RwMatrix *pMatrix = RwFrameGetMatrix(pFrame);
+        RwV3dTransformPoints(&centre, &centre, 1, pMatrix);
+        pFrame = RwFrameGetParent(pFrame);
+    }
+
+    radius += RwV3dLength(&centre);
+    if (radius > *pRadius)
+        *pRadius = radius;
+    return pAtomic;
+}
+
+void UpdateCutsceneObjectBoundingBox(RpClump *pClump, int32 modelIndex)
+{
+    float radius = CTempColModels::ms_colModelCutObj[modelIndex - 300].GetBoundRadius();
+    float limit = radius;
+
+    RpClumpForAllAtomics(pClump, CalculateBoundingSphereRadiusCB, &radius);
+
+    if (limit < 20.0f)
+        limit = 20.0f;
+
+    if (radius > limit)
+        radius = limit;
+
+    CTempColModels::ms_colModelCutObj[modelIndex - 300].SetBoundRadius(radius);
+    CTempColModels::ms_colModelCutObj[modelIndex - 300].SetBoundBoxMin(CVector(-radius, -radius, -radius));
+    CTempColModels::ms_colModelCutObj[modelIndex - 300].SetBoundBoxMax(CVector(radius, radius, radius));
+}
+
+CObject *CCutsceneMgr::CreateCutsceneObject(int32 id)
+{
+    CStreaming::ImGonnaUseStreamingMemory();
+
+    if (id >= 300 && id <= 319)
+    {
+        CModelInfo::GetModelInfo(id)->SetColModel(&CTempColModels::ms_colModelCutObj[id - 300], false);
+        RpClump *pClump = (RpClump *)CModelInfo::GetModelInfo(id)->GetRwObject();
+        float radius = 0.0f;
+        CTempColModels::ms_colModelCutObj[id - 300].SetBoundRadius(radius);
+        UpdateCutsceneObjectBoundingBox(pClump, id);
+    }
+
+    CCutsceneObject *pObj = new CCutsceneObject;
+
+    pObj->SetModelIndex(id);
+
+    ms_pCutsceneObjects[ms_numCutsceneObjs] = pObj;
+    ms_numCutsceneObjs++;
+
+    CStreaming::IHaveUsedStreamingMemory();
+
+    return pObj;
+}
+
+// sub_5B0380 to sub_5B04B0, but for AttachObjectToFrame: Android's, in its file's order between CreateCutsceneObject
+// and StartCutscene, each body fitting its signature
+CObject *CCutsceneMgr::AddCutsceneHead(CObject *pPed, int32 headId)
+{
+    return NULL;
+}
+
+void CCutsceneMgr::SetCutsceneAnim(const char *pName, CObject *pObject)
+{
+    RpClump *pClump = (RpClump *)pObject->m_pRwObject;
+    CAnimBlendClumpData *pAnimBlendClump;
+
+    CAnimBlendStaticAssociation *pAssoc = ms_cutsceneAssociations.GetAnimation(pName);
+    if (pAssoc == NULL)
+        return;
+
+    if (pAssoc->GetAnimHierarchy()->IsUncompressed() == false)
+        pAssoc->GetAnimHierarchy()->SetRunCompressed(true);
+
+    CStreaming::ImGonnaUseStreamingMemory();
+
+    CAnimBlendAssociation *pAnim = ms_cutsceneAssociations.CopyAnimation(pName);
+
+    CStreaming::IHaveUsedStreamingMemory();
+
+    pAnim->SetCurrentTime(0.0f);
+    pAnim->SetFlag(ABA_FLAG_CANEXTRACTVELOCITY);
+    pAnim->ClearFlag(ABA_FLAG_ISPLAYING);
+
+    pAnimBlendClump = RPANIMBLENDCLUMPDATAPTR(pClump);
+    AddListLink(pAnimBlendClump->GetList(), pAnim->GetList());
+
+    if (pAnim->GetAnimHierarchy()->IsRunningCompressed())
+        pAnimBlendClump->GetFrameDataArray()->Flags |= ANIMFRAME_COMPRESSED;
+}
+
+void CCutsceneMgr::SetCutsceneAnimToLoop(const char *pName)
+{
+    CAnimBlendStaticAssociation *pAnim = ms_cutsceneAssociations.GetAnimation(pName);
+    pAnim->SetFlag(ABA_FLAG_ISLOOPED);
+}
+
+void CCutsceneMgr::SetHeadAnim(const char *pName, CObject *pObject)
+{
+}
+
+void CCutsceneMgr::AttachObjectToBone(CObject *pObject, CObject *pParent, int32 boneId)
+{
+    RpClump *pClump = (RpClump *)pParent->GetRwObject();
+    RpHAnimHierarchy *pHierarchy = GetAnimHierarchyFromSkinClump(pClump);
+    int32 bone = RpHAnimIDGetIndex(pHierarchy, boneId);
+    ((CCutsceneObject *)pObject)->AttachToBone((CCutsceneObject *)pParent, bone);
+}
+
+void CCutsceneMgr::AttachObjectToFrame(CObject *pObject, CEntity *pParent, const char *pName)
+{
+    RpClump *pClump = (RpClump *)pParent->GetRwObject();
+    AnimBlendFrameData *pFrameData = RpAnimBlendClumpFindFrame(pClump, pName);
+    ((CCutsceneObject *)pObject)->AttachToFrame(pFrameData->pFrame);
+}
+
+void CCutsceneMgr::AttachObjectToParent(CObject *pObject, CEntity *pParent)
+{
+    RpClump *pClump = (RpClump *)pParent->GetRwObject();
+    ((CCutsceneObject *)pObject)->AttachToFrame(RpClumpGetFrame(pClump));
+}
+
 void CCutsceneMgr::StartCutscene()
 {
     ms_cutscenePlayStatus = CUTS_WANT_TO_START;
@@ -1137,13 +1109,6 @@ void CCutsceneMgr::SetupCutsceneToStart()
 
     ms_cutsceneTimer = 0.0f;
     ms_running = true;
-}
-
-void CCutsceneMgr::SkipCutscene()
-{
-    CHud::m_BigMessage[BIG_MESSAGE_TITLE][0] = '\0';
-    ms_wasCutsceneSkipped = true;
-    FinishCutscene();
 }
 
 void CCutsceneMgr::Update_overlay()
@@ -1256,4 +1221,39 @@ void CCutsceneMgr::Update_overlay()
             }
         }
     }
+}
+
+void CCutsceneMgr::SkipCutscene()
+{
+    CHud::m_BigMessage[BIG_MESSAGE_TITLE][0] = '\0';
+    ms_wasCutsceneSkipped = true;
+    FinishCutscene();
+}
+
+void CCutsceneMgr::FinishCutscene()
+{
+    if (bCameraAvailable)
+    {
+        ms_cutsceneTimer = TheCamera.GetCutSceneFinishTime() / 1000.0f;
+        TheCamera.FinishCutscene();
+    }
+
+    CPlayerPed *pPlayerPed = FindPlayerPed();
+    CPlayerInfo *pPlayer = &CWorld::Players[CWorld::PlayerInFocus];
+
+    pPlayerPed->m_nFlags.bIsVisible = true;
+
+    pPlayer->MakePlayerSafe(false, 10000.0f);
+}
+
+uint32 CCutsceneMgr::GetCutsceneTimeInMilleseconds()
+{
+    return ms_cutsceneTimer * 1000.0f;
+}
+
+bool CCutsceneMgr::HasCutsceneFinished()
+{
+    if (bCameraAvailable)
+        return TheCamera.GetPositionAlongSpline() == 1.0f;
+    return true;
 }

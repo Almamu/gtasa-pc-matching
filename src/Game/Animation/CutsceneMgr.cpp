@@ -48,12 +48,39 @@ void CCutsceneMgr::Initialise()
     ms_pCutsceneDir = new CDirectory(512);
 }
 
+void CCutsceneMgr::Shutdown()
+{
+    delete ms_pCutsceneDir;
+}
+
 void CCutsceneMgr::LoadAnimationUncompressed(const char *pAnimName)
 {
     strcpy(ms_aUncompressedCutsceneAnims[ms_numUncompressedCutsceneAnims], pAnimName);
     ms_numUncompressedCutsceneAnims++;
 
     ms_aUncompressedCutsceneAnims[ms_numUncompressedCutsceneAnims][0] = '\0';
+}
+
+void CCutsceneMgr::LoadCutsceneData(const char *pName)
+{
+    static int32 cutsceneImageId;  // unused: its DIE comes before pName's, a removed function-local static (#3549)
+
+    BuildCutscenePlayer();
+
+    if (ms_pCutsceneDir->IsEmpty())
+        ms_pCutsceneDir->ReadDirFile("ANIM\\CUTS.IMG");
+
+    LoadCutsceneData_overlay(pName);
+}
+
+void CCutsceneMgr::DeleteCutsceneData()
+{
+    DeleteCutsceneData_overlay();
+
+    RemoveCutscenePlayer();
+
+    if (bEverythingRemoved)
+        LoadEverythingBecauseCutsceneDeletedAllOfIt();
 }
 
 void CCutsceneMgr::RemoveEverythingBecauseCutsceneDoesntFitInMemory()
@@ -175,31 +202,4 @@ void CCutsceneMgr::BuildCutscenePlayer()
 void CCutsceneMgr::RemoveCutscenePlayer()
 {
     CStreaming::SetMissionDoesntRequireModel(1);
-}
-
-void CCutsceneMgr::Shutdown()
-{
-    delete ms_pCutsceneDir;
-}
-
-void CCutsceneMgr::LoadCutsceneData(const char *pName)
-{
-    static int32 cutsceneImageId;  // unused: its DIE comes before pName's, a removed function-local static (#3549)
-
-    BuildCutscenePlayer();
-
-    if (ms_pCutsceneDir->IsEmpty())
-        ms_pCutsceneDir->ReadDirFile("ANIM\\CUTS.IMG");
-
-    LoadCutsceneData_overlay(pName);
-}
-
-void CCutsceneMgr::DeleteCutsceneData()
-{
-    DeleteCutsceneData_overlay();
-
-    RemoveCutscenePlayer();
-
-    if (bEverythingRemoved)
-        LoadEverythingBecauseCutsceneDeletedAllOfIt();
 }

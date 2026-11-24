@@ -141,55 +141,268 @@ CHeli::~CHeli()
     m_VehicleAudioEntity.Terminate();
 }
 
-void CHeli::Render()
+// The original's case 0 to 2 and no default are from its jump table. TWEAK_HELI_FIRE_PAUSE is Android's static: the
+// original compares with a writable 0.15f in .data (8d33a4).
+// bWanted holds the wanted-level test ahead of the police-helicopter speech: with the test written in place, the
+// search light's m_SearchLightY sums its two products the other way round. It replaces FAKEMATCH #2518's five
+// incremented unused locals (pad2, 2026-11-24). The search light's two sums are written as libGTASA's columns have
+// them (277/278: `=` 19, `*` 42, `+` 51, `*` 74, `-` 82, which is `m_OldSearchLightX[1] * Interp +
+// m_OldSearchLightX[2] * (1.0f - Interp)`); cl gives the same bytes for either operand order. The DWARF's locals are
+// all the text's (TargetSpeed has no location; `num` is GetRandomNumberInRange's). (tagm, 2026-11-16)
+// pSearchLightTarget is declared in the search light's block, as the DWARF scopes it (210); same bytes. The flags'
+// const-0 ranges start at +0x70, ahead of the block, so they keep their `= false` initialisers.
+void CHeli::ProcessControl()
 {
-    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(m_nModelIndex);
-    DontUseSmallerRemovalRange = CTimer::GetTimeInMilliseconds() + 3000;
+    CAutomobile::ProcessControl();
 
-    pModelInfo->SetVehicleColour(m_colour1, m_colour2, m_colour3, m_colour4);
-
-    // RV (#3296): libGTASA's ROTOR_MOVING_MAX_ALPHA is a function-local static (DIE order, 985), but PC uses the 255
-    // immediate, and a static gives other bytes: cl 13 loads it (sta, rvn, 2026-11-21)
-    int ROTOR_MOVING_MAX_ALPHA = 255;
-
+    if (!m_nVehicleFlags.bEngineOn)
     {
-        int32 alpha1 = ROTOR_MOVING_MAX_ALPHA, alpha2 = 0;
-        RpAtomic *pRotorAtomic = NULL;
-        RpAtomic **ppAtomicData = &pRotorAtomic;
-
-        if (m_aCarNodes[HELI_STATIC_ROTOR])
+        if (m_fxSysHeliDust)
         {
-            RwFrameForAllObjects(m_aCarNodes[HELI_STATIC_ROTOR], GetCurrentAtomicObjectCB, ppAtomicData);
-            if (pRotorAtomic)
-                SetComponentAtomicAlpha(pRotorAtomic, alpha1);
-        }
-
-        pRotorAtomic = NULL;
-        if (m_aCarNodes[HELI_STATIC_ROTOR2])
-        {
-            RwFrameForAllObjects(m_aCarNodes[HELI_STATIC_ROTOR2], GetCurrentAtomicObjectCB, ppAtomicData);
-            if (pRotorAtomic)
-                SetComponentAtomicAlpha(pRotorAtomic, alpha1);
-        }
-
-        pRotorAtomic = NULL;
-        if (m_aCarNodes[HELI_MOVING_ROTOR])
-        {
-            RwFrameForAllObjects(m_aCarNodes[HELI_MOVING_ROTOR], GetCurrentAtomicObjectCB, ppAtomicData);
-            if (pRotorAtomic)
-                SetComponentAtomicAlpha(pRotorAtomic, alpha2);
-        }
-
-        pRotorAtomic = NULL;
-        if (m_aCarNodes[HELI_MOVING_ROTOR2])
-        {
-            RwFrameForAllObjects(m_aCarNodes[HELI_MOVING_ROTOR2], GetCurrentAtomicObjectCB, ppAtomicData);
-            if (pRotorAtomic)
-                SetComponentAtomicAlpha(pRotorAtomic, alpha2);
+            m_fxSysHeliDust->Kill();
+            m_fxSysHeliDust = NULL;
+            m_heliDustRatio = 0.0f;
         }
     }
 
-    CEntity::Render();
+    int32 playerId = 0;
+    if (pDriver && pDriver->GetPedType() == PEDTYPE_PLAYER2)
+        playerId = 1;
+
+    CPad *pPad = CPad::GetPad(playerId);
+
+    if (pPad->HornJustDown())
+        m_bSearchLightOn = !m_bSearchLightOn;
+
+    bool bDoSearchLight = false;
+    bool bFireSearchLightGun = false;
+
+    if (!m_nPhysicalFlags.bRenderScorched && !CCullZones::PlayerNoRain())
+    {
+        CPhysical *pSearchLightTarget;
+
+        if (AutoPilot.Mission == CAutoPilot::MISSION_HELI_POLICE_BEHAVIOUR &&
+            !(FindPlayerVehicle() && (FindPlayerVehicle()->GetVehicleType() == VEHICLE_TYPE_HELI ||
+                                               FindPlayerVehicle()->GetVehicleType() == VEHICLE_TYPE_PLANE)))
+        {
+            bDoSearchLight = true;
+            bFireSearchLightGun = true;
+            pSearchLightTarget = (CPhysical *)FindPlayerEntity();
+        }
+        else if (AutoPilot.Mission == CAutoPilot::MISSION_HELI_FOLLOW_ENTITY && AutoPilot.pTargetEntity && m_nHeliFlags.bUseSearchLightOnTarget)
+        {
+            bDoSearchLight = true;
+            bFireSearchLightGun = false;
+            pSearchLightTarget = (CPhysical *)AutoPilot.pTargetEntity;
+        }
+        else if (GetStatus() == STATUS_PLAYER && GetModelIndex() == MODEL_POLMAV && m_bSearchLightOn)
+        {
+            bDoSearchLight = true;
+            bFireSearchLightGun = false;
+            pSearchLightTarget = NULL;
+        }
+
+        if (m_nPhysicalFlags.bIsInWater)
+            bFireSearchLightGun = bDoSearchLight = false;
+
+        m_bSearchLightOn = bDoSearchLight;
+
+        if (bDoSearchLight)
+        {
+            Int32 TimePassed, WaitBeforeOpeningFire;
+            float Interp, LightDist, XDiff, YDiff, DistSqr;
+            CVector TargetPos, TargetSpeed;
+
+            if (pSearchLightTarget)
+            {
+                TargetPos = pSearchLightTarget->GetPosition();
+                TargetSpeed = pSearchLightTarget->GetMoveSpeed();
+            }
+            else
+            {
+                TargetPos = GetPosition() + GetForward() * 10.0f + GetUp() * -30.0f;
+                TargetSpeed = GetMoveSpeed();
+            }
+
+            TimePassed = CTimer::GetTimeInMilliseconds() - m_LastSearchLightSample;
+            while (TimePassed > 1000)
+            {
+                for (int32 C = 4; C >= 0; C--)
+                {
+                    m_OldSearchLightX[C + 1] = m_OldSearchLightX[C];
+                    m_OldSearchLightY[C + 1] = m_OldSearchLightY[C];
+                }
+
+                m_OldSearchLightX[0] = TargetPos.x + TargetSpeed.x * 50.0f * 2.0f;
+                m_OldSearchLightY[0] = TargetPos.y + TargetSpeed.y * 50.0f * 2.0f;
+                TimePassed -= 1000;
+                m_LastSearchLightSample += 1000;
+            }
+
+            Interp = TimePassed / 1000.0f;
+            m_SearchLightX = m_OldSearchLightX[1] * Interp + m_OldSearchLightX[2] * (1.0f - Interp);
+            m_SearchLightY = m_OldSearchLightY[1] * Interp + m_OldSearchLightY[2] * (1.0f - Interp);
+            m_SearchLightZ = TargetPos.z;
+
+            LightDist = CMaths::Sqrt((m_SearchLightX - GetPosition().x) * (m_SearchLightX - GetPosition().x) +
+                                     (m_SearchLightY - GetPosition().y) * (m_SearchLightY - GetPosition().y));
+
+            if (LightDist > 60.0f)
+                m_LightBrightness = 0.0f;
+            else if (LightDist < 40.0f)
+                m_LightBrightness = 1.0f;
+            else
+                m_LightBrightness = 1.0f + (LightDist - 40.0f) / -20.0f;
+
+            XDiff = TargetPos.x - m_SearchLightX;
+            YDiff = TargetPos.y - m_SearchLightY;
+            DistSqr = XDiff * XDiff + YDiff * YDiff;
+
+            if (m_LightBrightness < 0.9f || DistSqr > 7.0f * 7.0f)
+            {
+                m_LastTimeSearchLightWasTooFarAwayToShoot = CTimer::GetTimeInMilliseconds();
+                m_LastTimeGunFired = m_LastTimeSearchLightWasTooFarAwayToShoot;
+            }
+            else
+            {
+                UInt32 timer = CTimer::GetTimeInMilliseconds();
+
+                if (timer > m_nNextTalkTimer)
+                    m_nNextTalkTimer = timer + 4500 + (CGeneral::GetRandomNumber() & 4095);
+            }
+
+            if (bFireSearchLightGun)
+            {
+                switch (FindPlayerPed()->GetWantedLevel())
+                {
+                case 0:
+                case 1:
+                case 2:
+                    WaitBeforeOpeningFire = 999999;
+                    break;
+                case 3:
+                    WaitBeforeOpeningFire = 10000;
+                    break;
+                case 4:
+                    WaitBeforeOpeningFire = 5000;
+                    break;
+                case 5:
+                    WaitBeforeOpeningFire = 3500;
+                    break;
+                case 6:
+                    WaitBeforeOpeningFire = 2000;
+                    break;
+                }
+
+                bool bWanted = FindPlayerPed()->GetWantedLevel() != 0;
+                if (bWanted)
+                    AudioEngine.SayPedless(AUDIO_EVENT_SPEECH_PED, CONTEXT_GLOBAL_POLICE_HELICOPTER, this, 0, 1.0f, 0, 0, 0);
+
+                if (CCullZones::NoPolice())
+                    WaitBeforeOpeningFire /= 2;
+
+                if (pSearchLightTarget != FindPlayerPed())
+                    WaitBeforeOpeningFire = 5000;
+
+                if (!FindPlayerWanted()->PoliceBackOff())
+                {
+                    CVector ShotOrigin = GetMatrix() * CVector(0.0f, 3.5f, -1.0f);
+
+                    if (CTimer::GetTimeInMilliseconds() >
+                            m_LastTimeSearchLightWasTooFarAwayToShoot + WaitBeforeOpeningFire &&
+                        CTimer::GetPreviousTimeInMilliseconds() <=
+                            m_LastTimeSearchLightWasTooFarAwayToShoot + WaitBeforeOpeningFire)
+                    {
+                        if (!CWorld::GetIsLineOfSightClear(ShotOrigin, TargetPos, true, false, false, false, false,
+                                                           false, false))
+                        {
+                            m_LastTimeSearchLightWasTooFarAwayToShoot = CTimer::GetTimeInMilliseconds();
+                            m_LastTimeGunFired = m_LastTimeSearchLightWasTooFarAwayToShoot;
+                        }
+                    }
+
+                    if (CTimer::GetTimeInMilliseconds() >
+                        m_LastTimeSearchLightWasTooFarAwayToShoot + WaitBeforeOpeningFire)
+                    {
+                        if (CTimer::GetTimeInMilliseconds() > m_LastTimeGunFired)
+                        {
+                            CVector TargetCoors, ToExtendAWeeBit, Temp;
+
+                            TargetCoors = TargetPos;
+                            TargetCoors.x += ((CGeneral::GetRandomNumber() & 255) - 128) * 0.02f;
+                            TargetCoors.y += ((CGeneral::GetRandomNumber() & 255) - 128) * 0.02f;
+
+                            ToExtendAWeeBit = TargetPos - ShotOrigin;
+                            ToExtendAWeeBit.Normalise();
+
+                            TargetCoors += ToExtendAWeeBit * 3.0f;
+                            Temp = ShotOrigin;
+                            Temp += ToExtendAWeeBit * 3.0f;
+
+                            FireOneInstantHitRound(&Temp, &TargetCoors, 20);
+
+                            AudioEngine.ReportWeaponEvent(AUDIO_EVENT_WEAPON_FIRE, WEAPONTYPE_M4, this);
+
+                            static float TWEAK_HELI_FIRE_PAUSE = 0.15f;
+                            if (CGeneral::GetRandomNumberInRange(0.0f, 1.0f) < TWEAK_HELI_FIRE_PAUSE)
+                                m_LastTimeGunFired = CTimer::GetTimeInMilliseconds() + 400;
+                            else
+                                m_LastTimeGunFired = CTimer::GetTimeInMilliseconds() + 150;
+                        }
+                    }
+                }
+                else
+                {
+                    m_LastTimeSearchLightWasTooFarAwayToShoot = CTimer::GetTimeInMilliseconds();
+                    m_LastTimeGunFired = m_LastTimeSearchLightWasTooFarAwayToShoot;
+                }
+            }
+        }
+    }
+    else
+    {
+        m_LightBrightness = 0.0f;
+    }
+
+    if (AutoPilot.Mission == CAutoPilot::MISSION_HELI_POLICE_BEHAVIOUR)
+    {
+        if (m_nSwatOnBoard > 0)
+        {
+            SendDownSwat();
+            g_InterestingEvents.Add(CInterestingEvents::ESwatTeamAbseiling, this);
+        }
+    }
+
+    for (Int32 Rope = 0; Rope < 4; Rope++)
+    {
+        if (m_SwatRopeActive[Rope])
+        {
+            m_SwatRopeActive[Rope]--;
+            CRopes::RegisterRope((UInt32)this + Rope, ROPETYPE_OTHER, GetMatrix() * FindSwatPositionRelativeToHeli(Rope), false, 0,
+                                 false, NULL, 20000);
+            if (!m_SwatRopeActive[Rope])
+            {
+                CVector Temp = Multiply3x3(GetMatrix(), FindSwatPositionRelativeToHeli(Rope) * 0.05f);
+                Temp.z = 0.0f;
+                CRopes::SetSpeedOfTopNode((UInt32)this + Rope, Temp);
+            }
+        }
+    }
+
+    UpdateWinch();
+
+    ProcessWeapons();
+
+    if (g_InterestingEvents.IsActive())
+    {
+        float fTimeStep = CTimer::GetTimeStepInSeconds();
+        float fChance = fTimeStep / 10.0f;
+        if (bFireSearchLightGun)
+            fChance *= 2.0f;
+        float fRandVal = CGeneral::GetRandomNumberInRange(0.0f, 1.0f);
+        if (fRandVal < fChance)
+            g_InterestingEvents.Add(CInterestingEvents::EHelicopterOverhead, this);
+    }
 }
 
 // PC's mouse flying: these follow the handling header's constants in .rdata, and nothing says what they were called,
@@ -200,118 +413,6 @@ static const float HELI_MOUSE_CONTROL_MULT = 0.0025f;
 static const float HELI_MOUSE_CONTROL_RETURN_LIMIT = 0.5f;
 // real name unknown: named from its use in the mouse flying of CHeli::ProcessControlInputs (was fConst_87167c)
 static const float HELI_MOUSE_CONTROL_RETURN_RATE = 0.98f;
-
-void CHeli::Fix()
-{
-    Damage.ResetDamageStatus();
-    m_nVehicleFlags.bIsDamaged = false;
-}
-
-void CHeli::SetupDamageAfterLoad()
-{
-    m_nVehicleFlags.bIsDamaged = false;
-}
-
-void CHeli::InitHelis()
-{
-    int32 C;
-
-    // Android has one loop. The original stores pHelis from a zero of its own ahead of the lights' loop: a loop of its own,
-    // unrolled whole before register allocation (no block or range of its own in the log), is what gives that zero; in
-    // one loop the stores take the lights' zero (same constants and allocator lines either way)
-    for (C = 0; C < 2; C++)
-        pHelis[C] = NULL;
-
-    for (C = 0; C < 2; C++)
-    {
-        HeliSearchLights[C].vecSourcePosition.Set(0.0f, 0.0f, 0.0f);
-        HeliSearchLights[C].vecTargetPosition.Set(0.0f, 0.0f, 0.0f);
-        HeliSearchLights[C].radius = 0.0f;
-        HeliSearchLights[C].brightness = 0.0f;
-    }
-
-    NumberOfSearchLights = 0;
-    bPoliceHelisAllowed = true;
-}
-
-void CHeli::AddHeliSearchLight(const CVector &vecSource, const CVector &vecDest, const float radius,
-                               const float brightness, UInt32 UniqueID, bool8 clipIfColliding, bool8 bRenderGroundLight)
-{
-    HeliSearchLights[NumberOfSearchLights].vecSourcePosition.Set(vecSource.x, vecSource.y, vecSource.z);
-    HeliSearchLights[NumberOfSearchLights].vecTargetPosition.Set(vecDest.x, vecDest.y, vecDest.z);
-    HeliSearchLights[NumberOfSearchLights].radius = radius;
-    HeliSearchLights[NumberOfSearchLights].brightness = brightness;
-    HeliSearchLights[NumberOfSearchLights].UniqueID = UniqueID;
-    HeliSearchLights[NumberOfSearchLights].ClipIfColliding = clipIfColliding;
-    HeliSearchLights[NumberOfSearchLights].bRenderGroundLight = bRenderGroundLight;
-
-    NumberOfSearchLights++;
-}
-
-// PC-only stub with no name or use in any source (was FAKEMATCH #2924; closed as unimprovable, maintainer 2026-11-19)
-// nullsub_428 is written as a free function with its placeholder name: nothing in the
-// exe refers to it, so its class, name and parameters are unknown, and only its address puts it here.
-void nullsub_428()
-{
-}
-
-void CHeli::Pre_SearchLightCone()
-{
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDONE);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void *)NULL);
-    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
-
-    RwRenderStateSet(rwRENDERSTATESHADEMODE, (void *)rwSHADEMODEGOURAUD);
-
-    RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTION, (void *)rwALPHATESTFUNCTIONGREATEREQUAL);
-    RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void *)0);
-}
-
-void CHeli::Post_SearchLightCone()
-{
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)TRUE);
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)FALSE);
-    RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)2);
-
-    RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTION, (void *)rwALPHATESTFUNCTIONGREATER);
-    RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void *)2);
-}
-
-// Android's (its Heli.cpp:815); nothing reads it, but a global's definition is kept (8d3390)
-float fRotRamp = 1.03f;
-
-void CHeli::SpecialHeliPreRender()
-{
-}
-
-CVector CHeli::FindSwatPositionRelativeToHeli(Int32 SwatNumber)
-{
-    switch (SwatNumber)
-    {
-    case 3:
-        return CVector(1.2f, 1.0f, -0.5f);
-    case 2:
-        return CVector(-1.2f, 1.0f, -0.5f);
-    case 1:
-        return CVector(1.2f, -1.0f, -0.5f);
-    case 0:
-        return CVector(-1.2f, -1.0f, -0.5f);
-    }
-
-    return CVector(0.0f, 0.0f, 0.0f);
-}
-
-void CHeli::SwitchPoliceHelis(bool bSwitch)
-{
-    bPoliceHelisAllowed = bSwitch;
-}
 
 // PC's: Android reads the keyboard through CHID, and PC flies with the mouse, as CPlane::ProcessControlInputs does,
 // and turns with the look buttons
@@ -637,6 +738,230 @@ void CHeli::PreRender()
     CShadows::StoreShadowForVehicle(this, VEHICLE_SHADOW_HELI);
 }
 
+void CHeli::Render()
+{
+    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(m_nModelIndex);
+    DontUseSmallerRemovalRange = CTimer::GetTimeInMilliseconds() + 3000;
+
+    pModelInfo->SetVehicleColour(m_colour1, m_colour2, m_colour3, m_colour4);
+
+    // RV (#3296): libGTASA's ROTOR_MOVING_MAX_ALPHA is a function-local static (DIE order, 985), but PC uses the 255
+    // immediate, and a static gives other bytes: cl 13 loads it (sta, rvn, 2026-11-21)
+    int ROTOR_MOVING_MAX_ALPHA = 255;
+
+    {
+        int32 alpha1 = ROTOR_MOVING_MAX_ALPHA, alpha2 = 0;
+        RpAtomic *pRotorAtomic = NULL;
+        RpAtomic **ppAtomicData = &pRotorAtomic;
+
+        if (m_aCarNodes[HELI_STATIC_ROTOR])
+        {
+            RwFrameForAllObjects(m_aCarNodes[HELI_STATIC_ROTOR], GetCurrentAtomicObjectCB, ppAtomicData);
+            if (pRotorAtomic)
+                SetComponentAtomicAlpha(pRotorAtomic, alpha1);
+        }
+
+        pRotorAtomic = NULL;
+        if (m_aCarNodes[HELI_STATIC_ROTOR2])
+        {
+            RwFrameForAllObjects(m_aCarNodes[HELI_STATIC_ROTOR2], GetCurrentAtomicObjectCB, ppAtomicData);
+            if (pRotorAtomic)
+                SetComponentAtomicAlpha(pRotorAtomic, alpha1);
+        }
+
+        pRotorAtomic = NULL;
+        if (m_aCarNodes[HELI_MOVING_ROTOR])
+        {
+            RwFrameForAllObjects(m_aCarNodes[HELI_MOVING_ROTOR], GetCurrentAtomicObjectCB, ppAtomicData);
+            if (pRotorAtomic)
+                SetComponentAtomicAlpha(pRotorAtomic, alpha2);
+        }
+
+        pRotorAtomic = NULL;
+        if (m_aCarNodes[HELI_MOVING_ROTOR2])
+        {
+            RwFrameForAllObjects(m_aCarNodes[HELI_MOVING_ROTOR2], GetCurrentAtomicObjectCB, ppAtomicData);
+            if (pRotorAtomic)
+                SetComponentAtomicAlpha(pRotorAtomic, alpha2);
+        }
+    }
+
+    CEntity::Render();
+}
+
+void CHeli::Fix()
+{
+    Damage.ResetDamageStatus();
+    m_nVehicleFlags.bIsDamaged = false;
+}
+
+void CHeli::SetupDamageAfterLoad()
+{
+    m_nVehicleFlags.bIsDamaged = false;
+}
+
+void CHeli::InitHelis()
+{
+    int32 C;
+
+    // Android has one loop. The original stores pHelis from a zero of its own ahead of the lights' loop: a loop of its own,
+    // unrolled whole before register allocation (no block or range of its own in the log), is what gives that zero; in
+    // one loop the stores take the lights' zero (same constants and allocator lines either way)
+    for (C = 0; C < 2; C++)
+        pHelis[C] = NULL;
+
+    for (C = 0; C < 2; C++)
+    {
+        HeliSearchLights[C].vecSourcePosition.Set(0.0f, 0.0f, 0.0f);
+        HeliSearchLights[C].vecTargetPosition.Set(0.0f, 0.0f, 0.0f);
+        HeliSearchLights[C].radius = 0.0f;
+        HeliSearchLights[C].brightness = 0.0f;
+    }
+
+    NumberOfSearchLights = 0;
+    bPoliceHelisAllowed = true;
+}
+
+// Android's (its Heli.cpp:815); nothing reads it, but a global's definition is kept (8d3390)
+float fRotRamp = 1.03f;
+
+void CHeli::UpdateHelis()
+{
+    Int32 NumRandomHelis = 0, ReqNumHelis, Allowed;
+    CHeli *pNewHeli;
+    bool bWeHaveAPoliceHeli = false;
+
+    NumberOfSearchLights = 0;
+
+    ReqNumHelis = FindPlayerWanted()->NumOfHelisRequired();
+
+    for (Int32 C = 0; C < 2; C++)
+    {
+        if (pHelis[C])
+        {
+            NumRandomHelis++;
+            if (pHelis[C]->GetModelIndex() == MODEL_POLMAV && !pHelis[C]->m_nPhysicalFlags.bRenderScorched &&
+                !pHelis[C]->m_nVehicleFlags.bIsDrowning)
+            {
+                bWeHaveAPoliceHeli = true;
+            }
+        }
+    }
+
+    if (CCullZones::PlayerNoRain() || CGame::currArea != AREA_MAIN_MAP)
+        ReqNumHelis = 0;
+
+    if (!bPoliceHelisAllowed)
+        ReqNumHelis = 0;
+
+    if (IsSandStorm(CWeather::OldWeatherType) || IsSandStorm(CWeather::NewWeatherType))
+        ReqNumHelis = 0;
+
+    bool bCreateNewsHeli = bWeHaveAPoliceHeli;
+    for (Int32 C = 0; C < 2; C++)
+    {
+        if (pHelis[C] && pHelis[C]->GetModelIndex() == MODEL_VCNMAV)
+            bCreateNewsHeli = false;
+    }
+
+    if (!CWanted::bUseNewsHeliInAdditionToPolice)
+        bCreateNewsHeli = false;
+
+    if (((bCreateNewsHeli && CStreaming::HasModelLoaded(MODEL_VCNMAV)) || (!bCreateNewsHeli && CStreaming::HasModelLoaded(MODEL_POLMAV))) &&
+        CTimer::GetTimeInMilliseconds() > TestForNewRandomHelisTimer)
+    {
+        TestForNewRandomHelisTimer = CTimer::GetTimeInMilliseconds() + 15000;
+
+        if (NumRandomHelis < ReqNumHelis)
+        {
+            pNewHeli = GenerateHeli(FindPlayerPed(), bCreateNewsHeli);
+
+            if (pHelis[0] == NULL)
+            {
+                pHelis[0] = pNewHeli;
+                pHelis[0]->RegisterReference((CEntity **)&pHelis[0]);
+            }
+            else if (pHelis[1] == NULL)
+            {
+                pHelis[1] = pNewHeli;
+                pHelis[1]->RegisterReference((CEntity **)&pHelis[1]);
+            }
+        }
+    }
+
+    for (int32 C = 0; C < 2; C++)
+    {
+        if (pHelis[C])
+        {
+            if (pHelis[C]->m_nPhysicalFlags.bRenderScorched || pHelis[C]->m_nVehicleFlags.bIsDrowning)
+            {
+                pHelis[C]->AutoPilot.Mission = CAutoPilot::MISSION_HELI_FLY_AWAY_FROM_PLAYER;
+                pHelis[C] = NULL;
+            }
+            else if (pHelis[C]->AutoPilot.Mission == CAutoPilot::MISSION_HELI_FLY_AWAY_FROM_PLAYER &&
+                     CMaths::Abs((FindPlayerCoors() - pHelis[C]->GetPosition()).Magnitude()) > 170.0f)
+            {
+                CWorld::Remove(pHelis[C]);
+                delete pHelis[C];
+                pHelis[C] = NULL;
+            }
+        }
+    }
+
+    Allowed = ReqNumHelis;
+    for (int32 C = 0; C < 2; C++)
+    {
+        if (pHelis[C] && pHelis[C]->AutoPilot.Mission != CAutoPilot::MISSION_HELI_FLY_AWAY_FROM_PLAYER)
+        {
+            if (Allowed > 0)
+            {
+                Allowed--;
+            }
+            else
+            {
+                pHelis[C]->AutoPilot.Mission = CAutoPilot::MISSION_HELI_FLY_AWAY_FROM_PLAYER;
+                pHelis[C]->m_LowestFlightHeight = pHelis[C]->m_MinHeightAboveTerrain = 100.0f;
+            }
+        }
+    }
+}
+
+void CHeli::AddHeliSearchLight(const CVector &vecSource, const CVector &vecDest, const float radius,
+                               const float brightness, UInt32 UniqueID, bool8 clipIfColliding, bool8 bRenderGroundLight)
+{
+    HeliSearchLights[NumberOfSearchLights].vecSourcePosition.Set(vecSource.x, vecSource.y, vecSource.z);
+    HeliSearchLights[NumberOfSearchLights].vecTargetPosition.Set(vecDest.x, vecDest.y, vecDest.z);
+    HeliSearchLights[NumberOfSearchLights].radius = radius;
+    HeliSearchLights[NumberOfSearchLights].brightness = brightness;
+    HeliSearchLights[NumberOfSearchLights].UniqueID = UniqueID;
+    HeliSearchLights[NumberOfSearchLights].ClipIfColliding = clipIfColliding;
+    HeliSearchLights[NumberOfSearchLights].bRenderGroundLight = bRenderGroundLight;
+
+    NumberOfSearchLights++;
+}
+
+// PC-only stub with no name or use in any source (was FAKEMATCH #2924; closed as unimprovable, maintainer 2026-11-19)
+// nullsub_428 is written as a free function with its placeholder name: nothing in the
+// exe refers to it, so its class, name and parameters are unknown, and only its address puts it here.
+void nullsub_428()
+{
+}
+
+void CHeli::RenderAllHeliSearchLights()
+{
+    UInt8 loop;
+
+    for (loop = 0; loop < NumberOfSearchLights; loop++)
+    {
+        SearchLightCone(HeliSearchLights[loop].UniqueID, HeliSearchLights[loop].vecSourcePosition,
+                        HeliSearchLights[loop].vecTargetPosition, HeliSearchLights[loop].radius,
+                        HeliSearchLights[loop].brightness, HeliSearchLights[loop].ClipIfColliding,
+                        HeliSearchLights[loop].bRenderGroundLight,
+                        &HeliSearchLights[loop].vecEllipseCentre, &HeliSearchLights[loop].vecEllipseForward,
+                        &HeliSearchLights[loop].vecEllipseSide, false, 0.05f, 0.0f, 0.0f, 1.0f);
+    }
+}
+
 // alphaTop's sum is in parentheses: without them, in the loop's vertex positions cl stores all six members first,
 // where the original loads posTop.x and subtracts position.x for stripVec between the stores of the top vertex's x and
 // y (docs/symptoms/2026-11-11-1525-*). PC's corona is at the light itself (Android's is 15 towards the camera), only
@@ -931,6 +1256,39 @@ bool CHeli::TestSniperCollision(CVector *pStartCoors, CVector *pEndCoors)
     return bRetVal;
 }
 
+void CHeli::Pre_SearchLightCone()
+{
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDONE);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void *)NULL);
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
+
+    RwRenderStateSet(rwRENDERSTATESHADEMODE, (void *)rwSHADEMODEGOURAUD);
+
+    RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTION, (void *)rwALPHATESTFUNCTIONGREATEREQUAL);
+    RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void *)0);
+}
+
+void CHeli::Post_SearchLightCone()
+{
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)2);
+
+    RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTION, (void *)rwALPHATESTFUNCTIONGREATER);
+    RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void *)2);
+}
+
+void CHeli::SpecialHeliPreRender()
+{
+}
+
 bool CHeli::SendDownSwat()
 {
     CVector TargetPedCoors = AutoPilot.pTargetEntity->GetPosition();
@@ -991,6 +1349,23 @@ bool CHeli::SendDownSwat()
     }
 
     return false;
+}
+
+CVector CHeli::FindSwatPositionRelativeToHeli(Int32 SwatNumber)
+{
+    switch (SwatNumber)
+    {
+    case 3:
+        return CVector(1.2f, 1.0f, -0.5f);
+    case 2:
+        return CVector(-1.2f, 1.0f, -0.5f);
+    case 1:
+        return CVector(1.2f, -1.0f, -0.5f);
+    case 0:
+        return CVector(-1.2f, -1.0f, -0.5f);
+    }
+
+    return CVector(0.0f, 0.0f, 0.0f);
 }
 
 void CHeli::BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene)
@@ -1096,382 +1471,7 @@ void CHeli::BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene)
         CExplosion::AddExplosion(this, pCulprit, EXP_TYPE_HELI, GetPosition(), 0, true, -1.0f, false);
 }
 
-// The original's case 0 to 2 and no default are from its jump table. TWEAK_HELI_FIRE_PAUSE is Android's static: the
-// original compares with a writable 0.15f in .data (8d33a4).
-// bWanted holds the wanted-level test ahead of the police-helicopter speech: with the test written in place, the
-// search light's m_SearchLightY sums its two products the other way round. It replaces FAKEMATCH #2518's five
-// incremented unused locals (pad2, 2026-11-24). The search light's two sums are written as libGTASA's columns have
-// them (277/278: `=` 19, `*` 42, `+` 51, `*` 74, `-` 82, which is `m_OldSearchLightX[1] * Interp +
-// m_OldSearchLightX[2] * (1.0f - Interp)`); cl gives the same bytes for either operand order. The DWARF's locals are
-// all the text's (TargetSpeed has no location; `num` is GetRandomNumberInRange's). (tagm, 2026-11-16)
-// pSearchLightTarget is declared in the search light's block, as the DWARF scopes it (210); same bytes. The flags'
-// const-0 ranges start at +0x70, ahead of the block, so they keep their `= false` initialisers.
-void CHeli::ProcessControl()
+void CHeli::SwitchPoliceHelis(bool bSwitch)
 {
-    CAutomobile::ProcessControl();
-
-    if (!m_nVehicleFlags.bEngineOn)
-    {
-        if (m_fxSysHeliDust)
-        {
-            m_fxSysHeliDust->Kill();
-            m_fxSysHeliDust = NULL;
-            m_heliDustRatio = 0.0f;
-        }
-    }
-
-    int32 playerId = 0;
-    if (pDriver && pDriver->GetPedType() == PEDTYPE_PLAYER2)
-        playerId = 1;
-
-    CPad *pPad = CPad::GetPad(playerId);
-
-    if (pPad->HornJustDown())
-        m_bSearchLightOn = !m_bSearchLightOn;
-
-    bool bDoSearchLight = false;
-    bool bFireSearchLightGun = false;
-
-    if (!m_nPhysicalFlags.bRenderScorched && !CCullZones::PlayerNoRain())
-    {
-        CPhysical *pSearchLightTarget;
-
-        if (AutoPilot.Mission == CAutoPilot::MISSION_HELI_POLICE_BEHAVIOUR &&
-            !(FindPlayerVehicle() && (FindPlayerVehicle()->GetVehicleType() == VEHICLE_TYPE_HELI ||
-                                               FindPlayerVehicle()->GetVehicleType() == VEHICLE_TYPE_PLANE)))
-        {
-            bDoSearchLight = true;
-            bFireSearchLightGun = true;
-            pSearchLightTarget = (CPhysical *)FindPlayerEntity();
-        }
-        else if (AutoPilot.Mission == CAutoPilot::MISSION_HELI_FOLLOW_ENTITY && AutoPilot.pTargetEntity && m_nHeliFlags.bUseSearchLightOnTarget)
-        {
-            bDoSearchLight = true;
-            bFireSearchLightGun = false;
-            pSearchLightTarget = (CPhysical *)AutoPilot.pTargetEntity;
-        }
-        else if (GetStatus() == STATUS_PLAYER && GetModelIndex() == MODEL_POLMAV && m_bSearchLightOn)
-        {
-            bDoSearchLight = true;
-            bFireSearchLightGun = false;
-            pSearchLightTarget = NULL;
-        }
-
-        if (m_nPhysicalFlags.bIsInWater)
-            bFireSearchLightGun = bDoSearchLight = false;
-
-        m_bSearchLightOn = bDoSearchLight;
-
-        if (bDoSearchLight)
-        {
-            Int32 TimePassed, WaitBeforeOpeningFire;
-            float Interp, LightDist, XDiff, YDiff, DistSqr;
-            CVector TargetPos, TargetSpeed;
-
-            if (pSearchLightTarget)
-            {
-                TargetPos = pSearchLightTarget->GetPosition();
-                TargetSpeed = pSearchLightTarget->GetMoveSpeed();
-            }
-            else
-            {
-                TargetPos = GetPosition() + GetForward() * 10.0f + GetUp() * -30.0f;
-                TargetSpeed = GetMoveSpeed();
-            }
-
-            TimePassed = CTimer::GetTimeInMilliseconds() - m_LastSearchLightSample;
-            while (TimePassed > 1000)
-            {
-                for (int32 C = 4; C >= 0; C--)
-                {
-                    m_OldSearchLightX[C + 1] = m_OldSearchLightX[C];
-                    m_OldSearchLightY[C + 1] = m_OldSearchLightY[C];
-                }
-
-                m_OldSearchLightX[0] = TargetPos.x + TargetSpeed.x * 50.0f * 2.0f;
-                m_OldSearchLightY[0] = TargetPos.y + TargetSpeed.y * 50.0f * 2.0f;
-                TimePassed -= 1000;
-                m_LastSearchLightSample += 1000;
-            }
-
-            Interp = TimePassed / 1000.0f;
-            m_SearchLightX = m_OldSearchLightX[1] * Interp + m_OldSearchLightX[2] * (1.0f - Interp);
-            m_SearchLightY = m_OldSearchLightY[1] * Interp + m_OldSearchLightY[2] * (1.0f - Interp);
-            m_SearchLightZ = TargetPos.z;
-
-            LightDist = CMaths::Sqrt((m_SearchLightX - GetPosition().x) * (m_SearchLightX - GetPosition().x) +
-                                     (m_SearchLightY - GetPosition().y) * (m_SearchLightY - GetPosition().y));
-
-            if (LightDist > 60.0f)
-                m_LightBrightness = 0.0f;
-            else if (LightDist < 40.0f)
-                m_LightBrightness = 1.0f;
-            else
-                m_LightBrightness = 1.0f + (LightDist - 40.0f) / -20.0f;
-
-            XDiff = TargetPos.x - m_SearchLightX;
-            YDiff = TargetPos.y - m_SearchLightY;
-            DistSqr = XDiff * XDiff + YDiff * YDiff;
-
-            if (m_LightBrightness < 0.9f || DistSqr > 7.0f * 7.0f)
-            {
-                m_LastTimeSearchLightWasTooFarAwayToShoot = CTimer::GetTimeInMilliseconds();
-                m_LastTimeGunFired = m_LastTimeSearchLightWasTooFarAwayToShoot;
-            }
-            else
-            {
-                UInt32 timer = CTimer::GetTimeInMilliseconds();
-
-                if (timer > m_nNextTalkTimer)
-                    m_nNextTalkTimer = timer + 4500 + (CGeneral::GetRandomNumber() & 4095);
-            }
-
-            if (bFireSearchLightGun)
-            {
-                switch (FindPlayerPed()->GetWantedLevel())
-                {
-                case 0:
-                case 1:
-                case 2:
-                    WaitBeforeOpeningFire = 999999;
-                    break;
-                case 3:
-                    WaitBeforeOpeningFire = 10000;
-                    break;
-                case 4:
-                    WaitBeforeOpeningFire = 5000;
-                    break;
-                case 5:
-                    WaitBeforeOpeningFire = 3500;
-                    break;
-                case 6:
-                    WaitBeforeOpeningFire = 2000;
-                    break;
-                }
-
-                bool bWanted = FindPlayerPed()->GetWantedLevel() != 0;
-                if (bWanted)
-                    AudioEngine.SayPedless(AUDIO_EVENT_SPEECH_PED, CONTEXT_GLOBAL_POLICE_HELICOPTER, this, 0, 1.0f, 0, 0, 0);
-
-                if (CCullZones::NoPolice())
-                    WaitBeforeOpeningFire /= 2;
-
-                if (pSearchLightTarget != FindPlayerPed())
-                    WaitBeforeOpeningFire = 5000;
-
-                if (!FindPlayerWanted()->PoliceBackOff())
-                {
-                    CVector ShotOrigin = GetMatrix() * CVector(0.0f, 3.5f, -1.0f);
-
-                    if (CTimer::GetTimeInMilliseconds() >
-                            m_LastTimeSearchLightWasTooFarAwayToShoot + WaitBeforeOpeningFire &&
-                        CTimer::GetPreviousTimeInMilliseconds() <=
-                            m_LastTimeSearchLightWasTooFarAwayToShoot + WaitBeforeOpeningFire)
-                    {
-                        if (!CWorld::GetIsLineOfSightClear(ShotOrigin, TargetPos, true, false, false, false, false,
-                                                           false, false))
-                        {
-                            m_LastTimeSearchLightWasTooFarAwayToShoot = CTimer::GetTimeInMilliseconds();
-                            m_LastTimeGunFired = m_LastTimeSearchLightWasTooFarAwayToShoot;
-                        }
-                    }
-
-                    if (CTimer::GetTimeInMilliseconds() >
-                        m_LastTimeSearchLightWasTooFarAwayToShoot + WaitBeforeOpeningFire)
-                    {
-                        if (CTimer::GetTimeInMilliseconds() > m_LastTimeGunFired)
-                        {
-                            CVector TargetCoors, ToExtendAWeeBit, Temp;
-
-                            TargetCoors = TargetPos;
-                            TargetCoors.x += ((CGeneral::GetRandomNumber() & 255) - 128) * 0.02f;
-                            TargetCoors.y += ((CGeneral::GetRandomNumber() & 255) - 128) * 0.02f;
-
-                            ToExtendAWeeBit = TargetPos - ShotOrigin;
-                            ToExtendAWeeBit.Normalise();
-
-                            TargetCoors += ToExtendAWeeBit * 3.0f;
-                            Temp = ShotOrigin;
-                            Temp += ToExtendAWeeBit * 3.0f;
-
-                            FireOneInstantHitRound(&Temp, &TargetCoors, 20);
-
-                            AudioEngine.ReportWeaponEvent(AUDIO_EVENT_WEAPON_FIRE, WEAPONTYPE_M4, this);
-
-                            static float TWEAK_HELI_FIRE_PAUSE = 0.15f;
-                            if (CGeneral::GetRandomNumberInRange(0.0f, 1.0f) < TWEAK_HELI_FIRE_PAUSE)
-                                m_LastTimeGunFired = CTimer::GetTimeInMilliseconds() + 400;
-                            else
-                                m_LastTimeGunFired = CTimer::GetTimeInMilliseconds() + 150;
-                        }
-                    }
-                }
-                else
-                {
-                    m_LastTimeSearchLightWasTooFarAwayToShoot = CTimer::GetTimeInMilliseconds();
-                    m_LastTimeGunFired = m_LastTimeSearchLightWasTooFarAwayToShoot;
-                }
-            }
-        }
-    }
-    else
-    {
-        m_LightBrightness = 0.0f;
-    }
-
-    if (AutoPilot.Mission == CAutoPilot::MISSION_HELI_POLICE_BEHAVIOUR)
-    {
-        if (m_nSwatOnBoard > 0)
-        {
-            SendDownSwat();
-            g_InterestingEvents.Add(CInterestingEvents::ESwatTeamAbseiling, this);
-        }
-    }
-
-    for (Int32 Rope = 0; Rope < 4; Rope++)
-    {
-        if (m_SwatRopeActive[Rope])
-        {
-            m_SwatRopeActive[Rope]--;
-            CRopes::RegisterRope((UInt32)this + Rope, ROPETYPE_OTHER, GetMatrix() * FindSwatPositionRelativeToHeli(Rope), false, 0,
-                                 false, NULL, 20000);
-            if (!m_SwatRopeActive[Rope])
-            {
-                CVector Temp = Multiply3x3(GetMatrix(), FindSwatPositionRelativeToHeli(Rope) * 0.05f);
-                Temp.z = 0.0f;
-                CRopes::SetSpeedOfTopNode((UInt32)this + Rope, Temp);
-            }
-        }
-    }
-
-    UpdateWinch();
-
-    ProcessWeapons();
-
-    if (g_InterestingEvents.IsActive())
-    {
-        float fTimeStep = CTimer::GetTimeStepInSeconds();
-        float fChance = fTimeStep / 10.0f;
-        if (bFireSearchLightGun)
-            fChance *= 2.0f;
-        float fRandVal = CGeneral::GetRandomNumberInRange(0.0f, 1.0f);
-        if (fRandVal < fChance)
-            g_InterestingEvents.Add(CInterestingEvents::EHelicopterOverhead, this);
-    }
-}
-
-void CHeli::UpdateHelis()
-{
-    Int32 NumRandomHelis = 0, ReqNumHelis, Allowed;
-    CHeli *pNewHeli;
-    bool bWeHaveAPoliceHeli = false;
-
-    NumberOfSearchLights = 0;
-
-    ReqNumHelis = FindPlayerWanted()->NumOfHelisRequired();
-
-    for (Int32 C = 0; C < 2; C++)
-    {
-        if (pHelis[C])
-        {
-            NumRandomHelis++;
-            if (pHelis[C]->GetModelIndex() == MODEL_POLMAV && !pHelis[C]->m_nPhysicalFlags.bRenderScorched &&
-                !pHelis[C]->m_nVehicleFlags.bIsDrowning)
-            {
-                bWeHaveAPoliceHeli = true;
-            }
-        }
-    }
-
-    if (CCullZones::PlayerNoRain() || CGame::currArea != AREA_MAIN_MAP)
-        ReqNumHelis = 0;
-
-    if (!bPoliceHelisAllowed)
-        ReqNumHelis = 0;
-
-    if (IsSandStorm(CWeather::OldWeatherType) || IsSandStorm(CWeather::NewWeatherType))
-        ReqNumHelis = 0;
-
-    bool bCreateNewsHeli = bWeHaveAPoliceHeli;
-    for (Int32 C = 0; C < 2; C++)
-    {
-        if (pHelis[C] && pHelis[C]->GetModelIndex() == MODEL_VCNMAV)
-            bCreateNewsHeli = false;
-    }
-
-    if (!CWanted::bUseNewsHeliInAdditionToPolice)
-        bCreateNewsHeli = false;
-
-    if (((bCreateNewsHeli && CStreaming::HasModelLoaded(MODEL_VCNMAV)) || (!bCreateNewsHeli && CStreaming::HasModelLoaded(MODEL_POLMAV))) &&
-        CTimer::GetTimeInMilliseconds() > TestForNewRandomHelisTimer)
-    {
-        TestForNewRandomHelisTimer = CTimer::GetTimeInMilliseconds() + 15000;
-
-        if (NumRandomHelis < ReqNumHelis)
-        {
-            pNewHeli = GenerateHeli(FindPlayerPed(), bCreateNewsHeli);
-
-            if (pHelis[0] == NULL)
-            {
-                pHelis[0] = pNewHeli;
-                pHelis[0]->RegisterReference((CEntity **)&pHelis[0]);
-            }
-            else if (pHelis[1] == NULL)
-            {
-                pHelis[1] = pNewHeli;
-                pHelis[1]->RegisterReference((CEntity **)&pHelis[1]);
-            }
-        }
-    }
-
-    for (int32 C = 0; C < 2; C++)
-    {
-        if (pHelis[C])
-        {
-            if (pHelis[C]->m_nPhysicalFlags.bRenderScorched || pHelis[C]->m_nVehicleFlags.bIsDrowning)
-            {
-                pHelis[C]->AutoPilot.Mission = CAutoPilot::MISSION_HELI_FLY_AWAY_FROM_PLAYER;
-                pHelis[C] = NULL;
-            }
-            else if (pHelis[C]->AutoPilot.Mission == CAutoPilot::MISSION_HELI_FLY_AWAY_FROM_PLAYER &&
-                     CMaths::Abs((FindPlayerCoors() - pHelis[C]->GetPosition()).Magnitude()) > 170.0f)
-            {
-                CWorld::Remove(pHelis[C]);
-                delete pHelis[C];
-                pHelis[C] = NULL;
-            }
-        }
-    }
-
-    Allowed = ReqNumHelis;
-    for (int32 C = 0; C < 2; C++)
-    {
-        if (pHelis[C] && pHelis[C]->AutoPilot.Mission != CAutoPilot::MISSION_HELI_FLY_AWAY_FROM_PLAYER)
-        {
-            if (Allowed > 0)
-            {
-                Allowed--;
-            }
-            else
-            {
-                pHelis[C]->AutoPilot.Mission = CAutoPilot::MISSION_HELI_FLY_AWAY_FROM_PLAYER;
-                pHelis[C]->m_LowestFlightHeight = pHelis[C]->m_MinHeightAboveTerrain = 100.0f;
-            }
-        }
-    }
-}
-
-void CHeli::RenderAllHeliSearchLights()
-{
-    UInt8 loop;
-
-    for (loop = 0; loop < NumberOfSearchLights; loop++)
-    {
-        SearchLightCone(HeliSearchLights[loop].UniqueID, HeliSearchLights[loop].vecSourcePosition,
-                        HeliSearchLights[loop].vecTargetPosition, HeliSearchLights[loop].radius,
-                        HeliSearchLights[loop].brightness, HeliSearchLights[loop].ClipIfColliding,
-                        HeliSearchLights[loop].bRenderGroundLight,
-                        &HeliSearchLights[loop].vecEllipseCentre, &HeliSearchLights[loop].vecEllipseForward,
-                        &HeliSearchLights[loop].vecEllipseSide, false, 0.05f, 0.0f, 0.0f, 1.0f);
-    }
+    bPoliceHelisAllowed = bSwitch;
 }

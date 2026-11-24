@@ -1,0 +1,58 @@
+# The original defined its files in Android's order, and its held functions come out in passes over that order
+
+Family: order
+
+**Symptom:** a unit's functions that call nothing that waits come out in place in ours, where the original has them
+among the functions held to the end of the unit. Events.cpp (ord6, #3750): CEventDamage::ProcessDamage (4b3a20) sits
+between AffectsPedGroup and ComputeDeathAnim, both held, and ComputeResponseTaskType, ComputeResponseTaskOfType and
+the functions after them sit among the held `Clone`s. No pad, include order or header order frees them, and reorder.py
+found nothing better than 15 out of place.
+
+**Why:** the original's file is Android's text in Android's order. A function is held when it calls a function of the
+file defined below it (docs/symptoms/2026-11-21-2244-*), and Android's Events.cpp defines ProcessDamage (its line
+1499) just above the ComputeBodyPartToRemove it calls (1507), and CInformFriendsEvent's destructor (88) above the Flush
+it calls (93). Listing Android's definitions with each one's PC address (ord7's scratch `andord.py`), the original's
+277 functions are:
+
+- the first pass, r0 to r230, in Android's order;
+- the first pass of the held ones, in Android's order: GetSoundLevel (Android's line 54), the CInformFriendsEvent and
+  CInformGroupEvent functions that call Flush (88-297), InformRespectedFriends (415), ..., ProcessDamage (1499),
+  ComputeDeathAnim (1634), ..., CEventDanger's AffectsPedGroup (4114);
+- a second: `CEvent::operator new` and `delete` (38, 44: CPool's New and Delete are templates, compiled at the end),
+  both ComputeResponseTaskType and ComputeResponseTaskOfType (315-349), ComputeDamageResponse (991),
+  CEventDamage::CloneEditable (1268), CEventScriptCommand::Clone (3262), CEventPotentialWalkIntoFire::AffectsPed (3820);
+- a third: CInformGroupEventQueue::Add (250, which calls ComputeResponseTaskType) and InformGroup (400, which calls Add).
+
+Moving ProcessDamage alone above ComputeBodyPartToRemove in ours holds it, and it comes out first of the held ones,
+which are in definition order.
+
+**Measured** (ord7, #3750, on 34980f7a1): Events.cpp's definitions in Android's order give 8 of 277 out of place
+against 15, and the same bytes and `.bss`. Android's order compiled as it is (scratch `andsort.py`) does better than
+ours for 33 units, so `reorder.py` now has it as a candidate (with and without its declarations rule), and with
+`--rounds 2` over every unit with anything out of place it gives 295 of 11810 out of place in 98 objects (`link7.py
+--compare`), against 387 in 114: Ped.cpp 18 to 3, PedIntelligence.cpp 15 to 7, Vehicle.cpp 14 to 6, specialfx.cpp 8 to
+0, garages.cpp 5 to 1, Renderer.cpp 4 to 0 and 19 more. specialfx.cpp's function-local statics change order with its
+emission (2026-11-20-1051) and come out in the original's (MatLTM at c803e8 ahead of DirectL and AmbientL). Camera.cpp's
+candidates fail try-func.
+
+**What held ComputeResponseTaskType there:** `CDecisionMakerTypes::GetDecisionMakerTypes`, which our PedIntelligence.h
+declares and script.cpp defines, where Android has it in the class (PedIntelligence.h:554). cl 13 doesn't inline it
+(the `new` has an unwind funclet), so in a header it's a COMDAT, and LINK keeps the first object's: script.obj is the
+first of its callers in link order (117th; Events.obj is 149th), and the original's copy, 4684f0, is in script.cpp's
+run. Its `new` calls the constructor, whose body comes later in the class, so it's compiled at the end of the unit
+(docs/symptoms/2026-11-24-1058-*) and its callers wait. In the class: the sweep of every game unit gives 365 against 374
+before any reorder, Events.cpp in Android's order 3 out of place, the bytes the same, and PedIntelligence.cpp's `.bss`
+the original's with zero initialisers on ms_fThresholdDotProduct and m_sDeadPedWalkingTimer (the body touches
+m_pPedDecisionTypes first, 2026-11-24-0731-*). But under the link it flips count-fragile 51a740 (Camera.cpp) and
+5f8180 (PedGroup.cpp): their windows (`count-windows.py` against main's build) need 6 to 12 and 3 to 8 fewer symbols.
+Not landed: a payment of that size isn't there to make with backed declarations.
+
+**Left in Events.cpp** (with GetDecisionMakerTypes in the class): CEventBuildingCollision::CanTreatBuildingAsObject and
+CEventPotentialWalkIntoObject::AffectsPed, held in the original's first held pass and in place in ours, are the file's
+only two callers of `CModelInfo::GetColModel(int)`. Something on that path (ModelInfo.h's GetColModel, BaseModelInfo.h's,
+ColModel.h's GetBoundBoxMin) waited in the original's unit, though our headers have Android's order there.
+CEventPotentialWalkIntoFire::AffectsPed, in the original's second, comes out in our first.
+
+**Try:** for a held function that calls nothing that waits, list Android's definitions with each one's PC address. If
+the original's order is Android's in passes, define the file in Android's order (reorder.py tries it) and look for
+what each pass's functions wait for there.

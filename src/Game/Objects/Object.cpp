@@ -66,162 +66,9 @@ float CObject::fDistToNearestTree = 999999.9f;
 uint16 CObject::nNoTempObjects;
 bool CObject::bAircraftCarrierSamSiteDisabled = true;
 
-void CObject::CreateRwObject()
+void *CObject::operator new(size_t nSize)
 {
-    CEntity::CreateRwObject();
-}
-
-Bool8 CObject::CanBeDeleted()
-{
-    switch (ObjectCreatedBy)
-    {
-    case RANDOM_OBJECT:
-        return true;
-    case MISSION_OBJECT:
-        return false;
-    case TEMP_OBJECT:
-        return true;
-    case CUTSCENE_OBJECT:
-        return false;
-    case GAME_OBJECT:
-        return false;
-    case MISSION_BRAIN_OBJECT:
-        return false;
-    }
-
-    return true;
-}
-
-void CObject::SetRelatedDummy(CDummyObject *pDummy)
-{
-    m_pRelatedDummy = pDummy;
-    REGISTER_REFERENCE(pDummy, (CEntity **)&m_pRelatedDummy);
-}
-
-void CObject::Render()
-{
-    if (m_nObjectFlags.bDoPreRenderButDontRender)
-        return;
-
-    if (m_nParentModelIndex != -1 && ObjectCreatedBy == TEMP_OBJECT && m_nObjectFlags.bParentIsACar)
-    {
-        CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(m_nParentModelIndex);
-        pModelInfo->SetRemapTexture(m_pRemapTexture);
-        pModelInfo->SetVehicleColour(m_colour1, m_colour2, m_colour3, m_colour4);
-    }
-
-    CEntity::Render();
-}
-
-
-void CObject::SetMatrixForTrainCrossing(CMatrix *pMatr, float Angle)
-{
-    CVector TempForward = CrossProduct(CVector(0.0f, 0.0f, 1.0f), pMatr->GetRight());
-    CVector Forward = CVector(0.0f, 0.0f, 1.0f) * CMaths::Sin(Angle) + TempForward * CMaths::Cos(Angle);
-    CVector TempUp = CrossProduct(pMatr->GetRight(), Forward);
-
-    pMatr->xz = TempUp.x;
-    pMatr->yz = TempUp.y;
-    pMatr->zz = TempUp.z;
-    pMatr->xy = Forward.x;
-    pMatr->yy = Forward.y;
-    pMatr->zy = Forward.z;
-}
-
-bool8 CObject::TryToExplode()
-{
-    if (m_pObjectInfo->m_causesExplosion && !m_nObjectFlags.bHasExploded)
-    {
-        m_nObjectFlags.bHasExploded = true;
-        Explode();
-        return true;
-    }
-
-    return false;
-}
-
-void CObject::SetObjectTargettable(Bool8 bTargettable)
-{
-    m_nObjectFlags.bCanBeTargettedByPlayer = bTargettable;
-}
-
-// != 0: returning the bit as it is gives and eax, 1 where the original has and al, 1
-Bool8 CObject::CanBeTargetted()
-{
-    return m_nObjectFlags.bCanBeTargettedByPlayer != 0;
-}
-
-void CObject::RefModelInfo(int32 nModelIdx)
-{
-    m_nParentModelIndex = nModelIdx;
-    CModelInfo::GetModelInfo(nModelIdx)->AddRef();
-}
-
-void CObject::SetRemapTexture(RwTexture *pTexture, int32 txdIndex)
-{
-    m_pRemapTexture = pTexture;
-    m_remapTxdIndex = txdIndex;
-    if (txdIndex != -1)
-        CTxdStore::AddRef(txdIndex);
-}
-
-float CObject::GetRopeHeight()
-{
-    Int32 RopeIndex = CRopes::FindRope((uint32)this);
-
-    return CRopes::aRopes[RopeIndex].m_fWinchHeight;
-}
-
-void CObject::SetRopeHeight(float Val)
-{
-    Int32 RopeIndex = CRopes::FindRope((uint32)this);
-
-    CRopes::aRopes[RopeIndex].m_fWinchHeight = Val;
-}
-
-CPhysical *CObject::GetObjectCarriedWithRope()
-{
-    Int32 RopeIndex = CRopes::FindRope((uint32)this);
-
-    return CRopes::aRopes[RopeIndex].m_pWinchCarriedObject;
-}
-
-void CObject::ReleaseObjectCarriedWithRope()
-{
-    Int32 RopeIndex = CRopes::FindRope((uint32)this);
-
-    CRopes::aRopes[RopeIndex].ReleasePickedUpObject();
-}
-
-void CObject::RemoveFromControlCodeList()
-{
-    if (m_pControlListNode)
-    {
-        m_pControlListNode->Remove(CWorld::GetObjectsWithControlCodePtrList());
-        delete m_pControlListNode;
-        m_pControlListNode = NULL;
-    }
-}
-
-void CObject::ResetDoorAngle()
-{
-    if (!m_nPhysicalFlags.bDoorPhysics || m_fOriginalAngle <= -1000.0f)
-        return;
-
-    SetHeading(m_fOriginalAngle);
-    SetIsStatic(true);
-    m_vecMoveFriction = m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
-    m_vecTurnFriction = m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
-    UpdateRwMatrix();
-    UpdateRwFrame();
-}
-
-void CObject::LockDoor()
-{
-    m_nPhysicalFlags.bInfiniteMass = true;
-    m_nPhysicalFlags.bInfiniteMassFixed = true;
-    m_nObjectFlags.bDoorOpenedEnough = false;
-    ResetDoorAngle();
+    return CPools::GetObjectPool().New();
 }
 
 CObject::~CObject()
@@ -262,6 +109,48 @@ CObject::~CObject()
 
     if (m_pFire)
         m_pFire->Extinguish();
+}
+
+void *CObject::operator new(size_t nSize, int32 index)
+{
+    return CPools::GetObjectPool().New(index);
+}
+
+void CObject::operator delete(void *pVoid)
+{
+    CPools::GetObjectPool().Delete((CObject *)pVoid);
+}
+
+CObject *CObject::Create(int32 nModelIndex, bool CreateRWObject)
+{
+    CPools::GetObjectPool().SetCanDealWithNoMemory(true);
+    CObject *pObject = new CObject(nModelIndex, false);
+    CPools::GetObjectPool().SetCanDealWithNoMemory(false);
+
+    if (pObject == NULL)
+    {
+        TryToFreeUpTempObjects(5);
+        g_waterCreatureMan.TryToFreeUpWaterCreatures(5);
+        pObject = new CObject(nModelIndex, false);
+    }
+
+    return pObject;
+}
+
+CObject *CObject::Create(CDummyObject *pDummy)
+{
+    CPools::GetObjectPool().SetCanDealWithNoMemory(true);
+    CObject *pObject = new CObject(pDummy);
+    CPools::GetObjectPool().SetCanDealWithNoMemory(false);
+
+    if (pObject == NULL)
+    {
+        TryToFreeUpTempObjects(5);
+        g_waterCreatureMan.TryToFreeUpWaterCreatures(5);
+        pObject = new CObject(pDummy);
+    }
+
+    return pObject;
 }
 
 void CObject::Init()
@@ -392,10 +281,251 @@ void CObject::Init()
     StreamedScriptBrainToLoad = -1;
 }
 
-void CObject::AddToControlCodeList()
+void CObject::CreateRwObject()
 {
-    m_pControlListNode = new CPtrNodeDoubleLink(this);
-    m_pControlListNode->Add(CWorld::GetObjectsWithControlCodePtrList());
+    CEntity::CreateRwObject();
+}
+
+Bool8 CObject::CanBeDeleted()
+{
+    switch (ObjectCreatedBy)
+    {
+    case RANDOM_OBJECT:
+        return true;
+    case MISSION_OBJECT:
+        return false;
+    case TEMP_OBJECT:
+        return true;
+    case CUTSCENE_OBJECT:
+        return false;
+    case GAME_OBJECT:
+        return false;
+    case MISSION_BRAIN_OBJECT:
+        return false;
+    }
+
+    return true;
+}
+
+void CObject::SetRelatedDummy(CDummyObject *pDummy)
+{
+    m_pRelatedDummy = pDummy;
+    REGISTER_REFERENCE(pDummy, (CEntity **)&m_pRelatedDummy);
+}
+
+// Android's, with PC's own test of the car below: a forklift (530) only counts with its word at 0x86c above 0
+void CObject::ProcessControl()
+{
+    bool bIsAnimated = false;
+
+    CBaseModelInfo *pModelInfo = CModelInfo::GetModelInfo(m_nModelIndex);
+    if (pModelInfo->GetRwModelType() == rpCLUMP && ((CClumpModelInfo *)pModelInfo)->GetIsAnimated() && GetRwObject())
+        bIsAnimated = true;
+
+    if (GetDamageImpulseMagnitude() > 0.0f && m_nObjectFlags.bLandedOnMovingCol && m_pAttachToEntity == NULL &&
+        !IsMIMagnet(GetModelIndex()) && !m_nPhysicalFlags.bDoorPhysics && !m_nPhysicalFlags.bHangingPhysics &&
+        GetDamageEntity() &&
+        (GetDamageEntity()->GetModelIndex() == MODEL_DUMPER ||
+         (GetDamageEntity()->GetModelIndex() == MODEL_FORKLIFT &&
+          ((CAutomobile *)GetDamageEntity())->m_nSuspensionHydraulics > 0)) &&
+        !CRopes::IsCarriedByRope(this))
+    {
+        if (m_nCollisionDamageEffect && GetDamageImpulseMagnitude() > 5.0f)
+            ObjectDamage(GetDamageImpulseMagnitude(), &m_vecDamagePos, &m_vecDamageNormal, GetDamageEntity(),
+                         WEAPONTYPE_RAMMEDBYCAR);
+
+        if (m_vecDamageNormal.z > 0.3f)
+        {
+            CVehicle *pCar = (CVehicle *)GetDamageEntity();
+            m_nNoOfStaticFrames = 0;
+            CVector vecOffset = GetPosition() - pCar->GetPosition();
+            CVector vecSpeed = pCar->GetSpeed(vecOffset) - m_vecMoveSpeed;
+            if (vecSpeed.MagnitudeSqr() < OBJECT_AUTO_ATTACH_SPEED &&
+                m_vecTurnSpeed.MagnitudeSqr() < OBJECT_AUTO_ATTACH_ROTSPEED)
+            {
+                AttachEntityToEntity(pCar, (CVector *)NULL, (RtQuat *)NULL);
+                SetElasticity(0.2f);
+            }
+        }
+    }
+
+    m_nObjectFlags.bLandedOnMovingCol = false;
+
+    if (!GetIsStuck() && !GetIsStatic() && !m_nPhysicalFlags.bDoorPhysics && !m_nPhysicalFlags.bHangingPhysics &&
+        !m_nPhysicalFlags.bPoolBallPhysics)
+    {
+        m_vecAverageMoveSpeed = (m_vecAverageMoveSpeed + m_vecMoveSpeed) / 2.0f;
+        m_vecAverageTurnSpeed = (m_vecAverageTurnSpeed + m_vecTurnSpeed) / 2.0f;
+        if (m_vecAverageMoveSpeed.MagnitudeSqr() < CMaths::Sqr(0.003f * CTimer::GetTimeStep()) &&
+            m_vecAverageTurnSpeed.MagnitudeSqr() < CMaths::Sqr(0.003f * CTimer::GetTimeStep()))
+        {
+            m_nNoOfStaticFrames++;
+            if (m_nNoOfStaticFrames > 10 && !GetNeverGoStatic())
+            {
+                m_nNoOfStaticFrames = 10;
+
+                if (!bIsAnimated)
+                    SetIsStatic(true);
+
+                m_vecMoveFriction = m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
+                m_vecTurnFriction = m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
+                return;
+            }
+        }
+        else
+        {
+            m_nNoOfStaticFrames = 0;
+        }
+    }
+
+    if (!GetIsStatic())
+        CPhysical::ProcessControl();
+
+    if (bIsAnimated)
+        SetIsStatic(false);
+
+    CVector CentreOfBuoyancy;
+    CVector BuoyancyForce;
+    if (mod_Buoyancy.ProcessBuoyancy(this, m_fBuoyancyConstant, &CentreOfBuoyancy, &BuoyancyForce))
+    {
+        m_nPhysicalFlags.bForceFullWaterCheck = true;
+        m_nPhysicalFlags.bIsInWater = true;
+
+        SetIsStatic(false);
+
+        ApplyMoveForce(BuoyancyForce);
+        ApplyTurnForce(BuoyancyForce, CentreOfBuoyancy);
+
+        float fPow = CMaths::Pow(0.97f, CTimer::GetTimeStep());
+        m_vecMoveSpeed *= fPow;
+        m_vecTurnSpeed *= fPow;
+    }
+    else if (m_nModelIndex != MI_BUOY)
+    {
+        m_nPhysicalFlags.bForceFullWaterCheck = false;
+    }
+
+    if (m_pObjectInfo->m_causesExplosion)
+    {
+        if (m_nObjectFlags.bHasExploded && m_nFlags.bIsVisible)
+        {
+            if ((CGeneral::GetRandomNumber() & 31) == 10)
+            {
+                m_nPhysicalFlags.bIgnoresExplosions = true;
+                m_nFlags.bIsVisible = false;
+                m_nFlags.bUsesCollision = false;
+                SetMoveSpeed(0.0f, 0.0f, 0.0f);
+                m_nPhysicalFlags.bDoGravity = false;
+
+                DeleteRwObject();
+            }
+        }
+    }
+
+    if (GetModelIndex() == miRcbomb)
+    {
+        ApplyTurnForce(m_fTurnMass * BOMB_TAIL_FORCEMULT * m_vecMoveSpeed, -GetMatrix().GetForward());
+        m_vecMoveSpeed *= CMaths::Pow(1.0f - m_vecMoveSpeed.MagnitudeSqr() * BOMB_TAIL_DAMPMULT, CTimer::GetTimeStep());
+    }
+
+    if (m_nFlags.bIsBIGBuilding)
+        SetIsInSafePosition(true);
+
+    static float DOOR_PHYSICS_SPRING_ANGLE_LIMIT = 0.3f;
+    static float DOOR_PHYSICS_SPRING_ROT_SPEED_LIMIT = 0.02f;
+    static float DOOR_PHYSICS_SPRING_ROT_FORCE = 0.002f;
+
+    if (m_nPhysicalFlags.bDoorPhysics && m_fOriginalAngle > -1000.0f)
+    {
+        float fSwingSpring = GetHeading();
+        if (fSwingSpring > m_fOriginalAngle + PI)
+            fSwingSpring -= TWOPI;
+        else if (fSwingSpring < m_fOriginalAngle - PI)
+            fSwingSpring += TWOPI;
+        fSwingSpring = m_fOriginalAngle - fSwingSpring;
+
+        if (CMaths::Abs(fSwingSpring) > DOOR_MIN_OPEN_ANGLE)
+            m_nObjectFlags.bDoorOpenedEnough = true;
+
+        if (fSwingSpring > DOOR_PHYSICS_SPRING_ANGLE_LIMIT)
+            fSwingSpring = DOOR_PHYSICS_SPRING_ANGLE_LIMIT;
+        else if (fSwingSpring < -DOOR_PHYSICS_SPRING_ANGLE_LIMIT)
+            fSwingSpring = -DOOR_PHYSICS_SPRING_ANGLE_LIMIT;
+
+        if ((fSwingSpring > 0.0f && m_vecTurnSpeed.z < DOOR_PHYSICS_SPRING_ROT_SPEED_LIMIT) ||
+            (fSwingSpring < 0.0f && m_vecTurnSpeed.z > -DOOR_PHYSICS_SPRING_ROT_SPEED_LIMIT))
+        {
+            m_vecTurnSpeed.z += fSwingSpring * DOOR_PHYSICS_SPRING_ROT_FORCE * CTimer::GetTimeStep();
+        }
+
+        if (fSwingSpring != 0.0f && m_nObjectFlags.bWasDoorLocked)
+            AudioEngine.ReportDoorMovement(this);
+
+        if (GetIsStuck() || GetIsStatic())
+            return;
+
+        if (CMaths::Abs(fSwingSpring) < 0.01f &&
+            (m_nObjectFlags.bWasDoorLocked || CMaths::Abs(m_vecTurnSpeed.z) < 0.01f))
+        {
+            SetIsStatic(true);
+            m_vecMoveFriction = m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
+            m_vecTurnFriction = m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
+
+            if (m_nObjectFlags.bWasDoorLocked && m_nObjectFlags.bDoorOpenedEnough)
+                LockDoor();
+        }
+    }
+}
+
+void CObject::ProcessControlLogic()
+{
+    if (GetModelIndex() == MI_SAMSITE || GetModelIndex() == MI_SAMSITE2)
+        ProcessSamSiteBehaviour();
+
+    if (GetModelIndex() == MI_TRAINCROSSING || GetModelIndex() == miTraincross1)
+        ProcessTrainCrossingBehaviour();
+
+    if (GetModelIndex() == miMagnoCrane03 || GetModelIndex() == miTwrCraneM02 || GetModelIndex() == miQuarryCranearm)
+    {
+        float RopeZOffset = 0.0f;
+        UInt32 FixedAtNode = 0;
+        Int32 RopeIndex = CRopes::FindRope((uint32)this), RopeType;
+        CVector RopeOffset(0.0f, 0.0f, 0.0f);
+
+        if (RopeIndex >= 0)
+        {
+            RopeZOffset =
+                CRopes::aRopes[RopeIndex].m_fWinchHeight * CRopes::aRopes[RopeIndex].m_RopeLength -
+                CRopes::aRopes[RopeIndex].m_SegmentLength * (Int32)(CRopes::aRopes[RopeIndex].m_fWinchHeight * 32.0f) +
+                RopeZOffset;
+            FixedAtNode = CRopes::aRopes[RopeIndex].m_fWinchHeight * 32.0f;
+        }
+
+        if (GetModelIndex() == miMagnoCrane03)
+        {
+            RopeType = ROPETYPE_CRANEDOCKS;
+            RopeOffset = CVector(0.0f, 36.64f, -1.69f);
+        }
+        else if (GetModelIndex() == miTwrCraneM02)
+        {
+            if (GetPosition().x < 0.0f)
+                RopeType = ROPETYPE_CRANEBUILDINGSITE;
+            else
+                RopeType = ROPETYPE_CRANELASVEGAS;
+        }
+        else
+        {
+            RopeType = ROPETYPE_CRANEQUARRY;
+            RopeOffset = CVector(0.0f, 0.0f, 59.0f);
+        }
+
+        CVector RopeBase = GetMatrix() * RopeOffset;
+        RopeBase.z += RopeZOffset;
+        CRopes::RegisterRope((uint32)this, RopeType, RopeBase, false, FixedAtNode, true, this, 20000);
+    }
+
+    if (CGarages::IsModelIndexADoor(GetModelIndex()))
+        ProcessGarageDoorBehaviour();
 }
 
 void CObject::DoBurnEffect()
@@ -485,6 +615,21 @@ void CObject::PreRender()
 
     if (m_pRwObject && RwObjectGetType(GetRwObject()) == rpCLUMP)
         UpdateRpHAnim();
+}
+
+void CObject::Render()
+{
+    if (m_nObjectFlags.bDoPreRenderButDontRender)
+        return;
+
+    if (m_nParentModelIndex != -1 && ObjectCreatedBy == TEMP_OBJECT && m_nObjectFlags.bParentIsACar)
+    {
+        CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(m_nParentModelIndex);
+        pModelInfo->SetRemapTexture(m_pRemapTexture);
+        pModelInfo->SetVehicleColour(m_colour1, m_colour2, m_colour3, m_colour4);
+    }
+
+    CEntity::Render();
 }
 
 void CObject::SpecialEntityPreCollisionStuff(CPhysical *pPhysical, bool bDoingShift, bool &bSkipTestEntirely,
@@ -761,6 +906,21 @@ void CObject::ProcessSamSiteBehaviour()
     }
 }
 
+
+void CObject::SetMatrixForTrainCrossing(CMatrix *pMatr, float Angle)
+{
+    CVector TempForward = CrossProduct(CVector(0.0f, 0.0f, 1.0f), pMatr->GetRight());
+    CVector Forward = CVector(0.0f, 0.0f, 1.0f) * CMaths::Sin(Angle) + TempForward * CMaths::Cos(Angle);
+    CVector TempUp = CrossProduct(pMatr->GetRight(), Forward);
+
+    pMatr->xz = TempUp.x;
+    pMatr->yz = TempUp.y;
+    pMatr->zz = TempUp.z;
+    pMatr->xy = Forward.x;
+    pMatr->yy = Forward.y;
+    pMatr->zy = Forward.z;
+}
+
 void CObject::ProcessTrainCrossingBehaviour()
 {
     if (!((CTimer::m_FrameCounter + RandomSeed) & 16))
@@ -994,6 +1154,18 @@ void CObject::ObjectDamage(float fImpulse, CVector *colPos, CVector *colNormal, 
     }
 }
 
+bool8 CObject::TryToExplode()
+{
+    if (m_pObjectInfo->m_causesExplosion && !m_nObjectFlags.bHasExploded)
+    {
+        m_nObjectFlags.bHasExploded = true;
+        Explode();
+        return true;
+    }
+
+    return false;
+}
+
 void CObject::Explode()
 {
     CVector Coors;
@@ -1108,6 +1280,31 @@ void CObject::ObjectFireDamage(float Amount, CEntity *pEntityResponsible)
     }
 }
 
+void CObject::SetObjectTargettable(Bool8 bTargettable)
+{
+    m_nObjectFlags.bCanBeTargettedByPlayer = bTargettable;
+}
+
+// != 0: returning the bit as it is gives and eax, 1 where the original has and al, 1
+Bool8 CObject::CanBeTargetted()
+{
+    return m_nObjectFlags.bCanBeTargettedByPlayer != 0;
+}
+
+void CObject::RefModelInfo(int32 nModelIdx)
+{
+    m_nParentModelIndex = nModelIdx;
+    CModelInfo::GetModelInfo(nModelIdx)->AddRef();
+}
+
+void CObject::SetRemapTexture(RwTexture *pTexture, int32 txdIndex)
+{
+    m_pRemapTexture = pTexture;
+    m_remapTxdIndex = txdIndex;
+    if (txdIndex != -1)
+        CTxdStore::AddRef(txdIndex);
+}
+
 void CObject::Teleport(CVector NewCoors, Bool8 bClearOrientation)
 {
     CWorld::Remove(this);
@@ -1209,6 +1406,34 @@ void CObject::DeleteAllTempObjectsInArea(CVector Centre, float Radius)
     }
 }
 
+float CObject::GetRopeHeight()
+{
+    Int32 RopeIndex = CRopes::FindRope((uint32)this);
+
+    return CRopes::aRopes[RopeIndex].m_fWinchHeight;
+}
+
+void CObject::SetRopeHeight(float Val)
+{
+    Int32 RopeIndex = CRopes::FindRope((uint32)this);
+
+    CRopes::aRopes[RopeIndex].m_fWinchHeight = Val;
+}
+
+CPhysical *CObject::GetObjectCarriedWithRope()
+{
+    Int32 RopeIndex = CRopes::FindRope((uint32)this);
+
+    return CRopes::aRopes[RopeIndex].m_pWinchCarriedObject;
+}
+
+void CObject::ReleaseObjectCarriedWithRope()
+{
+    Int32 RopeIndex = CRopes::FindRope((uint32)this);
+
+    CRopes::aRopes[RopeIndex].ReleasePickedUpObject();
+}
+
 void CObject::GrabObjectToCarryWithRope(CPhysical *pTarget)
 {
     Int32 RopeIndex = CRopes::FindRope((uint32)this);
@@ -1221,6 +1446,22 @@ void CObject::GrabObjectToCarryWithRope(CPhysical *pTarget)
         CRopes::aRopes[RopeIndex].m_pWinchCarriedObject->GetMatrix() *
         CVector(0.0f, 0.0f, CRopes::FindPickUpHeight(pTarget)));
     CRopes::aRopes[RopeIndex].m_pWinchHookObject->SetUsesCollision(false);
+}
+
+void CObject::AddToControlCodeList()
+{
+    m_pControlListNode = new CPtrNodeDoubleLink(this);
+    m_pControlListNode->Add(CWorld::GetObjectsWithControlCodePtrList());
+}
+
+void CObject::RemoveFromControlCodeList()
+{
+    if (m_pControlListNode)
+    {
+        m_pControlListNode->Remove(CWorld::GetObjectsWithControlCodePtrList());
+        delete m_pControlListNode;
+        m_pControlListNode = NULL;
+    }
 }
 
 bool CObject::CanBeUsedToTakeCoverBehind()
@@ -1293,271 +1534,25 @@ CObject::CObject(CDummyObject *pDummy)
     }
 }
 
-void *CObject::operator new(size_t nSize)
+void CObject::ResetDoorAngle()
 {
-    return CPools::GetObjectPool().New();
+    if (!m_nPhysicalFlags.bDoorPhysics || m_fOriginalAngle <= -1000.0f)
+        return;
+
+    SetHeading(m_fOriginalAngle);
+    SetIsStatic(true);
+    m_vecMoveFriction = m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
+    m_vecTurnFriction = m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
+    UpdateRwMatrix();
+    UpdateRwFrame();
 }
 
-void *CObject::operator new(size_t nSize, int32 index)
+void CObject::LockDoor()
 {
-    return CPools::GetObjectPool().New(index);
-}
-
-void CObject::operator delete(void *pVoid)
-{
-    CPools::GetObjectPool().Delete((CObject *)pVoid);
-}
-
-CObject *CObject::Create(int32 nModelIndex, bool CreateRWObject)
-{
-    CPools::GetObjectPool().SetCanDealWithNoMemory(true);
-    CObject *pObject = new CObject(nModelIndex, false);
-    CPools::GetObjectPool().SetCanDealWithNoMemory(false);
-
-    if (pObject == NULL)
-    {
-        TryToFreeUpTempObjects(5);
-        g_waterCreatureMan.TryToFreeUpWaterCreatures(5);
-        pObject = new CObject(nModelIndex, false);
-    }
-
-    return pObject;
-}
-
-CObject *CObject::Create(CDummyObject *pDummy)
-{
-    CPools::GetObjectPool().SetCanDealWithNoMemory(true);
-    CObject *pObject = new CObject(pDummy);
-    CPools::GetObjectPool().SetCanDealWithNoMemory(false);
-
-    if (pObject == NULL)
-    {
-        TryToFreeUpTempObjects(5);
-        g_waterCreatureMan.TryToFreeUpWaterCreatures(5);
-        pObject = new CObject(pDummy);
-    }
-
-    return pObject;
-}
-
-// Android's, with PC's own test of the car below: a forklift (530) only counts with its word at 0x86c above 0
-void CObject::ProcessControl()
-{
-    bool bIsAnimated = false;
-
-    CBaseModelInfo *pModelInfo = CModelInfo::GetModelInfo(m_nModelIndex);
-    if (pModelInfo->GetRwModelType() == rpCLUMP && ((CClumpModelInfo *)pModelInfo)->GetIsAnimated() && GetRwObject())
-        bIsAnimated = true;
-
-    if (GetDamageImpulseMagnitude() > 0.0f && m_nObjectFlags.bLandedOnMovingCol && m_pAttachToEntity == NULL &&
-        !IsMIMagnet(GetModelIndex()) && !m_nPhysicalFlags.bDoorPhysics && !m_nPhysicalFlags.bHangingPhysics &&
-        GetDamageEntity() &&
-        (GetDamageEntity()->GetModelIndex() == MODEL_DUMPER ||
-         (GetDamageEntity()->GetModelIndex() == MODEL_FORKLIFT &&
-          ((CAutomobile *)GetDamageEntity())->m_nSuspensionHydraulics > 0)) &&
-        !CRopes::IsCarriedByRope(this))
-    {
-        if (m_nCollisionDamageEffect && GetDamageImpulseMagnitude() > 5.0f)
-            ObjectDamage(GetDamageImpulseMagnitude(), &m_vecDamagePos, &m_vecDamageNormal, GetDamageEntity(),
-                         WEAPONTYPE_RAMMEDBYCAR);
-
-        if (m_vecDamageNormal.z > 0.3f)
-        {
-            CVehicle *pCar = (CVehicle *)GetDamageEntity();
-            m_nNoOfStaticFrames = 0;
-            CVector vecOffset = GetPosition() - pCar->GetPosition();
-            CVector vecSpeed = pCar->GetSpeed(vecOffset) - m_vecMoveSpeed;
-            if (vecSpeed.MagnitudeSqr() < OBJECT_AUTO_ATTACH_SPEED &&
-                m_vecTurnSpeed.MagnitudeSqr() < OBJECT_AUTO_ATTACH_ROTSPEED)
-            {
-                AttachEntityToEntity(pCar, (CVector *)NULL, (RtQuat *)NULL);
-                SetElasticity(0.2f);
-            }
-        }
-    }
-
-    m_nObjectFlags.bLandedOnMovingCol = false;
-
-    if (!GetIsStuck() && !GetIsStatic() && !m_nPhysicalFlags.bDoorPhysics && !m_nPhysicalFlags.bHangingPhysics &&
-        !m_nPhysicalFlags.bPoolBallPhysics)
-    {
-        m_vecAverageMoveSpeed = (m_vecAverageMoveSpeed + m_vecMoveSpeed) / 2.0f;
-        m_vecAverageTurnSpeed = (m_vecAverageTurnSpeed + m_vecTurnSpeed) / 2.0f;
-        if (m_vecAverageMoveSpeed.MagnitudeSqr() < CMaths::Sqr(0.003f * CTimer::GetTimeStep()) &&
-            m_vecAverageTurnSpeed.MagnitudeSqr() < CMaths::Sqr(0.003f * CTimer::GetTimeStep()))
-        {
-            m_nNoOfStaticFrames++;
-            if (m_nNoOfStaticFrames > 10 && !GetNeverGoStatic())
-            {
-                m_nNoOfStaticFrames = 10;
-
-                if (!bIsAnimated)
-                    SetIsStatic(true);
-
-                m_vecMoveFriction = m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
-                m_vecTurnFriction = m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
-                return;
-            }
-        }
-        else
-        {
-            m_nNoOfStaticFrames = 0;
-        }
-    }
-
-    if (!GetIsStatic())
-        CPhysical::ProcessControl();
-
-    if (bIsAnimated)
-        SetIsStatic(false);
-
-    CVector CentreOfBuoyancy;
-    CVector BuoyancyForce;
-    if (mod_Buoyancy.ProcessBuoyancy(this, m_fBuoyancyConstant, &CentreOfBuoyancy, &BuoyancyForce))
-    {
-        m_nPhysicalFlags.bForceFullWaterCheck = true;
-        m_nPhysicalFlags.bIsInWater = true;
-
-        SetIsStatic(false);
-
-        ApplyMoveForce(BuoyancyForce);
-        ApplyTurnForce(BuoyancyForce, CentreOfBuoyancy);
-
-        float fPow = CMaths::Pow(0.97f, CTimer::GetTimeStep());
-        m_vecMoveSpeed *= fPow;
-        m_vecTurnSpeed *= fPow;
-    }
-    else if (m_nModelIndex != MI_BUOY)
-    {
-        m_nPhysicalFlags.bForceFullWaterCheck = false;
-    }
-
-    if (m_pObjectInfo->m_causesExplosion)
-    {
-        if (m_nObjectFlags.bHasExploded && m_nFlags.bIsVisible)
-        {
-            if ((CGeneral::GetRandomNumber() & 31) == 10)
-            {
-                m_nPhysicalFlags.bIgnoresExplosions = true;
-                m_nFlags.bIsVisible = false;
-                m_nFlags.bUsesCollision = false;
-                SetMoveSpeed(0.0f, 0.0f, 0.0f);
-                m_nPhysicalFlags.bDoGravity = false;
-
-                DeleteRwObject();
-            }
-        }
-    }
-
-    if (GetModelIndex() == miRcbomb)
-    {
-        ApplyTurnForce(m_fTurnMass * BOMB_TAIL_FORCEMULT * m_vecMoveSpeed, -GetMatrix().GetForward());
-        m_vecMoveSpeed *= CMaths::Pow(1.0f - m_vecMoveSpeed.MagnitudeSqr() * BOMB_TAIL_DAMPMULT, CTimer::GetTimeStep());
-    }
-
-    if (m_nFlags.bIsBIGBuilding)
-        SetIsInSafePosition(true);
-
-    static float DOOR_PHYSICS_SPRING_ANGLE_LIMIT = 0.3f;
-    static float DOOR_PHYSICS_SPRING_ROT_SPEED_LIMIT = 0.02f;
-    static float DOOR_PHYSICS_SPRING_ROT_FORCE = 0.002f;
-
-    if (m_nPhysicalFlags.bDoorPhysics && m_fOriginalAngle > -1000.0f)
-    {
-        float fSwingSpring = GetHeading();
-        if (fSwingSpring > m_fOriginalAngle + PI)
-            fSwingSpring -= TWOPI;
-        else if (fSwingSpring < m_fOriginalAngle - PI)
-            fSwingSpring += TWOPI;
-        fSwingSpring = m_fOriginalAngle - fSwingSpring;
-
-        if (CMaths::Abs(fSwingSpring) > DOOR_MIN_OPEN_ANGLE)
-            m_nObjectFlags.bDoorOpenedEnough = true;
-
-        if (fSwingSpring > DOOR_PHYSICS_SPRING_ANGLE_LIMIT)
-            fSwingSpring = DOOR_PHYSICS_SPRING_ANGLE_LIMIT;
-        else if (fSwingSpring < -DOOR_PHYSICS_SPRING_ANGLE_LIMIT)
-            fSwingSpring = -DOOR_PHYSICS_SPRING_ANGLE_LIMIT;
-
-        if ((fSwingSpring > 0.0f && m_vecTurnSpeed.z < DOOR_PHYSICS_SPRING_ROT_SPEED_LIMIT) ||
-            (fSwingSpring < 0.0f && m_vecTurnSpeed.z > -DOOR_PHYSICS_SPRING_ROT_SPEED_LIMIT))
-        {
-            m_vecTurnSpeed.z += fSwingSpring * DOOR_PHYSICS_SPRING_ROT_FORCE * CTimer::GetTimeStep();
-        }
-
-        if (fSwingSpring != 0.0f && m_nObjectFlags.bWasDoorLocked)
-            AudioEngine.ReportDoorMovement(this);
-
-        if (GetIsStuck() || GetIsStatic())
-            return;
-
-        if (CMaths::Abs(fSwingSpring) < 0.01f &&
-            (m_nObjectFlags.bWasDoorLocked || CMaths::Abs(m_vecTurnSpeed.z) < 0.01f))
-        {
-            SetIsStatic(true);
-            m_vecMoveFriction = m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
-            m_vecTurnFriction = m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
-
-            if (m_nObjectFlags.bWasDoorLocked && m_nObjectFlags.bDoorOpenedEnough)
-                LockDoor();
-        }
-    }
-}
-
-void CObject::ProcessControlLogic()
-{
-    if (GetModelIndex() == MI_SAMSITE || GetModelIndex() == MI_SAMSITE2)
-        ProcessSamSiteBehaviour();
-
-    if (GetModelIndex() == MI_TRAINCROSSING || GetModelIndex() == miTraincross1)
-        ProcessTrainCrossingBehaviour();
-
-    if (GetModelIndex() == miMagnoCrane03 || GetModelIndex() == miTwrCraneM02 || GetModelIndex() == miQuarryCranearm)
-    {
-        float RopeZOffset = 0.0f;
-        UInt32 FixedAtNode = 0;
-        Int32 RopeIndex = CRopes::FindRope((uint32)this), RopeType;
-        CVector RopeOffset(0.0f, 0.0f, 0.0f);
-
-        if (RopeIndex >= 0)
-        {
-            RopeZOffset =
-                CRopes::aRopes[RopeIndex].m_fWinchHeight * CRopes::aRopes[RopeIndex].m_RopeLength -
-                CRopes::aRopes[RopeIndex].m_SegmentLength * (Int32)(CRopes::aRopes[RopeIndex].m_fWinchHeight * 32.0f) +
-                RopeZOffset;
-            FixedAtNode = CRopes::aRopes[RopeIndex].m_fWinchHeight * 32.0f;
-        }
-
-        if (GetModelIndex() == miMagnoCrane03)
-        {
-            RopeType = ROPETYPE_CRANEDOCKS;
-            RopeOffset = CVector(0.0f, 36.64f, -1.69f);
-        }
-        else if (GetModelIndex() == miTwrCraneM02)
-        {
-            if (GetPosition().x < 0.0f)
-                RopeType = ROPETYPE_CRANEBUILDINGSITE;
-            else
-                RopeType = ROPETYPE_CRANELASVEGAS;
-        }
-        else
-        {
-            RopeType = ROPETYPE_CRANEQUARRY;
-            RopeOffset = CVector(0.0f, 0.0f, 59.0f);
-        }
-
-        CVector RopeBase = GetMatrix() * RopeOffset;
-        RopeBase.z += RopeZOffset;
-        CRopes::RegisterRope((uint32)this, RopeType, RopeBase, false, FixedAtNode, true, this, 20000);
-    }
-
-    if (CGarages::IsModelIndexADoor(GetModelIndex()))
-        ProcessGarageDoorBehaviour();
-}
-
-bool IsObjectPointerValid_NotInWorld(CObject *pObject)
-{
-    return CPools::GetObjectPool().IsValidPtr(pObject);
+    m_nPhysicalFlags.bInfiniteMass = true;
+    m_nPhysicalFlags.bInfiniteMassFixed = true;
+    m_nObjectFlags.bDoorOpenedEnough = false;
+    ResetDoorAngle();
 }
 
 bool IsObjectPointerValid(CObject *pObject)
@@ -1569,4 +1564,9 @@ bool IsObjectPointerValid(CObject *pObject)
         return pObject->m_listEntryInfo.GetHeadPtr();
 
     return true;
+}
+
+bool IsObjectPointerValid_NotInWorld(CObject *pObject)
+{
+    return CPools::GetObjectPool().IsValidPtr(pObject);
 }
