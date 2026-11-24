@@ -290,3 +290,8 @@ inline float CEntity::GetBoundRadius() const
 // real name unknown: named from what they wrap (was a written-out call)
 #define REGISTER_REFERENCE(p, pp) (p)->RegisterReference(pp)
 #define CLEAN_UP_REFERENCE(p, pp) (p)->CleanUpOldReference(pp)
+
+// Entity.cpp's: whether an entity pointer points at a live object in one of the pools, and the wind sway table the
+// plant manager reads too
+bool IsEntityPointerValid(CEntity *pEntity);
+extern float WindTabel[16];

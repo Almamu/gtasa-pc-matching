@@ -340,8 +340,12 @@ public:
     int8 m_nLastCommand;  // 0x27
     CTaskSimpleFight(CEntity *, int, uint32);
     virtual ~CTaskSimpleFight();
-    // libGTASA's DWARF declares this (TaskAttack.h:160); no libGTASA unit defines it
-    static void Shutdown();
+    // libGTASA's DWARF declares this (TaskAttack.h:160); no libGTASA unit defines it. Android's header has this body
+    static void Shutdown()
+    {
+        m_sStrikeColData.m_pSphereArray = NULL;
+        m_sStrikeColModel.m_pColData = NULL;
+    }
     virtual CTask *Clone() const;
     virtual int GetTaskType() const;
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);

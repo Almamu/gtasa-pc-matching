@@ -11,6 +11,9 @@
 
 class CEntity;
 
+// PC only: ends CSpecialFX::bSnapShotActive (specialfx.cpp)
+void EndSnapShot();
+
 struct CBulletTrace
 {
     CVector Start;

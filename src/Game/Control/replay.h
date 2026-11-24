@@ -295,6 +295,8 @@ class CReplay
 {
 public:
     static uint8 Mode;  // REPLAY_MODE_RECORD or REPLAY_MODE_PLAYBACK
+    // streaming.cpp's copy (4073e0) is the only one in the binary; not on Android, the name is ours
+    static bool IsPlayingBack() { return Mode == REPLAY_MODE_PLAYBACK; }
     static bool bReplayEnabled;
     static bool bAllowLookAroundCam;
     static bool bPlayingBackFromFile;
@@ -344,3 +346,4 @@ public:
 };
 
 void PlayReplayFromHD();
+bool8 replayNotInProgress();

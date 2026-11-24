@@ -82,13 +82,7 @@ public:
 #include <rpanisot.h>
 #include <rtbmp.h>
 
-// FAKEMATCH (#4061): these bodies live here, not in their headers: in Heli.h it's +2 symbols in every reader, which
-// breaks Camera.cpp's 51a740, and credits.h's readers don't have Frontend.h
-inline UInt32 CHeli::GetNumberOfHeliSearchLights()
-{
-    return NumberOfSearchLights;
-}
-
+// FAKEMATCH (#4061): this body lives here, not in its header: credits.h's readers don't have Frontend.h
 inline void CCredits::Render()
 {
     if (bCreditsGoing && !FrontEndMenuManager.m_field5c)

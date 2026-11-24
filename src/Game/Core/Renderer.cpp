@@ -47,8 +47,9 @@ struct EntityInfo
 
 // PC_Scratch
 #include "../win/osw.h"
-// FAKEMATCH (#4061): declared here, not in its home Camera.h: a new symbol there breaks Camera.cpp's 51a740/51b850 (no
-// upward room)
+// FAKEMATCH (#4061): declared here, not in its home Camera.h: an extern there is +1 in every reader, and with #4061's
+// other homes in (cmk) Camera.h's three (gbFirstPersonRunThisFrame, gCurCamColVars, gCurDistForCam) put
+// EventHandler.cpp's ComputePotentialPedCollideResponse (4c2610) out of its window
 // the first person camera (camera code)
 extern bool gbFirstPersonRunThisFrame;
 // FAKEMATCH (#4061): a stand-in for Heli.h's CHeli, which declares SpecialHeliPreRender non-static (Heli.cpp's

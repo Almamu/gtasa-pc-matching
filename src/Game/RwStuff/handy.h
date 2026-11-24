@@ -32,9 +32,10 @@ RwBool RwIm2DRenderPrimitive_BUGFIX(RwPrimitiveType primType, RwIm2DVertex *vert
 RwBool RwIm2DRenderIndexedPrimitive_BUGFIX(RwPrimitiveType primType, RwIm2DVertex *vertices, RwInt32 numVertices,
                                            RwImVertexIndex *indices, RwInt32 numIndices);
 RwBool RwIm2DRenderLine_BUGFIX(RwIm2DVertex *vertices, RwInt32 numVertices, RwInt32 vert1, RwInt32 vert2);
-// RpClumpConvertGeometryToTL/TS and SkinGetBonePositionsToTable aren't declared here either: Android's handy.h declares
-// none of them; handy.cpp defines the first two before any use, and RpAnimBlendClump.cpp declares the third itself, as
-// Android's RpAnimBlendClump.cpp:17 does
+// RpClumpConvertGeometryToTL/TS aren't declared here either: Android's handy.h declares neither, and handy.cpp defines
+// them before any use. Android's handy.h hasn't SkinGetBonePositionsToTable either (Android's RpAnimBlendClump.cpp:17
+// declares it itself); this is its home, for RpAnimBlendClump.cpp
+void SkinGetBonePositionsToTable(RpClump *pClump, RwV3d *pBoneTable);
 // RwIm2DRenderTriangle_BUGFIX isn't declared here: Android's handy.h declares the other three and not it (handy.cpp
 // defines it, as libGTASA's DWARF has it), and nothing outside handy.cpp calls it
 

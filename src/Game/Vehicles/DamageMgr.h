@@ -127,3 +127,6 @@ public:
     static int32 GetCarNodeIndexFromPanel(ePanels PanelIndex);
     static int32 GetCarNodeIndexFromDoor(eDoors DoorIndex);
 };
+
+// DamageMgr.cpp's
+extern const float DAMAGE_THESHOLD;

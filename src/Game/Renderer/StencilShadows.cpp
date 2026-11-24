@@ -40,10 +40,8 @@
 #include "../RwStuff/setup.h"
 #include "../skeleton/skeleton.h"
 
-// FAKEMATCH (#4061): declared here, not in its home Pad.h: Camera.cpp reads it, and a new symbol there breaks its
-// 51a740/51b850 (no upward room)
-// defined in Pad.cpp (no header of its own is known)
-void LittleTest();
+// LittleTest
+#include "../Core/Pad.h"
 
 /* An entity's shadow, kept in one of two lists: the free ones and the ones in use */
 class CStencilShadowObject

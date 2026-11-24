@@ -6,9 +6,6 @@
 #include "player.h"
 #include "../Maths/Maths.h"
 #include "../Peds/PlayerPed.h"
-// StatsDisplayList.h after PlayerPed.h, where Android's file has it after Stats.h: with WeaponInfo.h's IsThrowWeapon
-// body, which PlayerPed.h brings in, that keeps ConstructStatLine's (55a780) symbol numbers together
-#include "StatsDisplayList.h"
 #include "../Vehicles/Automobile.h"
 #include "../Vehicles/Bike.h"
 #include "../Vehicles/Bmx.h"
@@ -24,6 +21,9 @@
 #include "../Audio/RadioStations.h"
 #include "../FrontEnd/hud.h"
 #include "Game.h"
+// StatsDisplayList.h after Game.h, where Android's file has it after Stats.h: with #4061's header bodies and
+// declarations (cmk) that keeps ConstructStatLine's (55a780) symbol numbers together
+#include "StatsDisplayList.h"
 #include "../Audio/AudioEngine.h"
 #include "Pad.h"
 #include "../Animation/CutsceneMgr.h"

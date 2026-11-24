@@ -15,7 +15,6 @@
 #include "../Core/General.h"
 #include "../Core/player.h"
 #include "../Core/Camera.h"
-#include "../Core/World.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "pedplacement.h"
 #include "population.h"
@@ -28,9 +27,11 @@
 #include "../FrontEnd/Radar.h"
 #include "Ped.h"
 #include "PedIntelligence.h"
-// TaskBasic.h right after PedIntelligence.h, where Android's file has it after taskallocator.h: with WeaponInfo.h's
-// IsThrowWeapon body that keeps AllocateDefaultTasks' (5f8180) symbol numbers in its window
+// TaskBasic.h right after PedIntelligence.h, where Android's file has it after taskallocator.h, and World.h after it,
+// where Android's has it after Camera.h: with #4061's header bodies and declarations (cmk) that keeps
+// AllocateDefaultTasks' (5f8180) CTaskComplexSequence constructor in its window
 #include "../Task/TaskBasic.h"
+#include "../Core/World.h"
 #include "copped.h"
 #include "../Ragdoll/IKChain.h"
 #include "../Weapons/Weapon.h"

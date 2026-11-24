@@ -143,12 +143,6 @@ const float BIKE_RIDING_SKILL_LIMIT = 1000.0f;
 
 #include "../Core/Main.h"
 
-// FAKEMATCH (#4061): declared here, not in their homes Entity.h and Vehicle.h: Camera.cpp reads both, and a new symbol
-// there breaks its 51a740/51b850 (no upward room)
-// defined in Entity.cpp and Vehicle.cpp; which headers declare them isn't in the DWARF
-bool IsEntityPointerValid(CEntity *pEntity);
-bool IsVehiclePointerValid(CVehicle *pVeh);
-
 static CColPoint aTempPedColPts[32];
 
 void *CPed::operator new(size_t nSize)

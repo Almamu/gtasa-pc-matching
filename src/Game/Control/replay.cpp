@@ -59,14 +59,13 @@
 // FindSizeOfPacket's cases are grouped by size, in the order of the original's blocks, as nothing gives the packet
 // types' real names to give their order.
 
-// FAKEMATCH (#4061): gbFirstPersonRunThisFrame and EndSnapShot are declared here, not in their homes (Camera.h,
-// specialfx.h): Camera.cpp reads both (specialfx.h is in the precompiled header), and a new symbol there breaks its
-// 51a740/51b850 (no upward room)
+// FAKEMATCH (#4061): declared here, not in its home Camera.h: an extern there is +1 in every reader, and with #4061's
+// other homes in (cmk) Camera.h's three (gbFirstPersonRunThisFrame, gCurCamColVars, gCurDistForCam) put
+// EventHandler.cpp's ComputePotentialPedCollideResponse (4c2610) out of its window
 // defined in Camera.cpp (libGTASA's Camera.cpp global; Android's Renderer.cpp reads it the same way): while the first
 // person camera runs, recording clears the player's visible flag (was bHidePlayerInReplay, on b6ec20)
 extern bool gbFirstPersonRunThisFrame;
 
-void EndSnapShot();
 #include "../Network/NetMessages.h"
 
 // The file's .bss in the reverse of the original's order (97f668-a430b0), as the precompiled header lays out what has no

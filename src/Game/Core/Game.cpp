@@ -117,22 +117,11 @@
 #include "../IOP/cdstream/CdStream.h"
 #include "../RwStuff/TexturePool.h"
 
-// FAKEMATCH (#4061): this body lives here, not on TaskAttack.h's declaration (Android's header has it in the class):
-// there it's +2 symbols in every reader, which breaks Camera.cpp's 51a740
-inline void CTaskSimpleFight::Shutdown()
-{
-    m_sStrikeColData.m_pSphereArray = NULL;
-    m_sStrikeColModel.m_pColData = NULL;
-}
-
 #include "../RwStuff/RwCam.h"
 #include "Main.h"
 #include "../Renderer/StencilShadows.h"
 // MessageLoop
 #include "../win/osw.h"
-// FAKEMATCH (#4061): declared here, not in its home replay.h (replay.cpp's, which returns bool8): Camera.cpp reads
-// replay.h, and a new symbol there breaks its 51a740/51b850 (no upward room)
-bool replayNotInProgress();
 
 class CAutomobile;
 class CBoat;

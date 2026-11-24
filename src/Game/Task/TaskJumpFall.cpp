@@ -123,10 +123,6 @@
 // windows.h's macro would turn CAnimBlendAssociation::GetCurrentTime into GetTickCount
 #undef GetCurrentTime
 
-// FAKEMATCH (#4061): declared here, not in its home Vehicle.h: Camera.cpp reads it, and a new symbol there breaks its
-// 51a740/51b850 (no upward room)
-bool IsVehiclePointerValid(CVehicle *pVeh);
-
 static CColPoint aTempPedColPts[32];
 
 const float CTaskSimpleFall::ms_fFallingLoopStart = 0.0f;

@@ -221,3 +221,6 @@ public:
     bool8 IsInAir();
     float GetMovingCollisionOffset();
 };
+
+// Automobile.cpp's
+extern uint16 TOWTRUCK_HOIST_DOWN_LIMIT;

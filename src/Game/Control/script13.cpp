@@ -63,8 +63,9 @@
 // libGTASA puts RequestObjectsInDirection's heading conversion (row 1356:55) at one column, the argument's start:
 // Maths.h's one-column DEGTORAD. cl folds it into PC's one multiply by PI / 180 (was fHeading * PI / 180.0f)
 
-// FAKEMATCH (#4061): declared here, not in its home Camera.h: Camera.cpp reads it, and a new symbol there breaks its
-// 51a740/51b850 (no upward room)
+// FAKEMATCH (#4061): declared here, not in its home Camera.h: Camera.cpp defines it between gHandShaker and gHCM,
+// so an extern in Camera.h numbers it ahead of gHandShaker, which moves past persistantLampPostPosBirdy, and
+// Process_DW_BirdyCam (51b850) differs (cmk)
 // Camera.cpp
 extern "C" bool gAllowScriptedFixedCameraCollision;
 

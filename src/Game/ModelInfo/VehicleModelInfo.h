@@ -126,6 +126,8 @@ class CVehicle;
 
 // real name unknown: named from what it does: a txd named after a vehicle with digits is one of its remaps (was sub_4c9360)
 void AddVehicleRemapTxd(const char *pName, int32 txdIndex);
+// the common vehicle textures (VehicleModelInfo.cpp)
+extern RwTexDictionary *vehicleTxd;
 
 class CVehicleModelInfo : public CClumpModelInfo
 {

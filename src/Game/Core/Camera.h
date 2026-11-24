@@ -852,11 +852,12 @@ public:
     const CVector &GetRightFrustumNormal() const { return m_vecFrustumNormals[FRUSTUM_RIGHT]; }
     const CVector &GetBottomFrustumNormal() const { return m_vecFrustumNormals[FRUSTUM_BOTTOM]; }
     const CVector &GetTopFrustumNormal() const { return m_vecFrustumNormals[FRUSTUM_TOP]; }
-    // Android declares these with no body, and libGTASA has none: Entity.cpp, their only user, defines them
-    const CVector *GetFrustumWorldNormals() const;
-    const CVector *GetFrustumWorldNormals_Mirror() const;
-    const float *GetFrustumPlaneOffsets() const;
-    const float *GetFrustumPlaneOffsets_Mirror() const;
+    // Android declares these with no body, and libGTASA has none; PC's out-of-line copies are Entity.cpp's (532860 to
+    // 532890)
+    const CVector *GetFrustumWorldNormals() const { return m_vecFrustumWorldNormals; }
+    const CVector *GetFrustumWorldNormals_Mirror() const { return m_vecFrustumWorldNormals_Mirror; }
+    const float *GetFrustumPlaneOffsets() const { return m_fFrustumPlaneOffsets; }
+    const float *GetFrustumPlaneOffsets_Mirror() const { return m_fFrustumPlaneOffsets_Mirror; }
     bool IsSphereVisible(const CVector &posn, float radius, const CMatrix *pMat)
     {
         CVector vecCentre(posn.x, posn.y, posn.z);

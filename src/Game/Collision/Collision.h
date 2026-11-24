@@ -181,3 +181,7 @@ public:
     static bool SphereVsEntity(CColSphere *pA, CEntity *pEntity);
     static bool IsThisVehicleSittingOnMe(CVehicle *pVehicleMe, CVehicle *pVehicleTest);
 };
+
+// Collision.cpp's: the camera's sphere cast test flag, and the objects the camera made invisible shown again
+extern bool gTopSphereCastTest;
+void ResetMadeInvisibleObjects();

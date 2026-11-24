@@ -38,9 +38,8 @@
 // `(pHandling->fSteeringLock * PI / 180.0f)`)
 
 
-// FAKEMATCH (#4061): declared here, not in its home WaterLevel.h: Camera.cpp reads it, and a new symbol there breaks
-// its 51a740/51b850 (no upward room)
-extern "C" RwRaster *gpWaterRaster;  // the water's raster: Android gets it from gpWaterTex
+// gpWaterRaster, the water's raster (Android gets it from gpWaterTex)
+#include "WaterLevel.h"
 
 // Beyond this distance from the player an abandoned or wrecked boat stops dead
 static const float SECOND_LOD_DISTANCE = 150.0f;

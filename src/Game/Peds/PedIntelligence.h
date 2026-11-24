@@ -828,9 +828,9 @@ public:
         m_taskManager.SetTask(pTask, TASK_PRIORITY_PRIMARY, bForce);
     }
     class CEntity **GetNearbyVehicles() { return m_vehicleScanner.GetEntitiesInRange(); }
-    // Android only declares it, on this line, and libGTASA has no body: PedGeometryAnalyser.cpp, its only user, defines
-    // it (copy 5f1360, right after GetNearbyVehicles's)
-    int GetMaxNumVehiclesInRange() const;
+    // Android only declares it, on this line, and libGTASA has no body; PC's out-of-line copy is
+    // PedGeometryAnalyser.cpp's (5f1360, right after GetNearbyVehicles's)
+    int GetMaxNumVehiclesInRange() const { return CEntityScanner::MAX_NUM_ENTITIES; }
     CVehicle *GetClosestVehicleInRange() const { return m_vehicleScanner.GetClosestVehicleInRange(); }
     // inline in Android; PC calls an out-of-line copy (421050)
     void IncrementAngerAtPlayer(const int iAnger) { m_mentalState.IncrementAnger(iAnger); }
@@ -862,7 +862,9 @@ public:
     void SetNextEventResponseSequence(const int);
     int GetNextEventResponseSequence() const { return m_iNextEventResponseSequence; }
     void RecordEventForScript(const int iEventType, const int iEventPriority);
-    uint8 GetRecordedEventForScript() const;
+    // libGTASA's line 1480 declares it (returning uint8) and has no body, as Android's has none; PC's out-of-line copy
+    // is script11.cpp's (470090)
+    uint8 GetRecordedEventForScript() const { return m_iHighestPriorityEventType; }
     CTask *GetTaskEventResponse() const
     {
         CTask *p = m_taskManager.GetTask(TASK_PRIORITY_PHYSICAL_RESPONSE);
@@ -872,7 +874,9 @@ public:
             p = m_taskManager.GetTask(TASK_PRIORITY_EVENT_RESPONSE_NONTEMP);
         return p;
     }
-    CTask *GetTempTaskEventResponse() const;
+    // Android declares it with no body and libGTASA has none (line 1343); PC's out-of-line copy is EventHandler.cpp's
+    // (4b85d0)
+    CTask *GetTempTaskEventResponse() const { return m_taskManager.GetTask(TASK_PRIORITY_EVENT_RESPONSE_TEMP); }
     void SetPedDecisionMakerType(const int iType);
     int GetPedDecisionMakerType() const { return m_iDecisionMakerType; }
     void AddTaskSecondaryFacialComplex(CTask *pTask)
@@ -951,7 +955,9 @@ public:
     bool IsInHearingRange(const CVector &vTarget) const;
     bool IsInSeeingRange(const CVector &vTarget) const;
     int GetMaxNumPedsInRange() const { return CEntityScanner::MAX_NUM_ENTITIES; }
-    CCollisionEventScanner *GetCollisionScanner();  // inline, defined where its copy is (PedFight.cpp, 5f0040)
+    // Android declares it with no body and libGTASA has none (line 1431); PC's out-of-line copy is PedFight.cpp's
+    // (5f0040)
+    CCollisionEventScanner *GetCollisionScanner() { return &m_collisionEventScanner; }
     float GetSenseRange() const { return MAX(m_fHearingRange, m_fSeeingRange); }
     bool FindRespectedFriendInInformRange();
     bool IsRespondingToEvent(const int iEventType) const;

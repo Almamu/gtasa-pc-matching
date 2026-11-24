@@ -78,11 +78,6 @@
 // 6422:24): Maths.h's one-column DEGTORAD and RADTODEG. cl folds each into PC's one multiply by PI / 180 (or 180 / PI)
 // (was `x * PI / 180.0f`, `x * (PI / 180.0f)` and Maths.h's old constant RADTODEG, `x * (180.0f / PI)`)
 
-// FAKEMATCH (#4061): declared here, not in its home DamageMgr.h: Camera.cpp reads it, and a new symbol there breaks its
-// 51a740/51b850 (no upward room)
-// DamageMgr.cpp
-extern const float DAMAGE_THESHOLD;
-
 const float default_object_activation_range = 5.0f;
 
 void CTheScripts::ClearAllSuppressedCarModels()

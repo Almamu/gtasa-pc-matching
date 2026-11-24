@@ -6,6 +6,12 @@
 class CPed;
 class CSprite2d;
 
+// hud.cpp's: the help message box's width, the big message rows' state (NUM_BIG_MESSAGE_ROWS, messages.h) and
+// PRINT_HELP_FOREVER_WITH_NUMBER's help message with a number in it (an invented name)
+extern float textBoxWidth;
+extern float BigMessageInUse[];
+void SetHelpMessageWithNumber(char *pText, Int32 Number, bool bQuick, bool bPermanent);
+
 // CHud::Sprites' indices, from the DWARF: an anonymous enum in the original's hud.h (line 53)
 enum
 {

@@ -11,15 +11,14 @@
 
 #include "../RwStuff/VisibilityPlugins.h"
 
-// FAKEMATCH (#4061): ConvertBoneTag2BoneName, ConvertPedNode2BoneTag and SkinGetBonePositionsToTable are declared here,
-// not in their homes (AnimManagerData.h, handy.h): Camera.cpp reads both, and a new symbol there breaks its
-// 51a740/51b850 (no upward room)
-// defined in AnimManagerData.cpp (its header isn't in the DWARF)
-const char *ConvertBoneTag2BoneName(int32 boneTag);
+// ConvertBoneTag2BoneName
+#include "AnimManagerData.h"
+// FAKEMATCH (#4061): declared here, not in its home AnimManagerData.h: Camera.cpp's own copy sits between
+// gHandShaker and gHCM, so with the header's declaration it numbers ahead of gHandShaker, which moves past
+// persistantLampPostPosBirdy: Process_DW_BirdyCam (51b850) differs (cmk)
+// defined in AnimManagerData.cpp
 int32 ConvertPedNode2BoneTag(int32 nPedNode);
 #include "../RwStuff/NodeNamePlugin.h"
-// defined in handy.cpp
-void SkinGetBonePositionsToTable(RpClump *pClump, RwV3d *pBoneTable);
 
 static AnimBlendFrameData *pFrameDataFound;
 

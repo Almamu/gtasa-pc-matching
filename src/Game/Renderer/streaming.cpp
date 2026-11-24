@@ -64,18 +64,7 @@
 #include "../IOP/cdstream/CdStream.h"
 #include "../RwStuff/ClumpLoad.h"
 
-// FAKEMATCH (#4061): a copy of replay.h's REPLAY_MODE_PLAYBACK and of its CReplay, with an inline the header lacks.
-// With replay.h included and IsPlayingBack in its CReplay, streaming.cpp matches, but the body costs every replay.h
-// reader 2 symbols and Camera.cpp's 51a740 (room -11..+1) differs
-#define REPLAY_MODE_PLAYBACK 1
-
-class CReplay
-{
-public:
-    static uint8 Mode;
-    // this file's copy (4073e0) is the only one in the binary; not on Android, the name is ours
-    static bool IsPlayingBack() { return Mode == REPLAY_MODE_PLAYBACK; }
-};
+#include "../Control/replay.h"
 
 // PC-only stubs with no name or use in any source (was FAKEMATCH #2901; closed as unimprovable, maintainer 2026-11-19)
 // nullsub_212, EmptyStreamingFunction1, EmptyStreamingFunction2 and EmptyStreamingFunction3 are written as free functions with their
