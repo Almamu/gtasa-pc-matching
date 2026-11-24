@@ -120,6 +120,25 @@ FLAGS = [
     "/BASE:0x400000", "/SUBSYSTEM:WINDOWS,4.0", "/STACK:0x200000,0x1000", "/HEAP:0x200000,0x1000",
     "/DELAYLOAD:d3d9.dll", "/DELAYLOAD:DINPUT8.dll", "/DELAYLOAD:DSOUND.dll", "/DELAYLOAD:DDRAW.dll",
 ]
+# /DEBUG, as the original was linked (#3736): LINK writes the debug directory first in the .rdata group (858380, 0x1c
+# bytes) and the CodeView record in .rdata$debug, between the .rdata group and .rdata$r (88df44): RSDS, the GUID, the
+# age and the PDB's path, 0x69 bytes in the original (its cracked exe's moved debug directory says so), so a path of
+# 80 characters, 0x6c with its padding. postlink.py zeroes both, as the original's are. The PDB is written next to the
+# exe, and the record names it by its path from the repository, which LINK 7.0's /PDBALTPATH gives as it is, the same
+# on every machine (/PDB's own would be the full path); the name is padded to make that path 80 characters
+PDB_PATH_LENGTH = 80
+
+
+def pdb_flags(stem):
+    name = stem.ljust(PDB_PATH_LENGTH - len("build\\link7\\.pdb"), "_") + ".pdb"
+    path = "build\\link7\\" + name
+    assert len(path) == PDB_PATH_LENGTH, path
+    return ["/DEBUG", f"/PDB:{name}", f"/PDBALTPATH:{path}"]
+
+
+FLAGS += pdb_flags("gta_sa")
+# what LINK's /DEBUG loads besides MSPDB70.DLL, from VS.NET 2002's COMMON7/IDE (tools/extract-deps.sh)
+MSOBJ = os.path.join(vc7.VC7, "BIN", "MSOBJ10.DLL")
 # the libraries after RenderWare's archives, in the order the original's linker searched them, as its import thunks
 # and library members are in its image (docs/decompiling.md#linking-with-link-70): the project's own (WinMM's
 # timeEndPeriod after rpmatfx's code, then DINPUT8's thunk and members, DSOUND's, DDRAW's, vorbisfile's and WS2_32's
@@ -135,7 +154,8 @@ LIBRARY_ORDER = ["d3dx9.lib", "WinMM.Lib", "dinput8.lib", "dsound.lib", "ddraw.l
                  "AdvAPI32.Lib", "Ole32.Lib", "Uuid.Lib", "rwcore.lib", "DELAYIMP.LIB"]
 # the non-matching link's: its own output, so the matching layout's measurement stays
 NONMATCHING_OUTPUT = os.path.join(OUT, "gta_sa_nonmatching.exe")
-NONMATCHING_FLAGS = {"/OUT:gta_sa.exe": "/OUT:gta_sa_nonmatching.exe", "/MAP:gta_sa.map": "/MAP:gta_sa_nonmatching.map"}
+NONMATCHING_FLAGS = {"/OUT:gta_sa.exe": "/OUT:gta_sa_nonmatching.exe", "/MAP:gta_sa.map": "/MAP:gta_sa_nonmatching.map",
+                     **dict(zip(pdb_flags("gta_sa"), pdb_flags("gta_sa_nonmatching")))}
 # every byte check_nonmatching can't explain
 UNEXPLAINED = os.path.join(OUT, "unexplained.txt")
 # what --compare finds of the data's layout, object by object (data_layout)
@@ -154,16 +174,11 @@ RENDERWARE = "RENDERWARE"
 # for its padding, which postlink.py writes) and 8a5a4c's 0x34 zeros (between the last .CRT$X* entry and the .data
 # group, which LINK starts at 8a5a80 itself, as the original has it, though streaming.cpp's .data there is 4-aligned),
 # and 884c39's 7 bytes (the padding after DELAYIMP's "d3d9.dll" at 884c30, its 0x96 the linker's buffer as at 8a1fa4:
-# LINK writes the name and its padding there itself, and asm/'s copy only put 7 bytes ahead of RenderWare's .rdata)
+# LINK writes the name and its padding there itself, and asm/'s copy only put 7 bytes ahead of RenderWare's .rdata);
+# and the zeros of the original's /DEBUG records, which LINK writes with /DEBUG (PDB_PATH_LENGTH): 858380's debug
+# directory and 88df44's CodeView record
 SKIPPED = ("build/obj/import-thunks.obj", "build/obj/00858378.obj", "build/obj/008a1fa4_unk_8a1fa4.obj",
-           "build/obj/008a5a4c.obj", "build/obj/00884c39_aC_1.obj")
-# what's left in asm/ of the original's /DEBUG, zeroed after the link: 858380's 0x1c zeros are the debug directory,
-# which LINK puts first in the .rdata group, and 88df44's 0x6c the CodeView record (RSDS, a GUID, the age and an
-# 80-character PDB path: the 0x69 bytes the cracked exe's moved debug directory gives, and its padding), which LINK
-# puts in .rdata$debug, between the .rdata group and .rdata$r. LINK 7.0 with /DEBUG and MSOBJ10.DLL puts them there
-# (dat2, #3736). 858380's object is the first on the command line, so it's in place as it is; 88df44's is given to
-# LINK as a section of that name, as the asm/ file's .rdata would put it ahead of RenderWare's
-DEBUG_SECTIONS = {"build/obj/0088df44.obj": ".rdata$debug"}
+           "build/obj/008a5a4c.obj", "build/obj/00884c39_aC_1.obj", "build/obj/00858380.obj", "build/obj/0088df44.obj")
 WEAK_EXTERNAL, SEARCH_ALIAS, ABSOLUTE = 105, 3, -1
 # HASP4's functions, asm/'s objects of 401000-403d60 (placed_aliases)
 HASP4 = re.compile(r"build/obj/0040[1-3][0-9a-f]{3}_")
@@ -359,28 +374,12 @@ def write_weak(path, aliases, absolutes):
         f.write(struct.pack("<HHIIIHH", 0x14c, 0, 0, 20, count, 0, 0) + symbols + strings)
 
 
-def renamed_object(path, name):
-    """A copy of an asm/ object of one data section, under another section name (a long one, in the string table)."""
-    obj = coff.Object(os.path.join(ROOT, path))
-    (section,) = [s for s in obj.sections if s["name"] in (".rdata", ".data")]
-    length = struct.unpack_from("<I", obj.data, obj.strings)[0]
-    obj.data[section["header"] : section["header"] + 8] = f"/{length + len(obj.extra)}".encode().ljust(8, b"\0")
-    obj.extra += name.encode() + b"\0"
-    folder = os.path.join(OUT, "asm")
-    os.makedirs(folder, exist_ok=True)
-    output = os.path.join(folder, os.path.basename(path))
-    obj.save(output)
-    return output
-
-
 def raw_object(path, emulate, owned, addresses, compiled=None):
     """What LINK is given for an input of the reference link; compiled has the non-matching build's objects of cl's
     by stem, when it's that link."""
     base = os.path.basename(path)
     if path == os.path.relpath(build.RESOURCE_OBJECT, ROOT).replace(os.sep, "/"):
         return os.path.join(build.RESOURCE_FOLDER, "gta_sa.res")
-    if path in DEBUG_SECTIONS:
-        return renamed_object(path, DEBUG_SECTIONS[path])
     if not path.startswith("build/src/"):
         return os.path.join(ROOT, path)
     stem = base.split(".")[0]
@@ -625,6 +624,9 @@ def compiled_objects(sources, folder):
 
 
 def link(emulate=False, order_file=False, nonmatching=False, loose=False, compiled_folder=None):
+    if not os.path.exists(MSOBJ):
+        sys.exit(f"{os.path.relpath(MSOBJ, ROOT)} is missing, which LINK's /DEBUG needs: run tools/extract-deps.sh again, "
+                 "or unzip a deps zip that has it")
     os.makedirs(OUT, exist_ok=True)
     compiled = nonmatching_objects(compiled_folder) if nonmatching else None
     contributions, symbols, by_address = reference_map()
