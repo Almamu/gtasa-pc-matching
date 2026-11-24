@@ -295,7 +295,7 @@ class CReplay
 {
 public:
     static uint8 Mode;  // REPLAY_MODE_RECORD or REPLAY_MODE_PLAYBACK
-    // streaming.cpp's copy (4073e0) is the only one in the binary; not on Android, the name is ours
+    // real name unknown: named from its use in streaming.cpp, whose copy is the only one in the binary (was sub_4073E0)
     static bool IsPlayingBack() { return Mode == REPLAY_MODE_PLAYBACK; }
     static bool bReplayEnabled;
     static bool bAllowLookAroundCam;

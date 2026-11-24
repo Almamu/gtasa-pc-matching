@@ -11,13 +11,8 @@
 
 #include "../RwStuff/VisibilityPlugins.h"
 
-// ConvertBoneTag2BoneName
+// ConvertBoneTag2BoneName, ConvertPedNode2BoneTag
 #include "AnimManagerData.h"
-// FAKEMATCH (#4061): declared here, not in its home AnimManagerData.h: Camera.cpp's own copy sits between
-// gHandShaker and gHCM, so with the header's declaration it numbers ahead of gHandShaker, which moves past
-// persistantLampPostPosBirdy: Process_DW_BirdyCam (51b850) differs (cmk)
-// defined in AnimManagerData.cpp
-int32 ConvertPedNode2BoneTag(int32 nPedNode);
 #include "../RwStuff/NodeNamePlugin.h"
 
 static AnimBlendFrameData *pFrameDataFound;

@@ -58,10 +58,6 @@ typedef struct
     int32 size;
 } ColTag;
 
-// FAKEMATCH (#4061): declared here, not in its home FileLoader.h: Stats.cpp reads FileLoader.h, and its 4 symbols
-// there break Stats' 55a780 (room -1..+1)
-// defined in FileLoader.cpp
-void GetNameAndDamage(const char *pName, char *pObjName, bool &bDamage);
 #include "../RwStuff/NodeNamePlugin.h"
 #include "../RwStuff/TxdLoad.h"
 #include "../IOP/cdstream/CdStream.h"

@@ -1,6 +1,8 @@
 // Partial: declarations are added as decompiled units need them.
 #pragma once
 
+#include "AnimManager.h"
+
 // The DWARF's anonymous bone tag enum (AnimManagerData.h:879)
 enum
 {
@@ -42,3 +44,9 @@ enum
 // defines them)
 const char *ConvertBoneTag2BoneName(int32 boneTag);
 extern "C" const char *aStdAnimations[191];
+
+// AnimManagerData.cpp's table of the standard animations
+extern CAnimManager::AnimDescriptor aStdAnimDescs[191];
+
+// AnimManagerData.cpp's ped node to bone tag lookup
+int32 ConvertPedNode2BoneTag(int32 nPedNode);

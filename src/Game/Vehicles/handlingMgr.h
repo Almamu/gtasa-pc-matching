@@ -236,6 +236,9 @@ typedef enum
     VT_MAX,
 } tVehicleType;
 
+// handlingMgr.cpp's: handling.cfg's vehicle names
+extern char VehicleNames[VT_MAX][MAX_KEYWORD_LENGTH];
+
 // cHandlingDataMgr::m_aResistanceTable's indices (the DWARF's anonymous enum, handlingMgr.h:328)
 enum
 {
