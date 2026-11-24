@@ -38,6 +38,10 @@ public:
     static uint32 GetPPPreviousTimeInMilliseconds() { return m_snPPPreviousTimeInMilliseconds; }
     static uint32 GetPPPPreviousTimeInMilliseconds() { return m_snPPPPreviousTimeInMilliseconds; }
     static uint32 GetPreviousTimeInMillisecondsNonClipped() { return m_snPreviousTimeInMillisecondsNonClipped; }
+    // ahead of GetTimeElapsedInMilliseconds, which calls it: cl 13 compiles an inline that calls one whose body comes
+    // later at the end of the unit, and its callers wait for it, where the original has CIdleCam::ProcessIdleCamTicker,
+    // CTaskSimplePlayerOnFoot::PlayerControlFighter and CTaskSimpleChoking::ProcessPed in place (#3750, ord6)
+    static float GetTimeStep() { return ms_fTimeStep; }
     // through GetTimeStep: carai.cpp's run has this copy (41bd30) and GetTimeStep's (41bd50) but no
     // GetTimeStepInSeconds (the first is carctrl.cpp's, 420b00). Android's `ms_fTimeStep / 50.0f * 1000.0f` folds the
     // constants another way (gangwars.cpp), and with the member in brackets CTaskSimpleGunControl::ProcessPed's later
@@ -50,7 +54,6 @@ public:
     static uint32 GetTimeElapsedInMillisecondsNonClipped() { return (ms_fTimeStepNonClipped / 50.0f) * 1000.0f; }
     static void SetTimeScale(float fTimeScale) { ms_fTimeScale = fTimeScale; }
     static float GetTimeScale() { return ms_fTimeScale; }
-    static float GetTimeStep() { return ms_fTimeStep; }
     // PC's: Android's `timeStep > 0.00001f ? timeStep : 0.00001f` stores either arm with an integer mov, where
     // CPhysical::ApplySpeed and ProcessCollision pick the value on the x87 stack and store it once (#6)
     static void SetTimeStep(float timeStep)

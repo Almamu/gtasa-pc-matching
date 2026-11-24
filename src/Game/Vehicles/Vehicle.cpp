@@ -987,6 +987,20 @@ bool CVehicle::CanPedJumpOutCar(CPed *pPed) const
     return false;
 }
 
+void CVehicle::ProcessCarAlarm()
+{
+    if (CarAlarmState == 0 || CarAlarmState == 0xffff)
+        return;
+
+    if (CarAlarmState < CTimer::GetTimeElapsedInMilliseconds())
+    {
+        CarAlarmState = 0;
+        m_cHorn = 0;
+    }
+    else
+        CarAlarmState -= CTimer::GetTimeElapsedInMilliseconds();
+}
+
 void DestroyVehicleAndDriverAndPassengers(CVehicle *pVehicle)
 {
     Int32 Passenger;
@@ -1742,20 +1756,6 @@ void CVehicle::RemoveAllUpgrades()
     RpClumpForAllAtomics((RpClump *)m_pRwObject, RemoveAllUpgradesCB, NULL);
     for (int32 i = 0; i < 15; i++)
         m_upgrades[i] = -1;
-}
-
-void CVehicle::ProcessCarAlarm()
-{
-    if (CarAlarmState == 0 || CarAlarmState == 0xffff)
-        return;
-
-    if (CarAlarmState < CTimer::GetTimeElapsedInMilliseconds())
-    {
-        CarAlarmState = 0;
-        m_cHorn = 0;
-    }
-    else
-        CarAlarmState -= CTimer::GetTimeElapsedInMilliseconds();
 }
 
 bool CVehicle::GetSpecialColModel()
