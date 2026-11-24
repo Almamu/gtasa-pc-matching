@@ -5,7 +5,6 @@
 #include "../Animation/AnimManager.h"
 #include "../Animation/RpAnimBlend.h"
 #include "../Collision/ColModel.h"
-#include "../Collision/ColPoint.h"
 #include "../Collision/Collision.h"
 #include "../Core/Pad.h"
 #include "../Core/Pools.h"
@@ -33,6 +32,7 @@
 #include "../Task/TaskGoTo.h"
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Planes.h"
+#include "../Collision/ColPoint.h"
 
 // Android's (its :43-46; libGTASA's DWARF puts it in this file): ScriptDebugLine3D is empty, so its reads drop out, but the
 // original's .data keeps it (8a61d4)

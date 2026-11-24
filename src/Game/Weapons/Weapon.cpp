@@ -1,3 +1,4 @@
+#include "../Peds/PedIntelligence.h"
 #include <string.h>
 #include "Weapon.h"
 #include "BulletInfo.h"
@@ -20,7 +21,6 @@
 #include "../Core/player.h"
 #include "../Event/EventGroup.h"
 #include "../Event/Events.h"
-#include "../Peds/PedIntelligence.h"
 #include "../Task/TaskTypes.h"
 #include "../Task/TaskAttack.h"
 #include "../Renderer/pointlights.h"
@@ -150,6 +150,38 @@ void CWeapon::Shutdown()
     m_nAmmoTotal = 0;
     m_nAmmoInClip = 0;
     m_nTimer = 0;
+}
+
+void CWeapon::AddGunshell(CEntity *pEntity, const CVector &posGunshell, const CVector2D &dirGunshell,
+                          float fGunshellSize)
+{
+    if (pEntity == NULL)
+        return;
+
+    if (!pEntity->GetIsOnScreen())
+        return;
+
+    CVector vec = TheCamera.GetPosition() - pEntity->GetPosition();
+    if (vec.MagnitudeSqr() > 100.0f)
+        return;
+
+    CVector gunshellSpeed;
+    gunshellSpeed.x = dirGunshell.x * 20.0f * 0.05f;
+    gunshellSpeed.y = dirGunshell.y * 20.0f * 0.05f;
+    gunshellSpeed.z = 20.0f * CGeneral::GetRandomNumberInRange(0.02f, 0.08f);
+
+    const int32 rot_spd = CGeneral::GetRandomNumberInRange(-20, 20);
+
+    FxPrtMult_c fxMults(0.5f, 0.5f, 0.5f, 1.0f, fGunshellSize, 1.0f, 1.0f);
+    if (m_eWeaponType == WEAPONTYPE_SHOTGUN || m_eWeaponType == WEAPONTYPE_SPAS12_SHOTGUN)
+    {
+        fxMults.m_red = 0.6f;
+        fxMults.m_green = 0.1f;
+        fxMults.m_blue = 0.1f;
+    }
+
+    g_fx.m_fxSysGunshell->AddParticle((RwV3d *)&posGunshell, (RwV3d *)&gunshellSpeed, 0.0f, &fxMults, -1.0f, 1.2f, 0.6f,
+                                      0);
 }
 
 // (solo23, 2026-11-14) With exception handling, every call refers to an alias built from the last block that declares
@@ -634,6 +666,80 @@ bool CWeapon::LaserScopeDot(CVector *ScreenCoords, float *fScale)
     return false;
 }
 
+bool CWeapon::FireSniper(CPed *pEntity, CEntity *pTargetEnt, CVector *pTargetPosn)
+{
+    CWeaponInfo *pWeaponInfo;
+    CVector vecShotVelocity, vecShotOrigin;
+    bool bFiredByPlayer = false;
+
+    if (FindPlayerPed() == pEntity)
+    {
+        bFiredByPlayer = true;
+
+        // PC tests the modes in another order than Android's
+        if (!(TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_M16_1STPERSON ||
+              TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_SNIPER ||
+              TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_CAMERA ||
+              TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER ||
+              TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_HS ||
+              TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_M16_1STPERSON_RUNABOUT ||
+              TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_SNIPER_RUNABOUT ||
+              TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT ||
+              TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT_HS))
+            return false;
+    }
+
+    pWeaponInfo = CWeaponInfo::GetWeaponInfo(m_eWeaponType, WEAPONSKILL_STD);
+
+    vecShotOrigin = TheCamera.Cams[TheCamera.ActiveCam].Source;
+    vecShotVelocity = TheCamera.Cams[TheCamera.ActiveCam].Front;
+
+    if (DotProduct(TheCamera.Cams[TheCamera.ActiveCam].Front, CVector(0.0f, -0.9894f, 0.145f)) > 0.997f)
+    {
+        CCoronas::MoonSize = (CCoronas::MoonSize + 1) & 7;
+    }
+
+    vecShotVelocity.Normalise();
+    // A stand-in for code the PC binary proves was there and neither binary's text recovers (was FAKEMATCH #2269),
+    // accepted on class K's footing (#3296, 2026-11-20); libGTASA's 2431-2440 are code-less and its bFiredByPlayer is
+    // const 0, so mobile compiled the reader out: the same scale in both arms. The original keeps bFiredByPlayer in bl
+    // and nothing reads it, so a test of it was there until its arms were merged, after the registers were given out;
+    // that it's this statement is a guess (the player's bullet speed and everyone else's)
+    if (bFiredByPlayer)
+        vecShotVelocity *= 16.0f;
+    else
+        vecShotVelocity *= 16.0f;
+
+    CBulletInfo::AddBullet(pEntity, m_eWeaponType, vecShotOrigin, vecShotVelocity);
+
+    if (pEntity->GetPedType() == PEDTYPE_PLAYER1 || pEntity->GetPedType() == PEDTYPE_PLAYER2)
+    {
+        CPad::GetPad(pEntity->GetPedType())
+            ->StartShake_Distance(240, 128, FindPlayerPed()->GetPosition().x, FindPlayerPed()->GetPosition().y,
+                                  FindPlayerPed()->GetPosition().z);
+
+        CamShakeNoPos(&TheCamera, 0.2f);
+    }
+
+    if (pEntity->GetIsTypePed())
+        CCrime::ReportCrime(CRIME_POSSESSION_GUN, pEntity, pEntity);
+    else if (pEntity->GetIsTypeVehicle() && ((CVehicle *)pEntity)->pDriver)
+        CCrime::ReportCrime(CRIME_POSSESSION_GUN, pEntity, ((CVehicle *)pEntity)->pDriver);
+
+    CEventGunShot eventGunShot(pEntity, vecShotOrigin, vecShotOrigin + vecShotVelocity * 40.0f,
+                               m_eWeaponType == WEAPONTYPE_PISTOL_SILENCED || m_eWeaponType == WEAPONTYPE_TEARGAS);
+    GetEventGlobalGroup()->Add(eventGunShot, false);
+    vecShotVelocity.Normalise();
+    CEventGunShotWhizzedBy eventGunShotWhizzedBy(pEntity, vecShotOrigin, vecShotOrigin + vecShotVelocity * 40.0f,
+                                                 m_eWeaponType == WEAPONTYPE_PISTOL_SILENCED ||
+                                                     m_eWeaponType == WEAPONTYPE_TEARGAS);
+    GetEventGlobalGroup()->Add(eventGunShotWhizzedBy, false);
+
+    g_InterestingEvents.Add(CInterestingEvents::EGunshotFired, pEntity);
+
+    return true;
+}
+
 void CWeapon::Reload(CPed *pOwnerPed)
 {
     if (m_nAmmoTotal == 0)
@@ -856,38 +962,6 @@ CWeapon::CWeapon(eWeaponType WeaponType, int32 nAmmoTotal)
     m_bDontPlaceInHand = false;
 }
 
-void CWeapon::AddGunshell(CEntity *pEntity, const CVector &posGunshell, const CVector2D &dirGunshell,
-                          float fGunshellSize)
-{
-    if (pEntity == NULL)
-        return;
-
-    if (!pEntity->GetIsOnScreen())
-        return;
-
-    CVector vec = TheCamera.GetPosition() - pEntity->GetPosition();
-    if (vec.MagnitudeSqr() > 100.0f)
-        return;
-
-    CVector gunshellSpeed;
-    gunshellSpeed.x = dirGunshell.x * 20.0f * 0.05f;
-    gunshellSpeed.y = dirGunshell.y * 20.0f * 0.05f;
-    gunshellSpeed.z = 20.0f * CGeneral::GetRandomNumberInRange(0.02f, 0.08f);
-
-    const int32 rot_spd = CGeneral::GetRandomNumberInRange(-20, 20);
-
-    FxPrtMult_c fxMults(0.5f, 0.5f, 0.5f, 1.0f, fGunshellSize, 1.0f, 1.0f);
-    if (m_eWeaponType == WEAPONTYPE_SHOTGUN || m_eWeaponType == WEAPONTYPE_SPAS12_SHOTGUN)
-    {
-        fxMults.m_red = 0.6f;
-        fxMults.m_green = 0.1f;
-        fxMults.m_blue = 0.1f;
-    }
-
-    g_fx.m_fxSysGunshell->AddParticle((RwV3d *)&posGunshell, (RwV3d *)&gunshellSpeed, 0.0f, &fxMults, -1.0f, 1.2f, 0.6f,
-                                      0);
-}
-
 bool CWeapon::TakePhotograph(CEntity *pEntity, CVector *cameraPos)
 {
     CVector vecShotOrigin, vecShotVelocity;
@@ -1102,80 +1176,6 @@ void CWeapon::FireInstantHitFromCar2(CVector vecShotOrigin, CVector vecShotTarge
     CWorld::ResetLineTestOptions();
 
     DoBulletImpact(pShotOwner, pHitEntity, &vecShotOrigin, &vecShotTarget, &colPoint, 0);
-}
-
-bool CWeapon::FireSniper(CPed *pEntity, CEntity *pTargetEnt, CVector *pTargetPosn)
-{
-    CWeaponInfo *pWeaponInfo;
-    CVector vecShotVelocity, vecShotOrigin;
-    bool bFiredByPlayer = false;
-
-    if (FindPlayerPed() == pEntity)
-    {
-        bFiredByPlayer = true;
-
-        // PC tests the modes in another order than Android's
-        if (!(TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_M16_1STPERSON ||
-              TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_SNIPER ||
-              TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_CAMERA ||
-              TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER ||
-              TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_HS ||
-              TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_M16_1STPERSON_RUNABOUT ||
-              TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_SNIPER_RUNABOUT ||
-              TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT ||
-              TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT_HS))
-            return false;
-    }
-
-    pWeaponInfo = CWeaponInfo::GetWeaponInfo(m_eWeaponType, WEAPONSKILL_STD);
-
-    vecShotOrigin = TheCamera.Cams[TheCamera.ActiveCam].Source;
-    vecShotVelocity = TheCamera.Cams[TheCamera.ActiveCam].Front;
-
-    if (DotProduct(TheCamera.Cams[TheCamera.ActiveCam].Front, CVector(0.0f, -0.9894f, 0.145f)) > 0.997f)
-    {
-        CCoronas::MoonSize = (CCoronas::MoonSize + 1) & 7;
-    }
-
-    vecShotVelocity.Normalise();
-    // A stand-in for code the PC binary proves was there and neither binary's text recovers (was FAKEMATCH #2269),
-    // accepted on class K's footing (#3296, 2026-11-20); libGTASA's 2431-2440 are code-less and its bFiredByPlayer is
-    // const 0, so mobile compiled the reader out: the same scale in both arms. The original keeps bFiredByPlayer in bl
-    // and nothing reads it, so a test of it was there until its arms were merged, after the registers were given out;
-    // that it's this statement is a guess (the player's bullet speed and everyone else's)
-    if (bFiredByPlayer)
-        vecShotVelocity *= 16.0f;
-    else
-        vecShotVelocity *= 16.0f;
-
-    CBulletInfo::AddBullet(pEntity, m_eWeaponType, vecShotOrigin, vecShotVelocity);
-
-    if (pEntity->GetPedType() == PEDTYPE_PLAYER1 || pEntity->GetPedType() == PEDTYPE_PLAYER2)
-    {
-        CPad::GetPad(pEntity->GetPedType())
-            ->StartShake_Distance(240, 128, FindPlayerPed()->GetPosition().x, FindPlayerPed()->GetPosition().y,
-                                  FindPlayerPed()->GetPosition().z);
-
-        CamShakeNoPos(&TheCamera, 0.2f);
-    }
-
-    if (pEntity->GetIsTypePed())
-        CCrime::ReportCrime(CRIME_POSSESSION_GUN, pEntity, pEntity);
-    else if (pEntity->GetIsTypeVehicle() && ((CVehicle *)pEntity)->pDriver)
-        CCrime::ReportCrime(CRIME_POSSESSION_GUN, pEntity, ((CVehicle *)pEntity)->pDriver);
-
-    CEventGunShot eventGunShot(pEntity, vecShotOrigin, vecShotOrigin + vecShotVelocity * 40.0f,
-                               m_eWeaponType == WEAPONTYPE_PISTOL_SILENCED || m_eWeaponType == WEAPONTYPE_TEARGAS);
-    GetEventGlobalGroup()->Add(eventGunShot, false);
-    vecShotVelocity.Normalise();
-    CEventGunShotWhizzedBy eventGunShotWhizzedBy(pEntity, vecShotOrigin, vecShotOrigin + vecShotVelocity * 40.0f,
-                                                 m_eWeaponType == WEAPONTYPE_PISTOL_SILENCED ||
-                                                     m_eWeaponType == WEAPONTYPE_TEARGAS);
-    GetEventGlobalGroup()->Add(eventGunShotWhizzedBy, false);
-
-    g_InterestingEvents.Add(CInterestingEvents::EGunshotFired, pEntity);
-
-    return true;
 }
 
 void CWeapon::DoDoomAiming(CEntity *pEntity, CVector *pShotOrigin, CVector *pShotTarget)

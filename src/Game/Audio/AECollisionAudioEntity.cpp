@@ -1,3 +1,4 @@
+#include "../Peds/Ped.h"
 #include "AECollisionAudioEntity.h"
 // ahead of what brings in handlingMgr.h, as the original's .bss has Camera.h's MIN_HORIZONTAL_ACCEL first
 #include "../Core/Camera.h"
@@ -20,7 +21,6 @@
 #include "../Maths/Maths.h"
 #include "../Maths/Vector.h"
 #include "../ModelInfo/ModelInfo.h"
-#include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Core/ModelIds.h"
