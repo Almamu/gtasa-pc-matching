@@ -30,7 +30,7 @@ also has one more line ahead of that test than ours.
 **A 0-then-1 list doesn't always mean a literal `= true` (shp3, #3974).** This file's title said it did. In
 `CEventHandlerHistory::IsRespondingToEvent` (4b8b90), `b` (DIE 77) is 0 over [+0x14,+0x22) and 1 over [+0x22,+0x54),
 and ours already gives that list with `b = (m_pCurrentEventActive || m_pStoredEventActive);` in the `iEventType == -1`
-arm (EventHandler.cpp:76). The 1 starts after the else arm's first select (`moveq r4, #0x1` on 85:68) and runs to the
+arm (EventHandler.cpp:67). The 1 starts after the else arm's first select (`moveq r4, #0x1` on 85:68) and runs to the
 end, over the -1 arm too. There libGTASA sets `b` through the `||`: `movs r4, #0x1` on 0:28 for the first operand and
 `movne r4, #0x1` on 80:31 for the second, with no store of a literal. shp3 spliced ours and three literal-true forms of
 that arm with r15c (`~/.cache/gtasa-pc/fm/shp3/cc/`). Ours gives libGTASA's list and 84 bytes. `bool b = false;` with

@@ -10,7 +10,7 @@ every unit that reads the header, and some count-fragile function breaks.
 **Try:** there are two shapes of the same body, and two kinds of payment.
 
 - **Out of the class, after it: +3. In the class: +2.** cam (#4054) put `CCamera::GetViewMatrix`'s body back in
-  Camera.h (Camera.h:786, 1010-1016) and dropped the file-local copies in occlusion.cpp and Sprite.cpp, closing #3962.
+  Camera.h (Camera.h:786, 1011-1017) and dropped the file-local copies in occlusion.cpp and Sprite.cpp, closing #3962.
   The in-class body costs +2 on every key after the declaration, and on cam's base that broke gangwars 443de0, Stats
   55a780 and ControllerConfig 52fe10. Keeping the in-class declaration and defining the body as `inline` right after
   the class costs +3, because the declaration (1) stays and the definition adds 3. crY2's `valid.py` got 22 of 22 keys
@@ -29,7 +29,7 @@ every unit that reads the header, and some count-fragile function breaks.
   Entity.h reader. Only PedGroup's 5f8180 broke. Its key is `CTaskComplexSequence`'s constructor in TaskBasic.h, so
   moving one include across TaskBasic.h changes the key by that include's own symbols. Of 48 one-line include moves
   around TaskBasic.h, five kept 5f8180, and inl landed `#include "../RwStuff/VisibilityPlugins.h"` right after
-  TaskBasic.h, with a plain comment (PedGroup.cpp:36-39). Camera.cpp's keys for 51a740 (`gHCM`, `gHandShaker`) are in
+  TaskBasic.h, with a plain comment (PedGroup.cpp:40-42). Camera.cpp's keys for 51a740 (`gHCM`, `gHandShaker`) are in
   its own body, so no include order moves them. With Camera's joint keep set at {0..3, 53..63}, only one +2 or +3 move
   fits there. That blocks the other misplaced inlines Camera.cpp reads, which inl tagged as #4061: Camera.h's four
   frustum getters in Entity.cpp (+8), `CWeaponInfo::IsThrowWeapon` in script9.cpp (+2: it would fit instead of

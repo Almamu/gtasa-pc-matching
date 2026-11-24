@@ -33,7 +33,7 @@ tables, in both directions. It changed 12 lines in 8 files, all with the same by
 | InteriorLounge.cpp:279, 313 | `Interior_c::Lounge_AddChairInfo` 5974e0, `Lounge_AddSofaInfo` 5975c0 | removed: `wallId + 2 & 3` | 430, 468: `+` at :21, `&` at :25 |
 | carctrl.cpp:3054 | `CCarCtrl::GenerateCarCreationCoors2` 424210 | added: `((CGeneral::GetRandomNumber() & 15) == 4) && !bNoWater` | 385: `and` (2e7a94) at :36, `cmp r0, #0x4` (2e7a98) at :48 |
 | script.cpp:1022-1023 | `CTheScripts::DrawScriptSpritesAndRectangles` 464980 | added: `(Width * cos_float) + ...` | 3063, 3064: `vmul` at :18, `vadd`/`vsub` at :31, one and two after the bare form's |
-| EventHandler.cpp:1005-1006 | `CEventHandler::ComputeWaterCannonResponse` 4bae30 | added: `(... + (vVel.x * 0.6f)) * 0.5f` | 6059, 6060: the last three columns +1, +1, +2 |
+| EventHandler.cpp:996-997 | `CEventHandler::ComputeWaterCannonResponse` 4bae30 | added: `(... + (vVel.x * 0.6f)) * 0.5f` | 6059, 6060: the last three columns +1, +1, +2 |
 | AEWeaponAudioEntity.cpp:697 | `CAEWeaponAudioEntity::PlayGunSounds` 503ce0 | added: `(TailID != -1) && ...` | 980: `!=` at :14, `&&` at :21 |
 | Vehicle.cpp:2432, 2461 | `CVehicle::ProcessOpenDoor` 6d56c0 | added: `(fCurrTime > fTimeToBeginOpenDoor) && ...` | 11358, 11402: first test +1, `&&` +2 |
 | train.cpp:1227 | `CTrainNode::GetLightingFromCollision` 6f5f80 | added: `(CoorZ / 8.0f) + 1.0f` | 110: `vmul` (57c4dc) at :23, `vadd` at :31 |

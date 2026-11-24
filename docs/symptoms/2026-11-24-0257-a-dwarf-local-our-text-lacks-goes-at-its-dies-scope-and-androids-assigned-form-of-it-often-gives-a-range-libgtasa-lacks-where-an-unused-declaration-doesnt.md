@@ -12,7 +12,7 @@ the fragile functions' rooms unchanged. Each list below was re-read:
 
 - **Unused declarations, where Android's assignment adds a range.** `CStreaming::StreamAmbulanceAndMedic` (40a2a0) has
   `medic` (5400) and `ambulance` (5401) with no location, after `level` (5399). Android's assigned form gives them
-  ranges, and plain `int32 medic; int32 ambulance;` gives none (streaming.cpp:2922-2923, and the same in
+  ranges, and plain `int32 medic; int32 ambulance;` gives none (streaming.cpp:2911-2912, and the same in
   `StreamFireEngineAndFireman`). lcl found the same for `GetPrice`'s `price` and `CreateAnimAssocGroups`' `pObj`, which
   stay leads. About 30 of the 44 are unused declarations like these: the DIE is all the evidence, and it backs only a
   declaration.

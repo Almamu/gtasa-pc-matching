@@ -14,7 +14,7 @@ measured both of 11-13-1426's cases:
 - `ProcessCommands2200To2299` (474900), `COMMAND_TASK_USE_CLOSEST_MAP_ATTRACTOR`: `pNearestEffect` and `pNearestEntity`
   are DIEs 636 and 637 in `vPos`'s block (vPos is 602), and the rows on those lines are the NULL stores, as in
   Android's `C2dEffect *pNearestEffect = NULL;`. Declared there, cl 13's frame changes and the function is 1232 bytes
-  off from +17 (script12.cpp:285).
+  off from +17 (script12.cpp:280).
 - `ProcessCommands2500To2599` (47a760), `COMMAND_CREATE_CAR_GENERATOR_WITH_PLATE`: `CustomPlateString` is DIE 606, in
   the inner block after the `CreateCarGenerator` call, where Android's text has it. Declared there, the function is 36
   bytes off from +17 (script13.cpp:684).

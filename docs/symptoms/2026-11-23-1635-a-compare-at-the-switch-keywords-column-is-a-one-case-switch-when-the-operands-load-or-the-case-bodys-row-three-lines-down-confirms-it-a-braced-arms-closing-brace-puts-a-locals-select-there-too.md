@@ -18,7 +18,7 @@ columns. The sweep added four rules to aud33's:
 
 - **With no load in the main file, the compare's column decides alone.** In `CBoat::PreRender` (6f1180), row 415:2 is
   `cmp.w r0, #0x1e4`, and the model index's load is on `Core/Entity.h:239:40`, because `GetModelIndex()` is inlined. The
-  splice puts the compare at :2 for a switch, :6 for `if (` and :5 for `if(` (boat.cpp:236). But neither check below
+  splice puts the compare at :2 for a switch, :6 for `if (` and :5 for `if(` (boat.cpp:235). But neither check below
   confirms it: there's no operand load to place, and the first body row, `if(m_aBoatNodes[BOAT_FLAP_LEFT])` at 417:6
   (depth 2), is two lines below the test, where the landed `switch` / `{` / `case` layout puts it three below and
   `CBoat::Render`'s one-case switch in the same file has its body three below (694, 697). The column rules the `if` out,
@@ -45,7 +45,7 @@ columns. The sweep added four rules to aud33's:
   is on 2656 (TaskCollisionResponse.cpp:1693-1696). A braced case adds one more line. In
   `CTaskComplexFallAndGetUp::SetDownTime` (6787a0), the test is on 597 (:2, :9, :21) and the cast's row is 601. In
   `FxSystem_c::UpdateBoundingBoxCB` (4aa9a0), the compare is on 1085:2 and the first inner test is on 1089:8, a depth 3
-  `if (` (TaskJumpFall.cpp:683-691, fxSystem.cpp:549-553).
+  `if (` (TaskJumpFall.cpp:679-687, fxSystem.cpp:549-553).
 - **A pair 7 or 8 apart can be chance, so require the compare at the keyword.** In
   `CTaskComplexExtinguishFires::CreateNextSubTask` (698110), row 570 has the compare at :7 and `m_pFire`'s load at :14.
   That is 7 apart, but three tabs in, `if(pFire==m_pFire)` puts the condition's start at 7 and `m_pFire` at 14, and a
@@ -82,7 +82,7 @@ Six tests became switches, all with the same bytes. In each, the case body is a 
   test on 4813:8. It is now `switch (GetType())` with the ped case and a `default:`, in libGTASA's line order
   (World.cpp:568-579). Ours had `!= ENTITY_TYPE_PED` first, standing in for cl 13's switch layout.
 - `CStreaming::GetDiscInDrive` (40e9b0): the compare on 930:2 and `CdStreamRead` on 933:3, three lines down at depth 2.
-  An `if` gives :5/:6 and depth 1 (streaming.cpp:489). libGTASA's closing brace is on 947, 13 lines further than
+  An `if` gives :5/:6 and depth 1 (streaming.cpp:478). libGTASA's closing brace is on 947, 13 lines further than
   ours, but the rows can't say what those lines hold, so nothing was added for them.
 - `CTheScripts::ClearSpaceForMissionEntity` (486b00), the first loop's type test: the compare on 6065:5 at the depth-4
   keyword, with the inner test and the store a level deeper on 6071:11 and 6073:29 (script5.cpp:853).

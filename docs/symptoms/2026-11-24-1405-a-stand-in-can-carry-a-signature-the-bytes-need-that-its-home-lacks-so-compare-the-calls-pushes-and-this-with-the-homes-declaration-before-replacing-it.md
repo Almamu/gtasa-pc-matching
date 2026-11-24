@@ -18,7 +18,7 @@ all `FAKEMATCH (#4061)` and all re-checked by aud47 (#4081):
   `?RenderStaticShadows@CShadows@@SAX_N@Z` and `?RenderStoredShadows@...@SAX_N@Z`. Their bodies don't read the bool.
   Main.cpp's calls reach them through its alias rows (config/aliases/Game/Core/Main.csv:94-95).
 - **A static the home has as a member.** Renderer.cpp's `class CHeli { public: static void SpecialHeliPreRender(); };`
-  (Renderer.cpp:54-56): the call has no object, while Heli.h's is a member (Heli.h:102; Heli.cpp's matched
+  (Renderer.cpp:55-57): the call has no object, while Heli.h's is a member (Heli.h:102; Heli.cpp's matched
   `?SpecialHeliPreRender@CHeli@@QAEXXZ`).
 - **A declaration the precompiled header hid.** TexturePool.cpp's `extern "C" LPDIRECT3DDEVICE9 _RwD3DDevice;`
   (TexturePool.cpp:8-11). See

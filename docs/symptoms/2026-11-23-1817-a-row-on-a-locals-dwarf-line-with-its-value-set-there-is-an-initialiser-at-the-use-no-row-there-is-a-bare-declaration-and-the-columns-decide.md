@@ -30,7 +30,7 @@ Eighteen locals in twelve functions changed, all with the same bytes. Some examp
   and 159:22 for `int32 outputSize = CFileMgr::Write(` (ColAccel.cpp:58-59).
 - **Bare declaration, then an assignment.** `CVehicleModelInfo::GetWheelPosn` (4c7d20) has `pFrame` on 1569 with no
   row, and the call on 1570:11. Only `pFrame = CClumpModelInfo::GetFrameFromId(` puts the call at :11. The
-  initialiser puts it at :20 on D. `GetOriginalCompPosition` (4c7dd0) is the same (VehicleModelInfo.cpp:1248-1249,
+  initialiser puts it at :20 on D. `GetOriginalCompPosition` (4c7dd0) is the same (VehicleModelInfo.cpp:1245-1246,
   1049-1050). `CVisibilityPlugins::IsAtomicVisible` (732990) has `sphere` on 1527 with no row, and 1528:9/:12, which
   is `sphere = *RpAtomicGetBoundingSphere(pAtomic);` exactly (VisibilityPlugins.cpp:935-936).
   `CCheat::EverybodyAttacksPlayerCheat` (439c70) has `i` on 1817 with no row and the inlined `GetSize` at 1818, so it

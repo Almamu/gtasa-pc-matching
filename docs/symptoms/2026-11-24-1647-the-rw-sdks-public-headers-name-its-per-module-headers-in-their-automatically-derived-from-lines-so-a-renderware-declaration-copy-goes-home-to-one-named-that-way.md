@@ -1,0 +1,46 @@
+# The RW SDK's public headers name its per-module headers in their "Automatically derived from" lines, so a RenderWare declaration copy goes home to one named that way
+
+Family: tools
+
+**Symptom:** a RenderWare `.c` file (or a game file that calls RW driver code) declares an RW function itself, often
+in a block in the middle of the file. That's a declaration outside its home (#4061), but the SDK ships only
+rwcore.h, rwplcore.h, rpworld.h and the plugin headers, which hold the public API and not these internals. So there's
+no SDK header to include, and you need a home and a name for it.
+
+**Try:** take the home's name from the SDK's own concatenated headers. Each public header is built from per-module
+headers, and each section starts with `/*--- Automatically derived from: C:/daily/rwsdk/<path> ---*/`. The d3d9
+rwcore.h has 41 of these lines, rwplcore.h 27 and rpworld.h 22, under
+`deps/rw36/RW36/Graphics/rwsdk/include/d3d9/`. Some examples:
+
+- `driver/d3d9/d3d9device.h`, rwcore.h:1188;
+- `src/batextur.h`, rwcore.h:2341;
+- `src/plcore/bamatrix.h`, rwplcore.h:3754;
+- `world/baclump.h`, rpworld.h:2460.
+
+So the SDK's sources had one header per module, named after its `.c`. A home with that name, in the module's folder,
+is backed by the SDK. rwd (#4094) moved all 162 src/RenderWare rows and the 32 RW-driver rows in game files into home
+headers, 10 of them existing and 26 new (aud49's count; the PR title says 25). Of the new ones, 20 are named in those
+lines. The other 6 are named only after their file, which is a plain form: baprocfp.h, x86matml.h and x86matvc.h for
+`.asm` files, and skind3d9generic.h, ssematbl.h and x86matbl.h for the skin plugin. None of the 86 names declared
+there is also in an SDK header. The SDK's own pattern also covers one game header: TexturePool.h declares gtaD3D9*
+inside `#ifdef _D3D9_H_`, as rwcore.h guards its D3D9 declarations, with the definitions' types, so three call sites
+cast their `void **` out-pointers.
+
+Moving prototypes from mid-file blocks into headers read at the top cost VC6 nothing: about 40 moved with no byte
+change. d3d9device.c's interleaved includes don't hold up its own bytes. Only the four count-fragile RW functions
+limit where a home's declarations can go:
+
+| function | home that breaks it | tagged copy |
+|---|---|---|
+| _rwMatrixOpen 7f16c0 (bamatrix.c), RpClumpClone 749f70 (baclump.c) | _rwMatrixOpen/Close in bamatrix.h (+0x96, +0x170) | badevice.c:32-39 |
+| _rwTextureOpen 7f3ea0 (batextur.c) | _rwTextureOpen/Close in batextur.h (+0xd2) | badevice.c:32-39 |
+| RpClumpClone 749f70 | _rpClumpOpen/Close in baclump.h | baworld.c:50-54 |
+| _rwD3D9RasterSetFromImage 8001e0 (d3d9convrt.c) | none: its room went -12..+32 to -31..+23 | |
+
+One more tag, from the same PR, has nothing to do with VC6: D3D9RenderNotLit/PreLit stay in CustomCarEnvMapPipeline.h
+(CustomCarEnvMapPipeline.h:164), because that header is in the precompiled header and their home isn't. The move
+would be -6 in every unit, against Stats' -1..+1. RW rooms after #4094: d3d9convrt -31..+23, bamatrix -31..+2,
+baclump -22..+1, batextur -22..+8. The lead left is d3d9rendst.h, which still holds d3d9device.c's _RwD3DDevice and
+dgGGlobals (its own comment says they belong in d3d9device.h); measure d3d9convrt, which reads d3d9device.h. See
+also the rpdbgerr.h route
+([11-24-1405](2026-11-24-1405-the-sdks-rpdbgerr-h-can-be-included-with-a-one-line-rpplugin-h-in-the-including-files-folder-so-a-renderware-files-own-rwerror-copy-goes-home.md)).

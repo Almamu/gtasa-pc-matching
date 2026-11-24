@@ -13,7 +13,7 @@ same. Float operations aren't reassociated without fast-math, so `x * PI / 180.0
 `temp_mat.SetRotateZ(DEGTORAD(fHeading))` are both at row 1398:26, the macro's one column, and the quotient stays in
 `s20`. The later `pObj->SetHeading(...)` has no multiply or divide of its own, so it reuses that value. Its conversion
 was the same expression, and the pre-folded `fHeading * (PI / 180.0f)` that ours had is ruled out. deg wrote it
-`pObj->SetHeading(DEGTORAD(fHeading));` (script4.cpp:598, below SetRotateZ's at :566), with the same bytes. The rows
+`pObj->SetHeading(DEGTORAD(fHeading));` (script4.cpp:599, below SetRotateZ's at :566), with the same bytes. The rows
 don't separate the macro from the written-out `fHeading * PI / 180.0f`, as both are the same expression. deg took the
 file's own macro.
 

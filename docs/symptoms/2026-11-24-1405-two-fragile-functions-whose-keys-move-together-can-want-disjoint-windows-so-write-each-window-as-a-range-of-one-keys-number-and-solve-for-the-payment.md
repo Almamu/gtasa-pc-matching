@@ -21,7 +21,7 @@ and running try-func on the file (`~/.cache/gtasa-pc/fm/c51/k/sweepAC*.txt`, `sw
 A header body adds a to all three of the file's own keys. A payment in Camera.cpp ahead of gHCM adds r to gHCM and to
 persistantLampPostPosBirdy, which comes after it, but not to gHandShaker. So 51a740 needs r in -11-a..1-a, and 51b850
 needs r in -1..20-a. These overlap only for a of 2 or less, and for a = 2 r must be -1. IsThrowWeapon is a = 2: it
-went home, paid with r = -1 (Camera.cpp:455-463). The other bodies (a = 4 or more) would need d >= a-2 symbols between
+went home, paid with r = -1 (Camera.cpp:456-464). The other bodies (a = 4 or more) would need d >= a-2 symbols between
 gHCM's definition and BirdyCam's static, which only a backed declaration there could give, and there's none. They
 stay tagged. Moving all eleven in-class (a = 22) and sweeping r over all 64 keeps 51a740 at some r but never 51b850.
 
@@ -30,13 +30,13 @@ c51's payments, each backed:
 - **The three 2-player `static const uint32` constants** moved to the DWARF's place (its lines 7701-7703, just ahead of
   `CAM_2PLAYER_COLSWING_*` at 7705-7706; ours Camera.cpp:397-402), +3 ahead of gHCM. An integral `static const` is
   folded and leaves no data, so its definition can move to the DWARF's line without touching the data layout.
-- **ProcessDWBustedCam1's `bustedDWFOV2target`** static (Camera.cpp:4072), +2. Its DIE (7044) comes before the
+- **ProcessDWBustedCam1's `bustedDWFOV2target`** static (Camera.cpp:4077), +2. Its DIE (7044) comes before the
   formals with no location, so it's a function-local static clang removed (#3549), and Android has it (line 5634).
-- **SetCameraUpForMirror's `pMat`**, +1 (Camera.cpp:6570). c51 added it as unused, and aud46 (#4079) found the DWARF
+- **SetCameraUpForMirror's `pMat`**, +1 (Camera.cpp:6575). c51 added it as unused, and aud46 (#4079) found the DWARF
   local has a location and made it used; see
   [11-24-1405 (read the location)](2026-11-24-1405-read-a-dwarf-locals-location-before-calling-it-unused-one-with-a-range-is-used-and-the-rows-give-its-uses.md).
 - **No `WellBufferMe` prototype**, -7: Android defines it (its line 753) with no prototype, and no call came
-  between the prototype and the definition (Camera.cpp:707; the first call is Camera.cpp:1106); see
+  between the prototype and the definition (Camera.cpp:712; the first call is Camera.cpp:1111); see
   [11-22-1800](2026-11-22-1800-a-free-functions-forward-declaration-leaves-nothing-in-libgtasa-so-only-a-call-ahead-of-its-definition-shows-one-existed.md).
 
 3 + 2 + 1 - 7 = -1. Stats 55a780 and PedGroup 5f8180 also read WeaponInfo.h, and each was paid with an include

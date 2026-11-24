@@ -19,7 +19,7 @@ are in Android's text too, so they came in with its drafting. Two of them show t
 - `TidyUpModelInfo2` (53c440). `pAtomic` (DIE 2264) is R8 over [+0x30,+0x84). Row 2272:6 loads `[r8, #0x18]` from
   it, and 2273:22 stores to it, so it is the entity's RW object. `pLodAtomic` (2268) is R6 over [+0x2c,+0x86). Row
   2269:41's `ldr r5, [r6, #0x18]` reads its geometry, and 2274:24 stores to it, so it is the model info's atomic. Ours
-  had the names the other way round (Game.cpp:630-641 now).
+  had the names the other way round (Game.cpp:619-630 now).
 - `CEscalator::AddThisOne` (717970). `LengthB` (3048) is D2 over [+0x11e,+0x12a), and `LengthA` is D0 over
   [+0x122,+0x12e). Row 3073:37's `vdiv.f32 s4, s4, s6` divides LengthB by 0.4, and 3074:46's `vdiv.f32 s0, s0, s8`
   divides LengthA by 3.2. Row 3073's other columns also give its operand order: the `+ 1.0` at :27, and the conversion
@@ -119,7 +119,7 @@ the `vdiv.f32 s0` result on 17314:28 that `vmov r1, s0` passes to RwCameraSetNea
 only [+0x2b2,+0x2c4) D1. That range starts after its product on 17271:56, covers the 17302:8 compare, and ends at
 17304, where `vorr d1, d0, d0` overwrites d1. Row 17312:16 is `nearestDist *=` at three tabs, and `furthestClip *=`
 would put the operator at :17. The rows go from the clamp (17308) straight to the `*=` (17312), with no line for
-`furthestClip = nearestDist;`. So the tail now rounds `nearestDist` and that copy is gone (Camera.cpp:5180-5184). A
+`furthestClip = nearestDist;`. So the tail now rounds `nearestDist` and that copy is gone (Camera.cpp:5185-5189). A
 tab-indented splice of the exact landed text gives 1064/1064 bytes, `furthestClip`'s list exactly and `nearestDist`'s
 tail exactly. The old text gave `furthestClip` three ranges and `nearestDist` no tail, and cl 13 gives the same bytes
 for both.

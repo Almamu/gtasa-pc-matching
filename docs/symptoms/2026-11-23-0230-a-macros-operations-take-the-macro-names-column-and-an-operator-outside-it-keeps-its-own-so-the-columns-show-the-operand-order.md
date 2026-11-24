@@ -22,8 +22,8 @@ libGTASA's row 8873 has the `vmul` by PI (3d57aa) and the `vdiv` by 180 (3d57b2)
 
 Only the half on the left puts its multiply left of the macro's, so the half comes first. The one-column gap is the
 original's tight `*`, but ours keeps the file's spaced style. The landed line is `float fTanFOV = CMaths::Tan(0.5f *
-DEGTORAD(fFOV));` (Camera.cpp:6946), with the same bytes. `Process_FollowPedWithMouse` (50f970) has the same pair at
-rows 5804 [34 35] and 5831 [48 49] (Camera.cpp:7650, 7677).
+DEGTORAD(fFOV));` (Camera.cpp:6982), with the same bytes. `Process_FollowPedWithMouse` (50f970) has the same pair at
+rows 5804 [34 35] and 5831 [48 49] (Camera.cpp:7684, 7711).
 
 `CPed::PreRenderAfterTest` (5e65a0) is the other case. Its row 7154:23 has the time-step multiply, the ×180 and the /PI
 all at one column, so the product is inside the macro, `RADTODEG(CTimer::GetTimeStep() * m_fGunSpinSpeed)`, and not a

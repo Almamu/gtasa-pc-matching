@@ -20,14 +20,14 @@ a constant store that nothing reads, as long as the local's address doesn't esca
   sits where the DIE's `decl_line` puts it. In `CCam::Process_M16_1stPerson` (5105c0), `StickBetaOffset` and
   `StickAlphaOffset` are DIEs 5905 and 5906, right after `MaxRotationDown` (5904). All three are constant from +0x2a.
   Ours declared the two offsets about 140 lines further down. cro moved them up behind `MaxRotationDown` with `= 0.0f`
-  (Camera.cpp:3320-3321).
+  (Camera.cpp:3325-3326).
 - **An escaping address keeps the store, so PC's bytes can rule the initialiser out.** In
   `CFileLoader::LoadVehicleObject` (5b6f30), `wheelId` is constant 0 from +0x12, and `wheelScale` and `wheelScaleRear`
   are 1.0f from +0x2a and +0x2e. After that all three are on the stack. Android's `int32 wheelId = 0; float wheelScale
   = 1.0f, wheelScaleRear = 1.0f;` reproduces those entries under r15c. Their addresses go to `sscanf`, so cl 13 keeps
   the three stores and is 1064 bytes off from +0x15. PC has none of them. `CTimeCycle::Initialise`'s `fDirLightMult`
   (DIE 3614) is 1.28f from +0x1e. With the initialiser, cl 13 is 953 bytes off from +0xf and needs a 1.28f constant
-  that PC's .rdata doesn't have. Both sites are RV notes (FileLoader_overlay.cpp:1795, Init_overlay.cpp:1571), because
+  that PC's .rdata doesn't have. Both sites are RV notes (FileLoader_overlay.cpp:1795, Init_overlay.cpp:1573), because
   PC's own text has no initialiser there.
 - **Equal offsets don't separate the forms.** When the constant's first use comes right after, clang starts the range
   at that use wherever the store is. `CCarCtrl::ChooseModel` (424ce0) has `Gang` constant 0 over [+0x1ce,+0x1ea). An
@@ -140,7 +140,7 @@ list for the local. Four shapes came out of the ranges:
   which gave a `DW_AT_const_value`. It is now `float SearchDist;` and `SearchDist = 30.0f;` first in the block
   (carctrl.cpp:6132, 6159). The other way round, `CWorld::CallOffChaseForAreaSectorListVehicles` (563a80) has
   `bTouching` (5268) at 0 from +0xf6, the inner `bTouching = false;`, and 1 from +0x15c. Our top-level `= false`
-  started the 0 at +0x12, so the initialiser was dropped (World.cpp:592, 625).
+  started the 0 at +0x12, so the initialiser was dropped (World.cpp:593, 626).
 - **`if (x < k) x = k; return x;` leaves a constant k range from the select to the end, and `return x < k ? k : x;`
   none.** `CPlayerPed::GetWeaponRadiusOnScreen` (609cd0) has `fScopeSizeMult` (2352) at 0.2f over [+0x78,+0x98), from
   the 0.2f load on 2374:20 (the `<`), just before the `vmax.f32` on 2374:5, to the end. The ternary gave no constant

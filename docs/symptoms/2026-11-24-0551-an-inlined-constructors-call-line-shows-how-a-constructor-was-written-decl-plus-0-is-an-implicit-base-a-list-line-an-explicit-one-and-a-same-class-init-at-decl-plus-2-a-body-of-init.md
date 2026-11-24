@@ -62,7 +62,7 @@ cl 13 gave the same bytes for explicit and implicit in all 147 constructors bse 
   base there and in six more (TaskCar.cpp:2040). `CTaskComplexUseMobilePhone` (6348a0) calls its base at 5914:29, its
   decl line and name column, and inlines `CTaskTimer::CTaskTimer` at call line 5914 too (TaskBasic.cpp:2677). `CPed`
   computes `this + 0x4ec` for `m_acquaintances` at 207:7, again its decl line and name column, so mil3 dropped our
-  explicit `m_acquaintances()` (Ped.cpp:4270-4276).
+  explicit `m_acquaintances()` (Ped.cpp:4264-4270).
 - **Explicit: a list line.** `CEventInAir` (4b0cb0) is declared at 5872 and inlines `CEvent::CEvent` at 5873, so it's
   `: CEvent()` (Events.cpp:3458-3461). 133 constructors gained an explicit first entry this way: all 38 of aud42's
   Events.cpp leads, 94 Task constructors whose base `bl` is on a list line, and SlideToCoord. In 18 of them libGTASA's

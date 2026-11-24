@@ -27,3 +27,11 @@ data-placement merge. Rows that look unused but have to stay are
 A named `static const float` is read from the unit's own copy, never from a shared `__real@`
 ([11-21-0836](2026-11-21-0836-constants-in-another-files-block-are-literals-and-limits-makes-every-numeric-limits-constant.md)),
 so its row is a `__local_` row like any other static's and goes stale the same way.
+
+A caller that switches to its definition's signature leaves a stale row too. When a declaration copy goes home and a
+caller takes the definition's types, the call names a new decorated name (`?CdStreamInit@@YAXH@Z` for Game.cpp's old
+`?CdStreamInit@@YA_NH@Z`), and the old name's row in the caller's `config/aliases` file then does nothing. aud48 (#4090)
+found 17 such rows with `stale.py` over the three links: 7 left by hom's #4083 and osw's #4084, 3 by xpr's #4086 and 7
+by sti's #4078. Removing them took exactly 15 lines out of the linker script (a name with rows in two units is one
+line), with the exe the same. So remove the old name's row in the PR that changes the caller, and run `stale.py` to find
+it. A C-linkage name (`extern "C"`) has no decoration to change, so rwd's #4094 left no rows.

@@ -13,9 +13,9 @@ the same bytes. pvl2 (#3989) found two sites, and each list was re-read:
   so it holds the sum that the `vadd` on 4221:6 left in s0. Then it's D9 (s18, the root) over [+0x6a,+0x210). The
   inlined `CMaths::Sqrt` is called from 4222, after the sum's two lines (4220-4221). `dist` (4217) is the same: its one
   range, D0 over [+0x120,+0x128), starts after the sum's `vadd` (4232:7) and runs through the `vsqrt.f32 s0, s0` to the
-  compare. `Sqrt` is called from 4233, the line after the sum (specialfx.cpp:2376-2378, 2388-2390).
+  compare. `Sqrt` is called from 4233, the line after the sum (specialfx.cpp:2374-2376, 2386-2388).
 - `C3dMarkers::PlaceMarker` (725120). `fCamRange` (3240) is D0 over [+0x4a,+0x4e), at the `vsqrt.f32 s24, s0`, and then
-  mostly D12 (s24). `Sqrt` is called from 3242, after the sum on 3240-3241 (specialfx.cpp:1823-1825).
+  mostly D12 (s24). `Sqrt` is called from 3242, after the sum on 3240-3241 (specialfx.cpp:1821-1823).
 
 The splices of the landed text were exact (552/552 and 1892/1892 bytes), and the statements after them fall on
 libGTASA's relative lines. The same scan's parameter rules are in
@@ -28,5 +28,5 @@ then `Speed *= 60.0f;` (carctrl.cpp:7719-7720), and the same in `SteerAICarTowar
 `SteerAICarWithPhysicsFollowPath_Racing` (carctrl.cpp:7877, 8609). In 433280 the rows on those lines now equal
 libGTASA's. llx landed three more with the same bytes: `CCarGenerator::CheckIfWithinRangeOfAnyPlayers`' `Distance =
 XDiff * XDiff + YDiff * YDiff;` then `Distance = CMaths::Sqrt(Distance);` (cargen.cpp:549),
-`CTrain::FindPositionOnTrackFromCoors`' `DistAlongSegment /= Length * Length;` after its `DotProduct` (train.cpp:1121),
+`CTrain::FindPositionOnTrackFromCoors`' `DistAlongSegment /= Length * Length;` after its `DotProduct` (train.cpp:1119),
 and `CAutomobile::GetCarRoll`'s `fRoll = CMaths::ATan2(...); fRoll = RADTODEG(fRoll);`, which is Android's text.

@@ -73,7 +73,7 @@ Three moves that would take an initialiser along gave other bytes, and dpos2 tag
 the comment. aud32 (#3932) re-ran all three and got the same counts. `CAutomobile::SetupSuspensionLines` declares
 `fMinMult` (737, its initialiser's row) before `fMaxMult` (738), and that order is 256 bytes off from +3cd
 (Automobile.cpp:2483). `CWaterLevel::SetUpWaterFog` declares `case1, case2, case3 = 0` on 5185-5187, which is 6 bytes
-off from +9c (WaterLevel.cpp:3005). Both tags stay. This is
+off from +9c (WaterLevel.cpp:3003). Both tags stay. This is
 [11-21-1958](2026-11-21-1958-reordering-plain-local-declarations-is-byte-neutral-under-cl-13-so-declare-where-the-dwarf-does-and-leave-the-assignment-in-place.md)'s
 rule again: a constant or computed initialiser that moves with its declaration can cost cl 13 bytes, and a bare
 declaration never did. The third, `CVehicle::DoTailLightEffect`, has `colR, colG, colB = 0` on 10777 before
@@ -92,7 +92,7 @@ that kind (Weapon.cpp:1192). rck (#3935) used the same test on DoTailLightEffect
 (+0x1f2), the first instruction after the inlined Sqrt's `vsqrt`, and `colG`/`colB` are `const_value 0`. A splice of
 initialisers on 10777 starts the range at +0x194, and our old ones, ahead of the Sqrt, at +0x1f8. A bare `int32 colR,
 colG, colB;` with `colR = colG = colB = 0;` after the Sqrt gives +0x1f2, so rck landed that and removed the tag
-(Vehicle.cpp:6148, 6164). Splice the landed text itself: rck's splice kept Android's `colG = 0; colB = 0;` in both
+(Vehicle.cpp:6703, 6719). Splice the landed text itself: rck's splice kept Android's `colG = 0; colB = 0;` in both
 arms (and Android's else), which ours lacked, and without them the lists still match but the bytes are two `movs` off
 at +0x236, so aud34 put the arm stores in as Android's. So when a constant range doesn't start at the declaration,
 splice each form and compare where the range starts, counted from the function's start, before calling either form

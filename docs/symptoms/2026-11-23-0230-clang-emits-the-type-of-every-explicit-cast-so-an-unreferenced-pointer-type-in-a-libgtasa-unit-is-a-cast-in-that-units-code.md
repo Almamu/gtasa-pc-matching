@@ -92,7 +92,7 @@ are still open. A cast of ours with no DIE in the unit (`FindPlayerTrain`'s `(CT
   and 2855:9, so the second `if (pTask)` is one tab deeper than the first. The second `FindTaskActiveByType` is inlined
   at call line 2854, and the AsPassenger local is at 2857, in a block of its own. So the AsDriver task gets its own
   `if (pTask) { CTaskComplexEnterCarAsDriver *pTaskEnterCar = ...; }` arm, and the passenger search sits in its `else`
-  (Vehicle.cpp:5174-5188). Read a merged second arm off its `if`'s indentation and its call line, not off a second
+  (Vehicle.cpp:5170-5184). Read a merged second arm off its `if`'s indentation and its call line, not off a second
   inlined call.
 - **A constant store's row is at the column where the right-hand side starts**, so one column off from our spelling is
   the cast's spacing. In `ProcessCommands2000To2099`, SET_HELI_BLADES_FULL_SPEED stores 0.22f at row

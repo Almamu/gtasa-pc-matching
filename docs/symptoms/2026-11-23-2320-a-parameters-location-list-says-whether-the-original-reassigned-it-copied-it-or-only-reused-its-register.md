@@ -59,7 +59,7 @@ libGTASA sets a parameter to a constant our text never assigns (`Office_PlaceDes
 `strength`, `RenderOneXLUSprite_Rotate_Aspect`'s `RecipZ`) are probably mobile's edits. They weren't changed.
 
 pvl2 also gave `CRenderer::RequestObjectsInFrustum` (555960) the DWARF's unused `uint32 camMode;` (2513, no location,
-after the parameters, so not a static) with a note (Renderer.cpp:1291). Names swapped between two locals show as two
+after the parameters, so not a static) with a note (Renderer.cpp:1292). Names swapped between two locals show as two
 lists crossing over
 ([11-23-1635](2026-11-23-1635-same-typed-locals-androids-drafting-swapped-show-only-in-their-location-lists-so-vote-by-the-def-and-use-rows-lines-and-by-column-only-at-an-arithmetic-operator.md)).
 A local that holds a sum before an inlined `Sqrt` is
