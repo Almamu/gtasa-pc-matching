@@ -36,10 +36,16 @@ BUILD = os.path.join(ROOT, "build")
 TOOLS = os.path.join(ROOT, "tools")
 MATCHED = os.path.join(ROOT, "config", "matched")
 REFERENCE_MAP = os.path.join(BUILD, "obj", "gta_sa.map")
+sys.path.insert(0, TOOLS)
+import build  # noqa: E402
+
 CONFIGURATIONS = {
     "Matching": [["build.py"]],
     "NonMatching": [["build.py", "--nonmatching"], ["link7.py", "--nonmatching"]],
 }
+if build.LINK7_BY_DEFAULT:
+    # build.py --nonmatching is LINK's link then (#3736), and there's no ld link to follow it with
+    CONFIGURATIONS["NonMatching"] = [["build.py", "--nonmatching"]]
 # what each configuration's build writes, relative to build/
 CLEANED = {
     "Matching": ["gta_sa.exe", "gta_sa_original.exe", "obj", "src", "src-od", "doesnt-match", "link-failed"],
@@ -88,7 +94,7 @@ def missing(configuration, env, compiled=None):
         if not os.path.exists(os.path.join(ROOT, *path.split("/"))):
             problems.append(error("deps", 6, f"{path} is missing ({what}): unzip the deps zip "
                                              "(tools/package-deps.py) in the repository's root"))
-    if not compiled and not shutil.which(LINKER, path=env.get("PATH")):
+    if not compiled and not build.LINK7_BY_DEFAULT and not shutil.which(LINKER, path=env.get("PATH")):
         problems.append(error("ld", 7, f"{LINKER} isn't on the PATH: on Windows, MSYS2's "
                                        "`pacman -S mingw-w64-cross-mingw32-binutils` (ide/README.md)"))
     if configuration == "Matching":

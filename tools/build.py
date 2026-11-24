@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Builds the game and compares it against the original.
 
-usage: build.py [--link-only] [--original] [--nonmatching] [--no-pch] [--link7]
+usage: build.py [--link-only] [--original] [--nonmatching] [--no-pch] [--link7 | --ld]
 
 asm/ is what's linked until a function is in config/matched/, and then it's what cl makes of src/. GNU ld does the
 linking, as a linker script can put a function anywhere and give it any name, which Microsoft's linker can't, and what
@@ -36,8 +36,12 @@ second link, build/obj/gta_sa_patched.exe, is only made if they ever place diffe
 
 --link7 links with VS.NET 2002's LINK.EXE 7.0 instead of ld, as the original was (#3736): the script is written as
 ever, but tools/link7.py links the objects from it (link7.script_reference), and postlink.py's passes run on LINK's exe
-and map. It's off by default, as LINK's link doesn't match yet (the function order, #3750), and it writes no ld map,
-which try-func.py, check-relocation.py and others read: a build without it gives them one again.
+and map. It's off by default, as LINK's link doesn't match yet (the function order, #3750). In place of ld's map it
+writes the script's layout as ld's map has it (link7.write_layout) where that map would be, build/obj/gta_sa.map,
+which try-func.py, check-relocation.py, bss-order.py, data-coverage.py, link7.py and ide.py read, so they work after
+either link. With --nonmatching, it's link7.py --nonmatching's link of the non-matching build by LINK, in
+build/link7/gta_sa_nonmatching.exe, in the object order of the matching build's layout, so a matching build (of
+either linker) has to have been made first. LINK7_BY_DEFAULT makes --link7 the default, and --ld then links with ld.
 
 --nonmatching links everything in src/, matching or not, with NONMATCHING defined, wherever it ends up, so what moves
 things around has to work: the import tables come from import libraries instead of asm/imports, the header is the linker's own, and there's nothing
@@ -189,8 +193,12 @@ _pch_lock = threading.RLock()
 # hand-written asm in src/, for the few functions that were assembly in the original, assembled as asm/ is
 ASM = ".asm"
 LINKER = "i686-w64-mingw32-ld"
-# --link7: LINK 7.0 links the matching build instead of LINKER (link_with_link7)
+# --link7: LINK 7.0 links instead of LINKER (link_with_link7, link_nonmatching_with_link7). main() sets it, so the
+# tools that link through build.py for their own trials (securom.py, make-patch.py) keep ld's link and its map
 LINK7 = False
+# the switch-over (#3736, ROADMAP.md Phase 2): True makes LINK 7.0 build.py's link, and --ld ld's again for a while;
+# ide.py follows it. It goes True once build.py --link7 matches (the function order, #3750)
+LINK7_BY_DEFAULT = False
 CODE_START = 0x401000
 LAUNCH_ATTEMPTS = 3
 LAUNCH_FAILURE = "ShellExecuteEx failed"
@@ -1343,8 +1351,25 @@ def link_with_link7(files, placed):
     import link7
 
     script = link_with_ld(files, None, placed, True, True, run=False)
+    # where ld's map would be, for the tools that read it: before the link, which reads build/obj/gta_sa.map's name
+    # for nothing (it's given script_reference), so that a failed link leaves no ld map of an earlier build behind
+    left = link7.write_layout(script, REFERENCE_LINK[:-4] + ".map")
+    if left:
+        sys.exit(f"link7.write_layout couldn't work out {left} of the script's names")
     link7.link(reference=link7.script_reference(script))
     return link7.OUTPUT, link7.OUTPUT[:-4] + ".map"
+
+
+def link_nonmatching_with_link7():
+    """--nonmatching --link7: the non-matching build linked by LINK 7.0 (link7.py --nonmatching), in the object order
+    of the matching build's layout (build/obj/gta_sa.map, ld's map or write_layout's). Returns LINK's exe."""
+    import link7
+
+    if not os.path.exists(link7.MAP):
+        sys.exit(f"{os.path.relpath(link7.MAP, ROOT)} is missing: the non-matching link by LINK takes its object order "
+                 "from the matching build's, so run tools/build.py (or build.py --link7) once first")
+    link7.link(nonmatching=True)
+    return link7.NONMATCHING_OUTPUT
 
 
 def import_libraries():
@@ -1429,15 +1454,18 @@ def main():
     global SHARED, LINK7
     # the link reads build/src and its siblings, which only this compiles into
     SHARED = True
-    LINK7 = "--link7" in sys.argv
-    if LINK7 and "--nonmatching" in sys.argv:
-        sys.exit("--link7 is the matching build's link: the non-matching one by LINK is tools/link7.py --nonmatching")
+    LINK7 = "--link7" in sys.argv or (LINK7_BY_DEFAULT and "--ld" not in sys.argv)
     if "--no-pch" in sys.argv:
         os.environ[PCH_VARIABLE] = "0"
     nonmatching = "--nonmatching" in sys.argv
     files = nonmatching_sources() if nonmatching else sources()
     if nonmatching:
         placed = read_placed(True)
+        if LINK7:
+            # LINK links the matching build's objects of asm/ (its layout's), which that build assembled, and
+            # link7.py compiles src/ for it
+            print(f"built {os.path.relpath(link_nonmatching_with_link7(), ROOT)}")
+            return
         if "--link-only" not in sys.argv:
             assemble(asm_files(files, placed))
         print(f"built {link_nonmatching(files, NONMATCHING_OUTPUT, placed)}")

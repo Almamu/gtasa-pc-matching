@@ -92,27 +92,32 @@ generated linker script, and several post-link passes. The goal is a build that 
     3. *build.py:* `--link7` (off by default) does everything as now up to the script, then links with
        `link7.link()` instead of ld and runs postlink.py's passes on LINK's exe and map (with build/src for the
        SecuROM pass's objects), for both exes, as `link7.py --matching` does, and compares them with their sha256.
-       It writes no ld map: the tools that read one need a normal build (step 4). Switching is making it the
-       default, keeping `--ld` for a while.
-    4. *The tools that read ld's map* (build/obj/gta_sa.map): try-func.py (the labels and names by address),
-       check-relocation.py, bss-order.py, data-coverage.py, link7.py's `--compare` and `--nonmatching` (the object
-       order), and ide.py (NonMatching's prerequisite). Each needs the same from `link7.script_reference` or from
-       LINK's own map (`/MAP` lists the publics by address with their objects, not the input sections), so build.py
-       should write the script's layout as a file of its own for them.
-    5. *NonMatching:* `build.py --nonmatching --link-only` links with ld, unplaced. `link7.py --nonmatching` links
-       the same objects with LINK and `--check` holds it to ld's (#3749); after the switch it's the link, its object
-       order from the matching script's layout (it can't be today's build/gta_sa.ld, which the non-matching link
-       overwrites), and `--check` goes, or compares with the last ld build.
+       Switching is making it the default: `LINK7_BY_DEFAULT = True` in build.py (sw), which ide.py follows;
+       `--ld` links with ld then.
+    4. ~~*The tools that read ld's map*~~ (sw): `build.py --link7` writes build/obj/gta_sa.map itself, the
+       script's layout as ld's map has it (`link7.write_layout`, from the script and its objects), so try-func.py,
+       check-relocation.py, bss-order.py, data-coverage.py, link7.py and ide.py read the same file after either
+       link, unchanged. On one build, every map reader of tools/ gets the same from it as from ld's map, but for
+       ld's 17 own names (`__image_base__` ...) and its 10 empty `COMMON` rows; the tools' outputs are the same.
+    5. ~~*NonMatching*~~ (sw): `build.py --nonmatching --link7` is `link7.py --nonmatching`'s link
+       (build/link7/gta_sa_nonmatching.exe), its object order from the matching build's layout map, which the
+       non-matching link doesn't overwrite, so a matching build (of either link) comes first. At the switch,
+       `link7.py --nonmatching --check` needs ld's non-matching exe (`build.py --nonmatching --ld`), or goes.
     6. *Linux and wine, Windows:* LINK.EXE runs as cl and LIB do (`vc7.run`): under wine on Linux, natively on
        Windows. Nothing new is needed; MSYS2's binutils on Windows aren't once the non-matching link is LINK's too
        (docs/decompiling.md's "On Windows, without devenv", ide.py's `LINKER` check).
     7. *CI:* the runners' deps zip (package-deps.py) has deps/vc7/BIN (LINK.EXE, MSPDB70.DLL, MSOBJ10.DLL),
        deps/vc7/LIB, the Platform SDK's and DirectX 9's libraries, the QuickTime SDK and the WMF SDK, which is all
        link7.py links with. verify.yml's and report.yml's steps don't change (`build.py`, `try-func.py --all`,
-       `build.py --nonmatching --link-only`); nix/ci-shell.nix keeps binutils until step 5.
-    8. *IDE projects:* the NMake projects run build.py, so they follow its default. ide/vs2002's gtasa project's
-       Matching becomes its native link, as Phase 3 says, with postlink.py as the post-build step. gen-ide.py writes
-       those; check-build-tools.py needs nothing new, as link7.py is one of the build's tools already.
+       `build.py --nonmatching --link-only`). Until the switch, report.yml runs `build.py --nonmatching --link7`
+       and `build.py --link-only --link7` on main after the report, allowed to fail (sw); they go at the switch.
+       nix/ci-shell.nix keeps binutils: check-relocation.py's moved link, securom.py's and make-patch.py's trial
+       links are ld's still (they link through build.py's `link_with_ld`, which `LINK7` doesn't change).
+    8. *IDE projects:* the NMake projects run build.py through ide.py, so they follow its default: with
+       `LINK7_BY_DEFAULT`, ide.py's NonMatching is `build.py --nonmatching` alone and needs no GNU ld (sw).
+       ide/vs2002's gtasa project's Matching becomes its native link, as Phase 3 says, with postlink.py as the
+       post-build step. gen-ide.py writes those; check-build-tools.py needs nothing new, as link7.py is one of the
+       build's tools already.
   - The non-matching configuration links with LINK: `tools/link7.py --nonmatching` (plain object order, nothing
     placed, no SecuROM pass, no unresolved names), and `--check` compares it with ld's non-matching exe (#3749): every
     input section the same but for pointers that moved, which is a check before each pull request (#3757).
