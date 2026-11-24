@@ -804,10 +804,13 @@ CTrain *CTrain::FindCarriage(CTrain *pEngine, UInt8 CarriageNumber)
 // compiler scores the call weighted=49 against inlT=74 and cl inlines it (and the frame grows by 4); the while gives 84.
 // The weight follows the branches ahead of the call before they're folded: an `if (true)` round it gives 67. SearchFreq
 // set ahead of CamFromTrackToCreateTrain and pTrain ahead of bAllFarAway give the original's scheduling there.
-// The named values (TimeNow, bNear, PreviousTime, PoolSize, CamToTrain, pPlayerVehicle, fTrackZLimit, the two
-// RandomDirections, NodeCoors, bTooFar, TrackCoors, ...) hold what the text would otherwise read in place: with 20 to 24
-// locals more than the bare text, the SF track's search loop keeps the y difference on the x87 stack as the original
-// does (fewer square it first and pop it). They replace FAKEMATCH #2101's 20 unused locals (pad2, 2026-11-24).
+// FAKEMATCH (#2101): a count pad spread over the body. TimeNow, PreviousTime, bNear, PoolSize, CamToTrain,
+// pPlayerVehicle, fTrackZLimit, the two RandomDirections, the two NodeCoors, the SF arm's TrackCoors, bTooFar,
+// bCloseEnough, RandomConfig, bLoaded, DistToNode, DistToLSStation, the two RandomSpeeds and fNewSpeed (21) are there
+// to be counted: with 20 to 24 locals more than the bare text, the SF track's search loop keeps the y difference on the
+// x87 stack as the original does (fewer square it first and pop it). libGTASA's DWARF has none of them, and some aren't
+// what a person would write (PoolSize only to copy into i; TimeNow and PreviousTime each used in one of the two timer
+// tests). They replaced 20 unused locals in #4067 (pad2); the tag is back after aud44's audit, 2026-11-24.
 void CTrain::DoTrainGenerationAndRemoval()
 {
     float CamFromTrackToCreateTrain, Dist;

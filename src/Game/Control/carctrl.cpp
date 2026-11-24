@@ -1718,11 +1718,13 @@ bool CCarCtrl::PickNextNodeToChaseCar(CVehicle *pVehicle, float CarX, float CarY
 // Unlike Android's: the path search starts from AutoPilot.NewNode, the lane offsets are multiplied as
 // LaneOffset * Dir and the time is CalcSpeedScaleFactor(...) * (1000 / ActualSpeed), as in PickNextNodeRandomly.
 // Dropping the unused FromNode local swaps the long-link test's x and y terms (docs/symptoms/*x-term-swap-follows*).
-// NumPathNodes, NumPathNodesLeft, NextNode, TimeToLeaveLink, bForwards, Rand, bFastLane, NewLinkLaneOffset,
-// TimeToGetToNextLink, bRegionLoaded and SpecialFunction hold values the text would otherwise read in place: without
-// them the long-link test's squared distance takes its terms in another order and other registers (TimeToLeaveLink
-// has to be a UInt32, like the timer it's compared with; an Int32 gives the other order). They replace
-// FAKEMATCH #2104's 11 unused locals and increment (pad2, 2026-11-24).
+// FAKEMATCH (#2104): a count pad spread over the body. NumPathNodes, NumPathNodesLeft, NextNode, TimeToLeaveLink,
+// bForwards, Rand, bFastLane, NewLinkLaneOffset, TimeToGetToNextLink, bRegionLoaded and SpecialFunction (11) are there
+// to be counted: without them the long-link test's squared distance takes its terms in another order and other
+// registers (TimeToLeaveLink has to be a UInt32, like the timer it's compared with; an Int32 gives the other order).
+// Each is read once where the text would read the member or call in place; libGTASA's DWARF has none of them (its
+// locals are the text's), and NumPathNodes/NumPathNodesLeft read the same member twice. They replaced 11 unused locals
+// and an increment in #4067 (pad2); the tag is back after aud44's audit, 2026-11-24.
 bool CCarCtrl::PickNextNodeToFollowPath(CVehicle *pVehicle)
 {
     Int16 Link;
