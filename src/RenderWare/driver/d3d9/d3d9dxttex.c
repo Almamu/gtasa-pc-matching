@@ -666,14 +666,15 @@ void _rwD3D9DecompressDXT5(RwInt32 width, RwInt32 height, RwUInt32 *destPixels, 
 
    Matches (r81b, 2026-11-17) with seven invented parts. The maintainer accepted the plain ones (the Unlock in both
    loops, ext, the w copy, src before dst) as class O on #3296 (2026-11-20); the copied tests reached through labels,
-   the goto to the join and w's dead initialiser stay tagged FAKEMATCH (#3039). From #3023 (rlab): the DXT1
+   the goto to the join and w's dead initialiser stayed tagged FAKEMATCH (#3039). From #3023 (rlab): the DXT1
    scan's `raster->height < 4` test copied into the arm before it, with its bodies reached through labels (#3012's
    label form); RwRasterUnlock written at the end of both block loops, which VC6 cross-jumps back into one; an `ext`
    pointer for the skip path; and the 24-bit loop's src declared before dst. Added here: the RGB cube map's R8G8B8
    arm written out in full and ending in a goto to the join, so cross-jumping keeps the X8R8G8B8 arm's copy (the
    R8G8B8 arm pushes, then jumps into the other arm's call); in the skip path, a copy `w` of levelWidth for the block
-   sizes, whose dead initialiser makes it the first-referenced symbol (VC6 orders a commutative product's operands by
-   symbol number, so both products multiply by levelHeight first); and the `levelHeight == 0` test copied into the
+   sizes, referenced first (VC6 orders a commutative product's operands by symbol number, so both products multiply
+   by levelHeight first): a dead initialiser did that, and since fmc (2026-11-24) w holds the level's width before
+   levelWidth is set from it, with the same bytes; and the `levelHeight == 0` test copied into the
    `levelWidth == 0` arm through labels, which leaves rasExt edi as in the exe. One `RwStreamSkip(stream, size)` after
    both size computations is natural: VC6 copies it into both arms, and the shared size web gives the compressed
    path's `mov ecx, edx` before the push.
@@ -1271,10 +1272,12 @@ RwD3D9RasterStreamReadDDS(RwStream *stream)
                 {
                     /* Levels the raster doesn't have are skipped */
                     RwUInt32 levelHeight, levelWidth;
-                    RwUInt32 w = 0; /* FAKEMATCH (#3039): a dead store, so w is referenced first */
+                    /* the level's width first: w is referenced ahead of levelWidth (it was a dead `w = 0` for that,
+                       FAKEMATCH #3039, until fmc, 2026-11-24) */
+                    RwUInt32 w = raster->width >> (RwUInt8)i;
                     _rwD3D9RasterExt *ext = RASTEREXTFROMRASTER(raster); /* a pointer of its own (class O, #3296) */
 
-                    levelWidth = raster->width >> (RwUInt8)i;
+                    levelWidth = w;
                     levelHeight = raster->height >> (RwUInt8)i;
 
                     if (levelWidth == 0)
