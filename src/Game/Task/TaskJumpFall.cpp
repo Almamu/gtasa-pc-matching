@@ -447,12 +447,12 @@ CTask *CTaskComplexGetUpAndStandStill::ControlSubTask(CPed *pPed)
 
 CTaskSimpleFall::CTaskSimpleFall(const AnimationId animID, const AssocGroupId animGroup, uint32 nPauseTime)
     : CTaskSimple(),
-      m_bIsFinished(false),
       m_animID(animID),
       m_animGroup(animGroup),
-      m_pAnim(NULL),
       m_nPauseLength(nPauseTime),
-      m_nPauseCountdown(nPauseTime)
+      m_nPauseCountdown(nPauseTime),
+      m_bIsFinished(false),
+      m_pAnim(NULL)
 {
 }
 
@@ -1566,14 +1566,14 @@ bool CTaskComplexFallToDeath::CalcFall(CPed *pPed, int &iFallDir, bool &bOverRai
 
 CTaskSimpleJump::CTaskSimpleJump(const bool bForceEdgeSearch)
     : CTaskSimple(),
-      m_pClimbEnt(NULL),
       m_bIsFinished(false),
+      m_pAnim(NULL),
+      m_pClimbEnt(NULL),
       m_bHasHitHead(false),
       m_bFacingWall(false),
       m_bHasPedJumped(false),
       m_bForceEdgeSearch(bForceEdgeSearch),
-      m_bUsePlayerLaunchForce(false),
-      m_pAnim(NULL)
+      m_bUsePlayerLaunchForce(false)
 {
 }
 

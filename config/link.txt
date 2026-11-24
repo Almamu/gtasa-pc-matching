@@ -23648,7 +23648,6 @@ rdata/0085a0c4_unk_85a0c4.asm
 rdata/0085a198_vt__CEventLeaderEnteredCarAsDriver.asm
 rdata/0085a1dc_7CTaskSimpleSay__6B.asm
 rdata/0085a320_unk_85a320.asm
-rdata/0085a32c.asm
 rdata/0085a334_7CTaskSimpleTogglePedThreatScanner__6B.asm
 rdata/0085a358_7CTaskComplexDiveFromAttachedEntityAndGetUp__6B.asm
 rdata/0085a384_7CEntitySeekPosCalculatorRadiusAngleOffset__6B.asm
@@ -23738,7 +23737,6 @@ rdata/00860a88_aSaUtrax_dat.asm
 rdata/00862e08_unk_862e08.asm
 rdata/00862e14_unk_862e14.asm
 rdata/00862f04_unk_862f04.asm
-rdata/00862f98_aSelected.asm
 rdata/008630dc_unk_8630dc.asm
 rdata/00863b4c_unk_863b4c.asm
 rdata/00863ba0_ZTV9CPhysical.asm
@@ -23793,7 +23791,6 @@ rdata/0086d0a0_vmt_CEvent_86D0A0.asm
 rdata/0086d120_vt__CEventPlayerCommandToGroupGather.asm
 rdata/0086d610_unk_86d610.asm
 rdata/0086d640_vt__CEventVehicleDamageWeapon.asm
-rdata/0086d9c0_unk_86d9c0.asm
 rdata/0086d9c4_vt__CTaskComplexDestroyCarArmed.asm
 rdata/0086db18_unk_86db18.asm
 rdata/0086db48_vt__CTask_86DB48.asm

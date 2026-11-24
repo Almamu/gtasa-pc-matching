@@ -67,11 +67,11 @@ CTaskSimpleGoTo::CTaskSimpleGoTo(const int iMoveState, const CVector &vTarget, c
     : CTaskSimple(),
       m_iMoveState(iMoveState),
       m_vTarget(vTarget),
-      m_fTargetRadius(fTargetRadius)
+      m_fTargetRadius(fTargetRadius),
+      m_bDoingIK(false),
+      m_bNewTarget(false),
+      m_TargetSideFlags(0)
 {
-    m_TargetSideFlags = 0;
-    m_bDoingIK = false;
-    m_bNewTarget = false;
 }
 
 CTaskSimpleGoTo::~CTaskSimpleGoTo()
@@ -136,13 +136,13 @@ void CTaskSimpleGoTo::QuitIK(CPed *pPed)
 
 CTaskSimpleGoToPoint::CTaskSimpleGoToPoint(const int iMoveState, const CVector &vTarget, const float fTargetRadius,
                                            const bool bSlowSmoothlyApproachTarget, const bool bMustOverShootTarget)
-    : CTaskSimpleGoTo(iMoveState, vTarget, fTargetRadius)
+    : CTaskSimpleGoTo(iMoveState, vTarget, fTargetRadius),
+      m_bSlowSmoothlyApproachTarget(bSlowSmoothlyApproachTarget),
+      m_bMustOverShootTarget(bMustOverShootTarget),
+      m_bAborting(false),
+      m_bSuccessful(false),
+      m_bDontCompleteThisFrame(false)
 {
-    m_bSlowSmoothlyApproachTarget = bSlowSmoothlyApproachTarget;
-    m_bAborting = false;
-    m_bSuccessful = false;
-    m_bMustOverShootTarget = bMustOverShootTarget;
-    m_bDontCompleteThisFrame = false;
 }
 
 CTaskSimpleGoToPoint::~CTaskSimpleGoToPoint()
@@ -828,12 +828,12 @@ CTaskComplexFollowPointRoute::CTaskComplexFollowPointRoute(const int iMoveState,
                                                            const float fSlowDownDistance,
                                                            const bool bMustOvershootTarget, const bool bUseBlending,
                                                            const bool bStandStillAfterMove)
-    : m_iMode(iMode),
-      m_iMoveState(iMoveState)
+    : m_iMoveState(iMoveState),
+      m_iMode(iMode),
+      m_bMustOvershootTarget(bMustOvershootTarget),
+      m_bUseBlending(bUseBlending),
+      m_bStandStillAfterMove(bStandStillAfterMove)
 {
-    m_bMustOvershootTarget = bMustOvershootTarget;
-    m_bStandStillAfterMove = bStandStillAfterMove;
-    m_bUseBlending = bUseBlending;
     if (m_bUseBlending)
     {
         m_bSlowingDown = false;
@@ -1331,14 +1331,14 @@ CTaskComplexFollowNodeRoute::CTaskComplexFollowNodeRoute(const int iMoveState, c
                                                          const bool bUseBlending)
     : m_vTarget(vTarget),
       m_iMoveState(iMoveState),
-      m_fTargetRadius(fTargetRadius),
       m_fSlowDownDistance(fSlowDownDistance),
       m_fFollowNodeThresholdHeightChange(fFollowNodeThresholdHeightChange),
-      m_iProgress(0),
-      m_iTime(iTime)
+      m_bKeepNodesHeadingAwayFromTarget(bKeepNodesHeadingAwayFromTarget),
+      m_fTargetRadius(fTargetRadius),
+      m_bUseBlending(bUseBlending),
+      m_iTime(iTime),
+      m_iProgress(0)
 {
-    m_bKeepNodesHeadingAwayFromTarget = bKeepNodesHeadingAwayFromTarget;
-    m_bUseBlending = bUseBlending;
     if (m_bUseBlending)
     {
         m_bSlowingDown = false;
@@ -2315,11 +2315,11 @@ CTaskComplexAvoidOtherPedWhileWandering::CTaskComplexAvoidOtherPedWhileWandering
       m_pOtherPed(pOtherPed),
       m_vTarget(vTarget),
       m_vDetourTarget(vTarget),
+      m_bDoingIK(false),
+      m_bWantsToQuit(false),
+      m_bMovingTarget(false),
       m_iMoveState(iMoveState)
 {
-    m_bDoingIK = false;
-    m_bWantsToQuit = false;
-    m_bMovingTarget = false;
     if (m_pOtherPed)
         REGISTER_REFERENCE(m_pOtherPed, (CEntity **)&m_pOtherPed);
 }
@@ -2629,11 +2629,11 @@ bool CTaskComplexAvoidOtherPedWhileWandering::ComputeDetourTarget(const CPed &pe
 CTaskComplexAvoidEntity::CTaskComplexAvoidEntity(const int iMoveState, CEntity *pEntity, const CVector &vTarget)
     : CTaskComplex(),
       m_pEntity(pEntity),
-      m_iMoveState(iMoveState),
       m_vTarget(vTarget),
-      m_vDetourTarget(vTarget)
+      m_vDetourTarget(vTarget),
+      m_iMoveState(iMoveState),
+      m_bDoingIK(false)
 {
-    m_bDoingIK = false;
     if (m_pEntity)
         REGISTER_REFERENCE(m_pEntity, &m_pEntity);
 }
@@ -3261,8 +3261,8 @@ CTaskSimpleSlideToCoord::CTaskSimpleSlideToCoord(const CVector &vPos, const floa
     : m_vPos(vPos),
       m_fHeading(fHeading),
       m_fSpeed(fSpeed),
-      m_bFirstTime(true),
-      m_bRunningAnim(false)
+      m_bRunningAnim(false),
+      m_bFirstTime(true)
 {
 }
 
@@ -3533,8 +3533,8 @@ CPatrolRoute CTaskComplexFollowPatrolRoute::ms_patrolRoute;
 CTaskComplexFollowPatrolRoute::CTaskComplexFollowPatrolRoute(const int iMoveState, const CPatrolRoute &route,
                                                              const int iMode, const float fTargetRadius,
                                                              const float fSlowDownDistance)
-    : m_iMode(iMode),
-      m_iMoveState(iMoveState),
+    : m_iMoveState(iMoveState),
+      m_iMode(iMode),
       m_bIsAborting(false)
 {
     m_pRoute = new CPatrolRoute;
@@ -3817,10 +3817,10 @@ CTaskComplexGotoDoorAndOpen::CTaskComplexGotoDoorAndOpen(CObject *pDoor)
 
 CTaskComplexGotoDoorAndOpen::CTaskComplexGotoDoorAndOpen(const CVector &target1, const CVector &target2)
     : m_pDoor(NULL),
-      m_target1(target1),
-      m_target2(target2),
       m_bDoor(false),
       m_bOpenedDoor(false),
+      m_target1(target1),
+      m_target2(target2),
       m_bPlayerControlDisabled(false)
 {
 }
@@ -4018,8 +4018,8 @@ CTaskSimpleSlideToCoord::CTaskSimpleSlideToCoord(const CVector &vPos, const floa
       m_vPos(vPos),
       m_fHeading(fHeading),
       m_fSpeed(fSpeed),
-      m_bFirstTime(true),
       m_bRunningAnim(true),
+      m_bFirstTime(true),
       m_iTimer(-1)
 {
 }

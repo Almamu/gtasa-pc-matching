@@ -1,5 +1,5 @@
 address,source,symbol,size,fill
-85a320,src/Game/Control/script9.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
+85a320,src/Game/Control/script9.cpp,_MAX_HORIZ_MOUSE_ACCEL,20,00
 85a334,src/Game/Control/script9.cpp,??_7CTaskSimpleTogglePedThreatScanner@@6B@,36,00
 85a358,src/Game/Control/script9.cpp,??_7CTaskComplexDiveFromAttachedEntityAndGetUp@@6B@,44,00
 85a384,src/Game/Control/script9.cpp,??_7CEntitySeekPosCalculatorRadiusAngleOffset@@6B@,4,00
