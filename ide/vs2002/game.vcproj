@@ -386,6 +386,9 @@
 				RelativePath="..\..\src\Game\Audio\AEUserRadioTrackManager.cpp">
 			</File>
 			<File
+				RelativePath="..\..\src\Game\Audio\AEUserRadioTrackManager.h">
+			</File>
+			<File
 				RelativePath="..\..\src\Game\Audio\AEVehicleAudioEntity.cpp">
 			</File>
 			<File
@@ -393,6 +396,9 @@
 			</File>
 			<File
 				RelativePath="..\..\src\Game\Audio\AEVorbisDecoder.cpp">
+			</File>
+			<File
+				RelativePath="..\..\src\Game\Audio\AEVorbisDecoder.h">
 			</File>
 			<File
 				RelativePath="..\..\src\Game\Audio\AEWaterCannonAudioEntity.cpp">
@@ -435,6 +441,9 @@
 			</File>
 			<File
 				RelativePath="..\..\src\Game\Audio\AudioFileQT.cpp">
+			</File>
+			<File
+				RelativePath="..\..\src\Game\Audio\AudioFileQT.h">
 			</File>
 			<File
 				RelativePath="..\..\src\Game\Audio\AudioTracks.h">
@@ -1294,6 +1303,9 @@
 			<Filter
 				Name="cdstream">
 				<File
+					RelativePath="..\..\src\Game\IOP\cdstream\CdStream.h">
+				</File>
+				<File
 					RelativePath="..\..\src\Game\IOP\cdstream\eecdstream_osw.cpp">
 				</File>
 			</Filter>
@@ -1929,6 +1941,9 @@
 			</File>
 			<File
 				RelativePath="..\..\src\Game\RwStuff\TexturePool.cpp">
+			</File>
+			<File
+				RelativePath="..\..\src\Game\RwStuff\TexturePool.h">
 			</File>
 			<File
 				RelativePath="..\..\src\Game\RwStuff\TxdLoad.cpp">
