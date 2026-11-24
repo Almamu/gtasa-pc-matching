@@ -1,6 +1,10 @@
 #include <new>
 // for MIN_HORIZONTAL_ACCEL: the original's file works it out at startup, before AudioEngine.h's handlingMgr.h constants (84d510)
 #include "../Core/Camera.h"
+// Android's includes too: ahead of AudioEngine.h, the header bodies they bring let the destructor come out in the
+// original's place (#3750)
+#include "AEStreamingChannel.h"
+#include "../Core/Physical.h"
 #include "AudioEngine.h"
 #include "PC/GameAudioEvents.h"
 #include "PC/SoundBankSlots.h"
