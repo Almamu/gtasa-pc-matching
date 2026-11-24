@@ -1,3 +1,5 @@
+// PedGroup.h first: its header bodies ahead of the rest free a function waiting for a precompiled inline (#3750)
+#include "../Peds/PedGroup.h"
 #include "../Peds/Ped.h"
 #include <string.h>
 #include "AEPedSpeechAudioEntity.h"
@@ -29,7 +31,6 @@
 #include "../Maths/Maths.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/PedModelInfo.h"
-#include "../Peds/PedGroup.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
 #include "../Renderer/HierarchyIds.h"

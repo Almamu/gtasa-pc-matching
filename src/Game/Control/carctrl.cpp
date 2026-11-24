@@ -1,8 +1,11 @@
+// TaskGoTo.h first gives the unit more of its own header bodies ahead of the precompiled inlines its functions wait
+// for, which puts two more of them in the original's order (#3750); player.h ahead of it keeps FindPlayerCoors's
+// symbol number where GetAIHeliToAttackPlayer needs it (#1328). Android's include list is sorted by path, so its order
+// isn't evidence
+#include "../Core/player.h"
+#include "../Task/TaskGoTo.h"
 #include "../Core/Pools.h"
 #include "carctrl.h"
-// player.h right after carctrl.h for FindPlayerCoors's symbol number (GetAIHeliToAttackPlayer, #1328); Android's
-// include list is sorted by path, so its order isn't evidence
-#include "../Core/player.h"
 #include "carai.h"
 #include "cheat.h"
 #include "gamelogic.h"
@@ -47,7 +50,6 @@
 #include "../Renderer/zonecull.h"
 #include "../RwStuff/VisibilityPlugins.h"
 #include "../Task/TaskCar.h"
-#include "../Task/TaskGoTo.h"
 #include "../Vehicles/Automobile.h"
 #include "../Vehicles/Bike.h"
 #include "../Vehicles/Bmx.h"
