@@ -936,7 +936,7 @@ CTask *CTaskComplexKillCriminal::CreateFirstSubTask(CPed *pPed)
 {
     CTask *pSubTask = NULL;
 
-    if (m_pCriminal == NULL || m_pCriminal->IsPlayer())
+    if (!m_pCriminal || m_pCriminal->IsPlayer())
         return NULL;
     if (FindPlayerPed()->GetPlayerWanted()->GetWantedLevel() != 0)
         return NULL;
@@ -994,7 +994,7 @@ CTask *CTaskComplexKillCriminal::CreateFirstSubTask(CPed *pPed)
         if (m_pCopPed->m_pMyVehicle->pDriver == pPed)
         {
             m_pCopPed->SetIAmDriver(true);
-            if (m_pCopPed->GetPartner() == NULL)
+            if (!m_pCopPed->GetPartner())
             {
                 for (int32 i = 0; i < m_pCopPed->m_pMyVehicle->m_nMaxPassengers; i++)
                 {
@@ -1060,7 +1060,7 @@ CTask *CTaskComplexKillCriminal::CreateFirstSubTask(CPed *pPed)
     }
     else
     {
-        if (m_pCopPed->GetPartner() == NULL || m_pCopPed->GetPartner()->m_nHealth <= 0.0f)
+        if (!m_pCopPed->GetPartner() || m_pCopPed->GetPartner()->m_nHealth <= 0.0f)
             m_pCopPed->SetIAmDriver(true);
         pSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT, pPed, false);
     }
@@ -1229,7 +1229,7 @@ CTask *CTaskComplexKillCriminal::CreateNextSubTask(CPed *pPed)
         break;
     case CTaskTypes::TASK_COMPLEX_LEAVE_CAR:
         if (pPed->m_pMyVehicle && !m_bCantGetInCar &&
-            (m_bIAmFinished || m_pCriminal == NULL || m_pCriminal->m_nHealth <= 0.0f ||
+            (m_bIAmFinished || !m_pCriminal || m_pCriminal->m_nHealth <= 0.0f ||
              (m_pCriminal->m_nPedFlags.bInVehicle && m_pCriminal->m_pMyVehicle) ||
              (pPed->GetPosition() - m_pCriminal->GetPosition()).MagnitudeSqr() > 625.0f))
             pSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER, pPed, false);
@@ -1569,7 +1569,7 @@ CTask *CTaskComplexKillCriminal::ControlSubTask(CPed *pPed)
 CTask *CTaskComplexCopInCar::CreateFirstSubTask(CPed *pPed)
 {
     pPed->GetPedIntelligence()->SetPedDecisionMakerType(6);
-    if (m_pColleague == NULL)
+    if (!m_pColleague)
         m_bIsDriver = true;
     if (m_bIsDriver)
         return CreateSubTask(CTaskTypes::TASK_SIMPLE_CAR_DRIVE, pPed);

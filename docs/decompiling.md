@@ -3794,6 +3794,19 @@ place, the units Timer.h out gives, with no `.bss` symbol moved
 ([symptom](symptoms/2026-11-23-0222-a-precompiled-inline-reaches-the-back-end-once-the-unit-has-compiled-as-much-as-comes-before-it-in-the-header.md)).
 So for a function held back by a precompiled inline, look for what the original's unit had ahead of it, not at the list.
 
+**The list's order is the other lever** (ord2, journal 2026-11-24-*-ord2-*). The `.bss` says which headers were in
+it, not in what order, and the order decides how much IL is ahead of each inline. Measured by precompiling one header at
+a time (`GTASA_PCH_FILE`) for a few units with waits (player.cpp, Matrix.cpp, Collision.cpp): no precompiled header
+gives player.cpp 1 out of place, the list 12. Each class header alone gives no wait; `<math.h>` alone does (through
+rwplcore.h, so TxdStore.h and tag.h alone do), and Maths.h precompiled with it lifts it; matrix.h alone gives none,
+but after Streaming.h and AnimManager.h (where specialfx.h brought it in, the 10th header) it gives player.cpp's 12.
+With matrix.h moved just ahead of TxdStore.h, whole-game sweeps with each worse unit's `reorder.py --dry-run` came to
+519 against 552; earlier (first, or after Timer.h, Clock.h or FileMgr.h) or with Quaternion.h, Rect.h or Vector2D.h
+moved up with it, or with all the maths headers first, worse. Timer.h last is 45 worse (TaskBasic.cpp, TaskCar.cpp,
+messages.cpp), so its accessors being first is evidenced too. Moving a header within the list keeps every unit's
+symbol count, and here every count-fragile function still matches at a shift of 0 (`count-windows.py`), so nothing
+was paid.
+
 ## Inline copies and function order
 
 The out-of-line copies cl emits of inline functions sit ahead of each file's own functions, so they say which file a
@@ -3879,7 +3892,7 @@ sources that make cl emit what the original's did, in its order. Today's sources
   8a1db4), the delay-load tables and the import directory (8a2004), which is LINK's grouping (its map lists `.idata$5`,
   `.rdata`, `.rdata$r`, `.rtc$*`, `.xdata$x`, `.didat$*`, `.idata$2-6`). `.data` is `.CRT$X*`, `.data` and `.bss`
   merged at its end (8e3ee0), with C's commons at the end of `.bss` (RenderWare's from c9bc40; LINK puts them there too,
-  in another order).
+  in the original's order since bapipe.c's `_rxPipelineGlobalsOffset` is one, as the original's was: lnk7, #3736).
 - *Sections.* LINK orders output sections by their first object, code first: .text, _rwcseg, .rdata, .data, _TEXT_HA,
   _rwdseg, .rsrc comes out as the original's once HASP4's `_TEXT_HA` object is ahead of RenderWare's `baprocfp.asm`.
 - *`/OPT:NOREF`.* Game functions nothing calls are there (the unreferenced stubs), and LINK 7.0's `/OPT:REF` removes
@@ -4025,6 +4038,58 @@ What's left, by kind, with the first of each:
   which LINK keeps. The rows are AEUserRadioTrackManager.cpp's since lnk5's pull request.
 - *.rdata, a GUID from a library*: GUID_NULL, which asm/rdata/00859150 has and LINK takes from Uuid.lib's
   `cguid_i.obj` too (16 bytes more, at 88819c).
+
+**The whole image, end to end** (lnk7, #3736, 2026-11-24 on 11a01b0b7 with lnk7's `.bss` pull requests, #4014 and #4016;
+[journal](journal/2026-11-24-0230-lnk7-the-whole-image-end-to-end-under-link-70.md)). `--emulate-copies` (with
+`--emulate-order`) also leaves out the copies of inlines the original has nowhere, marked `IMAGE_SCN_LNK_REMOVE`, as
+`--emulate-order` stands in for the function order, and `--emulate-order` gives a copy's funclets and EH table the
+original's place too (they're associative to their function, so LINK takes them with the copy it keeps). `--compare`
+then also lists every drift point by name (commons too) and compares the whole file after every one of postlink.py's
+passes, the header's too (build/link7/gta_sa_full.exe):
+
+| | after every pass, function order and the two copies emulated |
+|-|-|
+| file length, section table, headers | the original's |
+| LINK's import and delay-load tables | where the game's headers point; its IAT directory counts the last zero (0x37c, the game's 0x378), which the header pass gives the game's |
+| IAT, delay names and SecuROM passes | the dump's IAT applies; 2 padding bytes; 204 of 204 functions rewritten |
+| `.text` | the original's to 8370d0 (LIBCMT's mbtoupr.obj, 2 early), then the last thunks; the funclets 0x10 early |
+| `.rdata`, `.data` | every input the original's, pointers aside (the EH tables' to the funclets, `.CRT$X*`'s to the initialisers) |
+| `.bss` | the original's but for fluff.cpp's -8 (c6e988) and asm/'s event.cpp data (c8cdbc -0xc, protCheck.cpp +0x10 after it) |
+| `_rwcseg`, `_TEXT_HA`, `_rwdseg`, `.rsrc` | the original's |
+| `.reloc`, TLS, load configuration, debug | none, as the original's |
+
+**What's left before link7.py can replace ld** for the matching build, as of then: the function order (#3750); the
+two copies (`ScaleAllForced`, #2781; `rwD3D9RasterGetTopRaster`, #2892); LIBCMT's 2 bytes at 8370ce (`cc cc` between
+strupr.obj's code and mbtoupr.obj's in the original, where deps/vc7's LIBCMT.LIB has both 1-aligned: everything after
+in `.text`, the funclets, the initialisers and the pointers to them follow); fluff.cpp's 8 unread bytes at c6e980 and
+event.cpp's `.bss` from source (docs/data-left.md; the original's section starts at c8cdb8, where Android's 20-byte
+`LastFiveKeyPresses` fits); and a link mode that links the real objects, runs postlink.py and checks the hash.
+
+**Since then (2026-11-24, lnk8):**
+- *The link mode* is `link7.py --matching`: the real objects, no `--emulate-*`, then postlink.py's passes as build.py
+  runs them, for both exes (build/link7/gta_sa_original.exe and gta_sa_patched.exe), each held to its sha256. It prints
+  `matches` and exits 0 only when both are. build.py's two builds place the same functions, so one LINK link serves
+  both. ld stays build.py's link; switching is the maintainer's. Today it doesn't match (the function order first).
+- *LIBCMT's 2 bytes are still unexplained by anything in deps/.* LINK honours an empty section's alignment: an
+  OLDNAMES.LIB member's `.text` (size 0, no alignment bits, so 16) between two 1-aligned sections pads to 16 (a
+  three-object test link). That is where the original's 6 `cc` after setmode.obj's code (836aea-836af0) come from:
+  the OLDNAMES members for `stricmp`..`strupr` load there, between LIBCMT's two passes (`/VERBOSE`). The second pass
+  loads strlwr, getcwd, chdir, strupr and mbtoupr (chdir's `__mbctoupper`) in one search, then KERNEL32's
+  GetCurrentDirectoryA and SetCurrentDirectoryA thunks, which the original has right after mbtoupr.obj, so nothing
+  from another library sits between strupr.obj and mbtoupr.obj. In LIBCMT only huge.obj (an empty 4-aligned `.text`) and
+  atlssup.obj (16) could. But huge.obj's `.data` (`__HUGE`, 8e39b0) is among the first pass's, and nothing references
+  atlssup.obj's `__tls_array`. mbtoupr.obj's `.text` is 1-aligned in LIBC, LIBCMT and MSVCRT (9466), and nothing else
+  on the machine defines `__mbctoupper` (the installer's ATLMINCRT.LIB and SDKNAMES.LIB don't; neither does
+  QuickTime's library). What fits is a mbtoupr.obj whose `.text` is 4- to 16-aligned: another build of the member
+  than the VS.NET 2002 installer's.
+- *event.cpp's `.bss`* can't come from source yet. Under the precompiled header, cl orders its six header constants
+  MIN, 1_50, 100_3_6, GA, G_fGravity, GV. The original's GA, MIN, 1_50, 100_3_6, GV, G_fGravity is what event.cpp
+  gives without it (crS, docs/symptoms/2026-11-21-0831), and the build has no per-file setting for that.
+  `LastFiveKeyPresses` alone can't move either: it would share event.obj's one `.bss` section with the constants.
+- *LNK4078 on replay.obj* (`multiple '.text'/'.debug' sections found with different attributes`) is `--emulate-copies`'
+  own: it marks `ScaleAllForced`'s COMDAT and its associative `.debug$F` `IMAGE_SCN_LNK_REMOVE` (0x800), so their
+  flags differ from the object's other `.text` and `.debug$F`. The real objects' flags all agree, a plain link and
+  `--matching` print no LNK4078, and the original's replay.obj had no such copy to warn about.
 
 **What stops LINK, by kind:**
 

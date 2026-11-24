@@ -11,14 +11,6 @@ bool CAccident::IsFree() const
     return m_pInjuredPed && !m_bBeingDealtWith && !m_bHealed && !m_pInjuredPed->m_nPhysicalFlags.bIsInWater;
 }
 
-CAccidentManager *GetAccidentManager()
-{
-    static CAccidentManager *spAccidentManager = NULL;
-    if (!spAccidentManager)
-        spAccidentManager = new CAccidentManager;
-    return spAccidentManager;
-}
-
 CAccidentManager::CAccidentManager()
 {
     for (int i = 0; i < MAX_NUM_ACCIDENTS; i++)
@@ -70,6 +62,14 @@ int CAccidentManager::ComputeNoOfFreeAccidents() const
             iNoOfFreeAccidents++;
     }
     return iNoOfFreeAccidents;
+}
+
+CAccidentManager *GetAccidentManager()
+{
+    static CAccidentManager *spAccidentManager = NULL;
+    if (!spAccidentManager)
+        spAccidentManager = new CAccidentManager;
+    return spAccidentManager;
 }
 
 CAccident *CAccidentManager::GetNearestFreeAccident(const CVector &vPos, bool bCorpseMustHaveHead)

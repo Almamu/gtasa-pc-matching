@@ -834,7 +834,7 @@ bool CConversations::IsConversationAtNode(char *pName, CPed *pPed)
         return false;
 
     MakeUpperCase(pName);
-    return strcmp(pName, m_aNodes[pConv->m_CurrentNode].m_Name) == 0;
+    return !strcmp(pName, m_aNodes[pConv->m_CurrentNode].m_Name);
 }
 
 // the bytes are right but for the padding, 3 nops in the original where cl gives lea ecx, [ecx]
@@ -855,6 +855,9 @@ bool CConversationForPed::IsPlayerInPositionForConversation(bool bRandomConversa
 
     if (Dist > 4.0f)
         return false;
+    // FAKEMATCH (#3818): libGTASA's DWARF has DotPr at function scope, with no block, and its rows put every test
+    // after it one tab shallower than this arm (Android's flat form, no else). An exact r15c splice of the flat form
+    // reproduces the scope and 27 more columns, but cl 13 then lays out the Dist test differently (133 bytes differ).
     else
     {
         float DotPr = DotProduct(FindPlayerPed()->GetMatrix().GetForward(), m_pPed->GetMatrix().GetForward());

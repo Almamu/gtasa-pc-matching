@@ -50,7 +50,7 @@ What cl 13 (C1XX 13.00.9466) charges, in symbol numbers:
 | **first inline constructor body of a class whose destructor is virtual** | **+6** (its first parameter free) when that destructor is the implicit inherited one, +4 when it's declared without a body |
 | destructor body in the class | its declaration + 2, + 4 if virtual |
 | member function returning a class by value | +1 (a free function: 0) |
-| in a body | local 1, static local 2 (+3 of a class with a constructor), string literal 1 the first time the unit has it, `if` 1, `else` 1, `while`/`do` 3, `for` 3 (+1 a declared counter), `switch` 2 + 2 per case, `goto` 1, label **1**, cast 1, `sizeof` 1, `new` 4 of a class with a constructor (2 otherwise), `delete` 2. Calls, `return`, `?:`, float literals and bare blocks are free |
+| in a body | local 1, static local 2 (+3 of a class with a constructor), string literal 1 the first time the unit has it, `if` 1, `else` 1, `while`/`do` 3, `for` 3 (+1 a declared counter), `switch` 2 + 2 per case, `goto` 1, label **1**, cast 1 (each C-style or named cast, wherever it's parsed; a functional `T(x)` 0: [11-23-2320](2026-11-23-2320-every-c-style-or-named-cast-costs-its-unit-one-symbol-wherever-its-parsed-a-functional-cast-costs-none-and-libgtasas-conversion-column-shows-whether-the-cast-was-written.md)), `sizeof` 1, `new` 4 of a class with a constructor (2 otherwise), `delete` 2. Calls, `return`, `?:`, float literals and bare blocks are free |
 | global of a class with a constructor | 1 + 3 (+2 with a destructor, +1 an array) |
 | class template | 3 + 1 per member or member function (its bodies aren't parsed: a body costs 1 + parameters); a function template 1 + parameters |
 

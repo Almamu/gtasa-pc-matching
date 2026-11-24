@@ -576,6 +576,22 @@ void CTheScripts::AddToListOfConnectedLodObjects(CObject *pObject1, CObject *pOb
     }
 }
 
+// cmp [edx + eax], cl where cl has [eax + edx]: a base and index the copy protection turned round
+// PC tests neither object and returns nothing, where Android returns whether both exist
+void CTheScripts::ScriptConnectLodsFunction(Int32 ObjectId1, Int32 ObjectId2)
+{
+    CObject *pObj, *pSecondObj;
+
+    pObj = CPools::GetObjectPool().GetAt(ObjectId1);
+    pSecondObj = CPools::GetObjectPool().GetAt(ObjectId2);
+
+    pObj->SetLod(pSecondObj);
+    pSecondObj->AddLodChild();
+    CWorld::Remove(pSecondObj);
+    pSecondObj->SetupBigBuilding();
+    CWorld::Add(pSecondObj);
+}
+
 // Android's, with PC's differences: the compare flags of 2116 to 2119, 2138, 2145, 2151, 2170 and 2199 are cleared
 // first and set when true; 2161 and 2162 leave the parameter count alone for any other command; 2111 copies the up
 // vector, 2115 reads the variable's address before the copy, 2173's sequence defaults to -1, and 2187 divides by a
@@ -2513,20 +2529,4 @@ Int8 CRunningScript::ProcessCommands2000To2099(Int32 CurrCommand)
         return 0;
     }
     return -1;
-}
-
-// cmp [edx + eax], cl where cl has [eax + edx]: a base and index the copy protection turned round
-// PC tests neither object and returns nothing, where Android returns whether both exist
-void CTheScripts::ScriptConnectLodsFunction(Int32 ObjectId1, Int32 ObjectId2)
-{
-    CObject *pObj, *pSecondObj;
-
-    pObj = CPools::GetObjectPool().GetAt(ObjectId1);
-    pSecondObj = CPools::GetObjectPool().GetAt(ObjectId2);
-
-    pObj->SetLod(pSecondObj);
-    pSecondObj->AddLodChild();
-    CWorld::Remove(pSecondObj);
-    pSecondObj->SetupBigBuilding();
-    CWorld::Add(pSecondObj);
 }

@@ -862,7 +862,7 @@ CPedAttractor::CPedAttractor(C2dEffect *pEffect, CEntity *pEntity, const int iMo
 CPedAttractorManager *GetPedAttractorManager()
 {
     static CPedAttractorManager *p = NULL;
-    if (p == NULL)
+    if (!p)
     {
         p = new CPedAttractorManager;
     }

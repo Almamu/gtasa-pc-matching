@@ -1515,7 +1515,7 @@ Bool8 CAEVehicleAudioEntity::JustFinishedAccelerationLoop()
         return false;
     }
 
-    if (m_EngineSounds[AE_SOUND_PLAYER_AC].SoundPtr == NULL)
+    if (!m_EngineSounds[AE_SOUND_PLAYER_AC].SoundPtr)
     {
         return false;
     }
