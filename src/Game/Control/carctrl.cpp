@@ -6203,19 +6203,18 @@ void CCarCtrl::GenerateEmergencyServicesCar()
 // makes the function 3 bytes shorter, which also merges the two epilogues' tails differently.
 bool CCarCtrl::ScriptGenerateOneEmergencyServicesCar(UInt32 ModelIndex, CVector TargetCoors)
 {
-    if (CStreaming::HasModelLoaded(ModelIndex))
-    {
-        CAutomobile *pNewCar = GenerateOneEmergencyServicesCar(ModelIndex, TargetCoors);
+    if (!CStreaming::HasModelLoaded(ModelIndex))
+        return false;
+    CAutomobile *pNewCar = GenerateOneEmergencyServicesCar(ModelIndex, TargetCoors);
 
-        if (pNewCar)
-        {
-            pNewCar->AutoPilot.TargetCoors = TargetCoors;
-            if (JoinCarWithRoadSystemGotoCoors(pNewCar, TargetCoors, false, false))
-                pNewCar->AutoPilot.Mission = CAutoPilot::MISSION_GOTOCOORDINATES_STRAIGHTLINE;
-            else
-                pNewCar->AutoPilot.Mission = CAutoPilot::MISSION_GOTOCOORDINATES;
-            return true;
-        }
+    if (pNewCar)
+    {
+        pNewCar->AutoPilot.TargetCoors = TargetCoors;
+        if (JoinCarWithRoadSystemGotoCoors(pNewCar, TargetCoors, false, false))
+            pNewCar->AutoPilot.Mission = CAutoPilot::MISSION_GOTOCOORDINATES_STRAIGHTLINE;
+        else
+            pNewCar->AutoPilot.Mission = CAutoPilot::MISSION_GOTOCOORDINATES;
+        return true;
     }
     return false;
 }

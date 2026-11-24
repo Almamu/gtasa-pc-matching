@@ -1499,14 +1499,20 @@ CTask *CTaskComplexEnterCarAsPassengerTimed::CreateNextSubTask(CPed *pPed)
 
 CTask *CTaskComplexEnterCarAsPassengerTimed::CreateFirstSubTask(CPed *pPed)
 {
+    // libGTASA's DWARF has pTask in a block, and its m_iTime test is a depth deeper than the vehicle test (Android
+    // wraps the body in `if (m_pTargetVehicle)`). cl 13 needs the NULL return first, which this else arm gives with the
+    // same block (an exact r15c splice gives libGTASA's scopes and bytes; Android's wrapping if moves the return)
     if (!m_pTargetVehicle)
         return NULL;
-    if (m_iTime >= 0)
-        m_timer.Set(CTimer::GetTimeInMilliseconds(), m_iTime);
-    CTaskComplexEnterCarAsPassenger *pTask =
-        new CTaskComplexEnterCarAsPassenger(m_pTargetVehicle, m_iTargetSeat, m_bCarryOnAfterFallingOff);
-    pTask->SetMoveState(m_iMoveState);
-    return pTask;
+    else
+    {
+        if (m_iTime >= 0)
+            m_timer.Set(CTimer::GetTimeInMilliseconds(), m_iTime);
+        CTaskComplexEnterCarAsPassenger *pTask =
+            new CTaskComplexEnterCarAsPassenger(m_pTargetVehicle, m_iTargetSeat, m_bCarryOnAfterFallingOff);
+        pTask->SetMoveState(m_iMoveState);
+        return pTask;
+    }
 }
 
 CTask *CTaskComplexEnterCarAsPassengerTimed::ControlSubTask(CPed *pPed)

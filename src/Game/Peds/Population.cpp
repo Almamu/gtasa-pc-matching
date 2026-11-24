@@ -1602,14 +1602,14 @@ void CPopulation::CreateWaitingCoppers(CVector SpawnCoors, float SpawnOrientatio
 
 void CPopulation::PlaceMallPedsAsStationaryGroup(const CVector &vCentrePos, const Int32 iPedGroup)
 {
-    if (CGame::currArea == AREA_MALL)
-    {
+    if (CGame::currArea != AREA_MALL)
+        return;
+
     const int iOccupation = ChooseCivilianOccupation(false, false, -1, -1, -1, false, true, false, NULL);
     const ePedType pedType = ((CPedModelInfo *)CModelInfo::GetModelInfo(iOccupation))->GetDefaultPedType();
     const int iGangSize = CPedGroupPlacer::ComputeRandomisedGangSize();
     CPedGroupPlacer groupPlacer;
     groupPlacer.PlaceGroup(pedType, iGangSize, vCentrePos, 2);
-    }
 }
 
 float CPopulation::FindDistanceToNearestPedOfType(ePedType PedType, CVector TestCoors)
