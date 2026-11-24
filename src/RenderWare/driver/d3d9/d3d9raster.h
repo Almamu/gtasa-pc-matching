@@ -73,3 +73,30 @@ RwBool _rwD3D9CheckValidTextureFormat(D3DFORMAT format);
 /* Only RwD3D9RasterStreamReadDDS's draft calls it so far */
 RwBool _rwD3D9CheckValidCubeTextureFormat(D3DFORMAT format);
 #endif
+
+/* functions (defined in d3d9raster.c, the game's copy in Game/RwStuff) that other files use, not in the SDK's headers */
+void _rwD3D9ResourceEntryInstanceDataDestroy(RwResEntry *repEntry);
+RwBool _rwD3D9TextureHasAlpha(const RwTexture *texture);
+void _rwD3D9RasterClose(void);
+RwBool _rwD3D9RasterDestroy(void *unused1, void *rasterIn, RwInt32 unused3);
+RwBool _rwD3D9RasterCreate(void *unused1, void *rasterIn, RwInt32 flags);
+RwBool _rwD3D9TextureSetRaster(void *textureIn, void *rasterIn, RwInt32 unused3);
+RwBool _rwD3D9RasterLock(void *pixelsIn, void *rasterIn, RwInt32 accessMode);
+RwBool _rwD3D9RasterUnlock(void *unused1, void *rasterIn, RwInt32 unused3);
+RwBool _rwD3D9RasterLockPalette(void *paletteInOut, void *rasterIn, RwInt32 accessMode);
+RwBool _rwD3D9RasterUnlockPalette(void *unused1, void *rasterIn, RwInt32 unused3);
+RwBool _rwD3D9RasterClear(void *unused1, void *unused2, RwInt32 packedColor);
+RwBool _rwD3D9RasterClearRect(void *unused1, void *rectIn, RwInt32 packedColor);
+RwBool _rwD3D9RasterRender(void *rasterIn, void *rectIn, RwInt32 flags);
+RwBool _rwD3D9RasterRenderScaled(void *rasterIn, void *rectIn, RwInt32 flags);
+RwBool _rwD3D9RasterRenderFast(void *rasterIn, void *rectIn, RwInt32 flags);
+RwBool _rwD3D9SetRasterContext(void *out, void *rasterIn, RwInt32 flags);
+RwBool _rwD3D9RasterSubRaster(void *rasterIn, void *parentRasterIn, RwInt32 unused3);
+RwBool _rwD3D9RasterGetMipLevels(void *out, void *rasterIn, RwInt32 unused3);
+void _rwD3D9RasterOpen(void);
+void _rxD3D9VideoMemoryRasterListRelease(void);
+RwBool _rxD3D9VideoMemoryRasterListRestore(void);
+RwBool _rwD3D9RasterPluginAttach(void);
+RwBool _rwD3D9RasterIsCubeRaster(const RwRaster *raster);
+RwBool _rwD3D9CheckAutoMipmapGenTextureFormat(D3DFORMAT format);
+RwBool _rwD3D9CheckAutoMipmapGenCubeTextureFormat(D3DFORMAT format);

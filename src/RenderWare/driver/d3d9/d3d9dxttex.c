@@ -42,9 +42,8 @@ static const char rcsid[] = "@@@@(#)$Id: //RenderWare/RW36Active/rwsdk/driver/d3
    decoding: per 4x4 block, two 565 end colours and 2-bit indices, with DXT3's explicit and DXT5's interpolated alpha
    blocks before them */
 
-/* osintf.c and baimage.c */
-RwBool _rwpathisabsolute(const RwChar *path);
-RwChar *RwImageGetPath(void);
+/* osintf.c's (baimage.c's RwImageGetPath is the SDK's rwcore.h's) */
+#include "../../src/os/win/osintf.h"
 
 /* A DXT colour block: two 565 end colours and 2-bit indices, four to a row */
 typedef struct DXTColBlock DXTColBlock;

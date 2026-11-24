@@ -17,11 +17,6 @@ static const char rcsid[] = "@@@@(#)$Id: //RenderWare/dev/rwsdk/world/pipe/p2/d3
    it for _MSC_VER >= 1300, so it's spelled out for VC6, which then gives every function that writes one, or keeps its
    address, an ebp frame, as the original has */
 
-/* the device's view and projection matrices, and their product once it's been worked out (d3d9device.c) */
-extern D3DMATRIX _RwD3D9D3D9ViewTransform;
-extern D3DMATRIX _RwD3D9D3D9ProjTransform;
-extern const D3DMATRIX *_RwD3D9ActiveViewProjTransform;
-
 /* The identity, with RenderWare's flags in _14 and 1.0f in _44. 16-byte aligned: the SDK object and the exe have it
    at .rdata+0x60, after the RCS id's 0x53 bytes */
 static const __declspec(align(16)) RwMatrix D3D9IdentityMatrix = {

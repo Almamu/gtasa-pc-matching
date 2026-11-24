@@ -22,9 +22,6 @@ struct _rpD3D9LightData
 
 #define D3D9LIGHTS_MEMHINT (rwMEMHINTFLAG_RESIZABLE | rwMEMHINTDUR_EVENT | rwID_WORLDPIPEMODULE)
 
-/* The ambient light, summed from the world's ambient lights (an extern of the SDK object's, defined in d3d9device.c) */
-extern RwRGBAReal AmbientSaturated;
-
 static D3DLIGHT9 PointLight;
 static D3DLIGHT9 DirectionalLight;
 /* Set to 0: the original's .bss has these after the two lights, in this order (c926b0-c926dc), which VC6 gives only

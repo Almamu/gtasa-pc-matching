@@ -1,6 +1,6 @@
 #include <rwcore.h>
 
-extern RxHeap *_rxHeapGlobal; /* p2core.c */
+#include "p2core.h"
 
 /* The file's common, a global with no value, which the linker lays out after every file's .bss (c9bc40) */
 RxExecutionContext _rxExecCtxGlobal;

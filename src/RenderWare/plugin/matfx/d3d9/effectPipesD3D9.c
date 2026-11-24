@@ -9,15 +9,8 @@
    counterpart, with the same entry points: the names here are the SDK object's symbols, and the bodies come from the
    asm */
 
-/* The D3D9 driver's render state cache (d3d9rendst.c) */
-void _rwD3D9RenderStateVertexAlphaEnable(RwBool enable);
-RwBool _rwD3D9RenderStateIsVertexAlphaEnable(void);
-void _rwD3D9RenderStateSrcBlend(RwBlendFunction srcBlend);
-void _rwD3D9RenderStateDestBlend(RwBlendFunction dstBlend);
-
-/* The D3D9 driver's rasters and textures (d3d9raster.c, d3d9texdic.c) */
-RwBool _rwD3D9RasterIsCubeRaster(const RwRaster *raster);
-RwBool _rwD3D9TextureHasAlpha(const RwTexture *texture);
+/* The D3D9 driver's rasters and textures (d3d9raster.c, which reads d3d9rendst.h's render state cache) */
+#include "../../../driver/d3d9/d3d9raster.h"
 
 /* The pixel shaders' byte code */
 const DWORD dwBumpMapPixelShader[] = {
@@ -230,9 +223,6 @@ void _rwD3D9AtomicMatFXRenderCallback(RwResEntry *repEntry, void *object, RwUInt
 static RwBool D3D9AtomicMatFXInstanceCallback(void *object, RxD3D9ResEntryHeader *resEntryHeader, RwBool reinstance);
 static RwBool D3D9WorldSectorMatFXInstanceCallback(void *object, RxD3D9ResEntryHeader *resEntryHeader,
                                                    RwBool reinstance);
-
-/* The D3D9 driver's vertex shaders (d3d9vertexshader.c) */
-void *_rpD3D9GetVertexShader(const _rpD3D9VertexShaderDescriptor *desc, _rpD3D9VertexShaderDispatchDescriptor *dispatch);
 
 /* Sets a texture stage's transform to a UV animation's matrix */
 static void ApplyAnimTextureMatrix(RwUInt32 stage, const RwMatrix *matrix)

@@ -18,9 +18,9 @@
 #include <initguid.h>
 #include "../../../deps/dx90bsdk/sdk/Include/d3dx9.h"
 
-// RenderWare's D3D9 driver, not in the SDK's headers (_rwD3D9LightDirectionalEnable is the SDK's rpworld.h's)
-extern "C" void _rwD3D9RenderStateVertexAlphaEnable(RwBool enable);
-extern "C" RwRGBAReal AmbientSaturated;
+// RenderWare's D3D9 driver, not in the SDK's headers (_rwD3D9LightDirectionalEnable is the SDK's rpworld.h's): its
+// render state cache, and AmbientSaturated (d3d9device.h, which d3d9rendst.h reads)
+#include "../../../RenderWare/driver/d3d9/d3d9rendst.h"
 
 // name ours, not the original's (unconfirmed): the geometry's day and night colour tables
 #define DNGEOMEXTENSION(_geometry) \

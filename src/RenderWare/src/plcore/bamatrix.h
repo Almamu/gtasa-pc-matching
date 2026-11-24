@@ -11,3 +11,6 @@ struct rwMatrixGlobals
     rwMatrixMultFn multMatrix;
     RwMatrixTolerance tolerance;
 };
+
+/* functions (defined in bamatrix.c) that other files use, not in the SDK's headers */
+RwBool _rwMatrixSetMultFn(rwMatrixMultFn multMat);

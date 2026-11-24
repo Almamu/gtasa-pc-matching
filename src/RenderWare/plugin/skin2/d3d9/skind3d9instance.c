@@ -13,11 +13,9 @@
    game's bytes). Android's driver is OpenGL, so only the names come from it and the SDK object, and the bodies come from
    the asm */
 
-/* D3D9pipe.c's */
-void _rwD3D9ResourceEntryInstanceDataDestroy(RwResEntry *repEntry);
-void _rwD3D9MeshGetNumVerticesMinIndex(const RxVertexIndex *indices, RwUInt32 numIndices, RwUInt32 *numVertices,
-                                       RwUInt32 *minVertex);
-void _rwD3D9SortTriListIndices(RxVertexIndex *indices, RwUInt32 numIndices);
+/* d3d9raster.c's (the game's copy) and D3D9pipe.c's */
+#include "../../../driver/d3d9/d3d9raster.h"
+#include "../../../driver/d3d9/D3D9pipe.h"
 
 /* RenderWare's primitive types (RwPrimitiveType) as D3D's */
 static const D3DPRIMITIVETYPE _RwD3D9PrimConvTable[] = {

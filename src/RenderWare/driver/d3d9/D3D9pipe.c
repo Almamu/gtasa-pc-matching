@@ -22,12 +22,8 @@ static const D3DPRIMITIVETYPE _RwD3D9PrimConvTable[] = {
     D3DPT_POINTLIST,
 };
 
-/* The game's own version, in game code at 4c9990 */
-void _rwD3D9ResourceEntryInstanceDataDestroy(RwResEntry *repEntry);
-
-void _rwD3D9RenderStateVertexAlphaEnable(RwBool enable);
-RwBool _rwD3D9RenderStateIsVertexAlphaEnable(void);
-RwBool _rwD3D9TextureHasAlpha(const RwTexture *texture);
+/* d3d9raster.c's: the game's own copy (_rwD3D9ResourceEntryInstanceDataDestroy is game code, at 4c9990) */
+#include "d3d9raster.h"
 
 /* index is an RxVertexIndex: its zero extension at each use is the original's mov ax / and eax, 0FFFFh in the loop */
 void

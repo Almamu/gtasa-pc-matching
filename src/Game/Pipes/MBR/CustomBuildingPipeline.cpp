@@ -9,7 +9,7 @@
 #include "../../../deps/dx90bsdk/sdk/Include/d3d9.h"
 
 // RenderWare's D3D9 driver; not in the SDK's headers
-extern "C" void _rwD3D9RenderStateVertexAlphaEnable(RwBool enable);
+#include "../../../RenderWare/driver/d3d9/d3d9rendst.h"
 
 RxPipeline *CCustomBuildingPipeline::ObjPipeline;
 

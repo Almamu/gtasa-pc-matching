@@ -9,7 +9,7 @@
 #include "skind3d9.h"
 
 /* x86matbl.obj */
-RwMatrix *_rpSkinPrepareAtomicMatrix(RpAtomic *atomic, RpSkin *skin, RpHAnimHierarchy *hierarchy);
+#include "x86matbl.h"
 
 /* still in asm here */
 void _rwD3D9MatrixMultiplyTranspose(D3DMATRIX *dstMat, const RwMatrix *matA, const RwMatrix *matB);

@@ -5,10 +5,7 @@ static const char rcsid[] = "@@@@(#)$Id: //RenderWare/dev/rwsdk/src/pipe/p2/d3d9
 
 /* D3D9's counterparts of Android's OpenGL nodes and Im3D render setup. The names are the ones the SDK's own im3dpipe.obj
  * (rwcore.lib) calls at these places: they're still placeholders in asm (sub_80e990, sub_80e9a0, sub_80dfb0) */
-RxNodeDefinition *RxNodeDefinitionGetD3D9ImmInstance(void);
-RxNodeDefinition *RxNodeDefinitionGetD3D9SubmitNoLight(void);
-RwBool _rwD3D9Im3DRenderOpen(void);
-void _rwD3D9Im3DRenderClose(void);
+#include "../../../../driver/d3d9/nodeD3D9SubmitNoLight.h"
 
 RwBool _rwIm3DCreatePlatformTransformPipeline(RxPipeline **globalPipe)
 {

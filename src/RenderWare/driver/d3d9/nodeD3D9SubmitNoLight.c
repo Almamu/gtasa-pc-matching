@@ -11,8 +11,6 @@ static const char rcsid[] = "@@@@(#)$Id: //RenderWare/dev/rwsdk/src/pipe/p2/d3d9
    9044, which has the same bytes as the game). Android's driver is OpenGL, so only RenderWare's names carry over: the
    names here are the SDK object's symbols, and the bodies come from the asm */
 
-void _rwD3D9RenderStateVertexAlphaEnable(RwBool enable);
-
 /* RenderWare's primitive types (RwPrimitiveType) as D3D's */
 static const D3DPRIMITIVETYPE _RwD3D9PrimConv[] = {
     (D3DPRIMITIVETYPE)0, /* rwPRIMTYPENAPRIMTYPE */

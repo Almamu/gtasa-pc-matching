@@ -11,9 +11,9 @@ static const char rcsid[] = "@@@@(#)$Id: //RenderWare/RW36Active/rwsdk/world/pip
    come from the asm. The SDK's headers don't have the dynamic geometry list's entry, so its type's name is ours */
 
 /* defined in the D3D9 driver */
-extern RwBool _rpD3D9LightPluginAttach(void);
-extern RwBool _rpD3D9UsageFlagPluginAttach(void);
-extern RwBool _rpD3D9VertexShaderCacheOpen(void);
+#include "../../../../driver/d3d9/D3D9lights.h"
+#include "../../../../driver/d3d9/d3d9usage.h"
+#include "../../../../driver/d3d9/d3d9vertexshader.h"
 
 /* One geometry whose vertices are rebuilt by D3D9WorldRestoreCallback after the device is lost */
 typedef struct rpD3D9DynamicGeometryEntry rpD3D9DynamicGeometryEntry;

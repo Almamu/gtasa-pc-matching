@@ -143,9 +143,6 @@ static const D3DCMPFUNC _RwD3D9CmpFuncConvTable[] = {
     D3DCMP_GREATEREQUAL, D3DCMP_ALWAYS,
 };
 
-/* The ambient light, saturated, as the world plugin's lighting leaves it */
-extern RwRGBAReal AmbientSaturated;
-
 static _rwD3D9StateCacheEntry TextureStageStateCache[RWD3D9_MAX_TEXTURE_STAGES][MAX_TEXTURESTAGESTATE_CACHED];
 static RwUInt32 SamplerStageStateD3D[RWD3D9_MAX_TEXTURE_STAGES][MAX_SAMPLERSTATE_CACHED];
 static D3DMATERIAL9 LastMaterial;

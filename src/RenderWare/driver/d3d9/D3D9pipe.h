@@ -42,3 +42,8 @@ struct _rxD3D9VertexShaderInstanceNodeData
 /* d3d9vertexshader.c's */
 extern RwV4d _rxD3D9VertexShaderConstants[128];
 extern RwUInt32 _rwD3D9VertexShaderMaxConstants;
+
+/* functions (defined in D3D9pipe.c) that other files use, not in the SDK's headers */
+void _rwD3D9MeshGetNumVerticesMinIndex(const RxVertexIndex *indices, RwUInt32 numIndices, RwUInt32 *numVertices,
+                                       RwUInt32 *minVertex);
+void _rwD3D9SortTriListIndices(RxVertexIndex *indices, RwUInt32 numIndices);

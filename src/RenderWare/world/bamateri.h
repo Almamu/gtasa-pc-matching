@@ -1,0 +1,12 @@
+#pragma once
+
+#include <rwcore.h>
+#include <rpworld.h>
+
+/* functions (defined in bamateri.c) that other files use, not in the SDK's headers */
+void _rpMaterialSetDefaultSurfaceProperties(const RwSurfaceProperties *surfaceProps);
+void *_rpMaterialOpen(void *instance, RwInt32 offset, RwInt32 size);
+void *_rpMaterialClose(void *instance, RwInt32 offset, RwInt32 size);
+RwStream *_rpReadMaterialRights(RwStream *s, RwInt32 len, void *obj, RwInt32 off, RwInt32 size);
+RwStream *_rpWriteMaterialRights(RwStream *s, RwInt32 len, const void *obj, RwInt32 off, RwInt32 size);
+RwInt32 _rpSizeMaterialRights(const void *obj, RwInt32 off, RwInt32 size);

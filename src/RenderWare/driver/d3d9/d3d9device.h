@@ -5,6 +5,10 @@
 /* Direct3D 9 itself, from the DirectX 9.0b SDK in deps (it isn't on the include path, so it's reached from here) */
 #include "../../../../deps/dx90bsdk/sdk/Include/d3d9.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* What the D3D9 driver's device code (the SDK's driver/d3d9/d3d9device.c) shares with the rest of the driver. Only what's
    been used so far is here, at the offsets the asm uses */
 
@@ -25,3 +29,24 @@ struct _rwD3D9AdapterInformation
 extern D3DCAPS9 _RwD3D9DeviceCaps;
 
 extern _rwD3D9AdapterInformation _RwD3D9AdapterInformation;
+
+/* functions and globals (defined in d3d9device.c) that other files use, not in the SDK's headers */
+extern RwRGBAReal AmbientSaturated;
+extern D3DMATRIX _RwD3D9D3D9ViewTransform;
+extern D3DMATRIX _RwD3D9D3D9ProjTransform;
+extern const D3DMATRIX *_RwD3D9ActiveViewProjTransform;
+extern LPDIRECT3DSURFACE9 _RwD3D9RenderSurface;
+extern LPDIRECT3DSURFACE9 _RwD3D9DepthStencilSurface;
+void _rwD3D9SetDepthStencilSurface(void *surface);
+RwBool _rwD3D9SetRenderTarget(RwUInt32 index, void *surface);
+RwBool _rwD3D9BeginScene(void);
+extern D3DDEVTYPE _RwD3DAdapterType;
+extern LPDIRECT3D9 _RwDirect3DObject;
+extern RwUInt32 _RwD3DAdapterIndex;
+extern D3DPRESENT_PARAMETERS Present;
+extern RwUInt32 _RwD3D9ZBufferDepth;
+extern HWND WindowHandle;
+
+#ifdef __cplusplus
+}
+#endif

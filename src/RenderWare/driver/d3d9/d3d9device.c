@@ -67,68 +67,18 @@ void __cdecl _mm_setcsr(unsigned int csr);
 #pragma intrinsic(_mm_getcsr, _mm_setcsr)
 
 /* From the rest of the driver and RenderWare's core */
-void _rwProcessorRelease(void);
-void _rwD3D9RasterClose(void);
-void _rwD3D9VertexBufferManagerClose(void);
-void _rwD3D9Im2DRenderClose(void);
+#include "../common/baprocfp.h"
+#include "d3d9vertexbuffer.h"
+#include "d3d92drend.h"
 #include "d3d9convrt.h"
-RwBool _rwD3D9RasterDestroy(void *out, void *raster, RwInt32 in);
-RwBool _rwD3D9RasterCreate(void *out, void *raster, RwInt32 flags);
-RwBool _rwD3D9TextureSetRaster(void *texture, void *raster, RwInt32 in);
-RwBool _rwD3D9RasterLock(void *pixels, void *raster, RwInt32 accessMode);
-RwBool _rwD3D9RasterUnlock(void *out, void *raster, RwInt32 in);
-RwBool _rwD3D9RasterLockPalette(void *palette, void *raster, RwInt32 accessMode);
-RwBool _rwD3D9RasterUnlockPalette(void *out, void *raster, RwInt32 in);
-RwBool _rwD3D9RasterClear(void *out, void *inOut, RwInt32 packedColor);
-RwBool _rwD3D9RasterClearRect(void *out, void *rect, RwInt32 packedColor);
-RwBool _rwD3D9RasterRender(void *raster, void *rect, RwInt32 flags);
-RwBool _rwD3D9RasterRenderScaled(void *raster, void *rect, RwInt32 flags);
-RwBool _rwD3D9RasterRenderFast(void *raster, void *rect, RwInt32 flags);
-RwBool _rwD3D9SetRasterContext(void *out, void *raster, RwInt32 flags);
-RwBool _rwD3D9RasterSubRaster(void *raster, void *parent, RwInt32 flags);
-RwBool _rwD3D9NativeTextureGetSize(void *size, void *texture, RwInt32 in);
-RwBool _rwD3D9NativeTextureWrite(void *stream, void *texture, RwInt32 size);
-RwBool _rwD3D9NativeTextureRead(void *stream, void *texture, RwInt32 size);
-RwBool _rwD3D9RasterGetMipLevels(void *out, void *raster, RwInt32 in);
-
-void _rwProcessorInitialize(void);
-RwBool _rwCPUHaveMMX(void);
-RwBool _rwCPUHaveSSE(void);
-RwBool _rwCPUHaveSSE2(void);
-RwBool _rwCPUHave3DNow(void);
-RwBool _rwMatrixSetMultFn(rwMatrixMultFn multMat);
+#include "d3d9texdic.h"
+#include "../common/cpuext.h"
+#include "../../src/plcore/bamatrix.h"
 #include "../../src/plcore/bavector.h"
-void _rwIntelx86AsmMatrixMultiply(RwMatrix *dstMat, const RwMatrix *matA, const RwMatrix *matB);
-RwV3d *_rwIntelx86AsmV3dTransformPoint(RwV3d *pointOut, const RwV3d *pointIn, const RwMatrix *matrix);
-RwV3d *_rwIntelx86AsmV3dTransformPoints(RwV3d *pointsOut, const RwV3d *pointsIn, RwInt32 numPoints,
-                                        const RwMatrix *matrix);
-RwV3d *_rwIntelx86AsmV3dTransformVector(RwV3d *vectorOut, const RwV3d *vectorIn, const RwMatrix *matrix);
-RwV3d *_rwIntelx86AsmV3dTransformVectors(RwV3d *vectorsOut, const RwV3d *vectorsIn, RwInt32 numPoints,
-                                         const RwMatrix *matrix);
-RwV3d *_rwIntelSSEV3dTransformPoint(RwV3d *pointOut, const RwV3d *pointIn, const RwMatrix *matrix);
-RwV3d *_rwIntelSSEV3dTransformPoints(RwV3d *pointsOut, const RwV3d *pointsIn, RwInt32 numPoints,
-                                     const RwMatrix *matrix);
-RwV3d *_rwIntelSSEV3dTransformVector(RwV3d *vectorOut, const RwV3d *vectorIn, const RwMatrix *matrix);
-RwV3d *_rwIntelSSEV3dTransformVectors(RwV3d *vectorsOut, const RwV3d *vectorsIn, RwInt32 numPoints,
-                                      const RwMatrix *matrix);
-RwV3d *_rwIntelSSEP4V3dTransformPoint(RwV3d *pointOut, const RwV3d *pointIn, const RwMatrix *matrix);
-RwV3d *_rwIntelSSEP4V3dTransformPoints(RwV3d *pointsOut, const RwV3d *pointsIn, RwInt32 numPoints,
-                                       const RwMatrix *matrix);
-RwV3d *_rwIntelSSEP4V3dTransformVector(RwV3d *vectorOut, const RwV3d *vectorIn, const RwMatrix *matrix);
-RwV3d *_rwIntelSSEP4V3dTransformVectors(RwV3d *vectorsOut, const RwV3d *vectorsIn, RwInt32 numPoints,
-                                        const RwMatrix *matrix);
-RwBool _rwD3D9RasterOpen(void);
-RwBool _rwD3D9Im2DRenderOpen(void);
-void _rwD3D9RenderStateOpen(void);
-RwBool _rwD3D9VertexBufferManagerOpen(void);
-void _rwD3D9Im3DRenderClose(void);
-RwBool _rwD3D9Im3DRenderOpen(void);
-void _rwD3D9DynamicVertexBufferRelease(void);
-RwBool _rwD3D9DynamicVertexBufferRestore(void);
-void _rxD3D9VideoMemoryRasterListRelease(void);
-RwBool _rxD3D9VideoMemoryRasterListRestore(void);
-void _rwD3D9RenderStateReset(void);
-void _rwD3D9DynamicVertexBufferManagerForceDiscard(void);
+#include "../common/x86matml.h"
+#include "../common/x86matvc.h"
+#include "../common/ssematml.h"
+#include "nodeD3D9SubmitNoLight.h"
 
 /* Defined further down */
 RwBool _rwD3D9CameraBeginUpdate(void *out, void *cameraIn, RwInt32 in);
@@ -139,14 +89,6 @@ RwBool _rwD3D9LightsEqual(const D3DLIGHT9 *light0, const D3DLIGHT9 *light1);
 RwDevice *_rwDeviceGetHandle(void);
 static void D3D9SetPresentParameters(const D3DDISPLAYMODE *mode, RwUInt32 flags, D3DFORMAT adapterFormat);
 
-RwBool _rwD3D9RasterPluginAttach(void);
-RwBool _rwD3D9RWSetRenderState(RwRenderState nState, void *pParam);
-RwBool _rwD3D9RWGetRenderState(RwRenderState nState, void *pParam);
-RwBool _rwD3D9Im2DRenderLine(RwIm2DVertex *verts, RwInt32 numVerts, RwInt32 vert1, RwInt32 vert2);
-RwBool _rwD3D9Im2DRenderTriangle(RwIm2DVertex *verts, RwInt32 numVerts, RwInt32 vert1, RwInt32 vert2, RwInt32 vert3);
-RwBool _rwD3D9Im2DRenderPrimitive(RwPrimitiveType primType, RwIm2DVertex *verts, RwInt32 numVerts);
-RwBool _rwD3D9Im2DRenderIndexedPrimitive(RwPrimitiveType primType, RwIm2DVertex *verts, RwInt32 numVerts,
-                                         RwImVertexIndex *indices, RwInt32 numIndices);
 
 /* Globals defined in the SDK's object, declared here in the order the file had them (the ones with a value are defined
    below, in the order of the file's .data) */
@@ -2080,8 +2022,6 @@ RwD3D9CameraAttachWindow(void *camera, void *hwnd)
 
     return result;
 }
-
-void _rwProcessorForceSinglePrecision(void);
 
 /* Written from the asm, with _rwD3D9CameraClear's draft for the window and the camera texture. The projection's z scale
    divides straight from the subtraction, without a range local; the brackets round _31's product put _32's in the

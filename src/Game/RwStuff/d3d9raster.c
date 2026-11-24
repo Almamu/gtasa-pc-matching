@@ -30,8 +30,6 @@ _rwD3D9FormatInfo _rwD3D9PixelFormatInfo[MAX_PIXEL_FORMATS] = {0};
 RwInt32 _RwD3D9RasterExtOffset = 0;
 
 RwRaster *_RwD3D9CurrentRasterTarget = NULL;
-extern LPDIRECT3DSURFACE9 _RwD3D9RenderSurface;
-extern LPDIRECT3DSURFACE9 _RwD3D9DepthStencilSurface;
 static RwIm2DVertex _RwD3D9QuadVerts[4];
 
 /* Per RenderWare pixel format (FMT2TBL), its D3D format, depth and whether it has alpha: the SDK object's values */
@@ -49,16 +47,8 @@ const _rwRasterConvData _rwRasterConvTable[] = {
     {D3DFMT_X1R5G5B5, 16, 0}  /* rwRASTERFORMAT555 */
 };
 
-void _rwD3D9SetDepthStencilSurface(void *surface);
-RwBool _rwD3D9SetRenderTarget(RwUInt32 index, void *surface);
-RwBool _rwD3D9BeginScene(void);
-RwBool _rwD3D9RWGetRenderState(RwRenderState state, void *param);
-RwBool _rwD3D9RWSetRenderState(RwRenderState state, void *param);
-RwBool _rwD3D9RWSetRasterStage(RwRaster *raster, RwUInt32 stage);
-RwBool _rwD3D9RenderStateVertexAlphaEnable(RwBool enable);
-RwBool _rwD3D9RenderStateSrcBlend(RwBlendFunction srcBlend);
-RwBool _rwD3D9RenderStateDestBlend(RwBlendFunction dstBlend);
-RwBool _rwD3D9Im2DRenderPrimitive(RwPrimitiveType primType, RwIm2DVertex *verts, RwInt32 numVerts);
+/* The D3D9 driver's Im2D rendering (d3d92drend.c) */
+#include "RenderWare/driver/d3d9/d3d92drend.h"
 
 /* The rasters with video memory, to release and restore with the device (an RwFreeList entry) */
 typedef struct _rxD3D9VideoMemoryRaster _rxD3D9VideoMemoryRaster;
@@ -79,13 +69,6 @@ static RwFreeList *PaletteFreeList = NULL;
 static _rxD3D9VideoMemoryRaster *VideoMemoryRasters = NULL;
 static RwFreeList *VideoMemoryRastersFreeList = NULL;
 
-extern D3DDEVTYPE _RwD3DAdapterType;
-extern LPDIRECT3D9 _RwDirect3DObject;
-extern RwUInt32 _RwD3DAdapterIndex;
-extern D3DPRESENT_PARAMETERS Present;
-extern RwUInt32 _RwD3D9ZBufferDepth;
-extern HWND WindowHandle;
-
 /* A palette's entries, as D3D9's PALETTEENTRYs, and its number with D3D9 (rasExt->palette) */
 typedef struct _rwD3D9Palette _rwD3D9Palette;
 
@@ -98,19 +81,14 @@ struct _rwD3D9Palette
 RwBool _rwD3D9RasterLock(void *pixelsIn, void *rasterIn, RwInt32 accessMode);
 RwBool _rwD3D9RasterUnlock(void *unused1, void *rasterIn, RwInt32 unused3);
 
-/* The game's index buffers (RwCam.cpp's range of functions.csv) */
-HRESULT gtaD3D9IndexBufferCreate(RwUInt32 numIndices, D3DFORMAT format, void **indexBuffer);
-void gtaD3D9IndexBufferDestroy(void *indexBuffer);
-
-/* The game's textures (also RwCam.cpp's range) */
-HRESULT gtaD3D9CreateTexture(RwInt32 width, RwInt32 height, RwUInt32 levels, D3DFORMAT format, void **texture);
-void gtaD3D9TextureDestroy(void *texture);
+/* The game's index buffers and textures (TexturePool.cpp) */
+#include "TexturePool.h"
 
 /* The game's own, in place of the SDK's (d3d9device.obj's, which isn't linked). Its index buffers come from the game */
 RwBool
 RwD3D9IndexBufferCreate(RwUInt32 numIndices, void **indexBuffer)
 {
-    return SUCCEEDED(gtaD3D9IndexBufferCreate(numIndices, D3DFMT_INDEX16, indexBuffer));
+    return SUCCEEDED(gtaD3D9IndexBufferCreate(numIndices, D3DFMT_INDEX16, (IDirect3DIndexBuffer9 **)indexBuffer));
 }
 
 /* The game's own, in place of D3D9pipe.obj's */
@@ -1764,7 +1742,7 @@ rwD3D9CreateTextureRaster(RwRaster *raster, _rwD3D9RasterExt *rasExt)
     else
     {
         hr = gtaD3D9CreateTexture(raster->width, raster->height, (rasFormat & rwRASTERFORMATMIPMAP) ? 0 : 1,
-                                  rasExt->d3dFormat, &rasExt->texture);
+                                  rasExt->d3dFormat, (IDirect3DTexture9 **)&rasExt->texture);
     }
 
     if (FAILED(hr))

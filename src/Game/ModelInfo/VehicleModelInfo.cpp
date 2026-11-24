@@ -23,9 +23,6 @@
 
 #include "../RwStuff/NodeNamePlugin.h"
 
-extern "C" RpMaterialList *_rpMaterialListDeinitialize(RpMaterialList *matList);
-extern "C" RwInt32 _rpMaterialListAppendMaterial(RpMaterialList *matList, RpMaterial *material);
-
 int8 CVehicleModelInfo::ms_compsToUse[2] = {-2, -2};
 
 // The original's .bss (b4dbe8-b4e6d8) is the plain definitions reversed, gStoredMaterials to ms_numWheelUpgrades, then

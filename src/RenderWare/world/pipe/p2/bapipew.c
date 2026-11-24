@@ -26,13 +26,8 @@ struct SortVert
 };
 
 /* defined in bageomet.c and the D3D9 world pipelines (pipe/p2/d3d9/wrldpipe.c) */
-RwPluginRegEntry *_rpGeometryGetTKListFirstRegEntry(void);
-RwBool _rpCreatePlatformMaterialPipelines(void);
-RwBool _rpCreatePlatformAtomicPipelines(void);
-RwBool _rpCreatePlatformWorldSectorPipelines(void);
-void _rpDestroyPlatformMaterialPipelines(void);
-void _rpDestroyPlatformAtomicPipelines(void);
-void _rpDestroyPlatformWorldSectorPipelines(void);
+#include "../../bageomet.h"
+#include "mbr/wrldpipe.h"
 
 static int SortVertsByMaterialCB(const void *data1, const void *data2)
 {

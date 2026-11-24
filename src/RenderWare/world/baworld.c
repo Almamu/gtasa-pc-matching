@@ -41,20 +41,17 @@ struct rpWorldGlobals
 
 /* Android's module functions (bamateri.h, bageomet.h, baclump.h, basector.h, babinwor.h, baworobj.h, bapipew.h): not in
  * the SDK's headers */
-void *_rpMaterialOpen(void *instance, RwInt32 offset, RwInt32 size);
-void *_rpMaterialClose(void *instance, RwInt32 offset, RwInt32 size);
-void *_rpGeometryOpen(void *instance, RwInt32 offset, RwInt32 size);
-void *_rpGeometryClose(void *instance, RwInt32 offset, RwInt32 size);
+#include "bamateri.h"
+#include "bageomet.h"
+#include "basector.h"
+#include "babinwor.h"
+#include "pipe/p2/bapipew.h"
+
+/* FAKEMATCH (#4061): declared here, not in their home baclump.h. baclump.c reads baclump.h, where these two (8
+ * symbols) break RpClumpClone (749f70, room -15..+8, of which baclump.h's _rpClumpRegisterExtensions, bamatrix.h's
+ * _rwMatrixSetMultFn and baworobj.h's _rpWorldObjRegisterExtensions use 6) */
 void *_rpClumpOpen(void *instance, RwInt32 offset, RwInt32 size);
 void *_rpClumpClose(void *instance, RwInt32 offset, RwInt32 size);
-void *_rpSectorOpen(void *instance, RwInt32 offset, RwInt32 size);
-void *_rpSectorClose(void *instance, RwInt32 offset, RwInt32 size);
-void *_rpBinaryWorldOpen(void *instance, RwInt32 offset, RwInt32 size);
-void *_rpBinaryWorldClose(void *instance, RwInt32 offset, RwInt32 size);
-RwBool _rpClumpRegisterExtensions(void);
-RwBool _rpWorldObjRegisterExtensions(void);
-RwBool _rpWorldPipelineOpen(void);
-void _rpWorldPipelineClose(void);
 
 /* RenderWare's (not in the DWARF) */
 #define RWWORLDGLOBAL(var) (RWPLUGINOFFSET(rpWorldGlobals, RwEngineInstance, worldModule.globalsOffset)->var)
