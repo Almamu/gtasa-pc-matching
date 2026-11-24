@@ -398,7 +398,7 @@ int32 WaterCreatureManager_c::GetRandomWaterCreatureId()
         return CGeneral::GetRandomNumberInRange(WC_FISH1, WC_JELLYFISH1);
 
     if (randNum < 90)
-        return CGeneral::GetRandomNumberInRange(WC_JELLYFISH1, WC_TURTLE);
+        return WC_JELLYFISH1 + CGeneral::GetRandomNumberInRange(0, 2);
 
     if (randNum < 97)
         return WC_TURTLE;
