@@ -2685,8 +2685,9 @@ void CPlayerPed::ProcessControl()
         CWeaponEffects::MarkTarget(GetPedType(), vecDrawTargetPos, Red, Green, Blue, 255, dist, 0);
     }
 
-    // FAKEMATCH (#1208): the default-first switch and the always-true `!= PEDMOVE_SPRINT` are what keep the default's
-    // call out of line (inlined at weighted=72 otherwise) and merge it with the NONE case's, as the original has them
+    // both recovery calls take the rate from a local (was FAKEMATCH #1208, an always-true `!= PEDMOVE_SPRINT` test):
+    // a non-constant argument keeps the default's call out of line and merged with the NONE case's, as the original has
+    float fRecoverRate = 1.0f;
     switch (GetMoveState())
     {
     default:
@@ -2695,12 +2696,12 @@ void CPlayerPed::ProcessControl()
             if (GetMoveState() == PEDMOVE_RUN)
                 HandleSprintEnergy(false, 0.3f);
         }
-        else if (GetMoveState() != PEDMOVE_SPRINT)
-            HandleSprintEnergy(false, 1.0f);
+        else
+            HandleSprintEnergy(false, fRecoverRate);
         break;
     case PEDMOVE_NONE:
         if (m_nPedFlags.bInVehicle && m_pMyVehicle && m_pMyVehicle->GetVehicleType() != VEHICLE_TYPE_BMX)
-            HandleSprintEnergy(false, 1.0f);
+            HandleSprintEnergy(false, fRecoverRate);
         break;
     }
 
