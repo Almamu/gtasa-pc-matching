@@ -2,6 +2,7 @@
 #include "../../../../../deps/dx90bsdk/sdk/Include/d3d9.h"
 #include "../../../driver/d3d9/d3d9rendst.h"
 #include "../effectPipes.h"
+#include "effectPipesD3D9.h"
 #include <rpcriter.h>
 
 /* The material effects plugin's D3D9 pipelines (the SDK's plugin/matfx/d3d9/effectPipesD3D9.c, rpmatfx.lib's

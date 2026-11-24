@@ -19,15 +19,6 @@ enum MatFXPass
 
 typedef struct MatFXBumpMapData MatFXBumpMapData;
 
-struct MatFXBumpMapData
-{
-    RwFrame *frame;
-    RwTexture *texture;
-    RwTexture *bumpTexture;
-    RwReal coef;
-    RwReal invBumpWidth;
-};
-
 typedef struct MatFXEnvMapData MatFXEnvMapData;
 
 struct MatFXEnvMapData
@@ -48,12 +39,8 @@ struct MatFXUVAnimData
 
 typedef struct MatFXDualData MatFXDualData;
 
-struct MatFXDualData
-{
-    RwTexture *texture;
-    RwBlendFunction srcBlendMode;
-    RwBlendFunction dstBlendMode;
-};
+/* the platform's pipelines, with the bump map and dual pass data (Android's mbr/effectPipesMBR.h) */
+#include "d3d9/effectPipesD3D9.h"
 
 typedef union MatFXEffectUnion MatFXEffectUnion;
 
@@ -78,22 +65,5 @@ struct rpMatFXMaterialData
     MatFXEffectData data[rpMAXPASS];
     RpMatFXMaterialFlags flags;
 };
-
-#ifdef __cplusplus
-extern "C"
-{
-#endif
-
-/* the platform's pipelines (Android's effectPipesMBR.h; effectPipesD3D9 on PC) */
-extern RwBool _rpMatFXPipelinesCreate(void);
-extern RwBool _rpMatFXPipelinesDestroy(void);
-extern RpAtomic *_rpMatFXPipelineAtomicSetup(RpAtomic *atomic);
-extern RpWorldSector *_rpMatFXPipelineWorldSectorSetup(RpWorldSector *worldSector);
-extern RwTexture *_rpMatFXSetupBumpMapTexture(const RwTexture *baseTexture, const RwTexture *effectTexture);
-extern RwBool _rpMatFXSetupDualRenderState(MatFXDualData *dualData, RwRenderState nState);
-
-#ifdef __cplusplus
-}
-#endif
 
 #define MATFXMATERIALGETDATA(_material) ((rpMatFXMaterialData **)(((RwUInt8 *)(_material)) + MatFXMaterialDataOffset))

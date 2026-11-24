@@ -53,15 +53,6 @@ struct _rwD3D9LightCacheEntry
 /* The game calls this when the device has been reset (D3D9RestoreDeviceCallback) */
 typedef void (*rwD3D9DeviceRestoreCallBack)(void);
 
-/* What a driver's standard function table holds (Android's RwStandard, barwtyp.h) */
-typedef struct RwStandard RwStandard;
-
-struct RwStandard
-{
-    RwInt32 nStandard;
-    RwStandardFunc fpStandard;
-};
-
 /* xmmintrin.h's, which this compiler has as intrinsics but not the header */
 unsigned int __cdecl _mm_getcsr(void);
 void __cdecl _mm_setcsr(unsigned int csr);
@@ -87,7 +78,6 @@ RwBool _rwD3D9CameraEndUpdate(void *out, void *inOut, RwInt32 in);
 RwBool _rwD3D9CameraClear(void *camera, void *color, RwInt32 clearFlags);
 RwBool _rwD3D9RasterShowRaster(void *raster, void *inOut, RwInt32 flags);
 RwBool _rwD3D9LightsEqual(const D3DLIGHT9 *light0, const D3DLIGHT9 *light1);
-RwDevice *_rwDeviceGetHandle(void);
 static void D3D9SetPresentParameters(const D3DDISPLAYMODE *mode, RwUInt32 flags, D3DFORMAT adapterFormat);
 
 

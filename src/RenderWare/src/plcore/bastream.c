@@ -22,6 +22,16 @@ static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/src/plcore/
 
 #define RWSTREAMGLOBAL(var) (RWPLUGINOFFSET(rwStreamGlobals, RwEngineInstance, streamModule.globalsOffset)->var)
 
+/* A pointer the file functions take without const (libGTASA's DWARF declares it in bastream.cpp; Android's bastream.h
+   has it) */
+typedef union _rwvoidptr _rwvoidptr;
+
+union _rwvoidptr
+{
+    const void *constvoidptr;
+    void *voidptr;
+};
+
 static RwModuleInfo streamModule;
 
 static RwInt32 _rwStreamFreeListBlockSize = 16;

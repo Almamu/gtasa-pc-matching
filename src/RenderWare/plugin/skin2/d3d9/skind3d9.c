@@ -9,6 +9,8 @@
 
 #include "../skin.h"
 #include "skind3d9.h"
+#include "skind3d9instance.h"
+#include "skind3d9plain.h"
 /* RWERROR: rpdbgerr.h's release one, with the skin plugin's ID from this folder's rpplugin.h */
 #include <rpdbgerr.h>
 
