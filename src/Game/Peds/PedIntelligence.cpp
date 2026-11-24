@@ -1,8 +1,8 @@
 #include <float.h>
 #include <stdio.h>
 
-#include "Ped.h"
 #include "PedIntelligence.h"
+#include "Ped.h"
 #include "PedAttractor.h"
 #include "copped.h"
 #include "PedGeometryAnalyser.h"
