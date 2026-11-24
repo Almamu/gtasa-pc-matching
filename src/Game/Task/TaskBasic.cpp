@@ -392,9 +392,9 @@ CTask *CTaskComplexDieInCar::CreateSubTask(const int iSubTaskType, CPed *pPed) c
 }
 
 CTaskSimpleDrown::CTaskSimpleDrown()
-    : CTaskSimpleDie(ANIM_STD_PED, ANIM_STD_DROWN, 4.0f, 0.0f)
+    : CTaskSimpleDie(ANIM_STD_PED, ANIM_STD_DROWN, 4.0f, 0.0f),
+      m_bFirstTime(true)
 {
-    m_bFirstTime = true;
 }
 
 CTaskSimpleDrown::~CTaskSimpleDrown()
