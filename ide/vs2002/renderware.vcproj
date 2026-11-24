@@ -265,6 +265,9 @@
 					</FileConfiguration>
 				</File>
 				<File
+					RelativePath="..\..\src\RenderWare\driver\d3d9\nodeD3D9AtomicAllInOne.h">
+				</File>
+				<File
 					RelativePath="..\..\src\RenderWare\driver\d3d9\nodeD3D9SubmitNoLight.c">
 					<FileConfiguration
 						Name="NonMatching|Win32">
