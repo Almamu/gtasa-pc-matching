@@ -381,7 +381,7 @@ void CClouds::SetUpOneSkyPoly(CVector Coors1, CVector Coors2, CVector Coors3, CV
     TempBufferVerticesStored += 4;
 }
 
-// Matches with CMaths::MultNorm's product bracketed in Maths.h (FAKEMATCH #2818, w16a 2026-11-16). From the grey
+// Matches with CMaths::MultNorm's product bracketed in Maths.h (was FAKEMATCH #2818, w16a 2026-11-16). From the grey
 // colour on, the function is one block, scheduled in regions of 82 nodes, and each bracket leaves one more node at
 // each of the six inlined MultNorm calls. Those six nodes, all ahead of the first cut, put every region edge where the
 // original's is; without them the first poly's cut fell 6 nodes early.

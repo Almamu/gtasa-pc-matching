@@ -1162,7 +1162,8 @@ void CCustomCarEnvMapPipeline::SetFxEnvTexture(RpMaterial *pMaterial, RwTexture 
     // it (810-820) and `pData->pEnvTexture = fxTexture;` on 825. (spl3, 2026-11-19) r15c gives the same code and DWARF
     // for either arm order, with or without the `== true`, so only that line order tells (Android's `if (fxTexture)`
     // first came from its own text, before wave 23 copied ours).
-    // FAKEMATCH (#1691): the `== true` on the Delete test. With the test plain, the logging compiler weighs Delete at 69
+    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #1691).
+    // the `== true` on the Delete test. With the test plain, the logging compiler weighs Delete at 69
     // against inlT 74 and cl inlines it; compared `== true` it's 86 and stays a call, as in the original. libGTASA's 812
     // has its two columns 27 apart (6 and 33), as the plain test gives; the bracket this needs makes them 28
     if (!fxTexture)
@@ -1413,7 +1414,8 @@ void *CCustomCarEnvMapPipeline::pluginEnvMatCopyConstructorCB(void *dstObject, c
 
     if (!pDstData)
     {
-        // FAKEMATCH (#2387): pNew isn't in the original's DWARF (Android assigns New() to pDstData); it only keeps
+        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2387).
+        // pNew isn't in the original's DWARF (Android assigns New() to pDstData); it only keeps
         // pDstData's colouring priority down (see above)
         CustomEnvMapPipeMaterialData *pNew = m_gEnvMapPipeMatDataPool->New();
         *ppDstData = pNew;
@@ -1507,7 +1509,8 @@ RwStream *CCustomCarEnvMapPipeline::pluginEnvMatStreamWriteCB(RwStream *stream, 
         return stream;
     }
 
-    // FAKEMATCH (#2390): the bytes need a second copy of the write on the NULL path, but not its spelling (an `else`,
+    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2390).
+    // the bytes need a second copy of the write on the NULL path, but not its spelling (an `else`,
     // or NULL for pData, compile the same). (spl3, 2026-11-19) Mobile's revision has one copy. Under r15c, every
     // two-copy spelling gives libGTASA's code, but the copies merge, so the arm's block has no code left, and tempData
     // goes with it. libGTASA declares tempData (1225) in a lexical block, which only a single copy keeps
@@ -1598,7 +1601,8 @@ void *CCustomCarEnvMapPipeline::pluginEnvAtmCopyConstructorCB(void *dstObject, c
 
     if (!pDstData)
     {
-        // FAKEMATCH (#2387): pNew isn't in the original's DWARF (Android assigns New() to pDstData); as in
+        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2387).
+        // pNew isn't in the original's DWARF (Android assigns New() to pDstData); as in
         // pluginEnvMatCopyConstructorCB, it only keeps pDstData's colouring priority down
         CustomEnvMapPipeAtomicData *pNew = m_gEnvMapPipeAtmDataPool->New();
         *ppDstData = pNew;

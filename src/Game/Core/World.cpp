@@ -1108,7 +1108,8 @@ bool CWorld::CameraToIgnoreThisObject(CEntity *pObject)
 {
     CObject *ObTest;
 
-    // FAKEMATCH (#3818): libGTASA's DWARF and rows back Android's `if (...) { return false; } else { ... }` with
+    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3818).
+    // libGTASA's DWARF and rows back Android's `if (...) { return false; } else { ... }` with
     // flagCollide and bPedMode in the else block; cl 13 then lays the return arm first (39 bytes off from +14)
     if (CGarages::IsModelIndexADoor(pObject->GetModelIndex()))
         return false;
@@ -1444,7 +1445,8 @@ void CWorld::FindNearestObjectOfTypeSectorList(Int32 ModelIndex, CPtrList &list,
 
             if (pEntity->GetModelIndex() == ModelIndex || ModelIndex < 0)
             {
-                // FAKEMATCH (#2933): built in place, as in FindObjectsInRangeSectorList; the DWARF has Diff at function
+                // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2933).
+                // built in place, as in FindObjectsInRangeSectorList; the DWARF has Diff at function
                 // level (3313), and assigned here from there it's 65 bytes off (14 masked instructions)
                 CVector Diff = Coors - pEntity->GetPosition();
 
@@ -3509,7 +3511,7 @@ void CWorld::ClearExcitingStuffFromArea(const CVector &Centre, float Radius, Boo
 // The diagonal walk's DiCo is hoisted above the `if (vecEnd.x > vecStart.x)` from both arms, and the original stores
 // that test's status word between the numerator and the denominator (fsub [esi+4]; fnstsw ax; fld [edi]; test ah, 41h;
 // fsub [esi]; fdivp). The denominator's load has to wait for the numerator's result for that: a second bracket
-// pseudo-instruction after the numerator's `fsub` does it (FAKEMATCH #1766), as does the numerator in a local
+// pseudo-instruction after the numerator's `fsub` does it (was FAKEMATCH #1766), as does the numerator in a local
 // initialised with brackets (`float dy = (vecEnd.y - vecStart.y);`) or a `(float)` cast of the bracketed numerator.
 // One pair, both in locals, the whole quotient bracketed, a cast of the denominator and DiCo declared and then
 // assigned all leave the load ahead of the fnstsw (9 bytes), and the two arms have to be written alike (135 bytes
@@ -3595,7 +3597,8 @@ bool CWorld::GetIsLineOfSightClear(const CVector &vecStart, const CVector &vecEn
     {
         if (vecEnd.x > vecStart.x)
         {
-            // FAKEMATCH (#1766): the second pair of brackets round the numerator only changes cl's scheduling: with it the
+            // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #1766).
+            // the second pair of brackets round the numerator only changes cl's scheduling: with it the
             // status word of the `if` above is stored before the denominator is loaded, as in the original
             float DiCo = ((vecEnd.y - vecStart.y)) / (vecEnd.x - vecStart.x);
 
@@ -3688,7 +3691,8 @@ bool CWorld::GetIsLineOfSightClear(const CVector &vecStart, const CVector &vecEn
         }
         else
         {
-            // FAKEMATCH (#1766): the second pair of brackets round the numerator only changes cl's scheduling: with it the
+            // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #1766).
+            // the second pair of brackets round the numerator only changes cl's scheduling: with it the
             // status word of the `if` above is stored before the denominator is loaded, as in the original
             float DiCo = ((vecEnd.y - vecStart.y)) / (vecEnd.x - vecStart.x);
 
@@ -3918,8 +3922,8 @@ void CWorld::RepositionCertainDynamicObjects()
 // - LoopYTile is declared in each `for`, as Android has it. One LoopYTile per arm has 24 references and takes
 //   refEntityPtr's dead slot ahead of fRatio (21); declared per loop none has more than fRatio, which then takes that
 //   slot, with the tile loops in vecStart's (docs/symptoms/2026-11-13-1445-a-variable-declared-once-*).
-// - The numerator's second pair of brackets, as in GetIsLineOfSightClear (FAKEMATCH #1766): without it the denominator's
-//   load comes ahead of the fnstsw (2 instructions).
+// - The numerator's second pair of brackets, as in GetIsLineOfSightClear (was FAKEMATCH #1766): without it the
+//   denominator's load comes ahead of the fnstsw (2 instructions).
 //
 // The nearest hit along the line: every sector is searched, as fRatio (the hit's position along the line) keeps the
 // nearest one, and colPoint and refEntityPtr are that hit's.
@@ -4000,7 +4004,8 @@ bool CWorld::ProcessLineOfSight(const CVector &vecStart, const CVector &vecEnd, 
     {
         if (vecEnd.x > vecStart.x)
         {
-            // FAKEMATCH (#1766): the second pair of brackets round the numerator only changes cl's scheduling: with it the
+            // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #1766).
+            // the second pair of brackets round the numerator only changes cl's scheduling: with it the
             // status word of the `if` above is stored before the denominator is loaded, as in the original
             float DiCo = ((vecEnd.y - vecStart.y)) / (vecEnd.x - vecStart.x);
 
@@ -4089,7 +4094,8 @@ bool CWorld::ProcessLineOfSight(const CVector &vecStart, const CVector &vecEnd, 
         }
         else
         {
-            // FAKEMATCH (#1766): the second pair of brackets round the numerator only changes cl's scheduling: with it the
+            // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #1766).
+            // the second pair of brackets round the numerator only changes cl's scheduling: with it the
             // status word of the `if` above is stored before the denominator is loaded, as in the original
             float DiCo = ((vecEnd.y - vecStart.y)) / (vecEnd.x - vecStart.x);
 

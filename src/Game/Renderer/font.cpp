@@ -562,7 +562,8 @@ char *CFont::ParseToken(char *pCharacters, CRGBA &color, bool8 shadow, char *lat
         if (!shadow)
         {
             uint32 r, g, b;
-            // FAKEMATCH (#2397): the DWARF has only r, g and b. With red's product in its Min call too, as Android has
+            // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2397).
+            // the DWARF has only r, g and b. With red's product in its Min call too, as Android has
             // it, cl stores the int for the fild after the first push; green's and blue's are Android's (lev2,
             // 2026-11-21: with fRed, either or both in place match; without it, every set differs)
             float fRed = color.red * 1.5f;
