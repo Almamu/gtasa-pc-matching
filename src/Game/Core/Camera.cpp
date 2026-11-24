@@ -394,6 +394,10 @@ static TweakFloat M16_1STPERSON_ROTATETHEHELI_SPEED = 0.1f;
 static TweakFloat M16_1STPERSON_MOUSEWHEEL_ZOOM_RATE = 7.0f;
 static TweakFloat fCameraNearClipMult = 0.15f;
 
+// the DWARF's Camera.cpp:7701-7703, ahead of CAM_2PLAYER_COLSWING_MULT and CAM_2PLAYER_COLSWING_CAP (7705-7706)
+static const uint32 gTimeBeforeEmergency2PlayerModeKicksIn = 500;
+static const uint32 CAM_2PLAYER_STOP_MOVEMENT_INPUT_TIME = 1000;
+static const uint32 CAM_2PLAYER_STOP_STICK_INPUT_TIME = 1000;
 static TweakFloat CAM_2PLAYER_COLSWING_MULT = 0.2f;
 static TweakFloat CAM_2PLAYER_COLSWING_CAP = 0.1f;
 
@@ -421,9 +425,6 @@ static float gTimeDWBustedCamStarted = 0.0f;
 extern bool gbBigWhiteDebugLightSwitchedOn;
 
 // the original defines M16_1STPERSON_SOFTLIMIT_ANG ... fCameraNearClipMult here: defined ahead of TWOPLAYER_ above
-
-void WellBufferMe(float TheTarget, float *TheValueToChange, float *ValueSpeedSoFar, float TopSpeed, float SpeedStep,
-                  bool IsAnAngle);
 
 // the arrest camera's shots (nUsingWhichCamera, aTryArrestCamList): the DWARF's enum (camera.cpp:6978)
 enum eArrestCam
@@ -453,6 +454,11 @@ extern float DWCineyCamLastNearClip;
 // the original's emission order (#3774). Android declares no extern gHCM, and nothing reads gHCM above its definition
 // (the DWARF's 17637), so it gets its number there (pay12). Process_DW_HeliChaseCam (51a740) reloads `this` and curTime
 // after its search in the original's order only while gHCM's number is in its window against gHandShaker's.
+// That window is gHCM's number mod 64 at 7-19, between two of the function's constants, while Process_DW_BirdyCam
+// (51b850) wants persistantLampPostPosBirdy's no lower than gHandShaker's. WeaponInfo.h's IsThrowWeapon body moves
+// every key here by +2; the DWARF's declarations below (the 2-player constants at their place, ProcessDWBustedCam1's
+// bustedDWFOV2target and SetCameraUpForMirror's pMat, +5) and no WellBufferMe prototype ahead of its definition (-7,
+// Android has none) keep both (c51, 2026-11-24)
 // ProcessArrestCamOne (518500) follows TheCamera's number, TheText's and the "BUSTED" string's (symptoms
 // 2026-11-14-2140, 2026-11-17-0300, 2026-11-17-1009 and 2026-11-17-1220)
 // the DW heli chase camera's settings (gHCM); 0x9c bytes, as gHCM's vector constructor (84d770) has it
@@ -4031,6 +4037,7 @@ bool CCam::ProcessDWBustedCam1(CPed *pHandyCopPointer, bool bIsFirstTime)
 
             static CVector offsetLookAt2(0.0f, 0.0f, 0.0f);
             static CVector offsetPosAt2(0.0f, 0.0f, -0.5f);
+            static float bustedDWFOV2target = 100.0f;  // unused (the DWARF's, without a location)
             static float headZOff = -0.06f;
 
             CVector lastSource = Source;
@@ -6558,6 +6565,7 @@ CCamera::CCamera()
 
 void CCamera::SetCameraUpForMirror()
 {
+    CMatrix *pMat;  // unused (the DWARF's, without a location)
     StoreMatrixForMirror = GetMatrix();
 
     GetMatrix() = m_matMirror;
@@ -9184,11 +9192,6 @@ bool CCamera::IsItTimeForNewcam(Int32 MovieCamMode, Int32 TimeWhenStarted)
     }
     return false;
 }
-
-static const uint32 gTimeBeforeEmergency2PlayerModeKicksIn = 500;
-static const uint32 CAM_2PLAYER_STOP_MOVEMENT_INPUT_TIME = 1000;
-static const uint32 CAM_2PLAYER_STOP_STICK_INPUT_TIME = 1000;
-// CAM_2PLAYER_COLSWING_MULT and CAM_2PLAYER_COLSWING_CAP follow these in the original: defined ahead of TWOPLAYER_ above
 
 // PC passes true to the DW cameras, tries the roof only when the ground isn't found, and compares FixedCoors.z with
 // the ground in MOVIECAM18 and 19. The four angles are DEGTORAD(60), (190), (145) and (28): Android's decimals for 190

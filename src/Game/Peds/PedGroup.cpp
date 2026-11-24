@@ -28,12 +28,14 @@
 #include "../FrontEnd/Radar.h"
 #include "Ped.h"
 #include "PedIntelligence.h"
+// TaskBasic.h right after PedIntelligence.h, where Android's file has it after taskallocator.h: with WeaponInfo.h's
+// IsThrowWeapon body that keeps AllocateDefaultTasks' (5f8180) symbol numbers in its window
+#include "../Task/TaskBasic.h"
 #include "copped.h"
 #include "../Ragdoll/IKChain.h"
 #include "../Weapons/Weapon.h"
 #include "../Task/TaskAllocator/formation.h"
 #include "../Task/TaskAllocator/taskallocator.h"
-#include "../Task/TaskBasic.h"
 // VisibilityPlugins.h after TaskBasic.h, where Android's file has it after population.h: with Entity.h's
 // GetCollisionProcessed body that keeps AllocateDefaultTasks' (5f8180) symbol numbers in its window
 #include "../RwStuff/VisibilityPlugins.h"

@@ -1,12 +1,14 @@
 // Not Android's include order (Android Stats.cpp:18-48): in that order the header constants' initialisers this file
 // emits (84e620-) come out in another order (pay10: 31 bytes differ), so the original read them in this one
 #include "Stats.h"
-#include "StatsDisplayList.h"
 #include "Timer.h"
 #include "World.h"
 #include "player.h"
 #include "../Maths/Maths.h"
 #include "../Peds/PlayerPed.h"
+// StatsDisplayList.h after PlayerPed.h, where Android's file has it after Stats.h: with WeaponInfo.h's IsThrowWeapon
+// body, which PlayerPed.h brings in, that keeps ConstructStatLine's (55a780) symbol numbers together
+#include "StatsDisplayList.h"
 #include "../Vehicles/Automobile.h"
 #include "../Vehicles/Bike.h"
 #include "../Vehicles/Bmx.h"
