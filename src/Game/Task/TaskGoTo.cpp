@@ -1,3 +1,4 @@
+#include "../Collision/ColSphere.h"
 #include <float.h>
 #include "TaskGoTo.h"
 #include "TaskAnims.h"
@@ -35,7 +36,6 @@
 #include "../ModelInfo/ModelInfo.h"
 #include "../Objects/Object.h"
 #include "../Peds/Ped.h"
-#include "../Collision/ColSphere.h"
 #include "../Peds/PedAttractor.h"
 #include "../Peds/PedGroup.h"
 #include "../Peds/PedGeometryAnalyser.h"
@@ -2525,6 +2525,139 @@ void CTaskComplexAvoidOtherPedWhileWandering::SetUpIK(CPed *pPed)
 const float CTaskComplexAvoidEntity::ms_fEntityAvoidRadius = 0.7f;
 const int CTaskComplexAvoidEntity::ms_iPeriod = 500;
 
+bool CTaskComplexAvoidOtherPedWhileWandering::ComputeDetourTarget(const CPed &ped)
+{
+    CColSphere sphere;
+    ComputeAvoidSphere(ped, sphere);
+    bool must_avoid = ComputeDetourTarget(ped, sphere);
+    return must_avoid;
+}
+
+CTaskComplexAvoidEntity::CTaskComplexAvoidEntity(const int iMoveState, CEntity *pEntity, const CVector &vTarget)
+    : CTaskComplex(),
+      m_pEntity(pEntity),
+      m_vTarget(vTarget),
+      m_vDetourTarget(vTarget),
+      m_iMoveState(iMoveState),
+      m_bDoingIK(false)
+{
+    if (m_pEntity)
+        REGISTER_REFERENCE(m_pEntity, &m_pEntity);
+}
+
+CTaskComplexAvoidEntity::~CTaskComplexAvoidEntity()
+{
+    if (m_pEntity)
+        CLEAN_UP_REFERENCE(m_pEntity, &m_pEntity);
+}
+
+void CTaskComplexAvoidEntity::SetUpIK(CPed *pPed)
+{
+    CPad *pPad = CPad::GetPad(0);
+    if (pPed == FindPlayerPed() && !pPad->DisablePlayerControls)
+        return;
+    if (!pPed->GetIsOnScreen() || m_bDoingIK || g_ikChainMan.GetLookAtEntity(pPed) ||
+        pPed->GetPedIntelligence()->GetTaskSecondaryIK())
+        return;
+    if (m_pParent && (m_pParent->GetTaskType() == CTaskTypes::TASK_COMPLEX_AVOID_OTHER_PED_WHILE_WANDERING ||
+                      m_pParent->GetTaskType() == CTaskTypes::TASK_COMPLEX_AVOID_ENTITY))
+        return;
+    CVector vecToTarget = m_vTarget - pPed->GetPosition();
+    float distToTargetSqr = vecToTarget.MagnitudeSqr();
+    if (distToTargetSqr > 9.0f)
+    {
+        vecToTarget.Normalise();
+        CMatrix &mat = pPed->GetMatrix();
+        float dot = DotProduct(vecToTarget, mat.GetForward());
+        if (dot < g_PedIkDiffDot)
+        {
+            // look 2 units past the target, at the ped's head height
+            CVector lookAtPos = m_vTarget;
+            lookAtPos.z = pPed->GetPosition().z;
+            lookAtPos += vecToTarget * 2.0f;
+            lookAtPos.z += 0.61f;
+            RwV3d offsetPos = lookAtPos;
+            g_ikChainMan.LookAt("TaskAvoidEntity", pPed, NULL, 5000, -1, &offsetPos, false, 0.25f, 500, 3, false);
+            m_bDoingIK = true;
+        }
+    }
+}
+
+void CTaskComplexAvoidEntity::QuitIK(CPed *pPed)
+{
+    if (m_bDoingIK && g_ikChainMan.IsLooking(pPed))
+        g_ikChainMan.AbortLookAt(pPed);
+}
+
+bool CTaskComplexAvoidEntity::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
+{
+    QuitIK(pPed);
+    return true;
+}
+
+CTask *CTaskComplexAvoidEntity::CreateNextSubTask(CPed *pPed)
+{
+    QuitIK(pPed);
+    return NULL;
+}
+
+bool CTaskComplexAvoidEntity::NearbyEntitiesInSphere(const CPed &ped, const CColSphere &sphere,
+                                                     CEntity **nearbyEntities, CEntity **accountedEntities)
+{
+    // the original's body (lines 4199-4229) leaves no code: only its result, always false
+    bool bNearbyEntityInSphere = false;
+    return bNearbyEntityInSphere;
+}
+
+void CTaskComplexAvoidEntity::ComputeSphere(CColSphere &sphere, CEntity **accountedEntities)
+{
+    CVector vCentre(0.0f, 0.0f, 0.0f);
+    int iNoOfAccountedEntities = 0;
+    int i;
+    for (i = 0; i < CEntityScanner::MAX_NUM_ENTITIES; i++)
+    {
+        if (accountedEntities[i])
+        {
+            iNoOfAccountedEntities++;
+            vCentre += accountedEntities[i]->GetPosition();
+        }
+    }
+    vCentre *= 1.0f / iNoOfAccountedEntities;
+    vCentre.z = 0.0f;
+    float fMaxRadius2 = 0.0f;
+    for (i = 0; i < CEntityScanner::MAX_NUM_ENTITIES; i++)
+    {
+        if (accountedEntities[i])
+        {
+            CVector vDiff;
+            CVector entity_pos = accountedEntities[i]->GetPosition();
+            entity_pos.z = 0.0f;
+            vDiff.FromSubtract(entity_pos, vCentre);
+            const float r2 = accountedEntities[i]->GetBoundRadius() * accountedEntities[i]->GetBoundRadius();
+            const float f2 = vDiff.MagnitudeSqr() + r2;
+            if (f2 > fMaxRadius2)
+                fMaxRadius2 = f2;
+        }
+    }
+    float fMaxRadius = CMaths::Sqrt(fMaxRadius2);
+    sphere.Set(fMaxRadius + ms_fEntityAvoidRadius, vCentre, 0, 0, 255);
+}
+
+bool CTaskComplexAvoidEntity::ComputeDetourTarget(const CPed &ped, const CColSphere &sphere)
+{
+    bool must_avoid = CPedGeometryAnalyser::ComputeRouteRoundSphere(ped, sphere, m_vStartPoint, m_vTarget, m_vNewTarget,
+                                                                    m_vDetourTarget);
+    return must_avoid;
+}
+
+bool CTaskComplexAvoidEntity::ComputeDetourTarget(const CPed &ped)
+{
+    CColSphere sphere;
+    ComputeAvoidSphere(ped, sphere);
+    bool must_avoid = ComputeDetourTarget(ped, sphere);
+    return must_avoid;
+}
+
 CTask *CTaskComplexAvoidOtherPedWhileWandering::ControlSubTask(CPed *pPed)
 {
     if (!m_pOtherPed)
@@ -2623,82 +2756,6 @@ CTask *CTaskComplexAvoidOtherPedWhileWandering::ControlSubTask(CPed *pPed)
     return m_pSubTask;
 }
 
-bool CTaskComplexAvoidOtherPedWhileWandering::ComputeDetourTarget(const CPed &ped)
-{
-    CColSphere sphere;
-    ComputeAvoidSphere(ped, sphere);
-    bool must_avoid = ComputeDetourTarget(ped, sphere);
-    return must_avoid;
-}
-
-CTaskComplexAvoidEntity::CTaskComplexAvoidEntity(const int iMoveState, CEntity *pEntity, const CVector &vTarget)
-    : CTaskComplex(),
-      m_pEntity(pEntity),
-      m_vTarget(vTarget),
-      m_vDetourTarget(vTarget),
-      m_iMoveState(iMoveState),
-      m_bDoingIK(false)
-{
-    if (m_pEntity)
-        REGISTER_REFERENCE(m_pEntity, &m_pEntity);
-}
-
-CTaskComplexAvoidEntity::~CTaskComplexAvoidEntity()
-{
-    if (m_pEntity)
-        CLEAN_UP_REFERENCE(m_pEntity, &m_pEntity);
-}
-
-void CTaskComplexAvoidEntity::SetUpIK(CPed *pPed)
-{
-    CPad *pPad = CPad::GetPad(0);
-    if (pPed == FindPlayerPed() && !pPad->DisablePlayerControls)
-        return;
-    if (!pPed->GetIsOnScreen() || m_bDoingIK || g_ikChainMan.GetLookAtEntity(pPed) ||
-        pPed->GetPedIntelligence()->GetTaskSecondaryIK())
-        return;
-    if (m_pParent && (m_pParent->GetTaskType() == CTaskTypes::TASK_COMPLEX_AVOID_OTHER_PED_WHILE_WANDERING ||
-                      m_pParent->GetTaskType() == CTaskTypes::TASK_COMPLEX_AVOID_ENTITY))
-        return;
-    CVector vecToTarget = m_vTarget - pPed->GetPosition();
-    float distToTargetSqr = vecToTarget.MagnitudeSqr();
-    if (distToTargetSqr > 9.0f)
-    {
-        vecToTarget.Normalise();
-        CMatrix &mat = pPed->GetMatrix();
-        float dot = DotProduct(vecToTarget, mat.GetForward());
-        if (dot < g_PedIkDiffDot)
-        {
-            // look 2 units past the target, at the ped's head height
-            CVector lookAtPos = m_vTarget;
-            lookAtPos.z = pPed->GetPosition().z;
-            lookAtPos += vecToTarget * 2.0f;
-            lookAtPos.z += 0.61f;
-            RwV3d offsetPos = lookAtPos;
-            g_ikChainMan.LookAt("TaskAvoidEntity", pPed, NULL, 5000, -1, &offsetPos, false, 0.25f, 500, 3, false);
-            m_bDoingIK = true;
-        }
-    }
-}
-
-void CTaskComplexAvoidEntity::QuitIK(CPed *pPed)
-{
-    if (m_bDoingIK && g_ikChainMan.IsLooking(pPed))
-        g_ikChainMan.AbortLookAt(pPed);
-}
-
-bool CTaskComplexAvoidEntity::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
-{
-    QuitIK(pPed);
-    return true;
-}
-
-CTask *CTaskComplexAvoidEntity::CreateNextSubTask(CPed *pPed)
-{
-    QuitIK(pPed);
-    return NULL;
-}
-
 CTask *CTaskComplexAvoidEntity::CreateFirstSubTask(CPed *pPed)
 {
     m_vStartPoint = pPed->GetPosition();
@@ -2710,63 +2767,6 @@ CTask *CTaskComplexAvoidEntity::CreateFirstSubTask(CPed *pPed)
     }
     CTask *p = new CTaskSimpleGoToPoint(m_iMoveState, m_vDetourTarget, CTaskSimpleGoTo::ms_fTargetRadius, false, false);
     return p;
-}
-
-bool CTaskComplexAvoidEntity::NearbyEntitiesInSphere(const CPed &ped, const CColSphere &sphere,
-                                                     CEntity **nearbyEntities, CEntity **accountedEntities)
-{
-    // the original's body (lines 4199-4229) leaves no code: only its result, always false
-    bool bNearbyEntityInSphere = false;
-    return bNearbyEntityInSphere;
-}
-
-void CTaskComplexAvoidEntity::ComputeSphere(CColSphere &sphere, CEntity **accountedEntities)
-{
-    CVector vCentre(0.0f, 0.0f, 0.0f);
-    int iNoOfAccountedEntities = 0;
-    int i;
-    for (i = 0; i < CEntityScanner::MAX_NUM_ENTITIES; i++)
-    {
-        if (accountedEntities[i])
-        {
-            iNoOfAccountedEntities++;
-            vCentre += accountedEntities[i]->GetPosition();
-        }
-    }
-    vCentre *= 1.0f / iNoOfAccountedEntities;
-    vCentre.z = 0.0f;
-    float fMaxRadius2 = 0.0f;
-    for (i = 0; i < CEntityScanner::MAX_NUM_ENTITIES; i++)
-    {
-        if (accountedEntities[i])
-        {
-            CVector vDiff;
-            CVector entity_pos = accountedEntities[i]->GetPosition();
-            entity_pos.z = 0.0f;
-            vDiff.FromSubtract(entity_pos, vCentre);
-            const float r2 = accountedEntities[i]->GetBoundRadius() * accountedEntities[i]->GetBoundRadius();
-            const float f2 = vDiff.MagnitudeSqr() + r2;
-            if (f2 > fMaxRadius2)
-                fMaxRadius2 = f2;
-        }
-    }
-    float fMaxRadius = CMaths::Sqrt(fMaxRadius2);
-    sphere.Set(fMaxRadius + ms_fEntityAvoidRadius, vCentre, 0, 0, 255);
-}
-
-bool CTaskComplexAvoidEntity::ComputeDetourTarget(const CPed &ped, const CColSphere &sphere)
-{
-    bool must_avoid = CPedGeometryAnalyser::ComputeRouteRoundSphere(ped, sphere, m_vStartPoint, m_vTarget, m_vNewTarget,
-                                                                    m_vDetourTarget);
-    return must_avoid;
-}
-
-bool CTaskComplexAvoidEntity::ComputeDetourTarget(const CPed &ped)
-{
-    CColSphere sphere;
-    ComputeAvoidSphere(ped, sphere);
-    bool must_avoid = ComputeDetourTarget(ped, sphere);
-    return must_avoid;
 }
 
 const int CTaskComplexWanderStandard::ms_iScanPeriod = 50;

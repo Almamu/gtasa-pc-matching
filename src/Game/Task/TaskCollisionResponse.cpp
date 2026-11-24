@@ -7,8 +7,8 @@
 // condition); a switch lookup table's holes hold its first case's value (KillPedWithCar's hit zones list case 5 first).
 // In ComputeCrapRoute, the DWARF gives crapRouteMag 2.0f and crapRouteHalfMag 1.0f; where the original uses them is
 // unconfirmed (the code only has the random ranges' 1.0f and a literal 0.35f).
-#include "TaskCollisionResponse.h"
 #include "TaskAnims.h"
+#include "TaskCollisionResponse.h"
 #include "TaskBasic.h"
 #include "TaskGoTo.h"
 #include "TaskJumpFall.h"
@@ -63,54 +63,6 @@ const float CTaskComplexWalkRoundObject::ms_fObjectPosChangedThresholdSq = 0.062
 const float CTaskComplexWalkRoundObject::ms_fObjectDotAngleChangedThreshold = 0.9f;
 
 const float CTaskComplexWalkRoundFire::ms_fFireRadius = 3.0f;
-
-CTask *CTaskComplexHitPedWithCar::CreateSubTask(const int iSubTaskType)
-{
-    CTask *pSubTask = NULL;
-    switch (iSubTaskType)
-    {
-    case CTaskTypes::TASK_SIMPLE_KILL_PED_WITH_CAR:
-        pSubTask = new CTaskSimpleKillPedWithCar(m_pVehicle, m_fImpulseMagnitude);
-        break;
-    case CTaskTypes::TASK_SIMPLE_HURT_PED_WITH_CAR:
-        pSubTask = new CTaskSimpleHurtPedWithCar(m_pVehicle, m_fImpulseMagnitude);
-        break;
-    case CTaskTypes::TASK_COMPLEX_EVASIVE_STEP:
-        pSubTask = new CTaskComplexEvasiveStep(m_pVehicle, m_vMoveDir);
-        break;
-    case CTaskTypes::TASK_SIMPLE_HIT_BEHIND:
-        pSubTask = new CTaskSimpleHitFromBehind();
-        break;
-    case CTaskTypes::TASK_COMPLEX_FALL_AND_GET_UP:
-    {
-        AnimationId animID;
-        switch (m_iPedHitSide)
-        {
-        case 0:
-            animID = ANIM_STD_HIGHIMPACT_BACK;
-            break;
-        case 2:
-            animID = ANIM_STD_HIGHIMPACT_FRONT;
-            break;
-        case 1:
-            animID = ANIM_STD_HIGHIMPACT_LEFT;
-            break;
-        case 3:
-            animID = ANIM_STD_HIGHIMPACT_RIGHT;
-            break;
-        }
-        pSubTask = new CTaskComplexFallAndGetUp(animID, ANIM_STD_PED, m_iDownTime);
-        break;
-    }
-    case CTaskTypes::TASK_NONE:
-        pSubTask = new CTaskSimpleNone();
-        break;
-    case CTaskTypes::TASK_FINISHED:
-        pSubTask = NULL;
-        break;
-    }
-    return pSubTask;
-}
 
 CTaskSimpleHitHead::CTaskSimpleHitHead()
     : CTaskSimple(),
@@ -541,23 +493,6 @@ CTaskSimpleHurtPedWithCar::~CTaskSimpleHurtPedWithCar()
         CLEAN_UP_REFERENCE(m_pVehicle, (CEntity **)&m_pVehicle);
 }
 
-CTaskComplexWalkRoundCar::CTaskComplexWalkRoundCar(const int iMoveState, const CVector &vTargetPos,
-                                                   const CVehicle *pVehicle, bool bGoingForDoor,
-                                                   const int iForceThisDirectionRoundCar)
-    : CTaskComplex(),
-      m_iMoveState(iMoveState),
-      m_vTargetPos(vTargetPos),
-      m_pVehicle((CVehicle *)pVehicle),
-      m_bGoingForDoor(bGoingForDoor),
-      m_bNewVehicle(false),
-      m_iForceThisDirectionRoundCar(iForceThisDirectionRoundCar),
-      m_iEnterCarStartTime(-1)
-{
-    if (m_pVehicle)
-        REGISTER_REFERENCE(m_pVehicle, (CEntity **)&m_pVehicle);
-    m_pPointRoute = new CPointRoute;
-}
-
 // PC's scales the whole move speed, then zeroes its z
 bool CTaskSimpleHurtPedWithCar::ProcessPed(CPed *pPed)
 {
@@ -581,6 +516,23 @@ bool CTaskSimpleHurtPedWithCar::ProcessPed(CPed *pPed)
     vForce *= MIN(1.0f, m_pVehicle->m_fMass / 1400.0f) * -60.0f;
     m_pVehicle->ApplyMoveForce(vForce);
     return true;
+}
+
+CTaskComplexWalkRoundCar::CTaskComplexWalkRoundCar(const int iMoveState, const CVector &vTargetPos,
+                                                   const CVehicle *pVehicle, bool bGoingForDoor,
+                                                   const int iForceThisDirectionRoundCar)
+    : CTaskComplex(),
+      m_iMoveState(iMoveState),
+      m_vTargetPos(vTargetPos),
+      m_pVehicle((CVehicle *)pVehicle),
+      m_bGoingForDoor(bGoingForDoor),
+      m_bNewVehicle(false),
+      m_iForceThisDirectionRoundCar(iForceThisDirectionRoundCar),
+      m_iEnterCarStartTime(-1)
+{
+    if (m_pVehicle)
+        REGISTER_REFERENCE(m_pVehicle, (CEntity **)&m_pVehicle);
+    m_pPointRoute = new CPointRoute;
 }
 
 int CTaskComplexWalkRoundCar::GetTaskType() const
@@ -817,39 +769,6 @@ CTask *CTaskComplexWalkRoundBuildingAttempt::CreateFirstSubTask(CPed *pPed)
     return pFirstSubTask;
 }
 
-void CTaskComplexWalkRoundBuildingAttempt::AddNormalToMoveDir(CVector &vMoveDir) const
-{
-    // the DWARF's local n (1835), FromMultiply and += inlined at 1837 and 1838
-    CVector n;
-    n.FromMultiply(m_vNormal, 0.35f);
-    vMoveDir += n;
-}
-
-CTaskComplexWalkRoundObject::CTaskComplexWalkRoundObject(const int iMoveState, const CVector &vTargetPos,
-                                                         CEntity *pObject)
-    : m_iMoveState(iMoveState),
-      m_vTargetPos(vTargetPos),
-      m_pObject(pObject),
-      m_timer()
-{
-    if (m_pObject)
-        REGISTER_REFERENCE(m_pObject, &m_pObject);
-    m_pPointRoute = new CPointRoute;
-}
-
-int CTaskComplexWalkRoundObject::GetTaskType() const
-{
-    return CTaskTypes::TASK_COMPLEX_WALK_ROUND_OBJECT;
-}
-
-CTaskComplexWalkRoundObject::~CTaskComplexWalkRoundObject()
-{
-    if (m_pObject)
-        CLEAN_UP_REFERENCE(m_pObject, &m_pObject);
-    if (m_pPointRoute)
-        delete m_pPointRoute;
-}
-
 void CTaskComplexWalkRoundBuildingAttempt::ComputeMoveDir(const CPed &ped, CVector &vMoveDir) const
 {
     CVector w;
@@ -872,6 +791,14 @@ void CTaskComplexWalkRoundBuildingAttempt::ComputeMoveDir(const CPed &ped, CVect
     {
         vMoveDir.Normalise();
     }
+}
+
+void CTaskComplexWalkRoundBuildingAttempt::AddNormalToMoveDir(CVector &vMoveDir) const
+{
+    // the DWARF's local n (1835), FromMultiply and += inlined at 1837 and 1838
+    CVector n;
+    n.FromMultiply(m_vNormal, 0.35f);
+    vMoveDir += n;
 }
 
 CTask *CTaskComplexWalkRoundBuildingAttempt::CreateSubTask(const int iSubTaskType, CPed *pPed) const
@@ -916,12 +843,53 @@ CTask *CTaskComplexWalkRoundBuildingAttempt::CreateSubTask(const int iSubTaskTyp
     return pSubTask;
 }
 
+CTaskComplexWalkRoundObject::CTaskComplexWalkRoundObject(const int iMoveState, const CVector &vTargetPos,
+                                                         CEntity *pObject)
+    : m_iMoveState(iMoveState),
+      m_vTargetPos(vTargetPos),
+      m_pObject(pObject),
+      m_timer()
+{
+    if (m_pObject)
+        REGISTER_REFERENCE(m_pObject, &m_pObject);
+    m_pPointRoute = new CPointRoute;
+}
+
+int CTaskComplexWalkRoundObject::GetTaskType() const
+{
+    return CTaskTypes::TASK_COMPLEX_WALK_ROUND_OBJECT;
+}
+
+CTaskComplexWalkRoundObject::~CTaskComplexWalkRoundObject()
+{
+    if (m_pObject)
+        CLEAN_UP_REFERENCE(m_pObject, &m_pObject);
+    if (m_pPointRoute)
+        delete m_pPointRoute;
+}
+
 CTask *CTaskComplexWalkRoundObject::CreateRouteTask(const CPed *pPed) const
 {
     if (m_pPointRoute->GetSize())
         return new CTaskComplexFollowPointRoute(m_iMoveState, *m_pPointRoute, 0,
                                                 CTaskComplexFollowPointRoute::ms_fTargetRadius, 0.0f, true, false, false);
     return NULL;
+}
+
+float CTaskComplexWalkRoundObject::ComputeRoute(CPed *pPed)
+{
+    const float fPedNominalRadius = CPedGeometryAnalyser::ms_fPedNominalRadius;
+    CPedGeometryAnalyser::ms_fPedNominalRadius = 0.7f;
+    CPedGeometryAnalyser::ComputeRouteRoundEntityBoundingBox(*pPed, *m_pObject, m_vTargetPos, *m_pPointRoute, 0);
+    CPedGeometryAnalyser::ms_fPedNominalRadius = fPedNominalRadius;
+
+    float distToClosestSide;
+    CVector normals[4];
+    float dists[4];
+    CPedGeometryAnalyser::ComputeEntityBoundingBoxPlanes(pPed->GetPosition().z, *m_pObject, normals, dists);
+    int side = CPedGeometryAnalyser::ComputeEntityHitSide(pPed->GetPosition(), *m_pObject);
+    distToClosestSide = DotProduct(normals[side], pPed->GetPosition()) + dists[side];
+    return distToClosestSide;
 }
 
 CTask *CTaskComplexWalkRoundObject::CreateSubTask(const int iSubTaskType, const CPed *pPed) const
@@ -995,22 +963,6 @@ CTaskComplexEvasiveCower::CTaskComplexEvasiveCower(CEntity *pTargetEntity, const
 int CTaskComplexEvasiveCower::GetTaskType() const
 {
     return CTaskTypes::TASK_COMPLEX_EVASIVE_COWER;
-}
-
-float CTaskComplexWalkRoundObject::ComputeRoute(CPed *pPed)
-{
-    const float fPedNominalRadius = CPedGeometryAnalyser::ms_fPedNominalRadius;
-    CPedGeometryAnalyser::ms_fPedNominalRadius = 0.7f;
-    CPedGeometryAnalyser::ComputeRouteRoundEntityBoundingBox(*pPed, *m_pObject, m_vTargetPos, *m_pPointRoute, 0);
-    CPedGeometryAnalyser::ms_fPedNominalRadius = fPedNominalRadius;
-
-    float distToClosestSide;
-    CVector normals[4];
-    float dists[4];
-    CPedGeometryAnalyser::ComputeEntityBoundingBoxPlanes(pPed->GetPosition().z, *m_pObject, normals, dists);
-    int side = CPedGeometryAnalyser::ComputeEntityHitSide(pPed->GetPosition(), *m_pObject);
-    distToClosestSide = DotProduct(normals[side], pPed->GetPosition()) + dists[side];
-    return distToClosestSide;
 }
 
 CTaskComplexEvasiveCower::~CTaskComplexEvasiveCower()
@@ -1087,6 +1039,11 @@ CTaskComplexWalkRoundFire::CTaskComplexWalkRoundFire(const int iMoveState, const
       m_fFireRadius(fFireRadius),
       m_vTarget(vTarget)
 {
+}
+
+int CTaskComplexWalkRoundFire::GetTaskType() const
+{
+    return CTaskTypes::TASK_COMPLEX_WALK_ROUND_FIRE;
 }
 
 CTaskComplexWalkRoundFire::~CTaskComplexWalkRoundFire()
@@ -1172,6 +1129,19 @@ CTask *CTaskComplexWalkRoundFire::Clone() const
     return new CTaskComplexWalkRoundFire(m_iMoveState, m_vFirePos, m_fFireRadius, m_vTarget);
 }
 
+void CTaskSimpleHitHead::StartAnim(CPed *pPed)
+{
+    m_pAnim = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_HIT_WALL, 8.0f);
+    m_pAnim->SetFinishCallback(FinishAnimHitHeadCB, this);
+}
+
+void CTaskSimpleEvasiveStep::StartAnim(CPed *pPed)
+{
+    m_pAnim = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_EVADE_STEP, 8.0f);
+    m_pAnim->ClearFlag(ABA_FLAG_ISBLENDAUTOREMOVE);
+    m_pAnim->SetFinishCallback(FinishAnimEvasiveStepCB, this);
+}
+
 void CTaskSimpleEvasiveDive::StartAnim(CPed *pPed)
 {
     pPed->Say(CONTEXT_GLOBAL_DODGE, 0, 1.0f, false, false, false);
@@ -1218,6 +1188,54 @@ CTask *CTaskComplexEvasiveDiveAndGetUp::CreateFirstSubTask(CPed *pPed)
     if (m_bAchieveHeadingFirst)
         return CreateSubTask(CTaskTypes::TASK_SIMPLE_ACHIEVE_HEADING);
     return CreateSubTask(CTaskTypes::TASK_SIMPLE_EVASIVE_DIVE);
+}
+
+CTask *CTaskComplexHitPedWithCar::CreateSubTask(const int iSubTaskType)
+{
+    CTask *pSubTask = NULL;
+    switch (iSubTaskType)
+    {
+    case CTaskTypes::TASK_SIMPLE_KILL_PED_WITH_CAR:
+        pSubTask = new CTaskSimpleKillPedWithCar(m_pVehicle, m_fImpulseMagnitude);
+        break;
+    case CTaskTypes::TASK_SIMPLE_HURT_PED_WITH_CAR:
+        pSubTask = new CTaskSimpleHurtPedWithCar(m_pVehicle, m_fImpulseMagnitude);
+        break;
+    case CTaskTypes::TASK_COMPLEX_EVASIVE_STEP:
+        pSubTask = new CTaskComplexEvasiveStep(m_pVehicle, m_vMoveDir);
+        break;
+    case CTaskTypes::TASK_SIMPLE_HIT_BEHIND:
+        pSubTask = new CTaskSimpleHitFromBehind();
+        break;
+    case CTaskTypes::TASK_COMPLEX_FALL_AND_GET_UP:
+    {
+        AnimationId animID;
+        switch (m_iPedHitSide)
+        {
+        case 0:
+            animID = ANIM_STD_HIGHIMPACT_BACK;
+            break;
+        case 2:
+            animID = ANIM_STD_HIGHIMPACT_FRONT;
+            break;
+        case 1:
+            animID = ANIM_STD_HIGHIMPACT_LEFT;
+            break;
+        case 3:
+            animID = ANIM_STD_HIGHIMPACT_RIGHT;
+            break;
+        }
+        pSubTask = new CTaskComplexFallAndGetUp(animID, ANIM_STD_PED, m_iDownTime);
+        break;
+    }
+    case CTaskTypes::TASK_NONE:
+        pSubTask = new CTaskSimpleNone();
+        break;
+    case CTaskTypes::TASK_FINISHED:
+        pSubTask = NULL;
+        break;
+    }
+    return pSubTask;
 }
 
 CTask *CTaskComplexHitPedWithCar::CreateFirstSubTask(CPed *pPed)
@@ -1689,11 +1707,6 @@ CTask *CTaskComplexMoveBackAndJump::CreateNextSubTask(CPed *pPed)
     return pNextSubTask;
 }
 
-int CTaskComplexWalkRoundFire::GetTaskType() const
-{
-    return CTaskTypes::TASK_COMPLEX_WALK_ROUND_FIRE;
-}
-
 CTask *CTaskComplexMoveBackAndJump::CreateFirstSubTask(CPed *pPed)
 {
     return CreateSubTask(CTaskTypes::TASK_SIMPLE_HIT_WALL);
@@ -1756,12 +1769,6 @@ bool CTaskSimpleHitHead::ProcessPed(CPed *pPed)
     return m_bIsFinished;
 }
 
-void CTaskSimpleHitHead::StartAnim(CPed *pPed)
-{
-    m_pAnim = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_HIT_WALL, 8.0f);
-    m_pAnim->SetFinishCallback(FinishAnimHitHeadCB, this);
-}
-
 bool CTaskSimpleEvasiveStep::ProcessPed(CPed *pPed)
 {
     if (m_bIsFinished)
@@ -1775,13 +1782,6 @@ bool CTaskSimpleEvasiveStep::ProcessPed(CPed *pPed)
         StartAnim(pPed);
     }
     return false;
-}
-
-void CTaskSimpleEvasiveStep::StartAnim(CPed *pPed)
-{
-    m_pAnim = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_EVADE_STEP, 8.0f);
-    m_pAnim->ClearFlag(ABA_FLAG_ISBLENDAUTOREMOVE);
-    m_pAnim->SetFinishCallback(FinishAnimEvasiveStepCB, this);
 }
 
 bool CTaskSimpleEvasiveDive::ProcessPed(CPed *pPed)

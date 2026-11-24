@@ -1,3 +1,4 @@
+#include "../Peds/Ped.h"
 #include <new>
 #include "Collision.h"
 #include "ColBox.h"
@@ -16,7 +17,6 @@
 #include "../Vehicles/Bike.h"
 #include "../Core/World.h"
 #include "../Core/SurfaceTable.h"
-#include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
 #include "../Task/TaskSecondary.h"

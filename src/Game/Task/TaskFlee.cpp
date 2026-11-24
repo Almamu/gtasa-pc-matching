@@ -1,5 +1,5 @@
-#include "TaskFlee.h"
 #include "TaskAnims.h"
+#include "TaskFlee.h"
 #include "TaskAttack.h"
 #include "TaskBasic.h"
 #include "TaskCar.h"
@@ -444,6 +444,36 @@ void CTaskComplexSmartFleePoint::SetFleePosition(const CVector &vFleePos, const 
     m_bScream = bScream;
 }
 
+CTaskComplexSmartFleeEntity::CTaskComplexSmartFleeEntity(CEntity *pFleeEntity, const bool bScream,
+                                                         const float fSafeDistance, const int iFleeTime,
+                                                         const int iEntityPosCheckPeriod,
+                                                         const float fEntityPosChangeThreshold)
+    : CTaskComplex(),
+      m_pFleeEntity(pFleeEntity),
+      m_bScream(bScream),
+      m_fSafeDistance(fSafeDistance),
+      m_timer(),
+      m_iFleeTime(iFleeTime),
+      m_iEntityPosCheckPeriod(iEntityPosCheckPeriod),
+      m_fEntityPosChangeThreshold(fEntityPosChangeThreshold),
+      m_iMoveState(PEDMOVE_SPRINT)
+{
+    if (m_pFleeEntity)
+        REGISTER_REFERENCE(m_pFleeEntity, &m_pFleeEntity);
+}
+
+CTaskComplexSmartFleeEntity::~CTaskComplexSmartFleeEntity()
+{
+    if (m_pFleeEntity)
+        m_pFleeEntity->CleanUpOldReference(&m_pFleeEntity);
+}
+
+const float CTaskComplexSmartFleeEntity::ms_fSafeDistance = CTaskComplexFleePoint::ms_fSafeDistance;
+const int CTaskComplexSmartFleeEntity::ms_iFleeTime = 1000000;
+const int CTaskComplexSmartFleeEntity::ms_iEntityPosCheckPeriod = 1000;
+const float CTaskComplexSmartFleeEntity::ms_fEntityPosChangeThreshold =
+    CTaskComplexFleeEntity::ms_fEntityPosChangeThreshold;
+
 CTask *CTaskComplexSmartFleeEntity::CreateSubTask(const int iSubTaskType)
 {
     CTask *pSubTask = NULL;
@@ -493,12 +523,6 @@ CTask *CTaskComplexSmartFleeEntity::CreateNextSubTask(CPed *pPed)
     }
     return pNextSubTask;
 }
-
-const float CTaskComplexSmartFleeEntity::ms_fSafeDistance = CTaskComplexFleePoint::ms_fSafeDistance;
-const int CTaskComplexSmartFleeEntity::ms_iFleeTime = 1000000;
-const int CTaskComplexSmartFleeEntity::ms_iEntityPosCheckPeriod = 1000;
-const float CTaskComplexSmartFleeEntity::ms_fEntityPosChangeThreshold =
-    CTaskComplexFleeEntity::ms_fEntityPosChangeThreshold;
 
 // two CreateSubTask calls, which cl merges: written once, the shared call sets ecx after the push, not before
 CTask *CTaskComplexSmartFleeEntity::CreateFirstSubTask(CPed *pPed)
@@ -574,6 +598,9 @@ CTaskComplexFleeShooting::~CTaskComplexFleeShooting()
         m_pFleeEntity->CleanUpOldReference(&m_pFleeEntity);
 }
 
+const int CTaskComplexFleeShooting::ms_iShootTime = 4000;
+const int CTaskComplexFleeShooting::ms_iShootRecoverTime = 4000;
+
 bool CTaskComplexFleeShooting::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
 {
     CTask *p = pPed->GetPedIntelligence()->GetTaskSecondaryAttack();
@@ -589,9 +616,6 @@ CTask *CTaskComplexFleeShooting::CreateNextSubTask(CPed *pPed)
 {
     return CTaskComplexSmartFleeEntity::CreateNextSubTask(pPed);
 }
-
-const int CTaskComplexFleeShooting::ms_iShootTime = 4000;
-const int CTaskComplexFleeShooting::ms_iShootRecoverTime = 4000;
 
 CTask *CTaskComplexFleeShooting::CreateFirstSubTask(CPed *pPed)
 {
@@ -655,31 +679,7 @@ CTaskComplexFleeAnyMeans::CTaskComplexFleeAnyMeans(CEntity *pFleeEntity, const b
         REGISTER_REFERENCE(m_pFleeEntity, &m_pFleeEntity);
 }
 
-CTaskComplexSmartFleeEntity::CTaskComplexSmartFleeEntity(CEntity *pFleeEntity, const bool bScream,
-                                                         const float fSafeDistance, const int iFleeTime,
-                                                         const int iEntityPosCheckPeriod,
-                                                         const float fEntityPosChangeThreshold)
-    : CTaskComplex(),
-      m_pFleeEntity(pFleeEntity),
-      m_bScream(bScream),
-      m_fSafeDistance(fSafeDistance),
-      m_timer(),
-      m_iFleeTime(iFleeTime),
-      m_iEntityPosCheckPeriod(iEntityPosCheckPeriod),
-      m_fEntityPosChangeThreshold(fEntityPosChangeThreshold),
-      m_iMoveState(PEDMOVE_SPRINT)
-{
-    if (m_pFleeEntity)
-        REGISTER_REFERENCE(m_pFleeEntity, &m_pFleeEntity);
-}
-
 CTaskComplexFleeAnyMeans::~CTaskComplexFleeAnyMeans()
-{
-    if (m_pFleeEntity)
-        m_pFleeEntity->CleanUpOldReference(&m_pFleeEntity);
-}
-
-CTaskComplexSmartFleeEntity::~CTaskComplexSmartFleeEntity()
 {
     if (m_pFleeEntity)
         m_pFleeEntity->CleanUpOldReference(&m_pFleeEntity);

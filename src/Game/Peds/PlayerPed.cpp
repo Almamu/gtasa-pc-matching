@@ -1,3 +1,4 @@
+#include "../Event/Events.h"
 #include "PlayerPed.h"
 #include "PedGroup.h"
 #include "PedIntelligence.h"
@@ -23,7 +24,6 @@
 #include "../Core/Timer.h"
 #include "../Core/World.h"
 #include "../Event/EventTypes.h"
-#include "../Event/Events.h"
 #include "../Maths/Maths.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/PedModelInfo.h"
@@ -209,15 +209,6 @@ bool CPlayerPed::IsHidden() const
     return !m_nPedFlags.bInVehicle && GetLightingTotal() <= 0.05f;
 }
 
-
-// PC-only stubs with no name or use in any source (was FAKEMATCH #2887; closed as unimprovable, maintainer 2026-11-19)
-// PlayerPedReturnMinusOne and EmptyPlayerPedFunction are written as free functions with invented names. Nothing in
-// the exe refers to either, so their class, names and parameter are unknown, and only their address puts them here.
-float PlayerPedReturnMinusOne() // real name unknown: named from what it does; nothing calls it (was sub_6096F0)
-{
-    return -1.0f;
-}
-
 void CPlayerPed::ReApplyMoveAnims()
 {
     AnimationId moveAnims[] = {ANIM_STD_WALK, ANIM_STD_RUN, ANIM_STD_RUNFAST, ANIM_STD_IDLE, ANIM_STD_STARTWALK};
@@ -242,6 +233,15 @@ void CPlayerPed::ReApplyMoveAnims()
             }
         }
     }
+}
+
+
+// PC-only stubs with no name or use in any source (was FAKEMATCH #2887; closed as unimprovable, maintainer 2026-11-19)
+// PlayerPedReturnMinusOne and EmptyPlayerPedFunction are written as free functions with invented names. Nothing in
+// the exe refers to either, so their class, names and parameter are unknown, and only their address puts them here.
+float PlayerPedReturnMinusOne() // real name unknown: named from what it does; nothing calls it (was sub_6096F0)
+{
+    return -1.0f;
 }
 
 void __stdcall EmptyPlayerPedFunction(int unused) // real name unknown: an empty function nothing calls (was sub_609700)

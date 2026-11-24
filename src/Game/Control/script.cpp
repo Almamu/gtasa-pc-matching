@@ -1,3 +1,4 @@
+#include "../Peds/copped.h"
 #include "../Core/Camera.h"
 #include "script.h"
 #include "commands.h"
@@ -39,7 +40,6 @@
 #include "../ModelInfo/ModelInfo.h"
 #include "../Objects/CutsceneObject.h"
 #include "../Objects/Object.h"
-#include "../Peds/copped.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedGroup.h"
 #include "../Peds/PedTaskRecord.h"

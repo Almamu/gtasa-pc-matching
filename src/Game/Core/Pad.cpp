@@ -1,5 +1,4 @@
 #include "Pad.h"
-#include "Camera.h"
 #include "Timer.h"
 #include "controllerconfig.h"
 #include "player.h"
@@ -14,6 +13,7 @@
 #include "../Vehicles/Vehicle.h"
 #include "../skeleton/skeleton.h"
 #include "../win/win.h"
+#include "Camera.h"
 
 // Android's (Pad.cpp:55)
 #define MAX_PADS 2

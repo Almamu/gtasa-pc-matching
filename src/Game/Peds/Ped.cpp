@@ -1,3 +1,5 @@
+#include "../Core/Pad.h"
+#include "../Objects/Object.h"
 #include "Ped.h"
 #include "PedGroup.h"
 #include "PedIntelligence.h"
@@ -21,7 +23,6 @@
 #include "../Task/TaskTypes.h"
 #include "../Task/cover.h"
 #include "../Core/World.h"
-#include "../Objects/Object.h"
 #include "../Renderer/Streaming.h"
 #include "../FrontEnd/Radar.h"
 #include "../Core/Pools.h"
@@ -31,7 +32,6 @@
 #include "pedplacement.h"
 #include "../Collision/ColModel.h"
 #include "../Collision/ColPoint.h"
-#include "../Core/Pad.h"
 #include "../Core/Camera.h"
 #include "../Core/SurfaceTable.h"
 #include "../Effects/fx.h"
@@ -968,6 +968,38 @@ void CPed::StopPlayingHandSignal()
             CTaskTypes::TASK_COMPLEX_HANDSIGNAL_ANIM);
     if (pTask)
         pTask->MakeAbortable(this, CTask::ABORT_PRIORITY_URGENT, NULL);
+}
+
+bool CPed::CanSeeEntity(CEntity *pEntity, float viewAngle)
+{
+    float fViewAngle, fHeadingAngle, AngleDiff;
+
+    fViewAngle = DEGTORAD(CGeneral::GetAngleBetweenPoints(pEntity->GetPosition().x, pEntity->GetPosition().y,
+                                                          GetPosition().x, GetPosition().y));
+    if (fViewAngle > TWOPI)
+    {
+        fViewAngle -= TWOPI;
+    }
+    else if (fViewAngle < 0.0f)
+    {
+        fViewAngle += TWOPI;
+    }
+
+    fHeadingAngle = m_fCurrentHeading;
+    if (fHeadingAngle > TWOPI)
+    {
+        fHeadingAngle -= TWOPI;
+    }
+    else if (fHeadingAngle < 0.0f)
+    {
+        fHeadingAngle += TWOPI;
+    }
+
+    AngleDiff = ABS(fViewAngle - fHeadingAngle);
+
+    if (AngleDiff < viewAngle || AngleDiff > TWOPI - viewAngle)
+        return true;
+    return false;
 }
 
 float CPed::GetWalkAnimSpeed()
@@ -2405,6 +2437,51 @@ uint8 CPed::SpecialEntityCalcCollisionSteps(bool &bDoPreCheckAtFullSpeed, bool &
     return nNumChecks;
 }
 
+bool CPed::TurnBody()
+{
+    float fDesiredHeading, fCurrentHeadingDegrees;
+    bool rt = true;
+
+    if (m_pEntLookEntity)
+    {
+        m_fLookHeading = CGeneral::GetRadianAngleBetweenPoints(
+            m_pEntLookEntity->GetPosition().x, m_pEntLookEntity->GetPosition().y, GetPosition().x, GetPosition().y);
+    }
+
+    // The original stores the heading in a frame slot and pushes it from there with mov/push, the shape of a named
+    // local passed to the call (docs/symptoms/2026-11-13-0008-what-only-a-named-local-gives.md); Android passes the
+    // member straight in, which has no slot
+    fDesiredHeading = m_fLookHeading;
+    fDesiredHeading = CGeneral::LimitRadianAngle(fDesiredHeading);
+    fCurrentHeadingDegrees = m_fCurrentHeading;
+
+    if (fCurrentHeadingDegrees + PI < fDesiredHeading)
+    {
+        fDesiredHeading -= TWOPI;
+    }
+    else
+    {
+        if (fCurrentHeadingDegrees - PI > fDesiredHeading)
+        {
+            fDesiredHeading += TWOPI;
+        }
+    }
+
+    float fHeadingChange = fCurrentHeadingDegrees - fDesiredHeading;
+    m_fDesiredHeading = fDesiredHeading;
+
+    if (ABS(fHeadingChange) > 0.05f)
+    {
+        fCurrentHeadingDegrees -= fHeadingChange * 0.2f;
+        rt = false;
+    }
+
+    m_fCurrentHeading = fCurrentHeadingDegrees;
+    m_fLookHeading = fDesiredHeading;
+
+    return rt;
+}
+
 void CPed::ClearLook()
 {
     ClearLookFlag();
@@ -2612,38 +2689,6 @@ void CPed::SetPedDefaultDecisionMaker()
         m_pPedIntelligence->SetPedDecisionMakerType(m_pPedStats->m_iDefaultDecisionMaker);
     else
         GetPedIntelligence()->SetPedDecisionMakerType(CDecisionMakerTypes::DEFAULT_DECISION_MAKER);
-}
-
-bool CPed::CanSeeEntity(CEntity *pEntity, float viewAngle)
-{
-    float fViewAngle, fHeadingAngle, AngleDiff;
-
-    fViewAngle = DEGTORAD(CGeneral::GetAngleBetweenPoints(pEntity->GetPosition().x, pEntity->GetPosition().y,
-                                                          GetPosition().x, GetPosition().y));
-    if (fViewAngle > TWOPI)
-    {
-        fViewAngle -= TWOPI;
-    }
-    else if (fViewAngle < 0.0f)
-    {
-        fViewAngle += TWOPI;
-    }
-
-    fHeadingAngle = m_fCurrentHeading;
-    if (fHeadingAngle > TWOPI)
-    {
-        fHeadingAngle -= TWOPI;
-    }
-    else if (fHeadingAngle < 0.0f)
-    {
-        fHeadingAngle += TWOPI;
-    }
-
-    AngleDiff = ABS(fViewAngle - fHeadingAngle);
-
-    if (AngleDiff < viewAngle || AngleDiff > TWOPI - viewAngle)
-        return true;
-    return false;
 }
 
 void CPed::SetMoveAnim()
@@ -4079,51 +4124,6 @@ void CPed::SetLook(CEntity *pLookEntity)
 void CPed::Look()
 {
     TurnBody();
-}
-
-bool CPed::TurnBody()
-{
-    float fDesiredHeading, fCurrentHeadingDegrees;
-    bool rt = true;
-
-    if (m_pEntLookEntity)
-    {
-        m_fLookHeading = CGeneral::GetRadianAngleBetweenPoints(
-            m_pEntLookEntity->GetPosition().x, m_pEntLookEntity->GetPosition().y, GetPosition().x, GetPosition().y);
-    }
-
-    // The original stores the heading in a frame slot and pushes it from there with mov/push, the shape of a named
-    // local passed to the call (docs/symptoms/2026-11-13-0008-what-only-a-named-local-gives.md); Android passes the
-    // member straight in, which has no slot
-    fDesiredHeading = m_fLookHeading;
-    fDesiredHeading = CGeneral::LimitRadianAngle(fDesiredHeading);
-    fCurrentHeadingDegrees = m_fCurrentHeading;
-
-    if (fCurrentHeadingDegrees + PI < fDesiredHeading)
-    {
-        fDesiredHeading -= TWOPI;
-    }
-    else
-    {
-        if (fCurrentHeadingDegrees - PI > fDesiredHeading)
-        {
-            fDesiredHeading += TWOPI;
-        }
-    }
-
-    float fHeadingChange = fCurrentHeadingDegrees - fDesiredHeading;
-    m_fDesiredHeading = fDesiredHeading;
-
-    if (ABS(fHeadingChange) > 0.05f)
-    {
-        fCurrentHeadingDegrees -= fHeadingChange * 0.2f;
-        rt = false;
-    }
-
-    m_fCurrentHeading = fCurrentHeadingDegrees;
-    m_fLookHeading = fDesiredHeading;
-
-    return rt;
 }
 
 bool IsPedPointerValid_NotInWorld(CPed *pPed)
