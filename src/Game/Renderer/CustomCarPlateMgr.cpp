@@ -10,9 +10,7 @@
 #include "../RwStuff/TxdStore.h"
 #include "color.h"
 
-// defined in handy.cpp
-bool8 RpGeometryReplaceOldMaterialWithNewMaterial(RpGeometry *pGeometry, RpMaterial *pOldMaterial,
-                                                  RpMaterial *pNewMaterial);
+#include "../RwStuff/handy.h"
 
 // in the reverse of the original's .bss order, as the precompiled header lays out the last defined first
 static uint8 currentCarPlateDesign;

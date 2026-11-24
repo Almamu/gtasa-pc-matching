@@ -14,21 +14,9 @@
 #include "../Task/Task.h"
 #include "../Vehicles/Heli.h"
 
-// There's no header for these yet, and all a pool needs of them is their size
-class CBuilding : public CEntity
-{
-};
-
-class CTaskAllocatorPlayerCommandAttack
-{
-    char _pad[0x20];
-};
-
-class CProjectileInfo
-{
-public:
-    static bool RemoveIfThisIsAProjectile(CObject *pObject);
-};
+#include "../Buildings/Building.h"
+#include "../Task/TaskAllocator/taskallocator.h"
+#include "../Weapons/ProjectileInfo.h"
 
 // The original's .bss (b74484-b744c8) has these in this order, Android's: cl lays out globals with an initialiser
 // after the others, in definition order (docs/decompiling.md, "The order of a file's .bss"), where without one

@@ -23,7 +23,7 @@ bool DoRWStuffStartOfFrame(int16 TopRed, int16 TopGreen, int16 TopBlue, int16 Bo
 // PC's takes nothing (0x53d840 reads no argument, and ConvertingTexturesScreen pushes none), where Android's takes a bool
 void DoRWStuffEndOfFrame();
 void LoadingScreen(const char *pMsg, const char *pMsg2, const char *pSplashName);
-void DefinedState2d();
+#include "handy.h"
 // PC only (0x746870, the label's name): pumps the window's messages
 void MessageLoop();
 

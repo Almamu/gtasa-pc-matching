@@ -19,11 +19,7 @@ extern "C" void _rwD3D9RenderStateVertexAlphaEnable(RwBool enable);
 extern "C" RwBool RwD3D9SetLight(RwInt32 index, const void *light);
 extern "C" RwBool RwD3D9EnableLight(RwInt32 index, RwBool enable);
 
-class CVisibilityPlugins
-{
-public:
-    static int32 GetAtomicId(RpAtomic *pAtomic);
-};
+#include "../../RwStuff/VisibilityPlugins.h"
 
 // defined below, after CreatePipe, its caller
 RwBool IsEnvirinmentMappingSupprted();

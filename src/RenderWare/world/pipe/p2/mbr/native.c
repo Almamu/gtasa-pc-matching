@@ -12,8 +12,9 @@ static const char rcsid[] = "@@@@(#)$Id: //RenderWare/RW36Active/rwsdk/world/pip
    rpworld.lib, which has the game's bytes). Android's native.cpp is its OpenGL driver's, so only the names and signatures
    come from it, and the bodies come from the asm. */
 
+#include "../../../../driver/d3d9/d3d9device.h"
+
 /* defined in the D3D9 driver, still in asm */
-extern D3DCAPS9 _RwD3D9DeviceCaps;
 extern void _rwD3D9ResourceEntryInstanceDataDestroy(RwResEntry *repEntry);
 
 /* The platform's ID, written before the instanced data: the SDK object's 4-byte .data (static there too). The exe's 8

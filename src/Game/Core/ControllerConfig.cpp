@@ -22,8 +22,8 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "../SaveLoad/pcsave.h"
 // PCSave.cpp's
-extern char TopLineEmptyFile[27];
 extern CJoySticks AllValidWinJoys;
 
 extern "C" void gtaTranslateShiftKey(RsKeyCodes *ks, int);

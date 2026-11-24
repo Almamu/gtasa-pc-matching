@@ -9,11 +9,7 @@
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (84d930-84d9d0, #383)
 #include "../Vehicles/handlingMgr.h"
 
-class CMessages
-{
-public:
-    static void AddBigMessage(char *pText, UInt32 Duration, UInt16 Row);
-};
+#include "../Text/messages.h"
 
 float CCrime::FindImmediateDetectionRange(eCrimeType CrimeType)
 {

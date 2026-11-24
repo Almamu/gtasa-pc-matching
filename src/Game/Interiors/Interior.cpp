@@ -25,12 +25,7 @@
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (84f380-84f420, #383)
 #include "../Vehicles/handlingMgr.h"
 
-// CPedGeometryAnalyser: only what's used here, as #238 brings the class
-class CPedGeometryAnalyser
-{
-public:
-    static float ms_fPedNominalRadius;
-};
+#include "../Peds/PedGeometryAnalyser.h"
 
 // PlaceFurniture, PlaceObject and GetTileCentre write a tile's offset from the box's centre out as
 // `(-m_box->m_width * 0.5f) + x`, not as a macro: libGTASA has the neg, the member, the product and the sums on

@@ -48,33 +48,9 @@
 #include "../Core/Game.h"
 #include "../Vehicles/WaterLevel.h"
 
-// Android's is in TaskPlayer.h, and only this much is needed here
-class CTaskSimplePlayerOnFoot : public CTaskSimple
-{
-    uint8 _pad08[0x1c - 0x8];  // 0x08: not declared yet
-public:
-    CTaskSimplePlayerOnFoot();
-    virtual ~CTaskSimplePlayerOnFoot();
-    virtual CTask *Clone() const;
-    virtual int GetTaskType() const;
-    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
-    virtual bool ProcessPed(CPed *pPed);
-};
+#include "../Task/TaskPlayer.h"
 
-// Android's is in TaskBasic.h, and only this much is needed here
-class CTaskComplexBeInGroup : public CTaskComplex
-{
-    uint8 _pad0c[0x28 - 0xc];  // 0x0c: not declared yet
-public:
-    CTaskComplexBeInGroup(const int iGroupID, const bool bIsLeader);
-    virtual ~CTaskComplexBeInGroup();
-    virtual CTask *Clone() const;
-    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
-    virtual int GetTaskType() const;
-    virtual CTask *CreateNextSubTask(CPed *pPed);
-    virtual CTask *CreateFirstSubTask(CPed *pPed);
-    virtual CTask *ControlSubTask(CPed *pPed);
-};
+#include "../Task/TaskBasic.h"
 
 extern UInt8 gaGangColoursR[];
 extern UInt8 gaGangColoursG[];

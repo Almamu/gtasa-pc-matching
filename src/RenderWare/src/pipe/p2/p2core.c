@@ -20,7 +20,7 @@ static RwInt32 _rxPipesFreeListBlockSize = 64;
 static RwInt32 _rxPipesFreeListPreallocBlocks = 1;
 static RwFreeList _rxPipesFreeList;
 
-RxPipelineNode *PipelineNodeDestroy(RxPipelineNode *node, RxPipeline *pipeline);
+#include "p2define.h"
 
 RwBool _rxPipelineClose(void)
 {

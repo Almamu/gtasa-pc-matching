@@ -24,10 +24,6 @@
 #include "../Vehicles/Vehicle.h"
 #include "color.h"
 
-// defined in Shadows.cpp
-extern RwTexture *gpShadowHeadLightsTex;
-extern RwTexture *gpCrackedGlassTex;
-
 UInt32 CGlass::NumGlassEntities;
 CEntity *CGlass::apEntitiesToBeRendered[32];
 CFallingGlassPane CGlass::aGlassPanes[45];

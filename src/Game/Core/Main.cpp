@@ -30,90 +30,75 @@
 #include "../RwStuff/TxdStore.h"
 #include "../Renderer/weather.h"
 
-// What Main.cpp only calls, for classes whose own headers don't have these yet
-class C2dEffect { public: static bool PluginAttach(); };
-class CBirds { public: static void Render(); };
-class CCarFXRenderer { public: static RwBool RegisterPlugins(); };
-class CClouds
+#include "../Renderer/2DEffect.h"
+#include "../Renderer/birds.h"
+#include "../Pipes/CarFXRenderer.h"
+#include "../Renderer/clouds.h"
+#include "../Collision/CollisionPlugin.h"
+#include "../Renderer/Coronas.h"
+#include "../Pipes/CustomBuildingRenderer.h"
+#include "../Control/darkel.h"
+#include "Debug.h"
+#include "../Renderer/font.h"
+#include "../Control/garages.h"
+#include "../Renderer/glass.h"
+#include "../Vehicles/Heli.h"
+#include "../FrontEnd/hud.h"
+#include "../Text/messages.h"
+#include "../Renderer/fluff.h"
+#include "../Control/onsctime.h"
+#include "../Control/pickups.h"
+#include "../Peds/PopCycle.h"
+#include "../Renderer/PostEffects.h"
+#include "../Renderer/RealTimeShadow.h"
+#include "ropes.h"
+// FAKEMATCH (#4061): a stand-in for Shadows.h's CShadows: PC's calls here push no argument, where Shadows.h's (and
+// Shadows.cpp's matched) RenderStaticShadows/RenderStoredShadows take a bool
+class CShadows
 {
 public:
-    static void MovingFogRender();
-    static void Render();
-    static void RenderBottomFromHeight();
-    static void RenderSkyPolys();
-    static void VolumetricCloudsRender();
+    static void RenderStaticShadows();
+    static void RenderStoredShadows();
+    static void UpdateStaticShadows();
 };
-class CCollisionPlugin { public: static bool PluginAttach(); };
-class CCoronas { public: static void Render(); static void RenderReflections(); static void RenderSunReflection(); };
-class CCustomBuildingRenderer { public: static RwBool PluginAttach(); };
-class CDarkel { public: static void DrawMessages(); };
-class CDebug { public: static void DebugDisplayTextBuffer(); };
-class CFont { public: static void InitPerFrame(); static void SetAlphaFade(float fAlpha); };
-class CGarages { public: static void PrintMessages(); };
-class CGlass { public: static void Render(); };
-class CHeli
+#include "../Renderer/skidmarks.h"
+#include "../Control/script.h"
+// after Heli.h and script.h: the original emits their inline copies first
+#include "../Renderer/credits.h"
+#include "user.h"
+#include "../Control/record.h"
+#include "../RwStuff/VisibilityPlugins.h"
+#include "../Renderer/watercannon.h"
+#include "../Vehicles/WaterLevel.h"
+#include "../Weapons/WeaponEffects.h"
+#include "../Objects/BreakObject.h"
+#include "../Effects/fx.h"
+#include "../RwStuff/handy.h"
+#include "../RwStuff/lights.h"
+#include "../RwStuff/PipelinePlugin.h"
+#include <rpskin.h>
+#include <rtanim.h>
+#include <rphanim.h>
+#include <rpmatfx.h>
+#include <rpuvanim.h>
+#include <rpanisot.h>
+#include <rtbmp.h>
+
+// FAKEMATCH (#4061): these bodies live here, not in their headers: in Heli.h it's +2 symbols in every reader, which
+// breaks Camera.cpp's 51a740, and credits.h's readers don't have Frontend.h
+inline UInt32 CHeli::GetNumberOfHeliSearchLights()
 {
-public:
-    static UInt32 NumberOfSearchLights;
-    static UInt32 GetNumberOfHeliSearchLights() { return NumberOfSearchLights; }
-    static void Pre_SearchLightCone();
-    static void Post_SearchLightCone();
-    static void RenderAllHeliSearchLights();
-};
-class CHud { public: static void Draw(); static void DrawAfterFade(); };
-class CMessages { public: static void Display(uint8 bAfterFade); };
-class CMovingThings { public: static void Render(); static void Render_BeforeClouds(); };
-class COnscreenTimer { public: void ProcessForDisplay(); };
-class CPickups { public: static void RenderPickUpText(); };
-class CPopCycle { public: static void Display(); };
-class CPostEffects { public: static void Render(); };
-class CRealTimeShadowManager { public: void Update(); };
-class CRopes { public: static void Render(); };
-class CShadows { public: static void RenderStaticShadows(); static void RenderStoredShadows(); static void UpdateStaticShadows(); };
-class CSkidmarks { public: static void Render(); };
-class CTheScripts
+    return NumberOfSearchLights;
+}
+
+inline void CCredits::Render()
 {
-public:
-    static UInt16 NumberOfScriptSearchLights;
-    static UInt16 GetNumberOfSearchLights() { return NumberOfScriptSearchLights; }
-    static void RenderAllSearchLights();
-};
-// after CHeli and CTheScripts: the original emits their inline copies first (Heli.h and script.h before credits.h)
-class CCredits
-{
-public:
-    static bool bCreditsGoing;
-    static void RenderCredits();
-    static void Render()
-    {
-        if (bCreditsGoing && !FrontEndMenuManager.m_field5c)
-            RenderCredits();
-    }
-};
-class CUserDisplay { public: static COnscreenTimer OnscnTimer; };
-class CVehicleRecording { public: static void Render(); };
-class CVisibilityPlugins
-{
-    static CLinkList<CPed *> ms_weaponPedsForPC;
-public:
-    static RwBool PluginAttach();
-    static void RenderReallyDrawLastObjects();
-    static void RenderWeaponPedsForPC();
-    static void ResetWeaponPedsForPC() { ms_weaponPedsForPC.Clear(); }
-    static void SetRenderWareCamera(RwCamera *pCamera);
-};
-class CWaterCannons { public: static void Render(); };
-class CWaterLevel { public: static void RenderWater(); static void RenderWaterFog(); };
+    if (bCreditsGoing && !FrontEndMenuManager.m_field5c)
+        RenderCredits();
+}
+
 class CWeapon_ { public: };
-class CWeaponEffects { public: static void Render(); };
 class CWorldPeds { public: };
-
-class BreakManager_c { public: void Render(uint8 bPartial); };
-class Fx_c { public: void Render(RwCamera *pCamera, uint8 bHeatHaze); };
-
-extern BreakManager_c g_breakMan;
-extern Fx_c g_fx;
-extern CRealTimeShadowManager g_realTimeShadowMan;
 
 // The DirectX 9.0b SDK's d3d9.h (#3339's way to deps) for Terminate3D's device, its gamma ramp and D3DSGR_CALIBRATE; the
 // original's file has none of its IIDs (no <initguid.h>)
@@ -124,29 +109,14 @@ extern "C" D3DGAMMARAMP savedGamma;
 // defined in osw.cpp
 extern bool8 bGammaSaved;
 
-extern "C" void *RwD3D9GetCurrentD3DDevice();
 
-RwBool RpWorldPluginAttach();
-extern "C" RwBool RpSkinPluginAttach();
-extern "C" RwBool RtAnimInitialize();
-RwBool RpHAnimPluginAttach();
 RwBool NodeNamePluginAttach();
 RwBool RpAnimBlendPluginAttach();
-RwBool RpMatFXPluginAttach();
-extern "C" RwBool RpUVAnimPluginAttach();
-RwBool RpAnisotPluginAttach();
 RwBool BreakablePluginAttach();
-RwBool PipelinePluginAttach();
 RwBool Initialise3D(void *param);
 RwBool AttachInputDevices();
-RwImage *RtBMPImageWrite(RwImage *pImage, const RwChar *pFilename);
 void CameraSize(RwCamera *pCamera, RwRect *pRect, float ViewWindow, float AspectRatio);
-void DefinedState();
-void DoRWRenderHorizon();
-void FlushObrsPrintfs();
-void RenderFontBuffer();
 void SecuromStateDisplay();
-void SetLightsWithTimeOfDayColour(RpWorld *pWorld);
 void RenderStencilShadows();
 
 // Android's order (Main.cpp:112-125); under the precompiled header cl writes them last defined first, which is where

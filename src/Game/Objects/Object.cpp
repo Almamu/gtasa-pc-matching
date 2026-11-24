@@ -49,11 +49,7 @@
 #include "../Vehicles/WaterCreatures.h"
 #include "../Core/ModelIds.h"
 
-class CGarages
-{
-public:
-    static bool IsModelIndexADoor(int32 nModelIndex);
-};
+#include "../Control/garages.h"
 
 typedef const float TweakFloat;
 

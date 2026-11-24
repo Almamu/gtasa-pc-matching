@@ -12,7 +12,7 @@
 /* The file's RCS id, which the exe holds with these bytes */
 static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/world/baworld.c#2 $";
 
-/* Android's (bamateri.h, baclump.h, baworld.h): not in the SDK's headers */
+/* Android's (bamateri.h, baworld.h): not in the SDK's headers */
 typedef struct rpMaterialGlobals rpMaterialGlobals;
 
 struct rpMaterialGlobals
@@ -20,13 +20,7 @@ struct rpMaterialGlobals
     RwFreeList *matFreeList;
 };
 
-typedef struct rpClumpGlobals rpClumpGlobals;
-
-struct rpClumpGlobals
-{
-    RwFreeList *atomicFreeList;
-    RwFreeList *clumpFreeList;
-};
+#include "baclump.h"
 
 typedef struct RpListedWorld RpListedWorld;
 

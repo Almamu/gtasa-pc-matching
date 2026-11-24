@@ -14,6 +14,8 @@
 #include "plcore/bastream.h"
 #include "plcore/batkreg.h"
 #include "plcore/bavector.h"
+#include "pipe/p2/baim3d.h"
+#include "pipe/p2/bapipe.h"
 
 /* The file's RCS id, which the exe holds with these bytes */
 static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/src/badevice.c#2 $";
@@ -23,28 +25,15 @@ static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/src/badevic
 static const RwChar _rwBuildDateTime[] = "\nCore built at Sep  4 2003 06:48:34\n";
 
 /* not declared by the SDK's headers, and their own files have no header here yet (Android's declarations) */
-RwBool _rwMemoryOpen(const RwMemoryFunctions *memFuncs);
-void _rwMemoryClose(void);
-void _rwFreeListEnable(RwBool enable);
-RwFreeList *_rwFreeListFreeReal(RwFreeList *freeList, void *pData);
 RwDevice *_rwDeviceGetHandle(void);
-RwBool _rwPipeAttach(void);
 void *_rwColorOpen(void *instance, RwInt32 offset, RwInt32 size);
 void *_rwColorClose(void *instance, RwInt32 offset, RwInt32 size);
 void *_rwMatrixOpen(void *instance, RwInt32 offset, RwInt32 size);
 void *_rwMatrixClose(void *instance, RwInt32 offset, RwInt32 size);
-void *_rwFrameOpen(void *instance, RwInt32 offset, RwInt32 size);
-void *_rwFrameClose(void *instance, RwInt32 offset, RwInt32 size);
-void *_rwImageOpen(void *instance, RwInt32 offset, RwInt32 size);
-void *_rwImageClose(void *instance, RwInt32 offset, RwInt32 size);
 void *_rwTextureOpen(void *instance, RwInt32 offset, RwInt32 size);
 void *_rwTextureClose(void *instance, RwInt32 offset, RwInt32 size);
-void *_rwRenderPipelineOpen(void *instance, RwInt32 offset, RwInt32 size);
-void *_rwRenderPipelineClose(void *instance, RwInt32 offset, RwInt32 size);
 void *_rwChunkGroupOpen(void *instance, RwInt32 offset, RwInt32 size);
 void *_rwChunkGroupClose(void *instance, RwInt32 offset, RwInt32 size);
-void *_rwIm3DOpen(void *instance, RwInt32 offset, RwInt32 size);
-void *_rwIm3DClose(void *instance, RwInt32 offset, RwInt32 size);
 void *_rwResourcesOpen(void *instance, RwInt32 offset, RwInt32 size);
 void *_rwResourcesClose(void *instance, RwInt32 offset, RwInt32 size);
 

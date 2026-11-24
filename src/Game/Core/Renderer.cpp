@@ -49,6 +49,8 @@ struct EntityInfo
 extern int32 PC_Scratch[4096];
 // the first person camera (camera code)
 extern bool gbFirstPersonRunThisFrame;
+// FAKEMATCH (#4061): a stand-in for Heli.h's CHeli, which declares SpecialHeliPreRender non-static (Heli.cpp's
+// matched ?SpecialHeliPreRender@CHeli@@QAEXXZ), where this call has no object
 class CHeli { public: static void SpecialHeliPreRender(); };
 
 // PC_Scratch holds ConstructPtrList's five lists, then the two LOD lists

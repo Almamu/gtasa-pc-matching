@@ -41,161 +41,91 @@
 #include "../Control/tag.h"
 #include "../RwStuff/TxdStore.h"
 #include "../Renderer/weather.h"
+#include "FileLoader.h"
+#include "user.h"
+#include "zones.h"
+#include "ropes.h"
+#include "../Audio/audiozones.h"
+#include "../Collision/ColAccel.h"
+#include "../Collision/Collision.h"
+#include "../Collision/TempColModels.h"
+#include "../Control/bridge.h"
+#include "../Control/carctrl.h"
+#include "../Control/cheat.h"
+#include "../Control/conversations.h"
+#include "../Control/darkel.h"
+#include "../Control/gamelogic.h"
+#include "../Control/gangwars.h"
+#include "../Control/garages.h"
+#include "../Control/pickups.h"
+#include "../Control/record.h"
+#include "../Control/restart.h"
+#include "../Control/roadblocks.h"
+#include "../Control/script.h"
+#include "../Control/setpieces.h"
+#include "../Effects/fx.h"
+#include "../Event/Events.h"
+#include "../FrontEnd/Radar.h"
+#include "../FrontEnd/hud.h"
+#include "../FrontEnd/menusystem.h"
+#include "../Interiors/InteriorManager.h"
+#include "../Objects/BreakObject.h"
+#include "../Objects/ProcObjects.h"
+#include "../Peds/Gangs.h"
+#include "../Peds/PedAttractor.h"
+#include "../Peds/PedGroup.h"
+#include "../Peds/PedIntelligence.h"
+#include "../Peds/PopCycle.h"
+#include "../Peds/population.h"
+#include "../Pipes/CarFXRenderer.h"
+#include "../Pipes/CustomBuildingRenderer.h"
+#include "../Pipes/PC_GrassRenderer.h"
+#include "../Ragdoll/BoneNode.h"
+#include "../Ragdoll/IKChain.h"
+#include "../Renderer/Coronas.h"
+#include "../Renderer/CustomCarPlateMgr.h"
+#include "../Renderer/CustomRoadsignMgr.h"
+#include "../Renderer/PlayerSkin.h"
+#include "../Renderer/PostEffects.h"
+#include "../Renderer/RealTimeShadow.h"
+#include "../Renderer/Shadows.h"
+#include "../Renderer/birds.h"
+#include "../Renderer/clouds.h"
+#include "../Renderer/fluff.h"
+#include "../Renderer/font.h"
+#include "../Renderer/glass.h"
+#include "../Renderer/mblur.h"
+#include "../Renderer/skidmarks.h"
+#include "../Renderer/watercannon.h"
+#include "../Renderer/windmodifiers.h"
+#include "../Renderer/zonecull.h"
+#include "../RwStuff/VisibilityPlugins.h"
+#include "../RwStuff/handy.h"
+#include "../RwStuff/lights.h"
+#include "../Task/TaskAttack.h"
+#include "../Task/TaskBasic.h"
+#include "../Task/TaskJumpFall.h"
+#include "../Text/messages.h"
+#include "../Vehicles/Heli.h"
+#include "../Vehicles/Planes.h"
+#include "../Vehicles/WaterCreatures.h"
+#include "../Vehicles/WaterLevel.h"
+#include "../Vehicles/cargen.h"
+#include "../Vehicles/cranes.h"
+#include "../Vehicles/train.h"
+#include "../Weapons/WeaponEffects.h"
 
-// What Game.cpp only calls, for classes whose own headers don't have these yet
-class CAudioZones { public: static void Update(bool bForceUpdate, CVector TestCoors); };
-class CBirds { public: static void Shutdown(); static void Update(); };
-class CBridge { public: static void Update(); };
-class CCarCtrl
+// FAKEMATCH (#4061): this body lives here, not on TaskAttack.h's declaration (Android's header has it in the class):
+// there it's +2 symbols in every reader, which breaks Camera.cpp's 51a740
+inline void CTaskSimpleFight::Shutdown()
 {
-public:
-    static void ReInit();
-    static void GenerateRandomCars();
-    static void PruneVehiclesOfInterest();
-    static void RemoveCarsIfThePoolGetsFull();
-    static void RemoveDistantCars();
-};
-class CCarFXRenderer { public: static void Shutdown(); };
-class CCheat { public: static void DoCheats(); };
-class CClouds { public: static void Shutdown(); static void Update(); };
-class CColAccel { public: static void startCache(); static void endCache(); };
-class CCollision { public: static void Shutdown(); static void Update(); static void SortOutCollisionAfterLoad(); };
-class CConversations { public: static void Clear(); static void Update(); };
-class CCoronas { public: static void DoSunAndMoon(); static void Shutdown(); static void Update(); };
-class CCranes { public: static void InitCranes(); static void UpdateCranes(); };
-class CCullZones { public: static void Update(); };
-class CCustomBuildingRenderer { public: static void Shutdown(); static void Update(); };
-class CCustomCarPlateMgr { public: static void Shutdown(); };
-class CCustomRoadsignMgr { public: static void Shutdown(); };
-class CDarkel { public: static void Init(); static void Update(); };
-class CDecisionMakerTypesFileLoader { public: static void ReStart(); };
-class CEventScanner { public: static uint32 m_sDeadPedWalkingTimer; };
-class CFileLoader { public: static void LoadLevel(const char *pDatFile); };
-class CFont { public: static void InitPerFrame(); static void Shutdown(); };
-class CGameLogic
-{
-public:
-    static void InitAtStartOfGame();
-    static void ClearSkip(bool bAfterMission);
-    static void Update();
-};
-class CGangWars { public: static void InitAtStartOfGame(); static void Update(); };
-class CGangs { public: static void Initialise(); };
-class CGarages { public: static void Init_AfterRestart(); static void Shutdown(); static void Update(); };
-class CGlass { public: static void Init(); static void Update(); };
-class CGrassRenderer { public: static void Shutdown(); };
-class CHeli { public: static void InitHelis(); static void UpdateHelis(); };
-class CHud { public: static void ReInitialise(); static void Shutdown(); };
-class CInformFriendsEventQueue { public: static void Flush(); };
-class CInformGroupEventQueue { public: static void Flush(); };
-class CInterestingEvents
-{
-public:
-    uint8 _pad000[0x12c];  // 0x000: not declared yet
-    uint8 m_bIsActive : 1;  // 0x12c
-    void ScanForNearbyEntities();
-    bool IsActive() { return m_bIsActive; }
-};
-class CMBlur { public: static RwBool MotionBlurClose(); };
-class CMenuSystem { public: static void Initialise(); };
-class CMessages { public: static void Init(); };
-class CMovingThings { public: static void Init(); static void Shutdown(); static void Update(); };
-class CTask;
-class CPedAttractor
-{
-protected:
-    static std::vector<const CTask *> ms_tasks;
-public:
-    static void Shutdown() { ms_tasks.clear(); }
-};
-class CPedGroups { public: static void CleanUpForShutDown(); };
-class CPedToPlayerConversations { public: static void Clear(); static void Update(); };
-class CPickups { public: static void Update(); };
-class CPlane { public: static void InitPlaneGenerationAndRemoval(); };
-class CPlayerSkin { public: static void Shutdown(); };
-class CPopCycle { public: static void Initialise(); static void Update(); };
-class CPopulation { public: static void Initialise(); static void Update(bool bGeneratePeds); };
-class CPostEffects { public: static void Close(); static void ScriptResetForEffects(); static void Update(); };
-class CRadar { public: static void Initialise(); static void RemoveRadarSections(); static void Shutdown(); };
-class CRealTimeShadowManager { public: void Exit(); void Init(); };
-class CRestart { public: static void Initialise(); };
-class CRoadBlocks { public: static void GenerateRoadBlocks(); static void Init(); };
-class CRopes { public: static void Init(); static void Shutdown(); static void Update(); };
-class CSetPieces { public: static void Init(); static void Update(); };
-class CShadows { public: static void Shutdown(); static void UpdatePermanentShadows(); };
-class CSkidmarks { public: static void Clear(); static void Shutdown(); static void Update(); };
-class CTaskSimpleFight
-{
-public:
-    static CColModel m_sStrikeColModel;
-    static CCollisionData m_sStrikeColData;
-    static void Shutdown()
-    {
-        m_sStrikeColData.m_pSphereArray = NULL;
-        m_sStrikeColModel.m_pColData = NULL;
-    }
-};
-class CTaskSequences { public: static void CleanUpForShutdown(); };
-class CTaskSimpleClimb { public: static void Shutdown(); };
-class CTempColModels { public: static void Shutdown(); };
-class CTheCarGenerators { public: static void Init(); static void Process(); };
-class CTheScripts
-{
-public:
-    static void Init();
-    static void Process();
-    static void RemoveScriptTextureDictionary();
-    static void Shutdown() { RemoveScriptTextureDictionary(); }
-    static void StartTestScript();
-    static void UndoBuildingSwaps();
-    static void UndoEntityInvisibilitySettings();
-};
-class CTheZones
-{
-public:
-    static bool8 ZonesVisited[10][10];
-    static void ResetZonesRevealed();
-    static void Update();
-};
-class CTrain { public: static void InitTrains(); static void Shutdown(); static void UpdateTrains(); };
-class CUserDisplay { public: static void Init(); static void Process(); };
-class CVehicleRecording { public: static void Init(); static void ShutDown(); };
-class CVisibilityPlugins { public: static void Shutdown(); };
-class CWaterCannons { public: static void Init(); static void Update(); };
-class CWaterLevel { public: static void PreRenderWater(); static void Shutdown(); };
-class CWeaponEffects { public: static void Init(); static void Shutdown(); };
-class CWindModifiers
-{
-public:
-    static int32 Number;
-    static void Update() { Number = 0; }
-};
-
-class BoneNodeManager_c { public: void Exit(); void Reset(); };
-class BreakManager_c { public: void Exit(); void ResetAll(); void Update(float fTimeStep); };
-class Fx_c { public: void Exit(); void Reset(); void Update(RwCamera *pCamera, float fTimeStep); };
-class InteriorManager_c { public: void Exit(); bool8 Init(); bool Update(); };
-class IKChainManager_c { public: void Exit(); void Reset(); };
-class ProcObjectMan_c { public: void Exit(); void Init(); void Update(); };
-class WaterCreatureManager_c { public: void Exit(); void Init(); void Update(float fTimeStep); };
-
-extern BoneNodeManager_c g_boneNodeMan;
-extern BreakManager_c g_breakMan;
-extern Fx_c g_fx;
-extern CInterestingEvents g_InterestingEvents;
-extern InteriorManager_c g_interiorMan;
-extern IKChainManager_c g_ikChainMan;
-extern ProcObjectMan_c g_procObjMan;
-extern CRealTimeShadowManager g_realTimeShadowMan;
-extern WaterCreatureManager_c g_waterCreatureMan;
-extern bool gbLARiots;
-extern bool gbLARiots_NoPoliceCars;
+    m_sStrikeColData.m_pSphereArray = NULL;
+    m_sStrikeColModel.m_pColData = NULL;
+}
 
 bool CdStreamInit(int32 numChannels);
 void CdStreamShutdown();
 void CdStreamRemoveImages();
-void DestroyDebugFont();
-RpWorld *LightsDestroy(RpWorld *pWorld);
 void CameraDestroy(RwCamera *pCamera);
 void LoadingScreen(const char *pMsg1, const char *pMsg2, const char *pMsg3);
 void InitUnknownRenderingSubsystem();

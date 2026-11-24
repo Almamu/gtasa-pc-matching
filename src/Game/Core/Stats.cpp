@@ -37,10 +37,6 @@
 #include <stdio.h>
 #include <string.h>
 
-// Android's Stats.cpp declares it here (Android Stats.cpp:50) as well as in Debug.h; it costs nothing
-extern char gString[];
-
-
 // Android's definitions, in its order. With the precompiled header the plain ones come out in .bss last defined
 // first, then the ones with `= 0` in definition order, which is the original's section (b78200-b79530): the
 // stats arrays from StatMessage back to DebugStatValue, then m_ThisStatIsABarChart, TotalNumStatMessages,

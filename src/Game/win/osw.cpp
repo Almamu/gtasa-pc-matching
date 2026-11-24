@@ -54,11 +54,7 @@ extern "C" RwBool RwD3D9DeviceSupportsDXTTexture();
 extern "C" void *RwD3D9GetCurrentD3DDevice();
 extern "C" RwBool RwD3D9ChangeVideoMode(RwInt32 modeIndex);
 
-class CPostEffects
-{
-public:
-    static void SetupBackBufferVertex();
-};
+#include "../Renderer/PostEffects.h"
 
 // The file's .bss (c8cf68-c92164). Under the precompiled header its plain globals come out in the reverse of the order
 // they're first touched, so they're defined here, ahead of the code, from the original's last (c92118) to its first

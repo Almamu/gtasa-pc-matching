@@ -18,11 +18,7 @@
 #include "../Vehicles/Vehicle.h"
 #include "../Renderer/weather.h"
 
-class CDarkel
-{
-public:
-    static bool FrenzyOnGoing();
-};
+#include "../Control/darkel.h"
 
 uint8 CPopCycle::m_nMaxNumPeds[12][POPCYCLE_TIMESOFWEEK][POPCYCLE_ZONETYPES];
 uint8 CPopCycle::m_nMaxNumCars[12][POPCYCLE_TIMESOFWEEK][POPCYCLE_ZONETYPES];

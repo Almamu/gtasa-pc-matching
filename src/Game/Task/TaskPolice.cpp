@@ -33,7 +33,8 @@
 #include "TaskCarUtils.h"
 #include "TaskJumpFall.h"
 
-// CTaskComplexSeekEntity isn't in a header yet: #750 brings TaskSeekEntity.h, and this is only what's used here
+// FAKEMATCH (#4061): a stand-in for TaskSeekEntity.h's class, which lacks Android's AchievedSeekEntity() (Android's
+// TaskSeekEntity.h:241); including the header needs that inline added there first
 class CEntitySeekPosCalculatorStandard;
 
 template <typename T>

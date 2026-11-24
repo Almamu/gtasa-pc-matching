@@ -12,13 +12,7 @@
 #include "handlingMgr.h"
 #include "../Core/ModelIds.h"
 
-class CCollision
-{
-public:
-    static int32 ProcessColModels(const CMatrix &matA, CColModel &colModelA, const CMatrix &matB, CColModel &colModelB,
-                                  CColPoint *aColPoints, CColPoint *aLineColPoints, float *aLineRatios,
-                                  bool bReturnAllCollisions);
-};
+#include "../Collision/Collision.h"
 
 float CMonsterTruck::DUMPER_COL_ANGLEMULT = 0.0002f;
 float fWheelExtensionRate = 0.1f;

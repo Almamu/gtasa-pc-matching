@@ -11,13 +11,7 @@
 #include "Camera.h"
 #include <string.h>
 
-class CText
-{
-public:
-    GxtChar *Get(const char *pKey);
-};
-
-extern CText TheText;
+#include "../Text/text.h"
 
 // defined in Peds/Gangs.cpp
 extern UInt8 gaGangColoursR[10];
@@ -36,7 +30,7 @@ eLevelName CTheZones::m_CurrLevel;
 
 GxtChar *CZone::GetTranslatedName()
 {
-    return TheText.Get((char *)&TextLabel);
+    return (GxtChar *)TheText.Get((char *)&TextLabel);
 }
 
 void CTheZones::InitZonesPopulationSettings()

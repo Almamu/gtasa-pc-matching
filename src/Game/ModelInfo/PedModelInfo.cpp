@@ -9,12 +9,7 @@
 // defined in NodeNamePlugin.cpp; which header declares it isn't in the DWARF
 const char *GetFrameNodeName(RwFrame *pFrame);
 
-// Partial: from VisibilityPlugins.h
-class CVisibilityPlugins
-{
-public:
-    static RpAtomic *RenderPedCB(RpAtomic *pAtomic);
-};
+#include "../RwStuff/VisibilityPlugins.h"
 
 RwObjectNameIdAssocation CPedModelInfo::m_pPedIds[] = {
     {"Smid", 1, 0},        {"Shead", 2, 0},       {"Supperarml", 3, 0}, {"Supperarmr", 4, 0}, {"SLhand", 5, 0},

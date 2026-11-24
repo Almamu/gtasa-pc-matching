@@ -28,12 +28,7 @@
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (8510f0-851190, #383)
 #include "../Vehicles/handlingMgr.h"
 
-class CCollision
-{
-public:
-    static bool TestLineOfSight(const CColLine &line, const CMatrix &mat, CColModel &colModel, bool bSeeThroughStuff,
-                                bool bShootThroughStuff);
-};
+#include "../Collision/Collision.h"
 
 const bool CPedGeometryAnalyser::ms_bUseEntityBoundsCaching = false;
 const bool CPedGeometryAnalyser::ms_bUseLineOfSightCaching = false;
