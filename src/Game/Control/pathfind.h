@@ -372,3 +372,5 @@ public:
 
 extern CPathFind ThePaths;
 extern CNodeAddress EmptyNodeAddress;
+// pathfind.cpp's (C linkage, as pathfind.cpp defines it)
+extern "C" bool bDontBuildPaths;

@@ -465,7 +465,11 @@ extern float DWCineyCamLastNearClip;
 // #4061's header bodies and declarations (cmk, 2026-11-24) move gHandShaker, gHCM and persistantLampPostPosBirdy
 // by +54 together, round to gHCM 9 and gHandShaker and persistantLampPostPosBirdy 33 mod 64 (Camera's room -2..+10).
 // A home that numbers a symbol ahead of gHandShaker but not ahead of persistantLampPostPosBirdy (an extern of a
-// global defined between them, or a copy here between them) moves them apart, and 51b850 differs
+// global defined between them, or a copy here between them) moves them apart, and 51b850 differs unless as many
+// backed symbols come between them. ConvertPedNode2BoneTag's home (+2 on gHandShaker) is paid by M16_1stPerson's
+// bZoomIn and ProcessDWBustedCam1's bustedDWFOV2, the DWARF's two locals that were missing here; with Camera.h's
+// three externs of globals defined ahead of gHandShaker and Init_overlay.cpp's five homes that is gHCM 16,
+// gHandShaker and persistantLampPostPosBirdy 40 (Camera's room -9..+3; cmk2, 2026-11-24)
 // ProcessArrestCamOne (518500) follows TheCamera's number, TheText's and the "BUSTED" string's (symptoms
 // 2026-11-14-2140, 2026-11-17-0300, 2026-11-17-1009 and 2026-11-17-1220)
 // the DW heli chase camera's settings (gHCM); 0x9c bytes, as gHCM's vector constructor (84d770) has it
@@ -3394,6 +3398,7 @@ void CCam::Process_M16_1stPerson(const CVector &ThisCamsTarget, float TargetOrie
             }
 
             bool bZoomOut = CPad::GetPad(0)->SniperZoomOut();
+            bool bZoomIn;  // the DWARF's local (5968, no location), PC calls SniperZoomIn only when not zooming out
 
             if (bZoomOut && !SniperJustMovedByMouseWheel)
             {
@@ -3401,7 +3406,7 @@ void CCam::Process_M16_1stPerson(const CVector &ThisCamsTarget, float TargetOrie
                 FOVSpeed = 0.0f;
                 TargetFOV = FOV;
             }
-            else if (CPad::GetPad(0)->SniperZoomIn() && !SniperJustMovedByMouseWheel)
+            else if ((bZoomIn = CPad::GetPad(0)->SniperZoomIn()) && !SniperJustMovedByMouseWheel)
             {
                 FOV /= (10000.0f + 255.0f * CTimer::GetTimeStep()) / 10000.0f;
                 FOVSpeed = 0.0f;
@@ -4041,8 +4046,8 @@ void CCam::Process_AttachedCam()
     CWorld::pIgnoreEntity = NULL;
 }
 
-// PC tests the cop alone, has a literal for Android's bustedDWFOV2 (no such static is in its data), takes t times a
-// positive tScale off, and tests both lines of sight on the first shot only
+// PC tests the cop alone, has a constant for Android's bustedDWFOV2 static (no such static is in its data), takes t
+// times a positive tScale off, and tests both lines of sight on the first shot only
 bool CCam::ProcessDWBustedCam1(CPed *pHandyCopPointer, bool bIsFirstTime)
 {
     if (bIsFirstTime && CGeneral::GetRandomNumberInRange(0.0f, 1.0f) > 0.65f)
@@ -4074,6 +4079,7 @@ bool CCam::ProcessDWBustedCam1(CPed *pHandyCopPointer, bool bIsFirstTime)
 
             static CVector offsetLookAt2(0.0f, 0.0f, 0.0f);
             static CVector offsetPosAt2(0.0f, 0.0f, -0.5f);
+            const float bustedDWFOV2 = 100.0f;  // the DWARF's (7043, no location); a constant here, PC has no static
             static float bustedDWFOV2target = 100.0f;  // unused (the DWARF's, without a location)
             static float headZOff = -0.06f;
 
@@ -4081,7 +4087,7 @@ bool CCam::ProcessDWBustedCam1(CPed *pHandyCopPointer, bool bIsFirstTime)
             Source = TheCamera.pTargetEntity->GetPosition();
             CVector lookAt;
 
-            FOV = 100.0f;
+            FOV = bustedDWFOV2;
 
             RpHAnimHierarchy *pHierarchy = GetAnimHierarchyFromSkinClump((RpClump *)pHandyCopPointer->m_pRwObject);
             RwMatrix *boneMat =
@@ -7227,11 +7233,6 @@ bool CCam::Process_DW_CamManCam(bool bCheckValid)
 
     return true;
 }
-
-// FAKEMATCH (#4061): declared here, not in its home AnimManagerData.h: there it numbers ahead of gHandShaker and this
-// copy goes from between gHandShaker and persistantLampPostPosBirdy, so gHandShaker moves 2 past it and
-// Process_DW_BirdyCam (51b850) differs (cmk)
-int32 ConvertPedNode2BoneTag(int32 nPedNode);
 
 // the camera's CVectors, folded constructors, which cl puts after the rest of the file's .data in their own definition
 // order: vecPedPosEst (a file static Process_FollowPed_SA reads), LookatOffset, vecHeadCamOffset (this function's) and

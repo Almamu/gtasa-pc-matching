@@ -844,8 +844,8 @@ public:
     void SetPercentAlongCutScene(float Percentage);
     void TakeControl(CEntity *NewTarget, Int16 CamMode, Int16 CamSwitchStyle, int WhoIsTakingControl);
     void TakeControlNoEntity(const CVector &TargetCoors, Int16 CamSwitchStyle, int WhoIsTakingControl);
-    // Android's accessors, declared there with no body: PC's are inline, as the copies carctrl.cpp (420be0-420c30) and
-    // Entity.cpp (532860-532890) emit for IsSphereVisible and GetIsBoundingBoxOnScreen show
+    // Android's accessors, declared there with no body: PC's are inline, as the copies carctrl.cpp emits for
+    // IsSphereVisible show (420be0-420c30; Entity.cpp's 532860-532890 are the frustum getters below)
     const CMatrix &GetInverseMatrix() const { return m_matInverse; }
     const CMatrix &GetMirrorInverseMatrix() const { return m_matMirrorInverse; }
     const CVector &GetLeftFrustumNormal() const { return m_vecFrustumNormals[FRUSTUM_LEFT]; }
@@ -1094,3 +1094,8 @@ float GetNearestDistanceOfPedSphereToCameraNearClip(CPed *pPed);
 
 // defined in Camera.cpp
 extern "C" float gLastRadiusUsedInCollisionPreventionOfCamera;
+
+// Camera.cpp's globals that other units read or set
+extern bool gbFirstPersonRunThisFrame;
+extern uint8 gCurCamColVars;
+extern float gCurDistForCam;

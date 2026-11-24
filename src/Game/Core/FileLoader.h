@@ -174,3 +174,6 @@ public:
     static void LoadStuntJump(const char *pLine);
     static void LoadTimeCyclesModifier(const char *pLine);
 };
+
+// FileLoader.cpp's: a frame name's object name, and whether it's a damage model
+void GetNameAndDamage(const char *pName, char *pObjName, bool &bIsDamageModel);

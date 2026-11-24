@@ -86,11 +86,6 @@ CColPoint CWorld::m_aTempColPts[32];
 int FilledColPointIndex = 0;
 
 
-// FAKEMATCH (#4061): declared here, not in its home Camera.h: an extern there is +1 in every reader, and with #4061's
-// other homes in (cmk) Camera.h's three (gbFirstPersonRunThisFrame, gCurCamColVars, gCurDistForCam) put
-// EventHandler.cpp's ComputePotentialPedCollideResponse (4c2610) out of its window
-extern uint8 gCurCamColVars;
-
 
 float WORLD_PLAYER_SHIFT_DAMPING = 0.707f;
 

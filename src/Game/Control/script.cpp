@@ -80,13 +80,12 @@
 // Maths.h's DEGTORAD: libGTASA's row 1789:25 puts SET_CAR_HEADING's multiply and divide in one column (was
 // NewHeading * PI / 180.0f)
 
-// FAKEMATCH (#4061): declared here, not in their home Camera.h: Camera.cpp defines gAllowScriptedFixedCameraCollision
-// between gHandShaker and gHCM, so its extern there moves gHandShaker past persistantLampPostPosBirdy (51b850
-// differs), and gCurDistForCam's is one of Camera.h's three externs that put EventHandler.cpp's 4c2610 out of its
-// window with #4061's other homes in (cmk)
+// FAKEMATCH (#4061): declared here, not in its home Camera.h: Camera.cpp defines it between gHandShaker and gHCM,
+// so an extern in Camera.h numbers it ahead of gHandShaker, which moves past persistantLampPostPosBirdy, and
+// Process_DW_BirdyCam (51b850) differs. Camera.h's four such externs need 4 backed symbols between the two keys,
+// and the two found are spent (cmk, cmk2)
 // Camera.cpp
 extern "C" bool gAllowScriptedFixedCameraCollision;
-extern float gCurDistForCam;
 
 // in Android's order, which the precompiled header lays out reversed (a43c78-a90834): the ones whose structs hold a
 // CVector emit their implicit constructors' copies (stuck_car_data 463730, script_sphere_struct 463740,

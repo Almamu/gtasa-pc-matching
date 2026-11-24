@@ -71,3 +71,6 @@ public:
     static void DrasticTidyUpMemory(bool bWait);
     static bool Shutdown();
 };
+
+// Game.cpp's (C linkage, as Game.cpp defines it): the txd slot of the game's own textures
+extern "C" int32 gameTxdSlot;

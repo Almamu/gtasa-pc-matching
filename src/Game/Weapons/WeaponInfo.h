@@ -280,3 +280,6 @@ public:
     // libGTASA's DWARF declares this (WeaponInfo.h:370); no libGTASA unit defines it: a payment (#3499)
     int8 GetNumMeleeCombos();
 };
+
+// WeaponInfo.cpp's table
+extern CWeaponInfo aWeaponInfo[80];

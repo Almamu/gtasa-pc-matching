@@ -143,13 +143,6 @@ static const float CAM_UNUSED_DIST_1_FROM_GROUND = 3.35f - MIN_REAL_GROUND_DIST;
 // real name unknown: worked out at startup, never read (was unk_bd0134)
 static const float CAM_UNUSED_DIST_2_FROM_GROUND = 5.85f - MIN_REAL_GROUND_DIST;
 
-// FAKEMATCH (#4061): VehicleNames, aWeaponInfo, gPlayerPedVisible, gameTxdSlot, bDontBuildPaths and aStdAnimDescs are
-// declared here, not in their homes (handlingMgr.h, WeaponInfo.h, Camera.h, Game.h, pathfind.h, AnimManagerData.h):
-// Camera.cpp defines gPlayerPedVisible between gHandShaker and gHCM, so its extern in Camera.h moves gHandShaker
-// past persistantLampPostPosBirdy (51b850 differs), and the other five externs (+5 in EventHandler.cpp) put
-// EventHandler's 4c2610 out of its window with #4061's other homes in (cmk)
-// defined in handlingMgr.cpp (Android's place: Init_overlay.cpp:134, extern "C" there; here as handlingMgr.cpp defines it)
-extern char VehicleNames[210][14];
 #include "Main.h"
 #include "../RwStuff/RwCam.h"
 #include "../RwStuff/handy.h"
@@ -157,16 +150,12 @@ extern char VehicleNames[210][14];
 RwCamera *CameraCreate(RwInt32 width, RwInt32 height, RwBool zBuffer);
 RpWorld *LightsCreate(RpWorld *world);
 void InitModelIndices();
-// defined in WeaponInfo.cpp
-extern CWeaponInfo aWeaponInfo[80];
+// FAKEMATCH (#4061): declared here, not in its home Camera.h: Camera.cpp defines it between gHandShaker and gHCM,
+// so an extern in Camera.h numbers it ahead of gHandShaker, which moves past persistantLampPostPosBirdy, and
+// Process_DW_BirdyCam (51b850) differs. Camera.h's four such externs need 4 backed symbols between the two keys,
+// and the two found are spent (cmk, cmk2)
 // defined in Camera.cpp
 extern bool gPlayerPedVisible;
-// defined in Game.cpp
-extern "C" int32 gameTxdSlot;
-// defined in pathfind.cpp
-extern "C" bool bDontBuildPaths;
-// defined in AnimManagerData.cpp
-extern CAnimManager::AnimDescriptor aStdAnimDescs[191];
 
 RwBool Initialise3D(void *param)
 {

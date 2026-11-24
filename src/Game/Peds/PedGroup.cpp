@@ -12,6 +12,10 @@
 // below stand in
 #include "../Event/Events.h"
 #include "PedGroup.h"
+// TaskBasic.h right after PedGroup.h, where Android's file has it after taskallocator.h: with #4061's header bodies
+// and declarations (cmk, cmk2) that keeps AllocateDefaultTasks' (5f8180) CTaskComplexSequence constructor in its
+// window (after player.h, Camera.h, ModelInfo.h or pedplacement.h keeps it too)
+#include "../Task/TaskBasic.h"
 #include "../Core/General.h"
 #include "../Core/player.h"
 #include "../Core/Camera.h"
@@ -27,10 +31,7 @@
 #include "../FrontEnd/Radar.h"
 #include "Ped.h"
 #include "PedIntelligence.h"
-// TaskBasic.h right after PedIntelligence.h, where Android's file has it after taskallocator.h, and World.h after it,
-// where Android's has it after Camera.h: with #4061's header bodies and declarations (cmk) that keeps
-// AllocateDefaultTasks' (5f8180) CTaskComplexSequence constructor in its window
-#include "../Task/TaskBasic.h"
+// World.h after PedIntelligence.h, where Android's has it after Camera.h (cmk)
 #include "../Core/World.h"
 #include "copped.h"
 #include "../Ragdoll/IKChain.h"
