@@ -92,6 +92,7 @@ the IDE reports a failed build. In order, it runs:
 | Pass | Tool | What it does | Needs |
 |---|---|---|---|
 | iat | `tools/iat.py` | writes the dump's IAT (asm/imports' values) over the linker's, after checking that each slot is the same import | the linker's IAT with the original's imports in the original's order |
+| debug records | `postlink.py` | zeroes LINK 7.0's /DEBUG records, the debug directory and the CodeView record, as the original's are (ld's link has none) | nothing |
 | securom | `tools/securom.py` | SecuROM's re-encoding of the dual and equivalent functions (with `--patched`, only those `config/dual-patch.csv` has no bytes for) | each function's address from the map; for LINK's map, the size of its code from its object, which is why it takes `--objects` |
 | header | `tools/fix-pe-header.py` | the game's headers, `config/pe-header.bin` | the original's section layout; it warns if the link's is different |
 | truncate | `postlink.py` | ends the file where those headers say it ends, dropping the uninitialised data ld writes | nothing |

@@ -24,39 +24,6 @@ eWantedLevel CWanted::MaximumWantedLevel = WANTED_LEVEL6;
 int32 CWanted::nMaximumWantedLevel = 9200;
 bool CWanted::bUseNewsHeliInAdditionToPolice;
 
-void CWanted::Initialise()
-{
-    m_nWantedLevel = 0;
-    m_nWantedLevelBeforeParole = 0;
-    m_LastTimeWantedDecreased = 0;
-    m_LastTimeWantedLevelChanged = 0;
-    m_TimeOfParole = 0;
-    m_nCopsInPursuit = 0;
-    m_nMaxCopsInPursuit = 0;
-    m_nMaxCopCarsInPursuit = 0;
-    m_nChanceOnRoadBlock = 0;
-    m_PoliceBackOff = false;
-    m_PoliceBackOffGarage = false;
-    m_EverybodyBackOff = false;
-    m_swatRequired = false;
-    m_fbiRequired = false;
-    m_armyRequired = false;
-    m_fMultiplier = 1.0f;
-    m_bTimeCounting = false;
-    m_bStoredPoliceBackOff = false;
-
-    m_WantedLevel = WANTED_CLEAN;
-    m_WantedLevelBeforeParole = WANTED_CLEAN;
-    m_nCopsBeatingSuspect = 0;
-
-    for (int i = 0; i < MAX_COPS_IN_PURSUIT; i++)
-    {
-        m_pCopsInPursuit[i] = NULL;
-    }
-
-    ClearQdCrimes();
-}
-
 void CWanted::InitialiseStaticVariables()
 {
     MaximumWantedLevel = WANTED_LEVEL6;
@@ -64,10 +31,50 @@ void CWanted::InitialiseStaticVariables()
     bUseNewsHeliInAdditionToPolice = false;
 }
 
-void CWanted::Reset()
+Int32 CWanted::WorkOutPolicePresence(CVector Coors, float Radius)
 {
-    Initialise();
-    ResetPolicePursuit();
+    Int32 ReturnVal = 0;
+    CPedPool &pool = CPools::GetPedPool();
+    CPed *pPed;
+    int32 i = pool.GetSize();
+
+    while (i--)
+    {
+        pPed = pool.GetSlot(i);
+        if (pPed)
+        {
+            if (pPed->GetPedType() == PEDTYPE_COP && pPed->IsAlive())
+            {
+                if ((Coors - pPed->GetPosition()).Magnitude() < Radius)
+                {
+                    ReturnVal++;
+                }
+            }
+        }
+    }
+
+    CVehiclePool &Vpool = CPools::GetVehiclePool();
+    CVehicle *pVehicle;
+    i = Vpool.GetSize();
+
+    while (i--)
+    {
+        pVehicle = Vpool.GetSlot(i);
+        if (pVehicle)
+        {
+            if ((pVehicle->GetIsLawEnforcer() || pVehicle->GetModelIndex() == MODEL_POLMAV) &&
+                pVehicle != FindPlayerVehicle() && pVehicle->GetStatus() != STATUS_ABANDONED &&
+                pVehicle->GetStatus() != STATUS_WRECKED)
+            {
+                if ((Coors - pVehicle->GetPosition()).Magnitude() < Radius)
+                {
+                    ReturnVal++;
+                }
+            }
+        }
+    }
+
+    return ReturnVal;
 }
 
 // PC clamps the wanted points with MAX(0, x) (setl/dec/and, no branch), and the re-sorting loop has a flag of its own:
@@ -278,85 +285,6 @@ void CWanted::UpdateWantedLevel()
     }
 }
 
-void CWanted::RegisterCrime(eCrimeType CrimeType, const CVector &Pos, Int32 IDKey, bool bPoliceDontReallyCare)
-{
-    AddCrimeToQ(CrimeType, IDKey, Pos, false, bPoliceDontReallyCare);
-}
-
-void CWanted::RegisterCrime_Immediately(eCrimeType CrimeType, const CVector &Pos, Int32 IDKey,
-                                        bool bPoliceDontReallyCare)
-{
-    if (!AddCrimeToQ(CrimeType, IDKey, Pos, true, bPoliceDontReallyCare))
-    {
-        ReportCrimeNow(CrimeType, Pos, bPoliceDontReallyCare);
-    }
-}
-
-void CWanted::SetWantedLevel(Int32 NewLev)
-{
-    if (CCheat::IsCheatActive(CCheat::NOTWANTED_CHEAT))
-        return;
-
-    if (NewLev > MaximumWantedLevel)
-        NewLev = MaximumWantedLevel;
-    ClearQdCrimes();
-
-    switch (NewLev)
-    {
-    case WANTED_LEVEL1:
-        m_nWantedLevel = 70;
-        break;
-    case WANTED_LEVEL2:
-        m_nWantedLevel = 200;
-        break;
-    case WANTED_LEVEL3:
-        m_nWantedLevel = 570;
-        break;
-    case WANTED_LEVEL4:
-        m_nWantedLevel = 1220;
-        break;
-    case WANTED_LEVEL5:
-        m_nWantedLevel = 2420;
-        break;
-    case WANTED_LEVEL6:
-        m_nWantedLevel = 4620;
-        break;
-    case WANTED_CLEAN:
-        m_nWantedLevel = 0;
-        break;
-    }
-
-    UpdateWantedLevel();
-}
-
-void CWanted::CheatWantedLevel(Int32 NewLev)
-{
-    if (NewLev > MaximumWantedLevel)
-        SetMaximumWantedLevel(NewLev);
-    SetWantedLevel(NewLev);
-    UpdateWantedLevel();
-}
-
-void CWanted::SetWantedLevelNoDrop(Int32 NewLev)
-{
-    if (m_WantedLevel < m_WantedLevelBeforeParole)
-        SetWantedLevel(m_WantedLevelBeforeParole);
-
-    if (NewLev > m_WantedLevel)
-        SetWantedLevel(NewLev);
-}
-
-void CWanted::ClearWantedLevelAndGoOnParole()
-{
-    CStats::IncrementStat(WANTED_STARS_EVADED, m_WantedLevel);
-
-    m_nWantedLevelBeforeParole = FindPlayerWanted()->m_nWantedLevel;
-    m_WantedLevelBeforeParole = FindPlayerWanted()->m_WantedLevel;
-    m_TimeOfParole = CTimer::GetTimeInMilliseconds();
-    m_nWantedLevel = 0;
-    m_WantedLevel = WANTED_CLEAN;
-}
-
 void CWanted::SetMaximumWantedLevel(Int32 NewMaxLev)
 {
     switch (NewMaxLev)
@@ -434,52 +362,6 @@ void CWanted::ResetPolicePursuit()
 {
 }
 
-Int32 CWanted::WorkOutPolicePresence(CVector Coors, float Radius)
-{
-    Int32 ReturnVal = 0;
-    CPedPool &pool = CPools::GetPedPool();
-    CPed *pPed;
-    int32 i = pool.GetSize();
-
-    while (i--)
-    {
-        pPed = pool.GetSlot(i);
-        if (pPed)
-        {
-            if (pPed->GetPedType() == PEDTYPE_COP && pPed->IsAlive())
-            {
-                if ((Coors - pPed->GetPosition()).Magnitude() < Radius)
-                {
-                    ReturnVal++;
-                }
-            }
-        }
-    }
-
-    CVehiclePool &Vpool = CPools::GetVehiclePool();
-    CVehicle *pVehicle;
-    i = Vpool.GetSize();
-
-    while (i--)
-    {
-        pVehicle = Vpool.GetSlot(i);
-        if (pVehicle)
-        {
-            if ((pVehicle->GetIsLawEnforcer() || pVehicle->GetModelIndex() == MODEL_POLMAV) &&
-                pVehicle != FindPlayerVehicle() && pVehicle->GetStatus() != STATUS_ABANDONED &&
-                pVehicle->GetStatus() != STATUS_WRECKED)
-            {
-                if ((Coors - pVehicle->GetPosition()).Magnitude() < Radius)
-                {
-                    ReturnVal++;
-                }
-            }
-        }
-    }
-
-    return ReturnVal;
-}
-
 void CWanted::ClearQdCrimes()
 {
     Int32 C;
@@ -522,30 +404,6 @@ bool CWanted::AddCrimeToQ(eCrimeType ArgCrimeType, Int32 ArgCrimeID, const CVect
     }
 
     return false;
-}
-
-void CWanted::UpdateCrimesQ()
-{
-    for (Int32 C = 0; C < MAX_CRIMES_QD; C++)
-    {
-        if (CrimesBeingQd[C].CrimeType != CRIME_NONE)
-        {
-            if (CTimer::GetTimeInMilliseconds() > CrimesBeingQd[C].TimeOfQing + 500)
-            {
-                if (!CrimesBeingQd[C].bAlreadyReported)
-                {
-                    ReportCrimeNow(CrimesBeingQd[C].CrimeType, CrimesBeingQd[C].Coors,
-                                   CrimesBeingQd[C].bPoliceDontReallyCare);
-                    CrimesBeingQd[C].bAlreadyReported = true;
-                }
-            }
-
-            if (CTimer::GetTimeInMilliseconds() > CrimesBeingQd[C].TimeOfQing + 10000)
-            {
-                CrimesBeingQd[C].CrimeType = CRIME_NONE;
-            }
-        }
-    }
 }
 
 void CWanted::ReportCrimeNow(eCrimeType CrimeType, const CVector &Coors, bool bPoliceDontReallyCare)
@@ -667,6 +525,183 @@ bool CWanted::CanCopJoinPursuit(CCopPed *pCopPed, const uint8 nMaxCopsInPursuit,
             return false;
         RemovePursuitCop(pCopToBeDisplaced, ppCopsInPursuit, nCopsInPursuit);
         return CanCopJoinPursuit(pCopPed, nMaxCopsInPursuit, ppCopsInPursuit, nCopsInPursuit);
+    }
+}
+
+void CWanted::RemovePursuitCop(CCopPed *pCopPed, CCopPed **ppCopsInPursuit, uint8 &nCopsInPursuit)
+{
+    int i;
+    for (i = 0; i < MAX_COPS_IN_PURSUIT; i++)
+    {
+        CCopPed *p = ppCopsInPursuit[i];
+        if (p == pCopPed)
+        {
+            ppCopsInPursuit[i] = NULL;
+            nCopsInPursuit--;
+            break;
+        }
+    }
+}
+
+bool CWanted::IsInPursuit(CCopPed *pCopPed)
+{
+    int i;
+    for (i = 0; i < MAX_COPS_IN_PURSUIT; i++)
+    {
+        CCopPed *p = m_pCopsInPursuit[i];
+        if (p == pCopPed)
+            return true;
+    }
+    return false;
+}
+
+void CWanted::UpdateEachFrame()
+{
+    if (FindPlayerWanted()->NumOfHelisRequired() == 0)
+    {
+        bUseNewsHeliInAdditionToPolice = true;
+    }
+}
+
+void CWanted::Initialise()
+{
+    m_nWantedLevel = 0;
+    m_nWantedLevelBeforeParole = 0;
+    m_LastTimeWantedDecreased = 0;
+    m_LastTimeWantedLevelChanged = 0;
+    m_TimeOfParole = 0;
+    m_nCopsInPursuit = 0;
+    m_nMaxCopsInPursuit = 0;
+    m_nMaxCopCarsInPursuit = 0;
+    m_nChanceOnRoadBlock = 0;
+    m_PoliceBackOff = false;
+    m_PoliceBackOffGarage = false;
+    m_EverybodyBackOff = false;
+    m_swatRequired = false;
+    m_fbiRequired = false;
+    m_armyRequired = false;
+    m_fMultiplier = 1.0f;
+    m_bTimeCounting = false;
+    m_bStoredPoliceBackOff = false;
+
+    m_WantedLevel = WANTED_CLEAN;
+    m_WantedLevelBeforeParole = WANTED_CLEAN;
+    m_nCopsBeatingSuspect = 0;
+
+    for (int i = 0; i < MAX_COPS_IN_PURSUIT; i++)
+    {
+        m_pCopsInPursuit[i] = NULL;
+    }
+
+    ClearQdCrimes();
+}
+
+void CWanted::Reset()
+{
+    Initialise();
+    ResetPolicePursuit();
+}
+
+void CWanted::RegisterCrime(eCrimeType CrimeType, const CVector &Pos, Int32 IDKey, bool bPoliceDontReallyCare)
+{
+    AddCrimeToQ(CrimeType, IDKey, Pos, false, bPoliceDontReallyCare);
+}
+
+void CWanted::RegisterCrime_Immediately(eCrimeType CrimeType, const CVector &Pos, Int32 IDKey,
+                                        bool bPoliceDontReallyCare)
+{
+    if (!AddCrimeToQ(CrimeType, IDKey, Pos, true, bPoliceDontReallyCare))
+    {
+        ReportCrimeNow(CrimeType, Pos, bPoliceDontReallyCare);
+    }
+}
+
+void CWanted::SetWantedLevel(Int32 NewLev)
+{
+    if (CCheat::IsCheatActive(CCheat::NOTWANTED_CHEAT))
+        return;
+
+    if (NewLev > MaximumWantedLevel)
+        NewLev = MaximumWantedLevel;
+    ClearQdCrimes();
+
+    switch (NewLev)
+    {
+    case WANTED_LEVEL1:
+        m_nWantedLevel = 70;
+        break;
+    case WANTED_LEVEL2:
+        m_nWantedLevel = 200;
+        break;
+    case WANTED_LEVEL3:
+        m_nWantedLevel = 570;
+        break;
+    case WANTED_LEVEL4:
+        m_nWantedLevel = 1220;
+        break;
+    case WANTED_LEVEL5:
+        m_nWantedLevel = 2420;
+        break;
+    case WANTED_LEVEL6:
+        m_nWantedLevel = 4620;
+        break;
+    case WANTED_CLEAN:
+        m_nWantedLevel = 0;
+        break;
+    }
+
+    UpdateWantedLevel();
+}
+
+void CWanted::CheatWantedLevel(Int32 NewLev)
+{
+    if (NewLev > MaximumWantedLevel)
+        SetMaximumWantedLevel(NewLev);
+    SetWantedLevel(NewLev);
+    UpdateWantedLevel();
+}
+
+void CWanted::SetWantedLevelNoDrop(Int32 NewLev)
+{
+    if (m_WantedLevel < m_WantedLevelBeforeParole)
+        SetWantedLevel(m_WantedLevelBeforeParole);
+
+    if (NewLev > m_WantedLevel)
+        SetWantedLevel(NewLev);
+}
+
+void CWanted::ClearWantedLevelAndGoOnParole()
+{
+    CStats::IncrementStat(WANTED_STARS_EVADED, m_WantedLevel);
+
+    m_nWantedLevelBeforeParole = FindPlayerWanted()->m_nWantedLevel;
+    m_WantedLevelBeforeParole = FindPlayerWanted()->m_WantedLevel;
+    m_TimeOfParole = CTimer::GetTimeInMilliseconds();
+    m_nWantedLevel = 0;
+    m_WantedLevel = WANTED_CLEAN;
+}
+
+void CWanted::UpdateCrimesQ()
+{
+    for (Int32 C = 0; C < MAX_CRIMES_QD; C++)
+    {
+        if (CrimesBeingQd[C].CrimeType != CRIME_NONE)
+        {
+            if (CTimer::GetTimeInMilliseconds() > CrimesBeingQd[C].TimeOfQing + 500)
+            {
+                if (!CrimesBeingQd[C].bAlreadyReported)
+                {
+                    ReportCrimeNow(CrimesBeingQd[C].CrimeType, CrimesBeingQd[C].Coors,
+                                   CrimesBeingQd[C].bPoliceDontReallyCare);
+                    CrimesBeingQd[C].bAlreadyReported = true;
+                }
+            }
+
+            if (CTimer::GetTimeInMilliseconds() > CrimesBeingQd[C].TimeOfQing + 10000)
+            {
+                CrimesBeingQd[C].CrimeType = CRIME_NONE;
+            }
+        }
     }
 }
 
@@ -806,46 +841,11 @@ void CWanted::RemovePursuitCop(CCopPed *pCopPed)
     RemovePursuitCop(pCopPed, m_pCopsInPursuit, m_nCopsInPursuit);
 }
 
-void CWanted::RemovePursuitCop(CCopPed *pCopPed, CCopPed **ppCopsInPursuit, uint8 &nCopsInPursuit)
-{
-    int i;
-    for (i = 0; i < MAX_COPS_IN_PURSUIT; i++)
-    {
-        CCopPed *p = ppCopsInPursuit[i];
-        if (p == pCopPed)
-        {
-            ppCopsInPursuit[i] = NULL;
-            nCopsInPursuit--;
-            break;
-        }
-    }
-}
-
-bool CWanted::IsInPursuit(CCopPed *pCopPed)
-{
-    int i;
-    for (i = 0; i < MAX_COPS_IN_PURSUIT; i++)
-    {
-        CCopPed *p = m_pCopsInPursuit[i];
-        if (p == pCopPed)
-            return true;
-    }
-    return false;
-}
-
 void CWanted::RemoveExcessPursuitCops()
 {
     while (m_nCopsInPursuit > m_nMaxCopsInPursuit)
     {
         CCopPed *pCopToBeDisplaced = ComputePursuitCopToDisplace(NULL, m_pCopsInPursuit);
         RemovePursuitCop(pCopToBeDisplaced, m_pCopsInPursuit, m_nCopsInPursuit);
-    }
-}
-
-void CWanted::UpdateEachFrame()
-{
-    if (FindPlayerWanted()->NumOfHelisRequired() == 0)
-    {
-        bUseNewsHeliInAdditionToPolice = true;
     }
 }

@@ -40,16 +40,22 @@ as leads, untouched (typ's `fm/typ/qual-leads.txt`).
 
 - a pointer local's class type: `CVehicleModelInfo *` for `CBaseModelInfo *` with Android's cast
   (`SetUpDriverAndPassengersForVehicle`, carctrl.cpp:262), `CLodAtomicModelInfo *` (Renderer.cpp:951),
-  `CAtomicModelInfo *pModelInfo` (FileLoader_overlay.cpp:294), and `CPtrList *` for the list pointers
+  `CAtomicModelInfo *pModelInfo` (FileLoader_overlay.cpp:296), and `CPtrList *` for the list pointers
   (Renderer.cpp:1120, PedIntelligence.cpp:189);
 - `const CVector &` for a by-value copy of a member read: `CPedGeometryAnalyser::ComputeEntityDirs`'
   `vEntityForward`/`vEntityRight = entity.GetForward()/GetRight()` (PedGeometryAnalyser.cpp:96-97);
-- an enum type for an int local: `CTaskTypes::eTaskType newTaskType` (TaskAttack.cpp:4962, TaskPolice.cpp:1947);
+- an enum type for an int local: `CTaskTypes::eTaskType newTaskType` (TaskAttack.cpp:4963, TaskPolice.cpp:1947);
 - a char array resized within the same 4-byte-rounded size: `char name[21]` for `[24]` in
-  `CFileLoader::LoadObjectInstance` (FileLoader.cpp:920), and `char StatsDate[9]` for `[12]` in
+  `CFileLoader::LoadObjectInstance` (FileLoader.cpp:923), and `char StatsDate[9]` for `[12]` in
   `CMenuManager::SaveStatsToFile` (Frontend_PC.cpp:1032).
 
 One wasn't neutral. `RwUInt16` for `RwInt32` on a `while (numMeshes-- > 0)` counter differs in all three MBR
 `CustomPipeRenderCB`s (CustomBuildingPipeline.cpp:419/457, the DN and car env map copies). The DWARF's type there is
 the MBR/OpenGL header's, so they stay `RwInt32`. `CalcColoursForPoint`'s `brightnessSetting` stays too: the DWARF's
 `int` holds mobile's `MobileSettings::Get`, and `int` with PC's `< 256` differs.
+
+**A trial with the wrong type can wrongly rule a form out (rvs, #3980).** `CTimer::Resume` (561a00) had an RV note
+because rvn's trial of libGTASA's statement shape gave other bytes. That trial declared `time` as a `UInt32`. The
+DWARF's `time` (decl_line 419) is a `uint64`, and with that type the same shape gives PC's bytes, so the note went
+(Timer.cpp:180-181). Take the type from the DWARF before you call a form ruled out
+([11-23-2320](2026-11-23-2320-an-rv-note-whose-premise-is-a-statement-form-holds-only-for-the-forms-tried-so-re-splice-it-with-the-dwarfs-type-and-both-senses-of-a-select.md)).

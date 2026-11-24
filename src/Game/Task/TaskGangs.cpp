@@ -83,6 +83,34 @@ private:
 // defined in Entity.cpp
 bool IsEntityPointerValid(CEntity *pEntity);
 
+///////////////////////////////////////////////////////////////////////////////
+// CTaskComplexGangFollower
+
+const float CTaskComplexGangFollower::ms_fDistFromLeaderCanStop = 8.0f;
+const float CTaskComplexGangFollower::ms_fDistFromLeaderCanStopSqr = 64.0f;
+const float CTaskComplexGangFollower::ms_fTargetSlowDownDist = 5.0f;
+const float CTaskComplexGangFollower::ms_fTargetSlowDownDistSqr = 25.0f;
+const float CTaskComplexGangFollower::ms_fLeaderIsMovingDeltaDistSqr = 9.0f;
+const int CTaskComplexGangFollower::ms_iMaxStaticCounter = 8;
+uint32 CTaskComplexGangFollower::ms_nUseClimbing = 1;
+
+///////////////////////////////////////////////////////////////////////////////
+// CTaskComplexProstituteSolicit
+
+const float CTaskComplexProstituteSolicit::ms_fMaxSolicitDistanceSqr = 100.0f;
+const int CTaskComplexProstituteSolicit::ms_iGiveUpTime = 10000;
+const float CTaskComplexProstituteSolicit::ms_fMaxSolicitSpeedSqr = 4.0f;
+const float CTaskComplexProstituteSolicit::ms_fSlowEnoughSpeedForSexSqr = 0.5625f;
+const float CTaskComplexProstituteSolicit::ms_fMinSecludedDistForSexSqr = 400.0f;
+const float CTaskComplexProstituteSolicit::ms_fTooCloseDistForSexSqr = 56.25f;
+const int CTaskComplexProstituteSolicit::ms_iScanForPedsFreq = 1000;
+const float CTaskComplexProstituteSolicit::ms_fGiveUpDistanceSqr = 16.0f;
+const int CTaskComplexProstituteSolicit::ms_iChargePerSec = 2;
+const int CTaskComplexProstituteSolicit::ms_iHealthPerSec = 2;
+const int CTaskComplexProstituteSolicit::ms_iShagFreqSlow = 850;
+const int CTaskComplexProstituteSolicit::ms_iShagFreqMid = 450;
+const int CTaskComplexProstituteSolicit::ms_iShagFreqFast = 120;
+
 // CTaskComplexSeekEntity's members, from Android's TaskSeekEntity.h: this file's copies of the
 // CEntitySeekPosCalculatorXYOffset instance (vtable 86fbb4) are the original's, as script9.cpp's are the
 // CEntitySeekPosCalculatorRadiusAngleOffset instance's (see the comment on the class)
@@ -939,17 +967,6 @@ CPed *CTaskComplexGangLeader::TryToPassObject(CPed *pPed, CPedGroup *pPedGroup)
     return NULL;
 }
 
-///////////////////////////////////////////////////////////////////////////////
-// CTaskComplexGangFollower
-
-const float CTaskComplexGangFollower::ms_fDistFromLeaderCanStop = 8.0f;
-const float CTaskComplexGangFollower::ms_fDistFromLeaderCanStopSqr = 64.0f;
-const float CTaskComplexGangFollower::ms_fTargetSlowDownDist = 5.0f;
-const float CTaskComplexGangFollower::ms_fTargetSlowDownDistSqr = 25.0f;
-const float CTaskComplexGangFollower::ms_fLeaderIsMovingDeltaDistSqr = 9.0f;
-const int CTaskComplexGangFollower::ms_iMaxStaticCounter = 8;
-uint32 CTaskComplexGangFollower::ms_nUseClimbing = 1;
-
 CTaskComplexGangFollower::CTaskComplexGangFollower(CPedGroup *pPedGroup, CPed *pLeader, uint8 groupMembershipIndex,
                                                    CVector offsetPos, float targetRadius)
     : CTaskComplex()
@@ -1502,6 +1519,38 @@ bool CTaskSimpleGoToPointFine::ProcessPed(CPed *pPed)
     return false;
 }
 
+CTask *CTaskComplexTrackEntity::ControlSubTask(CPed *pPed)
+{
+    if (!m_pEntity || (m_timer.IsSet() && m_timer.IsOutOfTime()))
+    {
+        if (m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
+            return NULL;
+        return m_pSubTask;
+    }
+
+    CalcTargetPos(pPed);
+
+    if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_FOLLOW_NODE_ROUTE)
+    {
+        if (m_distToTargetSq > m_giveUpDist * m_giveUpDist)
+            return NULL;
+        if (m_distToTargetSq < m_nodeRouteDist * m_nodeRouteDist &&
+            m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
+            return CreateNextSubTask(pPed);
+    }
+    else if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_GO_TO_POINT_FINE)
+    {
+        if (m_distToTargetSq >= m_nodeRouteDist * m_nodeRouteDist &&
+            m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
+            return CreateNextSubTask(pPed);
+        CalcMoveRatio(pPed);
+        CTaskSimpleGoToPointFine *pGoToTask = (CTaskSimpleGoToPointFine *)m_pSubTask;
+        pGoToTask->SetTargetPos(m_targetPos);
+        pGoToTask->SetMoveRatio(m_moveBlendRatio);
+    }
+    return m_pSubTask;
+}
+
 float CTaskSimpleGoToPointFine::BaseRatio(eMoveState movestate)
 {
     switch (movestate)
@@ -1835,38 +1884,6 @@ void CTaskComplexTrackEntity::CalcMoveRatio(CPed *pPed)
 float CTaskComplexTrackEntity::GetDistToTargetSq()
 {
     return m_distToTargetSq;
-}
-
-CTask *CTaskComplexTrackEntity::ControlSubTask(CPed *pPed)
-{
-    if (!m_pEntity || (m_timer.IsSet() && m_timer.IsOutOfTime()))
-    {
-        if (m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
-            return NULL;
-        return m_pSubTask;
-    }
-
-    CalcTargetPos(pPed);
-
-    if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_FOLLOW_NODE_ROUTE)
-    {
-        if (m_distToTargetSq > m_giveUpDist * m_giveUpDist)
-            return NULL;
-        if (m_distToTargetSq < m_nodeRouteDist * m_nodeRouteDist &&
-            m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
-            return CreateNextSubTask(pPed);
-    }
-    else if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_GO_TO_POINT_FINE)
-    {
-        if (m_distToTargetSq >= m_nodeRouteDist * m_nodeRouteDist &&
-            m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
-            return CreateNextSubTask(pPed);
-        CalcMoveRatio(pPed);
-        CTaskSimpleGoToPointFine *pGoToTask = (CTaskSimpleGoToPointFine *)m_pSubTask;
-        pGoToTask->SetTargetPos(m_targetPos);
-        pGoToTask->SetMoveRatio(m_moveBlendRatio);
-    }
-    return m_pSubTask;
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -3185,23 +3202,6 @@ CTask *CTaskComplexGangJoinRespond::ControlSubTask(CPed *pPed)
     }
     return m_pSubTask;
 }
-
-///////////////////////////////////////////////////////////////////////////////
-// CTaskComplexProstituteSolicit
-
-const float CTaskComplexProstituteSolicit::ms_fMaxSolicitDistanceSqr = 100.0f;
-const int CTaskComplexProstituteSolicit::ms_iGiveUpTime = 10000;
-const float CTaskComplexProstituteSolicit::ms_fMaxSolicitSpeedSqr = 4.0f;
-const float CTaskComplexProstituteSolicit::ms_fSlowEnoughSpeedForSexSqr = 0.5625f;
-const float CTaskComplexProstituteSolicit::ms_fMinSecludedDistForSexSqr = 400.0f;
-const float CTaskComplexProstituteSolicit::ms_fTooCloseDistForSexSqr = 56.25f;
-const int CTaskComplexProstituteSolicit::ms_iScanForPedsFreq = 1000;
-const float CTaskComplexProstituteSolicit::ms_fGiveUpDistanceSqr = 16.0f;
-const int CTaskComplexProstituteSolicit::ms_iChargePerSec = 2;
-const int CTaskComplexProstituteSolicit::ms_iHealthPerSec = 2;
-const int CTaskComplexProstituteSolicit::ms_iShagFreqSlow = 850;
-const int CTaskComplexProstituteSolicit::ms_iShagFreqMid = 450;
-const int CTaskComplexProstituteSolicit::ms_iShagFreqFast = 120;
 
 CTaskComplexProstituteSolicit::CTaskComplexProstituteSolicit(CPed *pPunterPed)
     : CTaskComplex()
