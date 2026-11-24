@@ -319,67 +319,6 @@ RwBool RwTextureGenerateMipmapName(RwChar *name, RwChar *maskName, RwUInt8 mipLe
     return FALSE;
 }
 
-RwInt32 RwTextureRegisterPlugin(RwInt32 size, RwUInt32 pluginID, RwPluginObjectConstructor constructCB,
-                                RwPluginObjectDestructor destructCB, RwPluginObjectCopy copyCB)
-{
-    return _rwPluginRegistryAddPlugin(&textureTKList, size, pluginID, constructCB, destructCB, copyCB);
-}
-
-RwInt32 RwTextureGetPluginOffset(RwUInt32 pluginID)
-{
-    return _rwPluginRegistryGetPluginOffset(&textureTKList, pluginID);
-}
-
-RwBool RwTextureValidatePlugins(const RwTexture *texture)
-{
-    return TRUE;
-}
-
-RwInt32 RwTexDictionaryRegisterPlugin(RwInt32 size, RwUInt32 pluginID, RwPluginObjectConstructor constructCB,
-                                      RwPluginObjectDestructor destructCB, RwPluginObjectCopy copyCB)
-{
-    return _rwPluginRegistryAddPlugin(&texDictTKList, size, pluginID, constructCB, destructCB, copyCB);
-}
-
-RwInt32 RwTexDictionaryGetPluginOffset(RwUInt32 pluginID)
-{
-    return _rwPluginRegistryGetPluginOffset(&texDictTKList, pluginID);
-}
-
-RwBool RwTexDictionaryValidatePlugins(const RwTexDictionary *dict)
-{
-    return TRUE;
-}
-
-RwBool RwTextureSetMipmapGenerationCallBack(RwTextureCallBackMipmapGeneration callback)
-{
-    RWTEXTUREGLOBAL(mipmapGenerationFunc) = callback;
-
-    return TRUE;
-}
-
-RwTextureCallBackMipmapGeneration RwTextureGetMipmapGenerationCallBack(void)
-{
-    return RWTEXTUREGLOBAL(mipmapGenerationFunc);
-}
-
-RwBool RwTextureSetMipmapNameCallBack(RwTextureCallBackMipmapName callback)
-{
-    RWTEXTUREGLOBAL(mipmapNameFunc) = callback;
-
-    return TRUE;
-}
-
-RwTextureCallBackMipmapName RwTextureGetMipmapNameCallBack(void)
-{
-    return RWTEXTUREGLOBAL(mipmapNameFunc);
-}
-
-RwBool RwTextureRasterGenerateMipmaps(RwRaster *raster, RwImage *image)
-{
-    return RWTEXTUREGLOBAL(mipmapGenerationFunc)(raster, image) != NULL;
-}
-
 RwTexture *RwTextureRead(const RwChar *name, const RwChar *maskName)
 {
     RwTexture *texture;
@@ -449,6 +388,67 @@ static RwBool StringCompare(const RwChar *cpA, const RwChar *cpB)
     }
 
     return FALSE;
+}
+
+RwInt32 RwTextureRegisterPlugin(RwInt32 size, RwUInt32 pluginID, RwPluginObjectConstructor constructCB,
+                                RwPluginObjectDestructor destructCB, RwPluginObjectCopy copyCB)
+{
+    return _rwPluginRegistryAddPlugin(&textureTKList, size, pluginID, constructCB, destructCB, copyCB);
+}
+
+RwInt32 RwTextureGetPluginOffset(RwUInt32 pluginID)
+{
+    return _rwPluginRegistryGetPluginOffset(&textureTKList, pluginID);
+}
+
+RwBool RwTextureValidatePlugins(const RwTexture *texture)
+{
+    return TRUE;
+}
+
+RwInt32 RwTexDictionaryRegisterPlugin(RwInt32 size, RwUInt32 pluginID, RwPluginObjectConstructor constructCB,
+                                      RwPluginObjectDestructor destructCB, RwPluginObjectCopy copyCB)
+{
+    return _rwPluginRegistryAddPlugin(&texDictTKList, size, pluginID, constructCB, destructCB, copyCB);
+}
+
+RwInt32 RwTexDictionaryGetPluginOffset(RwUInt32 pluginID)
+{
+    return _rwPluginRegistryGetPluginOffset(&texDictTKList, pluginID);
+}
+
+RwBool RwTexDictionaryValidatePlugins(const RwTexDictionary *dict)
+{
+    return TRUE;
+}
+
+RwBool RwTextureSetMipmapGenerationCallBack(RwTextureCallBackMipmapGeneration callback)
+{
+    RWTEXTUREGLOBAL(mipmapGenerationFunc) = callback;
+
+    return TRUE;
+}
+
+RwTextureCallBackMipmapGeneration RwTextureGetMipmapGenerationCallBack(void)
+{
+    return RWTEXTUREGLOBAL(mipmapGenerationFunc);
+}
+
+RwBool RwTextureSetMipmapNameCallBack(RwTextureCallBackMipmapName callback)
+{
+    RWTEXTUREGLOBAL(mipmapNameFunc) = callback;
+
+    return TRUE;
+}
+
+RwTextureCallBackMipmapName RwTextureGetMipmapNameCallBack(void)
+{
+    return RWTEXTUREGLOBAL(mipmapNameFunc);
+}
+
+RwBool RwTextureRasterGenerateMipmaps(RwRaster *raster, RwImage *image)
+{
+    return RWTEXTUREGLOBAL(mipmapGenerationFunc)(raster, image) != NULL;
 }
 
 RwTexture *RwTexDictionaryFindNamedTexture(RwTexDictionary *dict, const RwChar *name)

@@ -832,7 +832,7 @@ CTask *CTaskComplexPolicePursuit::CreateSubTask(const int iSubTaskType, CPed *pP
     case CTaskTypes::TASK_COMPLEX_SEEK_ENTITY:
         pSubTask = new TTaskComplexSeekEntityStandard(
             pPed->m_pMyVehicle, 50000, 1000,
-            CModelInfo::GetColModel(pPed->m_pMyVehicle->GetModelIndex()).GetBoundRadius() + 1.0f,
+            CModelInfo::GetModelInfo(pPed->m_pMyVehicle->GetModelIndex())->GetColModel().GetBoundRadius() + 1.0f,
             TTaskComplexSeekEntityStandard::ms_fSlowDownDistance,
             TTaskComplexSeekEntityStandard::ms_fFollowNodeThresholdHeightChange, true, true);
         break;
