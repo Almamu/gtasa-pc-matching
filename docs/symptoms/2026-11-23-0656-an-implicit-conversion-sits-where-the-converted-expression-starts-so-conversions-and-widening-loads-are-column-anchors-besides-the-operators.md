@@ -28,7 +28,7 @@ PR, `~/.cache/gtasa-pc/fm/aud29-result.txt`). Each row below was re-read for thi
     - The `vmul` (5ac33a) is at :32.
     - The `vdiv` (5ac342) is at :45.
 
-    Ours is glass.cpp:449.
+    Ours is glass.cpp:445.
 - **A load that widens its member can be at the base pointer's column.** In `BreakableStreamWrite` (PC 59cde0,
   libGTASA 450e70), row BreakObject.cpp:279 has the `lsls r2, r0, #0x5` of `sizeof(Name32_t) *` (450ef0) at :63. The
   `ldrh` of `numGroups` (450eec) is at :65. That is where `pInfo` starts after `* `, not where `numGroups` starts.
@@ -45,7 +45,7 @@ and the float-to-int `vcvt` (419d0c) at :43. No written-out product puts its mul
 conversion at one column: cvc (#3911) compiled `(Int32)(inum1 * 0.4536f)` (:42/:49/:43) and
 `(Int32)(0.4536f * inum1)` (:42/:51/:53) with r15c, and only a one-column macro behind an int cast fits. So the row
 can't show the product's order. PC's code (`fild`/`fmul`/`fstp qword`, 5593d4-5593e1) passes the float, so the int
-conversion is mobile's, and Stats.cpp:1147 keeps Android's `inum1 * 0.4536f` with an RV note.
+conversion is mobile's, and Stats.cpp:1145 keeps Android's `inum1 * 0.4536f` with an RV note.
 Extend the operator-order test with these anchors, and with fused multiply-adds, before going back to opo's 108
 rows.
 
@@ -76,9 +76,9 @@ libGTASA's at the row's pinned offset. Some of them (re-read with `lines.py --co
 | Quaternion.cpp:42 | `CQuaternion::Get(RwV3d *, float *)` 59c230 | `ACos(w * 2.0f)` to `ACos(2.0f * w)` | 232: `vadd s0, s0, s0` (4504da) at :33, `w`'s `vldr` (4504d4) at :35, after it |
 | script.cpp:3348 | `CTheScripts::Init` 468d50 | `= (float)RsGlobal.screenWidth` to `= RsGlobal.screenWidth` | 3467: `vstr` at :43, the `vldr` and `vcvt.f32.s32` at :45, right after `= ` |
 | Ropes.cpp:222 | `CRope::UpdateWeightInRope` 5561b0 | `Diff * (float)(i - FixedAtNode)` to `Diff * (i - FixedAtNode)` | 383: the `subs` and `vcvt.f32.s32` at :34, the bracket; `FixedAtNode`'s `ldrb` at :39 |
-| streaming.cpp:259 | `CStreaming::IsInitialised` 407600 | `return (bool)ms_bIsInitialised;` to `return ms_bIsInitialised;` | 457: `ldr`/`cmp`/`movne` at :9, right after `return ` |
+| streaming.cpp:248 | `CStreaming::IsInitialised` 407600 | `return (bool)ms_bIsInitialised;` to `return ms_bIsInitialised;` | 457: `ldr`/`cmp`/`movne` at :9, right after `return ` |
 | Transmission.cpp:33 | `cTransmission::InitGearRatios` 6d0460 | `1.0f / m_nNumberOfGears` to `1.0f / (float)m_nNumberOfGears` | 57: `vdiv` at :29, the `ldrb` and `vcvt.f32.u32` at :38, 7 (`(float)`) after the operand's start |
-| specialfx.cpp:1494 | `CBulletTraces::Render` 723c10 | `(float)lifeTime / (float)...` loses its first cast only | 1369: `lifeTime`'s `vcvt.f32.u32` at :22, `vdiv` at :31, `LifeTime`'s at :40 |
+| specialfx.cpp:876 | `CBulletTraces::Render` 723c10 | `(float)lifeTime / (float)...` loses its first cast only | 1369: `lifeTime`'s `vcvt.f32.u32` at :22, `vdiv` at :31, `LifeTime`'s at :40 |
 
 The rest are `CTaskComplexReactToAttack::CreateSubTask`'s two `(int)m_fDamage` (TaskAttack.cpp:2235/2237, rows
 5069/5071) and the six `= (float)ScriptParams[n]` of CREATE_BIRDS in script11.cpp's `ProcessCommands2100To2199`.

@@ -18,7 +18,7 @@ does nothing: cl propagates it as a constant first.
 switch's default arm, after `if (GetMoveState() == PEDMOVE_RUN || GetMoveState() == PEDMOVE_SPRINT)`, so the test can't
 fail. stw (#4064) made it a plain `else` and passed `float fRecoverRate = 1.0f;` to both `HandleSprintEnergy(false,
 ...)` calls, the default's and NONE's. stw's logging compile shows the default's call going from early=22, weighted=72
-to early=25, weighted=78 (PlayerPed.cpp:2688-2705). That's above inlT=74 at the plain `else`'s frequency, so the call
+to early=25, weighted=78 (PlayerPed.cpp:2661-2678). That's above inlT=74 at the plain `else`'s frequency, so the call
 stays out of line and still merges with NONE's call, as in the original. The bytes are the same.
 
 **What one argument can't pay.** stw measured six more steering tags and left them:

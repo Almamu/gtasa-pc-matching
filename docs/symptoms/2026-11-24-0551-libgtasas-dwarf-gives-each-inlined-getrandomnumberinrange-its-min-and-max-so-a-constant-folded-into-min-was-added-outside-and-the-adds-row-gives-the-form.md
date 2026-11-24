@@ -17,7 +17,7 @@ Each instance below was re-read:
 - **A nonzero `min` is the call's own, and its add is inside the inline.** `CTaskSimpleDuck::RestartTask` (692390) has
   min 1000 and max 2500 on call line 1810, and its `add.w r0, r0, #0x3e8` is on general.h:145:36. So the call was
   `GetRandomNumberInRange(1000, 2500)`, which rnd wrote in place of our `GetRandomNumberInRange(0, 1500) + 1000`
-  (TaskSecondary.cpp:809). `CStreaming::StreamPedsForInterior` (40bbb0) has min -3 and max 3 on call line 6513, the add
+  (TaskSecondary.cpp:791). `CStreaming::StreamPedsForInterior` (40bbb0) has min -3 and max 3 on call line 6513, the add
   inside the inline, and the main-file subtract at 6513:36. acx (#4031) made ours `IndexHusband -
   CGeneral::GetRandomNumberInRange(-3, 3)`, Android's text (streaming.cpp:3710). The old `IndexHusband + 3 - ...(0, 6)`
   put a main-file `+` where libGTASA has the inline's.

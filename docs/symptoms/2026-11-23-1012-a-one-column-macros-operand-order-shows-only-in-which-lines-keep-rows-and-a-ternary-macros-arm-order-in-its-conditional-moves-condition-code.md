@@ -17,7 +17,7 @@ carry rows with libGTASA's, as well as the columns.
   and 16935/16936:27 in `CCamera::ProcessVectorTrackLinear(float)` (50d350), and 16950/16951:26 and 16956/16957:26
   in `ProcessVectorMoveLinear(float)` (50d430). lds16's body for 51A740, `(a) + ((b) - (a)) * (t)`, kept rows on
   both z lines and lost the eased branch's y line. `(a) + (t) * ((b) - (a))` gives libGTASA's rows exactly, with no
-  line-diff hunk. rsw10 changed it with the same bytes (Camera.cpp:142). Android's `#define` there came from PC-forms
+  line-diff hunk. rsw10 changed it with the same bytes (Camera.cpp:146). Android's `#define` there came from PC-forms
   wave 26 (#2705), so it was no evidence of its own.
 - **Elsewhere a commutative order ties (mbo, #3922).** mbo spliced every body variant of 33 function-like macros at
   every user: 2,730 jobs, 2,598 of them compiled (`~/.cache/gtasa-pc/fm/mbo/kit/mkvar.py`, `vcmp.py`). Only Camera's

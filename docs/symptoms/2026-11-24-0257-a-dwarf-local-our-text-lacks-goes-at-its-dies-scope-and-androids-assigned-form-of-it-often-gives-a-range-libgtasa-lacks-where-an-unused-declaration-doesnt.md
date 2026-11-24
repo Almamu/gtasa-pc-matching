@@ -12,7 +12,7 @@ the fragile functions' rooms unchanged. Each list below was re-read:
 
 - **Unused declarations, where Android's assignment adds a range.** `CStreaming::StreamAmbulanceAndMedic` (40a2a0) has
   `medic` (5400) and `ambulance` (5401) with no location, after `level` (5399). Android's assigned form gives them
-  ranges, and plain `int32 medic; int32 ambulance;` gives none (streaming.cpp:2933-2934, and the same in
+  ranges, and plain `int32 medic; int32 ambulance;` gives none (streaming.cpp:2922-2923, and the same in
   `StreamFireEngineAndFireman`). lcl found the same for `GetPrice`'s `price` and `CreateAnimAssocGroups`' `pObj`, which
   stay leads. About 30 of the 44 are unused declarations like these: the DIE is all the evidence, and it backs only a
   declaration.
@@ -21,7 +21,7 @@ the fragile functions' rooms unchanged. Each list below was re-read:
   `float b = -fDistance;` give both. Android's `b = fDistance` gives `b` a range libGTASA lacks (Collision.cpp:477-479).
 - **A single-expression location.** `SetMaterialAlphaCB` (6fe220) has `matCol` (687) at `DW_OP_reg0 R0,
   DW_OP_plus_uconst 0x4` for the whole function, with no list. `RwRGBA *matCol = RpMaterialGetColor(pMaterial); RwRGBA
-  color = *matCol;` gives it (CustomRoadsignMgr.cpp:85-86).
+  color = *matCol;` gives it (CustomRoadsignMgr.cpp:98-99).
 - **An invented local replaced.** `CTaskComplexWaitForBackup::CreateNextSubTask` had `const float f2 =
   m_fWaitDistance;`, which libGTASA lacks. Android's `DistSquaredToDisPed = vDiff.MagnitudeSqr();` gives libGTASA's list
   (TaskThreatResponse.cpp:370-375).
@@ -66,7 +66,7 @@ re-read:
   MagnitudeSqr() > f2 * f2` gave it a constant 1.0 range instead. lds23 wrote `const float f2 = vDiff.MagnitudeSqr();
   if (f2 > 1.0f)`, which gives libGTASA's range (TaskThreatResponse.cpp:273-274). Whether `1.0f` was `1.0f * 1.0f`
   can't be told from the rows. `CTaskComplexExtinguishFires::GetNearestFire`'s `f2` (D0 over [+0x6a,+0x78)) was
-  already right (TaskThreatResponse.cpp:205).
+  already right (TaskThreatResponse.cpp:514).
 
 **A class's `operator new` is called through the PLT, so read the `new` column from the row at that call (cln,
 #4052).** clang 5's DWARF has no call column, and the pool `operator new` of `CTask`, `CEvent` and the rest is called
@@ -85,4 +85,4 @@ copy, and the 77 .cpp `return new` endings have none holding the result, with th
 has `fShiftTweak` on line 6392, the line before `fShiftU`, as the constant 400.0f (`DW_OP_constu 0x43c80000`) over
 [+0x15c,+0x400). Our `... / 400.0f` gave no such local, and Android's `fShiftTweak = shift` form gave a register range.
 `float fShiftTweak = 400.0f;` with both divides through it gives libGTASA's list, with the same bytes
-(PostEffects.cpp:1074-1076).
+(PostEffects.cpp:1688-1690).

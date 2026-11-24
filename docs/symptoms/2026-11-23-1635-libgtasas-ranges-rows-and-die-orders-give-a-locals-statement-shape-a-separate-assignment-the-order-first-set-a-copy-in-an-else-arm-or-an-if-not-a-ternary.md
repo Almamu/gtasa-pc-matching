@@ -28,17 +28,17 @@ out of it:
   `Volume` (5311), `Frequency` (5310) and `ReverseSoundID` (5309). The concrete one lists `ReverseSoundID`,
   `Frequency` and `Volume`. Only bare declarations in decl-line order followed by `Volume = -100.0f; Frequency = 1.0f;
   ReverseSoundID = -1;` give both orders. Android's initialisers give the reverse of each
-  (AEVehicleAudioEntity.cpp:2960-2966).
+  (AEVehicleAudioEntity.cpp:4188-4194).
 - **A pointer with no location before a test, where `T *p = q;` would give one, was copied in an else arm.** In
   `CRenderer::GetObjectsInFrustum` (554c60), `pMatrix2` (2617) is only R3 over [+0xd0,+0xd0) and [+0x10e,+0x132).
   Android's `RwMatrix *pMatrix2 = pMatrix;` adds [+0xa,+0xd0). A bare declaration, the frame's matrix in the `if
-  (pMatrix == NULL)` arm and `else pMatrix2 = pMatrix;` give the ranges exactly (Renderer.cpp:1187-1195).
+  (pMatrix == NULL)` arm and `else pMatrix2 = pMatrix;` give the ranges exactly (Renderer.cpp:1382-1390).
 - **A local whose range is exactly another local's comes from an assignment in an if, not from a `?:`.** In
   `CPlantMgr::_ColEntityCache_Update` (5dc510), `pBaseModelInfo` and `pAtomicModelInfo` are both R6 over
   [+0x224,+0x230), in a block [+0x20a,+0x276) that starts at `SetScanCode`, and `pAtomicModelInfo`'s DIE comes second.
   Android's `?:` gives `pAtomicModelInfo` no location under r15c. The rows confirm the block, because the
   `IsInCurrentArea` and plant tests (779:11, 792:11) are a column deeper than the scan-code test (775:10). The
-  `if (... == MI_TYPE_ATOMIC) pAtomicModelInfo = ...;` form landed (PC_PlantsMgr.cpp:431-435). Its else arm and a
+  `if (... == MI_TYPE_ATOMIC) pAtomicModelInfo = ...;` form landed (PC_PlantsMgr.cpp:433-437). Its else arm and a
   `= NULL` initialiser give the same DWARF and the same bytes, so which of those two the original had is undetermined.
 - **A float set in if/else arms, not by `?:` or an initialiser and an `if` (llx, #4013).** `CAnimBlendNode::Update`
   (4d06c0) has `fAlpha` (136) in D0 over [+0xca,+0xd0) and an empty range at +0x12a, inside a block

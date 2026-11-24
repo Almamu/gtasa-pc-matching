@@ -58,7 +58,7 @@ switches, and were left as leads for layout:
 - `CPhysical::ApplyCollisionAlt` (544d50): `cmp r1, #0x5` at 2761:5, the continuation line of a bike-and-status test;
 - `CTaskSimplePlayerOnFoot::PlayerControlZelda` (6883d0): one `if` with leading `&&` lines from 1520 to 1523, whose
   camera-mode `||` chain is the jump table at 1524:2 (`subs r0, #0x7; cmp r0, #0x2c; bhi`). lds21 (#4000) has since
-  made it one test, the camera modes joined to the jump test's condition (TaskPlayer.cpp:1342-1350). What showed it was
+  made it one test, the camera modes joined to the jump test's condition (TaskPlayer.cpp:1316-1324). What showed it was
   the body: ClearWeaponTarget at 1530:15, one tab shallower than a nested `if` would put it, and AddTaskPrimary at
   1534:53 and :57. A body row a tab shallower than a nested test puts it, with a leading `&&` line before that test,
   means the test is part of the outer condition. The splice then gives the camera loads at :30, :5 and :41 (they were

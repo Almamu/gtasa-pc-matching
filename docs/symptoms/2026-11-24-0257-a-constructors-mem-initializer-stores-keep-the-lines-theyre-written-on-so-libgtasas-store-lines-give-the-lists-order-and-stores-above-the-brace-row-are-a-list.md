@@ -20,7 +20,7 @@ below was re-read:
   like this, in 13 Task files and PedAttractor.cpp.
 - **Body stores that were a list.** `CEventVehicleCollision::CEventVehicleCollision` has its eight member stores on
   1043:3 to 1050:3, all above the `{` row at 1051:1, and CEvent's inlined constructor's two stores on 48:3 and 49:3.
-  So both are lists (Events.cpp:102-105, 378-389). 42 constructors' leading body stores moved into a list this way:
+  So both are lists (Events.cpp:102-105, 697-708). 42 constructors' leading body stores moved into a list this way:
   CEvent and 34 more in Events.cpp, and seven Task constructors. Moving them changed no cl 13 byte in any of the 42,
   bit-fields included.
 - **A body store at the list's end.** `CTaskComplexAvoidEntity::CTaskComplexAvoidEntity` has its stores on 4060 to 4065
@@ -65,7 +65,7 @@ the same bytes. Each row below was re-read:
 - **An entry with no row of its own stays after its neighbour first.** That often fills libGTASA's free lines
   exactly. `CTaskComplexReactToAttack` (620b00) calls its base at 4911:3, stores on 4912, 4913, 4914 (one `strd` for
   two members), 4916 and 4917, and has its `{` at 4919:1. Keeping `m_iPedHitDir` and `m_bHasAborted` after their
-  neighbours puts them on the free lines 4915 and 4918 (TaskAttack.cpp:2195-2203). Where that would scatter them
+  neighbours puts them on the free lines 4915 and 4918 (TaskAttack.cpp:3879-3887). Where that would scatter them
   (`CPedIntelligence`) or libGTASA's list has more or fewer lines than ours, only the rowed entries' order changed.
 
 Since then aud42 (#4047) gave twelve more constructors an explicit base initializer, ten of them read from an
