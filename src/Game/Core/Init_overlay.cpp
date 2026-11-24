@@ -2542,8 +2542,8 @@ void CPopulation::LoadPedGroups()
         if (bIsAGroup)
         {
             SetNumPedsInGroup(pedgrp, pedsingroup);
-            for (i = pedsingroup; i < 21; i++)
-                SetPedGroupPedIsEmpty(pedgrp, i);
+            for (; pedsingroup < 21; pedsingroup++)
+                SetPedGroupPedIsEmpty(pedgrp, pedsingroup);
             pedgrp++;
         }
     }

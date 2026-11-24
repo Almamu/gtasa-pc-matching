@@ -92,9 +92,12 @@ bool CAnimBlendNode::Update(CVector &translation, CQuaternion &rotation, float p
     {
         const CAnimBlendKeyFrame *pKeyFrame1 = &m_pSequence->GetKeyFrame(m_iPreviousFrame);
         const CAnimBlendKeyFrame *pKeyFrame2 = &m_pSequence->GetKeyFrame(m_iCurrentFrame);
-        float fAlpha = pKeyFrame2->m_fDeltaTime != 0.0f
-                           ? (pKeyFrame2->m_fDeltaTime - m_fTimeRemaining) / pKeyFrame2->m_fDeltaTime
-                           : 0.0f;
+        float fAlpha;
+
+        if (pKeyFrame2->m_fDeltaTime != 0.0f)
+            fAlpha = (pKeyFrame2->m_fDeltaTime - m_fTimeRemaining) / pKeyFrame2->m_fDeltaTime;
+        else
+            fAlpha = 0.0f;
 
         if (m_pSequence->IsFlagSet(ABS_FLAG_HASTRANSLATION))
         {
@@ -181,9 +184,12 @@ void CAnimBlendNode::GetCurrentTranslation(CVector &translation, float partialSc
     {
         const CAnimBlendKeyFrame *pKeyFrame1 = &m_pSequence->GetKeyFrame(m_iPreviousFrame);
         const CAnimBlendKeyFrame *pKeyFrame2 = &m_pSequence->GetKeyFrame(m_iCurrentFrame);
-        float fAlpha = pKeyFrame2->m_fDeltaTime != 0.0f
-                           ? (pKeyFrame2->m_fDeltaTime - m_fTimeRemaining) / pKeyFrame2->m_fDeltaTime
-                           : 0.0f;
+        float fAlpha;
+
+        if (pKeyFrame2->m_fDeltaTime != 0.0f)
+            fAlpha = (pKeyFrame2->m_fDeltaTime - m_fTimeRemaining) / pKeyFrame2->m_fDeltaTime;
+        else
+            fAlpha = 0.0f;
 
         if (m_pSequence->IsFlagSet(ABS_FLAG_HASTRANSLATION))
         {
@@ -281,10 +287,13 @@ bool CAnimBlendNode::UpdateCompressed(CVector &translation, CQuaternion &rotatio
     {
         const CCompressedAnimBlendKeyFrame *pKeyFrame1 = &m_pSequence->GetCompressedKeyFrame(m_iPreviousFrame);
         const CCompressedAnimBlendKeyFrame *pKeyFrame2 = &m_pSequence->GetCompressedKeyFrame(m_iCurrentFrame);
-        float fAlpha = pKeyFrame2->m_fDeltaTime != 0
-                           ? (DecompressKeyframeTimeFloat(pKeyFrame2->m_fDeltaTime) - m_fTimeRemaining) /
-                                 DecompressKeyframeTimeFloat(pKeyFrame2->m_fDeltaTime)
-                           : 0.0f;
+        float fAlpha;
+
+        if (pKeyFrame2->m_fDeltaTime != 0)
+            fAlpha = (DecompressKeyframeTimeFloat(pKeyFrame2->m_fDeltaTime) - m_fTimeRemaining) /
+                     DecompressKeyframeTimeFloat(pKeyFrame2->m_fDeltaTime);
+        else
+            fAlpha = 0.0f;
 
         if (m_pSequence->IsFlagSet(ABS_FLAG_HASTRANSLATION))
         {
@@ -414,10 +423,13 @@ void CAnimBlendNode::GetCurrentTranslationCompressed(CVector &translation, float
 
         if (m_pSequence->IsFlagSet(ABS_FLAG_HASTRANSLATION))
         {
-            float fAlpha = pKeyFrame2->m_fDeltaTime != 0
-                               ? (DecompressKeyframeTimeFloat(pKeyFrame2->m_fDeltaTime) - m_fTimeRemaining) /
-                                     DecompressKeyframeTimeFloat(pKeyFrame2->m_fDeltaTime)
-                               : 0.0f;
+            float fAlpha;
+
+            if (pKeyFrame2->m_fDeltaTime != 0)
+                fAlpha = (DecompressKeyframeTimeFloat(pKeyFrame2->m_fDeltaTime) - m_fTimeRemaining) /
+                         DecompressKeyframeTimeFloat(pKeyFrame2->m_fDeltaTime);
+            else
+                fAlpha = 0.0f;
 
             CVector trans1, trans2;
             DecompressAnimTranslationVector(trans1, pKeyFrame1->m_vecTranslation);

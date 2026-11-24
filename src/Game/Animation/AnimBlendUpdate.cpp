@@ -250,8 +250,8 @@ static void FrameUpdateCallBackSkinned(AnimBlendFrameData *pFrameData, void *pDa
 
     AnimBlendUpdateData *pAnimBlendUpdateData = (AnimBlendUpdateData *)pData;
     RpHAnimBlendInterpFrame *pStdKeyFrame = pFrameData->pStdKeyFrame;
-    CVector vec(0.0f, 0.0f, 0.0f), tempTrans;
-    CQuaternion quat(0.0f, 0.0f, 0.0f, 0.0f), tempQuat;
+    CVector tempTrans(0.0f, 0.0f, 0.0f), vec;
+    CQuaternion tempQuat(0.0f, 0.0f, 0.0f, 0.0f), quat;
     float blendWithTrans = 0.0f;
     float partialBlend = 0.0f;
 
@@ -271,32 +271,32 @@ static void FrameUpdateCallBackSkinned(AnimBlendFrameData *pFrameData, void *pDa
     {
         if ((*ppAnimBlendNode)->GetSequence())
         {
-            (*ppAnimBlendNode)->Update(tempTrans, tempQuat, 1.0f - partialBlend);
+            (*ppAnimBlendNode)->Update(vec, quat, 1.0f - partialBlend);
             if ((*ppAnimBlendNode)->GetSequence()->IsFlagSet(ABS_FLAG_HASTRANSLATION))
             {
-                vec += tempTrans;
+                tempTrans += vec;
                 blendWithTrans += (*ppAnimBlendNode)->GetAssociation()->GetBlendAmount();
             }
-            if (DotProduct(quat, tempQuat) < 0.0f)
-                quat -= tempQuat;
+            if (DotProduct(tempQuat, quat) < 0.0f)
+                tempQuat -= quat;
             else
-                quat += tempQuat;
+                tempQuat += quat;
         }
         ++*ppAnimBlendNode;
     } while (*++ppAnimBlendNode);
 
     if (!(pFrameData->Flags & ANIMFRAME_IGNORE_ROTATION))
     {
-        quat.Normalise();
-        pStdKeyFrame->q.imag.x = quat.x;
-        pStdKeyFrame->q.imag.y = quat.y;
-        pStdKeyFrame->q.imag.z = quat.z;
-        pStdKeyFrame->q.real = quat.w;
+        tempQuat.Normalise();
+        pStdKeyFrame->q.imag.x = tempQuat.x;
+        pStdKeyFrame->q.imag.y = tempQuat.y;
+        pStdKeyFrame->q.imag.z = tempQuat.z;
+        pStdKeyFrame->q.real = tempQuat.w;
     }
 
     if (!(pFrameData->Flags & ANIMFRAME_IGNORE_TRANSLATION))
     {
-        pStdKeyFrame->t = vec * blendWithTrans;
+        pStdKeyFrame->t = tempTrans * blendWithTrans;
         pStdKeyFrame->t.x += (1.0f - blendWithTrans) * pFrameData->posn.x;
         pStdKeyFrame->t.y += (1.0f - blendWithTrans) * pFrameData->posn.y;
         pStdKeyFrame->t.z += (1.0f - blendWithTrans) * pFrameData->posn.z;
@@ -521,8 +521,8 @@ static void FrameUpdateCallBackCompressedSkinned(AnimBlendFrameData *pFrameData,
 
     AnimBlendUpdateData *pAnimBlendUpdateData = (AnimBlendUpdateData *)pData;
     RpHAnimBlendInterpFrame *pStdKeyFrame = pFrameData->pStdKeyFrame;
-    CVector vec(0.0f, 0.0f, 0.0f), tempTrans;
-    CQuaternion quat(0.0f, 0.0f, 0.0f, 0.0f), tempQuat;
+    CVector tempTrans(0.0f, 0.0f, 0.0f), vec;
+    CQuaternion tempQuat(0.0f, 0.0f, 0.0f, 0.0f), quat;
     float blendWithTrans = 0.0f;
     float partialBlend = 0.0f;
 
@@ -542,32 +542,32 @@ static void FrameUpdateCallBackCompressedSkinned(AnimBlendFrameData *pFrameData,
     {
         if ((*ppAnimBlendNode)->GetSequence())
         {
-            (*ppAnimBlendNode)->UpdateCompressed(tempTrans, tempQuat, 1.0f - partialBlend);
+            (*ppAnimBlendNode)->UpdateCompressed(vec, quat, 1.0f - partialBlend);
             if ((*ppAnimBlendNode)->GetSequence()->IsFlagSet(ABS_FLAG_HASTRANSLATION))
             {
-                vec += tempTrans;
+                tempTrans += vec;
                 blendWithTrans += (*ppAnimBlendNode)->GetAssociation()->GetBlendAmount();
             }
-            if (DotProduct(quat, tempQuat) < 0.0f)
-                quat -= tempQuat;
+            if (DotProduct(tempQuat, quat) < 0.0f)
+                tempQuat -= quat;
             else
-                quat += tempQuat;
+                tempQuat += quat;
         }
         ++*ppAnimBlendNode;
     } while (*++ppAnimBlendNode);
 
     if (!(pFrameData->Flags & ANIMFRAME_IGNORE_ROTATION))
     {
-        quat.Normalise();
-        pStdKeyFrame->q.imag.x = quat.x;
-        pStdKeyFrame->q.imag.y = quat.y;
-        pStdKeyFrame->q.imag.z = quat.z;
-        pStdKeyFrame->q.real = quat.w;
+        tempQuat.Normalise();
+        pStdKeyFrame->q.imag.x = tempQuat.x;
+        pStdKeyFrame->q.imag.y = tempQuat.y;
+        pStdKeyFrame->q.imag.z = tempQuat.z;
+        pStdKeyFrame->q.real = tempQuat.w;
     }
 
     if (!(pFrameData->Flags & ANIMFRAME_IGNORE_TRANSLATION))
     {
-        pStdKeyFrame->t = vec * blendWithTrans;
+        pStdKeyFrame->t = tempTrans * blendWithTrans;
         pStdKeyFrame->t.x += (1.0f - blendWithTrans) * pFrameData->posn.x;
         pStdKeyFrame->t.y += (1.0f - blendWithTrans) * pFrameData->posn.y;
         pStdKeyFrame->t.z += (1.0f - blendWithTrans) * pFrameData->posn.z;
