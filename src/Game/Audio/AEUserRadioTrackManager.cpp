@@ -41,11 +41,7 @@
 #include "AEVorbisDecoder.h"
 #include "AudioFileQT.h"
 
-// PC only, the DLLs of the decoders that need them: wmvcore.dll for Windows Media and QuickTime's
-bool loadWmvcore();
-void unloadWmvcore();
-bool loadQuickTime();
-void unloadQuickTime();
+#include "AEWMADecoder.h"
 
 // PC only: the decoder that goes through Windows Media (0x20038 bytes)
 class CAudioFileWindowsMedia : public CAEStreamingDecoder

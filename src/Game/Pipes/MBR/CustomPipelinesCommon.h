@@ -35,3 +35,8 @@ inline void CBMATFX_SET_PASS_CFG(RpMaterial *pMAT, uint32 passMask)
 {
     *(uint32 *)&pMAT->surfaceProps.specular = passMask;
 }
+
+// 0x5DA790 and 0x5DAAC0 (CustomPipelinesCommon.cpp)
+RwBool SetSurfacePropertiesWithSpecular(const RwSurfaceProperties *pSurfaceProps, const RwRGBA *pColor, RwUInt32 flags,
+                                        float fSpecular, float fPower);
+void RestoreSurfaceProperties();

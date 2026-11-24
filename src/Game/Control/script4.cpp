@@ -67,6 +67,8 @@
 // (RADTODEG) put the multiply and the divide in one column (was `(float)(temp_float * (PI / 180.0f))` and Maths.h's old
 // constant, `pObj->GetHeading() * RADTODEG`)
 
+// FAKEMATCH (#4061): declared here, not in its home Camera.h: Camera.cpp reads it, and a new symbol there breaks its
+// 51a740/51b850 (no upward room)
 // Camera.cpp
 extern bool gPlayerPedVisible;
 

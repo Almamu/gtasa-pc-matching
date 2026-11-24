@@ -62,6 +62,8 @@
 #include "../Maths/matrix.h"
 #include "../Control/replay.h"
 
+// FAKEMATCH (#4061): declared here, not in its home Frontend.h: Camera.cpp reads it, and a new symbol there breaks its
+// 51a740/51b850 (no upward room)
 // Frontend.cpp's, which no header declares yet
 extern bool gbModelViewer;
 

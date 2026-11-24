@@ -20,8 +20,7 @@
 
 // PC_Scratch
 #include "../win/osw.h"
-
-const char *GetFrameNodeName(RwFrame *pFrame);
+#include "../RwStuff/NodeNamePlugin.h"
 
 typedef struct
 {

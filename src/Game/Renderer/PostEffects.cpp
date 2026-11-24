@@ -38,8 +38,7 @@
 #include "../Vehicles/Automobile.h"
 #include "../Weapons/Weapon.h"
 
-// defined in Globals.cpp in Android's
-extern float gfLaRiotsLightMult;
+#include "../Core/Globals.h"
 
 // the globals set at startup (their static initialisers)
 float CPostEffects::m_fNightVisionSwitchOnFXCount = m_fNightVisionSwitchOnFXTime;

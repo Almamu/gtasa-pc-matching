@@ -10,6 +10,8 @@
 #include "AnimManager.h"
 #include "AnimManagerData.h"
 
+// FAKEMATCH (#4061): declared here, not in its home AnimManagerData.h: Camera.cpp reads it, and a new symbol there
+// breaks its 51a740/51b850 (no upward room)
 // AnimManagerData_overlay.cpp's
 extern "C" const char *aStdAnimations[191];
 

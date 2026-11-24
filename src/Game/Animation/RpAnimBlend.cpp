@@ -2,9 +2,7 @@
 #include "AnimBlendClumpData.h"
 #include <rtanim.h>
 
-// defined in RwStuff/NodeNamePlugin.cpp (its header isn't in the DWARF)
-void SetFrameNodeName(RwFrame *pFrame, const char *pName);
-const char *GetFrameNodeName(RwFrame *pFrame);
+#include "../RwStuff/NodeNamePlugin.h"
 
 #define rwID_ANIMBLENDPLUGIN 0x253f2fb
 

@@ -46,10 +46,7 @@
 #include <string.h>
 #include "../Control/replay.h"
 
-// defined in Main.cpp
-bool DoRWStuffStartOfFrame(Int16 TopRed, Int16 TopGreen, Int16 TopBlue, Int16 BottomRed, Int16 BottomGreen,
-                           Int16 BottomBlue, Int16 alpha);
-void DoRWStuffEndOfFrame();
+#include "../Core/Main.h"
 
 // Android's strcasecmp calls, by the CRT's own name: General.h's strcasecmp is the old name, which only the
 // original's files before AnimManager.cpp, its first direct reference, call (#3752)

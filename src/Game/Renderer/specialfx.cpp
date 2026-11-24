@@ -100,13 +100,13 @@ float CMirrors::MirrorV;
 UInt32 CMirrors::MirrorFlags;
 static RwIm2DVertex MirrorVertex[4];
 
+// FAKEMATCH (#4061): declared here, not in its home Pad.h: Camera.cpp reads Pad.h, and a new symbol there breaks its
+// 51a740/51b850 (no upward room)
 // defined in Pad.cpp
 void LittleTest();
 #include "../Text/text.h"
-// defined in Main.cpp
-void RenderScene();
-// PC only, with no name (in Sprite.cpp's range): whether the camera's raster can take a stencil
-bool AreStencilShadowsEnabled();
+#include "../Core/Main.h"
+#include "StencilShadows.h"
 
 C3dMarkers::user3dMarkers C3dMarkers::ms_user3dMarkers[5];
 

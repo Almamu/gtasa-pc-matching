@@ -62,6 +62,8 @@
 // Maths.h's DEGTORAD: libGTASA's rows 1038:18 and 1697:19 put the multiply and the divide in one column (was written
 // out, `x * PI / 180.0f`)
 
+// FAKEMATCH (#4061): declared here, not in its home hud.h: Camera.cpp reads it, and a new symbol there breaks its
+// 51a740/51b850 (no upward room)
 // hud.cpp's, with an invented name: PRINT_HELP_FOREVER_WITH_NUMBER's help message with a number in it
 void SetHelpMessageWithNumber(char *pText, Int32 Number, bool bQuick, bool bPermanent);
 

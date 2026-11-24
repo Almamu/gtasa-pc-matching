@@ -13,7 +13,7 @@
 // for handling.cfg's units: the original's file works them out at startup after MIN_HORIZONTAL_ACCEL (84e710)
 #include "../Vehicles/handlingMgr.h"
 
-extern float gfLaRiotsLightMult;
+#include "Globals.h"
 
 // these two first: the precompiled header lays out the last defined first, and the original has them after the
 // arrays (b7c480, b7c484)

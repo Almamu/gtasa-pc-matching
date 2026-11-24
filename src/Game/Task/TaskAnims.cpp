@@ -21,11 +21,6 @@
 #include <string.h>
 #include "../Core/ModelIds.h"
 
-// AnimBlendClumpData.h has it only as a friend, which modern compilers don't find outside the class (RpAnimBlend.h
-// doesn't have it yet)
-CAnimBlendAssociation *RpAnimBlendClumpGetAssociation(RpClump *pClump, bool bStopFunctionConfusion,
-                                                      CAnimBlendHierarchy *pHierarchy);
-
 int32 CTaskComplexPlayHandSignalAnim::ms_animBlock = -1;
 
 CTaskSimpleAnim::CTaskSimpleAnim(bool bHoldLastFrame)

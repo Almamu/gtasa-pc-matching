@@ -141,8 +141,10 @@ static const float FALL_HURT_MULT_V = 400.0f;
 static const float FALL_HURT_SPEED_DIE = -0.6f;
 const float BIKE_RIDING_SKILL_LIMIT = 1000.0f;
 
-extern "C" bool8 g_bUsingAnimViewer;  // Core/Main.cpp
+#include "../Core/Main.h"
 
+// FAKEMATCH (#4061): declared here, not in their homes Entity.h and Vehicle.h: Camera.cpp reads both, and a new symbol
+// there breaks its 51a740/51b850 (no upward room)
 // defined in Entity.cpp and Vehicle.cpp; which headers declare them isn't in the DWARF
 bool IsEntityPointerValid(CEntity *pEntity);
 bool IsVehiclePointerValid(CVehicle *pVeh);

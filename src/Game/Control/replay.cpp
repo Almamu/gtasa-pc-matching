@@ -59,16 +59,15 @@
 // FindSizeOfPacket's cases are grouped by size, in the order of the original's blocks, as nothing gives the packet
 // types' real names to give their order.
 
+// FAKEMATCH (#4061): gbFirstPersonRunThisFrame and EndSnapShot are declared here, not in their homes (Camera.h,
+// specialfx.h): Camera.cpp reads both (specialfx.h is in the precompiled header), and a new symbol there breaks its
+// 51a740/51b850 (no upward room)
 // defined in Camera.cpp (libGTASA's Camera.cpp global; Android's Renderer.cpp reads it the same way): while the first
 // person camera runs, recording clears the player's visible flag (was bHidePlayerInReplay, on b6ec20)
 extern bool gbFirstPersonRunThisFrame;
 
 void EndSnapShot();
-void ApplyPanelDamageToCar(uint32, CAutomobile *, bool);
-// defined in RpAnimBlendClump.cpp, declared only as friends of CAnimBlendClumpData
-CAnimBlendAssociation *RpAnimBlendClumpGetMainAssociation(RpClump *pClump, CAnimBlendAssociation **pp2ndAnim,
-                                                          float *pBlendVal2nd);
-CAnimBlendAssociation *RpAnimBlendClumpGetMainPartialAssociation(RpClump *pClump);
+#include "../Network/NetMessages.h"
 
 // The file's .bss in the reverse of the original's order (97f668-a430b0), as the precompiled header lays out what has no
 // initialiser last defined first (decompiling.md, "The order of a file's .bss"). What the globals are isn't known, so
