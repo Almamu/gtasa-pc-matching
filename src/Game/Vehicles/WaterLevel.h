@@ -65,8 +65,9 @@ public:
         m_Z = Z;
         m_BigWaves = Big;
         m_SmallWaves = Small;
-        m_FlowX = (Int8)(FlowX * 64.0f);
-        m_FlowY = (Int8)(FlowY * 64.0f);
+        // no casts: libGTASA's WaterLevel.h:112/113 (:20/:22/:28) are this text's columns exactly
+        m_FlowX = FlowX * 64.0f;
+        m_FlowY = FlowY * 64.0f;
     }
     CRenPar(float Z, float Big, float Small, Int8 FlowX, Int8 FlowY)
     {

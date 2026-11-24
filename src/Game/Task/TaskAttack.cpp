@@ -474,7 +474,8 @@ void CTaskSimpleFight::FightHitCar(CPed *pPed, CVehicle *pHitCar, CVector &vecHi
         // The original's operands, in its order: libGTASA's rows for both calls (TaskAttack.cpp:1164 and 1168) are the
         // columns of `.00075f * pHitCar->pHandling->fMass * fStrikeDamage` and `.01f * ...` at two tabs, the constant
         // first; cl moves it last.
-        // FAKEMATCH (#2055): the parentheses round the mass (here and below) put it first, as the original loads it;
+        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2055).
+        // the parentheses round the mass (here and below) put it first, as the original loads it;
         // a bare member through a pointer always comes after the fStrikeDamage local, the original's order included
         // (opx, 2026-11-13) The commute log shows it is the float lowering's swap (`mul lower [pHandling+4]
         // fStrikeDamage -> fStrikeDamage [...]`), which goes by kind, not by symbol number, so no numbering replaces the
@@ -2822,7 +2823,8 @@ bool CTaskComplexDestroyCarMelee::MakeAbortable(CPed *pPed, const int iPriority,
             CEventVehicleCollision *pEventVehCol = (CEventVehicleCollision *)pEvent;
             if (m_pTargetVehicle && pEventVehCol->GetVehicle() == m_pTargetVehicle)
             {
-                // FAKEMATCH (#4010): libGTASA's minSpeed is a function-local static of 0.15 (DIE order, Android's
+                // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #4010).
+                // libGTASA's minSpeed is a function-local static of 0.15 (DIE order, Android's
                 // text), read as `minSpeed * minSpeed`, which gives other bytes (rvn, 2026-11-21); PC reads a copy of
                 // 0.0225 of this unit's own (86d9c0), which a static of the square gives
                 static const float minSpeedSqr = 0.15f * 0.15f;
@@ -5299,7 +5301,7 @@ void CTaskSimpleStealthKill::ManageAnim(CPed *pPed)
     m_bAnimAdded = true;
 }
 
-// Matched with two forms Android doesn't have (FAKEMATCH #3008): currentCombo worked out once ahead of the chainsaw
+// Matched with two forms Android doesn't have (was FAKEMATCH #3008): currentCombo worked out once ahead of the chainsaw
 // test, and the double hit's command reset written in both arms of its test. cl 13 colours before the cross-jumper
 // merges the two identical resets, so the second copy's references are what move pPed and m_pAnim's piece to the
 // original's registers (symptom 2026-11-13-1204; the drafts' notes are in git history before this change).
@@ -5370,7 +5372,8 @@ bool CTaskSimpleFight::ProcessPed(CPed *pPed)
     }
     else
     {
-        // FAKEMATCH (#3008): one currentCombo, worked out here as the original does; Android and libGTASA's DWARF declare it
+        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3008).
+        // one currentCombo, worked out here as the original does; Android and libGTASA's DWARF declare it
         // in the block arm and in the attack arm (lines 383 and 414), which cl 13 computes inside each arm
         tMeleeComboSet &currentCombo = m_aComboData[m_nComboSet - MCOMBO_UNARMED_1];
         if (pPed->GetWeapon()->GetWeaponType() == WEAPONTYPE_CHAINSAW)
@@ -5429,7 +5432,8 @@ bool CTaskSimpleFight::ProcessPed(CPed *pPed)
             {
                 pPed->m_PedAudioEntity.AddAudioEvent(AUDIO_EVENT_PED_SWING, 0.0f, 1.0f, NULL, 0,
                                                      currentCombo.aHitSound[m_nCurrentMove], 0);
-                // FAKEMATCH (#3008): the command reset in both arms, where Android has it once after the test; cl merges the
+                // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3008).
+                // the command reset in both arms, where Android has it once after the test; cl merges the
                 // two copies, but registers are handed out before that, and the second copy's references move pPed and
                 // m_pAnim's piece to the original's registers (symptom 2026-11-13-1204)
                 if (m_nComboSet == MCOMBO_UNARMED_2 && m_nCurrentMove >= MATTACK_1 && m_nCurrentMove <= MATTACK_3)
@@ -6531,7 +6535,8 @@ CTask *CTaskComplexKillPedOnFootArmed::CreateNextSubTask(CPed *pPed)
                             p = CreateSubTask(CTaskTypes::TASK_SIMPLE_GUN_CTRL, pPed);
                         else if ((CGeneral::GetRandomNumber() & 3) == 0)
                         {
-                            // FAKEMATCH (#3473): contradicted: libGTASA's DWARF has CGeneral::GetRandomTrueFalse inlined
+                            // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3473).
+                            // contradicted: libGTASA's DWARF has CGeneral::GetRandomTrueFalse inlined
                             // here (7129); with it the function differs from +19d
                             m_StrafeDirection = CGeneral::GetRandomNumber() < RAND_MAX / 2;  // STRAFEDIR_LEFT or _RIGHT
                             m_nStrafeTimer = CTimer::GetTimeInMilliseconds() + 2000;

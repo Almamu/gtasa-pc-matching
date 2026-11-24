@@ -1219,7 +1219,8 @@ float CVisibilityPlugins::GetDistanceSquaredFromCamera(RwFrame *pFrame)
 {
     RwMatrix *pMatrix = RwFrameGetLTM(pFrame);
     RwV3d *pAtomPosn = RwMatrixGetPos(pMatrix);
-    // FAKEMATCH (#3489): dx, dy and dz aren't in libGTASA's DWARF, which has `RwV3d result` (Android's RwV3dSub into
+    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3489).
+    // dx, dy and dz aren't in libGTASA's DWARF, which has `RwV3d result` (Android's RwV3dSub into
     // it and RwV3dDotProduct(&result, &result)); that form is 6 bytes off with cl, here and where this is inlined
     float dx = pAtomPosn->x - ms_pCameraPosn->x;
     float dy = pAtomPosn->y - ms_pCameraPosn->y;
@@ -1230,7 +1231,8 @@ float CVisibilityPlugins::GetDistanceSquaredFromCamera(RwFrame *pFrame)
 
 float CVisibilityPlugins::GetDistanceSquaredFromCamera(RwV3d *pVec)
 {
-    // FAKEMATCH (#3489): as above, libGTASA's DWARF has `RwV3d result`, not dx/dy/dz (Android's form is 6 bytes off)
+    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3489).
+    // as above, libGTASA's DWARF has `RwV3d result`, not dx/dy/dz (Android's form is 6 bytes off)
     float dx = pVec->x - ms_pCameraPosn->x;
     float dy = pVec->y - ms_pCameraPosn->y;
     float dz = pVec->z - ms_pCameraPosn->z;

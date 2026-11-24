@@ -409,7 +409,8 @@ uint8 CVehicle::SpecialEntityCalcCollisionSteps(bool &bDoPreCheckAtFullSpeed, bo
 
         {
             CColModel &CarCol = GetColModel();
-            // FAKEMATCH (#1162): m_pMat, not GetMatrix(): with GetMatrix() cl loads two of the x products the other way round
+            // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #1162).
+            // m_pMat, not GetMatrix(): with GetMatrix() cl loads two of the x products the other way round
             float fDivisor = CTimer::GetTimeStep() * CMaths::Abs(DotProduct(m_vecMoveSpeed, m_pMat->GetForward())) /
                              (CarCol.GetBoundBoxMax().y - CarCol.GetBoundBoxMin().y);
             fDivisor =
@@ -2561,7 +2562,8 @@ void CVehicle::FireUnguidedMissile(eOrdnanceType iType, bool bUseFiringRate)
         // bDualCannons doesn't start false: libGTASA's DWARF has it const 1, which r15c gives without the initialiser
         // (the switch's store is then its one value) and not with `= false` (a 0-then-1 list)
         bool bDualCannons;
-        // FAKEMATCH (#3489): libGTASA's DWARF gives this unused flag no location, which r15c gives only uninitialised
+        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3489).
+        // libGTASA's DWARF gives this unused flag no location, which r15c gives only uninitialised
         // (`= false` gives const 0); uninitialised, cl 13 turns the DotProduct's z product round at +86 (6d5196)
         bool bSimultaneousFire = false;
         int iShakeFreq = 160;
@@ -4014,8 +4016,9 @@ bool CVehicle::IsSphereTouchingVehicle(float CenterX, float CenterY, float Cente
 // clamp, the helicopter's hover force (the vector first, 40fec0) and its yaw (GetCarGunLeftRight() twice) are PC's; the
 // wind tilt arms store `fForceOffset = -MIN(...)` (libGTASA's 4001/4002); the damping denominators are left-associated
 // (libGTASA's columns); and each turn force in the tail is `axis * -1.0f * damp * m_fTurnMass`. The three dot products'
-// x87 orders and the Dodo region's scheduling are matched with invented parts, all marked FAKEMATCH (#2881) below (the
-// stall section's `add esp, 4` comes with the dead statement's fifth product, jnt 2026-11-19).
+// x87 orders and the Dodo region's scheduling are matched with invented parts: a bracket (accepted as readable,
+// 2026-11-24) and a dead statement, FAKEMATCH (#2881) below (the stall section's `add esp, 4` comes with the dead
+// statement's fifth product, jnt 2026-11-19).
 void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitchControl, float fRollControl,
                              float fThrottleControl)
 {
@@ -4040,7 +4043,8 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
     {
     case FLIGHTMODEL_DODO:
     {
-        // FAKEMATCH (#2881): the bracket round `-1.0f * DotProduct(...)` is invented (libGTASA's 3617 has the '*' at 32
+        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2881).
+        // the bracket round `-1.0f * DotProduct(...)` is invented (libGTASA's 3617 has the '*' at 32
         // and the '/' at 80, no room for one); its #615 node and two temporaries stand in for the ones the product
         // below no longer has, keeping this scheduler region's 82-node cap and the later tv numbers where they were
         float fAngleOfAttack = (-1.0f * DotProduct(vecAirSpeed, GetMatrix().GetRight())) / vecAirSpeed.Magnitude();
@@ -4820,7 +4824,8 @@ bool CVehicle::BladeColSectorList(CPtrList &list, CColModel &TestColModel, CMatr
                                               pEntity8, CWorld::m_aTempColPts[i], 1.0f);
                     }
 
-                    // FAKEMATCH (#1691): the original inlines the operators of the player's sound position below,
+                    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #1691).
+                    // the original inlines the operators of the player's sound position below,
                     // which cl only does with the test in a local (or compared `== true`). The DWARF has no such
                     // local: libGTASA's 4481 is `if((bPlayCollisionSound) && !pEntity8->GetIsTypePed())` (only the
                     // bracket gives its columns), and that test here calls the operators (283 bytes off)
@@ -4943,7 +4948,8 @@ void CVehicle::ProcessBoatControl(tBoatHandlingData *pBoatHandling, float &fPrev
                                                        BuoyancyForce.z * m_fTurnMass * CTimer::GetTimeStep()),
                            GetMatrix().GetUp());
             bBoatInWater = false;
-            // FAKEMATCH (#3487): libGTASA's DWARF has DotProduct's v1 = m_vecMoveSpeed (this + 0x48, inlined at 4732)
+            // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3487).
+            // libGTASA's DWARF has DotProduct's v1 = m_vecMoveSpeed (this + 0x48, inlined at 4732)
             // and v2 the forward vector, as Android's text has it; that order puts the x term's loads the other way
             // round under cl (25 bytes at +43e)
             float fHitForwardSpeed = DotProduct(GetMatrix().GetForward(), m_vecMoveSpeed);
@@ -4968,7 +4974,8 @@ void CVehicle::ProcessBoatControl(tBoatHandlingData *pBoatHandling, float &fPrev
             else
                 fAquaplaneForce = 0.0f;
 
-            // FAKEMATCH (#3489): libGTASA's DWARF has no fAquaplaneLimit; Android's
+            // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3489).
+            // libGTASA's DWARF has no fAquaplaneLimit; Android's
             // `fAquaplaneForce = MIN(fAquaplaneForce, ...)` turns the forward-speed DotProduct's x product round above
             // (10 bytes at +458), with either operand order there
             float fAquaplaneLimit = pBoatHandling->fAquaplaneLimit * 0.008f * m_fMass * CTimer::GetTimeStep();
@@ -5163,7 +5170,8 @@ void CVehicle::ProcessBoatControl(tBoatHandlingData *pBoatHandling, float &fPrev
 
             m_vecTurnSpeed = Multiply3x3(m_vecTurnSpeed, GetMatrix());
 
-            // FAKEMATCH (#1766): the brackets round the product, and round the next line's, are pseudo-instructions
+            // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #1766).
+            // the brackets round the product, and round the next line's, are pseudo-instructions
             // that end the scheduler's first 80-instruction region where the original's ends
             TurnResistance.x *= 1 / (1 + (1000 * m_vecTurnSpeed.x * m_vecTurnSpeed.x));
             float fTempTurnForce = ((m_vecTurnSpeed.x * TurnResistance.x) - m_vecTurnSpeed.x);
@@ -5224,7 +5232,8 @@ void CVehicle::DoBoatSplashes(float fForceMag)
 {
     float fMoveSpeed = m_vecMoveSpeed.MagnitudeSqr();
 
-    // FAKEMATCH (#1691): the cruise test compared `== true` weighs operator- and Magnitude for camToBoat at 92 against
+    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #1691).
+    // the cruise test compared `== true` weighs operator- and Magnitude for camToBoat at 92 against
     // inlT 74, so they're called out of line as in the original; Android's plain test weighs them at 66
     if (fMoveSpeed > 0.05f * 0.05f && GetMatrix().GetUp().z > 0.0f && !TheCamera.GetLookingForwardFirstPerson() &&
         IsVisible() && (AutoPilot.Mission != CAutoPilot::MISSION_CRUISE || !(CTimer::m_FrameCounter & 2)) == true)
@@ -5420,7 +5429,8 @@ void CVehicle::DoSunGlare()
 
                 if (PointsNotShared == 1)
                 {
-                    // FAKEMATCH (#2933): declared here; libGTASA's DWARF has CenterCoors with Coors (5570), and
+                    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2933).
+                    // declared here; libGTASA's DWARF has CenterCoors with Coors (5570), and
                     // declared there it's 242 bytes off
                     CVector CenterCoors =
                         (TriangleCoors[0] + TriangleCoors[1] + TriangleCoors[2] + TriangleCoors[3]) * 0.25f;
@@ -5428,7 +5438,8 @@ void CVehicle::DoSunGlare()
                         1.4f * MIN(ABS(CenterCoors.x - TriangleCoors[0].x), ABS(CenterCoors.y - TriangleCoors[0].y));
                     if (Length > 0.6f)
                     {
-                        // FAKEMATCH (#2524): the DWARF inlines operator*(float, CVector) here (5696), Android's
+                        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2524).
+                        // the DWARF inlines operator*(float, CVector) here (5696), Android's
                         // CenterCoors + Length * ToSunVector, which is 1736 bytes off
                         Coors = GetMatrix() * (CenterCoors + CVector(Length * ToSunVector.x, Length * ToSunVector.y,
                                                                      Length * ToSunVector.z));
@@ -6532,7 +6543,8 @@ void CVehicle::DoHeadLightBeam(int32 lightId, CMatrix &matVehicle, bool8 isRight
 
     for (int32 i = 0; i < 5; i++)
     {
-        // FAKEMATCH (#2165): Android has (i == 2 || i == 3) ? 0 : col in the macro's argument, with which cl works
+        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2165).
+        // Android has (i == 2 || i == 3) ? 0 : col in the macro's argument, with which cl works
         // the colour out three times; the original does once. The five vertices written out with no loop match too.
         uint8 alpha = col;
         if (i == 2 || i == 3)
