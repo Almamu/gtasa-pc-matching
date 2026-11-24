@@ -7,8 +7,8 @@
 
 #include "AEUserRadioTrackManager.h"
 
-// win/osw.cpp's (Android's has IsForegroundApp in its place)
-bool IsForeground();
+// IsForeground (Android's has IsForegroundApp in its place)
+#include "../win/osw.h"
 
 CAEStreamThread::CAEStreamThread()
 {

@@ -12,9 +12,8 @@
 #include "../Maths/Maths.h"
 #include "../skeleton/skeleton.h"
 #include "../win/win.h"
-
-// win/osw.cpp's (Android's has IsForegroundApp in its place)
-bool IsForeground();
+// IsForeground (Android's has IsForegroundApp in its place)
+#include "../win/osw.h"
 
 // eax.dll's
 extern "C" __declspec(dllimport) HRESULT WINAPI EAXDirectSoundCreate8(GUID *pGuid, LPDIRECTSOUND8 *ppDS,

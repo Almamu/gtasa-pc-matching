@@ -57,15 +57,10 @@ inline CPad::~CPad()
 {
 }
 
-// win/osw.cpp's
-bool IsForeground();
-bool isCurrentModeFullscreen();
-void DInput_InitMouseDevice(bool8 bExclusive);
-HRESULT DInput8_GetMouseState(DIMOUSESTATE2 *pState);
-void CapturePad(UInt32 nPad);
-// defined in osw.cpp: CPad::UpdateMouse reads its mouse device (c8cfa4) directly, not through RsGlobal.ps (was the
+// win/osw.cpp's IsForeground, isCurrentModeFullscreen, DInput_InitMouseDevice, DInput8_GetMouseState and CapturePad.
+// PsGlobal is in win.h: CPad::UpdateMouse reads its mouse device (c8cfa4) directly, not through RsGlobal.ps (was the
 // invented extern pMouseDevice)
-extern psGlobalType PsGlobal;
+#include "../win/osw.h"
 
 void CPad::SetMapPadOneToPadTwo(bool OnOrOff)
 {
@@ -268,7 +263,7 @@ CMouseControllerState CMousePointerStateHelper::GetMouseSetUp()
 
     if (!PSGLOBAL(m_field1c))
     {
-        bool8 bExclusive = false;
+        bool bExclusive = false;
         if (!FrontEndMenuManager.m_field5c && isCurrentModeFullscreen())
             bExclusive = true;
         DInput_InitMouseDevice(bExclusive);
@@ -313,7 +308,7 @@ void CPad::UpdateMouse()
 
     if (!PsGlobal.m_field1c)
     {
-        bool8 bExclusive = false;
+        bool bExclusive = false;
         if (!FrontEndMenuManager.m_field5c && isCurrentModeFullscreen())
             bExclusive = true;
         DInput_InitMouseDevice(bExclusive);

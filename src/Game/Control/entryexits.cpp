@@ -52,8 +52,8 @@
 #include "../Renderer/specialfx.h"
 #include "../Core/Renderer.h"
 
-// osw.cpp
-extern int32 PC_Scratch[4096];
+// PC_Scratch
+#include "../win/osw.h"
 
 
 

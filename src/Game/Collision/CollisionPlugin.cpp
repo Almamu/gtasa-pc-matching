@@ -8,8 +8,8 @@
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (849390-849430, #383)
 #include "../Vehicles/handlingMgr.h"
 
-// defined in osw.cpp
-extern int32 PC_Scratch[4096];
+// PC_Scratch
+#include "../win/osw.h"
 
 // the plugin's RenderWare ID: Rockstar's vendor ID (0x253F2) and plugin 0xFA; name ours, not the original's (unconfirmed)
 #define rwID_COLLISIONPLUGIN 0x253F2FA

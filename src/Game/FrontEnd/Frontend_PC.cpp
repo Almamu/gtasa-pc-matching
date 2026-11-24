@@ -39,13 +39,6 @@ const int32 SETTINGS_FILE_VERSION = 6;
 bool DoRWStuffStartOfFrame(Int16 TopRed, Int16 TopGreen, Int16 TopBlue, Int16 BottomRed, Int16 BottomGreen,
                            Int16 BottomBlue, Int16 alpha);
 void DoRWStuffEndOfFrame();
-// defined in Game.cpp
-void MessageLoop();
-
-extern "C" char **GetVideoModeStringArray_();
-// Game/win/osw.cpp's: it only jumps to RwEngineGetNumVideoModes, and this file goes through it
-RwInt32 j__RwEngineGetNumVideoModes();
-extern "C" void CSettings__SetCurrentVideoMode(RwInt32 Mode);
 
 
 
