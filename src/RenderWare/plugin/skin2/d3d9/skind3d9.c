@@ -78,40 +78,20 @@ SkinGlobals _rpSkinGlobals = {0};
    (502). Left: the scratch registers are one turn off in each loop (ecx, edx, eax where the original starts at eax),
    and the local-space and inverse loops add the matrices' difference into its own register (add eax, ebx) where the
    original takes a new one (lea ecx, [ebx + eax]); matrixArray + i or i first in either sum don't move it */
-/* A bone matrix as the vertex shader takes it: transposed, three rows of four. An inlined helper (a placeholder name),
-   stepping its own copy of the pointer a row at a time: VC6 then biases the loops' induction pointer by the third
-   row's offset (+28h, the original's [esi-28h]..[esi+4] stores in order), where a macro indexing the caller's pointer
-   gave +8, and one stepping it moved the caller's pointer (solo93, 2026-11-15) */
-/* (rwext, 2026-11-15) The last 10 lines were SCHEDULING, not rotation or range numbering: the registers were already the
-   original's and the scheduler log had the row's [esi-10h] store (edx, height 10) and [esi-0ch] store (eax, height 11,
-   the loop counter's reload into eax behind it) independent of each other, so the higher one went first. VC6 tells
-   stores through one pointer apart by their member offsets, and only a stepped pointer starts a new alias class, so
-   stepping a row at a time left the four stores of a row unordered. Stepping a float pointer one constant at a time
-   chains all twelve stores in address order (each store is through a new pointer value), which is the original's
-   order in all three loops and puts each call's `add esp` where the original has it: 0 against rpskin.lib's
-   skind3d9.obj. The helper itself is still FAKEMATCH #2547. */
-/* FAKEMATCH (#2547): a helper with no evidence the original had it, where the SDK headers have nothing for it either.
-   An inlined helper leaves no symbol in the SDK object, and libGTASA's skin plugin is OpenGL (x86matbl.cpp's
-   _rpSkinPrepareAtomicMatrix and skinmbr.cpp have no such inline) (solo97, 2026-11-15) */
-static __inline void
-sub_7c78a0_inline(RwV4d *dst, const RwMatrix *m)
-{
-    RwReal *constant = (RwReal *)dst;
-
-    *constant++ = m->right.x;
-    *constant++ = m->up.x;
-    *constant++ = m->at.x;
-    *constant++ = m->pos.x;
-    *constant++ = m->right.y;
-    *constant++ = m->up.y;
-    *constant++ = m->at.y;
-    *constant++ = m->pos.y;
-    *constant++ = m->right.z;
-    *constant++ = m->up.z;
-    *constant++ = m->at.z;
-    *constant = m->pos.z;
-}
-
+/* Each bone matrix is written as the vertex shader takes it: transposed, three rows of four, through a float pointer
+   of its own stepped one constant at a time, in a block of its own at each of the three sites.
+   (solo93, 2026-11-15) Stepping its own copy of the pointer a row at a time made VC6 bias the loops' induction pointer
+   by the third row's offset (+28h, the original's [esi-28h]..[esi+4] stores in order), where a macro indexing the
+   caller's pointer gave +8, and one stepping it moved the caller's pointer.
+   (rwext, 2026-11-15) The last 10 lines were SCHEDULING, not rotation or range numbering: VC6 tells stores through one
+   pointer apart by their member offsets, and only a stepped pointer starts a new alias class, so stepping a row at a
+   time left the four stores of a row unordered. Stepping a float pointer one constant at a time chains all twelve
+   stores in address order, which is the original's order in all three loops and puts each call's `add esp` where the
+   original has it: 0 against rpskin.lib's skind3d9.obj.
+   (fmc, 2026-11-24) This used to be an inlined helper with a placeholder name (sub_7c78a0_inline, FAKEMATCH #2547).
+   What it gave VC6 is the pointer's own scope (zsrv's rwt, 2026-11-22), so the stores are written out in a block at
+   each site: the same bytes. The pointer declared with the function's other locals, or at the top of each loop body,
+   differs */
 void _rpD3D9SkinVertexShaderMatrixUpdate(RwV4d *shaderConstantPtr, RpAtomic *atomic, RpSkin *skin)
 {
     RpHAnimHierarchy *hierarchy = RPSKINATOMICGETDATA(atomic)->hierarchy;
@@ -148,7 +128,22 @@ void _rpD3D9SkinVertexShaderMatrixUpdate(RwV4d *shaderConstantPtr, RpAtomic *ato
                 RwMatrixMultiply(&temmatrix, &skinToBone[i], ltm);
                 RwMatrixMultiply(&result, &temmatrix, &inverseWorld);
 
-                sub_7c78a0_inline(&shaderConstantPtr[i * 3], &result);
+                {
+                    RwReal *constant = (RwReal *)&shaderConstantPtr[i * 3];
+
+                    *constant++ = result.right.x;
+                    *constant++ = result.up.x;
+                    *constant++ = result.at.x;
+                    *constant++ = result.pos.x;
+                    *constant++ = result.right.y;
+                    *constant++ = result.up.y;
+                    *constant++ = result.at.y;
+                    *constant++ = result.pos.y;
+                    *constant++ = result.right.z;
+                    *constant++ = result.up.z;
+                    *constant++ = result.at.z;
+                    *constant = result.pos.z;
+                }
             }
         }
         else
@@ -161,7 +156,22 @@ void _rpD3D9SkinVertexShaderMatrixUpdate(RwV4d *shaderConstantPtr, RpAtomic *ato
                 {
                     RwMatrixMultiply(&result, &skinToBone[i], &matrixArray[i]);
 
-                    sub_7c78a0_inline(&shaderConstantPtr[i * 3], &result);
+                    {
+                        RwReal *constant = (RwReal *)&shaderConstantPtr[i * 3];
+
+                        *constant++ = result.right.x;
+                        *constant++ = result.up.x;
+                        *constant++ = result.at.x;
+                        *constant++ = result.pos.x;
+                        *constant++ = result.right.y;
+                        *constant++ = result.up.y;
+                        *constant++ = result.at.y;
+                        *constant++ = result.pos.y;
+                        *constant++ = result.right.z;
+                        *constant++ = result.up.z;
+                        *constant++ = result.at.z;
+                        *constant = result.pos.z;
+                    }
                 }
             }
             else
@@ -173,7 +183,22 @@ void _rpD3D9SkinVertexShaderMatrixUpdate(RwV4d *shaderConstantPtr, RpAtomic *ato
                     RwMatrixMultiply(&temmatrix, &skinToBone[i], &matrixArray[i]);
                     RwMatrixMultiply(&result, &temmatrix, &inverseWorld);
 
-                    sub_7c78a0_inline(&shaderConstantPtr[i * 3], &result);
+                    {
+                        RwReal *constant = (RwReal *)&shaderConstantPtr[i * 3];
+
+                        *constant++ = result.right.x;
+                        *constant++ = result.up.x;
+                        *constant++ = result.at.x;
+                        *constant++ = result.pos.x;
+                        *constant++ = result.right.y;
+                        *constant++ = result.up.y;
+                        *constant++ = result.at.y;
+                        *constant++ = result.pos.y;
+                        *constant++ = result.right.z;
+                        *constant++ = result.up.z;
+                        *constant++ = result.at.z;
+                        *constant = result.pos.z;
+                    }
                 }
             }
         }
