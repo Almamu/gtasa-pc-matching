@@ -50,19 +50,6 @@ CTaskComplexPartner::CTaskComplexPartner(char *idString, CPed *pPartner, bool8 i
     }
 }
 
-int32 CTaskComplexBeInCouple::GetPartnerSide(CPed *pPed)
-{
-    CVector vRight = m_pPed->GetMatrix().GetRight();
-    float fPlaneDist = -DotProduct(m_pPed->GetPosition(), vRight);
-    float fDist = DotProduct(pPed->GetPosition(), vRight) + fPlaneDist;
-    float fEps = 0.0f;
-
-    if (fDist >= fEps)
-        return SIDE_RIGHT;
-    else
-        return SIDE_LEFT;
-}
-
 CTaskComplexPartner::~CTaskComplexPartner()
 {
     if (m_pPartner)
@@ -1461,4 +1448,17 @@ void CTaskComplexBeInCouple::AbortArmIK(CPed *pPed)
     {
         g_ikChainMan.AbortPointArm(1, pPed, 250);
     }
+}
+
+int32 CTaskComplexBeInCouple::GetPartnerSide(CPed *pPed)
+{
+    CVector vRight = m_pPed->GetMatrix().GetRight();
+    float fPlaneDist = -DotProduct(m_pPed->GetPosition(), vRight);
+    float fDist = DotProduct(pPed->GetPosition(), vRight) + fPlaneDist;
+    float fEps = 0.0f;
+
+    if (fDist >= fEps)
+        return SIDE_RIGHT;
+    else
+        return SIDE_LEFT;
 }
