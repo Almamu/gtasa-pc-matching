@@ -2232,7 +2232,8 @@ Int8 CRunningScript::ProcessCommands0To99(Int32 CurrCommand)
         *pGlobalVar += *pGlobalVar2;
         return 0;
     case COMMAND_ADD_FLOAT_VAR_TO_FLOAT_VAR:
-        // FAKEMATCH (#1118): Android's pGlobalVar and pGlobalVar2 load the source first, the other way round from the original
+        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #1118).
+        // Android's pGlobalVar and pGlobalVar2 load the source first, the other way round from the original
         pLocalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
         pLocalVar2 = GetPointerToScriptVariable(SCOPE_GLOBAL);
         *(float *)pLocalVar += *(float *)pLocalVar2;

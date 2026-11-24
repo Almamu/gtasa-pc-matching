@@ -2917,7 +2917,8 @@ void CCarCtrl::SteerAIBoatWithPhysicsHeadingForTarget(CVehicle *pBoat, float Tar
     while (AngleDiff > PI)
         AngleDiff -= TWOPI;
 
-    // FAKEMATCH (#3901): Android's two statements, the lower bound first, written as tests. Not CMaths::Clamp,
+    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3901).
+    // Android's two statements, the lower bound first, written as tests. Not CMaths::Clamp,
     // which cl would write out (it writes out every inline a unit calls) and which no object of the original has
     // (LINK 7.0 keeps every one, #3736). Android's MAX(AngleDiff, -0.5f) and MIN(AngleDiff, 0.5f) test `>` and `<`
     // where the original tests `<` and `>` (test ah, 0x41 for its test ah, 5: other bytes)
@@ -3764,7 +3765,8 @@ void CCarCtrl::FireHeliRocketsAtTarget(CAutomobile *pVeh, CEntity *pTarget)
         {
             if ((pVeh->GetPosition() - pTarget->GetPosition()).Magnitude() < 80.0f)
             {
-                // FAKEMATCH (#3487): libGTASA's DWARF has the inlined operator+'s v1 = the position (the other order;
+                // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3487).
+                // libGTASA's DWARF has the inlined operator+'s v1 = the position (the other order;
                 // the splice of pVeh->GetPosition() + pVeh->m_pMat->GetForward() is byte-exact under r15c); that order
                 // is 8 bytes off at +a6 under cl
                 CVector T = pVeh->m_pMat->GetForward() + pVeh->GetPosition();
@@ -5480,7 +5482,8 @@ void CCarCtrl::PickNextNodeRandomly(CVehicle *pVehicle)
         PathDirection =
             FindPathDirection(FromNode, pVehicle->AutoPilot.OldNode, pVehicle->AutoPilot.NewNode, &bSharpTurn);
 
-        // FAKEMATCH (#3014): the clears the other way round from Android's text (the stores' order at 42e103)
+        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3014).
+        // the clears the other way round from Android's text (the stores' order at 42e103)
         GoingAgainstTraffic = false;
         bGoingIntoOneWayStreet = false;
         TempLink =
