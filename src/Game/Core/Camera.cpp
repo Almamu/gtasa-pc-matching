@@ -456,9 +456,9 @@ extern float DWCineyCamLastNearClip;
 // after its search in the original's order only while gHCM's number is in its window against gHandShaker's.
 // That window is gHCM's number mod 64 at 7-19, between two of the function's constants, while Process_DW_BirdyCam
 // (51b850) wants persistantLampPostPosBirdy's no lower than gHandShaker's. WeaponInfo.h's IsThrowWeapon body moves
-// every key here by +2; the DWARF's declarations below (the 2-player constants at their place, ProcessDWBustedCam1's
-// bustedDWFOV2target and SetCameraUpForMirror's pMat, +5) and no WellBufferMe prototype ahead of its definition (-7,
-// Android has none) keep both (c51, 2026-11-24)
+// every key here by +2; the DWARF's declarations (the three 2-player constants above, next to CAM_2PLAYER_COLSWING_*
+// as at the DWARF's 7701-7706, ProcessDWBustedCam1's unused bustedDWFOV2target static and SetCameraUpForMirror's pMat
+// local, +6) and no WellBufferMe prototype ahead of its definition (-7, Android has none) keep both (c51, 2026-11-24)
 // ProcessArrestCamOne (518500) follows TheCamera's number, TheText's and the "BUSTED" string's (symptoms
 // 2026-11-14-2140, 2026-11-17-0300, 2026-11-17-1009 and 2026-11-17-1220)
 // the DW heli chase camera's settings (gHCM); 0x9c bytes, as gHCM's vector constructor (84d770) has it
@@ -6565,10 +6565,10 @@ CCamera::CCamera()
 
 void CCamera::SetCameraUpForMirror()
 {
-    CMatrix *pMat;  // unused (the DWARF's, without a location)
-    StoreMatrixForMirror = GetMatrix();
+    CMatrix *pMat = &GetMatrix();
+    StoreMatrixForMirror = *pMat;
 
-    GetMatrix() = m_matMirror;
+    *pMat = m_matMirror;
 
     CopyCameraMatrixToRWCam(true);
 
