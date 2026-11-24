@@ -145,7 +145,8 @@ void CClumpModelInfo::SetClump(RpClump *pClump)
         {
             // the PC SDK's RpSkinGetVertexBoneWeights returns a const pointer
             RwMatrixWeights *pW = (RwMatrixWeights *)&RpSkinGetVertexBoneWeights(pSkin)[i];
-            // FAKEMATCH (#628): Android sums the four with no parentheses, which cl reorders as w2, w0, w3, w1
+            // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #628).
+            // Android sums the four with no parentheses, which cl reorders as w2, w0, w3, w1
             const float w = (pW->w0 + pW->w1 + pW->w2) + pW->w3;
             pW->w0 /= w;
             pW->w1 /= w;

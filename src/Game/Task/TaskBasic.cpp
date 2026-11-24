@@ -348,8 +348,8 @@ CTaskSimpleDieInCar::~CTaskSimpleDieInCar()
 }
 
 CTaskComplexDieInCar::CTaskComplexDieInCar(const eWeaponType eMeansOfDeath)
-    : m_eMeansOfDeath(eMeansOfDeath),
-      m_pauseTimer()
+    : CTaskComplex(),
+      m_eMeansOfDeath(eMeansOfDeath)
 {
 }
 
@@ -702,8 +702,8 @@ bool CTaskSimpleDead::ProcessPed(CPed *pPed)
 }
 
 CTaskSimpleTired::CTaskSimpleTired(const int iDuration)
-    : m_iDuration(iDuration),
-      m_timer(),
+    : CTaskSimple(),
+      m_iDuration(iDuration),
       m_pAnim(NULL)
 {
 }
@@ -961,7 +961,7 @@ CTask *CTaskComplexSitDownThenIdleThenStandUp::ControlSubTask(CPed *pPed)
 }
 
 CTaskComplexObserveTrafficLights::CTaskComplexObserveTrafficLights()
-    : m_timer()
+    : CTaskComplex()
 {
 }
 
@@ -1290,7 +1290,8 @@ bool CTaskComplexUseEffect::MakeAbortable(CPed *pPed, const int iPriority, const
             if (eventType == CEventTypes::EVENT_PED_COLLISION_WITH_PED ||
                 eventType == CEventTypes::EVENT_PED_COLLISION_WITH_PLAYER)
             {
-                // FAKEMATCH (#3473): contradicted: libGTASA's DWARF has CVector::FromSubtract inlined here (3059), no
+                // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3473).
+                // contradicted: libGTASA's DWARF has CVector::FromSubtract inlined here (3059), no
                 // operator-; `vDiff.FromSubtract(pPed->GetPosition(), vAttractPos);` is 4 bytes off (+a4)
                 CVector vDiff = pPed->GetPosition() - vAttractPos;
                 vDiff.z = 0.0f;
@@ -1553,7 +1554,7 @@ bool CTaskSimpleWaitForBus::ProcessPed(CPed *pPed)
 }
 
 CTaskSimpleWaitForPizza::CTaskSimpleWaitForPizza()
-    : m_timer()
+    : CTaskSimple()
 {
 }
 
@@ -2023,7 +2024,7 @@ CTask *CTaskComplexOnFire::CreateSubTask(const int iSubTaskType) const
 }
 
 CTaskSimplePlayerOnFire::CTaskSimplePlayerOnFire()
-    : m_timer(),
+    : CTaskSimple(),
       m_bAddedDamageEvent(false)
 {
 }

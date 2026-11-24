@@ -351,7 +351,8 @@ bool CEventGunShot::TakesPriorityOver(const CEvent &otherEvent) const
             (otherGunShotEvent.m_pFiringEntity && otherGunShotEvent.m_pFiringEntity->GetType() == ENTITY_TYPE_PED)
                 ? ((CPed *)otherGunShotEvent.m_pFiringEntity)->IsPlayer()
                 : false;
-        // FAKEMATCH (#3464): contradicted: r15c gives libGTASA's code, and its epilogue on the test's row (881:16, the
+        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3464).
+        // contradicted: r15c gives libGTASA's code, and its epilogue on the test's row (881:16, the
         // `&&`), only with Android's `if (bIsPlayer && bIsOtherPlayer == false) return true; return false;`; this
         // form compiles to other code there. Kept for cl's sete, which none of 12 `&&` forms gives (#3403)
         if (bIsPlayer)
@@ -1519,7 +1520,7 @@ bool CEventAttractor::AffectsPed(CPed *pPed) const
     CTask *pTask = pPed->GetPedIntelligence()->GetTaskActive();
     if (pTask && !m_forceUse && pTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_USE_EFFECT)
         return false;
-    if (m_pEffect->attr.q.m_type == QT_SHELTER && !CWeather::IsRaining())
+    if (QT_SHELTER == m_pEffect->attr.q.m_type && !CWeather::IsRaining())
         return false;
     if (m_forceUse)
         return true;
@@ -1601,7 +1602,8 @@ bool CEventAcquaintancePed::TakesPriorityOver(const CEvent &otherEvent) const
         const bool bIsOtherPlayer = otherAcquaintanceEvent.m_pAcquaintancePed
                                         ? otherAcquaintanceEvent.m_pAcquaintancePed->IsPlayer()
                                         : false;
-        // FAKEMATCH (#3464): contradicted, as in CEventGunShot's: r15c gives libGTASA's code (epilogue on 4826:16, the
+        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3464).
+        // contradicted, as in CEventGunShot's: r15c gives libGTASA's code (epilogue on 4826:16, the
         // `&&`) only with Android's `if (bIsPlayer && bIsOtherPlayer == false) return true; return false;`. Kept for
         // cl's sete
         if (bIsPlayer)

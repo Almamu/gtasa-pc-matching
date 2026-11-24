@@ -1716,7 +1716,8 @@ CTask *CTaskComplexDiveFromAttachedEntityAndGetUp::CreateFirstSubTask(CPed *pPed
                 float ds[4];
                 CPedGeometryAnalyser::ComputeEntityBoundingBoxPlanes(pPed->GetPosition().z, *pPed->m_pAttachToEntity,
                                                                      normals, ds);
-                // FAKEMATCH (#3818): DWARF locals fDistLeft and fDistRight at lines 2686 and 2687 (`const float
+                // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3818).
+                // DWARF locals fDistLeft and fDistRight at lines 2686 and 2687 (`const float
                 // fDistLeft = ABS(...);`, the if's row 2688:11); declared there they are 151 bytes off at +1a
                 if (CMaths::Abs(DotProduct(normals[1], pPed->GetPosition()) + ds[1]) <
                     CMaths::Abs(DotProduct(normals[3], pPed->GetPosition()) + ds[3]))
@@ -1787,7 +1788,8 @@ CTask *CTaskComplexHitPedWithCar::CreateNextSubTask(CPed *pPed)
     // the shared return). Mobile compiles those cases to nothing, so its rows can't show them; the 20 lines it has
     // between the hurt case's brace (580) and the switch's (601) are what five three-line cases with a line between
     // each take
-    // FAKEMATCH (#3675): only that line count backs the five finishing cases being written out one statement each.
+    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3675).
+    // only that line count backs the five finishing cases being written out one statement each.
     // PC's code has one CreateSubTask(TASK_FINISHED) call (657b1a) that they all reach; stacked, it's 58 bytes off
     CTask *pNextSubTask = NULL;
     switch (m_pSubTask->GetTaskType())

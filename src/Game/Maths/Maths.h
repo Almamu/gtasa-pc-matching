@@ -25,7 +25,8 @@
 class CMaths
 {
 public:
-    // FAKEMATCH (#2968): public, where Android's is private, only so that sprite2d.cpp's and WaterLevel.cpp's own table
+    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2968).
+    // public, where Android's is private, only so that sprite2d.cpp's and WaterLevel.cpp's own table
     // lookups can read it (see SinTabel below)
     static float ms_SinTable[SIN_TABLE_SIZE];
 
@@ -54,7 +55,8 @@ public:
     static float Clamp(float val, const float minval, const float maxval);
     static bool Eq(const float val1, const float val2, const float epsilon);
 
-    // FAKEMATCH (#2818): the brackets round the product are invented (Android's is `return a * b;`). Each one leaves
+    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2818).
+    // the brackets round the product are invented (Android's is `return a * b;`). Each one leaves
     // CClouds::RenderSkyPolys (714650) one more scheduler node per inlined call, which puts its 82-node region edges
     // where the original's are; its other users compile the same either way.
     static float MultNorm(float a, float b) { return (a * b); }

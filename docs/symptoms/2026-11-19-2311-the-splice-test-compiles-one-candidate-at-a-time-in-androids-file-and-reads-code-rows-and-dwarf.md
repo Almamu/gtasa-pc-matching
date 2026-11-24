@@ -95,3 +95,17 @@ them on a blank line above the definition and on a new line after it (cro4, #397
 spl's leads are in `~/.cache/gtasa-pc/fm/spl-result.txt`. Several have since been settled by lds20 (#3976). One it left
 undetermined is `CEntity::SetupLighting`, whose call on `LightMult`'s declaration line is at :24 in libGTASA and :21 in
 ours, which no token form found explains.
+
+**The splice compiles Android's inlined callees, not ours (lds21, #4000).** A same-file callee that the spliced
+function inlines comes from Android's file, so a local that exists only in Android's callee changes the caller's
+location lists. `CPedType::LoadPedData`'s `nHates`, `nDislikes`, `nLikes` and `nRespects` switched register at
+another point than libGTASA's (aud37's lead). Android's `GetPedFlag` is `uint32 flag = 0; if (nPedType <
+PEDTYPE_LAST_PEDTYPE) flag = 1 << nPedType; return flag;` (its PedType.cpp:112-118), but libGTASA's abstract DIE for
+the inlined `GetPedFlag` (PedType.cpp:336) has only the parameter `nPedType`, no `flag` (re-read). With PC's
+`GetPedFlag` (`if (n < LAST) return 1 << n; return 0;`) in the splice, all four lists equal libGTASA's, so ours was
+right and nothing changed. Before reading a caller's list difference, check the inlined callees' abstract DIEs for
+locals Android's text adds, and splice our callee where they differ. lcl (#4008) walked libGTASA's DIEs through the
+inlined_subroutine scopes (`~/.cache/gtasa-pc/fm/lcl/kit/inl.py`) to make sure each local it added was the function's
+own. llx (#4013) found the same at the caller's end: `CDirectory::ReadDirFile` and `CPlayerInfo::KillPlayer` reproduce
+libGTASA's lists only with Android's mobile callees and types (`ReadEndian`, `GxtChar`), so the caller's text has
+nothing to change.

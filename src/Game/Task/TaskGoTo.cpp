@@ -1435,7 +1435,7 @@ int CTaskComplexFollowNodeRoute::GetRouteSize()
 
 // (s24, 2026-11-13) Matches with ch21's form: the index clamp's two GetSize() reads through a reference local,
 // the later Get(index) reads left on the member. The local supplies the C2 temporaries the reloaded route needs to
-// be the lea's base (docs/symptoms/2026-11-13-1316-a-reference-local-*). Android has no such local: FAKEMATCH #2264,
+// be the lea's base (docs/symptoms/2026-11-13-1316-a-reference-local-*). Android has no such local: was FAKEMATCH #2264,
 // whose body lists every form tried before (index shapes, accessors, probes, parentheses and statement searches).
 int CTaskComplexFollowNodeRoute::CalcGoToTaskType(CPed *pPed, int iSubTaskType)
 {
@@ -1445,7 +1445,8 @@ int CTaskComplexFollowNodeRoute::CalcGoToTaskType(CPed *pPed, int iSubTaskType)
     m_SpeedIncreaseAmt = m_SpeedDecreaseAmt;
     if (m_iMoveState > PEDMOVE_WALK)
     {
-        // FAKEMATCH (#2264): a reference local Android lacks, for the operand order of vec_to_next's lea
+        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2264).
+        // a reference local Android lacks, for the operand order of vec_to_next's lea
         const CPointRoute &route = *m_pPointRoute;
         int index = m_iProgress;
         if (index >= route.GetSize())

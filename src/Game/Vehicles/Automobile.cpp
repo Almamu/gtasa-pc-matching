@@ -2485,7 +2485,8 @@ void CAutomobile::SetupSuspensionLines()
                 // Android has fMinMult first and fMaxMult = 1.0f - fMinMult. The original's fxch after the fsub needs a
                 // third value on the x87 stack besides the two multipliers: the product's common-subexpression
                 // temporary, which only the product written twice makes (`x87 node ... tv -> stack` ahead of both)
-                // FAKEMATCH (#3818): libGTASA's DWARF declares fMinMult (737, its initialiser's row) before fMaxMult
+                // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3818).
+                // libGTASA's DWARF declares fMinMult (737, its initialiser's row) before fMaxMult
                 // (738); in that order cl 13 is 256 bytes off from +3cd
                 float fMaxMult = 1.0f - (nLine + 1) * 0.2f;
                 float fMinMult = (nLine + 1) * 0.2f;
@@ -3831,7 +3832,8 @@ void CAutomobile::ProcessSwingingDoor(int32 index, eDoors DoorID)
         {
             CMatrix matrix(RwFrameGetMatrix(m_aCarNodes[index]), false);
             CVector posn(matrix.GetTranslate());
-            // FAKEMATCH (#1640): Android's {0.0f, 0.0f, 0.0f} gives the same three stores, but the last DotProduct then
+            // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #1640).
+            // Android's {0.0f, 0.0f, 0.0f} gives the same three stores, but the last DotProduct then
             // loads m_vecMoveSpeed.x after the forward vector's x, where the original loads it first
             float orien[3];
             orien[0] = 0.0f;
@@ -5981,7 +5983,8 @@ void CAutomobile::ProcessSuspension()
     if (fRoll != -1111.1f)
     {
         CVector vecTempRight = CrossProduct(GetMatrix().GetForward(), CVector(0.0f, 0.0f, 1.0f));
-        // FAKEMATCH (#1985): stands in for Android's `DotProduct(GetMatrix().GetRight(), vecTempRight)`, written out as an
+        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #1985).
+        // stands in for Android's `DotProduct(GetMatrix().GetRight(), vecTempRight)`, written out as an
         // inlined call's expansion (its two references in a block of their own) without the parentheses round Vector.h's
         // return: with them the rhino's wheel loop loads aWheelRatios[i] before m_fLineLength[i] in -aWheelRatios[i] *
         // m_fLineLength[i], where the original loads the member first; an unbracketed inline of its own would leave a copy

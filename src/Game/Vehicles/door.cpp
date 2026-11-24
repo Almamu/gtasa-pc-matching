@@ -139,7 +139,8 @@ bool CDoor::Process(CVehicle *pVehicle, CVector &vecOldMoveSpeed, CVector &vecOl
     else if (m_fAngVel < -fCapSpeed)
         m_fAngVel = -fCapSpeed;
 
-    // FAKEMATCH (#2396): fAngle isn't in the DWARF. Android has m_fAngle += m_fAngVel and compares m_fAngle below;
+    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2396).
+    // fAngle isn't in the DWARF. Android has m_fAngle += m_fAngVel and compares m_fAngle below;
     // the original keeps the new angle on the x87 stack for the comparisons, as cl does only for a named float local
     float fAngle = m_fAngle + m_fAngVel;
     m_fAngle = fAngle;

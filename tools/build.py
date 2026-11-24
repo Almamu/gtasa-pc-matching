@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Builds the game and compares it against the original.
 
-usage: build.py [--link-only] [--original] [--nonmatching] [--no-pch]
+usage: build.py [--link-only] [--original] [--nonmatching] [--no-pch] [--link7]
 
 asm/ is what's linked until a function is in config/matched/, and then it's what cl makes of src/. GNU ld does the
 linking, as a linker script can put a function anywhere and give it any name, which Microsoft's linker can't, and what
@@ -33,6 +33,11 @@ dump's IAT, the SecuROM pass, the game's headers, the file's end) is tools/postl
 post-build step for a link by LINK 7.0. The two exes place the same functions from src/ (the patch's dual functions are
 in rewritten too, which the reference link places as well), so ld links once and run() makes both of that link; a
 second link, build/obj/gta_sa_patched.exe, is only made if they ever place different ones.
+
+--link7 links with VS.NET 2002's LINK.EXE 7.0 instead of ld, as the original was (#3736): the script is written as
+ever, but tools/link7.py links the objects from it (link7.script_reference), and postlink.py's passes run on LINK's exe
+and map. It's off by default, as LINK's link doesn't match yet (the function order, #3750), and it writes no ld map,
+which try-func.py, check-relocation.py and others read: a build without it gives them one again.
 
 --nonmatching links everything in src/, matching or not, with NONMATCHING defined, wherever it ends up, so what moves
 things around has to work: the import tables come from import libraries instead of asm/imports, the header is the linker's own, and there's nothing
@@ -167,6 +172,8 @@ _pch_lock = threading.Lock()
 # hand-written asm in src/, for the few functions that were assembly in the original, assembled as asm/ is
 ASM = ".asm"
 LINKER = "i686-w64-mingw32-ld"
+# --link7: LINK 7.0 links the matching build instead of LINKER (link_with_link7)
+LINK7 = False
 CODE_START = 0x401000
 LAUNCH_ATTEMPTS = 3
 LAUNCH_FAILURE = "ShellExecuteEx failed"
@@ -1108,10 +1115,10 @@ def draft_compile(rows, fixed):
     return any(row["status"] == "nonmatching" or (not fixed and row["status"] != MATCHING) for row in rows)
 
 
-def link_with_ld(files, output, placed, fixed, padded, extra=(), name="", as_matching=False):
+def link_with_ld(files, output, placed, fixed, padded, extra=(), name="", as_matching=False, run=True):
     """Links with a script made for this link, keeping a map of it next to the output. A link with a name has a script
     and objects of its own, so that it doesn't take another link's. as_matching compiles the files as the matching
-    build does, wherever they go."""
+    build does, wherever they go. Without run, everything is made but the link, and it returns the script."""
     readies = {}
     with_functions = {row["source"] for row in placed.values()}
     # a unit with only data (data_sources) is linked for its data alone; any other has to have a function placed
@@ -1148,6 +1155,8 @@ def link_with_ld(files, output, placed, fixed, padded, extra=(), name="", as_mat
     rsp = script[:-3] + ".rsp"
     with open(rsp, "w") as f:
         f.write("\n".join(objects + sorted(readies.values())) + "\n")
+    if not run:
+        return script
     flags = [script if flag == SCRIPT else flag for flag in LINK_FLAGS]
     result = subprocess.run(
         [LINKER, *flags, "-Map", output[:-4] + ".map", "-o", output, f"@{rsp}", *extra],
@@ -1170,8 +1179,24 @@ def link(files, placed, linked, output, name="", rewritten=None, compact=None):
     rewrite a function, for those it couldn't."""
     import postlink
 
+    if LINK7:
+        if name:
+            sys.exit("--link7 links once for both exes, and the patched build places other functions than the original's")
+        image, image_map = link_with_link7(files, placed)
+        # folders: where the SecuROM pass finds the objects of the functions it rewrites, as LINK's map doesn't name ld's
+        return postlink.run(image, image_map, output, rewritten, compact, folders=[SRC_OBJ])
     link_with_ld(files, linked, placed, True, True, ["-s"], name)
     return postlink.run(linked, linked[:-4] + ".map", output, rewritten, compact)
+
+
+def link_with_link7(files, placed):
+    """--link7: the matching link by LINK 7.0 (link7.py) instead of ld, from the script and the objects ld would have
+    been given. Returns LINK's exe and its map."""
+    import link7
+
+    script = link_with_ld(files, None, placed, True, True, run=False)
+    link7.link(reference=link7.script_reference(script))
+    return link7.OUTPUT, link7.OUTPUT[:-4] + ".map"
 
 
 def import_libraries():
@@ -1253,9 +1278,12 @@ def describe_offsets(image, offsets, limit=8):
 
 
 def main():
-    global SHARED
+    global SHARED, LINK7
     # the link reads build/src and its siblings, which only this compiles into
     SHARED = True
+    LINK7 = "--link7" in sys.argv
+    if LINK7 and "--nonmatching" in sys.argv:
+        sys.exit("--link7 is the matching build's link: the non-matching one by LINK is tools/link7.py --nonmatching")
     if "--no-pch" in sys.argv:
         os.environ[PCH_VARIABLE] = "0"
     nonmatching = "--nonmatching" in sys.argv
@@ -1316,7 +1344,13 @@ def main():
             # the same functions placed the same way are the same link, so it's linked once: only the passes differ
             import postlink
 
-            failed = postlink.run(REFERENCE_LINK, REFERENCE_LINK[:-4] + ".map", OUTPUT, patched_rewritten, compact)
+            if LINK7:
+                import link7
+
+                failed = postlink.run(link7.OUTPUT, link7.OUTPUT[:-4] + ".map", OUTPUT, patched_rewritten, compact,
+                                      folders=[SRC_OBJ])
+            else:
+                failed = postlink.run(REFERENCE_LINK, REFERENCE_LINK[:-4] + ".map", OUTPUT, patched_rewritten, compact)
         else:
             failed = link(files, patched_placed, PATCHED_LINK, OUTPUT, "patched", patched_rewritten, compact)
         for address, why in sorted(failed.items()):

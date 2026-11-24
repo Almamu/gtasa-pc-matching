@@ -666,7 +666,8 @@ void CRope::Update()
                     bool bDebug = false;
                     if (bDebug)
                         DistToCam = WeightSpeed.y + WeightSpeed.x + Diff.y + WeightSpeed.z + Diff.z;
-                    // FAKEMATCH (#454): Android's DotProduct(Diff, WeightSpeed) written out (its body, Vector.h's
+                    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #454).
+                    // Android's DotProduct(Diff, WeightSpeed) written out (its body, Vector.h's
                     // x, y, z order). The written term and operand order is free here (cl ranks them: y x z, x y z,
                     // z x y and either operand first all give these bytes, oprt 2026-11-23); the inlined call (either
                     // argument order) sums the last two terms the other way round (11 bytes at +8b9), and a bracket
