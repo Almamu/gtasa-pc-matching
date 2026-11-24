@@ -1001,7 +1001,7 @@ void CEventHandler::ComputeWaterCannonResponse(CEvent *pEvent, CTask *pTaskActiv
     const int iPedHitDir = CPedGeometryAnalyser::ComputePedHitSide(*m_pPed, vVel);
     m_pTaskEventResponse = new CTaskComplexFallAndGetUp(iPedHitDir, 0);
 
-    m_pPed->ApplyMoveForce(CVector(0.0f, 0.0f, CTimer::GetTimeStep() * 2.0f));
+    m_pPed->ApplyMoveForce(CVector(0.0f, 0.0f, 2.0f * CTimer::GetTimeStep()));
 
     // The brackets round the products are libGTASA's (rows 6059/6060: the `*` and its operands one column later, the
     // `* 0.5f` two)

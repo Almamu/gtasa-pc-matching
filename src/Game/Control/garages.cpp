@@ -1836,7 +1836,7 @@ void CObject::ProcessGarageDoorBehaviour()
         {
             if (CGarages::aGarages[m_Garage].Type == CGarage::GARAGE_HIDEOUT_SEVENTEEN)
             {
-                GetMatrix().tz = BaseCoors.z - DoorHeight * CGarages::aGarages[m_Garage].Openness;
+                GetMatrix().tz = BaseCoors.z - CGarages::aGarages[m_Garage].Openness * DoorHeight;
             }
             else if (CGarages::aGarages[m_Garage].Type == CGarage::GARAGE_HIDEOUT_EIGHTEEN)
             {

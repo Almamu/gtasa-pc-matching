@@ -3969,7 +3969,7 @@ bool CEventSoundQuiet::AffectsPed(CPed *pPed) const
             const float f2 = w.MagnitudeSqr();
             if (dt < 2000 || f2 < 1.0f)
             {
-                if (fNewSoundLevel - pCurrentEventSoundQuiet->GetSoundLevel(NULL, pPed->GetPosition()) < 3.0f)
+                if (3.0f > fNewSoundLevel - pCurrentEventSoundQuiet->GetSoundLevel(NULL, pPed->GetPosition()))
                     return false;
             }
         }

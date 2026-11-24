@@ -353,9 +353,9 @@ void Fx_c::AddDebris(CVector &pos, RwRGBA &col, float sizeScale, int32 num)
     for (int32 i = 0; i < num; i++)
     {
         CVector vel;
-        vel.x = CGeneral::GetRandomNumberInRange(-0.25f, 0.25f) * 20.0f;
-        vel.y = CGeneral::GetRandomNumberInRange(-0.25f, 0.25f) * 20.0f;
-        vel.z = CGeneral::GetRandomNumberInRange(0.1f, 0.25f) * 20.0f;
+        vel.x = 20.0f * CGeneral::GetRandomNumberInRange(-0.25f, 0.25f);
+        vel.y = 20.0f * CGeneral::GetRandomNumberInRange(-0.25f, 0.25f);
+        vel.z = 20.0f * CGeneral::GetRandomNumberInRange(0.1f, 0.25f);
 
         g_fx.m_fxSysDebris->EnablePrim(0, false);
         g_fx.m_fxSysDebris->EnablePrim(1, false);
@@ -389,9 +389,9 @@ void Fx_c::AddGlass(CVector &pos, RwRGBA &col, float sizeScale, int32 num)
     for (int32 i = 0; i < num; i++)
     {
         CVector vel;
-        vel.x = CGeneral::GetRandomNumberInRange(-0.25f, 0.25f) * 20.0f;
-        vel.y = CGeneral::GetRandomNumberInRange(-0.25f, 0.25f) * 20.0f;
-        vel.z = CGeneral::GetRandomNumberInRange(0.1f, 0.25f) * 20.0f;
+        vel.x = 20.0f * CGeneral::GetRandomNumberInRange(-0.25f, 0.25f);
+        vel.y = 20.0f * CGeneral::GetRandomNumberInRange(-0.25f, 0.25f);
+        vel.z = 20.0f * CGeneral::GetRandomNumberInRange(0.1f, 0.25f);
 
         g_fx.m_fxSysGlass->AddParticle(&pos, &vel, 0.0f, &fxMults, -1.0f, 1.2f, 0.6f, false);
     }

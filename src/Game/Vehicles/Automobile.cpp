@@ -7573,7 +7573,7 @@ void CAutomobile::ProcessCarWheelPair(int32 nWheel1, int32 nWheel2, float fSteer
         if (nBrakesOn && bDriveWheels &&
             (m_aWheelState[REAR_LEFT_WHEEL] == WS_SPINNING || m_aWheelState[REAR_RIGHT_WHEEL] == WS_SPINNING))
         {
-            m_fTyreTemp += CTimer::GetTimeStep() * 0.001f;
+            m_fTyreTemp += 0.001f * CTimer::GetTimeStep();
             if (m_fTyreTemp > 3.0f)
                 m_fTyreTemp = 3.0f;
         }
