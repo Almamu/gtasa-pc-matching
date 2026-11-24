@@ -781,9 +781,9 @@ void CTaskSimpleSitDown::FinishAnimSitDownCB(CAnimBlendAssociation *pAnim, void 
 }
 
 CTaskSimpleSitIdle::CTaskSimpleSitIdle(const int iDuration, bool8 sitOnStep)
-    : m_pAnim(NULL),
+    : CTaskSimple(),
       m_iDuration(iDuration),
-      m_timer(),
+      m_pAnim(NULL),
       m_sitOnStep(sitOnStep)
 {
 }
@@ -1188,12 +1188,12 @@ CTask *CTaskComplexHitByGunResponse::ControlSubTask(CPed *pPed)
 }
 
 CTaskComplexSunbathe::CTaskComplexSunbathe(CObject *pTowel, const bool bStartStanding)
-    : m_bStartStanding(bStartStanding),
+    : CTaskComplex(),
+      m_bStartStanding(bStartStanding),
       m_bBathing(false),
       m_bBeachAnimsReferenced(false),
       m_bSunbatheAnimsReferenced(false),
-      m_bAborted(false),
-      m_BathingTimer()
+      m_bAborted(false)
 {
     m_pTowel = pTowel;
     if (m_pTowel)

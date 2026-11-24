@@ -536,7 +536,7 @@ CTaskSimpleHurtPedWithCar::~CTaskSimpleHurtPedWithCar()
 CTaskComplexWalkRoundCar::CTaskComplexWalkRoundCar(const int iMoveState, const CVector &vTargetPos,
                                                    const CVehicle *pVehicle, bool bGoingForDoor,
                                                    const int iForceThisDirectionRoundCar)
-    : m_timer(),
+    : CTaskComplex(),
       m_iMoveState(iMoveState),
       m_vTargetPos(vTargetPos),
       m_pVehicle((CVehicle *)pVehicle),
