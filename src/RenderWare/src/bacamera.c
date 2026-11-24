@@ -187,8 +187,9 @@ static void CameraBuildPerspClipPlanes(RwCamera *camera)
     rwFrustumPlaneSetClosest(&frustumPlanes[5]);
 }
 
+/* Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2291). */
 /* Not in the SDK's object, which has it inlined into CameraSync, as cl now does (early=101 at /d2inlS100).
- * FAKEMATCH (#2291): the two macros below, used here for RwV3dScale and RwV3dIncrementScaled, and pos.z's brackets.
+ * The two macros below, used here for RwV3dScale and RwV3dIncrementScaled, and pos.z's brackets.
  * With the SDK header's macros every x87 instruction of CameraSync but one product's operands is the original's, and
  * what's wrong is where the integer instructions go among them at the end (at's three copies, RwMatrixOptimize's
  * pushes, three fstp st(0)). That place is a count of scheduler nodes (regions of 81 from the block's start, a
@@ -350,7 +351,8 @@ static void CameraBuildParallelClipPlanes(RwCamera *camera)
     rwFrustumPlaneSetClosest(&frustumPlanes[5]);
 }
 
-/* FAKEMATCH (#2291): CameraSync's vector macros for the second half's RwV3dScale and RwV3dIncrementScaled, and the
+/* Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2291). */
+/* CameraSync's vector macros for the second half's RwV3dScale and RwV3dIncrementScaled, and the
  * brackets round the camera's members. Against rwcore.lib's own object (rwsched): every instruction but
  * RwMatrixOptimize's push 0 and push ecx and one fstp st(0) was the original's with the header's macros, and those
  * three are a scheduler count. VC6 cuts the block into regions of 82 nodes (docs/decompiling.md#vc6s-scheduler); the

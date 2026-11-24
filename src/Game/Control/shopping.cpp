@@ -470,8 +470,9 @@ int32 CShopping::GetPrice(uint32 key)
 {
     int32 item = FindItem(key);
     int32 level = CTheZones::GetLevelPlayerIsIn();
+    int32 price = ms_prices[item].price;
 
-    return (int32)ms_prices[item].price * gPriceMultipliers[level];
+    return price * gPriceMultipliers[level];
 }
 
 const char *CShopping::GetNameTag(uint32 key)

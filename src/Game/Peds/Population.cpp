@@ -789,6 +789,21 @@ Int32 CLoadedCarGroup::PickRandomCar(bool bNotTooMany, const bool bOnlyPickNorma
     return -1;
 }
 
+Int32 CLoadedCarGroup::CountMembers()
+{
+    Int32 Result = 0;
+
+    for (Int32 C = 0; C < 23; C++)
+    {
+        if (aMembers[C] >= 0)
+            Result++;
+        else
+            break;
+    }
+
+    return Result;
+}
+
 void CLoadedCarGroup::SortBasedOnUsage()
 {
     Int32 Num = CountMembers();
@@ -834,21 +849,6 @@ Int32 CLoadedCarGroup::PickLeastUsedModel(Int32 MaxUsage)
     if (BestUsage <= MaxUsage)
         return MI;
     return -1;
-}
-
-Int32 CLoadedCarGroup::CountMembers()
-{
-    Int32 Result = 0;
-
-    for (Int32 C = 0; C < 23; C++)
-    {
-        if (aMembers[C] >= 0)
-            Result++;
-        else
-            break;
-    }
-
-    return Result;
 }
 void CPopulation::ManagePed(CPed *pPed, const CVector &vecCentre)
 {
@@ -986,93 +986,6 @@ void CPopulation::RemoveAllRandomPeds()
     }
 }
 
-void CPopulation::ConvertAllObjectsToDummyObjects()
-{
-    CObject *pObj;
-    int32 i = CPools::GetObjectPool().GetSize();
-
-    while (i--)
-    {
-        pObj = CPools::GetObjectPool().GetSlot(i);
-        if (pObj && pObj->ObjectCreatedBy == RANDOM_OBJECT)
-        {
-            ConvertToDummyObject(pObj);
-        }
-    }
-}
-void CPopulation::ManageObject(CObject *pObj, const CVector &vecCentre)
-{
-    if (pObj->CanBeDeleted())
-    {
-        CVector vecTargetObject = pObj->GetPosition() - vecCentre;
-        float fDistance = vecTargetObject.Magnitude();
-
-        if (pObj->ObjectCreatedBy == TEMP_OBJECT)
-        {
-            if (pObj->GetModelIndex() == MI_ROADWORKBARRIER1 || pObj->GetModelIndex() == MI_ROADBLOCKFUCKEDCAR1 ||
-                pObj->GetModelIndex() == MI_ROADBLOCKFUCKEDCAR2 || pObj->GetModelIndex() == MI_BEACHBALL)
-            {
-                if (fDistance > 120.0f)
-                {
-                    CWorld::Remove(pObj);
-                    delete pObj;
-                }
-            }
-            else if (pObj->GetModelIndex() >= MI_BEACHTOWEL01 && pObj->GetModelIndex() <= MI_BEACHTOWEL04)
-            {
-                if (fDistance > 64.5f || (fDistance > 35.0f && !pObj->GetIsOnScreen()))
-                {
-                    CWorld::Remove(pObj);
-                    delete pObj;
-                }
-            }
-            else
-            {
-                if (fDistance > 54.5f || (fDistance > 25.0f && !pObj->GetIsOnScreen()) ||
-                    CTimer::GetTimeInMilliseconds() > pObj->m_nEndOfLifeTime)
-                {
-                    CWorld::Remove(pObj);
-                    delete pObj;
-                }
-                else if (pObj->GetRwObject())
-                {
-                    if (RwObjectGetType(pObj->GetRwObject()) == rpCLUMP)
-                    {
-                        if (pObj->m_nObjectFlags.bFadeOut)
-                        {
-                            if (CVisibilityPlugins::GetClumpAlpha((RpClump *)pObj->GetRwObject()) == 0 ||
-                                !pObj->IsVisible())
-                            {
-                                CWorld::Remove(pObj);
-                                delete pObj;
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        else
-        {
-            float fResetDist;
-            if (pObj->GetRelatedDummy())
-            {
-                CVector vecResetDist = pObj->GetRelatedDummy()->GetPosition() - vecCentre;
-                fResetDist = vecResetDist.Magnitude();
-            }
-            else
-            {
-                fResetDist = 100000.0f;
-            }
-
-            if (fDistance > FindDummyDistForModel(pObj->GetModelIndex()) &&
-                fResetDist > FindDummyDistForModel(pObj->GetModelIndex()))
-            {
-                ConvertToDummyObject(pObj);
-            }
-        }
-    }
-}
-
 void CPopulation::Update(bool bAddPeds)
 {
     switch (CWeather::WeatherRegion)
@@ -1133,20 +1046,6 @@ void CPopulation::Update(bool bAddPeds)
     }
 }
 
-void CPopulation::ManageDummy(CDummy *pDummy, const CVector &vecCentre)
-{
-    if (pDummy->IsInCurrentArea() &&
-        pDummy->m_nFlags.bIsVisible)
-    {
-        float fDistance = (pDummy->GetPosition() - vecCentre).Magnitude();
-
-        if (fDistance < FindDummyDistForModel(pDummy->GetModelIndex()))
-        {
-            ConvertToRealObject((CDummyObject *)pDummy);
-        }
-    }
-}
-
 void CPopulation::GeneratePedsAtStartOfGame()
 {
     Int16 Tries;
@@ -1170,124 +1069,356 @@ void CPopulation::GeneratePedsAtStartOfGame()
                              10.0f, 50.5f * PedCreationDistMultiplier(), -1, 1);
 }
 
-void CPopulation::ManageAllPopulation()
+CPed *CPopulation::AddPed(ePedType PedType, UInt32 PedOcc, const CVector &vecPosition, bool bGiveDefaultTask)
 {
-    CVector vecCentre = FindPlayerCentreOfWorld(CWorld::PlayerInFocus);
-
-    CObject *pObjHeld = NULL;
-    CTask *pTask = FindPlayerPed(0)->GetPedIntelligence()->GetTaskHold(false);
-    if (pTask && pTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_HOLD_ENTITY)
-    {
-        if (((CTaskSimpleHoldEntity *)pTask)->GetEntityBeingHeld()->GetIsTypeObject())
-            pObjHeld = (CObject *)((CTaskSimpleHoldEntity *)pTask)->GetEntityBeingHeld();
-    }
-
-    CObjectPool &objectPool = CPools::GetObjectPool();
-    int32 i = objectPool.GetSize();
-    while (i--)
-    {
-        CObject *pObject = objectPool.GetSlot(i);
-        if (pObject && pObject != pObjHeld)
-            ManageObject(pObject, vecCentre);
-    }
-
-    CDummyPool &dummyPool = CPools::GetDummyPool();
-    i = dummyPool.GetSize();
-    while (i--)
-    {
-        CDummy *pDummy = dummyPool.GetSlot(i);
-        if (pDummy)
-            ManageDummy(pDummy, vecCentre);
-    }
-}
-
-void CPopulation::ManagePopulation()
-{
-    CVector vecCentre;
-    CVector vecTargetObject, vecResetDist;
-    CVector vecTargetPed;
-    CPedPool &pPedPool = CPools::GetPedPool();
-    CDummyPool &pDummyPool = CPools::GetDummyPool();
-    CObjectPool &pObjPool = CPools::GetObjectPool();
     CPed *pPed;
-    CDummy *pDummy;
-    CObject *pObj;
-    Int32 CurrSlot;
-    Int16 Batch;
-    int32 PoolSize;
+    Int32 RandomInt;
+    eWeaponType weaponType;
 
-    Batch = CTimer::m_FrameCounter & 31;
-
-    vecCentre = FindPlayerCentreOfWorld(CWorld::PlayerInFocus);
-
-    PoolSize = pObjPool.GetSize();
-    for (CurrSlot = PoolSize * Batch / 32; CurrSlot < PoolSize * (Batch + 1) / 32; CurrSlot++)
+    switch (PedType)
     {
-        pObj = pObjPool.GetSlot(CurrSlot);
-        if (pObj)
-            ManageObject(pObj, vecCentre);
-    }
-
-    PoolSize = pDummyPool.GetSize();
-    for (CurrSlot = PoolSize * Batch / 32; CurrSlot < PoolSize * (Batch + 1) / 32; CurrSlot++)
-    {
-        pDummy = pDummyPool.GetSlot(CurrSlot);
-        if (pDummy)
-            ManageDummy(pDummy, vecCentre);
-    }
-
-    CurrSlot = pPedPool.GetSize();
-    while (CurrSlot--)
-    {
-        pPed = pPedPool.GetSlot(CurrSlot);
-        if (pPed)
-            ManagePed(pPed, vecCentre);
-    }
-}
-
-bool CPopulation::TestSafeForRealObject(CDummyObject *pDummy)
-{
-    CColModel &cCol = CModelInfo::GetColModel(pDummy->GetModelIndex());
-    int32 nLeft = MAX((Int32)CMaths::Floor((pDummy->GetPosition().x - cCol.GetBoundRadius()) / 50.0f + 60.0f), 0);
-    int32 nBottom = MAX((Int32)CMaths::Floor((pDummy->GetPosition().y - cCol.GetBoundRadius()) / 50.0f + 60.0f), 0);
-    int32 nRight = MIN((Int32)CMaths::Floor((pDummy->GetPosition().x + cCol.GetBoundRadius()) / 50.0f + 60.0f), 120);
-    int32 nTop = MIN((Int32)CMaths::Floor((pDummy->GetPosition().y + cCol.GetBoundRadius()) / 50.0f + 60.0f), 120);
-
-    CVector centre;
-    float radius = pDummy->GetBoundRadius();
-    pDummy->GetBoundCentre(centre);
-
-    // libGTASA's location list for nNoOfCollisions (DWARF 1121) holds const 0 from line 1122 until ProcessColModels'
-    // result: an initialiser Android's text lacks
-    int32 nNoOfCollisions = 0;
-    static CColPoint aTempColPoints[32];
-
-    for (int32 y = nBottom; y <= nTop; y++)
-    {
-        for (int32 x = nLeft; x <= nRight; x++)
+    case PEDTYPE_CIVMALE:
+    case PEDTYPE_CIVFEMALE:
+        pPed = new CCivilianPed(PedType, PedOcc);
+        if (CCheat::IsCheatActive(CCheat::WEAPONSFORALL_CHEAT) || CCheat::IsCheatActive(CCheat::MAYHEM_CHEAT))
         {
-            // the original's DWARF has the sector as rsector (Population.cpp:1128) and the head on the next line
-            CRepeatSector &rsector = CWorld::GetRepeatSector(x, y);
-            CPtrNode *pNode = rsector.GetOverlapVehiclePtrList().GetHeadPtr();
-            while (pNode)
+            // PC has a case for each remainder and tests the weapon as the gangs' code does, where Android's
+            // default is the pistol
+            switch (CGeneral::GetRandomNumber() % 5)
             {
-                CEntity *pEntity3 = (CEntity *)pNode->GetPtr();
-                pNode = pNode->GetNextPtr();
+            case 0:
+                weaponType = WEAPONTYPE_PISTOL;
+                break;
+            case 1:
+                weaponType = WEAPONTYPE_BASEBALLBAT;
+                break;
+            case 2:
+                weaponType = WEAPONTYPE_SHOTGUN;
+                break;
+            case 3:
+                weaponType = WEAPONTYPE_M4;
+                break;
+            case 4:
+                weaponType = WEAPONTYPE_ROCKETLAUNCHER;
+                break;
+            }
+            if (weaponType)
+            {
+                pPed->GiveDelayedWeapon(weaponType, 25001);
+                pPed->SetCurrentWeapon(CWeaponInfo::GetWeaponInfo(weaponType, 1)->m_nWeaponSlot);
+            }
+        }
+        break;
+    case PEDTYPE_COP:
+        pPed = new CCopPed((eCopType)PedOcc);
+        break;
+    case PEDTYPE_MEDIC:
+        pPed = new CEmergencyPed(PEDTYPE_MEDIC, PedOcc);
+        break;
+    case PEDTYPE_FIRE:
+        pPed = new CEmergencyPed(PEDTYPE_FIRE, PedOcc);
+        break;
+    case PEDTYPE_GANG1:
+    case PEDTYPE_GANG2:
+    case PEDTYPE_GANG3:
+    case PEDTYPE_GANG4:
+    case PEDTYPE_GANG5:
+    case PEDTYPE_GANG6:
+    case PEDTYPE_GANG7:
+    case PEDTYPE_GANG8:
+    case PEDTYPE_GANG9:
+    case PEDTYPE_GANG10:
+    {
+        pPed = new CCivilianPed(PedType, PedOcc);
+        if (CCheat::IsCheatActive(CCheat::NINJA_CHEAT) && PedType == PEDTYPE_GANG7)
+        {
+            weaponType = (eWeaponType)8;
+        }
+        else
+        {
+            if (CGeneral::GetRandomNumberInRange(0, 100) >= 33)
+                break;
 
-                if (pEntity3->GetScanCode() != CWorld::GetCurrentScanCode() && pEntity3->GetIsTouching(centre, radius))
+            RandomInt = CGeneral::GetRandomNumberInRange(0, 100);
+            if (CGangs::Gang[PedType - PEDTYPE_GANG1].ThirdWeapon)
+            {
+                if (RandomInt < 33)
+                    weaponType = CGangs::Gang[PedType - PEDTYPE_GANG1].FirstWeapon;
+                else if (RandomInt < 66)
+                    weaponType = CGangs::Gang[PedType - PEDTYPE_GANG1].SecondWeapon;
+                else
+                    weaponType = CGangs::Gang[PedType - PEDTYPE_GANG1].ThirdWeapon;
+            }
+            else if (CGangs::Gang[PedType - PEDTYPE_GANG1].SecondWeapon)
+            {
+                if (RandomInt < 50)
+                    weaponType = CGangs::Gang[PedType - PEDTYPE_GANG1].FirstWeapon;
+                else
+                    weaponType = CGangs::Gang[PedType - PEDTYPE_GANG1].SecondWeapon;
+            }
+            else
+            {
+                weaponType = CGangs::Gang[PedType - PEDTYPE_GANG1].FirstWeapon;
+            }
+        }
+
+        if (weaponType)
+        {
+            pPed->GiveDelayedWeapon(weaponType, 25001);
+            pPed->SetCurrentWeapon(CWeaponInfo::GetWeaponInfo(weaponType, 1)->m_nWeaponSlot);
+        }
+        break;
+    }
+    case PEDTYPE_DEALER:
+    case PEDTYPE_CRIMINAL:
+    case PEDTYPE_PROSTITUTE:
+    case PEDTYPE_SPECIAL:
+    case PEDTYPE_MISSION1:
+    case PEDTYPE_MISSION2:
+    case PEDTYPE_MISSION3:
+    case PEDTYPE_MISSION4:
+    case PEDTYPE_MISSION5:
+    case PEDTYPE_MISSION6:
+    case PEDTYPE_MISSION7:
+    case PEDTYPE_MISSION8:
+        pPed = new CCivilianPed(PedType, PedOcc);
+        break;
+    }
+
+    pPed->SetPosition(vecPosition);
+    pPed->SetOrientation(0.0f, 0.0f, 0.0f);
+    CWorld::Add(pPed);
+
+    if (bGiveDefaultTask)
+    {
+        if (pPed->GetPedType() == PEDTYPE_COP)
+        {
+            pPed->GetPedIntelligence()->AddTaskPrimary(
+                new CTaskComplexWanderCop(4, CGeneral::GetRandomNumberInRange(0, 8)), false);
+            pPed->GetPedIntelligence()->AddTaskDefault(new CTaskSimpleStandStill(0, true, false, 8.0f), false);
+        }
+        else
+        {
+            pPed->GetPedIntelligence()->AddTaskDefault(CTaskComplexWander::GetWanderTaskByPedType(*pPed), false);
+        }
+
+        if (CCheat::IsCheatActive(CCheat::LOVECONQUERSALL_CHEAT) && PedType == PEDTYPE_PROSTITUTE)
+        {
+            CEventSexyPed event(FindPlayerPed());
+            event.SetResponseTaskType(CTaskTypes::TASK_COMPLEX_GANG_HASSLE_PED);
+            pPed->GetPedIntelligence()->AddEvent(event, false);
+            eWeaponType sexToy = (eWeaponType)CGeneral::GetRandomNumberInRange(10, 14);
+            pPed->GiveDelayedWeapon(sexToy, 0);
+            pPed->SetCurrentWeapon(sexToy);
+        }
+
+        if (CCheat::IsCheatActive(CCheat::MAYHEM_CHEAT))
+        {
+            CPed *pClosest = NULL;
+            float closestDist;
+
+            CPedPool &pool = CPools::GetPedPool();
+            CPed *pTestPed;
+            int i;
+            CVector dir;
+            float dist;
+            i = pool.GetSize();
+            while (i--)
+            {
+                pTestPed = pool.GetSlot(i);
+                if (pTestPed && pTestPed != pPed)
                 {
-                    pEntity3->SetScanCode(CWorld::GetCurrentScanCode());
-                    nNoOfCollisions =
-                        CCollision::ProcessColModels(pDummy->GetMatrix(), cCol, pEntity3->GetMatrix(),
-                                                     pEntity3->GetColModel(), aTempColPoints, NULL, NULL, false);
-                    if (nNoOfCollisions > 0)
-                        return false;
+                    dir = pPed->GetPosition() - pTestPed->GetPosition();
+                    dist = dir.MagnitudeSqr();
+                    if (!pClosest || dist < closestDist)
+                    {
+                        closestDist = dist;
+                        pClosest = pTestPed;
+                    }
                 }
+            }
+
+            if (pClosest)
+            {
+                CEventAcquaintancePedHate eventHate(pClosest);
+                eventHate.SetResponseTaskType(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT);
+                pPed->GetPedIntelligence()->AddEvent(eventHate, false);
             }
         }
     }
 
-    return true;
+    return pPed;
+}
+
+// AddToPopulation inlines it, which cl 13 does at this size (cost78=1190, turned down before scoring) only for a
+// __forceinline, and still emits this out-of-line copy that nothing calls, as the original has (613d60)
+// __forceinline is the original's: cl 13 refuses any callee above a hard-coded cost of 450 before scoring it (C2's
+// cmp esi, 1C2h at 10771718), and only __forceinline's site flag skips that check, so the exe's inlined copy proves
+// the keyword (docs/symptoms/2026-11-20-2324-*; maintainer, 2026-11-20, #2536)
+__forceinline
+void CPopulation::PlaceCouple(const ePedType malePedType, const Int32 iMaleOccupation, const ePedType femalePedType,
+                              const Int32 iFemaleOccupation, const CVector vManPos)
+{
+    // an early return, not Android's `if (couple) { ... }`: libGTASA's DWARF has fRadius, bFoundGround, fGroundZ, z,
+    // pManPed and pWomanPed at function level, outside any block (#2958); the rows' odd columns here (4325:9, 4333:8,
+    // 4335:13) are mixed whitespace, as the depth-1 rows (4343:5, 4361:18, 4362:5, 4368:2) show
+    if (malePedType != PEDTYPE_CIVMALE || femalePedType != PEDTYPE_CIVFEMALE)
+        return;
+
+    if (CGameLogic::LaRiotsActiveHere())
+        return;
+
+    const float fRadius = 1.5f;
+    if (TheCamera.IsSphereVisible(vManPos, fRadius))
+    {
+        if ((vManPos - FindPlayerPed()->GetPosition()).Magnitude2D() < 42.5f * PedCreationDistMultiplier())
+            return;
+    }
+
+    if (!CPedPlacement::IsPositionClearForPed(vManPos, CModelInfo::GetColModel(iMaleOccupation).GetBoundRadius(), -1,
+                                              NULL, true, true, true))
+        return;
+
+    bool bFoundGround;
+    const float fGroundZ =
+        1.0f + CWorld::FindGroundZFor3DCoord(vManPos.x, vManPos.y, vManPos.z + 1.0f, &bFoundGround, NULL);
+    if (!bFoundGround)
+        return;
+
+    const float z = MAX(vManPos.z, fGroundZ);
+
+    if (!CModelInfo::GetModelInfo(iMaleOccupation)->GetRwObject())
+        return;
+
+    CPed *pManPed = AddPed(malePedType, iMaleOccupation, CVector(vManPos.x, vManPos.y, z), true);
+    if (!pManPed)
+        return;
+
+    CVisibilityPlugins::SetClumpAlpha((RpClump *)pManPed->GetRwObject(), 0);
+
+    if (!CModelInfo::GetModelInfo(iFemaleOccupation)->GetRwObject())
+        return;
+
+    CPed *pWomanPed = AddPed(femalePedType, iFemaleOccupation, CVector(vManPos.x, vManPos.y, z), true);
+    if (!pWomanPed)
+        return;
+
+    {
+        const CVector2D &vOffset2D = CTaskComplexFollowLeaderInFormation::ms_offsets.GetOffSet(1, 0);
+
+        float fWomanWalkSpeed = pWomanPed->GetWalkAnimSpeed();
+        float fManWalkSpeed = pManPed->GetWalkAnimSpeed();
+        if (fWomanWalkSpeed < 0.75f || fManWalkSpeed < 0.75f ||
+            CMaths::Abs(fWomanWalkSpeed - fManWalkSpeed) > 0.45f)
+            return;
+
+        if (fWomanWalkSpeed > fManWalkSpeed)
+        {
+            pManPed->GetPedIntelligence()->AddTaskPrimary(
+                new CTaskComplexBeInCouple(pWomanPed, false, true, true, 10.0f), false);
+            pWomanPed->GetPedIntelligence()->AddTaskPrimary(
+                new CTaskComplexBeInCouple(pManPed, true, true, true, 10.0f), false);
+        }
+        else
+        {
+            pWomanPed->GetPedIntelligence()->AddTaskPrimary(
+                new CTaskComplexBeInCouple(pManPed, false, true, true, 10.0f), false);
+            pManPed->GetPedIntelligence()->AddTaskPrimary(
+                new CTaskComplexBeInCouple(pWomanPed, true, true, true, 10.0f), false);
+        }
+
+        CVector vWomanPos = pManPed->GetPosition() + CVector(vOffset2D.x, vOffset2D.y, 0.0f);
+        bool bFoundGround;
+        const float fGroundZ =
+            1.0f + CWorld::FindGroundZFor3DCoord(vWomanPos.x, vWomanPos.y, vWomanPos.z + 1.0f, &bFoundGround, NULL);
+        // PC tests for no ground first
+        if (!bFoundGround)
+        {
+            RemovePed(pManPed);
+            RemovePed(pWomanPed);
+            return;
+        }
+
+        {
+            const float z = MAX(vWomanPos.z, fGroundZ);
+            pWomanPed->SetPosition(vWomanPos.x, vWomanPos.y, z);
+
+            CEntity *pHitObjects[3] = {NULL, NULL, NULL};
+            CPedPlacement::IsPositionClearForPed(vWomanPos,
+                                                 CModelInfo::GetColModel(iFemaleOccupation).GetBoundRadius(), 3,
+                                                 pHitObjects, true, true, true);
+            int k;
+            for (k = 0; k < 3; k++)
+            {
+                CEntity *pHitEntity = pHitObjects[k];
+                if (pHitEntity && pHitEntity != pManPed && pHitEntity != pWomanPed)
+                {
+                    RemovePed(pManPed);
+                    RemovePed(pWomanPed);
+                    return;
+                }
+            }
+
+            CVisibilityPlugins::SetClumpAlpha((RpClump *)pWomanPed->GetRwObject(), 0);
+        }
+    }
+}
+
+CPed *CPopulation::AddDeadPedInFrontOfCar(const CVector &vPedPos, CVehicle *pVehicle)
+{
+    const float fRadius = 2.0f;
+    if (TheCamera.IsSphereVisible(vPedPos, fRadius))
+    {
+        if ((vPedPos - FindPlayerPed()->GetPosition()).Magnitude2D() < 42.5f * PedCreationDistMultiplier())
+            return NULL;
+    }
+
+    bool bFoundGround;
+    const float fGroundZ =
+        1.0f + CWorld::FindGroundZFor3DCoord(vPedPos.x, vPedPos.y, vPedPos.z + 1.0f, &bFoundGround, NULL);
+    if (!bFoundGround)
+        return NULL;
+
+    const float z = MAX(vPedPos.z, fGroundZ);
+
+    const int iOccupation = 7;
+    if (!CModelInfo::GetModelInfo(iOccupation)->GetRwObject())
+        return NULL;
+
+    CPed *pPed = AddPed(PEDTYPE_CIVMALE, iOccupation, CVector(vPedPos.x, vPedPos.y, z), false);
+    CTask *pTask =
+        new CTaskComplexDie(WEAPONTYPE_UNARMED, ANIM_STD_PED, (AnimationId)15, 4.0f, 0.0f, false, false, 0, false);
+    CEventScriptCommand event(TASK_PRIORITY_DEFAULT, pTask, false);
+    pPed->GetPedIntelligence()->AddEvent(event, false);
+    pPed->m_MoneyCarried = 0;
+    pPed->m_nPedFlags.bDeadPedInFrontOfCar = true;
+    pPed->m_pMyAccidentVehicle = pVehicle;
+    REGISTER_REFERENCE(pVehicle, (CEntity **)&pPed->m_pMyAccidentVehicle);
+
+    CEntity *pCollidingObjects[3] = {NULL, NULL, NULL};
+    if (!CPedPlacement::IsPositionClearForPed(vPedPos, fRadius, 3, pCollidingObjects, true, true, true))
+    {
+        for (int i = 0; i < 3; i++)
+        {
+            CEntity *pHit = pCollidingObjects[i];
+            if (pHit && pHit != pVehicle && pHit != pPed)
+            {
+                RemovePed(pPed);
+                return NULL;
+            }
+        }
+    }
+
+    CColPoint colPoints[32];
+    if (CCollision::ProcessColModels(pVehicle->GetMatrix(), pVehicle->GetColModel(), pPed->GetMatrix(),
+                                     CModelInfo::GetColModel(pPed->GetModelIndex()), colPoints, NULL, NULL, false))
+    {
+        RemovePed(pPed);
+        return NULL;
+    }
+
+    CVisibilityPlugins::SetClumpAlpha((RpClump *)pPed->GetRwObject(), 0);
+    return pPed;
 }
 
 // The end is `if (!flag) return 7;` followed by code that returns -1 on both paths. cl 13's if-conversion stage 1
@@ -1600,6 +1731,118 @@ void CPopulation::CreateWaitingCoppers(CVector SpawnCoors, float SpawnOrientatio
     }
 }
 
+CPed *CPopulation::AddPedInCar(CVehicle *pVehicle, bool bDriver, Int32 CarRating, int32 seat_num, bool bMustBeMale,
+                               bool bCriminal)
+{
+    ePedType NewPedType;
+    Int32 NewPedOccupation;
+    bool assumePedIsAvailable = true;
+    CVector vecDriverPosition;
+    int32 defaultPed = 7;
+    int door = -1;
+    CVector posn = FindPlayerCoors();
+
+    vecDriverPosition = pVehicle->GetPosition();
+
+    Int32 DriverMI = FindSpecificDriverModelForCar_ToUse(pVehicle->GetModelIndex());
+
+    if (bDriver && DriverMI >= 0 && CStreaming::HasModelLoaded(DriverMI))
+    {
+        NewPedOccupation = DriverMI;
+        NewPedType = ((CPedModelInfo *)CModelInfo::GetModelInfo(DriverMI))->GetDefaultPedType();
+    }
+    else
+    {
+        // the DWARF has no enum for the vehicle model IDs: these are the IDE files' (Core/ModelIds.h)
+        switch (pVehicle->GetModelIndex())
+        {
+        case MODEL_PREDATOR:
+        case MODEL_POLMAV:
+        case MODEL_COPCARLA:
+        case MODEL_COPCARSF:
+        case MODEL_COPCARVG:
+        case MODEL_COPCARRU:
+            NewPedType = PEDTYPE_COP;
+            NewPedOccupation = COPTYPE_NORMAL;
+            break;
+        // the copbike's case comes first: the case blocks follow the cop types' order
+        case MODEL_COPBIKE:
+            NewPedType = PEDTYPE_COP;
+            NewPedOccupation = COPTYPE_MOTORCYCLE;
+            break;
+        case MODEL_ENFORCER:
+            NewPedType = PEDTYPE_COP;
+            NewPedOccupation = COPTYPE_SWAT;
+            break;
+        case MODEL_FBIRANCH:
+            NewPedType = PEDTYPE_COP;
+            NewPedOccupation = COPTYPE_FBI;
+            break;
+        case MODEL_RHINO:
+        case MODEL_BARRACKS:
+            NewPedType = PEDTYPE_COP;
+            NewPedOccupation = COPTYPE_ARMY;
+            break;
+        case MODEL_AMBULAN:
+            NewPedType = PEDTYPE_MEDIC;
+            NewPedOccupation = CStreaming::GetDefaultMedicModel();
+            break;
+        case MODEL_FIRETRUK:
+            NewPedType = PEDTYPE_FIRE;
+            NewPedOccupation = CStreaming::GetDefaultFiremanModel();
+            break;
+        case MODEL_STREAKC:
+            NewPedOccupation = ChooseCivilianOccupation(false, false, -1, -1, -1, false, true, false, NULL);
+            if (NewPedOccupation == -1)
+                NewPedOccupation = defaultPed;
+            NewPedType = ((CPedModelInfo *)CModelInfo::GetModelInfo(NewPedOccupation))->GetDefaultPedType();
+            break;
+        default:
+            assumePedIsAvailable = false;
+            if (CarRating >= 14 && CarRating <= 23)
+            {
+                NewPedType = (ePedType)(CarRating - 7);
+                NewPedOccupation = ChooseGangOccupation(CarRating - 14);
+            }
+            else
+            {
+                NewPedOccupation = ChooseCivilianOccupationForVehicle(bMustBeMale, pVehicle);
+                if (NewPedOccupation < 0)
+                    NewPedOccupation = defaultPed;
+                NewPedType = ((CPedModelInfo *)CModelInfo::GetModelInfo(NewPedOccupation))->GetDefaultPedType();
+            }
+            break;
+        }
+    }
+
+    if (NewPedOccupation < 0)
+        NewPedOccupation = defaultPed;
+
+    if (!assumePedIsAvailable && !CModelInfo::GetModelInfo(NewPedOccupation)->GetRwObject())
+    {
+        NewPedOccupation = defaultPed;
+        NewPedType = ((CPedModelInfo *)CModelInfo::GetModelInfo(NewPedOccupation))->GetDefaultPedType();
+    }
+
+    CPed *pPed = AddPed(NewPedType, NewPedOccupation, vecDriverPosition, false);
+
+    if (seat_num < 0)
+        door = 0;
+    else
+        door = CCarEnterExit::ComputeTargetDoorToEnterAsPassenger(*pVehicle, seat_num);
+
+    CCarEnterExit::SetPedInCarDirect(pPed, pVehicle, door, bDriver);
+
+    if (bCriminal)
+    {
+        UpdatePedCount(pPed, 1);
+        pPed->SetPedType(PEDTYPE_CRIMINAL);
+        UpdatePedCount(pPed, 0);
+    }
+
+    return pPed;
+}
+
 void CPopulation::PlaceMallPedsAsStationaryGroup(const CVector &vCentrePos, const Int32 iPedGroup)
 {
     if (CGame::currArea != AREA_MALL)
@@ -1610,6 +1853,58 @@ void CPopulation::PlaceMallPedsAsStationaryGroup(const CVector &vCentrePos, cons
     const int iGangSize = CPedGroupPlacer::ComputeRandomisedGangSize();
     CPedGroupPlacer groupPlacer;
     groupPlacer.PlaceGroup(pedType, iGangSize, vCentrePos, 2);
+}
+
+// PC has FromSubtract where Android has `effectPos - pPed->GetPosition()`, which subtracts y before x
+bool8 CPopulation::AddPedAtAttractor(int32 pedModelIndex, C2dEffect *pEffect, CVector effectPos, CEntity *pEntity,
+                                     int32 decisionMaker)
+{
+    CPed *pClosestPed = NULL;
+    float fClosest2 = FLT_MAX;
+    CPedPool &pool = CPools::GetPedPool();
+    CPed *pPed;
+    int32 i = pool.GetSize();
+    while (i--)
+    {
+        pPed = pool.GetSlot(i);
+        if (pPed)
+        {
+            CVector vDiff;
+            vDiff.FromSubtract(effectPos, pPed->GetPosition());
+            vDiff.z = 0.0f;
+            const float f2 = vDiff.MagnitudeSqr();
+            if (f2 < fClosest2)
+                fClosest2 = f2;
+        }
+    }
+
+    if (fClosest2 > 0.35f * 0.35f)
+    {
+        if (GetPedAttractorManager()->HasQueueTailArrivedAtSlot(pEffect, pEntity))
+        {
+            ePedType pedType = ((CPedModelInfo *)CModelInfo::GetModelInfo(pedModelIndex))->GetDefaultPedType();
+            CPed *pPed = AddPed(pedType, pedModelIndex, effectPos, false);
+            if (pPed)
+            {
+                pPed->SetCharCreatedBy(RANDOM_CHAR);
+                if (decisionMaker == -1)
+                    decisionMaker = 2;
+                pPed->GetPedIntelligence()->SetPedDecisionMakerType(decisionMaker);
+                pPed->GetPedIntelligence()->AddTaskDefault(CTaskComplexWander::GetWanderTaskByPedType(*pPed), false);
+                CPedAttractorPedPlacer::PlacePedAtEffect(*pEffect, pEntity, pPed, 0.02f);
+                pPed->m_nPedFlags.bUseAttractorInstantly = true;
+
+                CEventAttractor event(pEffect, pEntity, true);
+                event.SetResponseTaskType(CTaskTypes::TASK_COMPLEX_USE_EFFECT);
+                pPed->GetPedIntelligence()->AddEvent(event, false);
+                pPed->GetPedIntelligence()->ProcessEventHandler();
+                pPed->GetPedIntelligence()->Process();
+                return true;
+            }
+        }
+    }
+
+    return false;
 }
 
 float CPopulation::FindDistanceToNearestPedOfType(ePedType PedType, CVector TestCoors)
@@ -1768,6 +2063,51 @@ bool CPopulation::TestRoomForDummyObject(CObject *pObject)
     return true;
 }
 
+bool CPopulation::TestSafeForRealObject(CDummyObject *pDummy)
+{
+    CColModel &cCol = CModelInfo::GetColModel(pDummy->GetModelIndex());
+    int32 nLeft = MAX((Int32)CMaths::Floor((pDummy->GetPosition().x - cCol.GetBoundRadius()) / 50.0f + 60.0f), 0);
+    int32 nBottom = MAX((Int32)CMaths::Floor((pDummy->GetPosition().y - cCol.GetBoundRadius()) / 50.0f + 60.0f), 0);
+    int32 nRight = MIN((Int32)CMaths::Floor((pDummy->GetPosition().x + cCol.GetBoundRadius()) / 50.0f + 60.0f), 120);
+    int32 nTop = MIN((Int32)CMaths::Floor((pDummy->GetPosition().y + cCol.GetBoundRadius()) / 50.0f + 60.0f), 120);
+
+    CVector centre;
+    float radius = pDummy->GetBoundRadius();
+    pDummy->GetBoundCentre(centre);
+
+    // libGTASA's location list for nNoOfCollisions (DWARF 1121) holds const 0 from line 1122 until ProcessColModels'
+    // result: an initialiser Android's text lacks
+    int32 nNoOfCollisions = 0;
+    static CColPoint aTempColPoints[32];
+
+    for (int32 y = nBottom; y <= nTop; y++)
+    {
+        for (int32 x = nLeft; x <= nRight; x++)
+        {
+            // the original's DWARF has the sector as rsector (Population.cpp:1128) and the head on the next line
+            CRepeatSector &rsector = CWorld::GetRepeatSector(x, y);
+            CPtrNode *pNode = rsector.GetOverlapVehiclePtrList().GetHeadPtr();
+            while (pNode)
+            {
+                CEntity *pEntity3 = (CEntity *)pNode->GetPtr();
+                pNode = pNode->GetNextPtr();
+
+                if (pEntity3->GetScanCode() != CWorld::GetCurrentScanCode() && pEntity3->GetIsTouching(centre, radius))
+                {
+                    pEntity3->SetScanCode(CWorld::GetCurrentScanCode());
+                    nNoOfCollisions =
+                        CCollision::ProcessColModels(pDummy->GetMatrix(), cCol, pEntity3->GetMatrix(),
+                                                     pEntity3->GetColModel(), aTempColPoints, NULL, NULL, false);
+                    if (nNoOfCollisions > 0)
+                        return false;
+                }
+            }
+        }
+    }
+
+    return true;
+}
+
 Int32 CPopulation::GeneratePedsAtAttractors(CVector Coors, float minRad, float maxRad, float minRadClose,
                                             float maxRadClose, int32 decisionMaker, Int32 NumToCreate)
 {
@@ -1861,57 +2201,166 @@ Int32 CPopulation::GeneratePedsAtAttractors(CVector Coors, float minRad, float m
 
     return PedsCreated;
 }
-
-// PC has FromSubtract where Android has `effectPos - pPed->GetPosition()`, which subtracts y before x
-bool8 CPopulation::AddPedAtAttractor(int32 pedModelIndex, C2dEffect *pEffect, CVector effectPos, CEntity *pEntity,
-                                     int32 decisionMaker)
+void CPopulation::ManageObject(CObject *pObj, const CVector &vecCentre)
 {
-    CPed *pClosestPed = NULL;
-    float fClosest2 = FLT_MAX;
-    CPedPool &pool = CPools::GetPedPool();
-    CPed *pPed;
-    int32 i = pool.GetSize();
-    while (i--)
+    if (pObj->CanBeDeleted())
     {
-        pPed = pool.GetSlot(i);
-        if (pPed)
-        {
-            CVector vDiff;
-            vDiff.FromSubtract(effectPos, pPed->GetPosition());
-            vDiff.z = 0.0f;
-            const float f2 = vDiff.MagnitudeSqr();
-            if (f2 < fClosest2)
-                fClosest2 = f2;
-        }
-    }
+        CVector vecTargetObject = pObj->GetPosition() - vecCentre;
+        float fDistance = vecTargetObject.Magnitude();
 
-    if (fClosest2 > 0.35f * 0.35f)
-    {
-        if (GetPedAttractorManager()->HasQueueTailArrivedAtSlot(pEffect, pEntity))
+        if (pObj->ObjectCreatedBy == TEMP_OBJECT)
         {
-            ePedType pedType = ((CPedModelInfo *)CModelInfo::GetModelInfo(pedModelIndex))->GetDefaultPedType();
-            CPed *pPed = AddPed(pedType, pedModelIndex, effectPos, false);
-            if (pPed)
+            if (pObj->GetModelIndex() == MI_ROADWORKBARRIER1 || pObj->GetModelIndex() == MI_ROADBLOCKFUCKEDCAR1 ||
+                pObj->GetModelIndex() == MI_ROADBLOCKFUCKEDCAR2 || pObj->GetModelIndex() == MI_BEACHBALL)
             {
-                pPed->SetCharCreatedBy(RANDOM_CHAR);
-                if (decisionMaker == -1)
-                    decisionMaker = 2;
-                pPed->GetPedIntelligence()->SetPedDecisionMakerType(decisionMaker);
-                pPed->GetPedIntelligence()->AddTaskDefault(CTaskComplexWander::GetWanderTaskByPedType(*pPed), false);
-                CPedAttractorPedPlacer::PlacePedAtEffect(*pEffect, pEntity, pPed, 0.02f);
-                pPed->m_nPedFlags.bUseAttractorInstantly = true;
+                if (fDistance > 120.0f)
+                {
+                    CWorld::Remove(pObj);
+                    delete pObj;
+                }
+            }
+            else if (pObj->GetModelIndex() >= MI_BEACHTOWEL01 && pObj->GetModelIndex() <= MI_BEACHTOWEL04)
+            {
+                if (fDistance > 64.5f || (fDistance > 35.0f && !pObj->GetIsOnScreen()))
+                {
+                    CWorld::Remove(pObj);
+                    delete pObj;
+                }
+            }
+            else
+            {
+                if (fDistance > 54.5f || (fDistance > 25.0f && !pObj->GetIsOnScreen()) ||
+                    CTimer::GetTimeInMilliseconds() > pObj->m_nEndOfLifeTime)
+                {
+                    CWorld::Remove(pObj);
+                    delete pObj;
+                }
+                else if (pObj->GetRwObject())
+                {
+                    if (RwObjectGetType(pObj->GetRwObject()) == rpCLUMP)
+                    {
+                        if (pObj->m_nObjectFlags.bFadeOut)
+                        {
+                            if (CVisibilityPlugins::GetClumpAlpha((RpClump *)pObj->GetRwObject()) == 0 ||
+                                !pObj->IsVisible())
+                            {
+                                CWorld::Remove(pObj);
+                                delete pObj;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        else
+        {
+            float fResetDist;
+            if (pObj->GetRelatedDummy())
+            {
+                CVector vecResetDist = pObj->GetRelatedDummy()->GetPosition() - vecCentre;
+                fResetDist = vecResetDist.Magnitude();
+            }
+            else
+            {
+                fResetDist = 100000.0f;
+            }
 
-                CEventAttractor event(pEffect, pEntity, true);
-                event.SetResponseTaskType(CTaskTypes::TASK_COMPLEX_USE_EFFECT);
-                pPed->GetPedIntelligence()->AddEvent(event, false);
-                pPed->GetPedIntelligence()->ProcessEventHandler();
-                pPed->GetPedIntelligence()->Process();
-                return true;
+            if (fDistance > FindDummyDistForModel(pObj->GetModelIndex()) &&
+                fResetDist > FindDummyDistForModel(pObj->GetModelIndex()))
+            {
+                ConvertToDummyObject(pObj);
             }
         }
     }
+}
 
-    return false;
+void CPopulation::ManageDummy(CDummy *pDummy, const CVector &vecCentre)
+{
+    if (pDummy->IsInCurrentArea() &&
+        pDummy->m_nFlags.bIsVisible)
+    {
+        float fDistance = (pDummy->GetPosition() - vecCentre).Magnitude();
+
+        if (fDistance < FindDummyDistForModel(pDummy->GetModelIndex()))
+        {
+            ConvertToRealObject((CDummyObject *)pDummy);
+        }
+    }
+}
+
+void CPopulation::ManageAllPopulation()
+{
+    CVector vecCentre = FindPlayerCentreOfWorld(CWorld::PlayerInFocus);
+
+    CObject *pObjHeld = NULL;
+    CTask *pTask = FindPlayerPed(0)->GetPedIntelligence()->GetTaskHold(false);
+    if (pTask && pTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_HOLD_ENTITY)
+    {
+        if (((CTaskSimpleHoldEntity *)pTask)->GetEntityBeingHeld()->GetIsTypeObject())
+            pObjHeld = (CObject *)((CTaskSimpleHoldEntity *)pTask)->GetEntityBeingHeld();
+    }
+
+    CObjectPool &objectPool = CPools::GetObjectPool();
+    int32 i = objectPool.GetSize();
+    while (i--)
+    {
+        CObject *pObject = objectPool.GetSlot(i);
+        if (pObject && pObject != pObjHeld)
+            ManageObject(pObject, vecCentre);
+    }
+
+    CDummyPool &dummyPool = CPools::GetDummyPool();
+    i = dummyPool.GetSize();
+    while (i--)
+    {
+        CDummy *pDummy = dummyPool.GetSlot(i);
+        if (pDummy)
+            ManageDummy(pDummy, vecCentre);
+    }
+}
+
+void CPopulation::ManagePopulation()
+{
+    CVector vecCentre;
+    CVector vecTargetObject, vecResetDist;
+    CVector vecTargetPed;
+    CPedPool &pPedPool = CPools::GetPedPool();
+    CDummyPool &pDummyPool = CPools::GetDummyPool();
+    CObjectPool &pObjPool = CPools::GetObjectPool();
+    CPed *pPed;
+    CDummy *pDummy;
+    CObject *pObj;
+    Int32 CurrSlot;
+    Int16 Batch;
+    int32 PoolSize;
+
+    Batch = CTimer::m_FrameCounter & 31;
+
+    vecCentre = FindPlayerCentreOfWorld(CWorld::PlayerInFocus);
+
+    PoolSize = pObjPool.GetSize();
+    for (CurrSlot = PoolSize * Batch / 32; CurrSlot < PoolSize * (Batch + 1) / 32; CurrSlot++)
+    {
+        pObj = pObjPool.GetSlot(CurrSlot);
+        if (pObj)
+            ManageObject(pObj, vecCentre);
+    }
+
+    PoolSize = pDummyPool.GetSize();
+    for (CurrSlot = PoolSize * Batch / 32; CurrSlot < PoolSize * (Batch + 1) / 32; CurrSlot++)
+    {
+        pDummy = pDummyPool.GetSlot(CurrSlot);
+        if (pDummy)
+            ManageDummy(pDummy, vecCentre);
+    }
+
+    CurrSlot = pPedPool.GetSize();
+    while (CurrSlot--)
+    {
+        pPed = pPedPool.GetSlot(CurrSlot);
+        if (pPed)
+            ManagePed(pPed, vecCentre);
+    }
 }
 
 void CPopulation::RemovePedsIfThePoolGetsFull()
@@ -1952,6 +2401,21 @@ void CPopulation::RemovePedsIfThePoolGetsFull()
                 CWorld::Remove(pNearestPed);
                 delete pNearestPed;
             }
+        }
+    }
+}
+
+void CPopulation::ConvertAllObjectsToDummyObjects()
+{
+    CObject *pObj;
+    int32 i = CPools::GetObjectPool().GetSize();
+
+    while (i--)
+    {
+        pObj = CPools::GetObjectPool().GetSlot(i);
+        if (pObj && pObj->ObjectCreatedBy == RANDOM_OBJECT)
+        {
+            ConvertToDummyObject(pObj);
         }
     }
 }
@@ -2023,470 +2487,6 @@ void CPopulation::PopulateInterior(Int32 NumPeds, CVector Coors)
             }
         }
     }
-}
-
-CPed *CPopulation::AddPed(ePedType PedType, UInt32 PedOcc, const CVector &vecPosition, bool bGiveDefaultTask)
-{
-    CPed *pPed;
-    Int32 RandomInt;
-    eWeaponType weaponType;
-
-    switch (PedType)
-    {
-    case PEDTYPE_CIVMALE:
-    case PEDTYPE_CIVFEMALE:
-        pPed = new CCivilianPed(PedType, PedOcc);
-        if (CCheat::IsCheatActive(CCheat::WEAPONSFORALL_CHEAT) || CCheat::IsCheatActive(CCheat::MAYHEM_CHEAT))
-        {
-            // PC has a case for each remainder and tests the weapon as the gangs' code does, where Android's
-            // default is the pistol
-            switch (CGeneral::GetRandomNumber() % 5)
-            {
-            case 0:
-                weaponType = WEAPONTYPE_PISTOL;
-                break;
-            case 1:
-                weaponType = WEAPONTYPE_BASEBALLBAT;
-                break;
-            case 2:
-                weaponType = WEAPONTYPE_SHOTGUN;
-                break;
-            case 3:
-                weaponType = WEAPONTYPE_M4;
-                break;
-            case 4:
-                weaponType = WEAPONTYPE_ROCKETLAUNCHER;
-                break;
-            }
-            if (weaponType)
-            {
-                pPed->GiveDelayedWeapon(weaponType, 25001);
-                pPed->SetCurrentWeapon(CWeaponInfo::GetWeaponInfo(weaponType, 1)->m_nWeaponSlot);
-            }
-        }
-        break;
-    case PEDTYPE_COP:
-        pPed = new CCopPed((eCopType)PedOcc);
-        break;
-    case PEDTYPE_MEDIC:
-        pPed = new CEmergencyPed(PEDTYPE_MEDIC, PedOcc);
-        break;
-    case PEDTYPE_FIRE:
-        pPed = new CEmergencyPed(PEDTYPE_FIRE, PedOcc);
-        break;
-    case PEDTYPE_GANG1:
-    case PEDTYPE_GANG2:
-    case PEDTYPE_GANG3:
-    case PEDTYPE_GANG4:
-    case PEDTYPE_GANG5:
-    case PEDTYPE_GANG6:
-    case PEDTYPE_GANG7:
-    case PEDTYPE_GANG8:
-    case PEDTYPE_GANG9:
-    case PEDTYPE_GANG10:
-    {
-        pPed = new CCivilianPed(PedType, PedOcc);
-        if (CCheat::IsCheatActive(CCheat::NINJA_CHEAT) && PedType == PEDTYPE_GANG7)
-        {
-            weaponType = (eWeaponType)8;
-        }
-        else
-        {
-            if (CGeneral::GetRandomNumberInRange(0, 100) >= 33)
-                break;
-
-            RandomInt = CGeneral::GetRandomNumberInRange(0, 100);
-            if (CGangs::Gang[PedType - PEDTYPE_GANG1].ThirdWeapon)
-            {
-                if (RandomInt < 33)
-                    weaponType = CGangs::Gang[PedType - PEDTYPE_GANG1].FirstWeapon;
-                else if (RandomInt < 66)
-                    weaponType = CGangs::Gang[PedType - PEDTYPE_GANG1].SecondWeapon;
-                else
-                    weaponType = CGangs::Gang[PedType - PEDTYPE_GANG1].ThirdWeapon;
-            }
-            else if (CGangs::Gang[PedType - PEDTYPE_GANG1].SecondWeapon)
-            {
-                if (RandomInt < 50)
-                    weaponType = CGangs::Gang[PedType - PEDTYPE_GANG1].FirstWeapon;
-                else
-                    weaponType = CGangs::Gang[PedType - PEDTYPE_GANG1].SecondWeapon;
-            }
-            else
-            {
-                weaponType = CGangs::Gang[PedType - PEDTYPE_GANG1].FirstWeapon;
-            }
-        }
-
-        if (weaponType)
-        {
-            pPed->GiveDelayedWeapon(weaponType, 25001);
-            pPed->SetCurrentWeapon(CWeaponInfo::GetWeaponInfo(weaponType, 1)->m_nWeaponSlot);
-        }
-        break;
-    }
-    case PEDTYPE_DEALER:
-    case PEDTYPE_CRIMINAL:
-    case PEDTYPE_PROSTITUTE:
-    case PEDTYPE_SPECIAL:
-    case PEDTYPE_MISSION1:
-    case PEDTYPE_MISSION2:
-    case PEDTYPE_MISSION3:
-    case PEDTYPE_MISSION4:
-    case PEDTYPE_MISSION5:
-    case PEDTYPE_MISSION6:
-    case PEDTYPE_MISSION7:
-    case PEDTYPE_MISSION8:
-        pPed = new CCivilianPed(PedType, PedOcc);
-        break;
-    }
-
-    pPed->SetPosition(vecPosition);
-    pPed->SetOrientation(0.0f, 0.0f, 0.0f);
-    CWorld::Add(pPed);
-
-    if (bGiveDefaultTask)
-    {
-        if (pPed->GetPedType() == PEDTYPE_COP)
-        {
-            pPed->GetPedIntelligence()->AddTaskPrimary(
-                new CTaskComplexWanderCop(4, CGeneral::GetRandomNumberInRange(0, 8)), false);
-            pPed->GetPedIntelligence()->AddTaskDefault(new CTaskSimpleStandStill(0, true, false, 8.0f), false);
-        }
-        else
-        {
-            pPed->GetPedIntelligence()->AddTaskDefault(CTaskComplexWander::GetWanderTaskByPedType(*pPed), false);
-        }
-
-        if (CCheat::IsCheatActive(CCheat::LOVECONQUERSALL_CHEAT) && PedType == PEDTYPE_PROSTITUTE)
-        {
-            CEventSexyPed event(FindPlayerPed());
-            event.SetResponseTaskType(CTaskTypes::TASK_COMPLEX_GANG_HASSLE_PED);
-            pPed->GetPedIntelligence()->AddEvent(event, false);
-            eWeaponType sexToy = (eWeaponType)CGeneral::GetRandomNumberInRange(10, 14);
-            pPed->GiveDelayedWeapon(sexToy, 0);
-            pPed->SetCurrentWeapon(sexToy);
-        }
-
-        if (CCheat::IsCheatActive(CCheat::MAYHEM_CHEAT))
-        {
-            CPed *pClosest = NULL;
-            float closestDist;
-
-            CPedPool &pool = CPools::GetPedPool();
-            CPed *pTestPed;
-            int i;
-            CVector dir;
-            float dist;
-            i = pool.GetSize();
-            while (i--)
-            {
-                pTestPed = pool.GetSlot(i);
-                if (pTestPed && pTestPed != pPed)
-                {
-                    dir = pPed->GetPosition() - pTestPed->GetPosition();
-                    dist = dir.MagnitudeSqr();
-                    if (!pClosest || dist < closestDist)
-                    {
-                        closestDist = dist;
-                        pClosest = pTestPed;
-                    }
-                }
-            }
-
-            if (pClosest)
-            {
-                CEventAcquaintancePedHate eventHate(pClosest);
-                eventHate.SetResponseTaskType(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT);
-                pPed->GetPedIntelligence()->AddEvent(eventHate, false);
-            }
-        }
-    }
-
-    return pPed;
-}
-
-// AddToPopulation inlines it, which cl 13 does at this size (cost78=1190, turned down before scoring) only for a
-// __forceinline, and still emits this out-of-line copy that nothing calls, as the original has (613d60)
-// __forceinline is the original's: cl 13 refuses any callee above a hard-coded cost of 450 before scoring it (C2's
-// cmp esi, 1C2h at 10771718), and only __forceinline's site flag skips that check, so the exe's inlined copy proves
-// the keyword (docs/symptoms/2026-11-20-2324-*; maintainer, 2026-11-20, #2536)
-__forceinline
-void CPopulation::PlaceCouple(const ePedType malePedType, const Int32 iMaleOccupation, const ePedType femalePedType,
-                              const Int32 iFemaleOccupation, const CVector vManPos)
-{
-    // an early return, not Android's `if (couple) { ... }`: libGTASA's DWARF has fRadius, bFoundGround, fGroundZ, z,
-    // pManPed and pWomanPed at function level, outside any block (#2958); the rows' odd columns here (4325:9, 4333:8,
-    // 4335:13) are mixed whitespace, as the depth-1 rows (4343:5, 4361:18, 4362:5, 4368:2) show
-    if (malePedType != PEDTYPE_CIVMALE || femalePedType != PEDTYPE_CIVFEMALE)
-        return;
-
-    if (CGameLogic::LaRiotsActiveHere())
-        return;
-
-    const float fRadius = 1.5f;
-    if (TheCamera.IsSphereVisible(vManPos, fRadius))
-    {
-        if ((vManPos - FindPlayerPed()->GetPosition()).Magnitude2D() < 42.5f * PedCreationDistMultiplier())
-            return;
-    }
-
-    if (!CPedPlacement::IsPositionClearForPed(vManPos, CModelInfo::GetColModel(iMaleOccupation).GetBoundRadius(), -1,
-                                              NULL, true, true, true))
-        return;
-
-    bool bFoundGround;
-    const float fGroundZ =
-        1.0f + CWorld::FindGroundZFor3DCoord(vManPos.x, vManPos.y, vManPos.z + 1.0f, &bFoundGround, NULL);
-    if (!bFoundGround)
-        return;
-
-    const float z = MAX(vManPos.z, fGroundZ);
-
-    if (!CModelInfo::GetModelInfo(iMaleOccupation)->GetRwObject())
-        return;
-
-    CPed *pManPed = AddPed(malePedType, iMaleOccupation, CVector(vManPos.x, vManPos.y, z), true);
-    if (!pManPed)
-        return;
-
-    CVisibilityPlugins::SetClumpAlpha((RpClump *)pManPed->GetRwObject(), 0);
-
-    if (!CModelInfo::GetModelInfo(iFemaleOccupation)->GetRwObject())
-        return;
-
-    CPed *pWomanPed = AddPed(femalePedType, iFemaleOccupation, CVector(vManPos.x, vManPos.y, z), true);
-    if (!pWomanPed)
-        return;
-
-    {
-        const CVector2D &vOffset2D = CTaskComplexFollowLeaderInFormation::ms_offsets.GetOffSet(1, 0);
-
-        float fWomanWalkSpeed = pWomanPed->GetWalkAnimSpeed();
-        float fManWalkSpeed = pManPed->GetWalkAnimSpeed();
-        if (fWomanWalkSpeed < 0.75f || fManWalkSpeed < 0.75f ||
-            CMaths::Abs(fWomanWalkSpeed - fManWalkSpeed) > 0.45f)
-            return;
-
-        if (fWomanWalkSpeed > fManWalkSpeed)
-        {
-            pManPed->GetPedIntelligence()->AddTaskPrimary(
-                new CTaskComplexBeInCouple(pWomanPed, false, true, true, 10.0f), false);
-            pWomanPed->GetPedIntelligence()->AddTaskPrimary(
-                new CTaskComplexBeInCouple(pManPed, true, true, true, 10.0f), false);
-        }
-        else
-        {
-            pWomanPed->GetPedIntelligence()->AddTaskPrimary(
-                new CTaskComplexBeInCouple(pManPed, false, true, true, 10.0f), false);
-            pManPed->GetPedIntelligence()->AddTaskPrimary(
-                new CTaskComplexBeInCouple(pWomanPed, true, true, true, 10.0f), false);
-        }
-
-        CVector vWomanPos = pManPed->GetPosition() + CVector(vOffset2D.x, vOffset2D.y, 0.0f);
-        bool bFoundGround;
-        const float fGroundZ =
-            1.0f + CWorld::FindGroundZFor3DCoord(vWomanPos.x, vWomanPos.y, vWomanPos.z + 1.0f, &bFoundGround, NULL);
-        // PC tests for no ground first
-        if (!bFoundGround)
-        {
-            RemovePed(pManPed);
-            RemovePed(pWomanPed);
-            return;
-        }
-
-        {
-            const float z = MAX(vWomanPos.z, fGroundZ);
-            pWomanPed->SetPosition(vWomanPos.x, vWomanPos.y, z);
-
-            CEntity *pHitObjects[3] = {NULL, NULL, NULL};
-            CPedPlacement::IsPositionClearForPed(vWomanPos,
-                                                 CModelInfo::GetColModel(iFemaleOccupation).GetBoundRadius(), 3,
-                                                 pHitObjects, true, true, true);
-            int k;
-            for (k = 0; k < 3; k++)
-            {
-                CEntity *pHitEntity = pHitObjects[k];
-                if (pHitEntity && pHitEntity != pManPed && pHitEntity != pWomanPed)
-                {
-                    RemovePed(pManPed);
-                    RemovePed(pWomanPed);
-                    return;
-                }
-            }
-
-            CVisibilityPlugins::SetClumpAlpha((RpClump *)pWomanPed->GetRwObject(), 0);
-        }
-    }
-}
-
-CPed *CPopulation::AddPedInCar(CVehicle *pVehicle, bool bDriver, Int32 CarRating, int32 seat_num, bool bMustBeMale,
-                               bool bCriminal)
-{
-    ePedType NewPedType;
-    Int32 NewPedOccupation;
-    bool assumePedIsAvailable = true;
-    CVector vecDriverPosition;
-    int32 defaultPed = 7;
-    int door = -1;
-    CVector posn = FindPlayerCoors();
-
-    vecDriverPosition = pVehicle->GetPosition();
-
-    Int32 DriverMI = FindSpecificDriverModelForCar_ToUse(pVehicle->GetModelIndex());
-
-    if (bDriver && DriverMI >= 0 && CStreaming::HasModelLoaded(DriverMI))
-    {
-        NewPedOccupation = DriverMI;
-        NewPedType = ((CPedModelInfo *)CModelInfo::GetModelInfo(DriverMI))->GetDefaultPedType();
-    }
-    else
-    {
-        // the DWARF has no enum for the vehicle model IDs: these are the IDE files' (Core/ModelIds.h)
-        switch (pVehicle->GetModelIndex())
-        {
-        case MODEL_PREDATOR:
-        case MODEL_POLMAV:
-        case MODEL_COPCARLA:
-        case MODEL_COPCARSF:
-        case MODEL_COPCARVG:
-        case MODEL_COPCARRU:
-            NewPedType = PEDTYPE_COP;
-            NewPedOccupation = COPTYPE_NORMAL;
-            break;
-        // the copbike's case comes first: the case blocks follow the cop types' order
-        case MODEL_COPBIKE:
-            NewPedType = PEDTYPE_COP;
-            NewPedOccupation = COPTYPE_MOTORCYCLE;
-            break;
-        case MODEL_ENFORCER:
-            NewPedType = PEDTYPE_COP;
-            NewPedOccupation = COPTYPE_SWAT;
-            break;
-        case MODEL_FBIRANCH:
-            NewPedType = PEDTYPE_COP;
-            NewPedOccupation = COPTYPE_FBI;
-            break;
-        case MODEL_RHINO:
-        case MODEL_BARRACKS:
-            NewPedType = PEDTYPE_COP;
-            NewPedOccupation = COPTYPE_ARMY;
-            break;
-        case MODEL_AMBULAN:
-            NewPedType = PEDTYPE_MEDIC;
-            NewPedOccupation = CStreaming::GetDefaultMedicModel();
-            break;
-        case MODEL_FIRETRUK:
-            NewPedType = PEDTYPE_FIRE;
-            NewPedOccupation = CStreaming::GetDefaultFiremanModel();
-            break;
-        case MODEL_STREAKC:
-            NewPedOccupation = ChooseCivilianOccupation(false, false, -1, -1, -1, false, true, false, NULL);
-            if (NewPedOccupation == -1)
-                NewPedOccupation = defaultPed;
-            NewPedType = ((CPedModelInfo *)CModelInfo::GetModelInfo(NewPedOccupation))->GetDefaultPedType();
-            break;
-        default:
-            assumePedIsAvailable = false;
-            if (CarRating >= 14 && CarRating <= 23)
-            {
-                NewPedType = (ePedType)(CarRating - 7);
-                NewPedOccupation = ChooseGangOccupation(CarRating - 14);
-            }
-            else
-            {
-                NewPedOccupation = ChooseCivilianOccupationForVehicle(bMustBeMale, pVehicle);
-                if (NewPedOccupation < 0)
-                    NewPedOccupation = defaultPed;
-                NewPedType = ((CPedModelInfo *)CModelInfo::GetModelInfo(NewPedOccupation))->GetDefaultPedType();
-            }
-            break;
-        }
-    }
-
-    if (NewPedOccupation < 0)
-        NewPedOccupation = defaultPed;
-
-    if (!assumePedIsAvailable && !CModelInfo::GetModelInfo(NewPedOccupation)->GetRwObject())
-    {
-        NewPedOccupation = defaultPed;
-        NewPedType = ((CPedModelInfo *)CModelInfo::GetModelInfo(NewPedOccupation))->GetDefaultPedType();
-    }
-
-    CPed *pPed = AddPed(NewPedType, NewPedOccupation, vecDriverPosition, false);
-
-    if (seat_num < 0)
-        door = 0;
-    else
-        door = CCarEnterExit::ComputeTargetDoorToEnterAsPassenger(*pVehicle, seat_num);
-
-    CCarEnterExit::SetPedInCarDirect(pPed, pVehicle, door, bDriver);
-
-    if (bCriminal)
-    {
-        UpdatePedCount(pPed, 1);
-        pPed->SetPedType(PEDTYPE_CRIMINAL);
-        UpdatePedCount(pPed, 0);
-    }
-
-    return pPed;
-}
-
-CPed *CPopulation::AddDeadPedInFrontOfCar(const CVector &vPedPos, CVehicle *pVehicle)
-{
-    const float fRadius = 2.0f;
-    if (TheCamera.IsSphereVisible(vPedPos, fRadius))
-    {
-        if ((vPedPos - FindPlayerPed()->GetPosition()).Magnitude2D() < 42.5f * PedCreationDistMultiplier())
-            return NULL;
-    }
-
-    bool bFoundGround;
-    const float fGroundZ =
-        1.0f + CWorld::FindGroundZFor3DCoord(vPedPos.x, vPedPos.y, vPedPos.z + 1.0f, &bFoundGround, NULL);
-    if (!bFoundGround)
-        return NULL;
-
-    const float z = MAX(vPedPos.z, fGroundZ);
-
-    const int iOccupation = 7;
-    if (!CModelInfo::GetModelInfo(iOccupation)->GetRwObject())
-        return NULL;
-
-    CPed *pPed = AddPed(PEDTYPE_CIVMALE, iOccupation, CVector(vPedPos.x, vPedPos.y, z), false);
-    CTask *pTask =
-        new CTaskComplexDie(WEAPONTYPE_UNARMED, ANIM_STD_PED, (AnimationId)15, 4.0f, 0.0f, false, false, 0, false);
-    CEventScriptCommand event(TASK_PRIORITY_DEFAULT, pTask, false);
-    pPed->GetPedIntelligence()->AddEvent(event, false);
-    pPed->m_MoneyCarried = 0;
-    pPed->m_nPedFlags.bDeadPedInFrontOfCar = true;
-    pPed->m_pMyAccidentVehicle = pVehicle;
-    REGISTER_REFERENCE(pVehicle, (CEntity **)&pPed->m_pMyAccidentVehicle);
-
-    CEntity *pCollidingObjects[3] = {NULL, NULL, NULL};
-    if (!CPedPlacement::IsPositionClearForPed(vPedPos, fRadius, 3, pCollidingObjects, true, true, true))
-    {
-        for (int i = 0; i < 3; i++)
-        {
-            CEntity *pHit = pCollidingObjects[i];
-            if (pHit && pHit != pVehicle && pHit != pPed)
-            {
-                RemovePed(pPed);
-                return NULL;
-            }
-        }
-    }
-
-    CColPoint colPoints[32];
-    if (CCollision::ProcessColModels(pVehicle->GetMatrix(), pVehicle->GetColModel(), pPed->GetMatrix(),
-                                     CModelInfo::GetColModel(pPed->GetModelIndex()), colPoints, NULL, NULL, false))
-    {
-        RemovePed(pPed);
-        return NULL;
-    }
-
-    CVisibilityPlugins::SetClumpAlpha((RpClump *)pPed->GetRwObject(), 0);
-    return pPed;
 }
 
 #include "../Vehicles/WaterLevel.h"

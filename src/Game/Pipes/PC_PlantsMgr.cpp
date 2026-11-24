@@ -361,21 +361,25 @@ bool8 CPlantMgr::_ColEntityCache_Update(const CVector &camPos, bool8 bQuickUpdat
     }
     else
     {
-        CPlantColEntEntry *pEntry = m_CloseColEntListHead;
-        while (pEntry)
+        // libGTASA's DWARF has this loop's pEntry and the grid's locals in two sibling blocks (no block around both),
+        // and its rows put this loop a tab deeper than the else arm (the while at :4)
         {
-            CPlantColEntEntry *pNextEntry = pEntry->m_pNextEntry;
-            if (pEntry->m_pEntity)
+            CPlantColEntEntry *pEntry = m_CloseColEntListHead;
+            while (pEntry)
             {
-                const float distSqr = _CalcDistanceSqrToEntity(pEntry->m_pEntity, camPos);
-                if (distSqr > 340.0f * 340.0f || !pEntry->m_pEntity->IsInCurrentArea())
+                CPlantColEntEntry *pNextEntry = pEntry->m_pNextEntry;
+                if (pEntry->m_pEntity)
+                {
+                    const float distSqr = _CalcDistanceSqrToEntity(pEntry->m_pEntity, camPos);
+                    if (distSqr > 340.0f * 340.0f || !pEntry->m_pEntity->IsInCurrentArea())
+                        pEntry->ReleaseEntry();
+                }
+                else
+                {
                     pEntry->ReleaseEntry();
+                }
+                pEntry = pNextEntry;
             }
-            else
-            {
-                pEntry->ReleaseEntry();
-            }
-            pEntry = pNextEntry;
         }
 
         if (!m_UnusedColEntListHead)

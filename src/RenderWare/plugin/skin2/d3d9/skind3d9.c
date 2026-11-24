@@ -89,8 +89,9 @@ SkinGlobals _rpSkinGlobals = {0};
    stepping a row at a time left the four stores of a row unordered. Stepping a float pointer one constant at a time
    chains all twelve stores in address order (each store is through a new pointer value), which is the original's
    order in all three loops and puts each call's `add esp` where the original has it: 0 against rpskin.lib's
-   skind3d9.obj. The helper itself is still FAKEMATCH #2547. */
-/* FAKEMATCH (#2547): a helper with no evidence the original had it, where the SDK headers have nothing for it either.
+   skind3d9.obj. */
+/* Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2547). */
+/* A helper with no evidence the original had it, where the SDK headers have nothing for it either.
    An inlined helper leaves no symbol in the SDK object, and libGTASA's skin plugin is OpenGL (x86matbl.cpp's
    _rpSkinPrepareAtomicMatrix and skinmbr.cpp have no such inline) (solo97, 2026-11-15) */
 static __inline void

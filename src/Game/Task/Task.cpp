@@ -62,8 +62,8 @@ CTaskSimple::~CTaskSimple()
 }
 
 CTaskComplex::CTaskComplex()
+    : m_pSubTask(NULL)
 {
-    m_pSubTask = NULL;
 }
 
 CTaskComplex::~CTaskComplex()

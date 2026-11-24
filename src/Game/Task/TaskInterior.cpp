@@ -71,7 +71,8 @@ CTaskInteriorBeInHouse::~CTaskInteriorBeInHouse()
 
 CTask *CTaskInteriorBeInHouse::Clone() const
 {
-    return new CTaskInteriorBeInHouse(m_pInteriorGroup);
+    CTaskInteriorBeInHouse *pTask = new CTaskInteriorBeInHouse(m_pInteriorGroup);
+    return pTask;
 }
 
 CTask *CTaskInteriorBeInHouse::CreateNextSubTask(CPed *pPed)
@@ -174,7 +175,8 @@ CTaskInteriorBeInOffice::~CTaskInteriorBeInOffice()
 
 CTask *CTaskInteriorBeInOffice::Clone() const
 {
-    return new CTaskInteriorBeInOffice(m_pInteriorGroup);
+    CTaskInteriorBeInOffice *pTask = new CTaskInteriorBeInOffice(m_pInteriorGroup);
+    return pTask;
 }
 
 CTask *CTaskInteriorBeInOffice::CreateNextSubTask(CPed *pPed)
@@ -235,7 +237,8 @@ CTaskInteriorBeInShop::~CTaskInteriorBeInShop()
 
 CTask *CTaskInteriorBeInShop::Clone() const
 {
-    return new CTaskInteriorBeInShop(m_pInteriorGroup);
+    CTaskInteriorBeInShop *pTask = new CTaskInteriorBeInShop(m_pInteriorGroup);
+    return pTask;
 }
 
 void CTaskInteriorBeInShop::ScanForStuff(CPed *pPed)
@@ -342,7 +345,8 @@ CTaskInteriorGoToInfo::~CTaskInteriorGoToInfo()
 
 CTask *CTaskInteriorGoToInfo::Clone() const
 {
-    return new CTaskInteriorGoToInfo(m_pInteriorInfo, m_pInterior, m_doInstantly);
+    CTaskInteriorGoToInfo *pTask = new CTaskInteriorGoToInfo(m_pInteriorInfo, m_pInterior, m_doInstantly);
+    return pTask;
 }
 
 CTask *CTaskInteriorGoToInfo::CreateNextSubTask(CPed *pPed)
@@ -434,7 +438,8 @@ CTaskInteriorUseInfo::~CTaskInteriorUseInfo()
 
 CTask *CTaskInteriorUseInfo::Clone() const
 {
-    return new CTaskInteriorUseInfo(m_pInteriorInfo, m_pInterior, m_duration, m_doInstantly);
+    CTaskInteriorUseInfo *pTask = new CTaskInteriorUseInfo(m_pInteriorInfo, m_pInterior, m_duration, m_doInstantly);
+    return pTask;
 }
 
 bool CTaskInteriorUseInfo::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
@@ -576,8 +581,12 @@ bool CTaskInteriorSitInChair::ProcessPed(CPed *pPed)
         currAnimId = m_pAnim->GetAnimId();
     pPed->SetMoveState(PEDMOVE_STILL);
 
-    if (m_taskFinished && !RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_INT_LOUNGE_CHAIR_OUT))
-        return true;
+    if (m_taskFinished)
+    {
+        CAnimBlendAssociation *pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_INT_LOUNGE_CHAIR_OUT);
+        if (!pAnim)
+            return true;
+    }
 
     if (m_taskAborting)
     {
@@ -792,11 +801,14 @@ bool CTaskInteriorLieInBed::ProcessPed(CPed *pPed)
         currAnimId = m_pAnim->GetAnimId();
     pPed->SetMoveState(PEDMOVE_STILL);
 
-    if (m_taskFinished &&
-        !RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, (AnimationId)(m_animOffset + 2)))
+    if (m_taskFinished)
     {
-        pPed->GetPedIntelligence()->SetPedThreatScannerActivationState(true, false, false);
-        return true;
+        CAnimBlendAssociation *pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, (AnimationId)(m_animOffset + 2));
+        if (!pAnim)
+        {
+            pPed->GetPedIntelligence()->SetPedThreatScannerActivationState(true, false, false);
+            return true;
+        }
     }
 
     if (m_taskAborting)
@@ -977,13 +989,17 @@ bool CTaskInteriorSitAtDesk::ProcessPed(CPed *pPed)
         currAnimId = m_pAnim->GetAnimId();
     pPed->SetMoveState(PEDMOVE_STILL);
 
-    if (m_taskFinished && !RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_INT_OFFICE_DESK_OUT))
+    if (m_taskFinished)
     {
-        float heading = CGeneral::LimitRadianAngle(pPed->GetCurrentHeading() + PI);
-        pPed->SetDesiredHeading(heading);
-        pPed->SetCurrentHeading(heading);
-        pPed->SetHeading(heading);
-        return true;
+        CAnimBlendAssociation *pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_INT_OFFICE_DESK_OUT);
+        if (!pAnim)
+        {
+            float heading = CGeneral::LimitRadianAngle(pPed->GetCurrentHeading() + PI);
+            pPed->SetDesiredHeading(heading);
+            pPed->SetCurrentHeading(heading);
+            pPed->SetHeading(heading);
+            return true;
+        }
     }
 
     if (m_taskAborting)

@@ -3794,6 +3794,30 @@ place, the units Timer.h out gives, with no `.bss` symbol moved
 ([symptom](symptoms/2026-11-23-0222-a-precompiled-inline-reaches-the-back-end-once-the-unit-has-compiled-as-much-as-comes-before-it-in-the-header.md)).
 So for a function held back by a precompiled inline, look for what the original's unit had ahead of it, not at the list.
 
+**The list's order is the other lever** (ord2, journal 2026-11-24-*-ord2-*). The `.bss` says which headers were in
+it, not in what order, and the order decides how much IL is ahead of each inline. Measured by precompiling one header at
+a time (`GTASA_PCH_FILE`) for a few units with waits (player.cpp, Matrix.cpp, Collision.cpp): no precompiled header
+gives player.cpp 1 out of place, the list 12. Each class header alone gives no wait; `<math.h>` alone does (through
+rwplcore.h, so TxdStore.h and tag.h alone do), and Maths.h precompiled with it lifts it; matrix.h alone gives none,
+but after Streaming.h and AnimManager.h (where specialfx.h brought it in, the 10th header) it gives player.cpp's 12.
+With matrix.h moved just ahead of TxdStore.h, whole-game sweeps with each worse unit's `reorder.py --dry-run` came to
+519 against 552; earlier (first, or after Timer.h, Clock.h or FileMgr.h) or with Quaternion.h, Rect.h or Vector2D.h
+moved up with it, or with all the maths headers first, worse. Timer.h last is 45 worse (TaskBasic.cpp, TaskCar.cpp,
+messages.cpp), so its accessors being first is evidenced too. Moving a header within the list keeps every unit's
+symbol count, and here every count-fragile function still matches at a shift of 0 (`count-windows.py`), so nothing
+was paid.
+
+**Whether there was one at all: yes, game-wide** (pch4, #3750, journal 2026-11-24-0239-pch4-*). Of the flags tried on
+a scratch unit, only `/Yu` gives the reversed chain. No precompiled header, `/Zi`, `/Z7`, `/Gm`, `/FD`, `/YX`, `/Od`
+and `/FI` all give bucket order.
+- **The `.bss`.** The original's address of every `.bss` symbol a unit's matched code touches can be read through its
+  relocations, 3649 of them. Out of place: 1521 in 267 units without `/Yu`, 85 with an empty precompiled header, 40
+  with the list.
+- **The header constants.** Camera.h's and handlingMgr.h's six are in include order in 229 of the 230 units that have
+  them, which only `/Yu` gives. Only event.cpp has the bucket order.
+- **The function order.** It's the same with no precompiled header as with an empty one, in every unit, and so are
+  the inline copies. It says which headers' inlines were held back, never whether `/Yu` was used.
+
 ## Inline copies and function order
 
 The out-of-line copies cl emits of inline functions sit ahead of each file's own functions, so they say which file a
@@ -4051,6 +4075,37 @@ strupr.obj's code and mbtoupr.obj's in the original, where deps/vc7's LIBCMT.LIB
 in `.text`, the funclets, the initialisers and the pointers to them follow); fluff.cpp's 8 unread bytes at c6e980 and
 event.cpp's `.bss` from source (docs/data-left.md; the original's section starts at c8cdb8, where Android's 20-byte
 `LastFiveKeyPresses` fits); and a link mode that links the real objects, runs postlink.py and checks the hash.
+
+**Since then (2026-11-24, lnk8):**
+- *The link mode* is `link7.py --matching`: the real objects, no `--emulate-*`, then postlink.py's passes as build.py
+  runs them, for both exes (build/link7/gta_sa_original.exe and gta_sa_patched.exe), each held to its sha256. It prints
+  `matches` and exits 0 only when both are. build.py's two builds place the same functions, so one LINK link serves
+  both. ld stays build.py's link; switching is the maintainer's. Today it doesn't match (the function order first).
+- *LIBCMT's 2 bytes are still unexplained by anything in deps/.* LINK honours an empty section's alignment: an
+  OLDNAMES.LIB member's `.text` (size 0, no alignment bits, so 16) between two 1-aligned sections pads to 16 (a
+  three-object test link). That is where the original's 6 `cc` after setmode.obj's code (836aea-836af0) come from:
+  the OLDNAMES members for `stricmp`..`strupr` load there, between LIBCMT's two passes (`/VERBOSE`). The second pass
+  loads strlwr, getcwd, chdir, strupr and mbtoupr (chdir's `__mbctoupper`) in one search, then KERNEL32's
+  GetCurrentDirectoryA and SetCurrentDirectoryA thunks, which the original has right after mbtoupr.obj, so nothing
+  from another library sits between strupr.obj and mbtoupr.obj. In LIBCMT only huge.obj (an empty 4-aligned `.text`) and
+  atlssup.obj (16) could. But huge.obj's `.data` (`__HUGE`, 8e39b0) is among the first pass's, and nothing references
+  atlssup.obj's `__tls_array`. mbtoupr.obj's `.text` is 1-aligned in LIBC, LIBCMT and MSVCRT (9466), and nothing else
+  on the machine defines `__mbctoupper` (the installer's ATLMINCRT.LIB and SDKNAMES.LIB don't; neither does
+  QuickTime's library). What fits is a mbtoupr.obj whose `.text` is 4- to 16-aligned: another build of the member
+  than the VS.NET 2002 installer's.
+- *event.cpp's `.bss`* can't come from source yet. Under the precompiled header, cl orders its six header constants
+  MIN, 1_50, 100_3_6, GA, G_fGravity, GV. The original's GA, MIN, 1_50, 100_3_6, GV, G_fGravity is what event.cpp
+  gives without it (crS, docs/symptoms/2026-11-21-0831), and the build has no per-file setting for that.
+  `LastFiveKeyPresses` alone can't move either: it would share event.obj's one `.bss` section with the constants.
+- *fluff.cpp's 8 bytes (c6e980, fin):* fluff.cpp's unread placeholder is `int32 fluffUnreferencedWords[3]` now, c6e980-c6e98b,
+  and its row starts at c6e980 (credits.cpp's room is 8). credits.cpp can't hold them: under the precompiled header its
+  `CCredits::bCreditsGoing` comes last in its `.bss` whatever is defined around it, where the original has it at
+  c6e97c, right after `CreditsStartTime`. Under `--emulate-order --emulate-copies` the `.bss` is the original's up to
+  event.cpp's.
+- *LNK4078 on replay.obj* (`multiple '.text'/'.debug' sections found with different attributes`) is `--emulate-copies`'
+  own: it marks `ScaleAllForced`'s COMDAT and its associative `.debug$F` `IMAGE_SCN_LNK_REMOVE` (0x800), so their
+  flags differ from the object's other `.text` and `.debug$F`. The real objects' flags all agree, a plain link and
+  `--matching` print no LNK4078, and the original's replay.obj had no such copy to warn about.
 
 **What stops LINK, by kind:**
 

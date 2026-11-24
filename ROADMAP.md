@@ -75,8 +75,8 @@ generated linker script, and several post-link passes. The goal is a build that 
     (pointers aside), and its IAT, delay-load and SecuROM passes all apply. What's left before `link7.py` can replace
     GNU ld: the function order (#3750), `ScaleAllForced` (#2781) and `rwD3D9RasterGetTopRaster` (#2892), 2 bytes
     between LIBCMT's strupr.obj and mbtoupr.obj (8370ce) that move the funclets and initialisers 0x10, fluff.cpp's 8
-    unread `.bss` bytes and event.cpp's `.bss` (docs/data-left.md), and a link mode that links the real objects and
-    checks the hash.
+    unread `.bss` bytes and event.cpp's `.bss` (docs/data-left.md). The link mode is `link7.py --matching` (lnk8: the
+    real objects, postlink.py's passes, both exes held to their sha256); ld stays build.py's link until it matches.
   - The non-matching configuration links with LINK: `tools/link7.py --nonmatching` (plain object order, nothing
     placed, no SecuROM pass, no unresolved names), and `--check` compares it with ld's non-matching exe (#3749): every
     input section the same but for pointers that moved, which is a check before each pull request (#3757).

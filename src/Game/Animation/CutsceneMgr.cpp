@@ -184,7 +184,7 @@ void CCutsceneMgr::Shutdown()
 
 void CCutsceneMgr::LoadCutsceneData(const char *pName)
 {
-    int32 cutsceneImageId;  // unused: libGTASA's DWARF declares it here, with no location
+    static int32 cutsceneImageId;  // unused: its DIE comes before pName's, a removed function-local static (#3549)
 
     BuildCutscenePlayer();
 
