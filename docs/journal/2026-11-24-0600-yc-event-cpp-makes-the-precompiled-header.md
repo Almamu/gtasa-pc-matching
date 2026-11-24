@@ -42,6 +42,32 @@ Init_overlay.cpp's 5bd830 -0 +8, PedGroup.cpp's 5f8180 -1 +4, ControllerConfig.c
 -0 +1, StencilShadows.cpp's 710d50 -8 +4, the others -8 +8. Nothing was paid: the precompiled header is the same, so no
 unit's symbol numbers move, and event.cpp isn't count-fragile.
 
+**Held, then fixed (2026-11-24, the maintainer's landing run):** on the squash, `rm -rf build/pch` and a build on an
+empty cache matched; a build right after on the shared cache stopped at `src/Game/win/event.cpp didn't compile`, and
+the same build again matched.
+- *What was unsafe.* The first version compiled event.cpp `/Yc` from two places that didn't know about each other:
+  compile_source's own compile in build/src (writing build/src/created.pch) and make_pch's in a folder of its own,
+  started by the first `/Yu` unit that found no header. In a cold build both ran at once (the logs show event.cpp
+  compiled twice), and so did any two processes of a worktree (build.py and try-func.py, link7.py --check...). Each
+  then put its header into build/pch by "if it isn't there, os.replace": a check and a write with nothing held
+  between them, across processes, so two compiles could write one .pch path, and one could replace a header another
+  process's cl had open, which fails on Windows. C's header had the same check-then-replace.
+- *Not reproduced* with the old code here: 3 rounds of a fresh cache then half of it cached, and 5 builds with the
+  headers made and only event.cpp's objects out of the cache, all matched. The maintainer's run had other worktrees'
+  builds on the same wine server and the shared cache; the cl output of the failing compile wasn't kept.
+- *The fix* (build.py): every compile that makes a precompiled header holds `pch_lock`: a thread lock, then a lock
+  on build/pch/pch.lock (`fcntl.flock`, `msvcrt.locking` on Windows), which the system drops if the process dies.
+  `compile_creator` is event.cpp's only compile: under the lock, in a folder of its own under build/pch, its object
+  copied out to where it was asked for; it takes the object from the cache only if the header for its flags is there
+  too, and moves its header into build/pch only if none is there, so a .pch is written once, by one compile, and
+  never replaced. compile_source (event.obj) and make_pch (a `/Yu` unit's missing header) both go through it, and
+  make_pch's C header is made under the same lock, checked again once it's held. The lock is taken after
+  `_pch_lock`, never before, so the two can't deadlock.
+- *Checked after:* the maintainer's sequence 3 times (no build/pch and an empty cache, then the worktree's cache with
+  event.cpp's objects dropped, then again): 9 of 9 match, event.cpp compiled once per set of flags. And 3 times a build
+  with two `try-func.py src/Game/win/event.cpp` at once, with no build/pch and nothing of event.cpp cached: the build
+  matches and both try-funcs end in `0 failed`.
+
 **Next:** the plan's other steps before LINK replaces ld (the function order, the two copies, LIBCMT's 2 bytes).
 
 **Gates:** see the pull request.

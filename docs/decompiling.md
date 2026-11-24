@@ -4196,7 +4196,10 @@ event.cpp's `.bss` from source (docs/data-left.md; the original's section starts
     and `/Fp` into its own folder, through the `#pragma hdrstop` that is its first line, and that compile is
     event.obj: `compile_source` moves the `.pch` it makes into build/pch, and when a `/Yu` unit needs a header
     that isn't there yet, `pch_flags` gets it by compiling event.cpp (whose object goes into the compile cache, so
-    the build's event.obj is that compile's). `PCH_UNIT` only makes the C header now (a C file can't use C++'s;
+    the build's event.obj is that compile's). Every compile that makes a header holds `pch_lock` (a thread lock and
+    a lock on build/pch/pch.lock, for every process of the worktree): event.cpp compiles one at a time, in a folder
+    of its own (`compile_creator`), and a `.pch` goes into build/pch only if none is there, never replacing one a
+    cl may have open (Windows can't). `PCH_UNIT` only makes the C header now (a C file can't use C++'s;
     `#ifdef __cplusplus` leaves it empty), and bss-order.py's experiments.
   - *The cache key* of the C++ header (`pch_digest(".cpp")`) is the header's text, what its includes reach and
     event.cpp up to its `#pragma hdrstop` line (with what that part includes): `/Yc` snapshots the compile at the
