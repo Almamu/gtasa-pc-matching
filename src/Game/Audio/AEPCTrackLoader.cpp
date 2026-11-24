@@ -11,7 +11,8 @@
 #include "../Core/Camera.h"
 #include "../Vehicles/handlingMgr.h"
 
-char *getDvdGamePath();
+// getDvdGamePath
+#include "../win/osw.h"
 
 CAETrackLoader::CAETrackLoader()
     : m_bInitialised(false),

@@ -10,8 +10,8 @@
 #include "../Core/Camera.h"
 #include "../Vehicles/handlingMgr.h"
 
-// not in Android: PC calls it where Android calls CFileMgr::SetDirMyDocuments (asm label InitUserDirectories)
-char *InitUserDirectories();
+// InitUserDirectories, not in Android: PC calls it where Android calls CFileMgr::SetDirMyDocuments
+#include "../win/osw.h"
 
 C_PcSave PcSaveHelper;
 // in .bss here, where Android initialises it to "GTASAsf"

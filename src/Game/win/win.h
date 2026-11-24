@@ -20,6 +20,9 @@ typedef struct
 
 #define PSGLOBAL(var) (((psGlobalType *)(RsGlobal.ps))->var)
 
+// osw.cpp's, which psInitialize points RsGlobal.ps at
+extern psGlobalType PsGlobal;
+
 struct JoyStruct
 {
     RwUInt32 wDeviceID;  // 0x0
@@ -43,3 +46,6 @@ public:
         JoyStickNum[JoyNumber].bZRotPresent = false;
     }
 };
+
+// osw.cpp's
+extern CJoySticks AllValidWinJoys;

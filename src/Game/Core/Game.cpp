@@ -128,7 +128,8 @@ inline void CTaskSimpleFight::Shutdown()
 void CameraDestroy(RwCamera *pCamera);
 void LoadingScreen(const char *pMsg1, const char *pMsg2, const char *pMsg3);
 void InitUnknownRenderingSubsystem();
-void MessageLoop();
+// MessageLoop
+#include "../win/osw.h"
 bool replayNotInProgress();
 void ShutdownStencilShadows();
 void CStencilShadows__Process(const CVector &);

@@ -46,13 +46,6 @@
 #include <string.h>
 #include "../Control/replay.h"
 
-extern "C" void CSettings__SetCurrentVideoMode(RwInt32 Mode);
-
-// the asm's labels; the names are PC's (osw.cpp)
-RwUInt8 isCurrentModeFullscreen();
-long DInput_InitMouseDevice(bool exclusive);  // an HRESULT
-void DIReleaseMouse();
-extern "C" char **GetVideoModeStringArray_();
 // defined in Main.cpp
 bool DoRWStuffStartOfFrame(Int16 TopRed, Int16 TopGreen, Int16 TopBlue, Int16 BottomRed, Int16 BottomGreen,
                            Int16 BottomBlue, Int16 alpha);

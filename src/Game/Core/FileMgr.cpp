@@ -4,8 +4,8 @@
 #include <stdio.h>
 #include <string.h>
 
-// the PC's own, which isn't on Android; the label has no decoration, so it's C
-extern "C" char *InitUserDirectories();
+// InitUserDirectories, the PC's own, which isn't on Android
+#include "../win/osw.h"
 
 // Android defines ms_dualLayer and ms_layerStart after the two names: the .bss has them after the names, which with the
 // precompiled header means defined ahead of them (b71b60, b71b64)

@@ -111,8 +111,6 @@ DWORD DXVersion;
 }
 int windowsVersion;
 
-extern CJoySticks AllValidWinJoys;
-
 // osw.cpp's .data (8d6214-8d624c), in the original's order
 int nCodeCheckEnabled = 32; // real name unknown: named from its use in CheckCodeSum (was unk_8d6214)
 RwBool videoModeNotSelected = TRUE;

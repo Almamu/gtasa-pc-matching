@@ -23,10 +23,8 @@
 #include <string.h>
 
 #include "../SaveLoad/pcsave.h"
-// PCSave.cpp's
-extern CJoySticks AllValidWinJoys;
-
-extern "C" void gtaTranslateShiftKey(RsKeyCodes *ks, int);
+// AllValidWinJoys (win.h) and gtaTranslateShiftKey
+#include "../win/osw.h"
 
 // nothing in the original refers to b70178-b7017b, ahead of the header constants: a placeholder for what's there
 // real name unknown: nothing refers to it: a placeholder for what the original has there (was unk_b70178)

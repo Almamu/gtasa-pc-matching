@@ -102,10 +102,8 @@ class CWorldPeds { public: };
 // original's file has none of its IIDs (no <initguid.h>)
 #include "../../../deps/dx90bsdk/sdk/Include/d3d9.h"
 
-// the gamma ramp that was in use before the game changed it, and whether it has
-extern "C" D3DGAMMARAMP savedGamma;
-// defined in osw.cpp
-extern bool8 bGammaSaved;
+// savedGamma, the gamma ramp that was in use before the game changed it, and bGammaSaved, whether it has
+#include "../win/osw.h"
 
 RwBool NodeNamePluginAttach();
 RwBool RpAnimBlendPluginAttach();
