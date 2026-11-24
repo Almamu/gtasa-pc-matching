@@ -3204,27 +3204,27 @@ CTask *CTaskComplexGangJoinRespond::ControlSubTask(CPed *pPed)
 }
 
 CTaskComplexProstituteSolicit::CTaskComplexProstituteSolicit(CPed *pPunterPed)
-    : CTaskComplex()
+    : CTaskComplex(),
+      m_pPunterPed(pPunterPed),
+      m_bWaitingToStopInSecludedSpot(false),
+      m_iNextTimeToScanForPeds(0),
+      m_iShagTimeLeft(0),
+      m_iLastTimeCarMoving(0),
+      m_bHavingSex(false),
+      m_iSecondsCounter(0),
+      m_bHadEnough(false),
+      m_bPedsNearby(false),
+      m_bPedsReallyNear(false),
+      m_bCopNearby(false),
+      m_bFirstTime(true),
+      m_bWaitAfterEnteringCar(true),
+      m_iShaggingFreq(ms_iShagFreqSlow),
+      m_bSexCamModeEnabled(false),
+      m_bDoSexAudio(true),
+      m_bAgreedToSex(false),
+      m_bNoMoreHealth(false),
+      m_bHavePrintedSecludedMessage(false)
 {
-    m_pPunterPed = pPunterPed;
-    m_iLastTimeCarMoving = 0;
-    m_iNextTimeToScanForPeds = 0;
-    m_iSecondsCounter = 0;
-    m_iShaggingFreq = ms_iShagFreqSlow;
-    m_iShagTimeLeft = 0;
-    m_bWaitingToStopInSecludedSpot = false;
-    m_bHavingSex = false;
-    m_bHadEnough = false;
-    m_bPedsNearby = false;
-    m_bPedsReallyNear = false;
-    m_bCopNearby = false;
-    m_bFirstTime = true;
-    m_bWaitAfterEnteringCar = true;
-    m_bSexCamModeEnabled = false;
-    m_bDoSexAudio = true;
-    m_bAgreedToSex = false;
-    m_bNoMoreHealth = false;
-    m_bHavePrintedSecludedMessage = false;
     REGISTER_REFERENCE(m_pPunterPed, (CEntity **)&m_pPunterPed);
 }
 

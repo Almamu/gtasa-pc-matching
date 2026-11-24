@@ -1442,8 +1442,8 @@ void CTaskSimpleCarWaitForDoorNotToBeInUse::CheckDoorsFreeOfPeds(const CVehicle 
 
 CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse::CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse(
     CVehicle *pTargetVehicle, const int iTargetDoor, const CVector &vTargetPos, const int iMoveState)
-    : m_pTaskGoToPoint(
-          new CTaskSimpleGoToPoint(iMoveState, vTargetPos, CTaskSimpleGoTo::ms_fTargetRadius, false, false)),
+    : CTaskSimple(),
+      m_pTaskGoToPoint(new CTaskSimpleGoToPoint(iMoveState, vTargetPos, CTaskSimpleGoTo::ms_fTargetRadius, false, false)),
       m_pTaskWaitForDoor(new CTaskSimpleCarWaitForDoorNotToBeInUse(pTargetVehicle, iTargetDoor, 0))
 {
 }
