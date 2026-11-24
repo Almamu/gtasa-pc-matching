@@ -6,8 +6,7 @@
 #include "../RwStuff/handy.h"
 #include <rphanim.h>
 
-// defined in NodeNamePlugin.cpp; which header declares it isn't in the DWARF
-const char *GetFrameNodeName(RwFrame *pFrame);
+#include "../RwStuff/NodeNamePlugin.h"
 
 #include "../RwStuff/VisibilityPlugins.h"
 

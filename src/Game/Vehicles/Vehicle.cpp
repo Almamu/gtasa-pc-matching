@@ -259,6 +259,8 @@ static CColModel TestBladeCol;
 static CCollisionData TestBladeColData;
 static CColSphere TestBladeColSphere;
 
+// FAKEMATCH (#4061): declared here, not in its home Automobile.h: Camera.cpp reads it, and a new symbol there breaks
+// its 51a740/51b850 (no upward room)
 extern uint16 TOWTRUCK_HOIST_DOWN_LIMIT;
 
 // a random value from lo to hi in steps of 1/10000, lo added last (placeholder name). libGTASA's rows put all of

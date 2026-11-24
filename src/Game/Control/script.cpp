@@ -80,6 +80,8 @@
 // Maths.h's DEGTORAD: libGTASA's row 1789:25 puts SET_CAR_HEADING's multiply and divide in one column (was
 // NewHeading * PI / 180.0f)
 
+// FAKEMATCH (#4061): declared here, not in their homes Camera.h and hud.h: Camera.cpp reads both, and a new symbol
+// there breaks its 51a740/51b850 (no upward room)
 // Camera.cpp
 extern "C" bool gAllowScriptedFixedCameraCollision;
 extern float gCurDistForCam;

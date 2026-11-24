@@ -87,3 +87,7 @@ public:
     virtual ~CAudioFileQT();
     virtual int GetStreamID();
 };
+
+// QuickTime's DLLs (PC only): loaded for the user track player
+bool loadQuickTime();
+void unloadQuickTime();

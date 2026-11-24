@@ -10,6 +10,8 @@
 #include "../Core/Camera.h"
 
 #include "../Core/controllerconfig.h"
+// FAKEMATCH (#4061): declared here, not in its home hud.h: Camera.cpp reads it, and a new symbol there breaks its
+// 51a740/51b850 (no upward room)
 // defined in hud.cpp (PC's has 7, libGTASA's float[8])
 extern float BigMessageInUse[NUM_BIG_MESSAGE_ROWS];
 

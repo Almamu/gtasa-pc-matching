@@ -29,6 +29,8 @@
 #include "../VU/CustomGrassPipe/PlantSurfPropMgr.h"
 #include <stdio.h>
 
+// FAKEMATCH (#4061): declared here, not in its home Entity.h: Camera.cpp reads it, and a new symbol there breaks its
+// 51a740/51b850 (no upward room)
 // Defined in Entity.cpp; which header declares it isn't in the DWARF
 extern float WindTabel[16];
 

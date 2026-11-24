@@ -51,6 +51,8 @@
 #include "../Core/ModelIds.h"
 #include "replay.h"
 
+// FAKEMATCH (#4061): declared here, not in its home Vehicle.h: Camera.cpp reads it, and a new symbol there breaks its
+// 51a740/51b850 (no upward room)
 void DestroyVehicleAndDriverAndPassengers(CVehicle *pVehicle);
 
 // real name unknown: nothing in the original refers to 96c028-96c02b, between NumGarages and the header constants,

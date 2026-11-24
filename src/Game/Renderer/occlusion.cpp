@@ -528,10 +528,10 @@ bool CActiveOccluder::IsPointBehindOccluder(CVector Pos, float Radius)
 // Matched (ch20, 2026-11-13) from a draft 1055 bytes off, all of them registers and the frame's size: the original
 // keeps the occluder in ebp and the col model in edi and spills the model info (a frame of 0xac), where the draft had
 // the occluder in edi, the col model in ebx and the model info in ebp (0xa8). Two things:
-// - FAKEMATCH (#2244): the first corner's test is three arms that each set bVisible, where Android has one `||` and
-//   one store. In the allocator's log bVisible is at 48 with one store, behind the occluder's address (tv998, 50);
-//   three give it 64, as registers are allocated before cross-jumping, which then merges the three `mov bl, 1` into
-//   the one the original has (docs/symptoms/2026-11-13-1204-a-register-priority-*). The bytes decide that it's three
+// - Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2244): the first corner's test is three arms setting
+//   bVisible, where Android has one `||` and one store. In the allocator's log one store puts bVisible at 48, behind
+//   the occluder's address (tv998, 50), and three at 64: registers are allocated before cross-jumping merges the three
+//   `mov bl, 1` into the original's one (docs/symptoms/2026-11-13-1204-a-register-priority-*). The bytes decide three
 //   (1+2 and 2+1 leave the 1055 bytes) but not where: three arms in the fifth corner's test instead, or four in the
 //   second's or the third's, match too.
 // - The second, third, fourth and sixth corners test bVisible in the same `||` as the three calls: the original's

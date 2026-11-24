@@ -18,11 +18,8 @@
 
 // gGameState and MessageLoop
 #include "../win/osw.h"
-bool DoRWStuffStartOfFrame(int16 TopRed, int16 TopGreen, int16 TopBlue, int16 BottomRed, int16 BottomGreen,
-                           int16 BottomBlue, int16 alpha);
-// PC's takes nothing (0x53d840 reads no argument, and ConvertingTexturesScreen pushes none), where Android's takes a bool
-void DoRWStuffEndOfFrame();
-void LoadingScreen(const char *pMsg, const char *pMsg2, const char *pSplashName);
+// DoRWStuffStartOfFrame, DoRWStuffEndOfFrame (PC's takes nothing, where Android's takes a bool) and LoadingScreen
+#include "../Core/Main.h"
 #include "handy.h"
 
 typedef struct _rwStreamTexDictionary rwStreamTexDictionary;

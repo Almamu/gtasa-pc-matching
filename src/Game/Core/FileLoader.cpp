@@ -28,8 +28,8 @@
 // Maths.h's RADTODEG: its parentheses are what LoadCarGenerator needs, and libGTASA's row 1703:16 puts the multiply
 // and the divide in one column (was `(pFileCarGen->m_r) * 180.0f / PI`)
 
-extern int32 PC_Scratch[4096];
-const char *GetFrameNodeName(RwFrame *pFrame);
+#include "../win/osw.h"
+#include "../RwStuff/NodeNamePlugin.h"
 
 typedef struct
 {

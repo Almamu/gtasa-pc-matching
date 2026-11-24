@@ -85,6 +85,8 @@
 // file need them; libGTASA's rows 3380:16, 3381:16, 3382:16 and 3712:17 put the multiply and the divide in one column
 // (was written out, `x * PI / 180.0f`)
 
+// FAKEMATCH (#4061): declared here, not in its home hud.h: Camera.cpp reads it, and a new symbol there breaks its
+// 51a740/51b850 (no upward room)
 // hud.cpp's width of the help message box
 extern float textBoxWidth;
 

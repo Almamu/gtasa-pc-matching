@@ -33,12 +33,19 @@ CAnimBlendAssociation *RpAnimBlendClumpGetFirstAssociation(RpClump *pClump, uint
 CAnimBlendAssociation *RpAnimBlendGetNextAssociation(CAnimBlendAssociation *pAssociation);
 CAnimBlendAssociation *RpAnimBlendGetNextAssociation(CAnimBlendAssociation *pAssociation, uint32 flag);
 CAnimBlendAssociation *RpAnimBlendClumpGetAssociation(RpClump *pClump, uint32 id);
+class CAnimBlendHierarchy;
+CAnimBlendAssociation *RpAnimBlendClumpGetAssociation(RpClump *pClump, bool bStopFunctionConfusion,
+                                                      CAnimBlendHierarchy *pHierarchy);
+CAnimBlendAssociation *RpAnimBlendClumpGetMainAssociation(RpClump *pClump, CAnimBlendAssociation **pp2ndAnim,
+                                                          float *pBlendVal2nd);
+CAnimBlendAssociation *RpAnimBlendClumpGetMainPartialAssociation(RpClump *pClump);
 // Defined in AnimBlendUpdate.cpp; that this header declares it is unconfirmed
 void RpAnimBlendClumpUpdateAnimations(RpClump *pClump, float timeStep, bool bOnScreen);
 RpHAnimAnimation *RpAnimBlendCreateAnimationForHierarchy(RpHAnimHierarchy *pHierarchy);
 
 // Defined in RpAnimBlend.cpp; that this header declares it is unconfirmed
 extern RwInt32 ClumpOffset;
+RwBool RpAnimBlendPluginAttach();
 
 class CAnimBlendClumpData;
 #define RPANIMBLENDCLUMPDATA(clump) (RWPLUGINOFFSET(CAnimBlendClumpData *, clump, ClumpOffset))

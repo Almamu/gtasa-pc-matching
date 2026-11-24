@@ -58,17 +58,18 @@ typedef struct
     int32 size;
 } ColTag;
 
+// FAKEMATCH (#4061): declared here, not in its home FileLoader.h: Stats.cpp reads FileLoader.h, and its 4 symbols
+// there break Stats' 55a780 (room -1..+1)
 // defined in FileLoader.cpp
 void GetNameAndDamage(const char *pName, char *pObjName, bool &bDamage);
-// defined in NodeNamePlugin.cpp
-const char *GetFrameNodeName(RwFrame *pFrame);
-// defined in TxdLoad.cpp
-RwTexDictionary *RwTexDictionaryGtaStreamRead(RwStream *pStream);
+#include "../RwStuff/NodeNamePlugin.h"
+#include "../RwStuff/TxdLoad.h"
 #include "../IOP/cdstream/CdStream.h"
-// defined in Loadingscreen.cpp
-void LoadingScreen(const char *pMsg, const char *pMsg2, const char *pSplashName);
+#include "Main.h"
 
 void MatchAllModelStrings();
+// FAKEMATCH (#4061): declared here, not in its home VehicleModelInfo.h: Camera.cpp reads it, and a new symbol there
+// breaks its 51a740/51b850 (no upward room)
 // defined in VehicleModelInfo.cpp
 extern RwTexDictionary *vehicleTxd;
 

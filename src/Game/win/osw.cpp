@@ -129,8 +129,7 @@ extern "C" bool8 anisotropySupported;
 
 CGamma gamma;
 
-void *operator new[](size_t size);
-void operator delete[](void *memory);
+#include <new>
 
 // after the constructor, which its static initialiser (855fd0) inlines
 CJoySticks AllValidWinJoys;
@@ -159,7 +158,7 @@ struct IGraphBuilderSlots : public IUnknown
     virtual HRESULT __stdcall RenderFile(LPCWSTR lpcwstrFile, LPCWSTR lpcwstrPlayList) = 0;
 };
 
-void InitialiseGame();
+#include "../Core/Main.h"
 
 // PC-only function with no name or use in any source (was FAKEMATCH #2950; closed as unimprovable, maintainer
 // 2026-11-19)

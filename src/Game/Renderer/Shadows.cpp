@@ -331,9 +331,9 @@ void CShadows::StoreShadowToBeRendered(UInt8 Type, RwTexture *pTexture, CVector 
     }
 }
 
-// at 70f9b0, filed under Sprite.cpp: true when the effects quality is at least 1 and the camera's raster has 32 bits
-// or more. Its name is invented
-bool AreStencilShadowsEnabled();
+// AreStencilShadowsEnabled (70f9b0, filed under Sprite.cpp): true when the effects quality is at least 1 and the
+// camera's raster has 32 bits or more. Its name is invented
+#include "StencilShadows.h"
 
 // PC starts with AreStencilShadowsEnabled, has no realtime shadows for cars, fades the shadow its own way and has a model -2 that
 // Android doesn't. The model indices' names aren't in the headers. It only matches with StoreStaticShadow's body

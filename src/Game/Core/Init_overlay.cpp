@@ -143,14 +143,13 @@ static const float CAM_UNUSED_DIST_1_FROM_GROUND = 3.35f - MIN_REAL_GROUND_DIST;
 // real name unknown: worked out at startup, never read (was unk_bd0134)
 static const float CAM_UNUSED_DIST_2_FROM_GROUND = 5.85f - MIN_REAL_GROUND_DIST;
 
+// FAKEMATCH (#4061): VehicleNames, aWeaponInfo, gPlayerPedVisible, gameTxdSlot, bDontBuildPaths and aStdAnimDescs are
+// declared here, not in their homes (handlingMgr.h, WeaponInfo.h, Camera.h, Game.h, pathfind.h, AnimManagerData.h):
+// Camera.cpp reads all six, and a new symbol in them breaks its 51a740/51b850 (no upward room)
 // defined in handlingMgr.cpp (Android's place: Init_overlay.cpp:134, extern "C" there; here as handlingMgr.cpp defines it)
 extern char VehicleNames[210][14];
-// defined in Main.cpp
-extern char version_name[64];
-void LoadingScreen(const char *pMsg, const char *pMsg2, const char *pSplashName);
-void CameraDestroy(RwCamera *camera);
-// defined in RwCam.cpp
-void CameraSize(RwCamera *camera, RwRect *rect, RwReal viewWindow, RwReal aspectRatio);
+#include "Main.h"
+#include "../RwStuff/RwCam.h"
 #include "../RwStuff/handy.h"
 #include "../RwStuff/TexturePool.h"
 RwCamera *CameraCreate(RwInt32 width, RwInt32 height, RwBool zBuffer);

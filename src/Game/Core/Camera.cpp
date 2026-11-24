@@ -422,6 +422,8 @@ int32 nUsingWhichCamera = 0;
 CPed *pStoredCopPed = NULL;
 static float gTimeDWBustedCamStarted = 0.0f;
 
+// FAKEMATCH (#4061): declared here, not in its home Globals.h (Globals.cpp's): Globals.h also brings
+// gfLaRiotsLightMult, one symbol ahead of gHCM, which breaks 51a740 (no upward room)
 extern bool gbBigWhiteDebugLightSwitchedOn;
 
 // the original defines M16_1STPERSON_SOFTLIMIT_ANG ... fCameraNearClipMult here: defined ahead of TWOPLAYER_ above
@@ -7221,6 +7223,8 @@ bool CCam::Process_DW_CamManCam(bool bCheckValid)
     return true;
 }
 
+// FAKEMATCH (#4061): declared here, not in its home AnimManagerData.h: a new declaration there is a symbol ahead of
+// gHandShaker and gHCM in this file, which breaks 51a740/51b850 (no upward room)
 int32 ConvertPedNode2BoneTag(int32 nPedNode);
 
 // the camera's CVectors, folded constructors, which cl puts after the rest of the file's .data in their own definition
@@ -8329,6 +8333,8 @@ bool CCam::Process_DW_BirdyCam(bool bCheckValid)
 
 
 
+// FAKEMATCH (#4061): declared here, not in its home Collision.h (Collision.cpp's): a new declaration there is a symbol
+// ahead of gHandShaker and gHCM in this file, which breaks 51a740/51b850 (no upward room)
 extern bool gTopSphereCastTest;
 
 // PC flips dirMove with a multiply by -1, leaves the camera when TheCamera is less than unk_8ccdb8 (a tweak of its own,
@@ -8588,6 +8594,8 @@ bool CCam::Process_DW_PlaneCam2(bool bCheckValid)
     return true;
 }
 
+// FAKEMATCH (#4061): declared here, not in its home Frontend.h (Frontend.cpp's): a new declaration there is a symbol
+// ahead of gHandShaker and gHCM in this file, which breaks 51a740/51b850 (no upward room)
 extern bool gbModelViewer;
 // PC-only data CamControl reads, with no names in Android (nCarCamStartMode is defined with the camera's data, ahead of
 // SetCamCollisionVarDataSet)
@@ -8698,6 +8706,8 @@ bool CCam::Process_DW_PlaneCam3(bool bCheckValid)
     return true;
 }
 
+// FAKEMATCH (#4061): declared here, not in its home Collision.h (Collision.cpp's): a new declaration there is a symbol
+// ahead of gHandShaker and gHCM in this file, which breaks 51a740/51b850 (no upward room)
 void ResetMadeInvisibleObjects();
 
 void CIdleCam::Run()

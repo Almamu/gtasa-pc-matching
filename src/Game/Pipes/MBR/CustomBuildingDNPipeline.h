@@ -68,3 +68,7 @@ public:
 // 0x5D6830, in CustomBuildingDNPipeline.cpp's chunk: steps m_bCameraChange (& 0xF) and sets m_AtmDNWorkingIndex to its
 // argument. Not in Android's source, so it keeps its placeholder; CCustomBuildingRenderer::Update calls it with 0.
 void UpdateDNWorkingIndex(uint32 index);
+
+// the night vertex colour switch for an atomic and for a clump's atomics (CustomBuildingDNPipeline.cpp)
+void nvc(RpAtomic *pAtomic, RwBool bForce);
+void nvcClump(RpClump *pClump, RwBool bForce);

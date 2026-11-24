@@ -55,6 +55,8 @@
 
 #include "../Control/darkel.h"
 
+// FAKEMATCH (#4061): declared here, not in its home Camera.h: Camera.cpp reads it, and a new symbol there breaks its
+// 51a740/51b850 (no upward room)
 // defined in Camera.cpp
 extern "C" int32 gbCineyCamProcessedOnFrame;
 

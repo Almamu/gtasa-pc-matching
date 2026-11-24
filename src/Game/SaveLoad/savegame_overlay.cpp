@@ -66,6 +66,8 @@
 #include "../Peds/PlayerPed.h"
 #include <string.h>
 
+// FAKEMATCH (#4061): declared here, not in its home Camera.h: Camera.cpp reads it, and a new symbol there breaks its
+// 51a740/51b850 (no upward room)
 extern int8 gbCineyCamMessageDisplayed;
 
 void CSimpleVariablesSaveStructure::Construct()

@@ -45,17 +45,12 @@
 #include "Dummy.h"
 #include "ModelIds.h"
 
-// RenderWare's UV animation plugin
-bool IsBuildingPointerValid(CBuilding *pBuilding);
+// FAKEMATCH (#4061): declared here, not in its home Vehicle.h: Camera.cpp reads it, and a new symbol there breaks its
+// 51a740/51b850 (no upward room)
 bool IsVehiclePointerValid(CVehicle *pVehicle);
-
-extern "C" RwBool RpMaterialUVAnimExists(const RpMaterial *material);
-extern "C" RpMaterial *RpMaterialUVAnimAddAnimTime(RpMaterial *material, RwReal deltaTime);
-extern "C" RpMaterial *RpMaterialUVAnimApplyUpdate(RpMaterial *material);
-// RenderWare's MatFX plugin
-extern "C" RwBool RpMatFXAtomicQueryEffects(RpAtomic *atomic);
-void nvc(RpAtomic *pAtomic, RwBool bForce);
-void nvcClump(RpClump *pClump, RwBool bForce);
+// RenderWare's UV animation and MatFX plugins
+#include <rpuvanim.h>
+#include <rpmatfx.h>
 
 // PC-only, with no name anywhere: this file's first two copies (5327c0, 5327d0) are bare jumps to nvc and nvcClump,
 // so the original called those through inlines taking the same arguments
