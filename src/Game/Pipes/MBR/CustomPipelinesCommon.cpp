@@ -10,8 +10,8 @@
 #include "../../../deps/dx90bsdk/sdk/Include/d3d9.h"
 
 // RenderWare's D3D9 driver (RwD3D9SetMaterial, _rwD3D9SetPixelShader/VertexShader, _rwD3D9DrawIndexedPrimitive and
-// _rwD3D9DrawPrimitive are the SDK's rwcore.h's); AmbientSaturated is not in the SDK's headers
-extern "C" RwRGBAReal AmbientSaturated;
+// _rwD3D9DrawPrimitive are the SDK's rwcore.h's); AmbientSaturated isn't in the SDK's headers, but the driver's own
+#include "../../../RenderWare/driver/d3d9/d3d9device.h"
 
 // 0x8D12D8, 0x8D131C and 0x8D1328: the D3D9 material SetSurfacePropertiesWithSpecular fills in, and the surface
 // RestoreSurfaceProperties puts back. They're the file's .data (8d12d8-8d132c), in definition order; asm's unnamed

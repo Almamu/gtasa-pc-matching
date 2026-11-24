@@ -24,15 +24,15 @@ Eighteen locals in twelve functions changed, all with the same bytes. Some examp
 - **Initialiser at the use.** `BoneNode_c::Limit` (617650) has DIEs 308, 309, 340 and 341 for `fTempMinY`,
   `fTempMaxY`, `fTempMinZ` and `fTempMaxZ`, and each line has a row at :31. Ours assigned them after bare
   declarations, which would put the row at :25. They are now `float fTempMinY = m_minLimit.y;` and so on, each where
-  it's used (BoneNode.cpp:352-361). `CClothesBuilder::CopyGeometry` (5a5340) has `pMT` and `pSkin` twice, as DIEs
+  it's used (BoneNode.cpp:140-149). `CClothesBuilder::CopyGeometry` (5a5340) has `pMT` and `pSkin` twice, as DIEs
   1570/1571 and 1629/1630 in two blocks, with rows 1570:24 and 1571:19. `pSkin = ` would give :11
   (ClothesBuilder.cpp:959-960, 1001-1002). `CColAccel::endCache` (5b2ad0) has rows 158:21 and 158:36 for `writeSize`,
   and 159:22 for `int32 outputSize = CFileMgr::Write(` (ColAccel.cpp:58-59).
 - **Bare declaration, then an assignment.** `CVehicleModelInfo::GetWheelPosn` (4c7d20) has `pFrame` on 1569 with no
   row, and the call on 1570:11. Only `pFrame = CClumpModelInfo::GetFrameFromId(` puts the call at :11. The
-  initialiser puts it at :20 on D. `GetOriginalCompPosition` (4c7dd0) is the same (VehicleModelInfo.cpp:1025-1026,
+  initialiser puts it at :20 on D. `GetOriginalCompPosition` (4c7dd0) is the same (VehicleModelInfo.cpp:1248-1249,
   1049-1050). `CVisibilityPlugins::IsAtomicVisible` (732990) has `sphere` on 1527 with no row, and 1528:9/:12, which
-  is `sphere = *RpAtomicGetBoundingSphere(pAtomic);` exactly (VisibilityPlugins.cpp:932-933).
+  is `sphere = *RpAtomicGetBoundingSphere(pAtomic);` exactly (VisibilityPlugins.cpp:935-936).
   `CCheat::EverybodyAttacksPlayerCheat` (439c70) has `i` on 1817 with no row and the inlined `GetSize` at 1818, so it
   is `int i;` and then `i = pool.GetSize();` (cheat.cpp:924-925). Android's initialiser puts the inline on D.
   `CProjectileInfo::AddProjectile` (737c80) has `TempActiveCam` on 307, `Right` on 308 and no row on either, then
@@ -77,7 +77,7 @@ landed. Five locals in five functions changed, all with the same cl 13 bytes:
 - `CEntryExitManager::GotoNextEntryExit` (43fef0) and `GotoPreviousEntryExit` (43ff60): `pNext` (787, 811) has only
   [+0x4c,+0x6a) and [+0x54,+0x72) in r4, from the GetSlot loop. libGTASA loads and tests `gpEntryExitCycle` itself
   (789:5 and 813:5), and the inlined GetJustIndex is called on the next rows (792:11, 816:11). So `pNext` is a bare
-  declaration, and the test and the index read `gpEntryExitCycle` (entryexits.cpp:395-401, 418-424). Ours copied it into
+  declaration, and the test and the index read `gpEntryExitCycle` (entryexits.cpp:486-492, 509-515). Ours copied it into
   `pNext` first, which added [+0x6,+0x14) and [+0x22,+0x26) and a declaration row.
 - `CStuntJumpManager::Update` (49c490): `pString` (393, no row there) has `Get` on 395:23, the same column as the
   "REWARD" assignment on 412:23, and the function's tests are depth-4 `if(`s (370:8, 397:8, 402:8, 414:8). That is

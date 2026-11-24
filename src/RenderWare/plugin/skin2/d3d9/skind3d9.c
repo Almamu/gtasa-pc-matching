@@ -193,43 +193,11 @@ void _rpD3D9SkinVertexShaderMatrixUpdate(RwV4d *shaderConstantPtr, RpAtomic *ato
 }
 
 /* skind3d9generic.obj's and ssematbl.obj's */
-RwMatrix *_rwD3D9SkinPrepareMatrix(RpAtomic *atomic, RpSkin *skin, RpHAnimHierarchy *hierarchy);
-RwMatrix *_rwD3D9SkinPrepareMatrixTransposed(RpAtomic *atomic, RpSkin *skin, RpHAnimHierarchy *hierarchy);
-void _rpSkinIntelSSEMatrixBlend(RwInt32 numVertices, const RwMatrixWeights *matrixWeightsMap,
-                                const RwUInt32 *matrixIndexMap, const RwMatrix *matrixArray, RwUInt8 *vertices,
-                                const RwV3d *originalVertices, RwUInt8 *normals, const RwV3d *originalNormals,
-                                RwUInt32 stride);
-void _rpSkinIntelSSEMatrixBlend2Weights(RwInt32 numVertices, const RwMatrixWeights *matrixWeightsMap,
-                                        const RwUInt32 *matrixIndexMap, const RwMatrix *matrixArray, RwUInt8 *vertices,
-                                        const RwV3d *originalVertices, RwUInt8 *normals,
-                                        const RwV3d *originalNormals, RwUInt32 stride);
-void _rpSkinIntelSSEMatrixBlend1Matrix(RwInt32 numVertices, const RwMatrix *matrix, RwUInt8 *vertices,
-                                       const RwV3d *originalVertices, RwUInt8 *normals, const RwV3d *originalNormals,
-                                       RwUInt32 stride);
-void _rpSkinIntelSSEMatrixBlend1Weight(RwInt32 numVertices, const RwUInt32 *matrixIndexMap,
-                                       const RwMatrix *matrixArray, RwUInt8 *vertices, const RwV3d *originalVertices,
-                                       RwUInt8 *normals, const RwV3d *originalNormals, RwUInt32 stride);
-void _rpD3D9SkinGenericMatrixBlend(RwInt32 numVertices, const RwMatrixWeights *matrixWeightsMap,
-                                   const RwUInt32 *matrixIndexMap, const D3DMATRIX *matrixArray, RwUInt8 *vertices,
-                                   const RwV3d *originalVertices, RwUInt8 *normals, const RwV3d *originalNormals,
-                                   RwUInt32 stride);
-void _rpD3D9SkinGenericMatrixBlend2Weights(RwInt32 numVertices, const RwMatrixWeights *matrixWeightsMap,
-                                           const RwUInt32 *matrixIndexMap, const D3DMATRIX *matrixArray,
-                                           RwUInt8 *vertices, const RwV3d *originalVertices, RwUInt8 *normals,
-                                           const RwV3d *originalNormals, RwUInt32 stride);
-void _rpD3D9SkinGenericMatrixBlend1Matrix(RwInt32 numVertices, const D3DMATRIX *matrix, RwUInt8 *vertices,
-                                          const RwV3d *originalVertices, RwUInt8 *normals,
-                                          const RwV3d *originalNormals, RwUInt32 stride);
-void _rpD3D9SkinGenericMatrixBlend1Weight(RwInt32 numVertices, const RwUInt32 *matrixIndexMap,
-                                          const D3DMATRIX *matrixArray, RwUInt8 *vertices,
-                                          const RwV3d *originalVertices, RwUInt8 *normals,
-                                          const RwV3d *originalNormals, RwUInt32 stride);
-
-/* d3d9device.c's */
-extern RwBool _rwD3D9CPUSupportsSSE;
+#include "skind3d9generic.h"
+#include "ssematbl.h"
 
 /* d3d9rendst.c's, not in the SDK's headers */
-RwBool _rwD3D9RenderStateVertexAlphaEnable(RwBool enable);
+#include "../../../driver/d3d9/d3d9rendst.h"
 
 /* What the original's code shows of its source (rw4, 2026-11-13): the private data is read ahead of the atomic (their
    stores are in that order); the mesh header is read from the geometry again ahead of the instancing call, as

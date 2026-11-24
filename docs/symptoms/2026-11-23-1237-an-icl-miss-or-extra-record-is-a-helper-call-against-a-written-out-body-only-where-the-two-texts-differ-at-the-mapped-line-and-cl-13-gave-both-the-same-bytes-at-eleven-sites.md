@@ -17,7 +17,7 @@ text (`~/.cache/gtasa-pc/fm/wro/`). icl's `compare.py`, `report.py` and `show.py
 `WT=<your worktree>`. That left 458 records to read by hand. These four functions took the call the records name, and
 an r15c splice of each gave libGTASA's records:
 
-- `CEvent::CalcSoundLevelIncrement` (4ac050, Events.cpp:123-125): `CMaths::Pow` at 119 and 120 and `CMaths::Log10` at
+- `CEvent::CalcSoundLevelIncrement` (4ac050, Events.cpp:156-158): `CMaths::Pow` at 119 and 120 and `CMaths::Log10` at
   122, one record a line, which is our three statements. Android's one-statement text puts them all on one line.
   `powf`/`log10f` give no records.
 - `CRenderer::ShouldModelBeStreamed` (554eb0, Renderer.cpp:1240) and `CCover::ShouldThisBuildingHaveItsCoverPointsCreated`
@@ -25,7 +25,7 @@ an r15c splice of each gave libGTASA's records:
   ones nested under it from Entity.h:520. So `pEntity->GetBoundRadius()` it is, where ours went through
   `CModelInfo::GetColModel(...)` (Renderer.cpp) or `GetModelInfo(...)->GetColModel()` (cover.cpp, where Android's
   text writes it out too).
-- `CTaskComplexKillCriminal::ControlSubTask` (68e950, TaskPolice.cpp:1266): a `CPlayerPed::GetWantedLevel` record at
+- `CTaskComplexKillCriminal::ControlSubTask` (68e950, TaskPolice.cpp:1239): a `CPlayerPed::GetWantedLevel` record at
   1902, so `FindPlayerPed()->GetWantedLevel()` rather than `->GetPlayerWanted()->GetWantedLevel()`.
 
 For `extra` records, where ours calls a getter that libGTASA has no record for, read the columns, not just the missing
@@ -48,7 +48,7 @@ So at these sites the bytes can't choose, and the records and columns have to. T
 ([11-23-1237](2026-11-23-1237-a-getter-against-a-member-read-is-settled-by-a-main-file-row-at-the-members-load-column-not-by-a-missing-inlined-record.md)).
 
 wro left three leads, and two of them are measured already. `CTaskComplexKillCriminal::CreateFirstSubTask` (68dc60,
-TaskPolice.cpp:941) has the same GetWantedLevel record at 1501, but it's tagged and count-fragile, so it's still open.
+TaskPolice.cpp:914) has the same GetWantedLevel record at 1501, but it's tagged and count-fragile, so it's still open.
 `CCheat::DoCheats` (record 823, cheat.cpp:866) and `CPad::EditCodesForControls` (4469, Pad.cpp:1812) have RV notes.
 `GetKeyJustDown(char)` truncates the int counter, and PC indexes the key states with the int itself, so Android's
 form gives other bytes (cheat.cpp's note says 37 bytes, and Pad.cpp's gives 0x5ee bytes against 0x5d0).

@@ -14,7 +14,7 @@ gives no inversion to settle it.
   a `for`'s `C++`) fixes how much text follows the left operand L. If libGTASA's distance from L's row to that row is
   shorter than L's tail, the operator and R with no spaces at all, R can't follow L, and no slack is needed.
   `CGangWars::PickStreamedInPedForThisGang` (443a20) has the `+` at 764:75 and the loop's `C++` at 764:88: 13 columns,
-  exactly `+ Gang, 0); C`, so it's `GetNumPedsInGroup(POPCYCLE_TYPEGROUPS + Gang, 0)` (gangwars.cpp:414).
+  exactly `+ Gang, 0); C`, so it's `GetNumPedsInGroup(POPCYCLE_TYPEGROUPS + Gang, 0)` (gangwars.cpp:411).
   `CEventAttractor::AffectsPed` (4af4b0) loads `m_pEffect` at 4689:20 and `m_type` at :38 and branches at the `&&`,
   :45, which leaves no room for `== QT_SHELTER` after the member: `QT_SHELTER == m_pEffect->attr.q.m_type &&`
   (Events.cpp:1527).
@@ -33,13 +33,13 @@ gives no inversion to settle it.
 - **A relational flip needs the byte check.** opx had read `CPointLights::AddLight`'s test as `(Range + 15.0f) *
   0.75f > Distance`. Under r15c that flip changes the bytes, as `vcmpe` takes its operands the other way round, so it
   was refuted. libGTASA's `*` sits 5 columns after `Distance < `, which leaves room only for a constant, and opx2 landed
-  `Distance < 0.75f * (Range + 15.0f)` (PointLights.cpp:460) with one column left over. Never land a flip without the
+  `Distance < 0.75f * (Range + 15.0f)` (PointLights.cpp:459) with one column left over. Never land a flip without the
   splice's byte check.
 
 Two more classes came out clean. `A = B + A;` against `A += B;`: `UpdateBoatSound`'s line 9063 has the
 `m_fEventVolume` load at :12 and the `vadd` at :9, which is `\tVolume += m_fEventVolume;` and not `\tVolume =
 m_fEventVolume + Volume;` (load at :11). Two more `Volume` lines and `FindAngleToWeaveThroughTraffic`'s `Direction +=
-OrientationDiff * 0.5f;` went the same way (AEVehicleAudioEntity.cpp:3495, 3587, 3903; carctrl.cpp:7394). And
+OrientationDiff * 0.5f;` went the same way (AEVehicleAudioEntity.cpp:6598, 6796, 7463; carctrl.cpp:7394). And
 `#define LANEWIDTH 5.4f` in Route.cpp became carctrl.h's `LANE_WIDTH` (a 10-character name puts every row at offset
 0), with a `real name unknown` note, since a macro has no DWARF name. cl 13 gave the same bytes for every swap, the
 compound assignments and the chained CVector assignment.

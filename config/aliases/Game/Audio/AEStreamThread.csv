@@ -12,5 +12,4 @@ name,label
 ?IsForeground@@YA_NXZ,_IsForeground
 ?Pause@CAEStreamingChannel@@QAEXXZ,sub_4f2170
 ?Service@CAEStreamThread@@AAEXXZ,_ZN15CAEStreamThread7ServiceEv
-?CreateDecoder@CUserTracksStuff@@QAEPAVCAEStreamingDecoder@@I@Z,sub_4f35f0
 ?userTracksStuff@@3VCUserTracksStuff@@A,userTracksStuff

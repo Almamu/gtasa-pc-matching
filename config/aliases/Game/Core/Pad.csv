@@ -3,14 +3,12 @@ name,label
 ??1CPad@@QAE@XZ,_ZN4CPadD2Ev
 ??_L@YGXPAXIHP6EX0@Z1@Z,__vector_constructor
 ??_M@YGXPAXIHP6EX0@Z@Z,__vector_destructor
-?CapturePad@@YAXI@Z,_Z10CapturePadj
 ?CheckForInput@CControllerState@@QAEEXZ,_ZN16CControllerState13CheckForInputEv
 ?CheckForInput@CMouseControllerState@@QAEEXZ,_ZN21CMouseControllerState13CheckForInputEv
 ?Clear@CControllerState@@QAEXXZ,_ZN16CControllerState5ClearEv
 ?Clear@CKeyboardState@@QAEXXZ,_ZN14CKeyboardState5ClearEv
 ?ControlsManager@@3VCControllerConfigManager@@A,ControlsManager
 ?DInput8_GetMouseState@@YAJPAU_DIMOUSESTATE2@@@Z,DInput8_GetMouseState
-?DInput_InitMouseDevice@@YAXE@Z,DInput_InitMouseDevice
 ?FindPlayerVehicle@@YAPAVCVehicle@@H_N@Z,_Z17FindPlayerVehicleib
 ?FrontEndMenuManager@@3VCMenuManager@@A,FrontEndMenuManager
 ?GetTaskUseGun@CPedIntelligence@@QBEPAVCTaskSimpleUseGun@@XZ,_ZNK16CPedIntelligence13GetTaskUseGunEv
@@ -34,7 +32,6 @@ name,label
 ?bInvertLook4Pad@CPad@@2EA,_ZN4CPad15bInvertLook4PadE
 ?bSniperAimWithRightStick@CPad@@2EA,_ZN4CPad24bSniperAimWithRightStickE
 ?bSniperAllowMovement@CPad@@2EA,_ZN4CPad20bSniperAllowMovementE
-?isCurrentModeFullscreen@@YA_NXZ,_isCurrentModeFullscreen
 ?m_bDebugCamPCOn@CPad@@2EA,_ZN4CPad15m_bDebugCamPCOnE
 ?m_bMapPadOneToPadTwo@CPad@@2EA,_ZN4CPad20m_bMapPadOneToPadTwoE
 ?m_bUseMouse3rdPerson@CCamera@@2_NA,_ZN7CCamera20m_bUseMouse3rdPersonE

@@ -33,7 +33,7 @@ edit into Android's file). Read the DIEs this way:
 
 - **A reference cast leaves no DIE.** `(T &)x` is an lvalue cast and clang writes no type for it, so a missing `T &`
   says nothing. An unreferenced `T *` next to a reference cast of ours means the original cast a pointer there.
-  `CCarEnterExit::IsPlayerToQuitCarEnter` now has `((CPlayerPed *)&ped)->GetPadFromPlayer()` (TaskCarUtils.cpp:621).
+  `CCarEnterExit::IsPlayerToQuitCarEnter` now has `((CPlayerPed *)&ped)->GetPadFromPlayer()` (TaskCarUtils.cpp:617).
   The unit has an unreferenced `CPlayerPed *`, and row 1423:37 is the call's column for the pointer form with one tab
   (the reference form gives 35).
 - **No `T *` in the unit at all rules out a pointer cast to T** in the code the unit emits, base classes included.
@@ -87,7 +87,7 @@ are still open. A cast of ours with no DIE in the unit (`FindPlayerTrain`'s `(CT
   (601cc0) has no `CTaskComplexEnterCar *`, only unreferenced `...AsDriver *` and `...AsPassenger *` DIEs. Its tests
   are at rows PedIntelligence.cpp:4892:6, 4897:6 and 4902:6, but `GetTargetVehicle` is inlined only once, at call line
   4894. clang merged the passenger arm's identical return into the driver arm's. So PC's form, one cast per arm
-  (PedIntelligence.cpp:1316-1329), is the original's, and Android's one-site form doesn't fit the rows. In
+  (PedIntelligence.cpp:3322-3335), is the original's, and Android's one-site form doesn't fit the rows. In
   `CVehicle::KillPedsGettingInVehicle` (6d82f0) the second arm shows in two places. The test rows are Vehicle.cpp:2847:8
   and 2855:9, so the second `if (pTask)` is one tab deeper than the first. The second `FindTaskActiveByType` is inlined
   at call line 2854, and the AsPassenger local is at 2857, in a block of its own. So the AsDriver task gets its own
@@ -102,7 +102,7 @@ are still open. A cast of ours with no DIE in the unit (`FindPlayerTrain`'s `(CT
   `(CHeli *)` (script11.cpp:2431), as the column only settles the type. The same count tells const from non-const in
   `CUpsideDownCarCheck::IsCarUpsideDown`. Rows script.cpp:1544:58 and 1546:52 put each `nNoOfContactWheels` right
   after `((CAutomobile *)pVehicleToCheck)->` and `((CBike *)pVehicleToCheck)->` with two tabs, and the const forms
-  would give 64 and 58. That agrees with the unit having no `const CAutomobile *` or `const CBike *` (script.cpp:254,
+  would give 64 and 58. That agrees with the unit having no `const CAutomobile *` or `const CBike *` (script.cpp:256,
   256).
 
 cst2's other landings follow the const rules above. `CTaskCategories::IsFleePedTask` initialises the DWARF's const

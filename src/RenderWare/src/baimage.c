@@ -8,7 +8,7 @@
 static const char rcsid[] = "@@@@(#)$Id: //RenderWare/RW36Active/rwsdk/src/baimage.c#1 $";
 
 /* defined in the OS layer */
-RwBool _rwpathisabsolute(const RwChar *path);
+#include "os/win/osintf.h"
 
 #define RWIMAGEGLOBAL(var) (RWPLUGINOFFSET(rwImageGlobals, RwEngineInstance, imageModule.globalsOffset)->var)
 

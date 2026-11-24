@@ -18,4 +18,7 @@ struct rpClumpGlobals
     RwFreeList *clumpFreeList;
 };
 
+/* functions (defined in baclump.c) that other files use, not in the SDK's headers */
+RwBool _rpClumpRegisterExtensions(void);
+
 #endif

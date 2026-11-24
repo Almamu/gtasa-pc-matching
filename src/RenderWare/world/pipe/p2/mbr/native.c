@@ -14,8 +14,8 @@ static const char rcsid[] = "@@@@(#)$Id: //RenderWare/RW36Active/rwsdk/world/pip
 
 #include "../../../../driver/d3d9/d3d9device.h"
 
-/* defined in the D3D9 driver, still in asm */
-extern void _rwD3D9ResourceEntryInstanceDataDestroy(RwResEntry *repEntry);
+/* defined in the D3D9 driver's rasters (the game's copy of d3d9raster.c) */
+#include "../../../../driver/d3d9/d3d9raster.h"
 
 /* The platform's ID, written before the instanced data: the SDK object's 4-byte .data (static there too). The exe's 8
    zero bytes after it, ahead of D3D9Transform, are the linker's padding, as d3d9vertexshaderutils.obj's .data is

@@ -26,4 +26,4 @@ come in the other order from ours, and it isn't clear whether moving them risks 
 Two cases change PC's bytes, and they keep PC's order with an RV note: two stores to the same object
 (CTaskSimpleFacial::ProcessPed's SetFlag then SetBlendDelta on one association, 338/339, where cl keeps the stores in
 source order and PC stores the delta first; TaskSecondary.cpp:139) and swapped `&&` operands (CGameLogic::Update's row
-309:35 puts `OldTimeSinceEvent <= 3000` first, and PC tests TimeSinceEvent first; gamelogic.cpp:222).
+309:35 puts `OldTimeSinceEvent <= 3000` first, and PC tests TimeSinceEvent first; gamelogic.cpp:219).

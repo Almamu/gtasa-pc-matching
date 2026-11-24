@@ -11,8 +11,8 @@ static const char rcsid[] = "@@@@(#)$Id: //RenderWare/RW36Active/rwsdk/plugin/an
 /* Direct3D 9's caps, from the DirectX 9.0b SDK in deps (it isn't on the include path) */
 #include "../../../../deps/dx90bsdk/sdk/Include/d3d9.h"
 
-/* The D3D9 driver's (not in the SDK's headers) */
-extern void _rwD3D9SetTextureAnisotropyOffset(RwInt32 anisotOffset);
+/* The D3D9 driver's render state cache, for _rwD3D9SetTextureAnisotropyOffset (not in the SDK's headers) */
+#include "../../driver/d3d9/d3d9rendst.h"
 
 /* the texture's maximum anisotropy, at the offset the plugin was registered with */
 #define ANISOTEXTFROMTEXTURE(texture) (*RWPLUGINOFFSET(RwUInt8, texture, anisotTextureOffset))

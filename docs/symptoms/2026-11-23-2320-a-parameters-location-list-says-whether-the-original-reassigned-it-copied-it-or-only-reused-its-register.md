@@ -26,9 +26,9 @@ bytes, and each list was re-read:
   `atomicConvertToTLcb` (734c60) has `pData` R1 over [+0,+0x1a) and `pretval` (DIE 878, two lines after the function's
   876) R1 from +4. So the first statement is `bool *pretval = (bool *)pData;` (handy.cpp:311), and the same goes for
   `atomicConvertToTScb` (734ce0, handy.cpp:331). `SetCarPlateMatCB` (6fe060) has `pText` (385) R1 from +8 inside
-  `pData`'s [+0,+0xc), and both then move to R5: `char *pText = (char *)pData;` (CustomCarPlateMgr.cpp:545).
+  `pData`'s [+0,+0xc), and both then move to R5: `char *pText = (char *)pData;` (CustomCarPlateMgr.cpp:543).
   `CCrime::ReportCrime` (532010) has `pPlayerPed` (20) R2 from +0xa inside `pCommitedby`'s [+0,+0xc), so it's set
-  from `pCommitedby` at its declaration (Crime.cpp:36). Before that ours had no location for it.
+  from `pCommitedby` at its declaration (Crime.cpp:32). Before that ours had no location for it.
   `cHandlingDataMgr::FindExactWord` (6f4f30) has `ptrArray` (282) R2 from +0xa inside `szArray`'s [+0,+0x16), so
   `char *ptrArray = szArray;` walks the copy and `szArray` is never reassigned. Its `index` and `len` (both 281) are
   const 0 from +0x28, the loop's head, and the declarations follow the DWARF's order: `bfound` 280, `index` and `len`
@@ -51,7 +51,7 @@ bytes, and each list was re-read:
   fImpact * G_aComponentDamage[ComponentGroup];` and the rest use the local (DamageMgr.cpp:299-304).
 - **A parameter with constant ranges is assigned itself.** `CFont::RemapCharacterWithoutGraphic` (719650) has
   `Character` const 0x40 over [+2,+8) and const 0 over [+8,+0x10), and libGTASA has no local `c`. So the arms assign
-  `Character` and return it (font.cpp:928-935).
+  `Character` and return it (font.cpp:923-930).
 
 Two things don't count as evidence. r15c gives no DIE for a swap's `temp` in an if-block with no code of its own,
 because the block is dropped, so its absence in libGTASA shows nothing (`IsVecIn3dAngledArea`). And pvl's leads where
@@ -59,7 +59,7 @@ libGTASA sets a parameter to a constant our text never assigns (`Office_PlaceDes
 `strength`, `RenderOneXLUSprite_Rotate_Aspect`'s `RecipZ`) are probably mobile's edits. They weren't changed.
 
 pvl2 also gave `CRenderer::RequestObjectsInFrustum` (555960) the DWARF's unused `uint32 camMode;` (2513, no location,
-after the parameters, so not a static) with a note (Renderer.cpp:1544). Names swapped between two locals show as two
+after the parameters, so not a static) with a note (Renderer.cpp:1291). Names swapped between two locals show as two
 lists crossing over
 ([11-23-1635](2026-11-23-1635-same-typed-locals-androids-drafting-swapped-show-only-in-their-location-lists-so-vote-by-the-def-and-use-rows-lines-and-by-column-only-at-an-arithmetic-operator.md)).
 A local that holds a sum before an inlined `Sqrt` is

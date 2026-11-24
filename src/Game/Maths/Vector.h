@@ -186,3 +186,7 @@ inline float CVector::MagnitudeSqr() const
 }
 
 CVector CrossProduct(const CVector &v1, const CVector &v2);
+
+// Vector.cpp's, where Android's Vector.h declares them
+CVector Multiply3x3(const CMatrix &m, const CVector &v);
+CVector Multiply3x3(const CVector &v, const CMatrix &m);

@@ -76,7 +76,6 @@ name,label
 ?RenderAllHeliSearchLights@CHeli@@SAXXZ,_ZN5CHeli25RenderAllHeliSearchLightsEv
 ?RenderAllSearchLights@CTheScripts@@SAXXZ,_ZN11CTheScripts21RenderAllSearchLightsEv
 ?RenderBottomFromHeight@CClouds@@SAXXZ,_ZN7CClouds22RenderBottomFromHeightEv
-?RenderCredits@CCredits@@SAXXZ,_ZN8CCredits13RenderCreditsEv
 ?RenderEverythingBarRoads@CRenderer@@SAXXZ,_ZN9CRenderer24RenderEverythingBarRoadsEv
 ?RenderFadingInEntities@CRenderer@@SAXXZ,_ZN9CRenderer22RenderFadingInEntitiesEv
 ?RenderFadingInUnderwaterEntities@CRenderer@@SAXXZ,_ZN9CRenderer32RenderFadingInUnderwaterEntitiesEv
@@ -99,16 +98,12 @@ name,label
 ?RenderWeaponPedsForPC@CVisibilityPlugins@@SAXXZ,_ZN18CVisibilityPlugins21RenderWeaponPedsForPCEv
 ?Render_BeforeClouds@CMovingThings@@SAXXZ,_ZN13CMovingThings19Render_BeforeCloudsEv
 ?Restart@CAudioEngine@@QAEXXZ,_ZN12CAudioEngine7RestartEv
-?RpAnisotPluginAttach@@YAHXZ,_Z20RpAnisotPluginAttachv
-?RpHAnimPluginAttach@@YAHXZ,_Z19RpHAnimPluginAttachv
-?RpMatFXPluginAttach@@YAHXZ,_Z19RpMatFXPluginAttachv
 ?RsCameraShowRaster@@YAXPAURwCamera@@@Z,_Z18RsCameraShowRasterP8RwCamera
 ?RsGlobal@@3URsGlobalType@@A,RsGlobal
 ?RsGrabScreen@@YAPAURwImage@@PAURwCamera@@@Z,_Z12RsGrabScreenP8RwCamera
 ?RsInitialize@@YAHXZ,_Z12RsInitializev
 ?RsMouseSetPos@@YAXPAURwV2d@@@Z,_Z13RsMouseSetPosP5RwV2d
 ?RsRwTerminate@@YAXXZ,_Z13RsRwTerminatev
-?RtBMPImageWrite@@YAPAURwImage@@PAU1@PBD@Z,_Z15RtBMPImageWriteP7RwImagePKc
 ?Scene@@3UGlobalSceneTag@@A,Scene
 ?Service@CAudioEngine@@QAEXXZ,_ZN12CAudioEngine7ServiceEv
 ?SetAlphaFade@CFont@@SAXM@Z,_ZN5CFont12SetAlphaFadeEf
@@ -144,7 +139,6 @@ name,label
 ?ms_bTakePhoto@CWeapon@@2_NA,_ZN7CWeapon13ms_bTakePhotoE
 ?ms_fAspectRatio@CDraw@@1MA,_ZN5CDraw15ms_fAspectRatioE
 ?ms_fFOV@CDraw@@1MA,_ZN5CDraw7ms_fFOVE
-?RenderStencilShadows@@YAXXZ,sub_7113b0
 ?version_number@@3GA,version_number
 _AudioEngine,AudioEngine
 _RpWorldPluginAttach,_Z19RpWorldPluginAttachv

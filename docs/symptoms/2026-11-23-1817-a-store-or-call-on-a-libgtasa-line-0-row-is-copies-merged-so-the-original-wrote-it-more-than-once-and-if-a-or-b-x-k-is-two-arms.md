@@ -36,7 +36,7 @@ inner `if (...) { Request } else { Add; store }` gives no run, one line-0 row, a
 landed. Check the lexical blocks before moving a declaration out of an arm. aud37 (#3981) later found that the first
 test wraps the rest: libGTASA has `m_animsReferenced`'s compare on 614:6 and its load on 614:7, which is `if
 (!m_animsReferenced)`, and the rows after it sit a tab deeper than an early return puts them (616:7, 624:8). So the
-outer `else` became that `if`'s body, with tal's arms and block inside it unchanged (TaskPartner.cpp:384-407).
+outer `else` became that `if`'s body, with tal's arms and block inside it unchanged (TaskPartner.cpp:371-394).
 
 **`if (A || B) x = k;` with A and B on different lines and the store on line 0 is `if (A) x = k; else if (B) x = k;`.**
 `CTaskComplexWander::ScanForBlockedNodes` (674560) has the call test on 3291:9, then the inlined node compare, then

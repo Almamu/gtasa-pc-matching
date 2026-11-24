@@ -14,7 +14,7 @@ numbers cl's temporaries with dead code: `CPhysical::ApplyCollision(CPhysical *)
 pad2 (#4067) paid these with the same bytes:
 
 - Heli's five increments went for ONE local, `bool bWanted = FindPlayerPed()->GetWantedLevel() != 0;`, ahead of the
-  police-helicopter speech (Heli.cpp:1253), and no pad. None of the other 20 candidates pad2 tried in the function
+  police-helicopter speech (Heli.cpp:297), and no pad. None of the other 20 candidates pad2 tried in the function
   matched on its own, including `Int32 WantedLevel` for the wanted-level switch and
   `bool bRopeFinished = !m_SwatRopeActive[Rope];`. pad2 didn't measure the same bool without the `!= 0`.
 - In `CCarCtrl::PickNextNodeToFollowPath` the old pad was 11 unused locals and `nUnused0++`. The increment's part went

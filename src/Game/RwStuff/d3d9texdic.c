@@ -342,12 +342,8 @@ _rwD3D9NativeTextureWrite(void *streamIn, void *textureIn, RwInt32 unused3 __RWU
     return TRUE;
 }
 
-/* The SDK's d3d9raster.c functions, which the game's copy of it has (src/Game/RwStuff/d3d9raster.c) */
-RwBool _rwD3D9CheckAutoMipmapGenTextureFormat(D3DFORMAT format);
-RwBool _rwD3D9CheckAutoMipmapGenCubeTextureFormat(D3DFORMAT format);
-
-/* The game's textures (RwCam.cpp's range of functions.csv, as d3d9raster.c declares it) */
-HRESULT gtaD3D9CreateTexture(RwInt32 width, RwInt32 height, RwUInt32 levels, D3DFORMAT format, void **texture);
+/* The game's textures (TexturePool.cpp) */
+#include "TexturePool.h"
 
 /* Unlike rwcore.lib's, a compressed texture that isn't a cube is made with gtaD3D9CreateTexture, not
    IDirect3DDevice9_CreateTexture, and the addressing modes aren't masked to 4 bits before they're set.
@@ -465,7 +461,7 @@ _rwD3D9NativeTextureRead(void *streamIn, void *textureIn, RwInt32 unused3 __RWUN
             }
 
             if (FAILED(gtaD3D9CreateTexture(raster->width, raster->height, levels, d3dFormat,
-                                            &rasExt->texture)))
+                                            (IDirect3DTexture9 **)&rasExt->texture)))
             {
                 RwRasterDestroy(raster);
 

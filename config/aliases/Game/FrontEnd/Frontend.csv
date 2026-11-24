@@ -122,7 +122,6 @@ name,label
 ?HideAllFrontEndMapBlips@CTheScripts@@2EA,_ZN11CTheScripts23HideAllFrontEndMapBlipsE
 ?IHaveUsedStreamingMemory@CStreaming@@SAXXZ,_ZN10CStreaming24IHaveUsedStreamingMemoryEv
 ?ImGonnaUseStreamingMemory@CStreaming@@SAXXZ,_ZN10CStreaming25ImGonnaUseStreamingMemoryEv
-?InitializeUtrax@CUserTracksStuff@@QAEXXZ,_ZN16CUserTracksStuff15InitializeUtraxEv
 ?LoadAllRequestedModels@CStreaming@@SAX_N@Z,_ZN10CStreaming22LoadAllRequestedModelsEb
 ?LoadRequestedModels@CStreaming@@SAXXZ,_ZN10CStreaming19LoadRequestedModelsEv
 ?MakeSpaceFor@CStreaming@@SAXH@Z,_ZN10CStreaming12MakeSpaceForEi

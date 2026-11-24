@@ -134,8 +134,6 @@ CMatrix Invert(const CMatrix &m);
 CMatrix &Invert(const CMatrix &m, CMatrix &output);
 CMatrix operator*(const CMatrix &m1, const CMatrix &m2);
 CMatrix operator+(const CMatrix &m1, const CMatrix &m2);
-CVector Multiply3x3(const CMatrix &m, const CVector &v);
-CVector Multiply3x3(const CVector &v, const CMatrix &m);
 CVector operator*(const CMatrix &m, const CVector &v);
 
 // inline: C3dMarkers::DirectionArrowsDraw calls operator* and operator= in its place

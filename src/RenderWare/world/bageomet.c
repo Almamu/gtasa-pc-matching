@@ -1056,7 +1056,7 @@ const RpGeometry *RpGeometryStreamWrite(const RpGeometry *geometry, RwStream *st
 }
 
 /* bamateri.c's */
-void _rpMaterialSetDefaultSurfaceProperties(const RwSurfaceProperties *surfaceProps);
+#include "bamateri.h"
 
 /* Accepted as the original's: RW, libGTASA's RenderWare build isn't PC's SDK objects
    (maintainer, 2026-11-20, #3296; was FAKEMATCH #3467).

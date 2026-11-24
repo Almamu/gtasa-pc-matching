@@ -10,9 +10,6 @@ static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/world/babin
 
 /* Reversed from this binary, with the RW36 SDK's headers for the types; names from the SDK's babinwor.obj */
 
-/* What the world keeps outside the SDK's headers: baworld.c, basector.c */
-void _rpWorldUnregisterWorld(RpWorld *world);
-
 static RwUInt32 lastSeenSectExtraData;
 static RwUInt32 lastSeenWorldExtraData;
 static RwUInt32 lastSeenWorldRightsPluginId;

@@ -9,8 +9,7 @@
 static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/src/babintex.c#1 $";
 
 /* defined in batextur.c */
-extern RwPluginRegistry textureTKList;
-extern RwPluginRegistry texDictTKList;
+#include "batextur.h"
 
 typedef struct _rwStreamTexture rwStreamTexture;
 

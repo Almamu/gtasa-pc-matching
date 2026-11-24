@@ -29,14 +29,14 @@ prints ours and libGTASA's instructions side by side with line:col round each li
   `else if (` one tab in. Its false branch goes straight to the line-0 stores of -1.0f to `m_CurrentNitroRatio` and
   0 to `m_bNitroOnLastFrame`, the same stores the true path reaches after its two inlined sound stops (3902-3904).
   So both arms store both: `else if (m_bNitroOnLastFrame) { Stop; Stop; FALSE; -1.0f; } else { FALSE; -1.0f; }`
-  (AEVehicleAudioEntity.cpp:4046-4059). The splice gives libGTASA's instructions, both stores on line 0, and the
+  (AEVehicleAudioEntity.cpp:7606-7619). The splice gives libGTASA's instructions, both stores on line 0, and the
   steps from the calls to the closing brace (10571 to 10580).
 - **A store that only ours puts on line 0, the last of several in another order than libGTASA's rows, is statement
   order, not a copy count.** In `CMenuManager::DrawControllerSetupScreen` (57f300), the click arm's rows are 816:20
   (`MouseInBounds = NO_SELECTION`, `movs r1, #0x10; str`), 817:29 and 818:26 (`m_EditingControlOptions` and
   `m_bJustEnteredOption`), and 819:19 (`pControlEdit`). The else arm's copy is on 821:25, a real line. Ours set
   `MouseInBounds` last, and r15c merged that store with the else arm's into one line-0 store. With the store moved
-  first, as the rows have it, the rows come out the same and the line-0 store is gone (Frontend_PC.cpp:2099-2102, 2106).
+  first, as the rows have it, the rows come out the same and the line-0 store is gone (Frontend_PC.cpp:2083-2086, 2090).
 
 **What isn't a source shape.** Most runs where only ours is on line 0 came from something else: a callee inlined on one
 side only (script11's GetRecordedEventForScript at 2436, TaskCarAccessories' CreateSubTask), a mobile revision

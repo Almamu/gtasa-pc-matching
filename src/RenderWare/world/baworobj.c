@@ -11,25 +11,13 @@ static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/world/bawor
 #include "baclump.h"
 
 /* Android's (babinwor.h, bapipew.h, native.h): not in the SDK's headers */
-RwStream *_rpReadWorldRights(RwStream *s, RwInt32 len, void *obj, RwInt32 off, RwInt32 size);
-RwStream *_rpWriteWorldRights(RwStream *s, RwInt32 len, const void *obj, RwInt32 off, RwInt32 size);
-RwInt32 _rpSizeWorldRights(const void *obj, RwInt32 off, RwInt32 size);
-RwStream *_rpReadSectRights(RwStream *s, RwInt32 len, void *obj, RwInt32 off, RwInt32 size);
-RwStream *_rpWriteSectRights(RwStream *s, RwInt32 len, const void *obj, RwInt32 off, RwInt32 size);
-RwInt32 _rpSizeSectRights(const void *obj, RwInt32 off, RwInt32 size);
-RwBool _rpWorldPipeAttach(void);
-RwStream *_rpGeometryNativeWrite(RwStream *stream, const RpGeometry *geometry);
-RpGeometry *_rpGeometryNativeRead(RwStream *stream, RpGeometry *geometry);
-RwInt32 _rpGeometryNativeSize(const RpGeometry *geometry);
-RwStream *_rpWorldSectorNativeWrite(RwStream *stream, const RpWorldSector *sector);
-RpWorldSector *_rpWorldSectorNativeRead(RwStream *stream, RpWorldSector *sector);
-RwInt32 _rpWorldSectorNativeSize(const RpWorldSector *sector);
+#include "babinwor.h"
+#include "pipe/p2/bapipew.h"
+#include "pipe/p2/mbr/native.h"
 
 /* The material's rights callbacks (names from the asm's labels; Android has no material rights), shaped as the
  * atomic's are */
-RwStream *_rpReadMaterialRights(RwStream *s, RwInt32 len, void *obj, RwInt32 off, RwInt32 size);
-RwStream *_rpWriteMaterialRights(RwStream *s, RwInt32 len, const void *obj, RwInt32 off, RwInt32 size);
-RwInt32 _rpSizeMaterialRights(const void *obj, RwInt32 off, RwInt32 size);
+#include "bamateri.h"
 
 /* RenderWare's (not in the DWARF) */
 #define RWWORLDOBJGLOBAL(var) (RWPLUGINOFFSET(rpWorldObjGlobals, RwEngineInstance, worldObjModule.globalsOffset)->var)
