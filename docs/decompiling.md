@@ -7,23 +7,24 @@ on this project. New findings go in [symptoms/](symptoms/), and don't add what y
 
 The executable is built from `asm/`, one file per function. A function that matches replaces its asm: `cl` compiles
 `src/`, and GNU `ld` puts the function at its place through a linker script generated from `config/link.txt`, so asm
-leaves one function at a time and the build is the proof. ML and `cl` are the original ones, so the code is what it always
-was, and only the linker isn't. It has to be `ld` while the sources don't emit what the original's did in its order: Microsoft's has no way to place
-one function or to give it another name ([linking with LINK 7.0](#linking-with-link-70) says what that takes).
-The resources aren't in `asm/` either: `src/Game/win/gta_sa.rc` (the device selection dialog and the icon, kept as text in
-`gta_sa.ico`) goes through `rc.exe` and `cvtres.exe` of `deps/vc7`, which give the original's `.rsrc` byte for byte
-once their sections are aligned to 16 bytes, as Microsoft's linker takes them to be.
+leaves one function at a time and the build is the proof. ML and `cl` are the original ones, so the code is what it
+always was, and only the linker isn't. It has to be `ld` while the sources don't emit what the original's did in its
+order: Microsoft's has no way to place one function or to give it another name ([linking with LINK
+7.0](#linking-with-link-70) says what that takes). The resources aren't in `asm/` either: `src/Game/win/gta_sa.rc` (the
+device selection dialog and the icon, kept as text in `gta_sa.ico`) goes through `rc.exe` and `cvtres.exe` of
+`deps/vc7`, which give the original's `.rsrc` byte for byte once their sections are aligned to 16 bytes, as Microsoft's
+linker takes them to be.
 
 Everything lives in `src/`, matching or not. Files go by their unit in `config/functions.csv`: `Game/Core/Entity.cpp` is
-`src/Game/Core/Entity.cpp`, and `RenderWare/src/bacamera.cpp` is `src/RenderWare/src/bacamera.c`, as RenderWare is C. The few functions that were assembly in the original are `.asm`
-files ([hand-written assembly](#hand-written-assembly)).
+`src/Game/Core/Entity.cpp`, and `RenderWare/src/bacamera.cpp` is `src/RenderWare/src/bacamera.c`, as RenderWare is C.
+The few functions that were assembly in the original are `.asm` files ([hand-written assembly](#hand-written-assembly)).
 
 - **Matching** functions are linked into both builds.
 - **Drafts** are working code that doesn't match yet, inside `#ifdef NONMATCHING`. Only `build.py --nonmatching` and
-  `try-func.py --draft` define it, so the matching build never sees them and keeps their asm. There's no separate folder for
-  them: a draft sits in its file, next to the functions that match.
-- **Anything else** in a file isn't linked at all, so a half-written function can sit there as long as the file compiles.
-  Put it under `#ifdef NONMATCHING` too, or the file has to compile with it.
+  `try-func.py --draft` define it, so the matching build never sees them and keeps their asm. There's no separate folder
+  for them: a draft sits in its file, next to the functions that match.
+- **Anything else** in a file isn't linked at all, so a half-written function can sit there as long as the file
+  compiles. Put it under `#ifdef NONMATCHING` too, or the file has to compile with it.
 
 `config/matched/` says which is which. `config/aliases/` has what compiled code calls what's still in asm, and
 `config/labels/` what asm calls what's now compiled. `try-func.py` writes all three, with one file per source file
@@ -43,8 +44,10 @@ It warns when other files have the name at another address, or the file's row is
 python3 tools/build.py                                     # once, for the original's bytes: must end in "matches"
 python3 tools/try-func.py src/Game/Core/Entity.cpp         # lists what it compiled to, with their decorated names
 python3 tools/try-func.py src/Game/Core/Entity.cpp 403e90 --symbol '?Foo@CEntity@@QAEXXZ'
-python3 tools/try-func.py src/Game/Core/Entity.cpp 403e90 --symbol '?Foo@CEntity@@QAEXXZ' --accept   # takes its asm away
-python3 tools/try-func.py src/Game/Core/Entity.cpp 403e90 --symbol '?Foo@CEntity@@QAEXXZ' --draft    # or keeps it as a draft
+python3 tools/try-func.py src/Game/Core/Entity.cpp 403e90 --symbol '?Foo@CEntity@@QAEXXZ' --accept   # takes its asm
+away
+python3 tools/try-func.py src/Game/Core/Entity.cpp 403e90 --symbol '?Foo@CEntity@@QAEXXZ' --draft    # or keeps it as a
+draft
 python3 tools/build.py                                     # must still end in "matches"
 ```
 
@@ -71,8 +74,8 @@ void CEntity::Foo()
 #endif
 ```
 
-`--draft` compiles with that defined and records the function. Once it matches, take the `#ifdef` away before `--accept`, as
-accepting goes by the matching build: until then it says the function isn't in the file.
+`--draft` compiles with that defined and records the function. Once it matches, take the `#ifdef` away before
+`--accept`, as accepting goes by the matching build: until then it says the function isn't in the file.
 
 ```sh
 python3 tools/build.py --nonmatching    # build/gta_sa_nonmatching.exe, with the drafts in
@@ -94,17 +97,18 @@ or an indexed operand whose index has a constant taken off it (`[edi*4 + 96a60c]
 at 96ab2c, `[ecx*2 + b724de]` for `CPad::TempKeyState`). So a pointer is explained if it moved by the shift of the
 symbol it's in or of one within 0x100 bytes of it, or 0x1000 bytes for an indexed operand's displacement.
 
-Sections go wherever they fit here, so drafts can be any size. `--draft` can't tell what a function's references are from
-bytes that don't match, so the link stops at what's missing: add those to the source's file in `config/aliases/` by hand, as `name,label`.
-A draft's strings and floats don't stop it, though: with no row they read address 0 at run time. `--draft` gives each `??_C@` and `__real@`
-of the draft its row, with the label of the one address its asm reads that holds the same bytes, unless another file has a
-row for it already. One it can't place it prints as `has no row`, with why: write that row by hand, or if the asm reads no
-such bytes, the draft is off. (Before `--draft` did this, 313 such references in 45 files read address 0, and
-5dd220's `sprintf` faulted on New Game; [11-07-0838](symptoms/2026-11-07-0838-a-drafts-constant-with-no-alias-is-zero.md).)
+Sections go wherever they fit here, so drafts can be any size. `--draft` can't tell what a function's references are
+from bytes that don't match, so the link stops at what's missing: add those to the source's file in `config/aliases/` by
+hand, as `name,label`. A draft's strings and floats don't stop it, though: with no row they read address 0 at run time.
+`--draft` gives each `??_C@` and `__real@` of the draft its row, with the label of the one address its asm reads that
+holds the same bytes, unless another file has a row for it already. One it can't place it prints as `has no row`, with
+why: write that row by hand, or if the asm reads no such bytes, the draft is off. (Before `--draft` did this, 313 such
+references in 45 files read address 0, and 5dd220's `sprintf` faulted on New Game;
+[11-07-0838](symptoms/2026-11-07-0838-a-drafts-constant-with-no-alias-is-zero.md).)
 
-Moving code has broken things that a byte comparison can't see, so play a draft and look at what it does. A false pointer
-moves just like a real one, and CJ once disappeared with no fault at all. `tools/gen-asm.py` lists the values it refused
-to take for pointers in `build/false-pointers.txt`.
+Moving code has broken things that a byte comparison can't see, so play a draft and look at what it does. A false
+pointer moves just like a real one, and CJ once disappeared with no fault at all. `tools/gen-asm.py` lists the values it
+refused to take for pointers in `build/false-pointers.txt`.
 
 ## Hand-written assembly
 
@@ -123,10 +127,10 @@ workaround: `__asm` and FAKEMATCH are for that, and a draft is the honest form o
 evidence is what the bytes can't have come from cl or VC6: a register saved that the calling convention doesn't need
 (`push eax`), a prologue no `/O2` gives, `fnstcw`/`fldcw` on data of a segment of its own (`_rwdseg`), and best of all
 the SDK's own objects. `rwcore.lib` has `x86matvc.obj`, `x86matml.obj` and `baprocfp.obj` with a `.file` of
-`C:/daily/rwsdk/driver/common/*.asm`, stamped `@comp.id` 2a2263h (ML 6.15, build 8803, VC6 SP5's and the Processor Pack's)
-where VC6's have 48 or 49, and their `_rwcseg` sections are the game's 857000-857451 byte for byte, with the
-linker's `0CCh` between them. `rwplcore.h` declares
-`rwMatrixMultFn` `RWASMCALL`, too. Say which of these the file has in its first comment.
+`C:/daily/rwsdk/driver/common/*.asm`, stamped `@comp.id` 2a2263h (ML 6.15, build 8803, VC6 SP5's and the Processor
+Pack's) where VC6's have 48 or 49, and their `_rwcseg` sections are the game's 857000-857451 byte for byte, with the
+linker's `0CCh` between them. `rwplcore.h` declares `rwMatrixMultFn` `RWASMCALL`, too. Say which of these the file has
+in its first comment.
 
 **How to write it.** One file per original object, named and placed as the original's (`.file` says), with the
 original's segments: these are `_rwcseg SEGMENT DWORD PUBLIC USE32 'CODE'` and `_rwdseg ... 'DATA'`, as the library's
@@ -163,8 +167,8 @@ the file's `_rwcseg` to 857600.
 
 They're `matching` rather than a status of their own: what they are is the original's code, assembled from its source
 form as the rest is compiled, and every tool that reads `config/matched/` (the build, `try-func.py --all`, `report.py`,
-`make-patch.py`) takes `matching` to mean "placed from `src/` and byte for byte the original", which is true of them. The
-`.asm` of the source says how they were made.
+`make-patch.py`) takes `matching` to mean "placed from `src/` and byte for byte the original", which is true of them.
+The `.asm` of the source says how they were made.
 
 Not all asm-looking code is RenderWare's: the 77 functions at 401000-403d5f, filed under `Game/Unknown` as they come
 before the first game object, are Aladdin's HASP dongle API, one third-party object linked first and never called (its
@@ -175,10 +179,11 @@ unaligned, hand-written code). They belong in a `Libraries/HASP` unit, out of th
 ## Equivalent functions
 
 SecuROM moved 500 functions and patched single instructions in 707 more, and our base has them put back reassembled,
-with some instructions in forms cl never emits ([the table](#the-build-the-tools-and-the-toolchain-tools) has them: the base
-and index of an address turned round, `38 D8` for `3A C3`, a long `push` of a small value, a short `je` where cl's is near,
-other padding, junk after a `ret`). No source gives those bytes. `config/rewritten.csv` says which functions they are,
-and which bytes of a patched one (`tools/find-rewritten.py` makes it from the cracked exe, `deps/game/gta_sa.exe`).
+with some instructions in forms cl never emits ([the table](#the-build-the-tools-and-the-toolchain-tools) has them: the
+base and index of an address turned round, `38 D8` for `3A C3`, a long `push` of a small value, a short `je` where cl's
+is near, other padding, junk after a `ret`). No source gives those bytes. `config/rewritten.csv` says which functions
+they are, and which bytes of a patched one (`tools/find-rewritten.py` makes it from the cracked exe,
+`deps/game/gta_sa.exe`).
 
 Such a function can be recorded as equivalent instead of as a draft, once it's out of its `#ifdef`:
 
@@ -186,21 +191,21 @@ Such a function can be recorded as equivalent instead of as a draft, once it's o
 python3 tools/try-func.py src/<unit> <address> --symbol '<decorated>' --equivalent
 ```
 
-It's compared instruction by instruction. Where the crack rewrote the bytes, an instruction has to do what cl's does, with
-the same registers, values and references, and a branch has to go to the same instruction; padding doesn't count, the
-two registers of a `test` can be either way round, and `push r1; mov r1, imm; cmp r2, r1; pop r1` counts as cl's
-`cmp r2, imm` ([below](#where-the-rewritten-forms-come-from)). Everything
-else has to be cl's byte for byte, and references are followed as `--accept` follows them. It refuses a function the crack
-didn't touch, and one that matches (`--accept` that). Both builds then link it from `src/` through
-[SecuROM's re-encoding pass](#securoms-re-encoding-pass), so the game is still the same bytes, once `securom.py` has
-taken it into its table, and its asm can go; `try-func.py --all` compares the function again each time. `report.py`
-counts it as matched, and as complete where the pass links it.
+It's compared instruction by instruction. Where the crack rewrote the bytes, an instruction has to do what cl's does,
+with the same registers, values and references, and a branch has to go to the same instruction; padding doesn't count,
+the two registers of a `test` can be either way round, and `push r1; mov r1, imm; cmp r2, r1; pop r1` counts as cl's
+`cmp r2, imm` ([below](#where-the-rewritten-forms-come-from)). Everything else has to be cl's byte for byte, and
+references are followed as `--accept` follows them. It refuses a function the crack didn't touch, and one that matches
+(`--accept` that). Both builds then link it from `src/` through [SecuROM's re-encoding
+pass](#securoms-re-encoding-pass), so the game is still the same bytes, once `securom.py` has taken it into its table,
+and its asm can go; `try-func.py --all` compares the function again each time. `report.py` counts it as matched, and as
+complete where the pass links it.
 
 ### Where the rewritten forms come from
 
 Settled on 2026-11-10 by comparing the US 1.0 retail exe (SecuROM intact, md5 `9f2d711dbf1fbbcda5ff9418a2cc1ef5`), the
-cracked exe and our base at the same addresses. The retail exe is the same build as our base: its `.data` and `.rsrc` are
-identical and its `.rdata` differs only in the import table.
+cracked exe and our base at the same addresses. The retail exe is the same build as our base: its `.data` and `.rsrc`
+are identical and its `.rdata` differs only in the import table.
 
 | Who | What they did |
 |---|---|
@@ -211,13 +216,13 @@ identical and its `.rdata` differs only in the import table.
 Of the 500 moved functions, 299 are SecuROM's code instruction for instruction, 201 differ only where retail still has
 SecuROM's sequences or pieces, and one is the `31 C0`. **cl's original bytes for these functions exist in none of the
 files**: the only readable copy of the moved code is SecuROM's re-encoding, retail's first `.text` is encrypted and
-decrypts to SecuROM's stubs, and a runtime dump has the cracked exe's bytes at every rewritten function (#1408). The Steam
-release doesn't have them either: it's a 2014 rebuild with Visual Studio 2010, so its bytes are VC10's, and only an MD5
-object at 0x401000 lines up with 1.0 address for address. That object does show cl's form for four of the moved functions
-(`MD5Update`'s `[edx + ecx + 18h]` where ours has `[ecx + edx + 18h]`, and `sub_40374C`'s `8A 54 05 00` where ours has
-`8A 14 28` and a nop). So equivalent is the right status for these functions, and compiling our source with cl is the
-only way to their original form. What the Steam release does have is VC10's code for the same source, untouched by
-SecuROM, which is a second check of that source: [dual matches](#dual-matches).
+decrypts to SecuROM's stubs, and a runtime dump has the cracked exe's bytes at every rewritten function (#1408). The
+Steam release doesn't have them either: it's a 2014 rebuild with Visual Studio 2010, so its bytes are VC10's, and only
+an MD5 object at 0x401000 lines up with 1.0 address for address. That object does show cl's form for four of the moved
+functions (`MD5Update`'s `[edx + ecx + 18h]` where ours has `[ecx + edx + 18h]`, and `sub_40374C`'s `8A 54 05 00` where
+ours has `8A 14 28` and a nop). So equivalent is the right status for these functions, and compiling our source with cl
+is the only way to their original form. What the Steam release does have is VC10's code for the same source, untouched
+by SecuROM, which is a second check of that source: [dual matches](#dual-matches).
 
 The turned-round `test` (2026-11-11) is SecuROM's too. `test` has one opcode for two registers (`85 /r`), so swapping
 the two fields of the ModRM byte, as `38 DA` for `3A D3` does, turns its operands round instead of keeping them. In the
@@ -261,14 +266,14 @@ of cl's code, and `tools/securom.py` now does just that, in the matching build
 
 A function SecuROM rewrote is **dual** when the same source compiled with VC10 (cl 16.00.40219, Visual Studio 2010 SP1)
 gives exactly the Steam re-release's bytes for it, and compiled with cl 13 gives the compact exe's but for what SecuROM
-replaced, as `--equivalent` checks (and, in one function, [what the crack nopped](#the-cracks-nopped-check)).
-It counts as matched in `report.py`, as no source can get closer to
-a function whose 1.0 bytes are gone, and the patched build links it from `src/` by way of a patch
-([patching dual functions in](#patching-dual-functions-in)). It's complete once the matching build links it from
-`src/` too, which is when [SecuROM's re-encoding pass](#securoms-re-encoding-pass) gives the compact exe's bytes for it. Steam's exe was built from the same source,
-with VC10's spelling of the game's flags (`/O2 /Gy /EHsc /MT`) and `/GS- /Oy-`. These were found on 80 matching
-functions with a certain Steam counterpart: those flags give Steam's bytes for 57 of them, and VC10's default stack checks
-(`/GS`) and frame pointer omission (`/Oy`) bring that down to 35 and 7. `/O1` matches none.
+replaced, as `--equivalent` checks (and, in one function, [what the crack nopped](#the-cracks-nopped-check)). It counts
+as matched in `report.py`, as no source can get closer to a function whose 1.0 bytes are gone, and the patched build
+links it from `src/` by way of a patch ([patching dual functions in](#patching-dual-functions-in)). It's complete once
+the matching build links it from `src/` too, which is when [SecuROM's re-encoding pass](#securoms-re-encoding-pass)
+gives the compact exe's bytes for it. Steam's exe was built from the same source, with VC10's spelling of the game's
+flags (`/O2 /Gy /EHsc /MT`) and `/GS- /Oy-`. These were found on 80 matching functions with a certain Steam counterpart:
+those flags give Steam's bytes for 57 of them, and VC10's default stack checks (`/GS`) and frame pointer omission
+(`/Oy`) bring that down to 35 and 7. `/O1` matches none.
 
 ```sh
 python3 tools/dual.py src/<unit> <address>                       # both sides of one function, recording nothing
@@ -286,7 +291,8 @@ skipped it; it doesn't fail for that, as the pipelines have neither.
 
 The VC10 side is held to Steam's bytes but for what the linker fills in, and that's checked as follows:
 
-- An absolute reference has to be one Steam's `.reloc` relocates, and Steam can't relocate anything else in the function.
+- An absolute reference has to be one Steam's `.reloc` relocates, and Steam can't relocate anything else in the
+  function.
 - The function has to end where Steam's does: the byte after it is padding or 16-byte aligned, and `config/steam.csv`'s
   size, what's reachable from Steam's entry, isn't more.
 - References to the function's own code (jump tables) have to land on it, and its funclets are compared where its
@@ -302,8 +308,8 @@ The VC10 side is held to Steam's bytes but for what the linker fills in, and tha
 
 A VC10 difference only proves something about the source when the Steam pair is `certain`. Steam's 2014 port changed
 some code: `CReplay`'s packet sizes are different (the switch on the packet type in `StreamAllNecessaryCarsAndPeds`
-steps `0x34` where VC10 gives `0x38` from our source, which is 1.0's), and `CReplay::TriggerPlayback` calls a function 1.0
-doesn't. Those stay equivalent, as do pairs that are only `likely`, where a difference can be the map's.
+steps `0x34` where VC10 gives `0x38` from our source, which is 1.0's), and `CReplay::TriggerPlayback` calls a function
+1.0 doesn't. Those stay equivalent, as do pairs that are only `likely`, where a difference can be the map's.
 
 That makes Steam's exe a second witness, but only for the functions SecuROM rewrote, whose 1.0 bytes are gone: for
 any other function the compact exe is the evidence. `dual.py --nonmatching --diff` compares a draft's VC10 side, and
@@ -358,11 +364,11 @@ A dual function may leave that code out, and only there:
   dropped and nothing else changed, each instruction the same bytes and each branch to the same instruction. Its row
   says where the nops were in the compact exe (`at`, the instruction they stood before), as `config/rewritten.csv` is
   kept for those without the cracked exe.
-- **cl 13's side** is the `--equivalent` comparison with one run of cl's instructions left out at `at`: the shortest after
-  which the next instructions are the original's again, which then has to compare as everything else does. The run
-  can't have a relocation or a branch, and nothing may refer into it, its first instruction included. So cl's code is the
-  `.HOODLUM` form, under SecuROM's re-encodings (`--equivalent`'s rules), but for the check, and the compact exe is that
-  form with the nops dropped.
+- **cl 13's side** is the `--equivalent` comparison with one run of cl's instructions left out at `at`: the shortest
+  after which the next instructions are the original's again, which then has to compare as everything else does. The run
+  can't have a relocation or a branch, and nothing may refer into it, its first instruction included. So cl's code is
+  the `.HOODLUM` form, under SecuROM's re-encodings (`--equivalent`'s rules), but for the check, and the compact exe is
+  that form with the nops dropped.
 - **VC10's side** is what vouches for the code left out, so it has to be a `certain` Steam pair, and it's held to
   Steam's bytes as any dual function's is (`try-func.py --dual`, and `dual.py`, which says
   `equivalent but for the crack's nops`). Without VC10 and the Steam exe, `--all` compares cl 13's side only, as for
@@ -406,8 +412,9 @@ byte differs outside the dual functions' slots. Before patching a function in, i
   in its own section, as cl puts them). The funclets' slot is held to the same, unless they're the original's bytes:
   the exception table refers to each funclet, which is only right while they're where the asm has them.
 
-A function that fails one is refused: its row says why and has no bytes, the patched build takes it through the
-SecuROM pass instead, as `make-patch.py`'s own links do, and it still counts as dual in `report.py`. The links are made again without it until nothing more is refused.
+A function that fails one is refused: its row says why and has no bytes, the patched build takes it through the SecuROM
+pass instead, as `make-patch.py`'s own links do, and it still counts as dual in `report.py`. The links are made again
+without it until nothing more is refused.
 
 What the patched target proves is that the build places our compiled code for these functions and that everything else
 around them is still the compact exe byte for byte. It doesn't prove the patched bytes are the original's: the target is
@@ -431,24 +438,24 @@ assembles it with `deps/vc7/BIN/ML.EXE`, and the matching build, the one held to
 dual and equivalent function it handles from `src/` and still comes out as the compact exe byte for byte. The patched
 build uses it for the ones the patch has no bytes for, the 9 equivalent ones.
 
-- **In the build.** `build.py` places the functions `config/securom.csv` doesn't refuse as matching ones are, links,
-  and then rewrites each one's slot in the linked exe: a moved function as a whole, and in a patched one only the
-  instructions `config/rewritten.csv`'s ranges touch. Each moved function is capstone's text of cl's linked code as
-  MASM spells it (`masm()`, gen-asm.py's spelling but with no `*1` keeping cl's base and index and no size on a
-  branch), with a public label at each instruction, the branches inside it to those labels and those out of it to
-  externs; each patched instruction is a piece of its own. All of them go to ML in one batch, with asm/'s header and
-  flags (under wine on Linux, directly on Windows), and its object is read back with the externs resolved to the
-  function's address. ML does the base and index (it takes the second register as the base), the zero displacements
-  (dropped but an `ebp` base's), `cmp r8, r8` as `38`, `test r, r` turned round, 16-bit immediates as `66 83`, and the
-  branches, short where they fit. Two things stay in Python, as no text gives them from ML: the padding a short `jmp`
-  skips is nops (`db 90h` in the batch; ML would shorten the `lea`s), and so is padding in a patched range, which
-  with ML's `lea`s would lose 12 moved and 3 patched functions that come out as SecuROM's; and a patched instruction that gets shorter starts where the range does, or ends where
-  cl's did when it doesn't fit from there, with nops round it. The slot is the same size whatever ML does to the code
-  inside it, so nothing else moves. Something referring into the middle of the code would go to cl's offset, not
-  SecuROM's, but `securom.py` stops if any byte outside the slots differs, which that would make. ML's object is kept
-  in `build/obj/securom/` by the hash of the batch's text (and in `GTASA_OBJ_CACHE`), so it's assembled again only
-  when a function's code or its row changes; a cold run of the batch takes about a second, and a function ML has an
-  error in is taken out of the batch and refused.
+- **In the build.** `build.py` places the functions `config/securom.csv` doesn't refuse as matching ones are, links, and
+  then rewrites each one's slot in the linked exe: a moved function as a whole, and in a patched one only the
+  instructions `config/rewritten.csv`'s ranges touch. Each moved function is capstone's text of cl's linked code as MASM
+  spells it (`masm()`, gen-asm.py's spelling but with no `*1` keeping cl's base and index and no size on a branch), with
+  a public label at each instruction, the branches inside it to those labels and those out of it to externs; each
+  patched instruction is a piece of its own. All of them go to ML in one batch, with asm/'s header and flags (under wine
+  on Linux, directly on Windows), and its object is read back with the externs resolved to the function's address. ML
+  does the base and index (it takes the second register as the base), the zero displacements (dropped but an `ebp`
+  base's), `cmp r8, r8` as `38`, `test r, r` turned round, 16-bit immediates as `66 83`, and the branches, short where
+  they fit. Two things stay in Python, as no text gives them from ML: the padding a short `jmp` skips is nops (`db 90h`
+  in the batch; ML would shorten the `lea`s), and so is padding in a patched range, which with ML's `lea`s would lose 12
+  moved and 3 patched functions that come out as SecuROM's; and a patched instruction that gets shorter starts where the
+  range does, or ends where cl's did when it doesn't fit from there, with nops round it. The slot is the same size
+  whatever ML does to the code inside it, so nothing else moves. Something referring into the middle of the code would
+  go to cl's offset, not SecuROM's, but `securom.py` stops if any byte outside the slots differs, which that would make.
+  ML's object is kept in `build/obj/securom/` by the hash of the batch's text (and in `GTASA_OBJ_CACHE`), so it's
+  assembled again only when a function's code or its row changes; a cold run of the batch takes about a second, and a
+  function ML has an error in is taken out of the batch and refused.
 - **What ML doesn't give** is SecuROM's own, and it's all the repository keeps of these functions but their source:
   `asm/securom/<address>.asm`, one file for each of the 85 functions that have any, 439 bytes in all. Each is data
   only, `org` and `db` lines at offsets from the slot's start under comments that say what the bytes are, no
@@ -543,8 +550,8 @@ did, or the padding a `jmp` skips as nops ([hd26](journal/2026-11-18-0340-hd26-s
 
 ## Closing a near miss
 
-Sort what's left of a diff before changing the source, as each kind has its own lever. After about 15 tries at one function
-leave it as a draft, saying what differs and what you tried, and move on.
+Sort what's left of a diff before changing the source, as each kind has its own lever. After about 15 tries at one
+function leave it as a draft, saying what differs and what you tried, and move on.
 
 | What the diff shows | What it is | Lever |
 |---|---|---|
@@ -602,12 +609,17 @@ llvm-dwarfdump --debug-line t.o
 - **Locals.** `locals.py` lists every declared local with its line, `[no location]` and `[abstract only]` included, and
   every inlined call with its line. Before calling an extra local or call a workaround, look for it there: `camPos` in
   `CShadowCamera::SetCenter` (#1712), garages.cpp's `pGarage` (#779) and the `_NotInWorld` inline in
-  `IsDummyPointerValid` (#613) lost their tags. It cuts both ways: the dead locals of #1790, #1270, #1153 and #831 aren't
-  in it, so "the original had more locals" is ruled out there ([11-14-0129](symptoms/2026-11-14-0129-the-originals-dwarf-lists-the-locals-and-inlined-calls-android-dropped.md)). Count workarounds
-  (casts, brackets, `nUnusedN` pads) go once the DWARF's dropped locals are declared where it puts them, with a value:
-  each counts, and inside a helper once per inlined copy ([11-14-0220](symptoms/2026-11-14-0220-locals-androids-text-dropped-are-in-the-originals-dwarf-and-count.md)). A local the asm needs can be the DWARF's under another name,
-  place or role, and a column can show which variable took the value (a parameter, a chained assignment) when none is
-  listed ([11-14-0434](symptoms/2026-11-14-0434-a-local-the-asm-needs-can-be-the-dwarfs-under-another-name-or-place.md), [11-14-0751](symptoms/2026-11-14-0751-the-line-tables-columns-rebuild-a-statement-a-local-stands-in-for.md)). Without a DWARF local, the asm alone isn't evidence for one.
+  `IsDummyPointerValid` (#613) lost their tags. It cuts both ways: the dead locals of #1790, #1270, #1153 and #831
+  aren't in it, so "the original had more locals" is ruled out there
+  ([11-14-0129](symptoms/2026-11-14-0129-the-originals-dwarf-lists-the-locals-and-inlined-calls-android-dropped.md)).
+  Count workarounds (casts, brackets, `nUnusedN` pads) go once the DWARF's dropped locals are declared where it puts
+  them, with a value: each counts, and inside a helper once per inlined copy
+  ([11-14-0220](symptoms/2026-11-14-0220-locals-androids-text-dropped-are-in-the-originals-dwarf-and-count.md)). A local
+  the asm needs can be the DWARF's under another name, place or role, and a column can show which variable took the
+  value (a parameter, a chained assignment) when none is listed
+  ([11-14-0434](symptoms/2026-11-14-0434-a-local-the-asm-needs-can-be-the-dwarfs-under-another-name-or-place.md),
+  [11-14-0751](symptoms/2026-11-14-0751-the-line-tables-columns-rebuild-a-statement-a-local-stands-in-for.md)). Without
+  a DWARF local, the asm alone isn't evidence for one.
 - **Lexical blocks.** A local in a block that runs to the end of the body means the rest is nested in an `if`, not
   behind an early return ([11-14-0233](symptoms/2026-11-14-0233-a-dwarf-lexical-block-round-the-rest-of-a-body-is-an-if-not-an-early-return.md)); a second local of the same name at function level after an `if`
   means the `if` returned ([11-14-0514](symptoms/2026-11-14-0514-a-local-in-no-lexical-block-after-an-if-means-the-if-returned.md)). Two locals of one name are two variables, and one `i` with no block of
@@ -687,14 +699,16 @@ llvm-dwarfdump --debug-line t.o
   source orders differently: keep the bytes' order for that block (6513a0, 46b460;
   [11-14-1002](symptoms/2026-11-14-1002-mobile-line-table-arm-order-can-lose-to-cls-cross-jumps.md)).
 
-**Our text against it.** r15c gives a statement written the original's way the original's rows, so the rows of our
-text, compiled the same way, can be diffed against libGTASA's. `python3 tools/line-diff.py ADDRESS` (in this repository) compiles our text of a game function with r15c in place of Android's
-definition in Android's file of the unit, and diffs its rows against libGTASA's for that function: `split`, `merge`,
-`moved`, `ours`/`orig`, `col`, `shift`, `stmt` and `hdr` hunks, in our file's line numbers, with `=` on those
-Android's own text has too. Android's line numbers aren't the original's (Timer.cpp:118-135 in Android's source is 369-395 in the line table),
-so the tool pairs lines by the code, not by number ([11-14-0908](symptoms/2026-11-14-0908-androids-line-numbers-arent-the-originals-pair-lines-by-code.md)). `--text FILE` tries another text of the function, `--prelude FILE` declares names Android's file lacks, and
-`--drafts --fakematch -j 8` runs every game draft and every matched function with a FAKEMATCH tag. It is read-only and
-needs ../gtasa-android: libGTASA.so, src/, tools/cc.sh and its devenv's bin (its docstring has the details). Read a hunk
+**Our text against it.** r15c gives a statement written the original's way the original's rows, so the rows of our text,
+compiled the same way, can be diffed against libGTASA's. `python3 tools/line-diff.py ADDRESS` (in this repository)
+compiles our text of a game function with r15c in place of Android's definition in Android's file of the unit, and diffs
+its rows against libGTASA's for that function: `split`, `merge`, `moved`, `ours`/`orig`, `col`, `shift`, `stmt` and
+`hdr` hunks, in our file's line numbers, with `=` on those Android's own text has too. Android's line numbers aren't the
+original's (Timer.cpp:118-135 in Android's source is 369-395 in the line table), so the tool pairs lines by the code,
+not by number ([11-14-0908](symptoms/2026-11-14-0908-androids-line-numbers-arent-the-originals-pair-lines-by-code.md)).
+`--text FILE` tries another text of the function, `--prelude FILE` declares names Android's file lacks, and `--drafts
+--fakematch -j 8` runs every game draft and every matched function with a FAKEMATCH tag. It is read-only and needs
+../gtasa-android: libGTASA.so, src/, tools/cc.sh and its devenv's bin (its docstring has the details). Read a hunk
 before acting on it: most same-count `col` hunks are spacing, and a mobile rewrite's rows don't apply.
 
 What it can't do: a missing row proves nothing, as clang folds stores into selects and drops no-ops, and a
@@ -702,15 +716,19 @@ one-instruction getter missing from the inlines isn't evidence either.
 
 ### CMaths::Min and Max
 
-Every inlined `Min` in libGTASA is at Maths.h:215:9 and then 216:3, and every `Max` at 223:9 and 224:3, never on a
-third line. Only `if (v1 < v2)` / `return v1;` / `return v2;` on separate lines, tab-indented, gives those rows under r15c,
-with or without an `else`; a ternary puts all of them on one line ([11-14-0741](symptoms/2026-11-14-0741-cmaths-min-and-max-are-an-if-and-else-in-the-original-the-line-tables-columns.md), [11-14-0755](symptoms/2026-11-14-0755-the-originals-min-and-max-are-an-if-and-two-returns.md)).
-So the original's are an `if` and two returns, and VC10 inlines `Max` the way the Steam exe does only in that form
-([11-14-0856](symptoms/2026-11-14-0856-vc10-inlines-cmaths-max-only-in-its-if-and-return-form.md)). Maths.h still has the ternaries, tagged FAKEMATCH #2426: the original's form matches 5618d0
-and brings 5f1fa0 much closer, but breaks about ten matched functions, two of which (610560, 535fa0) only need
-Android's `MIN` where ours has `CMaths::Min`. A `CMaths::Min` that matches where Android has `MIN` or `MAX` is leaning
-on the ternary. Changing the body also changes symbol counts: an `if` in a header inline is one more front-end symbol
-for everything after it, and an `else` another ([11-14-0741](symptoms/2026-11-14-0741-an-if-in-a-header-inline-adds-a-front-end-symbol-an-else-another.md)). Do #2426 with `Min` and `Max` together.
+Every inlined `Min` in libGTASA is at Maths.h:215:9 and then 216:3, and every `Max` at 223:9 and 224:3, never on a third
+line. Only `if (v1 < v2)` / `return v1;` / `return v2;` on separate lines, tab-indented, gives those rows under r15c,
+with or without an `else`; a ternary puts all of them on one line
+([11-14-0741](symptoms/2026-11-14-0741-cmaths-min-and-max-are-an-if-and-else-in-the-original-the-line-tables-columns.md),
+[11-14-0755](symptoms/2026-11-14-0755-the-originals-min-and-max-are-an-if-and-two-returns.md)). So the original's are an
+`if` and two returns, and VC10 inlines `Max` the way the Steam exe does only in that form
+([11-14-0856](symptoms/2026-11-14-0856-vc10-inlines-cmaths-max-only-in-its-if-and-return-form.md)). Maths.h still has
+the ternaries, tagged FAKEMATCH #2426: the original's form matches 5618d0 and brings 5f1fa0 much closer, but breaks
+about ten matched functions, two of which (610560, 535fa0) only need Android's `MIN` where ours has `CMaths::Min`. A
+`CMaths::Min` that matches where Android has `MIN` or `MAX` is leaning on the ternary. Changing the body also changes
+symbol counts: an `if` in a header inline is one more front-end symbol for everything after it, and an `else` another
+([11-14-0741](symptoms/2026-11-14-0741-an-if-in-a-header-inline-adds-a-front-end-symbol-an-else-another.md)). Do #2426
+with `Min` and `Max` together.
 
 The macros: `MIN`/`MAX` name their arguments twice, so a value kept on the x87 stack under later statements is the
 macro, where the inline gives it no weight ([11-13-1344](symptoms/2026-11-13-1344-a-product-kept-on-the-x87-stack-under-the-next-statements-is-used-twice-min-the-macro.md)); `m = MAX(m, k)` stores back on both paths
@@ -876,9 +894,9 @@ Found earlier (2026-11-07 to 2026-11-12), each from a function that then matched
   it was a local, [11-12-2021](symptoms/2026-11-12-2021-how-a-store-or-read-is-addressed-says-which-name-the-source-used.md)).
 - Rects that store all four fields again before each call, each in a slot of its own, are `CRect(...)` temporaries
   (53e230; [11-12-1418](symptoms/2026-11-12-1418-rects-drawn-from-crect-temporaries.md)), and the screen-scaled sizes in
-  them go through skeleton.h's `SCREEN_SCALE_X`/`SCREEN_SCALE_Y` macros, whose brackets put the `fiadd` before the pushes
-  ([11-12-1504](symptoms/2026-11-12-1504-brackets-round-a-scaled-size-put-its-fiadd-before-the-push.md)). A matrix's rows
-  set member by member, not through `CVector` temporaries, gave both cl 13's and VC10's frames for 4619c0
+  them go through skeleton.h's `SCREEN_SCALE_X`/`SCREEN_SCALE_Y` macros, whose brackets put the `fiadd` before the
+  pushes ([11-12-1504](symptoms/2026-11-12-1504-brackets-round-a-scaled-size-put-its-fiadd-before-the-push.md)). A
+  matrix's rows set member by member, not through `CVector` temporaries, gave both cl 13's and VC10's frames for 4619c0
   ([11-12-1301](symptoms/2026-11-12-1301-a-cvector-temporary-assigned-to-a-matrix-row-costs-frame-on-both-compilers.md));
   its `z += 0.3f - m`, where the two compilers disagree, has no form that gives both (open,
   [11-12-1302](symptoms/2026-11-12-1302-cl13-and-vc10-disagree-on-a-plus-equals-of-a-difference.md)).
@@ -1046,16 +1064,16 @@ Found earlier (2026-11-07 to 2026-11-12), each from a function that then matched
 
 ## The logging compiler
 
-`cl` can't report what its optimiser decides: the messages in `C2.DLL` only work for profile-guided builds, and no switch or
-environment variable turns on the rest. So there's a patched copy of `C2.DLL` that logs each decision of the normal inliner,
-with the scores behind it. `tools/patch-c2.py` makes that copy from `deps/`, and `tools/logging-cl.py` makes it in `build/logging-cl`
-on first use and runs it. Its objects, logging, were the same as the stock compiler's but for their timestamps and paths for
-the twelve files tried last (the build's flags, compared section by section and symbol by symbol, `.debug$S` aside), and again for eight with the frame's hooks, drafts included
-(byte for byte but for the timestamp, the compile time in the comment and the output folder's name), for
-seventeen with its refused slots and second packing, and for six game files and five RenderWare ones with the block
-frequencies and the dropped ranges (section by section and symbol by symbol, and every line their logs had before byte
-for byte the same, the new ones taken out), but it's only for
-finding things out: the build never uses it, and a result has to come from `try-func.py`.
+`cl` can't report what its optimiser decides: the messages in `C2.DLL` only work for profile-guided builds, and no
+switch or environment variable turns on the rest. So there's a patched copy of `C2.DLL` that logs each decision of the
+normal inliner, with the scores behind it. `tools/patch-c2.py` makes that copy from `deps/`, and `tools/logging-cl.py`
+makes it in `build/logging-cl` on first use and runs it. Its objects, logging, were the same as the stock compiler's but
+for their timestamps and paths for the twelve files tried last (the build's flags, compared section by section and
+symbol by symbol, `.debug$S` aside), and again for eight with the frame's hooks, drafts included (byte for byte but for
+the timestamp, the compile time in the comment and the output folder's name), for seventeen with its refused slots and
+second packing, and for six game files and five RenderWare ones with the block frequencies and the dropped ranges
+(section by section and symbol by symbol, and every line their logs had before byte for byte the same, the new ones
+taken out), but it's only for finding things out: the build never uses it, and a result has to come from `try-func.py`.
 
 If its log lacks a kind of line that `tools/patch-c2.py` has hooks for, the copy in `build/logging-cl/BIN` (or `VC6`)
 is older than the patcher but newer on disk, as when `build/` was copied into a new worktree: delete it and run again,
@@ -1063,15 +1081,17 @@ and it prints the patcher's summary as it remakes it ([11-13-0405](symptoms/2026
 `fatal error C1001`, from two hooks' labels colliding in the patcher; that's fixed, and the patcher now refuses a label
 defined twice ([11-14-0455](symptoms/2026-11-14-0455-logging-c2-crashed-without-d2fg.md)).
 
-Run it with your file and its flags. The log path is relative to where you run it, and it's added to, so delete it between runs:
+Run it with your file and its flags. The log path is relative to where you run it, and it's added to, so delete it
+between runs:
 
 ```sh
 python3 tools/logging-cl.py /nologo /c /O2 /d2Fgout.log file.cpp
 ```
 
-A source under a `RenderWare` folder (or `--vc6`) runs a logging copy of VC6's `C2.DLL` instead, in `build/logging-cl/VC6`,
-with the same `/d2Fg` (passed to it as `/d2db`, an option VC6's C2 parses and never uses, as it has no `-Fg`). The
-build's flags aren't added, so give RenderWare's `/G5 /Ob2`, and an absolute path for the source works too:
+A source under a `RenderWare` folder (or `--vc6`) runs a logging copy of VC6's `C2.DLL` instead, in
+`build/logging-cl/VC6`, with the same `/d2Fg` (passed to it as `/d2db`, an option VC6's C2 parses and never uses, as it
+has no `-Fg`). The build's flags aren't added, so give RenderWare's `/G5 /Ob2`, and an absolute path for the source
+works too:
 
 ```sh
 python3 tools/logging-cl.py /nologo /c /O2 /G5 /Ob2 /IZ:$PWD/deps/rw36/RW36/Graphics/rwsdk/include/d3d9 /d2Fgout.log \
@@ -1094,8 +1114,8 @@ C2LOG: caller test1 callee big go=0 cost78=156 size68=144 flags64=18ea final=-1 
 ```
 
 - At `/O2` a callee inlines if `early < inlS + 5`, or else if `weighted < inlT`. `/O1` compares `final < inlS` instead.
-- `weighted` depends on the call site, so one function can inline in one place and not in another. That's what to look at when
-  two callers disagree.
+- `weighted` depends on the call site, so one function can inline in one place and not in another. That's what to look
+  at when two callers disagree.
 - `__forceinline` skips the scoring, so its scores stay `-1`.
 - `/d2inlS<n>` and `/d2inlT<n>` move the limits, so a `C2LOG:` line says how far a call is from the other outcome.
 - No line at all means it was turned down before scoring, as with SEH, classes passed by value and varargs. With
@@ -1103,12 +1123,13 @@ C2LOG: caller test1 callee big go=0 cost78=156 size68=144 flags64=18ea final=-1 
   call to its static helper, the copy's bytes unchanged
   ([11-12-0330](symptoms/2026-11-12-0330-a-class-parameter-with-a-destructor-keeps-a-call-out-of-line.md)).
 - `go=1` doesn't promise it was inlined: a later step can still refuse, and an `ERR:` line can say so. Check the asm.
-- A nested inline can show up several times, as it's looked at again. The field names are ours, worked out from behaviour.
+- A nested inline can show up several times, as it's looked at again. The field names are ours, worked out from
+  behaviour.
 
-It also logs the block frequencies behind `weighted` (next section), the constant temporaries behind the
-symbol-number windows, the register allocator's choices for the integer registers, which floating-point values stay on
-the x87 stack, the instruction scheduler's choices, the block layout's, the order of a commutative operation's operands and how the stack frame is
-packed (below).
+It also logs the block frequencies behind `weighted` (next section), the constant temporaries behind the symbol-number
+windows, the register allocator's choices for the integer registers, which floating-point values stay on the x87 stack,
+the instruction scheduler's choices, the block layout's, the order of a commutative operation's operands and how the
+stack frame is packed (below).
 
 ### cl 13's inliner weights
 
@@ -1242,13 +1263,15 @@ source file, as cl emits a function only after every callee it can see the body 
 
 ### VC6's inliner
 
-VC6's C2 (RenderWare's, `/Ob2`) has another inliner than cl 13's: no scores and no `inlS`/`inlT` (it parses `/d2inls<n>` and
-`/d2inlt<n>`, lower case, and never reads them), only sizes and a budget per function. Its lines:
+VC6's C2 (RenderWare's, `/Ob2`) has another inliner than cl 13's: no scores and no `inlS`/`inlT` (it parses `/d2inls<n>`
+and `/d2inlt<n>`, lower case, and never reads them), only sizes and a budget per function. Its lines:
 
 ```
 C2LOG: inline TextureDefaultFind size=141 budget=1000
-C2LOG: caller TextureDefaultFind callee RwTexDictionaryFindNamedTexture go=1 size=83 budget=1000 depth=1 maxdepth=8 left=2 total=141 flags68=6a
-C2LOG: caller RwTexDictionaryFindNamedTexture callee StringCompare go=1 size=129 budget=458 depth=2 maxdepth=8 left=1 total=224 flags68=48
+C2LOG: caller TextureDefaultFind callee RwTexDictionaryFindNamedTexture go=1 size=83 budget=1000 depth=1 maxdepth=8
+left=2 total=141 flags68=6a
+C2LOG: caller RwTexDictionaryFindNamedTexture callee StringCompare go=1 size=129 budget=458 depth=2 maxdepth=8 left=1
+total=224 flags68=48
 C2LOG: call StringCompare inlined=1 budget=329 total=353
 C2LOG: call RwTexDictionaryFindNamedTexture inlined=1 budget=788 total=482
 ```
@@ -1334,10 +1357,10 @@ values that give the SDK object's calls everywhere: the size a draft's caller or
 merge two calls and a recursive callee keeps a call in its copy, which the replay doesn't see, so run `--sdk` on our
 own object first: a call that differs there isn't the budget's.
 
-So a callee over 40 is expanded at a function's first calls and called at its later ones once the budget is gone, and what
-decides where that happens is the sizes: the caller's own (its budget), the callee's, and those of everything expanded
-before it. To move it, look for the form that changes those counts: an `inline` function that's a macro in the SDK's
-headers or the other way round, a local, an explicit comparison.
+So a callee over 40 is expanded at a function's first calls and called at its later ones once the budget is gone, and
+what decides where that happens is the sizes: the caller's own (its budget), the callee's, and those of everything
+expanded before it. To move it, look for the form that changes those counts: an `inline` function that's a macro in the
+SDK's headers or the other way round, a local, an explicit comparison.
 
 The verdicts hold to the unit, so write the original's as inequalities from the `caller` and `call` lines and solve
 for the size the caller or callee must have; a call the original keeps and ours expands bounds the callee's size from
@@ -1388,9 +1411,9 @@ both sides ([11-13-1249](symptoms/2026-11-13-1249-vc6-a-call-the-original-makes-
 ### The register allocator
 
 For each function the allocator (`P2\color.c`, `1072311b` in `C2.DLL`) sorts the live ranges of each register class by a
-priority, takes them off one at a time, and gives each the free register with the lowest score. A `colour` line names the
-function, then each live range gets a `node` line as it's taken off and a `pick` line with the score of each register
-still free for it:
+priority, takes them off one at a time, and gives each the free register with the lowest score. A `colour` line names
+the function, then each live range gets a `node` line as it's taken off and a `pick` line with the score of each
+register still free for it:
 
 ```
 C2LOG:	colour GetTexturePoolsMemoryUsed
@@ -1409,18 +1432,19 @@ C2LOG:	memory id=1
   counted in instructions); of two ranges equal on both, the higher-numbered goes first on a first colouring
   ([11-14-1112](symptoms/2026-11-14-1112-at-equal-priority-the-allocator-colours-the-higher-order-first.md)). `prio` is
   the sum, over the blocks where the range is referenced, of the block's weight times the number of the class's ranges
-  referenced in that block times the cost of the range's references there (2 for each definition or use of a variable;
-  0 or 1 for a constant's use, 1 only when its other operand is in memory), less the block's weight times that number for
+  referenced in that block times the cost of the range's references there (2 for each definition or use of a variable; 0
+  or 1 for a constant's use, 1 only when its other operand is in memory), less the block's weight times that number for
   each block it's live through without a reference
   ([11-14-1113](symptoms/2026-11-14-1113-a-register-priority-is-block-weight-times-ranges-in-the-block-times-cost.md)).
-  A block's weight is 1 shifted left by its loop depth, so a reference in a loop counts twice one outside, and a parameter
-  or a `this` that's only used late, after many tests, can end up negative.
+  A block's weight is 1 shifted left by its loop depth, so a reference in a loop counts twice one outside, and a
+  parameter or a `this` that's only used late, after many tests, can end up negative.
 - `free` is what's left of the class's registers once the ranges it interferes with have theirs, in the class's order:
   `eax ecx edx esi edi ebx ebp` for class 0. A range that lives across a call has no `eax ecx edx`.
-- The scores start at 0. `prefer` lowers them: copies to or from a fixed register, like `this` arriving in `ecx` or a value
-  returned in `eax`, give that register `-weight`. A range not yet coloured with only one register free adds 100 times its
-  weight to that one, to keep it for it. The pick is the lowest score, and a tie goes to the register first in the order,
-  which is why, with nothing else in play, the first range across calls gets `esi`, the next `edi`, then `ebx` and `ebp`.
+- The scores start at 0. `prefer` lowers them: copies to or from a fixed register, like `this` arriving in `ecx` or a
+  value returned in `eax`, give that register `-weight`. A range not yet coloured with only one register free adds 100
+  times its weight to that one, to keep it for it. The pick is the lowest score, and a tie goes to the register first in
+  the order, which is why, with nothing else in play, the first range across calls gets `esi`, the next `edi`, then
+  `ebx` and `ebp`.
 - `memory` means the range stays in memory, its `weight` not being positive; `none` means no register was free (and C2
   splits or spills it and colours the function again); `later` that it went back into the list.
   A range still in the list whose free registers have all been taken meanwhile is dropped, with a `dropped` line
@@ -1439,10 +1463,10 @@ C2LOG:	memory id=1
   `dropped id=1 tv0 prio=-8 order=0 weight=1` after the pick that took its last register. On three game files these
   lines were the same ranges, in the same places, as the ones the experimental `scan` hook of 11-14-1114 found flagged.
 
-So two registers swapped between two ranges is two ranges taken off in the other order: compare their `prio` and `order`.
-What moves `prio` is a reference in another block, or one fewer: the same instructions can come from IL with more or fewer
-references to a variable, as when its value is reused from the copy of a global it was loaded from. The integer allocation
-doesn't depend on symbol numbers, and floating-point operand order isn't decided here.
+So two registers swapped between two ranges is two ranges taken off in the other order: compare their `prio` and
+`order`. What moves `prio` is a reference in another block, or one fewer: the same instructions can come from IL with
+more or fewer references to a variable, as when its value is reused from the copy of a global it was loaded from. The
+integer allocation doesn't depend on symbol numbers, and floating-point operand order isn't decided here.
 
 What the source changes in it, each seen on a function that then matched:
 
@@ -1560,17 +1584,17 @@ C2LOG:	uses id=1 tv0 refs=0
 ```
 
 A block's weight is its `loop` factor, 2 to the power of its loop depth, times the number of live ranges it refers to
-(`ranges`). A `uses` line adds `refs` times the weight to that range's `prio` (`refs` is C2's own count, which looks like
-two per read or write), a `live` line takes the weight off one live through the block without a reference, and the `prio` a
-`node` line shows is the sum. So one more range referred to in a block, even a constant's, raises the priority of every
-other range used there. The `tv0` ranges are the constant temporaries of the next section that are kept: C2 keeps them as
-live ranges, and they're coloured too, though no code ends up in their registers. `FrameSyncHierarchyRecurseNoLTM`
-(809780, basync.c) shows both effects: the temporary for the `0F7h` mask has only `ebx` free, which adds 100 to `ebx` for
-everyone else, and the outer loop's last block refers to `frame` and both constants' temporaries (0 and `0F7h`), so it
-weighs 6, `frame`'s `refs=12` there give it 72 of its 75, and it's coloured before the list's end (60) and takes `edi`. With
-`frame` at 59 (the allocator patched, in a scratch copy) the end takes `edi`, `frame` `ebp`, and the function is the
-original's byte for byte. Every source form tried (twenty-five) gave the same blocks and numbers, as the optimiser has made
-them one by then.
+(`ranges`). A `uses` line adds `refs` times the weight to that range's `prio` (`refs` is C2's own count, which looks
+like two per read or write), a `live` line takes the weight off one live through the block without a reference, and the
+`prio` a `node` line shows is the sum. So one more range referred to in a block, even a constant's, raises the priority
+of every other range used there. The `tv0` ranges are the constant temporaries of the next section that are kept: C2
+keeps them as live ranges, and they're coloured too, though no code ends up in their registers.
+`FrameSyncHierarchyRecurseNoLTM` (809780, basync.c) shows both effects: the temporary for the `0F7h` mask has only `ebx`
+free, which adds 100 to `ebx` for everyone else, and the outer loop's last block refers to `frame` and both constants'
+temporaries (0 and `0F7h`), so it weighs 6, `frame`'s `refs=12` there give it 72 of its 75, and it's coloured before the
+list's end (60) and takes `edi`. With `frame` at 59 (the allocator patched, in a scratch copy) the end takes `edi`,
+`frame` `ebp`, and the function is the original's byte for byte. Every source form tried (twenty-five) gave the same
+blocks and numbers, as the optimiser has made them one by then.
 
 VC6 uses cl 13's arithmetic line for line (`10708a6e` breaks an exact tie by putting the range inserted later in
 front, so the higher-numbered goes first), with no x87 allocator and no `dropped` line: it unlinks those ranges when it
@@ -1683,11 +1707,12 @@ round-robin pick more or fewer between the last pick that agrees and the first t
 two busy takes the same register from any start and hides where the turn starts. One more coloured range doesn't do
 it, nor a copy whose source dies there (it takes its preference). Seen:
 
-- To lose a turn, make the value a coloured variable or a preference copy: `CVector vecForward = GetMatrix().GetForward();`
-  in 60dc50 made the copy's address an `lea` off the matrix pointer that takes its register by preference (126 -> 93
-  bytes, every scratch span fixed). A doubled local passed on as `add edi, edi; push edi` where ours has `lea edx,
-  [edi + edi]` is the product kept as the local's own def: `x *= 2;` with a later read of `x` (4e0450 matched with a
-  dead one, FAKEMATCH #2740; [11-16-0048](symptoms/2026-11-16-0048-a-dead-read-after-x-times-2-keeps-the-doubled-value-in-xs-register.md)).
+- To lose a turn, make the value a coloured variable or a preference copy: `CVector vecForward =
+  GetMatrix().GetForward();` in 60dc50 made the copy's address an `lea` off the matrix pointer that takes its register
+  by preference (126 -> 93 bytes, every scratch span fixed). A doubled local passed on as `add edi, edi; push edi` where
+  ours has `lea edx, [edi + edi]` is the product kept as the local's own def: `x *= 2;` with a later read of `x` (4e0450
+  matched with a dead one, FAKEMATCH #2740;
+  [11-16-0048](symptoms/2026-11-16-0048-a-dead-read-after-x-times-2-keeps-the-doubled-value-in-xs-register.md)).
 - To gain one, find an integer move the original has just ahead of where the turn starts: `Accel = A;` written before
   the call in 738b20 is stored to its slot at once through the next scratch register (158 -> 17 masked lines;
   [11-15-0342](symptoms/2026-11-15-0342-a-static-copied-into-a-float-local-before-a-call-turns-the-scratch-registers.md)),
@@ -1722,12 +1747,12 @@ RenderWare is VC6's now, so check its saves before following that.
 
 ### The x87 stack
 
-(cl 13 only.) The register allocator hands the floating-point live ranges (named float
-locals, and `tv<n>` temporaries the optimiser made for a value used twice) to an allocator of their own, whose lines come
-after the function's `colour` line (`107a4e49`, in `P2\color.c`). It sorts them by `prio`, as the
-integer one does, but a tie goes to the range with the higher `order`, the later one. Those whose `weight` isn't positive
-stay in memory; the rest are taken off one at a time and either kept on the x87 stack, the whole of their life, or
-spilled, and then it starts again with the spilled ones in memory:
+(cl 13 only.) The register allocator hands the floating-point live ranges (named float locals, and `tv<n>` temporaries
+the optimiser made for a value used twice) to an allocator of their own, whose lines come after the function's `colour`
+line (`107a4e49`, in `P2\color.c`). It sorts them by `prio`, as the integer one does, but a tie goes to the range with
+the higher `order`, the later one. Those whose `weight` isn't positive stay in memory; the rest are taken off one at a
+time and either kept on the x87 stack, the whole of their life, or spilled, and then it starts again with the spilled
+ones in memory:
 
 ```
 C2LOG:	x87 colour FxEmitterBP_c::Render
@@ -1739,11 +1764,11 @@ C2LOG:	x87 node id=83 _green$11274 prio=20 order=1084 weight=20 -> spill
 - `memory`: left in memory from the start, its weight being 0 or less (a vector's components, mostly, which have no
   register of their own anyway). It's loaded and stored where the source uses it.
 - `stack`: the value stays on the x87 stack between its uses: a store and a later load become an `fst` (or `fld st(0)`)
-  and an operand `st(n)`. `spill`: it's stored to its stack slot and loaded again (`fstp`, `fld`), and the ids that follow
-  are the next round's. What `107a6041` checks is below: it compares the range's life with those already kept, not its
-  weight, so of four colour locals of the same `prio` in `Render` only the first taken stays.
-- So a value the original keeps on the stack where the draft stores and loads it, or the other way round, is one of these
-  lines: find its name, and compare which ranges are taken first.
+  and an operand `st(n)`. `spill`: it's stored to its stack slot and loaded again (`fstp`, `fld`), and the ids that
+  follow are the next round's. What `107a6041` checks is below: it compares the range's life with those already kept,
+  not its weight, so of four colour locals of the same `prio` in `Render` only the first taken stays.
+- So a value the original keeps on the stack where the draft stores and loads it, or the other way round, is one of
+  these lines: find its name, and compare which ranges are taken first.
 
 **The verdict** (`107a6041`, read in C2 and checked with extra hooks, [11-14-1515](symptoms/2026-11-14-1515-the-x87-stack-keeps-a-value-only-if-its-life-nests-with-those-kept-before-it.md)). A range's "use point" is the end of
 the statement that reads it for the last time (the first instruction from there on that leaves no unnamed value on the
@@ -1753,10 +1778,10 @@ in it:
 1. **Below it.** A kept range that is live where R is defined and whose use point comes while R is still live (R defined
    in that block) has to be popped from under R. One such crossing per range can be repaired: when both have a single
    use point, the other's last read is right before the store that ends its statement, and nothing between that point
-   and R's use stores an x87 range or defines a kept one, C2 moves that read down to R's use (so both go at once) and keeps
-   R. A second crossing, or one it can't repair, spills R.
-2. **Above it.** A kept range defined while R is live and still live at R's use point would be on top of R when R is read:
-   R is spilled, unless all such ranges and R have one use point each and C2 can move R's to theirs (`1080ec99`).
+   and R's use stores an x87 range or defines a kept one, C2 moves that read down to R's use (so both go at once) and
+   keeps R. A second crossing, or one it can't repair, spills R.
+2. **Above it.** A kept range defined while R is live and still live at R's use point would be on top of R when R is
+   read: R is spilled, unless all such ranges and R have one use point each and C2 can move R's to theirs (`1080ec99`).
 3. **Inside an expression.** If, in the statement that reads R for the last time, another x87 range is assigned before
    the read (`a = (b = x) + r`), R is spilled (`107a6403`).
 4. Definitions at different stack depths that `1080e095` can't reconcile spill it too.
@@ -1795,11 +1820,12 @@ one, so that order is the optimiser's (see operand order). Neither this allocato
 ### The scheduler
 
 After register allocation, cl schedules each block in regions (`10760964`) for the CPU it targets, with the weights and
-units of its model (the default's are below; `10751f78` picks them). For each region it builds the dependence graph (`10750f38`), gives each instruction a priority (`1075f8e0`), and
-issues them cycle by cycle (`1075f614`): each cycle it walks the ready list, sorted by priority, a tie going to the
-instruction first in the block, and issues what's ready and has a unit free (up to `width`). A `sched` line names the
-function, a `region` line starts each region, and a `node` line follows for each instruction with what its priority is
-made of, then a `cycle` line for each cycle with the ready list and what it issued:
+units of its model (the default's are below; `10751f78` picks them). For each region it builds the dependence graph
+(`10750f38`), gives each instruction a priority (`1075f8e0`), and issues them cycle by cycle (`1075f614`): each cycle it
+walks the ready list, sorted by priority, a tie going to the instruction first in the block, and issues what's ready and
+has a unit free (up to `width`). A `sched` line names the function, a `region` line starts each region, and a `node`
+line follows for each instruction with what its priority is made of, then a `cycle` line for each cycle with the ready
+list and what it issued:
 
 ```
 C2LOG:	sched f1
@@ -1812,14 +1838,15 @@ C2LOG:	sched cycle=0 ready: 2/52224@0 1/50176@0 -> 2 1
 - `n` is the instruction's place in the block before scheduling, and the issue order is the order of the numbers after
   `->`, cycle by cycle. The instruction is printed as the listing would print it then: later passes still turn some of
   them round (a load folded into a `cmp`, a `jcc`'s condition, frame offsets), and `#<n>` is one of C2's own pseudo-ops.
-- `prio` is the sum of each feature shifted by its weight: `flags & 2` by `weights[0]`, `height` by `weights[1]`, `succs`
-  by `weights[2]`, `flags & 1` by `weights[3]`, `flags & 4` by `weights[5]`, and for a floating-point instruction
-  `flags & 8` by `weights[6]` (a negative weight shifts right). With the default weights that's `height * 1024 +
-  succs * 1024 + 32768` for an instruction that reads memory (`flags & 4`), `+ 8388608` for the compare a branch tests
-  (`flags & 2`), and `+ 1` for a floating-point store. `height` is the longest path, in cycles, from the instruction to the
-  region's end, and `succs` the number of instructions that depend on it.
-- `succ: 8/1` means instruction 8 depends on this one and can issue 1 cycle after it. Latencies are the model's: 3 for an
-  x87 result, 1 for most integer ones, 7 from `mov al`/`shr al` to an instruction that reads `eax` (ProcessPlayerJet).
+- `prio` is the sum of each feature shifted by its weight: `flags & 2` by `weights[0]`, `height` by `weights[1]`,
+  `succs` by `weights[2]`, `flags & 1` by `weights[3]`, `flags & 4` by `weights[5]`, and for a floating-point
+  instruction `flags & 8` by `weights[6]` (a negative weight shifts right). With the default weights that's `height *
+  1024 + succs * 1024 + 32768` for an instruction that reads memory (`flags & 4`), `+ 8388608` for the compare a branch
+  tests (`flags & 2`), and `+ 1` for a floating-point store. `height` is the longest path, in cycles, from the
+  instruction to the region's end, and `succs` the number of instructions that depend on it.
+- `succ: 8/1` means instruction 8 depends on this one and can issue 1 cycle after it. Latencies are the model's: 3 for
+  an x87 result, 1 for most integer ones, 7 from `mov al`/`shr al` to an instruction that reads `eax`
+  (ProcessPlayerJet).
 - A `cycle` line's ready list is `n/prio@cycle`, in the order it's walked, `@` being the cycle it's ready in. An
   instruction whose cycle hasn't come yet is passed over, and so is one whose unit is busy (an x87 instruction after an
   `fdiv`, `fyl2x` and the like). A cycle with nothing after `->` issued nothing.
@@ -1853,16 +1880,22 @@ every float value cl forwards from where the source names or returns it to its o
 | `(float)` of a `double` expression | 1 per cast |
 | `ga * 1.0f + gb`, `x / 2.0f` for `x * 0.5f`, `0.5` for `0.5f` | 0 |
 
-A float that's only copied moves as integer instructions and leaves none ([11-13-1223](symptoms/2026-11-13-1223-a-float-that-is-only-copied-adds-no-scheduler-node.md)). A macro's own
-brackets count, in the caller and inside an inlined helper alike (`DEGTORAD`, `SCREEN_SCALE_Y`): writing a macro out without its
-outer brackets, or the reverse, is one node ([11-13-0804](symptoms/2026-11-13-0804-a-region-edge-one-node-off-is-a-macros-brackets-in-an-inlined-helper.md), [11-13-1158](symptoms/2026-11-13-1158-a-joins-float-store-behind-the-flags-test-is-a-macros-brackets-in-the-arm-that-lacks-them.md),
-[11-13-1451](symptoms/2026-11-13-1451-integer-instructions-one-place-late-all-through-a-block-are-one-pseudo-instruction-too-many-at-its-first-difference.md)). The minus of `-(a * b) * c` sits over a bracket and `-a * b * c` doesn't, with the same
-`fmul` and `fchs` ([11-13-0639](symptoms/2026-11-13-0639-two-weaving-differences-a-region-apart-give-the-node-count-to-find.md)). So search for the node count first (pairs of bracket changes, `* 1.0f`
-probes, which add a node and no instruction) and then for the natural form that has it.
+A float that's only copied moves as integer instructions and leaves none
+([11-13-1223](symptoms/2026-11-13-1223-a-float-that-is-only-copied-adds-no-scheduler-node.md)). A macro's own brackets
+count, in the caller and inside an inlined helper alike (`DEGTORAD`, `SCREEN_SCALE_Y`): writing a macro out without its
+outer brackets, or the reverse, is one node
+([11-13-0804](symptoms/2026-11-13-0804-a-region-edge-one-node-off-is-a-macros-brackets-in-an-inlined-helper.md),
+[11-13-1158](symptoms/2026-11-13-1158-a-joins-float-store-behind-the-flags-test-is-a-macros-brackets-in-the-arm-that-lacks-them.md),
+[11-13-1451](symptoms/2026-11-13-1451-integer-instructions-one-place-late-all-through-a-block-are-one-pseudo-instruction-too-many-at-its-first-difference.md)).
+The minus of `-(a * b) * c` sits over a bracket and `-a * b * c` doesn't, with the same `fmul` and `fchs`
+([11-13-0639](symptoms/2026-11-13-0639-two-weaving-differences-a-region-apart-give-the-node-count-to-find.md)). So
+search for the node count first (pairs of bracket changes, `* 1.0f` probes, which add a node and no instruction) and
+then for the natural form that has it.
 
 **The exact rule** (read in C2 for the `/G6` model the game uses, and replayed by a simulator on 5629 regions of
-carctrl, Automobile, Trailer and Sprite: 5555 exact, the other 74 all pointer steps C2 folds into a later memory operand,
-which the log doesn't mark; [11-14-2251](symptoms/2026-11-14-2251-cl13s-scheduler-rule-one-integer-and-one-x87-node-a-cycle-ties-to-block-order.md)):
+carctrl, Automobile, Trailer and Sprite: 5555 exact, the other 74 all pointer steps C2 folds into a later memory
+operand, which the log doesn't mark;
+[11-14-2251](symptoms/2026-11-14-2251-cl13s-scheduler-rule-one-integer-and-one-x87-node-a-cycle-ties-to-block-order.md)):
 
 - A conditional or unconditional jump (and the fall-through marker `#705`) ends a region and is in it; a label starts
   the next. A call is a barrier inside a region, not its end.
@@ -1875,18 +1908,18 @@ which the log doesn't mark; [11-14-2251](symptoms/2026-11-14-2251-cl13s-schedule
   in the same cycle.
 - At most one node per unit a cycle: unit 0 is every integer instruction *and* every `#615`, unit 2 every x87 one
   (`imul`/`mul` need every unit free). The two come out in priority order: `xor edx, edx` (130048) before `fst`
-  (128001). Each issued instruction adds its cost to its unit (1 for most, `movzx`/`movsx` 3, `fist` 6, `imul` 10, `fdiv`
-  39, `fsqrt`, `fsin`, `fcos` 70, `fyl2x` 65), every unit drops by 1 a cycle, and a unit at 3 or more takes nothing;
-  at 1 or 2 a node can go that many cycles early and its successors are ready that much later. So an `fdiv` holds the
-  x87 back about 37 cycles and an `imul` the integer unit about 8.
+  (128001). Each issued instruction adds its cost to its unit (1 for most, `movzx`/`movsx` 3, `fist` 6, `imul` 10,
+  `fdiv` 39, `fsqrt`, `fsin`, `fcos` 70, `fyl2x` 65), every unit drops by 1 a cycle, and a unit at 3 or more takes
+  nothing; at 1 or 2 a node can go that many cycles early and its successors are ready that much later. So an `fdiv`
+  holds the x87 back about 37 cycles and an `imul` the integer unit about 8.
 - Latencies: `mov`, `lea`, `add`, `fld` 1; `fadd`/`fmul`, `fild`, `movzx` 3; `imul` 10; `fdiv` 39; +1 or +2 for some
   memory destinations, +6 when an 8- or 16-bit write is read as the whole register; 0 out of a `#615` and on memory,
   anti and output edges.
 
-Taking out any one part breaks hundreds of the 5629 regions. So a pair the other way round from the original is
-either the same cycle (priorities decide) or readiness (a latency, or one integer node per cycle ahead of it), and a true
-tie only goes by block order. 70e1c0 and 70e2d0 aren't ties: the original's order needs priorities four changes away,
-so its dependence graph had other edges.
+Taking out any one part breaks hundreds of the 5629 regions. So a pair the other way round from the original is either
+the same cycle (priorities decide) or readiness (a latency, or one integer node per cycle ahead of it), and a true tie
+only goes by block order. 70e1c0 and 70e2d0 aren't ties: the original's order needs priorities four changes away, so its
+dependence graph had other edges.
 
 - A load's `succs` counts every later store that may alias it to the region's end: in 45d060 (open) the global `tx`
   has twelve `pMatrix` stores after it and the frame local `Right.z` none, so the original's order needs its region to
@@ -1904,8 +1937,8 @@ so its dependence graph had other edges.
   ([11-14-1035](symptoms/2026-11-14-1035-loop-pointer-steps-tie-and-issue-in-block-order.md)).
 - An integer instruction the original puts between an `fld` and the `fmul` by a constant isn't moved by 0 to 63 pads,
   `/G3` to `/G7` or the constant's form; parentheses round the multiplied value or the whole product (590280's
-  `(RsTimer() / 1000.0f)`; 537990's and 43e8b0's, FAKEMATCH #1735) or the value in a local loaded before the integer code
-  and multiplied after it (6d3830, 718f00, 719670) matched
+  `(RsTimer() / 1000.0f)`; 537990's and 43e8b0's, FAKEMATCH #1735) or the value in a local loaded before the integer
+  code and multiplied after it (6d3830, 718f00, 719670) matched
   ([11-11-1230](symptoms/2026-11-11-1230-an-integer-instruction-ahead-of-an-x87-one-isnt-moved-by-pads-or-flags.md),
   [11-11-1636](symptoms/2026-11-11-1636-parentheses-move-an-integer-instruction-across-an-fmul-by-a-constant.md)).
 - How far a call's constant pushes rise among the independent float stores before it moves with code before the
@@ -2015,11 +2048,11 @@ C2LOG:	blocks CRadar::DisplayThisBlip order final: L83307@318 L83308@345 L83311@
   order of the label's list of jumps, the second's copy goes and it jumps into the first's, `kept jmp@` being the jump
   that ends the copy kept (`swapped=1` when cl turned the pair round, as the first copy was fallen into and the second
   not); `tail` from `107885f4` (for a label after a jump or return) is the other way round: the first's copy goes, the
-  second's is moved to just before the label, `->` names that label and both jumps go to the moved copy; `sunk` (`1075353a`)
-  a jump and its own label with the same instructions before both, matched in any order (so this one can merge code the
-  scheduler had ordered differently): the copy before the jump goes and it jumps to the one before the label; `hoisted`
-  (`107761fd`) the same at the start of two blocks; `early` (`1071b56a`) before register allocation; `other`
-  (`1075269c`) not worked out.
+  second's is moved to just before the label, `->` names that label and both jumps go to the moved copy; `sunk`
+  (`1075353a`) a jump and its own label with the same instructions before both, matched in any order (so this one can
+  merge code the scheduler had ordered differently): the copy before the jump goes and it jumps to the one before the
+  label; `hoisted` (`107761fd`) the same at the start of two blocks; `early` (`1071b56a`) before register allocation;
+  `other` (`1075269c`) not worked out.
 - `retarget <rule> jmp@<line> L<old> -> L<new>` is a jump given another label, with the rule that did it: `known` (the
   optimiser, `107088de`: a jump to a test whose outcome is known on that path goes to the outcome, often a new label, as
   for a flag set and then tested), `skip` (`jcc L1; jmp L2; L1:` becomes `jncc L2`), `flags` (a `jcc` to another `jcc`
@@ -2169,24 +2202,28 @@ tiny cases or with tuple dumps):
    regs`: threading only relabels, and register allocation adds empty edge blocks before each edge's target. A block
    whose only successor is a later block X always comes before X (6ed9a0's frame order came from an argument, not the
    layout).
-2. **Threading** (`retarget known`, `107043ad`; [11-15-2040](symptoms/2026-11-15-2040-cl-13-threads-a-float-test-only-into-one-with-the-same-condition.md)).
-   For each block A ending in a `jcc` and each successor S whose first real code (after at most one assignment, through
-   jumps and fall-throughs) is a compare and a `jcc` on the same operands (in either order, the condition swapped with
-   them), S's outcome on that edge is known when S has the *same* condition code; the inverse works only for integer
-   compares, or for a float one when A's condition is `!=`. S mustn't come before A, and must be in A's EH region. The
-   conditions are C1's: `c ? a : b` and `if` jump to the else arm on `!c`, and a bare `!` at the top of a `?:` condition
-   is dropped by swapping the arms, so `!(1.0f < x) ? x : 1.0f` is `1.0f < x ? 1.0f : x`. Spellings that keep the inverse
-   at the top: `!(1.0f < x) == 0`, `!= 0`, `== false`, `< 1`. 4e2ee0's retest matched as `!(1.0f < x) == 0 ? 1.0f : x`
-   (FAKEMATCH #2678). This retracts 11-15-1636's "a folded `/ 1.0f` stops later clamps threading": they were never
-   threaded, and the masked count hid the 3 displacement bytes. Known values are kept per variable, so a conversion
-   between a select and the test after it (a double `3.0` in `MIN`) stops it; every float-only form of 5618d0's clamp
-   threads the constant arm ([11-13-1316](symptoms/2026-11-13-1316-a-conversion-between-a-select-and-the-test-after-it-stops-the-jump-threading.md),
+2. **Threading** (`retarget known`, `107043ad`;
+   [11-15-2040](symptoms/2026-11-15-2040-cl-13-threads-a-float-test-only-into-one-with-the-same-condition.md)). For each
+   block A ending in a `jcc` and each successor S whose first real code (after at most one assignment, through jumps and
+   fall-throughs) is a compare and a `jcc` on the same operands (in either order, the condition swapped with them), S's
+   outcome on that edge is known when S has the *same* condition code; the inverse works only for integer compares, or
+   for a float one when A's condition is `!=`. S mustn't come before A, and must be in A's EH region. The conditions are
+   C1's: `c ? a : b` and `if` jump to the else arm on `!c`, and a bare `!` at the top of a `?:` condition is dropped by
+   swapping the arms, so `!(1.0f < x) ? x : 1.0f` is `1.0f < x ? 1.0f : x`. Spellings that keep the inverse at the top:
+   `!(1.0f < x) == 0`, `!= 0`, `== false`, `< 1`. 4e2ee0's retest matched as `!(1.0f < x) == 0 ? 1.0f : x` (FAKEMATCH
+   #2678). This retracts 11-15-1636's "a folded `/ 1.0f` stops later clamps threading": they were never threaded, and
+   the masked count hid the 3 displacement bytes. Known values are kept per variable, so a conversion between a select
+   and the test after it (a double `3.0` in `MIN`) stops it; every float-only form of 5618d0's clamp threads the
+   constant arm
+   ([11-13-1316](symptoms/2026-11-13-1316-a-conversion-between-a-select-and-the-test-after-it-stops-the-jump-threading.md),
    open). A header inline's `?:` is threaded through where the original's `if (...) return NULL; return ...;` keeps the
    select: `CPool::GetSlot` as libGTASA's if/return (Pool.h:349:5 and 352) matched 5ef710 and took FAKEMATCH #2503 out;
    defined after the class, as the DWARF has it, it costs two symbols per template member, which flips three
-   count-fragile functions ([11-15-0029](symptoms/2026-11-15-0029-an-inlines-ternary-select-gets-jump-threaded-where-the-originals-if-return-does-not.md)).
-3. **If-conversion**, in two stages that both have to refuse for a select between two constants to keep its branch
-   and both epilogues ([11-14-1104](symptoms/2026-11-14-1104-two-stages-if-convert-a-constant-select-and-the-original-escaped-both.md),
+   count-fragile functions
+   ([11-15-0029](symptoms/2026-11-15-0029-an-inlines-ternary-select-gets-jump-threaded-where-the-originals-if-return-does-not.md)).
+3. **If-conversion**, in two stages that both have to refuse for a select between two constants to keep its branch and
+   both epilogues
+   ([11-14-1104](symptoms/2026-11-14-1104-two-stages-if-convert-a-constant-select-and-the-original-escaped-both.md),
    [11-14-1156](symptoms/2026-11-14-1156-a-select-with-the-first-arms-value-first-only-needs-stage-one-refused.md),
    [11-15-2048](symptoms/2026-11-15-2048-if-conversion-visits-the-outer-test-before-an-inner-diamond.md)). Stage 1
    (`1072ed9b`, which calls `1072f76f` per conditional jump, one pass forward after a cleanup to a fixed point) turns a
@@ -2196,10 +2233,11 @@ tiny cases or with tuple dumps):
    pointer or float; not both compare operands constants; neither value a load through a pointer or volatile; and the
    cost under the table at `10865c48` (12 with our flags). Stage 2, after register allocation, is the jump optimiser's
    `over` rule (`10753a67`): `jcc L1; X; jmp L2; L1: Y; L2:` becomes `X; jcc' L2; Y`, and it only fired in 612f90 with
-   the -1 arm written first, so the original wrote the 7 arm first. Stage 1 reaches an outer test before a diamond inside
-   its arm, so code there that folds away later (`if (x) return -1; return -1;` after the first `return`) refuses the
-   outer test and leaves no code: any such compare gives 612f90's bytes, so the condition can't be recovered (FAKEMATCH
-   #2679). A one-armed `if` (`r = -1; if (!b) r = 7;`) is no diamond and keeps a branch into one shared epilogue.
+   the -1 arm written first, so the original wrote the 7 arm first. Stage 1 reaches an outer test before a diamond
+   inside its arm, so code there that folds away later (`if (x) return -1; return -1;` after the first `return`) refuses
+   the outer test and leaves no code: any such compare gives 612f90's bytes, so the condition can't be recovered
+   (FAKEMATCH #2679). A one-armed `if` (`r = -1; if (!b) r = 7;`) is no diamond and keeps a branch into one shared
+   epilogue.
 4. **Switch lowering** ([11-14-1103](symptoms/2026-11-14-1103-cl13-lowers-a-small-switch-as-a-sub-chain-only-when-a-delta-is-1-or-2.md),
    `1078a0e9`). C2, not the front end, narrows a bool's switch back to the byte, drops the cases that go to the default,
    merges neighbouring values into ranges, and with fewer than 4 ranges at `/O2` writes a compare chain (4 or more a
@@ -2342,7 +2380,8 @@ with their ranks in the order they came, and after `->` the order they were left
 
 ```
 C2LOG:	commute f1 line 6 mul ?gB@@3MA$33 1.0420 ?gA@@3MA$32 1.0400 -> ?gB@@3MA$33 ?gA@@3MA$32
-C2LOG:	commute f7 line 12 add (mul [_p$$2+0] _a$$1) 103.4078 (mul ?gA@@3MA$32 #14666352) 102.0430 -> (mul [_p$$2+0] _a$$1) (mul ?gA@@3MA$32 #14666352)
+C2LOG:  commute f7 line 12 add (mul [_p$$2+0] _a$$1) 103.4078 (mul ?gA@@3MA$32 #14666352) 102.0430 -> (mul [_p$$2+0]
+_a$$1) (mul ?gA@@3MA$32 #14666352)
 C2LOG:	commute f7 line 12 mul lower [_p$$2+0] _a$$1 -> _a$$1 [_p$$2+0]
 ```
 
@@ -2353,8 +2392,8 @@ C2LOG:	commute f7 line 12 mul lower [_p$$2+0] _a$$1 -> _a$$1 [_p$$2+0]
   puts round a bracketed sub-expression, a `(float)` cast of a float and a named float local's value (C2 replaces the
   local by it): it stops the flattening, which is why brackets change code. `cvt` is a conversion, `neg` a negation.
 - The rank is printed as two hexadecimal words, `high.low`. The high word is 0 for a constant, 1 for any other single
-  operand, and for a computed one its register count (as Sethi and Ullman count it, 7 more for a call) times 256 plus its
-  size, so a computed operand always comes before a single one, a bigger one before a smaller, and a constant last.
+  operand, and for a computed one its register count (as Sethi and Ullman count it, 7 more for a call) times 256 plus
+  its size, so a computed operand always comes before a single one, a bigger one before a smaller, and a constant last.
 - The low word, which decides between operands of one kind, is a hash. For a variable it's its number times 32, 16 bits
   of it (xored with the number shifted right 11), and for one of C2's temporaries its number times 64, so the one with
   the higher number comes first (up to 2048, or 1024 for a temporary). For a value read through a pointer it's the
@@ -2370,15 +2409,16 @@ C2LOG:	commute f7 line 12 mul lower [_p$$2+0] _a$$1 -> _a$$1 [_p$$2+0]
   61d0b0, #2055).
 
 The numbers come from C2's symbol tables, made again for each function in pools of 32, each numbered as it's made: the
-parameters (the last one first), locals and the front end's temporaries from 1 to 31, in the order the IL first refers to
-them (a split local's members when it's split), globals and statics from 32 to 63 in the same order, C2's own temporaries
-from 64 to 95, and the pools needed after those from 128 up, in the order they're needed. A symbol C2 lets go keeps its
-number, and the next one it makes takes it. A class opens its next pool only when its pool is full and its free list
-is empty, and the pool takes the next 32 numbers of a counter all classes share, so a number moves by exactly 32 when
-any class crosses a multiple of 32 ahead of it. The `tv`s of the commute lines that decide the code are a fifth class,
-made late, after the early passes' temporaries (about one per IL node of the whole function, few freed) and the
-locals class (inlined calls' parameters too) have opened theirs ([11-14-2001](symptoms/2026-11-14-2001-c2-opens-a-pool-of-32-numbers-when-a-symbol-class-runs-out.md)).
-That's #2054's rule seen from inside:
+parameters (the last one first), locals and the front end's temporaries from 1 to 31, in the order the IL first refers
+to them (a split local's members when it's split), globals and statics from 32 to 63 in the same order, C2's own
+temporaries from 64 to 95, and the pools needed after those from 128 up, in the order they're needed. A symbol C2 lets
+go keeps its number, and the next one it makes takes it. A class opens its next pool only when its pool is full and its
+free list is empty, and the pool takes the next 32 numbers of a counter all classes share, so a number moves by exactly
+32 when any class crosses a multiple of 32 ahead of it. The `tv`s of the commute lines that decide the code are a fifth
+class, made late, after the early passes' temporaries (about one per IL node of the whole function, few freed) and the
+locals class (inlined calls' parameters too) have opened theirs
+([11-14-2001](symptoms/2026-11-14-2001-c2-opens-a-pool-of-32-numbers-when-a-symbol-class-runs-out.md)). That's #2054's
+rule seen from inside:
 
 - Of two locals, or two globals, the one first referred to later has the higher number and comes first. Unless one has
   a number freed earlier: `IsApproachable` (5ea220)'s `w.z` is `$21` against `n.z`'s `$18`, so cl loads `w.z` first,
@@ -2386,9 +2426,9 @@ That's #2054's rule seen from inside:
 - A global comes before a local or a parameter only while the function's locals, parameters and front-end temporaries
   fit in 31: with 40 float locals, the last is `$136` and comes before a global (`$32`). Parameters come after locals.
 - Of two values read through pointers, the pointer's number counts only modulo 8 (`$15` gives `e008`, `$16` `0008`), or
-  modulo 4 when the pointer is one of C2's temporaries (an address it computed once and kept), and a member at a non-zero
-  offset is often read through a computed address (`(add _p$ #4)`), which makes it a computed operand and puts it first.
-  That's where the parity and period-4 counts of #2054 come from.
+  modulo 4 when the pointer is one of C2's temporaries (an address it computed once and kept), and a member at a
+  non-zero offset is often read through a computed address (`(add _p$ #4)`), which makes it a computed operand and puts
+  it first. That's where the parity and period-4 counts of #2054 come from.
 - A sum's terms are ordered by hashes that wrap at 16 bits: `PlayerControlFighter` (687530)'s squared components are
   `$616`, `$709` and `$711`, whose squares hash to `e730`, `0a10` and `0ad0` (the last two having wrapped), so it sums
   x, z, y where the original sums z, y, x.
@@ -2480,25 +2520,28 @@ guessed (cl 13, read in C1XX.DLL and C2.DLL and checked with hooks that log ever
   up), where fields only read through inlines land too: building 5d8590's `vecMove` with its constructor and reading
   `y` first gave `y = $31`, `x = $256` and the original's term orders
   ([11-15-1339](symptoms/2026-11-15-1339-a-fields-number-comes-from-its-first-read.md)).
-- **The inliner's symbols** move one site against another ([11-15-0217](symptoms/2026-11-15-0217-what-an-inlined-call-holds-in-the-locals-class.md),
-  `1077287C` and `10772E40`). Sites are expanded in source order, arguments' calls first. Each parameter takes a number
-  (`this` first) from the free list or the pool, each callee named local a new one for the rest of the function; after
-  the body the parameters replaced by their arguments are freed (`this` last), the others stay as caller locals; then
-  the return value gets a temporary, usually `this`'s freed number, when the callee returns a member by value with no
-  conversion or has more than one `return`, but none when the call initialises a named local or the callee is a single
-  `return` of arithmetic or of a member by reference. A parameter is replaced (freed) for a constant, a global's address
-  or a variable, an expression of locals read once, or a member read passed as a `this` read once; it's kept for a call's
-  result, a member read the callee reads twice, a member read past a call in the callee (`CMaths::Sqrt(p->f)`), or a
-  member read into a pointer parameter. So between two sites the numbers move by the kept parameters, the callees'
-  named locals and the return temporaries of the calls between them; one more held number at a pool's last two numbers
-  pushes the next into a new pool (0 mod 4) and can flip a later site in another pool
+- **The inliner's symbols** move one site against another
+  ([11-15-0217](symptoms/2026-11-15-0217-what-an-inlined-call-holds-in-the-locals-class.md), `1077287C` and `10772E40`).
+  Sites are expanded in source order, arguments' calls first. Each parameter takes a number (`this` first) from the free
+  list or the pool, each callee named local a new one for the rest of the function; after the body the parameters
+  replaced by their arguments are freed (`this` last), the others stay as caller locals; then the return value gets a
+  temporary, usually `this`'s freed number, when the callee returns a member by value with no conversion or has more
+  than one `return`, but none when the call initialises a named local or the callee is a single `return` of arithmetic
+  or of a member by reference. A parameter is replaced (freed) for a constant, a global's address or a variable, an
+  expression of locals read once, or a member read passed as a `this` read once; it's kept for a call's result, a member
+  read the callee reads twice, a member read past a call in the callee (`CMaths::Sqrt(p->f)`), or a member read into a
+  pointer parameter. So between two sites the numbers move by the kept parameters, the callees' named locals and the
+  return temporaries of the calls between them; one more held number at a pool's last two numbers pushes the next into a
+  new pool (0 mod 4) and can flip a later site in another pool
   ([11-14-2301](symptoms/2026-11-14-2301-an-inlined-calls-parameter-keeps-its-c1-number-only-when-its-argument-isnt-a-local.md)).
   To measure each site's shift without changing code, `template <class T> inline T KeepIt(T x) { return x; }` round a
   pointer or bool call result or a member load holds exactly one number (a float none, nested ones one): with three
   probes 41da30 matched whole, so its original held symbols differently at three places. A measuring tool, not a fix
   ([11-15-0057](symptoms/2026-11-15-0057-a-no-code-probe-that-holds-one-c1-number.md)). Under VC6 an inlined parameter
   only has a range (`$T`) of its own when its argument is an expression: for a plain variable the caller's variable is
-  used and the code doesn't change ([11-15-0140](symptoms/2026-11-15-0140-vc6-an-inlined-helpers-parameter-is-its-own-range-only-for-an-expression-argument.md), 7f5b10).
+  used and the code doesn't change
+  ([11-15-0140](symptoms/2026-11-15-0140-vc6-an-inlined-helpers-parameter-is-its-own-range-only-for-an-expression-argument.md),
+  7f5b10).
 - **C2's late temporaries** (`tv`, kind 15) are value numbers: one is made when a new value goes into the
   value-numbering table (P2's `hash.c`; commutative operators match either order, so a repeated expression costs 0).
   First one walk over the whole function, each sum in its sorted order: `[p+k]` costs the address add (if `k` isn't 0),
@@ -2507,21 +2550,22 @@ guessed (cl 13, read in C1XX.DLL and C2.DLL and checked with hooks that log ever
   them) and a fresh numbering of every copy of the body at 2 a node, and strength reduction last. The pools are
   contiguous, but an extra early pool moves every `tv` by 32
   ([11-15-0420](symptoms/2026-11-15-0420-late-temporaries-are-value-numbers-counted-node-by-node.md); the hook kit
-  `tvlog.py` prints `tvN <- pass, op, tuple, line`). With it 5f3880 and 5f3970 (#454) matched in Android's text with three
-  brackets libGTASA's columns allow. So two late temporaries tying in a loop (`[tvN+0]` both rank `(N mod 4) * 4000h + 8`)
-  differ by how many are made between them: a float bracket between +1, one in the loop body +5, brackets round the
-  loop's inlined `DotProduct` +3, an extra float-returning inline level -1; dead code the front end folds, `return;`,
-  `++i`, unused locals change nothing. Look only between the statement that first reads the invariant address and the
-  loop ([11-15-0305](symptoms/2026-11-15-0305-a-loop-operand-tie-between-two-late-temps-counts-late-temps-between-them.md)).
+  `tvlog.py` prints `tvN <- pass, op, tuple, line`). With it 5f3880 and 5f3970 (#454) matched in Android's text with
+  three brackets libGTASA's columns allow. So two late temporaries tying in a loop (`[tvN+0]` both rank `(N mod 4) *
+  4000h + 8`) differ by how many are made between them: a float bracket between +1, one in the loop body +5, brackets
+  round the loop's inlined `DotProduct` +3, an extra float-returning inline level -1; dead code the front end folds,
+  `return;`, `++i`, unused locals change nothing. Look only between the statement that first reads the invariant address
+  and the loop
+  ([11-15-0305](symptoms/2026-11-15-0305-a-loop-operand-tie-between-two-late-temps-counts-late-temps-between-them.md)).
   A whole-right-hand-side bracket moves every temporary of a loop alike (+9 in its own body, +3 in a later loop, +11 in
   an earlier one, +1 before the loops, +12 after them in 7086b0), so a pair that needs to move against its neighbours in
   one loop can't be reached by brackets at all: model it before searching
-  ([11-15-0942](symptoms/2026-11-15-0942-one-bracket-moves-a-whole-loops-strength-reduced-temporaries-alike.md)).
-  Some sources come in whole pools: in 436540 one `SetMoveSpeed(CVector(0.0f, 0.0f, 0.0f))` is worth exactly 32 and two
-  timer reads 32 together, 0 alone ([11-14-1747](symptoms/2026-11-14-1747-c2-temporaries-move-in-pools-of-32.md)).
-  A dead flag block (`bool bDebug = false; if (bDebug) { ... }`) is numbered and then folded away, so it moves every
-  later `tv` up with no code change: in 436540 95 dead statements took the seed past the wrap and gave the original's
-  order, which says the original had about 62 fewer temporaries ahead of the line, mod 1024. A measurement, not a form
+  ([11-15-0942](symptoms/2026-11-15-0942-one-bracket-moves-a-whole-loops-strength-reduced-temporaries-alike.md)). Some
+  sources come in whole pools: in 436540 one `SetMoveSpeed(CVector(0.0f, 0.0f, 0.0f))` is worth exactly 32 and two timer
+  reads 32 together, 0 alone ([11-14-1747](symptoms/2026-11-14-1747-c2-temporaries-move-in-pools-of-32.md)). A dead flag
+  block (`bool bDebug = false; if (bDebug) { ... }`) is numbered and then folded away, so it moves every later `tv` up
+  with no code change: in 436540 95 dead statements took the seed past the wrap and gave the original's order, which
+  says the original had about 62 fewer temporaries ahead of the line, mod 1024. A measurement, not a form
   ([11-15-2109](symptoms/2026-11-15-2109-a-dead-flag-block-adds-no-code-but-still-numbers-c2s-late-temporaries.md)).
 - **A draft's temporary count comes from its own reads**: header members ahead of a draft don't move its code for
   723750, and 430050's "three symbols short" was `TestColPoint.m_vecPosition.z` read directly where the draft called
@@ -2565,38 +2609,38 @@ guessed (cl 13, read in C1XX.DLL and C2.DLL and checked with hooks that log ever
 
 #### VC6's operand order
 
-RenderWare's VC6 sorts the same way, with the same ranks, symbol numbers and pools, and its log has the same
-`commute` and `commute ... lower` lines. Its optimiser (`P2\optimize.c`) walks the tuples in `1071d3dd` (from `1071cd72`,
-the pass with the inliner, and `1073e0ee`) and rewrites each tree up to a hundred times (`1071d5cd`), so a line repeats
-many times, and as with cl 13 the last for a line and operation is the one that counts. The sorts are at `1071f712`,
+RenderWare's VC6 sorts the same way, with the same ranks, symbol numbers and pools, and its log has the same `commute`
+and `commute ... lower` lines. Its optimiser (`P2\optimize.c`) walks the tuples in `1071d3dd` (from `1071cd72`, the pass
+with the inliner, and `1073e0ee`) and rewrites each tree up to a hundred times (`1071d5cd`), so a line repeats many
+times, and as with cl 13 the last for a line and operation is the one that counts. The sorts are at `1071f712`,
 `1071f727` (in `1071f5e8`, for the trees the rewrites make) and `1071fedf` (in `1071fd83`), all calling the merge sort
-`10725527` with the comparison `10724175`; the rank is `1071f734`, the hash `1071f7f0`, and the float lowering's swap is at
-`1079fcfd` (in `107651a3`). What's different:
+`10725527` with the comparison `10724175`; the rank is `1071f734`, the hash `1071f7f0`, and the float lowering's swap is
+at `1079fcfd` (in `107651a3`). What's different:
 
-- The opcodes: `add` 622, `sub` 623, `mul` 624, `and` 627, `or` 628, `xor` 629 (cl 13's less 8), `cvt` 608, `neg` 610 and
-  `paren` 611 (less 4). A tree's hash adds its opcode less 583, so an add's adds 39, a multiply's 41 and a `paren`'s
-  28, where cl 13's add 46, 48 and 31: the same operands rank alike in both, but not the
-  same numbers.
-- The layouts: a tuple's operands at `+1Ch`, a leaf's rank at `+0Ch`, its symbol at `+14h`, a reference's offset, base and
-  index at `+2Ch`, `+30h` and `+34h`; a tuple is kind 12 and up. Symbols are cl 13's (`+1Ch` the number), made by
-  `10701701` in the same five classes from pools of 32 (`1071c6fb`, opened at `107190df` in cl 13's order), so with
-  two parameters (1 and 2) a function's 30th local is numbered 128; a reference's hash adds 7 where cl 13's adds 8
+- The opcodes: `add` 622, `sub` 623, `mul` 624, `and` 627, `or` 628, `xor` 629 (cl 13's less 8), `cvt` 608, `neg` 610
+  and `paren` 611 (less 4). A tree's hash adds its opcode less 583, so an add's adds 39, a multiply's 41 and a `paren`'s
+  28, where cl 13's add 46, 48 and 31: the same operands rank alike in both, but not the same numbers.
+- The layouts: a tuple's operands at `+1Ch`, a leaf's rank at `+0Ch`, its symbol at `+14h`, a reference's offset, base
+  and index at `+2Ch`, `+30h` and `+34h`; a tuple is kind 12 and up. Symbols are cl 13's (`+1Ch` the number), made by
+  `10701701` in the same five classes from pools of 32 (`1071c6fb`, opened at `107190df` in cl 13's order), so with two
+  parameters (1 and 2) a function's 30th local is numbered 128; a reference's hash adds 7 where cl 13's adds 8
   ([11-15-0113](symptoms/2026-11-15-0113-vc6s-operand-rank-and-symbol-pools-are-cl-13s-with-its-tree-constants-7-lower.md)).
 - VC6 often reads a member through one of its own temporaries that holds the member's address, so many products are of
-  `[tv<n>+0]` reads, whose hash is `(n mod 4) * 4000h + 7`: of two, the one whose temporary's number is higher mod 4 comes
-  first, and a tie keeps the source's order.
+  `[tv<n>+0]` reads, whose hash is `(n mod 4) * 4000h + 7`: of two, the one whose temporary's number is higher mod 4
+  comes first, and a tie keeps the source's order.
 
 Seen with it:
 
-- `RwFreeListForAllUsed` (801e90): the aligned entry's sum is flattened into `alignment, heapEntries, link, 7` and sorted
-  by number; the original adds `link` first, so its `link` had the higher number, and setting `heapEntries` before `link`
-  at the top (Android sets `link` first) matched it.
+- `RwFreeListForAllUsed` (801e90): the aligned entry's sum is flattened into `alignment, heapEntries, link, 7` and
+  sorted by number; the original adds `link` first, so its `link` had the higher number, and setting `heapEntries`
+  before `link` at the top (Android sets `link` first) matched it.
 - `MatrixInvertGeneric` (7f2160): with both operands bracketed, pos.y's middle product is `(paren [tv471])` against
   `(paren [tv512])` (`dst->up.y`, `src->pos.y`), ranked `2.c023` against `2.0023`, so `up.y` was loaded first where the
-  original loads `pos.y`. Bracketing `src->pos.y` alone makes it the only tree (`2.0023` against the bare `up.y`'s `1.c007`),
-  so it comes first; and pos.z's terms, which the original sums y, x, z, came z, y, x as the only bracketed product was
-  z's, so bracketing x's and y's (y's operands both, x's only `pos.x`) and leaving z's bare gives y (`106.00ae`), x
-  (`105.4076`), z (`103.803e`), and the function matched (the numbers were all new: brackets renumber the temporaries).
+  original loads `pos.y`. Bracketing `src->pos.y` alone makes it the only tree (`2.0023` against the bare `up.y`'s
+  `1.c007`), so it comes first; and pos.z's terms, which the original sums y, x, z, came z, y, x as the only bracketed
+  product was z's, so bracketing x's and y's (y's operands both, x's only `pos.x`) and leaving z's bare gives y
+  (`106.00ae`), x (`105.4076`), z (`103.803e`), and the function matched (the numbers were all new: brackets renumber
+  the temporaries).
 - `CameraBuildPerspClipPlanes` (7ee740): plane 0's x product ties (`2.c023` both), so it keeps the source's order, and
   the y term's product hashes `40ca` against the x term's `00ca`, so y is summed first; the original sums x first.
 - `_rpD3D9VertexDeclarationInstV3dMorph` (753b60): in the normalized formats' y and z blends the `scaleK` product
@@ -2645,8 +2689,8 @@ What cl 13 does to a loop, in the order it runs (C2, read and checked with hooke
   index of a 1-, 2-, 4- or 8-byte array, or a limit C2 can't prove constant (a global, an address-taken parameter),
   and is then compared with the limit re-read from its slot; otherwise a constant limit compares a pointer with its end
   and a variable one becomes a down-counter (`dec r; jne`).
-- **The latch's steps**: a kept counter's `inc` first, a down-counter's `dec` last, and the pointers in the order of each
-  stride's *last address computation* in the body (a store's right-hand side before its own address, call arguments
+- **The latch's steps**: a kept counter's `inc` first, a down-counter's `dec` last, and the pointers in the order of
+  each stride's *last address computation* in the body (a store's right-hand side before its own address, call arguments
   right to left, a named pointer local only where it's defined). This corrects 11-15-2041's "the use order doesn't
   change the step order". To step a stride earlier, take a pointer to its element before the statements reading the
   others; later, write its address out in the last statement. In 720640 every form that gives the original's order
@@ -2707,8 +2751,10 @@ C2LOG:	frame var id=0 _i$302 size=4 align=4 refs=1 kind=4 live: 0 3 refused:
 C2LOG:	frame var id=3 _p$301 size=12 align=4 refs=2 kind=4 live: 0 3 refused: size:0
 C2LOG:	frame var id=4 _q$303 size=12 align=4 refs=2 kind=4 live: 1 4 refused:
 C2LOG:	frame args offered=0 taken=0 bytes=16 ebp=0
-C2LOG:	frame slot 1 offset=-28 size=12 refs=6 key=500: _p$301[id=3 offset=-28 size=12] _q$303[id=4 offset=-28 size=12] _r$305[id=5 offset=-28 size=12]
-C2LOG:	frame slot 0 offset=-32 size=4 refs=3 key=750: _i$302[id=0 offset=-32 size=4] _j$304[id=1 offset=-32 size=4] _k$306[id=2 offset=-32 size=4]
+C2LOG:  frame slot 1 offset=-28 size=12 refs=6 key=500: _p$301[id=3 offset=-28 size=12] _q$303[id=4 offset=-28 size=12]
+_r$305[id=5 offset=-28 size=12]
+C2LOG:  frame slot 0 offset=-32 size=4 refs=3 key=750: _i$302[id=0 offset=-32 size=4] _j$304[id=1 offset=-32 size=4]
+_k$306[id=2 offset=-32 size=4]
 ```
 
 - `kind` is 5 for an argument, 4 for a local or one of the front end's temporaries and 3 for one of C2's. `key` is what
@@ -2731,14 +2777,12 @@ C2LOG:	frame slot 0 offset=-32 size=4 refs=3 key=750: _i$302[id=0 offset=-32 siz
   `Distance` takes `list`'s slot (2) in the first packing, the new slots come to 200 bytes, and it's packed again with
   `Distance` in a slot of its own:
 
-  ```
-  C2LOG:	frame var id=2 _Distance$ size=4 align=4 refs=2 kind=4 live: 0 1 2 4 7 8 9 10 11 12 refused: live:0 live:1
-  C2LOG:	frame var id=9 _OurColSphere$ size=20 align=4 refs=5 kind=4 live: 0 1 2 3 4 6 7 8 9 10 11 12 refused: size:0 size:1 size:2 size:3 size:4 live:5
-  C2LOG:	frame args offered=5 taken=1 bytes=200 ebp=0
-  C2LOG:	frame again
-  C2LOG:	frame var id=2 _Distance$ size=4 align=4 refs=2 kind=4 live: 0 1 2 4 7 8 9 10 11 12 refused:
-  C2LOG:	frame var id=9 _OurColSphere$ size=20 align=4 refs=5 kind=4 live: 0 1 2 3 4 6 7 8 9 10 11 12 refused: live:1 size:0
-  ```
+  ``` C2LOG:      frame var id=2 _Distance$ size=4 align=4 refs=2 kind=4 live: 0 1 2 4 7 8 9 10 11 12 refused: live:0
+  live:1 C2LOG:       frame var id=9 _OurColSphere$ size=20 align=4 refs=5 kind=4 live: 0 1 2 3 4 6 7 8 9 10 11 12
+  refused: size:0 size:1 size:2 size:3 size:4 live:5 C2LOG:  frame args offered=5 taken=1 bytes=200 ebp=0 C2LOG:
+  frame again C2LOG:      frame var id=2 _Distance$ size=4 align=4 refs=2 kind=4 live: 0 1 2 4 7 8 9 10 11 12 refused:
+  C2LOG:     frame var id=9 _OurColSphere$ size=20 align=4 refs=5 kind=4 live: 0 1 2 3 4 6 7 8 9 10 11 12 refused:
+  live:1 size:0 ```
 
   In 683 functions of 17 files' logs, 50 were packed again, and none of them keeps a local in an argument's slot.
 - Small frames (128 bytes of new slots or fewer) aren't sorted, so the offsets follow the list: the smallest and most
@@ -2771,7 +2815,8 @@ python3 tools/frame-model.py show build/frame/ped/out.log CPed::ProcessEntityCol
 python3 tools/frame-model.py check build/frame/ped/out.log CPed::ProcessEntityCollision
 python3 tools/frame-model.py whatif build/frame/ped/out.log CPed::ProcessEntityCollision 33:-1 14:1
 python3 tools/frame-model.py moves build/frame/ped/out.log CPed::ProcessEntityCollision 6,9
-python3 tools/try-func.py src/Game/Peds/Ped.cpp 5e2530 --symbol '?ProcessEntityCollision@...' --diff > build/frame/ped/diff
+python3 tools/try-func.py src/Game/Peds/Ped.cpp 5e2530 --symbol '?ProcessEntityCollision@...' --diff >
+build/frame/ped/diff
 python3 tools/frame-model.py original build/frame/ped/x.asm '?ProcessEntityCollision@...' build/frame/ped/diff
 ```
 
@@ -2934,19 +2979,19 @@ address-taken local", which was the approximation).
 
 The log has a `frame alias` line for each group (`frame-model.py show` prints it, `calls=` saying how many calls refer
 to it). To free a marked local, the block it's in mustn't be the last group the calls outside any state see: a later
-block with a local that makes a group, such as the DWARF's unused local given a constructor that writes its members,
-or a reference bound to it, takes the mark. A trivial copy, an empty constructor or an empty inline makes no group.
-`CWeapon::DoBulletImpact` (73b550) matched that way, with `CVector VecTarget(0.0f, 0.0f, 0.0f);` (FAKEMATCH #2403, as its
-arguments are a guess).
+block with a local that makes a group, such as the DWARF's unused local given a constructor that writes its members, or
+a reference bound to it, takes the mark. A trivial copy, an empty constructor or an empty inline makes no group.
+`CWeapon::DoBulletImpact` (73b550) matched that way, with `CVector VecTarget(0.0f, 0.0f, 0.0f);` (FAKEMATCH #2403, as
+its arguments are a guess).
 
-The patched DLL and its logs stay out of the repository, which `build/` sees to. What belongs here is the behaviour it shows,
-written up like anything else that's been seen.
+The patched DLL and its logs stay out of the repository, which `build/` sees to. What belongs here is the behaviour it
+shows, written up like anything else that's been seen.
 
 ## Symbol numbers
 
-The front end numbers every symbol it declares, headers included, in order: globals, functions, members, string literals,
-statics, parameters and locals. These are the numbers a listing's locals end in (`_TempRight$93749`, `$T108682`).
-`tools/il-dump.py` prints them, from the front end's own output, which a copy of `CL.EXE` keeps:
+The front end numbers every symbol it declares, headers included, in order: globals, functions, members, string
+literals, statics, parameters and locals. These are the numbers a listing's locals end in (`_TempRight$93749`,
+`$T108682`). `tools/il-dump.py` prints them, from the front end's own output, which a copy of `CL.EXE` keeps:
 
 ```sh
 python3 tools/il-dump.py src/Game/Core/Camera.cpp --function '?Process_DW_CamManCam@CCam@@QAE_N_N@Z'
@@ -2959,14 +3004,14 @@ python3 tools/il-dump.py src/Game/EventHandler/EventHandler.cpp --grep CompPotPe
    96675  35  param      this  [-196]
 ```
 
-A number goes up by one for each declaration ahead of it, so that replaces the sweeps of 0 to 64 pads for finding where a
-symbol is: it's one compile. It works for RenderWare's VC6 too.
+A number goes up by one for each declaration ahead of it, so that replaces the sweeps of 0 to 64 pads for finding where
+a symbol is: it's one compile. It works for RenderWare's VC6 too.
 
-Why mod 64: before register allocation, cl gives each constant and each global's address or memory operand that a function
-uses a temporary, kept in 64 buckets by the constant's value or the global's symbol number, mod 64. The temporaries no
-code ended up using are then let go bucket by bucket, from 0 to 63, newest first within a bucket, and that order is what
-moves registers and stack slots. The logging compiler prints them, a `constants` line with the function and a `constant`
-line per temporary in the order they're let go, `refs=0` being those:
+Why mod 64: before register allocation, cl gives each constant and each global's address or memory operand that a
+function uses a temporary, kept in 64 buckets by the constant's value or the global's symbol number, mod 64. The
+temporaries no code ended up using are then let go bucket by bucket, from 0 to 63, newest first within a bucket, and
+that order is what moves registers and stack slots. The logging compiler prints them, a `constants` line with the
+function and a `constant` line per temporary in the order they're let go, `refs=0` being those:
 
 ```
 C2LOG:	constants CCam::Process_DW_CamManCam
@@ -2977,14 +3022,14 @@ C2LOG:	constant bucket=57 id=5 refs=2 kind=7 key=57
 C2LOG:	constant bucket=62 id=6 refs=0 kind=3 key=93630 gHandShaker
 ```
 
-`kind=7` is a constant, whose key is its value, and 3 or 4 a symbol, whose key is its number. A window is where a symbol's
-temporary can go without passing another's: `gHandShaker` matches while it's let go after the constant 21, at 21 to 63
-(at 21 itself it's older than the 21, so it comes after it). Not every crossing matters, so to find the one that does,
-log a count that matches and one that doesn't and compare the order. Only lines with `refs=0` move anything.
+`kind=7` is a constant, whose key is its value, and 3 or 4 a symbol, whose key is its number. A window is where a
+symbol's temporary can go without passing another's: `gHandShaker` matches while it's let go after the constant 21, at
+21 to 63 (at 21 itself it's older than the 21, so it comes after it). Not every crossing matters, so to find the one
+that does, log a count that matches and one that doesn't and compare the order. Only lines with `refs=0` move anything.
 
-VC6 does the same (made at `1072e93b`, 64 buckets at `107ad868`, let go at `1073053e`, newest first, buckets 0 to 63), so
-RenderWare's drafts have the same windows, and its log has the same lines. The temporaries kept are live ranges in the
-allocator's log, as `tv0`.
+VC6 does the same (made at `1072e93b`, 64 buckets at `107ad868`, let go at `1073053e`, newest first, buckets 0 to 63),
+so RenderWare's drafts have the same windows, and its log has the same lines. The temporaries kept are live ranges in
+the allocator's log, as `tv0`.
 
 ### Count-fragile functions
 
@@ -3001,7 +3046,8 @@ try-func itself does see a flip, against a matching build or with the compact ex
 build/gta_sa_original.exe. dat14 checked it with three declarations ahead of PedGroup.cpp's includes: try-func failed
 5f8180, the link differed in 5f8180, and try-func failed it again against the compact exe.
 
-Against a failing build it compares with that build, which already has the flipped code, and says nothing. The known ones are:
+Against a failing build it compares with that build, which already has the flipped code, and says nothing. The known
+ones are:
 - Stats.cpp's `CStats::ConstructStatLine` (55a780);
 - ControllerConfig.cpp's `GetControllerSettingTextKeyBoard` (52fe10);
 - Init_overlay.cpp's `cHandlingDataMgr::LoadHandlingData` (5bd830);
@@ -3034,15 +3080,15 @@ What's been learnt about keeping them:
   draft. Under `/DNONMATCHING` the drafts above a symbol declare theirs too, so a draft can match in its own compile and
   fail on `--accept`: compare it without the define before counting it done.
 - Sweep without editing the file with `try-func.py ... --flags '/FI<a file of N declarations>'`, which moves everything
-  by N + 1, and never after a build that didn't match, as try-func then compares against that build. Sweeps can run
-  in parallel, in one worktree too: each try-func and il-dump run compiles into a folder of its own under `build/tmp`
+  by N + 1, and never after a build that didn't match, as try-func then compares against that build. Sweeps can run in
+  parallel, in one worktree too: each try-func and il-dump run compiles into a folder of its own under `build/tmp`
   (`--keep DIR` keeps try-func's objects), and the compile cache's key covers the `/FI` file's contents, so one path can
   be written again with other declarations. Before that, runs of one source shared `build/src/<stem>.obj`, and a run
   that read another's object left it in the shared cache under its own key
   ([11-15-0251](symptoms/2026-11-15-0251-parallel-try-func-runs-poison-the-compile-cache-and-source-lines-move-no-window.md)):
-  if a map made before 2026-11-15 disagrees with a fresh one, trust the fresh one, and `tools/verify-cache.py` checks the
-  cache's entries for the tree against fresh compiles. Source line numbers don't move windows: blank and comment lines
-  changed no map.
+  if a map made before 2026-11-15 disagrees with a fresh one, trust the fresh one, and `tools/verify-cache.py` checks
+  the cache's entries for the tree against fresh compiles. Source line numbers don't move windows: blank and comment
+  lines changed no map.
 - Freed numbers wrap mod 64, so a header removal can leave less room than before: sweep the reserve in the header
   itself (`nsweep.py --file ... --before ... --decl ...`) and choose a count where every fragile function matches
   ([11-13-0108](symptoms/2026-11-13-0108-freed-symbols-wrap-mod-64-so-aim-for-a-window.md)). An in-class getter is 3 symbols; an `if` in a header inline's body is one, an `else` another
@@ -3145,8 +3191,8 @@ locals, dead ones before the expression; not declared-only locals, local types, 
 
 ## Workarounds
 
-Code that matches but probably isn't what the original said is a FAKEMATCH: it's the right bytes for the wrong reason, and
-a later reader would take it for what the developers wrote. The big candidates:
+Code that matches but probably isn't what the original said is a FAKEMATCH: it's the right bytes for the wrong reason,
+and a later reader would take it for what the developers wrote. The big candidates:
 
 - Pointer arithmetic or casts to reach something that should be a member or an array element.
 - `__asm` blocks, and macros hiding them.
@@ -3154,7 +3200,8 @@ a later reader would take it for what the developers wrote. The big candidates:
 - A statement or declaration order that only matches one way and makes no sense to read.
 - Anything that contradicts what Android's source does for no reason the asm shows.
 
-Each one gets a comment and a `cleanup` issue, saying what the workaround is, what the original does and what's been tried:
+Each one gets a comment and a `cleanup` issue, saying what the workaround is, what the original does and what's been
+tried:
 
 ```cpp
 // FAKEMATCH (#123): the original reads m_nFlags here, and only the cast through char* gets this register
@@ -3177,9 +3224,9 @@ What backs a form, and what doesn't:
 - Probes (`KeepIt`, pads, dead flag blocks, `/FI` sweeps) are measurements: they say how many symbols or nodes the
   original had, not what they were.
 
-They're accepted like any other function and count as matching, as the issue keeps the debt visible. `git grep -n FAKEMATCH
-src` lists them. They come in families, so one finding often closes several. This isn't a way around a function that doesn't
-match: that's a [draft](#non-matching-builds).
+They're accepted like any other function and count as matching, as the issue keeps the debt visible. `git grep -n
+FAKEMATCH src` lists them. They come in families, so one finding often closes several. This isn't a way around a
+function that doesn't match: that's a [draft](#non-matching-builds).
 
 ## Compiler
 
@@ -3198,21 +3245,22 @@ The game: VS.NET 2002's `cl` 13.00.9466, with `/O2 /Gy /GX /MT /J`. RenderWare: 
   Symbol numbers after them move by that much: `/J`'s 10 moved 4c2610's `"CompPotPedCollResp"` across its window, until
   EventHandler.cpp included `GlobalSpeechContexts.h` as Android's does
   ([11-12-2326](symptoms/2026-11-12-2326-j-adds-ten-symbols-through-xutility.md)).
-- RenderWare's compiler is the one that built the SDK's libraries: its objects are stamped `@comp.id` 48 build 9044 (49 for
-  C++), which is VC6 SP5's `cl` 12.00.8804 in front of the Processor Pack's `C2.DLL` 13.00.9044, and `rwplcore.h` defines
-  `RW_MSC_VER` as 1200. Nearly all of the game's RenderWare is those objects unchanged: 1,618 of the 1,678 functions found
-  by name in both are the same bytes. `/Ob2` lets it inline what it sees fit, as the original does, and `/G6` is far worse.
-- Before VC6 was found, RenderWare was matched with `cl` 13 at `/O2 /G5 /d2inlS100`, and its files moved to VC6 one by one
-  until #1901. Many of the RenderWare rows below are about `cl` 13, so check what VC6 does before following one.
+- RenderWare's compiler is the one that built the SDK's libraries: its objects are stamped `@comp.id` 48 build 9044 (49
+  for C++), which is VC6 SP5's `cl` 12.00.8804 in front of the Processor Pack's `C2.DLL` 13.00.9044, and `rwplcore.h`
+  defines `RW_MSC_VER` as 1200. Nearly all of the game's RenderWare is those objects unchanged: 1,618 of the 1,678
+  functions found by name in both are the same bytes. `/Ob2` lets it inline what it sees fit, as the original does, and
+  `/G6` is far worse.
+- Before VC6 was found, RenderWare was matched with `cl` 13 at `/O2 /G5 /d2inlS100`, and its files moved to VC6 one by
+  one until #1901. Many of the RenderWare rows below are about `cl` 13, so check what VC6 does before following one.
 - `/Gy` gives each function a section of its own, and hasn't been seen changing code.
-- RenderWare wasn't built with `/GF`: its strings are in writable `.data` in the original, where `/O2` puts them in `.rdata`.
-  `/Ox` or `/O2 /GF-` give that, and neither changes any code.
+- RenderWare wasn't built with `/GF`: its strings are in writable `.data` in the original, where `/O2` puts them in
+  `.rdata`. `/Ox` or `/O2 /GF-` give that, and neither changes any code.
 - VC6 narrows every C `and`/`or` with a constant that touches one byte to a byte op, on locals, parameters and globals
   alike, so a dword `and eax, 0FFFF7FFFh` round MXCSR in d3d9device.c is inline asm in the original (#993;
   [11-15-1338](symptoms/2026-11-15-1338-vc6-narrows-a-constant-and-or-to-a-byte-op-so-a-dword-one-is-inline-asm.md)).
 - The SDK objects keep their `$L<n>` labels, which VC6's front end numbers in reading order, every `if` (at least one),
-  `do`/`while` (three) and explicit cast (one) taking numbers of their own: the deltas between a switch's case labels say
-  what each case held in the source (7fe420's fog cases were calls to statics, no casts, no `default`;
+  `do`/`while` (three) and explicit cast (one) taking numbers of their own: the deltas between a switch's case labels
+  say what each case held in the source (7fe420's fog cases were calls to statics, no casts, no `default`;
   [11-14-1212](symptoms/2026-11-14-1212-vc6-label-numbers-in-an-sdk-object-show-each-cases-source-shape.md)).
 - cl 13's preprocessor takes a macro parameter named `f` in a float literal's suffix (`50.0f`) for the parameter, so
   Android's `SECTOR_FROM_COORD(f)` doesn't compile until the parameter is renamed; the original couldn't have had it
@@ -3320,9 +3368,9 @@ isn't what it would write. The tool needs nothing but Python.
 ## Exception handling
 
 A function with a `try`, or a local with a destructor, comes with funclets in `.text$x` and a table in `.xdata$x`, which
-the executable keeps far from the function. `try-func.py` compares all three and the build places the funclets. The table
-stays in `asm/rdata`, as it's mixed with other data, and the funclets are pointed at it. `new` is enough to get all this:
-the compiler has to free the memory if the constructor throws.
+the executable keeps far from the function. `try-func.py` compares all three and the build places the funclets. The
+table stays in `asm/rdata`, as it's mixed with other data, and the funclets are pointed at it. `new` is enough to get
+all this: the compiler has to free the memory if the constructor throws.
 
 It also changes the frame: calls made while an object with a destructor is alive keep address-taken locals live
 ([exception handling's aliases](#exception-handlings-aliases)).
@@ -3334,10 +3382,10 @@ The states ([11-15-2035](symptoms/2026-11-15-2035-eh-state-numbers-stores-and-fu
   construction finishes, and each `new` once allocated, takes the next number, its parent the state current then (or
   -1). So numbers follow source order whatever the layout, and a block thrown away later still uses up its numbers.
 - **Stores** go where the construction finishes, and the parent's before each destructor call at the scope's end and
-  before each `return` leaving it: a byte store when old and new differ only in their low byte, a dword otherwise (always
-  from or to -1). A store never sinks into the branches after it, and one followed by another with no call that can
-  throw between is removed. A state value is a constant, so it can sit in a free register (`or edi, -1` before a loop):
-  where only the original does that, it's the allocation, not the EH layout.
+  before each `return` leaving it: a byte store when old and new differ only in their low byte, a dword otherwise
+  (always from or to -1). A store never sinks into the branches after it, and one followed by another with no call that
+  can throw between is removed. A state value is a constant, so it can sit in a free register (`or edi, -1` before a
+  loop): where only the original does that, it's the allocation, not the EH layout.
 - **Funclets** come out in `.text$x` in the order the code entering each state is laid out, not in state order (a
   switch with objects in cases 2, 0, 1 gives states 0, 2, 1), the handler last; so a funclet order that differs is the
   branch layout.
@@ -3352,9 +3400,9 @@ name (4be7d0, FAKEMATCH #1233; [11-08-1121](symptoms/2026-11-08-1121-the-funcinf
 
 ## Globals
 
-Define them in `src/` like any other code: `bool CStreaming::ms_bLoad = true;`, `static int count;`, or a plain `int g;` in
-C. What's linked is still the asm's, at its original address, so moving code around never moves data. The compiled copy is
-thrown away and the linker script gives its name to the asm's label, which is what `--accept` records in
+Define them in `src/` like any other code: `bool CStreaming::ms_bLoad = true;`, `static int count;`, or a plain `int g;`
+in C. What's linked is still the asm's, at its original address, so moving code around never moves data. The compiled
+copy is thrown away and the linker script gives its name to the asm's label, which is what `--accept` records in
 `config/aliases/`. A `static` works the same way, under a name of its own, `__local_<file>_<name>`.
 
 The definition isn't ignored: its initial value has to be what the original has, and references in data are followed
@@ -3365,19 +3413,19 @@ can't use one.
 
 Data whose `asm/` file is gone is placed from the object, a section at a time, as functions are (#2746).
 `config/data/<unit>.csv` has a row per section: its address, the source, a symbol defined at its start, its size and the
-fill after it. An `asm/` file of `config/link.txt` with a row at its start is replaced by the rows from there to the next
-file. `ready_object` names the section `.d<address>` and keeps its symbols the object's own, so it needs no aliases, and
-the script places it as it does `.f<address>`, the last of an output section with the section's own zeros after it.
-`_rwdseg` is the first: `baprocfp.asm`'s two words at caf000, the rest of its 0x200 bytes the file alignment's zeros.
-A row's size has to be the section's, and a source with data rows has to have a function placed from it.
+fill after it. An `asm/` file of `config/link.txt` with a row at its start is replaced by the rows from there to the
+next file. `ready_object` names the section `.d<address>` and keeps its symbols the object's own, so it needs no
+aliases, and the script places it as it does `.f<address>`, the last of an output section with the section's own zeros
+after it. `_rwdseg` is the first: `baprocfp.asm`'s two words at caf000, the rest of its 0x200 bytes the file alignment's
+zeros. A row's size has to be the section's, and a source with data rows has to have a function placed from it.
 
 ## Static initialisers
 
 A global with a constructor, or one set from something `cl` doesn't fold (`const float b = a / 16.0f;`), gets a dynamic
-initialiser: a function of its own in `.text$yc`, which the CRT calls through `.CRT$XCU`, and for a destructor a second one
-in `.text$yd` that the first hands to `atexit`. They're all at the end of `.text` ("Static initializers", from `849580`),
-each file's together. `cl` calls both kinds `_$E<n>`, numbered through the whole file, headers included, so one more in a
-header renumbers the rest. `config/matched/` names them by the global they're for instead:
+initialiser: a function of its own in `.text$yc`, which the CRT calls through `.CRT$XCU`, and for a destructor a second
+one in `.text$yd` that the first hands to `atexit`. They're all at the end of `.text` ("Static initializers", from
+`849580`), each file's together. `cl` calls both kinds `_$E<n>`, numbered through the whole file, headers included, so
+one more in a header renumbers the rest. `config/matched/` names them by the global they're for instead:
 
 - `_$E[<decorated global>]` is the initialiser whose last reference to data is that global, as what it builds or stores
   to comes last. One with no reference to data (a trivial constructor and a real destructor) goes by its `atexit`
@@ -3389,18 +3437,18 @@ header renumbers the rest. `config/matched/` names them by the global they're fo
 
 ```sh
 python3 tools/try-func.py src/Game/Core/TimeCycle.cpp     # lists them by key
-python3 tools/try-func.py src/Game/Core/TimeCycle.cpp 84e7b0 --symbol '_$E[?m_BelowHorizonGrey@CTimeCycle@@2VCRGBA@@A]' --accept
+python3 tools/try-func.py src/Game/Core/TimeCycle.cpp 84e7b0 --symbol '_$E[?m_BelowHorizonGrey@CTimeCycle@@2VCRGBA@@A]'
+--accept
 ```
 
-(The keys exist because `_$E<n>` renumbered every row after a header gained an initialiser; 87% of the first
-initialiser chunk is one block of six header `const float`s that 285 files repeat, Camera.h's `MIN_HORIZONTAL_ACCEL` and
-handlingMgr.h's five, [11-08-2343](symptoms/2026-11-08-2343-static-initialisers-feasibility.md).)
-`--symbol` takes the `_$E<n>` from `llvm-objdump -t` too, and `--accept` writes the key either way, as it does for the
-`__local_` alias of an `atexit` function that compiled code refers to. A key that names no function in the file, or more
-than one, stops `build.py` and `try-func.py` with the key, the unit and what it found. More than one takes two
-initialisers that end on the same address (`int *p = (f(), &g);` twice); give that one its `_$E<n>`, which is as fragile
-as it always was. The asm's `.CRT$XCU` table is what's linked, so they run in the original's order, and the build's own is
-thrown away.
+(The keys exist because `_$E<n>` renumbered every row after a header gained an initialiser; 87% of the first initialiser
+chunk is one block of six header `const float`s that 285 files repeat, Camera.h's `MIN_HORIZONTAL_ACCEL` and
+handlingMgr.h's five, [11-08-2343](symptoms/2026-11-08-2343-static-initialisers-feasibility.md).) `--symbol` takes the
+`_$E<n>` from `llvm-objdump -t` too, and `--accept` writes the key either way, as it does for the `__local_` alias of an
+`atexit` function that compiled code refers to. A key that names no function in the file, or more than one, stops
+`build.py` and `try-func.py` with the key, the unit and what it found. More than one takes two initialisers that end on
+the same address (`int *p = (f(), &g);` twice); give that one its `_$E<n>`, which is as fragile as it always was. The
+asm's `.CRT$XCU` table is what's linked, so they run in the original's order, and the build's own is thrown away.
 
 The name check takes an initialiser's reference to its `atexit` function when the label there has the global's name or
 its class's in it (`_ZN8CIdleCamD2Ev` for `gIdleCam`'s), and any reference to a function already recorded under the same
@@ -3419,11 +3467,11 @@ moves there and an uppercase one doesn't: 84f9a0-84fa40 are network.cpp's, not n
 ## Moving data to source
 
 Data is still linked from `asm/` ([globals](#globals)), and #2746 moves it to the objects. `tools/data-coverage.py`, run
-after a `build.py` that matches, says how far that can go now: it finds each data section of the linked objects where the
-build already sends its symbols (aliases, `__local_` names, `_eh_funcinfo_<function>`), or by its bytes, and compares it
-with the original, relocations followed. A section counts only if all its symbols the build sends somewhere agree on
-where it starts, and no other section found is on the same bytes. What it found on 2026-11-18, of the 0x421b34 bytes
-`asm/` had in data:
+after a `build.py` that matches, says how far that can go now: it finds each data section of the linked objects where
+the build already sends its symbols (aliases, `__local_` names, `_eh_funcinfo_<function>`), or by its bytes, and
+compares it with the original, relocations followed. A section counts only if all its symbols the build sends somewhere
+agree on where it starts, and no other section found is on the same bytes. What it found on 2026-11-18, of the 0x421b34
+bytes `asm/` had in data:
 
 | | asm/ | defined, the original's bytes | left |
 |-|-|-|-|
@@ -3435,25 +3483,25 @@ where it starts, and no other section found is on the same bytes. What it found 
 
 That's 0x4f959 bytes, 7.5%. Of the sections, 3103 strings, 983 constants, 544 vtables, 1728 EH tables, 252 `.CRT$XCU`
 entries and 426 `.bss` ones are the original's. 77 of the files' own `.data`/`.rdata` sections differ, by their
-definitions' order (a header's constants included in another order, handlingMgr.h's before Camera.h's) or by values.
-287 files' own `.bss` sections have their symbols in another order than the original's: replay.cpp's starts with
-`Buffers`, which the original has after `m_VehiclePoolConversion`, `m_PedPoolConversion`, `Record` and `Mode`, and
-neither is the order the file defines them in. cl 13 doesn't lay `.bss` out by definition or by reference: seven
-globals came out in one order however they were defined or referenced, and five more added kept that order among them,
-which looks like its symbol table's hash order (tried 2026-11-18). It's the front end's: the records of `gl` are in
-that order, by a hash of each name and its scope (and a class-typed static member's type name), the last defined
-first within a bucket; definition order, symbol numbers and added declarations don't move it, and C1 and C1XX agree
-([2026-11-18-1610](journal/2026-11-18-1610-hd43-bss-placed-and-its-order.md)). The key is the value C1XX keeps with
-each name, `& 0x3ff`: see [the order of a file's `.bss`](#the-order-of-a-files-bss). Why replay.cpp's isn't the
-original's is still to find out. 46
-`.CRT$XCU` entries are of header-constant blocks no row places, as the original's file has none there. Jump tables aren't data: cl 13 puts them
-in the function's section after its code (8804 references), so they're placed already. What each kind needs:
+definitions' order (a header's constants included in another order, handlingMgr.h's before Camera.h's) or by values. 287
+files' own `.bss` sections have their symbols in another order than the original's: replay.cpp's starts with `Buffers`,
+which the original has after `m_VehiclePoolConversion`, `m_PedPoolConversion`, `Record` and `Mode`, and neither is the
+order the file defines them in. cl 13 doesn't lay `.bss` out by definition or by reference: seven globals came out in
+one order however they were defined or referenced, and five more added kept that order among them, which looks like its
+symbol table's hash order (tried 2026-11-18). It's the front end's: the records of `gl` are in that order, by a hash of
+each name and its scope (and a class-typed static member's type name), the last defined first within a bucket;
+definition order, symbol numbers and added declarations don't move it, and C1 and C1XX agree
+([2026-11-18-1610](journal/2026-11-18-1610-hd43-bss-placed-and-its-order.md)). The key is the value C1XX keeps with each
+name, `& 0x3ff`: see [the order of a file's `.bss`](#the-order-of-a-files-bss). Why replay.cpp's isn't the original's is
+still to find out. 46 `.CRT$XCU` entries are of header-constant blocks no row places, as the original's file has none
+there. Jump tables aren't data: cl 13 puts them in the function's section after its code (8804 references), so they're
+placed already. What each kind needs:
 
 - **How each is made.** cl 13 gives every string (`??_C@`, `.rdata`), `__real@` constant and vtable (`??_7`, `.rdata`) a
   COMDAT section of its own, every function's EH table one associated with its function's (`.xdata$x`), and every
-  function's static one (`.bss`, `.data` or `.rdata`). A file's own globals share one `.data`, one `.rdata` and one `.bss`
-  section, and its `.CRT$XCU` entries one per initialiser. RenderWare's C globals with no
-  value are commons (no section, the linker gives them room), and VC6 puts its strings in `.data`.
+  function's static one (`.bss`, `.data` or `.rdata`). A file's own globals share one `.data`, one `.rdata` and one
+  `.bss` section, and its `.CRT$XCU` entries one per initialiser. RenderWare's C globals with no value are commons (no
+  section, the linker gives them room), and VC6 puts its strings in `.data`.
 - **Placing them.** All of it can go where it is the way functions do: the script places a section by its name, so
   `ready_object` can name it after its address (`.d<address>`), as it names functions `.f<address>`, from a row per
   section in `config/data/<unit>.csv` (address, source, a symbol at its start, size, fill); an `asm/` file with a row at
@@ -3484,9 +3532,9 @@ in the function's section after its code (8804 references), so they're placed al
   there (Windows XP's `KERNEL32.dll` at 7c800000, `EAX.DLL` moved to 330000), and the delay-load hint/names at 8a1fa4,
   whose padding after an odd-length name is `d` and `l`, not zero. The `--nonmatching` build leaves `imports.obj` out
   and takes ld's `.idata` from the import libraries.
-- **`.rsrc`** is a resource script: `rc.exe` and `cvtres.exe` of `deps/vc7` give the original's bytes from one that has the
-  dialog (104) and the icon (1, its group 100), at `LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_UK`, the data in the order
-  dialog, icon, group, relocations aside (checked byte for byte on 2026-11-18).
+- **`.rsrc`** is a resource script: `rc.exe` and `cvtres.exe` of `deps/vc7` give the original's bytes from one that has
+  the dialog (104) and the icon (1, its group 100), at `LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_UK`, the data in the
+  order dialog, icon, group, relocations aside (checked byte for byte on 2026-11-18).
 - **Placing what's found: `tools/data-rows.py`.** After a matching `build.py`, it takes what data-coverage.py finds
   with the original's bytes in one of asm/'s data folders (rdata by default) and places it, as `try-func.py --accept`
   does a function:
@@ -3496,34 +3544,34 @@ in the function's section after its code (8804 references), so they're placed al
     exactly what's between two cuts. `config/link.txt` keeps an entry where each run starts.
 
   A row's symbol finds its section however the source is compiled. A COMDAT (string, `__real@`, vtable, throw info, a
-  function's static) goes by its own name. A function's EH table goes by the function's name, as its `$T<n>` symbols
-  are numbered through the file, and only once the function is placed as matching. A file's own section goes by its
-  first named symbol, and only in a source with no draft, as `#ifdef NONMATCHING` can add to it. A section whose
-  relocations data-coverage.py can't work out stays asm, and so does one that refers to its object's statics in
-  another data section that isn't placed. `--aliases` first adds rows to `config/aliases/` for what a found section
-  refers to and the build has no name for, from the original's pointer. data-coverage.py follows a weak external to
-  its default: a vtable's `??_E` is cl's `??_G` when nothing defines it. A section whose bytes are in asm/ more than
-  once (a wide string that ends another, as `L"Play"` ends `L"ActionAllowed.Play"`, or GUIDs of one value, as
-  `WMMEDIASUBTYPE_WMAudioV2`, `V7` and `V8` are) is taken where its object's section before it of the same name ends,
-  if its bytes are there (since hd60). A COMDAT two objects have is placed from the first in link order that has a
-  placed function (AEWMADecoder.cpp before AEUserRadioTrackManager.cpp for the Windows Media GUIDs and strings, though the original
-  had AEUserRadioTrackManager.cpp's); a placed section of the other that points at it, as AEUserRadioTrackManager.cpp's `.data` does at the
-  strings, needs an alias row for each name (`??_C@_1...,aPlay`), or the build sends it to its own copy, and build.py
-  says so by not matching.
-- **Where `.rdata` is (2026-11-18, hd39):** data-rows.py placed 6,402 sections (0x277fb bytes), library-data.py
-  placed dinput8.lib's data formats and the GUIDs of `dxguid.lib`, `strmiids.lib` and `Uuid.Lib` (1,236 sections,
-  [third-party.md](third-party.md)). `asm/rdata` went from 0x35d04 bytes to 0x93e9, and 1,935,642 bytes of text to
-  about 260,000. What's left: strings no object defines (0x41a1, RenderWare's `@(#)$Id` strings most of them), the
-  Windows Media Format SDK's GUIDs (`WMT_*`, `IID_IWM*`, 0x8f0, placed since from its headers by hd60), the import tables
-  (0x140d, which `imports.py` writes since, but for the dump's IAT), EH tables of dual and equivalent functions (14), 10 files' own sections in sources
-  with drafts, and data IDA gave no name. Since (hd56): `data-rows.py` takes dual and equivalent functions' EH tables
-  (placed in every build), which with hd57's draft test placed nine tables and nineteen files' own sections; nine
-  more RenderWare files have their RCS id. What's left in asm: strings no object defines, the WMF SDK's data, the
-  import tables' IAT and delay names, rpmatfx.c's draft section, CollisionPlugin.cpp's table, and the ids of
-  d3d9vertexshaderutils.c (its matrix comes out at +0x58 after the id, the exe has it at +0x60). dat1 (2026-11-19)
-  gave eight more files their ids, stdkey.c's among them. Three of them are the same string: uvanim's param.c,
-  stdkey.c and linear.c all carry hanim's `stdkey.c#27`. data-coverage.py can't locate bytes found three times, so
-  those rows were written by hand, in link order.
+  function's static) goes by its own name. A function's EH table goes by the function's name, as its `$T<n>` symbols are
+  numbered through the file, and only once the function is placed as matching. A file's own section goes by its first
+  named symbol, and only in a source with no draft, as `#ifdef NONMATCHING` can add to it. A section whose relocations
+  data-coverage.py can't work out stays asm, and so does one that refers to its object's statics in another data section
+  that isn't placed. `--aliases` first adds rows to `config/aliases/` for what a found section refers to and the build
+  has no name for, from the original's pointer. data-coverage.py follows a weak external to its default: a vtable's
+  `??_E` is cl's `??_G` when nothing defines it. A section whose bytes are in asm/ more than once (a wide string that
+  ends another, as `L"Play"` ends `L"ActionAllowed.Play"`, or GUIDs of one value, as `WMMEDIASUBTYPE_WMAudioV2`, `V7`
+  and `V8` are) is taken where its object's section before it of the same name ends, if its bytes are there (since
+  hd60). A COMDAT two objects have is placed from the first in link order that has a placed function (AEWMADecoder.cpp
+  before AEUserRadioTrackManager.cpp for the Windows Media GUIDs and strings, though the original had
+  AEUserRadioTrackManager.cpp's); a placed section of the other that points at it, as AEUserRadioTrackManager.cpp's
+  `.data` does at the strings, needs an alias row for each name (`??_C@_1...,aPlay`), or the build sends it to its own
+  copy, and build.py says so by not matching.
+- **Where `.rdata` is (2026-11-18, hd39):** data-rows.py placed 6,402 sections (0x277fb bytes), library-data.py placed
+  dinput8.lib's data formats and the GUIDs of `dxguid.lib`, `strmiids.lib` and `Uuid.Lib` (1,236 sections,
+  [third-party.md](third-party.md)). `asm/rdata` went from 0x35d04 bytes to 0x93e9, and 1,935,642 bytes of text to about
+  260,000. What's left: strings no object defines (0x41a1, RenderWare's `@(#)$Id` strings most of them), the Windows
+  Media Format SDK's GUIDs (`WMT_*`, `IID_IWM*`, 0x8f0, placed since from its headers by hd60), the import tables
+  (0x140d, which `imports.py` writes since, but for the dump's IAT), EH tables of dual and equivalent functions (14), 10
+  files' own sections in sources with drafts, and data IDA gave no name. Since (hd56): `data-rows.py` takes dual and
+  equivalent functions' EH tables (placed in every build), which with hd57's draft test placed nine tables and nineteen
+  files' own sections; nine more RenderWare files have their RCS id. What's left in asm: strings no object defines, the
+  WMF SDK's data, the import tables' IAT and delay names, rpmatfx.c's draft section, CollisionPlugin.cpp's table, and
+  the ids of d3d9vertexshaderutils.c (its matrix comes out at +0x58 after the id, the exe has it at +0x60). dat1
+  (2026-11-19) gave eight more files their ids, stdkey.c's among them. Three of them are the same string: uvanim's
+  param.c, stdkey.c and linear.c all carry hanim's `stdkey.c#27`. data-coverage.py can't locate bytes found three times,
+  so those rows were written by hand, in link order.
 - **Data no file defines** (0xa2094 of `.bss`, most of `.data`'s audio tables) needs its definitions first, in the file
   whose data is around it.
 - **A unit with only data** (Menus.cpp's `aScreens`, as Android and the DWARF have it; AnimManagerData.cpp's tables)
@@ -3543,10 +3591,11 @@ in the function's section after its code (8804 references), so they're placed al
   symbol, the labels on its base with it, gives the asm's labels there rows, cuts those bytes out of asm/ and drops
   `config/link.txt`'s entry for the old start. A section that grows at its end is still done by hand.
 - **A file's own `.data` is one section**, and its function statics are COMDATs of their own, so a global between two
-  functions' statics in the original's `.data` isn't the file's own global: Frontend.cpp's `bBriefHistoryAllowedToUpdate`
-  (8cdff9, between `PrintStats`'s statics and `DrawBackground`'s) is `PrintBrief`'s static, which leaves the file's own
-  section to `FrontEndFilenames` (8cdf28). Ped.cpp's `bHalveShoulderRotation` and `fWobbleAngleMult` (8d21e0, 8d21f0),
-  after `FLASH_BLEND_MULT`, are `ShoulderBoneRotation`'s and `PreRenderAfterTest`'s statics the same way.
+  functions' statics in the original's `.data` isn't the file's own global: Frontend.cpp's
+  `bBriefHistoryAllowedToUpdate` (8cdff9, between `PrintStats`'s statics and `DrawBackground`'s) is `PrintBrief`'s
+  static, which leaves the file's own section to `FrontEndFilenames` (8cdf28). Ped.cpp's `bHalveShoulderRotation` and
+  `fWobbleAngleMult` (8d21e0, 8d21f0), after `FLASH_BLEND_MULT`, are `ShoulderBoneRotation`'s and `PreRenderAfterTest`'s
+  statics the same way.
 - **A CVector (or an array of them) built with constants is static data:** cl 13 folds the inline constructor, so
   `CVector aStdBonePosisions[303] = {CVector(0.0f, 0.0f, 0.0f), ...}` is in `.data` with its values, no `.CRT$XCU`
   entry, as the original has it (Ped.cpp, 2026-11-19).
@@ -3575,14 +3624,14 @@ It gives every value of 2,434 names (1 to 12 characters, globals and decorated n
 0x9109, `?Record@CReplay@@2VCAddressInReplayBuffer@@A` 0x130d). hd45's search missed it for the fold. `bss-order.py
 --hash TEXT` prints a text's value and bucket with no compile (2026-11-18, hd47).
 
-At the end of the file, 104271b7 walks that table bucket by bucket from 0 up, each from its head. A data symbol that
-can be written at once is written to `gl` then; one with an initialiser goes on a list (a circular one, at the walk's
-own stack), which is gone through after the walk, as many times as it takes, writing each that's ready. C2 lays out
-`.bss` in the order it reads the records. So a file's `.bss` is its plain zero globals in bucket order, then the rest:
-statics with `= 0` in definition order (Clock.cpp's fourteen, tried), the dynamically initialised ones (header constants,
-`CReplay::PlayerInfo`) in an order that isn't their buckets' and changes with the definition order of everything
-around them (40 `static const float x = n / H;` give a permutation that's mostly the same for any names, and a few pairs
-swap when the names change): the order C1XX allocated their records in, hashed.
+At the end of the file, 104271b7 walks that table bucket by bucket from 0 up, each from its head. A data symbol that can
+be written at once is written to `gl` then; one with an initialiser goes on a list (a circular one, at the walk's own
+stack), which is gone through after the walk, as many times as it takes, writing each that's ready. C2 lays out `.bss`
+in the order it reads the records. So a file's `.bss` is its plain zero globals in bucket order, then the rest: statics
+with `= 0` in definition order (Clock.cpp's fourteen, tried), the dynamically initialised ones (header constants,
+`CReplay::PlayerInfo`) in an order that isn't their buckets' and changes with the definition order of everything around
+them (40 `static const float x = n / H;` give a permutation that's mostly the same for any names, and a few pairs swap
+when the names change): the order C1XX allocated their records in, hashed.
 
 #### The original was built with a precompiled header
 
@@ -3600,28 +3649,29 @@ the original's:
 - gamelogic.cpp's statics at 96a890-96a8bb are its definitions reversed too, 76 to 67.
 - The code is the same: Clock.cpp's object differs only in `.debug$S` and the `.bss` order.
 
-So the original's sources were compiled with a precompiled header, and that's what the `.bss` orders that aren't
-bucket order (192 sections in data-coverage.py) come from: of the 181 game files among them, compiled both ways, 162 come
-out closer to the original's order with an empty precompiled header, 102 wholly in it with no change to their source,
-10 the same and 9 further (2026-11-18). `bss-order.py SOURCE` compiles a file that way, as the build does (`--no-pch`
-without). What
-the original's header held, and which of its classes were declared in it, decides the rest of the order (Clock.cpp's
-two), so a build with an empty one gets the order right only where the file's definitions are close together.
+So the original's sources were compiled with a precompiled header, and that's what the `.bss` orders that aren't bucket
+order (192 sections in data-coverage.py) come from: of the 181 game files among them, compiled both ways, 162 come out
+closer to the original's order with an empty precompiled header, 102 wholly in it with no change to their source, 10 the
+same and 9 further (2026-11-18). `bss-order.py SOURCE` compiles a file that way, as the build does (`--no-pch` without).
+What the original's header held, and which of its classes were declared in it, decides the rest of the order
+(Clock.cpp's two), so a build with an empty one gets the order right only where the file's definitions are close
+together.
 
 **The build compiles every game file of cl 13 that way** (since 2026-11-18, hd50; `build.py --pch` was hd48's
 measurement): one empty header made by `/Yc` per set of flags and language into `build/pch`, `/FI` and `/Yu` of it for
 each file (`build.pch_flags`), not RenderWare's VC6 files. Every tool that compiles through build.py does the same
 (`try-func.py`, `rank-drafts.py`, `il-dump.py`, `frame-model.py`, `bss-order.py`, `verify-cache.py`, the non-matching
-build, `check-relocation.py`, `make-patch.py` and the SecuROM pass), and the header is in each object's cache key by what
-it is, not where it is. `build.py --no-pch`, or `GTASA_PCH=0` for any of the tools, compiles without it, for comparison
-only: that build doesn't match. What it changes:
+build, `check-relocation.py`, `make-patch.py` and the SecuROM pass), and the header is in each object's cache key by
+what it is, not where it is. `build.py --no-pch`, or `GTASA_PCH=0` for any of the tools, compiles without it, for
+comparison only: that build doesn't match. What it changes:
 
 - **Symbol numbers.** `/Yu` numbers everything in a file 2 further on, so the count-fragile functions' windows
   ([count-fragile functions](#count-fragile-functions)) are measured with it: read numbers with `il-dump.py` as it is
-  now, not from a map made before. Measured on c67ed16bf and e19071191 (hd48, hd50): only 51a740 and 5f8180 broke (52fe10
-  on an older main); `CAnimBlendSequence::KeyFramesInBlock`'s body moved out of AnimBlendSequence.h (-2 in every unit
-  that reads it) brought them both back with no pad: Camera.cpp's symbols are then where they were without the header,
-  but `TheCamera` is 2 further on, and PedGroup.cpp's CTaskComplexSequence constructor is at 5, the top of its window.
+  now, not from a map made before. Measured on c67ed16bf and e19071191 (hd48, hd50): only 51a740 and 5f8180 broke
+  (52fe10 on an older main); `CAnimBlendSequence::KeyFramesInBlock`'s body moved out of AnimBlendSequence.h (-2 in every
+  unit that reads it) brought them both back with no pad: Camera.cpp's symbols are then where they were without the
+  header, but `TheCamera` is 2 further on, and PedGroup.cpp's CTaskComplexSequence constructor is at 5, the top of its
+  window.
 - **Code.** Every other function compiles to the same bytes; objects differ in `.debug$S` (the header's signature) and
   the order of their symbols.
 - **`.bss`.** 141 more `.bss` sections come out where the original has them (104 to 245, 0x2b7 to 0x3aa6f bytes;
@@ -3630,22 +3680,27 @@ only: that build doesn't match. What it changes:
 
 **What the reverse order is of: the first touch.** Under `/Yu`, plain globals come out in the reverse of the order each
 was first touched, by its definition or by a reference before it: code in the `.cpp`, or an inline function's body in a
-header included before the definitions, called or not (`struct S {static int a, b, c, d; static int gc() { return c;
-}}; int S::a, S::b, S::c, S::d;` gives d, b, a, c). References inside the precompiled header don't count (the same S in
-the header gives d, c, b, a). The original's headers were in its precompiled header, so its order is the `.cpp`'s
+header included before the definitions, called or not (`struct S {static int a, b, c, d; static int gc() { return c; }};
+int S::a, S::b, S::c, S::d;` gives d, b, a, c). References inside the precompiled header don't count (the same S in the
+header gives d, c, b, a). The original's headers were in its precompiled header, so its order is the `.cpp`'s
 definitions reversed; ours puts last whatever a header's inline reads, whatever the definitions' order, which is what
 kept streaming.cpp, AnimManager.cpp and ColStore.cpp out of the original's order
 ([2026-11-18-2114](journal/2026-11-18-2114-hd57-bss-definitions.md)). An inline defined out of the class after the
 definitions doesn't touch first. Where a body has few callers, it's in those files instead, tagged FAKEMATCH (#3382):
 ColStore.cpp's and GenericGameStorage.cpp's `.bss` are the original's that way
 ([2026-11-19-0430](journal/2026-11-19-0430-hd69-bss-header-inlines.md)). streaming.cpp and Clock.cpp are not, as their
-inlines have 28 and 33 files that call them. AnimManager.cpp isn't either: moving its one inline out shifts
-Camera.cpp's 51a740 and PedGroup.cpp's 5f8180 since #3388, which try-func.py doesn't show, only the link. The dynamically initialised header constants
-come in include order (`Camera.h`'s `MIN_HORIZONTAL_ACCEL` before `handlingMgr.h`'s, as the original has them, only if
-`Camera.h` comes in first). A `short` takes 4 bytes' alignment, a `char` after it packs, and any object of 64 bytes or
-more is 8-aligned, whatever its type (an `int[16]`, a struct, a single class object or an array of them; 60 bytes and
-less keep their natural alignment). `#pragma pack` or `__declspec(align(4))` on the type doesn't change that,
-`__declspec(align(4))` on the variable does ([2026-11-19-0130](journal/2026-11-19-0130-hd61-bss-script-sprite.md)), but on a dynamically initialised static member only on its in-class declaration (#3377). A function's statics each get a section of their own, after the file's: 4 bytes ahead of a file's section that would otherwise need a 4-aligned large object can be one (IKChain.cpp's `bTestReturnFromLookAt`), and so can globals only one function reads that the original has after the file's dynamically initialised ones (osw.cpp's, [2026-11-19-0400](journal/2026-11-19-0400-hd69-bss-osw-ikchain.md)).
+inlines have 28 and 33 files that call them. AnimManager.cpp isn't either: moving its one inline out shifts Camera.cpp's
+51a740 and PedGroup.cpp's 5f8180 since #3388, which try-func.py doesn't show, only the link. The dynamically initialised
+header constants come in include order (`Camera.h`'s `MIN_HORIZONTAL_ACCEL` before `handlingMgr.h`'s, as the original
+has them, only if `Camera.h` comes in first). A `short` takes 4 bytes' alignment, a `char` after it packs, and any
+object of 64 bytes or more is 8-aligned, whatever its type (an `int[16]`, a struct, a single class object or an array of
+them; 60 bytes and less keep their natural alignment). `#pragma pack` or `__declspec(align(4))` on the type doesn't
+change that, `__declspec(align(4))` on the variable does
+([2026-11-19-0130](journal/2026-11-19-0130-hd61-bss-script-sprite.md)), but on a dynamically initialised static member
+only on its in-class declaration (#3377). A function's statics each get a section of their own, after the file's: 4
+bytes ahead of a file's section that would otherwise need a 4-aligned large object can be one (IKChain.cpp's
+`bTestReturnFromLookAt`), and so can globals only one function reads that the original has after the file's dynamically
+initialised ones (osw.cpp's, [2026-11-19-0400](journal/2026-11-19-0400-hd69-bss-osw-ikchain.md)).
 
 `tools/bss-order.py SOURCE` compiles a file with a copy of C1XX whose insert logs each name, value and table, and
 prints the object's `.bss` in order with each symbol's bucket, value and the original's address from the matching
@@ -3672,8 +3727,8 @@ through it precompile that file's text instead of the empty one; for experiments
   bodies (which are parsed at the class's end, called or not, in `/Yc` as in a unit), and not a call in the unit to one
   of them. The unit's `.bss` is then its definitions reversed, every one of them movable: streaming.cpp's 55 symbols and
   AnimManager.cpp's with Streaming.h and AnimManager.h precompiled, Clock.cpp's 20 of 20 in the original's order with
-  Clock.h, with no source change. So with the header precompiled, each #3382 file's order is a matter of its definitions,
-  and its bodies can go back in the header.
+  Clock.h, with no source change. So with the header precompiled, each #3382 file's order is a matter of its
+  definitions, and its bodies can go back in the header.
 - **A dynamically initialised constant of a precompiled header is in a unit's `.bss` only if the unit reads it.** The
   original has Camera.h's and handlingMgr.h's six in all 285 units that include Camera.h, read or not (Clock.cpp's), so
   neither header was in its precompiled header, nor BaseModelInfo.h, ModelInfo.h or VehicleModelInfo.h, which include
@@ -3683,22 +3738,22 @@ through it precompile that file's text instead of the empty one; for experiments
   CPool<CEntryExit>::GetSlot, ColStore.h's and TxdStore.h's their pools') into the `.pch`, and a unit then has them as
   soon as its IL has passed the header's, so its later callers don't wait for the end. `/Yc` with no name, of a unit
   that stops at `#pragma hdrstop`, leaves them for each unit to compile at its end, with the unit's other instances,
-  which is what the original's objects show: entryexits.cpp's, ColStore.cpp's and streaming.cpp's end-of-pass batches
-  of CPool copies have GetSlot in them (43ee20, 410570, 4081d0), and savegame_overlay.cpp holds CRadar::Load and
-  CEntryExitManager::Load to its second pass. Nothing else differs between the two: the accessors' timing and the
-  `.bss` are the same in a scratch pair, and every function's bytes in the game
+  which is what the original's objects show: entryexits.cpp's, ColStore.cpp's and streaming.cpp's end-of-pass batches of
+  CPool copies have GetSlot in them (43ee20, 410570, 4081d0), and savegame_overlay.cpp holds CRadar::Load and
+  CEntryExitManager::Load to its second pass. Nothing else differs between the two: the accessors' timing and the `.bss`
+  are the same in a scratch pair, and every function's bytes in the game
   ([symptom](symptoms/2026-11-23-0700-a-pool-member-a-precompiled-inline-uses-is-instantiated-in-the-pch-and-its-callers-stop-waiting-where-the-originals-wait.md)).
-  The instances' 18 symbols were the last of the `.pch` made through the name, so each unit's numbers went 18 down.
-  At most 7 could be paid ahead of sprite2d.h's `TempBufferRenderIndexList`, then the precompiled-header key of
+  The instances' 18 symbols were the last of the `.pch` made through the name, so each unit's numbers went 18 down. At
+  most 7 could be paid ahead of sprite2d.h's `TempBufferRenderIndexList`, then the precompiled-header key of
   StencilShadows.cpp's 710d50 (hdr), and nothing PC-plausible is left after it, so that extern, ours alone (Android
-  declares it in Sprite.h, which every user includes), went: the key is in StencilShadows.cpp's own text now, the
-  `.pch` is 19 short, to be paid after weather.h's audio headers (col's limit for 4e6f60). Only declarations of things PC
-  has count (maintainer, 2026-11-23), and PC has nothing more there (hdr2, journal 2026-11-23-1400-hdr2-*), so it's paid
-  the other way, 64 - 19 = 45 symbols of declarations PC doesn't have (hdr3, journal 2026-11-23-2015-hdr3-*): the 44
-  after the audio headers (rmd's list, journal 2026-11-23-1420-rmd-*: sprite2d.h 32, entryexits.h 9, ColStore.h 2,
-  shopping.h 1) and Camera.h's `CCamera::ProcessTestBed` (1), which only Camera.cpp's 51a740 and gangwars.cpp's 443de0
-  needed, both reading Camera.h ahead of their keys. A key in the precompiled header that no payment can reach can be
-  taken out of it by moving its declaration home.
+  declares it in Sprite.h, which every user includes), went: the key is in StencilShadows.cpp's own text now, the `.pch`
+  is 19 short, to be paid after weather.h's audio headers (col's limit for 4e6f60). Only declarations of things PC has
+  count (maintainer, 2026-11-23), and PC has nothing more there (hdr2, journal 2026-11-23-1400-hdr2-*), so it's paid the
+  other way, 64 - 19 = 45 symbols of declarations PC doesn't have (hdr3, journal 2026-11-23-2015-hdr3-*): the 44 after
+  the audio headers (rmd's list, journal 2026-11-23-1420-rmd-*: sprite2d.h 32, entryexits.h 9, ColStore.h 2, shopping.h
+  1) and Camera.h's `CCamera::ProcessTestBed` (1), which only Camera.cpp's 51a740 and gangwars.cpp's 443de0 needed, both
+  reading Camera.h ahead of their keys. A key in the precompiled header that no payment can reach can be taken out of it
+  by moving its declaration home.
 - **The headers the original's order says were precompiled** (their inlines' statics aren't at the end of the file's
   plain globals): Streaming.h, AnimManager.h, PC_PlantsMgr.h, specialfx.h, shopping.h, Renderer.h, CutsceneMgr.h,
   pointlights.h, tag.h, weather.h, loadingscreen.h, FileMgr.h, entryexits.h, CustomCarEnvMapPipeline.h, Timer.h,
@@ -3712,8 +3767,8 @@ through it precompile that file's text instead of the empty one; for experiments
     PopCycle.cpp, VisibilityPlugins.cpp) redefine the precompiled ones. Including the real headers instead compiles to
     the same code.
   - GenericGameStorage.h brings windows.h in (Pools.cpp's `CPools::GetObject` becomes `GetObjectA`), FileMgr.h's
-    `GetCurrentDirectory` meets windows.h's macro in AEUserRadioTrackManager.cpp, and rwcore.h precompiled ahead of TexturePool.cpp's
-    d3d9.h leaves it without `_RwD3DDevice`.
+    `GetCurrentDirectory` meets windows.h's macro in AEUserRadioTrackManager.cpp, and rwcore.h precompiled ahead of
+    TexturePool.cpp's d3d9.h leaves it without `_RwD3DDevice`.
   - The count-fragile functions move ([count-fragile functions](#count-fragile-functions)): Streaming.h alone breaks
     Camera.cpp's 518500, 51a740 and 51b850 (all four of its fragile functions match together only at a shift of -13),
     4e6f60 (+1 fixes it), 5f8180 (no shift of -16..+15 does), and two more, CCarAI::UpdateCarAI (41da30) and
@@ -3876,8 +3931,9 @@ function is in and which inlines its header has:
   ([11-11-0907](symptoms/2026-11-11-0907-try-func-matches-a-getter-of-any-field-of-the-same-global.md)).
 - A `const &` passed to a callee cl can see the body of, which passes nothing on, isn't taken as escaping: Camera.cpp's
   out-of-line `IsSphereVisible(const CVector &, float, const CMatrix *)` made every caller reload its vector, where
-  Android's is a Camera.h inline whose copy is in carctrl.cpp's run (465680 matched with it; it flips 518500, which waits
-  for room; [11-12-1651](symptoms/2026-11-12-1651-a-vector-given-to-issphere-visible-stays-unescaped-as-its-body-is-a-header-inline.md)).
+  Android's is a Camera.h inline whose copy is in carctrl.cpp's run (465680 matched with it; it flips 518500, which
+  waits for room;
+  [11-12-1651](symptoms/2026-11-12-1651-a-vector-given-to-issphere-visible-stays-unescaped-as-its-body-is-a-header-inline.md)).
 
 VC6 emits an unreferenced static after its first caller, depth first in definition order, so compare the object's
 symbol order with the binary's, not the source's ([11-13-1535](symptoms/2026-11-13-1535-vc6-emits-a-static-after-its-first-caller-so-compare-the-objects-order.md)); and a same-file callee defined above its
@@ -3885,11 +3941,12 @@ caller changes the caller's registers, so keep the definitions in the binary's o
 
 ## Linking with LINK 7.0
 
-What the original's layout says about how it was linked, and how far VS.NET 2002's `LINK.EXE` 7.0 (`deps/vc7`) gets
-with today's tree (`tools/link7.py`, measured 2026-11-21 on d26f3602c's objects against build/gta_sa_original.exe and the
-reference link's map; [symptom](symptoms/2026-11-21-1929-link-70-lays-out-the-original-but-the-sources-dont-emit-its-order.md)).
-The short answer: the original is LINK 7.0's own layout, with no `/ORDER`, so LINK can reproduce it, but only from
-sources that make cl emit what the original's did, in its order. Today's sources don't, as ld never needed them to.
+What the original's layout says about how it was linked, and how far VS.NET 2002's `LINK.EXE` 7.0 (`deps/vc7`) gets with
+today's tree (`tools/link7.py`, measured 2026-11-21 on d26f3602c's objects against build/gta_sa_original.exe and the
+reference link's map;
+[symptom](symptoms/2026-11-21-1929-link-70-lays-out-the-original-but-the-sources-dont-emit-its-order.md)). The short
+answer: the original is LINK 7.0's own layout, with no `/ORDER`, so LINK can reproduce it, but only from sources that
+make cl emit what the original's did, in its order. Today's sources don't, as ld never needed them to.
 
 **The original is LINK 7.0's plain layout.**
 
@@ -3911,8 +3968,8 @@ sources that make cl emit what the original's did, in its order. Today's sources
   resolves every name of every member it pulls, even in a COMDAT `/OPT:REF` then drops (LNK2019, tried).
 - *No `/ORDER`.* `/ORDER` puts the COMDATs it names first, in its order, and everything else after; it won't take a
   static function (LNK4037). The original has its 484 static functions among their files' and HASP4 (not COMDATs) at
-  401000, so it had none, and none gives its order: with all 16,823 functions placed from src/ named, 483 are refused and
-  no object lands where the original has it (`link7.py --order-file`).
+  401000, so it had none, and none gives its order: with all 16,823 functions placed from src/ named, 483 are refused
+  and no object lands where the original has it (`link7.py --order-file`).
 - *Libraries.* From 748f20, RenderWare's code is interleaved with D3DX's, libpng's and zlib's members (RenderWare,
   D3DX9, RenderWare, libpng, zlib, libpng, zlib, DINPUT8, qtmlClient, DELAYIMP, LIBCMT, LIBCPMT, LIBCMT), which is
   LINK's pull order: RenderWare, libpng and zlib were libraries on the command line. libjpeg's objects are among the
@@ -3971,34 +4028,35 @@ now the original's):
 
 What's left of the pull order is the references, not the libraries. D3DX's members all come in the original's order
 since lib2's #3752 pull request (54 of 54, as the original has 54 and not 60): asm/'s 008dd0cc was cfxlprogram.obj's
-`.data`, five pointers to D3DX's strings whose names (`aColor` ... `aVoid_0`, joined to D3DX's by weak externals)
-pulled `cpslegacyprogram.obj` and `cfxlprogram.obj` among rpworld's own, and is placed from the member now; the six
-members LINK seemed to miss had only inline copies in config/libraries/d3dx9.csv, named after another member that
-has the same COMDAT (psgpmesh.obj's, cpudetect.obj's and arraymath.obj's, each just ahead of that member's own code;
+`.data`, five pointers to D3DX's strings whose names (`aColor` ... `aVoid_0`, joined to D3DX's by weak externals) pulled
+`cpslegacyprogram.obj` and `cfxlprogram.obj` among rpworld's own, and is placed from the member now; the six members
+LINK seemed to miss had only inline copies in config/libraries/d3dx9.csv, named after another member that has the same
+COMDAT (psgpmesh.obj's, cpudetect.obj's and arraymath.obj's, each just ahead of that member's own code;
 [symptom](symptoms/2026-11-22-2106-a-library-row-can-name-the-wrong-member-of-an-inline-copy-and-its-member-looks-unpulled.md)).
-RenderWare's 96 members all come in the original's order since lib3's #3752 pull request: rwcore's `bapipe` and
-`baerr` came a few members late (after `batkreg` and `baresour`, and after `babincam`) as baclump.c defined its
-functions in an order of its own, which made its object ask for rwcore's names in another order. In Android's order
-(the statics first; VC6 emits each after the first function that needs it out of line) its functions and undefined
-names come out as the RW 3.6 SDK's baclump.obj has them
+RenderWare's 96 members all come in the original's order since lib3's #3752 pull request: rwcore's `bapipe` and `baerr`
+came a few members late (after `batkreg` and `baresour`, and after `babincam`) as baclump.c defined its functions in an
+order of its own, which made its object ask for rwcore's names in another order. In Android's order (the statics first;
+VC6 emits each after the first function that needs it out of line) its functions and undefined names come out as the RW
+3.6 SDK's baclump.obj has them
 ([symptom](symptoms/2026-11-22-2336-vc6-emits-a-static-after-its-first-out-of-line-user-so-androids-order-gives-the-sdk-objects.md)).
-The names only config/aliases/ joins, which aliases.obj asks for after every object, don't move the pull: renaming
-each in the objects that ask for it (what a fixed declaration gives) and linking with no weak externals pulls every
-library member in the same order. LIBCMT's pull follows the game's references, which since lib2's and lib3's #3752 pull requests give 215 of its 215
-members, all in the original's order: the game called `stricmp`, `strnicmp`, `strlwr`, `strupr`,
+The names only config/aliases/ joins, which aliases.obj asks for after every object, don't move the pull: renaming each
+in the objects that ask for it (what a fixed declaration gives) and linking with no weak externals pulls every library
+member in the same order. LIBCMT's pull follows the game's references, which since lib2's and lib3's #3752 pull requests
+give 215 of its 215 members, all in the original's order: the game called `stricmp`, `strnicmp`, `strlwr`, `strupr`,
 `getcwd` and `chdir` by their old names (OLDNAMES.lib, searched after LIBCMT, sends them on, so their members come
 last), libcpmt was the first default library (Building.cpp, the first object, read a C++ header; LIBCPMT's `newaop.obj`
 and `newop.obj` are at 821195, where LIBCMT's `new2.obj` was thought to be), and AEWMADecoder.cpp's duration is an
 unsigned division (`__aulldiv`), and AnimManager.cpp, the one object between VehicleModelInfo's `isdigit` and
 AEUserRadioTrackManager's `memmove` that calls it directly, called `_stricmp`
 ([symptom](symptoms/2026-11-22-2106-libcmts-pull-order-says-which-crt-names-the-game-spelled-the-old-way-and-that-libcpmt-came-first.md)).
-DINPUT8's two members are pulled in the original's order too: their code is only static tables, which LINK's map
-doesn't name, so `--compare` finds them by their bytes
+DINPUT8's two members are pulled in the original's order too: their code is only static tables, which LINK's map doesn't
+name, so `--compare` finds them by their bytes
 ([symptom](symptoms/2026-11-22-2351-a-library-member-whose-code-is-only-static-data-has-no-line-in-links-map-and-looks-unpulled.md)).
 
 `--emulate-order` reorders each object's section table to the original's order and gives a COMDAT the original's place
 in the first object that has it, which stands in for sources in the original's order: no bytes change. The equal bytes
-stay low (.text 4% either way, .data 96%, mostly zeros) as everything after the first drift has other addresses in its operands.
+stay low (.text 4% either way, .data 96%, mostly zeros) as everything after the first drift has other addresses in its
+operands.
 
 **Where LINK's image stops agreeing** (lnk4, #3736, 2026-11-23 on e98214455's objects with `--emulate-order`):
 `--compare` runs postlink.py's passes but the header on a copy of LINK's link and counts, for each of the
@@ -4097,11 +4155,11 @@ event.cpp's `.bss` from source (docs/data-left.md; the original's section starts
   MIN, 1_50, 100_3_6, GA, G_fGravity, GV. The original's GA, MIN, 1_50, 100_3_6, GV, G_fGravity is what event.cpp
   gives without it (crS, docs/symptoms/2026-11-21-0831), and the build has no per-file setting for that.
   `LastFiveKeyPresses` alone can't move either: it would share event.obj's one `.bss` section with the constants.
-- *fluff.cpp's 8 bytes (c6e980, fin):* fluff.cpp's unread placeholder is `int32 fluffUnreferencedWords[3]` now, c6e980-c6e98b,
-  and its row starts at c6e980 (credits.cpp's room is 8). credits.cpp can't hold them: under the precompiled header its
-  `CCredits::bCreditsGoing` comes last in its `.bss` whatever is defined around it, where the original has it at
-  c6e97c, right after `CreditsStartTime`. Under `--emulate-order --emulate-copies` the `.bss` is the original's up to
-  event.cpp's.
+- *fluff.cpp's 8 bytes (c6e980, fin):* fluff.cpp's unread placeholder is `int32 fluffUnreferencedWords[3]` now,
+  c6e980-c6e98b, and its row starts at c6e980 (credits.cpp's room is 8). credits.cpp can't hold them: under the
+  precompiled header its `CCredits::bCreditsGoing` comes last in its `.bss` whatever is defined around it, where the
+  original has it at c6e97c, right after `CreditsStartTime`. Under `--emulate-order --emulate-copies` the `.bss` is the
+  original's up to event.cpp's.
 - *LNK4078 on replay.obj* (`multiple '.text'/'.debug' sections found with different attributes`) is `--emulate-copies`'
   own: it marks `ScaleAllForced`'s COMDAT and its associative `.debug$F` `IMAGE_SCN_LNK_REMOVE` (0x800), so their
   flags differ from the object's other `.text` and `.debug$F`. The real objects' flags all agree, a plain link and
@@ -4182,31 +4240,31 @@ event.cpp's `.bss` from source (docs/data-left.md; the original's section starts
 4. *Libraries.* RenderWare, libpng and zlib are libraries again (#3752): `tools/archives.py` builds them with LIB.EXE
    7.0 by `config/archives.csv` (the SDK's split and member order) into build/lib/, or link7.py into
    build/link7/archives/ from the objects it links, and link7.py gives them and the other libraries in the original's
-   search order (`LIBRARY_ORDER`, rwcore.lib a second time from another folder). zlib and libpng are compiled with
-   `/MT` as RenderWare is, so `/NODEFAULTLIB:LIBC` is gone. What's left are the references above: the objects' references that
+   search order (`LIBRARY_ORDER`, rwcore.lib a second time from another folder). zlib and libpng are compiled with `/MT`
+   as RenderWare is, so `/NODEFAULTLIB:LIBC` is gone. What's left are the references above: the objects' references that
    set rwcore's and LIBCMT's order.
 5. *Data.* A file's own `.data`, `.rdata` and `.bss` are cl's, the original's where config/data/ places them; LINK puts
    them in object order, so they follow the code's fixes. Strings, `__real@` constants and vtables are COMDATs: they
    come from the first object that has them, as inline copies do. What's left of asm/'s data goes in as ML objects at
-   its place in the object order. `--compare` counts the data by LINK's input section group (`.rdata`, `.data`, `.bss`), as LINK lays out
-   each group object by object and an object's `.data` and `.bss` are two runs: counted by output section, 111 of the
-   113 objects 0004 put out of place were only that. By group (dat, 2026-11-23): `.rdata` 268 of 337, `.data` 216 of
-   218, `.bss` 239 of 241, and build/link7/data-layout.txt lists the rest, with the symbols the original has among
-   another object's (displaced). Of `.rdata`'s, most follow the section table's order (the function order, kind 1, and
-   inline copies' vtables), and the rest are data in another object (a function in another file than the original's,
-   as ConvertBoneTag2BoneName was; GUIDs the original's osw.cpp, AEUserRadioTrackManager.cpp and others defined under `INITGUID`
-   that come from the GUID libraries here), asm/'s data, and an 8-aligned item's alignment phase
-   ([journal](journal/2026-11-23-0119-dat-data-layout-under-link-70-by-input-section-group.md)).
+   its place in the object order. `--compare` counts the data by LINK's input section group (`.rdata`, `.data`, `.bss`),
+   as LINK lays out each group object by object and an object's `.data` and `.bss` are two runs: counted by output
+   section, 111 of the 113 objects 0004 put out of place were only that. By group (dat, 2026-11-23): `.rdata` 268 of
+   337, `.data` 216 of 218, `.bss` 239 of 241, and build/link7/data-layout.txt lists the rest, with the symbols the
+   original has among another object's (displaced). Of `.rdata`'s, most follow the section table's order (the function
+   order, kind 1, and inline copies' vtables), and the rest are data in another object (a function in another file than
+   the original's, as ConvertBoneTag2BoneName was; GUIDs the original's osw.cpp, AEUserRadioTrackManager.cpp and others
+   defined under `INITGUID` that come from the GUID libraries here), asm/'s data, and an 8-aligned item's alignment
+   phase ([journal](journal/2026-11-23-0119-dat-data-layout-under-link-70-by-input-section-group.md)).
 6. *The image.* LINK writes a Rich header (PE header at 0x128), a zero checksum and the IAT's size with its last zero
    (0x37c); the original's header is the dump's (PE header at 0x80, no Rich header, checksum dc5bea, IAT 0x378), so
    fix-pe-header.py stays. Its IAT holds the dumping machine's addresses, which stay a patch (asm/imports' values) over
    LINK's: `tools/iat.py`, which first checks that each of LINK's slots is the import the dump has there. Today it
    refuses: 2 of KERNEL32's slots are in another order than the original's (55 before lnk4's #3736 pull request, 7
-   before lnk5's). A DLL's IAT is in the order LINK pulls its import members, which is the order it met their names, each
-   object's in its symbol table's order: HASP4's three thunks came late while their weak externals were all after
-   every object, and come in the original's order with each weak external right after the first object that asks for
-   its name, HASP4's 77 objects as one (`placed_aliases`). An object's names are in the order cl emits its functions,
-   each function's new externals after it, last used first
+   before lnk5's). A DLL's IAT is in the order LINK pulls its import members, which is the order it met their names,
+   each object's in its symbol table's order: HASP4's three thunks came late while their weak externals were all after
+   every object, and come in the original's order with each weak external right after the first object that asks for its
+   name, HASP4's 77 objects as one (`placed_aliases`). An object's names are in the order cl emits its functions, each
+   function's new externals after it, last used first
    ([symptom](symptoms/2026-11-23-0537-cl-lists-a-functions-new-externals-after-it-last-used-first-so-the-iat-follows-function-order.md)):
    osw.cpp's `GetWindowRect` came late as psGrabScreen was defined after psSelectDevice, not after psTimer as the
    original has it (lnk5). The 2 left are AEPCTrackLoader.cpp's `lstrcpyA` and `lstrcatA`: its ReadTrackHeader is held
@@ -4217,9 +4275,8 @@ event.cpp's `.bss` from source (docs/data-left.md; the original's section starts
    itself what asm/'s 00858378 (the IAT's last zero and the `.rdata` group's alignment), 008a1fa4 (that table) and
    008a5a4c (the gap before the `.data` group) have, so link7.py leaves those out
    ([symptom](symptoms/2026-11-23-0429-three-runs-of-zeros-asm-keeps-and-the-delay-load-names-padding-are-the-linkers-own.md)).
-   The import directory (0xc8), the delay-load directory (0xa0) and the resources (0x520) are LINK's sizes,
-   and `/FIXED` gives no `.reloc`, as the original has none. ld's `.bss` in the file, which build.py truncates, LINK
-   doesn't write.
+   The import directory (0xc8), the delay-load directory (0xa0) and the resources (0x520) are LINK's sizes, and `/FIXED`
+   gives no `.reloc`, as the original has none. ld's `.bss` in the file, which build.py truncates, LINK doesn't write.
 7. *The SecuROM pass* only rewrites the linked exe's slots with ML's re-assembly and asm/securom/'s bytes: it needs
    each rewritten function's address and the size of cl's code in it. `securom.read_map` takes both from ld's map.
    From LINK's map, `tools/postlink.py` takes the address and reads the size from the object the map names: the
@@ -4232,26 +4289,26 @@ same before the passes, so one link gives both exes: the compact one, and the pa
 
 **A non-matching link with LINK** is `link7.py --nonmatching` (#3749): build.py --nonmatching's objects (NONMATCHING
 defined in every file with anything not matching) in the plain object order, no `/ORDER`, no placing, nothing of
-config/data/, the 44 weak externals left (after #3754) and no absolute symbols, and no SecuROM pass, header or IAT patch, as its dual
-functions are cl's code as compiled. It links with no unresolved name (build/link7/gta_sa_nonmatching.exe).
-`--check` compares it with ld's build/gta_sa_nonmatching.exe, made from the same objects: each of ld's input sections
-is found in LINK's image by a name its object defines there (or, for funclets and a file's static data, which LINK's
-map doesn't name, by where the pointers to it say it is), and its bytes have to be ld's but for pointers that moved
-with what they point to. What's left is counted apart: ld sends some pointers to asm/'s copy of a file's data where
-LINK takes the file's own (past its end too: specialfx.cpp's loop over `Screens8Track` ends 0x20 past asm/'s copy),
-and LINK pulls its own library members. It exits 0 with neither a byte of the game's, RenderWare's or asm/'s objects
-left nor a pointer that disagrees (#3757), and is a check before each pull request
-([workflow](workflow.md#before-a-pull-request)). A pointer to just before a section or just past its end belongs to
-its neighbour (`DyingDown[i - 1]`'s base, `GangAttackWithCops - 7`, a loop's end), so a section only pointers place
-goes where most of its bytes are LINK's, of the shifts its pointers and its neighbours give. Commons get their room in
-the non-matching ld link as in the matching one (#3757: it had none, and their config/labels/ names fell on whatever
-ld put next, [symptom](symptoms/2026-11-21-2049-nonmatching-ld-link-sends-labels-of-unplaced-data-to-the-next-thing.md)).
+config/data/, the 44 weak externals left (after #3754) and no absolute symbols, and no SecuROM pass, header or IAT
+patch, as its dual functions are cl's code as compiled. It links with no unresolved name
+(build/link7/gta_sa_nonmatching.exe). `--check` compares it with ld's build/gta_sa_nonmatching.exe, made from the same
+objects: each of ld's input sections is found in LINK's image by a name its object defines there (or, for funclets and a
+file's static data, which LINK's map doesn't name, by where the pointers to it say it is), and its bytes have to be ld's
+but for pointers that moved with what they point to. What's left is counted apart: ld sends some pointers to asm/'s copy
+of a file's data where LINK takes the file's own (past its end too: specialfx.cpp's loop over `Screens8Track` ends 0x20
+past asm/'s copy), and LINK pulls its own library members. It exits 0 with neither a byte of the game's, RenderWare's or
+asm/'s objects left nor a pointer that disagrees (#3757), and is a check before each pull request
+([workflow](workflow.md#before-a-pull-request)). A pointer to just before a section or just past its end belongs to its
+neighbour (`DyingDown[i - 1]`'s base, `GangAttackWithCops - 7`, a loop's end), so a section only pointers place goes
+where most of its bytes are LINK's, of the shifts its pointers and its neighbours give. Commons get their room in the
+non-matching ld link as in the matching one (#3757: it had none, and their config/labels/ names fell on whatever ld put
+next, [symptom](symptoms/2026-11-21-2049-nonmatching-ld-link-sends-labels-of-unplaced-data-to-the-next-thing.md)).
 `/FIXED:NO` would give it a `.reloc`.
 
 ## What can't be checked yet
 
-- **The end of a vtable.** Entries are followed as far as the class declares them, so a class with fewer virtuals than the
-  original passes. Declare them all.
+- **The end of a vtable.** Entries are followed as far as the class declares them, so a class with fewer virtuals than
+  the original passes. Declare them all.
 - **Order.** Each function is placed on its own, so the order of functions in a file doesn't matter here.
 - **Globals only a draft refers to.** Their initial value is checked once the function is accepted, not before.
 
@@ -4266,14 +4323,14 @@ ld put next, [symptom](symptoms/2026-11-21-2049-nonmatching-ld-link-sends-labels
   differs.
 - Wine sometimes fails to start `cl` right as another of its programs ends, with `ShellExecuteEx failed`. `build.py`
   tries again.
-- `ML.EXE` starts a process per file at once, so what `tools/vc7.py` runs is `BATCH * JOBS` processes of about 9 MB each.
-  Raise those and it'll run out of memory on the runners, which have 8 GB.
+- `ML.EXE` starts a process per file at once, so what `tools/vc7.py` runs is `BATCH * JOBS` processes of about 9 MB
+  each. Raise those and it'll run out of memory on the runners, which have 8 GB.
 
 ## Symptoms
 
 What's been seen and what worked, one table per family. New findings go in [symptoms/](symptoms/) first, one file each
-with a `Family:` line naming the table they belong to (see its README), and `tools/foldsymptoms.py` folds them in here from
-time to time. Search both: `grep -ri <word> docs/decompiling.md docs/symptoms`.
+with a `Family:` line naming the table they belong to (see its README), and `tools/foldsymptoms.py` folds them in here
+from time to time. Search both: `grep -ri <word> docs/decompiling.md docs/symptoms`.
 
 ### Conditions, switches and branch layout (`flow`)
 

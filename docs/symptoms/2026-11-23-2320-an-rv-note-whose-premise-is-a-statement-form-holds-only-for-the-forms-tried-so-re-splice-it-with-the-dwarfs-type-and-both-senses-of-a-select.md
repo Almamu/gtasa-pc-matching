@@ -55,3 +55,11 @@ sites, and libGTASA's single copy has real rows (not line 0). In `World.cpp`'s t
 `Magnitude2D`, and `if (Dist2D) Diff.z = 0;` with a `Magnitude` can't give that call. Notes whose premise isn't a form
 (inline copies, statics, CRGBA constructors, PC-only stores, CSE'd locals PC reads again) were left word for word. The
 table is `~/.cache/gtasa-pc/fm/rvs-result.txt`.
+
+aud38 (#3993) re-spliced `CWeather::Update` in both senses with the same shape. In every form that gives libGTASA's
+code, the select's register holds the negation, so the register can't show the sense. PC's sense (`= false;`, then `=
+true;` in the `if`) gives libGTASA's code and its list, const 0 over [+0xc74,+0xca8) then const 1. The negated sense
+in the same shape (`= true; ... = false;`, with `!b` or `b == false` where it's read) gives the same code with the
+list inverted. The negated forms that keep libGTASA's list order (`A == NULL || B != CLIMB`, `!(A && B)`) give
+`cmp`/`bne` code and a 0x36-byte list. So only PC's sense gives both, and the constant order of the list, not the
+register, is what to compare.
