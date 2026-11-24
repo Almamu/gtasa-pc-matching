@@ -517,7 +517,7 @@ void BreakObject_c::DoCollisionResponse(BreakGroup_t *group, float timeStep, RwV
         group->m_atRest = true;
 
         if (m_smashed)
-            group->m_timer = CGeneral::GetRandomNumberInRange(32, 64);
+            group->m_timer = 32 + CGeneral::GetRandomNumberInRange(0, 32);
     }
 
     if (!m_smashed)
