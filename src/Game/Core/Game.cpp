@@ -115,6 +115,14 @@
 #include "../Vehicles/train.h"
 #include "../Weapons/WeaponEffects.h"
 
+// FAKEMATCH (#4061): this body lives here, not on TaskAttack.h's declaration (Android's header has it in the class):
+// there it's +2 symbols in every reader, which breaks Camera.cpp's 51a740
+inline void CTaskSimpleFight::Shutdown()
+{
+    m_sStrikeColData.m_pSphereArray = NULL;
+    m_sStrikeColModel.m_pColData = NULL;
+}
+
 bool CdStreamInit(int32 numChannels);
 void CdStreamShutdown();
 void CdStreamRemoveImages();

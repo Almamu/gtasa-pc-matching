@@ -340,11 +340,8 @@ public:
     int8 m_nLastCommand;  // 0x27
     CTaskSimpleFight(CEntity *, int, uint32);
     virtual ~CTaskSimpleFight();
-    static void Shutdown()
-    {
-        m_sStrikeColData.m_pSphereArray = NULL;
-        m_sStrikeColModel.m_pColData = NULL;
-    }
+    // libGTASA's DWARF declares this (TaskAttack.h:160); no libGTASA unit defines it
+    static void Shutdown();
     virtual CTask *Clone() const;
     virtual int GetTaskType() const;
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
