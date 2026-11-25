@@ -15,14 +15,14 @@
 #include "../Control/stuntjump.h"
 #include "../Control/gamelogic.h"
 #include "FileLoader.h"
+// StatsDisplayList.h after FileLoader.h, where Android's file has it after Stats.h: ahead of FileMgr.h, localisation.h,
+// WeaponInfo.h and RadioStations.h, as Android's order has it, and with FileLoader.h's and font.h's payments (wid)
+// that keeps ConstructStatLine's (55a780) symbol numbers together
+#include "StatsDisplayList.h"
 #include "FileMgr.h"
 #include "localisation.h"
 #include "../Weapons/WeaponInfo.h"
 #include "../Audio/RadioStations.h"
-// StatsDisplayList.h after RadioStations.h, where Android's file has it after Stats.h: with #4061's header bodies and
-// declarations (cmk, hdr) that keeps ConstructStatLine's (55a780) symbol numbers together (hdr: after gamelogic.h
-// or RadioStations.h, or with hud.h after it)
-#include "StatsDisplayList.h"
 #include "../FrontEnd/hud.h"
 #include "Game.h"
 #include "../Audio/AudioEngine.h"
@@ -48,8 +48,9 @@ UInt32 CStats::DebugStatValue;
 // ConstructStatLine, which inlines it. ConstructStatLine's registers follow several of its string literals' symbol
 // numbers mod 64 (docs/symptoms/2026-11-12-1349-*): in this order it matches with no pad. Its room moves with the
 // headers this file reads (0..0 after #3693's headers; -1..+0 by crU's cwprobe on main 85dc4753c after #3777; -2..+0
-// by crX's cwprobe on main 65ee6d95f after cheat.h's +5, blk2, where 2 more keep and 1 or 3 more break it), so any
-// symbol ahead of it needs a payment: measure it with cwprobe.
+// by crX's cwprobe on main 65ee6d95f after cheat.h's +5, blk2, where 2 more keep and 1 or 3 more break it; -5..+3 after
+// wid's FileLoader.h and font.h payments), so any symbol ahead of it needs a payment: measure it with cwprobe. Its
+// keys are StatsDisplayList.h's eight lists and its literals: what comes between them moves only the literals.
 // StatsDisplayList.h's include and TheCamera, which the stat messages' checks read, are paid by FileLoader.h's LoadMLO
 // and LoadXtraCompsObject, libGTASA declarations no unit defines (#3667); the TweakFloats below are the DWARF's file
 // statics, defined at their users, so they cost nothing here.
