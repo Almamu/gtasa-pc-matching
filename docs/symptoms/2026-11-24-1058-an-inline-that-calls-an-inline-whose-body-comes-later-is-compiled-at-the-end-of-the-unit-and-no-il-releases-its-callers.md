@@ -53,3 +53,12 @@ comment cited the DWARF only for GetPosition's place after the class. libGTASA's
 class too, after GetPosition, so in the original its callers didn't wait. Defined there, 11 functions came out in
 place (281 of 11810 out of place, from 292). How to read each inline's definition line from the DWARF is in
 [11-24-2250 (DWARF lines)](2026-11-24-2250-libgtasas-specification-dies-give-each-header-inlines-definition-line-so-an-in-class-body-the-dwarf-has-after-the-class-shows-which-inlines-waited-in-the-original.md).
+
+**Templates aren't an exception (ordw, #4110).** The census set CPool's members aside as compiled at the end anyway.
+They wait by this rule like any other inline: with Pool.h's flag accessors moved above `New` and `Delete`, four units'
+pooled `operator new` or `delete` came out in place
+([2353 (templates)](2026-11-24-2353-class-template-members-wait-by-the-same-rule-so-a-pools-flag-accessors-below-new-and-delete-held-every-pooled-operator-new-and-delete.md)).
+And CTimer's fix above is one place where PC's header differs from libGTASA's: libGTASA's DWARF declares
+`GetTimeElapsedInMilliseconds` at Timer.h:83 and `GetTimeStep` at 90, both with in-class bodies, so by the DWARF its
+callers would wait. The three callers measured in place show they didn't wait in PC's original, so #4110 left ours
+(GetTimeStep first) as it is.

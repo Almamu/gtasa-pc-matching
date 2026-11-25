@@ -26,6 +26,15 @@ call it break. And a unit that was fine before now has more functions out of pla
   DWARF has them, only adds: 1 each for GetMatrix, GetRoll, GetHeading, GetRight, GetForward and GetUp, 2 for
   SetHeading, 4 for SetPosition(float, float, float) and 3 and 2 for the two TransformIntoWorldSpace, about 17 in all.
   Each of those would change waits too.
+- **The other moves are priced the same way** (ordw, #4110, confirmed by cwprobe --full). Moving a
+  body into its class saves what moving it out costs: `CAnimManager::GetAnimBlendAssoc(AssocGroupId)` in the class
+  was -2, and `CModelInfo::GetColModel(int)` and `GetBoundingBox(int)` in it were -4, against +2 for
+  `GetModelInfo(int)` out of it. `CMatrix::Translate(float, float, float)` out of the class was +4. Reordering
+  definitions that are already out of the class (PtrList.h's lists' `Remove`, now ahead of the nodes' functions) or
+  members that are already in it (Pool.h's flag accessors, now first) costs 0. So a set of moves toward the DWARF can
+  pay for itself: #4110's five came to 0 in every fragile unit that reads ModelInfo.h, and +2 in SurfaceTable.cpp,
+  which doesn't ([2353 (DWARF
+  table)](2026-11-24-2353-libgtasas-dwarf-definition-lines-for-every-header-inline-find-the-headers-where-a-caller-waits-in-one-build-and-not-the-other.md)).
 - **The body leaves the stretch of IL ahead of later inlines.** In the class, SetOrientation's body was part of the
   unit's own IL ahead of GetPosition's body after the class. Without it, PedIntelligence.cpp's scanners
   (`ScanForEntitiesInRange` and the four after it) waited for GetPosition, and the unit went from 7 to 14 out of

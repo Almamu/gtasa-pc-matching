@@ -24,7 +24,7 @@ local of its own first. flt (#3982) landed two, splicing the exact landed text (
               CPed *pPed = AddPed(pedType, pedModelIndex, effectPos, false);
   ```
 
-  shadowing the loop's `CPed *pPed;` (Population.cpp:1872, 1892-1893). The splice gives 376/376 bytes, both `pPed`
+  shadowing the loop's `CPed *pPed;` (Population.cpp:2175, 2195-2196). The splice gives 376/376 bytes, both `pPed`
   DIEs and `pedType`'s range exactly. The old text gave one DIE. `CPed *pPed = AddPed(<the call>, ...)` alone gives
   no `pedType`.
 - `CTaskComplexGoToCarDoorAndStandStill::ControlSubTask` (64a820) has three `vDiff` DIEs. One is 396, at function
