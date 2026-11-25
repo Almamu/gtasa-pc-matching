@@ -74,3 +74,37 @@ landed by using the gaps, so after it the binding edges are the ones in the righ
 tags it left are blocked by 51b850's order between gHandShaker and persistantLampPostPosBirdy (the six tags on copies of
 Camera.h's four externs, and Globals.h in Camera.cpp) and by EventHandler and PedGroup (CustomCarEnvMapPipeline.h's PCH
 move is -6, and EventHandler has no downward room; rwm, #4103).
+
+**After #4131 and #4144 (wid, 2026-11-25).** The merges since #4113, hdr's #4131 among them, moved most rooms. wid
+measured them on main 2f180b294 (crX cwprobe `--full`, shifts 0..63), then widened Stats, ControllerConfig and three
+wide units with the same bytes
+([11-25-1706 (left out)](2026-11-25-1706-a-dwarf-only-declaration-nothing-defines-can-be-left-out-to-widen-a-room-as-well-as-put-in-to-pay-for-a-move.md),
+[11-25-1706 (2-D)](2026-11-25-1706-a-unit-whose-keys-sit-in-two-groups-has-a-two-dimensional-count-map-so-sweep-a-shift-of-the-later-group-alone-before-calling-it-out-of-room.md)).
+aud61 measured main 690b6c7ab (#4143 and #4144 merged) and got the right-hand column exactly:
+
+| unit | main 2f180b294 | after #4144 (690b6c7ab) |
+|---|---|---|
+| AEPedSpeech 4e4840 | -1..+32 | -1..+32 |
+| AEPoliceScanner | -3..+11 | -3..+11 |
+| carai 41da30 (order-fragile) | -31..+32 | -31..+32 |
+| carctrl 430050 | -20..+5 | -20..+5 |
+| gangwars 443de0 | -27..+32 | -27..+32 |
+| shopping 49b6a0 | -24..+32 | **-11..+32** |
+| Camera (joint) | -1..+11 | -1..+11 |
+| ControllerConfig 52fe10 | -10..+1 | **-4..+7** |
+| Init_overlay 5bd830 | -23..+25 | **-4..+32** |
+| Stats 55a780 | -1..+0 | **-5..+3** |
+| SurfaceTable 55d0e0 | -31..+16 | **-31..+29** |
+| EventHandler 4c2610 | -31..+8 | -31..+8 |
+| PedGroup 5f8180 | -2..+3 | -2..+3 |
+| StencilShadows 710d50 | -28..+9 | -28..+9 |
+| TaskAttack 6240b0 | -31..+7 | -31..+7 |
+| TaskPolice 68dc60 | -6..+32 | -6..+32 |
+| train 6f8170 | -6..+32 | -6..+32 |
+| RW (VC6) d3d9convrt, batextur, bamatrix, baclump | -31..+20, -9..+3, -18..+17, -9..+14 | the same |
+
+After #4144 the tightest edges are Camera's -1 (gHCM at 8 against 51a740's floor of 7) and AEPedSpeech's -1 downward,
+then PedGroup's -2..+3 and AEPoliceScanner's -3..+11. No unit is at 0 on either side. A +2 backed addition to the
+precompiled header would fit every unit (wid: Stats -7..+1, PedGroup -4..+1, ControllerConfig -6..+5, Camera -3..+9),
+and +3 breaks PedGroup. Raw numbers: `~/.cache/gtasa-pc/fm/wid/roomtable.md` and
+`~/.cache/gtasa-pc/fm/aud61/cwprobe.log`.
