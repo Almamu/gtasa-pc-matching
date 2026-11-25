@@ -34,6 +34,7 @@
 #include "../RwStuff/lights.h"
 #include "../RwStuff/setup.h"
 #include "../Vehicles/Bike.h"
+#include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
 #include "ModelIds.h"
 #include "../Control/replay.h"
@@ -47,9 +48,6 @@ struct EntityInfo
 
 // PC_Scratch
 #include "../win/osw.h"
-// FAKEMATCH (#4061): a stand-in for Heli.h's CHeli, which declares SpecialHeliPreRender non-static (Heli.cpp's
-// matched ?SpecialHeliPreRender@CHeli@@QAEXXZ), where this call has no object
-class CHeli { public: static void SpecialHeliPreRender(); };
 
 // PC_Scratch holds ConstructPtrList's five lists, then the two LOD lists
 #define LOD_RENDER_LIST_START 3
