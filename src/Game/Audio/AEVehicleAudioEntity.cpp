@@ -5475,9 +5475,11 @@ void CAEVehicleAudioEntity::ProcessDummyHeli(cVehicleParams &vp)
 }
 
 // The block from CameraToVehicle to the health test has no branch (ProcessPlayerHeli and ProcessDummyHeli have a second
-// fSpinNorm clamp in it), so it reaches the scheduler's 80-instruction region cap, and the original's first region ends
-// six nodes earlier than Android's text gives. Natural forms tried (earlier passes): Android's operand order and
-// bracketing of the volume and frequency lines, `/ 2.0f`, CVector locals, values stored first; see #2302.
+// fSpinNorm clamp in it), so cl schedules it in two regions, the first cut 82 nodes from its start. Each bracket pair
+// round float arithmetic is a node there (docs/decompiling.md#the-scheduler), and the original's cut needs six or seven
+// more of them ahead of it than libGTASA's one pair round `xy + 1.0f` gives. Where they are doesn't matter: the brackets
+// round the volume lines' log terms (DistantVolume's form below), the frequency's product and the two normalisations
+// are six (#2302).
 void CAEVehicleAudioEntity::ProcessAIHeli(cVehicleParams &vp)
 {
     CAutomobile *pAutomobile;
@@ -5523,22 +5525,19 @@ void CAEVehicleAudioEntity::ProcessAIHeli(cVehicleParams &vp)
     CameraToVehicle.Normalise();
     xy = DotProduct(vp.pVehicle->GetMatrix().GetForward(), CameraToVehicle);
 
-    fAngle = (1.0f - DotProduct(vp.pVehicle->GetMatrix().GetUp(), CVector(0.0f, 0.0f, 1.0f))) * 0.5f;
+    fAngle = ((1.0f - DotProduct(vp.pVehicle->GetMatrix().GetUp(), CVector(0.0f, 0.0f, 1.0f))) * 0.5f);
 
-    // FAKEMATCH (#2302): six redundant bracket pairs only for the scheduler (its first region ends six nodes earlier)
-    // (libGTASA's columns have one pair here, and no bracket round DistantVolume's first log term below; Android's text
-    // fits the rows on seven lines where ours doesn't, but it is 17 instructions off)
-    xy_normalised = (((((((xy + 1.0f))))))) * 0.5f;
+    xy_normalised = ((xy + 1.0f) * 0.5f);
 
     FrontLinearVolume = (1.0f - xy_normalised) * fSpinNormVol;
-    FrontVolume = 20.0f * CAEAudioUtility::AudioLog10(FrontLinearVolume) + 8.0f;
+    FrontVolume = (20.0f * CAEAudioUtility::AudioLog10(FrontLinearVolume)) + 8.0f;
 
     RearLinearVolume = (0.5f + (0.5f * xy_normalised)) * fSpinNormVol;
-    RearVolume = 20.0f * CAEAudioUtility::AudioLog10(RearLinearVolume) + 8.0f;
+    RearVolume = (20.0f * CAEAudioUtility::AudioLog10(RearLinearVolume)) + 8.0f;
 
-    NearVolume = 20.0f * CAEAudioUtility::AudioLog10(fSpinNormVol) + 2.0f;
+    NearVolume = (20.0f * CAEAudioUtility::AudioLog10(fSpinNormVol)) + 2.0f;
 
-    Frequency = (fAngle * 0.2f + 1.0f) * fSpinNormFreq;
+    Frequency = ((fAngle * 0.2f) + 1.0f) * fSpinNormFreq;
 
     if (vp.pVehicle->m_nHealth < 390.0f)
     {

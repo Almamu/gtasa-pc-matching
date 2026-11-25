@@ -154,14 +154,15 @@ GetColorBlockColors(const DXTColBlock *pBlock, Color8888 *col_0, Color8888 *col_
 
 /* DXT1's copy of GetColorBlockColors, whose transparent colour is black and which says whether the block is a
    three-colour one with transparency: the original stores col_3 as four zero bytes where DXT3's is 00 ff ff 00, and
-   tests the colours once, which VC6 gives from the returned constant on each path.
-   FAKEMATCH (#2547): a helper with no evidence the original had it, so a placeholder name: an inlined helper leaves
-   no symbol in the SDK object, and libGTASA's driver is OpenGL, with no CU for this file and no such function in its
-   DXT readers. Written out in the caller with a flag set in each arm instead, 10 lines are off (col_2's and col_3's
-   registers swapped, and col_1's shifts scheduled differently) (solo97, 2026-11-15) */
-static __inline RwBool
-sub_81e720_inline(const DXTColBlock *pBlock, Color8888 *col_0, Color8888 *col_1, Color8888 *col_2, Color8888 *col_3,
-                  RwUInt16 *wrd)
+   tests the colours once, which VC6 gives from the returned constant on each path. The bytes show a call: VC6 refers
+   to an inlined call's arguments right to left, so col_3 is referred to before col_2 and wins their tie for ebx
+   (docs/symptoms/2026-11-24-1430); written out in the caller with a flag set in each arm, the two swap registers and
+   10 lines are off (solo97, fmc, fmd). Real name unknown: named after GetColorBlockColors, as DXT1's own copy (was
+   sub_81e720_inline, then `static __inline`, FAKEMATCH #2547). A plain static is enough: a static referred to once is
+   always offered to VC6's inliner, whatever its size, and DXT1's budget expands it (vch, 2026-11-25) */
+static RwBool
+GetColorBlockColorsDXT1(const DXTColBlock *pBlock, Color8888 *col_0, Color8888 *col_1, Color8888 *col_2,
+                        Color8888 *col_3, RwUInt16 *wrd)
 {
     const Color565 *pCol;
 
@@ -231,12 +232,13 @@ sub_81e720_inline(const DXTColBlock *pBlock, Color8888 *col_0, Color8888 *col_1,
    cases are $L53048-53051, one apart, twenty below DecodeColorBlock's copy (53068-53071), and with this helper defined
    ahead of DecodeColorBlock every $L of the file is the object's, offset by one constant (cases 0-3, +20, +46 the
    tables, DXT3's +69 and +104, DXT5's +126 and +143); defined after it, cases 2 and 3 are one further on, and written
-   in DXT1, 974 below. The name is a placeholder: an inlined helper leaves no symbol, and libGTASA has no CU for this
-   file. Walking its own parameter, it also gives the registers that a copy of the texel pointer in DXT1 had to
-   (rwsdk, 2026-11-18) */
-static __inline RwBool
-sub_81e720_inline2(RwUInt32 *pImPos, const DXTColBlock *pColorBlock, RwInt32 width, const RwUInt32 *col_0,
-                   const RwUInt32 *col_1, const RwUInt32 *col_2, const RwUInt32 *col_3)
+   in DXT1, 974 below. Walking its own parameter, it also gives the registers that a copy of the texel pointer in
+   DXT1 had to (rwsdk, 2026-11-18). Real name unknown: an inlined helper leaves no symbol, and libGTASA has no CU for
+   this file, so it's named after DecodeColorBlock, as DXT1's three-colour copy (was sub_81e720_inline2, then
+   `static __inline`, FAKEMATCH #2547). Referred to once, it's expanded as a plain static too (vch, 2026-11-25) */
+static RwBool
+DecodeColorBlockDXT1(RwUInt32 *pImPos, const DXTColBlock *pColorBlock, RwInt32 width, const RwUInt32 *col_0,
+                     const RwUInt32 *col_1, const RwUInt32 *col_2, const RwUInt32 *col_3)
 {
     RwBool usedAlpha = FALSE;
     RwUInt32 bits;
@@ -363,8 +365,8 @@ DecodeAlphaExplicit(RwUInt32 *pImPos, const DXTAlphaBlockExplicit *pAlphaBlock, 
    instructions differ), so for it the SDK object is only a hint. rwcore.lib's d3d9dxttex.obj has the original's 248
    instructions exactly (free5) */
 /* Matches under VC6 (solo97, 2026-11-15): the colours through DXT1's copy of GetColorBlockColors
-   (sub_81e720_inline, solo93), the four-colour blocks through the inlined DecodeColorBlock, as DXT3 and DXT5 do, and
-   the three-colour ones through sub_81e720_inline2, with each case stepping the pointer (as DecodeColorBlock's
+   (GetColorBlockColorsDXT1, solo93), the four-colour blocks through the inlined DecodeColorBlock, as DXT3 and DXT5 do,
+   and the three-colour ones through DecodeColorBlockDXT1, with each case stepping the pointer (as DecodeColorBlock's
    do), which gives r esi in both loops. The three-colour arm written first is what lays its case
    blocks out ahead of the four-colour loop's, as the original has them: with the four-colour arm first, VC6 pulls only
    each loop's head up behind its colours, and the four-colour cases came first */
@@ -391,10 +393,10 @@ _rwD3D9DecompressDXT1(RwInt32 width, RwInt32 height, RwUInt32 *destPixels, const
         {
             pImPos = (RwUInt32 *)((RwUInt32)destPixels + i * 16 + (j * 4) * width * 4);
 
-            if (sub_81e720_inline(pBlock, &col_0, &col_1, &col_2, &col_3, &wrd))
+            if (GetColorBlockColorsDXT1(pBlock, &col_0, &col_1, &col_2, &col_3, &wrd))
             {
-                hasAlpha |= sub_81e720_inline2(pImPos, pBlock, width, (RwUInt32 *)&col_0, (RwUInt32 *)&col_1,
-                                               (RwUInt32 *)&col_2, (RwUInt32 *)&col_3);
+                hasAlpha |= DecodeColorBlockDXT1(pImPos, pBlock, width, (RwUInt32 *)&col_0, (RwUInt32 *)&col_1,
+                                                 (RwUInt32 *)&col_2, (RwUInt32 *)&col_3);
             }
             else
             {
