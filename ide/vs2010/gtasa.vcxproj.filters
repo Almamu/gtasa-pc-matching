@@ -432,8 +432,14 @@
     <ClCompile Include="..\..\src\Game\Collision\ColStore.cpp">
       <Filter>src\Game\Collision</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\src\Game\Collision\ColTriangle.cpp">
+      <Filter>src\Game\Collision</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\src\Game\Collision\TempColModels.cpp">
       <Filter>src\Game\Collision</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\Game\Control\autopilot.cpp">
+      <Filter>src\Game\Control</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\Game\Control\bridge.cpp">
       <Filter>src\Game\Control</Filter>
@@ -448,6 +454,9 @@
       <Filter>src\Game\Control</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\Game\Control\conversations.cpp">
+      <Filter>src\Game\Control</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\Game\Control\curves.cpp">
       <Filter>src\Game\Control</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\Game\Control\darkel.cpp">

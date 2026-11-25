@@ -2230,6 +2230,64 @@ float CCollision::DistToLine(const CVector *pVecStart, const CVector *pVecEnd, c
     return CMaths::Sqrt(Val);
 }
 
+// Defined ahead of ProcessLineOfSight and ProcessVerticalLine, as Android has it and as its address (417730) is, so
+// that its static matrix and guard come out first, at the original's 965960 and 9659a8 (#3750). Equivalent: every
+// instruction is the original's but four surface-type loads, where the original has base and index the other way
+// round (movzx eax, [edi + edx + 0x10] for cl's [edx + edi + 0x10]). The cracked exe (deps/game/gta_sa.exe) starts
+// this function with a jmp into .HOODLUM and has other bytes at each of the four, so they were put back by hand and no
+// source change fixes them
+bool CCollision::TestLineOfSight(const CColLine &line, const CMatrix &mat, CColModel &colModel, bool bSeeThroughStuff,
+                                 bool bShootThroughStuff)
+{
+    CCollisionData *pColData = colModel.GetCollisionData();
+    if (pColData == NULL)
+        return false;
+
+    static CMatrix matTransform;
+
+    Invert(mat, matTransform);
+
+    CColLine lineTransform(matTransform * line.m_vecStart, matTransform * line.m_vecEnd);
+
+    if (!TestLineBox(lineTransform, colModel.GetBoundBox()))
+        return false;
+
+    for (int32 i = 0; i < pColData->m_nNoOfSpheres; i++)
+    {
+        if (bSeeThroughStuff && g_surfaceInfos.IsSeeThrough(pColData->m_pSphereArray[i].m_data.m_nSurfaceType))
+            continue;
+        if (bShootThroughStuff && g_surfaceInfos.IsShootThrough(pColData->m_pSphereArray[i].m_data.m_nSurfaceType))
+            continue;
+
+        if (TestLineSphere(lineTransform, pColData->m_pSphereArray[i]))
+            return true;
+    }
+
+    for (int32 i = 0; i < pColData->m_nNoOfBoxes; i++)
+    {
+        if ((bSeeThroughStuff && g_surfaceInfos.IsSeeThrough(pColData->m_pBoxArray[i].m_data.m_nSurfaceType)) ||
+            (bShootThroughStuff && g_surfaceInfos.IsShootThrough(pColData->m_pBoxArray[i].m_data.m_nSurfaceType)))
+            continue;
+
+        if (TestLineBox(lineTransform, pColData->m_pBoxArray[i]))
+            return true;
+    }
+
+    CalculateTrianglePlanes(pColData);
+
+    for (int32 i = 0; i < pColData->m_nNoOfTriangles; i++)
+    {
+        if ((bSeeThroughStuff && g_surfaceInfos.IsSeeThrough(pColData->m_pTriangleArray[i].m_nSurfaceType)) ||
+            (bShootThroughStuff && g_surfaceInfos.IsShootThrough(pColData->m_pTriangleArray[i].m_nSurfaceType)))
+            continue;
+
+        if (TestLineTriangle(lineTransform, pColData->m_pTriCompressedVectorArray, pColData->m_pTriangleArray[i],
+                             pColData->m_pTrianglePlaneArray[i]))
+            return true;
+    }
+    return false;
+}
+
 
 bool CCollision::ProcessLineOfSight(const CColLine &line, const CMatrix &mat, CColModel &colModel, CColPoint &colPoint,
                                     float &fCollisionRatio, bool bSeeThroughStuff, bool bShootThroughStuff)
@@ -2365,64 +2423,6 @@ bool CCollision::ProcessVerticalLine(const CColLine &Line, const CMatrix &mat, C
         }
         fCollisionRatio = fRatio;
         return true;
-    }
-    return false;
-}
-
-// Equivalent: defined after ProcessLineOfSight and ProcessVerticalLine (at 417730, before them), so that its static matrix
-// doesn't renumber their statics' guards and atexit thunks between the two builds
-// every instruction is the original's but four surface-type loads, where the original has base and index the
-// other way round (movzx eax, [edi + edx + 0x10] for cl's [edx + edi + 0x10]). The cracked exe
-// (deps/game/gta_sa.exe) starts this function with a jmp into .HOODLUM and has other bytes at each of the four, so
-// they were put back by hand and no source change fixes them
-bool CCollision::TestLineOfSight(const CColLine &line, const CMatrix &mat, CColModel &colModel, bool bSeeThroughStuff,
-                                 bool bShootThroughStuff)
-{
-    CCollisionData *pColData = colModel.GetCollisionData();
-    if (pColData == NULL)
-        return false;
-
-    static CMatrix matTransform;
-
-    Invert(mat, matTransform);
-
-    CColLine lineTransform(matTransform * line.m_vecStart, matTransform * line.m_vecEnd);
-
-    if (!TestLineBox(lineTransform, colModel.GetBoundBox()))
-        return false;
-
-    for (int32 i = 0; i < pColData->m_nNoOfSpheres; i++)
-    {
-        if (bSeeThroughStuff && g_surfaceInfos.IsSeeThrough(pColData->m_pSphereArray[i].m_data.m_nSurfaceType))
-            continue;
-        if (bShootThroughStuff && g_surfaceInfos.IsShootThrough(pColData->m_pSphereArray[i].m_data.m_nSurfaceType))
-            continue;
-
-        if (TestLineSphere(lineTransform, pColData->m_pSphereArray[i]))
-            return true;
-    }
-
-    for (int32 i = 0; i < pColData->m_nNoOfBoxes; i++)
-    {
-        if ((bSeeThroughStuff && g_surfaceInfos.IsSeeThrough(pColData->m_pBoxArray[i].m_data.m_nSurfaceType)) ||
-            (bShootThroughStuff && g_surfaceInfos.IsShootThrough(pColData->m_pBoxArray[i].m_data.m_nSurfaceType)))
-            continue;
-
-        if (TestLineBox(lineTransform, pColData->m_pBoxArray[i]))
-            return true;
-    }
-
-    CalculateTrianglePlanes(pColData);
-
-    for (int32 i = 0; i < pColData->m_nNoOfTriangles; i++)
-    {
-        if ((bSeeThroughStuff && g_surfaceInfos.IsSeeThrough(pColData->m_pTriangleArray[i].m_nSurfaceType)) ||
-            (bShootThroughStuff && g_surfaceInfos.IsShootThrough(pColData->m_pTriangleArray[i].m_nSurfaceType)))
-            continue;
-
-        if (TestLineTriangle(lineTransform, pColData->m_pTriCompressedVectorArray, pColData->m_pTriangleArray[i],
-                             pColData->m_pTrianglePlaneArray[i]))
-            return true;
     }
     return false;
 }
