@@ -2005,6 +2005,10 @@ void CCarCtrl::PossiblyRemoveVehicle(CVehicle *pVehicle)
     }
 }
 
+// (r4b, 2026-11-25) MATCHES with no invented part. The dead debug-flag block after the status test (FAKEMATCH #2730)
+// is gone: the wobble lines' Int32 cast sits on the link's index, as libGTASA's columns give (see DirVec1's note),
+// rather than on the sum, and with it cl 13 numbers the seed and link2's temporaries the original's way. The notes
+// below are the history; their temporary counts describe the old cast-on-the-sum text.
 // (close2, 2026-11-15) MATCHES with two FAKEMATCH (#2730) parts, the dead block after the status test and Interp's
 // bracket round the numerator's cast (the notes below are the history). The scheduler simulator on the region's log
 // (#2528's kit) shows that Interp's old outer bracket put a #615 node between the fidiv and the fstp: it shares unit 0
@@ -2150,33 +2154,6 @@ void CCarCtrl::UpdateCarOnRails(CVehicle *pVehicle)
             return;
         }
 
-        // FAKEMATCH (#2730): an invented debug flag's dead block, no code; its IL numbers C2's late temporaries so
-        // DirVec2's wobble sums take the seed first, as the original does
-        bool bDebug = false;
-        if (bDebug)
-        {
-            OldDirX = DIRB_TO_FLT(ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirXb) +
-                      DIRB_TO_FLT(ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirXb) +
-                      DIRB_TO_FLT(ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirXb) +
-                      DIRB_TO_FLT(ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirXb);
-            OldDirX = DIRB_TO_FLT(ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirXb) +
-                      DIRB_TO_FLT(ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirXb) +
-                      DIRB_TO_FLT(ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirXb) +
-                      DIRB_TO_FLT(ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirXb);
-            OldDirX = DIRB_TO_FLT(ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirXb) +
-                      DIRB_TO_FLT(ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirXb) +
-                      DIRB_TO_FLT(ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirXb) +
-                      DIRB_TO_FLT(ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirXb);
-            OldDirX = DIRB_TO_FLT(ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirXb) +
-                      DIRB_TO_FLT(ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirXb) +
-                      DIRB_TO_FLT(ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirXb) +
-                      DIRB_TO_FLT(ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirXb);
-            OldDirX = DIRB_TO_FLT(ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirXb) +
-                      DIRB_TO_FLT(ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirXb) +
-                      DIRB_TO_FLT(ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirXb) +
-                      DIRB_TO_FLT(ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirXb);
-        }
-
         // the bracket round the numerator's cast, and no cast on the divisor, are the original's: libGTASA's row 3036
         // has the cast at 20, the subtraction at 53, the divide at 93 and the divisor's load at 95
         Interp = ((float)(CTimer::GetTimeInMilliseconds() - pVehicle->AutoPilot.TimeToLeaveLink)) /
@@ -2208,12 +2185,15 @@ void CCarCtrl::UpdateCarOnRails(CVehicle *pVehicle)
 
         {
             CVector DirVec1, DirVec2;
-            DirVec1.x = ((Int32)((pVehicle->RandomSeed + pVehicle->AutoPilot.OldLink.GetIndex()) & 7) - 3) * 0.009f;
+            // the Int32 cast is on the link's index, not on the sum: libGTASA's rows for 3061/3063 put the `+` 49
+            // columns before the `&` (21 after RandomSeed's load), which the cast on the index gives and the cast on
+            // the sum (42) doesn't. The sum is signed either way, so the y lines keep their `sar`
+            DirVec1.x = (((pVehicle->RandomSeed + (Int32)pVehicle->AutoPilot.OldLink.GetIndex()) & 7) - 3) * 0.009f;
             DirVec1.y =
-                ((((Int32)(pVehicle->RandomSeed + pVehicle->AutoPilot.OldLink.GetIndex()) >> 3) & 7) - 3) * 0.009f;
-            DirVec2.x = ((Int32)((pVehicle->RandomSeed + pVehicle->AutoPilot.NewLink.GetIndex()) & 7) - 3) * 0.009f;
+                ((((pVehicle->RandomSeed + (Int32)pVehicle->AutoPilot.OldLink.GetIndex()) >> 3) & 7) - 3) * 0.009f;
+            DirVec2.x = (((pVehicle->RandomSeed + (Int32)pVehicle->AutoPilot.NewLink.GetIndex()) & 7) - 3) * 0.009f;
             DirVec2.y =
-                ((((Int32)(pVehicle->RandomSeed + pVehicle->AutoPilot.NewLink.GetIndex()) >> 3) & 7) - 3) * 0.009f;
+                ((((pVehicle->RandomSeed + (Int32)pVehicle->AutoPilot.NewLink.GetIndex()) >> 3) & 7) - 3) * 0.009f;
             DirVec1.x += OldDirX;
             DirVec1.y += OldDirY;
             DirVec2.x += NewDirX;
