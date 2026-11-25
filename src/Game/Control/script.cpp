@@ -80,10 +80,8 @@
 // Maths.h's DEGTORAD: libGTASA's row 1789:25 puts SET_CAR_HEADING's multiply and divide in one column (was
 // NewHeading * PI / 180.0f)
 
-// FAKEMATCH (#4061): declared here, not in its home Camera.h: Camera.cpp defines it between gHandShaker and gHCM,
-// so an extern in Camera.h numbers it ahead of gHandShaker, which moves past persistantLampPostPosBirdy, and
-// Process_DW_BirdyCam (51b850) differs. Camera.h's four such externs need 4 backed symbols between the two keys,
-// and the two found are spent (cmk, cmk2)
+// declared in the file, as Android's script.cpp:105 declares it (no Android header declares it). An extern in
+// Camera.h would number it ahead of Camera.cpp's gHandShaker, and Process_DW_BirdyCam (51b850) differs (cmk)
 // Camera.cpp
 extern "C" bool gAllowScriptedFixedCameraCollision;
 

@@ -158,12 +158,3 @@ public:
 // unknown: named after the slot's macro
 #define ENVMAPPIPEDATAPTR(_material) (*ENVMAPPIPEDATAPTRPTR(_material))
 
-// 0x5DA640 and 0x5DA6A0, in CustomPipelinesCommon.cpp: PC's D3D9 drawing of one mesh, without lighting and with
-// the prelit colours. Not in Android's source, so they keep the asm's names; CCustomBuildingPipeline::CustomPipeRenderCB
-// calls them
-// FAKEMATCH (#4061): declared here, not in their home CustomPipelinesCommon.h: this header is in the precompiled
-// header and CustomPipelinesCommon.h isn't, so the move is -6 symbols in every unit. EventHandler's 4c2610 then needs
-// +8..+62 more and PedGroup's 5f8180 +6..+11; every other fragile function keeps (rwm, cwprobe --full after #4098)
-void D3D9RenderNotLit(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9InstanceData *instancedData);
-void D3D9RenderPreLit(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9InstanceData *instancedData, RwUInt32 flags,
-                      RwTexture *texture);

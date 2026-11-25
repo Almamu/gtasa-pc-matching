@@ -218,8 +218,6 @@ public:
     void ProcessIdleCamTicker();
 };
 
-extern "C" int32 gbCineyCamProcessedOnFrame;
-
 bool gPlayerPedVisible = true;
 int8 gbCineyCamMessageDisplayed = 2;
 static int32 DirectionIsLooking = LOOKING_FORWARD;
@@ -425,9 +423,9 @@ int32 nUsingWhichCamera = 0;
 CPed *pStoredCopPed = NULL;
 static float gTimeDWBustedCamStarted = 0.0f;
 
-// FAKEMATCH (#4061): declared here, not in its home Globals.h (Globals.cpp's): Globals.h's include and its two
-// declarations would come ahead of gHandShaker and this copy goes from after it, so gHandShaker moves one past
-// persistantLampPostPosBirdy and Process_DW_BirdyCam (51b850) differs (cmk)
+// declared in the file, as Android's Camera.cpp declares it (its 4250, ahead of Process_Editor); no Android header
+// declares it. Including our Globals.h instead puts its two declarations ahead of gHandShaker, and
+// Process_DW_BirdyCam (51b850) differs (cmk)
 extern bool gbBigWhiteDebugLightSwitchedOn;
 
 // the original defines M16_1STPERSON_SOFTLIMIT_ANG ... fCameraNearClipMult here: defined ahead of TWOPLAYER_ above
@@ -473,6 +471,11 @@ extern float DWCineyCamLastNearClip;
 // bZoomIn and ProcessDWBustedCam1's bustedDWFOV2, the DWARF's two locals that were missing here; with Camera.h's
 // three externs of globals defined ahead of gHandShaker and Init_overlay.cpp's five homes that is gHCM 16,
 // gHandShaker and persistantLampPostPosBirdy 40 (Camera's room -9..+3; cmk2, 2026-11-24)
+// After inl2's bodies and bacamera.h (#4120): gHCM 14, gHandShaker and persistantLampPostPosBirdy 38. Camera.h's
+// gbCineyCamProcessedOnFrame (Android's Camera.h:1072, +1 on gHandShaker only), Android's redeclaration of
+// ConvertPedNode2BoneTag ahead of Process_1rstPersonPedOnPC (+2 on gHCM and persistantLampPostPosBirdy) and the move of
+// CustomCarEnvMapPipeline.h's two declarations out of the precompiled header (-8 on all three) give gHCM 8,
+// gHandShaker 31 and persistantLampPostPosBirdy 32 (hdr, 2026-11-25)
 // ProcessArrestCamOne (518500) follows TheCamera's number, TheText's and the "BUSTED" string's (symptoms
 // 2026-11-14-2140, 2026-11-17-0300, 2026-11-17-1009 and 2026-11-17-1220)
 // the DW heli chase camera's settings (gHCM); 0x9c bytes, as gHCM's vector constructor (84d770) has it
@@ -7258,6 +7261,12 @@ CVector vecWheelCamBoatOffsetAlt(0.2f, -0.2f, -0.3f);
 // block's first line, after the IsTypePed test's row (5029:8) (aud7). The skin clump is the entity's
 // m_pRwObject read directly, as Android's Camera.cpp has it for pHandyCopPointer: through GetRwObject() the scratch
 // registers of the head-bone and ResetStatics code are one turn behind (cam3).
+
+// declared here as Android's Camera.cpp declares it (its 4016-4017, with a TestMatrix PC has no copy of), though
+// AnimManagerData.h declares it too: the redeclaration numbers it again, ahead of gHCM and persistantLampPostPosBirdy
+// but after gHandShaker (hdr; see gHCM's notes)
+int32 ConvertPedNode2BoneTag(int32 nPedNode);
+
 // After every other function with statics, for its guard ($S)
 void CCam::Process_1rstPersonPedOnPC(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar,
                                      float SpeedVarDesired)
