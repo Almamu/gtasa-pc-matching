@@ -24,29 +24,35 @@ and rwh (#4105) all but batextur
 ([11-24-2252 (platform header)](2026-11-24-2252-a-renderware-struct-whose-dwarf-body-is-in-libgtasas-platform-header-goes-to-pcs-d3d9-twin-included-right-after-its-typedef-and-a-decl-file-in-a-cpp-sends-a-type-back-into-its-c.md)).
 ordz (#4101), rwh and ordy (#4106) left the game's rooms as they were, by their own cwprobe `--full` and by aud54's
 and aud55's on #4105 and #4106. ordf's #4108, merged after them, moved carctrl to -16..+27 and AEPedSpeech to
--8..+32, so carctrl has upward room again:
+-8..+32, so carctrl has upward room again. ordw's #4110 then moved carctrl to -16..+25, AEPoliceScanner to -3..+3,
+StencilShadows to -31..+1 and SurfaceTable to -31..+8 (crX cwprobe `--full` on its head 244fb9616, with #4108 in).
+ordc measured the same rooms with #4111 in too, on #4112's head d15584bb6:
 
-| unit (function) | room after #4095 | room after #4098 (RW: after #4103) |
-|---|---|---|
-| EventHandler 4c2610 | -31..+0 | -0..+32 (keeps to +54) |
-| train 6f8170 | -31..+0 | -8..+32 |
-| PedGroup 5f8180 | -5..+0 | -2..+3 |
-| ControllerConfig 52fe10 | -12..+0 | -1..+0 (then +5..+7) |
-| Stats 55a780 | -0..+1 | -0..+3 (scattered keeps above) |
-| carctrl 430050 | -0..+5 | -2..+0 (then +14..+61) |
-| AEPoliceScanner 4e6f60 | -1..+5 (own stream -8..+5) | -1..+5 |
-| Camera | -2..+10 | -9..+3 |
-| Camera's 518500, 51a740, 51b120, 51b850 | -5..+32, -2..+10, -12..+30, -7..+29 | -15..+30, -9..+3, -19..+23, -14..+22 |
-| StencilShadows 710d50 | -31..+3 | -31..+3 |
-| TaskAttack 6240b0 | -31..+5 | -31..+0 (+1, +2 differ) |
-| AEPedSpeech 4e4840 | -15..+32 | -20..+32 |
-| gangwars 443de0 | -31..+20 | -31..+10 |
-| shopping 49b6a0 | -10..+32 | -24..+32 |
-| Init_overlay 5bd830 | -27..+21 | -31..+12 |
-| SurfaceTable 55d0e0 | -31..+14 | -31..+10 |
-| TaskPolice 68dc60 | -31..+21 | -31..+15 |
-| RW (VC6) d3d9convrt 8001e0 | -31..+23 | -31..+22 (-31..+17 after #4099; -31..+20 after #4105) |
-| RW (VC6) batextur 7f3ea0, bamatrix 7f16c0, baclump 749f70 | -22..+8, -31..+2, -22..+1 | -9..+3, -16..+20, -10..+13 (after #4105: -9..+3, -18..+17, -9..+14) |
+| unit (function) | room after #4095 | room after #4098 (RW: after #4103) | after #4110 (RW: after #4105) |
+|---|---|---|---|
+| EventHandler 4c2610 | -31..+0 | -0..+32 (keeps to +54) | -0..+32 (keeps to +54) |
+| train 6f8170 | -31..+0 | -8..+32 | -8..+32 |
+| PedGroup 5f8180 | -5..+0 | -2..+3 | -2..+3 |
+| ControllerConfig 52fe10 | -12..+0 | -1..+0 (then +5..+7) | -1..+0 (then +5..+7) |
+| Stats 55a780 | -0..+1 | -0..+3 (scattered keeps above) | -0..+3 |
+| carctrl 430050 | -0..+5 | -2..+0 (then +14..+61) | -16..+25 (then +28..+44) |
+| AEPoliceScanner 4e6f60 | -1..+5 (own stream -8..+5) | -1..+5 | -3..+3 (then +23..+40) |
+| Camera | -2..+10 | -9..+3 | -9..+3 |
+| Camera's 518500, 51a740, 51b120, 51b850 | -5..+32, -2..+10, -12..+30, -7..+29 | -15..+30, -9..+3, -19..+23, -14..+22 | -15..+30, -9..+3, -19..+23, -14..+22 |
+| StencilShadows 710d50 | -31..+3 | -31..+3 | -31..+1 |
+| TaskAttack 6240b0 | -31..+5 | -31..+0 (+1, +2 differ) | -31..+0 (+1, +2 differ) |
+| AEPedSpeech 4e4840 | -15..+32 | -20..+32 | -8..+32 |
+| gangwars 443de0 | -31..+20 | -31..+10 | -31..+10 |
+| shopping 49b6a0 | -10..+32 | -24..+32 | -24..+32 |
+| Init_overlay 5bd830 | -27..+21 | -31..+12 | -31..+12 |
+| SurfaceTable 55d0e0 | -31..+14 | -31..+10 | -31..+8 |
+| TaskPolice 68dc60 | -31..+21 | -31..+15 | -31..+15 |
+| RW (VC6) d3d9convrt 8001e0 | -31..+23 | -31..+22 (-31..+17 after #4099; -31..+20 after #4105) | -31..+20 |
+| RW (VC6) batextur 7f3ea0, bamatrix 7f16c0, baclump 749f70 | -22..+8, -31..+2, -22..+1 | -9..+3, -16..+20, -10..+13 (after #4105: -9..+3, -18..+17, -9..+14) | -9..+3, -18..+17, -9..+14 |
+
+After #4110, the edges are the same as after #4098 except carctrl's: ControllerConfig and TaskAttack have no upward
+room, and Stats and EventHandler none downward. Next come PedGroup with 2 downward, AEPoliceScanner with 3 each way
+and Camera with 3 upward.
 
 After #4098, the one-sided edges are different. carctrl, ControllerConfig and TaskAttack have no upward room, and
 Stats and EventHandler none downward. Camera has 3 upward with gHCM at 16 of 51a740's 7..19, and every other unit has

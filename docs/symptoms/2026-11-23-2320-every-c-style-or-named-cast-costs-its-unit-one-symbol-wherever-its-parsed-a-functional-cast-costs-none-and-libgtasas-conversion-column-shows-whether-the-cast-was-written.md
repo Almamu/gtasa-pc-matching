@@ -69,7 +69,7 @@ cpy listed 1,086 casts in the 15 fragile units and classified the 157 that aren'
 cpy landed the backed `(float)nd` and took the tag off it. It paid for it by removing CHandShaker's `(int32)`: no
 Camera.cpp key lies between the two (gHandShaker is declared above both, and ArrestCamOne's `"BUSTED"` literal is below
 both), so Camera's keys don't move. It also removed train.cpp's three unbacked casts, all with the same bytes
-(Camera.cpp:4908, 4910, 5141; train.cpp:767, 1717, 1731 on main 4365b7fd8). crX's cwprobe kept every fragile
+(Camera.cpp:4908, 5234, 5391; train.cpp:767, 1717, 1731 on main 4365b7fd8). crX's cwprobe kept every fragile
 function at 0, and Camera's room stayed -12..+0.
 
 cpy left one lead, and it turned out the other way. General.h's int `GetRandomNumberInRange` had `return min +

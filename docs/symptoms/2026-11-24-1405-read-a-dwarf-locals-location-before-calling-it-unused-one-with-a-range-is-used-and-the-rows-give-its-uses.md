@@ -27,6 +27,6 @@ The other kinds keep their meaning:
 - A local with no location whose DIE comes after the formals is a plain unused local.
 - One whose DIE comes *before* the formals is a function-local static that clang removed (#3549,
   [11-20-0715](2026-11-20-0715-a-no-location-dwarf-variable-listed-before-the-parameters-is-a-function-local-static-whose-scope-the-dwarf-cant-show.md)),
-  such as `ProcessDWBustedCam1`'s `bustedDWFOV2target` (DIE line 7044, Camera.cpp:4083).
+  such as `ProcessDWBustedCam1`'s `bustedDWFOV2target` (DIE line 7044, Camera.cpp:2689).
 - The reverse doesn't hold: a missing location doesn't prove the local was never set (aud25, #3837), so read the
   rows for that too.

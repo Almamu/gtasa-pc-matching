@@ -24,7 +24,7 @@ Family: data
   (#4098) measured this on ProcessDWBustedCam1's `bustedDWFOV2`. Its DIE (the DWARF's 7043, no location) comes ahead of
   the parameters, so libGTASA's was a function-local static that clang removed, and Android has `static float
   bustedDWFOV2 = 100.0f;` read once by `FOV = bustedDWFOV2;`. PC stores 100.0f with no such static in its data, so
-  ours is `const float bustedDWFOV2 = 100.0f;`, read in the same place (Camera.cpp:4082, 4090). It's a plain form that
+  ours is `const float bustedDWFOV2 = 100.0f;`, read in the same place (Camera.cpp:2688, 2696). It's a plain form that
   a person would write, so it needs no tag (aud51, #4100). As a local between Camera.cpp's count keys, it was also
   one of #4098's two backed symbols
   ([11-24-1647 (split)](2026-11-24-1647-a-home-for-a-global-the-unit-defines-between-two-of-its-keys-moves-only-the-keys-ahead-of-the-definition-and-cwpredict-misprices-it.md)).

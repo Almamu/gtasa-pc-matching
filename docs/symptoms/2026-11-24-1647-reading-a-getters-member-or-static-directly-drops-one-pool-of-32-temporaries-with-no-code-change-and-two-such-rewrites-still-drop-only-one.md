@@ -34,7 +34,7 @@ it works only next to a pool's edge. Before counting on it, run the pool kit's `
 
 The locals' peak there comes just before the late pass. It holds the 10 FindLinkPointer calls' by-value
 `CLinkAddress` parameter with its split member, 2 symbols per call. `SetMoveSpeed(CVector(0.0f, 0.0f, 0.0f))` holds
-6 per statement (carctrl.cpp:9069, 9080). These are the inliner's kept parameters: a member read the callee reads
+6 per statement (carctrl.cpp:2125, 2136). These are the inliner's kept parameters: a member read the callee reads
 twice isn't replaced by its argument, so it stays live
 ([11-15-0217](2026-11-15-0217-what-an-inlined-call-holds-in-the-locals-class.md)). The readable cuts to the locals
 change the code:
@@ -42,7 +42,7 @@ change the code:
 - the unused `Result` gives -2 with no change, but Android has it;
 - the two zero speeds as three `m_vecMoveSpeed` member stores give -12, with 0x4ff bytes off;
 - CalcCurvePoint's four links written out as `ThePaths.pLinks[...GetRegion()][...GetIndex()]`, the form
-  carctrl.cpp:6578 uses, give -8, with 0x514 bytes off. With FindLinkPointer's body written out, C2 shares the link's
+  carctrl.cpp:786 uses, give -8, with 0x514 bytes off. With FindLinkPointer's body written out, C2 shares the link's
   address and index with the statements round it, which changes code as well as numbers.
 
 Together with one direct read these reach the window (seed tv1021, link2 tv1034), but 976 bytes off, so #2730 stays.

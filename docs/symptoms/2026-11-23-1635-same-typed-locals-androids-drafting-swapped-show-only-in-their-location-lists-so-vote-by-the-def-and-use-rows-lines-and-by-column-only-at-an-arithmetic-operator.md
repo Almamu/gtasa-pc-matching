@@ -119,7 +119,7 @@ the `vdiv.f32 s0` result on 17314:28 that `vmov r1, s0` passes to RwCameraSetNea
 only [+0x2b2,+0x2c4) D1. That range starts after its product on 17271:56, covers the 17302:8 compare, and ends at
 17304, where `vorr d1, d0, d0` overwrites d1. Row 17312:16 is `nearestDist *=` at three tabs, and `furthestClip *=`
 would put the operator at :17. The rows go from the clamp (17308) straight to the `*=` (17312), with no line for
-`furthestClip = nearestDist;`. So the tail now rounds `nearestDist` and that copy is gone (Camera.cpp:5191-5195). A
+`furthestClip = nearestDist;`. So the tail now rounds `nearestDist` and that copy is gone (Camera.cpp:5441-5445). A
 tab-indented splice of the exact landed text gives 1064/1064 bytes, `furthestClip`'s list exactly and `nearestDist`'s
 tail exactly. The old text gave `furthestClip` three ranges and `nearestDist` no tail, and cl 13 gives the same bytes
 for both.
@@ -168,7 +168,7 @@ carctrl's fragile function at 0. The parameter rules from the same scan are in
 cross between libGTASA and an exact splice of ours. Each landed with the same bytes:
 
 - `nTop`/`nBottom` in six more functions with FindAngleToWeave's cell clamps: `CCarCtrl::ScanForPedDanger` (42ce40,
-  carctrl.cpp:4688-4703) and `FindMaximumSpeedForThisCarInTraffic` (434400), `CGlass::HasGlassBeenShatteredAtCoors`
+  carctrl.cpp:2309-2324) and `FindMaximumSpeedForThisCarInTraffic` (434400), `CGlass::HasGlassBeenShatteredAtCoors`
   (71cb70), `MarkSurroundingEntitiesForCollisionWithTrain` (6f6640), `CPed::DeadPedMakesTyresBloody` (6b4200) and
   `CAutomobile::RcbanditCheckHitWheels` (6b45e0). Only the uses swap; the declaration line stays.
 - **A crossed pair can need its declaration renamed too.** `CCollision::ProcessVerticalLineTriangle` (4147e0) has

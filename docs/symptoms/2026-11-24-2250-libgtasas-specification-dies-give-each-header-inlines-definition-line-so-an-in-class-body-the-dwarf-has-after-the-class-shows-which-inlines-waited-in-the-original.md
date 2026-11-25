@@ -48,17 +48,23 @@ aud55 audited #4106 (no PR) and got the same lines, with 22 specification DIEs f
 281 in 93 objects. It found one older comment wrong. Placeable.h:94-96 says the large script handlers and
 `CTaskUtilityLineUpPedWithCar::ProcessPed` call the copy at 439a80 and the other callers inline it. In the exe, 24
 calls go to 439a80, from the cheats, the pickups, the script handlers, the vehicles' Teleports and more. Only
-`CRoadBlocks::GenerateRoadBlockPedsForCar` (461170) inlines it. The fix is comment-only and waits for whoever holds
-Placeable.h's #3750 claim. aud55 also found that Placeable.h:37-38's note, from an older change, treats
+`CRoadBlocks::GenerateRoadBlockPedsForCar` (461170) inlines it. ordw folded aud55's corrected text into #4110
+(Placeable.h:94-96; how to check such a claim is in [2353 (direct
+calls)](2026-11-24-2353-check-a-comments-callers-inline-it-claim-with-a-scan-of-the-exes-direct-calls-to-the-copy.md)).
+aud55 also found that Placeable.h:37-38's note, from an older change, treats
 CSimpleTransform's and CPlaceable's GetReverseHeading as body-less DWARF declarations, citing the DWARF's line 28.
 libGTASA declares CSimpleTransform's at 27 and defines it in the class, and defines CPlaceable's at 168, so both had
-bodies in the original.
+bodies in the original. #4110 corrected the line to 27; ours still declares both without a body, as nothing calls
+them.
 
 The same check works the other way. In libGTASA's matrix.h, `CMatrix::Translate(const CVector &)` has no definition
 line, so it's in the class. `Translate(float, float, float)` is defined after the class at 242, and so are
 `Scale(float)` at 203, `Scale(float, float, float)` at 213 and `operator*=` at 234. So in the original,
 `CQuadBike::PreRender`, which calls `Translate(const CVector &)`, waits: it comes out in the held pass after ProcessAI.
-Ours defines `Translate(float, float, float)` in the class ahead of it (matrix.h:106-112), so PreRender is in place.
-matrix.h is in the precompiled header, and the move would cost about 4 symbols in every unit, so it's a lead and wasn't
-tried. What a move like that costs, and what it can do to units that relied on the old body, is in [11-24-2250
+Ours defined `Translate(float, float, float)` in the class ahead of it, so PreRender was in place. matrix.h is in the
+precompiled header, and the move costs 4 symbols in every unit, so doc48 left it as a lead. ordw (#4110) took it,
+paid with AnimManager.h's and ModelInfo.h's moves: `Translate(float, float, float)` is now declared in the class and
+defined after it (matrix.h:107, 145-150), and QuadBike.cpp has nothing out of place. #4110 did the same for four more
+headers, from a table of every header inline's definition line ([2353 (DWARF
+table)](2026-11-24-2353-libgtasas-dwarf-definition-lines-for-every-header-inline-find-the-headers-where-a-caller-waits-in-one-build-and-not-the-other.md)). What a move like that costs, and what it can do to units that relied on the old body, is in [11-24-2250
 (cost)](2026-11-24-2250-moving-an-in-class-inline-body-after-its-class-costs-one-symbol-plus-one-per-parameter-in-every-reader-and-can-make-a-unit-that-relied-on-its-il-start-waiting.md).

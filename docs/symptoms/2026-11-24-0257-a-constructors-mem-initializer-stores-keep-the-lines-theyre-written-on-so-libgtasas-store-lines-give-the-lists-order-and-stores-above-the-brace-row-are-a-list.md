@@ -25,7 +25,7 @@ below was re-read:
   bit-fields included.
 - **A body store at the list's end.** `CTaskComplexAvoidEntity::CTaskComplexAvoidEntity` has its stores on 4060 to 4065
   and `{` on 4066. The last line, 4065:3, is the store our body made, `m_bDoingIK = false;`, so it joined the list as
-  the last entry (TaskGoTo.cpp:2536-2543).
+  the last entry (TaskGoTo.cpp:2525-2532).
 
 Entries with no row of their own, because their stores merged or there are none, take the list's free lines in our
 existing order. Their order isn't evidenced either way. A list whose rows fall outside the lines just above the `{`, or

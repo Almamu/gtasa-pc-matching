@@ -104,7 +104,7 @@ A join is backed once a script checks the continuation columns
 ([11-16-0051](2026-11-16-0051-a-wrapped-statements-continuation-row-pins-its-brackets.md)). Two `wrap`-only joins
 fit and landed as `if (a &&` / `b)`, same bytes: CStoredCar::RestoreCar (447e40, garages.cpp:546-547; 4433 [7 18 24]
 is ours -1 for `if(`, with `&&` at 24, and the continuation 4434 [6] is ours) and CPopulation::ManageDummy (616000,
-Population.cpp:1137; 539 [5 31], continuation 541 [3], with a line between in the original). Four other joins fit no
+Population.cpp:323-324; 539 [5 31], continuation 541 [3], with a line between in the original). Four other joins fit no
 wrap of ours.
 
 `||` against `if (a) X else if (b) X` never lands. and2 spliced 21 of 26 sites as an `else if`, a `} else if` and two

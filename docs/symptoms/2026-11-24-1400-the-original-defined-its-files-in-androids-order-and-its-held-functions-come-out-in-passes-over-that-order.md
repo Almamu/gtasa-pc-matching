@@ -53,11 +53,18 @@ only two callers of `CModelInfo::GetColModel(int)`. Something on that path (Mode
 ColModel.h's GetBoundBoxMin) waited in the original's unit, though our headers have Android's order there.
 CEventPotentialWalkIntoFire::AffectsPed, in the original's second, comes out in our first.
 
+**Found since:** the wait was ModelInfo.h's (ordw, #4110). libGTASA's DWARF has `CModelInfo::GetColModel(int)` in
+the class (ModelInfo.h:82) and the `GetModelInfo(int)` it calls after the class (110), so GetColModel(int) and every
+caller waited in the original. Ours had it the other way round. With libGTASA's layout, Events.cpp went from 8 to 6
+out of place before any reorder, and the same move put callers in place in about a dozen more units
+([2353 (DWARF table)](2026-11-24-2353-libgtasas-dwarf-definition-lines-for-every-header-inline-find-the-headers-where-a-caller-waits-in-one-build-and-not-the-other.md)).
+
 **Since:** ordz (#4101) took `link7.py --compare` from 294 to 292 with two of Android's includes, and ordy (#4106)
 to 281 of 11810 in 93 objects by defining CPlaceable::SetOrientation where libGTASA's DWARF has it
 ([11-24-2250 (DWARF lines)](2026-11-24-2250-libgtasas-specification-dies-give-each-header-inlines-definition-line-so-an-in-class-body-the-dwarf-has-after-the-class-shows-which-inlines-waited-in-the-original.md)).
-ordf's include orders in carctrl.cpp and AEPedSpeechAudioEntity.cpp (#4108, merged as this was written) took it to
-278.
+ordf's include orders in carctrl.cpp and AEPedSpeechAudioEntity.cpp (#4108) took it to 278. ordw's five header moves
+toward libGTASA's DWARF definition lines, with reorder.py on the units they change (#4110), took it to 215 of 11810 in
+83 objects, and ordc's Camera.cpp order (#4112, 29 to 20) to 206.
 
 **Try:** for a held function that calls nothing that waits, list Android's definitions with each one's PC address. If
 the original's order is Android's in passes, define the file in Android's order (reorder.py tries it) and look for

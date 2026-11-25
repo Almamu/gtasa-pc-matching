@@ -1962,44 +1962,6 @@ float CTaskGangHassleVehicle::GetTargetHeading(CPed *pPed)
     return heading;
 }
 
-// The hassle slots round the vehicle (m_posId): 0 left front, 1 right front, 2 left rear, 3 right rear, 4 behind,
-// 5 in front, each m_bbOffset clear of the bounding box.
-void CTaskGangHassleVehicle::CalcTargetOffset()
-{
-    m_entityOffset.x = m_entityOffset.y = m_entityOffset.z = 0.0f;
-    CVector forward(0.0f, 1.0f, 0.0f);
-    CVector right(1.0f, 0.0f, 0.0f);
-
-    CColModel *colModel = &CModelInfo::GetColModel(m_pVehicle->GetModelIndex());
-    CVector bBoxMin = colModel->GetBoundBox().m_vecMin;
-    CVector bBoxMax = colModel->GetBoundBox().m_vecMax;
-
-    if (m_posId == 0)
-    {
-        m_entityOffset.x += bBoxMin.x - m_bbOffset;
-        m_entityOffset.y += bBoxMax.y * 0.5f;
-    }
-    else if (m_posId == 1)
-    {
-        m_entityOffset.x += bBoxMax.x + m_bbOffset;
-        m_entityOffset.y += bBoxMax.y * 0.5f;
-    }
-    else if (m_posId == 2)
-    {
-        m_entityOffset.x += bBoxMin.x - m_bbOffset;
-        m_entityOffset.y += bBoxMin.y * 0.5f;
-    }
-    else if (m_posId == 3)
-    {
-        m_entityOffset.x += bBoxMax.x + m_bbOffset;
-        m_entityOffset.y += bBoxMin.y * 0.5f;
-    }
-    else if (m_posId == 4)
-        m_entityOffset.y += bBoxMin.y - m_bbOffset;
-    else if (m_posId == 5)
-        m_entityOffset.y += bBoxMax.y + m_bbOffset;
-}
-
 CTask *CTaskGangHassleVehicle::CreateFirstSubTask(CPed *pPed)
 {
     if (!m_pVehicle)
@@ -2263,6 +2225,44 @@ CTask *CTaskGangHassleVehicle::ControlSubTask(CPed *pPed)
     }
 
     return m_pSubTask;
+}
+
+// The hassle slots round the vehicle (m_posId): 0 left front, 1 right front, 2 left rear, 3 right rear, 4 behind,
+// 5 in front, each m_bbOffset clear of the bounding box.
+void CTaskGangHassleVehicle::CalcTargetOffset()
+{
+    m_entityOffset.x = m_entityOffset.y = m_entityOffset.z = 0.0f;
+    CVector forward(0.0f, 1.0f, 0.0f);
+    CVector right(1.0f, 0.0f, 0.0f);
+
+    CColModel *colModel = &CModelInfo::GetColModel(m_pVehicle->GetModelIndex());
+    CVector bBoxMin = colModel->GetBoundBox().m_vecMin;
+    CVector bBoxMax = colModel->GetBoundBox().m_vecMax;
+
+    if (m_posId == 0)
+    {
+        m_entityOffset.x += bBoxMin.x - m_bbOffset;
+        m_entityOffset.y += bBoxMax.y * 0.5f;
+    }
+    else if (m_posId == 1)
+    {
+        m_entityOffset.x += bBoxMax.x + m_bbOffset;
+        m_entityOffset.y += bBoxMax.y * 0.5f;
+    }
+    else if (m_posId == 2)
+    {
+        m_entityOffset.x += bBoxMin.x - m_bbOffset;
+        m_entityOffset.y += bBoxMin.y * 0.5f;
+    }
+    else if (m_posId == 3)
+    {
+        m_entityOffset.x += bBoxMax.x + m_bbOffset;
+        m_entityOffset.y += bBoxMin.y * 0.5f;
+    }
+    else if (m_posId == 4)
+        m_entityOffset.y += bBoxMin.y - m_bbOffset;
+    else if (m_posId == 5)
+        m_entityOffset.y += bBoxMax.y + m_bbOffset;
 }
 
 ///////////////////////////////////////////////////////////////////////////////
