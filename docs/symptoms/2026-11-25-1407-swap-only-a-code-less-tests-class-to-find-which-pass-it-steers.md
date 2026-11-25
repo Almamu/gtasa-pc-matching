@@ -39,5 +39,6 @@ held:
 
 The swapped spellings are probes, not payments: an `if (0)` block is dead code too. What the swap tells you is which
 readable thing to look for, and which to stop looking for: a branch that dominates the site, an earlier direct read,
-enough value-numbered nodes to cross a wrap (721 at #2740), or an edge walked first. cfa's `vv.py` runs one variant through try-func and
-restores the file (`~/.cache/gtasa-pc/fm/cfa/kit/`, variants in `fm/cfa/v/`, runs in `fm/cfa/runs/`).
+enough value-numbered nodes to cross a wrap (721 at #2740), or an edge walked first. cfa's `vv.py` runs one variant
+through try-func and restores the file (`~/.cache/gtasa-pc/fm/cfa/kit/`, variants in `fm/cfa/v/`, runs in
+`fm/cfa/runs/`).

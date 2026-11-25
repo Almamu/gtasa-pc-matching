@@ -9,7 +9,7 @@ inlines is now kept out of line, though the site's own `if`s are unchanged.
 **Try:** count the loop's exits. In cl 13's raw-IL block frequencies (the `freq block` lines,
 [cl 13's inliner weights](../decompiling.md#cl-13s-inliner-weights)) a loop header runs ten times its entry, and the
 one unit of flow that leaves is divided equally among the exit edges. So more exits leave more flow in the body (cfb,
-2026-11-25, #4129, open). In CReplay::PlayBackThisFrameInterpolation (45f380, #2781), with the self-compare head the
+2026-11-25, #4129). In CReplay::PlayBackThisFrameInterpolation (45f380, #2781), with the self-compare head the
 loop has three exits (the folded test, the 8 test and case 0's `return true`): the header is 10.1, each exit 1/3, the
 switch block 4.667 and case 17's Extract site 0.11667. With a used flag (case 0 sets it and breaks, and
 `if (bFinished) return true;` follows the loop) it has two: the header 10.0, each exit 1/2, the switch 4.5 and the

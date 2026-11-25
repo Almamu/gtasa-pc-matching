@@ -31,10 +31,10 @@ logging C2, no PR; scratch tests `~/.cache/gtasa-pc/fm/cfa/t/l1.cpp` to `l7.cpp`
   late layout pass and cross-jumping all run on the reordered list. A class-T jump is retargeted before the relink
   (`retarget known`), so only the threaded edge counts.
 - **Late temporaries.** Class L is gone before the value-numbering walk and makes no `commute` line. A class-V body
-  reaches it, so every node in it takes a `tv` number. In l7.cpp the later sums use `tv128`/`129`/`142` with no test, with
-  `if (1) { S1 }` and with a dead `if (0) {...}` ahead, `tv161`/`162`/`175` with `bool t = true; if (t) { S1 }`, and
-  `tv169`/`170`/`178` with a dead `bool d = false; if (d) {...}` ahead. So a class-V wrapper moves the late temporaries
-  even round live code, here by a whole pool (+33).
+  reaches it, so every node in it takes a `tv` number. In l7.cpp the later sums use `tv128`/`129`/`142` with no test,
+  with `if (1) { S1 }` and with a dead `if (0) {...}` ahead, `tv161`/`162`/`175` with `bool t = true; if (t) { S1 }`,
+  and `tv169`/`170`/`178` with a dead `bool d = false; if (d) {...}` ahead. So a class-V wrapper moves the late
+  temporaries even round live code, here by a whole pool (+33).
 - **Register priority:** none of them
   ([11-25-1407](2026-11-25-1407-no-code-less-test-changes-register-priority-a-blocks-colouring-weight-is-1-shifted-by-its-loop-depth-not-the-inliners-frequency.md)).
 - `freq block=` numbers and the front end's `$L` labels count every class's raw blocks, so any code-less test

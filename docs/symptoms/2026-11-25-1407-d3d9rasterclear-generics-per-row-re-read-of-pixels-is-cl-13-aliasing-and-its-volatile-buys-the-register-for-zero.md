@@ -8,7 +8,8 @@ driver code. D3D9RasterClearGeneric (4caea0, #2726) reads `pixels` through a vol
 is under src/Game/, and build.py compiles only paths with a `RenderWare` component with VC6
 ([the compilers](../decompiling.md#compiler)), so it's cl 13's. And the per-row read isn't what the volatile does.
 
-**Try:** check the compiler first, then what the volatile changes. vcv (2026-11-25, d042e0c29, try-func on the whole file) found:
+**Try:** check the compiler first, then what the volatile changes. vcv (2026-11-25, d042e0c29, try-func on the
+whole file) found:
 
 - The per-row re-read of `pixels` (`[esp+28h]` each row) is natural aliasing. `pixels`' address goes to the lock call,
   so it escapes, and the rows store through `RwUInt32 *`, `RwUInt16 *` and `RwUInt8 *` pointers that may point at it.

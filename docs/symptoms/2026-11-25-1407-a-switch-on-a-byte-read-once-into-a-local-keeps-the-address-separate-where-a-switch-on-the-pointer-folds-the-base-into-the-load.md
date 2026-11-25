@@ -9,7 +9,7 @@ three times (in the loop test, for the pointer and in the switch) matched, and w
 
 **Try:** read the type once into a local in the loop test, compute the pointer separately, and switch on the local:
 `uint8 Type; while (... (Type = buf[off]) != 8) { pPacket = &buf[off]; switch (Type) ...`. That gives the original's
-four instructions exactly, the same as the three reads (cfb, 2026-11-25, #4129, open, with the same bytes and every
+four instructions exactly, the same as the three reads (cfb, 2026-11-25, #4129, with the same bytes and every
 gate green). What doesn't:
 
 - a switch on `*pPacket`, with pPacket computed after the test, or `pPacket[0]`, or `buf + off`: 2528 bytes off

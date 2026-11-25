@@ -3,8 +3,8 @@
 Family: floats
 
 **Symptom:** a statement with no effect (`CModelInfo::GetModelInfo(i);` in CMenuManager::PrintMap, 575130,
-Frontend.cpp:1663-1668, #2970) is tagged as a numbering probe, "for the test's and the CRect's last `$T`s", and the hunt for
-a stand-in is a hunt for the same count.
+Frontend.cpp:1663-1668, #2970) is tagged as a numbering probe, "for the test's and the CRect's last `$T`s", and the
+hunt for a stand-in is a hunt for the same count.
 
 **Try:** check that it is a count before pricing one. c2b (2026-11-25, no PR, pool hooks on the logging C2) found that
 with and without the probe the early count (1024), the locals (336), every pool and every commute `tv` are identical.
