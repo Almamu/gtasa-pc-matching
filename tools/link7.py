@@ -3,7 +3,7 @@
 the original (ROADMAP.md, Phase 2; docs/decompiling.md#linking-with-link-70).
 
 usage: link7.py [--objects] [--emulate-order [--emulate-copies]] [--order-file] [--compare]
-       link7.py --matching [--objects]
+       link7.py --matching [--objects] [--compiled DIR [--only-link | --only-passes]]
        link7.py --nonmatching [--objects] [--check] [--compiled DIR]
 
 It's a measurement, not a build: run tools/build.py first (it has to end in `matches`), as this takes its objects and
@@ -59,6 +59,13 @@ over the rest), held to config/gta_sa_patched.sha256. build.py's two builds plac
 links once for both), so LINK's one link serves both too. It prints `matches` and exits 0 only if both are; otherwise
 it says where each differs (build.py's compare) or which pass refused the link, and exits 1. Until the function order
 (#3750) and the rest of #3736 are in the sources, it doesn't match.
+
+--matching --compiled DIR is VS.NET 2002's matching link (ide/vs2002/, #3739): its game and renderware projects have
+compiled src/ into DIR without NONMATCHING, as build.py's matching build compiles it, and this links those objects in
+the place of build.py's (found as for --nonmatching --compiled, below), with everything else as --matching. With
+--only-link it stops after the link (the IDE's link step), and with --only-passes it runs only postlink.py's passes
+and the comparison on the link that's there (its post-build step), the SecuROM pass sizing cl's code from DIR's
+objects.
 
 build.py --link7 (off by default) links with this in ld's place: it writes its script as ever but runs no ld, and
 link() takes the layout from the script (script_reference) instead of ld's map: the objects' order, the library members
@@ -964,7 +971,8 @@ def placed_aliases(inputs, weak):
 def nonmatching_objects(compiled=None):
     """cl's objects as build.py --nonmatching compiles them: every file of src/ with a function or data placed, with
     NONMATCHING defined where it has anything not matching (build.draft_compile), by the stem the reference link's
-    objects are named by. With compiled, a folder's objects instead (compiled_objects)."""
+    objects are named by. With compiled, a folder's objects instead (compiled_objects), for either link: the files
+    the matching build places are among those the non-matching build places."""
     placed = build.read_placed(True)
     rows_of = collections.defaultdict(list)
     for row in placed.values():
@@ -1015,7 +1023,7 @@ def link(emulate=False, order_file=False, nonmatching=False, loose=False, compil
         sys.exit(f"{os.path.relpath(MSOBJ, ROOT)} is missing, which LINK's /DEBUG needs: run tools/extract-deps.sh again, "
                  "or unzip a deps zip that has it")
     os.makedirs(OUT, exist_ok=True)
-    compiled = nonmatching_objects(compiled_folder) if nonmatching else None
+    compiled = nonmatching_objects(compiled_folder) if nonmatching or compiled_folder else None
     # reference: what reference_map gives, from elsewhere (script_reference, for build.py --link7)
     contributions, symbols, by_address = reference or reference_map()
     objects = object_order(contributions)
@@ -1873,9 +1881,10 @@ def check_nonmatching():
     return not ours and not conflicting and not orphans
 
 
-def check_matching():
+def check_matching(folders=(build.SRC_OBJ,)):
     """--matching: postlink.py's passes over LINK's link of the real objects, as build.py's main runs them over ld's,
-    for both exes, each held to its sha256. Whether both match."""
+    for both exes, each held to its sha256. Whether both match. folders: where the SecuROM pass finds the objects LINK
+    linked, to size their code (build.py's, or an IDE's with --compiled)."""
     import postlink
     import securom
 
@@ -1893,7 +1902,7 @@ def check_matching():
                                               patched_rewritten)):
         try:
             # folders: where link_layout finds the objects of the functions the SecuROM pass rewrites, as --compare
-            failed = postlink.run(OUTPUT, OUTPUT[:-4] + ".map", output, passes, compact, folders=[build.SRC_OBJ])
+            failed = postlink.run(OUTPUT, OUTPUT[:-4] + ".map", output, passes, compact, folders=list(folders))
         except SystemExit as e:
             print(f"postlink.py refused LINK's link for {os.path.relpath(output, ROOT)}: {e.code}")
             matches = False
@@ -1910,14 +1919,16 @@ def check_matching():
 def main():
     if not os.path.exists(MAP) or os.path.exists(build.DOESNT_MATCH):
         sys.exit("run tools/build.py first: this links its objects, and it has to match")
+    compiled = None
+    if "--compiled" in sys.argv:
+        at = sys.argv.index("--compiled") + 1
+        if at == len(sys.argv) or "--check" in sys.argv:
+            sys.exit("--compiled takes a folder, and --check compares build.py's own objects, not those")
+        if "--nonmatching" not in sys.argv and "--matching" not in sys.argv:
+            sys.exit("--compiled goes with --nonmatching or --matching")
+        # as an IDE gives it, with backslashes, from the root
+        compiled = os.path.join(ROOT, *sys.argv[at].replace("\\", "/").split("/"))
     if "--nonmatching" in sys.argv:
-        compiled = None
-        if "--compiled" in sys.argv:
-            at = sys.argv.index("--compiled") + 1
-            if at == len(sys.argv) or "--check" in sys.argv:
-                sys.exit("--compiled takes a folder, and --check compares build.py's own objects, not those")
-            # as an IDE gives it, with backslashes, from the root
-            compiled = os.path.join(ROOT, *sys.argv[at].replace("\\", "/").split("/"))
         link(nonmatching=True, loose="--objects" in sys.argv, compiled_folder=compiled)
         if "--check" in sys.argv and not check_nonmatching():
             sys.exit(1)
@@ -1925,8 +1936,19 @@ def main():
     if "--matching" in sys.argv:
         if any(flag in sys.argv for flag in ("--emulate-order", "--emulate-copies", "--order-file", "--compare")):
             sys.exit("--matching links the real objects as they are: it takes none of the measurement's flags")
-        link(loose="--objects" in sys.argv)
-        if not check_matching():
+        only_link, only_passes = "--only-link" in sys.argv, "--only-passes" in sys.argv
+        if (only_link or only_passes) and not compiled or only_link and only_passes:
+            sys.exit("--only-link and --only-passes are --matching --compiled's two steps, one at a time")
+        if not only_passes:
+            link(loose="--objects" in sys.argv, compiled_folder=compiled)
+        if only_link:
+            return
+        if not os.path.exists(OUTPUT):
+            sys.exit(f"{os.path.relpath(OUTPUT, ROOT)} is missing: link it first (--only-link)")
+        # an IDE's objects are in a folder per project below DIR
+        folders = [build.SRC_OBJ] if not compiled else sorted(
+            {here for here, _, names in os.walk(compiled) if any(name.lower().endswith(".obj") for name in names)})
+        if not check_matching(folders):
             print("doesn't match")
             sys.exit(1)
         print("matches")

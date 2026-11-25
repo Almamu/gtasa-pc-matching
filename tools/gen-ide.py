@@ -14,18 +14,23 @@ Build, Rebuild and Clean run ide/ide.cmd, which runs tools/ide.py. All have a Ma
 - ide/vs2002/: VS.NET 2002's native solution (#3739), formats 7.00 as its installer's samples and wizards have them:
   gtasa.sln, game.vcproj (a static library VS.NET 2002's cl 13 compiles with build.py's flags and precompiled
   header, made by event.cpp for C++ and by precompiled_c.c, which it writes too, for C), renderware.vcproj (a Utility project, VC6
-  from deps/ as a custom build step per file) and gtasa.vcproj (a Makefile project: link7.py links their objects in
-  NonMatching; Matching is the matching build for now, #3736).
+  from deps/ as a custom build step per file) and gtasa.vcproj, which links their objects with LINK 7.0 by link7.py:
+  NonMatching's, and in MatchingLink7 the matching link and postlink.py's passes as its custom build and post-build
+  steps. Matching is build.py's build until build.LINK7_BY_DEFAULT is True, and MatchingLink7 is Matching then
+  (#3736): the solution's configurations follow that constant, and it's written again when it changes.
 
 Run it again whenever a file of src/ is added, removed or renamed, and commit what changes. --check writes nothing and
-exits 1 if any of them isn't what it would write. The output only depends on the file list, as the GUIDs are made
-from fixed names, so it's the same on any machine.
+exits 1 if any of them isn't what it would write. The output only depends on the file list and
+build.LINK7_BY_DEFAULT, as the GUIDs are made from fixed names, so it's the same on any machine.
 """
 import os
 import subprocess
 import sys
 import uuid
 from xml.sax.saxutils import escape
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import build  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 IDE = os.path.join(ROOT, "ide")
@@ -266,7 +271,22 @@ def filters(paths, folder_name):
 VS2002 = "vs2002"
 # where VS.NET 2002's compiles go, below build/: an object per file, by the file's name in game/ (cl's default,
 # $(IntDir)/$(InputName).obj: no two game files share a name) and by build.py's stem in renderware/ (two stdkey.c)
-VS2002_OUTPUT = r"build\ide\vs2002\NonMatching"
+VS2002_OUTPUTS = {"Matching": r"build\ide\vs2002\Matching", "NonMatching": r"build\ide\vs2002\NonMatching"}
+# the solution's configuration that is VS.NET 2002's matching build (#3739): game and renderware compiled without
+# NONMATCHING, as build.py's matching build compiles them, LINK 7.0's link of their objects as link7.py --matching
+# links build.py's (ide.py link: link7.py --matching --compiled), and postlink.py's passes as the post-build step
+# (ide.py postlink: link7.py --matching --compiled --only-passes). It's Matching once build.py links with LINK 7.0
+# (build.LINK7_BY_DEFAULT, #3736); until then Matching is build.py's build with GNU ld, as in the NMake projects, and
+# this is a configuration of its own. The link isn't a VCLinkerTool: VS.NET 2002 gives LINK its options in a
+# response file of its own, LINK 7.0 reads no response file named in another (LNK1181), and what LINK is given
+# (asm/'s objects, the weak externals, in the original's order) changes as functions match, which a project file
+# that only follows the file list can't have
+NATIVE_MATCHING = "Matching" if build.LINK7_BY_DEFAULT else "MatchingLink7"
+VS2002_CONFIGURATIONS = ["Matching", "NonMatching"] if build.LINK7_BY_DEFAULT else ["Matching", NATIVE_MATCHING,
+                                                                                    "NonMatching"]
+# what the native matching link's custom build step names as its output: nothing writes it, so that VS.NET 2002 runs
+# the step at every build (LINK's inputs are more than the projects' objects: asm/, config/, the libraries)
+ALWAYS_LINKS = r"$(IntDir)\links-every-build"
 # the projects' folder from the root and back, for the settings VS.NET 2002 gives cl, which it runs in the project's
 # folder
 FROM_VS2002 = UP
@@ -334,9 +354,10 @@ def vs2002_project(name, project_guid, keyword, configurations, files, depth_of_
     return "\r\n".join(out)
 
 
-def filtered(paths, prefix, per_file):
+def filtered(paths, prefix, per_file, configurations):
     """A writer (out, depth) of the Files element's filters, a folder each below prefix, and each file with what
-    per_file gives it: a list of FileConfiguration elements as (attributes, tools)."""
+    per_file(path, configuration) gives it in each of the configurations: a list of FileConfiguration elements as
+    (attributes, tools)."""
     def folder(out, depth, here_prefix, items):
         here = [parts for parts in items if len(parts) == 1]
         below = {}
@@ -349,15 +370,16 @@ def filtered(paths, prefix, per_file):
         for parts in here:
             path = here_prefix + parts[0]
 
-            def configurations(d, path=path):
-                for attributes, tools in per_file(path):
-                    def these(dd, tools=tools):
-                        for tool, settings in tools:
-                            element(out, dd, "Tool", [("Name", tool)] + settings)
+            def file_configurations(d, path=path):
+                for configuration in configurations:
+                    for attributes, tools in per_file(path, configuration):
+                        def these(dd, tools=tools):
+                            for tool, settings in tools:
+                                element(out, dd, "Tool", [("Name", tool)] + settings)
 
-                    element(out, d, "FileConfiguration", [("Name", "NonMatching|Win32")] + attributes, these)
+                        element(out, d, "FileConfiguration", [("Name", f"{configuration}|Win32")] + attributes, these)
 
-            element(out, depth, "File", [("RelativePath", relative_vs2002(path))], configurations, close=True)
+            element(out, depth, "File", [("RelativePath", relative_vs2002(path))], file_configurations, close=True)
 
     return lambda out, depth: folder(out, depth, prefix, [path[len(prefix):].split("\\") for path in paths])
 
@@ -374,41 +396,48 @@ def stem(path):
 
 def vs2002(paths):
     """ide/vs2002/: the solution, the game's static library (cl 13), RenderWare's objects (VC6, a custom build step a
-    file) and gtasa, the Makefile project that links them (ide.py, link7.py) and runs the Matching build."""
+    file) and gtasa, which links them (ide.py, link7.py) and, until LINK 7.0 is build.py's link, runs build.py."""
     written = {}
     game_paths = [p for p in paths if p.startswith("src\\") and not p.startswith("src\\RenderWare\\")]
     rw_paths = [p for p in paths if p.startswith("src\\RenderWare\\")]
     includes = ";".join(FROM_VS2002 + p for p in VS2002_INCLUDES)
     guids = {name: guid(f"ide/vs2002/{name}.vcproj") for name in ("gtasa", "game", "renderware")}
+    # game's and renderware's configurations: the matching build's compiles and the non-matching build's
+    compiles = list(VS2002_OUTPUTS)
 
     # the game: cl 13 of VS.NET 2002 itself, a static library of every game file; link7.py takes the objects
     pch_units = [f"ide\\vs2002\\{unit}" for unit, _ in PCH_UNITS.values()]
     for unit in pch_units:
         written[f"vs2002/{unit.rsplit(BACKSLASH, 1)[1]}"] = PCH_UNIT_TEXT.format(through=PCH_THROUGH).replace("\n", "\r\n")
-    compiler = [
-        ("Optimization", "2"),  # /O2
-        ("AdditionalIncludeDirectories", includes),
-        ("IgnoreStandardIncludePath", "TRUE"),  # /X: deps/'s headers, in build.py's order
-        ("PreprocessorDefinitions", "NONMATCHING"),
-        ("ExceptionHandling", "TRUE"),  # /GX
-        ("RuntimeLibrary", "0"),  # /MT
-        ("DefaultCharIsUnsigned", "TRUE"),  # /J
-        ("EnableFunctionLevelLinking", "TRUE"),  # /Gy
-        ("UsePrecompiledHeader", "3"),  # /Yu
-        ("PrecompiledHeaderThrough", PCH_THROUGH),
-        ("PrecompiledHeaderFile", "$(IntDir)/" + PCH_CREATOR[1]),
-        ("ForcedIncludeFiles", PCH_THROUGH),  # /FI
-        ("SuppressStartupBanner", "TRUE"),  # /nologo
-        ("DebugInformationFormat", "0"),
-    ]
-    output = FROM_VS2002 + VS2002_OUTPUT
-    game_config = [("OutputDirectory", output), ("IntermediateDirectory", output + "\\game"), ("ConfigurationType", "4")]
-    game_tools = [("VCCLCompilerTool", compiler), ("VCCustomBuildTool", []),
-                  ("VCLibrarianTool", [("OutputFile", "$(OutDir)/game.lib"), ("SuppressStartupBanner", "TRUE")]),
-                  ("VCPostBuildEventTool", []), ("VCPreBuildEventTool", []), ("VCPreLinkEventTool", []),
-                  ("VCResourceCompilerTool", [])]
 
-    def game_file(path):
+    def compiler(configuration):
+        return [
+            ("Optimization", "2"),  # /O2
+            ("AdditionalIncludeDirectories", includes),
+            ("IgnoreStandardIncludePath", "TRUE"),  # /X: deps/'s headers, in build.py's order
+            *([("PreprocessorDefinitions", "NONMATCHING")] if configuration == "NonMatching" else []),
+            ("ExceptionHandling", "TRUE"),  # /GX
+            ("RuntimeLibrary", "0"),  # /MT
+            ("DefaultCharIsUnsigned", "TRUE"),  # /J
+            ("EnableFunctionLevelLinking", "TRUE"),  # /Gy
+            ("UsePrecompiledHeader", "3"),  # /Yu
+            ("PrecompiledHeaderThrough", PCH_THROUGH),
+            ("PrecompiledHeaderFile", "$(IntDir)/" + PCH_CREATOR[1]),
+            ("ForcedIncludeFiles", PCH_THROUGH),  # /FI
+            ("SuppressStartupBanner", "TRUE"),  # /nologo
+            ("DebugInformationFormat", "0"),
+        ]
+
+    def output(configuration):
+        return FROM_VS2002 + VS2002_OUTPUTS[configuration]
+
+    def game_tools(configuration):
+        return [("VCCLCompilerTool", compiler(configuration)), ("VCCustomBuildTool", []),
+                ("VCLibrarianTool", [("OutputFile", "$(OutDir)/game.lib"), ("SuppressStartupBanner", "TRUE")]),
+                ("VCPostBuildEventTool", []), ("VCPreBuildEventTool", []), ("VCPreLinkEventTool", []),
+                ("VCResourceCompilerTool", [])]
+
+    def game_file(path, configuration):
         lower = path.lower()
         creators = [(PCH_CREATOR[0], PCH_CREATOR[1])] + [(f"ide\\vs2002\\{unit}", pch) for unit, pch in PCH_UNITS.values()]
         for unit, pch in creators:
@@ -424,70 +453,87 @@ def vs2002(paths):
             return [([("ExcludedFromBuild", "TRUE")], [("VCResourceCompilerTool", [])])]
         return []
 
-    game_files = filtered(game_paths, "src\\Game\\", game_file)
-    pch_files = filtered(pch_units, "ide\\vs2002\\", game_file)
+    game_files = filtered(game_paths, "src\\Game\\", game_file, compiles)
+    pch_files = filtered(pch_units, "ide\\vs2002\\", game_file, compiles)
 
     def both(out, depth):
         element(out, depth, "Filter", [("Name", "Precompiled header")], lambda d: pch_files(out, d))
         game_files(out, depth)
 
-    text = vs2002_project("game", guids["game"], "Win32Proj",
-                          [("NonMatching", game_config, game_tools)], both)
-    written["vs2002/game.vcproj"] = text
+    game_configurations = [(c, [("OutputDirectory", output(c)), ("IntermediateDirectory", output(c) + "\\game"),
+                                ("ConfigurationType", "4")], game_tools(c)) for c in compiles]
+    written["vs2002/game.vcproj"] = vs2002_project("game", guids["game"], "Win32Proj", game_configurations, both)
 
     # RenderWare: VC6 SP5's cl from deps/, which VS.NET 2002 can't use as its own compiler, a custom build step a file
     # in a Utility project (ConfigurationType 10, as the installer's LocalizedHelloWorld/Resources sample has its
     # resgen steps), with build.py's flags; link7.py makes the archives
-    vc6 = (f'"{FROM_VS2002}{VC6_CL}" /nologo /c /O2 /Gy /GX /MT /G5 /Ob2 /DNONMATCHING /X '
-           + " ".join(f'/I"{FROM_VS2002}{p}"' for p in VS2002_INCLUDES))
+    def vc6(configuration):
+        return (f'"{FROM_VS2002}{VC6_CL}" /nologo /c /O2 /Gy /GX /MT /G5 /Ob2 '
+                + ("/DNONMATCHING " if configuration == "NonMatching" else "") + "/X "
+                + " ".join(f'/I"{FROM_VS2002}{p}"' for p in VS2002_INCLUDES))
 
-    def rw_file(path):
+    def rw_file(path, configuration):
         if not path.lower().endswith(".c"):
             return []
         obj = f"$(IntDir)\\{stem(path)}.obj"
         return [([], [("VCCustomBuildTool", [("Description", f"VC6 {path.rsplit(BACKSLASH, 1)[1]}"),
-                                              ("CommandLine", f'{vc6} /Fo"{obj}" "$(InputPath)"'),
+                                              ("CommandLine", f'{vc6(configuration)} /Fo"{obj}" "$(InputPath)"'),
                                               ("Outputs", obj)])])]
 
-    rw_config = [("OutputDirectory", output), ("IntermediateDirectory", output + "\\renderware"),
-                 ("ConfigurationType", "10")]
     rw_tools = [("VCCustomBuildTool", []), ("VCPostBuildEventTool", []), ("VCPreBuildEventTool", [])]
-    text = vs2002_project("renderware", guids["renderware"], "Win32Proj",
-                          [("NonMatching", rw_config, rw_tools)], filtered(rw_paths, "src\\RenderWare\\", rw_file))
-    written["vs2002/renderware.vcproj"] = text
+    rw_configurations = [(c, [("OutputDirectory", output(c)), ("IntermediateDirectory", output(c) + "\\renderware"),
+                              ("ConfigurationType", "10")], rw_tools) for c in compiles]
+    written["vs2002/renderware.vcproj"] = vs2002_project(
+        "renderware", guids["renderware"], "Win32Proj", rw_configurations,
+        filtered(rw_paths, "src\\RenderWare\\", rw_file, compiles))
 
-    # gtasa: the Makefile project of the two configurations. NonMatching links game's and renderware's objects with
-    # LINK 7.0 by link7.py; Matching is the matching build (build.py) until LINK 7.0 links it (#3736)
-    compiled = "--compiled " + VS2002_OUTPUT
+    # gtasa: what links game's and renderware's objects with LINK 7.0. NonMatching is a Makefile project of link7.py
+    # --nonmatching --compiled. NATIVE_MATCHING is a Utility project: the link as its custom build step, postlink.py's
+    # passes and the comparison as its post-build step. Matching, until it's NATIVE_MATCHING, is build.py (#3736)
+    def compiled(configuration):
+        return f" --compiled {VS2002_OUTPUTS[configuration]}"
 
-    def nmake(configuration):
-        extra = f" {compiled}" if configuration == "NonMatching" else ""
+    def nmake(configuration, extra=""):
         return [("VCNMakeTool", [("BuildCommandLine", command("build", configuration) + extra),
                                  ("ReBuildCommandLine", command("rebuild", configuration) + extra),
                                  ("CleanCommandLine", command("clean", configuration) + extra),
                                  ("Output", from_project(OUTPUTS[configuration]))])]
 
-    configurations = [(c, [("OutputDirectory", from_project("build")),
-                           ("IntermediateDirectory", from_project(f"build\\ide\\vs2002\\{c}\\gtasa")),
-                           ("ConfigurationType", "0")], nmake(c)) for c in CONFIGURATIONS]
-    written["vs2002/gtasa.vcproj"] = vs2002_project("gtasa", guids["gtasa"], "MakeFileProj", configurations,
-                                                    lambda out, depth: None)
+    def gtasa(configuration):
+        folder = [("OutputDirectory", from_project("build")),
+                  ("IntermediateDirectory", from_project(f"build\\ide\\vs2002\\{configuration}\\gtasa"))]
+        if configuration == "NonMatching":
+            return configuration, folder + [("ConfigurationType", "0")], nmake(configuration, compiled(configuration))
+        if configuration != NATIVE_MATCHING:
+            return configuration, folder + [("ConfigurationType", "0")], nmake(configuration)
+        link = [("Description", r"LINK 7.0 links build\link7\gta_sa.exe (tools\link7.py --matching --compiled)"),
+                ("CommandLine", command("link", "Matching") + compiled("Matching")), ("Outputs", ALWAYS_LINKS)]
+        passes = [("Description", "postlink.py's passes: build\\link7\\gta_sa_original.exe and gta_sa_patched.exe, "
+                                  "each held to its sha256"),
+                  ("CommandLine", command("postlink", "Matching") + compiled("Matching"))]
+        return configuration, folder + [("ConfigurationType", "10")], [
+            ("VCCustomBuildTool", link), ("VCPostBuildEventTool", passes), ("VCPreBuildEventTool", [])]
 
-    # the solution: Matching builds gtasa alone; NonMatching builds game and renderware first
+    written["vs2002/gtasa.vcproj"] = vs2002_project("gtasa", guids["gtasa"], "MakeFileProj",
+                                                    [gtasa(c) for c in VS2002_CONFIGURATIONS], lambda out, depth: None)
+
+    # the solution: NonMatching and NATIVE_MATCHING build game and renderware first, in their configurations; Matching,
+    # while it's build.py, builds gtasa alone
     lines = ["Microsoft Visual Studio Solution File, Format Version 7.00"]
     for name in ("gtasa", "game", "renderware"):
         lines += [f'Project("{VC_PROJECT}") = "{name}", "{name}.vcproj", "{guids[name]}"', "EndProject"]
     lines += ["Global", "\tGlobalSection(SolutionConfiguration) = preSolution"]
-    lines += [f"\t\tConfigName.{i} = {c}" for i, c in enumerate(CONFIGURATIONS)]
+    lines += [f"\t\tConfigName.{i} = {c}" for i, c in enumerate(VS2002_CONFIGURATIONS)]
     lines += ["\tEndGlobalSection", "\tGlobalSection(ProjectDependencies) = postSolution",
               f"\t\t{guids['gtasa']}.0 = {guids['game']}", f"\t\t{guids['gtasa']}.1 = {guids['renderware']}",
               "\tEndGlobalSection", "\tGlobalSection(ProjectConfiguration) = postSolution"]
-    for c in CONFIGURATIONS:
+    for c in VS2002_CONFIGURATIONS:
         lines += [f"\t\t{guids['gtasa']}.{c}.ActiveCfg = {c}|Win32", f"\t\t{guids['gtasa']}.{c}.Build.0 = {c}|Win32"]
+        compile_as = "NonMatching" if c == "NonMatching" else "Matching"
         for name in ("game", "renderware"):
-            lines.append(f"\t\t{guids[name]}.{c}.ActiveCfg = NonMatching|Win32")
-            if c == "NonMatching":
-                lines.append(f"\t\t{guids[name]}.{c}.Build.0 = NonMatching|Win32")
+            lines.append(f"\t\t{guids[name]}.{c}.ActiveCfg = {compile_as}|Win32")
+            if c in ("NonMatching", NATIVE_MATCHING):
+                lines.append(f"\t\t{guids[name]}.{c}.Build.0 = {compile_as}|Win32")
     lines += ["\tEndGlobalSection", "\tGlobalSection(ExtensibilityGlobals) = postSolution", "\tEndGlobalSection",
               "\tGlobalSection(ExtensibilityAddIns) = postSolution", "\tEndGlobalSection", "EndGlobal", ""]
     written["vs2002/gtasa.sln"] = "\r\n".join(lines)

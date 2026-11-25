@@ -117,7 +117,10 @@ generated linker script, and several post-link passes. The goal is a build that 
        `LINK7_BY_DEFAULT`, ide.py's NonMatching is `build.py --nonmatching` alone and needs no GNU ld (sw).
        ide/vs2002's gtasa project's Matching becomes its native link, as Phase 3 says, with postlink.py as the
        post-build step. gen-ide.py writes those; check-build-tools.py needs nothing new, as link7.py is one of the
-       build's tools already.
+       build's tools already. **Ready (ide2, 2026-11-25):** that link is ide/vs2002's MatchingLink7 configuration
+       now, and gen-ide.py reads `LINK7_BY_DEFAULT`: with it True, it writes MatchingLink7 as Matching and drops
+       build.py's Matching from the solution, so the switch is the constant and `gen-ide.py` run again in its pull
+       request (Phase 3).
   - The non-matching configuration links with LINK: `tools/link7.py --nonmatching` (plain object order, nothing
     placed, no SecuROM pass, no unresolved names), and `--check` compares it with ld's non-matching exe (#3749): every
     input section the same but for pointers that moved, which is a check before each pull request (#3757).
@@ -154,6 +157,15 @@ Anyone should be able to build a matching executable from their IDE (decided 202
   `gtasa`, a Makefile project whose NonMatching links their objects with LINK 7.0 by `link7.py --nonmatching
   --compiled`. Its **Matching is temporary**: it runs the matching build (`build.py`, GNU ld) until LINK 7.0 links
   the matching exe (#3736), when it becomes the game's and RenderWare's Matching compiles and a native link.
+  **The native matching build written (2026-11-25, ide2, #3739; [ide/README.md](ide/README.md#vsnet-2002-vs2002-3739)),
+  not yet tried in VS.NET 2002:** the MatchingLink7 configuration compiles game and renderware without `NONMATCHING`
+  and has gtasa (a Utility project) link their objects with LINK 7.0 exactly as `link7.py --matching` links build.py's
+  (`link7.py --matching --compiled DIR --only-link`, its custom build step), then postlink.py's passes and the two
+  sha256 checks (`--only-passes`, its post-build step). Played under wine, it gives `link7.py --matching`'s two exes
+  byte for byte. It's the solution's Matching once `LINK7_BY_DEFAULT` is True (gen-ide.py reads it). The link stays
+  link7.py's and not a `VCLinkerTool`: VS.NET 2002 passes LINK a response file of its own, LINK 7.0 reads no response
+  file named in another, and LINK's inputs (asm/'s objects and the weak externals among cl's, in the original's
+  order) change as functions match, so the project file can't list them.
 - **VS2005, VS2010 and VS2025: NMake (Makefile) projects.** Build, rebuild and clean call the matching build, and its
   errors show in the IDE. They need no installed old compilers or complex setup: they use the portable copies of cl 13,
   VC6 and ML 7 in `deps/`, as the build does today. **Written (2026-11-23, #3740; [ide/README.md](ide/README.md)),

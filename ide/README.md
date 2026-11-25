@@ -24,6 +24,25 @@ and its errors show in the IDE's error list.
 NonMatching takes the objects' order from the Matching build's map, so build **Matching once first** in a fresh
 checkout (it says so if you haven't).
 
+### Which linker, today and after the switch
+
+build.py links with GNU ld until LINK 7.0's link matches; then `LINK7_BY_DEFAULT = True` in `tools/build.py` makes
+LINK 7.0 its link (`--ld` gives ld's again) (ROADMAP.md, Phase 2, #3736). The projects follow that one constant:
+`tools/ide.py` reads it for the NMake projects, and `tools/gen-ide.py` for VS.NET 2002's solution, which is written
+again (and committed) in the change that flips it.
+
+| Project, configuration | Today (`LINK7_BY_DEFAULT = False`) | After the switch (`True`) |
+|---|---|---|
+| NMake (vs2005, vs2010, vs2025), **Matching** | `build.py`: cl 13 and VC6 from `deps\`, GNU ld, postlink.py's passes, both exes compared | `build.py`, the same but LINK 7.0 links (`build.py --link7` today): from the script build.py writes, `/DEBUG` and `/PDBALTPATH`, the LIBCMT copy, then postlink.py's passes |
+| NMake, **NonMatching** | `build.py --nonmatching` (ld's link, `build\gta_sa_nonmatching.exe`), then `link7.py --nonmatching` (LINK's, `build\link7\gta_sa_nonmatching.exe`) | `build.py --nonmatching` alone, which is LINK's link then (`build.py --nonmatching --link7` today) |
+| vs2002, **Matching** | gtasa runs `build.py`, as the NMake projects do; game and renderware aren't built | VS.NET 2002's own build: what **MatchingLink7** is today |
+| vs2002, **MatchingLink7** | game and renderware compiled by VS.NET 2002 (cl 13) and VC6 without `NONMATCHING`, then gtasa's link step, LINK 7.0 as `link7.py --matching` links (`link7.py --matching --compiled`), and its post-build step, postlink.py's passes and the comparison: see [below](#vsnet-2002-vs2002-3739) | gone: it's Matching |
+| vs2002, **NonMatching** | game and renderware compiled with `NONMATCHING`, then `link7.py --nonmatching --compiled` | the same |
+
+GNU ld is needed today by Matching (build.py) and the NMake projects' NonMatching; after the switch by nothing the
+projects run. Until `link7.py --matching` matches (the function order, #3750), MatchingLink7 and `build.py --link7`
+end in `doesn't match`, as `link7.py --matching` does: that's the link, not the projects.
+
 All of it is `ide\ide.cmd <build|rebuild|clean> <Matching|NonMatching>`, which runs `tools\ide.py`. That works from
 any `cmd.exe` too.
 
@@ -44,17 +63,36 @@ any `cmd.exe` too.
 ## VS.NET 2002: `vs2002/` (#3739)
 
 The native solution: VS.NET 2002 compiles the game itself, with its own cl 13.00.9466, as the original was built.
-It assumes VS.NET 2002 is installed. Open `vs2002\gtasa.sln`. Its three projects:
+It assumes VS.NET 2002 is installed. Open `vs2002\gtasa.sln`. Its three projects, in the solution's three
+configurations (two after the switch: MatchingLink7 is Matching then, and build.py's Matching goes):
 
-| Project | Type | NonMatching | Matching |
-|---|---|---|---|
-| `game` | Static library (`ConfigurationType="4"`) | Every game file of `src\Game\`, compiled by VS.NET 2002's cl with build.py's flags (`/O2 /Gy /GX /MT /J`, `/DNONMATCHING`), and the precompiled header as build.py makes it: `src\Game\win\event.cpp` is the "Create Precompiled Header" file (build.py's `PCH_CREATOR`) and `precompiled_c.c` the C files' (build.py's `PCH_UNIT`), `/Yc` with no name, through their `#pragma hdrstop` right after the forced include `Game/precompiled.h`, every other file `/FI` and `/Yu` of it. `/X` and the include path give cl `deps\`'s headers in build.py's order, not the installed Visual Studio's directories | Not built |
-| `renderware` | Utility (`ConfigurationType="10"`) | Every `.c` of `src\RenderWare\` compiled by VC6 SP5's cl from `deps\vc6`, a custom build step per file with build.py's flags (`/O2 /Gy /GX /MT /G5 /Ob2`). VS.NET 2002 can't use another compiler as its own, and a custom build step keeps a file's own compile, its errors and its rebuild-when-changed in the IDE, which a Makefile project wouldn't | Not built |
-| `gtasa` | Makefile (`ConfigurationType="0"`) | Links: `ide.cmd build NonMatching --compiled build\ide\vs2002\NonMatching`, which is `link7.py --nonmatching --compiled ...`: LINK 7.0 links the two projects' objects (in the matching build's object order, with asm/'s, the resources, RenderWare's archives and the import libraries) into `build\link7\gta_sa_nonmatching.exe` | **Temporary**: `ide.cmd build Matching`, the matching build (`tools/build.py`, GNU ld), as the NMake projects do, until LINK 7.0 links the matching exe (#3736) |
+| Project | Type | NonMatching | MatchingLink7 | Matching (today) |
+|---|---|---|---|---|
+| `game` | Static library (`ConfigurationType="4"`) | Every game file of `src\Game\`, compiled by VS.NET 2002's cl with build.py's flags (`/O2 /Gy /GX /MT /J`, `/DNONMATCHING`), and the precompiled header as build.py makes it: `src\Game\win\event.cpp` is the "Create Precompiled Header" file (build.py's `PCH_CREATOR`) and `precompiled_c.c` the C files' (build.py's `PCH_UNIT`), `/Yc` with no name, through their `#pragma hdrstop` right after the forced include `Game/precompiled.h`, every other file `/FI` and `/Yu` of it. `/X` and the include path give cl `deps\`'s headers in build.py's order, not the installed Visual Studio's directories. Objects in `build\ide\vs2002\NonMatching\game` | Its `Matching` configuration: the same without `NONMATCHING`, as build.py's matching build compiles every file, into `build\ide\vs2002\Matching\game` | Not built |
+| `renderware` | Utility (`ConfigurationType="10"`) | Every `.c` of `src\RenderWare\` compiled by VC6 SP5's cl from `deps\vc6`, a custom build step per file with build.py's flags (`/O2 /Gy /GX /MT /G5 /Ob2`). VS.NET 2002 can't use another compiler as its own, and a custom build step keeps a file's own compile, its errors and its rebuild-when-changed in the IDE, which a Makefile project wouldn't | Its `Matching` configuration: the same without `/DNONMATCHING`, into `build\ide\vs2002\Matching\renderware` | Not built |
+| `gtasa` | NonMatching and Matching: Makefile (`ConfigurationType="0"`); MatchingLink7: Utility (`"10"`) | Links: `ide.cmd build NonMatching --compiled build\ide\vs2002\NonMatching`, which is `link7.py --nonmatching --compiled ...`: LINK 7.0 links the two projects' objects (in the matching build's object order, with asm/'s, the resources, RenderWare's archives and the import libraries) into `build\link7\gta_sa_nonmatching.exe` | **The link**, the project's custom build step: `ide.cmd link Matching --compiled build\ide\vs2002\Matching`, which is `link7.py --matching --compiled ... --only-link`: LINK 7.0 links the two projects' objects exactly as `link7.py --matching` links build.py's (the same order, asm/'s objects and weak externals, the same flags, `/DEBUG` with `/PDBALTPATH`, the LIBCMT copy) into `build\link7\gta_sa.exe` and its map. **The post-build step**: `ide.cmd postlink Matching --compiled ...`, `--only-passes`: postlink.py's passes, for `build\link7\gta_sa_original.exe` (held to `config/gta_sa.sha256`) and `build\link7\gta_sa_patched.exe` (`config/gta_sa_patched.sha256`), the SecuROM pass sizing cl's code from the projects' objects; a function that differs is an error on its source file | `ide.cmd build Matching`, the matching build (`tools/build.py`, GNU ld), as the NMake projects do. **Temporary**, until build.py links with LINK 7.0 (#3736) |
 
-The link isn't VS.NET 2002's own linker step: what LINK is given (the objects in the original's order, asm/'s objects,
-the weak externals of `config/aliases/`, RenderWare's archives, the import libraries made from `config/imports/`) is
-worked out by link7.py from the matching build, so it stays a script until Phase 2 makes those inputs build products.
+**Why the link isn't VS.NET 2002's own linker tool (a `VCLinkerTool`).** What LINK is given (the objects in the
+original's order, asm/'s objects among them, the weak externals of `config/aliases/` each after the object that asks
+for it, RenderWare's archives, the import libraries made from `config/imports/`, the LIBCMT copy) is worked out by
+link7.py from the matching build's layout, and it changes whenever a function matches (its asm/ object goes). A
+linker tool can only have it in the project file, which follows the file list alone, or in a response file of its
+own, and neither works: VS.NET 2002 gives LINK its options in a response file it writes (`link.exe @RSP...`), and
+LINK 7.0 doesn't read a response file named inside another (`@inputs.rsp` there is `LNK1181: cannot open input
+file '@...'`, tried under wine). A wildcard (`objs\*.obj`) LINK expands in the folder's order, which is the file
+system's (not sorted under wine). So the link stays link7.py's, run by the project as a custom build step, until
+Phase 2 makes those inputs build products the project can name. Its output is a file nothing writes
+(`$(IntDir)\links-every-build`), so VS.NET 2002 runs it at every build: LINK's inputs are more than the two
+projects' objects (asm/, config/, the libraries), and VS.NET 2002 can't see when those change. Linking takes about
+10 seconds. The LINK.EXE it runs is `deps\vc7\BIN`'s (VS.NET 2002's, with its MSPDB70.DLL and MSOBJ10.DLL), as for
+every link of link7.py's, not the installed one's.
+
+MatchingLink7 needs a matching build's map first, as NonMatching does: **build Matching once** (it says so if you
+haven't; until the switch that's build.py with GNU ld; after it, Matching is this build itself, so run `ide\ide.cmd
+build Matching` once from a command prompt, which is build.py with LINK 7.0). Until `link7.py --matching` matches,
+its post-build step ends in `doesn't match`, with an error on each function's file, as `link7.py --matching` does.
+Played under wine (journal 2026-11-25, ide2), the two projects' Matching objects linked this way give the same two
+exes, byte for byte, as `link7.py --matching` on build.py's objects.
 
 NonMatching defines `NONMATCHING` in every file, where build.py --nonmatching defines it only in files with something
 not matching: the project doesn't change as functions get matched. Only two headers test it (Camera.h, d3d9raster.h),
@@ -65,20 +103,22 @@ compiles without `NONMATCHING`: Camera.h's and d3d9raster.h's extra declarations
 symbol numbers. That's still a non-matching build that links.
 
 Build **Matching once first**, as for the NMake projects: link7.py takes the objects' order from its map. The
-NonMatching link itself needs no GNU ld; the Matching build still does.
+NonMatching and MatchingLink7 links themselves need no GNU ld; today's Matching build still does.
 
 What's left for the maintainer on Windows, as none of it could be tried here (VS.NET 2002 is in `deps\vsnet2002` only
 as its installer, and nothing was installed): loading the solution and the three projects in VS.NET 2002; whether
 `ConfigurationType="4"` is a static library and `"10"` a Utility project in 7.00 (the samples confirm 0, 1, 2 and 10,
 the wizards name typeStaticLibrary; 4 is VCProjectEngine's value for it); the /Yc units being built before the
-files that use them; the custom build steps running from the project's folder; and the IDE's command lines being the
-ones the journal entry (2026-11-23, vs02) played under wine.
+files that use them; the custom build steps running from the project's folder; the IDE's command lines being the
+ones the journal entries (2026-11-23, vs02; 2026-11-25, ide2) played under wine; and in MatchingLink7, gtasa's
+project-level custom build step running at every build (its output is never written) before its post-build step.
 
 ## The post-build step
 
 What no linker gives the game's exe is `tools/postlink.py`, which runs on any linked exe and its map, ld's or LINK
-7.0's (#3737). `build.py` runs it on each of its links, and VS.NET 2002's Matching configuration will call it as its
-post-build step once LINK 7.0 links the matching exe (#3736):
+7.0's (#3737). `build.py` runs it on each of its links, `link7.py --matching` on LINK's, and VS.NET 2002's
+MatchingLink7 configuration (its Matching after the switch) as gtasa's post-build step, through `link7.py --matching
+--compiled ... --only-passes`, which runs it on the link the step before made, both exes. By hand, that's:
 
 ```bat
 python tools\postlink.py <LINK's exe> <its /MAP> build\gta_sa_original.exe --objects <the game's object folder>
@@ -205,9 +245,11 @@ Not built yet, as there's no linker here to try it with (no lld-link, no MSVC `l
   `capstone` for the SecuROM pass: `py -3 -m pip install capstone`.
 - **`deps\`**, the zip from `tools/package-deps.py` unzipped in the repository's root. No game files are needed to
   build.
-- **GNU ld**, `i686-w64-mingw32-ld`, which both configurations still link with until Phase 2's LINK 7.0 build replaces
-  it: MSYS2's `pacman -S mingw-w64-cross-mingw32-binutils`, which puts it in `C:\msys64\opt\bin`. `ide.py` finds it
-  there by itself (with `C:\msys64\usr\bin` for its `msys-2.0.dll`), or anywhere on the `PATH`.
+- **GNU ld**, `i686-w64-mingw32-ld`, until build.py links with LINK 7.0 (`LINK7_BY_DEFAULT`, above): Matching links
+  with it, and the NMake projects' NonMatching too. MSYS2's `pacman -S mingw-w64-cross-mingw32-binutils` puts it in
+  `C:\msys64\opt\bin`. `ide.py` finds it there by itself (with `C:\msys64\usr\bin` for its `msys-2.0.dll`), or
+  anywhere on the `PATH`. VS.NET 2002's NonMatching and MatchingLink7 links don't ask for it, and nothing does after
+  the switch.
 
 Of `tools/`, the projects run only the build's tools, the first group of [tools/README.md](../tools/README.md).
 Nothing else: no compiler is installed, and the project files have no paths of anyone's machine in them.
@@ -223,7 +265,8 @@ python3 tools/gen-ide.py --check  # exits 1 if ide/ isn't what it would write
 ```
 
 and commit what changed: VS.NET 2002's NonMatching link stops at a file of src/ its projects didn't compile. The
-output only depends on the file list (the GUIDs come from fixed names), and it's CRLF, as Visual Studio writes it (`.gitattributes` keeps it as it is). Don't edit the project files by hand: change
+output only depends on the file list and build.py's `LINK7_BY_DEFAULT` (the GUIDs come from fixed names), and it's
+CRLF, as Visual Studio writes it (`.gitattributes` keeps it as it is). Don't edit the project files by hand: change
 `tools/gen-ide.py` instead. Settings you change in the IDE that it keeps in the project file go when it's next
 written; the ones in `.user`/`.suo` files stay.
 

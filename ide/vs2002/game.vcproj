@@ -11,6 +11,41 @@
 	</Platforms>
 	<Configurations>
 		<Configuration
+			Name="Matching|Win32"
+			OutputDirectory="..\..\build\ide\vs2002\Matching"
+			IntermediateDirectory="..\..\build\ide\vs2002\Matching\game"
+			ConfigurationType="4">
+			<Tool
+				Name="VCCLCompilerTool"
+				Optimization="2"
+				AdditionalIncludeDirectories="..\..\src;..\..\deps\rw36\RW36\Graphics\rwsdk\include\d3d9;..\..\deps\vc7\INCLUDE;..\..\deps\vc7\PLATFORMSDK\Include;..\..\deps\dx90bsdk\sdk\Include"
+				IgnoreStandardIncludePath="TRUE"
+				ExceptionHandling="TRUE"
+				RuntimeLibrary="0"
+				DefaultCharIsUnsigned="TRUE"
+				EnableFunctionLevelLinking="TRUE"
+				UsePrecompiledHeader="3"
+				PrecompiledHeaderThrough="Game/precompiled.h"
+				PrecompiledHeaderFile="$(IntDir)/gtasa.pch"
+				ForcedIncludeFiles="Game/precompiled.h"
+				SuppressStartupBanner="TRUE"
+				DebugInformationFormat="0"/>
+			<Tool
+				Name="VCCustomBuildTool"/>
+			<Tool
+				Name="VCLibrarianTool"
+				OutputFile="$(OutDir)/game.lib"
+				SuppressStartupBanner="TRUE"/>
+			<Tool
+				Name="VCPostBuildEventTool"/>
+			<Tool
+				Name="VCPreBuildEventTool"/>
+			<Tool
+				Name="VCPreLinkEventTool"/>
+			<Tool
+				Name="VCResourceCompilerTool"/>
+		</Configuration>
+		<Configuration
 			Name="NonMatching|Win32"
 			OutputDirectory="..\..\build\ide\vs2002\NonMatching"
 			IntermediateDirectory="..\..\build\ide\vs2002\NonMatching\game"
@@ -52,6 +87,14 @@
 			Name="Precompiled header">
 			<File
 				RelativePath="precompiled_c.c">
+				<FileConfiguration
+					Name="Matching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"
+						PrecompiledHeaderThrough=""
+						PrecompiledHeaderFile="$(IntDir)/gtasa_c.pch"/>
+				</FileConfiguration>
 				<FileConfiguration
 					Name="NonMatching|Win32">
 					<Tool
@@ -1909,6 +1952,12 @@
 			<File
 				RelativePath="..\..\src\Game\RwStuff\d3d9raster.c">
 				<FileConfiguration
+					Name="Matching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						PrecompiledHeaderFile="$(IntDir)/gtasa_c.pch"/>
+				</FileConfiguration>
+				<FileConfiguration
 					Name="NonMatching|Win32">
 					<Tool
 						Name="VCCLCompilerTool"
@@ -1917,6 +1966,12 @@
 			</File>
 			<File
 				RelativePath="..\..\src\Game\RwStuff\d3d9texdic.c">
+				<FileConfiguration
+					Name="Matching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						PrecompiledHeaderFile="$(IntDir)/gtasa_c.pch"/>
+				</FileConfiguration>
 				<FileConfiguration
 					Name="NonMatching|Win32">
 					<Tool
@@ -2419,6 +2474,14 @@
 			<File
 				RelativePath="..\..\src\Game\win\event.cpp">
 				<FileConfiguration
+					Name="Matching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"
+						PrecompiledHeaderThrough=""
+						PrecompiledHeaderFile="$(IntDir)/gtasa.pch"/>
+				</FileConfiguration>
+				<FileConfiguration
 					Name="NonMatching|Win32">
 					<Tool
 						Name="VCCLCompilerTool"
@@ -2438,6 +2501,12 @@
 			</File>
 			<File
 				RelativePath="..\..\src\Game\win\gta_sa.rc">
+				<FileConfiguration
+					Name="Matching|Win32"
+					ExcludedFromBuild="TRUE">
+					<Tool
+						Name="VCResourceCompilerTool"/>
+				</FileConfiguration>
 				<FileConfiguration
 					Name="NonMatching|Win32"
 					ExcludedFromBuild="TRUE">

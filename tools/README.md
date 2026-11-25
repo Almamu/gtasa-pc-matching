@@ -16,7 +16,7 @@ these it needs Python 3.8 or later with `capstone`, `deps/`, and GNU ld.
 |---|---|
 | `build.py` | The build: compiles `src/`, assembles `asm/`, links with GNU ld and compares both exes (`--nonmatching`, `--link-only`, `--original`) |
 | `link7.py` | Links the same objects with VS.NET 2002's LINK 7.0 (`--nonmatching`, and `--check` against ld's; `--compare` measures the matching attempt against the original) |
-| `ide.py` | What `ide/ide.cmd` runs for the IDE projects' Build, Rebuild and Clean |
+| `ide.py` | What `ide/ide.cmd` runs for the IDE projects' Build, Rebuild and Clean, and VS.NET 2002's matching link and post-build steps |
 | `gen-ide.py` | Writes the IDE projects in `ide/` from `src/`'s file list (`--check`) |
 | `postlink.py` | The passes on the linked exe: the IAT, the delay-load names' padding, the SecuROM pass, the game's headers, the file's end |
 | `iat.py` | Writes the dump's import address table over the linker's |
