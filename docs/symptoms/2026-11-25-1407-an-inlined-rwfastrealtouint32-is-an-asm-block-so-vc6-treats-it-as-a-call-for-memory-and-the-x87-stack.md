@@ -30,3 +30,10 @@ memory too. vcv left #3024 blocked with a measurable target. In the exe's frame 
 `esp+3Ch` (x at 3Ch, y at 40h), then edge1 at 48h and edge2 at 54h, three contiguous 12-byte vectors. Plain code gives
 edge1 3Ch, edge2 48h and cp.x alone at 54h, with no home for cp.y (29 lines off). A candidate that gives cp.y a home
 without a volatile will show it first in try-func's `--frame` listing, so check that before scoring bytes.
+
+vcf (#4138) then showed the frame order isn't a target of its own: it follows from cp.y's home, which gives cp the most
+memory references
+([11-25-1543 (frame)](2026-11-25-1543-vc6-orders-same-size-locals-by-memory-references-so-one-members-frame-home-can-reorder-the-whole-frame.md)).
+And VC6 homes only the member defined first of two live across the test, while every readable spelling of the cross
+product defines x first, so #3024 is blocked
+([11-25-1543 (home)](2026-11-25-1543-vc6-homes-the-struct-member-defined-first-of-two-live-across-a-test-unless-its-also-live-past-the-join.md)).

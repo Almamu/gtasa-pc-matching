@@ -20,15 +20,18 @@ or landed them, written as tools for whoever meets the same kind of tag. Seven r
   and its store, so #2291 is blocked; #2751 is a numbering tag, not a scheduler one.
 - c2b (no PR): late `tvN = 32 * P + L`, the construct table, and the four numbering tags (#2730's wobble-seed lead,
   #2881, #2721, #2735). A second file says #2970's probe moves no number and ends an x87 stack carry instead.
+  *Note (doc52):* that second file was wrong and has been replaced. lds (#4139) found the probe moves the CRect's `$T`s
+  (1061-1067 against 1029-1035) by winning pool 1024 for the early class; there's no carry
+  ([11-25-1543](../symptoms/2026-11-25-1543-printmaps-probe-moves-the-crects-t-numbers-as-its-early-temporary-wins-pool-1024-from-the-locals-so-read-the-t-numbers-before-calling-a-probe-no-numbering.md)).
 - c2a (no PR): the identity replay of C2's pools, and the three count pads it proves blocked (#2101, #2104, #2671).
 - hdr (#4131): an object's `.rdata` copies of a header's static const aggregates keep their order under ld and LINK
   alike (#4010), and the #3258 lead (a precompiled inline expands into a recursive caller).
 
 vch (#4126) wrote its own symptom and journal, so it isn't repeated here.
 
-Corrected or extended: 11-20-0230 (cfa's swap sorts #2739's first block and #2748 under locals numbering, not late
-value numbers), 11-15-2350 and 11-15-2109 (counting late temporaries needs a variable flag; `if (0)` still numbers
-members), decompiling.md's dead-flag sentence in the late temporaries' section (the same qualifier), 11-16-0327 (why the flag
+Corrected or extended: 11-20-0230 (cfa's swap sorts #2739's first block and #2748 under locals numbering, not late value
+numbers), 11-15-2350 and 11-15-2109 (counting late temporaries needs a variable flag; `if (0)` still numbers members),
+decompiling.md's dead-flag sentence in the late temporaries' section (the same qualifier), 11-16-0327 (why the flag
 grows the frame; a `for` whose increment recomputes the test is rotated), 11-24-1445 (inl2's frequencies are the
 inliner's only, and #2820/#3175 by class), 11-21-0652 and 11-20-0330 (what can't renumber a VC6 rank).
 
@@ -46,6 +49,8 @@ cites an Android or libGTASA line by number.
   blocks still match as `if (0)`. The files say both: no new symbol, but the first-reference order still counts.
 - Several tag comments in src/ now give an out-of-date mechanism: #2726's ("keeps pixels in its slot") and #2970's
   ("the test's and the CRect's last `$T`s"). A docs pass doesn't touch src/, so the symptom files say so.
+  *Note (doc52):* #2970's comment was right after all, and vcf (#4138) and lds (#4139) rewrote both comments with the
+  measured mechanisms.
 
 **Next:** #3024's frame target (cp below edge1/edge2, cp.y homed), #2668's tree-shaped `dst[3]` lead, #2730's wobble
 seeds without losing the mask fold, and #2970's x87 carry. Any of them could land a form. The `$T` and slot comments

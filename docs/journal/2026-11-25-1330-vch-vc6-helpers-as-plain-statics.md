@@ -12,6 +12,9 @@ the invented RenderWare helpers. All with the same bytes (whole-file try-func 0 
   (charges - 8 per call - 4 for `!= 0` in 221 to 225) holds: as void functions they're 217 (Open's budget 1295, one
   RwD3D9SetRenderState expansion too many), with closing `return;` 220 (1292). Returning TRUE, as this file's setters
   do, each charged one costs 3 more: 226 - 4 = 222, budget 1290, inside 1287 to 1291.
+  *Note (aud58, #4133):* the count and the returns turned out to be chosen by the budget (other mixes fit, and no
+  caller reads the `RwBool`), so the split is tagged FAKEMATCH #2167 again and #2167 is open
+  ([11-25-1543](../symptoms/2026-11-25-1543-an-inline-budget-that-fits-shows-a-shared-start-was-out-of-line-but-not-how-many-functions-it-was-or-what-they-return.md)).
 
 **Measured** (logging VC6, test files in the agent's scratch):
 

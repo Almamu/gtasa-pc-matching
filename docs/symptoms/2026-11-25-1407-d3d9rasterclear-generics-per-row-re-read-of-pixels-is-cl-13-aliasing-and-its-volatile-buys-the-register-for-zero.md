@@ -20,5 +20,6 @@ whole file) found:
 
 So #2726's last part is a cl 13 register question (a constant's range, as in
 [the register allocator](../decompiling.md#the-register-allocator)), not a VC6 re-read, and vcv's VC6 model doesn't
-reach it. It stays tagged. The comment's reason in the source is out of date. A docs pass can't touch src/, so it's
-left for whoever next edits the function.
+reach it. It stays tagged. vcf (#4138) found how the volatile does it, from cl 13's colour lines: it ends `pixels`'
+long range before the unlock, which drops raster's priority below the row counter's, and rewrote the tag comment
+([11-25-1543](2026-11-25-1543-a-volatile-read-at-a-call-can-buy-a-register-permutation-by-taking-a-long-ranges-reference-out-of-a-block-which-lowers-another-ranges-priority.md)).

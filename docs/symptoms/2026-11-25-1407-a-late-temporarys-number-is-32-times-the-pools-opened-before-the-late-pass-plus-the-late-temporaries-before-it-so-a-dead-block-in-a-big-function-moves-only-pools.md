@@ -41,10 +41,12 @@ With and without each tag (hooked compiles of the real files), what moves is onl
 - **#2730**, UpdateCarOnRails: the block's 20 FindLinkPointer terms take the early count from 738 to 1685 and the locals
   from 86 to 127, 30 pools, with the same late count (356). The seed goes from `tv1085` to `tv2045`, +960, and nothing
   else moves. It needs 2 pools fewer (the seed at 1021). Direct timer reads, CoorsX/8 direct, `m_vehicleType` and no
-  Result each save a little; all four together open one pool. **Lead:** naming the two wobble seeds (`Int32 OldWobble =
+  Result each save a little; all four together open one pool. Naming the two wobble seeds (`Int32 OldWobble =
   RandomSeed + OldLink.GetIndex();` used by DirVec1.x and .y, the same for New) is the first readable form to reach 2
   pools by itself (early 700, -64), but cl can then no longer drop the link's `& 0x3ff` under `& 7` and `>> 3 & 7`, so
-  it's 4 bytes off (0x554 against 0x550, from +22f). A name stops cl folding a mask across it.
+  it's 4 bytes off (0x554 against 0x550, from +22f). That lead is closed: the original computes each sum per
+  statement, and no naming of a shared seed matches (lds, #4139,
+  [11-25-1543](2026-11-25-1543-cl-folds-a-mask-under-a-narrower-consumer-only-within-one-expression-so-a-named-value-with-two-consumers-keeps-it.md)).
 - **#2881**, FlyingControl: the dead statement's 9 member products add 33 early temporaries over a slack of 1, so one
   pool, and bDebug one local. It moves vecAirSpeed's y and z (`$3348`/`$3359` to `$3381`/`$3424`) and the plane's
   vecRudderArm.x (`$2352` to `$2385`). tvn's 21 trailing GetMass/GetTurnMass sites open the pool and fix four sites,
@@ -59,6 +61,9 @@ With and without each tag (hooked compiles of the real files), what moves is onl
 
 So in a big function a numbering dead block needs a code-neutral form that adds or removes whole pools of early or
 locals symbols, anywhere in the function, and statement-level forms that remove an inline expansion or share a
-subexpression change code. Before taking a probe for a count, check the pools and the `tv`s with and without it:
-#2970's isn't one
-([11-25-1407](2026-11-25-1407-printmaps-getmodelinfo-probe-moves-no-number-it-breaks-the-x87-stacks-carry-of-the-section-tests-values-into-the-crect.md)).
+subexpression change code. One live construct does move the late numbers with no code: an expression written again
+that C2 merges adds early temporaries, so it moves every late number by whole pools, never by a residue
+([11-25-1543](2026-11-25-1543-an-expression-written-twice-that-c2-merges-adds-early-temporaries-and-leaves-no-code-so-it-moves-every-late-number-by-whole-pools-only.md)).
+Before taking a probe for a count, check the pools, the `tv`s and the `$T`s with and without it: #2970's moves no
+count but moves the CRect's `$T`s by a pool
+([11-25-1543](2026-11-25-1543-printmaps-probe-moves-the-crects-t-numbers-as-its-early-temporary-wins-pool-1024-from-the-locals-so-read-the-t-numbers-before-calling-a-probe-no-numbering.md)).

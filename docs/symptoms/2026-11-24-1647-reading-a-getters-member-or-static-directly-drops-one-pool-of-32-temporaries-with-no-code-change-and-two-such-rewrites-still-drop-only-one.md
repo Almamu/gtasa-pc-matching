@@ -53,6 +53,7 @@ The same check covers the other way round. In `CVehicle::FlyingControl` (#2881),
 in place of the member reads adds early temporaries. 28 of the 36 sites are byte-neutral one at a time with the dead
 statement in. Without it, the last 21-24 neutral sites as getters fix the difference at +163, but 6 bytes stay at
 +73e, where one dot product's two products load the other way round. Android reads the members directly there anyway.
-In `CMenuManager::PrintMap` (#2970), the probe moves no pool at all: the early class has no slack either way, and the
-probe shifts only one scheduler region and every late temporary by one. `CCollision::TestSphereTriangle` (#2721)
+In `CMenuManager::PrintMap` (#2970), the probe moves no pool count: the early class has no slack either way. (It does
+decide which class opens pool 1024 first, which moves the CRect's `$T`s by 32: lds, #4139,
+[11-25-1543](2026-11-25-1543-printmaps-probe-moves-the-crects-t-numbers-as-its-early-temporary-wins-pool-1024-from-the-locals-so-read-the-t-numbers-before-calling-a-probe-no-numbering.md).) `CCollision::TestSphereTriangle` (#2721)
 reads CColSphere's and CColTriangle's members, which have no getters. All four tags stay.
