@@ -82,13 +82,6 @@ public:
 #include <rpanisot.h>
 #include <rtbmp.h>
 
-// FAKEMATCH (#4061): this body lives here, not in its header: credits.h's readers don't have Frontend.h
-inline void CCredits::Render()
-{
-    if (bCreditsGoing && !FrontEndMenuManager.m_field5c)
-        RenderCredits();
-}
-
 class CWeapon_ { public: };
 class CWorldPeds { public: };
 

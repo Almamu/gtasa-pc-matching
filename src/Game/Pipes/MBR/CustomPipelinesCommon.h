@@ -40,3 +40,10 @@ inline void CBMATFX_SET_PASS_CFG(RpMaterial *pMAT, uint32 passMask)
 RwBool SetSurfacePropertiesWithSpecular(const RwSurfaceProperties *pSurfaceProps, const RwRGBA *pColor, RwUInt32 flags,
                                         float fSpecular, float fPower);
 void RestoreSurfaceProperties();
+
+// 0x5DA640 and 0x5DA6A0 (CustomPipelinesCommon.cpp): PC's D3D9 drawing of one mesh, without lighting and with the
+// prelit colours. Not in Android's source, so they keep the asm's names; CCustomBuildingPipeline::CustomPipeRenderCB
+// calls them
+void D3D9RenderNotLit(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9InstanceData *instancedData);
+void D3D9RenderPreLit(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9InstanceData *instancedData, RwUInt32 flags,
+                      RwTexture *texture);

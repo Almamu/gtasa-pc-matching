@@ -53,6 +53,29 @@ static _rwPalQuantOctNode *CreateCube(RwPalQuant *pq)
     return (_rwPalQuantOctNode *)RwFreeListAlloc(pq->cubefreelist, rwMEMHINTDUR_EVENT | rwID_DRIVERMODULE);
 }
 
+static void LeafAddPixel(_rwPalQuantLeafNode *Leaf, RwRGBA *color, RwReal weight)
+{
+    RwUInt8 mask;
+    RwRGBA low;
+    RwRGBAReal c;
+
+    mask = (1 << (RWPALQUANT_MAXDEPTH - QuantDepth)) - 1;
+    low.red = color->red & mask;
+    low.green = color->green & mask;
+    low.blue = color->blue & mask;
+    low.alpha = color->alpha & mask;
+
+    RwRGBARealFromRwRGBA(&c, &low);
+
+    c.red *= 0.50936967f;
+    c.blue *= 0.19420783f;
+
+    Leaf->weight += weight;
+    Leaf->var += (c.red * c.red + c.green * c.green + c.blue * c.blue + c.alpha * c.alpha) * weight;
+    RwRGBARealScale(&c, &c, weight);
+    RwRGBARealAdd(&Leaf->ac, &Leaf->ac, &c);
+}
+
 static _rwPalQuantOctNode *AllocateToLeaf(RwPalQuant *pq, _rwPalQuantOctNode *root, OctantMap Octs, RwInt32 depth)
 {
     if (depth == 0)
@@ -76,30 +99,6 @@ static _rwPalQuantOctNode *AllocateToLeaf(RwPalQuant *pq, _rwPalQuantOctNode *ro
     return AllocateToLeaf(pq, root->Branch.dir[Octs & 15], Octs >> 4, depth - 1);
 }
 
-static RwInt32 CountLeafs(_rwPalQuantOctNode *root, RwInt32 depth)
-{
-    RwInt32 n = 0;
-
-    if (root)
-    {
-        if (depth > 0)
-        {
-            RwInt32 i;
-
-            for (i = 0; i < 16; i++)
-            {
-                n += CountLeafs(root->Branch.dir[i], depth - 1);
-            }
-        }
-        else
-        {
-            n = 1;
-        }
-    }
-
-    return n;
-}
-
 /* The helpers are all static, as in the SDK's object (#1649); FindBestCut also needs addvolume's body ahead of it, see
    there */
 static void addvolume(_rwPalQuantOctNode *root, RwInt32 *origin, RwInt32 depth, _rwPalQuantRGBABox *region,
@@ -114,6 +113,38 @@ static void StatsAdd(_rwPalQuantLeafNode *dst, _rwPalQuantLeafNode *a, _rwPalQua
 
    Gives every leaf under root inside region the palette index palIndex. origin is the node's corner, in the colour
    space of QuantDepth bits a channel, and the node is 1 << depth wide */
+static void RepresentativeColor(RwRGBA *color, _rwPalQuantLeafNode *Leaf)
+{
+    RwReal scale;
+    RwRGBAReal ac;
+    RwInt32 red, green, blue, alpha;
+
+    scale = 1.0f / Leaf->weight;
+    RwRGBARealScale(&ac, &Leaf->ac, scale);
+
+    /* undo the weighting of red and blue that LeafAddPixel applied */
+    ac.red *= 1.9632107f;
+    ac.blue *= 5.1491227f;
+
+    red = RwInt32FromRealMacro(ac.red * 255.99f);
+    green = RwInt32FromRealMacro(ac.green * 255.99f);
+    blue = RwInt32FromRealMacro(ac.blue * 255.99f);
+    alpha = RwInt32FromRealMacro(ac.alpha * 255.99f);
+
+    color->red = 255;
+    if (red < 255)
+        color->red = (RwUInt8)red;
+    color->green = 255;
+    if (green < 255)
+        color->green = (RwUInt8)green;
+    color->blue = 255;
+    if (blue < 255)
+        color->blue = (RwUInt8)blue;
+    color->alpha = 255;
+    if (alpha < 255)
+        color->alpha = (RwUInt8)alpha;
+}
+
 static void assignindex(_rwPalQuantOctNode *root, RwInt32 *origin, RwInt32 depth, _rwPalQuantRGBABox *region,
                  RwInt32 palIndex)
 {
@@ -416,29 +447,30 @@ static _rwPalQuantLeafNode *CalcNodeWeights(_rwPalQuantOctNode *root, RwRGBA *or
     return result;
 }
 
-static void LeafAddPixel(_rwPalQuantLeafNode *Leaf, RwRGBA *color, RwReal weight)
+
+static RwInt32 CountLeafs(_rwPalQuantOctNode *root, RwInt32 depth)
 {
-    RwUInt8 mask;
-    RwRGBA low;
-    RwRGBAReal c;
+    RwInt32 n = 0;
 
-    mask = (1 << (RWPALQUANT_MAXDEPTH - QuantDepth)) - 1;
-    low.red = color->red & mask;
-    low.green = color->green & mask;
-    low.blue = color->blue & mask;
-    low.alpha = color->alpha & mask;
+    if (root)
+    {
+        if (depth > 0)
+        {
+            RwInt32 i;
 
-    RwRGBARealFromRwRGBA(&c, &low);
+            for (i = 0; i < 16; i++)
+            {
+                n += CountLeafs(root->Branch.dir[i], depth - 1);
+            }
+        }
+        else
+        {
+            n = 1;
+        }
+    }
 
-    c.red *= 0.50936967f;
-    c.blue *= 0.19420783f;
-
-    Leaf->weight += weight;
-    Leaf->var += (c.red * c.red + c.green * c.green + c.blue * c.blue + c.alpha * c.alpha) * weight;
-    RwRGBARealScale(&c, &c, weight);
-    RwRGBARealAdd(&Leaf->ac, &Leaf->ac, &c);
+    return n;
 }
-
 
 /* The pixel's octant address at every level of the tree (Android's GetOctAdr), inlined into RwPalQuantAddImage */
 static OctantMap GetOctAdr(RwRGBA *c)
@@ -588,7 +620,7 @@ nCut(_rwPalQuantOctNode *root, _rwPalQuantLeafNode *whole, _rwPalQuantRGBABox *s
    definition order (docs/symptoms/2026-11-13-1535-*), so the object comes out in the binary's order with
    LeafAddPixel defined ahead of AllocateToLeaf, RepresentativeColor ahead of assignindex and CountLeafs after
    CalcNodeWeights. In that order every matched function still matches and the four drafts are unchanged (1110, 2,
-   398 and 919 bytes) */
+   398 and 919 bytes). The file is in that order since ord9 (2026-11-25, #3750) */
 /* (solo73, 2026-11-14) libGTASA's _rwPalQuantResolvePalette is another algorithm (nVar, nCut, nVol and nAssign inlined,
    uniquecols and next locals), so its rows and DWARF don't apply here */
 /* Picks at most maxcols colours: every leaf's, if there are few enough, or else the means of maxcols boxes cut out of
@@ -689,38 +721,6 @@ RwInt32 RwPalQuantResolvePalette(RwRGBA *palette, RwInt32 maxcols, RwPalQuant *p
 /* RepresentativeColor matches under VC6 with the scale applied by RwRGBARealScale (the SDK macro's brackets make VC6 load
    each channel and multiply it by the scale on the stack, as the original does), and each channel clamped by storing
    255 and then storing the value if it's below that */
-static void RepresentativeColor(RwRGBA *color, _rwPalQuantLeafNode *Leaf)
-{
-    RwReal scale;
-    RwRGBAReal ac;
-    RwInt32 red, green, blue, alpha;
-
-    scale = 1.0f / Leaf->weight;
-    RwRGBARealScale(&ac, &Leaf->ac, scale);
-
-    /* undo the weighting of red and blue that LeafAddPixel applied */
-    ac.red *= 1.9632107f;
-    ac.blue *= 5.1491227f;
-
-    red = RwInt32FromRealMacro(ac.red * 255.99f);
-    green = RwInt32FromRealMacro(ac.green * 255.99f);
-    blue = RwInt32FromRealMacro(ac.blue * 255.99f);
-    alpha = RwInt32FromRealMacro(ac.alpha * 255.99f);
-
-    color->red = 255;
-    if (red < 255)
-        color->red = (RwUInt8)red;
-    color->green = 255;
-    if (green < 255)
-        color->green = (RwUInt8)green;
-    color->blue = 255;
-    if (blue < 255)
-        color->blue = (RwUInt8)blue;
-    color->alpha = 255;
-    if (alpha < 255)
-        color->alpha = (RwUInt8)alpha;
-}
-
 /* Android's form, with a result local; VC6 makes the recursion a tail call as the original does */
 static RwUInt8 GetIndex(_rwPalQuantOctNode *root, OctantMap Octs, RwInt32 depth)
 {
@@ -742,7 +742,7 @@ static RwUInt8 GetIndex(_rwPalQuantOctNode *root, OctantMap Octs, RwInt32 depth)
    definition order (docs/symptoms/2026-11-13-1535-*), so the object comes out in the binary's order with
    LeafAddPixel defined ahead of AllocateToLeaf, RepresentativeColor ahead of assignindex and CountLeafs after
    CalcNodeWeights. In that order every matched function still matches and the four drafts are unchanged (1110, 2,
-   398 and 919 bytes) */
+   398 and 919 bytes). The file is in that order since ord9 (2026-11-25, #3750) */
 /* (solo73, 2026-11-14) Matches. libGTASA's line table has no macro here: each packed loop is written out, with the
    for body a block (color at 968 and 1005 in its DWARF), and each arm of the x & 1 test two statements on two lines,
    an `&=` and an `|=` whose operation and store share one column (977:43 and 978:43, 983:43 and 984:43, with

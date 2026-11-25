@@ -22,13 +22,15 @@ and all four fragile functions match. The CVectors are constructed globals, so t
 the file's .data in their own definition order, and that order is unchanged.
 
 - Camera.cpp: **16 to 14** (census), the same bytes. `link7.py --compare` on origin/main 8d3350de7 goes from 161 to 159
-  of 11735.
+  of 11735, and on a6a3dcc0c from 149 to 147.
 - Four static guards are renumbered, and config/data/Game/Core/Camera.csv's rows are renamed as reorder.py does
   (HEAD's object against the new one, paired by scope).
-- Count windows (`count-windows.py --only Camera.cpp --shifts -16:15`): 518500 -11..+5 (main's -16..+5), 51a740
-  -5..+7, 51b120 -15..+15 and 51b850 -10..+15, as on main. The joint room is -5..+5, as on main. Locally (symbols
-  between gHandShaker and ProcessArrestCamOne) it's 0..+7, so one more declaration there (hdr's ConvertPedNode2BoneTag
-  redeclaration ahead of Process_1rstPersonPedOnPC) fits.
+- Count windows (`count-windows.py --only Camera.cpp --shifts -16:15`), before hdr (#4131): 518500 -11..+5 (main's
+  -16..+5), 51a740 -5..+7, 51b120 -15..+15 and 51b850 -10..+15. The joint room was -5..+5, as on main. After merging
+  #4131 (hdr's Camera.h home, Globals.h include, and the ConvertPedNode2BoneTag redeclaration, which now comes ahead
+  of ProcessArrestCamOne with Process_1rstPersonPedOnPC: +2 on "BUSTED", now 15 mod 64): 518500 -7..+12, 51a740
+  -1..+11, 51b120 -11..+15 and 51b850 -6..+15. The joint room is -1..+11, hdr's own. Locally (symbols between
+  gHandShaker and ProcessArrestCamOne) it's 0..+8.
 - Also measured:
   - FollowPedWithMouse and WheelCam moved too (all three in Android's place): 14, 0 failed, but the local room is only
     0..+3.
@@ -37,7 +39,7 @@ the file's .data in their own definition order, and that order is unchanged.
 
 ## Gates
 
-On origin/main 8d3350de7 with this: `build.py` `matches`, original 23343eaae1b8ec10, patched equals
+On origin/main a6a3dcc0c (#4130 and #4131 in) merged with this: `build.py` `matches`, original 23343eaae1b8ec10, patched equals
 config/gta_sa_patched.sha256, `try-func.py --all` 0 failed, `--nonmatching --link-only` built, check-relocation 0
 bytes with no pointer, `link7.py --nonmatching --check` 0, `gen-ide.py --check` 0, `check-build-tools.py` 0 problems.
 

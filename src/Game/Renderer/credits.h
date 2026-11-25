@@ -1,6 +1,7 @@
 #pragma once
 
 #include "../Core/dma.h"
+#include "../FrontEnd/Frontend.h"
 
 class CCredits
 {
@@ -20,3 +21,10 @@ private:
                                 bool bHeader);
     static void PrintCreditSpace(float ScaleY, UInt32 &PixelsDown);
 };
+
+// Android defines it in credits_overlay.cpp; PC's one copy is an inline's, among Main.cpp's functions (53d5b0)
+inline void CCredits::Render()
+{
+    if (bCreditsGoing && !FrontEndMenuManager.m_field5c)
+        RenderCredits();
+}
