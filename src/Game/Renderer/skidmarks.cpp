@@ -112,28 +112,17 @@ void CSkidmarks::Update()
     }
 }
 
-// Matched (asm9, 2026-11-16) with an invented part, tagged FAKEMATCH (#2732); its dead block was dropped by c2t
-// (below), and the by-index store that replaced it is tagged in its place. The draft was 5 bytes off: the loop's
-// latch steps came SidesX, aPoints, vertex where the original has SidesX, vertex, aPoints (the steps follow each
-// stride's last address computation, so the second vertex's address has to be computed before the second SetPos reads
-// aPoints), and every form that did that (`vert + 1`, `&vert[1]`, a second pointer, `vert` reassigned) made cl unroll
-// the loop four times (1184-1191 bytes). A dead debug block storing a constant through an index-computed vertex address
-// keeps the loop rolled (the unroller still sees it); with a second pointer that left 4 bytes, the first x sum's
-// operands (both pointer temporaries tie at rank c008), and a second dead store, of the first vertex's U by index,
-// turns that round too. The second pointer is the DWARF's `vert` reassigned (fm2: libGTASA's rows, see below).
-// (epsites, 2026-11-16) With `vert` reassigned the second dead store isn't needed: either one alone matches. With no
-// dead block every pSkidmark/aSkidmarks[C] mix is unrolled (1184-1364 bytes). Of Android's by-index reads, only the
-// switch's `aSkidmarks[C].Type` keeps the bytes (each other site alone: 24-540 bytes, no pair returns to 0).
-// The cases are in the original's order (bloody, muddy, sandy, default; Android's reads the colours crossed); the
-// alpha is stored back into the Int16 Brightness before packing, and the other members are read through Android's
-// pSkidmark.
-// (c2t, 2026-11-24) The dead block is gone: the first vertex's U, stored live by index after its V (Android's
-// address form for the second vertex), keeps the loop rolled, and the latch steps and the x sum's operands come out
-// as the original's. Stored by index in its usual place (before V) it's 4 bytes longer; the second vertex's U by
-// index instead is 30-44 bytes off in every setter order (the latch), and the first vertex set wholly by index
-// differs in every order. (aud49, 2026-11-24) The store is live but still steers: the same vertex goes through `vert`
-// for its other three setters, Android sets it wholly through `vert` (U before V) and the DWARF has the one `vert`,
-// so the address form and the place are there only for cl's unroller, and the store stays tagged.
+// Matched (asm9, 2026-11-16). The cases are in the original's order (bloody, muddy, sandy, default; Android's reads
+// the colours crossed), the alpha is stored back into the Int16 Brightness before packing, and the members are read
+// through Android's pSkidmark.
+// The point loop is libGTASA's: one `vert` (DWARF line 506) for both vertices, each set colour, position, U, V. cl 13
+// leaves a float loop rolled when it reads as many members through pointers as it stores, before strength reduction
+// (12 and 12 here: the five position reads per vertex, Status and NumPoints, against the twelve setter stores). With
+// the condition reading the numPoints local it reads 11 and copies the loop four times; that's what the dead block
+// and then the by-index U store of FAKEMATCH #2732 (asm9, c2t #4092, aud49 #4096) worked round. The switch reads Type
+// through pSkidmark too: with `aSkidmarks[C].Type` (libGTASA's 452:23 is a `[`) the loop's NumPoints read ties the
+// outer pointer's two best candidates, RemoveTime and NumPoints, and the pointer sits at +340 instead of +332
+// (35 bytes) (unr2, 2026-11-25).
 void CSkidmarks::Render()
 {
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
@@ -156,7 +145,7 @@ void CSkidmarks::Render()
             // CRGBA skidColor(0, 0, 0, 255)); with that form cl calls PC's out-of-line CRGBA::CRGBA and differs (475 bytes)
             RwRGBA skidColor = {0, 0, 0, 255};
 
-            switch (aSkidmarks[C].Type)
+            switch (pSkidmark->Type)
             {
             case SKIDMARKTYPE_BLOODY:
                 skidColor = SKID_COLOR_BLOOD;
@@ -200,7 +189,9 @@ void CSkidmarks::Render()
             {
                 int16 Brightness = 128;
 
-                if (Point == 0 || (Point == numPoints && pSkidmark->Status == CActiveSkidmark::INACTIVE))
+                // The member, not numPoints: libGTASA's columns put this test's `||` at 501:20 and its `&&` at
+                // 501:54, so the operand after `Point == ` is 20 characters long, `pSkidmark->NumPoints`
+                if (Point == 0 || (Point == pSkidmark->NumPoints && pSkidmark->Status == CActiveSkidmark::INACTIVE))
                     Brightness = 0;
 
                 Brightness = (Brightness * OverAllI) >> 8;
@@ -211,19 +202,14 @@ void CSkidmarks::Render()
                 RwIm3DVertexSetPos(vert, pSkidmark->aPoints[Point].x + pSkidmark->SidesX[Point],
                                    pSkidmark->aPoints[Point].y + pSkidmark->SidesY[Point],
                                    pSkidmark->aPoints[Point].z + 0.1f);
+                RwIm3DVertexSetU(vert, 0.0f);
                 RwIm3DVertexSetV(vert, Point * 5.01f);
-                // FAKEMATCH (#2732): the first vertex's U is stored by index, not through `vert`, and after its V: cl's
-                // unroller keeps a loop rolled when it stores a constant through an address computed from the counter,
-                // and through `vert` alone it copies this loop four times; before V it's 4 bytes longer (c2t,
-                // 2026-11-24; was a dead debug block)
-                RwIm3DVertexSetU(&TempVertexBuffer.m_3d[Point * 2], 0.0f);
 
-                // The DWARF's one `vert` (line 506) moves on to the second vertex: libGTASA's rows for its setters
-                // (515, 516-518, 519, 520) are laid out as the first vertex's (507, 508-510, 511, 512), one line for
-                // the colour and three for the position, which Android's `&TempVertexBuffer.m_3d[Point * 2 + 1]`
-                // arguments don't fit, and 513-514 leave a row-less line for this assignment. It computes the second
-                // address before the second SetPos reads aPoints, which gives the original's latch steps (SidesX,
-                // vertex, aPoints).
+                // The DWARF's one `vert` moves on to the second vertex: libGTASA's rows for its setters (515,
+                // 516-518, 519, 520) are laid out as the first vertex's (507, 508-510, 511, 512), which Android's
+                // `&TempVertexBuffer.m_3d[Point * 2 + 1]` arguments don't fit, and 513-514 leave a row-less line for
+                // this assignment. It computes the second address before the second SetPos reads aPoints, which gives
+                // the original's latch steps (SidesX, vertex, aPoints).
                 vert = &TempVertexBuffer.m_3d[Point * 2 + 1];
                 RwIm3DVertexSetRGBA(vert, skidColor.red, skidColor.green, skidColor.blue, Brightness);
                 RwIm3DVertexSetPos(vert, pSkidmark->aPoints[Point].x - pSkidmark->SidesX[Point],

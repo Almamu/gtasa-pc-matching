@@ -2687,8 +2687,10 @@ What cl 13 does to a loop, in the order it runs (C2, read and checked with hooke
   its stores, or it has stores and no loads (before strength reduction); it's an integer loop that would need a leftover
   loop; or an integer body over 50 instructions whose trip count 4 or 5 doesn't divide. The factor is the constant trip
   count's largest divisor from 10 down (12 trips: 6), 8 if none, or 4 with a leftover loop for an unknown count. So an
-  unwanted unroll often means a constant store the original addresses by index and a draft through a pointer: 720640's
-  Android `&m_3d[Point * 2 + 1]` is what keeps its loop rolled.
+  unwanted unroll often means a constant store the original addresses by index and a draft through a pointer, or one
+  member read through a pointer that the draft reads from a local: 720640's loop stays rolled with every setter through
+  its one `vert` because its test reads `pSkidmark->NumPoints` (12 loads for 12 stores), not the `numPoints` local
+  (11), as libGTASA's columns show ([11-25-1722](symptoms/2026-11-25-1722-a-float-loop-with-as-many-indirect-loads-as-stores-stays-rolled-so-a-bound-read-through-the-pointer-can-replace-an-indexed-constant-store.md)).
 - **The loop optimiser** ([11-15-2041](symptoms/2026-11-15-2041-cl-13-loop-optimiser-counters-pointers-and-the-100-block-limit.md),
   [11-15-2130](symptoms/2026-11-15-2130-cl-13-latch-step-order-and-walking-pointer-merges.md)). A loop spanning more than
   100 blocks (`-Loop#`, last minus first plus one) gets none of it: no pointers, no count-down, no unrolling (738b20's
@@ -2702,9 +2704,9 @@ What cl 13 does to a loop, in the order it runs (C2, read and checked with hooke
   each stride's *last address computation* in the body (a store's right-hand side before its own address, call arguments
   right to left, a named pointer local only where it's defined). This corrects 11-15-2041's "the use order doesn't
   change the step order". To step a stride earlier, take a pointer to its element before the statements reading the
-  others; later, write its address out in the last statement. In 720640 every form that gives the original's order
-  through a pointer makes the unroller copy the loop four times, and 5dad00's three pointers and kept counter need a
-  refusal Android's text doesn't give (both open).
+  others; later, write its address out in the last statement. 720640 gets the original's order from its one `vert`
+  reassigned before the second vertex's setters, and 5dad00's three pointers and kept counter need a refusal Android's
+  text doesn't give (open).
 
 VC6's loop-invariant code motion (`10750af0`, [11-15-0420](symptoms/2026-11-15-0420-vc6-hoists-every-invariant-whose-block-dominates-the-loop-exits.md))
 has no cost or pressure test: it hoists every invariant expression, a `?:` included, unless one of its variables can

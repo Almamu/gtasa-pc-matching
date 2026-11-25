@@ -42,3 +42,6 @@ C2 only and prints a `lurcount` line per counted loop (blocks, instructions, flo
 trip count), a `lurdesc` line with the verdict and factor, a `lurld` line for each store that keeps a loop rolled and a
 `lurdo` line with the final status (1 unrolled, 15 kept by a constant store, 16 integer loop with a leftover, 18 or 19
 refused by the body). Run hooked compiles one at a time and restore after.
+
+**2026-11-25 (unr2, #2732):** both gates read exactly, and `CSkidmarks::Render` now stays rolled with every setter
+through its one `vert` because of rule 3 (loads equal stores): see [11-25-1722](2026-11-25-1722-a-float-loop-with-as-many-indirect-loads-as-stores-stays-rolled-so-a-bound-read-through-the-pointer-can-replace-an-indexed-constant-store.md).
