@@ -1,8 +1,8 @@
 // The functions are defined in the order of their decl_lines in Android's DWARF, the original's (the exe's order is the
 // compiler's, callees first). GetControllerSettingTextKeyBoard (52fe10) keeps its symbol numbers mod 64 in this order
 // (its literals move by 256): it matched while they moved between 8 fewer and 10 more
-// (docs/symptoms/2026-11-14-1955-*); its room is now -1..+1 (crU's cwprobe on main 85dc4753c after #3777: 2 to 4 more,
-// or 2 fewer, break it)
+// (docs/symptoms/2026-11-14-1955-*); its room is -4..+7 after font.h's two payments (wid: crX's cwprobe --full; its
+// TheText key and its literals move apart only with text.h's place or this file's own text)
 #include "controllerconfig.h"
 #include "Pad.h"
 #include "FileMgr.h"
