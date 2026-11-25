@@ -469,15 +469,19 @@ bool CPed::PositionPedOutOfCollision(int nDoor, CVehicle *pVehicle, bool bUseNod
 
         if (!ResultCarNode.IsEmpty())
         {
-            // FAKEMATCH (#2303): both tests are always true here and fold away; they only make the block colder to the
-            // inliner (two levels), which keeps this operator- out of line as the original has it
-            if (bUseNodes && !ResultCarNode.IsEmpty())
-            {
-                if ((ThePaths.FindNodePointer(ResultCarNode)->GetCoors() - vecCarPosition).Magnitude2D() <
-                    (vecTestPedPos - vecCarPosition).Magnitude2D())
-                    vecTestPedPos = ThePaths.FindNodePointer(ResultCarNode)->GetCoors();
-            }
             bNearestCoors = true;
+            // FAKEMATCH (#2303): bUseNodes and !ResultCarNode.IsEmpty() are always true here and fold away; as two
+            // `&&` operands ahead of the comparison they make it colder to the inliner (two levels), which keeps this
+            // operator- out of line as the original has it. libGTASA's rows allow two such operands but can't show
+            // what they were: the whole comparison is on one line (1247, all five inlined calls), its condition
+            // starts at column 8 (`if (` three tabs in), the body is one tab deeper (1249:19), and bNearestCoors is
+            // set first (1246, no row, as in the ped arm's 1241)
+            if (bUseNodes && !ResultCarNode.IsEmpty() &&
+                (ThePaths.FindNodePointer(ResultCarNode)->GetCoors() - vecCarPosition).Magnitude2D() <
+                    (vecTestPedPos - vecCarPosition).Magnitude2D())
+            {
+                vecTestPedPos = ThePaths.FindNodePointer(ResultCarNode)->GetCoors();
+            }
         }
 
         if (bNearestCoors)
