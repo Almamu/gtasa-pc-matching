@@ -38,7 +38,7 @@ DAMAGE_THESHOLD. So il-dump each move on the units that matter, before and after
 **Paying a split with backed symbols between the two keys (cmk2, #4098).** ConvertPedNode2BoneTag's home (+2 on
 gHandShaker alone) landed in the next round. It was paid by two DWARF locals that Camera.cpp's functions between
 gHandShaker and persistantLampPostPosBirdy lacked, each +1 on gHCM and persistant and 0 on gHandShaker: M16_1stPerson's
-`bZoomIn` (Camera.cpp:3401, 3409) and ProcessDWBustedCam1's `bustedDWFOV2` (Camera.cpp:4082)
+`bZoomIn` (Camera.cpp:2007, 2015) and ProcessDWBustedCam1's `bustedDWFOV2` (Camera.cpp:2688)
 ([11-20-0716](2026-11-20-0716-what-a-dwarf-function-local-static-costs-under-cl-13.md)). With the three externs of
 globals defined ahead of gHandShaker and Init_overlay.cpp's five homes, the keys went from gHCM 9 and gHandShaker =
 persistant = 33 to gHCM 16 and both 40 (Camera.cpp:465-472). aud51 (#4100) checked both locals as honest: each is the

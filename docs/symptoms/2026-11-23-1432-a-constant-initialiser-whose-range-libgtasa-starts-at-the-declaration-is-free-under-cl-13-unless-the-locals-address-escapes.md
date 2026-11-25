@@ -20,7 +20,7 @@ a constant store that nothing reads, as long as the local's address doesn't esca
   sits where the DIE's `decl_line` puts it. In `CCam::Process_M16_1stPerson` (5105c0), `StickBetaOffset` and
   `StickAlphaOffset` are DIEs 5905 and 5906, right after `MaxRotationDown` (5904). All three are constant from +0x2a.
   Ours declared the two offsets about 140 lines further down. cro moved them up behind `MaxRotationDown` with `= 0.0f`
-  (Camera.cpp:3329-3330).
+  (Camera.cpp:1935-1936).
 - **An escaping address keeps the store, so PC's bytes can rule the initialiser out.** In
   `CFileLoader::LoadVehicleObject` (5b6f30), `wheelId` is constant 0 from +0x12, and `wheelScale` and `wheelScaleRear`
   are 1.0f from +0x2a and +0x2e. After that all three are on the stack. Android's `int32 wheelId = 0; float wheelScale

@@ -28,9 +28,11 @@ TaskAttack neither pad changed anything, so no include order helps them.
 **The count windows weren't what held the fragile units.** ordf ran reorder.py's candidates (the model search,
 address order and Android's order) in Camera, TaskAttack, carctrl, TaskPolice, EventHandler, Init_overlay,
 StencilShadows, AEPedSpeech and gangwars, keeping candidates whose only try-func failures were fragile functions. With
-the `.data` and `.bss` order kept, none was better than main's, before or after #4106. So a payment that widens a
-fragile window won't free their held functions by itself. Camera is held by its statics' order instead
-([2353 (statics)](2026-11-24-2353-function-local-statics-follow-emission-order-so-moving-a-static-free-callee-later-can-move-its-callers-statics.md)).
+main's `.data` and `.bss` order kept, none was better than main's, before or after #4106. So a payment that widens a
+fragile window won't free their held functions by itself. But keeping main's data order isn't the rule to search by:
+in Camera.cpp main's statics weren't in the original's order, and ordc (#4112) took it from 29 to 20 by scoring them
+against config/data's addresses instead ([0016 (score
+statics)](2026-11-25-0016-score-a-units-function-local-statics-against-config-datas-original-addresses-as-mains-own-can-be-out-of-order-and-link7s-data-bytes-in-place-can-fall-while-the-order-improves.md)).
 
 **Kit trap:** ordf's `kit/evalc.py SOURCE CAND...` scores candidate texts by writing each over SOURCE and restoring it
 afterwards. Pass it copies of the candidates, never the on-disk source path as a candidate: it then scores the

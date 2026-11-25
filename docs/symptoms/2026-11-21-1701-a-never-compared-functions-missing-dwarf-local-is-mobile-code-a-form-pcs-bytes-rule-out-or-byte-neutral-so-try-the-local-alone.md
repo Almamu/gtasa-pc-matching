@@ -14,7 +14,7 @@ text can differ for a reason that has nothing to do with the local.
 
 - **ME:** the local belongs to code PC's matched function doesn't have: touch widgets, CHID, co-op, MobileSettings,
   mobile's shops and logs. Write an ME note; there's nothing to trial. For example, CamControl's zoom locals
-  (Camera.cpp:12948, 13300), Process_Rocket's `vecTouch`/`fSensitivityX/Y` (Camera.cpp:3852),
+  (Camera.cpp:11741, 12093), Process_Rocket's `vecTouch`/`fSensitivityX/Y` (Camera.cpp:2458),
   InitialiseControllerActionNameArray's `pszNames`/`ndx` (ControllerConfig.cpp:605), and one note at the end of
   ProcessCommands2600To2699's switch for about 40 widget, log and shop locals (script13.cpp:419). spl2 had called
   InitialiseControllerActionNameArray RV, but PC's `e_ControllerAction` has no widget actions, so it's ME.
@@ -38,7 +38,7 @@ byte-neutral lead, not RV. A local Android declares and never uses isn't any of 
 locals Camera.cpp's functions lack (`~/.cache/gtasa-pc/fm/cmk2/k/lack3.py`, from llvm-dwarfdump's subprograms) first
 reported `curTime` and `t` missing from CCamera::ProcessShake, and `curTime` from ProcessVectorMoveLinear and
 ProcessFOVLerp. All three were false. Each name has two overloads, such as `ProcessShake(float time)` and
-`ProcessShake()` (Camera.cpp:4855, 6757), and the locals belong to the overload with no parameters, which declares
+`ProcessShake()` (Camera.cpp:5179, 6757), and the locals belong to the overload with no parameters, which declares
 `curTime` and `t` (Camera.cpp:6759, 6762). The scan had compared them against the text of the other one. So pair by
 the mangled name (`_ZN7CCamera12ProcessShakeEv` against `...Ef`), or merge every overload's DWARF locals and every
 overload's text before you look for a name. Without the false ones, the list for the functions between gHandShaker

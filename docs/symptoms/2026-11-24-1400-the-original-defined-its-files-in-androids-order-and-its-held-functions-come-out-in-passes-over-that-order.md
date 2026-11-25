@@ -64,7 +64,7 @@ to 281 of 11810 in 93 objects by defining CPlaceable::SetOrientation where libGT
 ([11-24-2250 (DWARF lines)](2026-11-24-2250-libgtasas-specification-dies-give-each-header-inlines-definition-line-so-an-in-class-body-the-dwarf-has-after-the-class-shows-which-inlines-waited-in-the-original.md)).
 ordf's include orders in carctrl.cpp and AEPedSpeechAudioEntity.cpp (#4108) took it to 278. ordw's five header moves
 toward libGTASA's DWARF definition lines, with reorder.py on the units they change (#4110), took it to 215 of 11810 in
-83 objects.
+83 objects, and ordc's Camera.cpp order (#4112, 29 to 20) to 206.
 
 **Try:** for a held function that calls nothing that waits, list Android's definitions with each one's PC address. If
 the original's order is Android's in passes, define the file in Android's order (reorder.py tries it) and look for

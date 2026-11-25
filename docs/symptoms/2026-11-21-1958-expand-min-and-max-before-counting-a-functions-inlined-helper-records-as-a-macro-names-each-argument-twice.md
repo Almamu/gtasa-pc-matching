@@ -28,5 +28,5 @@ and a record for `CMaths::Min`/`Max` where ours has the macro isn't always a cha
 Process_FollowCar_SA (5245b0, three sites) and Process_FollowPed_SA (522d40, five) inline CMaths::Min/Max, but the
 CMaths form changes how the code before the clamp is scheduled (5245b0 0x11 bytes shorter at 4328; at 3500 it also
 moves 5245b0, `Process` and `CamControl`), and the caps are tests in PC where libGTASA has `Max(Min(...))`. They
-stay as they were, with RV notes (Camera.cpp:11043-11049, 13899-13921). GetBeatInfo (4d8fa0) clamps an int where
+stay as they were, with RV notes (Camera.cpp:10462-10468, 12692-12714). GetBeatInfo (4d8fa0) clamps an int where
 libGTASA's CMaths::Max (1364) is Android's float form (AEAudioHardwarePC.cpp:554).

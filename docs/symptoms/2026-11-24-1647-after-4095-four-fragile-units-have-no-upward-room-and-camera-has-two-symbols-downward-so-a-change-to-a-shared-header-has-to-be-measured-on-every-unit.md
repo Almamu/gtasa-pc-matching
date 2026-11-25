@@ -25,8 +25,8 @@ and rwh (#4105) all but batextur
 ordz (#4101), rwh and ordy (#4106) left the game's rooms as they were, by their own cwprobe `--full` and by aud54's
 and aud55's on #4105 and #4106. ordf's #4108, merged after them, moved carctrl to -16..+27 and AEPedSpeech to
 -8..+32, so carctrl has upward room again. ordw's #4110 then moved carctrl to -16..+25, AEPoliceScanner to -3..+3,
-StencilShadows to -31..+1 and SurfaceTable to -31..+8 (crX cwprobe `--full` on its head 244fb9616, with #4108 in;
-nit1's #4111, merged after it, left every map as it was on #4108's tree):
+StencilShadows to -31..+1 and SurfaceTable to -31..+8 (crX cwprobe `--full` on its head 244fb9616, with #4108 in).
+ordc measured the same rooms with #4111 in too, on #4112's head d15584bb6:
 
 | unit (function) | room after #4095 | room after #4098 (RW: after #4103) | after #4110 (RW: after #4105) |
 |---|---|---|---|
