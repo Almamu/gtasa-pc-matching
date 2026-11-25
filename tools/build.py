@@ -51,10 +51,11 @@ The game's cl 13 files are compiled with a precompiled header (pch_flags), as th
 that's what gives a file's .bss the original's order. Its text is src/Game/precompiled.h's, the headers the original's
 .bss says were in it, which come ahead of each file's own includes in its symbol numbers too. It's made by compiling
 src/Game/win/event.cpp /Yc (PCH_CREATOR), the project's "Create Precompiled Header" file as the original's .bss says,
-and that compile is event.obj; C's is made from a unit of build.py's own (PCH_UNIT). --no-pch (or GTASA_PCH=0 for any tool that compiles through build.py) compiles them without it,
-for comparison only: that build doesn't match. GTASA_PCH_FILE=<header> makes the precompiled header that file's text
-instead, for experiments only (2026-11-20, pchbss): its `#include "..."` lines are found from src/, and what they reach
-of src/ is in the cache keys (pch_digest).
+and that compile is event.obj; C's is made from a unit of build.py's own (PCH_UNIT). The few units of NO_PCH_UNITS are
+compiled without it, the one exception (#3750). --no-pch (or GTASA_PCH=0 for any tool that compiles through build.py)
+compiles them without it, for comparison only: that build doesn't match. GTASA_PCH_FILE=<header> makes the precompiled
+header that file's text instead, for experiments only (2026-11-20, pchbss): its `#include "..."` lines are found from
+src/, and what they reach of src/ is in the cache keys (pch_digest).
 """
 import atexit
 import bisect
@@ -183,6 +184,29 @@ PCH_UNIT = '#include "{name}"\n#pragma hdrstop\n'
 # compile_creator moves it into build/pch
 PCH_CREATOR = os.path.join(ROOT, "src", "Game", "win", "event.cpp")
 PCH_MADE = "created.pch"
+# the units compiled without the precompiled header (no /FI, no /Yu), the one exception to it (maintainer, 2026-11-25,
+# #3750): under /Yu a precompiled inline holds each caller whose IL comes before the inline's in the .pch to the end of
+# its unit (docs/symptoms/2026-11-25-1428-*), and nothing backed gives these units the IL to wait less (pch5, pch6);
+# without it each comes out nearer the original's function order with the same bytes and .bss (npch). It's this
+# list, not a per-file mechanism: font.cpp, TxdLoad.cpp and credits.cpp want the same but their .bss proves /Yu
+# (pchm2).
+# Journals: docs/journal/2026-11-25-1340-pchm2-*, -1530-pch5-*, -1900-pch6-*, -2000-npch-*
+NO_PCH_UNITS = [
+    "src/Game/Animation/AnimBlendAssocGroup.cpp",  # 3 to 0 out of place; held on GetAnimation, GetHashKey (pch5)
+    "src/Game/Animation/AnimBlendAssociation.cpp",  # 4 to 0; held on CAnimBlendHierarchy's accessors (pch5)
+    "src/Game/Animation/AnimBlendHierarchy.cpp",  # 4 to 0; FindSequence (ex 0x123) can't pass any .pch (pch6)
+    "src/Game/Animation/AnimBlendSequence.cpp",  # 1 to 0; held on its own header's accessors (pch5)
+    "src/Game/Animation/RpAnimBlendClump.cpp",  # 1 to 0; held on GetHashKey (pch5)
+    "src/Game/Audio/AETwinLoopSoundManager.cpp",  # 2 to 0; held on CAESound's setters (pch5)
+    "src/Game/Audio/AEWaterCannonAudioEntity.cpp",  # 1 to 0; held on CAESound::SetEnvironment (pch6)
+    "src/Game/Maths/Matrix.cpp",  # 9 to 2; held on CMaths::Cos, CMatrix() (pch5, pch6)
+    "src/Game/Maths/Quaternion.cpp",  # 1 to 0; held on CMaths' and CQuaternion's inlines (pch5)
+    "src/Game/Pipes/CarFXRenderer.cpp",  # 2 to 0; held on CCustomCarEnvMapPipeline's accessors (pch6)
+    "src/Game/Pipes/MBR/CustomBuildingPipeline.cpp",  # 2 to 0; held on CustomEnvMapPipeMaterialData's accessors (pch6)
+    "src/Game/Pipes/PC_PlantsMgr_overlay.cpp",  # 2 to 0; held on CRGBA::~CRGBA (pch6)
+    "src/Game/RwStuff/handy.cpp",  # 1 to 0; held on CVector::operator+= (pch5)
+    "src/Game/Vehicles/VehicleAnimGroupData.cpp",  # 1 to 0; held on CMaths::Pow, GetAnimSequence (pch5)
+]
 # what every compile that makes a precompiled header holds, in every process of the worktree (pch_lock)
 PCH_LOCK = "pch.lock"
 _pch_making = threading.Lock()
@@ -703,6 +727,13 @@ def pch_language(source):
     return ".c" if source.endswith(".c") else ".cpp"
 
 
+def uses_pch(source):
+    """Whether a game cl 13 file is compiled with the precompiled header: unless it's one of NO_PCH_UNITS (source: a
+    path, or one relative to the root)."""
+    relative = os.path.relpath(os.path.join(ROOT, source), ROOT).replace(os.sep, "/")
+    return relative.lower() not in {unit.lower() for unit in NO_PCH_UNITS}
+
+
 def is_pch_creator(source):
     return os.path.normcase(os.path.abspath(source)) == os.path.normcase(PCH_CREATOR)
 
@@ -795,8 +826,8 @@ def pch_flags(toolchain, flags, source):
     made with), once per set of flags and language (a C file can't use C++'s), into build/pch. C++'s is made by
     compiling PCH_CREATOR (compile_source), through its #pragma hdrstop, and C's from PCH_UNIT. PCH_CREATOR itself gets
     /FI and /Yc, into PCH_MADE in the folder cl runs in. They're in the cache key (compile_key). Nothing for
-    RenderWare's VC6 files."""
-    if not pch_enabled() or toolchain != vc7.VC7:
+    RenderWare's VC6 files, nor for NO_PCH_UNITS."""
+    if not pch_enabled() or toolchain != vc7.VC7 or not uses_pch(source):
         return []
     language = pch_language(source)
     header = pch_header()

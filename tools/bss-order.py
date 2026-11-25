@@ -23,7 +23,8 @@ the .bss comes out nearly in reverse definition order, and the original's is tha
 Android's definitions reversed, and every file's header constants are in the order /Yu gives them), so the original was
 built with a precompiled header (2026-11-18, hd47). As build.py does (pch_flags), this compiles SOURCE that way, /FI and
 /Yu of an empty header made with /Yc first, and the buckets then don't decide the order; --no-pch (or GTASA_PCH=0)
-compiles it without one, where they do. --pch is the default, kept for older command lines.
+compiles it without one, where they do, as build.py compiles its NO_PCH_UNITS. --pch is the default, kept for older
+command lines.
 
 This compiles SOURCE with the build's flags and a copy of C1XX.DLL (build/bss-order) whose scope table insert (10401f3f)
 logs each symbol's name, value and table, then prints the object's .bss in order with each symbol's value, bucket and,
@@ -463,8 +464,9 @@ def main():
     parser.add_argument("--pch", action="store_true")
     parser.add_argument("--no-pch", action="store_true")
     options = parser.parse_args()
-    # the precompiled header as the build has it, unless --no-pch
-    options.pch = not options.no_pch and (options.pch or build.pch_enabled())
+    # the precompiled header as the build has it (none for build.NO_PCH_UNITS), unless --no-pch
+    listed = options.source and not build.uses_pch(options.source)
+    options.pch = not options.no_pch and (options.pch or (build.pch_enabled() and not listed))
     if options.hash:
         value = vc6_value if options.vc6 else name_value
         for text in options.hash:

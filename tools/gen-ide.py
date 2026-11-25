@@ -446,6 +446,11 @@ def vs2002(paths):
                 return [([], [("VCCLCompilerTool", [("UsePrecompiledHeader", "1"),
                                                     ("PrecompiledHeaderThrough", ""),
                                                     ("PrecompiledHeaderFile", "$(IntDir)/" + pch)])])]
+        if not build.uses_pch(path.replace(BACKSLASH, "/")):
+            # build.NO_PCH_UNITS: "Not Using Precompiled Headers" (0) and no forced include either, as build.py compiles
+            # them; a file's list setting adds to the project's unless it's $(NoInherit) (VCProjectEngine.dll has it)
+            return [([], [("VCCLCompilerTool", [("UsePrecompiledHeader", "0"),
+                                                ("ForcedIncludeFiles", "$(NoInherit)")])])]
         if lower.endswith(".c"):
             return [([], [("VCCLCompilerTool", [("PrecompiledHeaderFile", "$(IntDir)/" + PCH_UNITS[".c"][1])])])]
         if lower.endswith(".rc"):

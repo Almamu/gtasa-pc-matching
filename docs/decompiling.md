@@ -3893,6 +3893,27 @@ and `/FI` all give bucket order.
 - **The function order.** It's the same with no precompiled header as with an empty one, in every unit, and so are
   the inline copies. It says which headers' inlines were held back, never whether `/Yu` was used.
 
+**The units built without it, the one exception** (npch, #3750, maintainer 2026-11-25, journal 2026-11-25-2000-npch-*).
+pchm's units come out in the original's function order only with nothing precompiled, and pch5 and pch6 found nothing
+backed (includes, header bodies, Android's definition order) that gives them the IL to wait less. They weren't another
+project (pchm2: their objects are interleaved with the header's users in the one project's order), so the maintainer
+allowed them a short list: `NO_PCH_UNITS` in build.py, each compiled with no `/FI` and no `/Yu` (`uses_pch`), the file
+including what it needs itself. Every tool that compiles through build.py follows it (`pch_flags`: link7.py,
+try-func.py, il-dump.py, frame-model.py), bss-order.py's own compile too, and ide/vs2002's game project gives those
+files "Not Using Precompiled Headers" and `ForcedIncludeFiles="$(NoInherit)"` (gen-ide.py; VCProjectEngine.dll 7.0
+has the macro, and a file's list setting otherwise adds to the project's). A unit is on the list only if, without the
+header, its functions come out closer to the original's order, every function keeps its bytes (`try-func.py --all`),
+and its `.bss` comes out the same as with `/Yu` (no `/Yu` gives bucket order, so it has to happen to agree: these units
+have at most two `.bss` symbols each). All 14 of pch6's candidates passed: AnimBlendAssocGroup, AnimBlendAssociation,
+AnimBlendHierarchy, AnimBlendSequence, RpAnimBlendClump, AETwinLoopSoundManager, AEWaterCannonAudioEntity, Matrix,
+Quaternion, CarFXRenderer, CustomBuildingPipeline, PC_PlantsMgr_overlay, handy and VehicleAnimGroupData: their
+functions out of place went from 34 to 2 (Matrix.cpp's SetRotate(const CQuaternion &), which the `.pch` held to the
+original's place after its Android one, and SetUnity, held by the unit's own functions), the game's from 121 to 89, the
+`.bss` stayed 241 of 241 objects in order. font.cpp, TxdLoad.cpp and credits.cpp aren't on it: their `.bss` comes out
+in bucket order without `/Yu` (5 of 10, 1 of 5 and 1 of 2 out of place), which proves they were built with it. No other
+file is to be added without the same measurements, and it isn't a per-file flag mechanism: a file that matches only
+under other flags is still a clue to its source.
+
 ## Inline copies and function order
 
 The out-of-line copies cl emits of inline functions sit ahead of each file's own functions, so they say which file a
