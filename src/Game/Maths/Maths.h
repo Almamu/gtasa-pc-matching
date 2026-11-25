@@ -60,7 +60,8 @@ public:
     // CClouds::RenderSkyPolys (714650) one more scheduler node per inlined call, which puts its 82-node region edges
     // where the original's are; its other users compile the same either way.
     static float MultNorm(float a, float b) { return (a * b); }
-    static float NormalizeMultErr(float);
+    // Android's and libGTASA's NormalizeMultErr declaration is left out: no file defines it and PC has no copy
+    // (a count payment for LinkList.h, #3750)
 
     // a table lookup, with the angle (radians) turned into 256ths of a turn; the cosine is the sine a quarter turn on,
     // its product bracketed as libGTASA's columns have it (Maths.h:93). The one body, Android's: the kept copies
