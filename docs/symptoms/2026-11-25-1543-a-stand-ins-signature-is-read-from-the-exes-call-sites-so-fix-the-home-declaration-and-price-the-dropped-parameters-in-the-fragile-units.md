@@ -31,7 +31,7 @@ on Camera.cpp first: a removed parameter is -1 per declaration in every reader, 
   bool Android passes (`true`/`false`), so PC's has no parameter. Fixing Shadows.h and Shadows.cpp gives 0 failed
   everywhere but Camera 51a740: the dropped parameter is -2 on gHandShaker, gHCM and persistantLampPostPosBirdy
   (32/8/32 to 30/6/30), and gHCM 6 is below 51a740's floor of 7. Shadows.h is libGTASA's DIEs, so there's no backed +2
-  there. The patch is ready (`~/.cache/gtasa-pc/fm/l61/cshadows.diff`, with Shadows.cpp:997's comment to update) for
+  there. The patch is ready (`~/.cache/gtasa-pc/fm/l61/cshadows.diff`, with Shadows.cpp:998's comment to update) for
   when gHCM is 9 or more. The stand-in is still at Main.cpp:55-57.
 
 wid (#4144) looked for that room and found none. gHCM needs +2 to +9 ahead of it from outside Camera.cpp, and every
