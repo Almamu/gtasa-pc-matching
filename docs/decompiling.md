@@ -2570,6 +2570,9 @@ guessed (cl 13, read in C1XX.DLL and C2.DLL and checked with hooks that log ever
   with no code change: in 436540 95 dead statements took the seed past the wrap and gave the original's order, which
   says the original had about 62 fewer temporaries ahead of the line, mod 1024. A measurement, not a form
   ([11-15-2109](symptoms/2026-11-15-2109-a-dead-flag-block-adds-no-code-but-still-numbers-c2s-late-temporaries.md)).
+  Only a flag that is a variable does it: an `if (0)` or `const bool` block is gone before value numbering and moves
+  no `tv`, though it still numbers the locals and split members it reads
+  ([11-25-1407](symptoms/2026-11-25-1407-a-code-less-tests-spelling-class-decides-which-c2-passes-it-reaches-a-literal-a-known-variable-or-a-threaded-repeat.md)).
 - **A draft's temporary count comes from its own reads**: header members ahead of a draft don't move its code for
   723750, and 430050's "three symbols short" was `TestColPoint.m_vecPosition.z` read directly where the draft called
   `GetPosition().z` (9 masked to 1). The `/FI` "nothing moves" measurement behind it was made before #2572 fixed the

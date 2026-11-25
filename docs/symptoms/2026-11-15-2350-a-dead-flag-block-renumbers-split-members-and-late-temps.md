@@ -22,3 +22,12 @@ Rank arithmetic, read off the logs: a symbol ranks 32n, a direct late temp 64N, 
 mod 10000h; a product ranks (first + 2*second + 30h) mod 10000h, the first being the higher-ranked operand, so the
 second operand dominates a sum's term order. Measure with a logging compile per variant (build/w12/var.py in the
 wl12a worktree) and sweep the dead statement count: results jump where a pool of 32 opens.
+
+**The two ways need different spellings (cfa, 2026-11-25).** READ works with any code-less test, `if (0)` included:
+C2 numbers split members at their first reference in the IL, before anything folds, and only direct reads count, not
+reads inside an inlined operator
+([11-25-1407](2026-11-25-1407-a-split-member-is-numbered-at-its-first-direct-read-in-the-callers-il-and-reads-through-inline-operators-dont-count.md)).
+CRope::Update's block still matches as `if (0)`. COUNT needs the block to reach value numbering, which only a variable
+with a known value (`bool bDebug = false; if (bDebug)`) does: as `if (0)` or a `const bool`, #2740's block gives the
+no-block bytes
+([11-25-1407](2026-11-25-1407-a-code-less-tests-spelling-class-decides-which-c2-passes-it-reaches-a-literal-a-known-variable-or-a-threaded-repeat.md)).

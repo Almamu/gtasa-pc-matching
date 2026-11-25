@@ -57,3 +57,13 @@ Early comes from the callee's cost78 less the argument bonuses: 5 for a constant
 propagates as a constant counts), 2 for a variable. A float passed through a named local stays a variable
 ([11-24-0731](2026-11-24-0731-a-float-constant-passed-through-a-named-local-is-a-value-argument-to-cl-13s-inliner-so-it-can-keep-a-call-out-of-line-where-an-always-true-test-did.md)).
 inl2's runner and logs are in `~/.cache/gtasa-pc/fm/inl2/` (kit/vv.py, kit/lg.sh, runs/, lg/).
+
+**These frequencies are the inliner's only (cfa, 2026-11-25).** They aren't register weights: a block's colouring
+weight is `1 << loop depth`, and no code-less test changes a priority
+([11-25-1407](2026-11-25-1407-no-code-less-test-changes-register-priority-a-blocks-colouring-weight-is-1-shifted-by-its-loop-depth-not-the-inliners-frequency.md)).
+And every spelling of a code-less test halves the frequency, but they differ in what else they change: a literal
+(`if (1)`, a `const`) only the frequency and the locals' numbers, a variable with a known value
+(`bool b = true; if (b)`) also the block layout and the late temporaries. So #2820 needs a literal test (a variable
+moves the layout, 2479 bytes), and #3175's always-true local is a layout lever, not an inliner one: `if (1)` gives the
+no-test bytes there, and `Int32 nOne = 1; if (nOne)` matches
+([11-25-1407](2026-11-25-1407-a-code-less-tests-spelling-class-decides-which-c2-passes-it-reaches-a-literal-a-known-variable-or-a-threaded-repeat.md)).
