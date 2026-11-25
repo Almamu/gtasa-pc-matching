@@ -191,17 +191,21 @@ static void CameraBuildPerspClipPlanes(RwCamera *camera)
  * The text fits libGTASA's line table for its copy (inlined into CameraSync too, bacamera.cpp 368-451; r4f, 2026-11-25,
  * #2291): each RwV3dScale/RwV3dIncrementScaled call is one row at column 5, so a macro (the SDK's: its DWARF has no
  * temporaries for one), and pos.z is `-` at 447:9 with the macro at 447:10, -RwV3dDotProduct on a continuation line.
- * The y half's columns place the brackets: `scale = -(camera->recipViewWindow.y) * 0.5f` has y at 429:39 and `*` at
- * 429:42; the next scale line has `+` at 432:33, `*` at 432:45 and viewOffset's y at 432:67, so four characters (`((((`)
- * before `scale` and `(` before `camera`; pos.y has `-` at 439:29, then `+` at 440:20 and the macro at 440:23, so
- * `(scale + (RwV3dDotProduct(...` starts a line after `0.5f - ((`. The x half's scale lines are hoisted out of their
- * rows and are written as the y half's. Where the columns allow two spellings (`((((scale * (...` or
- * `(((scale) * (...` at 432), VC6 takes only this one. Not as libGTASA has it, with the same bytes: one line per
+ * The y half's columns place characters: `scale = -(camera->recipViewWindow.y) * 0.5f` has y at 429:39 and `*` at
+ * 429:42; the next scale line has `+` at 432:33, `*` at 432:45 and viewOffset's y at 432:67, so four characters
+ * before `scale` and one before `camera`; pos.y has `-` at 439:29, then `+` at 440:20 and the macro at 440:23, on a
+ * continuation line whose indent the rows don't show. Not as libGTASA has it, with the same bytes: one line per
  * statement, and 0.5f, which is 19 characters there (432:33, 439:29), some spelling VC6 folds the same (casts and
- * brackets round a constant fold). Under VC6 the brackets round the products and sums are the scheduler's paren nodes
- * (docs/decompiling.md#vc6s-scheduler): CameraSync's big block gets the original's 34 and 35 ahead of its two cuts,
- * and its pos.z products their operand order. This replaces two local copies of the macros with a named temporary per
- * product and a hand-bracketed pos.z (was FAKEMATCH #2291). */
+ * brackets round a constant fold). This replaces two local copies of the macros with a named temporary per product
+ * and a hand-bracketed pos.z.
+ * FAKEMATCH (#2291): the nested bracket COUNTS on the scale and pos lines (four pairs round each scale product, three
+ * round each pos sum). The columns pin where characters sit, not how many are brackets: `0.5f + ( (scale) * (...))`
+ * (one pair round the product, the SDK header's `( (s))` spacing) and a one-pair pos sum give the same 33 rows and
+ * columns under r15c as this text (aud65, colfit), but under VC6 they are 37 bytes off from +120 (and the parallel
+ * builder 23 from +10c). Each nested pair round arithmetic is one of VC6's scheduler paren nodes
+ * (docs/decompiling.md#vc6s-scheduler): this many give CameraSync's big block the original's 34 and 35 ahead of its two
+ * cuts, and where they sit renumbers the address temporaries that order pos.z's products. Of r4f's 24
+ * column-consistent forms only this one matches, so the counts are chosen for the scheduler. */
 static RwCamera *CameraBuildPerspViewMatrix(RwCamera *camera)
 {
     RwReal scale;
@@ -326,12 +330,15 @@ static void CameraBuildParallelClipPlanes(RwCamera *camera)
 /* Written as CameraBuildPerspViewMatrix, whose layout libGTASA shows for this one too (bacamera.cpp 608-691, inlined
  * into CameraSync; r4f, 2026-11-25, #2291): the SDK's RwV3dScale/RwV3dIncrementScaled (one row each at column 5),
  * -RwV3dDotProduct for pos.z (687:9, 687:10), y at 669:39 and `*` at 669:42, the second scale line's `*` at 672:22 with
- * viewOffset's y at 672:44 (`(((` before `scale`), and the pos lines' `-` at 665:29 and 679:29 with
+ * viewOffset's y at 672:44 (three characters before `scale`), and the pos lines' `-` at 665:29 and 679:29 with
  * `+` at 666:20 and 680:20 ahead of the macro at 666:23 and 680:23 (`scale + (RwV3dDotProduct(...))`). The first
  * half's scale lines are hoisted out of their rows (its negation folds into IncrementScaled's subtractions there).
- * As in the perspective builder the brackets are VC6's scheduler paren nodes: rwcore.lib's object needs this many
- * ahead of pos.y (rwsched); pos.x has one pair fewer than pos.y (the rows allow either, VC6 takes only this
- * one). This replaces two local copies of the macros (was FAKEMATCH #2291). */
+ * This replaces two local copies of the macros.
+ * FAKEMATCH (#2291): the nested bracket counts, as in the perspective builder: three pairs round the second scale
+ * product, two and three round the pos sums, and the x half's `(((camera->viewOffset.x))` (a line with no rows).
+ * `(  scale * (camera->viewOffset.y))` and one-pair pos sums give the same rows and columns (aud65, colfit) and are 23
+ * bytes off from +10c; VC6's scheduler needs this many paren nodes ahead of pos.y (rwsched), and pos.x's one pair fewer
+ * than pos.y is where they must sit, so the counts are chosen for the scheduler, not shown by libGTASA. */
 static RwCamera *CameraBuildParallelViewMatrix(RwCamera *camera)
 {
     RwReal scale;
