@@ -1086,6 +1086,10 @@ public:
 extern CCamera TheCamera;
 
 void CamShakeNoPos(CCamera *pCam, float Power);
+
+// defined in Camera.cpp (here as in Android's Camera.h)
+extern "C" int32 gbCineyCamProcessedOnFrame;
+
 // defined in Camera.cpp
 extern "C" float gPedCylinderWidth;
 

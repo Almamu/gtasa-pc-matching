@@ -50,3 +50,12 @@ object really keeps a value in a frame slot (#3024), it's an x87-stack or memory
 The kit is `~/.cache/gtasa-pc/research/crQ/h/` (vc.sh, score.py, `prun.py` parallel variants, `lscore.py`
 instruction-line diffs masked with a reference object's relocations), and the variant files are in `t/`, `vd/` and
 `m/`.
+
+**What can't renumber (vcv, 2026-11-25).** Of the Try's two routes, a pointer's symbol number is out for the skin
+blends, as their pointers are SDK parameters numbered last to first, and a bracket or cast round a bare `[p+0]` read is
+folded before the late sort
+([11-25-1407](2026-11-25-1407-vc6-strips-a-bracket-or-cast-round-a-bare-pointer-read-before-the-late-operand-sort-so-its-rank-is-the-pointers-symbol-number-mod-8.md)).
+A re-read forced by aliasing (a store, a call, an `__asm` block, a struct copy) keeps the first read's address
+temporary and so its rank
+([11-25-1407](2026-11-25-1407-a-vc6-re-read-forced-by-aliasing-keeps-its-address-temporary-so-only-volatile-gives-a-read-a-rank-of-its-own.md)).
+That leaves paren nodes or earlier statements' temporaries. vcv proved #2668, #2715, #2762 and #2799 blocked on that.

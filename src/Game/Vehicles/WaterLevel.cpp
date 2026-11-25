@@ -1552,7 +1552,8 @@ inline float FindWaveMultiplierFromDistToCam(float DistToCam)
 // dead `Shading = 0.577f` store and packed its frame 4 bytes smaller (Shading sharing BigWaves's slot). Copying
 // pResultShading anywhere (a reference or a pointer local) or reading *pResultShading, even into a dead local, marks
 // it as more than stored through, and the caller keeps Shading in memory as the original does (fmy: a live read back
-// into the result changes this function's code; Android's unused Shad1/Shad2 take a dead one).
+// into the result changes this function's code; a dead read into Android's unused Shad1/Shad2 works too, but is dead
+// code; the reference is what's used, hdr).
 // pResultHighLight is read back already (the second line), so it needs nothing. Before (tinyV, 2026-11-12): it matched
 // on its own with Android's highlight, DotProduct(CVector(0.577f, ...), *pNormal) (since Vector.h brackets
 // DotProduct's sum, #1988), but any body here moved the caller's frame.
@@ -1599,22 +1600,17 @@ void CWaterLevel::CalculateWavesForCoordinate(Int32 X, Int32 Y, float BigWavesAm
 
     pNormal->Normalise();
 
-    // FAKEMATCH (#3489): libGTASA's DWARF lists Shad1/Shad2 (2614/2615) before the parameters with no location, so
-    // they're function-local statics there, not plain locals. Here they're plain locals read back from the results at
-    // the end: a dead read of *pResultShading is enough for the caller (see above), as FightHitPed's DWARF-only
-    // vecStrikePos is for FightStrike (#2321). As statics, the stores stay in this function (41 bytes off; cl 13 keeps
-    // a store to a static, and PC's function has none), and without the reads the caller loses its slot (5 failed).
-    float Shad1;
-    float Shad2;
+    // the shading through a reference, so that the caller sees pResultShading as more than stored through (see above).
+    // libGTASA's DWARF has Shad1 and Shad2 here (2614/2615), ahead of the parameters with no location, so unused
+    // function-local statics; PC's bytes need neither
+    float &Shading = *pResultShading;
 
     // the macro, not Android's CMaths::Max: the original's DWARF has the DotProduct inlined on this line but no Max
-    *pResultShading = MAX(0.0f, DotProduct(CVector(0.577f, 0.577f, 0.577f), *pNormal)) * fShadingScale + fShadingOffset;
+    Shading = MAX(0.0f, DotProduct(CVector(0.577f, 0.577f, 0.577f), *pNormal)) * fShadingScale + fShadingOffset;
     *pResultHighLight = DotProduct(CVector(0.577f, 0.577f, 0.577f), *pNormal);
     const float Val1 = 8.0f;
     const float Val2 = 5.0f;
     *pResultHighLight = CWeather::SunGlare * MAX(0.0f, MIN(0.99f, *pResultHighLight * Val1 - Val2));
-    Shad1 = *pResultShading;
-    Shad2 = *pResultHighLight;
 }
 
 void CWaterLevel::CalculateWavesOnlyForCoordinate(Int32 X, Int32 Y, float BigWavesAmpl, float SmallWavesAmpl,

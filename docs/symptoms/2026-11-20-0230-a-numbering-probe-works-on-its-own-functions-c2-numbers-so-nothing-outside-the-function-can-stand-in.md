@@ -28,6 +28,11 @@ and with labels and numbers renamed by first use.
 - What the pieces move instead is renewed for each function. They move C2's pools of 32 (#2116's spill `tv3884` against
   `tv3852`), the late value numbers past a 1024 or 2048 wrap (#2730, #2739, #2740, #2781, #2881), and the locals-class
   numbers (#2674's `KeepIt`). #2674's 8 bytes are a frame-slot choice, `[esp+1ch]` against `[esp+14h]`.
+  - cfa's class swap (2026-11-25) sorts some of these further: written as `if (0)`, #2739's first block and #2748's
+    still match, so they act through the locals' numbers (split members numbered at a direct read in the IL), not
+    late value numbers. #2740's dead block stops matching as `if (0)`, so it is the late temporaries. #2303's tests
+    match as `if (1) if (1)`, so they act through the inliner's frequency alone
+    ([11-25-1407](2026-11-25-1407-swap-only-a-code-less-tests-class-to-find-which-pass-it-steers.md)).
 - #2739's dead calls at the end of `CRope::Update` turn the `DampingFactor` product at the top of the function (line 566).
   So the numbers come from the whole function, but from nothing outside it.
 - The D-H pieces steer the inliner. The site's weight comes from its frequency in the caller, against the callee's

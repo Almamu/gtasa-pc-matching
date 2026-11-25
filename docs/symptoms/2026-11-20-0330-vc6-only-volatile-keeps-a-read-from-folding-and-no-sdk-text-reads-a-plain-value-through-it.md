@@ -49,3 +49,12 @@ something else in the original's text: another statement order, another variable
 original made. Find that instead, as with lockedSinceLastInst's `|=` (2026-11-16-0731). Test files are in
 `~/.cache/gtasa-pc/research/crH/keep/` (e1.c copies, e2.c/e5.c/e6.c ordering, CSE and store forwarding, e4.c byte
 chains, v2.json and v3.json the InstTangent forms for `run.sh`).
+
+**A store before the read isn't the stand-in where the volatile moves a rank (vcv, 2026-11-25).** VC6 has no
+type-based aliasing, so a store through any pointer, a call or an `__asm` block (an inlined `RwFastRealToUInt32`) does
+make it read again
+([11-25-1407](2026-11-25-1407-vc6-has-no-type-based-aliasing-so-any-pointer-or-global-store-struct-copy-call-or-asm-block-makes-later-pointer-reads-load-again.md)).
+But the re-read keeps the first read's address temporary and rank, so at the rank sites (#2668, #2715, #2762, #2799)
+"a value read after a store the original made" gives the plain order
+([11-25-1407](2026-11-25-1407-a-vc6-re-read-forced-by-aliasing-keeps-its-address-temporary-so-only-volatile-gives-a-read-a-rank-of-its-own.md)).
+It can still be the answer where the volatile only stands for a reload.

@@ -127,6 +127,24 @@ RwTexDictionary *RwTexDictionaryCreate(void)
     return dict;
 }
 
+RwBool RwTexDictionaryDestroy(RwTexDictionary *dict)
+{
+    if (RWTEXTUREGLOBAL(currentTexDict) == dict)
+    {
+        RWTEXTUREGLOBAL(currentTexDict) = NULL;
+    }
+
+    RwTexDictionaryForAllTextures(dict, (RwTextureCallBack)RwTextureDestroy, NULL);
+
+    _rwPluginRegistryDeInitObject(&texDictTKList, dict);
+
+    rwLinkListRemoveLLLink(&dict->lInInstance);
+
+    RwFreeListFree(RWTEXTUREGLOBAL(texDictFreeList), dict);
+
+    return TRUE;
+}
+
 const RwTexDictionary *RwTexDictionaryForAllTextures(const RwTexDictionary *dict, RwTextureCallBack fpCallBack, void *pData)
 {
     const RwLLLink *cur;
@@ -149,24 +167,6 @@ const RwTexDictionary *RwTexDictionaryForAllTextures(const RwTexDictionary *dict
     }
 
     return dict;
-}
-
-RwBool RwTexDictionaryDestroy(RwTexDictionary *dict)
-{
-    if (RWTEXTUREGLOBAL(currentTexDict) == dict)
-    {
-        RWTEXTUREGLOBAL(currentTexDict) = NULL;
-    }
-
-    RwTexDictionaryForAllTextures(dict, (RwTextureCallBack)RwTextureDestroy, NULL);
-
-    _rwPluginRegistryDeInitObject(&texDictTKList, dict);
-
-    rwLinkListRemoveLLLink(&dict->lInInstance);
-
-    RwFreeListFree(RWTEXTUREGLOBAL(texDictFreeList), dict);
-
-    return TRUE;
 }
 
 RwBool RwTexDictionaryForAllTexDictionaries(RwTexDictionaryCallBack fpCallBack, void *pData)
@@ -296,6 +296,68 @@ RwTexture *RwTexDictionaryRemoveTexture(RwTexture *texture)
     return texture;
 }
 
+/* The last test returns TRUE or FALSE from an if, as the original branches on the compare (cmp cl, dl / je to the found
+   return in its inlined copies); Android's return *cpA == *cpB, or a ?:, gives VC6's sete and a test (#1875) */
+static RwBool StringCompare(const RwChar *cpA, const RwChar *cpB)
+{
+    while (*cpA && *cpB)
+    {
+        RwChar cA = *cpA;
+        RwChar cB = *cpB;
+
+        if ((cA >= 'a') && (cA <= 'z'))
+        {
+            cA = cA - 'a' + 'A';
+        }
+
+        if ((cB >= 'a') && (cB <= 'z'))
+        {
+            cB = cB - 'a' + 'A';
+        }
+
+        if (cA != cB)
+        {
+            return FALSE;
+        }
+
+        cpA++;
+        cpB++;
+    }
+
+    if (*cpA == *cpB)
+    {
+        return TRUE;
+    }
+
+    return FALSE;
+}
+
+RwTexture *RwTexDictionaryFindNamedTexture(RwTexDictionary *dict, const RwChar *name)
+{
+    RwLLLink *cur, *end;
+
+    cur = rwLinkListGetFirstLLLink(&dict->texturesInDict);
+    end = rwLinkListGetTerminator(&dict->texturesInDict);
+
+    while (cur != end)
+    {
+        /* the texture in a local: the original works it out first (lea eax, [ebx - 8]), returns it and takes the name
+           from it (lea ecx, [eax + 10h]), where Android's rwLLLinkGetData(...)->name in the call and again in the
+           return gives VC6's lea ecx, [ebx + 8] (#1875) */
+        RwTexture *texture = rwLLLinkGetData(cur, RwTexture, lInDictionary);
+
+        /* PC tests the name's address (Android doesn't) */
+        if (texture->name && StringCompare(texture->name, name))
+        {
+            return texture;
+        }
+
+        cur = rwLLLinkGetNext(cur);
+    }
+
+    return NULL;
+}
+
 RwTexDictionary *RwTexDictionarySetCurrent(RwTexDictionary *dict)
 {
     RWTEXTUREGLOBAL(currentTexDict) = dict;
@@ -352,42 +414,6 @@ RwTexture *RwTextureRead(const RwChar *name, const RwChar *maskName)
     }
 
     return texture;
-}
-
-/* The last test returns TRUE or FALSE from an if, as the original branches on the compare (cmp cl, dl / je to the found
-   return in its inlined copies); Android's return *cpA == *cpB, or a ?:, gives VC6's sete and a test (#1875) */
-static RwBool StringCompare(const RwChar *cpA, const RwChar *cpB)
-{
-    while (*cpA && *cpB)
-    {
-        RwChar cA = *cpA;
-        RwChar cB = *cpB;
-
-        if ((cA >= 'a') && (cA <= 'z'))
-        {
-            cA = cA - 'a' + 'A';
-        }
-
-        if ((cB >= 'a') && (cB <= 'z'))
-        {
-            cB = cB - 'a' + 'A';
-        }
-
-        if (cA != cB)
-        {
-            return FALSE;
-        }
-
-        cpA++;
-        cpB++;
-    }
-
-    if (*cpA == *cpB)
-    {
-        return TRUE;
-    }
-
-    return FALSE;
 }
 
 RwInt32 RwTextureRegisterPlugin(RwInt32 size, RwUInt32 pluginID, RwPluginObjectConstructor constructCB,
@@ -449,32 +475,6 @@ RwTextureCallBackMipmapName RwTextureGetMipmapNameCallBack(void)
 RwBool RwTextureRasterGenerateMipmaps(RwRaster *raster, RwImage *image)
 {
     return RWTEXTUREGLOBAL(mipmapGenerationFunc)(raster, image) != NULL;
-}
-
-RwTexture *RwTexDictionaryFindNamedTexture(RwTexDictionary *dict, const RwChar *name)
-{
-    RwLLLink *cur, *end;
-
-    cur = rwLinkListGetFirstLLLink(&dict->texturesInDict);
-    end = rwLinkListGetTerminator(&dict->texturesInDict);
-
-    while (cur != end)
-    {
-        /* the texture in a local: the original works it out first (lea eax, [ebx - 8]), returns it and takes the name
-           from it (lea ecx, [eax + 10h]), where Android's rwLLLinkGetData(...)->name in the call and again in the
-           return gives VC6's lea ecx, [ebx + 8] (#1875) */
-        RwTexture *texture = rwLLLinkGetData(cur, RwTexture, lInDictionary);
-
-        /* PC tests the name's address (Android doesn't) */
-        if (texture->name && StringCompare(texture->name, name))
-        {
-            return texture;
-        }
-
-        cur = rwLLLinkGetNext(cur);
-    }
-
-    return NULL;
 }
 
 static RwChar CalculateIndexCharacter(RwUInt8 mipLevel)

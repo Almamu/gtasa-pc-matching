@@ -18,3 +18,9 @@ masked instructions, 110 bytes. With 95 after the status test the seed is tv2047
 DirVec2's sums take the seed first as the original does (13 -> 2 masked). It only moves numbers up, and a block that
 size is a measurement, not a form: it says how many temporaries the original's text had ahead of the line (here about
 62 fewer than ours, mod 1024).
+
+**Only a variable flag does it (cfa, 2026-11-25).** The flag has to be a variable with a known value, as above. An
+`if (0)`, `if (false)` or `const bool` block is gone before value numbering, so it moves no `tv` number (in cfa's
+t/l7.cpp the later sums keep `tv128`/`129`/`142` with a dead `if (0)` block ahead, and go to `tv169`/`170`/`178` with
+`bool d = false; if (d)`). It still numbers locals and split members
+([11-25-1407](2026-11-25-1407-a-code-less-tests-spelling-class-decides-which-c2-passes-it-reaches-a-literal-a-known-variable-or-a-threaded-repeat.md)).
