@@ -18,18 +18,6 @@ static const char rcsid[] = "@@@@(#)$Id: //RenderWare/RW36Active/rwsdk/plugin/ha
         (result) = ((RwReal)1) / ((x) + v * (_RW_S1 + z * r));                                                \
     }
 
-/* FAKEMATCH (#4061): a variant of rtquat.h's RtQuatNegate (Android's stdkey_hanim.cpp has the same one). rtquat.h's
-   (through rphanim.h) negates the real part first, which gives VC6 other code in RpHAnimKeyFrameInterpolate and
-   RpHAnimKeyFrameBlend (8 bytes each); the SDK object negates the imaginary part first, so the file redefines it in
-   that order */
-#define RtQuatNegate(o, i)                                                                                    \
-    {                                                                                                         \
-        (o)->imag.x = -(i)->imag.x;                                                                           \
-        (o)->imag.y = -(i)->imag.y;                                                                           \
-        (o)->imag.z = -(i)->imag.z;                                                                           \
-        (o)->real = -(i)->real;                                                                               \
-    }
-
 void RpHAnimKeyFrameApply(void *pMatrix, void *pVoidIFrame)
 {
     RpHAnimInterpFrame *iFrame = (RpHAnimInterpFrame *)pVoidIFrame;
@@ -40,6 +28,9 @@ void RpHAnimKeyFrameApply(void *pMatrix, void *pVoidIFrame)
     ((RwMatrix *)pMatrix)->pos.z = iFrame->t.z;
 }
 
+/* The flip negates the imaginary part, then the real part, as the SDK object does (Android's stdkey_hanim.cpp has a
+   macro of its own in this order); rtquat.h's RtQuatNegate negates the real part first, which gives VC6 other code here
+   and in RpHAnimKeyFrameBlend */
 void RpHAnimKeyFrameInterpolate(void *pVoidOut, void *pVoidIn1, void *pVoidIn2, RwReal time, void *customData)
 {
     RpHAnimInterpFrame *pOut = (RpHAnimInterpFrame *)pVoidOut;
@@ -59,7 +50,8 @@ void RpHAnimKeyFrameInterpolate(void *pVoidOut, void *pVoidIn1, void *pVoidIn2, 
     if (bObtuseTheta)
     {
         fCosTheta = -fCosTheta;
-        RtQuatNegate(&pIn2->q, &pIn2->q);
+        RwV3dNegate(&pIn2->q.imag, &pIn2->q.imag);
+        pIn2->q.real = -pIn2->q.real;
     }
 
     fBeta = ((RwReal)1) - fAlpha;
@@ -103,7 +95,8 @@ void RpHAnimKeyFrameBlend(void *pVoidOut, void *pVoidIn1, void *pVoidIn2, RwReal
     if (bObtuseTheta)
     {
         fCosTheta = -fCosTheta;
-        RtQuatNegate(&pIn2->q, &pIn2->q);
+        RwV3dNegate(&pIn2->q.imag, &pIn2->q.imag);
+        pIn2->q.real = -pIn2->q.real;
     }
 
     fBeta = ((RwReal)1) - fAlpha;

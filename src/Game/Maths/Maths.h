@@ -10,7 +10,7 @@
 // The degree and radian conversions, with Android's bodies. libGTASA puts each one's multiply and divide in one column,
 // a macro's, in every file that converts. Android's files each define them for themselves (Camera.cpp, Ped.cpp,
 // PedIK.cpp, TaskAttack.cpp, TaskJumpFall.cpp, watercannon.cpp...); here they have one home, next to PI. Real names and
-// home unknown. BoneNode.cpp has a DEGTORAD of its own, as Android's has
+// home unknown. BoneNode.cpp writes its conversion out, where Android's has a DEGTORAD of its own
 #define DEGTORAD(x) ((x) * PI / 180.0f)
 #define RADTODEG(x) ((x) * 180.0f / PI)
 
