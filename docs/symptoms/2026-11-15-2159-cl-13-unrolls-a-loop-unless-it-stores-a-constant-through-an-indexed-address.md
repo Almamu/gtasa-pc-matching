@@ -43,16 +43,5 @@ trip count), a `lurdesc` line with the verdict and factor, a `lurld` line for ea
 `lurdo` line with the final status (1 unrolled, 15 kept by a constant store, 16 integer loop with a leftover, 18 or 19
 refused by the body). Run hooked compiles one at a time and restore after.
 
-**2026-11-25 (unr2, #2732):** both rules read again in C2 and measured. Rule 1 is a veto, not a cost
-(`lur_check_invariant_store` 10796aa5 sets status 15 after the factor is chosen). The address's base must be a
-temporary whose definition is an add or multiply chain down to the counter; a named local anywhere in that chain is a
-copy and breaks it, so a pointer local, an index local (`int k = i * 2; a[k].u = 0`), `v + 1`, `&v[1]`, `v++` and
-`RwIm3DVertexGetNext(v)` never count. A pointer that is itself stepped in the `for` header does count: its definition
-is the counter's own update, so every store through it keeps the loop rolled (but it steps last in the latch). Rule 3
-is the one to look for when the original has no indexed store: in `CSkidmarks::Render` every setter goes through the
-DWARF's one `vert`, and the loop stays rolled because the test inside it reads `pSkidmark->NumPoints` (libGTASA's
-`&&` column, 501:54, fits that 20-character operand) where Android's text has the `numPoints` local. That is the 12th
-load for 12 stores; with the local it's 11 and the loop is copied four times. Count the loop's reads
-through pointers against its stores before reaching for an index: one member read from a local copy can be the
-difference. The kit's `unhook2.py` (`~/.cache/gtasa-pc/fm/unr2/kit/`) adds a `lurst` line per candidate store with
-the base's definition and the chain verdict.
+**2026-11-25 (unr2, #2732):** both gates read exactly, and `CSkidmarks::Render` now stays rolled with every setter
+through its one `vert` because of rule 3 (loads equal stores): see [11-25-1722](2026-11-25-1722-a-float-loop-with-as-many-indirect-loads-as-stores-stays-rolled-so-a-bound-read-through-the-pointer-can-replace-an-indexed-constant-store.md).

@@ -2690,7 +2690,7 @@ What cl 13 does to a loop, in the order it runs (C2, read and checked with hooke
   unwanted unroll often means a constant store the original addresses by index and a draft through a pointer, or one
   member read through a pointer that the draft reads from a local: 720640's loop stays rolled with every setter through
   its one `vert` because its test reads `pSkidmark->NumPoints` (12 loads for 12 stores), not the `numPoints` local
-  (11), as libGTASA's columns show ([11-15-2159](symptoms/2026-11-15-2159-cl-13-unrolls-a-loop-unless-it-stores-a-constant-through-an-indexed-address.md)'s 2026-11-25 note).
+  (11), as libGTASA's columns show ([11-25-1722](symptoms/2026-11-25-1722-a-float-loop-with-as-many-indirect-loads-as-stores-stays-rolled-so-a-bound-read-through-the-pointer-can-replace-an-indexed-constant-store.md)).
 - **The loop optimiser** ([11-15-2041](symptoms/2026-11-15-2041-cl-13-loop-optimiser-counters-pointers-and-the-100-block-limit.md),
   [11-15-2130](symptoms/2026-11-15-2130-cl-13-latch-step-order-and-walking-pointer-merges.md)). A loop spanning more than
   100 blocks (`-Loop#`, last minus first plus one) gets none of it: no pointers, no count-down, no unrolling (738b20's
