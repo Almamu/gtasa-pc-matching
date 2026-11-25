@@ -56,6 +56,10 @@ static RwUInt8 *ImageGetScratchMem(RwInt32 size);
 
 static RwChar *ImageDetermineExtender(RwChar *pathname, void *data);
 
+static RwBool ImageStraightCopy(RwImage *ipDestin, const RwImage *ipSource);
+
+static RwBool ImageConvertDepth(RwImage *ipDestin, const RwImage *ipSource);
+
 void RwImageSetFreeListCreateParams(RwInt32 blockSize, RwInt32 numBlocksToPrealloc)
 {
     _rwImageFreeListBlockSize = blockSize;
@@ -68,6 +72,66 @@ void RwImageFormatSetFreeListCreateParams(RwInt32 blockSize, RwInt32 numBlocksTo
     _rwImageFormatFreeListPreallocBlocks = numBlocksToPrealloc;
 }
 
+/* Original bug, as in Android: the image formats' free list takes the images' block size */
+void *_rwImageOpen(void *instance, RwInt32 offset, RwInt32 size)
+{
+    imageModule.globalsOffset = offset;
+
+    RWIMAGEGLOBAL(imageFreeList) = RwFreeListCreateAndPreallocateSpace(
+        imageTKList.sizeOfStruct, _rwImageFreeListBlockSize, sizeof(RwUInt32), _rwImageFreeListPreallocBlocks,
+        &_rwImageFreeList, rwID_IMAGE | rwMEMHINTDUR_GLOBAL);
+    if (!RWIMAGEGLOBAL(imageFreeList))
+    {
+        return NULL;
+    }
+
+    RWIMAGEGLOBAL(imageFormatFreeList) = RwFreeListCreateAndPreallocateSpace(
+        sizeof(rwImageFormat), _rwImageFreeListBlockSize, sizeof(RwUInt32), _rwImageFormatFreeListPreallocBlocks,
+        &_rwImageFormatFreeList, rwID_IMAGEMODULE | rwMEMHINTDUR_GLOBAL);
+    if (!RWIMAGEGLOBAL(imageFormatFreeList))
+    {
+        RwFreeListDestroy(RWIMAGEGLOBAL(imageFreeList));
+        RWIMAGEGLOBAL(imageFreeList) = NULL;
+        return NULL;
+    }
+
+    RWIMAGEGLOBAL(imagePathSize) = 256;
+    RWIMAGEGLOBAL(imagePath) = (RwChar *)RwMalloc(RWIMAGEGLOBAL(imagePathSize),
+                                                  rwID_IMAGEMODULE | rwMEMHINTDUR_GLOBAL | rwMEMHINTFLAG_RESIZABLE);
+    if (!RWIMAGEGLOBAL(imagePath))
+    {
+        RwFreeListDestroy(RWIMAGEGLOBAL(imageFormatFreeList));
+        RWIMAGEGLOBAL(imageFormatFreeList) = NULL;
+        RwFreeListDestroy(RWIMAGEGLOBAL(imageFreeList));
+        RWIMAGEGLOBAL(imageFreeList) = NULL;
+        return NULL;
+    }
+
+    RWIMAGEGLOBAL(imagePath)[0] = '\0';
+
+    imageModule.numInstances++;
+
+    RwImageSetGamma((RwReal)1);
+
+    RWIMAGEGLOBAL(imageFormats) = NULL;
+
+    RWIMAGEGLOBAL(scratchMemSize) = 256;
+    RWIMAGEGLOBAL(scratchMem) = (RwUInt8 *)RwMalloc(RWIMAGEGLOBAL(scratchMemSize),
+                                                    rwID_IMAGE | rwMEMHINTDUR_GLOBAL | rwMEMHINTFLAG_RESIZABLE);
+    if (!RWIMAGEGLOBAL(scratchMem))
+    {
+        RwFree(RWIMAGEGLOBAL(imagePath));
+        RWIMAGEGLOBAL(imagePath) = NULL;
+        RWIMAGEGLOBAL(imagePathSize) = 0;
+        RwFreeListDestroy(RWIMAGEGLOBAL(imageFormatFreeList));
+        RWIMAGEGLOBAL(imageFormatFreeList) = NULL;
+        RwFreeListDestroy(RWIMAGEGLOBAL(imageFreeList));
+        RWIMAGEGLOBAL(imageFreeList) = NULL;
+        return NULL;
+    }
+
+    return instance;
+}
 void *_rwImageClose(void *instance, RwInt32 offset, RwInt32 size)
 {
     if (RWIMAGEGLOBAL(scratchMem))
@@ -165,6 +229,19 @@ RwImage *RwImageCreate(RwInt32 width, RwInt32 height, RwInt32 depth)
     return image;
 }
 
+RwBool RwImageDestroy(RwImage *image)
+{
+    if (image->flags & rwIMAGEALLOCATED)
+    {
+        RwImageFreePixels(image);
+    }
+
+    _rwPluginRegistryDeInitObject(&imageTKList, image);
+    RwFreeListFree(RWIMAGEGLOBAL(imageFreeList), image);
+
+    return TRUE;
+}
+
 RwImage *RwImageAllocatePixels(RwImage *image)
 {
     RwBool hasPalette;
@@ -201,19 +278,6 @@ RwImage *RwImageFreePixels(RwImage *image)
     image->flags &= ~rwIMAGEALLOCATED;
 
     return image;
-}
-
-RwBool RwImageDestroy(RwImage *image)
-{
-    if (image->flags & rwIMAGEALLOCATED)
-    {
-        RwImageFreePixels(image);
-    }
-
-    _rwPluginRegistryDeInitObject(&imageTKList, image);
-    RwFreeListFree(RWIMAGEGLOBAL(imageFreeList), image);
-
-    return TRUE;
 }
 
 RwImage *RwImageResize(RwImage *image, RwInt32 width, RwInt32 height)
@@ -349,6 +413,104 @@ RwImage *RwImageMakeMask(RwImage *image)
     }
 
     return image;
+}
+
+RwImage *RwImageApplyMask(RwImage *image, const RwImage *mask)
+{
+    if ((image->width != mask->width) || (image->height != mask->height))
+    {
+        RWERRORCORE((E_RW_INVIMAGEMASK));
+        return NULL;
+    }
+
+    switch (image->depth)
+    {
+    case 4:
+    case 8:
+    {
+        RwImage *tempImage;
+
+        tempImage = RwImageCreate(image->width, image->height, image->depth);
+        if (!tempImage)
+        {
+            return NULL;
+        }
+
+        if (!RwImageAllocatePixels(tempImage))
+        {
+            RwImageDestroy(tempImage);
+            return NULL;
+        }
+
+        RwImageCopy(tempImage, image);
+
+        if (image->flags & rwIMAGEALLOCATED)
+        {
+            RwImageFreePixels(image);
+        }
+
+        image->depth = 32;
+        RwImageAllocatePixels(image);
+
+        RwImageCopy(image, tempImage);
+
+        RwImageFreePixels(tempImage);
+        RwImageDestroy(tempImage);
+    }
+    case 32:
+    {
+        RwInt32 i, j;
+        const RwUInt8 *cpSrc = mask->cpPixels;
+        const RwRGBA *rpPal = mask->palette;
+        RwUInt8 *cpDst = image->cpPixels;
+
+        for (i = 0; i < image->height; i++)
+        {
+            RwRGBA *dstRGB = (RwRGBA *)cpDst;
+
+            switch (mask->depth)
+            {
+            case 4:
+            case 8:
+            {
+                const RwUInt8 *srcInd = cpSrc;
+
+                for (j = 0; j < image->width; j++)
+                {
+                    dstRGB->alpha = rpPal[*srcInd].alpha;
+                    srcInd++;
+                    dstRGB++;
+                }
+
+                break;
+            }
+            case 32:
+            {
+                const RwRGBA *srcRGB = (const RwRGBA *)cpSrc;
+
+                for (j = 0; j < image->width; j++)
+                {
+                    dstRGB->alpha = srcRGB->alpha;
+                    srcRGB++;
+                    dstRGB++;
+                }
+
+                break;
+            }
+            }
+
+            cpDst += image->stride;
+            cpSrc += mask->stride;
+        }
+
+        return image;
+    }
+    default:
+    {
+        RWERRORCORE((E_RW_INVIMAGEFORMAT));
+        return NULL;
+    }
+    }
 }
 
 const RwChar *RwImageSetPath(const RwChar *path)
@@ -684,6 +846,47 @@ RwImage *RwImageWrite(RwImage *image, const RwChar *imageName)
     return NULL;
 }
 
+RwImage *RwImageReadMaskedImage(const RwChar *imageName, const RwChar *maskName)
+{
+    RwImage *image;
+
+    image = RwImageRead(imageName);
+    if (!image)
+    {
+        return NULL;
+    }
+
+    if (maskName && maskName[0])
+    {
+        RwImage *mask;
+
+        mask = RwImageRead(maskName);
+        if (!mask)
+        {
+            RwImageDestroy(image);
+            return NULL;
+        }
+
+        if (!RwImageMakeMask(mask))
+        {
+            RwImageDestroy(image);
+            RwImageDestroy(mask);
+            return NULL;
+        }
+
+        if (!RwImageApplyMask(image, mask))
+        {
+            RwImageDestroy(image);
+            RwImageDestroy(mask);
+            return NULL;
+        }
+
+        RwImageDestroy(mask);
+    }
+
+    return image;
+}
+
 RwUInt32 RwRGBAToPixel(RwRGBA *rgbIn, RwInt32 rasterFormat)
 {
     RwUInt32 pixelValue;
@@ -813,145 +1016,6 @@ RwImage *RwImageCopy(RwImage *destImage, const RwImage *sourceImage)
     destImage->flags |= sourceImage->flags & rwIMAGEGAMMACORRECTED;
 
     return destImage;
-}
-
-RwImage *RwImageApplyMask(RwImage *image, const RwImage *mask)
-{
-    if ((image->width != mask->width) || (image->height != mask->height))
-    {
-        RWERRORCORE((E_RW_INVIMAGEMASK));
-        return NULL;
-    }
-
-    switch (image->depth)
-    {
-    case 4:
-    case 8:
-    {
-        RwImage *tempImage;
-
-        tempImage = RwImageCreate(image->width, image->height, image->depth);
-        if (!tempImage)
-        {
-            return NULL;
-        }
-
-        if (!RwImageAllocatePixels(tempImage))
-        {
-            RwImageDestroy(tempImage);
-            return NULL;
-        }
-
-        RwImageCopy(tempImage, image);
-
-        if (image->flags & rwIMAGEALLOCATED)
-        {
-            RwImageFreePixels(image);
-        }
-
-        image->depth = 32;
-        RwImageAllocatePixels(image);
-
-        RwImageCopy(image, tempImage);
-
-        RwImageFreePixels(tempImage);
-        RwImageDestroy(tempImage);
-    }
-    case 32:
-    {
-        RwInt32 i, j;
-        const RwUInt8 *cpSrc = mask->cpPixels;
-        const RwRGBA *rpPal = mask->palette;
-        RwUInt8 *cpDst = image->cpPixels;
-
-        for (i = 0; i < image->height; i++)
-        {
-            RwRGBA *dstRGB = (RwRGBA *)cpDst;
-
-            switch (mask->depth)
-            {
-            case 4:
-            case 8:
-            {
-                const RwUInt8 *srcInd = cpSrc;
-
-                for (j = 0; j < image->width; j++)
-                {
-                    dstRGB->alpha = rpPal[*srcInd].alpha;
-                    srcInd++;
-                    dstRGB++;
-                }
-
-                break;
-            }
-            case 32:
-            {
-                const RwRGBA *srcRGB = (const RwRGBA *)cpSrc;
-
-                for (j = 0; j < image->width; j++)
-                {
-                    dstRGB->alpha = srcRGB->alpha;
-                    srcRGB++;
-                    dstRGB++;
-                }
-
-                break;
-            }
-            }
-
-            cpDst += image->stride;
-            cpSrc += mask->stride;
-        }
-
-        return image;
-    }
-    default:
-    {
-        RWERRORCORE((E_RW_INVIMAGEFORMAT));
-        return NULL;
-    }
-    }
-}
-
-RwImage *RwImageReadMaskedImage(const RwChar *imageName, const RwChar *maskName)
-{
-    RwImage *image;
-
-    image = RwImageRead(imageName);
-    if (!image)
-    {
-        return NULL;
-    }
-
-    if (maskName && maskName[0])
-    {
-        RwImage *mask;
-
-        mask = RwImageRead(maskName);
-        if (!mask)
-        {
-            RwImageDestroy(image);
-            return NULL;
-        }
-
-        if (!RwImageMakeMask(mask))
-        {
-            RwImageDestroy(image);
-            RwImageDestroy(mask);
-            return NULL;
-        }
-
-        if (!RwImageApplyMask(image, mask))
-        {
-            RwImageDestroy(image);
-            RwImageDestroy(mask);
-            return NULL;
-        }
-
-        RwImageDestroy(mask);
-    }
-
-    return image;
 }
 
 RwInt32 RwImageRegisterPlugin(RwInt32 size, RwUInt32 pluginID, RwPluginObjectConstructor constructCB,
@@ -1163,63 +1227,3 @@ RwBool RwImageSetGamma(RwReal gammaValue)
     return TRUE;
 }
 
-/* Original bug, as in Android: the image formats' free list takes the images' block size */
-void *_rwImageOpen(void *instance, RwInt32 offset, RwInt32 size)
-{
-    imageModule.globalsOffset = offset;
-
-    RWIMAGEGLOBAL(imageFreeList) = RwFreeListCreateAndPreallocateSpace(
-        imageTKList.sizeOfStruct, _rwImageFreeListBlockSize, sizeof(RwUInt32), _rwImageFreeListPreallocBlocks,
-        &_rwImageFreeList, rwID_IMAGE | rwMEMHINTDUR_GLOBAL);
-    if (!RWIMAGEGLOBAL(imageFreeList))
-    {
-        return NULL;
-    }
-
-    RWIMAGEGLOBAL(imageFormatFreeList) = RwFreeListCreateAndPreallocateSpace(
-        sizeof(rwImageFormat), _rwImageFreeListBlockSize, sizeof(RwUInt32), _rwImageFormatFreeListPreallocBlocks,
-        &_rwImageFormatFreeList, rwID_IMAGEMODULE | rwMEMHINTDUR_GLOBAL);
-    if (!RWIMAGEGLOBAL(imageFormatFreeList))
-    {
-        RwFreeListDestroy(RWIMAGEGLOBAL(imageFreeList));
-        RWIMAGEGLOBAL(imageFreeList) = NULL;
-        return NULL;
-    }
-
-    RWIMAGEGLOBAL(imagePathSize) = 256;
-    RWIMAGEGLOBAL(imagePath) = (RwChar *)RwMalloc(RWIMAGEGLOBAL(imagePathSize),
-                                                  rwID_IMAGEMODULE | rwMEMHINTDUR_GLOBAL | rwMEMHINTFLAG_RESIZABLE);
-    if (!RWIMAGEGLOBAL(imagePath))
-    {
-        RwFreeListDestroy(RWIMAGEGLOBAL(imageFormatFreeList));
-        RWIMAGEGLOBAL(imageFormatFreeList) = NULL;
-        RwFreeListDestroy(RWIMAGEGLOBAL(imageFreeList));
-        RWIMAGEGLOBAL(imageFreeList) = NULL;
-        return NULL;
-    }
-
-    RWIMAGEGLOBAL(imagePath)[0] = '\0';
-
-    imageModule.numInstances++;
-
-    RwImageSetGamma((RwReal)1);
-
-    RWIMAGEGLOBAL(imageFormats) = NULL;
-
-    RWIMAGEGLOBAL(scratchMemSize) = 256;
-    RWIMAGEGLOBAL(scratchMem) = (RwUInt8 *)RwMalloc(RWIMAGEGLOBAL(scratchMemSize),
-                                                    rwID_IMAGE | rwMEMHINTDUR_GLOBAL | rwMEMHINTFLAG_RESIZABLE);
-    if (!RWIMAGEGLOBAL(scratchMem))
-    {
-        RwFree(RWIMAGEGLOBAL(imagePath));
-        RWIMAGEGLOBAL(imagePath) = NULL;
-        RWIMAGEGLOBAL(imagePathSize) = 0;
-        RwFreeListDestroy(RWIMAGEGLOBAL(imageFormatFreeList));
-        RWIMAGEGLOBAL(imageFormatFreeList) = NULL;
-        RwFreeListDestroy(RWIMAGEGLOBAL(imageFreeList));
-        RWIMAGEGLOBAL(imageFreeList) = NULL;
-        return NULL;
-    }
-
-    return instance;
-}

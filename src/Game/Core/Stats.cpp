@@ -19,11 +19,12 @@
 #include "localisation.h"
 #include "../Weapons/WeaponInfo.h"
 #include "../Audio/RadioStations.h"
+// StatsDisplayList.h after RadioStations.h, where Android's file has it after Stats.h: with #4061's header bodies and
+// declarations (cmk, hdr) that keeps ConstructStatLine's (55a780) symbol numbers together (hdr: after gamelogic.h
+// or RadioStations.h, or with hud.h after it)
+#include "StatsDisplayList.h"
 #include "../FrontEnd/hud.h"
 #include "Game.h"
-// StatsDisplayList.h after Game.h, where Android's file has it after Stats.h: with #4061's header bodies and
-// declarations (cmk) that keeps ConstructStatLine's (55a780) symbol numbers together
-#include "StatsDisplayList.h"
 #include "../Audio/AudioEngine.h"
 #include "Pad.h"
 #include "../Animation/CutsceneMgr.h"

@@ -748,6 +748,49 @@ RpGeometry *_rpGeometryAddRef(RpGeometry *geometry)
     return geometry;
 }
 
+/* Static, as in the SDK's object, which inlines it into RpGeometryDestroy and calls it from RpGeometryStreamRead's
+   last three failures, which is why it has a copy (#756) */
+static RwBool GeometryAnnihilate(RpGeometry *geometry)
+{
+    geometry->refCount++;
+    RpGeometryLock(geometry, rpGEOMETRYLOCKALL);
+
+    _rwPluginRegistryDeInitObject(&geometryTKList, geometry);
+
+    if (geometry->morphTarget)
+    {
+        RwFree(geometry->morphTarget);
+        geometry->morphTarget = NULL;
+    }
+
+    _rpMaterialListDeinitialize(&geometry->matList);
+    geometry->refCount--;
+
+    RwFree(geometry);
+
+    return TRUE;
+}
+
+RwBool RpGeometryDestroy(RpGeometry *geometry)
+{
+    if (geometry->refCount - 1 <= 0)
+    {
+        if (geometry->repEntry)
+        {
+            RwResourcesFreeResEntry(geometry->repEntry);
+        }
+
+        geometry->refCount--;
+        GeometryAnnihilate(geometry);
+    }
+    else
+    {
+        geometry->refCount--;
+    }
+
+    return TRUE;
+}
+
 RwInt32 RpGeometryRegisterPlugin(RwInt32 size, RwUInt32 pluginID, RwPluginObjectConstructor constructCB,
                                  RwPluginObjectDestructor destructCB, RwPluginObjectCopy copyCB)
 {
@@ -835,76 +878,10 @@ RwUInt32 GeometryStreamGetSizeActual(const RpGeometry *geometry)
     return size;
 }
 
-/* Static, as in the SDK's object, which inlines it into RpGeometryDestroy and calls it from RpGeometryStreamRead's
-   last three failures, which is why it has a copy (#756) */
-static RwBool GeometryAnnihilate(RpGeometry *geometry)
-{
-    geometry->refCount++;
-    RpGeometryLock(geometry, rpGEOMETRYLOCKALL);
-
-    _rwPluginRegistryDeInitObject(&geometryTKList, geometry);
-
-    if (geometry->morphTarget)
-    {
-        RwFree(geometry->morphTarget);
-        geometry->morphTarget = NULL;
-    }
-
-    _rpMaterialListDeinitialize(&geometry->matList);
-    geometry->refCount--;
-
-    RwFree(geometry);
-
-    return TRUE;
-}
-
 /* GeometryAnnihilate's result isn't used: this function's own code is the same with it returned or kept in a local,
    but its size for VC6's inliner isn't (73 like this, 70 returned from the arm, 80 through a local), and
    RpGeometryStreamRead expands it twelve times off one budget (docs/decompiling.md#vc6s-inliner). At 73 the ninth
    copy still has room for GeometryAnnihilate and the last three don't, as in the original */
-RwBool RpGeometryDestroy(RpGeometry *geometry)
-{
-    if (geometry->refCount - 1 <= 0)
-    {
-        if (geometry->repEntry)
-        {
-            RwResourcesFreeResEntry(geometry->repEntry);
-        }
-
-        geometry->refCount--;
-        GeometryAnnihilate(geometry);
-    }
-    else
-    {
-        geometry->refCount--;
-    }
-
-    return TRUE;
-}
-
-RpGeometryChunkInfo *_rpGeometryChunkInfoRead(RwStream *stream, RpGeometryChunkInfo *geometryChunkInfo, RwInt32 *bytesRead)
-{
-    RwUInt32 size;
-    RwUInt32 version;
-
-    if (!RwStreamFindChunk(stream, rwID_STRUCT, &size, &version))
-    {
-        return NULL;
-    }
-
-    memset(geometryChunkInfo, 0, sizeof(_rpGeometry));
-
-    if (RwStreamRead(stream, geometryChunkInfo, sizeof(_rpGeometry)) != sizeof(_rpGeometry))
-    {
-        return NULL;
-    }
-
-    RwStreamSkip(stream, size - sizeof(_rpGeometry));
-    *bytesRead = size + rwCHUNKHEADERSIZE;
-
-    return geometryChunkInfo;
-}
-
 /* Static in the SDK's object: how a triangle and a morph target are streamed */
 typedef struct _rpTriangle _rpTriangle;
 struct _rpTriangle
@@ -1268,3 +1245,27 @@ RpGeometry *RpGeometryStreamRead(RwStream *streamArg)
 
     return geometry;
 }
+
+RpGeometryChunkInfo *_rpGeometryChunkInfoRead(RwStream *stream, RpGeometryChunkInfo *geometryChunkInfo, RwInt32 *bytesRead)
+{
+    RwUInt32 size;
+    RwUInt32 version;
+
+    if (!RwStreamFindChunk(stream, rwID_STRUCT, &size, &version))
+    {
+        return NULL;
+    }
+
+    memset(geometryChunkInfo, 0, sizeof(_rpGeometry));
+
+    if (RwStreamRead(stream, geometryChunkInfo, sizeof(_rpGeometry)) != sizeof(_rpGeometry))
+    {
+        return NULL;
+    }
+
+    RwStreamSkip(stream, size - sizeof(_rpGeometry));
+    *bytesRead = size + rwCHUNKHEADERSIZE;
+
+    return geometryChunkInfo;
+}
+

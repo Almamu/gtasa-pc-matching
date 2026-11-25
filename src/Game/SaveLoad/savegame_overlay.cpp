@@ -66,10 +66,8 @@
 #include "../Peds/PlayerPed.h"
 #include <string.h>
 
-// FAKEMATCH (#4061): declared here, not in its home Camera.h: Camera.cpp defines it between gHandShaker and gHCM,
-// so an extern in Camera.h numbers it ahead of gHandShaker, which moves past persistantLampPostPosBirdy, and
-// Process_DW_BirdyCam (51b850) differs. Camera.h's four such externs need 4 backed symbols between the two keys,
-// and the two found are spent (cmk, cmk2)
+// declared in the file, as Android's savegame_overlay.cpp:195 declares it (no Android header declares it). An extern in
+// Camera.h would number it ahead of Camera.cpp's gHandShaker, and Process_DW_BirdyCam (51b850) differs (cmk)
 extern int8 gbCineyCamMessageDisplayed;
 
 void CSimpleVariablesSaveStructure::Construct()

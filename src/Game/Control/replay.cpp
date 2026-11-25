@@ -2114,13 +2114,18 @@ void CReplay::Update()
 // callers (Extract, ProcessPedUpdate) call 45af40 from hotter blocks, so the original's copies were forced or written
 // out; with them inlined, Interpolation is only read by the x87 and the -1 takes edi. Its history (s45, t45f, f45,
 // g45) is in docs/journal.
-// FAKEMATCH (#2781): four invented parts, each a measurement more than a form (no row backs any of this PC-only code):
+// The packet's type is read once into Type, in the loop test, and the switch is on it (cfb, 2026-11-25; it was read
+// three times, which was tagged).
+// FAKEMATCH (#2781): three invented parts, each a measurement more than a form (no row backs any of this PC-only code):
 // - the loop test's self-comparison `pAddress == pAddress`: a `while` whose body ends in a switch is always rotated,
 //   and rotation copies only the header block, here the self-comparison, which global optimisation then removes, so
-//   the 8 test stays the one test at the top as in the original (t45f);
-// - the packet read three times, in the test, for pPacket and in the switch: with one read, the buffer pointer's load
-//   is coalesced with pPacket (`mov esi, [ebx + 4]; mov al, [esi + ecx]; add esi, ecx` where the original has `mov
-//   eax, [ebx + 4]; mov ecx, [ebx]; lea esi, [ecx + eax]; mov al, [esi]`), and case 1's index then takes eax for ecx;
+//   the 8 test stays the one test at the top as in the original (t45f). Why nothing readable does it (cfb): the folded
+//   first test has to read through pAddress, or pAddress's home slot stays live through the loop (its first reference
+//   is then inside it) and VehicleRef, pVehicle and the placement $Ts lose that slot (frame +4); and it has to be an
+//   exit of its own, as the loop's frequency splits its one exit flow evenly over its exits (this test, the 8 test and
+//   case 0's return), and with two exits case 17's CPacketPlaneUpdate::Extract weighs 74 (inlT 74) and isn't inlined.
+//   A real `bFinished` flag set in case 0 gives the one top test, but as two exits, and a frame 4 bigger unless
+//   pAddress is read before the loop; only a test that's always true reads through pAddress and folds;
 // - the dead `if (bDebug)` block in case 5 (a probe of 29 terms in one local and a GetSlot call): every late
 //   temporary has to be 160 higher, and case 18's argument $T in a later pool, for the GetSlot flag tests' and the
 //   three `unk * (1 - Interpolation)` products' operand orders (f45);
@@ -2132,10 +2137,11 @@ bool CReplay::PlayBackThisFrameInterpolation(CAddressInReplayBuffer *pAddress, f
     int32 VehicleRef;
     CBulletTraces::Init();
     uint8 *pPacket;
-    while (pAddress == pAddress && pAddress->field_4[pAddress->field_0] != 8)
+    uint8 Type;
+    while (pAddress == pAddress && (Type = pAddress->field_4[pAddress->field_0]) != 8)
     {
         pPacket = &pAddress->field_4[pAddress->field_0];
-        switch (pAddress->field_4[pAddress->field_0])
+        switch (Type)
         {
         case 1:
         {

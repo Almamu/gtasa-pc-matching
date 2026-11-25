@@ -91,6 +91,9 @@
 #include "../skeleton/skeleton.h"
 #include "../Renderer/HierarchyIds.h"
 #include "../Control/replay.h"
+// gbBigWhiteDebugLightSwitchedOn, which Android's Camera.cpp declares in the file (its 4250): +3 on gHandShaker and +2
+// on gHCM and persistantLampPostPosBirdy (cmk2's measure; see gHCM's notes)
+#include "Globals.h"
 
 // Android's Camera.cpp declares these two here (106-107), ahead of gHandShaker
 extern uint8 gCurCamColVars;
@@ -217,8 +220,6 @@ public:
     bool IsTargetValid(CEntity *pTest);
     void ProcessIdleCamTicker();
 };
-
-extern "C" int32 gbCineyCamProcessedOnFrame;
 
 bool gPlayerPedVisible = true;
 int8 gbCineyCamMessageDisplayed = 2;
@@ -425,11 +426,6 @@ int32 nUsingWhichCamera = 0;
 CPed *pStoredCopPed = NULL;
 static float gTimeDWBustedCamStarted = 0.0f;
 
-// FAKEMATCH (#4061): declared here, not in its home Globals.h (Globals.cpp's): Globals.h's include and its two
-// declarations would come ahead of gHandShaker and this copy goes from after it, so gHandShaker moves one past
-// persistantLampPostPosBirdy and Process_DW_BirdyCam (51b850) differs (cmk)
-extern bool gbBigWhiteDebugLightSwitchedOn;
-
 // the original defines M16_1STPERSON_SOFTLIMIT_ANG ... fCameraNearClipMult here: defined ahead of TWOPLAYER_ above
 
 // the arrest camera's shots (nUsingWhichCamera, aTryArrestCamList): the DWARF's enum (camera.cpp:6978)
@@ -473,6 +469,12 @@ extern float DWCineyCamLastNearClip;
 // bZoomIn and ProcessDWBustedCam1's bustedDWFOV2, the DWARF's two locals that were missing here; with Camera.h's
 // three externs of globals defined ahead of gHandShaker and Init_overlay.cpp's five homes that is gHCM 16,
 // gHandShaker and persistantLampPostPosBirdy 40 (Camera's room -9..+3; cmk2, 2026-11-24)
+// After inl2's bodies and bacamera.h (#4120) and LinkList.h's layout (#4122): gHCM 12, gHandShaker and
+// persistantLampPostPosBirdy 36. Camera.h's gbCineyCamProcessedOnFrame (Android's Camera.h:1072, +1 on gHandShaker
+// only), Android's redeclaration of ConvertPedNode2BoneTag ahead of Process_1rstPersonPedOnPC (+2 on gHCM and
+// persistantLampPostPosBirdy), Globals.h's include (+3 on gHandShaker, +2 on the others) and the move of
+// CustomCarEnvMapPipeline.h's two declarations out of the precompiled header (-8 on all three) give gHCM 8 and
+// gHandShaker and persistantLampPostPosBirdy 32 (hdr, 2026-11-25)
 // ProcessArrestCamOne (518500) follows TheCamera's number, TheText's and the "BUSTED" string's (symptoms
 // 2026-11-14-2140, 2026-11-17-0300, 2026-11-17-1009 and 2026-11-17-1220)
 // the DW heli chase camera's settings (gHCM); 0x9c bytes, as gHCM's vector constructor (84d770) has it
@@ -7258,6 +7260,12 @@ CVector vecWheelCamBoatOffsetAlt(0.2f, -0.2f, -0.3f);
 // block's first line, after the IsTypePed test's row (5029:8) (aud7). The skin clump is the entity's
 // m_pRwObject read directly, as Android's Camera.cpp has it for pHandyCopPointer: through GetRwObject() the scratch
 // registers of the head-bone and ResetStatics code are one turn behind (cam3).
+
+// declared here as Android's Camera.cpp declares it (its 4017, next to a TestMatrix PC has no copy of), though
+// AnimManagerData.h declares it too: the redeclaration numbers it again, ahead of gHCM and persistantLampPostPosBirdy
+// but after gHandShaker (hdr; see gHCM's notes)
+int32 ConvertPedNode2BoneTag(int32 nPedNode);
+
 // After every other function with statics, for its guard ($S)
 void CCam::Process_1rstPersonPedOnPC(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar,
                                      float SpeedVarDesired)
