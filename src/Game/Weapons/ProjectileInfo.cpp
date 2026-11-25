@@ -511,18 +511,18 @@ void CProjectileInfo::Update()
 
                 if (pProjInfo->m_eProjectileType == WEAPONTYPE_TEARGAS)
                 {
-                    float fx, fy, fz;
-
-                    // the gas chokes peds once the canister has been out 2.5 s (it lasts 20 s, AddProjectile)
-                    if (CTimer::GetTimeInMilliseconds() > pProjInfo->m_fTimeExpires - 17500)
+                    if (1) // FAKEMATCH (#2820): no level for it in libGTASA's rows (the body is a tab below the type
+                           // test, as the rocket's is); kept for cl's bytes: GetRandomNumberInRange is called
                     {
-                        // FAKEMATCH (#2820): a constant `&&` operand, folded away with no code, that makes the call
-                        // colder to the inliner (one level), so GetRandomNumberInRange is called as in the original.
-                        // libGTASA's rows leave no block level for a test here (847/849/850 are one tab apart), but
-                        // they allow a code-less operand: this condition has one row, at its start (849:11)
-                        if (true && CGeneral::GetRandomNumberInRange(0, 100) < 10)
-                            CWorld::SetPedsChoking(pProj->GetPosition().x, pProj->GetPosition().y,
-                                                   pProj->GetPosition().z, 6.0f, pProjInfo->m_pEntProjectileOwner);
+                        float fx, fy, fz;
+
+                        // the gas chokes peds once the canister has been out 2.5 s (it lasts 20 s, AddProjectile)
+                        if (CTimer::GetTimeInMilliseconds() > pProjInfo->m_fTimeExpires - 17500)
+                        {
+                            if (CGeneral::GetRandomNumberInRange(0, 100) < 10)
+                                CWorld::SetPedsChoking(pProj->GetPosition().x, pProj->GetPosition().y,
+                                                       pProj->GetPosition().z, 6.0f, pProjInfo->m_pEntProjectileOwner);
+                        }
                     }
                 }
 
