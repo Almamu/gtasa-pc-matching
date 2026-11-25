@@ -3852,6 +3852,15 @@ place, the units Timer.h out gives, with no `.bss` symbol moved
 ([symptom](symptoms/2026-11-23-0222-a-precompiled-inline-reaches-the-back-end-once-the-unit-has-compiled-as-much-as-comes-before-it-in-the-header.md)).
 So for a function held back by a precompiled inline, look for what the original's unit had ahead of it, not at the list.
 
+**What "caught up" means, exactly** (pch5, #3750, journal 2026-11-25-1530-pch5-*): the `.pch` is the `/Yc` compile's
+`ex` file, so each header inline has the offset it had there, behind a 0x438-byte reserve. C2 compares that offset with
+the caller's own offset in the `/Yu` unit's `ex`, which has no reserve. The caller is compiled in place only if every
+precompiled inline it inlines starts below it. Otherwise, under `/O2`, it goes to the end of the unit, not to where the
+inline becomes ready (that point is what `/Od` shows). Text above event.cpp's `#pragma hdrstop`, pragmas around the
+header and the creator's own options don't move any offset. Only the list's content and order do. Scratch `waits.py`
+gives each held function's deficit (the inline's offset less its own). pchm's 17 units are short by 0.2 to 42 KB
+([symptom](symptoms/2026-11-25-1428-a-precompiled-inline-holds-its-caller-when-its-offset-in-the-creators-il-is-past-the-callers-offset-in-the-units.md)).
+
 **The list's order is the other lever** (ord2, journal 2026-11-24-*-ord2-*). The `.bss` says which headers were in
 it, not in what order, and the order decides how much IL is ahead of each inline. Measured by precompiling one header at
 a time (`GTASA_PCH_FILE`) for a few units with waits (player.cpp, Matrix.cpp, Collision.cpp): no precompiled header
