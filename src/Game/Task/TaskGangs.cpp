@@ -2264,14 +2264,6 @@ CTaskGoToVehicleAndLean::~CTaskGoToVehicleAndLean()
         CLEAN_UP_REFERENCE(m_pVehicle, (CEntity **)&m_pVehicle);
 }
 
-void CTaskGoToVehicleAndLean::DoTidyUp(CPed *pPed)
-{
-    if (m_pVehicle)
-        m_pVehicle->m_nVehicleFlags.bHasGangLeaningOn = false;
-    if (m_pSubTask)
-        m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_IMMEDIATE, NULL);
-}
-
 bool CTaskGoToVehicleAndLean::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
 {
     if (iPriority == ABORT_PRIORITY_IMMEDIATE)
@@ -2292,6 +2284,14 @@ bool CTaskGoToVehicleAndLean::MakeAbortable(CPed *pPed, const int iPriority, con
             return false;
         }
     }
+}
+
+void CTaskGoToVehicleAndLean::DoTidyUp(CPed *pPed)
+{
+    if (m_pVehicle)
+        m_pVehicle->m_nVehicleFlags.bHasGangLeaningOn = false;
+    if (m_pSubTask)
+        m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_IMMEDIATE, NULL);
 }
 
 CTask *CTaskGoToVehicleAndLean::CreateNextSubTask(CPed *pPed)

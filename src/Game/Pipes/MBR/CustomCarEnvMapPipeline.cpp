@@ -1092,6 +1092,27 @@ void CCustomCarEnvMapPipeline::SetFxEnvShininess(RpMaterial *pMaterial, float en
         pData->SetfShininess(envShininess);
 }
 
+// Materials with the default settings share fakeEnvMapPipeMatData: one about to change gets its own copy from the pool
+// first (and keeps the shared one if the pool is full)
+CustomEnvMapPipeMaterialData *
+CCustomCarEnvMapPipeline::DuplicateCustomEnvMapPipeMaterialData(CustomEnvMapPipeMaterialData **ppData)
+{
+    CustomEnvMapPipeMaterialData *pData = *ppData;
+
+    if (pData == &fakeEnvMapPipeMatData)
+    {
+        // stored and tested through ppData: the callers that inline this test New's result in eax, then copy it
+        *ppData = m_gEnvMapPipeMatDataPool->New();
+        // PC returns early here, where Android's copies only if (pData)
+        if (!*ppData)
+            return NULL;
+        pData = *ppData;
+        *pData = fakeEnvMapPipeMatData;
+    }
+
+    return pData;
+}
+
 float CCustomCarEnvMapPipeline::GetFxEnvShininess(RpMaterial *pMaterial)
 {
     CustomEnvMapPipeMaterialData *pData = ENVMAPPIPEDATAPTR(pMaterial);
@@ -1557,25 +1578,4 @@ RwInt32 CCustomCarEnvMapPipeline::pluginSpecMatStreamGetSizeCB(const void *pData
         return sizeof(CustomSpecMapPipeMaterialDiskData);
     else
         return -1;
-}
-
-// Materials with the default settings share fakeEnvMapPipeMatData: one about to change gets its own copy from the pool
-// first (and keeps the shared one if the pool is full)
-CustomEnvMapPipeMaterialData *
-CCustomCarEnvMapPipeline::DuplicateCustomEnvMapPipeMaterialData(CustomEnvMapPipeMaterialData **ppData)
-{
-    CustomEnvMapPipeMaterialData *pData = *ppData;
-
-    if (pData == &fakeEnvMapPipeMatData)
-    {
-        // stored and tested through ppData: the callers that inline this test New's result in eax, then copy it
-        *ppData = m_gEnvMapPipeMatDataPool->New();
-        // PC returns early here, where Android's copies only if (pData)
-        if (!*ppData)
-            return NULL;
-        pData = *ppData;
-        *pData = fakeEnvMapPipeMatData;
-    }
-
-    return pData;
 }

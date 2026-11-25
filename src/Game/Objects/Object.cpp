@@ -1555,9 +1555,13 @@ void CObject::LockDoor()
     ResetDoorAngle();
 }
 
+// Android's declaration and call: the call to the function defined after it holds IsObjectPointerValid until then,
+// which is the original's order of the two
+bool IsObjectPointerValid_NotInWorld(CObject *pObject);
+
 bool IsObjectPointerValid(CObject *pObject)
 {
-    if (!CPools::GetObjectPool().IsValidPtr(pObject))
+    if (!IsObjectPointerValid_NotInWorld(pObject))
         return false;
 
     if (!pObject->m_nFlags.bIsBIGBuilding)

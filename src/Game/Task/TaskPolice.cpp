@@ -34,6 +34,85 @@
 #include "TaskJumpFall.h"
 #include "TaskSeekEntity.h"
 
+CTask *CTaskComplexCopInCar::CreateSubTask(const int iSubTaskType, CPed *pPed) const
+{
+    switch (iSubTaskType)
+    {
+    case CTaskTypes::TASK_FINISHED:
+        return NULL;
+    case CTaskTypes::TASK_SIMPLE_CAR_DRIVE:
+    {
+        CTaskSimpleCarDrive *task = new CTaskSimpleCarDrive(m_pCopVehicle, NULL, false);
+        return task;
+    }
+    case CTaskTypes::TASK_COMPLEX_LEAVE_CAR:
+    {
+        pPed->GetPedIntelligence()->SetPedDecisionMakerType(1);
+        CTaskComplexLeaveCar *task = new CTaskComplexLeaveCar(m_pCopVehicle, 0, 0, true, false);
+        return task;
+    }
+    case CTaskTypes::TASK_COMPLEX_POLICE_PURSUIT:
+    {
+        CTaskComplexPolicePursuit *task = new CTaskComplexPolicePursuit();
+        return task;
+    }
+    case CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER:
+    {
+        pPed->GetPedIntelligence()->SetPedDecisionMakerType(6);
+        CTaskComplexEnterCarAsDriver *task = new CTaskComplexEnterCarAsDriver(m_pCopVehicle);
+        return task;
+    }
+    case CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER:
+    {
+        pPed->GetPedIntelligence()->SetPedDecisionMakerType(6);
+        CTaskComplexEnterCarAsPassenger *task = new CTaskComplexEnterCarAsPassenger(m_pCopVehicle, 0, false);
+        return task;
+    }
+    case CTaskTypes::TASK_SIMPLE_STAND_STILL:
+    {
+        CTaskSimpleStandStill *task = new CTaskSimpleStandStill(1000, true, false, 8.0f);
+        return task;
+    }
+    case CTaskTypes::TASK_COMPLEX_CAR_DRIVE_MISSION:
+    {
+        int iMissionType;
+        int iAvoidCarsStyle = 2;
+        float fDriveSpeed;
+        if (m_pTargetPed->IsPlayer())
+        {
+            if (m_pTargetPed->m_nPedFlags.bInVehicle)
+            {
+                iMissionType = CCarAI::FindPoliceCarMissionForWantedLevel();
+                fDriveSpeed = CCarAI::FindPoliceCarSpeedForWantedLevel(m_pCopVehicle);
+            }
+            else
+            {
+                iMissionType = 43;
+                fDriveSpeed = CCarAI::FindPoliceCarSpeedForWantedLevel(m_pCopVehicle);
+            }
+        }
+        else
+        {
+            fDriveSpeed = m_pCopVehicle->pHandling->Transmission.m_fMaxFlatVelocity * 60.0f * 0.9f;
+            if (m_pTargetPed->m_nPedFlags.bInVehicle)
+                iMissionType = (CGeneral::GetRandomNumber() & 3) < 2 ? 4 : 2;
+            else
+                iMissionType = 55;
+        }
+        CTaskComplexCarDriveMission *task = new CTaskComplexCarDriveMission(
+            m_pCopVehicle, m_pTargetPed->m_nPedFlags.bInVehicle ? (CEntity *)m_pTargetPed->m_pMyVehicle : m_pTargetPed,
+            iMissionType, (int32)fDriveSpeed, 10.0f);
+        return task;
+    }
+    case CTaskTypes::TASK_COMPLEX_WANDER:
+    {
+        CTaskComplexWanderCop *task = new CTaskComplexWanderCop(PEDMOVE_WALK, CGeneral::GetRandomNumberInRange(0, 8));
+        return task;
+    }
+    }
+    return NULL;
+}
+
 CTaskSimpleArrestPed::CTaskSimpleArrestPed(CPed *pArrestedPed)
     : CTaskSimple(),
       m_bIsFinished(false),
@@ -135,6 +214,9 @@ void CTaskSimpleArrestPed::StartAnim(CPed *pPed)
     pPed->SetPedState(PED_ARREST_PLAYER);
 }
 
+const float CTaskComplexArrestPed::ms_fArrestRange = 3.0f;
+const float CTaskComplexArrestPed::ms_fArrestAssistRange = 4.0f;
+
 bool CTaskSimpleArrestPed::ProcessPed(CPed *pPed)
 {
     if (m_bIsFinished)
@@ -165,9 +247,6 @@ bool CTaskSimpleArrestPed::ProcessPed(CPed *pPed)
 
     return false;
 }
-
-const float CTaskComplexArrestPed::ms_fArrestRange = 3.0f;
-const float CTaskComplexArrestPed::ms_fArrestAssistRange = 4.0f;
 
 CTaskComplexArrestPed::CTaskComplexArrestPed(CPed *pTargetPed)
     : CTaskComplex(),
@@ -1722,85 +1801,6 @@ CTask *CTaskComplexCopInCar::CreateFirstSubTask(CPed *pPed)
     if (m_bIsDriver)
         return CreateSubTask(CTaskTypes::TASK_SIMPLE_CAR_DRIVE, pPed);
     return CreateSubTask(CTaskTypes::TASK_SIMPLE_CAR_DRIVE, pPed);
-}
-
-CTask *CTaskComplexCopInCar::CreateSubTask(const int iSubTaskType, CPed *pPed) const
-{
-    switch (iSubTaskType)
-    {
-    case CTaskTypes::TASK_FINISHED:
-        return NULL;
-    case CTaskTypes::TASK_SIMPLE_CAR_DRIVE:
-    {
-        CTaskSimpleCarDrive *task = new CTaskSimpleCarDrive(m_pCopVehicle, NULL, false);
-        return task;
-    }
-    case CTaskTypes::TASK_COMPLEX_LEAVE_CAR:
-    {
-        pPed->GetPedIntelligence()->SetPedDecisionMakerType(1);
-        CTaskComplexLeaveCar *task = new CTaskComplexLeaveCar(m_pCopVehicle, 0, 0, true, false);
-        return task;
-    }
-    case CTaskTypes::TASK_COMPLEX_POLICE_PURSUIT:
-    {
-        CTaskComplexPolicePursuit *task = new CTaskComplexPolicePursuit();
-        return task;
-    }
-    case CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER:
-    {
-        pPed->GetPedIntelligence()->SetPedDecisionMakerType(6);
-        CTaskComplexEnterCarAsDriver *task = new CTaskComplexEnterCarAsDriver(m_pCopVehicle);
-        return task;
-    }
-    case CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER:
-    {
-        pPed->GetPedIntelligence()->SetPedDecisionMakerType(6);
-        CTaskComplexEnterCarAsPassenger *task = new CTaskComplexEnterCarAsPassenger(m_pCopVehicle, 0, false);
-        return task;
-    }
-    case CTaskTypes::TASK_SIMPLE_STAND_STILL:
-    {
-        CTaskSimpleStandStill *task = new CTaskSimpleStandStill(1000, true, false, 8.0f);
-        return task;
-    }
-    case CTaskTypes::TASK_COMPLEX_CAR_DRIVE_MISSION:
-    {
-        int iMissionType;
-        int iAvoidCarsStyle = 2;
-        float fDriveSpeed;
-        if (m_pTargetPed->IsPlayer())
-        {
-            if (m_pTargetPed->m_nPedFlags.bInVehicle)
-            {
-                iMissionType = CCarAI::FindPoliceCarMissionForWantedLevel();
-                fDriveSpeed = CCarAI::FindPoliceCarSpeedForWantedLevel(m_pCopVehicle);
-            }
-            else
-            {
-                iMissionType = 43;
-                fDriveSpeed = CCarAI::FindPoliceCarSpeedForWantedLevel(m_pCopVehicle);
-            }
-        }
-        else
-        {
-            fDriveSpeed = m_pCopVehicle->pHandling->Transmission.m_fMaxFlatVelocity * 60.0f * 0.9f;
-            if (m_pTargetPed->m_nPedFlags.bInVehicle)
-                iMissionType = (CGeneral::GetRandomNumber() & 3) < 2 ? 4 : 2;
-            else
-                iMissionType = 55;
-        }
-        CTaskComplexCarDriveMission *task = new CTaskComplexCarDriveMission(
-            m_pCopVehicle, m_pTargetPed->m_nPedFlags.bInVehicle ? (CEntity *)m_pTargetPed->m_pMyVehicle : m_pTargetPed,
-            iMissionType, (int32)fDriveSpeed, 10.0f);
-        return task;
-    }
-    case CTaskTypes::TASK_COMPLEX_WANDER:
-    {
-        CTaskComplexWanderCop *task = new CTaskComplexWanderCop(PEDMOVE_WALK, CGeneral::GetRandomNumberInRange(0, 8));
-        return task;
-    }
-    }
-    return NULL;
 }
 
 CTask *CTaskComplexCopInCar::CreateNextSubTask(CPed *pPed)

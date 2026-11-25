@@ -95,6 +95,102 @@ bool CCollision::bCamCollideWithBuildings = true;
 bool CCollision::bCamCollideWithPeds = true;
 float CCollision::relVelCamCollisionVehiclesSqr = 0.1f * 0.1f;
 
+bool CCollision::BuildCacheOfCameraCollision(CColSphere *pA, CColSphere *pB)
+{
+    CColBox bBox;
+
+    GetBoundingBoxFromTwoSpheres(&bBox, pA, pB);
+
+    CColSphere bSph;
+    CVector d = bBox.m_vecMax - bBox.m_vecMin;
+    CVector c = bBox.m_vecMin + d * 0.5f;
+    float rad = d.Magnitude() * 0.5f;
+    bSph.Set(rad, c, 0, 0, 255);
+
+    const int32 nLeft = (int32)CMaths::Floor(bBox.m_vecMin.x / 50.0f + 60.0f) > 0
+                            ? (int32)CMaths::Floor(bBox.m_vecMin.x / 50.0f + 60.0f)
+                            : 0;
+    const int32 nBottom = (int32)CMaths::Floor(bBox.m_vecMin.y / 50.0f + 60.0f) > 0
+                              ? (int32)CMaths::Floor(bBox.m_vecMin.y / 50.0f + 60.0f)
+                              : 0;
+    const int32 nRight = (int32)CMaths::Floor(bBox.m_vecMax.x / 50.0f + 60.0f) < 119
+                             ? (int32)CMaths::Floor(bBox.m_vecMax.x / 50.0f + 60.0f)
+                             : 119;
+    const int32 nTop = (int32)CMaths::Floor(bBox.m_vecMax.y / 50.0f + 60.0f) < 119
+                           ? (int32)CMaths::Floor(bBox.m_vecMax.y / 50.0f + 60.0f)
+                           : 119;
+
+    gnLeft = nLeft;
+    gnBottom = nBottom;
+    gnRight = nRight;
+    gnTop = nTop;
+
+    CWorld::AdvanceCurrentScanCode();
+
+    gNumColCacheEntries = 0;
+    bool bCollided = false;
+    bool bCollideBuildings = bCamCollideWithBuildings;
+    bool bCollideVehicles = bCamCollideWithVehicles;
+    bool bCollideObjects = bCamCollideWithObjects;
+
+    CEntity *pOldIgnore = CWorld::pIgnoreEntity;
+
+    if (pOldIgnore == NULL)
+    {
+        CPed *pPlayer = FindPlayerPed(0);
+
+        CTask *pTask =
+            pPlayer->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER);
+        if (pTask == NULL)
+            pTask =
+                pPlayer->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER);
+        if (pTask)
+        {
+            CTaskComplexEnterCar *pCarEnterTask = (CTaskComplexEnterCar *)pTask;
+            CWorld::pIgnoreEntity = pCarEnterTask->GetCameraAvoidVehicle();
+        }
+    }
+
+    bool bUseRelVel = false;
+    CVector playerVel;
+    CVector *pPlayerVel = NULL;
+    if (FindPlayerVehicle(0))
+    {
+        playerVel = FindPlayerSpeed(0);
+        pPlayerVel = &playerVel;
+        bUseRelVel = true;
+    }
+
+    for (int32 Y = nBottom; Y <= nTop; Y++)
+    {
+        for (int32 X = nLeft; X <= nRight; X++)
+        {
+            if (bCollideBuildings)
+            {
+                gbTryDoubleSidedCollision = true;
+                if (CheckCameraCollisionBuildings(X, Y, &bBox, &bSph, pA, pB))
+                    bCollided = true;
+                gbTryDoubleSidedCollision = false;
+            }
+
+            if (bCollideVehicles)
+            {
+                if (CheckCameraCollisionVehicles(X, Y, &bBox, &bSph, pA, pB, pPlayerVel))
+                    bCollided = true;
+            }
+
+            if (bCollideObjects)
+            {
+                if (CheckCameraCollisionObjects(X, Y, &bBox, &bSph, pA, pB))
+                    bCollided = true;
+            }
+        }
+    }
+
+    CWorld::pIgnoreEntity = pOldIgnore;
+    return bCollided;
+}
+
 void CCollision::Init()
 {
     ms_colModelCache.Init(50);
@@ -3583,102 +3679,6 @@ bool CCollision::CheckCameraCollisionObjects(int32 X, int32 Y, CColBox *pBox, CC
             }
         }
     }
-    return bCollided;
-}
-
-bool CCollision::BuildCacheOfCameraCollision(CColSphere *pA, CColSphere *pB)
-{
-    CColBox bBox;
-
-    GetBoundingBoxFromTwoSpheres(&bBox, pA, pB);
-
-    CColSphere bSph;
-    CVector d = bBox.m_vecMax - bBox.m_vecMin;
-    CVector c = bBox.m_vecMin + d * 0.5f;
-    float rad = d.Magnitude() * 0.5f;
-    bSph.Set(rad, c, 0, 0, 255);
-
-    const int32 nLeft = (int32)CMaths::Floor(bBox.m_vecMin.x / 50.0f + 60.0f) > 0
-                            ? (int32)CMaths::Floor(bBox.m_vecMin.x / 50.0f + 60.0f)
-                            : 0;
-    const int32 nBottom = (int32)CMaths::Floor(bBox.m_vecMin.y / 50.0f + 60.0f) > 0
-                              ? (int32)CMaths::Floor(bBox.m_vecMin.y / 50.0f + 60.0f)
-                              : 0;
-    const int32 nRight = (int32)CMaths::Floor(bBox.m_vecMax.x / 50.0f + 60.0f) < 119
-                             ? (int32)CMaths::Floor(bBox.m_vecMax.x / 50.0f + 60.0f)
-                             : 119;
-    const int32 nTop = (int32)CMaths::Floor(bBox.m_vecMax.y / 50.0f + 60.0f) < 119
-                           ? (int32)CMaths::Floor(bBox.m_vecMax.y / 50.0f + 60.0f)
-                           : 119;
-
-    gnLeft = nLeft;
-    gnBottom = nBottom;
-    gnRight = nRight;
-    gnTop = nTop;
-
-    CWorld::AdvanceCurrentScanCode();
-
-    gNumColCacheEntries = 0;
-    bool bCollided = false;
-    bool bCollideBuildings = bCamCollideWithBuildings;
-    bool bCollideVehicles = bCamCollideWithVehicles;
-    bool bCollideObjects = bCamCollideWithObjects;
-
-    CEntity *pOldIgnore = CWorld::pIgnoreEntity;
-
-    if (pOldIgnore == NULL)
-    {
-        CPed *pPlayer = FindPlayerPed(0);
-
-        CTask *pTask =
-            pPlayer->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER);
-        if (pTask == NULL)
-            pTask =
-                pPlayer->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER);
-        if (pTask)
-        {
-            CTaskComplexEnterCar *pCarEnterTask = (CTaskComplexEnterCar *)pTask;
-            CWorld::pIgnoreEntity = pCarEnterTask->GetCameraAvoidVehicle();
-        }
-    }
-
-    bool bUseRelVel = false;
-    CVector playerVel;
-    CVector *pPlayerVel = NULL;
-    if (FindPlayerVehicle(0))
-    {
-        playerVel = FindPlayerSpeed(0);
-        pPlayerVel = &playerVel;
-        bUseRelVel = true;
-    }
-
-    for (int32 Y = nBottom; Y <= nTop; Y++)
-    {
-        for (int32 X = nLeft; X <= nRight; X++)
-        {
-            if (bCollideBuildings)
-            {
-                gbTryDoubleSidedCollision = true;
-                if (CheckCameraCollisionBuildings(X, Y, &bBox, &bSph, pA, pB))
-                    bCollided = true;
-                gbTryDoubleSidedCollision = false;
-            }
-
-            if (bCollideVehicles)
-            {
-                if (CheckCameraCollisionVehicles(X, Y, &bBox, &bSph, pA, pB, pPlayerVel))
-                    bCollided = true;
-            }
-
-            if (bCollideObjects)
-            {
-                if (CheckCameraCollisionObjects(X, Y, &bBox, &bSph, pA, pB))
-                    bCollided = true;
-            }
-        }
-    }
-
-    CWorld::pIgnoreEntity = pOldIgnore;
     return bCollided;
 }
 

@@ -2,6 +2,12 @@
 
 CPool<CQuadTreeNode, CQuadTreeNode> *CQuadTreeNode::ms_pQuadTreeNodePool;
 
+void CQuadTreeNode::InitPool()
+{
+    if (ms_pQuadTreeNodePool == NULL)
+        ms_pQuadTreeNodePool = new CPool<CQuadTreeNode, CQuadTreeNode>(400, "QuadTreeNodes");
+}
+
 void *CQuadTreeNode::operator new(size_t nSize)
 {
     return ms_pQuadTreeNodePool->New();
@@ -329,10 +335,4 @@ void CQuadTreeNode::DeleteItem(void *p_vData, const CRect &bb)
         if (InSector(bb, i))
             mp_Children[i]->DeleteItem(p_vData, bb);
     }
-}
-
-void CQuadTreeNode::InitPool()
-{
-    if (ms_pQuadTreeNodePool == NULL)
-        ms_pQuadTreeNodePool = new CPool<CQuadTreeNode, CQuadTreeNode>(400, "QuadTreeNodes");
 }

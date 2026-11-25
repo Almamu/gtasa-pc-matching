@@ -10,6 +10,7 @@ usage: reorder.py SOURCE...              find an order, check it, and write it (
        reorder.py SOURCE --verbose        the model's fit and each order's count
        reorder.py SOURCE --hoist          first gather the declarations among the functions ahead of them (see 5.)
        reorder.py SOURCE --keep-sides     keep each function on its side of every count-fragile one (see 6.)
+       reorder.py SOURCE --order FILE     try only the definition order FILE lists (see 7.)
 
 A function's place is counted as `link7.py --compare` does: the functions of the file's object (its own, not inline
 copies) in section-table order, and how many of them are out of place, the count less the longest run in the
@@ -63,6 +64,11 @@ compile decides:
 6. `--keep-sides` adds to the rule of 1. that each function stays on its side of every count-fragile function of the
    file (count-windows.py's list): the order above and below each changes, the set of symbols ahead of it doesn't, so
    its window doesn't move and nothing has to be paid. The address order is then taken within each side.
+
+7. `--order FILE` tries only the order FILE gives (a decorated name per line, `#` lines skipped), as 3. checks
+   any candidate: an order found by another model, such as one with the precompiled header's offsets in it
+   (docs/symptoms/2026-11-25-1428-*), which this one's fit can't see. A function FILE doesn't name stays right after
+   the one above it, and 1.'s placement rules aren't applied.
 
 What try-func can't see is a count-fragile function's flip in the full link (docs/decompiling.md#count-fragile-functions):
 run build.py after and the other gates. VC6 files (RenderWare's) can change a caller's code when a callee moves above
@@ -445,6 +451,7 @@ class Model:
             for k in g:
                 group_of[k] = gi
         symbol_group = {s: group_of[k] for s, (_, k) in own.items()}
+        self.symbol_group = symbol_group
         calls = [set() for _ in groups]
         for symbol, (section, k) in own.items():
             for _, index, _ in obj.sections[section]["relocations"]:
@@ -589,6 +596,17 @@ class Model:
 
     def cost(self, order):
         return self.violations(order), self.misplaced(self.simulate(order)), out_of_place(order)
+
+    def given_order(self, symbols):
+        """--order: the groups in the order their symbols have in the list, a group none of whose symbols is listed
+        right after the group before it in the current order. No constraint of 1. is applied: try-func decides."""
+        rank = {s: i for i, s in enumerate(symbols)}
+        key, last = [], (-1, 0)
+        for g in self.current:
+            listed = [rank[s] for s, gs in self.symbol_group.items() if gs == g and s in rank]
+            last = (min(listed), 0) if listed else (last[0], last[1] + 1)
+            key.append(last)
+        return sorted(self.current, key=lambda g: key[g])
 
     def address_order(self):
         out, placed, slot, left = [], set(), 0, list(self.current)
@@ -923,7 +941,11 @@ def search_orders(source, path, original, options, log):
         ending = "" if text.endswith("\n") else "\n"
         model = Model(text + ending, zd_object, rows, log, options.keep_sides)
         orders = {"neighbours": lambda: model.search(options.time, False)}
-        if not options.quick:
+        if options.order:
+            with open(options.order) as f:
+                listed = [line.strip() for line in f if line.strip() and not line.startswith("#")]
+            orders = {"given": lambda: model.given_order(listed)}
+        elif not options.quick:
             orders["full"] = lambda: model.search(options.time, True)
             orders["address"] = model.address_order
             android = android_source(source)
@@ -983,6 +1005,8 @@ def main():
     parser.add_argument("--verbose", action="store_true", help="print the model's and the search's progress")
     parser.add_argument("--hoist", action="store_true",
                         help="first gather the declarations among the functions, down to the first count-fragile one")
+    parser.add_argument("--order", metavar="FILE",
+                        help="try only this definition order: the decorated names, one per line (see 7.)")
     parser.add_argument("--keep-sides", action="store_true",
                         help="keep each function on its side of every count-fragile function")
     options = parser.parse_args()
