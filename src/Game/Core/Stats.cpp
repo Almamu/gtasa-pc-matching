@@ -15,14 +15,14 @@
 #include "../Control/stuntjump.h"
 #include "../Control/gamelogic.h"
 #include "FileLoader.h"
+// StatsDisplayList.h after FileLoader.h, where Android's file has it after Stats.h: ahead of FileMgr.h, localisation.h,
+// WeaponInfo.h and RadioStations.h, as Android's order has it, and with FileLoader.h's and font.h's payments (wid)
+// that keeps ConstructStatLine's (55a780) symbol numbers together
+#include "StatsDisplayList.h"
 #include "FileMgr.h"
 #include "localisation.h"
 #include "../Weapons/WeaponInfo.h"
 #include "../Audio/RadioStations.h"
-// StatsDisplayList.h after RadioStations.h, where Android's file has it after Stats.h: with #4061's header bodies and
-// declarations (cmk, hdr) that keeps ConstructStatLine's (55a780) symbol numbers together (hdr: after gamelogic.h
-// or RadioStations.h, or with hud.h after it)
-#include "StatsDisplayList.h"
 #include "../FrontEnd/hud.h"
 #include "Game.h"
 #include "../Audio/AudioEngine.h"
