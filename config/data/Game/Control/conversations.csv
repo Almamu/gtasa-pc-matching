@@ -58,9 +58,6 @@ address,source,symbol,size,fill
 8594dc,src/Game/Control/conversations.cpp,__real@44480000,4,00
 8594e0,src/Game/Control/conversations.cpp,??_C@_01NFFPALBN@Y?$AA@,4,00
 8594e4,src/Game/Control/conversations.cpp,??_C@_01NANMIPIL@N?$AA@,4,00
-8594e8,src/Game/Control/conversations.cpp,__real@3fb6db6e,4,00
-8594ec,src/Game/Control/conversations.cpp,__real@3eaaaaaa,4,00
-8594f0,src/Game/Control/conversations.cpp,__real@3e22f983,4,00
 88e76c,src/Game/Control/conversations.cpp,?Update@CPedToPlayerConversations@@SAXXZ,124,00
 8a4160,src/Game/Control/conversations.cpp,_$S2,24,00
 9691b0,src/Game/Control/conversations.cpp,?m_bPositiveReply@CPedToPlayerConversations@@2_NA,2188,00

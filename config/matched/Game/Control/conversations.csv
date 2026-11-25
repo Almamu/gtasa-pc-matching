@@ -30,12 +30,6 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 43b0f0,src/Game/Control/conversations.cpp,?Update@CPedToPlayerConversations@@SAXXZ,matching,4256,90,837620,176,cc,837620
 43c190,src/Game/Control/conversations.cpp,?Update@CConversationForPed@@QAEXXZ,dual,1024,00,,,,
 43c590,src/Game/Control/conversations.cpp,?Update@CConversations@@SAXXZ,dual,112,90,,,,
-43c600,src/Game/Control/conversations.cpp,?TestCurves@CCurves@@SAXXZ,matching,16,90,,,,
-43c610,src/Game/Control/conversations.cpp,?DistForLineToCrossOtherLine@CCurves@@SAMMMMMMMMM@Z,matching,80,90,,,,
-43c660,src/Game/Control/conversations.cpp,?CalcSpeedVariationInBend@CCurves@@SAMABVCVector@@0MMMM@Z,matching,176,90,,,,
-43c710,src/Game/Control/conversations.cpp,?CalcSpeedScaleFactor@CCurves@@SAMABVCVector@@0MMMM@Z,matching,368,90,,,,
-43c880,src/Game/Control/conversations.cpp,?CalcCorrectedDist@CCurves@@SAMMMMPAM@Z,matching,128,90,,,,
-43c900,src/Game/Control/conversations.cpp,?CalcCurvePoint@CCurves@@SAXABVCVector@@000MHAAV2@1@Z,matching,1376,90,,,,
 8499e0,src/Game/Control/conversations.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,
 849a00,src/Game/Control/conversations.cpp,_$E[_HEADER_CONST_1_50],matching,32,90,,,,
 849a20,src/Game/Control/conversations.cpp,_$E[_HEADER_CONST_100_3_6],matching,32,90,,,,

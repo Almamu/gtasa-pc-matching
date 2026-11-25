@@ -1436,61 +1436,6 @@ eMeleeCombo CTaskSimpleFight::GetComboType(char *pComboName)
     return MCOMBO_UNARMED_1;
 }
 
-CTask *CTaskComplexKillPedOnFootMelee::CreateSubTask(int iSubTaskType, CPed *pPed)
-{
-    CTask *pSubTask = NULL;
-    switch (iSubTaskType)
-    {
-    case CTaskTypes::TASK_SIMPLE_FIGHT_CTRL:
-        m_pauseTimer = -1;
-        pSubTask = new CTaskSimpleFightingControl(m_pTargetPed, m_fAttackAngle, m_fAttackRange);
-        break;
-    case CTaskTypes::TASK_SIMPLE_PAUSE:
-    {
-        {
-            CTaskSimpleStandStill task(0, false, false, 8.0f);
-            task.ProcessPed(pPed);
-        }
-        if (m_pauseTimer == -1)
-            m_pauseTimer = CTimer::GetTimeInMilliseconds();
-        pSubTask = new CTaskSimplePause(100);
-        break;
-    }
-    case CTaskTypes::TASK_COMPLEX_SEEK_ENTITY:
-        m_pauseTimer = -1;
-        pSubTask = new TTaskComplexSeekEntityStandard(m_pTargetPed, 50000, 1000, TTaskComplexSeekEntityStandard::ms_fTargetRadius,
-                                                      TTaskComplexSeekEntityStandard::ms_fSlowDownDistance,
-                                                      TTaskComplexSeekEntityStandard::ms_fFollowNodeThresholdHeightChange,
-                                                      true, true);
-        break;
-    case CTaskTypes::TASK_COMPLEX_SEQUENCE:
-        // face the target and shake a fist at it
-        m_pauseTimer = -1;
-        pSubTask = new CTaskComplexSequence();
-        ((CTaskComplexSequence *)pSubTask)
-            ->AddTask(new CTaskComplexTurnToFaceEntityOrCoord(m_pTargetPed,
-                                                              CTaskSimpleAchieveHeading::ms_fHeadingChangeRateFrac,
-                                                              CTaskSimpleAchieveHeading::ms_fHeadingTolerance));
-        ((CTaskComplexSequence *)pSubTask)->AddTask(new CTaskSimpleShakeFist());
-        break;
-    case CTaskTypes::TASK_SIMPLE_STAND_STILL:
-        m_pauseTimer = -1;
-        pSubTask = new CTaskSimpleStandStill(2000, false, false, 8.0f);
-        break;
-    case CTaskTypes::TASK_FINISHED:
-        m_pauseTimer = -1;
-        pSubTask = NULL;
-        break;
-    // Accepted as the original's: class U, maintainer 2026-11-20 on #3296 (was FAKEMATCH #3418). Android has
-    // no default, but spliced into Android's file under r15c it gives libGTASA's code, location lists and rows (its
-    // store has no row of its own), so libGTASA can't tell; without it cl lowers the switch to a sub chain
-    default:
-        pSubTask = NULL;
-        break;
-    }
-    return pSubTask;
-}
-
 CTaskSimpleFightingControl::CTaskSimpleFightingControl(CEntity *pTargetEntity, float fAngle, float fRange)
     : CTaskSimple()
 {
@@ -4721,6 +4666,61 @@ CTask *CTaskComplexKillPedOnFootMelee::CreateFirstSubTask(CPed *pPed)
     else
         pFirstSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_FIGHT_CTRL, pPed);
     return pFirstSubTask;
+}
+
+CTask *CTaskComplexKillPedOnFootMelee::CreateSubTask(int iSubTaskType, CPed *pPed)
+{
+    CTask *pSubTask = NULL;
+    switch (iSubTaskType)
+    {
+    case CTaskTypes::TASK_SIMPLE_FIGHT_CTRL:
+        m_pauseTimer = -1;
+        pSubTask = new CTaskSimpleFightingControl(m_pTargetPed, m_fAttackAngle, m_fAttackRange);
+        break;
+    case CTaskTypes::TASK_SIMPLE_PAUSE:
+    {
+        {
+            CTaskSimpleStandStill task(0, false, false, 8.0f);
+            task.ProcessPed(pPed);
+        }
+        if (m_pauseTimer == -1)
+            m_pauseTimer = CTimer::GetTimeInMilliseconds();
+        pSubTask = new CTaskSimplePause(100);
+        break;
+    }
+    case CTaskTypes::TASK_COMPLEX_SEEK_ENTITY:
+        m_pauseTimer = -1;
+        pSubTask = new TTaskComplexSeekEntityStandard(m_pTargetPed, 50000, 1000, TTaskComplexSeekEntityStandard::ms_fTargetRadius,
+                                                      TTaskComplexSeekEntityStandard::ms_fSlowDownDistance,
+                                                      TTaskComplexSeekEntityStandard::ms_fFollowNodeThresholdHeightChange,
+                                                      true, true);
+        break;
+    case CTaskTypes::TASK_COMPLEX_SEQUENCE:
+        // face the target and shake a fist at it
+        m_pauseTimer = -1;
+        pSubTask = new CTaskComplexSequence();
+        ((CTaskComplexSequence *)pSubTask)
+            ->AddTask(new CTaskComplexTurnToFaceEntityOrCoord(m_pTargetPed,
+                                                              CTaskSimpleAchieveHeading::ms_fHeadingChangeRateFrac,
+                                                              CTaskSimpleAchieveHeading::ms_fHeadingTolerance));
+        ((CTaskComplexSequence *)pSubTask)->AddTask(new CTaskSimpleShakeFist());
+        break;
+    case CTaskTypes::TASK_SIMPLE_STAND_STILL:
+        m_pauseTimer = -1;
+        pSubTask = new CTaskSimpleStandStill(2000, false, false, 8.0f);
+        break;
+    case CTaskTypes::TASK_FINISHED:
+        m_pauseTimer = -1;
+        pSubTask = NULL;
+        break;
+    // Accepted as the original's: class U, maintainer 2026-11-20 on #3296 (was FAKEMATCH #3418). Android has
+    // no default, but spliced into Android's file under r15c it gives libGTASA's code, location lists and rows (its
+    // store has no row of its own), so libGTASA can't tell; without it cl lowers the switch to a sub chain
+    default:
+        pSubTask = NULL;
+        break;
+    }
+    return pSubTask;
 }
 
 CTask *CTaskComplexKillPedOnFootMelee::ControlSubTask(CPed *pPed)

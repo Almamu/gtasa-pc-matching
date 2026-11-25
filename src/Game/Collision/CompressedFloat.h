@@ -21,29 +21,10 @@ struct CompressedQuat
     CompressedFloat w;
 };
 
-inline CompressedFloat CompressNormalFloat(const float f)
-{
-    return f * 4096.0f;
-}
-
-// The parentheses (this header's style) give CCollision::SphereCastVersusVsPoly and CGlass::CarWindscreenShatters
-// the original's scheduling through CColTrianglePlane::GetNormal (#2213, #2214)
-inline float DecompressNormalFloat(const CompressedFloat i)
-{
-    return (i / 4096.0f);
-}
-
-inline CompressedFloat8 CompressTranslationFloat8(const float f)
-{
-    return f * 8.0f;
-}
-
-// The parentheses bring the CustomCarEnvMapPipeline draft CalculateEnvMapTransScale closer (#1706): re-tested 2026-11-13, it's 33
-// instructions off with them and 41 without, and no matched function needs either form
-inline float DecompressTranslationFloat8(const CompressedFloat8 i)
-{
-    return (i / 8.0f);
-}
+// PC's collision-vector block comes ahead of the normal floats, unlike Android's header: cl lays out an object's inline
+// copies and their constants in the order they're defined, and ColTriangle.obj has CompressTranslationFloat (411580)
+// and DecompressTranslationVector (411590) ahead of CompressNormalFloat and DecompressNormalFloat (4115e0, 4115f0),
+// and their constants in that order too: 128.0f, 4096.0f, 1/4096.0f (858bf4-858bfc)
 
 // Android doesn't compress collision vectors, and has CollisionVector as a CVector and this as an inline copy. Here
 // they're CompressedVectors, 1/128 to a unit, and this is an inline too: CAutomobile::UpdateMovingCollision calls its
@@ -53,7 +34,7 @@ typedef CompressedVector CollisionVector;
 typedef CompressedFloat CollisionFloat;
 
 // PC compresses collision vectors, 1/128 to a unit, and these are a CollisionFloat's pair. Android's CollisionFloat is a
-// float, so neither text has them; PC's out-of-line copies are ColModel.cpp's (40ef90) and ColStore.cpp's (411580), the
+// float, so neither text has them; PC's out-of-line copies are ColModel.cpp's (40ef90) and ColTriangle.cpp's (411580), the
 // units that call them. Real names unknown: named after AnimBlendSequence.h's CompressAnimTranslationFloat pair
 inline CollisionFloat CompressTranslationFloat(const float f)
 {
@@ -80,4 +61,28 @@ inline void DecompressTranslationVector(CVector &v, const CollisionVector &cv)
     v.x = (cv.x / 128.0f);
     v.y = (cv.y / 128.0f);
     v.z = (cv.z / 128.0f);
+}
+
+inline CompressedFloat CompressNormalFloat(const float f)
+{
+    return f * 4096.0f;
+}
+
+// The parentheses (this header's style) give CCollision::SphereCastVersusVsPoly and CGlass::CarWindscreenShatters
+// the original's scheduling through CColTrianglePlane::GetNormal (#2213, #2214)
+inline float DecompressNormalFloat(const CompressedFloat i)
+{
+    return (i / 4096.0f);
+}
+
+inline CompressedFloat8 CompressTranslationFloat8(const float f)
+{
+    return f * 8.0f;
+}
+
+// The parentheses bring the CustomCarEnvMapPipeline draft CalculateEnvMapTransScale closer (#1706): re-tested 2026-11-13, it's 33
+// instructions off with them and 41 without, and no matched function needs either form
+inline float DecompressTranslationFloat8(const CompressedFloat8 i)
+{
+    return (i / 8.0f);
 }
