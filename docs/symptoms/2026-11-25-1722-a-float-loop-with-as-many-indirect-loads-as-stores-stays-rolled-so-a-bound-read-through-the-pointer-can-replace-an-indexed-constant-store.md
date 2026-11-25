@@ -35,8 +35,16 @@ The 35 bytes left were outside the loop: the outer `aSkidmarks` walking pointer 
 +332. The pairing routine (10742b27) pops address candidates in statement order, and on a tie the later candidate
 survives and absorbs the rest. RemoveTime's and NumPoints' candidates tied at 4 uses each, so NumPoints survived.
 `switch (pSkidmark->Type)` for `aSkidmarks[C].Type` (skidmarks.cpp:159) was the only one of 12 single spellings that
-gave the same bytes. libGTASA's `[` columns (its 446:17, 449:18, 452:23, 492:34) show mobile read
-`aSkidmarks[C].Type` there, so the landed form differs from libGTASA's, readable either way.
+gave the same bytes. It is also libGTASA's form (corrected by aud62, below).
+
+**Correction (aud62, 2026-11-25):** those columns aren't `[`s. Android's r15c clang gives a member read the column of
+the member's name, for `a[i].m` as for `p->m`, address arithmetic included (a tiny case at depth 4:
+`switch (aSkidmarks[C].Type)` 27, `switch(aSkidmarks[C].Type)` 26, `switch (pSkidmark->Type)` 24,
+`switch(pSkidmark->Type)` 23). So libGTASA's 452:23 is `Type` in `switch(pSkidmark->Type)`. The tests' own columns
+say the same: 446:6 and 449:7 put each condition right after `if(`, and their reads at 446:17 and 449:18 are 11
+characters on, the length of `pSkidmark->`, not `aSkidmarks[C].` (14). 492:21/34/45 fit
+`255 *(pSkidmark->RemoveTime - `. The original read these members through `pSkidmark`, and the landed switch is its
+form.
 
 Other forms measured (`runs/results.tsv`): a pointer stepped in the `for` header stays rolled but steps the vertex
 last (55 bytes off); both vertices by index have the wrong latch (31 to 108); Android's form, the second vertex by
