@@ -179,19 +179,14 @@ _rpD3D9SkinGenericMatrixBlend1Weight(RwInt32 numVertices, const RwUInt32 *matrix
         const RwUInt32 matrixIndices = *matrixIndexMap++;
         const D3DMATRIX *matrix = &matrixArray[matrixIndices & 0xff];
 
-        /* FAKEMATCH (#2715): the volatile read in the normal's y (the brackets were accepted as readable). Both move
-           VC6's ranks (its commute log; a product loads its higher-ranked operand and multiplies by the other). With
-           a plain read the normal's y product ties, matrix->_21's temporary (1.4007) against originalNormals->x
-           (1.4007), and a tie keeps the first pass's order, where the matrix read (level 102, an add) outranked
-           the bare pointer's (level 1). The volatile read is an op605 node ranked 2.401d, so it's loaded first.
-           The operands the other way round, originalNormals[0].x, (*originalNormals).x,
-           ((const RwReal *)originalNormals)[0], a cast, a unary plus or matrix->m[1][0] all give the plain code
-           (crQ, 2026-11-21). A (RwReal) cast or a unary plus round a product is the same paren node as a bracket
-           and gives the same bytes; a named single-use local is a paren node too but renumbers (33 off) */
+        /* The brackets set VC6's operand order: a product loads its higher-ranked operand (its commute log), and a
+           bracket renumbers the address temporaries, whose rank is their number mod 4. The point y's first two terms
+           summed first give matrix->_21's temporary the rank under originalNormals->x's that the normal y needs, so
+           it loads the normal (was a volatile read, FAKEMATCH #2715; r4e, 2026-11-25) */
         ((RwV3d *)vertices)->x = matrix->_11 * originalVertices->x + (matrix->_12 * originalVertices->y) +
                                  (matrix->_13 * originalVertices->z) + matrix->_14;
-        ((RwV3d *)vertices)->y = ((matrix->_21 * originalVertices->x)) + (matrix->_22) * (originalVertices->y) +
-                                 matrix->_23 * originalVertices->z + matrix->_24;
+        ((RwV3d *)vertices)->y = (matrix->_21 * originalVertices->x + (matrix->_22) * (originalVertices->y)) +
+                                 (matrix->_23 * originalVertices->z) + matrix->_24;
         ((RwV3d *)vertices)->z = matrix->_31 * originalVertices->x + (matrix->_32 * originalVertices->y) +
                                  matrix->_33 * (originalVertices->z) + matrix->_34;
         vertices += stride;
@@ -201,8 +196,8 @@ _rpD3D9SkinGenericMatrixBlend1Weight(RwInt32 numVertices, const RwUInt32 *matrix
         {
             ((RwV3d *)normals)->x = matrix->_11 * originalNormals->x + ((matrix->_12 * originalNormals->y)) +
                                     matrix->_13 * originalNormals->z;
-            ((RwV3d *)normals)->y = matrix->_21 * *(volatile const RwReal *)&originalNormals->x +
-                                    (matrix->_22 * originalNormals->y) + matrix->_23 * originalNormals->z;
+            ((RwV3d *)normals)->y = (matrix->_21 * originalNormals->x + matrix->_22 * originalNormals->y) +
+                                    matrix->_23 * (originalNormals->z);
             ((RwV3d *)normals)->z = matrix->_31 * originalNormals->x + matrix->_32 * originalNormals->y +
                                     matrix->_33 * originalNormals->z;
             normals += stride;
