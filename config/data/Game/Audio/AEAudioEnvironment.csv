@@ -1,5 +1,4 @@
 address,source,symbol,size,fill
-858bf4,src/Game/Audio/AEAudioEnvironment.cpp,__real@43000000,4,00
 858c1c,src/Game/Audio/AEAudioEnvironment.cpp,__real@bf800000,4,00
 859014,src/Game/Audio/AEAudioEnvironment.cpp,__real@c2c80000,4,00
 85a318,src/Game/Audio/AEAudioEnvironment.cpp,__real@408f400000000000,8,00

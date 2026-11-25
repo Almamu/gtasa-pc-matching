@@ -624,6 +624,9 @@
 				RelativePath="..\..\src\Game\Collision\ColStore.h">
 			</File>
 			<File
+				RelativePath="..\..\src\Game\Collision\ColTriangle.cpp">
+			</File>
+			<File
 				RelativePath="..\..\src\Game\Collision\ColTriangle.h">
 			</File>
 			<File
@@ -641,6 +644,9 @@
 		</Filter>
 		<Filter
 			Name="Control">
+			<File
+				RelativePath="..\..\src\Game\Control\autopilot.cpp">
+			</File>
 			<File
 				RelativePath="..\..\src\Game\Control\autopilot.h">
 			</File>
@@ -679,6 +685,9 @@
 			</File>
 			<File
 				RelativePath="..\..\src\Game\Control\conversations.h">
+			</File>
+			<File
+				RelativePath="..\..\src\Game\Control\curves.cpp">
 			</File>
 			<File
 				RelativePath="..\..\src\Game\Control\curves.h">
