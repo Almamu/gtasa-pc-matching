@@ -7261,7 +7261,7 @@ CVector vecWheelCamBoatOffsetAlt(0.2f, -0.2f, -0.3f);
 // m_pRwObject read directly, as Android's Camera.cpp has it for pHandyCopPointer: through GetRwObject() the scratch
 // registers of the head-bone and ResetStatics code are one turn behind (cam3).
 
-// declared here as Android's Camera.cpp declares it (its 4016-4017, with a TestMatrix PC has no copy of), though
+// declared here as Android's Camera.cpp declares it (its 4017, next to a TestMatrix PC has no copy of), though
 // AnimManagerData.h declares it too: the redeclaration numbers it again, ahead of gHCM and persistantLampPostPosBirdy
 // but after gHandShaker (hdr; see gHCM's notes)
 int32 ConvertPedNode2BoneTag(int32 nPedNode);
