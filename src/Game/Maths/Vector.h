@@ -93,7 +93,8 @@ public:
         y = yy;
         z = zz;
     }
-    bool Eq(const CVector &v, const float f);
+    // Android's and libGTASA's Eq declaration (Vector.h:105) is left out: no file defines it and PC has no copy (it
+    // pays for CStreaming's txd helpers in Streaming.h, r4g)
 };
 
 inline CVector &CVector::operator+=(const CVector &v)
