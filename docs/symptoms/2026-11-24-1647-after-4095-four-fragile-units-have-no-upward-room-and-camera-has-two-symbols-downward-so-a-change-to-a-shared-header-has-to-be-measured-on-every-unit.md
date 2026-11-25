@@ -108,3 +108,36 @@ then PedGroup's -2..+3 and AEPoliceScanner's -3..+11. No unit is at 0 on either 
 precompiled header would fit every unit (wid: Stats -7..+1, PedGroup -4..+1, ControllerConfig -6..+5, Camera -3..+9),
 and +3 breaks PedGroup. Raw numbers: `~/.cache/gtasa-pc/fm/wid/roomtable.md` and
 `~/.cache/gtasa-pc/fm/aud61/cwprobe.log`.
+
+**After #4149 (cs2, 2026-11-25).** cs2's payment for #4061's last fix is +2 net in the precompiled header, and the fix
+itself is -2 in every unit that reads Shadows.h. Camera.cpp reads it ahead of its keys, so they stayed (gHCM still 8).
+Init_overlay.cpp includes it too, and its room didn't move. The other fragile units' keys moved +2 ([11-25-1845 (PCH
+payment)](2026-11-25-1845-a-backed-precompiled-header-payment-is-a-home-move-into-it-of-something-pc-has-paid-down-with-declarations-nothing-defines.md)).
+cs2 measured the rooms with crX cwprobe `--full` on its change over 690b6c7ab, and aud63 got the same table on #4149's
+merged tree (9425b6468, whose tree is main's 9ba3b8743; 1344 compiles). #4150 and #4151 change comments and docs only.
+
+| unit | after #4144 (690b6c7ab) | after #4149 (9ba3b8743) |
+|---|---|---|
+| AEPedSpeech 4e4840 | -1..+32 | **-3..+32** |
+| AEPoliceScanner | -3..+11 | **-5..+9** |
+| carai 41da30 (order-fragile) | -31..+32 | -31..+32 |
+| carctrl 430050 | -20..+5 | **-22..+3** (breaks at +4 and +5, keeps again from +6 to +38) |
+| gangwars 443de0 | -27..+32 | **-29..+32** |
+| shopping 49b6a0 | -11..+32 | **-13..+32** |
+| Camera (joint) | -1..+11 | -1..+11 (518500 -7..+12, 51a740 -1..+11, 51b120 -11..+31, 51b850 -6..+30) |
+| ControllerConfig 52fe10 | -4..+7 | **-6..+5** |
+| Init_overlay 5bd830 | -4..+32 | -4..+32 |
+| Stats 55a780 | -5..+3 | **-7..+1** (a gappy map) |
+| SurfaceTable 55d0e0 | -31..+29 | **-31..+27** |
+| EventHandler 4c2610 | -31..+8 | **-31..+6** |
+| PedGroup 5f8180 | -2..+3 | **-4..+1** (keeps at 60..63, 0 and 1) |
+| StencilShadows 710d50 | -28..+9 | **-30..+7** |
+| TaskAttack 6240b0 | -31..+7 | **-31..+5** |
+| TaskPolice 68dc60 | -6..+32 | **-8..+32** |
+| train 6f8170 | -6..+32 | **-8..+32** |
+| RW (VC6) d3d9convrt, batextur, bamatrix, baclump | -31..+20, -9..+3, -18..+17, -9..+14 | the same |
+
+After #4149 the tightest edges are upward: PedGroup's +1 (any +2 PedGroup.cpp reads ahead of its keys, so any
+precompiled-header addition, breaks it), Stats' +1 and carctrl's +3. Downward, Camera still has 1 (gHCM at 8 against
+51a740's floor of 7), so a -2 on Camera's keys, as the bare CShadows fix was, breaks it. Raw numbers:
+`~/.cache/gtasa-pc/fm/aud63/g1-cwprobe.log` (merged tree) and `g2-cwprobe.log` (#4151's head).

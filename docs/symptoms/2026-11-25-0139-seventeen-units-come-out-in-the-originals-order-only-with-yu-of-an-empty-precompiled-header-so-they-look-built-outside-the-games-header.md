@@ -52,11 +52,15 @@ original's order or close to it, with the same bytes:
 The compile lines (cl 13, run in the output folder with `vc7.env()`'s INCLUDE and LIB; `W` is the worktree):
 
 ```
-no /Yu:    CL.EXE /nologo /c /O2 /Gy /GX /MT /J /IW\src /IW\deps\rw36\RW36\Graphics\rwsdk\include\d3d9 /Fo<stem>.obj W\src\<unit>
+no /Yu:    CL.EXE /nologo /c /O2 /Gy /GX /MT /J /IW\src /IW\deps\rw36\RW36\Graphics\rwsdk\include\d3d9 /Fo<stem>.obj
+W\src\<unit>
 empty pch: (empty.h = one comment line; pchunit.cpp = '#include "<abs>\empty.h"' + '#pragma hdrstop')
-           CL.EXE /nologo /c /O2 /Gy /GX /MT /J /IW\src /IW\deps\...\d3d9 /Yc /Fp<abs>\made_cpp.pch /Fopchunit.obj pchunit.cpp
-           CL.EXE /nologo /c /O2 /Gy /GX /MT /J /FI<abs>\empty.h /Yu<abs>\empty.h /Fp<abs>\made_cpp.pch /IW\src /IW\deps\...\d3d9 /Fo<stem>.obj W\src\<unit>
-main:      the same with /FIW\build\pch\precompiled.h /YuW\build\pch\precompiled.h /FpW\build\pch\<key>.pch (build.py pch_flags)
+           CL.EXE /nologo /c /O2 /Gy /GX /MT /J /IW\src /IW\deps\...\d3d9 /Yc /Fp<abs>\made_cpp.pch /Fopchunit.obj
+           pchunit.cpp
+           CL.EXE /nologo /c /O2 /Gy /GX /MT /J /FI<abs>\empty.h /Yu<abs>\empty.h /Fp<abs>\made_cpp.pch /IW\src
+           /IW\deps\...\d3d9 /Fo<stem>.obj W\src\<unit>
+main:      the same with /FIW\build\pch\precompiled.h /YuW\build\pch\precompiled.h /FpW\build\pch\<key>.pch (build.py
+pch_flags)
 ```
 
 **What it means for the maintainer's build decision** (#3750, #3736): this is evidence, not a change. pch4 found the
@@ -109,3 +113,10 @@ survive a rebuild. It put a failed build's streaming.obj back into a matching tr
 (`~/.cache/gtasa-pc/fm/pch2/kit/`) refreshes the backup on every run. `link7.py --compare` refuses a build that doesn't
 match, and `--emulate-order` or `--emulate-copies` fails with LNK1243 on hand-compiled objects whose COMDAT layout
 differs.
+
+**No other precompiled-header setting either (pchx, 2026-11-25, #3750 comment 7170774523).** pchx tried every way of
+making or using the game's precompiled header it could build on all 371 cl 13 units: the 17's missing holds and the
+original's holds elsewhere lie on one axis, so nothing game-wide frees the one without the other
+([11-25-1846 (one axis)](2026-11-25-1846-no-way-of-making-or-using-the-precompiled-header-frees-the-seventeen-units-without-freeing-the-originals-holds-elsewhere-as-both-lie-on-one-axis.md)),
+and a header's `.bss` effect needs its inline bodies precompiled, not only its class
+([11-25-1846 (bodies)](2026-11-25-1846-a-headers-bss-effect-needs-its-inline-bodies-in-the-pch-so-a-precompiled-class-whose-bodies-each-unit-parses-breaks-the-bss-as-if-the-header-were-out.md)).

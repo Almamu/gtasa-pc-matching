@@ -40,4 +40,12 @@ so they aren't DWARF-only, and a declaration that neither Android nor the DWARF 
 
 A removal is backed but does nothing except count. Say in the PR that it reverses an earlier payment, as wid did.
 
+cs2 (#4149) then used the same kind of removal as a negative payment, not to widen a room: five more
+(`CQuaternion::Add` and `Subtract`, `CVector::FromUnitCross`, `CStreaming::GetMemoryUsed`,
+`CCutsceneMgr::DisableCutsceneShadows`, -11 in all) paid a home move of CLightFxs into specialfx.h (+13), which in turn
+paid #4061's last fix
+([11-25-1845 (PCH payment)](2026-11-25-1845-a-backed-precompiled-header-payment-is-a-home-move-into-it-of-something-pc-has-paid-down-with-declarations-nothing-defines.md)).
+aud63 (#4151) checked that docs/decompiling.md's negative payments (:3163, rmd) allow it and that none of the five had
+been added as a count payment. Its pool of what's left in the precompiled header is in that file.
+
 **Issues:** none closed. It enables #3750's and #4061's header work. Camera's gHCM got no room from it.

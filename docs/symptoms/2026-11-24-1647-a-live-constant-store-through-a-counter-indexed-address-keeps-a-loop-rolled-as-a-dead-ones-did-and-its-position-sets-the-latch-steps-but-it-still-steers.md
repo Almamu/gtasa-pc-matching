@@ -30,3 +30,9 @@ Android never mixes the two on one vertex: it sets the first wholly through `ver
 (Android's skidmarks.cpp:173-189), and the DWARF has one `vert`. A reader would fold the store back into `vert`, which
 breaks the match, so it's a form a reader can't follow without the comment. So use such a store to remove a dead block,
 and keep it tagged unless the mixed addressing has some other reason to be there.
+
+**Since #4148 (unr2, 2026-11-25):** the store and its tag are gone. The unroller's other gate, indirect loads equal to
+indirect stores, keeps Render's loop rolled with every setter through the one `vert`, once the brightness test reads
+`pSkidmark->NumPoints` as libGTASA's columns show
+([11-25-1722](2026-11-25-1722-a-float-loop-with-as-many-indirect-loads-as-stores-stays-rolled-so-a-bound-read-through-the-pointer-can-replace-an-indexed-constant-store.md)).
+The skidmarks.cpp:215-219 cite above is the pre-#4148 file. #2732 is closed.
