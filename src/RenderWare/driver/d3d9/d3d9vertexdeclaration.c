@@ -1582,7 +1582,10 @@ _rpD3D9VertexDeclarationInstTangent(RwUInt32 type, RwUInt8 *mem, const RwV3d *po
                    frame slot ([esp+40h], stored after the cross product, then fmul's memory operand) and keeps cp.x
                    on the x87 stack, where plain reads keep both on the stack. Reading it as
                    ((const RwReal *)&cp)[1], *(RwReal *)&cp.y, through a pointer to cp or a union, a reciprocal local,
-                   and cp declared first, last or at the do loop's level all give the plain code (crQ, 2026-11-21) */
+                   and cp declared first, last or at the do loop's level all give the plain code (crQ, 2026-11-21).
+                   The frame's order (cp below edge1 and edge2) follows from this home: its two references put cp
+                   at 8 against edge1's 7 in the frame list. Of the members the x block defines, VC6 homes the one
+                   defined first, so cp.y written before cp.x gets the home but reorders the block (vcf, 2026-11-25) */
                 const RwReal tangent = *(volatile RwReal *)&cp.y * (1.0f / cp.x);
 
                 ta->x -= tangent;
