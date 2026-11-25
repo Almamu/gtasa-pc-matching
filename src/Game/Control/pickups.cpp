@@ -952,6 +952,37 @@ bool CPickup::Update(CPlayerPed *pPlayerPed, CVehicle *pPlayerVehicle, Int32 Pla
     return ReturnValue;
 }
 
+void CPickup::ProcessGunShot(CVector *pStart, CVector *pEnd)
+{
+    CColLine TempLine(*pStart, *pEnd);
+    CColSphere TempSphere;
+
+    if (pObject)
+    {
+        TempSphere.m_vecCentre = pObject->GetPosition();
+        TempSphere.m_fRadius = 4.0f;
+
+        if (CCollision::TestLineSphere(TempLine, TempSphere))  // no == true here
+        {
+            CExplosion::AddExplosion(NULL, NULL, EXP_TYPE_MINE, pObject->GetPosition(), 0, true, -1.0f, false);
+            Remove();
+        }
+    }
+}
+
+void CPickup::Remove()
+{
+    Int32 UniqueIndex, ActualIndex;
+
+    ActualIndex = this - CPickups::aPickUps;
+    UniqueIndex = CPickups::GetUniquePickupIndex(ActualIndex);
+
+    CRadar::ClearBlipForEntity(BLIPTYPE_PICKUP, UniqueIndex);
+    GetRidOfObjects();
+    Type = PICKUP_NONE;
+    State = PUSTATE_OFF;
+}
+
 void CPickup::ExtractAmmoFromPickup(CPlayerPed *pPlayerPed)
 {
     eWeaponType weaponType = CPickups::WeaponForModel(pObject->GetModelIndex());
@@ -1384,37 +1415,6 @@ void CPickups::RenderPickUpText()
 
         NumMessages = 0;
     }
-}
-
-void CPickup::ProcessGunShot(CVector *pStart, CVector *pEnd)
-{
-    CColLine TempLine(*pStart, *pEnd);
-    CColSphere TempSphere;
-
-    if (pObject)
-    {
-        TempSphere.m_vecCentre = pObject->GetPosition();
-        TempSphere.m_fRadius = 4.0f;
-
-        if (CCollision::TestLineSphere(TempLine, TempSphere))  // no == true here
-        {
-            CExplosion::AddExplosion(NULL, NULL, EXP_TYPE_MINE, pObject->GetPosition(), 0, true, -1.0f, false);
-            Remove();
-        }
-    }
-}
-
-void CPickup::Remove()
-{
-    Int32 UniqueIndex, ActualIndex;
-
-    ActualIndex = this - CPickups::aPickUps;
-    UniqueIndex = CPickups::GetUniquePickupIndex(ActualIndex);
-
-    CRadar::ClearBlipForEntity(BLIPTYPE_PICKUP, UniqueIndex);
-    GetRidOfObjects();
-    Type = PICKUP_NONE;
-    State = PUSTATE_OFF;
 }
 
 // The crack moved this function and reassembled it: its padding ahead of the loop is lea esp, [esp] in three bytes, 8d 24 24,
