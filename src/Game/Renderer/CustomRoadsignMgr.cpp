@@ -112,97 +112,56 @@ RpAtomic *CCustomRoadsignMgr::SetAtomicAlpha(RpAtomic *pAtomic, uint8 alpha)
     return pAtomic;
 }
 
-// (asm3, 2026-11-15) Accepted with v1tv's pad (40 dummy float locals ahead of the vertex loop), tagged FAKEMATCH #2671.
-// (tvapply, 2026-11-15) #2579's late-temp log: tv1094 and tv1098 aren't made by the function VN walk but by the vertex
-// loop's block VN, after the whole function's walk (405 entries), its store entries and the post-VN passes (455th of
-// 1027). So a node ANYWHERE in the function moves them, not only ahead of the loop: they need +50 (tv1144/tv1148), or
-// one more early pool (7 early temps) and +18. Writing the twelve scales as `v.c = (v.c * scale.c)` gives +46 (a pool
-// and 14), but the brackets stop the vertex copies folding into the scales (frame 3c -> 48h, 671 bytes).
-// (symnum, 2026-11-15) Redone with #2565's rule (numbers given at first use, in pass 1, never freed there), with the
-// sym/free hooks: pass 1 numbers trans where `RwV3d trans = {...}` first refers to it, $238 with its members right after
-// (x $239, y $241, z $243), scale at its initialiser ($184, y $187) and vtab's members before that (176-182). The adds
-// need tv1094/tv1098 (the vertex values, late temporaries) ranked above trans (64 * (n mod 1024) against 32 * n) while
-// trans.y stays above scale.y ($187): 2 * (tv mod 1024) > trans.y > 187. With tv1094 the upper bound is 140, below
-// scale.y, so no first-use order of trans works, and scale can't drop under 140 either (c1's first pool is full by the
-// function's line 54; pass 1 frees nothing). So this isn't trans's number (tri2's "trans lower" is out). The fix is the late
-// temporaries: c0 has slack 6 before the late pass (7 more early temporaries open a pool, tv1094 -> tv1126, which is
-// still short: 204 < 239), so it takes two pools (tv1158), about 39 more of C2's early temporaries ahead of the loop.
-// That's what fin's 33+ bracket pairs and v1tv's 39-46 `fDummy++` locals did (their nodes, not their numbers).
+// libGTASA's line table shows three macros here, each a whole statement on one row at its first column:
+// - every failure exit's clean-up is one row (775:4, 804:3, 1032:3, 1038:3) that covers the material loop and, where
+//   they're already made, the geometry's and atomic's destroys (1032 frees the geometry, 1038 the geometry and the
+//   atomic): one macro, the same at each exit, whose NULL checks fold away where the pointer is still NULL;
+// - each vertex's copy (853-856) and scale (859-862) is one row per vertex, like RwV3dAdd's (918-921).
+// The macros' bodies have no columns of their own; the scale is written in RwV3dAddMacro's style, its member reads
+// bracketed. With them cl 13 gives the original's operand order in the translation's adds, which unbracketed member
+// statements and an inline clean-up don't.
+// real names unknown: DESTROY_ROADSIGN_PARTS, COPY_VERTEX and SCALE_VERTEX
+// (Before these, a pad of 39 incremented floats stood in for the missing pool of C2 temporaries: #2671 has the history.)
 // (w8g, 2026-11-14) LineHeight's two rows (the divide, then nNumLines' conversion) are 8 columns apart in libGTASA
-// where `fRsHeight / nNumLines` gives 2: `float(nNumLines)` gives libGTASA's spacing (line-diff then has only a
-// one-character shift there), `(float)nNumLines` 9, brackets 2, so the original converts with a functional cast. No
-// byte changes (8 masked). Y4's macros: the copies and the scales as one comma-expression macro per vertex
-// (`VERT_COPY(currVerts[0], vtab[0])`, `VERT_SCALE(currVerts[0], scale)`) are still 8; through pointers, RW-style
-// (`(o)->x = (((a)->x) * ((b)->x))`), 105, as the constants no longer fold. The adds are RwV3dAdd, already a macro whose
-// rows agree with libGTASA's. The scale's row (`* 0.95f`) is 12 characters further left in libGTASA; `{fRsWidth,
-// LineHeight * 0.95f, 1.0f}` would leave 2, but SCALE_X/Y/Z are DWARF locals (821-823), so that's not it either.
-// (x8g, 2026-11-14) No float getter to call: the original's DWARF lists no inlined call at all in this function, so
-// X8's unbracketed-getter pool has nothing to come from here. line-diff (with line-diff-fixup's text) shows the
-// vertex copies (853-856), scales (859-862) and adds (918-921) each as ONE row at the statement's start (column 3,
-// two tabs) per vertex, the mark of a macro per vertex (W3), where ours has a row per member; the copies and scales
-// fold away on PC (the loop stores constants times scale), so that's no code here. Also no change: the copies and
-// scales as one comma expression per vertex, each member read bracketed (24 parens).
-// (dlocals, 2026-11-14) The original's DWARF lists exactly these locals, block for block (one `i` per loop, the
-// material loop's cleanup `i` at 775 only); the one difference is matColor's type, CRGBA (line 758 column 9 is
-// `CRGBA matColor`): through the out-of-line constructor it's 995 bytes, default-constructed with member stores it's
-// the same 16 bytes and tv1094/tv1098 don't move. Android's line table has one row per vertex for the copies (853-856),
-// the scales (859-862) and the adds (918-921), and one line per switch case (759-768); our member-by-member statements
-// give that code, while a whole-vertex copy (`currVerts[0] = vtab[0];` or RwV3dAssign) is 1459 bytes. vtab assigned
-// after its declaration (members, Set, or CVector temporaries) moves the tvs but is 336-751 bytes. The 21 lines between
-// vtab (824) and LineHeight (846) have no code and no locals in the DWARF, so the missing pool of C2 temporaries isn't
-// a dropped local.
-// (v1tv, 2026-11-14) Locals: 0-48 unused `int32 nUnusedN = 0;` change nothing (16 bytes), but 39 to 46
-// `float fDummyN = 0.0f; fDummyN++;` locals MATCH (1-38 and 47-48 don't). Each such dummy adds about 2 front-end numbers
-// (trans.y $241 -> $312 with 39) and every 32 C2 temporaries more move the vertex values' tvs by a pool (tv1098 ->
-// tv1162 with 38, tv1194 with 39). The match comes when tv1194's hash (2*n mod 2048 = 340) passes trans.y's (312) while
-// trans.y stays above scale.y ($290): the same "one more pool of C2 temporaries" as fin's bracket probes, so still a
-// diagnostic, not a source form. The original's cause should be a statement that makes about 35-50 C2 temporaries ahead
-// of the vertex loop.
-// (fin, 2026-11-13, commute log) What's left needs about 35 more of C2's own temporaries ahead of the vertex loop, not a
-// lower symbol for trans. The y sums need the order tv1098 > trans.y > scale.y at once (vertices 0/1 take the vertex
-// value first, 2/3 keep `fld [scale.y]` second), and with hashes n*64 for a temporary and n*32 for trans.y ($241) and
-// scale.y ($187) that only works by raising the vertex values' temporaries (tv1094/tv1098, 2*n mod 2048 above trans's
-// number), not by renumbering trans. Measured with `(x * 1.0f)` bracket probes round fRsHeight in LineHeight (one
-// temporary each, and both pools move in steps of 32): 10, 20 and 30 pairs leave the 16 bytes, 33, 36, 40, 50 and 60
-// pairs MATCH (tv1190 against trans.x $303). So the original makes another pool's worth of temporaries before the
-// vertex loop with the same code (an inline helper or a form the optimiser folds away). Not the cause: Android's CRGBA
-// matColor (4 bytes longer), `{NULL, NULL, NULL, NULL}`, RwV3d or static vtab, trans assigned member by member, in
-// either order, or declared before the loop.
-// (x87a, 2026-11-12) Not #2054's case: both operands of each add are already on the x87 stack (fld st(i); fadd st(j)),
-// not in memory, and the integer stores ahead of the switch are ordered differently too. Not tried further.
-// (tiny3, 2026-11-12) The x87 stack holds the same values in the same slots as the original's at the join after the
-// switch; only which operand of each add is copied (fld) differs, so the family is cl's commutative operand order,
-// like FightHitCar's (61d0b0) products. Not worked further.
-// Also tried (gp3b, 2026-11-12, batch variants, ~400 compiled): every gen.py generator with a 3-round greedy
-// (break/return, else forms, arm flips, sinks/hoists, tail merges, `T x; x = e;`, adjacent swaps, brackets round every
-// call of each callee, case splits, 1-8 valued-locals probes): no variant below 13 normalised instructions. With every
-// combination of: the adds as `+=` per component or `trans.c + v.c` (37+), as CVector `+=` (30), trans before the loop
-// (worse) or first in the body (16), trans set member by member, the scale written as `fRsWidth * SCALE_X`, the scale
-// multiplies after the adds: none better.
-// (tri2, 2026-11-13) 22 -> 16 bytes: the vertex stores tie in the scheduler (all 3072) and go in block order, and the
-// original stores them vertex by vertex where the z = 0 stores came first here: it scales z too (`*= scale.z`, which
-// also uses the scale's z). Left: RwV3dAdd's sums sort trans.x ($239, hash 1de0) ahead of the vertex values (tv1085
-// 0f40, fRsWidth $9 0120, scale.y $187 1760) in the commute log, where the original has the vertex value first, so its
-// trans had a lower symbol number than all three, or the values were a computed operand.
-// Same size, registers and layout as the original; only the x87 operand order of the translation's adds differs. Where
-// both values are on the FPU stack, the original copies the vertex value and adds trans (fld st(2) / fadd st(2) for
-// x: vertex + trans), and this copies trans and adds the vertex (fld st(1) / fadd st(3)). The order of RwV3dAdd's
-// operands, trans declared or set before the vertices, a CVector or scalar trans, plain member adds and += were tried:
-// cl orders the operands the same way for each, or the change moves the hoisted constants instead.
-// Also tried: the parentheses searches (wrapping each call argument, assignment, comparison side and product term,
-// and removing each grouping).
-// Also tried (p3a, 2026-11-12): one function-level counter for every loop, the cleanup loops with their own `j`, the
-// vertex loop with its own name: no change.
+// where `fRsHeight / nNumLines` gives 2: `float(nNumLines)` gives libGTASA's spacing, so the original converts with a
+// functional cast.
+#define DESTROY_ROADSIGN_PARTS()                                                                                       \
+    do                                                                                                                 \
+    {                                                                                                                  \
+        for (int32 i = 0; i < 4; i++)                                                                                  \
+        {                                                                                                              \
+            if (pMaterials[i])                                                                                         \
+                RpMaterialDestroy(pMaterials[i]);                                                                      \
+        }                                                                                                              \
+        if (pGeometry)                                                                                                 \
+            RpGeometryDestroy(pGeometry);                                                                              \
+        if (pAtomic)                                                                                                   \
+            RpAtomicDestroy(pAtomic);                                                                                  \
+    } while (0)
+#define COPY_VERTEX(o, a)                                                                                              \
+    do                                                                                                                 \
+    {                                                                                                                  \
+        (o)->x = (a)->x;                                                                                               \
+        (o)->y = (a)->y;                                                                                               \
+        (o)->z = (a)->z;                                                                                               \
+    } while (0)
+#define SCALE_VERTEX(o, a, s)                                                                                          \
+    do                                                                                                                 \
+    {                                                                                                                  \
+        (o)->x = ((a)->x) * ((s)->x);                                                                                  \
+        (o)->y = ((a)->y) * ((s)->y);                                                                                  \
+        (o)->z = ((a)->z) * ((s)->z);                                                                                  \
+    } while (0)
 RpAtomic *CCustomRoadsignMgr::CreateRoadsignAtomicA(float fRsWidth, float fRsHeight, int32 nNumLines,
                                                     char *RoadsignText1, char *RoadsignText2, char *RoadsignText3,
                                                     char *RoadsignText4, int32 nNumLettersInLine, uint8 nPalID)
 {
-    RpAtomic *pAtomic;
+    RpAtomic *pAtomic = NULL;
     RwFrame *pFrame;
 
     char *pTextsTab[4] = {RoadsignText1, RoadsignText2, RoadsignText3, RoadsignText4};
     RpMaterial *pMaterials[4] = {NULL};
-    RpGeometry *pGeometry;
+    RpGeometry *pGeometry = NULL;
 
     for (int32 i = 0; i < nNumLines; i++)
     {
@@ -210,11 +169,7 @@ RpAtomic *CCustomRoadsignMgr::CreateRoadsignAtomicA(float fRsWidth, float fRsHei
         RpMaterial *pMaterial = RpMaterialCreate();
         if (!pMaterial)
         {
-            for (int32 i = 0; i < 4; i++)
-            {
-                if (pMaterials[i])
-                    RpMaterialDestroy(pMaterials[i]);
-            }
+            DESTROY_ROADSIGN_PARTS();
             return NULL;
         }
 
@@ -252,11 +207,7 @@ RpAtomic *CCustomRoadsignMgr::CreateRoadsignAtomicA(float fRsWidth, float fRsHei
         pTexture = CreateRoadsignTexture(pTextsTab[i], nNumLettersInLine);
         if (!pTexture)
         {
-            for (int32 i = 0; i < 4; i++)
-            {
-                if (pMaterials[i])
-                    RpMaterialDestroy(pMaterials[i]);
-            }
+            DESTROY_ROADSIGN_PARTS();
             return NULL;
         }
 
@@ -279,11 +230,7 @@ RpAtomic *CCustomRoadsignMgr::CreateRoadsignAtomicA(float fRsWidth, float fRsHei
                          rpGEOMETRYPOSITIONS | rpGEOMETRYTEXTURED | rpGEOMETRYPRELIT | rpGEOMETRYMODULATEMATERIALCOLOR);
     if (!pGeometry)
     {
-        for (int32 i = 0; i < 4; i++)
-        {
-            if (pMaterials[i])
-                RpMaterialDestroy(pMaterials[i]);
-        }
+        DESTROY_ROADSIGN_PARTS();
         return NULL;
     }
 
@@ -298,51 +245,21 @@ RpAtomic *CCustomRoadsignMgr::CreateRoadsignAtomicA(float fRsWidth, float fRsHei
 
     const float LineHeight = fRsHeight / float(nNumLines);
     const RwV3d scale = {fRsWidth * SCALE_X, LineHeight * 0.95f * SCALE_Y, SCALE_Z};
-    // FAKEMATCH (#2671): a pad of C2 temporaries, no code: the original has about one more pool of them ahead of the
-    // vertex loop, which orders the translation's adds; the source that made them isn't known. 39 incremented floats
-    // are the fewest that match (re-measured 2026-11-18: 0 to 38 don't)
-    float fDummy0 = 0.0f, fDummy1 = 0.0f, fDummy2 = 0.0f, fDummy3 = 0.0f, fDummy4 = 0.0f, fDummy5 = 0.0f,
-          fDummy6 = 0.0f, fDummy7 = 0.0f, fDummy8 = 0.0f, fDummy9 = 0.0f, fDummy10 = 0.0f, fDummy11 = 0.0f,
-          fDummy12 = 0.0f, fDummy13 = 0.0f, fDummy14 = 0.0f, fDummy15 = 0.0f, fDummy16 = 0.0f, fDummy17 = 0.0f,
-          fDummy18 = 0.0f, fDummy19 = 0.0f, fDummy20 = 0.0f, fDummy21 = 0.0f, fDummy22 = 0.0f, fDummy23 = 0.0f,
-          fDummy24 = 0.0f, fDummy25 = 0.0f, fDummy26 = 0.0f, fDummy27 = 0.0f, fDummy28 = 0.0f, fDummy29 = 0.0f,
-          fDummy30 = 0.0f, fDummy31 = 0.0f, fDummy32 = 0.0f, fDummy33 = 0.0f, fDummy34 = 0.0f, fDummy35 = 0.0f,
-          fDummy36 = 0.0f, fDummy37 = 0.0f, fDummy38 = 0.0f;
-    fDummy0++, fDummy1++, fDummy2++, fDummy3++, fDummy4++, fDummy5++, fDummy6++, fDummy7++, fDummy8++, fDummy9++,
-    fDummy10++, fDummy11++, fDummy12++, fDummy13++, fDummy14++, fDummy15++, fDummy16++, fDummy17++, fDummy18++,
-    fDummy19++, fDummy20++, fDummy21++, fDummy22++, fDummy23++, fDummy24++, fDummy25++, fDummy26++, fDummy27++,
-    fDummy28++, fDummy29++, fDummy30++, fDummy31++, fDummy32++, fDummy33++, fDummy34++, fDummy35++, fDummy36++,
-    fDummy37++, fDummy38++;
 
     for (int32 i = 0; i < nNumLines; i++)
     {
         RwV3d *currVerts = &verts[i * 4];
 
-        currVerts[0].x = vtab[0].x;
-        currVerts[0].y = vtab[0].y;
-        currVerts[0].z = vtab[0].z;
-        currVerts[1].x = vtab[1].x;
-        currVerts[1].y = vtab[1].y;
-        currVerts[1].z = vtab[1].z;
-        currVerts[2].x = vtab[2].x;
-        currVerts[2].y = vtab[2].y;
-        currVerts[2].z = vtab[2].z;
-        currVerts[3].x = vtab[3].x;
-        currVerts[3].y = vtab[3].y;
-        currVerts[3].z = vtab[3].z;
+        COPY_VERTEX(&currVerts[0], &vtab[0]);
+        COPY_VERTEX(&currVerts[1], &vtab[1]);
+        COPY_VERTEX(&currVerts[2], &vtab[2]);
+        COPY_VERTEX(&currVerts[3], &vtab[3]);
 
-        currVerts[0].x *= scale.x;
-        currVerts[0].y *= scale.y;
-        currVerts[0].z *= scale.z;
-        currVerts[1].x *= scale.x;
-        currVerts[1].y *= scale.y;
-        currVerts[1].z *= scale.z;
-        currVerts[2].x *= scale.x;
-        currVerts[2].y *= scale.y;
-        currVerts[2].z *= scale.z;
-        currVerts[3].x *= scale.x;
-        currVerts[3].y *= scale.y;
-        currVerts[3].z *= scale.z;
+
+        SCALE_VERTEX(&currVerts[0], &currVerts[0], &scale);
+        SCALE_VERTEX(&currVerts[1], &currVerts[1], &scale);
+        SCALE_VERTEX(&currVerts[2], &currVerts[2], &scale);
+        SCALE_VERTEX(&currVerts[3], &currVerts[3], &scale);
 
         RwV3d trans = {fRsWidth * -0.5f, 0.0f, 0.0f};
         const float TRANS_Y = -0.5f;
@@ -464,24 +381,13 @@ RpAtomic *CCustomRoadsignMgr::CreateRoadsignAtomicA(float fRsWidth, float fRsHei
     pAtomic = RpAtomicCreate();
     if (!pAtomic)
     {
-        for (int32 i = 0; i < 4; i++)
-        {
-            if (pMaterials[i])
-                RpMaterialDestroy(pMaterials[i]);
-        }
-        RpGeometryDestroy(pGeometry);
+        DESTROY_ROADSIGN_PARTS();
         return NULL;
     }
 
     if (!RpAtomicSetGeometry(pAtomic, pGeometry, 0))
     {
-        for (int32 i = 0; i < 4; i++)
-        {
-            if (pMaterials[i])
-                RpMaterialDestroy(pMaterials[i]);
-        }
-        RpGeometryDestroy(pGeometry);
-        RpAtomicDestroy(pAtomic);
+        DESTROY_ROADSIGN_PARTS();
         return NULL;
     }
 
@@ -495,6 +401,9 @@ RpAtomic *CCustomRoadsignMgr::CreateRoadsignAtomicA(float fRsWidth, float fRsHei
 
     return pAtomic;
 }
+#undef SCALE_VERTEX
+#undef COPY_VERTEX
+#undef DESTROY_ROADSIGN_PARTS
 
 RpAtomic *CCustomRoadsignMgr::CreateRoadsignAtomic(float rsWidth, float rsHeight, int32 nNumLines, char *text1,
                                                    char *text2, char *text3, char *text4, int32 nNumLettersInLine,
