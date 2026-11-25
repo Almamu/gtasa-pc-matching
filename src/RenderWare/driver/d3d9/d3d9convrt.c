@@ -947,11 +947,14 @@ D3D9Image32GetFromD3D9Raster(RwImage *image, RwRaster *raster)
    and height (symbol 14, the eleventh tracked) the fresh 19 after the ten freed numbers. Height loads first only with
    a range below 10, i.e. as the third or fourth tracked symbol (8 or 9). The helper's locals reordered (height first,
    the pointers first, i and the flag first, x and y first) leave the same 2. */
-/* FAKEMATCH (#2547): a helper with no evidence the original had it. An inlined helper leaves no symbol in the SDK
-   object, and libGTASA's driver is OpenGL, with no CU for this file; its texture readers have nothing like it (solo97,
-   2026-11-15) */
-static __inline RwInt32
-sub_7ffff0_inline(RwImage *image, RwInt32 depth, RwInt32 height)
+/* _rwD3D9ImageFindFormat's palettised images. The bytes show a function: its width, palette and height stay
+   variables in the 12-byte frame, as an inlined function's locals and parameters do (solo93, above), where written in
+   the caller VC6 propagates image->height into the loop test and keeps no frame. Real name unknown: an inlined
+   function leaves no symbol in the SDK object, and libGTASA's driver is OpenGL, with no CU for this file (was
+   sub_7ffff0_inline, then `static __inline`, FAKEMATCH #2547). A plain static is enough: referred to once, it's always
+   offered to VC6's inliner, whatever its size, and its caller's budget expands it (vch, 2026-11-25) */
+static RwInt32
+D3D9ImageFindPaletteFormat(RwImage *image, RwInt32 depth, RwInt32 height)
 {
     RwInt32 width, x, y;
     RwRGBA *palette;
@@ -1262,7 +1265,7 @@ _rwD3D9ImageFindFormat(RwImage *image)
         /* height read here and passed in, as in the true-colour arm (the helper reading image->height itself: 105 lines
            off) */
         height = image->height;
-        return sub_7ffff0_inline(image, depth, height);
+        return D3D9ImageFindPaletteFormat(image, depth, height);
     }
 }
 

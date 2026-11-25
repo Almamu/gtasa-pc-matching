@@ -1373,7 +1373,10 @@ both sides ([11-13-1249](symptoms/2026-11-13-1249-vc6-a-call-the-original-makes-
   and 68 ([11-13-0723](symptoms/2026-11-13-0723-vc6-a-callee-expanded-many-times-its-return-form-decides-where-its-own-callee-stops.md)).
 - A statement moved from a caller into a callee it expands costs three times its size: twice off the caller's budget,
   and once more in the callee. Two callers that share a start and expand fewer calls than ours had that start as a
-  function of their own, `static __inline` ([11-13-0717](symptoms/2026-11-13-0717-vc6-two-callers-that-share-a-start-and-inline-fewer-calls-have-it-as-a-function.md), FAKEMATCH #2167).
+  function of their own ([11-13-0717](symptoms/2026-11-13-0717-vc6-two-callers-that-share-a-start-and-inline-fewer-calls-have-it-as-a-function.md)).
+  A static referred to more than once is offered only under 175, so a shared start that size is several plain statics
+  (or one `__inline`): d3d9rendst.c's is four, one per cache, whose sizes give the budget exactly (#2167,
+  [11-25-1300](symptoms/2026-11-25-1300-vc6-a-static-referred-to-once-is-always-offered-and-one-referred-to-twice-only-under-175.md)).
 - An SDK macro written out by hand is smaller than the macro with its block locals: write Android's macro
   ([11-13-1230](symptoms/2026-11-13-1230-vc6-a-hand-expanded-sdk-macro-is-smaller-than-the-macro-and-moves-the-inline-budget.md)). `return (x);` (RWRETURN's expansion) is one more than `return x;` and copies a float through
   the FPU ([11-13-2130](symptoms/2026-11-13-2130-vc6-a-bracketed-float-return-copies-through-the-fpu.md)); each extra comparison is 2, so `NULL != p` and `p` differ

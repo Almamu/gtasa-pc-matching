@@ -437,17 +437,19 @@ RwD3D9SetSurfaceProperties(const RwSurfaceProperties *surfaceProps, const RwRGBA
     return SUCCEEDED(IDirect3DDevice9_SetMaterial(_RwD3DDevice, &material));
 }
 
-/* FAKEMATCH (#2167): this function's name, its extent and its `__inline` are inferred. _rwD3D9RenderStateOpen and
-   _rwD3D9RenderStateReset both start with these statements, and VC6's inline budgets (docs/decompiling.md#vc6s-inliner)
-   say they're a function of their own in the original: charged to each caller (237, off a budget of twice the caller's
-   own size) it leaves Open room for the original's sixteen RwD3D9SetRenderState and one RwD3D9SetSamplerState, and Reset
-   for its nineteen, where with the statements in each body VC6 expands eighteen and twenty-three. It has no copy in the
-   original, so the name is a placeholder. `__inline`, as a static with two callers that's 175 or more isn't expanded
-   at all without it; two functions under 175 would do the same */
-static __inline void
-inlined_7fcac0(void)
+/* The caches' clearing, which _rwD3D9RenderStateOpen and _rwD3D9RenderStateReset both start with, one function per
+   cache, as d3d9device.c clears its own (D3D9ClearCacheShaders, D3D9ClearCacheMatrix). VC6 expands all four into both
+   callers, so the SDK object has no copy of them: real names unknown, named after d3d9device.c's (was inlined_7fcac0,
+   one __inline function, FAKEMATCH #2167). Each returns TRUE, as this file's other statics (the render state setters)
+   do. As plain statics under 175 they're offered for expansion at each call, and their sizes are what leaves Open the
+   original's sixteen RwD3D9SetRenderState expansions: 100, 100, 24 (40 or less, so free) and 58, which take Open's
+   budget from 1548 to 1290, inside the 1287 to 1291 the original's verdicts need (each RwD3D9SetRenderState is 76).
+   The same split returning nothing is 1295 (1292 with a closing `return;`), one expansion too many (vch, 2026-11-25;
+   docs/journal/2026-11-18-2151) */
+static RwBool
+D3D9ClearCacheRenderStates(void)
 {
-    RwUInt32 i, stage;
+    RwUInt32 i;
 
     memset(RenderStateD3D, 0xffffffff, sizeof(RenderStateD3D));
     RenderStateD3D[D3DRS_FOGCOLOR] = 0;
@@ -463,6 +465,14 @@ inlined_7fcac0(void)
 
     NumRenderStateChanges = 0;
 
+    return TRUE;
+}
+
+static RwBool
+D3D9ClearCacheTextureStageStates(void)
+{
+    RwUInt32 i, stage;
+
     memset(TextureStageStateD3D, 0xffffffff, sizeof(TextureStageStateD3D));
 
     for (stage = 0; stage < RWD3D9_MAX_TEXTURE_STAGES; stage++)
@@ -476,8 +486,20 @@ inlined_7fcac0(void)
 
     NumTextureStageStateChanges = 0;
 
+    return TRUE;
+}
+
+static RwBool
+D3D9ClearCacheSamplerStates(void)
+{
     memset(SamplerStageStateD3D, 0xffffffff, sizeof(SamplerStageStateD3D));
 
+    return TRUE;
+}
+
+static RwBool
+D3D9ClearCacheMaterial(void)
+{
     memset(&LastMaterial, 0, sizeof(D3DMATERIAL9));
     LastMaterialDiffuse = 0.0f;
     LastMaterialAmbient = 0.0f;
@@ -486,6 +508,8 @@ inlined_7fcac0(void)
     LastMaterialAmbientSaturated.blue = 0.0f;
     LastMaterialFlags = 0;
     LastMaterialColor = 0;
+
+    return TRUE;
 }
 
 void
@@ -493,7 +517,10 @@ _rwD3D9RenderStateOpen(void)
 {
     RwInt32 stage;
 
-    inlined_7fcac0();
+    D3D9ClearCacheRenderStates();
+    D3D9ClearCacheTextureStageStates();
+    D3D9ClearCacheSamplerStates();
+    D3D9ClearCacheMaterial();
 
     /* Fog */
     _RwD3D9StateCache.fogEnable = FALSE;
@@ -580,9 +607,9 @@ _rwD3D9RenderStateOpen(void)
 
         /* Accepted as the original's: classes O and T, maintainer 2026-11-20 on #3296 (was FAKEMATCH #2167): a plain
            part of the D3D9 driver read off the SDK object, with no SDK text or libGTASA rows for it. `!= 0` for the two
-           units of inline budget it costs, one of several forms that do (the bare test is 2 short). A closing
-           RWRETURNVOID() (`return;`) is one unit, 761, which still calls the first sampler set. Reset's own test is
-           bare: it keeps its 19 expansions at 865 (crH) */
+           units of inline budget it costs, one of several forms that do: with the bare test, Open's budget after the
+           caches' clearing is 1286, one short of expanding the first sampler set (71) after its sixteen render state
+           sets (vch). Reset's own test is bare: it keeps its 19 expansions at 865 (crH) */
         if (stage != 0)
         {
             RwD3D9SetTextureStageState(stage, D3DTSS_COLOROP, D3DTOP_DISABLE);
@@ -640,7 +667,10 @@ _rwD3D9RenderStateReset(void)
     RwUInt32 fogEnd = RenderStateCache[D3DRS_FOGEND].value;
     RwUInt32 alphaRef = RenderStateCache[D3DRS_ALPHAREF].value;
 
-    inlined_7fcac0();
+    D3D9ClearCacheRenderStates();
+    D3D9ClearCacheTextureStageStates();
+    D3D9ClearCacheSamplerStates();
+    D3D9ClearCacheMaterial();
 
     /* Fog */
     RwD3D9SetRenderState(D3DRS_FOGDENSITY, FLOATASDWORD(_RwD3D9StateCache.fogDensity));
