@@ -283,28 +283,31 @@ void CPlayerPed::UpdateCameraWeaponModes(CPad *pPad)
     }
 }
 
-// FAKEMATCH (#2356): motionGroup is set at the top and the sum sits under a second, always-true bMotionHasFatAnims
-// test. Written as Android does, the call's result is forwarded into the sum and a call always sorts first in an add
-// (major rank 803 against the sub's 102), so it becomes the lea's base (`[eax + edi - 36h]`). The repeated test keeps
-// the result a symbol, and two symbols sort by number: nGroupChoice comes first only when motionGroup is used before it.
-// (batch3, 2026-11-18) libGTASA's DWARF gives nGroupChoice DW_AT_const_value 0. r15c gives 54 for Android's
-// initialiser, a 0-then-54 location list for a 0 initialiser with a 54 assignment in the else block, and const 0 for a
-// 0 initialiser (ANIM_STD_PED) with this text's final else, whose code at the balaclava test isn't libGTASA's; so the
-// original's text there is still unknown. With that 0 initialiser every form here is 1 byte off (this one, Android's,
-// and each half of it).
+// libGTASA's rows give the original's text for the motion group (r4d, 2026-11-25; an r15c compile of this text spliced
+// into Android's file at the original's line numbers reproduces every row and column of 2240-2253):
+// - the group is chosen into requiredMotionGroup itself, not into nGroupChoice. Line 2240's `&&`s sit at columns 42 and
+//   75 after the condition's start at 5, so its first two compares are 36 and 29 characters long:
+//   `requiredMotionGroup==ANIM_PLAYER_PED` and `GetPedType()==PEDTYPE_PLAYER2`. The sum's `+` (2247:58) and `-` (72) fit
+//   `requiredMotionGroup = AssocGroupId(requiredMotionGroup + motionGroup - ANIM_PLAYER_PED)` at depth 2. The DWARF
+//   agrees: requiredMotionGroup's location list is this text's exactly (Android's adds a fourth, constant 0x45, range),
+//   and nGroupChoice is const 0, as this text gives (Android's gives 54).
+// - the PLAYER2 test sits at depth 1 (`if(` at 2240:5, like 2250:5), not inside an `if (bMotionHasFatAnims)` block, so
+//   the flag guards the default arm as an `else if`; motionGroup is declared in that arm (its DWARF block is the call
+//   and the sum, +0xea..+0xf2).
+// - nGroupChoice is declared at 2107 and libGTASA's line 2114 (the mouse-aim arm) holds one statement; Android writes
+//   `nGroupChoice = requiredMotionGroup;` there. Nothing reads it.
+// cl 13 gives PC's bytes with this text (the earlier FAKEMATCH form, motionGroup at the top and a repeated flag test,
+// is gone; the call's result now goes into the lea as PC's does).
 void CPlayerPed::ProcessAnimGroups()
 {
-    AssocGroupId nGroupChoice;
+    AssocGroupId nGroupChoice = ANIM_STD_PED;
     AssocGroupId requiredMotionGroup = m_motionAnimGroup;
     bool bMotionHasFatAnims = true;
-    int32 motionGroup = 0;
 
     if ((!(GetPlayerData()->m_fFPSMoveHeading > -(50.0f * PI / 180.0f)) ||
          !(GetPlayerData()->m_fFPSMoveHeading < 50.0f * PI / 180.0f)) &&
         TheCamera.Cams[TheCamera.ActiveCam].Using3rdPersonMouseCam() && CanStrafeOrMouseControl())
-    {
         nGroupChoice = requiredMotionGroup;
-    }
     else
     {
         int32 weaponType = WEAPONTYPE_UNARMED;
@@ -317,7 +320,7 @@ void CPlayerPed::ProcessAnimGroups()
 
         if (weaponType == WEAPONTYPE_ROCKETLAUNCHER || weaponType == WEAPONTYPE_ROCKETLAUNCHER_HS)
         {
-            nGroupChoice = ANIM_PLAYER_ROCKET_PED;
+            requiredMotionGroup = ANIM_PLAYER_ROCKET_PED;
         }
         else if (GetPedIntelligence()->GetTaskJetPack())
         {
@@ -327,18 +330,18 @@ void CPlayerPed::ProcessAnimGroups()
         else if (weaponType == WEAPONTYPE_BASEBALLBAT || weaponType == WEAPONTYPE_SHOVEL ||
                  weaponType == WEAPONTYPE_POOL_CUE)
         {
-            nGroupChoice = ANIM_PLAYER_BBBAT_PED;
+            requiredMotionGroup = ANIM_PLAYER_BBBAT_PED;
         }
         else if (weaponType == WEAPONTYPE_CHAINSAW || weaponType == WEAPONTYPE_FLAMETHROWER ||
                  weaponType == WEAPONTYPE_MINIGUN)
         {
-            nGroupChoice = ANIM_PLAYER_CHAINSAW_PED;
+            requiredMotionGroup = ANIM_PLAYER_CHAINSAW_PED;
         }
         else if (weaponType == WEAPONTYPE_M4 || weaponType == WEAPONTYPE_AK47 ||
                  weaponType == WEAPONTYPE_SPAS12_SHOTGUN || weaponType == WEAPONTYPE_SHOTGUN ||
                  weaponType == WEAPONTYPE_SNIPERRIFLE || weaponType == WEAPONTYPE_COUNTRYRIFLE)
         {
-            nGroupChoice = ANIM_PLAYER_2ARMED_PED;
+            requiredMotionGroup = ANIM_PLAYER_2ARMED_PED;
         }
         else if (GetPlayerData()->m_pClothes->GetIsWearingBalaclava())
         {
@@ -346,24 +349,19 @@ void CPlayerPed::ProcessAnimGroups()
             bMotionHasFatAnims = false;
         }
         else
-            nGroupChoice = ANIM_PLAYER_PED;
+            requiredMotionGroup = ANIM_PLAYER_PED;
     }
 
-    if (bMotionHasFatAnims)
+    if (requiredMotionGroup == ANIM_PLAYER_PED && GetPedType() == PEDTYPE_PLAYER2 &&
+        ((CPedModelInfo *)CModelInfo::GetModelInfo(GetModelIndex()))->GetMotionAnimGroup() != ANIM_PLAYER_PED)
     {
-        if (nGroupChoice == ANIM_PLAYER_PED && GetPedType() == PEDTYPE_PLAYER2 &&
-            ((CPedModelInfo *)CModelInfo::GetModelInfo(GetModelIndex()))->GetMotionAnimGroup() != ANIM_PLAYER_PED)
-        {
-            requiredMotionGroup = ((CPedModelInfo *)CModelInfo::GetModelInfo(GetModelIndex()))->GetMotionAnimGroup();
-        }
-        else
-        {
-            motionGroup = CClothes::GetDefaultPlayerMotionGroup();
-            if (bMotionHasFatAnims)
-                requiredMotionGroup = (AssocGroupId)(motionGroup + nGroupChoice - ANIM_PLAYER_PED);
-        }
+        requiredMotionGroup = ((CPedModelInfo *)CModelInfo::GetModelInfo(GetModelIndex()))->GetMotionAnimGroup();
     }
-
+    else if (bMotionHasFatAnims)
+    {
+        int32 motionGroup = CClothes::GetDefaultPlayerMotionGroup();
+        requiredMotionGroup = AssocGroupId(requiredMotionGroup + motionGroup - ANIM_PLAYER_PED);
+    }
     if (m_motionAnimGroup != requiredMotionGroup)
     {
         m_motionAnimGroup = requiredMotionGroup;
