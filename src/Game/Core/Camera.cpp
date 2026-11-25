@@ -8338,36 +8338,6 @@ bool CCam::Process_DW_BirdyCam(bool bCheckValid)
     return true;
 }
 
-bool CCam::LookLeft()
-{
-    return LookRight(false);
-}
-
-// PC's body isn't compiled away: it starts the idle camera on the first frame it's called for
-bool CIdleCam::Process()
-{
-    ProcessIdleCamTicker();
-
-    if (IsItTimeForIdleCam())
-    {
-        float time = CTimer::GetTimeInMilliseconds();
-        pCam = &TheCamera.Cams[TheCamera.ActiveCam];
-        if (lastFrameProcessed < CTimer::m_FrameCounter - 1)
-        {
-            g_InterestingEvents.SetActive(true);
-            Reset(false);
-            timeIdleCamStarted = time;
-            SetTargetPlayer();
-        }
-        lastFrameProcessed = CTimer::m_FrameCounter;
-        Run();
-        gbCineyCamProcessedOnFrame = lastFrameProcessed;
-        return true;
-    }
-
-    return false;
-}
-
 // PC-only data CamControl reads, with no names in Android (nCarCamStartMode is defined with the camera's data, ahead of
 // SetCamCollisionVarDataSet)
 // real name unknown: declared with CCamera::CamControl's data, nothing reads it (was unk_8ccf04)
@@ -8462,59 +8432,6 @@ void CCam::Process_Fixed(const CVector &ThisCamsTarget, float TargetOrientation,
 
         CWorld::pIgnoreEntity = pOldEntity;
     }
-}
-
-// PC's cinema cameras also wrap the shot index round past the end (for gCinematicModeSwitchDir's +1), set
-// JustGoneIntoObbeCamera and show "CINCAM" (Android's text key is "CINCAMT")
-
-void CCamera::ProcessObbeCinemaCameraCar()
-{
-    static Int32 OldMode = -1;
-    static Int32 TimeForNext = 0;
-    Int32 InfiniteLoopSafetyCounterTwo = 0;
-
-    if (!bDidWeProcessAnyCinemaCam)
-    {
-        OldMode = -1;
-
-        if (gbCineyCamMessageDisplayed > 0 && !m_bForceCinemaCam)
-        {
-            gbCineyCamMessageDisplayed--;
-            CHud::SetHelpMessage(TheText.Get("CINCAM"), true, false, false);
-        }
-
-        JustGoneIntoObbeCamera = true;
-    }
-
-    if (!bDidWeProcessAnyCinemaCam || IsItTimeForNewcam(SequenceOfCarCams[OldMode], TimeForNext))
-    {
-        OldMode = (OldMode + gCinematicModeSwitchDir) % 11;
-        if (OldMode < 0)
-            OldMode = 11 - 1;
-        else if (OldMode > 11 - 1)
-            OldMode = 0;
-
-        while (!TryToStartNewCamMode(SequenceOfCarCams[OldMode]) && InfiniteLoopSafetyCounterTwo <= 11)
-        {
-            OldMode = (OldMode + gCinematicModeSwitchDir) % 11;
-            if (OldMode < 0)
-                OldMode = 11 - 1;
-            else if (OldMode > 11 - 1)
-                OldMode = 0;
-            InfiniteLoopSafetyCounterTwo++;
-        }
-
-        TimeForNext = CTimer::GetTimeInMilliseconds();
-        if (InfiniteLoopSafetyCounterTwo >= 11)
-        {
-            OldMode = 11;
-            TryToStartNewCamMode(SequenceOfCarCams[OldMode]);
-        }
-    }
-
-    m_iModeObbeCamIsInForCar = OldMode;
-
-    bDidWeProcessAnyCinemaCam = true;
 }
 
 // the zero-initialised ones from Android's 12190-13087, after bAvoidTest1, as the .bss's run of them has it
@@ -8817,6 +8734,605 @@ bool CCamera::IsItTimeForNewcam(Int32 MovieCamMode, Int32 TimeWhenStarted)
         if (CTimer::GetTimeInMilliseconds() > TimeWhenStarted + 5000)
             return true;
         break;
+    }
+    return false;
+}
+
+// PC passes true to the DW cameras, tries the roof only when the ground isn't found, and compares FixedCoors.z with
+// the ground in MOVIECAM18 and 19. The four angles are DEGTORAD(60), (190), (145) and (28): Android's decimals for 190
+// and 28 are a bit off (0x40543b68 and 0x3efa35de where the data has ...67 and ...dd).
+// MOVIECAM16, 18 and 19's distance test is two ifs, as libGTASA's columns show: the > test's vcmpe is at its condition's
+// start with the constant at the > (15766, 15866 and 15917 [9 29]; these ifs give [13 33], the neighbours' -4), where
+// Android's one test joined by || puts the vcmpe at the || ([33 62/63]). The < test has no row of its own (line 0). The
+// ARM code is the same either way, but with || each return false is sunk into the function's last one and its jump goes
+// to the front of the epilogue label's list, so cross-jumping keeps MOVIECAM16's copy of every shared tail where the
+// original keeps MOVIECAM1's (the fixed cameras') and MOVIECAM20's (TakeControl and the water check).
+bool CCamera::TryToStartNewCamMode(Int32 MovieCamMode)
+{
+    CVector FixedCoors, Speed;
+    float NewZ;
+    bool bIs;
+    CVector Diff;
+    Int32 i;
+    CVehicle *pVeh;
+    CAutomobile *pCar;
+    float HorizontalAng;
+    bool GroundFound;
+    float GroundPosZ;
+    CVector CamDiff;
+
+    switch (MovieCamMode)
+    {
+    case MOVIECAM0:
+    {
+        CVehicle *pVehicle = FindPlayerVehicle();
+        if (!pVehicle)
+            return false;
+
+        if (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
+        {
+            if (pTargetEntity->GetModelIndex() != MODEL_SKIMMER)
+                return false;
+        }
+
+        if (pVehicle->GetModelIndex() == MODEL_RHINO)
+            return false;
+
+        {
+            CVector TempSource, TempFront;
+            float Angle = 0.0f;
+            TempSource = Multiply3x3(FindPlayerVehicle()->GetMatrix(), CVector(-1.4f, -2.3f, 0.3f));
+            TempSource += FindPlayerVehicle()->GetPosition();
+            // a statement whose only trace is this call (its result is unused)
+            TempFront = FindPlayerVehicle()->GetMatrix().GetForward();
+
+            if (!CWorld::GetIsLineOfSightClear(pVehicle->GetPosition(), TempSource, true, false, false, false, false,
+                                               false, false))
+                return false;
+        }
+        TakeControl(pVehicle, CCam::MODE_WHEELCAM, TRANS_JUMP_CUT, OBBE_CAM_CONTROL);
+        return true;
+    }
+    case MOVIECAM1:
+        FixedCoors = FindPlayerCoors();
+        Speed = FindPlayerSpeed();
+        Speed.z = 0.0f;
+        Speed.Normalise();
+        FixedCoors += Speed * 20.0f;
+        FixedCoors += CVector(Speed.y * 3.0f, -Speed.x * 3.0f, 0.0f);
+        if (FindPlayerVehicle())
+        {
+            if (FindPlayerVehicle()->GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
+            {
+                if (pTargetEntity->GetModelIndex() != MODEL_SKIMMER)
+                    return false;
+            }
+        }
+        NewZ = CWorld::FindGroundZFor3DCoord(FixedCoors.x, FixedCoors.y, FixedCoors.z + 5.0f, &bIs, NULL);
+        if (bIs)
+            FixedCoors.z = NewZ + 1.5f;
+        else
+        {
+            NewZ = CWorld::FindRoofZFor3DCoord(FixedCoors.x, FixedCoors.y, FixedCoors.z - 5.0f, &bIs);
+            if (bIs)
+                FixedCoors.z = NewZ + 1.5f;
+        }
+
+        if (!CWorld::GetIsLineOfSightClear(FindPlayerCoors(), FixedCoors, true, false, false, false, false, false,
+                                           false))
+            return false;
+        Diff = FindPlayerCoors() - FixedCoors;
+        Diff.z = 0.0f;
+        if ((Diff.Magnitude() > 40.0f && DotProduct(FindPlayerSpeed(), Diff) > 0.0f) || Diff.Magnitude() < 4.5f)
+            return false;
+
+        SetCamPositionForFixedMode(FixedCoors, CVector(0.0f, 0.0f, 0.0f));
+        TakeControl(FindPlayerEntity(), CCam::MODE_FIXED, TRANS_JUMP_CUT, OBBE_CAM_CONTROL);
+
+        if (CameraObscuredByWaterLevel())
+            return false;
+        return true;
+    case MOVIECAM2:
+        if (FindPlayerVehicle())
+        {
+            if (FindPlayerVehicle()->GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
+            {
+                if (pTargetEntity->GetModelIndex() != MODEL_SKIMMER)
+                    return false;
+            }
+        }
+        FixedCoors = FindPlayerCoors();
+        Speed = FindPlayerSpeed();
+        Speed.z = 0.0f;
+        Speed.Normalise();
+        FixedCoors += Speed * 16.0f;
+        FixedCoors += CVector(Speed.y * 2.5f, -Speed.x * 2.5f, 0.0f);
+        NewZ = CWorld::FindGroundZFor3DCoord(FixedCoors.x, FixedCoors.y, FixedCoors.z + 5.0f, &bIs, NULL);
+        if (bIs)
+            FixedCoors.z = NewZ + 0.5f;
+        else
+        {
+            NewZ = CWorld::FindRoofZFor3DCoord(FixedCoors.x, FixedCoors.y, FixedCoors.z - 5.0f, &bIs);
+            if (bIs)
+                FixedCoors.z = NewZ + 0.5f;
+        }
+
+        if (!CWorld::GetIsLineOfSightClear(FindPlayerCoors(), FixedCoors, true, false, false, false, false, false,
+                                           false))
+            return false;
+        Diff = FindPlayerCoors() - FixedCoors;
+        Diff.z = 0.0f;
+        if ((Diff.Magnitude() > 29.0f && DotProduct(FindPlayerSpeed(), Diff) > 0.0f) || Diff.Magnitude() < 2.0f)
+            return false;
+
+        SetCamPositionForFixedMode(FixedCoors, CVector(0.0f, 0.0f, 0.0f));
+        TakeControl(FindPlayerEntity(), CCam::MODE_FIXED, TRANS_JUMP_CUT, OBBE_CAM_CONTROL);
+        RwCameraSetNearClipPlane(Scene.camera, 0.15f);
+
+        if (CameraObscuredByWaterLevel())
+            return false;
+        return true;
+    case MOVIECAM3:
+        FixedCoors = FindPlayerCoors();
+        Speed = FindPlayerSpeed();
+        Speed.z = 0.0f;
+        Speed.Normalise();
+        FixedCoors += Speed * 30.0f;
+        FixedCoors += CVector(Speed.y * 8.0f, -Speed.x * 8.0f, 0.0f);
+        FixedCoors.z += 16.0f;
+
+        if (!CWorld::GetIsLineOfSightClear(FindPlayerCoors(), FixedCoors, true, false, false, false, false, false,
+                                           false))
+            return false;
+
+        SetCamPositionForFixedMode(FixedCoors, CVector(0.0f, 0.0f, 0.0f));
+        TakeControl(FindPlayerEntity(), CCam::MODE_FIXED, TRANS_JUMP_CUT, OBBE_CAM_CONTROL);
+
+        if (CameraObscuredByWaterLevel())
+            return false;
+
+        RwCameraSetNearClipPlane(Scene.camera, 0.15f);
+        return true;
+    case MOVIECAM5:
+        FixedCoors = FindPlayerCoors();
+        Speed = FindPlayerSpeed();
+        Speed.z = 0.0f;
+        Speed.Normalise();
+        FixedCoors += Speed * 30.0f;
+        FixedCoors += CVector(-Speed.y * 6.0f, Speed.x * 6.0f, 0.0f);
+        NewZ = CWorld::FindGroundZFor3DCoord(FixedCoors.x, FixedCoors.y, FixedCoors.z + 5.0f, &bIs, NULL);
+        if (bIs)
+            FixedCoors.z = NewZ + 3.5f;
+        else
+        {
+            NewZ = CWorld::FindRoofZFor3DCoord(FixedCoors.x, FixedCoors.y, FixedCoors.z - 5.0f, &bIs);
+            if (bIs)
+                FixedCoors.z = NewZ + 3.5f;
+        }
+
+        if (!CWorld::GetIsLineOfSightClear(FindPlayerCoors(), FixedCoors, true, false, false, false, false, false,
+                                           false))
+            return false;
+
+        SetCamPositionForFixedMode(FixedCoors, CVector(0.0f, 0.0f, 0.0f));
+        TakeControl(FindPlayerEntity(), CCam::MODE_FIXED, TRANS_JUMP_CUT, OBBE_CAM_CONTROL);
+
+        if (CameraObscuredByWaterLevel())
+            return false;
+        return true;
+    case MOVIECAM6:
+        TakeControl(FindPlayerEntity(), CCam::MODE_1STPERSON, TRANS_JUMP_CUT, OBBE_CAM_CONTROL);
+        return true;
+    case MOVIECAM7:
+    {
+        if (FindPlayerPed()->GetWantedLevel() < 1)
+            return false;
+        if (!FindPlayerVehicle())
+            return false;
+
+        if (FindPlayerVehicle())
+        {
+            if (FindPlayerVehicle()->GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
+            {
+                if (pTargetEntity->GetModelIndex() != MODEL_SKIMMER)
+                    return false;
+            }
+        }
+
+        CVehiclePool &VehiclePool = CPools::GetVehiclePool();
+        i = VehiclePool.GetSize();
+
+        while (i--)
+        {
+            pVeh = VehiclePool.GetSlot(i);
+            if (pVeh && pVeh->GetBaseVehicleType() == VEHICLE_TYPE_CAR && pVeh != FindPlayerVehicle() &&
+                pVeh->GetIsLawEnforcer() && pVeh->GetStatus() == STATUS_PHYSICS)
+            {
+                float DiffX, DiffY;
+                DiffX = pVeh->GetPosition().x - FindPlayerCoors().x;
+                DiffY = pVeh->GetPosition().y - FindPlayerCoors().y;
+
+                if ((FindPlayerCoors() - pVeh->GetPosition()).Magnitude() < 30.0f &&
+                    DiffX * FindPlayerVehicle()->GetMatrix().GetForward().x +
+                            DiffY * FindPlayerVehicle()->GetMatrix().GetForward().y <
+                        0.0f &&
+                    pVeh->GetMatrix().GetForward().x * FindPlayerVehicle()->GetMatrix().GetForward().x +
+                            pVeh->GetMatrix().GetForward().y *
+                                FindPlayerVehicle()->GetMatrix().GetForward().y >
+                        0.8f)
+                {
+                    TakeControl(pVeh, CCam::MODE_CAM_ON_A_STRING, TRANS_JUMP_CUT, OBBE_CAM_CONTROL);
+
+                    if (!CameraObscuredByWaterLevel())
+                        return true;
+                }
+            }
+        }
+        return false;
+    }
+    case MOVIECAM8:
+    {
+        if (FindPlayerPed()->GetWantedLevel() < 1)
+            return false;
+        if (!FindPlayerVehicle())
+            return false;
+
+        CVehiclePool &VehiclePool2 = CPools::GetVehiclePool();
+        i = VehiclePool2.GetSize();
+
+        if (FindPlayerVehicle())
+        {
+            if (FindPlayerVehicle()->GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
+            {
+                if (pTargetEntity->GetModelIndex() != MODEL_SKIMMER)
+                    return false;
+            }
+        }
+
+        while (i--)
+        {
+            pVeh = VehiclePool2.GetSlot(i);
+            if (pVeh && pVeh->GetBaseVehicleType() == VEHICLE_TYPE_CAR && pVeh != FindPlayerVehicle() &&
+                pVeh->GetIsLawEnforcer())
+            {
+                float DiffX, DiffY;
+                DiffX = pVeh->GetPosition().x - FindPlayerCoors().x;
+                DiffY = pVeh->GetPosition().y - FindPlayerCoors().y;
+
+                if ((FindPlayerCoors() - pVeh->GetPosition()).Magnitude() < 30.0f)
+                    if (DiffX * FindPlayerVehicle()->GetMatrix().GetForward().x +
+                            DiffY * FindPlayerVehicle()->GetMatrix().GetForward().y <
+                        0.0f)
+                        if (pVeh->GetMatrix().GetForward().x *
+                                    FindPlayerVehicle()->GetMatrix().GetForward().x +
+                                pVeh->GetMatrix().GetForward().y *
+                                    FindPlayerVehicle()->GetMatrix().GetForward().y >
+                            0.8f)
+                        {
+                            CVector TempSource, TempFront;
+                            float Angle = 0.0f;
+                            TempSource = Multiply3x3(pVeh->GetMatrix(), CVector(-1.4f, -2.3f, 0.3f));
+                            TempSource += pVeh->GetPosition();
+
+                            if (!CWorld::GetIsLineOfSightClear(pVeh->GetPosition(), TempSource, true, false, false,
+                                                               false, false, false, false))
+                                return false;
+
+                            TakeControl(pVeh, CCam::MODE_WHEELCAM, TRANS_JUMP_CUT, OBBE_CAM_CONTROL);
+
+                            if (!CameraObscuredByWaterLevel())
+                                return true;
+                        }
+            }
+        }
+        return false;
+    }
+    case MOVIECAM15:
+    {
+        if (!FindPlayerVehicle())
+            return false;
+        FixedCoors = FindPlayerCoors();
+        Speed = FindPlayerSpeed();
+        Speed.z = 0.0f;
+        Speed.Normalise();
+        FixedCoors += Speed * HELI_CAM_DIST_AWAY_ONE;
+        FixedCoors.z = FindPlayerCoors().z + 0.5f;
+        if (FindPlayerVehicle()->GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
+            FixedCoors.z += 1.0f;
+
+        if (!CWorld::GetIsLineOfSightClear(FindPlayerCoors(), FixedCoors, true, false, false, false, false, false,
+                                           false))
+            return false;
+
+        CVector CamDiff = FindPlayerCoors() - FixedCoors;
+        Diff = FindPlayerCoors() - FixedCoors;
+        Diff.z = 0.0f;
+        if ((CamDiff.Magnitude() > HELI_CAM_MAX_DIST_AWAY_ONE && DotProduct(FindPlayerSpeed(), Diff) > 0.0f) ||
+            CamDiff.Magnitude() < HELI_CAM_DIST_TOO_CLOSE_ONE)
+            return false;
+
+        SetCamPositionForFixedMode(FixedCoors, CVector(0.0f, 0.0f, 0.0f));
+        TakeControl(FindPlayerEntity(), CCam::MODE_FIXED, TRANS_JUMP_CUT, OBBE_CAM_CONTROL);
+
+        if (CameraObscuredByWaterLevel())
+            return false;
+        return true;
+    }
+    case MOVIECAM16:
+    {
+        if (!FindPlayerVehicle())
+            return false;
+        FixedCoors = FindPlayerCoors();
+        Speed = FindPlayerSpeed();
+        Speed.z = 0.0f;
+        Speed.Normalise();
+        float HorizontalAng = CGeneral::GetATanOfXY(Speed.x, Speed.y) + DEGTORAD(60.0f);
+        Speed += CVector(CMaths::Cos(HorizontalAng), CMaths::Sin(HorizontalAng), 0.0f);
+        Speed.Normalise();
+        FixedCoors += Speed * HELI_CAM_DIST_AWAY_TWO;
+        FixedCoors.z = FindPlayerCoors().z - 5.5f;
+
+        bool RoofFound = false;
+        float RoofPosZ = CWorld::FindRoofZFor3DCoord(FixedCoors.x, FixedCoors.y, FixedCoors.z, &RoofFound);
+        if (RoofFound == true)
+        {
+            FixedCoors.z = RoofPosZ + 0.5f;
+        }
+        else if (CWaterLevel::GetWaterLevelNoWaves(FixedCoors.x, FixedCoors.y, FixedCoors.z, &RoofPosZ, NULL, NULL))
+        {
+            float fMinHeightAboveWater = fHeliMinHeightAboveWater;
+            if (FindPlayerVehicle() && FindPlayerVehicle()->GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
+                fMinHeightAboveWater = fSeaplaneMinHeightAboveWater;
+
+            if (FixedCoors.z < RoofPosZ + fMinHeightAboveWater)
+                FixedCoors.z = RoofPosZ + fMinHeightAboveWater;
+        }
+
+        if (!CWorld::GetIsLineOfSightClear(FindPlayerCoors(), FixedCoors, true, false, false, false, false, false,
+                                           false))
+            return false;
+
+        CVector CamDiff = FindPlayerCoors() - FixedCoors;
+        if (CamDiff.Magnitude() > HELI_CAM_MAX_DIST_AWAY_TWO)
+            return false;
+        if (CamDiff.Magnitude() < HELI_CAM_DIST_TOO_CLOSE_TWO)
+            return false;
+
+        SetCamPositionForFixedMode(FixedCoors, CVector(0.0f, 0.0f, 0.0f));
+        TakeControl(FindPlayerEntity(), CCam::MODE_FIXED, TRANS_JUMP_CUT, OBBE_CAM_CONTROL);
+
+        if (CameraObscuredByWaterLevel())
+            return false;
+        return true;
+    }
+    case MOVIECAM17:
+    {
+        if (!FindPlayerVehicle())
+            return false;
+        FixedCoors = FindPlayerCoors();
+        Speed = FindPlayerSpeed();
+        Speed.z = 0.0f;
+        Speed.Normalise();
+        float HorizontalAng = CGeneral::GetATanOfXY(Speed.x, Speed.y) + DEGTORAD(190.0f);
+        Speed += CVector(CMaths::Cos(HorizontalAng), CMaths::Sin(HorizontalAng), 0.0f);
+        Speed.Normalise();
+        FixedCoors += Speed * HELI_CAM_DIST_AWAY_THREE;
+        FixedCoors.z = FindPlayerCoors().z - 1.0f;
+
+        bool RoofFound = false;
+        float RoofPosZ = CWorld::FindRoofZFor3DCoord(FixedCoors.x, FixedCoors.y, FixedCoors.z, &RoofFound);
+        if (RoofFound == true)
+        {
+            FixedCoors.z = RoofPosZ + 0.5f;
+        }
+        else if (CWaterLevel::GetWaterLevelNoWaves(FixedCoors.x, FixedCoors.y, FixedCoors.z, &RoofPosZ, NULL, NULL))
+        {
+            float fMinHeightAboveWater = fHeliMinHeightAboveWater;
+            if (FindPlayerVehicle() && FindPlayerVehicle()->GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
+                fMinHeightAboveWater = fSeaplaneMinHeightAboveWater;
+
+            if (FixedCoors.z < RoofPosZ + fMinHeightAboveWater)
+                FixedCoors.z = RoofPosZ + fMinHeightAboveWater;
+        }
+
+        if (!CWorld::GetIsLineOfSightClear(FindPlayerCoors(), FixedCoors, true, false, false, false, false, false,
+                                           false))
+            return false;
+
+        CamDiff = FindPlayerCoors() - FixedCoors;
+        Diff = FindPlayerCoors() - FixedCoors;
+        Diff.z = 0.0f;
+        if ((CamDiff.Magnitude() > HELI_CAM_MAX_DIST_AWAY_THREE && DotProduct(FindPlayerSpeed(), Diff) > 0.0f) ||
+            CamDiff.Magnitude() < HELI_CAM_DIST_TOO_CLOSE_THREE)
+            return false;
+
+        SetCamPositionForFixedMode(FixedCoors, CVector(0.0f, 0.0f, 0.0f));
+        TakeControl(FindPlayerEntity(), CCam::MODE_FIXED, TRANS_JUMP_CUT, OBBE_CAM_CONTROL);
+
+        if (CameraObscuredByWaterLevel())
+            return false;
+        return true;
+    }
+    case MOVIECAM18:
+    {
+        FixedCoors = FindPlayerCoors();
+        if (FindPlayerVehicle() && FindPlayerVehicle()->GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
+            FixedCoors.z += HELI_CAM_DIST_AWAY_FOUR;
+        else
+            FixedCoors.z -= HELI_CAM_DIST_AWAY_FOUR;
+
+        Speed = FindPlayerSpeed();
+        HorizontalAng = CGeneral::GetATanOfXY(Speed.x, Speed.y) + DEGTORAD(145.0f);
+        Speed += CVector(CMaths::Cos(HorizontalAng), CMaths::Sin(HorizontalAng), 0.0f);
+        Speed.z = 0.0f;
+        Speed.Normalise();
+        FixedCoors += Speed * 15.0f;
+
+        GroundFound = false;
+        GroundPosZ = CWorld::FindGroundZFor3DCoord(FixedCoors.x, FixedCoors.y, FixedCoors.z, &GroundFound, NULL);
+        if (GroundPosZ == 1.0f)
+        {
+            if (FixedCoors.z < GroundPosZ)
+                FixedCoors.z = GroundPosZ + 0.5f;
+        }
+        else if (CWaterLevel::GetWaterLevelNoWaves(FixedCoors.x, FixedCoors.y, FixedCoors.z, &GroundPosZ, NULL, NULL))
+        {
+            float fMinHeightAboveWater = fHeliMinHeightAboveWater;
+            if (FindPlayerVehicle() && FindPlayerVehicle()->GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
+                fMinHeightAboveWater = fSeaplaneMinHeightAboveWater;
+
+            if (FixedCoors.z < GroundPosZ + fMinHeightAboveWater)
+                FixedCoors.z = GroundPosZ + fMinHeightAboveWater;
+        }
+
+        if (!CWorld::GetIsLineOfSightClear(FindPlayerCoors(), FixedCoors, true, false, false, false, false, false,
+                                           false))
+            return false;
+
+        CVector CamDiff = FindPlayerCoors() - FixedCoors;
+        if (CamDiff.Magnitude() > HELI_CAM_MAX_DIST_AWAY_FOUR)
+            return false;
+        if (CamDiff.Magnitude() < HELI_CAM_DIST_TOO_CLOSE_FOUR)
+            return false;
+
+        SetCamPositionForFixedMode(FixedCoors, CVector(0.0f, 0.0f, 0.0f));
+        TakeControl(FindPlayerEntity(), CCam::MODE_FIXED, TRANS_JUMP_CUT, OBBE_CAM_CONTROL);
+
+        if (CameraObscuredByWaterLevel())
+            return false;
+        return true;
+    }
+    case MOVIECAM19:
+        FixedCoors = FindPlayerCoors();
+        if (FindPlayerVehicle() && FindPlayerVehicle()->GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
+            FixedCoors.z += 4.0f;
+        else
+            FixedCoors.z -= 1.0f;
+
+        Speed = FindPlayerSpeed();
+        HorizontalAng = CGeneral::GetATanOfXY(Speed.x, Speed.y) + DEGTORAD(28.0f);
+        Speed += CVector(CMaths::Cos(HorizontalAng), CMaths::Sin(HorizontalAng), 0.0f);
+        Speed.z = 0.0f;
+        Speed.Normalise();
+        FixedCoors += Speed * 12.5f;
+
+        GroundFound = false;
+        GroundPosZ = CWorld::FindGroundZFor3DCoord(FixedCoors.x, FixedCoors.y, FixedCoors.z, &GroundFound, NULL);
+        if (GroundPosZ == 1.0f)
+        {
+            if (FixedCoors.z < GroundPosZ)
+                FixedCoors.z = GroundPosZ + 0.5f;
+        }
+        else if (CWaterLevel::GetWaterLevelNoWaves(FixedCoors.x, FixedCoors.y, FixedCoors.z, &GroundPosZ, NULL, NULL))
+        {
+            float fMinHeightAboveWater = fHeliMinHeightAboveWater;
+            if (FindPlayerVehicle() && FindPlayerVehicle()->GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
+                fMinHeightAboveWater = fSeaplaneMinHeightAboveWater;
+
+            if (FixedCoors.z < GroundPosZ + fMinHeightAboveWater)
+                FixedCoors.z = GroundPosZ + fMinHeightAboveWater;
+        }
+
+        if (!CWorld::GetIsLineOfSightClear(FindPlayerCoors(), FixedCoors, true, false, false, false, false, false,
+                                           false))
+            return false;
+
+        CamDiff = FindPlayerCoors() - FixedCoors;
+        if (CamDiff.Magnitude() > HELI_CAM_MAX_DIST_AWAY_FIVE)
+            return false;
+        if (CamDiff.Magnitude() < HELI_CAM_DIST_TOO_CLOSE_FIVE)
+            return false;
+
+        SetCamPositionForFixedMode(FixedCoors, CVector(0.0f, 0.0f, 0.0f));
+        TakeControl(FindPlayerEntity(), CCam::MODE_FIXED, TRANS_JUMP_CUT, OBBE_CAM_CONTROL);
+
+        if (CameraObscuredByWaterLevel())
+            return false;
+        return true;
+    case MOVIECAM20:
+        if (Cams[ActiveCam].Process_DW_HeliChaseCam(true))
+        {
+            TakeControl(FindPlayerEntity(), CCam::MODE_DW_HELI_CHASE, TRANS_JUMP_CUT, OBBE_CAM_CONTROL);
+            if (CameraObscuredByWaterLevel())
+                return false;
+            return true;
+        }
+        return false;
+    case MOVIECAM21:
+        if (Cams[ActiveCam].Process_DW_CamManCam(true))
+        {
+            TakeControl(FindPlayerEntity(), CCam::MODE_DW_CAM_MAN, TRANS_JUMP_CUT, OBBE_CAM_CONTROL);
+            if (CameraObscuredByWaterLevel())
+                return false;
+            return true;
+        }
+        return false;
+    case MOVIECAM22:
+        if (Cams[ActiveCam].Process_DW_BirdyCam(true))
+        {
+            TakeControl(FindPlayerEntity(), CCam::MODE_DW_BIRDY, TRANS_JUMP_CUT, OBBE_CAM_CONTROL);
+            if (CameraObscuredByWaterLevel())
+                return false;
+            return true;
+        }
+        return false;
+    case MOVIECAM23:
+        if (Cams[ActiveCam].Process_DW_PlaneSpotterCam(true))
+        {
+            TakeControl(FindPlayerEntity(), CCam::MODE_DW_PLANE_SPOTTER, TRANS_JUMP_CUT, OBBE_CAM_CONTROL);
+            if (CameraObscuredByWaterLevel())
+                return false;
+            return true;
+        }
+        return false;
+    case MOVIECAM24:
+        if (Cams[ActiveCam].Process_DW_DogFightCam(true))
+        {
+            TakeControl(FindPlayerEntity(), CCam::MODE_DW_DOG_FIGHT, TRANS_JUMP_CUT, OBBE_CAM_CONTROL);
+            if (CameraObscuredByWaterLevel())
+                return false;
+            return true;
+        }
+        return false;
+    case MOVIECAM25:
+        if (Cams[ActiveCam].Process_DW_FishCam(true))
+        {
+            TakeControl(FindPlayerEntity(), CCam::MODE_DW_FISH, TRANS_JUMP_CUT, OBBE_CAM_CONTROL);
+            if (CameraObscuredByWaterLevel())
+                return false;
+            return true;
+        }
+        return false;
+    case MOVIECAMPLANE1:
+        if (Cams[ActiveCam].Process_DW_PlaneCam1(true))
+        {
+            TakeControl(FindPlayerEntity(), CCam::MODE_DW_PLANECAM1, TRANS_JUMP_CUT, OBBE_CAM_CONTROL);
+            if (CameraObscuredByWaterLevel())
+                return false;
+            return true;
+        }
+        return false;
+    case MOVIECAMPLANE2:
+        if (Cams[ActiveCam].Process_DW_PlaneCam2(true))
+        {
+            TakeControl(FindPlayerEntity(), CCam::MODE_DW_PLANECAM2, TRANS_JUMP_CUT, OBBE_CAM_CONTROL);
+            if (CameraObscuredByWaterLevel())
+                return false;
+            return true;
+        }
+        return false;
+    case MOVIECAMPLANE3:
+        if (Cams[ActiveCam].Process_DW_PlaneCam3(true))
+        {
+            TakeControl(FindPlayerEntity(), CCam::MODE_DW_PLANECAM3, TRANS_JUMP_CUT, OBBE_CAM_CONTROL);
+            if (CameraObscuredByWaterLevel())
+                return false;
+            return true;
+        }
+        return false;
+    case CAM_ON_A_STRING_LAST_RESORT:
+        TakeControl(FindPlayerEntity(), CCam::MODE_CAM_ON_A_STRING, TRANS_JUMP_CUT, OBBE_CAM_CONTROL);
+        return true;
     }
     return false;
 }
@@ -9240,6 +9756,11 @@ void CCam::Process()
         GetVectorsReadyForRW();
         TheCamera.m_bVectorTrackScript = false;
     }
+}
+
+bool CCam::LookLeft()
+{
+    return LookRight(false);
 }
 
 bool CCam::LookBehind()
@@ -10140,6 +10661,31 @@ void CCam::Process_AimWeapon(const CVector &ThisCamsTarget, float TargetOrientat
     }
 
     ResetStatics = false;
+}
+
+// PC's body isn't compiled away: it starts the idle camera on the first frame it's called for
+bool CIdleCam::Process()
+{
+    ProcessIdleCamTicker();
+
+    if (IsItTimeForIdleCam())
+    {
+        float time = CTimer::GetTimeInMilliseconds();
+        pCam = &TheCamera.Cams[TheCamera.ActiveCam];
+        if (lastFrameProcessed < CTimer::m_FrameCounter - 1)
+        {
+            g_InterestingEvents.SetActive(true);
+            Reset(false);
+            timeIdleCamStarted = time;
+            SetTargetPlayer();
+        }
+        lastFrameProcessed = CTimer::m_FrameCounter;
+        Run();
+        gbCineyCamProcessedOnFrame = lastFrameProcessed;
+        return true;
+    }
+
+    return false;
 }
 
 // ClipBeta is `inline`, as Android declares it: cl then knows nothing of the registers it uses when it compiles this
@@ -11512,6 +12058,59 @@ void CCam::Process_Cam_TwoPlayer()
     FOV = 70.0f;
 
     ResetStatics = false;
+}
+
+// PC's cinema cameras also wrap the shot index round past the end (for gCinematicModeSwitchDir's +1), set
+// JustGoneIntoObbeCamera and show "CINCAM" (Android's text key is "CINCAMT")
+
+void CCamera::ProcessObbeCinemaCameraCar()
+{
+    static Int32 OldMode = -1;
+    static Int32 TimeForNext = 0;
+    Int32 InfiniteLoopSafetyCounterTwo = 0;
+
+    if (!bDidWeProcessAnyCinemaCam)
+    {
+        OldMode = -1;
+
+        if (gbCineyCamMessageDisplayed > 0 && !m_bForceCinemaCam)
+        {
+            gbCineyCamMessageDisplayed--;
+            CHud::SetHelpMessage(TheText.Get("CINCAM"), true, false, false);
+        }
+
+        JustGoneIntoObbeCamera = true;
+    }
+
+    if (!bDidWeProcessAnyCinemaCam || IsItTimeForNewcam(SequenceOfCarCams[OldMode], TimeForNext))
+    {
+        OldMode = (OldMode + gCinematicModeSwitchDir) % 11;
+        if (OldMode < 0)
+            OldMode = 11 - 1;
+        else if (OldMode > 11 - 1)
+            OldMode = 0;
+
+        while (!TryToStartNewCamMode(SequenceOfCarCams[OldMode]) && InfiniteLoopSafetyCounterTwo <= 11)
+        {
+            OldMode = (OldMode + gCinematicModeSwitchDir) % 11;
+            if (OldMode < 0)
+                OldMode = 11 - 1;
+            else if (OldMode > 11 - 1)
+                OldMode = 0;
+            InfiniteLoopSafetyCounterTwo++;
+        }
+
+        TimeForNext = CTimer::GetTimeInMilliseconds();
+        if (InfiniteLoopSafetyCounterTwo >= 11)
+        {
+            OldMode = 11;
+            TryToStartNewCamMode(SequenceOfCarCams[OldMode]);
+        }
+    }
+
+    m_iModeObbeCamIsInForCar = OldMode;
+
+    bDidWeProcessAnyCinemaCam = true;
 }
 
 // At the end of the file, as its static TOPDOWNANGLE ahead of Process_DW_CamManCam moves that function's stack slots
@@ -14060,605 +14659,6 @@ void CCamera::ProcessObbeCinemaCameraBoat()
     m_iModeObbeCamIsInForCar = OldMode;
 
     bDidWeProcessAnyCinemaCam = true;
-}
-
-// PC passes true to the DW cameras, tries the roof only when the ground isn't found, and compares FixedCoors.z with
-// the ground in MOVIECAM18 and 19. The four angles are DEGTORAD(60), (190), (145) and (28): Android's decimals for 190
-// and 28 are a bit off (0x40543b68 and 0x3efa35de where the data has ...67 and ...dd).
-// MOVIECAM16, 18 and 19's distance test is two ifs, as libGTASA's columns show: the > test's vcmpe is at its condition's
-// start with the constant at the > (15766, 15866 and 15917 [9 29]; these ifs give [13 33], the neighbours' -4), where
-// Android's one test joined by || puts the vcmpe at the || ([33 62/63]). The < test has no row of its own (line 0). The
-// ARM code is the same either way, but with || each return false is sunk into the function's last one and its jump goes
-// to the front of the epilogue label's list, so cross-jumping keeps MOVIECAM16's copy of every shared tail where the
-// original keeps MOVIECAM1's (the fixed cameras') and MOVIECAM20's (TakeControl and the water check).
-bool CCamera::TryToStartNewCamMode(Int32 MovieCamMode)
-{
-    CVector FixedCoors, Speed;
-    float NewZ;
-    bool bIs;
-    CVector Diff;
-    Int32 i;
-    CVehicle *pVeh;
-    CAutomobile *pCar;
-    float HorizontalAng;
-    bool GroundFound;
-    float GroundPosZ;
-    CVector CamDiff;
-
-    switch (MovieCamMode)
-    {
-    case MOVIECAM0:
-    {
-        CVehicle *pVehicle = FindPlayerVehicle();
-        if (!pVehicle)
-            return false;
-
-        if (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
-        {
-            if (pTargetEntity->GetModelIndex() != MODEL_SKIMMER)
-                return false;
-        }
-
-        if (pVehicle->GetModelIndex() == MODEL_RHINO)
-            return false;
-
-        {
-            CVector TempSource, TempFront;
-            float Angle = 0.0f;
-            TempSource = Multiply3x3(FindPlayerVehicle()->GetMatrix(), CVector(-1.4f, -2.3f, 0.3f));
-            TempSource += FindPlayerVehicle()->GetPosition();
-            // a statement whose only trace is this call (its result is unused)
-            TempFront = FindPlayerVehicle()->GetMatrix().GetForward();
-
-            if (!CWorld::GetIsLineOfSightClear(pVehicle->GetPosition(), TempSource, true, false, false, false, false,
-                                               false, false))
-                return false;
-        }
-        TakeControl(pVehicle, CCam::MODE_WHEELCAM, TRANS_JUMP_CUT, OBBE_CAM_CONTROL);
-        return true;
-    }
-    case MOVIECAM1:
-        FixedCoors = FindPlayerCoors();
-        Speed = FindPlayerSpeed();
-        Speed.z = 0.0f;
-        Speed.Normalise();
-        FixedCoors += Speed * 20.0f;
-        FixedCoors += CVector(Speed.y * 3.0f, -Speed.x * 3.0f, 0.0f);
-        if (FindPlayerVehicle())
-        {
-            if (FindPlayerVehicle()->GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
-            {
-                if (pTargetEntity->GetModelIndex() != MODEL_SKIMMER)
-                    return false;
-            }
-        }
-        NewZ = CWorld::FindGroundZFor3DCoord(FixedCoors.x, FixedCoors.y, FixedCoors.z + 5.0f, &bIs, NULL);
-        if (bIs)
-            FixedCoors.z = NewZ + 1.5f;
-        else
-        {
-            NewZ = CWorld::FindRoofZFor3DCoord(FixedCoors.x, FixedCoors.y, FixedCoors.z - 5.0f, &bIs);
-            if (bIs)
-                FixedCoors.z = NewZ + 1.5f;
-        }
-
-        if (!CWorld::GetIsLineOfSightClear(FindPlayerCoors(), FixedCoors, true, false, false, false, false, false,
-                                           false))
-            return false;
-        Diff = FindPlayerCoors() - FixedCoors;
-        Diff.z = 0.0f;
-        if ((Diff.Magnitude() > 40.0f && DotProduct(FindPlayerSpeed(), Diff) > 0.0f) || Diff.Magnitude() < 4.5f)
-            return false;
-
-        SetCamPositionForFixedMode(FixedCoors, CVector(0.0f, 0.0f, 0.0f));
-        TakeControl(FindPlayerEntity(), CCam::MODE_FIXED, TRANS_JUMP_CUT, OBBE_CAM_CONTROL);
-
-        if (CameraObscuredByWaterLevel())
-            return false;
-        return true;
-    case MOVIECAM2:
-        if (FindPlayerVehicle())
-        {
-            if (FindPlayerVehicle()->GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
-            {
-                if (pTargetEntity->GetModelIndex() != MODEL_SKIMMER)
-                    return false;
-            }
-        }
-        FixedCoors = FindPlayerCoors();
-        Speed = FindPlayerSpeed();
-        Speed.z = 0.0f;
-        Speed.Normalise();
-        FixedCoors += Speed * 16.0f;
-        FixedCoors += CVector(Speed.y * 2.5f, -Speed.x * 2.5f, 0.0f);
-        NewZ = CWorld::FindGroundZFor3DCoord(FixedCoors.x, FixedCoors.y, FixedCoors.z + 5.0f, &bIs, NULL);
-        if (bIs)
-            FixedCoors.z = NewZ + 0.5f;
-        else
-        {
-            NewZ = CWorld::FindRoofZFor3DCoord(FixedCoors.x, FixedCoors.y, FixedCoors.z - 5.0f, &bIs);
-            if (bIs)
-                FixedCoors.z = NewZ + 0.5f;
-        }
-
-        if (!CWorld::GetIsLineOfSightClear(FindPlayerCoors(), FixedCoors, true, false, false, false, false, false,
-                                           false))
-            return false;
-        Diff = FindPlayerCoors() - FixedCoors;
-        Diff.z = 0.0f;
-        if ((Diff.Magnitude() > 29.0f && DotProduct(FindPlayerSpeed(), Diff) > 0.0f) || Diff.Magnitude() < 2.0f)
-            return false;
-
-        SetCamPositionForFixedMode(FixedCoors, CVector(0.0f, 0.0f, 0.0f));
-        TakeControl(FindPlayerEntity(), CCam::MODE_FIXED, TRANS_JUMP_CUT, OBBE_CAM_CONTROL);
-        RwCameraSetNearClipPlane(Scene.camera, 0.15f);
-
-        if (CameraObscuredByWaterLevel())
-            return false;
-        return true;
-    case MOVIECAM3:
-        FixedCoors = FindPlayerCoors();
-        Speed = FindPlayerSpeed();
-        Speed.z = 0.0f;
-        Speed.Normalise();
-        FixedCoors += Speed * 30.0f;
-        FixedCoors += CVector(Speed.y * 8.0f, -Speed.x * 8.0f, 0.0f);
-        FixedCoors.z += 16.0f;
-
-        if (!CWorld::GetIsLineOfSightClear(FindPlayerCoors(), FixedCoors, true, false, false, false, false, false,
-                                           false))
-            return false;
-
-        SetCamPositionForFixedMode(FixedCoors, CVector(0.0f, 0.0f, 0.0f));
-        TakeControl(FindPlayerEntity(), CCam::MODE_FIXED, TRANS_JUMP_CUT, OBBE_CAM_CONTROL);
-
-        if (CameraObscuredByWaterLevel())
-            return false;
-
-        RwCameraSetNearClipPlane(Scene.camera, 0.15f);
-        return true;
-    case MOVIECAM5:
-        FixedCoors = FindPlayerCoors();
-        Speed = FindPlayerSpeed();
-        Speed.z = 0.0f;
-        Speed.Normalise();
-        FixedCoors += Speed * 30.0f;
-        FixedCoors += CVector(-Speed.y * 6.0f, Speed.x * 6.0f, 0.0f);
-        NewZ = CWorld::FindGroundZFor3DCoord(FixedCoors.x, FixedCoors.y, FixedCoors.z + 5.0f, &bIs, NULL);
-        if (bIs)
-            FixedCoors.z = NewZ + 3.5f;
-        else
-        {
-            NewZ = CWorld::FindRoofZFor3DCoord(FixedCoors.x, FixedCoors.y, FixedCoors.z - 5.0f, &bIs);
-            if (bIs)
-                FixedCoors.z = NewZ + 3.5f;
-        }
-
-        if (!CWorld::GetIsLineOfSightClear(FindPlayerCoors(), FixedCoors, true, false, false, false, false, false,
-                                           false))
-            return false;
-
-        SetCamPositionForFixedMode(FixedCoors, CVector(0.0f, 0.0f, 0.0f));
-        TakeControl(FindPlayerEntity(), CCam::MODE_FIXED, TRANS_JUMP_CUT, OBBE_CAM_CONTROL);
-
-        if (CameraObscuredByWaterLevel())
-            return false;
-        return true;
-    case MOVIECAM6:
-        TakeControl(FindPlayerEntity(), CCam::MODE_1STPERSON, TRANS_JUMP_CUT, OBBE_CAM_CONTROL);
-        return true;
-    case MOVIECAM7:
-    {
-        if (FindPlayerPed()->GetWantedLevel() < 1)
-            return false;
-        if (!FindPlayerVehicle())
-            return false;
-
-        if (FindPlayerVehicle())
-        {
-            if (FindPlayerVehicle()->GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
-            {
-                if (pTargetEntity->GetModelIndex() != MODEL_SKIMMER)
-                    return false;
-            }
-        }
-
-        CVehiclePool &VehiclePool = CPools::GetVehiclePool();
-        i = VehiclePool.GetSize();
-
-        while (i--)
-        {
-            pVeh = VehiclePool.GetSlot(i);
-            if (pVeh && pVeh->GetBaseVehicleType() == VEHICLE_TYPE_CAR && pVeh != FindPlayerVehicle() &&
-                pVeh->GetIsLawEnforcer() && pVeh->GetStatus() == STATUS_PHYSICS)
-            {
-                float DiffX, DiffY;
-                DiffX = pVeh->GetPosition().x - FindPlayerCoors().x;
-                DiffY = pVeh->GetPosition().y - FindPlayerCoors().y;
-
-                if ((FindPlayerCoors() - pVeh->GetPosition()).Magnitude() < 30.0f &&
-                    DiffX * FindPlayerVehicle()->GetMatrix().GetForward().x +
-                            DiffY * FindPlayerVehicle()->GetMatrix().GetForward().y <
-                        0.0f &&
-                    pVeh->GetMatrix().GetForward().x * FindPlayerVehicle()->GetMatrix().GetForward().x +
-                            pVeh->GetMatrix().GetForward().y *
-                                FindPlayerVehicle()->GetMatrix().GetForward().y >
-                        0.8f)
-                {
-                    TakeControl(pVeh, CCam::MODE_CAM_ON_A_STRING, TRANS_JUMP_CUT, OBBE_CAM_CONTROL);
-
-                    if (!CameraObscuredByWaterLevel())
-                        return true;
-                }
-            }
-        }
-        return false;
-    }
-    case MOVIECAM8:
-    {
-        if (FindPlayerPed()->GetWantedLevel() < 1)
-            return false;
-        if (!FindPlayerVehicle())
-            return false;
-
-        CVehiclePool &VehiclePool2 = CPools::GetVehiclePool();
-        i = VehiclePool2.GetSize();
-
-        if (FindPlayerVehicle())
-        {
-            if (FindPlayerVehicle()->GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
-            {
-                if (pTargetEntity->GetModelIndex() != MODEL_SKIMMER)
-                    return false;
-            }
-        }
-
-        while (i--)
-        {
-            pVeh = VehiclePool2.GetSlot(i);
-            if (pVeh && pVeh->GetBaseVehicleType() == VEHICLE_TYPE_CAR && pVeh != FindPlayerVehicle() &&
-                pVeh->GetIsLawEnforcer())
-            {
-                float DiffX, DiffY;
-                DiffX = pVeh->GetPosition().x - FindPlayerCoors().x;
-                DiffY = pVeh->GetPosition().y - FindPlayerCoors().y;
-
-                if ((FindPlayerCoors() - pVeh->GetPosition()).Magnitude() < 30.0f)
-                    if (DiffX * FindPlayerVehicle()->GetMatrix().GetForward().x +
-                            DiffY * FindPlayerVehicle()->GetMatrix().GetForward().y <
-                        0.0f)
-                        if (pVeh->GetMatrix().GetForward().x *
-                                    FindPlayerVehicle()->GetMatrix().GetForward().x +
-                                pVeh->GetMatrix().GetForward().y *
-                                    FindPlayerVehicle()->GetMatrix().GetForward().y >
-                            0.8f)
-                        {
-                            CVector TempSource, TempFront;
-                            float Angle = 0.0f;
-                            TempSource = Multiply3x3(pVeh->GetMatrix(), CVector(-1.4f, -2.3f, 0.3f));
-                            TempSource += pVeh->GetPosition();
-
-                            if (!CWorld::GetIsLineOfSightClear(pVeh->GetPosition(), TempSource, true, false, false,
-                                                               false, false, false, false))
-                                return false;
-
-                            TakeControl(pVeh, CCam::MODE_WHEELCAM, TRANS_JUMP_CUT, OBBE_CAM_CONTROL);
-
-                            if (!CameraObscuredByWaterLevel())
-                                return true;
-                        }
-            }
-        }
-        return false;
-    }
-    case MOVIECAM15:
-    {
-        if (!FindPlayerVehicle())
-            return false;
-        FixedCoors = FindPlayerCoors();
-        Speed = FindPlayerSpeed();
-        Speed.z = 0.0f;
-        Speed.Normalise();
-        FixedCoors += Speed * HELI_CAM_DIST_AWAY_ONE;
-        FixedCoors.z = FindPlayerCoors().z + 0.5f;
-        if (FindPlayerVehicle()->GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
-            FixedCoors.z += 1.0f;
-
-        if (!CWorld::GetIsLineOfSightClear(FindPlayerCoors(), FixedCoors, true, false, false, false, false, false,
-                                           false))
-            return false;
-
-        CVector CamDiff = FindPlayerCoors() - FixedCoors;
-        Diff = FindPlayerCoors() - FixedCoors;
-        Diff.z = 0.0f;
-        if ((CamDiff.Magnitude() > HELI_CAM_MAX_DIST_AWAY_ONE && DotProduct(FindPlayerSpeed(), Diff) > 0.0f) ||
-            CamDiff.Magnitude() < HELI_CAM_DIST_TOO_CLOSE_ONE)
-            return false;
-
-        SetCamPositionForFixedMode(FixedCoors, CVector(0.0f, 0.0f, 0.0f));
-        TakeControl(FindPlayerEntity(), CCam::MODE_FIXED, TRANS_JUMP_CUT, OBBE_CAM_CONTROL);
-
-        if (CameraObscuredByWaterLevel())
-            return false;
-        return true;
-    }
-    case MOVIECAM16:
-    {
-        if (!FindPlayerVehicle())
-            return false;
-        FixedCoors = FindPlayerCoors();
-        Speed = FindPlayerSpeed();
-        Speed.z = 0.0f;
-        Speed.Normalise();
-        float HorizontalAng = CGeneral::GetATanOfXY(Speed.x, Speed.y) + DEGTORAD(60.0f);
-        Speed += CVector(CMaths::Cos(HorizontalAng), CMaths::Sin(HorizontalAng), 0.0f);
-        Speed.Normalise();
-        FixedCoors += Speed * HELI_CAM_DIST_AWAY_TWO;
-        FixedCoors.z = FindPlayerCoors().z - 5.5f;
-
-        bool RoofFound = false;
-        float RoofPosZ = CWorld::FindRoofZFor3DCoord(FixedCoors.x, FixedCoors.y, FixedCoors.z, &RoofFound);
-        if (RoofFound == true)
-        {
-            FixedCoors.z = RoofPosZ + 0.5f;
-        }
-        else if (CWaterLevel::GetWaterLevelNoWaves(FixedCoors.x, FixedCoors.y, FixedCoors.z, &RoofPosZ, NULL, NULL))
-        {
-            float fMinHeightAboveWater = fHeliMinHeightAboveWater;
-            if (FindPlayerVehicle() && FindPlayerVehicle()->GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
-                fMinHeightAboveWater = fSeaplaneMinHeightAboveWater;
-
-            if (FixedCoors.z < RoofPosZ + fMinHeightAboveWater)
-                FixedCoors.z = RoofPosZ + fMinHeightAboveWater;
-        }
-
-        if (!CWorld::GetIsLineOfSightClear(FindPlayerCoors(), FixedCoors, true, false, false, false, false, false,
-                                           false))
-            return false;
-
-        CVector CamDiff = FindPlayerCoors() - FixedCoors;
-        if (CamDiff.Magnitude() > HELI_CAM_MAX_DIST_AWAY_TWO)
-            return false;
-        if (CamDiff.Magnitude() < HELI_CAM_DIST_TOO_CLOSE_TWO)
-            return false;
-
-        SetCamPositionForFixedMode(FixedCoors, CVector(0.0f, 0.0f, 0.0f));
-        TakeControl(FindPlayerEntity(), CCam::MODE_FIXED, TRANS_JUMP_CUT, OBBE_CAM_CONTROL);
-
-        if (CameraObscuredByWaterLevel())
-            return false;
-        return true;
-    }
-    case MOVIECAM17:
-    {
-        if (!FindPlayerVehicle())
-            return false;
-        FixedCoors = FindPlayerCoors();
-        Speed = FindPlayerSpeed();
-        Speed.z = 0.0f;
-        Speed.Normalise();
-        float HorizontalAng = CGeneral::GetATanOfXY(Speed.x, Speed.y) + DEGTORAD(190.0f);
-        Speed += CVector(CMaths::Cos(HorizontalAng), CMaths::Sin(HorizontalAng), 0.0f);
-        Speed.Normalise();
-        FixedCoors += Speed * HELI_CAM_DIST_AWAY_THREE;
-        FixedCoors.z = FindPlayerCoors().z - 1.0f;
-
-        bool RoofFound = false;
-        float RoofPosZ = CWorld::FindRoofZFor3DCoord(FixedCoors.x, FixedCoors.y, FixedCoors.z, &RoofFound);
-        if (RoofFound == true)
-        {
-            FixedCoors.z = RoofPosZ + 0.5f;
-        }
-        else if (CWaterLevel::GetWaterLevelNoWaves(FixedCoors.x, FixedCoors.y, FixedCoors.z, &RoofPosZ, NULL, NULL))
-        {
-            float fMinHeightAboveWater = fHeliMinHeightAboveWater;
-            if (FindPlayerVehicle() && FindPlayerVehicle()->GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
-                fMinHeightAboveWater = fSeaplaneMinHeightAboveWater;
-
-            if (FixedCoors.z < RoofPosZ + fMinHeightAboveWater)
-                FixedCoors.z = RoofPosZ + fMinHeightAboveWater;
-        }
-
-        if (!CWorld::GetIsLineOfSightClear(FindPlayerCoors(), FixedCoors, true, false, false, false, false, false,
-                                           false))
-            return false;
-
-        CamDiff = FindPlayerCoors() - FixedCoors;
-        Diff = FindPlayerCoors() - FixedCoors;
-        Diff.z = 0.0f;
-        if ((CamDiff.Magnitude() > HELI_CAM_MAX_DIST_AWAY_THREE && DotProduct(FindPlayerSpeed(), Diff) > 0.0f) ||
-            CamDiff.Magnitude() < HELI_CAM_DIST_TOO_CLOSE_THREE)
-            return false;
-
-        SetCamPositionForFixedMode(FixedCoors, CVector(0.0f, 0.0f, 0.0f));
-        TakeControl(FindPlayerEntity(), CCam::MODE_FIXED, TRANS_JUMP_CUT, OBBE_CAM_CONTROL);
-
-        if (CameraObscuredByWaterLevel())
-            return false;
-        return true;
-    }
-    case MOVIECAM18:
-    {
-        FixedCoors = FindPlayerCoors();
-        if (FindPlayerVehicle() && FindPlayerVehicle()->GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
-            FixedCoors.z += HELI_CAM_DIST_AWAY_FOUR;
-        else
-            FixedCoors.z -= HELI_CAM_DIST_AWAY_FOUR;
-
-        Speed = FindPlayerSpeed();
-        HorizontalAng = CGeneral::GetATanOfXY(Speed.x, Speed.y) + DEGTORAD(145.0f);
-        Speed += CVector(CMaths::Cos(HorizontalAng), CMaths::Sin(HorizontalAng), 0.0f);
-        Speed.z = 0.0f;
-        Speed.Normalise();
-        FixedCoors += Speed * 15.0f;
-
-        GroundFound = false;
-        GroundPosZ = CWorld::FindGroundZFor3DCoord(FixedCoors.x, FixedCoors.y, FixedCoors.z, &GroundFound, NULL);
-        if (GroundPosZ == 1.0f)
-        {
-            if (FixedCoors.z < GroundPosZ)
-                FixedCoors.z = GroundPosZ + 0.5f;
-        }
-        else if (CWaterLevel::GetWaterLevelNoWaves(FixedCoors.x, FixedCoors.y, FixedCoors.z, &GroundPosZ, NULL, NULL))
-        {
-            float fMinHeightAboveWater = fHeliMinHeightAboveWater;
-            if (FindPlayerVehicle() && FindPlayerVehicle()->GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
-                fMinHeightAboveWater = fSeaplaneMinHeightAboveWater;
-
-            if (FixedCoors.z < GroundPosZ + fMinHeightAboveWater)
-                FixedCoors.z = GroundPosZ + fMinHeightAboveWater;
-        }
-
-        if (!CWorld::GetIsLineOfSightClear(FindPlayerCoors(), FixedCoors, true, false, false, false, false, false,
-                                           false))
-            return false;
-
-        CVector CamDiff = FindPlayerCoors() - FixedCoors;
-        if (CamDiff.Magnitude() > HELI_CAM_MAX_DIST_AWAY_FOUR)
-            return false;
-        if (CamDiff.Magnitude() < HELI_CAM_DIST_TOO_CLOSE_FOUR)
-            return false;
-
-        SetCamPositionForFixedMode(FixedCoors, CVector(0.0f, 0.0f, 0.0f));
-        TakeControl(FindPlayerEntity(), CCam::MODE_FIXED, TRANS_JUMP_CUT, OBBE_CAM_CONTROL);
-
-        if (CameraObscuredByWaterLevel())
-            return false;
-        return true;
-    }
-    case MOVIECAM19:
-        FixedCoors = FindPlayerCoors();
-        if (FindPlayerVehicle() && FindPlayerVehicle()->GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
-            FixedCoors.z += 4.0f;
-        else
-            FixedCoors.z -= 1.0f;
-
-        Speed = FindPlayerSpeed();
-        HorizontalAng = CGeneral::GetATanOfXY(Speed.x, Speed.y) + DEGTORAD(28.0f);
-        Speed += CVector(CMaths::Cos(HorizontalAng), CMaths::Sin(HorizontalAng), 0.0f);
-        Speed.z = 0.0f;
-        Speed.Normalise();
-        FixedCoors += Speed * 12.5f;
-
-        GroundFound = false;
-        GroundPosZ = CWorld::FindGroundZFor3DCoord(FixedCoors.x, FixedCoors.y, FixedCoors.z, &GroundFound, NULL);
-        if (GroundPosZ == 1.0f)
-        {
-            if (FixedCoors.z < GroundPosZ)
-                FixedCoors.z = GroundPosZ + 0.5f;
-        }
-        else if (CWaterLevel::GetWaterLevelNoWaves(FixedCoors.x, FixedCoors.y, FixedCoors.z, &GroundPosZ, NULL, NULL))
-        {
-            float fMinHeightAboveWater = fHeliMinHeightAboveWater;
-            if (FindPlayerVehicle() && FindPlayerVehicle()->GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
-                fMinHeightAboveWater = fSeaplaneMinHeightAboveWater;
-
-            if (FixedCoors.z < GroundPosZ + fMinHeightAboveWater)
-                FixedCoors.z = GroundPosZ + fMinHeightAboveWater;
-        }
-
-        if (!CWorld::GetIsLineOfSightClear(FindPlayerCoors(), FixedCoors, true, false, false, false, false, false,
-                                           false))
-            return false;
-
-        CamDiff = FindPlayerCoors() - FixedCoors;
-        if (CamDiff.Magnitude() > HELI_CAM_MAX_DIST_AWAY_FIVE)
-            return false;
-        if (CamDiff.Magnitude() < HELI_CAM_DIST_TOO_CLOSE_FIVE)
-            return false;
-
-        SetCamPositionForFixedMode(FixedCoors, CVector(0.0f, 0.0f, 0.0f));
-        TakeControl(FindPlayerEntity(), CCam::MODE_FIXED, TRANS_JUMP_CUT, OBBE_CAM_CONTROL);
-
-        if (CameraObscuredByWaterLevel())
-            return false;
-        return true;
-    case MOVIECAM20:
-        if (Cams[ActiveCam].Process_DW_HeliChaseCam(true))
-        {
-            TakeControl(FindPlayerEntity(), CCam::MODE_DW_HELI_CHASE, TRANS_JUMP_CUT, OBBE_CAM_CONTROL);
-            if (CameraObscuredByWaterLevel())
-                return false;
-            return true;
-        }
-        return false;
-    case MOVIECAM21:
-        if (Cams[ActiveCam].Process_DW_CamManCam(true))
-        {
-            TakeControl(FindPlayerEntity(), CCam::MODE_DW_CAM_MAN, TRANS_JUMP_CUT, OBBE_CAM_CONTROL);
-            if (CameraObscuredByWaterLevel())
-                return false;
-            return true;
-        }
-        return false;
-    case MOVIECAM22:
-        if (Cams[ActiveCam].Process_DW_BirdyCam(true))
-        {
-            TakeControl(FindPlayerEntity(), CCam::MODE_DW_BIRDY, TRANS_JUMP_CUT, OBBE_CAM_CONTROL);
-            if (CameraObscuredByWaterLevel())
-                return false;
-            return true;
-        }
-        return false;
-    case MOVIECAM23:
-        if (Cams[ActiveCam].Process_DW_PlaneSpotterCam(true))
-        {
-            TakeControl(FindPlayerEntity(), CCam::MODE_DW_PLANE_SPOTTER, TRANS_JUMP_CUT, OBBE_CAM_CONTROL);
-            if (CameraObscuredByWaterLevel())
-                return false;
-            return true;
-        }
-        return false;
-    case MOVIECAM24:
-        if (Cams[ActiveCam].Process_DW_DogFightCam(true))
-        {
-            TakeControl(FindPlayerEntity(), CCam::MODE_DW_DOG_FIGHT, TRANS_JUMP_CUT, OBBE_CAM_CONTROL);
-            if (CameraObscuredByWaterLevel())
-                return false;
-            return true;
-        }
-        return false;
-    case MOVIECAM25:
-        if (Cams[ActiveCam].Process_DW_FishCam(true))
-        {
-            TakeControl(FindPlayerEntity(), CCam::MODE_DW_FISH, TRANS_JUMP_CUT, OBBE_CAM_CONTROL);
-            if (CameraObscuredByWaterLevel())
-                return false;
-            return true;
-        }
-        return false;
-    case MOVIECAMPLANE1:
-        if (Cams[ActiveCam].Process_DW_PlaneCam1(true))
-        {
-            TakeControl(FindPlayerEntity(), CCam::MODE_DW_PLANECAM1, TRANS_JUMP_CUT, OBBE_CAM_CONTROL);
-            if (CameraObscuredByWaterLevel())
-                return false;
-            return true;
-        }
-        return false;
-    case MOVIECAMPLANE2:
-        if (Cams[ActiveCam].Process_DW_PlaneCam2(true))
-        {
-            TakeControl(FindPlayerEntity(), CCam::MODE_DW_PLANECAM2, TRANS_JUMP_CUT, OBBE_CAM_CONTROL);
-            if (CameraObscuredByWaterLevel())
-                return false;
-            return true;
-        }
-        return false;
-    case MOVIECAMPLANE3:
-        if (Cams[ActiveCam].Process_DW_PlaneCam3(true))
-        {
-            TakeControl(FindPlayerEntity(), CCam::MODE_DW_PLANECAM3, TRANS_JUMP_CUT, OBBE_CAM_CONTROL);
-            if (CameraObscuredByWaterLevel())
-                return false;
-            return true;
-        }
-        return false;
-    case CAM_ON_A_STRING_LAST_RESORT:
-        TakeControl(FindPlayerEntity(), CCam::MODE_CAM_ON_A_STRING, TRANS_JUMP_CUT, OBBE_CAM_CONTROL);
-        return true;
-    }
-    return false;
 }
 
 bool CCamera::ConeCastCollisionResolve(CVector *pPos, CVector *pLookAt, CVector *pDest, float rad, float minDist,
