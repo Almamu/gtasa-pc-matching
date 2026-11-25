@@ -1,5 +1,4 @@
 address,source,symbol,size,fill
 858c3c,src/Game/Control/Route.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
-858c50,src/Game/Control/Route.cpp,__real@40accccd,4,00
 8a40e8,src/Game/Control/Route.cpp,_$S2,24,00
 969000,src/Game/Control/Route.cpp,_MIN_HORIZONTAL_ACCEL,24,00

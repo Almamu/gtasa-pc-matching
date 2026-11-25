@@ -32,9 +32,6 @@
 #include "../Task/TaskAttack.h"
 #include "../Task/TaskBasic.h"
 #include "../Task/TaskManager.h"
-#include "curves.h"
-#include "../Collision/Collision.h"
-#include "../Maths/Maths.h"
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (8499e0-849a80, #383)
 #include "../Vehicles/handlingMgr.h"
 // The DirectX 9.0b SDK's dsound.h (#3339's way to deps; the Platform SDK's prerelease one has another
@@ -117,6 +114,134 @@ void CConversations::Clear()
     m_AwkwardSayStatus = AWKWARDSAY_INACTIVE;
 }
 
+// Equivalent: the crack rewrote the original's first `push 0` as a 5-byte push and padded with `mov esi, esi`
+void CConversations::Update()
+{
+    // a negative speech ID is mission audio (AwkwardSay): load it, play it, and hold the conversations till it's done
+    switch (m_AwkwardSayStatus)
+    {
+    case AWKWARDSAY_INACTIVE:
+        break;
+    case AWKWARDSAY_LOADING:
+        if (AudioEngine.GetMissionAudioLoadingStatus(0) == 1)
+        {
+            AudioEngine.PlayLoadedMissionAudio(0);
+            m_AwkwardSayStatus = AWKWARDSAY_PLAYING;
+        }
+        return;
+    case AWKWARDSAY_PLAYING:
+        if (!AudioEngine.IsMissionAudioSampleFinished(0))
+            return;
+        m_AwkwardSayStatus = AWKWARDSAY_INACTIVE;
+        break;
+    }
+
+    for (Int32 C = 0; C < 14; C++)
+    {
+        m_aConversations[C].Update();
+    }
+}
+
+// SecuROM moved it: dual, as VC10 gives Steam's bytes. m_LastTimeWeWereCloseEnough is stored once after the speaking
+// branch and its else, where Android stores it in each. PC tests the status as PED_SPEAKING, WAITINGFORINPUT, INACTIVE,
+// reads the pad before the node index, and drops Android's == true on IsPlayerInPositionForConversation and
+// ConversationYesJustDown
+void CConversationForPed::Update()
+{
+    if (m_pPed && m_bEnabled)
+    {
+        if (IsPlayerInPositionForConversation(false))
+        {
+            if (CTimer::GetTimeInMilliseconds() > m_LastTimeWeWereCloseEnough + 10000 ||
+                (m_Status == STATUS_PLAYER_SPEAKING &&
+                 (CTimer::GetTimeInMilliseconds() > m_LastChange + 4000 || CPad::GetPad(0)->ConversationNoJustDown() ||
+                  CPad::GetPad(0)->ConversationYesJustDown())))
+            {
+                if (!m_bSuppressSubtitles)
+                {
+                    CMessages::ClearSmallMessagesOnly();
+                    CMessages::AddMessageJumpQ(TheText.Get(CConversations::m_aNodes[m_CurrentNode].m_Name), 4000, 1,
+                                               true);
+                }
+                if (CConversations::m_aNodes[m_CurrentNode].m_Speech > 0)
+                    m_pPed->Say(CConversations::m_aNodes[m_CurrentNode].m_Speech, 0, 1.0f, false, false, false);
+                if (CConversations::m_aNodes[m_CurrentNode].m_Speech < 0)
+                    CConversations::AwkwardSay(-CConversations::m_aNodes[m_CurrentNode].m_Speech, m_pPed);
+                m_Status = STATUS_PED_SPEAKING;
+                m_LastChange = CTimer::GetTimeInMilliseconds();
+            }
+            else
+            {
+                if (CTimer::GetTimeInMilliseconds() > m_LastChange + 400 &&
+                    (m_Status == STATUS_PED_SPEAKING || m_Status == STATUS_WAITINGFORINPUT ||
+                     m_Status == STATUS_INACTIVE))
+                {
+                    if (CPad::GetPad(0)->ConversationNoJustDown() &&
+                        CConversations::m_aNodes[m_CurrentNode].m_NodeNo >= 0)
+                    {
+                        if (!m_bSuppressSubtitles)
+                        {
+                            CMessages::ClearSmallMessagesOnly();
+                            strcpy(gString, CConversations::m_aNodes[m_CurrentNode].m_Name);
+                            strcat(gString, "N");
+                            CMessages::AddMessageJumpQ(TheText.Get(gString), 4000, 3, true);
+                        }
+                        if (CConversations::m_aNodes[m_CurrentNode].m_SpeechN > 0)
+                            FindPlayerPed()->Say(CConversations::m_aNodes[m_CurrentNode].m_SpeechN, 0, 1.0f, false,
+                                                   false, false);
+                        if (CConversations::m_aNodes[m_CurrentNode].m_SpeechN < 0)
+                            CConversations::AwkwardSay(-CConversations::m_aNodes[m_CurrentNode].m_SpeechN,
+                                                       FindPlayerPed());
+                        m_CurrentNode = CConversations::m_aNodes[m_CurrentNode].m_NodeNo;
+                        m_LastChange = CTimer::GetTimeInMilliseconds();
+                        if (!m_bSuppressSubtitles)
+                            CMessages::AddMessage(TheText.Get(CConversations::m_aNodes[m_CurrentNode].m_Name), 4000, 1,
+                                                  true);
+                        m_Status = STATUS_PLAYER_SPEAKING;
+                    }
+                    else if (CPad::GetPad(0)->ConversationYesJustDown() &&
+                             CConversations::m_aNodes[m_CurrentNode].m_NodeYes >= 0)
+                    {
+                        if (!m_bSuppressSubtitles)
+                        {
+                            CMessages::ClearSmallMessagesOnly();
+                            strcpy(gString, CConversations::m_aNodes[m_CurrentNode].m_Name);
+                            strcat(gString, "Y");
+                            CMessages::AddMessageJumpQ(TheText.Get(gString), 4000, 3, true);
+                        }
+                        if (CConversations::m_aNodes[m_CurrentNode].m_SpeechY > 0)
+                            FindPlayerPed()->Say(CConversations::m_aNodes[m_CurrentNode].m_SpeechY, 0, 1.0f, false,
+                                                   false, false);
+                        if (CConversations::m_aNodes[m_CurrentNode].m_SpeechY < 0)
+                            CConversations::AwkwardSay(-CConversations::m_aNodes[m_CurrentNode].m_SpeechY,
+                                                       FindPlayerPed());
+                        m_CurrentNode = CConversations::m_aNodes[m_CurrentNode].m_NodeYes;
+                        m_LastChange = CTimer::GetTimeInMilliseconds();
+                        if (!m_bSuppressSubtitles)
+                            CMessages::AddMessage(TheText.Get(CConversations::m_aNodes[m_CurrentNode].m_Name), 4000, 1,
+                                                  true);
+                        m_Status = STATUS_PLAYER_SPEAKING;
+                    }
+                }
+            }
+            m_LastTimeWeWereCloseEnough = CTimer::GetTimeInMilliseconds();
+
+            if (m_Status == STATUS_PED_SPEAKING && CTimer::GetTimeInMilliseconds() > m_LastChange + 4000)
+            {
+                m_Status = STATUS_WAITINGFORINPUT;
+            }
+        }
+        else
+        {
+            m_Status = STATUS_INACTIVE;
+        }
+    }
+    else
+    {
+        m_Status = STATUS_INACTIVE;
+    }
+}
+
 void CConversations::AwkwardSay(Int32 WhatToSay, CPed *pSpeakingPed)
 {
     AudioEngine.PreloadMissionAudio(0, (tAudioEvent)WhatToSay);
@@ -126,12 +251,117 @@ void CConversations::AwkwardSay(Int32 WhatToSay, CPed *pSpeakingPed)
     m_AwkwardSayStatus = AWKWARDSAY_LOADING;
 }
 
+// Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3818).
+// libGTASA has no else here: DotPr is at function scope in its DWARF (282) and the tests after the
+// distance test are at depth 1 (rows 282:28, 283:6, 287:6, 290:6). Without the else the function is 133 bytes off
+// from +59, and its three inlined copies differ. The else after the distance test's return keeps its copy of return
+// false there, which the next three tests jump back to, as the original has it. PC tests bRandomConversation without
+// == true and the group size with >= 1
+bool CConversationForPed::IsPlayerInPositionForConversation(bool bRandomConversation)
+{
+    float Dist = (FindPlayerCoors() - m_pPed->GetPosition()).Magnitude();
+
+    if (Dist > 4.0f)
+        return false;
+    else
+    {
+        float DotPr = DotProduct(FindPlayerPed()->GetMatrix().GetForward(), m_pPed->GetMatrix().GetForward());
+        if (DotPr > 0.0f)
+            return false;
+
+        if (FindPlayerPed()->GetMoveSpeed().Magnitude2D() > 0.01f)
+            return false;
+
+        if (m_pPed->pLastDamageEntity == FindPlayerPed() &&
+            CTimer::GetTimeInMilliseconds() < m_pPed->LastDamagedTime + 6000)
+            return false;
+
+        if (bRandomConversation)
+        {
+            if (CPedGroups::ms_groups[FindPlayerPed()->GetPlayerData()->m_PlayerGroup]
+                    .GetGroupMembership()
+                    ->CountMembersExcludingLeader() >= 1)
+                return false;
+        }
+
+        if (!FindPlayerPed()->PedIsReadyForConversation(bRandomConversation))
+            return false;
+        return m_pPed->PedIsReadyForConversation(bRandomConversation);
+    }
+}
+
 void CConversations::StartSettingUpConversation(CPed *pPed)
 {
     m_pSettingUpConversationPed = pPed;
     REGISTER_REFERENCE(m_pSettingUpConversationPed, (CEntity **)&m_pSettingUpConversationPed);
     m_SettingUpConversationNumNodes = 0;
     m_bSettingUpConversation = true;
+}
+
+// Unlike Android, the current node is copied from the first node's member once that is stored
+void CConversations::DoneSettingUpConversation(bool bSuppressSubtitles)
+{
+    for (Int32 Node = 0; Node < m_SettingUpConversationNumNodes; Node++)
+    {
+        m_aTempNodes[Node].m_NodeYes = m_aTempNodes[Node].m_NodeNo = -1;
+        for (Int32 LinkNode = 0; LinkNode < m_SettingUpConversationNumNodes; LinkNode++)
+        {
+            if (!strcmp(m_aTempNodes[Node].m_NameNodeYes, m_aTempNodes[LinkNode].m_Name))
+            {
+                m_aTempNodes[Node].m_NodeYes = LinkNode;
+            }
+            if (!strcmp(m_aTempNodes[Node].m_NameNodeNo, m_aTempNodes[LinkNode].m_Name))
+            {
+                m_aTempNodes[Node].m_NodeNo = LinkNode;
+            }
+        }
+    }
+
+    CConversationForPed *pConv = FindFreeConversationSlot();
+
+    for (Int32 Node = 0; Node < m_SettingUpConversationNumNodes; Node++)
+    {
+        m_aTempNodes[Node].m_FinalSlot = FindFreeNodeSlot();
+    }
+
+    for (Int32 Node = 0; Node < m_SettingUpConversationNumNodes; Node++)
+    {
+        strcpy(m_aNodes[m_aTempNodes[Node].m_FinalSlot].m_Name, m_aTempNodes[Node].m_Name);
+        if (m_aTempNodes[Node].m_NodeYes >= 0)
+        {
+            m_aNodes[m_aTempNodes[Node].m_FinalSlot].m_NodeYes = m_aTempNodes[m_aTempNodes[Node].m_NodeYes].m_FinalSlot;
+        }
+        else
+        {
+            m_aNodes[m_aTempNodes[Node].m_FinalSlot].m_NodeYes = -1;
+        }
+
+        if (m_aTempNodes[Node].m_NodeNo >= 0)
+        {
+            m_aNodes[m_aTempNodes[Node].m_FinalSlot].m_NodeNo = m_aTempNodes[m_aTempNodes[Node].m_NodeNo].m_FinalSlot;
+        }
+        else
+        {
+            m_aNodes[m_aTempNodes[Node].m_FinalSlot].m_NodeNo = -1;
+        }
+
+        m_aNodes[m_aTempNodes[Node].m_FinalSlot].m_Speech = m_aTempNodes[Node].m_Speech;
+        m_aNodes[m_aTempNodes[Node].m_FinalSlot].m_SpeechY = m_aTempNodes[Node].m_SpeechY;
+        m_aNodes[m_aTempNodes[Node].m_FinalSlot].m_SpeechN = m_aTempNodes[Node].m_SpeechN;
+    }
+
+    pConv->m_FirstNode = m_aTempNodes[0].m_FinalSlot;
+    pConv->m_CurrentNode = pConv->m_FirstNode;
+    pConv->m_pPed = m_pSettingUpConversationPed;
+    REGISTER_REFERENCE(pConv->m_pPed, (CEntity **)&pConv->m_pPed);
+    pConv->m_LastChange = CTimer::GetTimeInMilliseconds();
+    pConv->m_LastTimeWeWereCloseEnough = 0;
+    pConv->m_bEnabled = true;
+    pConv->m_bSuppressSubtitles = bSuppressSubtitles;
+    pConv->m_Status = CConversationForPed::STATUS_INACTIVE;
+
+    m_SettingUpConversationNumNodes = 0;
+    m_bSettingUpConversation = false;
 }
 
 void CConversations::SetUpConversationNode(char *pName, char *pLinkYes, char *pLinkNo, Int32 Speech, Int32 SpeechY,
@@ -165,6 +395,21 @@ void CConversations::SetUpConversationNode(char *pName, char *pLinkYes, char *pL
     }
 
     m_SettingUpConversationNumNodes++;
+}
+
+// SecuROM moved it: dual, as VC10 gives Steam's bytes. The two tests are separate returns: one combined condition, or the
+// body inside an if, puts the return false after everything, where both compilers put it before the found pointer's block
+bool CConversations::IsConversationAtNode(char *pName, CPed *pPed)
+{
+    CConversationForPed *pConv = FindConversationForPed(pPed);
+
+    if (pConv->m_CurrentNode < 0)
+        return false;
+    if (pConv->m_Status == CConversationForPed::STATUS_PLAYER_SPEAKING)
+        return false;
+
+    MakeUpperCase(pName);
+    return !strcmp(pName, m_aNodes[pConv->m_CurrentNode].m_Name);
 }
 
 void CConversations::RemoveConversationForPed(CPed *pPed)
@@ -210,6 +455,13 @@ Int32 CConversations::FindFreeNodeSlot()
         }
     }
     return 0;
+}
+
+// the bytes are right but for the padding, 3 nops in the original where cl gives lea ecx, [ecx]
+bool CConversations::IsPlayerInPositionForConversation(CPed *pPed, bool bRandomConversation)
+{
+    CConversationForPed *pConv = FindConversationForPed(pPed);
+    return pConv->IsPlayerInPositionForConversation(bRandomConversation);
 }
 
 void CConversations::EnableConversation(CPed *pPed, bool bEnable)
@@ -754,432 +1006,4 @@ Bool8 CPed::PedIsReadyForConversation(bool bRandomConversation)
     }
 
     return true;
-}
-
-// Unlike Android, the current node is copied from the first node's member once that is stored
-void CConversations::DoneSettingUpConversation(bool bSuppressSubtitles)
-{
-    for (Int32 Node = 0; Node < m_SettingUpConversationNumNodes; Node++)
-    {
-        m_aTempNodes[Node].m_NodeYes = m_aTempNodes[Node].m_NodeNo = -1;
-        for (Int32 LinkNode = 0; LinkNode < m_SettingUpConversationNumNodes; LinkNode++)
-        {
-            if (!strcmp(m_aTempNodes[Node].m_NameNodeYes, m_aTempNodes[LinkNode].m_Name))
-            {
-                m_aTempNodes[Node].m_NodeYes = LinkNode;
-            }
-            if (!strcmp(m_aTempNodes[Node].m_NameNodeNo, m_aTempNodes[LinkNode].m_Name))
-            {
-                m_aTempNodes[Node].m_NodeNo = LinkNode;
-            }
-        }
-    }
-
-    CConversationForPed *pConv = FindFreeConversationSlot();
-
-    for (Int32 Node = 0; Node < m_SettingUpConversationNumNodes; Node++)
-    {
-        m_aTempNodes[Node].m_FinalSlot = FindFreeNodeSlot();
-    }
-
-    for (Int32 Node = 0; Node < m_SettingUpConversationNumNodes; Node++)
-    {
-        strcpy(m_aNodes[m_aTempNodes[Node].m_FinalSlot].m_Name, m_aTempNodes[Node].m_Name);
-        if (m_aTempNodes[Node].m_NodeYes >= 0)
-        {
-            m_aNodes[m_aTempNodes[Node].m_FinalSlot].m_NodeYes = m_aTempNodes[m_aTempNodes[Node].m_NodeYes].m_FinalSlot;
-        }
-        else
-        {
-            m_aNodes[m_aTempNodes[Node].m_FinalSlot].m_NodeYes = -1;
-        }
-
-        if (m_aTempNodes[Node].m_NodeNo >= 0)
-        {
-            m_aNodes[m_aTempNodes[Node].m_FinalSlot].m_NodeNo = m_aTempNodes[m_aTempNodes[Node].m_NodeNo].m_FinalSlot;
-        }
-        else
-        {
-            m_aNodes[m_aTempNodes[Node].m_FinalSlot].m_NodeNo = -1;
-        }
-
-        m_aNodes[m_aTempNodes[Node].m_FinalSlot].m_Speech = m_aTempNodes[Node].m_Speech;
-        m_aNodes[m_aTempNodes[Node].m_FinalSlot].m_SpeechY = m_aTempNodes[Node].m_SpeechY;
-        m_aNodes[m_aTempNodes[Node].m_FinalSlot].m_SpeechN = m_aTempNodes[Node].m_SpeechN;
-    }
-
-    pConv->m_FirstNode = m_aTempNodes[0].m_FinalSlot;
-    pConv->m_CurrentNode = pConv->m_FirstNode;
-    pConv->m_pPed = m_pSettingUpConversationPed;
-    REGISTER_REFERENCE(pConv->m_pPed, (CEntity **)&pConv->m_pPed);
-    pConv->m_LastChange = CTimer::GetTimeInMilliseconds();
-    pConv->m_LastTimeWeWereCloseEnough = 0;
-    pConv->m_bEnabled = true;
-    pConv->m_bSuppressSubtitles = bSuppressSubtitles;
-    pConv->m_Status = CConversationForPed::STATUS_INACTIVE;
-
-    m_SettingUpConversationNumNodes = 0;
-    m_bSettingUpConversation = false;
-}
-
-// SecuROM moved it: dual, as VC10 gives Steam's bytes. The two tests are separate returns: one combined condition, or the
-// body inside an if, puts the return false after everything, where both compilers put it before the found pointer's block
-bool CConversations::IsConversationAtNode(char *pName, CPed *pPed)
-{
-    CConversationForPed *pConv = FindConversationForPed(pPed);
-
-    if (pConv->m_CurrentNode < 0)
-        return false;
-    if (pConv->m_Status == CConversationForPed::STATUS_PLAYER_SPEAKING)
-        return false;
-
-    MakeUpperCase(pName);
-    return !strcmp(pName, m_aNodes[pConv->m_CurrentNode].m_Name);
-}
-
-// the bytes are right but for the padding, 3 nops in the original where cl gives lea ecx, [ecx]
-bool CConversations::IsPlayerInPositionForConversation(CPed *pPed, bool bRandomConversation)
-{
-    CConversationForPed *pConv = FindConversationForPed(pPed);
-    return pConv->IsPlayerInPositionForConversation(bRandomConversation);
-}
-
-// Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3818).
-// libGTASA has no else here: DotPr is at function scope in its DWARF (282) and the tests after the
-// distance test are at depth 1 (rows 282:28, 283:6, 287:6, 290:6). Without the else the function is 133 bytes off
-// from +59, and its three inlined copies differ. The else after the distance test's return keeps its copy of return
-// false there, which the next three tests jump back to, as the original has it. PC tests bRandomConversation without
-// == true and the group size with >= 1
-bool CConversationForPed::IsPlayerInPositionForConversation(bool bRandomConversation)
-{
-    float Dist = (FindPlayerCoors() - m_pPed->GetPosition()).Magnitude();
-
-    if (Dist > 4.0f)
-        return false;
-    else
-    {
-        float DotPr = DotProduct(FindPlayerPed()->GetMatrix().GetForward(), m_pPed->GetMatrix().GetForward());
-        if (DotPr > 0.0f)
-            return false;
-
-        if (FindPlayerPed()->GetMoveSpeed().Magnitude2D() > 0.01f)
-            return false;
-
-        if (m_pPed->pLastDamageEntity == FindPlayerPed() &&
-            CTimer::GetTimeInMilliseconds() < m_pPed->LastDamagedTime + 6000)
-            return false;
-
-        if (bRandomConversation)
-        {
-            if (CPedGroups::ms_groups[FindPlayerPed()->GetPlayerData()->m_PlayerGroup]
-                    .GetGroupMembership()
-                    ->CountMembersExcludingLeader() >= 1)
-                return false;
-        }
-
-        if (!FindPlayerPed()->PedIsReadyForConversation(bRandomConversation))
-            return false;
-        return m_pPed->PedIsReadyForConversation(bRandomConversation);
-    }
-}
-
-// SecuROM moved it: dual, as VC10 gives Steam's bytes. m_LastTimeWeWereCloseEnough is stored once after the speaking
-// branch and its else, where Android stores it in each. PC tests the status as PED_SPEAKING, WAITINGFORINPUT, INACTIVE,
-// reads the pad before the node index, and drops Android's == true on IsPlayerInPositionForConversation and
-// ConversationYesJustDown
-void CConversationForPed::Update()
-{
-    if (m_pPed && m_bEnabled)
-    {
-        if (IsPlayerInPositionForConversation(false))
-        {
-            if (CTimer::GetTimeInMilliseconds() > m_LastTimeWeWereCloseEnough + 10000 ||
-                (m_Status == STATUS_PLAYER_SPEAKING &&
-                 (CTimer::GetTimeInMilliseconds() > m_LastChange + 4000 || CPad::GetPad(0)->ConversationNoJustDown() ||
-                  CPad::GetPad(0)->ConversationYesJustDown())))
-            {
-                if (!m_bSuppressSubtitles)
-                {
-                    CMessages::ClearSmallMessagesOnly();
-                    CMessages::AddMessageJumpQ(TheText.Get(CConversations::m_aNodes[m_CurrentNode].m_Name), 4000, 1,
-                                               true);
-                }
-                if (CConversations::m_aNodes[m_CurrentNode].m_Speech > 0)
-                    m_pPed->Say(CConversations::m_aNodes[m_CurrentNode].m_Speech, 0, 1.0f, false, false, false);
-                if (CConversations::m_aNodes[m_CurrentNode].m_Speech < 0)
-                    CConversations::AwkwardSay(-CConversations::m_aNodes[m_CurrentNode].m_Speech, m_pPed);
-                m_Status = STATUS_PED_SPEAKING;
-                m_LastChange = CTimer::GetTimeInMilliseconds();
-            }
-            else
-            {
-                if (CTimer::GetTimeInMilliseconds() > m_LastChange + 400 &&
-                    (m_Status == STATUS_PED_SPEAKING || m_Status == STATUS_WAITINGFORINPUT ||
-                     m_Status == STATUS_INACTIVE))
-                {
-                    if (CPad::GetPad(0)->ConversationNoJustDown() &&
-                        CConversations::m_aNodes[m_CurrentNode].m_NodeNo >= 0)
-                    {
-                        if (!m_bSuppressSubtitles)
-                        {
-                            CMessages::ClearSmallMessagesOnly();
-                            strcpy(gString, CConversations::m_aNodes[m_CurrentNode].m_Name);
-                            strcat(gString, "N");
-                            CMessages::AddMessageJumpQ(TheText.Get(gString), 4000, 3, true);
-                        }
-                        if (CConversations::m_aNodes[m_CurrentNode].m_SpeechN > 0)
-                            FindPlayerPed()->Say(CConversations::m_aNodes[m_CurrentNode].m_SpeechN, 0, 1.0f, false,
-                                                   false, false);
-                        if (CConversations::m_aNodes[m_CurrentNode].m_SpeechN < 0)
-                            CConversations::AwkwardSay(-CConversations::m_aNodes[m_CurrentNode].m_SpeechN,
-                                                       FindPlayerPed());
-                        m_CurrentNode = CConversations::m_aNodes[m_CurrentNode].m_NodeNo;
-                        m_LastChange = CTimer::GetTimeInMilliseconds();
-                        if (!m_bSuppressSubtitles)
-                            CMessages::AddMessage(TheText.Get(CConversations::m_aNodes[m_CurrentNode].m_Name), 4000, 1,
-                                                  true);
-                        m_Status = STATUS_PLAYER_SPEAKING;
-                    }
-                    else if (CPad::GetPad(0)->ConversationYesJustDown() &&
-                             CConversations::m_aNodes[m_CurrentNode].m_NodeYes >= 0)
-                    {
-                        if (!m_bSuppressSubtitles)
-                        {
-                            CMessages::ClearSmallMessagesOnly();
-                            strcpy(gString, CConversations::m_aNodes[m_CurrentNode].m_Name);
-                            strcat(gString, "Y");
-                            CMessages::AddMessageJumpQ(TheText.Get(gString), 4000, 3, true);
-                        }
-                        if (CConversations::m_aNodes[m_CurrentNode].m_SpeechY > 0)
-                            FindPlayerPed()->Say(CConversations::m_aNodes[m_CurrentNode].m_SpeechY, 0, 1.0f, false,
-                                                   false, false);
-                        if (CConversations::m_aNodes[m_CurrentNode].m_SpeechY < 0)
-                            CConversations::AwkwardSay(-CConversations::m_aNodes[m_CurrentNode].m_SpeechY,
-                                                       FindPlayerPed());
-                        m_CurrentNode = CConversations::m_aNodes[m_CurrentNode].m_NodeYes;
-                        m_LastChange = CTimer::GetTimeInMilliseconds();
-                        if (!m_bSuppressSubtitles)
-                            CMessages::AddMessage(TheText.Get(CConversations::m_aNodes[m_CurrentNode].m_Name), 4000, 1,
-                                                  true);
-                        m_Status = STATUS_PLAYER_SPEAKING;
-                    }
-                }
-            }
-            m_LastTimeWeWereCloseEnough = CTimer::GetTimeInMilliseconds();
-
-            if (m_Status == STATUS_PED_SPEAKING && CTimer::GetTimeInMilliseconds() > m_LastChange + 4000)
-            {
-                m_Status = STATUS_WAITINGFORINPUT;
-            }
-        }
-        else
-        {
-            m_Status = STATUS_INACTIVE;
-        }
-    }
-    else
-    {
-        m_Status = STATUS_INACTIVE;
-    }
-}
-
-// Equivalent: the crack rewrote the original's first `push 0` as a 5-byte push and padded with `mov esi, esi`
-void CConversations::Update()
-{
-    // a negative speech ID is mission audio (AwkwardSay): load it, play it, and hold the conversations till it's done
-    switch (m_AwkwardSayStatus)
-    {
-    case AWKWARDSAY_INACTIVE:
-        break;
-    case AWKWARDSAY_LOADING:
-        if (AudioEngine.GetMissionAudioLoadingStatus(0) == 1)
-        {
-            AudioEngine.PlayLoadedMissionAudio(0);
-            m_AwkwardSayStatus = AWKWARDSAY_PLAYING;
-        }
-        return;
-    case AWKWARDSAY_PLAYING:
-        if (!AudioEngine.IsMissionAudioSampleFinished(0))
-            return;
-        m_AwkwardSayStatus = AWKWARDSAY_INACTIVE;
-        break;
-    }
-
-    for (Int32 C = 0; C < 14; C++)
-    {
-        m_aConversations[C].Update();
-    }
-}
-
-// CCurves, Android's curves.cpp: this binary has its functions here, right after CConversations::Update
-
-void CCurves::TestCurves()
-{
-}
-
-float CCurves::DistForLineToCrossOtherLine(float LineBaseX, float LineBaseY, float LineDirX, float LineDirY,
-                                           float OtherLineBaseX, float OtherLineBaseY, float OtherLineDirX,
-                                           float OtherLineDirY)
-{
-    float Dist = (LineBaseX - OtherLineBaseX) * OtherLineDirY - (LineBaseY - OtherLineBaseY) * OtherLineDirX;
-    float Dir = (LineDirX * OtherLineDirY - LineDirY * OtherLineDirX);
-
-    if (Dir == 0.0f)
-        return -1.0f;
-    float DistOfCrossing = -Dist / Dir;
-
-    return DistOfCrossing;
-}
-
-float CCurves::CalcSpeedVariationInBend(const CVector &startCoors, const CVector &endCoors, float StartDirX,
-                                        float StartDirY, float EndDirX, float EndDirY)
-{
-    float ReturnVal; // unused: libGTASA's DWARF declares it (curves.cpp:245) with no location; the arms return
-
-    float DotProduct = StartDirX * EndDirX + StartDirY * EndDirY;
-
-    if (DotProduct <= 0.0f)
-        return 0.3333333f;
-
-    if (DotProduct > 0.7f)
-    {
-        float SideDist =
-            CCollision::DistToMathematicalLine2D(endCoors.x, endCoors.y, EndDirX, EndDirY, startCoors.x, startCoors.y);
-        float LengthDist = (startCoors - endCoors).Magnitude2D();
-        float Fraction = SideDist / LengthDist;
-        return Fraction * 0.3333333f;
-    }
-
-    return (1.0f - DotProduct / 0.7f) * 0.3333333f;
-}
-
-float CCurves::CalcSpeedScaleFactor(const CVector &startCoors, const CVector &endCoors, float StartDirX,
-                                    float StartDirY, float EndDirX, float EndDirY)
-{
-    float SpeedVariation = CalcSpeedVariationInBend(startCoors, endCoors, StartDirX, StartDirY, EndDirX, EndDirY);
-    float DistToPoint1 = DistForLineToCrossOtherLine(startCoors.x, startCoors.y, StartDirX, StartDirY, endCoors.x,
-                                                     endCoors.y, EndDirX, EndDirY);
-    float DistToPoint2 = DistForLineToCrossOtherLine(endCoors.x, endCoors.y, -EndDirX, -EndDirY, startCoors.x,
-                                                     startCoors.y, StartDirX, StartDirY);
-    float StraightDist1, StraightDist2, BendDist, BendDist_Time, BendDistOneSegment, TotalDist_Time;
-
-    if (DistToPoint1 > 0.0f && DistToPoint2 > 0.0f)
-    {
-        BendDistOneSegment = CMaths::Min(DistToPoint1, DistToPoint2);
-        BendDistOneSegment = CMaths::Min(5.0f, BendDistOneSegment);
-        StraightDist1 = DistToPoint1 - BendDistOneSegment;
-        StraightDist2 = DistToPoint2 - BendDistOneSegment;
-        BendDist = BendDistOneSegment * 2.0f;
-        BendDist_Time = BendDist;
-    }
-    else
-    {
-        // set here and not where they're declared, as Android has them: the original stores the zeros in this arm only
-        StraightDist1 = 0.0f;
-        StraightDist2 = 0.0f;
-        BendDist = (startCoors - endCoors).Magnitude2D();
-        BendDist_Time = BendDist / (1.0f - SpeedVariation);
-    }
-
-    TotalDist_Time = StraightDist1 + StraightDist2 + BendDist_Time;
-    return TotalDist_Time;
-}
-
-// The blends are written with the b term first (`B * t + A * (1 - t)`), as cl evaluates operator+'s right operand first
-// and the original works out the (1 - t) product first, and the bend arm's two sides go to CoorsOnLine1 and CoorsOnLine2
-// before the blend, which is why they're function-scope locals. The brackets round CalcCorrectedDist's first argument
-// place the call's argument pop and resultCoor's pointer load as the original schedules them (tiny6)
-void CCurves::CalcCurvePoint(const CVector &startCoors, const CVector &endCoors, const CVector &startDir,
-                             const CVector &endDir, float Time, Int32 TraverselTimeInMillis, CVector &resultCoor,
-                             CVector &resultSpeed)
-{
-    Time = MAX(Time, 0.0f);
-    Time = MIN(Time, 1.0f);
-
-    float StraightDist1, StraightDist2, BendDist, BendDist_Time, CurrentDist_Time, Interpol,
-          TotalDist_Time, OurTime;
-    float BendDistOneSegment;
-    CVector CoorsOnLine1, CoorsOnLine2;
-
-    float SpeedVariation = CalcSpeedVariationInBend(startCoors, endCoors, startDir.x, startDir.y, endDir.x, endDir.y);
-
-    float DistToPoint1 = DistForLineToCrossOtherLine(startCoors.x, startCoors.y, startDir.x, startDir.y, endCoors.x,
-                                                     endCoors.y, endDir.x, endDir.y);
-
-    float DistToPoint2 = DistForLineToCrossOtherLine(endCoors.x, endCoors.y, -endDir.x, -endDir.y, startCoors.x,
-                                                     startCoors.y, startDir.x, startDir.y);
-
-    if (DistToPoint1 > 0.0f && DistToPoint2 > 0.0f)
-    {
-        BendDistOneSegment = CMaths::Min(DistToPoint1, DistToPoint2);
-        BendDistOneSegment = CMaths::Min(5.0f, BendDistOneSegment);
-        StraightDist1 = DistToPoint1 - BendDistOneSegment;
-        StraightDist2 = DistToPoint2 - BendDistOneSegment;
-
-        BendDist = BendDistOneSegment * 2.0f;
-
-        TotalDist_Time = StraightDist1 + BendDist + StraightDist2;
-
-        CurrentDist_Time = Time * TotalDist_Time;
-
-        if (CurrentDist_Time < StraightDist1)
-        {
-            resultCoor = startCoors + startDir * CurrentDist_Time;
-        }
-        else if (CurrentDist_Time < StraightDist1 + BendDist)
-        {
-            float BendInter = (CurrentDist_Time - StraightDist1) / BendDist;
-
-            CVector BendStartCoors = startCoors + startDir * StraightDist1;
-            CVector BendEndCoors = endCoors - endDir * StraightDist2;
-
-            CoorsOnLine1 = BendStartCoors + startDir * BendInter * BendDistOneSegment;
-            CoorsOnLine2 = BendEndCoors - endDir * (1.0f - BendInter) * BendDistOneSegment;
-            resultCoor = CoorsOnLine2 * BendInter + CoorsOnLine1 * (1.0f - BendInter);
-        }
-        else
-        {
-            resultCoor = endCoors + endDir * (CurrentDist_Time - TotalDist_Time);
-        }
-    }
-    else
-    {
-        BendDist = (startCoors - endCoors).Magnitude2D();
-        BendDist_Time = BendDist / (1.0f - SpeedVariation);
-
-        CurrentDist_Time = CalcCorrectedDist((Time * BendDist_Time), BendDist_Time, SpeedVariation, &Interpol);
-
-        CoorsOnLine1 = startCoors + startDir * CurrentDist_Time;
-        CoorsOnLine2 = endCoors + endDir * (CurrentDist_Time - BendDist);
-
-        resultCoor = CoorsOnLine2 * Interpol + CoorsOnLine1 * (1.0f - Interpol);
-        StraightDist2 = 0.0f;
-        StraightDist1 = 0.0f;
-    }
-
-    resultSpeed.x = (startDir.x * (1.0f - Time) + endDir.x * Time) * (BendDist + StraightDist1 + StraightDist2) /
-                    (TraverselTimeInMillis * 0.001f);
-    resultSpeed.y = (startDir.y * (1.0f - Time) + endDir.y * Time) * (BendDist + StraightDist1 + StraightDist2) /
-                    (TraverselTimeInMillis * 0.001f);
-    resultSpeed.z = 0.0f;
-}
-
-float CCurves::CalcCorrectedDist(float Current, float Total, float SpeedVariation, float *pInterPol)
-{
-    float AverageSpeed = (1.0f - 2.0f * SpeedVariation + 1.0f) / 2.0f;
-
-    float CorrectedDist = AverageSpeed * Current;
-
-    if (Total < 0.00001f)
-    {
-        *pInterPol = 0.5f;
-        return 0.0f;
-    }
-
-    // the original multiplies Total by 1/2pi before SpeedVariation: cl moves a constant factor of an ungrouped
-    // product chain to the end, so Total / TWOPI was grouped in the source (#1594)
-    CorrectedDist += (Total / TWOPI) * SpeedVariation * CMaths::Sin(Current * TWOPI / Total);
-    *pInterPol = 0.5f - 0.5f * CMaths::Cos(Current / Total * PI);
-
-    return CorrectedDist;
 }
