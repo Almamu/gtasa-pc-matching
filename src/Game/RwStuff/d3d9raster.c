@@ -1410,7 +1410,11 @@ D3D9RasterClearGeneric(const RwRect *rect, RwInt32 packedColor)
                 result = TRUE;
             }
 
-            /* FAKEMATCH (#2726): the volatile read keeps pixels in its slot, read each row */
+            /* FAKEMATCH (#2726): the volatile read is for the registers, not for pixels (each row's re-read of pixels is
+               plain aliasing, as &pixels went to the lock). It ends pixels' register range before the unlock, which
+               drops raster's colour priority from 41 to 32, below the 8-bit row counter's 35: the counter takes edi
+               first, raster gets ebp, and result's zero is the `xor edi, edi` before the lock, as in 1.0. Plain, raster
+               takes edi and a zero held in ebx from the case start (`cmp eax, ebx` at the pool test): 353 bytes off */
             _rwD3D9RasterUnlock((*(RwUInt8 *volatile *)&pixels), raster, rwRASTERLOCKWRITE);
         }
 

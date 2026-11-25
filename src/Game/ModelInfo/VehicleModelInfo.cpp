@@ -702,6 +702,74 @@ void CVehicleModelInfo::SetClump(RpClump *pClump)
     SetCarCustomPlate();
 }
 
+// Matched (ch20, 2026-11-13) from a 9-byte draft that had the original's code with pClump's and pParentFrame's stack
+// slots swapped. fr1's reading with the frame log (docs/decompiling.md#the-stack-frame): pClump has 5 references and
+// pParentFrame needs 5 to stay ahead of it, with only 4 in the listing, so one was in code cl merged afterwards.
+// Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2238).
+// GetFrameFromId is called from two ifs, where Android has one test (and RpClumpGetFrame in each of
+// its arms, which gives the count too, but the two copies get different scratch registers and don't merge: 212
+// bytes). The frame is packed before cross-jumping, so the second arm's store is the fifth reference, and the two calls
+// are merged into the one at 4c96b5 (docs/symptoms/2026-11-13-0710-code-cl-merges-*). The split isn't decided: bike
+// alone and then the other two, or three arms, match too; `< boat` first is 5 bytes off.
+RwObject *CVehicleModelInfo::CreateInstance()
+{
+    RpClump *pClump = (RpClump *)CClumpModelInfo::CreateInstance();
+
+    if (m_pStructure->m_numXtraAtomics)
+    {
+        RwFrame *pParentFrame = NULL;
+
+        if (m_vehicleType == VEHICLE_TYPE_BIKE || m_vehicleType == VEHICLE_TYPE_BMX)
+            pParentFrame = CClumpModelInfo::GetFrameFromId(pClump, CAR_CHASSIS);
+        else if (m_vehicleType < VEHICLE_TYPE_BOAT)
+            pParentFrame = CClumpModelInfo::GetFrameFromId(pClump, CAR_CHASSIS);
+
+        if (pParentFrame == NULL)
+            pParentFrame = RpClumpGetFrame(pClump);
+
+        int32 index = ChooseComponent();
+        if (index != -1 && m_pStructure->m_pXtraAtomic[index])
+        {
+            RpAtomic *pAtomic = RpAtomicClone(m_pStructure->m_pXtraAtomic[index]);
+            RwFrame *pFrame = RwFrameCreate();
+
+            RwFrameTransform(pFrame, RwFrameGetMatrix(RpAtomicGetFrame(m_pStructure->m_pXtraAtomic[index])),
+                             rwCOMBINEREPLACE);
+            RpAtomicSetFrame(pAtomic, pFrame);
+
+            RpClumpAddAtomic(pClump, pAtomic);
+
+            RwFrameAddChild(pParentFrame, pFrame);
+        }
+        ms_compsUsed[0] = index;
+
+        index = ChooseSecondComponent();
+        if (index != -1 && m_pStructure->m_pXtraAtomic[index])
+        {
+            RpAtomic *pAtomic = RpAtomicClone(m_pStructure->m_pXtraAtomic[index]);
+            RwFrame *pFrame = RwFrameCreate();
+
+            RwFrameTransform(pFrame, RwFrameGetMatrix(RpAtomicGetFrame(m_pStructure->m_pXtraAtomic[index])),
+                             rwCOMBINEREPLACE);
+            RpAtomicSetFrame(pAtomic, pFrame);
+
+            RpClumpAddAtomic(pClump, pAtomic);
+
+            RwFrameAddChild(pParentFrame, pFrame);
+        }
+        ms_compsUsed[1] = index;
+    }
+    else
+    {
+        ms_compsUsed[0] = -1;
+        ms_compsUsed[1] = -1;
+    }
+
+    RpClumpForAllAtomics(pClump, SetEnvironmentMapAtomicCB, (void *)0);
+
+    return (RwObject *)pClump;
+}
+
 void CVehicleModelInfo::DisableEnvMap()
 {
     if (m_pRwObject)
@@ -1363,74 +1431,6 @@ int32 ChooseComponent(int32 rule, int32 comps)
     }
 
     return -1;
-}
-
-// Matched (ch20, 2026-11-13) from a 9-byte draft that had the original's code with pClump's and pParentFrame's stack
-// slots swapped. fr1's reading with the frame log (docs/decompiling.md#the-stack-frame): pClump has 5 references and
-// pParentFrame needs 5 to stay ahead of it, with only 4 in the listing, so one was in code cl merged afterwards.
-// Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2238).
-// GetFrameFromId is called from two ifs, where Android has one test (and RpClumpGetFrame in each of
-// its arms, which gives the count too, but the two copies get different scratch registers and don't merge: 212
-// bytes). The frame is packed before cross-jumping, so the second arm's store is the fifth reference, and the two calls
-// are merged into the one at 4c96b5 (docs/symptoms/2026-11-13-0710-code-cl-merges-*). The split isn't decided: bike
-// alone and then the other two, or three arms, match too; `< boat` first is 5 bytes off.
-RwObject *CVehicleModelInfo::CreateInstance()
-{
-    RpClump *pClump = (RpClump *)CClumpModelInfo::CreateInstance();
-
-    if (m_pStructure->m_numXtraAtomics)
-    {
-        RwFrame *pParentFrame = NULL;
-
-        if (m_vehicleType == VEHICLE_TYPE_BIKE || m_vehicleType == VEHICLE_TYPE_BMX)
-            pParentFrame = CClumpModelInfo::GetFrameFromId(pClump, CAR_CHASSIS);
-        else if (m_vehicleType < VEHICLE_TYPE_BOAT)
-            pParentFrame = CClumpModelInfo::GetFrameFromId(pClump, CAR_CHASSIS);
-
-        if (pParentFrame == NULL)
-            pParentFrame = RpClumpGetFrame(pClump);
-
-        int32 index = ChooseComponent();
-        if (index != -1 && m_pStructure->m_pXtraAtomic[index])
-        {
-            RpAtomic *pAtomic = RpAtomicClone(m_pStructure->m_pXtraAtomic[index]);
-            RwFrame *pFrame = RwFrameCreate();
-
-            RwFrameTransform(pFrame, RwFrameGetMatrix(RpAtomicGetFrame(m_pStructure->m_pXtraAtomic[index])),
-                             rwCOMBINEREPLACE);
-            RpAtomicSetFrame(pAtomic, pFrame);
-
-            RpClumpAddAtomic(pClump, pAtomic);
-
-            RwFrameAddChild(pParentFrame, pFrame);
-        }
-        ms_compsUsed[0] = index;
-
-        index = ChooseSecondComponent();
-        if (index != -1 && m_pStructure->m_pXtraAtomic[index])
-        {
-            RpAtomic *pAtomic = RpAtomicClone(m_pStructure->m_pXtraAtomic[index]);
-            RwFrame *pFrame = RwFrameCreate();
-
-            RwFrameTransform(pFrame, RwFrameGetMatrix(RpAtomicGetFrame(m_pStructure->m_pXtraAtomic[index])),
-                             rwCOMBINEREPLACE);
-            RpAtomicSetFrame(pAtomic, pFrame);
-
-            RpClumpAddAtomic(pClump, pAtomic);
-
-            RwFrameAddChild(pParentFrame, pFrame);
-        }
-        ms_compsUsed[1] = index;
-    }
-    else
-    {
-        ms_compsUsed[0] = -1;
-        ms_compsUsed[1] = -1;
-    }
-
-    RpClumpForAllAtomics(pClump, SetEnvironmentMapAtomicCB, (void *)0);
-
-    return (RwObject *)pClump;
 }
 
 int32 CVehicleModelInfo::ChooseComponent()

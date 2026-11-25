@@ -195,5 +195,10 @@ Int32 CPools::CheckBuildingAtomics()
 
     UInt32 i;
 
+    // Android's loop (Pools.cpp:147): it folds away, and as CPool<CBuilding>::GetSlot's copy comes at the end of the
+    // unit, the function waits for it, as the original's order has it
+    for (i = 0; i < pool.GetSize(); i++)
+        pEntity = pool.GetSlot(i);
+
     return -1;
 }
