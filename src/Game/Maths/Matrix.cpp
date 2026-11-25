@@ -89,6 +89,14 @@ void CMatrix::UpdateRwMatrix(RwMatrix *pRwMatrix) const
     RwMatrixUpdate(pRwMatrix);
 }
 
+CMatrix &CMatrix::operator=(const CMatrix &m)
+{
+    // the 16 floats, keeping this matrix's own RwMatrix pointer and owner flag (UpdateRW copies them into it)
+    memcpy(this, &m, sizeof(RwMatrix));
+    UpdateRW();
+    return *this;
+}
+
 void CMatrix::CopyOnlyMatrix(const CMatrix &m)
 {
     memcpy(this, &m, sizeof(RwMatrix));
@@ -286,6 +294,48 @@ void CMatrix::SetRotate(float ax, float ay, float az)
     tx = 0.0f;
     ty = 0.0f;
     tz = 0.0f;
+}
+
+void CMatrix::SetRotate(const CQuaternion &q)
+{
+    // Android reads q's members in each product. The original copies q.z and q.w to stack slots with integer moves
+    // before any arithmetic, which is how cl initialises float locals from memory: local copies of the members, as
+    // docs/symptoms/2026-11-12-1732's operand kinds expect where Android's text can't give the code
+    // libGTASA's DWARF declares each local on a line of its own and names the products xx ... wz, which shadow the
+    // members, so the stores go through GetRight(), GetForward() and GetUp(): an r15c splice of this form gives
+    // libGTASA's rows and columns exactly (`this->xx = ...` puts every store at another column)
+    float x = q.x;
+    float y = q.y;
+    float z = q.z;
+    float w = q.w;
+
+    float x2 = x + x;
+    float y2 = y + y;
+    float z2 = z + z;
+
+    float xx = x * x2;
+    float xy = x * y2;
+    float xz = x * z2;
+
+    float yy = y * y2;
+    float yz = y * z2;
+    float zz = z * z2;
+
+    float wx = w * x2;
+    float wy = w * y2;
+    float wz = w * z2;
+
+    GetRight().x = 1.0f - (yy + zz);
+    GetRight().y = xy + wz;
+    GetRight().z = xz - wy;
+
+    GetForward().x = xy - wz;
+    GetForward().y = 1.0f - (xx + zz);
+    GetForward().z = yz + wx;
+
+    GetUp().x = xz + wy;
+    GetUp().y = yz - wx;
+    GetUp().z = 1.0f - (xx + yy);
 }
 
 void CMatrix::RotateX(float a)
@@ -599,56 +649,6 @@ void CCompressedMatrixNotAligned::DecompressIntoFullMatrix(CMatrix &Matrix)
     Matrix.tz = CoorZ;
 
     Matrix.Reorthogonalise();
-}
-
-CMatrix &CMatrix::operator=(const CMatrix &m)
-{
-    // the 16 floats, keeping this matrix's own RwMatrix pointer and owner flag (UpdateRW copies them into it)
-    memcpy(this, &m, sizeof(RwMatrix));
-    UpdateRW();
-    return *this;
-}
-
-void CMatrix::SetRotate(const CQuaternion &q)
-{
-    // Android reads q's members in each product. The original copies q.z and q.w to stack slots with integer moves
-    // before any arithmetic, which is how cl initialises float locals from memory: local copies of the members, as
-    // docs/symptoms/2026-11-12-1732's operand kinds expect where Android's text can't give the code
-    // libGTASA's DWARF declares each local on a line of its own and names the products xx ... wz, which shadow the
-    // members, so the stores go through GetRight(), GetForward() and GetUp(): an r15c splice of this form gives
-    // libGTASA's rows and columns exactly (`this->xx = ...` puts every store at another column)
-    float x = q.x;
-    float y = q.y;
-    float z = q.z;
-    float w = q.w;
-
-    float x2 = x + x;
-    float y2 = y + y;
-    float z2 = z + z;
-
-    float xx = x * x2;
-    float xy = x * y2;
-    float xz = x * z2;
-
-    float yy = y * y2;
-    float yz = y * z2;
-    float zz = z * z2;
-
-    float wx = w * x2;
-    float wy = w * y2;
-    float wz = w * z2;
-
-    GetRight().x = 1.0f - (yy + zz);
-    GetRight().y = xy + wz;
-    GetRight().z = xz - wy;
-
-    GetForward().x = xy - wz;
-    GetForward().y = 1.0f - (xx + zz);
-    GetForward().z = yz + wx;
-
-    GetUp().x = xz + wy;
-    GetUp().y = yz - wx;
-    GetUp().z = 1.0f - (xx + yy);
 }
 
 void CCompressedMatrixNotAligned::CompressFromFullMatrix(CMatrix &Matrix)
