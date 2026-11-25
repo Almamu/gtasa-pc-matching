@@ -205,6 +205,13 @@ public:
     static void RemoveCarModel(Int32 modelId);
     static void SetLoadVehiclesInLoadScene(bool bLoad);
     static void LoadInitialWeapons();
+    // The txd pair. libGTASA's Streaming.h has eight lines with no declaration between LoadInitialWeapons (:363) and
+    // RequestCollisionModels (:372), just where the groups' resource-id order (COL, IPL, DAT, IFP, SCM below) puts
+    // the txds' group, which mobile, streaming no txds, has no use for. PC has both copies (407100, 40c180), each
+    // ahead of its IFP sibling's (407120, 40c1a0). RequestTxd's body is streaming.cpp's: cl inlines a precompiled body
+    // into RequestModel, which calls the copy, and streaming.cpp's .bss needs Streaming.h precompiled (pch2, #3258)
+    static void RequestTxd(int32 index, int32 flags); // real name unknown: named as the groups below (was 407100)
+    static void RemoveTxd(int32 index) { RemoveModel(index + RESOURCE_ID_TXD); } // real name unknown: as RequestTxd
     static void RequestCollisionModels(int32 index, int32 flags) { RequestModel(index + RESOURCE_ID_COL, flags); }
     static void RemoveCollisionModels(int32 index) { RemoveModel(index + RESOURCE_ID_COL); }
     static uint32 GetCollisionFlags(int32 index) { return GetModelFlags(index + RESOURCE_ID_COL); }
@@ -317,9 +324,3 @@ public:
     static CLoadedCarGroup ms_vehiclesLoaded;
 };
 
-// FAKEMATCH (#3258): placeholder names, as free functions: libGTASA's CStreaming declares neither (mobile streams
-// no txds), but the exe has both, RequestModel calling RequestTxd's copy (407100) and ProcessLoadingChannel and
-// CRadar::RemoveMapSection calling RemoveTxd's (40c180). RemoveTxd's body written in place is 14 bytes off in
-// RemoveMapSection and 211 in ProcessLoadingChannel. RequestTxd, whose only callers are in streaming.cpp, is
-// defined there
-inline void RemoveTxd(int32 index) { CStreaming::RemoveModel(index + RESOURCE_ID_TXD); }
