@@ -24436,7 +24436,6 @@ bss/00c09290_unk_c09290.asm
 bss/00c09840_unk_c09840.asm
 bss/00c09844_unk_c09844.asm
 bss/00c09894_pNastyClump.asm
-bss/00c098b8_unk_c098b8.asm
 bss/00c098d0_ZN10CPedGroups20ScriptReferenceIndexE.asm
 bss/00c0afe0_ZN19CDecisionMakerTypes7m_typesE.asm
 bss/00c0b030_ZN19CDecisionMakerTypes19m_pPedDecisionTypesE.asm

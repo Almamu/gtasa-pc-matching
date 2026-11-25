@@ -8,7 +8,6 @@ name,label
 ??0CTaskSimpleSetCharDecisionMaker@@QAE@H@Z,??0CTaskSimpleSetCharDecisionMaker@@QAE@I@Z
 ??0CTaskSimpleSlideToCoord@@QAE@ABVCVector@@MM@Z,CTaskSimpleSlideToCoord__ctor
 ??1?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@UAE@XZ,??1CTaskComplexMoveSeekEntity@@UAE@XZ
-??1CEntitySeekPosCalculatorStandard@@QAE@XZ,??1CEntitySeekPosCalculator@@QAE@XZ
 ??1CTaskSimpleCarDrive@@UAE@XZ,_ZN19CTaskSimpleCarDriveD2Ev
 ??1CTaskSimpleCarDriveTimed@@UAE@XZ,_ZN24CTaskSimpleCarDriveTimedD2Ev
 ??_7?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@6B@,??_7CTaskComplexMoveSeekEntity@@6B@

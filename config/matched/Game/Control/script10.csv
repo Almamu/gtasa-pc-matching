@@ -30,10 +30,10 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 46a5b0,src/Game/Control/script10.cpp,?GetNumItemsInShop@CShopping@@SAHXZ,matching,16,90,,,,
 46a5c0,src/Game/Control/script10.cpp,?GetItemInShop@CShopping@@SAHH@Z,matching,16,90,,,,
 46a5d0,src/Game/Control/script10.cpp,??0CEntitySeekPosCalculator@@QAE@XZ,matching,16,90,,,,
-46a5e0,src/Game/Control/script10.cpp,??1CEntitySeekPosCalculatorStandard@@QAE@XZ,matching,16,90,,,,
+46a5e0,src/Game/Control/script10.cpp,??1CEntitySeekPosCalculator@@QAE@XZ,matching,16,90,,,,
 46a5f0,src/Game/Control/script10.cpp,?ComputeEntitySeekPos@CEntitySeekPosCalculator@@UBEXABVCPed@@ABVCEntity@@AAVCVector@@@Z,matching,16,90,,,,
 46a600,src/Game/Control/script10.cpp,??0CEntitySeekPosCalculatorStandard@@QAE@XZ,matching,16,90,,,,
-46a610,src/Game/Control/script10.cpp,??1CEntitySeekPosCalculator@@QAE@XZ,matching,16,90,,,,
+46a610,src/Game/Control/script10.cpp,??1CEntitySeekPosCalculatorStandard@@QAE@XZ,matching,16,90,,,,
 46a620,src/Game/Control/script10.cpp,?SetUsePlayerLaunchForce@CTaskComplexJump@@QAEX_N@Z,matching,16,90,,,,
 46a630,src/Game/Control/script10.cpp,??0CTaskComplexClimb@@QAE@XZ,matching,32,90,,,,
 46a650,src/Game/Control/script10.cpp,?Clone@CTaskComplexClimb@@UBEPAVCTask@@XZ,matching,96,90,837e10,32,cc,837e10

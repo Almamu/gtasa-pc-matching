@@ -37,6 +37,9 @@ const float CPedGeometryAnalyser::ms_fTargetRange = 40.0f;
 const float CPedGeometryAnalyser::ms_fInAirOffset = 1.5f;
 const float CPedGeometryAnalyser::ms_fClearTargetSearchDistance = 5.0f;
 float CPedGeometryAnalyser::ms_fPedNominalRadius = 0.35f;
+// Android's (PedGeometryAnalyser.cpp:36, a symbol of libGTASA's): unread on PC, the file's first 4 bytes of .bss
+// (c098b4), ahead of the startup constants
+int gs_iNumWorldProcessLineOfSightUnCached;
 
 // The four brackets are libGTASA's columns: is_tall's line (372) has its first load at column 46 and `-` at 48, the
 // second load at 76 and `>` at 79, so two `(` open before the first operand and one `)` follows the second; each

@@ -110,7 +110,7 @@ _AudioEngine,AudioEngine
 _Direct3DCreate9@4,Direct3DCreate9
 _DirectDrawCreateEx@16,DirectDrawCreateEx
 _DirectInput8Create@20,DirectInput8Create
-_DirectSoundCreate@12,DSOUND_11
+_DirectSoundCreate8@12,DSOUND_11
 _IID_IGraphBuilder,IID_IGraphBuilder
 _IID_IMediaSeeking,IID_IMediaSeeking
 _RwEngineGetSubSystemInfo,_Z24RwEngineGetSubSystemInfoP15RwSubSystemInfoi

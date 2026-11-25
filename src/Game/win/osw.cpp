@@ -723,13 +723,14 @@ void ReadCPUInfo() // real name unknown: named from what it does (PC only) (was 
 
 RwBool checkDirectSound()
 {
-    LPDIRECTSOUND sound;
+    // DirectSound 8's: the original imports DSOUND.dll's ordinal 11, DirectSoundCreate8 (DirectSoundCreate is 1)
+    LPDIRECTSOUND8 sound;
     DSCAPS caps;
     RwBool result = TRUE;
 
     CoInitialize(NULL);
 
-    if (FAILED(DirectSoundCreate(NULL, &sound, NULL)))
+    if (FAILED(DirectSoundCreate8(NULL, &sound, NULL)))
     {
         return FALSE;
     }
