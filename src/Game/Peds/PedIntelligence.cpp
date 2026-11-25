@@ -2083,6 +2083,14 @@ void CDecisionMakerTypesFileLoader::ReStart()
     }
 }
 
+int CDecisionMakerTypesFileLoader::LoadDecisionMaker(const char *pFileName, const uint8 iType,
+                                                     const bool8 bDecisionMakerForMission)
+{
+    CDecisionMaker d;
+    LoadDecisionMaker(pFileName, d);
+    return CDecisionMakerTypes::GetDecisionMakerTypes()->AddDecisionMaker(d, iType, bDecisionMakerForMission);
+}
+
 // PC's tests the file for being positive, and returns early when it isn't
 bool CDecisionMakerTypesFileLoader::LoadDecisionMaker(const char *pFileName, CDecisionMaker &decisionMaker)
 {
@@ -2153,14 +2161,6 @@ bool CDecisionMakerTypesFileLoader::LoadDecisionMaker(const char *pFileName, CDe
 
     CFileMgr::CloseFile(fileID);
     return true;
-}
-
-int CDecisionMakerTypesFileLoader::LoadDecisionMaker(const char *pFileName, const uint8 iType,
-                                                     const bool8 bDecisionMakerForMission)
-{
-    CDecisionMaker d;
-    LoadDecisionMaker(pFileName, d);
-    return CDecisionMakerTypes::GetDecisionMakerTypes()->AddDecisionMaker(d, iType, bDecisionMakerForMission);
 }
 
 void CDecisionMakerTypesFileLoader::UnloadDecisionMaker(const int iDecisionMakerIndex)

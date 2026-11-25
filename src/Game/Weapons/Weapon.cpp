@@ -613,19 +613,6 @@ bool8 CWeapon::GenerateDamageEvent(CPed *pHitPed, CEntity *pEntity, eWeaponType 
     return bReturnVal;
 }
 
-bool CWeapon::ProcessLineOfSight(const CVector &vecShotOrigin, const CVector &vecShotVector, CColPoint &colPoint,
-                                 CEntity *&pHitEntity, eWeaponType WeaponType, CEntity *pOwner, bool bCheckBuildings,
-                                 bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects, bool bCheckDummies,
-                                 bool bSeeThroughStuff, bool bIgnoreSomeObjectsForCamera)
-{
-    CBirds::HandleGunShot(&vecShotOrigin, &vecShotVector);
-    CShadows::GunShotSetsOilOnFire(&vecShotOrigin, &vecShotVector);
-
-    return CWorld::ProcessLineOfSight(vecShotOrigin, vecShotVector, colPoint, pHitEntity, bCheckBuildings,
-                                      bCheckVehicles, bCheckPeds, bCheckObjects, bCheckDummies, false,
-                                      bIgnoreSomeObjectsForCamera, true);
-}
-
 bool CWeapon::LaserScopeDot(CVector *ScreenCoords, float *fScale)
 {
     CVector vecShotVector, vecShotOrigin, vecPos;
@@ -907,6 +894,19 @@ bool CWeapon::HasWeaponAmmoToBeUsed()
     default:
         return m_nAmmoTotal;
     }
+}
+
+bool CWeapon::ProcessLineOfSight(const CVector &vecShotOrigin, const CVector &vecShotVector, CColPoint &colPoint,
+                                 CEntity *&pHitEntity, eWeaponType WeaponType, CEntity *pOwner, bool bCheckBuildings,
+                                 bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects, bool bCheckDummies,
+                                 bool bSeeThroughStuff, bool bIgnoreSomeObjectsForCamera)
+{
+    CBirds::HandleGunShot(&vecShotOrigin, &vecShotVector);
+    CShadows::GunShotSetsOilOnFire(&vecShotOrigin, &vecShotVector);
+
+    return CWorld::ProcessLineOfSight(vecShotOrigin, vecShotVector, colPoint, pHitEntity, bCheckBuildings,
+                                      bCheckVehicles, bCheckPeds, bCheckObjects, bCheckDummies, false,
+                                      bIgnoreSomeObjectsForCamera, true);
 }
 
 float CWeapon::TargetWeaponRangeMultiplier(CEntity *pTarget, CEntity *pOwner)

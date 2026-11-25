@@ -1559,20 +1559,6 @@ void CEventHandler::ComputeDangerResponse(CEvent *pEvent, CTask *pTaskActive, CT
     }
 }
 
-void CEventHandler::ComputePedToChaseResponse(CEvent *pEvent, CTask *pTaskActive, CTask *pTaskActiveSimplest)
-{
-    const CEventPedToChase *pEventPedToChase = (const CEventPedToChase *)pEvent;
-    CPed *pPedToChase = pEventPedToChase->GetPedToChase();
-    if (pPedToChase)
-    {
-        // PC passes the seek task's own radii, where Android has 1.0f, 2.0f and 2.0f
-        m_pTaskEventResponse = new TTaskComplexSeekEntityStandard(
-            pPedToChase, 30000, 1000, TTaskComplexSeekEntityStandard::ms_fTargetRadius,
-            TTaskComplexSeekEntityStandard::ms_fSlowDownDistance,
-            TTaskComplexSeekEntityStandard::ms_fFollowNodeThresholdHeightChange, true, true);
-    }
-}
-
 void CEventHandler::SetEventResponseTask(const CEvent &event) const
 {
     CPedIntelligence *pPedIntelligence = m_pPed->GetPedIntelligence();
@@ -3659,6 +3645,20 @@ void CEventHandler::ComputePedEnteredVehicleResponse(CEvent *pEvent, CTask *pTas
             m_pTaskEventResponse = new CTaskComplexKillCriminal(pPedThatEnteredVehicle, false);
         }
         return;
+    }
+}
+
+void CEventHandler::ComputePedToChaseResponse(CEvent *pEvent, CTask *pTaskActive, CTask *pTaskActiveSimplest)
+{
+    const CEventPedToChase *pEventPedToChase = (const CEventPedToChase *)pEvent;
+    CPed *pPedToChase = pEventPedToChase->GetPedToChase();
+    if (pPedToChase)
+    {
+        // PC passes the seek task's own radii, where Android has 1.0f, 2.0f and 2.0f
+        m_pTaskEventResponse = new TTaskComplexSeekEntityStandard(
+            pPedToChase, 30000, 1000, TTaskComplexSeekEntityStandard::ms_fTargetRadius,
+            TTaskComplexSeekEntityStandard::ms_fSlowDownDistance,
+            TTaskComplexSeekEntityStandard::ms_fFollowNodeThresholdHeightChange, true, true);
     }
 }
 
