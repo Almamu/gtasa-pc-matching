@@ -569,7 +569,11 @@ int32 CTheScripts::AddScriptCheckpoint(float NewX, float NewY, float NewZ, float
         // FAKEMATCH (#4010): the tube's red, green and blue read from COLMISSIONTORUS (the same 255, 0, 0), where
         // Android reads COLMISSIONTUBE's (its script9.cpp:652-665): under the precompiled header cl emits the copies
         // in the reverse of their first reads, and this puts the tube's first in this file's .rdata, as the
-        // original's 85a32c has them
+        // original's 85a32c has them. The original's text read COLMISSIONTUBE, as Android's does: libGTASA's rows
+        // 870-872 sit at columns 25, 27 and 26, the member names after `COLMISSIONTUBE.` at this file's case depth
+        // of three tabs (ProcessAllSearchLights' switch at 4 tabs has its case bodies at 6); after `COLMISSIONTORUS.`
+        // they'd be at 26, 28 and 27, as the torus case's 882-884 are. So what differs is how the original's
+        // precompiled header treated specialfx.h's constants, not the text this case read
         red = COLMISSIONTORUS.red;
         green = COLMISSIONTORUS.green;
         blue = COLMISSIONTORUS.blue;

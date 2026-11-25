@@ -1240,7 +1240,7 @@ void CRadar::RemoveMapSection(int32 x, int32 y)
 
     int32 tex = x + y * RADAR_NUM_TILES;
     if (gRadarTextures[tex] != -1)
-        RemoveTxd(gRadarTextures[tex]);
+        CStreaming::RemoveTxd(gRadarTextures[tex]);
 }
 
 void CRadar::RemoveRadarSections()
