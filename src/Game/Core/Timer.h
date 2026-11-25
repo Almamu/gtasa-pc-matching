@@ -66,7 +66,8 @@ public:
     static float GetTimeStepInSeconds() { return (ms_fTimeStep / 50.0f); }
     static float GetTimeStepInSecondsNonClipped() { return (ms_fTimeStepNonClipped / 50.0f); }
     static float GetOldTimeStep() { return ms_fOldTimeStep; }
-    static uint32 GetDebugTimer();
+    // Android's and libGTASA's GetDebugTimer declaration is left out: no file defines it and PC has no copy (a count
+    // payment for LinkList.h, #3750)
     static uint32 GetCyclesPerMillisecond();
     static uint32 GetCyclesPerFrame();
     static uint32 GetCurrentTimeInCycles();

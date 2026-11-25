@@ -71,8 +71,8 @@ public:
         y = a.y * f;
         z = a.z * f;
     }
-    // Declared only, as Android has them: nothing inlines them, so the DWARF has no body
-    void FromDivide(const CVector &a, const float f);
+    // Android's and libGTASA's FromDivide declaration is left out: no file defines it, nothing inlines it and PC has no
+    // copy (a count payment for LinkList.h, #3750)
     // Android declares it with no body and libGTASA inlines it nowhere, but PC's copy (70f890), at the head of
     // StencilShadows.cpp's run, is an inline's. In the class: the DWARF declares FromDivide, FromCross and FromUnitCross
     // at Vector.h:69, 77 and 84, seven lines apart as FromAdd's, FromSubtract's and FromMultiply's in-class bodies are

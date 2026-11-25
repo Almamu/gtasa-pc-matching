@@ -125,11 +125,6 @@ AssocGroupId CAnimManager::GetFirstAssocGroup(const char *pName)
     return ANIM_NUM_ASSOCGROUPS;
 }
 
-CAnimBlendHierarchy *CAnimManager::GetAnimation(const char *pName, const CAnimBlock *pAnimBlock)
-{
-    return GetAnimation(CKeyGen::GetUppercaseKey(pName), pAnimBlock);
-}
-
 CAnimBlendHierarchy *CAnimManager::GetAnimation(uint32 hashKey, const CAnimBlock *pAnimBlock)
 {
     CAnimBlendHierarchy *pAnim = &ms_aAnimations[pAnimBlock->m_animIndex];
@@ -140,6 +135,11 @@ CAnimBlendHierarchy *CAnimManager::GetAnimation(uint32 hashKey, const CAnimBlock
         pAnim++;
     }
     return NULL;
+}
+
+CAnimBlendHierarchy *CAnimManager::GetAnimation(const char *pName, const CAnimBlock *pAnimBlock)
+{
+    return GetAnimation(CKeyGen::GetUppercaseKey(pName), pAnimBlock);
 }
 
 const char *CAnimManager::GetAnimGroupName(AssocGroupId groupId)

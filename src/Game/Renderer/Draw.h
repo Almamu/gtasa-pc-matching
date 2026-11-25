@@ -22,7 +22,8 @@ public:
     static void SetFarClipZ(float FarClipZ) { ms_fFarClipZ = FarClipZ; }
     static float GetFarClipZ() { return ms_fFarClipZ; }
     static void SetLODDistance(float LODDistance) { ms_fLODDistance = LODDistance; }
-    static float GetLODDistance();
+    // Android's and libGTASA's GetLODDistance declaration is left out: no file defines it and PC has no copy (a count
+    // payment for LinkList.h, #3750)
     static void SetFOV(float fFOV);
     static float GetFOV() { return ms_fFOV; }
     static float CalculateAspectRatio();

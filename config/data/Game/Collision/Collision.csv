@@ -9,11 +9,11 @@ address,source,symbol,size,fill
 8a5b1c,src/Game/Collision/Collision.cpp,?gFramesToConsiderSittingOnStillTrue@?1??CheckCameraCollisionVehicles@CCollision@@SA_NHHPAVCColBox@@PAVCColSphere@@11PAVCVector@@@Z@4HA,4,00
 965590,src/Game/Collision/Collision.cpp,?gnTop@@3HA,976,00
 965960,src/Game/Collision/Collision.cpp,?matTransform@?3??TestLineOfSight@CCollision@@SA_NABVCColLine@@ABVCMatrix@@AAVCColModel@@_N3@Z@4V4@A,72,00
-9659a8,src/Game/Collision/Collision.cpp,?$S20@?3??TestLineOfSight@CCollision@@SA_NABVCColLine@@ABVCMatrix@@AAVCColModel@@_N3@Z@4IA,8,00
+9659a8,src/Game/Collision/Collision.cpp,?$S17@?3??TestLineOfSight@CCollision@@SA_NABVCColLine@@ABVCMatrix@@AAVCColModel@@_N3@Z@4IA,8,00
 9659b0,src/Game/Collision/Collision.cpp,?matTransform@?1??ProcessLineOfSight@CCollision@@SA_NABVCColLine@@ABVCMatrix@@AAVCColModel@@AAVCColPoint@@AAM_N5@Z@4V4@A,72,00
-9659f8,src/Game/Collision/Collision.cpp,?$S17@?1??ProcessLineOfSight@CCollision@@SA_NABVCColLine@@ABVCMatrix@@AAVCColModel@@AAVCColPoint@@AAM_N5@Z@4IA,4,00
+9659f8,src/Game/Collision/Collision.cpp,?$S19@?1??ProcessLineOfSight@CCollision@@SA_NABVCColLine@@ABVCMatrix@@AAVCColModel@@AAVCColPoint@@AAM_N5@Z@4IA,4,00
 9659fc,src/Game/Collision/Collision.cpp,?TempStoredPoly@?3??ProcessVerticalLine@CCollision@@SA_NABVCColLine@@ABVCMatrix@@AAVCColModel@@AAVCColPoint@@AAM_N5PAVCStoredCollPoly@@@Z@4V7@A,44,00
-965a28,src/Game/Collision/Collision.cpp,?$S19@?3??ProcessVerticalLine@CCollision@@SA_NABVCColLine@@ABVCMatrix@@AAVCColModel@@AAVCColPoint@@AAM_N5PAVCStoredCollPoly@@@Z@4IA,8,00
+965a28,src/Game/Collision/Collision.cpp,?$S21@?3??ProcessVerticalLine@CCollision@@SA_NABVCColLine@@ABVCMatrix@@AAVCColModel@@AAVCColPoint@@AAM_N5PAVCStoredCollPoly@@@Z@4IA,8,00
 965a30,src/Game/Collision/Collision.cpp,?aBoxIndicesA@?1??ProcessColModels@CCollision@@SAHABVCMatrix@@AAVCColModel@@01PAVCColPoint@@2PAM_N@Z@4PAHA,256,00
 965b30,src/Game/Collision/Collision.cpp,?aTriangleIndicesA@?1??ProcessColModels@CCollision@@SAHABVCMatrix@@AAVCColModel@@01PAVCColPoint@@2PAM_N@Z@4PAHA,2400,00
 966490,src/Game/Collision/Collision.cpp,?aLineIndicesA@?1??ProcessColModels@CCollision@@SAHABVCMatrix@@AAVCColModel@@01PAVCColPoint@@2PAM_N@Z@4PAHA,64,00
