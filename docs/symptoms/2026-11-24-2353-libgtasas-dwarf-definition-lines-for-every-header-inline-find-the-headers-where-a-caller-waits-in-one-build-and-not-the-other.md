@@ -74,3 +74,34 @@ Judge a header move only after reordering every unit it changes, as ord6 found f
 
 LinkList.h, Route.h, pathfind.h, PedIntelligence.h, Entity.h and Placeable.h's code had flagged pairs too, but they
 were across classes or waited both ways, so nothing changed there.
+
+**Audited (aud56, on 63e59f452, no PR).** `dwdefs.py` and `flips.py` match by name. aud56 re-derived every row
+above by DIE offset instead (its `dwpos.py DUMP REGEX` follows each definition DIE's `DW_AT_specification` back to
+its declaration DIE; `~/.cache/gtasa-pc/fm/aud56/kit/`), and all five moves match libGTASA's DWARF. The judgment
+calls hold up:
+
+- **AnimManager.h is a correction, not only a payment.** libGTASA's DWARF declares `GetAnimBlendAssoc` at 150, and its
+  definition DIEs, in 15 compile units, have no line of their own: a body in the class. Ours had it after the class
+  because the commit for #679 (4a66a4f6c) copied Android's text (Android's AnimManager.h declares it at its line 109 and
+  defines it after the class at 136). That's Android's own layout, not one copied from ours. So the -2 that pays for the
+  other moves comes from a header the DWARF backs, and it doesn't steer anything.
+- **Pool.h's accessors-first is the cheapest layout with the DWARF's waits.** The DWARF's literal layout puts about
+  15 bodies after the class (the constructors at 107 and 126 too, which the "197-424" of the table above and of
+  Pool.h:20 leaves out), at 1 plus the parameters each: roughly 30 symbols in every Pool.h reader, for the same
+  waits. Android's Pool.h doesn't help, as it has PC's old layout.
+- **ModelInfo.h's BaseModelInfo.h at the top is a fair inference.** The DWARF's in-class GetColModel(int) and
+  GetBoundingBox(int) need `CBaseModelInfo` complete before the class ends. Android includes it after the class
+  (its own layout, which follows from its after-class bodies), so the original had it ahead of the class somehow, and
+  the include at the top is the simplest readable way.
+- **TaskPolice.cpp's 2 to 3 is the cost of a correct ModelInfo.h.** `CTaskComplexPolicePursuit::CreateSubTask` waits
+  on the in-class `GetColModel(int)`, which the original's text calls there: libGTASA inlines it at its
+  TaskPolice.cpp:1311. No definition order gets under 3. ordr's #4113 got it back to 2 by writing the inline's body
+  out at the call
+  ([11-25-0139 (written out)](2026-11-25-0139-a-caller-held-by-a-waiting-in-class-inline-comes-out-in-place-when-the-inlines-body-is-written-out-at-the-call.md)).
+
+**Re-checked after #4110 (ordr, #4113).** ordr regenerated the comparison on main 63e59f452 and matched it against
+the held functions of all 82 units with anything out of place. Every flip left is a name collision across classes,
+so no header move pays: PedIntelligence.h's GetTaskSecondaryDuck, Say and Attack call CTaskManager's
+GetTaskSecondary, not CPedIntelligence's; TaskBasic.h's `Contains` makes virtual GetTaskType calls; LinkList.h's
+`CLink::Insert` against `CLinkList::Insert`; Route.h, PtrList.h, CustomBuildingRenderer.h and pathfind.h likewise; and
+Placeable.h's GetRoll calls the matrix's GetRight and Magnitude2D, which the precompiled header has anyway.

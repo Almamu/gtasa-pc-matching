@@ -52,7 +52,9 @@ ordc measured the same rooms with #4111 in too, on #4112's head d15584bb6:
 
 After #4110, the edges are the same as after #4098 except carctrl's: ControllerConfig and TaskAttack have no upward
 room, and Stats and EventHandler none downward. Next come PedGroup with 2 downward, AEPoliceScanner with 3 each way
-and Camera with 3 upward.
+and Camera with 3 upward. ordr's #4113 (TaskGangs.cpp, batextur.c and TaskPolice.cpp) and aud57's #4115 (Camera.cpp)
+left every room in the last column as it was, batextur's -9..+3 included, by their own crX cwprobe `--full` (on
+805b4be0c, and on 53b90442b with #4113 in): every fragile function still at 0.
 
 After #4098, the one-sided edges are different. carctrl, ControllerConfig and TaskAttack have no upward room, and
 Stats and EventHandler none downward. Camera has 3 upward with gHCM at 16 of 51a740's 7..19, and every other unit has

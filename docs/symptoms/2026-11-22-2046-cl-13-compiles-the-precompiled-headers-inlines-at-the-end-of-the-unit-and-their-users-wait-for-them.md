@@ -57,3 +57,10 @@ function can't be put in place by any definition order, and only the precompiled
 setting that moves the count-fragile functions (2026-11-20-0421). To find which headers the original had in it, run
 `reorder.py --dry-run` under `GTASA_PCH_FILE` with the candidate list on the units that came out worse, and compare the
 best each list allows, rather than the counts above.
+
+**Since (pchm, #3750, on dd502c04c):** after the reorders, an empty precompiled header still puts 17 units in the
+original's order or within 2 of it (Matrix.cpp 12 to 2, the AnimBlend*.cpp files, credits.cpp, font.cpp, TxdLoad.cpp,
+handy.cpp, Quaternion.cpp and more), with the same bytes and their `.bss` kept, and `link7.py --compare` goes from
+206 to 168. 59 units get worse, so it would be a per-unit setting, not a global one: the unit list, the compile lines
+and the `.bss` check are in
+[11-25-0139 (empty header)](2026-11-25-0139-seventeen-units-come-out-in-the-originals-order-only-with-yu-of-an-empty-precompiled-header-so-they-look-built-outside-the-games-header.md).

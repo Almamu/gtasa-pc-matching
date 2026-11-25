@@ -64,7 +64,22 @@ to 281 of 11810 in 93 objects by defining CPlaceable::SetOrientation where libGT
 ([11-24-2250 (DWARF lines)](2026-11-24-2250-libgtasas-specification-dies-give-each-header-inlines-definition-line-so-an-in-class-body-the-dwarf-has-after-the-class-shows-which-inlines-waited-in-the-original.md)).
 ordf's include orders in carctrl.cpp and AEPedSpeechAudioEntity.cpp (#4108) took it to 278. ordw's five header moves
 toward libGTASA's DWARF definition lines, with reorder.py on the units they change (#4110), took it to 215 of 11810 in
-83 objects, and ordc's Camera.cpp order (#4112, 29 to 20) to 206.
+83 objects, and ordc's Camera.cpp order (#4112, 29 to 20) to 206. ordr's fresh reorder.py search (#4113: TaskGangs.cpp
+3 to 1, batextur.c 3 to 2, and TaskPolice.cpp 3 to 2 by writing an inline out at its call,
+[11-25-0139 (written out)](2026-11-25-0139-a-caller-held-by-a-waiting-in-class-inline-comes-out-in-place-when-the-inlines-body-is-written-out-at-the-call.md))
+took it to 202, and aud57's Camera.cpp fix (#4115, 20 to 16) to 198 of 11810. So #3750's count has gone 278, 215,
+206, 202, 198 over #4108 to #4115.
+
+**The definition-order search is used up after #4110** (ordr): two full passes of reorder.py over the 82 units with
+anything out of place, with and without ordf's statics constraint, two rounds each and Android's order as a candidate,
+gained 3 functions (TaskGangs.cpp's and batextur.c's). What's left waits on inlines, mostly precompiled ones. pchm found
+17 units whose waits go with `/Yu` of an empty precompiled header, 206 to 168 if build.py had a per-unit setting
+([11-25-0139 (empty header)](2026-11-25-0139-seventeen-units-come-out-in-the-originals-order-only-with-yu-of-an-empty-precompiled-header-so-they-look-built-outside-the-games-header.md)).
+
+**Not every function is in Android's order** (aud57, #4115): Android's Camera.cpp defines `CIdleCam::Process` above
+the `CIdleCam::Run` it calls, and the original has it far below, so Android's order made it and its caller
+Process_FollowPed_SA wait a pass
+([11-25-0139 (callee below)](2026-11-25-0139-androids-order-can-define-a-function-above-a-same-file-callee-the-original-had-it-below-so-check-each-android-order-move-for-that-before-blaming-a-header-inline.md)).
 
 **Try:** for a held function that calls nothing that waits, list Android's definitions with each one's PC address. If
 the original's order is Android's in passes, define the file in Android's order (reorder.py tries it) and look for
