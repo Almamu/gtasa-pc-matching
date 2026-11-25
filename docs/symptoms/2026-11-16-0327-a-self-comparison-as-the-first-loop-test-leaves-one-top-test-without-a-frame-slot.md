@@ -24,3 +24,16 @@ code here.
 **Also seen:** stores through `RwFrameGetMatrix(pFrame)->pos.x` written out each time fold every offset into
 `[frame + k]`, where a `RwMatrix *pMatrix` local is worked out with `add eax, 10h` once the first stores are done
 (45f380, 10 masked lines).
+
+**Why the flag moves the frame and the self-comparison doesn't (cfb, 2026-11-25, #4129).** A register parameter's
+home slot is live through the loop that holds its first IL reference
+([11-25-1407](2026-11-25-1407-a-register-parameters-home-slot-is-live-through-the-loop-that-holds-its-first-il-reference.md)).
+Once the guard copy of `!bDone` is folded, pAddress's first reference is the 8 test inside the loop, so its slot is
+live round the loop (not the whole function) and can't be shared. A folded test that reads through pAddress leaves a
+reference in the guard, and so does any read of pAddress before the loop: a used `bool bFinished` flag with
+`uint8 *pPacket = &pAddress->field_4[pAddress->field_0];` before the loop gets the original's frame (`4ch`). That form
+is still off for another reason: turning case 0's `return true` into the flag's `break` leaves the loop two exits
+instead of three, which cools case 17's Extract site out of line (1031 bytes,
+[11-25-1407](2026-11-25-1407-a-loops-exit-flow-is-split-evenly-over-its-exits-so-a-return-in-the-body-makes-it-hotter-than-a-flag-and-break.md)).
+cfb also found that a `for` whose increment only recomputes the test's value (`for (pk = ...; *pk != 8; pk = ...)`)
+is rotated like the `while`, as the increment merges into the latch; so is a comma head or `while (*(pk = ...) != 8)`.

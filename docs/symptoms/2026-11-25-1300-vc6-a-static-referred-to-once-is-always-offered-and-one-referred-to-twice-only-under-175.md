@@ -32,10 +32,19 @@ Seen in:
   cache, as d3d9device.c clears its own, the four plain statics are 97, 97, 21 (free) and 55, leaving Open's budget at
   1295 where its sixteen RwD3D9SetRenderState expansions need 1287 to 1291 (a 76-node callee is expanded while the
   budget is 76 or more). Each `return TRUE;` costs 3 (2 + the constant), so as RwBool functions they're 100, 100, 24
-  and 58 and Open's budget is 1290: same bytes. A closing `return;` costs 1 (1292, one expansion too many).
+  and 58 and Open's budget is 1290: same bytes. A closing `return;` costs 1 (1292, one expansion too many). Those
+  returns are read by no caller and d3d9device.c's out-of-line D3D9ClearCacheShaders/Matrix are void, so they only
+  steer the budget; other mixes fit too (only two returning TRUE, Open's test bare: same bytes, aud58). The split and
+  its returns stay FAKEMATCH #2167.
 
 An expanded body isn't quite its statements written out, which is how the bytes can still show that a function was
 there: its labels are numbered when the caller is compiled, its call refers to the arguments right to left
 (docs/symptoms/2026-11-24-1430), an expression argument becomes a `$T` parameter, and the callee-saved registers only
 the copy uses are pushed at the copy's entry and popped at its exits, after the caller's early returns (in a test
 written out in a block of its own, they're pushed in the prologue).
+
+A late push alone doesn't show a function, though: VC6 also pushes written-out code's callee-saved registers after an
+early return. A loop written after `if (k == 0) return -1;`, in a block or not, pushes ebp and esi after the return
+exactly as the same loop as a once-called static does, and _rwD3D9DecompressDXT1 with DecodeColorBlockDXT1 written out
+still pushes ebx, ebp and edi after its `yblocks` test (aud58, 2026-11-25). Only the labels, the argument order, the
+`$T` parameters and the frame regions tell an expanded copy from text.

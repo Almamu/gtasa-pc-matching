@@ -1375,8 +1375,9 @@ both sides ([11-13-1249](symptoms/2026-11-13-1249-vc6-a-call-the-original-makes-
   and once more in the callee. Two callers that share a start and expand fewer calls than ours had that start as a
   function of their own ([11-13-0717](symptoms/2026-11-13-0717-vc6-two-callers-that-share-a-start-and-inline-fewer-calls-have-it-as-a-function.md)).
   A static referred to more than once is offered only under 175, so a shared start that size is several plain statics
-  (or one `__inline`): d3d9rendst.c's is four, one per cache, whose sizes give the budget exactly (#2167,
-  [11-25-1300](symptoms/2026-11-25-1300-vc6-a-static-referred-to-once-is-always-offered-and-one-referred-to-twice-only-under-175.md)).
+  (or one `__inline`): d3d9rendst.c's is four, one per cache, whose sizes give the budget exactly. How many there were
+  and what they return is chosen by the budget, so it stays FAKEMATCH #2167 (unread `return TRUE;`s, 3 each; other
+  mixes fit too) ([11-25-1300](symptoms/2026-11-25-1300-vc6-a-static-referred-to-once-is-always-offered-and-one-referred-to-twice-only-under-175.md)).
 - An SDK macro written out by hand is smaller than the macro with its block locals: write Android's macro
   ([11-13-1230](symptoms/2026-11-13-1230-vc6-a-hand-expanded-sdk-macro-is-smaller-than-the-macro-and-moves-the-inline-budget.md)). `return (x);` (RWRETURN's expansion) is one more than `return x;` and copies a float through
   the FPU ([11-13-2130](symptoms/2026-11-13-2130-vc6-a-bracketed-float-return-copies-through-the-fpu.md)); each extra comparison is 2, so `NULL != p` and `p` differ
@@ -2570,6 +2571,9 @@ guessed (cl 13, read in C1XX.DLL and C2.DLL and checked with hooks that log ever
   with no code change: in 436540 95 dead statements took the seed past the wrap and gave the original's order, which
   says the original had about 62 fewer temporaries ahead of the line, mod 1024. A measurement, not a form
   ([11-15-2109](symptoms/2026-11-15-2109-a-dead-flag-block-adds-no-code-but-still-numbers-c2s-late-temporaries.md)).
+  Only a flag that is a variable does it: an `if (0)` or `const bool` block is gone before value numbering and moves
+  no `tv`, though it still numbers the locals and split members it reads
+  ([11-25-1407](symptoms/2026-11-25-1407-a-code-less-tests-spelling-class-decides-which-c2-passes-it-reaches-a-literal-a-known-variable-or-a-threaded-repeat.md)).
 - **A draft's temporary count comes from its own reads**: header members ahead of a draft don't move its code for
   723750, and 430050's "three symbols short" was `TestColPoint.m_vecPosition.z` read directly where the draft called
   `GetPosition().z` (9 masked to 1). The `/FI` "nothing moves" measurement behind it was made before #2572 fixed the
@@ -3851,6 +3855,15 @@ General.h, Pad.h or handy.h included as well; 30 unused inline functions given t
 place, the units Timer.h out gives, with no `.bss` symbol moved
 ([symptom](symptoms/2026-11-23-0222-a-precompiled-inline-reaches-the-back-end-once-the-unit-has-compiled-as-much-as-comes-before-it-in-the-header.md)).
 So for a function held back by a precompiled inline, look for what the original's unit had ahead of it, not at the list.
+
+**What "caught up" means, exactly** (pch5, #3750, journal 2026-11-25-1530-pch5-*): the `.pch` is the `/Yc` compile's
+`ex` file, so each header inline has the offset it had there, behind a 0x438-byte reserve. C2 compares that offset with
+the caller's own offset in the `/Yu` unit's `ex`, which has no reserve. The caller is compiled in place only if every
+precompiled inline it inlines starts below it. Otherwise, under `/O2`, it goes to the end of the unit, not to where the
+inline becomes ready (that point is what `/Od` shows). Text above event.cpp's `#pragma hdrstop`, pragmas around the
+header and the creator's own options don't move any offset. Only the list's content and order do. Scratch `waits.py`
+gives each held function's deficit (the inline's offset less its own). pchm's 17 units are short by 0.2 to 42 KB
+([symptom](symptoms/2026-11-25-1428-a-precompiled-inline-holds-its-caller-when-its-offset-in-the-creators-il-is-past-the-callers-offset-in-the-units.md)).
 
 **The list's order is the other lever** (ord2, journal 2026-11-24-*-ord2-*). The `.bss` says which headers were in
 it, not in what order, and the order decides how much IL is ahead of each inline. Measured by precompiling one header at

@@ -440,12 +440,17 @@ RwD3D9SetSurfaceProperties(const RwSurfaceProperties *surfaceProps, const RwRGBA
 /* The caches' clearing, which _rwD3D9RenderStateOpen and _rwD3D9RenderStateReset both start with, one function per
    cache, as d3d9device.c clears its own (D3D9ClearCacheShaders, D3D9ClearCacheMatrix). VC6 expands all four into both
    callers, so the SDK object has no copy of them: real names unknown, named after d3d9device.c's (was inlined_7fcac0,
-   one __inline function, FAKEMATCH #2167). Each returns TRUE, as this file's other statics (the render state setters)
-   do. As plain statics under 175 they're offered for expansion at each call, and their sizes are what leaves Open the
-   original's sixteen RwD3D9SetRenderState expansions: 100, 100, 24 (40 or less, so free) and 58, which take Open's
-   budget from 1548 to 1290, inside the 1287 to 1291 the original's verdicts need (each RwD3D9SetRenderState is 76).
-   The same split returning nothing is 1295 (1292 with a closing `return;`), one expansion too many (vch, 2026-11-25;
-   docs/journal/2026-11-18-2151) */
+   one __inline function). As plain statics under 175 they're offered for expansion at each call, and their sizes are
+   what leaves Open the original's sixteen RwD3D9SetRenderState expansions: 100, 100, 24 (40 or less, so free) and 58,
+   which take Open's budget from 1548 to 1290, inside the 1287 to 1291 the original's verdicts need (each
+   RwD3D9SetRenderState is 76). The same split returning nothing is 1295 (1292 with a closing `return;`), one expansion
+   too many (vch, 2026-11-25; docs/journal/2026-11-18-2151).
+   FAKEMATCH (#2167): how many functions the start was and what they return are chosen by that budget, not read from
+   the original. The bytes show no boundary between the four (Open schedules them together, sharing ebx = -1 and
+   edx = 0), and libGTASA has no D3D9 driver. The `return TRUE;`s are there only for their 3 nodes each: no caller
+   reads them, and d3d9device.c's D3D9ClearCacheShaders (7f6b00) and D3D9ClearCacheMatrix (7f6b40), which the SDK
+   object keeps, are void. Other mixes fit the same budget, e.g. only the render and texture stage states returning
+   TRUE with Open's test bare (whole file 0 failed, aud58, 2026-11-25) */
 static RwBool
 D3D9ClearCacheRenderStates(void)
 {
