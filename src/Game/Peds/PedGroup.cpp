@@ -12,9 +12,11 @@
 // below stand in
 #include "../Event/Events.h"
 #include "PedGroup.h"
-// TaskBasic.h right after PedGroup.h, where Android's file has it after taskallocator.h: with #4061's header bodies
-// and declarations (cmk, cmk2) that keeps AllocateDefaultTasks' (5f8180) CTaskComplexSequence constructor in its
-// window (after Events.h, General.h, player.h, Camera.h, ModelInfo.h or fxSystem.h keeps it too)
+// fxSystem.h and TaskBasic.h right after PedGroup.h, where Android's file has them after population.h and
+// taskallocator.h: with #4061's header bodies and declarations (cmk, cmk2, hdr) that keeps AllocateDefaultTasks'
+// (5f8180) CTaskComplexSequence constructor in its window (hdr: of the includes moved up to just ahead of TaskBasic.h,
+// only fxSystem.h and TaskCarAccessories.h keep it; of TaskBasic.h's own places, only the file's last)
+#include "../Effects/fxSystem.h"
 #include "../Task/TaskBasic.h"
 #include "../Core/General.h"
 #include "../Core/player.h"
@@ -22,7 +24,6 @@
 #include "../ModelInfo/ModelInfo.h"
 #include "pedplacement.h"
 #include "population.h"
-#include "../Effects/fxSystem.h"
 #include "../Control/script.h"
 #include "../Event/EventTypes.h"
 #include "../EventHandler/EventHandler.h"
