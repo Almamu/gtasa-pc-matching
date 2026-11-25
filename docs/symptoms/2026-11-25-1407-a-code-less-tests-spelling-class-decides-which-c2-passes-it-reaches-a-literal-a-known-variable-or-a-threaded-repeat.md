@@ -43,10 +43,11 @@ logging C2, no PR; scratch tests `~/.cache/gtasa-pc/fm/cfa/t/l1.cpp` to `l7.cpp`
 So the least a site needs, by mechanism: a call kept out of line needs a raw-IL branch dominating it (any class, but a
 class-V spelling may move the layout too, so class L is the safe probe); split members' or locals' numbers need one IL
 reference before the point (any class, `if (0)` included); late temporaries (`tv` ranks, 1024 wraps) need the body to
-reach value numbering (class V only); a layout needs an edge that survives the relink (class V or T). Find the mechanism
-with the class swap ([11-25-1407](2026-11-25-1407-swap-only-a-code-less-tests-class-to-find-which-pass-it-steers.md)),
-then ask whether live code with no instruction can give that event. At these six it can't, so cfa proved them blocked
-(numbers posted on each issue):
+reach value numbering (class V only, or live code C2 merges); a layout needs an edge that survives the relink (class V
+or T). Find the mechanism with the class swap
+([11-25-1407](2026-11-25-1407-swap-only-a-code-less-tests-class-to-find-which-pass-it-steers.md)), then ask whether live
+code with no instruction can give that event. At these six it can't, so cfa proved them blocked (numbers posted on each
+issue):
 
 - **#3175**, CRoadBlocks::GenerateRoadBlocks (4629e0, roadblocks.cpp:866), layout. The batch has to be finished in the
   depth-first walk before the store, and the walk takes a jcc's target first. The first real test
@@ -82,7 +83,10 @@ then ask whether live code with no instruction can give that event. At these six
   the no-block bytes (15 at +5b). The Bank/NumSounds address is `tv301 (slot * 0x12d4) + tv303 (m_pBankSlotData)`
   without the block and `tv1022 + tv1024` with it. A temporary ranks `(n * 64) mod 65536`, so the slot goes first only
   once the base's number wraps past a multiple of 1024: the slot at 1022 or 1023 mod 1024, which is 721 or 722 more
-  late temporaries ahead of the address. That's a count, not a form; a bracket or a named float gives about 1 each.
+  late temporaries ahead of the address. That's a count, not a form; a bracket or a named float gives about 1 each,
+  and an expression written again that C2 merges moves late numbers by whole pools (32) with no code, which can't
+  give the residue mod 32 this needs (esc, #4136, and mrl,
+  [11-25-1543](2026-11-25-1543-an-expression-written-twice-that-c2-merges-adds-early-temporaries-and-leaves-no-code-so-it-moves-every-late-number-by-whole-pools-only.md)).
   The other way, the base value-numbered before the slot, needs an earlier statement that loads m_pBankSlotData alone,
   and the PC-only function has none. Measured: a `tBankSlot *` local for m_pBankSlotData before the loop (276 bytes
   from +0), at the loop's top (261, 0x12f), and a per-slot pointer at every access (202, 0x12e). The dead store at

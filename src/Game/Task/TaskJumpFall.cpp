@@ -193,42 +193,6 @@ RwV3d JETPACK_ROT_AXIS = {0.0f, 1.0f, 0.0f};
 static TweakFloat JETPACK_HEIGHT_LIMIT_ABOVE_GROUND = 100.0f;
 static TweakFloat JETPACK_LIMIT_Z_VEC = 0.75f;
 
-CTask *CTaskComplexStuckInAir::CreateSubTask(const int iSubTaskType, CPed *pPed)
-{
-    CTask *pSubTask = NULL;
-    switch (iSubTaskType)
-    {
-    case CTaskTypes::TASK_SIMPLE_STAND_STILL:
-        pPed->SetIsStanding(true);
-        pSubTask = new CTaskSimpleStandStill(5000, false, false, 8.0f);
-        break;
-    case CTaskTypes::TASK_COMPLEX_FALL_AND_GET_UP:
-        pPed->GetPedIntelligence()->ClearPedStuckInAir();
-        pSubTask = new CTaskComplexFallAndGetUp(ANIM_STD_HIGHIMPACT_BACK, ANIM_STD_PED, 1000);
-        break;
-    case CTaskTypes::TASK_COMPLEX_JUMP:
-        pPed->SetIsStanding(true);
-        pPed->GetPedIntelligence()->ClearPedStuckInAir();
-        pSubTask = new CTaskComplexJump(CTaskComplexJump::CLIMB_DISABLE);
-        break;
-    case CTaskTypes::TASK_COMPLEX_FLEE_POINT:
-    {
-        pPed->SetIsStanding(true);
-        CVector vecFleePos = pPed->GetPosition() - 0.5f * pPed->GetMatrix().GetForward();
-        if (CGeneral::GetRandomNumber() & 1)
-            vecFleePos += 0.5f * pPed->GetMatrix().GetRight();
-        else
-            vecFleePos -= 0.5f * pPed->GetMatrix().GetRight();
-        pSubTask = new CTaskComplexFleePoint(vecFleePos, false, 5.0f, 10000);
-        break;
-    }
-    case CTaskTypes::TASK_FINISHED:  // PC's
-        pSubTask = NULL;
-        break;
-    }
-    return pSubTask;
-}
-
 CTaskSimpleGetUp::CTaskSimpleGetUp()
     : CTaskSimple(),
       m_bHasPedGotUp(false),
@@ -3542,6 +3506,42 @@ CTaskComplexStuckInAir::CTaskComplexStuckInAir()
 
 CTaskComplexStuckInAir::~CTaskComplexStuckInAir()
 {
+}
+
+CTask *CTaskComplexStuckInAir::CreateSubTask(const int iSubTaskType, CPed *pPed)
+{
+    CTask *pSubTask = NULL;
+    switch (iSubTaskType)
+    {
+    case CTaskTypes::TASK_SIMPLE_STAND_STILL:
+        pPed->SetIsStanding(true);
+        pSubTask = new CTaskSimpleStandStill(5000, false, false, 8.0f);
+        break;
+    case CTaskTypes::TASK_COMPLEX_FALL_AND_GET_UP:
+        pPed->GetPedIntelligence()->ClearPedStuckInAir();
+        pSubTask = new CTaskComplexFallAndGetUp(ANIM_STD_HIGHIMPACT_BACK, ANIM_STD_PED, 1000);
+        break;
+    case CTaskTypes::TASK_COMPLEX_JUMP:
+        pPed->SetIsStanding(true);
+        pPed->GetPedIntelligence()->ClearPedStuckInAir();
+        pSubTask = new CTaskComplexJump(CTaskComplexJump::CLIMB_DISABLE);
+        break;
+    case CTaskTypes::TASK_COMPLEX_FLEE_POINT:
+    {
+        pPed->SetIsStanding(true);
+        CVector vecFleePos = pPed->GetPosition() - 0.5f * pPed->GetMatrix().GetForward();
+        if (CGeneral::GetRandomNumber() & 1)
+            vecFleePos += 0.5f * pPed->GetMatrix().GetRight();
+        else
+            vecFleePos -= 0.5f * pPed->GetMatrix().GetRight();
+        pSubTask = new CTaskComplexFleePoint(vecFleePos, false, 5.0f, 10000);
+        break;
+    }
+    case CTaskTypes::TASK_FINISHED:  // PC's
+        pSubTask = NULL;
+        break;
+    }
+    return pSubTask;
 }
 
 // the cases in the original's order (the line table): stand still, jump, then the fall and the flee

@@ -14,7 +14,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6c4640,src/Game/Vehicles/Heli.cpp,?nullsub_428@@YAXXZ,matching,16,90,,,,
 6c4650,src/Game/Vehicles/Heli.cpp,?Pre_SearchLightCone@CHeli@@SAXXZ,matching,144,90,,,,
 6c46e0,src/Game/Vehicles/Heli.cpp,?Post_SearchLightCone@CHeli@@SAXXZ,matching,112,90,,,,
-6c4750,src/Game/Vehicles/Heli.cpp,?SpecialHeliPreRender@CHeli@@QAEXXZ,matching,16,90,,,,
+6c4750,src/Game/Vehicles/Heli.cpp,?SpecialHeliPreRender@CHeli@@SAXXZ,matching,16,90,,,,
 6c4760,src/Game/Vehicles/Heli.cpp,?FindSwatPositionRelativeToHeli@CHeli@@QAE?AVCVector@@H@Z,matching,160,90,,,,
 6c4800,src/Game/Vehicles/Heli.cpp,?SwitchPoliceHelis@CHeli@@SAX_N@Z,matching,16,90,,,,
 6c4810,src/Game/Vehicles/Heli.cpp,??_GCHeli@@UAEPAXI@Z,matching,32,90,,,,

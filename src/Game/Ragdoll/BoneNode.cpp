@@ -5,13 +5,6 @@
 #include <rtslerp.h>
 #include <math.h>
 
-// FAKEMATCH (#4061): a variant of Maths.h's DEGTORAD (Android's BoneNode.cpp has one of its own, with another body):
-// its bracket round the product keeps cl from folding the 1/180 into tx's 0.5f, and EulerToQuat (6171f0) needs that
-// bracket and the call sites' (four levels in all: with Maths.h's body it's 218 bytes off, and written out with fewer
-// brackets 8 to 14)
-#undef DEGTORAD
-#define DEGTORAD(x) (((x) * PI) / 180.0f)
-
 BoneNode_c::BoneNode_c()
 {
 }
@@ -308,8 +301,11 @@ void BoneNode_c::QuatToEuler(RtQuat *quat, RwV3d *euler)
     }
 }
 
-// Android's form, written into quat and divided by the magnitude. The parentheses round each DEGTORAD give the
-// original's x87 order further down (where `quat` is loaded into eax before the magnitude sum's z term)
+// Android's form, written into quat and divided by the magnitude. The degrees are converted to radians written out,
+// as QuatToEuler converts back: with Maths.h's DEGTORAD, `(x) * PI / 180.0f`, cl folds the 1/180 into tx's 0.5f (218
+// bytes off). The products in the quaternion terms are bracketed: each float bracket pair is a scheduler node, and these
+// give the original's x87 order further down (where `quat` is loaded into eax before the magnitude sum's z term; 22 bytes
+// off without them)
 void BoneNode_c::EulerToQuat(RwV3d *euler, RtQuat *quat)
 {
     float rx, ry, rz;
@@ -319,9 +315,9 @@ void BoneNode_c::EulerToQuat(RwV3d *euler, RtQuat *quat)
     float cc, cs, sc, ss;
     float magnitude;
 
-    rx = (DEGTORAD(euler->x));
-    ry = (DEGTORAD(euler->y));
-    rz = (DEGTORAD(euler->z));
+    rx = (euler->x * PI) / 180.0f;
+    ry = (euler->y * PI) / 180.0f;
+    rz = (euler->z * PI) / 180.0f;
 
     tx = rx * 0.5f;
     ty = ry * 0.5f;
@@ -339,10 +335,10 @@ void BoneNode_c::EulerToQuat(RwV3d *euler, RtQuat *quat)
     sc = cz * sx;
     ss = sx * sz;
 
-    quat->imag.x = cy * sc - sy * cs;
-    quat->imag.y = cc * sy + cy * ss;
-    quat->imag.z = cy * cs - sy * sc;
-    quat->real = cy * cc + sy * ss;
+    quat->imag.x = (cy * sc) - (sy * cs);
+    quat->imag.y = (cc * sy) + (cy * ss);
+    quat->imag.z = (cy * cs) - (sy * sc);
+    quat->real = (cy * cc) + (sy * ss);
 
     magnitude = quat->imag.x * quat->imag.x + quat->imag.y * quat->imag.y + quat->imag.z * quat->imag.z +
                 quat->real * quat->real;

@@ -99,5 +99,6 @@ public:
     static CHeli *GenerateHeli(CPed *pTargetPed, bool bNewsHeli);
     static bool TestSniperCollision(CVector *pStartCoors, CVector *pEndCoors);
     static void SwitchPoliceHelis(bool bSwitch);
-    void SpecialHeliPreRender();  // only the label says so: Android has no such function
+    // Android has no such function, only PC's label names it. Static: CRenderer::PreRender calls it with nothing in ecx
+    static void SpecialHeliPreRender();
 };
