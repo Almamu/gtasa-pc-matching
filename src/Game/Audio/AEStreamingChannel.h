@@ -61,8 +61,13 @@ public:
     long UpdatePlayTime();
     virtual Bool8 IsSoundPlaying();
     void Stop(bool bUpdateState);
-    virtual void Stop();
-    virtual void SynchPlayback();
+    virtual void Stop()
+    {
+        Stop(true);
+    }
+    virtual void SynchPlayback()
+    {
+    }
     int GetActiveTrackID();
     int GetPlayingTrackID();
     void SetBassEQ(Int8 mode, float fScalingFactor);

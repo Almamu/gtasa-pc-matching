@@ -52,9 +52,12 @@
 #include "../RwStuff/handy.h"
 #include <rphanim.h>
 
-// in the reverse of the original's .bss order, as the precompiled header lays out the last defined first
-uint32 CEventScanner::m_sDeadPedWalkingTimer;
-float CPedAcquaintanceScanner::ms_fThresholdDotProduct;
+// The original's .bss (c0b030-c0b03c): m_pPedDecisionTypes first, which PedIntelligence.h's inline
+// GetDecisionMakerTypes touches first, then the two with a zero initialiser in definition order, Android's (its
+// PedIntelligence.cpp:1013 and 2398). Android defines them with no initialiser: class K, a zero initialiser the
+// original's .bss layout requires (maintainer, 2026-11-20 on #3296)
+float CPedAcquaintanceScanner::ms_fThresholdDotProduct = 0.0f;
+uint32 CEventScanner::m_sDeadPedWalkingTimer = 0;
 CDecisionMakerTypes *CDecisionMakerTypes::m_pPedDecisionTypes;
 
 // PC-only stubs with no name or use in any source (was FAKEMATCH #2922; closed as unimprovable, maintainer 2026-11-19)

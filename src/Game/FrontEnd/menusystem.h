@@ -79,6 +79,4 @@ private:
     static void InputStandardMenu(uint8 id);
     static void InputGridMenu(uint8 id);
     static void FillGridWithCarColours(uint8 id);
-    static uint8 FindCarColourFromGrid(uint8 id, uint8 col_id);
-    static bool IsCarColourInGrid(uint8 id, uint8 col_id);
 };

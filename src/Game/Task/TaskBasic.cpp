@@ -1391,11 +1391,6 @@ CTaskComplexWaitAtAttractor::CTaskComplexWaitAtAttractor(CPedAttractor *pAttract
 {
 }
 
-int CTaskComplexWaitAtAttractor::GetTaskType() const
-{
-    return CTaskTypes::TASK_COMPLEX_WAIT_AT_ATTRACTOR;
-}
-
 CTaskComplexWaitAtAttractor::~CTaskComplexWaitAtAttractor()
 {
 }
@@ -1419,11 +1414,6 @@ CTaskComplexUseAttractor::CTaskComplexUseAttractor(CPedAttractor *pAttractor)
     : CTaskComplex(),
       m_pAttractor(pAttractor)
 {
-}
-
-int CTaskComplexUseAttractor::GetTaskType() const
-{
-    return CTaskTypes::TASK_COMPLEX_USE_ATTRACTOR;
 }
 
 CTaskComplexUseAttractor::~CTaskComplexUseAttractor()
@@ -1900,11 +1890,6 @@ CTaskComplexUsePairedAttractor::CTaskComplexUsePairedAttractor(CPedAttractor *pP
 {
 }
 
-int CTaskComplexUsePairedAttractor::GetTaskType() const
-{
-    return CTaskTypes::TASK_COMPLEX_USE_PAIRED_ATTRACTOR;
-}
-
 CTaskComplexUsePairedAttractor::~CTaskComplexUsePairedAttractor()
 {
 }
@@ -1977,11 +1962,6 @@ CTaskComplexUseScriptedAttractor::CTaskComplexUseScriptedAttractor(const CPedAtt
     : CTaskComplex(),
       m_pPedAttractor(pPedAttractor)
 {
-}
-
-int CTaskComplexUseScriptedAttractor::GetTaskType() const
-{
-    return CTaskTypes::TASK_COMPLEX_USE_SCRIPTED_ATTRACTOR;
 }
 
 CTaskComplexUseScriptedAttractor::~CTaskComplexUseScriptedAttractor()
@@ -3244,26 +3224,6 @@ CTask *CTaskComplexUseScriptedBrain::ControlSubTask(CPed *pPed)
         return pTask->Clone();
     }
     return m_pSubTask;
-}
-
-CTask *CTaskComplexWaitAtAttractor::Clone() const
-{
-    return new CTaskComplexWaitAtAttractor(m_pAttractor, m_iSlot);
-}
-
-CTask *CTaskComplexUseAttractor::Clone() const
-{
-    return new CTaskComplexUseAttractor(m_pAttractor);
-}
-
-CTask *CTaskComplexUsePairedAttractor::Clone() const
-{
-    return new CTaskComplexUsePairedAttractor(m_pPedAttractor);
-}
-
-CTask *CTaskComplexUseScriptedAttractor::Clone() const
-{
-    return new CTaskComplexUseScriptedAttractor(m_pPedAttractor);
 }
 
 void CTaskSimpleDie::StartAnim(CPed *pPed)

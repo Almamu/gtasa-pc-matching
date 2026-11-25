@@ -30,7 +30,9 @@ class CHudColours
 public:
     CRGBA value[HUD_COLOUR_MAX_COLOURS];
     CHudColours();
-    ~CHudColours();
+    ~CHudColours()
+    {
+    }
     CRGBA GetRGBA(uint8 colour_id);
     CRGBA GetRGB(uint8 colour_id, uint8 alpha);
     UInt32 GetIntColour(uint8 colour_id);

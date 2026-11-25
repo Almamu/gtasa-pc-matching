@@ -193,17 +193,6 @@ static float gfFogRadius = 0.0f;
 // Maths.h's DEGTORAD: libGTASA's row 5839:28 puts the multiply and the divide in one column (and 5854:28 the divide of
 // Fog's negated angle) (was written out, `(...) * 3.1415927f / 180.0f`)
 
-// Android's is an inline that only clamps below; PC's is this, out of line (700be0)
-void CPostEffects::SpeedFXManualSpeedForThisFrame(float fSpeed)
-{
-    if (fSpeed < 0.0f)
-        m_fSpeedFXManualSpeedCurrentFrame = 0.0f;
-    else if (fSpeed > 1.0f)
-        m_fSpeedFXManualSpeedCurrentFrame = 1.0f;
-    else
-        m_fSpeedFXManualSpeedCurrentFrame = fSpeed;
-}
-
 // inlined into SetupBackBufferVertex, its one caller; its own copy (700c90) sits among the file's inline copies, so the
 // original probably defined it in the class
 RwRaster *CPostEffects::RasterCreatePostEffects(RwRect rect)

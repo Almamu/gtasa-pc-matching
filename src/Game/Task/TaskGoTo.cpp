@@ -3231,11 +3231,6 @@ CTaskComplexGoToAttractor::CTaskComplexGoToAttractor(CPedAttractor *pAttractor, 
 {
 }
 
-int CTaskComplexGoToAttractor::GetTaskType() const
-{
-    return CTaskTypes::TASK_COMPLEX_GO_TO_ATTRACTOR;
-}
-
 CTaskComplexGoToAttractor::~CTaskComplexGoToAttractor()
 {
 }
@@ -4009,12 +4004,6 @@ CTaskSimpleSlideToCoord::CTaskSimpleSlideToCoord(const CVector &vPos, const floa
 const float CTaskSimpleSlideToCoord::ms_fPosAccuracy = 0.05f;
 const float CTaskSimpleSlideToCoord::ms_fHeadingAccuracy = 0.1f;
 
-// inline in Android's
-int CTaskSimpleSlideToCoord::GetTaskType() const
-{
-    return CTaskTypes::TASK_SIMPLE_SLIDE_TO_COORD;
-}
-
 CTaskSimpleSlideToCoord::CTaskSimpleSlideToCoord(const CVector &vPos, const float fHeading, const float fSpeed,
                                                  const char *pAnimName, const char *pAnimGroupName, const int32 flags,
                                                  const float fBlendDelta, const bool bRunInSequence, const int iTime)
@@ -4042,16 +4031,6 @@ bool CTaskSimpleSlideToCoord::MakeAbortable(CPed *pPed, const int iPriority, con
         return b;
     }
     return true;
-}
-
-// inline in Android's
-CTask *CTaskSimpleSlideToCoord::Clone() const
-{
-    if (m_bRunningAnim)
-        return new CTaskSimpleSlideToCoord(m_vPos, m_fHeading, m_fSpeed, m_animName, m_animGroupName, m_flags,
-                                           m_fBlendDelta, m_bRunInSequence, m_iTime);
-    else
-        return new CTaskSimpleSlideToCoord(m_vPos, m_fHeading, m_fSpeed);
 }
 
 bool CTaskSimpleSlideToCoord::ProcessPed(CPed *pPed)
@@ -4523,12 +4502,6 @@ CTaskComplexInvestigateDisturbance::CTaskComplexInvestigateDisturbance(const CVe
         REGISTER_REFERENCE(m_pSourceEntity, &m_pSourceEntity);
 }
 
-// inline in Android's
-int CTaskComplexInvestigateDisturbance::GetTaskType() const
-{
-    return CTaskTypes::TASK_COMPLEX_INVESTIGATE_DISTURBANCE;
-}
-
 CTaskComplexInvestigateDisturbance::~CTaskComplexInvestigateDisturbance()
 {
     CLEAR_REFERENCE(m_pSourceEntity);
@@ -4630,18 +4603,6 @@ CTask *CTaskComplexInvestigateDisturbance::CreateFirstSubTask(CPed *pPed)
 CTask *CTaskComplexInvestigateDisturbance::ControlSubTask(CPed *pPed)
 {
     return m_pSubTask;
-}
-
-CTask *CTaskComplexGoToAttractor::Clone() const
-{
-    return new CTaskComplexGoToAttractor(m_pAttractor, m_vAttractPos, m_fAttractHeading, m_fAttractTime, m_iSlot,
-                                         m_iMoveState);
-}
-
-// inline in Android's
-CTask *CTaskComplexInvestigateDisturbance::Clone() const
-{
-    return new CTaskComplexInvestigateDisturbance(m_vTargetPos, m_pSourceEntity);
 }
 
 int CTaskComplexFollowNodeRouteShooting::ms_iShootTime = 6000;

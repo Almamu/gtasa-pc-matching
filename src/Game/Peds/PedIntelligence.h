@@ -623,8 +623,13 @@ private:
     CDecisionMaker m_defaultMissionPedGroupDecisionMaker;  // 0xe824
     static CDecisionMakerTypes *m_pPedDecisionTypes;
 public:
-    // Android's is inline; PC calls it out of line (004684f0, script.cpp's chunk)
-    static CDecisionMakerTypes *GetDecisionMakerTypes();
+    // inline in Android; PC calls an out-of-line copy (4684f0, among script.cpp's)
+    static CDecisionMakerTypes *GetDecisionMakerTypes()
+    {
+        if (!m_pPedDecisionTypes)
+            m_pPedDecisionTypes = new CDecisionMakerTypes;
+        return m_pPedDecisionTypes;
+    }
     ~CDecisionMakerTypes();
     void Init();
     void Flush();

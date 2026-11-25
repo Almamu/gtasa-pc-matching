@@ -3,12 +3,6 @@
 #include <string.h>
 #include "BugstarInterface.h"
 
-CBug::CBug()
-{
-    m_buff = NULL;
-    m_buff_size = 0;
-}
-
 void CBug::AppendData(void *data, unsigned int size)
 {
     char *tmp = new char[m_buff_size + size];

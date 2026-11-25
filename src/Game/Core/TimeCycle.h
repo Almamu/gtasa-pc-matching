@@ -74,7 +74,9 @@ public:
     uint16 m_nWaterFogAlpha;  // 0xa0
     float m_fDirectionalLightMultiplier;  // 0xa4
     float m_fLODMultiplier;  // 0xa8
-    CColourSet();
+    CColourSet()
+    {
+    }
     CColourSet(Int32 Time, Int32 Weather);
     void Interpolate(CColourSet *pSet1, CColourSet *pSet2, float Mult1, float Mult2, bool bSkipSky);
 };

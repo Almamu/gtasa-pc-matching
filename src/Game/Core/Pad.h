@@ -228,13 +228,14 @@ public:
     bool HornJustDown();
     // libGTASA DWARF: Pad.cpp:2633 (was GetHydraulicsJump, the label's name)
     Bool8 GetHydraulicJump();
-    bool UseBomb();
     Int16 GetHandBrake();
     Int16 GetBrake();
     Bool8 GetExitVehicle();
     bool ExitVehicleJustDown();
-    // out of line on PC, where Android's are inline: unreferenced copies between ~CPad and RightStickJustMoved
-    static void SetMapPadOneToPadTwo(bool OnOrOff);
+    static void SetMapPadOneToPadTwo(bool OnOrOff)
+    {
+        m_bMapPadOneToPadTwo = OnOrOff;
+    }
     static bool GetMapPadOneToPadTwo() { return m_bMapPadOneToPadTwo; }
     // GetDebugCamPCOn and the fifteen other body-less declarations this change adds below (GetLeftArrowJustUp,
     // GetRightArrowJustUp, RightShoulder1JustUp, ButtonCircleJustUp, ShockButtonL/RJustUp, ChatIndicatedJustUp/Down,
@@ -242,7 +243,10 @@ public:
     // GetFirstXButtonMouseButtonOn) are in libGTASA's DWARF (Pad.h:276-277, 451, 516, 547-566, 588-599) and Android's
     // Pad.h, and no unit of libGTASA defines them: they pay for the count-fragile units' header moves (#3499)
     static bool GetDebugCamPCOn();
-    static void SetDebugCamPC(bool OnOrOff);
+    static void SetDebugCamPC(bool OnOrOff)
+    {
+        m_bDebugCamPCOn = OnOrOff;
+    }
     bool RightStickJustMoved();
     // declared out of line in Android, and unreferenced on PC. StartButtonJustDown to LeftShoulder1JustUp, and
     // DPadLeftJustUp to ButtonTriangleJustUp below, are in libGTASA's DWARF (Pad.h:500-512, 525-543) and Android's

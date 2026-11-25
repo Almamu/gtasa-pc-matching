@@ -346,8 +346,14 @@ public:
         m_sStrikeColData.m_pSphereArray = NULL;
         m_sStrikeColModel.m_pColData = NULL;
     }
-    virtual CTask *Clone() const;
-    virtual int GetTaskType() const;
+    virtual CTask *Clone() const
+    {
+        return new CTaskSimpleFight(m_pTargetEntity, m_nLastCommand, m_nIdlePeriod);
+    }
+    virtual int GetTaskType() const
+    {
+        return CTaskTypes::TASK_SIMPLE_FIGHT;
+    }
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
     virtual bool ProcessPed(CPed *pPed);
     bool ControlFight(CEntity *pTargetEntity, int8 nCommand);
@@ -490,8 +496,14 @@ public:
     CTaskSimpleUseGun(CEntity *, CVector, int8, int16, bool8);
     virtual ~CTaskSimpleUseGun();
     void Reset(CPed *pPed, CEntity *pTargetEntity, CVector vecTarget, int8 nCommand, int16 nBurstLength);
-    virtual CTask *Clone() const;
-    virtual int GetTaskType() const;
+    virtual CTask *Clone() const
+    {
+        return new CTaskSimpleUseGun(m_pTargetEntity, m_vecCoords, m_nLastCommand, m_nBurstLength, m_bAimImmediate);
+    }
+    virtual int GetTaskType() const
+    {
+        return CTaskTypes::TASK_SIMPLE_USE_GUN;
+    }
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
     virtual bool ProcessPed(CPed *pPed);
     bool ControlGun(CPed *pPed, CEntity *pTargetEntity, int8 nCommand);

@@ -131,11 +131,6 @@ CTaskSimpleFight::CTaskSimpleFight(CEntity *pTargetEntity, int nCommand, uint32 
     m_nIdlePeriod = nIdlePeriod > 60000 ? 60000 : nIdlePeriod;
 }
 
-int CTaskSimpleFight::GetTaskType() const
-{
-    return CTaskTypes::TASK_SIMPLE_FIGHT;
-}
-
 CTaskSimpleFight::~CTaskSimpleFight()
 {
     if (m_pTargetEntity)
@@ -1604,11 +1599,6 @@ CTaskSimpleUseGun::CTaskSimpleUseGun(CEntity *pTargetEntity, CVector vecTarget, 
     m_armIkInUse = false;
     m_lookIkInUse = false;
     m_bAimImmediate = bAimImmediate;
-}
-
-int CTaskSimpleUseGun::GetTaskType() const
-{
-    return CTaskTypes::TASK_SIMPLE_USE_GUN;
 }
 
 CTaskSimpleUseGun::~CTaskSimpleUseGun()
@@ -7488,16 +7478,6 @@ CPed *CTaskComplexSeekCoverUntilTargetDead::GetCoverPed(CPed *pPed) const
         }
     }
     return pCoverPed;
-}
-
-CTask *CTaskSimpleFight::Clone() const
-{
-    return new CTaskSimpleFight(m_pTargetEntity, m_nLastCommand, m_nIdlePeriod);
-}
-
-CTask *CTaskSimpleUseGun::Clone() const
-{
-    return new CTaskSimpleUseGun(m_pTargetEntity, m_vecCoords, m_nLastCommand, m_nBurstLength, m_bAimImmediate);
 }
 
 CTask *CTaskComplexSeekCoverUntilTargetDead::ControlSubTask(CPed *pPed)

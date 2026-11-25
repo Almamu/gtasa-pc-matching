@@ -622,7 +622,6 @@ public:
     virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_USE_EFFECT_SPRINTING; }
 };
 
-// Partial: Clone and GetTaskType are inline in Android's, which needs TaskTypes.h's values for them
 // 0x14 bytes, as CPedAttractor::BroadcastArrival allocates it
 class CTaskComplexWaitAtAttractor : public CTaskComplex
 {
@@ -632,8 +631,14 @@ public:
     CTaskComplexWaitAtAttractor(CPedAttractor *, const int);
     virtual ~CTaskComplexWaitAtAttractor();
     int GetQueueSlot() const { return m_iSlot; }
-    virtual CTask *Clone() const;
-    virtual int GetTaskType() const;
+    virtual CTask *Clone() const
+    {
+        return new CTaskComplexWaitAtAttractor(m_pAttractor, m_iSlot);
+    }
+    virtual int GetTaskType() const
+    {
+        return CTaskTypes::TASK_COMPLEX_WAIT_AT_ATTRACTOR;
+    }
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
@@ -646,8 +651,14 @@ class CTaskComplexUseAttractor : public CTaskComplex
 public:
     CTaskComplexUseAttractor(CPedAttractor *);
     virtual ~CTaskComplexUseAttractor();
-    virtual CTask *Clone() const;
-    virtual int GetTaskType() const;
+    virtual CTask *Clone() const
+    {
+        return new CTaskComplexUseAttractor(m_pAttractor);
+    }
+    virtual int GetTaskType() const
+    {
+        return CTaskTypes::TASK_COMPLEX_USE_ATTRACTOR;
+    }
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
@@ -874,8 +885,14 @@ public:
     static const int ms_iUseAttractorAloneTime;
     CTaskComplexUsePairedAttractor(CPedAttractor *);
     virtual ~CTaskComplexUsePairedAttractor();
-    virtual CTask *Clone() const;
-    virtual int GetTaskType() const;
+    virtual CTask *Clone() const
+    {
+        return new CTaskComplexUsePairedAttractor(m_pPedAttractor);
+    }
+    virtual int GetTaskType() const
+    {
+        return CTaskTypes::TASK_COMPLEX_USE_PAIRED_ATTRACTOR;
+    }
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
@@ -921,8 +938,14 @@ class CTaskComplexUseScriptedAttractor : public CTaskComplex
 public:
     CTaskComplexUseScriptedAttractor(const CPedAttractor *);
     virtual ~CTaskComplexUseScriptedAttractor();
-    virtual CTask *Clone() const;
-    virtual int GetTaskType() const;
+    virtual CTask *Clone() const
+    {
+        return new CTaskComplexUseScriptedAttractor(m_pPedAttractor);
+    }
+    virtual int GetTaskType() const
+    {
+        return CTaskTypes::TASK_COMPLEX_USE_SCRIPTED_ATTRACTOR;
+    }
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);

@@ -377,7 +377,10 @@ public:
     virtual void Fix() {}  // vtable 50
     virtual void SetupDamageAfterLoad() {}  // vtable 51
     virtual void DoBurstAndSoftGroundRatios() {}  // vtable 52
-    virtual float GetHeightAboveRoad() const;  // vtable 53: inline in Android, which needs CModelInfo
+    virtual float GetHeightAboveRoad() const
+    {
+        return -1.0f * CModelInfo::GetModelInfo(GetModelIndex())->GetColModel().GetBoundBoxMin().z;
+    }  // vtable 53: inline in Android, which needs CModelInfo
     virtual void PlayCarHorn() {}  // vtable 54
     virtual int GetNumContactWheels() { return 4; }  // vtable 55
     virtual void VehicleDamage(float fWeaponHitImpulse, uint16 nWeaponHitPieceType, CEntity *pDamageEntity,

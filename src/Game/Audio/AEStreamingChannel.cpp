@@ -39,10 +39,6 @@ CAEStreamingChannel::CAEStreamingChannel(IDirectSound *pDirectSound, UInt16 chan
 {
 }
 
-void CAEStreamingChannel::SynchPlayback()
-{
-}
-
 // the other way round from GetActiveTrackID: the original returns -1 in line
 long CAEStreamingChannel::GetLength()
 {
@@ -377,11 +373,6 @@ void CAEStreamingChannel::Pause()
             m_pDirectSoundBuffer->Stop();
         m_trackStatus = STREAM_STATUS_PAUSED;
     }
-}
-
-void CAEStreamingChannel::Stop()
-{
-    Stop(true);
 }
 
 CAEStreamingChannel::~CAEStreamingChannel()

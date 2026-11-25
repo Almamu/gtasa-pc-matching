@@ -901,8 +901,14 @@ class CTaskComplexInvestigateDisturbance : public CTaskComplex
 public:
     CTaskComplexInvestigateDisturbance(const CVector &, CEntity *);
     virtual ~CTaskComplexInvestigateDisturbance();
-    virtual CTask *Clone() const;
-    virtual int GetTaskType() const;
+    virtual CTask *Clone() const
+    {
+        return new CTaskComplexInvestigateDisturbance(m_vTargetPos, m_pSourceEntity);
+    }
+    virtual int GetTaskType() const
+    {
+        return CTaskTypes::TASK_COMPLEX_INVESTIGATE_DISTURBANCE;
+    }
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
@@ -910,8 +916,6 @@ public:
 };
 
 // Android's; PC's layout isn't checked, as only the constructor is called (CRunningScript::ProcessCommands2000To2099).
-// Clone and GetTaskType are inline in Android: declared here without bodies, as their inline copies changed
-// CEventHandler::ComputePotentialPedCollideResponse's scheduling
 class CTaskSimpleSlideToCoord : public CTaskSimpleRunNamedAnim
 {
 public:
@@ -930,8 +934,18 @@ public:
                             const float, const bool, const int);
     virtual ~CTaskSimpleSlideToCoord();  // vtable 0
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);  // vtable 7
-    virtual CTask *Clone() const;  // vtable 2 (inline in Android)
-    virtual int GetTaskType() const;  // vtable 5 (inline in Android)
+    virtual CTask *Clone() const
+    {
+        if (m_bRunningAnim)
+            return new CTaskSimpleSlideToCoord(m_vPos, m_fHeading, m_fSpeed, m_animName, m_animGroupName, m_flags,
+                                               m_fBlendDelta, m_bRunInSequence, m_iTime);
+        else
+            return new CTaskSimpleSlideToCoord(m_vPos, m_fHeading, m_fSpeed);
+    }  // vtable 2 (inline in Android)
+    virtual int GetTaskType() const
+    {
+        return CTaskTypes::TASK_SIMPLE_SLIDE_TO_COORD;
+    }  // vtable 5 (inline in Android)
     virtual bool ProcessPed(CPed *pPed);  // vtable 9
 };
 
@@ -949,8 +963,15 @@ class CTaskComplexGoToAttractor : public CTaskComplex
 public:
     CTaskComplexGoToAttractor(CPedAttractor *, const CVector &, const float, const float, const int, const int);
     virtual ~CTaskComplexGoToAttractor();
-    virtual CTask *Clone() const;  // inline in Android's
-    virtual int GetTaskType() const;  // inline in Android's
+    virtual CTask *Clone() const
+    {
+        return new CTaskComplexGoToAttractor(m_pAttractor, m_vAttractPos, m_fAttractHeading, m_fAttractTime, m_iSlot,
+                                             m_iMoveState);
+    }  // inline in Android's
+    virtual int GetTaskType() const
+    {
+        return CTaskTypes::TASK_COMPLEX_GO_TO_ATTRACTOR;
+    }  // inline in Android's
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);

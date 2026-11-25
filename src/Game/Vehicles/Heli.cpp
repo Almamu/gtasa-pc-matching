@@ -49,8 +49,11 @@
 
 #include "../Weapons/Weapon.h"
 
-// the other way round from the original's .bss (c1c960-c1c974): the precompiled header lays out the last defined first
-bool CHeli::bHeliControlsCheat;
+// the plain ones the other way round from the original's .bss (c1c960-c1c974): the precompiled header lays out the
+// last defined first. bHeliControlsCheat (c1c970) follows NumberOfSearchLights (c1c96c), which Heli.h's inline
+// GetNumberOfHeliSearchLights touches first, with its zero initialiser. Android defines it with none: class K, a zero
+// initialiser the original's .bss layout requires (maintainer, 2026-11-20 on #3296)
+bool CHeli::bHeliControlsCheat = false;
 UInt32 CHeli::NumberOfSearchLights;
 CHeli *CHeli::pHelis[2];
 UInt32 CHeli::TestForNewRandomHelisTimer;

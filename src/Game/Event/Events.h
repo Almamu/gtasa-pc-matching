@@ -1417,13 +1417,34 @@ public:
     Interior_c *m_pInterior;  // 0x10
     int32 m_duration;  // 0x14
     bool8 m_doInstantly;  // 0x18
-    CEventInteriorUseInfo(InteriorInfo_t *pInteriorInfo, Interior_c *pInterior, int32 duration, bool8 doInstantly);
+    CEventInteriorUseInfo(InteriorInfo_t *pInteriorInfo, Interior_c *pInterior, int32 duration, bool8 doInstantly)
+    {
+        m_pInteriorInfo = pInteriorInfo;
+        m_pInterior = pInterior;
+        m_duration = duration;
+        m_doInstantly = doInstantly;
+    }
     virtual ~CEventInteriorUseInfo() {}  // vtable 0
-    virtual int GetEventType() const;  // vtable 1
-    virtual int GetEventPriority() const;  // vtable 2
-    virtual int GetLifeTime() const;  // vtable 3
-    virtual CEvent *Clone() const;  // vtable 4
-    virtual bool AffectsPed(CPed *pPed) const;  // vtable 5
+    virtual int GetEventType() const
+    {
+        return CEventTypes::EVENT_INTERIOR_USE_INFO;
+    }  // vtable 1
+    virtual int GetEventPriority() const
+    {
+        return 9;
+    }  // vtable 2
+    virtual int GetLifeTime() const
+    {
+        return 0;
+    }  // vtable 3
+    virtual CEvent *Clone() const
+    {
+        return new CEventInteriorUseInfo(m_pInteriorInfo, m_pInterior, m_duration, m_doInstantly);
+    }  // vtable 4
+    virtual bool AffectsPed(CPed *pPed) const
+    {
+        return true;
+    }  // vtable 5
     virtual bool IsValid(CPed *pPed) const;  // vtable 14
 };
 

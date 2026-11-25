@@ -195,11 +195,6 @@ CVector TIGER_GUN_POS(0.0f, 0.5f, 0.2f);
 // in the original's DWARF (Android's handlingMgr.h)
 static const uint8 nNumWheels = 4;
 
-float CAutomobile::GetRearHeightAboveRoad() const
-{
-    return m_fRearHeightAboveRoad;
-}
-
 RwObject *GetCurrentAtomicObjectCB(RwObject *pObject, void *data)
 {
     if (RpAtomicGetFlags(pObject) & rpATOMICRENDER)
@@ -2245,133 +2240,9 @@ CAutomobile::~CAutomobile()
     m_VehicleAudioEntity.Terminate();
 }
 
-float CAutomobile::GetDooorAngleOpenRatio(uint32 iDoorIndex) const
-{
-    float f = 0.0f;
-    switch (iDoorIndex)
-    {
-    case CAR_DOOR_LF:
-        f = GetDooorAngleOpenRatio(FRONT_LEFT_DOOR);
-        break;
-    case CAR_DOOR_RF:
-        f = GetDooorAngleOpenRatio(FRONT_RIGHT_DOOR);
-        break;
-    case CAR_DOOR_LR:
-        f = GetDooorAngleOpenRatio(REAR_LEFT_DOOR);
-        break;
-    case CAR_DOOR_RR:
-        f = GetDooorAngleOpenRatio(REAR_RIGHT_DOOR);
-        break;
-    case CAR_WINDSCREEN:
-        f = 0.0f;
-        break;
-    }
-    return f;
-}
-
-bool CAutomobile::IsDoorReady(uint32 iDoorIndex) const
-{
-    // one return, as libGTASA's inline has it (its epilogue on Automobile.h 297's `return b;`, at the switch's depth):
-    // the door cases assign b and break, as in IsDoorFullyOpen and IsDoorClosed
-    bool b = false;
-    switch (iDoorIndex)
-    {
-    case CAR_DOOR_LF:
-        b = IsDoorReady(FRONT_LEFT_DOOR);
-        break;
-    case CAR_DOOR_RF:
-        b = IsDoorReady(FRONT_RIGHT_DOOR);
-        break;
-    case CAR_DOOR_LR:
-        b = IsDoorReady(REAR_LEFT_DOOR);
-        break;
-    case CAR_DOOR_RR:
-        b = IsDoorReady(REAR_RIGHT_DOOR);
-        break;
-    case CAR_WINDSCREEN:
-        b = true;
-        break;
-    }
-    return b;
-}
-
 // GetCarRoll's conversion has its operations at one column (11795), Maths.h's RADTODEG. Its DWARF has one local,
 // fRoll, declared at 11791 with the inlined Magnitude2D call, so fRoll holds the magnitude first. ProcessControlInputs'
 // and ProcessControl's steering lock conversions have both operations at one column (8538, 5622), Maths.h's DEGTORAD
-
-bool CAutomobile::IsDoorFullyOpen(uint32 iDoorIndex) const
-{
-    bool b = false;
-    switch (iDoorIndex)
-    {
-    case CAR_DOOR_LF:
-        b = IsDoorFullyOpen(FRONT_LEFT_DOOR);
-        break;
-    case CAR_DOOR_RF:
-        b = IsDoorFullyOpen(FRONT_RIGHT_DOOR);
-        break;
-    case CAR_DOOR_LR:
-        b = IsDoorFullyOpen(REAR_LEFT_DOOR);
-        break;
-    case CAR_DOOR_RR:
-        b = IsDoorFullyOpen(REAR_RIGHT_DOOR);
-        break;
-    case CAR_WINDSCREEN:
-        b = false;
-        break;
-    }
-    return b;
-}
-
-bool CAutomobile::IsDoorClosed(uint32 iDoorIndex) const
-{
-    bool b = false;
-    switch (iDoorIndex)
-    {
-    case CAR_DOOR_LF:
-        b = IsDoorClosed(FRONT_LEFT_DOOR);
-        break;
-    case CAR_DOOR_RF:
-        b = IsDoorClosed(FRONT_RIGHT_DOOR);
-        break;
-    case CAR_DOOR_LR:
-        b = IsDoorClosed(REAR_LEFT_DOOR);
-        break;
-    case CAR_DOOR_RR:
-        b = IsDoorClosed(REAR_RIGHT_DOOR);
-        break;
-    case CAR_WINDSCREEN:
-        b = false;
-        break;
-    }
-    return b;
-}
-
-bool CAutomobile::IsDoorMissing(uint32 iDoorIndex) const
-{
-    // one return, as libGTASA's inline has it (its epilogue on Automobile.h 378's `return b;`, at the switch's depth):
-    // the door cases assign b and break, as in IsDoorFullyOpen and IsDoorClosed
-    bool b = false;
-    switch (iDoorIndex)
-    {
-    case CAR_DOOR_LF:
-        b = IsDoorMissing(FRONT_LEFT_DOOR);
-        break;
-    case CAR_DOOR_RF:
-        b = IsDoorMissing(FRONT_RIGHT_DOOR);
-        break;
-    case CAR_DOOR_LR:
-        b = IsDoorMissing(REAR_LEFT_DOOR);
-        break;
-    case CAR_DOOR_RR:
-        b = IsDoorMissing(REAR_RIGHT_DOOR);
-        break;
-    case CAR_WINDSCREEN:
-        b = true;
-        break;
-    }
-    return b;
-}
 
 void CAutomobile::SetModelIndex(uint32 index)
 {

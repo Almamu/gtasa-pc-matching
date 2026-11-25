@@ -661,24 +661,6 @@ CVehicleModelInfo::CVehicleModelInfo()
         m_remaps[i] = -1;
 }
 
-void CVehicleModelInfo::Init()
-{
-    CClumpModelInfo::Init();
-    m_vehicleType = -1;
-    m_wheelId = -1;
-    m_steerAngle = 999.99f;
-}
-
-uint8 CVehicleModelInfo::GetModelType()
-{
-    return MI_TYPE_VEHICLE;
-}
-
-int32 CVehicleModelInfo::GetAnimFileIndex()
-{
-    return (int32)m_animFileIndex;
-}
-
 void CVehicleModelInfo::SetAnimFile(const char *pName)
 {
     if (!stricmp(pName, "null"))

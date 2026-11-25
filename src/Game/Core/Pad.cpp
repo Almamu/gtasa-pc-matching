@@ -62,16 +62,6 @@ inline CPad::~CPad()
 // invented extern pMouseDevice)
 #include "../win/osw.h"
 
-void CPad::SetMapPadOneToPadTwo(bool OnOrOff)
-{
-    m_bMapPadOneToPadTwo = OnOrOff;
-}
-
-void CPad::SetDebugCamPC(bool OnOrOff)
-{
-    m_bDebugCamPCOn = OnOrOff;
-}
-
 bool CPad::RightStickJustMoved()
 {
     return NewState.RightStickY && !OldState.RightStickY;

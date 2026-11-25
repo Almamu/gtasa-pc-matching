@@ -474,10 +474,6 @@ float CTimeCycle::GetAmbientBlue_BeforeBrightness()
     return m_CurrentColours.m_fAmbientBlue_BeforeBrightness * gfLaRiotsLightMult;
 }
 
-CColourSet::CColourSet()
-{
-}
-
 // cl only emits the inline copy of CClock::GetGameClockSeconds (55f460) for this function (2026-11-11-1551).
 // The underwater colours' sky and ambient members are multiplied by DarknessMult, a constant 1.0f that Android's text
 // declares and never uses: cl folds each product away and keeps the assignment, a member copied onto itself in memory,

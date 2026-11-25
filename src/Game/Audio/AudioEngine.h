@@ -34,8 +34,12 @@ class CAudioEngine
     CAEPedlessSpeechAudioEntity m_PedlessSpeechAudioEntity;
     CAEDoorAudioEntity m_GlobalDoorAudioEntity;
 public:
-    CAudioEngine();
-    ~CAudioEngine();
+    CAudioEngine()
+    {
+    }
+    ~CAudioEngine()
+    {
+    }
     Bool8 Initialise();
     void Service();
     void ServiceLoadingTune(float fVolume);

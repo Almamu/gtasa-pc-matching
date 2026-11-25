@@ -112,15 +112,129 @@ public:
     virtual bool IsComponentPresent(int32 component) const;  // vtable 26
     virtual void OpenDoor(CPed *pPed, int32 index, eDoors DoorID, float timeRatio, bool bPlaySoundSample);  // vtable 27
     virtual float GetDooorAngleOpenRatio(const eDoors DoorId) const;  // vtable 30
-    virtual float GetDooorAngleOpenRatio(uint32 iDoorIndex) const;  // vtable 29
+    virtual float GetDooorAngleOpenRatio(uint32 iDoorIndex) const
+    {
+        float f = 0.0f;
+        switch (iDoorIndex)
+        {
+        case CAR_DOOR_LF:
+            f = GetDooorAngleOpenRatio(FRONT_LEFT_DOOR);
+            break;
+        case CAR_DOOR_RF:
+            f = GetDooorAngleOpenRatio(FRONT_RIGHT_DOOR);
+            break;
+        case CAR_DOOR_LR:
+            f = GetDooorAngleOpenRatio(REAR_LEFT_DOOR);
+            break;
+        case CAR_DOOR_RR:
+            f = GetDooorAngleOpenRatio(REAR_RIGHT_DOOR);
+            break;
+        case CAR_WINDSCREEN:
+            f = 0.0f;
+            break;
+        }
+        return f;
+    }  // vtable 29
     virtual bool IsDoorReady(eDoors DoorID) const;  // vtable 32
-    virtual bool IsDoorReady(uint32 iDoorIndex) const;  // vtable 31
+    virtual bool IsDoorReady(uint32 iDoorIndex) const
+    {
+        // one return, as libGTASA's inline has it (its epilogue on Automobile.h 297's `return b;`, at the switch's depth):
+        // the door cases assign b and break, as in IsDoorFullyOpen and IsDoorClosed
+        bool b = false;
+        switch (iDoorIndex)
+        {
+        case CAR_DOOR_LF:
+            b = IsDoorReady(FRONT_LEFT_DOOR);
+            break;
+        case CAR_DOOR_RF:
+            b = IsDoorReady(FRONT_RIGHT_DOOR);
+            break;
+        case CAR_DOOR_LR:
+            b = IsDoorReady(REAR_LEFT_DOOR);
+            break;
+        case CAR_DOOR_RR:
+            b = IsDoorReady(REAR_RIGHT_DOOR);
+            break;
+        case CAR_WINDSCREEN:
+            b = true;
+            break;
+        }
+        return b;
+    }  // vtable 31
     virtual bool IsDoorFullyOpen(eDoors DoorID) const;  // vtable 34
-    virtual bool IsDoorFullyOpen(uint32 iDoorIndex) const;  // vtable 33
+    virtual bool IsDoorFullyOpen(uint32 iDoorIndex) const
+    {
+        bool b = false;
+        switch (iDoorIndex)
+        {
+        case CAR_DOOR_LF:
+            b = IsDoorFullyOpen(FRONT_LEFT_DOOR);
+            break;
+        case CAR_DOOR_RF:
+            b = IsDoorFullyOpen(FRONT_RIGHT_DOOR);
+            break;
+        case CAR_DOOR_LR:
+            b = IsDoorFullyOpen(REAR_LEFT_DOOR);
+            break;
+        case CAR_DOOR_RR:
+            b = IsDoorFullyOpen(REAR_RIGHT_DOOR);
+            break;
+        case CAR_WINDSCREEN:
+            b = false;
+            break;
+        }
+        return b;
+    }  // vtable 33
     virtual bool IsDoorClosed(eDoors DoorID) const;  // vtable 36
-    virtual bool IsDoorClosed(uint32 iDoorIndex) const;  // vtable 35
+    virtual bool IsDoorClosed(uint32 iDoorIndex) const
+    {
+        bool b = false;
+        switch (iDoorIndex)
+        {
+        case CAR_DOOR_LF:
+            b = IsDoorClosed(FRONT_LEFT_DOOR);
+            break;
+        case CAR_DOOR_RF:
+            b = IsDoorClosed(FRONT_RIGHT_DOOR);
+            break;
+        case CAR_DOOR_LR:
+            b = IsDoorClosed(REAR_LEFT_DOOR);
+            break;
+        case CAR_DOOR_RR:
+            b = IsDoorClosed(REAR_RIGHT_DOOR);
+            break;
+        case CAR_WINDSCREEN:
+            b = false;
+            break;
+        }
+        return b;
+    }  // vtable 35
     virtual bool IsDoorMissing(eDoors DoorID) const;  // vtable 38
-    virtual bool IsDoorMissing(uint32 iDoorIndex) const;  // vtable 37
+    virtual bool IsDoorMissing(uint32 iDoorIndex) const
+    {
+        // one return, as libGTASA's inline has it (its epilogue on Automobile.h 378's `return b;`, at the switch's depth):
+        // the door cases assign b and break, as in IsDoorFullyOpen and IsDoorClosed
+        bool b = false;
+        switch (iDoorIndex)
+        {
+        case CAR_DOOR_LF:
+            b = IsDoorMissing(FRONT_LEFT_DOOR);
+            break;
+        case CAR_DOOR_RF:
+            b = IsDoorMissing(FRONT_RIGHT_DOOR);
+            break;
+        case CAR_DOOR_LR:
+            b = IsDoorMissing(REAR_LEFT_DOOR);
+            break;
+        case CAR_DOOR_RR:
+            b = IsDoorMissing(REAR_RIGHT_DOOR);
+            break;
+        case CAR_WINDSCREEN:
+            b = true;
+            break;
+        }
+        return b;
+    }  // vtable 37
     virtual bool IsOpenTopCar() const;  // vtable 39
     virtual void RemoveRefsToVehicle(CEntity *pEntity);  // vtable 40
     virtual void BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene);  // vtable 41
@@ -174,7 +288,10 @@ public:
     static Bool8 m_sAllTaxiLights;
     static CVector vecHunterGunPos;
     void SetupModelNodes();
-    float GetRearHeightAboveRoad() const;
+    float GetRearHeightAboveRoad() const
+    {
+        return m_fRearHeightAboveRoad;
+    }
     void TellHeliToGoToCoors(float TargetX, float TargetY, float TargetZ, float MinHeightAboveTerrain,
                              float LowestFlightHeight);
     void TellPlaneToGoToCoors(float TargetX, float TargetY, float TargetZ, float MinHeightAboveTerrain,

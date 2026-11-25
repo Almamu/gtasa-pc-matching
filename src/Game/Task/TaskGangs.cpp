@@ -57,27 +57,6 @@
 static const int PIMP_CHEAT = 90;
 
 // 0x2c bytes
-class CTaskLeanOnVehicle : public CTaskSimple
-{
-    CEntity *m_pEntity;  // 0x8
-    int32 m_duration;  // 0xc
-    bool8 m_doInstantly;  // 0x10
-    CAnimBlendAssociation *m_pAnim;  // 0x14
-    AnimationId m_prevAnimId;  // 0x18
-    CTaskTimer m_taskTimer;  // 0x1c
-    bool8 m_taskFinished;  // 0x28
-    bool8 m_taskAborting;  // 0x29
-    bool8 m_taskAborted;  // 0x2a
-public:
-    CTaskLeanOnVehicle(CEntity *, int32, bool8);
-    virtual ~CTaskLeanOnVehicle();
-    virtual CTask *Clone() const;
-    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
-    virtual int GetTaskType() const { return 1217; }
-    virtual bool ProcessPed(CPed *pPed);
-private:
-    static void FinishAnimCB(CAnimBlendAssociation *pAnim, void *pData);
-};
 
 
 ///////////////////////////////////////////////////////////////////////////////

@@ -174,8 +174,16 @@ public:
     static bool m_bSpeedFXTestMode;
     static float m_fSpeedFXManualSpeedCurrentFrame;
     static void SpeedFXDisableForThisFrame() { m_bSpeedFXUserFlagCurrentFrame = false; }
-    // PC's is out of line (700be0) and clamps to 1 as well
-    static void SpeedFXManualSpeedForThisFrame(float fSpeed);
+    // PC's clamps to 1 as well, where Android's only clamps below
+    static void SpeedFXManualSpeedForThisFrame(float fSpeed)
+    {
+        if (fSpeed < 0.0f)
+            m_fSpeedFXManualSpeedCurrentFrame = 0.0f;
+        else if (fSpeed > 1.0f)
+            m_fSpeedFXManualSpeedCurrentFrame = 1.0f;
+        else
+            m_fSpeedFXManualSpeedCurrentFrame = fSpeed;
+    }
     static RwRGBA m_NightVisionMainCol;
     static int32 m_NightVisionGrainStrength;
     static RwRGBA m_InfraredVisionCol;

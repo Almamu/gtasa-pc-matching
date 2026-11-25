@@ -27,14 +27,6 @@
 
 CAudioEngine AudioEngine;
 
-CAudioEngine::CAudioEngine()
-{
-}
-
-CAudioEngine::~CAudioEngine()
-{
-}
-
 void CAudioEngine::Service()
 {
     int TrackPlayTime;

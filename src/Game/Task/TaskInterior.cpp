@@ -20,43 +20,6 @@
 #include "TaskCarUtils.h"
 #include "TaskManager.h"
 
-// CEventInteriorUseInfo's members, inline in Android's Events.h: PC's copies (674ea0-674fb0, which functions.csv files
-// under TaskGoTo.cpp) sit just before this file's functions, and this file calls the constructor out of line
-CEventInteriorUseInfo::CEventInteriorUseInfo(InteriorInfo_t *pInteriorInfo, Interior_c *pInterior, int32 duration,
-                                             bool8 doInstantly)
-{
-    m_pInteriorInfo = pInteriorInfo;
-    m_pInterior = pInterior;
-    m_duration = duration;
-    m_doInstantly = doInstantly;
-}
-
-int CEventInteriorUseInfo::GetEventType() const
-{
-    return CEventTypes::EVENT_INTERIOR_USE_INFO;
-}
-
-int CEventInteriorUseInfo::GetLifeTime() const
-{
-    return 0;
-}
-
-CEvent *CEventInteriorUseInfo::Clone() const
-{
-    return new CEventInteriorUseInfo(m_pInteriorInfo, m_pInterior, m_duration, m_doInstantly);
-}
-
-bool CEventInteriorUseInfo::AffectsPed(CPed *pPed) const
-{
-    return true;
-}
-
-// declared only in Android's
-int CEventInteriorUseInfo::GetEventPriority() const
-{
-    return 9;
-}
-
 CTaskInteriorBeInHouse::CTaskInteriorBeInHouse(InteriorGroup_c *pInteriorGroup)
     : CTaskComplex()
 {

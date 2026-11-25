@@ -241,15 +241,27 @@ public:
     static void LoadVehicleColours();
     static void LoadVehicleUpgrades();
     static void ShutdownLightTexture();
-    virtual void Init();
-    virtual uint8 GetModelType();
+    virtual void Init()
+    {
+        CClumpModelInfo::Init();
+        m_vehicleType = -1;
+        m_wheelId = -1;
+        m_steerAngle = 999.99f;
+    }
+    virtual uint8 GetModelType()
+    {
+        return MI_TYPE_VEHICLE;
+    }
     virtual void SetClump(RpClump *pClump);
     virtual void DeleteRwObject();
     virtual RwObject *CreateInstance();
     using CClumpModelInfo::CreateInstance;
     virtual void SetAnimFile(const char *pName);
     virtual void ConvertAnimFileIndex();
-    virtual int32 GetAnimFileIndex();
+    virtual int32 GetAnimFileIndex()
+    {
+        return (int32)m_animFileIndex;
+    }
 
     int32 GetHandlingId() const { return m_handlingId; }
     static RpAtomic *HideAllComponentsAtomicCB(RpAtomic *pAtomic, void *pData);
