@@ -954,24 +954,6 @@ rwD3D9RasterRenderQuad(RwRaster *raster, const RwRect *rect, RwBool scale, RwBoo
     }
 }
 
-/* FAKEMATCH (#2892): a helper with no evidence the original had it, so an invented name (an inlined static leaves
-   no symbol in the SDK object, and libGTASA's driver is OpenGL, with no CU for this file). Walking the inlined
-   helper's own parameter is what reads the target's parent through the global's register (`mov ecx, [ebx]; cmp ecx,
-   ebx`) ahead of the copy to ebp and keeps that parent for the loop's first step; the same walk written in the
-   function (on dstTopRaster, a block-local copy, a parent local, the test on the global, an if/do-while, a `for`)
-   copies first or loses the parent, and a helper that walks a copy of its parameter does the same (b4c, 2026-11-16) */
-/* real name unknown: named from its use in rwD3D9RasterCopyQuad, in the file's rwD3D9 style (was sub_4caae0_inline) */
-static RwRaster *
-rwD3D9RasterGetTopRaster(RwRaster *topRaster)
-{
-    while (topRaster->parent != topRaster)
-    {
-        topRaster = topRaster->parent;
-    }
-
-    return topRaster;
-}
-
 /* Compiled for rwD3D9RasterRenderGeneric and its three callers, which need its convention: the raster in eax and the
    other two on the stack, which cl only gives while the raster's last use is the source rectangle (the point reads
    its offsets again, where reading srcRect back kept the raster on the stack) */
@@ -988,7 +970,11 @@ rwD3D9RasterCopyQuad(RwRaster *raster, const RwRect *rect, RwBool scale)
     HRESULT hr;
 
     /* The source's surface */
-    srcTopRaster = rwD3D9RasterGetTopRaster(raster);
+    srcTopRaster = raster;
+    while (srcTopRaster->parent != srcTopRaster)
+    {
+        srcTopRaster = srcTopRaster->parent;
+    }
 
     topRasExt = RASTEREXTFROMRASTER(srcTopRaster);
 
@@ -1013,8 +999,29 @@ rwD3D9RasterCopyQuad(RwRaster *raster, const RwRect *rect, RwBool scale)
         srcSurface = _RwD3D9RenderSurface;
     }
 
-    /* The target's surface */
-    dstTopRaster = rwD3D9RasterGetTopRaster(_RwD3D9CurrentRasterTarget);
+    /* The target's surface. FAKEMATCH (#2892), a probe in place of an invented inline helper (cl 13 writes out every
+       inline a unit calls, and the original has no copy of one): the `if` repeats the loop's test and the arm stores
+       dstTopRaster again. The original reads the target's parent through the global's register ahead of the copy to
+       ebp (`mov ecx, [ebx]; cmp ecx, ebx; mov ebp, ebx`) and keeps it for the loop's first step; a named copy of the
+       global makes the guard's parent the loop's, and the repeated store gives dstTopRaster the colour priority
+       (36) that takes ebp ahead of the global's range, as an inlined parameter's temporary did. Without the store,
+       or the copy, or with the store in an else arm, the source walk takes edx or the target walk reads through ebp
+       (gtr2, 2026-11-25) */
+    {
+        /* real name unknown: a name for the global's value in the walk */
+        RwRaster *targetRaster;
+
+        targetRaster = _RwD3D9CurrentRasterTarget;
+        dstTopRaster = _RwD3D9CurrentRasterTarget;
+        if (targetRaster->parent != targetRaster)
+        {
+            dstTopRaster = targetRaster;
+            while (dstTopRaster->parent != dstTopRaster)
+            {
+                dstTopRaster = dstTopRaster->parent;
+            }
+        }
+    }
 
     topRasExt = RASTEREXTFROMRASTER(dstTopRaster);
 
