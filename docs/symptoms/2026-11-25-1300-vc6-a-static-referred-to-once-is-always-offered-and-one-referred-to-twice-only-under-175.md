@@ -39,12 +39,16 @@ Seen in:
 
 An expanded body isn't quite its statements written out, which is how the bytes can still show that a function was
 there: its labels are numbered when the caller is compiled, its call refers to the arguments right to left
-(docs/symptoms/2026-11-24-1430), an expression argument becomes a `$T` parameter, and the callee-saved registers only
-the copy uses are pushed at the copy's entry and popped at its exits, after the caller's early returns (in a test
-written out in a block of its own, they're pushed in the prologue).
+(docs/symptoms/2026-11-24-1430), an expression argument becomes a `$T` parameter, and its locals keep a frame region
+of their own.
 
-A late push alone doesn't show a function, though: VC6 also pushes written-out code's callee-saved registers after an
-early return. A loop written after `if (k == 0) return -1;`, in a block or not, pushes ebp and esi after the return
-exactly as the same loop as a once-called static does, and _rwD3D9DecompressDXT1 with DecodeColorBlockDXT1 written out
-still pushes ebx, ebp and edi after its `yblocks` test (aud58, 2026-11-25). Only the labels, the argument order, the
-`$T` parameters and the frame regions tell an expanded copy from text.
+Where the callee-saved registers are pushed shows nothing. An earlier version of this file said a copy's registers are
+pushed at its entry, after the caller's early returns, and in the prologue when the same test is written out in a
+block. But VC6 also pushes written-out code's callee-saved registers after an early return. A loop written after
+`if (k == 0) return -1;`, in a block or not, pushes ebp and esi after the return exactly as the same loop as a
+once-called static does, and _rwD3D9DecompressDXT1 with DecodeColorBlockDXT1 written out still pushes ebx, ebp and edi
+after its `yblocks` test (aud58, #4133). Only the labels, the argument order, the `$T` parameters and the frame regions
+tell an expanded copy from text
+([11-25-1543](2026-11-25-1543-vc6-pushes-callee-saved-registers-after-an-early-return-in-written-out-code-too-so-only-labels-argument-order-t-parameters-and-frame-regions-show-an-expanded-copy.md)),
+and #2167's split has none of them
+([11-25-1543 (budget)](2026-11-25-1543-an-inline-budget-that-fits-shows-a-shared-start-was-out-of-line-but-not-how-many-functions-it-was-or-what-they-return.md)).

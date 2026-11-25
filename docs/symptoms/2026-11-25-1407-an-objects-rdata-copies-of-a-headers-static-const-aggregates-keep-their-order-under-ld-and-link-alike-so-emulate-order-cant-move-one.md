@@ -13,11 +13,10 @@ static const aggregates come in the reverse of their first reads, and that ld an
 `.rdata` as one run. `link7.py --emulate-order` reorders sections, not the items inside one. The tagged form gives 0
 bytes off under `link7.py --emulate-order --emulate-copies` for the whole file, with 327 of 331 objects' `.rdata` in
 place. So a form that reads the aggregates in another order than the original's text did is blocked by data order,
-whatever its code, and #4010 stays tagged.
+whatever its code, and #4010 stays tagged. pch2 (2026-11-25, no PR) tried the build setting instead: script9.cpp with
+an empty `/Yu` or none puts Android's form's `.rdata` bytes (85a320 to 85a334) in the original's order, but three more
+script9.cpp functions come out of place (IsEntityWithinSearchLight, IsEntityWithinAnySearchLight,
+RenderAllSearchLights, with the tagged text too), so that's a trade, not a fix.
 
-hdr also left a lead for #3258 (Streaming.h:319, streaming.cpp:153): with RemoveTxd's body in Streaming.h,
-CStreaming::RequestModel (4087e0) differs under `/Yu`, but streaming.cpp is 0 failed built with `GTASA_PCH=0`. A
-force-included logging compile has `go=0` for RequestTxd in both placements (early 14, weighted 140 and 524, flags
-18ea), so the precompiled header turns off the inliner's refusal to expand into a recursive caller. Like pchm's
-units ([11-25-0139](2026-11-25-0139-seventeen-units-come-out-in-the-originals-order-only-with-yu-of-an-empty-precompiled-header-so-they-look-built-outside-the-games-header.md)),
-the original's streaming.cpp may have been built without Streaming.h precompiled.
+hdr also left a lead for #3258, now a file of its own
+([11-25-1543](2026-11-25-1543-a-precompiled-inline-is-expanded-into-a-recursive-caller-where-the-same-body-read-as-text-is-not.md)).
