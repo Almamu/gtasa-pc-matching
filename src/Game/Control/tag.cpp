@@ -42,6 +42,11 @@ void CTagManager::ShutdownForRestart()
     ms_numTagged = 0;
 }
 
+CVector &CTagManager::GetTagPos(int32 i)
+{
+    return ms_tagDesc[i].m_pEntity->GetPosition();
+}
+
 void CTagManager::AddTag(CEntity *pEntity)
 {
     ms_tagDesc[ms_numTags].m_pEntity = pEntity;
@@ -70,72 +75,6 @@ bool CTagManager::IsTag(const CEntity *pEntity)
     return false;
 }
 
-void CTagManager::SetAlpha(RpAtomic *pAtomic, uint8 alpha)
-{
-    CVisibilityPlugins::SetUserValue(pAtomic, alpha);
-}
-
-uint8 CTagManager::GetAlpha(RpAtomic *pAtomic)
-{
-    return CVisibilityPlugins::GetUserValue(pAtomic);
-}
-
-void CTagManager::ResetAlpha(CEntity *pEntity)
-{
-    if (pEntity->GetRwObject())
-        SetAlpha((RpAtomic *)pEntity->GetRwObject(), FindTagDesc(pEntity)->m_alpha);
-}
-
-int CTagManager::GetPercentageTagged()
-{
-    return (float)ms_numTagged / (float)ms_numTags * 100.0f;
-}
-
-// Equivalent (SetAlpha and SetAlphaInArea inline it too). Rewritten after compiling: the original's own
-// copy has cmp bl, dl encoded as 38 d3, where cl and both inlined copies have 3a da. Nothing else differs
-void CTagManager::UpdateNumTagged()
-{
-    ms_numTagged = 0;
-    int32 i = ms_numTags;
-    while (i--)
-    {
-        if (ms_tagDesc[i].m_alpha > TAG_SPRAYED_ALPHA)
-            ms_numTagged++;
-    }
-}
-
-void CTagManager::SetupAtomic(RpAtomic *pAtomic)
-{
-    RpGeometry *pGeom = RpAtomicGetGeometry(pAtomic);
-
-    RpMaterial *pMaterial = RpGeometryGetMaterial(pGeom, 1);
-
-    pMaterial->pipeline = gpTagMaterialPipe;
-
-    RwUInt32 flags = RpGeometryGetFlags(pGeom);
-    flags |= rpGEOMETRYMODULATEMATERIALCOLOR;
-    RpGeometrySetFlags(pGeom, flags);
-
-    SetAlpha(pAtomic, 0);
-}
-
-void CTagManager::RenderTagForPC(RpAtomic *pAtomic)
-{
-    RwRGBA matCol;
-    RpGeometry *pGeom = RpAtomicGetGeometry(pAtomic);
-    RpMaterial *pMaterial = RpGeometryGetMaterial(pGeom, 1);
-    matCol = *RpMaterialGetColor(pMaterial);
-    matCol.alpha = GetAlpha(pAtomic) * CVisibilityPlugins::GetUserValue(pAtomic) / 255;
-    RpMaterialSetColor(pMaterial, &matCol);
-
-    RpAtomicRender(pAtomic);
-}
-
-CVector &CTagManager::GetTagPos(int32 i)
-{
-    return ms_tagDesc[i].m_pEntity->GetPosition();
-}
-
 void CTagManager::SetAlpha(CEntity *pEntity, uint8 alpha)
 {
     bool bJustSprayed = false;
@@ -160,6 +99,11 @@ void CTagManager::SetAlpha(CEntity *pEntity, uint8 alpha)
     }
 }
 
+void CTagManager::SetAlpha(RpAtomic *pAtomic, uint8 alpha)
+{
+    CVisibilityPlugins::SetUserValue(pAtomic, alpha);
+}
+
 uint8 CTagManager::GetAlpha(CEntity *pEntity)
 {
     if (pEntity->GetRwObject())
@@ -169,6 +113,17 @@ uint8 CTagManager::GetAlpha(CEntity *pEntity)
         TagDesc *pTag = FindTagDesc(pEntity);
         return pTag->m_alpha;
     }
+}
+
+uint8 CTagManager::GetAlpha(RpAtomic *pAtomic)
+{
+    return CVisibilityPlugins::GetUserValue(pAtomic);
+}
+
+void CTagManager::ResetAlpha(CEntity *pEntity)
+{
+    if (pEntity->GetRwObject())
+        SetAlpha((RpAtomic *)pEntity->GetRwObject(), FindTagDesc(pEntity)->m_alpha);
 }
 
 void CTagManager::SetAlphaInArea(CRect &area, uint8 alpha)
@@ -205,6 +160,24 @@ int CTagManager::GetPercentageTaggedInArea(CRect &area)
     return (float)numTaggedInside / (float)numTagsInside * 100.0f;
 }
 
+int CTagManager::GetPercentageTagged()
+{
+    return (float)ms_numTagged / (float)ms_numTags * 100.0f;
+}
+
+// Equivalent (SetAlpha and SetAlphaInArea inline it too). Rewritten after compiling: the original's own
+// copy has cmp bl, dl encoded as 38 d3, where cl and both inlined copies have 3a da. Nothing else differs
+void CTagManager::UpdateNumTagged()
+{
+    ms_numTagged = 0;
+    int32 i = ms_numTags;
+    while (i--)
+    {
+        if (ms_tagDesc[i].m_alpha > TAG_SPRAYED_ALPHA)
+            ms_numTagged++;
+    }
+}
+
 CEntity *CTagManager::GetNearestTag(const CVector &posn)
 {
     float nearestDist = FLT_MAX;
@@ -225,4 +198,31 @@ CEntity *CTagManager::GetNearestTag(const CVector &posn)
     }
 
     return ms_tagDesc[nearestTag].m_pEntity;
+}
+
+void CTagManager::SetupAtomic(RpAtomic *pAtomic)
+{
+    RpGeometry *pGeom = RpAtomicGetGeometry(pAtomic);
+
+    RpMaterial *pMaterial = RpGeometryGetMaterial(pGeom, 1);
+
+    pMaterial->pipeline = gpTagMaterialPipe;
+
+    RwUInt32 flags = RpGeometryGetFlags(pGeom);
+    flags |= rpGEOMETRYMODULATEMATERIALCOLOR;
+    RpGeometrySetFlags(pGeom, flags);
+
+    SetAlpha(pAtomic, 0);
+}
+
+void CTagManager::RenderTagForPC(RpAtomic *pAtomic)
+{
+    RwRGBA matCol;
+    RpGeometry *pGeom = RpAtomicGetGeometry(pAtomic);
+    RpMaterial *pMaterial = RpGeometryGetMaterial(pGeom, 1);
+    matCol = *RpMaterialGetColor(pMaterial);
+    matCol.alpha = GetAlpha(pAtomic) * CVisibilityPlugins::GetUserValue(pAtomic) / 255;
+    RpMaterialSetColor(pMaterial, &matCol);
+
+    RpAtomicRender(pAtomic);
 }

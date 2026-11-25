@@ -77,3 +77,35 @@ the object's order and its `.bss` with main's. If the order comes right and the 
 list above. pchm's kit is in `~/.cache/gtasa-pc/fm/pchm/kit/`: `sweep.py` compiles a variant for a list of units and
 compares each with build/src, `swapcmp.sh` swaps objects in, runs `link7.py --compare` and puts them back, and the
 sweeps over all 362 units are `sweep-nopch.txt` and `sweep-empty.txt` beside it.
+
+**Sixteen now (pch2, 2026-11-25, #3258 comment 7167364850; main 7640d1c20).** pch2 measured the list again with
+pchm's kit. credits.cpp is out: it has been 0 out of place on main since #4131 moved CCredits::Render's body into
+credits.h. Set A is the same 11 units. Set B is five: Quaternion.cpp and VehicleAnimGroupData.cpp change only their
+literals' `.rdata` order, PC_PlantsMgr_overlay.cpp's `.rdata` becomes the original's, and font.cpp and TxdLoad.cpp keep
+their `.bss` only under an empty `/Yu`. With all 16 under an empty `/Yu`, `link7.py --compare` goes from 146 out of
+place in 72 objects to 109 in 57. `.rdata` goes from 303 to 304 of 333 groups, and `.data` (215 of 216), `.bss` (241 of
+241) and COMDATs (0 of 16173 from the wrong object) stay. Set A alone with no `/Yu` gives 115 in 62. None of the 16
+files has a FAKEMATCH tag, so the list frees no tag. pch6's #4137 has since taken Matrix.cpp from 12 to 9 on main, so
+the gain is now about 34 (sum3's estimate, not measured).
+
+Three candidates stay off the list:
+
+- streaming.cpp: its `.bss` needs Streaming.h precompiled. Under no `/Yu`, an empty one or the game's header without
+  Streaming.h, six CStreaming statics move after `CurrentGangMemberToLoad`, with or without an edit
+  ([11-25-1543 (recursive caller)](2026-11-25-1543-a-precompiled-inline-is-expanded-into-a-recursive-caller-where-the-same-body-read-as-text-is-not.md)).
+- script9.cpp: an empty `/Yu` gives #4010's `.rdata` bytes at 85a320-85a334, but IsEntityWithinSearchLight,
+  IsEntityWithinAnySearchLight and RenderAllSearchLights go out of place (146 to 149). The setting does that, not the
+  edit, so it would trade one tag for three held functions.
+- TaskPolice.cpp: CreateSubTask needs no setting. Since #4125 libGTASA's `CModelInfo::GetColModel(idx)` form gives the
+  same object (tpr's #4145).
+
+The maintainer's pchm2 found the 17 weren't a separate project, and called an empty `/Yu` "a per-file setting under
+another name" ([journal 2026-11-25-1340](../journal/2026-11-25-1340-pchm2-the-empty-precompiled-header-units-arent-a-separate-project.md)).
+So the list is evidence for how the original's precompiled header was used, not a build change, and the build
+decision stays his (#3750).
+
+Kit gotchas (pch2): pchm's `swapcmp.sh` kept the first backup of each object it swapped, so a stale backup could
+survive a rebuild. It put a failed build's streaming.obj back into a matching tree. pch2's copy
+(`~/.cache/gtasa-pc/fm/pch2/kit/`) refreshes the backup on every run. `link7.py --compare` refuses a build that doesn't
+match, and `--emulate-order` or `--emulate-copies` fails with LNK1243 on hand-compiled objects whose COMDAT layout
+differs.

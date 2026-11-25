@@ -12,7 +12,7 @@ original emits it in its first pass. aud56 found the floor: with CreateSubTask, 
 ControlSubTask, ArrestPed's CreateNextSubTask and KillCriminal's ControlSubTask all waiting, the longest in-order run
 leaves 3 out whatever the definition order. `reorder.py --rounds 2` found nothing better, and Android's order gave 6.
 
-**Try:** write the inline's body out at the call (ordr, #4113, #3750). CreateSubTask's seek-entity radius now reads
+**Try:** write the inline's body out at the call (ordr, #4113, #3750). CreateSubTask's seek-entity radius read
 `CModelInfo::GetModelInfo(pPed->m_pMyVehicle->GetModelIndex())->GetColModel().GetBoundRadius()` (TaskPolice.cpp:835),
 which is GetColModel(int)'s body. The caller no longer calls the waiting inline, only the one after the class, which
 is ready. TaskPolice.cpp went from 3 to 2, `link7.py --compare` (with TaskGangs.cpp and batextur.c reordered in the same
@@ -28,6 +28,13 @@ PR) from 206 to 202, with the same bytes and every count-fragile function still 
 - A header move toward the DWARF that costs one unit a function, while freeing many elsewhere, is still the right
   header. TaskPolice's 3 was the cost of a correct ModelInfo.h, not a sign it was wrong (aud56). PC's original probably
   had more waiters in that unit than ours, at least ArrestPed's CreateFirstSubTask.
+
+**Since undone (tpr, #3750):** #4140 (ord10) put TaskPolice.cpp in the original's definition order under a joined IL
+order model, and after that the written-out body doesn't change the unit's emission. On 84bce19f9, CreateSubTask
+calling `CModelInfo::GetColModel(pPed->m_pMyVehicle->GetModelIndex())`, as Android's text and libGTASA's DWARF have
+it, gives the same bytes and a `link7.py --compare` output identical line for line (130 of 11735 out of place either
+way, 68d910 at +0x20 in both), so the call is back in the original's form. The technique still stands; recheck a
+written-out inline whenever its unit is reordered.
 
 Before trying it, check by the object (ordr's `late.py` lists one object's emission with each function's callees)
 that the caller waits only on that inline, and keep the change only if the unit's count falls with `try-func.py`

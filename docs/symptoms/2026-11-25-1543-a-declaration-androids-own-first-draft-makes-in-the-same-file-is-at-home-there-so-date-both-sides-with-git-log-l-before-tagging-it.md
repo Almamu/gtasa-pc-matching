@@ -31,9 +31,13 @@ And the other way round, a header is not a home only because it is the definer's
 Camera.cpp globals cmk2 put in Camera.h only in theirs (Android's script.cpp:104, World.cpp:68, Renderer.cpp:63). Both
 placements are readable, so neither needs a tag.
 
-For a macro, the same test needs two more conditions (l61, 2026-11-25): Android's macro has our body, or one that gives
+For a macro, the same test needs two more conditions (l61, #4143): Android's macro has our body, or one that gives
 PC's bytes; and the name doesn't redefine a home header's macro or inline that our file sees. stdkey.c's RtQuatNegate
-fails the second (Android's first draft has it, but PC sees the SDK's rtquat.h one), and BoneNode.cpp's DEGTORAD the
-first (Android's body is 218 bytes off). Both are written out instead, which the ruling counts as plain.
+fails the second: Android's first draft has it (Android's stdkey_hanim.cpp:8, d1758dd, #502), but PC sees the SDK's
+rtquat.h one. BoneNode.cpp's DEGTORAD fails the first (Android's body is 218 bytes off). Both are written out instead,
+which the ruling counts as plain: stdkey.c negates with rwplcore.h's `RwV3dNegate` and then the real part
+(stdkey.c:53-54 and 98-99), in the SDK object's order, and BoneNode.cpp converts as `(euler->x * PI) / 180.0f`
+(BoneNode.cpp:318-320), QuatToEuler's shape turned round. aud61 found libGTASA's stdkey_hanim.cpp:186 has the negate
+at one column (9), a macro call in the original. A written-out expansion of it is still plain under the ruling.
 
 **Issues:** #4061: these five sites are resolved (plain notes). #4061 stays open for its other sites.

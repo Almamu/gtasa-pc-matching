@@ -39,10 +39,19 @@ A lead with the same bytes, not landed: move xy_normalised's outer pair to `Fron
 xy_normalised) * fSpinNormVol);` (0 instruction differences). libGTASA's columns at its line 7532 are exactly ours plus
 one, which is a leading bracket there.
 
-The same count pays a bracket variant of a home macro. l61 (2026-11-25, PR to come) wrote BoneNode.cpp's tagged
+The same count pays a bracket variant of a home macro. l61 (#4143) wrote BoneNode.cpp's tagged
 DEGTORAD copy out in EulerToQuat (6171f0) as `(euler->x * PI) / 180.0f`: the `(x * PI)` pair stops cl folding
 `PI * (1/180) * 0.5` (218 to 220 bytes off without it), and the rest of the macro's nested pairs is a node count. Single
 brackets on the quaternion terms' products (8 pairs) match, the same plus the magnitude's 4 too; the magnitude's 4
 alone are 19 bytes off, whole right-hand sides of the quaternion stores 22 (a whole-RHS pair on a store counts 0).
+#4143 landed the eight product pairs (BoneNode.cpp:338-341) and the degree lines (318-320).
 
-**Issues:** #2302 stays closed (audited). No tag restored. #4061's BoneNode DEGTORAD copy written out (l61).
+Those eight pairs turned out to be the original's own text, not a payment. aud61 (2026-11-25, no PR) read libGTASA's
+columns for its BoneNode.cpp:547-550 (`lines.py --cols`, a tab counted as one column): the `*`s at 21 and 33 with the
+`-` or `+` at 27, and at 19, 25 and 31 for `real`. That is exactly `\tquat->imag.x = (cy * sc) - (sy * cs);`, where the
+unbracketed form would give 20, 25 and 30. Android's text has no brackets there (Android's BoneNode.cpp:291-294, from
+#163's first draft), so here libGTASA backs PC's form over Android's. Read the columns before calling a scheduler-count
+bracket a payment: the count can be the original's own brackets.
+
+**Issues:** #2302 stays closed (audited). No tag restored. #4061's BoneNode DEGTORAD copy written out (#4143), its
+quaternion brackets backed by libGTASA's columns (aud61).
