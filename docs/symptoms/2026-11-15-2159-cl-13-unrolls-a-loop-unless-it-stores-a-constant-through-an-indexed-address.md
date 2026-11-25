@@ -52,7 +52,7 @@ is the counter's own update, so every store through it keeps the loop rolled (bu
 is the one to look for when the original has no indexed store: in `CSkidmarks::Render` every setter goes through the
 DWARF's one `vert`, and the loop stays rolled because the test inside it reads `pSkidmark->NumPoints` (libGTASA's
 `&&` column, 501:54, fits that 20-character operand) where Android's text has the `numPoints` local. That is the 12th
-load for 12 stores; with the local it's 11 and the loop is copied four times (1184 bytes). Count the loop's reads
+load for 12 stores; with the local it's 11 and the loop is copied four times. Count the loop's reads
 through pointers against its stores before reaching for an index: one member read from a local copy can be the
 difference. The kit's `unhook2.py` (`~/.cache/gtasa-pc/fm/unr2/kit/`) adds a `lurst` line per candidate store with
 the base's definition and the chain verdict.

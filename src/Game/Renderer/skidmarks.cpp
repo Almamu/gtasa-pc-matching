@@ -118,10 +118,11 @@ void CSkidmarks::Update()
 // The point loop is libGTASA's: one `vert` (DWARF line 506) for both vertices, each set colour, position, U, V. cl 13
 // leaves a float loop rolled when it reads as many members through pointers as it stores, before strength reduction
 // (12 and 12 here: the five position reads per vertex, Status and NumPoints, against the twelve setter stores). With
-// the condition reading the numPoints local it reads 11 and copies the loop four times (1184 bytes); that's what the
-// dead block and then the by-index U store of FAKEMATCH #2732 (asm9, c2t #4092, aud49 #4096) worked round. The switch
-// reads Type through pSkidmark too: with `aSkidmarks[C].Type` (libGTASA's 452:23 is a `[`) one more use of NumPoints
-// in the loop ties the outer pointer's candidates and it sits at +340 instead of +332 (35 bytes) (unr2, 2026-11-25).
+// the condition reading the numPoints local it reads 11 and copies the loop four times; that's what the dead block
+// and then the by-index U store of FAKEMATCH #2732 (asm9, c2t #4092, aud49 #4096) worked round. The switch reads Type
+// through pSkidmark too: with `aSkidmarks[C].Type` (libGTASA's 452:23 is a `[`) the loop's NumPoints read ties the
+// outer pointer's two best candidates, RemoveTime and NumPoints, and the pointer sits at +340 instead of +332
+// (35 bytes) (unr2, 2026-11-25).
 void CSkidmarks::Render()
 {
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
