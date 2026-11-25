@@ -23,28 +23,21 @@ void _rwD3D9MatrixMultiplyTranspose(D3DMATRIX *dstMat, const RwMatrix *matA, con
    its name is the object's symbol */
 static const RwReal One = (RwReal)1.0;
 
-/* A point and a normal through a transposed bone matrix, each sum unbracketed (a bracket round a whole sum is a
-   paren node to VC6's scheduler; the brackets are accepted as readable). FAKEMATCH (#2762): the volatile reads in
-   these four macros. VC6 orders each sum's terms and each product's operands by its address temporaries' ranks, not by
-   the source; these texts, one per line and the same at all five places the general blend uses them, were found by
-   compiling every bracketing, operand order and term order (and, for the normals, which operands are read through a
-   volatile) against rpskin.lib's object. A volatile read is an op605 node that VC6's late commute pass ranks above
-   every plain read (2.x against 1.x), so it makes its operand the loaded one; no plain spelling of the read does (crQ,
-   2026-11-21: the one-bone blend's note) */
-/* unbracketed, as a bracket round it changes the order */
-#define D3D9SKINVOLATILE(_x) *(volatile const RwReal *)&(_x)
-
+/* A point and a normal through a transposed bone matrix (a bracket round a whole sum is a paren node to VC6's
+   scheduler; the brackets are accepted as readable). The SDK writes these blends as macros: libGTASA's MBR twin
+   (x86matbl.cpp's _rpSkinGenericMatrixBlend) puts all the float code of each three-statement blend on one row, the
+   macro's call, so its columns can't show the sums' text. VC6 orders each sum's terms and each product's operands by
+   its address temporaries' ranks (their numbers mod 4, its commute log), not by the source, and the brackets
+   renumber them: these texts, the same at all five places the general blend uses them, give rpskin.lib's object
+   (= the exe). The point z's and the normals' first two terms summed first are what make the normals load as the
+   object does, with no volatile read (was FAKEMATCH #2762; r4e, 2026-11-25) */
 #define D3D9SKINPOINTX(_in, _m) ((_m)->_11 * (_in)->x) + (_m)->_12 * (_in)->y + ((_m)->_13 * (_in)->z) + (_m)->_14
 #define D3D9SKINPOINTY(_in, _m) ((_m)->_21 * (_in)->x) + (_m)->_22 * (_in)->y + (_m)->_23 * (_in)->z + (_m)->_24
-#define D3D9SKINPOINTZ(_in, _m) ((_m)->_31 * (_in)->x) + ((_m)->_32) * ((_in)->y) + (_m)->_33 * (_in)->z + (_m)->_34
+#define D3D9SKINPOINTZ(_in, _m) ((_m)->_31 * (_in)->x + ((_m)->_32) * ((_in)->y)) + (_m)->_33 * ((_in)->z) + (_m)->_34
 
-#define D3D9SKINNORMALX(_in, _m)                                                                                       \
-    (D3D9SKINVOLATILE((_m)->_11) * (_in)->x) + ((_m)->_12 * D3D9SKINVOLATILE((_in)->y)) +                              \
-        (_m)->_13 * D3D9SKINVOLATILE((_in)->z)
+#define D3D9SKINNORMALX(_in, _m) (((_m)->_11 * (_in)->x) + ((_m)->_12 * ((_in)->y))) + (_m)->_13 * ((_in)->z)
 #define D3D9SKINNORMALY(_in, _m) (_m)->_21 * (_in)->x + (_m)->_22 * ((_in)->y) + (_m)->_23 * ((_in)->z)
-#define D3D9SKINNORMALZ(_in, _m)                                                                                       \
-    (_m)->_31 * D3D9SKINVOLATILE((_in)->x) + ((_m)->_32 * D3D9SKINVOLATILE((_in)->y)) +                                \
-        (_m)->_33 * D3D9SKINVOLATILE((_in)->z)
+#define D3D9SKINNORMALZ(_in, _m) ((_m)->_31 * (_in)->x + (_m)->_32 * ((_in)->y)) + (_m)->_33 * ((_in)->z)
 
 #define D3D9SKINBLENDPOINT(_out, _in, _m)                                                                              \
     (_out)->x = D3D9SKINPOINTX(_in, _m);                                                                               \
@@ -77,7 +70,7 @@ static const RwReal One = (RwReal)1.0;
    fourth bones only count when their weights are over 0. As in Android's x86matbl.cpp, the weights are read through
    &matrixWeightsMap[i] and the weighted arm tests originalNormals (the SDK object's tests read the register its
    products read through); the one-bone arm and the last store test normals, as the object's do. The sums' text is the
-   macros' (volatile: #2762, above). Earlier notes (rword, tri4): the term and operand orders don't follow the source */
+   macros' (brackets, above). Earlier notes (rword, tri4): the term and operand orders don't follow the source */
 void
 _rpD3D9SkinGenericMatrixBlend(RwInt32 numVertices, const RwMatrixWeights *matrixWeightsMap,
                               const RwUInt32 *matrixIndexMap, const D3DMATRIX *matrixArray, RwUInt8 *vertices,
@@ -243,6 +236,11 @@ _rpD3D9SkinGenericMatrixBlend1Matrix(RwInt32 numVertices, const D3DMATRIX *matri
         }
     } while (--numVertices);
 }
+
+/* FAKEMATCH (#2799): a read through a volatile pointer, an op605 node that VC6's late commute pass ranks above every
+   plain read (2.x against 1.x), so it makes its operand the loaded one (crQ, 2026-11-21). Unbracketed, as a bracket
+   round it changes the order */
+#define D3D9SKINVOLATILE(_x) *(volatile const RwReal *)&(_x)
 
 /* The flow and the integer code are asm6's (the weighted arm tests originalNormals, as the SDK object's tests read the
    register its products read through and Android's x86matbl.cpp tests `if (originalNormals)`). Each sum is written out
