@@ -214,7 +214,11 @@ bool CPedStuckChecker::TestPedStuck(CPed *pPed, CEventGroup *pEventGroup)
             }
             else
             {
-                // FAKEMATCH (#1067): the original loads m_pPlayerData into pEntity's slot here
+                // The original stores the player data in pEntity here, and nothing reads it (was FAKEMATCH #1067).
+                // cl 13 keeps a dead store to a local whose address escapes only when a call can follow it in the
+                // local's scope (GetEventOfType below, as pEntity is at function scope), and an escaped local's slot
+                // is shared with nothing in its scope, so a store into pEntity's slot that survives is pEntity's own
+                // (esc, 2026-11-25)
                 pEntity = (CEntity *)pPed->GetPlayerData();
                 m_nStuck = PED_STUCK_STAND_FOR_JUMP;
             }

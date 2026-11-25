@@ -1660,11 +1660,11 @@ void CMenuManager::PrintMap()
                         xxx + StretchX(SECTION_SCALE) * (i + 1) < max_e + StretchX(SECTION_SCALE) &&
                         yyy + StretchY(SECTION_SCALE) * (j + 1) < max_s + StretchY(SECTION_SCALE))
                     {
-                        // FAKEMATCH (#2970): a probe (no code) for the test's and the CRect's last $Ts; it was
-                        // seven, but one is now the fewest that matches (pads, 2026-11-18: 1 to 6 match, 0 doesn't).
-                        // It was a call of an identity inline of the file's own (KeepIt), which left LINK 7.0 a copy
-                        // the original hasn't (57c330); ModelInfo.h's GetModelInfo, whose copy the original has
-                        // from an earlier object (403da0), probes the same (cpy3, 2026-11-24)
+                        // FAKEMATCH (#2970): a probe (no code). Its IL keeps one more early temporary from the import
+                        // to its own inline expansion, so at the test's StretchX/Y expansions the early class opens
+                        // pool 1024 before the locals do: the test's last $T is 1057, the CRect's four 1061-1067 (not
+                        // 1025, 1029-1035), and these rank ahead of tv1546/tv1553, so the CRect multiplies each Stretch
+                        // value in place. Anywhere after the test works, before the loops doesn't (lds, 2026-11-25)
                         CModelInfo::GetModelInfo(i);
                         CRadar::DrawRadarSectionMap(
                             i, j,
