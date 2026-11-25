@@ -334,7 +334,7 @@ public:
     static void DeleteCP(uint32 nIdentifier, uint16 nType);
 };
 
-// Android's specialfx.h:335-357 and libGTASA's DWARF (specialfx.h:269-289), where its home is: no libGTASA unit defines
+// Android's specialfx.h:335-357 and libGTASA's DWARF (specialfx.h:405-423), where its home is: no libGTASA unit defines
 // its functions, and PC has none. specialfx.cpp defines CLightFxs's data
 class CLightFx
 {
@@ -360,7 +360,7 @@ public:
     // Android's Render() is left out (PC has none of CLightFx's functions); DrawQuad stays for now
 };
 
-// Android's specialfx.h:359-371 and the DWARF's :291-302, its home, with the data members only: PC has none of its
+// Android's specialfx.h:359-371 and the DWARF's :426-438, its home, with the data members only: PC has none of its
 // functions (Init, Render, Update, Shutdown, RegisterOne), but its .bss keeps all three (specialfx.cpp)
 class CLightFxs
 {
