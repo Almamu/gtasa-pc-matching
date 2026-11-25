@@ -22,7 +22,7 @@ and all four fragile functions match. The CVectors are constructed globals, so t
 the file's .data in their own definition order, and that order is unchanged.
 
 - Camera.cpp: **16 to 14** (census), the same bytes. `link7.py --compare` on origin/main 8d3350de7 goes from 161 to 159
-  of 11735, and on a6a3dcc0c from 149 to 147.
+  of 11735, and on a6a3dcc0c (hdr and the RenderWare units in) from 148 (hdr's 160 less #4130's 12) to 146 (72 objects).
 - Four static guards are renumbered, and config/data/Game/Core/Camera.csv's rows are renamed as reorder.py does
   (HEAD's object against the new one, paired by scope).
 - Count windows (`count-windows.py --only Camera.cpp --shifts -16:15`), before hdr (#4131): 518500 -11..+5 (main's
