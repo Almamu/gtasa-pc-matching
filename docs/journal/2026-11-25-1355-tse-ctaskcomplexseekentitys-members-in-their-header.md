@@ -55,8 +55,12 @@ puts the constructor in the class, but the DWARF has it outside.
 ## Result
 
 - `link7.py --compare`: **169 of 11735 in 80 objects** (was 178). COMDATs taken from the wrong run: 0 of 16173.
+  Rebased onto #4124 (spl, 170 on main): **161 of 11735 in 77 of 473 objects**.
 - ord4's bsscmp over the 16 units that read the header: the `.bss` name order is the same in every one.
 - Scratch sweep over those 16 units: 19 to 10.
-- Same bytes. The gates are listed in the PR.
+- Count windows on the final tree, before the rebase: EventHandler.cpp's 4c2610 matches at -32 to +1, PedGroup.cpp's
+  5f8180 at -1 to +4 (the same as main), and train.cpp's 6f8170 everywhere but -14. EventHandler.cpp now has only +1
+  to spare upward: a later change that adds 2 to 10 symbols ahead of `"CompPotPedCollResp"` breaks it.
+- Same bytes. Every gate passes after the rebase.
 
 Scratch: ~/.cache/gtasa-maintainer/tse/ (move.py, mv.py, order.py, one.sh, notes.md).
