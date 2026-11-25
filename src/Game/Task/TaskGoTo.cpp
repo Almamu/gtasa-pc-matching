@@ -3351,6 +3351,21 @@ CTask *CTaskComplexGoToPointAnyMeans::CreateNextSubTask(CPed *pPed)
     return pNextSubTask;
 }
 
+// a target vehicle: drive it there (getting in first); else drive the car the ped is driving, or walk
+CTask *CTaskComplexGoToPointAnyMeans::CreateFirstSubTask(CPed *pPed)
+{
+    if (m_pTargetVehicle)
+    {
+        if (pPed->m_pMyVehicle && pPed->m_nPedFlags.bInVehicle)
+            return CreateSubTask(CTaskTypes::TASK_COMPLEX_CAR_DRIVE_TO_POINT, pPed);
+        return CreateSubTask(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER, pPed);
+    }
+    else if (pPed->m_pMyVehicle && pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle->IsDriver(pPed))
+        return CreateSubTask(CTaskTypes::TASK_COMPLEX_CAR_DRIVE_TO_POINT, pPed);
+    else
+        return CreateSubTask(CTaskTypes::TASK_COMPLEX_FOLLOW_NODE_ROUTE, pPed);
+}
+
 CTask *CTaskComplexGoToPointAnyMeans::ControlSubTask(CPed *pPed)
 {
     CTask *pReturnTask = m_pSubTask;
@@ -3419,21 +3434,6 @@ CTask *CTaskComplexGoToPointAnyMeans::CreateSubTask(const int iTaskType, CPed *p
         break;
     }
     return pSubTask;
-}
-
-// a target vehicle: drive it there (getting in first); else drive the car the ped is driving, or walk
-CTask *CTaskComplexGoToPointAnyMeans::CreateFirstSubTask(CPed *pPed)
-{
-    if (m_pTargetVehicle)
-    {
-        if (pPed->m_pMyVehicle && pPed->m_nPedFlags.bInVehicle)
-            return CreateSubTask(CTaskTypes::TASK_COMPLEX_CAR_DRIVE_TO_POINT, pPed);
-        return CreateSubTask(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER, pPed);
-    }
-    else if (pPed->m_pMyVehicle && pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle->IsDriver(pPed))
-        return CreateSubTask(CTaskTypes::TASK_COMPLEX_CAR_DRIVE_TO_POINT, pPed);
-    else
-        return CreateSubTask(CTaskTypes::TASK_COMPLEX_FOLLOW_NODE_ROUTE, pPed);
 }
 
 CTaskComplexTurnToFaceEntityOrCoord::CTaskComplexTurnToFaceEntityOrCoord(CEntity *pEntity,
