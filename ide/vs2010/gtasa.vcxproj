@@ -132,12 +132,15 @@
     <ClCompile Include="..\..\src\Game\Collision\ColPoint.cpp" />
     <ClCompile Include="..\..\src\Game\Collision\ColSphere.cpp" />
     <ClCompile Include="..\..\src\Game\Collision\ColStore.cpp" />
+    <ClCompile Include="..\..\src\Game\Collision\ColTriangle.cpp" />
     <ClCompile Include="..\..\src\Game\Collision\TempColModels.cpp" />
+    <ClCompile Include="..\..\src\Game\Control\autopilot.cpp" />
     <ClCompile Include="..\..\src\Game\Control\bridge.cpp" />
     <ClCompile Include="..\..\src\Game\Control\carai.cpp" />
     <ClCompile Include="..\..\src\Game\Control\carctrl.cpp" />
     <ClCompile Include="..\..\src\Game\Control\cheat.cpp" />
     <ClCompile Include="..\..\src\Game\Control\conversations.cpp" />
+    <ClCompile Include="..\..\src\Game\Control\curves.cpp" />
     <ClCompile Include="..\..\src\Game\Control\darkel.cpp" />
     <ClCompile Include="..\..\src\Game\Control\entryexits.cpp" />
     <ClCompile Include="..\..\src\Game\Control\gamelogic.cpp" />

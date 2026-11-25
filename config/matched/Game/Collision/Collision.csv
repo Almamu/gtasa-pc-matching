@@ -1,8 +1,6 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
 407260,src/Game/Collision/Collision.cpp,?GetSector@CWorld@@SAAAVCSector@@HH@Z,matching,64,90,,,,
 4072a0,src/Game/Collision/Collision.cpp,?GetRepeatSector@CWorld@@SAAAVCRepeatSector@@HH@Z,matching,32,90,,,,
-4115f0,src/Game/Collision/Collision.cpp,?DecompressNormalFloat@@YAMF@Z,matching,32,90,,,,
-411610,src/Game/Collision/Collision.cpp,?GetNormal@CColTrianglePlane@@QBEXAAVCVector@@@Z,matching,80,90,,,,
 411990,src/Game/Collision/Collision.cpp,?GetMatrix@CPlaceable@@QAEAAVCMatrix@@XZ,matching,32,90,,,,
 4119b0,src/Game/Collision/Collision.cpp,?Sqr@CMaths@@SAMM@Z,matching,16,90,,,,
 4119c0,src/Game/Collision/Collision.cpp,??0CColBox@@QAE@XZ,matching,16,90,,,,
