@@ -51,8 +51,8 @@ public:
         y = -y;
         z = -z;
     }
-    void Add(const CQuaternion &, const CQuaternion &);
-    void Subtract(const CQuaternion &, const CQuaternion &);
+    // Android's and libGTASA's Add and Subtract declarations (Quaternion.h:54, 55) are left out: no file defines them
+    // and PC has no copy of either (they pay for CLightFxs in specialfx.h, its home, cs2)
     void Multiply(const CQuaternion &quat1, const CQuaternion &quat2);
     void Copy(const CQuaternion &quat)
     {

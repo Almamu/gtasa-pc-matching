@@ -335,8 +335,7 @@ public:
 };
 
 // Android's specialfx.h:335-357 and libGTASA's DWARF (specialfx.h:269-289), where its home is: no libGTASA unit defines
-// its functions, and PC has none. specialfx.cpp defines CLightFxs::m_aLightFxArray. CLightFxs (Android's :359-371, the
-// DWARF's :291-302) belongs here too, but its 32 symbols in every unit are left for a later count payment
+// its functions, and PC has none. specialfx.cpp defines CLightFxs's data
 class CLightFx
 {
 public:
@@ -359,6 +358,18 @@ public:
                   UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8,
                   UInt8);
     // Android's Render() is left out (PC has none of CLightFx's functions); DrawQuad stays for now
+};
+
+// Android's specialfx.h:359-371 and the DWARF's :291-302, its home, with the data members only: PC has none of its
+// functions (Init, Render, Update, Shutdown, RegisterOne), but its .bss keeps all three (specialfx.cpp)
+class CLightFxs
+{
+public:
+    static CLightFx m_aLightFxArray[32];
+    // nothing on PC reads these two, but the original's .bss has a dword for each, at c7c6d0 (after StreakIndexList)
+    // and c7c708 (after IgnoreRenderLimit); which is which isn't known, as both are zero and unread
+    static int32 NumActiveLightFxs;
+    static RwRaster *backBufferRas;
 };
 
 class CSpecialFX

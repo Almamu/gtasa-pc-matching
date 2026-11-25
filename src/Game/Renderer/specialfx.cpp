@@ -47,24 +47,11 @@ CShinyText CShinyTexts::aShinyTexts[MAX_NUM_SHINYTEXTS];
 C3dMarker C3dMarkers::m_aMarkerArray[32];
 CCheckpoint CCheckpoints::m_aCheckPtArray[32];
 
-// Android's CLightFxs (specialfx.h:359-372; libGTASA's specialfx.cpp defines m_aLightFxArray here, after
-// NumActiveCPts). PC has none of its functions, but its .bss keeps the array: the 0xa00 bytes (32 * 80) at
-// c7f858-c80258, between m_aCheckPtArray and ms_user3dMarkers, which no code reads (the only immediates in it are
-// m_aCheckPtArray's loop ends). Defining it emits CLightFx's implicit constructor's copy (its CVectors' empty
-// constructors) at 720f90, between CCheckpoint's and user3dMarkers'. CLightFx is in specialfx.h, its DWARF home; this
-// class's home is there too (the DWARF's specialfx.h:291), but it stays here, with only the data members, until its 32
-// symbols can be paid for in every unit
-class CLightFxs
-{
-public:
-    static CLightFx m_aLightFxArray[32];
-    // Android's other two members (specialfx.h:363-364). Nothing on PC reads them, but the original's .bss has a
-    // dword for each, at c7c6d0 (after StreakIndexList) and c7c708 (after IgnoreRenderLimit); which is which isn't
-    // known, as both are zero and unread
-    static int32 NumActiveLightFxs;
-    static RwRaster *backBufferRas;
-};
-
+// CLightFxs's array (libGTASA's specialfx.cpp defines m_aLightFxArray here, after NumActiveCPts). PC has none of its
+// functions, but its .bss keeps the array: the 0xa00 bytes (32 * 80) at c7f858-c80258, between m_aCheckPtArray and
+// ms_user3dMarkers, which no code reads (the only immediates in it are m_aCheckPtArray's loop ends). Defining it emits
+// CLightFx's implicit constructor's copy (its CVectors' empty constructors) at 720f90, between CCheckpoint's and
+// user3dMarkers'
 CLightFx CLightFxs::m_aLightFxArray[32];
 
 // This file's plain .bss, defined in the reverse of the original's order (c7c5a8-c7c72b): with specialfx.h

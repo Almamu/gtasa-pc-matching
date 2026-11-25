@@ -821,9 +821,10 @@ void CShadows::SetRenderModeForShadowType(UInt8 ShadowType)
 // Without them it was 750 bytes off, all of it order in the four corners: cl 13's scheduler cut corner 0's region a
 // node early (U's inner #615), and corner 0's V dot product took its x term first (its y members' $T numbers came two
 // locals-class symbols too high). The main pass is Android's.
-// PC has no skipDraw or useFullAlpha: renderAdditive isn't read, every shadow is drawn and the list is always emptied.
+// PC has no skipDraw or useFullAlpha and takes no argument (Android's renderAdditive; Main.cpp's calls push nothing):
+// every shadow is drawn and the list is always emptied.
 // It adds a pass that draws each shadow stored OnWater onto the water's waves, in 2 by 2 quads
-void CShadows::RenderStoredShadows(bool renderAdditive)
+void CShadows::RenderStoredShadows()
 {
     CVector ShadowPos;
     CColPoint TestColPoint;
@@ -995,8 +996,9 @@ void CShadows::RenderStoredShadows(bool renderAdditive)
 
 #undef WATER_SHADOW_VERTEX
 
-// PC has no skipDraw here: renderAdditive isn't read, and every shadow is drawn
-void CShadows::RenderStaticShadows(bool renderAdditive)
+// PC has no skipDraw here and takes no argument (Android's renderAdditive; Main.cpp's calls push nothing): every shadow
+// is drawn
+void CShadows::RenderStaticShadows()
 {
     RenderBuffer::ClearRenderBuffer();
 

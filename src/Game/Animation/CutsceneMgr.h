@@ -121,7 +121,8 @@ public:
     static void DeleteCutsceneData();
     static void SetProcessingCutscene() { ms_cutsceneProcessing = true; }
     static bool IsCutsceneProcessing() { return ms_cutsceneProcessing; }
-    static void DisableCutsceneShadows();
+    // Android's and libGTASA's DisableCutsceneShadows declaration (CutsceneMgr.h:88) is left out: no file defines it
+    // and PC has no copy (it pays for CLightFxs in specialfx.h, its home, cs2)
     static bool WasCutsceneSkipped() { return ms_wasCutsceneSkipped; }
     static CObject *CreateCutsceneObject(int32 id);
     static CObject *AddCutsceneHead(CObject *pPed, int32 headId);

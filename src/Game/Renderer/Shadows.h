@@ -151,8 +151,8 @@ public:
     static void StoreShadowForPole(CEntity *pPole, float OffsetX, float OffsetY, float ShiftUp, float Length,
                                    float Width, UInt32 Number);
     static void SetRenderModeForShadowType(UInt8 ShadowType);
-    static void RenderStoredShadows(bool renderAdditive);
-    static void RenderStaticShadows(bool renderAdditive);
+    static void RenderStoredShadows();
+    static void RenderStaticShadows();
     static void GeneratePolysForStaticShadow(Int16 ShadowNum);
     static void CastShadowSectorList(CPtrList &list, float XMin, float YMin, float XMax, float YMax,
                                      CVector *pShadowPos, float ForwardX, float ForwardY, float SideX, float SideY,

@@ -132,7 +132,8 @@ public:
     static uint32 GetModelFlags(int32 index) { return ms_aInfoForModel[index].GetFlags(); }
     static bool IsObjectInCdImage(int32 index);
     static int32 GetNumberModelsRequested() { return ms_numModelsRequested; }
-    static int32 GetMemoryUsed();
+    // Android's and libGTASA's GetMemoryUsed declaration (Streaming.h:273) is left out: no file defines it and PC has
+    // no copy (it pays for CLightFxs in specialfx.h, its home, cs2)
     static void ClearFlagForAll(uint32 flag);
     static char *GetStreamingBuffer() { return ms_pStreamingBuffer[0]; }
     // PC's returns the size in bytes, the shift that Android's ClothesBuilder.cpp writes after the call: its copy

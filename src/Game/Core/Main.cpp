@@ -52,15 +52,7 @@
 #include "../Renderer/PostEffects.h"
 #include "../Renderer/RealTimeShadow.h"
 #include "ropes.h"
-// FAKEMATCH (#4061): a stand-in for Shadows.h's CShadows: PC's calls here push no argument, where Shadows.h's (and
-// Shadows.cpp's matched) RenderStaticShadows/RenderStoredShadows take a bool
-class CShadows
-{
-public:
-    static void RenderStaticShadows();
-    static void RenderStoredShadows();
-    static void UpdateStaticShadows();
-};
+#include "../Renderer/Shadows.h"
 #include "../Renderer/skidmarks.h"
 #include "../Control/script.h"
 #include "user.h"

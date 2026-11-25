@@ -82,7 +82,8 @@ public:
         y = a.z * b.x - a.x * b.z;
         z = a.x * b.y - a.y * b.x;
     }
-    void FromUnitCross(const CVector &a, const CVector &b);
+    // Android's and libGTASA's FromUnitCross declaration (Vector.h:84) is left out: no file defines it and PC has no
+    // copy (it pays for CLightFxs in specialfx.h, its home, cs2)
     void FromMultiply(const CMatrix &m, const CVector &v);
     void FromMultiply3X3(const CMatrix &m, const CVector &v);
 
