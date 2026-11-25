@@ -36,7 +36,7 @@ of place in 82 objects. A scratch `sweep.py` over the game's cl 13 units: 175 (t
 | Camera.cpp's count-fragile sides | 16 | Camera.cpp | ordc: the better orders cross 518500/51a740/51b850; three or more honest symbols ahead of 518500's keys |
 | RenderWare's VC6 units | 12 | baimage.c 5, palquant.c 3, batextur.c 2, bageomet.c 2 | ordr: their better orders change code. In baimage.c `_rwImageOpen` and `RwImageDestroy` wait for callees defined later in ours and not in the original, so the original's text there differs |
 | template bodies in the .cpp | 3 | TaskSeekEntity.cpp | libGTASA defines CTaskComplexSeekEntity's members in TaskSeekEntity.h (324-800); moving them is a header change with its own count cost, not measured |
-| the rest, no allowed change found | 99 | 56 units, 1 to 6 each | 51 are held in the original and not in ours (the original's text held them: a callee below, or a waiting inline we don't have), 48 held in ours and not in the original. TaskAttack.cpp's 6, carctrl.cpp's 3 and pathfind.cpp's 3 are all held in the original. Leads: CPool's members (QuadTree's InitPool, CustomCarEnvMapPipeline, conversations' GetSlot wait for them), which libGTASA defines after the class like LinkList's (aud56 measured about 30 symbols per reader); CVector::Magnitude callers in place in the original (AECollisionAudioEntity, TaskPolice) |
+| the rest, no allowed change found | 99 | 56 units, 1 to 6 each | 51 are held in the original and not in ours (the original's text held them: a callee below, or a waiting inline we don't have), 48 held in ours and not in the original. TaskAttack.cpp's 6, carctrl.cpp's 3 and pathfind.cpp's 3 are all held in the original. CPool's members (QuadTree's InitPool, CustomCarEnvMapPipeline and conversations' GetSlot wait for them) aren't freed by libGTASA's layout: written after the class as its DWARF has them (Pool.h:107-424) they cost +30 symbols and the sweep doesn't move, as they only call their own class's earlier members. Lead left: CVector::Magnitude's callers in place in the original (AECollisionAudioEntity, TaskPolice) |
 
 ## Gates
 
@@ -54,7 +54,7 @@ bytes with no pointer, `link7.py --nonmatching --check` 0, `gen-ide.py --check` 
 
 ## Next
 
-- Pool.h in libGTASA's layout, paid the same way, for the CPool waiters.
+- What CPool's waiters wait for (not the layout: tested, +30 symbols, no change; scratch `poolout.py`).
 - The maintainer's calls: the three file splits and the empty precompiled header units (48 functions together).
 - Scratch: scratchpad/ord8/ (`census.py` waits per held function, `spec.py` DWARF definition lines by DIE offset,
   `dwflip.py`, `gates.sh`), backed up to ~/.cache/gtasa-maintainer/ord8/.
