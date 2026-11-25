@@ -23,7 +23,7 @@ below was re-read:
   421:1 (the closing brace) for the depth test's return, 419:25 and :16 for `time`'s call and store, and 420:26, :24 and
   :16 for `oldTimerValue += time - suspendTimerValue`. All of them are at depth 1. rvn's trial of that shape declared
   `time` as `UInt32`. The DWARF's `time` (decl_line 419) is a `uint64`, and with that type the shape gives PC's bytes
-  (Timer.cpp:166-182). So check the DWARF's type before you declare a backed local
+  (Timer.cpp:167-183). So check the DWARF's type before you declare a backed local
   ([11-21-0532](2026-11-21-0532-a-dwarf-locals-type-of-another-underlying-type-must-be-compiled-bool8-for-bool-goes-either-way-and-int32-for-a-16-bit-compare-doesnt-fit.md)).
 - **`CWeather::Update` (72b850), `bPlayerInAir`.** This note was accepted on #3296 (aud7's; it was #3489). libGTASA has
   the first test's call at 857:5, a `cbz` at 858:2 (a leading `&&` one tab in), and at 858:82 `movs r1, #0x0; cmp r0,

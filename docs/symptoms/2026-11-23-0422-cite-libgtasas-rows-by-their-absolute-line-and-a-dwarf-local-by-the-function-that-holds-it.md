@@ -14,7 +14,7 @@ with the same name. Two passes copied such numbers on:
   `CShadowCamera::Update` (aud27, #3872). libGTASA has two `bgColor` locals: DWARF line 259 is in
   `_ZN13CShadowCamera6UpdateEP7RpClumpbP4CPed`, mobile's `Update(RpClump *, bool, CPed *)`, and 356 is in
   `_ZN13CShadowCamera6UpdateEP8RpAtomic`. The notes said 356 for the RpClump one, and called 356 the RpClump overload's in
-  the RpAtomic one. aud27 fixed both comments (RealTimeShadow.cpp:180 and :217).
+  the RpAtomic one. aud27 fixed both comments (RealTimeShadow.cpp:186 and :223).
 
 **Try:** cite what `python3 tools/lines.py lib/armeabi-v7a/libGTASA.so <mangled> --cols` prints in ../gtasa-android:
 the file, the absolute line and the column. When a tool or another agent's file gives a short number for a big file,

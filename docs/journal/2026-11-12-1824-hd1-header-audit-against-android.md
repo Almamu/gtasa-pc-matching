@@ -19,22 +19,22 @@ the instructions. 63 were tested.
 | Difference | PC was | Now (Android's) | Effect |
 |---|---|---|---|
 | `CCullZones` getters (12), zonecull.h:72-83 / Android zonecull.h:99-110 | `Bool8` | `bool` | draft `CCamera::CamControl` (527fa0) closer: edits 2086 to 2059 (differing bytes 12024 to 12177); the getters themselves match either way |
-| `CStreaming::IsVeryBusy`, Streaming.h:147 | `Bool8` | `bool` | none |
-| `CPed::CanBeDeleted`, `CanBeDeletedEvenInVehicle`, Ped.h:419-420 | `bool` | `Bool8` | none |
-| `CPlayerPed::CanPlayerStartMission`, PlayerPed.h:94 | `bool` | `Bool8` | none |
-| `CVehicle::CanBeDeleted`, Vehicle.h:450 | `bool` | `Bool8` | none |
-| `CBaseModelInfo::GetDynamicIndex`, BaseModelInfo.h:144 | `int16` | `int32` | none |
-| `CVehicleModelInfo::GetHandlingId`, VehicleModelInfo.h:197 | `int16` | `int32` | none |
-| `CIplStore::IsIgnored`, IplStore.h:45 | one expression | the `IplDef *` local | none |
+| `CStreaming::IsVeryBusy`, Streaming.h:147 (at 4232c9e1c) | `Bool8` | `bool` | none |
+| `CPed::CanBeDeleted`, `CanBeDeletedEvenInVehicle`, Ped.h:419-420 (at 4232c9e1c) | `bool` | `Bool8` | none |
+| `CPlayerPed::CanPlayerStartMission`, PlayerPed.h:94 (at 4232c9e1c) | `bool` | `Bool8` | none |
+| `CVehicle::CanBeDeleted`, Vehicle.h:450 (at 4232c9e1c) | `bool` | `Bool8` | none |
+| `CBaseModelInfo::GetDynamicIndex`, BaseModelInfo.h:144 (at 4232c9e1c) | `int16` | `int32` | none |
+| `CVehicleModelInfo::GetHandlingId`, VehicleModelInfo.h:197 (at 4232c9e1c) | `int16` | `int32` | none |
+| `CIplStore::IsIgnored`, IplStore.h:45 (at 4232c9e1c) | one expression | the `IplDef *` local | none |
 | `RpGeometryGet2dEffect`, 2DEffect.h:424 | `uint8 *` local | `C2dEffect *` local | none |
 | `CTaskSimpleHoldEntity::Clone`, TaskSecondary.h:45 | two returns | one `pClone` | none |
 | `CTaskTimer::AddTime`, TaskTimer.h:27 | `m_iDuration +=` | `Set(now, extra)` | none (nothing uses it) |
-| `CRoadBlocks::bGenerateDynamicRoadBlocks`, roadblocks.h:26 | `bool8` | `bool` | none |
-| `CCamera::m_FadeTargetIsSplashScreen`, Camera.h:506 | `bool8` | `bool` | none |
-| `CStats::PedsKilledOfThisType`, Stats.h:417 | `Int32` | `UInt32` | none |
+| `CRoadBlocks::bGenerateDynamicRoadBlocks`, roadblocks.h:26 (at 4232c9e1c) | `bool8` | `bool` | none |
+| `CCamera::m_FadeTargetIsSplashScreen`, Camera.h:506 (at 4232c9e1c) | `bool8` | `bool` | none |
+| `CStats::PedsKilledOfThisType`, Stats.h:417 (at 4232c9e1c) | `Int32` | `UInt32` | none |
 | `CTimeCycle::m_CurrentStoredValue`, TimeCycle.h:152 | `int32` | `UInt32` | none |
-| `CControllerConfig::m_uiActionInitiator`, controllerconfig.h:207 | `Int32` | `UInt32` | none |
-| `CPedGroups::ms_activeGroups`, PedGroup.h:353 | `bool8` | `bool` | none |
+| `CControllerConfig::m_uiActionInitiator`, controllerconfig.h:207 (at 4232c9e1c) | `Int32` | `UInt32` | none |
+| `CPedGroups::ms_activeGroups`, PedGroup.h:353 (at 4232c9e1c) | `bool8` | `bool` | none |
 
 The return and static types are in the decorated names, so the rows in `config/matched/` and `config/aliases/` were
 renamed with them (docs/symptoms/2026-11-12-1824).

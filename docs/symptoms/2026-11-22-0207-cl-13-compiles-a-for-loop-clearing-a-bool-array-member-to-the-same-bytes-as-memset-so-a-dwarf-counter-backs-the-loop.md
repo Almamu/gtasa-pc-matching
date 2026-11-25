@@ -9,7 +9,7 @@ memset gives. libGTASA's DWARF has the loop's counter as a function-scope local 
 (4319, a constant 0 and no other location), and the second loop's `ButtonNo` in a block of its own.
 
 **Try:** write Android's loop. cl 13 turns it into the same code as the memset, so the DWARF's counter decides the
-form. spl3 (#3768) landed it with the same bytes (ControllerConfig.cpp:2541-2550). A whole-file try-func kept
+form. spl3 (#3768) landed it with the same bytes (ControllerConfig.cpp:2542-2551). A whole-file try-func kept
 ControllerConfig's count-fragile 52fe10:
 
 ```cpp

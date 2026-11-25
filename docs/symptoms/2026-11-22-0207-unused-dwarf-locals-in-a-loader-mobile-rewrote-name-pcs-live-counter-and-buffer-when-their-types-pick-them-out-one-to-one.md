@@ -12,8 +12,8 @@ Mobile kept the declarations and dropped the loop. spl3 (#3768) found this with 
 splice
 ([11-21-1436](2026-11-21-1436-a-function-no-sweep-could-splice-is-invisible-to-every-re-sweeps-new-items-so-list-the-never-compared-ones-and-open-them-with-a-view-struct-prelude.md)).
 It landed three loaders with the same bytes: `CKeyArray::Load` (text.cpp:41-45), `CData::Load` (69f5d0, DWARF 410-412,
-text.cpp:126-130) and `CText::ReadChunkHeader` (69f940, DWARF 991-993: `CharacterFromFile`, `UInt16 loop`,
-`SizeRead`, text.cpp:305-307):
+text.cpp:128-132) and `CText::ReadChunkHeader` (69f940, DWARF 991-993: `CharacterFromFile`, `UInt16 loop`,
+`SizeRead`, text.cpp:314-316):
 
 ```cpp
 bool8 CKeyArray::Load(const UInt32 Bytes, int32 FileId, UInt32 *pNumCharsRead, bool8 LoadFromMemoryCard)

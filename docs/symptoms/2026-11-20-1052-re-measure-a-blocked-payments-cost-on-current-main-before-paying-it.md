@@ -30,10 +30,10 @@ to 0..0. When a comment gives a window, say which PR it was measured after, as S
 
 **Naming the base (win, #3779).** win re-measured every count-window comment in src/ with crU's cwprobe `--full` and
 `--full --own` on main 85dc4753c, and gave each one the same base: "crU's cwprobe on main 85dc4753c after #3777"
-(AEPoliceScannerAudioEntity.cpp:1-4, cheat.h:159-162, roadblocks.h:40-43, FileLoader.h:126-128,
-ControllerConfig.cpp:2-5, Init_overlay.cpp:1-5, Stats.cpp:50-55, EventHandler.cpp:3803-3811, PedGroup.cpp:7-11,
-train.cpp:10-13, d3d9convrt.c:151-153). A base needs the tool, the commit and the last PR in it. The older numbers stay
-in the comment as history, marked with what they were measured after. Stats.cpp:51 reads "0..0 after #3693's headers;
+(AEPoliceScannerAudioEntity.cpp:1-4, cheat.h:159-162 (at e0e176ca8), roadblocks.h:40-43, FileLoader.h:126-128,
+ControllerConfig.cpp:2-5, Init_overlay.cpp:1-5 (at e0e176ca8), Stats.cpp:48-54, EventHandler.cpp:3932-3940, PedGroup.cpp:7-11,
+train.cpp:10-13, d3d9convrt.c:144-146). A base needs the tool, the commit and the last PR in it. The older numbers stay
+in the comment as history, marked with what they were measured after. Stats.cpp:49 reads "0..0 after #3693's headers;
 -1..+0 by crU's cwprobe on main 85dc4753c after #3777". Within a day, five of Camera.cpp's comments had gone stale
 (:1-6, :95, :856, :1382, :2081 at b7eaa7033), because #3764 and then #3774's reorder had each moved its room. pay12
 (#3786) restated them against b7eaa7033. A comment without a number ("blocked by count", Pad.cpp:545), or one

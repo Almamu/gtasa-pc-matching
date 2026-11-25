@@ -23,7 +23,7 @@ carry rows with libGTASA's, as well as the columns.
   every user: 2,730 jobs, 2,598 of them compiled (`~/.cache/gtasa-pc/fm/mbo/kit/mkvar.py`, `vcmp.py`). Only Camera's
   two lerps are pinned this way. In 51B850, `((b) - (a)) * E` loses the rows on 16930, 16935 and 16936.
   `E * ((b) - (a)) + (a)` gathers the linear rows onto the eased x line, and it keeps a row on `ProcessFOVLerp`'s
-  written-out lerp, whose code libGTASA merges away. The current body stays, now with a comment (Camera.cpp:132). The
+  written-out lerp, whose code libGTASA merges away. The current body stays, now with a comment (Camera.cpp:136). The
   ease's inner orders, DEGTORAD's and RADTODEG's constant-first variants, and the other placeholders tie at every
   user. DEGTORAD's divide-first body, `(x) / 180.0f * PI`, loses rows at two users and is worse at 48.
 - **A two-operand ternary macro shows in rows (mbo).** If MIN's or MAX's compare is written the other way round (same
@@ -34,7 +34,7 @@ carry rows with libGTASA's, as well as the columns.
   `CAEVehicleAudioEntity::ProcessPlayerHeli` (4fe420), mbo's arms-swapped MIN fitted the ratio better. libGTASA's
   row 7230:16 is `vcmpe.f64 d16, d17` / `it gt` / `vmovgt.f64 d16, d17` (3b645c-3b6466), with d16 = the current
   frequency + 0.03 and d17 = `Frequency`. Row 7238:16 has `it lt` / `vmovlt` for the MAX. mmx's r15c splice of our
-  `MIN(Frequency, m_CurrentRotorFrequency + 0.03)` and `MAX(...)` (AEVehicleAudioEntity.cpp:5899, 5906) gives those
+  `MIN(Frequency, m_CurrentRotorFrequency + 0.03)` and `MAX(...)` (AEVehicleAudioEntity.cpp:5317, 5324) gives those
   same instructions. The arms-swapped body gives `it lt` / `vmovlt` at the MIN instead. Its better ratio came from
   something else: it turned a PC-only second clamp into a `vmin`. Read which register the move overwrites and under
   which condition, and the arm order follows.

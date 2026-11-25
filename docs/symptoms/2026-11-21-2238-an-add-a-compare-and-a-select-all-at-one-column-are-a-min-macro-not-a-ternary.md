@@ -19,7 +19,7 @@ bytes. All three landed with the same cl bytes (fx.cpp:441, 675, 766):
 
 sel3 (#3755) found `CAudioEngine::ServiceLoadingTune` (5078a0) the same: the add, the min and the select are all at
 158:13. The ternary puts the add at :47, and our two-step form gave other clang bytes. It landed as
-`fVolume = MIN(fCurrentEffectsFaderScalingFactor + 0.005f, fVolume);` (AudioEngine.cpp:98).
+`fVolume = MIN(fCurrentEffectsFaderScalingFactor + 0.005f, fVolume);` (AudioEngine.cpp:95).
 
 This is the converse of
 [11-21-0403](2026-11-21-0403-splice-a-written-out-form-before-reading-a-one-column-offset-as-a-macro-as-a-bracket-or-alignment-spaces-shift-the-columns.md).
@@ -37,7 +37,7 @@ loop. Ten written-out forms all left it on line 0: Android's if/else, a ternary 
 init plus if, and a two-line `if (!Group) ... else ...`. Only a macro kept 898:10, and its splice gave libGTASA's 3276
 bytes. A statement macro puts the select at :3. The compare is Android's `Group == 0`, as `Group ? Gang2 : Gang1`
 gives other code in libGTASA. It landed with the same cl bytes and an invented name with the #3299 marker
-(gangwars.cpp:785-791, 895; renamed in #3773):
+(gangwars.cpp:780-786, 890; renamed in #3773):
 
 ```cpp
 #define GANG_FOR_GROUP(group) ((group) == 0 ? Gang1 : Gang2)

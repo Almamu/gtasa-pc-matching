@@ -33,4 +33,4 @@ unknown"), r15c gives :19 and :11, where the written-out `DNGEOMEXTENSION(pGeom)
 stores through the same macros put the slot's address at the macro's column and the `str` at the `=`. libGTASA has the
 `=` at 425:31 and 431:29, one column right of ours (:30 and :28): a macro or argument name one character longer
 would give that, and the original's names aren't known. `pTable`'s list is the same, and cl 13 gives the same bytes
-(CustomBuildingDNPipeline.cpp:34-37, 546-557).
+(CustomBuildingDNPipeline.cpp:34-37, 545-556).

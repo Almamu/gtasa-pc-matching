@@ -91,7 +91,7 @@ the scanners' `static const` members in libGTASA's `.rodata` order, which is als
 definition order (Android PedIntelligence.cpp:57-76, 1014-1019). That holds although our file's functions aren't in
 the original's order (the sexy ped and fire scanners come first here). datJ defined 13 missing members from Android,
 plus the DWARF's file-scope `g_HalfPedHeight` (DWARF line 1158) between the vehicle and building constants, where the
-exe has it (86c8e8). It put all of them in one block at PedIntelligence.cpp:69-101, and 32 alias rows in 11 units
+exe has it (86c8e8). It put all of them in one block at PedIntelligence.cpp:74-106, and 32 alias rows in 11 units
 went. Same bytes. The block has to come ahead of every use of an `int` member: cl folds an int whose value it has
 already seen, and it reads a float from its storage either way.
 

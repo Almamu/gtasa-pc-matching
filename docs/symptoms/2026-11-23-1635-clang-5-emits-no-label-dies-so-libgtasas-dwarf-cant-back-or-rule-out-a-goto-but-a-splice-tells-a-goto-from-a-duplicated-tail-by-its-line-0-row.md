@@ -24,7 +24,7 @@ settled by libGTASA's rows and PC's bytes:
 - **PC's bytes can rule out a label form of Android's (RV).** In `CEventDamage::ComputeDeathAnim` (4b3a60), Android
   has the shotguns' `= 1.0f;` falling into DESERT_EAGLE's `+= 1.0f; goto Gun;`. PC stores each value directly:
   `mov dword [esp+0x10], 0x3f800000` at 4b3d00 and `0x40000000` at 4b3d0a. Under cl, Android's form adds an
-  fld/fadd/fstp and is 14 bytes longer (Events.cpp:3198-3213). In `CFileLoader::LoadScene` (5b8700), Android has
+  fld/fadd/fstp and is 14 bytes longer (Events.cpp:1821-1836). In `CFileLoader::LoadScene` (5b8700), Android has
   `case LOADING_IGNORE: goto done;`, which puts that case in the jump table. PC's table starts at LOADING_INSTANCES
   (`lea ecx, [esi-2]` at 5b8916), and IGNORE is tested after the switch (`cmp esi, 1` at 5b8a09). Android's form is
   105 bytes off (FileLoader_overlay.cpp:2622-2625). aud36 (#3969) re-ran that trial and got the same: 5b8700 is 105

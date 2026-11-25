@@ -12,12 +12,12 @@ the lexical block it was declared in, and hoists only a static to the function
 So a function-level DIE on a line inside a block can only be a static. With DIE order it settles static or local even
 when no located variable comes after it (lds8, #3709). Two cases where it settled one:
 
-- CWaterLevel::RenderWater's unused `TweakDist` (DWARF 2142, inside the sea-bed loop; ours WaterLevel.cpp:2054-2056).
+- CWaterLevel::RenderWater's unused `TweakDist` (DWARF 2142, inside the sea-bed loop; ours WaterLevel.cpp:1314-1316).
 - nol5 (#3714) ran it over every mapped cl 13 function and moved PedIK.cpp's two file statics into their functions:
   - `TEST_ABS_FOR_HIPS`: DIE in PitchForSlope, line 504 inside the block that runs [499,565], after `fHipAngle` (502)
-    and `fApplyAngle` (503). Ours is at PedIK.cpp:419.
+    and `fApplyAngle` (503). Ours is at PedIK.cpp:412.
   - `bTestMoveNeck`: DIE ahead of RotateTorsoForArm's parameter, line 393 in the `if` block. Ours is at
-    PedIK.cpp:313.
+    PedIK.cpp:306.
 
   Both are the same bytes. PC reads both from memory, so each needed its own data row
   ([11-20-1706](2026-11-20-1706-a-file-scope-global-moved-into-its-function-as-a-static-keeps-cl-13s-bytes-but-needs-its-own-data-row.md)).
@@ -33,6 +33,6 @@ only on an inlined function's concrete DIE is the same kind of static
 What the static costs still has to be measured
 ([11-20-0716](2026-11-20-0716-what-a-dwarf-function-local-static-costs-under-cl-13.md)). PlayerControlDucked's
 `TEST_PLAYER_BLEND_RUN_FROM_DUCK_SPEED` is a static by DIE order, but PC stores 1.5f as an immediate, so it stays a
-local with an RV note (TaskPlayer.cpp:1317-1319). osw.cpp's `memFuncs` (a DWARF function static of
+local with an RV note (TaskPlayer.cpp:1162-1164). osw.cpp's `memFuncs` (a DWARF function static of
 psGetMemoryFunctions) stays in the file's ordered `.data` block (8d6214-8d624c): cl would emit a function static's own
 section ahead of that block.

@@ -9,7 +9,7 @@ has a `GetPosition` inlined at script7.cpp's line 2065, in COMMAND_CREATE_SWAT_R
 
 **Try:** find the statement in Android's text and check PC's code for it before treating it as missing. Android's case
 has `TempCoors = pPed->GetPosition();` ahead of `ClearSpaceForMissionEntity(TempCoors, pPed)` (Android
-script7.cpp:646), and our case passes `TempCoors` without setting it (script7.cpp:646), and 48b590 matches the exe
+script7.cpp:646), and our case passes `TempCoors` without setting it (script7.cpp:652), and 48b590 matches the exe
 that way (its pad is elsewhere), so PC's code has no such load. The line is mobile's, perhaps a fix, and no evidence
 for PC. In the other pad functions
 the per-callee differences were clang's inlining and CSE choices, not statements. A record our text lacks is a lead

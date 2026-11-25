@@ -14,12 +14,12 @@ and the constant is the only value it ever held. lds8 (#3709) and nol5 (#3714) d
 
 | function | local | DWARF | ours |
 | --- | --- | --- | --- |
-| CWaterLevel::RenderBoatWakes | `float fade = 1.0f;` | 4619, `DW_OP_constu 0x3f800000` | WaterLevel.cpp:3224 |
-| CStreaming::Update | `bool bOnSubway = false;` | 632, const 0 | streaming.cpp:340 |
-| Interior_c::Lounge_AddChairInfo | `float offset = 1.0f;` | 433, const 1.0f | InteriorLounge.cpp:281 |
-| CPopulation::PopulateInterior | `float PedMult = 0.0f;` | const 0 from the first instruction to the end | Population.cpp:1822 |
-| CAutomobile::ProcessBuoyancy | `float fTemp = 0.0f;`, `float radius = 0.0f;` | 4815/4816, const 0 from just after the 4812 colour, before the loop | Automobile.cpp:6756-6757 |
-| CQuadTreeNode::FindSector | `Int32 ChildIndex = -1;` | 311, const -1, after `bTop` | QuadTree.cpp:148 |
+| CWaterLevel::RenderBoatWakes | `float fade = 1.0f;` | 4619, `DW_OP_constu 0x3f800000` | WaterLevel.cpp:2803 |
+| CStreaming::Update | `bool bOnSubway = false;` | 632, const 0 | streaming.cpp:325 |
+| Interior_c::Lounge_AddChairInfo | `float offset = 1.0f;` | 433, const 1.0f | InteriorLounge.cpp:282 |
+| CPopulation::PopulateInterior | `float PedMult = 0.0f;` | const 0 from the first instruction to the end | Population.cpp:1995 |
+| CAutomobile::ProcessBuoyancy | `float fTemp = 0.0f;`, `float radius = 0.0f;` | 4815/4816, const 0 from just after the 4812 colour, before the loop | Automobile.cpp:3623-3624 |
+| CQuadTreeNode::FindSector | `Int32 ChildIndex = -1;` | 311, const -1, after `bTop` | QuadTree.cpp:204 |
 
 FindSector's local is used, but only by the depth-0 test's return, and that `return ChildIndex` is Android's text: the
 rows can't tell it from `return -1` (aud17, #3717, and
@@ -53,6 +53,6 @@ local's location list opens with a constant range that starts before its first a
 first instruction up to the first real value, the constant is an initialiser, even when Android's text has none.
 `CPopulation::TestSafeForRealObject`'s `nNoOfCollisions` (DWARF 1121) is const 0 over [4cead6, 4cebfa), from line
 1122's first instruction until ProcessColModels' result lands in R0. The local was then a register (R0). nol7 (#3823)
-had declared it with no initialiser, and aud25 wrote `int32 nNoOfCollisions = 0;` (Population.cpp:1261), same bytes
+had declared it with no initialiser, and aud25 wrote `int32 nNoOfCollisions = 0;` (Population.cpp:700), same bytes
 in a whole-file try-func. This is the opposite of aud24's case above, whose 0 ranges are empty and start at
 branches, not at the declaration.

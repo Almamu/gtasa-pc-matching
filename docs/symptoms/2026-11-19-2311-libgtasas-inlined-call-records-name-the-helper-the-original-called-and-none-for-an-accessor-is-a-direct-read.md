@@ -54,8 +54,8 @@ the DWARF's `const CVector &vAmbulancePos` reference (604, 701; TaskEmergencySer
 
 Inlined setters are a cheap lead the same way. Where libGTASA inlines `SetMoveSpeed` or `SetTurnSpeed` and ours
 stores the member directly, the call usually gives the same bytes. CTrain::ProcessControl's derailed arm took
-`SetTurnSpeed(-1.0f * m_vecTurnSpeed)` twice (inlined at 1331/1334; train.cpp:777, 780), and
-StopPlayerMovingFromDirection took `SetMoveSpeed(Speed)` (891; gamelogic.cpp:614), all the same bytes. hlp's `gen.py`
+`SetTurnSpeed(-1.0f * m_vecTurnSpeed)` twice (inlined at 1331/1334; train.cpp:2045, 2048), and
+StopPlayerMovingFromDirection took `SetMoveSpeed(Speed)` (891; gamelogic.cpp:618), all the same bytes. hlp's `gen.py`
 lists every Set*/Get* inline the DWARF has and our body never calls (375 rows, mostly mobile code). Its function
 ranges come from nol5's `an2.jsonl`, which was built on 69da535f8 and has drifted a few lines in some files
 (pickups.cpp +6), so small functions give false hits: check each one by hand. A record can also contradict a form
@@ -69,11 +69,11 @@ bytes at every site it changed:
 
 - `CEntity::GetType() == ENTITY_TYPE_PED` where ours had `GetIsTypePed()`/`GetIsTypeVehicle()`: Events.cpp's
   GetSourceEntity/IsCriminalEvent, EventHandler.cpp's `ComputeVehicleDamageResponse` (4c2fc0; one `GetIsTypePed()`
-  stays, as libGTASA records it there) and Fire.cpp's `CFire::Extinguish` (5393f0, Fire.cpp:370) and ProcessFire.
+  stays, as libGTASA records it there) and Fire.cpp's `CFire::Extinguish` (5393f0, Fire.cpp:378) and ProcessFire.
   Android's `switch (GetType())` is other code (Extinguish 23 bytes off at +2e, ComputeVehicleDamageResponse 502 at
   +30), so PC's if/else-if chains stay with GetType() in their tests; one GetType record per chain fits both.
 - `CGeneral::GetRandomNumber()` for `rand()` where Android's text has `rand()`: the records overrule it
-  (`CPhoneInfo::Update`, phones.cpp:242, 292; TaskPolice.cpp's KillCriminal and CopInCar).
+  (`CPhoneInfo::Update`, phones.cpp:339, 389; TaskPolice.cpp's KillCriminal and CopInCar).
 - `CModelInfo::GetColModel(int)`/`GetBoundingBox(int)`, `CPhysical::GetMatrix()`, `GetTaskSecondaryAttack()`,
   `CPad::GetRightStickX/Y()` (on `Pads[0]`, as PC's GetPad is out of line), `CCamera::GetFading()`,
   `SetDesiredHeading`, `SetResponseTaskType`, `SetCarDoorLocks`, `SetUpAndDownInverted`.
@@ -84,7 +84,7 @@ the later reads of the same pointer have none. So the gaps where ours has more (
 `CModelInfo::GetColModel(int)` in 29, mostly carctrl's repeated calls, `GetIsTypeObject` 18, `GetHeading` 14) are
 leads, not findings. set re-measured TaskCarUtils' case above: `GetAnimSequence(0)` keeps
 `SetAnimOffsetForEnterOrExitVehicle`'s (64f860) bytes but the unit stops emitting the 4d1350 copy the exe places from
-it, so `GetAnimSequences()` stays (TaskCarUtils.cpp:787).
+it, so `GetAnimSequences()` stays (TaskCarUtils.cpp:789).
 
 **What the records left after those sweeps show (inl, #3772).** inl screened every mapped cl 13 function's direct
 inlined records (not nested in another inline) against our calls of the same short name, after expanding MIN/MAX/ABS.
@@ -103,14 +103,14 @@ left mostly name a helper whose body we wrote out. Each of these landed with the
   redo whole-file try-func: which same-file functions come first can change.
 - **A time helper.** `CTimer::GetTimeElapsedInMilliseconds()` gives the same bytes as a hand-written
   `(int32)(-1000.0f * (GetTimeStep() * 0.02f))` added to an int32. `CPlane::ProcessControl` (6c9260) has the record
-  (323) and Android's text, and it took `m_fireTime -= CTimer::GetTimeElapsedInMilliseconds();` (Planes.cpp:262). Try
+  (323) and Android's text, and it took `m_fireTime -= CTimer::GetTimeElapsedInMilliseconds();` (Planes.cpp:261). Try
   the helper before you keep a written-out time expression.
 - **A status test with no HasModelLoaded record.** A `CStreamingInfo::GetStatus` record and no `HasModelLoaded` record
   mean the original wrote the status test itself. `CStreaming::WeAreTryingToPhaseVehicleOut` (407f80, record 6472)
-  took `ms_aInfoForModel[MI].GetStatus() == STRINFO_LOADED` (streaming.cpp:3677).
+  took `ms_aInfoForModel[MI].GetStatus() == STRINFO_LOADED` (streaming.cpp:3662).
 
 The same reading landed lds10's `cbrGetDayNightBalanceParam()` in `CPopCycle::UpdatePercentages` (record 786, with
-CCustomBuildingRenderer's getter inlined inside it; PopCycle.cpp:16, 309). The record's helper came with Android's
+CCustomBuildingRenderer's getter inlined inside it; PopCycle.cpp:16, 305). The record's helper came with Android's
 include, and the file's stub class went. Four sites measured differently and kept RV notes: `CObject::Init`'s
 `HasColModel` test (384, which makes 59f840 and four more Object functions differ), `CColAccel::addIPLEntity`'s two
 `HasColModel`s (441), and WalkRoundObject's two `CreateRouteTask` records (2292, 2348).

@@ -35,5 +35,5 @@ this is about which variable sits in which declarator.
 CTimeCycle::CalcColoursForPoint (5603d0) had `TimeInt` as the time fraction and `TimeInt2` as one minus it, as
 Android's text has. In libGTASA, `TimeInt2`'s location is D10, starting at the address right after the `vdiv` on row
 746, the division's row, and `TimeInt` comes later, on the stack, as `1.0f - TimeInt2`. Row 746's columns 24/26/50/52
-fit `TimeInt2 = (` exactly. So the roles were swapped in the two assignments and the four calls (TimeCycle.cpp:520-521,
+fit `TimeInt2 = (` exactly. So the roles were swapped in the two assignments and the four calls (TimeCycle.cpp:529-530,
 590-591, 748, 817), with the same bytes.

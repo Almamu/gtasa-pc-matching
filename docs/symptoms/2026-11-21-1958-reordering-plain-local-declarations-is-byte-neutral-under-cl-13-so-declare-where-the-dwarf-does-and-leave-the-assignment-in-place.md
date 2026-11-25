@@ -17,13 +17,13 @@ kinds of move aren't free:
 - **An initialiser that the move takes along.** `CAEVehicleAudioEntity::UpdateVehicleEngineSound` (4f56d0) has `pS`
   on 3950 before `Volume` on 3951, but both are initialised, and swapping them is 12 bytes off at +9;
   `ProcessReverseGear` (4f8df0, `Frequency` 5310 before `Volume` 5311) is 6 bytes off at +1c. Both stay in our order
-  (AEVehicleAudioEntity.cpp:1177-1178, 2939-2940), cl-needs-ours. FindWeaponLockOnTarget's `pTargetEntity`
+  (AEVehicleAudioEntity.cpp:1177-1178, 2939-2940 (at 6963fb736)), cl-needs-ours. FindWeaponLockOnTarget's `pTargetEntity`
   ([11-20-1709](2026-11-20-1709-a-pointer-declared-at-the-dwarfs-later-line-instead-of-the-top-took-another-frame-slot-in-findweaponlockontarget.md))
   was this kind too: the move took a `= NULL` store with it.
 - **A constant initialiser moved up to an earlier declaration.** `CWaterCannon::Render` (728da0) has
   `bOffsetCalculated` with the top block (169). `bool bOffsetCalculated = false;` there is 2 bytes off at +23; a
   plain `bool bOffsetCalculated;` at the top with `bOffsetCalculated = false;` left where it was matches
-  (watercannon.cpp:112, 133). The same goes for an address-taken local's initialiser across a call
+  (watercannon.cpp:109, 130). The same goes for an address-taken local's initialiser across a call
   ([11-20-1028](2026-11-20-1028-an-address-taken-locals-initialiser-stays-on-its-side-of-a-call.md)).
 
 So where the DWARF's declaration line is earlier than our assignment, write a bare declaration there and leave the

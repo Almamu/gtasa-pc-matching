@@ -60,7 +60,7 @@ is constant 0 from +0x1f2, `colG` and `colB` are `const_value 0`, and the DIE or
 its code is 0/712, because two `movs` swap at +0x236 (the fall-through's zeroes). aud34 then tried the two pieces
 apart. The arm stores alone give 712/712, and so does an else with the three zeroes. An else with only `isLightOn =
 false` gives 0/712. The arm stores are from Android's own passes (#835, #2337, #2359), not a PC-forms wave, so they
-went in (Vehicle.cpp:6700-6714), with cl 13's bytes unchanged. The else stays out, because only a line count fits it
+went in (Vehicle.cpp:6717-6731), with cl 13's bytes unchanged. The else stays out, because only a line count fits it
 to libGTASA's rows (`colR = 96 ...` on 10806, the call on 10811), and that is the weakest evidence. The same re-splice
 confirmed rck's `FxManager_c::FreeUpParticle`. The landed `if (...FreePrtFromSystem(pFxSys)) done = true;` gives 62/62
 bytes and libGTASA's lists: `done` constant 0 over [+0x4,+0x10) and 1 over [+0x10,+0x3e), with `pFxSys` in the loop's
@@ -81,13 +81,13 @@ differed was rck's own DoTailLightEffect text, which #3959 had already fixed. Fo
   `CCam::Process_M16_1stPerson` the PC body's mouse and sniper code can't compile there, and in `CCam::Process`
   (526fc0) spl spliced only our declaration lines, keeping Android's `Multiplier` line, which PC has none of.
   libGTASA's `Length`, `SpeedX` and `SpeedY` (DIEs on 515 and 516) are 0 from +0x5a. The landed declarations give
-  that, and the parent's didn't (Camera.cpp:12365-12367).
+  that, and the parent's didn't (Camera.cpp:9346-9348).
 - **Where mobile or PC code elsewhere in the function makes the bytes differ, map libGTASA's offsets onto ours
   through the instruction alignment**, and judge the first constant range's start by the statement in front of it, not
   by its raw offset.
 - **A list that comes out the same without the site's change doesn't back it.** `CTaskSimpleSwim::ProcessControlInput`'s
   `fReturnRate` gives libGTASA's list with and without `= 0.95f`, because the store is dead on PC and mobile edited
-  the region. The initialiser rests on Android's own text, which no PC-forms wave touched (TaskPlayer.cpp:1734).
+  the region. The initialiser rests on Android's own text, which no PC-forms wave touched (TaskPlayer.cpp:1663).
 
 brc's prelude/postlude can be added the same way without moving any of the function's lines: cro4's `sx4.py` `#include`s
 them on a blank line above the definition and on a new line after it (cro4, #3973, in

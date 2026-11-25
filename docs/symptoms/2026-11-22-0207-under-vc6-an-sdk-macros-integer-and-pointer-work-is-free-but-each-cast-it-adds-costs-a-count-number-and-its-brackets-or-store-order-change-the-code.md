@@ -16,10 +16,10 @@ site with whole-file try-func, then the gates:
 - **Each explicit cast costs one count number** for the count-fragile functions after it. `RWRGBALONG`'s two
   `(RwUInt32)` casts in d3d9convrt.c's 8888/888 pixel packs come ahead of `_rwD3D9RasterSetFromImage` (8001e0), whose
   VC6 room is -31..+1. One cast keeps it and two break it, so those two packs stay written out with a note
-  (d3d9convrt.c:151).
+  (d3d9convrt.c:144).
 - **Brackets round float products, or another store order, change the code.** `RwV3dDotProduct(mw, mw)` brackets
-  each product, and `_rwMatrixIdentityError` (7f1590) differs (bamatrix.c:168). `rwLLLinkInitialize` clears `prev`
-  first, and `rxD3D9Instance` (756960) differs (D3D9pipe.c:241). `RwV3dAssign`'s structure copy makes 764d30 and
+  each product, and `_rwMatrixIdentityError` (7f1590) differs (bamatrix.c:171). `rwLLLinkInitialize` clears `prev`
+  first, and `rxD3D9Instance` (756960) differs (D3D9pipe.c:237). `RwV3dAssign`'s structure copy makes 764d30 and
   764e70 differ. The SDK's `RtQuatNegate` negates the real part first and differs in 7c5ca0/7c60c0, so
   hanim/stdkey.c's own copy stays (stdkey.c:21-24). The bracketed products are
   [11-21-0652](2026-11-21-0652-vc6-a-real-cast-or-unary-plus-round-float-arithmetic-is-the-same-paren-node-as-a-bracket.md)'s

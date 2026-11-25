@@ -14,19 +14,19 @@ the same meaning is debt, so it's tagged. rct (#3820) applied this to ten sites,
 
 | function | libGTASA shows | ours | measured |
 | --- | --- | --- | --- |
-| CTaskComplexEnterCar::GetCameraAvoidVehicle (63a690, TaskCar.cpp:216) | two early `return NULL` (1981:5, 1984:5), a switch | one `&&` test into an invented `bAvoid` | 107 bytes from +8 |
-| CTaskComplexUseMobilePhone::MakeAbortable (634930, TaskBasic.cpp:2387) | `bool rt` at function scope, one return | a return per branch | 241 bytes |
-| CStats::GetFatAndMuscleModifier (559af0, Stats.cpp:1962) | every epilogue on 3042:2, one `return fModifier;` | FIGHT_SPEED returns | 46 bytes from +10b |
-| UpdateVehicleEngineSound / ProcessReverseGear (4f56d0 / 4f8df0, AEVehicleAudioEntity.cpp:1177, 2946) | DWARF order pS 3950, Volume 3951 (Frequency 5310, Volume 5311) | Volume first | 12 bytes from +9 / 6 from +1c |
-| CPathFind::GeneratePedCreationCoors (44e790, pathfind.cpp:986) | `Tries` stepped as a statement (2777:8) in a `while` | a `for` | 2 bytes at +214 |
+| CTaskComplexEnterCar::GetCameraAvoidVehicle (63a690, TaskCar.cpp:216 (at 6621b8cec)) | two early `return NULL` (1981:5, 1984:5), a switch | one `&&` test into an invented `bAvoid` | 107 bytes from +8 |
+| CTaskComplexUseMobilePhone::MakeAbortable (634930, TaskBasic.cpp:2387 (at 6621b8cec)) | `bool rt` at function scope, one return | a return per branch | 241 bytes |
+| CStats::GetFatAndMuscleModifier (559af0, Stats.cpp:1962 (at 6621b8cec)) | every epilogue on 3042:2, one `return fModifier;` | FIGHT_SPEED returns | 46 bytes from +10b |
+| UpdateVehicleEngineSound / ProcessReverseGear (4f56d0 / 4f8df0, AEVehicleAudioEntity.cpp:1177, 2946 (at 6621b8cec)) | DWARF order pS 3950, Volume 3951 (Frequency 5310, Volume 5311) | Volume first | 12 bytes from +9 / 6 from +1c |
+| CPathFind::GeneratePedCreationCoors (44e790, pathfind.cpp:986 (at 6621b8cec)) | `Tries` stepped as a statement (2777:8) in a `while` | a `for` | 2 bytes at +214 |
 
 The two plain notes show the other side. CPedAttractor::DeRegisterPed's `it2` (PedAttractor.cpp:649) is ME: Android's
-loop indexes mobile's own array class, where PC walks a std::vector. Interior_c::CalcMatrix (Interior.cpp:217) is RV:
-PC passes `m_mat` as both matrices (it pushes it twice, with a 12-byte frame) and has no 64-byte copy into the DWARF's
-TempMatrix. aud24 (#3826) re-ran four trials on f0dd218c9, and all still differ. Word the tag for what the rows show
-and no more. GetFadingDirection's (Camera.cpp:274) first said libGTASA had Android's nested if/else, but the
-direction test is on one line (11300:11/:29) with no row for either return, so the rows don't show the inner form.
-It now names Android's if/else only as the form tried.
+loop indexes mobile's own array class, where PC walks a std::vector. Interior_c::CalcMatrix (Interior.cpp:213) is RV: PC
+passes `m_mat` as both matrices (it pushes it twice, with a 12-byte frame) and has no 64-byte copy into the DWARF's
+TempMatrix. aud24 (#3826) re-ran four trials on f0dd218c9, and all still differ. Word the tag for what the rows show and
+no more. GetFadingDirection's (Camera.cpp:274 (at 6621b8cec)) first said libGTASA had Android's nested if/else, but the
+direction test is on one line (11300:11/:29) with no row for either return, so the rows don't show the inner form. It
+now names Android's if/else only as the form tried.
 
 Leave a site unmarked where the evidence doesn't pick a form: a one-character column (CTaskSimpleJetPack's ctor), a row
 with one column for either order (CWaterLevel::MarkQuadsAndPolysToBeRendered's `==`, ChooseDJBanterIndex's `== true`),

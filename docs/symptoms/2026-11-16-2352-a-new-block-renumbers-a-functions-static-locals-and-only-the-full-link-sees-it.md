@@ -38,7 +38,7 @@ sel2 (#3747) landed it with the rows renamed to the numbers try-func's mapping l
 (config/data/Game/Vehicles/Automobile.csv:52-53). **An unbraced if/else renumbers them too.** No braces are needed:
 replacing a ternary with `if (...) x = A; else x = B;` renumbered every static after it, so cl counts a scope for an
 `if` or its arms whether or not they're braced. sel2 found it in `CVisibilityPlugins::RenderWeaponPedsForPC` (732f30). The `boneTag` ternary
-became an unbraced if/else (VisibilityPlugins.cpp:228-231), and the three statics below it moved from `?P@` to `?BC@`
+became an unbraced if/else (VisibilityPlugins.cpp:240-243), and the three statics below it moved from `?P@` to `?BC@`
 (`trans`, `axis`) and from `?M@` to `?P@` (`parachuteOffset`). Their rows were renamed with it
 (config/data/Game/RwStuff/VisibilityPlugins.csv:5-7). So after any ternary-to-if/else change, check try-func's
 `__local_src_...` lines for a function with statics.

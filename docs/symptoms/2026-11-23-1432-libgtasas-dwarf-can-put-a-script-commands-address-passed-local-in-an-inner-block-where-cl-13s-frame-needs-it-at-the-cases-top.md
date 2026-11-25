@@ -17,11 +17,11 @@ measured both of 11-13-1426's cases:
   off from +17 (script12.cpp:280).
 - `ProcessCommands2500To2599` (47a760), `COMMAND_CREATE_CAR_GENERATOR_WITH_PLATE`: `CustomPlateString` is DIE 606, in
   the inner block after the `CreateCarGenerator` call, where Android's text has it. Declared there, the function is 36
-  bytes off from +17 (script13.cpp:684).
+  bytes off from +17 (script13.cpp:682).
 
 A plain local moved freely in the same command. lds19 moved `CarGeneratorIndex`, which has no initialiser and whose
 address isn't taken, to the top of the inner block it was already in (DIE 585, ahead of NewX's 587;
-script13.cpp:689), and the bytes stayed the same. r15c compiles Android's text for this command to libGTASA's bytes
+script13.cpp:687), and the bytes stayed the same. r15c compiles Android's text for this command to libGTASA's bytes
 and DWARF. In these frame-matched commands, the scope of an address-taken local reaches cl 13's frame, and a plain
 local's place inside its own block doesn't. Elsewhere, moving a bare declaration has been free
 ([11-21-1958](2026-11-21-1958-reordering-plain-local-declarations-is-byte-neutral-under-cl-13-so-declare-where-the-dwarf-does-and-leave-the-assignment-in-place.md)).

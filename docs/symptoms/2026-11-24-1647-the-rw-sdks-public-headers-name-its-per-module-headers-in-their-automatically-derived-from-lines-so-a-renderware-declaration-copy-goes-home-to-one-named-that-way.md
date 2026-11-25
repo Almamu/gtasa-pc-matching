@@ -32,9 +32,9 @@ limit where a home's declarations can go:
 
 | function | home that broke it (on #4094) | tagged copy (gone since #4103) |
 |---|---|---|
-| _rwMatrixOpen 7f16c0 (bamatrix.c), RpClumpClone 749f70 (baclump.c) | _rwMatrixOpen/Close in bamatrix.h (+0x96, +0x170) | badevice.c:32-39 |
+| _rwMatrixOpen 7f16c0 (bamatrix.c), RpClumpClone 749f70 (baclump.c) | _rwMatrixOpen/Close in bamatrix.h (+0x96, +0x170) | badevice.c:32-39 (at 0eb8c39fb) |
 | _rwTextureOpen 7f3ea0 (batextur.c) | _rwTextureOpen/Close in batextur.h (+0xd2) | badevice.c:32-39 |
-| RpClumpClone 749f70 | _rpClumpOpen/Close in baclump.h | baworld.c:50-54 |
+| RpClumpClone 749f70 | _rpClumpOpen/Close in baclump.h | baworld.c:50-54 (at 0eb8c39fb) |
 | _rwD3D9RasterSetFromImage 8001e0 (d3d9convrt.c) | none: its room went -12..+32 to -31..+23 | |
 
 One more tag, from the same PR, has nothing to do with VC6: D3D9RenderNotLit/PreLit stay in CustomCarEnvMapPipeline.h

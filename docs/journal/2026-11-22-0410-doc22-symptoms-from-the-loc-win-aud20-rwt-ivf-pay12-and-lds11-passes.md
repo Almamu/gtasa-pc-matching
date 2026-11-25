@@ -7,9 +7,10 @@ origin/main at a7128f7c6 and nothing else needed merging. Each claim was checked
 none but the free lists' place in #3402); skind3d9.c:70-170 and rwt's block variant; Frontend.h:140-202; Camera.cpp
 (the moved definitions at 600/644/667, gHCM at 7513, Process at 14563 with TempBeta at 14688 and 14798-14799) against
 #3786's diff and pay12's cwbase log, which gives gHCM's old key site as camera.cpp:1427 (decl); the count comments win
-named (Stats.cpp:48-55 and the others); and lds11's diff (VehicleAnimGroupData.cpp:93, RpAnimBlendClump.cpp:156,
-PedGeometryAnalyser.cpp:96-97, FileLoader.cpp:920, Frontend_PC.cpp:1032, the CustomPipeRenderCBs' counters). The
-column counts for `const int k(`, `k = (int)` and `const int32 numBones = ` were checked by hand.
+named (Stats.cpp:48-55 (at e0e176ca8) and the others); and lds11's diff (VehicleAnimGroupData.cpp:93,
+RpAnimBlendClump.cpp:156, PedGeometryAnalyser.cpp:96-97, FileLoader.cpp:920, Frontend_PC.cpp:1032, the
+CustomPipeRenderCBs' counters). The column counts for `const int k(`, `k = (int)` and `const int32 numBones = ` were
+checked by hand.
 
 New files:
 

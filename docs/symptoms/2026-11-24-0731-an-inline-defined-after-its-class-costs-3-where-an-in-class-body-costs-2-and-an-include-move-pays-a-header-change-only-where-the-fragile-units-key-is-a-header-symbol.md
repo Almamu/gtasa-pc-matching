@@ -29,12 +29,12 @@ every unit that reads the header, and some count-fragile function breaks.
   Entity.h reader. Only PedGroup's 5f8180 broke. Its key is `CTaskComplexSequence`'s constructor in TaskBasic.h, so
   moving one include across TaskBasic.h changes the key by that include's own symbols. Of 48 one-line include moves
   around TaskBasic.h, five kept 5f8180, and inl landed `#include "../RwStuff/VisibilityPlugins.h"` right after
-  TaskBasic.h, with a plain comment (PedGroup.cpp:40-42). Camera.cpp's keys for 51a740 (`gHCM`, `gHandShaker`) are in
-  its own body, so no include order moves them. With Camera's joint keep set at {0..3, 53..63}, only one +2 or +3 move
-  fits there. That blocks the other misplaced inlines Camera.cpp reads, which inl tagged as #4061: Camera.h's four
-  frustum getters in Entity.cpp (+8), `CWeaponInfo::IsThrowWeapon` in script9.cpp (+2: it would fit instead of
-  GetCollisionProcessed, but not with it), `CPad::GetMsWheelForward`/`Backward` in Frontend.cpp (+4) and four
-  `CPedIntelligence` getters (+8 together).
+  TaskBasic.h, with a plain comment (PedGroup.cpp:40-42 (at 0eb8c39fb)). Camera.cpp's keys for 51a740 (`gHCM`,
+  `gHandShaker`) are in its own body, so no include order moves them. With Camera's joint keep set at {0..3, 53..63},
+  only one +2 or +3 move fits there. That blocks the other misplaced inlines Camera.cpp reads, which inl tagged as
+  #4061: Camera.h's four frustum getters in Entity.cpp (+8), `CWeaponInfo::IsThrowWeapon` in script9.cpp (+2: it would
+  fit instead of GetCollisionProcessed, but not with it), `CPad::GetMsWheelForward`/`Backward` in Frontend.cpp (+4) and
+  four `CPedIntelligence` getters (+8 together).
 
 `cwprobe.py --shifts 0:0` over every fragile unit takes about 13 seconds, so each candidate move or payment can be
 measured directly. Under the ruling these moves remove a tagged workaround, so a plain include order that pays one is

@@ -28,7 +28,7 @@ rows 5804 [34 35] and 5831 [48 49] (Camera.cpp:7685, 7712).
 `CPed::PreRenderAfterTest` (5e65a0) is the other case. Its row 7154:23 has the time-step multiply, the ×180 and the /PI
 all at one column, so the product is inside the macro, `RADTODEG(CTimer::GetTimeStep() * m_fGunSpinSpeed)`, and not a
 product outside it. A whole lerp at one column is a macro of its own, such as Camera.cpp's sine-ease sites, which match
-`UNK_MACRO_51B850`'s family (Camera.cpp:482), not DEGTORAD
+`UNK_MACRO_51B850`'s family (Camera.cpp:136), not DEGTORAD
 ([11-16-0431](2026-11-16-0431-a-lerp-whose-operators-share-one-column-is-a-macro-whose-brackets-a-tag-stood-for.md)).
 deg's kit (`~/.cache/gtasa-pc/fm/deg/kit/`: `an.py` for the rows of each site's PI and 180 operations, `var.py` with
 `specs/tan.py` for the splice) and its table are in `~/.cache/gtasa-pc/fm/deg-result.txt`.

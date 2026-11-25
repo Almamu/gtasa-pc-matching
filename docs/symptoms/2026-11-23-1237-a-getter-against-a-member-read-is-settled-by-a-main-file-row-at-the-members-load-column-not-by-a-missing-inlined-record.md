@@ -19,7 +19,7 @@ way, all with the same bytes:
 - `PhonePickUpCB` (453e40, phones.cpp:68 and 72): libGTASA's `ldr r0, [r0, #0x18]` loads are main-file rows 59:56 and
   62:57, the column right after `pCallBackPed->`, and the function has no GetRwObject record. An r15c splice of
   `pCallBackPed->m_pRwObject` gives both rows. `GetRwObject()` takes them away. So the member stays.
-- `CBoat::Render` (6f0210, boat.cpp:628): the switch's `ldrsh.w r1, [r4, #0x26]` is the main-file row 595:9, with no
+- `CBoat::Render` (6f0210, boat.cpp:629): the switch's `ldrsh.w r1, [r4, #0x26]` is the main-file row 595:9, with no
   record. The same function's skimmer test shows what the getter looks like: there the `ldrh r0, [r4, #0x26]` is
   `Core/Entity.h:239:40`, and there's a GetModelIndex record at 577. So `switch (m_nModelIndex)` stays.
 - The coast-guard test in the same function (boat.cpp:719) is a switch. Its `ldrh` is the main-file row 694:9 and its
@@ -40,7 +40,7 @@ has no `SetMoveSpeed` records, though Android's text calls it twice, so the orig
 `strd`/`str` stores are main-file rows 1217:27 (depth 5) and 1243:26 (depth 4, pinned by 1244:11 and 1245:11), at
 the `=`. In an r15c splice into Android's DropEntity, `pObj->m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);` gives both
 columns, and its constructor folds away and leaves no record. Three member stores give 29/28 and extra rows. So the
-CVector form landed with the same bytes (TaskSecondary.cpp:754 and 765).
+CVector form landed with the same bytes (TaskSecondary.cpp:761 and 772).
 
 Other column tests of the same kind: an array index's row that the original's line lacks means it called the getter
 ([11-14-1056](2026-11-14-1056-an-index-row-on-the-line-is-an-inline-getter-the-original-called.md)), and a missing
@@ -52,14 +52,14 @@ it predicted the other spelling's columns and checked the load column against li
 six functions, all with the same bytes, and checked each with an r15c one-line splice (`spl1.py`):
 
 - `CDarkel::RegisterKillByPlayer` (43dcd0): `PedsKilledOfThisType[pKilledPed->m_nPedType]` became the member read. Row
-  528 is [3 44], and :44 is the `ldr.w r1, [r4, #0x59c]` load, which the getter spelling loses (darkel.cpp:687). The
-  dealer test went the other way, to `GetPedType()` (darkel.cpp:696). Its row 539 has only :6, and there's a
+  528 is [3 44], and :44 is the `ldr.w r1, [r4, #0x59c]` load, which the getter spelling loses (darkel.cpp:700). The
+  dealer test went the other way, to `GetPedType()` (darkel.cpp:709). Its row 539 has only :6, and there's a
   GetPedType record.
 - `if (pObj->m_pRwObject)` in `ProcessCommands1800To1899` (46d050, row 3696 [14 8]: the load at :14, the compare at
   :8; script10.cpp:2855) and in `CDummyObject::CDummyObject` (59ea20, row 22 [14 5]; DummyObject.cpp:17).
-- `pTaskHold->m_pHoldEntity` in `CTaskSimpleHoldEntity::ProcessPed` (693c40, row 892; TaskSecondary.cpp:507), and
+- `pTaskHold->m_pHoldEntity` in `CTaskSimpleHoldEntity::ProcessPed` (693c40, row 892; TaskSecondary.cpp:514), and
   `pWanted->m_WantedLevel` in `CTaskComplexCopInCar::CreateNextSubTask` (68fa50, row 2609 [16 7];
-  TaskPolice.cpp:1607) and `CTaskComplexPolicePursuit::ControlSubTask` (690920, row 1067; TaskPolice.cpp:1967).
+  TaskPolice.cpp:1580) and `CTaskComplexPolicePursuit::ControlSubTask` (690920, row 1067; TaskPolice.cpp:1940).
 
 The load row sits at the member's name, after `p->`. So it falls on the condition's start only for an implicit-this read
 (`m_nPedState` in a member function), where both spellings have a row there. gvm left those sites undetermined, as their
@@ -96,5 +96,5 @@ Vector.h row, with no Bike.cpp row at all. `CAutomobile::SetUpWheelColModel` (6a
 [r6, #92]`) five times, each on a line-0 row (Automobile.cpp:0:9 and 0:10). With `pModelInfo->m_wheelScale` the
 splice puts a load row at the member's column (Bike's :51 and :53), leaves an inlined-call residual, and misses
 Automobile's five line-0 rows. `0.5f*pModelInfo->GetWheelScale(true)` (and `false` for the rear) gives every row,
-line-0 row and inlined record of both functions, with the same bytes (Bike.cpp:2835, 2848; Automobile.cpp:1385). So
+line-0 row and inlined record of both functions, with the same bytes (Bike.cpp:2836, 2849; Automobile.cpp:1385). So
 a line with only the operator's row and line-0 rows on its repeated loads used the accessor.

@@ -32,7 +32,7 @@ shifts that match, from -20 to +64:
 
 So the tight ones are PedGroup (0 only), Init_overlay (0 only, nothing from -1 to +15) and Stats (0 and +1).
 
-N struct pads after WeaponInfo.h:254 (in CWeaponInfo, after `GetAnimFireTime`) or after ModelInfo.h's `AddPedModel`
+N struct pads after WeaponInfo.h:229 (in CWeaponInfo, after `GetAnimFireTime`) or after ModelInfo.h's `AddPedModel`
 line give the same maps but for two functions. 518500 matches at -1..+8, +10, +18..+23, +25 and +63..+64 at both lines,
 where the top of the file gives -20..+8 and more. It reads symbols on both sides of those lines. `TheCamera`,
 `FindPlayerPed`, CCam's methods and CTimer's statics come before them, and `nUsingWhichCamera`, the `BUSTED` string,

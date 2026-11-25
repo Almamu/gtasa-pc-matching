@@ -79,11 +79,11 @@ erf2 also landed one more declaration before the blocks, where the rows keep bot
 `CCollision::CalculateTrianglePlanes(CCollisionData *)` (416330) declared a `pLink` in each arm of `if
 (pColData->m_pTrianglePlaneArray) {...} else {...}`; libGTASA has one `pLink` DIE (969) at function scope, ahead of the
 971 test, and row 976:21 is the call's column in `\t\tpLink = pColData->GetLinkPtr();`, an assignment at depth 2, not a
-declaration. So `CLink<CCollisionData *> *pLink;` went to the top and both arms assign it (Collision.cpp:1769, 1776 and
+declaration. So `CLink<CCollisionData *> *pLink;` went to the top and both arms assign it (Collision.cpp:1764, 1771 and
 1782), same bytes. Before landing anything from scan.py's list, read the body rows' columns: in
 `ClearSpaceForMissionEntity`, `CRope::Update`, `CObject::CObject(CDummy *)`, `DoSunGlare` and
 `CTaskComplexKillCriminal::CreateFirstSubTask` (68dc60) they were already at our depth, and only the variable trees
 differed. erf2's two leads where cl may need ours: `CTaskComplexEnterCar::GetCameraAvoidVehicle` (63a690,
-TaskCar.cpp:218; two early null returns at 1981/1984, a switch at 1990:2 and a return at depth 2, 2006:10, where #2085
+TaskCar.cpp:224; two early null returns at 1981/1984, a switch at 1990:2 and a return at depth 2, 2006:10, where #2085
 measured early returns and a switch as differing) and `CTaskComplexUseMobilePhone::MakeAbortable` (634930,
-TaskBasic.cpp:2385; `rt` at function scope with const 0, 5950:20 `rt = ...`, 5961 a plain `if(`).
+TaskBasic.cpp:2697; `rt` at function scope with const 0, 5950:20 `rt = ...`, 5961 a plain `if(`).

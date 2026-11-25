@@ -3,7 +3,7 @@
 Family: locals
 
 **Symptom:** a header move breaks a count-fragile function whose key is declared partway down its unit's include
-list (PedGroup.cpp's 5f8180, keyed on the `CTaskComplexSequence` constructor from TaskBasic.h, PedGroup.cpp:36), and
+list (PedGroup.cpp's 5f8180, keyed on the `CTaskComplexSequence` constructor from TaskBasic.h, PedGroup.cpp:18), and
 the DWARF-only declarations left to pay with don't reach it, or reach other fragile units too.
 
 **Try:** Android's own include lists. A header the unit already reads after its key costs nothing there

@@ -11,14 +11,14 @@ different there (mmx, #3928):
 
 - **Macro.** Every operation, the loads included, sits at the macro name's column, and there's no inlined-call record.
   `CPedPlacement::FindZCoorForPed` (616920) has its `vmax` alone at row 143:9 (4c2a42), so `MaxZ = MAX(Z1, Z2);`
-  (pedplacement.cpp:94). `BreakObject_c::SetBreakInfo` (59d7f0) has the load, the multiply, the add, the `vmin` and
+  (pedplacement.cpp:61). `BreakObject_c::SetBreakInfo` (59d7f0) has the load, the multiply, the add, the `vmin` and
   the conversions of each colour clamp at :59 on rows 876-886. That's nine `MIN(255.0f, ...)`
-  (BreakObject.cpp:418-434). Their column is 7 right of the value's start, which may be a cast, so mmx left a note there.
+  (BreakObject.cpp:419-435). Their column is 7 right of the value's start, which may be a cast, so mmx left a note there.
 - **Inline function** (`CMaths::Min`/`Max`/`Abs`/`Clamp`, `fabsf`). There's a `DW_TAG_inlined_subroutine` whose call
   line is the site, and the code sits on Maths.h's rows, not the site's.
 - **Written out.** The compare gets a column of its own, and so does each member or array load. In
   `CAEWeaponAudioEntity::PlayGunSounds` (503ce0), row 1005 is [3 16 74], which `MIN(fTailVolume, 0.0f)` (the vLeft
-  call, AEWeaponAudioEntity.cpp:719) gives exactly. The written-out `fTailVolume < 0.0f ? fTailVolume : 0.0f` adds the
+  call, AEWeaponAudioEntity.cpp:720) gives exactly. The written-out `fTailVolume < 0.0f ? fTailVolume : 0.0f` adds the
   compare's column.
 
 mmx landed 24 sites in 9 files with the same bytes. Each was checked with whole-file try-func, and an r15c splice of
@@ -30,7 +30,7 @@ the edited text (`~/.cache/gtasa-pc/fm/mmx/kit/vgen.py`, `vcol.py`) reproduces l
   `UpdateParameters`, `CProfile::ShowResults` (rows 78/79), `CAutomobile::DoHeliDustEffect` (rows 11922/11926) and
   `CWaterLevel::FixVertexOnToLine`'s first MinY (row 686).
 
-**The bytes.** `CMaths::Min`/`Max` are the original's if/else (Maths.h:90 and 98). At all 14 of mmx's `CMaths`
+**The bytes.** `CMaths::Min`/`Max` are the original's if/else (Maths.h:92 and 100). At all 14 of mmx's `CMaths`
 sites, cl 13 gave the inlined call the same bytes as the macro, so try the swap before assuming it costs anything. That isn't true
 everywhere. The if/else body turned operand or x87 stack order round in five functions when it was measured against
 the ternary

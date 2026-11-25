@@ -58,7 +58,7 @@ The constructor row makes a body-less `X();` in a class that declares no other c
 declaration, less 1 for the default constructor it stands in for. dod2 (#3862) landed six of them from libGTASA's DWARF
 for nothing: `CTrainDoor()` (door.h:16), `CFont()` (font.h:125), `CHud()` (hud.h:46), `CDefaultAnimCallback()`
 (TaskAnims.h:62), `CTaskTypes()` and `CTaskCategories()` (TaskTypes.h:10, 405). Nothing constructs these classes, so
-no unit has to call or define the constructor. dod2's `template <class T> class SArray;` (TaskBasic.h:775) is
+no unit has to call or define the constructor. dod2's `template <class T> class SArray;` (TaskBasic.h:815) is
 TaskManager.h's form, which TaskBasic.h needed for its two `CountTasks(SArray<CTask *> &)` declarations (:793, :1300).
 It cost 1, and placed after PedGroup's key it reached only EventHandler and train.
 

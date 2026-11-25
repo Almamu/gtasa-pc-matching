@@ -41,6 +41,6 @@ A sweep that adds DWARF-listed unused declarations needs this check on every no-
 `CCutsceneMgr::LoadCutsceneData`'s `cutsceneImageId` as a plain `int32`, which puts its DIE after the formal `pName`.
 libGTASA's DIE (int32, line 96, no location) comes before `pName` (94) (re-read). aud40 (#4025) made it `static int32
 cutsceneImageId;`: the exact splice gives 92/92 bytes and the DIE before `pName`, and cl 13's bytes are the same
-(CutsceneMgr.cpp:187). lds22's `CreateAnimAssocGroups` `pObj`, a no-location DIE after the formals, stayed a plain
+(CutsceneMgr.cpp:66). lds22's `CreateAnimAssocGroups` `pObj`, a no-location DIE after the formals, stayed a plain
 local for the same reason
 ([lcl's locals](2026-11-24-0257-a-dwarf-local-our-text-lacks-goes-at-its-dies-scope-and-androids-assigned-form-of-it-often-gives-a-range-libgtasa-lacks-where-an-unused-declaration-doesnt.md)).

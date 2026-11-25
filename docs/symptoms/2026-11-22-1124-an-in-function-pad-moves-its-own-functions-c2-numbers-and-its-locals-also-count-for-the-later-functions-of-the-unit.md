@@ -18,6 +18,6 @@ a04273e92 and ff1c60be4, removing each and sweeping its count, whole-file try-fu
   there to stand in for them.
 - **Its locals are also count symbols for what follows** (a named local costs 1,
   [11-20-0038](2026-11-20-0038-parameter-names-cost-no-symbols-and-what-a-function-bodys-statements-cost.md)). Removing
-  #2104's pad (carctrl.cpp:4430, 11 locals and an increment) breaks 42d0e0, 42de80 and 430050 as well as 427740, as
+  #2104's pad (carctrl.cpp:4435, 11 locals and an increment) breaks 42d0e0, 42de80 and 430050 as well as 427740, as
   they're count-fragile and come after it in carctrl.cpp. So even a backed fix for a pad's function has to pay its
   count back to the functions below it, or keep them inside their windows (cwprobe on the result).

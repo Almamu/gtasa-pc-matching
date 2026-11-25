@@ -13,10 +13,10 @@ has nothing to order it against, because the function takes no parameters or the
 the abstract one. So a no-location variable that's
 only on the concrete DIE is a function-local static, and one on the abstract DIE is a plain local (aud16, #3708):
 
-- **CWaterLevel::HandleBeachToysStuff** (WaterLevel.cpp:1725-1733): the concrete DIE lists `bIsFirstBall` (6022) and
+- **CWaterLevel::HandleBeachToysStuff** (WaterLevel.cpp:3178-3186): the concrete DIE lists `bIsFirstBall` (6022) and
   `prevBeachBallCreatedPos` (6023) ahead of `PlayerPos`, and the abstract DIE has only `PlayerPos`. That backs nol4's
   `static bool bIsFirstBall;` (#3706) more strongly than its DIE-order reading did.
-- **CCheckpoints::Render** (specialfx.cpp:1475-1477): `pCP`, the function's only variable, with no location. It's on
+- **CCheckpoints::Render** (specialfx.cpp:2348-2350): `pCP`, the function's only variable, with no location. It's on
   the abstract DIE (0x012033b5), so it stays the plain local nol3 added (#3703), even though there's nothing to order it
   against.
 

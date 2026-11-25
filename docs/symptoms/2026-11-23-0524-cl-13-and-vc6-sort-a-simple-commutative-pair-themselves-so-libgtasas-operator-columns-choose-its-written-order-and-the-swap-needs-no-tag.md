@@ -17,7 +17,7 @@ does show a difference, so the check works. So libGTASA's rows alone choose a si
 their way is never a #3818 case. Some of the swaps:
 
 - `FxEmitterBP_c::UpdateParticle` (4a21d0): `prtPtr->m_vel.x * deltaTime` (fxEmitter.cpp:415-417), from the row above.
-- `CTaskComplexDie::CreateFirstSubTask` (6302d0): `WEAPONTYPE_DROWNING == m_eMeansOfDeath` (TaskBasic.cpp:475). In row
+- `CTaskComplexDie::CreateFirstSubTask` (6302d0): `WEAPONTYPE_DROWNING == m_eMeansOfDeath` (TaskBasic.cpp:509). In row
   TaskBasic.cpp:918, the `m_eMeansOfDeath` load is at :29 and the `cmp` at :45.
 
 opo accepted a swap only when the moved columns equalled libGTASA's at the function's pinned offset (the most common
@@ -36,7 +36,7 @@ gives the order. In `CBirds::CreateNumberOfBirds` (711ef0), the pigeon colour ro
 
 Those `orr` columns are where the right-hand side starts plus 4, the operator of `128 + (`. Ours had
 `(CGeneral::GetRandomNumber() & 127) + 128`, which puts the `+` about 40 columns later. The lines are now
-`128 + (CGeneral::GetRandomNumber() & 127)` (birds.cpp:123-124, aud29's lead, landed by lds18), with the same bytes.
+`128 + (CGeneral::GetRandomNumber() & 127)` (birds.cpp:120-121, aud29's lead, landed by lds18), with the same bytes.
 The "PC: 128 to 255" note stays.
 
 Read the instruction at each column, not just the column set:
@@ -44,8 +44,8 @@ Read the instruction at each column, not just the column set:
 - **A row's columns can fit two different swaps.** In `mult * 10.0f + 0.75f` (`CVehicle::DoBoatSplashes`, 6dd130),
   swapping the `*`'s operands or the `+`'s moves one column to the same place. Row Vehicle.cpp:5397 has the `vadd`
   (589e6e) at :24 and the `vmul` (589e5e) at :31. The `+` comes first, so the line is `0.75f + mult * 10.0f`
-  (Vehicle.cpp:6568). `CShadows::AffectColourWithLighting` (707850) is the same case. Row Shadows.cpp:4788 has the
-  `vadd` at :31 and the `vmul` at :54, which gives `0.4f + dayNightLightingMult * 0.6f` (Shadows.cpp:2340). Row 4791
+  (Vehicle.cpp:3711). `CShadows::AffectColourWithLighting` (707850) is the same case. Row Shadows.cpp:4788 has the
+  `vadd` at :31 and the `vmul` at :54, which gives `0.4f + dayNightLightingMult * 0.6f` (Shadows.cpp:2345). Row 4791
   (`vadd` at :27, `vmul` at :46) gives Shadows.cpp:2342 the same way. `../gtasa-android/tools/lines.py ... --cols`
   gives the instruction at each column.
 - **clang turns `2.0f * x` into `x + x`.** Row WeaponEffects.cpp:541 of `CWeaponEffects::Render` (742cf0) has
@@ -65,7 +65,7 @@ operand order:
 - Under cl 13 a three-term float sum of plain locals' members is free in term order as well, and so is a bracket round
   the whole sum. `CRope::Update` (557530, #454) gives the same bytes with its `DotPr` written y x z, x y z or z x y,
   with either operand of each product first. #3897 writes it as DotProduct's own body, `Diff.x * WeightSpeed.x +
-  Diff.y * WeightSpeed.y + Diff.z * WeightSpeed.z` (Ropes.cpp:681), which drops the invented y-first
+  Diff.y * WeightSpeed.y + Diff.z * WeightSpeed.z` (Ropes.cpp:682), which drops the invented y-first
   order. A bracket round two of the terms changes the result, and so does the same sum through the inlined
   `DotProduct`, in either argument order. Either one is 11 bytes off at +8b9, with the last two terms the other way
   round, so the tag stays on "written out instead of called".

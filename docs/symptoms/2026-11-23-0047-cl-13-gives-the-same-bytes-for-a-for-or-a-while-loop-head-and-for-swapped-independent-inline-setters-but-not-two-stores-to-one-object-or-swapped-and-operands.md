@@ -20,10 +20,10 @@ come in the other order from ours, and it isn't clear whether moving them risks 
 - Independent inline setters in either order: SetIsStuck/SetIsInSafePosition (CPhysical::ProcessShift,
   CBike::ProcessControlCollisionCheck), SetGasPedal/SetBrakePedal/SetIsHandbrakeOn (CBike::ProcessAI),
   SetBlendAmount/SetBlendDelta/SetFlag (CTaskSimpleBeHitWhileMoving::StartAnim), SetAnimBlock/SetRunCompressed/
-  SetNumSequences (CAnimManager::LoadAnimFile, AnimManager.cpp:618-620), and CEntity::GetBoundRect's `CRect rect;` ahead
+  SetNumSequences (CAnimManager::LoadAnimFile, AnimManager.cpp:624-626), and CEntity::GetBoundRect's `CRect rect;` ahead
   of GetBoundingBox. Each now has libGTASA's order.
 
 Two cases change PC's bytes, and they keep PC's order with an RV note: two stores to the same object
 (CTaskSimpleFacial::ProcessPed's SetFlag then SetBlendDelta on one association, 338/339, where cl keeps the stores in
-source order and PC stores the delta first; TaskSecondary.cpp:139) and swapped `&&` operands (CGameLogic::Update's row
+source order and PC stores the delta first; TaskSecondary.cpp:146) and swapped `&&` operands (CGameLogic::Update's row
 309:35 puts `OldTimeSinceEvent <= 3000` first, and PC tests TimeSinceEvent first; gamelogic.cpp:219).

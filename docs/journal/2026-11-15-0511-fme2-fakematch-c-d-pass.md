@@ -31,7 +31,7 @@ padding tags, #454, 606ba0, Camera.cpp, and the units the fixup agent holds.
 
 **Learned:** cl 13 negates a float constant and turns the add into a subtraction from `k` when an integer conversion of a
 product is added to a constant (symptom 2026-11-15-0459). So a negated constant next to an `ftol` isn't evidence of a
-negation in the source. Camera.cpp:12910's `25 - (int32)(blur_delta * -255.0f)` has the same shape, but I left it
+negation in the source. Camera.cpp:12910 (at 557c77612)'s `25 - (int32)(blur_delta * -255.0f)` has the same shape, but I left it
 because Camera.cpp was out of scope.
 
 **Next:** the rows this pass didn't reach (listed in the triage file's fmE2 header line), and the Camera.cpp site.

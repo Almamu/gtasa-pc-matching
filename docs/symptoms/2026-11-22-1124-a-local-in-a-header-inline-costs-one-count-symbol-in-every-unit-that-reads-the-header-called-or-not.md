@@ -11,8 +11,8 @@ the callers. Under cl 13 a local in an inline body defined in a header is one mo
 header's place, as a local in a .cpp function is
 ([11-20-0038](2026-11-20-0038-parameter-names-cost-no-symbols-and-what-a-function-bodys-statements-cost.md)), whether or not the
 unit calls the inline. lds12 (#3799) measured two DWARF locals:
-`CGlass::GlassObjectKeepsOwnModel`'s `CAtomicModelInfo *pModel` (glass.h:85, the DWARF's glass.h:139) and
-`CVehicleAnimGroupData::ComputeCriticalBlendTime`'s `const int animGroup` (VehicleAnimGroupData.h:143, the DWARF's
+`CGlass::GlassObjectKeepsOwnModel`'s `CAtomicModelInfo *pModel` (glass.h:87, the DWARF's glass.h:139) and
+`CVehicleAnimGroupData::ComputeCriticalBlendTime`'s `const int animGroup` (VehicleAnimGroupData.h:147, the DWARF's
 :215). Each gives its callers the same bytes and costs Init_overlay.cpp's 5bd830 one symbol (cwpredict: its literal keys
 +1 per local). On e0e176ca8 Init_overlay had room for +3. After #3795's Pad.h declarations it had none (0..0 on
 7da0de65e), and either local alone breaks 5bd830 at 0x5bda21. So both stay leads, waiting on a backed payment in

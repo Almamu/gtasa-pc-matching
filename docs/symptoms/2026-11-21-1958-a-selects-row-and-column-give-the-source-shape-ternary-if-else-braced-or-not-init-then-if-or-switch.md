@@ -31,7 +31,7 @@ So braces show in the rows: a braced if/else inside an `if` arm puts the select 
 `if (bTop)`, `{`, `return`), where a ternary return would sit on the line after the test, at the `?` expression's
 column. `CQuadTreeNode::FindSector(const CRect &)` (5525a0) has its selects at libGTASA's QuadTree.cpp:278:4 and
 289:4, four lines after the tests at 274 and 285, at depth 3. Only braced nested if-returns give that, and they landed
-with the same bytes (QuadTree.cpp:135-158). The `CVector2D` overload (552640) has 330:4 and 341:4 after the test at
+with the same bytes (QuadTree.cpp:171-194). The `CVector2D` overload (552640) has 330:4 and 341:4 after the test at
 326, and the brace at 348:1; the ternary, the unbraced if/else and a `!bTop` test each miss those rows, and the braced
 form reproduces all of them. sel's eight functions all landed with the same bytes:
 
@@ -57,31 +57,31 @@ real indentation: splice tab-indented candidates
 try-func with the same bytes; the ternary gave another column, or other clang code, every time:
 
 - `CAutomobile::UpdateWheelMatrix` (6aa290): `nOppositeWheel`'s computed arms, select at 7079:6, the `if`'s condition
-  (Automobile.cpp:5775-5776; the rows can't tell it from `= nWheelNumber;` then `-= 2`/`+= 2`, which gives the same
+  (Automobile.cpp:4093-4094; the rows can't tell it from `= nWheelNumber;` then `-= 2`/`+= 2`, which gives the same
   code); and `fAckermanSteer` as `else { if (fRhsWheel < 0.0f) ... else ... }` (6994:4, the true arm at depth 3;
-  Automobile.cpp:5684-5690), which renamed two statics' data rows
+  Automobile.cpp:4002-4008), which renamed two statics' data rows
   ([11-16-2352](2026-11-16-2352-a-new-block-renumbers-a-functions-static-locals-and-only-the-full-link-sees-it.md));
 - `CAEWeaponAudioEntity::WeaponReload` (503690): all seven selects at column 5, an if/else's true arm at depth 4 with the
-  cases at depth 2; `CCarCtrl::CreateConvoy` (42c740, carctrl.cpp:7358): `if (rand <= 50) 2; else 3;` at 12989:3
+  cases at depth 2; `CCarCtrl::CreateConvoy` (42c740, carctrl.cpp:9693): `if (rand <= 50) 2; else 3;` at 12989:3
   (`rand > 50` gives other clang code); `CVisibilityPlugins::RenderWeaponPedsForPC` (732f30, VisibilityPlugins.cpp:228):
   an unbraced if/else, the select on the true arm at 574:4, one deeper than the statements at 578:16/579:18, which
   renumbered the statics below it too;
-- `CAECollisionAudioEntity::ReportBulletHit` (4dbdf0, AECollisionAudioEntity.cpp:772): `switch (GetVehicleType())
+- `CAECollisionAudioEntity::ReportBulletHit` (4dbdf0, AECollisionAudioEntity.cpp:1081): `switch (GetVehicleType())
   { case VEHICLE_TYPE_BMX: ...; break; default: ...; break; }` at 294:5, four lines below the switch;
 - `CTaskSimpleBeHit::StartAnim` (620910): the select at 4821:11 is an `if(` at depth 7 inside `switch (m_eHitZone)`
   (4797:4/:11) and `switch (m_nDirn)` (4808:6/:13); the nested-switch splice gave all three columns;
 - `Fx_c::AddWheelSpray`/`Sand`/`Dust` (49fb30, 4a0610, 4a09c0; fx.cpp:441, 675, 766) and
   `CAudioEngine::ServiceLoadingTune` (5078a0, AudioEngine.cpp:98): `MIN` at one column
   ([11-21-2238](2026-11-21-2238-an-add-a-compare-and-a-select-all-at-one-column-are-a-min-macro-not-a-ternary.md));
-- `CTaskSimplePlayerOnFoot::PlayerControlFighter` (687530, TaskPlayer.cpp:1201-1206): GetSprint in an `if(` at
+- `CTaskSimplePlayerOnFoot::PlayerControlFighter` (687530, TaskPlayer.cpp:1024-1029): GetSprint in an `if(` at
   1210:13 and the select at the next `if`'s condition, 1212:7, which only a store in the first `if` gives. That store
   is dead, so its value is in neither binary and is tagged
   ([11-21-2238](2026-11-21-2238-a-dead-stores-value-that-both-compilers-drop-is-invented-even-where-the-rows-back-the-store.md));
 - `CAutomobile::FireTruckControl` (729b60, watercannon.cpp:425, 546): selects at 569:25 and 706:13, one column after
   the bracket, so the bracket goes round the whole ternary (round the condition it gives :24);
-- `WaterCreatureManager_c::TryToExitGroup` (6e45b0, WaterCreatures.cpp:443): select at 709:2, the closing brace of the
+- `WaterCreatureManager_c::TryToExitGroup` (6e45b0, WaterCreatures.cpp:440): select at 709:2, the closing brace of the
   `m_pLeader == NULL` arm four lines after the test (705:22); ours before, Android's and the unbraced form give no row;
-- `CStreaming::DeleteLeastUsedEntityRwObject` (409760, streaming.cpp:2133): `if (pLod) distV = ...; else distV = ...;`
+- `CStreaming::DeleteLeastUsedEntityRwObject` (409760, streaming.cpp:2041): `if (pLod) distV = ...; else distV = ...;`
   at 4221:7 with no copy row (Android's `if (!pLod) pLod = pEntity;` adds one at +3); `ConvertBufferToObject` (40c6b0,
   streaming.cpp:1085): a braced inner `SetAlpha` if/else, 1989:8; `CRadar::Draw3dMarkers` (585bf0, Radar.cpp:1366):
   `vecPos.z += fVehicleTop * k + fArrowSize;` in each arm, 1646:12 with no arithmetic row (braces undetermined).

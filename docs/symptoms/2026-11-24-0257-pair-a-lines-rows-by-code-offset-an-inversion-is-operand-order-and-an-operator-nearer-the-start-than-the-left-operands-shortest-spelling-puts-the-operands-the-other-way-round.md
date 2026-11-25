@@ -73,4 +73,4 @@ the two row lists by position, misaligned in 23 of 141 functions, wherever the r
 `CPed::WorkOutHeadingForMovingFirstPerson` (5e1a00), every row of our `return CGeneral::LimitRadianAngle(...);` was
 +10 from libGTASA's (Ped.cpp:2458 :19, :61, :80), which is `CurrentHeading = ` against `return `. libGTASA has no
 local DIE for it, and the parameter `CurrentHeading`'s location list is the same either way. So it's an assignment to
-the parameter and then `return CurrentHeading;`, whose rows match exactly (Ped.cpp:1446-1448).
+the parameter and then `return CurrentHeading;`, whose rows match exactly (Ped.cpp:1064-1066).

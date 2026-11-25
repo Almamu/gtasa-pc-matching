@@ -10,7 +10,7 @@ honest"), but only where the match is one to one.
 **Try:** pair by the neighbours, not the offset. Where mobile dropped a run of members, the members on either side of
 the gap are still in the same order. A placeholder that sits right before or after a member we've already named, in
 the same place as a DWARF member next to that same name, is that member, as long as PC's code uses it wherever
-Android's text uses the DWARF name. ivf (#3784) renamed five CMenuManager members this way (Frontend.h:145-201), with
+Android's text uses the DWARF name. ivf (#3784) renamed five CMenuManager members this way (Frontend.h:150-206), with
 the same bytes:
 
 - `m_field21` (0x21) to `m_PrefsDisplayHud` (the DWARF's 0x19), the member after `m_PrefsUseVibration` in both, typed

@@ -21,7 +21,7 @@ all `FAKEMATCH (#4061)` and all re-checked by aud47 (#4081):
   (Renderer.cpp:50-52): the call has no object, while Heli.h's is a member (Heli.h:102; Heli.cpp's matched
   `?SpecialHeliPreRender@CHeli@@QAEXXZ`).
 - **A declaration the precompiled header hid.** TexturePool.cpp's `extern "C" LPDIRECT3DDEVICE9 _RwD3DDevice;`
-  (TexturePool.cpp:8-11). See
+  (TexturePool.cpp:8-11 (at 9dc06b1e8)). See
   [11-24-1405 (d3d9.h)](2026-11-24-1405-the-directx-9-sdks-d3d9-h-goes-in-by-relative-path-and-replaces-copied-d3d-defines-and-vtable-stand-ins-ahead-of-initguid-h-and-of-rwcore-h.md).
 
 A stand-in can also be there because its home lacks a member. TaskPolice.cpp had a template `CTaskComplexSeekEntity`
@@ -33,4 +33,4 @@ Where the difference is one the bytes can't see, the home wins and the caller fo
 [11-24-1405 (a copy's signature)](2026-11-24-1405-a-declaration-copys-signature-can-disagree-with-its-definition-unseen-so-the-home-takes-the-definitions-and-a-callers-local-may-need-its-type.md).
 A stand-in that also holds an inline body has the count problem of any body moved home: Heli.h's
 `GetNumberOfHeliSearchLights` and TaskAttack.h's `CTaskSimpleFight::Shutdown` each break Camera 51a740 in the class,
-so both bodies stay in the .cpp, tagged (Main.cpp:85-90, Game.cpp:120).
+so both bodies stay in the .cpp, tagged (Main.cpp:85-90 (at 9dc06b1e8), Game.cpp:120 (at 9dc06b1e8)).

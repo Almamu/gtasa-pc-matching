@@ -39,7 +39,7 @@ and one tab deeper than the first test, with the body's rows one tab deeper agai
 `CTaskInteriorSitInChair::ProcessPed` (676d30) had two `&&` tests, and libGTASA's rows split both:
 `m_taskTimer.IsSet() && m_taskTimer.IsOutOfTime()` at 1167:7 (its own `&&` at 1167:27), the anim test at 1170:8 and
 the body from 1173:14; `!g_ikChainMan.IsLooking(pPed)` alone at 1207:7/1207:21 and the random test at 1209:8, with
-the block after it from 1211:53. As nested ifs (TaskInterior.cpp:657-667 and 690-692), rows 1173-1178 and 1211-1224
+the block after it from 1211:53. As nested ifs (TaskInterior.cpp:667-677 and 701-703), rows 1173-1178 and 1211-1224
 went from one tab out to 0, and cl 13 gave the same bytes for `if (a && b) {}` and `if (a) { if (b) {} }` in both.
 
 **The sweep, and where the outer braces go (and, #3819).** and swept every mapped cl 13 function's row table (tyc's
@@ -79,16 +79,16 @@ sites and landed 11 splits in 10 functions, all with the same bytes. Five had on
 CProjectileInfo::Update, CHeli::PreRender, CWaterLevel::TestQuadToGetWaterLevel and
 CTaskComplexPolicePursuit::ControlSubTask. In others the region came clean only with the operand's own spelling,
 which the split columns show:
-- the `((CAutomobile *)pVehicle)->` casts in ProcessCommands2200To2299 (474900, script12.cpp:385/390): columns +16/+17;
+- the `((CAutomobile *)pVehicle)->` casts in ProcessCommands2200To2299 (474900, script12.cpp:384/389): columns +16/+17;
 - `rwstrcmp(...) == 0` in MaterialRemapDirtCB (5d5d50, CarFXRenderer.cpp:152): the call at the test's column 7, so
   no `!`;
-- `(m_HarvesterTimer % 3) == 0` in ProcessHarvester (6a9680, Automobile.cpp:4873): a leading bracket at 6742:8.
+- `(m_HarvesterTimer % 3) == 0` in ProcessHarvester (6a9680, Automobile.cpp:3778): a leading bracket at 6742:8.
 
 Any `&&` landing in a row does the same. The row then has a second column, which line-diff measures against ours,
 and its `-N characters` gives the first operand's extra length exactly (rsw7, #3836). nol8 (#3825) wrote
 CTheScripts::Process's loop test as Android has it, `pCurrent != NULL && !bBreakOutDueToSingleStep`. libGTASA's row
 4061 puts the `&&` at column 18, which is `\twhile (pCurrent && ` exactly, and line-diff gave `-8`, the length of
-` != NULL`. Written `while (pCurrent && !bBreakOutDueToSingleStep)` (46a000, script.cpp:3985), the column is 21
+` != NULL`. Written `while (pCurrent && !bBreakOutDueToSingleStep)` (46a000, script.cpp:4011), the column is 21
 against 18. That -3 is only the indentation (the original's tab counts one, our four spaces four), and the hunk
 goes. Same bytes. rsw7's re-sweep
 of #3805-#3828 (192 function pairs, kit in `~/.cache/gtasa-pc/fm/rsw7/kit/`) found the same in reverse. Wherever a

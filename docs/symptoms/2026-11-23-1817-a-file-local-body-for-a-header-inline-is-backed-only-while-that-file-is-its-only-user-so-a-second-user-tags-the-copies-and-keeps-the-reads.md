@@ -46,7 +46,7 @@ costs of other declarations are in
 
 **Paid off (cam, #4054).** Camera's count room grew after #4043, and cam spent it here, closing #3962. The body is now
 an `inline` definition right after the class in Camera.h, with the declaration kept in the class as Android's is
-(Camera.h:786, 1010-1016), and both file-local copies and their tags are gone. That shape costs +3, not the in-class
+(Camera.h:786, 1011-1017), and both file-local copies and their tags are gone. That shape costs +3, not the in-class
 body's +2, and it keeps gangwars and Stats. ControllerConfig.cpp's split keys were fixed by reading text.h right after
 Camera.h (ControllerConfig.cpp:14-17), a plain include order with a comment and no tag. PC's out-of-line copy 70cdd0
 still lands among Sprite.cpp's functions. The costs and the include-order payment are in

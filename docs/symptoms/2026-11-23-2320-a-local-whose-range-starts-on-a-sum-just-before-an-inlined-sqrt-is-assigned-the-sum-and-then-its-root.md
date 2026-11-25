@@ -24,8 +24,8 @@ libGTASA's relative lines. The same scan's parameter rules are in
 **The same shape for any rescale (llx, #4013).** One short range right before the scaled value's range means the
 local held the value first and was then rescaled in place. `CCarCtrl::SteerAICarWithPhysicsHeadingForTarget` (433280)
 has `Speed` (9131) in D4 over [+0x274,+0x282) and in D3 from +0x282 (re-read): `Speed = SpeedVector.Magnitude();`
-then `Speed *= 60.0f;` (carctrl.cpp:7719-7720), and the same in `SteerAICarTowardsPointInEscort` and
-`SteerAICarWithPhysicsFollowPath_Racing` (carctrl.cpp:7877, 8609). In 433280 the rows on those lines now equal
+then `Speed *= 60.0f;` (carctrl.cpp:6813-6814), and the same in `SteerAICarTowardsPointInEscort` and
+`SteerAICarWithPhysicsFollowPath_Racing` (carctrl.cpp:7105, 5993). In 433280 the rows on those lines now equal
 libGTASA's. llx landed three more with the same bytes: `CCarGenerator::CheckIfWithinRangeOfAnyPlayers`' `Distance =
 XDiff * XDiff + YDiff * YDiff;` then `Distance = CMaths::Sqrt(Distance);` (cargen.cpp:549),
 `CTrain::FindPositionOnTrackFromCoors`' `DistAlongSegment /= Length * Length;` after its `DotProduct` (train.cpp:1119),

@@ -1,9 +1,10 @@
 # 2026-11-17: 5f8180's count window goes from one to six, from the DWARF's local order (dec8)
 
 **Done.** `CPedGroupDefaultTaskAllocatorChat::AllocateDefaultTasks` (5f8180) has its locals in libGTASA's declaration
-order (`membership` and `pGroupIntelligence` first, PedGroup.cpp:541-547, as Android's text), where #1601 had put the
-counters first to reach its one-value window. With that order its window is buckets 0-5 of the constructor's symbol
-number (shifts -7..-2 on bcf011a2f), so the rest moves the constructor there, all with text Android or the DWARF has:
+order (`membership` and `pGroupIntelligence` first, PedGroup.cpp:541-547 (at a2897472a), as Android's text), where #1601
+had put the counters first to reach its one-value window. With that order its window is buckets 0-5 of the constructor's
+symbol number (shifts -7..-2 on bcf011a2f), so the rest moves the constructor there, all with text Android or the DWARF
+has:
 
 - PedGroup.cpp's includes are Android's list in Android's order (ModelIndices.h left out: ours names the two gang
   model ids otherwise, and the two externs stay). Constructor 42823 (7) -> 40369 (49). PedGroup.cpp's unit only.

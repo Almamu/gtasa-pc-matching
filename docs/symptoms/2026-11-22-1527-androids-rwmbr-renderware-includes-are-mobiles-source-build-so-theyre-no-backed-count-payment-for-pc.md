@@ -22,7 +22,7 @@ derived from: C:/daily/rwsdk/src/...`: `bacamera.h`, `baframe.h` and `baraster.h
 build of RenderWare from source, and our `src/RenderWare` headers are our reconstruction for the RenderWare code we
 compile, so the 94 symbols are our text's: an invented pad (aud23, #3816, and its comment on #3812). It needs a
 FAKEMATCH tag, kept small and last
-(pads are allowed only tagged), or a backed payment in its place. On 65ee6d95f Init_overlay.cpp:123-131 still has
+(pads are allowed only tagged), or a backed payment in its place. On 65ee6d95f Init_overlay.cpp:123-131 (at fe4814f6f) still has
 pay13's untagged note, left to blk2 (#3403). pay13's rule stands for game headers: an include that a fragile unit's
 Android file has and ours lacks can pay a lot in one unit, and Android's include lists have paid before
 ([11-21-1111](2026-11-21-1111-an-include-added-to-the-header-a-unit-reads-first-pulls-whole-later-headers-ahead-of-its-key-so-androids-includes-can-pay-in-either-direction.md)).
@@ -37,4 +37,4 @@ and Android's forward declarations of five of Init_overlay.cpp's own functions (
 either part (-89 or -88) LoadHandlingData breaks. The cheat.h declarations are backed, but aud24 found the forward
 declarations aren't: a free function's forward declaration leaves nothing in libGTASA
 ([11-22-1800](2026-11-22-1800-a-free-functions-forward-declaration-leaves-nothing-in-libgtasa-so-only-a-call-ahead-of-its-definition-shows-one-existed.md)).
-They're tagged `FAKEMATCH (#3824)` (Init_overlay.cpp:171-182), a pad of 6 in place of one of 94.
+They're tagged `FAKEMATCH (#3824)` (Init_overlay.cpp:171-182 (at 6621b8cec)), a pad of 6 in place of one of 94.

@@ -78,8 +78,8 @@ of it:
   command, so both now use `ActualIndex` (script2.cpp:252-272). In `ProcessCommands2000To2099` (472310), the
   `SCOPE_LOCAL` result goes into r5 (`mov r5, r0`, 1065:16), which is `pLocalVar`'s DIE (931). The `SCOPE_GLOBAL`
   result stays in r0, which is `pGlobalVar` (930). The loads sit at 1068:28 (`*pGlobalVar`) and 1068:43 (`*pLocalVar`),
-  either side of the `cmp` at :40, so the compare is `*pGlobalVar == *pLocalVar` (script11.cpp:1542). The float
-  command's row 1079 has the same layout, :28 and :54 either side of the `vcmp` at :51 (script11.cpp:1548).
+  either side of the `cmp` at :40, so the compare is `*pGlobalVar == *pLocalVar` (script11.cpp:1536). The float
+  command's row 1079 has the same layout, :28 and :54 either side of the `vcmp` at :51 (script11.cpp:1542).
   `ProcessCommands1400To1499`'s `temp_float` (DIE 104) starts at each `* 50.0f` product, for example the `vmul.f32` on
   1403:28. So GET_OBJECT_VELOCITY, GET_OBJECT_ROTATION_VELOCITY and GET_OBJECT_SPEED use `temp_float`, not
   `XComponent` or `fResult` (script8.cpp:317-322, 433-438, 479). aud36 (#3969) checked GET_OBJECT_VELOCITY's z
@@ -93,7 +93,7 @@ of it:
   starts `SequenceTaskID`'s range (DIE 4231). The `GetActualScriptThingIndex` call on the next line is at 5324:19,
   three columns to the left, which is `ActualIndex =` after `SequenceTaskID =`. In CLEAR_SEQUENCE_TASK, `mov r6, r0`
   on 5486:19 starts `ActualIndex`'s range, and CLEAR_ATTRACTOR's `ActualIndex =` has its call at the same column
-  (5619:19). `SequenceTaskID =` would put it at :22 (script8.cpp:1461-1462, 1525). The line-diff table can be a line off
+  (5619:19). `SequenceTaskID =` would put it at :22 (script8.cpp:1462-1463, 1526). The line-diff table can be a line off
   around an edited statement, so read each def row's column against the statement instead of trusting the tool's
   vote.
 
@@ -144,7 +144,7 @@ Everything else rol3 flagged was an artefact, of three kinds. Read each with `vi
   ...[ArrayIndex]` or a loop's `i++`, so a local read inside the statement votes for the one assigned.
 - **A read is scheduled onto a neighbour's row.** In `CShadows::RenderExtraPlayerShadows` (707fa0), `ShadowWidth` (DIE
   4184) is D1 over [+0x23e,+0x280). The one read in that range, `vmul.f32 s4, s2, s16`, sits on row 4191:53, which is
-  the `ShadowPos.y -= ... * Displace` statement (Shadows.cpp:2241-2246), so the checker counted it as a `Displace` use.
+  the `ShadowPos.y -= ... * Displace` statement (Shadows.cpp:2245-2250), so the checker counted it as a `Displace` use.
 
 The 38 groups that were new under the fixed checker, the float flags in rol2's functions that its result didn't name
 (16 functions), and 129 hits of a new line-diff-free scan were all of these kinds, or else copy-coalesced pairs,
@@ -160,7 +160,7 @@ and then lives at SP+28. `nBottom` (4083) starts at +0x12c in R4, from the `movl
 and then lives at SP+36. So `nBottom` is the `MAX(..., 0)` of `MinY` and `nTop` the `MIN(..., 119)` of `MaxY`, the other
 way round from ours. The columns agree. One tab in, 4102:10, 4103:12, 4104:11 and 4105:9 are the macro's column after
 `nLeft = `, `nBottom = `, `nRight = ` and `nTop = `. The splice with the two names swapped gives every list and the DIE
-order, and cl 13 gives the same bytes. Only the names changed (carctrl.cpp:7348-7350), and crX's cwprobe kept
+order, and cl 13 gives the same bytes. Only the names changed (carctrl.cpp:3001-3003), and crX's cwprobe kept
 carctrl's fragile function at 0. The parameter rules from the same scan are in
 [11-23-2320](2026-11-23-2320-a-parameters-location-list-says-whether-the-original-reassigned-it-copied-it-or-only-reused-its-register.md).
 

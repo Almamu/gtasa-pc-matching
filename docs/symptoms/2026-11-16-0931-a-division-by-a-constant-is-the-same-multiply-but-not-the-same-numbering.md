@@ -16,7 +16,7 @@ into one (`fmul` by 1/1120, 1155 bytes in `Process_FollowPedWithMouse`), as a va
 (2026-11-14-1921), so where the original keeps `fmul 0.0125; fmul 5/70` the quotient needs its own brackets.
 
 So a multiply by a reciprocal in PC's bytes doesn't tell `x / k` from `x * (1.0f / k)` or a named reciprocal local:
-rvn (#3713) found that CalcColoursForPoint's `/ 255.0f` (TimeCycle.cpp:781-786) and Android's
+rvn (#3713) found that CalcColoursForPoint's `/ 255.0f` (TimeCycle.cpp:794-799) and Android's
 `const float inv255 = 1.0f / 255.0f;` with six `*= inv255` give the same bytes, so a sweep's "PC excludes Android's
 form" there was wrong. Only the rows can choose between them
 ([11-21-1700](2026-11-21-1700-identical-bytes-under-both-compilers-dont-back-a-text-and-a-compound-times-equals-has-one-column-where-x-equals-e-times-k-has-two.md)).

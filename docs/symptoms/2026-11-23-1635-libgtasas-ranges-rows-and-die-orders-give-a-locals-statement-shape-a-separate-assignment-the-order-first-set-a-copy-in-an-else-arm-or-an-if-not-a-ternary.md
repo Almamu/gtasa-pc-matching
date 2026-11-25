@@ -17,9 +17,9 @@ out of it:
   `m_fEventVolume` load at :35. Row 3955 is the test, with the compare at :6 and the `SoundPtr` load at :32. `pS` is R1
   from +0x8, and `Volume` is D0 from +0x1c. Bare `CAESound *pS; float Volume;`, then `Volume = VehicleRelativeVolume +
   m_fEventVolume;` on its own line and `pS = ...` inside `if (m_EngineSounds[SoundType].SoundPtr)`, gives those rows
-  and ranges (AEVehicleAudioEntity.cpp:1185-1195). The same reading settled two more. In `CEntity::SetupLighting`
+  and ranges (AEVehicleAudioEntity.cpp:3253-3263). The same reading settled two more. In `CEntity::SetupLighting`
   (553dc0), row 1028:24 holds the call alone and 1029:49 the `* 0.5f`, so the product goes in the argument, not on the
-  declaration line (Renderer.cpp:658-659). In `CIplStore::EnsureIplsAreInMemory` (4053f0), the area test is at depth 1
+  declaration line (Renderer.cpp:409-410). In `CIplStore::EnsureIplsAreInMemory` (4053f0), the area test is at depth 1
   on 1032:5, four lines below the second `FindPlayerPed` (1028:14), so an if/else sets `areaCode` before the test
   (IplStore.cpp:762-770).
 - **r15c lists an inlined function's abstract DIE locals in the order they're first set, and its concrete DIE's in the

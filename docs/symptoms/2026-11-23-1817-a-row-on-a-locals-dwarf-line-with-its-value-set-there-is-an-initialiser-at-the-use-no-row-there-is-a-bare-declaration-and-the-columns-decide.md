@@ -26,7 +26,7 @@ Eighteen locals in twelve functions changed, all with the same bytes. Some examp
   declarations, which would put the row at :25. They are now `float fTempMinY = m_minLimit.y;` and so on, each where
   it's used (BoneNode.cpp:140-149). `CClothesBuilder::CopyGeometry` (5a5340) has `pMT` and `pSkin` twice, as DIEs
   1570/1571 and 1629/1630 in two blocks, with rows 1570:24 and 1571:19. `pSkin = ` would give :11
-  (ClothesBuilder.cpp:959-960, 1001-1002). `CColAccel::endCache` (5b2ad0) has rows 158:21 and 158:36 for `writeSize`,
+  (ClothesBuilder.cpp:960-961, 1002-1003). `CColAccel::endCache` (5b2ad0) has rows 158:21 and 158:36 for `writeSize`,
   and 159:22 for `int32 outputSize = CFileMgr::Write(` (ColAccel.cpp:58-59).
 - **Bare declaration, then an assignment.** `CVehicleModelInfo::GetWheelPosn` (4c7d20) has `pFrame` on 1569 with no
   row, and the call on 1570:11. Only `pFrame = CClumpModelInfo::GetFrameFromId(` puts the call at :11. The
@@ -42,7 +42,7 @@ Two limits came out of it:
 
 - **A copy initialiser emits nothing on its own line.** `T x = y;`, and a cast of `y`, give no instruction on D, so a
   missing row on D says nothing about the form. `CClothesBuilder::PreprocessClothesDesc`'s `compToChange` (DIE 490)
-  has no row on 490, and the next row is 491:7, an `if(`. Ours, `int32 compToChange = k;` (ClothesBuilder.cpp:489),
+  has no row on 490, and the next row is 491:7, an `if(`. Ours, `int32 compToChange = k;` (ClothesBuilder.cpp:490),
   already fits. So the "no row on D" reading needs check 1: aud36 (#3969) confirmed that for cheat's `i`,
   IsAtomicVisible's `sphere` and AddProjectile's `TempActiveCam`, Android's initialisers do put a row on D under r15c,
   so the missing row there is evidence.
@@ -81,7 +81,7 @@ landed. Five locals in five functions changed, all with the same cl 13 bytes:
   `pNext` first, which added [+0x6,+0x14) and [+0x22,+0x26) and a declaration row.
 - `CStuntJumpManager::Update` (49c490): `pString` (393, no row there) has `Get` on 395:23, the same column as the
   "REWARD" assignment on 412:23, and the function's tests are depth-4 `if(`s (370:8, 397:8, 402:8, 414:8). That is
-  `pString = TheText.Get("USJ");` at depth 4, two lines below a bare declaration (stuntjump.cpp:234-236).
+  `pString = TheText.Get("USJ");` at depth 4, two lines below a bare declaration (stuntjump.cpp:207-209).
 
 Two rules came with them:
 
@@ -98,7 +98,7 @@ Two rules came with them:
 
 shp3 also checked `CEventHandlerHistory::IsRespondingToEvent` (4b8b90). Its `b` is 0 over [+0x14,+0x22) and 1 over
 [+0x22,+0x54), and ours (a bare `bool b;`, `b = (m_pCurrentEventActive || m_pStoredEventActive);` in the -1 arm, `b =
-false;` at the top of the else arm) gives that list, the 84 bytes and the rows (EventHandler.cpp:73-90). So a 0-then-1
+false;` at the top of the else arm) gives that list, the 84 bytes and the rows (EventHandler.cpp:66-83). So a 0-then-1
 list isn't always a literal `= true` store, and
 [11-23-1432](2026-11-23-1432-a-const-value-0-on-a-flag-assigned-a-calls-result-is-clang-dropping-the-range-and-a-0-then-1-list-can-be-a-literal-true-store-or-b-equals-x-or-y-so-splice-before-converting.md)
 now says how to tell.
@@ -110,10 +110,10 @@ now a bare declaration and an assignment on the next line, with the same bytes (
 - `CAutomobile::ProcessControl` (6b1880): `fWheelRatioDiff`'s DIE is 5725, with no row there, and its range starts
   after the `vsub.f32 s21` on 5726:40. Row 5726 has :21, :40 and :42, which two tabs in is `fWheelRatioDiff =
   m_aRatioHistory[i] - m_aWheelRatios[i];`. An initialiser would put the row on D, at :27, :46 and :48
-  (Automobile.cpp:8218-8219).
+  (Automobile.cpp:8220-8221).
 - `CPed::PlayFootSteps` (5e57f0): `taskPtr`'s DIE is 5126, with no row there. The inlined `GetPedIntelligence` and
   `GetTaskActiveSimplest` are called from 5127, and the `if` is on 5128 (:16 the `GetTaskType` call, :7 the compare).
-  An initialiser would put the inlined calls on D and the `if` on D+1 (Ped.cpp:3284-3286).
+  An initialiser would put the inlined calls on D and the `if` on D+1 (Ped.cpp:2419-2421).
 
 The other three (`RequirePistolWhip`'s `pTaskUseGun`, `PreRender`'s `fAutomobileSpeed`, `ConvertToRealObject`'s
 `pObject`) have columns no spelling of the split fits, or need a control-flow change, and are leads in

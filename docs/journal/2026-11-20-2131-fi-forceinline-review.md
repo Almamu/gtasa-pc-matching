@@ -24,9 +24,9 @@ so all three stay tagged, with a comment on each issue. No source changes.
   from +4, as #2450's replay predicts for a callee that isn't free. rwl's macro forms are
   recorded on the issue. The SDK headers have no `__forceinline` (rwplcore.h's two helpers are `static __inline`), and
   libGTASA's driver is OpenGL.
-- The past-experiment comments (pathfind.cpp:564, PedIntelligence.cpp:3365-3384, StencilShadows.cpp:568,
-  d3d9dxttex.c:66, baclump.c:1855, bameshop.c:1910) all describe experiments or other compilers' needs. None names a
-  keyword still in the code.
+- The past-experiment comments (pathfind.cpp:564 (at ea995407e), PedIntelligence.cpp:3365-3384 (at ea995407e),
+  StencilShadows.cpp:568 (at ea995407e), d3d9dxttex.c:66 (at ea995407e), baclump.c:1855 (at ea995407e), bameshop.c:1910
+  (at ea995407e)) all describe experiments or other compilers' needs. None names a keyword still in the code.
 
 **Next:** for #2781, find what the helper's expansion numbered between the second `$T` pool and tv1621 (32 C2 numbers),
 and a written-out statement that numbers the same.

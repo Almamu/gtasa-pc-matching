@@ -24,7 +24,7 @@ the fragile functions' rooms unchanged. Each list below was re-read:
   color = *matCol;` gives it (CustomRoadsignMgr.cpp:98-99).
 - **An invented local replaced.** `CTaskComplexWaitForBackup::CreateNextSubTask` had `const float f2 =
   m_fWaitDistance;`, which libGTASA lacks. Android's `DistSquaredToDisPed = vDiff.MagnitudeSqr();` gives libGTASA's list
-  (TaskThreatResponse.cpp:370-375).
+  (TaskThreatResponse.cpp:348-353).
 
 An unused scalar, or a local whose class has an inline constructor, changed no cl 13 byte in any of these functions,
 PedGroup.cpp's and shopping.cpp's fragile ones included. Two kinds don't land. A no-location DIE that comes before the
@@ -64,7 +64,7 @@ re-read:
   name in both functions. In `CTaskComplexInvestigateDeadPed::ControlSubTask` (697a00) its DIE is on 139, in a block,
   in D1 over [+0x118,+0x148), and `MagnitudeSqr` is inlined on 139 too. Ours and Android's `f2 = 1.0f; ...
   MagnitudeSqr() > f2 * f2` gave it a constant 1.0 range instead. lds23 wrote `const float f2 = vDiff.MagnitudeSqr();
-  if (f2 > 1.0f)`, which gives libGTASA's range (TaskThreatResponse.cpp:273-274). Whether `1.0f` was `1.0f * 1.0f`
+  if (f2 > 1.0f)`, which gives libGTASA's range (TaskThreatResponse.cpp:112-113). Whether `1.0f` was `1.0f * 1.0f`
   can't be told from the rows. `CTaskComplexExtinguishFires::GetNearestFire`'s `f2` (D0 over [+0x6a,+0x78)) was
   already right (TaskThreatResponse.cpp:514).
 

@@ -10,7 +10,7 @@ come back. 51a740's keys are gHCM and gHandShaker.
 
 **Try:** read the key's site in crU's cwbase output (keys.json, or the log's `at [file, line] (decl)`) before paying
 for a move across it. pay12 (#3786) found gHCM's number came from `extern CHeliCamSettings gHCM[1];` (Camera.cpp:1427,
-added in #1278 and right after the class since #2997), not from the definition (now Camera.cpp:7513, the DWARF's
+added in #1278 and right after the class since #2997), not from the definition (now Camera.cpp:7507, the DWARF's
 17637). The moved definitions passed over that extern, so it took its number after them. Android declares no extern gHCM, and nothing reads gHCM above its
 definition, so the extern only gave the key its number early. A declaration with no backing is a count lever like a
 pad, and removing it is a fix, not a payment. With it gone, gHCM takes its number at its definition, below the moved
@@ -28,7 +28,7 @@ over from #3774's reorder), PedGroup.cpp's two, train.cpp's `mod_Buoyancy`, Init
 about 16 in units with no fragile function, all with the same bytes. Two costs came out of it:
 
 - **a function redeclared in a .cpp costs again, 1 plus 1 per parameter, though a header declared it first.**
-  Init_overlay.cpp's `int RsRwInitialize(void *param);` (skeleton.h:182 declares it) was 2 symbols: its removal moved
+  Init_overlay.cpp's `int RsRwInitialize(void *param);` (skeleton.h:188 declares it) was 2 symbols: its removal moved
   5bd830's map by exactly 2 on e0e176ca8 (room -31..+3 to -31..+5), so the count is per declaration, not per name, as
   [11-20-0038](2026-11-20-0038-parameter-names-cost-no-symbols-and-what-a-function-bodys-statements-cost.md) has it;
 - **a variable's extern ahead of its definition gives the variable its number there.** With Camera.cpp's 33 removed,

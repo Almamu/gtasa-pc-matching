@@ -4,8 +4,8 @@
 rows, against the late-temp origin hook (#2579), libGTASA's rows (line-diff), the ftol negation (#2585) and the VC6
 models (#2555, #2558). Skipped: #2344 (tvapply's claim), count-only and pad tags, and the agents' held functions.
 
-- **Camera.cpp:12910** (`CCamera::Process`, 52b730): Android's `(int32)(blur_delta * 255.0f) + 25` in place of   `25 -
-  (int32)(blur_delta * -255.0f)`, #2585's form. Every matched function in Camera.cpp still matches.
+- **Camera.cpp:12910 (at 58fbe2520)** (`CCamera::Process`, 52b730): Android's `(int32)(blur_delta * 255.0f) + 25` in
+  place of   `25 - (int32)(blur_delta * -255.0f)`, #2585's form. Every matched function in Camera.cpp still matches.
 - **#2206** `CBrightLights::Render` (7241c0): the tvorigin log shows the big light's Up/Side member pointers are late
   temporaries made by the loop optimiser after the whole function's value numbering, ranked by number mod 4, and the
   Angle local moved them by one. Of 42 single brackets on Android's text most moved them as well but flipped the small

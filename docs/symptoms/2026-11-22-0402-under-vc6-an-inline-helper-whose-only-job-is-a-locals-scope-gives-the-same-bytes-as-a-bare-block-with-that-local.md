@@ -2,11 +2,12 @@
 
 Family: calls
 
-**Symptom:** a RenderWare draft matches only through a `static __inline` helper that no SDK header or object backs,
-and the helper does nothing a macro or the caller couldn't: it takes a pointer, copies it into a local, and steps that
-local. `_rpD3D9SkinVertexShaderMatrixUpdate`'s `sub_7c78a0_inline` (skind3d9.c:90-107, FAKEMATCH #2547) writes a
-transposed bone matrix through its own `RwReal *constant`. It's called three times (skind3d9.c:145, 158, 170). The
-helper's pointer is what gives VC6 the original's +28h bias and its ascending stores (the notes at skind3d9.c:70-86).
+**Symptom:** a RenderWare draft matches only through a `static __inline` helper that no SDK header or object backs, and
+the helper does nothing a macro or the caller couldn't: it takes a pointer, copies it into a local, and steps that
+local. `_rpD3D9SkinVertexShaderMatrixUpdate`'s `sub_7c78a0_inline` (skind3d9.c:90-107 (at e0e176ca8), FAKEMATCH #2547)
+writes a transposed bone matrix through its own `RwReal *constant`. It's called three times (skind3d9.c:145, 158, 170
+(at e0e176ca8)). The helper's pointer is what gives VC6 the original's +28h bias and its ascending stores (the notes at
+skind3d9.c:70-86 (at e0e176ca8)).
 
 **Try:** write the helper's body at each call site inside a bare block that declares the local, before taking the
 helper's inlining as the lever:

@@ -17,11 +17,11 @@ gives no inversion to settle it.
   exactly `+ Gang, 0); C`, so it's `GetNumPedsInGroup(POPCYCLE_TYPEGROUPS + Gang, 0)` (gangwars.cpp:411).
   `CEventAttractor::AffectsPed` (4af4b0) loads `m_pEffect` at 4689:20 and `m_type` at :38 and branches at the `&&`,
   :45, which leaves no room for `== QT_SHELTER` after the member: `QT_SHELTER == m_pEffect->attr.q.m_type &&`
-  (Events.cpp:1527).
+  (Events.cpp:2773).
 - **Sister lines with different right operands.** When one L gives offsets that equal len(R) - len(L) for two
   different R's the DWARF names, one spelling of L can't explain both. `CTrailer::ProcessControl` (6ced20) has +9 and
   +14 for `TRAILER_SUPPORT_EXTENSION_RATE` and `TRAILER_SUPPORT_WAIT_EXTENSION_RATE` (both DW_AT_const_value names), so
-  the constant comes first (Trailer.cpp:92, 96). A row pattern identical to three sister statements counts the same:
+  the constant comes first (Trailer.cpp:82, 86). A row pattern identical to three sister statements counts the same:
   `CQuaternion::Set`'s last line now reads `- sz * sxcy` like the three above it (Quaternion.cpp:149-152).
 - **A large constant offset is the line's structure.** `CMatrix::RotateX` (59b1e0) fit at +28 on every line, and +28
   is `tmp[0] = ca * yx - sa * zx; `: the original wrote two statements per line (402-405). The second statement's

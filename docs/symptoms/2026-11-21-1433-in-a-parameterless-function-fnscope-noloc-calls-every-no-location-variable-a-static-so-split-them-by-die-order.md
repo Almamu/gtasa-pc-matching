@@ -27,14 +27,14 @@ from locals. Read that way:
 
 - **nol3 (#3703) added 32 plain locals in 21 functions**, all byte-neutral in 18 non-fragile files. Among them
   are CStreaming::DeleteAllRwObjects' `nLeft`..`nTop`, CPools::CheckBuildingAtomics' `pool`, `pEntity` and `i`
-  (Pools.cpp:205-208, with Android's `GetBuildingPool()` initialiser), CPopCycle::Update's `pPlayer`, the Birds',
+  (Pools.cpp:193-196, with Android's `GetBuildingPool()` initialiser), CPopCycle::Update's `pPlayer`, the Birds',
   CCTV's and CCheckpoints::Render's locals, and the scripts' Save/Load temporaries. All but one are unused. The used
   one is DoGameSpecificStuffAfterSucessLoad's `bool bSwitchOff = CGangWars::bGangWarsActive;`
-  (GenericGameStorage.cpp:213): libGTASA's row 356:20 is the initialiser's column after `\tbool bSwitchOff = `.
+  (GenericGameStorage.cpp:208): libGTASA's row 356:20 is the initialiser's column after `\tbool bSwitchOff = `.
 - **nol4 (#3706) made two statics from DIE order:**
-  - CGarages::PlayerArrestedOrDied's unused `GarageToBeTidied` (garages.cpp:1484): DIE 4959, no location, listed
+  - CGarages::PlayerArrestedOrDied's unused `GarageToBeTidied` (garages.cpp:2530): DIE 4959, no location, listed
     before `Index` (4958, `const_value` 0). Android has it as a plain local, and the DWARF overrules that.
-  - CWaterLevel::HandleBeachToysStuff's `static bool bIsFirstBall;` (WaterLevel.cpp:1731): DIE 6022. Its DIE and
+  - CWaterLevel::HandleBeachToysStuff's `static bool bIsFirstBall;` (WaterLevel.cpp:3184): DIE 6022. Its DIE and
     `prevBeachBallCreatedPos`'s (6023) come before `PlayerPos`'s, which is declared earlier (6015).
 
   Both cost nothing: an unused static with no initialiser emits no symbol, and the objects and data were unchanged.
@@ -46,9 +46,9 @@ from locals. Read that way:
   static by DIE order. But PC keeps it in a register and a stack slot for `FindPlayerCentreOfWorld(...)`, and a static
   would add `.bss` loads and stores, so the static is mobile's and ours stays plain. The jet pack's `offset` and the
   swim's `fxMults` were read as the same case, but they aren't (rvn, #3713). The function-level `DW_OP_addr` static
-  is the one ours already declares static (TaskJumpFall.cpp:3435's nozzle `offset`, 4226; TaskPlayer.cpp:344's
-  bubbles `fxMults`, 2985), and the other copies, the ones PC builds on the stack (TaskJumpFall.cpp:3410, 3423;
-  TaskPlayer.cpp:259), are block locals in the DWARF too. Before you call a function-level static mobile's, look for a
+  is the one ours already declares static (TaskJumpFall.cpp:3483's nozzle `offset`, 4226; TaskPlayer.cpp:2272's
+  bubbles `fxMults`, 2985), and the other copies, the ones PC builds on the stack (TaskJumpFall.cpp:3458, 3471;
+  TaskPlayer.cpp:2187), are block locals in the DWARF too. Before you call a function-level static mobile's, look for a
   same-named variable in the function's lexical blocks (`fm/nol4/blockvars.json`).
 
 For functions with parameters `fnscope_noloc` is right. nol4 checked all 479 `DW_OP_addr` statics in libGTASA, and
@@ -61,6 +61,6 @@ nol4's resolves them; without that, HandleBeachToysStuff's inversion doesn't sho
 
 **Order checks read `decl_line`, not DIE order (dwl, #3788).** Within one scope the groups above put located locals
 ahead of no-location ones, so a check of our declaration order against the DIEs' order reports inversions that aren't
-there. `CPatrolRoute::Reverse` (Route.h:152-167) declares `a` then `b` in its loop body, and libGTASA's block lists
+there. `CPatrolRoute::Reverse` (Route.h:161-176) declares `a` then `b` in its loop body, and libGTASA's block lists
 `b` (Route.h:324, a stack location) before `a` (320, no location). dwl's compare.py sorts each scope's variables by
 `DW_AT_decl_line` before comparing order, and only DIE order splits statics from locals, as above.

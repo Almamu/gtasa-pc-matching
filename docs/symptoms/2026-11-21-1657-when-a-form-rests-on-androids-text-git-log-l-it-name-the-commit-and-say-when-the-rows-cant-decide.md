@@ -9,7 +9,7 @@ be a later Android commit's reading, not its import's.
 
 **Try:** run `git log -L '/<function>/,+N:<file>'` in `../gtasa-android` over the lines you took, and cite the commit
 that wrote them. Where the rows can't tell your form from another one, say that in the note too, and name the text
-you followed. aud17 (#3717) did this for nol5's (#3714) CQuadTreeNode::FindSector (QuadTree.cpp:148-153). Android's
+you followed. aud17 (#3717) did this for nol5's (#3714) CQuadTreeNode::FindSector (QuadTree.cpp:204-209). Android's
 first import (#125) had an unused `Int32 ChildIndex;` and `return -1;`. Its arm64 rows pass (#2012, commit 7a79b2d,
 which isn't a PC-forms wave) changed that to `Int32 ChildIndex = -1;` and `return ChildIndex;`. The DWARF backs the
 initialiser (const -1 at 311, after `bTop`), but not the return. libGTASA's `moveq r0,#-1` is on the test's row
@@ -23,7 +23,7 @@ initialiser (const -1 at 311, after `bTop`), but not the return. libGTASA's `mov
 ```
 
 The same check found that ProcessLightsForEntity's `DotProduct(TheCamera.GetPosition() - Pos, DirR)`
-(Coronas.cpp:1131) and its `Int32 F` (Coronas.cpp:1153) come from Android's import (#364), and nol3's
+(Coronas.cpp:1134) and its `Int32 F` (Coronas.cpp:1156) come from Android's import (#364), and nol3's
 RenderTheScriptDebugLines `Int16 C` (#3703, checked by aud16) from #469. Neither came from a PC-forms wave, so neither
 was a PC reading carried over. A form that rests on a later commit is still Android's text, but the commit tells a
 reviewer how much the form is worth: whether it is the import's, another pass that read the same rows, or a PC-forms

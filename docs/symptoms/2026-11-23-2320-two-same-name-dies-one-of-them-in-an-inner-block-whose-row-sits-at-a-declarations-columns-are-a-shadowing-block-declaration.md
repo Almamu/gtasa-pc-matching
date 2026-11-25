@@ -29,9 +29,9 @@ local of its own first. flt (#3982) landed two, splicing the exact landed text (
   no `pedType`.
 - `CTaskComplexGoToCarDoorAndStandStill::ControlSubTask` (64a820) has three `vDiff` DIEs. One is 396, at function
   scope on `vNewTarget`'s line, with no location (`vNewTarget` 396 has ranges). One is 437, in a block, which is our
-  block's `CVector vDiff = m_vTarget - vNewTarget;` (TaskCarAccessories.cpp:324). The third is 566, in the
+  block's `CVector vDiff = m_vTarget - vNewTarget;` (TaskCarAccessories.cpp:325). The third is 566, in the
   GO_TO_POINT else arm, where mobile computes a difference that PC's arm doesn't, so it was left. Android has `CVector
   vNewTarget, vDiff;` from its own drafting (b7fa1ca, #700), not a PC-forms wave. Here ours had the inner declaration
   and lacked the outer one. The splice gives the function-scope DIE on `vNewTarget`'s line, so the function's
-  declaration is now `CVector vNewTarget, vDiff;` (TaskCarAccessories.cpp:298).
+  declaration is now `CVector vNewTarget, vDiff;` (TaskCarAccessories.cpp:299).
   CVector's inline constructor costs cl 13 nothing.

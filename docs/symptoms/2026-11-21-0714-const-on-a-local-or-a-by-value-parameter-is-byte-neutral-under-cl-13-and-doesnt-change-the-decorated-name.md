@@ -49,8 +49,8 @@ The earlier passes had compared names only (rsw3), or reached only functions who
 functions in 8 files were left (16 signatures, with SetBassEQ's declaration), and all of them landed with the same
 bytes:
 - top-level `const` removed where the DWARF has none: six `CEvent*` constructors (CEventGunShot's `bSilent`,
-  CEventKnockOffBike's four, ...; Events.cpp:650, 2473) and `CTaskComplexWalkRoundCar`'s `bGoingForDoor`
-  (TaskCollisionResponse.cpp:836, where Android has `const` and the DWARF doesn't). The DWARF's `const` on the other
+  CEventKnockOffBike's four, ...; Events.cpp:602, 2970) and `CTaskComplexWalkRoundCar`'s `bGoingForDoor`
+  (TaskCollisionResponse.cpp:521, where Android has `const` and the DWARF doesn't). The DWARF's `const` on the other
   parameters of those constructors stays;
 - typedef respellings, which are free on parameters too, as they are on locals: `ClumpCollisionStreamRead`'s
   `RwInt32` (CollisionPlugin.cpp:56), `DisplayScriptStatUpdateMessage`'s `bool8` for `UInt8`, `FightHitCar`'s
@@ -94,7 +94,7 @@ are assigned in a switch.
 
 loc left two DWARF `const` locals that need the declaration merged with its value: GetGroup's `k` and InitSkinned's
 `numBones`. lds11 (#3787) landed both with the same bytes, as `const int k(CMaths::Pow(2.0f, compressedIndex));`
-(VehicleAnimGroupData.cpp:93) and `const int32 numBones = RpSkinGetNumBones(pSkin);` (RpAnimBlendClump.cpp:156).
+(VehicleAnimGroupData.cpp:93) and `const int32 numBones = RpSkinGetNumBones(pSkin);` (RpAnimBlendClump.cpp:143).
 The rows' columns pick the spelling
 ([11-22-0207](2026-11-22-0207-a-calls-row-column-is-the-callees-first-character-a-static-calls-class-qualifier-and-a-member-calls-member-name.md)).
 Header declarations had no sweep of their own until hdd's below. prm compared definitions, and aud20 (#3780) fixed only the

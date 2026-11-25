@@ -29,7 +29,7 @@ the evidence is ambiguous and dcl left the text alone.
 
 **It pairs a local with no location too (nol9, #3830).** A DWARF local with no location and no row on its line
 looks like nothing backs it. If an inlined call's `DW_AT_call_line` is the local's `decl_line`, that call was its
-initialiser, and the declaration is backed as `T x = call();`. `FindUpgradeCB` (6d3370, Vehicle.cpp:938) has
+initialiser, and the declaration is backed as `T x = call();`. `FindUpgradeCB` (6d3370, Vehicle.cpp:4957) has
 `upgrade` (7983) with no location, and `CAtomicModelInfo::GetUpgradeId` is inlined under the same block with call line
 7983. The if's row is 7985:14. nol9 added `int32 upgrade = pUpgradeInfo->GetUpgradeId();`, same bytes. Most of the
 other 100 no-location items nol9 read (nol6's list, without the fragile units) had neither a row nor a call line at
@@ -43,12 +43,12 @@ the call-line rule over 9,147 matched functions and moved 24 declarations onto t
 a local's decl_line, the original wrote `T x = f();`. cl 13 gives the same bytes for that as for our `T x; ... x =
 f();`, even where the declaration moves below a statement or past an early return. All 24 of icl's moves kept the
 bytes. In `CRunningScript::ShutdownThisScript` (465aa0) `pPed` and `pObject` went below `pLocalVariable`'s statement
-(DWARF 3669/3688, script.cpp:1653/1666). `CTaskSimpleClimb::CreateColModel` (67a890) declares `pColData` after `AllocateData` (3401, TaskJumpFall.cpp:2779), and
-`CTrain::ProcessControl` (6f86a0) declares `fBuoyancyFraction`/`fPow` after the flag store (1478/1479, train.cpp:2118-2119). Others are
-`const char *pName = strrchr(pFilename, '\\');` (IplStore.cpp:503/524, decl 708/733) and `int32 level =
-CTheZones::GetLevelPlayerIsIn();` (streaming.cpp:2936/2964, 5399/5432). lds14 (#3845) then used
+(DWARF 3669/3688, script.cpp:1671/1684). `CTaskSimpleClimb::CreateColModel` (67a890) declares `pColData` after `AllocateData` (3401, TaskJumpFall.cpp:2834), and
+`CTrain::ProcessControl` (6f86a0) declares `fBuoyancyFraction`/`fPow` after the flag store (1478/1479, train.cpp:2121-2122). Others are
+`const char *pName = strrchr(pFilename, '\\');` (IplStore.cpp:506/527, decl 708/733) and `int32 level =
+CTheZones::GetLevelPlayerIsIn();` (streaming.cpp:2909/2940, 5399/5432). lds14 (#3845) then used
 `p_newStuntJump`'s decl_line (445), which is CPool::New's call line, to land `CStuntJump *p_newStuntJump =
-mp_poolStuntJumps->New();` after a separate pool test in `CStuntJumpManager::AddOne` (49cb40, stuntjump.cpp:264-267).
+mp_poolStuntJumps->New();` after a separate pool test in `CStuntJumpManager::AddOne` (49cb40, stuntjump.cpp:239-242).
 icl's comparison tool, and the other kinds of mismatch it finds, are in
 [11-22-2235](2026-11-22-2235-libgtasas-inlined-call-lines-place-statements-line-diff-cant-and-icls-kit-compares-them-for-every-function.md).
 

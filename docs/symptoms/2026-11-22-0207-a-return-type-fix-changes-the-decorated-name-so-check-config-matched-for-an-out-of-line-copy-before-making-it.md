@@ -5,7 +5,7 @@ Family: tools
 **Symptom:** libGTASA's DWARF and Android's text give a member function another return type than ours, a pointer for
 our reference, say. cl gives every caller the same code, but `build.py` stops with "cl drops a static function nothing
 here calls". The exe has an out-of-line copy of the function, matched under the old decorated name, and the new return
-type changes that name. `CPedIntelligence::GetTaskManager` returns `CTaskManager &` here (PedIntelligence.h:923), while
+type changes that name. `CPedIntelligence::GetTaskManager` returns `CTaskManager &` here (PedIntelligence.h:929), while
 the DWARF has `CTaskManager *` (PedIntelligence.h:1317) and so does Android. Its copy at 421040 is the matched row
 `?GetTaskManager@CPedIntelligence@@QAEAAVCTaskManager@@XZ` (config/matched/Game/Control/carctrl.csv:58).
 

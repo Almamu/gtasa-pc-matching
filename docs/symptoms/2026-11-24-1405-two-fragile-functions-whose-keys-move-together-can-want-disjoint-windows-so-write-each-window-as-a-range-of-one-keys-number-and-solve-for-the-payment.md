@@ -46,7 +46,7 @@ So when two windows can't both hold, a top-of-file payment can't help, as it mov
 *between* the two keys' declarations separates them. On main 21cc504d0 both of Camera's edges were tight: gHCM at 19,
 the top of 51a740's 7..19, and persistantLampPostPosBirdy equal to gHandShaker (43). So xpr (#4086) found no room
 for any new symbol in a header Camera.cpp reads (Globals.h in place of Camera.cpp's one extern is +1, and 51a740
-differs) and tagged 49 such copies `FAKEMATCH (#4061)` (e.g. Camera.cpp:425-427). xpr also found that an `extern` in
+differs) and tagged 49 such copies `FAKEMATCH (#4061)` (e.g. Camera.cpp:425-428). xpr also found that an `extern` in
 a home header, for a global the unit defines itself, leaves the keys after the definition alone (the extern and the
 definition together cost one symbol, as the definition did) but moves each key between the two by one: Camera.h's
 externs moved gHandShaker +6 and gHCM 0. To read the keys, run `il-dump.py

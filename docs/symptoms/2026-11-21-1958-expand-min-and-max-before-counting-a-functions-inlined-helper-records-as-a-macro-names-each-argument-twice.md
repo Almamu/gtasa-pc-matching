@@ -12,14 +12,14 @@ float fMaxDist = MAX(colModel.GetBoundBox().m_vecMin.Magnitude(), colModel.GetBo
 ```
 
 **Try:** expand our `MIN`/`MAX`/`ABS` macros before counting (mth, #3730, `fm/mth/bin/expand.py`). `MAX(a, b)` is
-`(((a) > (b)) ? (a) : (b))` (Maths.h:15), so each call in an argument is written twice, and clang keeps a record for
+`(((a) > (b)) ? (a) : (b))` (Maths.h:21), so each call in an argument is written twice, and clang keeps a record for
 more than one copy. Expanded, the count fits, and the four functions stay as they are (Automobile.cpp:3238,
 Bike.cpp:365, MonsterTruck.cpp:156, Trailer.cpp:416). Expanding first also took the macro double counts out of set's
 accessor sweep (#3742: the cheat and pickups `GetWantedLevel`, Sunbathe's `GetTimeLeft`). After that, a gap that's left
 is a real lead: mth found GrabPhone's 2D sum
 ([11-21-1958](2026-11-21-1958-a-sqrt-record-with-no-magnitude-record-and-no-row-for-z-is-a-2d-sum-written-out.md)),
 `CGeneral::GetRandomNumberInRange(0.0f, 1.0f)` in `DamageCarBonnet` (653cf0, inlined at 1029;
-TaskCollisionResponse.cpp:780) and the DWARF's `CVector n` with FromMultiply and `+=` in `AddNormalToMoveDir`
+TaskCollisionResponse.cpp:461) and the DWARF's `CVector n` with FromMultiply and `+=` in `AddNormalToMoveDir`
 (654c30, 1835-1838), all the same bytes.
 
 Records are only a lower bound the other way
@@ -28,5 +28,5 @@ and a record for `CMaths::Min`/`Max` where ours has the macro isn't always a cha
 Process_FollowCar_SA (5245b0, three sites) and Process_FollowPed_SA (522d40, five) inline CMaths::Min/Max, but the
 CMaths form changes how the code before the clamp is scheduled (5245b0 0x11 bytes shorter at 4328; at 3500 it also
 moves 5245b0, `Process` and `CamControl`), and the caps are tests in PC where libGTASA has `Max(Min(...))`. They
-stay as they were, with RV notes (Camera.cpp:10462-10468, 12692-12714). GetBeatInfo (4d8fa0) clamps an int where
-libGTASA's CMaths::Max (1364) is Android's float form (AEAudioHardwarePC.cpp:554).
+stay as they were, with RV notes (Camera.cpp:11008-11014, 10922-10944). GetBeatInfo (4d8fa0) clamps an int where
+libGTASA's CMaths::Max (1364) is Android's float form (AEAudioHardwarePC.cpp:535).

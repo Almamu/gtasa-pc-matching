@@ -47,7 +47,7 @@ Skip these:
 Check the role even when the four checks above agree, and read it from the DWARF, not Android's text: a located DIE's
 register range names a local's role, which beats Android's text. dpos (#3925) doubted ren's
 `CAEAudioHardware::AllocateChannels` (5b9340) pairing, `ChannelsInUse` to libGTASA's `ChannelsAllocated` (DWARF 298,
-AudioEngineInit_overlay.cpp:41), because in Android's mobile body that local is `int ChannelsAllocated = -1;`, the
+AudioEngineInit_overlay.cpp:51), because in Android's mobile body that local is `int ChannelsAllocated = -1;`, the
 function's return value. dpos2 (#3929) resolved it: the DIE's location list puts `ChannelsAllocated` in R2 over
 [46cf4c,46cf56) and [46cf60,46cf66), and R2 is what row 307:27's `ldrh r2, [r3, #76]!` (46cf48) loads, the slot's
 element, which is our local's role. The DWARF has no constant range for a `-1`, so that initialiser is Android's own
@@ -65,7 +65,7 @@ quatStart.x + fAlpha * quatEnd.x;` at depth 2 exactly, and the swapped names put
 Check the columns at every use row, not only one candidate's declaration.
 
 ren also put `CPad::EditCodesForControls`' `Int32 Key;` after `*pRwKeyCode = rsNULL;`. The DIE is on 4461 and the
-store's row is 4462:13, so aud32 moved the declaration ahead of the store (Pad.cpp:1807).
+store's row is 4462:13, so aud32 moved the declaration ahead of the store (Pad.cpp:1803).
 
 The same check caught one of our own pairs. In `CTaskComplexFollowLeaderInFormation::ControlSubTask` (696940), `d2`
 (336) is D2 over [54519e,5451ca), which holds what row 336:59's `vmul.f32 s4, s4, s4` computes, the bound radius

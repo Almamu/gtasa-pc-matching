@@ -93,5 +93,5 @@ same with `m_endTime = -1;` (whole file 0 failed; a T note naming it), but not f
 
 - The const-DIE sites loc's sweep left out because Android's text shares them (#3489's body says it skipped those)
   are worth an r15c pass with two-step forms like CheckForThreshold's.
-- player.cpp:406 (#2515): Android's nested test matches the function, but the copies inlined later in player.cpp
-  grow; untried here.
+- player.cpp:406 (at 8fc5426d7) (#2515): Android's nested test matches the function, but the copies inlined later in
+  player.cpp grow; untried here.

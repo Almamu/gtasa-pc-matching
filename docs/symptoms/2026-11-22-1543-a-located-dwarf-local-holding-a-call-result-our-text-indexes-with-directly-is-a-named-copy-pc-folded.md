@@ -29,14 +29,14 @@ declares and uses at most three times, outside the count-fragile units and mobil
 local only when whole-file try-func was identical and libGTASA backed it: the located DIE at that line and scope, plus a
 row at the declaration line or a use row whose columns fit the name. 20 landed in 17 functions, all the same bytes. A
 named copy of a call's result or a load folds away under cl 13, in tiny functions (`void *mem =
-CPools::GetEventPool().New(); return mem;`, Events.cpp:4040-4041, DWARF 73, `return mem;` on its own row 74:2;
-HasRecordingFileBeenLoaded's `Index`, record.cpp:370-371, whose `!=` is at row 1298:47) and in a big one
+CPools::GetEventPool().New(); return mem;`, Events.cpp:114-115, DWARF 73, `return mem;` on its own row 74:2;
+HasRecordingFileBeenLoaded's `Index`, record.cpp:596-597, whose `!=` is at row 1298:47) and in a big one
 (DoPathSearch's four, iRegionIndex, pNodeAddress, iNeighbourIndex and pLinkAddress, DWARF 1841-1861). Three kinds of
 backed declaration changed the bytes, at every position the DWARF scope allows, and were tagged `FAKEMATCH (#3818)`:
 
 - **a float copy takes a stack slot.** CEntity::SetupLighting's `float LightMult` (553dc0, DWARF 1028, rows 1028:24 and
   1029:3) is 56 bytes off from +0 with `push ecx` for the slot, also written as a declaration then an assignment
-  (Renderer.cpp:660, the tag; the declaration is at :680);
+  (Renderer.cpp:660 (at 739c0a5c1), the tag; the declaration is at :680);
 - **a ternary written as Android's `if` block** is other code: EnsureIplsAreInMemory's `pPlayer` (4053f0, DWARF 1026,
   rows 1026:21, 1027:5, 1028:14) with `if (pPlayer) { ... }` is 177 bytes off from +c (IplStore.cpp:753), and
   GetObjectsInFrustum's `pFrame` (554c60, DWARF 2621) with `if (pMatrix == NULL) { ... }` is 378 bytes off from +37
@@ -44,7 +44,7 @@ backed declaration changed the bytes, at every position the DWARF scope allows, 
 - **two float operands of one compare as named copies:** CTaskComplexDiveFromAttachedEntityAndGetUp::
   CreateFirstSubTask's `const float fDistLeft = ABS(...)` and `fDistRight` (657820, DWARF 2686/2687, the if's row
   2688:11) are 151 bytes off from +1a, where ours compares the two `CMaths::Abs` calls directly
-  (TaskCollisionResponse.cpp:1719).
+  (TaskCollisionResponse.cpp:1746).
 
 The opposite case is a DWARF local with no location: DoPathSearch's `CandidateLink` (1714) has none. Android's form
 without it is 522 bytes off from +1d8, so our copy stays, tagged (pathfind.cpp:2302). A missing location doesn't
@@ -61,7 +61,7 @@ inlined call whose call line is that line
 ([11-20-0710](2026-11-20-0710-an-inlined-calls-call-line-places-an-assignment-and-locals-on-one-declaration-line-are-one-declaration.md)),
 and whole-file try-func identical. It added four, same bytes: `CVehicle::Render`'s `pModelInfo` (6d0e60, DWARF 880,
 row 880:79; Android declares it ahead of mobile's FX-quality test, and PC's RemapDirt reads the same value),
-FindUpgradeCB's `upgrade`, GetSpareHasslePosId's `testBits`/`res` (Vehicle.cpp:1848-1849, rows 8470:21; `res` has no
+FindUpgradeCB's `upgrade`, GetSpareHasslePosId's `testBits`/`res` (Vehicle.cpp:5271-5272, rows 8470:21; `res` has no
 location, folded into `if (!res)`), and SetEnvMapCoeffCB's `(RwReal)coeff / 1000.0f` (VehicleModelInfo.cpp:1758, row
 2697:58/64; without the cast `coeff` would be at 50, and aud25 notes `(float) coeff` fits as well). Three more changed
 the bytes and were tagged `FAKEMATCH (#3818)`:

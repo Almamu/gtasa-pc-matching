@@ -49,11 +49,11 @@ columns. The sweep added four rules to aud33's:
 - **A pair 7 or 8 apart can be chance, so require the compare at the keyword.** In
   `CTaskComplexExtinguishFires::CreateNextSubTask` (698110), row 570 has the compare at :7 and `m_pFire`'s load at :14.
   That is 7 apart, but three tabs in, `if(pFire==m_pFire)` puts the condition's start at 7 and `m_pFire` at 14, and a
-  switch would put its compare at :4. Ours stays an `if` (TaskThreatResponse.cpp:410).
+  switch would put its compare at :4. Ours stays an `if` (TaskThreatResponse.cpp:448).
 
 The rule works the other way too. `CTaskComplexInWater::CreateNextSubTask` (635110) has the `m_pSubTask` load and the
 `cmp.w` together on 6248:5, which is `if(` one tab in. `GetTaskType` is at :17, and `pTaskSwim`'s declaration is two
-lines down (6250:51). A splice of Android's switch gives :2, :10 and :22, so it became an `if` (TaskBasic.cpp:2899). A
+lines down (6250:51). A splice of Android's switch gives :2, :10 and :22, so it became an `if` (TaskBasic.cpp:2924). A
 load at the keyword can't be read the same way. In 70 of the scanner's `switch` hits it came from a jump table, whose
 `ldr` also sits at the keyword. The leads swi didn't land are in `~/.cache/gtasa-pc/fm/swi-result.txt`. Among them are
 two-value tests at a keyword (`CObject::Explode`'s `orr; cmp; bne` on 1893:2, a two-case switch), `!=` tests at a
@@ -65,7 +65,7 @@ splicing each candidate with the exact text it then landed. When an `||` or `&&`
 `if`'s own column, clang folds the two tests into one compare and gives it the operator's column. The `if(` line above
 then has no row of its own. `CObject::Explode` (5a1340) has `orr r0, r0, #0x2; cmp r0, #0xca; bne` on 1893:2, the `||`.
 A switch splice also gives :2, but libGTASA's `else if(` on 1899:10, at depth 1 six lines down, leaves no room for one.
-Android's one-line `if` gives :53. `if (... \n|| ...)` gives 1893:2 and every other row exactly (Object.cpp:1008-1011).
+Android's one-line `if` gives :53. `if (... \n|| ...)` gives 1893:2 and every other row exactly (Object.cpp:1176-1179).
 `CPhysical::PositionAttachedEntity` (546ff0) is the same: `movw; cmp; it ne; cmpne.w` on 5810:3, where the one-line `if`
 gives :49 (Physical.cpp:1939-1940). So a compare at the keyword's column is a switch only if the line above has code of
 its own, or if the body's depth or the else layout rules out an `if`. Both sites stay `if`s and only their layout
@@ -90,12 +90,12 @@ Six tests became switches, all with the same bytes. In each, the case body is a 
   the bodies are on 1634:8 and 3230:8. :52 is 42 columns right of :10, the length of
   `CAEPedSpeechAudioEntity::s_PedSpeechSlots[`. So an operand column far to the right of the obvious text can be a
   class qualifier. Both are now `switch (CAEPedSpeechAudioEntity::s_PedSpeechSlots[m_PedSpeechSlotID].GetInUse())`
-  (AEPedSpeechAudioEntity.cpp:938, 2226). The pedless one's `if (m_bPlayingSpeech) { ... }` also became `if
+  (AEPedSpeechAudioEntity.cpp:731, 1314). The pedless one's `if (m_bPlayingSpeech) { ... }` also became `if
   (!m_bPlayingSpeech) return;`, as the ped one's is. libGTASA has the `!` and the member on 3205:6/:7, and everything
-  after it at depth 1 (3237:2, 3239:19, 3240:20) (AEPedSpeechAudioEntity.cpp:2223).
+  after it at depth 1 (3237:2, 3239:19, 3240:20) (AEPedSpeechAudioEntity.cpp:1311).
 - `CCarCtrl::GenerateOneRandomCar` (430050), both `CarRating != CARRATING_COPS` tests: 1165:7/:15 and 1525:7/:15,
   with the cops bodies three lines down (1168, 1528). Both are now `switch (CarRating)` with COPS, POLICEBOAT and
-  `default:` (carctrl.cpp:6611, 6974). The function is count-fragile, but a body change adds no symbols, and crX's
+  `default:` (carctrl.cpp:828, 1191). The function is count-fragile, but a body change adds no symbols, and crX's
   cwprobe kept it at 0.
 
 The three-lines-down body row held at every landed site. One check went the other way.

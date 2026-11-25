@@ -12,7 +12,7 @@ text: libGTASA kept the arm's, and r15c on our text keeps the second's.
 that the rows can't place it. lds10 (#3769) did this in `CVisibilityPlugins::RenderWeaponPedsForPC` (732f30). The
 arm's test is at 566 (`||` at :13, `m_pWeaponClump` at :23). Its `GetPrevious` inline is at 568, inside the loop body's
 block. SetupLighting (572:9) and ResetGunFlashAlpha (622:9) are at the body's depth. So the body starts with an
-early-out (VisibilityPlugins.cpp:232-236), and the splice gives libGTASA's 508 bytes:
+early-out (VisibilityPlugins.cpp:233-237), and the splice gives libGTASA's 508 bytes:
 
 ```cpp
         if (!pPed || !pPed->m_pWeaponClump)

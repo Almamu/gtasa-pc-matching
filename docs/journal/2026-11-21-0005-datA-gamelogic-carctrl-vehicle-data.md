@@ -32,8 +32,8 @@ was.
 **carctrl.cpp.** Android's definitions (its carctrl.cpp:79-107): the file's plain globals last defined first
 (`bSequenceOtherWay` at 969070 to `apCarsToKeep` at 969084), then `gpTestCar`, `gpPhysicsCar` and the CCarCtrl statics
 in definition order (96908c-9690cf), which needs a zero initialiser on each (class K), then the header constants
-(9690d0-9690e7). New: Android's `gpTestCar` and `gpPhysicsCar` (libGTASA's carctrl.cpp:84-85), its
-`MiamiViceCycle` and `LastTimeMiamiViceGenerated` (9690c4, 9690c8; carctrl.h:146-147 in the DWARF), unread on PC, and
+(9690d0-9690e7). New: Android's `gpTestCar` and `gpPhysicsCar` (libGTASA's carctrl.cpp:84-85), its `MiamiViceCycle` and
+`LastTimeMiamiViceGenerated` (9690c4, 9690c8; carctrl.h:146-147 (at c63194c7a) in the DWARF), unread on PC, and
 `bCarIsBeingCreated` (9690cc, declared already, defined only in asm). The cheat.cpp items data-map.md gave to carctrl
 (96914f, 96915b, 969176, 96917a) are inside cheat.cpp's `m_aCheatsActive` run, not carctrl's.
 

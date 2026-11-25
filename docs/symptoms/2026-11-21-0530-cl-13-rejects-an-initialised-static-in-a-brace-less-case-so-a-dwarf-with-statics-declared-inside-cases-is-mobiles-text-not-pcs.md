@@ -40,7 +40,7 @@ float CStats::GetFatAndMuscleModifier(eStatModAbilities nAbility)
 splice, braces round each static-holding case put every row on libGTASA's depth column, and the hoisted or unbraced
 forms are one column short
 ([11-21-0240](2026-11-21-0240-a-uniform-plus-1-before-the-code-in-a-case-body-is-the-originals-deeper-case-indent.md)).
-So the statics now sit in braced cases at their DWARF decl_lines, and the RV note above is gone (Stats.cpp:1912-2064).
+So the statics now sit in braced cases at their DWARF decl_lines, and the RV note above is gone (Stats.cpp:1924-2079).
 FIGHT_SPEED's `return fModifier;` stays. The bytes and the `.data` order are the same. The 24 statics' data rows
 were renamed, because each case's braces are a scope of their own: `?1?` became `?L@`, `?O@`, ... `?CL@`
 (config/data/Game/Core/Stats.csv:142-168).

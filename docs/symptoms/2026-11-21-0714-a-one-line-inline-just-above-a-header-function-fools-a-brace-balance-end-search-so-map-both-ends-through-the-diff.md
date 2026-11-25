@@ -26,7 +26,7 @@ What the 54 were (aud15, re-running mkjobs3's header step on 4820e358d from dmp'
   line of CTaskComplexEnterCarAsDriverTimed::Clone (663..663 instead of 663..668) and of
   CTaskComplexEnterCarAsPassengerTimed::Clone (694..694 instead of 694..700).
 - In 51 more, dmp's own start line on its base isn't the function's line either. It's a member or a declaration near
-  it, e.g. CTaskComplexWander::GetTaskType at TaskGoTo.h:472, `uint8 m_bAllNodesBlocked : 1;`. Brace balance then runs
+  it, e.g. CTaskComplexWander::GetTaskType at TaskGoTo.h:477, `uint8 m_bAllNodesBlocked : 1;`. Brace balance then runs
   on to some other block, and mapping both ends gives back dmp's range, which doesn't cover the function.
 - Task.h's `IsSimpleTask` one-liner above `CTaskComplex::MakeAbortable` isn't one of them: MakeAbortable's range is
   56..59 in both job files.

@@ -31,6 +31,6 @@ returned it. libGTASA's DWARF gives `ChildIndex` const -1 (Android's QuadTree.cp
 it a location list (in r0) instead. So the original never assigned it another value: the arms
 return their sectors directly (braced if-returns, which also reproduce every row,
 [11-21-1958](2026-11-21-1958-a-selects-row-and-column-give-the-source-shape-ternary-if-else-braced-or-not-init-then-if-or-switch.md))
-and `Int32 ChildIndex = -1;` is left unused (QuadTree.cpp:121), the same bytes. Read a `const_value` against a local
+and `Int32 ChildIndex = -1;` is left unused (QuadTree.cpp:157), the same bytes. Read a `const_value` against a local
 our text assigns several values as a contradiction only after splicing our form and seeing a location list where
 libGTASA has the constant.

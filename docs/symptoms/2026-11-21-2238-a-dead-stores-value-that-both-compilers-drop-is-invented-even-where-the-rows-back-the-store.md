@@ -12,9 +12,9 @@ table is in
 sel3 took `MCOMMAND_END_SPRINTAWAY` from the lock-on block's sprint test.
 
 **Try:** land the store with its row evidence, and tag the value. aud19 (#3761) checked it. sel3's splices with
-`MCOMMAND_END_RUNAWAY` and with `MCOMMAND_END_QUICK` give the same rows and location list. PC trials with RUNAWAY,
-with `MCOMMAND_IDLE` and with a bare `pPad->GetSprint();` all give 0 failed. The value is backed by nothing, and
-"every invented part stays tagged" (#3418's ruling), so it went under a new issue (TaskPlayer.cpp:1199-1202):
+`MCOMMAND_END_RUNAWAY` and with `MCOMMAND_END_QUICK` give the same rows and location list. PC trials with RUNAWAY, with
+`MCOMMAND_IDLE` and with a bare `pPad->GetSprint();` all give 0 failed. The value is backed by nothing, and "every
+invented part stays tagged" (#3418's ruling), so it went under a new issue (TaskPlayer.cpp:1199-1202 (at cb4eec8ec)):
 
 ```cpp
             // FAKEMATCH (#3759): the stored value is in neither binary (both compilers drop the dead store, and any value

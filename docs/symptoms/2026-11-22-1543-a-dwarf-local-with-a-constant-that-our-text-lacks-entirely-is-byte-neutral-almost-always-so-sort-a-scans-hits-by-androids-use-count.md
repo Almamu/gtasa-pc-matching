@@ -15,11 +15,11 @@ already noted in a comment, 56 statics and 10 count differences; by kind 758 loc
 constant and 21 addresses. nol6 declared 59 unused constant locals in 36 files at their DWARF line and scope, each
 initialised to its constant
 ([11-21-1657](2026-11-21-1657-an-unused-locals-constant-dwarf-location-is-its-initialiser-when-nothing-else-assigns-it.md)),
-and 59 of 60 tries kept the bytes under cl 13 (`TimeForFlash = 1500` at Frontend_PC.cpp:854 and :1443,
-`bDrawFXAsStrips = true` at PostEffects.cpp:1398, `bSimultaneousFire = true` at Vehicle.cpp:3575, ...). The one that
+and 59 of 60 tries kept the bytes under cl 13 (`TimeForFlash = 1500` at Frontend_PC.cpp:838 and :1428,
+`bDrawFXAsStrips = true` at PostEffects.cpp:1639, `bSimultaneousFire = true` at Vehicle.cpp:6064, ...). The one that
 didn't: CWeaponEffects::Render's `float m_fSpread = 1.0f` (DWARF 385) at its else block's start is 10 bytes off from
 +a10, so a declared local can still renumber cl's symbols in a big function. nol6 left a plain note there, which
-rct (#3820) made a FAKEMATCH (#3818) tag: PC's bytes don't exclude the local, so it isn't RV (WeaponEffects.cpp:214).
+rct (#3820) made a FAKEMATCH (#3818) tag: PC's bytes don't exclude the local, so it isn't RV (WeaponEffects.cpp:214 (at fe4814f6f)).
 
 Sort the rest by how often Android's text uses the name before trying any. One that Android uses more than once
 usually means mobile code PC lacks, or a use PC folded away, and needs evidence per site from the rows (nol6 left 86
@@ -45,13 +45,13 @@ leads in `~/.cache/gtasa-pc/fm/nol8-result.txt`. Of the rest, nol8 declared 32 i
 - **with Android's use where the use is shared code:** ModelInfoAccel's `sizeRead`/`sizeWrite` (const 41100) passed as
   the count (ModelInfoAccel.cpp:35-36), DoTailLightEffect's `colG`/`colB` passed to RegisterCorona, and
   CTheScripts::Process's `bBreakOutDueToSingleStep` in Android's `while (pCurrent != NULL &&
-  !bBreakOutDueToSingleStep)` (script.cpp:3975, 3986);
+  !bBreakOutDueToSingleStep)` (script.cpp:3975, 3986 (at 6621b8cec));
 - **DWARF-only** (Android doesn't have them either): UpdateCameraWeaponModes' `CurrentPlayerWeapon`,
   GetMapRegionPlateDesign's `plateDesign` and StartAttractorScriptBrainWithThisName's `loop`.
 
 One moved the bytes: CPickups::DoPickUpEffects' `bool bDoLightEffect` (const 1, DWARF 2147, between Distance and
 bShine) is 8 bytes off from +258 at all six positions tried. A spill slot moves from `[esp+0x10]` to `[esp+0x14]`
-with no store added, so it's tagged `FAKEMATCH (#3818)` (pickups.cpp:593), not RV
+with no store added, so it's tagged `FAKEMATCH (#3818)` (pickups.cpp:593 (at 6621b8cec)), not RV
 ([11-22-1800](2026-11-22-1800-pcs-bytes-rule-a-dwarf-local-out-only-when-cl-13-would-keep-it-at-every-place-its-scope-allows.md)).
 An empty-range list is another trap
 ([11-21-1657](2026-11-21-1657-an-unused-locals-constant-dwarf-location-is-its-initialiser-when-nothing-else-assigns-it.md)).

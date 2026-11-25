@@ -15,7 +15,7 @@ five runs this way, each with the same bytes:
   libGTASA's DWARF). Its eight values are the bytes, and it comes first in the file's `.data`, ahead of
   `MAX_DISTANCE_PED_SHADOWS` (ours at Shadows.cpp:37).
 - **Collision.cpp .data 8a5b0c (4):** libGTASA's `UInt8 Reds[1]`, `Greens[1]` and `Blues[1]`, each `= {255}` (DWARF
-  Collision.cpp:368-370, Android's :68-70), ahead of `gLimitPrecisionOfBinarySearch` (ours at Collision.cpp:70-72).
+  Collision.cpp:368-370, Android's :68-70), ahead of `gLimitPrecisionOfBinarySearch` (ours at Collision.cpp:74-76).
 - **script5.cpp .data 8a61d4 (4):** libGTASA's `UInt16 DbgLineColour = 0xFFFF` (DWARF script5.cpp:5614, Android's
   :43-46). Our script5.cpp already read it, but only through `ScriptDebugLine3D`, which is empty on PC, so the reads
   drop out and the exe keeps only the definition (script5.cpp:39-42). `FF FF` occurs all over the exe, so the
@@ -41,7 +41,7 @@ Android file", and the search found their owners, each placed with the same byte
   `SPRINT_RELEASESUB`, Android's TaskPlayer.cpp:49-55, declared in the header), then `FIGHTER_STICK_BACKWARD_LIMIT` and
   `FIGHTER_STICK_TURNONSPOT_LIMIT` (Android :810-811, DWARF :1015-1016), ahead of the swim statics (TaskPlayer.cpp:43-49,
   124-127).
-- **PedFight.cpp 8d220c:** `gArse1`, `gOldArse` and `gArse2` (Android :34-36; PedFight.cpp:48-50).
+- **PedFight.cpp 8d220c:** `gArse1`, `gOldArse` and `gArse2` (Android :34-36; PedFight.cpp:41-43).
 - **CopPed.cpp 8d1334:** `fShootingRange[4] = {30, 35, 40, 40}` (Android :13, DWARF :64; CopPed.cpp:16).
 - **PC_GrassRenderer.cpp 8d1330:** `static uint16 m_currScanCode = 0xFFFF`, the DWARF's file static (:87), right after
   `m_farDist`, whose row grew from 4 to 8 bytes (PC_GrassRenderer.cpp:16-19).

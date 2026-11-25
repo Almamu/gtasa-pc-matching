@@ -74,7 +74,7 @@ ControllerConfig.cpp (:9) and Init_overlay.cpp (:16). On 72de218b6 pay13 measure
 try-func:
 
 - CMenuManager's `_pad9c` as `gpJpgTex`, `m_bStartUpFrontEndRequestedForPads`, `ScreenXOffset` and `ScreenYOffset`
-  (the DWARF's Frontend.h:371-375, PC at mobile's offsets +0x3c; Frontend.h:213-216 now): +3 in all three. Landed;
+  (the DWARF's Frontend.h:371-375, PC at mobile's offsets +0x3c; Frontend.h:218-221 now): +3 in all three. Landed;
 - `_pad09` as its five gallery members: +4, and +7 with `_pad9c`, which breaks Camera's 51a740. Only one of the two
   fits, and `_pad9c` was the smaller;
 - the DWARF's `ChangeLanguage(int8)` declaration (its Frontend.h:319): +2 everywhere, and with `_pad9c`
@@ -84,6 +84,6 @@ So Camera binds Frontend.h too. After #3812 it has no upward room (-11..+0), Con
 -19..+29, and no backed Camera payment for `_pad09` or `ChangeLanguage` was found (Camera.cpp's PC-only includes at
 :80-90 are needed). A split
 in a header Camera doesn't read binds elsewhere: CAutoPilot's `_pad52` as `ConstrainAreaMinX..MaxY` (+3,
-autopilot.h:178) breaks PedGroup's 5f8180 and keeps every other fragile unit. Init_overlay's room after #3812 rests
+autopilot.h:178 (at fe4814f6f)) breaks PedGroup's 5f8180 and keeps every other fragile unit. Init_overlay's room after #3812 rests
 on a payment that isn't backed for PC
 ([11-22-1527](2026-11-22-1527-androids-rwmbr-renderware-includes-are-mobiles-source-build-so-theyre-no-backed-count-payment-for-pc.md)).

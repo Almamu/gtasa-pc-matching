@@ -25,7 +25,7 @@ exit. Check for that before reading the extra depth as a block. `CStuntJumpManag
 if (pool) p = New(); if (p == NULL) return -1;`. Its row 440 [5~ 6] is `if(!mp_poolStuntJumps)` at depth 1, and
 `p_newStuntJump`'s decl_line (445) is the inlined CPool::New's call line. Row 447 [5] is `if(!p_newStuntJump)`. As
 `if (!mp_poolStuntJumps) return -1;` followed by `CStuntJump *p_newStuntJump = mp_poolStuntJumps->New();`
-(stuntjump.cpp:264-267), no hunk of ours alone is left, only `if(` layout. Same bytes. In
+(stuntjump.cpp:239-242), no hunk of ours alone is left, only `if(` layout. Same bytes. In
 `CEventAcquaintancePedHateBadlyLit::AffectsPed` (4afa90) row 4938:5, the pCurrentEvent test, is at depth 1 where ours
 has depth 2, so there's an early exit after the `b` test (4929:5) and the body is flat. That means restructuring the
 whole body, so it's still a lead (`~/.cache/gtasa-pc/fm/lds14-result.txt`).

@@ -10,7 +10,7 @@ say what the original wrote.
 one, and its rows leave no line for a z store, the original wrote the sum of squares itself. `CPhoneInfo::GrabPhone`
 (454010, mth #3730): x and y are their own subtractions on 549 and 550 (a vsub at :43 each, no `operator-` record, so
 Android's `pos - CVector(CoorX, CoorY, 0.0f)` doesn't fit either) and Sqrt is inlined at 551, the next line. Without
-the `z` store it's the same bytes (phones.cpp:336-338):
+the `z` store it's the same bytes (phones.cpp:137-139):
 
 ```cpp
 vecOffset.x = ms_aPhone[i].vecPosition.x - CoorX;
@@ -20,6 +20,6 @@ fDistance = CMaths::Sqrt(vecOffset.x * vecOffset.x + vecOffset.y * vecOffset.y);
 
 The other way round, a `Magnitude` record where ours has `Magnitude2D` means a 3D length of a vector whose z was
 zeroed or never set. `SteerAIBoatWithPhysics*` (428be0, 428de0, 429090) inline `Magnitude` at 9920, 10013 and
-10120 where PC's speed is 2D. There Magnitude gives other bytes, so PC's text stays with RV notes (carctrl.cpp:1902,
+10120 where PC's speed is 2D. There Magnitude gives other bytes, so PC's text stays with RV notes (carctrl.cpp:7303,
 1974, 2063). A z cleared on one path only shows as a predicated store
 ([11-21-1958](2026-11-21-1958-a-predicated-store-of-0-0-with-no-record-is-a-conditional-zero-store-so-libgtasas-dist2d-zeroes-z-and-calls-magnitude.md)).

@@ -31,4 +31,4 @@ column too, not the `=`'s or the declarator's. That shows how the declaration wa
 `const int k = (int)CMaths::Pow(...)` puts it at 21. lds11 spliced the variants with r15c and took the first
 (VehicleAnimGroupData.cpp:93). `RpAnimBlendClumpInitSkinned`'s row 268:25 is the call's column after
 `\tconst int32 numBones = `, so the DWARF's `const` local was declared with its value
-(RpAnimBlendClump.cpp:156), not declared and then assigned.
+(RpAnimBlendClump.cpp:143), not declared and then assigned.

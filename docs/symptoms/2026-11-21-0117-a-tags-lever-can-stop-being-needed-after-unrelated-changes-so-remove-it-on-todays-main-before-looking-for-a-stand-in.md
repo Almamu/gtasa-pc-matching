@@ -36,7 +36,7 @@ ToCam.FromSubtract(...)` temporary that #1758 needed when it landed. The functio
 libGTASA's DWARF until spl2 opened it
 ([11-21-1436](2026-11-21-1436-a-function-no-sweep-could-splice-is-invisible-to-every-re-sweeps-new-items-so-list-the-never-compared-ones-and-open-them-with-a-view-struct-prelude.md)).
 The DWARF has no `ToCam` and inlines `operator-` (`_ZmiRK7CVectorS1_`, 2650), and on today's tree Android's
-`DotProduct(TheCamera.GetPosition() - Pos, DirR)` gives the same bytes (Coronas.cpp:1131). So when a function is
+`DotProduct(TheCamera.GetPosition() - Pos, DirR)` gives the same bytes (Coronas.cpp:1134). So when a function is
 compared for the first time, re-try the helpers and temporaries its old PR said it needed. Check the inlined records
 first, though: in the 9 functions where ours has FromSubtract and Android `operator-`, libGTASA inlines FromSubtract,
 so there the helper is the original's (hlp, #3718,

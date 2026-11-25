@@ -13,7 +13,7 @@ name. rsw6 (#3803) caught it with a declared-type check: row 941 has the subtrac
 "-6 characters before the code").
 
 **Try:** pair our declaration with the DIE whose `decl_line` is the libGTASA line that line-diff maps it to, and only
-then compare the type. Explosion.cpp:733 is `float dist` again, same bytes (#3803). tyc (#3809) then checked every
+then compare the type. Explosion.cpp:740 is `float dist` again, same bytes (#3803). tyc (#3809) then checked every
 mapped cl 13 function's locals that way (28,271 paired, falling back to neighbouring rows, a unique DIE, same-typed DIEs
 or equal counts where no row maps). Same-name DIEs are common: 14 of loc's 97 declaration lines had several
 (CreateFirstSubTask's `i`, RenderFogEffect's LoopX/LoopY, RenderStaticShadows' `C`, CastShadowEntityXY's `Point`,
@@ -35,9 +35,9 @@ ComputeHassleThreatResponse's `task`, 2895 not 2878; AddExplosion's `dist`, 941 
 wrong type from it. To confirm a spelling, compare the row's column on the declaration line with the spelling's
 length (`const ` is 6 characters).
 
-What a paired type can't change: BreakObject_c::SetBreakInfo's `triId` is `int32` in the DWARF (816) and by its
-column, but stays `uint32` under FAKEMATCH #2012, as `int32` changes the bytes (BreakObject.cpp:371-372). About 240
-pairs differ in the underlying type, and most of those are platform types with columns that agree (`GxtChar *` for
+What a paired type can't change: BreakObject_c::SetBreakInfo's `triId` is `int32` in the DWARF (816) and by its column,
+but stays `uint32` under FAKEMATCH #2012, as `int32` changes the bytes (BreakObject.cpp:371-372 (at fe4814f6f)). About
+240 pairs differ in the underlying type, and most of those are platform types with columns that agree (`GxtChar *` for
 `char *`, `u_native` for `int32`). Two have columns the type doesn't explain, so they're mobile forms:
-CFallingGlassPane::Update's `colGlass` (RwRGBA against CRGBA, glass.cpp:121-124) and
+CFallingGlassPane::Update's `colGlass` (RwRGBA against CRGBA, glass.cpp:117-120) and
 pluginExtraVertColourStreamWriteCB's `pInfo` (`uint8 **` against `uint8 *`).

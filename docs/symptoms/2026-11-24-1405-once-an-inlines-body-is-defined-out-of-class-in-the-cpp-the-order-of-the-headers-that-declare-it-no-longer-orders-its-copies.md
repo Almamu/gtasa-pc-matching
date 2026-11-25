@@ -2,11 +2,11 @@
 
 Family: calls
 
-**Symptom:** a unit's includes carry a comment that one header must come before another "for the inline emission
-order", but the inline bodies it was about have since moved into the .cpp. sti (#4078) put Heli.h and script.h ahead
-of credits.h in Main.cpp to keep the emission order. In the same change it moved `CHeli::GetNumberOfHeliSearchLights`
-and `CCredits::Render` into Main.cpp as out-of-class `inline` definitions (Main.cpp:85-96, tagged `FAKEMATCH (#4061)`
-as their homes are count-blocked).
+**Symptom:** a unit's includes carry a comment that one header must come before another "for the inline emission order",
+but the inline bodies it was about have since moved into the .cpp. sti (#4078) put Heli.h and script.h ahead of
+credits.h in Main.cpp to keep the emission order. In the same change it moved `CHeli::GetNumberOfHeliSearchLights` and
+`CCredits::Render` into Main.cpp as out-of-class `inline` definitions (Main.cpp:85-96 (at 9dc06b1e8), tagged `FAKEMATCH
+(#4061)` as their homes are count-blocked).
 
 **Try:** check the comment's claim again once the bodies are out of their headers. A header that only declares the
 function has nothing to emit, so the copy's place follows the definition's place in the .cpp. aud47 (#4081) compiled

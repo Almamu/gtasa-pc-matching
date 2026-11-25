@@ -10,7 +10,7 @@ file. The rows fit the cast's length, but a column alone doesn't show a type. Or
 unit's code, even when no variable has that type. So a pointer type that nothing else in the unit refers to marks a cast
 somewhere in the unit. That backs a cast form that Android's text lacks. fin2 (#3861) landed one in
 `CPhysical::ProcessCollision` (54dfb0). The trailer arm now writes `((CTrailer *)this)->m_aWheelRatios[j] = 1.0f;`
-(Physical.cpp:4603). The include `#include "../Vehicles/Trailer.h"` (Physical.cpp:32) is part of the same form, as the
+(Physical.cpp:4612). The include `#include "../Vehicles/Trailer.h"` (Physical.cpp:32) is part of the same form, as the
 member access needs the complete class and no header Physical.cpp reads includes it. Same bytes. The evidence is:
 
 - **The rows.** In libGTASA the car arm's store is at Physical.cpp:1495:47, the bike arm's at 1500:41 and the trailer
@@ -39,20 +39,20 @@ edit into Android's file). Read the DIEs this way:
 - **No `T *` in the unit at all rules out a pointer cast to T** in the code the unit emits, base classes included.
   player.cpp has no `CTaskComplexEnterCar *` at all, only const ones. Its three unreferenced types,
   `CTaskComplexEnterCarAsDriver *`, `CTaskComplexDragPedFromCar *` and `CTaskComplexEnterCarAsPassenger *`, are
-  `CPlayerInfo::Process`'s three casts now (player.cpp:1366, 1372, 1391). TaskSecondary.cpp has no non-const
+  `CPlayerInfo::Process`'s three casts now (player.cpp:1369, 1375, 1394). TaskSecondary.cpp has no non-const
   `CEventEditableResponse *`, and its `CEventGunShotWhizzedBy *` (0x00fe2837) is unreferenced. So
   `CTaskSimpleDuck::MakeAbortable` casts to the derived class (TaskSecondary.cpp:1169), in the arm that tests
   EVENT_SHOT_FIRED_WHIZZED_BY.
 - **Const and non-const casts leave different types.** TaskAttack.cpp has an unreferenced non-const
   `CEventGunAimedAt *` (0x00e372b4), so `CTaskComplexKillPedOnFootArmed::MakeAbortable` casts without const
-  (TaskAttack.cpp:2371). EventHandler.cpp's `CEventChatPartner *` (0x007aa025) is the same case
-  (`ComputeChatPartnerResponse`, EventHandler.cpp:437, where the local stays const as the DWARF has it).
+  (TaskAttack.cpp:4796). EventHandler.cpp's `CEventChatPartner *` (0x007aa025) is the same case
+  (`ComputeChatPartnerResponse`, EventHandler.cpp:564, where the local stays const as the DWARF has it).
 - **A const cast to a type a local already has leaves nothing new (aud28, #3888).** The type is the local's DIE, now
   referenced. So the evidence for a const cast is that the non-const type is missing. EventHandler.cpp's only
   `CEventPedToFlee` pointer types are const: 0x007aa0d3 is the local `pEventPedToFlee`'s type (DWARF 4809), and
   0x007b0265 is the declaration's `this`. The function has concrete inlined instances, so a non-const cast would have
   left a `CEventPedToFlee *`. That's why `ComputePedToFleeResponse` keeps Android's
-  `(const CEventPedToFlee *)pEvent` (EventHandler.cpp:492).
+  `(const CEventPedToFlee *)pEvent` (EventHandler.cpp:619).
 - **RenderWare pointer types aren't evidence.** `RwV3d *`, `RwRGBA *`, `RwFrame *` and `const RwObject *` come and
   go between libGTASA's RW headers and Android's RWMBR, which writes some macros as inlines. Most of the 430
   unreferenced types that our .cpp never casts to are RW types (188 are left after taking out the types some header
@@ -62,7 +62,7 @@ None of this changes PC's bytes. cl 13 gives the same code for a cast to the der
 non-virtual inline, and for a const or a non-const pointer cast. A cast's spelling also costs no symbol. A whole-file
 try-func of all five units kept every function, the count-fragile TaskAttack.cpp and EventHandler.cpp included. So the
 DIEs choose the form. The rows help where the type's name changes the length: Bike.cpp's
-`((CBmx *)pVehicle)->m_nFixRightHand = 0;` (Bike.cpp:3283, with `#include "Bmx.h"`) fits the store's row, 5628:39 (the
+`((CBmx *)pVehicle)->m_nFixRightHand = 0;` (Bike.cpp:3298, with `#include "Bmx.h"`) fits the store's row, 5628:39 (the
 `strbne` at 567a34), with two tabs, where the CBike form gives 40. cst's result file calls it 43:39, counted from
 the function's first row (5585). Not every DIE had a site. cst's leads are in `~/.cache/gtasa-pc/fm/cst-result.txt`. cst2 (#3890) has since
 landed PedIntelligence's `IsInACarOrEnteringOne` (the unit has no `CTaskComplexEnterCar *`, so both of the old casts
@@ -76,8 +76,8 @@ are still open. A cast of ours with no DIE in the unit (`FindPlayerTrain`'s `(CT
 - **A cast spelled through a typedef leaves a DIE named after the typedef.** The DIE is a pointer to the
   `DW_TAG_typedef`, not to the class. TaskGoTo.cpp's unit has an unreferenced `TTaskComplexSeekEntityFixedPos *`, and
   an r15c splice of `((TTaskComplexSeekEntityFixedPos *)p)->SetEntitySeekPosCalculator(...)` adds exactly that DIE.
-  So `CTaskComplexInvestigateDisturbance::CreateNextSubTask` is written that way now (TaskGoTo.cpp:4564). The typedef
-  is TaskSeekEntity.h:812 in the DWARF and TaskSeekEntity.h:219 in ours. A cast spelled with the template's arguments
+  So `CTaskComplexInvestigateDisturbance::CreateNextSubTask` is written that way now (TaskGoTo.cpp:4574). The typedef
+  is TaskSeekEntity.h:812 in the DWARF and TaskSeekEntity.h:220 in ours. A cast spelled with the template's arguments
   gets a DIE named after the instance instead, such as `CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard> *`.
   Either way the DIE's name pins the spelling. A scanner keyed on the bare template (`CTaskComplexSeekEntity<T> *`)
   never matches, so the missing DIEs for the Clone casts in script9/10, TaskGangs and TaskGoTo aren't evidence. A
@@ -92,14 +92,14 @@ are still open. A cast of ours with no DIE in the unit (`FindPlayerTrain`'s `(CT
   and 2855:9, so the second `if (pTask)` is one tab deeper than the first. The second `FindTaskActiveByType` is inlined
   at call line 2854, and the AsPassenger local is at 2857, in a block of its own. So the AsDriver task gets its own
   `if (pTask) { CTaskComplexEnterCarAsDriver *pTaskEnterCar = ...; }` arm, and the passenger search sits in its `else`
-  (Vehicle.cpp:5170-5184). Read a merged second arm off its `if`'s indentation and its call line, not off a second
+  (Vehicle.cpp:1926-1940). Read a merged second arm off its `if`'s indentation and its call line, not off a second
   inlined call.
 - **A constant store's row is at the column where the right-hand side starts**, so one column off from our spelling is
   the cast's spacing. In `ProcessCommands2000To2099`, SET_HELI_BLADES_FULL_SPEED stores 0.22f at row
   script11.cpp:3095:53 (the `movw` at 3371e0). `\t\t\t((CHeli*)pVehicle)->m_aWheelAngularVelocity[1] = 0.22f;` puts
   the constant at 53, `(CHeli *)` puts it at 54, and Android's type, `(CAutomobile*)`, puts it at 59. The plane
   arm's 3097:42 fits `(CPlane*)` the same way. That author wrote no space before the `*`. Ours keeps the file's
-  `(CHeli *)` (script11.cpp:2431), as the column only settles the type. The same count tells const from non-const in
+  `(CHeli *)` (script11.cpp:2444), as the column only settles the type. The same count tells const from non-const in
   `CUpsideDownCarCheck::IsCarUpsideDown`. Rows script.cpp:1544:58 and 1546:52 put each `nNoOfContactWheels` right
   after `((CAutomobile *)pVehicleToCheck)->` and `((CBike *)pVehicleToCheck)->` with two tabs, and the const forms
   would give 64 and 58. That agrees with the unit having no `const CAutomobile *` or `const CBike *` (script.cpp:255,
@@ -127,13 +127,13 @@ PC-only code, or template instances (`~/.cache/gtasa-pc/fm/cst2-result.txt`).
   `CTaskComplexSequence *` (0x00611386), and an r15c compile of Android's text doesn't make one. The three `AddTask`
   call columns (2251:36, 2255:45-49, 2259:49) fit `((CTaskComplexSequence *)pTask)->AddTask(` at two and three tabs.
   So the code is now `CTask *pTask;`, then `pTask = new CTaskComplexSequence;`, then the cast at each of the three
-  `AddTask` calls (script11.cpp:2097-2100 on). Same bytes.
+  `AddTask` calls (script11.cpp:2110-2113 on). Same bytes.
 - **A template's cast leaves its DIE in every unit that instantiates it.** cst2 found unreferenced
   `CTaskComplexSequence *` DIEs with no site in TaskGangs, TaskPolice, TaskSeekEntity and savegame_overlay. Each of
   those units instantiates `CTaskComplexSeekEntity<T>::CreateSubTask`, whose sequence arm casts
   `(CTaskComplexSequence *)` (lds18's `cumap`). So before looking for a site in a unit's own code, check whether a
   template instance there explains the DIE. libGTASA has no DIE for Android's typedef `TSequence *`, so the original
   wrote the class name, as our copies do. TaskPolice's unreferenced `CTaskComplexOpenPassengerDoor *` and
-  `TTaskComplexSeekEntityStandard *` were already casts of ours (TaskPolice.cpp:1765, 1794, 1799, 1838). cst's scan
+  `TTaskComplexSeekEntityStandard *` were already casts of ours (TaskPolice.cpp:1738, 1767, 1772, 1811). cst's scan
   key missed them. Still open: script.cpp's `CBoat *` and `CTrailer *` (the arms are
   tail-merged, and no trailer site fits) and InteriorManager's `CBuilding *`.

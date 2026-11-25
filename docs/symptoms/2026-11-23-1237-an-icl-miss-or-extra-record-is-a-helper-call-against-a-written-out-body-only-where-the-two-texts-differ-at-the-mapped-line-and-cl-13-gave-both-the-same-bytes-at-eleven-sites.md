@@ -21,7 +21,7 @@ an r15c splice of each gave libGTASA's records:
   122, one record a line, which is our three statements. Android's one-statement text puts them all on one line.
   `powf`/`log10f` give no records.
 - `CRenderer::ShouldModelBeStreamed` (554eb0, Renderer.cpp:1235) and `CCover::ShouldThisBuildingHaveItsCoverPointsCreated`
-  (699230, cover.cpp:427): a `CEntity::GetBoundRadius` record at 2694 and at 838, with the CModelInfo/CBoundingBox
+  (699230, cover.cpp:429): a `CEntity::GetBoundRadius` record at 2694 and at 838, with the CModelInfo/CBoundingBox
   ones nested under it from Entity.h:520. So `pEntity->GetBoundRadius()` it is, where ours went through
   `CModelInfo::GetColModel(...)` (Renderer.cpp) or `GetModelInfo(...)->GetColModel()` (cover.cpp, where Android's
   text writes it out too).
@@ -49,6 +49,6 @@ So at these sites the bytes can't choose, and the records and columns have to. T
 
 wro left three leads, and two of them are measured already. `CTaskComplexKillCriminal::CreateFirstSubTask` (68dc60,
 TaskPolice.cpp:914) has the same GetWantedLevel record at 1501, but it's tagged and count-fragile, so it's still open.
-`CCheat::DoCheats` (record 823, cheat.cpp:866) and `CPad::EditCodesForControls` (4469, Pad.cpp:1812) have RV notes.
+`CCheat::DoCheats` (record 823, cheat.cpp:866) and `CPad::EditCodesForControls` (4469, Pad.cpp:1808) have RV notes.
 `GetKeyJustDown(char)` truncates the int counter, and PC indexes the key states with the int itself, so Android's
 form gives other bytes (cheat.cpp's note says 37 bytes, and Pad.cpp's gives 0x5ee bytes against 0x5d0).

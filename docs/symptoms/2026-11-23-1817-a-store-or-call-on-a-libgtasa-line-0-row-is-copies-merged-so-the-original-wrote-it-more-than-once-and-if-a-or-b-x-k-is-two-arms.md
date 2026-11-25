@@ -22,7 +22,7 @@ many line-0 rows as libGTASA's:
   return;`. Ours had an empty arm and an else (OctTree.cpp:116-129).
 - `CMenuManager::SwapTexturesRound` (5730a0): the `PopCurrentTxd` call and the `b.w` to `IHaveUsedStreamingMemory`'s
   PLT stub have no real-line row. They are on 0:4, merged with both arms' last loop iteration. Each arm now ends with
-  the pair. Ours had one copy after the if/else (Frontend.cpp:235-236, 259-260).
+  the pair. Ours had one copy after the if/else (Frontend.cpp:271-272, 295-296).
 - `CTaskComplexPartner::StreamRequiredAnims` (682310): `strb.w r0, [r4, #0x6e]` (`m_animsReferenced = true`) is on
   0:5, after `AddAnimBlockRef` on 630:5 and before the `pop` on 635:1. Ours wrote the store once, after an `if
   (strcmp(...) != 0) {...}` that wrapped the rest of the function.
@@ -40,11 +40,11 @@ outer `else` became that `if`'s body, with tal's arms and block inside it unchan
 
 **`if (A || B) x = k;` with A and B on different lines and the store on line 0 is `if (A) x = k; else if (B) x = k;`.**
 `CTaskComplexWander::ScanForBlockedNodes` (674560) has the call test on 3291:9, then the inlined node compare, then
-3296:14, and `ldrb; orr #0x8; strb` (`m_bAllNodesBlocked = true`) on 0:14 (TaskGoTo.cpp:2155-2158). Two separate `if`s
+3296:14, and `ldrb; orr #0x8; strb` (`m_bAllNodesBlocked = true`) on 0:14 (TaskGoTo.cpp:2160-2163). Two separate `if`s
 are ruled out: r15c evaluates B after the first store and gives other code (ratio 0.892, one line-0 row against
 libGTASA's two). The `else if` gives libGTASA's code and rows exactly, and cl 13 the same bytes.
 `CEventDamage::ComputeDamageAnim` (4b3fc0)'s in-vehicle `m_bFallDown` test is the same split: the melee test is on
-3119, `GetWeaponDamage() > 50` on 3121:11, and `orr r0, r0, #0x2` stores on 0:11 (Events.cpp:3336-3340).
+3119, `GetWeaponDamage() > 50` on 3121:11, and `orr r0, r0, #0x2` stores on 0:11 (Events.cpp:1959-1963).
 
 tal left two leads. `CShadowCamera::Create`'s `Destroy(); return NULL;` is line 0 (`blx Destroy; movs r0, #0x0` on
 0:1, between two copies of the 102:1 epilogue), so the original repeats it for each failure, but where the copies sit

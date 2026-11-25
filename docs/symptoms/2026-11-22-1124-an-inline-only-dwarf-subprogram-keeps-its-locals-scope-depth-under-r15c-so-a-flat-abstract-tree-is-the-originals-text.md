@@ -5,9 +5,9 @@ Family: locals
 **Symptom:** a local that ours and Android's text declare inside an `if` block is at function scope in libGTASA's
 abstract (inline-only, `DW_INL_inlined`) subprogram, and the difference gets put down to the abstract DIE rather than
 the source. dwl (#3788, its PR body's "Triaged, not changed") read `particleProduceFootSplash` that way: libGTASA's
-abstract DIE (0x00cff875, Ped.cpp:4514) has `SPLASH_RADIUS` (4531), `fxMults` (4534) and `vec` (4521) directly under
-the subprogram, then `i` (4536) in a block and `pos`/`zeroVec`/`speed` one block deeper. Ours (Ped.cpp:2115-2141) and
-Android's (Ped.cpp:2349-2374) put the first three inside `if (ThePed->GetIsOnScreen()) { ... }`.
+abstract DIE (0x00cff875, Ped.cpp:4514) has `SPLASH_RADIUS` (4531), `fxMults` (4534) and `vec` (4521) directly under the
+subprogram, then `i` (4536) in a block and `pos`/`zeroVec`/`speed` one block deeper. Ours (Ped.cpp:2115-2141 (at
+5d0a41a20)) and Android's (Ped.cpp:2349-2374) put the first three inside `if (ThePed->GetIsOnScreen()) { ... }`.
 
 **Try:** take the abstract tree's depth as the source's. Compiled with r15c (`~/.cache/gtasa-pc/fm/vdep/acc.sh` on
 Android's Ped.cpp), Android's text gives an abstract DIE with that `if` block: `SPLASH_RADIUS`, `fxMults` and `vec` in a
@@ -24,7 +24,7 @@ Its abstract origin's inlined children still carry the original's `DW_AT_call_li
 an assignment the way a concrete function's does
 ([11-20-0710](2026-11-20-0710-an-inlined-calls-call-line-places-an-assignment-and-locals-on-one-declaration-line-are-one-declaration.md)).
 abs read each one's abstract tree with the rows of every inlined instance (`~/.cache/gtasa-pc/fm/abs/abso.py`). In
-`CRenderer::ConstructPtrList` (553540, Renderer.cpp:272-281) the tree is flat: `pSector` (1973) comes first and
+`CRenderer::ConstructPtrList` (553540, Renderer.cpp:1020-1029) the tree is flat: `pSector` (1973) comes first and
 `pRSector` (1974) next, `GetRepeatSector` is inlined at 1976, two lines below `pRSector`'s declaration, and
 `GetSector` at 1989 is in the test's arm. So the original declared both pointers and assigned `pRSector` on a line of
 its own. An r15c splice of that form gives the same scopes, and cl the same bytes. abs landed six more scope forms

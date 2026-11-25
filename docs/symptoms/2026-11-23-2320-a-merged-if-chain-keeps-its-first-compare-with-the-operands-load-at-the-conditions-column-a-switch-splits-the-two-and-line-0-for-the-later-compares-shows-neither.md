@@ -14,7 +14,7 @@ what each source form leaves:
 - **A merged if-chain** keeps the operand's load and the first compare together, at the first `if`'s condition column.
   The later compares are on line 0 at that same column. `CCarCtrl::GenerateOneRandomCar` (430050) has `ldr r4, [sp,
   #0xe8]; cmp r4, #0x1; beq` on 1211:13 and `cmp r4, #0x3; bne` on 0:13 for its EXECUTIVE/POORFAMILY test. That's the
-  pattern of our if/else-if (carctrl.cpp:6649-6652): lds20's splice of it puts the same two compares at :11 and 0:11,
+  pattern of our if/else-if (carctrl.cpp:868-871): lds20's splice of it puts the same two compares at :11 and 0:11,
   two columns left of libGTASA's in the same pattern, so it stays. Android writes a switch, which would put the compare
   at the keyword, left of the operand's load. lds20 left the if-chain as it was.
 - **A real switch** puts the operand's load at the operand, 7 right of the keyword for `switch(` and 8 for `switch (`,

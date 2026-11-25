@@ -17,7 +17,7 @@ moves a column is evidence either way (lds17, #3899). If the form the columns sh
 ([11-22-1800](2026-11-22-1800-a-kept-form-that-libgtasas-rows-or-dwarf-contradict-gets-a-fakematch-tag-unless-pcs-original-plausibly-differs.md)).
 
 `CShadows::StoreRealTimeShadow` (707ca0) is one of those tags. Its x line is
-`ShadowPos.x -= (ShadowDisplacementX * 2.5f);` (Shadows.cpp:720). In libGTASA's row Shadows.cpp:1336, the
+`ShadowPos.x -= (ShadowDisplacementX * 2.5f);` (Shadows.cpp:721). In libGTASA's row Shadows.cpp:1336, the
 `vsub`/`vstr` (5ba2c8, 5ba2d0) are at :16, the `-=`, and the `vmul` (5ba2bc) is at :39. Row 1337, the y line, has
 the same columns 16 and 39. Its names are the same length, and both libGTASA and we write it without a bracket. A
 bracket on the x line would put 1336's `vmul` at 40. This is
@@ -31,12 +31,12 @@ tables, in both directions. It changed 12 lines in 8 files, all with the same by
 |---|---|---|---|
 | fxSystem.cpp:63 | `FxFrustumInfo_c::IsCollision` 4aa030 | removed: `... + i & 3` | 152: `add` (36deae) at :45, `and` at :49 |
 | InteriorLounge.cpp:279, 313 | `Interior_c::Lounge_AddChairInfo` 5974e0, `Lounge_AddSofaInfo` 5975c0 | removed: `wallId + 2 & 3` | 430, 468: `+` at :21, `&` at :25 |
-| carctrl.cpp:3054 | `CCarCtrl::GenerateCarCreationCoors2` 424210 | added: `((CGeneral::GetRandomNumber() & 15) == 4) && !bNoWater` | 385: `and` (2e7a94) at :36, `cmp r0, #0x4` (2e7a98) at :48 |
+| carctrl.cpp:309 | `CCarCtrl::GenerateCarCreationCoors2` 424210 | added: `((CGeneral::GetRandomNumber() & 15) == 4) && !bNoWater` | 385: `and` (2e7a94) at :36, `cmp r0, #0x4` (2e7a98) at :48 |
 | script.cpp:1021-1022 | `CTheScripts::DrawScriptSpritesAndRectangles` 464980 | added: `(Width * cos_float) + ...` | 3063, 3064: `vmul` at :18, `vadd`/`vsub` at :31, one and two after the bare form's |
 | EventHandler.cpp:996-997 | `CEventHandler::ComputeWaterCannonResponse` 4bae30 | added: `(... + (vVel.x * 0.6f)) * 0.5f` | 6059, 6060: the last three columns +1, +1, +2 |
 | AEWeaponAudioEntity.cpp:697 | `CAEWeaponAudioEntity::PlayGunSounds` 503ce0 | added: `(TailID != -1) && ...` | 980: `!=` at :14, `&&` at :21 |
-| Vehicle.cpp:2432, 2461 | `CVehicle::ProcessOpenDoor` 6d56c0 | added: `(fCurrTime > fTimeToBeginOpenDoor) && ...` | 11358, 11402: first test +1, `&&` +2 |
-| train.cpp:1227 | `CTrainNode::GetLightingFromCollision` 6f5f80 | added: `(CoorZ / 8.0f) + 1.0f` | 110: `vmul` (57c4dc) at :23, `vadd` at :31 |
+| Vehicle.cpp:7311, 7340 | `CVehicle::ProcessOpenDoor` 6d56c0 | added: `(fCurrTime > fTimeToBeginOpenDoor) && ...` | 11358, 11402: first test +1, `&&` +2 |
+| train.cpp:1305 | `CTrainNode::GetLightingFromCollision` 6f5f80 | added: `(CoorZ / 8.0f) + 1.0f` | 110: `vmul` (57c4dc) at :23, `vadd` at :31 |
 
 So cl 13 made the same code with and without each of these brackets. They cover int and float code: `(a * b) + c`,
 `a + (b * c)`, `(a + i) & 3`, `((x & 15) == 4) && y`, `(a > b) && c` and `(a / k) + c`. StoreRealTimeShadow's
@@ -61,7 +61,7 @@ round the first test shows as +1 at its operator and +2 at the `&&`. A bracket r
 of its own unless that operand has columns, so it's class UB. Don't add it, as room isn't evidence (#3418).
 
 **Try every placement.** A bracketed expression's start column can be read as the bracket's or as its first
-token's. In `CCollision::ProcessSphereSphere` (416450, Collision.cpp:1821), libGTASA's row 1056 has the `vcmpe`
+token's. In `CCollision::ProcessSphereSphere` (416450, Collision.cpp:1809), libGTASA's row 1056 has the `vcmpe`
 (2d9a8c) of our second test, `fMagnitude < sphereA.m_fRadius`, at :37, the `&&`: the code runs that test first and
 squares `fMagnitude` only when it passes. Its other column, :23, holds our first test's `vldrlt`/`vcmpelt` (2d9a9a,
 2d9a9e) and is one past where our text starts `fDistanceSqr`.
@@ -99,5 +99,5 @@ are still how to read where the original's brackets were.
 `(` at :5 and the member at :6. Without the bracket the branch would sit at the load's column. The next `&&` at :95
 leaves no room for `!m_nRetunesPending` in place of `(m_nRetunesPending == 0)`. lds23 landed
 `if ((m_nRadioStatus == RADIO_STOPPED) && !m_bStationChangePending && (m_nRetunesPending == 0) &&` and
-`(m_nPreviousRetunesPending == 0))` with our `if (` spelling (AERadioTrackManager.cpp:388-389): the first line's rows
+`(m_nPreviousRetunesPending == 0))` with our `if (` spelling (AERadioTrackManager.cpp:796-797): the first line's rows
 sit at one +1 offset and the second line's are exact.

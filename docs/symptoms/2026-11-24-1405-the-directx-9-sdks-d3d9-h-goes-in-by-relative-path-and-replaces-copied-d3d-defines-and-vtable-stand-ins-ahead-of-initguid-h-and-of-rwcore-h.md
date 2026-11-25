@@ -27,7 +27,7 @@ What changes with it:
 - **rwcore.h.** The SDK's d3d9 rwcore.h declares `_RwD3DDevice` only `#ifdef _D3D9_H_` (rwcore.h:3376-3378), so
   d3d9.h has to come before rwcore.h. A unit that gets rwcore.h from the precompiled header has already parsed it
   without d3d9.h, so TexturePool.cpp keeps its own `extern "C"` copy, tagged `FAKEMATCH (#4061)`
-  (TexturePool.cpp:8-11).
+  (TexturePool.cpp:8-11 (at 9dc06b1e8)).
 
 Before trusting a copy's comment that the SDK lacks a declaration, grep the SDK's headers.
 CustomCarEnvMapPipeline.cpp's `extern "C"` `RwD3D9SetLight` and `RwD3D9EnableLight` said "not in the SDK's headers",

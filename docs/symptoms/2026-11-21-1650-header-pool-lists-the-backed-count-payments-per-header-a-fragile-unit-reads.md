@@ -49,7 +49,7 @@ with a backed +1 for carctrl: Android's `static void GenerateFile();` in roadblo
 libGTASA unit defines it, roadblocks.h:40-43). nmx paid its own header removal in place. Dropping ModelIndices.h's
 `miGrassplant` (the uses now read ModelIndices.cpp's `MI_GRASSPLANT`, the DWARF name) was paid by Android's
 `extern UInt16 MI_RHYMESBOOK;` at the same spot (Android's ModelIndices.h:158, right after `MI_GANG_SMOKE`, our
-`miCjCiggy`; ModelIndices.h:74-75). So:
+`miCjCiggy`; ModelIndices.h:76-77). So:
 
 - pay a removal with an addition from the same header, or from one at the same point in the stream, in the same PR;
 - run `count-windows.py` or cwprobe and the full build. Whole-file try-func of the edited unit isn't enough.

@@ -11,10 +11,10 @@ PedIntelligence.h, Vehicle.h, TaskAttack.h and more (Events.h:4-26). So most of 
 Events.h and TaskBasic.h are numbered already, and moving TaskBasic.h past them changes little (cmk, #4095). What moves
 the key is a header Events.h doesn't reach, taken out of the stretch ahead of the key: placed after the key, its symbols
 no longer come first. #4095's set was +30 on 5f8180's key. cmk swept 18 include moves, and the only one that kept 5f8180
-was World.h moved from after Camera.h (Android's place) to right after TaskBasic.h (then PedGroup.cpp:30-34; World.h is
-now at PedGroup.cpp:34-35). Stats 55a780 (+34 on its literals, +12 on its lists) was paid the same way:
-StatsDisplayList.h moved from after PlayerPed.h to after Game.h (Stats.cpp:24-26), and only 3 of the 34 positions tried
-keep it.
+was World.h moved from after Camera.h (Android's place) to right after TaskBasic.h (then PedGroup.cpp:30-34 (at
+0eb8c39fb); World.h is now at PedGroup.cpp:34-35). Stats 55a780 (+34 on its literals, +12 on its lists) was paid the
+same way: StatsDisplayList.h moved from after PlayerPed.h to after Game.h (Stats.cpp:24-26), and only 3 of the 34
+positions tried keep it.
 
 This builds on inl's include-move rule
 ([11-24-0731](2026-11-24-0731-an-inline-defined-after-its-class-costs-3-where-an-in-class-body-costs-2-and-an-include-move-pays-a-header-change-only-where-the-fragile-units-key-is-a-header-symbol.md)).

@@ -20,10 +20,10 @@ emitted, keeping the bytes. lnk6's drift list (journal 2026-11-23-2018-lnk6-*) i
 - *CAEDataStream::GetID.* The three decoders' GetStreamID read `m_pStream->m_ID`; `m_ID` is public for them.
   Same bytes.
 - *const CMatrix::GetRight.* The 6 sites (fmp's list): through `m_pMat` (non-const pointer, so the non-const GetRight
-  the original has a copy of at 41bd00) in IsOnItsSide, GetNearestCarDoor, TaskCarUtils.cpp:646, ComputeMoveDir and
-  KillPedWithCar's ProcessPed, all the same bytes. ProcessHarvester's two need `mat` itself non-const (`CMatrix &mat
-  = GetMatrix();`): `m_pMat->GetRight()` or `GetMatrix().GetRight()` there with the const `mat` moves its frame (1155
-  bytes). libGTASA's DWARF has `const CMatrix &` (6618), the one form here against it.
+  the original has a copy of at 41bd00) in IsOnItsSide, GetNearestCarDoor, TaskCarUtils.cpp:646 (at 24c9566d1),
+  ComputeMoveDir and KillPedWithCar's ProcessPed, all the same bytes. ProcessHarvester's two need `mat` itself non-const
+  (`CMatrix &mat = GetMatrix();`): `m_pMat->GetRight()` or `GetMatrix().GetRight()` there with the const `mat` moves its
+  frame (1155 bytes). libGTASA's DWARF has `const CMatrix &` (6618), the one form here against it.
 - *DotProductUnbracketed (#1985).* The roll test written out (three orders, `xx`/`yx`/`zx`, bracketed terms) is 13
   bytes off at +873; the forward speed written out with the roll test on the header's DotProduct, 918 from +b. Left.
 - *GetAnimLoopStart/End (608f00).* The 2026-11-23-0709 symptom says a member read for one of the minigun

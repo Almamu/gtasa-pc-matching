@@ -12,7 +12,7 @@ VehicleModelInfo.h's `eVehicleType` to the DWARF's `VehicleType` (VehicleModelIn
 VehicleModelInfo.h:104). The rename was free, as no matched symbol has the enum in its name. lds15 couldn't also give
 `SetVehicleClass` its DWARF parameter type `VehicleType`. `config/matched/Game/Core/FileLoader_overlay.csv:24` holds
 5b34b0 as `?SetVehicleClass@CVehicleModelInfo@@QAEXH@Z` (`H` is `int`), and an enum parameter mangles as
-`W4VehicleType@@`. So `void SetVehicleClass(int32 type)` stays (VehicleModelInfo.h:345) until the maintainer renames the
+`W4VehicleType@@`. So `void SetVehicleClass(int32 type)` stays (VehicleModelInfo.h:366) until the maintainer renames the
 row in the same change. Agents don't edit config/matched by hand.
 
 The same goes for a pointer against a reference, a pointee's `const`, and a typedef that resolves to another type. A

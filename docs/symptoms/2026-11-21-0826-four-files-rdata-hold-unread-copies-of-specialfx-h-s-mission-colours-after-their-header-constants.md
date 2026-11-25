@@ -9,7 +9,7 @@ the mission colours out as immediates:
 | address | file | bytes (r, g, b, a) | what the file does with them |
 |---|---|---|---|
 | 859f2c | script4.cpp | `ff0000ff` (255, 0, 0, 255) | sphere/marker `PlaceMarkerSet(..., 255, 0, 0, ...)` (script4.cpp:94, :1464) |
-| 85a32c, 85a330 | script9.cpp | `ff000020` (255, 0, 0, 32), then `ff0000ff` | checkpoint tubes (PC's alpha is 32, Android's COLMISSIONTUBE 100) and tori (script9.cpp:963) |
+| 85a32c, 85a330 | script9.cpp | `ff000020` (255, 0, 0, 32), then `ff0000ff` | checkpoint tubes (PC's alpha is 32, Android's COLMISSIONTUBE 100) and tori (script9.cpp:965) |
 | 866968 | Radar.cpp | `ff0000ff` | Draw3dMarkers' contact marker (Radar.cpp:1317) |
 | 872680 | Shadows.cpp | `ff0000ff` | RenderIndicatorShadow (Shadows.cpp:2302) |
 

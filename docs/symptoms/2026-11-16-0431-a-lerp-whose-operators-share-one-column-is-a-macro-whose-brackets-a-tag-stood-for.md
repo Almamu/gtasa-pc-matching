@@ -25,9 +25,9 @@ bytes there. lds16 wrote the sine-eased lerp as `UNK_MACRO_51B850` in the eased 
 `CCamera::ProcessVectorTrackLinear(float)` (50d350) and `ProcessVectorMoveLinear(float)` (50d430), with rows
 16929/16930:27 and 16950/16951:26, one column at the right-hand side's start. It did the same for both angles of
 `CIdleCam::ProcessSlerp` (5179e0, rows 2969:11 and 2970:11) and for `Process_DW_HeliChaseCam`'s zoom ease (51a740,
-`UNK_MACRO_51B850(pS->zoomFOVStart, pS->zoomFOVEnd, t * (1.0f / pS->zoomInTime))`, Camera.cpp:7974, row 17783:12
+`UNK_MACRO_51B850(pS->zoomFOVStart, pS->zoomFOVEnd, t * (1.0f / pS->zoomInTime))`, Camera.cpp:8017, row 17783:12
 with the divide). The linear branches of the first two take `UNK_MACRO_51A740` (rows 16935/16936:27 and
-16956/16957:26), and its `#define` moved up beside 51B850's (Camera.cpp:485 and :492, each with its rows in the
+16956/16957:26), and its `#define` moved up beside 51B850's (Camera.cpp:136 and :146, each with its rows in the
 comment). The z lines have no rows of their own, as clang merged their code with the other branch's. Same bytes in all
 of them, and cwprobe kept Camera's window, since a macro adds no symbols.
 

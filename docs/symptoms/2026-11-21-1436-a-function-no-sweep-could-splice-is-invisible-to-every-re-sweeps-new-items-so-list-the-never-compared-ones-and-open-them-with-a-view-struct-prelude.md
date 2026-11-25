@@ -55,7 +55,7 @@ compiled in Android's TimeCycle.cpp. Its first comparison found three things, ea
 - **Read the results as mobile first.** Most big functions that were never compared are mobile-edited: in CamControl,
   CPlayerInfo::Process and ProcessPlayerWeapon, the DWARF locals we lack are touch, widget, co-op or zoom code. Look
   first at a missing/extra pair where Android's text has the same statement shape as ours, and measure even those.
-  In CTaskSimpleFight::ChooseAttackAI (TaskAttack.cpp:1406-1408) the DWARF has no `pTargetPed` local, and rows
+  In CTaskSimpleFight::ChooseAttackAI (TaskAttack.cpp:1281-1283) the DWARF has no `pTargetPed` local, and rows
   1666-1668 are Android's one wrapped condition. That form, put in our file, DIFFERS: cl reloads `m_pTargetEntity`
   after the out-of-line `CPed::GetWantedLevel` call. So nothing landed in spl itself. lds8 (#3709) then landed the
   leads that had DWARF or row backing, each the same bytes. Among them are RenderWater's statics,
@@ -101,8 +101,8 @@ a rewrite row before reading the run's "no new items". rsw5's fixes were `kit5/p
 JustGoneIntoObbeCamera;`) and two `GetTaskManager().` to `->` rewrite rows, and the six then showed 0 new items.
 #3750's definition moves also lose every hunk-mapped rewrite row inside a moved definition, and `kit5/remap2.py`
 re-points those rows by their offset in the definition. A tool can be caught by the moves too: after them,
-`tools/line-diff.py` resolves `CMatrix::operator+=` (59adf0, Maths/Matrix.cpp:99) to `operator=`'s definition
-(Maths/Matrix.cpp:606-612), so its splice fails.
+`tools/line-diff.py` resolves `CMatrix::operator+=` (59adf0, Maths/Matrix.cpp:97) to `operator=`'s definition
+(Maths/Matrix.cpp:604-610), so its splice fails.
 
 **A rename or an operator can hide a function from one sweep (rsw6, #3803).** The DWARF sweep compares scopes only for
 locals whose names agree, so a mismatch behind a different name is invisible until a rename to the DWARF's name makes it

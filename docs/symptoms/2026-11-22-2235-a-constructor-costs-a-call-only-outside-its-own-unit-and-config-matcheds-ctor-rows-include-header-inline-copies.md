@@ -21,18 +21,18 @@ aud25's #3837):
   four-argument one is out of line (color.cpp:5, 7170c0). A DWARF `CRGBA x;` followed by stores to its members is
   byte-neutral. Only `CRGBA x(r, g, b, a)` is ruled out by a missing call to 7170c0.
 - **"Out of line" holds only in other units.** cl 13 inlines a `.cpp`-defined constructor in the unit that defines
-  it. `CMouseControllerState::CMouseControllerState` (53f220) is defined at Pad.cpp:233, and Pad.cpp's
-  `CMousePointerStateHelper::GetMouseSetUp` (53f2d0, Pad.cpp:265) makes no call to it: its stores are at
+  it. `CMouseControllerState::CMouseControllerState` (53f220) is defined at Pad.cpp:228, and Pad.cpp's
+  `CMousePointerStateHelper::GetMouseSetUp` (53f2d0, Pad.cpp:260) makes no call to it: its stores are at
   53f2e0..53f304. A plain function works the same way. `CPad::EditCodesForControls` (541490) makes no call to
-  `GetPad`, which Pad.cpp defines (Pad.cpp:564). So aud25 gave its RV note another reason, the movzx per key that
+  `GetPad`, which Pad.cpp defines (Pad.cpp:560). So aud25 gave its RV note another reason, the movzx per key that
   `GetKeyJustDown(char)` costs (Pad.cpp:1808). The CRGBA rule holds everywhere but color.cpp.
 - **Scan by type, not just by name.** A scan that only compared names missed five locals that libGTASA declares as
   `CRGBA`, where ours has an `RwRGBA` of the same name. ool noted them: jpeg.cpp:170 (`rgb`),
-  CustomRoadsignMgr.cpp:668 (`matColor`), PostEffects.cpp:1670 (`col`, `col2`), RealTimeShadow.cpp:180 and 217
-  (`bgColor`, both overloads) and specialfx.cpp:1835 (`ClearColor`). It also noted locals of an out-of-line type that
-  our text lacks altogether: Main.cpp:319 (`clearColor`), Automobile.cpp:6586 (CAutomobile::ProcessBuoyancy),
+  CustomRoadsignMgr.cpp:222 (`matColor`), PostEffects.cpp:598 (`col`, `col2`), RealTimeShadow.cpp:186 and 223
+  (`bgColor`, both overloads) and specialfx.cpp:2586 (`ClearColor`). It also noted locals of an out-of-line type that
+  our text lacks altogether: Main.cpp:243 (`clearColor`), Automobile.cpp:6586 (CAutomobile::ProcessBuoyancy),
   Explosion.cpp:275 (AddExplosion) and Bike.cpp:2460 (ProcessControlInputs' two CEventKnockOffBike events, with no call
-  to 4afcf0). It noted one more in Bike.cpp:522, where `CBike::DamageKnockOffRider` (6b5a10) calls 4afcf0 twice
+  to 4afcf0). It noted one more in Bike.cpp:720, where `CBike::DamageKnockOffRider` (6b5a10) calls 4afcf0 twice
   (6b5e47 and 6b5ec8). Those two calls are our two events, and the DWARF's third event (782) has none.
 
 Check the other direction too: ours declares an out-of-line-constructor local that the DWARF lacks. ool found every

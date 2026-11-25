@@ -13,7 +13,7 @@ column, the right-hand side's start, is a macro
 ([11-15-0912](2026-11-15-0912-sector-conversions-and-angle-conversions-are-macros-in-the-columns.md)); each at its own
 operator's column is the expression written out. rsw8 (#3853) landed it in `CTaskComplexUseEntryExit::UseEntryExit`
 (66c350): libGTASA's `vmul.f32` at 52610a and `vdiv.f32` at 526112 both have row 6789:28, so `pPed->m_fCurrentHeading =
-DEGTORAD(m_pSpawnEE->spawnrot);` (TaskGoTo.cpp:3993; rsw8 put a define with #3299's marker above the function), same
+DEGTORAD(m_pSpawnEE->spawnrot);` (TaskGoTo.cpp:3992; rsw8 put a define with #3299's marker above the function), same
 bytes, ratio 0.944 to 0.973. `Interior_c::PlaceObject`'s row 1135 is the other kind: `*` at 21 and `/` at 24, so cnm
 (#3858) wrote it out, `rot * PI / 180.0f`. About 50 more sites spell the folded `(PI / 180.0f)` (script4, script10,
 gamelogic, Camera, sprite2d, cargen, QuadBike, handlingMgr); each is a lead for libGTASA's rows. Still run try-func on
@@ -48,7 +48,7 @@ macro and bytes that rule it out. lds16 (#3885) tagged both #3818, as PC-side FA
   `DEGTORAD(FOV * 0.5f)`. That and `DEGTORAD(0.5f * FOV)` both leave 14 bytes different from +ee4: cl commutes the two
   products of a sum further down. Camera.cpp's two other sites (:1081, :4336) do take
   `DEGTORAD(Cams[ActiveCam].FOV * 0.5f)`.
-- `CBike::ProcessControl` (6b9250) keeps `(pHandling->fSteeringLock * PI / 180.0f)` at Bike.cpp:1247 and 1531, where
+- `CBike::ProcessControl` (6b9250) keeps `(pHandling->fSteeringLock * PI / 180.0f)` at Bike.cpp:1427 and 1711, where
   rows 2548:59 and 2890:34 are one column (tags at :1242 and :1530). The macro's bracket round the lone load changes
   how cl stacks a magnitude's two products further down: 14 bytes from +1561 with either site alone, 6 from +2ca7 with
   both (lds16's `tf-bike-1244.log`, `tf-bike-1527.log` and `tf-bike-A.log` in `~/.cache/gtasa-pc/fm/lds16/`). This

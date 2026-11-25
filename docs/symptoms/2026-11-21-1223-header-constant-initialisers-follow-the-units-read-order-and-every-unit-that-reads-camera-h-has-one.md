@@ -44,7 +44,7 @@ textual include walk, which agrees with every object):
   - 34 of our 46 already put Camera.h first with a comment that names the initialisers. The other 12 do it with no
     comment: AEPedSpeechAudioEntity, AEScriptAudioEntity, script4, script5, script9, script13, stuntjump, MenuSystem,
     specialfx, savegame_overlay, Automobile and cargen. datK (#3707) has since added the comment to those 12, with
-    the address of each file's `MIN_HORIZONTAL_ACCEL` initialiser (script5.cpp:16, 84ad20), same bytes.
+    the address of each file's `MIN_HORIZONTAL_ACCEL` initialiser (script5.cpp:15, 84ad20), same bytes.
   - If the original's AEVehicleAudioEntity.h had read Camera.h before handlingMgr.h, 44 of the 46 would fit. The two
     left over, AEPoliceScannerAudioEntity.cpp and AERadioTrackManager.cpp, read handlingMgr.h first in the exe. So
     neither header list is the original's.

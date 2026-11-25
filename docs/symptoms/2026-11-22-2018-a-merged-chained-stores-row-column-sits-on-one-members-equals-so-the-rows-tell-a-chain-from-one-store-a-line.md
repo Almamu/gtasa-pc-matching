@@ -14,13 +14,13 @@ written last (aud26 checked every site below against libGTASA's DWARF member off
 the first store's row at its own line start. So the column says whether the original chained the stores, and in which
 order. rct2 (#3829, `~/.cache/gtasa-pc/fm/rct2/`) spliced each form, then ran a whole-file try-func on each:
 
-- `CTaskSimpleJetPack::CTaskSimpleJetPack` (67b4e0, TaskJumpFall.cpp:2890-2910): rows 3538 [16], 3540 [2~ 18] and 3560
+- `CTaskSimpleJetPack::CTaskSimpleJetPack` (67b4e0, TaskJumpFall.cpp:2930-2950): rows 3538 [16], 3540 [2~ 18] and 3560
   [12] are line-start columns: `\tm_nThrustStop = ` puts its `=` at 16. Our old chains `m_nThrustFwd = m_nThrustStop
   = 0;` and `m_fLegTwistSpeed = ... = m_fThrustStrafe` put it at the inner `=`, further right. One store a line, in
   Android's order, gave the same bytes. Android's chains are 12 bytes off. aud25 (#3837) narrowed one of these:
   `m_pFxSysL` and `m_pFxSysR` are both 9 characters, so 3560:12 fits either name. L before R rests on the brace at 3562
   and on Android's order. Android's `m_pFxSysL = m_pFxSysR = NULL;` chain is 2 bytes off at +ba.
-- `CHeli::CHeli` (6c4190, Heli.cpp:101-107): the search-light loop's first body row 111 [3~ 24] is `m_OldSearchLightX`'s
+- `CHeli::CHeli` (6c4190, Heli.cpp:99-105): the search-light loop's first body row 111 [3~ 24] is `m_OldSearchLightX`'s
   store at its line's start, two lines after the counter's line (109): a braced body, X first. Braced X then Y matched.
   Braced Y then X is 2 bytes off, and so is the X-first chain.
 
@@ -44,7 +44,7 @@ In CPed::CPed that order is Attack, Look, TimeOfDeath. Android's order is 2 byte
 `CTaskComplexUseEntryExit::UseEntryExit` (66c350) chained the two headings on one line, as Android does. libGTASA has
 rows 6789 [8 26~ 28] and 6790 [8 26]. The store at 6789:26 is `m_fCurrentHeading`'s (mobile's 0x55c), so that line
 has the expression. 6790 stores `m_fDesiredHeading` (0x560) with no column for a right-hand side, so it is
-`= pPed->m_fCurrentHeading`. Two statements in that order (TaskGoTo.cpp:3990-3991) make 6790 exact, with the same
+`= pPed->m_fCurrentHeading`. Two statements in that order (TaskGoTo.cpp:3992-3993) make 6790 exact, with the same
 bytes. 6789 kept one hunk of ours alone. libGTASA has a single column (28) for the whole `spawnrot * PI / 180.0f`,
 which looks like a macro (Android's gamelogic.cpp has `DEGTORAD(x)`). PC's code folds the constant (one fmul), and
 lds14 left the expression as it was. rsw8 (#3853) then showed cl folds the macro to that same multiply, so the fold

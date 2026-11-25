@@ -19,9 +19,9 @@ contradict the declaration line:
   along with ool's (#3846) eleven further notes. nol7
   (#3823) noted six this way, on the coordinator's correction after first tagging them: CExplosion::Update's
   `dummyColor` (DWARF 1024, +14 bytes, Explosion.cpp:149), CPed::ProcessBuoyancy's `dummyColor` (2728, +210,
-  Ped.cpp:1624), CPed::PlayFootSteps' `colSand` (4877, +24, Ped.cpp:3067), CAutomobile::UpdateWheelMatrix's
+  Ped.cpp:1272), CPed::PlayFootSteps' `colSand` (4877, +24, Ped.cpp:2236), CAutomobile::UpdateWheelMatrix's
   `rgbaSplashWaterColor` (6917, +72, Automobile.cpp:5618), CPostEffects::Render's `fogcol` (2640, +11,
-  PostEffects.cpp:1681) and CWeather::AddRain's `dummyCol` (1208, +3, weather.cpp:678):
+  PostEffects.cpp:611) and CWeather::AddRain's `dummyCol` (1208, +3, weather.cpp:674):
 
   ```cpp
         // RV: libGTASA declares unused CRGBA dummyColor (DWARF line 2728); declared, it calls PC's out-of-line
@@ -29,12 +29,13 @@ contradict the declaration line:
   ```
 
 - **The bytes don't rule it out: `FAKEMATCH (#3818)` tag.** A different allocation or schedule, with no code the
-  original would have to contain, is what cl does with the original's text. CPickups::DoPickUpEffects' unused
-  `bool bDoLightEffect` (DWARF 2147, const 1) moves a spill slot from `[esp+0x10]` to `[esp+0x14]` at all six positions,
-  8 bytes from +258 with no store added (nol8, #3825, pickups.cpp:593). SetupLighting's `float LightMult` takes a stack
-  slot (nol7, Renderer.cpp:660). And where any position gives PC's bytes, nothing is ruled out either: CWeaponEffects::
-  Render's `m_fSpread` (DWARF 385) is 10 bytes off from +a10 at its block's start, but the same bytes after the
-  inner if/else or at the block's end, places its declaration line rules out (rct, #3820, WeaponEffects.cpp:214).
+  original would have to contain, is what cl does with the original's text. CPickups::DoPickUpEffects' unused `bool
+  bDoLightEffect` (DWARF 2147, const 1) moves a spill slot from `[esp+0x10]` to `[esp+0x14]` at all six positions, 8
+  bytes from +258 with no store added (nol8, #3825, pickups.cpp:593 (at 6621b8cec)). SetupLighting's `float LightMult`
+  takes a stack slot (nol7, Renderer.cpp:660 (at 7d96be762)). And where any position gives PC's bytes, nothing is ruled
+  out either: CWeaponEffects:: Render's `m_fSpread` (DWARF 385) is 10 bytes off from +a10 at its block's start, but the
+  same bytes after the inner if/else or at the block's end, places its declaration line rules out (rct, #3820,
+  WeaponEffects.cpp:214 (at 6621b8cec)).
 
 It's the same line rct drew for forms
 ([11-22-1800](2026-11-22-1800-a-kept-form-that-libgtasas-rows-or-dwarf-contradict-gets-a-fakematch-tag-unless-pcs-original-plausibly-differs.md)):

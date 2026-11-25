@@ -19,7 +19,7 @@ Each instance below was re-read:
   `GetRandomNumberInRange(1000, 2500)`, which rnd wrote in place of our `GetRandomNumberInRange(0, 1500) + 1000`
   (TaskSecondary.cpp:1264). `CStreaming::StreamPedsForInterior` (40bbb0) has min -3 and max 3 on call line 6513, the add
   inside the inline, and the main-file subtract at 6513:36. acx (#4031) made ours `IndexHusband -
-  CGeneral::GetRandomNumberInRange(-3, 3)`, Android's text (streaming.cpp:3710). The old `IndexHusband + 3 - ...(0, 6)`
+  CGeneral::GetRandomNumberInRange(-3, 3)`, Android's text (streaming.cpp:3688). The old `IndexHusband + 3 - ...(0, 6)`
   put a main-file `+` where libGTASA has the inline's.
 - **`min` 0 where our call folds in a constant means the constant was added outside the call,** on a main-file row,
   and that row's column gives the order. `BreakObject_c::DoCollisionResponse` (59de40) has min 0 and max 32 on call
@@ -34,9 +34,9 @@ Each instance below was re-read:
     `GetRandomNumberInRange(WC_JELLYFISH1, WC_TURTLE)` (WaterCreatures.cpp:401).
   - `CTaskSimplePlayHandSignalAnim::StartAnim` (61af60): min 0, max 5, `add.w r6, r0, #0x140` at 605:62, and the DWARF
     declares `randBodyAnimId` on 605. With `\tAnimationId randBodyAnimId = (AnimationId)(` in front, only
-    `ANIM_HANDSIGNAL1 + ...` puts the `+` at :62. Ours had the call first, which puts it at :84 (TaskAnims.cpp:466).
+    `ANIM_HANDSIGNAL1 + ...` puts the `+` at :62. Ours had the call first, which puts it at :84 (TaskAnims.cpp:460).
   - `CTaskComplexUseAttractor::CreateNextSubTask` (632730) goes the other way: min 1 and max 51 on call line 3278,
-    where ours was `GetRandomNumberInRange(0, 50)` and `iMoney = iRandom * 20 + 20` (TaskBasic.cpp:1426-1427). rnd's
+    where ours was `GetRandomNumberInRange(0, 50)` and `iMoney = iRandom * 20 + 20` (TaskBasic.cpp:1441-1442). rnd's
     `(1, 51)` and `iRandom * 20` give `iRandom` no location, as libGTASA's DIE on 3278 has none, and put the iMoney
     line at one offset.
 

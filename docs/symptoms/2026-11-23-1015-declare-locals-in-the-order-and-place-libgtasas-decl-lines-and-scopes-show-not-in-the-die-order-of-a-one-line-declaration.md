@@ -14,14 +14,14 @@ frame nor its registers in any of them.
 
 - `CVisibilityPlugins::RenderHeliRotorAlphaCB` (7340b0) has DIEs pClump 1109, pCarFrame 1110, `result` 1111,
   `dotProduct` 1112, pFrame 1113. So `RwV3d result; float dotProduct;` go between pCarFrame and pFrame
-  (VisibilityPlugins.cpp:623-624), and `dotProduct = ...` is assigned later. Row 1119's column 16 was 15 with a
+  (VisibilityPlugins.cpp:630-631), and `dotProduct = ...` is assigned later. Row 1119's column 16 was 15 with a
   `float ` in front of it. Its DIEs are listed pFrame first, which is not their line order, so the DIE order alone
   says little. The tail rotor's callback (734170) is the same at 1137/1138, row 1145.
 - `CQuaternion::Slerp` (59c300) has `fAlpha` and `fBeta` both on line 258 at function level (Quaternion.cpp:65),
   before the `if (fTheta == 0.0f)` on 260.
 - `CCurves::CalcSpeedVariationInBend` (43c660): `float DotProduct = StartDirX * EndDirX + ...;` sits at 247, two
   lines below ReturnVal, because row 247's first column, :31, is where that text puts the `*`
-  (conversations.cpp:1042).
+  (conversations.cpp:1039).
 - `CEventGlobalGroup::GetSoundLevel` (4ab900) has `fEventNoise` (ren's lead for our `fLevel`) at function level
   (464), between fNoiseTotal and the `for`.
 - The others are `PruneReferences`, `DeleteCP`, `TestRoomForDummyObject`, `RenderEntity`'s `bResetColours`,
@@ -64,7 +64,7 @@ assignment), `C3dMarkers::LoadMarker` (722810, 3058-3063 with the blank 3061) an
 (942), and row 969 has one column, :16, for the whole computation, with no store. That column is the `=` of
 `AngleWeAreAt = ...` two tabs deep (two tabs, 12 letters and a space). A row on the `=` with no type in front of the
 name means the local is declared somewhere else, so our `float AngleWeAreAt;` went to the top and the assignment stayed
-in the loop (sprite2d.cpp:561, 579). cro (#3944) later gave the declaration `= 0.0f`, because libGTASA's range for it
+in the loop (sprite2d.cpp:547, 567). cro (#3944) later gave the declaration `= 0.0f`, because libGTASA's range for it
 starts at a constant 0 from +0x28, as Android's text gives
 ([11-23-1432](2026-11-23-1432-a-constant-initialiser-whose-range-libgtasa-starts-at-the-declaration-is-free-under-cl-13-unless-the-locals-address-escapes.md)). r15c puts an assignment's row at its `=` even when, as here, the row holds no store
 ([11-20-1318](2026-11-20-1318-a-parameter-that-shadows-a-member-is-written-this-arrow-member-and-the-equals-column-tells-the-spellings-apart.md)).
@@ -72,7 +72,7 @@ starts at a constant 0 from +0x28, as Android's text gives
 Three moves that would take an initialiser along gave other bytes, and dpos2 tagged them #3818 with the DWARF's lines in
 the comment. aud32 (#3932) re-ran all three and got the same counts. `CAutomobile::SetupSuspensionLines` declares
 `fMinMult` (737, its initialiser's row) before `fMaxMult` (738), and that order is 256 bytes off from +3cd
-(Automobile.cpp:2483). `CWaterLevel::SetUpWaterFog` declares `case1, case2, case3 = 0` on 5185-5187, which is 6 bytes
+(Automobile.cpp:2488). `CWaterLevel::SetUpWaterFog` declares `case1, case2, case3 = 0` on 5185-5187, which is 6 bytes
 off from +9c (WaterLevel.cpp:3003). Both tags stay. This is
 [11-21-1958](2026-11-21-1958-reordering-plain-local-declarations-is-byte-neutral-under-cl-13-so-declare-where-the-dwarf-does-and-leave-the-assignment-in-place.md)'s
 rule again: a constant or computed initialiser that moves with its declaration can cost cl 13 bytes, and a bare
@@ -87,8 +87,8 @@ bytes off. aud32 found those tags wrong. libGTASA's `BestDist` is `constu 0x461c
 +0x8a and the first instruction after row 3039's `FindObjectsInRange` call. In the drive-by function it's from 5dfc48,
 +0xc8, right after the `nNum` sum on 3140. An r15c splice of the assignment gives +0x8a and +0xc8 exactly. Android's
 initialiser gives +0x16 and +0x22. So the DWARF backs our assignment and rules out Android's initialiser, and the two
-tags became plain notes (Weapon.cpp:1271-1274, 1344-1347). `DoDoomAiming`'s `BestDist` (DIE 2955) already had a note of
-that kind (Weapon.cpp:1192). rck (#3935) used the same test on DoTailLightEffect. `colR` is constant 0 from 591006
+tags became plain notes (Weapon.cpp:1278-1281, 1351-1354). `DoDoomAiming`'s `BestDist` (DIE 2955) already had a note of
+that kind (Weapon.cpp:1198). rck (#3935) used the same test on DoTailLightEffect. `colR` is constant 0 from 591006
 (+0x1f2), the first instruction after the inlined Sqrt's `vsqrt`, and `colG`/`colB` are `const_value 0`. A splice of
 initialisers on 10777 starts the range at +0x194, and our old ones, ahead of the Sqrt, at +0x1f8. A bare `int32 colR,
 colG, colB;` with `colR = colG = colB = 0;` after the Sqrt gives +0x1f2, so rck landed that and removed the tag
@@ -109,17 +109,17 @@ left underneath. After ren's `CurrentText` rename (#3920), `CShinyTexts::Render`
 (`UInt8 Red = aShinyTexts[CurrentText].Red;` and the next two) were off by -11 against the region's -5. That residual
 is six columns, exactly `UInt8 `. libGTASA's rows there (2274:35, 2275:37, 2276:36) are those of plain assignments,
 and the DIEs of `Red`, `Green` and `Blue` sit at function level (2247). rck moved the declaration up and left the
-assignments in the loop (specialfx.cpp:1752, 1772-1774), and the lines came back to the region's offset with the same
+assignments in the loop (specialfx.cpp:1268, 1288-1290), and the lines came back to the region's offset with the same
 bytes. That's AngleWeAreAt's rule above, found from the other side: a constant residual equal to the width of a type
 and a space is a declaration the original didn't have on that line.
 
 **Round 3: two plain moves, and a splice that contradicts a DIE line (lds19, #3946).** `CPed::PlayFootSteps`
-(5e57f0) got `float fVolume;` right before the surface switch (Ped.cpp:3081). Its DIE is 4894, in the switch's
+(5e57f0) got `float fVolume;` right before the surface switch (Ped.cpp:2259). Its DIE is 4894, in the switch's
 enclosing block, and the switch's row is 4895. `CREATE_CAR_GENERATOR_WITH_PLATE`'s `CarGeneratorIndex` moved to its
 inner block's top. Both kept the bytes. The same command's buffer couldn't move
 ([11-23-1432](2026-11-23-1432-libgtasas-dwarf-can-put-a-script-commands-address-passed-local-in-an-inner-block-where-cl-13s-frame-needs-it-at-the-cases-top.md)).
 A DIE line alone isn't always enough to move a declaration. `CFont::ProcessCurrentString` (71a220) has `FirstWord` at
-1524, after `NumberLines` (1522), and ours declares it near the top (font.cpp:1193), as Android does. In an r15c
+1524, after `NumberLines` (1522), and ours declares it near the top (font.cpp:1192), as Android does. In an r15c
 compile of Android's text with only that move, two registers (sl and fp) swap against libGTASA. With Android's early
 declaration they don't. So Android's text differs from the original somewhere else in the function, and the move
 waits until that difference is found. lds19 left it as a lead.

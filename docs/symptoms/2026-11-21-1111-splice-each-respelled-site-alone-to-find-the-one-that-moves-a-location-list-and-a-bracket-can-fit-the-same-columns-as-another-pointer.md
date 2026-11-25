@@ -16,7 +16,7 @@ Then check the columns. libGTASA's at 11595 (47, 49, 73, 75) fit two texts: our 
 pHeli->m_vecMoveSpeed.z * 100.0f`, which leaves the location residue, and
 `pHeli->GetPosition().z + (pVeh->m_vecMoveSpeed.z * 100.0f)`, whose opening bracket makes up the one character `pVeh`
 is shorter than `pHeli`, and which gives the columns and the full DWARF. The line is tab-indented in libGTASA. That form
-landed (carctrl.cpp:2684), same bytes under cl 13 (try-func 0 failed):
+landed (carctrl.cpp:8606), same bytes under cl 13 (try-func 0 failed):
 
 ```cpp
     float PredictedHeight = pHeli->GetPosition().z + (pVeh->m_vecMoveSpeed.z * 100.0f);

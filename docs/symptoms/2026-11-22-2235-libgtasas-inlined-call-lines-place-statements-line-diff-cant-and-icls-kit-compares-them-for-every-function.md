@@ -61,7 +61,7 @@ as a dropped statement
 `decl` kind for "declared in ours, initialised later in the original" also fires when both sides wrap a declaration
 (`const float x =`, with the call on the next line), so that the call is at the declaration's line + 1 on each side.
 Nothing differs there. tgrA found it in `CPedGeometryAnalyser::ComputeRouteRoundEntityBoundingBox` (5f3dd0), whose
-`fRadiusBlockage1` and `fRadiusBlockage2` are wrapped on both sides (PedGeometryAnalyser.cpp:1216-1219). Before reading
+`fRadiusBlockage1` and `fRadiusBlockage2` are wrapped on both sides (PedGeometryAnalyser.cpp:1207-1210). Before reading
 a `decl` hit as an initialiser that came later, check whether our own call is on the declaration's next line too.
 
 **The `miss` and `extra` kinds (wro, #3931).** A `miss` or `extra` is a helper call against a written-out body only where

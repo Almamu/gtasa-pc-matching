@@ -46,7 +46,7 @@ reason is aud10's case above, which keeps its block, and the abstract-DIE reason
 abs spliced
 `CMessages::ClearPreviousBriefArray` (69de70) with r15c. libGTASA has `C` (643) directly under the subprogram (641),
 and its `<` row is 645:16. The splice of `Int16 C; for (C = 0; C < 20; ...)` reproduces both exactly, so in a concrete
-function the flat counter is the original's text. That one stayed as it is (messages.cpp:437), because mobile added an
+function the flat counter is the original's text. That one stayed as it is (messages.cpp:424), because mobile added an
 `if (!SkipBriefsClear)` to the body. The constructors are the exception: clang already gives a constructor's body a
 block of its own
 ([11-22-1124](2026-11-22-1124-clang-puts-a-constructors-or-destructors-body-in-a-lexical-block-of-its-own-so-a-local-in-that-block-was-declared-at-function-scope.md)).
@@ -63,12 +63,12 @@ PR body lists them).
 each case with only the counter changed (`~/.cache/gtasa-pc/fm/unr/`, abs's `var2.py`). `CDarkel::StartFrenzy`
 (43d3b0) has a two-pass loop r15c unrolls, and libGTASA still has `Player` (781) in a depth-1 block of its own (783).
 Android's `for (Int32 Player = 0; ...)` gives exactly that block, while a declaration at function scope drops it, so
-the for-init is the original's (darkel.cpp:279). A 5-element test loop, fully unrolled, keeps the for-init block in an
+the for-init is the original's (darkel.cpp:283). A 5-element test loop, fully unrolled, keeps the for-init block in an
 abstract (inline-only) tree as well as in a concrete one. So of dwl's three reasons only the constructor one holds:
 anywhere else, a counter libGTASA has flat was declared on its own line, whatever happened to the loop. unr landed it with the
 same bytes in `CBike::ResetSuspension` (6b6740, one `int32 i;` for two loops), `LiesInsideBoundingBox` (5f3880),
 `DrawContollerScreenExtraText` (57d8d0, `OptionOrderToDisplay` flat between `TimeForFlash` 944 and 946),
-`CPathFind::RemoveInterior` (44e1a0, one `Int32 k;` for two loops, pathfind.cpp:770), `CPhysical::ProcessCollision`
+`CPathFind::RemoveInterior` (44e1a0, one `Int32 k;` for two loops, pathfind.cpp:2874), `CPhysical::ProcessCollision`
 (54dfb0, one `uint16 j;` for three loops, Physical.cpp:4589, whose block range {1492} the flat splice reproduces) and the
 header inlines `CDecisionMaker::SetDefault`/`From` (PedIntelligence.h:707-708 and 716-717; abstract DIEs 0x5e4fe8 and
 0xbe6f2f, `i` at decl+2 with no block). cov (#3847) gave CAcquaintance's counter libGTASA's type `int` (PedType.h:72
@@ -89,7 +89,7 @@ Two rules settle the cases that depth alone can't:
 - **A counter declared on a line of its own, ahead of another local of the same block, isn't a for-init.** The
   for-init form would put it after that local. In `CGame::InitialiseWhenRestarting` (53c680) libGTASA declares `i` at
   1367, flat in the else block, before `WaitLoopNumIterations` (1368), with the loop at 1369. That gives `int i;
-  const int WaitLoopNumIterations = 50; for (i = 0; ...)` (Game.cpp:856-858). `CPedShelterAttractor::BroadcastDeparture`
+  const int WaitLoopNumIterations = 50; for (i = 0; ...)` (Game.cpp:768-770). `CPedShelterAttractor::BroadcastDeparture`
   (5ef570) declares its second `i` at 627 ahead of `N` (628), the same way (PedAttractor.cpp:1126-1128).
   `CTaskAllocatorKillThreatsDriveby::AllocateTasks` (69cc30) declares both `i`s one line before their loops (916/917
   and 965/966), so it has `int i; for (i = 0; ...)` twice (taskallocator.cpp:629-630 and 655-656). All three kept
@@ -98,7 +98,7 @@ Two rules settle the cases that depth alone can't:
   counter's block starts 2 lines after its declaration: the for's line, then Allman's `{`, then the first statement. A
   counter declared on its own line, flat in an if's body, has its block 3 lines after the declaration. In
   `CWanted::Update` (562c90) `j` is declared on the for's line (254) and its block starts at 256, alone in it. So the
-  original was `for (uint8 j = i; ...)` (Wanted.cpp:176). Android's `uint8 j;` plus `for (j = i; ...)` gives 3 lines,
+  original was `for (uint8 j = i; ...)` (Wanted.cpp:184). Android's `uint8 j;` plus `for (j = i; ...)` gives 3 lines,
   though the depth is the same either way. Same bytes. The row's columns don't back it, though (aud26, #3851): fin's
   reason, a condition at column 21 "10 characters after `for (`", fits neither text. aud26's r15c re-splice gives
   24/50/26 for ours and 18/44/20 for Android's against libGTASA's 21/42/22, so the init, condition and bound differ
@@ -118,9 +118,9 @@ unrolled, undetermined or held, all the same bytes:
 
 - `CCheat::MayhemCheat` (439b20): `int i;` and `int k;` on their own lines (cheat.cpp:882, 897). Our for-init `i`
   leaned on cl's old for scope to reuse the loop's `i` after it, which clang can't compile.
-- `CPopulation::AddToPopulation` (614720): the sunbather loop's `int k;` after `bool bHit;` (Population.cpp:2762),
+- `CPopulation::AddToPopulation` (614720): the sunbather loop's `int k;` after `bool bHit;` (Population.cpp:2765),
   flat with bHit in one block (1687, 1688).
-- `CPopulation::PlaceCouple` (613d60): `int k;` (Population.cpp:2303), flat with z and pHitObjects, the body's block at
+- `CPopulation::PlaceCouple` (613d60): `int k;` (Population.cpp:1009), flat with z and pHitObjects, the body's block at
   the declaration + 3.
 
 A constructor body is a block either way, so fin2 skipped those. `COctTree::NoOfChildren` (5a6de0) is a lead. Its

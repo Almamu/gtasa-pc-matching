@@ -22,7 +22,7 @@ PR, `~/.cache/gtasa-pc/fm/aud29-result.txt`). Each row below was re-read for thi
 
     With one tab, `\tfloat Added_Tags = 10 * CTagManager::GetPercentageTagged();` puts `10` at 21, `*` at 24 and
     `CTagManager` at 26. So 21 is where the whole product starts, which is the value that gets converted. Ours is
-    Stats.cpp:1521. Android writes `GetPercentageTagged() * 10`.
+    Stats.cpp:1526. Android writes `GetPercentageTagged() * 10`.
   - `CGlass::GeneratePanesForWindow` (libGTASA 5ac0f4), row glass.cpp:713:
     - `SideIndex`'s `vcvt.f32.u32` (5ac332) is at :22, where `SideIndex` starts.
     - The `vmul` (5ac33a) is at :32.
@@ -74,13 +74,13 @@ libGTASA's at the row's pinned offset. Some of them (re-read with `lines.py --co
 | ours | function | change | libGTASA's row |
 |---|---|---|---|
 | Quaternion.cpp:42 | `CQuaternion::Get(RwV3d *, float *)` 59c230 | `ACos(w * 2.0f)` to `ACos(2.0f * w)` | 232: `vadd s0, s0, s0` (4504da) at :33, `w`'s `vldr` (4504d4) at :35, after it |
-| script.cpp:3348 | `CTheScripts::Init` 468d50 | `= (float)RsGlobal.screenWidth` to `= RsGlobal.screenWidth` | 3467: `vstr` at :43, the `vldr` and `vcvt.f32.s32` at :45, right after `= ` |
+| script.cpp:3368 | `CTheScripts::Init` 468d50 | `= (float)RsGlobal.screenWidth` to `= RsGlobal.screenWidth` | 3467: `vstr` at :43, the `vldr` and `vcvt.f32.s32` at :45, right after `= ` |
 | Ropes.cpp:222 | `CRope::UpdateWeightInRope` 5561b0 | `Diff * (float)(i - FixedAtNode)` to `Diff * (i - FixedAtNode)` | 383: the `subs` and `vcvt.f32.s32` at :34, the bracket; `FixedAtNode`'s `ldrb` at :39 |
 | streaming.cpp:237 | `CStreaming::IsInitialised` 407600 | `return (bool)ms_bIsInitialised;` to `return ms_bIsInitialised;` | 457: `ldr`/`cmp`/`movne` at :9, right after `return ` |
 | Transmission.cpp:33 | `cTransmission::InitGearRatios` 6d0460 | `1.0f / m_nNumberOfGears` to `1.0f / (float)m_nNumberOfGears` | 57: `vdiv` at :29, the `ldrb` and `vcvt.f32.u32` at :38, 7 (`(float)`) after the operand's start |
 | specialfx.cpp:874 | `CBulletTraces::Render` 723c10 | `(float)lifeTime / (float)...` loses its first cast only | 1369: `lifeTime`'s `vcvt.f32.u32` at :22, `vdiv` at :31, `LifeTime`'s at :40 |
 
-The rest are `CTaskComplexReactToAttack::CreateSubTask`'s two `(int)m_fDamage` (TaskAttack.cpp:2235/2237, rows
+The rest are `CTaskComplexReactToAttack::CreateSubTask`'s two `(int)m_fDamage` (TaskAttack.cpp:3979/3981, rows
 5069/5071) and the six `= (float)ScriptParams[n]` of CREATE_BIRDS in script11.cpp's `ProcessCommands2100To2199`.
 cvc's table is in `~/.cache/gtasa-pc/fm/cvc-result.txt`.
 

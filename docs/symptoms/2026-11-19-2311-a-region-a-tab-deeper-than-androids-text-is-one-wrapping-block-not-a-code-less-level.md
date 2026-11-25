@@ -42,7 +42,7 @@ lines from 630 to the closing brace at 635 hold the store and four `}`. The same
 `CTaskComplexPartnerDeal::StreamRequiredAnims` and `CTaskComplexPartnerGreet::StreamRequiredAnims` already wrapped,
 with the same split at 711:7/:6 and 812:7/:6. aud37 spliced the wrapped form: every offset and column but one
 (`GetAnimationBlockIndex` at :23 against 622:24) is libGTASA's, the lists are the same and there is one lexical block,
-and whole-file try-func kept 682310. It's now `if (!m_animsReferenced) { ... }` (TaskPartner.cpp:384-407).
+and whole-file try-func kept 682310. It's now `if (!m_animsReferenced) { ... }` (TaskPartner.cpp:372-395).
 lds21 (#4000) settled the one column left: the same +1 is on `RemoveStreamedAnims`' 652:24 and on PartnerGreet's 816:24
 and 833:24, while PartnerDeal's 715:23 and 732:23 are exactly `\t\t\tint32 blockIndex = `, so it's spacing. It also
 gave `RemoveStreamedAnims` an else arm in place of its `return;`, from RemoveAnimBlockRef at 653:4 and both arms'
@@ -54,7 +54,7 @@ exact splice's lexical blocks with libGTASA's, with the same bytes each time. Ea
 - **No block, so an early return.** `CCarCtrl::ScriptGenerateOneEmergencyServicesCar` (42fbc0) has `pNewCar` (12405)
   at function scope, and its rows are at depth 1: the test at 12403:6, the call at 12405:25 and `if (pNewCar)` at
   12407:6. `if (!CStreaming::HasModelLoaded(ModelIndex)) return false;` and then the declaration give that
-  (carctrl.cpp:6209-6211). The splice's column mismatches went from 18 of 28 to none.
+  (carctrl.cpp:9221-9223). The splice's column mismatches went from 18 of 28 to none.
   `CPopulation::PlaceMallPedsAsStationaryGroup` (613cd0) went back to Android's early return the same way, as its four
   locals are at function scope.
 - **Blocks, so wrapping `if`s instead of `continue`s.** `CTimeCycle::FindTimeCycleBox` (55ffd0) has the loop's `i` in
@@ -68,11 +68,11 @@ exact splice's lexical blocks with libGTASA's, with the same bytes each time. Ea
   which gives the block but moves PC's NULL return (138 bytes differ under cl 13). An early `return NULL;` followed by
   `else { ... }` gives the same block and PC's bytes (TaskCar.cpp:1506-1516).
 - **And where neither fits, a tag.** `CConversationForPed::IsPlayerInPositionForConversation` (43ac40) has `DotPr` at
-  function scope and every later test at depth 1, which is Android's flat text. The flat form lays out the distance
-  test differently under cl 13 (133 bytes), so the else arm stays, tagged FAKEMATCH (#3818). The function already
-  had that #3818 tag in the comment above it (conversations.cpp:847), and l0m's second copy inside it reached main,
-  because the fix landed on the branch after the squash. aud41 (#4032) removed the copy. Grep the whole function, and
-  the comment block above it, before adding a tag.
+  function scope and every later test at depth 1, which is Android's flat text. The flat form lays out the distance test
+  differently under cl 13 (133 bytes), so the else arm stays, tagged FAKEMATCH (#3818). The function already had that
+  #3818 tag in the comment above it (conversations.cpp:847 (at 86bfb9efa)), and l0m's second copy inside it reached
+  main, because the fix landed on the branch after the squash. aud41 (#4032) removed the copy. Grep the whole function,
+  and the comment block above it, before adding a tag.
 
 Since the maintainer's 2026-11-24 "Readable is enough" ruling ([CONTRIBUTING.md](../../CONTRIBUTING.md)), a readable
 form like that else arm needs no FAKEMATCH tag even where libGTASA differs. The tags named here are history, and the
@@ -86,7 +86,7 @@ re-read:
   `pEntry` block [+0x38,+0x7a) and the grid's block from +0x86 as siblings at depth 1. Ours nested the grid inside the
   else arm. A bare `{ }` round the else arm's loop gives libGTASA's tree exactly, as the variable-less else block drops
   out, and its rows move a tab deeper, to libGTASA's (the `while` at :4). Column mismatches went from 84 to 72
-  (PC_PlantsMgr.cpp:362-366).
+  (PC_PlantsMgr.cpp:359-363).
 - **Pin the file's `if(` or `if (` on a test of known depth first.** `CWeaponInfo::GetWeaponReloadTime` (743d70) has
   its depth-1 tests at 198:5 and 205:10, which is `\tif(` and `\telse if(`, so this file writes `if(`. Its chain's
   tests at 210:6 and 212:11 are then a tab deeper, depth 2, and the DWARF has a block [+0x12,+0x70) holding

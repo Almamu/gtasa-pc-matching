@@ -20,7 +20,7 @@ The same holds for any expression. Work the tight model out on the whole line, s
 belongs to the next segment (cnm, #3858). `Interior_c::PlaceObject` (5934e0) had `rot * 3.1415927f / 180.0f`. Row 1135
 is [10 21 24]: `RotateZ` at 10, the `*` 11 after it, which is the tight `RotateZ(rot*`, and the `/` 3 after that, so the
 name between them has 2 characters. `PI` is the only name of that value and length (Maths.h's define), and `rot * PI /
-180.0f` (Interior.cpp:785) kept the bytes. In `CMessages::Display` row 228 is [3 41 78] against ours [9 47 65]: the `<`
+180.0f` (Interior.cpp:781) kept the bytes. In `CMessages::Display` row 228 is [3 41 78] against ours [9 47 65]: the `<`
 at our offset (the depth's 6), the `++` 19 further right, which is `NUM_BIG_MESSAGE_ROWS` (a DWARF enumerator, Android's
 text at every site) against our `7`. That one is backed but blocked: the enumerator in messages.h moves ControllerConfig's
 52fe10 by +1, and its room is 0..0 (patch in `~/.cache/gtasa-pc/enum/cnm/num-big-message-rows.patch`).
@@ -43,7 +43,7 @@ above as too long, isn't. In `CAEVehicleAudioEntity::ProcessPlayerProp` libGTASA
 first `*`, which is `xy_normalised`, and 33 from there to the last `*`, which is the DWARF variable
 (`_ZL33AE_AIRCRAFT_FRONT_TO_REAR_LEAKAGE`, declared at 5769). So the original wrote `(1.0f - xy_normalised *
 AE_AIRCRAFT_FRONT_TO_REAR_LEAKAGE)`, and cnm's 13-character name was the other operand. lds15 swapped the operands in
-the five functions (AEVehicleAudioEntity.cpp:5371, 5577, 5876, 5993, 6459), same bytes. The other names above stay
+the five functions (AEVehicleAudioEntity.cpp:4747, 4994, 5294, 5411, 5878), same bytes. The other names above stay
 leads: pathfind's have steady lengths but no backed spelling, and clouds' and watercannon's rows disagree with each
 other.
 

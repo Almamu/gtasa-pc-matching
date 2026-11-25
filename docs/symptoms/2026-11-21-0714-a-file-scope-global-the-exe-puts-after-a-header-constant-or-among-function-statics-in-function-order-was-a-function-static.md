@@ -46,7 +46,7 @@ which only the data and alias rows see.
 
 datH (#3687) audited `envMatrixBuilding` and left it a function static by analogy only: cl 13 8-aligns a 64-byte array
 in a file's plain `.bss` too (section alignment 2**3), so a file-scope definition ahead of ObjPipeline gives the same
-layout at c02c70, and an 8-aligned place alone doesn't show a function static (CustomBuildingPipeline.cpp:475-480).
+layout at c02c70, and an 8-aligned place alone doesn't show a function static (CustomBuildingPipeline.cpp:369-374).
 The `.data` case does decide: TimeCycle.cpp's `TUNNEL_EXTRA_COLOUR` is a const local in Android (TimeCycle.cpp:600), but
 PC reads it from memory and has it at 8cdee0, after `GreyValuesDuringDay` (8cded8) among the file's function statics,
-so it's a `static Int32 TUNNEL_EXTRA_COLOUR = 9;` of its function (TimeCycle.cpp:768), same bytes.
+so it's a `static Int32 TUNNEL_EXTRA_COLOUR = 9;` of its function (TimeCycle.cpp:781), same bytes.

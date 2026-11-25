@@ -99,7 +99,7 @@ BULLETPROOF_CHEAT/SUPERPUNCH_CHEAT (+2) moves only the later group, so the two g
 top-of-file map can't be read for a move that isn't uniform. Measured by try-func on main 7d6acca58: +2 breaks it
 (1 failed), and +3 and +5 keep it, with StatsDisplayList's keys where they were. That agreed with the top-of-file map
 this time, but only the measurement says so. blk2 paid the +2 with three of cheat.h's DWARF-only declarations, ShowChaseStatCheat,
-FixCarCheat and DoDebugCheats (libGTASA's cheat.h:240, 258 and 325), for +5 (cheat.h:121-126, 143-144, 176-177),
+FixCarCheat and DoDebugCheats (libGTASA's cheat.h:240, 258 and 325), for +5 (cheat.h:123-129, 146-147, 179-180),
 where Stats keeps (room -2..+0). For an edit between a function's key groups, read cwpredict's UNKNOWN as "try it":
 the keep set is the function's own and can have holes.
 

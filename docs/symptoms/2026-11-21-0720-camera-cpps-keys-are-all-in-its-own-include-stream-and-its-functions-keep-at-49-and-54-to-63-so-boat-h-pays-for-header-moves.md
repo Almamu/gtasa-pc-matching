@@ -6,7 +6,7 @@ Family: tools
 was -10..0 with nothing upward. pay8 (#3676) wrote that 518500's keys `TheText` and `TheCamera` are declared inside the
 precompiled header. They aren't. The PCH's text ends where Camera.cpp's own line 1 begins, and both are read later,
 from Camera.cpp's own includes: TheCamera from Camera.h (its first include) and TheText from `../Text/text.h`
-(Camera.cpp:53). So Camera.cpp's include list decides which header additions move TheText as well as "BUSTED". In
+(Camera.cpp:57). So Camera.cpp's include list decides which header additions move TheText as well as "BUSTED". In
 our order WeaponInfo.h, World.h and Vehicle.h come before text.h, and door.h after it. Measured with try-func, using
 pads (`#ifdef` hooks of N symbols set by `/D`, one compile per value) just before and just after text.h's include:
 - Shifts 0..63 of every Camera.cpp key, with TheText moved too or not, in our include order and in Android's
