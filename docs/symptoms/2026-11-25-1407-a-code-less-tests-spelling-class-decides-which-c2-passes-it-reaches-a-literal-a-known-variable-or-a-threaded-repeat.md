@@ -84,9 +84,9 @@ issue):
   without the block and `tv1022 + tv1024` with it. A temporary ranks `(n * 64) mod 65536`, so the slot goes first only
   once the base's number wraps past a multiple of 1024: the slot at 1022 or 1023 mod 1024, which is 721 or 722 more
   late temporaries ahead of the address. That's a count, not a form; a bracket or a named float gives about 1 each,
-  and an expression written again that C2 merges gives a whole pool (32) with no code, but 22 pools is no natural
-  repeat (esc, #4136,
-  [11-25-1543](2026-11-25-1543-an-expression-written-twice-that-c2-merges-still-takes-late-temporary-numbers-and-leaves-no-code.md)).
+  and an expression written again that C2 merges moves late numbers by whole pools (32) with no code, which can't
+  give the residue mod 32 this needs (esc, #4136, and mrl,
+  [11-25-1543](2026-11-25-1543-an-expression-written-twice-that-c2-merges-adds-early-temporaries-and-leaves-no-code-so-it-moves-every-late-number-by-whole-pools-only.md)).
   The other way, the base value-numbered before the slot, needs an earlier statement that loads m_pBankSlotData alone,
   and the PC-only function has none. Measured: a `tBankSlot *` local for m_pBankSlotData before the loop (276 bytes
   from +0), at the loop's top (261, 0x12f), and a per-slot pointer at every access (202, 0x12e). The dead store at

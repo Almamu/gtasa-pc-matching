@@ -61,9 +61,9 @@ With and without each tag (hooked compiles of the real files), what moves is onl
 
 So in a big function a numbering dead block needs a code-neutral form that adds or removes whole pools of early or
 locals symbols, anywhere in the function, and statement-level forms that remove an inline expansion or share a
-subexpression change code. One live construct does add late temporaries with no code: an expression written again
-that C2 merges, a whole pool at a time
-([11-25-1543](2026-11-25-1543-an-expression-written-twice-that-c2-merges-still-takes-late-temporary-numbers-and-leaves-no-code.md)).
+subexpression change code. One live construct does move the late numbers with no code: an expression written again
+that C2 merges adds early temporaries, so it moves every late number by whole pools, never by a residue
+([11-25-1543](2026-11-25-1543-an-expression-written-twice-that-c2-merges-adds-early-temporaries-and-leaves-no-code-so-it-moves-every-late-number-by-whole-pools-only.md)).
 Before taking a probe for a count, check the pools, the `tv`s and the `$T`s with and without it: #2970's moves no
 count but moves the CRect's `$T`s by a pool
 ([11-25-1543](2026-11-25-1543-printmaps-probe-moves-the-crects-t-numbers-as-its-early-temporary-wins-pool-1024-from-the-locals-so-read-the-t-numbers-before-calling-a-probe-no-numbering.md)).

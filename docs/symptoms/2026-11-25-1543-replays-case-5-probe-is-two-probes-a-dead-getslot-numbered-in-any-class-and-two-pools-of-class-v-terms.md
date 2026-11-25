@@ -27,7 +27,7 @@ function's end as class V, with 10 to 82 terms, the block never matches (27, 5, 
 bound to case 5's place.
 
 The terms have a live stand-in in principle, a repeated expression C2 merges
-([11-25-1543](2026-11-25-1543-an-expression-written-twice-that-c2-merges-still-takes-late-temporary-numbers-and-leaves-no-code.md)).
+([11-25-1543](2026-11-25-1543-an-expression-written-twice-that-c2-merges-adds-early-temporaries-and-leaves-no-code-so-it-moves-every-late-number-by-whole-pools-only.md)).
 The GetSlot has none: a live GetSlot in case 5 emits its code, and an unused call result is a pad. Natural repeats
 measured: the twelve RwFrame stores through `RwFrameGetMatrix(RwCameraGetFrame(...))` instead of pFrame, 633 bytes
 (0xdc4); the three products through OldScale, 686 bytes (0xd7c).

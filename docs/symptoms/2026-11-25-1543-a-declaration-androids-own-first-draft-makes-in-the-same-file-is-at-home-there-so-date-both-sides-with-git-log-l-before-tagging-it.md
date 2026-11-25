@@ -31,4 +31,9 @@ And the other way round, a header is not a home only because it is the definer's
 Camera.cpp globals cmk2 put in Camera.h only in theirs (Android's script.cpp:104, World.cpp:68, Renderer.cpp:63). Both
 placements are readable, so neither needs a tag.
 
+For a macro, the same test needs two more conditions (l61, 2026-11-25): Android's macro has our body, or one that gives
+PC's bytes; and the name doesn't redefine a home header's macro or inline that our file sees. stdkey.c's RtQuatNegate
+fails the second (Android's first draft has it, but PC sees the SDK's rtquat.h one), and BoneNode.cpp's DEGTORAD the
+first (Android's body is 218 bytes off). Both are written out instead, which the ruling counts as plain.
+
 **Issues:** #4061: these five sites are resolved (plain notes). #4061 stays open for its other sites.

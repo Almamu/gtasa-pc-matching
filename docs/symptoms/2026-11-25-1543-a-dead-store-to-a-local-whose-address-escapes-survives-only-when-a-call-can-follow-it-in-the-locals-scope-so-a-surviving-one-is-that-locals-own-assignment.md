@@ -40,5 +40,12 @@ Mobile shows nothing because clang drops the same dead store at the lifetime's e
 rows are no evidence against it. libGTASA's DWARF puts pEntity in the else block, which is the scope (s1's second row)
 where cl 13 would drop the store.
 
+mrl (2026-11-25, no PR; `~/.cache/gtasa-pc/fm/mrl/kit/d1.cpp`) re-tested the rule on its own shapes (an `E *&`
+out-parameter, the store under `if (k)`) and it holds: a call after it, a conditional call later in the block, an
+escape through `E **` or a call as the return expression keep it; arithmetic and a store through another pointer, a
+call only after the block or only in the other arm drop it; of two stores in a row with a call after, only the second
+is kept. libGTASA's location list for pEntity is neutral: the stand-for-jump arm branches to the block's end with no
+call, so clang drops the store there, and a deleted store can't be told from none.
+
 **Issues:** #1067 resolved (the tag became a note with this proof, #4136; flagged for the maintainer: if a dead store
 reads as steering, the tag goes back with the proof).
