@@ -264,7 +264,7 @@ b6ffd0,src/Game/Core/Camera.cpp,?fUnused1stPerson3@?BA@??Process_1rstPersonPedOn
 b6ffd4,src/Game/Core/Camera.cpp,?fUnused1stPerson2@?BA@??Process_1rstPersonPedOnPC@CCam@@QAEXABVCVector@@MMM@Z@4MA,4,00
 b6ffd8,src/Game/Core/Camera.cpp,?fUnused1stPerson1@?BA@??Process_1rstPersonPedOnPC@CCam@@QAEXABVCVector@@MMM@Z@4MA,4,00
 b6ffdc,src/Game/Core/Camera.cpp,?bUnused1stPerson@?BA@??Process_1rstPersonPedOnPC@CCam@@QAEXABVCVector@@MMM@Z@4_NA,4,00
-b6ffe0,src/Game/Core/Camera.cpp,?$S56@?1??Process_1rstPersonPedOnPC@CCam@@QAEXABVCVector@@MMM@Z@4IA,4,00
+b6ffe0,src/Game/Core/Camera.cpp,?$S53@?1??Process_1rstPersonPedOnPC@CCam@@QAEXABVCVector@@MMM@Z@4IA,4,00
 b6ffe4,src/Game/Core/Camera.cpp,?Speed@?1??Process_Editor@CCam@@QAEXABVCVector@@MMM@Z@4MA,4,00
 b6ffe8,src/Game/Core/Camera.cpp,?TargetFOV@?5??Process_M16_1stPerson@CCam@@QAEXABVCVector@@MMM@Z@4MA,4,00
 b6ffec,src/Game/Core/Camera.cpp,?fUnusedM16_1@?5??Process_M16_1stPerson@CCam@@QAEXABVCVector@@MMM@Z@4MA,4,00
@@ -292,7 +292,7 @@ b70058,src/Game/Core/Camera.cpp,?SlowPos@?CE@??Process_DW_HeliChaseCam@CCam@@QAE
 b70064,src/Game/Core/Camera.cpp,?$S60@?CE@??Process_DW_HeliChaseCam@CCam@@QAE_N_N@Z@4IA,4,00
 b70068,src/Game/Core/Camera.cpp,?persistantLampPostPos@?3??Process_DW_CamManCam@CCam@@QAE_N_N@Z@4VCVector@@A,12,00
 b70074,src/Game/Core/Camera.cpp,?timeout@?3??Process_DW_CamManCam@CCam@@QAE_N_N@Z@4HA,4,00
-b70078,src/Game/Core/Camera.cpp,?$S43@?3??Process_DW_CamManCam@CCam@@QAE_N_N@Z@4IA,4,00
+b70078,src/Game/Core/Camera.cpp,?$S55@?3??Process_DW_CamManCam@CCam@@QAE_N_N@Z@4IA,4,00
 b7007c,src/Game/Core/Camera.cpp,?timeout@?3??Process_DW_BirdyCam@CCam@@QAE_N_N@Z@4HA,4,00
 b70080,src/Game/Core/Camera.cpp,?persistantLampPostPosBirdy@?3??Process_DW_BirdyCam@CCam@@QAE_N_N@Z@4PAVCVector@@A,24,00
 b70098,src/Game/Core/Camera.cpp,?$S61@?3??Process_DW_BirdyCam@CCam@@QAE_N_N@Z@4IA,4,00
@@ -300,7 +300,7 @@ b7009c,src/Game/Core/Camera.cpp,?timeoutPlaneSpotter@?BI@??Process_DW_PlaneSpott
 b700a0,src/Game/Core/Camera.cpp,?startFOV@?BI@??Process_DW_PlaneSpotterCam@CCam@@QAE_N_N@Z@4MA,4,00
 b700a4,src/Game/Core/Camera.cpp,?gbFOVZoomPlaneSpotter@?3??Process_DW_PlaneSpotterCam@CCam@@QAE_N_N@Z@4_NA,4,00
 b700a8,src/Game/Core/Camera.cpp,?planeSpotterLocation@?3??Process_DW_PlaneSpotterCam@CCam@@QAE_N_N@Z@4VCVector@@A,12,00
-b700b4,src/Game/Core/Camera.cpp,?$S42@?3??Process_DW_PlaneSpotterCam@CCam@@QAE_N_N@Z@4IA,4,00
+b700b4,src/Game/Core/Camera.cpp,?$S56@?3??Process_DW_PlaneSpotterCam@CCam@@QAE_N_N@Z@4IA,4,00
 b700b8,src/Game/Core/Camera.cpp,?timeoutPlaneCam1@?BG@??Process_DW_PlaneCam1@CCam@@QAE_N_N@Z@4HA,4,00
 b700bc,src/Game/Core/Camera.cpp,?$S63@?BG@??Process_DW_PlaneCam1@CCam@@QAE_N_N@Z@4IA,4,00
 b700c0,src/Game/Core/Camera.cpp,?dirMove@?3??Process_DW_PlaneCam1@CCam@@QAE_N_N@Z@4MA,4,00
@@ -311,7 +311,7 @@ b700d0,src/Game/Core/Camera.cpp,?dirMove2@?3??Process_DW_PlaneCam2@CCam@@QAE_N_N
 b700d4,src/Game/Core/Camera.cpp,?timeoutPlaneCam3@?N@??Process_DW_PlaneCam3@CCam@@QAE_N_N@Z@4HA,4,00
 b700d8,src/Game/Core/Camera.cpp,?$S65@?N@??Process_DW_PlaneCam3@CCam@@QAE_N_N@Z@4IA,4,00
 b700dc,src/Game/Core/Camera.cpp,?gCamPosCached@?EA@??CameraColDetAndReact@CCamera@@QAE_NPAVCVector@@0@Z@4V3@A,12,00
-b700e8,src/Game/Core/Camera.cpp,?$S41@?EA@??CameraColDetAndReact@CCamera@@QAE_NPAVCVector@@0@Z@4IA,4,00
+b700e8,src/Game/Core/Camera.cpp,?$S54@?EA@??CameraColDetAndReact@CCamera@@QAE_NPAVCVector@@0@Z@4IA,4,00
 b700ec,src/Game/Core/Camera.cpp,?DIST_LOWEST_Z@?7??CameraColDetAndReact@CCamera@@QAE_NPAVCVector@@0@Z@4MA,4,00
 b700f0,src/Game/Core/Camera.cpp,?DIST_LOWEST_Z_STORED@?7??CameraColDetAndReact@CCamera@@QAE_NPAVCVector@@0@Z@4IA,4,00
 b700f4,src/Game/Core/Camera.cpp,?FIGHT_AIM_TOWARD_TARGET@?CK@??Process_AimWeapon@CCam@@QAEXABVCVector@@MMM@Z@4MA,4,00
