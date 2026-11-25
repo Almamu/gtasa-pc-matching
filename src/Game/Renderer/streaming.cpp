@@ -150,10 +150,9 @@ void EmptyStreamingFunction3() // real name unknown: an empty function nothing c
 {
 }
 
-// FAKEMATCH (#3258): Streaming.h's placeholder (see RemoveTxd there), here rather than in Streaming.h: with Streaming.h
-// precompiled, cl inlines a body of the header in RequestModel, where the original calls the copy (407100), and it
-// doesn't inline this one
-inline void RequestTxd(int32 index, int32 flags) { CStreaming::RequestModel(index + RESOURCE_ID_TXD, flags); }
+// Streaming.h declares it (see there). Its body is here, not in the class: with Streaming.h precompiled, cl inlines a
+// body of the header in RequestModel, where the original calls the copy (407100), and it doesn't inline this one
+inline void CStreaming::RequestTxd(int32 index, int32 flags) { RequestModel(index + RESOURCE_ID_TXD, flags); }
 
 void CStreamingInfo::Init()
 {

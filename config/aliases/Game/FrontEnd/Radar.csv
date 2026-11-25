@@ -165,7 +165,7 @@ name,label
 ?RadarShowBlipOnAllLevels@CTheScripts@@2EA,_ZN11CTheScripts24RadarShowBlipOnAllLevelsE
 ?RadarZoomValue@CTheScripts@@2EA,_ZN11CTheScripts14RadarZoomValueE
 ?RemoveModel@CStreaming@@SAXH@Z,_ZN10CStreaming11RemoveModelEi
-?RemoveTxd@@YAXH@Z,sub_40c180
+?RemoveTxd@CStreaming@@SAXH@Z,sub_40c180
 ?RequestModel@CStreaming@@SAXHH@Z,_ZN10CStreaming12RequestModelEii
 ?RsGlobal@@3URsGlobalType@@A,RsGlobal
 ?ScriptDebugLine3D@CTheScripts@@SAXMMMMMMII@Z,_ZN11CTheScripts17ScriptDebugLine3DEffffffjj
