@@ -1,8 +1,8 @@
 # 2026-11-25: doc53, symptoms from l61, wid and pch2, and round 3's status
 
 **Done.** A docs pass over the round-3 results merged since doc52 (#4142): l61 (#4143) with aud61's audit, wid
-(#4144) with aud61's audit, pch2's per-unit list, sum3's status on #3296, and unr2's unroller model (in progress). Three
-new files (`docs/symptoms/2026-11-25-1706-*` and `-1717-*`) and touch-ups to five:
+(#4144) with aud61's audit, pch2's per-unit list, sum3's status on #3296, and unr2's unroller result for #2732 (PR to
+come). Three new files (`docs/symptoms/2026-11-25-1706-*` and `-1722-*`) and touch-ups to five:
 
 - wid (tools): a unit whose keys sit in two groups has a two-dimensional count map. Stats' 55a780 has
   StatsDisplayList.h's eight lists, then 48 literals, and a literal-only shift of -21 opens ±3 or ±4 where the uniform
@@ -11,10 +11,11 @@ new files (`docs/symptoms/2026-11-25-1706-*` and `-1717-*`) and touch-ups to fiv
 - wid (tools): a DWARF-only declaration nothing defines can be left out to widen a room, as well as put in to pay for
   a move. Seven went (font.h's two from pay and pay2, FileLoader.h's five from dod3), with the readers per header
   deciding which.
-- unr2 (loops, in progress for #2732): a pointer stepped in the `for` header is an induction variable, so a constant
-  store through it keeps a loop rolled where a pointer local's doesn't. Any named local in the address chain breaks
-  cl 13's invariant-store veto. unr2 also read where a walking pointer's bias comes from: the pairing pops candidates
-  in statement order, and the later one survives a tie.
+- unr2 (loops): a float loop with as many indirect loads as stores stays rolled, so CSkidmarks::Render's bound read
+  through the pointer (`Point == pSkidmark->NumPoints`, which libGTASA's columns fit) replaces #2732's indexed U store.
+  The file also makes the invariant-store veto exact (any named local in the address chain breaks it; a pointer
+  stepped in the `for` header counts) and says where a walking pointer's bias comes from (statement order, the later
+  candidate wins a tie).
 - The rooms file (11-24-1647) gets a table for main 2f180b294 against 690b6c7ab (#4144). aud61's cwprobe on
   690b6c7ab matched wid's exactly. No unit is at 0 on either side now, and Camera's gHCM is still 8 against 51a740's
   floor of 7.
@@ -51,8 +52,8 @@ columns show they're the original's text. A result marked "PR to come" needs a s
 corrected the matched-row step, and wid's search settled the CShadows lead. A unit with two key groups needs both axes
 measured before anyone calls it out of room.
 
-**Next.** unr2's form for CSkidmarks::Render (#2732) was still being measured. Its result belongs on #2732 and in the
-new loops file. CShadows needs Camera's gHCM at 9 or more. The one lead is wid's +2 backed addition to the precompiled
+**Next.** unr2's PR for #2732 wasn't open yet: once it lands, the loops file's "PR to come" needs its number.
+CShadows needs Camera's gHCM at 9 or more. The one lead is wid's +2 backed addition to the precompiled
 header, measured together with CShadows' -2, since the two move Camera's keys differently. The per-unit
 precompiled-header list and the open-or-close question for the 26 proved-blocked issues are the maintainer's (#3750,
 #3296).
