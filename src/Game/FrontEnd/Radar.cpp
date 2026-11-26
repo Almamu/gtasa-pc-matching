@@ -2,10 +2,16 @@
 #include "hud.h"
 #include "Frontend.h"
 #include "hud_colour.h"
+// Pad.h ahead of Camera.h and Entity.h, so Placeable.h isn't the first header with inline bodies the file parses
+// itself: there CPlaceable::GetHeading's and GetPosition's bodies come ahead of the precompiled CMaths::ATan2 and
+// CMatrix::GetTranslate they call, so they wait to the end of the unit (docs/symptoms/2026-11-25-1428-*), and so does
+// CalculateCachedSinCos, which inlines both. The original has it in place (583670). The file's run has no copies that
+// place Pad.h (its CPad copies are other files'), so this is one placement the order allows; Game.h's bodies alone
+// aren't enough
+#include "../Core/Pad.h"
 #include "../Core/Camera.h"
 #include "../Core/Entity.h"
 #include "../Core/Game.h"
-#include "../Core/Pad.h"
 #include "../Core/Timer.h"
 #include "../Core/World.h"
 #include "../Core/player.h"
@@ -201,6 +207,26 @@ void CRadar::Shutdown()
         RadarBlipSprites[Counter].Delete();
     }
     RemoveRadarSections();
+}
+
+// between Shutdown and AddBlipToLegendList, as libGTASA's :471 between :248 and :1410 and the original's 585960. It
+// calls CalculateCachedSinCos, defined further down, so it waits, and comes out with the file's held functions in
+// definition order: after Shutdown (585940), ahead of AddBlipToLegendList (5859f0)
+void CRadar::InitFrontEndMap()
+{
+    CalculateCachedSinCos();
+
+    vec2DRadarOrigin.x = vec2DRadarOrigin.y = 0.0f;
+    m_radarRange = 2990.0f;
+
+    for (UInt16 i = 0; i < NUM_RADAR_TRACES; i++)
+    {
+        MapLegendList[i] = 0;
+    }
+    MapLegendCounter = 0;
+
+    for (uint8 c = 0; c < 6; c++)
+        ArrowBlipColour[c] = CRGBA(0, 0, 0, 0);
 }
 
 void CRadar::AddBlipToLegendList(bool8 ArrowBlip, int32 BlipIndex)
@@ -1293,23 +1319,6 @@ void GetTextureCorners(int32 x, int32 y, CVector2D *pVerts)
     pVerts[2].y = (ty + 1) * 500;
     pVerts[3].x = tx * 500;
     pVerts[3].y = (ty + 1) * 500;
-}
-
-void CRadar::InitFrontEndMap()
-{
-    CalculateCachedSinCos();
-
-    vec2DRadarOrigin.x = vec2DRadarOrigin.y = 0.0f;
-    m_radarRange = 2990.0f;
-
-    for (UInt16 i = 0; i < NUM_RADAR_TRACES; i++)
-    {
-        MapLegendList[i] = 0;
-    }
-    MapLegendCounter = 0;
-
-    for (uint8 c = 0; c < 6; c++)
-        ArrowBlipColour[c] = CRGBA(0, 0, 0, 0);
 }
 
 // the radar box's edge a line leaves it by (LineRadarBoxCollision), Android's
