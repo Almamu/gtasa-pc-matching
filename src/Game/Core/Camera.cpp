@@ -495,9 +495,8 @@ extern float DWCineyCamLastNearClip;
 // CalcSource (8072), the mirror pair after CalculateMirroredMatrix (13339, 13360), CalculateDerivedValues after
 // CalculateFrustumPlanes (13441), ProcessShake() ahead of ProcessFOVLerp() (16895) and ConeCastCollisionResolve after
 // SetNearClipBasedOnPedCollision (16444; see its note, and CameraColDetAndReact's). From nullsub_303 to
-// ProcessArrestCamTwo the first pass's last
-// functions come after IsTimeToExitThisDWCineyCamMode, as the DWARF has ShouldPedControlsBeRelative and
-// ProcessArrestCamTwo (19695, 19720), while Process_DW_DogFightCam to DoAverageOnVector stay ahead of HeliChaseCam: in
+// ProcessArrestCamTwo the first pass's last functions come after IsTimeToExitThisDWCineyCamMode, as the DWARF has
+// ShouldPedControlsBeRelative and ProcessArrestCamTwo (19695, 19720), while Process_DW_DogFightCam to DoAverageOnVector stay ahead of HeliChaseCam: in
 // the DWARF's order (DogFight, Fish and WaveFunc after PlaneSpotterCam, 18432-18447, so every first-pass function after
 // them as well) HeliChaseCam and CamManCam alone come between gHCM and persistantLampPostPosBirdy, and 51a740 and 51b850
 // then match together only at gHCM 0-2. Their 32 symbols between the two give gHCM 11, persistantLampPostPosBirdy 36
