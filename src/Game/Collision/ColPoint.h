@@ -47,9 +47,10 @@ private:
     ColData m_dataB;
     float m_fDepth;
 public:
-    // empty: CBike::ProcessEntityCollision builds its static array with it through the vector constructor iterator
-    // (its out-of-line copy is dummy_4217B0)
-    CColPoint() {}
+    // no declared constructor, as in libGTASA's DWARF (ColPoint.h:63) and Android: the implicit one (CVector's
+    // members make it non-trivial) is carctrl.cpp's copy at 4217b0, which CBike::ProcessEntityCollision's static array
+    // builds through the vector constructor iterator. cl 13 makes it right after its first user in each unit, and
+    // that user waits a pass, as the original's emission order shows (#3750)
     void SetPosition(float x, float y, float z) { m_vecPosition = CVector(x, y, z); }
     void SetPosition(const CVector &vec) { m_vecPosition = vec; }
     void SetNormal(float x, float y, float z) { m_vecNormal = CVector(x, y, z); }

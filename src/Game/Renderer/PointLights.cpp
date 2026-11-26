@@ -38,6 +38,51 @@ void CPointLights::Init()
     }
 }
 
+void CPointLights::AddLight(UInt8 Type, CVector Coors, CVector Dir, float Range, float Red, float Green, float Blue,
+                            UInt8 FogEffect, bool bCastsShadowFromPlayerCarAndPed, CEntity *pArgCastingEntity)
+{
+    float DiffX, DiffY, Distance, Mult;
+
+    DiffX = Coors.x - TheCamera.GetPosition().x;
+    if (DiffX < Range + 15.0f && DiffX > -(Range + 15.0f))
+    {
+        DiffY = Coors.y - TheCamera.GetPosition().y;
+        if (DiffY < Range + 15.0f && DiffY > -(Range + 15.0f))
+        {
+            if (NumLights < NUM_POINTLIGHTS)
+            {
+                Distance = CMaths::Sqrt(DiffX * DiffX + DiffY * DiffY +
+                                        (Coors.z - TheCamera.GetPosition().z) * (Coors.z - TheCamera.GetPosition().z));
+                if (Distance < Range + 15.0f)
+                {
+                    aLights[NumLights].Type = Type;
+                    aLights[NumLights].FogEffect = FogEffect;
+                    aLights[NumLights].Coors = Coors;
+                    aLights[NumLights].Dir = Dir;
+                    aLights[NumLights].Range = Range;
+                    aLights[NumLights].bCastsShadowFromPlayerCarAndPed = bCastsShadowFromPlayerCarAndPed;
+                    aLights[NumLights].pCastingEntity = pArgCastingEntity;
+
+                    if (Distance < 0.75f * (Range + 15.0f))
+                    {
+                        aLights[NumLights].Red = Red;
+                        aLights[NumLights].Green = Green;
+                        aLights[NumLights].Blue = Blue;
+                    }
+                    else
+                    {
+                        Mult = 1.0f - (Distance / (Range + 15.0f) - 0.75f) * 4.0f;
+                        aLights[NumLights].Red = Mult * Red;
+                        aLights[NumLights].Green = Mult * Green;
+                        aLights[NumLights].Blue = Mult * Blue;
+                    }
+                    NumLights++;
+                }
+            }
+        }
+    }
+}
+
 // PC: no MultNorm, the total takes a third of each colour, and the falloff is flat up to half the range. The deltas
 // and the normalised direction are Android's separate floats (DeltaX/Y/Z, DirX/Y/Z), not a CVector: the original has
 // them above Range, Multiplier and Distance and below LightMult, which a 12-byte local can't be, as cl packs the frame
@@ -429,49 +474,4 @@ bool CPointLights::ProcessVerticalLineUsingCache(CVector Coors, float *pResult)
     }
 
     return false;
-}
-
-void CPointLights::AddLight(UInt8 Type, CVector Coors, CVector Dir, float Range, float Red, float Green, float Blue,
-                            UInt8 FogEffect, bool bCastsShadowFromPlayerCarAndPed, CEntity *pArgCastingEntity)
-{
-    float DiffX, DiffY, Distance, Mult;
-
-    DiffX = Coors.x - TheCamera.GetPosition().x;
-    if (DiffX < Range + 15.0f && DiffX > -(Range + 15.0f))
-    {
-        DiffY = Coors.y - TheCamera.GetPosition().y;
-        if (DiffY < Range + 15.0f && DiffY > -(Range + 15.0f))
-        {
-            if (NumLights < NUM_POINTLIGHTS)
-            {
-                Distance = CMaths::Sqrt(DiffX * DiffX + DiffY * DiffY +
-                                        (Coors.z - TheCamera.GetPosition().z) * (Coors.z - TheCamera.GetPosition().z));
-                if (Distance < Range + 15.0f)
-                {
-                    aLights[NumLights].Type = Type;
-                    aLights[NumLights].FogEffect = FogEffect;
-                    aLights[NumLights].Coors = Coors;
-                    aLights[NumLights].Dir = Dir;
-                    aLights[NumLights].Range = Range;
-                    aLights[NumLights].bCastsShadowFromPlayerCarAndPed = bCastsShadowFromPlayerCarAndPed;
-                    aLights[NumLights].pCastingEntity = pArgCastingEntity;
-
-                    if (Distance < 0.75f * (Range + 15.0f))
-                    {
-                        aLights[NumLights].Red = Red;
-                        aLights[NumLights].Green = Green;
-                        aLights[NumLights].Blue = Blue;
-                    }
-                    else
-                    {
-                        Mult = 1.0f - (Distance / (Range + 15.0f) - 0.75f) * 4.0f;
-                        aLights[NumLights].Red = Mult * Red;
-                        aLights[NumLights].Green = Mult * Green;
-                        aLights[NumLights].Blue = Mult * Blue;
-                    }
-                    NumLights++;
-                }
-            }
-        }
-    }
 }
