@@ -490,6 +490,19 @@ extern float DWCineyCamLastNearClip;
 // 51b850 matched together only at gHCM 0-2 (Camera's room -1..+1). gHCM after CHeliCamSettings's members, Android's
 // neighbours for it, gives gHCM 13, persistantLampPostPosBirdy 58 and "BUSTED" 62 (gHCM's constructor numbers it
 // ahead of ProcessArrestCamOne), for room -6..+2 (518500 -32..+2, 51a740 -6..+6, 51b850 -16..+4; cam, 2026-11-26)
+// CCamera's tail at the DWARF's places too (#3750, cm2): CCamera() ahead of ~CCamera (8737), AvoidTheGeometry after it
+// (8774), ProcessArrestCamOne and ProcessPedsDeadBaby after ProcessDWBustedCam1 (7103, 7557), InCarAndShooting after
+// CalcSource (8072), the mirror pair after CalculateMirroredMatrix (13339, 13360), CalculateDerivedValues after
+// CalculateFrustumPlanes (13441), ProcessShake() ahead of ProcessFOVLerp() (16895) and ConeCastCollisionResolve after
+// SetNearClipBasedOnPedCollision (16444; see its note, and CameraColDetAndReact's). From nullsub_303 to
+// ProcessArrestCamTwo the first pass's last functions come after IsTimeToExitThisDWCineyCamMode, as the DWARF has
+// ShouldPedControlsBeRelative and ProcessArrestCamTwo (19695, 19720), while Process_DW_DogFightCam to DoAverageOnVector
+// stay ahead of HeliChaseCam: in the DWARF's order (DogFight, Fish and WaveFunc after PlaneSpotterCam, 18432-18447, so
+// every first-pass function after them as well) HeliChaseCam and CamManCam alone come between gHCM and
+// persistantLampPostPosBirdy, and 51a740 and 51b850 then match together only at gHCM 0-2. Their 32 symbols between the
+// two give gHCM 11, persistantLampPostPosBirdy 36 and "BUSTED" 42, with TheCamera 54, TheText 52 and gHandShaker 30
+// (51a740 wants gHCM at 0-2 or 7-19, 51b850 persistantLampPostPosBirdy at 30-62), for room -4..+8 (518500 -31..+10,
+// 51a740 -4..+8, 51b120 -9..+32, 51b850 -10..+26) on #4179's headers
 // the DW heli chase camera's settings (gHCM); 0x9c bytes, as gHCM's vector constructor (84d770) has it
 class CHeliCamSettings
 {
@@ -3406,6 +3419,453 @@ bool CCam::ProcessDWBustedCam1(CPed *pHandyCopPointer, bool bIsFirstTime)
     return false;
 }
 
+// From SalihOPP's draft (branch chunk-26-camera-big). PC's: the ped pointer is only cleared when the car has no player
+// driving it
+bool CCam::ProcessArrestCamOne()
+{
+    // DoNotAssert, CopPosition, CopToPlayer, pHitEntity and colPoint are libGTASA's DWARF locals (7105-7117), unused
+    // (const 1 or no location), as Android's text has them
+    bool DoNotAssert = true;
+    bool bGotCameraPos = false;
+    CVector ArrestCamPos;
+    CVector PlayerPosition;
+    CVector CopPosition;
+    CVector CopToPlayer;
+
+    CPed *pHandyPedPointer;
+    CVehicle *pHandyCarPointer;
+    CPed *pHandyCopPointer = NULL;
+
+    CEntity *pHitEntity;
+    CColPoint colPoint;
+    FOV = 45.0f;
+    int32 aTryArrestCamList[6];
+
+    for (int32 i = 0; i < 6; i++)
+        aTryArrestCamList[i] = -1;
+
+    if (ResetStatics)
+    {
+        nUsingWhichCamera = ARRESTCAM_NONE;
+
+        if (TheCamera.pTargetEntity->GetIsTypePed())
+        {
+            pHandyPedPointer = (CPed *)TheCamera.pTargetEntity;
+            pHandyPedPointer->GetBonePosition(PlayerPosition, BONETAG_SPINE1, true);
+            if (FindPlayerPed() && FindPlayerPed()->GetPlayerData()->m_ArrestingOfficer)
+                pHandyCopPointer = FindPlayerPed()->GetPlayerData()->m_ArrestingOfficer;
+
+            if (pHandyCopPointer && CGeneral::GetRandomNumberInRange(0.0f, 1.0f) > 0.5f)
+            {
+                aTryArrestCamList[0] = ARRESTCAM_DW;
+                aTryArrestCamList[1] = ARRESTCAM_OVERSHOULDER;
+                aTryArrestCamList[2] = ARRESTCAM_ALONGGROUND;
+                aTryArrestCamList[3] = ARRESTCAM_OVERSHOULDER;
+                aTryArrestCamList[4] = ARRESTCAM_FROMLAMPPOST;
+            }
+            else
+            {
+                aTryArrestCamList[0] = ARRESTCAM_DW;
+                aTryArrestCamList[1] = ARRESTCAM_ALONGGROUND;
+                aTryArrestCamList[2] = ARRESTCAM_OVERSHOULDER;
+                aTryArrestCamList[3] = ARRESTCAM_FROMLAMPPOST;
+            }
+        }
+        else if (TheCamera.pTargetEntity->GetIsTypeVehicle())
+        {
+            pHandyCarPointer = (CVehicle *)TheCamera.pTargetEntity;
+            if (pHandyCarPointer->pDriver && pHandyCarPointer->pDriver->IsPlayer())
+            {
+                pHandyPedPointer = pHandyCarPointer->pDriver;
+                pHandyPedPointer->GetBonePosition(PlayerPosition, BONETAG_SPINE1, true);
+            }
+            else
+            {
+                pHandyPedPointer = NULL;
+                PlayerPosition = pHandyCarPointer->GetPosition();
+            }
+
+            if (FindPlayerPed() && FindPlayerPed()->GetPlayerData()->m_ArrestingOfficer)
+                pHandyCopPointer = FindPlayerPed()->GetPlayerData()->m_ArrestingOfficer;
+
+            if (pHandyCopPointer && CGeneral::GetRandomNumberInRange(0.0f, 1.0f) > 0.65f)
+            {
+                aTryArrestCamList[0] = ARRESTCAM_OVERSHOULDER;
+                aTryArrestCamList[1] = ARRESTCAM_FROMLAMPPOST;
+                aTryArrestCamList[2] = ARRESTCAM_ALONGGROUND;
+                aTryArrestCamList[3] = ARRESTCAM_OVERSHOULDER;
+            }
+            else
+            {
+                aTryArrestCamList[0] = ARRESTCAM_FROMLAMPPOST;
+                aTryArrestCamList[1] = ARRESTCAM_ALONGGROUND;
+                aTryArrestCamList[2] = ARRESTCAM_OVERSHOULDER;
+            }
+        }
+        else
+            return false;
+
+        if (!CHud::m_BigMessage[BIG_MESSAGE_WASTED][0])
+        {
+            char *pText = TheText.Get("BUSTED");
+            CMessages::AddBigMessage(pText, 5000, BIG_MESSAGE_WASTED);
+        }
+
+        int32 nTryCam = 0;
+        while (nUsingWhichCamera == ARRESTCAM_NONE && nTryCam < 6 && aTryArrestCamList[nTryCam] > 0)
+        {
+            pStoredCopPed = NULL;
+
+            switch (aTryArrestCamList[nTryCam])
+            {
+            case ARRESTCAM_DW:
+                gTimeDWBustedCamStarted = CTimer::GetTimeInMilliseconds();
+                if (ProcessDWBustedCam1(pHandyCopPointer, true))
+                {
+                    TheCamera.pTargetEntity->SetIsVisible(false);
+                    nUsingWhichCamera = ARRESTCAM_DW;
+                    ResetStatics = false;
+                    return true;
+                }
+                break;
+            case ARRESTCAM_OVERSHOULDER:
+                if (pHandyCopPointer)
+                {
+                    bGotCameraPos =
+                        GetLookOverShoulderPos(TheCamera.pTargetEntity, pHandyCopPointer, PlayerPosition, ArrestCamPos);
+                    pStoredCopPed = pHandyCopPointer;
+                    pHandyCopPointer = NULL;
+                }
+                else if (pHandyPedPointer)
+                {
+                    int i;
+                    const int N = CEntityScanner::MAX_NUM_ENTITIES;
+                    CEntity **ppNearbyEntities = pHandyPedPointer->GetPedIntelligence()->GetNearbyPeds();
+                    for (i = 0; i < N; i++)
+                    {
+                        CEntity *pNearbyEntity = ppNearbyEntities[i];
+                        if (pNearbyEntity)
+                        {
+                            CPed *pNearbyPed = (CPed *)pNearbyEntity;
+                            CTaskSimpleArrestPed *pTaskArrest =
+                                (CTaskSimpleArrestPed *)pNearbyPed->GetPedIntelligence()->FindTaskActiveByType(
+                                    CTaskTypes::TASK_SIMPLE_ARREST_PED);
+                            if (pTaskArrest)
+                            {
+                                if (FindPlayerPed() == pTaskArrest->GetTargetPed())
+                                {
+                                    bGotCameraPos = GetLookOverShoulderPos(TheCamera.pTargetEntity, pNearbyPed,
+                                                                           PlayerPosition, ArrestCamPos);
+                                    if (bGotCameraPos)
+                                    {
+                                        pStoredCopPed = pNearbyPed;
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                break;
+            case ARRESTCAM_ALONGGROUND:
+                if (pHandyCopPointer)
+                {
+                    bGotCameraPos =
+                        GetLookAlongGroundPos(TheCamera.pTargetEntity, pHandyCopPointer, PlayerPosition, ArrestCamPos);
+                    pStoredCopPed = pHandyCopPointer;
+                    pHandyCopPointer = NULL;
+                }
+                else if (pHandyPedPointer)
+                {
+                    int i;
+                    const int N = CEntityScanner::MAX_NUM_ENTITIES;
+                    CEntity **ppNearbyEntities = pHandyPedPointer->GetPedIntelligence()->GetNearbyPeds();
+                    for (i = 0; i < N; i++)
+                    {
+                        CEntity *pNearbyEntity = ppNearbyEntities[i];
+                        if (pNearbyEntity)
+                        {
+                            CPed *pNearbyPed = (CPed *)pNearbyEntity;
+                            CTaskSimpleArrestPed *pTaskArrest =
+                                (CTaskSimpleArrestPed *)pNearbyPed->GetPedIntelligence()->FindTaskActiveByType(
+                                    CTaskTypes::TASK_SIMPLE_ARREST_PED);
+                            if (pTaskArrest)
+                            {
+                                if (FindPlayerPed() == pTaskArrest->GetTargetPed())
+                                {
+                                    bGotCameraPos = GetLookOverShoulderPos(TheCamera.pTargetEntity, pNearbyPed,
+                                                                           PlayerPosition, ArrestCamPos);
+                                    if (bGotCameraPos)
+                                    {
+                                        pStoredCopPed = pNearbyPed;
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                break;
+            case ARRESTCAM_FROMLAMPPOST:
+                bGotCameraPos =
+                    GetLookFromLampPostPos(TheCamera.pTargetEntity, pHandyCopPointer, PlayerPosition, ArrestCamPos);
+                break;
+            }
+
+            if (bGotCameraPos)
+            {
+                if (pStoredCopPed)
+                    REGISTER_REFERENCE(pStoredCopPed, (CEntity **)&pStoredCopPed);
+
+                nUsingWhichCamera = aTryArrestCamList[nTryCam];
+
+                if (nUsingWhichCamera == ARRESTCAM_ALONGGROUND)
+                {
+                    float fChooseCamRotation = CGeneral::GetRandomNumberInRange(0.0f, 5.0f);
+                    if (fChooseCamRotation < 1.0f)
+                        nUsingWhichCamera = ARRESTCAM_ALONGGROUND;
+                    else if (fChooseCamRotation < 2.0f)
+                        nUsingWhichCamera = ARRESTCAM_ALONGGROUND_RIGHT;
+                    else if (fChooseCamRotation < 3.0f)
+                        nUsingWhichCamera = ARRESTCAM_ALONGGROUND_RIGHT_UP;
+                    else if (fChooseCamRotation < 4.0f)
+                        nUsingWhichCamera = ARRESTCAM_ALONGGROUND_LEFT;
+                    else
+                        nUsingWhichCamera = ARRESTCAM_ALONGGROUND_LEFT_UP;
+                }
+            }
+
+            nTryCam++;
+        }
+
+        Source = ArrestCamPos;
+        CVector SourceBeforeChange = ArrestCamPos;
+        TheCamera.AvoidTheGeometry(SourceBeforeChange, PlayerPosition, Source, FOV);
+
+        Front = PlayerPosition - Source;
+        Front.Normalise();
+
+        Up = CVector(0.0f, 0.0f, 1.0f);
+        CVector TempRight = CrossProduct(Front, Up);
+        TempRight.Normalise();
+        Up = CrossProduct(TempRight, Front);
+
+        if (nUsingWhichCamera != ARRESTCAM_NONE)
+            ResetStatics = false;
+
+        return true;
+    }
+
+    if (nUsingWhichCamera == ARRESTCAM_DW)
+    {
+        TheCamera.pTargetEntity->SetIsVisible(false);
+        if (FindPlayerPed() && FindPlayerPed()->GetPlayerData()->m_ArrestingOfficer)
+            pHandyCopPointer = FindPlayerPed()->GetPlayerData()->m_ArrestingOfficer;
+
+        return ProcessDWBustedCam1(pHandyCopPointer, false) ? true : false;
+    }
+
+    if (TheCamera.pTargetEntity->GetIsTypePed())
+    {
+        ((CPed *)TheCamera.pTargetEntity)->GetBonePosition(PlayerPosition, BONETAG_SPINE1, true);
+    }
+    else if (TheCamera.pTargetEntity->GetIsTypeVehicle())
+    {
+        if (((CVehicle *)TheCamera.pTargetEntity)->pDriver &&
+            ((CVehicle *)TheCamera.pTargetEntity)->pDriver->IsPlayer())
+        {
+            ((CVehicle *)TheCamera.pTargetEntity)->pDriver->GetBonePosition(PlayerPosition, BONETAG_SPINE1, true);
+        }
+        else
+        {
+            PlayerPosition = TheCamera.pTargetEntity->GetPosition();
+        }
+    }
+    else
+        return false;
+
+    if (nUsingWhichCamera == ARRESTCAM_OVERSHOULDER && pStoredCopPed)
+    {
+        bGotCameraPos = GetLookOverShoulderPos(TheCamera.pTargetEntity, pStoredCopPed, PlayerPosition, ArrestCamPos);
+        if (ArrestCamPos.z > Source.z + ARRESTCAM_S_ROTATION_UP * CTimer::GetTimeStep())
+            ArrestCamPos.z = Source.z + ARRESTCAM_S_ROTATION_UP * CTimer::GetTimeStep();
+    }
+    else if (nUsingWhichCamera > ARRESTCAM_ALONGGROUND && nUsingWhichCamera <= ARRESTCAM_ALONGGROUND_LEFT_UP)
+    {
+        ArrestCamPos = Source;
+        Front = PlayerPosition - Source;
+        Front.Normalise();
+
+        Up = CVector(0.0f, 0.0f, 1.0f);
+        CVector TempRight = CrossProduct(Front, Up);
+        TempRight.Normalise();
+
+        if (nUsingWhichCamera == ARRESTCAM_ALONGGROUND_LEFT || nUsingWhichCamera == ARRESTCAM_ALONGGROUND_LEFT_UP)
+            TempRight *= -1.0f;
+
+        if (!CWorld::TestSphereAgainstWorld(Source + 0.5f * TempRight, 0.4f, TheCamera.pTargetEntity, true, true, false,
+                                            true, false, true))
+        {
+            bGotCameraPos = true;
+            ArrestCamPos += TempRight * ARRESTCAM_ROTATION_SPEED * CTimer::GetTimeStep();
+
+            if (nUsingWhichCamera == ARRESTCAM_ALONGGROUND_RIGHT_UP ||
+                nUsingWhichCamera == ARRESTCAM_ALONGGROUND_LEFT_UP)
+            {
+                ArrestCamPos.z += ARRESTCAM_ROTATION_UP * CTimer::GetTimeStep();
+            }
+            else
+            {
+                bool bGroundFound = false;
+                float fGroundZ =
+                    CWorld::FindGroundZFor3DCoord(ArrestCamPos.x, ArrestCamPos.y, ArrestCamPos.z, &bGroundFound, NULL);
+                if (bGroundFound)
+                    ArrestCamPos.z = fGroundZ + ARRESTDIST_ABOVE_GROUND;
+            }
+        }
+    }
+    else if (nUsingWhichCamera == ARRESTCAM_FROMLAMPPOST)
+    {
+        ArrestCamPos = Source;
+        Front = PlayerPosition - ArrestCamPos;
+        Front.z = 0.0f;
+        Front.Normalise();
+
+        Up = CVector(0.0f, 0.0f, 1.0f);
+        CVector TempRight = CrossProduct(Front, Up);
+        TempRight.Normalise();
+
+        Front = PlayerPosition - ArrestCamPos + TempRight * ARRESTCAM_LAMPPOST_ROTATEDIST;
+        Front.z = 0.0f;
+        Front.Normalise();
+
+        if (!CWorld::TestSphereAgainstWorld(ArrestCamPos + 0.5f * Front, 0.4f, TheCamera.pTargetEntity, true, true,
+                                            false, true, false, true))
+        {
+            bGotCameraPos = true;
+            ArrestCamPos += Front * ARRESTCAM_LAMPPOST_TRANSLATE * CTimer::GetTimeStep();
+        }
+    }
+
+    if (bGotCameraPos)
+    {
+        Source = ArrestCamPos;
+        CVector SourceBeforeChange = ArrestCamPos;
+        TheCamera.AvoidTheGeometry(SourceBeforeChange, PlayerPosition, Source, FOV);
+
+        Front = PlayerPosition - Source;
+        Front.Normalise();
+
+        Up = CVector(0.0f, 0.0f, 1.0f);
+        CVector TempRight = CrossProduct(Front, Up);
+        TempRight.Normalise();
+        Up = CrossProduct(TempRight, Front);
+    }
+    else
+    {
+        CVector SourceBeforeChange = Source;
+        TheCamera.AvoidTheGeometry(SourceBeforeChange, PlayerPosition, Source, FOV);
+    }
+
+    return true;
+}
+
+// PC also starts startTimeDWDeadCam and clears cameraRot on the first frame, which Android doesn't
+void CCam::ProcessPedsDeadBaby()
+{
+    CVector PlayerPosition;
+    CVector DeadCamPos;
+    CVector vecTempRight;
+
+    if (TheCamera.pTargetEntity->GetIsTypePed())
+    {
+        ((CPed *)TheCamera.pTargetEntity)->GetBonePosition(PlayerPosition, BONETAG_SPINE1, true);
+    }
+    else if (TheCamera.pTargetEntity->GetIsTypeVehicle())
+    {
+        PlayerPosition = TheCamera.pTargetEntity->GetPosition();
+        PlayerPosition.z += TheCamera.pTargetEntity->GetColModel().GetBoundBoxMax().z;
+    }
+    else
+        return;
+
+    static float startTimeDWDeadCam;
+    static float cameraRot;
+
+    if (ResetStatics)
+    {
+        startTimeDWDeadCam = CTimer::GetTimeInMilliseconds();
+        TheCamera.m_uiTimeLastChange = CTimer::GetTimeInMilliseconds();
+        cameraRot = 0.0f;
+        DeadCamPos = PlayerPosition;
+        DeadCamPos.z += DEADCAM_HEIGHT_START;
+
+        float fCamWaterLevel = 0.0f;
+        if (CWaterLevel::GetWaterLevelNoWaves(DeadCamPos.x, DeadCamPos.y, DeadCamPos.z, &fCamWaterLevel, NULL, NULL))
+        {
+            if (fCamWaterLevel + 1.5f > DeadCamPos.z)
+                DeadCamPos.z = fCamWaterLevel + 1.5f;
+        }
+
+        vecTempRight = CrossProduct(TheCamera.pTargetEntity->GetMatrix().GetForward(), CVector(0.0f, 0.0f, 1.0f));
+        vecTempRight.z = 0.0f;
+        vecTempRight.Normalise();
+
+        Front = PlayerPosition - DeadCamPos;
+        Front.Normalise();
+
+        Up = CrossProduct(vecTempRight, Front);
+        Up.Normalise();
+
+        ResetStatics = false;
+    }
+    else
+    {
+        DeadCamPos = Source;
+
+        if (!CWorld::TestSphereAgainstWorld(DeadCamPos + CVector(0.0f, 0.0f, 0.2f), 0.3f, TheCamera.pTargetEntity, true,
+                                            true, false, true, false, true))
+            DeadCamPos.z += DEADCAM_HEIGHT_RATE * CTimer::GetTimeStep();
+
+        vecTempRight = CrossProduct(TheCamera.pTargetEntity->GetMatrix().GetForward(), CVector(0.0f, 0.0f, 1.0f));
+        vecTempRight.z = 0.0f;
+        vecTempRight.Normalise();
+
+        float fTimeOffset = CTimer::GetTimeInMilliseconds() - TheCamera.m_uiTimeLastChange;
+        float fWaftOffset = (MIN(1000.0f, fTimeOffset) / 1000.0f) * CMaths::Sin(fTimeOffset / DEADCAM_WAFT_RATE);
+        CVector vecWaftPos = vecTempRight * DEADCAM_WAFT_AMPLITUDE * fWaftOffset;
+        vecWaftPos.x += PlayerPosition.x;
+        vecWaftPos.y += PlayerPosition.y;
+        vecWaftPos.z = DeadCamPos.z;
+
+        CVector vecTempTest = vecWaftPos - DeadCamPos;
+        vecTempTest.Normalise();
+
+        if (!CWorld::TestSphereAgainstWorld(DeadCamPos + 0.2f * vecTempTest, 0.3f, TheCamera.pTargetEntity, true, true,
+                                            false, true, false, true))
+        {
+            DeadCamPos = vecWaftPos;
+        }
+
+        Front = CVector(0.0f, 0.0f, -1.0f);
+
+        Front += vecTempRight * DEADCAM_WAFT_TILT_AMP * (MIN(2000.0f, fTimeOffset) / 2000.0f) *
+                 CMaths::Cos(fTimeOffset / DEADCAM_WAFT_RATE);
+
+        Front.Normalise();
+
+        Up = CrossProduct(vecTempRight, Front);
+        Up.Normalise();
+    }
+
+    // Android's SourceBeforeChange (libGTASA's DWARF 7684, on the stack)
+    Source = DeadCamPos;
+    CVector SourceBeforeChange = Source;
+    TheCamera.AvoidTheGeometry(SourceBeforeChange, PlayerPosition, Source, FOV);
+
+    TheCamera.m_bMoveCamToAvoidGeom = false;
+}
+
 bool CCam::Process_Cam_TwoPlayer_TestLOSs(CVector TempSource)
 {
     CColPoint colPoint;
@@ -3446,6 +3906,287 @@ void CCam::Process_Cam_TwoPlayer_CalcSource(float Beta, CVector *pSource, CVecto
     *pSource = *pTarget - CamDist * *pLookAt;
 
     pSource->z += CamDist * 0.1f;
+}
+
+// From SalihOPP's draft (branch chunk-26-camera-big). PC's: the second player's sticks are read through
+// AimWeaponLeftRight and AimWeaponUpDown, with no dead zone for the lock-on and no switch to unarmed when the ammo runs
+// out; the targetting clamps are separate ifs, and nothing resets the current pad at the end.
+// (cam4, 2026-11-13) The position is read through `CWorld::Players[0].pPed->m_pMyVehicle` again, not through pVehicle
+// as Android has it: the original picks the position's pointer with je/add/jmp and then reads the vehicle's matrix
+// pointer a second time for GetHeading, which cl only does when the two object expressions differ (through pVehicle
+// for both it keeps the matrix pointer in a register and picks with lea/jne, 20 instructions; the heading read through
+// the player instead matches as well). With that, Android's plain `pVehicle` declaration, its test of the driver against
+// `CWorld::Players[0].pPed` and its function-level TempSource are right, and the draft's pPlayer0 and the block round
+// TempSource went (docs/symptoms/2026-11-13-1257-*)
+void CCam::Process_Cam_TwoPlayer_InCarAndShooting()
+{
+    float RotateCam;
+    CPad *p2ndPad;
+    CPed *p2ndPed;
+
+    if (!CamTargetEntity->GetIsTypeVehicle())
+        return;
+
+    CVehicle *pVehicle = CWorld::Players[0].pPed->m_pMyVehicle;
+
+    CVector VecDistance;
+    float DistMagnitude = 0.0f;
+
+    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3324).
+    // Android's original text reads `pVehicle->GetPosition()` (its current text is a PC-forms copy of
+    // this, #2447). The exe loads the vehicle once (ebx) and only reads its matrix pointer again; a second object
+    // expression is what stops cl sharing that read (the note above the function), and through pVehicle it's 2425
+    // bytes off
+    CVector TargetCoors = CWorld::Players[0].pPed->m_pMyVehicle->GetPosition();
+    float TargetOrientation = pVehicle->GetHeading() - HALFPI;
+
+    if (pVehicle->pDriver == CWorld::Players[0].pPed)
+    {
+        p2ndPad = CPad::GetPad(1);
+        p2ndPed = CWorld::Players[1].pPed;
+    }
+    else
+    {
+        p2ndPad = CPad::GetPad(0);
+        p2ndPed = CWorld::Players[0].pPed;
+    }
+
+    if ((pVehicle->GetVehicleType() == VEHICLE_TYPE_CAR || pVehicle->GetVehicleType() == VEHICLE_TYPE_BIKE) &&
+        DotProduct(pVehicle->m_vecMoveSpeed, pVehicle->GetMatrix().GetForward()) > CAR_FOV_START_SPEED)
+    {
+        FOV += (DotProduct(pVehicle->m_vecMoveSpeed, pVehicle->GetMatrix().GetForward()) - CAR_FOV_START_SPEED) *
+               CTimer::GetTimeStep();
+    }
+
+    if (FOV > 70.0f)
+        FOV = 70.0f + (FOV - 70.0f) * CMaths::Pow(CAR_FOV_FADE_MULT, CTimer::GetTimeStep());
+
+    if (FOV > 100.0f)
+        FOV = 100.0f;
+    else if (FOV < 70.0f)
+        FOV = 70.0f;
+
+    float fStickX = p2ndPad->AimWeaponLeftRight(p2ndPed);
+    float fStickY = -p2ndPad->AimWeaponUpDown(p2ndPed);
+
+    X_Targetting += TWOPLAYER_AIM_STICK_SENS * TWOPLAYER_AIM_STICK_SENS * CMaths::Abs(fStickX) * fStickX *
+                    ((1.0f / 14.0f) * (FOV / 80.0f)) * CTimer::GetTimeStep();
+    Y_Targetting += TWOPLAYER_AIM_STICK_SENS * TWOPLAYER_AIM_STICK_SENS * CMaths::Abs(fStickY) * fStickY *
+                    ((0.6f / 14.0f) * (FOV / 80.0f)) * CTimer::GetTimeStep();
+
+    float X_TargettingLockOn, Y_TargettingLockOn;
+    CWeaponInfo *pWeaponInfo =
+        CWeaponInfo::GetWeaponInfo(p2ndPed->GetWeapon()->GetWeaponType(), p2ndPed->GetWeaponSkill());
+    CEntity *pLockOnTarget = CWeapon::FindNearestTargetEntityWithScreenCoors(
+        X_Targetting, Y_Targetting, 2.0f * pWeaponInfo->GetWeaponRange(), p2ndPed->GetPosition(), &X_TargettingLockOn,
+        &Y_TargettingLockOn);
+
+    if (pLockOnTarget && CMaths::Abs(fStickX) < 120.0f && CMaths::Abs(fStickY) < 120.0f)
+    {
+        float fDiff = X_TargettingLockOn - X_Targetting;
+        fDiff *= 1.0f - CMaths::Pow(TWOPLAYER_LOCKON_TRACKRATE, CTimer::GetTimeStep());
+        if (fDiff > TWOPLAYER_LOCKON_TRACKCAP * CTimer::GetTimeStep())
+            fDiff = TWOPLAYER_LOCKON_TRACKCAP * CTimer::GetTimeStep();
+        else if (fDiff < -TWOPLAYER_LOCKON_TRACKCAP * CTimer::GetTimeStep())
+            fDiff = -TWOPLAYER_LOCKON_TRACKCAP * CTimer::GetTimeStep();
+        X_Targetting += fDiff;
+
+        fDiff = Y_TargettingLockOn - Y_Targetting;
+        fDiff *= 1.0f - CMaths::Pow(TWOPLAYER_LOCKON_TRACKRATE, CTimer::GetTimeStep());
+        if (fDiff > TWOPLAYER_LOCKON_TRACKCAP * CTimer::GetTimeStep())
+            fDiff = TWOPLAYER_LOCKON_TRACKCAP * CTimer::GetTimeStep();
+        else if (fDiff < -TWOPLAYER_LOCKON_TRACKCAP * CTimer::GetTimeStep())
+            fDiff = -TWOPLAYER_LOCKON_TRACKCAP * CTimer::GetTimeStep();
+        Y_Targetting += fDiff;
+    }
+
+    // Declared at the top as the original's DWARF has it (Camera.cpp:8074), zeroed here: the original stores the zero
+    // in this block (519be7), and cl 13 keeps a local's store in the block of its assignment (#2607); Android's
+    // `float RotateCam = 0.0f;` stores it in the entry block instead
+    RotateCam = 0.0f;
+    if (X_Targetting > 0.9f)
+    {
+        RotateCam = X_Targetting - 0.9f;
+        X_Targetting = 0.9f;
+    }
+    if (X_Targetting < -0.9f)
+    {
+        RotateCam = X_Targetting + 0.9f;
+        X_Targetting = -0.9f;
+    }
+
+    if (Y_Targetting > 0.9f)
+    {
+        Alpha -= (Y_Targetting - 0.9f) * CTimer::GetTimeStep() * TWOPLAYER_INCARANDSHOOTING_ALPHA_STICK_RATE;
+        Y_Targetting = 0.9f;
+    }
+    if (Y_Targetting < -0.9f)
+    {
+        Alpha -= (Y_Targetting + 0.9f) * CTimer::GetTimeStep() * TWOPLAYER_INCARANDSHOOTING_ALPHA_STICK_RATE;
+        Y_Targetting = -0.9f;
+    }
+
+    if (CMaths::Abs(fStickX) < 1.0f && CMaths::Abs(fStickY) < 1.0f && !pLockOnTarget)
+    {
+        float deltaX = X_Targetting;
+        float deltaY = Y_Targetting - -0.4f;
+        float Diff = CMaths::Sqrt(deltaX * deltaX + deltaY * deltaY);
+        float Step = CTimer::GetTimeStep() * 0.002f;
+
+        if (Diff < Step)
+        {
+            X_Targetting = 0.0f;
+            Y_Targetting = -0.4f;
+        }
+        else
+        {
+            X_Targetting -= deltaX * Step / Diff;
+            Y_Targetting -= deltaY * Step / Diff;
+        }
+    }
+
+    float CarHeight = pVehicle->GetColModel().GetBoundBoxMax().z;
+    float CarLength = 2.0f * CMaths::Abs(pVehicle->GetColModel().GetBoundBoxMin().y);
+
+    float fTargetAlpha = TWOPLAYER_INCARANDSHOOTING_ALPHA_DEFAULT;
+    float fCamDistance;
+    fCamDistance = CarLength + TWOPLAYER_INCARANDSHOOTING_DIST;
+
+    if (pVehicle->GetVehicleAppearance() == APR_HELI && pVehicle->GetStatus() != STATUS_PLAYER_REMOTE)
+        TargetCoors += fTestShiftHeliCamTarget * pVehicle->GetMatrix().GetUp() * CarHeight;
+    else
+    {
+        float fTargetZMod =
+            CarHeight * CARCAM_SET[FOLLOW_CAR_INCAR].fTargetOffsetZ - CARCAM_SET[FOLLOW_CAR_INCAR].fBaseCamZ;
+        if (fTargetZMod > 0.0f)
+        {
+            TargetCoors.z += fTargetZMod;
+            fCamDistance += fTargetZMod;
+
+            static float TEST_CAM_ALPHA_RAISE_MULT = 0.3f;
+            fTargetAlpha += TEST_CAM_ALPHA_RAISE_MULT / fCamDistance * fTargetZMod;
+        }
+    }
+
+    CA_MIN_DISTANCE = fCamDistance * 0.9f;
+    CA_MAX_DISTANCE = fCamDistance + TWOPLAYER_INCARANDSHOOTING_DIST_MAX_ADD;
+
+    VecDistance = Source - TargetCoors;
+    DistMagnitude = CMaths::Sqrt(VecDistance.x * VecDistance.x + VecDistance.y * VecDistance.y);
+    m_fDistanceBeforeChanges = DistMagnitude;
+    if (DistMagnitude < 0.002)
+        DistMagnitude = 0.002f;
+
+    Beta = CMaths::ATan2(-(TargetCoors.x - Source.x), TargetCoors.y - Source.y) - HALFPI;
+
+    if (DistMagnitude > CA_MAX_DISTANCE)
+    {
+        Source.x = TargetCoors.x + VecDistance.x * (CA_MAX_DISTANCE / DistMagnitude);
+        Source.y = TargetCoors.y + VecDistance.y * (CA_MAX_DISTANCE / DistMagnitude);
+    }
+    else if (DistMagnitude < CA_MIN_DISTANCE)
+    {
+        Source.x = TargetCoors.x + VecDistance.x * (CA_MIN_DISTANCE / DistMagnitude);
+        Source.y = TargetCoors.y + VecDistance.y * (CA_MIN_DISTANCE / DistMagnitude);
+    }
+
+    if (pVehicle->m_vecMoveSpeed.MagnitudeSqr() > 0.0001f)
+    {
+        float fSpeedAlpha = CMaths::ATan2(pVehicle->m_vecMoveSpeed.z, pVehicle->m_vecMoveSpeed.Magnitude2D());
+        float fSpeedAlphaMult = TWOPLAYER_INCARANDSHOOTING_ALPHA_SPEED_MULT;
+        if (pVehicle->GetVehicleType() == VEHICLE_TYPE_HELI)
+            fSpeedAlphaMult = TWOPLAYER_INHELIANDSHOOTING_ALPHA_SPEED_MULT;
+
+        fSpeedAlpha *= CMaths::Min(1.0f, (pVehicle->m_vecMoveSpeed.Magnitude() - 0.01f) * fSpeedAlphaMult);
+
+        fTargetAlpha += fSpeedAlpha;
+        float fAlphaRate = CMaths::Pow(TWOPLAYER_INCARANDSHOOTING_ALPHA_RATE, CTimer::GetTimeStep());
+        Alpha = fAlphaRate * Alpha + (1.0f - fAlphaRate) * fTargetAlpha;
+    }
+
+    float fAlphaMin = TWOPLAYER_INCARANDSHOOTING_ALPHA_MIN, fAlphaMax = TWOPLAYER_INCARANDSHOOTING_ALPHA_MAX;
+    if (pVehicle->GetVehicleType() == VEHICLE_TYPE_HELI)
+    {
+        fAlphaMin = TWOPLAYER_INHELIANDSHOOTING_ALPHA_MIN;
+        fAlphaMax = TWOPLAYER_INHELIANDSHOOTING_ALPHA_MAX;
+    }
+
+    if (Alpha < fAlphaMin)
+        Alpha = fAlphaMin;
+    else if (Alpha > fAlphaMax)
+        Alpha = fAlphaMax;
+
+    Source.z = TargetCoors.z - CA_MAX_DISTANCE * CMaths::Sin(Alpha);
+    RotCamIfInFrontCar(TargetCoors, TargetOrientation);
+    m_cvecTargetCoorsForFudgeInter = TargetCoors;
+    CVector TempSource = Source;
+    TheCamera.AvoidTheGeometry(TempSource, m_cvecTargetCoorsForFudgeInter, Source, FOV);
+
+    float DiffX, DiffY, NewDiffX, NewDiffY;
+    DiffX = Source.x - TargetCoors.x;
+    DiffY = Source.y - TargetCoors.y;
+    NewDiffX = DiffX * CMaths::Cos(RotateCam) + DiffY * CMaths::Sin(RotateCam);
+    NewDiffY = DiffY * CMaths::Cos(RotateCam) - DiffX * CMaths::Sin(RotateCam);
+    Source.x = TargetCoors.x + NewDiffX;
+    Source.y = TargetCoors.y + NewDiffY;
+
+    Front = TargetCoors - Source;
+    ResetStatics = false;
+    GetVectorsReadyForRW();
+
+    if (!pVehicle->CanPedLeanOut(p2ndPed))
+        p2ndPed->GetWeapon()->Update(p2ndPed);
+
+    // ME (#3296): libGTASA's `flying` local only feeds mobile's GetCarGunFired(flying, flying); PC's GetCarGunFired
+    // takes no arguments (rvn, 2026-11-21)
+    if (p2ndPad->GetCarGunFired())
+    {
+        static float gCam2PlayerGunFireShake = 0.03f;
+
+        if (!pVehicle->CanPedLeanOut(p2ndPed) && !p2ndPed->GetWeapon()->IsTypeMelee() &&
+            p2ndPed->GetWeapon()->GetWeaponState() == WEAPONSTATE_READY)
+        {
+            CVector TargetCoors;
+
+            if (pLockOnTarget)
+            {
+                TargetCoors = pLockOnTarget->GetPosition();
+            }
+            else
+            {
+                CVector TempRight = CrossProduct(Front, Up);
+
+                TargetCoors = Front + TempRight * X_Targetting * CMaths::Tan(FOV * (PI / 180.0f) * 0.5f) -
+                              Up * (CMaths::Tan(FOV * (PI / 180.0f) * 0.5f) / CDraw::GetAspectRatio() * Y_Targetting);
+
+                TargetCoors *= pWeaponInfo->GetWeaponRange() * 3.0f;
+                TargetCoors += Source;
+            }
+
+            bool bRhsSeat = true;
+            if (p2ndPed == pVehicle->pPassengers[1])
+                bRhsSeat = false;
+
+            float fCameraAngle = CMaths::ATan2(-(TargetCoors - Source).x, (TargetCoors - Source).y);
+            fCameraAngle -= pVehicle->GetHeading();
+            if (fCameraAngle > PI)
+                fCameraAngle -= TWOPI;
+            else if (fCameraAngle < -PI)
+                fCameraAngle += TWOPI;
+
+            float fAngle = fCameraAngle + PI / 4.0f;
+            if (fAngle < 0.0f)
+                fAngle += TWOPI;
+            int nChosenFireDirection = fAngle * (2.0f / PI);
+
+            CTaskSimpleGangDriveBy tempTask(NULL, NULL, 100.0f, 100, DRIVEBY_AI_ALL_DIRN, bRhsSeat);
+            tempTask.SetUpForCameraFire(
+                CWeaponInfo::GetWeaponInfo(p2ndPed->GetWeapon()->GetWeaponType(), p2ndPed->GetWeaponSkill()),
+                nChosenFireDirection);
+            tempTask.FireGun(p2ndPed);
+            CamShakeNoPos(&TheCamera, gCam2PlayerGunFireShake);
+        }
+    }
 }
 
 // DistApart's Magnitude() needs no brackets round the call: Vector.h's bracketed sum inside Magnitude gives the
@@ -3742,9 +4483,178 @@ bool CCam::Using3rdPersonMouseCam()
     return false;
 }
 
+// at the DWARF's place (8737), above ResetDuckingSystem (16674), which it inlines, and InitialiseScriptableComponents
+// (16830); it comes out in the third pass as at 51a450. PC has no m_sphereMapRadius to clear
+CCamera::CCamera()
+{
+    m_CurShakeCam = 1;
+    m_bMusicFadedOut = false;
+    m_pMat = &m_cameraMatrix;
+    ResetDuckingSystem(NULL);
+    InitialiseScriptableComponents();
+}
+
 CCamera::~CCamera()
 {
     m_pMat = NULL;
+}
+
+// bForceOldWaft is Android's (its 6024, after DEADCAM_WAFT_TILT_AMP), at b6ec64: PC doesn't read it
+bool bForceOldWaft = false;
+bool bAvoidTest1 = false;
+
+// PC has no else for TempAlpha (its 0 stays in memory), passes the camera's forward vector to GetATanOfXY rather than
+// storing it, reads the widescreen setting in an if whose arms are the same (as CDraw::CalculateAspectRatio does, #391),
+// multiplies the aspect ratio before fAvoidTweakFOV, and sets AvoidTheWallTargetFraction to 0 before the test and to 1
+// after the normal's flip.
+void CCamera::AvoidTheGeometry(const CVector &TheCamPos, const CVector &TheTargetPos, CVector &ResultantCameraPos,
+                               float fFOV)
+{
+    float TempBeta = 0.0f;
+    float TempAlpha = 0.0f;
+    float fDefaultDistFromPlayer = 0.0f;
+    float fGroundDistance = 0.0f;
+
+    CVector PlayerToCam = TheTargetPos - TheCamPos;
+    m_vecClearGeometryVec = CVector(0.0f, 0.0f, 0.0f);
+
+    fDefaultDistFromPlayer = PlayerToCam.Magnitude();
+    fGroundDistance = PlayerToCam.Magnitude2D();
+
+    if (PlayerToCam.x == 0.0f && PlayerToCam.y == 0.0f)
+        TempBeta = CGeneral::GetATanOfXY(m_cameraMatrix.xy, m_cameraMatrix.yy);
+    else
+        TempBeta = CGeneral::GetATanOfXY(PlayerToCam.x, PlayerToCam.y);
+
+    if (fGroundDistance != 0.0f || PlayerToCam.z != 0.0f)
+        TempAlpha = CGeneral::GetATanOfXY(fGroundDistance, PlayerToCam.z);
+
+    CVector Front(CMaths::Cos(TempBeta) * CMaths::Cos(TempAlpha), CMaths::Sin(TempBeta) * CMaths::Cos(TempAlpha),
+                  CMaths::Sin(TempAlpha));
+    ResultantCameraPos = TheTargetPos - fDefaultDistFromPlayer * Front;
+    Front.Normalise();
+
+    CColPoint colPoint;
+    CEntity *pHitEntity = NULL;
+
+    CWorld::pIgnoreEntity = pTargetEntity;
+
+    if (CWorld::ProcessLineOfSight(TheTargetPos, ResultantCameraPos, colPoint, pHitEntity, true, false, false, true,
+                                   false, false, true, false))
+    {
+        CVector ColPointTagToCam = colPoint.GetPosition();
+
+        ResultantCameraPos = colPoint.GetPosition();
+
+        if (bAvoidTest1)
+        {
+            if (CWorld::ProcessLineOfSight(ResultantCameraPos, TheTargetPos, colPoint, pHitEntity, false, true, true,
+                                           true, false, false, true, false))
+            {
+                if ((ResultantCameraPos - colPoint.GetPosition()).Magnitude() < RwCameraGetNearClipPlane(Scene.camera))
+                {
+                    ResultantCameraPos = colPoint.GetPosition();
+                }
+                else if ((ResultantCameraPos - ColPointTagToCam).Magnitude() < RwCameraGetNearClipPlane(Scene.camera))
+                {
+                    ResultantCameraPos = ColPointTagToCam;
+                }
+            }
+        }
+    }
+
+    CWorld::pIgnoreEntity = NULL;
+
+    float PlayCamDist = (TheTargetPos - ResultantCameraPos).Magnitude();
+    if (FindPlayerPed())
+    {
+        float PlayCamDistWithCol = PlayCamDist - fRangePlayerRadius;
+        if (PlayCamDistWithCol < RwCameraGetNearClipPlane(Scene.camera))
+        {
+            RwCameraSetNearClipPlane(Scene.camera, MAX(PlayCamDistWithCol, fCloseNearClipLimit));
+        }
+    }
+
+    int32 nCountLoop = 0;
+    CVector vecTest;
+    // libGTASA's row 8873 has the conversion at 35 and the half's multiply at 34, the `*` just left of the macro: the
+    // half comes first, as an r15c splice of `0.5f*DEGTORAD(fFOV)` gives (37/38; DEGTORAD(fFOV) * 0.5f gives 33/48)
+    float fTanFOV = CMaths::Tan(0.5f * DEGTORAD(fFOV));
+    if (FrontEndMenuManager.m_PrefsUseWideScreen)
+        fTanFOV = fTanFOV * CDraw::GetAspectRatio() * fAvoidTweakFOV;
+    else
+        fTanFOV = fTanFOV * CDraw::GetAspectRatio() * fAvoidTweakFOV;
+
+    float fNearClip = RwCameraGetNearClipPlane(Scene.camera);
+    float fNearClipWidth = fNearClip * fTanFOV;
+
+    CVector CenterOfCircle = ResultantCameraPos + fNearClip * Front;
+    CEntity *pFindEntity =
+        CWorld::TestSphereAgainstWorld(CenterOfCircle, fNearClipWidth, NULL, true, false, false, true, false, true);
+    float AvoidTheWallTargetFraction = 0.0f;
+
+    if (pFindEntity)
+    {
+        CVector CentreToCol = gaTempSphereColPoints[0].GetPosition() - CenterOfCircle;
+        CVector CameraSphereEdgeToCol = gaTempSphereColPoints[0].GetPosition() - ResultantCameraPos;
+
+        float NearClipDepthForNoClip = DotProduct(CameraSphereEdgeToCol, Front);
+
+        if (NearClipDepthForNoClip > fCloseNearClipLimit && NearClipDepthForNoClip < 0.9f)
+        {
+            if (NearClipDepthForNoClip < RwCameraGetNearClipPlane(Scene.camera))
+                RwCameraSetNearClipPlane(Scene.camera, NearClipDepthForNoClip);
+        }
+        else if (NearClipDepthForNoClip < fCloseNearClipLimit)
+        {
+            RwCameraSetNearClipPlane(Scene.camera, fCloseNearClipLimit);
+        }
+
+        float DistOuterSphereToColPoint = fNearClipWidth - CentreToCol.Magnitude();
+        CentreToCol.Normalise();
+        CVector ColNormal = gaTempSphereColPoints[0].GetNormal();
+        ColNormal.Normalise();
+        CVector ColPointSphereOuter = DistOuterSphereToColPoint * CentreToCol;
+
+        if (DotProduct(ColNormal, -CentreToCol) < 0.0f)
+        {
+            ColNormal = -ColNormal;
+        }
+        AvoidTheWallTargetFraction = 1.0f;
+
+        m_vecClearGeometryVec = ColNormal * DotProduct(-ColPointSphereOuter, ColNormal);
+
+        if (pTargetEntity && pTargetEntity->GetIsTypePed() &&
+            RwCameraGetNearClipPlane(Scene.camera) < fCloseNearClipLimit * 2.0f)
+        {
+            if (DotProduct(ColNormal, pTargetEntity->GetMatrix().GetForward()) < 0.0f)
+            {
+                if (m_fAvoidTheGeometryProbsTimer < 0.0f)
+                    m_fAvoidTheGeometryProbsTimer = 0.0f;
+                m_fAvoidTheGeometryProbsTimer += CTimer::GetTimeStep();
+            }
+            else if (DotProduct(ColNormal, pTargetEntity->GetMatrix().GetForward()) > 0.5f)
+            {
+                if (m_fAvoidTheGeometryProbsTimer > 0.0f)
+                    m_fAvoidTheGeometryProbsTimer = 0.0f;
+                m_fAvoidTheGeometryProbsTimer -= CTimer::GetTimeStep();
+            }
+
+            if (m_nAvoidTheGeometryProbsDirn == 0)
+            {
+                if (CrossProduct(pTargetEntity->GetPosition() - ResultantCameraPos, ColNormal).z > 0.0f)
+                    m_nAvoidTheGeometryProbsDirn = -1;
+                else
+                    m_nAvoidTheGeometryProbsDirn = 1;
+            }
+        }
+    }
+
+    m_fAvoidTheGeometryProbsTimer *= CMaths::Pow(fAvoidProbTimerDamp, CTimer::GetTimeStep());
+
+    WellBufferMe(AvoidTheWallTargetFraction, &AvoidTheWallsFraction, &AvoidTheWallsFractionSpeed, 0.2f, 0.05f, false);
+    m_vecClearGeometryVec = AvoidTheWallsFraction * m_vecClearGeometryVec;
+    m_bMoveCamToAvoidGeom = true;
 }
 
 void CamShakeNoPos(CCamera *pCam, float Power)
@@ -4200,6 +5110,27 @@ void CCamera::CalculateMirroredMatrix(CVector MirrorNormal, float MirrorV, CMatr
     pResult->GetRight().z = pResult->GetForward().y * pResult->GetUp().x - pResult->GetForward().x * pResult->GetUp().y;
 }
 
+void CCamera::SetCameraUpForMirror()
+{
+    CMatrix *pMat = &GetMatrix();
+    StoreMatrixForMirror = *pMat;
+
+    *pMat = m_matMirror;
+
+    CopyCameraMatrixToRWCam(true);
+
+    CalculateDerivedValues(true, false);
+}
+
+void CCamera::RestoreCameraAfterMirror()
+{
+    SetMatrix(StoreMatrixForMirror);
+
+    CopyCameraMatrixToRWCam(true);
+
+    CalculateDerivedValues(false, false);
+}
+
 void CCamera::DealWithMirrorBeforeConstructRenderList(bool bMirrorActive, CVector MirrorNormal, float MirrorV,
                                                       CMatrix *pMatrix)
 {
@@ -4217,35 +5148,6 @@ void CCamera::DealWithMirrorBeforeConstructRenderList(bool bMirrorActive, CVecto
         }
 
         m_matMirrorInverse = Invert(m_matMirror);
-    }
-}
-
-void CCamera::CalculateDerivedValues(bool bMirror, bool bUpdateOrientation)
-{
-    m_matInverse = Invert(GetMatrix());
-
-    CalculateFrustumPlanes(bMirror);
-
-    if (m_cameraMatrix.xy == 0.0f && m_cameraMatrix.yy == 0.0f)
-    {
-        m_cameraMatrix.xy = 0.0001f;
-    }
-    else if (bUpdateOrientation)
-    {
-        Orientation = CMaths::ATan2(m_cameraMatrix.xy, m_cameraMatrix.yy);
-    }
-
-    CamFrontXNorm = m_cameraMatrix.GetForward().x;
-    CamFrontYNorm = m_cameraMatrix.GetForward().y;
-    float Length = CMaths::Sqrt(CamFrontXNorm * CamFrontXNorm + CamFrontYNorm * CamFrontYNorm);
-    if (Length == 0.0f)
-    {
-        CamFrontXNorm = 1.0f;
-    }
-    else
-    {
-        CamFrontXNorm /= Length;
-        CamFrontYNorm /= Length;
     }
 }
 
@@ -4275,6 +5177,35 @@ void CCamera::CalculateFrustumPlanes(bool bMirrored)
         TransformVectors(m_vecFrustumWorldNormals_Mirror, 4, GetMatrix(), m_vecFrustumNormals);
         for (int32 i = 0; i < 4; i++)
             m_fFrustumPlaneOffsets_Mirror[i] = DotProduct(CVector(m_vecFrustumWorldNormals_Mirror[i]), GetPosition());
+    }
+}
+
+void CCamera::CalculateDerivedValues(bool bMirror, bool bUpdateOrientation)
+{
+    m_matInverse = Invert(GetMatrix());
+
+    CalculateFrustumPlanes(bMirror);
+
+    if (m_cameraMatrix.xy == 0.0f && m_cameraMatrix.yy == 0.0f)
+    {
+        m_cameraMatrix.xy = 0.0001f;
+    }
+    else if (bUpdateOrientation)
+    {
+        Orientation = CMaths::ATan2(m_cameraMatrix.xy, m_cameraMatrix.yy);
+    }
+
+    CamFrontXNorm = m_cameraMatrix.GetForward().x;
+    CamFrontYNorm = m_cameraMatrix.GetForward().y;
+    float Length = CMaths::Sqrt(CamFrontXNorm * CamFrontXNorm + CamFrontYNorm * CamFrontYNorm);
+    if (Length == 0.0f)
+    {
+        CamFrontXNorm = 1.0f;
+    }
+    else
+    {
+        CamFrontXNorm /= Length;
+        CamFrontYNorm /= Length;
     }
 }
 
@@ -5550,6 +6481,39 @@ void CCamera::SetNearClipBasedOnPedCollision(float nearestDist)
     RwCameraSetNearClipPlane(Scene.camera, newClip);
 }
 
+// the DWARF's place (16444), ahead of the DW cameras' `CColSphere sph;`: this is the file's first CColSphere
+// constructor. CColSphere declares none (libGTASA's ColSphere.h:26, Android), so cl 13 makes the implicit one right
+// after this function, and CSphere's implicit one after that: ??0CSphere comes out in the first pass, ??0CColSphere in
+// the second, and this function in the third, between RestoreCameraAfterMirror and ProcessShake() as at 51a5d0, which
+// holds Process_Fixed and CameraColDetAndReact to the fourth (#3750, cm2)
+bool CCamera::ConeCastCollisionResolve(CVector *pPos, CVector *pLookAt, CVector *pDest, float rad, float minDist,
+                                       float *pDist)
+{
+    if (*pPos == *pLookAt)
+        return false;
+
+    CColSphere lookAt;
+    lookAt.Set(rad, *pLookAt, 0, 0, 255);
+
+    CColSphere cam;
+    cam.Set(rad, *pPos, 0, 0, 255);
+
+    bool bCollided = CCollision::CameraConeCastVsWorldCollision(&lookAt, &cam, pDist, minDist);
+
+    if (bCollided)
+    {
+        CVector d = *pPos - *pLookAt;
+        *pDest = *pLookAt + *pDist * d;
+    }
+    else
+    {
+        *pDest = *pPos;
+        *pDist = 1.0f;
+    }
+
+    return bCollided;
+}
+
 void CCamera::SetColVarsAimWeapon(int32 nAimType)
 {
     switch (nAimType)
@@ -5913,6 +6877,16 @@ void CCamera::ProcessVectorMoveLinear(float t)
         m_VectorMoveScript.x = UNK_MACRO_51A740(m_vectorMoveFrom.x, m_vectorMoveTo.x, t);
         m_VectorMoveScript.y = UNK_MACRO_51A740(m_vectorMoveFrom.y, m_vectorMoveTo.y, t);
         m_VectorMoveScript.z = UNK_MACRO_51A740(m_vectorMoveFrom.z, m_vectorMoveTo.z, t);
+    }
+}
+
+void CCamera::ProcessShake()
+{
+    float curTime = CTimer::GetTimeInMilliseconds();
+    if (curTime <= m_shakeEndTime)
+    {
+        float t = (curTime - m_shakeStartTime) / (m_shakeEndTime - m_shakeStartTime);
+        ProcessShake(t);
     }
 }
 
@@ -6510,952 +7484,6 @@ CVector CCam::DoAverageOnVector(const CVector &ThingToAverage)
 {
     CVector AveragedVector(0.0f, 0.0f, 0.0f);
     return AveragedVector;
-}
-
-void CCam::nullsub_303(int32, int32, int32, int32)
-{
-}
-
-void CCam::nullsub_304(int32, int32, int32, int32)
-{
-}
-
-void CCam::nullsub_305(int32, int32, int32, int32)
-{
-}
-
-void CCam::ProcessBetaForCar(const CVector &, float, float)
-{
-}
-
-void CCam::nullsub_307()
-{
-}
-
-Int8 CCamera::ShouldPedControlsBeRelative()
-{
-    return true;
-}
-
-bool CCam::ProcessArrestCamTwo()
-{
-    return true;
-}
-
-// From SalihOPP's draft (branch chunk-26-camera-big). PC's: the ped pointer is only cleared when the car has no player
-// driving it
-bool CCam::ProcessArrestCamOne()
-{
-    // DoNotAssert, CopPosition, CopToPlayer, pHitEntity and colPoint are libGTASA's DWARF locals (7105-7117), unused
-    // (const 1 or no location), as Android's text has them
-    bool DoNotAssert = true;
-    bool bGotCameraPos = false;
-    CVector ArrestCamPos;
-    CVector PlayerPosition;
-    CVector CopPosition;
-    CVector CopToPlayer;
-
-    CPed *pHandyPedPointer;
-    CVehicle *pHandyCarPointer;
-    CPed *pHandyCopPointer = NULL;
-
-    CEntity *pHitEntity;
-    CColPoint colPoint;
-    FOV = 45.0f;
-    int32 aTryArrestCamList[6];
-
-    for (int32 i = 0; i < 6; i++)
-        aTryArrestCamList[i] = -1;
-
-    if (ResetStatics)
-    {
-        nUsingWhichCamera = ARRESTCAM_NONE;
-
-        if (TheCamera.pTargetEntity->GetIsTypePed())
-        {
-            pHandyPedPointer = (CPed *)TheCamera.pTargetEntity;
-            pHandyPedPointer->GetBonePosition(PlayerPosition, BONETAG_SPINE1, true);
-            if (FindPlayerPed() && FindPlayerPed()->GetPlayerData()->m_ArrestingOfficer)
-                pHandyCopPointer = FindPlayerPed()->GetPlayerData()->m_ArrestingOfficer;
-
-            if (pHandyCopPointer && CGeneral::GetRandomNumberInRange(0.0f, 1.0f) > 0.5f)
-            {
-                aTryArrestCamList[0] = ARRESTCAM_DW;
-                aTryArrestCamList[1] = ARRESTCAM_OVERSHOULDER;
-                aTryArrestCamList[2] = ARRESTCAM_ALONGGROUND;
-                aTryArrestCamList[3] = ARRESTCAM_OVERSHOULDER;
-                aTryArrestCamList[4] = ARRESTCAM_FROMLAMPPOST;
-            }
-            else
-            {
-                aTryArrestCamList[0] = ARRESTCAM_DW;
-                aTryArrestCamList[1] = ARRESTCAM_ALONGGROUND;
-                aTryArrestCamList[2] = ARRESTCAM_OVERSHOULDER;
-                aTryArrestCamList[3] = ARRESTCAM_FROMLAMPPOST;
-            }
-        }
-        else if (TheCamera.pTargetEntity->GetIsTypeVehicle())
-        {
-            pHandyCarPointer = (CVehicle *)TheCamera.pTargetEntity;
-            if (pHandyCarPointer->pDriver && pHandyCarPointer->pDriver->IsPlayer())
-            {
-                pHandyPedPointer = pHandyCarPointer->pDriver;
-                pHandyPedPointer->GetBonePosition(PlayerPosition, BONETAG_SPINE1, true);
-            }
-            else
-            {
-                pHandyPedPointer = NULL;
-                PlayerPosition = pHandyCarPointer->GetPosition();
-            }
-
-            if (FindPlayerPed() && FindPlayerPed()->GetPlayerData()->m_ArrestingOfficer)
-                pHandyCopPointer = FindPlayerPed()->GetPlayerData()->m_ArrestingOfficer;
-
-            if (pHandyCopPointer && CGeneral::GetRandomNumberInRange(0.0f, 1.0f) > 0.65f)
-            {
-                aTryArrestCamList[0] = ARRESTCAM_OVERSHOULDER;
-                aTryArrestCamList[1] = ARRESTCAM_FROMLAMPPOST;
-                aTryArrestCamList[2] = ARRESTCAM_ALONGGROUND;
-                aTryArrestCamList[3] = ARRESTCAM_OVERSHOULDER;
-            }
-            else
-            {
-                aTryArrestCamList[0] = ARRESTCAM_FROMLAMPPOST;
-                aTryArrestCamList[1] = ARRESTCAM_ALONGGROUND;
-                aTryArrestCamList[2] = ARRESTCAM_OVERSHOULDER;
-            }
-        }
-        else
-            return false;
-
-        if (!CHud::m_BigMessage[BIG_MESSAGE_WASTED][0])
-        {
-            char *pText = TheText.Get("BUSTED");
-            CMessages::AddBigMessage(pText, 5000, BIG_MESSAGE_WASTED);
-        }
-
-        int32 nTryCam = 0;
-        while (nUsingWhichCamera == ARRESTCAM_NONE && nTryCam < 6 && aTryArrestCamList[nTryCam] > 0)
-        {
-            pStoredCopPed = NULL;
-
-            switch (aTryArrestCamList[nTryCam])
-            {
-            case ARRESTCAM_DW:
-                gTimeDWBustedCamStarted = CTimer::GetTimeInMilliseconds();
-                if (ProcessDWBustedCam1(pHandyCopPointer, true))
-                {
-                    TheCamera.pTargetEntity->SetIsVisible(false);
-                    nUsingWhichCamera = ARRESTCAM_DW;
-                    ResetStatics = false;
-                    return true;
-                }
-                break;
-            case ARRESTCAM_OVERSHOULDER:
-                if (pHandyCopPointer)
-                {
-                    bGotCameraPos =
-                        GetLookOverShoulderPos(TheCamera.pTargetEntity, pHandyCopPointer, PlayerPosition, ArrestCamPos);
-                    pStoredCopPed = pHandyCopPointer;
-                    pHandyCopPointer = NULL;
-                }
-                else if (pHandyPedPointer)
-                {
-                    int i;
-                    const int N = CEntityScanner::MAX_NUM_ENTITIES;
-                    CEntity **ppNearbyEntities = pHandyPedPointer->GetPedIntelligence()->GetNearbyPeds();
-                    for (i = 0; i < N; i++)
-                    {
-                        CEntity *pNearbyEntity = ppNearbyEntities[i];
-                        if (pNearbyEntity)
-                        {
-                            CPed *pNearbyPed = (CPed *)pNearbyEntity;
-                            CTaskSimpleArrestPed *pTaskArrest =
-                                (CTaskSimpleArrestPed *)pNearbyPed->GetPedIntelligence()->FindTaskActiveByType(
-                                    CTaskTypes::TASK_SIMPLE_ARREST_PED);
-                            if (pTaskArrest)
-                            {
-                                if (FindPlayerPed() == pTaskArrest->GetTargetPed())
-                                {
-                                    bGotCameraPos = GetLookOverShoulderPos(TheCamera.pTargetEntity, pNearbyPed,
-                                                                           PlayerPosition, ArrestCamPos);
-                                    if (bGotCameraPos)
-                                    {
-                                        pStoredCopPed = pNearbyPed;
-                                        break;
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-                break;
-            case ARRESTCAM_ALONGGROUND:
-                if (pHandyCopPointer)
-                {
-                    bGotCameraPos =
-                        GetLookAlongGroundPos(TheCamera.pTargetEntity, pHandyCopPointer, PlayerPosition, ArrestCamPos);
-                    pStoredCopPed = pHandyCopPointer;
-                    pHandyCopPointer = NULL;
-                }
-                else if (pHandyPedPointer)
-                {
-                    int i;
-                    const int N = CEntityScanner::MAX_NUM_ENTITIES;
-                    CEntity **ppNearbyEntities = pHandyPedPointer->GetPedIntelligence()->GetNearbyPeds();
-                    for (i = 0; i < N; i++)
-                    {
-                        CEntity *pNearbyEntity = ppNearbyEntities[i];
-                        if (pNearbyEntity)
-                        {
-                            CPed *pNearbyPed = (CPed *)pNearbyEntity;
-                            CTaskSimpleArrestPed *pTaskArrest =
-                                (CTaskSimpleArrestPed *)pNearbyPed->GetPedIntelligence()->FindTaskActiveByType(
-                                    CTaskTypes::TASK_SIMPLE_ARREST_PED);
-                            if (pTaskArrest)
-                            {
-                                if (FindPlayerPed() == pTaskArrest->GetTargetPed())
-                                {
-                                    bGotCameraPos = GetLookOverShoulderPos(TheCamera.pTargetEntity, pNearbyPed,
-                                                                           PlayerPosition, ArrestCamPos);
-                                    if (bGotCameraPos)
-                                    {
-                                        pStoredCopPed = pNearbyPed;
-                                        break;
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-                break;
-            case ARRESTCAM_FROMLAMPPOST:
-                bGotCameraPos =
-                    GetLookFromLampPostPos(TheCamera.pTargetEntity, pHandyCopPointer, PlayerPosition, ArrestCamPos);
-                break;
-            }
-
-            if (bGotCameraPos)
-            {
-                if (pStoredCopPed)
-                    REGISTER_REFERENCE(pStoredCopPed, (CEntity **)&pStoredCopPed);
-
-                nUsingWhichCamera = aTryArrestCamList[nTryCam];
-
-                if (nUsingWhichCamera == ARRESTCAM_ALONGGROUND)
-                {
-                    float fChooseCamRotation = CGeneral::GetRandomNumberInRange(0.0f, 5.0f);
-                    if (fChooseCamRotation < 1.0f)
-                        nUsingWhichCamera = ARRESTCAM_ALONGGROUND;
-                    else if (fChooseCamRotation < 2.0f)
-                        nUsingWhichCamera = ARRESTCAM_ALONGGROUND_RIGHT;
-                    else if (fChooseCamRotation < 3.0f)
-                        nUsingWhichCamera = ARRESTCAM_ALONGGROUND_RIGHT_UP;
-                    else if (fChooseCamRotation < 4.0f)
-                        nUsingWhichCamera = ARRESTCAM_ALONGGROUND_LEFT;
-                    else
-                        nUsingWhichCamera = ARRESTCAM_ALONGGROUND_LEFT_UP;
-                }
-            }
-
-            nTryCam++;
-        }
-
-        Source = ArrestCamPos;
-        CVector SourceBeforeChange = ArrestCamPos;
-        TheCamera.AvoidTheGeometry(SourceBeforeChange, PlayerPosition, Source, FOV);
-
-        Front = PlayerPosition - Source;
-        Front.Normalise();
-
-        Up = CVector(0.0f, 0.0f, 1.0f);
-        CVector TempRight = CrossProduct(Front, Up);
-        TempRight.Normalise();
-        Up = CrossProduct(TempRight, Front);
-
-        if (nUsingWhichCamera != ARRESTCAM_NONE)
-            ResetStatics = false;
-
-        return true;
-    }
-
-    if (nUsingWhichCamera == ARRESTCAM_DW)
-    {
-        TheCamera.pTargetEntity->SetIsVisible(false);
-        if (FindPlayerPed() && FindPlayerPed()->GetPlayerData()->m_ArrestingOfficer)
-            pHandyCopPointer = FindPlayerPed()->GetPlayerData()->m_ArrestingOfficer;
-
-        return ProcessDWBustedCam1(pHandyCopPointer, false) ? true : false;
-    }
-
-    if (TheCamera.pTargetEntity->GetIsTypePed())
-    {
-        ((CPed *)TheCamera.pTargetEntity)->GetBonePosition(PlayerPosition, BONETAG_SPINE1, true);
-    }
-    else if (TheCamera.pTargetEntity->GetIsTypeVehicle())
-    {
-        if (((CVehicle *)TheCamera.pTargetEntity)->pDriver &&
-            ((CVehicle *)TheCamera.pTargetEntity)->pDriver->IsPlayer())
-        {
-            ((CVehicle *)TheCamera.pTargetEntity)->pDriver->GetBonePosition(PlayerPosition, BONETAG_SPINE1, true);
-        }
-        else
-        {
-            PlayerPosition = TheCamera.pTargetEntity->GetPosition();
-        }
-    }
-    else
-        return false;
-
-    if (nUsingWhichCamera == ARRESTCAM_OVERSHOULDER && pStoredCopPed)
-    {
-        bGotCameraPos = GetLookOverShoulderPos(TheCamera.pTargetEntity, pStoredCopPed, PlayerPosition, ArrestCamPos);
-        if (ArrestCamPos.z > Source.z + ARRESTCAM_S_ROTATION_UP * CTimer::GetTimeStep())
-            ArrestCamPos.z = Source.z + ARRESTCAM_S_ROTATION_UP * CTimer::GetTimeStep();
-    }
-    else if (nUsingWhichCamera > ARRESTCAM_ALONGGROUND && nUsingWhichCamera <= ARRESTCAM_ALONGGROUND_LEFT_UP)
-    {
-        ArrestCamPos = Source;
-        Front = PlayerPosition - Source;
-        Front.Normalise();
-
-        Up = CVector(0.0f, 0.0f, 1.0f);
-        CVector TempRight = CrossProduct(Front, Up);
-        TempRight.Normalise();
-
-        if (nUsingWhichCamera == ARRESTCAM_ALONGGROUND_LEFT || nUsingWhichCamera == ARRESTCAM_ALONGGROUND_LEFT_UP)
-            TempRight *= -1.0f;
-
-        if (!CWorld::TestSphereAgainstWorld(Source + 0.5f * TempRight, 0.4f, TheCamera.pTargetEntity, true, true, false,
-                                            true, false, true))
-        {
-            bGotCameraPos = true;
-            ArrestCamPos += TempRight * ARRESTCAM_ROTATION_SPEED * CTimer::GetTimeStep();
-
-            if (nUsingWhichCamera == ARRESTCAM_ALONGGROUND_RIGHT_UP ||
-                nUsingWhichCamera == ARRESTCAM_ALONGGROUND_LEFT_UP)
-            {
-                ArrestCamPos.z += ARRESTCAM_ROTATION_UP * CTimer::GetTimeStep();
-            }
-            else
-            {
-                bool bGroundFound = false;
-                float fGroundZ =
-                    CWorld::FindGroundZFor3DCoord(ArrestCamPos.x, ArrestCamPos.y, ArrestCamPos.z, &bGroundFound, NULL);
-                if (bGroundFound)
-                    ArrestCamPos.z = fGroundZ + ARRESTDIST_ABOVE_GROUND;
-            }
-        }
-    }
-    else if (nUsingWhichCamera == ARRESTCAM_FROMLAMPPOST)
-    {
-        ArrestCamPos = Source;
-        Front = PlayerPosition - ArrestCamPos;
-        Front.z = 0.0f;
-        Front.Normalise();
-
-        Up = CVector(0.0f, 0.0f, 1.0f);
-        CVector TempRight = CrossProduct(Front, Up);
-        TempRight.Normalise();
-
-        Front = PlayerPosition - ArrestCamPos + TempRight * ARRESTCAM_LAMPPOST_ROTATEDIST;
-        Front.z = 0.0f;
-        Front.Normalise();
-
-        if (!CWorld::TestSphereAgainstWorld(ArrestCamPos + 0.5f * Front, 0.4f, TheCamera.pTargetEntity, true, true,
-                                            false, true, false, true))
-        {
-            bGotCameraPos = true;
-            ArrestCamPos += Front * ARRESTCAM_LAMPPOST_TRANSLATE * CTimer::GetTimeStep();
-        }
-    }
-
-    if (bGotCameraPos)
-    {
-        Source = ArrestCamPos;
-        CVector SourceBeforeChange = ArrestCamPos;
-        TheCamera.AvoidTheGeometry(SourceBeforeChange, PlayerPosition, Source, FOV);
-
-        Front = PlayerPosition - Source;
-        Front.Normalise();
-
-        Up = CVector(0.0f, 0.0f, 1.0f);
-        CVector TempRight = CrossProduct(Front, Up);
-        TempRight.Normalise();
-        Up = CrossProduct(TempRight, Front);
-    }
-    else
-    {
-        CVector SourceBeforeChange = Source;
-        TheCamera.AvoidTheGeometry(SourceBeforeChange, PlayerPosition, Source, FOV);
-    }
-
-    return true;
-}
-
-// PC also starts startTimeDWDeadCam and clears cameraRot on the first frame, which Android doesn't
-void CCam::ProcessPedsDeadBaby()
-{
-    CVector PlayerPosition;
-    CVector DeadCamPos;
-    CVector vecTempRight;
-
-    if (TheCamera.pTargetEntity->GetIsTypePed())
-    {
-        ((CPed *)TheCamera.pTargetEntity)->GetBonePosition(PlayerPosition, BONETAG_SPINE1, true);
-    }
-    else if (TheCamera.pTargetEntity->GetIsTypeVehicle())
-    {
-        PlayerPosition = TheCamera.pTargetEntity->GetPosition();
-        PlayerPosition.z += TheCamera.pTargetEntity->GetColModel().GetBoundBoxMax().z;
-    }
-    else
-        return;
-
-    static float startTimeDWDeadCam;
-    static float cameraRot;
-
-    if (ResetStatics)
-    {
-        startTimeDWDeadCam = CTimer::GetTimeInMilliseconds();
-        TheCamera.m_uiTimeLastChange = CTimer::GetTimeInMilliseconds();
-        cameraRot = 0.0f;
-        DeadCamPos = PlayerPosition;
-        DeadCamPos.z += DEADCAM_HEIGHT_START;
-
-        float fCamWaterLevel = 0.0f;
-        if (CWaterLevel::GetWaterLevelNoWaves(DeadCamPos.x, DeadCamPos.y, DeadCamPos.z, &fCamWaterLevel, NULL, NULL))
-        {
-            if (fCamWaterLevel + 1.5f > DeadCamPos.z)
-                DeadCamPos.z = fCamWaterLevel + 1.5f;
-        }
-
-        vecTempRight = CrossProduct(TheCamera.pTargetEntity->GetMatrix().GetForward(), CVector(0.0f, 0.0f, 1.0f));
-        vecTempRight.z = 0.0f;
-        vecTempRight.Normalise();
-
-        Front = PlayerPosition - DeadCamPos;
-        Front.Normalise();
-
-        Up = CrossProduct(vecTempRight, Front);
-        Up.Normalise();
-
-        ResetStatics = false;
-    }
-    else
-    {
-        DeadCamPos = Source;
-
-        if (!CWorld::TestSphereAgainstWorld(DeadCamPos + CVector(0.0f, 0.0f, 0.2f), 0.3f, TheCamera.pTargetEntity, true,
-                                            true, false, true, false, true))
-            DeadCamPos.z += DEADCAM_HEIGHT_RATE * CTimer::GetTimeStep();
-
-        vecTempRight = CrossProduct(TheCamera.pTargetEntity->GetMatrix().GetForward(), CVector(0.0f, 0.0f, 1.0f));
-        vecTempRight.z = 0.0f;
-        vecTempRight.Normalise();
-
-        float fTimeOffset = CTimer::GetTimeInMilliseconds() - TheCamera.m_uiTimeLastChange;
-        float fWaftOffset = (MIN(1000.0f, fTimeOffset) / 1000.0f) * CMaths::Sin(fTimeOffset / DEADCAM_WAFT_RATE);
-        CVector vecWaftPos = vecTempRight * DEADCAM_WAFT_AMPLITUDE * fWaftOffset;
-        vecWaftPos.x += PlayerPosition.x;
-        vecWaftPos.y += PlayerPosition.y;
-        vecWaftPos.z = DeadCamPos.z;
-
-        CVector vecTempTest = vecWaftPos - DeadCamPos;
-        vecTempTest.Normalise();
-
-        if (!CWorld::TestSphereAgainstWorld(DeadCamPos + 0.2f * vecTempTest, 0.3f, TheCamera.pTargetEntity, true, true,
-                                            false, true, false, true))
-        {
-            DeadCamPos = vecWaftPos;
-        }
-
-        Front = CVector(0.0f, 0.0f, -1.0f);
-
-        Front += vecTempRight * DEADCAM_WAFT_TILT_AMP * (MIN(2000.0f, fTimeOffset) / 2000.0f) *
-                 CMaths::Cos(fTimeOffset / DEADCAM_WAFT_RATE);
-
-        Front.Normalise();
-
-        Up = CrossProduct(vecTempRight, Front);
-        Up.Normalise();
-    }
-
-    // Android's SourceBeforeChange (libGTASA's DWARF 7684, on the stack)
-    Source = DeadCamPos;
-    CVector SourceBeforeChange = Source;
-    TheCamera.AvoidTheGeometry(SourceBeforeChange, PlayerPosition, Source, FOV);
-
-    TheCamera.m_bMoveCamToAvoidGeom = false;
-}
-
-// From SalihOPP's draft (branch chunk-26-camera-big). PC's: the second player's sticks are read through
-// AimWeaponLeftRight and AimWeaponUpDown, with no dead zone for the lock-on and no switch to unarmed when the ammo runs
-// out; the targetting clamps are separate ifs, and nothing resets the current pad at the end.
-// (cam4, 2026-11-13) The position is read through `CWorld::Players[0].pPed->m_pMyVehicle` again, not through pVehicle
-// as Android has it: the original picks the position's pointer with je/add/jmp and then reads the vehicle's matrix
-// pointer a second time for GetHeading, which cl only does when the two object expressions differ (through pVehicle
-// for both it keeps the matrix pointer in a register and picks with lea/jne, 20 instructions; the heading read through
-// the player instead matches as well). With that, Android's plain `pVehicle` declaration, its test of the driver against
-// `CWorld::Players[0].pPed` and its function-level TempSource are right, and the draft's pPlayer0 and the block round
-// TempSource went (docs/symptoms/2026-11-13-1257-*)
-void CCam::Process_Cam_TwoPlayer_InCarAndShooting()
-{
-    float RotateCam;
-    CPad *p2ndPad;
-    CPed *p2ndPed;
-
-    if (!CamTargetEntity->GetIsTypeVehicle())
-        return;
-
-    CVehicle *pVehicle = CWorld::Players[0].pPed->m_pMyVehicle;
-
-    CVector VecDistance;
-    float DistMagnitude = 0.0f;
-
-    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3324).
-    // Android's original text reads `pVehicle->GetPosition()` (its current text is a PC-forms copy of
-    // this, #2447). The exe loads the vehicle once (ebx) and only reads its matrix pointer again; a second object
-    // expression is what stops cl sharing that read (the note above the function), and through pVehicle it's 2425
-    // bytes off
-    CVector TargetCoors = CWorld::Players[0].pPed->m_pMyVehicle->GetPosition();
-    float TargetOrientation = pVehicle->GetHeading() - HALFPI;
-
-    if (pVehicle->pDriver == CWorld::Players[0].pPed)
-    {
-        p2ndPad = CPad::GetPad(1);
-        p2ndPed = CWorld::Players[1].pPed;
-    }
-    else
-    {
-        p2ndPad = CPad::GetPad(0);
-        p2ndPed = CWorld::Players[0].pPed;
-    }
-
-    if ((pVehicle->GetVehicleType() == VEHICLE_TYPE_CAR || pVehicle->GetVehicleType() == VEHICLE_TYPE_BIKE) &&
-        DotProduct(pVehicle->m_vecMoveSpeed, pVehicle->GetMatrix().GetForward()) > CAR_FOV_START_SPEED)
-    {
-        FOV += (DotProduct(pVehicle->m_vecMoveSpeed, pVehicle->GetMatrix().GetForward()) - CAR_FOV_START_SPEED) *
-               CTimer::GetTimeStep();
-    }
-
-    if (FOV > 70.0f)
-        FOV = 70.0f + (FOV - 70.0f) * CMaths::Pow(CAR_FOV_FADE_MULT, CTimer::GetTimeStep());
-
-    if (FOV > 100.0f)
-        FOV = 100.0f;
-    else if (FOV < 70.0f)
-        FOV = 70.0f;
-
-    float fStickX = p2ndPad->AimWeaponLeftRight(p2ndPed);
-    float fStickY = -p2ndPad->AimWeaponUpDown(p2ndPed);
-
-    X_Targetting += TWOPLAYER_AIM_STICK_SENS * TWOPLAYER_AIM_STICK_SENS * CMaths::Abs(fStickX) * fStickX *
-                    ((1.0f / 14.0f) * (FOV / 80.0f)) * CTimer::GetTimeStep();
-    Y_Targetting += TWOPLAYER_AIM_STICK_SENS * TWOPLAYER_AIM_STICK_SENS * CMaths::Abs(fStickY) * fStickY *
-                    ((0.6f / 14.0f) * (FOV / 80.0f)) * CTimer::GetTimeStep();
-
-    float X_TargettingLockOn, Y_TargettingLockOn;
-    CWeaponInfo *pWeaponInfo =
-        CWeaponInfo::GetWeaponInfo(p2ndPed->GetWeapon()->GetWeaponType(), p2ndPed->GetWeaponSkill());
-    CEntity *pLockOnTarget = CWeapon::FindNearestTargetEntityWithScreenCoors(
-        X_Targetting, Y_Targetting, 2.0f * pWeaponInfo->GetWeaponRange(), p2ndPed->GetPosition(), &X_TargettingLockOn,
-        &Y_TargettingLockOn);
-
-    if (pLockOnTarget && CMaths::Abs(fStickX) < 120.0f && CMaths::Abs(fStickY) < 120.0f)
-    {
-        float fDiff = X_TargettingLockOn - X_Targetting;
-        fDiff *= 1.0f - CMaths::Pow(TWOPLAYER_LOCKON_TRACKRATE, CTimer::GetTimeStep());
-        if (fDiff > TWOPLAYER_LOCKON_TRACKCAP * CTimer::GetTimeStep())
-            fDiff = TWOPLAYER_LOCKON_TRACKCAP * CTimer::GetTimeStep();
-        else if (fDiff < -TWOPLAYER_LOCKON_TRACKCAP * CTimer::GetTimeStep())
-            fDiff = -TWOPLAYER_LOCKON_TRACKCAP * CTimer::GetTimeStep();
-        X_Targetting += fDiff;
-
-        fDiff = Y_TargettingLockOn - Y_Targetting;
-        fDiff *= 1.0f - CMaths::Pow(TWOPLAYER_LOCKON_TRACKRATE, CTimer::GetTimeStep());
-        if (fDiff > TWOPLAYER_LOCKON_TRACKCAP * CTimer::GetTimeStep())
-            fDiff = TWOPLAYER_LOCKON_TRACKCAP * CTimer::GetTimeStep();
-        else if (fDiff < -TWOPLAYER_LOCKON_TRACKCAP * CTimer::GetTimeStep())
-            fDiff = -TWOPLAYER_LOCKON_TRACKCAP * CTimer::GetTimeStep();
-        Y_Targetting += fDiff;
-    }
-
-    // Declared at the top as the original's DWARF has it (Camera.cpp:8074), zeroed here: the original stores the zero
-    // in this block (519be7), and cl 13 keeps a local's store in the block of its assignment (#2607); Android's
-    // `float RotateCam = 0.0f;` stores it in the entry block instead
-    RotateCam = 0.0f;
-    if (X_Targetting > 0.9f)
-    {
-        RotateCam = X_Targetting - 0.9f;
-        X_Targetting = 0.9f;
-    }
-    if (X_Targetting < -0.9f)
-    {
-        RotateCam = X_Targetting + 0.9f;
-        X_Targetting = -0.9f;
-    }
-
-    if (Y_Targetting > 0.9f)
-    {
-        Alpha -= (Y_Targetting - 0.9f) * CTimer::GetTimeStep() * TWOPLAYER_INCARANDSHOOTING_ALPHA_STICK_RATE;
-        Y_Targetting = 0.9f;
-    }
-    if (Y_Targetting < -0.9f)
-    {
-        Alpha -= (Y_Targetting + 0.9f) * CTimer::GetTimeStep() * TWOPLAYER_INCARANDSHOOTING_ALPHA_STICK_RATE;
-        Y_Targetting = -0.9f;
-    }
-
-    if (CMaths::Abs(fStickX) < 1.0f && CMaths::Abs(fStickY) < 1.0f && !pLockOnTarget)
-    {
-        float deltaX = X_Targetting;
-        float deltaY = Y_Targetting - -0.4f;
-        float Diff = CMaths::Sqrt(deltaX * deltaX + deltaY * deltaY);
-        float Step = CTimer::GetTimeStep() * 0.002f;
-
-        if (Diff < Step)
-        {
-            X_Targetting = 0.0f;
-            Y_Targetting = -0.4f;
-        }
-        else
-        {
-            X_Targetting -= deltaX * Step / Diff;
-            Y_Targetting -= deltaY * Step / Diff;
-        }
-    }
-
-    float CarHeight = pVehicle->GetColModel().GetBoundBoxMax().z;
-    float CarLength = 2.0f * CMaths::Abs(pVehicle->GetColModel().GetBoundBoxMin().y);
-
-    float fTargetAlpha = TWOPLAYER_INCARANDSHOOTING_ALPHA_DEFAULT;
-    float fCamDistance;
-    fCamDistance = CarLength + TWOPLAYER_INCARANDSHOOTING_DIST;
-
-    if (pVehicle->GetVehicleAppearance() == APR_HELI && pVehicle->GetStatus() != STATUS_PLAYER_REMOTE)
-        TargetCoors += fTestShiftHeliCamTarget * pVehicle->GetMatrix().GetUp() * CarHeight;
-    else
-    {
-        float fTargetZMod =
-            CarHeight * CARCAM_SET[FOLLOW_CAR_INCAR].fTargetOffsetZ - CARCAM_SET[FOLLOW_CAR_INCAR].fBaseCamZ;
-        if (fTargetZMod > 0.0f)
-        {
-            TargetCoors.z += fTargetZMod;
-            fCamDistance += fTargetZMod;
-
-            static float TEST_CAM_ALPHA_RAISE_MULT = 0.3f;
-            fTargetAlpha += TEST_CAM_ALPHA_RAISE_MULT / fCamDistance * fTargetZMod;
-        }
-    }
-
-    CA_MIN_DISTANCE = fCamDistance * 0.9f;
-    CA_MAX_DISTANCE = fCamDistance + TWOPLAYER_INCARANDSHOOTING_DIST_MAX_ADD;
-
-    VecDistance = Source - TargetCoors;
-    DistMagnitude = CMaths::Sqrt(VecDistance.x * VecDistance.x + VecDistance.y * VecDistance.y);
-    m_fDistanceBeforeChanges = DistMagnitude;
-    if (DistMagnitude < 0.002)
-        DistMagnitude = 0.002f;
-
-    Beta = CMaths::ATan2(-(TargetCoors.x - Source.x), TargetCoors.y - Source.y) - HALFPI;
-
-    if (DistMagnitude > CA_MAX_DISTANCE)
-    {
-        Source.x = TargetCoors.x + VecDistance.x * (CA_MAX_DISTANCE / DistMagnitude);
-        Source.y = TargetCoors.y + VecDistance.y * (CA_MAX_DISTANCE / DistMagnitude);
-    }
-    else if (DistMagnitude < CA_MIN_DISTANCE)
-    {
-        Source.x = TargetCoors.x + VecDistance.x * (CA_MIN_DISTANCE / DistMagnitude);
-        Source.y = TargetCoors.y + VecDistance.y * (CA_MIN_DISTANCE / DistMagnitude);
-    }
-
-    if (pVehicle->m_vecMoveSpeed.MagnitudeSqr() > 0.0001f)
-    {
-        float fSpeedAlpha = CMaths::ATan2(pVehicle->m_vecMoveSpeed.z, pVehicle->m_vecMoveSpeed.Magnitude2D());
-        float fSpeedAlphaMult = TWOPLAYER_INCARANDSHOOTING_ALPHA_SPEED_MULT;
-        if (pVehicle->GetVehicleType() == VEHICLE_TYPE_HELI)
-            fSpeedAlphaMult = TWOPLAYER_INHELIANDSHOOTING_ALPHA_SPEED_MULT;
-
-        fSpeedAlpha *= CMaths::Min(1.0f, (pVehicle->m_vecMoveSpeed.Magnitude() - 0.01f) * fSpeedAlphaMult);
-
-        fTargetAlpha += fSpeedAlpha;
-        float fAlphaRate = CMaths::Pow(TWOPLAYER_INCARANDSHOOTING_ALPHA_RATE, CTimer::GetTimeStep());
-        Alpha = fAlphaRate * Alpha + (1.0f - fAlphaRate) * fTargetAlpha;
-    }
-
-    float fAlphaMin = TWOPLAYER_INCARANDSHOOTING_ALPHA_MIN, fAlphaMax = TWOPLAYER_INCARANDSHOOTING_ALPHA_MAX;
-    if (pVehicle->GetVehicleType() == VEHICLE_TYPE_HELI)
-    {
-        fAlphaMin = TWOPLAYER_INHELIANDSHOOTING_ALPHA_MIN;
-        fAlphaMax = TWOPLAYER_INHELIANDSHOOTING_ALPHA_MAX;
-    }
-
-    if (Alpha < fAlphaMin)
-        Alpha = fAlphaMin;
-    else if (Alpha > fAlphaMax)
-        Alpha = fAlphaMax;
-
-    Source.z = TargetCoors.z - CA_MAX_DISTANCE * CMaths::Sin(Alpha);
-    RotCamIfInFrontCar(TargetCoors, TargetOrientation);
-    m_cvecTargetCoorsForFudgeInter = TargetCoors;
-    CVector TempSource = Source;
-    TheCamera.AvoidTheGeometry(TempSource, m_cvecTargetCoorsForFudgeInter, Source, FOV);
-
-    float DiffX, DiffY, NewDiffX, NewDiffY;
-    DiffX = Source.x - TargetCoors.x;
-    DiffY = Source.y - TargetCoors.y;
-    NewDiffX = DiffX * CMaths::Cos(RotateCam) + DiffY * CMaths::Sin(RotateCam);
-    NewDiffY = DiffY * CMaths::Cos(RotateCam) - DiffX * CMaths::Sin(RotateCam);
-    Source.x = TargetCoors.x + NewDiffX;
-    Source.y = TargetCoors.y + NewDiffY;
-
-    Front = TargetCoors - Source;
-    ResetStatics = false;
-    GetVectorsReadyForRW();
-
-    if (!pVehicle->CanPedLeanOut(p2ndPed))
-        p2ndPed->GetWeapon()->Update(p2ndPed);
-
-    // ME (#3296): libGTASA's `flying` local only feeds mobile's GetCarGunFired(flying, flying); PC's GetCarGunFired
-    // takes no arguments (rvn, 2026-11-21)
-    if (p2ndPad->GetCarGunFired())
-    {
-        static float gCam2PlayerGunFireShake = 0.03f;
-
-        if (!pVehicle->CanPedLeanOut(p2ndPed) && !p2ndPed->GetWeapon()->IsTypeMelee() &&
-            p2ndPed->GetWeapon()->GetWeaponState() == WEAPONSTATE_READY)
-        {
-            CVector TargetCoors;
-
-            if (pLockOnTarget)
-            {
-                TargetCoors = pLockOnTarget->GetPosition();
-            }
-            else
-            {
-                CVector TempRight = CrossProduct(Front, Up);
-
-                TargetCoors = Front + TempRight * X_Targetting * CMaths::Tan(FOV * (PI / 180.0f) * 0.5f) -
-                              Up * (CMaths::Tan(FOV * (PI / 180.0f) * 0.5f) / CDraw::GetAspectRatio() * Y_Targetting);
-
-                TargetCoors *= pWeaponInfo->GetWeaponRange() * 3.0f;
-                TargetCoors += Source;
-            }
-
-            bool bRhsSeat = true;
-            if (p2ndPed == pVehicle->pPassengers[1])
-                bRhsSeat = false;
-
-            float fCameraAngle = CMaths::ATan2(-(TargetCoors - Source).x, (TargetCoors - Source).y);
-            fCameraAngle -= pVehicle->GetHeading();
-            if (fCameraAngle > PI)
-                fCameraAngle -= TWOPI;
-            else if (fCameraAngle < -PI)
-                fCameraAngle += TWOPI;
-
-            float fAngle = fCameraAngle + PI / 4.0f;
-            if (fAngle < 0.0f)
-                fAngle += TWOPI;
-            int nChosenFireDirection = fAngle * (2.0f / PI);
-
-            CTaskSimpleGangDriveBy tempTask(NULL, NULL, 100.0f, 100, DRIVEBY_AI_ALL_DIRN, bRhsSeat);
-            tempTask.SetUpForCameraFire(
-                CWeaponInfo::GetWeaponInfo(p2ndPed->GetWeapon()->GetWeaponType(), p2ndPed->GetWeaponSkill()),
-                nChosenFireDirection);
-            tempTask.FireGun(p2ndPed);
-            CamShakeNoPos(&TheCamera, gCam2PlayerGunFireShake);
-        }
-    }
-}
-
-// below ResetDuckingSystem, which it inlines; PC has no m_sphereMapRadius to clear
-CCamera::CCamera()
-{
-    m_CurShakeCam = 1;
-    m_bMusicFadedOut = false;
-    m_pMat = &m_cameraMatrix;
-    ResetDuckingSystem(NULL);
-    InitialiseScriptableComponents();
-}
-
-void CCamera::SetCameraUpForMirror()
-{
-    CMatrix *pMat = &GetMatrix();
-    StoreMatrixForMirror = *pMat;
-
-    *pMat = m_matMirror;
-
-    CopyCameraMatrixToRWCam(true);
-
-    CalculateDerivedValues(true, false);
-}
-
-void CCamera::RestoreCameraAfterMirror()
-{
-    SetMatrix(StoreMatrixForMirror);
-
-    CopyCameraMatrixToRWCam(true);
-
-    CalculateDerivedValues(false, false);
-}
-
-// after every other function with statics, so that its guard ($S) comes after theirs. PC's gSpeedToConsiderZoomOut is
-// 0.01, compared squared, where Android's is 0.0001
-bool CCamera::CameraColDetAndReact(CVector *pSource, CVector *pVecTargetCoords)
-{
-    bool bCollided = false;
-    CVector dest;
-    float dist;
-    CVector delta = *pSource - *pVecTargetCoords;
-
-    bool bClippingIsSetNear = false;
-
-    float len = delta.Magnitude();
-    float radius = gRadiusScalarForLengthToVehicle * len * gpCamColVars->camRad;
-
-    if (gCurCamColVars >= CAM_COL_VARS_FOLLOW_CAR_NEAR_RANGE)
-    {
-        CEntity *pEntity = CWorld::pIgnoreEntity;
-        if (pEntity && pEntity->GetIsTypeVehicle() && ((CVehicle *)pEntity)->GetVehicleType() == VEHICLE_TYPE_CAR)
-        {
-            static uint32 DIST_LOWEST_Z_STORED;
-            static float DIST_LOWEST_Z;
-            if (pEntity->GetModelIndex() != DIST_LOWEST_Z_STORED)
-            {
-                CColModel &colModel = pEntity->GetColModel();
-                CCollisionData *pColData = colModel.GetCollisionData();
-                DIST_LOWEST_Z = 100.0f;
-                if (pColData)
-                {
-                    for (int i = 0; i < pColData->m_nNoOfSpheres; i++)
-                    {
-                        if (pColData->m_pSphereArray[i].m_vecCentre.z - pColData->m_pSphereArray[i].m_fRadius <
-                            DIST_LOWEST_Z)
-                            DIST_LOWEST_Z =
-                                pColData->m_pSphereArray[i].m_vecCentre.z - pColData->m_pSphereArray[i].m_fRadius;
-                    }
-                }
-                DIST_LOWEST_Z_STORED = pEntity->GetModelIndex();
-            }
-
-            float fCamPosZ = DotProduct(*pVecTargetCoords - pEntity->GetPosition(), pEntity->GetMatrix().GetUp());
-            fCamPosZ = CMaths::Max(0.2f, fCamPosZ - DIST_LOWEST_Z);
-            if (fCamPosZ > gpCamColVars->maxCamRad)
-            {
-                if (gpCamColVars->maxCamRad < radius)
-                    radius = gpCamColVars->maxCamRad;
-            }
-            else if (fCamPosZ < radius)
-                radius = fCamPosZ;
-        }
-        else if (pEntity)
-        {
-            CVector d = CModelInfo::GetBoundingBox(pEntity->m_nModelIndex).GetBoundBoxMax() -
-                        CModelInfo::GetBoundingBox(pEntity->GetModelIndex()).GetBoundBoxMin();
-            d *= 0.5f;
-            float smallestDim = d.x < d.y ? (d.x < d.z ? d.x : d.z) : (d.y < d.z ? d.y : d.z);
-            if (smallestDim > gpCamColVars->maxCamRad)
-            {
-                if (gpCamColVars->maxCamRad < radius)
-                    radius = gpCamColVars->maxCamRad;
-            }
-            else if (smallestDim < radius)
-                radius = smallestDim;
-        }
-    }
-
-    if (radius > gpCamColVars->maxCamRad)
-        radius = gpCamColVars->maxCamRad;
-
-    static float gThinnestCollisionRadiusAllowed = 0.65f;
-    float thinRad = gThinnestCollisionRadiusAllowed;
-
-    if (radius < thinRad)
-        radius = thinRad;
-
-    float minDist = gpCamColVars->camMinDist;
-
-    if (gCurCamColVars <= CAM_COL_VARS_PLAYER_INSIDE_FAR_RANGE)
-    {
-        static float minDistAllowedToPlayer = 0.3f;
-        static float minDistAllowedToPlayer2 = 0.18f;
-
-        float minDistAllowed = minDistAllowedToPlayer;
-        if (gCurCamColVars <= CAM_COL_VARS_PLAYER_AIM_WEAP_MELEE)
-            minDistAllowed = minDistAllowedToPlayer2;
-
-        CVector delta = *pSource - *pVecTargetCoords;
-        float len = delta.Magnitude();
-
-        minDist = minDistAllowed / len;
-    }
-
-    bool bIsABike = false;
-    static float gNearestDistToBikeAllowed = 0.05f;
-    if (gCurCamColVars >= CAM_COL_VARS_FOLLOW_CAR_NEAR_RANGE)
-    {
-        CEntity *pEntity = CWorld::pIgnoreEntity;
-        if (pEntity && pEntity->GetIsTypeVehicle() && ((CVehicle *)pEntity)->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
-        {
-            bIsABike = true;
-            minDist = gNearestDistToBikeAllowed;
-        }
-    }
-
-    gLastRadiusUsedInCollisionPreventionOfCamera = radius;
-
-    if (TheCamera.ConeCastCollisionResolve(pSource, pVecTargetCoords, &dest, radius, minDist, &dist))
-    {
-        bCollided = true;
-        if (dist <= gpCamColVars->distToModClipping)
-        {
-            RwCameraSetNearClipPlane(Scene.camera, gpCamColVars->clippingDistance);
-        }
-    }
-
-    if (dist < gCurDistForCam)
-    {
-        gCurDistForCam = dist;
-    }
-    else
-    {
-        static CVector gCamPosCached(0.0f, 0.0f, 0.0f);
-        static float gSpeedToConsiderZoomOut = 0.01f;
-        static float gMaxAmountToZoomOutCurDistTForCamCollision = 0.05f;
-        CVector d = *pSource - gCamPosCached;
-        float len = d.MagnitudeSqr();
-
-        if (len > gSpeedToConsiderZoomOut * gSpeedToConsiderZoomOut)
-        {
-            float moveDelta = gpCamColVars->speedZoomOut * CTimer::GetTimeStep();
-            float amountToMove = moveDelta * (dist - gCurDistForCam);
-            if (amountToMove > gMaxAmountToZoomOutCurDistTForCamCollision)
-                amountToMove = gMaxAmountToZoomOutCurDistTForCamCollision;
-
-            gCurDistForCam += amountToMove;
-        }
-
-        gCamPosCached = *pSource;
-    }
-
-    if (gCurDistForCam > 1.0f)
-        gCurDistForCam = 1.0f;
-
-    *pSource = *pVecTargetCoords + delta * gCurDistForCam;
-
-    if (bIsABike)
-    {
-        static float gCollisionTriggerForNearerClipOnBikes = 0.5f;
-        if (gCurDistForCam < gCollisionTriggerForNearerClipOnBikes)
-        {
-            static float gBikeNearClip = 0.05f;
-            RwCameraSetNearClipPlane(Scene.camera, gBikeNearClip);
-        }
-    }
-
-    return bCollided;
 }
 
 // Android's text, with General.h's GetRandomTrueFalse as an if and else, which stores gbNoZoom and gZoomBackOut
@@ -8074,16 +8102,6 @@ bool CCam::Process_DW_BirdyCam(bool bCheckValid)
     return true;
 }
 
-void CCamera::ProcessShake()
-{
-    float curTime = CTimer::GetTimeInMilliseconds();
-    if (curTime <= m_shakeEndTime)
-    {
-        float t = (curTime - m_shakeStartTime) / (m_shakeEndTime - m_shakeStartTime);
-        ProcessShake(t);
-    }
-}
-
 // gbFOVZoomPlaneSpotter is stored through al (setl al; mov) with General.h's GetRandomTrueFalse as an if and else
 // (cam1, #2103). The near clip's FOV / 70 is a local of its own: in one expression cl folds the two multiplies into one
 // PC drops the plane spotter by gMaxHeightDiffForPlaneSpotter and moves it out by planeSpotterTrans, both 100 and read
@@ -8637,162 +8655,34 @@ bool CCam::IsTimeToExitThisDWCineyCamMode(int32 camId, CVector *pSrc, CVector *p
     return false;
 }
 
-// bForceOldWaft is Android's (its 6024, after DEADCAM_WAFT_TILT_AMP), at b6ec64: PC doesn't read it
-bool bForceOldWaft = false;
-bool bAvoidTest1 = false;
-
-// PC has no else for TempAlpha (its 0 stays in memory), passes the camera's forward vector to GetATanOfXY rather than
-// storing it, reads the widescreen setting in an if whose arms are the same (as CDraw::CalculateAspectRatio does, #391),
-// multiplies the aspect ratio before fAvoidTweakFOV, and sets AvoidTheWallTargetFraction to 0 before the test and to 1
-// after the normal's flip.
-void CCamera::AvoidTheGeometry(const CVector &TheCamPos, const CVector &TheTargetPos, CVector &ResultantCameraPos,
-                               float fFOV)
+void CCam::nullsub_303(int32, int32, int32, int32)
 {
-    float TempBeta = 0.0f;
-    float TempAlpha = 0.0f;
-    float fDefaultDistFromPlayer = 0.0f;
-    float fGroundDistance = 0.0f;
+}
 
-    CVector PlayerToCam = TheTargetPos - TheCamPos;
-    m_vecClearGeometryVec = CVector(0.0f, 0.0f, 0.0f);
+void CCam::nullsub_304(int32, int32, int32, int32)
+{
+}
 
-    fDefaultDistFromPlayer = PlayerToCam.Magnitude();
-    fGroundDistance = PlayerToCam.Magnitude2D();
+void CCam::nullsub_305(int32, int32, int32, int32)
+{
+}
 
-    if (PlayerToCam.x == 0.0f && PlayerToCam.y == 0.0f)
-        TempBeta = CGeneral::GetATanOfXY(m_cameraMatrix.xy, m_cameraMatrix.yy);
-    else
-        TempBeta = CGeneral::GetATanOfXY(PlayerToCam.x, PlayerToCam.y);
+void CCam::ProcessBetaForCar(const CVector &, float, float)
+{
+}
 
-    if (fGroundDistance != 0.0f || PlayerToCam.z != 0.0f)
-        TempAlpha = CGeneral::GetATanOfXY(fGroundDistance, PlayerToCam.z);
+void CCam::nullsub_307()
+{
+}
 
-    CVector Front(CMaths::Cos(TempBeta) * CMaths::Cos(TempAlpha), CMaths::Sin(TempBeta) * CMaths::Cos(TempAlpha),
-                  CMaths::Sin(TempAlpha));
-    ResultantCameraPos = TheTargetPos - fDefaultDistFromPlayer * Front;
-    Front.Normalise();
+Int8 CCamera::ShouldPedControlsBeRelative()
+{
+    return true;
+}
 
-    CColPoint colPoint;
-    CEntity *pHitEntity = NULL;
-
-    CWorld::pIgnoreEntity = pTargetEntity;
-
-    if (CWorld::ProcessLineOfSight(TheTargetPos, ResultantCameraPos, colPoint, pHitEntity, true, false, false, true,
-                                   false, false, true, false))
-    {
-        CVector ColPointTagToCam = colPoint.GetPosition();
-
-        ResultantCameraPos = colPoint.GetPosition();
-
-        if (bAvoidTest1)
-        {
-            if (CWorld::ProcessLineOfSight(ResultantCameraPos, TheTargetPos, colPoint, pHitEntity, false, true, true,
-                                           true, false, false, true, false))
-            {
-                if ((ResultantCameraPos - colPoint.GetPosition()).Magnitude() < RwCameraGetNearClipPlane(Scene.camera))
-                {
-                    ResultantCameraPos = colPoint.GetPosition();
-                }
-                else if ((ResultantCameraPos - ColPointTagToCam).Magnitude() < RwCameraGetNearClipPlane(Scene.camera))
-                {
-                    ResultantCameraPos = ColPointTagToCam;
-                }
-            }
-        }
-    }
-
-    CWorld::pIgnoreEntity = NULL;
-
-    float PlayCamDist = (TheTargetPos - ResultantCameraPos).Magnitude();
-    if (FindPlayerPed())
-    {
-        float PlayCamDistWithCol = PlayCamDist - fRangePlayerRadius;
-        if (PlayCamDistWithCol < RwCameraGetNearClipPlane(Scene.camera))
-        {
-            RwCameraSetNearClipPlane(Scene.camera, MAX(PlayCamDistWithCol, fCloseNearClipLimit));
-        }
-    }
-
-    int32 nCountLoop = 0;
-    CVector vecTest;
-    // libGTASA's row 8873 has the conversion at 35 and the half's multiply at 34, the `*` just left of the macro: the
-    // half comes first, as an r15c splice of `0.5f*DEGTORAD(fFOV)` gives (37/38; DEGTORAD(fFOV) * 0.5f gives 33/48)
-    float fTanFOV = CMaths::Tan(0.5f * DEGTORAD(fFOV));
-    if (FrontEndMenuManager.m_PrefsUseWideScreen)
-        fTanFOV = fTanFOV * CDraw::GetAspectRatio() * fAvoidTweakFOV;
-    else
-        fTanFOV = fTanFOV * CDraw::GetAspectRatio() * fAvoidTweakFOV;
-
-    float fNearClip = RwCameraGetNearClipPlane(Scene.camera);
-    float fNearClipWidth = fNearClip * fTanFOV;
-
-    CVector CenterOfCircle = ResultantCameraPos + fNearClip * Front;
-    CEntity *pFindEntity =
-        CWorld::TestSphereAgainstWorld(CenterOfCircle, fNearClipWidth, NULL, true, false, false, true, false, true);
-    float AvoidTheWallTargetFraction = 0.0f;
-
-    if (pFindEntity)
-    {
-        CVector CentreToCol = gaTempSphereColPoints[0].GetPosition() - CenterOfCircle;
-        CVector CameraSphereEdgeToCol = gaTempSphereColPoints[0].GetPosition() - ResultantCameraPos;
-
-        float NearClipDepthForNoClip = DotProduct(CameraSphereEdgeToCol, Front);
-
-        if (NearClipDepthForNoClip > fCloseNearClipLimit && NearClipDepthForNoClip < 0.9f)
-        {
-            if (NearClipDepthForNoClip < RwCameraGetNearClipPlane(Scene.camera))
-                RwCameraSetNearClipPlane(Scene.camera, NearClipDepthForNoClip);
-        }
-        else if (NearClipDepthForNoClip < fCloseNearClipLimit)
-        {
-            RwCameraSetNearClipPlane(Scene.camera, fCloseNearClipLimit);
-        }
-
-        float DistOuterSphereToColPoint = fNearClipWidth - CentreToCol.Magnitude();
-        CentreToCol.Normalise();
-        CVector ColNormal = gaTempSphereColPoints[0].GetNormal();
-        ColNormal.Normalise();
-        CVector ColPointSphereOuter = DistOuterSphereToColPoint * CentreToCol;
-
-        if (DotProduct(ColNormal, -CentreToCol) < 0.0f)
-        {
-            ColNormal = -ColNormal;
-        }
-        AvoidTheWallTargetFraction = 1.0f;
-
-        m_vecClearGeometryVec = ColNormal * DotProduct(-ColPointSphereOuter, ColNormal);
-
-        if (pTargetEntity && pTargetEntity->GetIsTypePed() &&
-            RwCameraGetNearClipPlane(Scene.camera) < fCloseNearClipLimit * 2.0f)
-        {
-            if (DotProduct(ColNormal, pTargetEntity->GetMatrix().GetForward()) < 0.0f)
-            {
-                if (m_fAvoidTheGeometryProbsTimer < 0.0f)
-                    m_fAvoidTheGeometryProbsTimer = 0.0f;
-                m_fAvoidTheGeometryProbsTimer += CTimer::GetTimeStep();
-            }
-            else if (DotProduct(ColNormal, pTargetEntity->GetMatrix().GetForward()) > 0.5f)
-            {
-                if (m_fAvoidTheGeometryProbsTimer > 0.0f)
-                    m_fAvoidTheGeometryProbsTimer = 0.0f;
-                m_fAvoidTheGeometryProbsTimer -= CTimer::GetTimeStep();
-            }
-
-            if (m_nAvoidTheGeometryProbsDirn == 0)
-            {
-                if (CrossProduct(pTargetEntity->GetPosition() - ResultantCameraPos, ColNormal).z > 0.0f)
-                    m_nAvoidTheGeometryProbsDirn = -1;
-                else
-                    m_nAvoidTheGeometryProbsDirn = 1;
-            }
-        }
-    }
-
-    m_fAvoidTheGeometryProbsTimer *= CMaths::Pow(fAvoidProbTimerDamp, CTimer::GetTimeStep());
-
-    WellBufferMe(AvoidTheWallTargetFraction, &AvoidTheWallsFraction, &AvoidTheWallsFractionSpeed, 0.2f, 0.05f, false);
-    m_vecClearGeometryVec = AvoidTheWallsFraction * m_vecClearGeometryVec;
-    m_bMoveCamToAvoidGeom = true;
+bool CCam::ProcessArrestCamTwo()
+{
+    return true;
 }
 
 // PC-only data CamControl reads, with no names in Android (nCarCamStartMode is defined with the camera's data, ahead of
@@ -9792,6 +9682,166 @@ bool CCamera::TryToStartNewCamMode(Int32 MovieCamMode)
         return true;
     }
     return false;
+}
+
+// after every other function with statics, so that its guard ($S) comes after theirs, as at b700e8 after
+// Process_DW_PlaneCam3's. It calls ConeCastCollisionResolve, which comes out in the third pass, and the original has
+// it last in the fourth, after TryToStartNewCamMode: at the DWARF's place (16281, ahead of ConeCastCollisionResolve)
+// cl 13 holds it a pass longer, after the cinema cameras (cm2). PC's gSpeedToConsiderZoomOut is 0.01, compared
+// squared, where Android's is 0.0001
+bool CCamera::CameraColDetAndReact(CVector *pSource, CVector *pVecTargetCoords)
+{
+    bool bCollided = false;
+    CVector dest;
+    float dist;
+    CVector delta = *pSource - *pVecTargetCoords;
+
+    bool bClippingIsSetNear = false;
+
+    float len = delta.Magnitude();
+    float radius = gRadiusScalarForLengthToVehicle * len * gpCamColVars->camRad;
+
+    if (gCurCamColVars >= CAM_COL_VARS_FOLLOW_CAR_NEAR_RANGE)
+    {
+        CEntity *pEntity = CWorld::pIgnoreEntity;
+        if (pEntity && pEntity->GetIsTypeVehicle() && ((CVehicle *)pEntity)->GetVehicleType() == VEHICLE_TYPE_CAR)
+        {
+            static uint32 DIST_LOWEST_Z_STORED;
+            static float DIST_LOWEST_Z;
+            if (pEntity->GetModelIndex() != DIST_LOWEST_Z_STORED)
+            {
+                CColModel &colModel = pEntity->GetColModel();
+                CCollisionData *pColData = colModel.GetCollisionData();
+                DIST_LOWEST_Z = 100.0f;
+                if (pColData)
+                {
+                    for (int i = 0; i < pColData->m_nNoOfSpheres; i++)
+                    {
+                        if (pColData->m_pSphereArray[i].m_vecCentre.z - pColData->m_pSphereArray[i].m_fRadius <
+                            DIST_LOWEST_Z)
+                            DIST_LOWEST_Z =
+                                pColData->m_pSphereArray[i].m_vecCentre.z - pColData->m_pSphereArray[i].m_fRadius;
+                    }
+                }
+                DIST_LOWEST_Z_STORED = pEntity->GetModelIndex();
+            }
+
+            float fCamPosZ = DotProduct(*pVecTargetCoords - pEntity->GetPosition(), pEntity->GetMatrix().GetUp());
+            fCamPosZ = CMaths::Max(0.2f, fCamPosZ - DIST_LOWEST_Z);
+            if (fCamPosZ > gpCamColVars->maxCamRad)
+            {
+                if (gpCamColVars->maxCamRad < radius)
+                    radius = gpCamColVars->maxCamRad;
+            }
+            else if (fCamPosZ < radius)
+                radius = fCamPosZ;
+        }
+        else if (pEntity)
+        {
+            CVector d = CModelInfo::GetBoundingBox(pEntity->m_nModelIndex).GetBoundBoxMax() -
+                        CModelInfo::GetBoundingBox(pEntity->GetModelIndex()).GetBoundBoxMin();
+            d *= 0.5f;
+            float smallestDim = d.x < d.y ? (d.x < d.z ? d.x : d.z) : (d.y < d.z ? d.y : d.z);
+            if (smallestDim > gpCamColVars->maxCamRad)
+            {
+                if (gpCamColVars->maxCamRad < radius)
+                    radius = gpCamColVars->maxCamRad;
+            }
+            else if (smallestDim < radius)
+                radius = smallestDim;
+        }
+    }
+
+    if (radius > gpCamColVars->maxCamRad)
+        radius = gpCamColVars->maxCamRad;
+
+    static float gThinnestCollisionRadiusAllowed = 0.65f;
+    float thinRad = gThinnestCollisionRadiusAllowed;
+
+    if (radius < thinRad)
+        radius = thinRad;
+
+    float minDist = gpCamColVars->camMinDist;
+
+    if (gCurCamColVars <= CAM_COL_VARS_PLAYER_INSIDE_FAR_RANGE)
+    {
+        static float minDistAllowedToPlayer = 0.3f;
+        static float minDistAllowedToPlayer2 = 0.18f;
+
+        float minDistAllowed = minDistAllowedToPlayer;
+        if (gCurCamColVars <= CAM_COL_VARS_PLAYER_AIM_WEAP_MELEE)
+            minDistAllowed = minDistAllowedToPlayer2;
+
+        CVector delta = *pSource - *pVecTargetCoords;
+        float len = delta.Magnitude();
+
+        minDist = minDistAllowed / len;
+    }
+
+    bool bIsABike = false;
+    static float gNearestDistToBikeAllowed = 0.05f;
+    if (gCurCamColVars >= CAM_COL_VARS_FOLLOW_CAR_NEAR_RANGE)
+    {
+        CEntity *pEntity = CWorld::pIgnoreEntity;
+        if (pEntity && pEntity->GetIsTypeVehicle() && ((CVehicle *)pEntity)->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
+        {
+            bIsABike = true;
+            minDist = gNearestDistToBikeAllowed;
+        }
+    }
+
+    gLastRadiusUsedInCollisionPreventionOfCamera = radius;
+
+    if (TheCamera.ConeCastCollisionResolve(pSource, pVecTargetCoords, &dest, radius, minDist, &dist))
+    {
+        bCollided = true;
+        if (dist <= gpCamColVars->distToModClipping)
+        {
+            RwCameraSetNearClipPlane(Scene.camera, gpCamColVars->clippingDistance);
+        }
+    }
+
+    if (dist < gCurDistForCam)
+    {
+        gCurDistForCam = dist;
+    }
+    else
+    {
+        static CVector gCamPosCached(0.0f, 0.0f, 0.0f);
+        static float gSpeedToConsiderZoomOut = 0.01f;
+        static float gMaxAmountToZoomOutCurDistTForCamCollision = 0.05f;
+        CVector d = *pSource - gCamPosCached;
+        float len = d.MagnitudeSqr();
+
+        if (len > gSpeedToConsiderZoomOut * gSpeedToConsiderZoomOut)
+        {
+            float moveDelta = gpCamColVars->speedZoomOut * CTimer::GetTimeStep();
+            float amountToMove = moveDelta * (dist - gCurDistForCam);
+            if (amountToMove > gMaxAmountToZoomOutCurDistTForCamCollision)
+                amountToMove = gMaxAmountToZoomOutCurDistTForCamCollision;
+
+            gCurDistForCam += amountToMove;
+        }
+
+        gCamPosCached = *pSource;
+    }
+
+    if (gCurDistForCam > 1.0f)
+        gCurDistForCam = 1.0f;
+
+    *pSource = *pVecTargetCoords + delta * gCurDistForCam;
+
+    if (bIsABike)
+    {
+        static float gCollisionTriggerForNearerClipOnBikes = 0.5f;
+        if (gCurDistForCam < gCollisionTriggerForNearerClipOnBikes)
+        {
+            static float gBikeNearClip = 0.05f;
+            RwCameraSetNearClipPlane(Scene.camera, gBikeNearClip);
+        }
+    }
+
+    return bCollided;
 }
 
 void CCam::Process()
@@ -15042,34 +15092,6 @@ void CCamera::ProcessObbeCinemaCameraBoat()
     m_iModeObbeCamIsInForCar = OldMode;
 
     bDidWeProcessAnyCinemaCam = true;
-}
-
-bool CCamera::ConeCastCollisionResolve(CVector *pPos, CVector *pLookAt, CVector *pDest, float rad, float minDist,
-                                       float *pDist)
-{
-    if (*pPos == *pLookAt)
-        return false;
-
-    CColSphere lookAt;
-    lookAt.Set(rad, *pLookAt, 0, 0, 255);
-
-    CColSphere cam;
-    cam.Set(rad, *pPos, 0, 0, 255);
-
-    bool bCollided = CCollision::CameraConeCastVsWorldCollision(&lookAt, &cam, pDist, minDist);
-
-    if (bCollided)
-    {
-        CVector d = *pPos - *pLookAt;
-        *pDest = *pLookAt + *pDist * d;
-    }
-    else
-    {
-        *pDest = *pPos;
-        *pDist = 1.0f;
-    }
-
-    return bCollided;
 }
 
 // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #4010).

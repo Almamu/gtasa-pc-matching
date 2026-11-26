@@ -683,8 +683,9 @@ void _rwD3D9DecompressDXT5(RwInt32 width, RwInt32 height, RwUInt32 *destPixels, 
    same code, hunk by hunk (#2897).
 
    Matches (r81b, 2026-11-17) with seven invented parts. The maintainer accepted the plain ones (the Unlock in both
-   loops, ext, the w copy, src before dst) as class O on #3296 (2026-11-20); the copied tests reached through labels
-   stay tagged FAKEMATCH (#3039), and the goto to the join and w's dead initialiser are gone. From #3023 (rlab): the DXT1
+   loops, ext, the w copy, src before dst) as class O on #3296 (2026-11-20); the DXT1 scan's copied test reached
+   through labels stays tagged FAKEMATCH (#3039), and the goto to the join, w's dead initialiser and the skip path's
+   copied test are gone. From #3023 (rlab): the DXT1
    scan's `raster->height < 4` test copied into the arm before it, with its bodies reached through labels (#3012's
    label form); RwRasterUnlock written at the end of both block loops, which VC6 cross-jumps back into one; an `ext`
    pointer for the skip path; and the 24-bit loop's src declared before dst. Added here: the cube map arms' format
@@ -693,8 +694,9 @@ void _rwD3D9DecompressDXT5(RwInt32 width, RwInt32 height, RwUInt32 *destPixels, 
    did that); in the skip path, a copy `w` of levelWidth for the block
    sizes, referenced first (VC6 orders a commutative product's operands by symbol number, so both products multiply
    by levelHeight first): a dead initialiser did that, and since fmc (2026-11-24) w holds the level's width before
-   levelWidth is set from it, with the same bytes; and the `levelHeight == 0` test copied into the
-   `levelWidth == 0` arm through labels, which leaves rasExt edi as in the exe. One `RwStreamSkip(stream, size)` after
+   levelWidth is set from it, with the same bytes; and a copy `h` of levelHeight beside w, so the block count halves
+   h, not levelHeight (until v6d, 2026-11-26, the `levelHeight == 0` test was copied into the `levelWidth == 0` arm
+   through labels instead: both leave rasExt edi as in the exe). One `RwStreamSkip(stream, size)` after
    both size computations is natural: VC6 copies it into both arms, and the shared size web gives the compressed
    path's `mov ecx, edx` before the push.
 
@@ -1262,6 +1264,7 @@ RwD3D9RasterStreamReadDDS(RwStream *stream)
                     /* the level's width first: w is referenced ahead of levelWidth (it was a dead `w = 0` for that,
                        FAKEMATCH #3039, until fmc, 2026-11-24) */
                     RwUInt32 w = raster->width >> (RwUInt8)i;
+                    RwUInt32 h;
                     _rwD3D9RasterExt *ext = RASTEREXTFROMRASTER(raster); /* a pointer of its own (class O, #3296) */
 
                     levelWidth = w;
@@ -1270,22 +1273,18 @@ RwD3D9RasterStreamReadDDS(RwStream *stream)
                     if (levelWidth == 0)
                     {
                         levelWidth = 1;
-                        /* FAKEMATCH (#3039): the next test copied, its body reached through labels */
-                        if (levelHeight != 0)
-                        {
-                            goto heightDone;
-                        }
-                        goto heightZero;
                     }
 
                     if (levelHeight == 0)
                     {
-                    heightZero:
                         levelHeight = 1;
                     }
 
-                heightDone:
-                    w = levelWidth; /* a copy for the block sizes (class O, #3296) */
+                    /* copies for the compressed path's block sizes: w (class O, #3296) and h. With levelHeight
+                       halved in place instead of h, VC6 colours the skip path's registers differently unless the
+                       height clamp is copied into the width arm (FAKEMATCH #3039's labels until v6d, 2026-11-26) */
+                    w = levelWidth;
+                    h = levelHeight;
 
                     if (!ext->compressed)
                     {
@@ -1296,19 +1295,19 @@ RwD3D9RasterStreamReadDDS(RwStream *stream)
                         RwUInt32 blockShift = (ext->d3dFormat == D3DFMT_DXT1) ? 3 : 4;
 
                         w >>= 2;
-                        levelHeight >>= 2;
+                        h >>= 2;
 
                         if (w == 0)
                         {
                             w = 1;
                         }
 
-                        if (levelHeight == 0)
+                        if (h == 0)
                         {
-                            levelHeight = 1;
+                            h = 1;
                         }
 
-                        size = (levelHeight * w) << blockShift;
+                        size = (h * w) << blockShift;
                     }
 
                     RwStreamSkip(stream, size);
