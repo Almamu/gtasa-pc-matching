@@ -806,9 +806,9 @@ CTrain *CTrain::FindCarriage(CTrain *pEngine, UInt8 CarriageNumber)
 // set ahead of CamFromTrackToCreateTrain and pTrain ahead of bAllFarAway give the original's scheduling there.
 // FAKEMATCH (#2101): a count pad spread over the body. TimeNow, PreviousTime, bNear, PoolSize, CamToTrain,
 // pPlayerVehicle, fTrackZLimit, the two RandomDirections, the two NodeCoors, the SF arm's TrackCoors, bTooFar,
-// bCloseEnough, RandomConfig, bLoaded, DistToNode, DistToLSStation, the two RandomSpeeds and fNewSpeed (21) are there
-// to be counted: with 20 to 24 locals more than the bare text, the SF track's search loop keeps the y difference on the
-// x87 stack as the original does (fewer square it first and pop it). libGTASA's DWARF has none of them, and some aren't
+// bCloseEnough, bLoaded, DistToNode, DistToLSStation, the two RandomSpeeds and fNewSpeed (20) are there to be counted:
+// with 20 to 24 locals more than the bare text, the SF track's search loop keeps the y difference on the x87 stack as
+// the original does (fewer square it first and pop it; ld4, 2026-11-26: 19 is off at +76d). libGTASA's DWARF has none of them, and some aren't
 // what a person would write (PoolSize only to copy into i; TimeNow and PreviousTime each used in one of the two timer
 // tests). They replaced 20 unused locals in #4067 (pad2); the tag is back after aud44's audit, 2026-11-24.
 void CTrain::DoTrainGenerationAndRemoval()
@@ -990,8 +990,10 @@ void CTrain::DoTrainGenerationAndRemoval()
                         if (bCloseEnough)
                         {
                             GenTrain_Status = TGEN_TRAINPENDING;
-                            Int32 RandomConfig = CGeneral::GetRandomNumber() % 2;
-                            GenTrain_TrainConfig = 8 + RandomConfig;
+                            // libGTASA's 2862 is one statement (the store at 30, `+` at 59, `%` at 89, the rand
+                            // inlined there), with no RandomConfig local; its left operand is a 26-character constant
+                            // name in the original (no load row), 8 here
+                            GenTrain_TrainConfig = 8 + CGeneral::GetRandomNumber() % 2;
                         }
                     }
                 }

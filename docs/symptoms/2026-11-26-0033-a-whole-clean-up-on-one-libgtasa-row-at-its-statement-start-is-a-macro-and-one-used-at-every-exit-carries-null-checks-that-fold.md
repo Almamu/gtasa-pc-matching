@@ -32,8 +32,10 @@ the scale). With the wrapper and the bracketed reads, 6feda0 matches (late tempo
 neither the wrapper nor the brackets: aud68's control with a plain `{ }` block and unbracketed reads scores the same
 rows and instructions. aud68 judged both readable. The wrapper is the SDK's own idiom (rwplcore.h:1126 and 1130:
 `MACRO_START` is `do`, `MACRO_STOP` is `while(0)`, round every multi-statement macro such as RwV3dAddMacro, which this
-function calls). The member brackets are RwV3dAddMacro's style without its outer bracket. They fall under the
-2026-11-20 class UB (a bracket the columns can't see), and the landed comment is that plain note.
+function calls). The member brackets are RwV3dAddMacro's style without its outer bracket, and `((a)->x) * ((b)->x)`
+is RwV3dDotProductMacro's text verbatim (rwplcore.h:4718), so aud68 found the count honest too
+([11-26-0320 brackets](2026-11-26-0320-a-bracket-is-honest-as-one-pair-or-as-the-sdks-own-macro-text-and-a-pad-only-when-nested-or-counted-whatever-the-bytes-need.md)).
+They fall under the 2026-11-20 class UB (a bracket the columns can't see), and the landed comment is that plain note.
 
 Earlier one-column findings were about single expressions
 ([11-14-0248](2026-11-14-0248-a-macros-expansion-has-one-column-a-written-out-sum-has-one-per-operator.md),
