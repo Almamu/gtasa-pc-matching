@@ -2,10 +2,12 @@
 // Camera.h and Pad.h first: the original's copies of this file's header inlines start with Placeable.h's
 // CSimpleTransform::GetHeading (4410b0), the precompiled CClock::GetGameClockMinutes (4410c0), Camera.h's
 // ResetCamShakeForce (4410d0) and Pad.h's (4410e0-441110), ahead of WeaponInfo.h's, PedType.h's, Weapon.h's and
-// Ped.h's, so Placeable.h (through CCamera's base) is the first header with inline bodies the file parses itself.
-// CPlaceable::GetHeading's body then comes ahead of the precompiled CMaths::ATan2 it calls, so it waits to the end of
-// the unit (docs/symptoms/2026-11-25-1428-*), and so does UpdateSkip, its only out-of-line caller: the original has
-// that copy at 441db0, first of the file's late batch, with UpdateSkip in the batch
+// Ped.h's, so Placeable.h (through CCamera's base) comes first of the headers the file parses itself. Only its
+// CSimpleTransform bodies then come ahead of CPlaceable::GetHeading's in the file's own IL, which puts it at 0x74b,
+// 9204 bytes short of the 0x2b3f the precompiled CMaths::ATan2 it calls has in the precompiled header's IL (cmt,
+// 2026-11-26). That gap, not Placeable.h being first, makes it wait to the end of the unit
+// (docs/symptoms/2026-11-25-1428-*), and so does UpdateSkip, its only out-of-line caller: the original has that copy
+// at 441db0, first of the file's late batch, with UpdateSkip in the batch
 #include "../Core/Camera.h"
 #include "../Core/Pad.h"
 #include "cheat.h"

@@ -659,7 +659,8 @@ struct DDS_HEADER
    use in RwD3D9RasterStreamReadDDS's RGB and RGBA cube map arms (was written out in each arm, the R8G8B8 one ending
    in a `goto join888`). Wrapped in MACRO_START/MACRO_STOP, the SDK's own idiom for a statement macro (rwplcore.h);
    VC6 then cross-jumps the R8G8B8 arm into the X8R8G8B8 arm's copy of the check, as the exe has it. As plain
-   statements, or this macro with bare braces, VC6 keeps the R8G8B8 arm's copy instead (34 bytes; d3d, 2026-11-26) */
+   statements, or this macro with bare braces, VC6 keeps the R8G8B8 arm's copy instead (34 bytes; d3d, 2026-11-26).
+   Accepted as readable, untagged (maintainer, 2026-11-26, #3296 round 4 question 2, comment 7189181318) */
 #define D3D9CUBEFORMATSET(_format, _pixelFormat)                                                                       \
     MACRO_START                                                                                                        \
     {                                                                                                                  \
