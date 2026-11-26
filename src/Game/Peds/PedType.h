@@ -58,11 +58,13 @@ enum ePedType
 class CAcquaintance
 {
     uint32 m_nAcquaintances[MAX_NUM_ACQUAINTANCE_TYPES];
-    // From is defined ahead of operator=, which calls it. libGTASA's DWARF has it last (PedType.h:146, after
-    // operator= at 121), but under cl 13 an in-class body that calls a member defined further down the class waits
-    // (imp), and so does its first caller: gamelogic.cpp's RestorePlayerStuffDuringResurrection came out after the
-    // file's other functions. In the original it's in place (442060), with operator='s copy at 441dd0 among
-    // gamelogic.cpp's functions, so PC's class doesn't have a later From there
+    // From is defined ahead of operator=, which calls it, for the emission order's score (#4174): under cl 13 an
+    // in-class body that calls a member defined further down the class waits (imp), and so does its first caller,
+    // gamelogic.cpp's RestorePlayerStuffDuringResurrection. The evidence has From last: libGTASA's DWARF
+    // (PedType.h:146, after operator= at 121), and PC's own copies, operator='s in gamelogic.cpp's late batch
+    // (441dd0, next to ??0CWeapon at 441e00), not at the unit's head with From's (441170). With From last,
+    // libGTASA's definition order for gamelogic.cpp holds that function's neighbours as the original does, all but
+    // UpdateSkip, whose hold isn't known (#3750)
     void From(const CAcquaintance &src)
     {
         int i;

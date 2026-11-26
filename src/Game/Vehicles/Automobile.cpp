@@ -5542,6 +5542,58 @@ void CAutomobile::ScanForCrimes()
     }
 }
 
+bool16 CAutomobile::RcbanditCheck1CarWheels(CPtrList &list) const
+{
+    CColModel &colModel = CModelInfo::GetColModel(GetModelIndex());
+    CPtrNode *pNode = list.GetHeadPtr();
+    CEntity *pEntity;
+    CAutomobile *pCar;
+    CVehicleModelInfo *pModelInfo;
+    CVector WheelOffset;
+    Int32 i;
+    CColSphere WheelSphere;
+    static CMatrix matW2B;
+
+    while (pNode)
+    {
+        pCar = (CAutomobile *)pNode->GetPtr();
+        pNode = pNode->GetNextPtr();
+
+        if (pCar != this && pCar->GetBaseVehicleType() == VEHICLE_TYPE_CAR && pCar->GetModelIndex() != MODEL_RCBANDIT)
+        {
+            if (pCar->GetScanCode() != CWorld::GetCurrentScanCode())
+            {
+                pCar->SetScanCode(CWorld::GetCurrentScanCode());
+
+                if (ABS(GetPosition().x - pCar->GetPosition().x) < 10.0f &&
+                    ABS(GetPosition().y - pCar->GetPosition().y) < 10.0f)
+                {
+                    pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(pCar->GetModelIndex());
+
+                    for (i = 0; i < 4; i++)
+                    {
+                        if (pCar->m_aRatioHistory[i] < 1.0f || pCar->GetStatus() == STATUS_SIMPLE)
+                        {
+                            pModelInfo->GetWheelPosn(i, WheelOffset, false);
+
+                            matW2B = Invert(GetMatrix(), matW2B);
+                            WheelSphere.m_vecCentre = matW2B * (pCar->GetMatrix() * WheelOffset);
+                            WheelSphere.m_fRadius = pModelInfo->m_wheelScale * 0.25f;
+
+                            if (CCollision::TestSphereBox(WheelSphere, colModel.GetBoundBox()))
+                            {
+                                return true;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    return false;
+}
+
 void CPed::DeadPedMakesTyresBloody()
 {
     float MinX, MinY, MaxX, MaxY;
@@ -8080,58 +8132,6 @@ bool16 CAutomobile::RcbanditCheckHitWheels() const
             if (RcbanditCheck1CarWheels(rsector.GetOverlapVehiclePtrList()))
             {
                 return true;
-            }
-        }
-    }
-
-    return false;
-}
-
-bool16 CAutomobile::RcbanditCheck1CarWheels(CPtrList &list) const
-{
-    CColModel &colModel = CModelInfo::GetColModel(GetModelIndex());
-    CPtrNode *pNode = list.GetHeadPtr();
-    CEntity *pEntity;
-    CAutomobile *pCar;
-    CVehicleModelInfo *pModelInfo;
-    CVector WheelOffset;
-    Int32 i;
-    CColSphere WheelSphere;
-    static CMatrix matW2B;
-
-    while (pNode)
-    {
-        pCar = (CAutomobile *)pNode->GetPtr();
-        pNode = pNode->GetNextPtr();
-
-        if (pCar != this && pCar->GetBaseVehicleType() == VEHICLE_TYPE_CAR && pCar->GetModelIndex() != MODEL_RCBANDIT)
-        {
-            if (pCar->GetScanCode() != CWorld::GetCurrentScanCode())
-            {
-                pCar->SetScanCode(CWorld::GetCurrentScanCode());
-
-                if (ABS(GetPosition().x - pCar->GetPosition().x) < 10.0f &&
-                    ABS(GetPosition().y - pCar->GetPosition().y) < 10.0f)
-                {
-                    pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(pCar->GetModelIndex());
-
-                    for (i = 0; i < 4; i++)
-                    {
-                        if (pCar->m_aRatioHistory[i] < 1.0f || pCar->GetStatus() == STATUS_SIMPLE)
-                        {
-                            pModelInfo->GetWheelPosn(i, WheelOffset, false);
-
-                            matW2B = Invert(GetMatrix(), matW2B);
-                            WheelSphere.m_vecCentre = matW2B * (pCar->GetMatrix() * WheelOffset);
-                            WheelSphere.m_fRadius = pModelInfo->m_wheelScale * 0.25f;
-
-                            if (CCollision::TestSphereBox(WheelSphere, colModel.GetBoundBox()))
-                            {
-                                return true;
-                            }
-                        }
-                    }
-                }
             }
         }
     }

@@ -29,9 +29,8 @@ public:
         m_translate.y = y;
         m_translate.z = z;
     }
-    // libGTASA's DWARF also declares SetTranslate(const CVector &) here (Placeable.h:25), which no libGTASA or PC unit
-    // defines or calls. It's left out with CPlaceable's SetOrientation(const CVector &): the two declarations' four
-    // symbols pay for SetOrientation(float, float, float)'s definition after the class (#3750)
+    // libGTASA's DWARF declares this (Placeable.h:25); no libGTASA or PC unit defines or calls it
+    void SetTranslate(const CVector &);
     CVector &GetTranslate() { return m_translate; }
     float GetHeading() const { return m_heading; }
     // the DWARF's (Placeable.h:27), as are CPlaceable's GetReverseHeading and SetPitch and CMatrixLinkList's
@@ -92,9 +91,10 @@ public:
         return m_transform.GetUp();
     }
     // inline, defined after the class: cheat.cpp emits PC's copy (439a80), which every caller but
-    // CRoadBlocks::GenerateRoadBlockPedsForCar calls. libGTASA's DWARF declares SetOrientation(const CVector &) next
-    // (Placeable.h:79), defined nowhere: left out (see the note after CSimpleTransform's SetTranslate)
+    // CRoadBlocks::GenerateRoadBlockPedsForCar calls
     void SetOrientation(float ax, float ay, float az);
+    // libGTASA's DWARF declares this (Placeable.h:79); no libGTASA or PC unit defines or calls it
+    void SetOrientation(const CVector &);
     CVector GetForward() const
     {
         if (m_pMat)
