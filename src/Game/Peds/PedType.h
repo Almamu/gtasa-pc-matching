@@ -58,6 +58,17 @@ enum ePedType
 class CAcquaintance
 {
     uint32 m_nAcquaintances[MAX_NUM_ACQUAINTANCE_TYPES];
+    // From is defined ahead of operator=, which calls it. libGTASA's DWARF has it last (PedType.h:146, after
+    // operator= at 121), but under cl 13 an in-class body that calls a member defined further down the class waits
+    // (imp), and so does its first caller: gamelogic.cpp's RestorePlayerStuffDuringResurrection came out after the
+    // file's other functions. In the original it's in place (442060), with operator='s copy at 441dd0 among
+    // gamelogic.cpp's functions, so PC's class doesn't have a later From there
+    void From(const CAcquaintance &src)
+    {
+        int i;
+        for (i = 0; i < MAX_NUM_ACQUAINTANCE_TYPES; i++)
+            m_nAcquaintances[i] = src.m_nAcquaintances[i];
+    }
 public:
     CAcquaintance() { Initialise(); }
     CAcquaintance(const CAcquaintance &);
@@ -78,13 +89,6 @@ public:
     void SetAsAcquaintance(int32 AcquaintanceType, uint32 AcquaintancePedTypeFlag);
     void ClearAsAcquaintance(int32 AcquaintanceType, uint32 AcquaintancePedTypeFlag);
     void ClearAcquaintances(int32 AcquaintanceType);
-private:
-    void From(const CAcquaintance &src)
-    {
-        int i;
-        for (i = 0; i < MAX_NUM_ACQUAINTANCE_TYPES; i++)
-            m_nAcquaintances[i] = src.m_nAcquaintances[i];
-    }
 };
 
 extern char *aPedTypeNames[PEDTYPE_LAST_PEDTYPE];

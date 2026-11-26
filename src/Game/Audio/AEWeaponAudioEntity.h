@@ -39,6 +39,11 @@ public:
         m_nLastChainsawEventTimeMs = 0;
         m_nLastGunFireTimeMs = 0;
     }
+    // Declared as libGTASA's DWARF (AEWeaponAudioEntity.h:52) and Android have it. With the implicit one, its first user
+    // is CAEGlobalWeaponAudioEntity's in-class destructor, which then waits for it (cl 13 makes a compiler-generated
+    // member right after its first user, and that user waits: imp), and so do the ??_G and AudioEngine.cpp's
+    // Shutdown, which came out last; the original has the ??_G at 506dc0, right after Restart
+    ~CAEWeaponAudioEntity() {}
     virtual void UpdateParameters(CAESound *pSound, Int16 PlayTime);  // vtable 0
     void Initialise();
     void Terminate();
