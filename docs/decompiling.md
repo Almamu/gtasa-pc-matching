@@ -3910,9 +3910,16 @@ Quaternion, CarFXRenderer, CustomBuildingPipeline, PC_PlantsMgr_overlay, handy a
 functions out of place went from 34 to 2 (Matrix.cpp's SetRotate(const CQuaternion &), which the `.pch` held to the
 original's place after its Android one, and SetUnity, held by the unit's own functions), the game's from 121 to 89, the
 `.bss` stayed 241 of 241 objects in order. font.cpp, TxdLoad.cpp and credits.cpp aren't on it: their `.bss` comes out
-in bucket order without `/Yu` (5 of 10, 1 of 5 and 1 of 2 out of place), which proves they were built with it. No other
-file is to be added without the same measurements, and it isn't a per-file flag mechanism: a file that matches only
-under other flags is still a clue to its source.
+in bucket order without `/Yu` (5 of 10, 1 of 5 and 1 of 2 out of place), which proves they were built with it.
+Of mtx's four more (npch2, maintainer 2026-11-26, journal 2026-11-26-*-npch2-*), cutscenecamera.cpp passed: without the
+header FindSplinePathPositionVector (held on CVector::operator+=) comes out in place, and with DeleteCutSceneCamDataMemory
+defined ahead of LoadPathSplines, as the original's addresses have it, 1 to 0, the same bytes, its `.bss` 7 of 7 in
+place in the same order, the game's 87 to 86. AnimManager.cpp, Timer.cpp and loadingscreen.cpp aren't on it: without
+`/Yu` their `.bss` comes out of the original's order (5 of 8, 17 of 24 and 16 of 27 out of place, as pchbss found for
+the headers whose inlines read their statics), Timer.cpp's build stops at the data rows (`timerDef`'s section 112
+bytes where config/data/ has 100), and AnimManager.cpp's order doesn't improve (1 to 1: GetAnimation(const char *, ...)
+comes out early instead). No other file is to be added without the same measurements, and it isn't a per-file flag
+mechanism: a file that matches only under other flags is still a clue to its source.
 
 ## Inline copies and function order
 

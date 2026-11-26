@@ -190,7 +190,7 @@ PCH_MADE = "created.pch"
 # without it each comes out nearer the original's function order with the same bytes and .bss (npch). It's this
 # list, not a per-file mechanism: font.cpp, TxdLoad.cpp and credits.cpp want the same but their .bss proves /Yu
 # (pchm2).
-# Journals: docs/journal/2026-11-25-1340-pchm2-*, -1530-pch5-*, -1900-pch6-*, -2000-npch-*
+# Journals: docs/journal/2026-11-25-1340-pchm2-*, -1530-pch5-*, -1900-pch6-*, -2000-npch-*, 2026-11-26-*-npch2-*
 NO_PCH_UNITS = [
     "src/Game/Animation/AnimBlendAssocGroup.cpp",  # 3 to 0 out of place; held on GetAnimation, GetHashKey (pch5)
     "src/Game/Animation/AnimBlendAssociation.cpp",  # 4 to 0; held on CAnimBlendHierarchy's accessors (pch5)
@@ -199,6 +199,7 @@ NO_PCH_UNITS = [
     "src/Game/Animation/RpAnimBlendClump.cpp",  # 1 to 0; held on GetHashKey (pch5)
     "src/Game/Audio/AETwinLoopSoundManager.cpp",  # 2 to 0; held on CAESound's setters (pch5)
     "src/Game/Audio/AEWaterCannonAudioEntity.cpp",  # 1 to 0; held on CAESound::SetEnvironment (pch6)
+    "src/Game/Core/cutscenecamera.cpp",  # 1 to 0; held on CVector::operator+=, .bss 7 of 7 in place (npch2)
     "src/Game/Maths/Matrix.cpp",  # 9 to 2; held on CMaths::Cos, CMatrix() (pch5, pch6)
     "src/Game/Maths/Quaternion.cpp",  # 1 to 0; held on CMaths' and CQuaternion's inlines (pch5)
     "src/Game/Pipes/CarFXRenderer.cpp",  # 2 to 0; held on CCustomCarEnvMapPipeline's accessors (pch6)
